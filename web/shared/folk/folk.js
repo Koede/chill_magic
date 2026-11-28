@@ -34,16 +34,20 @@
   }
 
   // Wynn's look: the whole figure, head included, translucent and tinted cyan with a soft glow, floating a hand above the floor. Opacity is base (0 to 1).
-  // Every part keeps writing depth and is drawn in a fixed order (clothes, body, face, eyes and brows, hair), front faces only for body and clothes; without that a
-  // see-through fringe over a see-through face turns to mush. The face is a little more solid than the rest so she still reads as a person.
-  // setOpacity(a) changes it live (the float uses this).
+  // She is drawn as one shell: every solid part (skin, hair, clothes) first writes depth only, then is drawn in colour where it is the nearest surface.
+  // So you see through her to the room, never through her blouse to her body or through one sleeve to the other, and overlapping parts leave no
+  // lighter patches. Brows, lashes and eyes are see-through cut-outs, so they skip the depth step and are drawn on top of the face.
+  // The face is a little more solid than the rest so she still reads as a person. setOpacity(a) changes it live (the float uses this).
   function ghostify(T, f, base, lift) {
-    const mats = [], tint = new T.Color(0xa6dcff);
-    f.scene.traverse(x => { if (!x.isMesh) return; x.castShadow = false; const m = x.material, n = m.name, hair = /HAIR/.test(n), face = !hair && /EYE|FACE|Mouth|Brow|Face_00/.test(n);
-      m.transparent = true; m.depthWrite = true; m.color.multiply(tint); m.emissive = new T.Color(0x2cc4e6); m.emissiveIntensity = face ? 0.3 : 0.5;
+    const mats = [], tint = new T.Color(0xa6dcff), solid = [];
+    f.scene.traverse(x => { if (!x.isMesh) return; x.castShadow = false; const m = x.material, n = m.name, hair = /HAIR/.test(n), cut = /_FACE$|_EYE$/.test(n), face = cut || /Face_00/.test(n), cloth = /CLOTH/.test(n);
+      m.transparent = true; m.depthWrite = false; m.color.multiply(tint); m.emissive = new T.Color(0x2cc4e6); m.emissiveIntensity = face ? 0.3 : 0.5;
       if (!hair && !face) m.side = T.FrontSide;
-      x.renderOrder = hair ? 3 : /EYE|Brow|Eyeline|Eyelash/.test(n) ? 2 : face ? 1 : /CLOTH/.test(n) ? -1 : 0;      // clothes first: the skin behind them then fails the depth test, so no second layer shows through
-      mats.push([m, face ? 0.22 : hair ? 0.1 : /CLOTH/.test(n) ? 0.2 : 0]); });      // clothes a little more solid than skin, so they always read as clothes
+      x.renderOrder = cut ? 2 : 1; mats.push([m, face ? 0.22 : hair ? 0.1 : cloth ? 0.2 : 0]); if (!cut) solid.push(x); });
+    for (const x of solid) { const d = x.clone(false), m = d.material = x.material.clone();
+      m.colorWrite = false; m.transparent = false; m.depthWrite = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
+      if (x.morphTargetInfluences) { d.morphTargetInfluences = x.morphTargetInfluences; d.morphTargetDictionary = x.morphTargetDictionary; }      // the same face, blink for blink
+      d.renderOrder = -1; d.castShadow = d.receiveShadow = false; d.frustumCulled = false; x.parent.add(d); }
     f.lift = lift;
     const g = { setOpacity(a) { for (const [m, more] of mats) m.opacity = Math.min(1, a + more); } };
     g.setOpacity(base); return g;
