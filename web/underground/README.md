@@ -36,3 +36,9 @@ Doors to rooms that do not exist yet (the kitchen, library, study, fountain cour
 **Rain Room**: the cardigan, the frog, the jars (the last is labelled "tonight"), the card for whoever needs it, the roof panes tilt open (button or the cord by the door), the footrest rolls out into a daybed.
 
 </details>
+
+## Shared kits (PR #16 render kit, PR #30 soundscape)
+
+- `ug-soundscape.js` is the Soundscape from `web/shared/soundscape.js` (PR #30) bundled as a plain script, so it works from file://. All five rooms use it by default (`?ss=0` turns it off and falls back to the older ambience). Room keys: `cellar`, `archive`, `catacomb`, `lanternnook`, `rainroom`.
+- `ug-kit.js` is three.js 0.170 plus the render kit from `web/shared/render-kit.js` (PR #16), bundled the same way. It is **opt-in**: `?kit=painterly`, `?kit=photoreal`, or `?kit=0` (three 0.170 with no post effects). Without the parameter the rooms keep their own look (three r128), which read better in these dark rooms: the kit presets were tuned for lit rooms, and the painterly pass muddied the brick and the photoreal preset needs a retune for candlelight.
+- Rebuild both bundles with `npm i three@0.170.0 esbuild` and `esbuild entry.js --bundle --format=iife --minify`, where the entries are `import {Soundscape} from '.../soundscape.js'; window.UGSoundscape=Soundscape;` and `import * as THREE from 'three'; import {createKit} from '.../render-kit.js'; window.THREE170=THREE; window.UGKit=createKit;`.

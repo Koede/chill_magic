@@ -2,7 +2,7 @@
  * Round, about 4.6 m across, book alcoves all round (books, not bones), a stone reading table at the centre.
  * Centre of the room is (0, 0); the doorway faces east. Rain cannot reach it: the one silent room in the castle. */
 (function () {
-const T = THREE, R = 2.3;
+const T = UG.T, R = 2.3;
 UG.boot({
   id: 'catacomb', title: 'The Catacomb Reading Chamber', where: 'Catacomb Reading Chamber, below the archive',
   intro: 'A small round room, older than the school, cut from black stone by three people who wanted somewhere quiet to be clever. Alcoves of books all round, a stone table, a garnet inkwell. It is perfectly silent. Even the storm cannot find it.',

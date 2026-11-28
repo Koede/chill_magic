@@ -2,7 +2,7 @@
  * 3.6 x 3.6 m, old mossy brick, a glass roof where it is always softly raining, one deep loveseat, a kettle that never runs dry.
  * Plan coordinates: x east 0..3.6, z south 0..3.6. The door is in the south wall. */
 (function () {
-const T = THREE;
+const T = UG.T;
 UG.boot({
   id: 'rain-room', title: 'The Rain Room', where: 'The Rain Room (it is always raining here)',
   intro: 'There is a room that exists nowhere, and it is always raining in it. Mossy brick, a glass roof under a soft silver sky, one deep loveseat that fits exactly two, and a kettle that has never once run dry. Somebody left it for whoever needs it.',

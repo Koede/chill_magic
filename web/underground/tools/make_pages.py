@@ -20,6 +20,8 @@ for d, (title, aria) in ROOMS.items():
 </head>
 <body>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../underground/ug-kit.js"></script>
+<script src="../underground/ug-soundscape.js"></script>
 <script src="../underground/ug-assets.js"></script>
 <script src="../underground/ug-audio.js"></script>
 {rain}<script src="../underground/ambience-classic.js"></script>
