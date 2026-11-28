@@ -10,6 +10,7 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 
 | Document | What it is |
 | --- | --- |
+| [prompt.md](prompt.md) | **Handoff prompt** for the next agent or collaborator: every confirmed decision, current state and next steps |
 | [docs/design_bible.md](docs/design_bible.md) | The full design bible: world, all 20 rooms, Elenwë, systems, rain, discoveries, art, audio, tech, state machines, assets, roadmap and the dialogue spec. **The source of truth.** |
 | [assets/SOURCING.md](assets/SOURCING.md) | Where to get every 3D, texture and audio asset free or cheap, with links and licenses |
 | [docs/fable_prompt.md](docs/fable_prompt.md) | The original handoff prompt (partly superseded by the bible) |
