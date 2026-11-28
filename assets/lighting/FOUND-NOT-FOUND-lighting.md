@@ -36,3 +36,9 @@ The list has 17 items. Item 1 (hanging lanterns) has three kinds; cage and brass
 
 - **FOUND (7 items):** 1 hanging lanterns (cage and brass), 2 wall sconce, 3 candelabra, 4 small chandelier, 6 candles and candlesticks, 7 oil lamp, 17 bedside lamp.
 - **NOT FOUND (10 items):** 5 candle wheel, 8 fire poker set, 9 log basket, 10 brass bell, 11 coat hook rail, 12 door knocker, 13 hinges and latches, 14 key ring, 15 horseshoe, 16 fairy lights. Item 1 also needs a paper lantern modelled.
+
+## Group 2 update (g2-study-magic-light-tavern)
+
+- Log basket: `web/assets/g2-study-magic-light-tavern/wicker_basket_round.glb` (Poly Haven, CC0) can hold logs. Partial match.
+- Small chandelier: extra option `web/assets/g2-study-magic-light-tavern/chandelier_03.glb` (Poly Haven, CC0).
+- Still NOT FOUND after this pass: paper lantern, candle wheel, fire poker set, hand bell, door knocker, horseshoe, torch holders.

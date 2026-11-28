@@ -38,3 +38,9 @@ Count: 27 items, with books counted once. FOUND 4, PARTIAL 3, NOT FOUND 20.
 | Rune stones | NOT FOUND | Model small carved stones. |
 | Puzzle box | NOT FOUND | Model a wooden puzzle box with sliding panels. |
 | Not pulled in | INFO | Stylised sets skipped: Quaternius fantasy props (removed per Forest), and OpenGameArt low-poly packs. decorative_book_set_01 has no 1k files in the mirror. |
+
+## Group 2 update (g2-study-magic-light-tavern)
+
+- Framed map: frame only, `web/assets/g2-study-magic-light-tavern/picture_frame_fancy.glb` (Poly Haven, CC0). Map texture still to add.
+- Potion bottles: `web/assets/g2-study-magic-light-tavern/water_bottle.glb` (Khronos WaterBottle, CC0) gives one plain bottle shape. More shapes still to model.
+- Still NOT FOUND after this pass: open book, scrolls, scroll rack, inkwell with quill, globe on stand, brass telescope, hourglass, orrery, armillary sphere, crystal ball, wand and staff, tarot cards, bell jar, rune stones. Smithsonian 3D returned 403 and no Poly Haven model matches.
