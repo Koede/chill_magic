@@ -108,6 +108,7 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="../shared/view-stream.js"></script>
 <script src="library-assets.js"></script>
 <script src="library-models.js"></script>
 <script>
@@ -1484,6 +1485,8 @@ function frame() {
   if (moving !== shadowLast) { shadowLast = moving; shadowDirty = 1; }
   if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = 0; }
   audioFrame();
+  if (!window.__vs && window.ViewStream) window.__vs = ViewStream.attach(T, { camera, root: room });
+  if (window.__vs) window.__vs.tick(dt);
   renderer.render(scene, camera);
 }
 // a reflection of the room itself, caught once from the middle of the floor, so brass, glass and oiled wood pick up the firelight
