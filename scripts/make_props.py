@@ -233,7 +233,9 @@ def write_glb(path, parts):
             md = {"name": mt["name"], "pbrMetallicRoughness": pbr}
             if mt["double"]:
                 md["doubleSided"] = True
-            if mt["alpha"]:
+            if mt["alpha"] == "blend" or (len(mt["color"]) == 4 and mt["color"][3] < 1):
+                md["alphaMode"] = "BLEND"
+            elif mt["alpha"]:
                 md["alphaMode"] = "MASK"; md["alphaCutoff"] = 0.5
             if mt["emissive"]:
                 md["emissiveFactor"] = list(mt["emissive"])
@@ -771,6 +773,162 @@ def inkwell_and_quill():
             (quill_shaft, mat("quill_shaft", (0.95, 0.92, 0.84), rough=0.5)), (vane, feather)]
 
 
+
+# ======================================================================
+# Round two
+# ======================================================================
+
+COPPER = mat("copper", (0.86, 0.5, 0.33), rough=0.28, metal=1.0)
+GLASS = mat("glass_clear", (0.85, 0.92, 0.95, 0.22), rough=0.05, double=True)
+WATER = mat("water", (0.75, 0.85, 0.9, 0.35), rough=0.02)
+STONEWARE = mat("stoneware_glaze", (0.36, 0.46, 0.5), rough=0.3)
+STONEWARE_IN = mat("stoneware_inside", (0.9, 0.86, 0.78), rough=0.3)
+COCOA = mat("cocoa", (0.3, 0.16, 0.09), rough=0.15)
+MARSH = mat("marshmallow", (0.97, 0.95, 0.9), rough=0.8)
+VIOLET = mat("violet_petal", (0.42, 0.24, 0.7), rough=0.6, double=True)
+STEM = mat("stem_green", (0.28, 0.45, 0.22), rough=0.7, double=True)
+YELLOW = mat("flower_eye", (0.95, 0.8, 0.3), rough=0.6)
+
+
+def tex_from(path, size=512):
+    full = os.path.join(ROOT, "assets", "textures", path)
+    return Image.open(full).convert("RGB").resize((size, size), Image.LANCZOS)
+
+
+WALNUT = mat("walnut", (1, 1, 1), rough=0.45, tex=None)
+
+
+def kettle_copper():
+    body = lathe([(0, 0.0), (0.07, 0.0), (0.085, 0.01), (0.095, 0.04), (0.09, 0.09), (0.07, 0.12), (0.045, 0.135),
+                  (0.044, 0.14), (0, 0.14)], 56)
+    lid = lathe([(0.046, 0.138), (0.044, 0.148), (0.03, 0.155), (0.01, 0.158), (0.008, 0.165), (0.016, 0.172), (0, 0.178)], 40)
+    spout = tube(bezier((0.08, 0.04, 0), (0.12, 0.05, 0), (0.13, 0.11, 0), (0.16, 0.15, 0), 20), list(np.linspace(0.018, 0.007, 20)), 14)
+    bail = tube(bezier((-0.06, 0.12, 0), (-0.06, 0.25, 0), (0.06, 0.25, 0), (0.06, 0.12, 0), 28), 0.005, 10)
+    grip = tube([(-0.025, 0.215, 0), (0.025, 0.215, 0)], 0.011, 14)
+    return [(merge(body, lid, spout, bail), COPPER), (grip, mat("wood_grip", (0.25, 0.14, 0.08), rough=0.5))]
+
+
+def cocoa_mug():
+    outer = lathe([(0, 0), (0.038, 0), (0.042, 0.004), (0.044, 0.05), (0.045, 0.095), (0.041, 0.097)], 48)
+    inner = lathe([(0.041, 0.097), (0.04, 0.05), (0.037, 0.01), (0, 0.008)], 48)
+    handle = tube(bezier((0.043, 0.08, 0), (0.08, 0.085, 0), (0.08, 0.025, 0), (0.044, 0.025, 0), 20), 0.007, 12)
+    cocoa = disc(0.0405, 0.085, 40)
+    marsh = []
+    for k in range(4):
+        a = k * 1.7 + 0.3; r = 0.018 if k else 0.0
+        marsh.append(xform(box(0.014, 0.012, 0.014), rot=(0.2 * k, a, 0.1), move=(r * math.cos(a), 0.09, r * math.sin(a))))
+    return [(merge(outer, handle), STONEWARE), (inner, STONEWARE_IN), (cocoa, COCOA), (merge(*marsh), MARSH)]
+
+
+def carafe_and_glass():
+    carafe = lathe([(0, 0), (0.06, 0), (0.065, 0.02), (0.062, 0.08), (0.045, 0.13), (0.022, 0.17), (0.02, 0.22),
+                    (0.026, 0.23), (0.018, 0.232), (0.017, 0.2), (0.019, 0.17), (0.04, 0.13), (0.057, 0.08),
+                    (0.059, 0.02), (0, 0.006)], 48)
+    water = lathe([(0, 0.006), (0.057, 0.02), (0.056, 0.08), (0.045, 0.11), (0, 0.11)], 40)
+    glass = lathe([(0, 0), (0.03, 0), (0.033, 0.005), (0.036, 0.09), (0.033, 0.09), (0.03, 0.01), (0, 0.008)], 40)
+    glass = xform(glass, move=(0.11, 0, 0.03))
+    gw = xform(lathe([(0, 0.008), (0.03, 0.01), (0.032, 0.05), (0, 0.05)], 32), move=(0.11, 0, 0.03))
+    return [(merge(carafe, glass), GLASS), (merge(water, gw), WATER)]
+
+
+def pillow():
+    """A plump down pillow, 66 x 46 cm, pinched at the corners and seam."""
+    W, D, T = 0.66, 0.46, 0.15
+    nx, nz = 40, 30
+
+    def h(x, z):
+        u, v = 2 * x / W, 2 * z / D
+        return T / 2 * (1 - u * u) ** 0.5 * (1 - v * v) ** 0.5 * (1 - 0.15 * abs(u * v))
+    top = grid(W, D, nx, nz, h)
+    bot = grid(W, D, nx, nz, lambda x, z: -h(x, z))
+    bot["i"] = bot["i"].reshape(-1, 3)[:, ::-1].ravel()
+    bot["n"] = smooth_normals(bot["p"], bot["i"])
+    # pull corners in a little, as a stuffed pillow does
+    for m in (top, bot):
+        p = m["p"]
+        u, v = 2 * p[:, 0] / W, 2 * p[:, 2] / D
+        squeeze = 1 - 0.06 * (u * v) ** 2
+        p[:, 0] *= squeeze; p[:, 2] *= squeeze
+        p[:, 1] += T / 2
+    linen_m = mat("pillow_linen", (1, 1, 1), rough=0.9, tex=tex_from("linen/albedo.jpg"))
+    return [(merge(top, bot), linen_m)]
+
+
+def pipe_rack():
+    wal = mat("walnut", (1, 1, 1), rough=0.45, tex=tex_from("walnut/albedo.jpg"))
+    base = xform(box(0.3, 0.02, 0.1), move=(0, 0.01, 0))
+    back = xform(box(0.3, 0.12, 0.016), move=(0, 0.07, -0.042))
+    shelf = xform(box(0.3, 0.014, 0.05), move=(0, 0.1, -0.015))
+    parts = [(merge(base, back, shelf), wal)]
+    for k, x in enumerate((-0.09, 0.0, 0.09)):
+        if k == 1:
+            continue   # one pipe is out being smoked
+        for m, mt in pipe():
+            upright = xform(m, rot=(0, 0, -math.pi / 2))             # stem up, bowl down
+            parts.append((xform(upright, rot=(0, -math.pi / 2, 0), move=(x, 0.04, 0.0)), mt))
+    return parts
+
+
+def book_stack():
+    parts = []
+    y = 0.0
+    order = [3, 1, 4, 0, 2]
+    for k, b in enumerate(order):
+        T = [0.028, 0.035, 0.022, 0.04, 0.048][b]
+        rot = rng.uniform(-0.25, 0.25)
+        for m, mt in book(b):
+            parts.append((xform(m, rot=(0, rot, 0), move=(rng.uniform(-0.01, 0.01), y, rng.uniform(-0.01, 0.01))), mt))
+        y += T
+    return parts
+
+
+def coffee_grinder():
+    wal = mat("walnut", (1, 1, 1), rough=0.45, tex=tex_from("walnut/albedo.jpg"))
+    base = xform(box(0.12, 0.11, 0.12), move=(0, 0.055, 0))
+    drawer = xform(box(0.07, 0.035, 0.004), move=(0, 0.035, 0.061))
+    knob = xform(sphere(0.006, 12), move=(0, 0.035, 0.066))
+    hopper = lathe([(0.0, 0.11), (0.05, 0.11), (0.05, 0.12), (0.04, 0.15), (0.035, 0.155), (0.0, 0.155)], 40)
+    shaft = tube([(0, 0.155, 0), (0, 0.18, 0)], 0.005, 10)
+    crank = tube([(0, 0.18, 0), (0.06, 0.183, 0), (0.08, 0.185, 0)], 0.003, 8)
+    grip = xform(lathe([(0.0, 0.0), (0.007, 0.002), (0.008, 0.02), (0.006, 0.025), (0, 0.026)], 16), move=(0.08, 0.185, 0))
+    return [(merge(base, drawer), wal), (merge(hopper, shaft, crank, knob), BRASS), (grip, mat("grip_wood", (0.2, 0.1, 0.05), rough=0.4))]
+
+
+def jar_of_violets():
+    """The spring jar of wild violets from the bedroom's seasonal decor."""
+    jar = lathe([(0, 0), (0.035, 0), (0.038, 0.006), (0.038, 0.08), (0.033, 0.09), (0.032, 0.1), (0.035, 0.102),
+                 (0.032, 0.104), (0.029, 0.1), (0.035, 0.08), (0.035, 0.006), (0, 0.004)], 40)
+    water = lathe([(0, 0.004), (0.034, 0.006), (0.034, 0.06), (0, 0.06)], 32)
+    stems, petals, eyes, leaves = [], [], [], []
+    for k in range(9):
+        a = rng.uniform(0, 6.28); lean = rng.uniform(0.1, 0.45); L = rng.uniform(0.1, 0.14)
+        top = np.array([math.cos(a) * lean * L, 0.01 + L, math.sin(a) * lean * L])
+        path = bezier((0, 0.01, 0), (0, 0.06, 0), top * [0.6, 0.85, 0.6], top, 10)
+        stems.append(tube(path, 0.0012, 5))
+        for j in range(5):
+            b = j * 2 * math.pi / 5 + rng.uniform(-0.2, 0.2)
+            pet = sphere(0.007, 10, (1.0, 0.25, 0.6))
+            petals.append(xform(pet, rot=(0, -b, 0.3), move=top + [0.006 * math.cos(b), 0.002, 0.006 * math.sin(b)]))
+        eyes.append(xform(sphere(0.002, 8), move=top + [0, 0.003, 0]))
+    for k in range(5):
+        a = rng.uniform(0, 6.28)
+        leaves.append(xform(sphere(0.016, 12, (1.0, 0.12, 0.8)), rot=(0.5, a, 0), move=(0.03 * math.cos(a), 0.1, 0.03 * math.sin(a))))
+    return [(jar, GLASS), (water, WATER), (merge(*stems, *leaves), STEM), (merge(*petals), VIOLET), (merge(*eyes), YELLOW)]
+
+
+def round_two():
+    global rng
+    rng = np.random.default_rng(1729 + 2)
+    save("kettle_copper", kettle_copper(), "A copper kettle with a bail handle, for the hearth or the tea tray.")
+    save("cocoa_mug", cocoa_mug(), "A blue stoneware mug of cocoa with marshmallows.")
+    save("carafe_and_glass", carafe_and_glass(), "The bedside water carafe and a glass.")
+    save("pillow", pillow(), "A plump linen pillow, 66 x 46 cm.")
+    save("pipe_rack", pipe_rack(), "A walnut pipe rack holding two pipes; the middle slot is empty.")
+    save("book_stack", book_stack(), "The five MVP books in a loose stack.")
+    save("coffee_grinder", coffee_grinder(), "A walnut box coffee grinder with a brass hopper and crank.")
+    save("jar_of_violets", jar_of_violets(), "A jar of wild violets, the bedroom's spring decoration.")
+
+
 def main():
     print("props")
     for s in range(3):
@@ -794,6 +952,7 @@ def main():
     save("pipe_briar", pipe(), "A bent briar pipe.")
     save("tobacco_tin", tobacco_tin(), "A tin of pipe blend.")
     save("inkwell_quill", inkwell_and_quill(), "An inkwell with a quill resting in it.")
+    round_two()
     with open(os.path.join(OUT, "MANIFEST.md"), "w") as f:
         f.write("# Props manifest\n\nAll props are original, generated by `scripts/make_props.py`. No third-party material: yours to use however you like (see assets/CREDITS.md). "
                 "Binary glTF 2.0 (`.glb`), metres, y up, resting on y = 0 and centred on the origin. "
