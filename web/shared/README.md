@@ -1,5 +1,7 @@
 # Shared sound and weather
 
+**For rooms, use `soundscape.js`** (see `SOUNDSCAPE.md`): it adds room beds, one-shot sounds, footsteps, interface sounds and music on top of everything below, and one `goTo('library')` call does the lot. `ambience.js` below is the recorded-weather layer it builds on.
+
 `ambience.js` is the one place every room gets its sound from, so the bedroom, the Attic Loft and the tower rooms all sound like the same castle. It plays the files in `assets/audio/` and mixes them following design bible section 10.
 
 - **Rain strength:** `setRain('off' | 'drizzle' | 'steady' | 'storm')`. All three rain layers crossfade to the matching recordings.
