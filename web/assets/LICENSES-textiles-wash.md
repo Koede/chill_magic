@@ -22,3 +22,4 @@ All models are from Poly Haven, licence CC0 1.0 (public domain). No attribution 
 | `stool_chinese.glb` | chinese_stool | https://polyhaven.com/a/chinese_stool | CC0 1.0 |
 | `stool_folding.glb` | folding_wooden_stool | https://polyhaven.com/a/folding_wooden_stool | CC0 1.0 |
 | `side_table.glb` | side_table_01 | https://polyhaven.com/a/side_table_01 | CC0 1.0 |
+| `spinning_wheel.glb` | spinning_wheel_01 | https://polyhaven.com/a/spinning_wheel_01 | CC0 1.0 |
