@@ -1354,8 +1354,8 @@ const trapThing = part('trap', W3(TRAP.x, .15, TRAP.z), 2.1, 'lift the trapdoor'
   trapThing.label = () => nearHole() ? 'climb down the ladder to the tower' : lab(); trapThing.act = () => { if (nearHole()) { sfx.door(); leaveRoom('../tower/coats.html?from=bedroom'); } else act(); }; }
 part('desk', recW('desk', 0, 1.56, 2.0), 1.7, 'fold the desk down', 'fold the desk up', 'door');
 function leaveRoom(url) { if (S.busy || S.mode !== 'walk') return; S.busy = true; $('fade').classList.add('on'); sfx.cloth(); setTimeout(() => { location.href = url; }, 850); }
-things.push({ pos: recW('ward', 0, 1.0, RAD - 1.0), range: 2.0, walkOnly: true, wide: true, label: () => 'climb the ladder at the back of the wardrobe', act: () => leaveRoom('../attic/index.html?from=bedroom') });
-things.push({ pos: recW('blue', 0, .8, RAD - .5), range: 1.9, walkOnly: true, wide: true, label: () => 'open the small blue door', act: () => { sfx.creak(); leaveRoom('../library-balcony/index.html?from=bedroom'); } });
+things.push({ pos: recW('ward', 0, 1.0, RAD - 1.0), range: 1.6, walkOnly: true, wide: true, pri: .3, label: () => 'climb the ladder at the back of the wardrobe', act: () => leaveRoom('../attic/index.html?from=bedroom') });
+things.push({ pos: recW('blue', 0, .8, RAD - .5), range: 1.3, walkOnly: true, wide: true, pri: .3, label: () => 'open the small blue door', act: () => { sfx.creak(); leaveRoom('../library-balcony/index.html?from=bedroom'); } });
 const ladderThing = part('ladder', new T.Vector3(), 1.5, 'roll the ladder along', 'roll the ladder back');
 part('tea', W3(TEA.x, .12, TEA.z), 1.7, 'call up the tea table', 'send the tea table down', 'clink', { wide: true });
 part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lanterns up');
@@ -1373,7 +1373,7 @@ function findThing() {
   for (const th of things) { if (th.walkOnly && S.mode !== 'walk') continue; if (S.mode === 'bed') continue;
     const d = th.pos.clone().sub(camera.position), dist = d.length(); if (dist > th.range) continue;
     const dot = d.normalize().dot(fwd); if (dot < (th.wide ? .35 : .6)) continue; if (!th.label()) continue;
-    const sc = dot - dist * .15 - (th.wide ? .25 : 0); if (sc > bs) { bs = sc; best = th; } }
+    const sc = dot - dist * .15 - (th.wide ? .25 : 0) + (th.pri || 0); if (sc > bs) { bs = sc; best = th; } }
   if (!best && S.mode === 'bed') return FOLK.length === 2 ? { label: () => 'turn to them', act: bedMenu } : { label: () => 'get up', act: () => settle('walk') };
   return best;
 }

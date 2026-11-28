@@ -12,7 +12,7 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | --- | --- |
 | [prompt.md](prompt.md) | **Handoff prompt** for the next agent or collaborator: every confirmed decision, current state and next steps |
 | [docs/design_bible.md](docs/design_bible.md) | The full design bible: world, all 20 rooms, Elenwë, systems, rain, discoveries, art, audio, tech, state machines, assets, roadmap and the dialogue spec. **The source of truth.** |
-| [web/bedroom/](web/bedroom/README.md) | **Playable now:** your bedroom on a rainy evening, in a browser. Open `web/bedroom/index.html` |
+| [web/](web/README.md) | **Playable now:** the bedroom, Wren Tower, the attic loft, the library and its balcony, in a browser, all connected. Start at `web/bedroom/index.html` |
 | [assets/SOURCING.md](assets/SOURCING.md) | Where to get every 3D, texture and audio asset free or cheap, with links and licenses |
 | [docs/fable_prompt.md](docs/fable_prompt.md) | The original handoff prompt (partly superseded by the bible) |
 
