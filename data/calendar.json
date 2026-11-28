@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "year": {
+    "seasons": ["spring", "summer", "autumn", "winter"],
+    "days_per_season_default": 7,
+    "game_days_per_year_default": 28,
+    "real_minutes_per_game_day_default": 96,
+    "placement": "season_and_day"
+  },
+  "week": [
+    {"day": 1, "name": "Starday", "classes": true, "note": "Bells ring early, students are sleepy"},
+    {"day": 2, "name": "Moonday", "classes": true, "note": "Baking day; Mother Hesketh bakes the week's first loaves"},
+    {"day": 3, "name": "Tidesday", "classes": true, "note": "Potions day; the bath water is always warm"},
+    {"day": 4, "name": "Emberday", "classes": true, "note": "Charms and Divination; extra candles in the hall"},
+    {"day": 5, "name": "Frithday", "classes": true, "note": "Market day in the courtyard"},
+    {"day": 6, "name": "Mossday", "classes": true, "note": "Greenhouse and garden work"},
+    {"day": 7, "name": "Restday", "classes": false, "note": "No classes; the library stays open late"}
+  ],
+  "daily_schedule": [
+    {"time": "07:00", "event": "Hearth sprite wakes the fire; kettle goes on", "place": "kitchen, study"},
+    {"time": "08:00", "event": "Breakfast: porridge, toast, honey, tea", "place": "grand_dining_hall"},
+    {"time": "09:00", "event": "First lesson block", "place": "herbology_alchemy_classroom or charms_divination_classroom"},
+    {"time": "11:00", "event": "Short break with biscuits", "place": "library_balcony"},
+    {"time": "12:00", "event": "Lunch: soup and bread", "place": "kitchen_nook"},
+    {"time": "14:00", "event": "Second lesson block (Potions on Tidesday, Charms on Emberday)", "place": "potion_lab or charms_divination_classroom"},
+    {"time": "16:00", "event": "Free time", "place": "anywhere"},
+    {"time": "18:00", "event": "Supper in the candlelit alcove", "place": "grand_dining_hall"},
+    {"time": "20:00", "event": "Evening tea made by Elenwë", "place": "study or elenwe_room"},
+    {"time": "21:00", "event": "Quiet hours begin; Wynn gently rattles the stairs", "place": "everywhere"},
+    {"time": "22:00", "event": "Lights down; the castle sleeps", "place": "bedroom"}
+  ],
+  "seasons": [
+    {
+      "id": "spring",
+      "name": "Wakening",
+      "weather": {"clear": 15, "overcast": 25, "fog": 20, "drizzle": 25, "steady_rain": 12, "storm": 3, "snow": 0},
+      "decor": ["wildflowers in every vase", "windows propped open", "dust sheets taken down"],
+      "garden": ["salmonberry", "foxglove", "moth orchids", "wishpuffs", "gray whales offshore"],
+      "elenwe": "light cardigan; picks flowers for every room; giddy",
+      "sounds": ["birdsong in the morning", "dripping gutters", "wind in open windows"]
+    },
+    {
+      "id": "summer",
+      "name": "Long Light",
+      "weather": {"clear": 35, "overcast": 20, "fog": 15, "drizzle": 10, "steady_rain": 10, "storm": 10, "snow": 0},
+      "decor": ["fern fronds on the rails", "sea-pinks in the bath", "linen throws over chairs"],
+      "garden": ["berries", "firefly ferns", "ember lilies"],
+      "elenwe": "sage summer dress; sun hat; beach walks",
+      "sounds": ["sea on the stone", "crickets at dusk"]
+    },
+    {
+      "id": "autumn",
+      "name": "Lanterns and Leaves",
+      "weather": {"clear": 5, "overcast": 25, "fog": 15, "drizzle": 20, "steady_rain": 20, "storm": 15, "snow": 0},
+      "decor": ["maple leaves on banisters", "pumpkins by the kitchen door", "apples in baskets", "a candle in every window"],
+      "garden": ["gold maple", "glowcaps", "lanternberries", "fogbloom"],
+      "elenwe": "rust shawl; cider; wistful poems",
+      "sounds": ["rain on the slates", "leaves on stone", "fire crackle"]
+    },
+    {
+      "id": "winter",
+      "name": "Hearth and Hush",
+      "weather": {"clear": 3, "overcast": 20, "fog": 10, "drizzle": 15, "steady_rain": 25, "storm": 20, "snow": 7},
+      "decor": ["cedar garlands", "red ribbons", "lanterns in windows", "great tree in the hall"],
+      "garden": ["snowbells", "bare branches", "glowing pond under ice"],
+      "elenwe": "red capelet; cocoa; snuggly; undone by snow",
+      "sounds": ["wind around the tower", "hearth sprite humming", "muffled snow"]
+    }
+  ],
+  "festivals": [
+    {"id": "window_opening_day", "name": "Window-Opening Day", "season": "spring", "day": 1, "moveable": false, "description": "Every window is pushed open at once; the first breeze clears the winter dust.", "rooms": ["all", "library", "study", "bedroom"], "song": "window_opening_song"},
+    {"id": "moth_orchid_night", "name": "Moth Orchid Night", "season": "spring", "day": 3, "moveable": false, "description": "The first orchid opens after dark and moth sprites gather around it.", "rooms": ["greenhouse", "grounds"], "song": "moth_light_song"},
+    {"id": "wishpuff_walk", "name": "Wishpuff Walk", "season": "spring", "day": 4, "moveable": false, "description": "Students follow the wishpuffs to the pond and each make a small wish.", "rooms": ["courtyards", "entrance_hall"], "song": null},
+    {"id": "puddle_parade", "name": "Puddle Parade", "season": "spring", "day": 5, "moveable": false, "description": "Umbrellas are compared, boots polished, and puddles stepped in on purpose.", "rooms": ["entrance_hall", "courtyards"], "song": null},
+    {"id": "gray_whale_watch", "name": "Gray Whale Watch", "season": "spring", "day": 6, "moveable": false, "description": "The Observatory shutters open for the migrating whales; students bring blankets and cake.", "rooms": ["observatory"], "song": null},
+    {"id": "great_shelf_sweep", "name": "The Great Shelf Sweep", "season": "spring", "day": 7, "moveable": false, "description": "The Library is dusted top to bottom; Elenwë sneezes and a book falls off the balcony.", "rooms": ["library", "dungeon_archive"], "song": null},
+    {"id": "long_evening_picnic", "name": "Long Evening Picnic", "season": "summer", "day": 1, "moveable": false, "description": "Lanterns hang in the gazebo and the academy eats outside until the stars come out.", "rooms": ["courtyards", "grand_dining_hall"], "song": "long_light_song"},
+    {"id": "firefly_fern_night", "name": "Firefly Fern Night", "season": "summer", "day": 2, "moveable": false, "description": "The ferns along the forest path light up one by one.", "rooms": ["forest_edge", "grounds"], "song": "firefly_fern_song"},
+    {"id": "sea_fog_breakfast", "name": "Sea Fog Breakfast", "season": "summer", "day": 3, "moveable": false, "description": "Breakfast by the window in thick fog while the lighthouse horn sounds.", "rooms": ["grand_dining_hall", "observatory"], "song": null},
+    {"id": "berry_pie_afternoon", "name": "Berry Pie Afternoon", "season": "summer", "day": 4, "moveable": false, "description": "Students help bake pies with summer berries; the last slice is always contested.", "rooms": ["kitchen", "pantry"], "song": null},
+    {"id": "linen_airing", "name": "Linen Airing", "season": "summer", "day": 5, "moveable": false, "description": "Every linen throw is hung in the sun and smells of the sea by evening.", "rooms": ["bedroom", "study", "baths"], "song": null},
+    {"id": "meteor_watch", "name": "Meteor Watch", "season": "summer", "day": 6, "moveable": false, "description": "The Observatory roof opens for the summer meteor shower.", "rooms": ["observatory", "east_tower_top"], "song": null},
+    {"id": "lantern_night", "name": "Lantern Night", "season": "autumn", "day": 1, "moveable": false, "description": "The castle lanterns are lit all at once at dusk; Wynn carves a pumpkin she denies carving.", "rooms": ["all", "courtyards"], "song": "lantern_night_song"},
+    {"id": "first_rain_walk", "name": "First Rain Walk", "season": "autumn", "day": 2, "moveable": true, "weather_trigger": "first autumn rain", "description": "Elenwë takes you outside in the rain with one umbrella and a very large hat.", "rooms": ["courtyards", "forest_path"], "song": null},
+    {"id": "apple_and_cider_day", "name": "Apple and Cider Day", "season": "autumn", "day": 3, "moveable": false, "description": "Apples are pressed in the kitchen and cider is warmed with cinnamon.", "rooms": ["kitchen", "grand_dining_hall"], "song": null},
+    {"id": "glowcap_gathering", "name": "Glowcap Gathering", "season": "autumn", "day": 4, "moveable": false, "description": "Students gather glowcaps with Tobiah Reed; only the silver-rimmed ones are picked.", "rooms": ["forest_path", "greenhouse"], "song": null},
+    {"id": "leaf_pressing", "name": "Leaf Pressing", "season": "autumn", "day": 5, "moveable": false, "description": "Gold maple leaves are pressed between the pages of old books as bookmarks.", "rooms": ["library", "study"], "song": null},
+    {"id": "first_frost_tea", "name": "First Frost Tea", "season": "autumn", "day": 7, "moveable": true, "weather_trigger": "first frost", "description": "A pot of tea with frost-sugar on top, served at the library tea table.", "rooms": ["library", "study"], "song": "frost_tea_song"},
+    {"id": "cedar_garland_day", "name": "Cedar Garland Day", "season": "winter", "day": 1, "moveable": false, "description": "Cedar garlands and red ribbons go on every rail; the great tree is lit in the hall.", "rooms": ["grand_dining_hall", "entrance_hall"], "song": "hearth_lullaby"},
+    {"id": "midwinter_book_swap", "name": "Midwinter Book Swap", "season": "winter", "day": 3, "moveable": false, "description": "Everyone brings a loved book and swaps it; nobody keeps their own.", "rooms": ["library", "study"], "song": null},
+    {"id": "midwinter_feast", "name": "Midwinter Feast and Window Candles", "season": "winter", "day": 4, "moveable": false, "description": "The solstice: a candle in every window and a feast at the longest table in the academy.", "rooms": ["all", "grand_dining_hall"], "song": "midwinter_candle_song"},
+    {"id": "snowbell_watch", "name": "Snowbell Watch", "season": "winter", "day": 5, "moveable": false, "description": "Students count the snowbells under the frost with cocoa in hand.", "rooms": ["courtyards", "garden"], "song": "snowbell_song"},
+    {"id": "storm_story_circle", "name": "Storm Story Circle", "season": "winter", "day": 6, "moveable": false, "description": "On a windy night the castle gathers by the fire to tell stories until the storm passes.", "rooms": ["library", "study"], "song": "storm_circle_song"},
+    {"id": "glowing_pond_walk", "name": "Glowing Pond Walk", "season": "winter", "day": 7, "moveable": true, "weather_trigger": "first snow", "description": "Lanterns walk around the pond while the moonkoi glow under the ice.", "rooms": ["pond", "courtyards"], "song": null}
+  ],
+  "room_changes": [
+    {"room": "entrance_hall", "spring": "wildflower vases; door propped open", "summer": "fern fronds on the rails; sea draught", "autumn": "maple leaves and pumpkins by the door", "winter": "cedar garland, red ribbons, lanterns"},
+    {"room": "library", "spring": "dust sheets down; bright reading light", "summer": "long afternoons; balcony door open", "autumn": "candles on every table; fire lit earlier", "winter": "hearth lit all day; balcony under snow"},
+    {"room": "grand_dining_hall", "spring": "tulip centrepiece", "summer": "outdoor tables in the courtyard", "autumn": "apples and candles; cider jug", "winter": "great tree; midwinter feast"},
+    {"room": "kitchen", "spring": "fresh herbs in pots", "summer": "berry jars; pie tins", "autumn": "baked apples; cinnamon", "winter": "spiced cocoa; gingerbread on the sill"},
+    {"room": "herbology_alchemy_classroom", "spring": "seed trays; moth orchid jar", "summer": "drying herbs from the beams", "autumn": "glowcap jars lined up", "winter": "frost on the glass; snowbells in a vase"},
+    {"room": "charms_divination_classroom", "spring": "paper wishpuff bunting", "summer": "star charts on the ceiling", "autumn": "fortune candles; crystal bowl", "winter": "candle in each corner; cards for snow"},
+    {"room": "baths", "spring": "sea-pink soap", "summer": "open shutters; sea air", "autumn": "rain on the skylight; warm steam", "winter": "bath salts; windows fogged"},
+    {"room": "headmasters_office", "spring": "open window; fresh flowers", "summer": "sun on the desk; a fan", "autumn": "pumpkins on the shelf", "winter": "fire always going; cocoa on the desk"},
+    {"room": "study", "spring": "open window; wildflowers", "summer": "linen throws; cool tiles", "autumn": "leaves in a jar; a candle", "winter": "blanket; red capelet; lamp on"},
+    {"room": "bedroom", "spring": "window open to the fog; spring quilt", "summer": "lightweight linen; sea-pink pillows", "autumn": "rust blanket; candles on the sill", "winter": "thick quilt; cedar garland on the bedpost"},
+    {"room": "elenwe_room", "spring": "flowers everywhere; cardigan on the chair", "summer": "sage dress on the hanger; sun hat", "autumn": "rust shawl; cider mugs", "winter": "red capelet; cocoa and biscuits"},
+    {"room": "observatory", "spring": "gray whale charts", "summer": "meteor cushions", "autumn": "autumn star maps", "winter": "long nights; telescope wrapped in a blanket"},
+    {"room": "greenhouse", "spring": "moth orchids; wishpuffs in the vents", "summer": "berries; firefly ferns", "autumn": "glowcaps; lanternberries", "winter": "bare branches; snowbells in pots"},
+    {"room": "potion_lab", "spring": "fresh flowers in the glass", "summer": "lighter, dryer air", "autumn": "cauldron smoking; cider stock", "winter": "snow melts on the sill; warm flasks"},
+    {"room": "courtyards", "spring": "wishpuffs; puddles", "summer": "picnics; long light", "autumn": "leaves; first rain", "winter": "snow on the statues; pond ice"}
+  ],
+  "arcs": [
+    {"id": "arc_01_missing_moth", "season": "spring", "title": "The Missing Moth", "hook": "A moth orchid is missing a bloom.", "payoff": "The bloom is found pressed in a book in Elenwë's room.", "festival": "moth_orchid_night"},
+    {"id": "arc_02_letter_under_the_stair", "season": "spring", "title": "The Letter Under the Stair", "hook": "A letter asks for a winter sweater.", "payoff": "The sweater appears in the Study before winter.", "festival": "window_opening_day"},
+    {"id": "arc_03_wishpuff_map", "season": "spring", "title": "The Wishpuff Map", "hook": "A map of wish spots turns up in the Charms classroom.", "payoff": "The pond's secret wish-stone is found.", "festival": "wishpuff_walk"},
+    {"id": "arc_04_sea_fog_secret", "season": "summer", "title": "Sea Fog Secret", "hook": "A ship's bell is heard in the fog, but no ship is there.", "payoff": "It is Mother Hesketh's old handbell, rung to call the cook's cat home.", "festival": "sea_fog_breakfast"},
+    {"id": "arc_05_pie_recipe", "season": "summer", "title": "The Pie Recipe", "hook": "Mother Hesketh's pie recipe has gone missing.", "payoff": "It is hidden in a jar of raspberry jam in the pantry, with a note from Wynn.", "festival": "berry_pie_afternoon"},
+    {"id": "arc_06_firefly_lantern", "season": "summer", "title": "The Firefly Lantern", "hook": "One firefly fern has stopped glowing.", "payoff": "A shy moth sprite sleeps in its leaves and dims the light when it dreams.", "festival": "firefly_fern_night"},
+    {"id": "arc_07_wynns_pumpkin", "season": "autumn", "title": "Wynn's Pumpkin", "hook": "A carved pumpkin appears on the kitchen step that Wynn did not carve.", "payoff": "Bartleby carved it and is embarrassed by how good it is.", "festival": "lantern_night"},
+    {"id": "arc_08_glowcap_sorting", "season": "autumn", "title": "The Glowcap Sorting Puzzle", "hook": "Tobiah's glowcap basket is mixed up.", "payoff": "The player sorts the silver-rimmed caps and earns a jar of lanternberry jam.", "festival": "glowcap_gathering"},
+    {"id": "arc_09_lost_bookmark", "season": "autumn", "title": "The Lost Bookmark", "hook": "A pressed leaf bookmark has a note on the back.", "payoff": "The note points to a forgotten reading nook in the Lantern Nook.", "festival": "leaf_pressing"},
+    {"id": "arc_10_empty_stocking", "season": "winter", "title": "The Empty Stocking", "hook": "There is one red stocking too many in the hall.", "payoff": "The extra stocking belongs to the hearth sprite, who has been collecting kindnesses all year.", "festival": "cedar_garland_day"},
+    {"id": "arc_11_swap_gone_wrong", "season": "winter", "title": "The Swap That Went Wrong", "hook": "An unnamed book is swapped at the book swap.", "payoff": "It is Elenwë's old poetry, and she is delighted to be asked for it.", "festival": "midwinter_book_swap"},
+    {"id": "arc_12_long_night_story", "season": "winter", "title": "The Long Night Story", "hook": "A story told at the storm circle has a missing last chapter.", "payoff": "The player and Elenwë write the last chapter together and it is read at the midwinter feast.", "festival": "storm_story_circle"}
+  ],
+  "songs": [
+    {"id": "hearth_lullaby", "title": "Lullaby for the Hearth", "type": "lullaby", "setting": "winter bedtime", "lines": ["Little fire, keep the cold away,", "little hearth, hum the night to stay.", "Close the shutters, dim the lamp,", "let the rain be soft and damp.", "Sleep now, tea is cool, the stars are low,", "the castle counts its candles, slow, slow."]},
+    {"id": "moth_light_song", "title": "Moth-Light Song", "type": "lullaby", "setting": "spring evening", "lines": ["Moths come dancing, pale and round,", "over orchids, soft as sound.", "Wings like paper, lanterns small,", "flutter in the garden hall.", "Fly away, and fly back home,", "when the dark has brought you home."]},
+    {"id": "window_opening_song", "title": "Window-Opening Song", "type": "festival", "setting": "spring morning", "lines": ["Push the window, let it swing,", "let the wind come in to sing.", "Dust goes out and sunlight in,", "open up, the spring's begun.", "Hush the old and hail the new,", "open wide and find the blue."]},
+    {"id": "long_light_song", "title": "Long-Light Song", "type": "festival", "setting": "summer afternoon", "lines": ["Warm the stones and cool the sea,", "long light lies on you and me.", "Berries red and linen dry,", "sleepy clouds go wandering by.", "Lie in the sun and let it be,", "summer's slow and so are we."]},
+    {"id": "firefly_fern_song", "title": "Firefly Fern Song", "type": "lullaby", "setting": "summer night", "lines": ["Ferns are lit by tiny sparks,", "one, and two, and then the dark's gone bright.", "Catch the glow and let it go,", "back into the ferns below.", "Glow, little friend, so bright and small,", "the forest keeps you safe for all."]},
+    {"id": "lantern_night_song", "title": "Lantern Night Song", "type": "festival", "setting": "autumn dusk", "lines": ["Light the lanterns, one by one,", "from the gate to the setting sun.", "Leaves come down and rain comes too,", "but the castle glows for you.", "Hold your cup and hold your friend,", "lanterns burn until the end."]},
+    {"id": "frost_tea_song", "title": "Frost Tea Song", "type": "festival", "setting": "first frost", "lines": ["Frost upon the window glass,", "tea in the pot, the fire at last.", "Sugar on the cup like snow,", "warm your hands and bend and blow.", "Sip it slow, the night is long,", "sip it slow and sing along."]},
+    {"id": "midwinter_candle_song", "title": "Midwinter Candle Song", "type": "festival", "setting": "solstice", "lines": ["One candle in each window pane,", "the longest night will end again.", "Sing the dark a gentle song,", "the light is coming, soft and strong.", "Sing and share the bread and wine,", "the winter turns and the year is mine and yours."]},
+    {"id": "storm_circle_song", "title": "Storm Circle Song", "type": "festival", "setting": "windy night", "lines": ["Wind on the tower, rain on the stair,", "tell me a story, tell me there.", "Thunder rolls from far away,", "the story walks us through the day.", "Who was brave and who was kind?", "Tell it true and tell it kind."]},
+    {"id": "snowbell_song", "title": "Snowbell Song", "type": "festival", "setting": "first snow", "lines": ["Snow comes down so soft and slow,", "little bells are in the snow.", "Count them one and count them two,", "ring them soft as the morning dew.", "Snow is quiet, snow is kind,", "snow is yours, and mine, and kind."]}
+  ]
+}
