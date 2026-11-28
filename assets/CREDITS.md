@@ -46,3 +46,7 @@ These were made by the scripts in `scripts/` from noise, maths and the fonts abo
 - **CC0** (Poly Haven, ambientCG, many Freesound sounds): no credit needed, but list them here anyway so you know where they came from.
 - **CC-BY** (some Freesound sounds): credit is required. Add the author, title, link and licence here, and put the same line in the game's credits.
 - **Fab / Megascans**: Fab Standard License. Fine to ship inside a game, not as loose files. Note the listing URL here.
+
+## Underground rooms (web/underground, web/wine-cellar, web/dungeon-archive, web/catacomb, web/lantern-nook, web/rain-room)
+
+Uses the Poly Haven / ambientCG CC0 texture sets already listed above (rustic_stone_wall, castle_wall_slates, basalt_wall, monastery_stone_floor, flagstone_floor, slate_floor, old_wood_floor, dark_wood, oak, rough_pine_door, wooden_panels, japanese_cedar_planks, brass_aged, cast_iron, parchment, paper005, moss_velvet, knitted_fleece, wool_boucle, rough_linen, patchwork_quilt, clay_plaster, leather_tan, book_pattern), downsized to 512 px by `web/underground/tools/bundle_assets.py`, and the original sounds in `assets/audio`. The brick, runes, fern and all other props are made in code. No new third-party files.
