@@ -12,7 +12,7 @@
 'use strict';
 const T = THREE;
 // three r128 treats hex colours as linear, which washes everything out under sRGB output; treat them as sRGB instead
-['MeshStandardMaterial', 'MeshPhysicalMaterial'].forEach(n => { const O = T[n]; T[n] = class extends O { constructor(p) { super(p); if (p) { if (p.color !== undefined) this.color.convertSRGBToLinear(); if (p.emissive !== undefined) this.emissive.convertSRGBToLinear(); } } }; });
+if (+T.REVISION < 152) ['MeshStandardMaterial', 'MeshPhysicalMaterial'].forEach(n => { const O = T[n]; T[n] = class extends O { constructor(p) { super(p); if (p) { if (p.color !== undefined) this.color.convertSRGBToLinear(); if (p.emissive !== undefined) this.emissive.convertSRGBToLinear(); } } }; });
 const D2R = Math.PI / 180;
 const BASE = new URL('.', document.currentScript.src).href;
 const ASSETS = new URL('../../assets/', BASE).href;
@@ -125,7 +125,7 @@ function start(cfg) {
   function mat(name, o) {
     o = o || {};
     const m = new T.MeshStandardMaterial({ color: o.color || '#fff', roughness: o.rough != null ? o.rough : .85, metalness: o.metal || 0, side: o.side || T.FrontSide }); m.envMapIntensity = o.envI != null ? o.envI : (o.metal > .5 ? 1 : .45);
-    if (o.emissive) { m.emissive = new T.Color(o.emissive).convertSRGBToLinear(); m.emissiveIntensity = o.ei != null ? o.ei : 1; }
+    if (o.emissive) { m.emissive = new T.Color(o.emissive); if (+T.REVISION < 152) m.emissive.convertSRGBToLinear(); m.emissiveIntensity = o.ei != null ? o.ei : 1; }
     if (o.opacity != null) { m.transparent = true; m.opacity = o.opacity; if (o.depthWrite === false) m.depthWrite = false; }
     if (name) {
       const d = ASSETS + 'textures/' + name + '/', rp = o.repeat || [1, 1];
@@ -144,22 +144,24 @@ function start(cfg) {
   let ambReady = null;
   function loadAmb() {
     if (ambReady) return ambReady;
-    return (ambReady = import(SHARED + 'ambience.js').then(M => {
-      const a = new M.Ambience({ base: ASSETS + 'audio/', volume: .85 }); ctx.amb = a;
-      return a.start().then(() => { cfg.audio && cfg.audio(a, ctx); applyAudioMood(); });
+    return (ambReady = import(SHARED + 'soundscape.js').then(M => {
+      const a = new M.Soundscape({ base: ASSETS + 'audio/', volume: .85 }); ctx.amb = a;
+      return a.start().then(() => { if (cfg.soundRoom) a.goTo(cfg.soundRoom, { fade: 1.5 }); cfg.audio && cfg.audio(a, ctx); applyAudioMood(); });
     }).catch(e => console.warn('[towers] no sound:', e.message)));
   }
   ctx.sfx = (name, o) => { try { ctx.amb && ctx.amb.started && ctx.amb.play(name, o || {}); } catch (e) {} };
+  ctx.ui = name => { try { ctx.amb && ctx.amb.started && ctx.amb.ui && ctx.amb.ui(name); } catch (e) {} };
+  ctx.voice = (name, o) => { try { ctx.amb && ctx.amb.started && ctx.amb.sfx && ctx.amb.sfx(name, o || {}); } catch (e) {} };
   function applyAudioMood() { const m = (cfg.moods || []).find(x => x.id === ctx.mood); if (ctx.amb && ctx.amb.started && m && m.audio) m.audio(ctx.amb, ctx); }
 
   // ---- ui helpers
   let toastTimer = 0;
   ctx.toast = (txt, secret) => { toastEl.textContent = txt; toastEl.className = 'hud on' + (secret ? ' secret' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.className = 'hud', secret ? 6000 : 3600); };
-  ctx.secret = (id, txt) => { if (ctx.secrets.has(id)) return false; ctx.secrets.add(id); ctx.toast('✦ Secret found: ' + txt, true); updFound(); try { localStorage.setItem('wren-secrets-' + cfg.id, JSON.stringify([...ctx.secrets])); } catch (e) {} ctx.sfx('candle/wick_catch', { volume: .7 }); return true; };
+  ctx.secret = (id, txt) => { if (ctx.secrets.has(id)) return false; ctx.secrets.add(id); ctx.toast('✦ Secret found: ' + txt, true); updFound(); try { localStorage.setItem('wren-secrets-' + cfg.id, JSON.stringify([...ctx.secrets])); } catch (e) {} ctx.sfx('candle/wick_catch', { volume: .7 }); ctx.ui('secret'); return true; };
   function updFound() { foundEl.textContent = ctx.secrets.size ? '✦ ' + ctx.secrets.size + ' secret' + (ctx.secrets.size > 1 ? 's' : '') + ' found' : ''; }
   try { (JSON.parse(localStorage.getItem('wren-secrets-' + cfg.id) || '[]')).forEach(s => ctx.secrets.add(s)); updFound(); } catch (e) {}
-  ctx.read = (title, html) => { panel.firstElementChild.innerHTML = '<h3>' + title + '</h3>' + html + '<p><small>E, Esc or tap to close</small></p>'; panel.classList.add('on'); };
-  const closePanel = () => panel.classList.remove('on');
+  ctx.read = (title, html) => { panel.firstElementChild.innerHTML = '<h3>' + title + '</h3>' + html + '<p><small>E, Esc or tap to close</small></p>'; panel.classList.add('on'); ctx.ui('open'); };
+  const closePanel = () => { if (panel.classList.contains('on')) ctx.ui('close'); panel.classList.remove('on'); };
   panel.addEventListener('pointerdown', e => { e.stopPropagation(); closePanel(); });
   ctx.go = href => { fade.style.opacity = 1; setTimeout(() => { location.href = href; }, 650); };
   ctx.stuck = what => { ctx.toast(what || 'The door is stuck. Nothing gives, however hard you push.'); ctx.sfx('foley/door_creak_open', { volume: .3, rate: .6 }); };
@@ -175,7 +177,7 @@ function start(cfg) {
   // ---- moods
   ctx.setMood = (id, quiet) => {
     const m = (cfg.moods || []).find(x => x.id === id) || (cfg.moods || [])[0]; if (!m) return;
-    ctx.mood = m.id;
+    ctx.mood = m.id; if (!quiet) ctx.ui('click');
     [...moodBar.children].forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
     cfg.onMood && cfg.onMood(m.id, ctx, quiet);
     applyAudioMood();
@@ -260,7 +262,7 @@ function start(cfg) {
   ctx.setMood((new URLSearchParams(location.search).get('mood')) || (cfg.moods && cfg.moods[0].id), true);
 
   // ---- resize
-  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); ctx.rk && ctx.rk.resize(innerWidth, innerHeight); }
   addEventListener('resize', resize); resize();
 
   // ---- start overlay: also unlocks sound
@@ -282,7 +284,7 @@ function start(cfg) {
       if (len > .02) {
         const v = (keys['shift'] ? 3.6 : 2.0) * dt, sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
         let nx = P.x + (-sy * f + cy * s) * v, nz = P.z + (-cy * f - sy * s) * v;
-        [nx, nz] = resolve(nx, nz); P.x = nx; P.z = nz; bob += dt * 7 * Math.min(1, len);
+        [nx, nz] = resolve(nx, nz); ctx.amb && ctx.amb.walk && ctx.amb.walk(Math.hypot(nx - P.x, nz - P.z), { running: !!keys['shift'] }); P.x = nx; P.z = nz; bob += dt * 7 * Math.min(1, len);
       }
     }
     P.yaw += 0;
@@ -299,7 +301,7 @@ function start(cfg) {
     target = panel.classList.contains('on') || startEl.parentNode ? null : pickAt(0, 0);
     if (target) { const l = typeof target.label === 'function' ? target.label() : target.label; promptEl.textContent = (matchMedia('(pointer:coarse)').matches ? '' : 'E · ') + l; promptEl.classList.add('on'); cross.classList.add('on'); }
     else { promptEl.classList.remove('on'); cross.classList.remove('on'); }
-    renderer.render(scene, camera);
+    if (ctx.rk) ctx.rk.render(); else renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   function resolve(x, z) {

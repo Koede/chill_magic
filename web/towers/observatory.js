@@ -24,12 +24,12 @@ K.start({
   title: 'The Observatory', where: 'Star Tower · top',
   intro: ['A quiet round room under a copper dome that turns and opens on a slot. A great brass telescope, a moving orrery, and a nest of cushions in the middle.'],
   spawn: { x: -3.0, z: .3, yaw: -90, pitch: 4 },
-  nav: [{ href: 'index.html', label: 'Towers' }],
+  nav: [{ href: '../towers/', label: 'Towers' }],
   moods: [
-    { id: 'day', label: 'Day lesson', audio(a) { a.setRain('off'); a.setFire(.4); } },
-    { id: 'night', label: 'Clear night', audio(a) { a.setRain('off'); a.setFire(.6); } }
+    { id: 'day', label: 'Day lesson', audio(a) { a.setWeather('off'); a.setTime('day'); a.setFire(.4); } },
+    { id: 'night', label: 'Clear night', audio(a) { a.setWeather('off'); a.setTime('night'); a.setFire(.6); } }
   ],
-  audio(a) { a.setRoom({ roof: 'none', windows: .4, fire: 'hearth', walls: 'thick', sea: .5 }); },
+  soundRoom: 'observatory',
   env: ['#506080', '#a08060', '#2a2018'],
 
   build(ctx) {
@@ -54,12 +54,30 @@ K.start({
       const glass = new T.Mesh(new T.PlaneGeometry(.5, .5), K.glassMat('#cfe0f0', .16)); glass.position.z = -.05; g.add(glass);
       for (let i = 0; i < 8; i++) { const b = new T.Mesh(new T.SphereGeometry(.018, 6, 4), brassM); b.position.set(Math.cos(i * .785) * .33, Math.sin(i * .785) * .33, -.04); g.add(b); }
       const cross = new T.Mesh(new T.BoxGeometry(.5, .012, .012), brassM); cross.position.z = -.05; g.add(cross); const cr2 = cross.clone(); cr2.rotation.z = Math.PI / 2; g.add(cr2); scene.add(g); });
-    // the doorway: an arch, and beyond it a dark stair going down
-    { const a = 270, [x, z] = polar(a, R + .02); const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = -a * D2R;
-      const arch = new T.Mesh(new T.TorusGeometry(.55, .07, 8, 16, Math.PI), mat('basalt_wall', { repeat: [.3, .3] })); arch.position.set(0, 2.2, -.1); arch.scale.y = .6; g.add(arch);
-      const dark = new T.Mesh(new T.PlaneGeometry(1.1, 2.3), new T.MeshBasicMaterial({ color: '#0b0a0c' })); dark.position.set(0, 1.15, -.5); g.add(dark);
-      for (let i = 0; i < 4; i++) { const st = new T.Mesh(new T.BoxGeometry(1.0, .18, .35), mat('basalt_wall', { repeat: [.4, .2], color: '#9a9484' })); st.position.set(0, -.08 - i * .18, -.25 - i * .35); g.add(st); }
-      scene.add(g); ctx.interact(g, { label: 'Spiral stair down to the second floor', range: 3.6, fn: c => c.stuck('The stair spirals down into the dark, but the floors below are not built yet. The way is stuck.') });
+    // the doorway: a dressed-stone arch, an oak door standing a little open, and a dark stair going down behind it
+    { const a = 270, [x, z] = polar(a, R + .3); const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = -a * D2R;
+      const archShape = (w, hStraight, r) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, hStraight); s.absarc(0, hStraight, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, 0); return s; };
+      // stone surround: a block with the arched hole cut out of it, set into the wall thickness
+      const frame = archShape(1.7, 1.75, .85); frame.moveTo(0, 0); const outer = new T.Shape(); outer.moveTo(-.85, 0); outer.lineTo(.85, 0); outer.lineTo(.85, 2.62); outer.lineTo(-.85, 2.62); outer.lineTo(-.85, 0);
+      const hole = new T.Path(); hole.moveTo(-.5, 0); hole.lineTo(-.5, 1.7); hole.absarc(0, 1.7, .5, Math.PI, 0, true); hole.lineTo(.5, 0); hole.lineTo(-.5, 0); outer.holes.push(hole);
+      const sg = new T.ExtrudeGeometry(outer, { depth: THICK + .02, bevelEnabled: false }); const sm = new T.Mesh(sg, flat('#9a937f', { rough: .9 })); sm.position.z = -THICK - .31; sm.castShadow = sm.receiveShadow = true; g.add(sm);
+      // voussoir ring on the inside face for a hand-built look
+      for (let i = 0; i < 9; i++) { const ang = Math.PI * (i + .5) / 9; const v = new T.Mesh(new T.BoxGeometry(.16, .22, .1), flat(i % 2 ? '#aaa28c' : '#8d8671', { rough: .9 })); v.position.set(Math.cos(ang) * .62, 1.7 + Math.sin(ang) * .62, -.28); v.rotation.z = ang - Math.PI / 2; g.add(v); }
+      const key = new T.Mesh(new T.BoxGeometry(.2, .28, .12), flat('#b8b09a', { rough: .9 })); key.position.set(0, 2.34, -.28); g.add(key);
+      // stair beyond: dark void and steps going down
+      const dark = new T.Mesh(new T.PlaneGeometry(3, 3.4), new T.MeshBasicMaterial({ color: '#0a090b', side: T.DoubleSide })); dark.position.set(0, 1.5, -THICK - .25); dark.rotation.y = Math.PI; g.add(dark);
+      for (let i = 0; i < 5; i++) { const st = new T.Mesh(new T.BoxGeometry(1.0, .2, .32), flat('#7d776a', { rough: .9 })); st.position.set(0, -.1 - i * .2, -.4 - i * .34 - .31); g.add(st); }
+      // the door: arched oak leaf hinged on the left jamb, open about 62 degrees onto the landing side
+      const hinge = new T.Group(); hinge.position.set(-.48, 0, -.1); g.add(hinge);
+      const leafS = new T.Shape(); leafS.moveTo(0, .02); leafS.lineTo(.96, .02); leafS.lineTo(.96, 1.68); leafS.absarc(.48, 1.68, .48, 0, Math.PI, false); leafS.lineTo(0, .02);
+      const door = new T.Mesh(new T.ExtrudeGeometry(leafS, { depth: .07, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 1 }), mat('rough_pine_door', { repeat: [.9, .7], color: '#d8b890', normal: .9 })); door.castShadow = door.receiveShadow = true; hinge.add(door);
+      const iron = flat('#2a2d30', { metal: .5, rough: .55 });
+      [.35, 1.2].forEach(y => { const st = new T.Mesh(new T.BoxGeometry(.9, .09, .02), iron); st.position.set(.48, y, .08); hinge.add(st); const tip = new T.Mesh(new T.CylinderGeometry(.045, .045, .02, 8), iron); tip.rotation.x = Math.PI / 2; tip.position.set(.04, y, .08); hinge.add(tip); });
+      for (let i = 0; i < 12; i++) { const st = new T.Mesh(new T.SphereGeometry(.014, 6, 4), iron); st.position.set(.12 + (i % 6) * .15, i < 6 ? .35 : 1.2, .085); st.scale.z = .6; hinge.add(st); }
+      const ring = new T.Mesh(new T.TorusGeometry(.065, .01, 6, 16), brassM); ring.position.set(.8, .95, .085); hinge.add(ring); const plate = new T.Mesh(new T.CylinderGeometry(.04, .04, .015, 12), brassM); plate.rotation.x = Math.PI / 2; plate.position.set(.8, .95, .08); hinge.add(plate);
+      [.2, .85, 1.5].forEach(y => { const hg = new T.Mesh(new T.CylinderGeometry(.018, .018, .1, 6), iron); hg.position.set(-.005, y, .035); hinge.add(hg); });
+      hinge.rotation.y = 1.08; ctx.obsDoor = hinge;
+      scene.add(g); ctx.interact(g, { label: 'Oak door to the spiral stair down', range: 3.6, fn: c => { c.stuck('The old oak door swings on its hinges, but the spiral stair beyond is dark and its floors are not built yet. The way is stuck.'); c.anim(.6, k => { hinge.rotation.y = 1.08 - Math.sin(k * Math.PI) * .12; }); } });
       ctx.collide(...polar(270, R - .3), .1); }
 
     // ---------- the dome: a copper shell on a rail, with a slot, turning as a whole ----------

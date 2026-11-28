@@ -5,12 +5,12 @@ Walkable three.js pages (three r128 from cdnjs). Open through a local server fro
 
 | Page | Room | Moods (keys 1, 2) |
 | --- | --- | --- |
-| `potion-lab.html` | Potion Lab, Glass Tower base, round 8 m | Brewing, Cooling off |
-| `greenhouse.html` | Greenhouse, Glass Tower top, round 10 m | Day, Thunderstorm |
-| `observatory.html` | Observatory, Star Tower top, round 9 m | Day lesson, Clear night |
+| `web/potion-lab/` | Potion Lab, Glass Tower base, round 8 m | Brewing, Cooling off |
+| `web/greenhouse/` | Greenhouse, Glass Tower top, round 10 m | Day, Thunderstorm |
+| `web/observatory/` | Observatory, Star Tower top, round 9 m | Day lesson, Clear night |
 
 `kit.js` is the shared engine (controls, phone joystick, pick-and-use, PBR materials from `assets/textures`, sound through
-`web/shared/ambience.js`, test hook `window.__room`). Each room is `<room>.js`. URL options: `?mood=<id>`,
+`web/shared/ambience.js`, test hook `window.__room`). Each room is `web/towers/<room>.js`, with its page in `web/<room>/index.html` (the hub finds rooms by folder slug). Sound comes from `web/shared/soundscape.js`. URL options: `?mood=<id>`,
 `?at=x,z,yawDeg,pitchDeg`, `?nostart`.
 
 Coordinates are metres with the room centre at (0,0), +x east, -z north. Blueprint compass angles (0 north, 90 east)
@@ -18,3 +18,10 @@ become `x = sin(a) r`, `z = -cos(a) r`.
 
 Doors and stairs to rooms that are not built yet say they are stuck (`ctx.stuck`). Real links: Potion Lab <-> Greenhouse by the spiral stair.
 Secrets stay hidden until found (found ones are remembered in localStorage).
+
+## Sound, hub and the render kit (round two)
+
+- Sound comes from the soundscape kit (`web/shared/soundscape.js`, room keys `potionlab`, `greenhouse`, `observatory`). Footsteps, UI sounds, rain, fire, lightning and room reverb follow the moods.
+- Room pages live in `web/potion-lab/`, `web/greenhouse/` and `web/observatory/` so the hub (`web/hub/data.js`) finds them by slug.
+- The observatory doorway is now a stone arch with an oak door, ironwork and a dark stair behind it. It still says the way is stuck.
+- Render kit trial: `web/towers/trial.html?room=observatory&preset=painterly` (or `photoreal-hero`, or `none`) runs the same room on three r170 through `three170.js`, a small compatibility layer. Stills in `docs/towers-render-trial/`. Result: both presets came out darker and flatter than the current look (the copper dome went nearly black until its materials are tuned), so the rooms keep the current renderer. The trial page stays as an opt-in for later tuning.
