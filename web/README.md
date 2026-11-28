@@ -47,3 +47,10 @@ Arriving with `?from=attic` or `?from=balcony` puts you in front of that exit in
 Every room page also loads `shared/polish.js`: a Map pill back to the hub, a soft vignette on the older rooms, bigger touch targets for the bottom controls, and small captions built from the writing packs (signs on arrival, weather thoughts, residents heard through a wall). `?quiet=1` turns the captions off and `?nopolish=1` turns the layer off. Doors that do not yet have an arrival spot put you at the room's normal start.
 
 Doors that pass `?from=<room>` also run `shared/arrive.js` (first thing in each room's head): it carries the weather and, for the halls, the time of day from the room you just left, and puts you at the matching door in rooms with more than one way in (Headmaster from the Observatory, Baths from the Greenhouse).
+
+## The castle layer (`shared/castle.js`, loaded by `polish.js`)
+
+- **Journal and save**: the Journal pill (or K) lists rooms visited, secrets found in every room, notes read and heard, and what the tower remembers. "Save and copy code" makes a code for another browser; "Load a save code" restores one.
+- **Residents**: people from `data/npcs` are about for a few hours at a time. When one is in the room you are in, a "Talk to ..." pill opens a short conversation (hello, weather, news, secrets, goodbye) from their dialogue file.
+- **Companions**: once you have been in the bedroom, Elenwë and Juniper come along and remark on rooms and weather in two voices (affectionate and flirty, never more). The pill lets them wait at home. Pet names follow the bedroom's love levels.
+- **Time of day** follows your clock (`?clock=night|dawn|day|gold` to force it) and the weather you left in the last room is carried through doors (`shared/arrive.js`).
