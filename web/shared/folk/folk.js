@@ -33,17 +33,19 @@
     return f;
   }
 
-  // Wynn's look: the whole figure translucent with a soft blue glow, floating a hand above the floor. Opacity is base (0 to 1).
-  // Hair, eyes and face stay nearly solid and write depth (a see-through fringe over a see-through face turns to mush), so she still reads as a person.
-  // setOpacity(a) changes the body and clothes live (the float uses this).
+  // Wynn's look: the whole figure, head included, translucent and tinted cyan with a soft glow, floating a hand above the floor. Opacity is base (0 to 1).
+  // Every part keeps writing depth and is drawn in a fixed order (clothes, body, face, eyes and brows, hair), front faces only for body and clothes; without that a
+  // see-through fringe over a see-through face turns to mush. The face is a little more solid than the rest so she still reads as a person.
+  // setOpacity(a) changes it live (the float uses this).
   function ghostify(T, f, base, lift) {
-    const mats = [];
-    f.scene.traverse(x => { if (!x.isMesh) return; x.castShadow = false; const m = x.material, face = /HAIR|EYE|FACE|Mouth|Brow/.test(m.name);
-      m.emissive = new T.Color(0x7fb2ff); m.emissiveIntensity = face ? 0.12 : 0.32;
-      if (face) { m.opacity = 0.92; if (/HAIR/.test(m.name)) x.renderOrder = 2; else if (/EYE|Brow|FACE/.test(m.name)) x.renderOrder = 1; }
-      else { m.transparent = true; m.side = T.FrontSide; mats.push(m); } });      // depth stays on and back faces off, so her clothes do not show their own far side through the near one
+    const mats = [], tint = new T.Color(0xa6dcff);
+    f.scene.traverse(x => { if (!x.isMesh) return; x.castShadow = false; const m = x.material, n = m.name, hair = /HAIR/.test(n), face = !hair && /EYE|FACE|Mouth|Brow|Face_00/.test(n);
+      m.transparent = true; m.depthWrite = true; m.color.multiply(tint); m.emissive = new T.Color(0x2cc4e6); m.emissiveIntensity = face ? 0.3 : 0.5;
+      if (!hair && !face) m.side = T.FrontSide;
+      x.renderOrder = hair ? 3 : /EYE|Brow|Eyeline|Eyelash/.test(n) ? 2 : face ? 1 : /CLOTH/.test(n) ? -1 : 0;      // clothes first: the skin behind them then fails the depth test, so no second layer shows through
+      mats.push([m, face ? 0.22 : hair ? 0.1 : /CLOTH/.test(n) ? 0.2 : 0]); });      // clothes a little more solid than skin, so they always read as clothes
     f.lift = lift;
-    const g = { setOpacity(a) { for (const m of mats) m.opacity = a; } };
+    const g = { setOpacity(a) { for (const [m, more] of mats) m.opacity = Math.min(1, a + more); } };
     g.setOpacity(base); return g;
   }
 
