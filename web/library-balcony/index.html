@@ -614,7 +614,7 @@ const things = [];
 candles.forEach(c => things.push({ pos: c.pos, range: 1.5, label: () => c.target ? null : (S.match > 0 ? 'touch the flame to the wick' : 'strike a match'),
   act: () => { if (S.match > 0) { c.target = 1; c.level = .08; setTimeout(sfx.catch, 500); } else strike(); } }));
 things.push({ pos: new T.Vector3(-BX, 1.0, -.2), range: 1.7, walkOnly: true, label: () => 'go back through the blue door', act: () => {
-  if (S.busy) return; S.busy = true; sfx.creak(.7); $('fade').classList.add('on'); setTimeout(() => leaveTo('../bedroom/index.html', 'The blue door has swollen in the rain and won\'t budge from this side tonight.'), 800); } });
+  if (S.busy) return; S.busy = true; sfx.creak(.7); $('fade').classList.add('on'); setTimeout(() => leaveTo('../bedroom/index.html?from=balcony', 'The blue door has swollen in the rain and won\'t budge from this side tonight.'), 800); } });
 // the spiral stair down into the library
 things.push({ pos: new T.Vector3(STAIR.x, -.2, STAIR.z - .3), range: 2.4, walkOnly: true, label: () => 'go down the spiral stair into the library', act: () => {
   if (S.busy) return; S.busy = true; sfx.creak(.9); $('fade').classList.add('on'); setTimeout(() => { let back = '../library/index.html'; try { const u = new URL(new URLSearchParams(location.search).get('back') || back, location.href); if (u.origin === location.origin && u.protocol === location.protocol) back = u.href.split('?')[0]; } catch (e) {} leaveTo(back + '?from=balcony', 'The stair is roped off tonight.'); }, 800); } });
