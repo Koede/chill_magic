@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#1d1a17">
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const ITEMS = [
+ ['models/boots-rubber.glb','Riding boots (rubber stand-in)'],
+ ['models/gloves-garden.glb','Gloves'],
+ ['models/hat-fishermans.glb','Hat (fisherman, not a wizard hat)'],
+ ['models/bench-painted-wood.glb','Closet bench'],
+ ['models/rack-worn-metal.glb','Worn metal rack (shoe rack stand-in)'],
+ ['models/chest-treasure.glb','Trunk (treasure chest stand-in)'],
+ ['models/shoe-variants.glb','Shoe (CC-BY, Shopify)'],
+ ['props-repo/vintage_suitcase.glb','Suitcase (already in repo)'],
+ ['props-repo/wicker_basket_01.glb','Laundry basket (already in repo)'],
+ ['props-repo/ornate_mirror_01.glb','Mirror (already in repo)'],
+];
+const W=420,H=360,cols=4;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:false});
+r.setPixelRatio(1);r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(r.domElement);
+const loader=new GLTFLoader();
+window.renderAll=async()=>{
+  const out=[];
+  for(const [url,label] of ITEMS){
+    const gltf=await loader.loadAsync(url);
+    const scene=new THREE.Scene();scene.background=new THREE.Color('#2a2622');
+    scene.add(new THREE.HemisphereLight(0xfff4e6,0x3a2e25,1.6));
+    const key=new THREE.DirectionalLight(0xffe6c4,2.4);key.position.set(2,3,2.5);scene.add(key);
+    const m=gltf.scene;const box=new THREE.Box3().setFromObject(m);const c=box.getCenter(new THREE.Vector3());
+    m.position.sub(c);const sz=box.getSize(new THREE.Vector3());const max=Math.max(sz.x,sz.y,sz.z);
+    const wrap=new THREE.Group();wrap.add(m);scene.add(wrap);
+    const cam=new THREE.PerspectiveCamera(30,W/H,0.01,100);
+    cam.position.set(0,max*0.35,max*2.6);cam.lookAt(0,0,0);
+    r.render(scene,cam);
+    out.push({label,url,size:[sz.x,sz.y,sz.z].map(v=>+v.toFixed(2)),png:r.domElement.toDataURL('image/png')});
+    scene.traverse(o=>{if(o.geometry)o.geometry.dispose();});
+  }
+  return out;
+};
+window.ready=true;
+</script></body></html>
