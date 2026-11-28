@@ -1679,16 +1679,17 @@ const part = (k, p, range, on, off, snd, more) => { const th = Object.assign({ p
 part('trap', W3(TRAP.x, .15, TRAP.z), 2.1, 'lift the trapdoor', 'let the trapdoor down', 'door');
 part('desk', recW('desk', 0, 1.56, 2.33), 1.8, 'fold the desk down', 'fold the desk up', 'door');
 const ladderThing = part('ladder', new T.Vector3(), 1.5, 'roll the ladder along', 'roll the ladder back');
+ladderThing.label = () => G.up ? null : PART.ladder.on ? 'roll the ladder back' : 'roll the ladder along';      // up on the gallery you climb down, you don't roll it
 part('tea', W3(TEA.x, .12, TEA.z), 1.7, 'call up the tea table', 'send the tea table down', 'clink', { wide: true });
 part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lanterns up');
 // walkable exits to the rest of the castle: the trapdoor to the tower, the rolled ladder to the attic (the pages are in web/)
 const G = { up: false };      // up: you are on the gallery, reached by the ladder
 const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { location.href = url; }, 750); };
 things.push({ pos: W3(TRAP.x, .15, TRAP.z), range: 2.1, label: () => PART.trap.on ? 'go down to the tower landings' : null, act: exitTo('web/tower/coats.html?from=bedroom') });
-things.push({ pos: ladderThing.pos, range: 1.6, label: () => PART.ladder.on && !G.up ? 'climb the ladder to the gallery' : null,
+things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, label: () => PART.ladder.on && !G.up ? 'climb the ladder to the gallery' : null,
   act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;
     pos.x = CX + dx / d * 1.72; pos.z = CZ + dz / d * 1.72; G.up = true; $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); } });
-things.push({ pos: ladderThing.pos, range: 1.6, label: () => G.up ? 'climb down the ladder' : null,
+things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, label: () => G.up ? 'climb down the ladder' : null,
   act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { G.up = false; const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;
     pos.x = CX + dx / d * .55; pos.z = CZ + dz / d * .55; $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); } });
 // the attic: up through the little hatch in the back wall of the walk-in closet, stepping on the closet bench
@@ -1720,7 +1721,7 @@ function findThing() {
   for (const th of things) { if (th.walkOnly && S.mode !== 'walk') continue; if (S.mode === 'bed') continue;
     const d = th.pos.clone().sub(camera.position), dist = d.length(); if (dist > th.range) continue;
     const dot = d.normalize().dot(fwd); if (dot < (th.wide ? .35 : .6)) continue; if (!th.label()) continue;
-    const sc = dot - dist * .15 - (th.wide ? .25 : 0); if (sc > bs) { bs = sc; best = th; } }
+    const sc = dot - dist * .15 - (th.wide ? .25 : 0) + (th.pri || 0); if (sc > bs) { bs = sc; best = th; } }
   if (!best && S.mode === 'bed') return FOLK.length === 2 ? { label: () => 'turn to them', act: bedMenu } : { label: () => 'get up', act: () => settle('walk') };
   return best;
 }
