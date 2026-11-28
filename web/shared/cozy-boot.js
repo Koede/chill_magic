@@ -3,7 +3,7 @@
 (function () {
   const me = document.currentScript, room = me.dataset.room, q = new URLSearchParams(location.search).get('kit');
   const S = (src) => '<script src="' + src + '"><\/script>';
-  const common = S('../shared/cozy-assets.js') + S('../shared/cozy-models.js');
+  const common = S('../shared/cozy-assets.js') + S('../shared/cozy-models.js') + S('../shared/prop-kit.js');
   if (!q || location.protocol === 'file:') {
     document.write(S('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js') + S('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js') + common + S('../shared/cozy-core.js') + S('../shared/cozy-props.js') + S(room));
     return;
