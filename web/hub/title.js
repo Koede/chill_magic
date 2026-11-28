@@ -372,3 +372,16 @@
     return api;
   };
 })();
+
+/* Continue: if the player walked out of a room last time, offer to go straight back to it. */
+(function () {
+  try {
+    var last = JSON.parse(localStorage.getItem("wrenhaven.lastRoom") || "null");
+    var enter = document.getElementById("enter");
+    if (!last || !last.id || !enter || Date.now() - last.t > 30 * 864e5) return;
+    var a = document.createElement("a");
+    a.className = "btn"; a.href = "./" + last.id + "/"; a.id = "continue";
+    a.textContent = "Back to " + last.name.replace(/^The /, "the ");
+    enter.parentNode.insertBefore(a, enter.nextSibling);
+  } catch (e) {}
+})();
