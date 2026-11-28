@@ -1123,7 +1123,18 @@ function audioFrame() {
   A.fire.gain.setTargetAtTime((.25 + .7 * S.flare) * 2.4 / (1 + dFire * .45) * (inNook ? .3 : 1), now, .3);
   A.clock.gain.setTargetAtTime(.35 / (1 + dClock * .6), now, .3);
   const gust = S.rain === 2 ? .05 + .07 * (.5 + .5 * Math.sin(S.t * .37)) : 0; A.wind.gain.setTargetAtTime(gust, now, .8); A.windF.frequency.setTargetAtTime(300 + 200 * Math.sin(S.t * .23), now, .6);
+  if (SS) {   // the shared soundscape carries the room: this page's own beds and steps go quiet, its one-shots stay
+    for (const g of [A.hush, A.roof, A.fire, A.wind]) g.gain.setTargetAtTime(0, now, .5);
+    const room = inNook ? 'lanternnook' : 'library'; if (SS.__room !== room) { SS.__room = room; SS.goTo(room, { fade: 2 }); }
+    const w = ['drizzle', 'steady', 'storm'][S.rain], tm = S.gold ? 'golden' : 'night'; if (SS.__w !== w) { SS.__w = w; SS.setWeather(w); } if (SS.__t !== tm) { SS.__t = tm; SS.setTime(tm); }
+    try { SS.setFire(clamp(.5 + .5 * S.flare, 0, 1)); SS.setWindowDistance(dWin); SS.setVolumes({ master: on }); } catch (e) {}
+  }
 }
+// The shared soundscape kit (web/shared/soundscape.js, PR #30), when it is there and the page is served over http.
+// It reuses this page's audio context, made in the click that let you in. Opened from disk, or without the kit, the page's own sound carries on.
+let SS = null;
+function startSoundscape() { if (!A.ctx || !/^https?:$/.test(location.protocol)) return;
+  import('../shared/soundscape.js').then(async m => { const ss = new m.Soundscape({ base: '../../assets/audio/', ctx: A.ctx }); await ss.start(); SS = ss; }).catch(() => {}); }
 
 // ---------- discoveries (the README has the spoilers; the page only names what you have found) ----------
 const SECRETS = {
@@ -1225,7 +1236,7 @@ const SEATS = [
 ];
 SEATS.forEach(st => thing({ pos: st.pos, range: 1.9, wide: true, walkOnly: true, lv: 0, label: () => st.label, act: () => settle('sit', st) }));
 // readable books
-BOOK_SPOTS.forEach(b => { if (!BOOKS[b.i]) return; thing({ pos: b.pos, range: 1.5, lv: 0, label: () => 'read ' + BOOKS[b.i].title, act: () => openBook(b.i) }); });
+BOOK_SPOTS.forEach(b => { if (!BOOKS[b.i]) return; thing({ pos: b.pos, range: b.pos.y < .3 ? 2.0 : 1.5, lv: 0, label: () => 'read ' + BOOKS[b.i].title, act: () => openBook(b.i) }); });
 
 // the Lantern Nook
 const lampBookPos = new T.Vector3();
@@ -1373,7 +1384,7 @@ $('gh').addEventListener('click', () => setGold(!S.gold)); if (S.gold) $('gh').s
 function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
-function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); } catch (e) {}
+function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); startSoundscape(); } catch (e) {}
   if (FROM === 'balcony') ride(ST[0], A_TOP, A_MID); }
 $('enter').addEventListener('click', begin);
 if (FROM === 'balcony') { $('veilText').textContent = 'From the top balcony, the iron stair winds down and down into the warm. The great fire is still going, and rain runs down the tall north windows.'; $('enter').textContent = 'Go down';
@@ -1393,6 +1404,7 @@ function move(dt) {
   if (walkable(pos.x + dx, pos.z)) pos.x += dx;
   if (walkable(pos.x, pos.z + dz)) pos.z += dz;
   const moved = Math.hypot(pos.x - ox, pos.z - oz); bob += moved * 3.4; stepAcc += moved;
+  if (SS) { try { SS.walk(moved, { running: !!(keys.ShiftLeft || keys.ShiftRight) }); } catch (e) {} stepAcc = 0; }
   if (stepAcc > .62) { stepAcc = 0; const onRug = !S.level && Math.abs(pos.x - RUG.x) < RUG.w / 2 && Math.abs(pos.z - RUG.z) < RUG.d / 2; sfx.step(onRug); }
 }
 
@@ -1486,7 +1498,7 @@ function shadowSetup() { room.traverse(o => { if (!o.isMesh || noShadow.has(o)) 
     o.castShadow = !!solid; o.receiveShadow = !!(m && !m.isShaderMaterial && !m.isMeshBasicMaterial); }); shadowDirty = 1; }
 let shadowDirty = 1, shadowLast = '';
 [600, 1900, 4000, 8000].forEach(ms => setTimeout(shadowSetup, ms));
-window.__things = things; window.__scene = scene; window.__lib = { closePage, S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
+window.__things = things; window.__scene = scene; window.__lib = { get ss() { return SS; }, closePage, S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
 frame();
 })();
 </script>
