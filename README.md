@@ -13,7 +13,7 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | [prompt.md](prompt.md) | **Handoff prompt** for the next agent or collaborator: every confirmed decision, current state and next steps |
 | [docs/design_bible.md](docs/design_bible.md) | The full design bible: world, all 20 rooms, Elenwë, systems, rain, discoveries, art, audio, tech, state machines, assets, roadmap and the dialogue spec. **The source of truth.** |
 | [assets/SOURCING.md](assets/SOURCING.md) | Where to get every 3D, texture and audio asset free or cheap, with links and licenses |
-| [docs/fable_prompt.md](docs/fable_prompt.md) | The original handoff prompt (partly superseded by the bible) |
+| [docs/archive/original_brief.md](docs/archive/original_brief.md) | The original brief, **archived**: history only, partly reversed by the creator. Do not act on it. |
 
 **Engine:** Unreal Engine 5 (Blueprints), PC. **First target:** the "Rainy Evening" MVP: bedroom, study, a library corner, Elenwë, and rain on the roof. See section 18 of the bible.
 
@@ -21,9 +21,9 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 
 | Path | Contents |
 | --- | --- |
-| `data/lines.csv` | Elenwë's line library: 684 tagged lines and fragments across 72 intents, including the opening scene, check-ins, notes, idle remarks and the pipe-cough bit |
+| `data/lines.csv` | Elenwë's line library: 690 tagged lines and fragments across 72 intents, including the opening scene, check-ins, notes, idle remarks and the pipe-cough bit |
 | `data/intents.csv` | 72 intents with weighted trigger words (what the player's typing means) |
-| `data/synonyms.csv` | 80 entities (drinks, blends, rooms, people, gifts) with the words players might use |
+| `data/synonyms.csv` | 81 entities (drinks, blends, rooms, people, gifts) with the words players might use |
 | `data/tarot.csv` | The full 78-card Wrenhaven tarot, with images, meanings and Elenwë's reading lines |
 | `data/books.csv` | Catalogue of all 40 readable books |
 | `books/` | The 5 MVP books written in full, with pages split by `--- page N ---` |
@@ -46,8 +46,8 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 - **`requires`**: memory facts needed; `not:` means the fact must be absent (for example `not:pipe_tried`).
 - **`sets`**: facts the line writes into memory.
 - **`action`**: what the game does, as `verb:target` (for example `fetch:coffee`, `nap:together_bed`). `{entity}` and `{drink_pref}` are filled at runtime.
-- **Slots in text**: `{pet_name}`, `{player_name}`, `{drink_pref}`, `{blend}`.
-- **Bracketed cues** like `[giggle]` are stage directions: strip them from displayed text and play the matching `vocal_cue` sound.
+- **Slots in text**: `{entity}`, `{pet_name}`, `{player_name}`, `{drink_pref}`, `{blend}`, `{weather}`, `{milestone_season}`. The full list, every memory fact and every allowed action verb are in bible section 15; add to those lists before using anything new.
+- **Bracketed cues** like `[giggle]` are stage directions: strip them from displayed text and play the matching `vocal_cue` sound. The one exception is **`[pause]`**: a silent beat of about half a second inside the text, not a sound.
 - **`sys_` intents** are never matched from typing. The game triggers them (opening scene, check-ins, notes, wake-ups, idle remarks, moods, milestones, tidying, restorations).
 
 ## Regenerating
@@ -60,5 +60,7 @@ python3 scripts/gen_books.py        # books.csv
 python3 scripts/make_ui_textures.py # assets/ui (needs Pillow, NumPy)
 python3 scripts/make_runes.py       # assets/runes, assets/tarot (needs rsvg-convert)
 ```
+
+Setup: `pip install -r requirements.txt` for the texture script, and install `rsvg-convert` (`librsvg2-bin` on Debian/Ubuntu, `librsvg` on Homebrew) for the rune script. The CSV scripts need only standard Python 3. The UI textures may differ by a few bytes between Pillow versions; that is expected.
 
 To add dialogue, add `L(...)` calls to a `scripts/lines_p*.py` file and run `build_lines.py`. Section 19 of the bible has coverage targets (about 5,000 lines at full release).

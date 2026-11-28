@@ -339,6 +339,12 @@ FEELING_SAD_ANY_FULL_005,FEELING_SAD_ANY_FULL_005,feeling_sad,,full,neutral,3,4,
 FEELING_HAPPY_ANY_FULL_001,FEELING_HAPPY_ANY_FULL_001,feeling_happy,,full,neutral,1,4,any,any,any,any,any,,,Then I'm happy too. It's catching.,[giggle],,,1
 FEELING_HAPPY_ANY_FULL_002,FEELING_HAPPY_ANY_FULL_002,feeling_happy,,full,neutral,2,4,any,any,any,any,any,,,Good! Tell me everything. Leave nothing out.,[gasp],,,1
 FEELING_HAPPY_ANY_FULL_003,FEELING_HAPPY_ANY_FULL_003,feeling_happy,,full,neutral,3,4,any,any,any,any,any,,,You're smiling. You should do that more. It suits the room.,,,,1
+ASK_NAME_CALL_ANY_FULL_001,ASK_NAME_CALL_ANY_FULL_001,ask_name_call,,full,yes,1,1,any,any,any,any,any,,,{player_name}. Very well. I'll practice it under my breath until it sounds right.,[soft hum],,name:set_player,1
+ASK_NAME_CALL_ANY_FULL_002,ASK_NAME_CALL_ANY_FULL_002,ask_name_call,,full,yes,1,2,any,any,any,any,any,,,Of course. {player_name} it is. Forgive me if the old one slips out once or twice.,,,name:set_player,1
+ASK_NAME_CALL_ANY_FULL_003,ASK_NAME_CALL_ANY_FULL_003,ask_name_call,,full,yes,2,4,any,any,any,any,any,,,"{player_name}. Mm. That suits you better, I think.",[mm?],,name:set_player,1
+ASK_NAME_CALL_ANY_FULL_004,ASK_NAME_CALL_ANY_FULL_004,ask_name_call,,full,negotiate,3,4,any,any,any,any,any,,,{player_name}? I'll try. But you'll still be {pet_name} when no one's listening.,[small giggle],,name:set_player,1
+ASK_NAME_CALL_ANY_FULL_005,ASK_NAME_CALL_ANY_FULL_005,ask_name_call,,full,yes,3,4,any,any,any,any,any,,,A new name? How exciting. {player_name}. I shall write it in my diary.,[giggle],,name:set_player,1
+ASK_NAME_CALL_ANY_FULL_006,ASK_NAME_CALL_ANY_FULL_006,ask_name_call,,full,yes,4,4,any,any,any,any,any,,,"{player_name}. I'll remember. I remember everything about you, you know.",[soft hum],,name:set_player,1
 READ_ALOUD_ANY_FULL_001,READ_ALOUD_ANY_FULL_001,read_aloud,,full,yes,1,4,any,any,any,any,any,,,Read to you? Of course. Hand me the book and get comfortable.,[soft hum],,read:held_book,1
 READ_ALOUD_ANY_FULL_002,READ_ALOUD_ANY_FULL_002,read_aloud,,full,yes,1,4,any,rain,any,any,any,,,Which one? Never mind. I'll read you the rain poems.,[page turn],,read:rain_poems,1
 READ_ALOUD_ANY_FULL_003,READ_ALOUD_ANY_FULL_003,read_aloud,,full,yes,2,4,any,any,any,any,any,,,Chapter seven. Where were we? Ah. The lantern-keeper had just seen the ship.,[page turn],,read:continue,1
