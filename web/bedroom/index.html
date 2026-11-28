@@ -1713,7 +1713,7 @@ async function bedMenu() { if (CO.leave) return; await moment(async () => { cons
   else if (c === 'type') { const w = await choose('Whisper to', [['Elenw\u00eb', E], ['Juniper', J]]); if (w) await typeTo(w); }
   else if (c) { for (const g of FOLK) if (g.car) { g.car.mode = c; g.car.next = rz(70, 120); } const g = Math.random() < .5 ? E : J; await line(g, pick(SAY[g.name][c], g.name + c), { soft: true }); } }); }
 function bedMind(dt, t) { CO.bedT += dt;
-  if (CO.leave) { if (CO.busy) { if (CO.menu) CO.menu.done(null); if (CO.ask) CO.ask(null); hurry(); for (const k of CO.timers) k.t = Math.min(k.t, .03); } else if (!S.busy) { CO.leave = false; settle('walk'); } return; }      // asked to get up in the middle of something: it is wound up quickly, and then you get up
+  if (CO.leave) { if (CO.busy) { if (CO.menu) CO.menu.done(null); if (CO.ask) CO.ask(null); if (CO.talk) { CO.talk.t = 1e3; CO.talk.hold = -1; } for (const k of CO.timers) k.t = 0; } else if (!S.busy) { CO.leave = false; settle('walk'); } return; }      // asked to get up in the middle of something: it is wound up quickly, and then you get up
   if (!CO.cam && !S.busy) { pos.x = ease(pos.x, BEDV.x, 3, dt); pos.y = ease(pos.y, BEDV.y, 3, dt); pos.z = ease(pos.z, BEDV.z, 3, dt); }      // your head goes back to the pillow after a kiss
   for (const g of FOLK) { if (!g.hands && !CO.busy && g.bl >= 1) g.hands = caress(g); if (g.car && !CO.busy) { g.car.next -= dt; if (g.car.next < 0) { g.car.next = rz(20, 38); g.car.mode = Math.random() < .62 ? 'chest' : Math.random() < .6 ? 'tummy' : 'rest'; } } }
   if (CO.busy || CO.menu || CO.talk || CO.ask || S.busy) return; CO.bedSay -= dt; if (!CO.tucked) CO.bedKiss -= dt;
