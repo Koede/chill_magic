@@ -518,9 +518,251 @@ def kettle(dur=10):
     return room(x * adsr(n, 0.5, 0.6), decay=0.35, wet=0.15)
 
 
+
+# ---------- round two ----------
+
+def tine(f, dur=2.2, amp=1.0):
+    """A music-box tine: a bright fundamental, an inharmonic overtone and a tick of the pin."""
+    n = secs(dur)
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * f * t) * env_exp(n, 0.9)
+    x += 0.35 * np.sin(2 * np.pi * f * 4.2 * t) * env_exp(n, 0.12)
+    x += 0.15 * np.sin(2 * np.pi * f * 7.9 * t) * env_exp(n, 0.04)
+    x += 0.2 * hp(white(n) * env_exp(n, 0.002), 3000)
+    return x * amp
+
+
+# An original lullaby in D major, 3/4. (semitones from D5, beats)
+LULLABY = [(7, 1), (4, 1), (2, 1), (4, 2), (0, 1), (2, 1), (4, 1), (7, 1), (9, 3),
+           (11, 1), (9, 1), (7, 1), (4, 2), (2, 1), (4, 1), (2, 1), (-1, 1), (0, 3),
+           (7, 1), (4, 1), (2, 1), (4, 2), (7, 1), (9, 1), (11, 1), (12, 1), (14, 3),
+           (12, 1), (11, 1), (9, 1), (7, 2), (4, 1), (2, 1), (4, 1), (-3, 1), (0, 3)]
+BASS = {0: -12, 3: -5, 6: -7, 9: -12}   # a soft root note every bar, by bar index mod 12
+
+
+def music_box(tempo=84, slow_end=True):
+    beat = 60 / tempo
+    total = sum(b for _, b in LULLABY) * beat + 3
+    n = secs(total)
+    out = np.zeros(n)
+    t = 0.0
+    bar_roots = [-12, -5, -7, -10, -12, -5, -3, -7, -12, -5, -7, -12]
+    for k, (semi, beats) in enumerate(LULLABY):
+        # the spring winds down a touch toward the end
+        stretch = 1 + (0.25 * (k / len(LULLABY)) ** 3 if slow_end else 0)
+        f = 587.33 * 2 ** (semi / 12)
+        note = tine(f, amp=rng.uniform(0.8, 1.0))
+        i = secs(t)
+        m = min(len(note), n - i)
+        out[i:i + m] += note[:m]
+        bar = int(round(t / beat)) // 3
+        if abs((t / beat) % 3) < 1e-6 and bar < len(bar_roots):
+            b = tine(587.33 * 2 ** (bar_roots[bar] / 12), amp=0.5)
+            out[i:i + min(len(b), n - i)] += b[:min(len(b), n - i)]
+        t += beats * beat * stretch
+    mech = scatter(n, 6, lambda: lp(white(secs(0.01)) * env_exp(secs(0.01), 0.002), 1500) * 0.05, spread=0.1)[:, 0]
+    return room(out + mech, decay=0.6, wet=0.22)
+
+
+def gramophone_crackle(dur=30):
+    n = secs(dur + 2)
+    hiss = bp(pink(n), 1500, 7000) * 0.06
+    rumble = lp(brown(n), 80) * 0.2
+    # surface noise turns once per revolution at 78 rpm (0.77 s): a steady tick
+    rev = np.zeros(n)
+    for k in np.arange(0, dur + 2, 60 / 78):
+        i = secs(k)
+        c = hp(white(secs(0.004)) * env_exp(secs(0.004), 0.0008), 1500)
+        rev[i:i + len(c)] += c[:n - i] * 0.6
+    clicks = scatter(n, 7, lambda: bp(white(secs(0.003)) * env_exp(secs(0.003), 0.0007), 800, 8000) * rng.lognormal(-0.3, 0.8), spread=0.15)
+    return loopify(stereo(hiss + rumble + rev) + 0.8 * clicks)
+
+
+def sea_surf(dur=48):
+    n = secs(dur + 2)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2))
+    for c in range(2):
+        wave = np.zeros(n)
+        k = rng.uniform(0, 3)
+        while k < dur + 2:
+            c0 = k + rng.uniform(1.5, 2.5)
+            w = np.exp(-((t - c0) / rng.uniform(1.2, 2.0)) ** 2) * (t > k)
+            wave += w * rng.uniform(0.6, 1.0)
+            k += rng.uniform(7, 11)
+        body = lp(pink(n), 600) * (0.25 + wave)
+        wash = bp(pink(n), 800, 3000) * wave ** 2 * 0.4
+        out[:, c] = body + wash
+    return loopify(room(out, decay=1.5, wet=0.3))
+
+
+def window_rattle():
+    n = secs(2.5)
+    t = np.arange(n) / SR
+    gust = np.exp(-((t - 1.0) / 0.5) ** 2)
+    rate = 18 + 30 * gust
+    out = np.zeros(n); i = 0.0
+    while int(i) < n:
+        k = int(i)
+        if rng.random() < gust[k] + 0.05:
+            m = secs(0.02)
+            c = reson(white(m) * env_exp(m, 0.002), rng.uniform(350, 650), 10) + 0.3 * reson(white(m) * env_exp(m, 0.001), 2400, 14)
+            out[k:k + m] += c[:n - k] * gust[k]
+        i += SR / rate[k]
+    wind = bp(pink(n), 300, 1200) * gust * 0.3
+    return room(out + wind, decay=0.5, wet=0.2)
+
+
+def door_creak():
+    n = secs(2.2)
+    x = creak_core(n, 320, 70)
+    t = np.arange(n) / SR
+    # pitch drifts as the hinge turns: blend two bodies over time
+    y = creak_core(n, 520, 120)
+    x = x * np.clip(1 - t / 2.2, 0, 1) + y * np.clip(t / 2.2, 0, 1)
+    latch = np.zeros(n)
+    m = secs(0.04)
+    latch[:m] = reson(white(m) * env_exp(m, 0.003), 1800, 8) + reson(white(m) * env_exp(m, 0.004), 700, 6)
+    return room(norm(x) + 0.7 * norm(latch), decay=0.6, wet=0.22)
+
+
+def drawer_open():
+    n = secs(1.0)
+    t = np.arange(n) / SR
+    slide = bp(white(n), 300, 2500) * np.clip(t / 0.1, 0, 1) * np.clip((0.7 - t) / 0.1, 0, 1)
+    slide *= 0.6 + 0.4 * smooth_rand(n, 30)
+    stop = np.zeros(n); k = secs(0.7); m = secs(0.12)
+    stop[k:k + m] = reson(white(m) * env_exp(m, 0.006), 220, 4) + 0.4 * reson(white(m) * env_exp(m, 0.004), 900, 6)
+    contents = scatter(n, 12, lambda: reson(white(secs(0.02)) * env_exp(secs(0.02), 0.002), rng.uniform(1500, 3000), 10) * 0.3, spread=0.2)[:, 0]
+    contents *= (t > 0.6) & (t < 0.85)
+    return room(slide + norm(stop) + contents, decay=0.4, wet=0.18)
+
+
+def wardrobe_door():
+    n = secs(1.8)
+    x = creak_core(secs(1.2), 260, 50)
+    out = np.zeros(n); out[:len(x)] = x
+    k = secs(1.25); m = secs(0.2)
+    out[k:k + m] += 1.2 * norm(reson(white(m) * env_exp(m, 0.012), 140, 3))
+    return room(out, decay=0.6, wet=0.25)
+
+
+def pipe_puff():
+    n = secs(3.2)
+    out = np.zeros(n)
+    for k in (0.1, 1.1, 2.1):
+        m = secs(0.55)
+        tt = np.linspace(0, 1, m)
+        puff = bp(white(m), 150, 1400) * np.sin(np.pi * tt) ** 2
+        i = secs(k + rng.uniform(-0.05, 0.05))
+        out[i:i + m] += puff
+        embers = scatter(m, 40, crackle, spread=0)[:, 0] * 0.15 * np.sin(np.pi * tt)
+        out[i:i + m] += embers
+    return room(out, decay=0.3, wet=0.15)
+
+
+def cat_purr(dur=16):
+    n = secs(dur + 2)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    # breathing: about 1.3 s in, 1.5 s out; the purr is a little louder breathing out
+    cycle = 2.8
+    phase = (t % cycle) / cycle
+    breath = np.where(phase < 0.46, 0.7, 1.0) * (0.6 + 0.4 * np.sin(np.pi * np.where(phase < 0.46, phase / 0.46, (phase - 0.46) / 0.54)))
+    f = 26 + 2 * np.sin(2 * np.pi * t / cycle)
+    pulses = (np.sin(2 * np.pi * np.cumsum(f) / SR) > 0.6).astype(float)
+    pulses = lp(pulses, 300)
+    body = lp(white(n), 500) * pulses * breath
+    return loopify(room(norm(body) + 0.1 * lp(white(n), 1000) * breath, decay=0.3, wet=0.1))
+
+
+def owl_hoot():
+    """A distant owl: a short hoot, a pause, then a longer wavering one."""
+    def hoot(dur, f0, wav):
+        m = secs(dur)
+        tt = np.linspace(0, 1, m)
+        f = f0 * (1 + 0.04 * np.sin(np.pi * tt) - 0.03 * tt) * (1 + wav * np.sin(2 * np.pi * 7 * tt * dur))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.sin(ph) + 0.15 * np.sin(2 * ph)
+        x *= np.sin(np.pi * tt) ** 0.8
+        return x + 0.08 * bp(white(m), 300, 1200) * np.sin(np.pi * tt)
+    n = secs(4.5)
+    out = np.zeros(n)
+    a = hoot(0.35, 400, 0.0); out[secs(0.2):secs(0.2) + len(a)] += a
+    b = hoot(1.2, 380, 0.03); i = secs(1.3); out[i:i + len(b)] += b
+    return room(lp(out, 2000), decay=2.0, wet=0.45, size=0.08)
+
+
+def fire_whoosh():
+    n = secs(1.6)
+    tt = np.linspace(0, 1, n)
+    swell = np.clip(tt / 0.25, 0, 1) ** 2 * np.exp(-np.clip(tt - 0.25, 0, None) * 4)
+    w = white(n)
+    x = (lp(w, 400) * (1 - swell) + lp(w, 2000) * swell) * swell
+    cr = scatter(n, 30, crackle, spread=0.3)[:, 0] * (tt > 0.2)
+    return room(norm(x) + 0.4 * norm(cr), decay=0.4, wet=0.15)
+
+
+def page_riffle():
+    n = secs(1.3)
+    out = np.zeros(n)
+    t = 0.05
+    while t < 1.1:
+        m = secs(0.03)
+        flick = hp(white(m) * env_exp(m, 0.004), 1500) * rng.uniform(0.4, 1.0)
+        i = secs(t)
+        out[i:i + m] += flick
+        t += 0.012 + 0.04 * (t / 1.1) ** 2
+    air = bp(white(n), 500, 4000) * np.sin(np.pi * np.linspace(0, 1, n)) * 0.15
+    return room(out + air, decay=0.25, wet=0.12)
+
+
+def rain_greenhouse(dur=40):
+    n = secs(dur + 2)
+    drops = scatter(n, 900, drop_glass, spread=1.0)
+    rings = scatter(n, 30, lambda: np.sin(2 * np.pi * rng.uniform(2500, 5000) * np.arange(secs(0.15)) / SR) * env_exp(secs(0.15), 0.03) * 0.3, spread=1.0)
+    wash = stereo(bp(pink(n), 3000, 10000)) * 0.15
+    return loopify(room(norm(drops) + 0.5 * norm(rings) + wash, decay=1.2, wet=0.3))
+
+
+def round_two():
+    print("music")
+    save("music", "music_box_lullaby", music_box(), "An original lullaby on a music box, in D major, slowing a little as the spring runs down.")
+    save("music", "gramophone_crackle", gramophone_crackle(), "Record surface noise at 78 rpm, to lay under the gramophone's music.", loop=True)
+    print("round two")
+    save("castle", "sea_surf_distant", sea_surf(), "The sea breaking at the foot of the cliffs, far below the bay window.", loop=True)
+    save("weather", "window_rattle_gust", window_rattle(), "A gust rattling the window in its frame.")
+    save("foley", "door_creak_open", door_creak(), "The bedroom door: latch, then a creak as it swings open.")
+    save("foley", "drawer_open", drawer_open(), "A bedside drawer sliding open; its contents shift.")
+    save("foley", "wardrobe_door", wardrobe_door(), "The fern wardrobe's door creaking open and bumping its stop.")
+    save("pipe", "pipe_puff", pipe_puff(), "Three soft draws on a pipe, with the ember crackling.")
+    save("creatures", "cat_purr", cat_purr(), "Pip the cat purring, breathing in and out.", loop=True)
+    save("creatures", "owl_hoot_distant", owl_hoot(), "Bartleby, or another owl, hooting out in the dark.")
+    save("fire", "fire_ignite_whoosh", fire_whoosh(), "Kindling catching in the hearth: a soft whoosh, then crackle.")
+    save("paper", "page_riffle", page_riffle(), "Riffling quickly through a book's pages.")
+    save("rain", "rain_greenhouse_glass", rain_greenhouse(), "Rain on the greenhouse glass: bright, ringing, a little echoey (steady).", loop=True)
+
+
+def write_manifest():
+    path = os.path.join(ROOT, "MANIFEST.md")
+    rows = {}
+    if os.path.exists(path):
+        for line in open(path):
+            if line.startswith("| `"):
+                rows[line.split("|")[1].strip()] = line
+    for p, s_, kind, d in MANIFEST:
+        rows[f"`{p}`"] = f"| `{p}` | {s_} | {kind} | {d} |\n"
+    with open(path, "w") as f:
+        f.write("# Sound manifest\n\nAll sounds are original, synthesised by `scripts/make_sounds.py`. "
+                "No third-party material: yours to use however you like (see assets/CREDITS.md). 44.1 kHz stereo Ogg Vorbis.\n\n")
+        f.write("| File | Seconds | Type | What it is |\n| --- | --- | --- | --- |\n")
+        for k in sorted(rows):
+            f.write(rows[k])
+
+
 # ---------- the run ----------
 
-def main():
+def round_one():
     print("rain")
     for lv in INTENSITY:
         save("rain", f"rain_roof_slate_{lv}", rain_roof(lv), f"Rain drumming on the slate roof overhead ({lv}). Top-floor rooms.", loop=True)
@@ -563,12 +805,16 @@ def main():
     save("tea", "tea_pour", tea_pour(), "Pouring tea into a cup; the pitch rises as it fills.")
     save("tea", "kettle_boil_whistle", kettle(), "A kettle coming to the boil and starting to whistle.")
 
-    with open(os.path.join(ROOT, "MANIFEST.md"), "w") as f:
-        f.write("# Sound manifest\n\nAll sounds are original, synthesised by `scripts/make_sounds.py`. "
-                "No third-party material: yours to use however you like (see assets/CREDITS.md). 44.1 kHz stereo Ogg Vorbis.\n\n")
-        f.write("| File | Seconds | Type | What it is |\n| --- | --- | --- | --- |\n")
-        for p, s, kind, d in MANIFEST:
-            f.write(f"| `{p}` | {s} | {kind} | {d} |\n")
+
+
+def main():
+    """Set ONLY=new to make just the round-two sounds (the first round takes about 4 minutes)."""
+    if os.environ.get("ONLY") != "new":
+        round_one()
+    global rng
+    rng = np.random.default_rng(20261128 + 2)   # its own seed, so round one stays byte-identical
+    round_two()
+    write_manifest()
 
 
 if __name__ == "__main__":
