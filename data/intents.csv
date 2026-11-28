@@ -71,3 +71,4 @@ I068,sys_milestone,,,99,no,System: relationship milestones
 I069,sys_tidy,,,99,no,System: tidying
 I070,sys_restore,,,99,no,System: reactions to restored rooms
 I071,smalltalk,,,0,no,Fallback when nothing else scores
+I072,sys_ask_name,,,99,no,System: ask_name_call matched but no name followed the trigger

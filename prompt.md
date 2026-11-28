@@ -72,8 +72,8 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 | Done | Where |
 | --- | --- |
 | Full design bible, 20 sections, with castle map | `docs/design_bible.md`, `docs/images/castle_map.png` |
-| Elenwë line library: **690** lines across 72 intents (target 800 for the MVP) | `data/lines.csv` (built from `scripts/lines_p*.py`) |
-| Intents (72) and synonyms (81 entities) | `data/intents.csv`, `data/synonyms.csv` |
+| Elenwë line library: **693** lines across 73 intents (target 800 for the MVP) | `data/lines.csv` (built from `scripts/lines_p*.py`) |
+| Intents (73) and synonyms (81 entities) | `data/intents.csv`, `data/synonyms.csv` |
 | 78-card tarot with Elenwë's reading lines | `data/tarot.csv` |
 | 40-book catalogue; 5 MVP books in full | `data/books.csv`, `books/` |
 | Original UI art, 17 runes, wren sigil, tarot frame and suit icons | `assets/` |
@@ -82,7 +82,7 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 
 ## 6. What's next, in priority order
 
-1. **Finish Elenwë's MVP lines (690 → 800+).** Focus: stage 1 and 2 variety for fetch, summon, greeting, sit, blanket, nap and pipe; MVP-room idle remarks (bedroom, study, library); more `sys_checkin` and `sys_note` lines. Add `L(...)` calls to `scripts/lines_p*.py`, then run `build_lines.py`.
+1. **Finish Elenwë's MVP lines (693 → 800+).** Focus: stage 1 and 2 variety for fetch, summon, greeting, sit, blanket, nap and pipe; MVP-room idle remarks (bedroom, study, library); more `sys_checkin` and `sys_note` lines. Add `L(...)` calls to `scripts/lines_p*.py`, then run `build_lines.py`.
 2. **MVP intent coverage check:** make sure every MVP interaction in bible §18 has lines for every stage it unlocks at.
 3. **Unreal project scaffold plan:** a beginner step-by-step build guide for the "A Rainy Evening" MVP (bible §18): project setup, folder structure, the first interactable (candle), the text box and parser Blueprint, DataTable import, Elenwë summon-and-fetch, the rain-on-glass material and three-layer rain audio, and the save game.
 4. **Parser reference implementation:** a clear Blueprint-friendly pseudocode, or a small C++ helper, for normalize → intent score → entity match → line select (bible §15 and §19), plus test inputs and expected matches.

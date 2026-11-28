@@ -21,8 +21,8 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 
 | Path | Contents |
 | --- | --- |
-| `data/lines.csv` | Elenwë's line library: 690 tagged lines and fragments across 72 intents, including the opening scene, check-ins, notes, idle remarks and the pipe-cough bit |
-| `data/intents.csv` | 72 intents with weighted trigger words (what the player's typing means) |
+| `data/lines.csv` | Elenwë's line library: 693 tagged lines and fragments across 73 intents, including the opening scene, check-ins, notes, idle remarks and the pipe-cough bit |
+| `data/intents.csv` | 73 intents with weighted trigger words (what the player's typing means) |
 | `data/synonyms.csv` | 81 entities (drinks, blends, rooms, people, gifts) with the words players might use |
 | `data/tarot.csv` | The full 78-card Wrenhaven tarot, with images, meanings and Elenwë's reading lines |
 | `data/books.csv` | Catalogue of all 40 readable books |
