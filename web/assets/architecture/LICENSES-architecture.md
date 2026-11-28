@@ -34,7 +34,7 @@ Source: the trebeljahr/quaternius-showcase mirror of Quaternius packs, public/gl
 | File | Pack (upstream) | Source page | Licence |
 |---|---|---|---|
 | web/assets/fantasy/quaternius/Door_Round.glb, Door_Straight.glb | medieval_village_pack (Medieval Village Pack) | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
-| web/assets/fantasy/quaternius/Window_1..4.glb, Stairs.glb | medieval_village_pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
+| web/assets/fantasy/quaternius/Window_1..4.glb, village_Stairs.glb | medieval_village_pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
 | web/assets/fantasy/quaternius/modmed_Door.glb, modmed_WindowGothic.glb, modmed_WindowSquare.glb, modmed_WallEntrance.glb | modular_medieval_buildings_pack (not in mirror licence table; same CC0 publisher) | https://quaternius.com/packs/ | CC0-1.0 per mirror |
 | web/assets/fantasy/quaternius/dungeon_Entrance.glb, dungeon_Window.glb, dungeon_Stairs.glb, dungeon_Torch_wall.glb | modular_dungeon_pack (Modular Dungeon Pack, pack 2) | https://quaternius.com/packs/medievaldungeon.html | CC0-1.0 |
 
