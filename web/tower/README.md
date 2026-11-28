@@ -9,7 +9,7 @@ The four little landings under your bedroom, and the tower from outside. Each is
 | `greenhouse.html` | Second landing. A curved glass bay of herbs, a lemon tree and ivy. Water the plants, pick mint, open the vent, make the moonbells open. |
 | `kettle.html` | First landing. A pot-belly stove and kettle, a pantry dresser, Pip the cat. Put the kettle on, make tea, carry a cup upstairs. |
 | `door.html` | Ground floor. The round front door, a lantern, a bell pull, a boot scraper and the post on the mat. Open the door and step outside. |
-| `exterior.html` | The tower on its cliff over the sea, and the view out of your big window: the lighthouse, sea stacks, a ship far out. |
+| `exterior.html` | The tower on its bluff in a redwood forest above a lake, and the view out of your big window: the lighthouse, rock stacks, a ferry, and a castle on the far shore. About 1,100 redwoods (real CC0 models in three levels of detail, instanced, view-culled with `shared/view-stream.js`; see `assets/forest/README.md`). |
 
 ## Open it
 

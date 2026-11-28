@@ -155,6 +155,18 @@ function drawPanorama(m) {
     [[150, 46], [162, 30], [74, 26]].forEach(s => { const x = u(s[0]); g.beginPath(); g.moveTo(x - 18, hz + 4); g.lineTo(x - 10, hz - s[1]); g.lineTo(x + 6, hz - s[1] + 6); g.lineTo(x + 16, hz + 4); g.fill(); });
     g.fillStyle = '#e9dcc4'; g.fillRect(lx - 7, hz - 106, 14, 62); g.fillStyle = '#b5653a'; [0, 1, 2].forEach(i => g.fillRect(lx - 7, hz - 98 + i * 20, 14, 7));
     g.fillStyle = '#3b3640'; g.fillRect(lx - 9, hz - 118, 18, 12); g.beginPath(); g.moveTo(lx - 10, hz - 118); g.lineTo(lx, hz - 130); g.lineTo(lx + 10, hz - 118); g.fill();
+    // a ragged conifer skyline on the land all round, and a castle on a far headland across the lake
+    seed = 29; g.fillStyle = m.cliff;
+    for (let a = 160; a <= 380; a += .7) { const x = u(a % 360) , ya = hz - 40 - Math.sin(a * .13) * 22 - Math.sin(a * .41) * 10 - (a > 200 && a < 340 ? 40 : 0), th = rr(10, 30); g.beginPath(); g.moveTo(x - 4, ya + 3); g.lineTo(x + rr(-1, 1), ya - th); g.lineTo(x + 4, ya + 3); g.fill(); }
+    for (let a = 0; a <= 22; a += .7) { const x = u(a), ya = hz - 40 + a * 1.2, th = rr(8, 24); g.beginPath(); g.moveTo(x - 4, ya + 3); g.lineTo(x + rr(-1, 1), ya - th); g.lineTo(x + 4, ya + 3); g.fill(); }
+    { const cx = u(140), by = hz + 2;
+      g.beginPath(); g.moveTo(cx - 190, by); g.quadraticCurveTo(cx - 70, by - 26, cx, by - 30); g.quadraticCurveTo(cx + 80, by - 30, cx + 170, by); g.fill();   // the far headland
+      const fade = c => { g.fillStyle = c; };
+      fade(m.cliff); [[-44, 40, 20], [-20, 62, 26], [6, 48, 40], [30, 74, 22], [46, 36, 18]].forEach(([dx, h, w2]) => { g.fillRect(cx + dx - w2 / 2, by - 30 - h, w2, h + 30); });   // keep and towers
+      [[-44, 40, 20], [30, 74, 22]].forEach(([dx, h, w2]) => { g.beginPath(); g.moveTo(cx + dx - w2 / 2 - 2, by - 30 - h); g.lineTo(cx + dx, by - 30 - h - 18); g.lineTo(cx + dx + w2 / 2 + 2, by - 30 - h); g.fill(); });   // pointed roofs
+      for (let k = -50; k < 54; k += 8) g.fillRect(cx + k, by - 30 - 54 - 4, 4, 4);   // battlements
+      g.fillStyle = m.sky[1]; g.globalAlpha = .38; g.fillRect(cx - 200, by - 160, 400, 170); g.globalAlpha = 1;   // distance haze over the whole headland
+      g.fillStyle = m.lamp > .6 ? 'rgba(255,207,122,.95)' : 'rgba(255,207,122,.3)'; [[-20, 60], [6, 56], [30, 80], [-44, 52]].forEach(([dx, y]) => g.fillRect(cx + dx - 1, by - 30 - y, 3, 5)); }
     // cottage lights along the north shore
     seed = 5; for (let i = 0; i < 14; i++) { const x = u(rr(200, 340)); const y = hz - rr(30, 80); g.fillStyle = m.lamp > .6 ? 'rgba(255,207,122,.95)' : 'rgba(255,207,122,.25)'; g.fillRect(x, y, 3, 3); }
     // grass on the cliff top in the foreground (bottom band, only seen from the ground floor)
