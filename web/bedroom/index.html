@@ -2309,8 +2309,11 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   // with no tune of the room's own to hand, the box plays a few notes of its own
   const chime = () => { const c = A.ctx || (AMB && AMB.started && AMB.ctx); if (!c || !S.sound) return 6; [76, 79, 84, 83, 79, 76, 77, 81, 84].forEach((nn, i) => { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + i * .45; o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (nn - 69) / 12);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.06, t0 + .008); g.gain.exponentialRampToValueAtTime(.0003, t0 + 1.6); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 1.7); }); return 6; };
-  things.push({ pos: cabW(0, 1.08, 1.7), range: 1.4, label: () => PART.box.t > .95 && COZY.tune <= 0 ? 'wind the music box' : null,
-    act: () => { sfx.clink(); COZY.tune = typeof music === 'function' ? music('waltz') : rec('music/music_box_lullaby', { volume: .55 }) ? 40 : chime(); } });
+  // the box plays the room's waltz through a gain of its own, so that it can fall quiet the moment a dance or a lullaby begins: never two tunes at once
+  const BOX = { c: null, g: null, quiet: 0 }, boxPlay = () => { const c = actx(), len = WALTZ.length * .47 + 1.2; if (!c || !S.sound) return len; if (BOX.c !== c) { BOX.c = c; BOX.g = c.createGain(); BOX.g.connect(c.destination); } BOX.g.gain.cancelScheduledValues(c.currentTime); BOX.g.gain.setValueAtTime(1, c.currentTime);
+    WALTZ.forEach((n, i) => { if (n) for (const [m, v] of [[1, .05], [2, .016]]) { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + .2 + i * .47; o.type = 'sine'; o.frequency.value = HZ(n) * m; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .006); g.gain.exponentialRampToValueAtTime(.0003, t0 + 1.5); o.connect(g); g.connect(BOX.g); o.start(t0); o.stop(t0 + 1.6); } }); return len; };
+  { const m0 = music; music = kind => { if (COZY.tune > 0) { COZY.tune = 0; if (BOX.g) { const c = BOX.c; BOX.g.gain.cancelScheduledValues(c.currentTime); BOX.g.gain.setValueAtTime(BOX.g.gain.value, c.currentTime); BOX.g.gain.linearRampToValueAtTime(0, c.currentTime + .5); } } const d = m0(kind); BOX.quiet = S.t + d; return d; }; }
+  things.push({ pos: cabW(0, 1.08, 1.7), range: 1.4, label: () => PART.box.t > .95 && COZY.tune <= 0 && S.t > BOX.quiet ? 'wind the music box' : null, act: () => { sfx.clink(); COZY.tune = boxPlay(); } });
 
   // --- the bedside tray: a leaf that hooks on the side of the bed by the little window, swings up level, and finds two cups on itself
   const TRAY = { x: -1.6, z: .262 }, trayP = new T.Group(), trayCups = []; trayP.position.set(TRAY.x, .5, TRAY.z); bedRig.add(trayP);
@@ -2482,12 +2485,15 @@ function move(dt) {
 // ---------- frame ----------
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 82 : 68; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
-const clock = new T.Clock(), DUR = { trap: 1.1, bed: 2.4, desk: 1.0, ladder: 2.6, tea: 2.8, lamps: 2.6, sky: 2.2, shut: 1.4 }, v3 = new T.Vector3(), q4 = new T.Quaternion();
+const TRAPW = W3(TRAP.x, 0, TRAP.z), clock = new T.Clock(), DUR = { trap: 1.1, bed: 2.4, desk: 1.0, ladder: 2.6, tea: 2.8, lamps: 2.6, sky: 2.2, shut: 1.4 }, v3 = new T.Vector3(), q4 = new T.Quaternion();
 function parts(dt, t) {
   if (S.mode === 'bed') PART.bed.on = true;
   for (const k in PART) { const p = PART[k]; p.t = clamp(p.t + (p.on ? dt : -dt) / DUR[k], 0, 1); p.e = sm(p.t); }
   const P = PART, night = 1 - .75 * Math.max(S.gold, S.dawn);
-  if (S.mode === 'walk' && !CO.busy && !CO.cam) { const mv = p => p.t > 0 && p.t < 1; if (mv(P.tea) || mv(P.trap) || mv(P.desk) || mv(P.seat)) collide(pos); }
+  // furniture that arrives where somebody is standing eases them aside: you, and whichever of them is on her feet with nothing to do
+  if (S.mode === 'walk' && !CO.busy && !CO.cam) { const mv = p => p.t > 0 && p.t < 1; if (mv(P.tea) || mv(P.trap) || mv(P.desk) || mv(P.seat)) { v3.copy(pos); collide(v3); pos.x = ease(pos.x, v3.x, 9, dt); pos.z = ease(pos.z, v3.z, 9, dt); } }
+  if (!CO.busy) for (const g of FOLK) if (g.free && g.state === 'stand' && g.bl >= 1 && g.mind && !g.mind.goal) { const p = g.st.pos, out = (c, r) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < r) { const a = d > .01 ? Math.atan2(dz, dx) : Math.atan2(pos.z - c.z, pos.x - c.x) + 2.2; p.x = ease(p.x, c.x + Math.cos(a) * r, 5, dt); p.z = ease(p.z, c.z + Math.sin(a) * r, 5, dt); } };
+    if (P.tea.t > .1) out(TEAW, .62); if (P.trap.t > .1) out(TRAPW, .5); if (P.bed.t > .05 && p.z > BED.z0 - .2 && p.z < BED.z1 + .2) { const edge = BED.x1 + bedRig.position.x + .3; if (p.x < edge) p.x = ease(p.x, edge, 6, dt); } }
   trapLid.rotation.x = -1.9 * P.trap.e; trapLight.intensity = 26 * P.trap.e * (.92 + .08 * Math.sin(t * 6.3)); trapGlow.material.opacity = P.trap.e;
   bedRig.position.x = bedReady ? -BEDSLIDE * (1 - P.bed.e) : 0;
   bedThing.pos.set(BED.x1 - .8 + bedRig.position.x, .6, 1.2); bedFoot.pos.set(BED.x1 + bedRig.position.x, .3, 1.2);
