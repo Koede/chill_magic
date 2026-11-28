@@ -1,0 +1,53 @@
+# The Library (web prototype)
+
+The heart of Wrenhaven (design bible section 5.1), laid out from the academy plan: a three-storey atrium with tall arched windows into the forest on the north wall, the great basalt fireplace on the west, and two galleries running round all four walls. The top gallery is the balcony in `web/library-balcony/`. This page holds the library floor and the second gallery, and one of the two iron spiral stairs climbs all the way up to the balcony.
+
+Open `web/library/index.html` in a browser. It needs no install, but it needs a connection for three.js.
+
+- Walk with W A S D (Shift to hurry), look by dragging (or click to hold the mouse), **E** to use things, **J** for the journal.
+- 1 / 2 / 3 switch drizzle, rain and storm. M toggles sound.
+- Books: click or → turns the page, ← goes back, E closes.
+- `?from=balcony` starts at the top of the east stair, coming down (the balcony's stair links here). `?fast=4` speeds up time, for testing.
+
+## How it connects
+
+| Where | Leads to |
+| --- | --- |
+| East spiral stair, from the floor | the second gallery, then on up to the top balcony (`../library-balcony/index.html?from=stair`) |
+| West spiral stair | the second gallery |
+| Great doors, south wall | the Entrance Hall (barred for the night) |
+| Glazed doors, east wall | the Fountain Court (seen through the rain) |
+| West door, ground floor | the west wing corridor |
+| Second gallery, south / north / west | the Study, Elenwë's room, Charms and Divination (closed for now) |
+
+The balcony page has a matching gap in its rail, the top of the same stair, and the option "go down the spiral stair into the library".
+
+## What's here
+
+On the floor are two long cherry reading tables with green-shaded brass lamps (each has a pull chain) and spindle-backed oak chairs. By the hearth are a big wool rug in blues and rust, two oxblood leather chaises and the rose loveseat. Across the room are the serpent globe and the bog-oak map table, a tall clock that tells the real time, and three window seats under the forest windows. A rolling ladder runs along the east shelves, hanging lanterns light the well, and floating books drift overhead. Sit near the fire long enough and they come to keep you company. Five books from `books/` lie about the room and can be read.
+
+## Assets
+
+The shared assets are packed into `library-assets.js` by `tools/bundle_assets.py`, so the page works when opened straight from disk. Run `python3 web/library/tools/bundle_assets.py` from the repo root after changing anything it lists. It takes:
+
+- textures from `assets/textures` (basalt, flagstone, plaster, iron, brass, leather, velvet, cedar),
+- props from `assets/props` (candle stubs, inkwell, letter, book stack, teacup and teapot, journal, chamberstick, violets, cocoa) plus `found/velvet_sofa.glb`, `found/damask_armchair.glb` and `oort/` CC0 pieces,
+- sounds from `assets/audio` (the hearth, rain on the windows and roof, footsteps on fir and rug, pages, the match, the clock, thunder),
+- the fonts IM FELL English and Caveat, the founders' rune, and the five books.
+
+Credits and licences are in `assets/CREDITS.md`. The floor, oak, cherry and walnut grain is painted in the page instead (`fineWood`), because the library is a hero room and wants tighter, more realistic grain than the shared set.
+
+## Secrets (spoilers)
+
+<details><summary>Eight things to find</summary>
+
+1. On the east side of the second gallery, one book sticks out: pull *A Lamp for Every Window* and the bookcase swings open on the Lantern Nook (bible 5.17).
+2. In the nook, lift the bench lid for the initials carved inside, a pair for every lantern. (Light the lanterns too. One of them won't light: it is waiting for two people.)
+3. Spin the serpent globe and stop it with a finger. When it lands on Wren's Point, press there: it opens, with a star chart inside.
+4. Turn back the corner of the hearthrug and light the blue candle on the mantel: the founders' rune glows in the boards.
+5. Whisper a wish into the ear of Ember, the brass fox fire dog, and the fire answers.
+6. Look closely along the mantel carving: one wave, near the north end, hides a tiny wren.
+7. Run your hand over the scratches at the east end of the second cherry table ("M.K. loves the rain").
+8. Elenwë's blue ribbon is caught on the third rung of the rolling ladder.
+
+</details>
