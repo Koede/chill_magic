@@ -389,9 +389,10 @@ function install(P) {
     b.add(G.lathe([[0, 0], [.088, 0], [.094, .012], [.1, .17], [.102, .182], [.1, .19], [0, .19]], 40), mat);
     const hp = [];                                             // handle: an arc over the back of the body
     for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 - i / 16 * Math.PI; hp.push([-.09 + .075 * Math.cos(a), .105 + .075 * Math.sin(a), 0]); }
-    stem(b, hp, .0055, .0055, mat);
-    stem(b, [[.085, .03, 0], [.14, .04, 0], [.2, .1, 0], [.235, .165, 0]], .014, .008, mat);
-    b.add(G.lathe([[0, 0], [.008, 0], [.02, .01], [.028, .03], [.03, .04], [.022, .045], [0, .045]], 16), mat, { p: [.245, .17, 0] });
+    const tube = { color: 0xa8502c, metal: .45, rough: .55 };   // tubes are too thin for the photo set's UVs; use plain copper
+    stem(b, hp, .0055, .0055, tube);
+    stem(b, [[.09, .03, 0], [.15, .045, 0], [.2, .1, 0], [.232, .16, 0]], .024, .012, tube);
+    b.add(G.lathe([[0, 0], [.012, 0], [.026, .014], [.036, .04], [.038, .052], [.028, .058], [0, .058]], 16), mat, { p: [.236, .163, 0], r: [0, 0, -.55] });
     return b.build('wateringCan');
   };
 
