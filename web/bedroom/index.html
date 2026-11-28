@@ -1533,33 +1533,53 @@ function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = clamp(m.
   document.body.appendChild(h); setTimeout(() => h.remove(), 1700); if (lvl(g.name) > l0) { $('hearts').classList.add('up'); setTimeout(() => $('hearts').classList.remove('up'), 1600); CO.up = { g, l: lvl(g.name) }; } }
 
 // --- getting about the room
-function blocks(g, G) { const L = [[pos.x, pos.z, .36]]; for (const o of FOLK) if (o !== g && o.state !== 'lie') L.push([o.root.position.x, o.root.position.z, .34]);
-  if (PART.tea.t > .1) { const p = W3(TEA.x, 0, TEA.z); L.push([p.x, p.z, .5]); } if (PART.trap.t > .1) { const p = W3(TRAP.x, 0, TRAP.z); L.push([p.x, p.z, .44]); }
-  L.push([ELW.x, ELW.z, .22]); if (PART.seat.t > .15) L.push([COZY.seatW.x, COZY.seatW.z, .36]); { const p = W3(-1.67, 0, .1); L.push([p.x, p.z, .46]); }
-  return L.filter(b => Math.hypot(b[0] - G.x, b[1] - G.z) > b[2] + .3); }
+// The floor as a grid of small squares. What stops you (solids()) stops them too, with room for a body; a walk is planned across it, and planned again as things move.
+const NAV = { n: 40, c: RAD * 2 / 40, x0: CX - RAD, z0: CZ - RAD, b: new Uint8Array(1600) };
+function navBuild(g, G, S_) { const n = NAV.n, c = NAV.c, R = solids().filter(q => !FOLK.some(o => q[0] === o.root.position.x - .24 && q[2] === o.root.position.z - .24)), C = [];
+  const ring = (x, z, r, soft) => { let lim = 9; if (G) lim = Math.hypot(G.x - x, G.z - z) - .12; if (S_) lim = Math.min(lim, Math.hypot(S_.x - x, S_.z - z) - .03); C.push([x, z, Math.min(r, lim), Math.min(soft, lim)]); };      // people: she keeps clear of them, unless one of them is where she is going, or she is beside them already
+  if (g) { ring(pos.x, pos.z, .36, .56); for (const o of FOLK) if (o !== g && o.state !== 'lie') ring(o.root.position.x, o.root.position.z, .36, .5); }      // a hard middle she never crosses, and a wider ring she would rather not (2 in the grid)
+  for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) { const x = NAV.x0 + (i + .5) * c, z = NAV.z0 + (j + .5) * c; let b = Math.hypot(x - CX, z - CZ) > RAD - .3 ? 1 : 0;
+    if (!b) for (const q of R) if (Math.hypot(x - clamp(x, q[0], q[1]), z - clamp(z, q[2], q[3])) < .2) { b = 1; break; }
+    if (!b) for (const q of C) { const d = Math.hypot(x - q[0], z - q[1]); if (d < q[2]) { b = 1; break; } if (d < q[3]) b = 2; }
+    NAV.b[k] = b; } }
+const navCell = (x, z) => clamp(Math.floor((z - NAV.z0) / NAV.c), 0, NAV.n - 1) * NAV.n + clamp(Math.floor((x - NAV.x0) / NAV.c), 0, NAV.n - 1), navX = k => NAV.x0 + (k % NAV.n + .5) * NAV.c, navZ = k => NAV.z0 + ((k / NAV.n | 0) + .5) * NAV.c;
+function navNear(x, z, ok, extra) { const k0 = navCell(x, z); if (NAV.b[k0] !== 1 && (!ok || ok(x, z))) return k0; let bd = 1e9, bk = -1;      // the nearest open square
+  for (let k = 0; k < NAV.b.length; k++) if (NAV.b[k] !== 1) { const d = Math.hypot(navX(k) - x, navZ(k) - z) + (extra ? extra(navX(k), navZ(k)) : 0); if (d < bd && (!ok || ok(navX(k), navZ(k)))) { bd = d; bk = k; } } return bk; }
+function navClear(ax, az, bx, bz, hard) { const d = Math.hypot(bx - ax, bz - az), m = Math.ceil(d / (NAV.c * .45)); for (let i = 0; i <= m; i++) { const u = m ? i / m : 0, b = NAV.b[navCell(ax + (bx - ax) * u, az + (bz - az) * u)]; if (b === 1 || (b && !hard)) return false; } return true; }
+function navPath(g, sx, sz, gx, gz) { navBuild(g, { x: gx, z: gz }, { x: sx, z: sz }); const n = NAV.n, B = NAV.b, s = navNear(sx, sz), e = navNear(gx, gz); if (s < 0 || e < 0) return null;
+  const cost = new Float32Array(n * n).fill(1e9), from = new Int16Array(n * n).fill(-1), open = [s], ei = e % n, ej = e / n | 0, h = k => Math.hypot(k % n - ei, (k / n | 0) - ej); cost[s] = 0; let best = s;
+  while (open.length) { let bi = 0; for (let i = 1; i < open.length; i++) if (cost[open[i]] + h(open[i]) < cost[open[bi]] + h(open[bi])) bi = i; const k = open[bi]; open[bi] = open[open.length - 1]; open.pop(); if (h(k) < h(best)) best = k; if (k === e) break;
+    const i = k % n, j = k / n | 0; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const a = i + di, b = j + dj; if ((!di && !dj) || a < 0 || b < 0 || a >= n || b >= n) continue; const q = b * n + a; if (B[q] === 1 || (di && dj && (B[j * n + a] === 1 || B[b * n + i] === 1))) continue;
+      const nc = cost[k] + (di && dj ? 1.4142 : 1) + (B[q] ? 3 : 0); if (nc < cost[q] - 1e-4) { cost[q] = nc; from[q] = k; if (open.indexOf(q) < 0) open.push(q); } } }
+  const pts = []; for (let k = best; k >= 0; k = from[k]) pts.push([navX(k), navZ(k)]); pts.reverse(); if (best === e && navCell(gx, gz) === e) pts[pts.length - 1] = [gx, gz]; return pts; }      // where the goal cannot be reached, as near as she can get
 function onFloor(x, z, R) { const dx = x - CX, dz = z - CZ, d = Math.hypot(dx, dz), lim = RAD - (R || .42); if (d > lim) { x = CX + dx / d * lim; z = CZ + dz / d * lim; }
   if (PART.bed.t > .05) { const edge = BED.x1 + bedRig.position.x + .32; if (z > BED.z0 - .25 && z < BED.z1 + .25 && x < edge) x = edge; } return { x, z }; }
-function spotNearYou(dist, side) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw); let x = pos.x + fx * dist + rx * (side || 0), z = pos.z + fz * dist + rz * (side || 0); const s = onFloor(x, z);
-  if (Math.hypot(s.x - x, s.z - z) > .12) { const cx = CX + .5 - pos.x, cz = CZ - pos.z, cd = Math.hypot(cx, cz) || 1, ux = cx / cd, uz = cz / cd; return onFloor(pos.x + ux * dist - uz * (side || 0), pos.z + uz * dist + ux * (side || 0)); }      // no room that way: she stands toward the middle of the room, and you turn to her
-  return s; }
+function spotNearYou(dist, side, by, apart) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), x = pos.x + fx * dist + rx * (side || 0), z = pos.z + fz * dist + rz * (side || 0); navBuild();
+  const o = by && by.mind ? other(by) : null, op = o ? (o.state === 'lie' ? null : o.free && o.mind.dest || o.root.position) : by || null, need = Math.min(.9, Math.hypot(dist, side || 0)) - .08;      // `by`: the girl who will stand there (kept apart from the other one), or a spot already taken
+  const ok = (x, z) => Math.hypot(x - CX, z - CZ) < RAD - .42 && Math.hypot(x - pos.x, z - pos.z) > need && !(op && Math.hypot(x - op.x, z - op.z) < (apart || .5));
+  if (!NAV.b[navCell(x, z)] && ok(x, z)) return { x, z }; const k = navNear(x, z, ok, (cx, cz) => 1.5 * Math.max(0, Math.hypot(cx - pos.x, cz - pos.z) - need - .25)); return k < 0 ? onFloor(x, z) : { x: navX(k), z: navZ(k) }; }      // no room just there: the nearest clear floor, and you turn to her
 const faceYou = p => Math.atan2(p.x - pos.x, p.z - pos.z);
-async function goTo(g, x, z, o) { o = o || {}; const M_ = g.mind, tk = ++M_.tk; g.free = true; g.hands = null; M_.face = false; M_.turn = undefined; const p0 = g.root.position;
-  if (g.state !== 'stand') { const cx = CX - p0.x, cz = CZ - p0.z, cd = Math.hypot(cx, cz) || 1, k = g.state === 'desk' ? .36 : g.state === 'hold' ? 0 : .14; g.setState('stand', { x: p0.x + cx / cd * k, z: p0.z + cz / cd * k, yaw: g.yaw }, g.state === 'hold' ? .35 : o.run ? .38 : .6); await wait(g.blDur + .02); if (M_.tk !== tk) return false; }
-  g.run = !!o.run; g.moving = true; await new Promise(res => { M_.goal = { x, z }; M_.t = 0; M_.res = res; }); if (M_.tk !== tk) return false; g.moving = false; g.run = false;
+function halt(g, keep) { const M_ = g.mind, r = M_.res; if (!keep) M_.tk++; M_.goal = M_.res = M_.dest = null; g.moving = g.run = false; if (r) r(); }      // stop a walk; whoever awaited it hears it was cut short
+async function goTo(g, x, z, o) { o = o || {}; const M_ = g.mind, tk = ++M_.tk; halt(g, true); M_.dest = { x, z }; g.free = true; g.hands = null; M_.face = false; M_.turn = undefined; const p0 = g.root.position;
+  if (g.state !== 'stand') { const cx = CX - p0.x, cz = CZ - p0.z, cd = Math.hypot(cx, cz) || 1, k = g.state === 'desk' ? .36 : g.state === 'hold' ? 0 : .14; let ux = p0.x + cx / cd * k, uz = p0.z + cz / cd * k; if (k) { navBuild(g); const q = navNear(ux, uz, (x, z) => !NAV.b[navCell(x, z)]); if (q >= 0 && q !== navCell(ux, uz)) { ux = navX(q); uz = navZ(q); } }      // she gets up onto clear floor
+    g.setState('stand', { x: ux, z: uz, yaw: g.yaw }, g.state === 'hold' ? .35 : o.run ? .38 : .6); await wait(g.blDur + .02); if (M_.tk !== tk) return false; }
+  g.run = !!o.run; g.moving = true; await new Promise(res => { M_.goal = { x, z }; M_.via = null; M_.t = 0; M_.res = res; }); if (M_.tk !== tk) return false; g.moving = false; g.run = false; M_.dest = null; x = g.st.pos.x; z = g.st.pos.z;
   if (o.pose) { g.setState(o.pose, { x, z, yaw: o.yaw === undefined ? g.yaw : o.yaw, y: o.y }, o.dur || .7); await wait((o.dur || .7) + .03); } else if (o.yaw !== undefined) { M_.turn = o.yaw; await wait(.4); }
   return M_.tk === tk; }
-async function come(g, dist, side, o) { const s = spotNearYou(dist, side); const ok = await goTo(g, s.x, s.z, Object.assign({ yaw: faceYou(s) }, o)); g.mind.face = true; g.attend = 40; return ok; }
+async function come(g, dist, side, o) { let s = spotNearYou(dist, side, g); if (side) { const b = spotNearYou(dist, -side, g), q = g.root.position; if (Math.hypot(b.x - q.x, b.z - q.z) < Math.hypot(s.x - q.x, s.z - q.z) - .3) s = b; } const ok = await goTo(g, s.x, s.z, Object.assign({ yaw: faceYou(s) }, o)); if (ok) { g.mind.face = true; g.attend = 40; } return ok; }      // she takes the side of you that is nearer her, so the two of them need not cross
 async function goHome(g) { const M_ = g.mind; M_.linger = 0; CO.follow[g.name] = false; g.eye = null;
   if (g.name === 'elenwe') { const sp = g.spot('desk').pos, cx = CX - sp.x, cz = CZ - sp.z, cd = Math.hypot(cx, cz); if (!(await goTo(g, sp.x + cx / cd * .36, sp.z + cz / cd * .36))) return; const tk = M_.tk; g.setState('desk', null, .85); await wait(.9); if (M_.tk === tk) g.free = false; }
   else { const c = herCushion.position, p = W3(c.x, 0, c.z); if (!(await goTo(g, p.x + .12, p.z))) return; const tk = M_.tk; g.setState(PART.tea.on ? 'tea' : 'stove', null, .75); await wait(.8); if (M_.tk === tk) g.free = false; } }
 function steer(g, dt) { const M_ = g.mind;
-  if (M_.goal && g.bl >= 1 && g.state === 'stand') { const p = g.st.pos, G = M_.goal, dx = G.x - p.x, dz = G.z - p.z, d = Math.hypot(dx, dz); M_.t += dt;
-    if (d < .05 || M_.t > 9) { p.x = G.x; p.z = G.z; M_.goal = null; const r = M_.res; M_.res = null; if (r) r(); return; }
-    let vx = dx / d, vz = dz / d;
-    for (const [ox, oz, r] of blocks(g, G)) { const ex = p.x - ox, ez = p.z - oz, ed = Math.hypot(ex, ez) || .001, R = r + .26; if (ed > R + .4 || ex * vx + ez * vz > 0) continue;
-      const k = clamp((R + .4 - ed) / .4, 0, 1) * clamp(d / .5 - .2, 0, 1); let tx = -ez / ed, tz = ex / ed; if (tx * vx + tz * vz < 0) { tx = -tx; tz = -tz; } vx = lerp(vx, tx, k * .9); vz = lerp(vz, tz, k * .9); if (ed < R && d > .5) { vx += ex / ed * (R - ed) * 6; vz += ez / ed * (R - ed) * 6; } }
-    const vl = Math.hypot(vx, vz) || 1, sp = (g.run ? 3.4 : 1.25) * dt * Math.min(1, d / .22 + .25); const s = onFloor(p.x + vx / vl * sp, p.z + vz / vl * sp, .34); p.x = s.x; p.z = s.z;
-    g.yaw = angTo(g.yaw, Math.atan2(-vx, -vz), 9, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw); g.step += sp * (g.run ? 3.6 : 5.4); }
+  if (M_.goal && g.bl >= 1 && g.state === 'stand') { const p = g.st.pos, G = M_.goal; M_.t += dt; M_.plan = (M_.plan || 0) - dt;
+    if (!M_.via || M_.plan <= 0 || (M_.via !== M_.end && Math.hypot(M_.via[0] - p.x, M_.via[1] - p.z) < .05)) { const P = navPath(g, p.x, p.z, G.x, G.z) || [[G.x, G.z]]; let k = 0; for (let i = P.length - 1; i > 0; i--) if (navClear(p.x, p.z, P[i][0], P[i][1])) { k = i; break; } if (!k) for (let i = Math.min(3, P.length - 1); i > 0; i--) if (navClear(p.x, p.z, P[i][0], P[i][1], true)) { k = i; break; }
+      M_.end = P[P.length - 1]; M_.via = P[k]; M_.plan = .3; }      // she heads for the farthest point of her path she can see
+    const E = M_.end, dE = Math.hypot(E[0] - p.x, E[1] - p.z);
+    if (dE < .05 || M_.t > 9) { if (dE < .05) { p.x = E[0]; p.z = E[1]; } M_.goal = M_.via = null; const r = M_.res; M_.res = null; if (r) r(); return; }
+    const dx = M_.via[0] - p.x, dz = M_.via[1] - p.z, d = Math.hypot(dx, dz); if (d < .02) return;
+    if (g.name === 'juniper') { const o = other(g), q = o.st.pos, ox = q.x - p.x, oz = q.z - p.z; if (o.mind.goal && o.state === 'stand' && Math.hypot(ox, oz) < .7 && ox * dx + oz * dz > 0) return; }      // where their paths cross, Juniper lets Elenwë by
+    const sp = Math.min(d, (g.run ? 3.4 : 1.25) * dt * Math.min(1, dE / .22 + .25)); p.x += dx / d * sp; p.z += dz / d * sp;
+    g.yaw = angTo(g.yaw, Math.atan2(-dx, -dz), 9, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw); g.step += sp * (g.run ? 3.6 : 5.4); }
   else if (g.free && g.bl >= 1 && (g.state === 'stand' || g.state === 'hold') && (M_.face || M_.turn !== undefined)) { const to = M_.face ? faceYou(g.st.pos) : M_.turn; g.yaw = angTo(g.yaw, to, 6, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw);
     if (!M_.face && Math.abs(Math.atan2(Math.sin(to - g.yaw), Math.cos(to - g.yaw))) < .02) M_.turn = undefined; } }
 // her hands on your shoulders (or round you, with `back`)
@@ -1570,8 +1590,10 @@ const shoulders = (g, back, drop) => t => { const rx = Math.cos(yaw), rz = -Math
 // --- scenes
 async function moment(fn) { if (CO.busy) return; CO.busy = true; try { await fn(); } catch (e) { console.warn(e); }
   CO.cam = null; CO.glowT = 0; CO.lidsT = 0; CO.rollT = 0; CO.dance = null; for (const g of FOLK) { g.hands = null; g.tiltT = g.nodT = g.tipT = g.riseT = 0; g.eye = null; const f = g.face.to; f.kiss = f.shut = f.wink = f.pout = f.wide = 0; }
+  for (const g of FOLK) CO.hello[g.name + 'c'] = Math.max(CO.hello[g.name + 'c'] || 0, 30);      // and no "you're staring" the moment it ends
   if (S.mode === 'walk') collide(pos); CO.busy = false; CO.idle = Math.max(CO.idle, rr(20, 34)); }
-const stepBack = async g => { const s = spotNearYou(.62, 0); g.hands = null; g.setState('stand', { x: s.x, z: s.z, yaw: faceYou(s) }, .55); await wait(.6); g.mind.face = true; g.mind.linger = 9; };
+const toward = (g, dist, side) => { const dx = g.st.pos.x - pos.x, dz = g.st.pos.z - pos.z, d = Math.hypot(dx, dz) || 1; return onFloor(pos.x + dx / d * dist + dz / d * (side || 0), pos.z + dz / d * dist - dx / d * (side || 0), .34); };      // a spot on the line from you to her
+const stepBack = async g => { const s = toward(g, .62, 0); g.hands = null; g.setState('stand', { x: s.x, z: s.z, yaw: faceYou(s) }, .55); await wait(.6); g.mind.face = true; g.mind.linger = 9; };
 // --- what they remember: the hour you came at, how long you were away, what you told them last time, and how far the two of you have come
 const HOUR = new Date().getHours(), DAYPART = HOUR < 5 ? 'late' : HOUR < 12 ? 'morning' : HOUR < 18 ? 'afternoon' : HOUR < 23 ? 'evening' : 'late';
 const WHEN = { elenwe: { morning: ['You\'re up here in the morning. The light suits you.', 'Good morning, {pet}. I\'ve kept the room warm since dawn, in case.'], afternoon: ['An afternoon visit. I\'ll put the book down, then. This is better than the book.', 'You\'ve stolen an hour from the day for us. I approve of the theft.'],
@@ -1593,11 +1615,12 @@ const UPLINE = { elenwe: ['I find I listen for your step on the stair now. That\
 const LATE = { elenwe: ['It\'s past any sensible hour out there. When you\'re ready, the bed is warm. Sleep matters, {pet}.', 'You should be asleep, you know. I say it fondly. Come to bed soon.'], juniper: ['Psst. It\'s really late in your world. Bed? I\'ll tuck.', 'You\'re yawning. I saw. Tea\'s done, quilt\'s that way.'] };
 async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM.visits > 0, gap = gapOf(), days = Math.round((Date.now() - (MEM.last || 0)) / 864e5), was = MEM.flags.day; MEM.visits++; MEM.last = Date.now(); remember(); CO.greeted = true;
   await wait(.45); E.attend = J.attend = 60; E.face.to.wide = J.face.to.wide = 1; E.glad = J.glad = 1; line(J, pick(back ? SAY.juniper.back : SAY.juniper.first, 'jg')); await wait(.2); setTimeout(() => { E.face.to.wide = J.face.to.wide = 0; }, 500);
-  const a = spotNearYou(.4, -.2), b = spotNearYou(.4, .2); CO.cam = { look: () => J.eyes().lerp(E.eyes(), .5), k: 2.2 };
+  let a = spotNearYou(.4, -.2), b = spotNearYou(.4, .2, a, .36); { const e = E.root.position, j = J.root.position, far = (p, q) => Math.hypot(p.x - q.x, p.z - q.z); if (far(e, a) + far(j, b) > far(e, b) + far(j, a) + .3) { const t = a; a = b; b = t; } }      // each runs to the side of you nearer her
+  const sd = (a.x - pos.x) * Math.cos(yaw) - (a.z - pos.z) * Math.sin(yaw) > 0 ? -1 : 1; CO.cam = { look: () => J.eyes().lerp(E.eyes(), .5), k: 2.2 };
   await Promise.all([goTo(J, b.x, b.z, { run: true, pose: 'hold', yaw: faceYou(b), dur: .3 }), wait(.1).then(() => goTo(E, a.x, a.z, { run: true, pose: 'hold', yaw: faceYou(a), dur: .3 }))]);
-  E.hands = shoulders(E, .12); J.hands = shoulders(J, .1, .12); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16; J.tiltT = .2; J.tipT = .05; CO.glowT = .5; thump();
+  E.hands = shoulders(E, .12); J.hands = shoulders(J, .1, .12); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16 * sd; J.tiltT = .2 * sd; J.tipT = .05; CO.glowT = .5; thump();
   await line(E, pick(back ? SAY.elenwe.back : SAY.elenwe.first, 'eg'), { soft: true }); fond(E, 2); fond(J, 2); await wait(.9); CO.glowT = 0; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = J.tipT = 0;
-  const a2 = spotNearYou(.72, -.34), b2 = spotNearYou(.72, .34); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
+  const a2 = spotNearYou(.72, -.34 * sd), b2 = spotNearYou(.72, .34 * sd, a2); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
   if (back && gap) { const g1 = Math.random() < .5 ? E : J, g2 = other(g1); await line(g1, pick(GAPS[g1.name][gap], g1.name + 'gap').replace('{n}', String(Math.max(2, days)))); await line(g2, pick(WHEN[g2.name][DAYPART], g2.name + 'when'));
     const F = gap !== 'soon' && was && AFTER[was]; if (F) { const g = who(F.g); delete MEM.flags.day; remember(); await line(g, F.q); const r = await choose('', F.a.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); } } }
   else { await line(J, pick(SAY.juniper.after, 'ja')); await line(E, back ? pick(SAY.elenwe.after, 'ea') : pick(WHEN.elenwe[DAYPART], 'ewhen')); }
@@ -1613,17 +1636,22 @@ async function kissScene(g) { const n = g.name, m = MEM[n], first = !m.kisses, t
   await line(g, pick(first ? SAY[n].kissFirstAfter : SAY[n].kissAfter, n + 'ka')); g.hands = null; g.setState('stand', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .5); CO.glowT = 0; await wait(.45);
   const o = other(g); if (o && o.state !== 'lie' && Math.random() < .6) { o.attend = 8; o.face.to.wide = .8; await line(o, pick(SAY[o.name].kissAside, o.name + 'as')); o.face.to.wide = 0; } g.mind.face = true; g.mind.linger = 10; }
 async function hugScene(g) { const n = g.name, sg = n === 'elenwe' ? -1 : 1; await come(g, .52, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await line(g, pick(SAY[n].hugBefore, n + 'hb'));
-  const s = spotNearYou(.31, sg * .07); g.setState('hold', { x: s.x, z: s.z, yaw: faceYou(s) }, .6); g.hands = shoulders(g, .14, n === 'juniper' ? .1 : 0); g.face.to.shut = 1; g.glad = 1; g.face.to.blush = .8; g.tiltT = sg * .2;
-  CO.cam = { look: () => g.eyes().add(V(0, -.1, 0)), k: 2 }; CO.glowT = .55; CO.lidsT = .3; thump(); await wait(1.1); await line(g, pick(SAY[n].hug, n + 'h'), { soft: true }); fond(g, 3); thump(); await wait(1.8);
+  const s = toward(g, .31, sg * .07); g.setState('hold', { x: s.x, z: s.z, yaw: faceYou(s) }, .6); g.hands = shoulders(g, .14, n === 'juniper' ? .1 : 0); g.face.to.shut = 1; g.glad = 1; g.face.to.blush = .8; g.tiltT = sg * .2;
+  CO.cam = { look: () => g.eyes().add(V(0, g.headY > 1.5 ? 0 : -.1, 0)), k: 2 }; CO.glowT = .55; CO.lidsT = .3; thump(); await wait(1.1); await line(g, pick(SAY[n].hug, n + 'h'), { soft: true }); fond(g, 3); thump(); await wait(1.8);
   CO.glowT = 0; CO.lidsT = 0; g.face.to.shut = 0; g.tiltT = 0; await stepBack(g); }
 async function patScene(g) { const n = g.name; await come(g, .6, 0); CO.cam = { look: () => g.eyes().add(V(0, .05, 0)), k: 3 }; await wait(.4); g.nodT = -.22; g.face.to.shut = 1; g.glad = 1; g.face.to.blush = .6;
   for (let i = 0; i < 3; i++) { g.ruffle = 1; g.tipT = -.012; sfx.cloth(); await wait(.45); g.tipT = 0; await wait(.4); } await line(g, pick(SAY[n].pat, n + 'p')); fond(g, 2); g.nodT = 0; g.face.to.shut = 0; g.mind.linger = 9; }
+// the nearest patch of floor to (x, z) with nothing within reach of two people turning: not the bed, stove, table, trapdoor, stool, ladder, bench, nor the other girl
+function clearSpot(g, x, z) { const me = g.root.position;
+  for (const R of [.58, .5, .42]) { const free = (x, z) => { if (Math.hypot(x - CX, z - CZ) > RAD - R - .04) return false; for (const c of solids()) { if (Math.abs((c[0] + c[1]) / 2 - me.x) < .02 && Math.abs((c[2] + c[3]) / 2 - me.z) < .02) continue; if (Math.hypot(x - clamp(x, c[0], c[1]), z - clamp(z, c[2], c[3])) < R) return false; } return true; };
+    if (free(x, z)) return { x, z }; for (let r = .08; r < 2.6; r += .08) for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (free(px, pz)) return { x: px, z: pz }; } }
+  return onFloor(x, z, .8); }
 async function danceScene(g) { const n = g.name, o = other(g); await come(g, .58, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await line(g, pick(SAY[n].danceBefore, n + 'db'));
   g.setState('hold', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .5); g.hands = shoulders(g); await wait(.55); g.mind.face = false;
-  let C = onFloor((pos.x + g.st.pos.x) / 2, (pos.z + g.st.pos.z) / 2, .8); if (PART.tea.t > .1) { const tp = W3(TEA.x, 0, TEA.z), dx = C.x - tp.x, dz = C.z - tp.z, d = Math.hypot(dx, dz) || 1; if (d < .95) C = onFloor(tp.x + dx / d * .95, tp.z + dz / d * .95, .8); }
-  const dur = music('waltz'); CO.dance = { g, C, th: Math.atan2(pos.x - C.x, pos.z - C.z), R: .29, spin: 0 }; CO.cam = { pos: () => { const D = CO.dance; return V(C.x + Math.sin(D.th) * D.R, 1.62 + Math.sin(S.t * 4.2) * .012, C.z + Math.cos(D.th) * D.R); }, look: () => g.eyes(), k: 7 }; g.face.to.blush = .6;
+  const C = { x: (pos.x + g.st.pos.x) / 2, z: (pos.z + g.st.pos.z) / 2 }, to = clearSpot(g, C.x, C.z);      // you start turning where you stand and drift to open floor
+  const dur = music('waltz'); CO.dance = { g, C, to, th: Math.atan2(pos.x - C.x, pos.z - C.z), R: .29, spin: 0 }; CO.cam = { pos: () => { const D = CO.dance; return D ? V(C.x + Math.sin(D.th) * D.R, 1.62 + Math.sin(S.t * 4.2) * .012, C.z + Math.cos(D.th) * D.R) : null; }, look: () => g.eyes(), k: 7 }; g.face.to.blush = .6;
   await wait(dur * .28); await line(g, pick(SAY[n].dance, n + 'd')); if (o && o.state !== 'lie') { await wait(dur * .1); o.attend = 10; line(o, pick(SAY[o.name].danceWatch, o.name + 'dw')); } await wait(dur * .22); await line(g, pick(SAY[n].dance, n + 'd'));
-  await wait(Math.max(.5, dur * .16)); CO.dance.spin = 1; g.hands = null; g.ruffle = 1; await wait(1.4); CO.dance = null; g.yaw = faceYou(g.st.pos); g.st.rq.setFromAxisAngle(UPV, g.yaw); fond(g, 4); await line(g, pick(SAY[n].danceAfter, n + 'da')); g.setState('stand', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .4); g.mind.face = true; g.mind.linger = 8; }
+  await wait(Math.max(.5, dur * .16)); CO.dance.spin = 1; g.hands = null; g.ruffle = 1; await wait(1.4); CO.cam = { look: () => g.eyes(), k: 3 }; CO.dance = null; g.yaw = faceYou(g.st.pos); g.st.rq.setFromAxisAngle(UPV, g.yaw); fond(g, 4); await line(g, pick(SAY[n].danceAfter, n + 'da')); g.setState('stand', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .4); g.mind.face = true; g.mind.linger = 8; }
 // what you typed, answered from what she knows how to say (a real answer replaces this where the page may ask for one)
 const KEYS = [[/\b(love|adore)\b/i, { elenwe: ['Oh. ...You can\'t just say that and stand there. Come here.', 'And I, you. I\'ve had a long time to learn what that word weighs. I mean it.'], juniper: ['You WHAT. Say it again. Slowly. I\'m going to faint into the kettle.', 'I love you too! There, I said it first. Second. I said it second. It still counts.'] }, 4],
   [/\b(lonely|alone|sad|down|tired|hard day|rough)\b/i, { elenwe: ['Then stay by me a while. You don\'t have to be anything this evening. And tomorrow, let one person out there know how you are. You deserve company in daylight too.'], juniper: ['C\'mere. That\'s allowed, you know. Feeling like that. We\'ve got you tonight. And tell a real-life someone tomorrow, okay? Even a little bit. Then come tell me how it went.'] }, 3],
@@ -1636,7 +1664,8 @@ const KEYS = [[/\b(love|adore)\b/i, { elenwe: ['Oh. ...You can\'t just say that 
 const ANY = { elenwe: ['Mm. Tell me more of that.', 'I like hearing you talk. Go on.', 'Is that so? Sit with me and say the rest.'], juniper: ['Uh-huh! And then?', 'I\'m listening. I\'m a great listener. I have big ears. Not as big as Elenwë\'s.', 'Tell me everything.'] };
 let answer = async (g, text) => { for (const [re, R, love] of KEYS) if (re.test(text)) { if (love) fond(g, love); return pick(R[g.name], g.name + re.source); } return pick(ANY[g.name], g.name + 'any'); };
 async function typeTo(g) { for (let i = 0; i < 40; i++) { const t = await typed(i ? 'Go on\u2026 (Enter on an empty line, or Esc, to stop)' : 'Say something to ' + NAMES[g.name]); if (!t) return; if (VOICE.ask) { (MEM.said = MEM.said || []).push(t.slice(0, 140)); while (MEM.said.length > 8) MEM.said.shift(); remember(); } await you(t); g.attend = 30; const r = await answer(g, t); if (r) await line(g, r, { soft: S.mode === 'bed' }); if (!VOICE.ask) return; } }
-async function talkTo(g) { const n = g.name; await moment(async () => { g.attend = 90; g.mind.linger = 30; CO.cam = { look: () => g.eyes(), k: 2.5 }; if (!CO.hello[n]) { CO.hello[n] = 1; await line(g, pick(SAY[n].hello, n + 'hi')); }
+async function talkTo(g) { const n = g.name; await moment(async () => { if (g.free && g.state === 'stand' && g.mind.goal && !CO.follow[n]) { halt(g); g.mind.face = true; }      // on her way back to her seat: she stops and turns
+  g.attend = 90; g.mind.linger = 30; CO.cam = { look: () => g.eyes(), k: 2.5 }; if (!CO.hello[n]) { CO.hello[n] = 1; await line(g, pick(SAY[n].hello, n + 'hi')); }
   for (;;) { CO.cam = { look: () => g.eyes(), k: 2.5 }; const fl = CO.follow[n];
     const c = await choose(NAMES[n], [['Talk a while', 'chat'], ['Flirt with her', 'flirt'], ['Hold her', 'hug'], ['Kiss her', 'kiss'], ['Pat her head', 'pat'], ['Dance with her', 'dance'], ['Do something together\u2026', 'more'], [fl ? 'You can go back to your ' + (n === 'elenwe' ? 'book' : 'kettle') : 'Stay close to me', 'follow'], ['Say something…', 'type'], ['That\'s all for now', null]]);
     if (!c) { if (g.free && !CO.follow[n]) g.mind.linger = 4; break; }
@@ -1685,7 +1714,7 @@ function notice(dt) { const E = who('elenwe'), J = who('juniper'), st = { fire: 
     if (L) { CO.react = 7; g.attend = 6; if (ev === 'thunder' || ev === 'storm') { g.face.to.wide = 1; setTimeout(() => { g.face.to.wide = 0; }, 900); } line(g, pick(L, g.name + ev)); CO.idle = Math.max(CO.idle, 12); } }
   if (CO.busy || CO.menu) return;
   for (const g of FOLK) { const n = g.name, d = Math.hypot(g.root.position.x - pos.x, g.root.position.z - pos.z); CO.near[n] = d < 1.25 ? (CO.near[n] || 0) + dt : 0; CO.hello[n + 'c'] = (CO.hello[n + 'c'] || 0) - dt;
-    if (!CO.talk && CO.hello[n + 'c'] < 0 && g.look > 5.5 && d < 3) { CO.hello[n + 'c'] = 50; g.face.to.blush = .8; line(g, pick(SAY[n].stare, n + 'st')); }
+    if (!CO.talk && CO.hello[n + 'c'] < 0 && g.look > 5.5 && d < 3) { CO.hello[n + 'c'] = 110; g.face.to.blush = .8; line(g, pick(SAY[n].stare, n + 'st')); }
     else if (!CO.talk && CO.hello[n + 'c'] < 0 && CO.near[n] > 2.6) { CO.hello[n + 'c'] = 45; g.attend = 8; line(g, pick(SAY[n].hello, n + 'hi')); }
     // keeping near you, when asked to
     const M_ = g.mind; if (g.free && !M_.goal && g.bl >= 1 && g.state === 'stand') { if (CO.follow[n]) { if (d > 1.55) come(g, .95, n === 'elenwe' ? -.4 : .4); } else if (M_.linger > 0) { M_.linger -= dt; if (M_.linger <= 0) goHome(g); } } }
@@ -1699,12 +1728,12 @@ function company(dt, t) {
   $('glow').style.opacity = CO.glow.toFixed(3); $('lidA').style.height = $('lidB').style.height = (CO.lids * 54).toFixed(2) + 'vh'; bedMounds.position.x = -.05 * CO.tuck;
   if (CO.you > 0) { CO.you -= dt; if (CO.you <= 0) $('yousay').classList.remove('on'); }
   const k = CO.talk; if (k) { k.t += dt; const n = Math.min(k.text.length, Math.floor(k.t * 36)); if (n !== k.n) { k.n = n; sayEl.innerHTML = '<small>' + NAMES[k.g.name] + '</small>' + esc(k.text.slice(0, n)); if (!k.voiced && n % 3 === 1 && /[a-z]/i.test(k.text.charAt(n - 1))) blip(k.g); }
-    sayEl.classList.add('on'); sayEl.classList.toggle('soft', k.soft); k.g.face.to.talk = n < k.text.length ? 1 : 0; const p = k.g.eyes().project(camera), behind = p.z > 1;
-    sayEl.style.left = clamp(behind ? innerWidth / 2 : (p.x * .5 + .5) * innerWidth, 160, innerWidth - 160) + 'px'; sayEl.style.top = clamp(behind ? innerHeight * .3 : (-p.y * .5 + .5) * innerHeight - 70, 96, innerHeight - 190) + 'px';
+    sayEl.classList.add('on'); sayEl.classList.toggle('soft', k.soft); k.g.face.to.talk = n < k.text.length ? 1 : 0; const p = k.g.eyes(), close = p.distanceTo(camera.position) < .5, behind = p.project(camera).z > 1;
+    sayEl.style.left = clamp(behind ? innerWidth / 2 : (p.x * .5 + .5) * innerWidth, 160, innerWidth - 160) + 'px'; sayEl.style.top = clamp(behind ? innerHeight * .3 : close ? innerHeight * .78 : (-p.y * .5 + .5) * innerHeight - 70, 96, innerHeight - 190) + 'px';      // held close, the words go under her face, not over her eyes
     if (n >= k.text.length && k.t > k.text.length / 36 + k.hold) { CO.talk = null; k.g.face.to.talk = 0; sayEl.classList.remove('on'); k.res(); } }
   if (FOLK.length < 2) return;
   for (const g of FOLK) { if (!g.mind) { g.mind = { tk: 0, goal: null, linger: 0, face: false }; g.thing = { pos: V(0, 0, 0), range: 2.3, walkOnly: true, label: () => CO.busy || g.state === 'lie' ? null : 'talk to ' + NAMES[g.name], act: () => talkTo(g) }; things.push(g.thing); } g.thing.pos.copy(g.eyes()); g.face.to.blush = Math.max(0, g.face.to.blush - dt * .035); if (g.state !== 'lie') steer(g, dt); }
-  const D = CO.dance; if (D) { D.th += dt * .44; const g = D.g, x = D.C.x - Math.sin(D.th) * D.R, z = D.C.z - Math.cos(D.th) * D.R; g.st.pos.x = x; g.st.pos.z = z; if (D.spin) D.spin = Math.max(0, D.spin - dt / 1.3);
+  const D = CO.dance; if (D) { D.th += dt * .44; { const ex = D.to.x - D.C.x, ez = D.to.z - D.C.z, ed = Math.hypot(ex, ez), st = Math.min(ed, dt * .4); if (ed > 1e-4) { D.C.x += ex / ed * st; D.C.z += ez / ed * st; } } const g = D.g, x = D.C.x - Math.sin(D.th) * D.R, z = D.C.z - Math.cos(D.th) * D.R; g.st.pos.x = x; g.st.pos.z = z; if (D.spin) D.spin = Math.max(0, D.spin - dt / 1.3);
     g.yaw = Math.atan2(x - pos.x, z - pos.z) + (D.spin ? (1 - sm(1 - D.spin)) * Math.PI * 2 : 0); g.st.rq.setFromAxisAngle(UPV, g.yaw); g.ruffle = Math.max(g.ruffle, .25); g.tipT = .014 * Math.abs(Math.sin(t * 2.1)); }
   if (!S.started) return;
   if (!CO.greeted && bedReady && S.mode === 'walk' && !CO.busy) { CO.greeted = true; if (CO.quiet) CO.idle = CO.bedSay = CO.bedKiss = 1e9; else moment(greet); }
@@ -1713,8 +1742,9 @@ function company(dt, t) {
 // the camera, when a moment takes it: your head turns to her, leans in, comes back
 function direct(dt) { const c = CO.cam; if (c) { const p = c.pos && (typeof c.pos === 'function' ? c.pos() : c.pos); if (p) { pos.x = ease(pos.x, p.x, c.k, dt); pos.y = ease(pos.y, p.y, c.k, dt); pos.z = ease(pos.z, p.z, c.k, dt); }
     const l = c.look && c.look(); if (l) { const a = aimAt(pos, l); yaw = angTo(yaw, a.yaw, c.k * 1.3, dt); pitch = ease(pitch, clamp(a.pitch, -1.2, 1.2), c.k * 1.3, dt); } }
-  else if (S.mode === 'walk' && Math.abs(pos.y - 1.62) > .03) pos.y = ease(pos.y, 1.62, 5, dt); }
+  else if (S.mode === 'walk' && Math.abs(pos.y - 1.62) > .014) pos.y = ease(pos.y, 1.62, 5, dt); }
 hud();
+setTimeout(() => { if (window.__room) Object.assign(window.__room, { solids, NAV, navBuild, navPath, onFloor, spotNearYou, hurry, fond, pitchOf: () => pitch }); }, 0);      // more test hooks
 
 // ---------- things to do together ----------
 // HOOKS: (this file goes straight after the company section, in the same script scope)
@@ -2400,7 +2430,7 @@ addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
     else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') m.done(m.opts[m.i][1]); else if (e.code === 'Escape') m.done(null); return; }
   if (e.code === 'KeyE' || e.code === 'Enter') interact();
   if (e.code === 'Escape' && S.reading) closePage();
-  if (e.code === 'Digit1') setRain(0); if (e.code === 'Digit2') setRain(1); if (e.code === 'Digit3') setRain(2);
+  if (!CO.busy) { if (e.code === 'Digit1') setRain(0); if (e.code === 'Digit2') setRain(1); if (e.code === 'Digit3') setRain(2); }      // not mid-conversation: a number pressed a moment before her menu opens is not a wish for rain
   if (e.code === 'KeyT') setTod((S.tod + 1) % 3); if (e.code === 'KeyM') setSound(!S.sound); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
