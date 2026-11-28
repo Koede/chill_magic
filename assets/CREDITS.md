@@ -104,3 +104,7 @@ Full list, licences and attribution in `web/assets/clothing-closet/LICENSES-clot
 | Worn metal rack (shoe rack stand-in) | `web/assets/clothing-closet/rack-worn-metal.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/worn_metal_rack |
 | Treasure chest (trunk, closest match) | `web/assets/clothing-closet/chest-treasure.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/treasure_chest |
 | Materials Variants Shoe | `web/assets/clothing-closet/shoe-variants.glb` | © 2021, Shopify | CC-BY 4.0 (credit required) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe |
+| Riding boots, medieval (stylised low poly) | `web/assets/clothing-closet/boots-medieval.glb` | Quaternius | CC0 | https://quaternius.com/packs/ultimatemodularwomen.html |
+| Boots, witch (stylised low poly) | `web/assets/clothing-closet/boots-witch.glb` | Quaternius | CC0 | https://quaternius.com/packs/ultimatemodularwomen.html |
+| Belt pouch (stylised low poly) | `web/assets/clothing-closet/pouch-belt.glb` | Quaternius | CC0 | https://quaternius.com/packs/ultimaterpg.html |
+| Backpack, satchel stand-in (stylised low poly) | `web/assets/clothing-closet/satchel-backpack.glb` | Quaternius | CC0 | https://quaternius.com/packs/ultimaterpg.html |
