@@ -52,18 +52,3 @@ Licence: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
 | 3DPear001.glb | https://ambientcg.com/a/3DPear001 | ambientcg-models |
 | 3DLemon001.glb | https://ambientcg.com/a/3DLemon001 | ambientcg-models |
 
-## Round 2: OpenGameArt and interior models (CC0 1.0)
-
-Licence: CC0 1.0. The zuujis-cc0 OpenGameArt 3D mirror says every file in it is CC0 (its README). The interior set's own License.txt is CC0 1.0. Source pages are on OpenGameArt; the mirror repo is given so the file can be traced.
-
-| File(s) | Source page | Mirror repo | Licence |
-|---|---|---|---|
-| crates_barrel, crates_chest, crates_chest_open, crates_coin_stack, crates_crate_small | https://opengameart.org/content/crates-chests-coins-and-barrels-collection | opengameart-3d-art-4 | CC0 (mirror) |
-| bottles_bottle1 to bottles_bottle6 | https://opengameart.org/content/50-bottles-3d | opengameart-3d-art | CC0 (mirror) |
-| potions_Black, Blue, Green, Purple, Red, Yellow | https://opengameart.org/content/n64-potions | opengameart-3d-art-6 | CC0 (mirror) |
-| interior_bench, interior_stool, interior_table | https://opengameart.org/content/3d-interior-home-assets (folder homeinteriorassets) | opengameart-3d-art-4 | CC0 1.0 (License.txt) |
-| obj_Cauldron | https://opengameart.org/content/low-poly-camping-assets | opengameart-3d-art-2 | CC0 (mirror) |
-| obj_candle, obj_bread, obj_plate_deep, obj_spoon, obj_bottle_ceramic_old, obj_jug, obj_trayceramicwithfruir, obj_book_red_old | https://opengameart.org/content/props-pack-1 | opengameart-3d-art-10 | CC0 (mirror) |
-| obj_bookshelf_2_001 | https://opengameart.org/content/old-bookshelf-with-books | opengameart-3d-art-10 | CC0 (mirror) |
-
-OBJ models were converted with obj2gltf (binary) and then optimised the same way as above. Their scale is not set in the source; see the scale warning in FOUND-NOT-FOUND-tavern-kitchen.md.
