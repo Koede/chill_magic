@@ -1,5 +1,37 @@
 [
  {
+  "id": "cheiridopsis_succulent",
+  "category": "plant",
+  "file": "cheiridopsis_succulent.glb",
+  "size_m": [
+   2.161,
+   0.271,
+   0.959
+  ],
+  "tris": 82438,
+  "bytes": 2926512,
+  "repo": "polyhaven-models-nature",
+  "source": "https://polyhaven.com/a/cheiridopsis_succulent",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
+  "id": "crystalline_iceplant",
+  "category": "plant",
+  "file": "crystalline_iceplant.glb",
+  "size_m": [
+   1.693,
+   0.082,
+   0.738
+  ],
+  "tris": 13094,
+  "bytes": 1016212,
+  "repo": "polyhaven-models-nature",
+  "source": "https://polyhaven.com/a/crystalline_iceplant",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
   "id": "fern_02",
   "category": "plant",
   "file": "fern_02.glb",
@@ -12,6 +44,269 @@
   "bytes": 455320,
   "repo": "polyhaven-models-nature",
   "source": "https://polyhaven.com/a/fern_02",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
+  "id": "fir_sapling_medium",
+  "category": "tree",
+  "file": "fir_sapling_medium.glb",
+  "size_m": [
+   14.763,
+   8.786,
+   5.254
+  ],
+  "tris": 117187,
+  "bytes": 12096380,
+  "repo": "polyhaven-models-nature",
+  "source": "https://polyhaven.com/a/fir_sapling_medium",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 1533513 tris"
+ },
+ {
+  "id": "flower_empodium",
+  "category": "plant",
+  "file": "flower_empodium.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/flower_empodium"
+ },
+ {
+  "id": "flower_gazania",
+  "category": "plant",
+  "file": "flower_gazania.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/flower_gazania"
+ },
+ {
+  "id": "flower_heliophila",
+  "category": "plant",
+  "file": "flower_heliophila.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/flower_heliophila"
+ },
+ {
+  "id": "flower_stinkkruid",
+  "category": "plant",
+  "file": "flower_stinkkruid.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/flower_stinkkruid"
+ },
+ {
+  "id": "flower_ursinia",
+  "category": "plant",
+  "file": "flower_ursinia.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/flower_ursinia"
+ },
+ {
+  "id": "grass_medium_01",
+  "category": "plant",
+  "file": "grass_medium_01.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/grass_medium_01"
+ },
+ {
+  "id": "grass_medium_02",
+  "category": "plant",
+  "file": "grass_medium_02.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/grass_medium_02"
+ },
+ {
+  "id": "island_tree_01",
+  "category": "tree",
+  "file": "island_tree_01.glb",
+  "size_m": [
+   4.755,
+   5.024,
+   4.817
+  ],
+  "tris": 118562,
+  "bytes": 9229080,
+  "repo": "polyhaven-models-nature-2",
+  "source": "https://polyhaven.com/a/island_tree_01",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 1599403 tris"
+ },
+ {
+  "id": "island_tree_02",
+  "category": "tree",
+  "file": "island_tree_02.glb",
+  "size_m": [
+   4.208,
+   3.406,
+   4.07
+  ],
+  "tris": 117019,
+  "bytes": 8278824,
+  "repo": "polyhaven-models-nature-2",
+  "source": "https://polyhaven.com/a/island_tree_02",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 1072213 tris"
+ },
+ {
+  "id": "island_tree_03",
+  "category": "tree",
+  "file": "island_tree_03.glb",
+  "size_m": [
+   2.96,
+   2.612,
+   2.913
+  ],
+  "tris": 117181,
+  "bytes": 9872592,
+  "repo": "polyhaven-models-nature-2",
+  "source": "https://polyhaven.com/a/island_tree_03",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 2085320 tris"
+ },
+ {
+  "id": "jacaranda_tree",
+  "category": "tree",
+  "file": "jacaranda_tree.glb",
+  "size_m": [
+   24.165,
+   19.413,
+   19.053
+  ],
+  "tris": 340711,
+  "bytes": 18529180,
+  "repo": "polyhaven-models-nature-3",
+  "source": "https://polyhaven.com/a/jacaranda_tree",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 3863832 tris"
+ },
+ {
+  "id": "moss_01",
+  "category": "plant",
+  "file": "moss_01.glb",
+  "size_m": [
+   0.215,
+   0.04,
+   0.029
+  ],
+  "tris": 204,
+  "bytes": 98016,
+  "repo": "polyhaven-models-nature-3",
+  "source": "https://polyhaven.com/a/moss_01",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
+  "id": "nettle_plant",
+  "category": "plant",
+  "file": "nettle_plant.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/nettle_plant"
+ },
+ {
+  "id": "periwinkle_plant",
+  "category": "plant",
+  "file": "periwinkle_plant.glb",
+  "size_m": [
+   1.235,
+   0.411,
+   0.321
+  ],
+  "tris": 34350,
+  "bytes": 1643984,
+  "repo": "polyhaven-models-nature-3",
+  "source": "https://polyhaven.com/a/periwinkle_plant",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
+  "id": "pine_sapling_medium",
+  "category": "tree",
+  "file": "pine_sapling_medium.glb",
+  "size_m": [
+   15.474,
+   11.29,
+   5.382
+  ],
+  "tris": 118841,
+  "bytes": 10457208,
+  "repo": "polyhaven-models-nature-3",
+  "source": "https://polyhaven.com/a/pine_sapling_medium",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 6038139 tris"
+ },
+ {
+  "id": "pine_sapling_small",
+  "category": "tree",
+  "file": "pine_sapling_small.glb",
+  "size_m": [
+   2.642,
+   1.299,
+   0.77
+  ],
+  "tris": 119969,
+  "bytes": 6931928,
+  "repo": "polyhaven-models-nature-3",
+  "source": "https://polyhaven.com/a/pine_sapling_small",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 398144 tris"
+ },
+ {
+  "id": "planter_box_01",
+  "category": "garden",
+  "file": "planter_box_01.glb",
+  "size_m": [
+   0.913,
+   0.425,
+   0.414
+  ],
+  "tris": 8094,
+  "bytes": 836736,
+  "repo": "polyhaven-models-containers-and-storage",
+  "source": "https://polyhaven.com/a/planter_box_01",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
+  "id": "planter_box_02",
+  "category": "garden",
+  "file": "planter_box_02.glb",
+  "size_m": [
+   1.252,
+   0.453,
+   0.467
+  ],
+  "tris": 10944,
+  "bytes": 961972,
+  "repo": "polyhaven-models-containers-and-storage",
+  "source": "https://polyhaven.com/a/planter_box_02",
+  "licence": "CC0-1.0",
+  "attribution_required": false
+ },
+ {
+  "id": "planter_box_03",
+  "category": "garden",
+  "file": "planter_box_03.glb",
+  "size_m": [
+   0.914,
+   0.855,
+   0.656
+  ],
+  "tris": 13112,
+  "bytes": 1045016,
+  "repo": "polyhaven-models-containers-and-storage",
+  "source": "https://polyhaven.com/a/planter_box_03",
   "licence": "CC0-1.0",
   "attribution_required": false
  },
@@ -128,132 +423,93 @@
   "attribution_required": false
  },
  {
-  "id": "moss_01",
-  "category": "plant",
-  "file": "moss_01.glb",
+  "id": "tree_small_02",
+  "category": "tree",
+  "file": "tree_small_02.glb",
   "size_m": [
-   0.215,
-   0.04,
-   0.029
+   2.908,
+   4.55,
+   4.231
   ],
-  "tris": 204,
-  "bytes": 98016,
-  "repo": "polyhaven-models-nature-3",
-  "source": "https://polyhaven.com/a/moss_01",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "periwinkle_plant",
-  "category": "plant",
-  "file": "periwinkle_plant.glb",
-  "size_m": [
-   1.235,
-   0.411,
-   0.321
-  ],
-  "tris": 34350,
-  "bytes": 1643984,
-  "repo": "polyhaven-models-nature-3",
-  "source": "https://polyhaven.com/a/periwinkle_plant",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "cheiridopsis_succulent",
-  "category": "plant",
-  "file": "cheiridopsis_succulent.glb",
-  "size_m": [
-   2.161,
-   0.271,
-   0.959
-  ],
-  "tris": 82438,
-  "bytes": 2926512,
-  "repo": "polyhaven-models-nature",
-  "source": "https://polyhaven.com/a/cheiridopsis_succulent",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "crystalline_iceplant",
-  "category": "plant",
-  "file": "crystalline_iceplant.glb",
-  "size_m": [
-   1.693,
-   0.082,
-   0.738
-  ],
-  "tris": 13094,
-  "bytes": 1016212,
-  "repo": "polyhaven-models-nature",
-  "source": "https://polyhaven.com/a/crystalline_iceplant",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "wild_rooibos_bush",
-  "category": "plant",
-  "file": "wild_rooibos_bush.glb",
-  "size_m": [
-   2.279,
-   0.541,
-   0.843
-  ],
-  "tris": 27519,
-  "bytes": 1584372,
+  "tris": 119578,
+  "bytes": 7753224,
   "repo": "polyhaven-models-nature-5",
-  "source": "https://polyhaven.com/a/wild_rooibos_bush",
+  "source": "https://polyhaven.com/a/tree_small_02",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "note": "simplified from 2062487 tris"
+ },
+ {
+  "id": "tree_stump_01",
+  "category": "tree",
+  "file": "tree_stump_01.glb",
+  "size_m": [
+   1.426,
+   0.573,
+   1.59
+  ],
+  "tris": 41046,
+  "bytes": 1912884,
+  "repo": "polyhaven-models-nature-5",
+  "source": "https://polyhaven.com/a/tree_stump_01",
   "licence": "CC0-1.0",
   "attribution_required": false
  },
  {
-  "id": "planter_box_01",
+  "id": "trowel_01",
   "category": "garden",
-  "file": "planter_box_01.glb",
+  "file": "trowel_01.glb",
   "size_m": [
-   0.913,
-   0.425,
-   0.414
+   0.099,
+   0.103,
+   0.347
   ],
-  "tris": 8094,
-  "bytes": 836736,
-  "repo": "polyhaven-models-containers-and-storage",
-  "source": "https://polyhaven.com/a/planter_box_01",
+  "tris": 5242,
+  "bytes": 279280,
+  "repo": "polyhaven-models-tools-and-equipment",
+  "source": "https://polyhaven.com/a/trowel_01",
   "licence": "CC0-1.0",
   "attribution_required": false
  },
  {
-  "id": "planter_box_02",
-  "category": "garden",
-  "file": "planter_box_02.glb",
+  "id": "ukulele_01",
+  "category": "instrument",
+  "file": "ukulele_01.glb",
   "size_m": [
-   1.252,
-   0.453,
-   0.467
+   0.178,
+   0.527,
+   0.051
   ],
-  "tris": 10944,
-  "bytes": 961972,
-  "repo": "polyhaven-models-containers-and-storage",
-  "source": "https://polyhaven.com/a/planter_box_02",
+  "tris": 8912,
+  "bytes": 837024,
+  "repo": "polyhaven-models-leisure",
+  "source": "https://polyhaven.com/a/Ukulele_01",
   "licence": "CC0-1.0",
   "attribution_required": false
  },
  {
-  "id": "planter_box_03",
+  "id": "watering_can_metal_01",
   "category": "garden",
-  "file": "planter_box_03.glb",
+  "file": "watering_can_metal_01.glb",
   "size_m": [
-   0.914,
-   0.855,
-   0.656
+   0.191,
+   0.197,
+   0.452
   ],
-  "tris": 13112,
-  "bytes": 1045016,
-  "repo": "polyhaven-models-containers-and-storage",
-  "source": "https://polyhaven.com/a/planter_box_03",
+  "tris": 11837,
+  "bytes": 530756,
+  "repo": "polyhaven-models-tools-and-equipment",
+  "source": "https://polyhaven.com/a/watering_can_metal_01",
   "licence": "CC0-1.0",
   "attribution_required": false
+ },
+ {
+  "id": "weed_plant_02",
+  "category": "plant",
+  "file": "weed_plant_02.glb",
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "source": "https://polyhaven.com/a/weed_plant_02"
  },
  {
   "id": "wicker_basket_01",
@@ -288,66 +544,18 @@
   "attribution_required": false
  },
  {
-  "id": "watering_can_metal_01",
-  "category": "garden",
-  "file": "watering_can_metal_01.glb",
+  "id": "wild_rooibos_bush",
+  "category": "plant",
+  "file": "wild_rooibos_bush.glb",
   "size_m": [
-   0.191,
-   0.197,
-   0.452
+   2.279,
+   0.541,
+   0.843
   ],
-  "tris": 11837,
-  "bytes": 530756,
-  "repo": "polyhaven-models-tools-and-equipment",
-  "source": "https://polyhaven.com/a/watering_can_metal_01",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "trowel_01",
-  "category": "garden",
-  "file": "trowel_01.glb",
-  "size_m": [
-   0.099,
-   0.103,
-   0.347
-  ],
-  "tris": 5242,
-  "bytes": 279280,
-  "repo": "polyhaven-models-tools-and-equipment",
-  "source": "https://polyhaven.com/a/trowel_01",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "tree_stump_01",
-  "category": "tree",
-  "file": "tree_stump_01.glb",
-  "size_m": [
-   1.426,
-   0.573,
-   1.59
-  ],
-  "tris": 41046,
-  "bytes": 1912884,
+  "tris": 27519,
+  "bytes": 1584372,
   "repo": "polyhaven-models-nature-5",
-  "source": "https://polyhaven.com/a/tree_stump_01",
-  "licence": "CC0-1.0",
-  "attribution_required": false
- },
- {
-  "id": "ukulele_01",
-  "category": "instrument",
-  "file": "ukulele_01.glb",
-  "size_m": [
-   0.178,
-   0.527,
-   0.051
-  ],
-  "tris": 8912,
-  "bytes": 837024,
-  "repo": "polyhaven-models-leisure",
-  "source": "https://polyhaven.com/a/Ukulele_01",
+  "source": "https://polyhaven.com/a/wild_rooibos_bush",
   "licence": "CC0-1.0",
   "attribution_required": false
  }

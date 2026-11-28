@@ -1,36 +1,37 @@
 # Found or not found: plants, garden, fantasy and instruments
 
-Search date: 28 Nov 2026. Setting: fantasy. Rule: a free licence first (CC0 preferred; CC-BY and CC-BY-SA allowed), realistic or lightly stylised, and stylised-realistic fantasy sets with a good licence accepted. "Pulled in" means the GLB is in this folder: Poly Haven models at the top level, Quaternius models in `quaternius/`.
+Search date: 28 Nov 2026. Setting: fantasy. Rule: realistic, high-quality PBR models only, with a free licence (CC0 preferred; CC-BY and CC-BY-SA allowed). No low-poly, flat-colour, cartoon or stylised sets. Pulled-in files are all Poly Haven CC0 and sit at the top of `web/assets/plants-instruments/`.
 
 ## Plants and garden
 
 | Item | Status | Detail |
 | --- | --- | --- |
-| Potted ferns | FOUND, pulled in | potted_plant_01, fern_02 (Poly Haven, CC0). |
+| Potted ferns | FOUND, pulled in | potted_plant_01 (fern-leaf plant in terracotta), fern_02 (Poly Haven, CC0). |
 | Fiddle-leaf plant | NOT FOUND | Model a tall fiddle-leaf fig in a white pot. |
-| Trailing ivy planter | NOT FOUND | Model a ceramic planter with ivy trailing over the rim. |
-| Succulents | FOUND, pulled in | cheiridopsis_succulent, crystalline_iceplant (Poly Haven, CC0). Quaternius cactus models were not pulled in. |
+| Trailing ivy planter | NOT FOUND | Model a ceramic planter with ivy over the rim. |
+| Succulents | FOUND, pulled in | cheiridopsis_succulent, crystalline_iceplant. |
 | Lavender bundle | NOT FOUND | Model a tied bundle of dried stems. |
 | Drying herb bunches | NOT FOUND | Model small hanging herb bunches on string. |
-| Vase with wildflowers | PARTLY FOUND, not pulled in | Poly Haven CC0 flowers: flower_gazania, flower_heliophila, flower_empodium, flower_stinkkruid, flower_ursinia. Quaternius vase is pulled in (vase.glb). |
+| Vase with wildflowers | FOUND, pulled in (flowers) | flower_gazania, flower_heliophila, flower_empodium, flower_stinkkruid, flower_ursinia; weed_plant_02, nettle_plant. The vase itself is NOT FOUND in realistic form. |
 | Bonsai | NOT FOUND | Model a juniper bonsai. |
-| Glowing mushrooms | PARTLY FOUND | Quaternius mushroom_1 to mushroom_4 pulled in (stylised, no glow). Add an emissive cap in the engine. |
-| Moss ball | NOT FOUND | moss_01 is a moss patch. Model a moss ball. |
+| Glowing mushrooms | NOT FOUND | The realistic mushroom search found nothing. Model 2 to 3 toadstools with an emissive cap. |
+| Moss ball | NOT FOUND | moss_01 is a moss patch. Model a moss ball on a stone. |
 | Terrarium | NOT FOUND | Model a glass dome with a small plant. |
-| Hanging basket | NOT FOUND | Model a round hanging basket with a chain. |
-| Watering can | FOUND, pulled in | watering_can_metal_01 (Poly Haven, CC0). |
-| Trowel and pots | FOUND, pulled in | trowel_01 (Poly Haven). Pots: potted_plant_02 and _04, pot.glb, pot_small.glb (Quaternius, stylised), planter_box_01 to _03. |
-| Cauldron (fantasy) | FOUND, pulled in | cauldron.glb (Quaternius, stylised). |
-| Potions and bottles (fantasy) | FOUND, pulled in | potion1_filled, potion2, potion3 (Quaternius, stylised). |
+| Hanging basket | NOT FOUND | wicker_basket_01 and _02 are floor baskets. Model a hanging basket. |
+| Watering can | FOUND, pulled in | watering_can_metal_01. |
+| Trowel and pots | FOUND, pulled in | trowel_01; potted_plant_02 and _04; planter_box_01 to _03. |
+| Cauldron (fantasy) | NOT FOUND | Only low-poly Quaternius versions exist; removed. Model a realistic iron cauldron. |
+| Potions and bottles (fantasy) | NOT FOUND | Only low-poly Quaternius versions exist; removed. Model glass potion bottles. |
 | Topiary | NOT FOUND | Model a clipped topiary in a pot. |
-| Tree | FOUND, not pulled in | Poly Haven island_tree_01, jacaranda_tree, tree_small_02 are too heavy (1.6 to 3.9 million triangles). tree_stump_01 pulled in. |
-| Fountain | NOT FOUND | Nearest is an OpenGameArt bird bath. The prop kit already has a fountain. |
+| Tree | FOUND, pulled in | island_tree_01, island_tree_02, island_tree_03, tree_small_02, jacaranda_tree (decimated), fir_sapling_medium, pine_sapling_small, pine_sapling_medium (decimated), tree_stump_01. |
+| Fountain | NOT FOUND | The prop kit already has a fountain. |
+| Grass and small plants | FOUND, pulled in | grass_medium_01, grass_medium_02 (Poly Haven, CC0). |
 
-## Instruments and fantasy sounds
+## Instruments and fantasy items
 
 | Item | Status | Detail |
 | --- | --- | --- |
-| Bell set | PARTLY FOUND | bell.glb pulled in (Quaternius, stylised). A set of hand bells is still NOT FOUND. |
+| Bell set | NOT FOUND | The only bell model is low poly (removed). Model a set of hand bells. |
 | Lute | NOT FOUND | Model a pear-shaped lute. |
 | Small harp | NOT FOUND | Model a small lap harp. |
 | Violin and bow | NOT FOUND | Model a violin and bow. |
@@ -44,12 +45,13 @@ Search date: 28 Nov 2026. Setting: fantasy. Rule: a free licence first (CC0 pref
 | Ocarina | NOT FOUND | Model a ceramic ocarina. |
 | Dulcimer | NOT FOUND | Model a hammered dulcimer. |
 | Hurdy-gurdy | NOT FOUND | Model a hurdy-gurdy. |
-| Ukulele (extra) | FOUND, pulled in | Ukulele_01 (Poly Haven, CC0). |
+| Ukulele (extra) | FOUND, pulled in | ukulele_01 (Poly Haven, CC0). |
 | Classical guitar, piano, electric guitar (extra) | FOUND, not pulled in | OpenGameArt, CC0. Only .blend or .fbx is published, and this container has no Blender or FBX converter. |
-| Trumpet (extra) | FOUND, not pulled in | OpenGameArt low-poly-trumpet, CC0, OBJ. Held back as low poly. |
+| Trumpet (extra) | FOUND, not pulled in | OpenGameArt low-poly-trumpet. Low poly, so held back. |
 
 ## Summary
 
-- Pulled in: 22 Poly Haven CC0 models and 21 Quaternius CC0 stylised models. Quaternius models are for the painterly rooms only.
-- Instruments: the search found only paid listings for realistic instruments. Only the ukulele and one bell are free and pulled in.
-- Not pulled in, free: 5 Poly Haven flowers, 3 heavy trees (need decimating), 4 OpenGameArt instruments (need Blender or FBX conversion).
+- Pulled in: 39 realistic Poly Haven CC0 models. The Quaternius low-poly models were removed.
+- Instruments: the search found only paid or low-poly listings. Only the ukulele is realistic and free.
+- Not pulled in, free: 4 OpenGameArt instruments (need Blender or FBX conversion).
+- Size: the tree set is large (about 130 MB in total, including jacaranda_tree at 18 MB). Consider tiers before loading in a room.
