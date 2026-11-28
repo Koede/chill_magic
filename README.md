@@ -37,6 +37,7 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | `assets/props/found/` | 12 openly licensed models from the Khronos glTF samples, adapted (lamps, lantern, vase, chess set, chairs, sofas, pouf) |
 | `assets/props/polyhaven/` | 29 realistic Poly Haven models (CC0) for the hero rooms, the library and the bedroom: furniture, lighting and small clutter. List in its MANIFEST.md |
 | `web/shared/ambience.js` | The shared sound and weather module every room uses (rain strength, room presets, fire, thunder, room tone) |
+| `web/shared/pipe-ritual.js` | The interactive pipe ritual (pick a plant, grind, pack, strike, light, smoke): six plants with their own smoke shapes and effects. See `web/shared/PIPE-RITUAL.md` |
 | `assets/fonts/` | Handwriting, book and title fonts (Open Font License) |
 | `assets/CREDITS.md` | Where every asset came from and its licence |
 | `web/bedroom/` | The bedroom as a walkable 3D web page (three.js, one file, no build step) |
