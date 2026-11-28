@@ -42,7 +42,7 @@ Wing.boot({
 
     // wall holes: arched windows west, one north, door east
     const winArch = (at, y1) => ({ at, w: 1.3, y0: 1.5, y1, arch: true });
-    const holes = { W: [winArch(1.0, 4.45), winArch(2.9, 4.45), winArch(4.8, 4.3), { at: 5.4, w: 0.75, y0: 0, y1: 0.9 }], N: [winArch(4.4, 3.6)], E: [{ at: 2.5, w: 1.1, y0: 0, y1: 2.4, door: true }] };
+    const holes = { W: [winArch(1.0, 4.45), winArch(2.9, 4.45), winArch(4.8, 4.3), { at: 5.4, w: 0.75, y0: 0, y1: 0.9 }], N: [winArch(4.4, 3.6)], S: [{ at: 1.15, w: 0.9, y0: 0, y1: 1.5 }], E: [{ at: 2.5, w: 1.1, y0: 0, y1: 2.4, door: true }] };
     E.roomWalls(W, D, SPRING, WALL, plaster, holes, null, { W: RISE, E: RISE });
     // N/S walls only reach the springing; the vault closes over them
     // vault: segment of a circle spanning the 7 m width
@@ -134,7 +134,7 @@ Wing.boot({
 
     // ---------- wainscot tiles up to 1.5 m, with a ledge
     const wains = (x0, z0, x1, z1) => { E.slab(x0, z0, x1, z1, 0, 1.5, wainM); const ox = x1 - x0, oz = z1 - z0; E.slab(x0 - (oz > ox ? 0.03 : 0), z0 - (oz > ox ? 0 : 0.03), x1 + (oz > ox ? 0.03 : 0), z1 + (oz > ox ? 0 : 0.03), 1.5, 1.56, basalt); };
-    wains(0, 0, 0.06, 5.4); wains(0, 6.15, 0.06, D); E.slab(0, 5.4, 0.06, 6.15, 0.9, 1.5, wainM); wains(0, 0, W, 0.06); wains(0, D - 0.06, W, D);
+    wains(0, 0, 0.06, 5.4); wains(0, 6.15, 0.06, D); E.slab(0, 5.4, 0.06, 6.15, 0.9, 1.5, wainM); wains(0, 0, W, 0.06); wains(0, D - 0.06, 1.15, D); wains(2.05, D - 0.06, W, D); E.slab(1.15, D - 0.09, 2.05, D, 1.5, 1.56, basalt);
     wains(W - 0.06, 0, W, 2.5); wains(W - 0.06, 3.6, W, D);
     // door on the east wall
     const doorM = E.mat('rough_pine_door', { size: 1.2, c: 0x6a4a2a });
@@ -304,6 +304,20 @@ Wing.boot({
       } else { E.note('The crawlway runs on into the dark, cool and smelling of leaves. You crawl.', 'the way to the Greenhouse'); setTimeout(() => E.go('../greenhouse/index.html?from=baths', 'The crawlway is too narrow tonight. You back out.'), 900); }
     }, { enabled: () => handAlpha > 0.4 || crawl });
     let handAlpha = 0;
+
+    // ---------- the brass fish in the south wainscot, and the Lantern Bath behind the panel (wall hole: x 1.15 to 2.05, up to 1.5)
+    const fishPanel = E.box(0.9, 1.5, 0.06, wainM, 1.6, 0.75, D - 0.03);
+    E.box(0.9, 1.5, 0.3, dark, 1.6, 0.75, D + 0.3);
+    const fish = E.mesh(new T.SphereGeometry(0.035, 10, 8), brass, 1.6, 1.12, D - 0.07); fish.scale.set(1.8, 0.75, 0.5);
+    const fishGlow = E.lamp(1.6, 0.8, D + 0.1, { color: 0xffb060, i: 1.4, dist: 3.5, group: 'niche', glow: 0 }); fishGlow.user = 0;
+    let lantern = false;
+    const fishHit = E.box(0.9, 1.5, 0.14, E.flat(0), 1.6, 0.75, D - 0.08); fishHit.material = new T.MeshBasicMaterial({ visible: false });
+    E.use1(fishHit, () => lantern ? 'duck through to the lantern light' : 'press the little brass fish', () => {
+      if (!lantern) { lantern = true; fishGlow.user = 1; E.sfx('foley/drawer_open', { volume: 0.7 });
+        E.tween(1.4, k => { fishPanel.position.y = 0.75 - k * 1.46; fish.position.y = 1.12 - k * 1.46; });
+        E.secret('lanternbath', 'The fish clicks. A panel of the wainscot sinks into the floor, and warm lantern light spills out.', 'a secret: somebody is humming in there');
+      } else { E.note('You duck under the lintel. Cedar, steam, and two voices that stop and then start again, delighted.', 'the Lantern Bath'); setTimeout(() => E.go('../bathhouse/index.html?from=baths', 'The panel has stuck halfway. Try again in a moment.'), 900); }
+    });
 
     // ---------- small details: etched initials, the mosaic wren, the copper rain chain
     const winHit = E.box(1.0, 0.35, 0.1, E.flat(0), 0.15, 2.2, 3.55); winHit.material = new T.MeshBasicMaterial({ visible: false });

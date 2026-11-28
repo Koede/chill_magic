@@ -27,7 +27,7 @@
     if (COURT[id]) { if (weather) set('rain', weather === 'rain' ? 'steady' : weather); set('time', { night: 'moon', gold: 'golden', dawn: 'dawn', day: 'day' }[clock]); }
     if (TOWER[id] && night) set('mood', TOWER[id]);
     // matching door, for rooms with more than one way in (x, z, yaw)
-    var AT = { headmaster: { observatory: '5.1,1.05,1.5708,0' }, baths: { greenhouse: '0.9,5.6,-1.5708,0' } };
+    var AT = { headmaster: { observatory: '5.1,1.05,1.5708,0' }, baths: { greenhouse: '0.9,5.6,-1.5708,0', bathhouse: '1.6,6.1,0,0' } };
     if (from && AT[id] && AT[id][from]) set('at', AT[id][from]);
     if (q.toString() === '') return;
     q.set('w', '1');

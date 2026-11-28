@@ -38,6 +38,7 @@
     'herbology':       { name: 'Herbology and Alchemy', hub: 'herb',  keys: ['herb', 'classroom doorway'], npc: ['ashworth', 'vale', 'reed'], grade: 1 },
     'charms':          { name: 'Charms and Divination', hub: 'charm', keys: ['classroom doorway', 'blackboard'], npc: ['sandoval'], grade: 1 },
     'baths':           { name: 'The Baths',            hub: 'bath',   keys: ['bath'], npc: ['crane'], grade: 1 },
+    'bathhouse':       { name: 'The Lantern Bath',     hub: 'bath',   keys: ['bath'], npc: [], grade: 1 },
     'headmaster':      { name: 'The Headmaster’s Office', hub: 'head', keys: ['headmaster'], npc: ['fenwright'], grade: 1 },
     'potion-lab':      { name: 'The Potion Lab',       hub: 'potion', keys: ['potion lab', 'glass tower'], npc: ['brandt'], grade: 1 },
     'greenhouse':      { name: 'The Greenhouse',       hub: 'green',  keys: ['greenhouse'], npc: ['reed', 'osei'], grade: 1 },
