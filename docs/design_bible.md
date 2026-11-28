@@ -1961,7 +1961,7 @@ A line's `action` is `verb:target`. The game must handle every verb below; a new
 | `music` | Gramophone or music box | `stop`, `elenwe_pick`, `waltz` |
 | `lead` | She leads the player somewhere | `attic` |
 | `tidy` | Starts her tidy routine | `room` |
-| `name` | Stores the words after "call me" as the new `{player_name}` | `set_player` |
+| `name` | Stores the words after "call me" as the new `{player_name}`. If nothing follows the trigger, the game plays a `sys_ask_name` line instead and never stores an empty name | `set_player` |
 | `anim` | Plays a one-off animation | `door_open`, `carry_tray` |
 | `ui` | Opens a diegetic prompt | `ask_address` |
 | `tutorial` | Shows an opening-scene hint | `look`, `pick_up`, `place`, `text_box`, `steps` |
@@ -2218,7 +2218,7 @@ The full game is a multi-year solo project. The plan starts with a **tiny, genui
 
 This replaces an AI system prompt: Elenwë speaks only from hand-written lines, chosen and pieced together by the text-box system in section 15. The library lives in spreadsheets imported into Unreal as DataTables.
 
-**Already built:** this repository's `data/`, `books/` and `assets/` folders hold 690 ready-to-import lines, 72 intents, 81 entities, the 78-card tarot, the 40-book catalogue, the 5 MVP books in full, original UI art and runes, and an asset sourcing guide.
+**Already built:** this repository's `data/`, `books/` and `assets/` folders hold 693 ready-to-import lines, 73 intents, 81 entities, the 78-card tarot, the 40-book catalogue, the 5 MVP books in full, original UI art and runes, and an asset sourcing guide.
 
 ### Spreadsheet 1: Lines
 

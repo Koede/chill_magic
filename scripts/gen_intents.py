@@ -78,6 +78,7 @@ INTENTS = [
     ("sys_tidy", "", "", 99, "no", "System: tidying"),
     ("sys_restore", "", "", 99, "no", "System: reactions to restored rooms"),
     ("smalltalk", "", "", 0, "no", "Fallback when nothing else scores"),
+    ("sys_ask_name", "", "", 99, "no", "System: ask_name_call matched but no name followed the trigger"),
 ]
 
 with open(os.path.join(OUT, "intents.csv"), "w", newline="", encoding="utf-8") as f:
