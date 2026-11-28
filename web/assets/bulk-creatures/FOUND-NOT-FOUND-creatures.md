@@ -42,3 +42,10 @@ Status at PR #54: three realistic models are in the library: `kh_barramundi.glb`
 - Any licensed realistic animal pack
 
 Each new model still needs a verified LICENSE file before it is downloaded, per the fetch-script rule.
+
+
+## Group 3 note (realistic plant, instrument and creature pass)
+
+- Deer (stag only): `g3-plants-instruments-creatures/deer_stag.glb`, OpenGameArt CC0, rigged and animated (10 clips), about 4.9k tris, borderline realism. The doe is NOT FOUND (its textures are missing in the download).
+- Horse (rigged, CC0): rejected, textures missing from the download. Still NOT FOUND.
+- Cats, owls, ravens, toads, foxes, birds: still NOT FOUND. The OpenGameArt results were low poly or stylised (fox 342 tris, wolf and bird low poly, rooster stylised with missing textures).

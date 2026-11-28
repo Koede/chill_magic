@@ -55,3 +55,11 @@ Search date: 28 Nov 2026. Setting: fantasy. Rule: realistic, high-quality PBR mo
 - Instruments: the search found only paid or low-poly listings. Only the ukulele is realistic and free.
 - Not pulled in, free: 4 OpenGameArt instruments (need Blender or FBX conversion).
 - Size: the tree set is large (about 130 MB in total, including jacaranda_tree at 18 MB). Consider tiers before loading in a room.
+
+
+## Group 3 note (realistic plant, instrument and creature pass)
+
+- Fiddle-leaf plant: loose stand-in only, `g3-plants-instruments-creatures/pachira_aquatica.glb` (Poly Haven CC0). It is a money tree, not a fig, so the fig is still NOT FOUND.
+- Extra houseplants added: `anthurium_botany.glb` and `calathea_orbifolia.glb` (Poly Haven CC0).
+- Classical guitar and grand piano: still NOT FOUND as usable models. The OpenGameArt CC0 guitar has no textures, and the CC0 piano is missing about 60 texture files. Both are held back in `g3-plants-instruments-creatures/CATALOGUE.md`.
+- Lute, violin, charango: rejected as low poly (under 3k tris).
