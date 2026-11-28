@@ -1,0 +1,98 @@
+[
+ {
+  "id": "fishermans_hat",
+  "name": "Fisherman's Hat",
+  "group": "polyhaven-apparel",
+  "category": "CLOTHING",
+  "style": "REALISTIC",
+  "file": "fishermans_hat.glb",
+  "source": "https://polyhaven.com/a/fishermans_hat",
+  "mirror": "https://github.com/zuujis-cc0/polyhaven-models-apparel-and-personal-items",
+  "licence": "CC0 1.0 (Poly Haven policy; mirror README)",
+  "licence_source": "mirror catalogue README (zuujis-cc0/cc0-catalog)",
+  "rig": "static (no skeleton)",
+  "animations": [],
+  "tris": 10304,
+  "bytes": 801456,
+  "size_m": [
+   0.324,
+   0.124,
+   0.35
+  ],
+  "height_m": 0.124,
+  "textures": 3,
+  "scale_applied": 1
+ },
+ {
+  "id": "garden_gloves_01",
+  "name": "Garden Gloves 01",
+  "group": "polyhaven-apparel",
+  "category": "CLOTHING",
+  "style": "REALISTIC",
+  "file": "garden_gloves_01.glb",
+  "source": "https://polyhaven.com/a/garden_gloves_01",
+  "mirror": "https://github.com/zuujis-cc0/polyhaven-models-apparel-and-personal-items",
+  "licence": "CC0 1.0 (Poly Haven policy; mirror README)",
+  "licence_source": "mirror catalogue README (zuujis-cc0/cc0-catalog)",
+  "rig": "static (no skeleton)",
+  "animations": [],
+  "tris": 6822,
+  "bytes": 1019504,
+  "size_m": [
+   0.227,
+   0.076,
+   0.299
+  ],
+  "height_m": 0.076,
+  "textures": 3,
+  "scale_applied": 1
+ },
+ {
+  "id": "life_jacket",
+  "name": "Life Jacket",
+  "group": "polyhaven-apparel",
+  "category": "CLOTHING",
+  "style": "REALISTIC",
+  "file": "life_jacket.glb",
+  "source": "https://polyhaven.com/a/life_jacket",
+  "mirror": "https://github.com/zuujis-cc0/polyhaven-models-apparel-and-personal-items",
+  "licence": "CC0 1.0 (Poly Haven policy; mirror README)",
+  "licence_source": "mirror catalogue README (zuujis-cc0/cc0-catalog)",
+  "rig": "static (no skeleton)",
+  "animations": [],
+  "tris": 8968,
+  "bytes": 790264,
+  "size_m": [
+   0.696,
+   0.992,
+   0.184
+  ],
+  "height_m": 0.992,
+  "textures": 3,
+  "scale_applied": 1
+ },
+ {
+  "id": "rubber_boots",
+  "name": "Rubber Boots",
+  "group": "polyhaven-apparel",
+  "category": "CLOTHING",
+  "style": "REALISTIC",
+  "file": "rubber_boots.glb",
+  "source": "https://polyhaven.com/a/rubber_boots",
+  "mirror": "https://github.com/zuujis-cc0/polyhaven-models-apparel-and-personal-items",
+  "licence": "CC0 1.0 (Poly Haven policy; mirror README)",
+  "licence_source": "mirror catalogue README (zuujis-cc0/cc0-catalog)",
+  "rig": "static (no skeleton)",
+  "animations": [],
+  "tris": 56128,
+  "bytes": 1025184,
+  "size_m": [
+   0.891,
+   0.373,
+   0.266
+  ],
+  "height_m": 0.373,
+  "textures": 6,
+  "scale_applied": 1
+ }
+]
