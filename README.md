@@ -30,9 +30,12 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | `assets/ui/` | Parchment text box, journal page, note paper, speech bubble (original, procedurally generated) |
 | `assets/runes/` | 17 spell and restoration runes, plus the wren sigil (SVG and PNG) |
 | `assets/tarot/` | Tarot card frame and 4 suit icons |
-| `assets/audio/` | 50 sound effects: rain layers, fire, weather, candles, paper, foley, tea (Ogg Vorbis, loops are seamless) |
-| `assets/textures/` | 13 material texture sets for the bedroom (colour, normal and roughness maps) |
-| `assets/props/` | 21 small 3D props as `.glb` (candles, teaware, letter, journal, books, hair pin, pipe set, inkwell) |
+| `assets/audio/` | 63 sounds: rain layers, fire, weather, candles, paper, foley, tea, a music-box lullaby, creatures (Ogg Vorbis, loops are seamless) |
+| `assets/textures/` | 22 material texture sets (colour, normal and roughness maps) |
+| `assets/props/` | 29 script-made 3D props as `.glb` (candles, teaware, letter, journal, books, hair pin, pipe set, inkwell, kettle, cocoa, pillow, grinder, violets) |
+| `assets/props/found/` | 12 openly licensed models from the Khronos glTF samples, adapted (lamps, lantern, vase, chess set, chairs, sofas, pouf) |
+| `assets/props/polyhaven/` | 29 realistic Poly Haven models (CC0) for the hero rooms, the library and the bedroom: furniture, lighting and small clutter. List in its MANIFEST.md |
+| `web/shared/ambience.js` | The shared sound and weather module every room uses (rain strength, room presets, fire, thunder, room tone) |
 | `assets/fonts/` | Handwriting, book and title fonts (Open Font License) |
 | `assets/CREDITS.md` | Where every asset came from and its licence |
 | `scripts/` | Python that generates every CSV and asset: edit, then re-run |
