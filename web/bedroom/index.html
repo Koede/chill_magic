@@ -1190,7 +1190,7 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
     Hd.scene.traverse(x => { if (x.isSkinnedMesh) skinned.push(x); });
     for (const m of skinned) { B.scene.add(m); m.bind(new T.Skeleton(m.skeleton.bones.map(b => bone[b.name] || b), m.skeleton.boneInverses), m.bindMatrix); }
     B.scene.traverse(x => { if (!x.isMesh) return; x.frustumCulled = false; x.castShadow = !x.material.transparent; x.receiveShadow = true;
-      const m = x.material, n = m.name; m.metalness = 0; m.roughness = /HAIR/.test(n) ? .44 : /CLOTH/.test(n) ? .95 : /EYE/.test(n) ? .16 : .62;
+      const m = x.material, n = m.name; m.metalness = 0; m.roughness = /HAIR/.test(n) ? .44 : /CLOTH/.test(n) ? .95 : /EYE/.test(n) ? (LENS.on ? .4 : .16) : .62;      // under the room's reflections a mirror-smooth eye turns milky when seen from the side
       m.defines = m.defines || {}; m.defines.FUZZ = /HAIR/.test(n) ? 'vec3(.5, .42, .3)' : /CLOTH/.test(n) ? 'vec3(.34)' : /EYE/.test(n) ? 'vec3(0.)' : 'vec3(.6, .32, .24)';
       if (/SKIN|Mouth/.test(n)) { m.emissive = new T.Color(0x3a1a12); m.emissiveIntensity = LENS.on ? .15 : .2; }
       if (/Face_00_SKIN/.test(n)) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const tx = new T.CanvasTexture(cv); tx.flipY = false; tx.encoding = T.sRGBEncoding;
@@ -1904,7 +1904,7 @@ const KEYS = [[/\b(love|adore)\b/i, { elenwe: ['Oh. ...You can\'t just say that 
   [/\?$/, { elenwe: ['Hm. Ask me again when we\'re in bed and I\'ll give you the long answer.', 'A good question. I\'ll think on it. I have the time.'], juniper: ['Ooh. I\'d have to ask the leaves. They\'ll say yes. They always say yes about you.', 'Good question! No idea! Tea?'] }, 1]];
 const ANY = { elenwe: ['Mm. Tell me more of that.', 'I like hearing you talk. Go on.', 'Is that so? Sit with me and say the rest.'], juniper: ['Uh-huh! And then?', 'I\'m listening. I\'m a great listener. I have big ears. Not as big as Elenwë\'s.', 'Tell me everything.'] };
 let answer = async (g, text) => { for (const [re, R, love] of KEYS) if (re.test(text)) { if (love) fond(g, love); return pick(R[g.name], g.name + re.source); } return pick(ANY[g.name], g.name + 'any'); };
-async function typeTo(g) { for (let i = 0; i < 40; i++) { const t = await typed(i ? 'Go on\u2026 (Enter on an empty line, or Esc, to stop)' : 'Say something to ' + NAMES[g.name]); if (!t) return; if (VOICE.ask) { (MEM.said = MEM.said || []).push(t.slice(0, 140)); while (MEM.said.length > 8) MEM.said.shift(); remember(); } await you(t); g.attend = 30; const r = await answer(g, t); if (r) await line(g, r, { soft: S.mode === 'bed' }); if (!VOICE.ask) return; } }
+async function typeTo(g) { for (let i = 0; i < 40; i++) { const t = await typed(i ? (matchMedia('(pointer: coarse)').matches ? 'Go on\u2026 (\u00d7 to stop)' : 'Go on\u2026 (Enter on an empty line, or Esc, to stop)') : 'Say something to ' + NAMES[g.name]); if (!t) return; if (VOICE.ask) { (MEM.said = MEM.said || []).push(t.slice(0, 140)); while (MEM.said.length > 8) MEM.said.shift(); remember(); } await you(t); g.attend = 30; const r = await answer(g, t); if (r) await line(g, r, { soft: S.mode === 'bed' }); if (!VOICE.ask) return; } }
 async function talkTo(g) { const n = g.name; await moment(async () => { if (g.free && g.state === 'stand' && g.mind.goal && !CO.follow[n]) { halt(g); g.mind.face = true; }      // on her way back to her seat: she stops and turns
   g.attend = 90; g.mind.linger = 30; CO.cam = { look: () => g.eyes(), k: 2.5 }; if (!CO.hello[n]) { CO.hello[n] = 1; await line(g, pick(SAY[n].hello, n + 'hi')); }
   for (;;) { CO.cam = { look: () => g.eyes(), k: 2.5 }; const fl = CO.follow[n];
@@ -2833,6 +2833,7 @@ function tick(raw, dt) {
   if (S.started && !DEBUG.has('shot')) { S.slow = (S.slow || 0) * .98 + raw * .02; S.slowT = (S.slowT || 0) + raw;
     if (S.slowT > 4 && S.slow > .036 && S.look > 0 && !S.lookSet) { setLook(S.look - 1); S.slowT = 0; S.slow = 0; } }
   parts(dt, t); move(dt); company(dt, t); direct(dt);
+  if (S.mode === 'bed' && camera.aspect < .8 && CO.talk && CO.talk.g && !CO.cam && !S.busy) { const e = CO.talk.g.eyes(), d = yawTo(pos, e) - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 1.8)); }      // on a tall narrow screen neither face fits beside you, so in bed you turn to whoever is speaking
   S.roll = ease(S.roll || 0, S.mode === 'bed' && !FOLK.length ? ROLL : 0, 3, dt);
   camera.position.copy(pos); camera.rotation.set(pitch, yaw, S.roll + CO.roll);
   if (S.mode === 'bed') camera.position.y += Math.sin(t * .9) * .004;
