@@ -2,7 +2,7 @@
  * 3 x 2.5 m, low curved ceiling, dozens of hanging lanterns, a round window onto the library atrium.
  * Plan coordinates: x east 0..3, z south 0..2.5. The bookcase door is in the south wall. */
 (function () {
-const T = THREE;
+const T = UG.T;
 UG.boot({
   id: 'lantern-nook', title: 'The Lantern Nook', where: 'Lantern Nook, behind the library',
   intro: 'Behind the bookcase there is a room the size of a large cupboard, and every inch of its ceiling is lanterns. A cushioned bench, a shelf of favourite books, a tea tray that is somehow always warm, and a small round window that looks out onto the library but cannot be seen from it.',

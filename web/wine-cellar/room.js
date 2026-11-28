@@ -2,7 +2,7 @@
  * 8 x 5 m. North: stone steps up to the pantry. East: a low arch to the spiral stair down to the Dungeon Archive.
  * Plan coordinates: x east 0..8, z south 0..5. */
 (function () {
-const T = THREE;
+const T = UG.T;
 const from = new URLSearchParams(location.search).get('from');
 const start = from === 'archive' ? { x: 10.1, z: 2.0, yaw: Math.PI / 2 } : { x: 1.1, z: 0.9, yaw: Math.PI + 0.25, pitch: -0.05 };
 

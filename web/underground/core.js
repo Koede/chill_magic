@@ -10,8 +10,14 @@
  */
 (function () {
 'use strict';
-const T = THREE;
+const KITMODE = new URLSearchParams(location.search).get('kit');
+const T = (KITMODE && window.THREE170) ? window.THREE170 : THREE;
+const MODERN = parseInt(T.REVISION, 10) >= 155, LI = MODERN ? Math.PI : 1;
+if (MODERN) T.Color.prototype.convertSRGBToLinear = function () { return this; };
+const setSRGB = t => { if (MODERN) t.colorSpace = T.SRGBColorSpace; else t.encoding = T.sRGBEncoding; };
+let kit = null;
 const UG = window.UG = {};
+UG.T = T;
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -187,6 +193,13 @@ async function startAudio() {
         this._buffers.set(name, p); return p;
       }
     }
+    const SSKEY = { 'wine-cellar': 'cellar', 'dungeon-archive': 'archive', 'catacomb': 'catacomb', 'lantern-nook': 'lanternnook', 'rain-room': 'rainroom' }[UG.cfg.id];
+    if (window.UGSoundscape && SSKEY && q.get('ss') !== '0') {
+      class UGSS extends window.UGSoundscape { async _load(name) { return UGAmb.prototype._load.call(this, name); } }
+      amb = new UGSS({ base: UG.assetBase + 'audio/', volume: 0.8 });
+      await amb.start(); ctx = amb.ctx; amb.goTo(SSKEY, { fade: 0.5 }); UG.soundscape = true;
+      return;
+    }
     amb = new UGAmb({ base: UG.assetBase + 'audio/', volume: 0.8 });
     await amb.start();
     ctx = amb.ctx;
@@ -201,7 +214,7 @@ async function startAudio() {
 
 /* ------------------------------------------------------------------ canvas helpers and procedural textures */
 UG.canvas = function (w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-UG.canvasTex = function (c, srgb) { const t = new T.CanvasTexture(c); if (srgb !== false) t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; };
+UG.canvasTex = function (c, srgb) { const t = new T.CanvasTexture(c); if (srgb !== false) setSRGB(t); t.anisotropy = 4; return t; };
 
 function heightToNormal(h, w, hh, strength) { // Sobel
   const c = UG.canvas(w, hh), x = c.getContext('2d'), img = x.createImageData(w, hh);
@@ -270,7 +283,7 @@ function loadTex(name, kind, cb) {
   const url = bundled || UG.assetBase + 'textures/' + name + '/' + { a: 'albedo', n: 'normal', r: 'rough' }[kind] + '.jpg';
   const t = texLoader.load(url, tex => { cb && cb(tex); }, undefined, () => { /* leave the flat colour */ });
   t.wrapS = t.wrapT = T.RepeatWrapping; if (renderer) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  if (kind === 'a') t.encoding = T.sRGBEncoding;
+  if (kind === 'a') setSRGB(t);
   return texCache[key] = t;
 }
 // name -> a photo set and how big one tile is in metres
@@ -475,7 +488,7 @@ function updateLights(dt) {
     if (sl.want !== s && sl.k < 0.03) { sl.src = null; l.intensity = 0; continue; }
     s.k += (s.kt - s.k) * Math.min(1, dt * 4);
     const fl = 1 + 0.07 * Math.sin(S.time * 9 + s.seed) + 0.05 * Math.sin(S.time * 23 + s.seed * 3) + (s.flicker || 0) * Math.sin(S.time * 31 + s.seed);
-    l.position.copy(s.p); l.color.setHex(s.color); l.intensity = s.intensity * s.k * sl.k * fl; l.distance = s.dist;
+    l.position.copy(s.p); l.color.setHex(s.color); l.intensity = s.intensity * s.k * sl.k * fl * LI; l.distance = s.dist;
   }
   for (const s of sources) if (!pool.some(sl => sl.src === s)) s.k += (s.kt - s.k) * Math.min(1, dt * 4);
 }
@@ -643,7 +656,7 @@ function bindInput() {
   addEventListener('resize', resize);
 }
 function toggleSound() { if (!amb || !amb.started) return; const on = amb.volume > 0; amb.setVolume(on ? 0 : 0.8); $('snd').setAttribute('aria-pressed', on ? 'false' : 'true'); }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.9 ? 82 : 70; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; if (kit) kit.resize(w, h); else renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.9 ? 82 : 70; camera.updateProjectionMatrix(); }
 
 /* ------------------------------------------------------------------ main update */
 let stepT = 0;
@@ -680,7 +693,7 @@ function frame() {
   updateCamera(); updateHeld(dt); updateLights(dt); updateFlames(dt); updateReveals(dt);
   if (S.frame % 3 === 0) updateTarget();
   if (UG.cfg.windowDist && amb && amb.started && S.frame % 10 === 0) amb.setWindowDistance(UG.cfg.windowDist(P));
-  renderer.render(scene, camera);
+  if (kit) kit.render(); else renderer.render(scene, camera);
 }
 
 /* ------------------------------------------------------------------ boot */
@@ -690,14 +703,14 @@ UG.boot = function (cfg) {
   const cv = $('view');
   try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
   catch (e) { $('err').hidden = false; $('err').textContent = 'This page needs WebGL, which this browser could not start.'; throw e; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = cfg.exposure || 1.1;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); if (MODERN) renderer.outputColorSpace = T.SRGBColorSpace; else renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = cfg.exposure || 1.1;
   const coarse = matchMedia('(pointer: coarse)').matches; UG.noShadows = q.get('shadows') === '0' || (coarse && q.get('shadows') !== '1'); UG.coarse = coarse;
   renderer.shadowMap.enabled = !UG.noShadows; renderer.shadowMap.type = T.PCFSoftShadowMap;
   scene = UG.scene = new T.Scene(); scene.background = new T.Color(cfg.fog ? cfg.fog.color : 0x07080a);
   if (cfg.fog) scene.fog = new T.FogExp2(cfg.fog.color, cfg.fog.density);
   camera = UG.camera = new T.PerspectiveCamera(70, 1, 0.04, 80); scene.add(camera); clock = new T.Clock();
   UG.renderer = renderer;
-  scene.add(new T.HemisphereLight(cfg.hemiSky || 0x5a4838, cfg.hemiGround || 0x14100c, cfg.hemi != null ? cfg.hemi : 0.35));
+  scene.add(new T.HemisphereLight(cfg.hemiSky || 0x5a4838, cfg.hemiGround || 0x14100c, (cfg.hemi != null ? cfg.hemi : 0.35) * LI));
   makeEnv(cfg);
   lightPool(cfg.lights || 6, cfg.shadows != null ? cfg.shadows : 1);
   P.x = cfg.start.x; P.z = cfg.start.z; P.yaw = cfg.start.yaw || 0; P.pitch = cfg.start.pitch || 0; P.eye = cfg.eye || 1.62; P.y = 0;
@@ -705,6 +718,9 @@ UG.boot = function (cfg) {
   try { S.found = JSON.parse(localStorage.getItem('wrenhaven.found.' + cfg.id) || '[]'); } catch (e) { S.found = []; }
   bindInput(); resize();
   if (cfg.build) cfg.build(UG);
+  if (MODERN && window.UGKit && KITMODE !== '0') {
+    window.UGKit({ renderer, scene, camera, preset: KITMODE === 'photoreal' ? 'photoreal-hero' : 'painterly', quality: q.get('quality') || 'auto' }).then(k => { kit = k; resize(); }).catch(e => console.warn('render kit failed', e));
+  }
   if (cfg.candleCarry) { UG.buildHeld(cfg.candleCarry); const ctl = $('ctl'); const b = document.createElement('button'); b.type = 'button'; b.id = 'cdl'; b.textContent = 'candle (C)'; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { if (held.has) UG.setHeld(!held.on); }; b.hidden = true; ctl.insertBefore(b, ctl.firstChild); const sp = document.createElement('span'); sp.textContent = '·'; sp.id = 'cdlsp'; sp.hidden = true; ctl.insertBefore(sp, b.nextSibling); }
   UG.giveCandle = function (quiet) { held.has = true; const b = $('cdl'); if (b) { b.hidden = false; $('cdlsp').hidden = false; } UG.setHeld(true, quiet); };
   if (cfg.where) { const w = $('where'); w.textContent = cfg.where; }

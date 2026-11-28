@@ -2,7 +2,7 @@
  * East end: the spiral stair up to the Wine Cellar. West end: a scroll rack that hides a door to the Catacomb Reading Chamber.
  * Plan coordinates: x east 0..20, z south 0..6. Wynn the ghost keeps it safe. */
 (function () {
-const T = THREE;
+const T = UG.T;
 UG.boot({
   id: 'dungeon-archive', title: 'The Dungeon Archive', where: 'Dungeon Archive, under the west wing',
   intro: 'The deepest, oldest room in the castle: iron shelves of scrolls and ledgers going back four hundred years, wet stone, a long reading desk with a single lamp, and the quiet of a place that has been well looked after by someone who is no longer quite alive. It is a little eerie. It is never unkind.',
