@@ -1,6 +1,6 @@
 # Wrenhaven: The Academy Year
 
-This document describes the year at Wrenhaven Academy: the four seasons, the festivals and traditions, the weekly rhythm of classes and meals, the weather, how rooms change with the seasons, twelve small yearly story arcs, and a set of original songs. It is a companion to `docs/design_bible.md` and is written to match it. The machine-readable version of the calendar is in `data/calendar.json`.
+This document describes the year at Wrenhaven Academy: the four seasons, the festivals and traditions, the weekly rhythm of classes and meals, the weather, how rooms change with the season, twelve small yearly story arcs, and a set of original songs. It is a companion to `docs/design_bible.md` and matches it. The machine-readable calendar is in `data/calendar.json`.
 
 Tone: cozy, funny and warm. Nothing in this document is sexual or violent. Elenwë's affection is always gentle and friendly.
 
@@ -10,10 +10,10 @@ Tone: cozy, funny and warm. Nothing in this document is sexual or violent. Elenw
 
 The year has four seasons. The bible sets a season at **7 game days** by default, so a full year is **28 game days**. At the bible's default scale (1 game day is about 96 real minutes), a year takes about 45 real hours. Players can change the season length in options, so every festival is placed by **season and day-of-season**, not by a calendar date. A festival always happens on the same day of its season, whatever the season length.
 
-- Each game day has seven named days in a repeating week (see section 3).
+- Each game day has a name from a repeating seven-day week (see section 3).
 - Day 7 of every season is **Restday**: no classes, a late library, and the quietest day of the week.
-- Two festivals may fall on the same day. The rule is that the morning festival runs first and the evening one follows at supper. Each season has at least one free day.
-- The castle decorates itself overnight when the season changes. Players wake to the new decor and Elenwë is just as delighted as they are.
+- Two festivals may fall on the same day. The morning festival runs first and the evening one follows at supper.
+- The castle decorates itself overnight when the season changes. Players wake to the new decor, and Elenwë is just as delighted as they are.
 
 ### Day names
 
@@ -31,7 +31,7 @@ The year has four seasons. The bible sets a season at **7 game days** by default
 
 ## 2. The four seasons
 
-### Spring: Wakening (days 1 to 7 of spring)
+### Spring: Wakening
 
 - **Weather:** showers, fog, bright breaks. The rain is gentle and the sun is shy.
 - **Castle decor:** wildflowers in every vase, windows propped open, dust sheets taken down.
@@ -39,7 +39,7 @@ The year has four seasons. The bible sets a season at **7 game days** by default
 - **Elenwë:** a light cardigan, picks flowers for every room, and is giddy about everything.
 - **Feel:** fresh, a little muddy, hopeful.
 
-### Summer: Long Light (days 1 to 7 of summer)
+### Summer: Long Light
 
 - **Weather:** most days are clear, with sea-fog mornings that lift by lunch.
 - **Castle decor:** fern fronds on the stair rails, sea-pinks in the bath, linen throws over the chairs.
@@ -47,7 +47,7 @@ The year has four seasons. The bible sets a season at **7 game days** by default
 - **Elenwë:** a sage summer dress and a wide sun hat. She suggests beach walks and is very pleased about the lemonade.
 - **Feel:** slow, warm, a bit lazy, sun on the floorboards.
 
-### Autumn: Lanterns and Leaves (days 1 to 7 of autumn)
+### Autumn: Lanterns and Leaves
 
 - **Weather:** the rain returns, and the first storms start rolling in off the sea.
 - **Castle decor:** maple leaves on the banisters, pumpkins by the kitchen door, apples in baskets, a candle in every window.
@@ -55,7 +55,7 @@ The year has four seasons. The bible sets a season at **7 game days** by default
 - **Elenwë:** a rust-coloured shawl, cider in hand, and wistful little poems she claims not to have written.
 - **Feel:** cosy, golden, slightly melancholy in the nicest way.
 
-### Winter: Hearth and Hush (days 1 to 7 of winter)
+### Winter: Hearth and Hush
 
 - **Weather:** steady rain, windstorms, and the rare snowfall that settles on the statues.
 - **Castle decor:** cedar garlands on every rail, red ribbons, lanterns in the windows, and a great tree in the Grand Dining Hall.
@@ -67,7 +67,7 @@ The year has four seasons. The bible sets a season at **7 game days** by default
 
 ## 3. The weekly rhythm
 
-Classes run on Starday through Frithday. Mossday is gardening and the greenhouse. Restday is for rest. The times below are the castle bells, in game time.
+Classes run from Starday to Frithday. Mossday is gardening and the greenhouse. Restday is for rest. The times below are castle bells, in game time.
 
 ### A typical school day
 
@@ -92,8 +92,8 @@ Classes run on Starday through Frithday. Mossday is gardening and the greenhouse
 - **Tidesday:** Potions. The bath is always warm, and the lab bench gets a little messy.
 - **Emberday:** Charms and Divination. The predictions are mostly wrong and always entertaining.
 - **Frithday:** the courtyard market. Stalls sell wool, jam, paper, and the occasional suspicious jar.
-- **Mossday:** the greenhouse and garden. Tobiah Reed insists everyone wears gloves and nobody does.
-- **Restday:** no lessons. Breakfast is late, the library is open until midnight, and a free cocoa is served in the study.
+- **Mossday:** the greenhouse and garden. Tobiah Reed insists everyone wears gloves, and nobody does.
+- **Restday:** no lessons. Breakfast is late, the library is open until midnight, and free cocoa is served in the study.
 
 ### Meals
 
@@ -119,28 +119,28 @@ The bible's weather table gives the overall mix. Each season leans toward differ
 
 - **The first rain of autumn:** Elenwë insists on a walk in it, with one umbrella and a very large hat.
 - **The first snow of winter:** she drags you to the window, and the whole castle goes quiet to watch.
-- **A spring fog that refuses to lift:** the lighthouse horn is heard all morning, and the academy stays in and plays board games.
+- **A spring fog that refuses to lift:** the lighthouse horn sounds all morning, and the academy stays in and plays board games.
 - **The summer storm over the sea:** the bath windows rattle, and everyone crowds into the library to watch the lightning.
 
 ---
 
 ## 5. The festivals and traditions
 
-There are 24 festivals, six per season. Each one has a day within its season, a short description, and the rooms where it is most visible. Moveable festivals depend on the weather and happen when the weather allows.
+There are 24 festivals, six per season. Each has a day within its season, a short description, and the rooms where it is most visible. Moveable festivals depend on the weather and happen when the weather allows, falling back to their listed day.
 
 ### Spring
 
 1. **Window-Opening Day** (day 1). Every window in the castle is pushed open at once. The first breeze clears out the winter dust, and the library gets a good sneeze. *Visible in:* every room; the Library, the Study, and the bedroom.
 2. **Moth Orchid Night** (day 3). The first orchid of the year opens after dark. Moth sprites gather around it, and their light is the only light in the greenhouse. *Visible in:* Greenhouse, grounds.
-3. **Wishpuff Walk** (day 4). Students follow the wishpuffs down to the pond and each make a small wish. Elenwë always wishes for something very silly. *Visible in:* Courtyards, the Entrance Hall.
+3. **Wishpuff Walk** (day 4). Students follow the wishpuffs down to the pond and each make a small wish. Elenwë always wishes for something very silly. *Visible in:* courtyards, the Entrance Hall.
 4. **Puddle Parade** (day 5). Umbrellas are compared, boots are polished, and the puddles are stepped in on purpose. *Visible in:* the Entrance Hall, the courtyards.
 5. **Gray Whale Watch** (day 6). The Observatory keeps its shutters open for the migrating whales. Students bring blankets, and somebody always brings cake. *Visible in:* Observatory.
 6. **The Great Shelf Sweep** (day 7, Restday). The Library is dusted from top to bottom, feathers and all. Elenwë sneezes so hard that a book falls off the balcony. *Visible in:* Library, Dungeon Archive.
 
 ### Summer
 
-7. **Long Evening Picnic** (day 1). Lanterns are hung in the gazebo, and the whole academy eats outside until the stars come out. *Visible in:* Courtyards, Dining Hall (outdoor tables).
-8. **Firefly Fern Night** (day 2). The ferns along the forest path light up one by one. Children chase them and then carefully put them back. *Visible in:* Forest edge, grounds.
+7. **Long Evening Picnic** (day 1). Lanterns are hung in the gazebo, and the whole academy eats outside until the stars come out. *Visible in:* courtyards, Dining Hall (outdoor tables).
+8. **Firefly Fern Night** (day 2). The ferns along the forest path light up one by one. Children chase them, then carefully put them back. *Visible in:* forest edge, grounds.
 9. **Sea Fog Breakfast** (day 3). A thick morning fog rolls in, and everyone eats breakfast by the window while the lighthouse horn sounds. *Visible in:* Grand Dining Hall, Observatory.
 10. **Berry Pie Afternoon** (day 4). Mother Hesketh opens the kitchen door, and students help make pies with the summer berries. There is always a fight over the last slice. *Visible in:* Kitchen, Pantry.
 11. **Linen Airing** (day 5). Every linen throw in the castle is hung out in the sun and smells of the sea by evening. *Visible in:* Bedroom, Study, Baths.
@@ -149,9 +149,9 @@ There are 24 festivals, six per season. Each one has a day within its season, a 
 ### Autumn
 
 13. **Lantern Night** (day 1). The castle's lanterns are lit all at once at dusk. A carved pumpkin appears on the kitchen step, carved by Wynn, who swears it was not her. *Visible in:* every room, the courtyards.
-14. **First Rain Walk** (day 2, or the first autumn rain, whichever comes first). Elenwë takes you outside in the rain with one umbrella and a very large hat. *Visible in:* Courtyards, the forest path.
+14. **First Rain Walk** (day 2, or the first autumn rain, whichever comes first). Elenwë takes you outside in the rain with one umbrella and a very large hat. *Visible in:* courtyards, the forest path.
 15. **Apple and Cider Day** (day 3). Apples are pressed in the kitchen and the cider is warmed with cinnamon. *Visible in:* Kitchen, Dining Hall.
-16. **Glowcap Gathering** (day 4). Students go into the forest with Tobiah Reed to gather glowcaps. The rule is simple: only pick the ones with the silver rim. *Visible in:* Forest path, Greenhouse.
+16. **Glowcap Gathering** (day 4). Students go into the forest with Tobiah Reed to gather glowcaps. The rule is simple: only pick the ones with the silver rim. *Visible in:* forest path, Greenhouse.
 17. **Leaf Pressing** (day 5). Gold maple leaves are pressed flat between the pages of old books. Each book keeps one leaf as a bookmark. *Visible in:* Library, Study.
 18. **First Frost Tea** (day 7, Restday, or the first frost, whichever comes first). The first frost sparkles on the windows, and the whole castle comes down to the library for a pot of tea with a little frost-sugar on top. *Visible in:* Library tea table, Study.
 
@@ -159,10 +159,10 @@ There are 24 festivals, six per season. Each one has a day within its season, a 
 
 19. **Cedar Garland Day** (day 1). Cedar garlands and red ribbons are hung on every rail, and the great tree is lit in the hall. *Visible in:* Grand Dining Hall, Entrance Hall.
 20. **Midwinter Book Swap** (day 3). Everyone brings a book they love and swaps it for one that somebody else loves. Nobody is allowed to keep their own. Elenwë always brings a book of poems and then cries at the end. *Visible in:* Library, Study.
-21. **Midwinter Feast and Window Candles** (day 4, the solstice). Every window in the castle gets a candle, and the feast is served in the hall with the longest table in the academy. *Visible in:* every room, Grand Dining Hall.
-22. **Snowbell Watch** (day 5). Snowbells bloom under the frost. Students take their cocoa out to the courtyard and count them. *Visible in:* Courtyards, the garden.
+21. **Midwinter Feast and Window Candles** (day 4, the solstice). Every window in the castle gets a candle, and the feast is served in the hall at the longest table in the academy. *Visible in:* every room, Grand Dining Hall.
+22. **Snowbell Watch** (day 5). Snowbells bloom under the frost. Students take their cocoa out to the courtyard and count them. *Visible in:* courtyards, the garden.
 23. **Storm Story Circle** (day 6). On a windy night, the castle gathers by the fire to tell stories until the storm passes. The best storyteller gets the last biscuit. *Visible in:* Library hearth, Study.
-24. **Glowing Pond Walk** (day 7, Restday, or the first snow, whichever comes first). The moonkoi glow under the thin ice, and the academy walks around the pond with lanterns. When the first snow falls, Elenwë is the first one outside. *Visible in:* Pond, courtyards.
+24. **Glowing Pond Walk** (day 7, Restday, or the first snow, whichever comes first). The moonkoi glow under the thin ice, and the academy walks around the pond with lanterns. When the first snow falls, Elenwë is the first one outside. *Visible in:* pond, courtyards.
 
 ---
 
@@ -222,14 +222,14 @@ There are twelve small arcs, three per season. Each runs over a few game days, h
 ### Winter
 
 10. **The Empty Stocking.** Every winter the castle hangs one red stocking in the hall, and this winter there is one stocking too many. *Payoff:* the extra stocking belongs to the hearth sprite, who has been collecting kindnesses all year. Festival: Cedar Garland Day.
-11. **The Swap That Went Wrong.** At the book swap, a book is swapped for another book with no name inside. *Payoff:* the unnamed book is Elenwë's old poetry, and she is delighted to be asked for it. Festival: Midwinter Book Swap.
+11. **The Swap That Went Wrong.** At the book swap, a book is traded for one with no name inside. *Payoff:* the unnamed book is Elenwë's old poetry, and she is delighted to be asked for it. Festival: Midwinter Book Swap.
 12. **The Long Night Story.** A story is told at the storm circle, and it has a missing last chapter. *Payoff:* the player and Elenwë write the last chapter together, and it is read aloud at the midwinter feast. Festival: Storm Story Circle.
 
 ---
 
 ## 8. Original songs
 
-All the songs below are original lyrics written for this project. They are meant to be sung softly, and each one is short enough to fit into a tea break. None of them is based on an existing song.
+All the songs below are original lyrics written for this project. They are meant to be sung softly, and each is short enough to fit into a tea break. None is based on an existing song. The same lyrics are in `data/calendar.json` under `songs`.
 
 ### Song 1: Lullaby for the Hearth (bedtime, winter)
 
@@ -270,13 +270,13 @@ All the songs below are original lyrics written for this project. They are meant
 ### Song 5: Firefly Fern Song (summer night)
 
 > Ferns are lit by tiny sparks,
-> one, and two, and then thearks.
+> one, and two, and then the dark's gone bright.
 > Catch the glow and let it go,
 > back into the ferns below.
 > Glow, little friend, so bright and small,
 > the forest keeps you safe for all.
 
-### Song 6: Lantern Night Song (autumn)
+### Song 6: Lantern Night Song (autumn dusk)
 
 > Light the lanterns, one by one,
 > from the gate to the setting sun.
@@ -285,7 +285,7 @@ All the songs below are original lyrics written for this project. They are meant
 > Hold your cup and hold your friend,
 > lanterns burn until the end.
 
-### Song 7: Frost Tea Song (first frost, autumn into winter)
+### Song 7: Frost Tea Song (first frost)
 
 > Frost upon the window glass,
 > tea in the pot, the fire at last.
@@ -299,9 +299,9 @@ All the songs below are original lyrics written for this project. They are meant
 > One candle in each window pane,
 > the longest night will end again.
 > Sing the dark a gentle song,
-> the light is coming, not for long, not wrong.
+> the light is coming, soft and strong.
 > Sing and share the bread and wine,
-> the winter turns and then the sun is mine.
+> the winter turns, and the year is mine and yours.
 
 ### Song 9: Storm Circle Song (windy night)
 
@@ -312,7 +312,7 @@ All the songs below are original lyrics written for this project. They are meant
 > Who was brave and who was kind?
 > Tell it true and tell it kind.
 
-### Song 10: Snowbell Song (first snow, winter)
+### Song 10: Snowbell Song (first snow)
 
 > Snow comes down so soft and slow,
 > little bells are in the snow.
@@ -328,5 +328,5 @@ All the songs below are original lyrics written for this project. They are meant
 - The festival and season data is in `data/calendar.json`, keyed by `season` and `day`. Code should read day-of-season, not a date.
 - Decor changes are applied at the season change, and the change is shown to the player as a single overnight reveal.
 - Weather-triggered festivals (First Rain Walk, First Frost Tea, Glowing Pond Walk) check the weather state first and fall back to their listed day if the weather never comes.
-- The songs can be played by the sound system as soft vocal cues (non-verbal humming for Elenwë) or sung in full on festival days.
+- The songs can play as soft vocal cues (non-verbal humming for Elenwë) or be sung in full on festival days.
 - Keep every line affectionate. Elenwë is gentle and funny, and nothing in the year is sexual or violent.
