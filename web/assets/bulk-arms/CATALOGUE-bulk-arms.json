@@ -15,7 +15,8 @@
    0.149
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Antique katana 01",
@@ -33,7 +34,8 @@
    0.093
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Kite shield",
@@ -51,7 +53,8 @@
    0.135
   ],
   "textures": 6,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Ornate medieval dagger",
@@ -69,7 +72,8 @@
    0.025
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Ornate medieval mace",
@@ -87,7 +91,8 @@
    0.102
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Ornate war hammer",
@@ -105,7 +110,8 @@
    0.035
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Wooden handle saber",
@@ -123,7 +129,8 @@
    0.123
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Machete",
@@ -141,7 +148,8 @@
    0.061
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Hatchet",
@@ -159,7 +167,8 @@
    0.104
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Wooden axe",
@@ -177,7 +186,8 @@
    0.214
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Wooden axe 02",
@@ -195,7 +205,8 @@
    0.226
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Wooden axe 03",
@@ -213,7 +224,8 @@
    0.158
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Bolt-action rifle 7.62",
@@ -231,7 +243,8 @@
    0.067
   ],
   "textures": 6,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": true
  },
  {
   "name": "Service pistol",
@@ -249,7 +262,8 @@
    0.032
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": true
  },
  {
   "name": "Cannon",
@@ -267,7 +281,8 @@
    2.299
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": false
  },
  {
   "name": "Stick grenade",
@@ -285,6 +300,7 @@
    0.081
   ],
   "textures": 3,
-  "scale_note": "source already metres"
+  "scale_note": "source already metres",
+  "optional": true
  }
 ]
