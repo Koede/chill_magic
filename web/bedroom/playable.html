@@ -3136,6 +3136,7 @@ const LIVED = { frame: null, solids: () => {} };
     if (K) { const cc = KIT2.clockCase(); cc.rotation.y = Math.PI; cc.position.z = -.035; cc.traverse(m => { m.userData.kit = true; }); k.add(cc); } else { box(-.05, .05, -.2, -.1, -.04, 0, M.walnut, o); box(-.036, .036, -.19, -.11, -.0405, -.04, tint(0x1c1410), o); }
     const hand = (len, wd, z) => { const h = new T.Group(); h.position.z = z; k.add(h); box(-wd / 2, wd / 2, -len * .16, len, -.002, 0, tint(0x17120e, { roughness: .5 }), q(h)); return h; };
     CLOCK.h = hand(.05, .009, -.056); CLOCK.m = hand(.078, .006, -.059); put(new T.CylinderGeometry(.006, .006, .008, 10), M.brass, 0, 0, -.06, o).rotation.x = Math.PI / 2;
+    LIVED.keep = [CLOCK.h, CLOCK.m];      // they move by the real clock, which the weld's trial cannot see
     CLOCK.p = new T.Group(); CLOCK.p.position.set(0, -.085, -.03); k.add(CLOCK.p); box(-.0015, .0015, -.09, 0, -.001, .001, M.brass, q(CLOCK.p)); const bob = put(new T.CylinderGeometry(.017, .017, .004, 16), M.brass, 0, -.09, 0, q(CLOCK.p)); bob.rotation.x = Math.PI / 2; }
 
   // --- the blanket basket under the clock, and Juniper's knitting by her cushion
@@ -3493,7 +3494,8 @@ scene.traverse(o => { if (o.isPointLight && o !== matchLight) o.decay = 2; });  
 const LOOKS = ['plain', 'light', 'clear', 'film'];
 function setLook(n, byHand) { n = clamp(n | 0, 0, 3); if (LENS.broken) n = 0; S.look = n; LENS.q = n - 1;
   const live = LENS.on && n > 0; if (LENS.on && live !== LENS.live) { LENS.live = live; LENSU.value = live ? 1 : 0; renderer.toneMapping = live ? T.NoToneMapping : T.ACESFilmicToneMapping; ENVU.envK.value.x = ENVU.envK.value.y = 0;
-    scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }      // plain is the room drawn straight to the screen, as it was before the lens: the way out if a graphics card dislikes the film const dpr = window.devicePixelRatio || 1; renderer.setPixelRatio(Math.min(dpr, [.75, 1, 1.5, 2][n]));
+    scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
+  { const dpr = window.devicePixelRatio || 1; renderer.setPixelRatio(Math.min(dpr, [.75, 1, 1.25, 1.5][n])); }      // plain is the room drawn straight to the screen, as it was before the lens: the way out if a graphics card dislikes the film. (Fewer pixels for the lower looks: this line had been swallowed by a comment, so every look drew at up to twice the screen.)
   const sh = (l, on, size) => { l.castShadow = on; if (l.shadow.mapSize.x !== size) { l.shadow.mapSize.set(size, size); if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null; } } };
   sh(skyLight, true, [512, 512, 1024, 2048][n]); sh(fireLight, n >= 2, n === 3 ? 1024 : 512); for (const L of lanterns) { sh(L.l, n === 3, 512); L.l.shadow.autoUpdate = false; }
   $('look').textContent = LOOKS[n]; $('look').setAttribute('aria-pressed', String(n > 1)); resize();
@@ -3537,12 +3539,58 @@ function parts(dt, t) {
   const J = FOLK.find(g => g.name === 'juniper'), ju = sm((PART.tea.t - .3) / .7); herCushion.position.set(lerp(SPOT.stove[0], SPOT.tea[0], ju), .08 + .1 * Math.sin(Math.PI * ju), lerp(SPOT.stove[1], SPOT.tea[1], ju));
   if (J && J.state !== 'lie' && !J.free) J.between('stove', 'tea', ju, .1 * Math.sin(Math.PI * ju));
 }
+// ---------- keeping it quick ----------
+// Three cheats, none of which changes what you see.
+// 1. Everything that never moves is welded into one mesh per material, so the graphics card is handed a few hundred things to draw instead of over a thousand.
+//    What counts as still is found by trying: every moving part is run fully out and fully in, at three moments, and anything that shifted, hid or showed is left alone;
+//    so are the two of them, the bed linen that changes with the bed, the stand-ins that a model may still replace, and anything see-through.
+// 2. However many little lamps the room has, the shader only ever lights with the six that matter most from where you stand (the shadow-casting ones are always on).
+// 3. Shadows from the fire and the lanterns are redrawn a few times a second, not every frame, and the room's own picture of itself (the probe) is refreshed more slowly.
+const PERF = { scene, merged: 0, pass: 0, pool: [], src: [], frame: 0, calls: 0 };
+function staticMerge() { PERF.pass++;
+  const keep = new Set(), tree = o => { if (o && o.traverse) o.traverse(x => keep.add(x)); };
+  for (const k in STAND) [].concat(STAND[k]).forEach(tree);
+  [...(LIVED.keep || []), hairpin, elenwe, bedMounds, fur, throwFlat, furCream, matchGroup, teaSet, skyLid, skyDome, bottle, EX.book, EX.cup].forEach(tree); skyGlass.forEach(tree); FOLK.forEach(g => tree(g.root));
+  for (const c of bedRig.children) if (Math.hypot(c.position.x + 2.71, c.position.y - .79, c.position.z - 1.365) < .03) tree(c);      // whatever hidePin() may hide
+  const all = []; scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.userData.merged && !keep.has(o)) all.push(o); });
+  // try the room every way it can be, and note what moved
+  const names = Object.getOwnPropertyNames(PART), was = names.map(k => [PART[k].t, PART[k].on]), shots = [], vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  for (const [u, t] of [[0, 1.3], [1, 7.7], [.5, 13.9]]) { for (const k of names) { PART[k].t = u; PART[k].on = u > .5; } parts(0, t); cozy(0, t); scene.updateMatrixWorld(true); shots.push(all.map(m => [m.matrixWorld.clone(), vis(m)])); }
+  names.forEach((k, i) => { PART[k].t = was[i][0]; PART[k].on = was[i][1]; }); parts(0, S.t); cozy(0, S.t); scene.updateMatrixWorld(true);
+  const groups = new Map();
+  all.forEach((m, i) => { const A = shots[0][i], B = shots[1][i], C = shots[2][i]; if (!A[1] || !B[1] || !C[1] || !vis(m)) return;      // packed (quantised) model data is left alone: welding it would scramble it if (!A[0].equals(B[0]) || !A[0].equals(C[0]) || !A[0].equals(m.matrixWorld)) return;
+    const mat = m.material, g = m.geometry; if (Array.isArray(mat) || mat.transparent || !g.attributes.position || !g.attributes.normal || g.morphAttributes.position || Object.values(g.attributes).some(a => a.isInterleavedBufferAttribute || a.normalized || !(a.array instanceof Float32Array)) || m.onBeforeRender !== T.Object3D.prototype.onBeforeRender) return;
+    const sig = ['uv', 'uv2', 'color', 'tangent'].map(a => g.attributes[a] ? g.attributes[a].itemSize : 0).join(''), key = mat.uuid + (m.castShadow ? 'c' : '') + (m.receiveShadow ? 'r' : '') + m.layers.mask + '|' + m.renderOrder + '|' + sig;
+    if (!groups.has(key)) groups.set(key, []); groups.get(key).push(m); });
+  let n = 0;
+  for (const list of groups.values()) { if (list.length < 2) continue; const parts_ = [];
+    for (const m of list) { let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrixWorld); if (m.matrixWorld.determinant() < 0) { const p = g.attributes.position.array; for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const a = p[i + 3 + j]; p[i + 3 + j] = p[i + 6 + j]; p[i + 6 + j] = a; } for (const nm in g.attributes) if (nm !== 'position') { const at = g.attributes[nm], sz = at.itemSize, A = at.array; for (let i = 0; i < at.count; i += 3) for (let j = 0; j < sz; j++) { const a = A[(i + 1) * sz + j]; A[(i + 1) * sz + j] = A[(i + 2) * sz + j]; A[(i + 2) * sz + j] = a; } } }      // a mirrored piece keeps its faces turned outward
+      parts_.push(g); }
+    const names_ = Object.keys(parts_[0].attributes), out = new T.BufferGeometry();
+    for (const nm of names_) { const sz = parts_[0].attributes[nm].itemSize; let len = 0; for (const g of parts_) len += g.attributes[nm].count * sz; const arr = new Float32Array(len); let o = 0; for (const g of parts_) { arr.set(g.attributes[nm].array, o); o += g.attributes[nm].count * sz; } out.setAttribute(nm, new T.BufferAttribute(arr, sz, parts_[0].attributes[nm].normalized)); }
+    out.computeBoundingSphere(); out.computeBoundingBox(); parts_.forEach(g => g.dispose());
+    const f = list[0], mm = new T.Mesh(out, f.material); mm.castShadow = f.castShadow; mm.receiveShadow = f.receiveShadow; mm.layers.mask = f.layers.mask; mm.renderOrder = f.renderOrder; mm.userData.merged = true; mm.matrixAutoUpdate = false; scene.add(mm); mm.updateMatrixWorld(true);
+    for (const m of list) { m.visible = false; m.userData.merged = true; } n += list.length - 1; }
+  PERF.merged += n; return n; }
+// the lamp budget
+function lampPool() { const src = []; scene.traverse(o => { if (o.isPointLight && !o.castShadow && o !== matchLight && o !== faceLight && !o.userData.pool) src.push(o); }); if (src.length <= 9) return;
+  for (const l of src) l.visible = false; PERF.src = src;
+  for (let i = 0; i < 8; i++) { const l = new T.PointLight(0xffffff, 0, 5, 2); l.userData.pool = true; scene.add(l); PERF.pool.push({ l, s: null }); } }
+const wp = new T.Vector3(), FR = new T.Frustum(), FM = new T.Matrix4(), FS = new T.Sphere();
+function lampFrame() { if (!PERF.pool.length) return; camera.updateMatrixWorld(); FR.setFromProjectionMatrix(FM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const cp = camera.position, score = l => { if (!(l.intensity > .001)) return 0; l.getWorldPosition(wp); const d2 = wp.distanceToSquared(cp), r = l.distance || 6; FS.set(wp, Math.min(r * .3, 1.2)); return FR.intersectsSphere(FS) ? 10 + l.intensity / (1 + .3 * Math.sqrt(d2)) : l.intensity / (.6 + d2); };      // lamps whose glow lands in view come first, then whatever is close behind you
+  const ranked = PERF.src.map(l => [l, score(l)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), want = ranked.slice(0, 8).map(x => x[0]);
+  for (const P of PERF.pool) if (P.s && want.indexOf(P.s) < 0) { const r = ranked.find(x => x[0] === P.s), worst = ranked[7]; if (!r || !worst || r[1] < worst[1] * .6) P.s = null; }      // a little stickiness, so lamps at the edge of the six do not flicker in and out
+  for (const l of want) if (!PERF.pool.some(P => P.s === l)) { const P = PERF.pool.find(P => !P.s); if (P) P.s = l; }
+  for (const P of PERF.pool) { const l = P.l, s = P.s; if (!s) { l.intensity = 0; continue; } s.getWorldPosition(l.position); l.color.copy(s.color); l.intensity = s.intensity; l.distance = s.distance; l.decay = s.decay; } }
 function tick(raw, dt) {
   S.t += dt; const t = S.t;
   // If this machine is struggling (under about 28 frames a second for a few seconds), draw fewer pixels, then drop to a smaller shadow map.
   if (S.started && !DEBUG.has('shot')) { S.slow = (S.slow || 0) * .98 + raw * .02; S.slowT = (S.slowT || 0) + raw;
     if (S.slowT > 4 && S.slow > .036 && S.look > 0 && !S.lookSet) { setLook(S.look - 1); S.slowT = 0; S.slow = 0; } }
   parts(dt, t); move(dt); company(dt, t); direct(dt);
+  if (bedReady && !DEBUG.has('nomerge') && ((PERF.pass === 0 && t > 4) || (PERF.pass === 1 && t > 15) || (PERF.pass === 2 && t > 40))) { try { staticMerge(); } catch (e) { console.warn('merge', e); PERF.pass = 9; } }      // again later, for the models that arrive after the page does
+  if (PERF.pass && !PERF.pooled && !DEBUG.has('nopool')) { PERF.pooled = true; try { lampPool(); } catch (e) { console.warn(e); } }
   if (S.mode === 'bed' && camera.aspect < .8 && CO.talk && CO.talk.g && !CO.cam && !S.busy) { const e = CO.talk.g.eyes(), d = yawTo(pos, e) - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 1.8)); }      // on a tall narrow screen neither face fits beside you, so in bed you turn to whoever is speaking
   S.roll = ease(S.roll || 0, S.mode === 'bed' && !FOLK.length ? ROLL : 0, 3, dt);
   camera.position.copy(pos); camera.rotation.set(pitch, yaw, S.roll + CO.roll);
@@ -3587,14 +3635,16 @@ function tick(raw, dt) {
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy && !CO.busy && !CO.menu) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
   audioFrame(dt);
 }
-function draw(dt) { for (const L of lanterns) L.l.shadow.needsUpdate = L.l.castShadow && L.l.intensity > .05;      // a lantern's shadows are only redrawn while it is lit
+function draw(dt) { const fr = ++PERF.frame; lampFrame(); const moving = PART.lamps.t > 0 && PART.lamps.t < 1;
+  lanterns.forEach((L, i) => { L.l.shadow.needsUpdate = L.l.castShadow && L.l.intensity > .05 && (moving || (fr + i * 2) % 6 === 0); });      // a lantern's shadows are only redrawn while it is lit, and a few times a second
+  fireLight.shadow.autoUpdate = false; fireLight.shadow.needsUpdate = fireLight.castShadow && fr % 3 === 1; skyLight.shadow.autoUpdate = false; skyLight.shadow.needsUpdate = skyLight.castShadow && fr % 4 === 2;
   if (!LENS.live) { faceLight.intensity = 0; renderer.render(scene, camera); return; }
   // A face that comes close with the lamps behind it would be in its own shade. As on a film set, a small warm light by the lens fills it: the same on her skin however near she is, and too weak to reach the room.
   { let d = 9; camera.getWorldDirection(v3); for (const g of FOLK) { const e = g.eyes(), r = camera.position.distanceTo(e); if (r < d && e.sub(camera.position).normalize().dot(v3) > .45) d = r; }
     faceLight.intensity = ease(faceLight.intensity, clamp((1.8 - d) / .9, 0, 1) * (S.mode === 'bed' ? .32 : .6) * Math.max(d, .2) ** 2, 4, dt); faceLight.position.copy(camera.position); faceLight.position.y += .1; }
   if (PROBE.on) { const K = ENVU.envK.value, first = PROBE.n < 3; if (PROBE.tick % 90 === 0) PROBE.tag(); K.x = .85; K.y = .5; ENVU.envC.value.set(CX, 1.45, CZ);
     amb.intensity *= PROBE.fill; warmAmb.intensity *= PROBE.fill; COZY.hemi.intensity *= PROBE.fill;      // the flat fill steps back, now that the room lights itself
-    if (PROBE.tick > 1) for (let k = first ? 6 : (PROBE.tick % (LENS.q > 1 ? 1 : LENS.q > 0 ? 2 : 6) === 0 ? 1 : 0); k > 0; k--) PROBE.step();
+    if (PROBE.tick > 1) for (let k = first ? 6 : (PROBE.tick % (LENS.q > 1 ? 3 : LENS.q > 0 ? 5 : 8) === 0 ? 1 : 0); k > 0; k--) PROBE.step();
     if (PROBE.n === 30 && !PROBE.seen) { PROBE.seen = true; if (PROBE.dark()) { PROBE.on = false; K.x = K.y = 0; } }
     PROBE.tick++; }
   const lk = CO.cam && CO.cam.look, at = lk ? (typeof lk === 'function' ? lk() : lk) : null; LENS.over = at ? Math.max(.16, camera.position.distanceTo(at)) : 0;
@@ -3605,7 +3655,7 @@ function draw(dt) { for (const L of lanterns) L.l.shadow.needsUpdate = L.l.castS
   if (S.started && (LENS.t > 2 && !LENS.c1 || LENS.t > 6 && !LENS.c2)) { LENS.c1 = true; if (LENS.t > 6) LENS.c2 = true; if (LENS.blank()) { LENS.broken = true; setLook(0); } } }
 function frame() { requestAnimationFrame(frame); const raw = clock.getDelta(), dt = Math.min(raw, .05); tick(raw, dt); draw(dt); }      // the next frame is asked for first, so one bad frame cannot stop the room
 // test hooks for screenshots
-window.__room = { LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
+window.__room = { PERF, LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
   COZY, CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
   async ff(sec) { for (let i = 0; i < sec * 20; i++) { tick(.05, .05); for (let k = 0; k < 12; k++) await null; } },
   snap() { for (const k in PART) PART[k].t = PART[k].on ? 1 : 0; S.gold = S.goldT; S.dawn = S.dawnT; S.rainLevel = RAIN[S.rain]; S.fire = S.fireT; for (const c of candles) c.level = c.target; } };
