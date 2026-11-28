@@ -6,6 +6,7 @@ Every asset in this repository is listed here with where it came from and the te
 
 | Asset | Files | Author | Licence | Source |
 | --- | --- | --- | --- | --- |
+| Props from Kingdom of Oort (furniture, lamps, kitchenware, firewood, a flower) | `props/oort/` (list in `props/oort/MANIFEST.md`) | Kay Lousberg (KayKit Furniture, Restaurant and Medieval Hexagon packs); Kenney (Nature Kit, Fantasy Town Kit), by way of Forest's Kingdom of Oort repo | CC0 1.0 | https://github.com/KayKit-Game-Assets, https://kenney.nl/assets |
 | Caveat (handwriting font) | `fonts/Caveat-Variable.ttf` | The Caveat Project Authors (Impallari Type) | SIL Open Font License 1.1 (`fonts/OFL-Caveat.txt`) | https://github.com/google/fonts/tree/main/ofl/caveat |
 | EB Garamond (book and UI serif) | `fonts/EBGaramond-Variable.ttf`, `fonts/EBGaramond-Italic-Variable.ttf` | The EB Garamond Project Authors (Georg Duffner, Octavio Pardo) | SIL Open Font License 1.1 (`fonts/OFL-EBGaramond.txt`) | https://github.com/google/fonts/tree/main/ofl/ebgaramond |
 | IM FELL English (titles, labels) | `fonts/IMFellEnglish-Regular.ttf`, `fonts/IMFellEnglish-Italic.ttf` | Igino Marini | SIL Open Font License 1.1 (`fonts/OFL-IMFellEnglish.txt`) | https://github.com/google/fonts/tree/main/ofl/imfellenglish |
