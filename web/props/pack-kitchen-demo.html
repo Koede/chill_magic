@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitchen pack: turntable</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9dcc0;font:15px/1.4 Georgia,serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:12px;top:10px;right:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;text-shadow:0 1px 6px #000}
+nav button{font:inherit;color:#e9dcc0;background:rgba(20,16,12,.55);border:1px solid rgba(233,220,192,.28);border-radius:3px;padding:7px 11px;cursor:pointer;min-height:36px}
+nav button[aria-pressed=true]{background:#f2b765;color:#1a1208;border-color:#f2b765}
+#tag{position:fixed;right:14px;top:70px;font-size:22px;letter-spacing:.04em;text-shadow:0 1px 8px #000;pointer-events:none}
+#cap{position:fixed;left:12px;bottom:12px;max-width:min(40em,calc(100vw - 24px));font-style:italic;opacity:.8;text-shadow:0 1px 6px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<nav id="nav"></nav>
+<div id="tag"></div>
+<div id="cap"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../shared/prop-kit.js"></script>
+<script src="pack-kitchen.js"></script>
+<script>
+(function () {
+'use strict';
+const T = THREE, q = new URLSearchParams(location.search);
+const P = Props.create(T, { textureBase: q.get('tex') || '../../assets/textures/' });
+KitchenPack.install(P);
+
+const ITEMS = {
+  pan: ['Copper frying pan', 'Rolled rim, iron neck, walnut grip.'],
+  pot: ['Copper stock pot', 'Domed lid with a walnut knob and two iron loop handles.'],
+  ladleRail: ['Utensil rail', 'Ladle, wooden spoon and slotted spoon on an iron rail.'],
+  breadBoard: ['Bread board', 'Oak board, round loaf, scored top.'],
+  teaTins: ['Tea tin set', 'Three painted tins with cream label bands.'],
+  spiceJars: ['Spice jars', 'Four glass jars, coloured contents, walnut lids.'],
+  wickerBasket: ['Wicker basket', 'Flared banded weave with an arched pine handle.'],
+  bottleRack: ['Bottle rack', 'Three shelves, six dark wine bottles.'],
+  mortarPestle: ['Mortar and pestle', 'Stone mortar, walnut pestle.'],
+  rollingPin: ['Rolling pin', 'Walnut barrel with tapered ends.'],
+  teaStrainer: ['Tea strainer', 'Silver bowl, mesh base, hooked handle.'],
+  teaCosy: ['Tea cosy', 'Knitted pot shape with a cream band and pom-pom.'],
+  sugarBowl: ['Sugar bowl', 'Glazed bowl with two handles.'],
+  cakeStand: ['Cake stand', 'Three tiers, sponge cake, two cupcakes.'],
+  garlicOnionString: ['Garlic and onion string', 'Two jute strings of bulbs hanging from a hook.']
+};
+
+const canvas = document.getElementById('view'), nav = document.getElementById('nav');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+if ('outputColorSpace' in renderer) renderer.outputColorSpace = 'srgb'; else renderer.outputEncoding = T.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+const scene = new T.Scene(); scene.background = new T.Color(0x14110e);
+const cam = new T.PerspectiveCamera(30, 1, .01, 50);
+scene.add(new T.HemisphereLight(0xfff4e0, 0x202028, .9));
+const sun = new T.DirectionalLight(0xffe2b0, 1.5); sun.position.set(1.5, 2.5, 1.2); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: .1, far: 10 });
+scene.add(sun);
+const floor = new T.Mesh(new T.CircleGeometry(4, 48), new T.MeshStandardMaterial({ color: 0x2a241e, roughness: .95 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const spin = new T.Group(); scene.add(spin);
+
+let current = null, key = null;
+function show(name) {
+  if (current) { spin.remove(current); current = null; }
+  key = name;
+  const obj = P[name](); current = obj; spin.add(obj);
+  const box = new T.Box3().setFromObject(obj), size = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+  const span = Math.max(size.x, size.y, size.z, .2);
+  obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= box.min.y;
+  obj.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  cam.position.set(0, Math.max(size.y * .6, span * .5), span * 2.1);
+  cam.lookAt(0, size.y * .4, 0);
+  document.getElementById('tag').textContent = ITEMS[name][0];
+  document.getElementById('cap').textContent = ITEMS[name][1];
+  [...nav.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === name)));
+}
+Object.keys(ITEMS).forEach(name => {
+  const b = document.createElement('button'); b.textContent = ITEMS[name][0]; b.dataset.key = name; b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => show(name); nav.appendChild(b);
+});
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+show(q.get('item') && ITEMS[q.get('item')] ? q.get('item') : 'pan');
+const still = q.has('still');
+function frame() {
+  if (!still) spin.rotation.y += .006;
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+frame();
+})();
+</script>
+</body>
+</html>

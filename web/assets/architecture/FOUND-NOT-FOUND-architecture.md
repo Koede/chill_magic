@@ -34,3 +34,7 @@ Search reach from this cloud session: Poly Haven via the zuujis-cc0 GitHub mirro
 - Torch holder: wrought-iron wall bracket with a cup and a lit or unlit pitch torch (was Quaternius torch, removed): NOT FOUND. Model the bracket and torch.
 - Windows: leaded casement (item 1) and round stained-glass (item 15) remain NOT FOUND. The Quaternius window models were removed.
 - Doors: only the Poly Haven arched castle door (item 3) is FOUND. A plank door with strap hinges and a ring handle (the Quaternius door was removed) is NOT FOUND.
+
+## Group 1 recheck
+
+- Poly Haven catalogue searched again for arch, window, leaded or stained glass, door, trapdoor, rope ladder, moulding, newel post and beam. No new realistic models. Nearest hits (Rollershutter windows, Industrial Caged Sconce) were rejected as modern or industrial. All items above still NOT FOUND.

@@ -1,0 +1,373 @@
+{
+  "kits": {
+    "polyhaven": {
+      "repo": "polyhaven-models-architecture",
+      "source": "https://polyhaven.com/a/{asset}",
+      "licence": "CC0-1.0",
+      "creator": "Poly Haven artist (named on the source page)",
+      "style": "REALISTIC"
+    }
+  },
+  "models": [
+    {
+      "id": "fort-wall-module",
+      "kit": "polyhaven",
+      "asset": "modular_fort_01",
+      "group": "castle",
+      "note": "modular fort wall and tower pieces, plaster and trim PBR",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "castle-door-large",
+      "kit": "polyhaven",
+      "asset": "large_castle_door",
+      "group": "gate",
+      "note": "heavy castle door",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "iron-gate-large",
+      "kit": "polyhaven",
+      "asset": "large_iron_gate",
+      "group": "gate",
+      "note": "wrought iron gate",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "gate-latch",
+      "kit": "polyhaven",
+      "asset": "gate_latch_01",
+      "group": "gate",
+      "note": "small hardware for doors and gates",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "stone-fire-pit",
+      "kit": "polyhaven",
+      "asset": "stone_fire_pit",
+      "group": "courtyard",
+      "note": "courtyard fire pit",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "urban-facade-apartments",
+      "kit": "polyhaven",
+      "asset": "modular_urban_apartments_facade",
+      "group": "tower",
+      "note": "modular facade with windows and balconies, for tall backdrop buildings",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "fire-escape-modular",
+      "kit": "polyhaven",
+      "asset": "modular_fire_escape",
+      "group": "balcony",
+      "note": "metal balconies and stairs",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "rollershutter-window-01",
+      "kit": "polyhaven",
+      "asset": "rollershutter_window_01",
+      "group": "window",
+      "note": "window with shutter",
+      "repo": "polyhaven-models-architecture"
+    },
+    {
+      "id": "ph-rollershutter-door",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-architecture",
+      "asset": "rollershutter_door",
+      "group": "door",
+      "note": "rollershutter door, industrial metal"
+    },
+    {
+      "id": "ph-rollershutter-window-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-architecture",
+      "asset": "rollershutter_window_02",
+      "group": "window",
+      "note": "rollershutter window"
+    },
+    {
+      "id": "ph-rollershutter-window-03",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-architecture",
+      "asset": "rollershutter_window_03",
+      "group": "window",
+      "note": "rollershutter window"
+    },
+    {
+      "id": "ph-water-manhole-cover",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-industrial-and-infrastructure",
+      "asset": "water_manhole_cover",
+      "group": "courtyard",
+      "note": "stone-ground fitting for courtyards"
+    },
+    {
+      "id": "ph-chandelier-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "Chandelier_01",
+      "group": "hall",
+      "note": "hanging chandelier for halls"
+    },
+    {
+      "id": "ph-chandelier-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "Chandelier_02",
+      "group": "hall",
+      "note": "hanging chandelier for halls"
+    },
+    {
+      "id": "ph-chandelier-03",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "Chandelier_03",
+      "group": "hall",
+      "note": "hanging chandelier for halls"
+    },
+    {
+      "id": "ph-lantern-chandelier-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "lantern_chandelier_01",
+      "group": "hall",
+      "note": "lantern chandelier"
+    },
+    {
+      "id": "ph-lantern-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "Lantern_01",
+      "group": "exterior",
+      "note": "lantern for walls and gates"
+    },
+    {
+      "id": "ph-wooden-lantern-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "wooden_lantern_01",
+      "group": "exterior",
+      "note": "wooden lantern"
+    },
+    {
+      "id": "ph-brass-candleholders",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "brass_candleholders",
+      "group": "decor",
+      "note": "brass candleholders"
+    },
+    {
+      "id": "ph-wooden-candlestick",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-lighting",
+      "asset": "wooden_candlestick",
+      "group": "decor",
+      "note": "wooden candlestick"
+    },
+    {
+      "id": "ph-gothic-statue",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-decor-and-art",
+      "asset": "gothic_statue",
+      "group": "statue",
+      "note": "gothic statue for courtyards and halls"
+    },
+    {
+      "id": "ph-wine-barrel-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "wine_barrel_01",
+      "group": "storage",
+      "note": "wine barrel"
+    },
+    {
+      "id": "ph-wooden-barrels-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "wooden_barrels_01",
+      "group": "storage",
+      "note": "wooden barrels"
+    },
+    {
+      "id": "ph-barrel-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "Barrel_01",
+      "group": "storage",
+      "note": "barrel"
+    },
+    {
+      "id": "ph-barrel-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "Barrel_02",
+      "group": "storage",
+      "note": "barrel"
+    },
+    {
+      "id": "ph-barrel-03",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "barrel_03",
+      "group": "storage",
+      "note": "barrel"
+    },
+    {
+      "id": "ph-wooden-crate-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "wooden_crate_01",
+      "group": "storage",
+      "note": "wooden crate"
+    },
+    {
+      "id": "ph-wooden-crate-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "wooden_crate_02",
+      "group": "storage",
+      "note": "wooden crate"
+    },
+    {
+      "id": "ph-treasure-chest",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-containers-and-storage",
+      "asset": "treasure_chest",
+      "group": "storage",
+      "note": "treasure chest"
+    },
+    {
+      "id": "ph-coast-rocks-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature",
+      "asset": "coast_rocks_01",
+      "group": "rock",
+      "note": "coast rock for outcrops"
+    },
+    {
+      "id": "ph-coast-rocks-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature",
+      "asset": "coast_rocks_02",
+      "group": "rock",
+      "note": "coast rock for outcrops"
+    },
+    {
+      "id": "ph-coast-rocks-03",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature",
+      "asset": "coast_rocks_03",
+      "group": "rock",
+      "note": "coast rock for outcrops"
+    },
+    {
+      "id": "ph-coast-land-rocks-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature",
+      "asset": "coast_land_rocks_02",
+      "group": "rock",
+      "note": "coast land rock"
+    },
+    {
+      "id": "ph-coast-land-rocks-03",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature",
+      "asset": "coast_land_rocks_03",
+      "group": "rock",
+      "note": "coast land rock"
+    },
+    {
+      "id": "ph-coast-land-rocks-04",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature",
+      "asset": "coast_land_rocks_04",
+      "group": "rock",
+      "note": "coast land rock"
+    },
+    {
+      "id": "ph-rock-face-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_face_01",
+      "group": "rock",
+      "note": "rock face for cliffs and tower bases"
+    },
+    {
+      "id": "ph-rock-face-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_face_02",
+      "group": "rock",
+      "note": "rock face for cliffs and tower bases"
+    },
+    {
+      "id": "ph-rock-moss-set-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_moss_set_01",
+      "group": "rock",
+      "note": "mossy rock set"
+    },
+    {
+      "id": "ph-rock-moss-set-02",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_moss_set_02",
+      "group": "rock",
+      "note": "mossy rock set"
+    },
+    {
+      "id": "ph-rock-07",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_07",
+      "group": "rock",
+      "note": "rock"
+    },
+    {
+      "id": "ph-rock-09",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "rock_09",
+      "group": "rock",
+      "note": "rock"
+    },
+    {
+      "id": "ph-stone-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-nature-5",
+      "asset": "stone_01",
+      "group": "rock",
+      "note": "stone"
+    },
+    {
+      "id": "ph-gothiccabinet-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-furniture",
+      "asset": "GothicCabinet_01",
+      "group": "academy",
+      "note": "gothic cabinet for study and archive"
+    },
+    {
+      "id": "ph-gothiccommode-01",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-furniture",
+      "asset": "GothicCommode_01",
+      "group": "academy",
+      "note": "gothic commode for study and archive"
+    },
+    {
+      "id": "ph-wooden-bookshelf-worn",
+      "kit": "polyhaven",
+      "repo": "polyhaven-models-furniture",
+      "asset": "wooden_bookshelf_worn",
+      "group": "academy",
+      "note": "worn wooden bookshelf"
+    }
+  ]
+}

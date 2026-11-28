@@ -1,0 +1,306 @@
+[
+ {
+  "name": "Antique estoc",
+  "file": "web/assets/bulk-arms/ph-antique-estoc.glb",
+  "category": "sword",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/antique_estoc",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/antique_estoc",
+  "tris": 8246,
+  "size_m": [
+   0.372,
+   1.492,
+   0.149
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Antique katana 01",
+  "file": "web/assets/bulk-arms/ph-antique-katana.glb",
+  "category": "sword",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/antique_katana_01",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/antique_katana_01",
+  "tris": 6670,
+  "size_m": [
+   0.093,
+   1.003,
+   0.093
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Kite shield",
+  "file": "web/assets/bulk-arms/ph-kite-shield.glb",
+  "category": "shield",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/kite_shield",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/kite_shield",
+  "tris": 10306,
+  "size_m": [
+   0.543,
+   1.394,
+   0.135
+  ],
+  "textures": 6,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Ornate medieval dagger",
+  "file": "web/assets/bulk-arms/ph-ornate-dagger.glb",
+  "category": "dagger",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/ornate_medieval_dagger",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/ornate_medieval_dagger",
+  "tris": 6290,
+  "size_m": [
+   0.12,
+   0.349,
+   0.025
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Ornate medieval mace",
+  "file": "web/assets/bulk-arms/ph-ornate-mace.glb",
+  "category": "mace",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/ornate_medieval_mace",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/ornate_medieval_mace",
+  "tris": 14762,
+  "size_m": [
+   0.095,
+   0.63,
+   0.102
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Ornate war hammer",
+  "file": "web/assets/bulk-arms/ph-ornate-war-hammer.glb",
+  "category": "hammer",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/ornate_war_hammer",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/ornate_war_hammer",
+  "tris": 5192,
+  "size_m": [
+   0.144,
+   0.711,
+   0.035
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Wooden handle saber",
+  "file": "web/assets/bulk-arms/ph-wooden-handle-sabre.glb",
+  "category": "sabre",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wooden_handle_saber",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/wooden_handle_saber",
+  "tris": 4031,
+  "size_m": [
+   0.026,
+   0.935,
+   0.123
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Machete",
+  "file": "web/assets/bulk-arms/ph-machete.glb",
+  "category": "blade",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/machete",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/machete",
+  "tris": 3032,
+  "size_m": [
+   0.044,
+   0.755,
+   0.061
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Hatchet",
+  "file": "web/assets/bulk-arms/ph-hatchet.glb",
+  "category": "axe",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/hatchet",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-tools-and-equipment/tree/main/hatchet",
+  "tris": 5250,
+  "size_m": [
+   0.026,
+   0.289,
+   0.104
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Wooden axe",
+  "file": "web/assets/bulk-arms/ph-wooden-axe.glb",
+  "category": "axe",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wooden_axe",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-tools-and-equipment/tree/main/wooden_axe",
+  "tris": 3348,
+  "size_m": [
+   0.047,
+   0.63,
+   0.214
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Wooden axe 02",
+  "file": "web/assets/bulk-arms/ph-wooden-axe-02.glb",
+  "category": "axe",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wooden_axe_02",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-tools-and-equipment/tree/main/wooden_axe_02",
+  "tris": 2218,
+  "size_m": [
+   0.051,
+   0.704,
+   0.226
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Wooden axe 03",
+  "file": "web/assets/bulk-arms/ph-wooden-axe-03.glb",
+  "category": "axe",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/wooden_axe_03",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-tools-and-equipment/tree/main/wooden_axe_03",
+  "tris": 3886,
+  "size_m": [
+   0.05,
+   0.632,
+   0.158
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Bolt-action rifle 7.62",
+  "file": "web/assets/bulk-arms/ph-bolt-action-rifle.glb",
+  "category": "rifle",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/bolt_action_rifle_7_62",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/bolt_action_rifle_7_62",
+  "tris": 19985,
+  "size_m": [
+   1.231,
+   0.205,
+   0.067
+  ],
+  "textures": 6,
+  "scale_note": "source already metres",
+  "optional": true
+ },
+ {
+  "name": "Service pistol",
+  "file": "web/assets/bulk-arms/ph-service-pistol.glb",
+  "category": "pistol",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/service_pistol",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/service_pistol",
+  "tris": 25064,
+  "size_m": [
+   0.302,
+   0.281,
+   0.032
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": true
+ },
+ {
+  "name": "Cannon",
+  "file": "web/assets/bulk-arms/ph-cannon.glb",
+  "category": "cannon",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/cannon_01",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/cannon_01",
+  "tris": 41444,
+  "size_m": [
+   1.233,
+   0.776,
+   2.299
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": false
+ },
+ {
+  "name": "Stick grenade",
+  "file": "web/assets/bulk-arms/ph-stick-grenade.glb",
+  "category": "grenade",
+  "style": "REALISTIC",
+  "licence": "CC0 1.0",
+  "author": "Poly Haven",
+  "source_url": "https://polyhaven.com/a/stick_grenade",
+  "mirror_url": "https://github.com/zuujis-cc0/polyhaven-models-weapons/tree/main/stick_grenade",
+  "tris": 4612,
+  "size_m": [
+   0.081,
+   0.379,
+   0.081
+  ],
+  "textures": 3,
+  "scale_note": "source already metres",
+  "optional": true
+ }
+]

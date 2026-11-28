@@ -1,0 +1,327 @@
+[
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "antique_ceramic_vase_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "brass_vase_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "brass_vase_02",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "brass_vase_03",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "brass_vase_04",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "bronze_ray_statue",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "bronze_shark_statue",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "bronze_whale_statue",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "bull_head",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "carved_wooden_elephant",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "ceramic_vase_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "ceramic_vase_02",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "ceramic_vase_03",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "ceramic_vase_04",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "concrete_cat_statue",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "fancy_picture_frame_02",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "garden_gnome",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "gothic_statue",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "hanging_picture_frame_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "hanging_picture_frame_02",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "hanging_picture_frame_03",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "horse_head",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "horse_statue_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "lion_head",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "marble_bust_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "standing_picture_frame_01",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "standing_picture_frame_02",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "vintage_telephone_wall_clock",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-decor-and-art",
+"asset": "wall_clock",
+"category": "decor-and-art"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "Barrel_01",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "Barrel_02",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "barrel_03",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "wooden_barrels_01",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "wine_barrel_01",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "wooden_crate_01",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "wooden_crate_02",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "wooden_military_crate",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-apparel-and-personal-items",
+"asset": "pocket_watch",
+"category": "apparel-and-personal-items"
+},
+{
+"repo": "polyhaven-models-leisure",
+"asset": "sungka_board",
+"category": "leisure"
+},
+{
+"repo": "polyhaven-models-leisure",
+"asset": "sungka_board_02",
+"category": "leisure"
+},
+{
+"repo": "polyhaven-models-leisure",
+"asset": "rubber_duck_toy",
+"category": "leisure"
+},
+{
+"repo": "polyhaven-models-office-and-stationery",
+"asset": "standing_chalkboard_01",
+"category": "office-and-stationery"
+},
+{
+"repo": "polyhaven-models-office-and-stationery",
+"asset": "stationery_supplies",
+"category": "office-and-stationery"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "mantel_clock_01",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "vintage_grandfather_clock_01",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "alarm_clock_01",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "vintage_microscope",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "vintage_binocular",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "bunsen_burner",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "dutch_ship_large_01",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "dutch_ship_large_02",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "dutch_ship_medium",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "ship_pinnace",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "lifebuoy",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "ocean_buoy",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-vehicles-and-transport",
+"asset": "lateral_sea_marker",
+"category": "vehicles-and-transport"
+},
+{
+"repo": "polyhaven-models-architecture",
+"asset": "gate_latch_01",
+"category": "architecture"
+},
+{
+"repo": "polyhaven-models-lighting",
+"asset": "lantern_chandelier_01",
+"category": "lighting"
+},
+{
+"repo": "polyhaven-models-lighting",
+"asset": "chinese_chandelier",
+"category": "lighting"
+},
+{
+"repo": "polyhaven-models-containers-and-storage",
+"asset": "old_military_crate",
+"category": "containers-and-storage"
+},
+{
+"repo": "polyhaven-models-apparel-and-personal-items",
+"asset": "cigarette_case",
+"category": "apparel-and-personal-items"
+},
+{
+"repo": "polyhaven-models-apparel-and-personal-items",
+"asset": "vintage_lighter",
+"category": "apparel-and-personal-items"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "vintage_spacecraft_instrument",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-electronics-and-appliances",
+"asset": "industrial_microscope",
+"category": "electronics-and-appliances"
+},
+{
+"repo": "polyhaven-models-leisure",
+"asset": "dartboard",
+"category": "leisure"
+}
+]
