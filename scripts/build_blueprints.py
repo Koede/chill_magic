@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Top-down blueprints of the tower bedroom as it is built in web/bedroom/playable.html
 (blueprints rev B: radius 2.25 m, deep bed alcove, study bay, walk-in closet, Sea Bay oriel,
-stove inglenook, tavern nook, flat wall stretch, blue door, trapdoor, tea table on the rug).
+stove inglenook, tavern nook, flat wall stretch, tea table on the rug), plus the bubble den with its skylight
+and the blue door. There is no trapdoor and no attic.
 Writes docs/blueprints/bedroom_blueprints.html: the base plan plus 13 variants (14 in all).
 Plan angles: 0 = right, 90 = near wall (down), -90 = far wall (up), like OPEN{} in the game.
 Run: python3 scripts/build_blueprints.py"""
@@ -54,29 +55,28 @@ def content(kind, a):
     return ""
 
 BASE = dict(bed="bed", desk="study", fire="stove", cup="closet", nook="tavern",
-            tea=True, rug=(0, 0), trap=(.95, 1.3), trap_open=False, bed_out=False,
-            chairs=[(-1.2, 1.2)], seat="SEA BAY SEAT", cushions=False, desk_out=False, ladder=False,
+            tea=True, rug=(-.9, 0), trap=None, trap_open=False, bed_out=False,
+            chairs=[(-1.3, -.9), (-1.3, .9)], seat="SEA BAY SEAT", cushions=True, desk_out=False, ladder=False,
             title="", note="")
 
 def v(title, note, **o):
     d = dict(BASE); d.update(o); d["title"], d["note"] = title, note; return d
 
 VARIANTS = [
-    v("Base plan", "The room as built: bed in its deep alcove, study bay east, stove inglenook west, walk-in closet south, tavern nook south-west, Sea Bay window seat, tea table on the rug."),
-    v("Arrive", "Game mode Arrive: the trapdoor is open, the tea table is down.", tea=False, trap_open=True),
-    v("Sleep", "Game mode Sleep: the bed rolls out of its alcove into the room, skylight open.", bed_out=True, tea=False, rug=(0, 0)),
+    v("Main plan", "The chosen layout (was 11): tea set and rug by the stove with Juniper at the table, two chairs on the hearth side, bed in its deep alcove, study bay east, walk-in closet south, tavern nook, Sea Bay seat, and the bubble den with its skylight. No trapdoor: you come and go by the blue door in the den."),
+    v("Arrive", "Arriving: you step in through the blue door and up the three steps from the den; the tea table is down.", tea=False),
+    v("Sleep", "Game mode Sleep: the bed rolls out of its alcove into the room, skylight open.", bed_out=True, tea=False, chairs=[(-1.3, .9)]),
     v("Read", "Game mode Read: the desk folds down, the rolling ladder hooks on the gallery rail, lamps lowered.", desk_out=True, ladder=True, tea=False),
-    v("Tea", "Game mode Tea: the tea table rises with cushions around it, shutters closed.", cushions=True),
+    v("Tea in the middle", "The old arrangement: tea table and rug in the very middle under the big skylight, one chair by the Sea Bay.", rug=(0, 0), chairs=[(-1.2, 1.2)]),
     v("Study and tavern swap", "Study moves into the south-west alcove, tavern table into the east bay.", desk="tavern", nook="study"),
     v("Closet and nook swap", "Walk-in closet takes the south-west alcove; the south alcove becomes a reading nest.", cup="nest", nook="closet"),
     v("Reading nest", "East bay becomes a reading nest with cushions and books; the study goes to the south alcove.", desk="nest", cup="study"),
-    v("Music corner", "The tavern nook becomes a music corner with a lute stand.", nook="music", chairs=[(-1.2, 1.2), (1.1, -.9)]),
-    v("Trapdoor by the window", "Trapdoor moved across the room, near the Sea Bay.", trap=(-.95, 1.3), chairs=[(1.3, 1.0)]),
-    v("Rug by the stove", "Tea set and rug slide toward the stove; two chairs on the hearth side.", rug=(-.9, 0), cushions=True, chairs=[(-1.3, -.9), (-1.3, .9)]),
+    v("Music corner", "The tavern nook becomes a music corner with a lute stand.", nook="music"),
+    v("Chairs by the den", "The two chairs turn to face the bubble den steps, for watching the rain through its skylight.", chairs=[(.9, .55), (.35, 1.2)]),
+    v("Tea by the Sea Bay", "Tea set and rug slide toward the Sea Bay window seat.", rug=(-.75, .75), chairs=[(-1.4, -.6), (.3, -1.2)]),
     v("Open floor", "Tea table down, no chairs: the whole circle clear for walking.", tea=False, chairs=[]),
-    v("Window seat reading", "Rocking chair pulled up to the Sea Bay seat, tea table off to one side.", chairs=[(-.9, 1.5)], rug=(.7, -.6), cushions=True),
-    v("Full house", "Everything out at once: bed, desk, ladder, tea and cushions. A stress test of the floor.", bed_out=True, desk_out=True, ladder=True, cushions=True, trap_open=True,
-      chairs=[(-1.2, 1.2), (1.2, -1.0)]),
+    v("Window seat reading", "A rocking chair pulled up to the Sea Bay seat, tea table off to one side.", chairs=[(-.9, 1.5)], rug=(.5, -.7)),
+    v("Full house", "Everything out at once: bed, desk, ladder, tea and cushions. A stress test of the floor.", bed_out=True, desk_out=True, ladder=True, rug=(-.9, .6), chairs=[(-1.5, -.6)]),
 ]
 
 # Second main area ideas: an annex room joined to the round room. Each entry:
@@ -144,7 +144,6 @@ def draw_annex(a):
     for a_, k in (("bed","bed"),("desk","study"),("fire","stove"),("cup","closet"),("nook","tavern")):
         o.append(local(ALC[a_][0], content(k, a_)))
     o.append(circ(0, 0, .95, "rug")); o.append(circ(0, 0, .33, "furn", "TEA"))
-    o.append(rect(.6, 1.3, .95, 1.65, "trap", "TRAPDOOR", 5))
     its = "".join(rect(x0, x1, y0, y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items) if w == 0 else "".join(rect(cx+x0, cx+x1, cy+y0, cy+y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items)
     o.append(f'<g transform="translate({cx*S:.1f} {cy*S:.1f}) rotate(0)">{its}</g>' if w == 0 else its)
     o.append('</g></svg>')
@@ -213,6 +212,7 @@ def draw(c):
     o.append(local(dth, st))
     o.append(f'<g transform="translate({dx*S:.1f} {dy*S:.1f})">' + rect(-.3, .3, -.3, .3, "furn", "DEN TABLE", 4) + circ(-.15, .75, .2, "furn") + circ(.75, -.15, .2, "furn") + circ(.55, .55, .2, "furn")
              + f'<g transform="rotate({dth})">' + rect(dr-.02, dr+WALL, -DOOR[1], DOOR[1], "door", "BLUE DOOR", 4) + '</g></g>')
+    o.append(circ(dx, dy, .55, "sky") + f'<text class="lbl" x="{dx*S:.1f}" y="{(dy+.48)*S:.1f}" text-anchor="middle" style="font-size:4.5px;fill:#9fd0ff">SKYLIGHT OVER</text>')
     o.append(f'<text class="lbl" x="{(dx+.1)*S:.1f}" y="{(dy-.55)*S:.1f}" text-anchor="middle" style="font-size:5px">BUBBLE DEN -0.4 m</text>')
     # flat wall stretch and its little window, th = -40
     o.append(local(-40, rect(R-.02, R+WALL, -.7, .7, "flat") + rect(R-.02, R+WALL, -.25, .25, "door")))
@@ -227,8 +227,10 @@ def draw(c):
     o.append(circ(rx, ry, .95, "rug"))
     if c["tea"]:
         o.append(circ(rx, ry, .33, "furn", "TEA"))
+        jx, jy = rx + .76*math.cos(math.radians(205)), ry + .76*math.sin(math.radians(205))   # Juniper kneels at the tea table
+        o.append(circ(jx, jy, .2, "person") + f'<text class="lbl" x="{jx*S:.1f}" y="{jy*S+2:.1f}" text-anchor="middle" style="font-size:4.5px;fill:#0d2a4a;font-weight:bold">JUNIPER</text>')
         if c["cushions"]:
-            for a in (85, 205, 325):
+            for a in (85, 325):
                 o.append(circ(rx + .74*math.cos(math.radians(a)), ry + .74*math.sin(math.radians(a)), .22, "furn"))
     if c["bed_out"]:
         o.append(f'<g transform="translate(0 {-1.15*S}) rotate(0)">' + rect(-.75, .75, -1.0, 1.0, "bedc", "BED (rolled out)") + '</g>')
@@ -237,8 +239,9 @@ def draw(c):
     if c["ladder"]:
         o.append(f'<path d="M{(R-.25)*S*math.cos(math.radians(160)):.1f} {(R-.25)*S*math.sin(math.radians(160)):.1f} L{(R-.25)*S*math.cos(math.radians(120)):.1f} {(R-.25)*S*math.sin(math.radians(120)):.1f}" class="ink" stroke-dasharray="3 2"/>')
     # trapdoor
-    tx, ty = c["trap"]; a = .35
-    o.append(rect(tx-a, tx+a, ty-a, ty+a, "trap" if not c["trap_open"] else "trapopen", "TRAPDOOR" if not c["trap_open"] else "OPEN", 5))
+    if c["trap"]:
+      tx, ty = c["trap"]; a = .35
+      o.append(rect(tx-a, tx+a, ty-a, ty+a, "trap" if not c["trap_open"] else "trapopen", "TRAPDOOR" if not c["trap_open"] else "OPEN", 5))
     for (cx, cy) in c["chairs"]:
         o.append(circ(cx, cy, .3, "furn", "CHAIR"))
     # north arrow (far wall = bed side is "up"), dimension, scale bar
@@ -265,9 +268,9 @@ figcaption{{min-height:4.6em;margin-bottom:6px}} svg{{width:100%;height:auto;dis
 .furn{{fill:var(--fill);stroke:var(--ink);stroke-width:1.2}} .iron{{fill:#2a2a3a;stroke:var(--ink);stroke-width:1.2}}
 .bedc{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.8}} .door{{fill:var(--hi);stroke:var(--ink)}} .flat{{fill:none;stroke:var(--ink);stroke-width:3}}
 .trap{{fill:none;stroke:var(--hi);stroke-width:1.2;stroke-dasharray:5 3}} .trapopen{{fill:#06162b;stroke:var(--hi);stroke-width:1.5}}
-.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .secretdoor{{fill:none;stroke:#ff9fb0;stroke-width:1.5;stroke-dasharray:3 2}} .void{{fill:#081a33;stroke:none}} .rail{{fill:none;stroke:var(--hi);stroke-width:1.2}} .books{{fill:none;stroke:#c79a3e;stroke-width:5;opacity:.7}} .low{{fill:#0a2a4d;stroke:none}} .wallline2{{fill:none;stroke:var(--ink);stroke-width:2}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
+.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .secretdoor{{fill:none;stroke:#ff9fb0;stroke-width:1.5;stroke-dasharray:3 2}} .void{{fill:#081a33;stroke:none}} .rail{{fill:none;stroke:var(--hi);stroke-width:1.2}} .books{{fill:none;stroke:#c79a3e;stroke-width:5;opacity:.7}} .low{{fill:#0a2a4d;stroke:none}} .wallline2{{fill:none;stroke:var(--ink);stroke-width:2}} .person{{fill:#ffb3c7;stroke:var(--ink);stroke-width:1}} .sky{{fill:none;stroke:#9fd0ff;stroke-width:1.2;stroke-dasharray:1 3}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
 </style><h1>The bedroom, top-down blueprint</h1>
-<p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. The bubble den (a smaller round room overlapping the bottom right, open to the room, three steps down) is now part of every plan, with the blue door in its outer wall. Plan 01 is the base; 02 to 05 are the game's four modes; 06 to 14 move furniture between alcoves and around the floor. Generated by <code>scripts/build_blueprints.py</code>.</p>
+<p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. The bubble den (a smaller round room overlapping the bottom right, open to the room, three steps down) is part of every plan, with a skylight over it and the blue door in its outer wall. Juniper sits at the tea setup. Plan 01 is the main plan; 02 to 14 are variants of it. There is no trapdoor and no attic. Generated by <code>scripts/build_blueprints.py</code>.</p>
 <main>{cards}</main><h2>Second main area: annex ideas</h2><p>Six ideas for a small second main area joined to the round room through a new doorway. Yellow-outlined pieces are new; the round room is the base plan.</p><main>{annex}</main><h2>Other levels</h2><p>The second floor has its own plan page: <a href="second_floor_plan.html">second floor (gallery)</a>. There is no attic.</p></html>'''
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write(html); print("wrote", os.path.normpath(OUT))
