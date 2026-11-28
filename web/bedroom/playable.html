@@ -2830,15 +2830,15 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   COZY.frame = (dt, t) => { const P = PART, day = Math.max(S.gold, S.dawn), night = 1 - .75 * day; let lit = 0; for (const c of candles) lit += c.level;
     // the scene buttons speak for the new parts too
     if (S.scene !== COZY.scene) { COZY.scene = S.scene; if (S.scene) { P.seat.on = S.scene === 'Read'; P.tray.on = S.scene === 'Sleep'; P.box.on = false; } }
-    for (const k of ['seat', 'box', 'tray']) { const p = P[k], on = k === 'tray' ? p.on && P.bed.on && P.bed.t > .9 : p.on; p.t = clamp(p.t + (on ? dt / COZY.dur[k] : -dt / (k === 'tray' ? .8 : COZY.dur[k])), 0, 1); p.e = sm(p.t); }
+    for (const k of ['seat', 'box', 'tray']) { const p = P[k], on = k === 'tray' ? p.on && PART.bed.on && PART.bed.t > .9 : p.on; p.t = clamp(p.t + (on ? dt / COZY.dur[k] : -dt / (k === 'tray' ? .8 : COZY.dur[k])), 0, 1); p.e = sm(p.t); }
 
     // a draught, now and then: every flame in the room dips and leans together, the bulbs swing wider, the dust is pushed along
-    COZY.nextGust -= dt; if (COZY.nextGust < 0) { const storm = S.rain === 2; COZY.nextGust = storm ? rr(6, 16) : rr(18, 44); COZY.gt = 0; COZY.gk = (storm ? rr(.7, 1) : rr(.3, .6)) * (P.shut.e > .5 && P.sky.e < .5 ? .5 : 1); if (storm && S.started) rec('weather/window_rattle_gust', { volume: .2 }); }
+    COZY.nextGust -= dt; if (COZY.nextGust < 0) { const storm = S.rain === 2; COZY.nextGust = storm ? rr(6, 16) : rr(18, 44); COZY.gt = 0; COZY.gk = (storm ? rr(.7, 1) : rr(.3, .6)) * (PART.shut.e > .5 && PART.sky.e < .5 ? .5 : 1); if (storm && S.started) rec('weather/window_rattle_gust', { volume: .2 }); }
     COZY.gt += dt; const gq = COZY.gt / .4, e = COZY.gust = gq < 12 ? COZY.gk * gq * Math.exp(1 - gq) : 0, k = 1 - .2 * e + .025 * Math.sin(t * .9);
     for (const c of candles) { c.light.intensity *= k; c.flame.position.x = c.pos.x - .006 * e; c.flame.position.z = c.pos.z - .006 * e; c.flame.scale.y *= 1 - .22 * e; }
     for (let i = 0; i < lanterns.length; i++) { const L = lanterns[i]; L.l.intensity *= k; L.g.rotation.x = Math.sin(t * .7 + i * 1.3) * (.008 + .035 * e); }
     fireLight.intensity *= 1 - .08 * e;
-    amb.color.r *= 1.06; amb.color.b *= .9; warmAmb.intensity = warmAmb.intensity * 1.3 + .012; hemi.intensity = (.025 + .01 * lit + .07 * S.fire + .03 * P.lamps.e) * (1 - .5 * day);
+    amb.color.r *= 1.06; amb.color.b *= .9; warmAmb.intensity = warmAmb.intensity * 1.3 + .012; hemi.intensity = (.025 + .01 * lit + .07 * S.fire + .03 * PART.lamps.e) * (1 - .5 * day);
 
     // the string of lights
     if (strIM && strPts) { const pa = strPts.geometry.attributes.position, n = stringU.n, amp = .003 + .012 * e;
@@ -2855,7 +2855,7 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
     // steam
     COZY.boil = ease(COZY.boil, S.fire > .5 ? 1 : 0, S.fire > .5 ? .08 : .25, dt); if (S.fire < .2) COZY.sang = false;
     if (COZY.boil > .92 && !COZY.sang) { COZY.sang = true; if (S.started) rec('tea/kettle_boil_whistle', { volume: .12 }); }
-    const teaOn = sm((P.tea.t - .9) / .1), trayOn = seg(P.tray.t, .9, 1), lum = clamp(.16 + .5 * S.fire + .1 * lit + .5 * day + .25 * P.lamps.e * night, 0, 1);
+    const teaOn = sm((PART.tea.t - .9) / .1), trayOn = seg(P.tray.t, .9, 1), lum = clamp(.16 + .5 * S.fire + .1 * lit + .5 * day + .25 * PART.lamps.e * night, 0, 1);
     for (const s of steam) s.s.visible = false;      // the three plain puffs that were here before give way to these
     for (const w of wisps) { const on = w.k === 'kettle' ? COZY.boil : w.k === 'tea' ? teaOn : trayOn; if (on < .01) { w.s.visible = false; continue; }
       const ph = (t * w.rate * w.sp + w.ph) % 1, u = Math.pow(ph, .8); w.s.visible = true;
@@ -3286,34 +3286,34 @@ function parts(dt, t) {
   PART.bed.t = 0; PART.bed.e = 0;      // the bed stays tucked in its alcove, permanently
   const P = PART, night = 1 - .75 * Math.max(S.gold, S.dawn);
   // furniture that arrives where somebody is standing eases them aside: you, and whichever of them is on her feet with nothing to do
-  if (S.mode === 'walk' && !CO.busy && !CO.cam) { const mv = p => p.t > 0 && p.t < 1; if (mv(P.tea) || mv(P.trap) || mv(P.desk) || mv(P.seat)) { v3.copy(pos); collide(v3); pos.x = ease(pos.x, v3.x, 9, dt); pos.z = ease(pos.z, v3.z, 9, dt); } }
+  if (S.mode === 'walk' && !CO.busy && !CO.cam) { const mv = p => p.t > 0 && p.t < 1; if (mv(PART.tea) || mv(PART.trap) || mv(PART.desk) || mv(P.seat)) { v3.copy(pos); collide(v3); pos.x = ease(pos.x, v3.x, 9, dt); pos.z = ease(pos.z, v3.z, 9, dt); } }
   if (!CO.busy) for (const g of FOLK) if (g.free && g.state === 'stand' && g.bl >= 1 && g.mind && !g.mind.goal) { const p = g.st.pos, out = (c, r) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < r) { const a = d > .01 ? Math.atan2(dz, dx) : Math.atan2(pos.z - c.z, pos.x - c.x) + 2.2; p.x = ease(p.x, c.x + Math.cos(a) * r, 5, dt); p.z = ease(p.z, c.z + Math.sin(a) * r, 5, dt); } };
-    if (P.tea.t > .1) out(TEAW, .62); if (P.trap.t > .1) out(TRAPW, .5); if (P.bed.t > .05 && p.z > BED.z0 - .2 && p.z < BED.z1 + .2) { const edge = BED.x1 + bedRig.position.x + .3; if (p.x < edge) p.x = ease(p.x, edge, 6, dt); } }
-  trapLid.rotation.x = -1.9 * P.trap.e; trapLight.intensity = 26 * P.trap.e * (.92 + .08 * Math.sin(t * 6.3)); trapGlow.material.opacity = P.trap.e;
-  bedRig.position.x = bedReady ? -BEDSLIDE * (1 - P.bed.e) : 0;
+    if (PART.tea.t > .1) out(TEAW, .62); if (PART.trap.t > .1) out(TRAPW, .5); if (PART.bed.t > .05 && p.z > BED.z0 - .2 && p.z < BED.z1 + .2) { const edge = BED.x1 + bedRig.position.x + .3; if (p.x < edge) p.x = ease(p.x, edge, 6, dt); } }
+  trapLid.rotation.x = -1.9 * PART.trap.e; trapLight.intensity = 26 * PART.trap.e * (.92 + .08 * Math.sin(t * 6.3)); trapGlow.material.opacity = PART.trap.e;
+  bedRig.position.x = bedReady ? -BEDSLIDE * (1 - PART.bed.e) : 0;
   bedThing.pos.set(BED.x1 - .8 + bedRig.position.x, .6, 1.2); bedFoot.pos.set(BED.x1 + bedRig.position.x, .3, 1.2);
-  deskFlap.rotation.x = Math.PI / 2 * (1 - P.desk.e);
-  const la = lerp(66, 112, P.ladder.e) * DEG; ladderRig.rotation.y = -la; ladderThing.pos.copy(W3(1.2 * Math.cos(la), 1.25, 1.2 * Math.sin(la)));
-  teaTable.position.y = -.3775 * (1 - P.tea.e) - .002; const ts = sm((P.tea.t - .72) / .28); teaSet.visible = ts > .01; teaSet.scale.setScalar(Math.max(ts, .01));
-  for (const d of cupDoors) d.g.rotation.y = -d.s * 1.4 * sm(P.tea.t * 2.6);
-  for (const c of cushions) { const u = sm((P.tea.t - .12 - c.i * .09) / .55), a = c.from, b = c.to; c.m.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + .5 * Math.sin(Math.PI * u) * (1 - .4 * u), lerp(a[2], b[2], u));
+  deskFlap.rotation.x = Math.PI / 2 * (1 - PART.desk.e);
+  const la = lerp(66, 112, PART.ladder.e) * DEG; ladderRig.rotation.y = -la; ladderThing.pos.copy(W3(1.2 * Math.cos(la), 1.25, 1.2 * Math.sin(la)));
+  teaTable.position.y = -.3775 * (1 - PART.tea.e) - .002; const ts = sm((PART.tea.t - .72) / .28); teaSet.visible = ts > .01; teaSet.scale.setScalar(Math.max(ts, .01));
+  for (const d of cupDoors) d.g.rotation.y = -d.s * 1.4 * sm(PART.tea.t * 2.6);
+  for (const c of cushions) { const u = sm((PART.tea.t - .12 - c.i * .09) / .55), a = c.from, b = c.to; c.m.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + .5 * Math.sin(Math.PI * u) * (1 - .4 * u), lerp(a[2], b[2], u));
     c.m.rotation.set(u * (1 - u) * 5, c.i * 1.3 * u, 0); c.m.scale.set(lerp(.78, 1, u), .3, lerp(.78, 1, u)); }
-  for (const [i, L] of lanterns.entries()) { const y = lerp(L.up, L.down, P.lamps.e), fl = .9 + .06 * Math.sin(t * 7.1 + i * 2) + .04 * Math.sin(t * 13.7 + i);
-    L.g.position.y = y; L.g.rotation.z = Math.sin(t * .8 + i * 2.1) * .012 * (1 + 2 * P.lamps.e * (1 - P.lamps.e) * 4); L.chain.scale.y = Math.max(.05, L.top - y - .17);
-    L.l.intensity = (.65 + 2.6 * P.lamps.e) * fl * night * (1 - .8 * CO.dim); L.gl.scale.setScalar(.5 * fl); L.glass.color.setRGB(1.5 * fl, .78 * fl, .26 * fl); if (L.lamp) L.lamp.emissiveIntensity = 1.4 * fl; }
-  for (const [i, s] of ROOFSL.entries()) { const u = sm(clamp((P.sky.t - i * .045) / .505, 0, 1)), flow = clamp(u * 4, 0, 1) * (1 - clamp((u - .72) * 3.6, 0, 1));      // one slice after another lifts away on its rim hinge, up and over, and hangs down outside the wall
+  for (const [i, L] of lanterns.entries()) { const y = lerp(L.up, L.down, PART.lamps.e), fl = .9 + .06 * Math.sin(t * 7.1 + i * 2) + .04 * Math.sin(t * 13.7 + i);
+    L.g.position.y = y; L.g.rotation.z = Math.sin(t * .8 + i * 2.1) * .012 * (1 + 2 * PART.lamps.e * (1 - PART.lamps.e) * 4); L.chain.scale.y = Math.max(.05, L.top - y - .17);
+    L.l.intensity = (.65 + 2.6 * PART.lamps.e) * fl * night * (1 - .8 * CO.dim); L.gl.scale.setScalar(.5 * fl); L.glass.color.setRGB(1.5 * fl, .78 * fl, .26 * fl); if (L.lamp) L.lamp.emissiveIntensity = 1.4 * fl; }
+  for (const [i, s] of ROOFSL.entries()) { const u = sm(clamp((PART.sky.t - i * .045) / .505, 0, 1)), flow = clamp(u * 4, 0, 1) * (1 - clamp((u - .72) * 3.6, 0, 1));      // one slice after another lifts away on its rim hinge, up and over, and hangs down outside the wall
     s.g.rotation.z = -2.55 * u; s.g.visible = u < .985; s.dr.visible = s.g.visible && flow > .02;
     if (s.dr.visible) { const a = s.dr.geometry.attributes.position; for (let k = 0; k < s.base.length; k++) { const b = s.base[k], f = (t * b[2] * .55 + b[1]) % 1, sv = 1 - f * 1.22, rr_ = RAD - (RAD - SKY_R) * sv, dl = b[0] * s.hw * .85;
         a.setXYZ(k, rr_ * Math.cos(dl) - s.hx, CONE_H * sv + .01, rr_ * Math.sin(dl)); } a.needsUpdate = true; } }
-  DROP.mat.opacity = .85 * (.3 + .7 * Math.min(1, S.rainLevel * 1.6)) * (P.sky.t > .02 && P.sky.t < 1 ? 1 : P.sky.t >= 1 ? 0 : 0);
-  for (const x of skyGlass) x.visible = P.sky.t < .3; skyLid.visible = P.sky.t < .55;
-  skyLid.rotation.x = 1.25 * P.sky.e; WHEEL.m.rotation.x = WHEEL.m.userData.a.rotation.x = P.sky.e * 9; WHEEL.m.userData.b.rotation.x = Math.PI / 2 + P.sky.e * 9;
-  for (const s of shutters) s.g.rotation.y = -s.s * 2.75 * (1 - P.shut.e);
+  DROP.mat.opacity = .85 * (.3 + .7 * Math.min(1, S.rainLevel * 1.6)) * (PART.sky.t > .02 && PART.sky.t < 1 ? 1 : PART.sky.t >= 1 ? 0 : 0);
+  for (const x of skyGlass) x.visible = PART.sky.t < .3; skyLid.visible = PART.sky.t < .55;
+  skyLid.rotation.x = 1.25 * PART.sky.e; WHEEL.m.rotation.x = WHEEL.m.userData.a.rotation.x = PART.sky.e * 9; WHEEL.m.userData.b.rotation.x = Math.PI / 2 + PART.sky.e * 9;
+  for (const s of shutters) s.g.rotation.y = -s.s * 2.75 * (1 - PART.shut.e);
   const k = night * (.94 + .06 * Math.sin(t * 2.3)) * (1 - .85 * CO.dim); stringU.bulbs.color.setRGB(1 * k + .1, .82 * k + .07, .48 * k + .03); stringU.glow.opacity = .9 * k; for (const l of stringU.lights) l.intensity = .78 * k;
-  for (const s of steam) { const on = s.k === 'fire' ? clamp(S.fire * 1.6 - .5, 0, 1) : sm((P.tea.t - .9) / .1), u = s.s.userData, ph = (t * .28 + u.ph) % 1;
+  for (const s of steam) { const on = s.k === 'fire' ? clamp(S.fire * 1.6 - .5, 0, 1) : sm((PART.tea.t - .9) / .1), u = s.s.userData, ph = (t * .28 + u.ph) % 1;
     s.s.position.set(u.x + Math.sin(ph * 5 + u.ph * 9) * .02, u.y + ph * .3, u.z); s.s.scale.setScalar(.05 + .16 * ph); s.s.material.opacity = on * Math.sin(Math.PI * ph) * .28; s.s.visible = on > .01; }
   // Juniper keeps to the stove, and her cushion carries her to the tea table when it comes up
-  const J = FOLK.find(g => g.name === 'juniper'), ju = sm((P.tea.t - .3) / .7); herCushion.position.set(lerp(SPOT.stove[0], SPOT.tea[0], ju), .08 + .1 * Math.sin(Math.PI * ju), lerp(SPOT.stove[1], SPOT.tea[1], ju));
+  const J = FOLK.find(g => g.name === 'juniper'), ju = sm((PART.tea.t - .3) / .7); herCushion.position.set(lerp(SPOT.stove[0], SPOT.tea[0], ju), .08 + .1 * Math.sin(Math.PI * ju), lerp(SPOT.stove[1], SPOT.tea[1], ju));
   if (J && J.state !== 'lie' && !J.free) J.between('stove', 'tea', ju, .1 * Math.sin(Math.PI * ju));
 }
 function tick(raw, dt) {
@@ -3338,7 +3338,7 @@ function tick(raw, dt) {
   skyLight.intensity = (lerp(lerp(24, 420, g), LENS.live ? 330 : 520, dw) * dim + S.flash * 1600);
   amb.color.setRGB(lerp(lerp(.36, .8, g), .66, dw), lerp(lerp(.45, .55, g), .56, dw), lerp(lerp(.6, .42, g), .64, dw)); amb.intensity = lerp(lerp(.13, .5, g), .85, dw) * dim + S.flash * 1.2;
   M.stars.emissiveIntensity = (1.25 - .55 * r) * (1 - .93 * g) * (1 - .88 * dw) * (1 + .06 * Math.sin(t * 1.7));
-  { const e = P.sky.e, k2 = r * .8; skyDome.visible = e > .01; domeBase.material.opacity = e;
+  { const e = PART.sky.e, k2 = r * .8; skyDome.visible = e > .01; domeBase.material.opacity = e;
     domeBase.material.color.setRGB(lerp(lerp(lerp(.012, .42, g), .78, dw), .22, k2), lerp(lerp(lerp(.02, .6, g), .52, dw), .24, k2), lerp(lerp(lerp(.06, .95, g), .6, dw), .28, k2));
     domeStars.material.opacity = e * (1 - g) * (1 - dw) * (1 - .7 * r); }
   M.stars.color.setRGB(lerp(lerp(.075, .34, g), .46, dw), lerp(lerp(.1, .3, g), .42, dw), lerp(lerp(.23, .5, g), .6, dw));      // pale lavender at dawn
