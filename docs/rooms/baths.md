@@ -75,3 +75,7 @@ None found.
 
 - Design bible: sections 5.10, 4, 8, 9, 10, 11, 14.
 - Artifacts: "Room layout blueprints" (artifact-bbbdb2f2-1795843146-16ed.html) for size, pools and moving parts; "Academy map" (artifact-4d235185-1795836098-05ea.html) for the crawlway.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the closed-and-dusty start, the spring-rune Restore chain and the folding cedar screen. The room currently starts open, so the earlier 'Open conflicts: none' line did not hold. See [bible implementation audit](../bible-implementation-audit.md).

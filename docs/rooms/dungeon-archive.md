@@ -81,3 +81,7 @@ The deepest level under the west wing, where the castle keeps 400 years of schoo
 - Blueprint: "Dungeon Archive" entry in artifact-bbbdb2f2-1795843146-16ed.html.
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: finishing the catalogue to reveal the missing-room map (the catalogue is read-only), Wynn's drift to the fountain and the autumn pumpkin. See [bible implementation audit](../bible-implementation-audit.md).

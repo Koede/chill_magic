@@ -195,3 +195,7 @@ Ground rules for every mini-game:
 1. Add an entry to `data/minigames.json` with the same fields: id, name, rooms, summary, controls (desktop and phone), rules, win, fail, rewards and cozy_note.
 2. Keep fail states soft and rewards within calm, warm and focus.
 3. Add a row to the table above and a section below it.
+
+## Build status (audit 2026-11-28)
+
+None of the 16 minigame ids are used in `web/` yet; `data/minigames.json` is design data only. See [bible implementation audit](bible-implementation-audit.md).

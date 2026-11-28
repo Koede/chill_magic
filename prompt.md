@@ -110,3 +110,7 @@ The creator does not have Unreal Engine installed (November 2026) and asked for 
 - Elenwë's uniform: **forest green**, or black, navy or burgundy?
 - Is a roughly 3–4-year part-time scope acceptable, or should it shrink?
 - Commission music and a voice actor, or use libraries?
+
+## 9. Implementation audit (2026-11-28)
+
+`docs/bible-implementation-audit.md` compares the bible with what is built. Biggest gaps: the typed-text parser, shared time/season/sleep, the 8 lighting states, potion brewing, resident characters in rooms, pronoun choice and ambience-only mode, and six student NPCs written under 18 (creator decision needed). The 80 secrets, 40 quests, recipes, herbarium and star atlas are data only; `web/` does not read them yet. Elenwë vocal sounds and the 40-record gramophone library are not built.

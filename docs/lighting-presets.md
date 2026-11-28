@@ -442,3 +442,7 @@ Factors: window 0.9, candle 0.6, lamp 0.4, fog 1.0.
 - Candle and lamp values are multipliers capped at 1.0, so floating candles and cellar candles stay bright without blowing out.
 - Storm sets `lightning: true`; the engine should flash the window glow roughly every 8 to 20 seconds.
 - Night keeps the sun at intensity 0 and uses the moon only where a room has windows.
+
+## Build status (audit 2026-11-28)
+
+No room page loads `data/lighting-presets.json` yet. It defines nine presets (dawn, morning, golden_hour, dusk, night, drizzle, heavy_rain, storm, snow), which does not match the bible's eight states (midday, moonlight, candle-only, firelight and stormlight have no keys). See [bible implementation audit](bible-implementation-audit.md).

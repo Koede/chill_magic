@@ -78,3 +78,7 @@ None found.
 
 - Design bible: sections 5.9, 4, 8, 9, 10.
 - Artifacts: "Room layout blueprints" (artifact-bbbdb2f2-1795843146-16ed.html) for size, door and moving parts; "Academy map" (artifact-4d235185-1795836098-05ea.html) for level and exit.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: moth sprites, Pip's visits, seasonal candles and the solstice tradition. See [bible implementation audit](../bible-implementation-audit.md).
