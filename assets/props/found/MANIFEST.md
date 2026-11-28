@@ -1,0 +1,18 @@
+# Found props
+
+Openly licensed models from the Khronos glTF Sample Assets library (https://github.com/KhronosGroup/glTF-Sample-Assets), adapted for Wrenhaven by `scripts/found_props/adapt_found_props.mjs`. Every one is recentred to sit on y = 0, has Draco compression removed and textures capped at 1024 px (512 for the chess set). Logos are painted out where noted. **CC-BY models need the credit line below in the game's credits.**
+
+| File | What it is | Licence | Original model | Authors |
+| --- | --- | --- | --- | --- |
+| `lantern_hanging.glb` | Hanging iron lantern on a chain (taken off its street post) | CC0-1.0 | [Lantern](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern) | sbtron (Microsoft, 2017): Initial version; Frank Galligan (Frank Galligan, 2018): Draco compression |
+| `hurricane_candle_holder.glb` | Glass hurricane candle holder (glTF logo painted out) | CC-BY-4.0 | [GlassHurricaneCandleHolder](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassHurricaneCandleHolder) | Eric Chadwick (Wayfair, LLC, 2021): Model and textures |
+| `glass_vase_flowers.glb` | Two glass vases of wood-sorrel flowers | CC0-1.0 | [GlassVaseFlowers](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassVaseFlowers) | Eric Chadwick (Public, 2023): Glass vase; Rico Cilliers (Public, 2023): Flowers |
+| `teacup_polyhaven.glb` | Floral porcelain teacup and saucer | CC0-1.0 | [DiffuseTransmissionTeacup](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup) | Polyhaven.com, and Eric Chadwick (Public domain, 2023): Models and Textures |
+| `stained_glass_lamp.glb` | Tiffany-style stained-glass table lamp | CC-BY-4.0 | [StainedGlassLamp](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/StainedGlassLamp) | Eric Chadwick (Wayfair, 2021): Everything |
+| `pot_of_coals.glb` | Copper pot of glowing coals, scaled up as a brazier (logos painted out) | CC-BY-4.0 | [PotOfCoals](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/PotOfCoals) | Eric Chadwick (Darmstadt Graphics Group GmbH, 2023): Model and textures |
+| `damask_armchair.glb` | Purple and gold damask armchair | CC-BY-4.0 | [ChairDamaskPurplegold](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold) | Eric Chadwick (Wayfair, 2021): Models and Textures |
+| `wood_leather_sofa.glb` | Carved wood and leather sofa | CC-BY-4.0 + CC0-1.0 | [SheenWoodLeatherSofa](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenWoodLeatherSofa) | Eric Chadwick (Darmstadt Graphics Group GmbH, 2024): Improvements; Fran Calvente (Public domain, 2021): Original asset |
+| `velvet_sofa.glb` | Curved blue velvet sofa | CC-BY-4.0 | [GlamVelvetSofa](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa) | Eric Chadwick (Wayfair, LLC, 2021): Everything |
+| `silk_floor_pouf.glb` | Silk floor pouf (a floor cushion by the fire) | CC-BY-4.0 | [SpecularSilkPouf](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SpecularSilkPouf) | Eric Chadwick (Copyright 2023 Wayfair, LLC, 2023): Everything |
+| `chess_set.glb` | Chess set and board, scaled to a 46 cm board, textures reduced | CC-BY-4.0 | [ABeautifulGame](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame) | MaterialX Project (ASWF, 2020): Original model; Ed Mackey (Ed Mackey, 2022): Conversion to glTF |
+| `brass_barn_lamp.glb` | Copper barn wall lamp | CC-BY-4.0 | [AnisotropyBarnLamp](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnisotropyBarnLamp) | Eric Chadwick (Copyright 2023 Wayfair, LLC, 2023): Everything |

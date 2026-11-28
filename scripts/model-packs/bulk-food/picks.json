@@ -1,0 +1,435 @@
+{
+ "realistic": [
+  {
+   "id": "bananas",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "bananas",
+   "cat": "food",
+   "name": "Bananas"
+  },
+  {
+   "id": "lemon",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "lemon",
+   "cat": "food",
+   "name": "Lemon"
+  },
+  {
+   "id": "lychee",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "food_lychee_01",
+   "cat": "food",
+   "name": "Lychees"
+  },
+  {
+   "id": "lime",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "food_lime_01",
+   "cat": "food",
+   "name": "Lime"
+  },
+  {
+   "id": "kiwi",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "food_kiwi_01",
+   "cat": "food",
+   "name": "Kiwi fruit"
+  },
+  {
+   "id": "ginger",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "food_ginger_01",
+   "cat": "food",
+   "name": "Ginger root"
+  },
+  {
+   "id": "avocado",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "food_avocado_01",
+   "cat": "food",
+   "name": "Avocado"
+  },
+  {
+   "id": "pear_asian",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "food_pears_asian_01",
+   "cat": "food",
+   "name": "Asian pears"
+  },
+  {
+   "id": "jug",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-food-and-kitchen",
+   "asset": "jug_01",
+   "cat": "drink",
+   "name": "Jug"
+  },
+  {
+   "id": "fish_knife",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-weapons",
+   "asset": "fish_knife",
+   "cat": "kitchen",
+   "name": "Fish knife"
+  },
+  {
+   "id": "barrel_01",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-containers-and-storage",
+   "asset": "Barrel_01",
+   "cat": "containers",
+   "name": "Barrel 01"
+  },
+  {
+   "id": "barrel_02",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-containers-and-storage",
+   "asset": "Barrel_02",
+   "cat": "containers",
+   "name": "Barrel 02"
+  },
+  {
+   "id": "barrel_03",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-containers-and-storage",
+   "asset": "barrel_03",
+   "cat": "containers",
+   "name": "Barrel 03"
+  },
+  {
+   "id": "wicker_basket",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-containers-and-storage",
+   "asset": "wicker_basket_01",
+   "cat": "containers",
+   "name": "Wicker basket"
+  },
+  {
+   "id": "cheese_box",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-containers-and-storage",
+   "asset": "CheeseBox_01",
+   "cat": "food",
+   "name": "Cheese box"
+  },
+  {
+   "id": "military_crate",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-containers-and-storage",
+   "asset": "wooden_military_crate",
+   "cat": "containers",
+   "name": "Wooden military crate"
+  },
+  {
+   "id": "3dapple001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DApple001",
+   "cat": "food",
+   "name": "Apple 1"
+  },
+  {
+   "id": "3dapple002",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DApple002",
+   "cat": "food",
+   "name": "Apple 2"
+  },
+  {
+   "id": "3dapple003",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DApple003",
+   "cat": "food",
+   "name": "Apple 3"
+  },
+  {
+   "id": "3davocado001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DAvocado001",
+   "cat": "food",
+   "name": "Avocado (ambientCG)"
+  },
+  {
+   "id": "3dcucumber001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DCucumber001",
+   "cat": "food",
+   "name": "Cucumber"
+  },
+  {
+   "id": "3dkiwi001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DKiwi001",
+   "cat": "food",
+   "name": "Kiwi (ambientCG)"
+  },
+  {
+   "id": "3dlemon001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DLemon001",
+   "cat": "food",
+   "name": "Lemon (ambientCG)"
+  },
+  {
+   "id": "3dmango001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DMango001",
+   "cat": "food",
+   "name": "Mango"
+  },
+  {
+   "id": "3dmelon001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DMelon001",
+   "cat": "food",
+   "name": "Melon"
+  },
+  {
+   "id": "3dpear001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPear001",
+   "cat": "food",
+   "name": "Pear 1"
+  },
+  {
+   "id": "3dpear002",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPear002",
+   "cat": "food",
+   "name": "Pear 2"
+  },
+  {
+   "id": "3dpear003",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPear003",
+   "cat": "food",
+   "name": "Pear 3"
+  },
+  {
+   "id": "3dpear004",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPear004",
+   "cat": "food",
+   "name": "Pear 4"
+  },
+  {
+   "id": "3dcake001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DCake001",
+   "cat": "food",
+   "name": "Cake"
+  },
+  {
+   "id": "3dcookie001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DCookie001",
+   "cat": "food",
+   "name": "Cookie 1"
+  },
+  {
+   "id": "3dcookie002",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DCookie002",
+   "cat": "food",
+   "name": "Cookie 2"
+  },
+  {
+   "id": "3dpastry001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPastry001",
+   "cat": "food",
+   "name": "Pastry 1"
+  },
+  {
+   "id": "3dpastry002",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPastry002",
+   "cat": "food",
+   "name": "Pastry 2"
+  },
+  {
+   "id": "3dpastry003",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DPastry003",
+   "cat": "food",
+   "name": "Pastry 3"
+  },
+  {
+   "id": "3dbread001",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread001",
+   "cat": "food",
+   "name": "Bread loaf 1"
+  },
+  {
+   "id": "3dbread002",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread002",
+   "cat": "food",
+   "name": "Bread loaf 2"
+  },
+  {
+   "id": "3dbread003",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread003",
+   "cat": "food",
+   "name": "Bread loaf 3"
+  },
+  {
+   "id": "3dbread004",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread004",
+   "cat": "food",
+   "name": "Bread loaf 4"
+  },
+  {
+   "id": "3dbread005",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread005",
+   "cat": "food",
+   "name": "Bread loaf 5"
+  },
+  {
+   "id": "3dbread006",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread006",
+   "cat": "food",
+   "name": "Bread loaf 6"
+  },
+  {
+   "id": "3dbread007",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread007",
+   "cat": "food",
+   "name": "Bread loaf 7"
+  },
+  {
+   "id": "3dbread008",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread008",
+   "cat": "food",
+   "name": "Bread loaf 8"
+  },
+  {
+   "id": "3dbread009",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread009",
+   "cat": "food",
+   "name": "Bread loaf 9"
+  },
+  {
+   "id": "3dbread010",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread010",
+   "cat": "food",
+   "name": "Bread loaf 10"
+  },
+  {
+   "id": "3dbread011",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread011",
+   "cat": "food",
+   "name": "Bread loaf 11"
+  },
+  {
+   "id": "3dbread012",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread012",
+   "cat": "food",
+   "name": "Bread loaf 12"
+  },
+  {
+   "id": "3dbread013",
+   "src": "ambientcg",
+   "repo": "ambientcg-models",
+   "asset": "3DBread013",
+   "cat": "food",
+   "name": "Bread loaf 13"
+  },
+  {
+   "id": "avocado_cut",
+   "src": "khronos",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb",
+   "cat": "food",
+   "name": "Avocado half (Khronos sample)"
+  },
+  {
+   "id": "water_bottle",
+   "src": "khronos",
+   "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/WaterBottle/glTF-Binary/WaterBottle.glb",
+   "cat": "drink",
+   "name": "Water bottle (Khronos sample)"
+  },
+  {
+   "id": "ceramic_vase_04",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-decor-and-art",
+   "asset": "ceramic_vase_04",
+   "cat": "vessels",
+   "name": "Ceramic vase 04"
+  },
+  {
+   "id": "brass_vase_03",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-decor-and-art",
+   "asset": "brass_vase_03",
+   "cat": "vessels",
+   "name": "Brass vase 03"
+  },
+  {
+   "id": "brass_vase_04",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-decor-and-art",
+   "asset": "brass_vase_04",
+   "cat": "vessels",
+   "name": "Brass vase 04"
+  },
+  {
+   "id": "planter_pot_clay",
+   "src": "polyhaven",
+   "repo": "polyhaven-models-decor-and-art",
+   "asset": "planter_pot_clay",
+   "cat": "vessels",
+   "name": "Clay planter pot"
+  }
+ ],
+ "stylised": []
+}

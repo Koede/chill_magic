@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../shared/arrive.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Wren Tower</title>
+<style>
+@font-face { font-family: "IM Fell"; src: url(../../assets/fonts/IMFellEnglish-Regular.ttf); }
+@font-face { font-family: "IM Fell"; font-style: italic; src: url(../../assets/fonts/IMFellEnglish-Italic.ttf); }
+@font-face { font-family: "EB Garamond"; src: url(../../assets/fonts/EBGaramond-Variable.ttf); }
+/* Layout: a tall cutaway of the tower on the left, the floors as a list you can step into on the right. */
+:root { color-scheme: dark; --bg: #121019; --panel: #1c1824; --line: #352d42; --fg: #efe6d2; --muted: #b3a8bf; --lamp: #f2b765;
+  --title: "IM Fell", "Iowan Old Style", Palatino, Georgia, serif; --serif: "EB Garamond", "Iowan Old Style", Palatino, Georgia, serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 var(--serif); }
+body { padding: 28px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; }
+header { grid-column: 1 / -1; }
+h1 { font: 400 clamp(34px, 5vw, 52px)/1.05 var(--title); margin: 0; }
+.lede { color: var(--muted); max-width: 60ch; margin: 8px 0 0; }
+svg { width: 100%; height: auto; display: block; }
+svg a:focus-visible rect, svg a:hover rect.hit { fill: rgba(242,183,101,.18); }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+li a { display: grid; grid-template-columns: 64px 1fr; gap: 2px 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel); color: inherit; text-decoration: none; }
+li a:hover, li a:focus-visible { border-color: var(--lamp); outline: none; }
+li i { grid-row: span 2; font: italic 18px var(--title); color: var(--lamp); align-self: center; }
+li b { font: 400 22px var(--title); }
+li span { color: var(--muted); font-size: 15.5px; }
+.note { color: var(--muted); font-size: 15px; margin-top: 18px; }
+@media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } svg { max-width: 260px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Wren Tower</h1>
+    <p class="lede">Your room sits at the very top. Below it the stair winds round inside the wall and switches sides each floor, so every landing is a tiny room of its own. Step into any of them, or walk round the outside.</p>
+  </header>
+  <svg viewBox="0 0 300 640" role="img" aria-label="Cutaway of the tower: your room at the top, then the coat, greenhouse and kettle landings, and the front door">
+    <defs>
+      <pattern id="st" width="30" height="16" patternUnits="userSpaceOnUse"><rect width="30" height="16" fill="#5d5a64"/><rect x="1" y="1" width="18" height="6" rx="1.5" fill="#69656f"/><rect x="21" y="1" width="8" height="6" rx="1.5" fill="#55525c"/><rect x="-5" y="9" width="12" height="6" rx="1.5" fill="#625e69"/><rect x="9" y="9" width="20" height="6" rx="1.5" fill="#6d6973"/></pattern>
+      <radialGradient id="gl"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a45" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="300" height="640" fill="#171a33"/>
+    <path d="M0 610 Q80 596 150 604 T300 600 V640 H0Z" fill="#2c4329"/>
+    <path d="M40 150 L150 30 L260 150Z" fill="#454a5a"/><circle cx="150" cy="28" r="4" fill="#ffe7a8"/>
+    <rect x="52" y="150" width="196" height="460" fill="url(#st)"/>
+    <g font-family="IM Fell, Georgia, serif" font-size="15" fill="#f6ead8" text-anchor="middle">
+      <a href="../bedroom/index.html"><rect class="hit" x="68" y="156" width="164" height="84" fill="#2c2235"/><rect x="100" y="196" width="40" height="30" rx="4" fill="#9c4a2e"/><circle cx="210" cy="190" r="24" fill="url(#gl)"/><text x="150" y="182">your room</text></a>
+      <a href="coats.html"><rect class="hit" x="68" y="248" width="164" height="84" fill="#3a2f2a"/><path d="M190 266 q-6 20 -2 36 h10 q4 -16 -2 -36z M206 266 q-6 20 -2 36 h10 q4 -16 -2 -36z" fill="#a5532f"/><text x="130" y="296">coats</text></a>
+      <a href="greenhouse.html"><rect class="hit" x="68" y="340" width="164" height="84" fill="#28362c"/><circle cx="100" cy="404" r="10" fill="#5f8a4a"/><circle cx="122" cy="398" r="12" fill="#77a35c"/><circle cx="200" cy="402" r="11" fill="#5f8a4a"/><text x="160" y="380">greenhouse</text></a>
+      <a href="kettle.html"><rect class="hit" x="68" y="432" width="164" height="84" fill="#3b2a22"/><rect x="88" y="484" width="34" height="26" rx="3" fill="#2c2a2c"/><rect x="96" y="492" width="18" height="10" rx="2" fill="#ffb347"/><ellipse cx="105" cy="478" rx="11" ry="7" fill="#b06a3e"/><text x="170" y="478">kettle</text></a>
+      <a href="door.html"><rect class="hit" x="68" y="524" width="164" height="84" fill="#2f2a28"/><circle cx="150" cy="580" r="26" fill="#8a5634"/><circle cx="150" cy="580" r="26" fill="none" stroke="#5b3a26" stroke-width="4"/><circle cx="160" cy="582" r="2.5" fill="#c99a3e"/><text x="150" y="544">front door</text></a>
+    </g>
+  </svg>
+  <section>
+    <ol>
+      <li><a href="../bedroom/index.html"><i>top</i><b>Your room</b><span>The Alcove Gallery, through the trapdoor. Elenwë and Juniper are there.</span></a></li>
+      <li><a href="coats.html"><i>3</i><b>The coat landing</b><span>Pegs for cloaks and hats, a boot bench, a mirror. Leave the weather here before the last ladder.</span></a></li>
+      <li><a href="greenhouse.html"><i>2</i><b>The greenhouse landing</b><span>A curved glass bay full of herbs. Rain drums on the glass. Smells of mint.</span></a></li>
+      <li><a href="kettle.html"><i>1</i><b>The kettle landing</b><span>A pantry shelf of jars and a kettle on a little hob. Start the tea on the way up.</span></a></li>
+      <li><a href="door.html"><i>ground</i><b>The front door</b><span>A round door, a lantern beside it and a boot scraper. A bell pull rings the landing above.</span></a></li>
+      <li><a href="exterior.html"><i>out</i><b>Outside</b><span>The tower on its cliff over the sea, and the view from your big window: the lighthouse, the sea stacks, a ship far out.</span></a></li>
+    </ol>
+    <p class="note">The light you pick (night, rain, golden hour or storm) follows you from floor to floor.</p>
+  </section>
+</div>
+<script src="../shared/polish.js" defer></script>
+</body>
+</html>

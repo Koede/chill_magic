@@ -1,0 +1,1031 @@
+{
+  "_about": "Wrenhaven bestiary: 60 cosy creatures and familiars. Each entry gives habits, where to find it, how to befriend it, and a small sound or animation note for the animator. Ids are stable; add new ones at the end.",
+  "_fields": {
+    "kind": "familiar (lives with you or the staff), creature (wild or semi-wild), sprite or spirit (magical, often shy)",
+    "where_appears": "Wrenhaven locations, matching the room names in docs/design_bible.md",
+    "befriending": "What the player does over time to earn the creature's trust",
+    "sound_or_animation": "A short cue for the sound designer or animator"
+  },
+  "creatures": [
+    {
+      "id": "C01",
+      "name": "Marmalade",
+      "kind": "familiar",
+      "species": "ginger tabby cat",
+      "size": "cat-sized",
+      "habitat": "Wherever a warm book is open",
+      "where_appears": ["Library", "Your bedroom"],
+      "habits": [
+        "Naps on whichever book you were reading, and refuses to move until you turn the page with one hand",
+        "Brings in one dry leaf a day and leaves it on the nearest cushion",
+        "Sleeps on the warm side of the fireguard on rain nights"
+      ],
+      "befriending": "Open a book and read for a few minutes with Marmalade on it. Pet once and she begins to follow you between rooms.",
+      "sound_or_animation": "Slow blink, then a soft purr that rattles the page corner. Paw kneads the cover twice before settling.",
+      "flavour": "Thinks the library belongs to her. She is not wrong."
+    },
+    {
+      "id": "C02",
+      "name": "Lantern moth",
+      "kind": "creature",
+      "species": "luminous moth (Wrenhaven variety)",
+      "size": "palm-sized wingspan",
+      "habitat": "Garden walls and the lamp posts of the courtyards",
+      "where_appears": ["Fountain Courtyard", "Kitchen garden", "Entrance"],
+      "habits": [
+        "Gathers around any candle lit after dusk and dims its own glow to match the flame",
+        "Settles on the sill of an open window just before rain",
+        "Drifts slowly toward anyone carrying a lantern"
+      ],
+      "befriending": "Light a candle near it and keep still for a count of ten. After three visits it will land on your sleeve.",
+      "sound_or_animation": "Wings make a faint paper-rustle; glow pulses slowly, like breathing.",
+      "flavour": "The moths know the way home better than any map."
+    },
+    {
+      "id": "C03",
+      "name": "Brewmoor frog",
+      "kind": "creature",
+      "species": "tea-loving tree frog",
+      "size": "thumb-sized",
+      "habitat": "Steam above the warm kettle",
+      "where_appears": ["Kitchen", "Pantry", "Tea table"],
+      "habits": [
+        "Sits on the rim of a cooling cup and waits for the steam to reach its face",
+        "Hops onto the tea tray when someone says 'cuppa'",
+        "Croaks in two notes, the second one a little higher, when the water is just right"
+      ],
+      "befriending": "Leave a saucer of weak tea by the kettle each evening. It will climb onto your hand for a sip once you've set a cup down for it.",
+      "sound_or_animation": "Two-note croak: low, then a bright little 'ribbit' that rises at the end. Throat puffs like a bellows.",
+      "flavour": "Prefers chamomile. Will sulk for an hour if given peppermint."
+    },
+    {
+      "id": "C04",
+      "name": "Dustbunny",
+      "kind": "creature",
+      "species": "dust hare (library variety)",
+      "size": "fist-sized",
+      "habitat": "Behind shelves and under the reading tables",
+      "where_appears": ["Library", "Archive"],
+      "habits": [
+        "Collects stray bookmarks and lines them up along the shelf edge",
+        "Tidies loose pages into neat piles, usually one book short",
+        "Peeks out of the gap at the bottom of a shelf when no one is looking"
+      ],
+      "befriending": "Leave a bookmark out overnight. In the morning it will be moved to the cushion by the fire, and the bunny will be sitting on it.",
+      "sound_or_animation": "Tiny sneeze that puffs a little dust cloud; a soft thump of the back feet.",
+      "flavour": "Its favourite book is the one with no title."
+    },
+    {
+      "id": "C05",
+      "name": "Bartleby",
+      "kind": "familiar",
+      "species": "barn owl",
+      "size": "owl-sized",
+      "habitat": "The high rafters of the library and the observatory sill",
+      "where_appears": ["Library", "Observatory", "Attic Loft"],
+      "habits": [
+        "Takes the top shelf and insists on it",
+        "Brings back a bright button from the garden each week",
+        "Turns his head all the way round to watch you come in"
+      ],
+      "befriending": "Give him one unsalted nut from the tea table, and let him sit on your shoulder for a few quiet minutes.",
+      "sound_or_animation": "A soft hoot that rises at the end, like a question. Wings fold with a whisper.",
+      "flavour": "Bartleby is the founder's owl. He hasn't forgiven anyone for being late since."
+    },
+    {
+      "id": "C06",
+      "name": "Pocket-hedgehog",
+      "kind": "creature",
+      "species": "hedgehog",
+      "size": "loaf-sized",
+      "habitat": "The boot room, under the coat rack",
+      "where_appears": ["Entrance", "Kitchen garden"],
+      "habits": [
+        "Sleeps curled inside the largest boot",
+        "Rolls into a ball at the sound of a door but uncurls for a slice of apple",
+        "Walks the garden wall on rainy evenings, checking the drainpipes"
+      ],
+      "befriending": "Put an apple slice in the boot each evening. Sit on the step for a while without standing up. It will come to sniff your shoe.",
+      "sound_or_animation": "Snuffling; quills rattle when it rolls. Uncurls in three slow stages.",
+      "flavour": "Has its own umbrella, which it keeps in the boot with the apples."
+    },
+    {
+      "id": "C07",
+      "name": "Quillwren",
+      "kind": "creature",
+      "species": "small wren with long, black tail feathers",
+      "size": "sparrow-sized",
+      "habitat": "Ink pots and the writing desks",
+      "where_appears": ["Study", "Headmaster's Office", "Library"],
+      "habits": [
+        "Dips its beak into any open ink pot it can reach",
+        "Writes single letters on the edge of parchment with its wing tip",
+        "Carries away pencil stubs and hides them in the eaves"
+      ],
+      "befriending": "Leave a quill with the nib uncapped. Once it has used the quill twice, it will sing when you enter the room.",
+      "sound_or_animation": "Rapid three-note trill; ink smudges on the beak when it lands.",
+      "flavour": "Its notes are, on the whole, very good."
+    },
+    {
+      "id": "C08",
+      "name": "Candlesnail",
+      "kind": "creature",
+      "species": "garden snail with waxy shell",
+      "size": "walnut-sized",
+      "habitat": "Damp stone of the cloisters and under the candle sconces",
+      "where_appears": ["Cloister", "Dining Hall", "Cellar"],
+      "habits": [
+        "Leaves a trail of pale wax that glows for a minute after it passes",
+        "Climbs the candle-holder to find the warmest spot",
+        "Eats only slow things: moss, wax crumbs and patience"
+      ],
+      "befriending": "Set out a dish of beeswax crumbs by a sconce. Stay near it while it eats; it will lead you to hidden spots along the walls.",
+      "sound_or_animation": "Soft sticky squelch; glow fades from white to amber over a minute.",
+      "flavour": "A candlesnail takes an hour to cross a room and considers this a fast pace."
+    },
+    {
+      "id": "C09",
+      "name": "Rainbeetle",
+      "kind": "creature",
+      "species": "iridescent ground beetle",
+      "size": "thumb-sized",
+      "habitat": "The rain-soaked flagstones of the courtyards",
+      "where_appears": ["Fountain Courtyard", "Tree Courtyard", "Entrance"],
+      "habits": [
+        "Only comes out after rain, glossy as a wet pebble",
+        "Rolls tiny drops of water into beads and lines them up along the path",
+        "Turns over to show the colours underneath when someone walks past"
+      ],
+      "befriending": "Stand in the courtyard during a shower. Crouch and offer one finger; it will walk onto it and stay until the rain stops.",
+      "sound_or_animation": "Tiny tap-tap of legs on stone; shell shimmers blue to green when it turns.",
+      "flavour": "Each one has a different colour, and each one knows which."
+    },
+    {
+      "id": "C10",
+      "name": "Mossback tortoise",
+      "kind": "creature",
+      "species": "old garden tortoise with a moss-covered shell",
+      "size": "bread-loaf-sized",
+      "habitat": "The greenhouse, under the big fern",
+      "where_appears": ["Greenhouse", "Tree Courtyard"],
+      "habits": [
+        "Moves so slowly that its moss is visibly growing",
+        "Sunbathes on the warm glass ledge in the afternoon",
+        "Naps for an entire afternoon, then wakes and asks for lettuce"
+      ],
+      "befriending": "Water the fern and then sit by the tortoise for a quarter of an hour. Moss grows back in the shape of your hand on its shell.",
+      "sound_or_animation": "Slow shuffle; a deep contented sigh when settling into a warm spot.",
+      "flavour": "Has outlived three headmasters and most of their opinions."
+    },
+    {
+      "id": "C11",
+      "name": "Pagemouse",
+      "kind": "creature",
+      "species": "field mouse with fine grey fur",
+      "size": "mouse-sized",
+      "habitat": "Inside the spines of old books",
+      "where_appears": ["Library", "Archive", "Reading Nook"],
+      "habits": [
+        "Keeps a small library card for every book it has read",
+        "Shreds only the back cover, never the text",
+        "Sleeps inside a half-open book with its nose tucked under the page"
+      ],
+      "befriending": "Read one book on a window seat without moving. The mouse will climb out and sit on the spine, reading along.",
+      "sound_or_animation": "Tiny paper-crinkle; tail flicks at the end of a page turn.",
+      "flavour": "Its cards are kept in order by year, then by how much the mouse liked the story."
+    },
+    {
+      "id": "C12",
+      "name": "Sugartail squirrel",
+      "kind": "creature",
+      "species": "red squirrel with a tail the colour of toffee",
+      "size": "cat-sized, but nimbler",
+      "habitat": "The kitchen garden trees and the tea table",
+      "where_appears": ["Kitchen", "Kitchen garden", "Pantry"],
+      "habits": [
+        "Steals one sugar cube per visit and hides it in the eaves",
+        "Chatters at the cook whenever the honey jar is opened",
+        "Holds a biscuit like a hand and tips its head to eat"
+      ],
+      "befriending": "Leave a sugar cube on the window ledge each morning. After a week it will take it straight from your fingers.",
+      "sound_or_animation": "Chirring scold; tail swishes slowly when it's pleased.",
+      "flavour": "Keeps a secret stash. Nobody has found all of it."
+    },
+    {
+      "id": "C13",
+      "name": "Hearthnewt",
+      "kind": "creature",
+      "species": "warm-bellied newt that lives among embers",
+      "size": "forearm-length",
+      "habitat": "The fireplace, behind the logs",
+      "where_appears": ["Study", "Dining Hall", "Headmaster's Office"],
+      "habits": [
+        "Sleeps in the warm ash and glows faintly orange when it wakes",
+        "Rises to the grate to watch the fire when the room is quiet",
+        "Hisses gently at any log placed directly on top of it"
+      ],
+      "befriending": "Stoke the fire low each night and leave a warm stone at the hearth's edge. It will climb onto the stone and glow for you.",
+      "sound_or_animation": "Crackle-hiss, like damp wood; belly glows warm amber and fades.",
+      "flavour": "Thinks of itself as the fire's chaperone."
+    },
+    {
+      "id": "C14",
+      "name": "Stargazer toad",
+      "kind": "creature",
+      "species": "toad with silver spots",
+      "size": "palm-sized",
+      "habitat": "The observatory sill and the cold stone of the tower",
+      "where_appears": ["Observatory", "Star Tower"],
+      "habits": [
+        "Sits perfectly still on the sill, facing the sky, all night",
+        "Blinks in time with the brightest star",
+        "Hops onto the telescope lens to see better and must be politely removed"
+      ],
+      "befriending": "Sit with it on a clear night with the shutters open. Name one constellation aloud; the toad will blink once for each star you name.",
+      "sound_or_animation": "Low, long hum; spots shimmer when a star is named.",
+      "flavour": "It is the only thing in the observatory that has actually seen the whole sky."
+    },
+    {
+      "id": "C15",
+      "name": "Pillowslug",
+      "kind": "creature",
+      "species": "soft, pale slug",
+      "size": "bolster-sized",
+      "habitat": "Feather pillows and quilts in the bedrooms",
+      "where_appears": ["Your bedroom", "Elenwë's room", "Guest room"],
+      "habits": [
+        "Wanders into a bed and leaves a warm dent",
+        "Sleeps tucked into the quilt folds when it rains",
+        "Leaves a faint lavender smell on the sheets"
+      ],
+      "befriending": "Leave the bed unmade on rainy days. Each morning the pillowslug will have arranged the quilt into a little tent.",
+      "sound_or_animation": "Gentle wet sigh; slow stretch that lifts the pillow corner.",
+      "flavour": "The reason Wrenhaven's pillows are always the right shape."
+    },
+    {
+      "id": "C16",
+      "name": "Moss sprite",
+      "kind": "sprite",
+      "species": "small green sprite with moss hair",
+      "size": "hand-sized",
+      "habitat": "Old stone, damp corners and the north wall of the garden",
+      "where_appears": ["Kitchen garden", "Cellar", "Archive"],
+      "habits": [
+        "Grows a new leaf in the shape of whatever you last said to it",
+        "Hides when the lamps are brighter than it likes",
+        "Plays hide-and-seek with the candlesnails"
+      ],
+      "befriending": "Speak kindly to the wall where it sleeps. Leave a drop of water on the stone each evening. It will whisper a word back.",
+      "sound_or_animation": "Soft rustle of leaves; tiny clear chime when it laughs.",
+      "flavour": "It remembers every word anyone has said near a wall."
+    },
+    {
+      "id": "C17",
+      "name": "Puddle drake",
+      "kind": "creature",
+      "species": "small duck with a sheen of blue-green feathers",
+      "size": "duck-sized",
+      "habitat": "The reflecting pool in the Fountain Courtyard",
+      "where_appears": ["Fountain Courtyard", "Entrance"],
+      "habits": [
+        "Paddles in circles that make the fountain ripple in rhythm",
+        "Dives for pennies and leaves them on the pool's rim",
+        "Shows its reflection to visitors and quacks when they look"
+      ],
+      "befriending": "Toss in a crumb of bread once a day for a week. On the eighth day it will swim over to you and wait to be told a story.",
+      "sound_or_animation": "Happy 'quark-quark'; wings flick water in a little arc when it dives.",
+      "flavour": "Believes all reflections are its relatives."
+    },
+    {
+      "id": "C18",
+      "name": "Hum-bee",
+      "kind": "creature",
+      "species": "honeybee with lavender-coloured stripes",
+      "size": "bee-sized",
+      "habitat": "The herb garden and the greenhouse lavender",
+      "where_appears": ["Kitchen garden", "Greenhouse", "Tree Courtyard"],
+      "habits": [
+        "Hums a tune that changes with the weather",
+        "Collects pollen from every single flower in a bed before going home",
+        "Leaves a single drop of honey on any cup left in the sun"
+      ],
+      "befriending": "Place a shallow dish of honey on the garden table. Hum back to it and it will hover near your face, humming the same tune.",
+      "sound_or_animation": "Warm humming that rises before rain and falls in sunshine.",
+      "flavour": "Makes honey that tastes faintly of whatever the beekeeper was thinking."
+    },
+    {
+      "id": "C19",
+      "name": "Snowvole",
+      "kind": "creature",
+      "species": "vole with a white winter coat",
+      "size": "mouse-sized, with a fluffy tail",
+      "habitat": "Under the drifts of the headland garden",
+      "where_appears": ["Tree Courtyard", "Attic Loft", "Garden wall"],
+      "habits": [
+        "Builds a warm tunnel under the snow and sleeps in a cosy nest",
+        "Sneezes when the snow falls on its nose",
+        "Walks on the top of the snow, never sinking"
+      ],
+      "befriending": "Leave a small pile of seed on the window sill in the first snow. The vole will bring you a snowflake in return, which never melts in your hand.",
+      "sound_or_animation": "Tiny squeak, then a quiet puff of sneeze that scatters snow.",
+      "flavour": "Only ever comes out in the first week of winter."
+    },
+    {
+      "id": "C20",
+      "name": "Dewspinner",
+      "kind": "creature",
+      "species": "small spider with pearl-coloured silk",
+      "size": "fingernail-sized",
+      "habitat": "The greenhouse, between the ferns and the glass",
+      "where_appears": ["Greenhouse", "Tower landings"],
+      "habits": [
+        "Weaves a tiny hammock between two leaves each evening",
+        "Catches dewdrops in its silk and lets them drip into the watering can",
+        "Repairs any tear in the greenhouse glass web with a neat little stitch"
+      ],
+      "befriending": "Water the plants by hand in the evening and sit still beside the hammock. The spinner will weave a second, bigger one just for you.",
+      "sound_or_animation": "Silent, except for the gentle creak of silk stretching when it rests.",
+      "flavour": "Its silk is the only thing strong enough to hold a sleepy teacup."
+    },
+    {
+      "id": "C21",
+      "name": "Kettlefinch",
+      "kind": "creature",
+      "species": "finch with a copper-coloured chest",
+      "size": "sparrow-sized",
+      "habitat": "The rafters of the kitchen",
+      "where_appears": ["Kitchen", "Pantry", "Tea table"],
+      "habits": [
+        "Whistles a rising note the moment water starts to boil",
+        "Perches on the rim of the kettle to keep warm",
+        "Takes a single crumb of seed cake from the cook's hand each morning"
+      ],
+      "befriending": "Make tea at the same time each morning. After a week, the finch will whistle before the kettle does, and it will be right.",
+      "sound_or_animation": "Two-note whistle that climbs; wings lift when the water's ready.",
+      "flavour": "Has never once been wrong about the water."
+    },
+    {
+      "id": "C22",
+      "name": "Inkotter",
+      "kind": "creature",
+      "species": "small river otter with dark, glossy fur",
+      "size": "dog-sized",
+      "habitat": "The stream below the headland garden and the ink-well pond",
+      "where_appears": ["Garden", "Library balcony", "Archive"],
+      "habits": [
+        "Leaves little ink-blots on wet stones as it swims",
+        "Rolls on the bank until its whiskers are blue",
+        "Juggles smooth pebbles while floating on its back"
+      ],
+      "befriending": "Sit on the bank with a bowl of fish-shaped biscuits. The inkotter will bring you a pebble for every biscuit you eat together.",
+      "sound_or_animation": "Happy chirp and splash; a soft 'plop' of a pebble being dropped.",
+      "flavour": "Its ink is the colour of the best night sky."
+    },
+    {
+      "id": "C23",
+      "name": "Lampwisp",
+      "kind": "spirit",
+      "species": "wandering light spirit",
+      "size": "candle-flame-sized",
+      "habitat": "Any dark corridor at night",
+      "where_appears": ["Corridors", "Stairwell", "Cloister"],
+      "habits": [
+        "Follows a person walking alone through a dark corridor, lighting the way",
+        "Drifts into the room when someone sings",
+        "Winks out when someone is sad, and comes back when they smile"
+      ],
+      "befriending": "Walk the same corridor at night for three nights, humming. On the fourth, the wisp will lead you to the room you were looking for.",
+      "sound_or_animation": "Faint bell-like chime with each flicker; glow brightens with laughter.",
+      "flavour": "Some say it is the ghost of an old lamplighter. The lamplighter says it is nothing of the sort."
+    },
+    {
+      "id": "C24",
+      "name": "Cloudgoose",
+      "kind": "creature",
+      "species": "grey-white goose that rides the fog",
+      "size": "goose-sized",
+      "habitat": "The headland meadow in morning fog",
+      "where_appears": ["Garden", "Tree Courtyard", "Observatory"],
+      "habits": [
+        "Glides low over the meadow in a fog-bank formation",
+        "Lands softly on the lawn and nibbles at dew",
+        "Leaves a feather of pure mist on the path"
+      ],
+      "befriending": "Walk the headland at dawn with a loaf of bread. Wait quietly; the geese will come and eat from your hand.",
+      "sound_or_animation": "Low honking that sounds like a distant horn; wings make a soft whoosh.",
+      "flavour": "The feathers never get wet, even in the storm."
+    },
+    {
+      "id": "C25",
+      "name": "Fawnling",
+      "kind": "creature",
+      "species": "roe deer fawn",
+      "size": "dog-sized",
+      "habitat": "The edge of the forest and the garden gate",
+      "where_appears": ["Garden", "Forest edge"],
+      "habits": [
+        "Lies in the long grass at the forest's edge, perfectly still",
+        "Nibbles apple cores from the garden wall",
+        "Stands at the gate at dusk waiting to be let in for a moment"
+      ],
+      "befriending": "Leave an apple core on the gatepost each evening. After five evenings, the fawn will lay its head on your shoulder.",
+      "sound_or_animation": "Soft bleat; ears flicker toward any noise.",
+      "flavour": "It has never once been let in. It is very patient about this."
+    },
+    {
+      "id": "C26",
+      "name": "Tallowmouse",
+      "kind": "creature",
+      "species": "mouse with a candle-wax coloured coat",
+      "size": "mouse-sized",
+      "habitat": "Under the dining hall tables",
+      "where_appears": ["Dining Hall", "Kitchen", "Cellar"],
+      "habits": [
+        "Gnaws a single candle stub into a neat nest",
+        "Collects dropped crumbs of candle wax and sorts them by colour",
+        "Sleeps in the warm pocket above the kitchen range"
+      ],
+      "befriending": "Leave a fresh candle stub under the table after dinner. It will leave a small candle of its own in its place.",
+      "sound_or_animation": "Rapid scritch of teeth on wax; a soft warm glow when it's sleepy.",
+      "flavour": "Its tiny candles smell faintly of cinnamon."
+    },
+    {
+      "id": "C27",
+      "name": "Rainhen",
+      "kind": "creature",
+      "species": "plump brown hen that roosts in the eaves",
+      "size": "hen-sized",
+      "habitat": "The slate roof of the Rain Room",
+      "where_appears": ["Rain Room", "Attic Loft", "Entrance"],
+      "habits": [
+        "Sits on the gutter and clucks in time with the rain",
+        "Lays one small blue egg after every heavy storm",
+        "Walks along the wet ridge without slipping"
+      ],
+      "befriending": "Put out a bowl of grain on a dry evening. After a storm, the hen will leave a blue egg on the sill for you.",
+      "sound_or_animation": "Soft cluck-cluck that speeds up in heavy rain; wings shake drops off with a splash.",
+      "flavour": "The eggs are a little warm and smell of the sea."
+    },
+    {
+      "id": "C28",
+      "name": "Driftcrab",
+      "kind": "creature",
+      "species": "small hermit crab living in a sea-glass shell",
+      "size": "knuckle-sized",
+      "habitat": "The tide pools below the headland steps",
+      "where_appears": ["Headland path", "Balcony", "Glass Tower"],
+      "habits": [
+        "Changes shell to a bigger sea-glass one each season",
+        "Carries a tiny pebble on its back for luck",
+        "Walks sideways into any room that smells of salt"
+      ],
+      "befriending": "Leave a bowl of seawater by the glass door. The crab will climb in and let you carry it to the windowsill.",
+      "sound_or_animation": "Light click-click of claws on glass; shell chimes faintly when it moves.",
+      "flavour": "Keeps the best sea glass in the whole coast, and does not share it."
+    },
+    {
+      "id": "C29",
+      "name": "Tidelight jelly",
+      "kind": "creature",
+      "species": "small clear jellyfish that glows with a slow light",
+      "size": "cupped-hand-sized",
+      "habitat": "The glass cistern under the tower",
+      "where_appears": ["Glass Tower", "Cistern"],
+      "habits": [
+        "Drifts in slow circles that match the pace of your breathing",
+        "Shows the tide's colour in its glow",
+        "Turns gold when someone sings nearby"
+      ],
+      "befriending": "Sit by the cistern for a full minute without moving. The jelly will rise to the surface and glow once for every breath you take.",
+      "sound_or_animation": "Soft wet pulsing; glow fades from blue to gold over several seconds.",
+      "flavour": "Has never been out of the water and has no plans to be."
+    },
+    {
+      "id": "C30",
+      "name": "Buttonbeetle",
+      "kind": "creature",
+      "species": "beetle with mother-of-pearl shell",
+      "size": "thumb-sized",
+      "habitat": "The sewing basket and the wardrobe",
+      "where_appears": ["Your bedroom", "Elenwë's room", "Wardrobe"],
+      "habits": [
+        "Collects any dropped button and carries it to the sewing basket",
+        "Sits on the cuff of a sleeve when a garment is left out",
+        "Sorts buttons into matching sets, leaving the odd ones in a neat row"
+      ],
+      "befriending": "Leave a spare button on the windowsill. Each morning a different button will be there, sometimes in exchange for one of yours.",
+      "sound_or_animation": "Tiny clink of shell on button; soft shimmer when the light hits its back.",
+      "flavour": "Thinks every button is a little lamp."
+    },
+    {
+      "id": "C31",
+      "name": "Saucer sprite",
+      "kind": "sprite",
+      "species": "porcelain-coloured sprite with a blue glaze pattern",
+      "size": "teaspoon-sized",
+      "habitat": "The inside of the best tea service",
+      "where_appears": ["Tea table", "Kitchen", "Dining Hall"],
+      "habits": [
+        "Rides in a saucer and rocks it when the tea is too hot",
+        "Polishes the cups until they gleam",
+        "Waves a tiny spoon when a guest is coming"
+      ],
+      "befriending": "Pour the first cup of the morning into the best saucer. The sprite will wave you good morning and leave a leaf in the cup.",
+      "sound_or_animation": "Tiny glassy clink; saucer rocks gently when the sprite laughs.",
+      "flavour": "Has opinions about the proper way to hold a cup."
+    },
+    {
+      "id": "C32",
+      "name": "Glimmertrout",
+      "kind": "creature",
+      "species": "silver trout with a faint blue shine",
+      "size": "forearm-length",
+      "habitat": "The stream and its small pools in the headland garden",
+      "where_appears": ["Garden", "Headland path"],
+      "habits": [
+        "Leaps once every evening when the first star appears",
+        "Stays still in a pool while the moon is full, watching the reflection",
+        "Hides under a flat stone when it rains too hard"
+      ],
+      "befriending": "Sit on the bank at dusk without fishing. After a few evenings, the trout will swim close to your shadow and blink.",
+      "sound_or_animation": "A splash that echoes twice; scales glint when it turns in the light.",
+      "flavour": "A wish made to it is said to stay in the pool for seven years."
+    },
+    {
+      "id": "C33",
+      "name": "Corbel",
+      "kind": "spirit",
+      "species": "small stone gargoyle that comes to life at night",
+      "size": "cat-sized",
+      "habitat": "The stone corbels along the cloisters",
+      "where_appears": ["Cloister", "Entrance", "Tower landings"],
+      "habits": [
+        "Wakes slowly at dusk and stretches its stone wings",
+        "Yawns and tells the moon a single joke each night",
+        "Sits as still as stone at dawn so no one sees it going back"
+      ],
+      "befriending": "Say good night to it at the same corbel for seven nights. On the seventh it will wink and stay awake a little longer.",
+      "sound_or_animation": "Stone grinds softly; a deep, slow yawn; a 'click' as it settles back.",
+      "flavour": "It is secretly very fond of the owls."
+    },
+    {
+      "id": "C34",
+      "name": "Palepimoth",
+      "kind": "spirit",
+      "species": "ghost moth with translucent wings",
+      "size": "hand-sized",
+      "habitat": "The shadowy corners of the archive",
+      "where_appears": ["Archive", "Library", "Cellar"],
+      "habits": [
+        "Flutters in front of the old maps and leaves faint silver dust on them",
+        "Settles on the rim of a teacup that's been left cold",
+        "Glows when someone reads aloud from an old book"
+      ],
+      "befriending": "Read a page of an old book aloud in the archive. The moth will land on your page, and the words will shine for a moment.",
+      "sound_or_animation": "A faint silk-rustle; wings catch light as a pale shimmer.",
+      "flavour": "Keeps every story it has ever heard. Gently."
+    },
+    {
+      "id": "C35",
+      "name": "Umbrella toad",
+      "kind": "creature",
+      "species": "toad with a broad, flat back",
+      "size": "loaf-sized",
+      "habitat": "The umbrella stand in the entrance hall",
+      "where_appears": ["Entrance", "Garden gate"],
+      "habits": [
+        "Sits on the umbrella stand and opens its back when it rains",
+        "Hops after people who forgot their umbrella and waits to be picked up",
+        "Croaks a soft tune whenever the door opens"
+      ],
+      "befriending": "Hold an umbrella over the toad on a rainy day. It will sit on your hand and croak its tune until the rain stops.",
+      "sound_or_animation": "Low croak that becomes a warble; back puffs up like an open umbrella.",
+      "flavour": "The only umbrella stand in Wrenhaven that is never empty."
+    },
+    {
+      "id": "C36",
+      "name": "Cocoamole",
+      "kind": "creature",
+      "species": "velvet mole with dark brown fur",
+      "size": "rabbit-sized",
+      "habitat": "Tunnels under the kitchen garden",
+      "where_appears": ["Kitchen garden", "Kitchen"],
+      "habits": [
+        "Pushes little mounds of rich brown earth into neat cones",
+        "Sniffs the air when someone is making cocoa",
+        "Digs a tunnel to the pantry each winter to visit the chocolate jar"
+      ],
+      "befriending": "Set out a small cup of warm cocoa on the garden path after supper. The mole will drink it all and leave a tiny wrapped sweet.",
+      "sound_or_animation": "Snuffle and scrape of digging; tiny happy hum after drinking.",
+      "flavour": "Its tunnels are said to smell of chocolate and roses."
+    },
+    {
+      "id": "C37",
+      "name": "Thistlefinch",
+      "kind": "creature",
+      "species": "goldfinch with a thistle-brown head",
+      "size": "sparrow-sized",
+      "habitat": "The meadow thistles and the garden wall",
+      "where_appears": ["Garden", "Kitchen garden", "Tree Courtyard"],
+      "habits": [
+        "Pulls seeds from thistles and drops them onto the path in neat rows",
+        "Sings a short song at the start of each day",
+        "Sits on the gate post, watching the wind"
+      ],
+      "befriending": "Plant a thistle in the garden and leave it alone. The finch will come each morning to sing, and after a while it will sing your name.",
+      "sound_or_animation": "Bright, quick warble; wings flash gold when it takes off.",
+      "flavour": "Its song is the first thing in Wrenhaven to wake up."
+    },
+    {
+      "id": "C38",
+      "name": "Dusk bat",
+      "kind": "creature",
+      "species": "small brown bat with silver-tipped ears",
+      "size": "hand-sized wingspan",
+      "habitat": "The attic rafters and the tower eaves",
+      "where_appears": ["Attic Loft", "Star Tower", "Observatory"],
+      "habits": [
+        "Hangs upside down from the highest beam to sleep",
+        "Wakes at dusk and flies a slow circle around the candle",
+        "Hums a little tune as it flies, which drops a little when it's sleepy"
+      ],
+      "befriending": "Sit in the attic at dusk and keep the candle low. After a few nights the bat will land on your finger and hang there as you read.",
+      "sound_or_animation": "Soft purr-hum as it flies; wings flap in long, lazy beats.",
+      "flavour": "Knows the attic better than anyone alive."
+    },
+    {
+      "id": "C39",
+      "name": "Stormpetrel",
+      "kind": "creature",
+      "species": "dark seabird with a white throat",
+      "size": "starling-sized",
+      "habitat": "The headland cliffs and the sea-facing balcony",
+      "where_appears": ["Balcony", "Headland", "Library balcony"],
+      "habits": [
+        "Follows the storm from the sea and arrives just before the lightning",
+        "Skims the balcony rail, never landing",
+        "Calls out a warning note when the wind changes direction"
+      ],
+      "befriending": "Stand on the balcony during a storm with a dry biscuit. Hold it out and wait. The petrel will take it from your fingers without touching them.",
+      "sound_or_animation": "A sharp 'chip-chip' warning call; wings flick along the rail.",
+      "flavour": "It is the storm's messenger. Wrenhaven likes its messenger."
+    },
+    {
+      "id": "C40",
+      "name": "Pocketdragon",
+      "kind": "creature",
+      "species": "dragonet no bigger than a pocket watch",
+      "size": "palm-sized",
+      "habitat": "Warm laps, the mantel, and the top of the stove",
+      "where_appears": ["Study", "Kitchen", "Your bedroom"],
+      "habits": [
+        "Warms its belly on a teacup and then curls up in your sleeve",
+        "Blows tiny smoke rings when it sneezes, which the pipe-smoke has taught it to do",
+        "Hiccups sparks, but only when it's very happy"
+      ],
+      "befriending": "Offer it a warm stone each evening for a week. On the eighth night it will settle in your lap and hum like a kettle.",
+      "sound_or_animation": "Soft purr like a kettle beginning to warm; tiny hiccup-spark pops.",
+      "flavour": "Very proud, very small, very warm."
+    },
+    {
+      "id": "C41",
+      "name": "Starling choir",
+      "kind": "creature",
+      "species": "starling flock that sings in harmony",
+      "size": "flock of dozens",
+      "habitat": "The tower roof and the observatory dome",
+      "where_appears": ["Star Tower", "Observatory", "Tower landings"],
+      "habits": [
+        "Gathers on the roof at dusk and forms a wheeling shape in the sky",
+        "Sings a different part each evening, always in the same harmony",
+        "Leaves a single black feather on the sill to say goodnight"
+      ],
+      "befriending": "Stand on the tower top at dusk and hum the lowest note you can. The choir will answer with a chord, and the feather will be left for you.",
+      "sound_or_animation": "A murmur of many voices, rising and falling as the flock turns.",
+      "flavour": "They sing in the old founders' key, which nobody else remembers."
+    },
+    {
+      "id": "C42",
+      "name": "Snailpost",
+      "kind": "creature",
+      "species": "garden snail with a letter-shaped shell",
+      "size": "walnut-sized",
+      "habitat": "The garden wall and the postbox at the gate",
+      "where_appears": ["Entrance", "Garden gate", "Kitchen garden"],
+      "habits": [
+        "Carries small rolled notes between the house and the garden",
+        "Stops at every flower to read the labels",
+        "Brings back the mail one slow day at a time"
+      ],
+      "befriending": "Leave a note on the gatepost with a crumb of cheese. The snail will read it, add a line of its own, and bring a reply by the next day.",
+      "sound_or_animation": "Slow sticky creep; a tiny crinkle as it unrolls a note.",
+      "flavour": "Wrenhaven's most reliable post, if not its fastest."
+    },
+    {
+      "id": "C43",
+      "name": "Fog sheep",
+      "kind": "creature",
+      "species": "small woolly sheep made of fog",
+      "size": "sheep-sized, but mostly mist",
+      "habitat": "The headland meadow on foggy days",
+      "where_appears": ["Headland", "Garden", "Entrance"],
+      "habits": [
+        "Grazes the grass so softly that no blade bends",
+        "Shakes out its fleece on wet mornings, sending droplets onto the path",
+        "Follows people who walk the headland at dusk, bleating softly"
+      ],
+      "befriending": "Walk the headland path in fog and let the sheep follow you to the gate. It will rest its head on your arm and sigh.",
+      "sound_or_animation": "Soft 'baa' that echoes a little; fleece wisps when it shakes.",
+      "flavour": "The wool is warm, and it never needs shearing."
+    },
+    {
+      "id": "C44",
+      "name": "Kelp otter",
+      "kind": "creature",
+      "species": "small sea otter with a kelp-green coat",
+      "size": "dog-sized",
+      "habitat": "The tide pools and kelp beds below the headland",
+      "where_appears": ["Headland steps", "Balcony", "Glass Tower"],
+      "habits": [
+        "Wraps itself in kelp and floats on its back, humming",
+        "Cracks shells on a flat rock, one after another",
+        "Collects bright stones and lines them up on the rocks"
+      ],
+      "befriending": "Bring a shell from the beach each morning and place it on the flat rock. The otter will bring you a smoother one back.",
+      "sound_or_animation": "Crack of shell; contented hum while floating.",
+      "flavour": "Keeps a tidy stone collection, sorted by how the sea smells that day."
+    },
+    {
+      "id": "C45",
+      "name": "Lullaby cricket",
+      "kind": "creature",
+      "species": "cricket with a soft, rounded song",
+      "size": "thumb-sized",
+      "habitat": "Behind the bedroom wainscot",
+      "where_appears": ["Your bedroom", "Elenwë's room", "Guest room"],
+      "habits": [
+        "Begins to chirp as soon as the candle goes out",
+        "Changes its tune when someone is having a bad dream",
+        "Sings the same song each night, one note higher"
+      ],
+      "befriending": "Stay quiet in bed for a full minute after the candle goes out. The cricket will start singing and keep singing until you're asleep.",
+      "sound_or_animation": "Low, slow, round chirp; each night is one note higher than the last.",
+      "flavour": "Knows the whole Wrenhaven lullaby and sings it in the right key."
+    },
+    {
+      "id": "C46",
+      "name": "Marrow hound",
+      "kind": "spirit",
+      "species": "pale ghost hound",
+      "size": "large-dog-sized",
+      "habitat": "The hearthrug in the study, by the old fireplace",
+      "where_appears": ["Study", "Library", "Entrance"],
+      "habits": [
+        "Lies on the hearthrug with its nose on its paws, always facing the door",
+        "Lifts its head when someone is coming home",
+        "Pads silently along the corridor on the night of the storm"
+      ],
+      "befriending": "Sit on the hearthrug in silence for a while. When the hound lifts its head to look at you, reach out slowly and let it sniff your hand.",
+      "sound_or_animation": "A soft sigh; ear twitch; paws make the faintest pat on the boards.",
+      "flavour": "Has been waiting, very patiently, for the last founder to come home."
+    },
+    {
+      "id": "C47",
+      "name": "Bramble badger",
+      "kind": "creature",
+      "species": "badger with a honey-coloured stripe",
+      "size": "dog-sized",
+      "habitat": "The bramble thicket at the edge of the kitchen garden",
+      "where_appears": ["Kitchen garden", "Forest edge", "Garden"],
+      "habits": [
+        "Digs a den under the brambles and fills it with blackberry leaves",
+        "Waddles up to the kitchen door at dusk to see if there's supper",
+        "Cleans its paws in the water trough before it comes near anyone"
+      ],
+      "befriending": "Leave a dish of blackberries by the brambles. After a week, the badger will bring a berry back to the step and leave it there for you.",
+      "sound_or_animation": "A low, happy grumble; stripe glows faintly gold in the dark.",
+      "flavour": "A sweet tooth, and a tidy den."
+    },
+    {
+      "id": "C48",
+      "name": "Tinwhistle",
+      "kind": "creature",
+      "species": "clockwork mouse, built by the founder",
+      "size": "mouse-sized",
+      "habitat": "The rafters of the workshop and the wardrobe ladder",
+      "where_appears": ["Workshop", "Attic Loft", "Study"],
+      "habits": [
+        "Winds itself up at midnight and runs three laps of the attic",
+        "Puts gears back in their box when no one is looking",
+        "Whistles a tune when its spring is wound too tight"
+      ],
+      "befriending": "Wind its key once a week, gently. After the third winding it will run to you and sit on your palm to be admired.",
+      "sound_or_animation": "Ticking gears; clockwork whistle; a quick scuttle of tiny feet.",
+      "flavour": "The founder built it to keep the stairs tidy. It has been very thorough."
+    },
+    {
+      "id": "C49",
+      "name": "Emberfox",
+      "kind": "creature",
+      "species": "small red fox with ember-coloured tips to its tail",
+      "size": "cat-sized",
+      "habitat": "The kitchen hearth and the stone ovens",
+      "where_appears": ["Kitchen", "Dining Hall", "Pantry"],
+      "habits": [
+        "Warms its paws on the range and sleeps curled up on the warm bricks",
+        "Carries a glowing coal in its mouth to the back door when the fire goes low",
+        "Shakes off ash at the cook's feet with a small, polite bow"
+      ],
+      "befriending": "Let the fire burn low once a week and leave a warm bread roll on the bricks. The fox will stay for the whole evening.",
+      "sound_or_animation": "Soft crackle of the tail; ash scatters in a small puff.",
+      "flavour": "Mother Hesketh says it is the best-behaved animal in the kitchen. She says this every single day."
+    },
+    {
+      "id": "C50",
+      "name": "Chartmoth",
+      "kind": "creature",
+      "species": "moth that feeds on old paper maps",
+      "size": "palm-sized",
+      "habitat": "The archive and the observatory map drawers",
+      "where_appears": ["Archive", "Observatory", "Study"],
+      "habits": [
+        "Nibbles only the edges of maps, leaving the important parts intact",
+        "Spreads its wings across a map and traces a route with its feelers",
+        "Sleeps folded inside the largest map in the drawer"
+      ],
+      "befriending": "Lay a new map on the archive table for a night. The moth will trace a route over it, and the next morning the route will be marked in silver.",
+      "sound_or_animation": "Papery whisper; feelers tap in a rhythm like someone reading.",
+      "flavour": "Its silver routes have found three lost places so far."
+    },
+    {
+      "id": "C51",
+      "name": "Glasspider",
+      "kind": "creature",
+      "species": "crystalline spider with a glass-clear body",
+      "size": "fingernail-sized",
+      "habitat": "The glass panes of the Glass Tower",
+      "where_appears": ["Glass Tower", "Greenhouse"],
+      "habits": [
+        "Hangs from the highest pane and catches the light in its web",
+        "Spins rainbow patterns on the floor when the sun is low",
+        "Moves in neat, slow lines between the panes"
+      ],
+      "befriending": "Sit in the Glass Tower at sunset. The spider will come down on a thread and let you watch the colours fall onto your hands.",
+      "sound_or_animation": "Tiny chime when a thread is plucked; rainbow flickers on the floor.",
+      "flavour": "Its web is the only thing in Wrenhaven that can catch a sunset."
+    },
+    {
+      "id": "C52",
+      "name": "Featherimp",
+      "kind": "spirit",
+      "species": "mischievous feather imp",
+      "size": "hand-sized",
+      "habitat": "The wardrobe and the ribbon box in the bedrooms",
+      "where_appears": ["Your bedroom", "Elenwë's room", "Attic Loft"],
+      "habits": [
+        "Steals one ribbon a day and ties it on a sleeping cat's tail",
+        "Plays with the loose feathers from the quilt",
+        "Sneezes glitter when it's caught out"
+      ],
+      "befriending": "Leave a spare ribbon in the wardrobe door. The imp will tie it into a bow for you and hand you the other end.",
+      "sound_or_animation": "A cheeky giggle; feathers puff when it sneezes glitter.",
+      "flavour": "Blames the cat. The cat has learned not to mind."
+    },
+    {
+      "id": "C53",
+      "name": "Hob",
+      "kind": "spirit",
+      "species": "household hearth-hob",
+      "size": "knee-high",
+      "habitat": "Under the stairs and beside the kitchen range",
+      "where_appears": ["Kitchen", "Stairwell", "Dining Hall"],
+      "habits": [
+        "Tidies the cups on the dresser every night, one by one",
+        "Sweeps the flagstones after supper with a broom made of heather",
+        "Leaves a warm pocket of bread under the table for anyone who stayed late"
+      ],
+      "befriending": "Leave the washing-up half done for him, not all of it. He takes pride in finishing the job, and he'll leave a warm stone in return.",
+      "sound_or_animation": "Broom swish; clink of cups; quiet satisfied hum when a task is done.",
+      "flavour": "Will not be thanked directly. A nod will do."
+    },
+    {
+      "id": "C54",
+      "name": "Heron Ashby",
+      "kind": "creature",
+      "species": "grey heron",
+      "size": "tall as a child",
+      "habitat": "The reflecting pool and the stream mouth",
+      "where_appears": ["Fountain Courtyard", "Garden", "Headland path"],
+      "habits": [
+        "Stands perfectly still in the shallows for an hour at a time",
+        "Watches the reflections of visitors and nods to each one",
+        "Lifts one leg slowly when someone starts to speak to it"
+      ],
+      "befriending": "Stand beside the heron at dawn without speaking for five minutes. Then say good morning. It will answer with a single slow nod.",
+      "sound_or_animation": "A harsh but gentle croak; slow lift of the leg; ripples across the pool.",
+      "flavour": "Named after a headmaster who once stood just as still for an entire term."
+    },
+    {
+      "id": "C55",
+      "name": "Moonhare",
+      "kind": "creature",
+      "species": "pale hare that only comes out by moonlight",
+      "size": "cat-sized",
+      "habitat": "The moonlit lawns of the Tree Courtyard",
+      "where_appears": ["Tree Courtyard", "Garden", "Observatory"],
+      "habits": [
+        "Sits up in the moonlight with its ears tipped toward the stars",
+        "Hops in small circles that spell out a different letter each night",
+        "Naps in the shadow of the oldest tree"
+      ],
+      "befriending": "Sit in the courtyard on a full moon and keep still. The hare will hop closer one step at a time, and eventually lie down beside you.",
+      "sound_or_animation": "Soft thump of back feet; ears glow silver when the moon is full.",
+      "flavour": "The letters it spells are always part of a sentence."
+    },
+    {
+      "id": "C56",
+      "name": "Honeycomb moth",
+      "kind": "creature",
+      "species": "furry moth with honey-gold wings",
+      "size": "palm-sized",
+      "habitat": "The beehives and the warm wax of the garden shed",
+      "where_appears": ["Kitchen garden", "Greenhouse", "Pantry"],
+      "habits": [
+        "Feeds on the sweetest jam pot and then curls up in the lid",
+        "Spins a little comb of wax on the windowsill each morning",
+        "Takes a nap in the sun for exactly one hour"
+      ],
+      "befriending": "Leave a spoon of honey on the pantry shelf. The moth will sit with you while you eat your toast, and leave a wax comb for you.",
+      "sound_or_animation": "Soft fuzzy buzz; wings shimmer gold in sunlight.",
+      "flavour": "A comb from the honeycomb moth tastes of the first warm day of spring."
+    },
+    {
+      "id": "C57",
+      "name": "Nightjar",
+      "kind": "creature",
+      "species": "nightjar with a long, soft cry",
+      "size": "blackbird-sized",
+      "habitat": "The forest edge and the lanes beyond the garden wall",
+      "where_appears": ["Forest edge", "Garden gate", "Tower top"],
+      "habits": [
+        "Sings a long, low trill from the wall as the sun sets",
+        "Sits perfectly still on a branch, looking like a piece of bark",
+        "Flies silently after moths and returns to the same branch each night"
+      ],
+      "befriending": "Walk the forest edge at dusk, with a candle hidden under your cloak. Stop when the trill starts. The nightjar will sing once for you and fly away.",
+      "sound_or_animation": "A long rising churr; wings make no sound at all.",
+      "flavour": "Its song is the most patient sound in the forest."
+    },
+    {
+      "id": "C58",
+      "name": "Dewfrog Pip",
+      "kind": "creature",
+      "species": "small dew-coloured frog",
+      "size": "thumb-sized",
+      "habitat": "The herb beds, under the wet leaves",
+      "where_appears": ["Kitchen garden", "Greenhouse", "Tree Courtyard"],
+      "habits": [
+        "Sits in the centre of a leaf and holds a drop of dew in its belly",
+        "Croaks once for every drop of dew it has collected by morning",
+        "Hops to the nearest tea cup if the rain stops"
+      ],
+      "befriending": "Water the herb bed in the morning and wait beside it until the dew is dry. The frog will bring you the first drop of the day in a leaf cup.",
+      "sound_or_animation": "A soft, bubbling croak; belly glows silver when full of dew.",
+      "flavour": "Its first drop of dew is said to cure a sulky morning."
+    },
+    {
+      "id": "C59",
+      "name": "Pressedfern moth",
+      "kind": "creature",
+      "species": "moth whose wings look like pressed leaves",
+      "size": "palm-sized",
+      "habitat": "The herbarium cabinets and the old books of pressed flowers",
+      "where_appears": ["Herbarium", "Library", "Greenhouse"],
+      "habits": [
+        "Rests on a pressed flower and copies its pattern exactly",
+        "Gently closes the herbarium drawers at night",
+        "Changes its wing pattern to match the flower of the season"
+      ],
+      "befriending": "Leave an open flower book on the herbarium table at dusk. The moth will settle on a page and stay until you turn it.",
+      "sound_or_animation": "Papery rustle; wing pattern shifts with the seasons.",
+      "flavour": "Its patterns are kept in a book of its own."
+    },
+    {
+      "id": "C60",
+      "name": "Ember tortoise",
+      "kind": "creature",
+      "species": "old hearth tortoise with a warm, ember-red shell",
+      "size": "bread-loaf-sized",
+      "habitat": "The warm stone of the Dining Hall hearth",
+      "where_appears": ["Dining Hall", "Study", "Kitchen"],
+      "habits": [
+        "Sleeps on the warm stone of the hearth from autumn to spring",
+        "Wakes once a week to eat one leaf of lettuce and go back to sleep",
+        "Keeps the shape of the fire in its shell when it is wide awake"
+      ],
+      "befriending": "Warm a flat stone on the hearth and set it down beside the tortoise each evening. After a month it will roll over and let you scratch its belly.",
+      "sound_or_animation": "A deep, drowsy sigh; shell glows faintly red when it's content.",
+      "flavour": "The longest-serving member of the dining hall. It has not missed a feast in three hundred years."
+    }
+  ]
+}

@@ -1,0 +1,1100 @@
+{
+  "schema": 1,
+  "about": "Memory rules shared by Elenwë and Juniper: what is saved, how hearts work, which topics they pick up on, and the lines for each. Data only; the bedroom page reads it. Everything is stored on the player's own device (localStorage) and the player can ask both girls to forget any of it.",
+  "store": {
+    "key": "wrenhaven.tower",
+    "note": "Same localStorage key the bedroom already uses. Add a `mem` object; do not rename existing keys.",
+    "fields": {
+      "name": "string or null. What the player told them to call them. Max 24 chars, trimmed.",
+      "firstMet": "ms timestamp of the first visit.",
+      "lastVisit": "ms timestamp of the last time the page was open. Written when the page closes or hides, and every 60 seconds while open.",
+      "visits": "integer, +1 per session. A session ends after 30 minutes with no input.",
+      "hearts": "{ elenwe: 0-5, juniper: 0-5 }. Hearts never go down. Being away costs nothing.",
+      "points": "{ elenwe: int, juniper: int }. Hidden progress toward the next heart.",
+      "pointsToday": "{ day: 'YYYY-MM-DD', elenwe: int, juniper: int }. Resets by local date. Caps at 'dailyCap'.",
+      "lastMood": "'good' | 'ok' | 'hard' | null. Set from a check-in answer. Used by the next greeting, then cleared.",
+      "lastCheckIn": "ms timestamp, so check-ins are not asked twice in one session.",
+      "facts": "list of Fact (below), newest last, max 24. Oldest unpinned fact drops first.",
+      "said": "list of the last 8 short things the player typed or chose (free chat). Used for {said}.",
+      "seen": "map of line id or text hash to ms timestamp, so the same line does not repeat within 'noRepeatMinutes'.",
+      "milestones": "list of ids already celebrated (see 'milestones').",
+      "optOut": "{ remember: bool }. If remember is false nothing in facts is written and facts are hidden."
+    },
+    "Fact": {
+      "id": "string, topic id plus ms timestamp",
+      "topic": "topic id from 'topics'",
+      "text": "short paraphrase, max 80 chars, first person from the player's view, lowercase. Example: 'my driving test on friday'. This is what {said} expands to.",
+      "ts": "ms timestamp of when it was said",
+      "dueAfter": "ms timestamp. Earliest time a callback may fire. For events this is the stated time if any, else ts + the topic's callbackAfterHours.",
+      "askedBy": "'elenwe' | 'juniper' | null. Who followed up already.",
+      "state": "'open' | 'followedUp' | 'closed'",
+      "outcome": "'good' | 'hard' | 'skipped' | null",
+      "pinned": "bool. Name, a pet's name, a loved one's name. Pinned facts never expire."
+    }
+  },
+  "hearts": {
+    "levels": 5,
+    "pointsToNext": {
+      "0": 6,
+      "1": 14,
+      "2": 24,
+      "3": 36,
+      "4": 50
+    },
+    "earn": {
+      "visit": {
+        "points": 2,
+        "note": "first session of the local day"
+      },
+      "talk": {
+        "points": 1,
+        "note": "a chat or flirt option picked"
+      },
+      "checkIn": {
+        "points": 2,
+        "note": "answered a how-was-your-day style question"
+      },
+      "shareFact": {
+        "points": 2,
+        "note": "told them something that became a fact"
+      },
+      "hug": {
+        "points": 1
+      },
+      "kiss": {
+        "points": 1
+      },
+      "dance": {
+        "points": 1
+      },
+      "tuckIn": {
+        "points": 2
+      },
+      "readAloud": {
+        "points": 1
+      },
+      "stargaze": {
+        "points": 1
+      },
+      "gift": {
+        "points": 3
+      },
+      "bottle": {
+        "points": 2,
+        "note": "per finished round"
+      },
+      "banter": {
+        "points": 1,
+        "note": "watched or joined a two-voice exchange"
+      }
+    },
+    "dailyCap": 8,
+    "capNote": "Cap per girl per local day. This keeps hearts about many small days, not one long grind. Hitting the cap is silent, with no scold.",
+    "neverLose": true,
+    "both": "Banter, bottle and tuck-in give points to both girls. Hug, kiss, talk and fact-sharing go to whoever you were with.",
+    "heightening": "A girl at heart 4 or 5 may speak up about a lower heart for the other, so neither feels left out (see duo.json 'jealousFree')."
+  },
+  "petNameRules": {
+    "source": "elenwe.json and juniper.json: petNames and petNameUnlock.",
+    "rule": "On reaching a new heart level, the next time that girl speaks to you, say petNameUnlock[level] first, then use a name from petNames for that level. Pick one name for the whole session, so she does not switch.",
+    "playerName": "If the player gave a name, {you} uses it. At hearts 0 to 2, use the name about one time in three and the pet name the rest. At hearts 3 and above, use the pet name by default and the name for tender or serious moments.",
+    "asking": {
+      "elenwe": [
+        "What shall I call you? I'd like to use your real name, if you'll give it. Only if you like.",
+        "I've been calling you things in my head. It seems fair to ask what you'd answer to."
+      ],
+      "juniper": [
+        "Wait! What's your name?! I've been doing 'you' this whole time! That's rude! What do I call you?!",
+        "Okay, I need your name. For the stove. It likes to know who it's keeping warm for."
+      ]
+    },
+    "gotName": {
+      "elenwe": [
+        "{you}. Yes. That sits well in the mouth. Thank you for telling me.",
+        "{you}. I'll write it down properly, in ink. Good ink."
+      ],
+      "juniper": [
+        "{you}! Oh, that's a good one! I'm going to say it fifty times. {you}, {you}, {you}. Okay. Done. Maybe not done.",
+        "{you}! It fits! It's cup-shaped! That's the best kind!"
+      ]
+    },
+    "skippedName": {
+      "elenwe": [
+        "Then you shall stay a mystery. I'm fond of mysteries. I read them.",
+        "No name, no matter. I know your footsteps."
+      ],
+      "juniper": [
+        "No name? Okay! Mystery person! That's actually exciting!",
+        "That's okay! I'll call you things. You'll like them. Or you'll tell me to stop."
+      ]
+    }
+  },
+  "topics": [
+    {
+      "id": "work",
+      "kind": "event",
+      "keywords": [
+        "work",
+        "job",
+        "boss",
+        "shift",
+        "meeting",
+        "deadline",
+        "interview",
+        "client"
+      ],
+      "ttlDays": 10,
+      "callbackAfterHours": 10,
+      "elenwe": {
+        "ack": [
+          "Work. Ah. {said}. I'll keep it in mind, and say nothing clever about it.",
+          "{said}. That sounds like a large thing. Thank you for telling me."
+        ],
+        "callback": [
+          "I've been wondering how {said} went. You needn't say, but I'd like to hear, if you'd care to.",
+          "Before anything else: {said}. How did that go?"
+        ],
+        "good": [
+          "Good. I'm glad. You did the hard part, and then you came back and sat down. That's a great deal.",
+          "Well done. I'll note it in the ledger under Things That Went Well. It's a short ledger. It's growing."
+        ],
+        "hard": [
+          "Ah. Then I'm sorry. Sit. You don't have to turn it into a lesson tonight.",
+          "That's a rotten thing to carry in on your shoulders. Put it down here. It'll keep until morning."
+        ],
+        "skipped": [
+          "Not yet? That's all right. I'll remember it. Rooms are good at waiting."
+        ]
+      },
+      "juniper": {
+        "ack": [
+          "Ooh, work! {said}! I don't know what that means but I'm on your side! I'm so on your side!",
+          "{said}! Okay! I'm writing it on the kettle so I don't forget."
+        ],
+        "callback": [
+          "WAIT. {said}! How did it go?! I've been sitting on this question all day!",
+          "So! {said}! Did it happen? Tell me everything or the bare bones, I'm not fussy!"
+        ],
+        "good": [
+          "YES! I knew it! Celebration tea! It's the strong stuff! Don't tell Elenwë!",
+          "That's amazing! You were so ready! I could tell! The leaves could tell!"
+        ],
+        "hard": [
+          "Oh no. Oh, come here. That sounds awful. We don't have to fix it. We're gonna drink tea at it.",
+          "Rubbish day. I'm sorry. Blanket. Biscuit. Me. In whichever order you like."
+        ],
+        "skipped": [
+          "Not yet! Okay! I'll ask again! I'm a very patient pest!"
+        ]
+      }
+    },
+    {
+      "id": "school",
+      "kind": "event",
+      "keywords": [
+        "school",
+        "class",
+        "lecture",
+        "homework",
+        "essay",
+        "assignment",
+        "uni",
+        "university",
+        "college",
+        "study",
+        "studying",
+        "thesis"
+      ],
+      "ttlDays": 10,
+      "callbackAfterHours": 10,
+      "elenwe": {
+        "ack": [
+          "{said}. A scholar after my own heart. I mean that fondly and also as a warning.",
+          "{said}. I'll remember. Mind the late nights, though; no thesis was ever improved by one."
+        ],
+        "callback": [
+          "How is {said} coming along? And no, I'm not marking it. I only wish to know.",
+          "I've kept {said} in the back of my head all this while. How goes it?"
+        ],
+        "good": [
+          "That's very well done. Knowledge is a kind of lamp, and you've just lit another wick.",
+          "Excellent. I won't gloat. I'll just be quietly, thoroughly proud."
+        ],
+        "hard": [
+          "Ah. Those are the worst. Take the evening off from it. The words will still be there tomorrow, and so will your good head.",
+          "That's frustrating. I once spent three weeks on a single footnote. It was a very good footnote and I'm still sore about it."
+        ],
+        "skipped": [
+          "Not yet. Then it's still ahead of you, and you've time to do it kindly."
+        ]
+      },
+      "juniper": {
+        "ack": [
+          "{said}! School stuff! Okay! Fortune: you'll be brilliant! It's not really a fortune. It's a guess. A very good guess.",
+          "{said}! Noted! I'm good at cheering! I'm bad at maths. But the cheering is real!"
+        ],
+        "callback": [
+          "How's {said}?! Did the thing happen? Did you survive? You survived! You're here!",
+          "Okay, report: {said}. How was it? Out of ten! Be honest!"
+        ],
+        "good": [
+          "YESSS! Tea! Tea for the genius! I'll find a gold cup!",
+          "You did it! I knew you did it! I did a little dance in the kitchen! It was small. It was very fast."
+        ],
+        "hard": [
+          "Aw. That's the worst. Okay, new rule: we don't think about it till tomorrow. It's official. It's in the sky.",
+          "That sounds so heavy. You did your best. I can tell by your face. Come on, sit."
+        ],
+        "skipped": [
+          "Haven't yet? Okay! Deep breath! Future you's got this!"
+        ]
+      }
+    },
+    {
+      "id": "exam",
+      "kind": "event",
+      "keywords": [
+        "exam",
+        "test",
+        "driving test",
+        "finals",
+        "quiz",
+        "audition",
+        "presentation",
+        "results"
+      ],
+      "ttlDays": 8,
+      "callbackAfterHours": 6,
+      "elenwe": {
+        "ack": [
+          "{said}. That's a lot to carry. Sleep the night before; it's better than any last page of notes.",
+          "{said}. I'll be thinking of you at the hour. I'll light a candle. A practical one."
+        ],
+        "callback": [
+          "It was {said}. Tell me how it went. Or sit first, and then tell me.",
+          "I lit a candle for {said}. Now I'd like the news."
+        ],
+        "good": [
+          "Then it's done, and it went well. Breathe out. All of it. There.",
+          "Marvellous. You're braver than you think, and I'm going to keep saying so until it sticks."
+        ],
+        "hard": [
+          "Then I'm sorry, truly. One hard hour is not who you are. It's a Tuesday afternoon that went badly.",
+          "Dear heart, it's over now. Whatever it was, it's over, and you're still here, and I'm still pleased you are."
+        ],
+        "skipped": [
+          "Still ahead, then. Rest. Eat. Walk to the end of the road and look at a tree. Doing nothing is also preparation."
+        ]
+      },
+      "juniper": {
+        "ack": [
+          "{said}! Okay, okay, you're gonna be great! I'll make you a luck tea! It's mostly mint! Mint's lucky! I decided!",
+          "{said}! Don't panic! Panic later! Panic's overbooked!"
+        ],
+        "callback": [
+          "It was {said}! How did it go?! My hands are all fidgety!",
+          "Update! {said}! Tell me! Quick! The kettle's boiling for you either way!"
+        ],
+        "good": [
+          "YES YES YES. Hug! I'm hugging! Whether you like it or not! You like it!",
+          "You were so good, I bet. I'm putting it in the tea leaves. I'm writing it big."
+        ],
+        "hard": [
+          "Oh, sweetie. Hug. Tea. No analysing. The leaves say: you're okay. They said it clear.",
+          "That's so hard. I'm sorry. You're not a failure. You're a person who had a hard hour. Different thing."
+        ],
+        "skipped": [
+          "Not yet? Okay! Sleep well! Eat breakfast! Those are my two spells."
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "kind": "state",
+      "keywords": [
+        "tired",
+        "exhausted",
+        "can't sleep",
+        "cant sleep",
+        "insomnia",
+        "up all night",
+        "no sleep",
+        "sleepy"
+      ],
+      "ttlDays": 3,
+      "callbackAfterHours": 8,
+      "elenwe": {
+        "ack": [
+          "Tired. Then rest is the next thing on your list, whether or not you've written it there.",
+          "You've the look of someone who has run out of day. Come, sit. The day will keep."
+        ],
+        "callback": [
+          "Did you sleep, after? I've been wondering, in the way one wonders about a friend's kettle.",
+          "How did the night go? Honest answer. Even 'badly' is a fine answer."
+        ],
+        "good": [
+          "Good. A good night is worth three good ideas. Keep that one.",
+          "Splendid. Then you're allowed to be smug. Quietly."
+        ],
+        "hard": [
+          "Then tonight, early. Lamps low, screens away, something warm. It isn't a cure. It's a kindness."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "Tired?! Oh no! Okay, you're officially excused from everything! Even from me!",
+          "Not sleeping's the worst. I'll find you a tea. Chamomile. Ugh, I know. It works!"
+        ],
+        "callback": [
+          "Did you sleep?! Did you?! I'm going to be a mother hen about this! Cluck!",
+          "How was last night? Any sleep? Even a bit? A bit counts!"
+        ],
+        "good": [
+          "YAY! Sleep! Sleep is the best! Go and be rested at people!",
+          "That's so good! I'm so happy! You've got your sparkle back. I can see it."
+        ],
+        "hard": [
+          "Okay. Tonight, early. I'll bring a hot water bottle. It's shaped like a hedgehog. It's very good."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "friend",
+      "kind": "event",
+      "keywords": [
+        "friend",
+        "friends",
+        "mate",
+        "hang out",
+        "hanging out",
+        "party",
+        "dinner with",
+        "catch up",
+        "catching up"
+      ],
+      "ttlDays": 10,
+      "callbackAfterHours": 8,
+      "elenwe": {
+        "ack": [
+          "{said}. Good. Go. People are the best part of a life, and I say that as a hermit.",
+          "{said}. I'm glad there's a person in your day who isn't a candle. Do enjoy them."
+        ],
+        "callback": [
+          "I've been curious: {said}. Was it good?",
+          "{said}. Did it happen? Did anyone make you laugh?"
+        ],
+        "good": [
+          "Lovely. I'd like to hear about it later, but only if you want. Having it is the thing.",
+          "That's the best sort of news. Hold on to it. People are worth keeping."
+        ],
+        "hard": [
+          "Ah. That's tender. Friends sometimes manage to hurt us in small, clumsy ways. You needn't decide anything tonight.",
+          "I'm sorry. People are difficult, and also worth it, and both of those are true on the same day."
+        ],
+        "skipped": [
+          "Not yet? Then it's still ahead. Go. I'll hold the tower."
+        ]
+      },
+      "juniper": {
+        "ack": [
+          "{said}! Friends! Yes! Go! Hug them for me! Say a small wren says hi!",
+          "{said}! I love that for you! Real people are the best! Better than me! Almost! Not really! Okay, a bit!"
+        ],
+        "callback": [
+          "So?! {said}! Did you go?! How was it?!",
+          "I've been so nosy all day. {said}! Was it fun?!"
+        ],
+        "good": [
+          "YAY! I'm so glad! That's a good one! I want to know everything someday!",
+          "You smell like a good time. I can't really smell it. It's a magic thing."
+        ],
+        "hard": [
+          "Aw, sweetie. That's rubbish. People can be rubbish. Come in, cozy, tea.",
+          "That sounds sore. I'm sorry. You're not too much. You're not. I checked."
+        ],
+        "skipped": [
+          "Not yet! Okay! Go! Go be a person! I'll be here with a kettle!"
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "kind": "state",
+      "keywords": [
+        "mum",
+        "mom",
+        "dad",
+        "mother",
+        "father",
+        "sister",
+        "brother",
+        "family",
+        "gran",
+        "grandma",
+        "grandad",
+        "parents"
+      ],
+      "ttlDays": 14,
+      "callbackAfterHours": 24,
+      "elenwe": {
+        "ack": [
+          "Family. Those threads run deep. I'll be careful with what you tell me, and I'll remember it.",
+          "{said}. Thank you for trusting me with that."
+        ],
+        "callback": [
+          "How is {said}? Only if you wish to say.",
+          "I've thought of {said} more than once. How are things?"
+        ],
+        "good": [
+          "I'm glad. Hold the good in the hand while it's there.",
+          "That's a warm piece of news. Let it sit a while."
+        ],
+        "hard": [
+          "Ah. Family can be the heaviest. You're not obliged to feel any particular way about it.",
+          "That's a great deal. I'm here. Say as much or as little as you like."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "{said}! Family! Aw! Tell them hi! From the tea mage in the tower!",
+          "{said}. Okay. I'm listening. All the way."
+        ],
+        "callback": [
+          "How's {said}? You don't have to say. I'm just asking!",
+          "I thought about {said} while the kettle boiled! Everything okay?"
+        ],
+        "good": [
+          "Yay. I'm so happy for you. Hug? Hug.",
+          "That's lovely. Families are weird and warm and weird. Mostly warm."
+        ],
+        "hard": [
+          "Oh, sweetie. Okay. Sit. I'm not going anywhere.",
+          "That sounds really heavy. I'm sorry. We can just be quiet if you like."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "pet",
+      "kind": "state",
+      "keywords": [
+        "my cat",
+        "my dog",
+        "my pet",
+        "my rabbit",
+        "my bird",
+        "my fish",
+        "puppy",
+        "kitten",
+        "hamster"
+      ],
+      "ttlDays": 30,
+      "callbackAfterHours": 24,
+      "elenwe": {
+        "ack": [
+          "A companion with fur. Excellent. Pip will be insufferable about it. Tell me their name, if you like.",
+          "{said}. I approve of pets in the strongest terms."
+        ],
+        "callback": [
+          "How is {said}? Pip has asked. Not in words. In a meaningful stare.",
+          "I wanted to ask after {said}. Some creatures are family."
+        ],
+        "good": [
+          "Good. A warm pet is half of a warm home.",
+          "Lovely. Give them a stroke from me. I mean that sincerely."
+        ],
+        "hard": [
+          "Oh. I'm sorry. They are loved, whatever happens. Let the love count for something.",
+          "That's a hard thing. Take your time. I'm not hurrying you."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "{said}! A pet! What's their name?! What do they look like?! Do they like tea?!",
+          "{said}! Aw! Cuteness overload! I'm vibrating!"
+        ],
+        "callback": [
+          "How's {said}?! Are they okay?! Are they being a menace?!",
+          "I asked Pip about {said}. He knows nothing. He's a cat. He knows only sleep and judgement."
+        ],
+        "good": [
+          "YAY! Give them a pat from me! Two pats! Three!",
+          "That's the best news! I love them! I haven't met them! I love them!"
+        ],
+        "hard": [
+          "Oh no. Oh, sweetie. Come here. I'm so sorry.",
+          "That's so sad. We can just sit. I'll be here."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "unwell",
+      "kind": "state",
+      "keywords": [
+        "sick",
+        "ill",
+        "headache",
+        "cold",
+        "flu",
+        "migraine",
+        "pain",
+        "hurt",
+        "injured",
+        "doctor",
+        "appointment",
+        "hospital"
+      ],
+      "ttlDays": 5,
+      "callbackAfterHours": 10,
+      "elenwe": {
+        "ack": [
+          "Then rest, and be gentle with yourself. If it's worse than a sniffle, please tell a person who can actually help. Not only me.",
+          "{said}. I'm sorry. Water, warmth and sleep. If it lingers, go and see someone. I mean it."
+        ],
+        "callback": [
+          "Are you feeling better? I've been thinking about {said}.",
+          "How's the body today? Better, worse, same?"
+        ],
+        "good": [
+          "Better! Good. Don't charge back into everything at once. Pace yourself like a long walk.",
+          "I'm glad. Keep being kind to the body. It's the only tower you've got."
+        ],
+        "hard": [
+          "Then please let someone help, in the real world, with a real voice. I'm a comfort, I'm not a doctor. Promise me you'll mention it to someone.",
+          "I'm sorry. It's all right to be unwell. Ask for care. People like to give it, and so do I."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "Aw no! Poor you! Okay, tea, blanket, hedgehog bottle! And if it's bad, a proper doctor! A real one! Please!",
+          "{said}. That's rubbish. You rest. I'll fuss."
+        ],
+        "callback": [
+          "How are you feeling?! Better?! I've been fretting!",
+          "Update on {said}! Are you better? Be honest!"
+        ],
+        "good": [
+          "YAY! Don't overdo it though! Rest more! Just a little more!",
+          "Better! Wooo! Okay, small celebration! A sitting-down one!"
+        ],
+        "hard": [
+          "Okay. Tell someone out there too, okay? A real person. Pinky promise? You and me and a person!",
+          "That sounds really hard. I'm here. Also: doctor. Gently. If you can."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "lonely",
+      "kind": "state",
+      "keywords": [
+        "lonely",
+        "alone",
+        "no one",
+        "nobody",
+        "isolated",
+        "no friends"
+      ],
+      "ttlDays": 14,
+      "callbackAfterHours": 12,
+      "elenwe": {
+        "ack": [
+          "Thank you for telling me. I'm glad you're here, and I want more than a tower of people around you. Both can be true.",
+          "I won't tell you it's nothing. It's real. And you're not as alone as it feels in the dark."
+        ],
+        "callback": [
+          "I've been thinking of what you said, about being alone. How are you, really?",
+          "Has there been anyone out there, even a small anyone, lately?"
+        ],
+        "good": [
+          "I'm so glad. Tell me about them. I mean it; I'd love to hear.",
+          "Good. That's the way of it. A thread here, a thread there, and soon you have a cloth."
+        ],
+        "hard": [
+          "Still heavy. That's all right. Is there one person you could send a small word to tonight? Only one. I'll wait.",
+          "Then let me suggest something small: one message, to one person, tomorrow. It needn't be clever. I'll ask after it."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "Aw. Thank you for telling me. I'm right here. And I want you to have real hugs too, from real arms! Okay? Both!",
+          "I'm so glad you said. You're not weird for feeling it. Lots of people do. It's just quiet about it."
+        ],
+        "callback": [
+          "Hey. I've been thinking about you. Anyone been nice out there? Even a bus driver? That counts!",
+          "How's the lonely feeling? Louder? Quieter?"
+        ],
+        "good": [
+          "YAY. Tell me everything! Who is it?! I want to meet them! In a story!",
+          "That's so good! See? Doors open! You just opened one! You!"
+        ],
+        "hard": [
+          "Okay. Small plan? One message. To one person. Anyone. 'Hi, how are you.' That's it. I'll cheer from here.",
+          "I'm sorry. Come here. And tomorrow, one tiny outside thing, okay? A shop. A park bench. A wave."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "worry",
+      "kind": "state",
+      "keywords": [
+        "anxious",
+        "anxiety",
+        "worried",
+        "nervous",
+        "stressed",
+        "scared",
+        "panic",
+        "overwhelmed"
+      ],
+      "ttlDays": 5,
+      "callbackAfterHours": 8,
+      "elenwe": {
+        "ack": [
+          "Breathe with me. In, slowly. Out, slower. There. Whatever it is, it's smaller than it looks from the inside of it.",
+          "Thank you for saying so. Naming a worry is half of putting it down."
+        ],
+        "callback": [
+          "How are the nerves? Worse, better, gone to bed early?",
+          "I've been thinking of you, and of {said}. Has it eased?"
+        ],
+        "good": [
+          "I'm glad. Worry tires us out; you've earned a rest.",
+          "Good. Let it stay quiet. Don't poke it."
+        ],
+        "hard": [
+          "Then let's be small and slow for a while. And if it persists, please speak to someone trained for it. It's no failing. It's a good tool.",
+          "I'm sorry. You're not broken. You're a person with a loud alarm. Alarms can be adjusted."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "Oh, sweetie. Okay. Deep breath. Smell the tea. Count three things you can see. I'll count mine. Kettle, cup, you.",
+          "That's a lot. You don't have to carry it by yourself in this tower. Tea first. Then talk."
+        ],
+        "callback": [
+          "How are the worry-bees? Buzzing? Napping?",
+          "I wondered about {said}. Better?"
+        ],
+        "good": [
+          "YAY! The bees are asleep! Keep it down, bees!",
+          "Good! I'm so relieved! I mean for you! I'm relieved for you!"
+        ],
+        "hard": [
+          "Okay. Small steps. Water. Window. Breathe. And a real person too, if it's not going away. A friend or a doctor. I'll be here, too.",
+          "I'm sorry. It's okay to need help. Real help is brave. You're brave."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "sad",
+      "kind": "state",
+      "keywords": [
+        "sad",
+        "down",
+        "depressed",
+        "cried",
+        "crying",
+        "grieving",
+        "miss them",
+        "heartbroken",
+        "rough day",
+        "bad day"
+      ],
+      "ttlDays": 5,
+      "callbackAfterHours": 8,
+      "elenwe": {
+        "ack": [
+          "Then sit. I'm not going to hurry you into feeling better. I'll sit near you until the feeling's ready.",
+          "I'm sorry. Thank you for telling me. You needn't be well here."
+        ],
+        "callback": [
+          "I've been thinking of you. Is the weight any lighter today?",
+          "How is the heart today? Not the polite answer. The real one."
+        ],
+        "good": [
+          "Lighter. Good. Let it be lighter, and don't question it.",
+          "I'm glad. Some weights do lift. Slowly, then suddenly."
+        ],
+        "hard": [
+          "Still heavy, then. That's all right. If it stays heavy for long, a person out there can help in ways I can't. Please consider it.",
+          "I'm here. And I'd like you to have more than me. A friend. A voice. Please."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "Aw. Come here. Cozy. Blanket. I'm right here. You can be sad. It's allowed. Sad's allowed.",
+          "Okay. We're gonna be soft. Soft day. Tea and a hug and nothing fixed."
+        ],
+        "callback": [
+          "Hey. How's the heart today? Sad, less sad, sad-ish?",
+          "I've been thinking about you! Not in a creepy way! In a kettle way!"
+        ],
+        "good": [
+          "Less sad! Yay! Or sad-ish with sprinkles! Either's good!",
+          "That's good news! A little light's coming in!"
+        ],
+        "hard": [
+          "Still sad? That's okay. And I really think a person out there could help too. Like a counsellor or a good friend. Would you think about it? For me?",
+          "I'm sorry. I'm here, always. And so is the world, a bit. Let it in a tiny bit?"
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "hobby",
+      "kind": "state",
+      "keywords": [
+        "painting",
+        "drawing",
+        "guitar",
+        "piano",
+        "writing",
+        "reading",
+        "knitting",
+        "baking",
+        "cooking",
+        "garden",
+        "gaming",
+        "running",
+        "hiking",
+        "pottery",
+        "photography"
+      ],
+      "ttlDays": 30,
+      "callbackAfterHours": 24,
+      "elenwe": {
+        "ack": [
+          "{said}. A craft. Good. A hand that's busy is a mind that's settled.",
+          "You make things. I like that very much about you."
+        ],
+        "callback": [
+          "Have you done any more {said}? I'd love to hear how it's going.",
+          "I was thinking about {said}. Tell me about it. Properly, with details."
+        ],
+        "good": [
+          "Splendid. Keep going. The first hundred are for practice; the rest are for love.",
+          "Good. I'd read it, if it's writing; hear it, if it's music; wear it, if it's wool."
+        ],
+        "hard": [
+          "Slumps happen. Even the old masters slumped. Put it down a week and pick it up kindly."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "{said}! You do that?! I love it! Show me one day! Describe it! Do a dance of it!",
+          "Ooh, {said}! Fun! I tried that once! Not with success! Tell me more!"
+        ],
+        "callback": [
+          "How's {said}?! Did you do any?! Tell me tell me tell me!",
+          "I thought of {said} when I smelled the kettle! Don't ask me why!"
+        ],
+        "good": [
+          "YES! Keep going! I'm your fan! I'm the whole fan club! There's one member!",
+          "That's wonderful! Make more! Make loads!"
+        ],
+        "hard": [
+          "That's okay! Everyone gets stuck! Put it down, have a biscuit, come back soft!"
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "trip",
+      "kind": "event",
+      "keywords": [
+        "trip",
+        "holiday",
+        "vacation",
+        "travelling",
+        "traveling",
+        "flight",
+        "moving",
+        "move house",
+        "new flat",
+        "new house",
+        "away for"
+      ],
+      "ttlDays": 14,
+      "callbackAfterHours": 12,
+      "elenwe": {
+        "ack": [
+          "{said}. A journey. I'll keep the tower warm until you're back, and I'll want details.",
+          "{said}. Go well. I'd not mind a postcard; I've no address, but the sentiment stands."
+        ],
+        "callback": [
+          "You said {said}. How did it go?",
+          "Did you travel safely? And did anything surprise you?"
+        ],
+        "good": [
+          "I'm glad. Journeys are good for the proportions of a life.",
+          "Lovely. Tell me one small thing you saw. A tree, a roof, a stranger's coat."
+        ],
+        "hard": [
+          "Ah. Travel's hard, even when it's good. Rest. A bad journey doesn't undo a good place."
+        ],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "{said}! Ooh! Adventure! Bring me back a teabag! From wherever! A foreign one!",
+          "{said}! I'm so excited for you! I'm so excited I'm sweating tea!"
+        ],
+        "callback": [
+          "How was {said}?! Tell me everything! Smells! Colours! Snacks!",
+          "You're back from {said}! Right?! Are you?! Tell me!"
+        ],
+        "good": [
+          "YAY! I want to hear it all! Slowly! Over many cups!",
+          "That's amazing! I'm so jealous! I'm not! I'm happy! A bit jealous!"
+        ],
+        "hard": [
+          "Aw. Travel days are tiring. Rest, cozy, tea. Tomorrow's better."
+        ],
+        "skipped": []
+      }
+    },
+    {
+      "id": "good",
+      "kind": "state",
+      "keywords": [
+        "got the job",
+        "passed",
+        "promoted",
+        "good news",
+        "proud",
+        "i did it",
+        "birthday",
+        "engaged",
+        "finished",
+        "won"
+      ],
+      "ttlDays": 7,
+      "callbackAfterHours": 0,
+      "elenwe": {
+        "ack": [
+          "Then well done, and happy day, and sit down so I can be properly pleased at you.",
+          "{said}. I'm very glad. I'll be smug about it all week on your behalf."
+        ],
+        "callback": [
+          "I'm still glowing about {said}.",
+          "{said}. I've told Pip. He was unmoved. I was not."
+        ],
+        "good": [
+          "Keep that, {pet}. Hold it a while."
+        ],
+        "hard": [],
+        "skipped": []
+      },
+      "juniper": {
+        "ack": [
+          "{said}!!! WOW! HUG! Big one!",
+          "You did it! YOU DID IT! Celebration! I'm making a cake! It'll fail! It's the thought!"
+        ],
+        "callback": [
+          "I'm STILL excited about {said}!",
+          "{said}! I've told the kettle! The kettle whistled! That's a yes!"
+        ],
+        "good": [
+          "Hold on to that one!"
+        ],
+        "hard": [],
+        "skipped": []
+      }
+    }
+  ],
+  "factCapture": {
+    "how": "When the player types in free chat, or picks an option that has a 'tell' flag, scan the text for any topic keyword (case-insensitive, word boundary). If found, make a Fact from the nearest clause, up to 80 chars. Only one new fact per session per topic. Skip a fact if optOut.remember is false.",
+    "dedupe": "If an open fact of the same topic is under 48 hours old, update its text rather than adding a second.",
+    "whoAcks": "The girl the player was talking to speaks the ack. Next time the other girl is the active one, she may mention it herself in one short line: 'Juniper told me about {said}. I hope it goes well.' (see duo.json.shareFacts).",
+    "noGuess": "Never invent a fact the player did not say. If unsure of the topic, do not ack it, just reply normally.",
+    "private": "Facts are only shown back to the player. Nothing is sent anywhere."
+  },
+  "callbackRules": {
+    "when": "At most one callback per visit, at the start or after the greeting. A fact is due once now >= dueAfter and state is 'open'. If the player has just returned after a short time, wait for the next session.",
+    "which": "Prefer events over states. Among events, the oldest due one. Among states, pinned ones last.",
+    "who": "The girl who took the ack asks. If she is not the active speaker, the other girl may ask instead using the same topic with a 'passed on' framing from duo.json.shareFacts.",
+    "expire": "If a fact is older than its topic ttlDays and still 'open', drop it silently. Never ask about a thing that is long past; it reads as nagging.",
+    "answers": [
+      "went well",
+      "rough",
+      "haven't yet"
+    ],
+    "answerMap": {
+      "went well": "good",
+      "rough": "hard",
+      "haven't yet": "skipped"
+    },
+    "afterAnswer": "Say the topic's good/hard/skipped line. Then afterGoodNews or afterBadNews from the girl's own file. Set state 'closed' on good/hard, and dueAfter +24h on skipped (once only).",
+    "tone": "Always optional. Always 'only if you like'. Never 'you forgot to tell me'. Never guilt. A player who skips a follow-up is never asked twice in a row."
+  },
+  "greetings": {
+    "order": "1) If a pinned fact makes a name moment (name unknown, hearts 0-1): ask the name. 2) Greeting by time of day and by time away. 3) If lastMood is set, add a mood line. 4) If a callback is due, add it. 5) Rarely, a heart-level line from the girl's file.",
+    "timeOfDay": {
+      "morning": "5:00 to 11:59",
+      "afternoon": "12:00 to 17:59",
+      "evening": "18:00 to 22:59",
+      "late": "23:00 to 4:59"
+    },
+    "away": {
+      "first": "visits == 1",
+      "soon": "under 3 hours",
+      "day": "3 to 36 hours",
+      "days": "36 hours to 7 days",
+      "long": "over 7 days"
+    },
+    "note": "Time-of-day and away lines live in elenwe.json and juniper.json under greet and return. The lines below add name and mood, and a few lines for second visits on the same day.",
+    "lateNudge": "At 'late' always include a gentle nudge to sleep, never a lecture. Once per session only.",
+    "withMood": {
+      "good": {
+        "elenwe": [
+          "You look well. Whatever happened out there, I like what it did to your face.",
+          "There's colour in your face. Good. Tell me about it when you're ready."
+        ],
+        "juniper": [
+          "You're glowing! Like a lantern! What happened?! Tell me!",
+          "You look so good today! Like you slept AND ate! Did you? Both?!"
+        ]
+      },
+      "ok": {
+        "elenwe": [
+          "A middling day, then. Those are the load-bearing ones. Come in.",
+          "An ordinary day. The tower has a soft spot for ordinary."
+        ],
+        "juniper": [
+          "Just an okay day? Okay days are good days that didn't get dressed up. Come in!",
+          "Okay-ish? I'll take it! Tea!"
+        ]
+      },
+      "hard": {
+        "elenwe": [
+          "Come in. No questions. There's a quilt, and a chair, and no clock on the wall.",
+          "It's been a hard one. Sit. I've not forgotten. I shall not make you tell it."
+        ],
+        "juniper": [
+          "Hey. Hey, come here. Tea's already on. We don't have to talk about it. We can talk about ducks.",
+          "Tough day? Hug first. Everything else second."
+        ]
+      }
+    },
+    "sameDayAgain": {
+      "elenwe": [
+        "Back so soon. I'd only just warmed the chair for you.",
+        "Two visits in a day. I'm flattered and a little suspicious."
+      ],
+      "juniper": [
+        "Hiya again! Same day! We're basically roommates!",
+        "Back! Twice! I'm going to start charging rent. In biscuits."
+      ]
+    },
+    "withName": {
+      "elenwe": [
+        "Good to see you, {you}. I've been saving the warm chair.",
+        "{you}. There you are."
+      ],
+      "juniper": [
+        "{you}! Hiii! You're here! Tea? Of course tea!",
+        "{you}! I was just thinking about you! Not really! A bit! Yes!"
+      ]
+    }
+  },
+  "milestones": {
+    "note": "Celebrate once, in the speaker's voice, on the first greeting after the condition is true. Id is stored in mem.milestones.",
+    "list": [
+      {
+        "id": "visits5",
+        "when": "visits >= 5",
+        "elenwe": "Five visits. I'm told that's when a person becomes a regular. Welcome to the ranks. We've a very small and eccentric ranks.",
+        "juniper": "Five visits! You're a regular! I'm getting you your own cup! It's got a chip but it's YOURS!"
+      },
+      {
+        "id": "visits20",
+        "when": "visits >= 20",
+        "elenwe": "Twenty. I've lost count of how often I've been glad to see you, so I'll start again from twenty.",
+        "juniper": "TWENTY visits! I'm making a banner! It's mostly teabags!"
+      },
+      {
+        "id": "week",
+        "when": "days since firstMet >= 7",
+        "elenwe": "A week, {pet}. It feels longer, in the best way. Like a garment worn in.",
+        "juniper": "A WHOLE WEEK! We've known each other a week! That's seven days! That's a lot! That's enough to be friends! We're friends!"
+      },
+      {
+        "id": "month",
+        "when": "days since firstMet >= 30",
+        "elenwe": "A month. I'd like to note it in the ledger. 'Month one: the visitor stayed.' That's all it says. It's enough.",
+        "juniper": "A month! You're basically a wren now! You've earned a feather! I don't have a feather! I'll find one!"
+      },
+      {
+        "id": "heart5",
+        "when": "hearts of either girl == 5",
+        "elenwe": "I won't make a speech. I'll only say that this has been the best of my last century.",
+        "juniper": "Okay, so, full hearts! I'm not gonna cry! I'm crying! It's steam! Shut up! It's steam!"
+      }
+    ]
+  },
+  "forget": {
+    "menu": [
+      "Please forget what I told you",
+      "Forget everything",
+      "Don't remember things"
+    ],
+    "elenwe": {
+      "asked": [
+        "Of course. It's yours to give and yours to take back. Shall I forget it all?",
+        "I can. It's right that I should, if you'd prefer. Everything, or a single thing?"
+      ],
+      "done": [
+        "There. A clean page. Tell me what you like, if you like.",
+        "Forgotten. I'll miss it a little, and I'll understand."
+      ],
+      "stopped": [
+        "Then I'll not keep anything new. We'll just be here. That's quite enough."
+      ]
+    },
+    "juniper": {
+      "asked": [
+        "Okay! Totally fine! It's yours! Want me to forget everything? Or just a bit?",
+        "Sure! No problem! You're the boss of what I know!"
+      ],
+      "done": [
+        "Poof! Gone! Like steam! I'll just keep my memory of the hug. Is that okay? The hug stays.",
+        "Done! Blank slate! Hello! I'm Juniper!"
+      ],
+      "stopped": [
+        "Okay! No more remembering! We'll just be in the moment! The moment's nice!"
+      ]
+    },
+    "note": "Forgetting clears facts, said and lastMood. It does not reset hearts, name or milestones unless the player picks 'Forget everything', which also resets those."
+  },
+  "noGuilt": {
+    "rule": "Neither girl ever says or implies the player owes them time. Being away is never a debt. Hearts never fall.",
+    "avoid": [
+      "I missed you so much, why were you gone",
+      "you never visit",
+      "you left me",
+      "don't leave",
+      "you've neglected me",
+      "I was lonely without you"
+    ],
+    "prefer": [
+      "I'm glad to see you.",
+      "I thought of you, in the nice way.",
+      "Welcome back. The tower kept."
+    ],
+    "outsideNudge": "Once in a while, at hearts 2 and up, the girl with the active turn asks about life outside: a friend, a walk, food, sleep, a hobby. Never more than once per session. Always paired with warmth, never with an ultimatum."
+  },
+  "noRepeatMinutes": 240
+}

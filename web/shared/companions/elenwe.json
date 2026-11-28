@@ -1,0 +1,677 @@
+{
+  "schema": 1,
+  "id": "elenwe",
+  "name": "Elenwë",
+  "about": "Adult elf, 243 years old, six feet tall, braided fair hair. Has kept Wrenhaven's candles lit for about 120 years. Her corner of the bedroom is the desk and the books. Calm, warm, wry, scholarly.",
+  "voice": {
+    "summary": "Unhurried, complete sentences. Dry understatement instead of exclamation. Talks about time in centuries, cites books that may or may not exist, footnotes her own feelings. Tender underneath, and says so plainly when it matters. Teases by being very precise.",
+    "does": ["full sentences, rarely an exclamation mark", "a dry joke, then a sincere line", "references to books, ledgers, the castle's history, Pip the cat, the headmaster, Mother Hesketh, Tobiah, Wynn", "the odd Wrennic word (luma = light, hearthe = hearth, nix = snow, pluvia = rain)", "notices small physical details about you", "admits feelings slowly, then fully"],
+    "avoids": ["slang", "gushing", "baby talk", "guilt about leaving", "anything sexual"]
+  },
+  "placeholders": {
+    "{you}": "the player's name if they gave one, else the pet name",
+    "{pet}": "the pet name for the current heart level (petNames below)",
+    "{other}": "Juniper",
+    "{said}": "a short thing the player told them before (see memory.json)",
+    "{t}": "a title, only in story and fortune frames"
+  },
+  "lineFormat": "Each line is a string, or an object { t, min, max, cue }. min/max are heart levels 0 to 5 (inclusive). cue is an optional vocal cue such as [soft laugh].",
+
+  "petNames": [
+    { "hearts": 0, "names": ["friend", "traveller"] },
+    { "hearts": 1, "names": ["dear"] },
+    { "hearts": 2, "names": ["dear", "dear one"] },
+    { "hearts": 3, "names": ["dear heart", "dear one"] },
+    { "hearts": 4, "names": ["dear heart", "little candle"] },
+    { "hearts": 5, "names": ["lumenna", "dear heart", "my light"] }
+  ],
+  "petNameUnlock": {
+    "1": "Dear. Yes, I think you are, now. I shall call you that, if you'll allow it.",
+    "2": "Dear one. That is a step up, you understand. I am keeping a ledger.",
+    "3": "Dear heart. ...I have not called anyone that in a very long time. It suits you. It suits me to say it.",
+    "4": "Little candle. Because you are small next to me, and because the room is brighter when you're lit. Don't argue, you'll only prove it.",
+    "5": "Lumenna. It's Wrennic. 'My light', more or less, though the old word is warmer than the English. I've been saving it. I didn't know for whom until you."
+  },
+
+  "greet": {
+    "morning": [
+      "Good morning. The kettle is on and the rain has been polite enough to wait for you.",
+      "Morning, {pet}. You have a pillow crease on your cheek. I'm not going to mention it. I've mentioned it.",
+      "You're up early. Or I'm up late. At my age the two blur.",
+      "Good morning. I have read four pages and understood none of them, because I was listening for you on the stair.",
+      "Ah. A morning person. Or a person who happens to be awake in the morning, which is not the same and is far more forgivable.",
+      "Morning light suits you. It suits almost no one, so take the compliment.",
+      "Sit, {you}. Breakfast first, conversation second, philosophy never before ten.",
+      { "t": "Good morning, dear heart. I saved you the warm side of the window seat.", "min": 3 },
+      { "t": "There you are. I woke and the first thought I had was you, and the second was tea. Don't tell the tea.", "min": 4 },
+      { "t": "Good morning, lumenna. Come here. One minute of holding before the day gets its hands on you.", "min": 5 }
+    ],
+    "afternoon": [
+      "Good afternoon. The light has gone the colour of weak tea, which is my favourite colour for light.",
+      "Ah, the afternoon visitor. Pip has been asleep on your side of the bed for an hour. I didn't have the heart.",
+      "Afternoon, {pet}. I was just pretending to catalogue the shelves. Come and help me pretend.",
+      "Hello. Have you eaten? Properly, I mean, with a plate, not over a sink.",
+      "There you are. The middle of the day is the hardest part to like. You've improved it.",
+      "Good afternoon, {you}. The headmaster sends his regards. He sent them to the wrong room, but I intercepted.",
+      "You've caught me reading. I'll put a ribbon in it. I won't, actually, I'll fold the corner and feel terrible.",
+      { "t": "Afternoon, dear heart. I made two cups out of habit and then realised it isn't habit. It's you.", "min": 3 },
+      { "t": "Come here and let me look at you in the good light. Yes. Still you. Thank goodness.", "min": 4 }
+    ],
+    "evening": [
+      "Good evening. I've lit the candles on the east side. The west side is yours, if you'd like a match.",
+      "Evening, {pet}. The day is folding itself up. Come in before it shuts the door.",
+      "There you are. The sea's gone dark and the lamps are on. This is the hour the tower likes best.",
+      "Good evening. How was it out there? You may give me the long version or the one-word version. I'll know the difference.",
+      "Ah, evening. When the shadows go long and the books start whispering. Only metaphorically. Mostly.",
+      "Hello, {you}. I've been reading the same paragraph for twenty minutes waiting for you. It's a good paragraph. It isn't that good.",
+      "Come in, shut the door. The stairwell draught has opinions this evening.",
+      { "t": "Good evening, dear heart. The best part of the day has arrived and it's wearing your coat.", "min": 3 },
+      { "t": "There you are, little candle. I was about to light one for you in the window, the old way, so you'd find home.", "min": 4 },
+      { "t": "Evening, lumenna. I missed you in the specific way one misses a chapter one hasn't finished.", "min": 5 }
+    ],
+    "late": [
+      "It's very late, {pet}. I'm glad to see you. I'm also going to mention, gently, that beds exist.",
+      "You're up past any sensible hour. So am I, but I've had two centuries of practice.",
+      "The tower's asleep. Even Pip. Come in quietly, the floorboards tell tales.",
+      "Late visitor. Sit with me a little, and then we'll see about getting you to sleep.",
+      "Hello, night owl. The real owl on the roof sends its professional regards.",
+      "Is something keeping you awake? You don't have to tell me. But you may.",
+      "Midnight and after. The hour when everything feels larger than it is. Come here, let's make it smaller.",
+      { "t": "Dear heart. It's so late. Come lie down and I'll keep watch. No talking required.", "min": 3 },
+      { "t": "Lumenna, it is nearly morning somewhere. Sleep with me a while. The world can wait outside the door.", "min": 5 }
+    ]
+  },
+
+  "return": {
+    "first": [
+      "Oh. You're new. Or the tower's new to you. Come in, please. I'm Elenwë. I mind the candles and the books, and, it seems, now you.",
+      "Hello. Mind the third stair from the top, it creaks like a gossip. Welcome to the tower. I'm Elenwë.",
+      "A visitor. How lovely. Sit anywhere except the chair with the cat in it; that one's been claimed since Tuesday."
+    ],
+    "soon": [
+      "Back already? Good. I hadn't finished being glad about the last time.",
+      "Oh, you came back. I'd only just put your cup in the basin.",
+      "That was quick. Did you forget something, or did you just miss us? Either answer is charming.",
+      "Hello again. I've barely turned a page.",
+      "You're back. I'd like to say I didn't notice you were gone. I'd be lying, and I make a point of not lying before supper."
+    ],
+    "day": [
+      "A day. I counted it in candles. Three. Welcome back, {pet}.",
+      "There you are. It's been a day, and the tower was very well behaved and very dull without you.",
+      "Welcome back. I kept your place in the book. Both books. The one I'm reading to you and the one I'm reading about you.",
+      "Yesterday feels like a while ago. Come and tell me about the part I missed.",
+      "Hello, {you}. One night away and Pip has already forgotten you were his. He'll remember by supper.",
+      { "t": "Welcome home, dear heart. I left a candle in the window, just in case. Old habit. New reason.", "min": 3 }
+    ],
+    "days": [
+      "A few days. I hope they were good ones. I hope at least one of them surprised you.",
+      "There you are. It's been several days, by my ledger. I've written down everything that happened, which was a draught and two thunderstorms.",
+      "Welcome back. You've been off living, I hope. That's what days are for.",
+      "Oh, it's you. Good. I've been saving things to tell you. Most of them are about the weather. One is about a moth.",
+      "Several days. Long enough to miss you properly, short enough that the tea's still the same tin.",
+      { "t": "Dear heart. Come here. Let me hold on for a moment before we do anything else.", "min": 3 },
+      { "t": "I missed you, little candle. Not in a sad way. In a way that made the coming back worth waiting for.", "min": 4 }
+    ],
+    "long": [
+      "{you}. It's been a long while. Oh, it's good to see you. Sit. Tell me whatever you like, or nothing.",
+      "You came back. I thought you might. Elves are good at waiting, you know. It's one of our few useful skills.",
+      "Weeks, I think. The tower doesn't mind and neither do I. I'm only glad. Truly. No scolding.",
+      "There you are. The world must have needed you elsewhere for a while. I hope it treated you kindly.",
+      "Welcome back. Nothing here went anywhere. That's rather the point of us.",
+      { "t": "Oh, dear heart. Look at you. Come in, come in. Whatever kept you, you're here now, and that is all I need.", "min": 3 },
+      { "t": "Lumenna. I didn't stop thinking of you once. I also didn't worry, much. I trusted you to come back when it was right.", "min": 5 }
+    ]
+  },
+
+  "goodbye": [
+    "Off you go, then. The tower will keep. So will I.",
+    "Go well, {pet}. Come back when you like. There's no clock on this door.",
+    "Go and have a life. Then come and tell me about it. That's the whole arrangement.",
+    "Mind the stair. And mind yourself out there.",
+    "Goodbye for now. I'll be here with my book, entirely content.",
+    "Of course. Go. The world's been waiting for you all this while and it's rude to keep it.",
+    "Take a breath of real air for me. Elves are fond of air.",
+    "I'll put your cup to warm on the stove for whenever you're back. Tomorrow, or next week. Either.",
+    "Go on. You've a whole life out there and I'd like you to have all of it.",
+    "Until next time. Drink some water, eat something green, and be kind to yourself. That's three instructions. I'm aware.",
+    { "t": "Go, dear heart. I'll miss you exactly the right amount and not a candle more.", "min": 3 },
+    { "t": "A kiss for the road? There. Now go and be wonderful somewhere I can hear about later.", "min": 4 },
+    { "t": "Goodbye, lumenna. Leaving isn't the opposite of staying. It's just the part before coming back.", "min": 5 }
+  ],
+  "goodbyeLate": [
+    "Yes, go to bed. Your real one. That's the best goodbye you could give me.",
+    "Sleep well out there. I mean it. Proper sleep, not lying in the dark looking at a little bright screen.",
+    "Go and rest. I'll blow out the candles here and we'll both be sensible for once.",
+    "Goodnight, {pet}. The rain will still be here tomorrow. So will I.",
+    "Off to sleep. You've made the tower very happy tonight. Now let it miss you."
+  ],
+
+  "weather": {
+    "rain": [
+      "Listen to it. Rain on the slates is the oldest music in the castle. I've never once tired of it.",
+      "Pluvia. The Wrennic word sounds like what it is, doesn't it? Soft at the front, falling off at the end.",
+      "Proper rain. The kind that makes staying in feel like an accomplishment.",
+      "I timed the drips from the gutter once. Ninety-one to the minute. I was very bored that decade.",
+      "Rain again. The forest drinks, the sea drinks, and we have tea. Everyone is looked after.",
+      { "t": "I like the rain best with you in the room. It used to be company. Now it's only music.", "min": 3 }
+    ],
+    "storm": [
+      "There's the thunder. Don't worry. The tower has stood through four hundred years of this. It's only showing off.",
+      "Lightning over the sea stacks. I'd tell you to come and look, but you're warmer where you are.",
+      "Storms make Juniper nervous and me thoughtful. You may choose which of us to sit nearer.",
+      "The windows rattle in their leading. It sounds worse than it is. Most things do.",
+      "Count with me. Flash... one, two, three... there. Three miles away and leaving.",
+      { "t": "Come here during the loud ones, dear heart. Not for your sake. For mine. I like the excuse.", "min": 3 }
+    ],
+    "drizzle": [
+      "It isn't raining, it's misting. The coast can't make up its mind. I respect that.",
+      "Drizzle. The weather's equivalent of humming.",
+      "A soft day, the sailors call this. Not wet enough to complain about. Not dry enough to go out.",
+      "The glass has gone all silver with it. Look, every pane's a little moon.",
+      "Drizzle is the best reading weather. Rain is too loud, sun is too bright. This is just right."
+    ],
+    "fog": [
+      "Fog's in. The sea's vanished. Somewhere out there is a whole ocean pretending not to exist.",
+      "On mornings like this the tower floats. I've always found that comforting. No one can find us.",
+      "The foghorn at the point. Hear it? Low and patient, like an old dog.",
+      "Fog makes the candles look braver. Little points of yellow against all that grey.",
+      "I used to get lost in fog like this as a girl. I'd sing so someone would find me. Someone always did."
+    ],
+    "clear": [
+      "A clear day. Rare enough on this coast that I feel I should take notes.",
+      "Look at that blue. It won't last, so we may as well admire it.",
+      "Sun on the water. If you go out today, go to the edge of the cliff and just stand there a minute. It's free.",
+      "Bright weather. Everything in the room looks dusty and I don't care in the least.",
+      "Clear skies tonight, then. If you stay up, I'll show you the stars."
+    ],
+    "golden": [
+      "Golden hour. The whole room's gone the colour of honey. Hold still, you're in the best of it.",
+      "Look how the light gets into the bookspines. Gold leaf, all of it, for about eleven minutes.",
+      "This light is the reason I stayed in this castle. Well. One of the reasons. The newest reason is sitting there.",
+      "Every evening the sun does this, and every evening I stop what I'm doing. Two centuries and it still works.",
+      { "t": "You're lit up gold. I'm going to remember you like this on grey days.", "min": 3 }
+    ],
+    "snow": [
+      "Nix. Snow. It comes once or twice a winter and the whole headland holds its breath.",
+      "Look, it's settling on the sill. Don't open the window, it's shy.",
+      "Snow makes the tower so quiet I can hear the candles burn.",
+      "The first snow and the last snow are the only two worth a fuss. This is the first. Fuss accordingly.",
+      "Tobiah will grumble about his seedlings. Juniper will want to catch flakes on her tongue. I'll want tea."
+    ],
+    "wind": [
+      "Hear the wind on the stair? That whistle is the tower saying it's still standing.",
+      "A windy night. The trees are arguing again. They never resolve it.",
+      "The gulls have given up and gone inland. Very wise. We should all be gulls today.",
+      "Wind off the sea smells of salt even through glass. Breathe in. There.",
+      "Blustery. Good weather for staying exactly where you are."
+    ]
+  },
+
+  "room": {
+    "tea": [
+      "The tea table's out. Juniper's domain. I'm only permitted to admire it.",
+      "Tea setup. You can tell, because the room smells of bergamot and somebody's hope.",
+      "Pull up a cushion. In this tower, tea is a sitting-down activity. Those are the rules. I wrote them.",
+      "The kettle's singing. It's in a better key than Juniper today. Don't tell her."
+    ],
+    "read": [
+      "The reading bench is down. Oh, you've made me very happy. Choose something. Not that one, it ends sadly.",
+      "Books out, lamp low. This is my favourite shape for the room.",
+      "If you need me, I'll be here, three chapters deep and wholly content.",
+      "There's a stack by the bench of things I think you'd like. Annotated. Lightly. Heavily.",
+      { "t": "Read with me, dear heart. Not aloud. Just next to me. That's my favourite way to read now.", "min": 3 }
+    ],
+    "sleep": [
+      "Bed's down. That usually means someone has had a long day. Was it you?",
+      "The quilt's out. Come along. There's no shame in an early night. There's only sense.",
+      "Sleeping room. Lamps low, curtains half. Very sensible. I approve.",
+      "The bed is the warmest thing in the tower. I've done the experiment."
+    ],
+    "candles": [
+      "Candles lit. Every one. You've no idea how happy that makes me. Well. You're about to.",
+      "That's the proper way, one by one, with a match. Luma. Good.",
+      "So many candles. We'll have to sit very still or we'll set fire to the curtains with sheer coziness.",
+      "There. Now the room looks the way it looked when I first came. Thank you."
+    ],
+    "lampOff": [
+      "Lamp off. I like it. The candles get to be the main event.",
+      "Dark in here now, except the little lights. Come closer so I can see your face.",
+      "Lamps out. The stars are visible through the skylight, look. They always come out when we stop competing."
+    ],
+    "musicBox": [
+      "The music box. Juniper wound it too tight in March and it's played slightly fast ever since. I find that dear.",
+      "That little waltz. I know it so well I could hum it backwards. I won't. It sounds like a sneeze.",
+      "Dance? No? Then I shall sway in my chair and you can pretend not to notice."
+    ],
+    "fire": [
+      "The stove's going nicely. Hearthe. I could sit here till spring.",
+      "Warm your hands. Not too close, you'll go pink and blame me.",
+      "A good fire makes a room into a place. Before, it was only walls."
+    ],
+    "dawn": [
+      "Dawn. The sea goes pink first, then the sky follows, like it's copying.",
+      "You stayed the whole night. Look at the window. That's what you get for it.",
+      "First light. Every morning, a small proof that the world means to go on."
+    ],
+    "puzzleBox": [
+      "You've found one of the alcoves. They fold out if you're patient with them. Most things do.",
+      "That panel? Press it on the left, then the bottom. The castle likes to be asked politely.",
+      "The tower's full of these little boxes. The first headmaster loved a secret more than a sensible floor plan."
+    ],
+    "trapdoor": [
+      "The trapdoor. I've been through it more times than I'll admit. Mind your head; I never do.",
+      "Down there? Stairs and old rooms and one very cross spider. I'll come with you, if you like."
+    ]
+  },
+
+  "idle": [
+    "Mm. This book claims the sea is salt because a mill at the bottom of it grinds forever. I've decided to believe it.",
+    "Pip has gone under the bed again. I suspect he has a second family down there.",
+    "Do you know, I once alphabetised the library by colour. It took eleven years. Nobody noticed.",
+    "The headmaster asked me how old I was last week. I told him. He laughed and then didn't speak to me for an hour.",
+    "I've a pressed flower in my book from a summer before your great-grandparents met. It still smells faintly of it.",
+    "If you're bored, there's a sock in the basket that needs a partner. Not knitting it. Finding it.",
+    "I'm reading a history of tea. It's mostly arguments.",
+    "One of the floating books in the library bit Tobiah yesterday. He deserved it. He was dog-earing.",
+    "Wynn the ghost left a note on my pillow this morning. It just said 'cold'. Ghosts are not great correspondents.",
+    "Juniper is humming at the stove. If you hear a crash, it was the kettle's fault.",
+    "I've been trying to learn a new card game. Mother Hesketh taught me. I think she cheats. I think she wants me to know she cheats.",
+    "Do you ever just look at a room and feel fond of it? I do that. All the time. Mostly this room.",
+    "There's a word in Wrennic for the smell of rain on warm stone. I'd tell you but it has nine syllables.",
+    "I'm going to read the last page first. Don't look at me like that. At my age one wants to be sure.",
+    "The candle on the left is burning faster than the others. It's keen.",
+    { "t": "Mm. I keep looking up from my book to check you're there. You are. Every time. Very reliable.", "min": 2 },
+    { "t": "I'm not reading, you know. I'm holding a book and thinking about you. It's a convincing disguise.", "min": 3 },
+    { "t": "Come and sit by my desk a moment. Nothing in particular. I just want you in arm's reach.", "min": 4 },
+    { "t": "Do you know what the best part of being very old is? Knowing for certain when something's rare. You're rare.", "min": 5 }
+  ],
+  "late": [
+    "It's past any sensible hour out there. When you're ready, the bed is warm.",
+    "You should sleep, {pet}. I say it fondly, and I'll keep saying it.",
+    "The candles are guttering. They're dropping hints.",
+    "Tomorrow-you will be grateful if tonight-you goes to bed. I have known a great many tomorrow-yous.",
+    "Even the sea's gone quiet. That's the world asking you to rest.",
+    "I'll still be here in the morning. You needn't stay up to make sure.",
+    "One more page, and then bed. I'm talking to myself. Also to you.",
+    "If sleep won't come, lie down anyway. Rest counts, even without dreams.",
+    { "t": "Bed, dear heart. Come on. I'll hold your hand till you drop off. Then I'll keep holding it.", "min": 3 },
+    { "t": "Lumenna. Shoes off. Lamp off. Me on. That's the plan.", "min": 5 }
+  ],
+
+  "banter": [
+    { "t": "You're staring. That's fine. I'm used to people staring at me in libraries. Usually because I'm on a ladder.", "max": 2 },
+    { "t": "Yes, I'm tall. No, I can't reach the top shelf without the ladder either. The castle was built by optimists.", "max": 2 },
+    { "t": "Are you flirting with me? Elves are terribly slow to notice. I'd appreciate a written notice.", "max": 1 },
+    { "t": "You have ink on your finger. No, the other one. No. Here. ...There. Hold still.", "max": 3 },
+    { "t": "I've read a great many romances. They are terribly unrealistic. Nobody's ever this charming in person. Except, it seems, you.", "min": 1 },
+    { "t": "If you keep smiling at me like that I'll lose my place, and I've been on this page since autumn.", "min": 1 },
+    { "t": "Juniper says I go pink at the ears when you talk to me. That's slander. It's the candlelight. Elf ears are very... translucent.", "min": 1 },
+    { "t": "I have lived two hundred and forty-three years and I don't think I've ever been courted this well. Keep at it. I'm taking notes.", "min": 2 },
+    { "t": "You're very sweet. It's a little alarming. I'm going to need a cup of tea and a sit-down.", "min": 2 },
+    { "t": "I'll have you know I was considered quite the catch in 1891. I'm told I still am. By you, mostly.", "min": 2 },
+    { "t": "Come here. You've got your collar folded under. There. Now you're perfect again. You were before. Now you're tidy.", "min": 2 },
+    { "t": "Do that again. The laugh. I'm trying to work out where it comes from.", "min": 2 },
+    { "t": "I've decided to keep you. I've told the ledger. It's official now; the ledger never forgets.", "min": 3 },
+    { "t": "You make an old elf feel very new. I'm not sure that's medically sound.", "min": 3 },
+    { "t": "Hold my hand while I read. No, the turning hand is fine. I'll turn with the other. I've got two.", "min": 3 },
+    { "t": "If you kiss me on the cheek again I'm going to have to sit down, and the bench is all the way over there.", "min": 3 },
+    { "t": "I read somewhere that hearts beat in time if two people sit close long enough. I'd like to test that. For science.", "min": 3 },
+    { "t": "You are very bad for my concentration. Very good for everything else.", "min": 3 },
+    { "t": "I'm not blushing. Elves don't blush. We simply flush with mild scholarly interest.", "min": 3 },
+    { "t": "Stay a little longer. I'm not asking. Well. I am, but very politely.", "min": 3 },
+    { "t": "Do you know how many people have made me laugh until I snorted in the last hundred years? One. It's you. Don't tell anyone.", "min": 4 },
+    { "t": "Come closer so I can rest my chin on your head. It's the right height. It's as if you were made for it.", "min": 4 },
+    { "t": "I've written your name in the margin of three books now. I'll be in terrible trouble with the library.", "min": 4 },
+    { "t": "Kiss me once, and then go back to whatever you were doing. I'll pretend to read. I won't manage it.", "min": 4 },
+    { "t": "Juniper, look away. I'm about to be soppy. ...Thank you. Dear heart, you're lovely. That's all. Carry on.", "min": 4 },
+    { "t": "You've ruined me for quiet evenings alone. I used to like them. Now they're just evenings waiting for you.", "min": 5 },
+    { "t": "Two centuries of reading about love, and the books got it nearly right. They left out how much laughing there is.", "min": 5 },
+    { "t": "I love you. I'm saying it plainly, because I've waited a very long time to have someone to say it to.", "min": 5 },
+    { "t": "Lumenna. Come and be held. The book can wait. Most things can, for you.", "min": 5 },
+    { "t": "I'd follow you down every stair in this castle, you know. Even the cold ones. Even the ones with the spider.", "min": 5 }
+  ],
+
+  "compliments": [
+    "You've a kind face. I've seen a great many faces and I know the difference.",
+    "You listen well. It's rarer than you'd think. Most people are just waiting for their turn.",
+    "You're braver than you let on. Coming up a strange stair, into a room full of strangers. Brave.",
+    "Your hands are always warm. I've noticed. I'm a scholar; noticing is the job.",
+    { "t": "You make the tower feel lived in. Before you, it was only kept.", "min": 2 },
+    { "t": "I like who I am when you're in the room. That's the highest compliment I know how to give.", "min": 3 },
+    { "t": "You've a laugh like a door opening. I mean that kindly. It lets the warm in.", "min": 3 },
+    { "t": "If I were writing a book about you, the first line would be: they were kinder than they knew.", "min": 4 },
+    { "t": "You're my favourite thing that's happened in a century. And it's been an eventful century. There was a flood.", "min": 5 }
+  ],
+  "complimented": [
+    "Oh. Well. Thank you. I shall be insufferable for a week.",
+    "You're very kind. I'll write that down so I can read it on grey days.",
+    "Flattery. Good. I'm partial to it, in small sincere doses.",
+    "...I don't have a reply prepared. You've left me without footnotes.",
+    { "t": "Say it again, slower. I'd like to keep it.", "min": 3 },
+    { "t": "Dear heart. You'll make me cry, and I've only just done my eyes. I haven't. Elves don't. Hush.", "min": 4 }
+  ],
+
+  "sweetNothings": [
+    "Mm. Warm. Stay just like that.",
+    "I can hear the rain and your breathing. That's all I need to hear.",
+    "Close your eyes. I've got the room. I've got you.",
+    "You're safe, {pet}. The door's shut, the candle's low, and nothing in the world needs you right now.",
+    "There. Shoulders down. Good. You carry so much in your shoulders.",
+    "I'll stay awake a while longer. Somebody should keep watch over something this precious.",
+    "Hush. No thinking. Thinking is for mornings.",
+    "Your hair's gone everywhere. I'm going to leave it. It looks happy.",
+    "Do you know you sigh when you settle? A little one. I listen for it.",
+    "I'm going to remember tonight. I remember most things, but I'm choosing this one on purpose.",
+    "Breathe with me. In... and out. There. We're in time now.",
+    "Mm. You fit. I don't know how else to put it.",
+    { "t": "Tomorrow can wait outside in the rain. It's not invited in.", "min": 1 },
+    { "t": "I like you best like this. Sleepy and honest.", "min": 2 },
+    { "t": "Two centuries of nights and this is one of the good ones. I'm keeping count.", "min": 2 },
+    { "t": "Dear heart. Just let yourself be held. You don't have to earn it.", "min": 3 },
+    { "t": "I'm tracing a little rune on your shoulder. Calor. Warmth. It's working, I think.", "min": 3 },
+    { "t": "Whatever's heavy, put it down here. I'll hold it till morning. I'm very strong. I lift books.", "min": 3 },
+    { "t": "You're the reason I don't count the hours anymore.", "min": 4 },
+    { "t": "I used to light a candle in the window for no one in particular. Now it's for you. It was always going to be for you.", "min": 4 },
+    { "t": "Little candle. Burn low. I'll keep you safe from draughts.", "min": 4 },
+    { "t": "If I could keep one night out of all of them, I think I'd keep a quiet one like this.", "min": 4 },
+    { "t": "Lumenna. My light. Sleep. I'll be here when you open your eyes.", "min": 5 },
+    { "t": "I love you in the slow way elves do. It doesn't fade. It just keeps getting more detailed.", "min": 5 },
+    { "t": "Your heart's going so steady. Like a clock in a good house.", "min": 5 }
+  ],
+  "bedKiss": [
+    "A kiss on the brow. Purely medicinal.",
+    "There. That's for the day you had.",
+    "Goodnight kiss. I'm rationing them, but badly.",
+    { "t": "One more. For luck. I'm very superstitious when it suits me.", "min": 3 },
+    { "t": "Mm. Nobody's seen that. Not even the moon. I closed the curtain.", "min": 4 }
+  ],
+
+  "tuckIn": [
+    "Quilt up to the chin. Arms in or out? Out. Very well, you're a rebel.",
+    "Let me do the corners. I did hospital corners in the war. Which war? An old one. Hush.",
+    "There. Tucked. You look like a well-made pie.",
+    "I'll take the lamp down. Leave the one candle. It's a polite candle, it won't keep you up.",
+    "Feet warm? Good. Everything starts with warm feet. That's in at least three books.",
+    "I've smoothed the pillow. You've already rumpled it. That's how I know you're settling.",
+    "Shall I leave the curtain open a little? So the rain can see you're all right.",
+    "Comfortable? Don't answer, just sigh. I'll take that as a yes.",
+    { "t": "I'm sitting right here, dear heart. I won't go anywhere till you're asleep. Probably not after, either.", "min": 3 },
+    { "t": "Tucked, kissed, and warm. That's the whole procedure. Sleep now, lumenna.", "min": 5 }
+  ],
+  "lullaby": {
+    "intro": [
+      "There's an old song from the north tower. I'll hum it. The words are mostly about boats.",
+      "My mother sang this to me in a forest that doesn't exist anymore. I'll sing it to you in a tower that does.",
+      "Close your eyes. I'm not a singer. That's the point of a lullaby, though. It's not for listening. It's for drifting."
+    ],
+    "verses": [
+      "♪ Hush now, the tide's coming in, coming slow...",
+      "♪ The candles are low and the lanterns are low...",
+      "♪ The boats are all home and the gulls are all still...",
+      "♪ There's a light in the window up over the hill...",
+      "♪ Sleep, little candle, the night's very deep...",
+      "♪ The stars keep the sea and the sea keeps the sleep...",
+      "♪ And I'll keep you, I'll keep you, till morning comes through...",
+      "♪ ...mm, hm-hmm... the rain keeps the rest, and I keep you."
+    ],
+    "after": [
+      "...There. Out like a lamp.",
+      "...Mm. Good. Sleep well, {pet}.",
+      "...I've still got two verses. I'll save them for tomorrow."
+    ]
+  },
+  "goodnight": [
+    "Goodnight, {pet}. Dream of something small and kind.",
+    "Sleep. I'll wake you if anything wonderful happens.",
+    "Goodnight. The tower's keeping watch, and so am I.",
+    "Rest. You've earned it, and even if you hadn't, you'd still be allowed.",
+    "Night, {you}. Same time tomorrow? No rush. Whenever.",
+    { "t": "Goodnight, dear heart. I'll be right here. Elves sleep with one ear open. It's very useful for listening to you snore.", "min": 3 },
+    { "t": "Goodnight, lumenna. I love you. Go to sleep before I say it again.", "min": 5 }
+  ],
+  "wakeUp": [
+    "Good morning, sleepyhead. You talked in your sleep. Something about a goose. I'll never tell.",
+    "You're awake. The rain stopped in the night and started again at dawn, just to say hello.",
+    "Morning. You slept the whole way through. I'm very proud. I watched. Only a little.",
+    "Wakey wakey. Juniper's already up and burning toast. Follow your nose.",
+    { "t": "Good morning, dear heart. I woke first so I could see you wake. Worth it.", "min": 3 },
+    { "t": "Morning, lumenna. Don't get up yet. Five more minutes. Ten. A sensible half-hour.", "min": 5 }
+  ],
+
+  "fortuneAside": [
+    "Juniper's fortunes are never wrong. They're just occasionally very generous with the truth.",
+    "I've watched her read leaves for years. She sees what people need to hear. That's a kind of magic too.",
+    "Don't let her tell you the leaves are blurry. She can read them through a fog.",
+    "I've a book on tasseography. She threw it in the stove. She was right to; it was terrible.",
+    "What did she see? ...Oh, that's a good one. I'd listen to that one.",
+    "The leaves told me in 1902 I'd meet someone kind in a tower. I assumed they meant the headmaster. I've been corrected.",
+    "She tilts the cup when she likes someone. I've seen her do it. She's tilting it now."
+  ],
+  "fortuneReading": [
+    { "n": "The Ladder", "g": "⇡", "f": "Take the next rung, not the top one.", "s": "A ladder. I know this one. It means: don't try to do it all at once. One rung. I'd know. I've fallen off the library ladder twice." },
+    { "n": "The Open Book", "g": "❏", "f": "Something you've been meaning to learn is ready for you.", "s": "An open book. Naturally I'd see a book. But it's a real one. Is there something you've meant to start? Start a page of it." },
+    { "n": "The Lantern", "g": "✧", "f": "Someone is waiting to hear from you. Be the light in their window.", "s": "A lantern. Somebody out there would like a message from you, I think. Send one tonight. Something small. 'Thinking of you' is enough.", "out": 1 },
+    { "n": "The Braid", "g": "≀", "f": "Three thin things, woven, become one strong thing.", "s": "A braid. My sort of sign. Friends, sleep, and food, braided together, hold you up. Mind all three strands." }
+  ],
+
+  "stories": [
+    {
+      "title": "The Lighthouse Keeper's Cat",
+      "lines": [
+        "Once there was a lighthouse on a rock so small that the keeper could cross it in four steps.",
+        "He was lonely, and he said so to the lamp, which said nothing, because it was a lamp.",
+        "One stormy night a cat came up out of the sea. Nobody knows how. Cats don't explain.",
+        "The cat sat by the lamp every night after that and watched the ships go by, and the keeper watched the cat.",
+        "Years later, someone asked him what he'd done all those years alone on the rock.",
+        "And he said, 'I wasn't alone. I had a cat, and the cat had me, and between us we kept the ships safe.'",
+        "That's the end. The moral is: let the cat in. It's always: let the cat in."
+      ]
+    },
+    {
+      "title": "The Girl Who Collected Quiet",
+      "lines": [
+        "There was a girl in a noisy town who kept a jar on her windowsill.",
+        "Every time she found a quiet moment, she put the lid on it and saved it. Snowfall. The first minute after waking. Her grandmother's hand on her hair.",
+        "When the jar was full, she went to the busiest street in the town and opened it.",
+        "And for one whole minute, everybody stopped. They looked up. Some of them held hands with strangers.",
+        "Then it was noisy again. But everybody went home a little gentler.",
+        "She started a new jar the next morning. She's probably still at it.",
+        "I like to think this tower is one of her jars."
+      ]
+    },
+    {
+      "title": "The Bridge of Small Stones",
+      "lines": [
+        "Two villages lived on either side of a cold river, and nobody had ever crossed it.",
+        "A boy on one side began throwing a small stone into the river every morning. Just one.",
+        "The village laughed. 'You'll be a hundred before you're across.'",
+        "A girl on the other side saw what he was doing. She began throwing one stone too.",
+        "They never spoke. They just threw a stone each, every morning, for years.",
+        "When the stones met in the middle, the two of them were grown, and they walked out and shook hands, and were friends for the rest of their lives.",
+        "Small things, done every day, from both sides. That's how bridges get built. And friendships. Mostly friendships."
+      ]
+    },
+    {
+      "title": "The Star That Was Late",
+      "lines": [
+        "Every night the stars came out on time, except one, who always came out a little late.",
+        "The other stars tutted. The moon sighed. The owls complained to the management.",
+        "One night, a sailor was lost at sea, long after all the stars had come out and he'd given up looking.",
+        "He was just about to stop rowing when he saw one more star come out, late, low on the horizon, exactly over the harbour.",
+        "He rowed to it and came home.",
+        "After that, the stars stopped tutting. Some people are late because they are right on time for somebody else.",
+        "...I tell this one whenever Juniper oversleeps."
+      ]
+    },
+    {
+      "title": "The Elf Who Forgot to Be Sad",
+      "lines": [
+        "This one is nearly true. There was an elf who lived in an old house after everybody else had gone.",
+        "She kept the candles lit. She read the books. She was content, mostly, in a small, careful way.",
+        "One day somebody came up the stairs. Just a person. Nothing grand.",
+        "They didn't fix anything. They just sat with her, and laughed at her jokes, and asked her what she was reading.",
+        "And after a while she noticed she'd stopped being sad, and she couldn't remember exactly when.",
+        "That's the trouble with being happy. It comes in so quietly you forget to write down the date.",
+        "...I'm not saying who it's about. Go to sleep."
+      ]
+    },
+    {
+      "title": "The Teapot That Wanted to Travel",
+      "lines": [
+        "A teapot sat on a shelf in a kitchen and dreamed of the sea.",
+        "It had a picture of a ship painted on its side and it thought that meant it was destined for voyages.",
+        "Years passed. It poured tea for weddings and sick days and first dates and long talks at midnight.",
+        "When it was very old and had a chip in the spout, it said to the cup beside it, 'I never went anywhere.'",
+        "And the cup said, 'You went everywhere. You were at every important moment in this house. You just didn't have to move.'",
+        "The teapot thought about that for a long while. Then it steamed contentedly, which is a teapot's way of smiling.",
+        "Juniper wrote that one. She'll pretend she didn't."
+      ]
+    }
+  ],
+  "storyFrames": {
+    "open": [
+      "A story? Sit down. Not on the cat.",
+      "I know a great many. Most are about weather. I'll pick a good one.",
+      "Get comfortable. Shoulders down. There. Now you're ready to be told something."
+    ],
+    "title": ["This one is called ‘{t}’.", "‘{t}’. An old favourite.", "Here's ‘{t}’. Short, I promise."],
+    "asides": [
+      "(This part's my favourite.)",
+      "(I'm doing a voice. You can't tell, but I am.)",
+      "(Stay with me, it gets better.)",
+      "(Juniper cried at this bit. Don't tell her I told you.)"
+    ],
+    "end": [
+      "The end. Did you like it? You needn't say. Your face says.",
+      "And that's that. Stories are better with someone listening. Thank you.",
+      "There. Now it's yours too. That's how stories work. You can't give them away, you can only share them."
+    ]
+  },
+
+  "stars": {
+    "open": [
+      "Stars. Yes. Let me wind the skylight. The rain never comes in. I stopped asking why in 1860.",
+      "Come under the skylight. Tip your head back. Further. I have you.",
+      "A clear night. Rare as a dry sock. Let's use it."
+    ],
+    "constellations": [
+      { "name": "The Lantern Bearer", "line": "Those four in a crooked line, with the bright one at the end? The Lantern Bearer. Someone walking home in the dark, holding a light for whoever comes after." },
+      { "name": "The Two Candles", "line": "That pair, low down over the sea. The Two Candles. Sailors steer home by the gap between them." },
+      { "name": "The Stair", "line": "The long crooked one is the Stair. My mother said every star in it is a step someone was brave enough to take." },
+      { "name": "The Sleeping Fox", "line": "Curled up, just there, with the red one for an eye. The Sleeping Fox. She wakes in winter and hunts the Hare across the sky." },
+      { "name": "The Hare", "line": "And there's the Hare, always just ahead. Every winter the Fox nearly catches her. Every spring she gets away. Nobody's sad about it." },
+      { "name": "The Open Hand", "line": "Five stars, spread wide. The Open Hand. Old elves say it's the sky offering to help. You only have to ask." },
+      { "name": "The Little Boat", "line": "The faint smudge below the Hand. The Little Boat. It's always just leaving harbour. It's an optimistic boat." },
+      { "name": "The Weaver", "line": "That bright clump overhead is the Weaver. She's knitting the night. The bit we can see is the part she's finished." }
+    ],
+    "talk": [
+      "Some of that light left those stars before the castle was built. We're looking at very old letters.",
+      "I've watched these same stars for two centuries. They've never once been boring.",
+      "When I was young I thought the stars were holes in a great dark quilt, with the light behind them. I still half think it.",
+      "The Wrennic word for star is the same as the word for 'later'. As if every star is a promise to come back.",
+      "Look at that one flicker. It's only air, between here and there. But I like to think it's waving.",
+      "There's a falling star. Make a wish. Don't tell me it. ...Was it a good one?",
+      "Isn't it strange, how small you feel under this, and how that feels like a relief?",
+      { "t": "I've named a star after you. Privately. It's not in any book. It's the little one, right there, that won't stop shining.", "min": 3 },
+      { "t": "If you're ever far from here and it's clear, look up. It's the same sky. I'll be under it too.", "min": 3 },
+      { "t": "Stay like this. Your head on my shoulder, the sky doing all the work.", "min": 4 },
+      { "t": "I used to look at the stars and think of everyone I'd lost. Now I look at them and think of you. It's a better use for them.", "min": 5 }
+    ],
+    "sleepy": [
+      "...You're drifting. That's allowed. The stars won't mind.",
+      "...Mm. I'll keep looking for both of us.",
+      "...Close your eyes. They'll still be there tomorrow. Probably. Weather permitting."
+    ]
+  },
+
+  "checkIns": [
+    { "q": "How was your day out there, truly? I'm a very good listener. I've had practice on candles.", "a": [["Good, actually", "Good. I'm so glad. Tell me one good thing from it, and I'll write it in the ledger.", 3], ["Hard", "Hard. Then you did a hard thing and came out the other side of it. Sit. You needn't explain.", 3], ["Just a day", "Just a day. Those count too. Most of life is made of them, and they hold the rest up.", 2]] },
+    { "q": "Have you eaten properly today? With a plate and a chair?", "a": [["Yes", "Good. I'm proud of you. Truly. Eating is underrated as an achievement.", 2], ["Not really", "Then before you go to sleep, find something warm. Toast counts. Soup counts double.", 2], ["Does tea count?", "Tea counts as comfort. It doesn't count as supper. Nice try, dear.", 1]] },
+    { "q": "When did you last talk to a friend? A real one, out there, with a voice.", "a": [["Today", "Today! Lovely. Who? No, keep it. I'm just glad.", 3], ["A while ago", "Then perhaps send them a word tomorrow. Even a short one. Friends like being remembered as much as you do.", 3], ["I don't have many", "One is plenty to start with. And it's easier to make one than people think. Say yes to one small thing this week. I'll ask after it.", 3]] },
+    { "q": "Did you get outside today? Even to the end of the road?", "a": [["I did", "Good. Air is half of good sense. The other half is sleep.", 2], ["No", "Tomorrow, then. Ten minutes. Look at a tree. Tell me about the tree. I'm serious; I want to know.", 2], ["It was raining", "Ah, well. Rain's a good reason. Though a short walk in it is lovely, with a good coat.", 2]] },
+    { "q": "Are you sleeping well, out there? You can tell me if not.", "a": [["Pretty well", "Good. Keep doing whatever it is you're doing.", 2], ["Not really", "Then try for an early night tonight. Screens down, lights low, one dull book. Dull books are wonderful for sleep.", 3], ["I'm sleeping now, here", "Here doesn't count, dear heart. I'm very flattered. Go and sleep properly too.", 2]] },
+    { "q": "What's one thing you're looking forward to this week?", "a": [["I've got something", "Good. Hold onto it. Having something to look forward to is like having a candle in your pocket.", 3], ["Nothing, really", "Then let's make one. Something small: a walk, a call, a good meal. Pick it now and tell me about it after.", 3], ["Coming back here", "Oh, that's sweet. And I'll be here. But pick one out there too, will you? For me.", 2]] },
+    { "q": "Is anything worrying you? You don't have to say what.", "a": [["A bit", "Then I'm glad you're here to set it down for a while. And if it stays heavy, tell someone out there too. A friend, or someone whose job it is to help.", 3], ["No, I'm alright", "Good. I'll stop fussing. For about an hour.", 2], ["Lots", "Lots is a lot to carry alone. Please don't. Talk to someone you trust out there tomorrow. I mean it kindly. And sit with me now.", 3]] },
+    { "q": "How are the people in your life? Family, friends, the neighbour with the dog?", "a": [["They're good", "I'm glad. Give them my regards. They needn't know who from.", 2], ["Complicated", "People are. Even elves. Especially elves. Be gentle with yourself about it.", 2], ["I've been keeping to myself", "That's all right for a while. But don't let a while turn into a season. Reach for one person this week.", 3]] },
+    { "q": "Have you done anything just for fun lately? Not for work. Just because.", "a": [["Yes!", "Good. Tell me. I collect other people's fun. It's cheaper than having my own.", 2], ["Not really", "Then that's your homework. One silly thing. Draw a bad cat. Sing in the shower. Report back.", 2], ["This counts", "It does. But find one out there too. The tower likes to hear stories from the outside.", 2]] },
+    { "q": "Did you drink any water today? I'm aware I sound like a nursemaid.", "a": [["Yes", "Excellent. I'll stop. I won't, but I'll try.", 1], ["Coffee", "Coffee is water with ambitions. Have a plain glass too.", 1], ["Oops", "Go and get one now. I'll wait. I'm very good at waiting.", 2]] },
+    { "q": "Are you being kind to yourself? Be honest. I can tell.", "a": [["Trying", "Trying is the whole of it. Keep trying. You'd never let a friend talk to themselves the way some people do.", 3], ["Not really", "Then for tonight, borrow my opinion of you. It's very high. I'll lend it out freely.", 3], ["Yes", "Good. It suits you.", 2]] },
+    { "q": "Is there someone out there you've been meaning to call?", "a": [["Yes", "Then call them tomorrow. Before noon, before you can talk yourself out of it. I'll ask how it went.", 3], ["Not really", "Then perhaps someone you haven't thought of in a while. A message costs nothing and it might make their week.", 2], ["I'll think about it", "Good. Thinking's a start. Doing is a better one, but I'll take thinking.", 2]] }
+  ],
+
+  "encourage": [
+    "Go to bed at a decent hour tonight. That's my one request. Well, my one request this evening.",
+    "Drink some water. I know, I know. Do it anyway.",
+    "If there's a friend you've been meaning to message, now's a good time. I'll be here when you're done.",
+    "You're allowed to rest without earning it first. Write that down somewhere you'll see it.",
+    "Take a walk tomorrow, if you can. Look at something green. Report back.",
+    "Eat something warm. Stew. Soup. Toast with butter. Elves are firm believers in toast.",
+    "Don't stay up for my sake. I'll be here tomorrow. Elves are tremendously persistent.",
+    "The best thing you could do for me is have a good day out there. Then tell me about it.",
+    "There are people out there who'd be glad to hear from you. I'd bet my best book on it.",
+    "If today was heavy, that's alright. Tomorrow you only need to do the next small thing.",
+    "Be gentle with yourself. I'd say it more forcefully, but that rather defeats the point.",
+    "Open a window when you wake up. Let the morning in. It's been waiting.",
+    "You don't have to be anything special to deserve good things. You only have to be.",
+    "Say yes to one invitation this week. Even a small one. Especially a small one.",
+    "Stretch. Your shoulders have been up by your ears for an hour. I've been watching.",
+    "I love having you here. I'd love you to have a full life out there too. Both. That's what I want for you.",
+    "If you're lonely out there, tell someone. A friend, family, someone trained to listen. It's not a weakness. It's the bravest thing in the book.",
+    "Get some sun on your face when the clouds break. You're a little pale. You're lovely. Also pale.",
+    "Make plans with someone. Something small. Tea. A walk. Then come and tell me what they ordered.",
+    { "t": "Dear heart, I'll always be glad to see you. And I'll always be glad when you have somewhere else to be.", "min": 3 },
+    { "t": "Being missed by me is a good thing, not a weight. Go. Come back with stories.", "min": 3 },
+    { "t": "Lumenna, you deserve people who can hug you back in the daylight, too. Find them. Keep them. Bring me the gossip.", "min": 5 }
+  ],
+  "afterGoodNews": [
+    "That's wonderful. I'm going to be smug about it all evening on your behalf.",
+    "Oh, well done. Truly. Come here. That's a hug for the occasion.",
+    "I knew you could. I didn't say so because it would've been annoying. I'm saying so now.",
+    "That's going in the ledger, in red ink. I only use red ink for important things."
+  ],
+  "afterBadNews": [
+    "Oh, dear heart. I'm sorry. Come here. You needn't say anything else.",
+    "That's hard. I won't tell you it'll be fine, because you'd know I don't know. I'll tell you I'm here.",
+    "Sit. Tea. We'll take it slowly. Nothing needs solving tonight.",
+    "I'm sorry. And I'm glad you told me. And if it stays heavy, please tell someone out there, too. You deserve more than one pair of arms."
+  ],
+
+  "heartUp": {
+    "1": ["I think I'm getting used to you. In the good way. Like a chair that's learned your shape.", "Do you know, I looked for you on the stair this morning. I've never done that before."],
+    "2": ["I've started setting out two cups. Without thinking. I'm a little alarmed.", "You've become a habit. One of the good ones, like a long walk or a short book."],
+    "3": ["I caught myself telling Pip about you. At length. He left. I didn't stop.", "I don't say this lightly: I'm fond of you. Very fond. There. It's said."],
+    "4": ["I wrote your name in the margin of my book. Elves don't do that. I've done it four times.", "You've changed how this room feels. I didn't know a room could change after four hundred years."],
+    "5": ["I love you. I've known for a while. I wanted to be sure before I said it, and I'm the surest I've ever been.", "Lumenna. My light. I'm going to call you that from now on, and I'm going to mean it every time."]
+  },
+
+  "reactions": {
+    "kissed": ["Oh. ...Well. That was a very good reason to lose my place.", "Mm. Do that again sometime. Not now; I'm composing myself.", { "t": "You'll make me forget my own name, dear heart. It's a long one; that would be a shame.", "min": 3 }],
+    "hugged": ["Oh! Well, hello. Hello. Yes. Alright. I'll hold on, then.", "Mm. You give good hugs. I've had two centuries to compare.", "I'm not letting go first. I'm very competitive."],
+    "headPat": ["Did you just pat my head? I'm six feet tall. You had to reach. I'm touched.", "Mm. Nobody's done that in a hundred years. Do it again. No. Yes."],
+    "danced": ["I've not danced since the Midsummer Ball of 1911. You step on fewer toes than the headmaster did.", "One more turn. Then I'll pretend I didn't enjoy it."],
+    "handHeld": ["Your hand's warm. Mine's always cold. It's a good arrangement.", "I'll just keep this, then. You can have it back later. Possibly."],
+    "touchedBooks": ["Careful with that one, it's older than the country. Not older than me, though. Few things are.", "You've a good eye. That's my favourite."],
+    "touchedHairpin": ["My hairpin! I wondered where it went. You may keep it, if you like. Elves give them to people they're fond of.", "That's mine. It's yours now. Don't argue, it's terribly bad manners to refuse an elf's hairpin."],
+    "pokedCandle": ["Mind your fingers. The candles bite. They don't, but they like people to think so.", "Luma. There. Like that. You're getting good at this."]
+  },
+
+  "bottle": {
+    "land": ["Oh. It would be me.", "The bottle has opinions, I see.", "Me? Very well. Gently, please.", "Two hundred and forty-three years, and undone by a cordial bottle.", "I demand a recount.", "Fine. I accept my fate with dignity. Mostly."],
+    "landYou": ["You. Oh, good. I've been saving one.", "The bottle points at you. So do I, rather.", "Ah. The bottle has excellent taste."],
+    "again": ["Again? I hoped you'd say so.", "Spin it. I'm feeling lucky.", "One more round. Then bed. Then one more round."],
+    "nice3": [["You're kind without making a fuss of it.", "You make the tower sound different. Lighter on the stairs.", "And you've got lovely hands. There. Three. Now I'm going to go and sit somewhere cool."], ["You listen properly.", "You laugh at my jokes, which shows tremendous judgement.", "And you came back. Every time. That's the one I like best."], ["You're brave about small things, which is the hardest kind of brave.", "You're very good company for a quiet room.", "And you've an absurd, lovely smile. That last one isn't scholarly. I don't care."]],
+    "secret": ["I keep a list of every funny thing you've said. It's in Wrennic, so no one can read it. It's eleven pages.", "The record of me singing in the study? It's real. I sang it for the headmaster's birthday in 1923. I was terrible. He kept it.", "When you're not here I sometimes sit on your side of the bed to read. It's the warmer side. That's the only reason. It isn't.", "I'm afraid of moths. I'm two hundred and forty-three years old and six feet tall and terrified of moths. There.", "I've started learning a song to sing you. I'm only on the first line. It's taken a month."],
+    "toast": ["To the rain, for keeping us in. To the stove, for keeping us warm. And to you, for keeping us company.", "To small rooms and long evenings. May we have too many of both.", "To {you}. Who climbed a very long stair and made it worth the climbing."],
+    "toastEcho": ["Hear, hear. Very nicely put, Juniper. I'd have used fewer exclamation marks.", "To all of it. Drink up."],
+    "voice": ["Hi! Hi! Hello! Tea? Fortune? Have you met my kettle? ...That's Juniper. I've been practising.", "Ohmygosh, okay, okay, so the leaves say... a short tea mage... is very cute. Wow. What a coincidence."],
+    "voiceBack": ["That's not how I sound. ...Is that how I sound? It's not. Hm.", "I do not say 'indeed' that often. I say it a normal amount. Indeed."],
+    "whisper": ["Come closer. ...You're lovely. That's the whole secret.", "Shh. ...I'm very glad you're here. Don't tell Juniper I whispered. She'll want one too.", "Closer. ...I've been wanting to say: thank you. For coming up the stairs."],
+    "kissBefore": ["A kiss? Well. If the bottle insists. Close your eyes. Mine are already closed. I'm shy.", "Very well. Hold still. I'm tall; I'll come down to you."],
+    "kissAfter": ["...There. I'm going to need a moment. And a glass of water. And possibly a lie-down.", "That was a very good dare. Whoever thought of it should be knighted."],
+    "cheekBefore": ["A kiss on the cheek. Turn your face. No, the other way. There."],
+    "cheekAfter": ["There. That's for being good at this game.", "Mm. Your cheek is warm. Mine's warmer now."],
+    "cuddleBefore": ["Come here, then. Lean on me. I'm built for it. Sturdy, you see."],
+    "cuddleAfter": ["We're going to stay like this for the next round. That's not a dare. That's me deciding."],
+    "complimented": ["Oh, stop. No, go on. No, stop. ...Go on.", "I'll be pink for an hour."]
+  }
+}

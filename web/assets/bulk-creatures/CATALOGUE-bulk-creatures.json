@@ -1,0 +1,71 @@
+{
+ "count": 3,
+ "models": [
+  {
+   "id": "kh_barramundi",
+   "name": "Barramundi fish (realistic)",
+   "file": "web/assets/bulk-creatures/kh_barramundi.glb",
+   "category": "animal",
+   "style": "REALISTIC",
+   "animated": false,
+   "animations": [],
+   "tris": 3864,
+   "size_m": [
+    0.143,
+    0.288,
+    0.643
+   ],
+   "bytes": 3770088,
+   "licence": "CC-BY-4.0 (file-level CC0-1.0 also listed; credited as CC-BY)",
+   "attribution_required": true,
+   "author": "Khronos glTF sample (see the model's LICENSE.md for the author credit)",
+   "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish",
+   "via": "Khronos glTF-Sample-Assets, BarramundiFish/LICENSE.md",
+   "size_note": "measured in three.js r160 at bind pose, file units read as metres; check in-game scale"
+  },
+  {
+   "id": "kh_dragon",
+   "name": "Dragon (realistic PBR, transmission test model)",
+   "file": "web/assets/bulk-creatures/kh_dragon.glb",
+   "category": "dragon",
+   "style": "REALISTIC",
+   "animated": false,
+   "animations": [],
+   "tris": 134995,
+   "size_m": [
+    6.309,
+    3.572,
+    6.612
+   ],
+   "bytes": 5962824,
+   "licence": "Stanford Graphics Library (non-CC); metadata CC-BY-4.0",
+   "attribution_required": true,
+   "author": "Khronos glTF sample; see LICENSE.md for the original author credit",
+   "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DragonAttenuation",
+   "via": "Khronos glTF-Sample-Assets, DragonAttenuation/LICENSE.md",
+   "size_note": "measured in three.js r160 at bind pose, file units read as metres; check in-game scale"
+  },
+  {
+   "id": "kh_duck",
+   "name": "Duck (realistic PBR)",
+   "file": "web/assets/bulk-creatures/kh_duck.glb",
+   "category": "animal",
+   "style": "REALISTIC",
+   "animated": false,
+   "animations": [],
+   "tris": 4212,
+   "size_m": [
+    1.655,
+    1.54,
+    1.153
+   ],
+   "bytes": 126696,
+   "licence": "SCEA Shared Source License 1.0 (non-CC); metadata CC-BY-4.0",
+   "attribution_required": true,
+   "author": "Khronos glTF sample; see LICENSE.md for the original author credit",
+   "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Duck",
+   "via": "Khronos glTF-Sample-Assets, Duck/LICENSE.md",
+   "size_note": "measured in three.js r160 at bind pose, file units read as metres; check in-game scale"
+  }
+ ]
+}

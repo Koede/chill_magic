@@ -63,7 +63,7 @@ INTENTS = [
     ("feeling_sad", "sad:4|lonely:4|down:3|upset:4|bad day:5|tired of:3|stressed:4|anxious:4", "", 3, "no", "Comfort lines"),
     ("feeling_happy", "happy:4|good day:4|great:3|wonderful:3|excited:4", "", 3, "no", ""),
     ("pet_pip", "pip:5|cat:4|kitty:4", "", 4, "no", ""),
-    ("ask_name_call", "call me:5|my name is:5|don't call me:4", "", 4, "yes", "Changes address"),
+    ("ask_name_call", "call me:5|my name is:5|don't call me:4", "", 4, "no", "Changes address; the words after the trigger become {player_name}"),
     ("insult", "stupid:4|shut up:5|annoying:4|hate you:5|useless:4", "", 4, "no", "Hurt but gentle; sets withdrawn flag"),
     ("explicit_push", "", "", 99, "no", "Matched by a separate word list kept out of this file; she deflects in character"),
     ("yes", "yes:4|yeah:4|sure:3|okay:3|ok:3|please:2|of course:4|alright:3", "", 3, "no", "Answers her questions"),
@@ -78,6 +78,7 @@ INTENTS = [
     ("sys_tidy", "", "", 99, "no", "System: tidying"),
     ("sys_restore", "", "", 99, "no", "System: reactions to restored rooms"),
     ("smalltalk", "", "", 0, "no", "Fallback when nothing else scores"),
+    ("sys_ask_name", "", "", 99, "no", "System: ask_name_call matched but no name followed the trigger"),
 ]
 
 with open(os.path.join(OUT, "intents.csv"), "w", newline="", encoding="utf-8") as f:
@@ -174,6 +175,7 @@ SYN = [
     ("romance_novel", "romance|romance novel|love story", "gift"),
     ("moth_orchid", "moth orchid|orchid", "gift"),
     ("shell", "shell|seashell", "gift"),
+    ("rock", "rock|stone|pebble|nice rock", "gift"),
 ]
 
 with open(os.path.join(OUT, "synonyms.csv"), "w", newline="", encoding="utf-8") as f:

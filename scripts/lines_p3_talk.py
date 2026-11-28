@@ -175,3 +175,12 @@ I = "feeling_happy"
 L(I, "Then I'm happy too. It's catching.", "[giggle]")
 L(I, "Good! Tell me everything. Leave nothing out.", "[gasp]", smin=2)
 L(I, "You're smiling. You should do that more. It suits the room.", "", smin=3)
+
+# ---------------- WHAT TO CALL YOU ----------------
+I = "ask_name_call"
+L(I, "{player_name}. Very well. I'll practice it under my breath until it sounds right.", "[soft hum]", outcome="yes", smax=1, action="name:set_player")
+L(I, "Of course. {player_name} it is. Forgive me if the old one slips out once or twice.", "", outcome="yes", smax=2, action="name:set_player")
+L(I, "{player_name}. Mm. That suits you better, I think.", "[mm?]", outcome="yes", smin=2, action="name:set_player")
+L(I, "{player_name}? I'll try. But you'll still be {pet_name} when no one's listening.", "[small giggle]", outcome="negotiate", smin=3, action="name:set_player")
+L(I, "A new name? How exciting. {player_name}. I shall write it in my diary.", "[giggle]", outcome="yes", smin=3, action="name:set_player")
+L(I, "{player_name}. I'll remember. I remember everything about you, you know.", "[soft hum]", outcome="yes", smin=4, action="name:set_player")

@@ -1,0 +1,1028 @@
+[
+ {
+  "id": "bananas",
+  "name": "Bananas",
+  "file": "food/bananas.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/bananas",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.6,
+   0.179,
+   0.244
+  ],
+  "tris": 46868,
+  "bytes": 1434936
+ },
+ {
+  "id": "lemon",
+  "name": "Lemon",
+  "file": "food/lemon.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/lemon",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.069,
+   0.095,
+   0.068
+  ],
+  "tris": 4012,
+  "bytes": 259092
+ },
+ {
+  "id": "lychee",
+  "name": "Lychees",
+  "file": "food/lychee.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/food_lychee_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.041,
+   0.051,
+   0.042
+  ],
+  "tris": 6783,
+  "bytes": 325204
+ },
+ {
+  "id": "lime",
+  "name": "Lime",
+  "file": "food/lime.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/food_lime_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.06,
+   0.075,
+   0.061
+  ],
+  "tris": 8100,
+  "bytes": 296248
+ },
+ {
+  "id": "kiwi",
+  "name": "Kiwi fruit",
+  "file": "food/kiwi.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/food_kiwi_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.07,
+   0.09,
+   0.069
+  ],
+  "tris": 7748,
+  "bytes": 330176
+ },
+ {
+  "id": "ginger",
+  "name": "Ginger root",
+  "file": "food/ginger.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/food_ginger_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.24,
+   0.575,
+   0.147
+  ],
+  "tris": 7205,
+  "bytes": 586680
+ },
+ {
+  "id": "avocado",
+  "name": "Avocado",
+  "file": "food/avocado.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/food_avocado_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.095,
+   0.143,
+   0.095
+  ],
+  "tris": 7743,
+  "bytes": 290660
+ },
+ {
+  "id": "pear_asian",
+  "name": "Asian pears",
+  "file": "food/pear_asian.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/food_pears_asian_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.126,
+   0.071,
+   0.167
+  ],
+  "tris": 12572,
+  "bytes": 393268
+ },
+ {
+  "id": "jug",
+  "name": "Jug",
+  "file": "drink/jug.glb",
+  "category": "drink",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/jug_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.275,
+   0.211,
+   0.168
+  ],
+  "tris": 5770,
+  "bytes": 200576
+ },
+ {
+  "id": "fish_knife",
+  "name": "Fish knife",
+  "file": "kitchen/fish_knife.glb",
+  "category": "kitchen",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/fish_knife",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.029,
+   0.216,
+   0.016
+  ],
+  "tris": 2736,
+  "bytes": 295048
+ },
+ {
+  "id": "barrel_01",
+  "name": "Barrel 01",
+  "file": "containers/barrel_01.glb",
+  "category": "containers",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/Barrel_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.563,
+   0.88,
+   0.563
+  ],
+  "tris": 2682,
+  "bytes": 736576
+ },
+ {
+  "id": "barrel_02",
+  "name": "Barrel 02",
+  "file": "containers/barrel_02.glb",
+  "category": "containers",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/Barrel_02",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.488,
+   0.88,
+   0.485
+  ],
+  "tris": 2688,
+  "bytes": 448372
+ },
+ {
+  "id": "barrel_03",
+  "name": "Barrel 03",
+  "file": "containers/barrel_03.glb",
+  "category": "containers",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/barrel_03",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.634,
+   0.93,
+   0.639
+  ],
+  "tris": 1473,
+  "bytes": 609508
+ },
+ {
+  "id": "wicker_basket",
+  "name": "Wicker basket",
+  "file": "containers/wicker_basket.glb",
+  "category": "containers",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/wicker_basket_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.383,
+   0.117,
+   0.295
+  ],
+  "tris": 22276,
+  "bytes": 809160
+ },
+ {
+  "id": "cheese_box",
+  "name": "Cheese box",
+  "file": "food/cheese_box.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/CheeseBox_01",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.24,
+   0.066,
+   0.107
+  ],
+  "tris": 884,
+  "bytes": 163552
+ },
+ {
+  "id": "military_crate",
+  "name": "Wooden military crate",
+  "file": "containers/military_crate.glb",
+  "category": "containers",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/wooden_military_crate",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   1.242,
+   0.465,
+   0.52
+  ],
+  "tris": 22986,
+  "bytes": 1317024
+ },
+ {
+  "id": "3dapple001",
+  "name": "Apple 1",
+  "file": "food/3dapple001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DApple001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.114,
+   0.112,
+   0.113
+  ],
+  "tris": 500,
+  "bytes": 60732
+ },
+ {
+  "id": "3dapple002",
+  "name": "Apple 2",
+  "file": "food/3dapple002.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DApple002",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.07,
+   0.068,
+   0.07
+  ],
+  "tris": 998,
+  "bytes": 68720
+ },
+ {
+  "id": "3dapple003",
+  "name": "Apple 3",
+  "file": "food/3dapple003.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DApple003",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.096,
+   0.11,
+   0.098
+  ],
+  "tris": 998,
+  "bytes": 105364
+ },
+ {
+  "id": "3davocado001",
+  "name": "Avocado (ambientCG)",
+  "file": "food/3davocado001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DAvocado001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.085,
+   0.086,
+   0.117
+  ],
+  "tris": 500,
+  "bytes": 110004
+ },
+ {
+  "id": "3dcucumber001",
+  "name": "Cucumber",
+  "file": "food/3dcucumber001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DCucumber001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.296,
+   0.041,
+   0.059
+  ],
+  "tris": 5500,
+  "bytes": 181404
+ },
+ {
+  "id": "3dkiwi001",
+  "name": "Kiwi (ambientCG)",
+  "file": "food/3dkiwi001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DKiwi001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.067,
+   0.047,
+   0.05
+  ],
+  "tris": 500,
+  "bytes": 61748
+ },
+ {
+  "id": "3dlemon001",
+  "name": "Lemon (ambientCG)",
+  "file": "food/3dlemon001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DLemon001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.099,
+   0.082,
+   0.082
+  ],
+  "tris": 500,
+  "bytes": 78004
+ },
+ {
+  "id": "3dmango001",
+  "name": "Mango",
+  "file": "food/3dmango001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DMango001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.133,
+   0.147,
+   0.166
+  ],
+  "tris": 998,
+  "bytes": 70068
+ },
+ {
+  "id": "3dmelon001",
+  "name": "Melon",
+  "file": "food/3dmelon001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DMelon001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.245,
+   0.238,
+   0.24
+  ],
+  "tris": 500,
+  "bytes": 82812
+ },
+ {
+  "id": "3dpear001",
+  "name": "Pear 1",
+  "file": "food/3dpear001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPear001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.055,
+   0.089,
+   0.051
+  ],
+  "tris": 500,
+  "bytes": 76472
+ },
+ {
+  "id": "3dpear002",
+  "name": "Pear 2",
+  "file": "food/3dpear002.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPear002",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.071,
+   0.127,
+   0.068
+  ],
+  "tris": 500,
+  "bytes": 68936
+ },
+ {
+  "id": "3dpear003",
+  "name": "Pear 3",
+  "file": "food/3dpear003.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPear003",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.095,
+   0.152,
+   0.096
+  ],
+  "tris": 500,
+  "bytes": 72424
+ },
+ {
+  "id": "3dpear004",
+  "name": "Pear 4",
+  "file": "food/3dpear004.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPear004",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.059,
+   0.095,
+   0.06
+  ],
+  "tris": 500,
+  "bytes": 72100
+ },
+ {
+  "id": "3dcake001",
+  "name": "Cake",
+  "file": "food/3dcake001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DCake001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.097,
+   0.069,
+   0.094
+  ],
+  "tris": 500,
+  "bytes": 132492
+ },
+ {
+  "id": "3dcookie001",
+  "name": "Cookie 1",
+  "file": "food/3dcookie001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DCookie001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.08,
+   0.023,
+   0.079
+  ],
+  "tris": 500,
+  "bytes": 167516
+ },
+ {
+  "id": "3dcookie002",
+  "name": "Cookie 2",
+  "file": "food/3dcookie002.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DCookie002",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.111,
+   0.018,
+   0.098
+  ],
+  "tris": 500,
+  "bytes": 139244
+ },
+ {
+  "id": "3dpastry001",
+  "name": "Pastry 1",
+  "file": "food/3dpastry001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPastry001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.123,
+   0.045,
+   0.066
+  ],
+  "tris": 500,
+  "bytes": 126712
+ },
+ {
+  "id": "3dpastry002",
+  "name": "Pastry 2",
+  "file": "food/3dpastry002.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPastry002",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.086,
+   0.054,
+   0.176
+  ],
+  "tris": 500,
+  "bytes": 175212
+ },
+ {
+  "id": "3dpastry003",
+  "name": "Pastry 3",
+  "file": "food/3dpastry003.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DPastry003",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.18,
+   0.052,
+   0.195
+  ],
+  "tris": 500,
+  "bytes": 106008
+ },
+ {
+  "id": "3dbread001",
+  "name": "Bread loaf 1",
+  "file": "food/3dbread001.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread001",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.107,
+   0.066,
+   0.113
+  ],
+  "tris": 500,
+  "bytes": 144440
+ },
+ {
+  "id": "3dbread002",
+  "name": "Bread loaf 2",
+  "file": "food/3dbread002.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread002",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.118,
+   0.054,
+   0.119
+  ],
+  "tris": 500,
+  "bytes": 89836
+ },
+ {
+  "id": "3dbread003",
+  "name": "Bread loaf 3",
+  "file": "food/3dbread003.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread003",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.322,
+   0.104,
+   0.193
+  ],
+  "tris": 500,
+  "bytes": 108696
+ },
+ {
+  "id": "3dbread004",
+  "name": "Bread loaf 4",
+  "file": "food/3dbread004.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread004",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.119,
+   0.053,
+   0.108
+  ],
+  "tris": 500,
+  "bytes": 87300
+ },
+ {
+  "id": "3dbread005",
+  "name": "Bread loaf 5",
+  "file": "food/3dbread005.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread005",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.13,
+   0.039,
+   0.122
+  ],
+  "tris": 500,
+  "bytes": 128828
+ },
+ {
+  "id": "3dbread006",
+  "name": "Bread loaf 6",
+  "file": "food/3dbread006.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread006",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.108,
+   0.06,
+   0.106
+  ],
+  "tris": 500,
+  "bytes": 110816
+ },
+ {
+  "id": "3dbread007",
+  "name": "Bread loaf 7",
+  "file": "food/3dbread007.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread007",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.129,
+   0.053,
+   0.081
+  ],
+  "tris": 498,
+  "bytes": 101868
+ },
+ {
+  "id": "3dbread008",
+  "name": "Bread loaf 8",
+  "file": "food/3dbread008.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread008",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.122,
+   0.051,
+   0.083
+  ],
+  "tris": 5000,
+  "bytes": 274632
+ },
+ {
+  "id": "3dbread009",
+  "name": "Bread loaf 9",
+  "file": "food/3dbread009.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread009",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.147,
+   0.064,
+   0.116
+  ],
+  "tris": 500,
+  "bytes": 126124
+ },
+ {
+  "id": "3dbread010",
+  "name": "Bread loaf 10",
+  "file": "food/3dbread010.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread010",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.072,
+   0.035,
+   0.063
+  ],
+  "tris": 500,
+  "bytes": 105248
+ },
+ {
+  "id": "3dbread011",
+  "name": "Bread loaf 11",
+  "file": "food/3dbread011.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread011",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.156,
+   0.038,
+   0.055
+  ],
+  "tris": 500,
+  "bytes": 127356
+ },
+ {
+  "id": "3dbread012",
+  "name": "Bread loaf 12",
+  "file": "food/3dbread012.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread012",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.105,
+   0.044,
+   0.118
+  ],
+  "tris": 500,
+  "bytes": 116980
+ },
+ {
+  "id": "3dbread013",
+  "name": "Bread loaf 13",
+  "file": "food/3dbread013.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://ambientcg.com/view?id=3DBread013",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "ambientCG",
+  "attribution_required": false,
+  "size_m": [
+   0.115,
+   0.05,
+   0.089
+  ],
+  "tris": 500,
+  "bytes": 176336
+ },
+ {
+  "id": "avocado_cut",
+  "name": "Avocado half (Khronos sample)",
+  "file": "food/avocado_cut.glb",
+  "category": "food",
+  "style": "REALISTIC",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Avocado",
+  "mirror": null,
+  "licence": "CC0-1.0",
+  "author": "Khronos glTF Sample Assets (model credit: \"Microsoft for Everything\")",
+  "attribution_required": false,
+  "size_m": [
+   0.043,
+   0.063,
+   0.028
+  ],
+  "tris": 682,
+  "bytes": 650232
+ },
+ {
+  "id": "water_bottle",
+  "name": "Water bottle (Khronos sample)",
+  "file": "drink/water_bottle.glb",
+  "category": "drink",
+  "style": "REALISTIC",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle",
+  "mirror": null,
+  "licence": "CC0-1.0",
+  "author": "Khronos glTF Sample Assets (model credit: \"Microsoft for Everything\")",
+  "attribution_required": false,
+  "size_m": [
+   0.109,
+   0.26,
+   0.109
+  ],
+  "tris": 4510,
+  "bytes": 631364
+ },
+ {
+  "id": "ceramic_vase_04",
+  "name": "Ceramic vase 04",
+  "file": "vessels/ceramic_vase_04.glb",
+  "category": "vessels",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/ceramic_vase_04",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.181,
+   0.342,
+   0.181
+  ],
+  "tris": 9000,
+  "bytes": 325032
+ },
+ {
+  "id": "brass_vase_03",
+  "name": "Brass vase 03",
+  "file": "vessels/brass_vase_03.glb",
+  "category": "vessels",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/brass_vase_03",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.083,
+   0.2,
+   0.083
+  ],
+  "tris": 2616,
+  "bytes": 182256
+ },
+ {
+  "id": "brass_vase_04",
+  "name": "Brass vase 04",
+  "file": "vessels/brass_vase_04.glb",
+  "category": "vessels",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/brass_vase_04",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.082,
+   0.17,
+   0.061
+  ],
+  "tris": 2760,
+  "bytes": 171184
+ },
+ {
+  "id": "planter_pot_clay",
+  "name": "Clay planter pot",
+  "file": "vessels/planter_pot_clay.glb",
+  "category": "vessels",
+  "style": "REALISTIC",
+  "source": "https://polyhaven.com/a/planter_pot_clay",
+  "mirror": "https://github.com/zuujis-cc0",
+  "licence": "CC0-1.0",
+  "author": "Poly Haven (artist named on the source page)",
+  "attribution_required": false,
+  "size_m": [
+   0.266,
+   0.222,
+   0.263
+  ],
+  "tris": 3080,
+  "bytes": 194272
+ }
+]

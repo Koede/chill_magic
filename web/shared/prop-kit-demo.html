@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prop kit: before and after</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9dcc0;font:15px/1.4 Georgia,serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:12px;top:10px;right:12px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;text-shadow:0 1px 6px #000}
+nav b{font-weight:400;opacity:.7;margin-right:4px}
+nav button{font:inherit;color:#e9dcc0;background:rgba(20,16,12,.55);border:1px solid rgba(233,220,192,.28);border-radius:3px;padding:7px 11px;cursor:pointer;min-height:36px}
+nav button[aria-pressed=true]{background:#f2b765;color:#1a1208;border-color:#f2b765}
+#cap{position:fixed;left:12px;bottom:12px;max-width:min(40em,calc(100vw - 24px));font-style:italic;opacity:.8;text-shadow:0 1px 6px #000}
+#tag{position:fixed;right:14px;top:56px;font-size:22px;letter-spacing:.04em;text-shadow:0 1px 8px #000}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<nav id="nav"></nav>
+<div id="tag"></div>
+<div id="cap"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="prop-kit.js"></script>
+<script>
+(function () {
+'use strict';
+const T = THREE, q = new URLSearchParams(location.search);
+const TEXBASE = q.get('tex') || '../../assets/textures/';
+const P = Props.create(T, { textureBase: TEXBASE });
+let _s = 5; const rnd = () => (_s = (_s * 1664525 + 1013904223) >>> 0) / 4294967296; const rr = (a, b) => a + (b - a) * rnd();
+
+/* ---------------- the "before": how the rooms build these today (boxes, plain cylinders, one lathe) ---------------- */
+const std = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o || {}));
+const M = (g, m, x, y, z, par) => { const me = new T.Mesh(g, m); me.position.set(x || 0, y || 0, z || 0); me.castShadow = me.receiveShadow = true; par && par.add(me); return me; };
+const Bx = (w, h, d, c, x, y, z, par) => M(new T.BoxGeometry(w, h, d), typeof c === 'object' ? c : std(c), x, y, z, par);
+const Cy = (rt, rb, h, c, x, y, z, par, s) => M(new T.CylinderGeometry(rt, rb, h, s || 20), typeof c === 'object' ? c : std(c), x, y, z, par);
+const Lt = (pr, c, par) => M(new T.LatheGeometry(pr.map(p => new T.Vector2(p[0], p[1])), 24), Object.assign(std(c), { side: T.DoubleSide }), 0, 0, 0, par);
+const wal = 0x7a5a44, brass = std(0xb08a50, { metalness: .6, roughness: .4 });
+const before = {
+  candle() { const g = new T.Group(); Cy(.016, .017, .16, 0xe9dcc0, 0, .08, 0, g, 10); M(new T.SphereGeometry(.018, 8, 6), std(0xe6d6b4), 0, .16, 0, g).scale.y = .4; return g; },
+  chamberstick() { const g = before.candle(); Cy(.06, .06, .008, brass, 0, .004, 0, g); Cy(.02, .02, .06, brass, 0, .04, 0, g); g.children[0].position.y += .07; g.children[1].position.y += .07; return g; },
+  candlestick() { const g = before.candle(), h = new T.Group(); h.add(Cy(.03, .05, .02, brass, 0, .01, 0), Cy(.012, .012, .3, brass, 0, .17, 0), g); g.position.y = .3; return h; },
+  oilLamp() { const g = new T.Group(); Cy(.05, .06, .15, brass, 0, .075, 0, g); M(new T.CylinderGeometry(.03, .03, .16, 14), std(0xcfe0e0, { transparent: true, opacity: .32 }), 0, .23, 0, g); return g; },
+  kettle() { const g = new T.Group(), m = std(0xe0a080, { metalness: .9, roughness: .38 }); Lt([[0, 0], [.085, 0], [.1, .02], [.102, .12], [.1, .15], [.093, .15], [.09, .03], [0, .02]], 0xe0a080, g).material = m; Bx(.07, .02, .03, 0x1c1612, .1, .13, 0, g); return g; },
+  teapot() { const g = new T.Group(); Lt([[0, 0], [.06, 0], [.08, .05], [.075, .1], [.05, .12], [0, .125]], 0xeee8dc, g); Cy(.01, .014, .1, 0xeee8dc, .11, .08, 0, g).rotation.z = -.9; return g; },
+  cup() { const g = new T.Group(); Lt([[0, 0], [.022, 0], [.035, .012], [.04, .05], [.037, .05], [.032, .014], [0, .012]], 0xeee8dc, g); return g; },
+  saucer() { return Cy(.07, .05, .012, 0xeee8dc, 0, .006, 0, null, 24); },
+  mug() { const g = new T.Group(); Cy(.038, .036, .08, 0x5c7c98, 0, .04, 0, g, 18); M(new T.TorusGeometry(.025, .005, 6, 12), std(0x5c7c98), .04, .04, 0, g); return g; },
+  jug() { const g = new T.Group(); Lt([[0, 0], [.05, 0], [.085, .08], [.07, .15], [.035, .2], [.04, .216]], 0x56705c, g); return g; },
+  jar() { const g = new T.Group(); Cy(.056, .052, .16, std(0xcfe0e0, { transparent: true, opacity: .32 }), 0, .08, 0, g, 14); Cy(.05, .047, .115, 0xc8902c, 0, .06, 0, g, 12); Cy(.058, .058, .014, 0x9a7448, 0, .17, 0, g, 12); return g; },
+  bookStack() { const g = new T.Group(); let y = 0; for (let i = 0; i < 4; i++) { const d = rr(.022, .045); Bx(rr(.24, .3), d, rr(.14, .2), [0x6b2b25, 0x2f4a3c, 0x2c3e5a, 0x5a4326][i], 0, y + d / 2, 0, g).rotation.y = rr(-.2, .2); y += d; } return g; },
+  puzzleBox() { return Bx(.22, .12, .16, wal, 0, .06, 0); },
+  owl() { const g = new T.Group(), c = 0xb89a78; M(new T.SphereGeometry(.09, 12, 10), std(c), 0, .15, 0, g).scale.set(1, 1.5, 1); M(new T.SphereGeometry(.07, 12, 10), std(c), 0, .32, .01, g); [-1, 1].forEach(s => { M(new T.SphereGeometry(.018, 8, 6), std(0xe39a1c), s * .033, .335, .062, g); M(new T.ConeGeometry(.012, .03, 6), std(c), s * .05, .4, 0, g); }); return g; },
+  wingback() { const g = new T.Group(), c = 0x6a3a3a; Bx(.72, .26, .66, c, 0, .3, 0, g); Bx(.66, .8, .12, c, 0, .62, -.27, g); [-1, 1].forEach(s => { Bx(.1, .4, .6, c, s * .34, .45, .0, g); Bx(.08, .9, .3, c, s * .32, .7, -.2, g); }); return g; },
+  chair() { const g = new T.Group(); [[-.2, -.19], [.2, -.19], [-.2, .2], [.2, .2]].forEach(([x, z]) => Cy(.02, .02, .44, wal, x, .22, z, g, 8)); Bx(.46, .04, .44, wal, 0, .46, 0, g); Bx(.44, .4, .03, wal, 0, .68, -.2, g); return g; },
+  desk() { const g = new T.Group(), w = std(wal); Bx(1.5, .05, .75, w, 0, .75, 0, g); [-1, 1].forEach(s => Bx(.42, .72, .68, w, s * .54, .36, 0, g)); return g; },
+  roundTable() { const g = new T.Group(); Cy(.42, .42, .04, wal, 0, .6, 0, g, 28); Cy(.05, .08, .58, wal, 0, .3, 0, g); return g; },
+  stove() { const g = new T.Group(), i = std(0x2a2a2c, { metalness: .8 }); Cy(.25, .2, .6, i, 0, .4, 0, g, 24); Cy(.06, .06, .7, i, 0, 1.05, 0, g, 12); return g; },
+  bookcase() { const g = new T.Group(), w = std(wal); Bx(1.1, 2.2, .06, w, 0, 1.1, -.13, g); [-1, 1].forEach(s => Bx(.04, 2.2, .32, w, s * .53, 1.1, 0, g)); for (let i = 0; i <= 5; i++) { Bx(1.06, .03, .3, w, 0, .13 + i * .4, 0, g); if (i < 5) { let x = -.5; while (x < .46) { const d = rr(.03, .05); Bx(d, rr(.18, .3), rr(.16, .22), [0x6b2b25, 0x2f4a3c, 0x2c3e5a, 0x5a4326, 0x7a5a2c][Math.floor(rnd() * 5)], x + d / 2, .15 + i * .4 + .13, 0, g); x += d + .002; } } } return g; },
+  hearth() { const g = new T.Group(), s = std(0x8a8278); [-1, 1].forEach(sd => Bx(.5, 1.5, .35, s, sd * .7, .75, 0, g)); Bx(1.9, .5, .35, s, 0, 1.25, 0, g); Bx(2.06, .09, .5, std(0x7a5a2c), 0, 1.5, .04, g); Bx(.9, .04, .4, std(0x444444), 0, .02, .1, g); return g; },
+  fountain() { const g = new T.Group(), s = std(0x9a948a); Cy(1.6, 1.6, .5, s, 0, .25, 0, g, 36); Cy(.15, .2, 1.0, s, 0, 1.0, 0, g); Cy(.7, .5, .2, s, 0, 1.45, 0, g, 24); return g; },
+  tree() { const g = new T.Group(); Cy(.14, .22, 2.4, 0x5b4a3a, 0, 1.2, 0, g, 8); [[0, 3.6, 0, 1.4], [.8, 3.0, .3, 1], [-.8, 3.2, -.3, 1.1]].forEach(([x, y, z, r]) => M(new T.SphereGeometry(r, 10, 8), std(0x547a3a), x, y, z, g)); return g; }
+};
+/* ---------------- sets ---------------- */
+const SETS = {
+  table: { label: 'Tabletop', note: 'Kettle, teapot, cup and saucer, mug, jug, jar, candles, lamp, books, puzzle box, owl.', cam: [.05, .7, 2.1, .05, .2, 0], floor: 'old_wood_floor', items: [
+    ['kettle', -.62, -.1], ['teapot', -.36, -.1], ['cup', -.12, 0], ['saucer', -.12, 0], ['mug', .08, 0], ['jug', .26, -.1], ['jar', .5, -.05],
+    ['candle', -.62, .2], ['chamberstick', -.4, .26], ['candlestick', -.18, .28], ['oilLamp', .06, .3], ['bookStack', .3, .3], ['puzzleBox', .56, .3], ['owl', .76, .05]
+  ] },
+  furniture: { label: 'Furniture', note: 'Wing-back, dining chair, writing desk, tea table, stove.', cam: [0, 1.5, 4.9, 0, .55, 0], floor: 'old_wood_floor', items: [
+    ['wingback', -1.9, 0, { ry: .3 }], ['chair', -.9, 0, { ry: -.3 }], ['desk', .5, 0], ['roundTable', 1.9, 0], ['stove', 2.7, .2]
+  ] },
+  rooms: { label: 'Bookcase and hearth', note: 'A bookcase with its books, a stone hearth with logs and an iron grate.', cam: [0, 1.4, 4.4, 0, 1.05, 0], floor: 'slate_floor', items: [
+    ['bookcase', -1.0, 0], ['hearth', 1.35, 0]
+  ] },
+  courtyard: { label: 'Courtyard', note: 'Fountain and tree (painterly: soft clumps, vertex colour).', cam: [0, 2.6, 9.5, 0, 1.7, 0], floor: 'monastery_stone_floor', items: [
+    ['fountain', -2.6, 0, { s: .85 }], ['tree', 3.6, 0]
+  ] }
+};
+const mode = q.get('mode') === 'before' ? 'before' : 'after', setKey = SETS[q.get('set')] ? q.get('set') : 'table';
+
+const canvas = document.getElementById('view'), renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, +(q.get('dpr') || 2))); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get('exp') || .95);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(); scene.background = new T.Color(0x14110e); scene.fog = new T.Fog(0x14110e, 8, 26);
+const camera = new T.PerspectiveCamera(40, 1, .03, 60); const look = new T.Vector3();
+/* a small studio environment so metals and glaze have something to reflect */
+(function env() { const es = new T.Scene(); es.background = new T.Color(0x1a1612);
+  const mk = (w, h, x, y, z, c, i) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
+  mk(6, 4, -5, 4, 3, 0xffe2b8, 1.6); mk(4, 3, 5, 3, 4, 0xffd0a0, 1.0); mk(10, 2, 0, 6, -4, 0xb8c8e0, .7); mk(12, 12, 0, -3, 0, 0x4a3a2c, .6); mk(2, 3, 3, 1, -5, 0xff9a50, 1.6);
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, .02).texture; pm.dispose(); })();
+const sun = new T.DirectionalLight(0xffe2bc, 1.25); sun.position.set(-3, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 20 }); scene.add(sun);
+const fill = new T.PointLight(0xff9a50, 1.6, 12, 2); fill.position.set(2.5, 1.6, 2.5); scene.add(fill); scene.add(new T.HemisphereLight(0x8a96b0, 0x3a2c20, .35));
+
+const S = SETS[setKey];
+const fl = new T.Mesh(new T.PlaneGeometry(40, 40), (function () { const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  const L = new T.TextureLoader(), name = S.floor, rep = 14; const a = L.load(TEXBASE + name + '/albedo.jpg'), n = L.load(TEXBASE + name + '/normal.jpg'), r = L.load(TEXBASE + name + '/rough.jpg');
+  [a, n, r].forEach(t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; }); a.encoding = T.sRGBEncoding; m.map = a; m.normalMap = n; m.roughnessMap = r; return m; })());
+fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+S.items.forEach(([name, x, z, o]) => { o = o || {}; const g = (mode === 'after' ? P[name] : before[name])(); g.position.set(x, name === 'cup' ? .014 : (o.y || 0), z); g.rotation.y = o.ry || 0; if (o.s) g.scale.setScalar(o.s); scene.add(g); });
+if (setKey === 'table') { const top = new T.Mesh(new T.BoxGeometry(2.6, .05, 1.1), mode === 'after' ? P.material('walnut') : std(wal)); top.position.set(.05, -.025, .1); top.receiveShadow = true; scene.add(top); fl.position.y = -.5; }
+if (setKey === 'rooms') { const wall = new T.Mesh(new T.PlaneGeometry(8, 4), std(0xb9ab92, { roughness: .95 })); wall.position.set(0, 2, -.2); wall.receiveShadow = true; scene.add(wall); }
+
+const cp = (q.get('cam') ? q.get('cam').split(',').map(Number) : S.cam); camera.position.set(cp[0], cp[1], cp[2]); look.set(cp[3], cp[4], cp[5]);
+const t0 = performance.now(), spin = q.get('spin') === '1';
+function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 58 : 40; camera.updateProjectionMatrix(); } addEventListener('resize', size); size();
+function frame() { const t = (performance.now() - t0) / 1000; if (spin) { const a = Math.sin(t * .35) * .35; camera.position.set(Math.sin(a) * cp[2] + cp[0], cp[1], Math.cos(a) * cp[2]); } camera.lookAt(look); renderer.render(scene, camera); requestAnimationFrame(frame); }
+frame();
+
+const nav = document.getElementById('nav'); nav.innerHTML = '<b>Set</b>';
+Object.keys(SETS).forEach(k => { const b = document.createElement('button'); b.textContent = SETS[k].label; b.setAttribute('aria-pressed', k === setKey); b.onclick = () => { q.set('set', k); location.search = q.toString(); }; nav.appendChild(b); });
+const sp = document.createElement('b'); sp.textContent = 'Look'; sp.style.marginLeft = '14px'; nav.appendChild(sp);
+['before', 'after'].forEach(k => { const b = document.createElement('button'); b.textContent = k === 'before' ? 'Before (boxes)' : 'After (prop kit)'; b.setAttribute('aria-pressed', k === mode); b.onclick = () => { q.set('mode', k); location.search = q.toString(); }; nav.appendChild(b); });
+document.getElementById('tag').textContent = mode === 'before' ? 'Before' : 'After';
+document.getElementById('cap').textContent = S.note;
+})();
+</script>
+</body>
+</html>

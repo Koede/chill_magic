@@ -93,7 +93,7 @@ As of November 2026, Epic has made the **entire Quixel Megascans library free on
 | Handwritten notes and journal | A neat cursive or handwriting font under the SIL Open Font License | https://fonts.google.com (filter: Handwriting) |
 | Book pages and UI | An old-style serif (OFL) | Google Fonts serif section |
 
-## Made here (in this pack)
+## Made here (in this repo's `assets/` folder)
 
 | File | What it is |
 | --- | --- |
@@ -105,9 +105,13 @@ As of November 2026, Epic has made the **entire Quixel Megascans library free on
 | `runes/wren_sigil.svg` and `.png` | The Wrenhaven wren emblem (magic-door knocker, charm, journal stamp) |
 | `tarot/tarot_card_frame_600x1000.svg` and `.png` | Tarot card frame with art window and name plate |
 | `tarot/suit_*.svg` and `.png` | Suit icons: teacup, candle, quill, sea glass |
+| `audio/` | 50 sound effects: rain on the slate roof, the window and the ambient bed at three strengths (seamless loops), hearth fire, wind, thunder, match strike, wick catch, pages, footsteps on fir and rug, cloth, creaks, foghorn, clock, tea and kettle. See `audio/MANIFEST.md` |
+| `textures/` | 13 material sets (colour, normal, roughness): fir floor, limewash plaster, wool rug, patchwork quilt, linen, wool knit, silver fur, madrone, cedar, walnut, slate, cast iron, copper. See `textures/MANIFEST.md` |
+| `props/` | 21 small 3D props (`.glb`): melted candle stubs, tapers, a brass chamberstick, teacup and saucer, teapot, the half-finished letter, the ink-stained journal, the 5 MVP books, Elenwë's hair pin, matchbox, pipe, tobacco tin, inkwell and quill. See `props/MANIFEST.md` |
+| `fonts/` | Caveat (handwriting), EB Garamond (books and UI) and IM FELL English (titles), all under the Open Font License |
 
-All of these are original and yours to use. The runes and sigil work as emissive decals in Unreal: import the PNG, use it as an opacity mask with an emissive gold color, and animate the emissive strength for glowing runes.
+All of these except the fonts are original and yours to use. The fonts are under the SIL Open Font License; see `CREDITS.md`. The runes and sigil work as emissive decals in Unreal: import the PNG, use it as an opacity mask with an emissive gold color, and animate the emissive strength for glowing runes.
 
 ## Credits file
 
-Keep a `CREDITS.txt` from day one. Every CC-BY sound or asset needs its author, title and link. CC0 and Fab assets need no credit, but crediting Poly Haven and ambientCG is a nice touch.
+Keep `assets/CREDITS.md` up to date from day one. Every CC-BY sound or asset needs its author, title and link. CC0 and Fab assets need no credit, but crediting Poly Haven and ambientCG is a nice touch.
