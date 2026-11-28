@@ -1076,7 +1076,7 @@ function rideFrame(dt) {
   const want = Math.atan2(-dx, -dz) + dir * .35; let dy = want - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 4);
   pitch = ease(pitch, dir > 0 ? .18 : -.3, 3, dt);
   if ((r.stepA === undefined) || Math.abs(a - r.stepA) > Math.PI / 12) { r.stepA = a; sfx.step(false); }
-  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => { location.href = '../library-balcony/index.html?from=stair'; }, 900); }
+  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => { location.href = (/\/library\/(index\.html)?$/.test(location.pathname) ? '../library-balcony/' : 'library-balcony/') + 'index.html?from=stair&back=' + encodeURIComponent(location.href.split('?')[0]); }, 900); }
   if (k >= 1) {
     S.ride = null; S.mode = 'walk';
     if (r.a1 === A_MID) { S.level = 1; pos.set(r.s.x, F1, SG - .5); yaw = 0; pitch = -.05; }

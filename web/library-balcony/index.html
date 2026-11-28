@@ -606,7 +606,7 @@ things.push({ pos: new T.Vector3(-BX, 1.0, -.2), range: 1.7, walkOnly: true, lab
   if (S.busy) return; S.busy = true; sfx.creak(.7); $('fade').classList.add('on'); setTimeout(() => { location.href = '../bedroom/index.html'; }, 800); } });
 // the spiral stair down into the library
 things.push({ pos: new T.Vector3(STAIR.x, -.2, STAIR.z - .3), range: 2.4, walkOnly: true, label: () => 'go down the spiral stair into the library', act: () => {
-  if (S.busy) return; S.busy = true; sfx.creak(.9); $('fade').classList.add('on'); setTimeout(() => { location.href = '../library/index.html?from=balcony'; }, 800); } });
+  if (S.busy) return; S.busy = true; sfx.creak(.9); $('fade').classList.add('on'); setTimeout(() => { let back = '../library/index.html'; try { const u = new URL(new URLSearchParams(location.search).get('back') || back, location.href); if (u.origin === location.origin && u.protocol === location.protocol) back = u.href.split('?')[0]; } catch (e) {} location.href = back + '?from=balcony'; }, 800); } });
 // the chair: sit long enough and a book comes to keep you company
 things.push({ pos: new T.Vector3(CH.x, .6, CH.z), range: 1.8, wide: true, walkOnly: true, label: () => 'sit in the reading chair', act: () => settle('chair') });
 things.push({ pos: new T.Vector3(CH.x + .9, .96, CH.z - .02), range: 1.5, label: () => 'pull the lamp chain', act: () => { S.lamp = S.lamp ? 0 : 1; sfx.click(); } });
