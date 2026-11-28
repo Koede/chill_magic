@@ -163,7 +163,7 @@ function create(P) {
     b.add(lathe(fillet([[0, 0], [.11, 0, .02], [.12, .02, .012], [.08, .04, .01], [.06, .06], [0, .06]]), 40), 'darkwood');
     b.add(lathe(fillet([[.04, .05], [.07, .07, .01], [.06, .085, .005], [.05, .095], [0, .095]]), 28), 'iron');
     for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + .5;
-      b.add(tube([[Math.cos(a) * .07, .09, Math.sin(a) * .07], [Math.cos(a) * (R + .012), cy - R * .6, Math.sin(a) * (R + .012)], [Math.cos(a) * R * .95, cy + R * .4, Math.sin(a) * R * .95]], .005, 10, 6), 'brass'); }
+      b.add(tube([[Math.cos(a) * .07, .09, Math.sin(a) * .07], [Math.cos(a) * (R * .8 + .008), cy - R * .6, Math.sin(a) * (R * .8 + .008)], [Math.cos(a) * (R * .92 + .006), cy + R * .4, Math.sin(a) * (R * .92 + .006)]], .005, 10, 6), 'brass'); }
     b.add(ellipsoid(R, R, R, 40, 28), 'glass', { p: [0, cy, 0] });
     b.add(ellipsoid(R * .86, R * .86, R * .86, 28, 20), { color: 0x9fd0ff, emissive: 0x5aa0ff, emissiveIntensity: .35, rough: .9, opacity: .22, noShadow: true }, { p: [0, cy, 0] });
     b.add(ellipsoid(.018, .012, .012, 10, 8), { color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .6, rough: .2 }, { p: [-R * .35, cy + R * .5, R * .6] });
@@ -255,6 +255,7 @@ function create(P) {
     b.add(rbox(W + 2 * fw, fw, fd, .004, 2), 'darkwood', { p: [0, yc + H / 2 + fw / 2, 0] });
     b.add(rbox(W + 2 * fw, fw, fd, .004, 2), 'darkwood', { p: [0, yc - H / 2 - fw / 2, 0] });
     [-1, 1].forEach(s => b.add(rbox(fw, H, fd, .004, 2), 'darkwood', { p: [s * (W / 2 + fw / 2), yc, 0] }));
+    b.add(rbox(W, H, .006, .002, 1), 'darkwood', { p: [0, yc, -.004] });                  // backing board
     b.add(rbox(.2, base, .1, .004, 1), 'darkwood', { p: [0, base / 2, 0] });
     return b.build('star chart');
   };
@@ -277,7 +278,9 @@ function create(P) {
   /* ------------------------------------------------------------------ hanging moon-and-star mobile: origin is the hook */
   M.moonMobile = () => {
     const b = B(), wire = { color: 0x2a2a2a, rough: .9 };
-    const crescent = R => { const s = new T.Shape(); s.absarc(0, 0, R, 0, TAU, false); const h = new T.Path(); h.absarc(R * .32, R * .1, R, 0, TAU, true); s.holes.push(h); return s; };
+    const crescent = R => {                                                   // outer arc on the left, inner arc cut back through it
+      const r = R * .85, d = R * .45, x = (R * R - r * r + d * d) / (2 * d), y = Math.sqrt(R * R - x * x), th = Math.atan2(y, x);
+      const s = new T.Shape(); s.absarc(0, 0, R, th, TAU - th, false); s.absarc(d, 0, r, Math.atan2(-y, x - d), Math.atan2(y, x - d), true); return s; };
     const star = R => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const rad = i % 2 ? R * .45 : R, a = i / 10 * TAU + Math.PI / 2, x = Math.cos(a) * rad, y = Math.sin(a) * rad; if (i) s.lineTo(x, y); else s.moveTo(x, y); } s.closePath(); return s; };
     b.add(tube([[0, 0, 0], [0, -.3, 0]], .002, 2, 6), wire);
     b.add(tube([[-.25, -.3, 0], [0, -.3, 0], [.25, -.3, 0]], .0035, 8, 6), 'brass');

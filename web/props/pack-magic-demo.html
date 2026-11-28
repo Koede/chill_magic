@@ -52,7 +52,7 @@ const ITEMS = [
   { name: 'Mobile', tag: 'moon and stars', cap: 'A hanging brass mobile with a crescent moon and two stars. Origin is the hook.', make: () => M.moonMobile() },
   { name: 'Mortar', tag: 'glowing powder', cap: 'A basalt mortar with a cyan glowing powder and a darkwood pestle.', make: () => M.mortar() },
   { name: 'Bell jar', tag: 'flower', cap: 'A rose under glass on a walnut plinth.', make: () => M.bellJar() },
-  { name: 'Rune stones', tag: 'set', cap: 'Nine slate stones with carved runes, in a loose tray.', make: () => M.runeStones() }
+  { name: 'Rune stones', tag: 'set', cap: 'Nine slate stones with carved runes, scattered loose.', make: () => M.runeStones() }
 ];
 
 const view = document.getElementById('view'), nav = document.getElementById('nav'), tag = document.getElementById('tag'), cap = document.getElementById('cap');
@@ -77,8 +77,8 @@ function show(i) {
   g.position.x -= c.x; g.position.z -= c.z; g.position.y -= box.min.y;
   pivot.add(g); held = g;
   dist = Math.max(sz.x, sz.y, sz.z) * 1.9 + .35;
-  target.set(0, sz.y * .42, 0);
-  camera.position.set(0, sz.y * .5 + dist * .35, dist);
+  target.set(0, sz.y * .48, 0);
+  camera.position.set(0, sz.y * .55 + dist * .25, dist);
   camera.lookAt(target);
   tag.textContent = it.tag; cap.textContent = it.cap;
   [...nav.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
