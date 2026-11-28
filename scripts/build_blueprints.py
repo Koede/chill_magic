@@ -95,6 +95,8 @@ ANNEX = [
      [(-1.4, -.5, -1.3, -.6, "ARMCHAIR"), (-1.4, -.5, .6, 1.3, "ARMCHAIR"), (-1.5, -1.3, -1.4, 1.4, "SHELVES"), (1.2, 1.5, -1.4, 1.4, "SHELVES")]),
     ("Guest loft", "A second small sleeping room through the flat wall (north-east): bed, chest, window seat. For Elenwe or a guest.", -40, (3.75, -3.15), (3.0, 2.6),
      [(-.5, 1.3, -.55, .55, "BED"), (-1.3, -.8, -1.0, -.5, "CHEST"), (-1.3, 1.3, 1.0, 1.25, "WINDOW SEAT")]),
+    ("Bubble den, step down", "A round den bubbling off the bottom-right of the room through a narrow arch (between the blue door and the closet). Three steps down; its floor is 0.4 m lower, so it feels sunk and snug: ring of cushions, a low round table, a lamp.", 63, (2.22, 4.37), (0, 1.3),
+     [(-.35, .35, -.35, .35, "TABLE"), (-1.05, -.65, -.2, .2, "CUSHION"), (.65, 1.05, -.2, .2, "CUSHION"), (-.2, .2, .7, 1.05, "CUSHION"), (-.2, .2, -1.05, -.7, "LAMP")]),
 ]
 
 def draw_annex(a):
@@ -108,8 +110,11 @@ def draw_annex(a):
     for k, (t, hh, dd) in ALC.items(): o.append(local(t, rect(R-.02, R+dd, -hh, hh, "floor")))
     if not isinstance(via, str):   # passage from a new wall door to the annex
         L = math.hypot(cx, cy) - R
-        o.append(local(via, rect(R-.02, R+L, -.45, .45, "floor") + f'<path d="M{R*S:.1f} -22.5 H{(R+L)*S:.1f} M{R*S:.1f} 22.5 H{(R+L)*S:.1f}" class="wallline"/>'))
-    o.append(rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "floor") + rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "annexwall"))
+        o.append(local(via, rect(R-.02, R+L, -.45, .45, "floor") + f'<path d="M{R*S:.1f} -22.5 H{(R+L)*S:.1f} M{R*S:.1f} 22.5 H{(R+L)*S:.1f}" class="wallline"/>' + ("".join(f'<line x1="{(R+.35+k*.3)*S:.1f}" y1="-22" x2="{(R+.35+k*.3)*S:.1f}" y2="22" class="ink" stroke-width="1"/>' for k in range(3)) + f'<text class="lbl" x="{(R+.8)*S:.1f}" y="-27" style="font-size:5px">STEP DOWN -0.4 m</text>' if w == 0 else "")))
+    if w == 0:   # round bubble room of radius h, floor stepped down
+        o.append(circ(cx, cy, h, "floor") + circ(cx, cy, h, "annexwall") + circ(cx, cy, h-.35, "gal"))
+    else:
+        o.append(rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "floor") + rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "annexwall"))
     o.append(circ(0, 0, R, "floor")); o.append(arcs(R, gaps)); o.append(arcs(R+WALL, gaps))
     for k, (t, hh, dd) in ALC.items():
         path = f'M{R*S:.1f} {-hh*S:.1f} H{(R+dd)*S:.1f} V{hh*S:.1f} H{R*S:.1f}'
