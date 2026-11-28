@@ -8,7 +8,7 @@ const A = Cozy.create({
   title: 'The Kitchen',
   intro: 'The warm, busy heart of Wrenhaven. A great hearth with an iron crane, copper, herbs, bread and steam. A sycamore table that grows on feast days, spoons that stir by themselves, a cat who sleeps everywhere, and a pantry with a few doors that don’t go where you’d expect.',
   where: 'The Kitchen · ground floor, west',
-  start: { x: 8.1, z: 3.0, yaw: 1.9 }, bounds: [0, 0, 9, 7], ambienceRoom: 'library', rainVol: .3,
+  start: { x: 8.1, z: 3.0, yaw: 1.9 }, bounds: [0, 0, 9, 7], soundRoom: 'kitchen', ambienceRoom: 'library', rainVol: .3,
 });
 if (!A) return;
 Cozy.props(A);

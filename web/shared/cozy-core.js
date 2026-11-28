@@ -373,6 +373,7 @@ function create(cfg) {
     camera.position.set(P.x, P.eye + Math.sin(P.bob) * .012 * Math.min(1, spd), P.z);
     camera.rotation.order = 'YXZ'; camera.rotation.y = P.yaw; camera.rotation.x = P.pitch;
     A.walking = spd;
+    if (A.soundscape && A.soundOn && spd > .05) A.soundscape.walk(spd * dt, { running: spd > 2.2 });
   }
   A.teleport = (x, z, yaw, pitch) => { P.x = x; P.z = z; if (yaw !== undefined) P.yaw = yaw; if (pitch !== undefined) P.pitch = pitch; P.vx = P.vz = 0; };
 
@@ -476,16 +477,17 @@ function create(cfg) {
     // the shared Ambience module is an ES module, so it only loads over http(s)
     if (location.protocol === 'file:') return;
     try {
-      const mod = await import(cfg.ambienceUrl || '../shared/ambience.js');
-      const amb = new mod.Ambience({ base: A.audioBase, volume: .75 });
-      await amb.start(); amb.setRoom(cfg.ambienceRoom || 'study'); amb.setRain(A.rain);
+      let amb;
+      try { const m = await import('./soundscape.js'); amb = new m.Soundscape({ base: A.audioBase, volume: .75 }); await amb.start(); amb.goTo(cfg.soundRoom || 'study', { fade: 1 }); amb.setTime(cfg.soundTime || 'day'); A.soundscape = amb; }
+      catch (e) { console.warn('soundscape unavailable, falling back to ambience', e); const mod = await import(cfg.ambienceUrl || '../shared/ambience.js'); amb = new mod.Ambience({ base: A.audioBase, volume: .75 }); await amb.start(); amb.setRoom(cfg.ambienceRoom || 'study'); }
+      amb.setRain(A.rain);
       amb.onLightning = s => A.onLightning && A.onLightning(s);
       A.ambience = amb;
     } catch (e) { console.warn('ambience module unavailable, using plain loops', e); }
   }
   A.toggleSound = function () {
     A.soundOn = !A.soundOn;
-    if (A.ambience) A.ambience.master.gain.value = A.soundOn ? .75 : 0;
+    if (A.soundscape) A.soundscape.setVolumes({ master: A.soundOn ? 1 : 0 }); else if (A.ambience) A.ambience.master.gain.value = A.soundOn ? .75 : 0;
     note(A.soundOn ? 'Sound on' : 'Sound off'); A.refreshCtl();
   };
 

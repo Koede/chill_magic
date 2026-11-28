@@ -7,7 +7,7 @@ const A = Cozy.create({
   title: 'The Study',
   intro: 'Your sanctum over the sea. Walnut shelves with a rolling ladder, a partners’ desk that opens for two, armchairs that swivel between the fire and the window, and rain on the glass. Everything that looks like it moves, does.',
   where: 'The Study · second floor, south',
-  start: { x: 0.95, z: 0.7, yaw: -2.2 }, bounds: [0, 0, 5, 5.5], ambienceRoom: 'study',
+  start: { x: 0.95, z: 0.7, yaw: -2.2 }, bounds: [0, 0, 5, 5.5], soundRoom: 'study', ambienceRoom: 'study',
 });
 if (!A) return;
 Cozy.props(A);
