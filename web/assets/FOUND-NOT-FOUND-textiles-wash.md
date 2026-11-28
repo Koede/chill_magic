@@ -51,3 +51,7 @@ Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics,
 - FOUND in full (realistic, Poly Haven): 6 items (spinning wheel added) (pillows, four-poster bed, bed frame, bucket, laundry basket, spinning wheel is a prop, not one of the listed items).
 - PARTIAL stand-ins (Poly Haven): 8 items.
 - NOT FOUND (realistic, still to model): 22 items in the NOT FOUND list above, including rugs, runner, curtains, tapestry and banner, which have no realistic free model in the sources checked.
+
+## Group 1 recheck
+
+- Poly Haven catalogue searched again for rug, carpet, curtain, tapestry, quilt, blanket, basin and towel rail. No models. Still NOT FOUND. Wardrobe closest stand-in added in `g1-furniture-arch-textiles/` (see its CATALOGUE.md).

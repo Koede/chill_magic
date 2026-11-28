@@ -28,3 +28,7 @@ Search reach from this cloud session: Poly Haven via the zuujis-cc0 GitHub mirro
 ## Extra (not on the list)
 - large_iron_gate.glb (Poly Haven large_iron_gate, CC0): wrought-iron gate, useful for the entrance or courtyard.
 - modular_fort_01.glb is 10.6 MB, the largest file in this pack. Check it before use.
+
+## Group 1 recheck
+
+- Poly Haven catalogue searched again for arch, window, leaded or stained glass, door, trapdoor, rope ladder, moulding, newel post and beam. No new realistic models. Nearest hits (Rollershutter windows, Industrial Caged Sconce) were rejected as modern or industrial. All items above still NOT FOUND.
