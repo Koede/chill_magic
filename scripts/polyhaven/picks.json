@@ -278,6 +278,96 @@
    "castle_wall_varriation",
    "library",
    "basalt hearth surround and walls"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "stone_wall",
+   "bedroom",
+   "rough-laid tower wall stone"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "rustic_stone_wall",
+   "both",
+   "coursed stone for alcoves and the hearth wall"
+  ],
+  [
+   "polyhaven-textures-brick-and-block",
+   "castle_wall_slates",
+   "both",
+   "thin slate-coursed castle wall"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "roof_slates_02",
+   "bedroom",
+   "slate roof seen through the skylight and from outside"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "slate_floor",
+   "bedroom",
+   "slate hearth surround"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "volcanic_rock_tiles",
+   "library",
+   "basalt hearth surround of the great fireplace"
+  ],
+  [
+   "polyhaven-textures-stone-2",
+   "monastery_stone_floor",
+   "library",
+   "stone hearth floor and entry flags"
+  ],
+  [
+   "polyhaven-textures-wood-2",
+   "japanese_cedar_planks",
+   "bedroom",
+   "cedar boards of the cone roof and window seat"
+  ],
+  [
+   "polyhaven-textures-wood-4",
+   "wooden_panels",
+   "library",
+   "panelling below the shelves and balcony fronts"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "rosewood_veneer1",
+   "library",
+   "mahogany for the globe cradle"
+  ],
+  [
+   "polyhaven-textures-wood",
+   "dark_wood",
+   "library",
+   "bog oak for the map table"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "rough_pine_door",
+   "both",
+   "plank doors and the trapdoor"
+  ],
+  [
+   "polyhaven-textures-wood-4",
+   "wood_shutter",
+   "bedroom",
+   "window shutters"
+  ],
+  [
+   "ambientcg-materials-more-5",
+   "Paper005",
+   "both",
+   "crinkled old paper: letters, maps, the coast chart"
+  ],
+  [
+   "ambientcg-materials-more-5",
+   "Paper002",
+   "both",
+   "clean cream writing paper"
   ]
  ]
 }
