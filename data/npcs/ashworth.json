@@ -5,7 +5,7 @@
   "role": "Student, Herbology and Alchemy",
   "kind": "student",
   "where": "The herbology benches and the terrarium with the glowing ferns; the greenhouse with Tobiah",
-  "age": "16",
+  "age": "18",
   "look": "Freckled, sandy hair full of leaves, a jumper with mud on both sleeves, a pair of wooden spoons tucked in a back pocket.",
   "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
   "voice_quirks": [
@@ -27,7 +27,7 @@
     {"id": "ashworth_weather_03", "situation": "weather", "text": "Wind. It's blown a whole fern off the wall. I've put it back in the bed, and it's looking very offended."},
     {"id": "ashworth_weather_04", "situation": "weather", "text": "Sunny! The bees are out, the flowers are out, and so am I. Look at the sun on the lavender. It's like someone spilled gold."},
     {"id": "ashworth_weather_05", "situation": "weather", "text": "Snow on the herb beds! The rosemary's got icing on it. I'm going to eat a sprig and tell you it's sweet. It isn't."},
-    {"id": "ashworth_gossip_01", "situation": "gossip", "text": "Dagny swapped the sage for dried cabbage in the pantry. Mother Hesketh found out. I've never seen a grown woman so furious about a salad."},
+    {"id": "ashworth_gossip_01", "situation": "gossip", "text": "Dagny swapped the sage for dried cabbage in the pantry. Mother Hesketh found out. I've never seen a woman so furious about a salad."},
     {"id": "ashworth_gossip_02", "situation": "gossip", "text": "Felix is building a telescope out of a lamp and a pipe. Hollis says it's a fire hazard. Felix says it's a telescope. They're both right, I think."},
     {"id": "ashworth_gossip_03", "situation": "gossip", "text": "Tobiah talks to the seedlings and the seedlings don't talk back. I asked him if they ever answer. He just smiled and said 'some days.'"},
     {"id": "ashworth_gossip_04", "situation": "gossip", "text": "The moth sprites moved into the herb garden. Dr. Vale is sitting in the thyme with a notebook and a sandwich, and he's not moving. The sprites like him."},
