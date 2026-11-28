@@ -2396,6 +2396,12 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 31 | On the shared page the companions answer typed words through a language model and speak aloud; without that service they use written lines | Free conversation was asked for; the fallback keeps the page working offline | Claude |
 | 21 | Memory facts, text slots and action verbs are fixed lists in section 15; which system sets each system fact was inferred from its name | A parser needs closed lists | Claude |
 | 22 | `[pause]` inside line text is a timing beat (about half a second), not a sound | Used in about 60 lines | Claude |
+| 32 | The bedroom is drawn through a film stage: the room is rendered in real light units, then given soft corner shading, glow, depth of field, an exposure that adapts like an eye, the ACES film curve, a grade, vignette and grain. Surfaces are also lit by a live picture of the room itself (bounce light and reflections). This replaces row 24 for the hero rooms | The creator asked for the bedroom to be photoreal first and foremost, with an overlay; a browser can go much further than row 24 assumed | Creator and Claude |
+| 33 | Four looks, chosen by a button and remembered: film, clear, light, plain. Film is the default on a desktop, clear on a phone. Plain is the room drawn without the film stage, and the page drops to it by itself if the film cannot be drawn | Photoreal must not cost anyone the room on a weak machine | Claude |
+| 34 | Lamplight falls off by the square of distance; daylight through glass glares less than a flame in the dark | Light that behaves as it really does is most of what reads as real | Claude |
+| 35 | The two figures stay stylised sample models under the realistic light | Photoreal people need new, licensed models; not something to swap in overnight | Claude |
+| 36 | The bedroom uses the shared sound kit for the room's own air, echo and small sounds by the hour, and leaves the kit's soundtrack off | The room has its own music box and the companions hum; two kinds of music at once would fight | Claude |
+| 37 | The bedroom is dressed as a room three people live in: pictures, a clock on the visitor's own time, coats and boots by the trapdoor, each companion's things on her own side, odds and ends on the gallery. Clutter keeps to walls, sills, shelves, corners and the gallery; the walking floor stays clear | A 1.9 m round room has no floor to spare, and the figures must still be able to walk it | Claude |
 
 ### Open questions for the creator
 
