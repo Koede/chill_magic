@@ -1,0 +1,12 @@
+{
+  "name": "bedfolk-tools",
+  "private": true,
+  "type": "module",
+  "description": "Rebuilds the head and body model files used by the bedroom page.",
+  "dependencies": {
+    "@gltf-transform/core": "^3.10.1",
+    "@gltf-transform/extensions": "^3.10.1",
+    "@gltf-transform/functions": "^3.10.1",
+    "sharp": "^0.35.5"
+  }
+}

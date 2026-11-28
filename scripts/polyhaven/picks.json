@@ -1,0 +1,373 @@
+{
+ "_note": "Poly Haven assets (CC0) for the hero rooms, fetched from the zuujis-cc0 GitHub mirror because polyhaven.com is blocked in the build environment. Each entry: [mirror repo, asset folder, rooms, what it is for].",
+ "models": [
+  [
+   "polyhaven-models-furniture",
+   "wooden_bookshelf_worn",
+   "library",
+   "bookcase body, re-texture in white oak for the founder's shelving"
+  ],
+  [
+   "polyhaven-models-office-and-stationery",
+   "book_encyclopedia_set_01",
+   "library",
+   "a run of bound volumes to fill the shelves"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "vintage_day_bed",
+   "library",
+   "chaise by the hearth (re-cover in oxblood leather)"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "ArmChair_01",
+   "library",
+   "reading armchair"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "Ottoman_01",
+   "library",
+   "footstool by the fire"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "GothicCabinet_01",
+   "library",
+   "restricted-section cabinet"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "GothicCommode_01",
+   "library",
+   "low cabinet under the windows"
+  ],
+  [
+   "polyhaven-models-lighting",
+   "Chandelier_03",
+   "library",
+   "candle chandelier for the atrium"
+  ],
+  [
+   "polyhaven-models-lighting",
+   "vintage_oil_lamp",
+   "both",
+   "oil lamp for desks and bedside"
+  ],
+  [
+   "polyhaven-models-lighting",
+   "brass_candleholders",
+   "both",
+   "brass candlesticks along balconies and sills"
+  ],
+  [
+   "polyhaven-models-lighting",
+   "wooden_candlestick",
+   "both",
+   "wooden candlestick"
+  ],
+  [
+   "polyhaven-models-lighting",
+   "Lantern_01",
+   "both",
+   "lantern for the windows in winter"
+  ],
+  [
+   "polyhaven-models-decor-and-art",
+   "fancy_picture_frame_01",
+   "library",
+   "frame for the staff portrait"
+  ],
+  [
+   "polyhaven-models-decor-and-art",
+   "lambis_shell",
+   "library",
+   "the seashell weighting the half-finished letters"
+  ],
+  [
+   "polyhaven-models-apparel-and-personal-items",
+   "round_spectacles",
+   "library",
+   "Elenwe's reading glasses on the herbals"
+  ],
+  [
+   "polyhaven-models-apparel-and-personal-items",
+   "seadogs_compass",
+   "library",
+   "compass on the map table"
+  ],
+  [
+   "polyhaven-models-apparel-and-personal-items",
+   "vintage_pocket_watch",
+   "library",
+   "pocket watch on the map table"
+  ],
+  [
+   "polyhaven-models-office-and-stationery",
+   "postcard_set_01",
+   "both",
+   "letters and postcards"
+  ],
+  [
+   "polyhaven-models-containers-and-storage",
+   "wicker_basket_01",
+   "both",
+   "blanket basket"
+  ],
+  [
+   "polyhaven-models-nature",
+   "fern_02",
+   "library",
+   "fern fronds for summer, potted"
+  ],
+  [
+   "polyhaven-models-decor-and-art",
+   "planter_pot_clay",
+   "both",
+   "clay pot for the fern"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "Rockingchair_01",
+   "bedroom",
+   "the rocking chair by the fire"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "ClassicNightstand_01",
+   "bedroom",
+   "bedside tables (re-texture in walnut)"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "GothicBed_01",
+   "bedroom",
+   "carved bed, a starting point for the madrone bed"
+  ],
+  [
+   "polyhaven-models-furniture",
+   "painted_wooden_cabinet",
+   "bedroom",
+   "painted wardrobe, a starting point for the fern armoire"
+  ],
+  [
+   "polyhaven-models-decor-and-art",
+   "ornate_mirror_01",
+   "bedroom",
+   "mirror"
+  ],
+  [
+   "polyhaven-models-food-and-kitchen",
+   "tea_set_01",
+   "bedroom",
+   "the morning tea tray"
+  ],
+  [
+   "polyhaven-models-food-and-kitchen",
+   "jug_01",
+   "bedroom",
+   "water jug for the washstand"
+  ],
+  [
+   "polyhaven-models-apparel-and-personal-items",
+   "vintage_suitcase",
+   "bedroom",
+   "old suitcase on top of the wardrobe"
+  ]
+ ],
+ "textures": [
+  [
+   "polyhaven-textures-wood-3",
+   "white_oak_veneer",
+   "library",
+   "quarter-sawn white oak shelving"
+  ],
+  [
+   "polyhaven-textures-wood-2",
+   "lacquered_cherry_wood",
+   "library",
+   "cherry reading desks"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "walnut_veneer",
+   "both",
+   "walnut balusters and bedside tables"
+  ],
+  [
+   "polyhaven-textures-wood-2",
+   "old_wood_floor",
+   "both",
+   "wide fir floorboards"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "sapele_veneer",
+   "bedroom",
+   "rust-red hand-planed wood for the madrone bed"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "roof_planks",
+   "bedroom",
+   "rough boards between the rafters"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "leather_red_02",
+   "library",
+   "oxblood chaise leather"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "brown_leather",
+   "library",
+   "worn brown leather"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "floral_jacquard",
+   "library",
+   "the rose damask loveseat"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "velour_velvet",
+   "both",
+   "moss velvet cushions"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "book_pattern",
+   "library",
+   "book cloth for spines"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "rough_linen",
+   "bedroom",
+   "linen sheets"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "knitted_fleece",
+   "bedroom",
+   "knitted wool throw"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "curly_teddy_natural",
+   "bedroom",
+   "cream faux-fur blanket"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-3",
+   "wool_boucle",
+   "bedroom",
+   "nubbly wool"
+  ],
+  [
+   "polyhaven-textures-concrete",
+   "clay_plaster",
+   "bedroom",
+   "limewashed plaster walls"
+  ],
+  [
+   "polyhaven-textures-stone",
+   "castle_wall_varriation",
+   "library",
+   "basalt hearth surround and walls"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "stone_wall",
+   "bedroom",
+   "rough-laid tower wall stone"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "rustic_stone_wall",
+   "both",
+   "coursed stone for alcoves and the hearth wall"
+  ],
+  [
+   "polyhaven-textures-brick-and-block",
+   "castle_wall_slates",
+   "both",
+   "thin slate-coursed castle wall"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "roof_slates_02",
+   "bedroom",
+   "slate roof seen through the skylight and from outside"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "slate_floor",
+   "bedroom",
+   "slate hearth surround"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "volcanic_rock_tiles",
+   "library",
+   "basalt hearth surround of the great fireplace"
+  ],
+  [
+   "polyhaven-textures-stone-2",
+   "monastery_stone_floor",
+   "library",
+   "stone hearth floor and entry flags"
+  ],
+  [
+   "polyhaven-textures-wood-2",
+   "japanese_cedar_planks",
+   "bedroom",
+   "cedar boards of the cone roof and window seat"
+  ],
+  [
+   "polyhaven-textures-wood-4",
+   "wooden_panels",
+   "library",
+   "panelling below the shelves and balcony fronts"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "rosewood_veneer1",
+   "library",
+   "mahogany for the globe cradle"
+  ],
+  [
+   "polyhaven-textures-wood",
+   "dark_wood",
+   "library",
+   "bog oak for the map table"
+  ],
+  [
+   "polyhaven-textures-wood-3",
+   "rough_pine_door",
+   "both",
+   "plank doors and the trapdoor"
+  ],
+  [
+   "polyhaven-textures-wood-4",
+   "wood_shutter",
+   "bedroom",
+   "window shutters"
+  ],
+  [
+   "ambientcg-materials-more-5",
+   "Paper005",
+   "both",
+   "crinkled old paper: letters, maps, the coast chart"
+  ],
+  [
+   "ambientcg-materials-more-5",
+   "Paper002",
+   "both",
+   "clean cream writing paper"
+  ]
+ ]
+}

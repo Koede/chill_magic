@@ -1,0 +1,2307 @@
+{
+  "_about": "Wrenhaven star atlas: 40 invented constellations for the observatory sky. These are the observatory's own charted positions, not real stars. Coordinates are right ascension in decimal hours (0 to 24) and declination in degrees (-90 to +90). Magnitude follows the usual scale, where lower is brighter.",
+  "_fields": {
+    "season": "The season the constellation is best seen from the observatory",
+    "months": "The months in which it is high in the evening sky",
+    "stars": "Each star is [name, ra_hours, dec_degrees, magnitude]",
+    "lines": "Pairs of star indexes to join when drawing the figure"
+  },
+  "constellations": [
+    {
+      "id": "A01",
+      "name": "The Kettle",
+      "meaning": "Water on the boil",
+      "season": "autumn",
+      "months": "Sep-Nov",
+      "story": "The founder put the kettle in the sky so the first-years would always have tea at the end of a long night. When its brightest star winks, somebody in the castle is about to make a pot.",
+      "stars": [
+        {
+          "name": "Spout",
+          "ra": 20.12,
+          "dec": -12.4,
+          "mag": 2.6
+        },
+        {
+          "name": "Lid",
+          "ra": 20.35,
+          "dec": -8.1,
+          "mag": 3.1
+        },
+        {
+          "name": "Body",
+          "ra": 20.61,
+          "dec": -10.2,
+          "mag": 2.0
+        },
+        {
+          "name": "Handle",
+          "ra": 20.93,
+          "dec": -6.8,
+          "mag": 3.4
+        },
+        {
+          "name": "Base",
+          "ra": 20.74,
+          "dec": -14.9,
+          "mag": 3.0
+        }
+      ],
+      "lines": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "The Sleeping Cat",
+      "meaning": "A cat asleep on a book",
+      "season": "winter",
+      "months": "Dec-Feb",
+      "story": "Marmalade curled herself into the sky after she refused to move off the atlas. Stars rise in a ring because she is always tucked round her own tail.",
+      "stars": [
+        {
+          "name": "Nose",
+          "ra": 3.41,
+          "dec": 22.6,
+          "mag": 2.4
+        },
+        {
+          "name": "Ear",
+          "ra": 3.19,
+          "dec": 25.1,
+          "mag": 3.0
+        },
+        {
+          "name": "Back",
+          "ra": 3.58,
+          "dec": 19.8,
+          "mag": 2.2
+        },
+        {
+          "name": "Tail",
+          "ra": 3.89,
+          "dec": 17.2,
+          "mag": 2.9
+        },
+        {
+          "name": "Paw",
+          "ra": 3.64,
+          "dec": 15.5,
+          "mag": 3.3
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "The Lantern Moth",
+      "meaning": "A moth at the candle",
+      "season": "summer",
+      "months": "Jun-Aug",
+      "story": "A lantern moth flew up after the last candle of the year and never came back down. Its wings are two bright stars that dim and brighten with the seasons.",
+      "stars": [
+        {
+          "name": "Head",
+          "ra": 17.82,
+          "dec": 31.4,
+          "mag": 2.8
+        },
+        {
+          "name": "Left wing",
+          "ra": 17.44,
+          "dec": 35.2,
+          "mag": 2.2
+        },
+        {
+          "name": "Right wing",
+          "ra": 18.2,
+          "dec": 35.9,
+          "mag": 2.5
+        },
+        {
+          "name": "Body",
+          "ra": 17.95,
+          "dec": 27.8,
+          "mag": 3.4
+        },
+        {
+          "name": "Lamp",
+          "ra": 17.99,
+          "dec": 29.9,
+          "mag": 1.9
+        }
+      ],
+      "lines": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "The Quill",
+      "meaning": "A pen dipped in ink",
+      "season": "autumn",
+      "months": "Oct-Nov",
+      "story": "The Quillwren dropped its favourite feather here, and it has been pointing north ever since, a little ink still on the tip.",
+      "stars": [
+        {
+          "name": "Nib",
+          "ra": 14.2,
+          "dec": 38.7,
+          "mag": 2.6
+        },
+        {
+          "name": "Shaft",
+          "ra": 14.35,
+          "dec": 43.1,
+          "mag": 3.0
+        },
+        {
+          "name": "Vane",
+          "ra": 14.5,
+          "dec": 47.3,
+          "mag": 2.2
+        },
+        {
+          "name": "Ink tip",
+          "ra": 14.09,
+          "dec": 35.0,
+          "mag": 3.5
+        }
+      ],
+      "lines": [
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "The Teacup",
+      "meaning": "A cup with steam rising",
+      "season": "winter",
+      "months": "Dec-Jan",
+      "story": "A saucer sprite tilted the cup so the steam would be seen from the tower. The stars that rise above it are the steam, and they are the first thing a sleepy astronomer sees.",
+      "stars": [
+        {
+          "name": "Rim",
+          "ra": 6.1,
+          "dec": 19.0,
+          "mag": 2.4
+        },
+        {
+          "name": "Bowl",
+          "ra": 6.02,
+          "dec": 16.4,
+          "mag": 2.9
+        },
+        {
+          "name": "Foot",
+          "ra": 6.22,
+          "dec": 14.1,
+          "mag": 3.4
+        },
+        {
+          "name": "Steam one",
+          "ra": 6.31,
+          "dec": 22.8,
+          "mag": 3.7
+        },
+        {
+          "name": "Steam two",
+          "ra": 6.45,
+          "dec": 25.6,
+          "mag": 3.9
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "The Reading Lamp",
+      "meaning": "A lamp over an open page",
+      "season": "winter",
+      "months": "Dec-Feb",
+      "story": "A lamp was lit for the first reader who stayed past midnight. It stays lit in the sky so that no one has to read in the dark.",
+      "stars": [
+        {
+          "name": "Shade",
+          "ra": 5.31,
+          "dec": 8.9,
+          "mag": 2.5
+        },
+        {
+          "name": "Stem",
+          "ra": 5.42,
+          "dec": 4.2,
+          "mag": 3.1
+        },
+        {
+          "name": "Base",
+          "ra": 5.55,
+          "dec": -1.7,
+          "mag": 3.4
+        },
+        {
+          "name": "Page",
+          "ra": 5.2,
+          "dec": 11.8,
+          "mag": 2.8
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "The Stone Owl",
+      "meaning": "An owl on a cold gargoyle",
+      "season": "autumn",
+      "months": "Sep-Oct",
+      "story": "Corbel sits as still as stone at dawn, and the owl above him is Bartleby's grandfather. Two bright eyes look down the sea-facing lane.",
+      "stars": [
+        {
+          "name": "Left eye",
+          "ra": 21.82,
+          "dec": 44.6,
+          "mag": 2.6
+        },
+        {
+          "name": "Right eye",
+          "ra": 21.96,
+          "dec": 44.1,
+          "mag": 2.7
+        },
+        {
+          "name": "Brow",
+          "ra": 21.89,
+          "dec": 46.8,
+          "mag": 3.5
+        },
+        {
+          "name": "Wing",
+          "ra": 22.1,
+          "dec": 39.2,
+          "mag": 3.1
+        },
+        {
+          "name": "Tail",
+          "ra": 21.64,
+          "dec": 38.1,
+          "mag": 3.3
+        }
+      ],
+      "lines": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "The Sea Glass",
+      "meaning": "A smooth piece of blue glass",
+      "season": "summer",
+      "months": "Jul-Aug",
+      "story": "Driftcrab once swapped its old shell for this one, which had been polished by the tide for three hundred years. The stars here do not twinkle, which is how you know it is glass.",
+      "stars": [
+        {
+          "name": "Edge one",
+          "ra": 23.12,
+          "dec": -4.3,
+          "mag": 3.0
+        },
+        {
+          "name": "Edge two",
+          "ra": 23.4,
+          "dec": -1.6,
+          "mag": 2.9
+        },
+        {
+          "name": "Centre",
+          "ra": 23.26,
+          "dec": 2.5,
+          "mag": 2.2
+        },
+        {
+          "name": "Edge three",
+          "ra": 23.07,
+          "dec": 5.1,
+          "mag": 3.6
+        }
+      ],
+      "lines": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "The Sprouting Fern",
+      "meaning": "A fern unfurling",
+      "season": "spring",
+      "months": "Mar-May",
+      "story": "A moss sprite grew a single frond one spring morning and it reached the sky by lunchtime. Its fronds open a little more each year.",
+      "stars": [
+        {
+          "name": "Stem",
+          "ra": 9.2,
+          "dec": 46.0,
+          "mag": 3.2
+        },
+        {
+          "name": "Frond one",
+          "ra": 9.35,
+          "dec": 50.7,
+          "mag": 2.9
+        },
+        {
+          "name": "Frond two",
+          "ra": 9.12,
+          "dec": 51.4,
+          "mag": 3.4
+        },
+        {
+          "name": "Frond three",
+          "ra": 9.42,
+          "dec": 44.2,
+          "mag": 3.1
+        },
+        {
+          "name": "Tip",
+          "ra": 9.28,
+          "dec": 55.2,
+          "mag": 2.6
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "The Rain Hen",
+      "meaning": "A hen on a wet roof",
+      "season": "spring",
+      "months": "Apr-May",
+      "story": "The rainhen sits on the sky's gutter and lays a blue star after every storm. You can see the eggs most clearly in the first warm evening after rain.",
+      "stars": [
+        {
+          "name": "Head",
+          "ra": 12.1,
+          "dec": 37.9,
+          "mag": 2.7
+        },
+        {
+          "name": "Body",
+          "ra": 12.36,
+          "dec": 34.5,
+          "mag": 2.2
+        },
+        {
+          "name": "Tail",
+          "ra": 12.52,
+          "dec": 31.8,
+          "mag": 3.3
+        },
+        {
+          "name": "Egg",
+          "ra": 12.28,
+          "dec": 28.9,
+          "mag": 3.0
+        },
+        {
+          "name": "Wing",
+          "ra": 12.2,
+          "dec": 33.0,
+          "mag": 3.5
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "The Lamplighter's Ladder",
+      "meaning": "A ladder of light up the tower",
+      "season": "autumn",
+      "months": "Oct-Nov",
+      "story": "The old lamplighter climbed this ladder every night to light the stars one at a time. The rungs are still warm.",
+      "stars": [
+        {
+          "name": "Bottom",
+          "ra": 19.05,
+          "dec": -6.4,
+          "mag": 3.1
+        },
+        {
+          "name": "Rung one",
+          "ra": 19.18,
+          "dec": -2.8,
+          "mag": 2.9
+        },
+        {
+          "name": "Rung two",
+          "ra": 19.3,
+          "dec": 0.7,
+          "mag": 2.6
+        },
+        {
+          "name": "Rung three",
+          "ra": 19.42,
+          "dec": 4.3,
+          "mag": 2.4
+        },
+        {
+          "name": "Top",
+          "ra": 19.56,
+          "dec": 8.1,
+          "mag": 2.1
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "The Mapmaker's Compass",
+      "meaning": "A compass needle pointing north",
+      "season": "winter",
+      "months": "Jan-Feb",
+      "story": "Chartmoth left a compass on the archive table one winter, and it has pointed the way to the lost places ever since. Its needle is the brightest of the five.",
+      "stars": [
+        {
+          "name": "Pivot",
+          "ra": 2.84,
+          "dec": -5.0,
+          "mag": 2.8
+        },
+        {
+          "name": "North point",
+          "ra": 2.95,
+          "dec": 3.4,
+          "mag": 1.8
+        },
+        {
+          "name": "East point",
+          "ra": 3.08,
+          "dec": -2.1,
+          "mag": 3.2
+        },
+        {
+          "name": "South point",
+          "ra": 2.73,
+          "dec": -9.4,
+          "mag": 3.6
+        },
+        {
+          "name": "West point",
+          "ra": 2.6,
+          "dec": -1.6,
+          "mag": 3.4
+        }
+      ],
+      "lines": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A13",
+      "name": "The Velvet Hare",
+      "meaning": "A hare in spring grass",
+      "season": "spring",
+      "months": "Apr-Jun",
+      "story": "The Moonhare sat up one April night and did not come down again. You can see her ears pricked toward the lamp of the Founders' Trowel.",
+      "stars": [
+        {
+          "name": "Ear one",
+          "ra": 15.2,
+          "dec": -14.6,
+          "mag": 2.4
+        },
+        {
+          "name": "Ear two",
+          "ra": 15.36,
+          "dec": -12.8,
+          "mag": 2.8
+        },
+        {
+          "name": "Head",
+          "ra": 15.3,
+          "dec": -17.1,
+          "mag": 3.1
+        },
+        {
+          "name": "Back",
+          "ra": 15.64,
+          "dec": -19.5,
+          "mag": 2.9
+        },
+        {
+          "name": "Foot",
+          "ra": 15.84,
+          "dec": -22.2,
+          "mag": 3.4
+        }
+      ],
+      "lines": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A14",
+      "name": "The Hedge Hound",
+      "meaning": "A hound at the door of the study",
+      "season": "winter",
+      "months": "Nov-Jan",
+      "story": "The Marrow hound looks toward the door, always, and the stars lift their heads one by one when someone is coming home.",
+      "stars": [
+        {
+          "name": "Nose",
+          "ra": 7.04,
+          "dec": -18.2,
+          "mag": 3.0
+        },
+        {
+          "name": "Ear",
+          "ra": 7.22,
+          "dec": -14.9,
+          "mag": 2.6
+        },
+        {
+          "name": "Chest",
+          "ra": 7.36,
+          "dec": -22.5,
+          "mag": 2.7
+        },
+        {
+          "name": "Tail",
+          "ra": 7.61,
+          "dec": -25.8,
+          "mag": 3.4
+        },
+        {
+          "name": "Paw",
+          "ra": 7.46,
+          "dec": -28.1,
+          "mag": 3.2
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A15",
+      "name": "The Founders' Trowel",
+      "meaning": "A trowel that planted the garden",
+      "season": "spring",
+      "months": "Mar-Apr",
+      "story": "The three founders dug the first bed with a trowel and then planted a tree on top of it. The handle stars point to the oldest tree in the Tree Courtyard.",
+      "stars": [
+        {
+          "name": "Blade tip",
+          "ra": 10.62,
+          "dec": -23.8,
+          "mag": 2.5
+        },
+        {
+          "name": "Blade",
+          "ra": 10.8,
+          "dec": -19.6,
+          "mag": 2.9
+        },
+        {
+          "name": "Collar",
+          "ra": 10.96,
+          "dec": -16.1,
+          "mag": 3.3
+        },
+        {
+          "name": "Grip",
+          "ra": 11.11,
+          "dec": -12.2,
+          "mag": 2.7
+        },
+        {
+          "name": "Pommel",
+          "ra": 11.25,
+          "dec": -8.5,
+          "mag": 3.2
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A16",
+      "name": "The Blue Quilt",
+      "meaning": "A quilt with the stitches showing",
+      "season": "winter",
+      "months": "Dec-Feb",
+      "story": "The quilt on the bed in Elenwë's room was stitched by a Wrenhaven student who wanted the stars to stay out of the rain. The stitches are the lines between them.",
+      "stars": [
+        {
+          "name": "Corner one",
+          "ra": 21.34,
+          "dec": -11.0,
+          "mag": 2.9
+        },
+        {
+          "name": "Corner two",
+          "ra": 21.58,
+          "dec": -12.7,
+          "mag": 3.2
+        },
+        {
+          "name": "Corner three",
+          "ra": 21.44,
+          "dec": -17.4,
+          "mag": 2.7
+        },
+        {
+          "name": "Corner four",
+          "ra": 21.22,
+          "dec": -15.6,
+          "mag": 3.0
+        },
+        {
+          "name": "Centre",
+          "ra": 21.4,
+          "dec": -14.2,
+          "mag": 2.1
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A17",
+      "name": "The Starling Choir",
+      "meaning": "A flock of song in the sky",
+      "season": "spring",
+      "months": "Apr-May",
+      "story": "The choir sings in the old founders' key. Each evening, the flock turns in the sky and a few more of its stars come out to join the song.",
+      "stars": [
+        {
+          "name": "Lead",
+          "ra": 5.81,
+          "dec": 53.0,
+          "mag": 2.3
+        },
+        {
+          "name": "Second",
+          "ra": 5.94,
+          "dec": 50.8,
+          "mag": 2.8
+        },
+        {
+          "name": "Third",
+          "ra": 6.08,
+          "dec": 48.3,
+          "mag": 3.0
+        },
+        {
+          "name": "Fourth",
+          "ra": 5.7,
+          "dec": 49.9,
+          "mag": 3.4
+        },
+        {
+          "name": "Fifth",
+          "ra": 6.2,
+          "dec": 52.1,
+          "mag": 3.5
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "A18",
+      "name": "The Sleepy Tortoise",
+      "meaning": "A tortoise under a shell of stars",
+      "season": "summer",
+      "months": "Jul-Sep",
+      "story": "Ember tortoise wakes once a year to eat a lettuce leaf, and the stars go with him. Watch for the shell, which slowly rises over the summer.",
+      "stars": [
+        {
+          "name": "Head",
+          "ra": 18.82,
+          "dec": -7.5,
+          "mag": 3.1
+        },
+        {
+          "name": "Shell north",
+          "ra": 19.02,
+          "dec": -3.4,
+          "mag": 2.4
+        },
+        {
+          "name": "Shell east",
+          "ra": 19.15,
+          "dec": -6.2,
+          "mag": 2.7
+        },
+        {
+          "name": "Shell south",
+          "ra": 19.0,
+          "dec": -10.3,
+          "mag": 2.6
+        },
+        {
+          "name": "Foot",
+          "ra": 18.62,
+          "dec": -11.6,
+          "mag": 3.6
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A19",
+      "name": "The Honey Bee",
+      "meaning": "A bee in a sky of flowers",
+      "season": "summer",
+      "months": "Jun-Aug",
+      "story": "Hum-bee visits every star in the sky before going home, collecting the last of the summer pollen. The honey it makes is always the colour of the stars.",
+      "stars": [
+        {
+          "name": "Head",
+          "ra": 16.8,
+          "dec": 22.2,
+          "mag": 2.8
+        },
+        {
+          "name": "Thorax",
+          "ra": 16.96,
+          "dec": 24.7,
+          "mag": 2.4
+        },
+        {
+          "name": "Abdomen",
+          "ra": 17.14,
+          "dec": 27.4,
+          "mag": 3.2
+        },
+        {
+          "name": "Wing",
+          "ra": 16.61,
+          "dec": 25.9,
+          "mag": 3.4
+        },
+        {
+          "name": "Stinger",
+          "ra": 17.32,
+          "dec": 28.3,
+          "mag": 3.5
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A20",
+      "name": "The Ink Otter",
+      "meaning": "An otter floating on its back",
+      "season": "summer",
+      "months": "Jul-Aug",
+      "story": "Inkotter rolled on the bank until its whiskers went blue, and the stars that were splashed on the sky never came out of the sea-blue.",
+      "stars": [
+        {
+          "name": "Nose",
+          "ra": 22.4,
+          "dec": 8.3,
+          "mag": 2.5
+        },
+        {
+          "name": "Belly",
+          "ra": 22.62,
+          "dec": 4.2,
+          "mag": 2.9
+        },
+        {
+          "name": "Paw one",
+          "ra": 22.84,
+          "dec": 9.7,
+          "mag": 3.3
+        },
+        {
+          "name": "Paw two",
+          "ra": 22.79,
+          "dec": 0.6,
+          "mag": 3.5
+        },
+        {
+          "name": "Tail",
+          "ra": 22.98,
+          "dec": -2.6,
+          "mag": 3.1
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A21",
+      "name": "The Fox of Embers",
+      "meaning": "A red fox with a glowing tail",
+      "season": "autumn",
+      "months": "Oct-Nov",
+      "story": "Emberfox carries a coal in its mouth whenever the fire goes low. The stars are the coal, and the tail is the trail it leaves behind.",
+      "stars": [
+        {
+          "name": "Nose",
+          "ra": 2.7,
+          "dec": 40.1,
+          "mag": 2.4
+        },
+        {
+          "name": "Ear",
+          "ra": 2.92,
+          "dec": 43.8,
+          "mag": 3.0
+        },
+        {
+          "name": "Back",
+          "ra": 3.1,
+          "dec": 38.5,
+          "mag": 2.7
+        },
+        {
+          "name": "Tail tip",
+          "ra": 3.38,
+          "dec": 33.2,
+          "mag": 2.5
+        },
+        {
+          "name": "Coal",
+          "ra": 2.88,
+          "dec": 36.0,
+          "mag": 3.6
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "A22",
+      "name": "The Spiral Stair",
+      "meaning": "A staircase winding up the tower",
+      "season": "autumn",
+      "months": "Sep-Oct",
+      "story": "The stairs of the tower are counted by the founders' stars. Climb it in your head from the bottom to the top and you will reach the Attic Loft.",
+      "stars": [
+        {
+          "name": "Step one",
+          "ra": 4.1,
+          "dec": 15.3,
+          "mag": 3.0
+        },
+        {
+          "name": "Step two",
+          "ra": 4.25,
+          "dec": 18.4,
+          "mag": 2.8
+        },
+        {
+          "name": "Step three",
+          "ra": 4.4,
+          "dec": 21.1,
+          "mag": 2.6
+        },
+        {
+          "name": "Step four",
+          "ra": 4.56,
+          "dec": 23.5,
+          "mag": 2.4
+        },
+        {
+          "name": "Landing",
+          "ra": 4.71,
+          "dec": 26.0,
+          "mag": 2.2
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A23",
+      "name": "The Pressed Flower",
+      "meaning": "A flower kept in a book",
+      "season": "spring",
+      "months": "Mar-May",
+      "story": "The Pressedfern moth copied this flower's pattern for the herbarium. Each spring the stars are a little paler, as if the page is fading.",
+      "stars": [
+        {
+          "name": "Centre",
+          "ra": 13.7,
+          "dec": 46.9,
+          "mag": 2.6
+        },
+        {
+          "name": "Petal north",
+          "ra": 13.82,
+          "dec": 50.6,
+          "mag": 2.9
+        },
+        {
+          "name": "Petal south",
+          "ra": 13.58,
+          "dec": 43.2,
+          "mag": 3.1
+        },
+        {
+          "name": "Petal east",
+          "ra": 13.92,
+          "dec": 47.6,
+          "mag": 3.3
+        },
+        {
+          "name": "Petal west",
+          "ra": 13.48,
+          "dec": 46.1,
+          "mag": 3.5
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A24",
+      "name": "The Moonbell",
+      "meaning": "A silver bell under the moon",
+      "season": "summer",
+      "months": "Jun-Aug",
+      "story": "Moonbell chimes only after dark. Listen with your eyes and you may hear it ring softly over the observatory.",
+      "stars": [
+        {
+          "name": "Crown",
+          "ra": 1.6,
+          "dec": 61.5,
+          "mag": 2.5
+        },
+        {
+          "name": "Left bell",
+          "ra": 1.44,
+          "dec": 58.6,
+          "mag": 3.0
+        },
+        {
+          "name": "Right bell",
+          "ra": 1.78,
+          "dec": 58.9,
+          "mag": 2.8
+        },
+        {
+          "name": "Clapper",
+          "ra": 1.61,
+          "dec": 55.2,
+          "mag": 3.6
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A25",
+      "name": "The Greenhouse Glass",
+      "meaning": "Panes of glass in a sunlit frame",
+      "season": "spring",
+      "months": "Apr-May",
+      "story": "The glass in the Greenhouse holds the spring sun. The Glassfern spins rainbows on its panes, and the stars shine through them in rows.",
+      "stars": [
+        {
+          "name": "Corner one",
+          "ra": 8.72,
+          "dec": -9.0,
+          "mag": 3.0
+        },
+        {
+          "name": "Corner two",
+          "ra": 8.96,
+          "dec": -6.1,
+          "mag": 2.7
+        },
+        {
+          "name": "Corner three",
+          "ra": 8.82,
+          "dec": -2.6,
+          "mag": 2.9
+        },
+        {
+          "name": "Corner four",
+          "ra": 8.6,
+          "dec": -5.3,
+          "mag": 3.3
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "A26",
+      "name": "The Harbour Bell",
+      "meaning": "A bell on the harbour wall",
+      "season": "summer",
+      "months": "Jul-Aug",
+      "story": "The old harbour bell was taken down and hung in the sky so the sea-fog would have a way home. You can hear it ring when the wind is from the west.",
+      "stars": [
+        {
+          "name": "Crown",
+          "ra": 20.46,
+          "dec": -22.1,
+          "mag": 2.6
+        },
+        {
+          "name": "Left",
+          "ra": 20.3,
+          "dec": -24.9,
+          "mag": 3.1
+        },
+        {
+          "name": "Right",
+          "ra": 20.62,
+          "dec": -25.2,
+          "mag": 3.0
+        },
+        {
+          "name": "Clapper",
+          "ra": 20.46,
+          "dec": -27.8,
+          "mag": 3.4
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A27",
+      "name": "The Thimble",
+      "meaning": "A small thimble with a gold seam",
+      "season": "spring",
+      "months": "Mar-Apr",
+      "story": "Thimbleflower's thimble was lost in the sewing basket for a hundred years. It turned up in the sky, and the seam stitches between its stars are still golden.",
+      "stars": [
+        {
+          "name": "Rim",
+          "ra": 5.0,
+          "dec": 33.5,
+          "mag": 3.0
+        },
+        {
+          "name": "Left",
+          "ra": 4.9,
+          "dec": 30.2,
+          "mag": 2.8
+        },
+        {
+          "name": "Right",
+          "ra": 5.12,
+          "dec": 30.5,
+          "mag": 2.7
+        },
+        {
+          "name": "Base",
+          "ra": 5.02,
+          "dec": 27.9,
+          "mag": 3.4
+        },
+        {
+          "name": "Seam",
+          "ra": 4.96,
+          "dec": 31.1,
+          "mag": 3.8
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A28",
+      "name": "The Candle Snuffer",
+      "meaning": "A snuffer closing over a flame",
+      "season": "autumn",
+      "months": "Oct-Nov",
+      "story": "At the end of each night the Candle Snuffer comes down over the last flame. The stars close one by one until only the lowest is left.",
+      "stars": [
+        {
+          "name": "Handle",
+          "ra": 17.2,
+          "dec": -24.6,
+          "mag": 3.0
+        },
+        {
+          "name": "Shaft",
+          "ra": 17.36,
+          "dec": -21.0,
+          "mag": 2.8
+        },
+        {
+          "name": "Cone",
+          "ra": 17.52,
+          "dec": -17.4,
+          "mag": 2.5
+        },
+        {
+          "name": "Flame",
+          "ra": 17.66,
+          "dec": -14.1,
+          "mag": 3.2
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A29",
+      "name": "The Fog Sheep",
+      "meaning": "A woolly shape made of mist",
+      "season": "autumn",
+      "months": "Sep-Nov",
+      "story": "The fog sheep wanders over the headland at dusk and rests its head on the path. On foggy nights its wool glows softly in the observatory sky.",
+      "stars": [
+        {
+          "name": "Head",
+          "ra": 23.52,
+          "dec": -6.9,
+          "mag": 3.1
+        },
+        {
+          "name": "Back",
+          "ra": 23.82,
+          "dec": -3.6,
+          "mag": 2.7
+        },
+        {
+          "name": "Tail",
+          "ra": 0.05,
+          "dec": -1.8,
+          "mag": 3.5
+        },
+        {
+          "name": "Leg one",
+          "ra": 23.67,
+          "dec": -10.2,
+          "mag": 3.4
+        },
+        {
+          "name": "Leg two",
+          "ra": 0.16,
+          "dec": -6.5,
+          "mag": 3.6
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A30",
+      "name": "The Bookmark",
+      "meaning": "A ribbon marking a page",
+      "season": "summer",
+      "months": "Jun-Jul",
+      "story": "Lady Wren left a bookmark in the sky to keep her place, and nobody has dared to finish the story. The ribbon of stars shows where to start reading.",
+      "stars": [
+        {
+          "name": "Top",
+          "ra": 18.05,
+          "dec": -30.2,
+          "mag": 2.9
+        },
+        {
+          "name": "Middle",
+          "ra": 18.22,
+          "dec": -26.8,
+          "mag": 2.6
+        },
+        {
+          "name": "Ribbon end",
+          "ra": 18.37,
+          "dec": -22.4,
+          "mag": 3.0
+        },
+        {
+          "name": "Tassel",
+          "ra": 18.1,
+          "dec": -22.1,
+          "mag": 3.4
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "A31",
+      "name": "The Dew Spider",
+      "meaning": "A spider with a silk hammock",
+      "season": "summer",
+      "months": "Aug-Sep",
+      "story": "The dewspinner weaves a hammock every evening. In the sky the silk is the faint line of stars between its legs, and the hammock holds the morning dew.",
+      "stars": [
+        {
+          "name": "Body",
+          "ra": 6.45,
+          "dec": -22.6,
+          "mag": 2.8
+        },
+        {
+          "name": "Leg north",
+          "ra": 6.3,
+          "dec": -19.4,
+          "mag": 3.4
+        },
+        {
+          "name": "Leg east",
+          "ra": 6.63,
+          "dec": -19.9,
+          "mag": 3.2
+        },
+        {
+          "name": "Leg south",
+          "ra": 6.57,
+          "dec": -26.1,
+          "mag": 3.5
+        },
+        {
+          "name": "Silk one",
+          "ra": 6.4,
+          "dec": -25.0,
+          "mag": 3.9
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "A32",
+      "name": "The Hourglass",
+      "meaning": "Two bulbs of sand joined at the waist",
+      "season": "autumn",
+      "months": "Oct-Dec",
+      "story": "Ansel Wren kept an hourglass that ran for a hundred years without stopping. In the sky the sand is the set of stars that fall from the upper bulb to the lower.",
+      "stars": [
+        {
+          "name": "Top rim",
+          "ra": 0.42,
+          "dec": 28.7,
+          "mag": 2.7
+        },
+        {
+          "name": "Waist",
+          "ra": 0.56,
+          "dec": 25.1,
+          "mag": 3.0
+        },
+        {
+          "name": "Bottom rim",
+          "ra": 0.7,
+          "dec": 21.5,
+          "mag": 2.8
+        },
+        {
+          "name": "Sand one",
+          "ra": 0.5,
+          "dec": 27.2,
+          "mag": 3.6
+        },
+        {
+          "name": "Sand two",
+          "ra": 0.61,
+          "dec": 23.4,
+          "mag": 3.7
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "A33",
+      "name": "The Kite",
+      "meaning": "A paper kite on a string",
+      "season": "spring",
+      "months": "Mar-May",
+      "story": "The founders flew a kite from the headland to show the sea where the castle was. The stars along its string still lead home to anyone lost in the fog.",
+      "stars": [
+        {
+          "name": "Head",
+          "ra": 11.48,
+          "dec": 31.6,
+          "mag": 2.7
+        },
+        {
+          "name": "Left",
+          "ra": 11.3,
+          "dec": 29.2,
+          "mag": 3.1
+        },
+        {
+          "name": "Right",
+          "ra": 11.66,
+          "dec": 29.5,
+          "mag": 3.0
+        },
+        {
+          "name": "Tail",
+          "ra": 11.52,
+          "dec": 24.7,
+          "mag": 3.4
+        },
+        {
+          "name": "String",
+          "ra": 11.58,
+          "dec": 20.2,
+          "mag": 3.8
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A34",
+      "name": "The Silver Spoon",
+      "meaning": "A spoon stirring the stars",
+      "season": "autumn",
+      "months": "Sep-Oct",
+      "story": "Saucer sprite holds this spoon for the best tea service, and stirs the sky when a guest is coming. Each star is a grain of sugar that never quite dissolves.",
+      "stars": [
+        {
+          "name": "Bowl top",
+          "ra": 3.81,
+          "dec": -14.2,
+          "mag": 3.0
+        },
+        {
+          "name": "Bowl bottom",
+          "ra": 3.87,
+          "dec": -17.4,
+          "mag": 2.9
+        },
+        {
+          "name": "Neck",
+          "ra": 3.97,
+          "dec": -19.5,
+          "mag": 3.2
+        },
+        {
+          "name": "Handle",
+          "ra": 4.11,
+          "dec": -22.1,
+          "mag": 2.9
+        },
+        {
+          "name": "Tip",
+          "ra": 4.26,
+          "dec": -24.6,
+          "mag": 3.4
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A35",
+      "name": "The Lullaby Harp",
+      "meaning": "A harp with one note for each star",
+      "season": "winter",
+      "months": "Dec-Jan",
+      "story": "The Lullaby cricket sings one note higher each night, and the harp of stars is tuned to match. If you can hum its lowest star you will fall asleep under it.",
+      "stars": [
+        {
+          "name": "Top",
+          "ra": 22.9,
+          "dec": -27.1,
+          "mag": 3.0
+        },
+        {
+          "name": "String one",
+          "ra": 23.04,
+          "dec": -24.2,
+          "mag": 2.8
+        },
+        {
+          "name": "String two",
+          "ra": 23.18,
+          "dec": -21.5,
+          "mag": 2.7
+        },
+        {
+          "name": "String three",
+          "ra": 23.3,
+          "dec": -18.9,
+          "mag": 2.9
+        },
+        {
+          "name": "Base",
+          "ra": 23.42,
+          "dec": -16.2,
+          "mag": 3.1
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A36",
+      "name": "The Mushroom Ring",
+      "meaning": "A ring of small lights on the grass",
+      "season": "autumn",
+      "months": "Sep-Oct",
+      "story": "The ring of mushrooms on the meadow is a dancing place for the sprites. The stars in the sky form the same ring and wait for the sprites to come back.",
+      "stars": [
+        {
+          "name": "Ring one",
+          "ra": 1.1,
+          "dec": -30.2,
+          "mag": 2.8
+        },
+        {
+          "name": "Ring two",
+          "ra": 1.3,
+          "dec": -28.6,
+          "mag": 2.7
+        },
+        {
+          "name": "Ring three",
+          "ra": 1.48,
+          "dec": -30.6,
+          "mag": 3.0
+        },
+        {
+          "name": "Ring four",
+          "ra": 1.56,
+          "dec": -33.4,
+          "mag": 3.2
+        },
+        {
+          "name": "Ring five",
+          "ra": 1.34,
+          "dec": -35.1,
+          "mag": 2.9
+        },
+        {
+          "name": "Ring six",
+          "ra": 1.12,
+          "dec": -33.8,
+          "mag": 3.1
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "A37",
+      "name": "The Owl's Eye",
+      "meaning": "A single eye looking down",
+      "season": "winter",
+      "months": "Jan-Feb",
+      "story": "Bartleby's eye is the brightest star in the winter sky, and it watches the observatory dome all night long. He has never blinked.",
+      "stars": [
+        {
+          "name": "Iris",
+          "ra": 6.48,
+          "dec": 44.2,
+          "mag": 1.9
+        },
+        {
+          "name": "Pupil",
+          "ra": 6.5,
+          "dec": 44.1,
+          "mag": 2.6
+        },
+        {
+          "name": "Brow",
+          "ra": 6.34,
+          "dec": 46.8,
+          "mag": 3.4
+        },
+        {
+          "name": "Lid",
+          "ra": 6.66,
+          "dec": 43.4,
+          "mag": 3.2
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "A38",
+      "name": "The Rainstone",
+      "meaning": "A smooth grey stone wet with rain",
+      "season": "spring",
+      "months": "Apr-May",
+      "story": "The Rain Room has a grey stone on its sill. It is said to hold one drop of every storm, and the stars around it are the drops.",
+      "stars": [
+        {
+          "name": "Stone",
+          "ra": 15.9,
+          "dec": 12.4,
+          "mag": 2.6
+        },
+        {
+          "name": "Drop one",
+          "ra": 16.04,
+          "dec": 14.8,
+          "mag": 3.2
+        },
+        {
+          "name": "Drop two",
+          "ra": 16.18,
+          "dec": 10.6,
+          "mag": 3.1
+        },
+        {
+          "name": "Drop three",
+          "ra": 15.72,
+          "dec": 10.0,
+          "mag": 3.4
+        },
+        {
+          "name": "Drop four",
+          "ra": 15.82,
+          "dec": 15.9,
+          "mag": 3.5
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A39",
+      "name": "The Cocoa Pot",
+      "meaning": "A pot with a wisp of steam",
+      "season": "winter",
+      "months": "Dec-Feb",
+      "story": "Cocoa at midnight is the best thing in the castle, according to the cook. The steam rises from the pot in a curl of little stars every winter.",
+      "stars": [
+        {
+          "name": "Lid",
+          "ra": 0.82,
+          "dec": -1.8,
+          "mag": 2.8
+        },
+        {
+          "name": "Pot",
+          "ra": 0.94,
+          "dec": -4.6,
+          "mag": 2.4
+        },
+        {
+          "name": "Handle",
+          "ra": 1.08,
+          "dec": -5.2,
+          "mag": 3.2
+        },
+        {
+          "name": "Steam one",
+          "ra": 0.9,
+          "dec": 2.2,
+          "mag": 3.7
+        },
+        {
+          "name": "Steam two",
+          "ra": 0.98,
+          "dec": 4.9,
+          "mag": 3.9
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "A40",
+      "name": "The Warm Stone",
+      "meaning": "A stone that holds the fire",
+      "season": "winter",
+      "months": "Nov-Feb",
+      "story": "The old headmaster's warming stone holds the last warmth of the fire. It is the reason the sky is warmest in the depths of winter.",
+      "stars": [
+        {
+          "name": "Stone",
+          "ra": 13.96,
+          "dec": -18.6,
+          "mag": 2.5
+        },
+        {
+          "name": "Glow one",
+          "ra": 14.1,
+          "dec": -16.2,
+          "mag": 3.3
+        },
+        {
+          "name": "Glow two",
+          "ra": 13.84,
+          "dec": -15.4,
+          "mag": 3.4
+        },
+        {
+          "name": "Glow three",
+          "ra": 14.02,
+          "dec": -21.4,
+          "mag": 3.5
+        },
+        {
+          "name": "Ember",
+          "ra": 14.18,
+          "dec": -20.1,
+          "mag": 3.7
+        }
+      ],
+      "lines": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    }
+  ]
+}

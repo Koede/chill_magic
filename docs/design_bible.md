@@ -1656,7 +1656,9 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 | 22 | The knocking cask | The moth sprite hovers by one cask | Knock on it | A tiny vintage alcove |
 | 23 | The founders' names | A portrait that murmurs when spoken to | Read names from the library mantel; speak them | The portrait passage |
 | 24 | The crawlway | A handprint in steam on the bath tiles | Heat the baths; press the handprint | A crawlway to the greenhouse |
-| 25 | The fifth constellation | Elenwë says there used to be five | Stargaze on a clear winter night | A winter star fox appears |
+| 25 | In the prototype there are two companions in the bedroom: Elenwë and Juniper Wren, a tea mage who reads fortunes in the leaves. They are in the room the whole time: kneeling on the bed while you are up (Elenwë pats the quilt to call you over), and lying against your right and left sides when you get in. Silent, affectionate, never sexual | Creator choices during the prototype; this replaces row 22's "only beside you in bed" | Creator |
+| 26 | The figures in the bed are built from free VRoid sample models, each as a separate head file and body file joined on one skeleton at load | Creator asked to find models online and to keep head and body separate; licences are in `web/bedroom/CREDITS.md` | Creator |
+| 25 | In the prototype there are two companions in the bedroom: Elenwë and Juniper Wren, a tea mage who reads fortunes in the leaves. They are in the room the whole time: kneeling on the bed while you are up (Elenwë pats the quilt to call you over), and lying against your right and left sides when you get in. Silent, affectionate, never sexual | Creator choices during the prototype; this replaces row 22's "only beside you in bed" | Creator |
 | 26 | The Gerald compliment | Gerald grumbles at you | Compliment him three days in a row | He gifts you a rare seed |
 | 27 | The jay's treasures | A jay keeps visiting your window | Leave out seeds | It brings small shiny gifts |
 | 28 | The "for when she says yes" bottle | A dusty labeled bottle in the cellar | Reach stage 4, then open it together | A special toast moment |
@@ -1862,7 +1864,7 @@ The launch target is **about 80 intents**.
 - intent, entity (optional)
 - relationship stage (1–4), mood, weather, time of day, season, room
 - agreeableness outcome (yes, tease or negotiate, refuse)
-- slots: `{item}`, `{pet_name}`, `{player_name}`, `{drink_pref}`, `{weather}`
+- slots: `{entity}`, `{pet_name}`, `{player_name}`, `{drink_pref}`, `{blend}`, `{weather}` (full list under "Text slots" below)
 
 The system filters lines that fit the current context, prefers the **most specific** match (one tagged "rain + sleepy + stage 3" beats a generic one), avoids anything said in the last 50 lines, and fills slots. Replies are **pieced together** from parts:
 
@@ -1889,6 +1891,82 @@ Memory is a set of saved **facts and counters**:
 - **Gift history:** the item and date of each gift.
 
 Lines can require or reference any fact (for example, a line tagged `requires: first_nap_together` with a slot `{milestone_season}`).
+
+### Memory facts used by the line library
+
+Lines read facts through `requires` (with `not:` for "must be absent") and write them through `sets`. Facts come from two places: **lines** that set them when spoken, and **game systems** that set them when something happens in the world. Any new fact must be added to this table.
+
+**Set by game systems (no line sets these):**
+
+| Fact | Set by | When |
+| --- | --- | --- |
+| `knows_drink_pref` | Memory | The player has asked for the same drink 3 times, or stated a preference (fills `{drink_pref}`) |
+| `drink_cold` | Drinks | A drink the player made or was given has cooled untouched |
+| `napped_together` | Sleep | A nap together finished (read by wake-up lines) |
+| `pipe_coughed_first` | Pipe | Elenwë's first try at the pipe has played its cough |
+| `pipe_tries_5`, `pipe_tries_10` | Pipe | Counter: times Elenwë has taken the pipe |
+| `chess_losses_3` | Games | Counter: the player has lost 3 chess games to her |
+| `gifts_10` | Gifts | Counter: the player has given her 10 gifts |
+| `habit_window_rain` | Memory | The player has sat at a window during rain on 3 separate days |
+| `player_pinked_her` | Spells | The player cast the pink spell (Rosea) on Elenwë |
+| `spell_success`, `spell_fizzled` | Spells | Result of the player's last cast (cleared after her reply) |
+| `used_charm` | Summoning | The player summoned her with the sigil or charm rather than by name |
+| `has_restricted_key` | Discoveries | The player holds the library's restricted-section key |
+| `found_lantern_nook`, `found_rain_room`, `found_singing_record` | Discoveries | The matching discovery has fired |
+| `observatory_restored`, `baths_restored` | Restoration | The room's restoration has finished |
+| `tidied_books` | Tidying | Her tidy routine shelved books the player left out |
+| `promise:attic_rain`, `promise:walk_rain` | Promises | The player made that promise and it is still open |
+| `topic:grandmother` | Memory | The player has mentioned a grandmother |
+
+**Set by lines (reference):** `confessed_care`, `confession`, `diary_shared`, `found_attic`, `hinted_feelings`, `invited_room`, `knows_her_age`, `knows_ithil`, `letter_quest_open`, `may_call_elen`, `pet_name_set`, `pipe_heart`, `pipe_tried`, `said_love`, `withdrawn`, `promise:open`, and the patterns `pref:{entity}` and `dislike:{entity}`.
+
+### Text slots
+
+These are the only slots a line may use. The game fills them at runtime.
+
+| Slot | Filled with |
+| --- | --- |
+| `{entity}` | The display name of the thing matched in the player's input (from `synonyms.csv`) |
+| `{pet_name}` | What she currently calls the player; grows with the stage (formal title → "dear" → "meleth") |
+| `{player_name}` | The name or title the player chose at the start, or later with "call me…" |
+| `{drink_pref}` | The player's usual drink, once `knows_drink_pref` is set |
+| `{blend}` | The pipe blend currently packed |
+| `{weather}` | The current weather, in words ("rain", "fog") |
+| `{milestone_season}` | The season and day a milestone fact was set ("autumn, day 3") |
+
+`{entity}`, `{drink_pref}` and `{blend}` can also appear inside an `action` target (for example `fetch:{entity}`).
+
+### Action verbs
+
+A line's `action` is `verb:target`. The game must handle every verb below; a new verb must be added here before any line uses it.
+
+| Verb | What the game does | Example targets |
+| --- | --- | --- |
+| `fetch` | She walks off, finds the item and brings it to the player | `{entity}`, `coffee`, `pipe_packed`, `quilt` |
+| `make` | She prepares a drink and hands it over | `tea`, `cider`, `{drink_pref}` |
+| `give` | She hands the player something she already holds | `tea`, `quilt`, `diary_page` |
+| `gift` | She receives a gift (with a reaction) or gives one | `accept`, `accept_love`, `accept_puzzled`, `scarf` |
+| `light` / `extinguish` / `bank` | Candles and the fire | `fire`, `rose_candle`, `all`, `all_but_one` |
+| `sit` | She sits relative to the player | `beside_player`, `near_player`, `close`, `lean_on_player`, `knit` |
+| `blanket` | Blanket sharing | `share`, `tuck_player` |
+| `nap` | Starts a nap together | `together`, `together_bed`, `together_chair`, `together_hammock` |
+| `bedtime` | End-of-night sequence | `prepare`, `tuck_in`, `stay`, `stay_together` |
+| `touch` | A small affectionate animation | `hold_hand`, `hug`, `hug_long`, `tuck_hair`, `kiss_cheek` |
+| `pipe` | The shared-pipe sequence | `elenwe_try`, `hand_back` |
+| `smoke` | She shapes the smoke | `hearts`, `moths`, `whale`, `snowflakes` |
+| `spell` | She casts or teaches | `lesson`, `pinkify_quill`, `snow_cloud_player`, `strawberry_tea` |
+| `read` | Reads aloud | `held_book`, `continue`, `rain_poems` |
+| `tarot` | Tarot reading | `start`, `choose_spread` |
+| `game` | Starts a game | `chess`, `cards` |
+| `walk` | Starts a walk | `start`, `beach`, `garden` |
+| `meal` / `bake` | Food together | `together`, `breakfast_bed`, `picnic`; `start`, `biscuits` |
+| `music` | Gramophone or music box | `stop`, `elenwe_pick`, `waltz` |
+| `lead` | She leads the player somewhere | `attic` |
+| `tidy` | Starts her tidy routine | `room` |
+| `name` | Stores the words after "call me" as the new `{player_name}`. If nothing follows the trigger, the game plays a `sys_ask_name` line instead and never stores an empty name | `set_player` |
+| `anim` | Plays a one-off animation | `door_open`, `carry_tray` |
+| `ui` | Opens a diegetic prompt | `ask_address` |
+| `tutorial` | Shows an opening-scene hint | `look`, `pick_up`, `place`, `text_box`, `steps` |
 
 ### Save system and persistence
 
@@ -2142,7 +2220,7 @@ The full game is a multi-year solo project. The plan starts with a **tiny, genui
 
 This replaces an AI system prompt: Elenwë speaks only from hand-written lines, chosen and pieced together by the text-box system in section 15. The library lives in spreadsheets imported into Unreal as DataTables.
 
-**Already built:** the companion data pack (wrenhaven\_pack.zip) holds 684 ready-to-import lines, 72 intents, 80 entities, the 78-card tarot, the 40-book catalogue, the 5 MVP books in full, original UI art and runes, and an asset sourcing guide.
+**Already built:** this repository's `data/`, `books/` and `assets/` folders hold 693 ready-to-import lines, 73 intents, 81 entities, the 78-card tarot, the 40-book catalogue, the 5 MVP books in full, original UI art and runes, and an asset sourcing guide.
 
 ### Spreadsheet 1: Lines
 
@@ -2305,6 +2383,25 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 18 | Controls: mouse and keyboard primary, controller supported | PC target | Claude |
 | 19 | MVP scope: bedroom, study, library corner | Smallest scope that delivers the core fantasy | Claude |
 | 20 | No photo mode | Creator choice | Creator |
+| 21 | First prototype is a browser page (three.js), bedroom only | The creator has no Unreal install yet and asked for HTML; the engine for the full game is still open | Creator |
+| 22 | In the prototype, Elenwë appears only beside you in bed, silent, and is gone when you get up | Creator choice for the prototype; conversation is wired in later | Creator |
+| 23 | Bedroom layout: 6 × 7 m, ridge north to south; bay window in the south gable; fireplace, landing door and blue magic door on the north gable; bed head against the west eave wall | The only arrangement where the tall pieces fit under a roof that falls to 1.5 m | Claude |
+| 24 | The browser prototype uses a soft storybook look, not photoreal | Photoreal is out of reach in a browser; warmth and light carry the mood instead | Claude |
+| 25 | The prototype bedroom is the round room at the top of Wren Tower ("Alcove Gallery" plan): a trapdoor in the floor, and a bed, desk, tea table, lanterns, skylight and shutters that fold out of the walls. This replaces row 23 for the prototype | The creator picked the plan | Creator |
+| 26 | Two companions share the prototype bedroom: Elenwë and Juniper Wren, a tea mage. Each keeps her own corner (Elenwë by the desk and the books, Juniper by the stove and the tea table); in bed they lie one on each side of you | Creator choice | Creator |
+| 27 | Elenwë is 6 ft and full-figured with natural proportions, in a modest white nightdress. This replaces "slender" in section 7. No jiggle physics | Creator choice for the build; the limit keeps the bible's line | Creator and Claude |
+| 28 | In the prototype the companions speak, greet you with a hug, and can be talked to, flirted with, held, kissed (first person, eyes closing), danced with and played with (spin the bottle, tea leaves, reading aloud, stargazing). In bed they stroke your chest over the quilt, rarely lean up to kiss you, and can tuck you in. This replaces row 22 | Creator choice | Creator |
+| 29 | The line for all of row 28: romantic and flirtatious, kisses and cuddles, never sexual or explicit; both women are adults; an explicit push is turned aside in character | Section 7's hard boundary, restated for the new interactions | Claude |
+| 30 | The companions care about the player's whole life: they never guilt you for leaving, they ask about your day, and they gently encourage real people and small good things outside the tower. If a player speaks of real danger they drop the play and say to reach a person or a crisis line | The creator said they were lonely; a companion game should leave the player better off outside it too | Claude |
+| 31 | On the shared page the companions answer typed words through a language model and speak aloud; without that service they use written lines | Free conversation was asked for; the fallback keeps the page working offline | Claude |
+| 21 | Memory facts, text slots and action verbs are fixed lists in section 15; which system sets each system fact was inferred from its name | A parser needs closed lists | Claude |
+| 22 | `[pause]` inside line text is a timing beat (about half a second), not a sound | Used in about 60 lines | Claude |
+| 32 | The bedroom is drawn through a film stage: the room is rendered in real light units, then given soft corner shading, glow, depth of field, an exposure that adapts like an eye, the ACES film curve, a grade, vignette and grain. Surfaces are also lit by a live picture of the room itself (bounce light and reflections). This replaces row 24 for the hero rooms | The creator asked for the bedroom to be photoreal first and foremost, with an overlay; a browser can go much further than row 24 assumed | Creator and Claude |
+| 33 | Four looks, chosen by a button and remembered: film, clear, light, plain. Film is the default on a desktop, clear on a phone. Plain is the room drawn without the film stage, and the page drops to it by itself if the film cannot be drawn | Photoreal must not cost anyone the room on a weak machine | Claude |
+| 34 | Lamplight falls off by the square of distance; daylight through glass glares less than a flame in the dark | Light that behaves as it really does is most of what reads as real | Claude |
+| 35 | The two figures stay stylised sample models under the realistic light | Photoreal people need new, licensed models; not something to swap in overnight | Claude |
+| 36 | The bedroom uses the shared sound kit for the room's own air, echo and small sounds by the hour, and leaves the kit's soundtrack off | The room has its own music box and the companions hum; two kinds of music at once would fight | Claude |
+| 37 | The bedroom is dressed as a room three people live in: pictures, a clock on the visitor's own time, coats and boots by the trapdoor, each companion's things on her own side, odds and ends on the gallery. Clutter keeps to walls, sills, shelves, corners and the gallery; the walking floor stays clear | A 1.9 m round room has no floor to spare, and the figures must still be able to walk it | Claude |
 
 ### Open questions for the creator
 

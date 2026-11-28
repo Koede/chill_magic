@@ -1,0 +1,1195 @@
+{
+  "_meta": {
+    "title": "Wrenhaven optional side quests",
+    "count": 40,
+    "surface": "Every quest is optional and unmarked. In game, each one appears as a discovery or an in-passing mention (bible §11): no quest log, no marker, no timer. Rewards deepen comfort: a room, a blend, a spell, a recipe, a candle, a book, a relationship moment.",
+    "fields": {
+      "steps": "Short, ordered, each one a physical action the player can do (strike, light, trace, carry, wait).",
+      "rewards": "Typed list. type is room | blend | spell | recipe | candle | book | moment | item | scent | map | story.",
+      "clue": "Mystery clue id (C01 to C12) from docs/story/mystery-the-lamp-in-the-lantern-nook.md, or null.",
+      "needs": "Quest ids that should be done first. Empty means it can happen any time."
+    }
+  },
+  "quests": [
+    {
+      "id": "Q01",
+      "title": "Warm the Hearth Sprite",
+      "area": "Library",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [],
+      "intro": "The little face in the library fire has been watching you since your first evening. It looks like it wants to be noticed.",
+      "steps": [
+        "Walk into the library at dusk and stand by the hearth.",
+        "Compliment the hearth sprite three times, on three different evenings.",
+        "If you ignore it for a whole evening, it sulks into the embers; compliment it again the next day to bring it back."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A jar of hearth sparks",
+          "where": "Library mantel"
+        },
+        {
+          "type": "moment",
+          "text": "The hearth sprite makes a small face that looks like Elenwë's."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q02",
+      "title": "A Cup for the Headmaster",
+      "area": "Headmaster's Office",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Headmaster Aldous Fenwright",
+        "Bartleby"
+      ],
+      "needs": [],
+      "intro": "The headmaster is talking to his owl about the tide again. His tea has gone cold on the desk, twice.",
+      "steps": [
+        "Fill the kettle in the Charms classroom pantry and light the stove with a match.",
+        "Steep the tea until the room smells of it.",
+        "Carry the cup to the office without spilling. Bartleby will tell you if you spill."
+      ],
+      "rewards": [
+        {
+          "type": "story",
+          "text": "Aldous tells you about the year the fog stopped the regatta, and gets the year wrong."
+        },
+        {
+          "type": "item",
+          "name": "A clue to where the spectacles were last seen",
+          "where": "Office"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q03",
+      "title": "The Headmaster's Spectacles",
+      "area": "Library, Office, Dining Hall",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Headmaster Aldous Fenwright"
+      ],
+      "needs": [
+        "Q02"
+      ],
+      "intro": "The headmaster's spectacles are always missing. They move each day, and so does his certainty about where they are.",
+      "steps": [
+        "Search the library reading table, the office desk and the dining alcove on three different days.",
+        "Find the spectacles on the third day, in whichever place they have landed.",
+        "Return them to Aldous and wait while he tells you where he thought they were."
+      ],
+      "rewards": [
+        {
+          "type": "story",
+          "text": "Aldous's story about the first time he lost his spectacles, at age twelve."
+        },
+        {
+          "type": "book",
+          "name": "The headmaster's spell book",
+          "where": "Portrait behind the office desk, after the third find"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q04",
+      "title": "Mother Hesketh's Blotted Card",
+      "area": "Kitchen",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Mother Hesketh"
+      ],
+      "needs": [],
+      "intro": "One recipe card in the box has a blot right where the measurements should be. Mother Hesketh says it is her own fault and she will not say what it was.",
+      "steps": [
+        "Read the blotted card on the dresser, and guess the missing measure out loud.",
+        "Cook the chowder following the card, using the guess you made.",
+        "Taste it with Mother Hesketh. She will correct the measure and tell you the right one."
+      ],
+      "rewards": [
+        {
+          "type": "recipe",
+          "name": "Mother Hesketh's sea chowder"
+        },
+        {
+          "type": "moment",
+          "text": "Hesketh gives you a second bowl and says you are still too thin."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q05",
+      "title": "Chowder for Two",
+      "area": "Kitchen or Elenwë's Room",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 2,
+      "companions": [
+        "Elenwë",
+        "Mother Hesketh"
+      ],
+      "needs": [
+        "Q04"
+      ],
+      "intro": "Elenwë has been eating standing up for a week. Mother Hesketh has noticed, and so has Pip.",
+      "steps": [
+        "Make the chowder from Hesketh's card in the kitchen.",
+        "Carry two bowls to the window seat in your bedroom.",
+        "Eat together, without talking, until the bowls are empty."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "Elenwë admits she has missed sitting down to eat with someone."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q06",
+      "title": "Pip's Dresser",
+      "area": "Kitchen",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Pip"
+      ],
+      "needs": [],
+      "intro": "Pip sits in front of the kitchen dresser and stares at it, meowing as though it owes him money.",
+      "steps": [
+        "Follow Pip to the dresser and wait until he sits still and stares.",
+        "Take hold of the dresser's side and slide it away from the wall with Pip watching.",
+        "Behind it, the servants' stair. Follow Pip down it, and pick up the card with the pressed sea-pink."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The servants' stair",
+          "note": "A shortcut from the kitchen to Elenwë's Room."
+        },
+        {
+          "type": "story",
+          "text": "The recipe card is dated the week the last student left."
+        }
+      ],
+      "clue": "C07"
+    },
+    {
+      "id": "Q07",
+      "title": "The Thunderbloom",
+      "area": "Greenhouse",
+      "season": "autumn",
+      "weather": [
+        "storm"
+      ],
+      "stage_min": 1,
+      "companions": [
+        "Tobiah Reed"
+      ],
+      "needs": [],
+      "intro": "Tobiah has been waiting ten years for the thunderbloom to flower. It only opens when the thunder is close.",
+      "steps": [
+        "Go to the greenhouse in the West Tower during a storm and sit on the bench with Tobiah.",
+        "Count the thunder with him. The bloom opens on the third roll.",
+        "Hold the watering can while Tobiah cries a little, quietly, and laughs at himself."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "The seed drawer key",
+          "where": "Greenhouse"
+        },
+        {
+          "type": "moment",
+          "text": "Tobiah nearly hugs you."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q08",
+      "title": "Banana Slug Census",
+      "area": "Garden path",
+      "season": "any",
+      "weather": [
+        "steady rain",
+        "drizzle",
+        "fog"
+      ],
+      "stage_min": 1,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [],
+      "intro": "After rain, the garden paths are dotted with bright yellow slugs. Elenwë keeps a list, and the list is not finished.",
+      "steps": [
+        "Walk the garden path after rain and count the slugs you find.",
+        "Name five of them out loud; Elenwë will name the rest.",
+        "Write the names in the journal next to the census card."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "The slug census card",
+          "where": "Journal"
+        },
+        {
+          "type": "moment",
+          "text": "Elenwë says the fifth slug is Gerald's cousin and will not explain."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q09",
+      "title": "A Lamp for Every Window",
+      "area": "Library, second balcony",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Moth sprites"
+      ],
+      "needs": [],
+      "intro": "One book on the second balcony sits slightly out of line. It will not come all the way out.",
+      "steps": [
+        "Pull the book *A Lamp for Every Window* on the second balcony and hold it until it gives.",
+        "Step through the bookcase into the Lantern Nook and light the lamp in its window.",
+        "Read the ledger on the lectern and let the moth sprites settle around the lamp."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The Lantern Nook",
+          "note": "A secret room behind the library."
+        },
+        {
+          "type": "book",
+          "name": "The lamp ledger"
+        }
+      ],
+      "clue": "C01"
+    },
+    {
+      "id": "Q10",
+      "title": "Jay Breakfast",
+      "area": "Your bedroom window",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Steller's jays"
+      ],
+      "needs": [],
+      "intro": "A Steller's jay keeps circling your window and staring at you as if you owe it breakfast.",
+      "steps": [
+        "Leave a small heap of seeds on the window sill for three mornings in a row.",
+        "Stay quiet and watch the jay come down on the third morning.",
+        "Collect whatever it leaves on the sill, when it has gone."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A shiny trinket (button, foil, or blue glass bead)",
+          "where": "Window sill"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q11",
+      "title": "Moth Sprite Lullaby",
+      "area": "Your bedroom",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Moth sprites",
+        "Juniper Wren"
+      ],
+      "needs": [],
+      "intro": "The moth sprites gather around the candle on your sill when it is lit, and they seem to like a tune.",
+      "steps": [
+        "Light the candle on your sill at dusk, and let the moth sprites find it.",
+        "Hum the same tune three nights in a row; they return a little sooner each time.",
+        "On the third night, let the candle burn down with the sprites still circling."
+      ],
+      "rewards": [
+        {
+          "type": "scent",
+          "name": "Moth-wing candle scent",
+          "where": "Sill candle"
+        },
+        {
+          "type": "moment",
+          "text": "Juniper says the sprites are just visiting the people who keep the candles lit."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q12",
+      "title": "A Card on the Glass",
+      "area": "Your bedroom window",
+      "season": "any",
+      "weather": [
+        "steady rain",
+        "storm"
+      ],
+      "stage_min": 1,
+      "companions": [
+        "Rain wisps"
+      ],
+      "needs": [],
+      "intro": "The rain wisps trace shapes on the window when they feel like it. Today they want to draw something.",
+      "steps": [
+        "Trace a shape on the wet glass with one finger, slowly.",
+        "Let the rain wisps follow it and finish the line for you.",
+        "Draw a card for Elenwë on the glass, and leave it there until it dries."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A wisp-drawn card for Elenwë",
+          "where": "Window"
+        },
+        {
+          "type": "moment",
+          "text": "Elenwë reads the card twice and then pretends she didn't."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q13",
+      "title": "The Window Seat Photographs",
+      "area": "Your bedroom window seat",
+      "season": "any",
+      "weather": [
+        "steady rain",
+        "storm"
+      ],
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "After heavy rain, the window-seat lid is swollen and stiff. Something inside is rattling.",
+      "steps": [
+        "Wait for a heavy rain to swell the window-seat lid.",
+        "Lift the lid with both hands and slide out the flat tin inside.",
+        "Look at the old class photographs, and find the two elves at the back."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "Old class photographs",
+          "where": "Bedroom"
+        },
+        {
+          "type": "story",
+          "text": "Elenwë appears in one photograph, a little way back from the rest."
+        }
+      ],
+      "clue": "C11"
+    },
+    {
+      "id": "Q14",
+      "title": "Restore the Herbology Room",
+      "area": "Herbology and Alchemy Classroom",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "The herbology room is closed, dusty and cold. Dust sheets cover the benches like sleeping animals.",
+      "steps": [
+        "Learn the Restore spell from the rune tablet in the Catacomb Chamber, by candlelight.",
+        "Find the herbology restoration rune, hidden in the pot shelf.",
+        "Speak Renovare while tracing the gesture over the rune. Dust lifts into motes and the sheets fold themselves."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The Herbology and Alchemy Classroom",
+          "note": "Restored and warm."
+        },
+        {
+          "type": "spell",
+          "name": "Renovare (Restore)"
+        },
+        {
+          "type": "blend",
+          "name": "A green-ginger blend for the herbs"
+        }
+      ],
+      "clue": "C04"
+    },
+    {
+      "id": "Q15",
+      "title": "Restore the Observatory",
+      "area": "East Tower, top",
+      "season": "any",
+      "weather": [
+        "clear",
+        "fog",
+        "snow"
+      ],
+      "stage_min": 1,
+      "companions": [],
+      "needs": [
+        "Q14"
+      ],
+      "intro": "The observatory dome has a rusted crank. Something up there is waiting for it to turn.",
+      "steps": [
+        "Mend the dome crank with a warming spell (Luma, hearthe) to loosen the rust.",
+        "Find the observatory rune on the telescope's lens cap.",
+        "Speak Renovare over the rune, and watch the dome open onto the sky."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The Observatory",
+          "note": "Restored, with living constellations."
+        },
+        {
+          "type": "item",
+          "name": "A working telescope"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q16",
+      "title": "Restore the Baths",
+      "area": "Baths",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [
+        "Q14"
+      ],
+      "intro": "The baths are dry and cold, with stone pools that have not held water in years.",
+      "steps": [
+        "Find the spring rune, hidden under a loose tile at the pool edge.",
+        "Speak Renovare over the rune; the springs come back warm.",
+        "Sit at the edge and let the steam rise. Mind the handprint in the tiles; it will come back on its own."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The Baths",
+          "note": "Warm, enchanted, and steamy."
+        },
+        {
+          "type": "candle",
+          "name": "A bath-scent candle"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q17",
+      "title": "The Hollow Globe",
+      "area": "Study",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "The old globe on the study shelf sounds hollow when you knock on it, and nobody has said why.",
+      "steps": [
+        "Knock on the globe and listen for the hollow sound.",
+        "Spin the globe until Wren's Point faces you.",
+        "Press the point firmly. A small drawer opens in the globe's base."
+      ],
+      "rewards": [
+        {
+          "type": "map",
+          "name": "An old star chart of the headland"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q18",
+      "title": "The Winking Constellation",
+      "area": "Your bedroom ceiling",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "One star in the bedroom ceiling blinks at you, slowly, as if it has an opinion.",
+      "steps": [
+        "Lie in bed at night and watch the star blink three times.",
+        "Trace its shape on the ceiling with one finger, following the blink.",
+        "Make a wish when the shooting star crosses the window."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "A shooting star crosses the window, and Elenwë says she wished for the same thing."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q19",
+      "title": "The Orrery's Extra Planet",
+      "area": "Observatory",
+      "season": "autumn",
+      "weather": "clear",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [
+        "Q15"
+      ],
+      "intro": "The orrery shows one planet too many. It does not move the way the others do.",
+      "steps": [
+        "Read the constellation on the sky chart for tonight.",
+        "Align the orrery's arm to match the constellation.",
+        "Watch the extra planet slide aside and show a hidden star map beneath."
+      ],
+      "rewards": [
+        {
+          "type": "map",
+          "name": "A hidden star map, with a small constellation labelled Wrennow"
+        },
+        {
+          "type": "blend",
+          "name": "Starthistle blend"
+        }
+      ],
+      "clue": "C09"
+    },
+    {
+      "id": "Q20",
+      "title": "A Drawer With No Handle",
+      "area": "Study",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "There is a desk drawer in the study with no handle at all, and a faint outline on the wood.",
+      "steps": [
+        "Stand at the desk and speak the words Aperi, quietly, with your hand flat on the outline.",
+        "Wait for the drawer to slide out with no sound.",
+        "Read the founder's letter inside, and take the small glass of firefly blend beside it."
+      ],
+      "rewards": [
+        {
+          "type": "book",
+          "name": "The founder's letter"
+        },
+        {
+          "type": "blend",
+          "name": "Firefly blend recipe"
+        }
+      ],
+      "clue": "C08"
+    },
+    {
+      "id": "Q21",
+      "title": "Silver Writing in the Alcove",
+      "area": "Dining Hall alcove",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "A plain panel in the dining alcove looks like nothing at all, until the candlelight changes.",
+      "steps": [
+        "Light a blue moonwax candle on the dining table.",
+        "Hold it so the light falls across the panel.",
+        "Read the silver writing as it appears, and then the panel opens to show a bottle."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A hidden wine, labelled in silver ink"
+        },
+        {
+          "type": "story",
+          "text": "The silver writing is a vow: that the light will not go out for the last student."
+        }
+      ],
+      "clue": "C05"
+    },
+    {
+      "id": "Q22",
+      "title": "The Knocking Cask",
+      "area": "Wine Cellar",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Moth sprites"
+      ],
+      "needs": [],
+      "intro": "A moth sprite hovers around one cask in the cellar and will not move away from it.",
+      "steps": [
+        "Find the cask the moth sprite keeps circling.",
+        "Knock on it, three times, then once more.",
+        "Open the cask door and take the sealed packet addressed to the sea road."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "A tiny vintage alcove behind the cask",
+          "note": "Cosy and dim."
+        },
+        {
+          "type": "item",
+          "name": "A sealed packet, addressed to the sea road"
+        }
+      ],
+      "clue": "C06"
+    },
+    {
+      "id": "Q23",
+      "title": "The Founders' Names",
+      "area": "Entrance Hall",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "The founders' portrait"
+      ],
+      "needs": [],
+      "intro": "The founders' portrait murmurs when spoken to. It seems to want to hear its own names.",
+      "steps": [
+        "Read the founders' names off the hearth carving in the library, one at a time.",
+        "Speak the names in the same order to the portrait in the entrance hall.",
+        "Step through the portrait passage when the frame opens."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The portrait passage",
+          "note": "A short stair behind the founders."
+        },
+        {
+          "type": "story",
+          "text": "The last line on the hearth reads: keep it for the one who carries the wren's name home."
+        }
+      ],
+      "clue": "C12"
+    },
+    {
+      "id": "Q24",
+      "title": "The Steam Handprint",
+      "area": "Baths",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [
+        "Q16"
+      ],
+      "intro": "When the baths are hot, a handprint appears in the steam on the tiles. Whoever made it did not stay to explain.",
+      "steps": [
+        "Heat the baths until the steam covers the tiles.",
+        "Press your own hand against the handprint, and hold it for a count of five.",
+        "Follow the warm draught to the crawlway that opens in the wall."
+      ],
+      "rewards": [
+        {
+          "type": "room",
+          "name": "The crawlway to the greenhouse",
+          "note": "A shortcut for warm hands and wet boots."
+        },
+        {
+          "type": "item",
+          "name": "A ticket for a ship across the sea, half-rubbed-out name"
+        }
+      ],
+      "clue": "C10"
+    },
+    {
+      "id": "Q25",
+      "title": "The Singing Silver Pot",
+      "area": "Potion Lab",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "The silver pot on the lab bench has a carved warning on its rim: sing gently, or nothing happens.",
+      "steps": [
+        "Read the warning on the rim of the pot.",
+        "Hum or sing a melody you know, close to the pot.",
+        "Watch the pot play your melody back as colored steam."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "The steam melody becomes a small tune Juniper hums while she makes tea."
+        },
+        {
+          "type": "candle",
+          "name": "A colored-steam candle"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q26",
+      "title": "The Sea Shanty Chorus",
+      "area": "Kitchen",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Mother Hesketh"
+      ],
+      "needs": [
+        "Q04"
+      ],
+      "intro": "Mother Hesketh sings a shanty every evening and always stops at the same place in the second verse.",
+      "steps": [
+        "Sing the first verse with Mother Hesketh over the stove.",
+        "Learn the chorus the way she sings it, not the way it is written.",
+        "Sing the second verse all the way through, past the place where she stops."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "Hesketh gets teary and says it is the fog."
+        },
+        {
+          "type": "item",
+          "name": "The shanty, written out in her hand"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q27",
+      "title": "Juniper's Blend Test",
+      "area": "Your bedroom",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Juniper Wren"
+      ],
+      "needs": [],
+      "intro": "Juniper has a tray of tea leaves and a bad opinion of your first attempt at a blend.",
+      "steps": [
+        "Choose three herbs from the bedroom tea tin.",
+        "Steep them together, and carry the cup to Juniper without looking at it.",
+        "Take her verdict on the blend, and add the one thing she tells you to change."
+      ],
+      "rewards": [
+        {
+          "type": "blend",
+          "name": "Your first blend, named together with Juniper"
+        },
+        {
+          "type": "item",
+          "name": "A paper tea tag in Juniper's hand"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q28",
+      "title": "Warm Tea for Wynn",
+      "area": "Courtyard fountain",
+      "season": "any",
+      "weather": [
+        "fog"
+      ],
+      "stage_min": 1,
+      "companions": [
+        "Wynn"
+      ],
+      "needs": [],
+      "intro": "On foggy nights a faint voice drifts from the archive to the fountain. It sounds lonely, and very polite about it.",
+      "steps": [
+        "Go to the courtyard fountain on a foggy night, with a cup of tea.",
+        "Set the cup on the fountain's edge, and wait for Wynn to arrive.",
+        "Ask her about the old days, and listen."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "Wynn says she has not been asked about the old days for years."
+        },
+        {
+          "type": "item",
+          "name": "An invitation to see her catalogue"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q29",
+      "title": "Wynn's Unfinished Catalogue",
+      "area": "Dungeon Archive",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Wynn"
+      ],
+      "needs": [
+        "Q28"
+      ],
+      "intro": "Wynn has one catalogue page left to finish, and she cannot quite remember the last entry.",
+      "steps": [
+        "Find the half-finished catalogue page on the archive desk.",
+        "Read the entries aloud with Wynn until you reach the one that is missing.",
+        "Write the missing entry in her hand, and let her sign it."
+      ],
+      "rewards": [
+        {
+          "type": "map",
+          "name": "The map with the missing room (marked in pale ink)"
+        },
+        {
+          "type": "moment",
+          "text": "Wynn says she can finally rest on the fountain."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q30",
+      "title": "Gerald's Three Compliments",
+      "area": "Entrance Hall",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Gerald"
+      ],
+      "needs": [],
+      "intro": "Gerald grumbles at you every time you pass the front door. He has never once said anything nice about it.",
+      "steps": [
+        "Say something kind to Gerald on the first day, however small.",
+        "Repeat it the next day, and the day after that, without being asked.",
+        "On the third day, take the brass key he leaves on the bench."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A brass key, which opens a tin with a rare seed inside"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q31",
+      "title": "The Third Volume",
+      "area": "Attic Loft",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 2,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [],
+      "intro": "Books one and two of a children's trilogy are in the library. Book three has never been seen. Elenwë says it is probably in the attic.",
+      "steps": [
+        "Ask Elenwë about the missing third book, and check the archive ledger for its entry.",
+        "Climb the wardrobe ladder to the attic, which Elenwë shows you at stage 2.",
+        "Find the third volume under a drawing of two small elves and a wren."
+      ],
+      "rewards": [
+        {
+          "type": "book",
+          "name": "The complete trilogy"
+        },
+        {
+          "type": "moment",
+          "text": "Elenwë reads the third book aloud to you in the window seat."
+        }
+      ],
+      "clue": "C02"
+    },
+    {
+      "id": "Q32",
+      "title": "Elenwë's Unsent Letters",
+      "area": "Elenwë's Room",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 3,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [
+        "Q31"
+      ],
+      "intro": "A stack of letters on Elenwë's desk, tied with ribbon, all addressed to a sister in another land. None of them has been sent.",
+      "steps": [
+        "Ask about the letters, gently, once, and let Elenwë decide how much to say.",
+        "Bring out the sealed packet (C06) and the lamp ledger (C01), and read them with her.",
+        "Open the packet together. Offer to post Elenwë's own letter with it, by Bartleby, on the sea road."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "Elenwë finally sends a letter to her sister."
+        },
+        {
+          "type": "item",
+          "name": "The reply, which arrives in the next season"
+        }
+      ],
+      "clue": "C06"
+    },
+    {
+      "id": "Q33",
+      "title": "The Record of Her Singing",
+      "area": "Study",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [],
+      "intro": "An unlabelled record sits in the study, under a stack of tide tables. Nobody has ever played it.",
+      "steps": [
+        "Lift the record from its sleeve and put it on the gramophone.",
+        "Listen to the first few bars, and wait for Elenwë to come up the stairs.",
+        "Watch her flush and try to leave the room, and ask her to stay."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "Elenwë admits she recorded the song years ago, and sings a verse for you later."
+        },
+        {
+          "type": "item",
+          "name": "The unlabelled record, now labelled in her hand"
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q34",
+      "title": "The Bottle for When She Says Yes",
+      "area": "Wine Cellar",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 4,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [],
+      "intro": "A dusty bottle in the cellar has a label in Elenwë's hand: for when she says yes. It is not for you to open alone.",
+      "steps": [
+        "Find the bottle on the cellar shelf, and bring it up to the bedroom with two cups.",
+        "Read the label together, and wait for Elenwë to say when.",
+        "Pour two small glasses and share a toast in the window seat."
+      ],
+      "rewards": [
+        {
+          "type": "moment",
+          "text": "A special toast, and the first time Elenwë says the word meleth to you."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q35",
+      "title": "Aldous's Tide Tables",
+      "area": "Library",
+      "season": "any",
+      "weather": [
+        "fog",
+        "overcast"
+      ],
+      "stage_min": 1,
+      "companions": [
+        "Headmaster Aldous Fenwright"
+      ],
+      "needs": [],
+      "intro": "The headmaster reads the tide tables as if they were poetry, and claims he can tell when the fog will lift.",
+      "steps": [
+        "Sit with Aldous at the library reading table through an afternoon of fog.",
+        "Read the tide tables with him, line by line, and guess when the fog will lift.",
+        "Watch him be right, and let him claim the credit."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A weather bell that tells you when the fog will lift"
+        },
+        {
+          "type": "story",
+          "text": "Aldous explains exactly how he knows, and it is not in the tables at all."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q36",
+      "title": "Pluvia, Come",
+      "area": "Rain Room",
+      "season": "any",
+      "weather": [
+        "steady rain",
+        "drizzle"
+      ],
+      "stage_min": 1,
+      "companions": [],
+      "needs": [],
+      "intro": "The Rain Room has a book of rain-call spells on its lowest shelf, and one of its pages has been soaked through.",
+      "steps": [
+        "Read the Rain-call spell book, sitting in the rain in the Rain Room.",
+        "Speak Pluvia, come while tracing the rain-gesture over the rune on the door.",
+        "Read the wet vow on the wall (it has run, but the words are still legible)."
+      ],
+      "rewards": [
+        {
+          "type": "spell",
+          "name": "Pluvia, come (Rain-call)"
+        },
+        {
+          "type": "book",
+          "name": "A wet vow, written in the rain room's own ink"
+        }
+      ],
+      "clue": "C03"
+    },
+    {
+      "id": "Q37",
+      "title": "The Fifth Constellation",
+      "area": "Courtyard, or your bedroom roof window",
+      "season": "winter",
+      "weather": "clear",
+      "stage_min": 1,
+      "companions": [
+        "Elenwë"
+      ],
+      "needs": [],
+      "intro": "Elenwë says there used to be five constellations over the headland. She has only ever counted four.",
+      "steps": [
+        "Go out to the courtyard on a clear winter night, with a blanket.",
+        "Count the stars with Elenwë, starting at the cedars and working west.",
+        "Wait for the fifth constellation to appear, a fox shape that rises only in the coldest hour."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A winter star fox, drawn in the journal"
+        },
+        {
+          "type": "moment",
+          "text": "Elenwë puts her head on your shoulder for the whole coldest hour."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q38",
+      "title": "Tea Fortunes",
+      "area": "Your bedroom",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 2,
+      "companions": [
+        "Juniper Wren"
+      ],
+      "needs": [],
+      "intro": "Juniper has a tarot deck and a pot of tea, and wants to read your cup, then your cards, then your cup again.",
+      "steps": [
+        "Drink a cup of tea all the way down, and leave the leaves in the bottom.",
+        "Hand the cup to Juniper, and let her read it.",
+        "Draw one card from the tarot deck, and let her tell you what it would say if it were honest."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A tarot card of your own, chosen from the deck"
+        },
+        {
+          "type": "moment",
+          "text": "Juniper says the cards were honest, and is a little pleased about it."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q39",
+      "title": "A Lantern for the Fountain",
+      "area": "Courtyard fountain",
+      "season": "autumn",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Wynn"
+      ],
+      "needs": [
+        "Q28"
+      ],
+      "intro": "Wynn wants a carved pumpkin lit at the fountain for the autumn fog. She cannot carve it herself, and she says so with some pride.",
+      "steps": [
+        "Carve the pumpkin with the small knife from the kitchen, using the pattern Wynn suggests.",
+        "Set the pumpkin on the fountain's edge and light its candle with a match.",
+        "Hold the lantern while Wynn tells you about the first autumn she ever saw here."
+      ],
+      "rewards": [
+        {
+          "type": "candle",
+          "name": "The pumpkin lantern candle, which keeps burning all autumn"
+        },
+        {
+          "type": "moment",
+          "text": "Wynn says it is the first lantern she has seen lit in two hundred years."
+        }
+      ],
+      "clue": null
+    },
+    {
+      "id": "Q40",
+      "title": "Bartleby's Feather",
+      "area": "Wine Cellar and Observatory",
+      "season": "any",
+      "weather": "any",
+      "stage_min": 1,
+      "companions": [
+        "Bartleby"
+      ],
+      "needs": [],
+      "intro": "Bartleby has dropped a feather somewhere in the cellar. He is too proud to say so, and keeps looking at the cask.",
+      "steps": [
+        "Follow the moth sprites down to the wine cellar, where Bartleby's feather has landed by the cask.",
+        "Carry the feather up to the observatory roof, and wait for the owl to notice.",
+        "Give Bartleby back his feather, and ask him to carry a letter when the time comes."
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "name": "A clean feather from Bartleby, for your journal"
+        },
+        {
+          "type": "story",
+          "text": "Bartleby now carries letters on the sea road route, which opens in Q32."
+        }
+      ],
+      "clue": null
+    }
+  ]
+}

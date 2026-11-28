@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../shared/arrive.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Wrenhaven Entrance Hall</title>
+<link rel="stylesheet" href="../halls/halls.css">
+</head>
+<body>
+<canvas id="view" aria-label="The Wrenhaven entrance hall at night, in the rain"></canvas>
+<div id="shade"></div>
+<div id="fade"></div>
+<div id="where" hidden></div>
+<button id="hint" type="button" tabindex="-1"></button>
+<div id="note" aria-live="polite"></div>
+
+<div class="ctl" id="ctl" hidden>
+  <button type="button" id="w0" aria-pressed="false">drizzle</button>
+  <button type="button" id="w1" aria-pressed="true">rain</button>
+  <button type="button" id="w2" aria-pressed="false">storm</button>
+  <span>·</span>
+  <button type="button" data-tod="night" aria-pressed="true">night</button>
+  <button type="button" data-tod="dawn" aria-pressed="false">dawn</button>
+  <button type="button" data-tod="day" aria-pressed="false">midday</button>
+  <button type="button" data-tod="gold" aria-pressed="false">golden hour</button>
+  <span>·</span>
+  <button type="button" id="jr">journal</button>
+  <span>·</span>
+  <button type="button" id="snd" aria-pressed="true">sound</button>
+</div>
+
+<div id="page" hidden><article id="pageBody"></article></div>
+<div id="say" hidden><input type="text" autocomplete="off" spellcheck="false" aria-label="Speak to the portrait"><small>Enter to say it, Escape to keep quiet.</small></div>
+
+<div id="veil">
+  <h1>The Entrance Hall</h1>
+  <p id="veilText">The great doors are barred against the weather and the lantern is lit. A brass compass is set in the floor, three founders doze in their frame, and the stair climbs up into the dark of the roof.</p>
+  <p class="keys">Walk with W A S D (Shift to hurry). Drag to look. E does whatever your hands would do. 1 2 3 change the rain, T changes the hour, J opens your journal. On a phone, drag the left side to walk and the right side to look, and tap the words at the bottom to use things.</p>
+  <button id="enter" type="button">Come in</button>
+</div>
+<div id="err" hidden></div>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script src="../halls/halls-assets.js"></script>
+<script src="../halls/halls-models.js"></script>
+<script type="module" src="../halls/boot.js" data-room="room.js"></script>
+<script src="../shared/polish.js" defer></script>
+</body>
+</html>

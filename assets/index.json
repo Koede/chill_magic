@@ -1,0 +1,4619 @@
+{
+  "generated_from": "assets/ (catalogue built from files, MANIFEST tables and CREDITS.md)",
+  "count": 231,
+  "entries": [
+    {
+      "id": "assets/audio/candle/candle_blow_out.ogg",
+      "name": "candle_blow_out",
+      "type": "sound",
+      "path": "audio/candle/candle_blow_out.ogg",
+      "files": [
+        "audio/candle/candle_blow_out.ogg"
+      ],
+      "size_bytes": 18800,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/candle/match_strike.ogg",
+      "name": "match_strike",
+      "type": "sound",
+      "path": "audio/candle/match_strike.ogg",
+      "files": [
+        "audio/candle/match_strike.ogg"
+      ],
+      "size_bytes": 41784,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/candle/wick_catch.ogg",
+      "name": "wick_catch",
+      "type": "sound",
+      "path": "audio/candle/wick_catch.ogg",
+      "files": [
+        "audio/candle/wick_catch.ogg"
+      ],
+      "size_bytes": 18858,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/castle/beam_creak_1.ogg",
+      "name": "beam_creak_1",
+      "type": "sound",
+      "path": "audio/castle/beam_creak_1.ogg",
+      "files": [
+        "audio/castle/beam_creak_1.ogg"
+      ],
+      "size_bytes": 43167,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/castle/beam_creak_2.ogg",
+      "name": "beam_creak_2",
+      "type": "sound",
+      "path": "audio/castle/beam_creak_2.ogg",
+      "files": [
+        "audio/castle/beam_creak_2.ogg"
+      ],
+      "size_bytes": 43843,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/castle/clock_tick.ogg",
+      "name": "clock_tick",
+      "type": "sound",
+      "path": "audio/castle/clock_tick.ogg",
+      "files": [
+        "audio/castle/clock_tick.ogg"
+      ],
+      "size_bytes": 276213,
+      "size_mb": 0.26,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/castle/foghorn_distant.ogg",
+      "name": "foghorn_distant",
+      "type": "sound",
+      "path": "audio/castle/foghorn_distant.ogg",
+      "files": [
+        "audio/castle/foghorn_distant.ogg"
+      ],
+      "size_bytes": 96864,
+      "size_mb": 0.09,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/castle/sea_surf_distant.ogg",
+      "name": "sea_surf_distant",
+      "type": "sound",
+      "path": "audio/castle/sea_surf_distant.ogg",
+      "files": [
+        "audio/castle/sea_surf_distant.ogg"
+      ],
+      "size_bytes": 719075,
+      "size_mb": 0.69,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/creatures/cat_purr.ogg",
+      "name": "cat_purr",
+      "type": "sound",
+      "path": "audio/creatures/cat_purr.ogg",
+      "files": [
+        "audio/creatures/cat_purr.ogg"
+      ],
+      "size_bytes": 279894,
+      "size_mb": 0.27,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/creatures/owl_hoot_distant.ogg",
+      "name": "owl_hoot_distant",
+      "type": "sound",
+      "path": "audio/creatures/owl_hoot_distant.ogg",
+      "files": [
+        "audio/creatures/owl_hoot_distant.ogg"
+      ],
+      "size_bytes": 59838,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/fire/fire_hearth.ogg",
+      "name": "fire_hearth",
+      "type": "sound",
+      "path": "audio/fire/fire_hearth.ogg",
+      "files": [
+        "audio/fire/fire_hearth.ogg"
+      ],
+      "size_bytes": 541066,
+      "size_mb": 0.52,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/fire/fire_ignite_whoosh.ogg",
+      "name": "fire_ignite_whoosh",
+      "type": "sound",
+      "path": "audio/fire/fire_ignite_whoosh.ogg",
+      "files": [
+        "audio/fire/fire_ignite_whoosh.ogg"
+      ],
+      "size_bytes": 35181,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/fire/fire_small.ogg",
+      "name": "fire_small",
+      "type": "sound",
+      "path": "audio/fire/fire_small.ogg",
+      "files": [
+        "audio/fire/fire_small.ogg"
+      ],
+      "size_bytes": 510623,
+      "size_mb": 0.49,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/fire/log_settle.ogg",
+      "name": "log_settle",
+      "type": "sound",
+      "path": "audio/fire/log_settle.ogg",
+      "files": [
+        "audio/fire/log_settle.ogg"
+      ],
+      "size_bytes": 31364,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/cloth_blanket_1.ogg",
+      "name": "cloth_blanket_1",
+      "type": "sound",
+      "path": "audio/foley/cloth_blanket_1.ogg",
+      "files": [
+        "audio/foley/cloth_blanket_1.ogg"
+      ],
+      "size_bytes": 28718,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/cloth_blanket_2.ogg",
+      "name": "cloth_blanket_2",
+      "type": "sound",
+      "path": "audio/foley/cloth_blanket_2.ogg",
+      "files": [
+        "audio/foley/cloth_blanket_2.ogg"
+      ],
+      "size_bytes": 28633,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/cloth_pillow_1.ogg",
+      "name": "cloth_pillow_1",
+      "type": "sound",
+      "path": "audio/foley/cloth_pillow_1.ogg",
+      "files": [
+        "audio/foley/cloth_pillow_1.ogg"
+      ],
+      "size_bytes": 13711,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/cloth_pillow_2.ogg",
+      "name": "cloth_pillow_2",
+      "type": "sound",
+      "path": "audio/foley/cloth_pillow_2.ogg",
+      "files": [
+        "audio/foley/cloth_pillow_2.ogg"
+      ],
+      "size_bytes": 13683,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/cloth_sheets_1.ogg",
+      "name": "cloth_sheets_1",
+      "type": "sound",
+      "path": "audio/foley/cloth_sheets_1.ogg",
+      "files": [
+        "audio/foley/cloth_sheets_1.ogg"
+      ],
+      "size_bytes": 23292,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/cloth_sheets_2.ogg",
+      "name": "cloth_sheets_2",
+      "type": "sound",
+      "path": "audio/foley/cloth_sheets_2.ogg",
+      "files": [
+        "audio/foley/cloth_sheets_2.ogg"
+      ],
+      "size_bytes": 23279,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/door_creak_open.ogg",
+      "name": "door_creak_open",
+      "type": "sound",
+      "path": "audio/foley/door_creak_open.ogg",
+      "files": [
+        "audio/foley/door_creak_open.ogg"
+      ],
+      "size_bytes": 55313,
+      "size_mb": 0.05,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/drawer_open.ogg",
+      "name": "drawer_open",
+      "type": "sound",
+      "path": "audio/foley/drawer_open.ogg",
+      "files": [
+        "audio/foley/drawer_open.ogg"
+      ],
+      "size_bytes": 21254,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/footstep_fir_1.ogg",
+      "name": "footstep_fir_1",
+      "type": "sound",
+      "path": "audio/foley/footstep_fir_1.ogg",
+      "files": [
+        "audio/foley/footstep_fir_1.ogg"
+      ],
+      "size_bytes": 12879,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/foley/footstep_fir_2.ogg",
+      "name": "footstep_fir_2",
+      "type": "sound",
+      "path": "audio/foley/footstep_fir_2.ogg",
+      "files": [
+        "audio/foley/footstep_fir_2.ogg"
+      ],
+      "size_bytes": 10626,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/foley/footstep_fir_3.ogg",
+      "name": "footstep_fir_3",
+      "type": "sound",
+      "path": "audio/foley/footstep_fir_3.ogg",
+      "files": [
+        "audio/foley/footstep_fir_3.ogg"
+      ],
+      "size_bytes": 10546,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/foley/footstep_fir_4.ogg",
+      "name": "footstep_fir_4",
+      "type": "sound",
+      "path": "audio/foley/footstep_fir_4.ogg",
+      "files": [
+        "audio/foley/footstep_fir_4.ogg"
+      ],
+      "size_bytes": 10612,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/foley/footstep_rug_1.ogg",
+      "name": "footstep_rug_1",
+      "type": "sound",
+      "path": "audio/foley/footstep_rug_1.ogg",
+      "files": [
+        "audio/foley/footstep_rug_1.ogg"
+      ],
+      "size_bytes": 10483,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/footstep_rug_2.ogg",
+      "name": "footstep_rug_2",
+      "type": "sound",
+      "path": "audio/foley/footstep_rug_2.ogg",
+      "files": [
+        "audio/foley/footstep_rug_2.ogg"
+      ],
+      "size_bytes": 10460,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/footstep_rug_3.ogg",
+      "name": "footstep_rug_3",
+      "type": "sound",
+      "path": "audio/foley/footstep_rug_3.ogg",
+      "files": [
+        "audio/foley/footstep_rug_3.ogg"
+      ],
+      "size_bytes": 10450,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/footstep_rug_4.ogg",
+      "name": "footstep_rug_4",
+      "type": "sound",
+      "path": "audio/foley/footstep_rug_4.ogg",
+      "files": [
+        "audio/foley/footstep_rug_4.ogg"
+      ],
+      "size_bytes": 10418,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/rocking_chair_creak_1.ogg",
+      "name": "rocking_chair_creak_1",
+      "type": "sound",
+      "path": "audio/foley/rocking_chair_creak_1.ogg",
+      "files": [
+        "audio/foley/rocking_chair_creak_1.ogg"
+      ],
+      "size_bytes": 34131,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/rocking_chair_creak_2.ogg",
+      "name": "rocking_chair_creak_2",
+      "type": "sound",
+      "path": "audio/foley/rocking_chair_creak_2.ogg",
+      "files": [
+        "audio/foley/rocking_chair_creak_2.ogg"
+      ],
+      "size_bytes": 31313,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/rocking_chair_creak_3.ogg",
+      "name": "rocking_chair_creak_3",
+      "type": "sound",
+      "path": "audio/foley/rocking_chair_creak_3.ogg",
+      "files": [
+        "audio/foley/rocking_chair_creak_3.ogg"
+      ],
+      "size_bytes": 32123,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/foley/wardrobe_door.ogg",
+      "name": "wardrobe_door",
+      "type": "sound",
+      "path": "audio/foley/wardrobe_door.ogg",
+      "files": [
+        "audio/foley/wardrobe_door.ogg"
+      ],
+      "size_bytes": 34279,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/music/gramophone_crackle.ogg",
+      "name": "gramophone_crackle",
+      "type": "sound",
+      "path": "audio/music/gramophone_crackle.ogg",
+      "files": [
+        "audio/music/gramophone_crackle.ogg"
+      ],
+      "size_bytes": 393021,
+      "size_mb": 0.37,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/music/music_box_lullaby.ogg",
+      "name": "music_box_lullaby",
+      "type": "sound",
+      "path": "audio/music/music_box_lullaby.ogg",
+      "files": [
+        "audio/music/music_box_lullaby.ogg"
+      ],
+      "size_bytes": 413097,
+      "size_mb": 0.39,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/paper/book_close.ogg",
+      "name": "book_close",
+      "type": "sound",
+      "path": "audio/paper/book_close.ogg",
+      "files": [
+        "audio/paper/book_close.ogg"
+      ],
+      "size_bytes": 13222,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/paper/page_riffle.ogg",
+      "name": "page_riffle",
+      "type": "sound",
+      "path": "audio/paper/page_riffle.ogg",
+      "files": [
+        "audio/paper/page_riffle.ogg"
+      ],
+      "size_bytes": 37534,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/paper/page_turn_1.ogg",
+      "name": "page_turn_1",
+      "type": "sound",
+      "path": "audio/paper/page_turn_1.ogg",
+      "files": [
+        "audio/paper/page_turn_1.ogg"
+      ],
+      "size_bytes": 19067,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/paper/page_turn_2.ogg",
+      "name": "page_turn_2",
+      "type": "sound",
+      "path": "audio/paper/page_turn_2.ogg",
+      "files": [
+        "audio/paper/page_turn_2.ogg"
+      ],
+      "size_bytes": 22152,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/paper/page_turn_3.ogg",
+      "name": "page_turn_3",
+      "type": "sound",
+      "path": "audio/paper/page_turn_3.ogg",
+      "files": [
+        "audio/paper/page_turn_3.ogg"
+      ],
+      "size_bytes": 21760,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/paper/paper_handle.ogg",
+      "name": "paper_handle",
+      "type": "sound",
+      "path": "audio/paper/paper_handle.ogg",
+      "files": [
+        "audio/paper/paper_handle.ogg"
+      ],
+      "size_bytes": 18846,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/pipe/pipe_puff.ogg",
+      "name": "pipe_puff",
+      "type": "sound",
+      "path": "audio/pipe/pipe_puff.ogg",
+      "files": [
+        "audio/pipe/pipe_puff.ogg"
+      ],
+      "size_bytes": 47591,
+      "size_mb": 0.05,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/rain/rain_ambient_drizzle.ogg",
+      "name": "rain_ambient_drizzle",
+      "type": "sound",
+      "path": "audio/rain/rain_ambient_drizzle.ogg",
+      "files": [
+        "audio/rain/rain_ambient_drizzle.ogg"
+      ],
+      "size_bytes": 740049,
+      "size_mb": 0.71,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_ambient_steady.ogg",
+      "name": "rain_ambient_steady",
+      "type": "sound",
+      "path": "audio/rain/rain_ambient_steady.ogg",
+      "files": [
+        "audio/rain/rain_ambient_steady.ogg"
+      ],
+      "size_bytes": 746056,
+      "size_mb": 0.71,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_ambient_storm.ogg",
+      "name": "rain_ambient_storm",
+      "type": "sound",
+      "path": "audio/rain/rain_ambient_storm.ogg",
+      "files": [
+        "audio/rain/rain_ambient_storm.ogg"
+      ],
+      "size_bytes": 754799,
+      "size_mb": 0.72,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_greenhouse_glass.ogg",
+      "name": "rain_greenhouse_glass",
+      "type": "sound",
+      "path": "audio/rain/rain_greenhouse_glass.ogg",
+      "files": [
+        "audio/rain/rain_greenhouse_glass.ogg"
+      ],
+      "size_bytes": 947892,
+      "size_mb": 0.9,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_roof_slate_drizzle.ogg",
+      "name": "rain_roof_slate_drizzle",
+      "type": "sound",
+      "path": "audio/rain/rain_roof_slate_drizzle.ogg",
+      "files": [
+        "audio/rain/rain_roof_slate_drizzle.ogg"
+      ],
+      "size_bytes": 780663,
+      "size_mb": 0.74,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_roof_slate_steady.ogg",
+      "name": "rain_roof_slate_steady",
+      "type": "sound",
+      "path": "audio/rain/rain_roof_slate_steady.ogg",
+      "files": [
+        "audio/rain/rain_roof_slate_steady.ogg"
+      ],
+      "size_bytes": 716758,
+      "size_mb": 0.68,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_roof_slate_storm.ogg",
+      "name": "rain_roof_slate_storm",
+      "type": "sound",
+      "path": "audio/rain/rain_roof_slate_storm.ogg",
+      "files": [
+        "audio/rain/rain_roof_slate_storm.ogg"
+      ],
+      "size_bytes": 735097,
+      "size_mb": 0.7,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_window_drizzle.ogg",
+      "name": "rain_window_drizzle",
+      "type": "sound",
+      "path": "audio/rain/rain_window_drizzle.ogg",
+      "files": [
+        "audio/rain/rain_window_drizzle.ogg"
+      ],
+      "size_bytes": 1338249,
+      "size_mb": 1.28,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_window_steady.ogg",
+      "name": "rain_window_steady",
+      "type": "sound",
+      "path": "audio/rain/rain_window_steady.ogg",
+      "files": [
+        "audio/rain/rain_window_steady.ogg"
+      ],
+      "size_bytes": 1311345,
+      "size_mb": 1.25,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/rain/rain_window_storm.ogg",
+      "name": "rain_window_storm",
+      "type": "sound",
+      "path": "audio/rain/rain_window_storm.ogg",
+      "files": [
+        "audio/rain/rain_window_storm.ogg"
+      ],
+      "size_bytes": 1124379,
+      "size_mb": 1.07,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/tea/cup_clink_1.ogg",
+      "name": "cup_clink_1",
+      "type": "sound",
+      "path": "audio/tea/cup_clink_1.ogg",
+      "files": [
+        "audio/tea/cup_clink_1.ogg"
+      ],
+      "size_bytes": 15196,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/tea/cup_clink_2.ogg",
+      "name": "cup_clink_2",
+      "type": "sound",
+      "path": "audio/tea/cup_clink_2.ogg",
+      "files": [
+        "audio/tea/cup_clink_2.ogg"
+      ],
+      "size_bytes": 16884,
+      "size_mb": 0.02,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/tea/kettle_boil_whistle.ogg",
+      "name": "kettle_boil_whistle",
+      "type": "sound",
+      "path": "audio/tea/kettle_boil_whistle.ogg",
+      "files": [
+        "audio/tea/kettle_boil_whistle.ogg"
+      ],
+      "size_bytes": 158728,
+      "size_mb": 0.15,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/tea/spoon_stir.ogg",
+      "name": "spoon_stir",
+      "type": "sound",
+      "path": "audio/tea/spoon_stir.ogg",
+      "files": [
+        "audio/tea/spoon_stir.ogg"
+      ],
+      "size_bytes": 39794,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/tea/tea_pour.ogg",
+      "name": "tea_pour",
+      "type": "sound",
+      "path": "audio/tea/tea_pour.ogg",
+      "files": [
+        "audio/tea/tea_pour.ogg"
+      ],
+      "size_bytes": 69730,
+      "size_mb": 0.07,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/audio/weather/thunder_far.ogg",
+      "name": "thunder_far",
+      "type": "sound",
+      "path": "audio/weather/thunder_far.ogg",
+      "files": [
+        "audio/weather/thunder_far.ogg"
+      ],
+      "size_bytes": 101809,
+      "size_mb": 0.1,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/weather/thunder_mid.ogg",
+      "name": "thunder_mid",
+      "type": "sound",
+      "path": "audio/weather/thunder_mid.ogg",
+      "files": [
+        "audio/weather/thunder_mid.ogg"
+      ],
+      "size_bytes": 121961,
+      "size_mb": 0.12,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/weather/thunder_near.ogg",
+      "name": "thunder_near",
+      "type": "sound",
+      "path": "audio/weather/thunder_near.ogg",
+      "files": [
+        "audio/weather/thunder_near.ogg"
+      ],
+      "size_bytes": 126364,
+      "size_mb": 0.12,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/weather/wind_storm.ogg",
+      "name": "wind_storm",
+      "type": "sound",
+      "path": "audio/weather/wind_storm.ogg",
+      "files": [
+        "audio/weather/wind_storm.ogg"
+      ],
+      "size_bytes": 638492,
+      "size_mb": 0.61,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": [
+        "web/shared/ambience-demo.html",
+        "web/shared/ambience.js",
+        "web/shared/ambience.js (loaded by name)"
+      ]
+    },
+    {
+      "id": "assets/audio/weather/window_rattle_gust.ogg",
+      "name": "window_rattle_gust",
+      "type": "sound",
+      "path": "audio/weather/window_rattle_gust.ogg",
+      "files": [
+        "audio/weather/window_rattle_gust.ogg"
+      ],
+      "size_bytes": 53549,
+      "size_mb": 0.05,
+      "source": "",
+      "licence": "Original, synthesised",
+      "author": "",
+      "made_by": "scripts/make_sounds.py",
+      "used_by": []
+    },
+    {
+      "id": "assets/fonts/Caveat-Variable.ttf",
+      "name": "Caveat-Variable",
+      "type": "font",
+      "path": "fonts/Caveat-Variable.ttf",
+      "files": [
+        "fonts/Caveat-Variable.ttf"
+      ],
+      "size_bytes": 403648,
+      "size_mb": 0.38,
+      "source": "https://github.com/google/fonts/tree/main/ofl/caveat",
+      "licence": "SIL Open Font License 1.1",
+      "author": "The Caveat Project Authors (Impallari Type)",
+      "made_by": "Google Fonts (google/fonts repo)",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/fonts/EBGaramond-Italic-Variable.ttf",
+      "name": "EBGaramond-Italic-Variable",
+      "type": "font",
+      "path": "fonts/EBGaramond-Italic-Variable.ttf",
+      "files": [
+        "fonts/EBGaramond-Italic-Variable.ttf"
+      ],
+      "size_bytes": 754468,
+      "size_mb": 0.72,
+      "source": "https://github.com/google/fonts/tree/main/ofl/ebgaramond",
+      "licence": "SIL Open Font License 1.1",
+      "author": "The EB Garamond Project Authors (Georg Duffner, Octavio Pardo)",
+      "made_by": "Google Fonts (google/fonts repo)",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/fonts/EBGaramond-Variable.ttf",
+      "name": "EBGaramond-Variable",
+      "type": "font",
+      "path": "fonts/EBGaramond-Variable.ttf",
+      "files": [
+        "fonts/EBGaramond-Variable.ttf"
+      ],
+      "size_bytes": 851176,
+      "size_mb": 0.81,
+      "source": "https://github.com/google/fonts/tree/main/ofl/ebgaramond",
+      "licence": "SIL Open Font License 1.1",
+      "author": "The EB Garamond Project Authors (Georg Duffner, Octavio Pardo)",
+      "made_by": "Google Fonts (google/fonts repo)",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/fonts/IMFellEnglish-Italic.ttf",
+      "name": "IMFellEnglish-Italic",
+      "type": "font",
+      "path": "fonts/IMFellEnglish-Italic.ttf",
+      "files": [
+        "fonts/IMFellEnglish-Italic.ttf"
+      ],
+      "size_bytes": 202368,
+      "size_mb": 0.19,
+      "source": "https://github.com/google/fonts/tree/main/ofl/imfellenglish",
+      "licence": "SIL Open Font License 1.1",
+      "author": "Igino Marini",
+      "made_by": "Google Fonts (google/fonts repo)",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/fonts/IMFellEnglish-Regular.ttf",
+      "name": "IMFellEnglish-Regular",
+      "type": "font",
+      "path": "fonts/IMFellEnglish-Regular.ttf",
+      "files": [
+        "fonts/IMFellEnglish-Regular.ttf"
+      ],
+      "size_bytes": 194992,
+      "size_mb": 0.19,
+      "source": "https://github.com/google/fonts/tree/main/ofl/imfellenglish",
+      "licence": "SIL Open Font License 1.1",
+      "author": "Igino Marini",
+      "made_by": "Google Fonts (google/fonts repo)",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/hdri/fireplace_1k.hdr",
+      "name": "fireplace_1k",
+      "type": "HDRI",
+      "path": "hdri/fireplace_1k.hdr",
+      "files": [
+        "hdri/fireplace_1k.hdr"
+      ],
+      "size_bytes": 1529229,
+      "size_mb": 1.46,
+      "source": "https://polyhaven.com/a/fireplace",
+      "licence": "CC0-1.0",
+      "author": "Poly Haven (see source page)",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/book_1_rain_poems.glb",
+      "name": "book_1_rain_poems",
+      "type": "model",
+      "path": "props/book_1_rain_poems.glb",
+      "files": [
+        "props/book_1_rain_poems.glb"
+      ],
+      "size_bytes": 103240,
+      "size_mb": 0.1,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/book_2_tide_and_teacup.glb",
+      "name": "book_2_tide_and_teacup",
+      "type": "model",
+      "path": "props/book_2_tide_and_teacup.glb",
+      "files": [
+        "props/book_2_tide_and_teacup.glb"
+      ],
+      "size_bytes": 98508,
+      "size_mb": 0.09,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/book_3_lamp_for_every_window.glb",
+      "name": "book_3_lamp_for_every_window",
+      "type": "model",
+      "path": "props/book_3_lamp_for_every_window.glb",
+      "files": [
+        "props/book_3_lamp_for_every_window.glb"
+      ],
+      "size_bytes": 105728,
+      "size_mb": 0.1,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/book_4_recipes_wet_week.glb",
+      "name": "book_4_recipes_wet_week",
+      "type": "model",
+      "path": "props/book_4_recipes_wet_week.glb",
+      "files": [
+        "props/book_4_recipes_wet_week.glb"
+      ],
+      "size_bytes": 110832,
+      "size_mb": 0.11,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/book_5_history_of_wrenhaven.glb",
+      "name": "book_5_history_of_wrenhaven",
+      "type": "model",
+      "path": "props/book_5_history_of_wrenhaven.glb",
+      "files": [
+        "props/book_5_history_of_wrenhaven.glb"
+      ],
+      "size_bytes": 107172,
+      "size_mb": 0.1,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/book_stack.glb",
+      "name": "book_stack",
+      "type": "model",
+      "path": "props/book_stack.glb",
+      "files": [
+        "props/book_stack.glb"
+      ],
+      "size_bytes": 529132,
+      "size_mb": 0.5,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/candle_pillar.glb",
+      "name": "candle_pillar",
+      "type": "model",
+      "path": "props/candle_pillar.glb",
+      "files": [
+        "props/candle_pillar.glb"
+      ],
+      "size_bytes": 15636,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/candle_stub_melted_1.glb",
+      "name": "candle_stub_melted_1",
+      "type": "model",
+      "path": "props/candle_stub_melted_1.glb",
+      "files": [
+        "props/candle_stub_melted_1.glb"
+      ],
+      "size_bytes": 62716,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/candle_stub_melted_2.glb",
+      "name": "candle_stub_melted_2",
+      "type": "model",
+      "path": "props/candle_stub_melted_2.glb",
+      "files": [
+        "props/candle_stub_melted_2.glb"
+      ],
+      "size_bytes": 62712,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/candle_stub_melted_3.glb",
+      "name": "candle_stub_melted_3",
+      "type": "model",
+      "path": "props/candle_stub_melted_3.glb",
+      "files": [
+        "props/candle_stub_melted_3.glb"
+      ],
+      "size_bytes": 62716,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/candle_taper.glb",
+      "name": "candle_taper",
+      "type": "model",
+      "path": "props/candle_taper.glb",
+      "files": [
+        "props/candle_taper.glb"
+      ],
+      "size_bytes": 14968,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/carafe_and_glass.glb",
+      "name": "carafe_and_glass",
+      "type": "model",
+      "path": "props/carafe_and_glass.glb",
+      "files": [
+        "props/carafe_and_glass.glb"
+      ],
+      "size_bytes": 73604,
+      "size_mb": 0.07,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/chamberstick_brass.glb",
+      "name": "chamberstick_brass",
+      "type": "model",
+      "path": "props/chamberstick_brass.glb",
+      "files": [
+        "props/chamberstick_brass.glb"
+      ],
+      "size_bytes": 71420,
+      "size_mb": 0.07,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/cocoa_mug.glb",
+      "name": "cocoa_mug",
+      "type": "model",
+      "path": "props/cocoa_mug.glb",
+      "files": [
+        "props/cocoa_mug.glb"
+      ],
+      "size_bytes": 47904,
+      "size_mb": 0.05,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/coffee_grinder.glb",
+      "name": "coffee_grinder",
+      "type": "model",
+      "path": "props/coffee_grinder.glb",
+      "files": [
+        "props/coffee_grinder.glb"
+      ],
+      "size_bytes": 62328,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/hairpin_elenwe.glb",
+      "name": "hairpin_elenwe",
+      "type": "model",
+      "path": "props/hairpin_elenwe.glb",
+      "files": [
+        "props/hairpin_elenwe.glb"
+      ],
+      "size_bytes": 58680,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/inkwell_quill.glb",
+      "name": "inkwell_quill",
+      "type": "model",
+      "path": "props/inkwell_quill.glb",
+      "files": [
+        "props/inkwell_quill.glb"
+      ],
+      "size_bytes": 50432,
+      "size_mb": 0.05,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/jar_of_violets.glb",
+      "name": "jar_of_violets",
+      "type": "model",
+      "path": "props/jar_of_violets.glb",
+      "files": [
+        "props/jar_of_violets.glb"
+      ],
+      "size_bytes": 256700,
+      "size_mb": 0.24,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/journal_ink_stained.glb",
+      "name": "journal_ink_stained",
+      "type": "model",
+      "path": "props/journal_ink_stained.glb",
+      "files": [
+        "props/journal_ink_stained.glb"
+      ],
+      "size_bytes": 95676,
+      "size_mb": 0.09,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/kettle_copper.glb",
+      "name": "kettle_copper",
+      "type": "model",
+      "path": "props/kettle_copper.glb",
+      "files": [
+        "props/kettle_copper.glb"
+      ],
+      "size_bytes": 77732,
+      "size_mb": 0.07,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/letter_half_finished.glb",
+      "name": "letter_half_finished",
+      "type": "model",
+      "path": "props/letter_half_finished.glb",
+      "files": [
+        "props/letter_half_finished.glb"
+      ],
+      "size_bytes": 240576,
+      "size_mb": 0.23,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/matchbox.glb",
+      "name": "matchbox",
+      "type": "model",
+      "path": "props/matchbox.glb",
+      "files": [
+        "props/matchbox.glb"
+      ],
+      "size_bytes": 72376,
+      "size_mb": 0.07,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/pillow.glb",
+      "name": "pillow",
+      "type": "model",
+      "path": "props/pillow.glb",
+      "files": [
+        "props/pillow.glb"
+      ],
+      "size_bytes": 236480,
+      "size_mb": 0.23,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/pipe_briar.glb",
+      "name": "pipe_briar",
+      "type": "model",
+      "path": "props/pipe_briar.glb",
+      "files": [
+        "props/pipe_briar.glb"
+      ],
+      "size_bytes": 49888,
+      "size_mb": 0.05,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/pipe_rack.glb",
+      "name": "pipe_rack",
+      "type": "model",
+      "path": "props/pipe_rack.glb",
+      "files": [
+        "props/pipe_rack.glb"
+      ],
+      "size_bytes": 136704,
+      "size_mb": 0.13,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/preview.jpg",
+      "name": "preview",
+      "type": "preview",
+      "path": "props/preview.jpg",
+      "files": [
+        "props/preview.jpg"
+      ],
+      "size_bytes": 193182,
+      "size_mb": 0.18,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/preview_round2.jpg",
+      "name": "preview_round2",
+      "type": "preview",
+      "path": "props/preview_round2.jpg",
+      "files": [
+        "props/preview_round2.jpg"
+      ],
+      "size_bytes": 100558,
+      "size_mb": 0.1,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/teacup_on_floor.glb",
+      "name": "teacup_on_floor",
+      "type": "model",
+      "path": "props/teacup_on_floor.glb",
+      "files": [
+        "props/teacup_on_floor.glb"
+      ],
+      "size_bytes": 67464,
+      "size_mb": 0.06,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/teacup_saucer.glb",
+      "name": "teacup_saucer",
+      "type": "model",
+      "path": "props/teacup_saucer.glb",
+      "files": [
+        "props/teacup_saucer.glb"
+      ],
+      "size_bytes": 107684,
+      "size_mb": 0.1,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/teapot.glb",
+      "name": "teapot",
+      "type": "model",
+      "path": "props/teapot.glb",
+      "files": [
+        "props/teapot.glb"
+      ],
+      "size_bytes": 96832,
+      "size_mb": 0.09,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/tobacco_tin.glb",
+      "name": "tobacco_tin",
+      "type": "model",
+      "path": "props/tobacco_tin.glb",
+      "files": [
+        "props/tobacco_tin.glb"
+      ],
+      "size_bytes": 78096,
+      "size_mb": 0.07,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/brass_barn_lamp.glb",
+      "name": "brass_barn_lamp",
+      "type": "model",
+      "path": "props/found/brass_barn_lamp.glb",
+      "files": [
+        "props/found/brass_barn_lamp.glb"
+      ],
+      "size_bytes": 842024,
+      "size_mb": 0.8,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnisotropyBarnLamp",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Copyright 2023 Wayfair, LLC, 2023): Everything",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/chess_set.glb",
+      "name": "chess_set",
+      "type": "model",
+      "path": "props/found/chess_set.glb",
+      "files": [
+        "props/found/chess_set.glb"
+      ],
+      "size_bytes": 16651824,
+      "size_mb": 15.88,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame",
+      "licence": "CC-BY-4.0",
+      "author": "MaterialX Project (ASWF, 2020): Original model; Ed Mackey (Ed Mackey, 2022): Conversion to glTF",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/damask_armchair.glb",
+      "name": "damask_armchair",
+      "type": "model",
+      "path": "props/found/damask_armchair.glb",
+      "files": [
+        "props/found/damask_armchair.glb"
+      ],
+      "size_bytes": 886936,
+      "size_mb": 0.85,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Wayfair, 2021): Models and Textures",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/glass_vase_flowers.glb",
+      "name": "glass_vase_flowers",
+      "type": "model",
+      "path": "props/found/glass_vase_flowers.glb",
+      "files": [
+        "props/found/glass_vase_flowers.glb"
+      ],
+      "size_bytes": 1431036,
+      "size_mb": 1.36,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassVaseFlowers",
+      "licence": "CC0-1.0",
+      "author": "Eric Chadwick (Public, 2023): Glass vase; Rico Cilliers (Public, 2023): Flowers",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/hurricane_candle_holder.glb",
+      "name": "hurricane_candle_holder",
+      "type": "model",
+      "path": "props/found/hurricane_candle_holder.glb",
+      "files": [
+        "props/found/hurricane_candle_holder.glb"
+      ],
+      "size_bytes": 254452,
+      "size_mb": 0.24,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassHurricaneCandleHolder",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Wayfair, LLC, 2021): Model and textures",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/lantern_hanging.glb",
+      "name": "lantern_hanging",
+      "type": "model",
+      "path": "props/found/lantern_hanging.glb",
+      "files": [
+        "props/found/lantern_hanging.glb"
+      ],
+      "size_bytes": 1730520,
+      "size_mb": 1.65,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern",
+      "licence": "CC0-1.0",
+      "author": "sbtron (Microsoft, 2017): Initial version; Frank Galligan (Frank Galligan, 2018): Draco compression",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/pot_of_coals.glb",
+      "name": "pot_of_coals",
+      "type": "model",
+      "path": "props/found/pot_of_coals.glb",
+      "files": [
+        "props/found/pot_of_coals.glb"
+      ],
+      "size_bytes": 2609888,
+      "size_mb": 2.49,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/PotOfCoals",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Darmstadt Graphics Group GmbH, 2023): Model and textures",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/preview.jpg",
+      "name": "preview",
+      "type": "preview",
+      "path": "props/found/preview.jpg",
+      "files": [
+        "props/found/preview.jpg"
+      ],
+      "size_bytes": 174020,
+      "size_mb": 0.17,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_props.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/silk_floor_pouf.glb",
+      "name": "silk_floor_pouf",
+      "type": "model",
+      "path": "props/found/silk_floor_pouf.glb",
+      "files": [
+        "props/found/silk_floor_pouf.glb"
+      ],
+      "size_bytes": 2760868,
+      "size_mb": 2.63,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SpecularSilkPouf",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Copyright 2023 Wayfair, LLC, 2023): Everything",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/stained_glass_lamp.glb",
+      "name": "stained_glass_lamp",
+      "type": "model",
+      "path": "props/found/stained_glass_lamp.glb",
+      "files": [
+        "props/found/stained_glass_lamp.glb"
+      ],
+      "size_bytes": 5666232,
+      "size_mb": 5.4,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/StainedGlassLamp",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Wayfair, 2021): Everything",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/teacup_polyhaven.glb",
+      "name": "teacup_polyhaven",
+      "type": "model",
+      "path": "props/found/teacup_polyhaven.glb",
+      "files": [
+        "props/found/teacup_polyhaven.glb"
+      ],
+      "size_bytes": 4475036,
+      "size_mb": 4.27,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup",
+      "licence": "CC0-1.0",
+      "author": "Polyhaven.com, and Eric Chadwick (Public domain, 2023): Models and Textures",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/velvet_sofa.glb",
+      "name": "velvet_sofa",
+      "type": "model",
+      "path": "props/found/velvet_sofa.glb",
+      "files": [
+        "props/found/velvet_sofa.glb"
+      ],
+      "size_bytes": 687200,
+      "size_mb": 0.66,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa",
+      "licence": "CC-BY-4.0",
+      "author": "Eric Chadwick (Wayfair, LLC, 2021): Everything",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/found/wood_leather_sofa.glb",
+      "name": "wood_leather_sofa",
+      "type": "model",
+      "path": "props/found/wood_leather_sofa.glb",
+      "files": [
+        "props/found/wood_leather_sofa.glb"
+      ],
+      "size_bytes": 8026288,
+      "size_mb": 7.65,
+      "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenWoodLeatherSofa",
+      "licence": "CC-BY-4.0 + CC0-1.0",
+      "author": "Eric Chadwick (Darmstadt Graphics Group GmbH, 2024): Improvements; Fran Calvente (Public domain, 2021): Original asset",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/armchair_01.glb",
+      "name": "armchair_01",
+      "type": "model",
+      "path": "props/polyhaven/armchair_01.glb",
+      "files": [
+        "props/polyhaven/armchair_01.glb"
+      ],
+      "size_bytes": 768216,
+      "size_mb": 0.73,
+      "source": "https://polyhaven.com/a/ArmChair_01",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/book_encyclopedia_set_01.glb",
+      "name": "book_encyclopedia_set_01",
+      "type": "model",
+      "path": "props/polyhaven/book_encyclopedia_set_01.glb",
+      "files": [
+        "props/polyhaven/book_encyclopedia_set_01.glb"
+      ],
+      "size_bytes": 3223412,
+      "size_mb": 3.07,
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "licence": "CC0-1.0",
+      "author": "John Malcolm",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/brass_candleholders.glb",
+      "name": "brass_candleholders",
+      "type": "model",
+      "path": "props/polyhaven/brass_candleholders.glb",
+      "files": [
+        "props/polyhaven/brass_candleholders.glb"
+      ],
+      "size_bytes": 9496112,
+      "size_mb": 9.06,
+      "source": "https://polyhaven.com/a/brass_candleholders",
+      "licence": "CC0-1.0",
+      "author": "Tina",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/chandelier_03.glb",
+      "name": "chandelier_03",
+      "type": "model",
+      "path": "props/polyhaven/chandelier_03.glb",
+      "files": [
+        "props/polyhaven/chandelier_03.glb"
+      ],
+      "size_bytes": 1362148,
+      "size_mb": 1.3,
+      "source": "https://polyhaven.com/a/Chandelier_03",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/classicnightstand_01.glb",
+      "name": "classicnightstand_01",
+      "type": "model",
+      "path": "props/polyhaven/classicnightstand_01.glb",
+      "files": [
+        "props/polyhaven/classicnightstand_01.glb"
+      ],
+      "size_bytes": 443976,
+      "size_mb": 0.42,
+      "source": "https://polyhaven.com/a/ClassicNightstand_01",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/fancy_picture_frame_01.glb",
+      "name": "fancy_picture_frame_01",
+      "type": "model",
+      "path": "props/polyhaven/fancy_picture_frame_01.glb",
+      "files": [
+        "props/polyhaven/fancy_picture_frame_01.glb"
+      ],
+      "size_bytes": 739640,
+      "size_mb": 0.71,
+      "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/fern_02.glb",
+      "name": "fern_02",
+      "type": "model",
+      "path": "props/polyhaven/fern_02.glb",
+      "files": [
+        "props/polyhaven/fern_02.glb"
+      ],
+      "size_bytes": 1143468,
+      "size_mb": 1.09,
+      "source": "https://polyhaven.com/a/fern_02",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/gothicbed_01.glb",
+      "name": "gothicbed_01",
+      "type": "model",
+      "path": "props/polyhaven/gothicbed_01.glb",
+      "files": [
+        "props/polyhaven/gothicbed_01.glb"
+      ],
+      "size_bytes": 1154280,
+      "size_mb": 1.1,
+      "source": "https://polyhaven.com/a/GothicBed_01",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/gothiccabinet_01.glb",
+      "name": "gothiccabinet_01",
+      "type": "model",
+      "path": "props/polyhaven/gothiccabinet_01.glb",
+      "files": [
+        "props/polyhaven/gothiccabinet_01.glb"
+      ],
+      "size_bytes": 1011664,
+      "size_mb": 0.96,
+      "source": "https://polyhaven.com/a/GothicCabinet_01",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/gothiccommode_01.glb",
+      "name": "gothiccommode_01",
+      "type": "model",
+      "path": "props/polyhaven/gothiccommode_01.glb",
+      "files": [
+        "props/polyhaven/gothiccommode_01.glb"
+      ],
+      "size_bytes": 601260,
+      "size_mb": 0.57,
+      "source": "https://polyhaven.com/a/GothicCommode_01",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/jug_01.glb",
+      "name": "jug_01",
+      "type": "model",
+      "path": "props/polyhaven/jug_01.glb",
+      "files": [
+        "props/polyhaven/jug_01.glb"
+      ],
+      "size_bytes": 1226836,
+      "size_mb": 1.17,
+      "source": "https://polyhaven.com/a/jug_01",
+      "licence": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/lambis_shell.glb",
+      "name": "lambis_shell",
+      "type": "model",
+      "path": "props/polyhaven/lambis_shell.glb",
+      "files": [
+        "props/polyhaven/lambis_shell.glb"
+      ],
+      "size_bytes": 2247632,
+      "size_mb": 2.14,
+      "source": "https://polyhaven.com/a/lambis_shell",
+      "licence": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/lantern_01.glb",
+      "name": "lantern_01",
+      "type": "model",
+      "path": "props/polyhaven/lantern_01.glb",
+      "files": [
+        "props/polyhaven/lantern_01.glb"
+      ],
+      "size_bytes": 1418328,
+      "size_mb": 1.35,
+      "source": "https://polyhaven.com/a/Lantern_01",
+      "licence": "CC0-1.0",
+      "author": "Rajil Jose Macatangay",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/ornate_mirror_01.glb",
+      "name": "ornate_mirror_01",
+      "type": "model",
+      "path": "props/polyhaven/ornate_mirror_01.glb",
+      "files": [
+        "props/polyhaven/ornate_mirror_01.glb"
+      ],
+      "size_bytes": 676292,
+      "size_mb": 0.64,
+      "source": "https://polyhaven.com/a/ornate_mirror_01",
+      "licence": "CC0-1.0",
+      "author": "James Ray Cock",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/ottoman_01.glb",
+      "name": "ottoman_01",
+      "type": "model",
+      "path": "props/polyhaven/ottoman_01.glb",
+      "files": [
+        "props/polyhaven/ottoman_01.glb"
+      ],
+      "size_bytes": 651192,
+      "size_mb": 0.62,
+      "source": "https://polyhaven.com/a/Ottoman_01",
+      "licence": "CC0-1.0",
+      "author": "Caspian Fortune",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/painted_wooden_cabinet.glb",
+      "name": "painted_wooden_cabinet",
+      "type": "model",
+      "path": "props/polyhaven/painted_wooden_cabinet.glb",
+      "files": [
+        "props/polyhaven/painted_wooden_cabinet.glb"
+      ],
+      "size_bytes": 1857648,
+      "size_mb": 1.77,
+      "source": "https://polyhaven.com/a/painted_wooden_cabinet",
+      "licence": "CC0-1.0",
+      "author": "Kirill Sannikov",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/planter_pot_clay.glb",
+      "name": "planter_pot_clay",
+      "type": "model",
+      "path": "props/polyhaven/planter_pot_clay.glb",
+      "files": [
+        "props/polyhaven/planter_pot_clay.glb"
+      ],
+      "size_bytes": 1796112,
+      "size_mb": 1.71,
+      "source": "https://polyhaven.com/a/planter_pot_clay",
+      "licence": "CC0-1.0",
+      "author": "Amal Kumar",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/postcard_set_01.glb",
+      "name": "postcard_set_01",
+      "type": "model",
+      "path": "props/polyhaven/postcard_set_01.glb",
+      "files": [
+        "props/polyhaven/postcard_set_01.glb"
+      ],
+      "size_bytes": 448496,
+      "size_mb": 0.43,
+      "source": "https://polyhaven.com/a/postcard_set_01",
+      "licence": "CC0-1.0",
+      "author": "James Ray Cock, Jurita Burger",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/preview.jpg",
+      "name": "preview",
+      "type": "preview",
+      "path": "props/polyhaven/preview.jpg",
+      "files": [
+        "props/polyhaven/preview.jpg"
+      ],
+      "size_bytes": 414166,
+      "size_mb": 0.39,
+      "source": "https://polyhaven.com/models",
+      "licence": "CC0-1.0",
+      "author": "Poly Haven artists (Kirill Sannikov, Ulan Cabanilla, James Ray Cock, Jorge Camacho and others)",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/rockingchair_01.glb",
+      "name": "rockingchair_01",
+      "type": "model",
+      "path": "props/polyhaven/rockingchair_01.glb",
+      "files": [
+        "props/polyhaven/rockingchair_01.glb"
+      ],
+      "size_bytes": 803816,
+      "size_mb": 0.77,
+      "source": "https://polyhaven.com/a/Rockingchair_01",
+      "licence": "CC0-1.0",
+      "author": "Jorge Camacho",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/round_spectacles.glb",
+      "name": "round_spectacles",
+      "type": "model",
+      "path": "props/polyhaven/round_spectacles.glb",
+      "files": [
+        "props/polyhaven/round_spectacles.glb"
+      ],
+      "size_bytes": 2004320,
+      "size_mb": 1.91,
+      "source": "https://polyhaven.com/a/round_spectacles",
+      "licence": "CC0-1.0",
+      "author": "Sean Buckley",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/seadogs_compass.glb",
+      "name": "seadogs_compass",
+      "type": "model",
+      "path": "props/polyhaven/seadogs_compass.glb",
+      "files": [
+        "props/polyhaven/seadogs_compass.glb"
+      ],
+      "size_bytes": 2693076,
+      "size_mb": 2.57,
+      "source": "https://polyhaven.com/a/seadogs_compass",
+      "licence": "CC0-1.0",
+      "author": "Benny Weimer",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/tea_set_01.glb",
+      "name": "tea_set_01",
+      "type": "model",
+      "path": "props/polyhaven/tea_set_01.glb",
+      "files": [
+        "props/polyhaven/tea_set_01.glb"
+      ],
+      "size_bytes": 2183484,
+      "size_mb": 2.08,
+      "source": "https://polyhaven.com/a/tea_set_01",
+      "licence": "CC0-1.0",
+      "author": "James Ray Cock, Jurita Burger, Rico Cilliers",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/vignette_bedroom.jpg",
+      "name": "vignette_bedroom",
+      "type": "preview",
+      "path": "props/polyhaven/vignette_bedroom.jpg",
+      "files": [
+        "props/polyhaven/vignette_bedroom.jpg"
+      ],
+      "size_bytes": 457202,
+      "size_mb": 0.44,
+      "source": "https://polyhaven.com/models",
+      "licence": "CC0-1.0",
+      "author": "Poly Haven artists (Kirill Sannikov, Ulan Cabanilla, James Ray Cock, Jorge Camacho and others)",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/vignette_library.jpg",
+      "name": "vignette_library",
+      "type": "preview",
+      "path": "props/polyhaven/vignette_library.jpg",
+      "files": [
+        "props/polyhaven/vignette_library.jpg"
+      ],
+      "size_bytes": 435786,
+      "size_mb": 0.42,
+      "source": "https://polyhaven.com/models",
+      "licence": "CC0-1.0",
+      "author": "Poly Haven artists (Kirill Sannikov, Ulan Cabanilla, James Ray Cock, Jorge Camacho and others)",
+      "made_by": "",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/vintage_day_bed.glb",
+      "name": "vintage_day_bed",
+      "type": "model",
+      "path": "props/polyhaven/vintage_day_bed.glb",
+      "files": [
+        "props/polyhaven/vintage_day_bed.glb"
+      ],
+      "size_bytes": 2424744,
+      "size_mb": 2.31,
+      "source": "https://polyhaven.com/a/vintage_day_bed",
+      "licence": "CC0-1.0",
+      "author": "Aron Łyczek",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/vintage_oil_lamp.glb",
+      "name": "vintage_oil_lamp",
+      "type": "model",
+      "path": "props/polyhaven/vintage_oil_lamp.glb",
+      "files": [
+        "props/polyhaven/vintage_oil_lamp.glb"
+      ],
+      "size_bytes": 2066736,
+      "size_mb": 1.97,
+      "source": "https://polyhaven.com/a/vintage_oil_lamp",
+      "licence": "CC0-1.0",
+      "author": "Monsta3D",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/vintage_pocket_watch.glb",
+      "name": "vintage_pocket_watch",
+      "type": "model",
+      "path": "props/polyhaven/vintage_pocket_watch.glb",
+      "files": [
+        "props/polyhaven/vintage_pocket_watch.glb"
+      ],
+      "size_bytes": 1982172,
+      "size_mb": 1.89,
+      "source": "https://polyhaven.com/a/vintage_pocket_watch",
+      "licence": "CC0-1.0",
+      "author": "Tal Swicegood",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/vintage_suitcase.glb",
+      "name": "vintage_suitcase",
+      "type": "model",
+      "path": "props/polyhaven/vintage_suitcase.glb",
+      "files": [
+        "props/polyhaven/vintage_suitcase.glb"
+      ],
+      "size_bytes": 4076888,
+      "size_mb": 3.89,
+      "source": "https://polyhaven.com/a/vintage_suitcase",
+      "licence": "CC0-1.0",
+      "author": "Maximilian Schuster",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/wicker_basket_01.glb",
+      "name": "wicker_basket_01",
+      "type": "model",
+      "path": "props/polyhaven/wicker_basket_01.glb",
+      "files": [
+        "props/polyhaven/wicker_basket_01.glb"
+      ],
+      "size_bytes": 2729116,
+      "size_mb": 2.6,
+      "source": "https://polyhaven.com/a/wicker_basket_01",
+      "licence": "CC0-1.0",
+      "author": "Kuutti Siitonen",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/wooden_bookshelf_worn.glb",
+      "name": "wooden_bookshelf_worn",
+      "type": "model",
+      "path": "props/polyhaven/wooden_bookshelf_worn.glb",
+      "files": [
+        "props/polyhaven/wooden_bookshelf_worn.glb"
+      ],
+      "size_bytes": 2776140,
+      "size_mb": 2.65,
+      "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+      "licence": "CC0-1.0",
+      "author": "Ulan Cabanilla",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/props/polyhaven/wooden_candlestick.glb",
+      "name": "wooden_candlestick",
+      "type": "model",
+      "path": "props/polyhaven/wooden_candlestick.glb",
+      "files": [
+        "props/polyhaven/wooden_candlestick.glb"
+      ],
+      "size_bytes": 8428020,
+      "size_mb": 8.04,
+      "source": "https://polyhaven.com/a/wooden_candlestick",
+      "licence": "CC0-1.0",
+      "author": "Josh Dean",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), packed by scripts/polyhaven/to_glb.mjs",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_aperi_open.png",
+      "name": "rune_aperi_open",
+      "type": "image",
+      "path": "runes/rune_aperi_open.png",
+      "files": [
+        "runes/rune_aperi_open.png",
+        "runes/rune_aperi_open.svg"
+      ],
+      "size_bytes": 34321,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_calor_warm.png",
+      "name": "rune_calor_warm",
+      "type": "image",
+      "path": "runes/rune_calor_warm.png",
+      "files": [
+        "runes/rune_calor_warm.png",
+        "runes/rune_calor_warm.svg"
+      ],
+      "size_bytes": 35229,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_figura_shape.png",
+      "name": "rune_figura_shape",
+      "type": "image",
+      "path": "runes/rune_figura_shape.png",
+      "files": [
+        "runes/rune_figura_shape.png",
+        "runes/rune_figura_shape.svg"
+      ],
+      "size_bytes": 38233,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_florere_bloom.png",
+      "name": "rune_florere_bloom",
+      "type": "image",
+      "path": "runes/rune_florere_bloom.png",
+      "files": [
+        "runes/rune_florere_bloom.png",
+        "runes/rune_florere_bloom.svg"
+      ],
+      "size_bytes": 37240,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_founders_rune.png",
+      "name": "rune_founders_rune",
+      "type": "image",
+      "path": "runes/rune_founders_rune.png",
+      "files": [
+        "runes/rune_founders_rune.png",
+        "runes/rune_founders_rune.svg"
+      ],
+      "size_bytes": 40778,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_leaf_rune_herbology.png",
+      "name": "rune_leaf_rune_herbology",
+      "type": "image",
+      "path": "runes/rune_leaf_rune_herbology.png",
+      "files": [
+        "runes/rune_leaf_rune_herbology.png",
+        "runes/rune_leaf_rune_herbology.svg"
+      ],
+      "size_bytes": 39702,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_luma_light.png",
+      "name": "rune_luma_light",
+      "type": "image",
+      "path": "runes/rune_luma_light.png",
+      "files": [
+        "runes/rune_luma_light.png",
+        "runes/rune_luma_light.svg"
+      ],
+      "size_bytes": 35042,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_lux_follow.png",
+      "name": "rune_lux_follow",
+      "type": "image",
+      "path": "runes/rune_lux_follow.png",
+      "files": [
+        "runes/rune_lux_follow.png",
+        "runes/rune_lux_follow.svg"
+      ],
+      "size_bytes": 36128,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_nix_snow.png",
+      "name": "rune_nix_snow",
+      "type": "image",
+      "path": "runes/rune_nix_snow.png",
+      "files": [
+        "runes/rune_nix_snow.png",
+        "runes/rune_nix_snow.svg"
+      ],
+      "size_bytes": 35375,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_nubes_cloud.png",
+      "name": "rune_nubes_cloud",
+      "type": "image",
+      "path": "runes/rune_nubes_cloud.png",
+      "files": [
+        "runes/rune_nubes_cloud.png",
+        "runes/rune_nubes_cloud.svg"
+      ],
+      "size_bytes": 36034,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_pluvia_rain.png",
+      "name": "rune_pluvia_rain",
+      "type": "image",
+      "path": "runes/rune_pluvia_rain.png",
+      "files": [
+        "runes/rune_pluvia_rain.png",
+        "runes/rune_pluvia_rain.svg"
+      ],
+      "size_bytes": 36279,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_renovare_restore.png",
+      "name": "rune_renovare_restore",
+      "type": "image",
+      "path": "runes/rune_renovare_restore.png",
+      "files": [
+        "runes/rune_renovare_restore.png",
+        "runes/rune_renovare_restore.svg"
+      ],
+      "size_bytes": 37159,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_rosea_pink.png",
+      "name": "rune_rosea_pink",
+      "type": "image",
+      "path": "runes/rune_rosea_pink.png",
+      "files": [
+        "runes/rune_rosea_pink.png",
+        "runes/rune_rosea_pink.svg"
+      ],
+      "size_bytes": 39210,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_sarcire_mend.png",
+      "name": "rune_sarcire_mend",
+      "type": "image",
+      "path": "runes/rune_sarcire_mend.png",
+      "files": [
+        "runes/rune_sarcire_mend.png",
+        "runes/rune_sarcire_mend.svg"
+      ],
+      "size_bytes": 32616,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_spring_rune_baths.png",
+      "name": "rune_spring_rune_baths",
+      "type": "image",
+      "path": "runes/rune_spring_rune_baths.png",
+      "files": [
+        "runes/rune_spring_rune_baths.png",
+        "runes/rune_spring_rune_baths.svg"
+      ],
+      "size_bytes": 38900,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_star_rune_observatory.png",
+      "name": "rune_star_rune_observatory",
+      "type": "image",
+      "path": "runes/rune_star_rune_observatory.png",
+      "files": [
+        "runes/rune_star_rune_observatory.png",
+        "runes/rune_star_rune_observatory.svg"
+      ],
+      "size_bytes": 37187,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/rune_veni_fetch.png",
+      "name": "rune_veni_fetch",
+      "type": "image",
+      "path": "runes/rune_veni_fetch.png",
+      "files": [
+        "runes/rune_veni_fetch.png",
+        "runes/rune_veni_fetch.svg"
+      ],
+      "size_bytes": 34732,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/runes/wren_sigil.png",
+      "name": "wren_sigil",
+      "type": "image",
+      "path": "runes/wren_sigil.png",
+      "files": [
+        "runes/wren_sigil.png",
+        "runes/wren_sigil.svg"
+      ],
+      "size_bytes": 44251,
+      "size_mb": 0.04,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/tarot/suit_cups_teacup.png",
+      "name": "suit_cups_teacup",
+      "type": "image",
+      "path": "tarot/suit_cups_teacup.png",
+      "files": [
+        "tarot/suit_cups_teacup.png",
+        "tarot/suit_cups_teacup.svg"
+      ],
+      "size_bytes": 4759,
+      "size_mb": 0.0,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/tarot/suit_pentacles_seaglass.png",
+      "name": "suit_pentacles_seaglass",
+      "type": "image",
+      "path": "tarot/suit_pentacles_seaglass.png",
+      "files": [
+        "tarot/suit_pentacles_seaglass.png",
+        "tarot/suit_pentacles_seaglass.svg"
+      ],
+      "size_bytes": 5581,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/tarot/suit_swords_quill.png",
+      "name": "suit_swords_quill",
+      "type": "image",
+      "path": "tarot/suit_swords_quill.png",
+      "files": [
+        "tarot/suit_swords_quill.png",
+        "tarot/suit_swords_quill.svg"
+      ],
+      "size_bytes": 5919,
+      "size_mb": 0.01,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/tarot/suit_wands_candle.png",
+      "name": "suit_wands_candle",
+      "type": "image",
+      "path": "tarot/suit_wands_candle.png",
+      "files": [
+        "tarot/suit_wands_candle.png",
+        "tarot/suit_wands_candle.svg"
+      ],
+      "size_bytes": 3407,
+      "size_mb": 0.0,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/tarot/tarot_card_frame_600x1000.png",
+      "name": "tarot_card_frame_600x1000",
+      "type": "image",
+      "path": "tarot/tarot_card_frame_600x1000.png",
+      "files": [
+        "tarot/tarot_card_frame_600x1000.png",
+        "tarot/tarot_card_frame_600x1000.svg"
+      ],
+      "size_bytes": 35660,
+      "size_mb": 0.03,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_runes.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/textures/preview.jpg",
+      "name": "preview",
+      "type": "preview",
+      "path": "textures/preview.jpg",
+      "files": [
+        "textures/preview.jpg"
+      ],
+      "size_bytes": 447427,
+      "size_mb": 0.43,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/textures/preview_polyhaven.jpg",
+      "name": "preview_polyhaven",
+      "type": "preview",
+      "path": "textures/preview_polyhaven.jpg",
+      "files": [
+        "textures/preview_polyhaven.jpg"
+      ],
+      "size_bytes": 413455,
+      "size_mb": 0.39,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/textures/basalt_wall",
+      "name": "basalt_wall",
+      "type": "texture set",
+      "path": "textures/basalt_wall",
+      "files": [
+        "textures/basalt_wall/albedo.jpg",
+        "textures/basalt_wall/normal.jpg",
+        "textures/basalt_wall/rough.jpg"
+      ],
+      "size_bytes": 774115,
+      "size_mb": 0.74,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/book_pattern",
+      "name": "book_pattern",
+      "type": "texture set",
+      "path": "textures/book_pattern",
+      "files": [
+        "textures/book_pattern/albedo.jpg",
+        "textures/book_pattern/ao.jpg",
+        "textures/book_pattern/normal.jpg",
+        "textures/book_pattern/rough.jpg"
+      ],
+      "size_bytes": 1471271,
+      "size_mb": 1.4,
+      "source": "https://polyhaven.com/a/book_pattern",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/brass_aged",
+      "name": "brass_aged",
+      "type": "texture set",
+      "path": "textures/brass_aged",
+      "files": [
+        "textures/brass_aged/albedo.jpg",
+        "textures/brass_aged/normal.jpg",
+        "textures/brass_aged/rough.jpg"
+      ],
+      "size_bytes": 492606,
+      "size_mb": 0.47,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/brown_leather",
+      "name": "brown_leather",
+      "type": "texture set",
+      "path": "textures/brown_leather",
+      "files": [
+        "textures/brown_leather/albedo.jpg",
+        "textures/brown_leather/ao.jpg",
+        "textures/brown_leather/normal.jpg",
+        "textures/brown_leather/rough.jpg"
+      ],
+      "size_bytes": 2474089,
+      "size_mb": 2.36,
+      "source": "https://polyhaven.com/a/brown_leather",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/cast_iron",
+      "name": "cast_iron",
+      "type": "texture set",
+      "path": "textures/cast_iron",
+      "files": [
+        "textures/cast_iron/albedo.jpg",
+        "textures/cast_iron/normal.jpg",
+        "textures/cast_iron/rough.jpg"
+      ],
+      "size_bytes": 1046980,
+      "size_mb": 1.0,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/castle_wall_slates",
+      "name": "castle_wall_slates",
+      "type": "texture set",
+      "path": "textures/castle_wall_slates",
+      "files": [
+        "textures/castle_wall_slates/albedo.jpg",
+        "textures/castle_wall_slates/ao.jpg",
+        "textures/castle_wall_slates/normal.jpg",
+        "textures/castle_wall_slates/rough.jpg"
+      ],
+      "size_bytes": 2650515,
+      "size_mb": 2.53,
+      "source": "https://polyhaven.com/a/castle_wall_slates",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/castle_wall_varriation",
+      "name": "castle_wall_varriation",
+      "type": "texture set",
+      "path": "textures/castle_wall_varriation",
+      "files": [
+        "textures/castle_wall_varriation/albedo.jpg",
+        "textures/castle_wall_varriation/ao.jpg",
+        "textures/castle_wall_varriation/normal.jpg",
+        "textures/castle_wall_varriation/rough.jpg"
+      ],
+      "size_bytes": 2438614,
+      "size_mb": 2.33,
+      "source": "https://polyhaven.com/a/castle_wall_varriation",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/cedar_rafter",
+      "name": "cedar_rafter",
+      "type": "texture set",
+      "path": "textures/cedar_rafter",
+      "files": [
+        "textures/cedar_rafter/albedo.jpg",
+        "textures/cedar_rafter/normal.jpg",
+        "textures/cedar_rafter/rough.jpg"
+      ],
+      "size_bytes": 494166,
+      "size_mb": 0.47,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/clay_plaster",
+      "name": "clay_plaster",
+      "type": "texture set",
+      "path": "textures/clay_plaster",
+      "files": [
+        "textures/clay_plaster/albedo.jpg",
+        "textures/clay_plaster/ao.jpg",
+        "textures/clay_plaster/normal.jpg",
+        "textures/clay_plaster/rough.jpg"
+      ],
+      "size_bytes": 1832702,
+      "size_mb": 1.75,
+      "source": "https://polyhaven.com/a/clay_plaster",
+      "licence": "CC0-1.0",
+      "author": "Amal Kumar",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/copper_hammered",
+      "name": "copper_hammered",
+      "type": "texture set",
+      "path": "textures/copper_hammered",
+      "files": [
+        "textures/copper_hammered/albedo.jpg",
+        "textures/copper_hammered/normal.jpg",
+        "textures/copper_hammered/rough.jpg"
+      ],
+      "size_bytes": 633276,
+      "size_mb": 0.6,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/curly_teddy_natural",
+      "name": "curly_teddy_natural",
+      "type": "texture set",
+      "path": "textures/curly_teddy_natural",
+      "files": [
+        "textures/curly_teddy_natural/albedo.jpg",
+        "textures/curly_teddy_natural/ao.jpg",
+        "textures/curly_teddy_natural/normal.jpg",
+        "textures/curly_teddy_natural/rough.jpg"
+      ],
+      "size_bytes": 2665999,
+      "size_mb": 2.54,
+      "source": "https://polyhaven.com/a/curly_teddy_natural",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, colormass",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/dark_wood",
+      "name": "dark_wood",
+      "type": "texture set",
+      "path": "textures/dark_wood",
+      "files": [
+        "textures/dark_wood/albedo.jpg",
+        "textures/dark_wood/ao.jpg",
+        "textures/dark_wood/normal.jpg",
+        "textures/dark_wood/rough.jpg"
+      ],
+      "size_bytes": 2102800,
+      "size_mb": 2.01,
+      "source": "https://polyhaven.com/a/dark_wood",
+      "licence": "CC0-1.0",
+      "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/fir_floor",
+      "name": "fir_floor",
+      "type": "texture set",
+      "path": "textures/fir_floor",
+      "files": [
+        "textures/fir_floor/albedo.jpg",
+        "textures/fir_floor/normal.jpg",
+        "textures/fir_floor/rough.jpg"
+      ],
+      "size_bytes": 736370,
+      "size_mb": 0.7,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/flagstone_floor",
+      "name": "flagstone_floor",
+      "type": "texture set",
+      "path": "textures/flagstone_floor",
+      "files": [
+        "textures/flagstone_floor/albedo.jpg",
+        "textures/flagstone_floor/normal.jpg",
+        "textures/flagstone_floor/rough.jpg"
+      ],
+      "size_bytes": 508567,
+      "size_mb": 0.49,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/floral_jacquard",
+      "name": "floral_jacquard",
+      "type": "texture set",
+      "path": "textures/floral_jacquard",
+      "files": [
+        "textures/floral_jacquard/albedo.jpg",
+        "textures/floral_jacquard/ao.jpg",
+        "textures/floral_jacquard/normal.jpg",
+        "textures/floral_jacquard/rough.jpg"
+      ],
+      "size_bytes": 5292126,
+      "size_mb": 5.05,
+      "source": "https://polyhaven.com/a/floral_jacquard",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, colormass",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/fur_silver",
+      "name": "fur_silver",
+      "type": "texture set",
+      "path": "textures/fur_silver",
+      "files": [
+        "textures/fur_silver/albedo.jpg",
+        "textures/fur_silver/normal.jpg",
+        "textures/fur_silver/rough.jpg"
+      ],
+      "size_bytes": 960932,
+      "size_mb": 0.92,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/japanese_cedar_planks",
+      "name": "japanese_cedar_planks",
+      "type": "texture set",
+      "path": "textures/japanese_cedar_planks",
+      "files": [
+        "textures/japanese_cedar_planks/albedo.jpg",
+        "textures/japanese_cedar_planks/ao.jpg",
+        "textures/japanese_cedar_planks/normal.jpg",
+        "textures/japanese_cedar_planks/rough.jpg"
+      ],
+      "size_bytes": 2812819,
+      "size_mb": 2.68,
+      "source": "https://polyhaven.com/a/japanese_cedar_planks",
+      "licence": "CC0-1.0",
+      "author": "Charlotte Baglioni, Rico Cilliers",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/knitted_fleece",
+      "name": "knitted_fleece",
+      "type": "texture set",
+      "path": "textures/knitted_fleece",
+      "files": [
+        "textures/knitted_fleece/albedo.jpg",
+        "textures/knitted_fleece/ao.jpg",
+        "textures/knitted_fleece/normal.jpg",
+        "textures/knitted_fleece/rough.jpg"
+      ],
+      "size_bytes": 3803599,
+      "size_mb": 3.63,
+      "source": "https://polyhaven.com/a/knitted_fleece",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, colormass",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/lacquered_cherry_wood",
+      "name": "lacquered_cherry_wood",
+      "type": "texture set",
+      "path": "textures/lacquered_cherry_wood",
+      "files": [
+        "textures/lacquered_cherry_wood/albedo.jpg",
+        "textures/lacquered_cherry_wood/ao.jpg",
+        "textures/lacquered_cherry_wood/normal.jpg",
+        "textures/lacquered_cherry_wood/rough.jpg"
+      ],
+      "size_bytes": 1648074,
+      "size_mb": 1.57,
+      "source": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "licence": "CC0-1.0",
+      "author": "Jenelle van Heerden, Rico Cilliers",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/leather_red_02",
+      "name": "leather_red_02",
+      "type": "texture set",
+      "path": "textures/leather_red_02",
+      "files": [
+        "textures/leather_red_02/albedo.jpg",
+        "textures/leather_red_02/ao.jpg",
+        "textures/leather_red_02/normal.jpg",
+        "textures/leather_red_02/rough.jpg"
+      ],
+      "size_bytes": 3745173,
+      "size_mb": 3.57,
+      "source": "https://polyhaven.com/a/leather_red_02",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/leather_tan",
+      "name": "leather_tan",
+      "type": "texture set",
+      "path": "textures/leather_tan",
+      "files": [
+        "textures/leather_tan/albedo.jpg",
+        "textures/leather_tan/normal.jpg",
+        "textures/leather_tan/rough.jpg"
+      ],
+      "size_bytes": 645900,
+      "size_mb": 0.62,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/limewash_plaster",
+      "name": "limewash_plaster",
+      "type": "texture set",
+      "path": "textures/limewash_plaster",
+      "files": [
+        "textures/limewash_plaster/albedo.jpg",
+        "textures/limewash_plaster/ao.jpg",
+        "textures/limewash_plaster/normal.jpg",
+        "textures/limewash_plaster/rough.jpg"
+      ],
+      "size_bytes": 1505574,
+      "size_mb": 1.44,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/linen",
+      "name": "linen",
+      "type": "texture set",
+      "path": "textures/linen",
+      "files": [
+        "textures/linen/albedo.jpg",
+        "textures/linen/normal.jpg",
+        "textures/linen/rough.jpg"
+      ],
+      "size_bytes": 906718,
+      "size_mb": 0.86,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/madrone",
+      "name": "madrone",
+      "type": "texture set",
+      "path": "textures/madrone",
+      "files": [
+        "textures/madrone/albedo.jpg",
+        "textures/madrone/normal.jpg",
+        "textures/madrone/rough.jpg"
+      ],
+      "size_bytes": 238973,
+      "size_mb": 0.23,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/monastery_stone_floor",
+      "name": "monastery_stone_floor",
+      "type": "texture set",
+      "path": "textures/monastery_stone_floor",
+      "files": [
+        "textures/monastery_stone_floor/albedo.jpg",
+        "textures/monastery_stone_floor/ao.jpg",
+        "textures/monastery_stone_floor/normal.jpg",
+        "textures/monastery_stone_floor/rough.jpg"
+      ],
+      "size_bytes": 2897997,
+      "size_mb": 2.76,
+      "source": "https://polyhaven.com/a/monastery_stone_floor",
+      "licence": "CC0-1.0",
+      "author": "Amal Kumar",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/moss_velvet",
+      "name": "moss_velvet",
+      "type": "texture set",
+      "path": "textures/moss_velvet",
+      "files": [
+        "textures/moss_velvet/albedo.jpg",
+        "textures/moss_velvet/ao.jpg",
+        "textures/moss_velvet/normal.jpg",
+        "textures/moss_velvet/rough.jpg"
+      ],
+      "size_bytes": 2515227,
+      "size_mb": 2.4,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/oak",
+      "name": "oak",
+      "type": "texture set",
+      "path": "textures/oak",
+      "files": [
+        "textures/oak/albedo.jpg",
+        "textures/oak/normal.jpg",
+        "textures/oak/rough.jpg"
+      ],
+      "size_bytes": 422088,
+      "size_mb": 0.4,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/old_wood_floor",
+      "name": "old_wood_floor",
+      "type": "texture set",
+      "path": "textures/old_wood_floor",
+      "files": [
+        "textures/old_wood_floor/albedo.jpg",
+        "textures/old_wood_floor/ao.jpg",
+        "textures/old_wood_floor/normal.jpg",
+        "textures/old_wood_floor/rough.jpg"
+      ],
+      "size_bytes": 2480006,
+      "size_mb": 2.37,
+      "source": "https://polyhaven.com/a/old_wood_floor",
+      "licence": "CC0-1.0",
+      "author": "Guillaume Monsergent",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/paper002",
+      "name": "paper002",
+      "type": "texture set",
+      "path": "textures/paper002",
+      "files": [
+        "textures/paper002/albedo.jpg",
+        "textures/paper002/normal.jpg",
+        "textures/paper002/rough.jpg"
+      ],
+      "size_bytes": 2501529,
+      "size_mb": 2.39,
+      "source": "https://ambientcg.com/view?id=Paper002",
+      "licence": "CC0-1.0",
+      "author": "ambientCG",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/paper005",
+      "name": "paper005",
+      "type": "texture set",
+      "path": "textures/paper005",
+      "files": [
+        "textures/paper005/albedo.jpg",
+        "textures/paper005/normal.jpg",
+        "textures/paper005/rough.jpg"
+      ],
+      "size_bytes": 2360808,
+      "size_mb": 2.25,
+      "source": "https://ambientcg.com/view?id=Paper005",
+      "licence": "CC0-1.0",
+      "author": "ambientCG",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/parchment",
+      "name": "parchment",
+      "type": "texture set",
+      "path": "textures/parchment",
+      "files": [
+        "textures/parchment/albedo.jpg",
+        "textures/parchment/normal.jpg",
+        "textures/parchment/rough.jpg"
+      ],
+      "size_bytes": 293053,
+      "size_mb": 0.28,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/patchwork_quilt",
+      "name": "patchwork_quilt",
+      "type": "texture set",
+      "path": "textures/patchwork_quilt",
+      "files": [
+        "textures/patchwork_quilt/albedo.jpg",
+        "textures/patchwork_quilt/normal.jpg",
+        "textures/patchwork_quilt/rough.jpg"
+      ],
+      "size_bytes": 772247,
+      "size_mb": 0.74,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/plaster_limewash",
+      "name": "plaster_limewash",
+      "type": "texture set",
+      "path": "textures/plaster_limewash",
+      "files": [
+        "textures/plaster_limewash/albedo.jpg",
+        "textures/plaster_limewash/normal.jpg",
+        "textures/plaster_limewash/rough.jpg"
+      ],
+      "size_bytes": 570022,
+      "size_mb": 0.54,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/roof_planks",
+      "name": "roof_planks",
+      "type": "texture set",
+      "path": "textures/roof_planks",
+      "files": [
+        "textures/roof_planks/albedo.jpg",
+        "textures/roof_planks/ao.jpg",
+        "textures/roof_planks/normal.jpg",
+        "textures/roof_planks/rough.jpg"
+      ],
+      "size_bytes": 1583286,
+      "size_mb": 1.51,
+      "source": "https://polyhaven.com/a/roof_planks",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/roof_slates_02",
+      "name": "roof_slates_02",
+      "type": "texture set",
+      "path": "textures/roof_slates_02",
+      "files": [
+        "textures/roof_slates_02/albedo.jpg",
+        "textures/roof_slates_02/ao.jpg",
+        "textures/roof_slates_02/normal.jpg",
+        "textures/roof_slates_02/rough.jpg"
+      ],
+      "size_bytes": 2031532,
+      "size_mb": 1.94,
+      "source": "https://polyhaven.com/a/roof_slates_02",
+      "licence": "CC0-1.0",
+      "author": "Rob Tuytel",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/rose_damask",
+      "name": "rose_damask",
+      "type": "texture set",
+      "path": "textures/rose_damask",
+      "files": [
+        "textures/rose_damask/albedo.jpg",
+        "textures/rose_damask/ao.jpg",
+        "textures/rose_damask/normal.jpg",
+        "textures/rose_damask/rough.jpg"
+      ],
+      "size_bytes": 4537160,
+      "size_mb": 4.33,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/rosewood_veneer1",
+      "name": "rosewood_veneer1",
+      "type": "texture set",
+      "path": "textures/rosewood_veneer1",
+      "files": [
+        "textures/rosewood_veneer1/albedo.jpg",
+        "textures/rosewood_veneer1/ao.jpg",
+        "textures/rosewood_veneer1/normal.jpg",
+        "textures/rosewood_veneer1/rough.jpg"
+      ],
+      "size_bytes": 1828509,
+      "size_mb": 1.74,
+      "source": "https://polyhaven.com/a/rosewood_veneer1",
+      "licence": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/rough_linen",
+      "name": "rough_linen",
+      "type": "texture set",
+      "path": "textures/rough_linen",
+      "files": [
+        "textures/rough_linen/albedo.jpg",
+        "textures/rough_linen/ao.jpg",
+        "textures/rough_linen/normal.jpg",
+        "textures/rough_linen/rough.jpg"
+      ],
+      "size_bytes": 3890177,
+      "size_mb": 3.71,
+      "source": "https://polyhaven.com/a/rough_linen",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, colormass",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/rough_pine_door",
+      "name": "rough_pine_door",
+      "type": "texture set",
+      "path": "textures/rough_pine_door",
+      "files": [
+        "textures/rough_pine_door/albedo.jpg",
+        "textures/rough_pine_door/ao.jpg",
+        "textures/rough_pine_door/normal.jpg",
+        "textures/rough_pine_door/rough.jpg"
+      ],
+      "size_bytes": 1764368,
+      "size_mb": 1.68,
+      "source": "https://polyhaven.com/a/rough_pine_door",
+      "licence": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/rustic_stone_wall",
+      "name": "rustic_stone_wall",
+      "type": "texture set",
+      "path": "textures/rustic_stone_wall",
+      "files": [
+        "textures/rustic_stone_wall/albedo.jpg",
+        "textures/rustic_stone_wall/ao.jpg",
+        "textures/rustic_stone_wall/normal.jpg",
+        "textures/rustic_stone_wall/rough.jpg"
+      ],
+      "size_bytes": 3243533,
+      "size_mb": 3.09,
+      "source": "https://polyhaven.com/a/rustic_stone_wall",
+      "licence": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/sapele_veneer",
+      "name": "sapele_veneer",
+      "type": "texture set",
+      "path": "textures/sapele_veneer",
+      "files": [
+        "textures/sapele_veneer/albedo.jpg",
+        "textures/sapele_veneer/ao.jpg",
+        "textures/sapele_veneer/normal.jpg",
+        "textures/sapele_veneer/rough.jpg"
+      ],
+      "size_bytes": 1944583,
+      "size_mb": 1.85,
+      "source": "https://polyhaven.com/a/sapele_veneer",
+      "licence": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/slate_floor",
+      "name": "slate_floor",
+      "type": "texture set",
+      "path": "textures/slate_floor",
+      "files": [
+        "textures/slate_floor/albedo.jpg",
+        "textures/slate_floor/ao.jpg",
+        "textures/slate_floor/normal.jpg",
+        "textures/slate_floor/rough.jpg"
+      ],
+      "size_bytes": 3181619,
+      "size_mb": 3.03,
+      "source": "https://polyhaven.com/a/slate_floor",
+      "licence": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/slate_roof",
+      "name": "slate_roof",
+      "type": "texture set",
+      "path": "textures/slate_roof",
+      "files": [
+        "textures/slate_roof/albedo.jpg",
+        "textures/slate_roof/normal.jpg",
+        "textures/slate_roof/rough.jpg"
+      ],
+      "size_bytes": 529162,
+      "size_mb": 0.5,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/starry_ceiling",
+      "name": "starry_ceiling",
+      "type": "texture set",
+      "path": "textures/starry_ceiling",
+      "files": [
+        "textures/starry_ceiling/albedo.jpg",
+        "textures/starry_ceiling/normal.jpg",
+        "textures/starry_ceiling/rough.jpg"
+      ],
+      "size_bytes": 147721,
+      "size_mb": 0.14,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/stone_wall",
+      "name": "stone_wall",
+      "type": "texture set",
+      "path": "textures/stone_wall",
+      "files": [
+        "textures/stone_wall/albedo.jpg",
+        "textures/stone_wall/ao.jpg",
+        "textures/stone_wall/normal.jpg",
+        "textures/stone_wall/rough.jpg"
+      ],
+      "size_bytes": 2904745,
+      "size_mb": 2.77,
+      "source": "https://polyhaven.com/a/stone_wall",
+      "licence": "CC0-1.0",
+      "author": "Charlotte Baglioni, Dario Barresi",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/velour_velvet",
+      "name": "velour_velvet",
+      "type": "texture set",
+      "path": "textures/velour_velvet",
+      "files": [
+        "textures/velour_velvet/albedo.jpg",
+        "textures/velour_velvet/ao.jpg",
+        "textures/velour_velvet/normal.jpg",
+        "textures/velour_velvet/rough.jpg"
+      ],
+      "size_bytes": 3093467,
+      "size_mb": 2.95,
+      "source": "https://polyhaven.com/a/velour_velvet",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, colormass",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [
+        "docs/assets.md"
+      ],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/velvet_moss",
+      "name": "velvet_moss",
+      "type": "texture set",
+      "path": "textures/velvet_moss",
+      "files": [
+        "textures/velvet_moss/albedo.jpg",
+        "textures/velvet_moss/normal.jpg",
+        "textures/velvet_moss/rough.jpg"
+      ],
+      "size_bytes": 456815,
+      "size_mb": 0.44,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/volcanic_rock_tiles",
+      "name": "volcanic_rock_tiles",
+      "type": "texture set",
+      "path": "textures/volcanic_rock_tiles",
+      "files": [
+        "textures/volcanic_rock_tiles/albedo.jpg",
+        "textures/volcanic_rock_tiles/ao.jpg",
+        "textures/volcanic_rock_tiles/normal.jpg",
+        "textures/volcanic_rock_tiles/rough.jpg"
+      ],
+      "size_bytes": 2807242,
+      "size_mb": 2.68,
+      "source": "https://polyhaven.com/a/volcanic_rock_tiles",
+      "licence": "CC0-1.0",
+      "author": "Charlotte Baglioni",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/wallpaper_fern",
+      "name": "wallpaper_fern",
+      "type": "texture set",
+      "path": "textures/wallpaper_fern",
+      "files": [
+        "textures/wallpaper_fern/albedo.jpg",
+        "textures/wallpaper_fern/normal.jpg",
+        "textures/wallpaper_fern/rough.jpg"
+      ],
+      "size_bytes": 212002,
+      "size_mb": 0.2,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/walnut",
+      "name": "walnut",
+      "type": "texture set",
+      "path": "textures/walnut",
+      "files": [
+        "textures/walnut/albedo.jpg",
+        "textures/walnut/normal.jpg",
+        "textures/walnut/rough.jpg"
+      ],
+      "size_bytes": 299961,
+      "size_mb": 0.29,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/walnut_veneer",
+      "name": "walnut_veneer",
+      "type": "texture set",
+      "path": "textures/walnut_veneer",
+      "files": [
+        "textures/walnut_veneer/albedo.jpg",
+        "textures/walnut_veneer/ao.jpg",
+        "textures/walnut_veneer/normal.jpg",
+        "textures/walnut_veneer/rough.jpg"
+      ],
+      "size_bytes": 1962691,
+      "size_mb": 1.87,
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "licence": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/white_oak_veneer",
+      "name": "white_oak_veneer",
+      "type": "texture set",
+      "path": "textures/white_oak_veneer",
+      "files": [
+        "textures/white_oak_veneer/albedo.jpg",
+        "textures/white_oak_veneer/ao.jpg",
+        "textures/white_oak_veneer/normal.jpg",
+        "textures/white_oak_veneer/rough.jpg"
+      ],
+      "size_bytes": 2294133,
+      "size_mb": 2.19,
+      "source": "https://polyhaven.com/a/white_oak_veneer",
+      "licence": "CC0-1.0",
+      "author": "Jenelle van Heerden",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/wood_shutter",
+      "name": "wood_shutter",
+      "type": "texture set",
+      "path": "textures/wood_shutter",
+      "files": [
+        "textures/wood_shutter/albedo.jpg",
+        "textures/wood_shutter/ao.jpg",
+        "textures/wood_shutter/normal.jpg",
+        "textures/wood_shutter/rough.jpg"
+      ],
+      "size_bytes": 2094068,
+      "size_mb": 2.0,
+      "source": "https://polyhaven.com/a/wood_shutter",
+      "licence": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/wooden_panels",
+      "name": "wooden_panels",
+      "type": "texture set",
+      "path": "textures/wooden_panels",
+      "files": [
+        "textures/wooden_panels/albedo.jpg",
+        "textures/wooden_panels/ao.jpg",
+        "textures/wooden_panels/normal.jpg",
+        "textures/wooden_panels/rough.jpg"
+      ],
+      "size_bytes": 2109662,
+      "size_mb": 2.01,
+      "source": "https://polyhaven.com/a/wooden_panels",
+      "licence": "CC0-1.0",
+      "author": "Dimitrios Savva",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/wool_boucle",
+      "name": "wool_boucle",
+      "type": "texture set",
+      "path": "textures/wool_boucle",
+      "files": [
+        "textures/wool_boucle/albedo.jpg",
+        "textures/wool_boucle/ao.jpg",
+        "textures/wool_boucle/normal.jpg",
+        "textures/wool_boucle/rough.jpg"
+      ],
+      "size_bytes": 4732709,
+      "size_mb": 4.51,
+      "source": "https://polyhaven.com/a/wool_boucle",
+      "licence": "CC0-1.0",
+      "author": "Rico Cilliers, colormass",
+      "made_by": "Poly Haven (zuujis-cc0 mirror), checksum-verified by scripts/polyhaven/fetch.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough",
+        "ao"
+      ],
+      "missing_maps": []
+    },
+    {
+      "id": "assets/textures/wool_knit",
+      "name": "wool_knit",
+      "type": "texture set",
+      "path": "textures/wool_knit",
+      "files": [
+        "textures/wool_knit/albedo.jpg",
+        "textures/wool_knit/normal.jpg",
+        "textures/wool_knit/rough.jpg"
+      ],
+      "size_bytes": 784593,
+      "size_mb": 0.75,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/textures/wool_rug",
+      "name": "wool_rug",
+      "type": "texture set",
+      "path": "textures/wool_rug",
+      "files": [
+        "textures/wool_rug/albedo.jpg",
+        "textures/wool_rug/normal.jpg",
+        "textures/wool_rug/rough.jpg"
+      ],
+      "size_bytes": 671021,
+      "size_mb": 0.64,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_textures.py",
+      "used_by": [],
+      "maps": [
+        "albedo",
+        "normal",
+        "rough"
+      ],
+      "missing_maps": [
+        "ao"
+      ]
+    },
+    {
+      "id": "assets/ui/elenwe_note_640x420.png",
+      "name": "elenwe_note_640x420",
+      "type": "image",
+      "path": "ui/elenwe_note_640x420.png",
+      "files": [
+        "ui/elenwe_note_640x420.png"
+      ],
+      "size_bytes": 262839,
+      "size_mb": 0.25,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_ui_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/ui/journal_page_1024x1400.png",
+      "name": "journal_page_1024x1400",
+      "type": "image",
+      "path": "ui/journal_page_1024x1400.png",
+      "files": [
+        "ui/journal_page_1024x1400.png"
+      ],
+      "size_bytes": 1248336,
+      "size_mb": 1.19,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_ui_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/ui/text_bubble_9slice_512x192_corner48.png",
+      "name": "text_bubble_9slice_512x192_corner48",
+      "type": "image",
+      "path": "ui/text_bubble_9slice_512x192_corner48.png",
+      "files": [
+        "ui/text_bubble_9slice_512x192_corner48.png"
+      ],
+      "size_bytes": 4946,
+      "size_mb": 0.0,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_ui_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    },
+    {
+      "id": "assets/ui/textbox_parchment_1600x220.png",
+      "name": "textbox_parchment_1600x220",
+      "type": "image",
+      "path": "ui/textbox_parchment_1600x220.png",
+      "files": [
+        "ui/textbox_parchment_1600x220.png"
+      ],
+      "size_bytes": 344522,
+      "size_mb": 0.33,
+      "source": "",
+      "licence": "Original, generated",
+      "author": "",
+      "made_by": "scripts/make_ui_textures.py",
+      "used_by": [
+        "docs/assets.md"
+      ]
+    }
+  ]
+}

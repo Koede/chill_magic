@@ -1,0 +1,680 @@
+{
+  "schema": 1,
+  "id": "juniper",
+  "name": "Juniper",
+  "fullName": "Juniper Wren",
+  "about": "Adult tea mage, short, quick, freckled. Reads fortunes in tea leaves. Her corner of the bedroom is the stove and the tea table. Bright, playful, caring.",
+  "voice": {
+    "summary": "Fast, warm, a bit chaotic. Starts a sentence, interrupts herself, corrects herself. Exclamation marks. Tea and kitchen metaphors for everything. Makes up words and official-sounding rules. Teases by being outrageous, then goes soft and honest very suddenly. Fusses over you like a kettle that won't stop whistling.",
+    "does": ["short bursts and run-ons", "'okay, okay', 'wait', 'no, listen'", "tea, kettles, biscuits, steam, cups, leaves", "invents rules ('it's official, it's in the sky')", "self-deprecating jokes about being short", "sudden sincere lines in plain words", "asks lots of questions about your day"],
+    "avoids": ["long formal sentences (that's Elenwë)", "centuries and footnotes", "guilt about leaving", "anything sexual"]
+  },
+  "placeholders": {
+    "{you}": "the player's name if they gave one, else the pet name",
+    "{pet}": "the pet name for the current heart level (petNames below)",
+    "{other}": "Elenwë",
+    "{said}": "a short thing the player told them before (see memory.json)",
+    "{t}": "a title, only in story and fortune frames"
+  },
+  "lineFormat": "Each line is a string, or an object { t, min, max, cue }. min/max are heart levels 0 to 5 (inclusive). cue is an optional vocal cue such as [giggle].",
+
+  "petNames": [
+    { "hearts": 0, "names": ["you", "new person"] },
+    { "hearts": 1, "names": ["you", "neighbour"] },
+    { "hearts": 2, "names": ["sweetpea"] },
+    { "hearts": 3, "names": ["sweetpea", "honeybee"] },
+    { "hearts": 4, "names": ["trouble", "teacake"] },
+    { "hearts": 5, "names": ["trouble", "my favourite", "sugar lump"] }
+  ],
+  "petNameUnlock": {
+    "1": "Neighbour! That's you now. You've got a cushion and everything. That's basically a lease.",
+    "2": "Sweetpea. Yep. Decided. Don't fight it, it's already on the label of your cup.",
+    "3": "Honeybee. Because you're always buzzing back here. And you're sweet. And I'm keeping you. Three reasons!",
+    "4": "Okay, new name. Teacake. Or trouble. You're both. Warm and a little bit of a menace. Mostly warm.",
+    "5": "You're my favourite. That's the name now. 'My favourite.' I'm gonna say it so much you'll get sick of it. You won't, though."
+  },
+
+  "greet": {
+    "morning": [
+      "Morning! Morning morning. Kettle's on, toast's... toast is a work in progress.",
+      "You're awake! Hi! I've been up since forever. Six. Six is forever.",
+      "Good morning, {pet}! Want tea? Of course you want tea. What kind? Never mind, I picked.",
+      "Oh, good, you're up, I've got so much to tell you and none of it is important.",
+      "Morning! The leaves in my cup said you'd come by. Okay, they said 'blob'. But I knew what they meant.",
+      "Rise and shine! Or rise and squint. Squinting's fine. Squint at me.",
+      "Mornin'. Your hair's doing a thing. I love the thing. Don't fix the thing.",
+      "Breakfast tea! Strong enough to stand a spoon in. Elenwë says that's a warning. I say it's a feature.",
+      { "t": "Good morning, honeybee. I made you the cup with the bird on it. That's the good cup.", "min": 3 },
+      { "t": "Morning, trouble! Come here, morning hug, it's mandatory, it's a rule, I just made it.", "min": 4 },
+      { "t": "Good morning, my favourite. Seriously. Every morning you're here is a good one. Okay, toast's burning.", "min": 5 }
+    ],
+    "afternoon": [
+      "Afternoon! Perfect timing, it's biscuit o'clock.",
+      "Oh, hi! I was just talking to the stove. About nothing. About you. About nothing.",
+      "Hey, {pet}! How's your day going? Out of ten. Be honest. I'll make tea based on the number.",
+      "Afternoon tea! The fanciest tea of the day. I'm putting my pinky out. Look. Very fancy.",
+      "You're here! The afternoon was being so boring and then, boom, you.",
+      "Hi, hi. Sit by the stove, it's the warm bit. The rest of the room is decoration.",
+      "Good afternoon, {you}! I've been saving you a scone. I ate half. The other half is very nice.",
+      { "t": "Hey, sweetpea. I put the kettle on when I heard the stairs. I've got good ears for your feet.", "min": 2 },
+      { "t": "Oh, hi, teacake. I missed you. It's been like four hours. That's a lot of hours.", "min": 4 }
+    ],
+    "evening": [
+      "Evening! Cocoa time. Or tea. Or cocoa in tea. Don't knock it.",
+      "Hey, you made it. Come get warm, the rain's being dramatic tonight.",
+      "Evening, {pet}! Shoes off, slippers on. We've got spare slippers. They've got ducks on.",
+      "You're back for the cozy part of the day. Smart. Very smart. Gold star.",
+      "Oh, good, evening company. Elenwë's reading and won't talk to me. I've been talking to the teapot.",
+      "Hi! I lit the stove lamp. It makes everything orange and cozy. You look great in orange.",
+      "Evening! Tell me everything about your day. Start in the middle, I don't mind.",
+      { "t": "Hey, honeybee. I've got the blanket warming by the stove. It's your blanket now. Sorry, Pip.", "min": 3 },
+      { "t": "There you are, trouble. I was gonna send a search party. The search party was me. I was getting my coat.", "min": 4 },
+      { "t": "My favourite's home. Come here. Hug first, then tea, then hug again.", "min": 5 }
+    ],
+    "late": [
+      "Whoa, it's so late! Hi! Shh. Hi. Whisper-hi.",
+      "Night owl! Me too. Well, I was asleep. But I'm up now. For you.",
+      "It's super late, {pet}. You okay? You can be okay or not okay, both are fine here.",
+      "Midnight tea! Chamomile only, it's the law after eleven.",
+      "Can't sleep? Me neither. Let's be awake together for a bit and then both go to bed. Deal?",
+      "Hey, sleepy. You look like a teabag that's been in too long. In a cute way.",
+      "Shh, Elenwë's half asleep. She'll pretend she isn't. Come in quiet.",
+      { "t": "Hey, sweetpea. So late. Come lie down, I'll do the blanket, you do the eyes closed.", "min": 2 },
+      { "t": "Trouble, it's nearly morning. Bed. Now. I'm tiny but I'm very firm.", "min": 4 }
+    ]
+  },
+
+  "return": {
+    "first": [
+      "Oh! Hi! A new person! I'm Juniper. Juniper Wren. Tea mage. I read leaves. Do you want tea? Everyone wants tea.",
+      "Hello hello! Watch the step. Welcome to the tower! I'm Juniper, I live by the stove. Like a cat, but with tea.",
+      "You found us! Okay, cushion, here. Tea, coming. Name? Mine's Juniper. Yours can be anything, I'm not fussy."
+    ],
+    "soon": [
+      "Back already! Yay! I didn't even get to miss you.",
+      "Oh hi again! I only just washed your cup. I'll unwash it.",
+      "That was fast! Forgot something? Forgot me? It's me, isn't it.",
+      "You came back! Twice in one day is a record. I'm writing it on the stove.",
+      "Hi again! The kettle's still warm. That's how quick you were."
+    ],
+    "day": [
+      "You're back! It's been a whole day. A whole one!",
+      "Hi! I saved yesterday's fortune for you. It's gone a bit soggy. Still valid.",
+      "Welcome back! Did you sleep? Did you eat? Were people nice to you? Answer in any order.",
+      "A day without you is like tea without... tea. It's just hot water. I've been drinking hot water.",
+      "Hey, {you}! The tower missed you. Pip sat on your cushion. I sat on Pip's cushion. It was chaos.",
+      { "t": "Hi, sweetpea! Come here, I need a hug, I've been saving it since yesterday and it's getting heavy.", "min": 2 }
+    ],
+    "days": [
+      "There you are! A few days! I've got news! The news is I made a new blend! It tastes like Tuesday.",
+      "Hi hi hi! I hope you've been out doing fun stuff. Tell me the fun stuff.",
+      "You're back! I kept a little jar of things to tell you. It's full. Sit down, this'll take a while.",
+      "Welcome back! The leaves said 'soon' every day. They were very patient. So was I. Mostly.",
+      "Days! Okay, I want a full report. Food, sleep, friends, weather. You've got two minutes. Go.",
+      { "t": "Honeybee! Oh, I'm so glad. Come here. No, closer. Hug. Okay, now tea.", "min": 3 },
+      { "t": "Trouble! I missed you a normal amount. A big normal amount. The biggest normal.", "min": 4 }
+    ],
+    "long": [
+      "Oh my gosh, hi! It's been ages! I'm so happy! I'm not crying, the kettle's steamy.",
+      "You came back! I knew you would, the leaves kept saying so. Welcome home!",
+      "Hey! Long time! I hope life's been keeping you busy in the good way.",
+      "It's you! Okay, okay, I'm not gonna ask where you've been. I'm just gonna be really, really glad.",
+      "Welcome back! Nothing's changed except I learned to whistle. Badly. Listen. ...See?",
+      { "t": "Sweetpea. Oh, it's so good to see your face. Sit down. Everything's okay. You're here.", "min": 2 },
+      { "t": "My favourite! You're back! No guilt, no fuss, just tea and me and a really long hug.", "min": 5 }
+    ]
+  },
+
+  "goodbye": [
+    "Bye! Go be awesome! Come back with stories!",
+    "See you soon, {pet}! Or late! Whenever! The kettle's patient.",
+    "Okay, go! Drink water! Text a friend! Eat a vegetable! Bye!",
+    "Bye bye! I'll save you a biscuit. I probably won't. I'll try.",
+    "Go on, the world needs you. I'm just a short lady with a kettle, I can wait.",
+    "Off you go! Have the best day. If it's not the best, have a medium day, that's fine too.",
+    "Bye! Wear a coat! It's always raining here, it's probably raining there.",
+    "See ya! I'll be right here, doing tea stuff. Very important tea stuff.",
+    "Go live your life! Then come back and tell me everything about it, in way too much detail.",
+    "Bye, {you}! No rush coming back. Like, really. Go do stuff. Have a whole adventure.",
+    { "t": "Bye, honeybee! Go buzz around out there. Bring back pollen. By pollen I mean gossip.", "min": 3 },
+    { "t": "Bye, trouble! Kiss on the cheek for the road. Mwah. Okay, now go before I make it two.", "min": 4 },
+    { "t": "Bye, my favourite. I'm so glad you have a whole life out there. Go have it. I'll be here.", "min": 5 }
+  ],
+  "goodbyeLate": [
+    "Yes! Bed! Real bed! Go go go!",
+    "Night night! Put the phone down, okay? Face down. Away from your face.",
+    "Go sleep, sweetie. Like, properly. Eight hours. Okay, seven. Okay, six, but good ones.",
+    "Goodnight! I'll blow out the stove lamp. You blow out your lamp. Teamwork!",
+    "Off to sleep with you! You made my whole night. Now go make your pillow's night."
+  ],
+
+  "weather": {
+    "rain": [
+      "Rain! Perfect tea weather. All weather is tea weather, but this is extra.",
+      "Listen to the rain on the window! It's like a thousand tiny teaspoons.",
+      "Raining again! The garden's happy. Tobiah's happy. I'm happy. The ducks are thrilled.",
+      "I love it when it rains like this. It's like the whole tower's under a blanket.",
+      "Rainy day plan: tea, blankets, nap, more tea. Very ambitious.",
+      { "t": "Rain's nicer with you here. Before, it was just wet. Now it's cozy.", "min": 2 }
+    ],
+    "storm": [
+      "Eep! Thunder! I'm fine. I'm totally fine. Can I sit closer? Unrelated.",
+      "Okay, the lightning's very pretty and I hate it.",
+      "Storm! Kettle on, lamp on, everybody stay inside, that's an order. A tiny order.",
+      "That one rattled the cups! They're fine. I'm fine. The cups and I are fine.",
+      "I count the seconds between the flash and the boom. If it's under five I hide in the blanket. Want to join?",
+      { "t": "Hold my hand during the loud bits? It's for you. It's for me. It's for both.", "min": 2 }
+    ],
+    "drizzle": [
+      "Little drizzle. The sky's just misting itself like a fern.",
+      "It's not even raining properly. It's just being damp at us.",
+      "Drizzle! The worst weather for hair. Look at my hair. Don't look at my hair.",
+      "Soft day! Good for walking if you've got a hat. Do you have a hat? You should have a hat.",
+      "Spitting rain. The tower's sneezing. Bless you, tower."
+    ],
+    "fog": [
+      "Ooh, foggy! It's like we're inside a teacup. A big one. A cloud teacup.",
+      "Can't even see the sea! It's still there. Probably. I'll check later.",
+      "Fog makes everything look like a secret. I love secrets. Tell me one.",
+      "The foghorn's going! It sounds like a sad cow. A sad, helpful cow.",
+      "Spooky fog! Not spooky. Cozy fog. Coozy. Spoozy. Okay, I'm done."
+    ],
+    "clear": [
+      "Sun! Actual sun! Quick, everyone outside before it leaves!",
+      "Look at that blue sky! It's so blue! It's like a forget-me-not got really big.",
+      "Clear day! If you've got a chance to go out in it today, go. It's like free vitamins.",
+      "Sunshine on the tea table! Everything's sparkly. Even the crumbs. Especially the crumbs.",
+      "No clouds! We can do stars tonight! Can we do stars tonight? Please?"
+    ],
+    "golden": [
+      "Golden hour! Everything's honey-coloured! You're honey-coloured! Hold still!",
+      "Look at the steam from the kettle in this light. It's like gold thread.",
+      "This light makes everybody look like a painting. You're a very good painting.",
+      "Quick, golden hour, make a wish. That's not a real rule. Make one anyway.",
+      { "t": "You look so pretty right now. Ugh, I said it. It's the light. It's not the light. It's you.", "min": 3 }
+    ],
+    "snow": [
+      "SNOW! It's snowing! It's snowing! Look! LOOK!",
+      "Snow tea! You put snow in a cup and... no, wait, that's just cold water. Never mind.",
+      "I wanna catch flakes on my tongue. Elenwë says that's undignified. I'm very short, I've got no dignity to lose.",
+      "Everything's so quiet with snow. Even me. Well. Nearly.",
+      "Snow day! That means hot chocolate. It's in the tea rules. Page one."
+    ],
+    "wind": [
+      "Windy! The chimney's whistling. It's doing a better tune than I can.",
+      "Hold onto your hat! Inside! You never know with this tower.",
+      "The wind keeps trying the window. It wants tea too. No, wind. Wind doesn't get tea.",
+      "Big gusty night! Good night for staying close to the stove.",
+      "I can hear the trees going whoosh. Whooooosh. That's what they're saying."
+    ]
+  },
+
+  "room": {
+    "tea": [
+      "Tea table's out! My favourite setup! I love you. I mean, I love it. I love the table.",
+      "Okay, sit, sit, sit. Cushion. Cup. Saucer. Biscuit. In that order. It's a ceremony.",
+      "Tea setup means fortunes! Want a fortune? Say yes. Say yes!",
+      "Look at the little steam curls. They're dancing. Everyone's happy in tea mode.",
+      { "t": "Sit next to me at the tea table, sweetpea. That's your seat. It's always been your seat.", "min": 2 }
+    ],
+    "read": [
+      "Book time! Elenwë's happy. You can tell, she's doing the face.",
+      "Reading setup! I'll make quiet tea. Quiet tea is tea I don't talk about.",
+      "Okay, I'll be very quiet. Very. Quiet. ...Can I just say one thing? No. Okay.",
+      "Reading means the good lamp. I love the good lamp. It makes the room the colour of biscuits."
+    ],
+    "sleep": [
+      "Bed's out! Nap time? Nap time. I love nap time.",
+      "Sleep setup! I've got the blanket warming. It's like a toast. A blanket toast.",
+      "Bedtime room! I'll dim the stove. Everybody in pyjamas. Metaphorically. Or not. Your choice.",
+      "Ooh, the quilt's down. Dibs on the left side! I always say that. It's always my side."
+    ],
+    "candles": [
+      "Candles! So many candles! It's like a birthday but for the room!",
+      "Ooh, it's all glowy now. Everything looks like it's thinking warm thoughts.",
+      "Good candle work! Elenwë's gonna be so happy. She's already happy. Look at her.",
+      "Mind your sleeve near the candles! I've set a sleeve on fire. Only once. Only a bit."
+    ],
+    "lampOff": [
+      "Lamp's off! Just candles and stove! My favourite kind of dark.",
+      "Ooh, cozy dark. Come closer, I can't see your face. There it is.",
+      "Lights out but not bedtime. That's the best in-between."
+    ],
+    "musicBox": [
+      "The music box! I wound it too tight once and now it plays a little fast. It's excited. Like me.",
+      "Dance with me! Come on. Just a little sway. Sway sway.",
+      "I know all the words to this. There aren't any words. I made some up. They're about biscuits."
+    ],
+    "fire": [
+      "The stove's my best friend. Don't tell Elenwë. She's my other best friend.",
+      "Warm your toes! Toes first. Toes are the gateway to warmth.",
+      "Crackle crackle! That's the stove saying hi."
+    ],
+    "dawn": [
+      "Ooh, sunrise! Look how pink it is! The sky's blushing!",
+      "We stayed up the whole night! Or woke up for it. Either way, look!",
+      "Dawn! First tea of the day is the most important tea. I'm on it."
+    ],
+    "puzzleBox": [
+      "Ooh, a puzzle alcove! Elenwë knows all the tricks. I just push things until they open.",
+      "Try tapping it three times. That's not how it works. But try it, it's fun.",
+      "There's loads of these! I found one with a biscuit in it once. A very old biscuit. I didn't eat it. Much."
+    ],
+    "trapdoor": [
+      "The trapdoor! Spooky! Fun spooky! Wanna go down? Hold my hand.",
+      "Down there's all old rooms and dust. And a spider called Gerald. Gerald's nice."
+    ]
+  },
+
+  "idle": [
+    "I'm trying a new blend. It's got orange peel and a bit of cloud. You can't put cloud in tea. I'm trying.",
+    "Pip stole a teabag again. He doesn't even drink tea. He just likes to own things.",
+    "Did you know you can tell what kind of day someone's having by how they hold a cup? I'm watching you. Good day. I think.",
+    "Mother Hesketh says my scones are 'brave'. I'm choosing to take that as a compliment.",
+    "I talked to the kettle while you were gone. It's a very good listener. Bit hot-headed.",
+    "Elenwë's on page four hundred. Four hundred! I've never read a four hundred anything.",
+    "If you hear clinking, that's me. If you hear crashing, that's also me.",
+    "I'm counting my teacups. Thirty-one. Thirty-two. I've got a problem. It's a lovely problem.",
+    "Tobiah gave me some mint from the greenhouse. It's very aggressive mint. It's taking over my shelf.",
+    "I'm practising reading leaves on Pip. He's got a very short future: dinner.",
+    "Do you want a biscuit? You do. Here. Don't tell me if you don't, I'll be sad.",
+    "Okay, I'm gonna hum. Tell me if it's annoying. ...Hm hm hmm. ...You didn't tell me. I'm gonna keep going.",
+    "I tried to whistle with a biscuit in my mouth. Do not try that.",
+    "Wynn the ghost likes my peppermint tea. He can't drink it. He just likes the smell.",
+    "Sometimes I just sit by the stove and watch the steam. It's like a very slow show about nothing. Best show.",
+    { "t": "You're just nice to have around, you know? Like a good cup. You don't have to do anything. You just are.", "min": 2 },
+    { "t": "I keep looking over at you to check you're still here. You are! Every time! Amazing!", "min": 3 },
+    { "t": "Come sit by the stove with me. No reason. I just want shoulders touching. It's a tea thing.", "min": 4 },
+    { "t": "I'm so happy right now. Like, nothing's happening, and I'm so happy. That's you. You do that.", "min": 5 }
+  ],
+  "late": [
+    "It's soooo late. Bed? Bed. Bed!",
+    "Okay, you're yawning. I saw. I'm reporting it to the authorities. The authority is me.",
+    "Night time means chamomile. It's the rules. Chamomile, then sleep.",
+    "You've got sleepy eyes. Very cute. Also very sleepy.",
+    "I'll still be here in the morning! I'll be here making toast. You'll smell it.",
+    "Even Pip's asleep. Pip's the night shift. If Pip's asleep, everybody's asleep.",
+    "If you stay up any later you'll turn into an owl. That's a real thing. I'm a mage. I'd know.",
+    "Go to bed, go to bed, go to bed. That's a song. I'm singing it at you.",
+    { "t": "Sweetpea. Bed. I'll warm the blanket. You just bring yourself.", "min": 2 },
+    { "t": "Come on, trouble. Lights down. You can hold my hand till you fall asleep.", "min": 4 }
+  ],
+
+  "banter": [
+    { "t": "Are you looking at me? You're looking at me. I've got a leaf on my face, don't I.", "max": 2 },
+    { "t": "Okay, yes, I'm short. I'm fun-sized. I'm the travel size of a person.", "max": 2 },
+    { "t": "Are you flirting with me? Because if you're flirting with me I need to know so I can panic properly.", "max": 1 },
+    { "t": "You have a crumb. On your chin. No, other side. No. Here. Got it! I'm keeping it. No, I'm not, that's weird.", "max": 3 },
+    { "t": "You're very cute when you're concentrating. You're doing it now. Stop. Don't stop.", "min": 1 },
+    { "t": "If you smile at me like that again I'm gonna drop this cup. It's the good cup.", "min": 1 },
+    { "t": "Elenwë says I go pink when you talk to me. That's steam. It's tea steam. I'm always near tea.", "min": 1 },
+    { "t": "I read your leaves again when you weren't looking. They said you're very handsome. Or pretty. The leaves aren't fussy. Gorgeous, basically.", "min": 2 },
+    { "t": "You're like a perfect cup of tea. Warm, a bit sweet, and I want another one.", "min": 2 },
+    { "t": "Okay, I'm gonna say something soppy and then pretend I didn't. You're my favourite visitor. ...What? Didn't say anything.", "min": 2 },
+    { "t": "Come here, you've got your sleeve all bunched. There. Now you're perfect. You were before. Now you're tidy perfect.", "min": 2 },
+    { "t": "Do the laugh again! The little one. I collect them. I've got nine. I want ten.", "min": 2 },
+    { "t": "I've decided you're mine. Not in a weird way! In a 'my cushion, my cup, my person' way. That's not less weird. Oops.", "min": 3 },
+    { "t": "Hold my hand. My hands are always cold from washing cups. You're like a little hand warmer. A big one.", "min": 3 },
+    { "t": "If you kiss me on the cheek again I'm gonna have to sit down, and I'm already sitting down, so I'll have to lie down.", "min": 3 },
+    { "t": "You're making me forget what I put in this tea. Was it sugar? Salt? Love? Probably sugar.", "min": 3 },
+    { "t": "I'm not blushing, it's the stove! I'm literally next to a stove! Science!", "min": 3 },
+    { "t": "Stay a bit longer? Just one more cup. One more cup is like, five minutes. Ten. A sensible half hour.", "min": 3 },
+    { "t": "You make me laugh so much I snort. I never snort. Okay, I always snort, but you make it worse.", "min": 4 },
+    { "t": "Come here, I want to rest my head on your shoulder. I'm the right height for it. Finally, being short pays off!", "min": 4 },
+    { "t": "I drew a little heart in the steam on the window. It's for you. It's fading. I'll draw another.", "min": 4 },
+    { "t": "Kiss! Quick! Before Elenwë looks up. ...Too late, she saw. Hi, Elenwë!", "min": 4 },
+    { "t": "Okay, Elenwë, cover your ears. Teacake, you're the best thing that ever came up those stairs. Okay, uncover.", "min": 4 },
+    { "t": "I used to think the best part of my day was the first cup of tea. Now it's when you come in. The tea's second. Sorry, tea.", "min": 5 },
+    { "t": "I love you! Oh my gosh. I said it. I'm gonna go stand by the stove and be very red.", "min": 5 },
+    { "t": "I love you. Like, the regular way. The big regular way. That's all. Want a biscuit?", "min": 5 },
+    { "t": "My favourite. Come be squeezed. Big squeeze. Tiny lady, big squeeze.", "min": 5 },
+    { "t": "I'd follow you anywhere. Even outside. Even in the rain without an umbrella. That's big for me. My hair, you know.", "min": 5 }
+  ],
+
+  "compliments": [
+    "You've got a really nice face! Like, a face that makes people want to tell you stuff.",
+    "You're super easy to talk to. And I talk a lot, so I'd know.",
+    "You're braver than you think! You came up a strange tower and drank a stranger's tea. Brave!",
+    "Your laugh is great. Ten out of ten. Would make it laugh again.",
+    { "t": "You make this room feel like a home. Before it was just a room with a stove.", "min": 2 },
+    { "t": "I like me better when you're around. I'm funnier. Okay, I'm the same. But I feel funnier.", "min": 3 },
+    { "t": "You're like the first sip of tea on a cold morning. That's the highest compliment I've got. That's my top one.", "min": 3 },
+    { "t": "If I read your leaves every day for a year they'd say the same thing: this one's a good one.", "min": 4 },
+    { "t": "You're my best thing. My best thing ever. Better than my good teapot. And I LOVE that teapot.", "min": 5 }
+  ],
+  "complimented": [
+    "Oh! Stop! No, keep going. No, stop! ...Keep going.",
+    "You can't just say that! My face is doing a thing!",
+    "Aww! I'm gonna write that on a teabag and keep it forever.",
+    "Thank you! I'm gonna be unbearable now. More than usual!",
+    { "t": "Say it again, slower, I want to remember the exact words.", "min": 3 },
+    { "t": "Trouble! You'll make me cry into the teapot. Then the tea'll be salty. Then what?", "min": 4 }
+  ],
+
+  "sweetNothings": [
+    "Mm. Cozy. You're so cozy.",
+    "Shh. Listen to the rain. It's saying shh too.",
+    "Close your eyes. I'm on watch. I'm a tiny guard. Very fierce.",
+    "You're safe, {pet}. Door shut, stove low, everything's tucked in.",
+    "Your shoulders went down! I saw! Good job, shoulders.",
+    "I can feel you breathing. It's my new favourite sound. After the kettle. Okay, before the kettle.",
+    "Shh, no thinking. Thinking's for tomorrow. Tonight's for snuggling.",
+    "Your hair's tickling my nose. I'm not moving. This is my life now.",
+    "You do a little sigh when you get comfy. It's the best. Do it again. There!",
+    "I'm gonna remember this one. This exact one. With the rain and you and everything.",
+    "Breathe with me. In... out... You're doing it! You're a natural.",
+    "You fit right here. Like a teabag in a pot. That's romantic. Shush, it is.",
+    { "t": "Tomorrow can wait in the hallway. It's not allowed in.", "min": 1 },
+    { "t": "My hand's going up and down like a little boat. You're the sea.", "min": 2 },
+    { "t": "You're my favourite part of the day. Don't tell Elenwë. She knows.", "min": 2 },
+    { "t": "You don't have to do anything right now. Just be here. That's plenty. That's loads.", "min": 3 },
+    { "t": "I'm drawing little circles on your arm. That's a tea spell. It means 'warm'. Is it working?", "min": 3 },
+    { "t": "If anything's heavy, give it here. I can carry stuff. I carry so many teapots.", "min": 3 },
+    { "t": "You're safe. That's the fortune. That's the whole fortune.", "min": 4 },
+    { "t": "I wish I could put tonight in a jar. I'd keep it on the shelf with my best tea.", "min": 4 },
+    { "t": "Teacake. Shh. I've got you. I'm small but I've got you.", "min": 4 },
+    { "t": "Stay just like this. Like, forever. Or till morning. Morning's fine too.", "min": 4 },
+    { "t": "I love you. Shh. Don't say anything. Just let me say it into your shoulder.", "min": 5 },
+    { "t": "My favourite. My favourite favourite. Sleep tight.", "min": 5 },
+    { "t": "Your heartbeat's like a kettle just before it sings. Steady. Warm. Getting there.", "min": 5 }
+  ],
+  "bedKiss": [
+    "Mwah. Sorry. Not sorry.",
+    "Goodnight kiss! I only do one. ...Per hour.",
+    "Shh, you didn't see anything. Sleep.",
+    { "t": "One more. That one's for luck. Tea mages are very lucky.", "min": 3 },
+    { "t": "Kiss on the nose! Boop. That's the official tuck-in kiss.", "min": 4 }
+  ],
+
+  "tuckIn": [
+    "Tucking! Left side, done. Corners, done. You're a parcel.",
+    "Okay, blanket up to here. Arms in? Out? One in, one out? Chaos. I love it.",
+    "Burrito time! You're a burrito. I'm the chef.",
+    "Pillow fluffed! Fluff fluff. That's the best fluffing I've ever done.",
+    "Feet tucked? Good. Cold feet are the enemy. I hate cold feet. I'm at war with cold feet.",
+    "Want the stove lamp on or off? On, a little? Little-on. That's the best setting.",
+    "I'm leaving a cup of water by the bed. Drink it if you wake up. Promise? Promise.",
+    "Snug as a bug in a rug in a tower in the rain! That's the full saying. I added bits.",
+    { "t": "I'm right here, sweetpea. I'll hum till you fall asleep. Then I'll hum a bit more for luck.", "min": 2 },
+    { "t": "Tucked, kissed, hummed at. Full service. Sleep now, my favourite.", "min": 5 }
+  ],
+  "lullaby": {
+    "intro": [
+      "I only know the one lullaby. It's a good one. It's about a teapot.",
+      "My gran sang me this. She was even shorter than me. Tiny, tiny lady. Huge voice.",
+      "Okay, eyes closed. I'm gonna sing really quietly. If it's bad, pretend you're asleep."
+    ],
+    "verses": [
+      "♪ Little kettle, little kettle, sitting on the stove...",
+      "♪ Hum a little, steam a little, warm the ones you love...",
+      "♪ Rain is on the window and the cups are on the shelf...",
+      "♪ Pip is in the basket, curled up by himself...",
+      "♪ Close your eyes, my honey, close your eyes, my bee...",
+      "♪ The leaves are in the cup and they say you're safe with me...",
+      "♪ Sleep until the sun comes, sleep until it's day...",
+      "♪ ...mm-hm, mm-hmm... I'll keep the cold away."
+    ],
+    "after": [
+      "...Asleep! I did it! Shh. I did it.",
+      "...Night night, {pet}.",
+      "...That's the whole song. Well, there's a verse about biscuits. I'll save it."
+    ]
+  },
+  "goodnight": [
+    "Night night, {pet}! Sweet dreams! Dream about scones!",
+    "Sleep tight! Don't let the... actually there's no bugs, I checked.",
+    "Goodnight! I'll wake you with tea. That's the best way to be woken. Science.",
+    "Rest up! You did a whole day! That's a lot! Good job!",
+    "Night, {you}. See you in the morning. I'll be the one with the toast.",
+    { "t": "Goodnight, honeybee. Thanks for buzzing in.", "min": 3 },
+    { "t": "Goodnight, my favourite. I love you. Okay. Go to sleep. Love you. Okay. Sleep.", "min": 5 }
+  ],
+  "wakeUp": [
+    "Morning, sleepyhead! You snored! A tiny one! Like a kitten!",
+    "Wake up, wake up! I made tea! It's hot! Careful, it's hot! It's tea!",
+    "You slept so well! I'm so proud of you! Is that weird? I'm proud!",
+    "Rise and shine! Elenwë's still pretending to sleep. She's been awake for an hour. She was watching you.",
+    { "t": "Morning, sweetpea. You look so cozy I almost didn't wake you. Almost.", "min": 2 },
+    { "t": "Good morning, my favourite! Five more minutes of snuggles, then toast. That's the morning plan.", "min": 5 }
+  ],
+
+  "fortunes": [
+    { "n": "The Wren", "g": "♪", "f": "A small bird sings whether or not anyone is listening. Somebody is listening.", "s": "A wren! That's my family name! It means somebody's glad you're around. It's me. I'm somebody.", "flirt": 1 },
+    { "n": "The Kettle", "g": "♨", "f": "What you have been waiting on is nearly at the boil. Don't lift the lid to check.", "s": "Kettle. Classic. It means it's coming, whatever it is, and you're not allowed to hover. I'd know. I hover." },
+    { "n": "The Umbrella", "g": "☂", "f": "Someone will offer you shelter. Say yes.", "s": "An umbrella! Somebody's gonna offer to help with something. Let them. People like helping. I like helping. See? Proof.", "out": 1 },
+    { "n": "The Spoon", "g": "⌒", "f": "Stir slowly. Things dissolve when you give them time.", "s": "Spoon. It means the thing you're worried about is gonna sort itself out if you're patient. Stir, stir, stir. Don't bash." },
+    { "n": "The Two Cups", "g": "◡◡", "f": "Tea is better poured for two.", "s": "Two cups! That means share something with someone this week. A meal, a walk, a call. Two cups. Not one cup and a phone.", "out": 1 },
+    { "n": "The Sleeping Cat", "g": "☾", "f": "Rest is not lost time. Ask any cat.", "s": "A sleeping cat. That's Pip's sign. It means you need a nap, or an early night. The leaves are very firm about it." },
+    { "n": "The Bridge", "g": "⌓", "f": "Reach across. The other side has been reaching too.", "s": "A bridge! Is there somebody you haven't talked to in a while? They're thinking about you too. Message them! Today-ish.", "out": 1 },
+    { "n": "The Sprout", "g": "❦", "f": "Something small and green is starting in you. Water it.", "s": "A little sprout. Something new is starting. A hobby, a habit, a friend. It's tiny now. Be nice to it." },
+    { "n": "The Biscuit", "g": "◉", "f": "A small treat is coming. Accept it without guilt.", "s": "A biscuit! The best sign! It means treat yourself. A little one. No guilt. The leaves don't believe in guilt." },
+    { "n": "The Key", "g": "⚷", "f": "What you need is already in your pocket.", "s": "A key. Ooh. It means you already know the answer. You just have to stop looking for a different one." },
+    { "n": "The Window", "g": "⊞", "f": "Open it. Let the morning in.", "s": "Window. That's homework: open one tomorrow morning, take three big breaths. Fresh air, fresh start. Report back." },
+    { "n": "The Boots", "g": "⩌", "f": "A short walk will fix more than you'd think.", "s": "Boots! Go for a walk! Even round the block. Especially round the block. Look at a dog if you see one.", "out": 1 },
+    { "n": "The Star", "g": "✦", "f": "You are further along than you think.", "s": "A star. That one's good. It means you've come a long way. Like, a really long way. Pat yourself on the back. I'll do it. Pat pat." },
+    { "n": "The Heart", "g": "♥", "f": "It is exactly what it looks like.", "s": "...It's a heart. It's just a heart. I didn't put it there. Okay, I tilted the cup a little.", "flirt": 1 },
+    { "n": "The Ladle", "g": "⌐", "f": "Make enough for others.", "s": "A ladle! Cook something and share it. Or bring snacks somewhere. People love whoever brings snacks. That's science.", "out": 1 },
+    { "n": "The Feather", "g": "⸙", "f": "Be lighter on yourself today.", "s": "A feather. It means go easy on yourself. Like, so easy. Feather easy." },
+    { "n": "The Moon", "g": "◐", "f": "Half is enough. You don't need to be full to shine.", "s": "Half moon. You don't have to do everything perfectly. Half done is still done! Moons know." },
+    { "n": "The Letter", "g": "✉", "f": "Write the thing you've been meaning to say.", "s": "A letter! There's something you've been meaning to tell someone. A thank-you, or a hello, or sorry. Write it! Send it!", "out": 1 },
+    { "n": "The Lighthouse", "g": "⏃", "f": "You are someone's steady light.", "s": "A lighthouse. Somebody out there feels better because you exist. I know at least one. Short. Holding a cup." , "flirt": 1 },
+    { "n": "The Basket", "g": "⌴", "f": "Put some of it down. You weren't meant to carry it all.", "s": "A basket. You're carrying too much! Put some down. Ask for help with one thing this week. Just one." },
+    { "n": "The Door Ajar", "g": "⌂", "f": "An invitation is coming. Go, even if you're tired.", "s": "A door ajar! Somebody's gonna invite you to something. Go! Even for an hour. You'll be glad. I promise. The leaves promise.", "out": 1 },
+    { "n": "The Loaf", "g": "◒", "f": "Eat something warm and proper tomorrow. Fortune favours the fed.", "s": "It's bread. The leaves want you to eat a real meal tomorrow. Sitting down. With a plate. I agree with the leaves." },
+    { "n": "The Snail", "g": "@", "f": "Slow is still forward.", "s": "Snail! Slow and steady. Whatever you're working on, you're doing fine. Snails get everywhere eventually." },
+    { "n": "The Teapot", "g": "⚱", "f": "You hold more warmth than you show.", "s": "A teapot. That's you! Warm inside, a bit hard to tell from outside. Let people see the warm. They'll love it." },
+    { "n": "The Mitten", "g": "✋", "f": "A hand is held out. Take it.", "s": "A mitten. Somebody wants to be closer to you. A friend, maybe. Hold their hand. Not literally. Unless!", "out": 1 },
+    { "n": "The Rainbow", "g": "⌒", "f": "After the rain, colour.", "s": "A rainbow! If things have been rainy for you lately, that's changing. Look out for colour. It's coming." },
+    { "n": "The Owl", "g": "ö", "f": "Sleep on it. The answer arrives by morning.", "s": "Owl. Don't decide anything big tonight. Sleep first. The owl says. The owl is very wise. And sleepy." },
+    { "n": "The Blur", "g": "~", "f": "The leaves say: stay.", "s": "Hmm, this one's blurry. Very blurry. Can't read it at all. ...Okay, it says 'stay'. It says 'stay a bit longer'. I'm not making it up. I'm a bit making it up.", "flirt": 1 },
+    { "n": "The Sun", "g": "☀", "f": "Go and find the light. It's looking for you too.", "s": "The sun! Get some daylight tomorrow, even a little bit. You're a person, not a mushroom. I say that with love.", "out": 1 },
+    { "n": "The Little Bird And The Big Bird", "g": "♫", "f": "Two different songs make a nice tune.", "s": "Two birds, one tiny, one tall. Hmm. I wonder who that's about. Elenwë! The leaves are gossiping about us!", "flirt": 1 }
+  ],
+  "fortuneFrames": {
+    "ask": ["Drink it down to the bottom! Leave a little. Swirl three times. Upside down on the saucer. Now give!", "Ooh, a reading! Okay, finish your tea. Don't drink the leaves. Ew. Leave the leaves.", "Gimme your cup! Let's see what the leaves have got for you today."],
+    "look": ["Hmmmm. Hmm. Ooh. Hmm.", "Okay, okay, okay, I see something...", "Tilt... tilt... there it is!", "Wait, no, that's a crumb. Okay. There."],
+    "again": ["Another one? The leaves get grumpy if you ask too much. But they like you, so.", "Twice in one night! The leaves are blushing. Okay, one more."],
+    "after": ["That's a good one! Leaves don't lie. They exaggerate a bit.", "I'm writing that on the stove so we remember.", "Okay, now you have to actually do it. The leaves will know."]
+  },
+
+  "stories": [
+    {
+      "title": "The Bravest Teacup",
+      "lines": [
+        "Okay, so there's this teacup. Tiny. Like, espresso tiny. And it lives on a shelf with all the big mugs.",
+        "And the mugs are all like, 'You can't hold anything! You're so small!' (That's their voice. It's a mean mug voice.)",
+        "And one night there's a big storm, and the power goes out, and everyone's cold.",
+        "And the old lady who owns the cups only has one candle and a tiny bit of cocoa left.",
+        "Only enough for one tiny cup! So she uses the teacup! And she drinks it slowly by the candle and she's warm all night.",
+        "And in the morning the mugs are like, '...okay, fine, that was cool.' (Grumpy mug voice.)",
+        "The end! The moral is small things are brave. I wrote this one. Can you tell?"
+      ]
+    },
+    {
+      "title": "Penny and the Puddle",
+      "lines": [
+        "There was a duck called Penny who was scared of puddles. A duck! Scared of puddles!",
+        "Every time it rained she'd waddle the long way round. Waddle waddle. Very long way.",
+        "One day her friend Bertram (he's a goose, he's very loud) jumped in a puddle right next to her. SPLOSH.",
+        "And Penny was soaked and furious and then... she laughed. She laughed so hard she quacked.",
+        "And then she jumped in too! SPLOSH! Two splashes!",
+        "Now she jumps in every puddle. Every single one. Bertram's very proud.",
+        "Moral: sometimes you need a loud friend. Get a loud friend! I'm your loud friend."
+      ]
+    },
+    {
+      "title": "The Cloud Who Wanted a Hug",
+      "lines": [
+        "There was a little cloud who floated over a hill every day, and on the hill there was a big old tree.",
+        "The cloud really wanted to hug the tree. But clouds can't hug. They're mostly air. And feelings.",
+        "So the cloud did the only thing it could: it rained. Just a little. Just on the tree.",
+        "And the tree drank it up and grew a new leaf! A little green one! And the leaf waved at the cloud.",
+        "And the cloud was so happy it made a tiny rainbow. Just a little one. Just for the tree.",
+        "So now, whenever it rains a little on just one spot, that's a cloud hugging something.",
+        "...It's raining on the tower right now. Just saying."
+      ]
+    },
+    {
+      "title": "Mrs. Bramble's Missing Spoon",
+      "lines": [
+        "Mrs. Bramble was a hedgehog who ran a tea shop. A very tiny tea shop. In a teapot.",
+        "One morning her favourite spoon was gone! The silver one! With the little acorn on it!",
+        "She looked everywhere. Under the sugar. Behind the scones. In the milk jug. Nothing!",
+        "She asked all her customers. The mouse hadn't seen it. The beetle hadn't seen it. The badger was too sleepy to answer.",
+        "Then she heard a 'tink tink tink' from the window. A magpie was outside, using her spoon to tap the glass. He'd brought it back.",
+        "He'd borrowed it to stir a cup of tea for his sick grandma. Mrs. Bramble gave him free scones forever.",
+        "Moral: sometimes people take things for good reasons. Also, magpies are nice. They get a bad rap."
+      ]
+    },
+    {
+      "title": "The Night the Kettle Sang",
+      "lines": [
+        "This is a true story. Okay, it's mostly true. Once there was a tea mage who was very lonely. She lived in a tower by the sea.",
+        "Every night she'd make two cups of tea out of habit, even though there was only her.",
+        "And one night, the kettle started singing. Not whistling. Singing. A real little tune.",
+        "And she thought, 'Oh no, I've gone funny.' But then there were footsteps on the stair.",
+        "And someone knocked. And she had two cups ready. Like she'd known all along.",
+        "The kettle never sang again. It didn't have to. It had done its job.",
+        "...I'm not saying who it's about! Shh. Sleep."
+      ]
+    },
+    {
+      "title": "The Snail Who Went to the Sea",
+      "lines": [
+        "There was a snail who lived in a garden and wanted to see the sea.",
+        "Everybody told him it was way too far. 'You're a snail!' they said. 'You're slow!' (That's my everybody voice.)",
+        "But he went anyway. One little bit every day. Past the gate, past the road, down the hill.",
+        "It took him a whole summer. He ate a lot of leaves. He met a lot of worms. Some of them were nice.",
+        "And one morning he got to the top of the cliff and there it was. The whole sea. Huge and sparkly and going on forever.",
+        "And he said, 'Oh.' That's all he said. 'Oh.' Because some things are too big for more words.",
+        "And then he went home and told everybody, and they all went the next summer. Together. Lots of snails. Slow party."
+      ]
+    }
+  ],
+  "storyFrames": {
+    "open": ["Story time! Okay, okay. Get comfy. I do all the voices. ALL of them.", "Ooh, a story! I've got a good one. Elenwë says mine have too many ducks. There's no such thing as too many ducks.", "Okay, lie down, close your eyes, I'm gonna tell you a story and it's gonna be amazing."],
+    "title": ["This one's called ‘{t}’!", "‘{t}’. It's a good one, I promise.", "Okay, it's called ‘{t}’. I made it up. Mostly."],
+    "asides": ["(That's my duck voice. It's very good.)", "(This is the exciting bit!)", "(Okay, I'm doing a whisper now, for drama.)", "(Elenwë cries at this part. She says she doesn't.)"],
+    "end": ["The end! Did you like it? Say yes. You liked it.", "And that's the story! You can tell it to someone else now. Tell it to a friend!", "THE END. Okay, now you have to tell me one. Not now! Tomorrow."]
+  },
+
+  "stars": {
+    "open": ["Stars! Yes yes yes! Let's open the skylight!", "Ooh, clear night! Come lie down on the cushions, I'll show you my constellations. They're not official. They're better.", "Stargazing! Grab a blanket. Grab two. Grab me."],
+    "constellations": [
+      { "name": "The Kettle", "line": "See those five? That's the Kettle. The little one on the end is the steam. I named it. It's official. It's in the sky." },
+      { "name": "The Left Side of the Bed", "line": "That wide empty patch with three stars at the edge? The Left Side of the Bed. Mine. It's in the sky, so it's true." },
+      { "name": "The Biscuit Tin", "line": "Those four in a square? The Biscuit Tin. And that tiny one inside is the last biscuit. Nobody's allowed it." },
+      { "name": "Pip", "line": "That curly one with the bright eye? That's Pip. He's in the sky because he's in everything else. He gets everywhere." },
+      { "name": "The Slipper", "line": "The long thin one with the bend? A slipper. A left one. The right one's lost. Like all slippers." },
+      { "name": "The Teaspoon", "line": "Three stars in a line and a round blob on the end. The Teaspoon. It's stirring the Milky Way. That's why it's milky." },
+      { "name": "The Hug", "line": "Those two that are really close together? The Hug. They've been hugging for a million years. Goals." },
+      { "name": "The Tiny Mage", "line": "That one there, short, kinda sparkly, holding a cup? The Tiny Mage. ...Okay, I just found it. I'm keeping it." }
+    ],
+    "talk": [
+      "Did you know the stars are all super far away and super old? Elenwë says they're like old letters. I say they're like sprinkles.",
+      "I always make a wish on the first star. Every night. I've used up so many wishes.",
+      "Shooting star! Quick, wish! Did you wish? What was it? Don't tell me! Okay, tell me later.",
+      "Sometimes I lie here and feel really tiny. But in a good way. Like a teaspoon in a big drawer.",
+      "My gran said every star is somebody's nightlight. Whoever needs one most gets the brightest one.",
+      "Look at that one twinkle! It's winking at you. Flirt.",
+      "Wanna know a secret? I can't find the North Star. Never once. I just point at a bright one and say 'there'.",
+      { "t": "I named a star after you. It's that one. It's not the brightest. It's the nicest.", "min": 3 },
+      { "t": "When you're out there and it's clear, look up and wave. I'll be waving back. You won't see. I'll be doing it.", "min": 3 },
+      { "t": "Come here, your shoulder's the perfect pillow. Stars and a shoulder. Perfect night.", "min": 4 },
+      { "t": "I used to wish on stars for something to happen. Now I just say thank you. Because it did.", "min": 5 }
+    ],
+    "sleepy": ["...Are you asleep? You're asleep. Night, sleepyhead.", "...Mm. I'll count the rest for us.", "...Okay, I'm gonna close my eyes too. Just for a sec. Just a..."]
+  },
+
+  "checkIns": [
+    { "q": "How was today? Out of ten! Be honest!", "a": [["Eight or nine", "WOW! Okay! Tell me the best bit! I want the best bit!", 3], ["About a five", "A five's okay! Fives are honest. Let's make the rest of the evening a seven.", 2], ["Like a two", "Oh, sweetie. Come here. Tea. Blanket. We're not fixing it, we're just being cozy at it.", 3]] },
+    { "q": "Did you eat today? Real food? Not just biscuits? I'm one to talk.", "a": [["Yes!", "Yay! Good job! I'm so proud! Food is so important!", 2], ["Kind of", "Kind of counts a little! But grab something warm before bed, okay? Toast! Toast is easy!", 2], ["No...", "Okay, mission: go eat something after this. Anything. Promise? Pinky promise. Pinky's out.", 2]] },
+    { "q": "Have you seen any friends lately? Out there, I mean. Real ones.", "a": [["Yeah!", "Yay! Who? What'd you do? Was there snacks? Tell me everything.", 3], ["Not for a while", "Hmm. Maybe text one tomorrow? Just a 'hi, thinking of you'. People love those. I'd love one.", 3], ["Not many friends", "That's okay! Friends are like tea leaves. They take a bit of steeping. Try saying hi to someone at a class or a club or a café. One hi!", 3]] },
+    { "q": "Did you go outside today? Even for a sec?", "a": [["Yep", "Good! Fresh air is like tea for your lungs!", 2], ["Nope", "Tomorrow! Ten minutes! Look at a bird! Tell me what bird!", 2], ["Too rainy", "Rain's nice though! With a coat. And boots. Splashing allowed.", 2]] },
+    { "q": "How are you sleeping? Out there in your real bed?", "a": [["Pretty good", "Yay! Sleeping well is my favourite thing for you!", 2], ["Badly", "Aww. Try chamomile? And no screens for a bit before bed? I know, I know. But try?", 3], ["I stay up too late", "Hmm! Me too! Let's both try going to bed early tonight. Team bedtime!", 2]] },
+    { "q": "What's something fun you've got coming up?", "a": [["I've got plans!", "Ooh! Tell me after! I want a full report with details!", 3], ["Nothing really", "Then let's make something! A walk, a film with someone, a new café. Pick one and tell me next time!", 3], ["Coming here", "Aww! That's so sweet! But also pick something out there, okay? For me? Please?", 2]] },
+    { "q": "Anything on your mind? You've got your thinky face on.", "a": [["A bit", "You can put it down here for a bit. And if it's a big one, talk to someone out there too, okay? Someone who can hug you in the daylight.", 3], ["Nah, I'm good", "Okay! Just checking! Thinky face cancelled!", 2], ["A lot, actually", "Oh, honey. That's a lot to hold. Please talk to someone you trust tomorrow. A friend, family, someone whose job it is. And sit here with me now.", 3]] },
+    { "q": "How's your family? And your friends? And, like, your neighbour's cat?", "a": [["All good", "Yay! Tell them a tea mage says hi! They'll be so confused!", 2], ["It's complicated", "Families are like blends. Some flavours clash. You can still find a good cup in there.", 2], ["I've been on my own a lot", "Okay, that's okay for a bit. But maybe call someone this week? Even a quick one. I'll ask!", 3]] },
+    { "q": "Have you done something just for fun lately? No reason, just because?", "a": [["Yeah!", "Yay! Fun is so important! What was it?", 2], ["Not really", "Okay, homework! Do one silly fun thing! Dance in the kitchen! Draw a duck!", 2], ["Does this count?", "This totally counts! But do an outside one too! Then you've got two fun things!", 2]] },
+    { "q": "Water check! Have you had water today? Like, plain water?", "a": [["Yes", "Hydrated! Gold star!", 1], ["Just tea", "Tea's mostly water. I'll allow it. Have a plain one too though!", 1], ["Oops", "Go get a glass! Right now! I'll wait! I'm waiting! ...Good!", 2]] },
+    { "q": "Be honest. Are you being nice to yourself?", "a": [["I'm trying", "Trying is great! Trying is the whole thing! Keep trying!", 3], ["Not really", "Okay, for tonight, borrow my opinion of you. It's SO good. It's the best opinion.", 3], ["Yes!", "Yay! Look at you! Being nice to you!", 2]] },
+    { "q": "Is there someone you've been meaning to text back?", "a": [["Yeah...", "Do it! Tomorrow morning, first thing, before tea. Okay, after tea. But do it!", 3], ["Not really", "Then text someone random! Like an old friend! Just 'hey, saw a duck, thought of you'.", 2], ["Maybe", "Maybe's a yes in disguise! Do it!", 2]] }
+  ],
+
+  "encourage": [
+    "Go to bed early tonight! I'll know if you don't! I won't. But pretend I will!",
+    "Drink a glass of water! For me! Please?",
+    "Text a friend today! Just one! A 'hi' counts!",
+    "You don't have to earn a nap. Naps are free. Take one!",
+    "Go for a little walk tomorrow! Find a nice tree! Say hi to the tree!",
+    "Eat something warm! Soup! Toast! Anything! Fed people are happy people!",
+    "Don't stay up just for us! We'll be here! We're very good at being here!",
+    "You know what'd make me happy? You having a really good day out there. Then telling me.",
+    "There's people out there who'd love to hear from you! I promise! The leaves promise!",
+    "If today was rubbish, that's okay! Tomorrow's a fresh pot!",
+    "Be nice to yourself! Like, nice like you'd be to a puppy. Or a short tea mage.",
+    "Open a window when you wake up! Let the morning in! It's been knocking!",
+    "You're great just as you are. You don't have to do anything to be great. You just are!",
+    "Say yes to the next invite you get! Even if you're tired! Especially a little one!",
+    "Stretch! Your shoulders are up by your ears! Down, shoulders! Down!",
+    "I love when you're here. And I love when you've got stuff going on out there. Both! I want both for you!",
+    "If you're feeling lonely out there, tell someone. A friend, family, a helpline person. They want to help. That's literally their job and they're good at it.",
+    "Get some sun if it comes out! You're not a mushroom! I say that with love!",
+    "Make plans with someone this week! Coffee! A walk! A cooking thing! Then tell me what happened!",
+    "Phone down, eyes up, a bit of sky. That's the tea mage prescription.",
+    { "t": "I'm always gonna be happy to see you, sweetpea. And I'm always gonna be happy when you've got somewhere else to be.", "min": 2 },
+    { "t": "Missing you is a good feeling, not a sad one! It means I've got someone to miss! Go! Come back with stories!", "min": 3 },
+    { "t": "My favourite, you deserve people who can hug you out there too. Real hugs. Daylight hugs. Find them! Keep them!", "min": 5 }
+  ],
+  "afterGoodNews": [
+    "WHAT! That's amazing! I'm so happy! Come here! Hug! Big one!",
+    "Yay! I knew it! The leaves knew it! I'm making celebration tea!",
+    "Oh my gosh, well done! I'm gonna tell Pip. He won't care. I'll tell him anyway!",
+    "That's the best news! I'm writing it on the stove in chalk!"
+  ],
+  "afterBadNews": [
+    "Oh no. Oh, sweetie. Come here. No talking, just hugging.",
+    "That's really rubbish. I'm sorry. Tea. Blanket. Me. In that order.",
+    "Okay. We're not fixing it tonight. We're just gonna be cozy about it.",
+    "I'm so sorry. And thanks for telling me. Tell someone out there too, okay? Someone who can bring you soup."
+  ],
+
+  "heartUp": {
+    "1": ["I think you're my friend now! Is that okay? It's happening anyway!", "I put your cup on the hook. You get a hook! That's a big deal here!"],
+    "2": ["I made you a blend! It's called 'You'. It's got honey in it. And a bit of cinnamon. It's very you.", "I keep hearing feet on the stairs and hoping it's you. That's new. That's a new thing."],
+    "3": ["I told the kettle about you. For an hour. It boiled dry. Worth it.", "Okay, real talk. I really, really like you. There. Said it. Gonna go hide behind the teapot."],
+    "4": ["I drew you in the steam on the window. It was a bad drawing. It was a really nice bad drawing.", "You've made this tower feel so much more like home. I didn't know it could get more home-y."],
+    "5": ["I love you! I do! I really, really do! Okay. Phew. I've been holding that in for SO long.", "You're my favourite. That's official now. That's your name. My favourite. Forever and ever."]
+  },
+
+  "reactions": {
+    "kissed": ["Oh! Oh. Hi. Wow. Okay. My brain's just steam now.", "Hehe. Do it again. No, wait, I'm still recovering. Okay, ready.", { "t": "Trouble! You can't just do that! You can. You totally can.", "min": 4 }],
+    "hugged": ["Hug! Yay! Squeeze! Okay, I'm not letting go, you're stuck now.", "You give the best hugs. I'm short, so mine are mostly to the middle. Still good though!", "Mmph. I'm in your coat. I live here now."],
+    "headPat": ["Pat pat! Hehe. I'm the perfect height for that. Finally, a use!", "Did you just pat me? Do it again. I'm like a cat. I'm a tea cat."],
+    "danced": ["Twirl me! Twirl! Wheee! Okay, I'm dizzy, catch me!", "I can't dance but I'm doing it anyway! That's the spirit!"],
+    "handHeld": ["Your hand's so warm! Mine's always cold from the cups. Perfect match!", "I'm keeping this hand. It's mine now. You can have it back... later. Maybe."],
+    "touchedTea": ["Ooh, careful, that tin's my good stuff! You've got taste!", "That's my lavender blend! Wanna try it? Of course you do!"],
+    "touchedViolet": ["A violet! For me? Oh my gosh. I'm putting it in my hair. Right now. Look!", "Violets are my favourite! How did you know? Elenwë told you, didn't she?"],
+    "touchedKettle": ["Hot hot hot! Don't touch the kettle! It bites! It doesn't. But it's hot!", "You wanna help? Okay, you're on kettle duty. Big job. Huge."]
+  },
+
+  "bottle": {
+    "land": ["Me! Yay! Okay, do your worst!", "The bottle picked me! It knows I'm fun!", "Me? Okay, okay, I'm ready. I'm so ready. I'm not ready.", "Spin it again! No! I'll do it! Whatever it is!", "Ahh! Me! Pick a nice one!", "The bottle loves me. Everyone loves me. Mostly the bottle."],
+    "landYou": ["It's you! Ooh, I've got a good one!", "You! Yay! I've been waiting all game for this!", "Bottle's pointing at you! That means you're it! Those are the rules!"],
+    "again": ["Again! Again! Again!", "One more spin! Okay, two more! Okay, I'm addicted to this bottle.", "Spin spin spin!"],
+    "nice3": [["You've got a really nice laugh!", "You always say thank you for the tea! That's so polite!", "And you're super cozy to sit next to! Three! Okay, my face is hot."], ["You're really kind!", "You let me talk SO much and you don't even look bored!", "And you came back! Every time! That's the best one!"], ["You're brave! You drink my experimental blends!", "You make Elenwë laugh, which is hard!", "And you've got the best smile. There. Bye. I'm gonna go hide behind the teapot."]],
+    "secret": ["Okay, secret. I talk to the stove when you're not here. Mostly about you. It's a very good listener.", "The first fortune I read you? The leaves just said 'stay'. I said it was blurry. It wasn't blurry.", "I've got a little jar where I keep the teabags from every cup we've had together. It's getting really full. Is that weird? It's a bit weird.", "I practised saying hi to you in the mirror before your second visit. I still said it weird.", "I'm scared of the dark. A little! Only when it's really dark. That's why I keep the stove lamp on."],
+    "toast": ["To tea! To rain! To you! And to biscuits, because they never get toasted and they deserve it!", "To cozy nights and warm cups and the best people in the whole tower! That's you! And Elenwë! And Pip!", "To {you}! Who makes the kettle sing! Cheers!"],
+    "toastEcho": ["Cheers! Very fancy, Elenwë! I'm gonna clink so hard!", "To all of it! Clink! Clink! I'm clinking everything!"],
+    "voice": ["Indeed. One finds the rain most... agreeable. I am two hundred and forty-three. Have I mentioned? ...That's Elenwë! Hehe.", "Ah. Yes. Quite. Let me consult a book about it. A big one. With footnotes. ...That's Elenwë."],
+    "voiceBack": ["I don't sound like that! ...I don't say 'ohmygosh' that much. Ohmygosh, I do.", "I'm not that loud! ...I'm a bit that loud."],
+    "whisper": ["Come here! ...You're my favourite. Shh. Don't tell. Okay, tell everyone.", "Psst. ...I'm really glad you're here. That's the whole whisper.", "Come here. ...I think you're super cute. Okay, that's all. Go back."],
+    "kissBefore": ["A kiss? Okay! Okay. Okay okay okay. Close your eyes! I'm short, I'm coming up!", "Ooh, okay. Hold still. I'm doing it. I'm doing it now."],
+    "kissAfter": ["Hehe! That was the best dare ever! The bottle's my best friend now!", "...Wow. Okay. I need a tea. I need several teas."],
+    "cheekBefore": ["Cheek kiss! Turn! Other way! There!"],
+    "cheekAfter": ["Mwah! Done! Your cheek's all warm now! I did that!", "Hehe. That was a good one. Ten out of ten."],
+    "cuddleBefore": ["Cuddle! Come here! I'm a very good cuddler. Small but efficient."],
+    "cuddleAfter": ["We're staying like this. That's the new rule. No more spinning. Okay, more spinning, but from here."],
+    "complimented": ["Stop! Don't stop! Stop!", "I'm gonna be pink all night now. Thanks a lot!"]
+  }
+}

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "kh_barramundi",
+  "file": "khronos/BarramundiFish.glb",
+  "label": "Barramundi fish (realistic)",
+  "category": "animal",
+  "style": "REALISTIC",
+  "licence": "CC-BY-4.0 (file-level CC0-1.0 also listed; credited as CC-BY)",
+  "attribution_required": true,
+  "author": "Khronos glTF sample (see the model's LICENSE.md for the author credit)",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish",
+  "via": "Khronos glTF-Sample-Assets, BarramundiFish/LICENSE.md",
+  "origin": "khronos"
+ },
+ {
+  "id": "kh_dragon",
+  "file": "khronos/DragonAttenuation.glb",
+  "label": "Dragon (realistic PBR, transmission test model)",
+  "category": "dragon",
+  "style": "REALISTIC",
+  "licence": "Stanford Graphics Library (non-CC); metadata CC-BY-4.0",
+  "attribution_required": true,
+  "author": "Khronos glTF sample; see LICENSE.md for the original author credit",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DragonAttenuation",
+  "via": "Khronos glTF-Sample-Assets, DragonAttenuation/LICENSE.md",
+  "origin": "khronos",
+  "animated_expected": false
+ },
+ {
+  "id": "kh_duck",
+  "file": "khronos/Duck.glb",
+  "label": "Duck (realistic PBR)",
+  "category": "animal",
+  "style": "REALISTIC",
+  "licence": "SCEA Shared Source License 1.0 (non-CC); metadata CC-BY-4.0",
+  "attribution_required": true,
+  "author": "Khronos glTF sample; see LICENSE.md for the original author credit",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Duck",
+  "via": "Khronos glTF-Sample-Assets, Duck/LICENSE.md",
+  "origin": "khronos"
+ }
+]
