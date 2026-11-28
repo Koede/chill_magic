@@ -1,0 +1,20 @@
+{
+ "models": [
+  ["polyhaven-models-furniture", "round_wooden_table_01", "observatory, rain room, cellar", "round table for the alcove, tasting table and chart table"],
+  ["polyhaven-models-furniture", "wooden_stool_01", "cellar, herbology, cata", "stools for the cask table and the lab"],
+  ["polyhaven-models-furniture", "vintage_wooden_drawer_01", "potion lab, herbology, pantry", "apothecary and seed drawers"],
+  ["polyhaven-models-furniture", "side_table_01", "headmaster, study, rain room", "side tables by the settee and loveseat"],
+  ["polyhaven-models-furniture", "Shelf_01", "archive, pantry", "plain shelving bay for the archive and pantry"]
+ ],
+ "textures": [
+  ["polyhaven-textures-wood-3", "smoked_walnut_veneer", "study", "partners desk top and wall panelling"],
+  ["polyhaven-textures-wood-2", "old_wooden_floor_01", "headmaster, charms, baths", "worn floorboards"],
+  ["polyhaven-textures-wood-2", "oak_wood_planks", "kitchen, dining, herbology", "scrubbed oak tables and benches"],
+  ["polyhaven-textures-wood-2", "medieval_wood", "entrance hall, archive, cellar", "beams, casks and lintels"],
+  ["polyhaven-textures-stone-2", "old_stone_wall_02", "archive, cellar, potion lab, cata", "basalt walls"],
+  ["polyhaven-textures-stone-2", "monastery_stone_floor", "fountain court, archive, cellar", "flagged floors and cloister"],
+  ["polyhaven-textures-stone-2", "mossy_stone_wall", "tree court, garden, fountain court", "moss-covered garden walls"],
+  ["polyhaven-textures-concrete", "clay_plaster", "rain room, study, baths", "limewash-like plaster (recolour later)"],
+  ["polyhaven-textures-metal", "rusty_metal_03", "greenhouse, observatory, potion lab", "iron stands, dome frames, the stove"]
+ ]
+}
