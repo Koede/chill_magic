@@ -53,3 +53,9 @@ These were made by the scripts in `scripts/` from noise, maths and the fonts abo
 ## Underground rooms (web/underground, web/wine-cellar, web/dungeon-archive, web/catacomb, web/lantern-nook, web/rain-room)
 
 Uses the Poly Haven / ambientCG CC0 texture sets already listed above (rustic_stone_wall, castle_wall_slates, basalt_wall, monastery_stone_floor, flagstone_floor, slate_floor, old_wood_floor, dark_wood, oak, rough_pine_door, wooden_panels, japanese_cedar_planks, brass_aged, cast_iron, parchment, paper005, moss_velvet, knitted_fleece, wool_boucle, rough_linen, patchwork_quilt, clay_plaster, leather_tan, book_pattern), downsized to 512 px by `web/underground/tools/bundle_assets.py`, and the original sounds in `assets/audio`. The brick, runes, fern and all other props are made in code. No new third-party files.
+## Classroom wing (Baths, Herbology, Charms, Headmaster)
+
+- Rooms under `web/baths`, `web/herbology`, `web/charms`, `web/headmaster`, engine in `web/wing-kit/`. All furniture, plants, the owl and portraits are procedural (no scanned models).
+- Textures: the Poly Haven / ambientCG PBR sets already listed above (flagstone floor, stone wall, plaster, wood, slate), reused from `assets/textures/`.
+- Tarot cards: `data/tarot.csv` and the `assets/tarot` frame, as listed above.
+- Sound: `web/shared/soundscape.js`, `music.js`, `rooms.js`, `sfx-synth.js` copied from the soundscape branch (procedural, no samples).
