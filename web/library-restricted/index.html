@@ -358,7 +358,13 @@ const sfx = {
   hum() { if (!A.ctx) return; const t = A.ctx.currentTime; [55, 62, 67].forEach((n, i) => A.tone(440 * Math.pow(2, (n - 69) / 12), t + i * .3, 2.4, .03)); },
   thunder() { if (!A.ctx) return; if (!play('thunder', .8)) A.one(5, 160, 'lowpass', .9); },
 };
-function audioFrame() { if (!A.ctx) return; const now = A.ctx.currentTime; A.master.gain.setTargetAtTime(S.sound ? .9 : 0, now, .15); A.roof.gain.setTargetAtTime(.08 + .45 * S.rainLevel * S.rainLevel, now, .5); }
+function audioFrame() { if (!A.ctx) return; const now = A.ctx.currentTime; A.master.gain.setTargetAtTime(S.sound ? .9 : 0, now, .15); A.roof.gain.setTargetAtTime(SS ? 0 : .08 + .45 * S.rainLevel * S.rainLevel, now, .5);
+  if (SS) { const w = ['drizzle', 'steady', 'storm'][S.rain]; if (SS.__w !== w) { SS.__w = w; SS.setWeather(w); } try { SS.setWindowDistance(Math.max(0, L - pos.x)); SS.setVolumes({ master: S.sound ? 1 : 0 }); } catch (e) {} } }
+// The shared soundscape kit (web/shared/soundscape.js), when it is there and the page is served over http; the attic preset
+// (rain on slates just overhead) suits this room. Opened from disk, or without the kit, the page's own sound carries on.
+let SS = null;
+function startSoundscape() { if (!A.ctx || !/^https?:$/.test(location.protocol)) return;
+  import('../shared/soundscape.js').then(async m => { const ss = new m.Soundscape({ base: '../../assets/audio/', ctx: A.ctx }); await ss.start(); ss.goTo('attic'); ss.setTime('night'); SS = ss; }).catch(() => {}); }
 
 // ---------- words ----------
 const SECRETS = { ledger: 'A name in the keyholders\' ledger', top: 'The book on the top shelf', hum: 'The book that hums', bar: 'The bar that rang wrong' };
@@ -468,7 +474,7 @@ function setRain(i) { S.rain = i; ['w0', 'w1', 'w2'].forEach((id, k) => $(id).se
 function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read(journalHTML()));
-function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); } catch (e) {} }
+function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); startSoundscape(); } catch (e) {} }
 $('enter').addEventListener('click', begin);
 let bob = 0, stepAcc = 0;
 function move(dt) { if (S.reading || S.busy || S.onSteps) return;
@@ -476,7 +482,7 @@ function move(dt) { if (S.reading || S.busy || S.onSteps) return;
   const l = Math.hypot(f, s); if (l < .05) return; if (l > 1) { f /= l; s /= l; } const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.2 : 1.3) * dt;
   const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp, ox = pos.x, oz = pos.z;
   if (walkable(pos.x + dx, pos.z)) pos.x += dx; if (walkable(pos.x, pos.z + dz)) pos.z += dz;
-  const m = Math.hypot(pos.x - ox, pos.z - oz); bob += m * 3.4; stepAcc += m; if (stepAcc > .6) { stepAcc = 0; sfx.step(); } }
+  const m = Math.hypot(pos.x - ox, pos.z - oz); bob += m * 3.4; if (SS) { try { SS.walk(m); } catch (e) {} return; } stepAcc += m; if (stepAcc > .6) { stepAcc = 0; sfx.step(); } }
 
 // ---------- frame ----------
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 70; camera.updateProjectionMatrix(); }
@@ -503,7 +509,7 @@ function frame() {
   const mv = [S.cab.toFixed(2), S.cageK.toFixed(2), topBook.visible, letter.visible].join(); if (mv !== shadowLast) { shadowLast = mv; renderer.shadowMap.needsUpdate = true; }
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
   audioFrame(); renderer.render(scene, camera); }
-window.__things = things; window.__lib = { S, pos, cam: camera, things, begin, interact, findThing, closePage, setRain, set(x, y, z, yw, pt) { pos.set(x, 0, z); yaw = yw; pitch = pt; } };
+window.__things = things; window.__lib = { get ss() { return SS; }, S, pos, cam: camera, things, begin, interact, findThing, closePage, setRain, set(x, y, z, yw, pt) { pos.set(x, 0, z); yaw = yw; pitch = pt; } };
 frame();
 }
 })();
