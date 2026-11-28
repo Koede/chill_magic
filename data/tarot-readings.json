@@ -1,0 +1,3258 @@
+{
+  "version": 1,
+  "description": "Wrenhaven tarot: upright and reversed meanings, cozy fortunes, room or secret hints, and how Elenwë and Juniper Wren read each card aloud. Three-card spread templates are at the end.",
+  "voice_notes": {
+    "elenwe": "Calm and wry. Softly old-fashioned, dry asides, warm underneath. Adult, affectionate, never sexual.",
+    "juniper_wren": "Bright and playful. Quick, giggly, fond of biscuits and small adventures. Adult, affectionate, never sexual."
+  },
+  "cards": [
+    {
+      "card_id": "MAJ_00",
+      "name": "The Fool",
+      "arcana": "major",
+      "suit": null,
+      "image": "A student with a lantern stepping onto the cliff path at dawn, a cat at their heels",
+      "upright": "New beginnings, trust, a first step",
+      "reversed": "Hesitation, waiting for the right moment",
+      "fortune": "Tuck your lantern into your coat and go. The cliff path is kinder than it looks.",
+      "room_hint": "The Lantern Nook, behind the library bookcase. Follow your curiosity and you'll find the way.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Off you go, then. Take a scarf, the cliff wind is sharp.",
+            "Trust the lantern, dear. It has been lit longer than you have been awake.",
+            "A first step. I'll keep the kettle warm for when you're back."
+          ],
+          "reversed": [
+            "Not yet, says the Fool. The path will wait."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oh, a lantern and no plan! Brilliant!",
+            "Off you pop, cat and all! Don't forget your tea!",
+            "Step on, step on, the cliff path is softer than it looks!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_01",
+      "name": "The Magician",
+      "arcana": "major",
+      "suit": null,
+      "image": "The founder rune-carver at a desk: a candle, a quill, a teacup and a piece of sea glass",
+      "upright": "Skill, will, using what you have",
+      "reversed": "Untapped talent, scattered focus",
+      "fortune": "What you need is already on your table. Check the sea glass.",
+      "room_hint": "The Study desk, where the quills and sea glass wait.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Look at the table again. The answer has been there since breakfast.",
+            "Tools first, then the trying. You have both.",
+            "Clever hands. I have always said so, though never to your face."
+          ],
+          "reversed": [
+            "You've the tools. You just haven't picked them up."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ooh, the whole table is a spellbook if you squint!",
+            "A candle, a quill, a teacup, a bit of glass. You're a wizard already!",
+            "Abracadabra, but warmer!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_02",
+      "name": "The High Priestess",
+      "arcana": "major",
+      "suit": null,
+      "image": "A veiled figure in the Lantern Nook, a closed book on her knee",
+      "upright": "Intuition, quiet knowing, secrets",
+      "reversed": "Ignoring your own instincts",
+      "fortune": "Something quiet in you already knows the answer. Sit with it for an hour.",
+      "room_hint": "The Lantern Nook, where a closed book waits on its shelf.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You have been hushing your own instincts again. Stop that.",
+            "Listen to the quiet feeling. It has been talking all week.",
+            "She keeps her secrets, and for one evening so may you."
+          ],
+          "reversed": [
+            "Listen to yourself a little more. You're cleverer than you think."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Shh, the book's humming! Can't you hear it?",
+            "Your gut has been winking at you all afternoon, silly!",
+            "Secrets are just surprises that haven't said hello yet!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_03",
+      "name": "The Empress",
+      "arcana": "major",
+      "suit": null,
+      "image": "Mother Hesketh, apron dusted with flour, among loaves and herbs",
+      "upright": "Nurture, abundance, comfort",
+      "reversed": "Forgetting to care for yourself",
+      "fortune": "Someone is cooking for you tonight, even if they haven't said so.",
+      "room_hint": "The Kitchen, where Mother Hesketh's recipe cards are splattered with batter.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Eat something before you tell me you're fine.",
+            "Warm bread and full cups. You are being looked after, so let it happen.",
+            "Hesketh left extra loaves on the sill. For you. I was told not to say."
+          ],
+          "reversed": [
+            "You look after everyone but you. Eat something."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Bread! Honey! Someone is definitely going to make you a plate!",
+            "Full cups, full heart, full tummy. That's the whole plan!",
+            "I can smell cinnamon from here, and you're going to love it!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_04",
+      "name": "The Emperor",
+      "arcana": "major",
+      "suit": null,
+      "image": "The old headmaster at his yew desk, the tide clock behind him",
+      "upright": "Structure, steadiness, protection",
+      "reversed": "Rigidity, too many rules",
+      "fortune": "A steady wall stands between you and the weather. Lean on it awhile.",
+      "room_hint": "The Headmaster's Office, with the tide clock and the yew desk.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Steady ground. You can stand on it without checking first.",
+            "The old headmaster had rules, and most of them were kind. Keep the kind ones.",
+            "Sit up straight, dear, though you may slouch a little by the fire."
+          ],
+          "reversed": [
+            "Loosen your collar. Not everything needs a rule."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Big sturdy desk, perfect for sitting still for once!",
+            "Solid as a teapot stand, you! Let's have a biscuit on it!",
+            "The tide clock says it's time to be steady, and I say it's time for cake!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_05",
+      "name": "The Hierophant",
+      "arcana": "major",
+      "suit": null,
+      "image": "Three founders around the library hearth, initials carved above",
+      "upright": "Tradition, learning, shared wisdom",
+      "reversed": "Making your own way",
+      "fortune": "An old lesson is ready to pass to you, warm from someone's hands.",
+      "room_hint": "The Library hearth, where three founders carved their initials above the mantel.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "The founders wrote most of this down. Read slowly, the margins matter.",
+            "Some wisdom comes hand to hand, not page to page. Ask me sometime.",
+            "Learn it, then make it yours. Nobody expects a copy."
+          ],
+          "reversed": [
+            "Perhaps the old way isn't your way. That's all right."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ooh, a story, pass it along, pass it along!",
+            "The founders had the best hearthside gossip, you know!",
+            "Learning is just a cup of tea shared with somebody clever and long gone!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_06",
+      "name": "The Lovers",
+      "arcana": "major",
+      "suit": null,
+      "image": "Two figures under one umbrella on the cliff path in the rain",
+      "upright": "Love, harmony, a meaningful choice",
+      "reversed": "A choice still being weighed",
+      "fortune": "A choice that matters is in front of you, and your heart already leans one way.",
+      "room_hint": "The cliff path, under the umbrella, where the sea-pinks grow.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Take your time. The good choices never rush.",
+            "Hearts take time, and I am in no hurry for yours.",
+            "Something is still being weighed. Weigh it with a cup in hand."
+          ],
+          "reversed": [
+            "Something's still being decided. Hearts take time."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ooh, an umbrella for two! Such a romantic shape!",
+            "You've already picked, haven't you? I can tell from your face!",
+            "Hearts and rain, my favourite weather for choosing!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_07",
+      "name": "The Chariot",
+      "arcana": "major",
+      "suit": null,
+      "image": "A supply boat cutting through a storm toward the cove",
+      "upright": "Determination, momentum, homecoming",
+      "reversed": "Losing direction, needing rest",
+      "fortune": "The harbor is in sight. Row on, but not too hard.",
+      "room_hint": "The Entrance Hall, where the supply crates land after a storm.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You have rowed a long way. Let the oars rest a moment.",
+            "Homecoming is nearer than you think. Look at the light.",
+            "Push on, then sit down with me afterwards."
+          ],
+          "reversed": [
+            "Rest the oars a moment. You've rowed so far."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "The big storm boat is coming in! Rope, quickly!",
+            "Full steam ahead, sweetheart! Well, full kettle!",
+            "Harbor in sight, teacups at the ready!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_08",
+      "name": "Strength",
+      "arcana": "major",
+      "suit": null,
+      "image": "Elenwë kneeling to calm Pip, puffed up and hissing, with one gentle hand",
+      "upright": "Gentle courage, patience, kindness",
+      "reversed": "Self-doubt",
+      "fortune": "Gentleness does more today than force. Be kind to Pip, and to yourself.",
+      "room_hint": "The Entrance Hall, where Pip the cat sulks behind the coat rack.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Patience. Pip will come round, and so will you.",
+            "Soft courage is still courage, and it is the best sort.",
+            "Kneel down and offer a finger. It works on cats and on difficult days."
+          ],
+          "reversed": [
+            "You're braver than you feel today."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Pip's coming round! Oh, look, his tail's up!",
+            "Gentle paws, gentle heart, gentle, gentle!",
+            "Soft hands are strong hands, that's just how it goes!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_09",
+      "name": "The Hermit",
+      "arcana": "major",
+      "suit": null,
+      "image": "A figure in the observatory with one red candle, the dome open to the stars",
+      "upright": "Solitude, reflection, inner light",
+      "reversed": "Loneliness, too long alone",
+      "fortune": "A little quiet will bring back your light. Then come down to the fire.",
+      "room_hint": "The Observatory, where one red candle still burns under the open dome.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Go up and think, then come down to the fire. Both, please.",
+            "A candle and a star make a good pair for a long evening.",
+            "Solitude is lovely. Just don't let it make a hermit of you."
+          ],
+          "reversed": [
+            "Don't stay up in the tower alone too long. Come down to the fire."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "The dome's open! Bring a blanket, we'll count stars!",
+            "One candle's lonely. Two is company, so come and find me!",
+            "Quiet time is nice, but a little tea makes it a party!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_10",
+      "name": "Wheel of Fortune",
+      "arcana": "major",
+      "suit": null,
+      "image": "The orrery turning, planets and moons in brass",
+      "upright": "Change, cycles, a turn of luck",
+      "reversed": "A slow season before the turn",
+      "fortune": "A small good turn is coming round. Keep your eyes on the brass.",
+      "room_hint": "The Observatory orrery, its planets turning in brass.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "The wheel turns slowly here. Be patient with it.",
+            "Good things come round the way the moons do. You'll see.",
+            "Luck is a wheel. Sit near it and you'll catch it turning."
+          ],
+          "reversed": [
+            "The wheel's slow this season. It still turns."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Round and round, something lovely is spinning your way!",
+            "Look at those brass planets gleaming, can you see the luck?",
+            "Spin, spin, sweet fortune, spin!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_11",
+      "name": "Justice",
+      "arcana": "major",
+      "suit": null,
+      "image": "A balance scale on the map table, a quill on one side and a teacup on the other",
+      "upright": "Fairness, truth, balance",
+      "reversed": "Imbalance, being too hard on yourself",
+      "fortune": "The scale is tipping toward fair. Let it settle.",
+      "room_hint": "The Study map table, where the balance scale sits beside the ink.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Fairness to others, and to yourself. Start with yourself.",
+            "It will come right, and you'll be glad you didn't rush it.",
+            "A quill and a cup. Balance is mostly sitting still and waiting."
+          ],
+          "reversed": [
+            "Be fairer to yourself. You're your own harshest judge."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Teacup on one side, quill on the other, perfectly balanced!",
+            "Scales, schmales, you're doing fine, sweetheart!",
+            "Things will come right, I promise. I've already put the kettle on!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_12",
+      "name": "The Hanged One",
+      "arcana": "major",
+      "suit": null,
+      "image": "A figure dangling happily upside down from the library ladder, reading",
+      "upright": "Pause, new perspective, surrender",
+      "reversed": "Stalling, resisting a pause",
+      "fortune": "Hang about a while. The view from upside down is lovely.",
+      "room_hint": "The Library rolling ladder, where a reader dangles happily with a book.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Let yourself pause. Turning things over is useful work.",
+            "You are allowed to wait. It isn't stalling if you're thinking.",
+            "A new way of seeing starts with a little surrender. Rest your head."
+          ],
+          "reversed": [
+            "You're hanging about. Sometimes that's exactly right."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Upside down, and everything looks new! Try it!",
+            "Hanging about is my favourite hobby, honestly!",
+            "Pause, look, see. That's the whole trick!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_13",
+      "name": "Death",
+      "arcana": "major",
+      "suit": null,
+      "image": "Autumn maple leaves falling into the courtyard fountain",
+      "upright": "Endings that make room, transformation",
+      "reversed": "Holding on to what's finished",
+      "fortune": "Something is ending gently. Let the leaves fall.",
+      "room_hint": "The courtyard fountain, where the maple leaves gather in autumn.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Some things are ready to go, even when we aren't.",
+            "Let this be an ending that makes room. That is all it is.",
+            "Autumn does this every year, and every year we are fine. Don't fret, dear."
+          ],
+          "reversed": [
+            "Let something go. It's ready, even if you aren't."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Leaves in the fountain, the prettiest mess!",
+            "Something is finishing, so something new can start. Cheers to that!",
+            "Goodbye, old thing! Hello, new thing! Now, tea?"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_14",
+      "name": "Temperance",
+      "arcana": "major",
+      "suit": null,
+      "image": "A figure pouring tea from one cup to another without spilling",
+      "upright": "Balance, moderation, patience",
+      "reversed": "Too much of one thing",
+      "fortune": "Pour slowly. Everything you need fits in one good cup.",
+      "room_hint": "The Kitchen range, where the kettle sits warm all day.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Patience and balance, and a well-made pot.",
+            "Not too strong, not too weak, just right. That is the entire lesson.",
+            "Put the kettle on and leave it alone a while. It will be better for it."
+          ],
+          "reversed": [
+            "Too much coffee, perhaps? I'm only reading the card."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Pour, pour, don't spill! Oops, I'll fix it!",
+            "Moderation, darling! Half a biscuit, then the other half!",
+            "Two cups, one heart, perfect temperature!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_15",
+      "name": "The Devil",
+      "arcana": "major",
+      "suit": null,
+      "image": "Gerald the pitcher plant, smug, surrounded by biscuits",
+      "upright": "Temptation, habits, indulgence",
+      "reversed": "Breaking free of a habit",
+      "fortune": "A small treat is allowed. Just don't let it hold the leash.",
+      "room_hint": "The Pantry, where the biscuit tin hides behind the jars.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Gerald is smug, not wicked. Have the biscuit, then go to bed.",
+            "A little leash is fine, as long as you can slip it.",
+            "I hid the sweets from you, and you know it. You found them anyway."
+          ],
+          "reversed": [
+            "You're slipping a little leash. Good."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Gerald's biscuits are mine! Shh, don't tell him!",
+            "A tiny naughty bit won't hurt. Just don't eat the whole tin!",
+            "Biscuit? Sweetheart, of course. Biscuit!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_16",
+      "name": "The Tower",
+      "arcana": "major",
+      "suit": null,
+      "image": "Lightning striking the East Tower; inside, everyone is safe and having cocoa",
+      "upright": "Sudden change, a shake-up",
+      "reversed": "A storm passing over",
+      "fortune": "A sudden change is rattling the windows, but you are safe indoors.",
+      "room_hint": "The East Tower stair, where the storm shakes the glass.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Stay in, have cocoa, and let the lightning do its business.",
+            "Shaken, yes. Hurt, no. Look around, we are all still here.",
+            "When it passes we'll look at any damage together. For now, cocoa."
+          ],
+          "reversed": [
+            "The storm's passing over. It's already easing."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "BOOM! Everyone's fine! Cocoa, everyone, cocoa!",
+            "Sudden! Dramatic! Totally fine, look, I'm already pouring!",
+            "Lightning is only fireworks with better manners!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_17",
+      "name": "The Star",
+      "arcana": "major",
+      "suit": null,
+      "image": "The observatory dome open on a clear night, one bright star over the sea",
+      "upright": "Hope, renewal, calm after the storm",
+      "reversed": "Hope that's hiding, not gone",
+      "fortune": "A little hope is shining. Follow it, it isn't far.",
+      "room_hint": "The observatory dome, where one bright star hangs over the sea.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "The hope is still here, just behind the clouds.",
+            "That star has been there all along. You only needed a clear night.",
+            "I like this card for you. I'll say so once, and not again."
+          ],
+          "reversed": [
+            "The hope is still there, just behind the clouds."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Look! That one's yours! Make a wish, quickly!",
+            "Stars are tiny lanterns the sky forgot to light!",
+            "Hope is the cheekiest little light, isn't it? Wink, wink!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_18",
+      "name": "The Moon",
+      "arcana": "major",
+      "suit": null,
+      "image": "Fog over the cliffs, the lighthouse beam sweeping, glowcaps in the grass",
+      "upright": "Dreams, mystery, uncertainty",
+      "reversed": "Fog lifting, things becoming clear",
+      "fortune": "Fog hides the path tonight, but the lighthouse beam still sweeps.",
+      "room_hint": "The Lighthouse window in the tower, with glowcaps lighting the grass outside.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Mysteries are fine. Not everything needs answering tonight.",
+            "The fog will lift. It always does, though it is stubborn about it.",
+            "Let the mystery stay a little mysterious. Bring a lamp if you walk out."
+          ],
+          "reversed": [
+            "The fog's lifting. You'll see clearly soon."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ooh, spooky fog! Hold my hand, I'm only half scared!",
+            "Fog, glowcaps, dreams, what a delightful mess!",
+            "Things aren't what they seem, but they're still lovely!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_19",
+      "name": "The Sun",
+      "arcana": "major",
+      "suit": null,
+      "image": "A rare sunny day: a picnic in the gazebo, the pond glittering",
+      "upright": "Joy, warmth, success",
+      "reversed": "Joy that's a little shy",
+      "fortune": "Warm sunshine and a picnic, even if it's a little late.",
+      "room_hint": "The gazebo by the pond, where the picnic blanket lives.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Sunshine, at last. Take your shoes off and sit on the grass.",
+            "Joy has come in quietly. Let it sit down with you.",
+            "A picnic card. I have packed the basket, so don't argue."
+          ],
+          "reversed": [
+            "The sun's coming. Just a little later than hoped."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Sun! Blanket! Pond! Cake! We're going outside!",
+            "Warm, bright, happy, everything's glittering, even the grass!",
+            "Joy with a sandwich, my favourite kind!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_20",
+      "name": "Judgement",
+      "arcana": "major",
+      "suit": null,
+      "image": "The castle's three restored rooms lighting up at once, dust lifting into sparkles",
+      "upright": "Awakening, renewal, a calling",
+      "reversed": "Self-doubt before a fresh start",
+      "fortune": "Something that felt asleep is waking up. Good.",
+      "room_hint": "The three restored rooms, lighting one after another.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You are ready to begin again. Quietly, but truly.",
+            "Something you had given up on is breathing again. Let it.",
+            "Dust off the old idea and look at it. It is still good."
+          ],
+          "reversed": [
+            "Don't doubt yourself. You're ready to begin again."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Lights, every window! It's your wake-up call, sweetheart!",
+            "Ta-da, you're ready! Dust, sparkle, begin!",
+            "New beginnings with a big stretch and a yawn!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "MAJ_21",
+      "name": "The World",
+      "arcana": "major",
+      "suit": null,
+      "image": "Wrenhaven from above, every window lit, rain falling softly on the roofs",
+      "upright": "Completion, belonging, wholeness",
+      "reversed": "Nearly there, one step more",
+      "fortune": "You are home, or nearly. Take the last step slowly.",
+      "room_hint": "The Tower roof, where every window glows and the rain falls soft.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Wholeness. Belonging. Yes. Come in out of the rain.",
+            "Home isn't a place, but this one makes a fair imitation.",
+            "One step more. I'll be at the door."
+          ],
+          "reversed": [
+            "Nearly home. One step more."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Home! Every window's lit for you!",
+            "Wholeness and cake, what more could a wizard want?",
+            "You belong here, silly. The kettle's been waiting!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_01",
+      "name": "Ace of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A single steaming teacup on a windowsill in the rain",
+      "upright": "A new feeling, an open heart",
+      "reversed": "Feelings kept to yourself",
+      "fortune": "A fresh feeling has been poured. Sip it while it's warm.",
+      "room_hint": "The Bedroom windowsill, where the rain-washed teacup sits.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A fresh cup, a new feeling. Drink it while it's hot.",
+            "An open heart and a clean cup. It suits you.",
+            "A small beginning, nothing to be frightened of."
+          ],
+          "reversed": [
+            "Reversed. Feelings kept to yourself. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A brand new cup! Let's fill it with feelings!",
+            "A tiny hopeful sip, sweetheart. Good start!",
+            "Open hearts make the best tea parties!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_02",
+      "name": "Two of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "Two teacups touching on a saucer",
+      "upright": "Partnership, mutual care",
+      "reversed": "A small misunderstanding",
+      "fortune": "Partnership is warm tonight. Let someone stand close.",
+      "room_hint": "The Kitchen table, where two cups sit on one saucer.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Two cups, side by side. A sweet thing to be part of.",
+            "Mutual care is the whole game, really.",
+            "Shuffle again if you must, but this one is kind."
+          ],
+          "reversed": [
+            "Reversed. A small misunderstanding. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Two cups! Hold my hand, we're a team!",
+            "Saucer-sharing is love, obviously.",
+            "We match, we clink, we're perfectly suited!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_03",
+      "name": "Three of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "Three friends clinking cocoa mugs in the kitchen",
+      "upright": "Celebration, friendship",
+      "reversed": "Needing a little time alone",
+      "fortune": "Friends are coming round with cocoa. Save a mug.",
+      "room_hint": "The Kitchen, where the cocoa pot simmers and the mugs hang.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Friends, cocoa, and a little noise. A good evening.",
+            "Clink your mug with someone you care about.",
+            "Save a chair for someone. You know who."
+          ],
+          "reversed": [
+            "Reversed. Needing a little time alone. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Cheers! More cocoa for everybody!",
+            "Three mugs and a giggle, that's the party!",
+            "Clink! Clink! Clink! Who's next?"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_04",
+      "name": "Four of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A figure ignoring three teacups, staring at the rain",
+      "upright": "Contemplation, a little boredom",
+      "reversed": "Re-engaging with the world",
+      "fortune": "Something kind is being offered. Look up from the rain.",
+      "room_hint": "The garden window, where the rain runs down and the teacups wait on the sill.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Someone is offering you something. Have you looked?",
+            "Boredom is only the world waiting. Turn around.",
+            "Lift your eyes from the window. I'm in the doorway."
+          ],
+          "reversed": [
+            "Reversed. Re-engaging with the world. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Psst! There's a teacup on the tray, and it's for you!",
+            "Staring at rain is nice, but cake is nicer!",
+            "Hello! Anyone home? Cup? Cup!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_05",
+      "name": "Five of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "Three spilled cups, two still standing",
+      "upright": "Disappointment, regret",
+      "reversed": "Moving past a disappointment",
+      "fortune": "A little spill and a little sadness. Two cups still stand.",
+      "room_hint": "The Dining Hall, where spilled tea has left rings on the long table.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Some tea spilled. But you have two cups standing.",
+            "Disappointment is real. So is the rest of the pot.",
+            "Let the sad cup go. The second one is full."
+          ],
+          "reversed": [
+            "Reversed. Moving past a disappointment. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oops, spilled! It's all right, we'll mop it up!",
+            "Two cups left, that's almost a party!",
+            "Spilt tea is still tea, love. Buck up!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_06",
+      "name": "Six of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A child offering a teacup of wildflowers",
+      "upright": "Nostalgia, sweetness, memories",
+      "reversed": "Living in the present",
+      "fortune": "A sweet memory is coming back, like the smell of cocoa on a cold morning.",
+      "room_hint": "The Study's gramophone shelf, where old photographs are tucked away.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Old memories, and sweet ones. Let them visit.",
+            "Childhood smells come back when you least expect them.",
+            "Somebody once gave you wildflowers. Do you remember?"
+          ],
+          "reversed": [
+            "Reversed. Living in the present. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oh, flowers! Pick one! Pick two!",
+            "Nostalgia is a cup of sweet memory. Sip it slowly!",
+            "Remember the picnic? Let's make another!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_07",
+      "name": "Seven of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "Seven teacups floating in fog, each holding something different",
+      "upright": "Dreams, many choices",
+      "reversed": "Clarity about what you want",
+      "fortune": "Many lovely things are floating in the mist. Choose the one that feels warm.",
+      "room_hint": "The Greenhouse, where teacups drift above the potted ferns.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "So many choices in the fog. Pick the warm one.",
+            "Not every cup is yours, only the one that feels right.",
+            "Dream a while, then choose. The fog will wait."
+          ],
+          "reversed": [
+            "Reversed. Clarity about what you want. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ooh, a floating cup! That one! No, that one! Oh, all of them!",
+            "Choose one, then have them all!",
+            "Dreamy cups, dreamy choices, what a lovely puzzle!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_08",
+      "name": "Eight of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A figure leaving eight stacked cups behind, walking toward the sea",
+      "upright": "Moving on, seeking more",
+      "reversed": "Uncertainty about leaving",
+      "fortune": "Leaving something behind takes courage, and the sea is kind.",
+      "room_hint": "The Lighthouse path, where a stack of cups is left above the shore.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Walk away from what's finished. Something better waits.",
+            "Leaving is allowed, dear. Take the lamp.",
+            "Stacked cups behind you, sea ahead. Brave is the word."
+          ],
+          "reversed": [
+            "Reversed. Uncertainty about leaving. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Off to the sea! Bring a biscuit, bring a blanket!",
+            "Stacked cups behind, shiny new things ahead!",
+            "Byeee, old teacups! Hello, sea!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_09",
+      "name": "Nine of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A contented figure before nine full teacups",
+      "upright": "Contentment, a wish granted",
+      "reversed": "Small wants unmet",
+      "fortune": "A wish you held quietly is coming true.",
+      "room_hint": "The Bedroom bedside tray, where a wish card waits beside the lamp.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "The wish card! Something you hoped for.",
+            "Contentment is quiet. You will notice it if you stop.",
+            "Make your wish and say it out loud to me."
+          ],
+          "reversed": [
+            "Reversed. Small wants unmet. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A WISH! Eight is so last year, nine is wonderful!",
+            "Full cups, happy face, that's the magic!",
+            "Make it a good one. I'm already grinning!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_10",
+      "name": "Ten of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "Two figures under a rainbow over the castle, ten cups in the arch",
+      "upright": "Happiness, home, harmony",
+      "reversed": "Harmony being rebuilt",
+      "fortune": "A happy home, with a rainbow over the roof. Breathe it in.",
+      "room_hint": "The courtyard arch, where the rainbow lands after a storm.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A happy home. Let yourself have one.",
+            "Harmony has been rebuilt, slowly, and it is a good thing to look at.",
+            "Ten cups. I like this one best. I won't say why."
+          ],
+          "reversed": [
+            "Reversed. Harmony being rebuilt. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Rainbow! Home is glowing right above us!",
+            "Two people under the arch, that's the whole sweet story!",
+            "Hooray, harmony, hooray, cake!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_11",
+      "name": "Page of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A page holding a teacup with a tiny fish peeking out",
+      "upright": "A sweet surprise, a gentle message",
+      "reversed": "Shyness",
+      "fortune": "A small, sweet surprise is swimming your way.",
+      "room_hint": "The Greenhouse fish pond, where a tiny fish waits near the reeds.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A little surprise is coming, a sweet one.",
+            "Gentle messages arrive by fish in this castle.",
+            "Keep your eyes open. Something is peeking out."
+          ],
+          "reversed": [
+            "Reversed. Shyness. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A fishy surprise! Have you seen it peeking?",
+            "Hello, little fish, you're adorable!",
+            "Surprise, surprise, sweetest surprise!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_12",
+      "name": "Knight of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A knight riding through rain holding out a teacup",
+      "upright": "Romance, an offer of the heart",
+      "reversed": "Hesitation in love",
+      "fortune": "Someone is riding through the rain for you. Let them in.",
+      "room_hint": "The Entrance Hall doors, where the rain blows in ahead of a rider.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A romantic gesture. Someone riding out in the rain.",
+            "I wouldn't say it aloud, but it is lovely.",
+            "Open the door before they knock. Be brave with your heart."
+          ],
+          "reversed": [
+            "Reversed. Hesitation in love. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A knight! A teacup! A romance! Quick, put the kettle on!",
+            "Rain-soaked and gallant, how dashing!",
+            "Offer a cup, offer your heart, one at a time!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_13",
+      "name": "Queen of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A queen by the fire cradling a covered teacup",
+      "upright": "Compassion, emotional warmth",
+      "reversed": "Giving too much of yourself",
+      "fortune": "Warmth is the kindest thing you have. Share some, and keep some back for yourself.",
+      "room_hint": "The fireside alcove in Elenwë's room, where a covered cup waits.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Kindness, and honest warmth. Mind you give yourself some too.",
+            "You don't have to pour from an empty pot.",
+            "Sit by the fire and let someone bring you a cup for once."
+          ],
+          "reversed": [
+            "Reversed. Giving too much of yourself. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A queen with a covered cup! What's underneath? Tell me!",
+            "Warm hearts make the warmest tea!",
+            "Kindness is a cosy blanket. Share it round!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "CUP_14",
+      "name": "King of Cups (teacups)",
+      "arcana": "minor",
+      "suit": "Cups",
+      "image": "A king on a rocky shore, calm while the sea churns",
+      "upright": "Emotional steadiness, calm wisdom",
+      "reversed": "Feelings bottled up",
+      "fortune": "Calm in the storm, and steady inside. Be the calm for someone else.",
+      "room_hint": "The Potion Lab, where the steady brewing never stops.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Calm in the storm. That is what you are, to some people.",
+            "Feelings can sit quietly and still be heard.",
+            "Let your feelings sit. Don't lock them in a drawer."
+          ],
+          "reversed": [
+            "Reversed. Feelings bottled up. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Calm and kind, like tea on a rainy day!",
+            "The sea churns, and the king just sips. Brilliant!",
+            "Steady as a stove and twice as cosy!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_01",
+      "name": "Ace of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A single candle catching flame in the dark",
+      "upright": "Inspiration, a spark",
+      "reversed": "A spark not yet caught",
+      "fortune": "A spark of a new idea is lit. Feed it gently.",
+      "room_hint": "The Charms classroom, where the first spark of the lesson catches.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A spark. Good. Don't smother it with worry.",
+            "Ideas are small at first. This one is a candle, not a bonfire.",
+            "Something has just been lit. Blow on it kindly."
+          ],
+          "reversed": [
+            "Reversed. A spark not yet caught. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ooh, a spark! Quick, cup it in your hands!",
+            "New idea! Let's do something silly with it!",
+            "Whoosh! A brand new idea just caught fire!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_02",
+      "name": "Two of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A figure holding a candle, looking out at the dark sea",
+      "upright": "Planning, looking ahead",
+      "reversed": "Fear of the unknown",
+      "fortune": "Plans are forming in the candlelight. Look toward the horizon.",
+      "room_hint": "The Tower's top balcony, where a candle looks out to sea.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Where will you go? Think it through, but not all night.",
+            "Planning is a comfort, but leave some room for the sea.",
+            "Look out at the dark water and pick one direction. Then come back in."
+          ],
+          "reversed": [
+            "Reversed. Fear of the unknown. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Planning is my favourite sport! Map, map!",
+            "Where shall we go first? Ooh, everywhere!",
+            "Let's chart something lovely, sweetheart!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_03",
+      "name": "Three of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "Three candles in a window, ships on the horizon",
+      "upright": "Expansion, waiting for good news",
+      "reversed": "Delays",
+      "fortune": "Good news is on its way. Keep the window open.",
+      "room_hint": "The Bedroom window seat, where candles wait for the post.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Candles in the window, waiting for ships. It's worth the wait.",
+            "News is coming. Let the waiting be a little pleasant.",
+            "Something is sailing in. I've had a feeling about it since morning."
+          ],
+          "reversed": [
+            "Reversed. Delays. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ships! Who's writing, who's visiting?",
+            "Keep the candle lit, good news loves a welcome!",
+            "I can see the sails from here, can't you?"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_04",
+      "name": "Four of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "Four candles around a garland in the courtyard",
+      "upright": "Celebration, home, festivity",
+      "reversed": "A quieter celebration",
+      "fortune": "A small festival is in the air. Wear something bright.",
+      "room_hint": "The Fountain Court, where a garland hangs over the water.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A festival, a home, a garland. Enjoy it without a fuss.",
+            "Celebrations matter more than we let on.",
+            "Hang the garland, and I'll find the good biscuits."
+          ],
+          "reversed": [
+            "Reversed. A quieter celebration. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Garland! Candles! Party in the courtyard!",
+            "Solstice cheer, everybody dance! Well, sway!",
+            "Festive, festive, festival, I've already bought the ribbon!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_05",
+      "name": "Five of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "Five students in a mock duel with lit candles",
+      "upright": "Friendly competition, bustle",
+      "reversed": "Avoiding conflict",
+      "fortune": "A bit of friendly squabbling is brewing. Keep it playful.",
+      "room_hint": "The Library reading tables, where the duel candles blaze.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A friendly rivalry, the kind over chess. Mind your manners.",
+            "A little bustle won't hurt. Just keep it kind.",
+            "You and I have squabbled over chess before. It was lovely."
+          ],
+          "reversed": [
+            "Reversed. Avoiding conflict. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "En garde! Pretend duel! I win, obviously!",
+            "Candles clashing, feathers flying, very friendly!",
+            "Squabble away, but tea afterwards, that's the rule!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_06",
+      "name": "Six of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A rider returning, candle held high, crowd cheering",
+      "upright": "Victory, recognition",
+      "reversed": "Doubt about your success",
+      "fortune": "A small victory is coming home. Let people cheer.",
+      "room_hint": "The Entrance Hall, where the candle-bearers come back through the door.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Well done, truly. Let yourself be proud.",
+            "Recognition is nice, dear. Accept it without a fuss.",
+            "I am proud of you. Shh, don't tell anyone I said so."
+          ],
+          "reversed": [
+            "Reversed. Doubt about your success. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "VICTORY! Hip, hip, cocoa!",
+            "You did it, sweetheart! I'm cheering loudest!",
+            "A crown of candles, one for each cheer!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_07",
+      "name": "Seven of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A figure defending a hill with one candle against six",
+      "upright": "Standing your ground",
+      "reversed": "Feeling overwhelmed",
+      "fortune": "Hold your ground a little longer. You don't have to hold it alone.",
+      "room_hint": "The Lighthouse stairs, where the wind pushes hardest.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Stand your ground, gently but firmly.",
+            "One candle against six. Keep it lit, and I'll stand near you.",
+            "Let me help hold the hill for a bit."
+          ],
+          "reversed": [
+            "Reversed. Feeling overwhelmed. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Keep going! Hold tight! I'll bring the tea to the top!",
+            "Brave little candle, you're doing it!",
+            "Shoulder to shoulder, honey, we'll hold it together!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_08",
+      "name": "Eight of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "Eight candle flames streaking through the night like comets",
+      "upright": "Swiftness, news in motion",
+      "reversed": "Waiting, slowness",
+      "fortune": "News is moving fast. Let it rush past you like comets.",
+      "room_hint": "The Potion Lab messenger hatch, where letters arrive in a hurry.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Things are moving fast. Breathe, and watch them go past.",
+            "Letters and news, rushing. Some of it will land by supper.",
+            "Comets are pretty from a distance, aren't they?"
+          ],
+          "reversed": [
+            "Reversed. Waiting, slowness. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Whoosh! Letters! News! Comets! Catch one!",
+            "Fast, faster, I want to hear everything!",
+            "Flying news! Tell me, tell me!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_09",
+      "name": "Nine of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A weary figure guarding a candle in the wind",
+      "upright": "Resilience, nearly there",
+      "reversed": "Exhaustion",
+      "fortune": "You're tired, but close. Hold the candle steady a little longer.",
+      "room_hint": "The Baths, warm water waiting after the long climb.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You're nearly there. Rest first, then finish.",
+            "Resilience is a good thing, but so is a nap.",
+            "Hold the candle. Then sit with me by the fire."
+          ],
+          "reversed": [
+            "Reversed. Exhaustion. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Almost there! One more step, sweetheart! Then tea and a bath!",
+            "Brave little candle, nearly done!",
+            "Hold on, then nap, then cake!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_10",
+      "name": "Ten of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A figure carrying ten candles up the stairs",
+      "upright": "Burden, responsibility",
+      "reversed": "Setting down a load",
+      "fortune": "You're carrying too much. Set some of it down, there's help on the stairs.",
+      "room_hint": "The servants' stair, where the heavy load can be passed down.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Set one candle down. You won't drop the rest.",
+            "Let me take some. That is what I'm here for.",
+            "You've carried this all the way up. Put it on the landing."
+          ],
+          "reversed": [
+            "Reversed. Setting down a load. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Here, give me a candle, I've got two hands!",
+            "Load down, shoulders down, ahh!",
+            "Carry less, giggle more, pass some to me!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_11",
+      "name": "Page of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A page gazing in wonder at a candle flame",
+      "upright": "Curiosity, enthusiasm",
+      "reversed": "Restlessness",
+      "fortune": "Curiosity is calling. Go and see what is behind the next door.",
+      "room_hint": "The hidden Greenhouse crawlway, behind the steam handprint in the Baths.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Curiosity! You want to know everything. Go on, but tell me after.",
+            "Your questions are lovely. Some of them even have answers.",
+            "Off you go, with a candle and a notebook."
+          ],
+          "reversed": [
+            "Reversed. Restlessness. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A secret door! What's behind it? Let's go!",
+            "Curious? I'm dying to know everything too!",
+            "Knock knock! Who's knocking? Me, with a curious face!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_12",
+      "name": "Knight of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A knight galloping with a torch along the beach",
+      "upright": "Adventure, passion",
+      "reversed": "Impatience",
+      "fortune": "Adventure is calling. Go, but take a cloak.",
+      "room_hint": "The Entrance Hall west door, where the torch-lit path runs down to the beach.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "The beach, in the rain, with a cloak.",
+            "Passion is lovely, but dress for the weather.",
+            "Adventure and a wrapped scarf. Both, please."
+          ],
+          "reversed": [
+            "Reversed. Impatience. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "The beach, in the rain! Brilliant! I'll bring cocoa!",
+            "Torches! Gallop! Wheee!",
+            "Let's ride, but take a flask!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_13",
+      "name": "Queen of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A queen with a cat on her lap and a candle in hand",
+      "upright": "Warmth, confidence, charm",
+      "reversed": "Self-doubt",
+      "fortune": "Warmth and charm are yours tonight. Let them shine.",
+      "room_hint": "The Bedroom hearth, where a cat sleeps on the warm rug.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Confidence suits you. The cat approves.",
+            "Warmth and charm, and you have a good deal of both.",
+            "A cat on the lap and a candle in hand. Very fine."
+          ],
+          "reversed": [
+            "Reversed. Self-doubt. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Cat! Candle! Confidence! You're glowing, sweetheart!",
+            "A cosy queen with a fluffy throne!",
+            "Dazzling, fluffy, warm, what a combination!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "WAN_14",
+      "name": "King of Wands (candles)",
+      "arcana": "minor",
+      "suit": "Wands",
+      "image": "A king beside a great hearth, fire roaring",
+      "upright": "Leadership, vision",
+      "reversed": "Overbearing",
+      "fortune": "Vision and warmth in the same hand. Lead gently.",
+      "room_hint": "The Study's great hearth, where the fire roars.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A bold leader. Warm, but a little loud. Lower your voice.",
+            "Vision is lovely. So is listening.",
+            "Take the fire's warmth to the others, then sit down."
+          ],
+          "reversed": [
+            "Reversed. Overbearing. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Big roaring fire! Stoke it, sweetheart!",
+            "Bold and bright, a king of sparks!",
+            "Lead the way, and I'll bring the snacks!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_01",
+      "name": "Ace of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A single quill dipped in ink, light breaking through clouds",
+      "upright": "Clarity, a breakthrough",
+      "reversed": "Muddled thoughts",
+      "fortune": "Clarity arrives like a breeze through the fog. Breathe it in.",
+      "room_hint": "The Lantern Nook window, where the fog clears first.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A new idea cuts through the fog. Let it.",
+            "Clear thinking is a gift, and you have been given one today.",
+            "Take the quill and write it down before it fades."
+          ],
+          "reversed": [
+            "Reversed. Muddled thoughts. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Clear as glass! Oh, a sharp idea!",
+            "Pop! Fog's gone! Look at you, brilliant!",
+            "Quill in hand, clever clever!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_02",
+      "name": "Two of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A blindfolded figure with two quills crossed, calm sea behind",
+      "upright": "A difficult choice, stalemate",
+      "reversed": "Indecision easing",
+      "fortune": "A hard choice, and a blindfold. Take the cloth off and look at both.",
+      "room_hint": "The Charms classroom, where a blindfold hangs on the practice dummy.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A hard choice. Take the blindfold off and look at both.",
+            "Stalemate is only waiting in disguise.",
+            "Sit down. Two quills, two paths. Look, then choose."
+          ],
+          "reversed": [
+            "Reversed. Indecision easing. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Blindfold off! Look, look, look!",
+            "Two quills, one choice, one biscuit!",
+            "Peek! Oh, both are lovely!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_03",
+      "name": "Three of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "Three quills piercing a paper heart, rain falling",
+      "upright": "Sorrow, a hurt",
+      "reversed": "Healing from a hurt",
+      "fortune": "A small sorrow, like soft rain. It will pass.",
+      "room_hint": "The Greenhouse rain window, where a paper heart hangs.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A sad card, but it passes, the way rain does.",
+            "Let yourself be sad a little, then come in to the fire.",
+            "It hurts. It will stop hurting, I promise. Let me sit beside you."
+          ],
+          "reversed": [
+            "Reversed. Healing from a hurt. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oh, love, come here! I'll bring the blanket!",
+            "Rain, rain, go away, come again another day!",
+            "Hugs, tissues, tea. That's the cure!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_04",
+      "name": "Four of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A figure asleep on a chaise, quills on the wall",
+      "upright": "Rest, recovery",
+      "reversed": "Restlessness",
+      "fortune": "Rest is the quiet task today. Lie down on the chaise.",
+      "room_hint": "The Bedroom chaise, with quills resting on the wall above it.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You need a nap. The card says so, not me.",
+            "Rest is productive, so put down the pen.",
+            "Quills on the wall, you on the chaise. Off you go."
+          ],
+          "reversed": [
+            "Reversed. Restlessness. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Nap! Nap! Nap is my favourite card ever!",
+            "Shh, the quills are sleeping too!",
+            "Blanket up, eyes shut, sweet dreams, darling!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_05",
+      "name": "Five of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A figure collecting quills after an argument",
+      "upright": "A conflict, a hollow win",
+      "reversed": "Making peace",
+      "fortune": "A quarrel has left a hollow win. Make peace and close the book.",
+      "room_hint": "The Study writing desk, where an unfinished letter lies.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Someone won the argument and lost something. Make it up.",
+            "Being right is a lonely cup. Fill it with someone.",
+            "Let the quarrel go. The quills can wait."
+          ],
+          "reversed": [
+            "Reversed. Making peace. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oops, a tiff! Hug it out, both of you!",
+            "A win is hollow without a friend, sweetheart!",
+            "Peace, pies, and a quill to sign it!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_06",
+      "name": "Six of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A small boat crossing calm water, six quills in the bow",
+      "upright": "Moving on, calmer waters",
+      "reversed": "Unfinished business",
+      "fortune": "Calmer waters are ahead. Cross over slowly.",
+      "room_hint": "The Fountain Court, where a little paper boat floats on the pool.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You're crossing over, and the water is calm.",
+            "Calmer waters ahead. Trust the boat.",
+            "Look at the quills in the bow. They'll keep you company."
+          ],
+          "reversed": [
+            "Reversed. Unfinished business. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Boat! Off we go across the pond!",
+            "Calm waters and a gentle breeze, lovely day for it!",
+            "Six quills in the bow, and me at the oars!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_07",
+      "name": "Seven of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A figure tiptoeing away with five quills, leaving two",
+      "upright": "Sneakiness, strategy",
+      "reversed": "Coming clean",
+      "fortune": "Someone is sneaking something, but it's probably only a scone.",
+      "room_hint": "The kitchen scone tin, hidden behind the bread oven.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Was it you who ate the last scone? I know it was.",
+            "A little sneaky strategy, dear, mostly harmless.",
+            "Come clean about the scone. Then you may have another."
+          ],
+          "reversed": [
+            "Reversed. Coming clean. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Did you take the biscuit? Confess!",
+            "Tiptoe, tiptoe, nibble, nibble, oops!",
+            "Sneaky scone thief, I see you!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_08",
+      "name": "Eight of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A figure in a circle of eight quills, blindfolded but unbound",
+      "upright": "Feeling stuck, self-limiting thoughts",
+      "reversed": "Freedom, seeing a way out",
+      "fortune": "You feel boxed in, but the blindfold is looser than you think.",
+      "room_hint": "The Library's dim lower balcony, where a loose board shows the way.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "You're trapped in your head, dear, and the way out is not far.",
+            "Freedom is a step away, unbound and unafraid.",
+            "Take one step, then another. The ropes are loose."
+          ],
+          "reversed": [
+            "Reversed. Freedom, seeing a way out. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "The ropes are loose! Wriggle free, sweetheart!",
+            "Trapped? Pah! Let's go outside!",
+            "Freedom, freedom, freedom! Wheee!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_09",
+      "name": "Nine of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A figure sitting up in bed at night, nine quills on the wall",
+      "upright": "Worry, sleepless nights",
+      "reversed": "Worries easing",
+      "fortune": "A sleepless night is passing. I'll sit with you until morning.",
+      "room_hint": "The Bedroom, where nine quills hang above the bed.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Worry is keeping you up. I'll sit with you.",
+            "Thoughts at night are louder than they are by day. Let me hush them.",
+            "Put the worries in a jar, then come and lie down. I'm right here."
+          ],
+          "reversed": [
+            "Reversed. Worries easing. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Worry, worry, go away! Warm milk, quick!",
+            "Sleepy time, sweetheart. I'll hum a lullaby!",
+            "Night is for cuddles and sleep, not for quills!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_10",
+      "name": "Ten of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "Ten quills on the ground at dawn, the sun rising",
+      "upright": "An ending, rock bottom, then dawn",
+      "reversed": "Recovery",
+      "fortune": "The worst is over, and the sun is coming up. Get some rest.",
+      "room_hint": "The Tower's east window, where the dawn first breaks.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "It looks dramatic, but see the sunrise? It's over now.",
+            "Rock bottom is a floor, and you are standing on it.",
+            "Dawn. Let the light come in."
+          ],
+          "reversed": [
+            "Reversed. Recovery. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Sunrise! The worst is over, sweetheart!",
+            "Ten quills on the ground, and morning at last!",
+            "Up you get, the light's back!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_11",
+      "name": "Page of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A page with a quill, watching the sky keenly",
+      "upright": "Curiosity, new ideas",
+      "reversed": "Gossip",
+      "fortune": "Curious ideas are fluttering about. Catch one and write it down.",
+      "room_hint": "The Study map drawer, where the nosy notes are kept.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Someone curious, and possibly a little nosy. Like you.",
+            "Ask your questions. Some of them are very good.",
+            "Ideas are birds. Keep a notebook for them."
+          ],
+          "reversed": [
+            "Reversed. Gossip. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Ideas! Catch them, quick!",
+            "Nosy? Me? Never! Well, a little!",
+            "Scribble, scribble, lovely!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_12",
+      "name": "Knight of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A knight charging through wind with a raised quill",
+      "upright": "Ambition, rushing ahead",
+      "reversed": "Slow down",
+      "fortune": "Ambition is charging ahead. Mind you don't trip.",
+      "room_hint": "The Library rolling ladder, where the charge begins.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Charging ahead! Mind you don't trip on the rug.",
+            "Slow down a little, and the sword will feel lighter.",
+            "Go on, then. Take the stairs one at a time."
+          ],
+          "reversed": [
+            "Reversed. Slow down. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Charge! Charge! Oops, mind the rug!",
+            "Fast as a fox, you!",
+            "Gallop! Gallop! Tea at the end!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_13",
+      "name": "Queen of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A queen with a quill, clear-eyed, by an open window",
+      "upright": "Honesty, independence",
+      "reversed": "Coldness",
+      "fortune": "Honest words serve you today. Say what you mean, gently.",
+      "room_hint": "The Study's open window, where the honest breeze comes in.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Clear and honest. She says what she means, and so may you.",
+            "Coldness isn't needed. Honesty with warmth, please.",
+            "Speak plainly and kindly. I'll always listen."
+          ],
+          "reversed": [
+            "Reversed. Coldness. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Honest! Brilliant! Say it with a smile!",
+            "Clever queen, clear eyes, lovely window!",
+            "Tell the truth and bring the biscuits!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "SWO_14",
+      "name": "King of Swords (quills)",
+      "arcana": "minor",
+      "suit": "Swords",
+      "image": "A king at a writing desk, judgment in hand",
+      "upright": "Authority, fairness",
+      "reversed": "Harshness",
+      "fortune": "Fair judgement is yours. Keep it kind.",
+      "room_hint": "The Headmaster's Office, where the judgement ledger sits open.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Fair and wise, like the headmaster when he's awake.",
+            "Judgement with kindness is the rarest sort.",
+            "Fair, but gentle. Nobody likes a stern cup."
+          ],
+          "reversed": [
+            "Reversed. Harshness. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Wise and fair, that's a king for me!",
+            "Judgement with a hug! Lovely!",
+            "Fair as a fresh pot of tea, sweetheart!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_01",
+      "name": "Ace of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A single piece of blue sea glass in an open palm",
+      "upright": "A new opportunity, a gift",
+      "reversed": "A missed chance, soon found again",
+      "fortune": "A small gift is on the way, and it is lovely.",
+      "room_hint": "The Lantern Nook sea-glass jar, where one piece is hidden.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A gift. Something small and lovely, just found.",
+            "Opportunities come in small pieces. Pick them up.",
+            "Look, sea glass. Take it. Don't argue."
+          ],
+          "reversed": [
+            "Reversed. A missed chance, soon found again. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A gift! Open it, open it!",
+            "Sea glass for you! Shiny!",
+            "Something little and blue, just for you!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_02",
+      "name": "Two of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A figure juggling two sea-glass pieces on the beach",
+      "upright": "Balance, adaptability",
+      "reversed": "Too many things at once",
+      "fortune": "You're juggling a lot, but doing well. Keep it light.",
+      "room_hint": "The Entrance Hall, where the glass pieces are tossed about.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Juggling things. You're doing well.",
+            "Balance is about the feet, not the hands.",
+            "Keep one in the air, put one down, and breathe."
+          ],
+          "reversed": [
+            "Reversed. Too many things at once. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Juggle, juggle, one more, whoops! Catch it!",
+            "Two glass pieces dancing, look at you!",
+            "Balancing like a little acrobat!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_03",
+      "name": "Three of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "Three craftsmen restoring the observatory",
+      "upright": "Teamwork, craftsmanship",
+      "reversed": "Working alone",
+      "fortune": "Good work is shared with the people around you. Restore it together.",
+      "room_hint": "The Observatory restoration, where three craftsmen mend the dome.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Building something together, like restoring a room.",
+            "The best work has more than one pair of hands.",
+            "Let's do it side by side. Hand me the spanner."
+          ],
+          "reversed": [
+            "Reversed. Working alone. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Teamwork! I'll hold the ladder!",
+            "Hammer, paint, giggle, done!",
+            "Three cooks, one pie, one tower!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_04",
+      "name": "Four of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A figure clutching four sea-glass pieces tightly",
+      "upright": "Security, holding on",
+      "reversed": "Loosening your grip",
+      "fortune": "You're holding on tightly. You can loosen one finger.",
+      "room_hint": "The Vault below the library, where treasures are kept safe.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Holding on tight. Sometimes that's right, and sometimes not.",
+            "Keep the important things close and let the rest go.",
+            "Open your fist a little. The glass won't run off."
+          ],
+          "reversed": [
+            "Reversed. Loosening your grip. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Hold it, hold it! Okay, just a little loosen? Teehee!",
+            "Keep it close, shiny thing!",
+            "One finger off, two fingers off, breathe!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_05",
+      "name": "Five of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "Two figures in the snow outside a lit window",
+      "upright": "Hardship, feeling left out",
+      "reversed": "Coming in from the cold",
+      "fortune": "You feel left out in the cold, but a window ahead is lit.",
+      "room_hint": "The Entrance Hall glass door, with its warm light spilling onto the stairs.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Out in the cold, but look. There's a warm window right there.",
+            "Coming in from the cold is allowed.",
+            "Walk toward the light. I'll leave the door unlatched."
+          ],
+          "reversed": [
+            "Reversed. Coming in from the cold. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oh, cold! Come in, come in, there's tea!",
+            "A warm window, sweetheart, right over there!",
+            "Snow! Come inside, I've saved you a spot!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_06",
+      "name": "Six of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A figure giving sea glass to another",
+      "upright": "Generosity, sharing",
+      "reversed": "Giving too much",
+      "fortune": "Generosity flows both ways. Share what you have.",
+      "room_hint": "The Kitchen, where bread is shared out for everyone.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Someone sharing what they have. That is a lovely thing.",
+            "Giving is grand, but don't empty your pockets.",
+            "Give something away today, then let someone give to you."
+          ],
+          "reversed": [
+            "Reversed. Giving too much. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Share! Bread for everybody!",
+            "Give, and then get some back!",
+            "Pass the sea glass round, lovely!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_07",
+      "name": "Seven of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A gardener resting on a hoe, admiring his plants",
+      "upright": "Patience, long-term growth",
+      "reversed": "Impatience",
+      "fortune": "Patience in the garden. Slow growth is still growth.",
+      "room_hint": "The Kitchen Garden, where the gardener rests on his hoe.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Patience. Tobiah's card. Things grow slowly here.",
+            "You can't hurry a seedling, however much you'd like to.",
+            "Sit on the bench and admire what's growing."
+          ],
+          "reversed": [
+            "Reversed. Impatience. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Growing! Look at the little green bits!",
+            "Patience, patience, tomato, tomato!",
+            "Slow and steady grows the best cake!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_08",
+      "name": "Eight of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A figure polishing sea glass at a workbench",
+      "upright": "Skill, diligent work",
+      "reversed": "Perfectionism",
+      "fortune": "Steady practice is making you better. Polish gently.",
+      "room_hint": "The Potion Lab workbench, where sea glass is polished late at night.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Practice and care. You're getting better at everything.",
+            "Mastery is a slow polish, not a flash.",
+            "Keep at it, a little each night. I notice."
+          ],
+          "reversed": [
+            "Reversed. Perfectionism. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Polish, polish, shine! You're doing so well!",
+            "Practice makes perfect, or at least very shiny!",
+            "Dab, dab, dab, brilliant work!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_09",
+      "name": "Nine of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A figure in the garden with a bird, nine glass pieces in the vines",
+      "upright": "Comfort, self-sufficiency, luxury",
+      "reversed": "Needing to slow down",
+      "fortune": "Comfort and quiet pleasure are yours this season. Enjoy them.",
+      "room_hint": "The Greenhouse garden bench, where a bird comes to visit.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A lovely comfort. Let yourself rest in it.",
+            "Self-sufficiency is good, but company is better.",
+            "The bird is here, and so am I."
+          ],
+          "reversed": [
+            "Reversed. Needing to slow down. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Oh, a bird! Hello, birdie!",
+            "Cosy and content, what a lovely life!",
+            "Glass in the vines, honey on toast!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_10",
+      "name": "Ten of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A family by the hearth, ten glass pieces on the mantel",
+      "upright": "Home, legacy, belonging",
+      "reversed": "Rebuilding a home",
+      "fortune": "A home full of belonging. You are family here.",
+      "room_hint": "The Dining Hall mantelpiece, where the family photograph stands.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Ten pieces on the mantel. Home. Family. Belonging.",
+            "Legacy is just whoever sits by the fire each night.",
+            "You belong here. I'm glad we decided that together."
+          ],
+          "reversed": [
+            "Reversed. Rebuilding a home. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Family! Mantelpiece! Photographs and biscuits!",
+            "Belonging is the warmest thing, sweetheart!",
+            "Home sweet home, right by the hearth!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_11",
+      "name": "Page of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A page studying a piece of sea glass",
+      "upright": "Study, new skills",
+      "reversed": "Daydreaming",
+      "fortune": "A new skill is taking shape. Study it with patience.",
+      "room_hint": "The Charms classroom, where sea glass is used for practice.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A student, learning, like you with your spells.",
+            "Study with patience. Skills come in layers.",
+            "Turn the glass in the light and notice what it shows you."
+          ],
+          "reversed": [
+            "Reversed. Daydreaming. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Study! Look at the little shiny lesson!",
+            "Learning magic is like learning tea, a pinch at a time!",
+            "Oooh, a new spell! Show me!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_12",
+      "name": "Knight of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A knight on a slow horse in the rain",
+      "upright": "Reliability, routine",
+      "reversed": "Stuck in a rut",
+      "fortune": "Steady and reliable, plodding nicely. That is a gift today.",
+      "room_hint": "The Potion Lab stair, where the knight's horse waits patiently.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Steady and dependable, plodding along nicely.",
+            "Reliability is underrated. I'd know, I'm reliable.",
+            "Keep your pace. The road doesn't mind."
+          ],
+          "reversed": [
+            "Reversed. Stuck in a rut. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Plod, plod, cosy horse! Lovely!",
+            "Steady as a hot-water bottle, you!",
+            "Slow and sure, sweetheart, I like that!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_13",
+      "name": "Queen of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A queen in a garden chair, sea glass in her lap, a rabbit nearby",
+      "upright": "Nurturing, practical care",
+      "reversed": "Neglecting yourself",
+      "fortune": "A warm home and good food. Let someone care for you as you care for them.",
+      "room_hint": "The Greenhouse potting bench, where a rabbit naps nearby.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "A nurturing card. A warm home and good food.",
+            "Looking after people is a craft, and you do it well.",
+            "Eat your bread, and let me look after you for once."
+          ],
+          "reversed": [
+            "Reversed. Neglecting yourself. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "A rabbit! Oh, she's gorgeous!",
+            "Food, home, rabbit, hugs, perfect!",
+            "Nurturing queen, cuddle the bunny, sweetheart!"
+          ]
+        }
+      }
+    },
+    {
+      "card_id": "PEN_14",
+      "name": "King of Pentacles (sea glass)",
+      "arcana": "minor",
+      "suit": "Pentacles",
+      "image": "A king in a cozy chair surrounded by things he loves",
+      "upright": "Contentment, a well-made life",
+      "reversed": "Too comfortable to move",
+      "fortune": "Contentment in a well-made life, with everything exactly as you like it.",
+      "room_hint": "The Study armchair by the fire, the one with the good cushions.",
+      "voices": {
+        "elenwe": {
+          "tone": "calm and wry",
+          "upright": [
+            "Comfort and plenty, just as you like it.",
+            "A life well made is worth sitting down for.",
+            "Lean back. I've arranged the cushions."
+          ],
+          "reversed": [
+            "Reversed. Too comfortable to move. It's only a pause, not a problem."
+          ]
+        },
+        "juniper_wren": {
+          "tone": "bright and playful",
+          "upright": [
+            "Cosy chair, cosy you! Lovely!",
+            "Everything exactly right, I've checked it twice!",
+            "Sit, sit, you're king of the armchair!"
+          ]
+        }
+      }
+    }
+  ],
+  "spreads": [
+    {
+      "id": "S01",
+      "name": "Hearth Triangle",
+      "positions": [
+        "Past",
+        "Present",
+        "Future"
+      ],
+      "intro": "Three cards, three log-fires. Start where the warmth came from.",
+      "position_readings": [
+        {
+          "position": "Past",
+          "reading": "What brought you here. The old wood that's still burning under this."
+        },
+        {
+          "position": "Present",
+          "reading": "Where you are right now, honest and unpolished."
+        },
+        {
+          "position": "Future",
+          "reading": "Where the fire is heading if you keep feeding it."
+        }
+      ],
+      "closing": "A fire lasts longest when you know which logs are still good."
+    },
+    {
+      "id": "S02",
+      "name": "Kettle Check",
+      "positions": [
+        "How you feel",
+        "What you need",
+        "Next small step"
+      ],
+      "intro": "A quick look at what's brewing inside you.",
+      "position_readings": [
+        {
+          "position": "How you feel",
+          "reading": "The feeling that's already in the pot."
+        },
+        {
+          "position": "What you need",
+          "reading": "What the cup is asking for, even if you didn't know to ask."
+        },
+        {
+          "position": "Next small step",
+          "reading": "One small thing you can do before the water boils."
+        }
+      ],
+      "closing": "Small steps are how a pot of tea gets made. Start with the kettle."
+    },
+    {
+      "id": "S03",
+      "name": "Lantern Path",
+      "positions": [
+        "Where you stand",
+        "The path ahead",
+        "Where it leads"
+      ],
+      "intro": "Lanterns light only the next few steps, and that is enough.",
+      "position_readings": [
+        {
+          "position": "Where you stand",
+          "reading": "The ground under your feet. Where you're starting from is fine."
+        },
+        {
+          "position": "The path ahead",
+          "reading": "What you'll meet on the way: a turn, a stile, a surprise."
+        },
+        {
+          "position": "Where it leads",
+          "reading": "The place the path is taking you, gently and in its own time."
+        }
+      ],
+      "closing": "Lanterns don't need to show the whole road. Just the next step."
+    },
+    {
+      "id": "S04",
+      "name": "Three Cups",
+      "positions": [
+        "Your friend's side",
+        "Your side",
+        "What you share"
+      ],
+      "intro": "A friendship is three cups on one saucer.",
+      "position_readings": [
+        {
+          "position": "Your friend's side",
+          "reading": "What they bring to the table, and what they're hoping to be given."
+        },
+        {
+          "position": "Your side",
+          "reading": "What you bring, and what you're still learning to offer."
+        },
+        {
+          "position": "What you share",
+          "reading": "The warm middle, where your two cups touch."
+        }
+      ],
+      "closing": "Two cups on one saucer hold more than either alone."
+    },
+    {
+      "id": "S05",
+      "name": "Cocoa and Confidence",
+      "positions": [
+        "Beginning",
+        "Middle",
+        "End"
+      ],
+      "intro": "Cocoa is best made in three careful stages.",
+      "position_readings": [
+        {
+          "position": "Beginning",
+          "reading": "How you start: the first pour, the first brave word."
+        },
+        {
+          "position": "Middle",
+          "reading": "What the middle asks of you: steady stirring, no rushing."
+        },
+        {
+          "position": "End",
+          "reading": "How it settles, and what you'll say about it afterwards."
+        }
+      ],
+      "closing": "A good cup of cocoa forgives a little clumsiness in the making."
+    },
+    {
+      "id": "S06",
+      "name": "Window Seat",
+      "positions": [
+        "Outside",
+        "Inside",
+        "What's hidden"
+      ],
+      "intro": "The bay window shows the weather and keeps the warmth.",
+      "position_readings": [
+        {
+          "position": "Outside",
+          "reading": "What's happening out there that you can see clearly."
+        },
+        {
+          "position": "Inside",
+          "reading": "What's happening in here, in the warm room of your heart."
+        },
+        {
+          "position": "What's hidden",
+          "reading": "A box under the lid, something you haven't looked at in a while."
+        }
+      ],
+      "closing": "Look out and look in. Both views are yours."
+    },
+    {
+      "id": "S07",
+      "name": "Study Desk",
+      "positions": [
+        "Your question",
+        "The obstacle",
+        "Advice"
+      ],
+      "intro": "Quills, ink, a question on the blotter.",
+      "position_readings": [
+        {
+          "position": "Your question",
+          "reading": "What you're really asking, under the words."
+        },
+        {
+          "position": "The obstacle",
+          "reading": "What's standing in the way, even if it's only a feeling."
+        },
+        {
+          "position": "Advice",
+          "reading": "What the desk would tell you, sitting with a cup of tea."
+        }
+      ],
+      "closing": "Ask the desk a question, then give the answer time to dry."
+    },
+    {
+      "id": "S08",
+      "name": "Library Ladder",
+      "positions": [
+        "Climbing",
+        "Pause",
+        "Coming down"
+      ],
+      "intro": "A ladder is best taken one rung at a time.",
+      "position_readings": [
+        {
+          "position": "Climbing",
+          "reading": "What you're reaching toward, and why it's worth the effort."
+        },
+        {
+          "position": "Pause",
+          "reading": "A breath on the rung, a moment to look around."
+        },
+        {
+          "position": "Coming down",
+          "reading": "How you'll come back down, safely and with the book in hand."
+        }
+      ],
+      "closing": "Every good library ladder has a resting rung."
+    },
+    {
+      "id": "S09",
+      "name": "Quilt Corner",
+      "positions": [
+        "What to rest",
+        "What to keep",
+        "What to release"
+      ],
+      "intro": "The patchwork quilt holds the warmth of many years.",
+      "position_readings": [
+        {
+          "position": "What to rest",
+          "reading": "What you're tired of carrying and can set down for a while."
+        },
+        {
+          "position": "What to keep",
+          "reading": "What is worth keeping close, no matter what else changes."
+        },
+        {
+          "position": "What to release",
+          "reading": "What you've outgrown, and can fold up and leave on the chair."
+        }
+      ],
+      "closing": "A quilt is made from scraps. Nothing has to be perfect to keep you warm."
+    },
+    {
+      "id": "S10",
+      "name": "Kitchen Table",
+      "positions": [
+        "Ingredients",
+        "Method",
+        "Serving"
+      ],
+      "intro": "Bread, tea and a shared plate: good cooking is simple.",
+      "position_readings": [
+        {
+          "position": "Ingredients",
+          "reading": "What you already have in the cupboard, more than you think."
+        },
+        {
+          "position": "Method",
+          "reading": "How to put it together, step by step, without fuss."
+        },
+        {
+          "position": "Serving",
+          "reading": "Who it's for, and how you'll offer it to them."
+        }
+      ],
+      "closing": "Good food is mostly patience and a warm pan."
+    },
+    {
+      "id": "S11",
+      "name": "Observatory",
+      "positions": [
+        "The star",
+        "The sky",
+        "Your telescope"
+      ],
+      "intro": "Through the open dome, one star is enough to start.",
+      "position_readings": [
+        {
+          "position": "The star",
+          "reading": "What's bright and close to you, the thing that catches your eye."
+        },
+        {
+          "position": "The sky",
+          "reading": "The wider sky you're part of, with all its changing lights."
+        },
+        {
+          "position": "Your telescope",
+          "reading": "The way you'll look at it, and what you'll choose to focus on."
+        }
+      ],
+      "closing": "Stars are most visible on clear nights, and you can wait for one."
+    },
+    {
+      "id": "S12",
+      "name": "Garden Path",
+      "positions": [
+        "The seed",
+        "The soil",
+        "The bloom"
+      ],
+      "intro": "Every bloom starts as something small and quiet.",
+      "position_readings": [
+        {
+          "position": "The seed",
+          "reading": "What you planted, whether on purpose or by accident."
+        },
+        {
+          "position": "The soil",
+          "reading": "What the ground has to offer: time, rain, a little patience."
+        },
+        {
+          "position": "The bloom",
+          "reading": "What may flower, in its own season and not sooner."
+        }
+      ],
+      "closing": "The garden does not hurry, so you don't need to either."
+    },
+    {
+      "id": "S13",
+      "name": "Storm Shelter",
+      "positions": [
+        "The storm",
+        "The shelter",
+        "The calm after"
+      ],
+      "intro": "When the weather turns, you find your way indoors.",
+      "position_readings": [
+        {
+          "position": "The storm",
+          "reading": "What's rattling the windows right now."
+        },
+        {
+          "position": "The shelter",
+          "reading": "Where you are safe, warm and with people who care."
+        },
+        {
+          "position": "The calm after",
+          "reading": "The quiet that comes after, and what you'll do with it."
+        }
+      ],
+      "closing": "Storms pass. Cocoa is still a fine thing to have on hand."
+    },
+    {
+      "id": "S14",
+      "name": "Fountain Court",
+      "positions": [
+        "The source",
+        "The flow",
+        "The pool"
+      ],
+      "intro": "Water goes round and comes back, if you let it.",
+      "position_readings": [
+        {
+          "position": "The source",
+          "reading": "Where the good feelings start, and what fills them."
+        },
+        {
+          "position": "The flow",
+          "reading": "How things move through you and through the people you love."
+        },
+        {
+          "position": "The pool",
+          "reading": "Where it all settles, calm and clear."
+        }
+      ],
+      "closing": "A fountain works best when nothing blocks the spout."
+    },
+    {
+      "id": "S15",
+      "name": "Sea Glass Jar",
+      "positions": [
+        "Found",
+        "Polished",
+        "Kept"
+      ],
+      "intro": "Sea glass is simply patience, made visible.",
+      "position_readings": [
+        {
+          "position": "Found",
+          "reading": "What you have found, perhaps by accident, that surprised you."
+        },
+        {
+          "position": "Polished",
+          "reading": "What time and care have softened into something lovely."
+        },
+        {
+          "position": "Kept",
+          "reading": "What you'll keep on the shelf to remind you of it."
+        }
+      ],
+      "closing": "The best pieces are the ones the sea has worked longest."
+    },
+    {
+      "id": "S16",
+      "name": "Morning Tea",
+      "positions": [
+        "Waking",
+        "Brewing",
+        "Sipping"
+      ],
+      "intro": "The first cup of the day sets the tone for the rest.",
+      "position_readings": [
+        {
+          "position": "Waking",
+          "reading": "How you're waking up, slowly or all at once."
+        },
+        {
+          "position": "Brewing",
+          "reading": "What you're steeping into your day, and how strong you want it."
+        },
+        {
+          "position": "Sipping",
+          "reading": "The first warm mouthful, and what it feels like."
+        }
+      ],
+      "closing": "Start the morning gently, and the rest of the day usually follows."
+    },
+    {
+      "id": "S17",
+      "name": "Gentle Mirror",
+      "positions": [
+        "Who you show others",
+        "Who you are",
+        "Who you are becoming"
+      ],
+      "intro": "A mirror shows what's there, and it can also show what's coming.",
+      "position_readings": [
+        {
+          "position": "Who you show others",
+          "reading": "How you come across to the people around you."
+        },
+        {
+          "position": "Who you are",
+          "reading": "The quieter truth underneath, the one you know best."
+        },
+        {
+          "position": "Who you are becoming",
+          "reading": "A gentle picture of who you're growing into."
+        }
+      ],
+      "closing": "Mirrors are kind when you look at them with a cup of tea."
+    },
+    {
+      "id": "S18",
+      "name": "Tower Stairs",
+      "positions": [
+        "The step",
+        "The turn",
+        "The landing"
+      ],
+      "intro": "Tower stairs are long, and each landing has its own view.",
+      "position_readings": [
+        {
+          "position": "The step",
+          "reading": "Where you are on the stairs right now, and what you can see."
+        },
+        {
+          "position": "The turn",
+          "reading": "The turn that's coming, a change in direction or pace."
+        },
+        {
+          "position": "The landing",
+          "reading": "The landing where you stop, look out, and get your breath back."
+        }
+      ],
+      "closing": "Nobody climbs a tower in one go. Stop on the landings."
+    },
+    {
+      "id": "S19",
+      "name": "Lighthouse",
+      "positions": [
+        "The warning",
+        "The light",
+        "The safe harbor"
+      ],
+      "intro": "A lighthouse warns and guides at once.",
+      "position_readings": [
+        {
+          "position": "The warning",
+          "reading": "What needs your attention, the rocks you can see."
+        },
+        {
+          "position": "The light",
+          "reading": "The thing that shows you the way through."
+        },
+        {
+          "position": "The safe harbor",
+          "reading": "The harbor you're making for, warm and sheltered."
+        }
+      ],
+      "closing": "A lighthouse is only useful if you keep it lit."
+    },
+    {
+      "id": "S20",
+      "name": "Chess Game",
+      "positions": [
+        "Your move",
+        "Their move",
+        "The outcome"
+      ],
+      "intro": "A good game of chess is played slowly, and both players want the game to be good.",
+      "position_readings": [
+        {
+          "position": "Your move",
+          "reading": "What you can do next, with a clear head."
+        },
+        {
+          "position": "Their move",
+          "reading": "What they're likely to do, and why it might make sense."
+        },
+        {
+          "position": "The outcome",
+          "reading": "Where the game is heading, if you both play fairly."
+        }
+      ],
+      "closing": "Chess is kinder when you both enjoy the game."
+    },
+    {
+      "id": "S21",
+      "name": "Hearth Circle",
+      "positions": [
+        "What you give",
+        "What you receive",
+        "What you share"
+      ],
+      "intro": "Round the hearth, everyone has a place and a turn.",
+      "position_readings": [
+        {
+          "position": "What you give",
+          "reading": "What you're offering freely, without asking for anything back."
+        },
+        {
+          "position": "What you receive",
+          "reading": "What's being offered to you, and how you'll accept it."
+        },
+        {
+          "position": "What you share",
+          "reading": "The warmth you make together, bigger than either part."
+        }
+      ],
+      "closing": "A circle around a fire is the oldest kind of company."
+    },
+    {
+      "id": "S22",
+      "name": "Ribbon Knot",
+      "positions": [
+        "The tangle",
+        "The loosening",
+        "The tie"
+      ],
+      "intro": "Every ribbon gets knotted, and every knot can be undone.",
+      "position_readings": [
+        {
+          "position": "The tangle",
+          "reading": "What is tangled up right now, and how tight it feels."
+        },
+        {
+          "position": "The loosening",
+          "reading": "The small, gentle movement that starts to loosen it."
+        },
+        {
+          "position": "The tie",
+          "reading": "How you'll tie it again, neatly enough to last."
+        }
+      ],
+      "closing": "Pull on the loose end, not the knot."
+    },
+    {
+      "id": "S23",
+      "name": "Teapot Balance",
+      "positions": [
+        "Pour",
+        "Steep",
+        "Rest"
+      ],
+      "intro": "The best tea has a pour, a steep and a rest.",
+      "position_readings": [
+        {
+          "position": "Pour",
+          "reading": "What you're putting into the pot today."
+        },
+        {
+          "position": "Steep",
+          "reading": "What needs time to draw out, without rushing it."
+        },
+        {
+          "position": "Rest",
+          "reading": "The point where you can stop watching the pot."
+        }
+      ],
+      "closing": "A pot left to rest tastes better than a pot poured too soon."
+    },
+    {
+      "id": "S24",
+      "name": "Lantern Nook Secret",
+      "positions": [
+        "The clue",
+        "The key",
+        "The door"
+      ],
+      "intro": "Every secret door has a small clue, a key and a way through.",
+      "position_readings": [
+        {
+          "position": "The clue",
+          "reading": "The small detail you noticed and didn't quite understand."
+        },
+        {
+          "position": "The key",
+          "reading": "What unlocks it, perhaps a question, a word or an act of kindness."
+        },
+        {
+          "position": "The door",
+          "reading": "What's on the other side, which will be yours to find."
+        }
+      ],
+      "closing": "Some doors open only when you're not looking at the lock."
+    },
+    {
+      "id": "S25",
+      "name": "Attic Loft Dreams",
+      "positions": [
+        "The dream",
+        "The memory",
+        "The wish"
+      ],
+      "intro": "The attic holds old things, and some of them are dreams.",
+      "position_readings": [
+        {
+          "position": "The dream",
+          "reading": "A hope you carry, perhaps one you haven't said aloud."
+        },
+        {
+          "position": "The memory",
+          "reading": "A memory that gives the dream its shape and warmth."
+        },
+        {
+          "position": "The wish",
+          "reading": "The wish you can make now, with a little courage."
+        }
+      ],
+      "closing": "The loft is cosy, and dreams are easier to hear up there."
+    },
+    {
+      "id": "S26",
+      "name": "Catacomb Whisper",
+      "positions": [
+        "The question",
+        "The echo",
+        "The answer"
+      ],
+      "intro": "Down in the cool stone, your voice comes back to you changed.",
+      "position_readings": [
+        {
+          "position": "The question",
+          "reading": "What you're asking, quietly and honestly."
+        },
+        {
+          "position": "The echo",
+          "reading": "What comes back to you, perhaps the same words in a new tone."
+        },
+        {
+          "position": "The answer",
+          "reading": "The answer you could already hear, if you listened."
+        }
+      ],
+      "closing": "Whispers carry farther than shouts in the stone cellars."
+    },
+    {
+      "id": "S27",
+      "name": "Greenhouse Growth",
+      "positions": [
+        "Root",
+        "Stem",
+        "Flower"
+      ],
+      "intro": "Plants grow from the bottom up, however they look above.",
+      "position_readings": [
+        {
+          "position": "Root",
+          "reading": "What's holding you steady beneath the surface."
+        },
+        {
+          "position": "Stem",
+          "reading": "What is pushing upward, steadily and without fuss."
+        },
+        {
+          "position": "Flower",
+          "reading": "What will open into colour, once the light is right."
+        }
+      ],
+      "closing": "The greenhouse keeps the warmth in, and so do you."
+    },
+    {
+      "id": "S28",
+      "name": "Baths Renewal",
+      "positions": [
+        "The soak",
+        "The scrub",
+        "The dry"
+      ],
+      "intro": "A warm bath is the simplest kind of renewal.",
+      "position_readings": [
+        {
+          "position": "The soak",
+          "reading": "What you need to let go into the warm water."
+        },
+        {
+          "position": "The scrub",
+          "reading": "What you can gently wash away, one thing at a time."
+        },
+        {
+          "position": "The dry",
+          "reading": "How you'll step out, dry, rested and ready."
+        }
+      ],
+      "closing": "Warm water does most of the work. Let it."
+    },
+    {
+      "id": "S29",
+      "name": "Fountain Wishes",
+      "positions": [
+        "The wish",
+        "The coin",
+        "The ripple"
+      ],
+      "intro": "A wish sinks quickly, but its ripples spread for a long time.",
+      "position_readings": [
+        {
+          "position": "The wish",
+          "reading": "What you're wishing for, said plainly."
+        },
+        {
+          "position": "The coin",
+          "reading": "What you're willing to offer to make it real."
+        },
+        {
+          "position": "The ripple",
+          "reading": "How the wish moves outward, touching others as it goes."
+        }
+      ],
+      "closing": "Wishes are kept quietly in fountains, and the water remembers."
+    },
+    {
+      "id": "S30",
+      "name": "Wrenhaven Home",
+      "positions": [
+        "Where you've been",
+        "Where you are",
+        "Where you belong"
+      ],
+      "intro": "The whole castle, lit from the windows to the roof.",
+      "position_readings": [
+        {
+          "position": "Where you've been",
+          "reading": "The road that brought you here, with everything it taught you."
+        },
+        {
+          "position": "Where you are",
+          "reading": "The room you're in right now, warm enough to stay in."
+        },
+        {
+          "position": "Where you belong",
+          "reading": "The place that has been waiting for you, all along."
+        }
+      ],
+      "closing": "You are home, or nearly. The kettle has been warm for you."
+    }
+  ]
+}
