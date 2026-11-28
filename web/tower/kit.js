@@ -379,6 +379,7 @@ function start(cfg) {
   }
   $('enter').addEventListener('click', begin);
   if (Q.has('shot')) { $('veil').style.display = 'none'; started = true; $('ctl').hidden = false; }
+  else if (Q.has('embed')) { $('veil').style.display = 'none'; begin(); }      // seen through a window of another page (web/shared/window-view.js): no title card
   let soundOn = true;
   function toggleSound() { soundOn = !soundOn; sound.mute(!soundOn); $('snd').setAttribute('aria-pressed', String(soundOn)); }
   $('snd').addEventListener('click', toggleSound);
