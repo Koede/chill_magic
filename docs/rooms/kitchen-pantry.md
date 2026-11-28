@@ -79,3 +79,7 @@ Warm and bustling. Copper, herbs, flour and steam, with the range glow always ne
 - Blueprint: "Kitchen and Pantry" entry in artifact-bbbdb2f2-1795843146-16ed.html.
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: Mother Hesketh, Elenwë's routine, dusk and moonlight lighting. The cellar, greenhouse and garden doors are stuck. See [bible implementation audit](../bible-implementation-audit.md).

@@ -80,3 +80,7 @@
 
 - Design bible: sections 5.11, 4, 8, 9, 10, 11, 13, 14.
 - Artifacts: "Room layout blueprints" (artifact-bbbdb2f2-1795843146-16ed.html) for size, doors and moving parts; "Academy map" (artifact-4d235185-1795836098-05ea.html) for level and links.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the self-playing spinet, Elenwë's tea visits and any conversation with Fenwright. Bay, ceiling and size follow the blueprint rather than bible 5.11. See [bible implementation audit](../bible-implementation-audit.md).

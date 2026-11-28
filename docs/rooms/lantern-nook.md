@@ -77,3 +77,7 @@ The most secret reading spot in the castle. You find it by pulling a book off th
 - Design bible: 5.17; 10 (rain); 11 (discoveries 1 and the restricted-section key); 14 (candle sounds, Elenwë layer).
 - Artifact: artifact-bbbdb2f2-1795843146-16ed.html (room blueprint, "Lantern Nook").
 - Artifact: artifact-4d235185-1795836098-05ea.html (academy map: bookcase secret link, second floor).
+
+## Build status (audit 2026-11-28)
+
+The room is built. The 12-clue mystery, sealed-packet finale and reply are not built (awaiting creator approval), and the nook exit currently says the bookcase is stuck. See [bible implementation audit](../bible-implementation-audit.md).

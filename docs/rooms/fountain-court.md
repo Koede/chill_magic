@@ -79,3 +79,7 @@ Calm and a little magical. The statues are never menacing: they are found holdin
 - Blueprint: artifact-bbbdb2f2-1795843146-16ed.html, entry "fount".
 - Academy map: artifact-4d235185-1795836098-05ea.html, links "Archive to fountain court" and "Moonlit door".
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the moonlit door in the east wall (a code comment only) and the garden, gazebo, pond and cliff path beyond (no page). See [bible implementation audit](../bible-implementation-audit.md).

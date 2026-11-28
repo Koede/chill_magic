@@ -88,3 +88,7 @@ Warm and festive in the hall, intimate and romantic in the alcove. Polished oak,
 - Blueprint: artifact-bbbdb2f2-1795843146-16ed.html, "Grand Dining Hall and alcove" and the Kitchen entry for the hatch.
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Repo branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: seasonal changes (harvest centerpiece, evergreen runner, solstice feast, blossom, open doors) and Elenwë setting the table or eating with you. The window shows the Tree Court, not fountain and tree. See [bible implementation audit](../bible-implementation-audit.md).

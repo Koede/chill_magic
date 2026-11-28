@@ -86,3 +86,7 @@ The brewing room for the castle. You make potions and cosmetic or mood brews her
 - Blueprint: "Potion Lab" entry in artifact-bbbdb2f2-1795843146-16ed.html (Glass Tower, stone base).
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Brewing is not built: no heat, simmer, stir, mishap or finished states, and no garden-plant ingredients. The recipe book is five hardcoded entries in `web/towers/potion-lab.js`, not `data/recipes.json`. See [bible implementation audit](../bible-implementation-audit.md).

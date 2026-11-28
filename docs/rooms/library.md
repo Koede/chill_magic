@@ -85,3 +85,7 @@ Hushed, golden and vast, but never cold. Warm wood, brass and old paper. Well us
 
 - Bible: 4, 5.1, 7, 8, 9, 10, 14.
 - Artifacts: academy map (artifact-4d235185-1795836098-05ea); blueprint (artifact-bbbdb2f2-1795843146-16ed, checked; no library entry).
+
+## Build status (audit 2026-11-28)
+
+The hearth sprite (face in the flames, brightens when complimented, sulks if ignored) is not built; only the brass fox fire dogs exist. See [bible implementation audit](../bible-implementation-audit.md).

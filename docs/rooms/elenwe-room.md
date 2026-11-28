@@ -73,3 +73,7 @@ Soft cottagecore with a scholar's clutter. Sage walls, cream iron, pressed petal
 - Blueprint: "Elenwë's Room" entry in artifact-bbbdb2f2-1795843146-16ed.html.
 - Academy map: artifact-4d235185-1795836098-05ea.html (Elenwë's room, servants' stair, open question).
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+The web prototype builds only Morning and Lamplight, and at 4.2 x 4.4 m, which conflicts with the bible's 5 x 5 m. See [bible implementation audit](../bible-implementation-audit.md).

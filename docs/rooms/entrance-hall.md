@@ -89,3 +89,7 @@ Stately but cosy. Cold, smooth basalt underfoot, damp oilskin in the air, brass 
 - Blueprint: artifact-bbbdb2f2-1795843146-16ed.html, "Entrance Hall".
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Repo branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Lighting: the bible lists seven states, not eight. The page reacts only to time of day, rain and sun; dawn, moonlight/fanlight and candle-only are not built. 8 of 9 object histories are wired (hammerbeam is missing). See [bible implementation audit](../bible-implementation-audit.md).
