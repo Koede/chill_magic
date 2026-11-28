@@ -197,6 +197,7 @@ body:not(.in) #hearts { visibility: hidden; }
 <script src="juniper-body.glb.js"></script>
 <script src="companions.js"></script>
 <script src="prop-kit.js"></script>
+<script src="prop-kit-2.js"></script>
 <script>
 (function () {
 'use strict';
@@ -2905,6 +2906,9 @@ const LIVED = { frame: null, solids: () => {} };
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), v = .5 - y / h, k = lerp(o.top === undefined ? 1 : o.top, 1, Math.pow(v, o.pow || 1)), u = x / w;
       p.setXYZ(i, x * k + (o.lean || 0) * v * v, y, (o.depth || .012) * (.35 + .65 * v) * Math.sin(u * folds * Math.PI * 2 + ph + v * 1.3) + (o.belly || 0) * Math.sin(Math.PI * Math.min(1, v * 1.1))); }
     g.computeVertexNormals(); return g; };
+  // the prop kit (prop-kit.js and prop-kit-2.js): modelled boots, cloak, telescope and the rest, where the kit is there; the old box versions otherwise
+  const KIT2 = (() => { try { return window.Props && window.Props.create(T, { textureBase: ASSET ? ASSET + 'textures/' : '' }); } catch (e) { return null; } })(), K = !!(KIT2 && KIT2.boot && KIT2.cloak);
+  const KM = (o, par, x, y, z, ry, sc) => { o.traverse(m => { m.userData.kit = true; }); o.position.set(x || 0, y || 0, z || 0); o.rotation.y = ry || 0; if (sc) o.scale.setScalar(sc); par.add(o); return o; };      // kit pieces keep their own materials and vertex colours, so they are left out of the weld
   const hangCloth = (g, geo, mat, x, yTop, z, h, cast) => { const m = put(geo, mat, x, yTop - h / 2, z, q(g, cast)); m.rotation.y = Math.PI; return m; };
 
   // --- pictures: all painted here
@@ -2983,10 +2987,10 @@ const LIVED = { frame: null, solids: () => {} };
       for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30; g.lineWidth = i % 5 ? 1 : 3; g.beginPath(); g.moveTo(c + Math.sin(a) * 99, c - Math.cos(a) * 99); g.lineTo(c + Math.sin(a) * 111, c - Math.cos(a) * 111); g.stroke(); }
       g.fillStyle = '#2a2018'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((s, i) => { const a = i * Math.PI / 6; g.save(); g.translate(c + Math.sin(a) * 80, c - Math.cos(a) * 80); g.rotate(a); g.fillText(s, 0, 0); g.restore(); });
       g.font = 'italic 11px Georgia, serif'; g.fillText('Wrenhaven', c, c + 34); speckle(g, w, w, 500, .06, false); });
-    const body = put(new T.CylinderGeometry(.112, .118, .05, 32), tint(0x4a2c18, { roughness: .55 }), 0, 0, -.025, q(k, true)); body.rotation.x = Math.PI / 2;      // a plain dark case: the veneer scan wraps badly round a drum
+    const body = K ? { rotation: {} } : put(new T.CylinderGeometry(.112, .118, .05, 32), tint(0x4a2c18, { roughness: .55 }), 0, 0, -.025, q(k, true)); body.rotation.x = Math.PI / 2;      // a plain dark case: the veneer scan wraps badly round a drum
     const f = put(new T.CircleGeometry(.094, 40), std({ map: face, roughness: .6 }), 0, 0, -.0515, o); f.rotation.y = Math.PI;
-    const rim = put(new T.TorusGeometry(.097, .009, 8, 40), M.brass, 0, 0, -.052, o);
-    box(-.05, .05, -.2, -.1, -.04, 0, M.walnut, o); box(-.036, .036, -.19, -.11, -.0405, -.04, tint(0x1c1410), o);
+    const rim = K ? null : put(new T.TorusGeometry(.097, .009, 8, 40), M.brass, 0, 0, -.052, o);
+    if (K) { const cc = KIT2.clockCase(); cc.rotation.y = Math.PI; cc.position.z = -.035; cc.traverse(m => { m.userData.kit = true; }); k.add(cc); } else { box(-.05, .05, -.2, -.1, -.04, 0, M.walnut, o); box(-.036, .036, -.19, -.11, -.0405, -.04, tint(0x1c1410), o); }
     const hand = (len, wd, z) => { const h = new T.Group(); h.position.z = z; k.add(h); box(-wd / 2, wd / 2, -len * .16, len, -.002, 0, tint(0x17120e, { roughness: .5 }), q(h)); return h; };
     CLOCK.h = hand(.05, .009, -.056); CLOCK.m = hand(.078, .006, -.059); put(new T.CylinderGeometry(.006, .006, .008, 10), M.brass, 0, 0, -.06, o).rotation.x = Math.PI / 2;
     CLOCK.p = new T.Group(); CLOCK.p.position.set(0, -.085, -.03); k.add(CLOCK.p); box(-.0015, .0015, -.09, 0, -.001, .001, M.brass, q(CLOCK.p)); const bob = put(new T.CylinderGeometry(.017, .017, .004, 16), M.brass, 0, -.09, 0, q(CLOCK.p)); bob.rotation.x = Math.PI / 2; }
@@ -3004,34 +3008,41 @@ const LIVED = { frame: null, solids: () => {} };
     const th = hangCloth(g, drape(.2, .22, 2, { depth: .01, belly: .02 }), rollM[1], -.1, .37, z - .178, .22); th.rotation.set(-.12, Math.PI, .2);
     const c = Math.cos(23 * DEG), s = Math.sin(23 * DEG); LIVED.solids = L => { L.push(planRect(z * c - .17, z * c + .17, z * s - .17, z * s + .17)); }; }
   { const g = F(-158), z = 1.72; basket(g, 0, z, .115, .13);
-    [[-.04, .12, .02, 0xb5653a], [.045, .13, -.03, 0xe6dcc0], [.01, .16, .045, 0x4f6f9a]].forEach(([x, y, dz, c]) => ball(g, .05, x, y, z + dz, like(M.wool, { color: c })));
-    for (const a of [.5, .72]) { const n = put(new T.CylinderGeometry(.0022, .0022, .3, 5), M.ash, .02, .24, z - .02, q(g)); n.rotation.set(.5, 0, a); }
+    [[-.04, .12, .02, 0xb5653a], [.045, .13, -.03, 0xe6dcc0], [.01, .16, .045, 0x4f6f9a]].forEach(([x, y, dz, c]) => { if (K) KM(KIT2.yarn({ r: .05, color: c, seed: x * 100 }), g, x, y - .046, z + dz, rr(0, 6)); else ball(g, .05, x, y, z + dz, like(M.wool, { color: c })); });
+    for (const a of [.5, .72]) { if (K) { const n = KM(KIT2.needle(), g, .02, .24, z - .02, 0); n.rotation.set(.5, 0, a); continue; } const n = put(new T.CylinderGeometry(.0022, .0022, .3, 5), M.ash, .02, .24, z - .02, q(g)); n.rotation.set(.5, 0, a); }
     const w = hangCloth(g, drape(.1, .12, 1, { depth: .006 }), like(M.wool, { color: 0xb5653a }), .05, .15, z - .128, .12); w.rotation.set(-.2, Math.PI, 0); }
 
   // --- by the cupboard: a peg rail with a cloak, a scarf and an umbrella; boots by the trapdoor
   { const g = F(66), z = wz(.13), o = q(g); box(-.13, .13, 1.5, 1.555, z - .018, z, M.oak, o);
     for (const x of [-.09, -.01, .07]) { const p = put(new T.CylinderGeometry(.008, .01, .06, 8), M.oak, x, 1.53, z - .045, o); p.rotation.x = Math.PI / 2; ball(g, .012, x, 1.53, z - .078, M.oak); }
-    hangCloth(g, drape(.3, .9, 3, { top: .22, pow: .55, depth: .022, belly: .03 }), M.moss, .07, 1.52, z - .075, .9, true); ball(g, .07, .07, 1.47, z - .07, M.moss, [1, 1.1, .55], true);
-    const sc = like(M.wool, { color: 0xb5653a }); hangCloth(g, drape(.06, .62, 1, { depth: .008 }), sc, -.03, 1.535, z - .088, .62); hangCloth(g, drape(.06, .48, 1, { depth: .008 }), sc, .012, 1.535, z - .094, .48); ball(g, .03, -.01, 1.535, z - .08, sc, [1.2, .6, .8]);
-    const navy = tint(0x232c3e, { roughness: .9 }); { const h = put(new T.TorusGeometry(.022, .006, 8, 14, Math.PI), M.cedarBench, -.09, 1.53, z - .06, o); h.rotation.y = Math.PI / 2; }
-    cyl(g, .005, .005, .3, -.09, 1.23, z - .082, M.cedarBench, { seg: 8 }); cyl(g, .014, .03, .5, -.09, .75, z - .082, navy, { seg: 10 }); cyl(g, .004, .008, .05, -.09, .7, z - .082, M.brass, { seg: 8 }); }
+    if (K) KM(KIT2.cloak({ color: 0x4f6238 }), g, .07, 1.52, z - .075, Math.PI); else { hangCloth(g, drape(.3, .9, 3, { top: .22, pow: .55, depth: .022, belly: .03 }), M.moss, .07, 1.52, z - .075, .9, true); ball(g, .07, .07, 1.47, z - .07, M.moss, [1, 1.1, .55], true); }
+    const sc = like(M.wool, { color: 0xb5653a }); if (K) KM(KIT2.scarf(), g, -.01, 1.535, z - .085, Math.PI); else { hangCloth(g, drape(.06, .62, 1, { depth: .008 }), sc, -.03, 1.535, z - .088, .62); hangCloth(g, drape(.06, .48, 1, { depth: .008 }), sc, .012, 1.535, z - .094, .48); ball(g, .03, -.01, 1.535, z - .08, sc, [1.2, .6, .8]); }
+    const navy = tint(0x232c3e, { roughness: .9 }); if (!K) { const h = put(new T.TorusGeometry(.022, .006, 8, 14, Math.PI), M.cedarBench, -.09, 1.53, z - .06, o); h.rotation.y = Math.PI / 2; }
+    if (K) KM(KIT2.umbrella({ color: 0x232c3e }), g, -.09, .58, z - .11, 0); else { cyl(g, .005, .005, .3, -.09, 1.23, z - .082, M.cedarBench, { seg: 8 }); cyl(g, .014, .03, .5, -.09, .75, z - .082, navy, { seg: 10 }); cyl(g, .004, .008, .05, -.09, .7, z - .082, M.brass, { seg: 8 }); } }
+  if (K) { const g = F(113.2); KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, -.055, 0, 1.78, Math.PI + .08); const b2 = KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, .055, 0, 1.79, Math.PI - .12); b2.rotation.set(0, Math.PI - .12, .16);
+    const g2 = F(118.6); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, -.05, 0, 1.77, Math.PI + .2); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, .055, 0, 1.78, Math.PI - .05); }
+  else {
   const boot = (g, x, z, H, mat, turn, lean) => { const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = turn; g.add(b); const o = q(b, true);
     box(-.046, .046, 0, .014, -.2, .05, tint(0x1c140e), o); ball(b, .05, 0, .05, -.13, mat, [.92, .78, 1.5], true); const s = put(new T.CylinderGeometry(.052, .046, H, 14), mat, 0, H / 2 + .012, 0, o); s.rotation.x = lean; s.position.z += lean * H * .4;
     const c = put(new T.TorusGeometry(.05, .008, 6, 14), mat, 0, H + .012, lean * H * .8, q(b)); c.rotation.x = Math.PI / 2 + lean; return b; };
   { const g = F(113.2); boot(g, -.055, 1.78, .44, leatherDark, .08, 0); boot(g, .055, 1.79, .44, leatherDark, -.12, .16); for (const x of [-.055, .055]) for (const y of [.33, .4]) box(x - .054, x + .054, y, y + .012, 1.715, 1.73, leatherDark, q(g)); }
   { const g = F(118.6); boot(g, -.05, 1.77, .17, leatherRed, .2, 0); boot(g, .055, 1.78, .17, leatherRed, -.05, 0); }
+  }
 
   // --- the stove alcove: two shelves of tea across the back, herbs drying on a string, pans on the side wall, fire irons, slippers warming
   { const g = F(180), o = q(g), lab = t => std({ roughness: .9, map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#eadfc2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a4a2a'; g.lineWidth = 3; g.strokeRect(5, 5, w - 10, h - 10); g.fillStyle = '#3a2618'; g.font = 'italic 26px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, h / 2 + 2); }) });
     const names = ['mint', 'rose', 'smoke', 'storm', 'sleep', 'nettle'].map(lab), tins = [0x3d5a48, 0x8c3b3b, 0x2f4a5a, 0xc79a3e, 0x5a4a6a, 0x7a4a2a]; let n = 0;
     for (const [y, hw] of [[1.0, .42], [1.27, .33]]) { box(-hw, hw, y - .02, y, 2.375, 2.5, M.oak, o); for (const x of [-hw + .05, hw - .05]) box(x - .01, x + .01, y - .08, y - .02, 2.42, 2.5, M.iron, o);
       for (let x = -hw + .055; x < hw - .03; x += rr(.098, .118)) { const k = (rnd() * 5) | 0, r = rr(.033, .042), h = rr(.075, .115), z = 2.44;
-        if (k < 2) { cyl(g, r, r, h, x, y, z, tint(tins[n % 6], { roughness: .45, metalness: .3 })); cyl(g, r + .002, r + .002, .012, x, y + h, z, tint(tins[n % 6], { roughness: .45, metalness: .3 }));
+        if (K && k < 2) { KM(KIT2.tin({ r, h, color: tins[n % 6], label: names[n % 6] }), g, x, y, z, Math.PI); n++; } else if (K && k < 4) { KM(KIT2.jar({ size: h / .16, fill: [0x3a2a1a, 0x5a6a3a, 0x7a3a3a, 0x8a7a4a][(rnd() * 4) | 0] }), g, x, y, z, rr(0, 6)); }
+        else if (k < 2) { cyl(g, r, r, h, x, y, z, tint(tins[n % 6], { roughness: .45, metalness: .3 })); cyl(g, r + .002, r + .002, .012, x, y + h, z, tint(tins[n % 6], { roughness: .45, metalness: .3 }));
           const l = put(new T.CylinderGeometry(r + .001, r + .001, h * .5, 12, 1, true, Math.PI - .95, 1.9), names[n % 6], x, y + h * .5, z, o); n++; }
         else if (k < 4) { cyl(g, r * .82, r * .82, h * rr(.4, .8), x, y + .003, z, tint([0x3a2a1a, 0x5a6a3a, 0x7a3a3a, 0x8a7a4a][(rnd() * 4) | 0], { roughness: 1 })); cyl(g, r, r, h, x, y, z, glass); cyl(g, r * .7, r * .8, .018, x, y + h, z, tint(0xb08a5a, { roughness: 1 })); }
         else { put(new T.LatheGeometry(P2([[0, 0], [r * .8, 0], [r * 1.1, h * .4], [r * .9, h * .8], [r * .6, h * .86], [0, h * .86]]), 14), tint([0xd8cdb4, 0x6a7f8a, 0x9a5a3a][(rnd() * 3) | 0], { roughness: .35 }), x, y, z, o); } } }
     // herbs
     const y0 = 1.34, sag = x => y0 - .07 * (1 - x * x / .2), zs = 1.93; put(new T.TubeGeometry(new T.CatmullRomCurve3([-.45, -.22, 0, .22, .45].map(x => new T.Vector3(x, sag(x), zs))), 16, .003, 4), twine, 0, 0, 0, o);
+    if (K) { const kinds = ['lavender', 'sage', 'rosemary', 'lavender', 'sage', 'wheat', 'rosemary']; for (let i = 0; i < 7; i++) { const x = -.36 + i * .12 + rr(-.015, .015); KM(KIT2.herbBundle({ kind: kinds[i], seed: i + 1, len: rr(.15, .21) }), g, x, sag(x) - .004, zs, rr(0, 6)); } }
+    else {
     const herb = [[0x59683a, 0x7a66a0], [0x46582c, 0x46582c], [0x6f6f3e, 0xc9ac50], [0x3f5636, 0x8a3e48], [0x5f6c44, 0xb8ae88], [0x525a2e, 0x6a5890], [0x4a6038, 0x4a6038]];
     herb.forEach(([c0, c1], i) => { const x = -.36 + i * .12 + rr(-.015, .015), L = rr(.15, .21), b = new T.Group(); b.position.set(x, sag(x) - .004, zs); b.rotation.set(rr(-.12, .12), rr(0, 6), rr(-.1, .1)); g.add(b);
       const dark = new T.Color(c0).multiplyScalar(.62).getHex();
@@ -3039,29 +3050,33 @@ const LIVED = { frame: null, solids: () => {} };
         for (let j = 0; j < 4; j++) { const u = rr(.3, 1), lf = ball(b, rr(.006, .011), Math.cos(a) * sp * l * u + rr(-.005, .005), -.016 - l * u, Math.sin(a) * sp * l * u + rr(-.005, .005), tint(j % 2 ? dark : c0, { roughness: 1 }), [1, rr(1.4, 2.4), .5]); lf.rotation.y = rr(0, 3); }
         ball(b, rr(.007, .012), Math.cos(a) * sp * l, -.016 - l - .004, Math.sin(a) * sp * l, tint(c1, { roughness: 1 }), [1, rr(1.1, 1.9), 1]); }
       cyl(b, .007, .009, .02, 0, -.03, 0, twine, { seg: 6 }); });
+    }
     // pans
-    for (const [z, r, y] of [[2.1, .085, 1.02], [2.3, .065, 1.06]]) { const p = put(new T.CylinderGeometry(r, r * .9, .035, 20), M.copper, .455, y, z, o); p.rotation.z = Math.PI / 2; box(.455, .468, y + r - .01, y + r + .15, z - .01, z + .01, M.iron, o); const h = put(new T.CylinderGeometry(.004, .004, .03, 6), M.iron, .465, y + r + .135, z, o); h.rotation.z = Math.PI / 2; }
+    if (K) { for (const [z, r, y] of [[2.1, .085, 1.02], [2.3, .065, 1.06]]) KM(KIT2.pan({ r }), g, .455, y, z, -Math.PI / 2); } else for (const [z, r, y] of [[2.1, .085, 1.02], [2.3, .065, 1.06]]) { const p = put(new T.CylinderGeometry(r, r * .9, .035, 20), M.copper, .455, y, z, o); p.rotation.z = Math.PI / 2; box(.455, .468, y + r - .01, y + r + .15, z - .01, z + .01, M.iron, o); const h = put(new T.CylinderGeometry(.004, .004, .03, 6), M.iron, .465, y + r + .135, z, o); h.rotation.z = Math.PI / 2; }
     // fire irons
-    { const x = .6, z = 1.7; cyl(g, .065, .075, .014, x, 0, z, M.iron, { cast: true }); cyl(g, .008, .008, .6, x, .014, z, M.iron, { cast: true, seg: 8 }); const t = put(new T.TorusGeometry(.03, .005, 6, 14), M.iron, x, .63, z, o); t.rotation.y = Math.PI / 2;
+    if (K) KM(KIT2.fireIrons(), g, .6, 0, 1.7, 0); else { const x = .6, z = 1.7; cyl(g, .065, .075, .014, x, 0, z, M.iron, { cast: true }); cyl(g, .008, .008, .6, x, .014, z, M.iron, { cast: true, seg: 8 }); const t = put(new T.TorusGeometry(.03, .005, 6, 14), M.iron, x, .63, z, o); t.rotation.y = Math.PI / 2;
       box(x - .05, x + .05, .5, .51, z - .004, z + .004, M.iron, o); for (const [dx, k] of [[-.045, 0], [0, 1], [.045, 2]]) { cyl(g, .004, .004, .4, x + dx, .1, z - .012, M.iron, { seg: 6 });
         if (k === 0) box(x + dx - .003, x + dx + .02, .1, .108, z - .016, z - .008, M.iron, o); else if (k === 1) box(x + dx - .03, x + dx + .03, .04, .12, z - .015, z - .009, M.iron, o); else cyl(g, .012, .024, .08, x + dx, .03, z - .012, tint(0x3a2c1c, { roughness: 1 }), { seg: 8 }); } }
     // slippers
-    const suede = tint(0xa87a52, { roughness: 1 }); for (const [x, a] of [[-.36, .1], [-.26, -.14]]) { const s = new T.Group(); s.position.set(x, .025, 1.5); s.rotation.y = a; g.add(s); box(-.042, .042, 0, .008, -.11, .11, tint(0x3a2a1c), q(s)); ball(s, .045, 0, .03, .04, suede, [.95, .62, 1.5], true); const r = put(new T.TorusGeometry(.03, .012, 6, 14), M.furCream, 0, .04, -.035, q(s)); r.rotation.x = Math.PI / 2; r.scale.set(1, 1.5, 1); box(-.04, .04, .008, .028, -.105, -.02, suede, q(s)); } }
+    const suede = tint(0xa87a52, { roughness: 1 }); if (K) { for (const [x, a] of [[-.36, .1], [-.26, -.14]]) KM(KIT2.slipper(), g, x, .025, 1.5, a); } else for (const [x, a] of [[-.36, .1], [-.26, -.14]]) { const s = new T.Group(); s.position.set(x, .025, 1.5); s.rotation.y = a; g.add(s); box(-.042, .042, 0, .008, -.11, .11, tint(0x3a2a1c), q(s)); ball(s, .045, 0, .03, .04, suede, [.95, .62, 1.5], true); const r = put(new T.TorusGeometry(.03, .012, 6, 14), M.furCream, 0, .04, -.035, q(s)); r.rotation.x = Math.PI / 2; r.scale.set(1, 1.5, 1); box(-.04, .04, .008, .028, -.105, -.02, suede, q(s)); } }
 
   // --- Elenwe's corner: her sword leaning in its scabbard by the desk, an hourglass and a little plant on the desk shelf, spectacles by the journal, books under the window
-  { const g = F(-16.6), lean = new T.Group(), k = new T.Group(); lean.position.set(0, .012, 1.725); lean.rotation.set(.145, .5, .05); g.add(lean); k.position.y = -.74; lean.add(k); const o = q(k);
+  if (K) { const g = F(-16.6), lean = new T.Group(); lean.position.set(0, .012, 1.725); lean.rotation.set(.145, .5, .05); g.add(lean); KM(KIT2.sword(), lean, 0, 0, 0, 0); }
+  else { const g = F(-16.6), lean = new T.Group(), k = new T.Group(); lean.position.set(0, .012, 1.725); lean.rotation.set(.145, .5, .05); g.add(lean); k.position.y = -.74; lean.add(k); const o = q(k);
     const sc = put(new T.CylinderGeometry(.03, .018, .68, 10), leatherDark, 0, 1.08, 0, q(k, true)); sc.scale.z = .42; for (const [y, h, r] of [[.74, .07, .021], [1.385, .05, .032], [1.2, .02, .03]]) { const m = put(new T.CylinderGeometry(r, r * (y < 1 ? .7 : 1), h, 10), M.brass, 0, y + h / 2, 0, o); m.scale.z = .46; }
     box(-.1, .1, 1.436, 1.456, -.011, .011, steel, q(k, true)); for (const s of [-1, 1]) ball(k, .013, s * .1, 1.446, 0, steel); cyl(k, .013, .015, .13, 0, 1.456, 0, leatherRed, { seg: 10 }); for (let i = 0; i < 5; i++) { const t = put(new T.TorusGeometry(.0145, .0022, 5, 10), leatherDark, 0, 1.47 + i * .026, 0, o); t.rotation.x = Math.PI / 2; } ball(k, .023, 0, 1.606, 0, steel, [1, .8, .7]);
     const belt = put(new T.TorusGeometry(.034, .005, 5, 16), leatherRed, 0, 1.3, 0, o); belt.rotation.x = Math.PI / 2; belt.scale.set(1, .5, 1); const tail = hangCloth(k, drape(.022, .2, 1, { depth: .004 }), leatherRed, .03, 1.3, -.016, .2); tail.rotation.z = -.25; }
   { const g = F(0), o = q(g), y = 1.105, z = 2.2;
+    if (K) { KM(KIT2.hourglass(), g, .15, y, z, 0); KM(KIT2.plant({ kind: 'succulent', size: .42 }), g, .28, y, z + .01, 0); } else {
     for (const yy of [0, .104]) cyl(g, .028, .028, .006, .15, y + yy, z, M.walnut, { seg: 16 }); for (let k = 0; k < 3; k++) cyl(g, .003, .003, .1, .15 + .023 * Math.cos(k * 2.1), y + .005, z + .023 * Math.sin(k * 2.1), M.walnut, { seg: 5 });
     put(new T.LatheGeometry(P2([[0, .006], [.02, .006], [.021, .03], [.003, .054], [.021, .078], [.02, .104], [0, .104]]), 16), glass, .15, y, z, o); const sand = put(new T.ConeGeometry(.016, .022, 12), tint(0xd9b878, { roughness: 1 }), .15, y + .018, z, o);
     put(new T.LatheGeometry(P2([[0, 0], [.03, 0], [.038, .05], [.034, .052], [0, .052]]), 16), tint(0xb5653a, { roughness: .9 }), .28, y, z + .01, o);
     for (let k = 0; k < 14; k++) { const a = k * 2.4, r = .008 + k * .0022, l = put(new T.ConeGeometry(.009, .035, 5), tint(k % 3 ? 0x6f8f5a : 0x8aa870, { roughness: .7 }), .28 + Math.cos(a) * r, y + .062 - k * .0006, z + .01 + Math.sin(a) * r, o); l.rotation.set(Math.sin(a) * (.3 + k * .07), 0, -Math.cos(a) * (.3 + k * .07)); }
-    const sp = new T.Group(); sp.position.set(-.03, .034, -.1); sp.rotation.y = .5; deskThings.add(sp); const wire = tint(0x8a6a3a, { metalness: .55, roughness: .35 });
-    for (const s of [-1, 1]) { const r = put(new T.TorusGeometry(.019, .0018, 6, 20), wire, s * .023, .002, 0, q(sp)); r.rotation.x = Math.PI / 2; const l = put(new T.CircleGeometry(.018, 16), glass, s * .023, .002, 0, q(sp)); l.rotation.x = -Math.PI / 2;
+    }
+    const sp = new T.Group(); sp.position.set(-.03, .034, -.1); sp.rotation.y = .5; deskThings.add(sp); const wire = tint(0x8a6a3a, { metalness: .55, roughness: .35 }); if (K) KM(KIT2.spectacles(), sp, 0, 0, 0, 0);
+    if (!K) for (const s of [-1, 1]) { const r = put(new T.TorusGeometry(.019, .0018, 6, 20), wire, s * .023, .002, 0, q(sp)); r.rotation.x = Math.PI / 2; const l = put(new T.CircleGeometry(.018, 16), glass, s * .023, .002, 0, q(sp)); l.rotation.x = -Math.PI / 2;
       const t = put(new T.CylinderGeometry(.001, .001, .1, 4), wire, s * .044, .003, .048, q(sp)); t.rotation.set(Math.PI / 2, 0, 0); t.rotation.z = 0; t.rotation.y = s * .12; }
-    put(new T.CylinderGeometry(.0015, .0015, .012, 4), wire, 0, .003, 0, q(sp)).rotation.z = Math.PI / 2; }
+    if (!K) put(new T.CylinderGeometry(.0015, .0015, .012, 4), wire, 0, .003, 0, q(sp)).rotation.z = Math.PI / 2; }
 
   // --- the little window's curtains
   { const g = F(-38), z = wz(.38) - .04, o = q(g); const rod = put(new T.CylinderGeometry(.007, .007, .84, 8), M.brass, 0, 1.64, z, o); rod.rotation.z = Math.PI / 2; for (const s of [-1, 1]) { ball(g, .014, s * .425, 1.64, z, M.brass); box(s * .405 - .004, s * .405 + .004, 1.632, 1.648, z, z + .05, M.brass, o);
@@ -3077,22 +3092,25 @@ const LIVED = { frame: null, solids: () => {} };
   // --- up on the gallery: a telescope, a globe, a trunk, rolled charts, crates, a blanket over the rail, ivy
   const GD = GY + .14;
   { const g = F(-100), z = 1.56, k = new T.Group(); k.position.set(0, GD, z); g.add(k); const o = q(k);
+    if (K) KM(KIT2.telescope({ tilt: .62 }), k, 0, 0, 0, Math.PI + .25); else {
     for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, l = put(new T.CylinderGeometry(.008, .011, .86, 6), M.ash, Math.cos(a) * .09, .42, Math.sin(a) * .09, o); l.rotation.set(Math.sin(a) * .21, 0, -Math.cos(a) * .21); } cyl(k, .022, .022, .04, 0, .82, 0, M.brass);
     const t = new T.Group(); t.position.set(0, .89, 0); t.rotation.set(.62, .25, 0); k.add(t); const tb = (r0, r1, l, zc) => { const m = put(new T.CylinderGeometry(r0, r1, l, 16), M.brass, 0, 0, zc, q(t)); m.rotation.x = Math.PI / 2; return m; };
-    tb(.03, .036, .34, -.12); tb(.024, .027, .22, .14); tb(.02, .02, .1, .28); tb(.039, .039, .02, -.29); tb(.016, .022, .03, .34); }
+    tb(.03, .036, .34, -.12); tb(.024, .027, .22, .14); tb(.02, .02, .1, .28); tb(.039, .039, .02, -.29); tb(.016, .022, .03, .34); } }
   { const g = F(80), z = 1.57, k = new T.Group(); k.position.set(0, GD, z); g.add(k); const map = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#7f9590'; g.fillRect(0, 0, w, h); for (let c = 0; c < 7; c++) { const x = rnd() * w, y = rr(.2, .8) * h; for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(${rr(180, 210) | 0},${rr(160, 180) | 0},110,.8)`; g.beginPath(); g.ellipse(x + rr(-26, 26), y + rr(-18, 18), rr(6, 20), rr(4, 12), rnd() * 3, 0, 7); g.fill(); } }
       g.strokeStyle = 'rgba(50,40,30,.3)'; g.lineWidth = .7; for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo(i * w / 12, 0); g.lineTo(i * w / 12, h); g.stroke(); } for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, i * h / 6); g.lineTo(w, i * h / 6); g.stroke(); } speckle(g, w, h, 700, .08, false); });
+    if (K) KM(KIT2.globe({ map }), k, 0, 0, 0, 0, 1.15); else {
     cyl(k, .1, .12, .02, 0, 0, 0, M.walnut, { seg: 20 }); cyl(k, .014, .018, .44, 0, .02, 0, M.walnut, { seg: 10 }); const s = put(new T.SphereGeometry(.13, 28, 18), std({ map, roughness: .55 }), 0, .62, 0, q(k, true)); s.rotation.z = .41;
-    const m = put(new T.TorusGeometry(.142, .005, 6, 36), M.brass, 0, .62, 0, q(k)); m.rotation.z = .41; m.rotation.y = .3; }
+    const m = put(new T.TorusGeometry(.142, .005, 6, 36), M.brass, 0, .62, 0, q(k)); m.rotation.z = .41; m.rotation.y = .3; } }
   { const g = F(21), z = 1.56, k = new T.Group(); k.position.set(0, GD, z); k.rotation.y = .08; g.add(k); const o = q(k, true), tr = like(M.leather, { color: 0x6a4630 });
+    if (K) { KM(KIT2.trunk({ color: 0x6a4630 }), k, 0, 0, 0, 0); let yb = .24; for (const [w, c, a] of [[.2, 0x5a2f2a, .2], [.17, 0x2f4a5a, -.25], [.15, 0xc79a3e, .5]]) { const bk = KIT2.book({ w: .13, h: w + .02, d: .03, color: c }); KM(bk, k, (w + .02) / 2 * Math.cos(a) * 0, yb + .015, 0, 0); bk.rotation.set(0, a, Math.PI / 2); bk.position.x = (w + .02) / 2 * Math.cos(a); bk.position.z = -(w + .02) / 2 * Math.sin(a) * 0; yb += .031; } } else {
     box(-.2, .2, 0, .17, -.11, .11, tr, o); const lid = put(new T.CylinderGeometry(.11, .11, .4, 16, 1, false, 0, Math.PI), tr, 0, .17, 0, o); lid.rotation.z = Math.PI / 2; lid.scale.set(.45, 1, 1);
     for (const x of [-.12, .12]) box(x - .014, x + .014, 0, .176, -.114, .114, leatherDark, q(k)); for (const x of [-.2, .2]) for (const y of [0, .15]) box(x - .012, x + .012, y, y + .03, -.116, .116, M.brass, q(k)); box(-.02, .02, .11, .15, -.118, -.11, M.brass, q(k));
-    let y = .225; for (const [w, c, a] of [[.2, 0x5a2f2a, .2], [.17, 0x2f4a5a, -.25], [.15, 0xc79a3e, .5]]) { const b = box(-w / 2, w / 2, y, y + .03, -.065, .065, tint(c), q(k)); b.rotation.y = a; y += .031; } }
+    let y = .225; for (const [w, c, a] of [[.2, 0x5a2f2a, .2], [.17, 0x2f4a5a, -.25], [.15, 0xc79a3e, .5]]) { const b = box(-w / 2, w / 2, y, y + .03, -.065, .065, tint(c), q(k)); b.rotation.y = a; y += .031; } } }
   { const g = F(141), z = 1.6, k = new T.Group(); k.position.set(0, GD, z); g.add(k); cyl(k, .08, .07, .3, 0, 0, 0, wicker, { seg: 20, open: true, cast: true }); cyl(k, .07, .07, .01, 0, 0, 0, wicker, { seg: 20 });
-    for (let i = 0; i < 5; i++) { const a = i * 1.26, r = put(new T.CylinderGeometry(.016, .016, rr(.5, .72), 10), paperM, Math.cos(a) * .035, .32, Math.sin(a) * .035, q(k)); r.rotation.set(Math.sin(a) * .12, 0, -Math.cos(a) * .12); } }
+    if (K) { for (let i = 0; i < 5; i++) { const a = i * 1.26, len = rr(.5, .72), w = KM(new T.Group(), k, Math.cos(a) * .035, 0, Math.sin(a) * .035, 0); w.rotation.set(Math.sin(a) * .12, 0, -Math.cos(a) * .12); const sc = KIT2.scroll({ len, r: .016 }); sc.rotation.z = Math.PI / 2; sc.position.y = .32; sc.traverse(m => { m.userData.kit = true; }); w.add(sc); } } else for (let i = 0; i < 5; i++) { const a = i * 1.26, r = put(new T.CylinderGeometry(.016, .016, rr(.5, .72), 10), paperM, Math.cos(a) * .035, .32, Math.sin(a) * .035, q(k)); r.rotation.set(Math.sin(a) * .12, 0, -Math.cos(a) * .12); } }
   { const g = F(-28), z = 1.57, k = new T.Group(); k.position.set(0, GD, z); g.add(k); const o = q(k, true);
-    for (const [y, a, w] of [[0, .1, .3], [.2, -.22, .26]]) { const c = new T.Group(); c.position.y = y; c.rotation.y = a; k.add(c); const oo = q(c, true); for (const yy of [.02, .085, .15]) { box(-w / 2, w / 2, yy, yy + .045, -.1, -.09, M.ash, oo); box(-w / 2, w / 2, yy, yy + .045, .09, .1, M.ash, oo); box(-w / 2, -w / 2 + .01, yy, yy + .045, -.09, .09, M.ash, oo); box(w / 2 - .01, w / 2, yy, yy + .045, -.09, .09, M.ash, oo); } box(-w / 2, w / 2, 0, .012, -.1, .1, M.ash, oo); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(sx * (w / 2 - .012) - .012, sx * (w / 2 - .012) + .012, 0, .195, sz * .088 - .012, sz * .088 + .012, M.ash, oo); }
-    for (let i = 0; i < 4; i++) cyl(k, .028, .028, .09 + i * .012, -.08 + i * .055, .215, rr(-.03, .03), glass, { seg: 10 }); }
+    if (K) { KM(KIT2.crate({ w: .3, h: .2, d: .22 }), k, 0, 0, 0, .1); KM(KIT2.crate({ w: .26, h: .2, d: .2 }), k, 0, .2, 0, -.22); } else for (const [y, a, w] of [[0, .1, .3], [.2, -.22, .26]]) { const c = new T.Group(); c.position.y = y; c.rotation.y = a; k.add(c); const oo = q(c, true); for (const yy of [.02, .085, .15]) { box(-w / 2, w / 2, yy, yy + .045, -.1, -.09, M.ash, oo); box(-w / 2, w / 2, yy, yy + .045, .09, .1, M.ash, oo); box(-w / 2, -w / 2 + .01, yy, yy + .045, -.09, .09, M.ash, oo); box(w / 2 - .01, w / 2, yy, yy + .045, -.09, .09, M.ash, oo); } box(-w / 2, w / 2, 0, .012, -.1, .1, M.ash, oo); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(sx * (w / 2 - .012) - .012, sx * (w / 2 - .012) + .012, 0, .195, sz * .088 - .012, sz * .088 + .012, M.ash, oo); }
+    for (let i = 0; i < 4; i++) { if (K) KM(KIT2.jar({ size: .5 + i * .07, fill: null }), k, -.08 + i * .055, .215, rr(-.03, .03), 0); else cyl(k, .028, .028, .09 + i * .012, -.08 + i * .055, .215, rr(-.03, .03), glass, { seg: 10 }); } }
   { const g = F(-66), o = q(g, true), bl = like(M.quilt, { side: T.DoubleSide, color: 0xffffff }), n = 10, B = Builder(), yT = GY + .55; const prof = [[1.405, yT - .42], [1.412, yT - .2], [1.425, yT - .04], [1.44, yT], [1.46, yT - .05], [1.468, yT - .22]];
     for (let i = 0; i < n; i++) for (let j = 0; j < prof.length - 1; j++) { const pt = (ii, jj) => { const a = (ii / n - .5) * .34, r = prof[jj][0] + .004 * Math.sin(ii * 2.1 + jj), y = prof[jj][1] + (jj === 0 || jj === prof.length - 1 ? .012 * Math.sin(ii * 1.7) : 0); return [Math.sin(a) * r, y, Math.cos(a) * r, ii / n, jj / (prof.length - 1)]; };
       const a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1); B.quad(a, b, c, d, [0, j < 3 ? 0 : 0, j < 3 ? -1 : 1]); }
@@ -3100,11 +3118,11 @@ const LIVED = { frame: null, solids: () => {} };
   // ivy: a pot, and strands that run along the rail and spill over the edge of the deck
   const leafM = [tint(0x2f5227, { roughness: .6, side: T.DoubleSide }), tint(0x41683a, { roughness: .6, side: T.DoubleSide }), tint(0x25421f, { roughness: .6, side: T.DoubleSide })], leafG = (() => { const s = new T.Shape(); s.moveTo(0, 0); s.bezierCurveTo(.02, .004, .026, .024, .012, .034); s.lineTo(0, .05); s.lineTo(-.012, .034); s.bezierCurveTo(-.026, .024, -.02, .004, 0, 0); return new T.ShapeGeometry(s, 3); })();
   for (const [th, sp] of [[152, 1], [-158, -1], [34, 1]]) { const g = F(th), k = new T.Group(); k.position.set(0, GD, 1.53); g.add(k);
-    put(new T.LatheGeometry(P2([[0, 0], [.05, 0], [.07, .1], [.064, .104], [0, .104]]), 16), tint(0xa85a3a, { roughness: .9 }), 0, 0, 0, q(k, true)); ball(k, .06, 0, .11, 0, leafM[0], [1, .5, 1]);
+    if (K) KM(KIT2.plant({ kind: 'pot', size: .68 }), k, 0, 0, 0, 0); else { put(new T.LatheGeometry(P2([[0, 0], [.05, 0], [.07, .1], [.064, .104], [0, .104]]), 16), tint(0xa85a3a, { roughness: .9 }), 0, 0, 0, q(k, true)); ball(k, .06, 0, .11, 0, leafM[0], [1, .5, 1]); }
     for (let s = 0; s < 5; s++) { const pts = [new T.Vector3(0, .11, 0)], down = s < 3, dir = (s % 2 ? 1 : -1) * sp; let x = 0, y = .11, z = 0;
       for (let i = 1; i <= (down ? 6 : 7); i++) { if (down) { x += dir * rr(.02, .06); z = i < 2 ? -.07 : -.13 + rr(-.004, .004); y = i < 2 ? .1 : i < 3 ? .04 : y - rr(.04, .058); } else { x += dir * rr(.07, .1); z = -.09 * Math.min(1, i / 2); y = i < 3 ? .11 + i * .13 : rr(.36, .44); } pts.push(new T.Vector3(x, y, z - x * x * .35)); }
-      const cv = new T.CatmullRomCurve3(pts); put(new T.TubeGeometry(cv, 20, .0025, 4), tint(0x4a3a22, { roughness: 1 }), 0, 0, 0, q(k));
-      for (let i = 0; i < 16; i++) { const p = cv.getPoint(.08 + i / 16 * .92), l = put(leafG, leafM[(rnd() * 3) | 0], p.x + rr(-.012, .012), p.y + rr(-.01, .01), p.z + rr(-.012, .012), q(k)); l.rotation.set(rr(-1.4, -.2), rr(0, 6.28), rr(-.6, .6)); l.scale.setScalar(rr(.7, 1.25)); } } }
+      const cv = new T.CatmullRomCurve3(pts); if (K) KM(KIT2.ivy(pts.map(v => [v.x, v.y, v.z]), { leaves: 18, seed: s + 3 + Math.abs(th) }), k, 0, 0, 0, 0); else put(new T.TubeGeometry(cv, 20, .0025, 4), tint(0x4a3a22, { roughness: 1 }), 0, 0, 0, q(k));
+      if (!K) for (let i = 0; i < 16; i++) { const p = cv.getPoint(.08 + i / 16 * .92), l = put(leafG, leafM[(rnd() * 3) | 0], p.x + rr(-.012, .012), p.y + rr(-.01, .01), p.z + rr(-.012, .012), q(k)); l.rotation.set(rr(-1.4, -.2), rr(0, 6.28), rr(-.6, .6)); l.scale.setScalar(rr(.7, 1.25)); } } }
 
   // --- paper stars on threads under the roof, turning a little
   const STARS = []; { const sg = (() => { const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? .4 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } return new T.ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelThickness: .1, bevelSize: .1, bevelSegments: 1 }).translate(0, 0, -.06); })();
@@ -3117,7 +3135,7 @@ const LIVED = { frame: null, solids: () => {} };
 
   // --- weld what keeps still
   { still.updateMatrixWorld(true); const inv = new T.Matrix4().copy(still.matrixWorld).invert(), by = new Map(), m4 = new T.Matrix4();
-    still.traverse(m => { if (!m.isMesh) return; const k = (m.material.userData.tint !== undefined ? m.material.userData.tint : m.material.uuid) + (m.castShadow ? 'c' : 'n'); if (!by.has(k)) by.set(k, []); by.get(k).push(m); });
+    still.traverse(m => { if (!m.isMesh || m.userData.kit) return; const k = (m.material.userData.tint !== undefined ? m.material.userData.tint : m.material.uuid) + (m.castShadow ? 'c' : 'n'); if (!by.has(k)) by.set(k, []); by.get(k).push(m); });
     for (const list of by.values()) { if (list.length < 2) continue; const Pp = [], Nn = [], Uu = [], Cc = [], tinted = list[0].material.userData.tint !== undefined;
       for (const m of list) { const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld)); const p = g.attributes.position.array, n = g.attributes.normal.array, u = g.attributes.uv && g.attributes.uv.array;
         for (let i = 0; i < p.length; i++) { Pp.push(p[i]); Nn.push(n[i]); } for (let i = 0, c = p.length / 3 * 2; i < c; i++) Uu.push(u ? u[i] : 0); if (tinted) { const c = m.material.color; for (let i = 0; i < p.length / 3; i++) Cc.push(c.r, c.g, c.b); } m.parent.remove(m); g.dispose(); }
