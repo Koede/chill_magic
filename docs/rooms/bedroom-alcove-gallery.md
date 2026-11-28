@@ -87,3 +87,7 @@ Window placement in the round room is Not specified yet. The light below follows
 - Bible: 4, 5.3, 7, 8, 9, 10, 14.
 - Artifacts: academy map (artifact-4d235185-1795836098-05ea); blueprint (artifact-bbbdb2f2-1795843146-16ed, checked; no entry).
 - Brief: Alcove Gallery layout and Juniper Wren's corner.
+
+## Build status (audit 2026-11-28)
+
+The built opening is the stove-lighting scene, not waking in bed with tea delivered. The room is a round tower room, so the bay window is absent. See [bible implementation audit](../bible-implementation-audit.md).

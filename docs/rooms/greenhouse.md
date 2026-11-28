@@ -88,3 +88,7 @@ Tobiah Reed's glass workshop at the top of the West Tower. You garden here with 
 - Design bible: 5.15; 6 (plant list, including Gerald, the snapdragon and the thunderbloom); 7 (Elenwë routine); 8 (Tobiah Reed, residents); 9 (interactions); 10 (rain); 11 (discoveries 10, 24, 26); 14 (audio).
 - Artifact: artifact-bbbdb2f2-1795843146-16ed.html (room blueprint, "Greenhouse").
 - Artifact: artifact-4d235185-1795836098-05ea.html (academy map: Glass Tower, pantry and baths links).
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the brass mister, biting snapdragon, and Gerald's three-day compliment seed with the seed drawer key. `data/herbarium.json` is not wired into the build. See [bible implementation audit](../bible-implementation-audit.md).

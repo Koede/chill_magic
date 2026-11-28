@@ -89,3 +89,7 @@ The garden is close by but this room has no direct garden exit in the blueprint 
 - Blueprint: artifact-bbbdb2f2-1795843146-16ed.html, "Herbology and Alchemy".
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Repo branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the closed-and-dusty start with Restore/Renovare, and Elenwë's presence. The rest (athanor, rain, vents, hum, seasons, spring drawer, blackboard) is built. See [bible implementation audit](../bible-implementation-audit.md).

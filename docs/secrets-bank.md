@@ -1635,3 +1635,7 @@ Design rules followed: every chain is short, nothing is timed or missable, nothi
 ---
 
 _Generated from `data/secrets.json`._
+
+## Build status (audit 2026-11-28)
+
+The 80 secrets and 40 quests are data only; only 12 discoveries are hand-coded (courtyards). `web/` does not read `data/secrets.json` or `data/quests.json`. See [bible implementation audit](bible-implementation-audit.md).

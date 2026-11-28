@@ -84,3 +84,7 @@ A place for stargazing and astronomy lessons at the top of the Star Tower. You l
 - Design bible: 4 (tower names); 5.16; 8 (Bartleby, residents); 9 (kettle); 10 (rain); 11 (discoveries 6, 19, 25); 14 (audio).
 - Artifact: artifact-bbbdb2f2-1795843146-16ed.html (room blueprint, "Observatory").
 - Artifact: artifact-4d235185-1795836098-05ea.html (academy map: Star Tower and second-floor stair).
+
+## Build status (audit 2026-11-28)
+
+Not built yet: living constellations, Elenwë in the room, the August meteor shower and the winter fox. `data/star-atlas.json` (40 constellations) is not loaded; `web/towers/observatory.js` hardcodes six. See [bible implementation audit](../bible-implementation-audit.md).

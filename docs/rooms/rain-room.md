@@ -80,3 +80,7 @@ Cozy, quiet and always a little bit romantic. A soft, silvery afternoon that nev
 - Blueprint: artifact-bbbdb2f2-1795843146-16ed.html, entry "rain".
 - Academy map: artifact-4d235185-1795836098-05ea.html, link "Study to Rain Room".
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the rain-call spell book and rain wisps; the return door to the Study is a stub on both sides. See [bible implementation audit](../bible-implementation-audit.md).

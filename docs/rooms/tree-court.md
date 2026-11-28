@@ -74,3 +74,7 @@ Wild, green and peaceful. The moss and ferns feel older than the castle. The tre
 - Blueprint: artifact-bbbdb2f2-1795843146-16ed.html, entry "tree".
 - Academy map: artifact-4d235185-1795836098-05ea.html, room "Tree Court".
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the garden, gazebo, pond and cliff path beyond the court (no page). See [bible implementation audit](../bible-implementation-audit.md).

@@ -83,3 +83,7 @@ None found.
 - Blueprint: "Wine Cellar" entry in artifact-bbbdb2f2-1795843146-16ed.html.
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+The moth is currently a fixed flutter near the knocking cask. The bible's behavior (gathers at lit candles, multiplies, flees noise, returns when hummed) and its flutter sound are not built. See [bible implementation audit](../bible-implementation-audit.md).

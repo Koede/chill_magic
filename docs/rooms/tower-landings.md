@@ -81,3 +81,7 @@
 
 ## Sources
 - Branch `claude/project-thread-a02a0o`, `web/tower/`. Design bible 5.15. Academy map.
+
+## Build status (audit 2026-11-28)
+
+Citation check: this doc cites 'Design bible 5.15', but bible 5.15 is the Greenhouse, not the Wren Tower. See [bible implementation audit](../bible-implementation-audit.md).
