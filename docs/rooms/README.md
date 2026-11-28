@@ -65,3 +65,7 @@ Each room's exits, as stated on its page. Names in plain text are places without
 | Rain Room | The Study |
 | Fountain Court | Entrance Hall, Dungeon Archive, moonlit garden |
 | Tree Court | West wing corridor, garden |
+
+## Build status (audit 2026-11-28)
+
+This folder lists 23 room pages; Wren Tower landings, Fountain Court and Tree Court sit outside the bible's 20. Servants' stairs, the crawlway, the portrait passage and corridors have no web pages, and `web/towers/` duplicates the potion lab, greenhouse and observatory. See [bible implementation audit](../bible-implementation-audit.md).

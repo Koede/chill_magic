@@ -74,3 +74,7 @@ Masculine-leaning dark academia, softened by cottage warmth. Leather, brass, wal
 - Blueprint: "The Study" entry in artifact-bbbdb2f2-1795843146-16ed.html.
 - Academy map: artifact-4d235185-1795836098-05ea.html.
 - Branch: claude/project-thread-easogn.
+
+## Build status (audit 2026-11-28)
+
+Not built yet: the personalization promise (move, rotate and place furniture, hang paintings, fill shelves, choose fabrics, saved layouts). The page has fixed toggles only. See [bible implementation audit](../bible-implementation-audit.md).
