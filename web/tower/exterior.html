@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Tower on the Cliff</title>
 <style>
+body.embed .ctl,body.embed #toast{display:none!important}
 #fade{position:fixed;inset:0;background:#06070a;opacity:0;pointer-events:none;transition:opacity .3s ease}
 #fade.on{opacity:1}
 </style>
@@ -23,7 +24,7 @@
 (function () {
 const K = window.TowerKit; if (!K || !window.THREE) { if (K) K.start({ title: 'The Tower on the Cliff' }); return; }
 const T = window.THREE, P = K.PLAN, Q = new URLSearchParams(location.search);
-const D2R = Math.PI / 180, SEA = -18, LH = K.LIGHTHOUSE_DEG;
+const EMBED = Q.has('embed'), D2R = Math.PI / 180, SEA = -18, LH = K.LIGHTHOUSE_DEG;
 let view = 'outside', setView = () => {};
 
 /* The kit looks for things to click along the middle of the screen. Outside there is no cross-hair,
@@ -699,9 +700,11 @@ document.body.insertAdjacentHTML('beforeend', '<div id="fade"></div>');
 const floors = document.querySelector('#ctl .floors');
 if (floors) floors.insertAdjacentHTML('beforebegin', '<span>·</span><button type="button" data-view="outside" aria-pressed="true">outside</button><button type="button" data-view="window" aria-pressed="false">from the big window</button>');
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyV') setView(view === 'outside' ? 'window' : 'outside'); if (e.code === 'KeyO' || e.code === 'Escape') setView('outside'); if (e.code === 'KeyB') setView('window'); });
+addEventListener('keydown', e => { if (e.repeat) return;
+  if (EMBED) { if (e.code === 'Escape' || e.code === 'KeyV' || e.code === 'KeyO' || e.code === 'KeyB') parent.postMessage({ type: 'window-view:close' }, '*'); return; } if (e.code === 'KeyV') setView(view === 'outside' ? 'window' : 'outside'); if (e.code === 'KeyO' || e.code === 'Escape') setView('outside'); if (e.code === 'KeyB') setView('window'); });
 ctx.sound.scale(.5);
-if (Q.get('view') === 'window') cfg._apply('window');
+if (EMBED) document.body.classList.add('embed');
+if (Q.get('view') === 'window' || EMBED) cfg._apply('window');
 })();
 </script>
 <script src="../shared/polish.js" defer></script>
