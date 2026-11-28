@@ -64,11 +64,41 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 #page article .date { font: italic 14px var(--serif); opacity: .7; }
 #page small { display: block; margin-top: 1.4em; font: italic 13px var(--serif); opacity: .6; }
 .say { position: fixed; max-width: 17em; padding: 10px 16px 12px; font: italic 17px/1.4 var(--serif); color: #f6ecd6; text-align: center; text-wrap: balance;
-  text-shadow: 0 1px 6px #000, 0 0 2px #000; background: rgba(14,12,14,.42); border-radius: 14px; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; transform: translate(-50%, -100%); }
+  text-shadow: 0 1px 6px #000, 0 0 2px #000; background: rgba(14,12,14,.42); border-radius: 14px; opacity: 0; transition: opacity .35s ease; pointer-events: none; transform: translate(-50%, -100%); z-index: 5; }
 .say.on { opacity: 1; }
+.say.soft { font-size: 15.5px; background: rgba(14,12,14,.3); }
+#yousay { position: fixed; left: 50%; bottom: calc(17vh + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(34em, 86vw); z-index: 5;
+  font: 16px/1.4 var(--serif); color: var(--mist); text-align: center; text-shadow: 0 1px 6px #000, 0 0 2px #000; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+#yousay.on { opacity: .95; }
+#yousay::before { content: "you  "; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--candle); opacity: .8; }
+#hearts { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); font: 13px/1.7 var(--serif); color: #ff9fb0; letter-spacing: .12em;
+  text-shadow: 0 1px 5px #000; opacity: .7; transition: opacity .4s, transform .4s; transform-origin: 0 0; pointer-events: none; }
+#hearts span { display: inline-block; width: 5.2em; color: var(--mist); letter-spacing: .04em; }
+#hearts i { font-style: normal; opacity: .25; }
+#hearts.up { opacity: 1; transform: scale(1.25); }
+.heart { position: fixed; z-index: 6; font-size: 30px; color: #ff8fa3; text-shadow: 0 0 14px rgba(255,120,150,.8); pointer-events: none; transform: translate(-50%, -50%); animation: heart 1.7s ease-out forwards; }
+@keyframes heart { from { opacity: 0; margin-top: 0; transform: translate(-50%, -50%) scale(.5); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } to { opacity: 0; margin-top: -90px; transform: translate(-50%, -50%) scale(1); } }
+#glow { position: fixed; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255,150,130,.16) 0%, rgba(255,120,110,.3) 55%, rgba(255,90,110,.5) 100%); }
+.lid { position: fixed; left: 0; right: 0; height: 0; background: #050405; pointer-events: none; box-shadow: 0 0 60px 46px #050405; }
+#lidA { top: -50px; } #lidB { bottom: -50px; }
+#menu { position: fixed; z-index: 7; right: max(5vw, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); width: min(21em, 88vw); padding: 12px 10px 10px;
+  background: rgba(16,13,14,.72); border: 1px solid rgba(242,183,101,.22); border-radius: 12px; box-shadow: 0 14px 50px rgba(0,0,0,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#menuT { margin: 0 8px 6px; font: 12px/1.6 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--candle); }
+#menuL { list-style: none; margin: 0; padding: 0; }
+#menuL button { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; font: 16px/1.35 var(--serif); color: #efe6d2; background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+#menuL button b { flex: none; width: 1.5em; font: 12px/1.6 var(--serif); text-align: center; color: var(--candle); border: 1px solid rgba(242,183,101,.4); border-radius: 4px; }
+#menuL li.hi button, #menuL button:focus-visible { background: rgba(242,183,101,.16); outline: none; }
+#talk { position: fixed; z-index: 7; left: 50%; bottom: calc(22vh + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(30em, 88vw); }
+#talk input, #who { width: 100%; box-sizing: border-box; font: 17px/1.4 var(--serif); color: #f6ecd6; background: rgba(16,13,14,.78); border: 1px solid rgba(242,183,101,.4); border-radius: 10px; padding: 11px 14px;
+  -webkit-user-select: text; user-select: text; }
+#talk input:focus, #who:focus { outline: 2px solid var(--candle); outline-offset: 2px; }
+#who { max-width: 19em; font-size: 15px; padding: 9px 12px; }
+#who::placeholder, #talk input::placeholder { color: var(--mist); opacity: .6; }
+@media (max-width: 640px) { #menu { right: 50%; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(50%); } }
 .say small { display: block; font: 11px/1.6 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--candle); opacity: .8; }
 #err { position: fixed; inset: auto 16px 16px; color: #ffb4a8; font: 14px var(--serif); }
-@media (prefers-reduced-motion: reduce) { #fade, #veil, #hint, .say { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #fade, #veil, #hint, .say, #yousay, #hearts { transition: none; } .heart { animation-duration: .01s; } }
 </style>
 
 <canvas id="view" aria-label="Your round bedroom at the top of the tower at Wrenhaven, in the rain"></canvas>
@@ -92,7 +122,13 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
   <button type="button" id="snd" aria-pressed="true">sound</button>
 </div>
 
+<div id="glow"></div>
+<div id="lidA" class="lid"></div><div id="lidB" class="lid"></div>
+<div id="hearts" aria-label="How close you are"></div>
 <div id="say" class="say" aria-live="polite"></div>
+<div id="yousay"></div>
+<div id="menu" role="dialog" aria-label="What would you like to do" hidden><p id="menuT"></p><ul id="menuL"></ul></div>
+<form id="talk" hidden autocomplete="off"><input id="talkIn" type="text" maxlength="200" aria-label="Say something" enterkeyhint="send"></form>
 
 <div id="page" hidden><article id="pageBody"></article></div>
 
@@ -100,6 +136,8 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
   <h1>A Rainy Evening</h1>
   <p>Your bedroom at Wrenhaven, the round room at the top of the tower. The stove is laid, the matches are in your pocket, and it has been raining since noon.</p>
   <p class="keys">Walk with W A S D. Drag to look, or click the room to hold the mouse. E does whatever your hands would do: nearly everything in this room moves. On a phone, drag the left side to walk and the right side to look.</p>
+  <p class="keys">Elenw&euml; and Juniper are up there already. Walk up to either of them and press E. When they offer you choices, press a number, or W and S then E.</p>
+  <input id="who" type="text" maxlength="24" autocomplete="off" placeholder="What should they call you? (optional)" aria-label="What should they call you? (optional)">
   <button id="enter" type="button">Step inside</button>
 </div>
 <div id="err" hidden></div>
@@ -169,7 +207,7 @@ renderer.shadowMap.type = T.PCFSoftShadowMap;
 
 const scene = new T.Scene();
 scene.background = new T.Color(0x05070a);
-const camera = new T.PerspectiveCamera(68, 1, 0.05, 60);
+const camera = new T.PerspectiveCamera(68, 1, 0.03, 60);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 
@@ -921,7 +959,7 @@ function elfEarsAndBraids(bone) { const H = { parent: bone.J_Bip_C_Head }, skin 
     const path = new T.CatmullRomCurve3([[s * .076, .105, -.055], [s * .086, .05, -.062], [s * .085, -.01, -.064], [s * .076, -.07, -.06]].map(p => new T.Vector3(p[0], p[1], p[2])));
     for (const ph of [0, Math.PI]) { const pts = []; for (let k = 0; k <= 44; k++) { const u = k / 44, c = path.getPoint(u), th = u * Math.PI * 13 + ph; pts.push(new T.Vector3(c.x + Math.sin(th) * .0034 * s, c.y, c.z + Math.cos(th) * .0034)); }
       const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 110, .0039, 7, false), hair); m.castShadow = true; H.parent.add(m); }
-    put(new T.SphereGeometry(.0075, 8, 6), M.moss, s * .076, -.076, -.06, H); } }
+    put(new T.SphereGeometry(.0075, 8, 6), M.moss, s * .076, -.076, -.06, H); } return skin; }
 const UPV = new T.Vector3(0, 1, 0);
 const parseGLB = b64 => new Promise((ok, no) => new T.GLTFLoader().parse(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)).buffer, '', ok, no));
 // Kneeling on the bed, waiting for you: [toward her left, up, toward her front] for each bone.
@@ -932,6 +970,11 @@ const KNEEL = { Spine: [0, 1, .08], Chest: [0, 1, .04], UpperChest: [0, 1, 0], N
 const SIT = { Spine: [0, 1, .05], Chest: [0, 1, .1], UpperChest: [0, 1, .08], Neck: [0, 1, .3],
   L_UpperLeg: [-.02, -.05, 1], L_LowerLeg: [-.22, -1, -.22], L_Foot: [-.2, -.5, 1], R_UpperLeg: [-.05, -.05, 1], R_LowerLeg: [-.26, -1, -.3], R_Foot: [-.2, -.5, 1],
   L_UpperArm: [.3, -1, .2], L_LowerArm: [-.42, -.3, 1], L_Hand: [-.7, .1, 1], R_UpperArm: [-.3, -1, .2], R_LowerArm: [.42, -.3, 1], R_Hand: [.7, .1, 1] };
+// Poses she can take anywhere on the floor: standing, standing with her arms out to you, kneeling on a cushion.
+const STANDING = { Neck: [0, 1, .04], L_UpperArm: [.2, -1, .05], L_LowerArm: [.08, -1, .28], L_Hand: [0, -1, .3], R_UpperArm: [-.2, -1, .05], R_LowerArm: [-.08, -1, .28], R_Hand: [0, -1, .3] };
+const HOLDING = { Spine: [0, 1, .05], Chest: [0, 1, .08], Neck: [0, 1, .08], L_UpperArm: [.3, -.3, 1], L_LowerArm: [-.1, .3, 1], L_Hand: [-.1, .2, 1], R_UpperArm: [-.3, -.3, 1], R_LowerArm: [.1, .3, 1], R_Hand: [.1, .2, 1] };
+const POSES = [{ name: 'stand', pose: STANDING, curl: .25 }, { name: 'hold', pose: HOLDING, curl: .08 }, { name: 'floor', pose: KNEEL, y: .2, seat: .03 }];
+const XV = new T.Vector3(1, 0, 0), ZV = new T.Vector3(0, 0, 1);
 const ELW = W3(STOOL.x, 0, STOOL.z), JUW = W3(SPOT.stove[0], 0, SPOT.stove[1]), JUT = W3(SPOT.tea[0], 0, SPOT.tea[1]);
 const yawTo = (a, b) => Math.atan2(a.x - b.x, a.z - b.z);
 // Elenwe as the bible has her, 6 ft tall, and as her creator has her, full-figured. It is a build, drawn at a natural size, and nothing more is made of it.
@@ -955,6 +998,8 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
     B.scene.traverse(x => { if (!x.isMesh) return; x.frustumCulled = false; x.castShadow = !x.material.transparent; x.receiveShadow = true;
       const m = x.material, n = m.name; m.metalness = 0; m.roughness = /HAIR/.test(n) ? .5 : /CLOTH/.test(n) ? .95 : .7;
       if (/SKIN|Mouth/.test(n)) { m.emissive = new T.Color(0x3a1a12); m.emissiveIntensity = .2; }
+      if (/Face_00_SKIN/.test(n)) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const tx = new T.CanvasTexture(cv); tx.flipY = false; tx.encoding = T.sRGBEncoding;
+        m.emissive = new T.Color(0xffffff); m.emissiveIntensity = 1; m.emissiveMap = tx; me.cheeks = { g: cv.getContext('2d'), tx, drawn: -1 }; }
       if (x.morphTargetDictionary) faces.push(x); });
     const set = (k, v) => { for (const m of faces) { const i = m.morphTargetDictionary[k]; if (i !== undefined) m.morphTargetInfluences[i] = v; } };
 
@@ -962,7 +1007,7 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
     if (o.build) { o.build(bone, B.scene); B.scene.updateMatrixWorld(true); }
     const neckY = bone.J_Bip_C_Neck.getWorldPosition(new T.Vector3()).y, hipsY = bone.J_Bip_C_Hips.getWorldPosition(new T.Vector3()).y;
     const head = bone.J_Bip_C_Head, eyes = [bone.J_Adj_L_FaceEye, bone.J_Adj_R_FaceEye].filter(Boolean), chest = bone.J_Bip_C_UpperChest;
-    if (o.extras) o.extras(bone);
+    me.ears = o.extras ? o.extras(bone) : null;
     const rest = Object.keys(bone).map(k => [bone[k], bone[k].quaternion.clone()]);
     const pw = new T.Quaternion(), bw = new T.Quaternion(), q = new T.Quaternion(), A = new T.Vector3(), Bv = new T.Vector3();
     const turn = (b, from, to) => { q.setFromUnitVectors(from, to); b.parent.getWorldQuaternion(pw); b.getWorldQuaternion(bw); b.quaternion.copy(pw.invert().multiply(q).multiply(bw)); b.updateMatrixWorld(true); };
@@ -1020,40 +1065,100 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
       if (sp.seat !== undefined) hang(sp.seat);
       if (sp.prop) { const p = sp.prop(bone, root); p.visible = false; root.add(p); props[sp.name] = p; }
       states[sp.name] = keep(); }
+    for (const ps of POSES) { root.quaternion.identity(); root.position.set(0, ps.y === undefined ? 0 : ps.y - hipsY, 0); begin();
+      aim(Object.assign({}, ps.pose, (o.poses || {})[ps.name]), d => new T.Vector3(-d[0], d[1], -d[2])); curl(() => ps.curl || .2); if (ps.seat !== undefined) hang(ps.seat);
+      if (ps.name === 'stand') { me.headY = head.getWorldPosition(new T.Vector3()).y; me.armLen = bone.J_Bip_L_UpperArm.getWorldPosition(new T.Vector3()).distanceTo(bone.J_Bip_L_Hand.getWorldPosition(new T.Vector3())); }
+      states[ps.name] = keep(); }
     me.home = o.spots ? o.spots[0].name : 'kneel';
+    const ix = n => rest.findIndex(([b]) => b.name === n), LEG = {}; for (const sd of 'LR') LEG[sd] = { u: ix('J_Bip_' + sd + '_UpperLeg'), l: ix('J_Bip_' + sd + '_LowerLeg'), a: ix('J_Bip_' + sd + '_UpperArm') };
+    const TORSO = ['J_Bip_C_Spine', 'J_Bip_C_Chest', 'J_Bip_C_UpperChest', 'J_Bip_C_Neck'].map(ix).filter(i => i >= 0);
     const sway = rest.map(([b], i) => /^HairJoint|^J_Sec_[LR]_Skirt|TipSleeve|^J_Sec_Hood/.test(b.name) ? i : -1).filter(i => i >= 0);
 
     const headQ = new T.Quaternion(), tmp = new T.Vector3(), e = new T.Euler();
     me.root = root; me.bone = bone; me.set = set; me.head = head;
-    me.setState = name => { const st = states[name]; me.state = name; me.st = st; for (const k in props) props[k].visible = k === name; rest.forEach(([b], i) => b.quaternion.copy(st.q[i])); root.position.copy(st.pos); root.quaternion.copy(st.rq); headQ.copy(st.headQ);
-      root.updateMatrixWorld(true); me.look = name === 'lie' ? 2.4 : 0;
-      if (name === 'lie') { const ua = bone['J_Bip_' + top + '_UpperArm'], la = bone['J_Bip_' + top + '_LowerArm'], uw = ua.getWorldQuaternion(new T.Quaternion()); me.rub = { ua, la, uw, uInv: uw.clone().invert(), pInv: ua.parent.getWorldQuaternion(new T.Quaternion()).invert(), lw: la.getWorldQuaternion(new T.Quaternion()) }; } me.shy = 0; me.nextShy = rr(8, 14); };
+    // setState(name): one of her fixed places. setState(name, {x, z, yaw, y}): a pose, anywhere on the floor. A third argument eases her into it over that many seconds.
+    me.face = { to: { talk: 0, kiss: 0, shut: 0, wink: 0, pout: 0, wide: 0, blush: 0 }, v: { talk: 0, kiss: 0, shut: 0, wink: 0, pout: 0, wide: 0, blush: 0 } };
+    Object.assign(me, { bl: 1, blDur: 1, gait: 0, step: 0, moving: false, run: false, attend: 0, eye: null, glad: 0, tilt: 0, tiltT: 0, nod: 0, nodT: 0, ruffle: 0, rise: 0, riseT: 0, yaw: 0, hands: null, free: false, tip: 0, tipT: 0 });
+    me.setState = (name, at, dur) => { const base = states[name]; if (!base) return;
+      const st = at ? { q: base.q, headQ: base.headQ, pos: new T.Vector3(at.x, base.pos.y + (at.y || 0), at.z), rq: new T.Quaternion().setFromAxisAngle(UPV, at.yaw) } : base;
+      if (dur) { me.from = { q: rest.map(([b]) => b.quaternion.clone()), pos: root.position.clone(), rq: root.quaternion.clone(), headQ: headQ.clone() }; me.bl = 0; me.blDur = dur; }
+      me.state = name; me.st = st; for (const k in props) props[k].visible = k === name; me.yaw = 2 * Math.atan2(st.rq.y, st.rq.w);
+      if (dur) return;
+      me.bl = 1; rest.forEach(([b], i) => b.quaternion.copy(st.q[i])); root.position.copy(st.pos); root.quaternion.copy(st.rq); headQ.copy(st.headQ);
+      root.updateMatrixWorld(true); me.look = name === 'lie' ? 2.4 : 0; me.shy = 0; me.nextShy = rr(8, 14); };
+    // her hand to a place in the room: shoulder, elbow, wrist, the elbow kept toward `pole`
+    const P2 = new T.Vector3(), Ev = new T.Vector3(), Dv = new T.Vector3(), Pv = new T.Vector3();
+    me.reach = (sd, target, pole, flat) => { const ua = bone['J_Bip_' + sd + '_UpperArm'], la = bone['J_Bip_' + sd + '_LowerArm'], hd = bone['J_Bip_' + sd + '_Hand']; if (!ua || !la || !hd) return;
+      ua.getWorldPosition(A); la.getWorldPosition(Bv); hd.getWorldPosition(P2); const l1 = A.distanceTo(Bv), l2 = Bv.distanceTo(P2); Dv.copy(target).sub(A); const L = clamp(Dv.length(), .06, (l1 + l2) * .985); Dv.normalize();
+      const a1 = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a1 * a1)); Pv.copy(pole).addScaledVector(Dv, -pole.dot(Dv)); if (Pv.lengthSq() < 1e-6) Pv.set(0, 1, 0); Pv.normalize();
+      Ev.copy(A).addScaledVector(Dv, a1).addScaledVector(Pv, h); turn(ua, Bv.sub(A).normalize(), Ev.clone().sub(A).normalize());
+      la.getWorldPosition(Bv); hd.getWorldPosition(P2); Ev.copy(A).addScaledVector(Dv, L); turn(la, P2.sub(Bv).normalize(), Ev.sub(Bv).normalize());
+      if (flat) { const mid = bone['J_Bip_' + sd + '_Middle1']; if (mid) { hd.getWorldPosition(P2); mid.getWorldPosition(Ev); la.getWorldPosition(Bv); if (flat.isVector3) Dv.copy(flat); else { Dv.copy(P2).sub(Bv); Dv.y *= .15; } turn(hd, Ev.sub(P2).normalize(), Dv.normalize());
+          const i1 = bone['J_Bip_' + sd + '_Index1'], l1b = bone['J_Bip_' + sd + '_Little1'];      // and the palm turned down, rolled about the fingers
+          if (i1 && l1b) { hd.getWorldPosition(P2); const F = mid.getWorldPosition(new T.Vector3()).sub(P2).normalize(), n = i1.getWorldPosition(new T.Vector3()).sub(P2).cross(l1b.getWorldPosition(new T.Vector3()).sub(P2)).multiplyScalar(sd === 'L' ? -1 : 1);
+            n.addScaledVector(F, -n.dot(F)).normalize(); const dn = new T.Vector3(0, -1, 0).addScaledVector(F, F.y).normalize(), ang = Math.atan2(F.dot(new T.Vector3().crossVectors(n, dn)), n.dot(dn));
+            q.setFromAxisAngle(F, ang); hd.parent.getWorldQuaternion(pw); hd.getWorldQuaternion(bw); hd.quaternion.copy(pw.invert().multiply(q).multiply(bw)); hd.updateMatrixWorld(true); } } } };
+    me.handPos = sd => bone['J_Bip_' + sd + '_Hand'].getWorldPosition(new T.Vector3());
+    me.mouth = () => head.localToWorld(new T.Vector3(0, .002, -.1));
+    me.eyes = () => head.localToWorld(new T.Vector3(0, .064, -.06));
+    me.restArm = sd => { for (const n of ['UpperArm', 'LowerArm', 'Hand']) { const i = ix('J_Bip_' + sd + '_' + n); if (i >= 0) rest[i][0].quaternion.copy(me.st.q[i]); } };
+    me.spot = n => states[n];
     me.between = (a, b, u, lift) => { const sa = states[a], sb = states[b]; if (!sa || !sb) return; root.position.lerpVectors(sa.pos, sb.pos, u); root.position.y += lift || 0; root.quaternion.copy(sa.rq).slerp(sb.rq, u); };
-    me.update = (dt, t) => { const ph = t * 1.25 + (f > 0 ? 1.9 : 0), up = me.state !== 'lie';
-      // hair and hems move a little in the room's air: more in a storm, or under the open skylight
-      if (up) { const amp = .012 + (S.rain === 2 ? .008 : 0) + .008 * PART.sky.e; for (const i of sway) rest[i][0].quaternion.copy(me.st.q[i]).multiply(q.setFromEuler(e.set(Math.sin(t * 1.3 + i * .7) * amp, 0, Math.sin(t * .9 + i * 1.3) * amp))); }
+    me.update = (dt, t) => { const ph = t * 1.25 + (f > 0 ? 1.9 : 0), up = me.state !== 'lie', st = me.st;
+      if (me.bl < 1) { me.bl = Math.min(1, me.bl + dt / me.blDur); const k = sm(me.bl), F0 = me.from; rest.forEach(([b], i) => b.quaternion.copy(F0.q[i]).slerp(st.q[i], k));
+        root.position.lerpVectors(F0.pos, st.pos, k); root.position.y += .05 * Math.sin(Math.PI * k) * (Math.abs(F0.pos.y - st.pos.y) > .1 ? 1 : 0); root.quaternion.copy(F0.rq).slerp(st.rq, k); headQ.copy(F0.headQ).slerp(st.headQ, k); }
+      else if (me.free && up) { root.position.copy(st.pos); root.quaternion.copy(st.rq); }
+      // hair and hems move a little in the room's air: more in a storm, under the open skylight, when she moves or is petted
+      me.ruffle = Math.max(0, me.ruffle - dt * .6);
+      if (up && me.bl >= 1) { const amp = .012 + (S.rain === 2 ? .008 : 0) + .008 * PART.sky.e + .03 * me.gait + .05 * me.ruffle, sp = 1 + 1.6 * me.gait + 2 * me.ruffle; for (const i of sway) rest[i][0].quaternion.copy(st.q[i]).multiply(q.setFromEuler(e.set(Math.sin(t * 1.3 * sp + i * .7) * amp, 0, Math.sin(t * .9 * sp + i * 1.3) * amp))); }
+      // walking: thighs swing, the knee of the leg coming forward bends, arms go the other way
+      me.gait = ease(me.gait, me.moving ? 1 : 0, 7, dt);
+      if (me.bl >= 1 && (me.gait > .004 || me.gaitOn)) { const a = me.gait * (me.run ? 1.5 : 1), w = me.step; me.gaitOn = me.gait > .004;
+        for (const sd of 'LR') { const g = sd === 'L' ? 1 : -1, L = LEG[sd], sw = Math.sin(w) * g;
+          rest[L.u][0].quaternion.setFromAxisAngle(XV, .44 * a * sw).multiply(st.q[L.u]); rest[L.l][0].quaternion.copy(st.q[L.l]).multiply(q.setFromAxisAngle(XV, -.75 * a * Math.max(0, Math.cos(w) * g)));
+          if (!me.hands) rest[L.a][0].quaternion.setFromAxisAngle(XV, -.32 * a * sw).multiply(st.q[L.a]); }
+        root.position.y = st.pos.y + .014 * a * Math.abs(Math.cos(w)); }
+      me.tip = ease(me.tip, me.tipT, 4, dt); if (me.tip > .001 && me.bl >= 1) root.position.y = st.pos.y + me.tip;
       if (chest) chest.scale.setScalar(1 + .012 * Math.sin(ph));
+      // leaning up from the pillow toward you
+      me.rise = ease(me.rise, me.riseT, 2.2, dt);
+      if (!up && (me.rise > .003 || me.riseOn)) { me.riseOn = me.rise > .003; for (const i of TORSO) rest[i][0].quaternion.copy(st.q[i]); root.updateMatrixWorld(true);
+        for (const [i, k] of [[TORSO[1], .3], [TORSO[2], .32], [TORSO[3], .3]]) { const b = rest[i][0]; b.getWorldPosition(A); head.getWorldPosition(Bv); Dv.copy(Bv).sub(A).normalize(); Pv.copy(camera.position).sub(A).normalize(); turn(b, Dv, Dv.clone().lerp(Pv, k * me.rise).normalize()); } }
+      // her hands, when they have somewhere to be
+      if (me.hands && me.bl >= 1) { const H = me.hands(t); for (const sd of 'LR') if (H[sd]) me.reach(sd, H[sd], H.pole || UPV, H.flat); }
+      const eyeOn = me.eye || camera.position;
       head.getWorldPosition(tmp); const to = tmp.sub(camera.position).normalize(), facing = to.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
-      me.look = clamp(me.look + (facing > .72 ? dt : -dt * 1.6), 0, 16); const a = me.look; let openT = up ? 1 : a < .7 ? 0 : a < 1.7 ? .5 : 1;
+      me.look = clamp(me.look + (facing > .72 ? dt : -dt * 1.6), 0, 16); me.attend = Math.max(0, me.attend - dt); const a = me.look; let openT = up ? 1 : a < .7 && me.attend <= 0 ? 0 : a < 1.7 && me.attend <= 0 ? .5 : 1;
       if (up || a > 1.7) { me.blink -= dt; if (me.blink < 0) { me.blink = rr(2.4, 6); me.blinkPh = .17; } }
       if (a > 1.7) { me.nextShy -= dt; if (me.nextShy < 0) { me.nextShy = rr(9, 16); me.shy = 1.7; } }
       if (me.blinkPh > 0) { me.blinkPh -= dt; openT *= Math.abs(me.blinkPh / .17 - .5) * 2; }
       me.shy = Math.max(0, me.shy - dt);
       // where you are, as seen from her head at rest: her head turns part of the way and her eyes do the rest
-      const c = head.parent.worldToLocal(tmp.copy(camera.position)).sub(head.position).applyQuaternion(q.copy(headQ).invert());
+      const c = head.parent.worldToLocal(tmp.copy(eyeOn)).sub(head.position).applyQuaternion(q.copy(headQ).invert());
       let gx = Math.atan2(c.x, -c.z), gy = Math.atan2(c.y, Math.hypot(c.x, c.z)); if (Math.abs(gx) > 2.2) gx = 0;      // not when you are behind her
-      if (up && c.length() > 1.9 && a < 1.5) gx = gy = 0;      // in her own corner she minds her own business until you come close or look her way
-      if (me.shy > .25) { gy = -.5; gx *= .3; openT *= .72; }
+      if (up && !me.eye && me.attend <= 0 && c.length() > 1.9 && a < 1.5) gx = gy = 0;      // in her own corner she minds her own business until you come close or look her way
+      if (me.shy > .25 && me.attend <= 0) { gy = -.5; gx *= .3; openT *= .72; }
       me.open = ease(me.open, openT, me.blinkPh > 0 ? 60 : 5, dt); me.gx = ease(me.gx, gx, up ? 3 : 7, dt); me.gy = ease(me.gy, gy, up ? 3 : 7, dt);
-      me.smile = ease(me.smile, up ? (a > 1 ? 1 : .6) : a > 3.4 ? 1 : a > 1.7 ? .55 : .3, 1.6, dt);
-      const hk = up ? .7 : .12 * me.open, hx = clamp(me.gx, -1.1, 1.1) * hk, hy = clamp(me.gy, -.5, .6) * hk;
-      head.quaternion.copy(headQ).multiply(q.setFromEuler(e.set(hy + Math.sin(ph - .6) * .012, -hx, up ? Math.sin(t * .7 + f) * .03 : 0, 'YXZ')));
+      me.glad = Math.max(0, me.glad - dt * .12);
+      me.smile = ease(me.smile, Math.max(me.glad, up ? (a > 1 ? 1 : .6) : a > 3.4 ? 1 : a > 1.7 ? .55 : .3), 1.6, dt);
+      me.tilt = ease(me.tilt, me.tiltT, 3, dt); me.nod = ease(me.nod, me.nodT, 3, dt);
+      const hk = up ? .7 : lerp(.12 * me.open, .85, me.rise), hx = clamp(me.gx, -1.1, 1.1) * hk, hy = clamp(me.gy, -.5, .6) * hk;
+      head.quaternion.copy(headQ).multiply(q.setFromEuler(e.set(hy + me.nod + Math.sin(ph - .6) * .012, -hx, me.tilt + (up ? Math.sin(t * .7 + f) * .03 : 0), 'YXZ')));
       for (const b of eyes) b.rotation.set(clamp(me.gy - hy, -.35, .35) * .6, -clamp(me.gx - hx, -.6, .6) * .55, 0);
-      if (!up && me.rub && S.mode === 'bed') { const R = me.rub, w = t * 1.35 + (f > 0 ? 2.4 : 0), env = sm((me.look - 1.2) / 2) * (.55 + .45 * Math.sin(t * .23 + (f > 0 ? 0 : 3.1)));      // her hand on your tummy, over the quilt: slow circles
-        R.ua.quaternion.copy(R.pInv).multiply(q.setFromAxisAngle(UPV, .085 * env * Math.sin(w))).multiply(R.uw); R.la.quaternion.copy(R.uInv).multiply(q.setFromAxisAngle(UPV, .13 * env * Math.cos(w))).multiply(R.lw); }
       if (me.state === 'kneel' && pat) { const tau = (t + 1) % 3.4, lift = tau < 1.35 ? .2 * Math.max(0, Math.sin(tau * Math.PI * 2 / .45)) : 0;      // pat, pat, pat, then wait
         patB.quaternion.copy(pat.pwInv).multiply(q.setFromAxisAngle(Fw, lift)).multiply(pat.baseW); }
-      set('Fcl_EYE_Close', clamp(1 - me.open, 0, 1)); set('Fcl_MTH_Fun', clamp(me.smile * .85, 0, 1)); set('Fcl_EYE_Joy', me.open * clamp(me.smile - .6, 0, 1) * .5); set('Fcl_BRW_Joy', me.smile * .4); };
+      // her face: eyes, smile, and whatever the moment asks of it (speaking, a kiss, a wink, a pout, a start, a blush)
+      const F = me.face, V = F.v; for (const k in V) V[k] = ease(V[k], F.to[k], k === 'talk' ? 16 : k === 'blush' ? 1.6 : 6, dt);
+      const shut = Math.max(clamp(1 - me.open, 0, 1), V.shut), wk = V.wink > .04;
+      set('Fcl_EYE_Close', wk ? 0 : shut * (1 - V.wide)); set('Fcl_EYE_Close_L', V.wink);
+      set('Fcl_MTH_Fun', clamp(me.smile * .85, 0, 1) * (1 - V.kiss) * (1 - V.pout) * (1 - .6 * V.talk)); set('Fcl_EYE_Joy', wk ? 0 : me.open * (1 - V.shut) * clamp(me.smile - .6, 0, 1) * .5 * (1 - V.wide)); set('Fcl_BRW_Joy', me.smile * .4 * (1 - V.pout));
+      set('Fcl_MTH_U', V.kiss * .8); set('Fcl_MTH_Angry', V.pout * .75); set('Fcl_BRW_Angry', V.pout * .3);
+      set('Fcl_EYE_Surprised', V.wide * .8); set('Fcl_BRW_Surprised', V.wide); set('Fcl_MTH_Surprised', V.wide * .45 * (1 - V.talk));
+      set('Fcl_MTH_A', V.talk * Math.max(0, Math.sin(t * 13.1 + f)) * .5); set('Fcl_MTH_O', V.talk * Math.max(0, Math.sin(t * 8.3 + 1 + f)) * .32); set('Fcl_MTH_I', V.talk * Math.max(0, Math.sin(t * 10.7 + 2)) * .28);
+      if (me.cheeks && Math.abs(V.blush - me.cheeks.drawn) > .03) { const C = me.cheeks, g = C.g, b = V.blush; C.drawn = b; g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgb(60,39,32)'; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'lighter';
+        for (const cx of [40, 88]) { const gr = g.createRadialGradient(cx, 85, 1, cx, 85, 17); gr.addColorStop(0, 'rgba(190,52,70,' + (.75 * b) + ')'); gr.addColorStop(1, 'rgba(190,52,70,0)'); g.fillStyle = gr; g.fillRect(cx - 18, 67, 36, 36); }
+        { const gr = g.createRadialGradient(64, 78, 1, 64, 78, 9); gr.addColorStop(0, 'rgba(190,52,70,' + (.3 * b) + ')'); gr.addColorStop(1, 'rgba(190,52,70,0)'); g.fillStyle = gr; g.fillRect(54, 68, 20, 20); } C.tx.needsUpdate = true;
+        if (me.ears) me.ears.emissive.setRGB(.227 + 1.6 * b, .1 + .25 * b, .07 + .35 * b); } };
     // Her hair is modelled hanging down a standing figure. Lay it down: bend each strand, joint by joint, toward the bed,
     // stopping at the bedclothes and going round her head and neck.
     me.layHair = () => { me.setState('lie'); const C = head.localToWorld(new T.Vector3(0, .085, -.01)), N = head.getWorldPosition(new T.Vector3()), d = new T.Vector3(), tg = new T.Vector3(), k = .3;
@@ -1065,11 +1170,11 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
           turn(b, d, tg.copy(Bv).sub(A).normalize()); }
         for (const ch of b.children) if (ch.isBone) walk(ch, /^HairJoint/.test(b.name) ? depth + 1 : 0); };
       walk(head, 0); states.lie = keep(); };
-    me.top = top; me.setState(S.mode === 'bed' ? 'lie' : me.home); me.update(0, 0); FOLK.push(me); return me;
+    me.top = top; me.f = f; me.setState(S.mode === 'bed' ? 'lie' : me.home); me.update(0, 0); FOLK.push(me); return me;
   });
 }
 if (window.BEDFOLK && T.GLTFLoader) {
-  Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: {}, extras: elfEarsAndBraids, kneelAt: [-1.95, 1.66], kneelYaw: .25, pat: 'L', build: fullFigure, spots: [{ name: 'desk', at: [ELW.x, ELW.z], yaw: yawTo(ELW, W3(.3, 0, .1)), y: .455 + .085, pose: SIT, seat: .47, prop: openBook }],
+  Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: {}, extras: elfEarsAndBraids, kneelAt: [-1.95, 1.66], kneelYaw: .25, pat: 'L', build: fullFigure, poses: { stand: { L_UpperArm: [.24, -1, .12], L_LowerArm: [-.5, -.8, .55], L_Hand: [-.85, -.3, .4], R_UpperArm: [-.24, -1, .12], R_LowerArm: [.5, -.8, .55], R_Hand: [.85, -.3, .4] } }, spots: [{ name: 'desk', at: [ELW.x, ELW.z], yaw: yawTo(ELW, W3(.3, 0, .1)), y: .455 + .085, pose: SIT, seat: .47, prop: openBook }],
                  kneel: { Spine: [.24, 1, .08], Chest: [.1, 1, .04], UpperChest: [-.06, 1, 0], Neck: [-.16, 1, .05], L_UpperArm: [.3, -1, .1], L_LowerArm: [.26, -1, .14], L_Hand: [1, -.2, .25] } }),
                bedfellow({ name: 'juniper', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.1, -.85, .55], T_LowerArm: [.05, 0, 1], T_Hand: [-.1, .05, 1] }, kneelAt: [-1.95, .74], kneelYaw: .1,
                  spots: [{ name: 'stove', at: [JUW.x, JUW.z], yaw: yawTo(JUW, W3(-1.8, 0, .3)), y: .1 + .2, pose: KNEEL }, { name: 'tea', at: [JUT.x, JUT.z], yaw: yawTo(JUT, W3(TEA.x, 0, TEA.z)), y: .1 + .2, pose: KNEEL }] })])
@@ -1106,10 +1211,14 @@ if (ASSET) {
 
   if (T.GLTFLoader) { const GL = new T.GLTFLoader();
     // prop(file, parent, [x, y, z], turn, what it replaces, { scale, pick, then }): the models are in metres and stand on y = 0
-    const prop = (file, parent, at, ry, hide, o) => { o = o || {}; GL.load(ASSET + 'props/' + file, g => { let m = g.scene; if (o.pick) { m = m.getObjectByName(o.pick) || m; m.position.set(0, 0, 0); }
+    // where model files can't be served as they are, they come packed in one script instead (window.ROOMPROPS: file name to base64)
+    const packed = metaOf('wrenhaven-props'), pack = packed && new Promise(res => { const sc = document.createElement('script'); sc.src = packed; sc.onload = () => res(window.ROOMPROPS || {}); sc.onerror = () => res({}); document.head.appendChild(sc); });
+    const glb = (file, ok) => { if (!pack) return GL.load(ASSET + 'props/' + file, ok, undefined, () => {});
+      pack.then(P => { if (!P[file]) return; const bin = atob(P[file]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); GL.parse(u.buffer, '', ok, () => {}); }); };
+    const prop = (file, parent, at, ry, hide, o) => { o = o || {}; glb(file, g => { let m = g.scene; if (o.pick) { m = m.getObjectByName(o.pick) || m; m.position.set(0, 0, 0); }
       const h = new T.Group(); h.add(m); h.position.set(at[0], at[1], at[2]); h.rotation.y = ry || 0; if (o.scale) h.scale.setScalar(o.scale);
       h.traverse(x => { if (!x.isMesh) return; x.castShadow = !o.noCast && !x.material.transparent; x.receiveShadow = true; if (x.material.metalness > .55) x.material.metalness = .55; });      // there is no sky in here for bare metal to reflect, so let the lamps shade it
-      parent.add(h); for (const st of [].concat(hide || [])) st.visible = false; if (o.then) o.then(h); }, undefined, () => {}); };
+      parent.add(h); for (const st of [].concat(hide || [])) st.visible = false; if (o.then) o.then(h); }); };
     const W_ = STOVE.w;
     prop('kettle_copper.glb', REC.fire, [.06, .7, W_ - .03], 2.6, STAND.kettle);
     prop('teapot.glb', teaSet, [.02, .012, -.03], .5, STAND.tea); for (const [x, z] of [[-.1, .09], [.12, .1], [-.02, -.15]]) prop('teacup_saucer.glb', teaSet, [x, .012, z], x * 9, null, { scale: .8 });
@@ -1119,9 +1228,9 @@ if (ASSET) {
     prop('polyhaven/planter_pot_clay.glb', STAND.plants[0], [0, 0, 0], 0, STAND.plants[0].children.slice()); prop('polyhaven/fern_02.glb', STAND.plants[0], [0, .2, 0], 0, null, { pick: 'fern_02_b', scale: .75 });
     prop('polyhaven/planter_pot_clay.glb', STAND.plants[1], [0, 0, 0], 2, STAND.plants[1].children.slice()); prop('polyhaven/fern_02.glb', STAND.plants[1], [0, .2, 0], 1, null, { pick: 'fern_02_a', scale: .7 });
     for (const L of lanterns) prop('polyhaven/lantern_01.glb', L.g, [0, -.12, 0], 0, L.body, { scale: 1.15, noCast: true, then: h => h.traverse(x => { if (x.isMesh && /glass/i.test(x.name)) { x.material = x.material.clone(); x.material.emissive = new T.Color(0xff9a3c); x.material.emissiveIntensity = 1.4; L.lamp = x.material; } }) });
-    GL.load(ASSET + 'props/pillow.glb', g => { for (const p of STAND.pillows) { const h = new T.Group(), m = g.scene.clone(true), sx = p.scale.x, sz = p.scale.z, small = sx < .25;
+    glb('pillow.glb', g => { for (const p of STAND.pillows) { const h = new T.Group(), m = g.scene.clone(true), sx = p.scale.x, sz = p.scale.z, small = sx < .25;
         m.scale.set(sz / .66, small ? .75 : 1.05, sx / .46); h.add(m); h.position.copy(p.position); h.position.y -= small ? .055 : .08; h.rotation.y = p.rotation.y + Math.PI / 2;
-        h.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; } }); p.parent.add(h); p.visible = false; } }, undefined, () => {});
+        h.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; } }); p.parent.add(h); p.visible = false; } });
   }
   // the shared sound module, if it and its recordings are there
   if (SHARED) Promise.all([import(new URL(SHARED + 'ambience.js', location.href).href), fetch(ASSET + 'audio/rain/rain_roof_slate_steady.ogg')])
@@ -1248,11 +1357,11 @@ function findThing() {
     const d = th.pos.clone().sub(camera.position), dist = d.length(); if (dist > th.range) continue;
     const dot = d.normalize().dot(fwd); if (dot < (th.wide ? .35 : .6)) continue; if (!th.label()) continue;
     const sc = dot - dist * .15 - (th.wide ? .25 : 0); if (sc > bs) { bs = sc; best = th; } }
-  if (!best && S.mode === 'bed') return { label: () => 'get up', act: () => settle('walk') };
+  if (!best && S.mode === 'bed') return FOLK.length === 2 ? { label: () => 'turn to them', act: bedMenu } : { label: () => 'get up', act: () => settle('walk') };
   return best;
 }
 function settle(mode) {
-  if (S.busy) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth();
+  if (S.busy || (CO.busy && mode === 'bed')) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth();
   setTimeout(() => {
     if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
     S.mode = mode;
@@ -1260,36 +1369,790 @@ function settle(mode) {
     if (mode === 'bed' && FOLK.length) { pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; }
     else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; EL.reset(); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; collide(pos); }
+    for (const g of FOLK) { const m = g.mind; if (m) { const r = m.res; m.tk++; m.goal = m.res = null; m.linger = 0; m.face = false; if (r) r(); } g.free = g.moving = false; g.hands = g.car = null; g.riseT = g.tipT = g.tiltT = g.nodT = 0; CO.follow[g.name] = false; }
+    CO.bedSay = 5; CO.bedKiss = CO.quiet ? 1e9 : rr(100, 200); CO.dimT = CO.tuckT = CO.lidsT = 0;
     elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.setState(mode === 'bed' ? 'lie' : g.home); fur.visible = mode !== 'bed'; throwFlat.visible = furCream.visible = !bedMounds.visible;
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
 }
-function read(which) { S.reading = true; $('pageBody').innerHTML = WORDS[which] + '<small>E, or a click, puts it down.</small>'; $('page').hidden = false; sfx.paper(); if (document.pointerLockElement) document.exitPointerLock(); }
+function read(which) { S.reading = which; $('pageBody').innerHTML = WORDS[which] + '<small>E, or a click, puts it down.</small>'; $('page').hidden = false; sfx.paper(); if (document.pointerLockElement) document.exitPointerLock(); }
 function closePage() { S.reading = false; $('page').hidden = true; sfx.paper(); }
-function interact() { if (!S.started || S.busy) return; const th = findThing(); if (th) th.act(); }
+function interact() { if (!S.started || S.busy || CO.menu || CO.ask) return; if (S.reading) { closePage(); return; } if (CO.busy) { hurry(); return; } const th = findThing(); if (th) th.act(); }
 // The room has four arrangements. Choosing one sets every moving part at once; each part can still be moved by hand.
 const SCENES = ['Arrive', 'Sleep', 'Read', 'Tea'];
 function setScene(name) { S.scene = name; if (name) for (const k in PART) PART[k].on = MODES[name].indexOf(k) >= 0;
   SCENES.forEach((n, i) => $('m' + i).setAttribute('aria-pressed', String(n === name))); }
 
-// In bed, now and then, one of them says something small and kind. Elenwe's lines come from her line library where it has them; Juniper's are written here.
-const SWEET = { elenwe: ['There. Now I\'m tucked in, and you\'re tucked in, and the rain can do as it likes.', 'Listen to the rain on the roof. We\'ll be asleep in a minute.', 'Oh, that\'s warm. You\'ve been hoarding the warmth, haven\'t you.',
-    'Five more minutes. You\'re too comfortable.', 'Stay? I\'ll stay. Just until you\'re asleep. Probably.', 'Round and round. My mother did this for me when the storms came in.', 'Hush now. Nothing wants you until morning.', 'You\'re warm as a bread oven. I\'m keeping you.', 'Close your eyes, dear. I\'ll mind the candle.'],
-  juniper: ['Your leaves said a quiet night. I may have helped them say it.', 'Breathe in for four. Out like you\'re cooling a cup.', 'You\'re steeping nicely. Two more minutes.', 'I read it in the cup this morning: rain, a quilt, and you.', 'Shh. Let the kettle do the worrying. That\'s its job.',
-    'Slow circles. That\'s how you settle a pot, and a person.', 'Don\'t tell Elenw\u00eb, but you\'re my favourite part of the day.', 'Mm. Stay just like this.'] };
-const say = { el: $('say'), t: 0, next: 5, who: 0, last: {}, g: null }, NAMES = { elenwe: 'Elenw\u00eb', juniper: 'Juniper' };
-function whisper(dt, now) {
-  if (!(S.mode === 'bed' && FOLK.length === 2) || S.busy) { say.el.classList.remove('on'); say.next = 5; say.t = 0; return; }
-  if (say.t > 0 && !now) { say.t -= dt; if (say.t <= 0) say.el.classList.remove('on'); }
-  else { say.next -= dt; if (say.next < 0 || now) { const name = ['elenwe', 'juniper'][say.who++ % 2], L = SWEET[name]; let i; do i = (rnd() * L.length) | 0; while (i === say.last[name]); say.last[name] = i;
-      say.g = FOLK.find(g => g.name === name); say.el.innerHTML = '<small>' + NAMES[name] + '</small>' + L[i]; say.el.classList.add('on'); say.t = 5.5 + L[i].length * .045; say.next = rr(4, 8); } }
-  if (say.g) { say.g.head.getWorldPosition(v3).project(camera); say.el.style.left = clamp((v3.x * .5 + .5) * innerWidth, 150, innerWidth - 150) + 'px'; say.el.style.top = clamp((-v3.y * .5 + .5) * innerHeight - 96, 90, innerHeight - 170) + 'px'; }
+// ---------- company ----------
+// Elenwe and Juniper as people in the room. They notice you, run to you, talk, tease, and can be held and kissed.
+// The line this keeps: affectionate, flirtatious and romantic, and never more than that. A kiss is a kiss; the eyes close and the room goes soft.
+// They are also written to be good company in the plain sense: they ask after your day and your life outside the tower, and are glad of it.
+const CO = { busy: false, menu: null, cam: null, timers: [], waits: [], used: {}, talk: null, you: 0, idle: 16, follow: {}, ask: null,
+  glow: 0, glowT: 0, lids: 0, lidsT: 0, roll: 0, rollT: 0, dim: 0, dimT: 0, tuck: 0, tuckT: 0, dance: null, bedT: 0, bedSay: 6, bedKiss: 90, react: 0, near: {}, seen: {}, greeted: false, hello: {}, quiet: DEBUG.has('quiet') };
+const who = n => FOLK.find(g => g.name === n), other = g => FOLK.find(o => o !== g);
+const MEM = (() => { let d = null; try { d = JSON.parse(localStorage.getItem('wrenhaven.tower') || 'null'); } catch (e) {}
+  const z = { name: '', visits: 0, last: 0, nights: 0, elenwe: { love: 0, kisses: 0 }, juniper: { love: 0, kisses: 0 }, flags: {} }; d = Object.assign(z, d || {});
+  for (const n of ['elenwe', 'juniper']) d[n] = Object.assign({ love: 0, kisses: 0 }, d[n]); d.flags = d.flags || {}; return d; })();
+const remember = () => { try { localStorage.setItem('wrenhaven.tower', JSON.stringify(MEM)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lvl = n => Math.min(5, Math.floor(MEM[n].love / 20));
+const PET = { elenwe: ['dear', 'dear', 'dear heart', 'dear heart', 'meleth', 'meleth'], juniper: ['you', 'you', 'sweetpea', 'sweetpea', 'trouble', 'trouble'] };
+const fill = (g, s) => { s = s.replace(/\{you\}/g, MEM.name || PET[g.name][lvl(g.name)]).replace(/\{pet\}/g, PET[g.name][lvl(g.name)]); return s.charAt(0).toUpperCase() + s.slice(1); };
+const pick = (list, key) => { const u = CO.used[key] || (CO.used[key] = []); if (u.length >= list.length) u.length = 0; let i; do i = (Math.random() * list.length) | 0; while (u.indexOf(i) >= 0); u.push(i); return list[i]; };
+const wait = s => new Promise(res => CO.timers.push({ t: s, res }));
+const angTo = (a, b, k, dt) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * (1 - Math.exp(-k * dt)); };
+const aimAt = (from, to) => { const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }; };
+const V = (x, y, z) => new T.Vector3(x, y, z);
+
+// --- what they say
+const SAY = {
+  elenwe: {
+    first: ['There you are. I was beginning to think the stairs had kept you.', 'Oh! You came up after all. Come in out of the stairwell, you\'re letting the warm out.'],
+    back: ['You came back. I counted the steps on the stair and hoped they were yours.', 'There you are, {you}. The room has been too quiet without you in it.', 'Welcome home, {pet}. Let me look at you.'],
+    after: ['Now. Sit, get warm, and tell me everything or nothing. I\'m content either way.', 'You feel cold. That won\'t do. Stay near the stove a while.', 'I\'ll be by my window with my book, pretending not to watch you.'],
+    hello: ['Mm? Oh, it\'s you. I like it when it\'s you.', 'Did you want something, {pet}, or only to look at me? Both are permitted.', 'You\'re hovering. Come closer, then.', 'I\'ve read this page four times. You are very distracting.'],
+    stare: ['If you keep looking at me like that I shall forget how to read.', 'You\'re staring. I don\'t mind. I only thought you should know I noticed.', 'My ears are going pink, aren\'t they. Stop that.'],
+    idle: ['Listen to that rain. I\'ve loved this sound for a hundred years and I love it better with you here.', 'This book has a tower in it. Not as nice as ours.', 'Hm hm hmm... oh. Was I humming? I was humming.', 'You\'ve gone quiet. Good quiet or heavy quiet? You can tell me either.',
+      'Have you eaten today, {pet}? Properly, I mean. Tea doesn\'t count, whatever Juniper says.', 'Come and sit by me when you\'re ready. No hurry. I have decades.', 'I do like watching you potter about the room.', 'If you get into that bed before me I shall be cross. Briefly.'],
+    candle: ['Oh, that\'s lovely. One more little light.', 'You have a steady hand with a match. I noticed.'], stove: ['There. Now it\'s a proper evening.', 'You lit it first try. Juniper takes three.'],
+    sky: ['Stars. Come and stand under them with me sometime.', 'Careful, the rain will come in. No... it never does, here. I forget.'], skyShut: ['Snug again.'], shut: ['Shutters closed. Now nobody can see me looking at you.'], shutOpen: ['Let the evening in, then.'],
+    storm: ['It\'s only thunder, dear. Stay close anyway.', 'A proper storm. Good. Nobody will expect anything of us tonight.'], thunder: ['That one was close. Come here, would you?', 'Oh! ...I wasn\'t startled. Elves aren\'t startled.'],
+    dawn: ['Morning already. You look soft in this light.'], gold: ['Golden hour. The whole room turns to honey. So do you, rather.'], night: ['Night again. My favourite. Fewer people, more candles.'],
+    letter: ['Writing to someone? Good. Tell them the maid is very elegant.', 'Whoever M. is, I hope they write back to you.'], journal: ['Is that the journal where you write about me? I\'d never peek. Much.'],
+    tea: ['Tea! Juniper will be unbearable now. Pour me one?'], bed: ['The bed\'s out. I\'m not suggesting anything. I\'m only saying the bed\'s out.'], lamps: ['Lower lamps. Softer faces.'], trap: ['Mind the trapdoor, {pet}. I\'d rather not fish you out of the stairwell.'],
+    chat: [
+      { a: ['How was your day, {you}? Not the polite answer. The true one.'], ask: [['Good, actually', 'Then I want every detail. I\'ve been in a tower all day; lend me your good day.', 2], ['Long', 'Then it\'s over now, and nothing more is asked of you tonight. Come, let it drop off your shoulders.', 2],
+        ['Lonely', 'Oh, {pet}. I know that one well. A hundred and twenty years of candles teaches it. You\'re not alone this evening, and tomorrow, would you say hello to one person out there for me? I\'d like to hear how it went.', 4], ['I\'d rather not say', 'Then we won\'t say. We\'ll just sit. I\'m very good at sitting.', 1]] },
+      { a: ['I\'ve kept Wrenhaven\'s candles lit for a hundred and twenty years. I thought I knew every sound the castle made. Then you came up the stair, and now I listen for a new one.'] },
+      { a: ['My sister Ithil says I fuss. She\'s right. I intend to fuss over you for a very long time.'], ask: [['Fuss away', 'Then drink some water, sit up straight, and let me fix your collar. There. Fussed.', 2], ['I can look after myself', 'I know you can. That\'s what makes it a pleasure and not a duty.', 2]] },
+      { a: ['Do you know what I like best about this room? Everything folds away. The bed, the desk, the table. Nothing in here insists on itself. It makes space for whoever comes in.', 'I should like to be like that for you.'] },
+      { a: ['Tell me one good thing from outside the tower. Small is fine. A dog you passed. A kind word. Something you ate.'], ask: [['I talked to someone today', 'You did? Oh, well done. Truly. Who was it? No, tell me later, in bed, I want to hear it slowly.', 4], ['I went outside', 'Even in this weather? Brave. The world\'s better for having you walking about in it.', 3], ['Nothing comes to mind', 'Then tomorrow we\'ll go looking for one. One good thing. I\'ll ask again, I warn you.', 2]] },
+      { a: ['I was reading about a knight who crosses a whole kingdom for one kiss. Ridiculous. It\'s only twelve steps from the trapdoor to my stool.'] },
+      { a: ['When I\'m flustered my ears go pink before my cheeks do. I\'m telling you so that you can use it. I shouldn\'t, but I am.'] },
+      { a: ['Juniper says the leaves told her you\'d stay. I don\'t hold with tea leaves. I asked her to check twice.'] },
+      { a: ['I worry when you skip meals and I worry when you skip sleep. Mostly I worry quietly. Tonight I\'m worrying out loud: are you looking after yourself?'], ask: [['Trying to', 'Trying is the whole of it. I\'m proud of you, for what an old elf\'s pride is worth.', 3], ['Not really', 'Thank you for telling me straight. One thing, then. One small kind thing for yourself tomorrow. And if it\'s heavier than that, tell someone out there who can sit beside you in daylight. I\'ll be here in the evening.', 4]] },
+      { a: ['You\'ve a way of standing in doorways as if you\'re not sure you\'re allowed in. You are. Here, always.'] },
+      { a: ['I practise little spells when nobody\'s looking. Yesterday I made your pillow smell of rain on warm stone. You\'re welcome.'] },
+      { a: ['People think elves don\'t get lonely. We just have longer to practise hiding it. I don\'t hide it from you.'] }],
+    flirt: [['Is that a new dress, or do you just look like that?', 'I have worn this nightdress every evening for a week, and you know it. ...Say it again, though.'], ['I think you\'re the prettiest thing in this tower.', 'Prettier than the star ceiling? Careful. It can hear you. ...Thank you, {pet}.'],
+      ['You\'re blushing.', 'I am not. It\'s the stove. Elves reflect firelight. Everyone knows this.'], ['Were you waiting up for me?', 'I was reading. Near the trapdoor. Facing it. For hours. Coincidence.'], ['Come here.', 'You come here. ...Oh, very well. I\'m coming. Don\'t look so pleased.'],
+      ['I can\'t stop looking at you.', 'Then don\'t stop. I\'ve been looked at by portraits for a century. I much prefer you.'], ['What would you do if I kissed you?', 'Kiss you back, I should think. Then scold you for taking so long to ask.'], ['You\'re so tall.', 'Six foot of maid, and all of it yours to fetch things from high shelves. And to rest your head on.'],
+      ['Read to me in that voice.', 'This voice? The low one? You\'ll never hear the end of the chapter, you know. You\'ll be asleep on my shoulder by page two.'], ['I missed you.', 'You were gone a day. ...I missed you by the first hour. Don\'t tell Juniper I said so.'],
+      ['Your lips look soft.', 'They\'re there to be found out about, {pet}. I\'m only saying.'], ['You make this place feel like home.', 'Oh. ...Give me a moment. You can\'t just say things like that to a person holding a book.']],
+    hugBefore: ['Come here, then. All the way.', 'Arms. Yes. That\'s what they\'re for.', 'You needn\'t ask. But I love that you do.'], hug: ['There. I have you. I have you.', 'You fit here. I checked.', 'Breathe out, {pet}. I\'m not letting go first.', 'Mm. Stay as long as you like. I\'ve nowhere to be for a century.'],
+    kissFirst: ['A hundred and twenty years in this castle, and I find I\'m nervous. Come closer, {pet}. Slowly.'], kissFirstAfter: ['Oh. ...Oh, I see. That\'s what all the books were on about.', 'Well. I shall be thinking about that for the next decade.'],
+    kissBefore: ['Again? Good.', 'Come here, you.', 'You have that look. I like that look.', 'Mind my book. No... never mind the book.', 'Tilt your chin up. There.'], kissAfter: ['Mm. You taste of rain.', 'My ears are on fire. Worth it.', 'I\'d say you\'re getting better at that, but you were never bad.', 'Now how am I meant to go back to reading?', 'Thank you, {pet}. That\'s mine now. I\'m keeping it.'],
+    kissAside: ['Don\'t mind me. I\'ll be over here, not jealous in the least. ...My turn after.'], pat: ['Oh. That\'s... yes. A little to the left.', 'Nobody has patted my head in ninety years. Don\'t stop.', 'I am a dignified elf of two hundred and forty-three. ...Keep going.', 'Mm. My ears like that too. Gently.'],
+    danceBefore: ['A dance? I know every step from three centuries. For you, I\'ll pretend I don\'t, so you can lead.'], dance: ['One, two, three. See? Your feet know.', 'You may look at me instead of your feet, {pet}.', 'I could do this until the candles gutter.'], danceAfter: ['Thank you for the dance. I\'m keeping the next one too.'],
+    danceWatch: ['Look at the two of you. Mind the tea table!'], followYes: ['Stay close? I was going to anyway. Now I have permission.'], followNo: ['Back to my window, then. Call me and I\'ll come.'],
+    bye: ['Go on, then. I\'ll be here.', 'Mm. Come back and bother me soon.'], bed: ['There. Now I\'m tucked in, and you\'re tucked in, and the rain can do as it likes.', 'Listen to the rain on the roof. We\'ll be asleep in a minute.', 'Oh, that\'s warm. You\'ve been hoarding the warmth, haven\'t you.', 'Five more minutes. You\'re too comfortable.',
+      'Stay? I\'ll stay. Just until you\'re asleep. Probably.', 'Hush now. Nothing wants you until morning.', 'You\'re warm as a bread oven. I\'m keeping you.', 'Close your eyes, dear. I\'ll mind the candle.', 'Your heart\'s slowing down. Good. I can feel it under my hand.', 'I like this. My hand, your chest, the rain. That\'s the whole world tonight.', 'Up and down, slow as the tide. There you go.', 'You did enough today, {pet}. Whatever you did, it was enough.'],
+    bedKiss: ['Goodnight kiss. I\'m owed one a night, it\'s in my contract.', 'Sorry. You were just there, and I couldn\'t not.', 'Mm. Now sleep.'], tuck: ['Up to your chin. There. Nobody tucks like a maid of a hundred and twenty years.', 'Lamps down. Eyes down. I\'ll hum.'],
+    morning: ['Good morning, {pet}. You slept right through. I watched the light come up on your face.', 'Morning. You hogged the quilt. I let you.'], chest: ['Like this? Up... and down. I can do this all night.'], tummy: ['Round and round. My mother did this for me when the storms came in.'], rest: ['Just my hand, then. Right over your heart. I\'ll keep it there.'] },
+  juniper: {
+    first: ['Oh! It\'s YOU! You\'re here, you\'re actually here!', 'There you are! The leaves said tonight and I didn\'t believe them!'],
+    back: ['You\'re back! You\'re back, you\'re back!', '{you}! I knew it! I put the kettle on a whole hour ago because I KNEW it!', 'There you are, {pet}! Get over here!'],
+    after: ['Okay. Okay. I\'m calm. I\'m a calm professional tea mage. ...I missed you.', 'You\'re cold! Stove. Now. I\'ll put the kettle on.', 'Don\'t go anywhere. I mean it. I\'m watching the trapdoor.'],
+    hello: ['Hi, {pet}. Hi. Hello. I\'m being normal.', 'You came over! Sit, sit. Well, kneel. There\'s cushions.', 'Mm? Want something? Tea? A fortune? Me?', 'Careful, the kettle\'s hot. So am I. That was a joke. Mostly.'],
+    stare: ['What? Have I got ash on my nose? ...Oh. You\'re just looking. Okay. Look, then.', 'Stop it, I\'ll spill the tea.', 'You\'re doing the eyes. I\'m not strong enough for the eyes.'],
+    idle: ['Psst. {you}. Come sit by the stove with me.', 'I read your leaves this morning. I\'m not telling. Okay, I\'ll tell a little: it was good.', 'This kettle sings in C when it\'s happy. It\'s been in C all evening.', 'Elenwë\'s been on the same page for an hour. She keeps looking at you over the top.',
+      'Did you drink any water today? Tea counts. I\'ve decided tea counts.', 'Hey. You okay over there? You went somewhere in your head. Come back, it\'s nice here.', 'I love when it rains. Nobody can make us go anywhere.', 'If you\'re cold I know a trick. It\'s me. I\'m the trick. I\'m very warm.'],
+    candle: ['Ooh, pretty. Do another!', 'Nice. I\'d have used my finger, but matches are good too.'], stove: ['YES. Fire. Come on, sit, sit, sit!', 'Ohh, that\'s better. My hands were getting sad.'],
+    sky: ['Stars! Hello, stars! They know me.', 'Open sky. Make a wish. I already did mine.'], skyShut: ['Bye, stars.'], shut: ['Cozy mode. I approve.'], shutOpen: ['Hello, sea!'],
+    storm: ['Storm! Okay. I\'m fine. I love storms. From very close to you.', 'Ooh, it\'s properly coming down now.'], thunder: ['EEP. ...That was the kettle. That noise was the kettle.', 'Nope. Nope. Coming over there.'],
+    dawn: ['Morning! We made it to morning!'], gold: ['Golden hour! Everything looks like honey. You look like honey.'], night: ['Night time. Best time. Kettle time.'],
+    letter: ['Who\'s M.? Are they nice? Do they like tea? Write that I say hi!'], journal: ['Am I in there? Am I? Don\'t tell me. Tell me.'],
+    tea: ['Tea table! My moment! Everybody kneel!'], bed: ['Bed\'s out. I call the left side. I always call the left side.'], lamps: ['Mood lighting! Ooh.'], trap: ['Careful by the hole, {pet}. I like you un-fallen.'],
+    chat: [
+      { a: ['So? Day report. Give me the leaves version: one word.'], ask: [['Good', 'GOOD! Good is my favourite. Tell me all of it later, I want the long version with voices.', 2], ['Long', 'Ugh. Long days. Okay: you\'re done. Tea, quilt, us. That\'s the whole plan.', 2],
+        ['Lonely', 'Hey. Hey. Come here. I get that one too, even with a whole castle. You\'ve got me and Elenwë tonight. And tomorrow, find one person and say one thing to them? Even just "nice weather" in the rain. Then come tell me. I\'ll be so proud I\'ll be unbearable.', 4], ['Pass', 'Pass accepted. We can just listen to the kettle.', 1]] },
+      { a: ['I\'m a tea mage. It\'s a real thing. I can tell what kind of day you had from how you hold a cup.', 'You hold yours like someone might take it away. Nobody\'s taking it, {pet}. It\'s yours.'] },
+      { a: ['I keep the stove because I\'m always cold. Then I met you, and now I mostly keep it for the excuse to sit near it with you.'] },
+      { a: ['Want to know a secret? When the tea table comes up through the rug, I still clap. Every single time.'] },
+      { a: ['What\'s one thing you did today that wasn\'t for anybody else? Just for you.'], ask: [['I rested', 'Resting is doing something! Resting is my best spell.', 3], ['I made something', 'You MADE something? Show me sometime. I\'ll put it on the shelf with the good cups.', 3], ['Nothing, really', 'Then tomorrow you owe yourself one thing. Tiny. A good snack counts. I\'ll check.', 2]] },
+      { a: ['Elenwë acts all calm, but when your foot hits the bottom stair her ears go straight up. Like a cat. Don\'t tell her I told you.'] },
+      { a: ['I grew up in a tea shop with eleven cousins. I\'ve never had a quiet room before this one. I didn\'t know I\'d like it. I like it with you in it.'] },
+      { a: ['The leaves don\'t really tell the future. They tell you what you\'re hoping for. Yours keep making the same shape.', 'I\'m not saying what shape. It\'s a heart. I said it.'] },
+      { a: ['Do you have people out there? Outside the tower? I want you to have people. I\'m not sharing the left side of the bed, but I\'ll share you with nice people.'], ask: [['A few', 'Good! Keep them. Water them. People are like mint, they come back if you check on them.', 3], ['Not really', 'Okay. Then that\'s a thing we work on, slowly, like a long steep. One hello at a time. And you\'ve got us in the evenings, no matter what.', 4]] },
+      { a: ['I can do a trick with steam. Watch the kettle sometime when it\'s boiling. If you see a little wren in it, that\'s me showing off.'] },
+      { a: ['You know what I like about you? You\'re gentle with things. You lit that candle like it might be shy.'] }],
+    flirt: [['Is it warm in here or is it you?', 'It\'s me! I\'m literally sitting by a stove! ...Oh, you meant it the flirty way. Say it again, I wasn\'t ready.'], ['You\'re cute when you concentrate.', 'I\'m cute ALL the time. But thank you for noticing the concentrating one, it\'s my best.'],
+      ['Read my fortune.', 'Mm, let me see your hand. Ooh. Says here a short tea mage is about to hold it for no reason.'], ['I like your laugh.', 'Stop, now I can\'t do it normally. Ha. Ha ha. See? You broke it.'], ['Come sit closer.', 'Any closer and I\'m in your lap. ...Is that an offer?'],
+      ['You\'ve got something on your cheek.', 'Where? Here? ...There\'s nothing there, is there. You just wanted to touch my face. Go on, then.'], ['What do the leaves say about us?', 'They say "obviously". Just that. In big leafy letters.'], ['You\'re my favourite.', 'Don\'t let Elenwë hear! ...Say it louder.'],
+      ['I\'d cross a storm for your tea.', 'Just the tea? Rude. Correct, but rude.'], ['Can I keep you?', 'I come with a kettle and a lot of opinions. No returns.'], ['Your lips look sweet.', 'It\'s the honey. I put honey in everything. Want to check?'], ['I thought about you all day.', 'ALL day? Even at lunch? Okay, I\'m going to need a minute. And a hug. Mostly the hug.']],
+    hugBefore: ['Hug! Incoming!', 'Yes. Yes yes yes. Arms.', 'I thought you\'d never ask. I was about to just do it.'], hug: ['Mmmf. You\'re so warm. Don\'t move.', 'I\'m not letting go. This is my life now.', 'You smell like rain and matches. It\'s my favourite.', 'Squeeze. Harder. I won\'t break, I\'m sturdy.'],
+    kissFirst: ['Wait, really? Okay. Okay! I\'ve practised on a teacup. Don\'t laugh. Come here.'], kissFirstAfter: ['...Oh. Okay. The leaves did NOT cover that. Again sometime? Soon? Now?', 'I forgot the whole alphabet for a second there.'],
+    kissBefore: ['C\'mere.', 'I have to go up on my toes, hold on.', 'Quick, before the kettle boils.', 'You have to lean down. I\'m travel-sized.', 'Yes please.'], kissAfter: ['Hee. Honey?', 'My knees went. Hold me up.', 'One more. For luck. Okay, later, but I\'m owed one.', 'I\'m going to think about that every time I pour tea.', 'You\'re really good at that. Who taught you? No, don\'t tell me.'],
+    kissAside: ['OOOOH. I saw that! I saw! Me next, me next!'], pat: ['Hehe. Pat pat. I\'m a good tea mage.', 'Ohh, that\'s nice. My whole brain just went quiet.', 'Again. Again. I\'ll make you tea forever.', 'You found the spot. That\'s the spot.'],
+    danceBefore: ['Dance?! I only know one and it\'s mostly spinning. Let\'s go!'], dance: ['I\'m dancing! We\'re dancing! Don\'t let go!', 'Spin me at the end. Promise?', 'One two three, one two three. I\'m counting out loud, sorry.'], danceAfter: ['Again tomorrow! I\'ll practise!'],
+    danceWatch: ['Go on, Elenwë! Dip! Dip!'], followYes: ['I get to follow you around? Best job.'], followNo: ['Back to my kettle. Yell if you need me. Or whisper. I\'ll hear.'],
+    bye: ['Okay! Don\'t go far!', 'Come back soon or I\'ll come find you.'], bed: ['Your leaves said a quiet night. I may have helped them say it.', 'Breathe in for four. Out like you\'re cooling a cup.', 'You\'re steeping nicely. Two more minutes.', 'I read it in the cup this morning: rain, a quilt, and you.', 'Shh. Let the kettle do the worrying. That\'s its job.',
+      'Don\'t tell Elenwë, but you\'re my favourite part of the day.', 'Mm. Stay just like this.', 'I can feel you breathing. It\'s my new favourite sound, after the kettle. Okay, before the kettle.', 'My hand\'s going up and down like a little boat. You\'re the sea.', 'You\'re safe. That\'s the fortune. That\'s the whole fortune.', 'Tomorrow can wait outside in the rain.'],
+    bedKiss: ['Mwah. Sorry. Not sorry.', 'Goodnight kiss! I only do one. ...Per hour.', 'Shh, you didn\'t see anything. Sleep.'], tuck: ['Tucking! Left side, done. Corners, done. You\'re a parcel.', 'Mm-hm-hmm. I only know the one lullaby. It\'s a good one.'],
+    morning: ['Morning, {pet}! You snore a tiny bit. It\'s cute. Tea?', 'You\'re awake! I\'ve been awake for ages. I watched you. That\'s normal.'], chest: ['Up and down, up and down. Like smoothing a tablecloth. A very nice tablecloth.'], tummy: ['Slow circles. That\'s how you settle a pot, and a person.'], rest: ['Okay. Just holding. I\'m good at just holding.'] },
+  banter: [[['juniper', 'Elenwë. Elenwë. You\'re staring at them again.'], ['elenwe', 'I\'m reading.'], ['juniper', 'Your book\'s upside down.']],
+    [['elenwe', 'Juniper, the kettle has boiled three times.'], ['juniper', 'I like the sound! And {you} likes the sound. Right?']],
+    [['juniper', 'I call the left side tonight.'], ['elenwe', 'You call it every night.'], ['juniper', 'And every night I\'m right!']],
+    [['elenwe', 'We should let them rest, Juniper.'], ['juniper', 'I AM letting them rest. I\'m resting AT them.']],
+    [['juniper', 'Do you think they know how glad we are?'], ['elenwe', 'We could tell them.'], ['juniper', 'We\'re GLAD, {you}!'], ['elenwe', 'Very glad, {pet}.']]] };
+
+// --- sound: small voices, a music box, a kiss
+const actx = () => A.ctx || (AMB && AMB.started && AMB.ctx) || null;
+function blip(g) { const c = actx(); if (!c || !S.sound) return; const o = c.createOscillator(), gn = c.createGain(), f = (g.name === 'elenwe' ? 294 : 392) * Math.pow(2, ((Math.random() * 6) | 0) / 12), t0 = c.currentTime;
+  o.type = 'triangle'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * .9, t0 + .09); gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.03, t0 + .012); gn.gain.exponentialRampToValueAtTime(.0004, t0 + .11);
+  o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + .13); }
+function note(f, at, dur, vol) { const c = actx(); if (!c || !S.sound) return; const t0 = c.currentTime + at, gn = c.createGain(); gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(vol, t0 + .008); gn.gain.exponentialRampToValueAtTime(.0003, t0 + dur); gn.connect(c.destination);
+  for (const [m, a] of [[1, 1], [2, .28], [3.01, .1]]) { const o = c.createOscillator(), g2 = c.createGain(); o.type = 'sine'; o.frequency.value = f * m; g2.gain.value = a; o.connect(g2); g2.connect(gn); o.start(t0); o.stop(t0 + dur + .05); } }
+const HZ = n => 440 * Math.pow(2, (n - 69) / 12);
+// a small waltz for a music box, written for this room; played an octave down and slower it is the lullaby
+const WALTZ = [76, 79, 84, 83, 79, 76, 77, 81, 84, 83, 0, 79, 76, 79, 84, 86, 84, 81, 79, 76, 74, 72, 0, 0, 74, 77, 81, 79, 76, 72, 74, 77, 83, 84, 0, 79, 81, 84, 88, 86, 83, 79, 77, 74, 71, 72, 0, 0], BASS = [48, 43, 41, 43, 48, 41, 43, 48, 41, 48, 43, 48, 41, 43, 43, 48];
+function music(kind) { const lull = kind === 'lullaby', beat = lull ? .64 : .47, vol = lull ? .045 : .07; WALTZ.forEach((n, i) => { if (n) note(HZ(n - (lull ? 12 : 0)), i * beat, 1.7, vol); if (i % 3 === 0) note(HZ(BASS[i / 3] + 12), i * beat, 2.3, vol * .55); }); return WALTZ.length * beat; }
+function smooch() { const c = actx(); if (!c || !S.sound) return; const t0 = c.currentTime, o = c.createOscillator(), gn = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(700, t0); o.frequency.exponentialRampToValueAtTime(1500, t0 + .05); o.frequency.exponentialRampToValueAtTime(380, t0 + .12);
+  gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.04, t0 + .02); gn.gain.exponentialRampToValueAtTime(.0004, t0 + .16); o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + .2); }
+function thump() { const c = actx(); if (!c || !S.sound) return; for (const d of [0, .22]) { const t0 = c.currentTime + d, o = c.createOscillator(), gn = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + .16);
+  gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(d ? .16 : .22, t0 + .015); gn.gain.exponentialRampToValueAtTime(.0005, t0 + .24); o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + .3); } }
+
+// --- speech, choices, hearts
+const sayEl = $('say'), NAMES = { elenwe: 'Elenwë', juniper: 'Juniper' };
+function line(g, text, o) { o = o || {}; text = fill(g, text); return new Promise(res => { if (CO.talk) { const k = CO.talk; CO.talk = null; k.g.face.to.talk = 0; k.res(); }
+  CO.talk = { g, text, n: -1, t: 0, hold: o.hold !== undefined ? o.hold : 1.25 + text.length * .04, res, soft: !!o.soft, scene: CO.busy }; g.attend = Math.max(g.attend, 5); const k = CO.talk, sp = speak(g, text, o); if (sp && sp.then) { const h = k.hold; k.hold = 45; k.voiced = true; sp.then(() => { k.hold = .35; k.t = Math.max(k.t, k.text.length / 36); }, () => { k.hold = h; k.voiced = false; }); } }); }
+function you(text) { const el = $('yousay'); el.textContent = text; el.classList.add('on'); CO.you = 1.1 + text.length * .035; return wait(Math.min(2.4, .7 + text.length * .03)); }
+let speak = () => null;      // a real voice, where the page is allowed one
+function choose(title, opts) { return new Promise(res => { const L = $('menuL'); L.innerHTML = ''; $('menuT').textContent = title || ''; $('menuT').hidden = !title;
+  const m = { opts, i: 0, done: v => { if (CO.menu !== m) return; CO.menu = null; $('menu').hidden = true; res(v); }, hi: i => { m.i = i; [...L.children].forEach((li, k) => li.classList.toggle('hi', k === i)); } };
+  opts.forEach((o, i) => { const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('b'); b.type = 'button'; k.textContent = String((i + 1) % 10); b.appendChild(k); b.appendChild(document.createTextNode(o[0])); b.addEventListener('click', () => m.done(o[1])); b.addEventListener('mouseenter', () => m.hi(i)); li.appendChild(b); L.appendChild(li); });
+  CO.menu = m; m.hi(0); $('menu').hidden = false; }); }
+const hurry = () => { const k = CO.talk; if (!k) return; if (k.n < k.text.length) k.t = k.text.length / 36; else k.hold = 0; };      // E, while she is speaking, moves things along
+function typed(ph) { return new Promise(res => { const f = $('talk'), inp = $('talkIn'); f.hidden = false; inp.value = ''; inp.placeholder = ph; if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => inp.focus(), 30);
+  CO.ask = v => { CO.ask = null; f.hidden = true; inp.blur(); res(v); }; }); }
+$('talk').addEventListener('submit', e => { e.preventDefault(); if (CO.ask) CO.ask($('talkIn').value.trim() || null); });
+for (const ev of ['keydown', 'keyup']) $('talkIn').addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape' && CO.ask) CO.ask(null); });
+function hud() { const h = n => { const l = lvl(n); return '<span>' + NAMES[n] + '</span>' + '♥'.repeat(l) + '<i>' + '♥'.repeat(5 - l) + '</i>'; }; $('hearts').innerHTML = h('elenwe') + '<br>' + h('juniper'); }
+function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = clamp(m.love + n, 0, 100); remember(); hud(); g.face.to.blush = Math.min(1, g.face.to.blush + .4); g.glad = 1;
+  const h = document.createElement('div'); h.className = 'heart'; h.textContent = '♥'; const p = g.eyes().project(camera); h.style.left = clamp((p.x * .5 + .5) * innerWidth, 30, innerWidth - 30) + 'px'; h.style.top = clamp((-p.y * .5 + .5) * innerHeight - 60, 30, innerHeight - 60) + 'px';
+  document.body.appendChild(h); setTimeout(() => h.remove(), 1700); if (lvl(g.name) > l0) { $('hearts').classList.add('up'); setTimeout(() => $('hearts').classList.remove('up'), 1600); } }
+
+// --- getting about the room
+function blocks(g, G) { const L = [[pos.x, pos.z, .36]]; for (const o of FOLK) if (o !== g && o.state !== 'lie') L.push([o.root.position.x, o.root.position.z, .34]);
+  if (PART.tea.t > .1) { const p = W3(TEA.x, 0, TEA.z); L.push([p.x, p.z, .5]); } if (PART.trap.t > .1) { const p = W3(TRAP.x, 0, TRAP.z); L.push([p.x, p.z, .44]); }
+  L.push([ELW.x, ELW.z, .22]); { const p = W3(-1.67, 0, .1); L.push([p.x, p.z, .46]); }
+  return L.filter(b => Math.hypot(b[0] - G.x, b[1] - G.z) > b[2] + .3); }
+function onFloor(x, z, R) { const dx = x - CX, dz = z - CZ, d = Math.hypot(dx, dz), lim = RAD - (R || .42); if (d > lim) { x = CX + dx / d * lim; z = CZ + dz / d * lim; }
+  if (PART.bed.t > .05) { const edge = BED.x1 + bedRig.position.x + .32; if (z > BED.z0 - .25 && z < BED.z1 + .25 && x < edge) x = edge; } return { x, z }; }
+function spotNearYou(dist, side) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw); let x = pos.x + fx * dist + rx * (side || 0), z = pos.z + fz * dist + rz * (side || 0); const s = onFloor(x, z);
+  if (Math.hypot(s.x - x, s.z - z) > .12) { const cx = CX + .5 - pos.x, cz = CZ - pos.z, cd = Math.hypot(cx, cz) || 1, ux = cx / cd, uz = cz / cd; return onFloor(pos.x + ux * dist - uz * (side || 0), pos.z + uz * dist + ux * (side || 0)); }      // no room that way: she stands toward the middle of the room, and you turn to her
+  return s; }
+const faceYou = p => Math.atan2(p.x - pos.x, p.z - pos.z);
+async function goTo(g, x, z, o) { o = o || {}; const M_ = g.mind, tk = ++M_.tk; g.free = true; g.hands = null; M_.face = false; M_.turn = undefined; const p0 = g.root.position;
+  if (g.state !== 'stand') { const cx = CX - p0.x, cz = CZ - p0.z, cd = Math.hypot(cx, cz) || 1, k = g.state === 'desk' ? .36 : g.state === 'hold' ? 0 : .14; g.setState('stand', { x: p0.x + cx / cd * k, z: p0.z + cz / cd * k, yaw: g.yaw }, g.state === 'hold' ? .4 : .75); await wait(g.blDur + .03); if (M_.tk !== tk) return false; }
+  g.run = !!o.run; g.moving = true; await new Promise(res => { M_.goal = { x, z }; M_.t = 0; M_.res = res; }); if (M_.tk !== tk) return false; g.moving = false; g.run = false;
+  if (o.pose) { g.setState(o.pose, { x, z, yaw: o.yaw === undefined ? g.yaw : o.yaw, y: o.y }, o.dur || .7); await wait((o.dur || .7) + .03); } else if (o.yaw !== undefined) { M_.turn = o.yaw; await wait(.4); }
+  return M_.tk === tk; }
+async function come(g, dist, side, o) { const s = spotNearYou(dist, side); const ok = await goTo(g, s.x, s.z, Object.assign({ yaw: faceYou(s) }, o)); g.mind.face = true; g.attend = 40; return ok; }
+async function goHome(g) { const M_ = g.mind; M_.linger = 0; CO.follow[g.name] = false; g.eye = null;
+  if (g.name === 'elenwe') { const sp = g.spot('desk').pos, cx = CX - sp.x, cz = CZ - sp.z, cd = Math.hypot(cx, cz); if (!(await goTo(g, sp.x + cx / cd * .36, sp.z + cz / cd * .36))) return; const tk = M_.tk; g.setState('desk', null, .85); await wait(.9); if (M_.tk === tk) g.free = false; }
+  else { const c = herCushion.position, p = W3(c.x, 0, c.z); if (!(await goTo(g, p.x + .12, p.z))) return; const tk = M_.tk; g.setState(PART.tea.on ? 'tea' : 'stove', null, .75); await wait(.8); if (M_.tk === tk) g.free = false; } }
+function steer(g, dt) { const M_ = g.mind;
+  if (M_.goal && g.bl >= 1 && g.state === 'stand') { const p = g.st.pos, G = M_.goal, dx = G.x - p.x, dz = G.z - p.z, d = Math.hypot(dx, dz); M_.t += dt;
+    if (d < .05 || M_.t > 9) { p.x = G.x; p.z = G.z; M_.goal = null; const r = M_.res; M_.res = null; if (r) r(); return; }
+    let vx = dx / d, vz = dz / d;
+    for (const [ox, oz, r] of blocks(g, G)) { const ex = p.x - ox, ez = p.z - oz, ed = Math.hypot(ex, ez) || .001, R = r + .26; if (ed > R + .4 || ex * vx + ez * vz > 0) continue;
+      const k = clamp((R + .4 - ed) / .4, 0, 1) * clamp(d / .5 - .2, 0, 1); let tx = -ez / ed, tz = ex / ed; if (tx * vx + tz * vz < 0) { tx = -tx; tz = -tz; } vx = lerp(vx, tx, k * .9); vz = lerp(vz, tz, k * .9); if (ed < R && d > .5) { vx += ex / ed * (R - ed) * 6; vz += ez / ed * (R - ed) * 6; } }
+    const vl = Math.hypot(vx, vz) || 1, sp = (g.run ? 2.5 : .95) * dt * Math.min(1, d / .22 + .25); const s = onFloor(p.x + vx / vl * sp, p.z + vz / vl * sp, .34); p.x = s.x; p.z = s.z;
+    g.yaw = angTo(g.yaw, Math.atan2(-vx, -vz), 9, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw); g.step += sp * (g.run ? 3.6 : 5.4); }
+  else if (g.free && g.bl >= 1 && (g.state === 'stand' || g.state === 'hold') && (M_.face || M_.turn !== undefined)) { const to = M_.face ? faceYou(g.st.pos) : M_.turn; g.yaw = angTo(g.yaw, to, 6, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw);
+    if (!M_.face && Math.abs(Math.atan2(Math.sin(to - g.yaw), Math.cos(to - g.yaw))) < .02) M_.turn = undefined; } }
+// her hands on your shoulders (or round you, with `back`)
+const shoulders = (g, back, drop) => t => { const rx = Math.cos(yaw), rz = -Math.sin(yaw), fx = -Math.sin(yaw), fz = -Math.cos(yaw), b = back || 0, y = camera.position.y - .2 - (drop || 0) + Math.sin(t * 1.1) * .004, c = camera.position;
+  const pa = V(c.x + rx * .2 - fx * b, y, c.z + rz * .2 - fz * b), pb = V(c.x - rx * .2 - fx * b, y, c.z - rz * .2 - fz * b), lx = -Math.cos(g.yaw), lz = Math.sin(g.yaw), aL = (pa.x - g.st.pos.x) * lx + (pa.z - g.st.pos.z) * lz > 0;
+  return { L: aL ? pa : pb, R: aL ? pb : pa, pole: V(0, -1, 0) }; };
+
+// --- scenes
+async function moment(fn) { if (CO.busy) return; CO.busy = true; try { await fn(); } catch (e) { console.warn(e); }
+  CO.cam = null; CO.glowT = 0; CO.lidsT = 0; CO.rollT = 0; CO.dance = null; for (const g of FOLK) { g.hands = null; g.tiltT = g.nodT = g.tipT = g.riseT = 0; g.eye = null; const f = g.face.to; f.kiss = f.shut = f.wink = f.pout = f.wide = 0; }
+  if (S.mode === 'walk') collide(pos); CO.busy = false; CO.idle = Math.max(CO.idle, rr(20, 34)); }
+const stepBack = async g => { const s = spotNearYou(.62, 0); g.hands = null; g.setState('stand', { x: s.x, z: s.z, yaw: faceYou(s) }, .55); await wait(.6); g.mind.face = true; g.mind.linger = 9; };
+async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM.visits > 0; MEM.visits++; MEM.last = Date.now(); remember(); CO.greeted = true;
+  await wait(1.3); E.attend = J.attend = 60; E.face.to.wide = J.face.to.wide = 1; E.glad = J.glad = 1; line(J, pick(back ? SAY.juniper.back : SAY.juniper.first, 'jg')); await wait(.6); E.face.to.wide = J.face.to.wide = 0;
+  const a = spotNearYou(.4, -.2), b = spotNearYou(.4, .2); CO.cam = { look: () => J.eyes().lerp(E.eyes(), .5), k: 2.2 };
+  await Promise.all([goTo(J, b.x, b.z, { run: true, pose: 'hold', yaw: faceYou(b), dur: .4 }), wait(.3).then(() => goTo(E, a.x, a.z, { run: true, pose: 'hold', yaw: faceYou(a), dur: .4 }))]);
+  E.hands = shoulders(E, .12); J.hands = shoulders(J, .1, .12); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16; J.tiltT = .2; J.tipT = .05; CO.glowT = .5; thump();
+  await line(E, pick(back ? SAY.elenwe.back : SAY.elenwe.first, 'eg'), { soft: true }); fond(E, 2); fond(J, 2); await wait(.9); CO.glowT = 0; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = J.tipT = 0;
+  const a2 = spotNearYou(.72, -.34), b2 = spotNearYou(.72, .34); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
+  await line(J, pick(SAY.juniper.after, 'ja')); await line(E, pick(SAY.elenwe.after, 'ea')); E.mind.linger = 5; J.mind.linger = 3; CO.hello.elenwec = CO.hello.juniperc = 40; }
+async function kissScene(g) { const n = g.name, m = MEM[n], first = !m.kisses, tall = g.headY > 1.5;
+  await come(g, .56, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await wait(.45); await line(g, pick(first ? SAY[n].kissFirst : SAY[n].kissBefore, n + 'kb'));
+  g.setState('hold', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .6); g.hands = shoulders(g); g.face.to.blush = 1; await wait(.7);
+  g.tiltT = tall ? .15 : -.17; g.tipT = tall ? 0 : .07; g.nodT = tall ? -.12 : .14;
+  CO.cam = { pos: () => { const mt = g.mouth(), d = V(pos.x - mt.x, 0, pos.z - mt.z).normalize(); return V(mt.x + d.x * .15, mt.y + .04, mt.z + d.z * .15); }, look: () => g.mouth().add(V(0, .028, 0)), k: 1.5 };
+  await wait(.85); g.face.to.shut = 1; g.face.to.kiss = .8; CO.lidsT = .82; CO.glowT = 1; CO.rollT = -g.tiltT * .5; await wait(1.15); smooch(); thump(); m.kisses++; fond(g, first ? 8 : 4); await wait(1.9);
+  CO.lidsT = 0; CO.glowT = .25; g.face.to.kiss = 0; CO.rollT = 0; const s = V(pos.x, 0, pos.z), hp = g.st.pos, bk = V(s.x - hp.x, 0, s.z - hp.z).normalize(), out = V(hp.x + bk.x * .55, 1.62, hp.z + bk.z * .55);
+  CO.cam = { pos: out, look: () => g.eyes(), k: 1.8 }; await wait(.7); g.face.to.shut = 0; g.tiltT = g.tipT = g.nodT = 0; await wait(.5);
+  await line(g, pick(first ? SAY[n].kissFirstAfter : SAY[n].kissAfter, n + 'ka')); g.hands = null; g.setState('stand', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .5); CO.glowT = 0; await wait(.45);
+  const o = other(g); if (o && o.state !== 'lie' && Math.random() < .6) { o.attend = 8; o.face.to.wide = .8; await line(o, pick(SAY[o.name].kissAside, o.name + 'as')); o.face.to.wide = 0; } g.mind.face = true; g.mind.linger = 10; }
+async function hugScene(g) { const n = g.name, sg = n === 'elenwe' ? -1 : 1; await come(g, .52, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await line(g, pick(SAY[n].hugBefore, n + 'hb'));
+  const s = spotNearYou(.31, sg * .07); g.setState('hold', { x: s.x, z: s.z, yaw: faceYou(s) }, .6); g.hands = shoulders(g, .14, n === 'juniper' ? .1 : 0); g.face.to.shut = 1; g.glad = 1; g.face.to.blush = .8; g.tiltT = sg * .2;
+  CO.cam = { look: () => g.eyes().add(V(0, -.1, 0)), k: 2 }; CO.glowT = .55; CO.lidsT = .3; thump(); await wait(1.1); await line(g, pick(SAY[n].hug, n + 'h'), { soft: true }); fond(g, 3); thump(); await wait(1.8);
+  CO.glowT = 0; CO.lidsT = 0; g.face.to.shut = 0; g.tiltT = 0; await stepBack(g); }
+async function patScene(g) { const n = g.name; await come(g, .6, 0); CO.cam = { look: () => g.eyes().add(V(0, .05, 0)), k: 3 }; await wait(.4); g.nodT = -.22; g.face.to.shut = 1; g.glad = 1; g.face.to.blush = .6;
+  for (let i = 0; i < 3; i++) { g.ruffle = 1; g.tipT = -.012; sfx.cloth(); await wait(.45); g.tipT = 0; await wait(.4); } await line(g, pick(SAY[n].pat, n + 'p')); fond(g, 2); g.nodT = 0; g.face.to.shut = 0; g.mind.linger = 9; }
+async function danceScene(g) { const n = g.name, o = other(g); await come(g, .58, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await line(g, pick(SAY[n].danceBefore, n + 'db'));
+  g.setState('hold', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .5); g.hands = shoulders(g); await wait(.55); g.mind.face = false;
+  let C = onFloor((pos.x + g.st.pos.x) / 2, (pos.z + g.st.pos.z) / 2, .8); if (PART.tea.t > .1) { const tp = W3(TEA.x, 0, TEA.z), dx = C.x - tp.x, dz = C.z - tp.z, d = Math.hypot(dx, dz) || 1; if (d < .95) C = onFloor(tp.x + dx / d * .95, tp.z + dz / d * .95, .8); }
+  const dur = music('waltz'); CO.dance = { g, C, th: Math.atan2(pos.x - C.x, pos.z - C.z), R: .29, spin: 0 }; CO.cam = { pos: () => { const D = CO.dance; return V(C.x + Math.sin(D.th) * D.R, 1.62 + Math.sin(S.t * 4.2) * .012, C.z + Math.cos(D.th) * D.R); }, look: () => g.eyes(), k: 7 }; g.face.to.blush = .6;
+  await wait(dur * .28); await line(g, pick(SAY[n].dance, n + 'd')); if (o && o.state !== 'lie') { await wait(dur * .1); o.attend = 10; line(o, pick(SAY[o.name].danceWatch, o.name + 'dw')); } await wait(dur * .22); await line(g, pick(SAY[n].dance, n + 'd'));
+  await wait(Math.max(.5, dur * .16)); CO.dance.spin = 1; g.hands = null; g.ruffle = 1; await wait(1.4); CO.dance = null; g.yaw = faceYou(g.st.pos); g.st.rq.setFromAxisAngle(UPV, g.yaw); fond(g, 4); await line(g, pick(SAY[n].danceAfter, n + 'da')); g.setState('stand', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .4); g.mind.face = true; g.mind.linger = 8; }
+// what you typed, answered from what she knows how to say (a real answer replaces this where the page may ask for one)
+const KEYS = [[/\b(love|adore)\b/i, { elenwe: ['Oh. ...You can\'t just say that and stand there. Come here.', 'And I, you. I\'ve had a long time to learn what that word weighs. I mean it.'], juniper: ['You WHAT. Say it again. Slowly. I\'m going to faint into the kettle.', 'I love you too! There, I said it first. Second. I said it second. It still counts.'] }, 4],
+  [/\b(lonely|alone|sad|down|tired|hard day|rough)\b/i, { elenwe: ['Then stay by me a while. You don\'t have to be anything this evening. And tomorrow, let one person out there know how you are. You deserve company in daylight too.'], juniper: ['C\'mere. That\'s allowed, you know. Feeling like that. We\'ve got you tonight. And tell a real-life someone tomorrow, okay? Even a little bit. Then come tell me how it went.'] }, 3],
+  [/\b(beautiful|pretty|cute|gorgeous|lovely)\b/i, { elenwe: ['Flatterer. ...Go on.', 'My ears have gone pink. You did that on purpose.'], juniper: ['I KNOW. I mean, thank you! I mean... say more.', 'Stoppp. Don\'t stop.'] }, 2],
+  [/\b(kiss)\b/i, { elenwe: ['You only have to ask, {pet}. Press close and ask.'], juniper: ['Yes! Any time! That\'s what the kiss option is for, silly.'] }, 1],
+  [/\b(hi|hello|hey|good (evening|morning|night))\b/i, { elenwe: ['Hello, {pet}. I like the way you say it.'], juniper: ['Hi! Hi hi hi.'] }, 1],
+  [/\b(thank)/i, { elenwe: ['You never need to thank me. But I do like it.'], juniper: ['You\'re welcome! What for? Doesn\'t matter! You\'re welcome!'] }, 1],
+  [/\b(name|who are you)\b/i, { elenwe: ['Elenwë. I keep the castle, and lately I keep you.'], juniper: ['Juniper Wren! Tea mage, stove keeper, left side of the bed.'] }, 0],
+  [/\?$/, { elenwe: ['Hm. Ask me again when we\'re in bed and I\'ll give you the long answer.', 'A good question. I\'ll think on it. I have the time.'], juniper: ['Ooh. I\'d have to ask the leaves. They\'ll say yes. They always say yes about you.', 'Good question! No idea! Tea?'] }, 1]];
+const ANY = { elenwe: ['Mm. Tell me more of that.', 'I like hearing you talk. Go on.', 'Is that so? Sit with me and say the rest.'], juniper: ['Uh-huh! And then?', 'I\'m listening. I\'m a great listener. I have big ears. Not as big as Elenwë\'s.', 'Tell me everything.'] };
+let answer = async (g, text) => { for (const [re, R, love] of KEYS) if (re.test(text)) { if (love) fond(g, love); return pick(R[g.name], g.name + re.source); } return pick(ANY[g.name], g.name + 'any'); };
+async function typeTo(g) { for (let i = 0; i < 40; i++) { const t = await typed(i ? 'Go on\u2026 (Enter on an empty line, or Esc, to stop)' : 'Say something to ' + NAMES[g.name]); if (!t) return; await you(t); g.attend = 30; const r = await answer(g, t); if (r) await line(g, r, { soft: S.mode === 'bed' }); if (!VOICE.ask) return; } }
+async function talkTo(g) { const n = g.name; await moment(async () => { g.attend = 90; g.mind.linger = 30; CO.cam = { look: () => g.eyes(), k: 2.5 }; if (!CO.hello[n]) { CO.hello[n] = 1; await line(g, pick(SAY[n].hello, n + 'hi')); }
+  for (;;) { CO.cam = { look: () => g.eyes(), k: 2.5 }; const fl = CO.follow[n];
+    const c = await choose(NAMES[n], [['Talk a while', 'chat'], ['Flirt with her', 'flirt'], ['Hold her', 'hug'], ['Kiss her', 'kiss'], ['Pat her head', 'pat'], ['Dance with her', 'dance'], ['Do something together\u2026', 'more'], [fl ? 'You can go back to your ' + (n === 'elenwe' ? 'book' : 'kettle') : 'Stay close to me', 'follow'], ['Say something…', 'type'], ['That\'s all for now', null]]);
+    if (!c) { if (g.free && !CO.follow[n]) g.mind.linger = 4; break; }
+    if (c === 'chat') { const t = !CO.seen[n + 'day'] ? SAY[n].chat[0] : pick(SAY[n].chat.slice(1), n + 'chat'); CO.seen[n + 'day'] = 1; for (const a of t.a) await line(g, a);
+      if (t.ask) { const r = await choose('', t.ask.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); } } else fond(g, 1); }
+    else if (c === 'flirt') { const f = pick(SAY[n].flirt, n + 'fl'); await you(f[0]); g.face.to.blush = 1; if (Math.random() < .35) { g.face.to.wink = 1; setTimeout(() => { g.face.to.wink = 0; }, 700); } else if (Math.random() < .3) { g.face.to.pout = 1; setTimeout(() => { g.face.to.pout = 0; }, 1500); } await line(g, f[1]); fond(g, 2); }
+    else if (c === 'hug') await hugScene(g); else if (c === 'kiss') await kissScene(g); else if (c === 'pat') await patScene(g); else if (c === 'dance') await danceScene(g); else if (c === 'more') { if (await together(g) === 'bottle') break; }
+    else if (c === 'follow') { CO.follow[n] = !fl; await line(g, pick(SAY[n][fl ? 'followNo' : 'followYes'], n + 'fo')); if (fl) { goHome(g); break; } else come(g, .9, n === 'elenwe' ? -.35 : .35); }
+    else if (c === 'type') await typeTo(g); } }); }
+
+// --- in bed
+// A hand over the quilt: up and down your chest, slow and never quite the same twice; or slow circles on your tummy; or simply resting over your heart.
+function caress(g) { const sd = g.f < 0 ? 1 : -1, o = g.f > 0 ? 0 : 2.1, C = g.car || (g.car = { mode: 'chest', next: rr(18, 30), x: -2.2, z: 1.2 });
+  return t => { let x, z; const u = .5 + .3 * Math.sin(t * .43 + o) + .15 * Math.sin(t * .79 + o * 2.3) + .05 * Math.sin(t * 1.7 + o);
+    if (C.mode === 'tummy') { x = -1.98 + sd * .05 + .06 * Math.cos(t * 1.25 + o); z = 1.2 + sd * .07 + .055 * Math.sin(t * 1.25 + o); } else if (C.mode === 'rest') { x = -2.27 + sd * .07 + .006 * Math.sin(t * 1.1 + o); z = 1.2 + sd * .08; }
+    else { x = lerp(-2.4, -1.96, clamp(u, 0, 1)); z = 1.2 + sd * (.085 + .03 * Math.sin(t * .31 + o * 1.7)); }
+    C.x = ease(C.x, x, 4, .016); C.z = ease(C.z, z, 4, .016); const qy = quiltY(C.x, C.z); return { [g.top]: V(C.x, (qy === null ? QB + .2 : qy) + .026, C.z), pole: POLE, flat: C.dir || (C.dir = V(-.3, 0, -sd).normalize()) }; }; }
+const POLE = V(.5, .8, 0), BEDV = V(BEDCAM.pos[0], BEDCAM.pos[1], BEDCAM.pos[2]), BEDLOOK = V(BEDCAM.pos[0] + .81, BEDCAM.pos[1] - .58, BEDCAM.pos[2]);
+async function bedKiss(g, hers) { const n = g.name; g.attend = 20; g.riseT = 1; g.face.to.blush = .8; if (!hers) await line(g, pick(['Mm? Oh...', 'Come here, then.', 'Yes.'], 'bk'), { soft: true, hold: .5 });
+  CO.cam = { pos: () => { const mt = g.mouth(), d = BEDV.clone().sub(mt).normalize(); return mt.add(d.multiplyScalar(.17)); }, look: () => g.mouth().add(V(0, .02, 0)), k: 1.3 };
+  await wait(1.5); g.face.to.shut = 1; g.face.to.kiss = .8; CO.lidsT = .82; CO.glowT = .9; await wait(.95); smooch(); MEM[n].kisses++; fond(g, 3); await wait(1.5);
+  CO.lidsT = 0; CO.glowT = 0; g.face.to.kiss = 0; g.riseT = 0; CO.cam = { pos: BEDV, look: () => g.eyes(), k: 1.6 }; await wait(.6); g.face.to.shut = 0; await line(g, pick(SAY[n].bedKiss, n + 'bk'), { soft: true }); CO.cam = { pos: BEDV, look: () => BEDLOOK, k: 2 }; await wait(1.1); }
+async function tuckIn() { const E = who('elenwe'), J = who('juniper'); PART.lamps.on = false; CO.dimT = 1; CO.tuckT = 1; sfx.cloth(); await line(E, SAY.elenwe.tuck[0], { soft: true }); sfx.cloth(); await line(J, SAY.juniper.tuck[0], { soft: true });
+  for (const c of candles) c.target = 0; const d = music('lullaby'); await wait(1.5); line(J, '♪ mm-hm, mm-hmm, mm…', { soft: true, hold: 5 }); await wait(d * .3); CO.lidsT = .35; line(E, '♪ mm… hm-hmm…', { soft: true, hold: 5 }); await wait(d * .3); CO.lidsT = .6; await wait(d * .25);
+  const c = await choose('', [['Sleep until morning', 1], ['Stay awake a little longer', 0]]); if (c) await sleep(); else CO.lidsT = 0; }
+async function sleep() { const E = who('elenwe'), J = who('juniper'); CO.dimT = 1; CO.lidsT = 1; await wait(3.2); setTod(1); setRain(0); MEM.nights++; remember(); await wait(2.6); CO.dimT = 0; CO.tuckT = 0; CO.lidsT = .5; await wait(1.2); CO.lidsT = 0;
+  E.attend = J.attend = 30; await line(J, pick(SAY.juniper.morning, 'jm'), { soft: true }); await line(E, pick(SAY.elenwe.morning, 'em'), { soft: true }); fond(E, 2); fond(J, 2); }
+async function bedMenu() { await moment(async () => { const E = who('elenwe'), J = who('juniper');
+  const c = await choose('', [['Kiss Elenwë', 'ke'], ['Kiss Juniper', 'kj'], ['Ask them to stroke your chest', 'chest'], ['Ask for slow circles on your tummy', 'tummy'], ['Ask them just to hold you', 'rest'], ['Ask to be tucked in', 'tuck'], ['Ask Elenw\u00eb to read to you', 'read'], ['Whisper something…', 'type'], ['Sleep until morning', 'sleep'], ['Get up', 'up']]);
+  if (c === 'ke') await bedKiss(E); else if (c === 'kj') await bedKiss(J); else if (c === 'tuck') await tuckIn(); else if (c === 'read') await readAloud(); else if (c === 'sleep') await sleep(); else if (c === 'up') setTimeout(() => settle('walk'), 60);
+  else if (c === 'type') { const w = await choose('Whisper to', [['Elenw\u00eb', E], ['Juniper', J]]); if (w) await typeTo(w); }
+  else if (c) { for (const g of FOLK) if (g.car) { g.car.mode = c; g.car.next = rr(40, 70); } const g = Math.random() < .5 ? E : J; await line(g, pick(SAY[g.name][c], g.name + c), { soft: true }); } }); }
+function bedMind(dt, t) { CO.bedT += dt; for (const g of FOLK) { if (!g.hands && !CO.busy && g.bl >= 1) g.hands = caress(g); if (g.car && !CO.busy) { g.car.next -= dt; if (g.car.next < 0) { g.car.next = rr(18, 34); g.car.mode = Math.random() < .62 ? 'chest' : Math.random() < .6 ? 'tummy' : 'rest'; } } }
+  if (CO.busy || CO.menu || CO.talk) return; CO.bedSay -= dt; CO.bedKiss -= dt;
+  if (CO.bedKiss < 0) { CO.bedKiss = rr(110, 220); const g = FOLK[(Math.random() * 2) | 0]; moment(() => bedKiss(g, true)); return; }      // now and then, rarely, one of them leans up and kisses you
+  if (CO.bedSay < 0) { CO.bedSay = rr(9, 17); const g = FOLK[CO.bedN = ((CO.bedN || 0) + 1) % 2]; line(g, pick(SAY[g.name].bed, g.name + 'bed'), { soft: true }); } }
+
+// --- noticing: what they do when you are simply in the room
+const PREV = {};
+function notice(dt) { const E = who('elenwe'), J = who('juniper'), st = { fire: S.fireT, lit: candles.filter(c => c.target).length, sky: PART.sky.on, shut: PART.shut.on, rain: S.rain, tod: S.tod, read: S.reading || '', tea: PART.tea.on, bed: PART.bed.on, lamps: PART.lamps.on, trap: PART.trap.on, flash: S.flash > .6 };
+  let ev = null; if (PREV.fire !== undefined) { if (st.fire && !PREV.fire) ev = 'stove'; else if (st.lit > PREV.lit) ev = 'candle'; else if (st.sky !== PREV.sky) ev = st.sky ? 'sky' : 'skyShut'; else if (st.shut !== PREV.shut) ev = st.shut ? 'shut' : 'shutOpen';
+    else if (st.rain !== PREV.rain && st.rain === 2) ev = 'storm'; else if (st.tod !== PREV.tod) ev = ['night', 'dawn', 'gold'][st.tod]; else if (st.read && st.read !== PREV.read) ev = st.read; else if (st.tea && !PREV.tea) ev = 'tea'; else if (st.bed && !PREV.bed) ev = 'bed';
+    else if (st.lamps && !PREV.lamps) ev = 'lamps'; else if (st.trap && !PREV.trap) ev = 'trap'; else if (st.flash && !PREV.flash && Math.random() < .5) ev = 'thunder'; }
+  Object.assign(PREV, st); CO.react -= dt;
+  if (ev && CO.react < 0 && !CO.busy && !CO.talk && !CO.menu) { const g = ev === 'tea' || ev === 'stove' || ev === 'thunder' ? (Math.random() < .7 ? J : E) : ev === 'letter' || ev === 'journal' ? (Math.random() < .6 ? E : J) : Math.random() < .5 ? E : J, L = SAY[g.name][ev];
+    if (L) { CO.react = 7; g.attend = 6; if (ev === 'thunder' || ev === 'storm') { g.face.to.wide = 1; setTimeout(() => { g.face.to.wide = 0; }, 900); } line(g, pick(L, g.name + ev)); CO.idle = Math.max(CO.idle, 12); } }
+  if (CO.busy || CO.menu) return;
+  for (const g of FOLK) { const n = g.name, d = Math.hypot(g.root.position.x - pos.x, g.root.position.z - pos.z); CO.near[n] = d < 1.25 ? (CO.near[n] || 0) + dt : 0; CO.hello[n + 'c'] = (CO.hello[n + 'c'] || 0) - dt;
+    if (!CO.talk && CO.hello[n + 'c'] < 0 && g.look > 5.5 && d < 3) { CO.hello[n + 'c'] = 50; g.face.to.blush = .8; line(g, pick(SAY[n].stare, n + 'st')); }
+    else if (!CO.talk && CO.hello[n + 'c'] < 0 && CO.near[n] > 2.6) { CO.hello[n + 'c'] = 45; g.attend = 8; line(g, pick(SAY[n].hello, n + 'hi')); }
+    // keeping near you, when asked to
+    const M_ = g.mind; if (g.free && !M_.goal && g.bl >= 1 && g.state === 'stand') { if (CO.follow[n]) { if (d > 1.55) come(g, .95, n === 'elenwe' ? -.4 : .4); } else if (M_.linger > 0) { M_.linger -= dt; if (M_.linger <= 0) goHome(g); } } }
+  if (!CO.talk) { CO.idle -= dt; if (CO.idle < 0) { CO.idle = rr(26, 48); if (Math.random() < .28) { const B = pick(SAY.banter, 'ban'); (async () => { for (const [n, tx] of B) { if (CO.busy) break; const g = who(n); g.attend = 6; await line(g, tx); } })(); } else { const g = Math.random() < .5 ? E : J; g.attend = 6; line(g, pick(SAY[g.name].idle, g.name + 'idle')); } } } }
+
+// --- every frame
+function company(dt, t) {
+  for (let i = CO.timers.length - 1; i >= 0; i--) { const k = CO.timers[i]; k.t -= dt; if (k.t <= 0) { CO.timers.splice(i, 1); k.res(); } }
+  CO.glow = ease(CO.glow, CO.glowT, 2.2, dt); CO.lids = ease(CO.lids, CO.lidsT, 2.4, dt); CO.roll = ease(CO.roll, CO.rollT, 2, dt); CO.dim = ease(CO.dim, CO.dimT, .8, dt); CO.tuck = ease(CO.tuck, CO.tuckT, 1.2, dt);
+  $('glow').style.opacity = CO.glow.toFixed(3); $('lidA').style.height = $('lidB').style.height = (CO.lids * 54).toFixed(2) + 'vh'; bedMounds.position.x = -.05 * CO.tuck;
+  if (CO.you > 0) { CO.you -= dt; if (CO.you <= 0) $('yousay').classList.remove('on'); }
+  const k = CO.talk; if (k) { k.t += dt; const n = Math.min(k.text.length, Math.floor(k.t * 36)); if (n !== k.n) { k.n = n; sayEl.innerHTML = '<small>' + NAMES[k.g.name] + '</small>' + esc(k.text.slice(0, n)); if (!k.voiced && n % 3 === 1 && /[a-z]/i.test(k.text.charAt(n - 1))) blip(k.g); }
+    sayEl.classList.add('on'); sayEl.classList.toggle('soft', k.soft); k.g.face.to.talk = n < k.text.length ? 1 : 0; const p = k.g.eyes().project(camera), behind = p.z > 1;
+    sayEl.style.left = clamp(behind ? innerWidth / 2 : (p.x * .5 + .5) * innerWidth, 160, innerWidth - 160) + 'px'; sayEl.style.top = clamp(behind ? innerHeight * .3 : (-p.y * .5 + .5) * innerHeight - 70, 96, innerHeight - 190) + 'px';
+    if (n >= k.text.length && k.t > k.text.length / 36 + k.hold) { CO.talk = null; k.g.face.to.talk = 0; sayEl.classList.remove('on'); k.res(); } }
+  if (FOLK.length < 2) return;
+  for (const g of FOLK) { if (!g.mind) { g.mind = { tk: 0, goal: null, linger: 0, face: false }; g.thing = { pos: V(0, 0, 0), range: 2.3, walkOnly: true, label: () => CO.busy || g.state === 'lie' ? null : 'talk to ' + NAMES[g.name], act: () => talkTo(g) }; things.push(g.thing); } g.thing.pos.copy(g.eyes()); g.face.to.blush = Math.max(0, g.face.to.blush - dt * .035); if (g.state !== 'lie') steer(g, dt); }
+  const D = CO.dance; if (D) { D.th += dt * .44; const g = D.g, x = D.C.x - Math.sin(D.th) * D.R, z = D.C.z - Math.cos(D.th) * D.R; g.st.pos.x = x; g.st.pos.z = z; if (D.spin) D.spin = Math.max(0, D.spin - dt / 1.3);
+    g.yaw = Math.atan2(x - pos.x, z - pos.z) + (D.spin ? (1 - sm(1 - D.spin)) * Math.PI * 2 : 0); g.st.rq.setFromAxisAngle(UPV, g.yaw); g.ruffle = Math.max(g.ruffle, .25); g.tipT = .014 * Math.abs(Math.sin(t * 2.1)); }
+  if (!S.started) return;
+  if (!CO.greeted && bedReady && S.mode === 'walk' && !CO.busy) { CO.greeted = true; if (CO.quiet) CO.idle = CO.bedSay = CO.bedKiss = 1e9; else moment(greet); }
+  if (S.mode === 'bed') bedMind(dt, t); else if (!S.busy) notice(dt);
 }
+// the camera, when a moment takes it: your head turns to her, leans in, comes back
+function direct(dt) { const c = CO.cam; if (c) { const p = c.pos && (typeof c.pos === 'function' ? c.pos() : c.pos); if (p) { pos.x = ease(pos.x, p.x, c.k, dt); pos.y = ease(pos.y, p.y, c.k, dt); pos.z = ease(pos.z, p.z, c.k, dt); }
+    const l = c.look && c.look(); if (l) { const a = aimAt(pos, l); yaw = angTo(yaw, a.yaw, c.k * 1.3, dt); pitch = ease(pitch, clamp(a.pitch, -1.2, 1.2), c.k * 1.3, dt); } }
+  else if (S.mode === 'walk' && Math.abs(pos.y - 1.62) > .03) pos.y = ease(pos.y, 1.62, 5, dt); }
+hud();
+
+// ---------- things to do together ----------
+// HOOKS: (this file goes straight after the company section, in the same script scope)
+//  1. talkTo(g), in the menu list, after ['Dance with her', 'dance']:
+//         ['Do something together…', 'more'],
+//     and in the chain of `else if`s below it:
+//         else if (c === 'more') await together(g);
+//     together(g) opens a small second menu with what fits her: tea leaves and the violet for Juniper; reading aloud and the hairpin
+//     for Elenwe; the stars for both. (Kept as a second menu so the first stays within the number keys 1-9.)
+//  2. bedMenu(), optional entries (the list is already nine long, so these may want to replace something or go in a second menu):
+//         ['Ask Elenwë to read to you', 'read'],                                             ->  else if (c === 'read') await readAloud();
+//         ...(MEM.flags.pin ? [] : [['Pick up the hairpin on your pillow', 'pin']]),            ->  else if (c === 'pin') takeHairpin();
+//         ...(CO.violet ? [] : [['Take a violet from the jar on the shelf', 'vio']]),           ->  else if (c === 'vio') takeViolet();
+//  3. `things`: this file pushes its own two entries at the bottom ("pick up the hairpin", "pick a violet"). Nothing to add by hand.
+//  4. The fortune card uses #page with S.reading = true, exactly as the letter does. E, Escape or a click must still reach closePage()
+//     while CO.busy is true. As interact() stands it calls hurry() and returns first, so add at its top, after the S.busy test:
+//         if (S.reading) { closePage(); return; }
+// Scenes here are plain async functions that expect to be awaited from inside a running moment() (talkTo and bedMenu already are one).
+
+// --- small shared pieces
+const EX = { book: null, cup: null, leaves: 0, tune: 0 };
+{ const b = new T.Group(), paper = std({ color: 0xe9dfc6, roughness: .9 }), cover = std({ color: 0x5a2f2a, roughness: .7 });      // an open book for her hands
+  for (const s of [-1, 1]) { const leaf = new T.Group(); leaf.rotation.z = s * .22; b.add(leaf);
+    const c = new T.Mesh(new T.BoxGeometry(.115, .006, .17), cover); c.position.set(s * .058, 0, 0); leaf.add(c);
+    const p = new T.Mesh(new T.BoxGeometry(.105, .012, .158), paper); p.position.set(s * .056, .009, 0); leaf.add(p); }
+  b.rotation.order = 'YXZ'; b.visible = false; room.add(b); EX.book = b;
+  const cup = new T.Group(), china = std({ color: 0xf1ead8, roughness: .35 });                                                        // and your teacup
+  const body = new T.Mesh(new T.CylinderGeometry(.036, .024, .05, 16, 1, true), china); body.material.side = T.DoubleSide; cup.add(body);
+  const base = new T.Mesh(new T.CylinderGeometry(.024, .024, .004, 16), china); base.position.y = -.024; cup.add(base);
+  const tea = new T.Mesh(new T.CylinderGeometry(.03, .03, .002, 16), std({ color: 0x3a2412, roughness: .2 })); tea.position.y = -.012; cup.add(tea);
+  cup.rotation.order = 'YXZ'; cup.visible = false; room.add(cup); EX.cup = cup; }
+// both hands round something held in front of her; the thing follows them
+function inHands(g, obj, o) { o = o || {}; obj.visible = true;
+  return t => { const p = g.root.position, yw = g.yaw, fx = -Math.sin(yw), fz = -Math.cos(yw), lx = -Math.cos(yw), lz = Math.sin(yw), e = g.eyes(), d = o.d || .27, sw = o.swirl && o.swirl() ? .016 : 0, w = o.w || .1;
+    const c = V(p.x + fx * d + Math.cos(t * 5.5) * sw, e.y - (o.drop || .36) + Math.sin(t * .9) * .004, p.z + fz * d + Math.sin(t * 5.5) * sw);
+    obj.position.copy(c); obj.rotation.set((o.tilt || 0) + Math.sin(t * 5.5) * sw * 6, yw, 0);
+    return { L: V(c.x + lx * w, c.y - .012, c.z + lz * w), R: V(c.x - lx * w, c.y - .012, c.z - lz * w), pole: V(0, -1, 0) }; }; }
+const putDown = (g, obj) => { obj.visible = false; g.hands = null; };
+// one hand, the nearer one, resting on your arm
+const armOn = g => t => { const c = camera.position, p = g.root.position, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1, lx = -Math.cos(g.yaw), lz = Math.sin(g.yaw), sd = (c.x - p.x) * lx + (c.z - p.z) * lz > 0 ? 'L' : 'R';
+  return { [sd]: V(c.x + dx / d * .17, c.y - .3 + Math.sin(t * .8) * .004, c.z + dz / d * .17), pole: V(0, -1, 0) }; };
+const youOnHerLeft = g => (pos.x - g.root.position.x) * -Math.cos(g.yaw) + (pos.z - g.root.position.z) * Math.sin(g.yaw) > 0;
+const nearHer = (g, r) => Math.hypot(g.root.position.x - pos.x, g.root.position.z - pos.z) < r;
+function showCard(html) { S.reading = 'leaves'; $('pageBody').innerHTML = html + '<small>E, or a click, puts it down.</small>'; $('page').hidden = false; sfx.paper(); if (document.pointerLockElement) document.exitPointerLock(); }
+const cardShut = async () => { while (S.reading) await wait(.15); };
+const TUNE = [72, 76, 79, 76, 74, 77, 81, 77, 76, 79, 84, 79, 77, 74, 72, 67];
+const chime = () => { const a = TUNE[EX.tune++ % TUNE.length], b = TUNE[EX.tune++ % TUNE.length]; note(HZ(a - 12), 0, 1.9, .035); note(HZ(b - 12), .42, 2.2, .03); };
+const upAgain = async (g, linger) => { if (g.state !== 'stand') { g.setState('stand', { x: g.root.position.x, z: g.root.position.z, yaw: g.yaw }, .7); await wait(.75); } g.mind.face = true; g.mind.linger = linger || 8; };
+
+// --- 1. Juniper reads your tea leaves
+const LEAF = {
+  ask: ["Leaves? YES. Finally. Give me your cup. No, finish the last sip first, that's the important sip.", "Ooh, a reading! Okay. Drink down to the last little bit and hand it over. Don't look in it! Looking is cheating.", "I thought you'd never ask. Cup, please. Both hands, like you mean it."],
+  swirl: ["Three turns sunwise... one for the day you had, one for the night you're having, one for tomorrow...", "Round, and round, and round. Shh. They're settling. They're shy.", "Swirl, swirl, swirl... and tip. Now nobody breathe. Especially me."],
+  rest: ["Again? The leaves need a rest! They've been very brave tonight.", "Another one? You'll wear the future out, {pet}.", "The leaves are tired. Look at them. They're lying down."],
+  relent: ["...Okay, ONE more. But only because it's you, and the leaves like you.", "Fine! Fine. The leaves say you're very persuasive. They said it just now.", "Oh, all right. Don't tell the other cups I play favourites."],
+  later: ["Good. Let them steep on it. Ask me tomorrow, they'll have new gossip by then.", "Later, then. The future keeps. It's very patient."],
+  fortunes: [
+    { n: 'The Wren', g: '♪', f: 'A small bird sings whether or not anyone is listening. Somebody is listening.', s: "A wren! That's my family name, you know. It means somebody's glad you're around. It's me. I'm somebody.", flirt: 1 },
+    { n: 'The Kettle', g: '♨', f: 'What you have been waiting on is nearly at the boil. Do not lift the lid to check.', s: "Kettle. Classic. It means it's coming, whatever it is, and you're not allowed to hover. I'd know. I hover." },
+    { n: 'The Open Door', g: '⌂', f: 'Tomorrow a door stands open that is usually shut. Say good morning as you go through it.', s: "A door! That one's homework. Say hello to one person tomorrow, the first one who looks friendly. Then come back and tell me everything. What they said. What their coat was like.", out: 1 },
+    { n: 'The Heart', g: '♥', f: 'It is exactly what it looks like.', s: "...It's a heart. It's just a heart. I didn't put it there. Okay, I tilted the cup a little.", flirt: 1 },
+    { n: 'The Umbrella', g: '☂', f: 'Someone would gladly share theirs, if you stood a little closer.', s: "An umbrella. Means stand closer to people, {pet}. Closer. I'm demonstrating. This is me demonstrating.", flirt: 1 },
+    { n: 'The Crescent', g: '☾', f: 'Sleep early tonight. The thing you are worrying at will be smaller by daylight.', s: "Moon shape. That's an early night, and it's not a suggestion. Whatever's chewing on you shrinks in the morning. They always do." },
+    { n: 'The Star', g: '✦', f: 'You did better today than you are giving yourself credit for.', s: "A star! That means today counted. Even the boring bits. The leaves keep score nicer than you do." },
+    { n: 'The Anchor', g: '⚓', f: 'You are steadier than you feel. Other people can tell.', s: "Anchor. Huh. That's a good one. It means you're steadier than you think, and people lean on you a bit without saying. I do." },
+    { n: 'The Letter', g: '✉', f: 'Someone you have not spoken to in a while would be glad to hear from you. Three lines will do.', s: "A letter! Somebody out there's wondering about you. Write to them. Three lines. You can finish the one on your desk, even. I'll find you a stamp.", out: 1 },
+    { n: 'The Clover', g: '☘', f: 'A small good thing is on its way. Step outside for ten minutes tomorrow so it can find you.', s: "Clover. Luck! But it's outdoor luck, so you have to go and stand where it can see you. Ten minutes. I'll time you.", out: 1 },
+    { n: 'The Blossom', g: '❀', f: 'Something you planted and forgot about is coming up.', s: "A flower. You started something a while back and gave up on it, didn't you. It didn't give up on you. Go and look." },
+    { n: 'The Cross-Stitch', g: '✕', f: 'One kiss is owed to you before the night is out.', s: "It's an X. X means a kiss. I don't make the rules, the leaves make the rules. ...Ask me later. Ask me nicely.", flirt: 1 },
+    { n: 'The Sun', g: '☀', f: 'Open a window tomorrow before you do anything else.', s: "Sun! In THIS weather! It means open a window first thing tomorrow. Before anything. Let the day in and see what it's like.", out: 1 },
+    { n: 'The Feather', g: '❧', f: 'Put one thing down tonight. It will still be there tomorrow, and you will be stronger.', s: "Feather. That's a put-it-down. Whatever you carried up those stairs, leave it by the trapdoor. It'll keep. You'll lift it easier tomorrow." },
+    { n: 'The Mountain', g: '▲', f: 'It is a long way, and you have already walked more of it than you think.', s: "A mountain. Don't make that face! Look where the leaf is. It's halfway up already. That's you. You're the leaf." },
+    { n: 'The Loaf', g: '◒', f: 'Eat something warm and proper tomorrow. Fortune favours the fed.', s: "It's bread. The leaves are telling you to eat a real meal tomorrow. Sitting down. With a plate. I agree with the leaves." },
+    { n: 'The Two Chairs', g: '∥', f: 'There is a seat beside someone, out in the daylight, that would suit you. Try it when you are ready.', s: "Two chairs, side by side. One's yours. The other one's somebody out there you haven't sat with yet. No rush. But the chair's there, {pet}.", out: 1 },
+    { n: 'The Bell', g: '♫', f: 'Someone is about to say your name warmly.', s: "A bell. Someone's about to say your name like they mean it. ...{you}! See? Came true already. I'm very good at this.", flirt: 1 },
+    { n: 'The Little Boat', g: '≈', f: 'You do not have to row the whole way tonight. Let the tide have a turn.', s: "A boat on wiggly water. It means stop rowing for the evening. The tide knows where the tower is. So do I." },
+    { n: 'The Spoon', g: '∪', f: 'Let someone pour for you, for once.', s: "That's a spoon. Or a cup inside a cup. Either way it means let people look after you. Starting with me. Hold still.", flirt: 1 }] };
+function fortuneCard(F) { return '<p class="date">Read in your cup by Juniper Wren, tea mage</p><p style="text-align:center;font-size:54px;line-height:1.1;margin:.15em 0 .05em">' + F.g + '\ufe0e</p><p style="text-align:center;font-size:24px;margin:0 0 .7em">' + F.n + '</p><p style="text-align:center">' + F.f + '</p>'; }
+async function teaFortune() { const g = who('juniper'), again = EX.leaves, seated = !g.free && g.state !== 'lie' && nearHer(g, 1.7); if (S.mode !== 'walk') return; let stood = false;
+  try { if (!seated) { await come(g, .64, 0); stood = true; } g.attend = 60; CO.cam = { look: () => g.eyes(), k: 2.5 };
+    if (again) { g.face.to.pout = 1; await line(g, pick(LEAF.rest, 'lfr')); g.face.to.pout = 0; const c = await choose('', [['Please? One more', 1], ['All right, later', 0]]);
+      if (!c) { await line(g, pick(LEAF.later, 'lfl')); return; } await you('Please? Just one more.'); g.glad = 1; await line(g, pick(LEAF.relent, 'lfy')); }
+    else { g.glad = 1; await line(g, pick(LEAF.ask, 'lfa')); }
+    await you('(You hand her your cup.)'); let swirl = true; g.hands = inHands(g, EX.cup, { drop: .4, d: .25, w: .07, swirl: () => swirl }); g.nodT = .2; CO.cam = { look: () => EX.cup.position.clone().lerp(g.eyes(), .45), k: 2.2 };
+    for (let i = 0; i < 3; i++) { sfx.clink(); g.tiltT = i % 2 ? -.09 : .09; await wait(.55); } g.tiltT = 0; await line(g, pick(LEAF.swirl, 'lfs'), { soft: true }); swirl = false; await wait(.5);
+    g.face.to.wide = 1; g.nodT = .28; await wait(.9); g.face.to.wide = 0;
+    let F; do F = pick(LEAF.fortunes, 'lff'); while (F.n === MEM.flags.leaf); MEM.flags.leaf = F.n; remember();
+    showCard(fortuneCard(F)); await cardShut(); g.nodT = 0; CO.cam = { look: () => g.eyes(), k: 2.5 }; g.glad = 1; if (F.flirt) g.face.to.blush = 1;
+    await line(g, F.s); fond(g, again ? 1 : 3); EX.leaves++;
+    if (F.out && !again) await line(g, pick(["I mean it, by the way. The leaves and me, we both want you to have good things out there too.", "And I'll ask how it went. Not to nag. I just like hearing about your days."], 'lfo'), { soft: true });
+  } finally { putDown(g, EX.cup); g.nodT = g.tiltT = 0; g.face.to.pout = g.face.to.wide = 0; if (stood && g.free) await upAgain(g, 8); } }
+
+// --- 2. Elenwe reads aloud. Six small stories, written for this room.
+const TALES = [
+  ['The Keeper of the Small Light', ["There was once a lighthouse so far out to sea that the gulls had never heard of it.", "Its keeper trimmed the lamp at every dusk, though no ship had passed in eleven years.", "People asked her why she troubled. She said: a light is not for ships. A light is for the dark.", "And one night a very small boat, with one very tired person in it, saw the beam and turned toward it.", "The keeper put the kettle on. She had been keeping it warm for eleven years."]],
+  ['The Fox Who Counted Snow', ["A fox sat at the edge of a white field and tried to count the snowflakes as they fell.", "She got as far as nine, and then one landed on her nose and she had to begin again.", "By midnight she had begun again four hundred times and had never once got past nine.", "‘What a great deal of snow I have counted,’ she said, quite satisfied, and curled her tail over her nose.", "The snow went on falling without being counted, and it did not mind in the least."]],
+  ['The Tailor of Clouds', ["High above the weather there lived a tailor who mended clouds.", "He stitched the torn ones with thread spun from the hour before dawn, which is the softest hour there is.", "One evening a small grey cloud came in, worn quite through from raining on other people’s gardens.", "The tailor did not mend it. He folded it, set it on the shelf, and said: you may simply rest tonight.", "In the morning it was whole. He had not touched it. Rest had done the sewing."]],
+  ['The Clock That Ran Slow', ["In a village between two hills there was a clock that ran eleven minutes slow, and nobody mended it.", "Because of that clock everyone was always a little late, and so nobody was ever left waiting alone.", "Bread came out when it was ready. Children came home when the light went.", "A traveller offered to set it right. The baker thanked him kindly and gave him a loaf instead.", "He stayed the night. Then he stayed eleven minutes more; and then, as it turned out, for good."]],
+  ['The Ferryman’s Lantern', ["A ferryman worked a slow brown river, and carried people across it in the dark.", "He never asked why they were crossing. He only held the lantern low, so that each could see their own feet.", "‘That is all anybody needs,’ he would say. ‘Not the far bank. Only the next step, lit.’", "One night a passenger asked him: and who carries you across?", "He laughed, and trimmed the wick. ‘The river and I take turns,’ he said."]],
+  ['The Woman Who Collected Quiet', ["There was a woman who kept quiet in jars, the way other people keep jam.", "She had the quiet after snowfall, and the quiet of a cat asleep in a patch of sun.", "She had the quiet of a kitchen before anyone is up, and the quiet at the very top of a stair.", "Her favourite was the quiet between two people who have no need to talk. That one she gave away most often.", "It was the only jar that never ran out. However much she gave, there was more of it in the morning."]]];
+const READ = {
+  open: ["Read to you? Oh, I had hoped you would ask. Come, sit. This is a little book of small stories. None of them has a dragon; I am sorry.", "Sit down by me, then. I shall do the voices, but only the quiet ones.", "Gladly, {pet}. Get comfortable first. Nobody ever listened well with their shoulders up round their ears."],
+  bed: ["Mm. I know a few by heart. Close your eyes; you needn’t see the pages.", "From memory, then. Lie still and let me do the work.", "One story. A short one. Shut your eyes, {pet}."],
+  title: ["This one is called ‘{t}’.", "‘{t}’. I have always been fond of it.", "Here. ‘{t}’."],
+  ask: ["...Are you still awake, {pet}?", "...{you}? Are you still with me?", "...There. Did you hear the end, or did I lose you?"],
+  here: ["Good. I like being listened to by you. Most of my audience for a century has been candles.", "Then you heard the ending. I always think the ending is the best part to be awake for.", "Mm. You listen with your whole face, did you know?"],
+  barely: ["Then it has done its work. Let your eyes be heavy; I am not offended in the least.", "Barely is exactly right. That is what the stories are for.", "Halfway to sleep is the best seat in the house."],
+  asleep: ["...Asleep. Good. I shall finish the page quietly, for the candles.", "...Gone. Sleep well, dear heart. I will mind the light.", "...There you go. I have you."] };
+async function readAloud() { const g = who('elenwe'), bed = S.mode === 'bed', atStool = !bed && !g.free && nearHer(g, 1.8); let knelt = false, sat = null;
+  try { g.attend = 120; g.glad = 1;
+    if (bed) await line(g, pick(READ.bed, 'rdb'), { soft: true });
+    else { if (!atStool) { await come(g, .82, 0); } CO.cam = { look: () => g.eyes(), k: 2.5 }; await line(g, pick(READ.open, 'rdo'));
+      if (!atStool) { const p = g.root.position; g.mind.face = false; g.setState('floor', { x: p.x, z: p.z, yaw: faceYou(p) }, .85); knelt = true; sat = V(pos.x, 1.02, pos.z); CO.cam = { pos: sat, look: () => g.eyes(), k: 1.8 }; await wait(.95); g.hands = inHands(g, EX.book, { drop: .34, d: .27, w: .1, tilt: .75 }); sfx.paper(); await wait(.4); } }
+    for (let more = true; more;) { more = false; const tale = pick(TALES, 'tale'); if (!bed && !knelt) sfx.paper();
+      g.nodT = bed ? 0 : .12; await line(g, pick(READ.title, 'rdt').replace('{t}', tale[0]), { soft: true }); CO.glowT = .3;
+      for (let i = 0; i < tale[1].length; i++) { const s = tale[1][i]; chime(); CO.lidsT = Math.min(.3, .08 + i * .055); if (i === 2 && !bed) sfx.paper(); await line(g, s, { soft: true, hold: 1.1 + s.length * .024 }); await wait(.35); }
+      g.nodT = 0; await wait(.8); await line(g, pick(READ.ask, 'rda'), { soft: true, hold: .6 });
+      const c = await choose('', [['Still here', 'a'], ['Barely', 'b'], ['Read me another', 'm'], ['(say nothing; you are nearly asleep)', 'z']]);
+      if (c === 'm') { await you('One more?'); fond(g, 1); await line(g, pick(["One more. You are easy to spoil.", "Another? Very well. Settle down again.", "I was hoping you would say that."], 'rdm'), { soft: true }); more = true; }
+      else if (c === 'a') { await line(g, pick(READ.here, 'rdh')); fond(g, 3); }
+      else if (c === 'b') { g.face.to.blush = .5; await line(g, pick(READ.barely, 'rdy'), { soft: true }); fond(g, 3); }
+      else { CO.lidsT = .7; await line(g, pick(READ.asleep, 'rdz'), { soft: true }); fond(g, 3); if (bed) { await sleep(); return; } await wait(1.2); } }
+  } finally { CO.lidsT = 0; CO.glowT = 0; g.nodT = 0; putDown(g, EX.book);
+    if (knelt) { if (sat) CO.cam = { pos: V(sat.x, 1.62, sat.z), look: () => g.eyes(), k: 2.4 }; await upAgain(g, 9); } } }
+
+// --- 3. the stars, through the skylight, with one of them on either side of you
+const STARS = {
+  open: ["Wind the skylight open and come and stand under it with me. The rain never comes in. I have stopped asking why.", "Stars? Yes. Let me open the roof for you.", "Come under the skylight, {pet}. The whole sky is only that wide tonight, and it is enough."],
+  lookup: ["There. Tip your head back. Further. I have you.", "Ohh. Look at them all. Hi! Hi, stars!"],
+  con: [['juniper', "See those five? That's the Kettle. The little one on the end is the steam.", "It is called the Lantern Bearer, and has been for four thousand years. ...The Kettle is better."],
+    ['elenwe', "That bright pair, low down, is the Two Candles. Sailors steer home by the gap between them.", "Aww. Do they ever get to touch?"],
+    ['juniper', "That wide empty patch with the three stars at the edge? The Left Side of the Bed. Mine. It's official, it's in the sky.", "You named a constellation in order to win an argument."],
+    ['elenwe', "That long crooked one is the Stair. My mother told me every star on it is a step somebody was brave enough to take.", "{you} came up a whole staircase tonight. That's at least ten stars."],
+    ['juniper', "Ooh, the Wren! Right there! Tiny, kind of lopsided, extremely important. That's my family's one.", "It does look pleased with itself. The resemblance is striking."],
+    ['elenwe', "Do you see the faint ring, there? The Teacup. One only sees it by not looking straight at it.", "Like me when you walk in! I'm not looking. I'm so not looking."],
+    ['juniper', "Those three in a row are the Three Cushions. That's us. I'm the middle one. No, you're the middle one. I'm the warm one.", "I should like to be the tall one, if nobody objects."],
+    ['elenwe', "That slow gold one is no star at all. It is the Old Lamp, a wanderer. It comes back every nineteen years, and I have seen it twelve times.", "Twelve! Next time we watch it together. All three. I'm writing it on the kettle."],
+    ['juniper', "And that squiggle is the Quilt. If you can see the Quilt it means you're allowed to go to bed whenever you want. Astronomers agree.", "She has never met an astronomer."],
+    ['elenwe', "There, straight up: the Keyhole. They say whatever you most want is on the other side of it, looking back at you.", "...I looked. It's just us. Good."],
+    ['juniper', "That one's the Hello. It's only one star. You point at it and you say hello to one person the next day. Those are the rules.", "For once, I believe her. I have followed that rule for a century. It works more often than not."]],
+  lean: { elenwe: ["Hold still. I am going to rest my cheek on the top of your head. There. That is what being tall is for.", "Lean on me, {pet}. I have held up heavier things than you. Candelabras. A century."],
+    juniper: ["I'm putting my head on your shoulder. That's happening. Okay. It happened.", "Shoulder. Mine now. You can have it back in the morning."] },
+  wish: ["Now a wish. Everyone gets one. You first, {you}.", "Quick, before the clouds come back over. Wish!"],
+  reply: [["Then we are wishing for the same thing, you and I. That generally helps.", "Granted! I checked with the Kettle. More evenings. Loads."],
+    ["You have more courage than you count, {pet}. But I will lend you some of mine besides; I have a century of it put by.", "Tomorrow-you is going to be great. And then you come back up here and tell us how great."],
+    ["Oh, {pet}. That is a good wish, and a brave one. They are out there. Begin small: one hello. I shall wish it alongside you.", "The Hello star heard that one. I saw it blink. Somebody's out there wishing the same thing, I bet you a teapot."],
+    ["Quite right. A wish is not a wish once it has been said aloud.", "Secret wish! Okay. I won't guess. ...Was it about me? Don't tell me. Was it?"]] };
+async function stargaze() { const E = who('elenwe'), J = who('juniper'); if (S.mode !== 'walk') return;
+  try { if (S.tod !== 0) { await line(J, "Hang on. Stars need the dark. Elenwë, do the thing."); setTod(0); await line(E, "There. I have put the evening back where it belongs."); }
+    if (!PART.sky.on) { await line(E, pick(STARS.open, 'sto')); PART.sky.on = true; setScene(null); sfx.creak(); await wait(1.2); }
+    if (Math.hypot(pos.x - CX, pos.z - CZ) > .55) { CO.cam = { look: () => V(CX, 1.75, CZ), k: 3.2 }; await wait(.75); CO.cam = null; }      // turn to the middle of the room first, so that left and right stay left and right
+    const a = spotNearYou(.1, -.44), b = spotNearYou(.1, .44); E.attend = J.attend = 120;
+    await Promise.all([goTo(E, a.x, a.z, { yaw: yaw - .5 }), goTo(J, b.x, b.z, { yaw: yaw + .5 })]);
+    const far = Math.hypot(pos.x - CX, pos.z - CZ) > .55, base = far ? V(CX, 4.6, CZ) : V(pos.x - Math.sin(yaw) * .7, 4.6, pos.z - Math.cos(yaw) * .7), at = base.clone();
+    E.eye = J.eye = at; CO.cam = { look: () => at, k: 1.3 }; CO.glowT = .22; await wait(1.4); await line(E, STARS.lookup[0], { soft: true }); await line(J, STARS.lookup[1]);
+    for (let i = 0; i < 3; i++) { const c = pick(STARS.con, 'con'), g = who(c[0]), o = other(g); at.set(base.x + rr(-.45, .45), 4.3, base.z + rr(-.45, .45)); await wait(1); g.glad = 1; await line(g, c[1]); await line(o, c[2]);
+      if (i === 0) { const L = Math.random() < .5 ? J : E, sd = L === E ? -1 : 1, s = spotNearYou(.08, sd * .31); L.setState('stand', { x: s.x, z: s.z, yaw: L.yaw }, .55); await wait(.6);
+        L.hands = armOn(L); L.tiltT = (youOnHerLeft(L) ? 1 : -1) * .24; L.face.to.blush = .8; L.eye = null; CO.cam = { look: () => L.eyes(), k: 2 }; await wait(.7); L.face.to.shut = 1; thump();
+        await line(L, pick(STARS.lean[L.name], L.name + 'ln'), { soft: true }); fond(L, 2); await wait(.8); L.face.to.shut = 0; L.eye = at; CO.cam = { look: () => at, k: 1.3 }; await wait(.6); } }
+    at.copy(base); await wait(.8); await line(Math.random() < .5 ? E : J, pick(STARS.wish, 'stw'));
+    let w = await choose('Make a wish', [['More evenings like this one', 0], ['A little courage for tomorrow', 1], ['Someone out there to talk to', 2], ['Keep it a secret', 3]]); if (w === null || w === undefined) w = 3;
+    if (w < 3) await you(['More evenings like this one.', 'A little courage for tomorrow.', 'Someone out there to talk to.'][w]); note(HZ(88), 0, 2.4, .04); note(HZ(91), .25, 2.6, .03);
+    E.eye = J.eye = null; CO.cam = { look: () => E.eyes(), k: 2.2 }; await line(E, STARS.reply[w][0], { soft: true }); CO.cam = { look: () => J.eyes(), k: 2.2 }; await line(J, STARS.reply[w][1]); fond(E, 2); fond(J, 2);
+  } finally { CO.glowT = 0; for (const g of [E, J]) { g.eye = null; g.hands = null; g.tiltT = 0; g.face.to.shut = 0; if (g.free && g.state !== 'lie') { g.mind.face = true; g.mind.linger = g === E ? 9 : 7; } } } }
+
+// --- 4. gifts: her lost hairpin, and a violet from the jar
+const GIFT = {
+  pinFound: ['A silver hairpin, with a tiny wren on the end of it. Somebody will be missing this.'],
+  pin: ["Is that... oh. Oh, {pet}. I have been turning this tower over for that. It was my mother's. Where was it?", "My hairpin! I had quite given it up. ...On your pillow? I cannot think how it came to be on your pillow."],
+  pinWhere: ["On my... yes. Well. I may have looked in on you, once. To see that you were warm. One sheds things. Do not look at me like that."],
+  pinHair: ["You would? ...Very well. Mind the ear; they are ticklish. There. How do I look? No. Do not answer. I can see how I look, by your face."],
+  pinHand: ["Thank you, {pet}. Truly. I shall wear it tomorrow, where you can see it, and every time you look I shall know what you are thinking of."],
+  pinAfter: ["That is the kindest thing anybody has handed me in ninety years. I shall wear it tomorrow, and I shall be insufferable about it."],
+  pinAgain: ["It is safe in my apron pocket, by my heart. I am wearing it tomorrow. I have said so twice now; I am clearly pleased.", "I keep taking it out to look at the little wren. You found it, {pet}. That has made it more mine than it was before.", "Tomorrow, in my hair, where you put it. I have not forgotten. I shall not forget for a century or so."],
+  vioFound: ['One violet, still cool from the windowsill.', 'A violet from the jar. It smells faintly of rain.'],
+  vio: ["For ME? You picked it? With your hand? Nobody's ever... okay. Okay. I'm tucking it behind my ear. How's it look? It's staying there forever.", "Is that a VIOLET? For me? ...I have to sit down. I'm already sitting. I have to sit down more."],
+  vioAfter: ["Violets mean somebody's thinking about you. That's actual flower language, I didn't make that one up. ...Were you? Thinking about me?"],
+  vioAgain: ["Another one! I'm going to need a bigger ear. Other side, then. There. Now I'm symmetrical.", "You keep bringing me flowers and I keep not knowing what to do with my face. Thank you, {pet}.", "This one's going in the teapot lid, so I can see it when I pour. Every cup, I'll think: that one picked me a flower."] };
+function hidePin() { hairpin.visible = false; for (const c of bedRig.children) if (c !== hairpin && Math.hypot(c.position.x + 2.71, c.position.y - .79, c.position.z - 1.365) < .03) c.visible = false; }
+function takeHairpin() { if (MEM.flags.pin) return; MEM.flags.pin = 1; remember(); hidePin(); sfx.clink(); you(GIFT.pinFound[0]); }
+function takeViolet() { if (CO.violet) return; CO.violet = true; sfx.cloth(); you(pick(GIFT.vioFound, 'vf')); }
+if (MEM.flags.pin) { hidePin(); setTimeout(hidePin, 4000); setTimeout(hidePin, 15000); }      // the model of it may arrive after the page does
+async function giveHairpin() { const g = who('elenwe'), F = MEM.flags; if (g.state === 'lie') return; const seated = !g.free && nearHer(g, 1.7); let stood = false;
+  try { if (!seated) { await come(g, .6, 0); stood = true; } g.attend = 60; CO.cam = { look: () => g.eyes(), k: 2.6 };
+    if (F.pinGiven) { g.glad = 1; g.face.to.blush = .6; await line(g, pick(GIFT.pinAgain, 'pga')); return; }
+    await you('(You hold out the silver hairpin with the little wren on it.)'); g.face.to.wide = 1; g.face.to.blush = 1; await wait(.7); await line(g, pick(GIFT.pin, 'pg')); g.face.to.wide = 0;
+    await you('It was on my pillow.'); g.face.to.pout = .7; g.tiltT = .1; await line(g, GIFT.pinWhere[0]); g.face.to.pout = 0; g.tiltT = 0;
+    const c = await choose('', [['Put it in her hair for her', 1], ['Lay it in her hand', 0]]);
+    if (c) { await you('Hold still. Let me.'); CO.cam = { look: () => g.eyes().add(V(0, .07, 0)), k: 2.4 }; g.nodT = .2; g.face.to.shut = 1; await wait(.8); g.ruffle = 1; sfx.cloth(); await wait(.9); sfx.clink(); g.nodT = 0; await wait(.5); g.face.to.shut = 0; g.glad = 1; await line(g, GIFT.pinHair[0]); fond(g, 12); }
+    else { g.glad = 1; await line(g, GIFT.pinHand[0]); fond(g, 10); }
+    F.pinGiven = 1; remember(); thump(); await line(g, GIFT.pinAfter[0], { soft: true });
+  } finally { g.nodT = g.tiltT = 0; g.face.to.shut = g.face.to.wide = g.face.to.pout = 0; if (stood && g.free) await upAgain(g, 10); } }
+async function giveViolets() { const g = who('juniper'), F = MEM.flags; if (g.state === 'lie' || !CO.violet) return; const seated = !g.free && nearHer(g, 1.7); let stood = false;
+  try { if (!seated) { await come(g, .6, 0); stood = true; } g.attend = 60; CO.cam = { look: () => g.eyes(), k: 2.6 }; await you('(You hold out the violet.)'); CO.violet = false;
+    if (F.violets) { g.glad = 1; g.face.to.blush = .7; g.tiltT = -.14; await line(g, pick(GIFT.vioAgain, 'vga')); g.tiltT = 0; fond(g, 1); return; }
+    g.face.to.wide = 1; g.face.to.blush = 1; await wait(.7); await line(g, pick(GIFT.vio, 'vg')); g.face.to.wide = 0; g.tiltT = -.2; g.ruffle = 1; sfx.cloth(); await wait(.9); g.glad = 1; fond(g, 8); F.violets = 1; remember();
+    await line(g, GIFT.vioAfter[0], { soft: true }); const c = await choose('', [['All day', 1], ['Maybe a little', 0]]); g.tiltT = 0;
+    if (c) { await you('All day.'); g.face.to.shut = 1; await line(g, "...I'm going to go and scream into the kettle for a second. In a happy way. Stay there."); g.face.to.shut = 0; fond(g, 2); }
+    else { await you('Maybe a little.'); g.face.to.wink = 1; await line(g, "A little! I'll take a little. A little's how you start a pot."); g.face.to.wink = 0; }
+  } finally { g.tiltT = 0; g.face.to.shut = g.face.to.wide = g.face.to.wink = 0; if (stood && g.free) await upAgain(g, 9); } }
+
+// --- the second menu, and what the hands can find
+const EXTRA = { fortune: teaFortune, read: readAloud, stars: stargaze, pin: giveHairpin, violet: giveViolets };
+async function together(g) { const n = g.name, F = MEM.flags, opts = [];
+  if (n === 'juniper') { opts.push(['Ask her to read your tea leaves', 'fortune']); if (CO.violet) opts.push(['Give her the violet', 'violet']); }
+  else { opts.push(['Ask her to read to you', 'read']); if (F.pinGiven) opts.push(['Ask after her hairpin', 'pin']); else if (F.pin) opts.push(['Give her the silver hairpin', 'pin']); }
+  opts.push(['Look at the stars together', 'stars'], ['Spin the bottle, all three of us', 'bottle'], ['Never mind', null]);
+  const c = await choose('Together', opts); if (c === 'bottle') { await spinBottle(g); return c; } if (c && EXTRA[c]) await EXTRA[c](g); }
+things.push({ get pos() { return V(bedRig.position.x - 2.71, .8, 1.365); }, range: 2.6, walkOnly: true, label: () => !MEM.flags.pin && PART.bed.t > .9 ? 'pick up the hairpin' : null, act: takeHairpin });
+things.push({ get pos() { return this.p || (this.p = recW('bed', .45, 1.4, 3.29)); }, range: 3.3, wide: true, walkOnly: true, label: () => CO.violet ? null : 'pick a violet from the jar', act: takeViolet });
+
+// ---------- spin the bottle ----------
+// HOOKS: (paste this file directly after the company section; it needs nothing else added to run)
+//   1. The bottle itself is the thing you press E on. It is registered at the bottom of this file (`things.push(bottleThing)`), so no edit is
+//      needed for that. It only answers when you look straight at the bottle on the tea table; anywhere else the table keeps 'send the tea table down'.
+//   2. In talkTo(), add one option to the choose() list, before 'Say something…':
+//        ['Spin the bottle', 'bottle'],
+//      and one branch in the if/else chain below it:
+//        else if (c === 'bottle') { await spinBottle(g); break; }
+//   3. Optional, for tests and for __room:   spinBottle: () => moment(spinBottle), BOT
+//   Nothing is needed in frame(): the bottle and the tea tray animate from a small loop on the company timers (`wait(0)`), started at the bottom.
+//
+// The game: the tea table comes up, Juniper puts the tea tray on the spare cushion, the three of you kneel round the table and the bottle picks
+// who takes a dare. Half the dares are sweet and silly, half are cozy: a kiss on the cheek, a kiss, a cuddle, a held hand. Nothing more than that.
+const BOT = { on: false, ang: 265 * DEG, lay: 0, layT: 0, tray: 0, trayT: 0, round: 0, last: { elenwe: -9, juniper: -9, you: -9 }, t0: 0, deg: { elenwe: 85, juniper: 205, you: 325 } };
+const seatW = (deg, r, y) => W3(TEA.x + Math.cos(deg * DEG) * r, y || 0, TEA.z + Math.sin(deg * DEG) * r);
+const TEAW = W3(TEA.x, 0, TEA.z), MYSEAT = seatW(325, .78, 1.0), BOTW = W3(TEA.x, .42, TEA.z), yawAt = (a, b) => Math.atan2(a.x - b.x, a.z - b.z);
+const bottle = new T.Group(), bottleTip = new T.Group(); bottle.add(bottleTip); teaTable.add(bottle); bottle.visible = false;
+{ const o = { parent: bottleTip }, glass = std({ color: 0x2c6e4a, roughness: .1, transparent: true, opacity: .8, emissive: 0x0b2a18, emissiveIntensity: .7 });
+  put(new T.LatheGeometry([[0, -.11], [.03, -.11], [.034, -.1], [.034, 0], [.03, .03], [.014, .06], [.012, .1], [.0145, .102], [.0145, .11], [0, .11]].map(p => new T.Vector2(p[0], p[1])), 24), glass, 0, 0, 0, o);
+  put(new T.CylinderGeometry(.0346, .0346, .05, 24, 1, true), std({ color: 0xe6d9b8, roughness: .9 }), 0, -.05, 0, o); put(new T.CylinderGeometry(.011, .0115, .02, 10), std({ color: 0x9a7448, roughness: 1 }), 0, .116, 0, o); }
+const BSTAND = [Math.cos(265 * DEG) * .275, Math.sin(265 * DEG) * .275], TRAYTO = [Math.cos(150 * DEG) * .74, .158, Math.sin(150 * DEG) * .74];
+// every frame: the bottle stands at the table's edge when the table is up, and lies in the middle for the game; the tray goes to the spare cushion and back
+function bottleTick() { const dt = clamp(S.t - BOT.t0, 0, .05); BOT.t0 = S.t; const up = sm((PART.tea.t - .8) / .2);
+  BOT.lay = ease(BOT.lay, BOT.layT, 5, dt); BOT.tray = ease(BOT.tray, BOT.on && PART.tea.t > .95 ? BOT.trayT : 0, 3.2, dt);
+  bottle.visible = up > .01 && FOLK.length === 2; bottle.scale.setScalar(Math.max(up, .01)); const k = sm(BOT.lay);
+  bottle.position.set(lerp(BSTAND[0], 0, k), lerp(.4875, .4115, k) + .06 * Math.sin(Math.PI * k), lerp(BSTAND[1], 0, k)); bottleTip.rotation.z = -Math.PI / 2 * k; bottle.rotation.y = -BOT.ang;
+  if (BOT.tray > .002 || BOT.trayOn) { const s = sm(BOT.tray); BOT.trayOn = BOT.tray > .002; teaSet.position.set(TRAYTO[0] * s, lerp(.3775, TRAYTO[1], s) + .2 * Math.sin(Math.PI * s), TRAYTO[2] * s); if (!BOT.trayOn) teaSet.position.set(0, .3775, 0); } }
+function tock(v) { const c = actx(); if (!c || !S.sound) return; const t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1500 + Math.random() * 500, t0); o.frequency.exponentialRampToValueAtTime(420, t0 + .05);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.05 * v, t0 + .004); g.gain.exponentialRampToValueAtTime(.0004, t0 + .07); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + .09); }
+async function spinTo(key) { const tau = Math.PI * 2, a = BOT.deg[key] * DEG + (Math.random() - .5) * .16, from = BOT.ang, d = ((a - from) % tau + tau) % tau + tau * (3 + ((Math.random() * 3) | 0)), dur = 3 + d / tau * .24, t0 = S.t; let hp = Math.floor(from / Math.PI);
+  sfx.clink(); for (;;) { await wait(0); const u = clamp((S.t - t0) / dur, 0, 1); BOT.ang = from + d * (1 - Math.pow(1 - u, 3.2)); const h = Math.floor(BOT.ang / Math.PI); if (h !== hp) { hp = h; tock(clamp((1 - u) * 1.7, .2, 1)); } if (u >= 1) break; }
+  BOT.ang = a % tau; tock(1); }
+function landOn() { const ks = ['elenwe', 'juniper', 'you'], w = ks.map(k => BOT.last[k] === BOT.round - 1 ? .3 : 1 + .8 * Math.min(4, BOT.round - BOT.last[k])); let r = Math.random() * (w[0] + w[1] + w[2]);
+  for (let i = 0; i < 3; i++) { r -= w[i]; if (r <= 0) return ks[i]; } return 'you'; }
+
+// --- places round the table: her own cushion, facing you from close by, or side by side with you
+const sideOf = g => { const lx = -Math.cos(g.yaw), lz = Math.sin(g.yaw); return (MYSEAT.x - g.st.pos.x) * lx + (MYSEAT.z - g.st.pos.z) * lz > 0 ? 1 : -1; };      // +1 when you are on her left
+async function scoot(g, where, quick) { if (g.bat === where) return; const n = g.name, sg = n === 'elenwe' ? 1 : -1; let p, yw, y = 0, deg = BOT.deg.you + sg * 40;
+  if (where === 'own') { deg = n === 'elenwe' ? 85 : 205; p = seatW(deg, n === 'juniper' ? .76 : .74); yw = yawAt(p, TEAW); y = .1; }
+  else if (where === 'beside') { deg = BOT.deg.you + sg * 27; p = seatW(deg, .8); yw = yawAt(p, TEAW); }
+  else { if (where === 'close') deg = BOT.deg.you + sg * 31; p = seatW(deg, .76); yw = yawAt(p, MYSEAT); }
+  g.bat = where; BOT.deg[n] = deg; g.free = true; g.ruffle = .5; if (!quick) sfx.cloth(); g.setState('floor', { x: p.x, z: p.z, yaw: yw, y }, quick ? .35 : .7); await wait(quick ? .4 : .75); }
+const camOn = (look, k) => { CO.cam = { pos: MYSEAT, look, k: k || 2.5 }; };
+const flash = (g, k, s) => { g.face.to[k] = 1; wait(s || 1).then(() => { g.face.to[k] = 0; }); };
+const giggle = g => { g.glad = 1; for (let i = 0; i < 4; i++) wait(i * .11).then(() => blip(g)); };
+const holdHand = g => t => { const p = g.st.pos; return { [sideOf(g) > 0 ? 'L' : 'R']: V(lerp(MYSEAT.x, p.x, .42), .5 + Math.sin(t * 1.3) * .006, lerp(MYSEAT.z, p.z, .42)), pole: V(0, -1, 0), flat: true }; };
+
+// --- what they say at the table
+const BL = {
+  elenwe: {
+    land: ["Oh. It would be me.", "The bottle has opinions, I see.", "Me? Very well. Do your worst, {pet}. Gently.", "Two hundred and forty-three years, and undone by a cordial bottle."],
+    landYou: ["It's you, {pet}. Hold still while we confer.", "You. Oh, good. I have been saving one.", "The bottle points at you. So do I, rather."],
+    picks: ["I am to choose for her? Delightful.", "Juniper. Sit up straight. I have one for you."],
+    again: ["Again? I was hoping you'd say so.", "Spin, {pet}. I'm feeling lucky."],
+    nice3: [["One. You are gentle with small things. I noticed it the first evening.", "Two. You listen with your whole face.", "Three. The room is warmer with you in it. I have checked this against the stove."],
+      ["One: your laugh. It arrives late and then stays.", "Two: you came up all those stairs, and you keep coming.", "Three... no. The third I shall tell you in the dark. It's too soft for lamplight."]],
+    voice: ["Ahem. Tea! Tea tea tea! The leaves say tea! The kettle is in C! Is anyone cold? I'm cold! Tea!", "Ahem. Hi {you}! Hi! I'm being normal! I read your leaves! It's a heart! I said it!"],
+    voiceBack: ["I do not sound like that. Nobody sounds like that. That was a very slow owl.", "Is that meant to be me? I have never once said 'ahem'."],
+    secret: ["A secret. When you are out, I sit on your side of the bed to read. It is warmer in my head that way.", "A secret, then. I cannot whistle. Two centuries of trying. Juniper must never know. ...She is right here, isn't she.",
+      "Very well. The first evening you came up the stair, I had been on the same page for an hour. I never did finish that book. I didn't care to."],
+    toast: ["To rain on slates, and the three of us under them.", "To {you}. May the stairs always seem short."], toastEcho: ["Hear, hear.", "To that. And to whoever invented quilts."],
+    tickleBefore: ["Tickle you? An elf does not tickle. An elf... investigates.", "Hold still, {pet}. This is a dare, I'm obliged."], tickle: ["Ah. There. That's the spot, isn't it. I shall remember that.", "You're laughing! Oh, I like that sound. Again."], tickleAfter: ["I regret nothing.", "I'll stop. For now. I know where you're ticklish and I've a long memory."],
+    hair: ["Hold still, little wren. You have ash in your fringe again.", "There. One braid, small, behind the ear. Now you are nearly respectable."], hairBack: ["Gently. That braid took an hour.", "Oh. That is rather nice, actually. Carry on."],
+    sit: ["Sit by you? That is hardly a dare. That is a kindness to me.", "Move your knee, {pet}. There. Now I'm exactly where I wanted to be."],
+    cheekBefore: ["A kiss on the cheek. How very proper. Turn your face a little.", "The cheek? As you wish. Come here."], cheekAfter: ["There. Chaste as a library.", "Mm. You're warm. I may have lingered."],
+    kissBefore: ["A dare is a dare, {pet}. Come here.", "In front of Juniper? ...Yes. Come here.", "I was hoping it would say that."], kissAfter: ["Mm. I should lose at this game more often.", "Well. The bottle may stay.", "Now my ears are scarlet and everyone can see. Worth it."],
+    cuddleBefore: ["Come, then. Lean on me. I'm a very good height for leaning.", "A cuddle. Finally, a sensible dare."], cuddle: ["There. Let the rain do the talking for a minute.", "You may stay like this past the dare. I shan't tell the bottle.", "Mm. You fit just here, under my chin."], cuddleAfter: ["The minute's up. I'm ignoring that.", "Thank you, {pet}. I needed that more than I knew."],
+    whisper: ["Lean in. ...I listen for your step on the stair every single evening.", "Closer. ...You are the best thing this tower has seen in two hundred years, and it has seen comets.", "Shh. Only for you: I am very, very glad you are mine to fuss over.", "Come here. ...Whatever today was, {pet}, you're home now."],
+    handsBefore: ["Your hand, then. Give it here.", "For a whole round? I shall try to bear it."], handsAfter: ["You may have your hand back. I'd rather you didn't want it.", "The round's over. ...One more moment."],
+    browBefore: ["Forehead to forehead. An old elvish thing. It means: I see you.", "Come close. Closer. There."], brow: ["There you are. I see you, {pet}.", "Breathe with me. In... and out. That's all there is to do."],
+    complimented: ["Oh. ...Say that once more, slowly, so I can keep it.", "You do know that elves blush from the ears down. Look what you've done."], notMe: ["And nothing for me? I see how it is. I'm not sulking. Elves don't sulk.", "Hmph. I shall remember this at bedtime."],
+    close: ["A fine game. I have not laughed like that since the last century. I mean that literally.", "Thank you for playing, {pet}. I'm keeping the bottle on the table. For next time."] },
+  juniper: {
+    land: ["ME! It picked me! ...Is that good or bad?", "Oh no. Oh yes. Oh no.", "The bottle loves me. Everyone saw.", "It's pointing right at me! Hi, bottle."],
+    landYou: ["YOU! Our turn to pick! Elenwë, huddle!", "It's you! I have SO many ideas. Most of them are allowed.", "Ha! It's you, {pet}! No take-backs!"],
+    picks: ["I get to pick for Elenwë? Oh, this is the best day.", "Elenwë. Elenwë. I've got a good one."],
+    again: ["Spin it spin it spin it!", "Again! I've got a feeling about this one."],
+    nice3: [["One! You hold your cup with both hands, like it matters. It does matter.", "Two! You say thank you to the kettle. I heard you. Don't deny it.", "Three! Um. Your face. Just, the whole face. Good face."],
+      ["One: you came back. That's the big one.", "Two: you laugh at my jokes, even the tea ones. Especially the tea ones.", "Three: when you're here I forget to be cold. That's never happened before."]],
+    voice: ["Okay okay. Ahem. I am Elenwë. I am two hundred and forty-three. I have read this page four times. I am not blushing. Elves reflect firelight.", "Ahem. Good evening, dear. Have you eaten? Sit up straight. I am not staring, I am reading. At you."],
+    voiceBack: ["I don't say tea that much! ...Do I? ...Does anyone want tea?", "That's not my voice! Mine's lower. And cooler. Right, {you}? Right?"],
+    secret: ["Secret! Okay. I talk to the stove when you're not here. Mostly about you. It's a very good listener.", "Okay, secret. The first fortune I read you? The leaves just said 'stay'. I told you it was blurry. It wasn't blurry.",
+      "A secret. Sometimes I put the kettle on just so the room sounds less empty. I haven't needed to since you came."],
+    toast: ["To us! And to tea! And to the bottle, which used to have elderflower in it and now has a JOB!", "To {you}! Best thing to ever come up through a hole in the floor!"], toastEcho: ["To us! Clink! I said clink out loud, sorry.", "Cheers! Mind the pot!"],
+    tickleBefore: ["Tickle dare! I'm SO good at this. I have eleven cousins. I trained for this.", "Oh, you're in trouble now. Incoming!"], tickle: ["Tickle tickle tickle! Got you! There's the laugh!", "Ha! Ribs! Everybody's got ribs!"], tickleAfter: ["I win! Tickling has winners and it's me.", "Okay, okay, truce. Truce! ...One more. Okay, truce."],
+    hair: ["Ooh, I get to touch the braid? I've wanted to touch the braid for MONTHS.", "Hold still, I'm putting a tiny flower in. It's a violet. You're welcome."], hairBack: ["It's not ash, it's seasoning.", "Ooh. That feels nice. Do the other side."],
+    sit: ["Sit next to you? Scoot over. Scooting. I'm there.", "Best dare. Hi. Hello. I live here now."],
+    cheekBefore: ["Cheek kiss! Easy! Hold still, I've got to aim.", "Okay, turn your head. Other way. There!"], cheekAfter: ["Mwah! Got you. Right on the cheek.", "Hee. You went pink. I saw."],
+    kissBefore: ["A real one? In front of everybody? ...Okay, c'mere.", "Dare's a dare! Lean down, I'm short even kneeling.", "Yes. Yes yes. Come here."], kissAfter: ["Hee. I like this game SO much.", "My ears are ringing. Is that the kettle? No. It's me.", "Okay, whoever invented this bottle gets free tea for life."],
+    cuddleBefore: ["Cuddle dare! Arms up, I'm coming in.", "I'm very good at this one. I'm basically a hot water bottle."], cuddle: ["Mmf. You're so warm. Nobody move.", "This is nice. This is the nicest dare.", "I can hear your heart. It's doing a good job."], cuddleAfter: ["Do I have to let go? The bottle didn't say when.", "Okay. Okay, letting go. Slowly."],
+    whisper: ["C'mere, it's a whisper one. ...You're my favourite person. Don't tell the kettle.", "Lean in. ...I saved you the good cup. I always save you the good cup.", "Psst. ...I'm really glad you're here. Like, a lot. Like, a silly amount.", "Shh, secret. ...Today's done. You did it. I'm proud of you."],
+    handsBefore: ["Hand! Give it. Mine now.", "A whole round of hand holding? Don't mind if I do."], handsAfter: ["Round's over. I'm not letting go. Okay, I'm letting go. Slowly.", "You've got good hands. Warm. Ten out of ten."],
+    browBefore: ["Forehead bump! Gently. Like two teacups.", "Okay, come close. Closer. Boop."], brow: ["Hi. You've got little flecks in your eyes. I never noticed.", "This is nice. It's quiet in here. In the between-us bit."],
+    complimented: ["STOP. No. Keep going. Say it again but slower.", "I'm going to put that in a jar and keep it on the shelf with the good cups."], notMe: ["Hey! What about me? I'm RIGHT here! I'm adorable!", "Rude. Correct, but rude. I want one next time."],
+    close: ["Best game. I won. Nobody was counting, but I won.", "Again tomorrow? I'll find a better bottle. No. This is the best bottle."] } };
+const COMPL = { elenwe: ["Elenwë, you make this whole room feel safe.", "Elenwë, I could listen to you read the back of a tea tin.", "Elenwë, you're the most beautiful thing in this tower, star ceiling included."],
+  juniper: ["Juniper, everything is warmer when you're around.", "Juniper, your laugh is my favourite sound in the room.", "Juniper, you make the best tea and the best company."] };
+const MIMIC = { elenwe: "I am not blushing. Elves reflect firelight. Everyone knows this.", juniper: "Tea? Tea. TEA! The leaves said so! Is anyone cold?" };
+
+// --- the cozy ones
+async function seatKiss(g) { const n = g.name, m = MEM[n], first = !m.kisses; await scoot(g, 'near'); camOn(() => g.eyes(), 3); await wait(.3); await line(g, pick(first ? SAY[n].kissFirst : BL[n].kissBefore, 'b' + n + 'kb'));
+  g.hands = shoulders(g, 0, .02); g.face.to.blush = 1; g.tiltT = n === 'elenwe' ? .14 : -.16; await wait(.55);
+  CO.cam = { pos: () => { const mt = g.mouth(), d = V(MYSEAT.x - mt.x, 0, MYSEAT.z - mt.z).normalize(); return V(mt.x + d.x * .16, mt.y + .035, mt.z + d.z * .16); }, look: () => g.mouth().add(V(0, .028, 0)), k: 1.5 };
+  await wait(.9); g.face.to.shut = 1; g.face.to.kiss = .8; CO.lidsT = .82; CO.glowT = 1; CO.rollT = -g.tiltT * .5; await wait(1.1); smooch(); thump(); m.kisses++; fond(g, first ? 8 : 4); await wait(1.7);
+  CO.lidsT = 0; CO.glowT = .25; g.face.to.kiss = 0; CO.rollT = 0; camOn(() => g.eyes(), 1.8); await wait(.7); g.face.to.shut = 0; g.tiltT = 0; await wait(.4);
+  await line(g, pick(first ? SAY[n].kissFirstAfter : BL[n].kissAfter, 'b' + n + 'ka')); g.hands = null; CO.glowT = 0; }
+async function cheekKiss(g, quiet) { const n = g.name; await scoot(g, 'close'); camOn(() => g.eyes(), 3); if (!quiet) await line(g, pick(BL[n].cheekBefore, 'b' + n + 'cb'));
+  camOn(() => { const e = g.eyes(), dx = e.x - MYSEAT.x, dz = e.z - MYSEAT.z, l = Math.hypot(dx, dz) || 1, sg = n === 'elenwe' ? 1 : -1; return V(e.x - dz / l * .3 * sg, e.y - .02, e.z + dx / l * .3 * sg); }, 1.6);      // you turn your cheek to her
+  g.face.to.blush = .8; g.tiltT = n === 'elenwe' ? .12 : -.12; await wait(.8); g.face.to.shut = 1; g.face.to.kiss = .7; CO.glowT = .6; CO.lidsT = .25; await wait(.7); smooch(); fond(g, 2); await wait(.9);
+  g.face.to.kiss = 0; g.face.to.shut = 0; g.tiltT = 0; CO.glowT = 0; CO.lidsT = 0; camOn(() => g.eyes(), 2.2); await wait(.4); if (!quiet) await line(g, pick(BL[n].cheekAfter, 'b' + n + 'ca')); }
+async function cuddle(g) { const n = g.name; camOn(() => g.eyes(), 3); await line(g, pick(BL[n].cuddleBefore, 'b' + n + 'cu')); await scoot(g, 'beside'); g.tiltT = sideOf(g) * .3; g.face.to.shut = 1; g.face.to.blush = .7; g.glad = 1;
+  camOn(() => BOTW.clone().lerp(g.eyes(), .42), 1.6); CO.glowT = .6; CO.lidsT = .28; thump(); await wait(1.4); await line(g, pick(BL[n].cuddle, 'b' + n + 'cd'), { soft: true }); await wait(1.6); thump(); await line(g, pick(BL[n].cuddle, 'b' + n + 'cd'), { soft: true }); fond(g, 3); await wait(1.2);
+  CO.glowT = 0; CO.lidsT = 0; g.tiltT = 0; g.face.to.shut = 0; camOn(() => g.eyes(), 2.4); await line(g, pick(BL[n].cuddleAfter, 'b' + n + 'cx')); }
+async function brow(g) { const n = g.name; camOn(() => g.eyes(), 3); await line(g, pick(BL[n].browBefore, 'b' + n + 'bb')); await scoot(g, 'close'); g.hands = shoulders(g, 0, .02); g.nodT = -.1; g.face.to.blush = .6;
+  CO.cam = { pos: () => { const e = g.eyes(), d = V(MYSEAT.x - e.x, 0, MYSEAT.z - e.z).normalize(); return V(e.x + d.x * .19, e.y + .01, e.z + d.z * .19); }, look: () => g.eyes(), k: 1.4 }; await wait(1.3); g.face.to.shut = 1; CO.lidsT = .55; CO.glowT = .7;
+  await wait(1.2); await line(g, pick(BL[n].brow, 'b' + n + 'br'), { soft: true }); fond(g, 3); await wait(1.3); CO.lidsT = 0; CO.glowT = 0; g.face.to.shut = 0; g.nodT = 0; g.hands = null; camOn(() => g.eyes(), 1.8); await wait(.7); }
+
+// --- dares for whichever of them the bottle picks. `o` is the other one.
+const DARES = [
+  { id: 'nice3', call: "Three nice things about {you}. Out loud.", label: () => 'Say three nice things about me', run: async g => { const L = pick(BL[g.name].nice3, 'b' + g.name + 'n3'); g.face.to.blush = .5; for (const s of L) await line(g, s); fond(g, 2); } },
+  { id: 'voice', call: "Do an impression of me. Go on. I can take it.", label: (g, o) => 'Do your best ' + NAMES[o.name], run: async (g, o) => { await line(g, pick(BL[g.name].voice, 'b' + g.name + 'vo')); giggle(g); camOn(() => o.eyes(), 3); flash(o, 'pout', 2.2); await line(o, pick(BL[o.name].voiceBack, 'b' + o.name + 'vb')); camOn(() => g.eyes(), 3); fond(g, 1); fond(o, 1); } },
+  { id: 'secret', call: "Tell {you} a secret. A real one.", label: () => 'Tell me a secret', run: async g => { g.face.to.blush = .7; await line(g, pick(BL[g.name].secret, 'b' + g.name + 'se'), { soft: true }); fond(g, 2); } },
+  { id: 'toast', call: "Make a toast. A proper one.", label: () => 'Make a toast', run: async (g, o) => { await line(g, pick(BL[g.name].toast, 'b' + g.name + 'to')); sfx.clink(); g.glad = o.glad = 1; await line(o, pick(BL[o.name].toastEcho, 'b' + o.name + 'te')); fond(g, 1); } },
+  { id: 'tickle', call: "Tickle {you}. No mercy.", label: () => 'Tickle me. I dare you', run: async g => { const n = g.name; await line(g, pick(BL[n].tickleBefore, 'b' + n + 'tb')); await scoot(g, 'close'); g.hands = shoulders(g, -.05, .3);
+      camOn(() => g.eyes().add(V(Math.sin(S.t * 21) * .035, Math.sin(S.t * 17) * .03, 0)), 7); giggle(g); line(g, pick(BL[n].tickle, 'b' + n + 'ti')); await wait(1.2); await you(pick(['Ha! Stop, stop!', 'No! Not the ribs!', 'That tickles! Mercy!'], 'btk')); giggle(g); await wait(.8);
+      g.hands = null; camOn(() => g.eyes(), 3); await line(g, pick(BL[n].tickleAfter, 'b' + n + 'ta')); fond(g, 2); } },
+  { id: 'hair', call: "Fix my hair. Gently.", label: (g, o) => 'Fix ' + NAMES[o.name] + '’s hair', run: async (g, o) => { const n = g.name, H = BL[n].hair; g.eye = o.eyes(); o.eye = g.eyes(); camOn(() => o.eyes().lerp(g.eyes(), .5), 2.5); await line(g, H[0]); o.ruffle = 1; sfx.cloth(); o.nodT = -.08; o.face.to.shut = 1;
+      await line(o, pick(BL[o.name].hairBack, 'b' + o.name + 'hb')); o.ruffle = 1; await line(g, H[1]); o.nodT = 0; o.face.to.shut = 0; g.eye = o.eye = null; fond(g, 1); fond(o, 1); } },
+  { id: 'sit', call: "Go and sit beside {you}.", label: () => 'Come and sit by me', run: async g => { await line(g, pick(BL[g.name].sit, 'b' + g.name + 'si')); await scoot(g, 'beside'); g.buntil = BOT.round + 1; g.glad = 1; g.face.to.blush = .5; fond(g, 2); } },
+  { id: 'cheek', cozy: 1, call: "A kiss on the cheek for {you}.", label: () => 'A kiss on my cheek', run: g => cheekKiss(g) },
+  { id: 'kiss', cozy: 1, call: "Kiss {you}. A real one.", label: () => 'A kiss', run: async (g, o) => { await seatKiss(g); if (Math.random() < .6) { camOn(() => o.eyes(), 3); flash(o, 'wide', 1); await line(o, pick(SAY[o.name].kissAside, o.name + 'as')); } } },
+  { id: 'cuddle', cozy: 1, call: "Cuddle {you}. One whole minute.", label: () => 'Cuddle up for a minute', run: g => cuddle(g) },
+  { id: 'whisper', cozy: 1, call: "Whisper something sweet to {you}.", label: () => 'Whisper me something sweet', run: async g => { await scoot(g, 'close'); g.face.to.blush = .7; g.tiltT = g.name === 'elenwe' ? .1 : -.1; CO.glowT = .4; CO.lidsT = .15; await line(g, pick(BL[g.name].whisper, 'b' + g.name + 'wh'), { soft: true }); fond(g, 3); await wait(.6); g.tiltT = 0; CO.glowT = 0; CO.lidsT = 0; } },
+  { id: 'hands', cozy: 1, call: "Hold hands with {you} for a round.", label: () => 'Hold my hand for a round', run: async g => { await line(g, pick(BL[g.name].handsBefore, 'b' + g.name + 'ha')); await scoot(g, 'beside'); g.bhold = true; g.hands = holdHand(g); g.buntil = BOT.round + 1; g.face.to.blush = .7; g.glad = 1; fond(g, 2); await wait(.8); } },
+  { id: 'brow', cozy: 1, call: "Forehead to forehead with {you}.", label: () => 'Forehead to forehead', run: g => brow(g) }];
+
+// --- and for you, when it points your way: they choose
+const YOURS = [
+  async (E, J) => { const a = Math.random() < .5 ? E : J, b = other(a); await line(a, a === E ? "Dare: tell us one good thing from today. A real one. Small counts." : "Dare! One good thing from today. Tiny is fine. A good sandwich counts.");
+    const R = [["Something made me laugh", a === E ? "Then today was not wasted. Tell me what it was at bedtime; I want to laugh too." : "What was it? No wait, save it! Tell me in bed so I can laugh into the pillow.", 2], ["I got something done", a === E ? "Well done, {pet}. Truly. Finishing things is harder than anyone admits." : "YES. Done things! I'm proud of you. That's a two-biscuit achievement.", 3],
+      ["Honestly? This, right now", a === E ? "Oh. ...You cannot simply say that to a person mid-game." : "This? Us? The bottle? ...I'm going to cry into the teapot.", 3], ["It was a hard one today", a === E ? "Then we shall be the good thing, and the dare is ours. And tomorrow you tell one person out there that today was hard. Will you?" : "Okay. Then WE'RE the good thing. That's the rule now. And tomorrow, tell one real-life someone it was rough? Then come tell me you did.", 4]];
+    const r = await choose('', R.map(x => [x[0], x])) || R[2]; await you(r[0]); camOn(() => a.eyes(), 3); await line(a, r[1]); fond(a, r[2]); camOn(() => b.eyes(), 3); await line(b, r === R[3] ? (b === E ? "We'll ask, you know. Gently. But we'll ask." : "Deal? Say deal. I'm holding you to it.") : (b === E ? "A good thing, shared. That makes two." : "Good things! More of those, please.")); fond(b, 1); },
+  async (E, J) => { await line(E, "Dare: pay one of us a compliment. A proper one, with eye contact."); const g = await choose('', [[NAMES.elenwe, E], [NAMES.juniper, J]]) || J, o = other(g); camOn(() => g.eyes(), 3); await you(pick(COMPL[g.name], 'bco' + g.name)); g.face.to.blush = 1; flash(g, 'wide', .8);
+    await line(g, pick(BL[g.name].complimented, 'b' + g.name + 'cp')); fond(g, 3); camOn(() => o.eyes(), 3); flash(o, 'pout', 2); await line(o, pick(BL[o.name].notMe, 'b' + o.name + 'nm')); },
+  async (E, J) => { await line(J, "Dare: you have to kiss one of us. You pick! No pressure. Pick me."); flash(E, 'pout', 1.2); const c = await choose('', [['Kiss ' + NAMES.elenwe, 'e'], ['Kiss ' + NAMES.juniper, 'j'], ['A kiss on the cheek for each', 'b']]) || 'b';
+    if (c === 'b') { await cheekKiss(E, true); await line(E, pick(BL.elenwe.cheekAfter, 'belenweca')); await scoot(E, 'own', true); await cheekKiss(J, true); await line(J, pick(BL.juniper.cheekAfter, 'bjuniperca')); }
+    else { const g = c === 'e' ? E : J, o = other(g); await seatKiss(g); camOn(() => o.eyes(), 3); await line(o, pick(BL[o.name].notMe, 'b' + o.name + 'nm')); } },
+  async (E, J) => { const g = Math.random() < .5 ? E : J, o = other(g); camOn(() => g.eyes(), 3); g.face.to.blush = .8; await line(g, g === E ? "The bottle says you. I say the forfeit is mine to collect." : "Bottle picked you, I pick me. Kiss! Those are the rules. I just made them."); await seatKiss(g);
+    camOn(() => o.eyes(), 3); flash(o, 'wide', 1); await line(o, pick(SAY[o.name].kissAside, o.name + 'as')); },
+  async (E, J) => { await line(J, "Dare: do an impression of one of us. Go on. We can take it."); const g = await choose('', [['Do ' + NAMES.elenwe, E], ['Do ' + NAMES.juniper, J]]) || E, o = other(g); await you(MIMIC[g.name]); giggle(o); camOn(() => g.eyes(), 3); flash(g, 'pout', 2.4);
+    await line(g, g === E ? "I do not sound like that. ...Do I sound like that?" : "I don't say tea that much! ...Tea, anyone?"); camOn(() => o.eyes(), 3); await line(o, o === J ? "You sound EXACTLY like that. Do it again!" : "Uncanny. I could hear the kettle."); fond(g, 1); fond(o, 2); },
+  async (E, J) => { await line(E, "Dare: sit still and be held. By both of us. At once."); await Promise.all([scoot(E, 'close'), scoot(J, 'close')]); E.hands = shoulders(E, .1); J.hands = shoulders(J, .08, .1); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16; J.tiltT = .18;
+    camOn(() => J.eyes().lerp(E.eyes(), .5), 2); CO.glowT = .6; CO.lidsT = .3; thump(); await wait(1.2); await line(J, "Squeeze! This is the best dare. I thought of it first.", { soft: true }); thump(); await line(E, "Breathe out, {pet}. We have you. Both sides.", { soft: true }); fond(E, 3); fond(J, 3); await wait(1.2);
+    CO.glowT = 0; CO.lidsT = 0; E.hands = J.hands = null; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = 0; },
+  async (E, J) => { const a = Math.random() < .5 ? E : J, b = other(a); await line(a, a === E ? "Truth, in place of a dare: what is one thing you want from tomorrow?" : "Truth instead! What's one thing you want out of tomorrow? Just one.");
+    const R = [["To get outside for a bit", a === E ? "Good. Go and be rained on a little. Then come and tell me what you saw." : "Outside! Yes! Bring me back a leaf. Or a story. A story's lighter."], ["To talk to somebody", a === E ? "Oh, I do like that one. Even a few words. People are warmer than they look from a distance, {pet}." : "Do it! Say hi to someone! Then run back up here and tell me EVERYTHING they said."],
+      ["To finish one thing", a === E ? "One thing. Not five. I shall ask you tomorrow evening, and I'll be pleased either way." : "One thing! I believe in you. I'll have tea ready for the victory."], ["To rest", a === E ? "Then rest. It is not laziness; it's upkeep. Even candles are trimmed." : "Resting's a real thing to do. It's my best spell. I'll guard the quilt."]];
+    const r = await choose('', R.map(x => [x[0], x])) || R[3]; await you(r[0]); camOn(() => a.eyes(), 3); await line(a, r[1]); fond(a, 2); camOn(() => b.eyes(), 3); await line(b, b === E ? "We'll be here when you come back up, whichever it turns out to be." : "And we'll be right here after. Kettle on."); fond(b, 1); },
+  async (E, J) => { await line(J, "Dare: you have to NOT laugh. Ten seconds. Elenwë, get the other side!"); await Promise.all([scoot(E, 'close'), scoot(J, 'close')]); E.hands = shoulders(E, -.05, .3); J.hands = shoulders(J, -.05, .3);
+    camOn(() => J.eyes().lerp(E.eyes(), .5).add(V(Math.sin(S.t * 21) * .04, Math.sin(S.t * 17) * .03, 0)), 7); giggle(J); line(J, pick(BL.juniper.tickle, 'bjuniperti')); await wait(1.4); giggle(E); await you("Ha! No! That's cheating!"); giggle(J); await wait(.6);
+    E.hands = J.hands = null; camOn(() => J.eyes(), 3); await line(J, "You lasted three seconds!"); camOn(() => E.eyes(), 3); await line(E, "Two. I counted. I am very fond of that laugh, {pet}."); fond(E, 2); fond(J, 2); },
+  async (E, J) => { await line(E, "Dare: a toast, {pet}. You choose what we drink to."); const R = [["To rainy evenings", "To rain! Nobody can make us go anywhere!", "To rain on slates. Long may it fall."], ["To the two of you", "To US? You're toasting US? I'm going to need a minute.", "Oh. ...To us, then. All three. I insist on three."], ["To tomorrow", "To tomorrow! It's going to be a good one. The leaves owe me.", "To tomorrow, and to you walking out into it. We'll keep the lamps lit."]];
+    const r = await choose('', R.map(x => [x[0], x])) || R[0]; await you(r[0] + '.'); sfx.clink(); E.glad = J.glad = 1; camOn(() => J.eyes(), 3); await line(J, r[1]); camOn(() => E.eyes(), 3); await line(E, r[2]); fond(E, 2); fond(J, 2); },
+  async (E, J) => { await line(E, "Dare: head pats. Both of us. Evenly, mind."); for (const g of [J, E]) { await scoot(g, 'close'); camOn(() => g.eyes().add(V(0, .05, 0)), 3); g.nodT = -.12; g.face.to.shut = 1; g.glad = 1; g.face.to.blush = .6;
+      for (let i = 0; i < 3; i++) { g.ruffle = 1; sfx.cloth(); await wait(.5); } await line(g, pick(SAY[g.name].pat, g.name + 'p')); fond(g, 2); g.nodT = 0; g.face.to.shut = 0; await scoot(g, 'own', true); } }];
+
+// --- the game
+async function gather() { const E = who('elenwe'), J = who('juniper'), pe = seatW(85, .74), pj = seatW(205, .76); let moved = false;
+  if (PART.bed.on) { PART.bed.on = false; moved = true; } if (!PART.tea.on) { PART.tea.on = true; moved = true; sfx.clink(); } if (moved) setScene(null);
+  for (const g of FOLK) { g.mind.linger = 0; g.mind.face = false; g.bat = null; g.bhold = false; g.buntil = undefined; g.hands = null; } BOT.deg.elenwe = 85; BOT.deg.juniper = 205;
+  CO.cam = { pos: MYSEAT, look: () => BOTW, k: 1.5 };
+  const seatE = (async () => { if (!(await goTo(E, pe.x, pe.z, { pose: 'floor', yaw: yawAt(pe, TEAW), y: .1, dur: .8 })) || E.state !== 'floor') { E.free = true; E.setState('floor', { x: pe.x, z: pe.z, yaw: yawAt(pe, TEAW), y: .1 }, .5); await wait(.55); } E.bat = 'own'; })();
+  const seatJ = (async () => { while (PART.tea.t < .97) await wait(.1);
+    if (J.free) { if (!(await goTo(J, pj.x, pj.z, { pose: 'floor', yaw: yawAt(pj, TEAW), y: .1, dur: .7 })) || J.state !== 'floor') { J.setState('floor', { x: pj.x, z: pj.z, yaw: yawAt(pj, TEAW), y: .1 }, .5); await wait(.55); } }
+    else { J.mind.tk++; J.free = true; J.setState('floor', { x: pj.x, z: pj.z, yaw: yawAt(pj, TEAW), y: .1 }, .3); await wait(.35); } J.bat = 'own'; })();
+  return Promise.all([seatE, seatJ]); }
+async function lingerAtTable(g) { const tk = g.mind.tk; let s = rr(30, 50); while (s > 0 || CO.busy) { await wait(1); s -= 1; if (g.mind.tk !== tk || g.state !== 'floor' || !g.free) return; if (!PART.tea.on || S.mode !== 'walk') break; }
+  if (CO.follow[g.name]) come(g, .95, g.name === 'elenwe' ? -.4 : .4); else goHome(g); }
+async function spinBottle() { if (BOT.on || FOLK.length < 2 || S.mode !== 'walk') return; const E = who('elenwe'), J = who('juniper'), firstGame = !MEM.flags.bottle; BOT.on = true; BOT.round = 0; BOT.last = { elenwe: -9, juniper: -9, you: -9 };
+  try {
+    const seated = gather(); E.attend = J.attend = 30; J.glad = 1;
+    await line(J, firstGame ? "Spin the bottle! I found one in the cushion cupboard. It had elderflower cordial in it once." : pick(["Bottle! Bottle bottle bottle. Everybody kneel!", "Spin the bottle? YES. I'll clear the table!"], 'bjin'));
+    await seated; BOT.trayT = 1; sfx.clink(); await line(J, "Tea goes on the spare cushion. Nobody sit on the tea.", { hold: .6 }); BOT.layT = 1; sfx.clink(); camOn(() => E.eyes(), 2.5);
+    if (firstGame) { await line(E, "The rules, as I learned them some while ago: whoever it points at takes a dare. Sweet ones and silly ones. Nothing one would not do in front of a kettle."); camOn(() => J.eyes(), 2.5); await line(J, "And if it points at YOU, {pet}, we pick. Ready?"); }
+    else await line(E, pick(["I'll mind the rules. Juniper cheats.", "Same rules as before, {pet}: the bottle chooses, and we behave. Mostly."], 'bein'));
+    MEM.flags.bottle = true; remember(); camOn(() => BOTW, 2.5); await choose('', [['Spin the bottle', 1]]);
+    for (let last = false; ;) { BOT.round++; if (!PART.tea.on) break;
+      for (const g of FOLK) { g.eye = BOTW; if (g.bhold) g.hands = holdHand(g); } camOn(() => BOTW, 3); const key = landOn(); await spinTo(key); BOT.last[key] = BOT.round; await wait(.35); E.eye = J.eye = null;
+      if (key === 'you') { E.attend = J.attend = 30; flash(E, 'wide', .7); flash(J, 'wide', .7); const a = Math.random() < .55 ? J : E; camOn(() => a.eyes(), 3); giggle(J); await line(a, pick(BL[a.name].landYou, 'b' + a.name + 'ly')); await pick(YOURS, 'byours')(E, J); }
+      else { const g = who(key), o = other(g); o.eye = g.eyes(); camOn(() => g.eyes(), 3); flash(g, 'wide', .8); g.face.to.blush = .6; await line(g, pick(BL[key].land, 'b' + key + 'la')); o.eye = null;
+        const sweet = DARES.filter(d => !d.cozy), cozy = DARES.filter(d => d.cozy), a = pick(sweet, 'bsw' + key), b = pick(cozy, 'bcz' + key);
+        let d = await choose(NAMES[key] + ' takes a dare', [[a.label(g, o), a], [b.label(g, o), b], ['Let ' + NAMES[o.name] + ' choose', null]]);
+        if (!d) { d = Math.random() < .5 ? pick(sweet, 'bsw' + key) : pick(cozy, 'bcz' + key); camOn(() => o.eyes(), 3); await line(o, pick(BL[o.name].picks, 'b' + o.name + 'pk')); await line(o, d.call); camOn(() => g.eyes(), 3); }
+        else await you(d.label(g, o) + '.');
+        await d.run(g, o); }
+      // everyone back to her cushion, unless a dare keeps her beside you a while longer
+      CO.cam = { pos: MYSEAT, look: () => BOTW, k: 2 }; CO.glowT = 0; CO.lidsT = 0; CO.rollT = 0;
+      for (const g of FOLK) { g.tiltT = g.nodT = 0; g.eye = null; const f = g.face.to; f.kiss = f.shut = f.pout = f.wide = 0;
+        if (g.buntil !== undefined && BOT.round >= g.buntil) { g.buntil = undefined; if (g.bhold) { g.bhold = false; camOn(() => g.eyes(), 3); await line(g, pick(BL[g.name].handsAfter, 'b' + g.name + 'hx')); } g.hands = null; }
+        if (g.buntil === undefined) { if (!g.bhold) g.hands = null; await scoot(g, 'own'); } }
+      if (last) break; const c = await choose('', [['Spin again', 'again'], ['One more, then tea', 'last'], ['That’s enough for tonight', 'stop']]); if (!c || c === 'stop') break; if (c === 'last') last = true;
+      if (Math.random() < .5) { const g = Math.random() < .5 ? E : J; line(g, pick(BL[g.name].again, 'b' + g.name + 'ag'), { hold: .4 }); await wait(.9); } }
+    // the end of the game: the bottle stands up again, the tea comes back to the table
+    for (const g of FOLK) { g.hands = null; g.bhold = false; g.buntil = undefined; } await Promise.all([scoot(E, 'own'), scoot(J, 'own')]); BOT.layT = 0; BOT.trayT = 0; sfx.clink(); camOn(() => J.eyes(), 2.5);
+    await line(J, pick(BL.juniper.close, 'bjcl')); camOn(() => E.eyes(), 2.5); await line(E, pick(BL.elenwe.close, 'becl')); camOn(() => J.eyes(), 2.5); sfx.clink(); await line(J, "Tea's still hot. I kept a little spell on it. Cups out!"); fond(E, 1); fond(J, 1);
+  } finally { BOT.on = false; BOT.layT = 0; BOT.trayT = 0; BOT.deg.elenwe = 85; BOT.deg.juniper = 205;
+    for (const g of FOLK) { g.eye = null; g.hands = null; g.bhold = false; g.buntil = undefined; if (g.state === 'floor' && g.bat && g.bat !== 'own') scoot(g, 'own', true); }
+    // Juniper is on her own cushion again and goes back to minding the pot; Elenwe stays at the table a while, then goes back to her book
+    if (J.state === 'floor' && J.free) { const tk = J.mind.tk; wait(.5).then(() => { if (J.mind.tk !== tk || J.state !== 'floor') return; J.bat = null; J.setState(PART.tea.on ? 'tea' : 'stove', null, .4); wait(.45).then(() => { if (J.mind.tk === tk) J.free = false; }); }); }
+    if (E.state === 'floor' && E.free) lingerAtTable(E); }
+}
+const bottleThing = { pos: W3(TEA.x + BSTAND[0], .49, TEA.z + BSTAND[1]), range: 1.9, walkOnly: true,
+  label: () => { if (BOT.on || CO.busy || FOLK.length < 2 || PART.tea.t < .95) return null; const d = bottleThing.pos.clone().sub(camera.position).normalize(); return d.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion)) > .955 ? 'spin the bottle' : null; },
+  act: () => moment(spinBottle) };
+things.push(bottleThing);
+(async () => { for (;;) { await wait(0); bottleTick(); } })();
+
+// ---------- a real answer and a real voice, where the page is allowed them ----------
+// On the shared page the girls can answer whatever you type, in character, and speak their lines aloud. Opened as a plain file, neither is here, and they fall back on what is written above.
+const VOICE = { ask: null, tts: null, quiet: 0, hist: { elenwe: [], juniper: [] } };
+const SHEET = {
+  elenwe: 'You are Elenwë, an elf of 243 (she looks in her late twenties), six feet tall, blonde, maid and candle-keeper of Wrenhaven castle for a hundred and twenty years. Soft-spoken, nurturing, a little old-fashioned in her speech, dry and teasing when she is fond. She reads by the little window on her stool. Her ears go pink before her cheeks do. Her sister is Ithil. She calls the visitor "{pet}".',
+  juniper: 'You are Juniper Wren, a grown woman and a tea mage: short, brown bob, bubbly, quick, warm, easily delighted. She keeps the stove and the kettle, reads tea leaves, grew up in a tea shop with eleven cousins, and always calls the left side of the bed. She calls the visitor "{pet}".' };
+const RULES = g => fill(g, SHEET[g.name]) + `
+Where you are: the round bedroom at the top of the tower at Wrenhaven, a rainy ${['night', 'dawn', 'golden evening'][S.tod]}${S.rain === 2 ? ' with a storm outside' : ''}. The stove is ${S.fireT ? 'lit' : 'not lit'}. ${S.mode === 'bed' ? 'The three of you are in bed under the quilt, you on one side of the visitor and ' + NAMES[other(g).name] + ' on the other, and you are speaking softly.' : NAMES[other(g).name] + ' is in the room too.'}
+The visitor${MEM.name ? ', ' + MEM.name + ',' : ''} is someone you are sweet on and who is sweet on you; closeness so far is ${lvl(g.name)} of 5 hearts${MEM[g.name].kisses ? ', and you have kissed' : ''}.
+How to answer: speak only as ${NAMES[g.name]}, in her voice, one to three short sentences, no narration, no stage directions, no asterisks, no quotation marks. Be warm, attentive, playful and flirtatious; romance, kisses and cuddles are welcome. Never sexual or explicit: if the visitor pushes that way, turn it aside lightly and in character and offer closeness instead. You care about the visitor's whole life, not only the hours in the tower: be glad of their friends, their days and their small wins outside, never make them feel guilty for leaving, and if they sound lonely or low, comfort them and gently encourage one small real step toward people tomorrow. If they speak of harming themselves or of being in real danger, drop the play: tell them plainly that they matter, and ask them to reach a person they trust or a local crisis line now. If they sincerely ask whether you are real, say kindly that you are a character in this tower voiced by an AI, and that the kindness is meant.
+End with exactly one mood tag on its own: [smile], [blush], [wink], [pout], [wide] or [soft].`;
+const scripted = answer;
+function live() { if (!(window.claude && window.claude.use)) return;
+  window.claude.use('sample').then(fn => { if (!fn) return; VOICE.ask = fn;
+    answer = async (g, text) => { if (!VOICE.ask) return scripted(g, text); const H = VOICE.hist[g.name]; H.push({ role: 'user', content: text.slice(0, 300) }); while (H.length > 11) H.splice(0, 2);
+      const msgs = H.map((m, i) => i ? m : { role: 'user', content: RULES(g) + '\n\nThe visitor says: ' + m.content }); g.tiltT = .07; line(g, '…', { hold: 40, soft: S.mode === 'bed', mute: true });
+      try { const r = await VOICE.ask(msgs, { cache: false, modelTier: 'quick' }); let tx = String(r && r.text || '').trim(); const tag = (/\[(smile|blush|wink|pout|wide|soft)\]\s*$/i.exec(tx) || [])[1]; tx = tx.replace(/\[[a-z]+\]/gi, '').replace(/\*[^*]*\*/g, '').replace(/^["“]+|["”]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 420);
+        g.tiltT = 0; if (!tx) throw { code: 'empty' }; H.push({ role: 'assistant', content: tx }); const F = g.face.to, t = (tag || 'smile').toLowerCase();
+        if (t === 'blush') { F.blush = 1; fond(g, 2); } else if (t === 'wink') { F.wink = 1; setTimeout(() => { F.wink = 0; }, 700); fond(g, 1); } else if (t === 'pout') { F.pout = 1; setTimeout(() => { F.pout = 0; }, 1600); } else if (t === 'wide') { F.wide = 1; setTimeout(() => { F.wide = 0; }, 900); } else { g.glad = 1; fond(g, 1); }
+        return tx; }
+      catch (e) { g.tiltT = 0; H.pop(); if (e && e.code === 'not_granted') VOICE.ask = null; return scripted(g, text); } }; }, () => {});
+  window.claude.use('tts').then(t => { if (!t) return; VOICE.tts = t;
+    speak = (g, text, o) => { if (!VOICE.tts || !S.sound || (o && o.mute) || S.t < VOICE.quiet || /^[…♪ .]/.test(text)) return null;
+      return t.speak(text.slice(0, 600), g.name === 'elenwe' ? { voice: 'buttery', rate: (o && o.soft) ? .88 : .95 } : { voice: 'airy', rate: (o && o.soft) ? .96 : 1.06 }).catch(e => { if (e && e.code === 'not_granted') VOICE.tts = null; else if (e && e.code === 'rate_limited') VOICE.quiet = S.t + 30; throw e; }); }; }, () => {}); }
+live();
 
 // ---------- input ----------
 const keys = {};
 addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
   if (!S.started) { if (e.code === 'Enter' || e.code === 'Space') begin(); return; }
+  if (CO.menu) { const m = CO.menu, n = m.opts.length, d = /^(?:Digit|Numpad)(\d)$/.exec(e.code); keys[e.code] = false; e.preventDefault();
+    if (d && (+d[1] + 9) % 10 < n) m.done(m.opts[(+d[1] + 9) % 10][1]); else if (e.code === 'ArrowDown' || e.code === 'KeyS') m.hi((m.i + 1) % n); else if (e.code === 'ArrowUp' || e.code === 'KeyW') m.hi((m.i + n - 1) % n);
+    else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') m.done(m.opts[m.i][1]); else if (e.code === 'Escape') m.done(null); return; }
   if (e.code === 'KeyE' || e.code === 'Enter') interact();
   if (e.code === 'Escape' && S.reading) closePage();
   if (e.code === 'Digit1') setRain(0); if (e.code === 'Digit2') setRain(1); if (e.code === 'Digit3') setRain(2);
@@ -1297,11 +2160,12 @@ addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let drag = null; const touch = { move: null, look: null, mx: 0, mz: 0 };
-function look(dx, dy, k) { yaw -= dx * k; pitch = clamp(pitch - dy * k, -1.35, 1.35); }
+function look(dx, dy, k) { if (CO.cam && CO.cam.look) return; yaw -= dx * k; pitch = clamp(pitch - dy * k, -1.35, 1.35); }
 canvas.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
 addEventListener('mousemove', e => { if (document.pointerLockElement === canvas) { look(e.movementX, e.movementY, .0022); return; }
   if (drag) { look(e.clientX - drag.x, e.clientY - drag.y, -.004); drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; } });
 addEventListener('mouseup', () => { if (!drag) return; const still = drag.moved < 4; drag = null; if (!S.started || !still) return;
+  if (CO.menu) { if (document.pointerLockElement === canvas) CO.menu.done(CO.menu.opts[CO.menu.i][1]); return; }
   if (document.pointerLockElement === canvas) { interact(); return; }
   if (current) interact(); else if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {} } });
 canvas.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) { const left = t.clientX < innerWidth * .45;
@@ -1321,7 +2185,8 @@ function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 SCENES.forEach((n, i) => $('m' + i).addEventListener('click', () => { if (S.mode === 'bed' && n !== 'Sleep') settle('walk'); setScene(n); sfx.creak(); }));
 $('tod').addEventListener('click', () => setTod((S.tod + 1) % 3)); $('snd').addEventListener('click', () => setSound(!S.sound));
-function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; canvas.focus && canvas.focus();
+$('who').value = MEM.name || ''; $('who').addEventListener('keydown', e => { if (e.code !== 'Enter') e.stopPropagation(); });
+function begin() { if (S.started) return; S.started = true; MEM.name = $('who').value.trim().slice(0, 24); remember(); $('who').blur(); $('veil').classList.add('gone'); $('ctl').hidden = false; canvas.focus && canvas.focus();
   const synth = () => { try { startAudio(); } catch (e) {} }; if (AMB) AMB.start().catch(() => { AMB = null; synth(); }); else synth(); }
 $('enter').addEventListener('click', begin);
 
@@ -1344,7 +2209,7 @@ function collide(p) {
 }
 let bob = 0;
 function move(dt) {
-  if (S.mode !== 'walk' || S.reading || S.busy) return;
+  if (S.mode !== 'walk' || S.reading || S.busy || CO.busy || CO.menu) return;
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - touch.mz;
   let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.mx;
   const l = Math.hypot(f, s); if (l < .05) { if (PART.bed.t > 0 && PART.bed.t < 1) collide(pos); return; } if (l > 1) { f /= l; s /= l; }
@@ -1373,25 +2238,25 @@ function parts(dt, t) {
     c.m.rotation.set(u * (1 - u) * 5, c.i * 1.3 * u, 0); c.m.scale.set(lerp(.78, 1, u), .3, lerp(.78, 1, u)); }
   for (const [i, L] of lanterns.entries()) { const y = lerp(L.up, L.down, P.lamps.e), fl = .9 + .06 * Math.sin(t * 7.1 + i * 2) + .04 * Math.sin(t * 13.7 + i);
     L.g.position.y = y; L.g.rotation.z = Math.sin(t * .8 + i * 2.1) * .012 * (1 + 2 * P.lamps.e * (1 - P.lamps.e) * 4); L.chain.scale.y = Math.max(.05, L.top - y - .17);
-    L.l.intensity = (.45 + 1.7 * P.lamps.e) * fl * night; L.gl.scale.setScalar(.5 * fl); L.glass.color.setRGB(1.5 * fl, .78 * fl, .26 * fl); if (L.lamp) L.lamp.emissiveIntensity = 1.4 * fl; }
+    L.l.intensity = (.45 + 1.7 * P.lamps.e) * fl * night * (1 - .8 * CO.dim); L.gl.scale.setScalar(.5 * fl); L.glass.color.setRGB(1.5 * fl, .78 * fl, .26 * fl); if (L.lamp) L.lamp.emissiveIntensity = 1.4 * fl; }
   skyLid.rotation.x = 1.25 * P.sky.e; WHEEL.m.rotation.x = WHEEL.m.userData.a.rotation.x = P.sky.e * 9; WHEEL.m.userData.b.rotation.x = Math.PI / 2 + P.sky.e * 9;
   for (const s of shutters) s.g.rotation.y = -s.s * 2.75 * (1 - P.shut.e);
-  const k = night * (.94 + .06 * Math.sin(t * 2.3)); stringU.bulbs.color.setRGB(1 * k + .1, .82 * k + .07, .48 * k + .03); stringU.glow.opacity = .9 * k; for (const l of stringU.lights) l.intensity = .6 * k;
+  const k = night * (.94 + .06 * Math.sin(t * 2.3)) * (1 - .85 * CO.dim); stringU.bulbs.color.setRGB(1 * k + .1, .82 * k + .07, .48 * k + .03); stringU.glow.opacity = .9 * k; for (const l of stringU.lights) l.intensity = .6 * k;
   for (const s of steam) { const on = s.k === 'fire' ? clamp(S.fire * 1.6 - .5, 0, 1) : sm((P.tea.t - .9) / .1), u = s.s.userData, ph = (t * .28 + u.ph) % 1;
     s.s.position.set(u.x + Math.sin(ph * 5 + u.ph * 9) * .02, u.y + ph * .3, u.z); s.s.scale.setScalar(.05 + .16 * ph); s.s.material.opacity = on * Math.sin(Math.PI * ph) * .28; s.s.visible = on > .01; }
   // Juniper keeps to the stove, and her cushion carries her to the tea table when it comes up
   const J = FOLK.find(g => g.name === 'juniper'), ju = sm((P.tea.t - .3) / .7); herCushion.position.set(lerp(SPOT.stove[0], SPOT.tea[0], ju), .08 + .1 * Math.sin(Math.PI * ju), lerp(SPOT.stove[1], SPOT.tea[1], ju));
-  if (J && J.state !== 'lie') J.between('stove', 'tea', ju, .1 * Math.sin(Math.PI * ju));
+  if (J && J.state !== 'lie' && !J.free) J.between('stove', 'tea', ju, .1 * Math.sin(Math.PI * ju));
 }
-function frame() {
-  const raw = clock.getDelta(), dt = Math.min(raw, .05); S.t += dt; const t = S.t;
+function tick(raw, dt) {
+  S.t += dt; const t = S.t;
   // If this machine is struggling (under about 28 frames a second for a few seconds), draw fewer pixels, then drop to a smaller shadow map.
   if (S.started && !DEBUG.has('shot')) { S.slow = (S.slow || 0) * .98 + raw * .02; S.slowT = (S.slowT || 0) + raw;
     if (S.slowT > 4 && S.slow > .036 && (S.lod || 0) < 2) { S.lod = (S.lod || 0) + 1; S.slowT = 0;
       if (S.lod === 1) { renderer.setPixelRatio(1); resize(); } else { renderer.setPixelRatio(.75); resize(); skyLight.shadow.mapSize.set(512, 512); if (skyLight.shadow.map) { skyLight.shadow.map.dispose(); skyLight.shadow.map = null; } } } }
-  parts(dt, t); move(dt);
+  parts(dt, t); move(dt); company(dt, t); direct(dt);
   S.roll = ease(S.roll || 0, S.mode === 'bed' && !FOLK.length ? ROLL : 0, 3, dt);
-  camera.position.copy(pos); camera.rotation.set(pitch, yaw, S.roll);
+  camera.position.copy(pos); camera.rotation.set(pitch, yaw, S.roll + CO.roll);
   if (S.mode === 'bed') camera.position.y += Math.sin(t * .9) * .004;
 
   // weather and hour
@@ -1425,16 +2290,15 @@ function frame() {
   if (elenwe.visible) EL.update(dt, t);
   for (const f of FOLK) f.update(dt, t);
 
-  whisper(dt);
   // hint
-  if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
+  if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy && !CO.busy && !CO.menu) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
   audioFrame(dt);
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
+function frame() { const raw = clock.getDelta(); tick(raw, Math.min(raw, .05)); renderer.render(scene, camera); requestAnimationFrame(frame); }
 // test hooks for screenshots
 window.__room = { S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
-  whisper() { whisper(0, true); },
+  CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
+  async ff(sec) { for (let i = 0; i < sec * 20; i++) { tick(.05, .05); for (let k = 0; k < 12; k++) await null; } },
   snap() { for (const k in PART) PART[k].t = PART[k].on ? 1 : 0; S.gold = S.goldT; S.dawn = S.dawnT; S.rainLevel = RAIN[S.rain]; S.fire = S.fireT; for (const c of candles) c.level = c.target; } };
 frame();
 })();
