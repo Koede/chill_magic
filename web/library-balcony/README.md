@@ -5,6 +5,7 @@ Where the small blue magic door beside your bedroom fireplace leads (design bibl
 - Walk with W A S D, look by dragging (or click to hold the mouse), **E** to use things, **J** for the journal.
 - 1 / 2 / 3 switch drizzle, rain and storm. M toggles sound. All sound is made in the browser, with a little echo for the big room.
 - The blue door at the west end leads back to `../bedroom/index.html`.
+- The iron spiral stair, through the gap in the rail near the east end, goes down into the library (`../library/index.html?from=balcony`). Arriving with `?from=stair` puts you at the stair head.
 - `?fast=8` speeds up time (for testing).
 
 ## What's here

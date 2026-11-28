@@ -144,6 +144,8 @@ let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG.has('shot') }); }
 catch (e) { $('err').hidden = false; $('err').textContent = 'This browser could not start WebGL, which the library needs.'; return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// if the graphics card drops the page (low memory on a phone), say so and reload instead of freezing
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const n = document.getElementById('note'); if (n) { n.innerHTML = 'The candles gutter for a moment&hellip;'; n.classList.add('on'); } setTimeout(() => location.reload(), 1500); });
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.5;
@@ -239,13 +241,15 @@ for (let x = -BX; x <= BX + .01; x += 1.5) box(x - .05, x + .05, 0, SHELF_TOP, B
 plane(BX * 2, SPRING - SHELF_TOP + 1.2, M.plaster, 0, SHELF_TOP + (SPRING - SHELF_TOP + 1.2) / 2, BZ0 - .01);
 // the railing: turned walnut balusters, a cap rail carved with fern fronds, worn pale where hands rest
 const RAIL_Z = BZ1 - .08, RAIL_Y = 1.0;
-box(-BX, BX, RAIL_Y - .05, RAIL_Y + .03, RAIL_Z - .07, RAIL_Z + .07, M.railCap);
-box(-BX, BX, .02, .1, RAIL_Z - .05, RAIL_Z + .05, M.walnut);
+// (a gap in the rail where the spiral stair comes up from the library below)
+const STAIR = { x: 5, z: 2.45 }, GAP0 = STAIR.x - .55, GAP1 = STAIR.x + .55;
+for (const [a, b] of [[-BX, GAP0], [GAP1, BX]]) { box(a, b, RAIL_Y - .05, RAIL_Y + .03, RAIL_Z - .07, RAIL_Z + .07, M.railCap); box(a, b, .02, .1, RAIL_Z - .05, RAIL_Z + .05, M.walnut); }
 { const g = new T.LatheGeometry([[.0, 0], [.03, 0], [.03, .06], [.018, .12], [.03, .3], [.035, .45], [.02, .62], [.02, .75], [.03, .82], [.0, .84]].map(p => new T.Vector2(p[0], p[1])), 8);
   const n = Math.floor(BX * 2 / .14), inst = new T.InstancedMesh(g, M.walnut, n), d = new T.Object3D();
-  for (let i = 0; i < n; i++) { d.position.set(-BX + .07 + i * .14, .1, RAIL_Z); d.updateMatrix(); inst.setMatrixAt(i, d.matrix); }
+  for (let i = 0; i < n; i++) { const x = -BX + .07 + i * .14; d.position.set(x, .1, RAIL_Z); if (x > GAP0 && x < GAP1) d.scale.setScalar(0); else d.scale.setScalar(1); d.updateMatrix(); inst.setMatrixAt(i, d.matrix); }
   room.add(inst); }
 for (let x = -BX; x <= BX + .01; x += 3) box(x - .06, x + .06, 0, RAIL_Y + .1, RAIL_Z - .06, RAIL_Z + .06, M.walnut);
+for (const x of [GAP0, GAP1]) box(x - .06, x + .06, 0, RAIL_Y + .1, RAIL_Z - .06, RAIL_Z + .06, M.walnut);
 // west end: the wall with the small blue door you came through
 box(-BX - .3, -BX, 0, SPRING + .8, BZ0, BZ1, M.plaster);
 { const s = new T.Shape(); s.moveTo(-.36, 0); s.lineTo(.36, 0); s.lineTo(.36, 1.2); s.absarc(0, 1.2, .36, 0, Math.PI, false); s.lineTo(-.36, 0);
@@ -426,6 +430,17 @@ const fireLight = new T.PointLight(0xff8a3a, 60, 22, 1.4); fireLight.position.se
     g.strokeStyle = '#d8c8a0'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x < w; x += 4) g.lineTo(x, 70 + Math.sin(x / 12) * 10); g.stroke(); }) }), -1.2, FLOOR + 1.35, 9.2);
   box(-1.3, -1.1, FLOOR, FLOOR + .85, 9.1, 9.3, M.walnut); }
 
+// ---------- the cast-iron spiral stair, winding up from the library floor to the gap in our rail ----------
+{ const A_MID = 3 * Math.PI, A_TOP = 5 * Math.PI, F1 = -FLOOR / 2;
+  const hy = a => FLOOR + (a <= A_MID ? a / A_MID * F1 : F1 + (a - A_MID) / (A_TOP - A_MID) * F1);
+  const tread = new T.CylinderGeometry(1.0, 1.0, .05, 8, 1, false, -.17, .34);
+  put(new T.CylinderGeometry(.07, .07, -FLOOR + 1.1, 10), M.iron, STAIR.x, (FLOOR + 1.1) / 2, STAIR.z, { parent: below });
+  for (let a = Math.PI / 12; a < A_TOP - .05; a += Math.PI / 12) { const tr = put(tread, M.oak, STAIR.x, hy(a) - .03, STAIR.z, { parent: below }); tr.rotation.y = a + Math.PI * 1.5;
+    put(new T.CylinderGeometry(.008, .008, .9, 4), M.iron, STAIR.x + Math.sin(a) * .95, hy(a) + .45, STAIR.z + Math.cos(a) * .95, { parent: below }); }
+  const pts = []; for (let a = 0; a <= A_TOP; a += .1) pts.push(new T.Vector3(STAIR.x + Math.sin(a) * .97, hy(a) + .92, STAIR.z + Math.cos(a) * .97));
+  below.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), pts.length * 2, .025, 6, false), M.iron));
+  box(STAIR.x - .55, STAIR.x + .55, -.05, 0, BZ1 - .1, STAIR.z - .6, M.oak); box(STAIR.x - .55, STAIR.x + .55, FLOOR + F1 - .05, FLOOR + F1, BZ1 - .1, STAIR.z - .6, M.oak); }
+
 // ---------- candles on our rail, and far candles on the other galleries ----------
 const flameTex = canvasTex(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .68, 1, w / 2, h * .6, w * .5);
   gr.addColorStop(0, 'rgba(255,250,220,1)'); gr.addColorStop(.35, 'rgba(255,190,80,.95)'); gr.addColorStop(1, 'rgba(255,90,10,0)');
@@ -498,6 +513,7 @@ const S = { started: false, rain: 1, rainLevel: .6, match: 0, mode: 'walk', soun
   bird: -1, flare: 0, lamp: 1, found: [] };
 const pos = new T.Vector3(-BX + .7, 1.6, -.2); let yaw = -Math.PI / 2 - .25, pitch = -.12;
 const ret = { pos: new T.Vector3(), yaw: 0, pitch: 0 };
+if (DEBUG.get('from') === 'stair') { pos.set(STAIR.x, 1.6, RAIL_Z - .35); yaw = Math.PI * .5; pitch = -.1; }   // just up the stair from the library
 const RAIN = [.25, .6, 1];
 
 // ---------- sound, made in the browser ----------
@@ -560,6 +576,13 @@ const SECRETS = {
   gate: 'Whispers behind the gate',
 };
 let noteTimer = 0;
+// go to another page, but only if it is really there (a missing page would leave you on a browser error)
+function leaveTo(url, stuck, onStuck) {
+  const go = () => { location.href = url; };
+  const back = () => { $('fade').classList.remove('on'); S.busy = false; S.leaving = false; showNote(stuck, 4200); if (onStuck) onStuck(); };
+  if (!/^https?:$/.test(location.protocol)) { go(); return; }
+  fetch(url.split('?')[0], { method: 'GET', cache: 'no-store' }).then(r => r.ok ? go() : back()).catch(back);
+}
 function showNote(html, ms) { $('note').innerHTML = html; $('note').classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').classList.remove('on'), ms || 4400); }
 function found(id, line) { if (S.found.includes(id)) return; S.found.push(id); showNote(line + '<small>noted in your journal</small>', 5400); }
 function journalHTML() {
@@ -589,7 +612,10 @@ const things = [];
 candles.forEach(c => things.push({ pos: c.pos, range: 1.5, label: () => c.target ? null : (S.match > 0 ? 'touch the flame to the wick' : 'strike a match'),
   act: () => { if (S.match > 0) { c.target = 1; c.level = .08; setTimeout(sfx.catch, 500); } else strike(); } }));
 things.push({ pos: new T.Vector3(-BX, 1.0, -.2), range: 1.7, walkOnly: true, label: () => 'go back through the blue door', act: () => {
-  if (S.busy) return; S.busy = true; sfx.creak(.7); $('fade').classList.add('on'); setTimeout(() => { location.href = '../bedroom/index.html'; }, 800); } });
+  if (S.busy) return; S.busy = true; sfx.creak(.7); $('fade').classList.add('on'); setTimeout(() => leaveTo('../bedroom/index.html', 'The blue door has swollen in the rain and won\'t budge from this side tonight.'), 800); } });
+// the spiral stair down into the library
+things.push({ pos: new T.Vector3(STAIR.x, -.2, STAIR.z - .3), range: 2.4, walkOnly: true, label: () => 'go down the spiral stair into the library', act: () => {
+  if (S.busy) return; S.busy = true; sfx.creak(.9); $('fade').classList.add('on'); setTimeout(() => { let back = '../library/index.html'; try { const u = new URL(new URLSearchParams(location.search).get('back') || back, location.href); if (u.origin === location.origin && u.protocol === location.protocol) back = u.href.split('?')[0]; } catch (e) {} leaveTo(back + '?from=balcony', 'The stair is roped off tonight.'); }, 800); } });
 // the chair: sit long enough and a book comes to keep you company
 things.push({ pos: new T.Vector3(CH.x, .6, CH.z), range: 1.8, wide: true, walkOnly: true, label: () => 'sit in the reading chair', act: () => settle('chair') });
 things.push({ pos: new T.Vector3(CH.x + .9, .96, CH.z - .02), range: 1.5, label: () => 'pull the lamp chain', act: () => { S.lamp = S.lamp ? 0 : 1; sfx.click(); } });
@@ -681,6 +707,7 @@ function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
 function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); } catch (e) {} }
 $('enter').addEventListener('click', begin);
+if (DEBUG.get('from') === 'stair') { document.querySelector('#veil p').textContent = 'The iron stair winds up out of the warm library and leaves you at the top gallery, under the vault. The fire is a small gold glow three storeys down.'; $('enter').textContent = 'Step off the stair'; }
 
 
 // ---------- movement ----------
@@ -704,6 +731,7 @@ addEventListener('resize', resize); resize();
 const clock = new T.Clock();
 const birdFrom = new T.Vector3();
 function frame() {
+  requestAnimationFrame(frame);   // first, so one bad frame can't stop the room
   const dt = Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1); S.t += dt; const t = S.t;
   move(dt);
   camera.position.set(pos.x, S.mode === 'walk' ? 1.6 + Math.sin(bob * 2) * .01 : pos.y, pos.z); camera.rotation.set(pitch, yaw, 0);
@@ -756,9 +784,8 @@ function frame() {
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
   audioFrame();
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
-window.__lib = { S, pos, cam: camera, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, candles, interact, findThing };
+window.__things = things; window.__lib = { closePage, S, pos, cam: camera, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, candles, interact, findThing };
 frame();
 })();
 </script>

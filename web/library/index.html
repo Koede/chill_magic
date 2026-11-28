@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Wrenhaven Library</title>
+<style>
+/* One full-window 3D view; controls are small notes at the screen edge. Shares its look with the bedroom and the top balcony. */
+/* One full-window 3D view; controls are small notes at the screen edge. Matches the bedroom page. */
+:root {
+  color-scheme: dark;
+  --night: #0b0d12;
+  --ink: #2a1d14;
+  --paper: #e9dcc0;
+  --paper-edge: #c9b48a;
+  --candle: #f2b765;
+  --mist: #c9d3d6;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --hand: "Segoe Script", "Bradley Hand", "Snell Roundhand", "Apple Chancery", cursive;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--night); color: var(--mist); font-family: var(--serif); overflow: hidden;
+  -webkit-user-select: none; user-select: none; touch-action: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#shade { position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(4,5,8,.6) 100%); }
+#fade { position: fixed; inset: 0; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+#fade.on { opacity: 1; }
+#veil { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end;
+  gap: 14px; padding-block: 8vh; padding-left: max(7vw, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: linear-gradient(180deg, rgba(11,13,18,.35), rgba(11,13,18,.9)); transition: opacity 1.2s ease; }
+#veil.gone { opacity: 0; pointer-events: none; }
+#veil h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 6vw, 68px); letter-spacing: .01em; color: #efe6d2; text-wrap: balance; }
+#veil p { margin: 0; max-width: 46ch; font-size: 16px; line-height: 1.55; color: var(--mist); }
+#veil .keys { font-size: 14px; opacity: .8; }
+#enter { font: inherit; font-size: 18px; color: var(--night); background: var(--candle); border: 0; padding: 12px 22px;
+  border-radius: 2px; cursor: pointer; margin-top: 6px; }
+#enter:focus-visible, .ctl button:focus-visible, #hint:focus-visible { outline: 2px solid var(--candle); outline-offset: 3px; }
+#hint { position: fixed; left: 50%; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  font: italic 18px/1.3 var(--serif); color: #f3ead6; text-shadow: 0 1px 8px #000, 0 0 2px #000; background: none; border: 0;
+  padding: 8px 14px; opacity: 0; transition: opacity .35s ease; cursor: pointer; white-space: nowrap; }
+#hint.on { opacity: 1; }
+#hint b { font-style: normal; font-weight: 400; color: var(--candle); margin-right: .5em; }
+#note { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(16px + env(safe-area-inset-top, 0px));
+  max-width: min(22em, calc(100vw - 32px)); font: 17px/1.4 var(--hand); color: #f3ead6; text-shadow: 0 1px 6px #000;
+  opacity: 0; transform: translateY(-6px); transition: opacity .8s ease, transform .8s ease; pointer-events: none; text-align: right; }
+#note.on { opacity: 1; transform: none; }
+#note small { display: block; font: italic 13px var(--serif); opacity: .7; margin-top: 2px; }
+.ctl { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; opacity: .55; transition: opacity .3s; max-width: calc(100vw - 32px); }
+.ctl:hover, .ctl:focus-within { opacity: 1; }
+.ctl button { font: inherit; color: var(--mist); background: none; border: 0; padding: 6px 2px; cursor: pointer; }
+.ctl button[aria-pressed="true"] { color: var(--candle); }
+.ctl span { align-self: center; opacity: .5; }
+#page { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)); background: rgba(6,7,10,.6); }
+#page article { max-width: 30em; max-height: 82vh; overflow: auto; padding: 34px 38px; color: var(--ink);
+  background: linear-gradient(170deg, var(--paper), var(--paper-edge)); box-shadow: 0 18px 60px rgba(0,0,0,.6);
+  font: 19px/1.6 var(--hand); transform: rotate(-.6deg); }
+#page article p { margin: 0 0 .9em; }
+#page article .date { font: italic 14px var(--serif); opacity: .7; }
+#page article ul { margin: 0 0 .9em; padding-left: 1.1em; }
+#page small { display: block; margin-top: 1.4em; font: italic 13px var(--serif); opacity: .6; }
+#err { position: fixed; inset: auto 16px 16px; color: #ffb4a8; font: 14px var(--serif); }
+@media (max-width: 520px) { #page article { padding: 24px 22px; font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { #fade, #veil, #hint, #note { transition: none; } }
+#veil h1, #page article.book h2 { font-family: "Fell", var(--serif); }
+#page article.book { font: 19px/1.6 "Fell", var(--serif); }
+#page article.book h2 { font-weight: 400; font-size: 26px; margin: 0 0 .5em; }
+#page article.book .pg { display: flex; justify-content: space-between; margin-top: 1.2em; font: italic 14px var(--serif); opacity: .7; }
+#page article.book em { font-family: "FellItalic", "Fell", var(--serif); }
+#note, #page article { font-family: "Hand", var(--hand); }
+#where { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(14px + env(safe-area-inset-top, 0px));
+  font: italic 14px var(--serif); color: var(--mist); opacity: .55; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The Wrenhaven library at night, in the rain"></canvas>
+<div id="shade"></div>
+<div id="fade"></div>
+<div id="where" hidden></div>
+<button id="hint" type="button" tabindex="-1"></button>
+<div id="note" aria-live="polite"></div>
+
+<div class="ctl" id="ctl" hidden>
+  <button type="button" id="w0" aria-pressed="false">drizzle</button>
+  <button type="button" id="w1" aria-pressed="true">rain</button>
+  <button type="button" id="w2" aria-pressed="false">storm</button>
+  <span>·</span>
+  <button type="button" id="gh" aria-pressed="false">golden hour</button>
+  <span>·</span>
+  <button type="button" id="jr">journal</button>
+  <span>·</span>
+  <button type="button" id="snd" aria-pressed="true">sound</button>
+</div>
+
+<div id="page" hidden><article id="pageBody"></article></div>
+
+<div id="veil">
+  <h1>The Library</h1>
+  <p id="veilText">Three storeys of books under a cedar vault, with the great fire still going and rain on the tall north windows. It is late and nobody else is awake.</p>
+  <p class="keys">Walk with W A S D (Shift to hurry). Drag to look, or click to hold the mouse. E does whatever your hands would do. J opens your journal. On a phone, drag the left side to walk and the right side to look.</p>
+  <button id="enter" type="button">Come in</button>
+</div>
+<div id="err" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="library-assets.js"></script>
+<script src="library-models.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+if (!window.THREE) { $('err').hidden = false; $('err').textContent = 'The 3D library did not load. Check your connection and reload.'; return; }
+const T = THREE;
+const DEBUG = new URLSearchParams(location.search);
+const LA = window.LIBRARY_ASSETS || null;   // textures, models, sounds and books from assets/, packed by tools/bundle_assets.py
+
+// ---------- small helpers ----------
+let seed = 20261128;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
+
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function speckle(g, w, h, n, alpha, light) {
+  for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${light ? '255,245,225' : '20,12,6'},${rnd() * alpha})`;
+    g.fillRect(rnd() * w, rnd() * h, rr(1, 4), rr(1, 4)); }
+}
+function woodTex(base, dark, planks, repeat) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    const pw = w / planks;
+    for (let p = 0; p < planks; p++) {
+      g.fillStyle = `rgba(${rnd() < .5 ? '255,220,170' : '30,15,5'},${rr(.02, .12)})`; g.fillRect(p * pw, 0, pw, h);
+      for (let i = 0; i < 46; i++) { g.strokeStyle = dark; g.globalAlpha = rr(.04, .2); g.lineWidth = rr(.5, 1.6);
+        const x = p * pw + rnd() * pw; g.beginPath(); g.moveTo(x, 0);
+        g.bezierCurveTo(x + rr(-6, 6), h * .3, x + rr(-6, 6), h * .7, x + rr(-3, 3), h); g.stroke(); }
+      g.globalAlpha = .55; g.fillStyle = '#120a05'; g.fillRect(p * pw, 0, 1.5, h);
+      const by = rnd() * h; g.fillRect(p * pw, by, pw, 1.5); g.globalAlpha = 1;
+    }
+  }, repeat);
+}
+const smooth = k => k * k * (3 - 2 * k);
+
+// fonts from assets/fonts (IM FELL English for print, Caveat for handwriting)
+if (LA && LA.font && window.FontFace) for (const [fam, key] of [['Fell', 'fell'], ['FellItalic', 'fellItalic'], ['Hand', 'hand']]) {
+  try { const f = new FontFace(fam, `url(${LA.font[key]})`); f.load().then(ff => document.fonts.add(ff)).catch(() => {}); } catch (e) {} }
+
+// ---------- renderer and scene ----------
+const canvas = $('view');
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG.has('shot') }); }
+catch (e) { $('err').hidden = false; $('err').textContent = 'This browser could not start WebGL, which the library needs.'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// if the graphics card drops the page (low memory on a phone), say so and reload instead of freezing
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const n = document.getElementById('note'); if (n) { n.innerHTML = 'The candles gutter for a moment&hellip;'; n.classList.add('on'); } setTimeout(() => location.reload(), 1500); });
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.physicallyCorrectLights = true;
+
+const scene = new T.Scene();
+scene.background = new T.Color(0x07080a);
+scene.fog = new T.Fog(0x0d0a08, 12, 40);
+const camera = new T.PerspectiveCamera(70, 1, 0.04, 80);
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+// Metres, in the same frame as the top balcony page shifted up by one floor: the library floor is y = 0, the second
+// gallery y = 4.8 and the top gallery (the balcony) y = 9.6. x runs east, z runs north from the south wall to the forest windows.
+// Layout from the academy plan: Entrance Hall through the south doors, Fountain Court through the east doors, the west
+// wing corridor to the west; on the second gallery the Study (south), Elenwë's room (north) and Charms (west).
+const F1 = 4.8, F2 = 9.6, W = 9, S0 = -1.4, N = 11.3, GD = 1.3, SG = 1.3, SPRING = F2 + 3.0;
+const BX = 6;            // the top balcony runs from x = -6 to 6, between the blue-door wall and the restricted gate
+const ST = [{ x: 5, z: 2.45, top: true, name: 'east' }, { x: -5, z: 2.45, top: false, name: 'west' }];   // the two cast-iron spiral stairs
+const SR = .72;
+const WINX = [-4.6, 0, 4.6];   // the three tall north windows
+const NK = { z: 6.8, x0: W, x1: W + 3, z0: 6.8 - 1.25, z1: 6.8 + 1.25, y: F1, h: 2.3 };   // the Lantern Nook, behind the east bookcases          // where your feet go on the stair, from the newel
+
+// ---------- textures from the shared assets, with painted stand-ins if they are missing ----------
+const texLoader = new T.TextureLoader();
+function atex(name, map, tile, srgb) {
+  if (!LA || !LA.tex[name] || !LA.tex[name][map]) return null;
+  const t = texLoader.load(LA.tex[name][map]); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / tile[0], 1 / tile[1]);
+  if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+}
+const std = o => new T.MeshStandardMaterial(Object.assign({ roughness: .85, metalness: 0 }, o));
+// a material whose maps are laid out in metres (all our boxes and planes have world-sized UVs)
+function amat(name, tile, o, fallback) {
+  const a = atex(name, 'albedo', tile, true), n = atex(name, 'normal', tile, false);
+  const opts = Object.assign({}, o, { map: a || (fallback || null) }), tint = opts.tint; delete opts.tint;
+  const m = std(opts); if (a && tint) m.color.set(tint); if (n) { m.normalMap = n; m.normalScale = new T.Vector2(.8, .8); }
+  const rgh = atex(name, 'rough', tile, false); if (rgh) { m.roughnessMap = rgh; m.roughness = 1; }
+  return m;
+}
+const M = {};
+// Fine-grained wood, painted here rather than taken from assets/textures: the shared set is drawn for the softer rooms,
+// and the library (a hero room) wants long quarter-sawn boards with tight grain. Grain runs along U. One image = size metres.
+function fineWood(o) {
+  const W2 = 1024, H2 = 1024, cv = document.createElement('canvas'); cv.width = W2; cv.height = H2; const g = cv.getContext('2d');
+  const rows = o.rows || 1, rh = H2 / rows;
+  function plank(x, y0, len, kk) {
+      const c = o.base.map(v => clamp(v * kk, 0, 255)); g.fillStyle = `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`; g.fillRect(x, y0, len, rh);
+      const ph = rnd() * 100, fq = rr(.004, .012);
+      for (let i = 0; i < rh * .9; i++) { const yy = y0 + rnd() * rh, dark = rnd() < .25; g.strokeStyle = dark ? `rgba(${o.dark},${rr(.08, .22)})` : `rgba(${o.light || '255,230,190'},${rr(.02, .07)})`;
+        g.lineWidth = dark ? rr(.6, 1.8) : rr(.4, 1); g.beginPath();
+        for (let xx = x; xx <= x + len; xx += 32) { const w = Math.sin(xx * fq + ph + yy * .05) * rr(.5, 2.2) + Math.sin(xx * .031 + yy) * .4; xx === x ? g.moveTo(xx, yy + w) : g.lineTo(xx, yy + w); } g.stroke(); }
+      if (o.rays) for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,235,200,${rr(.04, .12)})`; g.fillRect(x + rnd() * len, y0 + rnd() * rh, rr(6, 22), rr(1, 2.5)); }
+      if (o.planks && rnd() < .35) { const kx = x + rr(60, Math.max(61, len - 60)), ky = y0 + rr(.25, .75) * rh; const gr = g.createRadialGradient(kx, ky, 1, kx, ky, rr(5, 12)); gr.addColorStop(0, `rgba(${o.dark},.7)`); gr.addColorStop(1, `rgba(${o.dark},0)`); g.fillStyle = gr; g.beginPath(); g.ellipse(kx, ky, 16, 7, 0, 0, 7); g.fill(); }
+      if (o.planks) { g.fillStyle = 'rgba(15,8,3,.75)'; g.fillRect(x, y0, 2, rh); }
+  }
+  for (let r = 0; r < rows; r++) {
+    let x = o.planks ? rr(0, W2 * .3) : 0; const xStart = x;
+    while (x < xStart + W2) { const len = o.planks ? Math.min(rr(W2 * .45, W2 * 1.1), xStart + W2 - x) : W2, y0 = r * rh, s0 = seed, kk = rr(.84, 1.1);
+      for (const sh of [0, -W2]) { seed = s0; plank(x + sh, y0, len, kk); }   // drawn twice so the image wraps without a seam
+      x += len; }
+
+    if (o.planks || rows > 1) { g.fillStyle = 'rgba(15,8,3,.8)'; g.fillRect(0, r * rh, W2, 2); g.fillStyle = 'rgba(255,230,190,.05)'; g.fillRect(0, r * rh + 2, W2, 2); }
+  }
+  // a soft wax sheen that's worn in patches
+  for (let i = 0; i < 40; i++) { const gx = rnd() * W2, gy = rnd() * H2, gr = g.createRadialGradient(gx, gy, 0, gx, gy, rr(60, 200)); gr.addColorStop(0, `rgba(0,0,0,${rr(.02, .07)})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W2, H2); }
+  const map = new T.CanvasTexture(cv); map.encoding = T.sRGBEncoding; map.anisotropy = 8; map.wrapS = map.wrapT = T.RepeatWrapping; map.repeat.set(1 / o.size[0], 1 / o.size[1]);
+  const bump = new T.CanvasTexture(cv); bump.wrapS = bump.wrapT = T.RepeatWrapping; bump.repeat.copy(map.repeat);
+  return std({ map, bumpMap: bump, bumpScale: o.bump || .0015, roughness: o.rough || .6 });
+}
+M.fir = LA && LA.tex.floor ? amat('floor', [2.2, 2.2], { tint: 0xc8a888 }) : fineWood({ base: [138, 92, 54], dark: '60,30,12', rows: 10, planks: true, size: [3, 2], rough: .62, bump: .002 });   // wide Douglas fir boards, honey-coloured
+M.oak = LA && LA.tex.oak ? amat('oak', [.9, .9], { roughness: .5, tint: 0xa07850 }) : fineWood({ base: [112, 76, 46], dark: '40,22,10', rays: true, size: [1.2, 1.2], rough: .5 });                      // quarter-sawn white oak, oiled to amber
+M.walnut = LA && LA.tex.walnut ? amat('walnut', [.8, .8], { roughness: .45, tint: 0x907060 }) : fineWood({ base: [70, 44, 30], dark: '22,12,6', size: [.8, .8], rough: .45 });
+M.cherry = LA && LA.tex.cherry ? amat('cherry', [1.2, 1.2], { tint: 0xd8a890 }) : fineWood({ base: [96, 48, 32], dark: '40,14,6', light: '255,200,170', size: [1.5, 1.5], rough: .35 });       // long cherry tables
+M.railCap = LA && LA.tex.walnut ? amat('walnut', [.6, .6], { roughness: .3, tint: 0xc0a090 }) : fineWood({ base: [92, 60, 40], dark: '30,16,8', size: [.8, .8], rough: .3 });                               // walnut worn pale by hands
+M.cedar = amat('cedar', [1, 1], { roughness: .8 }, woodTex('#8a5632', '#2a160a', 2, [1, 1]));
+M.basalt = amat('basalt', [2, 2], { roughness: .85, tint: 0x6a6a72 });
+M.flag = amat('flag', [2, 2], { roughness: .85, tint: 0xb0a8a0 });
+M.plaster = amat('plaster', [2, 2], { roughness: .95, side: T.DoubleSide, tint: 0xd8c8a8 });
+M.iron = amat('iron', [.5, .5], { roughness: .5, metalness: .6, tint: 0x606064 });
+M.brass = amat('brass', [.5, .5], { roughness: .3, metalness: .9 });
+if (!LA) { M.basalt.color.set(0x2c2e31); M.iron.color.set(0x1b1b1d); M.brass.color.set(0xc9a455); M.plaster.color.set(0xc9b691); }
+M.leather = LA && LA.tex.leather ? amat('leather', [.6, .6], { tint: 0x9a5048 }) : std({ color: 0x5a1d18, roughness: .55 });
+M.velvet = amat('velvet', [.4, .4], { roughness: 1 });
+if (!LA) M.velvet.color.set(0x4f6238);
+M.rose = LA && LA.tex.damask ? amat('damask', [.5, .5], { roughness: .9 }) : std({ color: 0xb87a7a, roughness: .95 });
+M.paper = std({ color: 0xe9dcc0, roughness: 1 });
+M.wax = std({ color: 0xefe3c4, roughness: .5, emissive: 0x3a2408, emissiveIntensity: .25 });
+M.blueWax = std({ color: 0x5a7ab8, roughness: .5, emissive: 0x0a1a40, emissiveIntensity: .3 });
+M.glass = new T.MeshStandardMaterial({ color: 0xcfe0e0, roughness: .08, transparent: true, opacity: .22, depthWrite: false });
+M.dark = new T.MeshBasicMaterial({ color: 0x0b0704 });
+M.door = amat('oak', [1, 1], { roughness: .55, tint: 0x8a6040 });
+M.blueDoor = std({ color: 0x1b4753, roughness: .5, emissive: 0x0a2a30, emissiveIntensity: .15 });
+M.shade = std({ color: 0x2c6a3a, roughness: .4, emissive: 0x0a3a14, emissiveIntensity: .45, side: T.DoubleSide });
+// the big wool rug by the hearth, woven in blues and rust
+M.rug = std({ roughness: 1, map: canvasTex(1024, 672, (g, w, h) => {
+  g.fillStyle = '#7a3420'; g.fillRect(0, 0, w, h);
+  const band = (i, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.strokeRect(i, i, w - 2 * i, h - 2 * i); };
+  band(10, '#20304a', 14); band(26, '#c9a868', 4);
+  for (let x = 44; x < w - 44; x += 22) for (const y of [36, h - 36]) { g.fillStyle = '#20304a'; g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 7, y); g.lineTo(x, y + 7); g.lineTo(x - 7, y); g.fill(); }
+  for (let y = 44; y < h - 44; y += 22) for (const x of [36, w - 36]) { g.fillStyle = '#20304a'; g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 7, y); g.lineTo(x, y + 7); g.lineTo(x - 7, y); g.fill(); }
+  band(52, '#c9a868', 3); g.fillStyle = '#26405e'; g.fillRect(60, 60, w - 120, h - 120);
+  const loz = (cx, cy, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy); g.lineTo(cx, cy + ry); g.lineTo(cx - rx, cy); g.fill(); };
+  [[260, 200, '#c9a868'], [244, 186, '#7a3420'], [200, 146, '#26405e'], [150, 108, '#c9a868'], [134, 96, '#9a4a2a'], [80, 58, '#20304a'], [36, 26, '#d8c49a']].forEach(([rx, ry, c]) => loz(w / 2, h / 2, rx, ry, c));
+  for (const [cx, cy] of [[120, 120], [w - 120, 120], [120, h - 120], [w - 120, h - 120]]) { g.fillStyle = '#9a4a2a'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 58, 0, Math.PI * 2); g.fill(); loz(cx, cy, 30, 30, '#c9a868'); loz(cx, cy, 14, 14, '#20304a'); }
+  for (let i = 0; i < 40; i++) { const x = rr(90, w - 90), y = rr(90, h - 90); if (Math.abs(x - w / 2) < 290 && Math.abs(y - h / 2) < 220) continue; g.fillStyle = rnd() < .5 ? '#c9a868' : '#9a4a2a'; g.globalAlpha = .7; g.fillRect(x - 3, y - 3, 6, 6); g.globalAlpha = 1; }
+  for (let i = 0; i < 22000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,240,210' : '0,0,0'},${rnd() * .09})`; g.fillRect(rnd() * w, rnd() * h, 2, rr(1, 3)); }   // wool
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(w / 2 - 300, h / 2 - 10, 600, 20);                                                        // a worn path down the middle
+}) });
+// shelves of books, painted once and laid along every wall (one image is 2 m wide and one storey tall)
+// Shelves of books, painted twice from the same seed: once for colour, once as a height map, so the spines
+// catch the light (rounded backs, raised bands, gilt titles, books of every height, some leaning, some pushed back).
+function shelfTex(rows, tileW, tileH) {
+  const W2 = 2048, H2 = 2048, rh = H2 / rows, board = 22;
+  const leathers = [[92, 30, 26], [38, 58, 88], [52, 76, 46], [104, 70, 40], [118, 92, 46], [56, 40, 62], [128, 86, 52], [44, 66, 48], [102, 44, 38], [62, 70, 92], [150, 118, 74], [70, 34, 30], [30, 42, 40], [140, 128, 104]];
+  function paint(g, mode) {
+    let s = 9127; const R = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let q = Math.imul(s ^ s >>> 15, 1 | s); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
+    const RR = (a, b) => a + (b - a) * R();
+    const C = mode === 'c';
+    g.fillStyle = C ? '#0d0704' : '#000'; g.fillRect(0, 0, W2, H2);
+    for (let r = 0; r < rows; r++) {
+      const top = r * rh, y1 = (r + 1) * rh - board;
+      // the back of the case, in shadow
+      if (C) { const bg = g.createLinearGradient(0, top, 0, y1); bg.addColorStop(0, '#080402'); bg.addColorStop(1, '#1c110a'); g.fillStyle = bg; g.fillRect(0, top, W2, y1 - top); }
+      let x = 0;
+      while (x < W2) {
+        if (R() < .035) { x += RR(18, 60); continue; }                       // a gap
+        const set = R() < .25 ? ((RR(3, 7)) | 0) : 1;                         // a run of matching volumes
+        const base = leathers[(R() * leathers.length) | 0], bw0 = RR(16, 46), bh0 = (y1 - top) * RR(.62, .95);
+        const back = R() < .12 ? RR(.55, .8) : 1;                             // pushed further back, darker and lower in the height map
+        for (let k = 0; k < set && x < W2; k++) {
+          const bw = set > 1 ? bw0 : RR(14, 50), bh = set > 1 ? bh0 : (y1 - top) * RR(.58, .96);
+          const lean = set === 1 && R() < .05 ? RR(-.16, .16) : 0;
+          const tone = RR(.75, 1.15) * back, col = base.map(v => Math.min(255, v * tone + RR(-8, 8)) | 0);
+          g.save(); g.translate(x + bw / 2, y1); g.rotate(lean);
+          if (C) {
+            // rounded spine: dark at both edges, a soft highlight a third of the way across
+            const gr = g.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+            const c = (m, a) => `rgba(${col.map(v => Math.min(255, v * m) | 0).join(',')},${a || 1})`;
+            gr.addColorStop(0, c(.35)); gr.addColorStop(.12, c(.8)); gr.addColorStop(.36, c(1.2)); gr.addColorStop(.62, c(.95)); gr.addColorStop(.9, c(.55)); gr.addColorStop(1, c(.3));
+            g.fillStyle = gr; g.fillRect(-bw / 2, -bh, bw, bh);
+            // scuffs and grain
+            for (let n = 0; n < bh * bw / 90; n++) { g.fillStyle = R() < .5 ? `rgba(0,0,0,${RR(.04, .16)})` : `rgba(255,240,210,${RR(.02, .07)})`; g.fillRect(RR(-bw / 2, bw / 2), -RR(0, bh), RR(1, 3), RR(1, 6)); }
+            // raised bands and gilt
+            const gilt = R() < .65, bands = R() < .4 ? ((RR(3, 6)) | 0) : 0;
+            for (let b = 0; b < bands; b++) { const by = -bh + bh * (b + 1) / (bands + 1); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-bw / 2, by + 3, bw, 3); g.fillStyle = gilt ? 'rgba(220,180,96,.8)' : 'rgba(255,230,200,.12)'; g.fillRect(-bw / 2, by, bw, 3); }
+            if (gilt) { g.fillStyle = 'rgba(214,172,88,.85)'; g.fillRect(-bw / 2 + 3, -bh + 10, bw - 6, 2); g.fillRect(-bw / 2 + 3, -14, bw - 6, 2);
+              if (bw > 22 && R() < .7) { const ly = -bh * RR(.62, .78); g.fillStyle = R() < .5 ? 'rgba(20,10,6,.75)' : `rgba(${col.map(v => v * .5 | 0).join(',')},1)`; g.fillRect(-bw / 2 + 4, ly, bw - 8, Math.min(46, bh * .14));
+                g.fillStyle = 'rgba(226,190,110,.85)'; for (let l = 0; l < 3; l++) g.fillRect(-bw / 2 + 7 + RR(0, 3), ly + 8 + l * 11, (bw - 14) * RR(.5, .95), 2); } }
+            // the top edge catches a little light; the head of the book above it is in shadow
+            g.fillStyle = 'rgba(255,230,190,.12)'; g.fillRect(-bw / 2, -bh, bw, 2);
+          } else {
+            // height: a rounded spine, bands raised, recessed books lower
+            const gr = g.createLinearGradient(-bw / 2, 0, bw / 2, 0); const hb = 150 * back;
+            gr.addColorStop(0, `rgb(${hb * .35 | 0},0,0)`); gr.addColorStop(.25, `rgb(${hb * .85 | 0},0,0)`); gr.addColorStop(.5, `rgb(${hb | 0},0,0)`); gr.addColorStop(.75, `rgb(${hb * .85 | 0},0,0)`); gr.addColorStop(1, `rgb(${hb * .35 | 0},0,0)`);
+            g.fillStyle = gr; g.fillRect(-bw / 2, -bh, bw, bh);
+            for (let n = 0; n < bh * bw / 90; n++) { R(); R(); R(); R(); R(); R(); }   // keep the colour pass and this one in step
+            const gilt = R() < .65, bands = R() < .4 ? ((RR(3, 6)) | 0) : 0;
+            for (let b = 0; b < bands; b++) { const by = -bh + bh * (b + 1) / (bands + 1); g.fillStyle = `rgba(255,255,255,.35)`; g.fillRect(-bw / 2, by - 1, bw, 6); }
+            if (gilt && bw > 22 && R() < .7) { RR(0, 1); R(); for (let l = 0; l < 3; l++) { RR(0, 3); RR(0, 1); } }
+          }
+          g.restore(); x += bw + (lean ? 8 : RR(0, 2));
+        }
+      }
+      // the shelf board, with its front edge lit and a shadow under the books
+      if (C) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, y1 - 6, W2, 6);
+        const sb = g.createLinearGradient(0, y1, 0, y1 + board); sb.addColorStop(0, '#9a6c40'); sb.addColorStop(.25, '#7a522e'); sb.addColorStop(1, '#3a2414'); g.fillStyle = sb; g.fillRect(0, y1, W2, board);
+        for (let n = 0; n < 300; n++) { g.fillStyle = `rgba(30,16,8,${RR(.05, .2)})`; g.fillRect(RR(0, W2), y1 + RR(0, board), RR(20, 120), 1); } }
+      else { g.fillStyle = '#ff0000'; g.fillRect(0, y1, W2, board); g.fillStyle = '#000'; g.fillRect(0, y1 + board - 3, W2, 3); }
+    }
+  }
+  const map = canvasTex(W2, H2, g => paint(g, 'c'), [1 / tileW, 1 / tileH]);
+  const bump = canvasTex(W2, H2, g => paint(g, 'b'), [1 / tileW, 1 / tileH]); bump.encoding = T.LinearEncoding;
+  return { map, bump };
+}
+{ const st = shelfTex(9, 4, 4.8); M.shelves = std({ map: st.map, bumpMap: st.bump, bumpScale: .006, roughness: .72 }); }
+// the coffered cedar barrel vault, with its enchanted sky panel down the middle (as seen from the balcony)
+const B0 = .38, B1 = .62;
+const vaultSky = canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 420; i++) { const x = rr(B0 * w, B1 * w), y = rnd() * h, r = Math.pow(rnd(), 3) * 2.4 + .7;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, `rgba(255,255,255,${rr(.4, 1)})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r * 3, y - r * 3, r * 6, r * 6); }
+  g.fillStyle = 'rgba(40,60,120,.35)'; g.fillRect(B0 * w, 0, (B1 - B0) * w, h);
+});
+M.vault = std({ side: T.DoubleSide, roughness: .8, emissive: 0xffffff, emissiveMap: vaultSky, emissiveIntensity: .9, map: canvasTex(1024, 1024, (g, w, h) => {
+  g.fillStyle = '#5d3a22'; g.fillRect(0, 0, w, h); const cs = 56;
+  for (let x = 0; x < w; x += cs) for (let y = 0; y < h; y += cs) {
+    if (x + cs > B0 * w && x < B1 * w) continue;
+    g.fillStyle = '#3a2213'; g.fillRect(x + 7, y + 7, cs - 14, cs - 14); g.fillStyle = '#2a170c'; g.fillRect(x + 13, y + 13, cs - 26, cs - 26);
+    g.fillStyle = 'rgba(214,170,90,.5)'; g.beginPath(); g.arc(x + cs / 2, y + cs / 2, 3, 0, 7); g.fill(); }
+  g.fillStyle = '#0a0d1c'; g.fillRect(B0 * w, 0, (B1 - B0) * w, h); g.fillStyle = '#6b4a2c'; g.fillRect(B0 * w - 6, 0, 6, h); g.fillRect(B1 * w, 0, 6, h);
+  speckle(g, w, h, 3000, .08, false); }) });
+
+// ---------- geometry helpers: UVs in metres so the shared textures keep their real size ----------
+const room = new T.Group(); scene.add(room);
+function worldUV(geo, w, h, d) {
+  const uv = geo.attributes.uv; const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * dims[f][0], uv.getY(k) * dims[f][1]); }
+  return geo;
+}
+function box(x0, x1, y0, y1, z0, z1, mat, parent) {
+  const w = x1 - x0, h = y1 - y0, d = z1 - z0, m = new T.Mesh(worldUV(new T.BoxGeometry(w, h, d), w, h, d), mat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); (parent || room).add(m); return m;
+}
+function put(geo, mat, x, y, z, parent) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); (parent || room).add(m); return m; }
+function plane(w, h, mat, x, y, z, ry, parent, v0) {
+  const g = new T.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h + (v0 || 0));
+  const m = new T.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = ry || 0; (parent || room).add(m); return m;
+}
+function arch(w, h, mat, x, y, z, ry, depth) {
+  const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, 0);
+  const g = depth ? new T.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 18 }) : new T.ShapeGeometry(s, 18);
+  const m = new T.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = ry || 0; room.add(m); return m;
+}
+
+// ---------- the walls: books floor to vault on every side ----------
+// Each wall faces into the room. ry turns a plane so its front faces the middle.
+const WALLS = [
+  { ry: 0, len: 2 * W, at: (u, y) => [u, y, S0] },             // south, faces north
+  { ry: Math.PI, len: 2 * W, at: (u, y) => [u, y, N] },        // north
+  { ry: Math.PI / 2, len: N - S0, at: (u, y) => [-W, y, u] },  // west
+  { ry: -Math.PI / 2, len: N - S0, at: (u, y) => [W, y, u] },  // east
+];
+plane(2 * W, F2, M.shelves, 0, F2 / 2, S0, 0);
+plane(2 * W, F2, M.shelves, 0, F2 / 2, N, Math.PI);
+plane(N - S0, F2, M.shelves, -W, F2 / 2, (N + S0) / 2, Math.PI / 2);
+plane(N - S0, F1, M.shelves, W, F1 / 2, (N + S0) / 2, -Math.PI / 2);
+{ const za = NK.z - .6, zb = NK.z + .6;   // the second storey of the east wall leaves a gap for the bookcase door to the Lantern Nook
+  plane(za - S0, F1, M.shelves, W, F1 + F1 / 2, (S0 + za) / 2, -Math.PI / 2); plane(N - zb, F1, M.shelves, W, F1 + F1 / 2, (zb + N) / 2, -Math.PI / 2);
+  plane(zb - za, F1 - 2.3, M.shelves, W, F1 + 2.3 + (F1 - 2.3) / 2, NK.z, -Math.PI / 2, null, 2.3); }
+// top storey: shelves to 2.55 above the top gallery, then plaster to the vault
+for (const [w, x, z, ry] of [[2 * W, 0, S0, 0], [2 * W, 0, N, Math.PI], [N - S0, -W, (N + S0) / 2, Math.PI / 2], [N - S0, W, (N + S0) / 2, -Math.PI / 2]]) {
+  plane(w, 2.55, M.shelves, x, F2 + 1.275, z, ry); plane(w, SPRING - F2 - 2.55 + 2.4, M.plaster, x, F2 + 2.55 + (SPRING - F2 - 2.55 + 2.4) / 2, z, ry); }
+// oak uprights between bookcases, and a cornice at each storey
+for (const lv of [0, F1, F2]) { const top = lv === F2 ? F2 + 2.55 : lv + 4.5;
+  for (let x = -W + 1.5; x < W - .1; x += 1.5) { box(x - .05, x + .05, lv, top, S0, S0 + .34, M.oak); if (lv === F2 || !WINX.some(wx => Math.abs(x - wx) < 1.05)) box(x - .05, x + .05, lv, top, N - .34, N, M.oak); }
+  for (let z = S0 + 1.45; z < N - .1; z += 1.5) { if (!(lv === 0 && z > 3.1 && z < 6.9)) box(-W, -W + .34, lv, top, z - .05, z + .05, M.oak); if (!(lv === F1 && Math.abs(z - NK.z) < .7)) box(W - .34, W, lv, top, z - .05, z + .05, M.oak); }
+  box(-W, W, top, top + .14, S0, S0 + .4, M.oak); box(-W, W, top, top + .14, N - .4, N, M.oak);
+  box(-W, -W + .4, top, top + .14, S0, N, M.oak); box(W - .4, W, top, top + .14, S0, N, M.oak); }
+
+// ---------- the floor ----------
+{ const f = plane(2 * W, N - S0, M.fir, 0, 0, (N + S0) / 2, 0); f.rotation.x = -Math.PI / 2; }
+
+// ---------- the galleries: the second (walkable) and the top (the balcony, seen from below) ----------
+const railMat = M.walnut;
+const baluster = new T.LatheGeometry([[.0, 0], [.03, 0], [.03, .06], [.018, .12], [.03, .3], [.035, .45], [.02, .62], [.02, .75], [.03, .82], [.0, .84]].map(p => new T.Vector2(p[0], p[1])), 8);
+const balusters = [];
+function railRun(x0, z0, x1, z1, y) {   // a straight run of railing between two points at gallery height y
+  const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.floor(L / .14)), dx = (x1 - x0) / L, dz = (z1 - z0) / L;
+  const cap = box(-L / 2, L / 2, -.05, .03, -.07, .07, M.railCap); cap.position.set((x0 + x1) / 2, y + 1.0 - .01, (z0 + z1) / 2); cap.rotation.y = -Math.atan2(dz, dx);
+  const base = box(-L / 2, L / 2, 0, .08, -.05, .05, railMat); base.position.set((x0 + x1) / 2, y + .02, (z0 + z1) / 2); base.rotation.y = cap.rotation.y;
+  for (let i = 0; i < n; i++) balusters.push([x0 + dx * (i + .5) * L / n, y + .1, z0 + dz * (i + .5) * L / n]);
+}
+function gallery(y, south) {
+  // decks
+  box(-W, W, y - .3, y, S0, south.z1, M.fir); box(-W, W, y - .3, y, N - GD, N, M.fir);
+  box(-W, -W + GD, y - .3, y, south.z1, N - GD, M.fir); box(W - GD, W, y - .3, y, south.z1, N - GD, M.fir);
+  // carved fascia under the edges
+  const fz = south.z1, fn = N - GD, fx = W - GD;
+  box(-W + GD, W - GD, y - .62, y - .3, fz - .25, fz + .05, M.walnut); box(-W + GD, W - GD, y - .62, y - .3, fn - .05, fn + .25, M.walnut);
+  box(-fx - .25, -fx + .05, y - .62, y - .3, fz, fn, M.walnut); box(fx - .05, fx + .25, y - .62, y - .3, fz, fn, M.walnut);
+  // railings (gaps where the spiral stairs arrive)
+  const rz = fz - .08, rn = fn + .08, rx = fx + .08;
+  let xs = [-fx + .08]; for (const g of south.gaps) xs.push(g[0], g[1]); xs.push(fx - .08);
+  for (let i = 0; i < xs.length; i += 2) railRun(xs[i], rz, xs[i + 1], rz, y);
+  railRun(-rx, rn, rx, rn, y); railRun(-rx, rz, -rx, rn, y); railRun(rx, rz, rx, rn, y);
+  for (const [px, pz] of [[-rx, rz], [rx, rz], [-rx, rn], [rx, rn]]) box(px - .07, px + .07, y, y + 1.1, pz - .07, pz + .07, railMat);
+}
+gallery(F1, { z1: SG, gaps: [[ST[1].x - .55, ST[1].x + .55], [ST[0].x - .55, ST[0].x + .55]] });
+gallery(F2, { z1: SG, gaps: [[ST[0].x - .55, ST[0].x + .55]] });
+{ const inst = new T.InstancedMesh(baluster, railMat, balusters.length), d = new T.Object3D();
+  balusters.forEach((p, i) => { d.position.set(p[0], p[1], p[2]); d.updateMatrix(); inst.setMatrixAt(i, d.matrix); }); room.add(inst); }
+// the top balcony's ends: the wall with the small blue door, and the restricted section's gate (the balcony page has these up close)
+box(-BX - .3, -BX, F2, F2 + 3.8, S0, SG, M.plaster);
+{ const d = arch(.72, 1.56, M.blueDoor, -BX + .01, F2, -.2, Math.PI / 2, .05); }
+box(BX, BX + .3, F2, F2 + 3.8, S0, -.2, M.plaster); box(BX, BX + .3, F2 + 2.2, F2 + 3.8, -.2, SG, M.plaster);
+for (let z = -.15; z < SG; z += .11) box(BX + .1, BX + .13, F2, F2 + 2.15, z - .012, z + .012, M.iron);
+{ const gl = new T.PointLight(0x7f8fd0, .6, 3, 2); gl.position.set(BX + .9, F2 + 1.4, .6); room.add(gl); }
+// the reading chair up there, with its green lamp
+box(3.78, 4.62, F2, F2 + .42, -1.15, -.37, M.leather); box(3.78, 4.62, F2 + .42, F2 + 1.05, -1.15, -.99, M.leather);
+put(new T.CylinderGeometry(.06, .17, .14, 20, 1, true), M.shade, 5.0, F2 + 1.06, -.77);
+const topLamp = new T.PointLight(0xffc67a, 5, 6, 1.6); topLamp.position.set(5.0, F2 + .98, -.77); room.add(topLamp);
+
+// ---------- the vault ----------
+{ const R = (N - S0) / 2, g = new T.CylinderGeometry(R, R, W * 2, 48, 1, true, 0, Math.PI);
+  const v = new T.Mesh(g, M.vault); v.rotation.z = Math.PI / 2; v.scale.set(2.3 / R, 1, 1); v.position.set(0, SPRING, (N + S0) / 2); room.add(v);
+  for (const sx of [-1, 1]) { const sh = new T.Shape(); sh.moveTo(-R, 0); sh.absellipse(0, 0, R, 2.3, Math.PI, 0, true); sh.lineTo(-R, 0);
+    const lu = new T.Mesh(new T.ShapeGeometry(sh, 32), M.plaster); lu.position.set(sx * W, SPRING, (N + S0) / 2); lu.rotation.y = Math.PI / 2; room.add(lu); } }
+
+// ---------- tall arched windows in the north wall, into the rain-dark forest ----------
+const WIN_VS = `varying vec3 vW; varying vec2 vUv; uniform vec2 uSize;
+void main(){ vUv = uv*uSize; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const WIN_FS = `precision highp float;
+varying vec3 vW; varying vec2 vUv;
+uniform float uTime, uRain, uFlash, uWarm, uSea, uGold; uniform vec3 uT;
+float ss(float a, float b, float x){ float t = clamp((x-a)/(b-a), 0., 1.); return t*t*(3.-2.*t); }
+float h11(float n){ return fract(sin(n*91.345)*47453.5453); }
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
+float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+7.1; a*=.5; } return s; }
+vec3 beads(vec2 uv, float t, float sc, float dens){
+  vec2 g = uv*sc; vec2 id = floor(g); vec2 f = fract(g)-.5;
+  float n = h21(id+sc); if(n > dens) return vec3(0.);
+  vec2 c = (vec2(h21(id+3.1), h21(id+7.7))-.5)*.6;
+  float life = fract(t*.035*(.5+n)+n*13.);
+  float rad = (.07+.2*h21(id+1.7))*ss(0.,.1,life)*ss(1.,.85,life);
+  vec2 dp = f-c; float m = ss(rad, rad*.35, length(dp));
+  return vec3(dp/max(rad,.001)*m, m);
+}
+vec3 runs(vec2 uv, float t, float sc, float dens){
+  vec2 g = uv*vec2(sc, sc*.22);
+  float col = floor(g.x); float r = h11(col*7.13+sc);
+  g.y += t*(.22+.55*r) + r*17.;
+  vec2 id = floor(g); vec2 f = fract(g)-.5;
+  float n = h21(id+sc*3.1); if(n > dens) return vec3(0.);
+  float x = f.x - (n-.5)*.45 - sin(uv.y*11.+n*6.28)*.13;
+  float hy = -.3 + .15*sin(t*(.6+n)+n*30.);
+  vec2 dp = vec2(x, (f.y-hy)/.22);
+  float rad = .13+.09*n;
+  float head = ss(rad, rad*.3, length(dp*vec2(1.,.75)));
+  float up = f.y-hy;
+  float trail = ss(rad*.55, 0., abs(x))*ss(0.,.03,up)*ss(.8,.0,up);
+  trail *= .55+.45*sin(up*60.+n*9.);
+  float m = max(head, trail*.6);
+  return vec3(dp/rad*head + vec2(x/rad,0.)*trail*.6, m);
+}
+vec3 sky(vec3 d){
+  float y = d.y; float az = atan(d.x, abs(d.z));
+  vec3 zen = mix(vec3(.05,.075,.12), vec3(.30,.38,.56), uGold), hor = mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold);
+  float cl = fbm(vec2(az*2.6+uTime*.006, y*7.+uTime*.004));
+  vec3 col = mix(hor, zen, pow(clamp(y*1.7+.04,0.,1.),.45)); col *= .6+.7*cl;
+  col += uFlash*vec3(.75,.85,1.)*(.35+cl);
+  { vec3 sd = normalize(vec3(-.35,.07,1.)); float sa = max(dot(normalize(vec3(d.x,d.y,abs(d.z))), sd), 0.);
+    col += uGold*(vec3(1.,.78,.45)*pow(sa,90.)*2.2 + vec3(1.,.55,.25)*pow(sa,6.)*.45); }
+  if(uSea > .5){
+    if(y < 0.){ float k = clamp(-y*5.,0.,1.); vec3 sea = mix(hor*.5, vec3(.012,.026,.03)+zen*.25, pow(k,.4));
+      float wv = vnoise(vec2(az*60., 3./(-y+.03)+uTime*.6)); col = sea*(.8+.4*wv) + uFlash*vec3(.2,.25,.3)*wv; }
+    float st = max(.07*(1.-pow(abs((az+.2)/.05),2.2)), .1*(1.-pow(abs((az-.3)/.06),2.6)));
+    if(y > -.01 && y < st) col = mix(col, vec3(.02,.025,.03)+hor*.08, .9);
+    vec3 ld = normalize(vec3(.55,.05,1.)); float la = acos(clamp(dot(vec3(d.x,d.y,abs(d.z)),ld),-1.,1.));
+    float sweep = pow(.5+.5*cos(uTime*.55), 24.);
+    col += vec3(1.,.9,.7)*(exp(-la*220.)*(.35+2.2*sweep) + exp(-la*14.)*sweep*.22);
+  } else {
+    float firs = .02 + .16*pow(abs(fract(az*9.+.3)-.5)*2., 1.6)*(.6+.5*vnoise(vec2(az*20.,1.))) + .05*vnoise(vec2(az*70.,2.));
+    if(y < firs) col = mix(vec3(.006,.012,.01)+hor*.04, vec3(.07,.045,.03), uGold) + uFlash*.06;
+    if(y < -.05) col = vec3(.004,.008,.006);
+  }
+  vec3 fog = mix(hor, zen, .35)*1.1 + uFlash*.3;
+  col = mix(col, fog, exp(-abs(y)*9.)*(.25+.45*uRain));
+  float fall = vnoise(vec2(az*240.+y*12., y*9.+uTime*7.));
+  col += pow(fall,9.)*uRain*.06*(1.+3.*uFlash);
+  return col;
+}
+void main(){
+  vec3 dir = normalize(vW - cameraPosition);
+  float t = uTime; vec2 uv = vUv;
+  vec3 a = beads(uv, t, 22., .18+.5*uRain);
+  vec3 b = beads(uv+3.7, t, 48., .15+.45*uRain);
+  vec3 c = runs(uv, t, 9., .08+.42*uRain*uRain+.1*uRain);
+  vec3 e = runs(uv+11.3, t*1.35, 15., .32*uRain);
+  vec2 off = a.xy*.9 + b.xy*.6 + c.xy + e.xy*.8;
+  float m = clamp(a.z + b.z*.7 + c.z + e.z, 0., 1.);
+  vec3 dd = normalize(dir - (uT*off.x + vec3(0.,1.,0.)*off.y)*.55);
+  vec3 col = sky(dd);
+  col = mix(col, sky(normalize(dir+uT*.04)), (.12+.2*uRain)*(1.-m));
+  col *= 1.-.25*m*ss(.2,1.,length(off));
+  col += vec3(1.,.62,.28)*uWarm*m*(.05+.22*max(off.y,0.));
+  col += (h21(gl_FragCoord.xy+t)-.5)*.012;
+  gl_FragColor = vec4(pow(max(col,0.), vec3(1./2.2)), 1.);
+}`;
+const winMats = [];
+const winU = { uTime: { value: 0 }, uRain: { value: .6 }, uFlash: { value: 0 }, uWarm: { value: 0 }, uGold: { value: 0 } };
+function rainGlass(w, h, x, y, z, ry, tangent) {
+  const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, 0);
+  const g = new T.ShapeGeometry(s, 18); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) + w / 2, p.getY(i));
+  const mat = new T.ShaderMaterial({ vertexShader: WIN_VS, fragmentShader: WIN_FS, uniforms: Object.assign({ uSize: { value: new T.Vector2(.5, .5) }, uT: { value: tangent }, uSea: { value: 0 } }, winU) });
+  mat.toneMapped = false; winMats.push(mat);
+  const m = new T.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = ry; room.add(m); return m;
+}
+for (const x of WINX) {
+  const w = 1.7, h = 8.6;
+  rainGlass(w, h, x, .9, N - .02, Math.PI, new T.Vector3(1, 0, 0));
+  for (let k = 1; k < 6; k++) box(x - w / 2, x + w / 2, .9 + k * h / 6 - .02, .9 + k * h / 6 + .02, N - .05, N - .03, M.iron);
+  box(x - .02, x + .02, .9, .9 + h - .1, N - .05, N - .03, M.iron);
+  // the window bays: oak reveals, and a cedar seat with a moss-velvet cushion (reading nooks)
+  box(x - w / 2 - .12, x - w / 2, 0, h + .9, N - .5, N, M.oak); box(x + w / 2, x + w / 2 + .12, 0, h + .9, N - .5, N, M.oak);
+  box(x - w / 2, x + w / 2, 0, .45, N - .62, N - .02, M.cedar);
+  box(x - w / 2 + .04, x + w / 2 - .04, .45, .55, N - .6, N - .04, M.velvet);
+  box(x - w / 2 + .06, x - w / 2 + .5, .55, .85, N - .2, N - .05, M.velvet);
+}
+
+// ---------- doors from the academy plan ----------
+function door(x, y, z, ry, w, h, double) {
+  const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; room.add(g);
+  const fr = arch(w + .24, h + .12, M.oak, 0, 0, 0, 0, .06); g.add(fr);
+  const lf = arch(w, h, M.door, 0, 0, .04, 0, .05); g.add(lf);
+  if (double) box(-.015, .015, 0, h - w / 2, .09, .1, M.iron, g);
+  for (const yy of [.3, h * .55]) box(-w / 2, w / 2, yy, yy + .06, .09, .1, M.iron, g);
+  for (const s of double ? [-1, 1] : [1]) put(new T.TorusGeometry(.05, .012, 6, 16), M.brass, s * .14, h * .45, .11, g);
+  return g;
+}
+door(0, 0, S0 + .34, 0, 2.0, 3.6, true);                        // great doors to the Entrance Hall (south)
+door(-W + .34, 0, 0, Math.PI / 2, 1.1, 2.5, false);             // the west wing corridor
+door(-2.2, F1, S0 + .34, 0, 1.1, 2.4, false);                   // the Study, on the second gallery (south)
+door(-7.3, F1, N - .34, Math.PI, 1.0, 2.3, false);              // Elenwë's room (north)
+door(-W + .34, F1, 6.2, Math.PI / 2, 1.0, 2.3, false);          // Charms and Divination (west)
+// a little painted wren on Elenwë's door
+{ const t = canvasTex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = '#c99a5a'; g.beginPath(); g.ellipse(64, 70, 30, 22, -.2, 0, 7); g.fill();
+    g.beginPath(); g.arc(92, 52, 14, 0, 7); g.fill(); g.fillStyle = '#7a5530'; g.beginPath(); g.moveTo(36, 62); g.lineTo(10, 30); g.lineTo(44, 54); g.fill();
+    g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(96, 49, 3, 0, 7); g.fill(); g.fillStyle = '#e0a030'; g.beginPath(); g.moveTo(104, 52); g.lineTo(118, 55); g.lineTo(104, 58); g.fill(); });
+  const m = new T.Mesh(new T.PlaneGeometry(.22, .22), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .6 })); m.position.set(-7.3, F1 + 1.55, N - .34 - .1); m.rotation.y = Math.PI; room.add(m); }
+// glazed doors east onto the Fountain Court, rain on the glass
+{ const x = W - .34; box(x - .06, x, 0, 3.5, 4.4, 4.5, M.oak); box(x - .06, x, 0, 3.5, 6.5, 6.6, M.oak);
+  rainGlass(2.0, 3.4, x - .03, 0, 5.5, -Math.PI / 2, new T.Vector3(0, 0, 1));
+  box(x - .07, x - .05, 0, 2.7, 5.48, 5.52, M.iron); for (let k = 1; k < 4; k++) box(x - .07, x - .05, k * .8 - .02, k * .8 + .02, 4.5, 6.5, M.iron); }
+
+// ---------- the great fireplace on the west wall ----------
+const FIRE = new T.Vector3(-W + .3, .6, 5);
+box(-W, -W + .6, 0, 1.75, 3.2, 3.85, M.basalt); box(-W, -W + .6, 0, 1.75, 6.15, 6.8, M.basalt);      // the jambs
+box(-W, -W + .6, 1.75, 4.45, 3.2, 6.8, M.basalt);                                                       // the chimney breast, up to the gallery
+box(-W, -W + .06, 0, 1.6, 3.85, 6.15, M.dark); box(-W, -W + .48, 1.42, 1.6, 3.85, 6.15, M.dark);           // the firebox: a sooty back and throat, open in front
+box(-W + .06, -W + .5, -.005, .012, 3.85, 6.15, M.dark);
+box(-W + .45, -W + .62, 1.48, 1.6, 3.8, 6.2, M.iron);                                                   // an iron lintel
+box(-W + .55, -W + .62, 3.0, 3.06, 3.3, 6.7, M.oak);                                                    // a picture rail
+box(-W + .55, -W + .95, 1.75, 1.92, 3.0, 7.0, M.oak);                         // the oak mantel
+box(-W + .5, -W + 1.6, -.01, .02, 3.2, 6.8, M.flag);                           // hearthstone
+// the frieze under the mantel: sea waves and the founders' initials (and, somewhere, Ansel Wren's signature)
+const WREN_Z = 6.25;
+{ const t = canvasTex(1024, 96, (g, w, h) => { g.fillStyle = '#6b4a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a2213'; g.lineWidth = 4;
+    for (let x = -40; x < w + 40; x += 48) { g.beginPath(); g.arc(x, 64, 22, Math.PI, 0); g.stroke(); g.beginPath(); g.arc(x + 8, 60, 9, Math.PI, Math.PI * 1.9); g.stroke(); }
+    g.fillStyle = '#d6b06a'; g.font = 'bold 30px Georgia'; g.textAlign = 'center'; g.fillText('A.W.     I.M.     C.S.', w / 2, 36);
+    const wx = (WREN_Z - 3.3) / 3.4 * w; g.fillStyle = '#3a2213'; g.beginPath(); g.ellipse(wx, 70, 7, 5, -.3, 0, 7); g.fill(); g.beginPath(); g.arc(wx + 7, 65, 3.5, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(wx - 6, 68); g.lineTo(wx - 13, 59); g.lineTo(wx - 4, 66); g.fill(); });
+  plane(3.4, .26, std({ map: t, roughness: .7 }), -W + .63, 1.75 - .14, 5, Math.PI / 2); }
+// the fox fire dogs, Ember and Ash
+const foxes = [];
+for (const [z, name] of [[4.35, 'Ember'], [5.65, 'Ash']]) { const f = new T.Group(); f.position.set(-W + .95, 0, z); room.add(f);
+  put(new T.SphereGeometry(.13, 14, 10), M.brass, 0, .14, 0, f).scale.set(1.5, .75, .8);
+  put(new T.SphereGeometry(.08, 12, 10), M.brass, .15, .2, 0, f);
+  put(new T.ConeGeometry(.05, .12, 8), M.brass, .24, .18, 0, f).rotation.z = -Math.PI / 2;
+  for (const s of [-1, 1]) put(new T.ConeGeometry(.025, .07, 6), M.brass, .14, .3, s * .04, f);
+  put(new T.TorusGeometry(.1, .03, 6, 14, Math.PI * 1.3), M.brass, -.16, .08, 0, f).rotation.y = Math.PI / 2;   // tail curled round
+  box(-.3, -.26, 0, .1, -.03, .03, M.iron, f); foxes.push({ g: f, name }); }
+const fireLight = new T.PointLight(0xff8a3a, 60, 24, 1.4); fireLight.position.set(FIRE.x + 1.2, FIRE.y + .4, FIRE.z); room.add(fireLight);
+const fireFl = []; for (let i = 0; i < 0; i++) { const f = new T.Sprite(new T.SpriteMaterial({ map: null, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); fireFl.push(f); }
+
+const flameTex = canvasTex(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .68, 1, w / 2, h * .6, w * .5);
+  gr.addColorStop(0, 'rgba(255,250,220,1)'); gr.addColorStop(.35, 'rgba(255,190,80,.95)'); gr.addColorStop(1, 'rgba(255,90,10,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(w / 2, 4); g.bezierCurveTo(w * .95, h * .5, w * .85, h * .95, w / 2, h * .97); g.bezierCurveTo(w * .15, h * .95, w * .05, h * .5, w / 2, 4); g.fill(); });
+const glowTex = canvasTex(128, 128, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  gr.addColorStop(0, 'rgba(255,200,120,.55)'); gr.addColorStop(.3, 'rgba(255,150,60,.16)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+fireFl.forEach((f, i) => { f.material.map = flameTex; f.material.toneMapped = false; f.position.set(FIRE.x + .25, FIRE.y - .1, FIRE.z - .75 + i * .3); room.add(f); });
+const fireGlow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); fireGlow.material.toneMapped = false; fireGlow.position.set(FIRE.x - .02, .55, FIRE.z); fireGlow.material.opacity = .55; fireGlow.scale.setScalar(2.4); room.add(fireGlow);
+// the fire itself: split oak logs on an iron grate, an ember bed, and flames drawn with moving noise
+const NOISE_GLSL = `
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float a = .5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return s; }`;
+const fireU = { uT: { value: 0 }, uFlare: { value: 0 } };
+function flameMat(seed) {
+  return new T.ShaderMaterial({ uniforms: { uT: fireU.uT, uFlare: fireU.uFlare, uSeed: { value: seed } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: NOISE_GLSL + `
+uniform float uT, uFlare, uSeed; varying vec2 vUv;
+void main() {
+  vec2 p = vUv; float tall = .7 + .45 * uFlare;
+  float n1 = fbm(vec2(p.x * 3.5 + uSeed, p.y * 2.6 - uT * 2.3));
+  vec2 q = vec2(p.x + (n1 - .5) * .45 * p.y, p.y);
+  float tongues = fbm(vec2(q.x * 5.0 + uSeed * 1.7, q.y * 1.2 - uT * 3.1));
+  float h = tall * (.45 + .75 * tongues);
+  float x = abs(q.x - .5) * 2.0;
+  float shape = clamp(1.0 - x / max(.02, 1.0 - q.y / h), 0.0, 1.0);
+  float i = shape * (.55 + .9 * n1) * smoothstep(.0, .08, p.y) * (1.0 - smoothstep(h * .7, h, q.y)) * smoothstep(.0, .25, 1.0 - x);
+  vec3 col = mix(vec3(.45, .05, .0), vec3(1.0, .38, .05), smoothstep(.05, .4, i));
+  col = mix(col, vec3(1.0, .78, .38), smoothstep(.45, .75, i));
+  col = mix(col, vec3(1.0, .95, .8), smoothstep(.8, 1.0, i));
+  float a = smoothstep(.02, .55, i);
+  gl_FragColor = vec4(col * a * 1.3, a);
+}` });
+}
+const fireFlames = [];
+for (const [dz, ry, s, w, h] of [[-.3, -.3, 1.3, .5, .9], [-.12, .2, 2.6, .55, 1.1], [.05, 0, 4.1, .6, 1.25], [.22, -.25, 6.3, .5, 1.0], [.36, .35, 7.7, .45, .8], [0, Math.PI / 2, 9.2, .5, 1.0]]) {
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), flameMat(s)); m.position.set(FIRE.x + .05, .16 + h / 2, FIRE.z + dz); m.rotation.y = Math.PI / 2 + ry; m.renderOrder = 2; room.add(m); fireFlames.push(m); }
+// ember bed
+{ const m = new T.Mesh(new T.PlaneGeometry(.5, 1.3), new T.ShaderMaterial({ uniforms: fireU, transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: NOISE_GLSL + `uniform float uT, uFlare; varying vec2 vUv;
+void main() { vec2 c = (vUv - .5) * vec2(2.0, 2.0); float r = 1.0 - smoothstep(.55, 1.0, length(c));
+  float n = fbm(vUv * vec2(9.0, 22.0) + vec2(uT * .15, -uT * .1)); float hot = smoothstep(.45, .8, n) * r;
+  vec3 ash = vec3(.06, .05, .045) * (.6 + n), glow = mix(vec3(.7, .12, .02), vec3(1.0, .55, .15), hot) * (1.2 + .5 * uFlare);
+  gl_FragColor = vec4(mix(ash, glow, hot), r * .95); }` }));
+  m.rotation.x = -Math.PI / 2; m.position.set(FIRE.x + .02, .025, FIRE.z); room.add(m); }
+// bark, char and glowing cracks, painted once and shared by every log
+const barkTex = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#2a1d14'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { const x = rr(0, w); g.strokeStyle = `rgba(${rnd() < .5 ? '12,8,6' : '70,52,36'},${rr(.3, .8)})`; g.lineWidth = rr(1, 5); g.beginPath(); g.moveTo(x, 0);
+    for (let y = 0; y < h; y += 24) g.lineTo(x + rr(-6, 6), y); g.stroke(); }
+  const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(5,4,3,.9)'); gr.addColorStop(.45, 'rgba(5,4,3,.2)'); gr.addColorStop(1, 'rgba(5,4,3,.7)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const crackTex = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { const x = rr(0, w * .5), y = rr(0, h); g.strokeStyle = `rgba(255,${(rr(70, 150)) | 0},20,${rr(.5, 1)})`; g.lineWidth = rr(1, 3); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-10, 10), y + rr(10, 40)); g.lineTo(x + rr(-12, 12), y + rr(30, 70)); g.stroke(); } });
+const endTex = canvasTex(128, 128, (g, w) => { g.fillStyle = '#8a6a48'; g.fillRect(0, 0, w, w);
+  for (let r = 4; r < w / 2; r += rr(3, 6)) { g.strokeStyle = `rgba(60,38,22,${rr(.3, .7)})`; g.lineWidth = rr(1, 2); g.beginPath(); g.arc(w / 2 + rr(-2, 2), w / 2 + rr(-2, 2), r, 0, 7); g.stroke(); }
+  const gr = g.createRadialGradient(w / 2, w / 2, w * .3, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(10,6,4,.95)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+M.bark = std({ map: barkTex, color: 0x0e0b0b, roughness: .95, emissive: 0xff6a20, emissiveMap: crackTex, emissiveIntensity: 1.2 }); M.logEnd = std({ map: endTex, color: 0x3a3028, roughness: .9 });
+const logMats = [M.bark, M.logEnd, M.logEnd];
+for (const [x, y, z, len, r, rx, rz] of [[.0, .1, -.12, .78, .075, Math.PI / 2, .05], [.06, .1, .16, .74, .07, Math.PI / 2, -.08], [.02, .24, .02, .7, .065, Math.PI / 2 + .2, .15], [.16, .2, -.05, .55, .05, .9, Math.PI / 2 - .3]]) {
+  const l = new T.Mesh(new T.CylinderGeometry(r * .92, r, len, 14, 1), logMats); l.position.set(FIRE.x + x, y, FIRE.z + z); l.rotation.set(rx, 0, rz); room.add(l); }
+// the iron grate the logs rest on
+for (const dz of [-.4, .4]) { box(FIRE.x - .18, FIRE.x + .28, .0, .03, FIRE.z + dz - .015, FIRE.z + dz + .015, M.iron); put(new T.CylinderGeometry(.018, .018, .14, 8), M.iron, FIRE.x + .28, .1, FIRE.z + dz); }
+for (const dx of [-.12, .02, .16]) box(FIRE.x + dx - .012, FIRE.x + dx + .012, .03, .05, FIRE.z - .42, FIRE.z + .42, M.iron);
+const sparks = []; for (let i = 0; i < 26; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffb060, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); s.material.toneMapped = false; s.scale.setScalar(.22); room.add(s); sparks.push(s); }
+
+// ---------- golden hour: low sun through the north windows, in dusty shafts that fall across the floor ----------
+const goldU = { uGold: { value: 0 }, uT: fireU.uT };
+const SUN_SLOPE = .55, BEAM_TOP = 4.6, BEAM_LEN = BEAM_TOP / SUN_SLOPE + .4;
+const beamMat = new T.ShaderMaterial({ uniforms: goldU, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+  vertexShader: `attribute vec3 aL; varying vec3 vL; void main() { vL = aL; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: NOISE_GLSL + `uniform float uGold, uT; varying vec3 vL;
+void main() { float edge = smoothstep(0., .12, vL.x) * smoothstep(1., .88, vL.x) * smoothstep(0., .1, vL.y) * smoothstep(1., .9, vL.y);
+  float mull = 1. - .7 * (1. - smoothstep(.0, .015, abs(vL.x - .5))); for (int k = 1; k < 3; k++) mull *= 1. - .6 * (1. - smoothstep(.0, .02, abs(vL.y - float(k) / 3.)));
+  float dust = .75 + .5 * fbm(vec2(vL.x * 6. + vL.z * 4., vL.y * 5. - uT * .05 + vL.z * 3.));
+  float a = uGold * .09 * edge * mull * dust * pow(1. - vL.z, .7);
+  gl_FragColor = vec4(vec3(1., .72, .4) * a, a); }` });
+const floorGlowTex = canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,200,130,.55)'); gr.addColorStop(1, 'rgba(255,170,90,1)'); g.fillStyle = gr; g.fillRect(14, 10, w - 28, h - 20);
+  g.fillStyle = '#000'; g.fillRect(w / 2 - 4, 0, 8, h); for (let k = 1; k < 3; k++) g.fillRect(0, h * k / 3 - 6, w, 12);
+  g.filter = 'blur(6px)'; g.drawImage(g.canvas, 0, 0); });
+const goldBits = [];
+for (const wx of WINX) {
+  const geo = new T.BoxGeometry(1, 1, 1, 1, 1, 1); const pa = geo.attributes.position, aL = new Float32Array(pa.count * 3);
+  for (let i = 0; i < pa.count; i++) { const lx = pa.getX(i) + .5, ly = pa.getY(i) + .5, lz = pa.getZ(i) + .5; aL.set([lx, ly, lz], i * 3);
+    const y0 = .9 + ly * (BEAM_TOP - .9); pa.setXYZ(i, wx - .85 + lx * 1.7, y0 - lz * BEAM_LEN * SUN_SLOPE, N - .05 - lz * BEAM_LEN); }
+  geo.setAttribute('aL', new T.BufferAttribute(aL, 3)); geo.computeBoundingSphere();
+  const beam = new T.Mesh(geo, beamMat); beam.renderOrder = 3; beam.visible = false; room.add(beam); goldBits.push(beam);
+  const z0 = N - .9 / SUN_SLOPE, z1 = N - BEAM_TOP / SUN_SLOPE;
+  const patch = new T.Mesh(new T.PlaneGeometry(1.7, z0 - z1), new T.MeshBasicMaterial({ map: floorGlowTex, color: 0x000000, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  patch.rotation.x = -Math.PI / 2; patch.position.set(wx, .014, (z0 + z1) / 2); patch.renderOrder = 2; patch.visible = false; room.add(patch); goldBits.push(patch);
+}
+
+// ---------- candles ----------
+const candles = [];
+function flameAt(x, y, z, blue) {
+  const f = new T.Sprite(new T.SpriteMaterial({ map: flameTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, color: blue ? 0x8ab0ff : 0xffffff })); f.material.toneMapped = false;
+  f.position.set(x, y, z); room.add(f);
+  const gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, color: blue ? 0x6a90ff : 0xffffff })); gl.material.toneMapped = false;
+  gl.position.copy(f.position); room.add(gl); return [f, gl];
+}
+function candle(x, y, z, h, lit, o) {
+  o = o || {};
+  if (!o.noStick) { put(new T.CylinderGeometry(.022, .026, h, 10), o.blue ? M.blueWax : M.wax, x, y + h / 2, z); put(new T.CylinderGeometry(.045, .05, .012, 12), M.brass, x, y + .006, z); }
+  const [f, gl] = flameAt(x, y + h + .035, z, o.blue);
+  const l = o.light === false ? null : new T.PointLight(o.blue ? 0x7a9aff : 0xffa450, 0, 6, 1.6); if (l) { l.position.set(x, y + h + .06, z); room.add(l); }
+  const c = { pos: f.position.clone(), flame: f, glow: gl, light: l, level: lit ? 1 : 0, target: lit ? 1 : 0, ph: rnd() * 10, blue: !!o.blue, size: o.size || 1 };
+  candles.push(c); return c;
+}
+
+// ---------- the reading tables: long cherry tables with green-shaded brass lamps ----------
+const lamps = [];
+const TABLES = [{ x: 2.5, z: 3.2 }, { x: 2.5, z: 7.4 }];
+for (const tb of TABLES) { const { x, z } = tb;
+  box(x - 2.2, x + 2.2, .74, .8, z - .5, z + .5, M.cherry);
+  for (const dx of [-2, 2]) for (const dz of [-.4, .4]) box(x + dx - .04, x + dx + .04, 0, .74, z + dz - .04, z + dz + .04, M.cherry);
+  box(x - 2.0, x + 2.0, .62, .68, z - .02, z + .02, M.cherry);
+  for (const dx of [-1.1, 1.1]) { const lx = x + dx;
+    put(new T.CylinderGeometry(.07, .08, .02, 16), M.brass, lx, .81, z); put(new T.CylinderGeometry(.008, .008, .38, 6), M.brass, lx, 1.0, z);
+    put(new T.CylinderGeometry(.06, .16, .14, 16, 1, true), M.shade, lx, 1.2, z);
+    const chain = put(new T.CylinderGeometry(.003, .003, .12, 4), M.brass, lx + .1, 1.08, z);
+    const glow = put(new T.SphereGeometry(.03, 10, 8), new T.MeshBasicMaterial({ color: 0xffe3a8 }), lx, 1.14, z);
+    const l = new T.PointLight(0xffc67a, 12, 6, 1.6); l.position.set(lx, 1.1, z); room.add(l);
+    lamps.push({ pos: new T.Vector3(lx, 1.15, z), light: l, glow, chain, on: 1, k: 1 }); } }
+
+// ---------- by the fire: the rug, two oxblood chaises, the rose loveseat, floor cushions ----------
+const RUG = { x: -4.3, z: 5.2, w: 6.4, d: 4.2 };
+const rugMesh = new T.Group(); room.add(rugMesh); rugMesh.position.set(RUG.x, .012, RUG.z);
+{ const w = RUG.w, d = RUG.d, c = 1.1, s = new T.Shape();   // shape y runs to world -z, so the cut corner is at (-w/2, -d/2)
+  s.moveTo(-w / 2 + c, -d / 2); s.lineTo(w / 2, -d / 2); s.lineTo(w / 2, d / 2); s.lineTo(-w / 2, d / 2); s.lineTo(-w / 2, -d / 2 + c); s.lineTo(-w / 2 + c, -d / 2);
+  const g = new T.ShapeGeometry(s); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, p.getY(i) / d + .5);
+  const r = new T.Mesh(g, M.rug); r.rotation.x = -Math.PI / 2; rugMesh.add(r); }
+// the corner nearest the hearth can be turned back; under it the boards are carved
+const rugCorner = new T.Group(); rugCorner.position.set(RUG.x - RUG.w / 2 + .55, .014, RUG.z + RUG.d / 2 - .55); room.add(rugCorner);   // pivots on its fold line
+{ const g = new T.BufferGeometry(), c = 1.1; g.setAttribute('position', new T.Float32BufferAttribute([-.55, 0, .55, .55, 0, .55, -.55, 0, -.55], 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, c / RUG.w, 0, 0, c / RUG.d], 2)); g.computeVertexNormals();
+  rugCorner.add(new T.Mesh(g, std({ map: M.rug.map, roughness: 1, side: T.DoubleSide }))); }
+const runeMat = new T.MeshBasicMaterial({ color: 0x6a8aff, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+if (LA && LA.img) runeMat.map = texLoader.load(LA.img.rune);
+{ const rm = new T.Mesh(new T.PlaneGeometry(.5, .5), runeMat); rm.rotation.x = -Math.PI / 2; rm.position.set(RUG.x - RUG.w / 2 + .35, .013, RUG.z + RUG.d / 2 - .35); room.add(rm); runeMat.userData = { m: rm }; }
+const runeCarve = new T.Mesh(new T.PlaneGeometry(.5, .5), new T.MeshStandardMaterial({ map: runeMat.map || null, color: 0x2a1a10, transparent: true, opacity: .55, depthWrite: false }));
+runeCarve.rotation.x = -Math.PI / 2; runeCarve.position.copy(runeMat.userData.m.position); runeCarve.position.y = .011; runeCarve.visible = false; room.add(runeCarve);
+// chaises
+const CHAISE = [{ x: -4.6, z: 3.85 }, { x: -4.6, z: 6.55 }];
+function rbox(w, h, d, r, mat, x, y, z, parent) {   // a box with softly rounded edges, for upholstery
+  const s = new T.Shape(), hw = w / 2 - r, hh = h / 2 - r; s.moveTo(-hw, -h / 2); s.lineTo(hw, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -hh); s.lineTo(w / 2, hh);
+  s.quadraticCurveTo(w / 2, h / 2, hw, h / 2); s.lineTo(-hw, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, hh); s.lineTo(-w / 2, -hh); s.quadraticCurveTo(-w / 2, -h / 2, -hw, -h / 2);
+  const g = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 4, curveSegments: 6 }); g.translate(0, 0, -(d - 2 * r) / 2);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i), uv.getY(i));
+  return put(g, mat, x, y, z, parent);
+}
+for (const c of CHAISE) { const g = new T.Group(); g.position.set(c.x, 0, c.z); room.add(g);
+  rbox(2.0, .2, .78, .06, M.leather, 0, .3, 0, g);                                     // the seat, facing the fire
+  rbox(.3, .5, .78, .08, M.leather, .82, .62, 0, g).rotation.z = -.25;                  // the raised head end
+  rbox(1.0, .14, .7, .05, M.leather, -.35, .45, 0, g);
+  for (const dx of [-.9, .9]) for (const dz of [-.3, .3]) put(new T.CylinderGeometry(.03, .022, .2, 8), M.walnut, dx, .1, dz, g);
+  for (let i = 0; i < 6; i++) put(new T.SphereGeometry(.012, 6, 4), M.brass, -.8 + i * .32, .41, .39, g); }
+// spindle-backed reading chairs round the tables, in the same oak as the shelves
+function chair(x, z, ry) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; room.add(g);
+  rbox(.44, .05, .42, .015, M.oak, 0, .46, 0, g);
+  for (const dx of [-.19, .19]) for (const dz of [-.17, .17]) put(new T.CylinderGeometry(.018, .014, .46, 8), M.oak, dx, .23, dz, g);
+  for (const dx of [-.19, .19]) put(new T.CylinderGeometry(.016, .016, .5, 8), M.oak, dx, .73, .19, g);
+  for (let i = 0; i < 5; i++) put(new T.CylinderGeometry(.008, .008, .42, 6), M.oak, -.12 + i * .06, .7, .19, g);
+  const top = rbox(.46, .07, .05, .02, M.oak, 0, .96, .19, g); top.rotation.x = .05; }
+// ---------- the serpent globe and the map table ----------
+const GLOBE = new T.Vector3(-1.2, 1.35, 9.2);
+const PLACES = ['the Serpent Sea', 'the Salt Isles', 'the far shore of the Grey Ocean', 'a sea serpent wearing spectacles', 'Wren\'s Point'];
+const globe = new T.Group(); globe.position.copy(GLOBE); room.add(globe);
+const tilt = new T.Group(); tilt.rotation.z = .41; globe.add(tilt); const spinner = new T.Group(), globeCap = new T.Group();
+{ const tex = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#3f6a78'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#b89a5c'; for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(rnd() * w, rr(40, 216), rr(16, 50), rr(10, 34), rnd() * 3, 0, 7); g.fill(); }
+    g.strokeStyle = '#d8c8a0'; g.lineWidth = 3; for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 0; x < w; x += 4) g.lineTo(x, 70 + k * 60 + Math.sin(x / 14 + k) * 12); g.stroke(); }
+    g.fillStyle = '#e8dcc0'; g.font = 'italic 14px Georgia'; for (let i = 0; i < 5; i++) g.fillText(['Serpent Sea', 'Salt Isles', 'Grey Ocean', '', 'Wren\'s Pt.'][i], i * 100 + 20, 120 + (i % 2) * 40);
+    g.strokeStyle = '#2a4a3a'; g.lineWidth = 2; for (let i = 0; i < 5; i++) { const x = rr(20, w - 40), y = rr(60, 200); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 10, y - 14, x + 20, y + 14, x + 34, y); g.stroke(); } });
+  const gm = std({ map: tex, roughness: .5 }); tilt.add(spinner);
+  put(new T.SphereGeometry(.5, 32, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), gm, 0, 0, 0, spinner);
+  spinner.add(globeCap); put(new T.SphereGeometry(.5, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), gm, 0, 0, 0, globeCap);
+  put(new T.CircleGeometry(.49, 24), std({ color: 0x3a2a1a, side: T.DoubleSide }), 0, 0, 0, spinner).rotation.x = -Math.PI / 2;
+  const ring = put(new T.TorusGeometry(.56, .015, 6, 40), M.brass, 0, 0, 0, globe); ring.rotation.y = Math.PI / 2; }
+box(GLOBE.x - .3, GLOBE.x + .3, .7, .78, GLOBE.z - .3, GLOBE.z + .3, M.walnut);
+for (const [dx, dz] of [[-.22, -.22], [.22, -.22], [-.22, .22], [.22, .22]]) box(GLOBE.x + dx - .03, GLOBE.x + dx + .03, 0, .7, GLOBE.z + dz - .03, GLOBE.z + dz + .03, M.walnut);
+const starChart = new T.Group(); starChart.visible = false; starChart.position.set(GLOBE.x, GLOBE.y, GLOBE.z); room.add(starChart);
+box(-.12, .12, -.005, .005, -.08, .08, M.paper, starChart).rotation.y = .4;
+const MAPT = { x: -3.6, z: 9.35 };
+box(MAPT.x - .9, MAPT.x + .9, .78, .86, MAPT.z - .55, MAPT.z + .55, M.walnut);
+for (const dx of [-.8, .8]) for (const dz of [-.45, .45]) box(MAPT.x + dx - .05, MAPT.x + dx + .05, 0, .78, MAPT.z + dz - .05, MAPT.z + dz + .05, M.walnut);
+{ const t = canvasTex(512, 320, (g, w, h) => { g.fillStyle = '#d8c69c'; g.fillRect(0, 0, w, h); speckle(g, w, h, 900, .12, false);
+    g.strokeStyle = '#5a4630'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 60); for (let x = 0; x <= w; x += 8) g.lineTo(x, 70 + Math.sin(x / 40) * 30 + Math.sin(x / 13) * 6 + (x > 300 && x < 380 ? 50 * Math.sin((x - 300) / 80 * Math.PI) : 0)); g.stroke();
+    g.fillStyle = '#5a4630'; g.font = 'italic 18px Georgia'; g.fillText('The North Coast', 30, 290); g.font = 'italic 13px Georgia'; g.fillText('Wrenhaven', 300, 178); g.fillText('Wren\'s Point', 330, 150);
+    g.fillStyle = '#1a2440'; g.beginPath(); g.moveTo(330, 130); g.bezierCurveTo(345, 110, 365, 112, 372, 128); g.bezierCurveTo(364, 132, 352, 126, 348, 142); g.bezierCurveTo(342, 140, 334, 138, 330, 130); g.fill(); });
+  const chart = plane(1.7, 1.0, std({ map: t, roughness: .3 }), MAPT.x, .865, MAPT.z, 0); chart.rotation.x = -Math.PI / 2;
+  const gl = plane(1.7, 1.0, M.glass, MAPT.x, .875, MAPT.z, 0); gl.rotation.x = -Math.PI / 2; }
+
+// ---------- a tall clock by the south doors ----------
+const CLOCK = new T.Vector3(-2.4, 0, S0 + .6);
+box(CLOCK.x - .28, CLOCK.x + .28, 0, 2.2, S0 + .34, S0 + .76, M.walnut);
+const clockFace = plane(.4, .4, std({ map: null, roughness: .6 }), CLOCK.x, 1.8, S0 + .77, 0);
+function paintClock() { const d = new Date(), hh = d.getHours() % 12, mm = d.getMinutes();
+  const t = canvasTex(128, 128, (g, w) => { g.fillStyle = '#e9dcc0'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.fillStyle = '#2a1d14';
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(64 + Math.sin(a) * 50 - 2, 64 - Math.cos(a) * 50 - 2, 4, 4); }
+    g.strokeStyle = '#2a1d14'; g.lineWidth = 5; const ah = (hh + mm / 60) / 12 * Math.PI * 2, am = mm / 60 * Math.PI * 2;
+    g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.sin(ah) * 30, 64 - Math.cos(ah) * 30); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(64, 64); g.lineTo(64 + Math.sin(am) * 46, 64 - Math.cos(am) * 46); g.stroke(); });
+  if (clockFace.material.map) clockFace.material.map.dispose(); clockFace.material.map = t; clockFace.material.needsUpdate = true; }
+paintClock();
+const pendulum = new T.Group(); pendulum.position.set(CLOCK.x, 1.5, S0 + .78); room.add(pendulum);
+box(-.008, .008, -.7, 0, -.005, .005, M.brass, pendulum); put(new T.CylinderGeometry(.07, .07, .015, 16), M.brass, 0, -.72, 0, pendulum).rotation.x = Math.PI / 2;
+
+// ---------- the rolling ladder on the east wall ----------
+const LADDER = { x: W - .45, z0: 2.6, z1: 9.6, top: 4.25 };
+box(W - .42, W - .38, LADDER.top - .03, LADDER.top, S0 + 1.2, N - 1.2, M.brass);
+const ladder = new T.Group(); room.add(ladder);
+const LAD_LEN = Math.hypot(LADDER.top, .9), LAD_ANG = Math.atan2(.9, LADDER.top);
+{ for (const s of [-1, 1]) { const r = box(-.03, .03, 0, LAD_LEN, -.025, .025, M.oak, ladder); r.position.set(-LAD_LEN / 2 * Math.sin(LAD_ANG), LAD_LEN / 2 * Math.cos(LAD_ANG), s * .23); r.rotation.z = LAD_ANG; }
+  for (let i = 1; i < 13; i++) { const t = i / 13; const rg = box(-.02, .02, -.015, .015, -.23, .23, M.oak, ladder); rg.position.set(-t * .9, t * LADDER.top, 0); if (i === 3) rg.scale.y = .7; } }
+ladder.position.set(LADDER.x, 0, 6);
+// her blue hair ribbon, caught on a rung
+const ribbon = new T.Group(); ribbon.position.set(-3 / 13 * .9 - .01, 3 / 13 * LADDER.top, .05); ladder.add(ribbon);
+{ const rm = std({ color: 0x3a6ab0, roughness: .6, side: T.DoubleSide });
+  for (const [dy, rz] of [[-.08, .2], [-.1, -.25]]) { const p = put(new T.PlaneGeometry(.025, .2), rm, 0, dy, 0, ribbon); p.rotation.set(0, Math.PI / 2, rz); }
+  put(new T.TorusGeometry(.02, .008, 6, 10), rm, 0, 0, 0, ribbon); }
+
+// ---------- the Lantern Nook: behind a bookcase on the east side of the second gallery ----------
+const caseDoor = new T.Group(); caseDoor.position.set(W - .34, F1, NK.z + .6); room.add(caseDoor);     // hinged at its north edge
+{ box(-.06, .34, 0, 2.3, -1.2, 0, M.oak, caseDoor);
+  const front = plane(1.1, 2.2, M.shelves, -.07, 1.15, -.6, -Math.PI / 2, caseDoor, 0); front.material = M.shelves;
+  for (const zz of [-1.2, 0]) box(-.1, .34, 0, 2.3, zz - .04, zz + .04, M.oak, caseDoor); }
+// A Lamp for Every Window, sticking out a little further than the rest
+const lampBook = box(-.06, .12, -.11, .11, -.012, .012, std({ color: 0x8a5c2a, roughness: .7, emissive: 0x3a2008, emissiveIntensity: .15 }), caseDoor);
+lampBook.position.set(-.1, 1.42, -.42); lampBook.rotation.y = Math.PI / 2;
+// the nook itself, built in the space behind the wall
+const nook = new T.Group(); room.add(nook); nook.visible = false;
+{ const m = std({ color: 0x8a6440, roughness: .8 });
+  box(NK.x0, NK.x1, NK.y - .02, NK.y, NK.z0, NK.z1, M.fir, nook);
+  const wall = std({ color: 0xa88a68, roughness: .95, map: M.plaster.map }), za = NK.z - .6, zb = NK.z + .6;
+  box(NK.x1, NK.x1 + .1, NK.y, NK.y + NK.h, NK.z0, NK.z1, wall, nook);                                   // east
+  box(NK.x0, NK.x1, NK.y, NK.y + NK.h, NK.z0 - .1, NK.z0, wall, nook); box(NK.x0, NK.x1, NK.y, NK.y + NK.h, NK.z1, NK.z1 + .1, wall, nook);
+  box(NK.x0 + .02, NK.x0 + .08, NK.y, NK.y + NK.h, NK.z0, za, wall, nook); box(NK.x0 + .02, NK.x0 + .08, NK.y, NK.y + NK.h, zb, NK.z1, wall, nook);   // west, with the doorway
+  box(NK.x0 + .02, NK.x0 + .08, NK.y + 2.25, NK.y + NK.h, za, zb, wall, nook);
+  box(NK.x0, NK.x1 + .1, NK.y + NK.h, NK.y + NK.h + .08, NK.z0 - .1, NK.z1 + .1, M.oak, nook);             // a low ceiling of oak boards
+  for (let x = NK.x0 + .4; x < NK.x1; x += .7) box(x - .05, x + .05, NK.y + NK.h - .12, NK.y + NK.h, NK.z0, NK.z1, M.walnut, nook);   // beams
+  box(NK.x1 - .02, NK.x1, NK.y, NK.y + .9, NK.z0, NK.z1, M.oak, nook);                                    // oak wainscot
+  box(NK.x0, NK.x1, NK.y, NK.y + .9, NK.z0, NK.z0 + .02, M.oak, nook);
+  box(NK.x0 + .3, NK.x1, NK.y, NK.y + .45, NK.z1 - .55, NK.z1, M.cedar, nook);                              // the bench, along the north side
+  box(NK.x0 + .32, NK.x1 - .02, NK.y + .45, NK.y + .55, NK.z1 - .53, NK.z1 - .02, M.rose, nook);
+  [[.7, .6, 0x3a6ab0], [1.3, .62, 0xb87a7a], [2.0, .6, 0xd8c8a0], [2.6, .63, 0x6a8a5a]].forEach(([dx, y, col]) => {
+    const p = put(new T.SphereGeometry(.2, 12, 8), std({ color: col, roughness: 1 }), NK.x0 + dx, NK.y + y, NK.z1 - .18, nook); p.scale.set(1.1, .6, .5); });
+  box(NK.x1 - .35, NK.x1, NK.y + 1.2, NK.y + 1.24, NK.z0, NK.z1 - .6, M.oak, nook);                       // a shelf of favourite books
+  for (let i = 0; i < 14; i++) { const b = box(-.03, .03, 0, rr(.18, .26), -.08, .08, std({ color: [0x5a2320, 0x27405c, 0x7a6230, 0x3e5a36, 0x3a2a40][i % 5], roughness: .7 }), nook);
+    b.position.set(NK.x1 - .2, NK.y + 1.24, NK.z0 + .15 + i * .085); b.rotation.y = Math.PI / 2; }
+  box(NK.x0 + 1.2, NK.x0 + 1.8, NK.y + .3, NK.y + .34, NK.z0 + .2, NK.z0 + .7, M.walnut, nook);          // the tea tray on a little stool
+  box(NK.x0 + 1.45, NK.x0 + 1.55, NK.y, NK.y + .3, NK.z0 + .4, NK.z0 + .5, M.walnut, nook); }
+const nookLanterns = [];
+for (let i = 0; i < 9; i++) { const x = NK.x0 + .45 + (i % 3) * .9 + rr(-.15, .15), z = NK.z0 + .5 + Math.floor(i / 3) * .7, y = NK.y + NK.h - rr(.45, .85);
+  put(new T.CylinderGeometry(.003, .003, NK.y + NK.h + .3 - y, 4), M.brass, x, (y + NK.y + NK.h + .3) / 2, z, nook);
+  put(new T.CylinderGeometry(.045, .05, .12, 6, 1, true), M.glass, x, y - .06, z, nook);
+  put(new T.ConeGeometry(.055, .05, 6), M.brass, x, y + .02, z, nook); put(new T.CylinderGeometry(.05, .05, .015, 6), M.brass, x, y - .125, z, nook);
+  const [f, gl] = flameAt(x, y - .07, z); f.visible = gl.visible = false; nook.add(f); nook.add(gl);
+  nookLanterns.push({ f, gl, level: 0, target: 0, ph: rnd() * 9, stubborn: i === 4 }); }
+const nookLight = new T.PointLight(0xffb45a, 0, 5, 1.6); nookLight.position.set(NK.x0 + 1.5, NK.y + 1.6, NK.z); nook.add(nookLight);
+const benchLid = box(NK.x0 + 2.0, NK.x1 - .05, NK.y + .44, NK.y + .46, NK.z1 - .5, NK.z1 - .05, M.cedar, nook);
+
+// ---------- hanging lanterns down the middle of the well ----------
+const hanging = [];
+for (const [x, z, y] of [[-3.5, 5.6, 7.0], [3.5, 5.6, 7.0]]) {
+  put(new T.CylinderGeometry(.006, .006, SPRING + 1.5 - y, 4), M.iron, x, (y + SPRING + 1.5) / 2, z);
+  put(new T.CylinderGeometry(.13, .15, .34, 6, 1, true), M.glass, x, y - .17, z); put(new T.ConeGeometry(.18, .14, 6), M.iron, x, y + .05, z);
+  put(new T.CylinderGeometry(.16, .12, .04, 6), M.iron, x, y - .36, z);
+  const [f, gl] = flameAt(x, y - .2, z); f.scale.set(.06, .14, 1); gl.scale.setScalar(1.3);
+  const l = new T.PointLight(0xffb060, 9, 10, 1.6); l.position.set(x, y - .2, z); room.add(l); hanging.push({ f, gl, l, ph: rnd() * 9 }); }
+
+// a candle chandelier in the middle of the well, on a long chain from the vault
+put(new T.CylinderGeometry(.008, .008, SPRING + 2 - 7.4, 4), M.iron, 0, (7.4 + SPRING + 2) / 2, 6.2);
+{ const l = new T.PointLight(0xffb060, 14, 12, 1.6); l.position.set(0, 6.6, 6.2); room.add(l); hanging.push({ f: null, gl: null, l, ph: 1 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, [f, gl] = flameAt(Math.cos(a) * .42, 6.95, 6.2 + Math.sin(a) * .42); f.scale.set(.03, .07, 1); gl.scale.setScalar(.45); } }
+
+// ---------- the two spiral stairs: oak treads, a cast-iron newel, a rail that winds up with you ----------
+// a(t): 0 at the foot, facing in from the north; 3π at the second gallery (stepping off south); 5π at the top balcony.
+const A_MID = 3 * Math.PI, A_TOP = 5 * Math.PI;
+const helixY = a => a <= A_MID ? a / A_MID * F1 : F1 + (a - A_MID) / (A_TOP - A_MID) * (F2 - F1);
+const tread = new T.CylinderGeometry(1.0, 1.0, .05, 8, 1, false, -.17, .34);
+for (const s of ST) {
+  const amax = s.top ? A_TOP : A_MID;
+  put(new T.CylinderGeometry(.07, .07, helixY(amax) + 1.1, 10), M.iron, s.x, (helixY(amax) + 1.1) / 2, s.z);
+  for (let a = Math.PI / 12; a < amax - .05; a += Math.PI / 12) { const t = put(tread, M.oak, s.x, helixY(a) - .03, s.z); t.rotation.y = a + Math.PI / 2 + Math.PI;
+    const rs = put(new T.CylinderGeometry(.008, .008, .9, 4), M.iron, s.x + Math.sin(a) * .95, helixY(a) + .45, s.z + Math.cos(a) * .95); }
+  const pts = []; for (let a = 0; a <= amax; a += .1) pts.push(new T.Vector3(s.x + Math.sin(a) * .97, helixY(a) + .92, s.z + Math.cos(a) * .97));
+  room.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), Math.floor(pts.length * 2), .025, 6, false), M.iron));
+  // a little landing where you step off at the second gallery
+  box(s.x - .55, s.x + .55, F1 - .05, F1, SG - .1, s.z - .6, M.oak);
+  if (s.top) box(s.x - .55, s.x + .55, F2 - .05, F2, SG - .1, s.z - .6, M.oak);
+}
+
+// ---------- the floating books: a cataloguing charm from the bright years that never wore off ----------
+const floaters = [];
+for (let i = 0; i < 8; i++) { const b = new T.Group(); const cover = std({ color: [0x6e2f2a, 0x27405c, 0x7a6230, 0x3e5a36, 0x3a2a40, 0x8a5c36, 0x2f4a32, 0x45506a][i], roughness: .7 });
+  box(-.11, .11, -.025, .025, -.08, .08, cover, b); box(-.1, .1, -.02, .02, -.075, .085, M.paper, b);
+  b.position.set(rr(-6, 6), rr(3, 8), rr(3, 9)); room.add(b);
+  floaters.push({ b, home: b.position.clone(), ph: rnd() * 9, sp: rr(.15, .3), r: rr(.6, 1.6), pull: 0 }); }
+
+// ---------- candles along the second gallery and about the room ----------
+const railC = [];
+[[-6.5, true], [-3.6, false], [-.8, true], [2.4, false], [3.6, true]].forEach(([x, lit]) => railC.push(candle(x, F1 + 1.02, SG - .08, rr(.05, .1), lit, { light: lit })));
+candle(-7.3, F1 + 1.02, N - GD + .08, .07, false, { light: false }); candle(7.3, F1 + 1.02, N - GD + .08, .06, true, { light: false });
+candle(-W + .75, 1.92, 3.4, .2, true, { light: false }); candle(-W + .75, 1.92, 6.6, .18, true, { light: false });
+const blueCandle = candle(-W + .75, 1.92, 4.4, .16, false, { blue: true });
+for (const x of WINX) candle(x + .5, .55, N - .3, .08, false, { light: false });
+// far candles on the top balcony rail and the galleries
+const farGlows = [];
+for (let i = 0; i < 18; i++) { const top = rnd() < .5; const y = (top ? F2 : F1) + 1.04; let x, z; const side = rnd();
+  if (side < .5) { x = rr(-W + .5, W - .5); z = N - GD + .08; } else { x = (side < .75 ? -1 : 1) * (W - GD - .08); z = rr(2, N - 1.5); }
+  const [f, gl] = flameAt(x, y, z); gl.scale.setScalar(.5); f.scale.set(.03, .07, 1); farGlows.push({ f, gl, ph: rnd() * 9 }); }
+
+// ---------- light ----------
+const amb = new T.AmbientLight(0x6a6070, .16); scene.add(amb);
+const hemi = new T.HemisphereLight(0x8aa0c8, 0x3a2410, .14); scene.add(hemi);
+const flashLight = new T.DirectionalLight(0xc8d8ff, 0); flashLight.position.set(0, 6, 30); scene.add(flashLight);
+const sunLight = new T.DirectionalLight(0xffb070, 0); sunLight.position.set(-4, 8, N + 14); sunLight.target.position.set(0, 0, N - 6); scene.add(sunLight); scene.add(sunLight.target);
+const matchGroup = new T.Group(); matchGroup.position.set(.2, -.16, -.42); matchGroup.visible = false; camera.add(matchGroup);
+{ const s = new T.Mesh(new T.CylinderGeometry(.0018, .0018, .07, 5), new T.MeshBasicMaterial({ color: 0x8a6c44 })); s.rotation.z = -.5; s.position.set(.02, -.05, 0); matchGroup.add(s);
+  const f = new T.Sprite(new T.SpriteMaterial({ map: flameTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, depthTest: false })); f.material.toneMapped = false; f.scale.set(.022, .05, 1); f.position.set(.04, 0, 0); matchGroup.add(f);
+  matchGroup.userData.flame = f; }
+const matchLight = new T.PointLight(0xffa450, 0, 4, 2); matchLight.position.set(.2, -.1, -.3); camera.add(matchLight);
+
+// ---------- props from assets/props (loaded from the packed file; the room works without them) ----------
+const PROPS = [];
+function prop(name, x, y, z, o) { PROPS.push(Object.assign({ name, x, y, z }, o || {})); }
+// reading tables
+prop('inkwell', 1.2, .8, 3.05, { ry: .4 }); prop('letter', 1.6, .8, 3.3, { ry: -.2 }); prop('bookstack', 3.6, .8, 3.0, { ry: .6 });
+prop('stub1', 4.3, .8, 3.35); prop('lampbook', 2.9, .8, 7.25, { ry: 1.1 }); prop('journal', .9, .8, 7.5, { ry: -.3 });
+prop('stub2', 4.4, .8, 7.6); prop('teacup', 2.0, .8, 7.6);
+for (const tb of TABLES) for (const dx of [-1.4, 0, 1.4]) for (const s of [-1, 1]) chair(tb.x + dx + rr(-.08, .08), tb.z + s * .78, (s > 0 ? 0 : Math.PI) + rr(-.12, .12));
+// by the fire
+prop('teapot', -3.2, .0, 3.0); prop('cocoa', -3.0, .0, 3.15); prop('ottoman', -6.6, 0, 5.2, { h: .42 });
+prop('sofa', -2.4, 0, 5.2, { ry: -Math.PI / 2, fabric: M.rose, w: 2.0 }); prop('armchair', -7.2, 0, 2.6, { ry: Math.PI * .8, h: 1.0 });
+prop('violets', -W + .75, 1.92, 5.7); prop('oillamp', MAPT.x + .6, .87, MAPT.z - .25, { h: .42 }); prop('compass', MAPT.x - .1, .875, MAPT.z + .2, { w: .14 });
+prop('shell', 1.75, .82, 3.25, { w: .2, ry: .8 }); prop('spectacles', 3.55, .99, 2.98, { w: .13, ry: .3 });
+for (const x of [WINX[0] - 1.45, WINX[2] + 1.45]) { prop('pot', x, 0, N - .7, { h: .38 }); prop('fern', x, .34, N - .7, { h: .8 }); }
+prop('commode', 3.2, 0, S0 + .72, { w: 1.3 });
+prop('chandelier', 0, 6.4, 6.2, { h: 1.0 });
+// up on the second gallery
+prop('stub3', -5.0, F1 + 1.02, SG - .08);
+// in the nook
+prop('teapot', NK.x0 + 1.5, NK.y + .34, NK.z0 + .45, { parent: nook }); prop('teacup', NK.x0 + 1.32, NK.y + .34, NK.z0 + .32, { parent: nook });
+prop('letter', NK.x0 + 1.0, NK.y + .55, NK.z1 - .3, { ry: .3, parent: nook });
+function loadProps() {
+  if (!T.GLTFLoader) return; const LM = window.LIBRARY_MODELS || {};
+  const loader = new T.GLTFLoader(), cache = {};
+  const src = name => LM[name] || (LA && LA.glb[name]);
+  const get = name => cache[name] || (cache[name] = new Promise((ok, no) => { try { loader.parse(Uint8Array.from(atob(src(name)), c => c.charCodeAt(0)).buffer, '', ok, no); } catch (e) { no(e); } }));
+  for (const p of PROPS) { if (!src(p.name) || p.onTop) continue;
+    get(p.name).then(gltf => {
+      const o = gltf.scene.clone(true); const bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3());
+      let k = 1; if (p.h) k = p.h / sz.y; else if (p.w) k = p.w / Math.max(sz.x, sz.z);
+      o.scale.multiplyScalar(k); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (p.tint) { m.material.color.multiply(new T.Color(p.tint)); } if (p.recolor) { m.material.map = null; m.material.color.set(p.recolor); } if (p.fabric && /fabric/i.test(m.material.name)) m.material = p.fabric; if (m.material.map) m.material.map.encoding = T.sRGBEncoding; } });
+      const wrap = new T.Group(); wrap.add(o); o.position.y -= bb.min.y * k; wrap.position.set(p.x, p.y, p.z); wrap.rotation.y = p.ry || 0; (p.parent || room).add(wrap);
+    }).catch(() => {}); }
+}
+loadProps();
+
+// ---------- the books you can read (books/*.md, in the packed file) ----------
+const BOOKS = (LA && LA.books || []).map(md => {
+  const lines = md.split('\n'); const title = (lines.find(l => l.startsWith('# ')) || '# A book').slice(2).trim();
+  const sub = (lines.find(l => /^\*[^*].*\*$/.test(l.trim())) || '').trim().replace(/^\*|\*$/g, '');
+  const pages = md.split(/^--- page \d+ ---$/m).slice(1).map(p => p.trim());
+  return { title, sub, pages: pages.length ? pages : [md] };
+});
+function mdToHTML(s) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return s.split(/\n\s*\n/).map(par => { par = esc(par.trim()); if (!par) return '';
+    par = par.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+    return /^#+ /.test(par) ? '<h2>' + par.replace(/^#+ /, '') + '</h2>' : '<p>' + par + '</p>'; }).join('');
+}
+const BOOK_SPOTS = [  // where each readable book lies
+  { i: 0, pos: new T.Vector3(-4.6 + .55, .58, N - .35), where: 'on the window seat' },
+  { i: 1, pos: new T.Vector3(3.6, .95, 3.0), where: 'on the reading table' },
+  { i: 2, pos: new T.Vector3(2.9, .85, 7.25), where: 'on the reading table' },
+  { i: 3, pos: new T.Vector3(-3.0, .1, 3.15), where: 'by the tea things' },
+  { i: 4, pos: new T.Vector3(MAPT.x - .5, .9, MAPT.z), where: 'on the map table' },
+];
+
+// ---------- state ----------
+const S = { gold: DEBUG.get('tod') === 'gold' ? 1 : 0, goldK: DEBUG.get('tod') === 'gold' ? 1 : 0, started: false, rain: 1, rainLevel: .6, match: 0, mode: 'walk', level: 0, sound: true, flash: 0, nextFlash: 10, reading: false, t: 0, busy: false,
+  ride: null, ladderZ: 6, ladderT: 6, sitT: 0, flare: 0, globeSpin: 0, globeStop: -1, globeI: -1, globeOpen: false, rugBack: 0, rugT: 0,
+  caseOpen: 0, caseT: 0, ribbon: false, book: null, found: [] };
+const FROM = DEBUG.get('from');
+const pos = new T.Vector3(0, 0, .6); let yaw = 0, pitch = -.05;
+const ret = { pos: new T.Vector3(), yaw: 0, pitch: 0, level: 0 };
+const RAIN = [.25, .6, 1];
+const EYE = 1.6;
+
+// ---------- sound: recordings from assets/audio where the browser can play them, made in the browser where not ----------
+const A = { ctx: null, buf: {} };
+function startAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const ctx = A.ctx = new AC(); const sr = ctx.sampleRate;
+  A.master = ctx.createGain(); A.master.gain.value = .9; A.master.connect(ctx.destination);
+  const buf = (sec, fill) => { const b = ctx.createBuffer(1, Math.floor(sec * sr), sr); fill(b.getChannelData(0), b.length); return b; };
+  const gain = (v, dest) => { const g = ctx.createGain(); g.gain.value = v; g.connect(dest); return g; };
+  const filt = (type, f, q, dest) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(dest); return n; };
+  A.loop = (b, dest) => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.connect(dest); s.start(0, Math.random() * Math.max(0, b.duration - .1)); return s; };
+  // a big room: a soft echo on everything you do
+  A.room = gain(.9, A.master);
+  const dl = ctx.createDelay(1); dl.delayTime.value = .21; const fb = gain(.4, dl); dl.connect(filt('lowpass', 1700, .5, fb)); A.room.connect(dl); dl.connect(A.master);
+  A.noise = buf(4, (d, n) => { for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; });
+  A.hush = gain(0, A.master); A.roof = gain(0, A.master); A.fire = gain(0, A.master); A.clock = gain(0, A.master);
+  A.wind = gain(0, A.master); A.windF = filt('bandpass', 380, 1.6, A.wind); A.loop(A.noise, A.windF);
+  // painted stand-ins until (or unless) the recordings decode
+  A.fallback = [A.loop(A.noise, filt('bandpass', 900, .35, filt('highpass', 300, .5, A.hush))), A.loop(A.noise, filt('lowpass', 260, .7, A.roof)),
+    A.loop(buf(6, (d, n) => { let b = 0; for (let i = 0; i < n; i++) { b = (b + (Math.random() - .5) * .08) * .995; d[i] = b * 1.4; }
+      for (let k = 0; k < 42; k++) { const t0 = Math.floor(Math.random() * n), tau = sr * (.0006 + Math.random() * .004), a = Math.pow(Math.random(), 3) + .08;
+        for (let i = 0; i < tau * 6; i++) d[(t0 + i) % n] += a * Math.exp(-i / tau) * (Math.random() - .5) * 2; } }), filt('lowpass', 2500, .5, A.fire))];
+  A.one = (dur, freq, type, peak, q, dest) => { const s = ctx.createBufferSource(); s.buffer = A.noise; s.loop = true; const g = ctx.createGain(); const f = filt(type, freq, q || .7, g);
+    g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(peak, ctx.currentTime + Math.min(.04, dur * .2)); g.gain.exponentialRampToValueAtTime(.0005, ctx.currentTime + dur);
+    g.connect(dest || A.room); s.connect(f); s.start(ctx.currentTime, Math.random() * 3); s.stop(ctx.currentTime + dur + .05); return f; };
+  A.tone = (freq, at, dur, peak) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = freq;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .005); g.gain.exponentialRampToValueAtTime(.0005, at + dur); o.connect(g); g.connect(A.room); o.start(at); o.stop(at + dur + .05); };
+  if (!LA || !LA.snd) return;
+  const beds = { rainWin: 0, roof: 1, fire: 2 };
+  for (const [name, data] of Object.entries(LA.snd)) {
+    let ab; try { ab = Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer; } catch (e) { continue; }
+    const done = b => { A.buf[name] = b;
+      if (name in beds) { const k = beds[name]; try { A.fallback[k].stop(); } catch (e) {} A.loop(b, [A.hush, A.roof, A.fire][k]); }
+      if (name === 'clock') A.loop(b, A.clock); };
+    try { const p = ctx.decodeAudioData(ab, done, () => {}); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+}
+function play(name, vol, rate, dest) {   // a recording if we have it; returns false if not
+  if (!A.ctx || !A.buf[name]) return false;
+  const s = A.ctx.createBufferSource(); s.buffer = A.buf[name]; s.playbackRate.value = rate || 1; const g = A.ctx.createGain(); g.gain.value = vol == null ? 1 : vol;
+  s.connect(g); g.connect(dest || A.room); s.start(); return true;
+}
+const sfx = {
+  strike() { if (!A.ctx) return; if (!play('match', .7)) { const f = A.one(.35, 2500, 'bandpass', .5, 1.2); f.frequency.exponentialRampToValueAtTime(6000, A.ctx.currentTime + .25); } },
+  catch() { if (!A.ctx) return; if (!play('wick', .6)) A.one(.5, 260, 'lowpass', .35, .8); },
+  paper() { if (!A.ctx) return; if (!play(rnd() < .5 ? 'page1' : 'page2', .6)) { A.one(.25, 3800, 'highpass', .18, .5); setTimeout(() => A.ctx && A.one(.2, 3000, 'highpass', .12, .5), 140); } },
+  close() { if (!A.ctx) return; if (!play('close', .6)) A.one(.2, 300, 'lowpass', .4, .8); },
+  cloth() { if (!A.ctx) return; if (!play('cloth', .5)) A.one(.7, 900, 'lowpass', .22, .5); },
+  step(rug) { if (!A.ctx) return; const n = rug ? 'rug' + (1 + (rnd() * 2 | 0)) : 'step' + (1 + (rnd() * 4 | 0)); if (!play(n, rug ? .35 : .28, rr(.92, 1.08))) A.one(.09, rug ? 300 : 700, 'lowpass', .05, .6); },
+  creak(p) { if (!A.ctx) return; if (!play('creak', .35, p || 1)) { const f = A.one(.45, 300 * (p || 1), 'bandpass', .28, 14); f.frequency.linearRampToValueAtTime(220 * (p || 1), A.ctx.currentTime + .4); } },
+  door() { if (!A.ctx) return; if (!play('door', .5)) sfx.creak(.7); },
+  roll() { if (!A.ctx) return; const f = A.one(1.3, 500, 'bandpass', .25, 3); f.frequency.linearRampToValueAtTime(380, A.ctx.currentTime + 1.2); },
+  thunk() { if (!A.ctx) return; A.one(.35, 160, 'lowpass', .7, .8); },
+  click() { if (!A.ctx) return; const t = A.ctx.currentTime; A.tone(2400, t, .05, .1); A.tone(1800, t + .03, .05, .06); },
+  chime() { if (!A.ctx) return; const t = A.ctx.currentTime; [74, 79, 83, 86].forEach((n, i) => A.tone(440 * Math.pow(2, (n - 69) / 12), t + i * .14, 1.6, .05)); },
+  logs() { if (!A.ctx) return; if (!play('settle', .7)) A.one(.6, 200, 'lowpass', .5, .7); },
+  whoosh() { if (!A.ctx) return; const f = A.one(2.4, 200, 'lowpass', .5, .6); f.frequency.exponentialRampToValueAtTime(1100, A.ctx.currentTime + 1.4); },
+  thunder(far) { if (!A.ctx) return; if (!play('thunder', 1.2 - far * .5, 1 - far * .15, A.master)) { const f = A.one(5 + far * 3, 220 - far * 90, 'lowpass', 1.2 - far * .5, .5, A.master); f.frequency.exponentialRampToValueAtTime(50, A.ctx.currentTime + 4); } },
+  owl() { if (!A.ctx) return; play('owl', .25, 1, A.master); },
+};
+function audioFrame() {
+  if (!A.ctx) return; const c = A.ctx, now = c.currentTime, r = S.rainLevel, on = S.sound ? 1 : 0;
+  A.master.gain.setTargetAtTime(.9 * on, now, .15);
+  const p = camera.position, dFire = p.distanceTo(FIRE), dWin = Math.max(0, N - p.z), dClock = p.distanceTo(CLOCK);
+  const inNook = S.level === 1 && p.x > W;
+  A.hush.gain.setTargetAtTime((.1 + .5 * r) * (1 / (1 + dWin * .12)) * (inNook ? .25 : 1), now, .5);
+  A.roof.gain.setTargetAtTime((.04 + .22 * r * r) * (.5 + p.y / F2 * .5), now, .5);
+  A.fire.gain.setTargetAtTime((.25 + .7 * S.flare) * 2.4 / (1 + dFire * .45) * (inNook ? .3 : 1), now, .3);
+  A.clock.gain.setTargetAtTime(.35 / (1 + dClock * .6), now, .3);
+  const gust = S.rain === 2 ? .05 + .07 * (.5 + .5 * Math.sin(S.t * .37)) : 0; A.wind.gain.setTargetAtTime(gust, now, .8); A.windF.frequency.setTargetAtTime(300 + 200 * Math.sin(S.t * .23), now, .6);
+}
+
+// ---------- discoveries (the README has the spoilers; the page only names what you have found) ----------
+const SECRETS = {
+  nook: 'The bookcase that opens',
+  lid: 'Initials under the bench lid',
+  globe: 'The hollow globe',
+  rune: 'The rune under the rug',
+  foxes: 'A wish for Ember and Ash',
+  wren: 'The wren in the mantel',
+  desk: 'The scratched cherry table',
+  ribbon: 'A blue ribbon on the ladder',
+};
+const NSECRETS = Object.keys(SECRETS).length;
+let noteTimer = 0;
+// go to another page, but only if it is really there (a missing page would leave you on a browser error)
+function leaveTo(url, stuck, onStuck) {
+  const go = () => { location.href = url; };
+  const back = () => { $('fade').classList.remove('on'); S.busy = false; S.leaving = false; showNote(stuck, 4200); if (onStuck) onStuck(); };
+  if (!/^https?:$/.test(location.protocol)) { go(); return; }
+  fetch(url.split('?')[0], { method: 'GET', cache: 'no-store' }).then(r => r.ok ? go() : back()).catch(back);
+}
+function showNote(html, ms) { $('note').innerHTML = html; $('note').classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').classList.remove('on'), ms || 4400); }
+function found(id, line) { if (S.found.includes(id)) return; S.found.push(id); showNote(line + '<small>noted in your journal</small>', 5600); }
+function journalHTML() {
+  const rows = S.found.map(id => '<li>' + SECRETS[id] + '</li>').join('');
+  return '<p class="date">Your journal, the library</p>' + (rows ? '<ul>' + rows + '</ul>' : '<p>Nothing written yet. The library keeps its secrets close; look at everything twice.</p>') +
+    '<p class="date">' + S.found.length + ' of ' + NSECRETS + ' found here</p>';
+}
+
+// ---------- words ----------
+const WORDS = {
+  letter: '<p class="date">A letter on the reading table, held down by a cockle shell</p><p>Dear Mother,</p><p>The rain has not stopped since Tuesday and nobody here seems to mind. There is a fire in the library that I think has been going since before you were born. I sit by it and read and the books come to me if I look sad, which I try not to, but I am a little homesick, and so</p><p class="date">It stops there, mid-sentence, the ink long dry.</p>',
+  chart: '<p class="date">Rolled up inside the globe</p><p>A star chart, hand-inked, with the summer sky over Wren\'s Point. Seven stars are joined in the shape of a small bird, and someone has written beside them: <i>for when the library roof is open</i>.</p><p>There is no way to open the library roof. As far as you know.</p>',
+  desk: '<p class="date">Carved into the end of the cherry table</p><ul><li>M.K. loves the rain</li><li>T.R. was here (and fell asleep)</li><li>A + E, under a lopsided heart</li><li>"QUIET" in very large letters, then "sorry" in very small ones</li><li>a date, three hundred years old</li></ul><p>The oldest one is the first. Somebody has gone over it since, gently, to keep it from wearing away.</p>',
+  poem: '<p class="date">On the bench, half finished, in a looping hand</p><p>A lamp for every window,<br>a cup for every guest,<br>and one small room at the heart of things<br>where two can come to rest.</p><p>The rain can have the rooftops,<br>the sea can have the</p><p class="date">and then nothing. A sprig of dried lavender marks the place.</p>',
+  lid: '<p class="date">Carved inside the lid of the bench</p><ul><li>A.W. for I.W., the first lantern</li><li>R. and S., 211</li><li>Tobias and Marigold, in the rain</li><li>H.L. + P.L., we came back</li><li>…and a space, clean and smooth, as if it were being kept for someone.</li></ul><p>Each pair of initials sits under a tiny carved lantern. You count them: there are as many as there are lanterns overhead.</p>',
+};
+
+// ---------- things your hands can do ----------
+function strike() { S.match = 9; matchGroup.visible = true; sfx.strike(); }
+const things = [];
+const thing = o => { things.push(o); return o; };
+const LV = { floor: 0, gallery: 1 };
+candles.forEach(c => thing({ pos: c.pos, range: 1.6, lv: c.pos.y > 3 ? 1 : 0, label: () => c.target ? null : (S.match > 0 ? (c.blue ? 'light the blue candle' : 'touch the flame to the wick') : 'strike a match'),
+  act: () => { if (S.match > 0) { c.target = 1; c.level = .08; setTimeout(sfx.catch, 400); } else strike(); } }));
+lamps.forEach(l => thing({ pos: l.pos, range: 1.6, lv: 0, label: () => 'pull the lamp chain', act: () => { l.on = l.on ? 0 : 1; l.pull = .12; sfx.click(); } }));
+// the stairs
+for (const s of ST) {
+  thing({ pos: new T.Vector3(s.x, .9, s.z + .9), range: 2.1, wide: true, walkOnly: true, lv: 0, label: () => 'climb the spiral stair', act: () => ride(s, 0, A_MID) });
+  thing({ pos: new T.Vector3(s.x, F1 + .3, s.z), range: 2.4, walkOnly: true, lv: 1, label: () => 'go down the spiral stair', act: () => ride(s, A_MID, 0) });
+  if (s.top) thing({ pos: new T.Vector3(s.x, F1 + 2.6, s.z), range: 3.0, walkOnly: true, lv: 1, label: () => 'climb up to the top balcony', act: () => ride(s, A_MID, A_TOP) });
+}
+// doors (the rooms beyond are other nights' work)
+const DOORS = [
+  [0, 1.4, S0 + .4, 0, 'try the great doors', 'The great doors to the Entrance Hall are barred for the night. Beyond them, the sea is loud.'],
+  [-W + .4, 1.2, 0, 0, 'open the west door', 'The west wing corridor is dark, and smells of earth from the herbology room. Not tonight.'],
+  [-2.2, F1 + 1.2, S0 + .4, 1, 'try the Study door', 'Your study is through here, cold and dark at this hour. Better to stay by the fire.'],
+  [-7.3, F1 + 1.2, N - .4, 1, 'listen at Elenwë\'s door', 'Not a sound. It is very late, and you let her sleep.'],
+  [-W + .4, F1 + 1.2, 6.2, 1, 'try the Charms door', 'Charms and Divination. Locked, with a faint smell of tea leaves.'],
+  [W - .4, 1.4, 5.5, 0, 'look out at the Fountain Court', 'Through the wet glass: the fountain court, the heron fountain running over in the rain, the cloister lamps out.'],
+];
+for (const [x, y, z, lv, label, line] of DOORS) thing({ pos: new T.Vector3(x, y, z), range: 1.9, wide: true, lv, label: () => label, act: () => { sfx.door(); showNote(line); } });
+// the fire, the fox fire dogs, the mantel carving
+thing({ pos: new T.Vector3(-W + 1.1, .5, 5), range: 2.0, lv: 0, label: () => 'stoke the fire', act: () => { S.flare = Math.max(S.flare, .55); sfx.logs(); burst(12); } });
+thing({ pos: new T.Vector3(-W + 1.0, .3, 4.35), range: 1.4, lv: 0, label: () => S.found.includes('foxes') ? 'pat Ember on the head' : 'whisper a wish into the brass fox\'s ear', act: () => {
+  if (S.found.includes('foxes')) { showNote('Ember is warm from the fire. Ash, beside him, looks a little jealous.'); return; }
+  sfx.paper(); setTimeout(() => { S.flare = 1; sfx.whoosh(); burst(26); setTimeout(() => found('foxes', 'You whispered a wish to Ember, and the fire answered all at once.'), 900); }, 1300); } });
+thing({ pos: new T.Vector3(-W + 1.0, .3, 5.65), range: 1.4, lv: 0, label: () => 'look at the other fox', act: () => showNote('Ash. His ears are worn bright, as if a lot of people have whispered into them.') });
+const frieze = thing({ pos: new T.Vector3(-W + .7, 1.6, 5), range: 1.7, lv: 0, follow: 'frieze', label: () => 'look closely at the mantel carving', act: () => {
+  if (Math.abs(camera.position.z - WREN_Z) < .4) { sfx.click(); found('wren', 'Hidden in the carved waves, a tiny wren: Ansel Wren\'s signature.'); }
+  else showNote(['A.W., I.M., C.S. The founders, carved the day the library opened.', 'Waves, and more waves, all the way along.', 'The carving is finer toward one end, as if the carver lingered there.'][(Math.abs(camera.position.z * 2) | 0) % 3]); } });
+// the rug and the rune
+thing({ pos: new T.Vector3(RUG.x - RUG.w / 2 + .45, .1, RUG.z + RUG.d / 2 - .45), range: 1.8, lv: 0, label: () => S.rugT ? 'lay the rug back down' : 'turn back the corner of the rug', act: () => {
+  S.rugT = S.rugT ? 0 : 1; sfx.cloth(); if (S.rugT) setTimeout(() => { if (!blueCandle.target) showNote('Something is carved into the boards here, too faint to read.'); }, 900); } });
+// the globe
+thing({ pos: GLOBE, range: 1.9, lv: 0, label: () => S.globeOpen ? (S.chartTaken ? null : 'take out what\'s inside') : Math.abs(S.globeSpin) > .6 ? 'stop it with a finger' : (S.globeI === 4 ? 'press on Wren\'s Point' : 'spin the globe'), act: () => {
+  if (S.globeOpen) { S.chartTaken = true; starChart.visible = false; read('chart'); found('globe', 'The globe opened at Wren\'s Point. There was a star chart inside.'); return; }
+  if (Math.abs(S.globeSpin) > .6) { S.globeSpin = 0; S.globeI = (S.globeI + 1) % PLACES.length; sfx.click(); showNote('Your finger lands on ' + PLACES[S.globeI] + '.'); return; }
+  if (S.globeI === 4) { S.globeOpen = true; starChart.visible = true; sfx.thunk(); setTimeout(sfx.chime, 400); return; }
+  S.globeSpin = 7; sfx.roll(); } });
+thing({ pos: new T.Vector3(MAPT.x, .9, MAPT.z), range: 1.6, lv: 0, label: () => 'look at the chart under the glass', act: () => showNote('A hand-drawn chart of the coast. There is an old ink blot on the glass, shaped exactly like Wren\'s Point.') });
+// the scratched table
+thing({ pos: new T.Vector3(TABLES[1].x + 2.15, .8, TABLES[1].z), range: 1.5, lv: 0, label: () => 'run your hand over the scratches', act: () => { read('desk'); found('desk', 'Carved into the cherry table: "M.K. loves the rain", and more.'); } });
+thing({ pos: new T.Vector3(1.6, .82, 3.3), range: 1.5, lv: 0, label: () => 'read the letter under the shell', act: () => read('letter') });
+// the clock
+thing({ pos: new T.Vector3(CLOCK.x, 1.8, S0 + .8), range: 1.8, lv: 0, label: () => 'look at the clock', act: () => { const d = new Date(); showNote('The tall clock says ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. It is always right, and nobody winds it.'); } });
+// the rolling ladder and her ribbon
+thing({ pos: new T.Vector3(W - .5, 1.5, 0), range: 1.9, wide: true, lv: 0, follow: 'ladder', label: () => 'roll the ladder along the rail', act: () => { S.ladderT = S.ladderT > 6 ? 3.5 : 8.6; sfx.roll(); } });
+thing({ pos: new T.Vector3(0, 0, 0), range: 1.6, lv: 0, follow: 'ribbon', label: () => S.ribbon ? null : 'untangle the blue ribbon from the rung', act: () => {
+  S.ribbon = true; ribbon.visible = false; sfx.cloth(); found('ribbon', 'A blue hair ribbon, caught on the worn third rung. You know whose it is.'); } });
+// seats
+const SEATS = [
+  ...CHAISE.map(c => ({ pos: new T.Vector3(c.x + .2, .5, c.z), at: [c.x + .3, .62, c.z], yaw: Math.PI / 2, pitch: -.1, label: 'lie back on the chaise' })),
+  { pos: new T.Vector3(-2.4, .5, 5.2), at: [-2.25, .6, 5.2], yaw: Math.PI / 2, pitch: -.08, label: 'sit on the rose loveseat' },
+  ...WINX.map(x => ({ pos: new T.Vector3(x, .5, N - .4), at: [x, .55, N - .45], yaw: Math.PI, pitch: .1, label: 'sit in the window seat' })),
+];
+SEATS.forEach(st => thing({ pos: st.pos, range: 1.9, wide: true, walkOnly: true, lv: 0, label: () => st.label, act: () => settle('sit', st) }));
+// readable books
+BOOK_SPOTS.forEach(b => { if (!BOOKS[b.i]) return; thing({ pos: b.pos, range: 1.5, lv: 0, label: () => 'read ' + BOOKS[b.i].title, act: () => openBook(b.i) }); });
+
+// the Lantern Nook
+const lampBookPos = new T.Vector3();
+thing({ pos: lampBookPos, range: 1.5, lv: 1, label: () => S.caseT ? null : 'pull out A Lamp for Every Window', act: () => {
+  S.caseT = 1; nook.visible = true; sfx.thunk(); setTimeout(() => { sfx.door(); sfx.chime(); }, 500);
+  setTimeout(() => found('nook', 'You pulled the book, and the whole bookcase swung open on a little lantern-lit room.'), 1800); } });
+thing({ pos: new T.Vector3(W - .45, F1 + 1.3, NK.z - .5), range: 1.4, lv: 1, label: () => S.caseT ? null : 'look at the bookcase', act: () => showNote('One book here sticks out further than the rest, as if it is always being pulled.') });
+const nookC = new T.Vector3(NK.x0 + 1.5, NK.y + 1.7, NK.z);
+thing({ pos: nookC, range: 2.2, wide: true, lv: 1, inNook: true, label: () => nookLanterns.every(l => l.target || l.stubborn) ? null : (S.match > 0 ? 'light the lanterns' : 'strike a match'), act: () => {
+  if (!(S.match > 0)) { strike(); return; } let k = 0; nookLanterns.forEach(l => { if (!l.stubborn && !l.target) setTimeout(() => { l.target = 1; l.level = .05; sfx.catch(); }, 300 + k++ * 380); }); } });
+thing({ pos: new T.Vector3(NK.x0 + 1.35, NK.y + 2.1, NK.z1 - .9), range: 2.4, lv: 1, inNook: true, label: () => nookLanterns.some(l => l.target) ? 'the lantern that won\'t light' : null, act: () => showNote('This one will not take the flame, however long you hold the match to it. It seems to be waiting for someone.') });
+thing({ pos: new T.Vector3(NK.x0 + 1.5, NK.y + .4, NK.z0 + .45), range: 1.5, lv: 1, inNook: true, label: () => 'touch the teapot', act: () => showNote('The teapot is warm. Nobody has been here in years, as far as you know.') });
+thing({ pos: new T.Vector3(NK.x0 + 1.0, NK.y + .58, NK.z1 - .3), range: 1.5, lv: 1, inNook: true, label: () => 'read the poem on the bench', act: () => read('poem') });
+thing({ pos: new T.Vector3(NK.x1 - .5, NK.y + .5, NK.z1 - .3), range: 1.5, lv: 1, inNook: true, label: () => 'lift the bench lid', act: () => { benchLid.rotation.x = -.9; sfx.creak(1.2); read('lid'); found('lid', 'Inside the bench lid, initials, a pair for every lantern.'); setTimeout(() => benchLid.rotation.x = 0, 600); } });
+thing({ pos: new T.Vector3(NK.x0 + 1.5, NK.y + .5, NK.z1 - .3), range: 1.9, wide: true, walkOnly: true, lv: 1, inNook: true, label: () => 'sit on the cushioned bench', act: () => settle('sit', { at: [NK.x0 + 1.6, NK.y + .58, NK.z1 - .35], yaw: 0, pitch: .05 }) });
+
+let current = null;
+function findThing() {
+  if (S.reading) return { label: () => S.book ? 'close the book' : 'put it down', act: closePage };
+  if (S.mode === 'ride' || S.busy) return null;
+  const fwd = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); let best = null, bs = -1;
+  for (const th of things) {
+    if (th.lv !== undefined && th.lv !== S.level) continue;
+    if (th.walkOnly && S.mode !== 'walk') continue; if (S.mode === 'sit' && !th.inNook && th.pos.distanceTo(camera.position) > 1.2) continue;
+    if (th.follow === 'ladder') th.pos.z = S.ladderZ; if (th.follow === 'frieze') th.pos.z = clamp(camera.position.z, 3.4, 6.6);
+    if (th.follow === 'ribbon') ribbon.getWorldPosition(th.pos);
+    const d = th.pos.clone().sub(camera.position), dist = d.length(); if (dist > th.range) continue;
+    const dot = d.normalize().dot(fwd); if (dot < (th.wide ? .4 : .62)) continue; const txt = th.label(); if (!txt) continue;
+    const sc = dot - dist * .15 - (th.wide ? .25 : 0); if (sc > bs) { bs = sc; best = th; } }
+  if (!best && S.mode === 'sit') return { label: () => 'get up', act: () => settle('walk') };
+  return best;
+}
+function settle(mode, seat) {
+  if (S.busy) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth();
+  setTimeout(() => {
+    if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
+    S.mode = mode;
+    if (mode === 'sit') { pos.set(seat.at[0], seat.at[1], seat.at[2]); yaw = seat.yaw; pitch = seat.pitch; S.sitT = 0; }
+    else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; }
+    $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
+  }, 750);
+}
+// the spiral stair: a gentle ride round and round, with the room turning below you
+function helixAt(s, a, out) { return out.set(s.x + Math.sin(a) * SR, helixY(a), s.z + Math.cos(a) * SR); }
+function ride(s, a0, a1) {
+  if (S.busy && S.mode !== 'ride') return;
+  S.mode = 'ride'; S.ride = { s, a0, a1, t: 0, dur: Math.abs(a1 - a0) / Math.PI * 2.1, from: pos.clone(), yaw0: yaw }; sfx.creak(.9);
+}
+function rideFrame(dt) {
+  const r = S.ride; r.t += dt; const k = clamp(r.t / r.dur, 0, 1), e = smooth(k), a = lerp(r.a0, r.a1, e);
+  const p = helixAt(r.s, a, new T.Vector3()); const blend = smooth(clamp(r.t / .6, 0, 1)); pos.lerpVectors(r.from, p, blend);
+  const dir = Math.sign(r.a1 - r.a0), dx = Math.cos(a) * dir, dz = -Math.sin(a) * dir;
+  const want = Math.atan2(-dx, -dz) + dir * .35; let dy = want - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 4);
+  pitch = ease(pitch, dir > 0 ? .18 : -.3, 3, dt);
+  if ((r.stepA === undefined) || Math.abs(a - r.stepA) > Math.PI / 12) { r.stepA = a; sfx.step(false); }
+  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => leaveTo((/\/library\/(index\.html)?$/.test(location.pathname) ? '../library-balcony/' : 'library-balcony/') + 'index.html?from=stair&back=' + encodeURIComponent(location.href.split('?')[0]), 'The trapdoor at the top is bolted tonight, so you come back down.', () => ride(r.s, A_TOP, A_MID)), 900); }
+  if (k >= 1) {
+    S.ride = null; S.mode = 'walk';
+    if (r.a1 === A_MID) { S.level = 1; pos.set(r.s.x, F1, SG - .5); yaw = 0; pitch = -.05; }
+    else if (r.a1 === 0) { S.level = 0; pos.set(r.s.x, 0, r.s.z + 1.3); yaw = Math.PI; pitch = -.05; }
+  }
+}
+function read(which) { S.reading = true; S.book = null; $('pageBody').className = ''; $('pageBody').innerHTML = (which === 'journal' ? journalHTML() : WORDS[which]) + '<small>E, or a click, puts it down.</small>'; $('page').hidden = false; sfx.paper(); if (document.pointerLockElement) document.exitPointerLock(); }
+function openBook(i, p) { const b = BOOKS[i]; S.reading = true; S.book = { i, p: p || 0 }; const pg = S.book.p;
+  $('pageBody').className = 'book';
+  $('pageBody').innerHTML = (pg === 0 ? '<h2>' + b.title + '</h2>' + (b.sub ? '<p><em>' + b.sub + '</em></p>' : '') : '') + mdToHTML(b.pages[pg]) +
+    '<div class="pg"><span>' + (pg > 0 ? '← previous' : '') + '</span><span>page ' + (pg + 1) + ' of ' + b.pages.length + '</span><span>' + (pg < b.pages.length - 1 ? 'next →' : 'the end') + '</span></div><small>Click or → to turn the page, ← to go back. E closes the book.</small>';
+  $('page').hidden = false; sfx.paper(); $('pageBody').scrollTop = 0; if (document.pointerLockElement) document.exitPointerLock(); }
+function turn(d) { if (!S.book) return; const b = BOOKS[S.book.i], p = S.book.p + d; if (p < 0) return; if (p >= b.pages.length) { closePage(); return; } openBook(S.book.i, p); }
+function closePage() { const wasBook = !!S.book; S.reading = false; S.book = null; $('page').hidden = true; if (wasBook) sfx.close(); else sfx.paper(); }
+function interact() { if (!S.started || S.busy) return; const th = findThing(); if (th) th.act(); }
+function burst(n) { sparks.forEach((s, i) => { if (i < n) s.userData = { t: -i * .04, x: rr(-.4, .4), z: rr(-.7, .7) }; }); }
+
+// ---------- where you can stand ----------
+const COLL = [
+  ...TABLES.map(t => ({ x0: t.x - 2.45, x1: t.x + 2.45, z0: t.z - 1.15, z1: t.z + 1.15 })),
+  ...CHAISE.map(c => ({ x0: c.x - 1.1, x1: c.x + 1.1, z0: c.z - .45, z1: c.z + .45 })),
+  { x0: -2.95, x1: -1.85, z0: 4.15, z1: 6.25 },                        // the loveseat
+  { x: -7.2, z: 2.6, r: .6 },                                         // the armchair
+  { x: GLOBE.x, z: GLOBE.z, r: .65 },
+  { x0: MAPT.x - 1.05, x1: MAPT.x + 1.05, z0: MAPT.z - .7, z1: MAPT.z + .7 },
+  { x0: -W, x1: -W + 1.35, z0: 3.2, z1: 6.8 },                         // the hearth
+  { x0: -W, x1: -W + 1.0, z0: 2.5, z1: 3.2 },                          // the log pile
+  { x0: CLOCK.x - .4, x1: CLOCK.x + .4, z0: S0, z1: S0 + .95 },
+  { x0: -3.45, x1: -2.75, z0: 2.75, z1: 3.4 },                         // the tea things on the floor
+  ...ST.map(s => ({ x: s.x, z: s.z, r: 1.12 })),
+];
+function onFloor(x, z) {
+  if (x < -W + .5 || x > W - .5 || z < S0 + .55 || z > N - .75) return false;
+  if (x > W - 1.05 && Math.abs(z - S.ladderZ) < .45) return false;
+  for (const c of COLL) if (c.r ? Math.hypot(x - c.x, z - c.z) < c.r : (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1)) return false;
+  return true;
+}
+function onGallery(x, z) {
+  if (S.caseOpen > .85) {   // the doorway into the nook, and the nook itself
+    if (x > W - .8 && x < W + .3 && Math.abs(z - NK.z) < .42) return true;
+    if (x >= W + .3 && x < NK.x1 - .3 && z > NK.z0 + .3 && z < NK.z1 - .7) return true;
+  }
+  if (x < -W + .45 || x > W - .45 || z < S0 + .5 || z > N - .45) return false;
+  if (S.caseOpen > .05 && x > W - 1.7 && z > NK.z - .2 && z < NK.z + .75) return false;   // the open bookcase itself
+  return z < SG - .35 || z > N - GD + .35 || x < -W + GD - .35 || x > W - GD + .35;
+}
+const walkable = (x, z) => S.level ? onGallery(x, z) : onFloor(x, z);
+
+// ---------- input ----------
+const keys = {};
+addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
+  if (!S.started) { if (e.code === 'Enter' || e.code === 'Space') begin(); return; }
+  if (S.book && (e.code === 'ArrowRight' || e.code === 'KeyD')) { turn(1); return; }
+  if (S.book && (e.code === 'ArrowLeft' || e.code === 'KeyA')) { turn(-1); return; }
+  if (e.code === 'KeyE' || e.code === 'Enter') interact();
+  if (e.code === 'Escape' && S.reading) closePage();
+  if (e.code === 'KeyJ') { if (S.reading) closePage(); else read('journal'); }
+  if (e.code === 'Digit1') setRain(0); if (e.code === 'Digit2') setRain(1); if (e.code === 'Digit3') setRain(2);
+  if (e.code === 'KeyM') setSound(!S.sound); if (e.code === 'KeyG') setGold(!S.gold); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+let drag = null; const touch = { move: null, look: null, mx: 0, mz: 0 };
+function look(dx, dy, k) { if (S.mode === 'ride') { yaw -= dx * k * .3; return; } yaw -= dx * k; pitch = clamp(pitch - dy * k, -1.35, 1.35); }
+canvas.addEventListener('mousedown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
+addEventListener('mousemove', e => { if (document.pointerLockElement === canvas) { look(e.movementX, e.movementY, .0022); return; }
+  if (drag) { look(e.clientX - drag.x, e.clientY - drag.y, -.004); drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; } });
+addEventListener('mouseup', () => { if (!drag) return; const still = drag.moved < 4; drag = null; if (!S.started || !still) return;
+  if (document.pointerLockElement === canvas) { interact(); return; }
+  if (current) interact(); else if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {} } });
+canvas.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) { const left = t.clientX < innerWidth * .45;
+  if (left && !touch.move) touch.move = { id: t.identifier, x: t.clientX, y: t.clientY }; else if (!touch.look) touch.look = { id: t.identifier, x: t.clientX, y: t.clientY }; } }, { passive: false });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) {
+  if (touch.move && t.identifier === touch.move.id) { touch.mx = clamp((t.clientX - touch.move.x) / 50, -1, 1); touch.mz = clamp((t.clientY - touch.move.y) / 50, -1, 1); }
+  if (touch.look && t.identifier === touch.look.id) { look(t.clientX - touch.look.x, t.clientY - touch.look.y, -.005); touch.look.x = t.clientX; touch.look.y = t.clientY; } } }, { passive: false });
+const endTouch = e => { for (const t of e.changedTouches) { if (touch.move && t.identifier === touch.move.id) { touch.move = null; touch.mx = touch.mz = 0; } if (touch.look && t.identifier === touch.look.id) touch.look = null; } };
+canvas.addEventListener('touchend', endTouch); canvas.addEventListener('touchcancel', endTouch);
+$('hint').addEventListener('click', interact);
+$('page').addEventListener('click', e => { if (S.book) { const r = $('pageBody').getBoundingClientRect(); turn(e.clientX < r.left + r.width * .3 ? -1 : 1); } else closePage(); });
+function setRain(i) { S.rain = i; ['w0', 'w1', 'w2'].forEach((id, k) => $(id).setAttribute('aria-pressed', String(k === i))); if (i === 2) S.nextFlash = Math.min(S.nextFlash, 4); }
+function setGold(v) { S.gold = v ? 1 : 0; $('gh').setAttribute('aria-pressed', String(!!v)); showNote(v ? 'The rain thins, and low sun comes through the forest windows.' : 'The sun goes down behind the firs.', 3000); }
+$('gh').addEventListener('click', () => setGold(!S.gold)); if (S.gold) $('gh').setAttribute('aria-pressed', 'true');
+function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
+[0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
+$('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
+function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); } catch (e) {}
+  if (FROM === 'balcony') ride(ST[0], A_TOP, A_MID); }
+$('enter').addEventListener('click', begin);
+if (FROM === 'balcony') { $('veilText').textContent = 'From the top balcony, the iron stair winds down and down into the warm. The great fire is still going, and rain runs down the tall north windows.'; $('enter').textContent = 'Go down';
+  S.level = 1; helixAt(ST[0], A_TOP, pos); yaw = -Math.PI / 2; pitch = -.4; }
+else { pos.set(0, 0, .8); yaw = Math.PI; pitch = -.04; }   // just inside the great doors, facing into the room
+
+// ---------- movement ----------
+let bob = 0, stepAcc = 0;
+function move(dt) {
+  if (S.mode !== 'walk' || S.reading || S.busy) return;
+  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - touch.mz;
+  let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.mx;
+  const l = Math.hypot(f, s); if (l < .05) return; if (l > 1) { f /= l; s /= l; }
+  const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.5) * dt;
+  const dx = (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
+  const ox = pos.x, oz = pos.z;
+  if (walkable(pos.x + dx, pos.z)) pos.x += dx;
+  if (walkable(pos.x, pos.z + dz)) pos.z += dz;
+  const moved = Math.hypot(pos.x - ox, pos.z - oz); bob += moved * 3.4; stepAcc += moved;
+  if (stepAcc > .62) { stepAcc = 0; const onRug = !S.level && Math.abs(pos.x - RUG.x) < RUG.w / 2 && Math.abs(pos.z - RUG.z) < RUG.d / 2; sfx.step(onRug); }
+}
+
+// ---------- frame ----------
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 70; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const clock = new T.Clock();
+const tmpV = new T.Vector3(), tmpQ = new T.Quaternion(), FLAP_AXIS = new T.Vector3(-1, 0, -1).normalize();
+let lastClock = 0, nextOwl = 40;
+function frame() {
+  requestAnimationFrame(frame);   // first, so one bad frame can't stop the room
+  const dt = Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1); S.t += dt; const t = S.t;
+  if (S.mode === 'ride' && S.ride) rideFrame(dt); else move(dt);
+  camera.position.set(pos.x, pos.y + (S.mode === 'sit' ? .55 : EYE) + (S.mode === 'walk' ? Math.sin(bob * 2) * .012 : 0), pos.z);
+  camera.rotation.set(pitch, yaw, 0);
+  $('where').textContent = S.level ? (camera.position.x > W ? 'the Lantern Nook' : 'the second gallery') : (S.mode === 'ride' ? 'on the spiral stair' : 'the library floor');
+
+  // weather
+  S.rainLevel = ease(S.rainLevel, RAIN[S.rain], .5, dt);
+  if (S.rain === 2) { S.nextFlash -= dt; if (S.nextFlash < 0) { S.nextFlash = rr(9, 24); S.flash = 1; const far = rnd(); setTimeout(() => sfx.thunder(far), 1500 + far * 6000); } }
+  S.flash = Math.max(0, S.flash - dt * (S.flash > .5 ? 7 : 2.2));
+  S.goldK = ease(S.goldK, S.gold, .7, dt); const gk = S.goldK; winU.uGold.value = gk; goldU.uGold.value = gk; for (const b of goldBits) { b.visible = gk > .01; if (b.material.color) b.material.color.setRGB(gk * .5, gk * .36, gk * .22); }
+  sunLight.intensity = 2.4 * gk; amb.intensity = .16 + .3 * gk; amb.color.setRGB(.42 + .5 * gk, .38 + .32 * gk, .44 + .1 * gk); hemi.intensity = .14 + .25 * gk;
+  M.vault.emissiveIntensity = .9 * (1 - .5 * gk); M.vault.emissive.setRGB(1, 1 - .35 * gk, 1 - .6 * gk);
+  winU.uTime.value = t; winU.uRain.value = S.rainLevel * (1 - .7 * gk); winU.uFlash.value = S.flash; flashLight.intensity = S.flash * 3;
+  M.vault.emissiveIntensity = (1 - .5 * S.rainLevel) * (.9 + .06 * Math.sin(t * 1.3));
+  if (S.started && (nextOwl -= dt) < 0) { nextOwl = rr(60, 140); if (S.rain === 0) sfx.owl(); }
+
+  // candles, the far candles, the hanging lanterns, the fire, the lamps, the match
+  for (const c of candles) { c.level = ease(c.level, c.target, .9, dt); const k = c.level * (.86 + .1 * Math.sin(t * 9 + c.ph) + .06 * Math.sin(t * 17.3 + c.ph * 2));
+    c.flame.visible = c.glow.visible = c.level > .01; c.flame.scale.set(.034 * (.6 + .4 * k), .085 * k, 1); c.glow.scale.setScalar(.75 * k); if (c.light) c.light.intensity = (c.blue ? 2.4 : 1.8) * k; }
+  for (const g of farGlows) { const k = .85 + .15 * Math.sin(t * 7 + g.ph); g.gl.scale.setScalar(.5 * k); g.f.scale.set(.03 * k, .07 * k, 1); }
+  for (const h of hanging) { const k = .9 + .07 * Math.sin(t * 6 + h.ph) + .04 * Math.sin(t * 13 + h.ph); if (h.f) { h.f.scale.set(.06 * k, .14 * k, 1); h.l.intensity = 9 * k; } else h.l.intensity = 14 * k; }
+  if (S.match > 0) { S.match -= dt; const k = clamp(S.match / .6, 0, 1) * (.9 + .1 * Math.sin(t * 30)); matchGroup.userData.flame.scale.set(.022 * k, .05 * k, 1); matchLight.intensity = 1.6 * k; if (S.match <= 0) { matchGroup.visible = false; matchLight.intensity = 0; } }
+  S.flare = Math.max(0, S.flare - dt * .22);
+  const ff = .85 + .1 * Math.sin(t * 11.3) + .07 * Math.sin(t * 23.7 + 1);
+  fireLight.intensity = (60 + 240 * S.flare) * ff; fireGlow.scale.setScalar((2.4 + 3 * S.flare) * ff);
+  fireU.uT.value = t; fireU.uFlare.value = S.flare; M.bark.emissiveIntensity = (.9 + .5 * S.flare) * ff;
+  sparks.forEach(s => { if (!s.userData || s.userData.t === undefined) return; s.userData.t += dt; const k = s.userData.t; if (k < 0) return;
+    s.position.set(FIRE.x + .6 + s.userData.x + Math.sin(k * 3) * .2, FIRE.y + k * 2.0, FIRE.z + s.userData.z); s.material.opacity = clamp(1 - k / 3, 0, 1) * .9; });
+  for (const l of lamps) { l.k = ease(l.k, l.on, 8, dt); l.light.intensity = 12 * l.k; l.glow.visible = l.on > 0; l.pull = Math.max(0, (l.pull || 0) - dt); l.chain.position.y = 1.08 - l.pull; }
+  if (t - lastClock > 30) { lastClock = t; paintClock(); }
+  pendulum.rotation.z = Math.sin(t * Math.PI) * .12;
+
+  // the ladder, the rug corner and the rune, the globe
+  S.ladderZ = ease(S.ladderZ, S.ladderT, 1.5, dt); ladder.position.z = S.ladderZ;
+  S.rugBack = ease(S.rugBack, S.rugT, 4, dt);
+  rugCorner.quaternion.setFromAxisAngle(FLAP_AXIS, -S.rugBack * Math.PI * .97); rugCorner.position.y = .014 + S.rugBack * .01;
+  runeCarve.visible = S.rugBack > .5;
+  const glowWant = S.rugBack > .9 && blueCandle.level > .6 ? 1 : 0; runeMat.opacity = ease(runeMat.opacity, glowWant * (.75 + .2 * Math.sin(t * 2)), 1.2, dt);
+  if (runeMat.opacity > .6 && !S.found.includes('rune')) { sfx.chime(); found('rune', 'By blue candlelight, the founders\' rune glows in the boards under the rug.'); }
+  S.globeSpin *= Math.exp(-dt * .35); if (Math.abs(S.globeSpin) < .02) S.globeSpin = 0;
+  spinner.rotation.y += S.globeSpin * dt;
+  if (!S.globeSpin && S.globeI >= 0) spinner.rotation.y = ease(spinner.rotation.y, Math.round(spinner.rotation.y / (Math.PI * 2)) * Math.PI * 2 + S.globeI * 1.25, 3, dt);
+  globeCap.position.y = ease(globeCap.position.y, S.globeOpen ? .28 : 0, 2.5, dt); globeCap.rotation.x = ease(globeCap.rotation.x, S.globeOpen ? -.7 : 0, 2.5, dt);
+  if (S.globeOpen && !S.chartTaken) starChart.position.y = GLOBE.y + .05 + Math.sin(t * 2) * .01;
+
+  // the bookcase door and the nook's lanterns
+  S.caseOpen = ease(S.caseOpen, S.caseT, 1.4, dt); caseDoor.rotation.y = S.caseOpen * 1.45; nook.visible = S.caseOpen > .005;
+  caseDoor.updateMatrixWorld(); lampBook.getWorldPosition(lampBookPos);
+  lampBook.position.x = -.1 - (S.caseT ? .08 : 0);
+  let nl = 0; for (const l of nookLanterns) { l.level = ease(l.level, l.target, 1.2, dt); const k = l.level * (.88 + .1 * Math.sin(t * 8 + l.ph)); l.f.visible = l.gl.visible = l.level > .01; l.f.scale.set(.03 * k, .07 * k, 1); l.gl.scale.setScalar(.5 * k); nl += l.level; }
+  nookLight.intensity = .6 + nl * 1.1;
+
+  // the floating books drift; if you sit by the fire a while, they come and keep you company
+  const sitting = S.mode === 'sit' && !S.level; if (sitting) S.sitT += dt;
+  floaters.forEach((f, i) => { const a = t * f.sp + f.ph; f.pull = ease(f.pull, sitting && S.sitT > 5 + i * 1.5 ? 1 : 0, .35, dt);
+    const hx = lerp(f.home.x, pos.x + Math.cos(i * .8) * 1.2, f.pull), hy = lerp(f.home.y, 1.5 + (i % 3) * .3, f.pull), hz = lerp(f.home.z, pos.z + Math.sin(i * .8) * 1.2, f.pull);
+    f.b.position.set(hx + Math.cos(a) * f.r * (1 - f.pull * .7), hy + Math.sin(a * 1.3) * .3, hz + Math.sin(a) * f.r * .6 * (1 - f.pull * .7)); f.b.rotation.set(Math.sin(a) * .3, a * .5, Math.cos(a * .7) * .2); });
+
+  // hint
+  if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
+  audioFrame();
+  renderer.render(scene, camera);
+}
+// a reflection of the room itself, caught once from the middle of the floor, so brass, glass and oiled wood pick up the firelight
+function bakeEnvironment() { try {
+  const pm = new T.PMREMGenerator(renderer), cam = new T.CubeCamera(.1, 60, new T.WebGLCubeRenderTarget(128, { encoding: T.sRGBEncoding }));
+  cam.position.set(-1, 2.2, 5); scene.add(cam); cam.update(renderer, scene); scene.remove(cam);
+  const env = pm.fromCubemap(cam.renderTarget.texture).texture; scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material.envMap = env; o.material.envMapIntensity = o.material.metalness > .5 ? 1.0 : .35; o.material.needsUpdate = true; } });
+  pm.dispose(); } catch (e) {} }
+setTimeout(bakeEnvironment, 1800);
+window.__things = things; window.__scene = scene; window.__lib = { closePage, S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
+frame();
+})();
+</script>
+</body>
+</html>
