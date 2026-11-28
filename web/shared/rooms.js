@@ -211,6 +211,17 @@ export const ROOMS = {
       { v: 'drip', every: [5, 12], level: 0.1, rain: ['drizzle', 'steady', 'storm'], opts: { pitch: 2000, pan: 0.9 } },  // the copper rain chain outside
     ],
   },
+  bathhouse: {
+    name: 'The Lantern Bath', floor: 'Second, behind the Baths', secret: true,
+    weather: { roof: 'none', windows: 0.6, fire: 'none', walls: 'thick', sea: 0.1 },
+    reverb: 'room', surface: 'wetstone',
+    beds: [AIR(0.03, 'pink', 400), { type: 'water', level: 0.05 }],         // the soaking tub
+    events: [
+      { v: 'drip', every: [2, 6], level: 0.15 },
+      { v: 'bubble', every: [4, 10], level: 0.08 },
+      { v: 'splash', every: [25, 60], level: 0.1 },
+    ],
+  },
   headmaster: {
     name: "The Headmaster's Office", floor: 'Second',
     weather: { roof: 'none', windows: 1, fire: 'hearth', walls: 'thick', sea: 0.15 }, fire: 0.55,
