@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render kit demo</title>
+<style>
+  :root { --bg:#14100d; --ink:#f1e6d4; --muted:#b9a88f; --card:rgba(20,16,13,.82); --line:rgba(241,230,212,.18); --accent:#e8b062; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; overflow:hidden; }
+  canvas#c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #before { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; display:none; }
+  #divider { position:absolute; top:0; bottom:0; width:2px; background:var(--accent); display:none; pointer-events:none; }
+  #panel { position:absolute; left:12px; top:12px; width:min(300px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto;
+           background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; backdrop-filter:blur(8px); }
+  #panel h1 { font-size:15px; margin:0 0 8px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  button, select { background:#2a221b; color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:6px 9px; font:inherit; cursor:pointer; }
+  button.on { background:var(--accent); color:#1b140d; border-color:var(--accent); }
+  label { display:flex; align-items:center; gap:5px; padding:3px 7px; border:1px solid var(--line); border-radius:7px; cursor:pointer; }
+  small { color:var(--muted); display:block; margin-top:6px; }
+  #hud { position:absolute; right:12px; bottom:10px; color:var(--muted); font-size:12px; text-align:right; text-shadow:0 1px 2px #000; }
+  #slider { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:min(420px, 60%); display:none; }
+  @media (max-width:600px){ #panel { width:calc(100% - 24px); max-height:46%; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<img id="before" alt="">
+<div id="divider"></div>
+<input id="slider" type="range" min="0" max="100" value="50">
+<div id="panel">
+  <h1>Wrenhaven render kit</h1>
+  <div class="row" id="presets"></div>
+  <div class="row" id="quality"></div>
+  <div class="row" id="views"></div>
+  <div class="row" id="times"></div>
+  <div class="row" id="fx"></div>
+  <div class="row"><button id="cmp">Compare with plain three.js</button></div>
+  <small>Drag to look, wheel or pinch to move in. Everything here runs from <code>web/shared/render-kit.js</code>.</small>
+</div>
+<div id="hud"></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { createKit } from './render-kit.js';
+
+const Q = new URLSearchParams(location.search);
+const ROOT = Q.get('root') || '../../';                        // repo root, relative to this page
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 40);
+const night = Q.get('time') === 'night';
+
+// ---------------------------------------------------------------- the room
+const kit0 = { loadPBR: null };                                 // filled once the kit exists
+const R = { x: 2.5, z: 2.1, h: 2.7, wall: 0.3 };
+const group = new THREE.Group(); scene.add(group);
+
+function box(w, h, d, mat, x, y, z, mpt = 1) {                  // a box whose texture is metres per tile, not stretched
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv;
+  const faces = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * faces[f][0] / mpt, uv.getY(k) * faces[f][1] / mpt); }
+  g.setAttribute('uv1', uv.clone());
+  const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; group.add(m); return m;
+}
+
+let M;                                                          // materials, built after the kit exists
+function buildRoom(kit) {
+  const P = (n, o) => kit.loadPBR(ROOT + 'assets/textures/', n, o);
+  M = {
+    floor: P('old_wood_floor', { tint: 0xd9c4a8 }), wall: P('limewash_plaster', { tint: 0xf3ebdc, normal: 0.6 }),
+    ceil: P('roof_planks', { tint: 0xcdb597 }), beam: P('cedar_rafter', { tint: 0x9a7a5a }), frame: P('dark_wood'),
+    rug: P('floral_jacquard', { tint: 0xe6c6b0, sheen: 0.8, sheenColor: 0xffd0b0 }),
+  };
+  const w2 = R.x * 2 + R.wall * 2, d2 = R.z * 2 + R.wall * 2, wx = R.x + R.wall / 2, wz = R.z + R.wall / 2;
+  box(R.x * 2, 0.2, R.z * 2, M.floor, 0, -0.1, 0, 1.4);
+  box(w2, 0.2, d2, M.ceil, 0, R.h + 0.1, 0, 1.2);
+  box(w2, R.h, R.wall, M.wall, 0, R.h / 2, -wz, 1.6);            // back
+  box(w2, R.h, R.wall, M.wall, 0, R.h / 2, wz, 1.6);             // front (behind the camera)
+  box(R.wall, R.h, d2, M.wall, wx, R.h / 2, 0, 1.6);             // right
+  // left wall with a window: z from -0.95 to 0.15, y from 0.85 to 2.25
+  const zc = -0.4, zw = 1.1, y0 = 0.85, y1 = 2.25;
+  box(R.wall, y0, d2, M.wall, -wx, y0 / 2, 0, 1.6);
+  box(R.wall, R.h - y1, d2, M.wall, -wx, y1 + (R.h - y1) / 2, 0, 1.6);
+  const a = -wz - (zc - zw / 2), b = wz - (zc + zw / 2);
+  const lz = (-wz + (zc - zw / 2)) / 2, rz = (wz + (zc + zw / 2)) / 2;
+  box(R.wall, y1 - y0, (zc - zw / 2) + wz, M.wall, -wx, (y0 + y1) / 2, lz, 1.6);
+  box(R.wall, y1 - y0, wz - (zc + zw / 2), M.wall, -wx, (y0 + y1) / 2, rz, 1.6);
+  // window frame, sill and mullions
+  const fx = -R.x - 0.12;
+  box(0.2, 0.06, zw + 0.16, M.frame, fx, y0 + 0.03, zc, 0.8);
+  for (const s of [-1, 1]) box(0.1, y1 - y0, 0.06, M.frame, fx + 0.05, (y0 + y1) / 2, zc + s * (zw / 2 - 0.01), 0.8);
+  box(0.1, 0.06, zw, M.frame, fx + 0.05, y1 - 0.01, zc, 0.8);
+  box(0.06, y1 - y0, 0.04, M.frame, fx + 0.05, (y0 + y1) / 2, zc, 0.8);
+  box(0.06, 0.04, zw, M.frame, fx + 0.05, (y0 + y1) / 2 + 0.1, zc, 0.8);
+  // rafters
+  for (let x = -2; x <= 2; x += 1) box(0.14, 0.2, R.z * 2, M.beam, x, R.h - 0.1, 0, 0.7);
+  box(R.x * 2, 0.18, 0.16, M.beam, 0, R.h - 0.09, -R.z + 0.08, 0.7);
+  // rug
+  const rug = box(2.6, 0.015, 1.8, M.rug, 0.5, 0.008, 0.2, 1.2);
+  // sky seen through the window
+  const sky = document.createElement('canvas'); sky.width = 4; sky.height = 256; const g = sky.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  if (night) { gr.addColorStop(0, '#0b1124'); gr.addColorStop(0.6, '#1c2a4d'); gr.addColorStop(1, '#2f4068'); }
+  else { gr.addColorStop(0, '#6f9fd0'); gr.addColorStop(0.55, '#f6c98a'); gr.addColorStop(1, '#ffdca0'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const st = new THREE.CanvasTexture(sky); st.colorSpace = THREE.SRGBColorSpace;
+  const sm = new THREE.MeshBasicMaterial({ map: st, color: new THREE.Color().setScalar(night ? 1.0 : 3.2), side: THREE.DoubleSide });
+  const skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), sm); skyMesh.position.set(-9, 1.6, -0.4); skyMesh.rotation.y = Math.PI / 2;
+  skyMesh.userData.noAO = true; skyMesh.userData.noProbe = false; scene.add(skyMesh);
+}
+
+// ---------------------------------------------------------------- lights
+const sun = new THREE.DirectionalLight(night ? 0x9ab4ff : 0xffbf78, night ? 1.4 : 5.2);
+const ambientFill = new THREE.AmbientLight(0xfff0dd, 0.0);
+scene.add(ambientFill);
+const sunDir = new THREE.Vector3(0.88, -0.47, 0.1).normalize();
+sun.position.set(-2.5, 1.55, -0.4).addScaledVector(sunDir, -5);
+sun.target.position.set(0.4, 0, -0.1);
+sun.castShadow = true; sun.shadow.camera.left = -3.2; sun.shadow.camera.right = 3.2; sun.shadow.camera.top = 3.2; sun.shadow.camera.bottom = -3.2;
+sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 14; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+scene.background = new THREE.Color(night ? 0x0b1124 : 0xf2c78f);
+const lampLight = new THREE.PointLight(0xffa857, night ? 5 : 2.5, 7, 2); lampLight.position.set(1.98, 1.0, -1.85);
+const candleA = new THREE.PointLight(0xffa24a, night ? 4 : 1.2, 5, 2), candleB = new THREE.PointLight(0xffa24a, night ? 3 : 1, 5, 2);
+candleA.position.set(-2.3, 1.1, -0.15); candleB.position.set(-2.3, 1.1, -0.72);
+scene.add(lampLight, candleA, candleB);
+const flickers = [];
+
+// ---------------------------------------------------------------- props
+const loader = new GLTFLoader();
+async function prop(name, { pos, rot = 0, scale = 1, y = 0 }, kit) {
+  const gltf = await loader.loadAsync(ROOT + `assets/props/polyhaven/${name}.glb`);
+  const o = gltf.scene; o.position.set(pos[0], y + (pos[1] || 0), pos[2]); o.rotation.y = rot; o.scale.setScalar(scale);
+  kit.enhance(o); scene.add(o); return o;
+}
+async function buildProps(kit) {
+  await Promise.all([
+    prop('gothicbed_01', { pos: [0.9, 0, -1.05], rot: 0 }, kit),
+    prop('classicnightstand_01', { pos: [1.98, 0, -1.88] }, kit),
+    prop('classicnightstand_01', { pos: [-0.18, 0, -1.88] }, kit),
+    prop('vintage_oil_lamp', { pos: [1.98, 0.7, -1.88] }, kit),
+    prop('tea_set_01', { pos: [-0.18, 0.7, -1.86], rot: 0.6 }, kit),
+    prop('wooden_bookshelf_worn', { pos: [R.x - 0.3, 0, 0.5], rot: -Math.PI / 2 }, kit),
+    prop('rockingchair_01', { pos: [-1.55, 0, 0.75], rot: Math.PI / 2 - 0.5, y: -0.1 }, kit),
+    prop('ottoman_01', { pos: [0.7, 0, 1.15], rot: 0.15 }, kit),
+    prop('gothiccommode_01', { pos: [-1.6, 0, -1.82], y: 0.13 }, kit),
+    prop('ornate_mirror_01', { pos: [-1.6, 1.85, -2.07] }, kit),
+    prop('fancy_picture_frame_01', { pos: [0.9, 1.95, -2.07] }, kit),
+    prop('jug_01', { pos: [-1.35, 1.21, -1.82] }, kit),
+  ]);
+}
+function candles(kit) {
+  const wax = new THREE.MeshStandardMaterial({ color: 0xf2e6cc, roughness: 0.6 });
+  const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(8, 4.2, 1.4), toneMapped: true });
+  for (const [x, y, z] of [[-2.3, 0.97, -0.15], [-2.3, 0.97, -0.72], [1.98, 0.93, -1.88]]) {
+    if (x > 0) continue;
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.2, 14), wax); c.position.set(x, y + 0.1, z); c.castShadow = true; scene.add(c);
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), flameMat); f.scale.y = 1.8; f.position.set(x, y + 0.23, z); f.userData.noAO = true; scene.add(f);
+  }
+  // the lamp flame
+  const lf = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), flameMat); lf.scale.y = 1.6; lf.position.set(1.98, 1.0, -1.88); lf.userData.noAO = true; scene.add(lf);
+  flickers.push(kit.flicker(lampLight, { amount: 0.12, speed: 5 }), kit.flicker(candleA, { amount: 0.3 }), kit.flicker(candleB, { amount: 0.3, speed: 8 }));
+}
+
+// ---------------------------------------------------------------- camera views and controls
+const VIEWS = {
+  bed:    { pos: [0.9, 1.55, 1.9],  look: [0.1, 0.95, -1.3] },
+  window: { pos: [1.4, 1.35, 1.0],  look: [-2.4, 1.2, -0.5] },
+  corner: { pos: [-1.9, 1.25, 1.6], look: [1.2, 0.8, -1.4] },
+  low:    { pos: [0.4, 0.8, 1.9],   look: [0.6, 0.7, -1.6] },
+};
+let yaw = 0, pitch = 0, dist = 1;
+const target = new THREE.Vector3(), camPos = new THREE.Vector3();
+function setView(name) {
+  const v = VIEWS[name]; camPos.set(...v.pos); target.set(...v.look);
+  const d = target.clone().sub(camPos); yaw = Math.atan2(d.x, -d.z); pitch = Math.asin(d.y / d.length());
+  applyCam();
+}
+function applyCam() {
+  camera.position.copy(camPos);
+  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  camera.lookAt(camPos.clone().add(dir));
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('pointermove', e => { if (!drag) return; yaw += (e.clientX - drag.x) * 0.004; pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - drag.y) * 0.004)); drag = { x: e.clientX, y: e.clientY }; applyCam(); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); const dir = new THREE.Vector3(); camera.getWorldDirection(dir); camPos.addScaledVector(dir, -e.deltaY * 0.002); applyCam(); }, { passive: false });
+
+// ---------------------------------------------------------------- go
+const kit = await createKit({
+  renderer, scene, camera,
+  preset: Q.get('preset') || 'photoreal-hero', quality: Q.get('q') || 'auto', startTier: 'high',
+  hdri: ROOT + 'assets/hdri/fireplace_1k.hdr', envScale: night ? 0.22 : 1, disable: (Q.get('off') || '').split(',').filter(Boolean),
+  settings: Q.get('tone') ? { tone: Q.get('tone') } : {},
+  onTier: t => { document.getElementById('hud').dataset.tier = t; },
+});
+RectAreaLightUniformsLib.init();
+buildRoom(kit);
+await buildProps(kit);
+candles(kit);
+
+// a soft window glow: a rect light shining into the room, no shadows, adds the sky's fill that the sun alone misses
+const win = new THREE.RectAreaLight(night ? 0x7f9bff : 0xffd9a8, night ? 2.2 : 4.0, 1.1, 1.4);
+win.position.set(-2.45, 1.55, -0.4); win.lookAt(0, 1.0, -0.4); scene.add(win);
+
+// light shaft and dust from the window to the floor patch
+if (!night) {
+  const from = new THREE.Vector3(-2.5, 1.55, -0.4), to = from.clone().addScaledVector(sunDir, 1.55 / 0.47);
+  kit.addShaft({ from, to, size: [1.05, 1.35], endScale: 1.0, intensity: 0.11 });
+  kit.addDust({ box: new THREE.Box3(new THREE.Vector3(-2.4, 0.1, -2), new THREE.Vector3(2.3, 2.5, 1.9)), count: 450, axis: { from, to, radius: 0.55 } });
+} else {
+  kit.addDust({ box: new THREE.Box3(new THREE.Vector3(-2.4, 0.1, -2), new THREE.Vector3(2.3, 2.5, 1.9)), count: 200, axis: { from: new THREE.Vector3(1.98, 1, -1.88), to: new THREE.Vector3(1.98, 1.1, -1.88), radius: 1.2 }, color: 0xffb870 });
+}
+// bake the room's own light into the reflection and ambient probe, once
+kit.bakeProbe(new THREE.Vector3(0.2, 1.3, 0), { size: 256 });
+kit.s.envIntensity = Q.get('envi') ? +Q.get('envi') : kit.s.envIntensity;
+if (Q.get('probe') === '0') kit.off.add('probe');
+
+function plain(on) {                       // "plain three.js": no env light, no tone map, no passes, flat ambient to see anything
+  for (const k of ['env', 'tone', 'ao', 'bloom', 'grade', 'painterly', 'probe']) on ? kit.off.add(k) : kit.off.delete(k);
+  ambientFill.intensity = on ? 1.4 : 0;
+  win.visible = !on; kit.shafts.forEach(s => (s.visible = !on)); kit.dust.forEach(s => (s.visible = !on));
+  kit.rebuild();
+}
+
+function resize() { const w = innerWidth, h = innerHeight; camera.aspect = w / h; camera.updateProjectionMatrix(); kit.resize(w, h); }
+addEventListener('resize', resize);
+const sz = (Q.get('size') || '').split('x'); if (sz.length === 2) { renderer.setSize(+sz[0], +sz[1], false); canvas.style.width = sz[0] + 'px'; canvas.style.height = sz[1] + 'px'; camera.aspect = sz[0] / sz[1]; camera.updateProjectionMatrix(); kit.resize(+sz[0], +sz[1]); } else resize();
+setView(Q.get('view') || 'bed');
+if (Q.get('plain') === '1') plain(true);
+
+// ---------------------------------------------------------------- UI
+const $ = id => document.getElementById(id);
+function chips(el, names, current, fn) {
+  el.innerHTML = ''; names.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.className = n === current ? 'on' : ''; b.onclick = () => { [...el.children].forEach(c => c.classList.toggle('on', c === b)); fn(n); }; el.append(b); });
+}
+chips($('presets'), ['photoreal-hero', 'painterly'], kit.presetName, n => kit.setPreset(n));
+chips($('quality'), ['auto', 'low', 'medium', 'high', 'ultra'], Q.get('q') || 'auto', n => kit.setQuality(n));
+chips($('views'), Object.keys(VIEWS), Q.get('view') || 'bed', setView);
+chips($('times'), ['golden', 'night'], night ? 'night' : 'golden', n => { const u = new URL(location.href); u.searchParams.set('time', n); location.href = u; });
+for (const fx of ['env', 'probe', 'ao', 'bloom', 'grade', 'tone']) {
+  const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !kit.off.has(fx);
+  c.onchange = () => kit.toggle(fx, c.checked); l.append(c, fx); $('fx').append(l);
+}
+let showing = false;
+$('cmp').onclick = () => {
+  showing = !showing; const img = $('before'), dv = $('divider'), sl = $('slider');
+  if (showing) {
+    plain(true); kit.render(); img.src = canvas.toDataURL('image/png'); plain(false); kit.render();
+    img.style.display = dv.style.display = sl.style.display = 'block'; sl.oninput();
+    $('cmp').textContent = 'Hide comparison';
+  } else { img.style.display = dv.style.display = sl.style.display = 'none'; $('cmp').textContent = 'Compare with plain three.js'; }
+};
+$('slider').oninput = () => { const v = +$('slider').value; $('before').style.clipPath = `inset(0 ${100 - v}% 0 0)`; $('divider').style.left = v + '%'; };
+
+// ---------------------------------------------------------------- loop
+let frames = 0, acc = 0, last = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = kit.time; flickers.forEach(f => f(t));
+  kit.render();
+  frames++; const n = performance.now(); acc += n - last; last = n;
+  if (acc > 1000) { $('hud').textContent = `${kit.presetName} · ${kit.tier}${kit.autoQuality ? ' (auto)' : ''} · ${Math.round(frames * 1000 / acc)} fps`; frames = 0; acc = 0; }
+  window.__frames = (window.__frames || 0) + 1;
+});
+window.demo = { kit, THREE, scene, camera, setView, plain, VIEWS, applyCam, renderer };
+window.__ready = true;
+</script>
+</body>
+</html>
