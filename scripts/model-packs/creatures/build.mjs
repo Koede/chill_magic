@@ -53,12 +53,12 @@ fs.writeFileSync(path.join(OUT, 'CATALOGUE-bulk-creatures.json'), JSON.stringify
 // Licence notes: one block per source, every model listed with its licence and author.
 const bySource = {};
 for (const m of catalogue) (bySource[m.source.split('/').slice(0, 5).join('/')] ||= []).push(m);
-const lines = ['# Licences: bulk creatures and familiars', '', 'Both models here are realistic PBR. Each is from the Khronos glTF sample set and is credited as CC-BY 4.0 below. Files are converted copies (plain glTF, PNG textures); source files are not shipped.', ''];
+const lines = ['# Licences: bulk creatures and familiars', '', 'Every model here is realistic PBR from the Khronos glTF sample set. Licences differ by model: read each entry below, not just the intro. Files are converted copies (plain glTF, PNG textures); source files are not shipped. Forest (personal project) allowed the non-CC models; the licence is recorded so it can be checked before any public release.', ''];
 const srcs = [
-  ['Khronos glTF-Sample-Assets', 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models', 'Per-model LICENSE.md files. Fox: CC-BY 4.0 (credit: tomkranis for rigging and animation; AsoboStudio and scurest for the model). Barramundi: CC0 1.0 and CC-BY 4.0 are both listed; this build credits it as CC-BY 4.0.', 'khronos'],
+  ['Khronos glTF-Sample-Assets', 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models', 'Per-model LICENSE.md files. Barramundi: CC0 1.0 and CC-BY 4.0 are both listed; credited as CC-BY 4.0. Dragon (DragonAttenuation): Stanford Graphics Library licence for the model files, CC-BY 4.0 for the metadata. Duck: SCEA Shared Source License 1.0 for the model files, CC-BY 4.0 for the metadata. Forest (personal project) allowed these two, which are not CC-licensed for the model files; they are listed so the licence is on record.', 'khronos'],
 ];
 for (const [title, url, text, key] of srcs) {
-  const list = catalogue.filter(m => m.source.includes('KhronosGroup'));
+  const list = catalogue.filter(m => m.source.includes(key === 'threejs' ? 'three.js' : 'KhronosGroup'));
   if (!list.length) continue;
   lines.push(`## ${title}`, '', `Source: ${url}`, '', text, '');
   for (const m of list) lines.push(`- ${m.name} (\`${m.id}\`): ${m.style}, ${m.licence}, author ${m.author}${m.attribution_required ? ' (credit required)' : ''}`);
