@@ -19,12 +19,13 @@ URL options for stills and tests: `?mood=`, `?weather=drizzle|rain|storm`, `?at=
 
 ## Spoilers: the secrets (hidden in play)
 - **Baths:** hot baths plus steam show a handprint on the tile by the west window: press it, the tile slides open on a crawlway toward the Greenhouse (not built yet). Reading the oil recipe book twice unlocks the moonmilk blend.
+- **Baths, second secret:** a small brass fish set in the south wainscot (west end). Press it and the panel sinks; duck through to the Lantern Bath (`web/bathhouse/`).
 - **Herbology:** the stiff seed drawer opens only in spring (season button); it holds the athanor's recipe card. Lavender + rusted nail + sea-glass in the crucible, put in the athanor, turns the flame gold.
 - **Charms:** ask the crystal ball during a storm and it shows the carved wren on the last desk; the wren hides the lost tarot card.
 - **Headmaster:** his spectacles move each day (five spots). Find them, then ask the west-wall portrait to move: behind it is a book of small comforts.
 
 ## Decisions
-- No characters anywhere; the Baths are empty and calm. Bartleby the owl is the only creature. The Headmaster is out looking for his spectacles (note on the blotter).
+- No characters in these four rooms; the Baths are empty and calm. The one exception is the secret Lantern Bath behind them (`web/bathhouse/README.md`), where Elenwë and Juniper wait. Bartleby the owl is the only creature. The Headmaster is out looking for his spectacles (note on the blotter).
 - Not built yet, so every door says it is stuck: corridor, gallery, tower stair, Greenhouse crawlway.
 - The shared render kit (PR #16) targets three.js 0.170 modules, these pages use the r128 global build like the bedroom and library, so the look comes from `kit.js` itself (ACES tone mapping, PBR sets, env light, shafts, steam). Moving to the render kit is a follow-up for when the rooms are merged.
 - Models: none of the scanned props are bundled in these pages yet; furniture is procedural over the shared PBR textures.
