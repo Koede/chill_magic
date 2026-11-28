@@ -42,6 +42,8 @@ Arriving with `?from=attic` or `?from=balcony` puts you in front of that exit in
 | Baths | corridor door | Herbology |
 | Baths | steam handprint, then the crawlway | Greenhouse |
 | Greenhouse | storm-flower crawlway | Baths |
+| Baths | the little brass fish in the south wainscot, then duck through | Lantern Bath (`bathhouse/`) |
+| Lantern Bath | low cedar hatch | Baths |
 | Potion Lab | corridor door | Herbology |
 
 Every room page also loads `shared/polish.js`: a Map pill back to the hub, a soft vignette on the older rooms, bigger touch targets for the bottom controls, and small captions built from the writing packs (signs on arrival, weather thoughts, residents heard through a wall). `?quiet=1` turns the captions off and `?nopolish=1` turns the layer off. Doors that do not yet have an arrival spot put you at the room's normal start.
