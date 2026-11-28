@@ -45,3 +45,5 @@ Arriving with `?from=attic` or `?from=balcony` puts you in front of that exit in
 | Potion Lab | corridor door | Herbology |
 
 Every room page also loads `shared/polish.js`: a Map pill back to the hub, a soft vignette on the older rooms, bigger touch targets for the bottom controls, and small captions built from the writing packs (signs on arrival, weather thoughts, residents heard through a wall). `?quiet=1` turns the captions off and `?nopolish=1` turns the layer off. Doors that do not yet have an arrival spot put you at the room's normal start.
+
+Doors that pass `?from=<room>` also run `shared/arrive.js` (first thing in each room's head): it carries the weather and, for the halls, the time of day from the room you just left, and puts you at the matching door in rooms with more than one way in (Headmaster from the Observatory, Baths from the Greenhouse).
