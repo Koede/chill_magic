@@ -281,10 +281,17 @@ function create(cfg) {
   /* envSet(v): reflection/ambient strength on every material, so night is dark and day is bright */
   let envNow = -1, envMats = null;
   A.envSet = function (v) {
+    if (A.kit) { A.kit.envScale = v * 1.6; A.kit._applyEnv(); return; }
     if (Math.abs(v - envNow) < .008) return; envNow = v; envMats = new Set();
     scene.traverse(o => { if (o.isMesh && o.material) [].concat(o.material).forEach(m => envMats.add(m)); });
     envMats.forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = v; });
   };
+
+  /* optional render kit (three 0.170 through cozy-boot.js, ?kit=hero|painterly) */
+  if (window.__KIT) import('./render-kit.js').then(m => m.createKit({ renderer, scene, camera, preset: window.__KIT, quality: $q.get('q') === 'low' ? 'low' : 'auto' })).then(kit => {
+    A.kit = kit; addEventListener('resize', () => kit.resize(innerWidth, innerHeight)); kit.resize(innerWidth, innerHeight);
+    lightsScale(Math.PI); try { kit.bakeProbe(new T.Vector3(cfg.start.x, 1.4, cfg.start.z)); } catch (e) { console.warn('probe', e); } lightsScale(1 / Math.PI);
+  }).catch(e => console.warn('render kit unavailable', e));
 
   /* ---------- tweens ---------- */
   function anim(dur, fn, done, ease_) { const a = { t: 0, dur: Math.max(.01, dur), fn, done, e: ease_ || easeIO }; A.anims.push(a); return a; }
@@ -508,8 +515,10 @@ function create(cfg) {
     if (started && !pageOpen && !A.busy) { const u = pick(0, 0); if (u !== hover) { hover = u; } }
     else hover = null;
     const h = $('hint'); if (hover) { h.innerHTML = '<b>' + (touch ? 'tap' : 'E') + '</b>' + labelOf(hover); h.classList.add('on'); } else h.classList.remove('on');
-    renderer.render(scene, camera);
+    if (A.kit) { lightsScale(Math.PI); A.kit.render(); lightsScale(1 / Math.PI); } else renderer.render(scene, camera);
   }
+  // 0.170 lights are physical: the old look needs every intensity times pi
+  function lightsScale(k) { const pk = window.__KITPT || 6; scene.traverse(o => { if (o.isLight) o.intensity *= (o.isPointLight || o.isSpotLight) ? (k > 1 ? k * pk : k / pk) : k; }); }
 
   A.start = function () { requestAnimationFrame(frame); };
   $('enter').addEventListener('click', () => {
