@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Greenhouse Landing</title>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="kit.js"></script>
+<script>
+/* The greenhouse landing: the sea side of the round wall is a curved glass bay with a deep stone ledge,
+ * crowded with herbs. Rain drums on the glass; lamps keep it warm inside. Water things, pick mint,
+ * prop the vent open, sit and listen. */
+(function () {
+const K = window.TowerKit; if (!K) return;
+const P = K.PLAN, F = P.greenhouse;
+const RAIN_VOL = { night: 0, rain: .7, golden: 0, storm: .95 };
+let ventOpen = false;
+const rainSound = ctx => ctx.sound.loop('rain/rain_greenhouse_glass.ogg', (RAIN_VOL[ctx.mood] || 0) * (ventOpen ? 1 : .8));
+const BAY_OUT = 0.5;  // the glass bay stands this far beyond the wall; the kit's rain starts beyond it
+
+K.start({
+  title: 'The Greenhouse Landing', where: 'Second landing · two floors below your room',
+  intro: ['A curved glass bay full of herbs, looking out to sea. Rain drums on the panes. Everything smells of mint.'],
+  // radius is given a little large so the kit keeps its rain outside the glass bay; the walking limit is put back in build()
+  elevation: F.elevation, radius: P.radius + BAY_OUT, ambient: .5, spawn: [0.15, -1.0, 86], floorSound: 'stone',
+  nav: { down: { href: 'kettle.html', label: 'kettle' }, map: { href: 'index.html', label: 'tower' }, up: { href: 'coats.html', label: 'coats' } },
+  sounds: [],
+  onMood(name, m, ctx) { rainSound(ctx); },
+  build(ctx) {
+    const { T, scene, mat, flat, polar, D2R, rr, lerp, ease, clamp } = ctx;
+    const R = P.radius, H = P.height, TH = 0.55;
+    const V = (x, y, z) => new T.Vector3(x, y, z);
+    ctx.arc(R, 9, 0, 359.99);          // the real wall, for walking
+    ctx.sound.scale(.55);              // the ordinary window rain sits under the ringing glass
+
+    // ---------- the room ----------
+    const SILL = .62, EAVE = 2.0, HEAD = 2.5, RO = R + TH, RG = R + TH + BAY_OUT + .05, A0 = 20, A1 = 135, NP = 10, PA = (A1 - A0) / NP;
+    const LEDGE = SILL + .04;
+    const shell = ctx.shell({
+      radius: R, height: H, wall: 'plaster_limewash', floor: 'flagstone_floor', ceiling: 'cedar_rafter', below: P.storey,
+      floorHole: { a0: 10, a1: 70 }, ceilingHole: { a0: 190, a1: 250 }, revealMat: 'cedar_rafter',
+      openings: [{ at: (A0 + A1) / 2, width: (A1 - A0) * D2R * R, sill: SILL, head: HEAD, glass: false, arch: false }]
+    });
+    shell.wall.material = mat('wallpaper_fern', { repeat: [2 * Math.PI * R / .7, H / .7], normal: .4, color: '#b9b5a0' });
+    ctx.stairs({ from: F.down.from, to: F.down.to, up: false, height: P.storey, r0: R - 1, r1: R });
+    ctx.stairs({ from: F.up.from, to: F.up.to, up: true, height: P.storey, r0: R - 1, r1: R });
+    K.stovepipe(ctx);
+
+    // ---------- the glass bay ----------
+    const bay = new T.Group(); scene.add(bay);
+    const pt = (r, a, y) => [Math.cos(a * D2R) * r, y, Math.sin(a * D2R) * r];
+    function band(r0, y0, r1, y1, a0, a1, n, m, uR, vR) {
+      const p = [], u = [];
+      for (let i = 0; i < n; i++) {
+        const aa = lerp(a0, a1, i / n), ab = lerp(a0, a1, (i + 1) / n), ua = i / n * (uR || 1), ub = (i + 1) / n * (uR || 1), v = vR || 1;
+        p.push(...pt(r0, aa, y0), ...pt(r0, ab, y0), ...pt(r1, ab, y1), ...pt(r0, aa, y0), ...pt(r1, ab, y1), ...pt(r1, aa, y1));
+        u.push(ua, 0, ub, 0, ub, v, ua, 0, ub, v, ua, v);
+      }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.computeVertexNormals();
+      const me = new T.Mesh(g, m); bay.add(me); return me;
+    }
+    // the ledge: stone flags on top, an oak nosing toward the room
+    const flags = mat('flagstone_floor', { repeat: [1, 1], color: '#c9c2b4', side: T.DoubleSide });
+    band(R - .07, LEDGE, RG, LEDGE, A0, A1, 46, flags, 3.4, .62);
+    const nose = mat('oak', { repeat: [1, 1], color: '#8a5634', side: T.DoubleSide });
+    band(R - .07, SILL - .05, R - .07, LEDGE, A0, A1, 46, nose, 6, .1);
+    band(R - .07, SILL - .05, R + .01, SILL - .05, A0, A1, 46, nose, 6, .1);
+    // rain on the glass
+    const dropsTex = (rep) => ctx.canvasTex(512, 512, (g, w, h) => {
+      g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(150,185,210,.16)'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 300; i++) {
+        const x = rr(0, w), y = rr(0, h), r = rr(.6, 2.1); g.fillStyle = `rgba(232,242,255,${rr(.2, .55)})`;
+        g.beginPath(); g.ellipse(x, y, r * .7, r * 1.5, 0, 0, 7); g.fill();
+        if (rr(0, 1) < .45) { g.strokeStyle = `rgba(232,242,255,${rr(.12, .3)})`; g.lineWidth = r * .7; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + rr(-4, 4), y - 20, x + rr(-5, 5), y - 40, x + rr(-3, 3), y - rr(40, 120)); g.stroke(); }
+      }
+    }, rep);
+    const texV = dropsTex([1, 1]), texR = dropsTex([1, 1]);
+    const glassV = new T.MeshBasicMaterial({ map: texV, color: '#dfeaf2', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide });
+    const glassR = new T.MeshBasicMaterial({ map: texR, color: '#dfeaf2', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide });
+    const TRANSOM = 1.56, VENT = 7;  // the vent is the upper pane number 7
+    const panes = [];
+    panes.push(band(RG, LEDGE, RG, TRANSOM, A0, A1, NP, glassV, NP * .5, .9));
+    panes.push(band(RG, TRANSOM, RG, EAVE, A0, A0 + VENT * PA, VENT, glassV, VENT * .5, .42));
+    panes.push(band(RG, TRANSOM, RG, EAVE, A0 + (VENT + 1) * PA, A1, NP - VENT - 1, glassV, (NP - VENT - 1) * .5, .42));
+    panes.push(band(RG, EAVE, RO, HEAD, A0, A1, NP, glassR, NP * .5, .75));
+    [A0, A1].forEach(a => {  // glass cheeks at the two ends
+      const p = [...pt(RO, a, LEDGE), ...pt(RG, a, LEDGE), ...pt(RG, a, EAVE), ...pt(RO, a, LEDGE), ...pt(RG, a, EAVE), ...pt(RO, a, HEAD)];
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, .5, 0, .5, .8, 0, 0, .5, .8, 0, 1], 2));
+      const me = new T.Mesh(g, glassV); bay.add(me); panes.push(me);
+    });
+    // condensation on the lower panes, with something drawn in it by a finger
+    const fogTex = ctx.canvasTex(2048, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(225,235,240,0)'); gr.addColorStop(.35, 'rgba(225,235,240,.12)'); gr.addColorStop(1, 'rgba(225,235,240,.6)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(235,242,246,${rr(.03, .1)})`; g.beginPath(); g.ellipse(rr(0, w), rr(h * .3, h), rr(30, 120), rr(14, 50), 0, 0, 7); g.fill(); }
+      g.globalCompositeOperation = 'destination-out'; g.strokeStyle = 'rgba(0,0,0,.85)'; g.lineWidth = 7; g.lineCap = 'round';
+      const cx = w * .565, cy = h * .58;  // a heart, and a small smiling face beside it
+      g.beginPath(); g.moveTo(cx, cy + 34); g.bezierCurveTo(cx - 70, cy - 20, cx - 22, cy - 62, cx, cy - 22); g.bezierCurveTo(cx + 22, cy - 62, cx + 70, cy - 20, cx, cy + 34); g.stroke();
+      const fx = cx + 150; g.beginPath(); g.arc(fx, cy, 34, 0, 7); g.stroke(); g.beginPath(); g.arc(fx, cy + 2, 18, .2, Math.PI - .2); g.stroke();
+      g.beginPath(); g.arc(fx - 12, cy - 12, 2, 0, 7); g.stroke(); g.beginPath(); g.arc(fx + 12, cy - 12, 2, 0, 7); g.stroke();
+      g.lineWidth = 3; [[cx, cy + 34, 60], [fx - 20, cy + 28, 44], [fx + 30, cy + 16, 70]].forEach(([x, y, l]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y + l); g.stroke(); });
+      g.globalCompositeOperation = 'source-over';
+    });
+    const fogMat = new T.MeshBasicMaterial({ map: fogTex, color: '#e6eef2', transparent: true, opacity: .3, depthWrite: false, side: T.DoubleSide });
+    const fogPane = band(RG - .012, LEDGE, RG - .012, TRANSOM, A0, A1, NP, fogMat, 1, 1);
+    [...panes, fogPane].forEach(m => { m.userData.noShadow = true; m.userData.seeThrough = true; m.renderOrder = 2; });
+    ctx.onTick((dt, t, ms) => {
+      glassV.opacity = .1 + ms.rain * .72; glassR.opacity = .12 + ms.rain * .8;
+      texV.offset.y = t * .035 * (.4 + ms.rain); texR.offset.y = t * .07 * (.4 + ms.rain);
+      fogMat.opacity = .3 + ms.rain * .5;
+    });
+    // the iron frame, painted greenhouse green
+    const iron = flat('#22382e', { rough: .55, metal: .35 });
+    const RC = RG * Math.cos(PA / 2 * D2R), CH = 2 * RG * Math.sin(PA / 2 * D2R);
+    const slope = Math.atan2(EAVE - HEAD, RG - RO), LR = Math.hypot(RG - RO, HEAD - EAVE);
+    for (let i = 0; i <= NP; i++) {
+      const a = A0 + i * PA;
+      const post = new T.Mesh(new T.BoxGeometry(.06, EAVE - SILL, .05), iron); post.position.copy(polar(RG, a, (SILL + EAVE) / 2)); post.rotation.y = -a * D2R; bay.add(post);
+      const rg = new T.Group(); rg.position.copy(polar((RG + RO) / 2, a, (EAVE + HEAD) / 2)); rg.rotation.y = -a * D2R; bay.add(rg);
+      const raf = new T.Mesh(new T.BoxGeometry(LR + .04, .05, .045), iron); raf.rotation.z = slope; rg.add(raf);
+      if (i < NP) {
+        const am = a + PA / 2;
+        [[LEDGE + .025, .05], [TRANSOM, .035], [EAVE, .06]].forEach(([y, s]) => { const b = new T.Mesh(new T.BoxGeometry(s, s, CH), iron); b.position.copy(polar(RC, am, y)); b.rotation.y = -am * D2R; bay.add(b); });
+        const ridge = new T.Mesh(new T.BoxGeometry(.05, .06, 2 * RO * Math.sin(PA / 2 * D2R)), iron); ridge.position.copy(polar(RO * Math.cos(PA / 2 * D2R) + .02, am, HEAD - .02)); ridge.rotation.y = -am * D2R; bay.add(ridge);
+      }
+    }
+    // the vent pane: hinged along the top, pushed out on a brass stay
+    const vam = A0 + (VENT + .5) * PA;
+    const vent = new T.Group(); vent.position.copy(polar(RC, vam, EAVE - .03)); vent.rotation.y = -vam * D2R; bay.add(vent);
+    const VH = EAVE - TRANSOM - .05;
+    const vg = new T.Mesh(new T.PlaneGeometry(CH - .07, VH), glassV); vg.rotation.y = Math.PI / 2; vg.position.y = -VH / 2; vg.renderOrder = 2; vg.userData.noShadow = true; vent.add(vg);
+    [[0, -.01, CH - .05, .03], [0, -VH, CH - .05, .03]].forEach(([z, y, l, s]) => { const b = new T.Mesh(new T.BoxGeometry(s, s, l), iron); b.position.set(0, y, z); vent.add(b); });
+    [-1, 1].forEach(sg => { const b = new T.Mesh(new T.BoxGeometry(.03, VH, .03), iron); b.position.set(0, -VH / 2, sg * (CH - .07) / 2); vent.add(b); });
+    const brass = mat('brass_aged', { metal: .8, rough: .35 });
+    const stay = new T.Mesh(new T.CylinderGeometry(.007, .007, .26, 6), brass); stay.rotation.z = Math.PI / 2; stay.position.set(-.12, -VH + .02, 0); vent.add(stay);
+    const knob = new T.Mesh(new T.SphereGeometry(.018, 8, 6), brass); knob.position.set(-.25, -VH + .02, 0); vent.add(knob);
+    let ventK = 0;
+    ctx.addInteract(vent, () => ventOpen ? 'pull the vent shut' : 'prop the vent open', () => {
+      ventOpen = !ventOpen; rainSound(ctx); ctx.sound.oneshot(ventOpen ? 'foley/door_creak_open.ogg' : 'foley/drawer_open.ogg', .3);
+      ctx.toast(!ventOpen ? 'Latched. The room goes soft and close again.' : ctx.mood === 'storm' ? 'The wind shoulders in and every leaf shivers.' : ctx.mood === 'rain' ? 'Cold wet air, and the rain twice as loud. The mint leans toward it.' : ctx.mood === 'golden' ? 'Warm salt air drifts in off the water.' : 'Night air, and the sea breathing far below.');
+    }, { range: 2.8 });
+
+    // ---------- foliage: many small leaves merged into one mesh per plant ----------
+    const UP = V(0, 1, 0), bx = V(), by = V(), bz = V(), bx2 = V(), bz2 = V(), bv = V(), bm = new T.Matrix4(), bn = new T.Matrix3();
+    function leafG(prof, rows, fold, curl) {
+      const p = [], row = i => { const t = i / rows, w = prof(t), z = -curl * t * t; return [[-w, t, z + fold * w], [0, t, z], [w, t, z + fold * w]]; };
+      for (let i = 0; i < rows; i++) { const a = row(i), b = row(i + 1); [[a[0], a[1], b[1]], [a[0], b[1], b[0]], [a[1], a[2], b[2]], [a[1], b[2], b[1]]].forEach(tri => tri.forEach(v => p.push(...v))); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+    }
+    const plain = g => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; };
+    const G = {
+      oval: leafG(t => .5 * Math.sin(Math.PI * Math.pow(t, .75)), 3, .28, .12),
+      point: leafG(t => .5 * Math.sin(Math.PI * Math.pow(t, .6)), 3, .3, .2),
+      ivy: leafG(t => t < .22 ? t / .22 * .55 : .55 * Math.pow(1 - (t - .22) / .78, .8), 3, .15, .1),
+      needle: leafG(t => .5 * Math.sin(Math.PI * Math.pow(t, .7)), 2, .2, .05),
+      blade: leafG(t => .5 * Math.min(1, t * 6) * Math.pow(1 - t, .5), 6, .5, .75),
+      stem: plain(new T.CylinderGeometry(1, 1, 1, 5, 1, true).translate(0, .5, 0)),
+      big: leafG(t => .5 * Math.sin(Math.PI * Math.pow(t, .7)), 6, .22, .4),
+      blob: plain(new T.IcosahedronGeometry(1, 0)), ball: plain(new T.IcosahedronGeometry(1, 2))
+    };
+    function Bush() { this.p = []; this.n = []; this.c = []; }
+    Bush.prototype.add = function (geo, pos, dir, sx, sy, color, roll, sz) {
+      by.copy(dir).normalize(); bx.crossVectors(by, UP); if (bx.lengthSq() < 1e-5) bx.set(1, 0, 0); bx.normalize(); bz.crossVectors(bx, by);
+      const cr = Math.cos(roll || 0), sr = Math.sin(roll || 0);
+      bx2.copy(bx).multiplyScalar(cr).addScaledVector(bz, sr); bz2.copy(bz).multiplyScalar(cr).addScaledVector(bx, -sr);
+      bm.makeBasis(bx2.multiplyScalar(sx), by.multiplyScalar(sy), bz2.multiplyScalar(sz || sx)); bm.setPosition(pos); bn.getNormalMatrix(bm);
+      const P_ = geo.attributes.position, N_ = geo.attributes.normal;
+      for (let i = 0; i < P_.count; i++) {
+        bv.fromBufferAttribute(P_, i).applyMatrix4(bm); this.p.push(bv.x, bv.y, bv.z);
+        bv.fromBufferAttribute(N_, i).applyMatrix3(bn).normalize(); this.n.push(bv.x, bv.y, bv.z);
+        this.c.push(color.r, color.g, color.b);
+      }
+    };
+    Bush.prototype.stem = function (a, b, r, color) { bv.subVectors(b, a); const l = bv.length(); if (l > 1e-5) this.add(G.stem, a, bv.clone(), r, l, color); };
+    Bush.prototype.mesh = function (rough) {
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
+      const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: rough || .72 })); m.userData.cast = true; return m;
+    };
+    const col = (hex, jit) => { const c = new T.Color(hex); c.offsetHSL(rr(-.015, .015), rr(-.06, .04), rr(-(jit == null ? .05 : jit), jit == null ? .05 : jit)); return c; };
+    const WOOD = new T.Color('#5a4630');
+
+    // bushy herbs: stems leaning out from the pot with leaves at each node
+    function herb(b, o) {
+      for (let s = 0; s < o.stems; s++) {
+        const az = rr(0, 6.283), lean = rr(o.lean * .15, o.lean), br = rr(0, o.r0 || .04), len = rr(o.h[0], o.h[1]);
+        let prev = V(Math.cos(az) * br, 0, Math.sin(az) * br); const dir = V(Math.cos(az) * Math.sin(lean), Math.cos(lean), Math.sin(az) * Math.sin(lean));
+        const sc = col(o.stemCol || o.col, .03); let d = dir;
+        for (let k = 1; k <= o.nodes; k++) {
+          const t = k / o.nodes; d = dir.clone(); d.y -= (o.droop || 0) * t; d.normalize();
+          const p = prev.clone().addScaledVector(d, len / o.nodes); b.stem(prev, p, .0035 * (o.thick || 1), sc);
+          if (t <= (o.leafUntil || 1)) for (let j = 0; j < (o.per == null ? 2 : o.per); j++) {
+            const la = az + k * 1.4 + j * 6.283 / (o.per || 2) + rr(-.3, .3), sz = o.ls * rr(.75, 1.1) * (o.taper ? lerp(1.1, .6, t) : 1);
+            b.add(o.leaf, p, V(Math.cos(la), rr(.15, .7), Math.sin(la)).addScaledVector(d, .5), sz * o.lw, sz, col(o.col), rr(-.4, .4));
+          }
+          prev = p;
+        }
+        if (o.tip) o.tip(b, prev, d);
+      }
+    }
+    const HERBS = {
+      mint: b => herb(b, { stems: 20, h: [.13, .27], lean: .75, nodes: 5, leaf: G.oval, ls: .052, lw: .72, col: '#52ab4c', stemCol: '#6c8a48', r0: .07, taper: true }),
+      basil: b => herb(b, { stems: 10, h: [.1, .19], lean: .6, nodes: 3, leaf: G.oval, ls: .078, lw: .78, col: '#74b53a', r0: .05, thick: 1.3 }),
+      rosemary: b => herb(b, { stems: 14, h: [.22, .38], lean: .4, nodes: 13, per: 3, leaf: G.needle, ls: .042, lw: .22, col: '#4f9070', stemCol: '#5f7a50', r0: .04, thick: 1.2 }),
+      lavender: b => herb(b, { stems: 22, h: [.2, .36], lean: .55, nodes: 5, leaf: G.needle, ls: .045, lw: .16, col: '#8fae96', leafUntil: .6, r0: .04,
+        tip: (b, p, d) => { for (let i = 0; i < 5; i++) b.add(G.blob, p.clone().addScaledVector(d, i * .013), d, .009 - i * .001, .011, col('#8a72d8', .08)); } }),
+      chives: b => herb(b, { stems: 34, h: [.18, .3], lean: .3, nodes: 3, per: 0, leaf: G.needle, ls: 0, lw: 0, col: '#6fb25c', r0: .05, thick: 1.1, droop: .25,
+        tip: (b, p, d) => { if (rr(0, 1) < .3) b.add(G.blob, p, d, .016, .016, col('#c08ad8', .06)); } }),
+      sage: b => herb(b, { stems: 11, h: [.1, .2], lean: .7, nodes: 4, leaf: G.point, ls: .07, lw: .45, col: '#93ab92', r0: .05, thick: 1.2 }),
+      thyme: b => herb(b, { stems: 26, h: [.07, .15], lean: 1.25, nodes: 7, leaf: G.oval, ls: .022, lw: .8, col: '#6fa858', stemCol: '#6f8a50', r0: .06, droop: .6 })
+    };
+    function fern(b, o) {
+      for (let f = 0; f < o.n; f++) {
+        const az = f / o.n * 6.283 + rr(-.25, .25), L = o.L * rr(.7, 1.1), lift = rr(.55, .95), c = col(o.col || '#4f9a48');
+        const rad = V(Math.cos(az), 0, Math.sin(az)), side = V(-Math.sin(az), 0, Math.cos(az)); let prev = V(rad.x * .015, 0, rad.z * .015);
+        for (let k = 1; k <= 12; k++) {
+          const t = k / 12, p = rad.clone().multiplyScalar(L * t * .85); p.y = L * (lift * t - (o.droop || 1) * t * t);
+          b.stem(prev, p, .003, c);
+          const sz = L * .26 * Math.pow(Math.sin(Math.PI * Math.min(1, t * .95 + .05)), .7);
+          [-1, 1].forEach(sg => b.add(G.point, p, side.clone().multiplyScalar(sg).addScaledVector(rad, .4).add(V(0, -.12, 0)), sz * .32, sz, c));
+          prev = p;
+        }
+      }
+    }
+    function spider(b, o) {
+      for (let i = 0; i < o.n; i++) { const az = rr(0, 6.283), el = rr(.35, 1.25); b.add(G.blade, V(rr(-.02, .02), 0, rr(-.02, .02)), V(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el)), rr(.02, .03), o.L * rr(.6, 1.1), col(rr(0, 1) < .3 ? '#c5dc98' : '#72b055', .04)); }
+    }
+    function vine(b, pts, o) {
+      o = o || {}; const cv = new T.CatmullRomCurve3(pts), n = Math.max(3, Math.ceil(cv.getLength() / (o.gap || .042)));
+      let prev = cv.getPoint(0);
+      for (let i = 1; i <= n; i++) {
+        const p = cv.getPoint(i / n); b.stem(prev, p, .0035, WOOD); prev = p;
+        const a = rr(0, 6.283), sz = rr(.05, .085) * (o.s || 1);
+        b.add(G.ivy, p, V(Math.cos(a), rr(-.9, .1), Math.sin(a)), sz * .95, sz, col(rr(0, 1) < .2 ? '#6aa85a' : '#3d7f48', .05), rr(-.5, .5));
+      }
+    }
+    const tendril = (b, s, L, o) => vine(b, [s, s.clone().add(V(rr(-.03, .03), -L * .33, rr(-.03, .03))), s.clone().add(V(rr(-.05, .05), -L * .66, rr(-.05, .05))), s.clone().add(V(rr(-.05, .05), -L, rr(-.05, .05)))], o);
+
+    // ---------- pots, and the list of everything that can be watered ----------
+    const TERRA = ['#b9643c', '#a85a38', '#c27548', '#b56a44'];
+    function pot(r, h, color) {
+      const g = new T.Group();
+      const pts = [[r * .68, 0], [r, h * .8], [r * 1.09, h * .82], [r * 1.09, h], [r * .96, h], [r * .9, h * .86]].map(p => new T.Vector2(p[0], p[1]));
+      const body = new T.Mesh(new T.LatheGeometry(pts, 16), flat(color || TERRA[Math.floor(rr(0, 4))], { rough: .92, side: T.DoubleSide })); body.userData.cast = true; g.add(body);
+      const soil = new T.Mesh(new T.CircleGeometry(r * .93, 14), flat('#33251b', { rough: 1 })); soil.rotation.x = -Math.PI / 2; soil.position.y = h * .9; g.add(soil);
+      return g;
+    }
+    const plants = []; let held = false, pourT = -1;
+    function tag(g, text, r, h) {
+      const tex = ctx.canvasTex(160, 64, (c, w, hh) => { c.fillStyle = '#e6d6ae'; c.fillRect(0, 0, w, hh); c.fillStyle = '#3a2a1c'; c.font = 'italic 38px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, hh / 2 + 2); });
+      const st = new T.Mesh(new T.BoxGeometry(.008, .12, .004), flat('#c9b07a')); const pl = new T.Mesh(new T.PlaneGeometry(.085, .034), new T.MeshStandardMaterial({ map: tex, roughness: .9 }));
+      const t = new T.Group(); t.add(st); pl.position.set(0, .06, .003); t.add(pl); const d = g.position.clone().setY(0).normalize();
+      t.position.set(-d.x * r * .7, h + .03, -d.z * r * .7); g.add(t); t.lookAt(0, g.position.y + h + .03, 0); t.rotation.z += rr(-.15, .15);
+    }
+    function register(name, fo, mesh, init, s) { const rec = { name, fo, mesh, perk: init, target: init, ph: rr(0, 9), s: s || 1 }; plants.push(rec); return rec; }
+    function water(rec, line) {
+      if (pourT >= 0) return;
+      pourT = 0; ctx.sound.oneshot('tea/tea_pour.ogg', .45); rec.target = 1; ctx.toast(line || `The ${rec.name} drinks.`);
+      if (plants.every(p => p.target >= 1)) setTimeout(() => ctx.toast('Every pot has had its drink. The whole room smells greener.'), 3600);
+    }
+    function tend(obj, rec, verb, touch, wet, o) {
+      ctx.addInteract(obj, () => held && rec.target < 1 ? 'water the ' + rec.name : verb, () => { if (held && rec.target < 1) water(rec, wet); else touch(); }, o || { range: 2.5 });
+    }
+    function potted(o) {
+      const g = new T.Group(); g.position.copy(polar(o.r, o.a, o.y == null ? LEDGE : o.y)); scene.add(g);
+      g.add(pot(o.pr, o.ph, o.pc));
+      const fo = new T.Group(); fo.position.y = o.ph * .9; g.add(fo);
+      const b = new Bush(); o.grow(b); const m = b.mesh(o.rough); fo.add(m);
+      const rec = register(o.name, fo, m, o.init == null ? rr(.1, .45) : o.init, o.s || 1.5);
+      if (o.tag !== false) tag(g, o.name, o.pr, o.ph);
+      if (o.verb) tend(g, rec, o.verb, o.touch, o.wet);
+      return { g, rec, fo };
+    }
+    ctx.onTick((dt, t) => plants.forEach(p => {
+      p.perk = ease(p.perk, p.target, .9, dt); const k = p.perk, s = p.s || 1, w = (1 + .14 * (1 - k)) * s;
+      p.fo.scale.set(w, (.7 + .3 * k) * s, w); p.fo.rotation.z = Math.sin(t * .8 + p.ph) * .012 + (1 - k) * .1;
+      p.mesh.material.color.setRGB(lerp(.8, 1, k), lerp(.74, 1, k), lerp(.5, 1, k));
+    }));
+
+    // ---------- the herbs along the ledge ----------
+    let sprigs = 0;
+    const say = (...lines) => { let i = 0; return () => ctx.toast(lines[i++ % lines.length]); };
+    potted({ name: 'lavender', r: 3.28, a: 79, pr: .11, ph: .17, grow: HERBS.lavender, verb: 'brush the lavender', touch: say('Your sleeve will smell of it till morning.', 'A sleepy bee would like this. There are none tonight.'), wet: 'Only a little. Lavender likes to be forgotten.' });
+    potted({ name: 'rosemary', r: 3.3, a: 88.5, pr: .12, ph: .2, pc: '#4b6f86', grow: HERBS.rosemary, verb: 'rub the rosemary', touch: say('Pine and pepper on your fingertips.', 'For remembrance, they say. And for potatoes.'), wet: 'The rosemary takes it without comment.' });
+    const mint = potted({ name: 'mint', r: 2.95, a: 95, pr: .15, ph: .2, grow: HERBS.mint, init: .2, verb: 'pick a sprig of mint', wet: 'The mint drinks all of it and looks around for more.',
+      touch: () => { sprigs++; ctx.sound.oneshot('paper/paper_handle.ogg', .3); ctx.toast(sprigs === 1 ? 'A sprig of mint, cool and sharp. Just the thing for the pot downstairs.' : sprigs === 2 ? 'Another. It will have grown back by breakfast.' : sprigs < 6 ? 'You tuck it behind your ear with the others.' : 'The mint does not mind. The mint has plans for the whole tower.'); } });
+    potted({ name: 'basil', r: 3.22, a: 103.5, pr: .12, ph: .16, pc: '#d9cdb3', grow: HERBS.basil, init: .05, rough: .5, verb: 'smell the basil', touch: say('Summer, in one breath. It is sulking, though.', 'Sweet and green. It wants a drink and a kind word.'), wet: 'Water at the roots, and a kind word. The basil lifts its head.' });
+    potted({ name: 'chives', r: 3.36, a: 111.5, pr: .1, ph: .15, grow: HERBS.chives, verb: 'look at the chives', touch: say('Three of them have put up purple pom-poms.'), wet: 'The chives stand to attention.' });
+    potted({ name: 'sage', r: 3.02, a: 118, pr: .12, ph: .17, grow: HERBS.sage, verb: 'stroke a sage leaf', touch: say('Soft as a mouse\'s ear.'), wet: 'Drops bead silver on the sage.' });
+    potted({ name: 'thyme', r: 2.86, a: 107, pr: .09, ph: .1, pc: '#4b6f86', grow: HERBS.thyme, verb: 'pinch the thyme', touch: say('Tiny leaves, enormous smell.'), wet: 'The thyme hardly needs it, but says thank you.' });
+    potted({ name: 'thyme', r: 2.84, a: 82, pr: .08, ph: .1, grow: HERBS.thyme, tag: false, verb: 'pinch the thyme', touch: say('Lemon thyme, this one.'), wet: 'A thimbleful is plenty.' });
+    potted({ name: 'mint', r: 3.4, a: 97, pr: .1, ph: .16, grow: b => herb(b, { stems: 12, h: [.1, .2], lean: .7, nodes: 4, leaf: G.oval, ls: .045, lw: .7, col: '#3f9a58', r0: .05, taper: true }), tag: false, verb: 'smell the spearmint', touch: say('Spearmint. Sweeter than the other.'), wet: 'More mint, watered. You may regret this.' });
+    // seed trays over the stairwell end
+    function tray(a, r, big) {
+      const g = new T.Group(); g.position.copy(polar(r, a, LEDGE)); g.rotation.y = -a * D2R - Math.PI / 2 + rr(-.15, .15); scene.add(g);
+      const oak = mat('oak', { repeat: [.5, .2], color: '#9a744a' });
+      const base = new T.Mesh(new T.BoxGeometry(.44, .05, .27), oak); base.position.y = .03; base.userData.cast = true; g.add(base);
+      const soil = new T.Mesh(new T.BoxGeometry(.41, .012, .24), flat('#33251b', { rough: 1 })); soil.position.y = .058; g.add(soil);
+      const b = new Bush();
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+        if (rr(0, 1) < .12) continue; const p = V(-.17 + i * .068 + rr(-.01, .01), 0, -.09 + j * .06 + rr(-.01, .01)), h = (big ? .05 : .022) * rr(.6, 1.2), top = p.clone().add(V(rr(-.006, .006), h, rr(-.006, .006))), az = rr(0, 6.283), c = col(big ? '#6fb44a' : '#8fd060');
+        b.stem(p, top, .0016, c); for (let k = 0; k < (big ? 4 : 2); k++) { const la = az + k * 6.283 / (big ? 4 : 2); b.add(G.oval, top, V(Math.cos(la), .5, Math.sin(la)), (big ? .02 : .011), big ? .03 : .016, c); }
+      }
+      const fo = new T.Group(); fo.position.y = .064; g.add(fo); const m = b.mesh(); fo.add(m);
+      const rec = register('seedlings', fo, m, .25);
+      tend(g, rec, 'look at the seedlings', say(big ? 'Sweet peas, a fortnight old and already reaching.' : 'Two leaves each. They do not know what they are yet.'), 'Gently, gently. The seedlings bow and bob up again.');
+      for (let k = 0; k < 2; k++) { const st = new T.Mesh(new T.BoxGeometry(.012, .09, .003), flat('#d9c79a')); st.position.set(-.19 + k * .38, .09, .11); st.rotation.z = rr(-.2, .2); g.add(st); }
+    }
+    tray(50, 3.08, false); tray(64, 3.2, true);
+    // a few spare pots and a fat cactus to fill the gaps
+    [[2.82, 72, .07, .09], [2.8, 126, .08, .1], [3.42, 70.5, .09, .13], [3.45, 43, .1, .14]].forEach(([r, a, pr, ph], i) => {
+      const g = pot(pr, ph); g.position.copy(polar(r, a, LEDGE)); scene.add(g);
+      const b = new Bush();
+      if (i === 0) { b.add(G.ball, V(0, .035, 0), UP, .045, .05, col('#5d9a62', .02)); for (let k = 0; k < 14; k++) { const a2 = k / 14 * 6.283; b.add(G.stem, V(Math.cos(a2) * .042, .04, Math.sin(a2) * .042), V(Math.cos(a2), .4, Math.sin(a2)), .001, .018, new T.Color('#e9e2c8')); } b.add(G.blob, V(.01, .088, 0), UP, .012, .01, new T.Color('#e86a8a')); }
+      else if (i === 1) herb(b, { stems: 9, h: [.06, .12], lean: .9, nodes: 3, leaf: G.oval, ls: .04, lw: .9, col: '#7fb86a', r0: .03 });
+      else if (i === 2) fern(b, { n: 8, L: .2, col: '#5aa552' });
+      else herb(b, { stems: 12, h: [.1, .2], lean: .8, nodes: 4, leaf: G.point, ls: .05, lw: .5, col: '#4c9a5c', r0: .04, tip: (b, p, d) => b.add(G.blob, p, d, .012, .012, col('#f0d9e8', .03)) });
+      const m = b.mesh(); m.position.y = ph * .9; g.add(m);
+    });
+
+
+    // ---------- the tall ones along the glass, and two big tubs on the floor ----------
+    function canes(b, fruit) {
+      const top = V(0, 1.0, 0), tan = new T.Color('#c9a868');
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.094 + .4, foot = V(Math.cos(a) * .12, 0, Math.sin(a) * .12); b.stem(foot, top.clone().add(V(Math.cos(a) * -.03, .06, Math.sin(a) * -.03)), .006, tan);
+        const pts = []; for (let i = 0; i <= 7; i++) { const t = i / 7, c = foot.clone().lerp(top, t * .92), w = a + t * 5; pts.push(c.add(V(Math.cos(w) * .035, 0, Math.sin(w) * .035))); }
+        const cv = new T.CatmullRomCurve3(pts); let prev = cv.getPoint(0);
+        for (let i = 1; i <= 26; i++) { const p = cv.getPoint(i / 26); b.stem(prev, p, .004, col('#5f8a48', .03)); prev = p; const la = rr(0, 6.283), sz = rr(.07, .12);
+          b.add(G.point, p, V(Math.cos(la), rr(-.2, .5), Math.sin(la)), sz * .6, sz, col('#4f9a48'), rr(-.5, .5));
+          if (rr(0, 1) < .22) { const q = p.clone().add(V(Math.cos(la + 2) * .05, -.04, Math.sin(la + 2) * .05)); b.stem(p, q, .002, col('#5f8a48')); b.add(G.ball, q, UP, fruit.r, fruit.r, col(rr(0, 1) < .3 ? fruit.c2 : fruit.c, .03)); } }
+      }
+      b.add(G.stem, top.clone().add(V(0, -.03, 0)), UP, .014, .03, new T.Color('#8a7450'));
+    }
+    function bigleaf(b, n, L) {
+      for (let i = 0; i < n; i++) { const az = i / n * 6.283 + rr(-.3, .3), lean = rr(.15, .75), h = L * rr(.5, 1), d = V(Math.cos(az) * Math.sin(lean), Math.cos(lean), Math.sin(az) * Math.sin(lean)), tip = d.clone().multiplyScalar(h), c = col('#2f7a44', .04);
+        b.stem(V(0, 0, 0), tip, .007, col('#4f8a4a', .02)); const sz = L * rr(.4, .6); b.add(G.big, tip, d.clone().add(V(Math.cos(az) * .9, .1, Math.sin(az) * .9)), sz * .55, sz, c, rr(-.3, .3)); }
+    }
+    potted({ name: 'tomatoes', r: 3.49, a: 120.5, pr: .16, ph: .22, s: 1, tag: false, grow: b => canes(b, { r: .022, c: '#d9482e', c2: '#9ab84a' }), verb: 'look for a ripe tomato', touch: say('One is nearly red. Tomorrow, if nobody else finds it first.', 'The leaves smell green and sharp on your fingers.'), wet: 'Tomatoes are always thirsty. This one says thank you by smelling wonderful.' });
+    potted({ name: 'sweet peas', r: 3.45, a: 57, pr: .15, ph: .2, s: 1, tag: false, grow: b => canes(b, { r: .017, c: '#e79ac0', c2: '#b48ae0' }), verb: 'smell the sweet peas', touch: say('Honey and pepper. They are climbing faster than the canes can hold.'), wet: 'The sweet peas drink and reach another inch.' });
+    potted({ name: 'big fern', r: 3.42, a: 46, pr: .15, ph: .2, s: 1, tag: false, grow: b => fern(b, { n: 16, L: .5, droop: .9 }), verb: 'shake hands with the big fern', touch: say('Older than you are, E. says. It has opinions about draughts.'), wet: 'The big fern rustles all over.' });
+    potted({ name: 'bay tree', r: 3.44, a: 72, pr: .15, ph: .22, s: 1, tag: false, grow: b => { b.stem(V(0, 0, 0), V(.01, .45, 0), .012, WOOD); for (let k = 0; k < 150; k++) { const u = V(rr(-1, 1), rr(-.8, 1), rr(-1, 1)).normalize(), p = V(.01, .62, 0).addScaledVector(u, rr(.06, .2)), sz = rr(.06, .09); b.add(G.point, p, u.add(V(0, .2, 0)), sz * .4, sz, col('#3a7244', .05), rr(-.6, .6)); } }, verb: 'pinch a bay leaf', touch: say('For the stew pot. E. clips it round like a lollipop.'), wet: 'The bay tree takes its water gravely.' });
+    potted({ name: 'elephant ear', r: 3.45, a: 101, pr: .13, ph: .18, s: 1, tag: false, grow: b => bigleaf(b, 7, .5), verb: 'look at the big leaves', touch: say('Rain shadows run down the leaves from the glass behind.'), wet: 'A drop rolls all the way down one leaf and off the tip.' });
+    [[2.27, 76.5, b => fern(b, { n: 18, L: .62, droop: .85, col: '#4a9650' }), 'floor fern', 'The fern by the stair has a drink.'], [2.26, 123.5, b => bigleaf(b, 14, .62), 'rubber plant', 'The big glossy leaves tip and drip.']].forEach(([r, a, grow, name, wet]) => {
+      const o = potted({ name, r, a, y: 0, pr: .2, ph: .3, pc: '#4b6f86', s: 1, tag: false, grow, verb: 'brush past the ' + name, touch: say('Cool, and a little damp.'), wet });
+      ctx.circle(o.g.position.x, o.g.position.z, .22);
+    });
+
+    // ---------- moonbells: they open after dark ----------
+    const petalMat = new T.MeshStandardMaterial({ color: '#cfe2ff', emissive: '#5fa8ff', emissiveIntensity: .2, side: T.DoubleSide, roughness: .5 });
+    const bells = []; let bellOpen = 0, lanternDown = false;
+    const BELL_MOOD = { night: 1, rain: .3, golden: 0, storm: .5 };
+    function moonbells(r, a, n) {
+      const g = new T.Group(); g.position.copy(polar(r, a, LEDGE)); scene.add(g); g.add(pot(.13, .19, '#3d4f73'));
+      const b = new Bush(), tips = [];
+      for (let s = 0; s < n; s++) {
+        const az = s / n * 6.283 + rr(-.3, .3), h = rr(.2, .38), out = rr(.05, .14); let prev = V(0, .17, 0); const c = col('#4e8a6a', .03);
+        for (let k = 1; k <= 6; k++) { const t = k / 6, p = V(Math.cos(az) * out * t * t, .17 + h * Math.sin(t * 1.9) / Math.sin(1.9), Math.sin(az) * out * t * t); b.stem(prev, p, .003, c); if (k === 2 || k === 3) b.add(G.point, p, V(Math.cos(az + k * 2), .5, Math.sin(az + k * 2)), .028, .09, col('#3f7a5c')); prev = p; }
+        tips.push({ p: prev, az });
+      }
+      g.add(b.mesh());
+      tips.forEach(tp => {
+        const f = new T.Group(); f.position.copy(tp.p); f.rotation.set(0, -tp.az, 0); const tilt = new T.Group(); tilt.rotation.z = -.5; f.add(tilt); g.add(f);
+        const pet = [];
+        for (let j = 0; j < 5; j++) { const yaw = new T.Group(); yaw.rotation.y = j * 6.283 / 5; const piv = new T.Group(); const m = new T.Mesh(G.oval, petalMat); m.scale.set(.034, .058, .034); piv.add(m); yaw.add(piv); tilt.add(yaw); pet.push(piv); }
+        const heart = new T.Mesh(new T.SphereGeometry(.008, 8, 6), new T.MeshBasicMaterial({ color: '#fff3c0' })); heart.position.y = .012; tilt.add(heart);
+        const glow = new T.Sprite(new T.SpriteMaterial({ map: ctx.glowTex(), color: '#9fd0ff', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); glow.position.y = .03; tilt.add(glow);
+        bells.push({ pet, glow, heart, ph: rr(0, 9) });
+      });
+      const light = new T.PointLight('#8fc4ff', 0, 2.2, 2); light.position.copy(g.position).add(V(0, .5, 0)).multiplyScalar(.97); scene.add(light);
+      ctx.addInteract(g, 'look at the moonbells', () => ctx.toast(bellOpen > .8 ? 'Wide open and humming, very faintly, like a finger on a glass.' : bellOpen > .2 ? 'Half awake. They open properly after dark, if the lantern is low.' : 'Shut tight as fists. They are waiting for the night.'), { range: 2.6 });
+      return light;
+    }
+    const bellLights = [moonbells(3.25, 31, 7), moonbells(3.3, 126.5, 6)];
+    const motes = [];
+    for (let i = 0; i < 12; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: ctx.glowTex(), color: '#bfe2ff', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(.03, .03, 1); scene.add(s); motes.push({ s, c: polar(i % 2 ? 3.25 : 3.3, i % 2 ? 31 : 126.5, LEDGE + .55), ph: rr(0, 20), r: rr(.15, .45), sp: rr(.2, .5) }); }
+    ctx.onTick((dt, t) => {
+      const target = clamp((BELL_MOOD[ctx.mood] || 0) + (lanternDown ? .5 : 0), 0, 1); bellOpen = ease(bellOpen, target, .6, dt);
+      petalMat.emissiveIntensity = .12 + bellOpen * 1.3;
+      bells.forEach(b => { const o = clamp(bellOpen * 1.15 + Math.sin(t * .6 + b.ph) * .04, 0, 1); b.pet.forEach(p => p.rotation.x = .1 + o * 1.05); const s = .03 + o * .2; b.glow.scale.set(s, s, 1); b.glow.material.opacity = o * .55; });
+      bellLights.forEach(l => l.intensity = bellOpen * .55);
+      motes.forEach(m => { const a = t * m.sp + m.ph; m.s.position.set(m.c.x + Math.cos(a) * m.r, m.c.y + Math.sin(a * 1.7) * .25, m.c.z + Math.sin(a * .8) * m.r); m.s.material.opacity = Math.max(0, bellOpen - .4) * (.5 + .5 * Math.sin(t * 2 + m.ph)); });
+    });
+
+    // ---------- ivy: along the eave, down the posts, over the stairwell ----------
+    {
+      const b = new Bush(), run = [];
+      for (let a = 22; a <= 133; a += 5.5) run.push(polar(RG - .08 + rr(-.02, .02), a, EAVE - .04 + Math.sin(a * .4) * .035));
+      vine(b, run);
+      for (let a = 23; a < 134; a += 4.2) tendril(b, polar(RG - .09, a + rr(-1, 1), EAVE - .05), rr(.12, .65));
+      for (let a = 24; a < 134; a += 9) vine(b, [polar(RG - .1, a, EAVE), polar((RG + RO) / 2, a + rr(-2, 2), (EAVE + HEAD) / 2 - .03), polar(RO + .06, a + rr(-3, 3), HEAD - .06)]);
+      // climbing from its pots at either end
+      vine(b, [polar(3.5, 130.5, LEDGE + .2), polar(RG - .1, 132.5, 1.0), polar(RG - .12, 131, 1.5), polar(RG - .08, 133, EAVE - .04)]);
+      vine(b, [polar(3.5, 23.5, LEDGE + .2), polar(RG - .1, 22, 1.1), polar(RG - .12, 23.5, 1.6), polar(RG - .08, 22, EAVE - .04)]);
+      // spilling over the nosing above the stair
+      [28, 34, 39].forEach(a => vine(b, [polar(2.85, a + 2, LEDGE + .16), polar(2.62, a, LEDGE + .1), polar(2.5, a - 1, LEDGE - .05), polar(2.5 + rr(-.03, .03), a + rr(-2, 2), LEDGE - rr(.3, .6))]));
+      const m = b.mesh(); const fo = new T.Group(); fo.add(m); scene.add(fo);
+      [[3.5, 130.5], [3.5, 23.5], [2.85, 36]].forEach(([r, a]) => { const p = pot(.12, .2); p.position.copy(polar(r, a, LEDGE)); scene.add(p); });
+      const rec = { name: 'ivy', fo: new T.Group(), mesh: m, perk: .4, target: .4, ph: 0 }; plants.push(rec);  // the ivy only brightens; it does not squash
+      tend(m, rec, 'tuck a strand of ivy back', say('It has a hold on the frame now. Best not to argue.', 'One leaf is heart-shaped. Just the one.'), 'You tip water into the ivy pots at either end. It will find it.', { range: 2.7 });
+    }
+
+    // ---------- hanging pots ----------
+    function hanging(top, drop, grow, name, verb, line, wet) {
+      const g = new T.Group(); g.position.copy(top); scene.add(g);
+      const cord = flat('#8a7450', { rough: 1 });
+      const hook = new T.Mesh(new T.TorusGeometry(.018, .004, 5, 10), brass); hook.position.y = -.02; g.add(hook);
+      for (let k = 0; k < 3; k++) { const a = k * 2.094, c = new T.Mesh(new T.CylinderGeometry(.003, .003, 1, 4), cord); const p0 = V(0, -.03, 0), p1 = V(Math.cos(a) * .12, -drop, Math.sin(a) * .12); c.position.copy(p0).add(p1).multiplyScalar(.5); c.scale.y = p0.distanceTo(p1); c.quaternion.setFromUnitVectors(UP, p1.clone().sub(p0).normalize()); g.add(c); }
+      const bowl = new T.Mesh(new T.SphereGeometry(.13, 16, 8, 0, 6.283, Math.PI / 2, Math.PI / 2), flat(TERRA[Math.floor(rr(0, 4))], { rough: .9, side: T.DoubleSide })); bowl.position.y = -drop; bowl.scale.y = .8; bowl.userData.cast = true; g.add(bowl);
+      const soil = new T.Mesh(new T.CircleGeometry(.125, 12), flat('#33251b')); soil.rotation.x = -Math.PI / 2; soil.position.y = -drop - .01; g.add(soil);
+      const fo = new T.Group(); fo.position.y = -drop; g.add(fo); const b = new Bush(); grow(b); const m = b.mesh(); fo.add(m);
+      const rec = register(name, fo, m, rr(.2, .5)); const ph = rr(0, 9);
+      tend(g, rec, verb, say(line), wet, { range: 2.8 });
+      ctx.onTick((dt, t) => { g.rotation.z = Math.sin(t * .6 + ph) * .02 * (1 + (ventOpen ? 1.5 : 0)); g.rotation.x = Math.cos(t * .47 + ph) * .015; });
+    }
+    const rafY = r => EAVE + (RG - r) / (RG - RO) * (HEAD - EAVE) - .04;
+    hanging(polar(3.32, A0 + 3 * PA, rafY(3.32)), .5, b => { for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283; tendril(b, V(Math.cos(a) * .1, .0, Math.sin(a) * .1), rr(.25, .7), { s: .8 }); } herb(b, { stems: 8, h: [.05, .1], lean: 1, nodes: 2, leaf: G.ivy, ls: .06, lw: .9, col: '#3d7f48' }); },
+      'hanging ivy', 'set the ivy basket turning', 'It turns once, slowly, and comes back.', 'Water runs through and drips, tick, tick, onto the flags.');
+    hanging(polar(3.3, A0 + 9 * PA - 3, rafY(3.3)), .46, b => spider(b, { n: 30, L: .36 }), 'spider plant', 'count the spider plant\'s babies', 'Four. No, five. One is hiding.', 'The spider plant fluffs itself up.');
+    hanging(polar(1.3, 255, H - .16), .62, b => fern(b, { n: 13, L: .38, droop: 1.15 }), 'hanging fern', 'brush past the fern', 'Cool fronds against the back of your hand.', 'The fern shakes off a few drops, like a dog.');
+    hanging(polar(1.35, 315, H - .16), .6, b => { spider(b, { n: 16, L: .28 }); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283; tendril(b, V(Math.cos(a) * .1, 0, Math.sin(a) * .1), rr(.2, .5), { s: .7 }); } }, 'trailing pothos', 'duck under the trailing leaves', 'It tickles your ear on the way past, as it always does.', 'It drinks, and drips a little on the bench.');
+
+    // ---------- the lemon tree in its tub ----------
+    {
+      const g = new T.Group(); g.position.copy(polar(1.98, 352, 0)); scene.add(g);
+      const tub = new T.Mesh(new T.CylinderGeometry(.27, .23, .36, 20), mat('oak', { repeat: [3, .5], color: '#8f6a45' })); tub.position.y = .18; tub.userData.cast = true; g.add(tub);
+      [.07, .29].forEach(y => { const hp = new T.Mesh(new T.TorusGeometry(.238 + (y - .0) * .11, .008, 5, 28), brass); hp.rotation.x = Math.PI / 2; hp.position.y = y; g.add(hp); });
+      const soil = new T.Mesh(new T.CircleGeometry(.255, 18), flat('#33251b')); soil.rotation.x = -Math.PI / 2; soil.position.y = .365; g.add(soil);
+      const fo = new T.Group(); fo.position.y = .36; g.add(fo); const b = new Bush(), bark = new T.Color('#6b5038');
+      const tr = [V(0, 0, 0), V(.03, .3, .01), V(-.02, .6, .03), V(.01, .82, 0)]; for (let k = 0; k < 3; k++) b.stem(tr[k], tr[k + 1], .028 - k * .005, bark);
+      const C = [V(.26, 1.02, .16), V(-.24, 1.08, .2), V(.02, 1.3, -.05), V(-.2, .98, -.22), V(.24, 1.1, -.2), V(0, 1.02, .05)];
+      C.forEach(c => { b.stem(tr[3], c, .011, bark);
+        for (let k = 0; k < 95; k++) { const u = V(rr(-1, 1), rr(-.45, 1), rr(-1, 1)).normalize(), p = c.clone().addScaledVector(u, rr(.05, .25)), sz = rr(.085, .12); b.add(G.point, p, u.clone().add(V(rr(-.3, .3), -.35, rr(-.3, .3))), sz * .5, sz, col(rr(0, 1) < .15 ? '#5a9a44' : '#2f7038', .045), rr(-.5, .5)); }
+      });
+      [[0, .2, -.2, .1], [1, -.15, -.22, .12], [2, .1, -.25, .15], [3, -.1, -.2, -.1], [4, .12, -.24, .05], [1, .08, -.26, -.08], [5, .0, -.3, .16]].forEach(([i, x, y, z], k) => { const p = C[i].clone().add(V(x, y, z)); b.stem(p.clone().add(V(0, .06, 0)), p.clone().add(V(0, .03, 0)), .003, bark); b.add(G.ball, p, UP, k === 6 ? .02 : .026, k === 6 ? .026 : .035, col(k === 6 ? '#b9c94a' : '#f2cc38', .03)); });
+      const m = b.mesh(.55); fo.add(m);
+      const rec = { name: 'lemon tree', fo: new T.Group(), mesh: m, perk: .3, target: .3, ph: 0 }; plants.push(rec);
+      tend(g, rec, 'smell the lemon tree', say('Three and a half lemons. The half is a matter of opinion.', 'One small white blossom, sweet enough to stop you on the stair.'), 'A long drink for the lemon tree. The tub darkens round the hoops.', { range: 2.6 });
+      ctx.circle(g.position.x, g.position.z, .3);
+    }
+
+    // ---------- the potting bench on the north wall ----------
+    const BA = 322, bench = new T.Group(); bench.position.copy(polar(R - .36, BA, 0)); bench.rotation.y = -BA * D2R - Math.PI / 2; scene.add(bench);
+    const benchW = (x, z) => { const c = polar(R - .36 - z, BA, 0); return V(c.x - Math.sin(BA * D2R) * x, 0, c.z + Math.cos(BA * D2R) * x); };
+    {
+      const oak = mat('oak', { repeat: [1.3, .5], color: '#a07a50' }), dark = mat('walnut', { repeat: [1, .3] });
+      const top = new T.Mesh(new T.BoxGeometry(1.3, .05, .52), oak); top.position.y = .84; top.userData.cast = true; bench.add(top);
+      [[-.6, -.21], [.6, -.21], [-.6, .21], [.6, .21]].forEach(([x, z]) => { const l = new T.Mesh(new T.BoxGeometry(.06, .82, .06), dark); l.position.set(x, .41, z); l.userData.cast = true; bench.add(l); });
+      const low = new T.Mesh(new T.BoxGeometry(1.24, .03, .46), oak); low.position.y = .28; bench.add(low);
+      const back = new T.Mesh(new T.BoxGeometry(1.3, .22, .025), dark); back.position.set(0, .97, -.245); bench.add(back);
+      const upper = new T.Mesh(new T.BoxGeometry(1.1, .028, .15), oak); upper.position.set(0, 1.42, -.17); bench.add(upper);
+      [-.5, .5].forEach(x => { const br = new T.Mesh(new T.BoxGeometry(.025, .14, .13), dark); br.position.set(x, 1.34, -.17); bench.add(br); });
+      // a nest of terracotta pots, one on its side
+      for (let k = 0; k < 4; k++) { const p = pot(.085, .11, TERRA[k]); p.children[1].visible = false; p.position.set(-.46, .865 + k * .035, -.08); p.rotation.set(rr(-.04, .04), rr(0, 3), rr(-.04, .04)); bench.add(p); }
+      const lying = pot(.075, .1, TERRA[2]); lying.children[1].visible = false; lying.rotation.z = Math.PI / 2 - .05; lying.rotation.y = .5; lying.position.set(-.25, .94, .08); bench.add(lying);
+      // spilled compost, a trowel, twine, seed packets
+      const heap = new T.Mesh(new T.SphereGeometry(.11, 12, 8), flat('#33251b', { rough: 1 })); heap.scale.set(1, .32, .8); heap.position.set(.02, .868, -.02); bench.add(heap);
+      for (let k = 0; k < 14; k++) { const c = new T.Mesh(new T.SphereGeometry(rr(.006, .014), 5, 4), heap.material); c.position.set(.02 + rr(-.2, .2), .87, rr(-.12, .16)); bench.add(c); }
+      const trowel = new T.Group(); trowel.position.set(.14, .9, .1); trowel.rotation.set(0, .7, -.25); bench.add(trowel);
+      const th = new T.Mesh(new T.CylinderGeometry(.013, .011, .11, 8), dark); th.rotation.z = Math.PI / 2; th.position.x = .13; trowel.add(th);
+      const tb = new T.Mesh(new T.SphereGeometry(.05, 10, 6, 0, 6.283, Math.PI / 2, Math.PI / 2), flat('#8b9096', { metal: .7, rough: .4, side: T.DoubleSide })); tb.scale.set(1.5, .35, .7); tb.position.x = -.02; trowel.add(tb);
+      const tn = new T.Mesh(new T.CylinderGeometry(.005, .005, .06, 6), tb.material); tn.rotation.z = Math.PI / 2; tn.position.x = .07; trowel.add(tn);
+      const twine = new T.Mesh(new T.SphereGeometry(.04, 10, 8), mat('wool_knit', { repeat: [2, 2], color: '#b89a62' })); twine.position.set(.5, .905, -.14); bench.add(twine);
+      [['#c9583e', 0], ['#e0b24a', 1], ['#6f9a58', 2]].forEach(([c, i]) => { const s = new T.Mesh(new T.BoxGeometry(.06, .003, .085), flat(c, { rough: .9 })); s.position.set(.34 + i * .035, .868 + i * .003, .12 - i * .01); s.rotation.y = .3 - i * .35; bench.add(s); });
+      // one little plant waiting to be potted on
+      const wp = pot(.06, .08); wp.position.set(-.05, .865, .15); bench.add(wp); const wb = new Bush(); herb(wb, { stems: 6, h: [.05, .1], lean: .6, nodes: 3, leaf: G.oval, ls: .035, lw: .75, col: '#6cb84e', r0: .02 }); const wm = wb.mesh(); wm.position.y = .072; wp.add(wm);
+      // the growing journal and a cup of tea gone cold
+      const jp = benchW(.33, -.05); const journal = ctx.prop('journal_ink_stained', { pos: [jp.x, .865, jp.z], rot: BA + 20 }, g => { const b = new T.Mesh(new T.BoxGeometry(.15, .03, .24), mat('leather_tan', { repeat: [.4, .5], color: '#4a5a3a' })); b.position.y = .015; g.add(b); });
+      const jc = new T.Mesh(new T.BoxGeometry(.22, .08, .3), new T.MeshBasicMaterial({ visible: false })); jc.position.set(.33, .9, -.05); bench.add(jc);
+      ctx.addInteract(jc, 'read the growing journal', () => { ctx.sound.oneshot('paper/page_turn_1.ogg', .4); ctx.showPage('<h2>Greenhouse, a wet week</h2><p>Mint: unstoppable. Do not, under any circumstances, let it out of its pot again.</p><p>Basil: sulking. Water at the roots and tell it nice things.</p><p>Moonbells: open after dark, and only if the lantern is turned down. Do not wake them.</p><p>Lemon: three and a half lemons. Tea for the first person who waters it without being asked.</p><p style="text-align:right">— E.</p>'); });
+      const cp = benchW(-.1, -.14); ctx.prop('teacup_saucer', { pos: [cp.x, .865, cp.z], rot: 40 }, g => { const c = new T.Mesh(new T.CylinderGeometry(.04, .028, .055, 14), flat('#efe6d2')); c.position.y = .035; g.add(c); const s = new T.Mesh(new T.CylinderGeometry(.075, .06, .012, 16), flat('#efe6d2')); s.position.y = .006; g.add(s); });
+      // a candle in a jar
+      const lp = benchW(.52, .1);
+      const jar = new T.Mesh(new T.CylinderGeometry(.05, .05, .13, 14, 1, true), new T.MeshStandardMaterial({ color: '#ffe2b0', emissive: '#ff9a40', emissiveIntensity: .35, transparent: true, opacity: .3, side: T.DoubleSide, depthWrite: false })); jar.position.set(lp.x, .93, lp.z); jar.userData.noShadow = true; scene.add(jar);
+      ctx.prop('candle_stub_melted_2', { pos: [lp.x, .866, lp.z], scale: .8 }, g => { const c = new T.Mesh(new T.CylinderGeometry(.025, .03, .05, 10), flat('#e9d8a6')); c.position.y = .025; g.add(c); });
+      ctx.flame(V(lp.x, .95, lp.z), .04);
+      ctx.lamp(V(lp.x, 1.02, lp.z).multiplyScalar(.96).setY(1.02), '#ffb35c', .6, 3, { flicker: 1 });
+      // lower shelf: a sack of compost, big pots, a crate
+      const sack = new T.Mesh(new T.SphereGeometry(.2, 12, 10), mat('linen', { repeat: [2, 2], color: '#a08a5e' })); sack.scale.set(1.05, .95, .8); sack.position.set(-.35, .5, 0); sack.userData.cast = true; bench.add(sack);
+      const tie = new T.Mesh(new T.CylinderGeometry(.05, .075, .07, 8), sack.material); tie.position.set(-.35, .7, 0); bench.add(tie);
+      for (let k = 0; k < 3; k++) { const p = pot(.13, .17, TERRA[(k + 1) % 4]); p.children[1].visible = false; p.position.set(.3, .295 + k * .05, .0); p.rotation.y = k; bench.add(p); }
+      // upper shelf: small pots with cuttings, a jar of string and labels
+      [[-.4, HERBS.thyme], [-.12, b => fern(b, { n: 7, L: .14 })], [.36, HERBS.sage]].forEach(([x, grow]) => { const p = pot(.055, .075); p.position.set(x, 1.434, -.17); bench.add(p); const b = new Bush(); grow(b); const m = b.mesh(); m.position.y = .068; m.scale.setScalar(.7); p.add(m); });
+      const jar2 = new T.Mesh(new T.CylinderGeometry(.04, .04, .1, 12), new T.MeshStandardMaterial({ color: '#bcd6d0', transparent: true, opacity: .45, roughness: .15 })); jar2.position.set(.12, 1.484, -.17); bench.add(jar2);
+      for (let k = 0; k < 5; k++) { const s = new T.Mesh(new T.BoxGeometry(.01, .13, .003), flat('#d9c79a')); s.position.set(.12 + rr(-.015, .015), 1.5, -.17 + rr(-.015, .015)); s.rotation.z = rr(-.2, .2); bench.add(s); }
+      [-.36, .36].forEach(x => { const c = benchW(x, 0); ctx.circle(c.x, c.z, .3); }); { const c = benchW(0, 0); ctx.circle(c.x, c.z, .3); }
+    }
+
+    // ---------- drying bunches on a string by the stovepipe ----------
+    {
+      const a0 = polar(R - .12, 288, 2.12), a1 = polar(R - .1, 306, 2.08);
+      const b = new Bush(); const N = 5;
+      for (let k = 0; k <= 10; k++) { const t0 = k / 11, t1 = (k + 1) / 11, f = t => a0.clone().lerp(a1, t).add(V(0, -.07 * Math.sin(Math.PI * t), 0)); b.stem(f(t0), f(t1), .0025, new T.Color('#8a7450')); }
+      for (let i = 0; i < N; i++) { const t = (i + .7) / (N + .4), p = a0.clone().lerp(a1, t).add(V(0, -.07 * Math.sin(Math.PI * t), 0)), c = ['#8f9a6a', '#9a8fb8', '#7f8f5a', '#a89a62', '#8f9a6a'][i];
+        for (let s = 0; s < 9; s++) { const d = V(rr(-.22, .22), -1, rr(-.22, .22)), L = rr(.16, .26); b.stem(p, p.clone().addScaledVector(d.clone().normalize(), L), .002, new T.Color('#7a6a48'));
+          for (let k = 2; k < 6; k++) { const q = p.clone().addScaledVector(d.clone().normalize(), L * k / 5); b.add(i === 1 ? G.blob : G.point, q, V(rr(-1, 1), -1.2, rr(-1, 1)), i === 1 ? .008 : .012, i === 1 ? .012 : .04, col(c, .04)); } } }
+      const m = b.mesh(.95); scene.add(m);
+      ctx.addInteract(m, 'smell the drying bunches', say('Sage, lavender, bay, and something E. will not name. Warm from the pipe.'), { range: 2.7 });
+    }
+
+    // ---------- the fern shelf, kept misted ----------
+    const FA = 266, fs = new T.Group(); fs.position.copy(polar(R - .02, FA, 0)); fs.rotation.y = -FA * D2R - Math.PI / 2; scene.add(fs);
+    let mistBoost = 0; const mist = [];
+    {
+      const oak = mat('oak', { repeat: [.8, .2], color: '#9a744a' });
+      [[1.18, .78], [1.74, .6]].forEach(([y, w]) => { const s = new T.Mesh(new T.BoxGeometry(w, .03, .22), oak); s.position.set(0, y, .13); s.userData.cast = true; fs.add(s);
+        [-1, 1].forEach(sg => { const br = new T.Mesh(new T.BoxGeometry(.025, .16, .18), mat('walnut', { repeat: [.2, .2] })); br.position.set(sg * (w / 2 - .06), y - .09, .11); fs.add(br); }); });
+      const recs = [];
+      [[-.24, 1.195, .26, 10, '#4f9a48'], [.2, 1.195, .2, 9, '#63a84e'], [-.05, 1.755, .22, 10, '#4a9050']].forEach(([x, y, L, n, c]) => {
+        const p = pot(.085, .11, x > 0 ? '#5a7f6a' : null); p.position.set(x, y, .14); fs.add(p);
+        const fo = new T.Group(); fo.position.y = .1; p.add(fo); const b = new Bush(); fern(b, { n, L, col: c }); const m = b.mesh(); fo.add(m); recs.push(register('ferns', fo, m, .3));
+      });
+      const moss = new T.Mesh(new T.SphereGeometry(.05, 10, 8), mat('velvet_moss', { repeat: [.5, .5] })); moss.scale.y = .6; moss.position.set(.24, 1.775, .14); fs.add(moss);
+      const dish = new T.Mesh(new T.CylinderGeometry(.065, .05, .02, 14), flat('#d9cdb3')); dish.position.set(.24, 1.765, .14); fs.add(dish);
+      // the brass mister
+      const mister = new T.Group(); mister.position.set(0, 1.195, .17); fs.add(mister);
+      const mb = new T.Mesh(new T.SphereGeometry(.045, 14, 10), brass); mb.scale.y = .9; mb.position.y = .04; mister.add(mb);
+      const mn = new T.Mesh(new T.CylinderGeometry(.012, .016, .05, 8), brass); mn.position.y = .095; mister.add(mn);
+      const mz = new T.Mesh(new T.CylinderGeometry(.005, .005, .06, 6), brass); mz.rotation.z = Math.PI / 2; mz.position.set(-.03, .115, 0); mister.add(mz);
+      const bulb = new T.Mesh(new T.SphereGeometry(.022, 10, 8), flat('#7a2f2f', { rough: .6 })); bulb.position.set(.04, .11, 0); mister.add(bulb);
+      for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: ctx.glowTex(), color: '#e8f2f4', transparent: true, opacity: 0, depthWrite: false })); scene.add(s); mist.push({ s, ph: i / 9, x: rr(-.3, .3), z: rr(.05, .3), sc: rr(.25, .45) }); }
+      const mc = polar(R - .02, FA, 0), tx = -Math.sin(FA * D2R), tz = Math.cos(FA * D2R), nx = -Math.cos(FA * D2R), nz = -Math.sin(FA * D2R);
+      ctx.onTick((dt, t) => { mistBoost = Math.max(0, mistBoost - dt * .35); mist.forEach(m => { const u = (t * .07 + m.ph) % 1; m.s.position.set(mc.x + tx * m.x + nx * m.z, 1.2 + u * .8, mc.z + tz * m.x + nz * m.z); const sc = m.sc * (.6 + u); m.s.scale.set(sc, sc, 1); m.s.material.opacity = Math.sin(u * Math.PI) * (.035 + mistBoost * .16); }); });
+      ctx.addInteract(fs, () => held && recs.some(r => r.target < 1) ? 'water the ferns' : 'mist the ferns', () => {
+        if (held && recs.some(r => r.target < 1)) { recs.forEach(r => r.target = 1); water(recs[0], 'The ferns uncurl a little at the tips.'); return; }
+        mistBoost = 1; recs.forEach(r => r.target = Math.max(r.target, .75)); ctx.sound.oneshot('pipe/pipe_puff.ogg', .35); ctx.toast('Pff, pff. A fine cool cloud hangs in the lamplight.');
+      }, { range: 2.5 });
+    }
+
+    // ---------- the watering can, on its crate ----------
+    function makeCan() {
+      const g = new T.Group(), cu = mat('copper_hammered', { repeat: [1, .6], metal: .75, rough: .38, side: T.DoubleSide });
+      const body = new T.Mesh(new T.CylinderGeometry(.085, .09, .17, 18, 1, true), cu); body.position.y = .085; body.userData.cast = true; g.add(body);
+      const base = new T.Mesh(new T.CircleGeometry(.09, 18), cu); base.rotation.x = Math.PI / 2; base.position.y = .003; g.add(base);
+      const lid = new T.Mesh(new T.CircleGeometry(.085, 18, Math.PI / 2, Math.PI), cu); lid.rotation.x = -Math.PI / 2; lid.position.y = .168; g.add(lid);
+      const s0 = V(.07, .04, 0), s1 = V(.31, .21, 0), sp = new T.Mesh(new T.CylinderGeometry(.012, .022, s0.distanceTo(s1), 10), cu); sp.position.copy(s0).add(s1).multiplyScalar(.5); sp.quaternion.setFromUnitVectors(UP, s1.clone().sub(s0).normalize()); g.add(sp);
+      const rose = new T.Mesh(new T.CylinderGeometry(.034, .014, .04, 12), brass); rose.position.copy(s1); rose.quaternion.copy(sp.quaternion); g.add(rose);
+      const h1 = new T.Mesh(new T.TorusGeometry(.065, .008, 6, 14, Math.PI), brass); h1.rotation.z = Math.PI / 2; h1.position.set(-.085, .09, 0); g.add(h1);
+      const h2 = new T.Mesh(new T.TorusGeometry(.075, .008, 6, 14, Math.PI), brass); h2.position.set(0, .165, 0); g.add(h2);
+      g.userData.rose = rose; return g;
+    }
+    const crate = new T.Group(); crate.position.copy(polar(2.12, 299, 0)); crate.rotation.y = .4; scene.add(crate);
+    {
+      const w = mat('oak', { repeat: [.4, .3], color: '#8f6f48' });
+      for (let k = 0; k < 3; k++) [-1, 1].forEach(sg => { const s = new T.Mesh(new T.BoxGeometry(.36, .075, .015), w); s.position.set(0, .05 + k * .095, sg * .15); crate.add(s); const e = new T.Mesh(new T.BoxGeometry(.015, .075, .3), w); e.position.set(sg * .175, .05 + k * .095, 0); crate.add(e); });
+      const topB = new T.Mesh(new T.BoxGeometry(.37, .02, .32), w); topB.position.y = .29; topB.userData.cast = true; crate.add(topB);
+      ctx.circle(crate.position.x, crate.position.z, .2);
+    }
+    const can = makeCan(); can.position.y = .3; can.rotation.y = 2.2; crate.add(can);
+    const hand = new T.Group(); hand.position.set(.4, -.38, -.7); hand.scale.setScalar(.85); hand.rotation.y = 2.05; hand.visible = false; ctx.camera.add(hand);
+    const tilt = new T.Group(); hand.add(tilt); const handCan = makeCan(); handCan.traverse(o => { o.userData.cast = false; o.userData.noShadow = true; }); tilt.add(handCan);
+    ctx.addInteract(crate, () => held ? 'put the watering can back' : 'take the watering can', () => {
+      held = !held; can.visible = !held; hand.visible = held; ctx.sound.oneshot(held ? 'tea/cup_clink_1.ogg' : 'tea/cup_clink_2.ogg', .3);
+      ctx.toast(held ? 'Copper, heavy and full. Go round and see who is thirsty.' : plants.every(p => p.target >= 1) ? 'Empty, near enough. Everyone has had a drink.' : 'Back on its crate. Some of them are still looking at you.');
+    }, { range: 2.4 });
+    const drops = [], dropMat = new T.MeshBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: .8 }); let emit = 0; const rp = V(), cf = V();
+    for (let i = 0; i < 22; i++) { const m = new T.Mesh(new T.SphereGeometry(.006, 5, 4), dropMat); m.visible = false; m.userData.noShadow = true; scene.add(m); drops.push({ m, v: V(), life: 0 }); }
+    ctx.onTick((dt) => {
+      if (pourT >= 0) {
+        pourT += dt; const k = pourT < .3 ? pourT / .3 : pourT < 1.25 ? 1 : Math.max(0, 1 - (pourT - 1.25) / .3); tilt.rotation.z = -.75 * k * k * (3 - 2 * k);
+        if (pourT > .3 && pourT < 1.25) { emit -= dt; while (emit < 0) { emit += .035; const d = drops.find(d => d.life <= 0); if (!d) break; handCan.userData.rose.getWorldPosition(rp); ctx.camera.getWorldDirection(cf); d.m.position.copy(rp); d.v.copy(cf).multiplyScalar(.5).add(V(rr(-.12, .12), rr(-.1, .1), rr(-.12, .12))); d.life = .7; d.m.visible = true; } }
+        if (pourT > 1.6) { pourT = -1; tilt.rotation.z = 0; }
+      }
+      drops.forEach(d => { if (d.life > 0) { d.life -= dt; d.v.y -= 5 * dt; d.m.position.addScaledVector(d.v, dt); if (d.life <= 0) d.m.visible = false; } });
+    });
+
+    // ---------- a stool to sit on, and a rug ----------
+    const rug = new T.Mesh(new T.CircleGeometry(.8, 40), mat('wool_rug', { repeat: [1, 1], normal: .4, color: '#d8cfc0' })); rug.rotation.x = -Math.PI / 2; rug.rotation.z = .5; rug.position.set(-.2, .008, .2); rug.scale.y = .75; scene.add(rug);
+    const stool = new T.Group(); stool.position.copy(polar(1.2, 112, 0)); scene.add(stool);
+    {
+      const w = mat('oak', { repeat: [.4, .4], color: '#a07a50' });
+      const seat = new T.Mesh(new T.CylinderGeometry(.17, .16, .04, 20), w); seat.position.y = .46; seat.userData.cast = true; stool.add(seat);
+      const cush = new T.Mesh(new T.SphereGeometry(.16, 16, 8), mat('velvet_moss', { repeat: [1, 1] })); cush.scale.y = .25; cush.position.y = .49; stool.add(cush);
+      for (let k = 0; k < 3; k++) { const a = k * 2.094 + .3, l = new T.Mesh(new T.CylinderGeometry(.018, .014, .47, 8), w); l.position.set(Math.cos(a) * .12, .23, Math.sin(a) * .12); l.rotation.set(Math.sin(a) * .16, 0, -Math.cos(a) * .16); l.userData.cast = true; stool.add(l); }
+      ctx.circle(stool.position.x, stool.position.z, .14);
+      let sitting = false;
+      ctx.addInteract(stool, () => sitting ? 'stand up' : 'sit and listen to the rain', () => {
+        sitting = !sitting; ctx.player.eye = sitting ? 1.02 : 1.62; ctx.player.speed = sitting ? 0 : 1.5; ctx.sound.oneshot(sitting ? 'foley/rocking_chair_creak_2.ogg' : 'foley/cloth_sheets_2.ogg', .35);
+        if (sitting) ctx.toast(ctx.mood === 'storm' ? 'The whole bay hums when the gusts hit. In here, not a leaf moves.' : ctx.mood === 'rain' ? 'Rain on glass, a hundred small drums. Nothing needs you for a while.' : ctx.mood === 'golden' ? 'The sun comes through the leaves and paints you green and gold.' : 'The lighthouse sweeps past, slow as breathing.');
+      });
+    }
+
+    // ---------- lamps: warm against the cold glass ----------
+    const lantern = new T.Group(); lantern.position.set(-.15, H - .52, -.05); lantern.scale.setScalar(.85); scene.add(lantern);
+    const dk = flat('#2e2a33', { metal: .5 });
+    const chain = new T.Mesh(new T.CylinderGeometry(.006, .006, .3, 4), dk); chain.position.y = .33; lantern.add(chain);
+    const cage = new T.Mesh(new T.CylinderGeometry(.085, .105, .23, 6, 1, true), new T.MeshStandardMaterial({ color: '#2e2a33', wireframe: true })); lantern.add(cage);
+    const capL = new T.Mesh(new T.ConeGeometry(.11, .1, 6), dk); capL.position.y = .165; lantern.add(capL);
+    const glassL = new T.Mesh(new T.CylinderGeometry(.08, .1, .21, 6), new T.MeshStandardMaterial({ color: '#ffc070', emissive: '#ff8a30', emissiveIntensity: 1.2, transparent: true, opacity: .7 })); glassL.userData.noShadow = true; lantern.add(glassL);
+    const main = ctx.lamp(V(-.15, H - .58, -.05), '#ffab5c', 1.8, 7.5, { flicker: .3, shadow: true }); main.l.shadow.mapSize.set(1024, 1024);
+    ctx.addInteract(lantern, () => main.on ? 'turn the lantern down' : 'turn the lantern up', () => {
+      main.on = !main.on; lanternDown = !main.on; glassL.material.emissiveIntensity = main.on ? 1.2 : .08; ctx.sound.oneshot('candle/wick_catch.ogg', .35);
+      if (!main.on) ctx.toast(ctx.mood === 'golden' ? 'Not dark enough for the moonbells yet.' : 'In the dimness, something along the ledge begins to glow.');
+    }, { range: 2.8 });
+    ctx.onTick((dt, t) => { lantern.rotation.z = Math.sin(t * .7) * .015; });
+    // a small storm lantern hung on the bay frame, among the herbs
+    const BLA = A0 + 5 * PA, bl = new T.Group(); bl.position.copy(polar(RG - .24, BLA, 1.72)); scene.add(bl);
+    const arm = new T.Mesh(new T.BoxGeometry(.24, .015, .015), iron); arm.position.copy(polar(RG - .12, BLA, 1.9)); arm.rotation.y = -BLA * D2R; scene.add(arm);
+    const blc = new T.Mesh(new T.CylinderGeometry(.004, .004, .1, 4), dk); blc.position.y = .13; bl.add(blc);
+    const blg = new T.Mesh(new T.CylinderGeometry(.045, .055, .12, 8), new T.MeshStandardMaterial({ color: '#ffd59a', emissive: '#ff9a40', emissiveIntensity: 1.1, transparent: true, opacity: .6 })); blg.userData.noShadow = true; bl.add(blg);
+    const blt = new T.Mesh(new T.ConeGeometry(.06, .05, 8), dk); blt.position.y = .085; bl.add(blt); const blb = new T.Mesh(new T.CylinderGeometry(.058, .058, .015, 8), dk); blb.position.y = -.065; bl.add(blb);
+    const blf = ctx.flame(polar(RG - .24, BLA, 1.72), .09);
+    const bayLamp = ctx.lamp(polar(RG - .34, BLA, 1.7), '#ffa450', 1.0, 4.4, { flicker: .5 });
+    ctx.addInteract(bl, () => bayLamp.on ? 'put out the little lantern' : 'light the little lantern', () => { bayLamp.on = !bayLamp.on; blg.material.emissiveIntensity = bayLamp.on ? 1.1 : .05; blf.visible = bayLamp.on; ctx.sound.oneshot(bayLamp.on ? 'candle/match_strike.ogg' : 'candle/candle_blow_out.ogg', .4); }, { range: 2.8 });
+    // its reflection, and the big lantern's, swimming in the wet glass
+    [[polar(RG * 2 - .3, BLA + 9, 1.72), bayLamp, .5], [polar(RG * 2, 96, H - .66), main, .8]].forEach(([p, L, s]) => {
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: ctx.glowTex(), color: '#ffb870', transparent: true, opacity: .2, blending: T.AdditiveBlending, depthWrite: false, fog: false })); sp.position.copy(p); sp.scale.set(s, s * 1.3, 1); sp.renderOrder = 1; scene.add(sp);
+      ctx.onTick((dt, t, ms) => { sp.material.opacity = L.k * (.1 + ms.rain * .12) * ms.lamp; });
+    });
+
+    // ---------- the stairs: up to the coats, down to the kettle ----------
+    const up = new T.Mesh(new T.BoxGeometry(.95, .7, .7), new T.MeshBasicMaterial({ visible: false })); up.position.copy(polar(R - .5, 141, .4)); up.rotation.y = -141 * D2R; scene.add(up);
+    ctx.addInteract(up, 'go up to the coat landing', () => location.href = 'coats.html', { range: 2.6 });
+    const down = new T.Mesh(new T.BoxGeometry(.95, .05, 1.1), new T.MeshBasicMaterial({ visible: false })); down.position.copy(polar(R - .5, 54, .02)); down.rotation.y = -54 * D2R; scene.add(down);
+    ctx.addInteract(down, 'go down to the kettle landing', () => location.href = 'kettle.html', { range: 2.6 });
+
+  }
+});
+})();
+</script>
+</body>
+</html>
