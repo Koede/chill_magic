@@ -1,6 +1,6 @@
 # Found or not found: textiles, bedding and wash
 
-Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics, OpenGameArt 3D (mirror manifests), Quaternius CC0 packs (via trebeljahr/quaternius-showcase), Khronos sample assets. Realistic PBR models only: Quaternius and other low-poly, flat-colour or stylised sets were checked and left out (Forest: no low-poly).
+Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics, OpenGameArt 3D (mirror manifests), Quaternius CC0 packs (via trebeljahr/quaternius-showcase), Khronos sample assets. Re-checked the Poly Haven apparel, leisure, office, tools and nature repos and AmbientCG models: no rugs, curtains, quilts, tapestries or banners as models. Poly Haven and AmbientCG carry these only as textures (carpet, fabric, terry cloth), which could be used on modelled cloth later. Realistic PBR models only: Quaternius and other low-poly, flat-colour or stylised sets were checked and left out (Forest: no low-poly).
 
 ## Found (pulled in, `web/assets/textiles-wash/`)
 - **Pillows / throw cushions**: FOUND `pillows.glb`, Poly Haven throw_pillows_01, CC0. Two chevron cushions, not a folded quilt.
@@ -20,6 +20,8 @@ Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics,
 - Quaternius CC0 low-poly packs (rugs, curtains, banners, tapestry, bath, towel, mirror, bucket, king bed, bottles, scroll, vase, pot): stylised, flat colour, no PBR maps. Excluded per Forest.
 - OpenGameArt low-poly bottles, cups and chairs (50-bottles-3d, basket, bathroom): stylised. Not used.
 - Khronos SheenCloth: a flat fabric test plane, not a bedding model. Not used.
+
+- **Spinning wheel (fantasy textile prop)**: FOUND `spinning_wheel.glb` (Poly Haven spinning_wheel_01, CC0), realistic.
 
 ## NOT FOUND (to model later)
 - **Folded quilt**: no free model. Model a folded quilt with a stitched pattern.
@@ -46,6 +48,6 @@ Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics,
 - **Bucket**: found, see above.
 
 ## Tallies
-- FOUND in full (realistic, Poly Haven): 5 items (pillows, four-poster bed, bed frame, bucket, laundry basket).
+- FOUND in full (realistic, Poly Haven): 6 items (spinning wheel added) (pillows, four-poster bed, bed frame, bucket, laundry basket, spinning wheel is a prop, not one of the listed items).
 - PARTIAL stand-ins (Poly Haven): 8 items.
 - NOT FOUND (realistic, still to model): 22 items in the NOT FOUND list above, including rugs, runner, curtains, tapestry and banner, which have no realistic free model in the sources checked.
