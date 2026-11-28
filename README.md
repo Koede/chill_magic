@@ -30,6 +30,11 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | `assets/ui/` | Parchment text box, journal page, note paper, speech bubble (original, procedurally generated) |
 | `assets/runes/` | 17 spell and restoration runes, plus the wren sigil (SVG and PNG) |
 | `assets/tarot/` | Tarot card frame and 4 suit icons |
+| `assets/audio/` | 50 sound effects: rain layers, fire, weather, candles, paper, foley, tea (Ogg Vorbis, loops are seamless) |
+| `assets/textures/` | 13 material texture sets for the bedroom (colour, normal and roughness maps) |
+| `assets/props/` | 21 small 3D props as `.glb` (candles, teaware, letter, journal, books, hair pin, pipe set, inkwell) |
+| `assets/fonts/` | Handwriting, book and title fonts (Open Font License) |
+| `assets/CREDITS.md` | Where every asset came from and its licence |
 | `scripts/` | Python that generates every CSV and asset: edit, then re-run |
 
 ## Importing the CSVs into Unreal
@@ -59,6 +64,9 @@ python3 scripts/gen_tarot.py        # tarot.csv
 python3 scripts/gen_books.py        # books.csv
 python3 scripts/make_ui_textures.py # assets/ui (needs Pillow, NumPy)
 python3 scripts/make_runes.py       # assets/runes, assets/tarot (needs rsvg-convert)
+python3 scripts/make_sounds.py      # assets/audio (needs NumPy, SciPy, ffmpeg; about 4 minutes)
+python3 scripts/make_textures.py    # assets/textures (needs NumPy, Pillow)
+python3 scripts/make_props.py       # assets/props (needs NumPy, Pillow; uses assets/fonts)
 ```
 
 To add dialogue, add `L(...)` calls to a `scripts/lines_p*.py` file and run `build_lines.py`. Section 19 of the bible has coverage targets (about 5,000 lines at full release).

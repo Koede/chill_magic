@@ -1,0 +1,46 @@
+# Credits and licences
+
+Every asset in this repository is listed here with where it came from and the terms it's under. Add a row whenever you bring in something new, especially anything that requires credit (CC-BY).
+
+## Third-party assets
+
+| Asset | Files | Author | Licence | Source |
+| --- | --- | --- | --- | --- |
+| Props from Kingdom of Oort (furniture, lamps, kitchenware, firewood, a flower) | `props/oort/` (list in `props/oort/MANIFEST.md`) | Kay Lousberg (KayKit Furniture, Restaurant and Medieval Hexagon packs); Kenney (Nature Kit, Fantasy Town Kit), by way of Forest's Kingdom of Oort repo | CC0 1.0 | https://github.com/KayKit-Game-Assets, https://kenney.nl/assets |
+| Caveat (handwriting font) | `fonts/Caveat-Variable.ttf` | The Caveat Project Authors (Impallari Type) | SIL Open Font License 1.1 (`fonts/OFL-Caveat.txt`) | https://github.com/google/fonts/tree/main/ofl/caveat |
+| EB Garamond (book and UI serif) | `fonts/EBGaramond-Variable.ttf`, `fonts/EBGaramond-Italic-Variable.ttf` | The EB Garamond Project Authors (Georg Duffner, Octavio Pardo) | SIL Open Font License 1.1 (`fonts/OFL-EBGaramond.txt`) | https://github.com/google/fonts/tree/main/ofl/ebgaramond |
+| IM FELL English (titles, labels) | `fonts/IMFellEnglish-Regular.ttf`, `fonts/IMFellEnglish-Italic.ttf` | Igino Marini | SIL Open Font License 1.1 (`fonts/OFL-IMFellEnglish.txt`) | https://github.com/google/fonts/tree/main/ofl/imfellenglish |
+| Hanging iron lantern on a chain (taken off its street post) | `props/found/lantern_hanging.glb` | sbtron (Microsoft, 2017): Initial version; Frank Galligan (Frank Galligan, 2018): Draco compression | CC0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Lantern |
+| Glass hurricane candle holder (glTF logo painted out) | `props/found/hurricane_candle_holder.glb` | Eric Chadwick (Wayfair, LLC, 2021): Model and textures | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassHurricaneCandleHolder |
+| Two glass vases of wood-sorrel flowers | `props/found/glass_vase_flowers.glb` | Eric Chadwick (Public, 2023): Glass vase; Rico Cilliers (Public, 2023): Flowers | CC0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassVaseFlowers |
+| Floral porcelain teacup and saucer | `props/found/teacup_polyhaven.glb` | Polyhaven.com, and Eric Chadwick (Public domain, 2023): Models and Textures | CC0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup |
+| Tiffany-style stained-glass table lamp | `props/found/stained_glass_lamp.glb` | Eric Chadwick (Wayfair, 2021): Everything | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/StainedGlassLamp |
+| Copper pot of glowing coals, scaled up as a brazier (logos painted out) | `props/found/pot_of_coals.glb` | Eric Chadwick (Darmstadt Graphics Group GmbH, 2023): Model and textures | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/PotOfCoals |
+| Purple and gold damask armchair | `props/found/damask_armchair.glb` | Eric Chadwick (Wayfair, 2021): Models and Textures | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold |
+| Carved wood and leather sofa | `props/found/wood_leather_sofa.glb` | Eric Chadwick (Darmstadt Graphics Group GmbH, 2024): Improvements; Fran Calvente (Public domain, 2021): Original asset | CC-BY 4.0 + CC0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenWoodLeatherSofa |
+| Curved blue velvet sofa | `props/found/velvet_sofa.glb` | Eric Chadwick (Wayfair, LLC, 2021): Everything | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa |
+| Silk floor pouf (a floor cushion by the fire) | `props/found/silk_floor_pouf.glb` | Eric Chadwick (Copyright 2023 Wayfair, LLC, 2023): Everything | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SpecularSilkPouf |
+| Chess set and board, scaled to a 46 cm board, textures reduced | `props/found/chess_set.glb` | MaterialX Project (ASWF, 2020): Original model; Ed Mackey (Ed Mackey, 2022): Conversion to glTF | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame |
+| Copper barn wall lamp | `props/found/brass_barn_lamp.glb` | Eric Chadwick (Copyright 2023 Wayfair, LLC, 2023): Everything | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnisotropyBarnLamp |
+
+CC-BY 4.0 models need credit in the game's credits screen. Use this line or similar: "3D models from the Khronos glTF Sample Assets, by Eric Chadwick (Wayfair, Darmstadt Graphics Group), the MaterialX Project and Ed Mackey, CC BY 4.0." The changes made (logos removed, rescaled, textures reduced) are listed in `props/found/MANIFEST.md`, as CC-BY asks.
+
+The Open Font License lets you use, embed and ship these fonts in a game, commercial or not. You can't sell the font files on their own, and the licence text must travel with them, which it does here. No credit screen is required, but crediting the designers is good manners.
+
+## Made for this project
+
+These were made by the scripts in `scripts/` from noise, maths and the fonts above. They contain no third-party material, so they're yours to use however you like.
+
+| Asset | Files | Made by |
+| --- | --- | --- |
+| Sound effects (rain, fire, weather, candles, paper, foley, castle, tea) | `audio/` (list in `audio/MANIFEST.md`) | `scripts/make_sounds.py` |
+| Material textures (wood, plaster, slate, textiles, metal) | `textures/` (list in `textures/MANIFEST.md`) | `scripts/make_textures.py` |
+| Props (candles, teaware, letter, journal, books, hair pin, pipe set, inkwell) | `props/` (list in `props/MANIFEST.md`) | `scripts/make_props.py` (text drawn with the fonts above) |
+| UI paper, text bubble | `ui/` | `scripts/make_ui_textures.py` |
+| Runes, wren sigil, tarot frame and suits | `runes/`, `tarot/` | `scripts/make_runes.py` |
+
+## When you add downloaded assets
+
+- **CC0** (Poly Haven, ambientCG, many Freesound sounds): no credit needed, but list them here anyway so you know where they came from.
+- **CC-BY** (some Freesound sounds): credit is required. Add the author, title, link and licence here, and put the same line in the game's credits.
+- **Fab / Megascans**: Fab Standard License. Fine to ship inside a game, not as loose files. Note the listing URL here.

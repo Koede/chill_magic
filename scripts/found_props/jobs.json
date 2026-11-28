@@ -1,0 +1,95 @@
+[
+ {
+  "in": "Lantern.glb",
+  "out": "lantern_hanging",
+  "drop": [
+   "LanternPole_Body"
+  ],
+  "height": 0.55,
+  "max": 1024
+ },
+ {
+  "in": "GlassHurricaneCandleHolder.glb",
+  "out": "hurricane_candle_holder",
+  "rects": [
+   [
+    0,
+    0.82,
+    0.6,
+    0.9
+   ]
+  ],
+  "max": 1024
+ },
+ {
+  "in": "GlassVaseFlowers.glb",
+  "out": "glass_vase_flowers",
+  "max": 1024
+ },
+ {
+  "in": "DiffuseTransmissionTeacup.glb",
+  "out": "teacup_polyhaven",
+  "max": 1024,
+  "forceJpg": true
+ },
+ {
+  "in": "lamp/StainedGlassLamp.gltf",
+  "out": "stained_glass_lamp",
+  "max": 1024,
+  "forceJpg": true
+ },
+ {
+  "in": "PotOfCoals.glb",
+  "out": "pot_of_coals",
+  "rects": [
+   [
+    0,
+    0.5,
+    1,
+    0.76
+   ],
+   [
+    0.1,
+    0.08,
+    0.26,
+    0.3
+   ]
+  ],
+  "max": 1024,
+  "height": 0.2
+ },
+ {
+  "in": "ChairDamaskPurplegold.glb",
+  "out": "damask_armchair",
+  "max": 1024
+ },
+ {
+  "in": "SheenWoodLeatherSofa.glb",
+  "out": "wood_leather_sofa",
+  "max": 1024,
+  "forceJpg": true
+ },
+ {
+  "in": "GlamVelvetSofa.glb",
+  "out": "velvet_sofa",
+  "max": 1024
+ },
+ {
+  "in": "SpecularSilkPouf.glb",
+  "out": "silk_floor_pouf",
+  "max": 1024,
+  "forceJpg": true
+ },
+ {
+  "in": "ABeautifulGame.glb",
+  "out": "chess_set",
+  "max": 512,
+  "forceJpg": true,
+  "height": 0.11
+ },
+ {
+  "in": "AnisotropyBarnLamp.glb",
+  "out": "brass_barn_lamp",
+  "max": 1024
+ }
+]
