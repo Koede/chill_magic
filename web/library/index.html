@@ -867,7 +867,7 @@ lampBook.position.set(-.1, 1.42, -.42); lampBook.rotation.y = Math.PI / 2;
 const nook = new T.Group(); room.add(nook); nook.visible = false;
 { const m = std({ color: 0x8a6440, roughness: .8 });
   box(NK.x0, NK.x1, NK.y - .02, NK.y, NK.z0, NK.z1, M.fir, nook);
-  const wall = std({ color: 0xa88a68, roughness: .95, map: M.plaster.map }), za = NK.z - .6, zb = NK.z + .6;
+  const wall = std({ color: 0x7a5e44, roughness: .95, map: M.plaster.map }), za = NK.z - .6, zb = NK.z + .6;
   box(NK.x1, NK.x1 + .1, NK.y, NK.y + NK.h, NK.z0, NK.z1, wall, nook);                                   // east
   box(NK.x0, NK.x1, NK.y, NK.y + NK.h, NK.z0 - .1, NK.z0, wall, nook); box(NK.x0, NK.x1, NK.y, NK.y + NK.h, NK.z1, NK.z1 + .1, wall, nook);
   box(NK.x0 + .02, NK.x0 + .08, NK.y, NK.y + NK.h, NK.z0, za, wall, nook);   // west, with the doorway
@@ -1468,7 +1468,7 @@ function frame() {
   caseDoor.updateMatrixWorld(); lampBook.getWorldPosition(lampBookPos);
   lampBook.position.x = -.1 - (S.caseT ? .08 : 0);
   let nl = 0; for (const l of nookLanterns) { l.level = ease(l.level, l.target, 1.2, dt); const k = l.level * (.88 + .1 * Math.sin(t * 8 + l.ph)); l.f.visible = l.gl.visible = l.level > .01; l.f.scale.set(.03 * k, .07 * k, 1); l.gl.scale.setScalar(.5 * k); nl += l.level; }
-  nookLight.intensity = .6 + nl * 1.1;
+  nookLight.intensity = .35 + nl * .5;
 
   // the floating books drift; if you sit by the fire a while, they come and keep you company
   const sitting = S.mode === 'sit' && !S.level; if (sitting) S.sitT += dt;
