@@ -1553,8 +1553,8 @@ part('sky', W3(1.85 * Math.cos(WHEEL.a * DEG), 1.3, 1.85 * Math.sin(WHEEL.a * DE
 part('shut', recW('win', .66, 1.3, 1.74), 1.6, 'close the shutters', 'open the shutters', 'door');
 things.push({ pos: recW('desk', -.19, .8, 2.2), range: 1.5, label: () => PART.desk.t > .9 ? 'read the letter' : null, act: () => read('letter') });
 things.push({ pos: recW('desk', .14, .8, 2.2), range: 1.5, label: () => PART.desk.t > .9 ? 'open the journal' : null, act: () => read('journal') });
-const bedThing = { pos: new T.Vector3(), range: 2.0, wide: true, walkOnly: true, label: () => PART.bed.t > .9 ? 'get into bed' : PART.bed.on ? null : 'roll the bed out', act: () => { if (PART.bed.t > .9) settle('bed'); else flip('bed', 'drawer')(); } };
-const bedFoot = { pos: new T.Vector3(), range: 1.3, walkOnly: true, label: () => PART.bed.t > .9 ? 'roll the bed back in' : null, act: flip('bed', 'drawer') };
+const bedThing = { pos: new T.Vector3(), range: 2.0, wide: true, walkOnly: true, label: () => true ? 'get into bed' : PART.bed.on ? null : 'roll the bed out', act: () => { if (true) settle('bed'); else flip('bed', 'drawer')(); } };
+const bedFoot = { pos: new T.Vector3(), range: 1.3, walkOnly: true, label: () => true ? 'roll the bed back in' : null, act: flip('bed', 'drawer') };
 things.push(bedThing, bedFoot);
 let current = null;
 function findThing() {
@@ -2218,7 +2218,7 @@ async function together(g) { const n = g.name, F = MEM.flags, opts = [];
   else { opts.push(['Ask her to read to you', 'read']); if (F.pinGiven) opts.push(['Ask after her hairpin', 'pin']); else if (F.pin) opts.push(['Give her the silver hairpin', 'pin']); }
   opts.push(['Look at the stars together', 'stars'], ['Spin the bottle, all three of us', 'bottle']); if (EXTRA.mem) opts.push(['What you remember about me\u2026', 'mem']); opts.push(['Never mind', null]);
   const c = await choose('Together', opts); if (c === 'bottle') { await spinBottle(g); return c; } if (c && EXTRA[c]) await EXTRA[c](g); }
-things.push({ get pos() { return V(bedRig.position.x - 2.71, .8, 1.365); }, range: 2.6, walkOnly: true, label: () => !MEM.flags.pin && PART.bed.t > .9 ? 'pick up the hairpin' : null, act: takeHairpin });
+things.push({ get pos() { return V(bedRig.position.x - 2.71, .8, 1.365); }, range: 2.6, walkOnly: true, label: () => !MEM.flags.pin && true ? 'pick up the hairpin' : null, act: takeHairpin });
 things.push({ get pos() { return this.p || (this.p = recW('bed', .45, 1.4, 3.29)); }, range: 3.3, wide: true, walkOnly: true, label: () => CO.violet ? null : 'pick a violet from the jar', act: takeViolet });
 
 // ---------- spin the bottle ----------
@@ -2786,7 +2786,7 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
     for (const x of [-.075, .075]) { const c = mk(x, .04); put(new T.CylinderGeometry(.045, .045, .006, 14), M.china, 0, .003, 0, c); put(new T.CylinderGeometry(.03, .022, .04, 12), M.china, 0, .026, 0, c); put(new T.CylinderGeometry(.026, .026, .002, 12), tea, 0, .0455, 0, c);
       wispAt(c.parent, 0, .05, 0, 2, { k: 'tray', rise: .14, wide: .012, size: .06, rate: .3 }); }
     const pl = mk(0, -.06), bis = std({ color: 0xc9a26a, roughness: .9 }); put(new T.CylinderGeometry(.042, .034, .006, 14), M.china, 0, .003, 0, pl); put(new T.CylinderGeometry(.017, .017, .007, 10), bis, -.012, .0095, .004, pl); const b2 = put(new T.CylinderGeometry(.017, .017, .007, 10), bis, .014, .013, -.006, pl); b2.rotation.z = .3; }
-  const trayThing = { pos: new T.Vector3(), range: 1.6, walkOnly: true, label: () => PART.bed.on && PART.bed.t > .9 ? (PART.tray.on ? 'fold the bedside tray away' : 'swing the bedside tray up') : null, act: flip('tray', 'clink') }; things.push(trayThing);
+  const trayThing = { pos: new T.Vector3(), range: 1.6, walkOnly: true, label: () => PART.bed.on && true ? (PART.tray.on ? 'fold the bedside tray away' : 'swing the bedside tray up') : null, act: flip('tray', 'clink') }; things.push(trayThing);
 
   // --- a soft settle for the furniture that was here already: each piece gives a little as it lands
   const LAND = {}; for (const k of ['desk', 'tea', 'lamps', 'shut', 'trap', 'ladder']) LAND[k] = { was: PART[k].t, tau: 9, dir: 1 };
@@ -3238,8 +3238,8 @@ function parts(dt, t) {
   if (!CO.busy) for (const g of FOLK) if (g.free && g.state === 'stand' && g.bl >= 1 && g.mind && !g.mind.goal) { const p = g.st.pos, out = (c, r) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < r) { const a = d > .01 ? Math.atan2(dz, dx) : Math.atan2(pos.z - c.z, pos.x - c.x) + 2.2; p.x = ease(p.x, c.x + Math.cos(a) * r, 5, dt); p.z = ease(p.z, c.z + Math.sin(a) * r, 5, dt); } };
     if (P.tea.t > .1) out(TEAW, .62); if (P.trap.t > .1) out(TRAPW, .5); if (P.bed.t > .05 && p.z > BED.z0 - .2 && p.z < BED.z1 + .2) { const edge = BED.x1 + bedRig.position.x + .3; if (p.x < edge) p.x = ease(p.x, edge, 6, dt); } }
   trapLid.rotation.x = -1.9 * P.trap.e; trapLight.intensity = 26 * P.trap.e * (.92 + .08 * Math.sin(t * 6.3)); trapGlow.material.opacity = P.trap.e;
-  P.bed.t = 1; P.bed.e = 1;   // the bed stays where it is: no slide-out
-  bedRig.position.x = 0;
+  P.bed.t = 0; P.bed.e = 0;   // the bed stays tucked in its alcove, permanently
+  bedRig.position.x = -BEDSLIDE;
   bedThing.pos.set(BED.x1 - .8 + bedRig.position.x, .6, 1.2); bedFoot.pos.set(BED.x1 + bedRig.position.x, .3, 1.2);
   deskFlap.rotation.x = Math.PI / 2 * (1 - P.desk.e);
   const la = lerp(66, 112, P.ladder.e) * DEG; ladderRig.rotation.y = -la; ladderThing.pos.copy(W3(1.2 * Math.cos(la), 1.25, 1.2 * Math.sin(la)));
