@@ -28,6 +28,8 @@ These are stylised low-poly with flat vertex or material colours and no normal o
 - **Towel rail with towels**: PARTIAL `q_towel.glb` (Bathroom_Towel), a towel on a rail. No rail model.
 - **Hand or standing mirror**: PARTIAL `q_mirror_bath.glb` (Bathroom_Mirror1), a wall mirror.
 - **Bucket**: FOUND `q_bucket.glb` (modular_dungeon Bucket), a metal bucket.
+- **Glass bottles (perfume stand-in)**: PARTIAL `q_bottle_1.glb`, `q_bottle_2.glb`, `q_bottle_3.glb` (rpg_items Potion1/2/3_Empty). Fantasy potion bottles, too big for perfume; scale down in use.
+- **Scroll (fantasy)**: FOUND `q_scroll.glb` (rpg_items Scroll), a 1.5 m scroll; scale down for a desk prop.
 - **King bed**: `q_bed_king.glb` (house_interior Bed_King), plain. Use only if the gothic bed is not wanted.
 
 ## Found in the catalogue but not pulled in
@@ -63,4 +65,4 @@ These are stylised low-poly with flat vertex or material colours and no normal o
 - FOUND in full (realistic, Poly Haven): 5 items (pillows, four-poster bed, bed frame, bucket, laundry basket).
 - FOUND in full (stylised fallback, Quaternius): 5 items (round rug, rectangular rug, dungeon rug, banner, bucket).
 - PARTIAL stand-ins (Poly Haven and Quaternius): 13 items.
-- NOT FOUND (still to model): quilt (folded), quilt (draped), blanket roll, swing seat, ceramic basin and ewer, hand mirror, soap dish, hairbrush and comb, perfume bottles, copper tub (plain bath stands in), runner (Carpet_2 stands in), and tapestry rod.
+- NOT FOUND (still to model): quilt (folded), quilt (draped), blanket roll, swing seat, ceramic basin and ewer, hand mirror, soap dish, hairbrush and comb, perfume bottles (potion stand-ins used), copper tub (plain bath stands in), runner (Carpet_2 stands in), and tapestry rod.

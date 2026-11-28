@@ -40,3 +40,7 @@ Quaternius packs are CC0 1.0 per the licence table in trebeljahr/quaternius-show
 | `q_mirror_bath.glb` | house_interior_pack/Bathroom_Mirror1.glb | https://quaternius.com/packs/ultimatehomeinterior.html | CC0-1.0 |
 | `q_bed_king.glb` | house_interior_pack/Bed_King.glb | https://quaternius.com/packs/ultimatehomeinterior.html | CC0-1.0 |
 | `q_bucket.glb` | modular_dungeon_1/Bucket.glb | https://quaternius.com/packs/modulardungeon.html | CC0-1.0 |
+| `q_bottle_1.glb` | rpg_items_pack/Potion1_Empty.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
+| `q_bottle_2.glb` | rpg_items_pack/Potion2_Empty.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
+| `q_bottle_3.glb` | rpg_items_pack/Potion3_Empty.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
+| `q_scroll.glb` | rpg_items_pack/Scroll.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
