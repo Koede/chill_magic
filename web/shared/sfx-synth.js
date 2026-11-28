@@ -132,6 +132,7 @@ function burst(kit, dest, t, { kind = 'white', type = 'bandpass', f = 2000, Q = 
 // a decaying sine partial (bells, metal, glass)
 function partial(kit, dest, t, f, peak, decay, { type = 'sine', a = 0.001 } = {}) {
   const { ctx } = kit;
+  if (f > ctx.sampleRate * 0.45) return;      // above the audible range anyway, and would alias
   const o = osc(ctx, type, f, t, t + a + decay * 1.8 + 0.05);
   const g = ctx.createGain(); o.connect(g).connect(dest);
   ad(g.gain, t, peak, a, decay);
@@ -292,7 +293,7 @@ export const VOICES = {
 
   // a ring of keys or a short chain
   keys(kit, t, { pan = rand(-0.5, 0.5), level = 0.2, wet = 0.3 } = {}) {
-    for (let i = 0; i < 6; i++) VOICES.clink(kit, t + rand(0, 0.3), { pan, level: level * rand(0.4, 1), wet, pitch: rand(2500, 5000), glass: false });
+    for (let i = 0; i < 6; i++) VOICES.clink(kit, t + rand(0, 0.3), { pan, level: level * rand(0.4, 1), wet, pitch: rand(2200, 3800), glass: false });
   },
 
   // someone walking somewhere else in the castle: a few muffled steps

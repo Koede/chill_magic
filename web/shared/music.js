@@ -118,7 +118,8 @@ function harpBuffer(ctx, midi) {
 export const INSTRUMENTS = {
   celesta(m, t, midi, dur, vel) {
     const { ctx } = m, f = mtof(midi), o = voiceOut(m, 0.22 * vel, 0.5);
-    [[1, 1, 1.8], [2, 0.22, 0.5], [3, 0.06, 0.25], [4.2, 0.12, 0.1]].forEach(([r, a, d]) => {
+    const cp = [[1, 1, 1.8], [2, 0.22, 0.5], [3, 0.06, 0.25], [4.2, 0.12, 0.1]];
+    (m.perf.quality === 'low' ? cp.slice(0, 3) : cp).forEach(([r, a, d]) => {
       const s = osc(ctx, 'sine', f * r, t, t + d * 4 + 0.1), g = ctx.createGain();
       s.connect(g).connect(o); env(g, t, a, 0.002, d, null);
     });
@@ -138,7 +139,8 @@ export const INSTRUMENTS = {
     const tau = Math.max(0.5, 1.6 - (midi - 48) * 0.035);
     env(g, t, 1, 0.004, tau, t + dur, 0.12);
     const stop = t + dur + 0.8;
-    for (const [type, r, a, det] of [['triangle', 1, 1, 0], ['triangle', 1, 0.6, 4], ['sine', 2, 0.25, 0], ['sine', 3, 0.08, 0]]) {
+    const parts = [['triangle', 1, 1, 0], ['triangle', 1, 0.6, 4], ['sine', 2, 0.25, 0], ['sine', 3, 0.08, 0]];
+    for (const [type, r, a, det] of m.perf.quality === 'low' ? parts.slice(0, 3) : parts) {   // phones: one partial fewer
       const s = osc(ctx, type, f * r, t, stop, det), sg = ctx.createGain(); sg.gain.value = a;
       if (m.perf.wow) m.perf.wow.connect(s.detune);
       s.connect(sg).connect(lp);
@@ -235,7 +237,7 @@ function pad(play, ch, beat, beats, { lo = 55, vel = 0.5, inst = 'strings' } = {
 
 export const PIECES = {
   wrenhaven: {
-    title: 'Wrenhaven, Quietly', key: 'F major', bpm: 66, meter: 4, repeats: 2,
+    title: 'Wrenhaven, Quietly', trim: 0.6, key: 'F major', bpm: 66, meter: 4, repeats: 2,
     bars: [
       bar('F', 'C5:1.5 A4:0.5 F4:1 A4:1'), bar('C/E', 'G4:2 E4:1 G4:1'),
       bar('Dm', 'F4:1.5 E4:0.5 D4:1 A4:1'), bar('Bb', 'F4:3 r:1'),
@@ -256,7 +258,7 @@ export const PIECES = {
   },
 
   golden: {
-    title: 'Golden Hour', key: 'D major (Lydian colour)', bpm: 84, meter: 3, repeats: 2,
+    title: 'Golden Hour', trim: 0.9, key: 'D major (Lydian colour)', bpm: 84, meter: 3, repeats: 2,
     bars: [
       bar('Dmaj7', 'F#5:2 A5:1'), bar('E/D', 'G#5:2 F#5:0.5 E5:0.5'),
       bar('Bm7', 'F#5:1.5 D5:1.5'), bar('Gmaj7', 'B4:3'),
@@ -276,7 +278,7 @@ export const PIECES = {
   },
 
   night: {
-    title: 'Lantern Light', key: 'A minor', bpm: 54, meter: 4, repeats: 2,
+    title: 'Lantern Light', trim: 1.1, key: 'A minor', bpm: 54, meter: 4, repeats: 2,
     bars: [
       bar('Am9', 'E5:2 B4:1 C5:1'), bar('Am9', 'A4:4'),
       bar('Fmaj7', 'C5:1 E5:1 A5:2'), bar('Fmaj7', 'G5:2 E5:2'),
@@ -302,7 +304,7 @@ export const PIECES = {
   },
 
   rain: {
-    title: 'Rain on Slate', key: 'C major (jazz colours)', bpm: 70, meter: 4, repeats: 4, swing: 0.08, lofi: true,
+    title: 'Rain on Slate', trim: 0.7, key: 'C major (jazz colours)', bpm: 70, meter: 4, repeats: 4, swing: 0.08, lofi: true,
     bars: ['Fmaj9', 'Em7', 'Dm9', 'Cmaj9', 'Bbmaj7', 'Am7', 'Dm9', 'G13'].map(c => bar(c)),
     accomp(play, ch, beat, beats, { cycle, barIndex, rng, motif }) {
       // left hand: the chord on one, and again just before three
@@ -361,7 +363,7 @@ export class Music {
     const ctx = this.ctx, t = ctx.currentTime + startIn;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(1, t + fade);
+    gain.gain.linearRampToValueAtTime(piece.trim || 1, t + fade);   // trim: each piece's own loudness
     gain.connect(this.duckGain);
     const send = ctx.createGain(); send.gain.value = 1; gain.connect(send); send.connect(this.reverb);
     const perf = { name, piece, gain, dry: gain, next: t, barIndex: 0, cycle: 0, rest, restRange,
