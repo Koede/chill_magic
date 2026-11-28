@@ -99,6 +99,54 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 .say small { display: block; font: 11px/1.6 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--candle); opacity: .8; }
 #err { position: fixed; inset: auto 16px 16px; color: #ffb4a8; font: 14px var(--serif); }
 @media (prefers-reduced-motion: reduce) { #fade, #veil, #hint, .say, #yousay, #hearts { transition: none; } .heart { animation-duration: .01s; } }
+/* Phone, tablet and touch. These only change how the words sit over the room: nothing here touches the picture. */
+html, body { overscroll-behavior: none; }
+body { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body:not(.in) #hearts { visibility: hidden; }
+#safe { position: fixed; visibility: hidden; pointer-events: none; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+.sr { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#veil { box-sizing: border-box; justify-content: flex-start; overflow-y: auto; touch-action: pan-y; padding-bottom: calc(8vh + var(--kb, 0px)); }
+#veil > * { flex: none; }
+#veil h1 { margin-top: auto; }
+#who { font-size: 16px; }
+.say { box-sizing: border-box; width: max-content; max-width: min(17em, calc(100vw - 24px)); }
+#hint { width: max-content; max-width: 92vw; white-space: normal; text-wrap: balance; bottom: calc(max(9vh, 52px) + env(safe-area-inset-bottom, 0px)); }
+#hint:not(.on) { pointer-events: none; }
+#yousay { width: max-content; bottom: calc(max(17vh, 108px) + env(safe-area-inset-bottom, 0px)); }
+.ctl { max-width: calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); }
+.lid, #glow { z-index: 4; }
+#err { z-index: 9; }
+#page article { touch-action: pan-y; box-sizing: border-box; max-height: min(82vh, calc(100dvh - 32px)); }
+#menu { box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+#menuH { display: flex; align-items: center; min-height: 30px; margin-bottom: 4px; }
+#menuH #menuT { flex: 1; margin-block: 0; }
+#menuX, #talk button { flex: none; font: 20px/1 var(--serif); color: var(--candle); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+#menuX { margin-left: auto; width: 32px; height: 30px; opacity: .8; }
+#menuX:hover { background: rgba(242,183,101,.16); opacity: 1; }
+#menuX:focus-visible, #talk button:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+#talk { display: flex; gap: 6px; bottom: max(calc(22vh + env(safe-area-inset-bottom, 0px)), calc(var(--kb, 0px) + 12px)); }
+#talk input { flex: 1; min-width: 0; width: auto; }
+#talk button { min-width: 46px; padding: 0 12px; background: rgba(16,13,14,.78); border: 1px solid rgba(242,183,101,.4); border-radius: 10px; }
+#talk #talkGo { font: italic 16px/1 var(--serif); }
+#talk:not([hidden]) ~ #yousay { bottom: calc(max(calc(22vh + env(safe-area-inset-bottom, 0px)), calc(var(--kb, 0px) + 12px)) + 60px); }
+@media (pointer: coarse) {
+  #menuL button { min-height: 44px; padding-block: 9px; align-items: center; }
+  #menuX { width: 44px; height: 44px; }
+  .ctl { gap: 0 6px; } .ctl button { padding: 11px 6px; }
+  #hint { min-height: 44px; padding: 9px 20px; background: rgba(14,12,14,.5); border: 1px solid rgba(242,183,101,.4); border-radius: 23px; }
+  #hint b { display: none; }
+  #page small { font-size: 0; } #page small::after { content: "Tap to put it down."; font-size: 13px; }
+}
+@media (pointer: coarse) and (max-width: 560px) { #hint { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); } #yousay { bottom: calc(max(17vh, 156px) + env(safe-area-inset-bottom, 0px)); } }
+@media (max-height: 520px) {
+  #veil { padding-block: 4vh; padding-bottom: calc(4vh + var(--kb, 0px)); gap: 8px; } #veil h1 { font-size: 28px; } #veil p { max-width: 76ch; } #veil .keys { font-size: 13px; }
+  .say { max-width: min(26em, 62vw); }
+  #menu { right: max(8px, env(safe-area-inset-right, 0px)); max-height: calc(100dvh - 12px); padding: 6px 8px; } #menuH { margin-bottom: 0; }
+  #menu.two { width: max(44vw, 340px); } body.pick .ctl, body.pick #hint { visibility: hidden; }
+}
+@media (max-width: 640px), (max-height: 520px) { #menu.two #menuL { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows, 5), auto); column-gap: 6px; } }      /* a long list goes two across, so it never hides her face or runs off a phone held sideways */
+@media (max-width: 640px), (max-height: 520px) { #menu.two #menuL button { font-size: 15px; gap: 8px; padding-inline: 6px; } }
+@media (max-width: 640px) { #menu.two { width: calc(100vw - 16px); } body.pick .ctl, body.pick #hint { visibility: hidden; } }
 </style>
 
 <canvas id="view" aria-label="Your round bedroom at the top of the tower at Wrenhaven, in the rain"></canvas>
@@ -127,19 +175,19 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 <div id="glow"></div>
 <div id="lidA" class="lid"></div><div id="lidB" class="lid"></div>
 <div id="hearts" aria-label="How close you are"></div>
-<div id="say" class="say" aria-live="polite"></div>
+<div id="say" class="say" aria-hidden="true"></div><div id="sayA" class="sr" aria-live="polite"></div><div id="safe"></div>
+<div id="menu" role="dialog" aria-label="What would you like to do" hidden><div id="menuH"><p id="menuT"></p><button type="button" id="menuX" aria-label="Close" title="Close (Esc)">&times;</button></div><ul id="menuL"></ul></div>
+<form id="talk" hidden autocomplete="off"><input id="talkIn" type="text" maxlength="200" aria-label="Say something" enterkeyhint="send"><button type="submit" id="talkGo">Say</button><button type="button" id="talkX" aria-label="Never mind" title="Never mind (Esc)">&times;</button></form>
 <div id="yousay"></div>
-<div id="menu" role="dialog" aria-label="What would you like to do" hidden><p id="menuT"></p><ul id="menuL"></ul></div>
-<form id="talk" hidden autocomplete="off"><input id="talkIn" type="text" maxlength="200" aria-label="Say something" enterkeyhint="send"></form>
 
 <div id="page" hidden><article id="pageBody"></article></div>
 
 <div id="veil">
   <h1>A Rainy Evening</h1>
   <p>Your bedroom at Wrenhaven, the round room at the top of the tower. The stove is laid, the matches are in your pocket, and it has been raining since noon.</p>
-  <p class="keys">Walk with W A S D. Drag to look, or click the room to hold the mouse. E does whatever your hands would do: nearly everything in this room moves. On a phone, drag the left side to walk and the right side to look.</p>
-  <p class="keys">Elenw&euml; and Juniper are up there already. Walk up to either of them and press E. When they offer you choices, press a number, or W and S then E.</p>
-  <input id="who" type="text" maxlength="24" autocomplete="off" placeholder="What should they call you? (optional)" aria-label="What should they call you? (optional)">
+  <p class="keys">Walk with W A S D. Drag to look, or click the room to hold the mouse. E does whatever your hands would do: nearly everything in this room moves. On a phone, drag the left side to walk and the right side to look, and tap to use your hands.</p>
+  <p class="keys">Elenw&euml; and Juniper are up there already. Walk up to either of them and press E. When they offer you choices, tap one, press its number, or W and S then E.</p>
+  <input id="who" type="text" maxlength="24" autocomplete="off" enterkeyhint="go" placeholder="What should they call you? (optional)" aria-label="What should they call you? (optional)">
   <button id="enter" type="button">Step inside</button>
 </div>
 <div id="err" hidden></div>
@@ -1673,19 +1721,20 @@ function thump() { const c = actx(); if (!c || !S.sound) return; for (const d of
   gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(d ? .16 : .22, t0 + .015); gn.gain.exponentialRampToValueAtTime(.0005, t0 + .24); o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + .3); } }
 
 // --- speech, choices, hearts
-const sayEl = $('say'), NAMES = { elenwe: 'Elenwë', juniper: 'Juniper' };
-function line(g, text, o) { o = o || {}; text = fill(g, text); return new Promise(res => { if (CO.talk) { const k = CO.talk; CO.talk = null; k.g.face.to.talk = 0; k.res(); }
-  CO.talk = { g, text, n: -1, t: 0, hold: o.hold !== undefined ? o.hold : 1.25 + text.length * .04, res, soft: !!o.soft, scene: CO.busy }; g.attend = Math.max(g.attend, 5); const k = CO.talk, sp = speak(g, text, o); if (sp && sp.then) { const h = k.hold; k.hold = 45; k.voiced = true; sp.then(() => { k.hold = .35; k.t = Math.max(k.t, k.text.length / 36); }, () => { k.hold = h; k.voiced = false; }); } }); }
+const sayEl = $('say'), NAMES = { elenwe: 'Elenwë', juniper: 'Juniper' }, SAFE = { l: 0, r: 0, t: 0, b: 0 };
+function line(g, text, o) { o = o || {}; text = fill(g, text); return new Promise(res => { if (CO.talk) { const k = CO.talk; CO.talk = null; k.g.face.to.talk = 0; if (k.voiced) hush(); k.res(); } if (!/^[…♪ .]*$/.test(text)) $('sayA').textContent = NAMES[g.name] + ': ' + text;
+  CO.talk = { g, text, n: -1, t: 0, hold: o.hold !== undefined ? o.hold : 1.25 + text.length * .04, res, soft: !!o.soft, scene: CO.busy }; g.attend = Math.max(g.attend, 5); const k = CO.talk, sp = speak(g, text, o); if (sp && sp.then) { const h = k.hold; k.hold = Math.min(45, 8 + text.length * .1); k.voiced = true; sp.then(() => { if (k.cut) return; const w = k.text.length / 36; k.hold = Math.max(.35, (w + h) * .6 - Math.max(k.t, w)); k.t = Math.max(k.t, w); }, () => { if (!k.cut) k.hold = h; k.voiced = false; }); } }); }      // a spoken line waits for the voice, but never much longer than the words could take
 function you(text) { const el = $('yousay'); el.textContent = text; el.classList.add('on'); CO.you = 1.1 + text.length * .035; return wait(Math.min(2.4, .7 + text.length * .03)); }
-let speak = () => null;      // a real voice, where the page is allowed one
-function choose(title, opts) { return new Promise(res => { const L = $('menuL'); L.innerHTML = ''; $('menuT').textContent = title || ''; $('menuT').hidden = !title;
-  const m = { opts, i: 0, done: v => { if (CO.menu !== m) return; CO.menu = null; $('menu').hidden = true; res(v); }, hi: i => { m.i = i; [...L.children].forEach((li, k) => li.classList.toggle('hi', k === i)); } };
-  opts.forEach((o, i) => { const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('b'); b.type = 'button'; k.textContent = String((i + 1) % 10); b.appendChild(k); b.appendChild(document.createTextNode(o[0])); b.addEventListener('click', () => m.done(o[1])); b.addEventListener('mouseenter', () => m.hi(i)); li.appendChild(b); L.appendChild(li); });
-  CO.menu = m; m.hi(0); $('menu').hidden = false; }); }
-const hurry = () => { const k = CO.talk; if (!k) return; if (k.n < k.text.length) k.t = k.text.length / 36; else k.hold = 0; };      // E, while she is speaking, moves things along
-function typed(ph) { return new Promise(res => { const f = $('talk'), inp = $('talkIn'); f.hidden = false; inp.value = ''; inp.placeholder = ph; if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => inp.focus(), 30);
+let speak = () => null, hush = () => {};      // a real voice, where the page is allowed one, and a way to stop it
+function choose(title, opts) { return new Promise(res => { const L = $('menuL'); L.innerHTML = ''; $('menuT').textContent = title || ''; $('menuT').hidden = !title; $('menu').classList.toggle('two', opts.length > 6); L.style.setProperty('--rows', Math.ceil(opts.length / 2)); $('menu').scrollTop = 0;
+  const m = { opts, i: 0, done: v => { if (CO.menu !== m) return; CO.menu = null; $('menu').hidden = true; document.body.classList.remove('pick'); res(v); }, hi: i => { m.i = i; [...L.children].forEach((li, k) => li.classList.toggle('hi', k === i)); } };
+  opts.forEach((o, i) => { const li = document.createElement('li'), b = document.createElement('button'), k = document.createElement('b'); b.type = 'button'; k.textContent = String((i + 1) % 10); b.appendChild(k); b.appendChild(document.createTextNode(o[0])); b.addEventListener('click', () => m.done(o[1])); b.addEventListener('mouseenter', () => m.hi(i)); b.addEventListener('focus', () => m.hi(i)); li.appendChild(b); L.appendChild(li); });
+  CO.menu = m; m.hi(0); $('menu').hidden = false; document.body.classList.add('pick'); if (CO.you > 0) { CO.you = 0; $('yousay').classList.remove('on'); } }); }
+$('menuX').addEventListener('click', () => { if (CO.menu) CO.menu.done(null); });
+const hurry = () => { const k = CO.talk; if (!k) return; if (k.n < k.text.length) k.t = k.text.length / 36; else { k.hold = 0; k.cut = true; if (k.voiced) hush(); } };      // E, while she is speaking, moves things along
+function typed(ph) { return new Promise(res => { const f = $('talk'), inp = $('talkIn'); f.hidden = false; inp.value = ''; inp.placeholder = ph; for (const c in keys) keys[c] = false; if (document.pointerLockElement) document.exitPointerLock(); setTimeout(() => inp.focus(), 30);
   CO.ask = v => { CO.ask = null; f.hidden = true; inp.blur(); res(v); }; }); }
-$('talk').addEventListener('submit', e => { e.preventDefault(); if (CO.ask) CO.ask($('talkIn').value.trim() || null); });
+$('talk').addEventListener('submit', e => { e.preventDefault(); if (CO.ask) CO.ask($('talkIn').value.trim() || null); }); $('talkX').addEventListener('click', () => { if (CO.ask) CO.ask(null); });
 for (const ev of ['keydown', 'keyup']) $('talkIn').addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape' && CO.ask) CO.ask(null); });
 function hud() { const h = n => { const l = lvl(n); return '<span>' + NAMES[n] + '</span>' + '♥'.repeat(l) + '<i>' + '♥'.repeat(5 - l) + '</i>'; }; $('hearts').innerHTML = h('elenwe') + '<br>' + h('juniper'); }
 function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = clamp(m.love + n, 0, 100); remember(); hud(); g.face.to.blush = Math.min(1, g.face.to.blush + .4); g.glad = 1;
@@ -1929,11 +1978,14 @@ function notice(dt) { const E = who('elenwe'), J = who('juniper'), st = { fire: 
 function company(dt, t) {
   for (let i = CO.timers.length - 1; i >= 0; i--) { const k = CO.timers[i]; k.t -= dt; if (k.t <= 0) { CO.timers.splice(i, 1); k.res(); } }
   CO.glow = ease(CO.glow, CO.glowT, 2.2, dt); CO.lids = ease(CO.lids, CO.lidsT, 2.4, dt); CO.roll = ease(CO.roll, CO.rollT, 2, dt); CO.dim = ease(CO.dim, CO.dimT, .8, dt); CO.tuck = ease(CO.tuck, CO.tuckT, 1.2, dt);
-  $('glow').style.opacity = CO.glow.toFixed(3); $('lidA').style.height = $('lidB').style.height = (CO.lids * 54).toFixed(2) + 'vh'; bedMounds.position.x = -.05 * CO.tuck;
+  $('glow').style.opacity = CO.glow.toFixed(3); $('lidA').style.height = $('lidB').style.height = (CO.lids * 54).toFixed(2) + 'vh'; $('lidA').style.visibility = $('lidB').style.visibility = CO.lids > .004 ? '' : 'hidden'; bedMounds.position.x = -.05 * CO.tuck;
   if (CO.you > 0) { CO.you -= dt; if (CO.you <= 0) $('yousay').classList.remove('on'); }
   const k = CO.talk; if (k) { k.t += dt; const n = Math.min(k.text.length, Math.floor(k.t * 36)); if (n !== k.n) { k.n = n; sayEl.innerHTML = '<small>' + NAMES[k.g.name] + '</small>' + esc(k.text.slice(0, n)); if (!k.voiced && n % 3 === 1 && /[a-z]/i.test(k.text.charAt(n - 1))) blip(k.g); }
-    sayEl.classList.add('on'); sayEl.classList.toggle('soft', k.soft); k.g.face.to.talk = n < k.text.length ? 1 : 0; const p = k.g.eyes(), close = p.distanceTo(camera.position) < .5, behind = p.project(camera).z > 1;
-    sayEl.style.left = clamp(behind ? innerWidth / 2 : (p.x * .5 + .5) * innerWidth, 160, innerWidth - 160) + 'px'; sayEl.style.top = clamp(behind ? innerHeight * .3 : close ? innerHeight * .78 : (-p.y * .5 + .5) * innerHeight - 70, 96, innerHeight - 190) + 'px';      // held close, the words go under her face, not over her eyes
+    sayEl.classList.add('on'); sayEl.classList.toggle('soft', k.soft); k.g.face.to.talk = n < k.text.length ? 1 : 0; const p = k.g.eyes(), up = Math.max(70, .15 / Math.max(.2, p.distanceTo(camera.position)) * innerHeight / (2 * Math.tan(camera.fov * Math.PI / 360))), behind = p.project(camera).z > 1;      // up: far enough above her eyes to clear her hair, however close she is
+    const W = innerWidth, H = innerHeight, bw = sayEl.offsetWidth / 2 + 8, bh = sayEl.offsetHeight; let bx = clamp(behind ? W / 2 : (p.x * .5 + .5) * W, Math.min(W / 2, bw + SAFE.l), Math.max(W / 2, W - bw - SAFE.r)), hi = H - Math.max(150, Math.min(190, H * .3)) - SAFE.b;      // keep the whole bubble on the screen, clear of the hearts, the menu, the typing line and your own words
+    if (CO.menu) { const r = $('menu').getBoundingClientRect(); if (r.width > W * .6) hi = Math.min(hi, r.top - 10); else if (bx + bw > r.left && r.left > bw * 2) bx = r.left - bw; }
+    if (CO.ask) hi = Math.min(hi, $('talk').getBoundingClientRect().top - 10); if (CO.you > 0) hi = Math.min(hi, $('yousay').getBoundingClientRect().top - 10);
+    const lo = bh + SAFE.t + (bx - bw < 170 ? 62 : 8); sayEl.style.left = bx.toFixed(1) + 'px'; sayEl.style.top = clamp(behind ? H * .3 : (-p.y * .5 + .5) * H - up, lo, Math.max(lo, hi)).toFixed(1) + 'px';
     if (n >= k.text.length && k.t > k.text.length / 36 + k.hold) { CO.talk = null; k.g.face.to.talk = 0; sayEl.classList.remove('on'); k.res(); } }
   if (FOLK.length < 2) return;
   for (const g of FOLK) { if (!g.mind) { g.mind = { tk: 0, goal: null, linger: 0, face: false }; g.thing = { pos: V(0, 0, 0), range: 2.3, walkOnly: true, label: () => CO.busy || g.state === 'lie' ? null : 'talk to ' + NAMES[g.name], act: () => talkTo(g) }; things.push(g.thing); } g.thing.pos.copy(g.eyes()); g.face.to.blush = Math.max(0, g.face.to.blush - dt * .035); if (g.state !== 'lie') steer(g, dt); }
@@ -2397,15 +2449,18 @@ const scripted = answer;
 function live() { if (!(window.claude && window.claude.use)) return;
   window.claude.use('sample').then(fn => { if (!fn) return; VOICE.ask = fn;
     answer = async (g, text) => { if (!VOICE.ask) return scripted(g, text); const H = VOICE.hist[g.name]; H.push({ role: 'user', content: text.slice(0, 300) }); while (H.length > 11) H.splice(0, 2);
-      const msgs = H.map((m, i) => i ? m : { role: 'user', content: RULES(g) + '\n\nThe visitor says: ' + m.content }); g.tiltT = .07; line(g, '…', { hold: 40, soft: S.mode === 'bed', mute: true });
-      try { const r = await VOICE.ask(msgs, { cache: false, modelTier: 'quick' }); let tx = String(r && r.text || '').trim(); const tag = (/\[(smile|blush|wink|pout|wide|soft)\]\s*$/i.exec(tx) || [])[1]; tx = tx.replace(/\[[a-z]+\]/gi, '').replace(/\*[^*]*\*/g, '').replace(/^["“]+|["”]+$/g, '').replace(/\s+/g, ' ').trim().slice(0, 420);
+      const msgs = H.map((m, i) => i ? m : { role: 'user', content: RULES(g) + '\n\nThe visitor says: ' + m.content }); g.tiltT = .07; line(g, '…', { hold: 24, soft: S.mode === 'bed', mute: true });
+      try { const r = await Promise.race([VOICE.ask(msgs, { cache: false, modelTier: 'quick' }), new Promise((ok, no) => setTimeout(no, 20000, { code: 'timeout' }))]); let tx = String(r && r.text || '').trim(); const tag = (/\[(smile|blush|wink|pout|wide|soft)\][^\[]*$/i.exec(tx) || [])[1]; tx = tx.replace(/\s*\[[a-z]+\]\s*[.!]?/gi, ' ').replace(/\*[^*\n]*\*/g, '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().replace(/^["“]+|["”]+$/g, '').trim();
+        if (tx.length > 420) { tx = tx.slice(0, 420); const c = Math.max(tx.lastIndexOf('. '), tx.lastIndexOf('! '), tx.lastIndexOf('? ')); tx = c > 140 ? tx.slice(0, c + 1) : tx.replace(/\s+\S*$/, '') + '…'; }
         g.tiltT = 0; if (!tx) throw { code: 'empty' }; H.push({ role: 'assistant', content: tx }); const F = g.face.to, t = (tag || 'smile').toLowerCase();
         if (t === 'blush') { F.blush = 1; fond(g, 2); } else if (t === 'wink') { F.wink = 1; setTimeout(() => { F.wink = 0; }, 700); fond(g, 1); } else if (t === 'pout') { F.pout = 1; setTimeout(() => { F.pout = 0; }, 1600); } else if (t === 'wide') { F.wide = 1; setTimeout(() => { F.wide = 0; }, 900); } else { g.glad = 1; fond(g, 1); }
         return tx; }
       catch (e) { g.tiltT = 0; H.pop(); if (e && e.code === 'not_granted') VOICE.ask = null; return scripted(g, text); } }; }, () => {});
   window.claude.use('tts').then(t => { if (!t) return; VOICE.tts = t;
     speak = (g, text, o) => { if (!VOICE.tts || !S.sound || (o && o.mute) || S.t < VOICE.quiet || /^[…♪ .]/.test(text)) return null;
-      return t.speak(text.slice(0, 600), g.name === 'elenwe' ? { voice: 'buttery', rate: (o && o.soft) ? .88 : .95 } : { voice: 'airy', rate: (o && o.soft) ? .96 : 1.06 }).catch(e => { if (e && e.code === 'not_granted') VOICE.tts = null; else if (e && e.code === 'rate_limited') VOICE.quiet = S.t + 30; throw e; }); }; }, () => {}); }
+      let said; try { said = t.speak(text.slice(0, 600), g.name === 'elenwe' ? { voice: 'buttery', rate: (o && o.soft) ? .88 : .95 } : { voice: 'airy', rate: (o && o.soft) ? .96 : 1.06 }); } catch (e) { return null; } if (!said || !said.then) return null;
+      return said.catch(e => { if (e && e.code === 'not_granted') VOICE.tts = null; else if (e && e.code === 'rate_limited') VOICE.quiet = S.t + 30; throw e; }); };
+    hush = () => { try { const r = t.stop && t.stop(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }; }, () => {}); }
 live();
 
 // ---------- cozy ----------
@@ -2646,11 +2701,14 @@ function cozySolids(L) { COZY.solids(L); }
 // ---------- input ----------
 const keys = {};
 addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
-  if (!S.started) { if (e.code === 'Enter' || e.code === 'Space') begin(); return; }
-  if (CO.menu) { const m = CO.menu, n = m.opts.length, d = /^(?:Digit|Numpad)(\d)$/.exec(e.code); keys[e.code] = false; e.preventDefault();
+  if (!S.started) { if (e.code === 'Enter' || e.key === 'Enter' || e.code === 'Space') begin(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) { keys[e.code] = false; return; }      // the browser's own shortcuts are not ours
+  if (CO.menu) { const m = CO.menu, n = m.opts.length, d = /^(?:Digit|Numpad)(\d)$/.exec(e.code); keys[e.code] = false; if (e.code === 'Tab' || /^F\d+$/.test(e.code) || (e.target && e.target.id === 'menuX' && (e.code === 'Enter' || e.code === 'Space'))) return; e.preventDefault();
     if (d && (+d[1] + 9) % 10 < n) m.done(m.opts[(+d[1] + 9) % 10][1]); else if (e.code === 'ArrowDown' || e.code === 'KeyS') m.hi((m.i + 1) % n); else if (e.code === 'ArrowUp' || e.code === 'KeyW') m.hi((m.i + n - 1) % n);
     else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') m.done(m.opts[m.i][1]); else if (e.code === 'Escape') m.done(null); return; }
-  if (e.code === 'KeyE' || e.code === 'Enter') interact();
+  const on = e.target && e.target.closest ? e.target : document.body;
+  if (CO.ask) { keys[e.code] = false; if (on.closest('#talk')) return; if (e.code === 'Escape') CO.ask(null); else if (e.code !== 'Tab') $('talkIn').focus(); return; }
+  if (e.code === 'KeyE' || (e.code === 'Enter' && !on.closest('button'))) interact();
   if (e.code === 'Escape' && S.reading) closePage();
   if (!CO.busy) { if (e.code === 'Digit1') setRain(0); if (e.code === 'Digit2') setRain(1); if (e.code === 'Digit3') setRain(2); }      // not mid-conversation: a number pressed a moment before her menu opens is not a wish for rain
   if (e.code === 'KeyT') setTod((S.tod + 1) % 3); if (e.code === 'KeyM') setSound(!S.sound); });
@@ -2666,11 +2724,14 @@ addEventListener('mouseup', () => { if (!drag) return; const still = drag.moved 
   if (document.pointerLockElement === canvas) { interact(); return; }
   if (current) interact(); else if (canvas.requestPointerLock) { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {} } });
 canvas.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) { const left = t.clientX < innerWidth * .45;
-  if (left && !touch.move) touch.move = { id: t.identifier, x: t.clientX, y: t.clientY }; else if (!touch.look) touch.look = { id: t.identifier, x: t.clientX, y: t.clientY }; } }, { passive: false });
+  if (left && !touch.move) touch.move = { id: t.identifier, x: t.clientX, y: t.clientY }; else if (!touch.look) touch.look = { id: t.identifier, x: t.clientX, y: t.clientY };
+  touch.tap = e.touches.length === 1 ? { id: t.identifier, x: t.clientX, y: t.clientY, at: performance.now() } : null; } }, { passive: false });      // one finger, down and up in place, is a tap: it does what E does
 canvas.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) {
   if (touch.move && t.identifier === touch.move.id) { touch.mx = clamp((t.clientX - touch.move.x) / 50, -1, 1); touch.mz = clamp((t.clientY - touch.move.y) / 50, -1, 1); }
   if (touch.look && t.identifier === touch.look.id) { look(t.clientX - touch.look.x, t.clientY - touch.look.y, -.005); touch.look.x = t.clientX; touch.look.y = t.clientY; } } }, { passive: false });
-const endTouch = e => { for (const t of e.changedTouches) { if (touch.move && t.identifier === touch.move.id) { touch.move = null; touch.mx = touch.mz = 0; } if (touch.look && t.identifier === touch.look.id) touch.look = null; } };
+const endTouch = e => { for (const t of e.changedTouches) { if (touch.move && t.identifier === touch.move.id) { touch.move = null; touch.mx = touch.mz = 0; } if (touch.look && t.identifier === touch.look.id) touch.look = null;
+  const a = touch.tap; if (a && t.identifier === a.id) { touch.tap = null; if (e.type === 'touchend' && S.started && Math.hypot(t.clientX - a.x, t.clientY - a.y) < 12 && performance.now() - a.at < 450 && (CO.busy || S.reading || current)) interact(); } } };
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('touchend', endTouch); canvas.addEventListener('touchcancel', endTouch);
 $('hint').addEventListener('click', interact);
 $('page').addEventListener('click', closePage);
@@ -2678,12 +2739,13 @@ function setRain(i) { S.rain = i; ['w0', 'w1', 'w2'].forEach((id, k) => $(id).se
 const TOD = ['night', 'dawn', 'golden hour'];
 function setTod(i) { S.tod = i; S.dawnT = i === 1 ? 1 : 0; S.goldT = i === 2 ? 1 : 0; $('tod').textContent = TOD[i]; $('tod').setAttribute('aria-pressed', String(i > 0)); }
 function setGold(v) { setTod(v ? 2 : 0); }
-function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
+function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); const k = CO.talk; if (!v) { hush(); if (k && k.voiced) { k.voiced = false; k.hold = Math.min(k.hold, 1.25 + k.text.length * .04); } } }
+$('ctl').addEventListener('click', e => { if (e.detail && e.target.blur) e.target.blur(); });      // a clicked control does not keep the keyboard: Enter and Space go back to the room
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 SCENES.forEach((n, i) => $('m' + i).addEventListener('click', () => { if (S.mode === 'bed' && n !== 'Sleep') settle('walk'); setScene(n); sfx.creak(); }));
 $('tod').addEventListener('click', () => setTod((S.tod + 1) % 3)); $('snd').addEventListener('click', () => setSound(!S.sound));
-$('who').value = MEM.name || ''; $('who').addEventListener('keydown', e => { if (e.code !== 'Enter') e.stopPropagation(); });
-function begin() { if (S.started) return; S.started = true; MEM.name = $('who').value.trim().slice(0, 24); remember(); $('who').blur(); $('veil').classList.add('gone'); $('ctl').hidden = false; canvas.focus && canvas.focus();
+$('who').value = MEM.name || ''; $('who').addEventListener('keydown', e => { if ((e.code !== 'Enter' && e.key !== 'Enter') || e.isComposing) e.stopPropagation(); });
+function begin() { if (S.started) return; S.started = true; MEM.name = $('who').value.trim().slice(0, 24); remember(); $('who').blur(); $('veil').classList.add('gone'); $('ctl').hidden = false; canvas.focus && canvas.focus(); document.body.classList.add('in'); setTimeout(() => { $('veil').hidden = true; }, 1300);
   const synth = () => { try { startAudio(); } catch (e) {} }; if (AMB) AMB.start().catch(() => { AMB = null; synth(); }); else synth(); }
 $('enter').addEventListener('click', begin);
 
@@ -2718,8 +2780,9 @@ function move(dt) {
 }
 
 // ---------- frame ----------
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (LENS.on) LENS.size(); camera.aspect = w / h; camera.fov = w < h ? 82 : 68; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); if (LENS.on) LENS.size(); camera.aspect = w / h; camera.fov = w < h ? 82 : 68; camera.updateProjectionMatrix(); const r = $('safe').getBoundingClientRect(); SAFE.l = r.left; SAFE.t = r.top; SAFE.r = Math.max(0, w - r.right); SAFE.b = Math.max(0, h - r.bottom); }
 addEventListener('resize', resize);
+if (window.visualViewport) { const vv = visualViewport, kb = () => { const k = innerHeight - vv.height - vv.offsetTop; document.documentElement.style.setProperty('--kb', (k > 60 ? Math.round(k) : 0) + 'px'); }; vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }      // the on-screen keyboard: the name field and the typing line stay above it
 // How finished the picture is. film: everything. clear: no soft focus, smaller shadows. light: no corner shade, the fire casts no shadow. plain: no lens at all, fewer pixels.
 // A machine that struggles steps down by itself, unless the look was chosen by hand; the choice is kept for next time.
 scene.traverse(o => { if (o.isPointLight && o !== matchLight) o.decay = 2; });      // lamplight falls off as it really does, by the square of the distance: pools of light, and corners that keep their dusk
