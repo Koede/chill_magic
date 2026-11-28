@@ -9,3 +9,8 @@ The small engine under the Study, Elenwë's Room and the Kitchen (`web/study/`, 
 
 Test hook: every page sets `window.__room = { A, S }` (the engine and the room state). `A.useById('crane')` runs an interaction, `A.teleport(x, z, yaw, pitch)` moves the player.
 `?skipintro=1`, `?mode=...`, `?rain=off|drizzle|steady|storm`, `?q=low` (no shadows).
+
+## Render kit and soundscape (28 Nov)
+
+- **Soundscape** (`soundscape.js`, `rooms.js`, `music.js`, `sfx-synth.js`) is on by default over http. Each room sets `soundRoom` (`study`, `elenwe`, `kitchen`), footsteps follow the walk, the rain buttons drive `setWeather`. Falls back to `ambience.js`, then to plain loops (file://).
+- **Render kit** is opt-in: add `?kit=painterly` or `?kit=hero` to a room URL. `cozy-boot.js` then loads three 0.170 through an import map and `cozy-kit-boot.js` shims `window.THREE` so the r128-style engine runs unchanged (texture `encoding` mapped to `colorSpace`, light intensities times pi, point lights times 6). Classic r128 stays the default: in side-by-side stills the kit versions came out darker and lost floor and chimney detail until each room's lights are retuned. See `docs` stills in `/rooms/compare`.
