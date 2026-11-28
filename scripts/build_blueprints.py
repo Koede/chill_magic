@@ -95,8 +95,8 @@ ANNEX = [
      [(-1.4, -.5, -1.3, -.6, "ARMCHAIR"), (-1.4, -.5, .6, 1.3, "ARMCHAIR"), (-1.5, -1.3, -1.4, 1.4, "SHELVES"), (1.2, 1.5, -1.4, 1.4, "SHELVES")]),
     ("Guest loft", "A second small sleeping room through the flat wall (north-east): bed, chest, window seat. For Elenwe or a guest.", -40, (3.75, -3.15), (3.0, 2.6),
      [(-.5, 1.3, -.55, .55, "BED"), (-1.3, -.8, -1.0, -.5, "CHEST"), (-1.3, 1.3, 1.0, 1.25, "WINDOW SEAT")]),
-    ("Bubble den, step down", "A round den bubbling off the bottom-right of the room through a narrow arch (between the blue door and the closet). Three steps down; its floor is 0.4 m lower, so it feels sunk and snug: ring of cushions, a low round table, a lamp.", 63, (2.22, 4.37), (0, 1.3),
-     [(-.35, .35, -.35, .35, "TABLE"), (-1.05, -.65, -.2, .2, "CUSHION"), (.65, 1.05, -.2, .2, "CUSHION"), (-.2, .2, .7, 1.05, "CUSHION"), (-.2, .2, -1.05, -.7, "LAMP")]),
+    ("Bubble den, step down", "A round den bubbling off the bottom-right of the room as a lobe that grows out of the wall, hugging the tower between the blue door and the closet (not a ball on a stalk). A low arch with three steps down; its floor is 0.4 m lower, so it feels sunk and snug: cushions along the curve, a low round table, a lamp.", 62, (2.18, 2.8), (0, (1.0, 1.55, 52)),
+     [(-.35, .35, -.35, .35, "TABLE"), (-.25, .25, -1.05, -.65, "CUSHION"), (-.25, .25, .65, 1.05, "CUSHION"), (.4, .8, -.2, .2, "LAMP")]),
 ]
 
 # Which annexes are secret, and how you find them (spoilers; the door is drawn dashed on the plan)
@@ -116,11 +116,13 @@ def draw_annex(a):
     if not isinstance(via, str): gaps.append((via, math.degrees(math.asin(.45/R))))
     o.append(circ(0, 0, R+WALL, "wall"))
     for k, (t, hh, dd) in ALC.items(): o.append(local(t, rect(R-.02, R+dd, -hh, hh, "floor")))
+    o.append(local(ORIEL[0], rect(R-.02, R+ORIEL[2], -ORIEL[1], ORIEL[1], "floor")))
     if not isinstance(via, str):   # passage from a new wall door to the annex
-        L = math.hypot(cx, cy) - R
-        o.append(local(via, rect(R-.02, R+L, -.45, .45, "floor") + f'<path d="M{R*S:.1f} -22.5 H{(R+L)*S:.1f} M{R*S:.1f} 22.5 H{(R+L)*S:.1f}" class="wallline"/>' + ("".join(f'<line x1="{(R+.35+k*.3)*S:.1f}" y1="-22" x2="{(R+.35+k*.3)*S:.1f}" y2="22" class="ink" stroke-width="1"/>' for k in range(3)) + f'<text class="lbl" x="{(R+.8)*S:.1f}" y="-27" style="font-size:5px">STEP DOWN -0.4 m</text>' if w == 0 else "")))
-    if w == 0:   # round bubble room of radius h, floor stepped down
-        o.append(circ(cx, cy, h, "floor") + circ(cx, cy, h, "annexwall") + circ(cx, cy, h-.35, "gal"))
+        L = (0.45 if w == 0 else math.hypot(cx, cy) - R)
+        o.append(local(via, rect(R-.02, R+L, -.3, .3, "floor") + f'<path d="M{R*S:.1f} -15 H{(R+L)*S:.1f} M{R*S:.1f} 15 H{(R+L)*S:.1f}" class="wallline"/>' + ("".join(f'<line x1="{(R+.35+k*.3)*S:.1f}" y1="-22" x2="{(R+.35+k*.3)*S:.1f}" y2="22" class="ink" stroke-width="1"/>' for k in range(3)) + f'<text class="lbl" x="{(R+.8)*S:.1f}" y="-27" style="font-size:5px">STEP DOWN -0.4 m</text>' if w == 0 else "")))
+    if w == 0:   # lobe: ellipse (radial semi-axis, along-wall semi-axis, rotation) with a stepped-down floor
+        rx_, ry_, rot_ = h
+        o.append(f'<g transform="translate({cx*S:.1f} {cy*S:.1f}) rotate({rot_})"><ellipse rx="{rx_*S:.1f}" ry="{ry_*S:.1f}" class="floor"/><ellipse rx="{rx_*S:.1f}" ry="{ry_*S:.1f}" class="annexwall"/><ellipse rx="{(rx_-.3)*S:.1f}" ry="{(ry_-.3)*S:.1f}" class="gal"/></g>')
     else:
         o.append(rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "floor") + rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "annexwall"))
     o.append(circ(0, 0, R, "floor")); o.append(arcs(R, gaps)); o.append(arcs(R+WALL, gaps))
@@ -128,6 +130,9 @@ def draw_annex(a):
         path = f'M{R*S:.1f} {-hh*S:.1f} H{(R+dd)*S:.1f} V{hh*S:.1f} H{R*S:.1f}'
         if via == k: path = f'M{R*S:.1f} {-hh*S:.1f} H{(R+dd)*S:.1f} M{(R+dd)*S:.1f} {hh*S:.1f} H{R*S:.1f}'   # open end: leads into the annex
         o.append(local(t, f'<path d="{path}" class="wallline"/>'))
+    th_, hw_, d_ = ORIEL      # the Sea Bay: three-sided oriel with its window seat
+    o.append(local(th_, f'<path d="M{R*S:.1f} {-hw_*S:.1f} L{(R+d_)*S:.1f} {-hw_*.6*S:.1f} V{hw_*.6*S:.1f} L{R*S:.1f} {hw_*S:.1f}" class="wallline"/>'))
+    o.append(local(th_, rect(R+.02, R+d_-.02, -hw_*.6, hw_*.6, "furn", "SEA BAY", 5)))
     if isinstance(via, str):   # a door where the alcove meets the annex
         t = ALC[via][0]; end = R + ALC[via][2]
         o.append(local(t, rect(end-.08, end+.08, -.45, .45, "secretdoor" if a[0] in SECRET else "door", "SECRET" if a[0] in SECRET else "DOOR", 4)))
@@ -137,7 +142,8 @@ def draw_annex(a):
         o.append(local(ALC[a_][0], content(k, a_)))
     o.append(circ(0, 0, .95, "rug")); o.append(circ(0, 0, .33, "furn", "TEA"))
     o.append(rect(.6, 1.3, .95, 1.65, "trap", "TRAPDOOR", 5))
-    o.append("".join(rect(cx+x0, cx+x1, cy+y0, cy+y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items))
+    its = "".join(rect(x0, x1, y0, y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items) if w == 0 else "".join(rect(cx+x0, cx+x1, cy+y0, cy+y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items)
+    o.append(f'<g transform="translate({cx*S:.1f} {cy*S:.1f}) rotate({h[2]})">{its}</g>' if w == 0 else its)
     o.append('</g></svg>')
     return "".join(o)
 
