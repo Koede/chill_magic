@@ -47,8 +47,8 @@ for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) { c
   if (HEAD ? (!isHead || (ELENWE && /HAIR_02/.test(n)) || (VITA && /EyeExtra|HAIR_03/.test(n)) || (DROP && DROP.test(n))) : (isHead || /Shoes|Accessory/.test(n))) p.dispose(); }
 for (const mesh of root.listMeshes()) if (!mesh.listPrimitives().length) { for (const n of mesh.listParents()) if (n.propertyType === 'Node') n.dispose(); mesh.dispose(); }
 
-// Wynn's outfit: the sample's sci-fi bodysuit is replaced by a cute puff-sleeve crop top (midriff bare) and cargo shorts, everyday clothes for an adult.
-// Both are copies of her own triangles pushed out a little, so they fit and move with her; the sleeve puffs and the pockets are extra.
+// Wynn's outfit: the sample's sci-fi bodysuit is replaced by a cute puff-sleeve peasant blouse (cropped, midriff bare) and cargo shorts, everyday clothes for an adult.
+// The blouse is built here as a loose garment around her body and skinned to her skeleton; the shorts are a copy of her own triangles pushed out a little.
 if (VITA && !HEAD) {
   const skin = root.listSkins()[0], joints = skin.listJoints(), J = n => joints.findIndex(j => j.getName() === 'J_Bip_' + n), P = n => joints[J(n)].getWorldTranslation();
   for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) if (/CLOTH/.test(p.getMaterial().getName())) p.dispose();
@@ -56,13 +56,64 @@ if (VITA && !HEAD) {
   const pos = body.getAttribute('POSITION'), nor = body.getAttribute('NORMAL'), ji = body.getAttribute('JOINTS_0'), jw = body.getAttribute('WEIGHTS_0'), idx = body.getIndices().getArray();
   const hipY = P('C_Hips')[1], chestY = P('C_Chest')[1], neckY = P('C_Neck')[1], shX = Math.abs(P('L_UpperArm')[0]), legY = P('L_UpperLeg')[1], legX = Math.abs(P('L_UpperLeg')[0]);
   const topHem = chestY - 0.075, waist = hipY + 0.04, shortsEnd = legY - 0.2;
-  // the neckline: straight across the back, a soft scoop at the front (the model faces -z)
-  const hipZ = P('C_Hips')[2], neck = q => neckY - 0.045 - (q[2] < hipZ ? 0.06 * Math.max(0, 1 - (q[0] / 0.085) ** 2) : 0);
   const dom = v => { const a = ji.getElement(v, []), w = jw.getElement(v, []); let b = 0; for (let k = 1; k < 4; k++) if (w[k] > w[b]) b = k; return joints[a[b]].getName(); };
   const p3 = [0, 0, 0];
-  const isTop = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/UpperArm/.test(d)) return Math.abs(p3[0]) < shX + 0.12 - m && p3[1] > topHem + m; if (/Hand|Thumb|Index|Middle|Ring|Little|Head|Leg|Foot|Toe|LowerArm|Neck|Shoulder/.test(d)) return false; return p3[1] > topHem + m && p3[1] < neck(p3) - m; };
   const isShorts = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/Foot|Toe|LowerLeg|Hand|Arm|Head|Neck|Chest/.test(d)) return false; return p3[1] < waist - m && p3[1] > shortsEnd + m; };
   const buf = root.listBuffers()[0], A = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
+  // The blouse: a loose peasant top built as its own garment (not a copy of her skin), so it hangs from the bust, has a clean scoop neckline and a straight hem.
+  // Bodice: for every direction around the torso and every height, how far the body reaches (a table), smoothed, then draped (cloth cannot cut back in under
+  // the bust), plus an ease. Columns run from the hem up to the neckline, which dips at the front and back and rises to the shoulders (the model faces -z).
+  const garment = (name, rgb) => ({ vp: [], tri: [], mat: doc.createMaterial(name).setBaseColorFactor(rgb).setDoubleSided(true) });
+  const bodyP = [], bodyDom = []; for (let v = 0; v < pos.getCount(); v++) { bodyP.push(pos.getElement(v, [])); bodyDom.push(dom(v)); }
+  const torso = v => !/Hand|Thumb|Index|Middle|Ring|Little|LowerArm|Head|Neck|Leg|Foot|Toe/.test(bodyDom[v]) && Math.abs(bodyP[v][0]) < shX + 0.02;
+  const shY = P('L_UpperArm')[1], shTop = shY + 0.04, hem = topHem - 0.015; let zLo = 9, zHi = -9, bustY = chestY, bustZ = 9;
+  for (let v = 0; v < bodyP.length; v++) { const q = bodyP[v]; if (!torso(v)) continue; if (Math.abs(q[1] - chestY) < 0.03) { zLo = Math.min(zLo, q[2]); zHi = Math.max(zHi, q[2]); }
+    if (q[1] > chestY - 0.06 && q[1] < neckY - 0.06 && Math.abs(q[0]) > 0.03 && Math.abs(q[0]) < 0.09 && q[2] < bustZ) { bustZ = q[2]; bustY = q[1]; } }
+  const zc = (zLo + zHi) / 2, NA = 72, DY = 0.008, y0 = hem - 0.05, NY = Math.ceil((shTop + 0.03 - y0) / DY) + 1;
+  let R = Array.from({ length: NY }, () => new Float32Array(NA));
+  for (let v = 0; v < bodyP.length; v++) { if (!torso(v)) continue; const q = bodyP[v], iy = Math.round((q[1] - y0) / DY); if (iy < 0 || iy >= NY) continue;
+    const dx = q[0], dz = -(q[2] - zc), ia = ((Math.round(Math.atan2(dx, dz) / (2 * Math.PI) * NA) % NA) + NA) % NA; R[iy][ia] = Math.max(R[iy][ia], Math.hypot(dx, dz)); }
+  const pass = f => { R = R.map((row, iy) => Float32Array.from(row, (_, ia) => f(iy, ia))); }, at = (iy, ia) => R[Math.max(0, Math.min(NY - 1, iy))][((ia % NA) + NA) % NA];
+  for (let k = 0; k < 6; k++) pass((iy, ia) => at(iy, ia) || Math.max(at(iy, ia - 1), at(iy, ia + 1), at(iy - 1, ia), at(iy + 1, ia)));          // fill gaps
+  pass((iy, ia) => Math.max(at(iy, ia), at(iy, ia - 1), at(iy, ia + 1), at(iy - 1, ia), at(iy + 1, ia)));                                          // cloth rides the high points
+  for (let k = 0; k < 3; k++) pass((iy, ia) => (at(iy, ia) * 2 + at(iy, ia - 1) + at(iy, ia + 1) + at(iy - 1, ia) + at(iy + 1, ia)) / 6);         // smooth
+  for (let iy = NY - 2; iy >= 0; iy--) for (let ia = 0; ia < NA; ia++) { const side = Math.abs(Math.sin(ia / NA * 2 * Math.PI)); if (side < 0.8) R[iy][ia] = Math.max(R[iy][ia], R[iy + 1][ia] - 0.3 * DY); }   // drape, front and back
+  for (let k = 0; k < 2; k++) pass((iy, ia) => (at(iy, ia) * 2 + at(iy, ia - 1) + at(iy, ia + 1)) / 4);
+  const radius = (th, y) => { const fy = Math.max(0, Math.min(NY - 1.001, (y - y0) / DY)), fa = ((th / (2 * Math.PI) * NA) % NA + NA) % NA, iy = fy | 0, ia = fa | 0, ty = fy - iy, ta = fa - ia;
+    return (at(iy, ia) * (1 - ta) + at(iy, ia + 1) * ta) * (1 - ty) + (at(iy + 1, ia) * (1 - ta) + at(iy + 1, ia + 1) * ta) * ty; };
+  const scoop = Math.max(bustY + 0.065, neckY - 0.115), backTop = neckY - 0.05;
+  const neckline = th => { const side = Math.abs(Math.sin(th)), front = Math.cos(th) > 0, lo = front ? scoop : backTop; return lo + (shTop - lo) * Math.pow(side, front ? 2.4 : 2); };
+  const top = garment('Top_CLOTH', [0.5, 0.58, 0.9, 1]), trim = garment('Trim_CLOTH', [0.2, 0.26, 0.58, 1]);
+  // a grid of rings x segments, closed around, added to garment g; rows listed in trimRows go to the trim colour t. out(p) is a rough outward direction, used to face the triangles outward.
+  const face = (g, tris, t, out) => { const [A0, B0, C0] = t.map(k => [g.vp[k * 3], g.vp[k * 3 + 1], g.vp[k * 3 + 2]]), u = B0.map((x, k) => x - A0[k]), w = C0.map((x, k) => x - A0[k]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], o = out(A0); if (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0) t.reverse(); tris.push(...t); };
+  const loft = (g, tr, rings, segs, point, out, trimRows) => { const b = g.vp.length / 3; for (let r = 0; r < rings; r++) for (let i = 0; i < segs; i++) g.vp.push(...point(r, i));
+    for (let r = 0; r < rings - 1; r++) for (let i = 0; i < segs; i++) { const a = b + r * segs + i, c = b + r * segs + (i + 1) % segs, d = a + segs, e = c + segs;
+      for (const t of [[a, c, d], [c, e, d]]) face(g, (trimRows.includes(r) ? tr : g).tri, t, out); } return b; };
+  // skin every garment vertex like the nearest point of her body, so the clothes move with her; smooth normals from the triangles
+  const finish = (g, tr) => { const vp = g.vp, n = vp.length / 3, vj = new Uint16Array(n * 4), vw = new Float32Array(n * 4), vn = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { let best = 0, bd = 1e9; for (let v = 0; v < bodyP.length; v++) { if (/Head|Neck|Hand|Foot|Toe/.test(bodyDom[v])) continue; const q = bodyP[v], dd = (q[0] - vp[k * 3]) ** 2 + (q[1] - vp[k * 3 + 1]) ** 2 + (q[2] - vp[k * 3 + 2]) ** 2; if (dd < bd) { bd = dd; best = v; } }
+      vj.set(ji.getElement(best, []), k * 4); vw.set(jw.getElement(best, []), k * 4); }
+    for (const x of [g, tr]) for (let t = 0; t < x.tri.length; t += 3) { const [a, b2, c] = [x.tri[t], x.tri[t + 1], x.tri[t + 2]], U = [0, 1, 2].map(k => vp[b2 * 3 + k] - vp[a * 3 + k]), W = [0, 1, 2].map(k => vp[c * 3 + k] - vp[a * 3 + k]);
+      const N = [U[1] * W[2] - U[2] * W[1], U[2] * W[0] - U[0] * W[2], U[0] * W[1] - U[1] * W[0]]; for (const k of [a, b2, c]) for (let m = 0; m < 3; m++) vn[k * 3 + m] += N[m]; }
+    for (let k = 0; k < n; k++) { const l = Math.hypot(vn[k * 3], vn[k * 3 + 1], vn[k * 3 + 2]) || 1; for (let m = 0; m < 3; m++) vn[k * 3 + m] /= l; }
+    const aP = A('VEC3', new Float32Array(vp)), aN = A('VEC3', vn), aJ = A('VEC4', vj), aW = A('VEC4', vw);
+    for (const x of [g, tr]) mesh.addPrimitive(doc.createPrimitive().setMaterial(x.mat).setIndices(A('SCALAR', new Uint32Array(x.tri))).setAttribute('POSITION', aP).setAttribute('NORMAL', aN).setAttribute('JOINTS_0', aJ).setAttribute('WEIGHTS_0', aW)); };
+  const ROWS = 16, SEG = 64, EASE = 0.016;
+  loft(top, trim, ROWS, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, t = r / (ROWS - 1), y = hem + t * (neckline(th) - hem), rad = radius(th, y) + EASE + (r === 0 ? 0.004 : 0); return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; },
+    q => [q[0], 0, q[2] - zc], [0, ROWS - 2]);
+  // puff sleeves: a balloon around each upper arm, closed into a cap at the shoulder, gathered above the elbow, with a little ruffle cuff
+  const prof = [[0, 0.03], [0.08, 0.06], [0.28, 0.088], [0.5, 0.1], [0.72, 0.09], [0.88, 0.056], [0.94, 0.053], [1, 0.06]];
+  const profR = s => { let k = 0; while (k < prof.length - 2 && s > prof[k + 1][0]) k++; const [s0, r0] = prof[k], [s1, r1] = prof[k + 1], u = Math.max(0, Math.min(1, (s - s0) / (s1 - s0))), e = u * u * (3 - 2 * u); return r0 + (r1 - r0) * e; };
+  for (const sd of ['L', 'R']) { const S = P(sd + '_UpperArm'), E2 = P(sd + '_LowerArm'), d = E2.map((x, k) => x - S[k]), len = Math.hypot(...d), u = d.map(x => x / len), a0 = -0.012, a1 = Math.min(0.15, len * 0.66);
+    const w = [0, 0, 1], v2 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], RG = 15, SG = 24;
+    loft(top, trim, RG, SG, (r, i) => { const s = r / (RG - 1), a = a0 + s * (a1 - a0), ph = i / SG * 2 * Math.PI, rr = profR(s), c = S.map((x, k) => x + u[k] * a); return c.map((x, k) => x + (v2[k] * Math.cos(ph) + w[k] * Math.sin(ph)) * rr); },
+      q => { const t = (q[0] - S[0]) * u[0] + (q[1] - S[1]) * u[1] + (q[2] - S[2]) * u[2]; return q.map((x, k) => x - (S[k] + u[k] * t)); }, [RG - 2]); }
+  finish(top, trim);
+  // skin that is well inside the blouse (used below, to remove it)
+  const isTop = (v, m = 0) => { const q = bodyP[v], d = bodyDom[v]; if (/UpperArm/.test(d)) return Math.abs(q[0]) > shX - 0.01 && Math.abs(q[0]) < shX + 0.15 * 0.66 - m;
+    if (!torso(v)) return false; return q[1] > hem + m && q[1] < neckline(Math.atan2(q[0], -(q[2] - zc))) - m - 0.01; };
+  // cargo shorts, with a patch pocket on the outside of each thigh
   const part = (test, off, matName, rgb, extra, snap) => {
     const keepV = new Map(), vp = [], vn = [], vj = [], vw = [], tri = [];
     const gv = v => { if (keepV.has(v)) return keepV.get(v); const n = vp.length / 3, q = pos.getElement(v, []), nn = nor.getElement(v, []), o = off(v, q); if (snap) snap(q, v);
@@ -72,10 +123,6 @@ if (VITA && !HEAD) {
     mesh.addPrimitive(doc.createPrimitive().setMaterial(doc.createMaterial(matName).setBaseColorFactor(rgb).setDoubleSided(true)).setIndices(A('SCALAR', new Uint32Array(tri)))
       .setAttribute('POSITION', A('VEC3', new Float32Array(vp))).setAttribute('NORMAL', A('VEC3', new Float32Array(vn))).setAttribute('JOINTS_0', A('VEC4', new Uint16Array(vj))).setAttribute('WEIGHTS_0', A('VEC4', new Float32Array(vw))));
   };
-  // top: a small offset on the body, a fat one on the upper arms so the sleeves puff
-  // (edge vertices are pulled onto the hem line, so the hem is straight, not a saw-edge of triangles)
-  part(isTop, (v) => /UpperArm/.test(dom(v)) ? 0.032 : 0.011, 'Top_CLOTH', [0.36, 0.46, 0.8, 1], null, (q, v) => { if (/Arm/.test(dom(v))) { if (Math.abs(q[0]) > shX + 0.085) q[0] = Math.sign(q[0]) * (shX + 0.12); return; } if (q[1] < topHem + 0.03) q[1] = topHem; else if (q[1] > neck(q) - 0.028) q[1] = neck(q); });
-  // cargo shorts, with a patch pocket on the outside of each thigh
   const box = (vp, vn, vj, vw, tri, cx, cy, cz, sx, sy, sz, joint) => { const b = vp.length / 3;
     for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) { vp.push(cx + dx * sx, cy + dy * sy, cz + dz * sz); const l = Math.hypot(dx, dy, dz); vn.push(dx / l, dy / l, dz / l); vj.push(joint, 0, 0, 0); vw.push(1, 0, 0, 0); }
     for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) tri.push(b + f[0], b + f[1], b + f[2], b + f[0], b + f[2], b + f[3]); };

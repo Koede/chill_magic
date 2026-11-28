@@ -12,5 +12,5 @@ in their file metadata.
 What was changed, by `web/bedroom/tools/build-bedfolk.mjs` (same steps as the bedroom figures: split into head and body, plain lit
 materials, reduced textures, about two dozen expressions kept, lips painted on):
 
-- Wynn (Vita): the cheek circuit markings and the bodysuit painted on her skin are painted out, the horn-like ear pieces and the extra eye overlay are removed, and the slit-pupil blue and green eyes are replaced by round hazel ones. Her clothes are new meshes cut from her own body: a blue puff-sleeve crop top with a soft scoop neckline and cargo shorts (midriff bare).
+- Wynn (Vita): the cheek circuit markings and the bodysuit painted on her skin are painted out, the horn-like ear pieces and the extra eye overlay are removed, and the slit-pupil blue and green eyes are replaced by round hazel ones. Her clothes are new meshes: a blue puff-sleeve peasant blouse (cropped, soft scoop neckline, darker trim) built as a loose garment around her, and cargo shorts cut from her own body mesh (midriff bare).
 - Mother Hesketh (Darkness Shibu): the hair and brows are recoloured silver-grey and the eyes brown.
