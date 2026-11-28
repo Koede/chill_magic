@@ -48,4 +48,4 @@ Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics,
 ## Tallies
 - FOUND in full (realistic, Poly Haven): 5 items (pillows, four-poster bed, bed frame, bucket, laundry basket).
 - PARTIAL stand-ins (Poly Haven): 8 items.
-- NOT FOUND (still to model): quilt (folded), quilt (draped), blanket roll, swing seat, ceramic basin and ewer, hand mirror, soap dish, hairbrush and comb, perfume bottles (potion stand-ins used), ewer (vase stand-in used), copper tub (pot and bath stand-ins used), copper tub (plain bath stands in), runner (Carpet_2 stands in), and tapestry rod.
+- NOT FOUND (realistic, still to model): 22 items in the NOT FOUND list above, including rugs, runner, curtains, tapestry and banner, which have no realistic free model in the sources checked.
