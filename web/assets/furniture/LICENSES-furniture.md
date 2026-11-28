@@ -1,8 +1,6 @@
 # Furniture licences and attribution
 
-Models in this folder come from two CC0 sources: Poly Haven (the first 22 rows) and OpenGameArt (the last 4). OpenGameArt models were taken from the zuujis-cc0 mirror, which says the 3D entries are CC0, and their SHA-256 values were checked against its MANIFEST.tsv. The OpenGameArt pages themselves are not opened here, so the artist credits are not recorded.
-
-Poly Haven models pulled from the zuujis-cc0 GitHub mirror (CC0 copy). Each file was checked against the mirror's MANIFEST.tsv SHA-256 before use (`scripts/furniture-pack/fetch.py`), then converted to GLB and resized by `scripts/furniture-pack/build.mjs`.
+All models in this folder are Poly Haven assets (realistic PBR scans and models). pulled from the zuujis-cc0 GitHub mirror (CC0 copy). Each file was checked against the mirror's MANIFEST.tsv SHA-256 before use (`scripts/furniture-pack/fetch.py`), then converted to GLB and resized by `scripts/furniture-pack/build.mjs`.
 
 **Licence:** CC0 1.0 Universal (public domain). Mirror READMEs (LICENSE is CC0 1.0): https://github.com/zuujis-cc0/polyhaven-models-furniture, polyhaven-models-decor-and-art (chinese_screen_panels), polyhaven-models-containers-and-storage (treasure_chest). Credit is not required; it is recorded here anyway.
 
@@ -32,7 +30,3 @@ polyhaven.com itself could not be opened from the cloud environment (blocked), s
 | `dressing-screen/chinese_screen_panels.glb` | https://polyhaven.com/a/chinese_screen_panels | CC0-1.0 | Kirill Sannikov | 1.294 x 1.603 x 0.377 | 784 |
 | `tea-table/chinese_tea_table.glb` | https://polyhaven.com/a/chinese_tea_table | CC0-1.0 | Kirill Sannikov | 0.841 x 0.499 x 0.836 | 2508 |
 | `bookcase/wooden_bookshelf_worn.glb` | https://polyhaven.com/a/wooden_bookshelf_worn | CC0-1.0 | Ulan Cabanilla | 1.374 x 2.063 x 0.581 | 10106 |
-| `chest/evil-lost-ark-chest.glb` | https://opengameart.org/content/evil-lost-ark-chest | CC0-1.0 (per mirror README) | see OpenGameArt page | 0.995 x 0.461 x 0.654 | 9104 |
-| `bench/medieval-chair-01.glb` | https://opengameart.org/content/medieval-chair-pbr | CC0-1.0 (per mirror README) | see OpenGameArt page | 0.491 x 0.843 x 1.281 | 1240 |
-| `bookcase/old-bookshelf.glb` | https://opengameart.org/content/old-bookshelf-with-books | CC0-1.0 (per mirror README) | see OpenGameArt page | 2.007 x 1.999 x 0.735 | 412 |
-| `stool/wooden-stool.glb` | https://opengameart.org/content/wooden-stool | CC0-1.0 (per mirror README) | see OpenGameArt page | 0.35 x 0.48 x 0.35 | 84 |
