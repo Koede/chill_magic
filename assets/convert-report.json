@@ -1,0 +1,145 @@
+[
+ {
+  "id": "potion_flask_01",
+  "size_m": [
+   0.668,
+   0.963,
+   0.668
+  ],
+  "tris": 1470,
+  "bytes": 29592,
+  "ok": true
+ },
+ {
+  "id": "potion_flask_02",
+  "size_m": [
+   0.708,
+   1.234,
+   0.708
+  ],
+  "tris": 2142,
+  "bytes": 41312,
+  "ok": true
+ },
+ {
+  "id": "potion_flask_03",
+  "size_m": [
+   0.477,
+   1.069,
+   0.477
+  ],
+  "tris": 372,
+  "bytes": 18808,
+  "ok": true
+ },
+ {
+  "id": "scroll_parchment",
+  "size_m": [
+   1.478,
+   0.238,
+   0.251
+  ],
+  "tris": 956,
+  "bytes": 53664,
+  "ok": true
+ },
+ {
+  "id": "book_open_fantasy",
+  "size_m": [
+   1.194,
+   0.166,
+   1.372
+  ],
+  "tris": 888,
+  "bytes": 36408,
+  "ok": true
+ },
+ {
+  "id": "cauldron_iron",
+  "size_m": [
+   0.361,
+   0.252,
+   0.299
+  ],
+  "tris": 1238,
+  "bytes": 45564,
+  "ok": true
+ },
+ {
+  "id": "torch_wall_iron",
+  "size_m": [
+   1.098,
+   2.078,
+   0.47
+  ],
+  "tris": 562,
+  "bytes": 34080,
+  "ok": true
+ },
+ {
+  "id": "torch_standing",
+  "size_m": [
+   0.278,
+   1.151,
+   0.438
+  ],
+  "tris": 386,
+  "bytes": 22824,
+  "ok": true
+ },
+ {
+  "id": "banner_wall",
+  "size_m": [
+   1.64,
+   2.847,
+   0.593
+  ],
+  "tris": 440,
+  "bytes": 25808,
+  "ok": true
+ },
+ {
+  "id": "chest_iron_bound",
+  "size_m": [
+   0.95,
+   0.819,
+   0.824
+  ],
+  "tris": 1728,
+  "bytes": 95832,
+  "ok": true
+ },
+ {
+  "id": "barrel_oak",
+  "size_m": [
+   0.158,
+   0.204,
+   0.157
+  ],
+  "tris": 1312,
+  "bytes": 51468,
+  "ok": true
+ },
+ {
+  "id": "iron_pot",
+  "size_m": [
+   1.723,
+   1.04,
+   2.031
+  ],
+  "tris": 326,
+  "bytes": 19416,
+  "ok": true
+ },
+ {
+  "id": "iron_pan",
+  "size_m": [
+   1.723,
+   0.342,
+   2.825
+  ],
+  "tris": 246,
+  "bytes": 15856,
+  "ok": true
+ }
+]
