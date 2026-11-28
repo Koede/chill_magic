@@ -55,9 +55,9 @@ Wing.boot({
     for (let i = 0; i <= 5; i++) E.box(0.16, 0.2, D + 1.0, beamM, i * W / 5, H - 0.1, (D + 1.0) / 2); for (let j = 0; j <= 4; j++) E.box(W, 0.2, 0.16, beamM, W / 2, H - 0.1, j * (D + 1.0) / 4);
     // doors
     const dW = E.group(-0.2, 0, 2.5); const doorW = E.box(0.08, 2.3, 0.96, E.mat('rough_pine_door', { size: 1.2, c: 0x5a4028 }), 0, 1.15, 0, dW); E.box(0.1, 0.05, 0.1, brass, 0.06, 1.05, 0.35, dW);
-    E.stuckDoor(doorW, 'try the gallery door', 'The gallery door is stuck. The corridor beyond is not built yet.');
+    E.use1(doorW, 'go out to the gallery stair', () => { E.sfx('foley/door_creak_open', { volume: 0.4 }); E.go('../entrance-hall/index.html?from=headmaster', 'The gallery door sticks in the damp. Try again in a moment.'); }, { range: 2.4 });
     const dE = E.group(W + 0.2, 0, 1.05); const doorE = E.box(0.08, 2.2, 0.86, E.mat('rough_pine_door', { size: 1.2, c: 0x5a4028 }), 0, 1.1, 0, dE); E.box(0.1, 0.05, 0.1, brass, -0.06, 1.0, -0.3, dE);
-    E.stuckDoor(doorE, 'try the stair door', 'The door to the Star Tower stair is stuck. The tower is not built yet.');
+    E.use1(doorE, 'climb the Star Tower stair', () => { E.sfx('foley/door_creak_open', { volume: 0.4 }); E.go('../observatory/index.html?from=headmaster', 'The stair door sticks in the damp. Try again in a moment.'); }, { range: 2.4 });
 
     // ---------- the world beyond the bay: courtyards, cloister roofs, cliff and sea
     const outside = E.group(0, 0, 0);

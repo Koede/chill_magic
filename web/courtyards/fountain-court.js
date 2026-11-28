@@ -424,7 +424,7 @@ W.addInteract({ pos: new T.Vector3(7, 1.2, .8), radius: 2.6, cone: .0, enabled: 
   use: () => { W.discover('wynn', 'Wynn takes the air', 'On foggy nights the old archivist drifts up out of the wall to take the air. He asked after the weather two hundred years ago and has not got over it. The door behind him is the back way to the Dungeon Archive.'); W.say('"Good evening, my dear. Do mind the damp."', 'Wynn tips his spectacles to you. A cold stair breathes behind him; the archive below is not ready for visitors yet.', 7200); } });
 
 // ------------------------------------------------------------------ the heron, the hall door, coins and sea glass
-W.addInteract({ pos: new T.Vector3(.5, 1.3, 7), radius: 1.9, cone: .4, label: 'Try the hall door', use: () => W.say('The door to the Entrance Hall is stuck.', 'Damp has swollen it shut. The hall will have to wait.') });
+W.addInteract({ pos: new T.Vector3(.5, 1.3, 7), radius: 1.9, cone: .4, label: 'Try the hall door', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../entrance-hall/index.html?from=fountain', 'The door to the Entrance Hall is stuck. Damp has swollen it shut.') : W.say('The door to the Entrance Hall is stuck.', 'Damp has swollen it shut. The hall will have to wait.') });
 // Coins
 const coinKey = 'wrenhaven.fountain.tossed'; let pending = 0; try { pending = +localStorage.getItem(coinKey) || 0; } catch (e) {}
 const glassPieces = []; W.glassPieces = glassPieces;

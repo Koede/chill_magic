@@ -256,7 +256,7 @@ const sun = new T.DirectionalLight(0xfff0d0, .8); sun.position.set(-8, 7, 3.4); 
 if (!A.touch && QS.get('q') !== 'low') { sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const c = sun.shadow.camera; c.left = -6; c.right = 6; c.top = 6; c.bottom = -6; c.near = 2; c.far = 24; sun.shadow.bias = -.0004; }
 const tgt = { dir: 0, hemi: 0, exp: 1, fire: 0, range: 0, lamp: 0, cand: 0 }; tgt.fog = new T.Color();
 function setTargets() { const rain = A.rainAmt[A.rain], night = S.mode === 'night', dim = 1 - rain * .4;
-  if (!night) { Object.assign(tgt, { dir: .9 * dim, hemi: .6 * dim + .1, exp: 1.0, fire: .8, range: 1.0, lamp: 0, cand: 0 }); sun.color.setHex(0xfff0d0); hemi.color.setHex(0xcfd8e0); tgt.fog.setHex(0x2a2622); }
+  if (!night) { Object.assign(tgt, { dir: .95 * dim, hemi: .38 * dim + .06, exp: .93, fire: 1.0, range: 1.0, lamp: 0, cand: 0 }); sun.color.setHex(0xfff0d0); hemi.color.setHex(0xcfd8e0); tgt.fog.setHex(0x2a2622); }
   else { Object.assign(tgt, { dir: .12, hemi: .1, exp: 1.05, fire: .4, range: .25, lamp: 1, cand: 1 }); sun.color.setHex(0x6f86b0); hemi.color.setHex(0x30384a); tgt.fog.setHex(0x120e0c); } }
 function paintView(t) { const night = S.mode === 'night', rain = A.rainAmt[A.rain], w = 1024, h = 640, g = vgc, hz = h * .62;
   let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, night ? '#0e1522' : '#b8c8d4'); gr.addColorStop(1, night ? '#1e2a30' : '#d8e0d8'); g.fillStyle = gr; g.fillRect(0, 0, w, hz);

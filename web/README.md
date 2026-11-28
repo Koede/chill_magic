@@ -26,3 +26,22 @@ Arriving with `?from=attic` or `?from=balcony` puts you in front of that exit in
 4. In the new room, read `?from=` and place the player at the matching door, facing into the room, and give them a door back.
 5. Add a row to the table above, and a row to the README's "What's in this repo".
 6. Test on desktop (WASD plus mouse) and phone (drag left to walk, right to look). No console errors, every door goes somewhere.
+
+## Rooms added since (all reachable from the hub map)
+
+| From | Way out | To |
+| --- | --- | --- |
+| Entrance Hall | east arch (cloister) | Fountain Court |
+| Entrance Hall | upstairs gallery door | Headmaster's Office |
+| Fountain Court | hall door | Entrance Hall |
+| Tree Court | west wing door | Herbology |
+| Headmaster | west door / east door | Entrance Hall / Observatory |
+| Observatory | oak door | Headmaster |
+| Herbology | corridor door | Entrance Hall |
+| Charms | gallery door | Library |
+| Baths | corridor door | Herbology |
+| Baths | steam handprint, then the crawlway | Greenhouse |
+| Greenhouse | storm-flower crawlway | Baths |
+| Potion Lab | corridor door | Herbology |
+
+Every room page also loads `shared/polish.js`: a Map pill back to the hub, a soft vignette on the older rooms, bigger touch targets for the bottom controls, and small captions built from the writing packs (signs on arrival, weather thoughts, residents heard through a wall). `?quiet=1` turns the captions off and `?nopolish=1` turns the layer off. Doors that do not yet have an arrival spot put you at the room's normal start.

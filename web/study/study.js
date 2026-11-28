@@ -366,7 +366,7 @@ A.glass(2.5, 1.75, D + .06, 1.56, 2.7, Math.PI, scene).userData.noPick = true;
 // window frame: mullions and a transom, brass catches
 const fr = A.mat('dark_wood', { tile: .5, color: 0x6a4a36 });
 A.box(.05, 2.7, .06, fr, 2.5, 1.85, D - .0); A.box(1.56, .05, .06, fr, 2.5, 1.55, D - .0); A.box(1.56, .05, .06, fr, 2.5, 2.3, D); A.box(1.62, .06, .24, A.mat('stone_wall', { tile: .8, color: 0xb0a8a0 }), 2.5, .5, D - .02);
-const look = { sky: new T.Color(0x9aa7b3), sea: new T.Color(0x56707e), dir: .9, hemi: .85, fire: .45, lamp: .7, exp: 1.05, fog: new T.Color(0x2a2622) };
+const look = { sky: new T.Color(0x9aa7b3), sea: new T.Color(0x56707e), dir: .9, hemi: .5, fire: .6, lamp: .55, exp: .95, fog: new T.Color(0x2a2622) };
 const target = { sky: new T.Color(), sea: new T.Color(), dir: 0, hemi: 0, fire: 0, lamp: 0, exp: 1, fog: new T.Color() };
 const hemi = new T.HemisphereLight(0xaab8c8, 0x4a3322, .8); scene.add(hemi);
 const sun = new T.DirectionalLight(0xdfe8f2, .8); sun.position.set(2.5, 6, 11); sun.target.position.set(2.5, 0, 2.5); scene.add(sun, sun.target);
@@ -374,7 +374,7 @@ if (!A.touch && new URLSearchParams(location.search).get('q') !== 'low') { sun.c
 function setTargets() {
   const rain = A.rainAmt[A.rain], night = S.mode === 'fire';
   const dim = 1 - rain * .35;
-  if (!night) { target.sky.setHex(rain > .6 ? 0x8d9aa5 : 0xb6c6d2); target.sea.setHex(0x56707e); target.dir = .6 * dim; target.hemi = .45 * dim + .05; target.fire = .35; target.lamp = .35; target.exp = .95; sun.color.setHex(0xdfe8f2); }
+  if (!night) { target.sky.setHex(rain > .6 ? 0x8d9aa5 : 0xb6c6d2); target.sea.setHex(0x56707e); target.dir = .72 * dim; target.hemi = .3 * dim + .04; target.fire = .6; target.lamp = .55; target.exp = .92; sun.color.setHex(0xdfe8f2); }
   else { target.sky.setHex(rain > .6 ? 0x1c2230 : 0x28344f); target.sea.setHex(0x1a2a3a); target.dir = .18 * dim; target.hemi = .1; target.fire = 1.5; target.lamp = 1.0; target.exp = 1.05; sun.color.setHex(0x6f86b0); }
   hemi.color.copy(target.sky); target.fog.setHex(night ? 0x15110e : 0x2a2622);
 }

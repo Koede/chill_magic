@@ -55,7 +55,7 @@ Wing.boot({
     // door (south wall) in a plank leaf
     const doorG = E.group(7.6, 0, D + 0.2); const doorLeaf = E.box(1.1, 2.4, 0.08, E.mat('rough_pine_door', { size: 1.2, c: 0x5a4028 }), 0, 1.2, 0, doorG);
     E.box(0.1, 0.05, 0.1, brass, 0.4, 1.05, -0.06, doorG);
-    E.stuckDoor(doorLeaf, 'try the corridor door', 'The door to the west wing corridor is stuck. The rest of the ground floor is not built yet.');
+    E.use1(doorLeaf, 'go out to the west wing corridor', () => { E.sfx('foley/door_creak_open', { volume: 0.4 }); E.go('../entrance-hall/index.html?from=herbology', 'The corridor door sticks. Try again in a moment.'); }, { range: 2.4 });
 
     // ---------- windows: glass, mullions and the garden
     const outside = E.group(0, 0, 0);

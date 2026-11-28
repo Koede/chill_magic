@@ -105,7 +105,7 @@ P.ivy(scene, 3.0, 11, 'N', 5, .2, 6.2, 340); P.ivy(scene, 14, 11, 'N', 6, .2, 6.
   box(.1, 2.4, 1.6, oak, .12, 1.2, 0, gate, 1.2); const lun2 = new T.Mesh(new T.CircleBufferGeometry(.8, 20, 0, Math.PI), oak); lun2.rotation.y = Math.PI / 2; lun2.position.set(.18, 2.4, 0); gate.add(lun2);
   P.lantern(W, scene, 8.55 + 1.3, 2.4, 10.85, { power: 36, light: true }); P.lantern(W, scene, .75, 2.4, 4.5 + 1.3, { power: 36, light: true });
 }
-W.addInteract({ pos: new T.Vector3(8.55, 1.3, 10.9), radius: 2.0, cone: .4, label: 'Try the west wing door', use: () => W.say('The west wing door is stuck.', 'The corridor beyond is still being laid out.') });
+W.addInteract({ pos: new T.Vector3(8.55, 1.3, 10.9), radius: 2.0, cone: .4, label: 'Try the west wing door', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../herbology/index.html?from=tree-court', 'The west wing door is stuck. The corridor beyond is still being laid out.') : W.say('The west wing door is stuck.', 'The corridor beyond is still being laid out.') });
 W.addInteract({ pos: new T.Vector3(.3, 1.3, 4.5), radius: 1.9, cone: .4, label: 'Try the garden gate', use: () => W.say('The garden gate is stuck.', 'Roots have grown through the hinges. The garden has other ideas for now.') });
 
 // ------------------------------------------------------------------ the ancient maple

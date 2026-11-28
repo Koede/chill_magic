@@ -77,7 +77,7 @@ K.start({
       const ring = new T.Mesh(new T.TorusGeometry(.065, .01, 6, 16), brassM); ring.position.set(.8, .95, .085); hinge.add(ring); const plate = new T.Mesh(new T.CylinderGeometry(.04, .04, .015, 12), brassM); plate.rotation.x = Math.PI / 2; plate.position.set(.8, .95, .08); hinge.add(plate);
       [.2, .85, 1.5].forEach(y => { const hg = new T.Mesh(new T.CylinderGeometry(.018, .018, .1, 6), iron); hg.position.set(-.005, y, .035); hinge.add(hg); });
       hinge.rotation.y = 1.08; ctx.obsDoor = hinge;
-      scene.add(g); ctx.interact(g, { label: 'Oak door to the spiral stair down', range: 3.6, fn: c => { c.stuck('The old oak door swings on its hinges, but the spiral stair beyond is dark and its floors are not built yet. The way is stuck.'); c.anim(.6, k => { hinge.rotation.y = 1.08 - Math.sin(k * Math.PI) * .12; }); } });
+      scene.add(g); ctx.interact(g, { label: 'Oak door: down the spiral stair', range: 3.6, fn: c => { c.sfx('foley/door_creak_open', { volume: .3 }); c.anim(.6, k => { hinge.rotation.y = 1.08 - Math.sin(k * Math.PI) * .12; }); c.go('../headmaster/index.html?from=observatory'); } });
       ctx.collide(...polar(270, R - .3), .1); }
 
     // ---------- the dome: a copper shell on a rail, with a slot, turning as a whole ----------
