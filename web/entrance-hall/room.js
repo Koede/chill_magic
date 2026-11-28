@@ -10,7 +10,6 @@ function build() {
 const R = H.room, Q = H.Q;
 const WH = 5.8, GY = 3.4, TH = .6;     // wall height, gallery floor height, wall thickness
 const S = H.S;
-H.audioLoops = ['rainWin', 'roof', 'surf'];
 
 // ---------------------------------------------------------------- materials
 const M = {
@@ -383,7 +382,7 @@ function openGuestBook() {
 H.setSun(new T.Vector3(-.55, .36, 1), 5, 4, 8.5, 2);
 const lanLightBase = lanFlame.light;
 H.cfg = null;
-let idle = 3 + Math.random() * 4, yawnT = 0;
+let idle = 3 + Math.random() * 4, yawnT = 0, shafts = [];
 function frame(dt, t) {
   // door
   doorOpen = H.ease(doorOpen, doorTarget, 2.2, dt); const ang = H.smooth(doorOpen) * 1.75;
@@ -408,6 +407,7 @@ function frame(dt, t) {
   // time-of-day dependent: library glow, candles
   archLight.intensity = 1.6;
   const c = H.cur; const bright = c.light;
+  const sh = H.clamp(c.sun / 4, 0, 1) * (H.S.tod === 'night' ? 0 : 1); shafts.forEach(m => { m.visible = sh > .05; m.material.uniforms.intensity.value = .22 * sh * (1 - S.rain * .12); });
   H.dim = 1;   // lamps keep their strength in the day; the room just reads brighter
 }
 function where() { const p = H.player; return p.y > 2 ? 'the gallery' : (Math.hypot(p.x - 5, p.z - 4) < 1.3 ? 'on the compass rose' : p.z > 8 ? 'the sea terrace' : 'the Entrance Hall'); }
@@ -436,7 +436,9 @@ function floorY(x, z) {
 H.run({
   spawn: { x: 5, z: 6.6, yaw: 0, pitch: .02 }, walkable, floorY, frame, where, things,
   journalIntro: '<p>Entrance Hall.</p>',
-  audioFrame(A, dt) { const open = doorOpen; A.set('surf', .05 + open * .5); A.set('rainWin', (.12 + .05 * S.rain) * (1 - open * .3) + open * .12); },
+  room: 'entrance', probeAt: [5, 2.4, 4.2],
+  audioFrame(A, dt) { A.window(Math.max(.3, 8 - H.player.z)); },
+  onKit(kit) { shafts = [[1.8, [4.6, .1, 3.2]], [8.2, [9.4, .2, 3.6]]].map(([wx, to]) => kit.addShaft({ from: new T.Vector3(wx, 2.7, 8.2), to: new T.Vector3(...to), size: [1.1, 2.4], intensity: 0 })); shafts.forEach(m => { m.visible = false; }); kit.addDust({ box: new T.Box3(new T.Vector3(.5, .2, .5), new T.Vector3(9.5, 4.5, 7.5)), count: 260, axis: { from: new T.Vector3(1.8, 2.7, 8.2), to: new T.Vector3(4.6, .1, 3.2), radius: 1.4 } }); },
   onBegin() { H.note('The doors are barred, the lantern is lit, and rain is on all the windows.', 4800); }
 });
 }
