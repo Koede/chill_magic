@@ -2323,6 +2323,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 34 | Lamplight falls off by the square of distance; daylight through glass glares less than a flame in the dark | Light that behaves as it really does is most of what reads as real | Claude |
 | 35 | The two figures stay stylised sample models under the realistic light | Photoreal people need new, licensed models; not something to swap in overnight | Claude |
 | 36 | The bedroom uses the shared sound kit for the room's own air, echo and small sounds by the hour, and leaves the kit's soundtrack off | The room has its own music box and the companions hum; two kinds of music at once would fight | Claude |
+| 37 | The bedroom is dressed as a room three people live in: pictures, a clock on the visitor's own time, coats and boots by the trapdoor, each companion's things on her own side, odds and ends on the gallery. Clutter keeps to walls, sills, shelves, corners and the gallery; the walking floor stays clear | A 1.9 m round room has no floor to spare, and the figures must still be able to walk it | Claude |
 
 ### Open questions for the creator
 
