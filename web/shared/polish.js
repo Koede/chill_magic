@@ -80,6 +80,11 @@
   setInterval(saveWorld, 4000); addEventListener('pagehide', saveWorld); addEventListener('beforeunload', saveWorld);
 
   /* ---------------- remember where the player was ---------------- */
+  try {
+    var vis = JSON.parse(localStorage.getItem('wrenhaven.visited') || '{}') || {};
+    vis[id] = { n: ((vis[id] && vis[id].n) || 0) + 1, t: Date.now(), name: R.name };
+    localStorage.setItem('wrenhaven.visited', JSON.stringify(vis));
+  } catch (e) {}
   try { localStorage.setItem('wrenhaven.lastRoom', JSON.stringify({ id: id, hub: R.hub, name: R.name, t: Date.now() })); } catch (e) {}
 
   /* ---------------- styles ---------------- */
@@ -117,7 +122,16 @@
     sayEl = document.createElement('div'); sayEl.id = 'wh-say'; sayEl.setAttribute('role', 'status'); sayEl.setAttribute('aria-live', 'polite'); document.body.appendChild(sayEl);
   });
 
-  function say(text, who, hold) {
+  function logNote(text, who) {
+    if (!who && !text) return;
+    try {
+      var l = JSON.parse(localStorage.getItem('wrenhaven.notes') || '[]') || [];
+      if (l.some(function (x) { return x.text === text; })) return;
+      l.unshift({ text: text, who: who || '', room: id, t: Date.now() }); localStorage.setItem('wrenhaven.notes', JSON.stringify(l.slice(0, 80)));
+    } catch (e) {}
+  }
+  function say(text, who, hold, nolog) {
+    if (!nolog && who) logNote(text, who);
     if (!sayEl || Q.has('quiet')) return;
     clearTimeout(sayTimer);
     sayEl.innerHTML = '';
@@ -142,11 +156,36 @@
     }, 650);
   }
 
+
+  /* ---------------- matching doors (position only; the room's own spawn sets the rest) ---------------- */
+  var ARRIVE = {
+    'entrance-hall': { library: [5, 1.7, Math.PI], dining: [1.7, 3.9, -Math.PI / 2], hall: [1.7, 3.9, -Math.PI / 2], fountain: [8.3, 5.5, Math.PI / 2] },
+    'dining-hall': { kitchen: [1.6, 3.0, -Math.PI / 2], hall: [14.4, 4.0, Math.PI / 2] },
+    'kitchen': { dining: [7.6, 3.0, Math.PI / 2], cellar: [1.75, 4.4, 0] }
+  };
+  function applyArrival() {
+    var f = Q.get('from'), t = ARRIVE[id] && ARRIVE[id][f]; if (!t || Q.has('at')) return;
+    var Hh = window.Halls, Rm = window.__room;
+    if (Hh && Hh.player) { Hh.player.x = t[0]; Hh.player.z = t[1]; if (Hh.setLook) Hh.setLook(t[2], 0); }
+    else if (Rm && Rm.A && Rm.A.teleport) Rm.A.teleport(t[0], t[1], t[2], 0);
+  }
+  addEventListener('keydown', function once() { removeEventListener('keydown', once, true); setTimeout(applyArrival, 700); }, true);
+  addEventListener('pointerdown', function once() { removeEventListener('pointerdown', once, true); setTimeout(applyArrival, 700); }, true);
+
   /* ---------------- browser Back: never come back to a black screen ---------------- */
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 
+  /* the journal, residents and companions live in castle.js */
+  window.Wrenhaven = window.Wrenhaven || {};
+  window.Wrenhaven.polish = { say: say, room: id, go: go, R: R, dataBase: dataBase, base: base, Q: Q };
+
+  function loadCastle() {
+    var sc = document.createElement('script'); sc.src = base + 'shared/castle.js'; sc.defer = true; document.head.appendChild(sc);
+  }
+  loadCastle();
+
   /* ---------------- voices of the castle ---------------- */
-  if (R.voice === false) { window.Wrenhaven = window.Wrenhaven || {}; window.Wrenhaven.polish = { say: say, room: id, go: go }; return; }
+  if (R.voice === false) { return; }
 
   var seen = {};
   try { seen = JSON.parse(sessionStorage.getItem('wh.seen') || '{}') || {}; } catch (e) {}
@@ -229,6 +268,5 @@
   }
   ['keydown', 'pointerdown', 'touchstart'].forEach(function (ev) { addEventListener(ev, begin, true); });
 
-  window.Wrenhaven = window.Wrenhaven || {};
-  window.Wrenhaven.polish = { say: say, room: id, go: go, something: something };
+  window.Wrenhaven.polish.something = something;
 })();
