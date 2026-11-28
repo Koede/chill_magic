@@ -197,6 +197,7 @@ body:not(.in) #hearts { visibility: hidden; }
 <script src="juniper-head.glb.js"></script>
 <script src="juniper-body.glb.js"></script>
 <script src="companions.js"></script>
+<script src="../shared/view-stream.js"></script>
 <script src="../shared/window-view.js"></script>
 <script src="prop-kit.js"></script>
 <script src="prop-kit-2.js"></script><!-- modelled props: prop-kit-2 adds boots, cloak, telescope and the rest -->
@@ -1699,6 +1700,95 @@ things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, label: () => G.up ? 'cl
     pos.x = CX + dx / d * .55; pos.z = CZ + dz / d * .55; $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); } });
 // the attic: up through the little hatch in the back wall of the walk-in closet, stepping on the closet bench
 things.push({ pos: recW('cup', .2, 1.25, 3.7), range: 1.7, label: () => G.up ? null : 'climb up through the hatch to the attic', act: exitTo('../attic/index.html?from=bedroom') });
+// a small room kept out of sight: a book on the gallery shelves, and a case that swings aside. It is built far from the tower (a pocket room) and joined to the gallery by a fade.
+// Everything in it is zoned for ViewStream (../shared/view-stream.js), so only what you are looking at is drawn.
+WORDS.nookNote = `<p class="date">On a scrap of cream paper, folded twice.</p>
+<p>If you are reading this you have been very patient with the shelves, or very nosy, and I approve of both.</p>
+<p>Sit. The chair is better than it looks. The lantern has never needed oil and I have stopped asking why.</p>
+<p>Take a cup from the tin if you like. Leave the book open at your page. Leave the door as you found it, so the next person gets to be surprised.</p>`;
+WORDS.nookTin = `<p class="date">A round tin, half full, a card tucked under the lid.</p>
+<p><b>Fog and ginger.</b> Black tea, dried ginger, a few lavender buds, one curl of orange peel.</p>
+<p>Brew on the third wet afternoon of the week. Steep until the window fogs, then a little longer.</p>`;
+NK = { on: false, t: 0, in: false, tin: 0, box: 0, X: 70, Z: 70, DA: 215, LA: 168 };
+const nookTick = (() => {
+  const nk = new T.Group(); nk.position.set(NK.X, 0, NK.Z); room.add(nk);
+  const sm2 = t => t * t * (3 - 2 * t), Z = () => new T.Group(), zone = () => { const g = Z(); nk.add(g); return g; };
+  const wood = std({ map: M.walnut.map, roughness: .65 }), paper = std({ color: 0xeadfc6, roughness: 1 }), burg = std({ color: 0x38161c, roughness: 1 }), teal = std({ color: 0x2f5a58, roughness: 1 });
+  const glass = new T.MeshBasicMaterial({ color: 0xffd48a }); glass.toneMapped = false;
+  // --- the gallery side: the book that is a little proud of the rest, and the case that swings aside
+  const piv = (a, par) => { const g = Z(); g.rotation.y = -a * DEG; (par || tower).add(g); return g; };
+  const GD = GY + .14, dp = piv(NK.DA), dr = Z(); dr.position.set(RAD - .17, GD, -.32); dp.add(dr);
+  box(-.03, .03, 0, 2.0, 0, .64, M.cedar, { parent: dr });
+  { const rows = [.02, .41, .8, 1.19, 1.58], n = rows.length * 11, im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), M.books, n), d = new T.Object3D(), c = new T.Color(), COL = [0x8c3b3b, 0x3f5f8a, 0xc79a3e, 0x4f7a4f, 0x7a4a7a, 0xb5653a, 0x2f4a5a, 0xd8c39a, 0x5a2f2a, 0x3d5a48]; let i = 0;
+    for (const y0 of rows) { let z = .02; for (let k = 0; k < 11; k++) { const w = rr(.04, .056), h = .34 * rr(.7, 1), dd = rr(.09, .12); d.position.set(-.03 - dd / 2, y0 + h / 2, z + w / 2); d.rotation.set(0, 0, 0); d.scale.set(dd, h, w); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i++, c.setHex(COL[(rnd() * 10) | 0]).convertSRGBToLinear().multiplyScalar(rr(.55, 1))); z += w + .004; } }
+    im.count = i; dr.add(im); }
+  const gl = new T.Mesh(new T.PlaneGeometry(.64, 2.0), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: canvasTex(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .55, 4, w / 2, h * .55, h * .62); gr.addColorStop(0, 'rgba(255,205,130,1)'); gr.addColorStop(1, 'rgba(70,40,18,1)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }) }));
+  gl.position.set(RAD - .201, GD + 1.0, 0); gl.rotation.y = -Math.PI / 2; gl.visible = false; dp.add(gl);
+  const lp = piv(NK.LA), lever = Z(); lever.position.set(RAD - .14, GD + .53 + .17, 0); lp.add(lever);
+  { const b = box(-.08, .08, -.15, .15, -.026, .026, std({ color: 0x244a3a, roughness: .6 }), { parent: lever, noCast: true }); box(-.081, -.079, -.1, .1, -.024, .024, M.brass, { parent: lever, noCast: true }); b.castShadow = false; }
+  // --- the room: 2.6 m by 2.2 m, low beams, lantern light
+  const sh = zone(); const W = (a, b, c, d, e, f, m) => box(a, b, c, d, e, f, m, { parent: sh, noCast: true });
+  W(-1.4, 1.4, -.1, 0, -1.2, 1.2, M.floor); W(-1.4, 1.4, 2.4, 2.5, -1.2, 1.2, M.planks);
+  W(-1.4, 1.4, 0, 2.4, -1.2, -1.1, M.plaster); W(-1.4, -1.3, 0, 2.4, -1.2, 1.2, M.plaster); W(1.3, 1.4, 0, 2.4, -1.2, 1.2, M.plaster); W(-1.4, 1.4, 0, 2.4, 1.1, 1.2, M.plaster);
+  for (const x of [-.9, 0, .9]) W(x - .07, x + .07, 2.26, 2.4, -1.1, 1.1, M.cedar);
+  for (const [a, b, c, d] of [[-1.3, 1.3, -1.1, -1.08], [-1.3, -1.28, -1.1, 1.1], [1.28, 1.3, -1.1, 1.1]]) W(a, b, 0, .12, c, d + .02, M.cedar);
+  W(-.4, .4, 0, 2.06, 1.0, 1.1, M.cedar);      // the back of the case you came through
+  { const rows = [.02, .41, .8, 1.19, 1.58]; const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), M.books, 5 * 14), d = new T.Object3D(), c = new T.Color(); let i = 0;
+    for (const y0 of rows) { let x = -.36; for (let k = 0; k < 14; k++) { const w = rr(.04, .05), h = .34 * rr(.7, 1); d.position.set(x + w / 2, y0 + h / 2 + .04, .99); d.scale.set(w, h, .1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i++, c.setHex([0x8c3b3b, 0x3f5f8a, 0xc79a3e, 0x4f7a4f, 0x7a4a7a][(rnd() * 5) | 0]).convertSRGBToLinear().multiplyScalar(rr(.55, 1))); x += w + .004; } } im.count = i; sh.add(im); }
+  // shelves along the back wall, books of every size, and a few gaps
+  const sv = zone(); const S2 = (a, b, c, d, e, f, m) => box(a, b, c, d, e, f, m, { parent: sv, noCast: true });
+  S2(-1.3, -1.24, 0, 2.3, -1.1, -.86, M.cedar); S2(1.24, 1.3, 0, 2.3, -1.1, -.86, M.cedar); S2(-1.3, 1.3, 2.26, 2.34, -1.1, -.86, M.cedar);
+  { const ys = [.4, .8, 1.2, 1.6, 2.0], BK = [0x8c3b3b, 0x3f5f8a, 0xc79a3e, 0x4f7a4f, 0x7a4a7a, 0xb5653a, 0x2f4a5a, 0xd8c39a, 0x5a2f2a, 0x3d5a48]; for (const y of ys) S2(-1.3, 1.3, y - .03, y, -1.1, -.86, M.cedar);
+    const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), M.books, 400), d = new T.Object3D(), c = new T.Color(); let i = 0;
+    for (const y of ys) { let x = -1.22; while (x < 1.2 && i < 400) { if (rnd() < .07) { x += rr(.05, .14); continue; } const w = rr(.028, .06), h = rr(.22, .36), dd = rr(.14, .2); d.position.set(x + w / 2, y + h / 2, -1.1 + .015 + dd / 2); d.rotation.set(0, Math.PI / 2, rnd() < .06 ? rr(-.14, .14) : 0); d.scale.set(dd, h, w); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i++, c.setHex(BK[(rnd() * 10) | 0]).convertSRGBToLinear().multiplyScalar(rr(.55, 1.05))); x += w + .003; } }
+    im.count = i; sv.add(im); }
+  // a rug, two floor cushions and a folded blanket
+  const sf = zone(); const rug = put(new T.CylinderGeometry(.95, .95, .012, 48), std({ roughness: 1, map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#7a3a34'; g.fillRect(0, 0, w, h); const c = w / 2; for (let r = 120; r > 8; r -= 14) { g.strokeStyle = r % 28 ? '#d7b878' : '#2f5a58'; g.lineWidth = 5; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); } speckle(g, w, h, 2200, .1, true); }) }), .05, .006, .15, { parent: sf, noCast: true });
+  for (const [x, z, sx, sz, m, ry] of [[-.75, .4, .5, .42, burg, .3], [-.45, .75, .44, .4, teal, -.4]]) { const c = put(new T.SphereGeometry(.5, 24, 14), m, x, .07, z, { parent: sf, noCast: true }); c.scale.set(sx, .26, sz); c.rotation.y = ry; }
+  box(-.95, -.55, .0, .06, -.2, .02, std({ color: 0xc9b68c, roughness: 1 }), { parent: sf, noCast: true });
+  // the reading chair
+  const ch = zone(); const C = (a, b, c, d, e, f, m) => box(a, b, c, d, e, f, m, { parent: ch, noCast: true });
+  C(.3, .95, .18, .4, -.84, -.28, wood); C(.33, .92, .4, .52, -.8, -.3, burg); C(.3, .95, .4, 1.05, -.86, -.78, burg); C(.3, .4, .4, .68, -.84, -.28, wood); C(.85, .95, .4, .68, -.84, -.28, wood);
+  for (const x of [.34, .9]) for (const z of [-.8, -.32]) C(x - .025, x + .025, 0, .18, z - .025, z + .025, wood);
+  C(.42, .8, .5, .6, -.72, -.5, std({ color: 0xb98a3c, roughness: 1 }));      // a folded blanket on the seat
+  // side table with lantern, teacup, an open book, a folded note, a music box
+  const tb = zone(); const TX = -.12, TZ = -.55;
+  put(new T.CylinderGeometry(.26, .26, .035, 24), wood, TX, .56, TZ, { parent: tb, noCast: true }); put(new T.CylinderGeometry(.03, .04, .54, 10), wood, TX, .28, TZ, { parent: tb, noCast: true }); put(new T.CylinderGeometry(.16, .18, .03, 16), wood, TX, .015, TZ, { parent: tb, noCast: true });
+  { const lt = Z(); lt.position.set(TX - .1, .575, TZ + .04); tb.add(lt); put(new T.CylinderGeometry(.06, .07, .03, 12), M.brass, 0, .015, 0, { parent: lt, noCast: true }); put(new T.CylinderGeometry(.045, .05, .16, 12), glass, 0, .11, 0, { parent: lt, noCast: true }); put(new T.ConeGeometry(.07, .05, 12), M.brass, 0, .22, 0, { parent: lt, noCast: true }); }
+  { const cu = put(new T.CylinderGeometry(.04, .03, .05, 14, 1, true), std({ color: 0xece4d6, roughness: .3, side: T.DoubleSide }), TX + .14, .6, TZ + .08, { parent: tb, noCast: true }); put(new T.CylinderGeometry(.06, .06, .008, 14), std({ color: 0xece4d6, roughness: .3 }), TX + .14, .577, TZ + .08, { parent: tb, noCast: true }); }
+  { const b = new T.Group(); b.position.set(TX + .02, .576, TZ - .06); b.rotation.y = .3; tb.add(b); for (const s of [-1, 1]) { const p = box(0, .1, 0, .012, -.075, .075, paper, { parent: b, noCast: true }); p.rotation.z = s * .1; p.position.x = s * .05; } box(-.11, .11, -.012, 0, -.08, .08, burg, { parent: b, noCast: true }); }
+  const noteM = box(-.03, .03, 0, .004, -.04, .04, paper, { parent: tb, noCast: true }); noteM.position.set(TX + .1, .595, TZ - .15); noteM.rotation.y = -.5;
+  const bx = Z(); bx.position.set(TX - .08, .575, TZ - .12); tb.add(bx); box(-.06, .06, 0, .05, -.045, .045, wood, { parent: bx, noCast: true }); const lid = Z(); lid.position.set(0, .05, -.045); bx.add(lid); box(-.06, .06, 0, .012, 0, .09, wood, { parent: lid, noCast: true }); box(.062, .07, .02, .04, -.01, .01, M.brass, { parent: bx, noCast: true });
+  // shelf-top tin on the low shelf, a hanging lantern, a framed star chart, herbs
+  const dec = zone(); const tin = Z(); tin.position.set(.85, .4, -.97); dec.add(tin); put(new T.CylinderGeometry(.07, .07, .09, 18), std({ color: 0x8c3b3b, roughness: .4, metalness: .5 }), 0, .045, 0, { parent: tin, noCast: true });
+  const tlid = Z(); tlid.position.set(0, .09, .07); tin.add(tlid); put(new T.CylinderGeometry(.072, .072, .018, 18), M.brass, 0, 0, -.07, { parent: tlid, noCast: true });
+  { const hl = Z(); hl.position.set(.05, 1.88, -.05); hl.scale.setScalar(.62); dec.add(hl); put(new T.CylinderGeometry(.006, .006, .55, 6), M.iron, 0, .52, 0, { parent: hl, noCast: true }); put(new T.CylinderGeometry(.09, .1, .04, 16), M.brass, 0, 0, 0, { parent: hl, noCast: true }); put(new T.CylinderGeometry(.07, .08, .22, 16), glass, 0, .13, 0, { parent: hl, noCast: true }); put(new T.ConeGeometry(.12, .09, 16), M.brass, 0, .28, 0, { parent: hl, noCast: true });
+    const gp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffb870, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .8, toneMapped: false })); gp.scale.set(.9, .9, 1); gp.position.set(0, .15, 0); hl.add(gp); }
+  { const chart = new T.Mesh(new T.PlaneGeometry(.5, .38), std({ roughness: .9, map: canvasTex(256, 192, (g, w, h) => { g.fillStyle = '#16233a'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8dcae'; for (let i = 0; i < 90; i++) { g.globalAlpha = rr(.3, 1); g.fillRect(rnd() * w, rnd() * h, rr(1, 2.4), rr(1, 2.4)); } g.globalAlpha = .6; g.strokeStyle = '#e8dcae'; g.beginPath(); g.moveTo(40, 120); g.lineTo(90, 70); g.lineTo(150, 90); g.lineTo(200, 40); g.stroke(); }) })); chart.position.set(-1.285, 1.45, .0); chart.rotation.y = Math.PI / 2; dec.add(chart);
+    box(-.015, .015, 1.24, 1.66, -.26, .26, wood, { parent: dec, noCast: true }).position.set(-1.29, 1.45, 0); }
+  for (let i = 0; i < 5; i++) { const h = put(new T.ConeGeometry(.025, .22, 6), std({ color: [0x6a8a4a, 0x8a9a5a, 0x9a7a4a][i % 3], roughness: 1 }), 1.2 + 0, 1.78 - .02 * i, -.15 + i * .1 - .1, { parent: dec, noCast: true }); h.rotation.z = Math.PI; h.position.x = 1.26 - .01 * (i % 2); }
+  const light = new T.PointLight(0xffb86b, 0, 5.5, 1.4); light.position.set(.05, 1.85, -.05); nk.add(light);
+  const vs = window.ViewStream ? ViewStream.attach(T, { camera, root: nk }) : null;
+  // --- hands
+  const here = (lx, ly, lz) => new T.Vector3(NK.X + lx, ly, NK.Z + lz), onG = () => G.up && !NK.in;
+  const doorW = () => W3(1.9 * Math.cos(NK.DA * DEG), GD + 1.1, 1.9 * Math.sin(NK.DA * DEG));
+  things.push({ pos: W3((RAD - .2) * Math.cos(NK.LA * DEG), GD + .73, (RAD - .2) * Math.sin(NK.LA * DEG)), range: 1.2, wide: true, pri: .2, label: () => onG() ? (NK.on ? 'push the green book back' : 'tip the green book') : null,
+    act: () => { NK.on = !NK.on; (NK.on ? sfx.creak : sfx.drawer)(); } });
+  const fade = fn => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { fn(); $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); };
+  things.push({ pos: doorW(), range: 1.9, label: () => onG() && NK.t > .9 ? 'step through' : null, act: () => fade(() => { NK.in = true; G.up = false; pos.set(NK.X, 1.62, NK.Z + .6); yaw = 0; pitch = 0; sfx.cloth(); }) });
+  things.push({ pos: here(0, 1.0, 1.0), range: 1.6, label: () => NK.in ? 'go back out to the gallery' : null, act: () => fade(() => { NK.in = false; G.up = true; const a = NK.DA * DEG, p = W3(1.72 * Math.cos(a), 0, 1.72 * Math.sin(a)), t = doorW(); pos.set(p.x, GY + 1.62, p.z); yaw = Math.atan2(-(t.x - p.x), -(t.z - p.z)); pitch = 0; }) });
+  things.push({ pos: here(TX + .1, .6, TZ - .15), range: 1.4, label: () => NK.in ? 'read the folded note' : null, act: () => read('nookNote') });
+  things.push({ pos: here(.85, .5, -.97), range: 1.5, label: () => NK.in ? (NK.tin ? 'close the tin' : 'open the little tin') : null, act: () => { NK.tin = !NK.tin; sfx.drawer(); if (NK.tin) read('nookTin'); } });
+  things.push({ pos: here(TX - .08, .65, TZ - .12), range: 1.3, label: () => NK.in ? 'wind the music box' : null, act: () => { if (NK.box > 0) return; NK.box = 1; sfx.drawer(); const m = [76, 79, 83, 81, 79, 76, 79, 74, 76, 79, 83, 86, 83, 79, 81, 76]; m.forEach((n, i) => note(HZ(n + 12), 0.2 + i * .42, 1.1, .05)); setTimeout(() => { NK.box = 0; }, 8200); } });
+  // --- each frame
+  return (dt, t) => {
+    NK.t += ((NK.on ? 1 : 0) - NK.t) * Math.min(1, dt * 1.6); if (Math.abs(NK.t - (NK.on ? 1 : 0)) < .003) NK.t = NK.on ? 1 : 0;
+    const e = sm2(NK.t); dr.rotation.y = -1.75 * e; gl.visible = NK.t > .02; lever.rotation.z = .5 * sm2(Math.min(1, NK.t * 3));
+    lid.rotation.x = -1.2 * (NK.box > 0 ? 1 : 0); tlid.rotation.x = -1.3 * NK.tin;
+    light.intensity = NK.in ? 2.6 + Math.sin(t * 7.1) * .12 + Math.sin(t * 13.7) * .07 : 0;
+    if (NK.in && vs) vs.tick(dt);
+  };
+})();
 // the blue door in the wall between the stove and the cupboard, out to the library balcony: a slab set into the wall on the plan's free arc at 45 degrees
 { const DA = 45 * DEG, dg = new T.Group(); dg.position.set((RAD - .05) * Math.cos(DA), 0, (RAD - .05) * Math.sin(DA)); dg.rotation.y = Math.atan2(-Math.cos(DA), -Math.sin(DA)); tower.add(dg);
   const P = { parent: dg }, Pn = { parent: dg, noCast: true }; box(-.36, .36, 0, 2.02, -.03, 0, M.blueDoor, P);      // a panelled door: stiles and rails, four raised panels, iron straps, a brass knob
@@ -3470,7 +3560,9 @@ function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, B
   const la = -ladderRig.rotation.y; L.push(planRect(.8 * Math.cos(la) - .14, .8 * Math.cos(la) + .14, .8 * Math.sin(la) - .14, .8 * Math.sin(la) + .14));
   for (const g of FOLK) if (g.state !== 'lie' && !g.bench) { const p = g.root.position; L.push([p.x - .24, p.x + .24, p.z - .24, p.z + .24]); }
   cozySolids(L); return L; }
+var NK;
 function collide(p) {
+  if (NK && NK.in) { p.x = clamp(p.x, NK.X - 1.0, NK.X + 1.0); p.z = clamp(p.z, NK.Z - .55, NK.Z + .85); return; }      // the pocket room: a small walk between the shelves and the way out
   if (G.up) { const dx = p.x - CX, dz = p.z - CZ, d = Math.hypot(dx, dz) || 1, c = clamp(d, 1.6, RAD - .42); p.x = CX + dx / d * c; p.z = CZ + dz / d * c; return; }      // the gallery walk, between the rail and the books
   const R = .26, dx0 = p.x - CX, dz0 = p.z - CZ, d0 = Math.hypot(dx0, dz0), lim = RAD - R - .02;
   if (d0 > lim) { // the round floor, or the aisle of the walk-in closet (plan x within a hand of its middle, out to the bench by the hatch)
@@ -3640,6 +3732,7 @@ function tick(raw, dt) {
   if (elenwe.visible) EL.update(dt, t);
   for (const f of FOLK) f.update(dt, t);
   cozy(dt, t);
+  nookTick(dt, t);
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy && !CO.busy && !CO.menu) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
