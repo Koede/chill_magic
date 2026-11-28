@@ -1352,7 +1352,7 @@ const flip = (k, snd) => () => { PART[k].on = !PART[k].on; setScene(null); (sfx[
 const part = (k, p, range, on, off, snd, more) => { const th = Object.assign({ pos: p, range, label: () => PART[k].on ? off : on, act: flip(k, snd) }, more); things.push(th); return th; };
 const trapThing = part('trap', W3(TRAP.x, .15, TRAP.z), 2.1, 'lift the trapdoor', 'let the trapdoor down', 'door');
 { const nearHole = () => PART.trap.t > .9 && Math.hypot(pos.x - (CX + TRAP.z), pos.z - (CZ - TRAP.x)) < 1.15, lab = trapThing.label, act = trapThing.act;
-  trapThing.label = () => nearHole() ? 'climb down the ladder to the tower' : lab(); trapThing.act = () => { if (nearHole()) { sfx.door(); leaveRoom('../tower/coats.html?from=bedroom'); } else act(); }; }
+  }      // no way down to the tower from here: the trapdoor only lifts and lowers
 part('desk', recW('desk', 0, 1.56, 2.0), 1.7, 'fold the desk down', 'fold the desk up', 'door');
 function leaveRoom(url) { if (S.busy || S.mode !== 'walk') return; S.busy = true; $('fade').classList.add('on'); sfx.cloth(); setTimeout(() => { location.href = url; }, 850); }
 things.push({ pos: recW('ward', 0, 1.0, RAD - 1.0), range: 1.6, walkOnly: true, wide: true, pri: .3, label: () => 'climb the ladder at the back of the wardrobe', act: () => leaveRoom('../attic/index.html?from=bedroom') });
