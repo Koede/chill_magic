@@ -19,7 +19,7 @@ const P = K.PLAN, F = P.coats;
 K.start({
   title: 'The Coat Landing', where: 'Third landing · one ladder below your room',
   intro: ['Pegs for cloaks and hats, a boot bench and a mirror. Leave the weather here before you climb the last ladder.'],
-  elevation: F.elevation, radius: P.radius, spawn: [-0.6, 0.7, -30],
+  elevation: F.elevation, radius: P.radius, spawn: new URLSearchParams(location.search).get('from') === 'bedroom' ? [1.55, 0.05, 90] : [-0.6, 0.7, -30],
   nav: { down: { href: 'greenhouse.html', label: 'greenhouse' }, map: { href: 'index.html', label: 'tower' }, up: { href: '../bedroom/index.html', label: 'your room' } },
   sounds: [{ file: 'castle/clock_tick.ogg', vol: .05 }],
   build(ctx) {
