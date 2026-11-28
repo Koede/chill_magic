@@ -10,10 +10,6 @@ Models pulled in for the clothing and closet group. Each row names the source pa
 | `bench-painted-wood.glb` | Closet bench | https://polyhaven.com/a/painted_wooden_bench (mirror: zuujis-cc0, SHA-256 checked) | CC0 1.0 | Poly Haven (named on the source page) | Not required |
 | `rack-worn-metal.glb` | Shoe rack (stand-in) | https://polyhaven.com/a/worn_metal_rack (mirror: zuujis-cc0, SHA-256 checked) | CC0 1.0 | Poly Haven (named on the source page) | Not required |
 | `chest-treasure.glb` | Trunk (closest match) | https://polyhaven.com/a/treasure_chest (mirror: zuujis-cc0, SHA-256 checked) | CC0 1.0 | Poly Haven (named on the source page) | Not required. Mesh simplified to 20% of its triangles. |
-| `boots-medieval.glb` | Riding boots (stylised, low poly) | https://quaternius.com/packs/ultimatemodularwomen.html (pack `modular_women`, Medieval character, feet mesh) | CC0 1.0 (`LICENSES.md` in the Quaternius showcase repo, checked 2026-10-10) | Quaternius | Not required |
-| `boots-witch.glb` | Boots, witch (stylised, low poly) | https://quaternius.com/packs/ultimatemodularwomen.html (pack `modular_women`, Witch character, feet mesh) | CC0 1.0 | Quaternius | Not required |
-| `pouch-belt.glb` | Belt pouch (stylised, low poly) | https://quaternius.com/packs/ultimaterpg.html (pack `rpg_items_pack`, `Pouch`) | CC0 1.0 | Quaternius | Not required. Rescaled from 0.47 m to 0.14 m. |
-| `satchel-backpack.glb` | Satchel stand-in (stylised backpack) | https://quaternius.com/packs/ultimaterpg.html (pack `rpg_items_pack`, `Backpack`) | CC0 1.0 | Quaternius | Not required. Rescaled from 1.07 m to 0.42 m. |
 | `shoe-variants.glb` | Shoe (stand-in for a shoe on the rack) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe | CC-BY 4.0 (`LICENSE.md` in the Khronos folder) | © 2021, Shopify | **Required.** "Materials Variants Shoe" by Shopify, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode. Keeps the Beach, Midnight and Street colour variants. |
 
 ## Already in the repo (not copied into this folder)
@@ -32,9 +28,8 @@ These were pulled earlier for the props set. They cover items on the list, so th
 | --- | --- |
 | OpenGameArt `belt_1` (https://opengameart.org/content/belt, CC0 per its credits.txt) | The OBJ is a 2 m ring (torus), not a waist belt. |
 | OpenGameArt `fem_mannequin.blend` (dress form lead) | Only a `.blend` is in the mirror, and there is no Blender in the cloud to export it. Licence not verified. |
-| Quaternius witch hat (`Witch_Head`, purple primitive) | Pieces come out disconnected: brim and cone float apart. |
-| Quaternius witch and medieval robe bodies (`Witch_Body`, `Medieval_Body`) | The arms are still attached, so they cannot be used as a robe. |
 | OpenGameArt `lowpoly-shoe` (sneakers) | Low-poly and cartoonish. The brief asks for realistic models. |
+| Quaternius packs (`modular_women`, `rpg_items_pack`) | Low-poly, flat-colour and stylised. Forest asked for realistic PBR only, so none were pulled. |
 | Poly Haven `katana_stand_01` (umbrella stand lead) | A weapon stand, not an umbrella stand. |
 
-Quaternius models are the original GLBs from the trebeljahr/quaternius-showcase copy (MIT code licence covers the showcase code only, not the models). Models are fetched from the zuujis-cc0 GitHub mirror, which copies Poly Haven files with their SHA-256 hashes. Fetch, convert and Quaternius extraction scripts: `scripts/model-packs/clothing-closet/`.
+Models are fetched from the zuujis-cc0 GitHub mirror, which copies Poly Haven files with their SHA-256 hashes. Fetch and convert scripts: `scripts/model-packs/clothing-closet/`.
