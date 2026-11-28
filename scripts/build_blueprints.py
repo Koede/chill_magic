@@ -42,8 +42,8 @@ def content(kind, a):
         return (rect(R+d-L, R+d, -.75, .75, "bedc", "BED") + rect(R+d-.4, R+d-.1, -.62, -.1, "furn") + rect(R+d-.4, R+d-.1, .1, .62, "furn"))
     if kind == "study":    # cabinet that folds into a desk, stool
         return rect(R+.05, R+.75, -.55, .55, "furn", "DESK", 5) + circ(R-.15, 0, .17, "furn")
-    if kind == "stove":    # stove with settles either side
-        return (rect(R+.35, R+.85, -.27, .27, "iron", "STOVE", 5) + rect(R+.1, R+.9, -.62, -.38, "furn") + rect(R+.1, R+.9, .38, .62, "furn"))
+    if kind == "stove":    # stove alone in its inglenook (no seating), log basket beside it
+        return rect(R+.35, R+.85, -.27, .27, "iron", "STOVE", 5) + rect(R+.4, R+.75, .38, .58, "furn", "LOGS", 3.5) + f'<line x1="{(R+.85)*S:.1f}" y1="0" x2="{(R+.95)*S:.1f}" y2="0" class="ink"/>'
     if kind == "closet":   # walk-in closet: fern wardrobe (no attic above)
         return rect(R+.55, R+1.5, -.7, .7, "furn", "WARDROBE", 5)
     if kind == "tavern":   # tavern nook: small table and benches
@@ -59,11 +59,32 @@ BASE = dict(bed="bed", desk="study", fire="stove", cup="closet", nook="tavern",
             chairs=[(-1.3, -.9), (-1.3, .9)], seat="SEA BAY SEAT", cushions=True, desk_out=False, ladder=False,
             title="", note="")
 
-def v(title, note, **o):
-    d = dict(BASE); d.update(o); d["title"], d["note"] = title, note; return d
+# numbered callouts on the main plan, in legend order: (x, y) in metres
+LEGEND = [
+    ("Bed alcove", "fixed bed 1.9 x 2.1 m, head to the far wall, small window over the headboard, bedside shelves; the bed rolls out for Sleep"),
+    ("Study bay", "cabinet that folds down into a desk, stool slides out from under it"),
+    ("Stove inglenook", "cast-iron stove with its flue up the wall and a log basket; no seating"),
+    ("Walk-in closet", "fern wardrobe, hanging rails and shelves (no attic hatch)"),
+    ("Tavern nook", "small table between two benches, for meals"),
+    ("Sea Bay", "three-sided oriel window with a cushioned window seat, looking out to sea"),
+    ("Flat wall", "straight stretch of wall with a small window"),
+    ("Tea table and rug", "round tea table that rises through the rug, cushions round it"),
+    ("Juniper", "kneels at the tea table on her cushion"),
+    ("Chairs", "two chairs on the hearth side of the tea table"),
+    ("Bubble den", "smaller round room overlapping the tower, floor 0.4 m lower, three steps down; den table and cushions"),
+    ("Den skylight", "skylight over the bubble den"),
+    ("Blue door", "in the den's outer wall; the way in and out, to the library's top balcony"),
+    ("Main skylight", "1.0 m skylight at the top of the cone roof, over the middle of the room"),
+    ("Gallery above", "ring deck 0.9 m wide, 2.34 m up, books all round (see the second floor plan)"),
+]
+CALLOUTS = [(0, -3.75), (3.25, -.55), (-3.45, -.75), (-.6, 3.5), (-2.95, -2.55), (-2.35, 2.35), (2.25, -2.15),
+            (-.3, .5), (-1.95, -.6), (-.7, 1.3), (3.35, 1.55), (2.6, 2.75), (3.45, 3.25), (.6, .1), (1.35, -1.45)]
+
+def v(title, note="", **o):
+    d = dict(BASE); d.update(o); d["title"], d["note"] = title, note or o.get("note", ""); return d
 
 VARIANTS = [
-    v("Main plan", "The chosen layout (was 11): tea set and rug by the stove with Juniper at the table, two chairs on the hearth side, bed in its deep alcove, study bay east, walk-in closet south, tavern nook, Sea Bay seat, and the bubble den with its skylight. No trapdoor: you come and go by the blue door in the den."),
+    v("Main plan", callouts=True, note="The chosen layout (was 11): tea set and rug by the stove with Juniper at the table, two chairs on the hearth side, bed in its deep alcove, study bay east, walk-in closet south, tavern nook, Sea Bay seat, and the bubble den with its skylight. No trapdoor: you come and go by the blue door in the den."),
     v("Arrive", "Arriving: you step in through the blue door and up the three steps from the den; the tea table is down.", tea=False),
     v("Sleep", "Game mode Sleep: the bed rolls out of its alcove into the room, skylight open.", bed_out=True, tea=False, chairs=[(-1.3, .9)]),
     v("Read", "Game mode Read: the desk folds down, the rolling ladder hooks on the gallery rail, lamps lowered.", desk_out=True, ladder=True, tea=False),
@@ -244,15 +265,25 @@ def draw(c):
       o.append(rect(tx-a, tx+a, ty-a, ty+a, "trap" if not c["trap_open"] else "trapopen", "TRAPDOOR" if not c["trap_open"] else "OPEN", 5))
     for (cx, cy) in c["chairs"]:
         o.append(circ(cx, cy, .3, "furn", "CHAIR"))
+    if c.get("callouts"):
+        # details only the main plan shows: skylight and gallery overhead, windows, door swing, steps, bedside things
+        o.append(circ(0, 0, .5, "sky"))
+        o.append(local(-90, rect(R+2.15-.1, R+2.15-.02, -.35, .35, "door") + rect(R-.05, R+.25, -1.25, -1.1, "furn") + rect(R-.05, R+.25, 1.1, 1.25, "furn")))  # bed alcove: window at the head, bedside shelves
+        o.append(local(135, rect(R+.5-.02, R+.5+.06, -.48, .48, "door")))   # Sea Bay glazing
+        for n, (x, y) in enumerate(CALLOUTS, 1):
+            o.append(f'<circle cx="{x*S:.1f}" cy="{y*S:.1f}" r="6.5" class="callout"/><text x="{x*S:.1f}" y="{y*S+2.6:.1f}" class="calln" text-anchor="middle">{n}</text>')
     # north arrow (far wall = bed side is "up"), dimension, scale bar
     o.append('<path d="M-222 -212 l6 -16 l6 16 z" class="ink"/><text x="-216" y="-200" class="lbl" text-anchor="middle">UP</text>')
-    o.append(f'<line x1="{-R*S}" y1="{(R+.5)*S}" x2="{R*S}" y2="{(R+.5)*S}" class="dim"/><text x="0" y="{(R+.5)*S-3}" class="lbl" text-anchor="middle">4.5 m</text>')
+    o.append(f'<line x1="{-R*S}" y1="{4.1*S}" x2="{R*S}" y2="{4.1*S}" class="dim"/><line x1="{-R*S}" y1="{3.95*S}" x2="{-R*S}" y2="{4.25*S}" class="dim"/><line x1="{R*S}" y1="{3.95*S}" x2="{R*S}" y2="{4.25*S}" class="dim"/><text x="0" y="{4.1*S-3}" class="lbl" text-anchor="middle">4.5 m</text>')
     o.append(f'<line x1="150" y1="215" x2="200" y2="215" class="ink"/><text x="175" y="228" class="lbl" text-anchor="middle">1 m</text>')
     o.append('</svg>'); return "".join(o)
 
 def main():
     assert len(VARIANTS) == 14
-    cards = "".join(f'<figure><figcaption><b>{i:02d}. {c["title"]}</b><br><small>{c["note"]}</small></figcaption>{draw(c)}</figure>' for i, c in enumerate(VARIANTS, 1))
+    main_plan = VARIANTS[0]
+    legend = "".join(f"<li><b>{t}</b>: {d}</li>" for t, d in LEGEND)
+    hero = f'<section class="hero"><figure><figcaption><b>01. {main_plan["title"]}</b><br><small>{main_plan["note"]}</small></figcaption>{draw(main_plan)}</figure><div class="legend"><h2>Legend</h2><ol>{legend}</ol><p class="key"><span class="sw bedk"></span> bed &nbsp; <span class="sw furk"></span> furniture &nbsp; <span class="sw doork"></span> door or window &nbsp; <span class="sw personk"></span> person &nbsp; dashed blue: skylight or gallery overhead</p></div></section>'
+    cards = "".join(f'<figure><figcaption><b>{i:02d}. {c["title"]}</b><br><small>{c["note"]}</small></figcaption>{draw(c)}</figure>' for i, c in enumerate(VARIANTS[1:], 2))
     annex = "".join(f'<figure><figcaption><b>A{i}. {a[0]}{' (SECRET)' if a[0] in SECRET else ''}</b><br><small>{a[1]}{' <em>Secret: ' + SECRET[a[0]] + '</em>' if a[0] in SECRET else ''}</small></figcaption>{draw_annex(a)}</figure>' for i, a in enumerate(ANNEX, 1))
     html = f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bedroom blueprints</title><style>
@@ -268,10 +299,10 @@ figcaption{{min-height:4.6em;margin-bottom:6px}} svg{{width:100%;height:auto;dis
 .furn{{fill:var(--fill);stroke:var(--ink);stroke-width:1.2}} .iron{{fill:#2a2a3a;stroke:var(--ink);stroke-width:1.2}}
 .bedc{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.8}} .door{{fill:var(--hi);stroke:var(--ink)}} .flat{{fill:none;stroke:var(--ink);stroke-width:3}}
 .trap{{fill:none;stroke:var(--hi);stroke-width:1.2;stroke-dasharray:5 3}} .trapopen{{fill:#06162b;stroke:var(--hi);stroke-width:1.5}}
-.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .secretdoor{{fill:none;stroke:#ff9fb0;stroke-width:1.5;stroke-dasharray:3 2}} .void{{fill:#081a33;stroke:none}} .rail{{fill:none;stroke:var(--hi);stroke-width:1.2}} .books{{fill:none;stroke:#c79a3e;stroke-width:5;opacity:.7}} .low{{fill:#0a2a4d;stroke:none}} .wallline2{{fill:none;stroke:var(--ink);stroke-width:2}} .person{{fill:#ffb3c7;stroke:var(--ink);stroke-width:1}} .sky{{fill:none;stroke:#9fd0ff;stroke-width:1.2;stroke-dasharray:1 3}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
+.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .secretdoor{{fill:none;stroke:#ff9fb0;stroke-width:1.5;stroke-dasharray:3 2}} .void{{fill:#081a33;stroke:none}} .rail{{fill:none;stroke:var(--hi);stroke-width:1.2}} .books{{fill:none;stroke:#c79a3e;stroke-width:5;opacity:.7}} .low{{fill:#0a2a4d;stroke:none}} .wallline2{{fill:none;stroke:var(--ink);stroke-width:2}} .person{{fill:#ffb3c7;stroke:var(--ink);stroke-width:1}} .sky{{fill:none;stroke:#9fd0ff;stroke-width:1.2;stroke-dasharray:1 3}} .callout{{fill:var(--hi);stroke:#0d2a4a;stroke-width:1}} .calln{{font:bold 7px monospace;fill:#0d2a4a}} .hero{{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px;margin-bottom:24px}} @media (max-width:800px){{.hero{{grid-template-columns:1fr}}}} .legend ol{{padding-left:1.4em;line-height:1.5}} .legend li::marker{{color:var(--hi);font-weight:bold}} .sw{{display:inline-block;width:12px;height:12px;vertical-align:middle;border:1px solid var(--ink)}} .bedk{{background:#1d4f86;border-color:var(--hi)}} .furk{{background:var(--fill)}} .doork{{background:var(--hi)}} .personk{{background:#ffb3c7;border-radius:50%}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
 </style><h1>The bedroom, top-down blueprint</h1>
-<p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. The bubble den (a smaller round room overlapping the bottom right, open to the room, three steps down) is part of every plan, with a skylight over it and the blue door in its outer wall. Juniper sits at the tea setup. Plan 01 is the main plan; 02 to 14 are variants of it. There is no trapdoor and no attic. Generated by <code>scripts/build_blueprints.py</code>.</p>
-<main>{cards}</main><h2>Second main area: annex ideas</h2><p>Six ideas for a small second main area joined to the round room through a new doorway. Yellow-outlined pieces are new; the round room is the base plan.</p><main>{annex}</main><h2>Other levels</h2><p>The second floor has its own plan page: <a href="second_floor_plan.html">second floor (gallery)</a>. There is no attic.</p></html>'''
+<p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. The bubble den (a smaller round room overlapping the bottom right, open to the room, three steps down) is part of every plan, with a skylight over it and the blue door in its outer wall. Juniper sits at the tea setup. Plan 01 is the main plan, drawn large with a numbered legend; 02 to 14 are variants of it. There is no trapdoor and no attic. Generated by <code>scripts/build_blueprints.py</code>.</p>
+{hero}<h2>Variants</h2><main>{cards}</main><h2>Second main area: annex ideas</h2><p>Six ideas for a small second main area joined to the round room through a new doorway. Yellow-outlined pieces are new; the round room is the base plan.</p><main>{annex}</main><h2>Other levels</h2><p>The second floor has its own plan page: <a href="second_floor_plan.html">second floor (gallery)</a>. There is no attic.</p></html>'''
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write(html); print("wrote", os.path.normpath(OUT))
     style = html.split("<style>")[1].split("</style>")[0]
