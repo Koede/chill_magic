@@ -130,3 +130,9 @@ L(I, "Oh! Oh, look at it! It's like the day I first came!", "[gasp]", entity="he
 L(I, "The dome! Open the dome! I want to see the stars from in here again!", "[gasp]", entity="observatory")
 L(I, "Steam! The baths are warm! It's been sixty years!", "[gasp]", entity="baths")
 L(I, "You've woken up the castle. Can you feel it? It's happy.", "[soft sigh]", smin=2)
+
+# ---------------- ASKING FOR A NAME (ask_name_call with nothing after the trigger) ----------------
+I = "sys_ask_name"
+L(I, "Call you what? You've stopped halfway.", "[mm?]", smax=2, action="ui:ask_address")
+L(I, "What shall I call you, then? I'm listening.", "[soft hum]", action="ui:ask_address")
+L(I, "You'll have to finish the sentence, {pet_name}. Call you what?", "[small giggle]", smin=3, action="ui:ask_address")

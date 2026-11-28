@@ -93,7 +93,7 @@ As of November 2026, Epic has made the **entire Quixel Megascans library free on
 | Handwritten notes and journal | A neat cursive or handwriting font under the SIL Open Font License | https://fonts.google.com (filter: Handwriting) |
 | Book pages and UI | An old-style serif (OFL) | Google Fonts serif section |
 
-## Made here (in this pack)
+## Made here (in this repo's `assets/` folder)
 
 | File | What it is |
 | --- | --- |
