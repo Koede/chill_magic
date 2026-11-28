@@ -41,7 +41,7 @@
     f.scene.traverse(x => { if (!x.isMesh) return; x.castShadow = false; const m = x.material, face = /HAIR|EYE|FACE|Mouth|Brow/.test(m.name);
       m.emissive = new T.Color(0x7fb2ff); m.emissiveIntensity = face ? 0.12 : 0.32;
       if (face) { m.opacity = 0.92; if (/HAIR/.test(m.name)) x.renderOrder = 2; else if (/EYE|Brow|FACE/.test(m.name)) x.renderOrder = 1; }
-      else { m.transparent = true; m.depthWrite = false; mats.push(m); } });
+      else { m.transparent = true; m.side = T.FrontSide; mats.push(m); } });      // depth stays on and back faces off, so her clothes do not show their own far side through the near one
     f.lift = lift;
     const g = { setOpacity(a) { for (const m of mats) m.opacity = a; } };
     g.setOpacity(base); return g;
