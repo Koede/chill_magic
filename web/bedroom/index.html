@@ -1361,6 +1361,7 @@ function findThing() {
   return best;
 }
 function settle(mode) {
+  if (CO.busy && S.mode === 'bed' && mode !== 'bed' && !S.busy) { CO.leave = true; return; }      // mid-moment: the moment is wound up first (see bedMind), then you get up
   if (S.busy || (CO.busy && mode === 'bed')) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth();
   setTimeout(() => {
     if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
@@ -1370,7 +1371,8 @@ function settle(mode) {
     else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; EL.reset(); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; collide(pos); }
     for (const g of FOLK) { const m = g.mind; if (m) { const r = m.res; m.tk++; m.goal = m.res = null; m.linger = 0; m.face = false; if (r) r(); } g.free = g.moving = false; g.hands = g.car = null; g.riseT = g.tipT = g.tiltT = g.nodT = 0; CO.follow[g.name] = false; }
-    CO.bedSay = 5; CO.bedKiss = CO.quiet ? 1e9 : rr(100, 200); CO.dimT = CO.tuckT = CO.lidsT = 0;
+    CO.bedSay = 5; CO.bedKiss = CO.quiet ? 1e9 : rz(120, 300); CO.dimT = CO.tuckT = CO.lidsT = 0; CO.leave = false; CO.bedT = 0;
+    if (CO.tucked && mode !== 'bed') { PART.lamps.on = CO.tucked.lamps; candles.forEach((c, i) => { c.target = CO.tucked.c[i] || 0; }); } CO.tucked = null;
     elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.setState(mode === 'bed' ? 'lie' : g.home); fur.visible = mode !== 'bed'; throwFlat.visible = furCream.visible = !bedMounds.visible;
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
@@ -1391,9 +1393,11 @@ const CO = { busy: false, menu: null, cam: null, timers: [], waits: [], used: {}
   glow: 0, glowT: 0, lids: 0, lidsT: 0, roll: 0, rollT: 0, dim: 0, dimT: 0, tuck: 0, tuckT: 0, dance: null, bedT: 0, bedSay: 6, bedKiss: 90, react: 0, near: {}, seen: {}, greeted: false, hello: {}, quiet: DEBUG.has('quiet') };
 const who = n => FOLK.find(g => g.name === n), other = g => FOLK.find(o => o !== g);
 const MEM = (() => { let d = null; try { d = JSON.parse(localStorage.getItem('wrenhaven.tower') || 'null'); } catch (e) {}
-  const z = { name: '', visits: 0, last: 0, nights: 0, elenwe: { love: 0, kisses: 0 }, juniper: { love: 0, kisses: 0 }, flags: {} }; d = Object.assign(z, d || {});
-  for (const n of ['elenwe', 'juniper']) d[n] = Object.assign({ love: 0, kisses: 0 }, d[n]); d.flags = d.flags || {}; return d; })();
-const remember = () => { try { localStorage.setItem('wrenhaven.tower', JSON.stringify(MEM)); } catch (e) {} };
+  const z = { name: '', visits: 0, last: 0, nights: 0, elenwe: { love: 0, kisses: 0 }, juniper: { love: 0, kisses: 0 }, flags: {} }; const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, num = (v, hi) => { v = +v; return v > 0 && isFinite(v) ? Math.min(hi, v) : 0; }; d = Object.assign(z, obj(d));
+  for (const n of ['elenwe', 'juniper']) { const o = obj(d[n]); d[n] = Object.assign(o, { love: num(o.love, 100), kisses: Math.floor(num(o.kisses, 1e6)) }); } d.flags = obj(d.flags); d.name = typeof d.name === 'string' ? d.name.slice(0, 24) : '';
+  for (const k of ['visits', 'nights', 'days', 'streak']) d[k] = Math.floor(num(d[k], 1e6)); d.last = num(d.last, Date.now()); d.seen = num(d.seen, Date.now()); if (d.seen > d.last) d.last = d.seen; d.said = Array.isArray(d.said) ? d.said.filter(x => typeof x === 'string').slice(-8) : []; return d; })();
+const remember = () => { MEM.seen = Date.now(); try { localStorage.setItem('wrenhaven.tower', JSON.stringify(MEM)); } catch (e) {} };
+for (const ev of ['pagehide', 'visibilitychange']) addEventListener(ev, () => { if (S.started && (ev === 'pagehide' || document.hidden)) remember(); });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lvl = n => Math.min(5, Math.floor(MEM[n].love / 20));
 const PET = { elenwe: ['dear', 'dear', 'dear heart', 'dear heart', 'meleth', 'meleth'], juniper: ['you', 'you', 'sweetpea', 'sweetpea', 'trouble', 'trouble'] };
@@ -1584,13 +1588,45 @@ const GAPS = { elenwe: { soon: ['Back so soon? Good. I\'d only just started miss
     days: ['{n} days! I counted with tea leaves. One leaf a day. I hope you were out doing nice things.', '{n} days! You look good. Did the world treat you right?'], long: ['Look who\'s back! You\'ve been busy out there, I can tell. That\'s GOOD. Now sit and tell me everything.', 'It\'s been ages and I\'m not even a little bit cross. I\'m just glad. Tea?'] } };
 const gapOf = () => { const h = (Date.now() - (MEM.last || 0)) / 36e5; return !MEM.last ? null : h < 6 ? 'soon' : h < 36 ? 'day' : h < 168 ? 'days' : 'long'; };
 // last time's answer to "how was your day", asked after once
-const AFTER = { Lonely: { g: 'elenwe', q: 'Last time you told me the day had been a lonely one. I\'ve thought about that since. Did you manage a hello to someone out there?', a: [['I did', 'You did. Oh, well done, {pet}. That\'s the hard one, the first. Do it again tomorrow and tell me who.', 4], ['Not yet', 'Then it\'s still waiting for you, and so am I. No hurry and no scolding. One hello. I\'ll ask again.', 2], ['It\'s been a little better', 'A little is how it starts. I\'m glad. Keep the little things coming.', 3]] },
-  Long: { g: 'juniper', q: 'Hey, last time your day was SO long. Was today any shorter?', a: [['Much better', 'YES. Good. Short days and long evenings, that\'s the recipe.', 2], ['Long again', 'Ugh. Okay. Then tonight we do nothing at ALL, very thoroughly. And tomorrow you take one real break. Promise me one.', 3]] },
+const AFTER = { Lonely: { g: 'elenwe', q: 'Last time you told me the day had been a lonely one. I\'ve thought about that since. Did you manage a hello to someone out there?', a: [['I did', 'You did. Oh, well done, {pet}. That\'s the hard one, the first. Do it again tomorrow and tell me who.', 4, true], ['Not yet', 'Then it\'s still waiting for you, and so am I. No hurry and no scolding. One hello. I\'ll ask again.', 2, 'Hello'], ['It\'s been a little better', 'A little is how it starts. I\'m glad. Keep the little things coming.', 3]] },
+  Long: { g: 'juniper', q: 'Hey, last time your day was SO long. Was today any shorter?', a: [['Much better', 'YES. Good. Short days and long evenings, that\'s the recipe.', 2], ['Long again', 'Ugh. Okay. Then tonight we do nothing at ALL, very thoroughly. And tomorrow you take one real break. Promise me one.', 3, 'Break']] },
+  Hello: { g: 'elenwe', q: 'I said I would ask again, so, gently: has a hello found its way out of you since?', a: [['It did', 'There. I knew it was in you. Who was it? No, tell me later, and slowly. I want to enjoy it.', 4, true], ['Still not yet', 'Then I shall stop asking and simply go on believing it. That\'s no weight on you, {pet}. It\'s only where I keep my faith.', 2]] },
+  Break: { g: 'juniper', q: 'Okay, promise check! Did you take your one real break? A real one. Staring at a wall doesn\'t count. ...It counts a bit.', a: [['I did', 'YES. A kept promise! I\'m putting a leaf in the jar for it.', 3, true], ['I forgot', 'That\'s okay! Promises keep. Take it now, this counts: sit, breathe, done. See? Kept.', 2]] },
   'Good, actually': { g: 'elenwe', q: 'Last time you\'d had a good day. I\'ve been hoping it started a habit. Has it?', a: [['Another good one', 'Two in a row. I shall start to expect it. Tell me the best part.', 2], ['Not so good today', 'Then today leans on the good one. That\'s what they\'re for. Come and sit.', 3]] },
   Good: { g: 'juniper', q: 'Last time you said GOOD. One word. I\'ve been thinking about it all day. Is it still good?', a: [['Still good', 'Still good! Three more days of that and I\'m baking something.', 2], ['Bit wobbly', 'Wobbly\'s allowed. Wobbly gets extra tea. C\'mere.', 3]] } };
 const UPLINE = { elenwe: ['I find I listen for your step on the stair now. That\'s new.', 'May I call you "dear heart"? I\'ve been doing it in my head for days.', 'I\'ve started leaving the second candle lit. For you. In case.', 'There\'s an old word, "meleth". It means the one the heart goes to. I should like to use it, if you\'ll let me.', 'A hundred and twenty years of evenings, and these are the ones I would keep.'],
   juniper: ['Hey. I like you. Officially. I\'m writing it on the kettle.', 'I\'m calling you sweetpea now. It\'s decided. The leaves voted.', 'I saved you the good cup. The one with the wren on it. Nobody gets the wren cup.', 'You\'re trouble. My favourite trouble. That\'s your name now.', 'If the leaves ever say you\'re leaving for good, I\'m switching to coffee.'] };
 const LATE = { elenwe: ['It\'s past any sensible hour out there. When you\'re ready, the bed is warm. Sleep matters, {pet}.', 'You should be asleep, you know. I say it fondly. Come to bed soon.'], juniper: ['Psst. It\'s really late in your world. Bed? I\'ll tuck.', 'You\'re yawning. I saw. Tea\'s done, quilt\'s that way.'] };
+// more that they keep: the last thing you did together, a night you stayed, a name, days in a row (a row that only ever naps; nobody counts the days you were away)
+const SESS = { name: MEM.name, told: false }, dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const KEEP = { first: { elenwe: 'So that\'s your name. {you}. I\'ve wondered. I\'ll take good care of it.', juniper: '{you}! You told us your name! {you}, {you}, {you}. Sorry. I\'m only trying it on.' },
+  renamed: { elenwe: '{you}, now? Then {you} it is. I\'ll learn it gladly. It suits you.', juniper: 'Wait, it\'s {you} now? Okay! Got it. I\'m writing it on the kettle so I don\'t slip.' },
+  slept: { elenwe: 'You slept here last night. The pillow still has your dent in it. I\'ve been guarding it from Juniper.', juniper: 'You stayed the whole night last time! I made three cups this morning out of habit. Well. Out of hope.' },
+  sleptOnce: { elenwe: 'Last time you stayed until morning. The room was better for it. So was I.', juniper: 'Remember when you fell asleep here and stayed till morning? Best sleepover. Ten out of ten.' },
+  two: { elenwe: 'Two days running. I shan\'t make anything of it. I\'ve only put your cup out already.', juniper: 'You came yesterday AND today! I\'m not counting. I\'m counting a little.' },
+  row: { elenwe: '{n} days in a row you\'ve climbed the stair. I would never ask it of you. I only notice, and I\'m glad.', juniper: '{n} days in a row! That\'s a streak. And if you miss a day it only naps, it doesn\'t end. Tower rules.' },
+  days: { elenwe: 'This is the {n}th day you have spent some part of with us. I keep a ribbon in my diary for each.', juniper: 'Day {n} of you! I keep a jar. One leaf for every day you visit. It\'s getting FULL.' },
+  kept: { elenwe: 'You kept your word to me, you know. I haven\'t forgotten. It is one of my favourite things you\'ve done.', juniper: 'You kept a promise to us. I put a leaf in the jar for it. It\'s the best leaf.' },
+  nights: { elenwe: 'That makes {n} nights you\'ve slept under this roof. By tower law the middle of the bed is yours now.', juniper: '{n} sleepovers! That\'s what these are. I\'ve decided.' },
+  late: { elenwe: 'It\'s very late where you are, {pet}. Let us tuck you in. The world will keep until morning.', juniper: 'Hey. It\'s really, really late out there. Close your eyes? I\'ll do the tucking. I\'m fast.' } };
+const RECALL = { tea: { elenwe: 'Juniper has talked about your tea leaves ever since. I am told they were "extremely promising".', juniper: 'I kept your cup from last time and didn\'t wash out the leaves. I wanted to look at your fortune again.' },
+  read: { elenwe: 'I marked our place in the little book. I haven\'t read ahead. That would be cheating.', juniper: 'Elenw\u00eb put a ribbon in the book where she stopped reading to you. She won\'t let me peek.' },
+  stars: { elenwe: 'I lay under the star ceiling after you\'d gone. It is better with you pointing at things.', juniper: 'We looked at the stars last time! I\'ve found two more since. I saved them for you.' },
+  bottle: { elenwe: 'The bottle is back on its shelf, where it can cause no more trouble. I rather miss the trouble.', juniper: 'I still say that bottle was rigged last time. In my favour. No complaints.' },
+  dance: { elenwe: 'I\'ve been humming the waltz since you last danced in this room. Juniper has asked me, kindly, to stop.', juniper: 'There was dancing last time! I\'ve been practising my twirl since. Don\'t look yet.' },
+  tuck: { elenwe: 'Did you sleep well after we tucked you in? You looked peaceful. I stayed a little while to be sure.', juniper: 'You went out like a candle when we tucked you in last time. I\'m very proud. It\'s a skill.' } };
+const noted = (fn, what) => async function () { let ran = false; wait(4).then(() => { ran = true; }); const r = await fn.apply(this, arguments); if (ran) { MEM.flags.did = what; MEM.flags.didAt = Date.now(); remember(); } return r; };
+teaFortune = noted(teaFortune, 'tea'); readAloud = noted(readAloud, 'read'); stargaze = noted(stargaze, 'stars'); spinBottle = noted(spinBottle, 'bottle'); danceScene = noted(danceScene, 'dance');
+function keepDay() { const now = new Date(), today = dayKey(now); if (MEM.day === today) return false; MEM.streak = MEM.day === dayKey(new Date(now - 864e5)) ? (MEM.streak || 1) + 1 : 1; MEM.days = (MEM.days || 0) + 1; MEM.day = today; return true; }
+// one thing remembered, said once by one of them on your way in; when there is nothing new to remember, the hour you came at
+async function keepsake(g) { const n = g.name, f = MEM.flags, fresh = keepDay(); let s = null;
+  if (!SESS.told && MEM.name && MEM.name !== SESS.name) s = KEEP[SESS.name ? 'renamed' : 'first'][n];
+  else if (!SESS.told && f.slept) { s = KEEP[Date.now() - f.slept < 72e6 ? 'slept' : 'sleptOnce'][n]; delete f.slept; }
+  else if (fresh && MEM.streak === 2) s = KEEP.two[n]; else if (fresh && [3, 5, 7, 10, 14, 21, 30, 50, 100].includes(MEM.streak)) s = KEEP.row[n].replace('{n}', MEM.streak);
+  else if (fresh && [5, 10, 25, 50, 100].includes(MEM.days)) s = KEEP.days[n].replace('{n}', MEM.days);
+  else if (RECALL[f.did] && f.didAt !== f.didSaid) { s = RECALL[f.did][n]; f.didSaid = f.didAt; }
+  else if (f.kept > (f.keptSaid || 0)) { s = KEEP.kept[n]; f.keptSaid = f.kept; }
+  SESS.told = true; SESS.name = MEM.name; remember(); await line(g, s || pick(WHEN[n][DAYPART], n + 'when')); }
 async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM.visits > 0, gap = gapOf(), days = Math.round((Date.now() - (MEM.last || 0)) / 864e5), was = MEM.flags.day; MEM.visits++; MEM.last = Date.now(); remember(); CO.greeted = true;
   await wait(.45); E.attend = J.attend = 60; E.face.to.wide = J.face.to.wide = 1; E.glad = J.glad = 1; line(J, pick(back ? SAY.juniper.back : SAY.juniper.first, 'jg')); await wait(.2); setTimeout(() => { E.face.to.wide = J.face.to.wide = 0; }, 500);
   const a = spotNearYou(.4, -.2), b = spotNearYou(.4, .2); CO.cam = { look: () => J.eyes().lerp(E.eyes(), .5), k: 2.2 };
@@ -1598,9 +1634,9 @@ async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM
   E.hands = shoulders(E, .12); J.hands = shoulders(J, .1, .12); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16; J.tiltT = .2; J.tipT = .05; CO.glowT = .5; thump();
   await line(E, pick(back ? SAY.elenwe.back : SAY.elenwe.first, 'eg'), { soft: true }); fond(E, 2); fond(J, 2); await wait(.9); CO.glowT = 0; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = J.tipT = 0;
   const a2 = spotNearYou(.72, -.34), b2 = spotNearYou(.72, .34); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
-  if (back && gap) { const g1 = Math.random() < .5 ? E : J, g2 = other(g1); await line(g1, pick(GAPS[g1.name][gap], g1.name + 'gap').replace('{n}', String(Math.max(2, days)))); await line(g2, pick(WHEN[g2.name][DAYPART], g2.name + 'when'));
-    const F = gap !== 'soon' && was && AFTER[was]; if (F) { const g = who(F.g); delete MEM.flags.day; remember(); await line(g, F.q); const r = await choose('', F.a.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); } } }
-  else { await line(J, pick(SAY.juniper.after, 'ja')); await line(E, back ? pick(SAY.elenwe.after, 'ea') : pick(WHEN.elenwe[DAYPART], 'ewhen')); }
+  if (back && gap) { const g1 = Math.random() < .5 ? E : J, g2 = other(g1); await line(g1, pick(GAPS[g1.name][gap], g1.name + 'gap').replace('{n}', String(Math.max(2, days)))); await keepsake(g2);
+    const F = gap !== 'soon' && was && AFTER[was]; if (F) { const g = who(F.g); delete MEM.flags.day; remember(); await line(g, F.q); const r = await choose('', F.a.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); if (r[3] === true) MEM.flags.kept = (MEM.flags.kept || 0) + 1; else if (r[3]) MEM.flags.day = r[3]; remember(); } } }
+  else { await line(J, pick(SAY.juniper.after, 'ja')); await line(E, back ? pick(SAY.elenwe.after, 'ea') : pick(WHEN.elenwe[DAYPART], 'ewhen')); keepDay(); remember(); }
   E.mind.linger = 5; J.mind.linger = 3; CO.hello.elenwec = CO.hello.juniperc = 40; }
 async function kissScene(g) { const n = g.name, m = MEM[n], first = !m.kisses, tall = g.headY > 1.5;
   await come(g, .56, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await wait(.45); await line(g, pick(first ? SAY[n].kissFirst : SAY[n].kissBefore, n + 'kb'));
@@ -1649,30 +1685,42 @@ async function talkTo(g) { const n = g.name; await moment(async () => { g.attend
 
 // --- in bed
 // A hand over the quilt: up and down your chest, slow and never quite the same twice; or slow circles on your tummy; or simply resting over your heart.
-function caress(g) { const sd = g.f < 0 ? 1 : -1, o = g.f > 0 ? 0 : 2.1, C = g.car || (g.car = { mode: 'chest', next: rr(18, 30), x: -2.2, z: 1.2 });
-  return t => { let x, z; const u = .5 + .3 * Math.sin(t * .43 + o) + .15 * Math.sin(t * .79 + o * 2.3) + .05 * Math.sin(t * 1.7 + o);
-    if (C.mode === 'tummy') { x = -1.98 + sd * .05 + .06 * Math.cos(t * 1.25 + o); z = 1.2 + sd * .07 + .055 * Math.sin(t * 1.25 + o); } else if (C.mode === 'rest') { x = -2.27 + sd * .07 + .006 * Math.sin(t * 1.1 + o); z = 1.2 + sd * .08; }
-    else { x = lerp(-2.4, -1.96, clamp(u, 0, 1)); z = 1.2 + sd * (.085 + .03 * Math.sin(t * .31 + o * 1.7)); }
-    C.x = ease(C.x, x, 4, .016); C.z = ease(C.z, z, 4, .016); const qy = quiltY(C.x, C.z); return { [g.top]: V(C.x, (qy === null ? QB + .2 : qy) + .026, C.z), pole: POLE, flat: C.dir || (C.dir = V(-.3, 0, -sd).normalize()) }; }; }
-const POLE = V(.5, .8, 0), BEDV = V(BEDCAM.pos[0], BEDCAM.pos[1], BEDCAM.pos[2]), BEDLOOK = V(BEDCAM.pos[0] + .81, BEDCAM.pos[1] - .58, BEDCAM.pos[2]);
-async function bedKiss(g, hers) { const n = g.name; g.attend = 20; g.riseT = 1; g.face.to.blush = .8; if (!hers) await line(g, pick(['Mm? Oh...', 'Come here, then.', 'Yes.'], 'bk'), { soft: true, hold: .5 });
-  CO.cam = { pos: () => { const mt = g.mouth(), d = BEDV.clone().sub(mt).normalize(); return mt.add(d.multiplyScalar(.17)); }, look: () => g.mouth().add(V(0, .02, 0)), k: 1.3 };
-  await wait(1.5); g.face.to.shut = 1; g.face.to.kiss = .8; CO.lidsT = .82; CO.glowT = .9; await wait(.95); smooch(); MEM[n].kisses++; fond(g, 3); await wait(1.5);
-  CO.lidsT = 0; CO.glowT = 0; g.face.to.kiss = 0; g.riseT = 0; CO.cam = { pos: BEDV, look: () => g.eyes(), k: 1.6 }; await wait(.6); g.face.to.shut = 0; await line(g, pick(SAY[n].bedKiss, n + 'bk'), { soft: true }); CO.cam = { pos: BEDV, look: () => BEDLOOK, k: 2 }; await wait(1.1); }
-async function tuckIn() { const E = who('elenwe'), J = who('juniper'); PART.lamps.on = false; CO.dimT = 1; CO.tuckT = 1; sfx.cloth(); await line(E, SAY.elenwe.tuck[0], { soft: true }); sfx.cloth(); await line(J, SAY.juniper.tuck[0], { soft: true });
-  for (const c of candles) c.target = 0; const d = music('lullaby'); await wait(1.5); line(J, '♪ mm-hm, mm-hmm, mm…', { soft: true, hold: 5 }); await wait(d * .3); CO.lidsT = .35; line(E, '♪ mm… hm-hmm…', { soft: true, hold: 5 }); await wait(d * .3); CO.lidsT = .6; await wait(d * .25);
+const rz = (a, b) => a + (b - a) * Math.random();      // unlike rr, not the same every evening
+function caress(g) { const sd = g.f < 0 ? 1 : -1, o = g.f > 0 ? 0 : 2.1, C = g.car || (g.car = { mode: 'chest', next: rz(20, 36), x: -2.2, z: 1.2 + sd * .1, tx: -2.2, tz: 1.2 + sd * .17 }), la = g.bone['J_Bip_' + g.top + '_LowerArm'], D = V(-.45, 0, -sd).normalize(), Ew = V(0, 0, 0), HL = .16;
+  return t => { let x, z; const dt = clamp(t - (C.t === undefined ? t : C.t), 0, .1), u = .5 + .3 * Math.sin(t * .43 + o) + .15 * Math.sin(t * .79 + o * 2.3) + .05 * Math.sin(t * 1.7 + o); C.t = t;
+    // her fingers carry on from her forearm, so the wrist is never turned, and lean a little toward your head; each hand keeps to her own half of you, fingertips short of the middle
+    if (la) { la.getWorldPosition(Ew); let fx = C.x - Ew.x, fz = C.z - Ew.z; const fl = Math.hypot(fx, fz) || 1; fx = fx / fl * .7 - .3; fz = fz / fl * .7 - sd * .3; if (fz * sd > -.35) fz = -sd * .35; const k = 1 / Math.hypot(fx, fz); D.x = ease(D.x, fx * k, 3, dt); D.z = ease(D.z, fz * k, 3, dt); D.y = 0; D.normalize(); }
+    const off = .03 + HL * Math.abs(D.z);
+    if (C.mode === 'tummy') { x = -1.98 + sd * .07 + .055 * Math.cos(t * 1.1 + o); z = 1.2 + sd * (off + .05 + .05 * Math.sin(t * 1.1 + o)); } else if (C.mode === 'rest') { x = -2.27 + sd * .07 + .006 * Math.sin(t * 1.1 + o); z = 1.2 + sd * off; }
+    else { x = lerp(-2.4, -1.96, clamp(u, 0, 1)); z = 1.2 + sd * (off + .02 + .02 * Math.sin(t * .31 + o * 1.7)); }
+    C.tx = ease(C.tx, x, 3, dt); C.tz = ease(C.tz, z, 3, dt); C.x = ease(C.x, C.tx, 6, dt); C.z = ease(C.z, C.tz, 6, dt); const qy = quiltY(C.x, C.z), qt = quiltY(C.x + D.x * .125, C.z + D.z * .125), y = qy === null ? QB + .2 : qy;
+    C.sl = ease(C.sl || 0, qt === null ? 0 : clamp((qt - y) / .125 + .12, -.7, .7), 5, dt);      // and the hand lies along the slope of the quilt under it
+    return { [g.top]: V(C.x, y + .025 + .003 * Math.sin(t * .9 + o), C.z), pole: POLE, flat: (C.dir || (C.dir = V(0, 0, 0))).set(D.x, C.sl, D.z).normalize() }; }; }
+const POLE = V(1, .22, 0), BEDV = V(BEDCAM.pos[0], BEDCAM.pos[1], BEDCAM.pos[2]), BEDLOOK = V(BEDCAM.pos[0] + .81, BEDCAM.pos[1] - .58, BEDCAM.pos[2]);
+async function bedKiss(g, hers) { const n = g.name; if (CO.leave) return; g.attend = 20; g.riseT = 1; g.face.to.blush = .8; if (!hers) await line(g, pick(['Mm? Oh...', 'Come here, then.', 'Yes.'], 'bk'), { soft: true, hold: .5 });
+  CO.cam = { pos: () => { const mt = g.mouth(), d = BEDV.clone().sub(mt).normalize(); return mt.add(d.multiplyScalar(.17)); }, look: () => g.mouth().add(V(0, .02, 0)), k: 1.3 }; CO.rollT = g.f * 1.05;      // your head turns on the pillow to meet hers, so her face comes level
+  await wait(1.5); if (CO.leave) return; g.face.to.shut = 1; g.face.to.kiss = .8; CO.lidsT = .82; CO.glowT = .9; await wait(.95); smooch(); MEM[n].kisses++; fond(g, 3); await wait(1.5);
+  CO.lidsT = 0; CO.glowT = 0; CO.rollT = 0; g.face.to.kiss = 0; g.riseT = 0; CO.cam = { pos: BEDV, look: () => g.eyes(), k: 1.6 }; await wait(.6); g.face.to.shut = 0; await line(g, pick(SAY[n].bedKiss, n + 'bk'), { soft: true }); CO.cam = { pos: BEDV, look: () => BEDLOOK, k: 2 }; await wait(1.1); }
+async function tuckIn() { const E = who('elenwe'), J = who('juniper'); if (!CO.tucked) CO.tucked = { lamps: PART.lamps.on, c: candles.map(c => c.target) }; PART.lamps.on = false; CO.dimT = 1; CO.tuckT = 1; sfx.cloth(); await line(E, SAY.elenwe.tuck[0], { soft: true }); sfx.cloth(); await line(J, SAY.juniper.tuck[0], { soft: true });
+  if (CO.leave) return; for (const c of candles) c.target = 0; MEM.flags.did = 'tuck'; MEM.flags.didAt = Date.now(); remember(); const d = music('lullaby'); await wait(1.5); line(J, '♪ mm-hm, mm-hmm, mm…', { soft: true, hold: 5 }); await wait(d * .3); CO.lidsT = .35; line(E, '♪ mm… hm-hmm…', { soft: true, hold: 5 }); await wait(d * .3); CO.lidsT = .6; await wait(d * .25); if (CO.leave) return;
   const c = await choose('', [['Sleep until morning', 1], ['Stay awake a little longer', 0]]); if (c) await sleep(); else CO.lidsT = 0; }
-async function sleep() { const E = who('elenwe'), J = who('juniper'); CO.dimT = 1; CO.lidsT = 1; await wait(3.2); setTod(1); setRain(0); MEM.nights++; remember(); await wait(2.6); CO.dimT = 0; CO.tuckT = 0; CO.lidsT = .5; await wait(1.2); CO.lidsT = 0;
-  E.attend = J.attend = 30; await line(J, pick(SAY.juniper.morning, 'jm'), { soft: true }); await line(E, pick(SAY.elenwe.morning, 'em'), { soft: true }); fond(E, 2); fond(J, 2); }
-async function bedMenu() { await moment(async () => { const E = who('elenwe'), J = who('juniper');
+async function sleep() { const E = who('elenwe'), J = who('juniper'); CO.dimT = 1; CO.lidsT = 1; await wait(3.2); if (CO.leave) return; PART.lamps.on = false; for (const c of candles) c.target = 0; CO.tucked = null; setTod(1); setRain(0); MEM.nights++; MEM.flags.slept = Date.now(); remember(); await wait(2.6); CO.dimT = 0; CO.tuckT = 0; CO.lidsT = .5; await wait(1.2); CO.lidsT = 0;
+  E.attend = J.attend = 30; await line(J, pick(SAY.juniper.morning, 'jm'), { soft: true }); await line(E, pick(SAY.elenwe.morning, 'em'), { soft: true }); fond(E, 2); fond(J, 2);
+  if ([3, 7, 14, 30, 50, 100].includes(MEM.nights) && !CO.leave) { const g = Math.random() < .5 ? E : J; await line(g, KEEP.nights[g.name].replace('{n}', MEM.nights), { soft: true }); } CO.bedKiss = rz(240, 540); CO.bedSay = rz(14, 24); }
+async function bedMenu() { if (CO.leave) return; await moment(async () => { const E = who('elenwe'), J = who('juniper'); if (CO.talk) { CO.talk.t = 99; CO.talk.hold = Math.min(CO.talk.hold, .2); }      // a whisper in the air makes way for the menu
   const c = await choose('', [['Kiss Elenwë', 'ke'], ['Kiss Juniper', 'kj'], ['Ask them to stroke your chest', 'chest'], ['Ask for slow circles on your tummy', 'tummy'], ['Ask them just to hold you', 'rest'], ['Ask to be tucked in', 'tuck'], ['Ask Elenw\u00eb to read to you', 'read'], ['Whisper something…', 'type'], ['Sleep until morning', 'sleep'], ['Get up', 'up']]);
   if (c === 'ke') await bedKiss(E); else if (c === 'kj') await bedKiss(J); else if (c === 'tuck') await tuckIn(); else if (c === 'read') await readAloud(); else if (c === 'sleep') await sleep(); else if (c === 'up') setTimeout(() => settle('walk'), 60);
   else if (c === 'type') { const w = await choose('Whisper to', [['Elenw\u00eb', E], ['Juniper', J]]); if (w) await typeTo(w); }
-  else if (c) { for (const g of FOLK) if (g.car) { g.car.mode = c; g.car.next = rr(40, 70); } const g = Math.random() < .5 ? E : J; await line(g, pick(SAY[g.name][c], g.name + c), { soft: true }); } }); }
-function bedMind(dt, t) { CO.bedT += dt; for (const g of FOLK) { if (!g.hands && !CO.busy && g.bl >= 1) g.hands = caress(g); if (g.car && !CO.busy) { g.car.next -= dt; if (g.car.next < 0) { g.car.next = rr(18, 34); g.car.mode = Math.random() < .62 ? 'chest' : Math.random() < .6 ? 'tummy' : 'rest'; } } }
-  if (CO.busy || CO.menu || CO.talk) return; CO.bedSay -= dt; CO.bedKiss -= dt;
-  if (CO.bedKiss < 0) { CO.bedKiss = rr(110, 220); const g = FOLK[(Math.random() * 2) | 0]; moment(() => bedKiss(g, true)); return; }      // now and then, rarely, one of them leans up and kisses you
-  if (CO.bedSay < 0) { CO.bedSay = rr(9, 17); const g = FOLK[CO.bedN = ((CO.bedN || 0) + 1) % 2]; line(g, pick(SAY[g.name].bed, g.name + 'bed'), { soft: true }); } }
+  else if (c) { for (const g of FOLK) if (g.car) { g.car.mode = c; g.car.next = rz(70, 120); } const g = Math.random() < .5 ? E : J; await line(g, pick(SAY[g.name][c], g.name + c), { soft: true }); } }); }
+function bedMind(dt, t) { CO.bedT += dt;
+  if (CO.leave) { if (CO.busy) { if (CO.menu) CO.menu.done(null); if (CO.ask) CO.ask(null); hurry(); for (const k of CO.timers) k.t = Math.min(k.t, .03); } else if (!S.busy) { CO.leave = false; settle('walk'); } return; }      // asked to get up in the middle of something: it is wound up quickly, and then you get up
+  if (!CO.cam && !S.busy) { pos.x = ease(pos.x, BEDV.x, 3, dt); pos.y = ease(pos.y, BEDV.y, 3, dt); pos.z = ease(pos.z, BEDV.z, 3, dt); }      // your head goes back to the pillow after a kiss
+  for (const g of FOLK) { if (!g.hands && !CO.busy && g.bl >= 1) g.hands = caress(g); if (g.car && !CO.busy) { g.car.next -= dt; if (g.car.next < 0) { g.car.next = rz(20, 38); g.car.mode = Math.random() < .62 ? 'chest' : Math.random() < .6 ? 'tummy' : 'rest'; } } }
+  if (CO.busy || CO.menu || CO.talk || CO.ask || S.busy) return; CO.bedSay -= dt; if (!CO.tucked) CO.bedKiss -= dt;
+  if (CO.up) { const u = CO.up; CO.up = null; u.g.attend = 8; u.g.face.to.blush = 1; line(u.g, UPLINE[u.g.name][u.l - 1], { soft: true }); CO.bedSay = rz(14, 24); return; }
+  if (CO.bedKiss < 0) { CO.bedKiss = rz(240, 540); const g = FOLK[(Math.random() * 2) | 0]; moment(() => bedKiss(g, true)); return; }      // now and then, rarely, one of them leans up and kisses you
+  if (CO.bedSay < 0) { CO.bedSay = rz(12, 24) * (CO.tucked ? 1.8 : 1); const g = FOLK[CO.bedN = ((CO.bedN || 0) + 1) % 2];
+    if (DAYPART === 'late' && !CO.lateBed && !CO.tucked && CO.bedT > 70) { CO.lateBed = true; line(g, KEEP.late[g.name], { soft: true }); } else line(g, pick(SAY[g.name].bed, g.name + 'bed'), { soft: true }); } }
 
 // --- noticing: what they do when you are simply in the room
 const PREV = {};
