@@ -196,6 +196,7 @@ body:not(.in) #hearts { visibility: hidden; }
 <script src="juniper-head.glb.js"></script>
 <script src="juniper-body.glb.js"></script>
 <script src="companions.js"></script>
+<script src="prop-kit.js"></script>
 <script>
 (function () {
 'use strict';
@@ -899,9 +900,12 @@ for (const z of [BED.z0 + .12, BED.z1 - .12]) { const h = put(new T.TorusGeometr
 HOME = room;
 
 // ---------- candles ----------
-const candles = [];
+const candles = []; let KIT = null;
 function candle(x, y, z, h, lit) {
-  put(new T.CylinderGeometry(.022, .026, h, 10), M.wax, x, y + h / 2, z, { noCast: true });
+  // the prop kit's candle (tapered pillar, dished top, run-down drips, a wick) where the kit is there; the plain cylinder otherwise
+  let body = null; try { if (window.Props) { KIT = KIT || window.Props.create(T, {}); body = KIT.candle({ h, r: .024, seed: candles.length + 3 }); } } catch (e) { body = null; }
+  if (body) { body.position.set(x, y, z); body.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } }); room.add(body); }
+  else put(new T.CylinderGeometry(.022, .026, h, 10), M.wax, x, y + h / 2, z, { noCast: true });
   put(new T.CylinderGeometry(.045, .05, .012, 12), M.brass, x, y + .006, z, { noCast: true });
   const f = new T.Sprite(new T.SpriteMaterial({ map: flameTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); f.material.toneMapped = false;
   f.position.set(x, y + h + .035, z); room.add(f);
