@@ -44,3 +44,5 @@ Quaternius packs are CC0 1.0 per the licence table in trebeljahr/quaternius-show
 | `q_bottle_2.glb` | rpg_items_pack/Potion2_Empty.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
 | `q_bottle_3.glb` | rpg_items_pack/Potion3_Empty.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
 | `q_scroll.glb` | rpg_items_pack/Scroll.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
+| `q_vase.glb` | modular_dungeon_1/Vase.glb | https://quaternius.com/packs/modulardungeon.html | CC0-1.0 |
+| `q_pot.glb` | survival_pack/Pot.glb | https://quaternius.com/packs/modularmedievalbuildings.html | CC0-1.0 |
