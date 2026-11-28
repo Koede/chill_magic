@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lighting and metalwork props</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9dcc0;font:15px/1.4 Georgia,serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+nav{position:fixed;left:12px;top:10px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;text-shadow:0 1px 6px #000}
+nav button{font:inherit;color:#e9dcc0;background:rgba(20,16,12,.55);border:1px solid rgba(233,220,192,.28);border-radius:3px;padding:7px 10px;cursor:pointer;min-height:36px}
+nav button[aria-pressed=true]{background:#f2b765;color:#1a1208;border-color:#f2b765}
+#cap{position:fixed;left:12px;bottom:12px;right:12px;max-width:40em;font-style:italic;opacity:.85;text-shadow:0 1px 6px #000}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<nav id="nav"></nav>
+<div id="cap"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../shared/prop-kit.js"></script>
+<script src="pack-lighting.js"></script>
+<script>
+(function () {
+'use strict';
+const T = THREE, q = new URLSearchParams(location.search);
+const P = Props.create(T, { textureBase: q.get('tex') || '../../assets/textures/' });
+const names = PropsLighting.install(P);
+
+/* the list shown in the nav: one button per builder, plus the three lantern styles */
+const items = [
+  ['Brass lantern', () => P.hangingLantern({ style: 'brass' }), 'Hanging lantern, brass frame, amber glass. Origin at the ceiling hook.'],
+  ['Cage lantern', () => P.hangingLantern({ style: 'cage' }), 'Hanging lantern, iron cage with amber glass.'],
+  ['Paper lantern', () => P.hangingLantern({ style: 'paper' }), 'Hanging paper lantern, ribbed brass, lit from inside.'],
+  ['Wall sconce', () => P.wallSconce(), 'Wall sconce: brass plate, curled arm, drip cup and candle.'],
+  ['Candelabra', () => P.candelabra(), 'Three-light candelabra on a stepped brass foot.'],
+  ['Chandelier', () => P.chandelier(), 'Six-arm chandelier with candles and glass drops, hung on a chain.'],
+  ['Candle wheel', () => P.candleWheel(), 'Wrought-iron candle wheel: three chains, eight candles on the rim.'],
+  ['Poker set', () => P.pokerSet(), 'Fire-iron stand with poker, tongs and shovel.'],
+  ['Log basket', () => P.logBasket(), 'Wicker log basket with a walnut handle and seven logs.'],
+  ['Brass bell', () => P.brassBell(), 'Brass hand bell with a clapper and a loop handle.'],
+  ['Coat rail', () => P.coatRack(), 'Coat hook rail: walnut rail, five brass hooks, on the wall.'],
+  ['Door knocker', () => P.doorKnocker(), 'Brass door knocker with a boss and a strike plate.'],
+  ['Hinge', () => P.hinge(), 'Butt hinge, five knuckles, four brass screws.'],
+  ['Latch', () => P.latch(), 'Thumb latch: iron plate, pivot boss and lever.'],
+  ['Key ring', () => P.keyRing(), 'Brass key ring with three keys lying on the table.'],
+  ['Horseshoe', () => P.horseshoe(), 'Horseshoe charm with six nail holes and a brass loop.'],
+  ['Fairy lights', () => P.fairyLights(), 'Hanging string of fairy lights, fourteen bulbs.']
+];
+
+const canvas = document.getElementById('view'), nav = document.getElementById('nav'), cap = document.getElementById('cap');
+const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+if (renderer.outputEncoding !== undefined && T.sRGBEncoding) renderer.outputEncoding = T.sRGBEncoding;
+
+const scene = new T.Scene(); scene.background = new T.Color(0x171410);
+const cam = new T.PerspectiveCamera(30, 1, .01, 50);
+scene.add(new T.HemisphereLight(0xffe8c8, 0x2a2018, .55));
+const key = new T.DirectionalLight(0xfff0dc, 1.1); key.position.set(2, 4, 3); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: .5, far: 12 }); scene.add(key);
+const warm = new T.PointLight(0xffb060, 1.2, 2.5, 2); scene.add(warm);
+const ground = new T.Mesh(new T.CircleGeometry(3, 64), new T.MeshStandardMaterial({ color: 0x2b241d, roughness: .95 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const pivot = new T.Group(); scene.add(pivot);
+
+let current = null, drag = null, spin = 0, last = 0;
+function show(i) {
+  if (current) { pivot.remove(current); current.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const [label, make, text] = items[i];
+  current = make(); pivot.add(current);
+  current.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const box = new T.Box3().setFromObject(current), c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3());
+  /* stand the object on the floor for the turntable: standing props keep their origin, hanging ones move to a stand-in mount */
+  const hanging = /hanging|chandelier|candle wheel|fairy|coat|sconce|knocker|latch|hinge/i.test(label + current.name);
+  current.position.set(0, hanging ? -box.min.y : 0, 0);
+  const r = Math.max(size.x, size.y, size.z) * .9 + .25;
+  cam.position.set(0, Math.max(size.y * .6, .35) + .2, r * 1.9); cam.lookAt(0, size.y * .45, 0);
+  warm.position.set(0, Math.max(size.y * .6, .3), r * .8);
+  cap.textContent = label + ': ' + text + (current.userData.flames ? ' Light points: ' + current.userData.flames.length + '.' : '');
+  [...nav.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+}
+items.forEach(([label], i) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => show(i); nav.appendChild(b); });
+nav.children[0].setAttribute('aria-pressed', true);
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, s: spin }; canvas.style.cursor = 'grabbing'; });
+addEventListener('pointerup', () => { drag = null; canvas.style.cursor = 'grab'; });
+addEventListener('pointermove', e => { if (drag) spin = drag.s + (e.clientX - drag.x) * .01; });
+
+function frame(t) {
+  const dt = (t - last) / 1000 || 0; last = t;
+  if (!drag) spin += dt * .35;
+  pivot.rotation.y = spin;
+  if (current && current.userData.flames) warm.intensity = 1.1 + .15 * Math.sin(t / 180);
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+show(0);
+requestAnimationFrame(frame);
+window.__propsLighting = { names, count: items.length, show };
+})();
+</script>
+</body>
+</html>
