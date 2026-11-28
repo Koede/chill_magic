@@ -28,3 +28,15 @@ Search reach from this cloud session: Poly Haven via the zuujis-cc0 GitHub mirro
 ## Extra (not on the list)
 - large_iron_gate.glb (Poly Haven large_iron_gate, CC0): wrought-iron gate, useful for the entrance or courtyard.
 - modular_fort_01.glb is 10.6 MB, the largest file in this pack. Check it before use.
+
+## Fantasy pass (update)
+Stylised low-poly Quaternius models (CC0-1.0) are now in web/assets/fantasy/quaternius/. They are for painterly rooms only, because Forest's rule keeps realistic models in the hero rooms.
+
+| Item | Update | File |
+|---|---|---|
+| Arched wooden door | Also found as low-poly doors (Quaternius Door_Round, Door_Straight, modmed_Door) | web/assets/fantasy/quaternius/ |
+| Leaded-glass window frame, round stained glass | Still NOT FOUND as realistic. Low-poly Quaternius windows (Window_1..4, modmed_WindowGothic, modmed_WindowSquare, dungeon_Window) can stand in for painterly rooms | web/assets/fantasy/quaternius/ |
+| Stone arch | Partial: modmed_WallEntrance and dungeon_Entrance (stone wall openings) | web/assets/fantasy/quaternius/ |
+| Stair rail and newel | Partial: Stairs (village and dungeon) with no rail | web/assets/fantasy/quaternius/ |
+| Wall sconce (extra) | dungeon_Torch_wall | web/assets/fantasy/quaternius/ |
+| Trapdoor, rope ladder, mantel, shelf brackets, moulding, niche, oriel | Still NOT FOUND | - |
