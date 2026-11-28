@@ -1544,7 +1544,7 @@ function spotNearYou(dist, side) { const fx = -Math.sin(yaw), fz = -Math.cos(yaw
   return s; }
 const faceYou = p => Math.atan2(p.x - pos.x, p.z - pos.z);
 async function goTo(g, x, z, o) { o = o || {}; const M_ = g.mind, tk = ++M_.tk; g.free = true; g.hands = null; M_.face = false; M_.turn = undefined; const p0 = g.root.position;
-  if (g.state !== 'stand') { const cx = CX - p0.x, cz = CZ - p0.z, cd = Math.hypot(cx, cz) || 1, k = g.state === 'desk' ? .36 : g.state === 'hold' ? 0 : .14; g.setState('stand', { x: p0.x + cx / cd * k, z: p0.z + cz / cd * k, yaw: g.yaw }, g.state === 'hold' ? .4 : .75); await wait(g.blDur + .03); if (M_.tk !== tk) return false; }
+  if (g.state !== 'stand') { const cx = CX - p0.x, cz = CZ - p0.z, cd = Math.hypot(cx, cz) || 1, k = g.state === 'desk' ? .36 : g.state === 'hold' ? 0 : .14; g.setState('stand', { x: p0.x + cx / cd * k, z: p0.z + cz / cd * k, yaw: g.yaw }, g.state === 'hold' ? .35 : o.run ? .38 : .6); await wait(g.blDur + .02); if (M_.tk !== tk) return false; }
   g.run = !!o.run; g.moving = true; await new Promise(res => { M_.goal = { x, z }; M_.t = 0; M_.res = res; }); if (M_.tk !== tk) return false; g.moving = false; g.run = false;
   if (o.pose) { g.setState(o.pose, { x, z, yaw: o.yaw === undefined ? g.yaw : o.yaw, y: o.y }, o.dur || .7); await wait((o.dur || .7) + .03); } else if (o.yaw !== undefined) { M_.turn = o.yaw; await wait(.4); }
   return M_.tk === tk; }
@@ -1558,7 +1558,7 @@ function steer(g, dt) { const M_ = g.mind;
     let vx = dx / d, vz = dz / d;
     for (const [ox, oz, r] of blocks(g, G)) { const ex = p.x - ox, ez = p.z - oz, ed = Math.hypot(ex, ez) || .001, R = r + .26; if (ed > R + .4 || ex * vx + ez * vz > 0) continue;
       const k = clamp((R + .4 - ed) / .4, 0, 1) * clamp(d / .5 - .2, 0, 1); let tx = -ez / ed, tz = ex / ed; if (tx * vx + tz * vz < 0) { tx = -tx; tz = -tz; } vx = lerp(vx, tx, k * .9); vz = lerp(vz, tz, k * .9); if (ed < R && d > .5) { vx += ex / ed * (R - ed) * 6; vz += ez / ed * (R - ed) * 6; } }
-    const vl = Math.hypot(vx, vz) || 1, sp = (g.run ? 2.5 : .95) * dt * Math.min(1, d / .22 + .25); const s = onFloor(p.x + vx / vl * sp, p.z + vz / vl * sp, .34); p.x = s.x; p.z = s.z;
+    const vl = Math.hypot(vx, vz) || 1, sp = (g.run ? 3.4 : 1.25) * dt * Math.min(1, d / .22 + .25); const s = onFloor(p.x + vx / vl * sp, p.z + vz / vl * sp, .34); p.x = s.x; p.z = s.z;
     g.yaw = angTo(g.yaw, Math.atan2(-vx, -vz), 9, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw); g.step += sp * (g.run ? 3.6 : 5.4); }
   else if (g.free && g.bl >= 1 && (g.state === 'stand' || g.state === 'hold') && (M_.face || M_.turn !== undefined)) { const to = M_.face ? faceYou(g.st.pos) : M_.turn; g.yaw = angTo(g.yaw, to, 6, dt); g.st.rq.setFromAxisAngle(UPV, g.yaw);
     if (!M_.face && Math.abs(Math.atan2(Math.sin(to - g.yaw), Math.cos(to - g.yaw))) < .02) M_.turn = undefined; } }
@@ -1592,9 +1592,9 @@ const UPLINE = { elenwe: ['I find I listen for your step on the stair now. That\
   juniper: ['Hey. I like you. Officially. I\'m writing it on the kettle.', 'I\'m calling you sweetpea now. It\'s decided. The leaves voted.', 'I saved you the good cup. The one with the wren on it. Nobody gets the wren cup.', 'You\'re trouble. My favourite trouble. That\'s your name now.', 'If the leaves ever say you\'re leaving for good, I\'m switching to coffee.'] };
 const LATE = { elenwe: ['It\'s past any sensible hour out there. When you\'re ready, the bed is warm. Sleep matters, {pet}.', 'You should be asleep, you know. I say it fondly. Come to bed soon.'], juniper: ['Psst. It\'s really late in your world. Bed? I\'ll tuck.', 'You\'re yawning. I saw. Tea\'s done, quilt\'s that way.'] };
 async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM.visits > 0, gap = gapOf(), days = Math.round((Date.now() - (MEM.last || 0)) / 864e5), was = MEM.flags.day; MEM.visits++; MEM.last = Date.now(); remember(); CO.greeted = true;
-  await wait(1.3); E.attend = J.attend = 60; E.face.to.wide = J.face.to.wide = 1; E.glad = J.glad = 1; line(J, pick(back ? SAY.juniper.back : SAY.juniper.first, 'jg')); await wait(.6); E.face.to.wide = J.face.to.wide = 0;
+  await wait(.45); E.attend = J.attend = 60; E.face.to.wide = J.face.to.wide = 1; E.glad = J.glad = 1; line(J, pick(back ? SAY.juniper.back : SAY.juniper.first, 'jg')); await wait(.2); setTimeout(() => { E.face.to.wide = J.face.to.wide = 0; }, 500);
   const a = spotNearYou(.4, -.2), b = spotNearYou(.4, .2); CO.cam = { look: () => J.eyes().lerp(E.eyes(), .5), k: 2.2 };
-  await Promise.all([goTo(J, b.x, b.z, { run: true, pose: 'hold', yaw: faceYou(b), dur: .4 }), wait(.3).then(() => goTo(E, a.x, a.z, { run: true, pose: 'hold', yaw: faceYou(a), dur: .4 }))]);
+  await Promise.all([goTo(J, b.x, b.z, { run: true, pose: 'hold', yaw: faceYou(b), dur: .3 }), wait(.1).then(() => goTo(E, a.x, a.z, { run: true, pose: 'hold', yaw: faceYou(a), dur: .3 }))]);
   E.hands = shoulders(E, .12); J.hands = shoulders(J, .1, .12); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16; J.tiltT = .2; J.tipT = .05; CO.glowT = .5; thump();
   await line(E, pick(back ? SAY.elenwe.back : SAY.elenwe.first, 'eg'), { soft: true }); fond(E, 2); fond(J, 2); await wait(.9); CO.glowT = 0; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = J.tipT = 0;
   const a2 = spotNearYou(.72, -.34), b2 = spotNearYou(.72, .34); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
