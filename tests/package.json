@@ -1,0 +1,10 @@
+{
+  "name": "chill-magic-page-tests",
+  "private": true,
+  "scripts": {
+    "test": "node run-page-tests.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}
