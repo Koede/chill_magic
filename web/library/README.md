@@ -5,7 +5,7 @@ The heart of Wrenhaven (design bible section 5.1), laid out from the academy pla
 Open `web/library/index.html` in a browser. It needs no install, but it needs a connection for three.js.
 
 - Walk with W A S D (Shift to hurry), look by dragging (or click to hold the mouse), **E** to use things, **J** for the journal.
-- 1 / 2 / 3 switch drizzle, rain and storm. M toggles sound.
+- 1 / 2 / 3 switch drizzle, rain and storm. G toggles golden hour (`?tod=gold` starts there). M toggles sound.
 - Books: click or → turns the page, ← goes back, E closes.
 - `?from=balcony` starts at the top of the east stair, coming down (the balcony's stair links here). `?fast=4` speeds up time, for testing.
 
