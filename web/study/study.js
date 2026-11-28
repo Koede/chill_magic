@@ -128,7 +128,11 @@ A.use({ id: 'fire', obj: [embers, flames[1]], dist: 3, label: () => S.fire > 1 ?
 A.use({ id: 'kettle', obj: kettle, label: 'listen to the copper kettle', act() { A.sfx('tea/kettle_boil_whistle', .4); A.note('The kettle on its hook is just on the boil.'); } });
 
 /* ---------- wingback armchairs (swivel between the window and the fire) ---------- */
+const KIT = (function () { try { return window.Props ? window.Props.create(T, {}) : null; } catch (e) { return null; } })();
 function wingback(burn) {
+  if (KIT) { const g = A.grp(0, 0, 0); g.add(KIT.wingback({ fabric: 'velvet', tint: 0x7a2e34, wood: 'darkwood' }));
+    if (burn) { const m = A.plane(.12, .09, A.mat(0x1c1410, { rough: 1 }), -.335, .562, .05, 0, g); m.rotation.x = -Math.PI / 2; }
+    return g; }
   const g = A.grp(0, 0, 0), leg = A.mat('dark_wood', { tile: .4, color: 0x6a4a36 });
   [[-.3, -.28], [.3, -.28], [-.3, .28], [.3, .28]].forEach(([x, z]) => A.cyl(.03, .02, .16, leg, x, .08, z, 8, g));
   A.box(.7, .22, .66, oxblood, 0, .27, 0, g);                          // frame

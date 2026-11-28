@@ -124,7 +124,9 @@ H.blob(8, 4, 8, 2.4, .5);
 
 // ladder-back chair
 const chairMat = M.dark;
+const KIT = (function () { try { return window.Props ? window.Props.create(T, { textureBase: '../../assets/textures/' }) : null; } catch (e) { return null; } })();
 function makeChair() {
+  if (KIT) { const kc = KIT.chair({ wood: 'darkwood' }), g = new T.Group(); kc.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(kc); return g; }
   const g = new T.Group();
   [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]].forEach(([x, z]) => box(x - .018, x + .018, 0, .45, z - .018, z + .018, chairMat, g, { noCast: false }));
   box(-.22, .22, .45, .49, -.22, .22, M.oak, g);                       // seat
@@ -139,7 +141,7 @@ for (let i = 0; i < 12; i++) {
   const x = 4.55 + i * .58 + .22;
   [[2.82, 0], [4.78, Math.PI]].forEach(([z, ry], side) => {
     const c = chairProto.clone(true); c.position.set(x, 0, z); c.rotation.y = ry + rr(-.05, .05); c.position.z += (side ? 1 : -1) * rr(0, .12); R.add(c); chairs.push({ x, z: c.position.z, side, g: c, i });
-    if (i === 7 && side === 0) { const heart = new T.Mesh(new T.CircleGeometry(.03, 12), plain(0x2a1a0e, 1)); heart.position.set(0, .83, -.17); heart.rotation.y = Math.PI; c.add(heart); c.userData.heart = true; }
+    if (i === 7 && side === 0) { const heart = new T.Mesh(new T.CircleGeometry(.03, 12), plain(0x2a1a0e, 1)); heart.position.set(0, KIT ? .832 : .83, KIT ? -.244 : -.17); heart.rotation.y = Math.PI; c.add(heart); c.userData.heart = true; }
   });
 }
 // the place settings, with Elenwë's swan napkins, and candles on silver sticks
