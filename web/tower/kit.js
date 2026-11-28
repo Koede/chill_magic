@@ -57,7 +57,8 @@ const texCache = {};
 function loadTex(path, srgb, repeat) {
   const key = path + (repeat ? repeat.join('x') : '');
   if (texCache[key]) return texCache[key];
-  const t = texLoader.load(path, undefined, undefined, () => {});
+  const t = texLoader.load(path, undefined, undefined, () => { t._failed = true; (t._onFail || []).forEach(f => f()); t._onFail = []; });
+  t._onFail = [];
   if (srgb) t.encoding = T.sRGBEncoding;
   t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8;
   if (repeat) t.repeat.set(repeat[0], repeat[1]);
@@ -73,6 +74,9 @@ function mat(name, o) {
     if (o.normal !== 0) { m.normalMap = loadTex(base + 'normal.jpg', false, o.repeat); const n = o.normal == null ? 0.7 : o.normal; m.normalScale.set(n, n); }
     if (o.roughMap !== false) m.roughnessMap = loadTex(base + 'rough.jpg', false, o.repeat);
     if (o.color) m.color.set(o.color);
+    // the texture pack is missing (served without the assets): fall back to the flat colour
+    const fallback = () => { m.map = m.normalMap = m.roughnessMap = null; m.color.set(TEX_COLOR[name]); if (o.color) m.color.lerp(new T.Color(o.color), .5); m.needsUpdate = true; };
+    if (m.map._failed) fallback(); else m.map._onFail.push(fallback);
   } else {
     m.color.set(o.color || TEX_COLOR[name] || '#999');
     if (o.color && TEX_COLOR[name] && name) m.color.set(TEX_COLOR[name]).lerp(new T.Color(o.color), 0.5);
@@ -293,6 +297,22 @@ function start(cfg) {
   let startMood = Q.get('mood') || cfg.mood;
   if (!startMood) { try { startMood = localStorage.getItem('tower-mood'); } catch (e) {} }
   applyMood(MOODS[startMood] ? startMood : 'rain'); snapMood();
+  // a cup of tea carried up from the kettle landing (kettle.html stores when you took it)
+  let teaAt = 0; try { teaAt = +localStorage.getItem('tower-tea') || 0; } catch (e) {}
+  if (!cfg.noCarriedTea && cfg.controls !== 'orbit' && teaAt && Date.now() - teaAt < 30 * 60 * 1000) {
+    const cup = new T.Group(); cup.position.set(.2, -.22, -.5); cup.scale.setScalar(.6); camera.add(cup);
+    const china = new T.MeshStandardMaterial({ color: '#efe6d6', roughness: .35 });
+    const body = new T.Mesh(new T.CylinderGeometry(.04, .03, .055, 20, 1, true), china); body.material.side = T.DoubleSide; cup.add(body);
+    const tea = new T.Mesh(new T.CircleGeometry(.038, 20), new T.MeshStandardMaterial({ color: '#7a3e16', roughness: .2 })); tea.rotation.x = -Math.PI / 2; tea.position.y = .02; cup.add(tea);
+    const band = new T.Mesh(new T.CylinderGeometry(.0405, .0405, .008, 20, 1, true), new T.MeshStandardMaterial({ color: '#2f4f8f' })); band.position.y = .018; cup.add(band);
+    const handle = new T.Mesh(new T.TorusGeometry(.017, .005, 6, 12), china); handle.position.set(.045, 0, 0); cup.add(handle);
+    const saucer = new T.Mesh(new T.CylinderGeometry(.07, .05, .008, 24), china); saucer.position.y = -.03; cup.add(saucer);
+    const warm = Date.now() - teaAt < 10 * 60 * 1000;
+    if (warm) { const st = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: '#ffffff', transparent: true, opacity: .12, depthWrite: false })); st.scale.set(.05, .1, 1); st.position.y = .07; cup.add(st);
+      ticks.push((dt, t) => { st.position.y = .07 + (t * .05 % .05); st.material.opacity = .12 * (1 - (t * .05 % .05) / .05); }); }
+    ticks.push((dt, t) => { cup.position.y = -.22 + Math.sin(t * 1.3) * .003; });
+    setTimeout(() => toast(warm ? 'You brought your tea up. Still warm.' : 'You brought your tea up. It has gone a bit cold.'), 1500);
+  }
   scene.traverse(o => { if (o.isMesh && o.userData.noShadow !== true) { o.receiveShadow = true; if (o.userData.cast !== false && o !== pano) o.castShadow = o.castShadow || !!o.userData.cast; } });
 
   // ---------- camera control ----------
