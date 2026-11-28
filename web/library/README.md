@@ -19,12 +19,21 @@ Open `web/library/index.html` in a browser. It needs no install, but it needs a 
 | Glazed doors, east wall | the Fountain Court (seen through the rain) |
 | West door, ground floor | the west wing corridor |
 | Second gallery, south / north / west | the Study, Elenwë's room, Charms and Divination (closed for now) |
+| Top balcony, the iron gate at the east end | the Restricted Section (`../library-restricted/`), once you have its key |
 
 The balcony page has a matching gap in its rail, the top of the same stair, and the option "go down the spiral stair into the library".
 
 ## What's here
 
 On the floor are two long cherry reading tables with green-shaded brass lamps (each has a pull chain) and spindle-backed oak chairs. By the hearth are a big wool rug in blues and rust, two oxblood leather chaises and the rose loveseat. Across the room are the serpent globe and the bog-oak map table, a tall clock that tells the real time, and three window seats under the forest windows. A rolling ladder runs along the east shelves, hanging lanterns light the well, and floating books drift overhead. Sit near the fire long enough and they come to keep you company. Five books from `books/` lie about the room and can be read.
+
+## The night look (November 28 pass)
+
+At night the room is lit the way the bible describes it: deep dark, pools of lamplight on the tables, and the fire carrying the room. The sky panel and the fill light are turned well down, and the exposure with them. Candelabras stand on the reading tables, church candles run along the mantel and stubs in saucers sit along both galleries and on the window sills. Their flames are sprites, and a few shared lights (`CLUSTER`) do the lighting, so phones keep up.
+
+For realism, the fire and the four reading lamps cast soft shadows. The room doesn't move much, so the shadow maps are drawn once and then again only while the ladder, the bookcase door, the rug corner or the bench lid is moving. Phones get the fire's shadow alone. The cherry tables have a lacquer clearcoat. The fir floor is warmer and waxed. The rug is old wool, faded unevenly, with a knotted pile. At night the north windows catch a faint warm reflection of the room.
+
+Golden hour (G) is unchanged.
 
 ## Assets
 
@@ -37,7 +46,7 @@ Credits and licences are in `assets/CREDITS.md`. If a texture is missing, the pa
 
 ## Secrets (spoilers)
 
-<details><summary>Eight things to find</summary>
+<details><summary>Nine things to find</summary>
 
 1. On the east side of the second gallery, one book sticks out: pull *A Lamp for Every Window* and the bookcase swings open on the Lantern Nook (bible 5.17).
 2. In the nook, lift the bench lid for the initials carved inside, a pair for every lantern. (Light the lanterns too. One of them won't light: it is waiting for two people.)
@@ -47,5 +56,6 @@ Credits and licences are in `assets/CREDITS.md`. If a texture is missing, the pa
 6. Look closely along the mantel carving: one wave, near the north end, hides a tiny wren.
 7. Run your hand over the scratches at the east end of the second cherry table ("M.K. loves the rain").
 8. Elenwë's blue ribbon is caught on the third rung of the rolling ladder.
+9. In the nook, take down the book with a flower pressed in it: the little brass key to the restricted section falls out. Take it, and the gate at the east end of the top balcony opens. (The key is remembered in this browser, and passed up the stair as `?key=1`.)
 
 </details>

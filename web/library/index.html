@@ -170,6 +170,10 @@ renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.physicallyCorrectLights = true;
+// Soft shadows from the fire and the reading lamps. Nothing big moves in here, so the shadow maps are drawn once and
+// then only again while something (the ladder, the bookcase door, the rug corner) is moving. Phones get the fire's alone.
+const SMALL = Math.min(screen.width, screen.height) < 600 || matchMedia('(pointer: coarse)').matches;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 
 const scene = new T.Scene();
 scene.background = new T.Color(0x07080a);
@@ -187,6 +191,7 @@ const BX = 6;            // the top balcony runs from x = -6 to 6, between the b
 const ST = [{ x: 5, z: 2.45, top: true, name: 'east' }, { x: -5, z: 2.45, top: false, name: 'west' }];   // the two cast-iron spiral stairs
 const SR = .72;
 const WINX = [-4.6, 0, 4.6];   // the three tall north windows
+const RW = { z: 7.73, y: 4.8 + 1.45, r: .2 };   // the nook's round window
 const NK = { z: 6.8, x0: W, x1: W + 3, z0: 6.8 - 1.25, z1: 6.8 + 1.25, y: F1, h: 2.3 };   // the Lantern Nook, behind the east bookcases          // where your feet go on the stair, from the newel
 
 // ---------- textures from the shared assets, with painted stand-ins if they are missing ----------
@@ -206,6 +211,10 @@ function amat(name, tile, o, fallback) {
   return m;
 }
 const M = {};
+// a hard clear finish over a standard material (lacquered cherry, French-polished walnut): the same maps, plus a second, glossier layer on top
+function lacquer(m, coat, coatRough) { const p = new T.MeshPhysicalMaterial({ clearcoat: coat, clearcoatRoughness: coatRough });
+  for (const k of ['color', 'map', 'normalMap', 'normalScale', 'roughnessMap', 'roughness', 'metalness', 'bumpMap', 'bumpScale', 'side']) if (m[k] !== undefined && m[k] !== null) { if (m[k] && m[k].clone && !m[k].isTexture) p[k] = m[k].clone(); else p[k] = m[k]; }
+  return p; }
 // Fine-grained wood, painted here rather than taken from assets/textures: the shared set is drawn for the softer rooms,
 // and the library (a hero room) wants long quarter-sawn boards with tight grain. Grain runs along U. One image = size metres.
 function fineWood(o) {
@@ -235,10 +244,10 @@ function fineWood(o) {
   const bump = new T.CanvasTexture(cv); bump.wrapS = bump.wrapT = T.RepeatWrapping; bump.repeat.copy(map.repeat);
   return std({ map, bumpMap: bump, bumpScale: o.bump || .0015, roughness: o.rough || .6 });
 }
-M.fir = LA && LA.tex.floor ? amat('floor', [2.2, 2.2], { tint: 0xc8a888 }) : fineWood({ base: [138, 92, 54], dark: '60,30,12', rows: 10, planks: true, size: [3, 2], rough: .62, bump: .002 });   // wide Douglas fir boards, honey-coloured
+M.fir = LA && LA.tex.floor ? amat('floor', [2.2, 2.2], { tint: 0xf0b47c, roughness: .78 }) : fineWood({ base: [138, 92, 54], dark: '60,30,12', rows: 10, planks: true, size: [3, 2], rough: .62, bump: .002 });   // wide Douglas fir boards, honey-coloured
 M.oak = LA && LA.tex.oak ? amat('oak', [.9, .9], { roughness: .5, tint: 0xa07850 }) : fineWood({ base: [112, 76, 46], dark: '40,22,10', rays: true, size: [1.2, 1.2], rough: .5 });                      // quarter-sawn white oak, oiled to amber
 M.walnut = LA && LA.tex.walnut ? amat('walnut', [.8, .8], { roughness: .45, tint: 0x907060 }) : fineWood({ base: [70, 44, 30], dark: '22,12,6', size: [.8, .8], rough: .45 });
-M.cherry = LA && LA.tex.cherry ? amat('cherry', [1.2, 1.2], { tint: 0xd8a890 }) : fineWood({ base: [96, 48, 32], dark: '40,14,6', light: '255,200,170', size: [1.5, 1.5], rough: .35 });       // long cherry tables
+M.cherry = LA && LA.tex.cherry ? lacquer(amat('cherry', [1.2, 1.2], { tint: 0xd8a890 }), .7, .18) : fineWood({ base: [96, 48, 32], dark: '40,14,6', light: '255,200,170', size: [1.5, 1.5], rough: .35 });       // long cherry tables
 M.railCap = LA && LA.tex.walnut ? amat('walnut', [.6, .6], { roughness: .3, tint: 0xc0a090 }) : fineWood({ base: [92, 60, 40], dark: '30,16,8', size: [.8, .8], rough: .3 });                               // walnut worn pale by hands
 M.cedar = amat('cedar', [1, 1], { roughness: .8 }, woodTex('#8a5632', '#2a160a', 2, [1, 1]));
 M.basalt = amat('basalt', [2, 2], { roughness: .85, tint: 0x6a6a72 });
@@ -273,7 +282,18 @@ M.rug = std({ roughness: 1, map: canvasTex(1024, 672, (g, w, h) => {
   for (let i = 0; i < 40; i++) { const x = rr(90, w - 90), y = rr(90, h - 90); if (Math.abs(x - w / 2) < 290 && Math.abs(y - h / 2) < 220) continue; g.fillStyle = rnd() < .5 ? '#c9a868' : '#9a4a2a'; g.globalAlpha = .7; g.fillRect(x - 3, y - 3, 6, 6); g.globalAlpha = 1; }
   for (let i = 0; i < 22000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,240,210' : '0,0,0'},${rnd() * .09})`; g.fillRect(rnd() * w, rnd() * h, 2, rr(1, 3)); }   // wool
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(w / 2 - 300, h / 2 - 10, 600, 20);                                                        // a worn path down the middle
-}) });
+  weave(g, w, h);
+}), bumpMap: canvasTex(512, 336, (g, w, h) => { const im = g.createImageData(w, h);   // the pile: one bump per knot, a little uneven
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = ((x >> 1) * 7 + (y >> 1) * 13) % 17 / 17, v = 110 + 90 * k + rr(-30, 30), i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    g.putImageData(im, 0, 0); }), bumpScale: .004 });
+M.rug.bumpMap.encoding = T.LinearEncoding;
+// old wool: vegetable dyes faded unevenly (abrash, in bands across the weave), knot by knot, and paler where feet go
+function weave(g, w, h) { const im = g.getImageData(0, 0, w, h), d = im.data; const rows = []; let a = 1; for (let y = 0; y < h; y++) { if (rnd() < .02) a = rr(.86, 1.08); rows.push(a); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; let r = d[i], gg = d[i + 1], b = d[i + 2]; const L = .3 * r + .59 * gg + .11 * b;
+    const knot = ((x >> 2) * 31 + (y >> 2) * 17) % 23 / 23 * .14 + .93, worn = Math.exp(-Math.pow((x - w / 2) / 260, 2) - Math.pow((y - h / 2) / 150, 2)) * .14;
+    const k = rows[y] * knot; r = (r * .72 + L * .28) * k; gg = (gg * .72 + L * .28) * k; b = (b * .72 + L * .28) * k;
+    d[i] = Math.min(255, r + (200 - r) * worn); d[i + 1] = Math.min(255, gg + (180 - gg) * worn); d[i + 2] = Math.min(255, b + (150 - b) * worn); }
+  g.putImageData(im, 0, 0); }
 // shelves of books, painted once and laid along every wall (one image is 2 m wide and one storey tall)
 // Shelves of books, painted twice from the same seed: once for colour, once as a height map, so the spines
 // catch the light (rounded backs, raised bands, gilt titles, books of every height, some leaning, some pushed back).
@@ -610,6 +630,8 @@ for (const [z, name] of [[4.35, 'Ember'], [5.65, 'Ash']]) { const f = new T.Grou
   put(new T.TorusGeometry(.1, .03, 6, 14, Math.PI * 1.3), M.brass, -.16, .08, 0, f).rotation.y = Math.PI / 2;   // tail curled round
   box(-.3, -.26, 0, .1, -.03, .03, M.iron, f); foxes.push({ g: f, name }); }
 const fireLight = new T.PointLight(0xff8a3a, 60, 24, 1.4); fireLight.position.set(FIRE.x + 1.2, FIRE.y + .4, FIRE.z); room.add(fireLight);
+function shadowFrom(l, size) { l.castShadow = true; l.shadow.mapSize.set(size, size); l.shadow.bias = -.004; l.shadow.normalBias = .02; l.shadow.radius = 3; l.shadow.camera.near = .1; }
+shadowFrom(fireLight, SMALL ? 512 : 1024);
 const fireFl = []; for (let i = 0; i < 0; i++) { const f = new T.Sprite(new T.SpriteMaterial({ map: null, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); fireFl.push(f); }
 
 const flameTex = canvasTex(64, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * .68, 1, w / 2, h * .6, w * .5);
@@ -715,7 +737,7 @@ function flameAt(x, y, z, blue) {
 }
 function candle(x, y, z, h, lit, o) {
   o = o || {};
-  if (!o.noStick) { put(new T.CylinderGeometry(.022, .026, h, 10), o.blue ? M.blueWax : M.wax, x, y + h / 2, z); put(new T.CylinderGeometry(.045, .05, .012, 12), M.brass, x, y + .006, z); }
+  if (!o.noStick) { put(new T.CylinderGeometry(.022, .026, h, 10), o.blue ? M.blueWax : M.wax, x, y + h / 2, z); if (!o.noBase) put(new T.CylinderGeometry(.045, .05, .012, 12), M.brass, x, y + .006, z); }
   const [f, gl] = flameAt(x, y + h + .035, z, o.blue);
   const l = o.light === false ? null : new T.PointLight(o.blue ? 0x7a9aff : 0xffa450, 0, 6, 1.6); if (l) { l.position.set(x, y + h + .06, z); room.add(l); }
   const c = { pos: f.position.clone(), flame: f, glow: gl, light: l, level: lit ? 1 : 0, target: lit ? 1 : 0, ph: rnd() * 10, blue: !!o.blue, size: o.size || 1 };
@@ -734,7 +756,7 @@ for (const tb of TABLES) { const { x, z } = tb;
     put(new T.CylinderGeometry(.06, .16, .14, 16, 1, true), M.shade, lx, 1.2, z);
     const chain = put(new T.CylinderGeometry(.003, .003, .12, 4), M.brass, lx + .1, 1.08, z);
     const glow = put(new T.SphereGeometry(.03, 10, 8), new T.MeshBasicMaterial({ color: 0xffe3a8 }), lx, 1.14, z);
-    const l = new T.PointLight(0xffc67a, 12, 6, 1.6); l.position.set(lx, 1.1, z); room.add(l);
+    const l = new T.PointLight(0xffc67a, 12, 6, 1.6); l.position.set(lx, 1.1, z); room.add(l); if (!SMALL) shadowFrom(l, 512);
     lamps.push({ pos: new T.Vector3(lx, 1.15, z), light: l, glow, chain, on: 1, k: 1 }); } }
 
 // ---------- by the fire: the rug, two oxblood chaises, the rose loveseat, floor cushions ----------
@@ -845,10 +867,16 @@ lampBook.position.set(-.1, 1.42, -.42); lampBook.rotation.y = Math.PI / 2;
 const nook = new T.Group(); room.add(nook); nook.visible = false;
 { const m = std({ color: 0x8a6440, roughness: .8 });
   box(NK.x0, NK.x1, NK.y - .02, NK.y, NK.z0, NK.z1, M.fir, nook);
-  const wall = std({ color: 0xa88a68, roughness: .95, map: M.plaster.map }), za = NK.z - .6, zb = NK.z + .6;
+  const wall = std({ color: 0x7a5e44, roughness: .95, map: M.plaster.map }), za = NK.z - .6, zb = NK.z + .6;
   box(NK.x1, NK.x1 + .1, NK.y, NK.y + NK.h, NK.z0, NK.z1, wall, nook);                                   // east
   box(NK.x0, NK.x1, NK.y, NK.y + NK.h, NK.z0 - .1, NK.z0, wall, nook); box(NK.x0, NK.x1, NK.y, NK.y + NK.h, NK.z1, NK.z1 + .1, wall, nook);
-  box(NK.x0 + .02, NK.x0 + .08, NK.y, NK.y + NK.h, NK.z0, za, wall, nook); box(NK.x0 + .02, NK.x0 + .08, NK.y, NK.y + NK.h, zb, NK.z1, wall, nook);   // west, with the doorway
+  box(NK.x0 + .02, NK.x0 + .08, NK.y, NK.y + NK.h, NK.z0, za, wall, nook);   // west, with the doorway
+  { const wz = RW.z, wy = RW.y, r = RW.r;   // and, north of it, the tiny round window onto the atrium (it can't be seen from the library side)
+    box(NK.x0 + .02, NK.x0 + .08, NK.y, wy - r, zb, NK.z1, wall, nook); box(NK.x0 + .02, NK.x0 + .08, wy + r, NK.y + NK.h, zb, NK.z1, wall, nook);
+    box(NK.x0 + .02, NK.x0 + .08, wy - r, wy + r, zb, wz - r, wall, nook); box(NK.x0 + .02, NK.x0 + .08, wy - r, wy + r, wz + r, NK.z1, wall, nook);
+    const ring = put(new T.TorusGeometry(r, .025, 8, 32), M.brass, NK.x0 + .09, wy, wz, nook); ring.rotation.y = Math.PI / 2;
+    for (const a of [0, Math.PI / 2]) { const bar = put(new T.BoxGeometry(.012, 2 * r, .012), M.brass, NK.x0 + .06, wy, wz, nook); bar.rotation.x = a; }
+    const pane = put(new T.CircleGeometry(r, 32), M.glass, NK.x0 + .05, wy, wz, nook); pane.rotation.y = Math.PI / 2; }
   box(NK.x0 + .02, NK.x0 + .08, NK.y + 2.25, NK.y + NK.h, za, zb, wall, nook);
   box(NK.x0, NK.x1 + .1, NK.y + NK.h, NK.y + NK.h + .08, NK.z0 - .1, NK.z1 + .1, M.oak, nook);             // a low ceiling of oak boards
   for (let x = NK.x0 + .4; x < NK.x1; x += .7) box(x - .05, x + .05, NK.y + NK.h - .12, NK.y + NK.h, NK.z0, NK.z1, M.walnut, nook);   // beams
@@ -863,6 +891,13 @@ const nook = new T.Group(); room.add(nook); nook.visible = false;
     b.position.set(NK.x1 - .2, NK.y + 1.24, NK.z0 + .15 + i * .085); b.rotation.y = Math.PI / 2; }
   box(NK.x0 + 1.2, NK.x0 + 1.8, NK.y + .3, NK.y + .34, NK.z0 + .2, NK.z0 + .7, M.walnut, nook);          // the tea tray on a little stool
   box(NK.x0 + 1.45, NK.x0 + 1.55, NK.y, NK.y + .3, NK.z0 + .4, NK.z0 + .5, M.walnut, nook); }
+// a pressed-flower book on the shelf of favourites, with something heavier than a flower inside, and an ink-stained notebook on the bench
+const flowerBook = box(-.035, .035, 0, .25, -.09, .09, std({ color: 0x6a3a5a, roughness: .65 }), nook); flowerBook.position.set(NK.x1 - .2, NK.y + 1.24, NK.z0 + .15 + 14 * .085 + .02); flowerBook.rotation.z = -.12;
+const nookKey = new T.Group(); nookKey.visible = false; nook.add(nookKey);
+{ put(new T.TorusGeometry(.022, .005, 6, 16), M.brass, 0, 0, 0, nookKey); box(.02, .09, -.003, .003, -.003, .003, M.brass, nookKey); box(.07, .08, -.016, 0, -.003, .003, M.brass, nookKey); box(.085, .09, -.012, 0, -.003, .003, M.brass, nookKey);
+  nookKey.position.set(NK.x1 - .32, NK.y + 1.255, NK.z0 + .9); nookKey.rotation.set(-Math.PI / 2, 0, .6); }
+const notebook = box(-.11, .11, 0, .022, -.075, .075, std({ color: 0x2a3a48, roughness: .8 }), nook); notebook.position.set(NK.x0 + 1.75, NK.y + .55, NK.z1 - .32); notebook.rotation.y = .3;
+let HASKEY = false; try { HASKEY = localStorage.getItem('wrenhaven.restrictedKey') === '1'; } catch (e) {}
 const nookLanterns = [];
 for (let i = 0; i < 9; i++) { const x = NK.x0 + .45 + (i % 3) * .9 + rr(-.15, .15), z = NK.z0 + .5 + Math.floor(i / 3) * .7, y = NK.y + NK.h - rr(.45, .85);
   put(new T.CylinderGeometry(.003, .003, NK.y + NK.h + .3 - y, 4), M.brass, x, (y + NK.y + NK.h + .3) / 2, z, nook);
@@ -918,6 +953,23 @@ candle(-7.3, F1 + 1.02, N - GD + .08, .07, false, { light: false }); candle(7.3,
 candle(-W + .75, 1.92, 3.4, .2, true, { light: false }); candle(-W + .75, 1.92, 6.6, .18, true, { light: false });
 const blueCandle = candle(-W + .75, 1.92, 4.4, .16, false, { blue: true });
 for (const x of WINX) candle(x + .5, .55, N - .3, .08, false, { light: false });
+// more candlelight for the night: candelabras on the reading tables, a row of church candles along the mantel,
+// stubs in saucers along both galleries and on the window sills. The flames are cheap sprites; a few shared lights do the lighting.
+const CLUSTER = [];
+function clusterLight(x, y, z, k, dist) { const l = new T.PointLight(0xff9c48, k, dist || 5, 1.8); l.position.set(x, y, z); room.add(l); CLUSTER.push({ l, k, ph: rnd() * 9 }); return l; }
+function candelabra(x, y, z, light) {
+  put(new T.CylinderGeometry(.06, .075, .02, 16), M.brass, x, y + .01, z); put(new T.CylinderGeometry(.012, .016, .26, 8), M.brass, x, y + .14, z);
+  const arm = put(new T.TorusGeometry(.11, .008, 6, 20, Math.PI), M.brass, x, y + .27, z); arm.rotation.x = Math.PI;
+  for (const dx of [-.11, 0, .11]) { const yy = y + (dx ? .27 : .29); put(new T.CylinderGeometry(.022, .016, .03, 10), M.brass, x + dx, yy, z); candle(x + dx, yy + .015, z, rr(.13, .2), true, { light: false, noBase: true }); }
+  if (light) clusterLight(x, y + .55, z, 3.2, 5.5); }
+for (const tb of TABLES) for (const dx of [-.4, .4]) candelabra(tb.x + dx, .8, tb.z + (dx < 0 ? -.18 : .18), dx > 0);
+for (const z of [3.25, 3.7, 6.3, 6.75]) candle(-W + .78, 1.92, z, rr(.14, .26), true, { light: false });          // church candles along the mantel
+candle(-W + .8, 1.92, 5.6, .1, true, { light: false }); candle(-W + .8, 1.92, 5.2, .06, true, { light: false });
+clusterLight(-W + 1.0, 2.25, 5, 2.6, 6);
+for (const [x, z] of [[-6.8, SG - .1], [-5.2, SG - .1], [1.0, SG - .1], [5.2, SG - .1], [6.6, SG - .1], [-W + GD + .1, 4.2], [-W + GD + .1, 8.4], [W - GD - .1, 3.6], [W - GD - .1, 9.2]])   // gallery saucers
+  candle(x, F1 + 1.02, z, rr(.03, .08), true, { light: false });
+clusterLight(0, F1 + 1.5, SG + .2, 2.4, 7); clusterLight(-W + GD + .4, F1 + 1.5, 6.3, 2.0, 6); clusterLight(W - GD - .4, F1 + 1.5, 6.3, 2.0, 6);
+for (const x of WINX) candle(x - .55, .55, N - .3, rr(.05, .1), true, { light: false });                       // a stub on each window sill
 // far candles on the top balcony rail and the galleries
 const farGlows = [];
 for (let i = 0; i < 18; i++) { const top = rnd() < .5; const y = (top ? F2 : F1) + 1.04; let x, z; const side = rnd();
@@ -1071,7 +1123,18 @@ function audioFrame() {
   A.fire.gain.setTargetAtTime((.25 + .7 * S.flare) * 2.4 / (1 + dFire * .45) * (inNook ? .3 : 1), now, .3);
   A.clock.gain.setTargetAtTime(.35 / (1 + dClock * .6), now, .3);
   const gust = S.rain === 2 ? .05 + .07 * (.5 + .5 * Math.sin(S.t * .37)) : 0; A.wind.gain.setTargetAtTime(gust, now, .8); A.windF.frequency.setTargetAtTime(300 + 200 * Math.sin(S.t * .23), now, .6);
+  if (SS) {   // the shared soundscape carries the room: this page's own beds and steps go quiet, its one-shots stay
+    for (const g of [A.hush, A.roof, A.fire, A.wind]) g.gain.setTargetAtTime(0, now, .5);
+    const room = inNook ? 'lanternnook' : 'library'; if (SS.__room !== room) { SS.__room = room; SS.goTo(room, { fade: 2 }); }
+    const w = ['drizzle', 'steady', 'storm'][S.rain], tm = S.gold ? 'golden' : 'night'; if (SS.__w !== w) { SS.__w = w; SS.setWeather(w); } if (SS.__t !== tm) { SS.__t = tm; SS.setTime(tm); }
+    try { SS.setFire(clamp(.5 + .5 * S.flare, 0, 1)); SS.setWindowDistance(dWin); SS.setVolumes({ master: on }); } catch (e) {}
+  }
 }
+// The shared soundscape kit (web/shared/soundscape.js, PR #30), when it is there and the page is served over http.
+// It reuses this page's audio context, made in the click that let you in. Opened from disk, or without the kit, the page's own sound carries on.
+let SS = null;
+function startSoundscape() { if (!A.ctx || !/^https?:$/.test(location.protocol)) return;
+  import('../shared/soundscape.js').then(async m => { const ss = new m.Soundscape({ base: '../../assets/audio/', ctx: A.ctx }); await ss.start(); SS = ss; }).catch(() => {}); }
 
 // ---------- discoveries (the README has the spoilers; the page only names what you have found) ----------
 const SECRETS = {
@@ -1083,6 +1146,7 @@ const SECRETS = {
   wren: 'The wren in the mantel',
   desk: 'The scratched cherry table',
   ribbon: 'A blue ribbon on the ladder',
+  key: 'A key in a book of pressed flowers',
 };
 const NSECRETS = Object.keys(SECRETS).length;
 let noteTimer = 0;
@@ -1103,6 +1167,8 @@ function journalHTML() {
 
 // ---------- words ----------
 const WORDS = {
+  flower: '<p class="date"><i>Wildflowers of the North Coast</i>, much read</p><p>Between the pages: a pressed foxglove, a sprig of sea pink, three salal leaves gone thin as paper, and a forget-me-not with a note under it in a looping hand: <i>the first time it rained and we didn\'t mind</i>.</p><p>Something heavier slides out of the back and lands on the shelf with a small bright click.</p>',
+  notebook: '<p class="date">An ink-stained notebook, the library\'s catalogue in progress</p><p>Shelf 14, east gallery: dusted. The floating books are being difficult again.</p><p>Restricted section: aired, and the lamp trimmed. Moved <i>that</i> book to the top shelf where nobody will find it. Nobody needs to know who has read it four times.</p><p>Note to self: the key goes back in the flower book. NOT in my pocket.</p><p class="date">The last line is underlined twice.</p>',
   letter: '<p class="date">A letter on the reading table, held down by a cockle shell</p><p>Dear Mother,</p><p>The rain has not stopped since Tuesday and nobody here seems to mind. There is a fire in the library that I think has been going since before you were born. I sit by it and read and the books come to me if I look sad, which I try not to, but I am a little homesick, and so</p><p class="date">It stops there, mid-sentence, the ink long dry.</p>',
   chart: '<p class="date">Rolled up inside the globe</p><p>A star chart, hand-inked, with the summer sky over Wren\'s Point. Seven stars are joined in the shape of a small bird, and someone has written beside them: <i>for when the library roof is open</i>.</p><p>There is no way to open the library roof. As far as you know.</p>',
   desk: '<p class="date">Carved into the end of the cherry table</p><ul><li>M.K. loves the rain</li><li>T.R. was here (and fell asleep)</li><li>A + E, under a lopsided heart</li><li>"QUIET" in very large letters, then "sorry" in very small ones</li><li>a date, three hundred years old</li></ul><p>The oldest one is the first. Somebody has gone over it since, gently, to keep it from wearing away.</p>',
@@ -1170,7 +1236,7 @@ const SEATS = [
 ];
 SEATS.forEach(st => thing({ pos: st.pos, range: 1.9, wide: true, walkOnly: true, lv: 0, label: () => st.label, act: () => settle('sit', st) }));
 // readable books
-BOOK_SPOTS.forEach(b => { if (!BOOKS[b.i]) return; thing({ pos: b.pos, range: 1.5, lv: 0, label: () => 'read ' + BOOKS[b.i].title, act: () => openBook(b.i) }); });
+BOOK_SPOTS.forEach(b => { if (!BOOKS[b.i]) return; thing({ pos: b.pos, range: b.pos.y < .3 ? 2.0 : 1.5, lv: 0, label: () => 'read ' + BOOKS[b.i].title, act: () => openBook(b.i) }); });
 
 // the Lantern Nook
 const lampBookPos = new T.Vector3();
@@ -1184,6 +1250,13 @@ thing({ pos: nookC, range: 2.2, wide: true, lv: 1, inNook: true, label: () => no
 thing({ pos: new T.Vector3(NK.x0 + 1.35, NK.y + 2.1, NK.z1 - .9), range: 2.4, lv: 1, inNook: true, label: () => nookLanterns.some(l => l.target) ? 'the lantern that won\'t light' : null, act: () => showNote('This one will not take the flame, however long you hold the match to it. It seems to be waiting for someone.') });
 thing({ pos: new T.Vector3(NK.x0 + 1.5, NK.y + .4, NK.z0 + .45), range: 1.5, lv: 1, inNook: true, label: () => 'touch the teapot', act: () => showNote('The teapot is warm. Nobody has been here in years, as far as you know.') });
 thing({ pos: new T.Vector3(NK.x0 + 1.0, NK.y + .58, NK.z1 - .3), range: 1.5, lv: 1, inNook: true, label: () => 'read the poem on the bench', act: () => read('poem') });
+thing({ pos: new T.Vector3(NK.x1 - .25, NK.y + 1.35, NK.z0 + 1.3), range: 1.6, lv: 1, inNook: true, label: () => S.flowerOpen ? null : 'take down the book with a flower pressed in it', act: () => {
+  S.flowerOpen = true; flowerBook.visible = false; nookKey.visible = true; sfx.paper(); setTimeout(() => sfx.click(), 500); read('flower'); } });
+thing({ pos: new T.Vector3(NK.x1 - .32, NK.y + 1.26, NK.z0 + .9), range: 1.6, lv: 1, inNook: true, label: () => nookKey.visible ? 'take the little brass key' : null, act: () => {
+  nookKey.visible = false; S.key = HASKEY = true; try { localStorage.setItem('wrenhaven.restrictedKey', '1'); } catch (e) {} sfx.chime();
+  found('key', 'A little brass key, warm from the lanterns. Its bow is shaped like a wren.'); } });
+thing({ pos: new T.Vector3(NK.x0 + 1.75, NK.y + .58, NK.z1 - .32), range: 1.5, lv: 1, inNook: true, label: () => 'open the ink-stained notebook', act: () => read('notebook') });
+thing({ pos: new T.Vector3(NK.x0 + .1, RW.y, RW.z), range: 1.7, lv: 1, inNook: true, label: () => 'look out of the round window', act: () => showNote(S.gold ? 'The whole library is gold from here, and nobody down there can see you.' : 'The library, small and far below: the fire, the lamps, the floating books. Nobody down there can see you.') });
 thing({ pos: new T.Vector3(NK.x1 - .5, NK.y + .5, NK.z1 - .3), range: 1.5, lv: 1, inNook: true, label: () => 'lift the bench lid', act: () => { benchLid.rotation.x = -.9; sfx.creak(1.2); read('lid'); found('lid', 'Inside the bench lid, initials, a pair for every lantern.'); setTimeout(() => benchLid.rotation.x = 0, 600); } });
 thing({ pos: new T.Vector3(NK.x0 + 1.5, NK.y + .5, NK.z1 - .3), range: 1.9, wide: true, walkOnly: true, lv: 1, inNook: true, label: () => 'sit on the cushioned bench', act: () => settle('sit', { at: [NK.x0 + 1.6, NK.y + .58, NK.z1 - .35], yaw: 0, pitch: .05 }) });
 
@@ -1226,7 +1299,7 @@ function rideFrame(dt) {
   const want = Math.atan2(-dx, -dz) + dir * .35; let dy = want - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 4);
   pitch = ease(pitch, dir > 0 ? .18 : -.3, 3, dt);
   if ((r.stepA === undefined) || Math.abs(a - r.stepA) > Math.PI / 12) { r.stepA = a; sfx.step(false); }
-  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => leaveTo((/\/library\/(index\.html)?$/.test(location.pathname) ? '../library-balcony/' : 'library-balcony/') + 'index.html?from=stair&back=' + encodeURIComponent(location.href.split('?')[0]), 'The trapdoor at the top is bolted tonight, so you come back down.', () => ride(r.s, A_TOP, A_MID)), 900); }
+  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => leaveTo((/\/library\/(index\.html)?$/.test(location.pathname) ? '../library-balcony/' : 'library-balcony/') + 'index.html?from=stair' + (HASKEY ? '&key=1' : '') + '&back=' + encodeURIComponent(location.href.split('?')[0]), 'The trapdoor at the top is bolted tonight, so you come back down.', () => ride(r.s, A_TOP, A_MID)), 900); }
   if (k >= 1) {
     S.ride = null; S.mode = 'walk';
     if (r.a1 === A_MID) { S.level = 1; pos.set(r.s.x, F1, SG - .5); yaw = 0; pitch = -.05; }
@@ -1311,7 +1384,7 @@ $('gh').addEventListener('click', () => setGold(!S.gold)); if (S.gold) $('gh').s
 function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
-function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); } catch (e) {}
+function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; $('where').hidden = false; try { startAudio(); startSoundscape(); } catch (e) {}
   if (FROM === 'balcony') ride(ST[0], A_TOP, A_MID); }
 $('enter').addEventListener('click', begin);
 if (FROM === 'balcony') { $('veilText').textContent = 'From the top balcony, the iron stair winds down and down into the warm. The great fire is still going, and rain runs down the tall north windows.'; $('enter').textContent = 'Go down';
@@ -1331,6 +1404,7 @@ function move(dt) {
   if (walkable(pos.x + dx, pos.z)) pos.x += dx;
   if (walkable(pos.x, pos.z + dz)) pos.z += dz;
   const moved = Math.hypot(pos.x - ox, pos.z - oz); bob += moved * 3.4; stepAcc += moved;
+  if (SS) { try { SS.walk(moved, { running: !!(keys.ShiftLeft || keys.ShiftRight) }); } catch (e) {} stepAcc = 0; }
   if (stepAcc > .62) { stepAcc = 0; const onRug = !S.level && Math.abs(pos.x - RUG.x) < RUG.w / 2 && Math.abs(pos.z - RUG.z) < RUG.d / 2; sfx.step(onRug); }
 }
 
@@ -1353,17 +1427,18 @@ function frame() {
   if (S.rain === 2) { S.nextFlash -= dt; if (S.nextFlash < 0) { S.nextFlash = rr(9, 24); S.flash = 1; const far = rnd(); setTimeout(() => sfx.thunder(far), 1500 + far * 6000); } }
   S.flash = Math.max(0, S.flash - dt * (S.flash > .5 ? 7 : 2.2));
   S.goldK = ease(S.goldK, S.gold, .7, dt); const gk = S.goldK; winU.uGold.value = gk; goldU.uGold.value = gk; for (const b of goldBits) { b.visible = gk > .01; if (b.material.color) b.material.color.setRGB(gk * .5, gk * .36, gk * .22); }
-  sunLight.intensity = 2.4 * gk; amb.intensity = .16 + .3 * gk; amb.color.setRGB(.42 + .5 * gk, .38 + .32 * gk, .44 + .1 * gk); hemi.intensity = .14 + .25 * gk;
+  renderer.toneMappingExposure = .9 + .15 * gk; sunLight.intensity = 2.4 * gk; amb.intensity = .045 + .415 * gk; amb.color.setRGB(.42 + .5 * gk, .38 + .32 * gk, .44 + .1 * gk); hemi.intensity = .035 + .355 * gk;
   M.vault.emissiveIntensity = .9 * (1 - .5 * gk); M.vault.emissive.setRGB(1, 1 - .35 * gk, 1 - .6 * gk);
   winU.uTime.value = t; winU.uRain.value = S.rainLevel * (1 - .7 * gk); winU.uFlash.value = S.flash; flashLight.intensity = S.flash * 3;
-  M.vault.emissiveIntensity = (1 - .5 * S.rainLevel) * (.9 + .06 * Math.sin(t * 1.3));
+  M.vault.emissiveIntensity = (1 - .5 * S.rainLevel) * (.9 + .06 * Math.sin(t * 1.3)) * (.3 + .7 * gk);   // at night the sky panel is only a faint glow
   if (S.started && (nextOwl -= dt) < 0) { nextOwl = rr(60, 140); if (S.rain === 0) sfx.owl(); }
 
   // candles, the far candles, the hanging lanterns, the fire, the lamps, the match
   for (const c of candles) { c.level = ease(c.level, c.target, .9, dt); const k = c.level * (.86 + .1 * Math.sin(t * 9 + c.ph) + .06 * Math.sin(t * 17.3 + c.ph * 2));
     c.flame.visible = c.glow.visible = c.level > .01; c.flame.scale.set(.034 * (.6 + .4 * k), .085 * k, 1); c.glow.scale.setScalar(.75 * k); if (c.light) c.light.intensity = (c.blue ? 2.4 : 1.8) * k; }
   for (const g of farGlows) { const k = .85 + .15 * Math.sin(t * 7 + g.ph); g.gl.scale.setScalar(.5 * k); g.f.scale.set(.03 * k, .07 * k, 1); }
-  for (const h of hanging) { const k = .9 + .07 * Math.sin(t * 6 + h.ph) + .04 * Math.sin(t * 13 + h.ph); if (h.f) { h.f.scale.set(.06 * k, .14 * k, 1); h.l.intensity = 9 * k; } else h.l.intensity = 14 * k; }
+  for (const h of hanging) { const k = .9 + .07 * Math.sin(t * 6 + h.ph) + .04 * Math.sin(t * 13 + h.ph); if (h.f) { h.f.scale.set(.06 * k, .14 * k, 1); h.l.intensity = 5.5 * k; } else h.l.intensity = 9 * k; }
+  for (const c of CLUSTER) c.l.intensity = c.k * (.84 + .1 * Math.sin(t * 8.3 + c.ph) + .06 * Math.sin(t * 15.1 + c.ph * 2));
   if (S.match > 0) { S.match -= dt; const k = clamp(S.match / .6, 0, 1) * (.9 + .1 * Math.sin(t * 30)); matchGroup.userData.flame.scale.set(.022 * k, .05 * k, 1); matchLight.intensity = 1.6 * k; if (S.match <= 0) { matchGroup.visible = false; matchLight.intensity = 0; } }
   S.flare = Math.max(0, S.flare - dt * .22);
   const ff = .85 + .1 * Math.sin(t * 11.3) + .07 * Math.sin(t * 23.7 + 1);
@@ -1393,7 +1468,7 @@ function frame() {
   caseDoor.updateMatrixWorld(); lampBook.getWorldPosition(lampBookPos);
   lampBook.position.x = -.1 - (S.caseT ? .08 : 0);
   let nl = 0; for (const l of nookLanterns) { l.level = ease(l.level, l.target, 1.2, dt); const k = l.level * (.88 + .1 * Math.sin(t * 8 + l.ph)); l.f.visible = l.gl.visible = l.level > .01; l.f.scale.set(.03 * k, .07 * k, 1); l.gl.scale.setScalar(.5 * k); nl += l.level; }
-  nookLight.intensity = .6 + nl * 1.1;
+  nookLight.intensity = .35 + nl * .5;
 
   // the floating books drift; if you sit by the fire a while, they come and keep you company
   const sitting = S.mode === 'sit' && !S.level; if (sitting) S.sitT += dt;
@@ -1403,6 +1478,10 @@ function frame() {
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
+  winU.uWarm.value = .55 * (1 - S.goldK);
+  const moving = [S.ladderZ.toFixed(3), S.caseOpen.toFixed(3), S.rugBack.toFixed(3), benchLid.rotation.x].join();
+  if (moving !== shadowLast) { shadowLast = moving; shadowDirty = 1; }
+  if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = 0; }
   audioFrame();
   renderer.render(scene, camera);
 }
@@ -1413,7 +1492,13 @@ function bakeEnvironment() { try {
   const env = pm.fromCubemap(cam.renderTarget.texture).texture; scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material.envMap = env; o.material.envMapIntensity = o.material.metalness > .5 ? 1.0 : .35; o.material.needsUpdate = true; } });
   pm.dispose(); } catch (e) {} }
 setTimeout(bakeEnvironment, 1800);
-window.__things = things; window.__scene = scene; window.__lib = { closePage, S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
+// which things cast and catch shadows: every solid surface, but not glass, flames, the drifting books or the pendulum
+const noShadow = new Set(); floaters.forEach(f => f.b.traverse(o => noShadow.add(o))); pendulum.traverse(o => noShadow.add(o));
+function shadowSetup() { room.traverse(o => { if (!o.isMesh || noShadow.has(o)) return; const m = o.material; const solid = m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) && !m.transparent;
+    o.castShadow = !!solid; o.receiveShadow = !!(m && !m.isShaderMaterial && !m.isMeshBasicMaterial); }); shadowDirty = 1; }
+let shadowDirty = 1, shadowLast = '';
+[600, 1900, 4000, 8000].forEach(ms => setTimeout(shadowSetup, ms));
+window.__things = things; window.__scene = scene; window.__lib = { get ss() { return SS; }, closePage, S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
 frame();
 })();
 </script>
