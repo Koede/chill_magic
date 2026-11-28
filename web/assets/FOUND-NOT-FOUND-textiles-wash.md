@@ -30,10 +30,12 @@ These are stylised low-poly with flat vertex or material colours and no normal o
 - **Bucket**: FOUND `q_bucket.glb` (modular_dungeon Bucket), a metal bucket.
 - **Glass bottles (perfume stand-in)**: PARTIAL `q_bottle_1.glb`, `q_bottle_2.glb`, `q_bottle_3.glb` (rpg_items Potion1/2/3_Empty). Fantasy potion bottles, too big for perfume; scale down in use.
 - **Scroll (fantasy)**: FOUND `q_scroll.glb` (rpg_items Scroll), a 1.5 m scroll; scale down for a desk prop.
+- **Vase (ewer stand-in)**: PARTIAL `q_vase.glb` (modular_dungeon Vase), a ceramic vase, not a ewer.
+- **Clay pot (copper tub or bucket stand-in)**: PARTIAL `q_pot.glb` (survival Pot), a clay pot, not a tub.
 - **King bed**: `q_bed_king.glb` (house_interior Bed_King), plain. Use only if the gothic bed is not wanted.
 
 ## Found in the catalogue but not pulled in
-- Other Quaternius packs (survival, rpg_items, and more): not needed for this group.
+- Other Quaternius packs: swept for textile, bedding, wash and decor names. Only the items listed above were relevant.
 - OpenGameArt low-poly bottles, cups and chairs (50-bottles-3d, basket, bathroom): stylised. Not used.
 - Khronos SheenCloth: a flat fabric test plane, not a bedding model. Not used.
 
@@ -64,5 +66,5 @@ These are stylised low-poly with flat vertex or material colours and no normal o
 ## Tallies
 - FOUND in full (realistic, Poly Haven): 5 items (pillows, four-poster bed, bed frame, bucket, laundry basket).
 - FOUND in full (stylised fallback, Quaternius): 5 items (round rug, rectangular rug, dungeon rug, banner, bucket).
-- PARTIAL stand-ins (Poly Haven and Quaternius): 13 items.
-- NOT FOUND (still to model): quilt (folded), quilt (draped), blanket roll, swing seat, ceramic basin and ewer, hand mirror, soap dish, hairbrush and comb, perfume bottles (potion stand-ins used), copper tub (plain bath stands in), runner (Carpet_2 stands in), and tapestry rod.
+- PARTIAL stand-ins (Poly Haven and Quaternius): 16 items.
+- NOT FOUND (still to model): quilt (folded), quilt (draped), blanket roll, swing seat, ceramic basin and ewer, hand mirror, soap dish, hairbrush and comb, perfume bottles (potion stand-ins used), ewer (vase stand-in used), copper tub (pot and bath stand-ins used), copper tub (plain bath stands in), runner (Carpet_2 stands in), and tapestry rod.
