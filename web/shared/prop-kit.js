@@ -364,7 +364,7 @@ function create(T, opts) {
   };
   /* a run of books for a shelf bay: spines toward +z, some leaning, some gaps. Adds into builder b at its current transform. */
   function shelfBooks(b, width, height, seed, depth) {
-    _s = 500 + seed * 31; const cols = [0x6b2b25, 0x2f4a3c, 0x2c3e5a, 0x5a4326, 0x7a5a2c, 0x3b2a40, 0x8a3b2a, 0x20303a, 0x4e5a2e, 0x6b4a3a, 0x9a8460, 0x44302a]; let x = .012;
+    _s = 500 + seed * 31; const cols = [0xa04a3a, 0x3f7058, 0x405e8c, 0x8c6c3a, 0xb08840, 0x6c4c7c, 0xc0603e, 0x38607a, 0x708040, 0x94705a, 0xcdb284, 0x7a5448, 0xd8c8a0, 0x5a7a8a]; let x = .012;
     while (x < width - .05) {
       if (rnd() < .07) { x += rr(.05, .14); continue; }
       const d = rr(.022, .05), h = Math.min(height - .02, rr(.18, .3)), w = Math.min(depth - .03, rr(.13, .2)), c = cols[Math.floor(rnd() * cols.length)];
@@ -387,7 +387,8 @@ function create(T, opts) {
     const back = new T.Shape(); back.moveTo(-.33, 0); back.lineTo(.33, 0); back.lineTo(.33, .56); back.quadraticCurveTo(.33, .74, .17, .76); back.quadraticCurveTo(0, .8, -.17, .76); back.quadraticCurveTo(-.33, .74, -.33, .56); back.closePath();
     b.add(extrude(back, .11, .035, 12), f, Object.assign({ p: [0, .33, -.27], r: [-.2, 0, 0] }, fo));
     const wing = new T.Shape(); wing.moveTo(0, 0); wing.lineTo(0, .54); wing.quadraticCurveTo(0, .74, .12, .72); wing.quadraticCurveTo(.3, .68, .36, .42); wing.lineTo(.4, .1); wing.quadraticCurveTo(.36, 0, .2, 0); wing.closePath();
-    [-1, 1].forEach(sd => b.add(extrude(wing, .09, .03, 12), f, Object.assign({ p: [sd * .325, .31, -.3], r: [0, Math.PI / 2 * -1, 0] }, fo)));
+    [-1, 1].forEach(sd => { b.add(extrude(wing, .085, .04, 14), f, Object.assign({ p: [sd * .325, .31, -.3], r: [0, Math.PI / 2 * -1, sd * .1] }, fo));
+      b.add(sweep(curve([[sd * .33, .33, .12], [sd * .335, .5, .1], [sd * .335, .74, .02], [sd * .33, .9, -.14], [sd * .3, 1.0, -.27]]), t => .042 - .012 * t, 12, 14, { ry: .05 }), f, Object.assign({}, fo)); });
     [-1, 1].forEach(sd => { b.add(rbox(.12, .14, .5, .04, 2), f, Object.assign({ p: [sd * .335, .4, .05] }, fo));
       b.add(sweep(curve([[sd * .335, .5, -.2], [sd * .345, .52, .05], [sd * .335, .5, .3]]), .062, 14, 8, { ry: .055 }), f, Object.assign({}, fo));
       b.add(ellipsoid(.06, .06, .045, 12, 8), f, Object.assign({ p: [sd * .335, .5, .3] }, fo)); });
@@ -550,7 +551,7 @@ function create(T, opts) {
     for (let i = 0; i < nb; i++) { const a = i / nb * TAU + rnd() * .5, up = h * (.36 + rnd() * .2), sp = h * (.18 + rnd() * .16), len = h * (.18 + rnd() * .1);
       const c = curve([[0, h * (.3 + rnd() * .1), 0], [Math.cos(a) * sp * .4, h * .4 + (up - h * .4) * .4, Math.sin(a) * sp * .4], [Math.cos(a) * sp * .8, up, Math.sin(a) * sp * .8], [Math.cos(a) * sp, up + len * .5, Math.sin(a) * sp]]);
       b.add(sweep(c, t => tr * .42 * (1 - .8 * t) + .01, 8, 10), 'bark'); tips.push(c.getPoint(1), c.getPoint(.75)); }
-    const blob = (r, p, ci) => { const g = new T.IcosahedronGeometry(r, 2), pa = g.attributes.position, colr = C(leaf[ci % leaf.length]), cols = [];
+    const blob = (r, p, ci) => { const g = new T.IcosahedronGeometry(r, 3), pa = g.attributes.position, colr = C(leaf[ci % leaf.length]), cols = [];
       const nr = []; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i); const dl = Math.hypot(x, y, z) || 1; nr.push(x / dl, y / dl * 1.2, z / dl); }
       for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), n = 1 + .22 * Math.sin(x * 5.1 + y * 3.7) * Math.cos(z * 4.3 - y * 2.2) + .1 * Math.sin(x * 11 + z * 9); pa.setXYZ(i, x * n, y * n * .82, z * n);
         const lt = .5 + .4 * Math.max(0, y / r) + rr(-.05, .05); cols.push(colr.r * lt, colr.g * lt, colr.b * lt); }
