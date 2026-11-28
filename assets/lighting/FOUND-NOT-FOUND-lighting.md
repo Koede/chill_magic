@@ -26,6 +26,17 @@ Sources searched: the Poly Haven models mirror (zuujis-cc0: furniture, decor, li
 | 16 | String of fairy lights | NOT FOUND | none | Model a thin cable with twelve small bulbs and a plug, for hanging over a shelf. |
 | 17 | Bedside lamp | FOUND | `assets/props/found/stained_glass_lamp.glb` (already in repo, a Tiffany-style table lamp) | Khronos StainedGlassLamp, CC-BY 4.0. Credit already in `assets/props/found/MANIFEST.md`. |
 
+## Fantasy extras (second pass)
+
+Pulled in for the fantasy setting, all CC0 and all Quaternius (low-poly, stylised), because realistic fantasy sets were not reachable:
+
+- Tavern ware: `barrel_oak`, `iron_pot`, `iron_pan`, `potion_flask_01` to `03`.
+- Alchemy and wizard gear: `cauldron_iron`, `potion_flask_01` to `03`, `scroll_parchment`, `book_open_fantasy`.
+- Torches: `torch_wall_iron`, `torch_standing`. Banner (tapestry stand-in): `banner_wall`.
+- Iron and wood: `chest_iron_bound` (iron bands and lock, useful for hinges and latches), `iron_pot`, `iron_pan`.
+
+Still not found in the free sources reachable here: tapestries as woven cloth, stone trough or basin, a true wrought-iron candle wheel, a fire poker set, a brass or iron door knocker, a coat hook rail, horseshoe, string of fairy lights. Poly Haven's `kite_shield` (in the weapons mirror, CC0) is the nearest medieval item found but is not in this pack.
+
 ## Counts
 
 The list has 17 items. Item 1 (hanging lanterns) has three kinds; cage and brass are found, paper is not.
