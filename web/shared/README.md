@@ -22,3 +22,7 @@ amb.setFire(0.8);
 Open `ambience-demo.html` through a local server (for example `python3 -m http.server` from the repo root) to try it.
 
 It uses Ogg Vorbis. Chrome, Firefox and Edge play it everywhere. Safari plays it from version 17.4 (macOS 14.4 and iOS 17.4).
+
+# Render kit
+
+`render-kit.js` gives every room the same photoreal or painterly look at a price phones can pay. See [RENDER-KIT.md](RENDER-KIT.md) and open `render-kit-demo.html` for a live room with before and after.
