@@ -23,12 +23,12 @@ K.start({
   title: 'The Potion Lab', where: 'Glass Tower · stone base',
   intro: ['A warm, bubbly round workshop with three cauldrons, alembics and a curved wall of little drawers. It smells of mint and something faintly burnt.'],
   spawn: { x: -2.3, z: 0.6, yaw: -70, pitch: -4 },
-  nav: [{ href: 'greenhouse.html', label: '↑ Greenhouse' }, { href: 'index.html', label: 'Towers' }],
+  nav: [{ href: '../greenhouse/', label: '↑ Greenhouse' }, { href: '../towers/', label: 'Towers' }],
   moods: [
-    { id: 'brewing', label: 'Brewing', audio(a) { a.setRain('drizzle'); a.setFire(.8); } },
-    { id: 'cooling', label: 'Cooling off', audio(a) { a.setRain('steady'); a.setFire(.2); } }
+    { id: 'brewing', label: 'Brewing', audio(a) { a.setWeather('drizzle'); a.setTime('night'); a.setFire(.8); } },
+    { id: 'cooling', label: 'Cooling off', audio(a) { a.setWeather('steady'); a.setTime('dusk'); a.setFire(.2); } }
   ],
-  audio(a) { a.setRoom({ roof: 'slate', windows: .3, fire: 'hearth', walls: 'thick', sea: .2 }); },
+  soundRoom: 'potionlab',
   env: ['#7b8aa0', '#d8a96a', '#3a2a1c'],
 
   build(ctx) {
@@ -219,7 +219,7 @@ K.start({
       const hatch = new T.Mesh(new T.CircleGeometry(.7, 20), new T.MeshBasicMaterial({ color: '#07090d' })); hatch.rotation.x = Math.PI / 2; hatch.position.y = 3.98; spiral.add(hatch);
       scene.add(spiral);
     }
-    ctx.interact(spiral, { label: 'Climb the spiral stair to the Greenhouse', fn: c => c.go('greenhouse.html?from=potion') });
+    ctx.interact(spiral, { label: 'Climb the spiral stair to the Greenhouse', fn: c => c.go('../greenhouse/?from=potion') });
     ctx.collide(0, -3.0, .85);
 
     // ---------- hanging things: herb bundles, lanterns ----------

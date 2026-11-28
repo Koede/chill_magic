@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Render kit trial</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
+<body><!-- ?room=observatory|greenhouse|potion-lab&preset=none|painterly|photoreal-hero  (tower rooms on three r170 with the shared render kit) -->
+<script>const q=new URLSearchParams(location.search);const s=document.createElement('script');s.type='module';s.src='three170.js';s.dataset.room=q.get('room')||'observatory';s.dataset.preset=q.get('preset')||'photoreal-hero';document.body.appendChild(s);</script>
+</body></html>

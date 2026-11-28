@@ -10,12 +10,13 @@ K.start({
   title: 'The Greenhouse', where: 'Glass Tower · top',
   intro: ['A humid dome of iron and glass, full of rare and slightly dangerous plants. The labels are written with humour. Gerald is in the middle. Don’t feed Gerald.'],
   spawn: { x: .6, z: -2.6, yaw: 168, pitch: -4 },
-  nav: [{ href: 'potion-lab.html', label: '↓ Potion Lab' }, { href: 'index.html', label: 'Towers' }],
+  nav: [{ href: '../potion-lab/', label: '↓ Potion Lab' }, { href: '../towers/', label: 'Towers' }],
   moods: [
-    { id: 'day', label: 'Day', audio(a) { a.setRain('off'); a.setFire(0); } },
-    { id: 'storm', label: 'Thunderstorm', audio(a) { a.setRain('storm'); a.setFire(0); } }
+    { id: 'day', label: 'Day', audio(a) { a.setWeather('off'); a.setTime('day'); a.setFire(0); } },
+    { id: 'storm', label: 'Thunderstorm', audio(a) { a.setWeather('storm'); a.setTime('night'); a.setFire(0); } }
   ],
-  audio(a, ctx) { a.setRoom('greenhouse'); a.onLightning = s => ctx.flash(s); },
+  soundRoom: 'greenhouse',
+  audio(a, ctx) { a.onLightning = s => ctx.flash(s); },
   env: ['#a9c6dc', '#c9c0a0', '#4a5a3a'],
 
   build(ctx) {
@@ -45,7 +46,7 @@ K.start({
       const rail = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 12 }, (_, i) => { const a = i * .54 + 3.3; return new T.Vector3(Math.cos(a) * .7, .85 - i * .16 * 1.1, Math.sin(a) * .7); })), 40, .017, 6), brassM); spiral.add(rail);
       const post = new T.Mesh(new T.CylinderGeometry(.03, .03, .9, 6), brassM); post.position.set(.72, .45, -.1); spiral.add(post); const post2 = post.clone(); post2.position.set(-.72, .45, -.1); spiral.add(post2);
       scene.add(spiral); }
-    ctx.interact(spiral, { label: 'Spiral stair down to the Potion Lab', range: 3.2, fn: c => c.go('potion-lab.html?from=greenhouse') });
+    ctx.interact(spiral, { label: 'Spiral stair down to the Potion Lab', range: 3.2, fn: c => c.go('../potion-lab/?from=greenhouse') });
     ctx.collide(0, -3.95, .72);
 
     // ---------- the dome: dwarf wall, glass wall with mullions, glass dome with iron ribs ----------
