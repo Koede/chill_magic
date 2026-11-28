@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-assets="../assets/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a14">
+<title>Wrenhaven</title>
+<meta name="description" content="Wrenhaven Academy: a cozy rainy castle by the sea. The front door of the whole game.">
+<link rel="stylesheet" href="hub/hub.css">
+</head>
+<body data-screen="title">
+
+<a class="skip" href="#hub-main">Skip to the map</a>
+
+<div class="corner" role="toolbar" aria-label="Sound and settings">
+  <button id="mute" class="icon" type="button" aria-pressed="false" aria-label="Mute sound" title="Mute sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="slash" d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <button id="open-settings" class="icon" type="button" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 4.5-.1-2 2-1.5-2-3.5-2.3 1a8 8 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a8 8 0 0 0-1.7 1l-2.3-1-2 3.5 2 1.5-.1 2 .1 2-2 1.5 2 3.5 2.3-1a8 8 0 0 0 1.7 1l.4 2.5h4l.4-2.5a8 8 0 0 0 1.7-1l2.3 1 2-3.5-2-1.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" transform="translate(-1 -.5) scale(.96)"/></svg>
+  </button>
+</div>
+
+<!-- ============ TITLE ============ -->
+<main id="title" class="screen" aria-labelledby="game-title">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="title-block">
+    <p class="eyebrow">a cozy academy by the sea</p>
+    <h1 id="game-title">Wrenhaven</h1>
+    <p class="tagline">It is raining. The kettle is on.</p>
+  </div>
+  <nav class="menu" aria-label="Main menu">
+    <button id="enter" class="btn primary" type="button">Step inside</button>
+    <button id="menu-news" class="btn" type="button">What's new <span id="news-dot" class="dot" hidden></span></button>
+    <button id="menu-settings" class="btn" type="button">Settings</button>
+    <button id="menu-credits" class="btn" type="button">Credits</button>
+  </nav>
+  <p class="sound-hint" id="sound-hint">Sound on. Headphones are nicest.</p>
+</main>
+
+<!-- ============ HUB / MAP ============ -->
+<div id="hub" class="screen" hidden>
+  <header class="hub-head">
+    <button id="back-title" class="btn ghost" type="button">&larr; Title</button>
+    <div class="hub-title">
+      <h2>Wrenhaven Academy</h2>
+      <p id="open-count" class="muted" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <div class="hub-main" id="hub-main" tabindex="-1">
+    <section class="map-col" aria-label="Map of the academy">
+      <div class="bar">
+        <div class="chips" id="levels" role="group" aria-label="Floor"></div>
+        <div class="chips">
+          <button type="button" class="chip" id="rainBtn" aria-pressed="false">Rain</button>
+          <button type="button" class="chip" id="moonBtn" aria-pressed="false">Full moon</button>
+        </div>
+      </div>
+      <figure class="map-fig">
+        <svg id="plan" viewBox="0 0 900 640" role="group" aria-label="Plan of the academy. Each room is a button."></svg>
+        <figcaption class="legend" id="legend"></figcaption>
+      </figure>
+    </section>
+
+    <aside class="card room-card" id="room-card" aria-live="polite" aria-label="Room details">
+      <p class="eyebrow" id="rc-level"></p>
+      <h3 id="rc-name">Pick a room</h3>
+      <p id="rc-status" class="status"></p>
+      <p id="rc-note" class="note">Tap a room on the map. Rooms with a lit lamp are ready to walk into.</p>
+      <div id="rc-actions" class="actions"></div>
+    </aside>
+  </div>
+
+  <section class="room-index" aria-labelledby="idx-h">
+    <h3 id="idx-h">All the rooms</h3>
+    <div id="index"></div>
+  </section>
+
+  <footer class="hub-foot">
+    <button class="btn ghost" id="foot-news" type="button">What's new</button>
+    <button class="btn ghost" id="foot-credits" type="button">Credits</button>
+    <button class="btn ghost" id="foot-settings" type="button">Settings</button>
+  </footer>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+<dialog id="dlg-settings" aria-labelledby="set-h">
+  <form method="dialog" class="dlg-body">
+    <h2 id="set-h">Settings</h2>
+
+    <fieldset data-key="quality"><legend>Quality</legend>
+      <label><input type="radio" name="quality" value="low"><span>Low</span></label>
+      <label><input type="radio" name="quality" value="medium"><span>Medium</span></label>
+      <label><input type="radio" name="quality" value="high"><span>High</span></label>
+      <p class="hint">Low is easier on phones and older laptops. High adds more rain, drops and embers.</p>
+    </fieldset>
+
+    <fieldset data-key="motion"><legend>Motion</legend>
+      <label><input type="radio" name="motion" value="full"><span>Full</span></label>
+      <label><input type="radio" name="motion" value="reduced"><span>Calm</span></label>
+      <label><input type="radio" name="motion" value="off"><span>Still</span></label>
+      <p class="hint">Calm slows the rain and stops the lightning and sway. Still freezes everything. Your device's reduce-motion setting is respected.</p>
+    </fieldset>
+
+    <fieldset data-key="text"><legend>Text size</legend>
+      <label><input type="radio" name="text" value="small"><span>Small</span></label>
+      <label><input type="radio" name="text" value="medium"><span>Medium</span></label>
+      <label><input type="radio" name="text" value="large"><span>Large</span></label>
+      <label><input type="radio" name="text" value="huge"><span>Huge</span></label>
+    </fieldset>
+
+    <fieldset class="sliders"><legend>Sound</legend>
+      <label class="check"><input type="checkbox" id="set-muted"><span>Mute everything</span></label>
+      <label class="slide">Master <input type="range" id="set-master" min="0" max="1" step="0.05"></label>
+      <label class="slide">Music box <input type="range" id="set-music" min="0" max="1" step="0.05"></label>
+      <label class="slide">Rain and thunder <input type="range" id="set-ambience" min="0" max="1" step="0.05"></label>
+    </fieldset>
+
+    <p class="hint" id="set-note">Saved on this device. Every room page can read the same settings.</p>
+    <div class="dlg-actions">
+      <button class="btn ghost" id="set-reset" type="button">Reset</button>
+      <button class="btn primary" value="close">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-news" aria-labelledby="news-h">
+  <form method="dialog" class="dlg-body">
+    <h2 id="news-h">What's new</h2>
+    <ol id="news-list" class="news"></ol>
+    <div class="dlg-actions"><button class="btn primary" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-credits" aria-labelledby="cred-h">
+  <form method="dialog" class="dlg-body">
+    <h2 id="cred-h">Credits</h2>
+    <p>Wrenhaven is made by Forest, with a lot of help from Claude.</p>
+    <h3>Made for this game</h3>
+    <p>The music-box lullaby, the rain, fire and castle sounds, the paper and wood textures, the runes and the little wren sigil were all generated by scripts in this repository and belong to the project.</p>
+    <h3>With thanks to</h3>
+    <ul>
+      <li><b>Poly Haven</b> and <b>ambientCG</b> artists for the CC0 photo textures, models and the fireplace light. polyhaven.com, ambientcg.com</li>
+      <li><b>Eric Chadwick</b> (Wayfair, Darmstadt Graphics Group), <b>the MaterialX Project</b> and <b>Ed Mackey</b>, for 3D models from the Khronos glTF Sample Assets, CC BY 4.0, changed to fit (logos removed, rescaled, textures reduced).</li>
+      <li><b>Igino Marini</b> (IM FELL English), <b>Georg Duffner and Octavio Pardo</b> (EB Garamond) and <b>the Caveat Project Authors</b>, under the SIL Open Font License.</li>
+      <li><b>three.js</b>, for the rooms.</li>
+    </ul>
+    <p>Every file, its author and its licence is listed in <a id="credits-link" href="../assets/CREDITS.md" target="_blank" rel="noopener">assets/CREDITS.md</a>.</p>
+    <div class="dlg-actions"><button class="btn primary" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<script src="hub/settings.js"></script>
+<script src="hub/data.js"></script>
+<script src="hub/pages.js"></script>
+<script src="hub/title.js"></script>
+<script src="hub/hub.js"></script>
+</body>
+</html>
