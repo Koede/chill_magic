@@ -99,6 +99,14 @@ ANNEX = [
      [(-.35, .35, -.35, .35, "TABLE"), (-1.05, -.65, -.2, .2, "CUSHION"), (.65, 1.05, -.2, .2, "CUSHION"), (-.2, .2, .7, 1.05, "CUSHION"), (-.2, .2, -1.05, -.7, "LAMP")]),
 ]
 
+# Which annexes are secret, and how you find them (spoilers; the door is drawn dashed on the plan)
+SECRET = {
+    "Studio": "Turn the brass inkwell on the desk: the back of the study bay swings open.",
+    "Library den": "Pull the red book above the stove: the inglenook bookcase slides aside.",
+    "Guest loft": "Behind a loose panel in the flat wall; opens when you trace the wren carving.",
+    "Bubble den, step down": "Hidden behind a hanging tapestry; the draught and a faint hum give it away on rainy nights.",
+}
+
 def draw_annex(a):
     title, note, via, (cx, cy), (w, h), items = a
     o = [f'<svg viewBox="-235 -235 470 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{title}">',
@@ -122,9 +130,9 @@ def draw_annex(a):
         o.append(local(t, f'<path d="{path}" class="wallline"/>'))
     if isinstance(via, str):   # a door where the alcove meets the annex
         t = ALC[via][0]; end = R + ALC[via][2]
-        o.append(local(t, rect(end-.08, end+.08, -.45, .45, "door", "DOOR", 4)))
+        o.append(local(t, rect(end-.08, end+.08, -.45, .45, "secretdoor" if a[0] in SECRET else "door", "SECRET" if a[0] in SECRET else "DOOR", 4)))
     else:
-        o.append(local(via, rect(R-.02, R+WALL, -.45, .45, "door", "NEW DOOR", 4)))
+        o.append(local(via, rect(R-.02, R+WALL, -.45, .45, "secretdoor" if a[0] in SECRET else "door", "SECRET" if a[0] in SECRET else "NEW DOOR", 4)))
     for a_, k in (("bed","bed"),("desk","study"),("fire","stove"),("cup","closet"),("nook","tavern")):
         o.append(local(ALC[a_][0], content(k, a_)))
     o.append(circ(0, 0, .95, "rug")); o.append(circ(0, 0, .33, "furn", "TEA"))
@@ -132,6 +140,55 @@ def draw_annex(a):
     o.append("".join(rect(cx+x0, cx+x1, cy+y0, cy+y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items))
     o.append('</g></svg>')
     return "".join(o)
+
+GY = 2.34      # gallery deck height in the game
+def draw_gallery():
+    """Second story: the ring gallery above the bedroom (deck r 1.35 to 2.25 m at 2.34 m up)."""
+    o = ['<svg viewBox="-235 -235 470 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gallery level">',
+         '<rect x="-235" y="-235" width="470" height="470" fill="url(#g)"/>',
+         circ(0, 0, R+WALL, "wall"), circ(0, 0, R, "floor"),
+         circ(0, 0, 1.35, "void"), circ(0, 0, 1.37, "rail"),
+         f'<text class="lbl" x="0" y="-4" text-anchor="middle">OPEN TO ROOM BELOW</text><text class="lbl" x="0" y="6" text-anchor="middle">tea table, skylight above</text>',
+         circ(0, 0, .6, "gal")]
+    for k in range(64):    # balusters
+        a = math.radians(k*360/64); o.append(f'<circle cx="{1.37*S*math.cos(a):.1f}" cy="{1.37*S*math.sin(a):.1f}" r="1" class="ink"/>')
+    # book shelves round the wall (ring), broken at the round window over the reading nest (135 deg)
+    o.append(f'<path d="M{(R-.21)*S*math.cos(math.radians(150)):.1f} {(R-.21)*S*math.sin(math.radians(150)):.1f} A{(R-.21)*S:.1f} {(R-.21)*S:.1f} 0 1 1 {(R-.21)*S*math.cos(math.radians(120)):.1f} {(R-.21)*S*math.sin(math.radians(120)):.1f}" class="books"/>')
+    # reading nest under the round window
+    o.append(local(135, rect(R-.7, R-.1, -.55, .55, "furn", "READING NEST", 5) + circ(R-.4, -.25, .2, "furn") + circ(R-.4, .25, .2, "furn")))
+    o.append(local(135, rect(R-.02, R+WALL, -.3, .3, "door", "ROUND WINDOW", 4)))
+    # the rolling ladder, hooked on the rail, bottom right
+    a0, a1 = math.radians(40), math.radians(75)
+    o.append(f'<path d="M{1.37*S*math.cos(a0):.1f} {1.37*S*math.sin(a0):.1f} L{(R-.2)*S*math.cos(a1):.1f} {(R-.2)*S*math.sin(a1):.1f}" class="ink" stroke-dasharray="3 2"/><text class="lbl" x="{1.9*S*math.cos(math.radians(55)):.1f}" y="{1.9*S*math.sin(math.radians(55)):.1f}">LADDER</text>')
+    # string of lights under the rail
+    o.append(circ(0, 0, 1.35, "gal"))
+    o.append('<text x="0" y="-%.1f" class="lbl" text-anchor="middle">DECK 0.9 m WIDE, 2.34 m UP</text>' % ((R+WALL+.15)*S))
+    o.append('<path d="M-222 -212 l6 -16 l6 16 z" class="ink"/><text x="-216" y="-200" class="lbl" text-anchor="middle">UP</text>')
+    o.append('</svg>'); return "".join(o)
+
+def draw_attic():
+    """The Attic Loft: 9 m N-S by 3 m, ridge 2.45 m, eaves 0.45 m, round gable windows, hatch at the north end."""
+    W, L = 3.0, 9.0
+    def r(x0, x1, y0, y1, cls, lb=None, sz=5): return rect(x0, x1, y0, y1, cls, lb, sz)
+    o = ['<svg viewBox="-235 -235 470 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attic loft">',
+         '<rect x="-235" y="-235" width="470" height="470" fill="url(#g)"/>',
+         r(-W/2-.2, W/2+.2, -L/2-.2, L/2+.2, "wall"), r(-W/2, W/2, -L/2, L/2, "floor"),
+         r(-W/2, -W/2+.7, -L/2, L/2, "low"), r(W/2-.7, W/2, -L/2, L/2, "low"),
+         f'<line x1="0" y1="{-L/2*S}" x2="0" y2="{L/2*S}" class="rail" stroke-dasharray="6 3"/><text class="lbl" transform="translate(5 -150) rotate(90)">RIDGE 2.45 m</text>',
+         r(-W/2, W/2, -L/2, L/2, "wallline2"),
+         circ(0, -L/2-.1, .45, "door", ""), circ(0, L/2+.1, .45, "door", ""),
+         f'<text class="lbl" x="0" y="{(-L/2-.35)*S:.1f}" text-anchor="middle">FOREST WINDOW</text><text class="lbl" x="0" y="{(L/2+.5)*S+4:.1f}" text-anchor="middle">SEA WINDOW</text>',
+         r(-.4, .4, -L/2+.2, -L/2+1.0, "trap", "HATCH", 5),
+         r(.2, 1.2, -3.3, -2.5, "furn", "COSTUME TRUNK", 4), circ(-.8, -2.8, .3, "furn", "DRESS FORM"),
+         r(-1.3, -.7, -1.8, -1.3, "furn", "TRUNK", 4), r(.55, 1.3, -.4, .3, "iron", "PHOTO TRUNK (locked)", 4),
+         r(-1.15, -.3, .8, 1.7, "furn", "ROCKING HORSE", 4),
+         f'<path d="M0 {-1.6*S:.1f} Q0 {-.1*S:.1f} 0 {1.4*S:.1f}" class="ink" stroke-dasharray="3 2" fill="none"/><text class="lbl" x="6" y="{-.5*S:.1f}">HAMMOCK</text>',
+         f'<ellipse cx="0" cy="{3.4*S:.1f}" rx="{1.2*S:.1f}" ry="{.75*S:.1f}" class="furn"/><text class="lbl" x="0" y="{3.4*S+2:.1f}" text-anchor="middle">QUILT NEST</text>',
+         r(-1.3, -.9, 2.3, 2.7, "furn", "BOOKS", 4),
+         '<text class="lbl" x="%.1f" y="%.1f" text-anchor="middle">LOW SIDE (EAVES 0.45 m)</text>' % (-W/2*S+10, 0),
+         f'<line x1="{-W/2*S:.1f}" y1="{(L/2+.65)*S-5:.1f}" x2="{W/2*S:.1f}" y2="{(L/2+.65)*S-5:.1f}" class="dim"/><text class="lbl" x="0" y="{(L/2+.65)*S+4:.1f}" text-anchor="middle">3 m</text>',
+         '<path d="M-222 -212 l6 -16 l6 16 z" class="ink"/><text x="-216" y="-200" class="lbl" text-anchor="middle">N</text>']
+    o.append('</svg>'); return "".join(o)
 
 def arcs(r, gaps):
     """Circle of radius r drawn as arcs, skipping gaps = [(th_deg, half_deg)]."""
@@ -202,7 +259,7 @@ def draw(c):
 def main():
     assert len(VARIANTS) == 14
     cards = "".join(f'<figure><figcaption><b>{i:02d}. {c["title"]}</b><br><small>{c["note"]}</small></figcaption>{draw(c)}</figure>' for i, c in enumerate(VARIANTS, 1))
-    annex = "".join(f'<figure><figcaption><b>A{i}. {a[0]}</b><br><small>{a[1]}</small></figcaption>{draw_annex(a)}</figure>' for i, a in enumerate(ANNEX, 1))
+    annex = "".join(f'<figure><figcaption><b>A{i}. {a[0]}{' (SECRET)' if a[0] in SECRET else ''}</b><br><small>{a[1]}{' <em>Secret: ' + SECRET[a[0]] + '</em>' if a[0] in SECRET else ''}</small></figcaption>{draw_annex(a)}</figure>' for i, a in enumerate(ANNEX, 1))
     html = f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bedroom blueprints</title><style>
 :root{{--bg:#0d2a4a;--ink:#cfe6ff;--line:#6fa8dc;--fill:#143a63;--hi:#ffd479}}
@@ -217,10 +274,10 @@ figcaption{{min-height:4.6em;margin-bottom:6px}} svg{{width:100%;height:auto;dis
 .furn{{fill:var(--fill);stroke:var(--ink);stroke-width:1.2}} .iron{{fill:#2a2a3a;stroke:var(--ink);stroke-width:1.2}}
 .bedc{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.8}} .door{{fill:var(--hi);stroke:var(--ink)}} .flat{{fill:none;stroke:var(--ink);stroke-width:3}}
 .trap{{fill:none;stroke:var(--hi);stroke-width:1.2;stroke-dasharray:5 3}} .trapopen{{fill:#06162b;stroke:var(--hi);stroke-width:1.5}}
-.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
+.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .secretdoor{{fill:none;stroke:#ff9fb0;stroke-width:1.5;stroke-dasharray:3 2}} .void{{fill:#081a33;stroke:none}} .rail{{fill:none;stroke:var(--hi);stroke-width:1.2}} .books{{fill:none;stroke:#c79a3e;stroke-width:5;opacity:.7}} .low{{fill:#0a2a4d;stroke:none}} .wallline2{{fill:none;stroke:var(--ink);stroke-width:2}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
 </style><h1>The bedroom, top-down blueprint</h1>
 <p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. Plan 01 is the base; 02 to 05 are the game's four modes; 06 to 14 move furniture between alcoves and around the floor. Generated by <code>scripts/build_blueprints.py</code>.</p>
-<main>{cards}</main><h2>Second main area: annex ideas</h2><p>Six ideas for a small second main area joined to the round room through a new doorway. Yellow-outlined pieces are new; the round room is the base plan.</p><main>{annex}</main></html>'''
+<main>{cards}</main><h2>Second main area: annex ideas</h2><p>Six ideas for a small second main area joined to the round room through a new doorway. Yellow-outlined pieces are new; the round room is the base plan.</p><main>{annex}</main><h2>Other levels</h2><p>The second story (the ring gallery) and the Attic Loft above the bedroom. The attic is itself a secret: you reach it by the wardrobe ladder in the walk-in closet.</p><main><figure><figcaption><b>L2. Second story: the gallery</b><br><small>A ring deck 0.9 m wide, 2.34 m up, with books all round the wall, a rail, balusters and a string of lights. Open in the middle to the room below. Reading nest under the round window; rolling ladder hooked on the rail.</small></figcaption>{draw_gallery()}</figure><figure><figcaption><b>L3. Attic Loft (SECRET)</b><br><small>9 m by 3 m under a pitched roof, ridge 2.45 m, low eaves. Hatch at the north end, quilt nest and sea window at the south. From docs/rooms/attic-loft.md.</small></figcaption>{draw_attic()}</figure></main></html>'''
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write(html); print("wrote", os.path.normpath(OUT))
 
