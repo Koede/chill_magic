@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Round Door</title>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="kit.js"></script>
+<script>
+/* The ground floor: the round front door at the foot of the tower. A lantern on a hook beside it,
+ * a boot scraper and a mat, a bell pull that rings the landing above, a bench, a shelf for keys and
+ * letters, firewood for the hob upstairs. Open the door and the weather comes in. */
+(function () {
+const K = window.TowerKit; if (!K) return;
+const P = K.PLAN, F = P.door;
+const DOOR = 20;          // the door faces east, a little south (angle 0 = east, 90 = south)
+const hooks = {};
+
+// ---- a soft brass bell, made with WebAudio (there is no bell in the sound pack) ----
+let ac = null;
+function soundOn() { const b = document.getElementById('snd'); return !b || b.getAttribute('aria-pressed') !== 'false'; }
+function ringBell() {
+  if (!soundOn()) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  try {
+    ac = ac || new AC(); if (ac.state === 'suspended') ac.resume();
+    const out = ac.createGain(); out.gain.value = .16;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;   // heard through a floor
+    const dl = ac.createDelay(1); dl.delayTime.value = .21; const fb = ac.createGain(); fb.gain.value = .28;  // the stairwell answers
+    out.connect(lp); lp.connect(ac.destination); lp.connect(dl); dl.connect(fb); fb.connect(dl); fb.connect(ac.destination);
+    const strike = (t, amp) => {
+      [[.5, .22, 2.6], [1, .5, 2.0], [1.2, .16, 1.5], [1.5, .1, 1.2], [2, .26, 1.0], [2.67, .08, .7], [3.01, .06, .5]].forEach(p => {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 784 * p[0] * (1 + (Math.random() - .5) * .002);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1] * amp, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + p[2]);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + p[2] + .05);
+      });
+    };
+    const t0 = ac.currentTime + .22;   // the rope is long
+    strike(t0, 1); strike(t0 + .52, .62); strike(t0 + 1.1, .34);
+  } catch (e) {}
+}
+
+K.start({
+  title: 'The Round Door', where: 'Ground floor · the foot of the tower',
+  intro: ['A round oak door, a lantern on its hook and a scraper for your boots. Come in out of the weather. The bell pull rings the landing above.'],
+  elevation: F.elevation, radius: P.radius, spawn: [-0.85, -0.4, 16], floorSound: 'stone', ambient: .72,
+  nav: { down: { href: 'exterior.html', label: 'outside' }, map: { href: 'index.html', label: 'tower' }, up: { href: 'kettle.html', label: 'kettle' } },
+  sounds: [],
+  onMood(name, m) { if (hooks.mood) hooks.mood(name, m); },
+  build(ctx) {
+    const { T, scene, mat, flat, polar, D2R, rnd } = ctx;
+    const R = P.radius, H = P.height;
+    const add = (parent, geo, m, x, y, z) => { const me = new T.Mesh(geo, m); me.position.set(x || 0, y || 0, z || 0); parent.add(me); return me; };
+    const cast = o => { o.traverse(c => { if (c.isMesh && c.userData.cast == null) c.userData.cast = true; }); return o; };
+    // a group standing on the wall at an angle: local +z points into the room, +x runs with the angle, y is up
+    const onWall = (r, deg, y) => { const g = new T.Group(); g.position.copy(polar(r, deg, y || 0)); g.rotation.y = -deg * D2R - Math.PI / 2; scene.add(g); return g; };
+
+    ctx.shell({
+      radius: R, height: H, wall: 'plaster_limewash', floor: 'flagstone_floor', ceiling: 'cedar_rafter',
+      ceilingHole: { a0: 190, a1: 250 },
+      openings: [{ at: DOOR, width: 1.9, sill: 0, head: 2.0, glass: false, arch: false },
+                 { at: 88, width: 0.55, sill: 1.15, head: 1.95, arch: true }]
+    });
+    const stair = ctx.stairs({ from: F.up.from, to: F.up.to, up: true, height: P.storey });
+
+    const brass = mat('brass_aged', { metal: .8, rough: .35 });
+    const iron = mat('cast_iron', { repeat: [1, 1], metal: .45, rough: .6 });
+    const oak = mat('oak', { repeat: [1, .3] });
+    const darkOak = flat('#4a2f1c', { rough: .7 });
+
+    // ---- stone dado round the foot of the wall (the tower is basalt down here), with an oak rail ----
+    const arc0 = 40, arcLen = 320;   // everywhere but the door
+    const dado = new T.Mesh(new T.CylinderGeometry(R - .02, R - .02, 1.02, 64, 1, true, (90 - arc0 - arcLen) * D2R, arcLen * D2R),
+      mat('basalt_wall', { repeat: [7, .5], side: T.BackSide, color: '#d8d2cc' })); dado.position.y = .51; scene.add(dado);
+    const railF = new T.Mesh(new T.CylinderGeometry(R - .05, R - .05, .07, 64, 1, true, (90 - arc0 - arcLen) * D2R, arcLen * D2R),
+      mat('oak', { repeat: [12, .1], side: T.BackSide, color: '#9a6a44' })); railF.position.y = 1.05; scene.add(railF);
+    [1.085, 1.015].forEach(y => { const cap = new T.Mesh(new T.RingGeometry(R - .05, R, 64, 1, arc0 * D2R, arcLen * D2R), flat('#6b452b', { side: T.DoubleSide })); cap.geometry.rotateX(Math.PI / 2); cap.position.y = y; scene.add(cap); });
+
+    // =====================================================================================
+    // THE ROUND DOOR
+    // =====================================================================================
+    const HALF = 20, D = R * Math.cos(HALF * D2R) + .004, HW = D * Math.tan(HALF * D2R);
+    const CY = .86, RH = .82, RD = .8;         // centre height, hole radius, leaf radius
+    const dg = onWall(D, DOOR, 0);
+    // the flat stone door-case filling the square gap in the round wall, with the round hole through it
+    const caseShape = new T.Shape(); caseShape.moveTo(-HW, 0); caseShape.lineTo(HW, 0); caseShape.lineTo(HW, 2.0); caseShape.lineTo(-HW, 2.0); caseShape.lineTo(-HW, 0);
+    const holeP = new T.Path(); holeP.absarc(0, CY, RH, 0, Math.PI * 2, true); caseShape.holes.push(holeP);
+    add(dg, new T.ShapeGeometry(caseShape, 48), mat('basalt_wall', { repeat: [.5, .5] }));
+    // the tunnel through the thick wall
+    const tunnel = add(dg, new T.CylinderGeometry(RH, RH, .9, 48, 1, true), mat('basalt_wall', { repeat: [2.5, .45], side: T.BackSide, color: '#cfc8c0' }), 0, CY, -.45); tunnel.rotation.x = Math.PI / 2;
+    // oak lintel over it
+    const lintel = add(dg, new T.BoxGeometry(HW * 2 + .34, .15, .22), mat('cedar_rafter', { repeat: [2, .15] }), 0, 2.075, -.01);
+    // dressed stones ringing the hole, with a keystone
+    const vA = mat('plaster_limewash', { repeat: [.14, .14], color: '#c2ad88', normal: 1.2 }), vB = mat('plaster_limewash', { repeat: [.14, .14], color: '#a8946f', normal: 1.2 });
+    const NV = 20;
+    for (let k = 0; k < NV; k++) {
+      const a = k / NV * Math.PI * 2 + Math.PI / 2, key = k === 0;
+      const rc = .945 + (key ? .02 : 0), y = CY + Math.sin(a) * rc; if (y < -.12) continue;
+      const b = add(dg, new T.BoxGeometry(key ? .26 : .21, 2 * Math.PI * .945 / NV - .012, key ? .19 : .15), k % 2 ? vA : vB, Math.cos(a) * rc, y, .05);
+      b.rotation.z = a;
+    }
+    add(dg, new T.TorusGeometry(RH + .005, .035, 8, 56), darkOak, 0, CY, .0);
+    // threshold stone, worn in the middle
+    add(dg, new T.BoxGeometry(.96, .16, 1.04), mat('flagstone_floor', { repeat: [.5, .5], color: '#b9b2a6' }), 0, .08, -.38);
+
+    // the leaf, hung on long strap hinges from a pin just beside the circle
+    const pivot = new T.Group(); pivot.position.set(-(RD + .04), CY, .035); dg.add(pivot);
+    const leaf = new T.Group(); leaf.position.x = RD + .04; pivot.add(leaf);
+    const WY = .34, WR = .13;                   // the little round window
+    const ds = new T.Shape(); ds.absarc(0, 0, RD, 0, Math.PI * 2, false);
+    const wh = new T.Path(); wh.absarc(0, WY, WR, 0, Math.PI * 2, true); ds.holes.push(wh);
+    const bodyGeo = new T.ExtrudeGeometry(ds, { depth: .07, bevelEnabled: false, curveSegments: 48 });
+    { const uv = bodyGeo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getY(k), uv.getX(k) * 1.6); }   // run the grain upright
+    const body = add(leaf, bodyGeo, [mat('oak', { repeat: [1, 1], color: '#e2c39c' }), darkOak], 0, 0, -.07); body.userData.cast = true;
+    // plank seams, inside (oak) and outside (paint)
+    const seam = flat('#2e1c10', { rough: 1 }), paint = flat('#0f3320', { rough: .6 }), paintSeam = flat('#061a0f', { rough: .8 })   /* hex colours are read as linear in r128, so these are darker than they will look */;
+    const paintFace = add(leaf, new T.ShapeGeometry(ds, 48), paint, 0, 0, -.0712); paintFace.rotation.y = Math.PI;
+    [-.66, -.44, -.22, .22, .44, .66].forEach(x => { const h = Math.sqrt(RD * RD - x * x) * 2 - .02;
+      add(leaf, new T.BoxGeometry(.009, h, .004), seam, x, 0, .001); add(leaf, new T.BoxGeometry(.012, h, .004), paintSeam, x, 0, -.072); });
+    [[-1, WY - WR - .01], [1, WY + WR + .01]].forEach(([s, y0]) => { const y1 = s * RD, h = Math.abs(y1 - y0) - .01;   // the middle seam stops at the window
+      add(leaf, new T.BoxGeometry(.009, h, .004), seam, 0, (y0 + y1) / 2, .001); add(leaf, new T.BoxGeometry(.012, h, .004), paintSeam, 0, (y0 + y1) / 2, -.072); });
+    // window: glass, brass rims, a cross bar
+    const glass = add(leaf, new T.CircleGeometry(WR, 28), new T.MeshBasicMaterial({ color: '#cfe0ea', transparent: true, opacity: .14, depthWrite: false, side: T.DoubleSide }), 0, WY, -.035);
+    glass.userData.noShadow = true; glass.userData.cast = false;
+    [.004, -.074].forEach(z => add(leaf, new T.TorusGeometry(WR + .008, .02, 8, 32), brass, 0, WY, z));
+    add(leaf, new T.BoxGeometry(WR * 2, .014, .014), brass, 0, WY, -.035); add(leaf, new T.BoxGeometry(.014, WR * 2, .014), brass, 0, WY, -.035);
+    // iron strap hinges on the inside, with rivets and spear tips
+    [.58, -.58].forEach(y => {
+      add(leaf, new T.BoxGeometry(1.12, .06, .014), iron, -.28, y, .008);
+      const tip = add(leaf, new T.ConeGeometry(.055, .14, 4), iron, .35, y, .008); tip.rotation.z = -Math.PI / 2; tip.scale.z = .14;
+      for (let k = 0; k < 5; k++) add(leaf, new T.SphereGeometry(.013, 8, 6), iron, -.7 + k * .22, y, .018);
+      add(leaf, new T.CylinderGeometry(.024, .024, .16, 10), iron, -(RD + .04), y, .0);
+      add(dg, new T.BoxGeometry(.1, .16, .012), iron, -(RD - .03), CY + y, .131);   // the plate on the stone
+    });
+    // knobs in the very middle, both sides
+    [[.062, 1], [-.132, -1]].forEach(([z, s]) => { add(leaf, new T.SphereGeometry(.05, 18, 14), brass, 0, 0, z);
+      const rose = add(leaf, new T.CylinderGeometry(.075, .075, .014, 24), brass, 0, 0, s > 0 ? .007 : -.077); rose.rotation.x = Math.PI / 2;
+      const neck = add(leaf, new T.CylinderGeometry(.018, .018, .06, 10), brass, 0, 0, s > 0 ? .03 : -.1); neck.rotation.x = Math.PI / 2; });
+    // the bolt, inside
+    add(leaf, new T.BoxGeometry(.3, .03, .022), iron, .56, -.2, .014);
+    [.46, .64].forEach(x => add(leaf, new T.BoxGeometry(.03, .07, .03), iron, x, -.2, .016));
+    add(leaf, new T.SphereGeometry(.02, 10, 8), iron, .52, -.2, .04);
+    // letter flap, both sides; a crescent knocker outside
+    add(leaf, new T.BoxGeometry(.25, .065, .012), brass, 0, -.42, .006); add(leaf, new T.BoxGeometry(.25, .065, .012), brass, 0, -.42, -.076);
+    const knock = add(leaf, new T.TorusGeometry(.055, .011, 8, 20, Math.PI * 1.25), brass, 0, .12, -.088); knock.rotation.z = Math.PI * .875 + Math.PI / 2;
+    add(leaf, new T.SphereGeometry(.02, 10, 8), brass, 0, .178, -.082);
+
+    // the way out, once the door stands open
+    const outCatch = add(dg, new T.CircleGeometry(RH, 24), new T.MeshBasicMaterial({ visible: false }), 0, CY, -.12);   // close behind the leaf: the kit's reach is 2.4 m
+    // daylight (or the night) coming in at the door
+    dg.updateMatrixWorld(true);
+    const local = (x, y, z) => dg.localToWorld(new T.Vector3(x, y, z));
+    const outLight = ctx.lamp(local(.35, 1.5, -1.35), '#9fb0c4', 0, 6)   /* kept behind the plane of the open leaf, so it does not light the door through the wall */;
+    const OUT_LIGHT = { night: ['#8090d8', .7], rain: ['#a9bace', .9], golden: ['#ffb070', 1.1], storm: ['#96a4bc', .8] };
+
+    let open = false, swing = 0, everOpened = false;
+    const openCircles = [.35, .85, 1.35].map(s => { const a = 138 * D2R; const p = local(-(RD + .04) + Math.cos(a) * s, 0, .035 + Math.sin(a) * s); return { x: p.x, z: p.z, r: .13 }; });
+    function outdoorSound() {
+      const m = K.MOODS[ctx.mood] || {};
+      ctx.sound.scale(open ? 1.9 : .85);
+      if (!everOpened) return;
+      ctx.sound.loop('rain/rain_ambient_steady.ogg', open && m.rain && !m.lightning ? .45 * m.rain + .1 : 0);
+      ctx.sound.loop('rain/rain_ambient_storm.ogg', open && m.lightning ? .6 : 0);
+    }
+    function toggleDoor() {
+      open = !open; everOpened = true;
+      ctx.sound.oneshot('foley/door_creak_open.ogg', open ? .65 : .4);
+      if (open) { openCircles.forEach(c => ctx.colliders.circles.push(c));
+        ctx.toast(ctx.mood === 'storm' ? 'The wind takes the door out of your hand.' : ctx.mood === 'rain' ? 'Rain on the step, and the smell of wet grass.' : ctx.mood === 'golden' ? 'Warm light all the way down the path.' : 'Cold, clear air. The gate lamp is lit.'); }
+      else openCircles.forEach(c => { const i = ctx.colliders.circles.indexOf(c); if (i >= 0) ctx.colliders.circles.splice(i, 1); });
+      outdoorSound();
+    }
+    ctx.addInteract(pivot, () => open ? 'close the door' : 'open the door', toggleDoor, { range: 2.9 });
+    ctx.addInteract(outCatch, () => swing > .85 ? 'step outside' : null, () => { if (swing > .85) location.href = 'exterior.html'; }, { range: 3.4 });
+
+    // door.html?open starts with the door standing open (for arriving from outside, and for screenshots)
+    if (new URLSearchParams(location.search).has('open')) { open = true; swing = 1; everOpened = true; openCircles.forEach(c => ctx.colliders.circles.push(c)); }
+    // rain blowing in through the open door
+    const RN = 120, rp = new Float32Array(RN * 6), drops = [];
+    const rgeo = new T.BufferGeometry(); rgeo.setAttribute('position', new T.BufferAttribute(rp, 3));
+    const rmat = new T.LineBasicMaterial({ color: '#d4e4f0', transparent: true, opacity: 0, depthWrite: false });
+    const rainIn = new T.LineSegments(rgeo, rmat); rainIn.frustumCulled = false; dg.add(rainIn);
+    function respawn(i, gust) {
+      const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * .7, t0 = Math.random() * .22;
+      const vz = (1.4 + Math.random() * 2.0) * gust, vy = -(4.6 + Math.random() * 1.8), vx = (Math.random() - .5) * .7 - .35 * gust;
+      drops[i] = { x: Math.cos(a) * r - vx * t0, y: CY + Math.sin(a) * r - vy * t0, z: -vz * t0, vx, vy, vz };
+    }
+    for (let i = 0; i < RN; i++) { respawn(i, 1); const d = drops[i], t = Math.random() * .4; d.x += d.vx * t; d.y += d.vy * t; d.z += d.vz * t; }
+    // the flags inside the door get wet
+    const wetMat = new T.MeshStandardMaterial({ color: '#141a20', roughness: .06, metalness: .35, transparent: true, opacity: 0, depthWrite: false });
+    const wetPatch = add(dg, new T.CircleGeometry(.8, 32), wetMat, -.08, .005, .78); wetPatch.rotation.x = -Math.PI / 2; wetPatch.scale.set(1, 1.15, 1); wetPatch.userData.noShadow = true;
+    let wet = 0;
+
+    // =====================================================================================
+    // OUTSIDE, as seen through the door: the step, the path, the gate lamp
+    // =====================================================================================
+    const grassTex = ctx.canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#31492c'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2600; i++) { g.strokeStyle = `rgba(${40 + Math.random() * 50 | 0},${70 + Math.random() * 60 | 0},${36 + Math.random() * 30 | 0},.55)`; const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 5, y - 3 - Math.random() * 7); g.stroke(); }
+    }, [44, 44]);
+    const ground = new T.Mesh(new T.RingGeometry(R + .45, 46, 64, 1), new T.MeshStandardMaterial({ map: grassTex, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.04; scene.add(ground);
+    const out = new T.Group(); out.position.copy(dg.position); out.rotation.copy(dg.rotation); scene.add(out);
+    const flag = mat('flagstone_floor', { repeat: [.5, .5], color: '#bdb5a8' });
+    const step = add(out, new T.CylinderGeometry(.82, .86, .12, 28), flag, 0, .0, -1.1); step.scale.z = .7;
+    [[.05, -2.0, .36], [-.12, -2.75, .4], [.1, -3.5, .34], [.34, -4.25, .38], [.5, -5.05, .36], [.62, -5.85, .4], [.7, -6.7, .36]].forEach(([x, z, r], i) => {
+      const s = add(out, new T.CylinderGeometry(r, r + .03, .06, 7), flag, x, -.02, z); s.rotation.y = i * 1.3; s.scale.z = .8; });
+    const puddle = add(out, new T.CircleGeometry(.3, 20), new T.MeshStandardMaterial({ color: '#7f9ab0', roughness: .05, metalness: .4, transparent: true, opacity: 0, depthWrite: false }), -.45, .0, -2.3); puddle.rotation.x = -Math.PI / 2; puddle.scale.y = .6;
+    // hydrangeas either side of the step
+    const leafM = flat('#0b2412', { rough: 1 }), bloomM = flat('#27376e', { rough: .9 }), bloomM2 = flat('#4f2c58', { rough: .9 });
+    [[-1.55, -1.9, 1], [1.6, -2.1, .85], [-1.9, -3.4, .7]].forEach(([x, z, s], bi) => {
+      for (let k = 0; k < 6; k++) { const a = k * 1.05 + bi; add(out, new T.SphereGeometry(.34 * s, 10, 8), leafM, x + Math.cos(a) * .3 * s, .3 * s + (k % 2) * .16, z + Math.sin(a) * .3 * s); }
+      for (let k = 0; k < 7; k++) { const a = k * .9 + bi * 2; add(out, new T.SphereGeometry(.11 * s, 8, 6), k % 3 ? bloomM : bloomM2, x + Math.cos(a) * .42 * s, .52 * s + (k % 3) * .1, z + Math.sin(a) * .42 * s + .12); }
+    });
+    // a low wall with a gate, and the gate lamp
+    const wallM = mat('basalt_wall', { repeat: [1.6, .35] });
+    [[-2.2, 3.4], [3.5, 3.4]].forEach(([x, len]) => { add(out, new T.BoxGeometry(len, .75, .4), wallM, x, .36, -7.6); add(out, new T.BoxGeometry(len + .06, .07, .48), flag, x, .76, -7.6); });
+    [-.42, 1.72].forEach(x => { add(out, new T.BoxGeometry(.3, 1.15, .3), wallM, x, .57, -7.6); add(out, new T.BoxGeometry(.38, .08, .38), flag, x, 1.18, -7.6); });
+    const gate = new T.Group(); gate.position.set(-.27, 0, -7.6); gate.rotation.y = -.9; out.add(gate);   // left ajar
+    [0, .3, .6, .9, 1.2].forEach(x => add(gate, new T.BoxGeometry(.07, .78 + (x === .6 ? .1 : x === .3 || x === .9 ? .06 : 0), .025), darkOak, x + .08, .52, 0));
+    [.3, .75].forEach(y => add(gate, new T.BoxGeometry(1.3, .06, .03), darkOak, .66, y, .02));
+    add(out, new T.CylinderGeometry(.02, .02, .5, 6), iron, 1.72, 1.45, -7.6);
+    add(out, new T.BoxGeometry(.16, .2, .16), new T.MeshBasicMaterial({ color: '#ffcf8a', fog: false }), 1.72, 1.78, -7.6);
+    add(out, new T.ConeGeometry(.15, .12, 4), iron, 1.72, 1.94, -7.6).rotation.y = Math.PI / 4;
+    out.updateMatrixWorld(true); const gateGlow = ctx.flame(new T.Vector3(), .55);
+    gateGlow.position.copy(out.localToWorld(new T.Vector3(1.72, 1.78, -7.6))); gateGlow.material.fog = false;
+    const gateLamp = ctx.lamp(out.localToWorld(new T.Vector3(1.5, 1.5, -7.2)), '#ffb066', 1.2, 6, { flicker: .3, moodScale: .8 });
+
+    // =====================================================================================
+    // BY THE DOOR: lantern, scraper, mat, bell pull, barometer, sticks
+    // =====================================================================================
+    // ---- the lantern on its hook ----
+    const LA = 52, lp = polar(R - .36, LA, 1.74);
+    const bracket = onWall(R - .02, LA, 2.06);
+    add(bracket, new T.BoxGeometry(.03, .03, .4), iron, 0, 0, .2);
+    add(bracket, new T.BoxGeometry(.06, .2, .02), iron, 0, -.06, .01);
+    const scroll = add(bracket, new T.TorusGeometry(.09, .012, 6, 16, Math.PI * 1.4), iron, 0, -.1, .12); scroll.rotation.y = Math.PI / 2;
+    const stay = add(bracket, new T.CylinderGeometry(.01, .01, .3, 6), iron, 0, -.1, .14); stay.rotation.x = -.85;
+    const lantern = new T.Group(); lantern.position.set(lp.x, 2.045, lp.z); lantern.rotation.y = -LA * D2R; scene.add(lantern);   // origin at the hook so it can sway
+    const LY = -.31;
+    add(lantern, new T.TorusGeometry(.03, .006, 6, 14), iron, 0, -.035, 0);
+    add(lantern, new T.CylinderGeometry(.006, .006, .06, 5), iron, 0, -.09, 0);
+    add(lantern, new T.ConeGeometry(.125, .1, 4), iron, 0, LY + .17, 0).rotation.y = Math.PI / 4;
+    add(lantern, new T.BoxGeometry(.17, .02, .17), iron, 0, LY - .125, 0); add(lantern, new T.BoxGeometry(.17, .015, .17), iron, 0, LY + .118, 0);
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, z]) => add(lantern, new T.BoxGeometry(.013, .24, .013), iron, x * .075, LY, z * .075));
+    const lGlass = add(lantern, new T.BoxGeometry(.14, .23, .14), new T.MeshStandardMaterial({ color: '#ffd59a', emissive: '#ff9a40', emissiveIntensity: 2.2, transparent: true, opacity: .72, depthWrite: false }), 0, LY, 0);
+    lGlass.userData.noShadow = true;
+    add(lantern, new T.CylinderGeometry(.02, .02, .09, 10), flat('#e9d8a6'), 0, LY - .07, 0);
+    lantern.traverse(c => { c.userData.cast = false; });
+    const lFlame = ctx.flame(new T.Vector3(lp.x, 2.045 + LY + .01, lp.z), .055);
+    const halo = new T.Sprite(new T.SpriteMaterial({ map: ctx.glowTex(), color: '#ffa04a', transparent: true, opacity: .32, blending: T.AdditiveBlending, depthWrite: false })); halo.scale.set(.75, .75, 1); halo.position.set(lp.x, 2.045 + LY, lp.z); scene.add(halo);
+    const main = ctx.lamp(new T.Vector3(lp.x, 2.045 + LY, lp.z), '#ffb066', 1.8, 7.5, { flicker: .35, shadow: true });
+    let bright = true;
+    ctx.addInteract(lantern, () => bright ? 'turn the lantern down' : 'turn the lantern up', () => {
+      bright = !bright; main.base = bright ? 1.8 : .32; lGlass.material.emissiveIntensity = bright ? 2.2 : .5; halo.material.opacity = bright ? .32 : .08; lFlame.scale.x = bright ? .055 : .03;
+      ctx.sound.oneshot(bright ? 'candle/wick_catch.ogg' : 'candle/candle_blow_out.ogg', .35);
+      ctx.toast(bright ? 'There. The whole hall goes gold.' : 'Just enough to find the stair by.');
+    }, { range: 2.8 });
+
+    // ---- boot scraper, under the lantern ----
+    const scr = onWall(R - .3, 46.5, 0); scr.rotation.y += .12;
+    add(scr, new T.BoxGeometry(.46, .05, .24), flag, 0, .025, 0);
+    [-.15, .15].forEach(x => { add(scr, new T.BoxGeometry(.028, .22, .028), iron, x, .16, 0);
+      const curl = add(scr, new T.TorusGeometry(.03, .009, 6, 14, Math.PI * 1.5), iron, x, .29, 0); curl.rotation.z = x < 0 ? Math.PI / 2 : 0; });
+    add(scr, new T.BoxGeometry(.3, .05, .008), iron, 0, .16, 0);
+    cast(scr); ctx.box(scr.position.x, scr.position.z, .14, .14);
+    let scraped = 0;
+    ctx.addInteract(scr, 'scrape your boots', () => {
+      [0, 260, 540].forEach((ms, i) => setTimeout(() => ctx.sound.oneshot(`foley/footstep_rug_${1 + (i + scraped) % 4}.ogg`, .5), ms));
+      const e0 = ctx.player.eye; [0, 260, 540].forEach(ms => { setTimeout(() => { ctx.player.eye = e0 - .03; }, ms); setTimeout(() => { ctx.player.eye = e0; }, ms + 130); });
+      scraped++;
+      ctx.toast(scraped > 2 ? 'They are as clean as boots get. Go on up.' : ctx.mood === 'rain' || ctx.mood === 'storm' ? 'Mud from the cliff path, left where it belongs.' : 'Left, right, and a bit of dry grass.');
+    });
+
+    // ---- the doormat, and today's post lying on it ----
+    const matTex = ctx.canvasTex(512, 320, (g, w, h) => {
+      g.fillStyle = '#7a5a36'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${90 + Math.random() * 90 | 0},${62 + Math.random() * 60 | 0},${30 + Math.random() * 40 | 0},.5)`; g.fillRect(Math.random() * w, Math.random() * h, 2, 3 + Math.random() * 4); }
+      g.strokeStyle = '#3a2a1c'; g.lineWidth = 14; g.strokeRect(20, 20, w - 40, h - 40); g.strokeStyle = '#d8c08a'; g.lineWidth = 4; g.strokeRect(36, 36, w - 72, h - 72);
+      g.fillStyle = '#e4cf9a'; g.beginPath(); g.arc(w / 2, h / 2, 62, 0, 7); g.fill(); g.fillStyle = '#7a5a36'; g.beginPath(); g.arc(w / 2 + 26, h / 2 - 12, 54, 0, 7); g.fill();   // a crescent moon
+      [[-150, -40], [-120, 50], [140, -60], [165, 40], [95, 70], [-70, -80]].forEach(([x, y]) => { g.fillStyle = '#e4cf9a'; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, r = k % 2 ? 4 : 10; g.lineTo(w / 2 + x + Math.sin(a) * r, h / 2 + y - Math.cos(a) * r); } g.fill(); });
+    });
+    const dm = onWall(1.62, DOOR, 0); dm.position.y = .012;
+    const matMesh = add(dm, new T.BoxGeometry(.95, .02, .58), [0, 0, 0, 0, 0, 0].map((_, i) => i === 2 ? new T.MeshStandardMaterial({ map: matTex, roughness: 1 }) : flat('#5a4028', { rough: 1 })), 0, 0, 0);
+    const post = new T.Group(); post.position.set(.22, .014, -.1); post.rotation.y = .5; dm.add(post);
+    add(post, new T.BoxGeometry(.17, .006, .115), mat('parchment', { repeat: [.4, .3], normal: .3 }));
+    add(post, new T.CylinderGeometry(.014, .014, .006, 12), flat('#8c2f2a', { rough: .5 }), 0, .004, 0);
+    const post2 = add(post, new T.BoxGeometry(.15, .004, .1), flat('#cfd6da'), -.05, -.004, .03); post2.rotation.y = -.7;
+    ctx.addInteract(post, 'pick up the post', () => { ctx.sound.oneshot('paper/paper_handle.ogg', .5); ctx.showPage(
+      '<h2>To the Tower on the Head</h2><p>Your lamp was lit by five yesterday. I saw it from the gallery and it did me good.</p><p>I have left a creel of driftwood by your gate. Burn the madrone first, it is the driest.</p><p>If the bell rope sticks, that is only the damp. Pull it like you mean it.</p><p style="text-align:right">Odo, at the light</p>'); });
+
+    // ---- the bell pull ----
+    const BA = 60, bell = onWall(R - .1, BA, 0);
+    const pull = new T.Group(); bell.add(pull);
+    const cordM = mat('wool_knit', { repeat: [.2, 6], color: '#a8433a', normal: .5 });
+    add(pull, new T.CylinderGeometry(.011, .011, 1.6, 8), cordM, 0, 2.05, 0);
+    add(pull, new T.SphereGeometry(.03, 12, 10), brass, 0, 1.25, 0);
+    add(pull, new T.CylinderGeometry(.02, .034, .05, 12), brass, 0, 1.21, 0);
+    const tassel = add(pull, new T.ConeGeometry(.04, .2, 12, 1, true), Object.assign(mat('wool_knit', { repeat: [1, .6], color: '#a8433a', normal: .5 }), { side: T.DoubleSide }), 0, 1.09, 0);
+    add(pull, new T.TorusGeometry(.038, .006, 6, 16), flat('#d9b25a', { metal: .5 }), 0, 1.03, 0).rotation.x = Math.PI / 2;
+    const eye = add(bell, new T.TorusGeometry(.028, .007, 6, 14), brass, 0, 2.25, -.01); eye.rotation.x = Math.PI / 2;
+    add(bell, new T.BoxGeometry(.012, .012, .09), brass, 0, 2.25, -.055);
+    add(bell, new T.CylinderGeometry(.045, .045, .012, 16), brass, 0, H - .008, 0);
+    const plate = add(bell, new T.PlaneGeometry(.11, .05), new T.MeshStandardMaterial({ map: ctx.canvasTex(220, 100, (g, w, h) => { g.fillStyle = '#b8913f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#5e4517'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#3a2a10'; g.font = 'italic 54px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Bell', w / 2, h / 2 + 4); }), metalness: .6, roughness: .4 }), -.13, 1.42, -.085);
+    let pullT = -1;
+    ctx.addInteract(pull, 'pull the bell rope', () => {
+      pullT = 0; ringBell(); ctx.sound.oneshot('foley/cloth_sheets_1.ogg', .25);
+      setTimeout(() => ctx.toast(soundOn() ? 'Up on the kettle landing, the little brass bell answers.' : 'The rope goes up through the floor. Somewhere above, a bell swings.'), 700);
+    }, { range: 2.6 });
+
+    // ---- a weather glass ----
+    const BR = 70, baro = onWall(R - .012, BR, 1.52);
+    const bw = add(baro, new T.CylinderGeometry(.15, .15, .03, 32), mat('walnut', { repeat: [.4, .4] }), 0, 0, .015); bw.rotation.x = Math.PI / 2;
+    add(baro, new T.TorusGeometry(.118, .012, 8, 36), brass, 0, 0, .034);
+    add(baro, new T.CircleGeometry(.116, 36), new T.MeshStandardMaterial({ roughness: .6, map: ctx.canvasTex(256, 256, (g, w) => {
+      const c = w / 2; g.fillStyle = '#efe4c8'; g.beginPath(); g.arc(c, c, c, 0, 7); g.fill();
+      g.strokeStyle = '#3a2a1c'; g.fillStyle = '#3a2a1c'; g.textAlign = 'center'; g.font = '17px Georgia,serif';
+      for (let i = -12; i <= 12; i++) { g.save(); g.translate(c, c); g.rotate(i * 10 * Math.PI / 180); g.lineWidth = i % 3 ? 1.5 : 3; g.beginPath(); g.moveTo(0, -112); g.lineTo(0, i % 3 ? -102 : -96); g.stroke(); g.restore(); }
+      [['Stormy', -100], ['Rain', -50], ['Change', 0], ['Fair', 50], ['Set fair', 100]].forEach(([s, a]) => { g.save(); g.translate(c, c); g.rotate(a * Math.PI / 180); g.fillText(s, 0, -74); g.restore(); });
+      g.font = 'italic 15px Georgia,serif'; g.fillText('Wrenhaven', c, c + 62);
+    }) }), 0, 0, .033);
+    const needle = new T.Group(); needle.position.z = .04; baro.add(needle);
+    add(needle, new T.BoxGeometry(.008, .12, .003), flat('#1f2a44', { metal: .4 }), 0, .04, 0); add(needle, new T.CylinderGeometry(.012, .012, .008, 12), brass).rotation.x = Math.PI / 2;
+    const NEEDLE = { storm: -100, rain: -52, golden: 38, night: 62 }; let needleA = 0, needleKick = 0;
+    ctx.addInteract(baro, 'tap the weather glass', () => { needleKick = 1; ctx.sound.oneshot('tea/cup_clink_1.ogg', .2);
+      ctx.toast(ctx.mood === 'storm' ? 'Stormy, and still falling. Bolt the door.' : ctx.mood === 'rain' ? 'Rain. It will keep on till morning, and nobody minds.' : ctx.mood === 'golden' ? 'Fair. The needle climbs a hair when you tap it.' : 'Set fair. A clear night for the lighthouse.'); });
+
+    // ---- a crock of sticks: the umbrella, a walking stick, and the staff ----
+    const crock = new T.Group(); crock.position.copy(polar(R - .3, 76.5, 0)); scene.add(crock);
+    add(crock, new T.CylinderGeometry(.14, .12, .46, 22, 1, true), flat('#cdbf9f', { rough: .45, side: T.DoubleSide }), 0, .23, 0);
+    add(crock, new T.CylinderGeometry(.143, .14, .08, 22, 1, true), flat('#3f5a86', { rough: .4 }), 0, .34, 0);
+    add(crock, new T.CircleGeometry(.12, 20), flat('#2a2018'), 0, .02, 0).rotation.x = -Math.PI / 2;
+    const umb = new T.Group(); umb.position.set(.03, .04, -.03); umb.rotation.z = -.08; crock.add(umb);
+    add(umb, new T.CylinderGeometry(.008, .008, 1.0, 6), darkOak, 0, .5, 0);
+    add(umb, new T.ConeGeometry(.055, .62, 8), flat('#2f3d5c', { rough: .7 }), 0, .4, 0).rotation.z = Math.PI;
+    add(umb, new T.TorusGeometry(.045, .011, 6, 12, Math.PI), darkOak, .045, 1.0, 0);
+    const stick = new T.Group(); stick.position.set(-.05, .04, .03); stick.rotation.set(.06, 0, .1); crock.add(stick);
+    add(stick, new T.CylinderGeometry(.013, .01, .95, 7), mat('madrone', { repeat: [.2, 1] }), 0, .475, 0);
+    add(stick, new T.TorusGeometry(.05, .013, 6, 12, Math.PI), mat('madrone', { repeat: [.4, .2] }), -.05, .95, 0);
+    const staff = new T.Group(); staff.position.set(.04, .04, .05); staff.rotation.set(.1, 0, -.04); crock.add(staff);
+    add(staff, new T.CylinderGeometry(.016, .013, 1.62, 7), mat('walnut', { repeat: [.2, 2] }), 0, .81, 0);
+    add(staff, new T.TorusGeometry(.04, .012, 6, 12, Math.PI * 1.5), mat('walnut', { repeat: [.4, .2] }), 0, 1.64, 0).rotation.z = -.6;
+    const gem = add(staff, new T.OctahedronGeometry(.026), new T.MeshStandardMaterial({ color: '#bfe4ff', emissive: '#6fb6ff', emissiveIntensity: .9, roughness: .2 }), 0, 1.64, 0);
+    const gemGlow = ctx.flame(new T.Vector3(), .09); gemGlow.material.color.set('#7fc0ff'); gemGlow.material.opacity = .5;
+    crock.updateMatrixWorld(true); gemGlow.position.copy(gem.getWorldPosition(new T.Vector3()));
+    const drip = add(crock, new T.CircleGeometry(.24, 20), new T.MeshStandardMaterial({ color: '#141a20', roughness: .06, metalness: .35, transparent: true, opacity: 0, depthWrite: false }), .05, .006, .1); drip.rotation.x = -Math.PI / 2;
+    cast(crock); drip.userData.cast = false; ctx.circle(crock.position.x, crock.position.z, .17);
+    ctx.addInteract(crock, 'look through the sticks', () => ctx.toast(ctx.mood === 'storm' ? 'No umbrella made would live through that. The staff hums a little.' : ctx.mood === 'rain' ? 'The umbrella is still dripping. The staff glows the way it does near water.' : 'An umbrella, a madrone walking stick, and the staff, minding its own business.'));
+
+    // ---- the small window toward the sea, a candle stub on its deep sill ----
+    const sill = polar(R + .2, 87.5, 1.15);
+    ctx.prop('candle_stub_melted_2', { pos: [sill.x, 1.15, sill.z] }, g => { add(g, new T.CylinderGeometry(.03, .04, .06, 12), flat('#e9d8a6'), 0, .03, 0); });
+    ctx.flame(new T.Vector3(sill.x, 1.245, sill.z), .04);
+    ctx.lamp(new T.Vector3(sill.x, 1.3, sill.z).multiplyScalar(1).setY(1.3), '#ffb35c', .45, 2.6, { flicker: 1 });
+
+    // =====================================================================================
+    // THE FAR SIDE: firewood, bench, shelf, broom
+    // =====================================================================================
+    // ---- basket of firewood for the hob upstairs, by the stair foot ----
+    const fw = new T.Group(); fw.position.copy(polar(R - .42, 108, 0)); fw.rotation.y = .4; scene.add(fw);
+    const wicker = Object.assign(mat('wool_knit', { repeat: [3, .7], color: '#b98a52', normal: .9 }), { side: T.DoubleSide });
+    add(fw, new T.CylinderGeometry(.3, .24, .32, 22, 1, true), wicker, 0, .16, 0);
+    add(fw, new T.TorusGeometry(.3, .018, 6, 26), flat('#8a6238'), 0, .32, 0).rotation.x = Math.PI / 2;
+    add(fw, new T.CircleGeometry(.24, 20), flat('#5a4028'), 0, .015, 0).rotation.x = -Math.PI / 2;
+    const hnd = add(fw, new T.TorusGeometry(.3, .014, 6, 24, Math.PI), flat('#8a6238'), 0, .32, 0);
+    const bark = [mat('madrone', { repeat: [1, .4], color: '#c4a48c' }), mat('cedar_rafter', { repeat: [1, .4] }), mat('walnut', { repeat: [1, .4], color: '#b89a80' })], endM = flat('#d9b888', { rough: .9 });
+    [[-.1, 0, .06, .5, .12, .1], [.07, .06, .055, .46, -.1, .2], [.0, -.11, .05, .52, .05, -.14], [.13, -.07, .045, .4, -.2, -.1], [-.14, .1, .04, .44, .18, .22], [.02, .15, .05, .36, -.05, .3], [-.03, .02, .04, .58, 0, 0]].forEach(([x, z, r, len, rx, rz], i) => {
+      const lg = new T.Group(); lg.position.set(x, .06, z); lg.rotation.set(rx, i, rz); fw.add(lg);
+      add(lg, new T.CylinderGeometry(r, r, len, 10, 1, true), bark[i % 3], 0, len / 2, 0);
+      add(lg, new T.CircleGeometry(r, 10), endM, 0, len, 0).rotation.x = -Math.PI / 2;
+    });
+    // a couple of split logs beside it and the hatchet
+    [[.42, .02, .5], [.45, .14, -.3]].forEach(([x, z, ry], i) => { const l = add(fw, new T.CylinderGeometry(.06, .06, .36, 10, 1, false, 0, Math.PI), bark[i], x, .03, z); l.rotation.set(0, ry, Math.PI / 2); });
+    cast(fw); ctx.circle(fw.position.x, fw.position.z, .32);
+    ctx.addInteract(fw, 'take a log up for the hob', () => { ctx.sound.oneshot('fire/log_settle.ogg', .45); ctx.toast('Madrone, dry as a biscuit. The kettle will be glad of it.'); });
+
+    // ---- the bench: sit and listen to the weather ----
+    const bench = onWall(R - .34, 281, 0);
+    const seat = add(bench, new T.BoxGeometry(1.15, .06, .4), oak, 0, .45, 0);
+    [-.48, .48].forEach(x => { add(bench, new T.BoxGeometry(.06, .45, .36), oak, x, .225, 0); });
+    add(bench, new T.BoxGeometry(.9, .05, .05), oak, 0, .16, 0);
+    add(bench, new T.BoxGeometry(.5, .06, .34), mat('velvet_moss', { repeat: [1, .6] }), -.26, .51, 0);
+    const plaid = mat('patchwork_quilt', { repeat: [.6, .5] });
+    add(bench, new T.BoxGeometry(.36, .05, .28), plaid, .3, .505, 0); add(bench, new T.BoxGeometry(.34, .045, .26), plaid, .31, .55, .005).rotation.y = .08;
+    // clogs under it
+    const clogM = flat('#6e4326', { rough: .6 });
+    [[-.2, .04, .15], [-.07, .06, -.1]].forEach(([x, z, ry]) => { const c = add(bench, new T.SphereGeometry(.07, 14, 10), clogM, x, .045, z); c.scale.set(.7, .5, 1.5); c.rotation.y = ry; });
+    cast(bench); ctx.box(bench.position.x, bench.position.z, .42, .3);
+    let sitting = false;
+    ctx.addInteract(bench, () => sitting ? 'stand up' : 'sit down a minute', () => {
+      sitting = !sitting; ctx.player.eye = sitting ? 1.05 : 1.62; ctx.player.speed = sitting ? 0 : 1.5;
+      ctx.sound.oneshot(sitting ? 'foley/rocking_chair_creak_1.ogg' : 'foley/cloth_sheets_2.ogg', .4);
+      if (sitting) ctx.toast(open ? 'You sit and watch the weather through the round of the door.' : 'Home. The walls are a yard thick and the lantern is lit.');
+    });
+    const rug = new T.Mesh(new T.CircleGeometry(.62, 36), mat('wool_rug', { repeat: [1, 1], normal: .4 })); rug.rotation.x = -Math.PI / 2; rug.position.copy(polar(R - 1.05, 281, .006)); rug.scale.y = .7; rug.rotation.z = 281 * D2R + Math.PI / 2; scene.add(rug);
+
+    // ---- a chart of the coast over the bench ----
+    const chart = onWall(R - .03, 281, 1.72);
+    add(chart, new T.BoxGeometry(.74, .56, .03), mat('walnut', { repeat: [.7, .5] }), 0, 0, 0);
+    add(chart, new T.PlaneGeometry(.66, .48), new T.MeshStandardMaterial({ roughness: .9, map: ctx.canvasTex(660, 480, (g, w, h) => {
+      g.fillStyle = '#e6d6ae'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(150,120,70,${Math.random() * .06})`; g.fillRect(Math.random() * w, Math.random() * h, 30 * Math.random(), 30 * Math.random()); }
+      g.fillStyle = '#c9dccf'; g.beginPath(); g.moveTo(0, 250); g.bezierCurveTo(120, 210, 170, 300, 260, 270); g.bezierCurveTo(330, 250, 350, 330, 430, 300); g.bezierCurveTo(520, 270, 560, 200, w, 230); g.lineTo(w, h); g.lineTo(0, h); g.fill();   // the sea
+      g.strokeStyle = '#4a3a26'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 250); g.bezierCurveTo(120, 210, 170, 300, 260, 270); g.bezierCurveTo(330, 250, 350, 330, 430, 300); g.bezierCurveTo(520, 270, 560, 200, w, 230); g.stroke();
+      g.lineWidth = 1; g.strokeStyle = 'rgba(74,58,38,.45)'; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(0, 250 + k * 22); g.bezierCurveTo(120, 210 + k * 24, 170, 300 + k * 20, 260, 270 + k * 22); g.bezierCurveTo(330, 250 + k * 24, 350, 330 + k * 16, 430, 300 + k * 20); g.bezierCurveTo(520, 270 + k * 24, 560, 200 + k * 26, w, 230 + k * 24); g.stroke(); }
+      g.fillStyle = '#4a3a26'; g.fillRect(338, 268, 12, 34); g.beginPath(); g.moveTo(334, 268); g.lineTo(344, 252); g.lineTo(354, 268); g.fill();          // the tower
+      g.fillStyle = '#b5653a'; g.fillRect(500, 232, 8, 26); g.fillStyle = '#4a3a26'; g.fillRect(498, 226, 12, 7);                                           // the light
+      g.strokeStyle = '#8c3b3b'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(344, 262); g.bezierCurveTo(300, 200, 200, 190, 120, 120); g.stroke(); g.setLineDash([]);
+      [[110, 110], [150, 96], [84, 130], [190, 124]].forEach(([x, y]) => { g.fillStyle = '#4a3a26'; g.fillRect(x, y, 14, 10); g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x + 7, y - 9); g.lineTo(x + 17, y); g.fill(); });
+      g.font = 'italic 24px Georgia,serif'; g.fillStyle = '#3a2a1c'; g.fillText('Wrenhaven', 70, 80); g.font = 'italic 17px Georgia,serif'; g.fillText('the Tower', 362, 250); g.fillText('the Light', 520, 222); g.fillText('the Head', 400, 380);
+      g.strokeStyle = '#3a2a1c'; g.lineWidth = 1.5; g.beginPath(); g.arc(580, 400, 34, 0, 7); g.stroke(); g.beginPath(); g.moveTo(580, 356); g.lineTo(588, 400); g.lineTo(580, 444); g.lineTo(572, 400); g.closePath(); g.fill(); g.fillText('N', 574, 352);
+      g.strokeRect(10, 10, w - 20, h - 20);
+    }) }), 0, 0, .017);
+    ctx.addInteract(chart, 'look at the chart', () => ctx.toast('Wrenhaven, the cliff path, the Head. Someone has inked a small star where the tower stands.'));
+
+    // ---- the shelf for keys and letters ----
+    const shelf = onWall(R - .1, 309, 1.4);
+    add(shelf, new T.BoxGeometry(.86, .028, .18), mat('walnut', { repeat: [.85, .2] }), 0, 0, 0);
+    [-.36, .36].forEach(x => { const br = add(shelf, new T.BoxGeometry(.025, .16, .025), darkOak, x, -.07, .02); br.rotation.x = .75; });
+    const hookRail = add(shelf, new T.BoxGeometry(.6, .05, .015), mat('walnut', { repeat: [.6, .1] }), 0, -.16, -.075);
+    [-.2, -.07, .07, .2].forEach((x, i) => {
+      add(shelf, new T.CylinderGeometry(.006, .006, .04, 6), brass, x, -.16, -.05).rotation.x = Math.PI / 2;
+      if (i === 2) return;                                    // one hook empty: that key is in your pocket
+      const k = new T.Group(); k.position.set(x, -.17, -.035); k.rotation.z = (i - 1.5) * .06; shelf.add(k);
+      const km = i === 0 ? iron : brass, big = i === 0 ? 1.35 : 1;
+      add(k, new T.TorusGeometry(.016 * big, .0045 * big, 6, 14), km, 0, -.016 * big, 0);
+      add(k, new T.CylinderGeometry(.004 * big, .004 * big, .07 * big, 6), km, 0, -.066 * big, 0);
+      add(k, new T.BoxGeometry(.018 * big, .016 * big, .004), km, .009 * big, -.092 * big, 0);
+    });
+    const keysCatch = add(shelf, new T.BoxGeometry(.6, .2, .06), new T.MeshBasicMaterial({ visible: false }), 0, -.2, -.03);
+    ctx.addInteract(keysCatch, 'look at the keys', () => ctx.toast('The big iron one is the door. The small ones are the gate and the coal hole. The fourth hook is empty: that one is in your pocket.'), { range: 2.4 });
+    const stick2 = ctx.prop('chamberstick_brass', { parent: shelf, pos: [-.24, .014, .0], rot: 200 }, g => { add(g, new T.CylinderGeometry(.06, .07, .015, 16), brass, 0, .008, 0); add(g, new T.CylinderGeometry(.011, .011, .1, 8), flat('#e9d8a6'), 0, .06, 0); });
+    shelf.updateMatrixWorld(true);
+    const cPos = shelf.localToWorld(new T.Vector3(-.24, .16, 0));
+    const cFlame = ctx.flame(cPos, .04);
+    const candle = ctx.lamp(shelf.localToWorld(new T.Vector3(-.2, .2, .12)), '#ffb35c', .6, 3.2, { flicker: 1 });
+    ctx.addInteract(stick2, () => candle.on ? 'pinch out the candle' : 'light the candle', () => { candle.on = !candle.on; cFlame.visible = candle.on; ctx.sound.oneshot(candle.on ? 'candle/match_strike.ogg' : 'candle/candle_blow_out.ogg', .4); }, { range: 2.4 });
+    const letter = ctx.prop('letter_half_finished', { parent: shelf, pos: [.06, .014, .0], rot: 12, scale: .55 }, g => { add(g, new T.BoxGeometry(.21, .004, .29), flat('#e3d3ad'), 0, .002, 0); });
+    ctx.addInteract(letter, 'read the letter waiting for the post', () => { ctx.sound.oneshot('paper/page_turn_1.ogg', .5); ctx.showPage(
+      '<p>Dear Odo,</p><p>Thank you for the driftwood. The gate lamp is trimmed and the bell rope is mended, so do ring when you come by. The kettle is one flight up and it is nearly always on.</p><p>I meant to ask about the weather glass, which has taken to</p>'); });
+    const mbox = ctx.prop('matchbox', { parent: shelf, pos: [.28, .014, .02], rot: -25 }, g => { add(g, new T.BoxGeometry(.077, .016, .037), flat('#b3472e'), 0, .008, 0); });
+    ctx.addInteract(mbox, 'rattle the matchbox', () => { ctx.sound.oneshot('candle/match_strike.ogg', .25); ctx.toast('Half full. Enough for the lantern, the hob and every candle between here and your room.'); }, { range: 2.4 });
+
+    // ---- the broom in the corner by the stair ----
+    const broom = new T.Group(); broom.position.copy(polar(R - .22, 259.5, 0)); broom.rotation.set(.0, -259.5 * D2R - Math.PI / 2, 0); scene.add(broom);
+    const bstick = new T.Group(); bstick.rotation.x = .13; broom.add(bstick);
+    add(bstick, new T.CylinderGeometry(.014, .016, 1.25, 7), mat('madrone', { repeat: [.2, 1.2] }), 0, .9, 0);
+    add(bstick, new T.CylinderGeometry(.03, .1, .36, 12), flat('#b08a4a', { rough: 1 }), 0, .18, 0);
+    add(bstick, new T.CylinderGeometry(.032, .032, .03, 12), flat('#8c3b3b'), 0, .34, 0);
+    cast(broom);
+    ctx.addInteract(broom, 'look at the broom', () => ctx.toast('It only sweeps. So far.'));
+
+    // ---- a note on the stair post, and the way up ----
+    const note = new T.Mesh(new T.PlaneGeometry(.15, .19), mat('parchment', { repeat: [.5, .6], normal: .3 })); note.position.copy(polar(R - .03, 122, 1.42)); note.lookAt(0, 1.42, 0); note.rotation.z = -.05; scene.add(note);
+    ctx.addInteract(note, 'read the note', () => ctx.showPage('<p>Scrape your boots, please, both of them.</p><p>If you are bringing wood up, the hob takes the short logs. Ring the bell if your hands are full and I will come down.</p><p style="text-align:right">E.</p>'));
+    const up = new T.Mesh(new T.BoxGeometry(.95, .8, 1.1), new T.MeshBasicMaterial({ visible: false })); up.position.copy(polar(R - .5, 141, .45)); up.rotation.y = -141 * D2R; scene.add(up);
+    ctx.addInteract(up, 'go up to the kettle landing', () => { location.href = 'kettle.html'; }, { range: 2.6 });
+
+    // =====================================================================================
+    // every frame
+    // =====================================================================================
+    hooks.mood = (name) => { outdoorSound(); const c = OUT_LIGHT[name] || OUT_LIGHT.rain; outLight.l.color.set(c[0]); };
+    ctx.onTick((dt, t, ms) => {
+      // the door
+      swing = ctx.clamp(swing + (open ? 1 : -1) * dt / (open ? 1.9 : 1.5), 0, 1);
+      const e = swing * swing * (3 - 2 * swing);
+      const wasShut = pivot.userData.shut !== false, shut = swing === 0;
+      if (shut && !wasShut) ctx.sound.oneshot('foley/wardrobe_door.ogg', .5);
+      pivot.userData.shut = shut;
+      const stormy = ms.rain > .8 ? 1 : 0, shudder = open && stormy ? Math.sin(t * 2.3) * Math.sin(t * .7) * .035 : 0;
+      pivot.rotation.y = -(e * 138 * D2R + shudder * e);
+      outLight.base = (OUT_LIGHT[ctx.mood] || OUT_LIGHT.rain)[1] * e;
+      // rain in at the door
+      rmat.opacity = e * Math.min(1, ms.rain * 1.2) * .5;
+      if (rmat.opacity > .01) {
+        const gust = (1 + stormy * .8) * (1 + Math.sin(t * 1.7) * .25);
+        for (let i = 0; i < RN; i++) { const d = drops[i]; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; if (d.y < .02) respawn(i, gust);
+          const o = i * 6, q = drops[i]; rp[o] = q.x; rp[o + 1] = q.y; rp[o + 2] = q.z; rp[o + 3] = q.x - q.vx * .03; rp[o + 4] = q.y - q.vy * .03; rp[o + 5] = q.z - q.vz * .03; }
+        rgeo.attributes.position.needsUpdate = true;
+      }
+      const wetTarget = e * Math.min(1, ms.rain * 1.3);
+      wet = ctx.ease(wet, wetTarget, wetTarget > wet ? .22 : .03, dt); wetMat.opacity = wet * .6;
+      puddle.material.opacity = ms.rain * .6; drip.material.opacity = ms.rain * .45;
+      // the lantern feels the draught
+      const draught = e * (.4 + ms.rain);
+      lantern.rotation.z = Math.sin(t * .7) * .012 + Math.sin(t * 1.9) * .05 * draught;
+      main.flicker = .35 + Math.min(.6, draught * .45);
+      // bell rope: down, then it springs back
+      if (pullT >= 0) { pullT += dt; pull.position.y = -.1 * Math.exp(-3.2 * pullT) * Math.cos(pullT * 8.5) - .02 * Math.exp(-6 * pullT); tassel.rotation.z = Math.sin(pullT * 9) * .25 * Math.exp(-2 * pullT); if (pullT > 3) { pullT = -1; pull.position.y = 0; tassel.rotation.z = 0; } }
+      // weather glass
+      needleKick = Math.max(0, needleKick - dt * 1.4);
+      needleA = ctx.ease(needleA, NEEDLE[ctx.mood] != null ? NEEDLE[ctx.mood] : 0, 1.2, dt);
+      needle.rotation.z = -(needleA + Math.sin(t * 28) * 7 * needleKick) * D2R;
+      // the staff brightens near rain
+      gem.material.emissiveIntensity = .5 + ms.rain * .9 + Math.sin(t * 1.3) * .15; gemGlow.material.opacity = .25 + ms.rain * .4;
+    });
+  }
+});
+})();
+</script>
+</body>
+</html>
