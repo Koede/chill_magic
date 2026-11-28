@@ -5,7 +5,10 @@
 // Textures are kept as PBR where the source has them. Sources are already 1k/colormap sized, so no resampling is needed.
 import {NodeIO} from '@gltf-transform/core';
 import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-import {prune, dedup, getBounds} from '@gltf-transform/functions';
+import {prune, dedup, getBounds, simplify} from '@gltf-transform/functions';
+import {MeshoptSimplifier} from 'meshoptimizer';
+
+const MAX_TRIS = 150000;   // scan meshes above this are decimated to it (web budget)
 import fs from 'fs'; import path from 'path'; import {fileURLToPath} from 'url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -19,6 +22,7 @@ const entries = [];
 const failures = [];
 for (const m of picks.models) {
   const kit = picks.kits[m.kit];
+  const repo = m.repo || kit.repo;
   const dir = path.join(CACHE, m.id);
   const src = m.kit === 'polyhaven'
     ? path.join(dir, `${m.asset}_1k.gltf`)
@@ -26,6 +30,17 @@ for (const m of picks.models) {
   try {
     const doc = await io.read(src);
     await doc.transform(prune(), dedup());
+    const triCount = () => doc.getRoot().listMeshes().reduce((t, mesh) => t + mesh.listPrimitives().reduce((u, p) => {
+      const idx = p.getIndices(); return u + (idx ? idx.getCount() : p.getAttribute('POSITION').getCount()) / 3;
+    }, 0), 0);
+    const before = triCount();
+    let ratio = 1;
+    if (before > MAX_TRIS) {
+      ratio = +(MAX_TRIS / before).toFixed(4);
+      await MeshoptSimplifier.ready;
+      await doc.transform(simplify({simplifier: MeshoptSimplifier, ratio, error: 0.001, lockBorder: true}));
+      await doc.transform(prune());
+    }
     const scene = doc.getRoot().listScenes()[0];
     const b = getBounds(scene);
     const size = [0, 1, 2].map(i => +(b.max[i] - b.min[i]).toFixed(3));
@@ -46,9 +61,9 @@ for (const m of picks.models) {
       group: m.group,
       file: `web/assets/bulk-environment/${rel}`.replace('web/assets/bulk-environment/', ''),
       style: kit.style,
-      source: kit.source.replace('{asset}', m.asset || ''),
+      source: kit.source.replace('{asset}', (m.asset || '').toLowerCase()),
       mirror: m.kit === 'polyhaven'
-        ? `https://github.com/zuujis-cc0/${kit.repo}`
+        ? `https://github.com/zuujis-cc0/${repo}`
         : `https://github.com/zuujis-cc0/${kit.repo}/tree/main/${kit.root.replace(/\/$/, '')}`,
       licence: kit.licence,
       creator: kit.creator,
@@ -60,6 +75,7 @@ for (const m of picks.models) {
         ? 'Poly Haven models are real-world metres.'
         : 'Kenney kit native units; bounds recorded as-is (not rescaled). Verify in scene before placing.',
       note: m.note || '',
+      decimated: ratio < 1 ? `from ${Math.round(before)} to about ${Math.round(triCount())} triangles` : null,
     });
     console.log(m.id.padEnd(42), size.join(' x ').padEnd(24), String(Math.round(tris)).padStart(6), 'tris', (bytes / 1024).toFixed(0).padStart(6), 'KB');
   } catch (e) {
