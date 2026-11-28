@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pipe ritual: a quiet corner to try it</title>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="../wing-kit/kit.js"></script>
+<script src="view-stream.js"></script>
+<script src="pipe-ritual.js"></script>
+<script>
+// A small cedar nook with a rainy window, built on the Wing kit, to try the pipe ritual before the bathhouse has it.
+(function () {
+'use strict';
+const W = 5, D = 4.6, H = 3;
+Wing.boot({
+  id: 'pipe-nook', title: 'A quiet corner',
+  intro: 'A low table, six potted plants, a grinder, a pipe and a box of matches. Walk up to the tray and sit down.',
+  bounds: { x0: 0.2, z0: 0.2, x1: W - 0.2, z1: D - 0.2 }, start: { x: 2.5, z: 3.9, yaw: 0 },
+  soundscape: '../shared/ambience.js', soundRoom: { roof: 'slate', windows: 1, fire: 'none', walls: 'thick', sea: 0.1 }, focus: [2.5, 0, 2.3], shadowBox: 6, weather: 'rain',
+  env: { top: '#5d6878', mid: '#a58f74', bot: '#33271d', spots: [[120, 80, 40, 80, '#dfe8f5'], [330, 110, 26, 26, '#ffcf8a']] },
+  moods: {
+    evening: { label: 'evening', sky0: 0x1b2438, sky1: 0x4a4a60, skyGrey: 0x2c303c, sun: 0x93a8d8, sunI: 0.7, sunPos: [1, 6, -9], hemi: [0x9a8a78, 0x3a2418, 0.5], exp: 1.1, env: 0.4, fog: 0x2a2a31, fogD: 0.02, rainColor: 0x8899bb, glass: 0.3, lamps: { night: 1 }, time: 'night' },
+    day: { label: 'grey day', sky0: 0x9db4c9, sky1: 0xd9d3c9, skyGrey: 0x8d98a2, sun: 0xffe2c0, sunI: 1.8, sunPos: [1, 7, -9], hemi: [0xf2e4d2, 0x9a7a58, 0.7], exp: 1, env: 0.9, fog: 0xd8d2c8, fogD: 0.012, rainColor: 0xc8d4de, glass: 1, lamps: { night: 0.25 }, time: 'day' },
+  },
+  build(E) {
+    const T = E.T, room = E.group();
+    const cedar = E.mat('japanese_cedar_planks', { size: 1.1, c: 0xa8794b, rough: 0.75, tint: [0.7, 0.58, 0.46] });
+    const plaster = E.mat('limewash_plaster', { size: 1.8, c: 0xd8cdb8, rough: 1, tint: [0.95, 0.82, 0.68] });
+    E.slab(0, 0, W, D, -0.1, 0, cedar); E.slab(0, 0, W, D, H, H + 0.1, plaster);
+    E.roomWalls(W, D, H, 0.3, plaster, { N: [{ at: 2.5, w: 1.6, y0: 1.0, y1: 2.5, arch: true }] });
+    E.glass(1.6, 1.5, 2.5, 1.75, -0.14, 0, {}); E.rainField(0, 5, -1, 6, -6, -0.5, 500);
+    E.lamp(0.8, 2.1, 0.8, { i: 1.1, dist: 7, shadow: true }); E.lamp(4.3, 1.4, 3.6, { i: 0.7, dist: 6 });
+    // a rug and two floor cushions, each its own zone for the view culling
+    const rug = E.box(2.6, 0.02, 1.9, E.mat('rough_linen', { size: 0.5, c: 0x7a3b32, rough: 1, tint: [0.75, 0.35, 0.3] }), 2.5, 0.01, 2.75, room);
+    for (const [x, z, c] of [[1.25, 3.0, 0x35553f], [3.75, 3.0, 0x8a5a2a]]) { const cu = E.sphere(0.36, E.flat(c, { rough: 1 }), x, 0.12, z, room); cu.scale.y = 0.3; cu.castShadow = false; }
+    rug.castShadow = false;
+
+    const ritual = PipeRitual.forWing(E, { at: { x: 2.5, y: 0.4, z: 2.3, yaw: 0 }, parent: room,
+      onEffect(fx) { window.__fx = fx; } });
+    const vs = ViewStream.attach(T, { camera: E.camera, root: room });
+    window.__ritual = ritual; window.__vs = vs;
+    return { update(dt) { vs.tick(dt); } };
+  },
+});
+})();
+</script>
+</body>
+</html>
