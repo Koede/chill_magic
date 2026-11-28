@@ -28,3 +28,6 @@ These are realistic-looking and could be licence-checked at their OpenGameArt pa
 
 ## Low-poly and stylised packs, excluded
 Quaternius Ultimate Animated Character Pack, RPG Characters, Animated Human, Universal Animation Library 1 and 2, Kenney Blocky, Mini and Animated Characters. Forest asked for no low-poly, so they were not added.
+
+## Group 4 update (realistic models added)
+- Male rigged character, textured (OpenGameArt `character-guy-rigged`, CC0): `g4-clothing-armour-characters/man_rigged_textured.glb`. Female realistic rigged base is still NOT FOUND (the CC0 female candidates were painted and mid-poly, so rejected).

@@ -18,3 +18,6 @@ Status: none of these were found as realistic, CC0 PBR models in the reachable s
 - Dungeon Builder weapons and racks: only FBX available, no glTF or GLB (not converted)
 - Modern ballistic shield: textures did not load (not in the set)
 - Modern guns and grenade: kept in the catalogue but flagged optional
+
+## Group 4 update (realistic models added)
+- Flying helmet on a wooden stand (Khronos `FlightHelmet`, CC0): `g4-clothing-armour-characters/flight_helmet.glb`. A realistic helmet, not fantasy armour. Great helm, kettle hat and bascinet are still NOT FOUND.
