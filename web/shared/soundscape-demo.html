@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrenhaven soundscape</title>
+<style>
+:root{--bg:#1b1d22;--fg:#e8e4da;--muted:#a49f93;--accent:#d9a55b;--line:#3a3d45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Georgia,serif;padding:24px max(16px,env(safe-area-inset-left))}
+main{max-width:760px;margin:auto;display:grid;gap:18px}
+h1{font-weight:normal;margin:0}
+p{color:var(--muted);margin:0}
+code{color:var(--fg)}
+fieldset{border:1px solid var(--line);border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;padding:12px;margin:0;min-width:0}
+legend{color:var(--muted);padding:0 6px}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+button[aria-pressed=true]{background:var(--accent);color:#1b1d22;border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5}
+#start{font-size:1.1rem;padding:10px 22px}
+.sub{width:100%;color:var(--muted);font-size:.85rem;margin-top:4px}
+label{display:grid;grid-template-columns:7rem 1fr;gap:12px;align-items:center;width:100%}
+input[type=range]{accent-color:var(--accent);width:100%}
+#status{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:grid;gap:6px;z-index:1}
+#meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+#meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s}
+#info{font-size:.85rem;color:var(--muted)}
+#flash{position:fixed;inset:0;background:#dfe8ff;opacity:0;pointer-events:none}
+</style></head><body>
+<div id="flash"></div>
+<main>
+<h1>Wrenhaven soundscape</h1>
+<p>Every room, the weather, the time of day, the music, footsteps, interface sounds and one-shots from <code>web/shared/soundscape.js</code>. Everything is made in code.</p>
+<div id="status">
+  <div><button id="start">Start sound</button> <button id="pause" disabled>Pause</button></div>
+  <div id="meter"><i></i></div>
+  <div id="info">Not started.</div>
+</div>
+<fieldset id="rooms"><legend>Room</legend></fieldset>
+<fieldset id="weather"><legend>Weather</legend></fieldset>
+<fieldset id="time"><legend>Time of day</legend></fieldset>
+<fieldset id="music"><legend>Music</legend></fieldset>
+<fieldset id="mix"><legend>Volumes</legend>
+  <label>Master <input id="v-master" type="range" min="0" max="1.2" step="0.01" value="1"></label>
+  <label>Ambience <input id="v-ambience" type="range" min="0" max="1.5" step="0.01" value="1"></label>
+  <label>Music <input id="v-music" type="range" min="0" max="1.5" step="0.01" value="0.8"></label>
+  <label>Effects <input id="v-sfx" type="range" min="0" max="1.5" step="0.01" value="1"></label>
+  <label>Interface <input id="v-ui" type="range" min="0" max="1.5" step="0.01" value="1"></label>
+  <label>Fire <input id="fire" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+  <label>Window distance <input id="win" type="range" min="0" max="6" step="0.1" value="2"></label>
+</fieldset>
+<fieldset id="steps"><legend>Footsteps</legend>
+  <div class="sub">Pick a surface, then press Walk (a few steps) or Run. Leave it on "room's floor" to hear the current room's own surface.</div>
+</fieldset>
+<fieldset id="ui"><legend>Interface sounds</legend></fieldset>
+<fieldset id="shots"><legend>One-shots</legend></fieldset>
+</main>
+<script type="module">
+import { Soundscape, ROOMS, TIMES } from './soundscape.js';
+const q = new URLSearchParams(location.search);
+const ss = new Soundscape({ base: q.get('audio') || '../../assets/audio/', quality: q.get('quality') || undefined });
+window.ss = ss;
+const $ = id => document.getElementById(id);
+ss.onLightning = s => { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 0.5 * s; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = 'opacity .6s'; f.style.opacity = 0; })); };
+
+const mk = (parent, text, fn, extra) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = () => fn(b); if (extra) extra(b); $(parent).append(b); return b; };
+const group = (id, items, cur, fn, label = x => x) => {
+  for (const it of items) mk(id, label(it), b => { $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(it); }, b => b.setAttribute('aria-pressed', it === cur));
+};
+
+// rooms, in groups by floor
+const floors = {};
+for (const [k, r] of Object.entries(ROOMS)) (floors[r.floor] ||= []).push(k);
+const rooms = $('rooms');
+for (const [floor, keys] of Object.entries(floors)) {
+  const h = document.createElement('div'); h.className = 'sub'; h.textContent = floor; rooms.append(h);
+  for (const k of keys) mk('rooms', ROOMS[k].name + (ROOMS[k].secret ? ' ✦' : ''), b => {
+    rooms.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    ss.goTo(k); sync();
+  }, b => b.setAttribute('aria-pressed', k === 'bedroom'));
+}
+group('weather', ['off', 'drizzle', 'steady', 'storm'], 'steady', w => { ss.setWeather(w); sync(); });
+group('time', TIMES, 'day', t => { ss.setTime(t); sync(); });
+group('music', ['auto', ...ss.pieceNames, 'off'], 'auto', m => { ss.setMusic(m); sync(); });
+
+for (const k of ['master', 'ambience', 'music', 'sfx', 'ui']) $('v-' + k).oninput = e => ss.setVolumes({ [k]: +e.target.value });
+$('fire').oninput = e => ss.setFire(+e.target.value);
+$('win').oninput = e => ss.setWindowDistance(+e.target.value);
+
+// footsteps
+let surf = null;
+const stepsEl = $('steps');
+const surfaces = [null, ...ss.surfaceNames];
+surfaces.forEach(s => mk('steps', s || "room's floor", b => { stepsEl.querySelectorAll('button[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); surf = s; ss.setSurface(s); }, b => { b.dataset.s = s || ''; b.setAttribute('aria-pressed', s === null); }));
+const walkBtn = (text, running) => mk('steps', text, async () => { for (let i = 0; i < 6; i++) { ss.walk(running ? 1.2 : 0.8, { running }); await new Promise(r => setTimeout(r, running ? 280 : 480)); } });
+walkBtn('Walk ▶', false); walkBtn('Run ▶', true);
+
+for (const n of ss.uiNames) mk('ui', n, () => ss.ui(n));
+for (const n of ss.sfxNames) mk('shots', n, () => ss.sfx(n));
+mk('shots', 'lightning', () => ss.lightning(1));
+
+let flip = 0;
+$('start').onclick = async e => {
+  e.target.disabled = true; e.target.textContent = 'Starting…';
+  await ss.start();
+  ss.setFire(+$('fire').value); ss.setWindowDistance(+$('win').value);
+  e.target.textContent = 'Sound on'; $('pause').disabled = false; sync();
+};
+$('pause').onclick = e => { const p = e.target.getAttribute('aria-pressed') !== 'true'; e.target.setAttribute('aria-pressed', p); e.target.textContent = p ? 'Resume' : 'Pause'; p ? ss.pause() : ss.resume(); };
+
+function sync() {
+  if (!ss.started) return;
+  const r = ss.roomInfo;
+  $('info').textContent = `${r ? r.name : ''} · weather ${ss.weather}${r && r.rain ? ' (this room is always raining)' : ''} · ${ss.time} · music ${ss.music.current || 'resting'} · ${ss.quality} quality`;
+}
+setInterval(() => { if (!ss.started) return; const l = ss.level(); $('meter').firstElementChild.style.width = Math.min(100, l * 400) + '%'; if (++flip % 20 === 0) sync(); }, 80);
+</script></body></html>
