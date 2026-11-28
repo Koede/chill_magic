@@ -1,5 +1,5 @@
 {
- "count": 8,
+ "count": 45,
  "models": [
   {
    "id": "fort-wall-module",
@@ -20,7 +20,8 @@
    "tris": 28218,
    "bytes": 10375824,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "modular fort wall and tower pieces, plaster and trim PBR"
+   "note": "modular fort wall and tower pieces, plaster and trim PBR",
+   "decimated": null
   },
   {
    "id": "castle-door-large",
@@ -41,7 +42,8 @@
    "tris": 12640,
    "bytes": 3268380,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "heavy castle door"
+   "note": "heavy castle door",
+   "decimated": null
   },
   {
    "id": "iron-gate-large",
@@ -62,7 +64,8 @@
    "tris": 38140,
    "bytes": 3125044,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "wrought iron gate"
+   "note": "wrought iron gate",
+   "decimated": null
   },
   {
    "id": "gate-latch",
@@ -83,7 +86,8 @@
    "tris": 5480,
    "bytes": 2077184,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "small hardware for doors and gates"
+   "note": "small hardware for doors and gates",
+   "decimated": null
   },
   {
    "id": "stone-fire-pit",
@@ -104,7 +108,8 @@
    "tris": 3887,
    "bytes": 2534916,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "courtyard fire pit"
+   "note": "courtyard fire pit",
+   "decimated": null
   },
   {
    "id": "urban-facade-apartments",
@@ -122,10 +127,11 @@
     17,
     6.665
    ],
-   "tris": 266269,
-   "bytes": 16059808,
+   "tris": 162075,
+   "bytes": 13829644,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "modular facade with windows and balconies, for tall backdrop buildings"
+   "note": "modular facade with windows and balconies, for tall backdrop buildings",
+   "decimated": "from 266269 to about 162075 triangles"
   },
   {
    "id": "fire-escape-modular",
@@ -146,7 +152,8 @@
    "tris": 11322,
    "bytes": 4799860,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "metal balconies and stairs"
+   "note": "metal balconies and stairs",
+   "decimated": null
   },
   {
    "id": "rollershutter-window-01",
@@ -167,7 +174,822 @@
    "tris": 1104,
    "bytes": 2218912,
    "scale_note": "Poly Haven models are real-world metres.",
-   "note": "window with shutter"
+   "note": "window with shutter",
+   "decimated": null
+  },
+  {
+   "id": "ph-rollershutter-door",
+   "name": "Ph Rollershutter Door",
+   "group": "door",
+   "file": "realistic/ph-rollershutter-door.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rollershutter_door",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-architecture",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    3.08,
+    2.4,
+    0.3
+   ],
+   "tris": 1104,
+   "bytes": 2318892,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rollershutter door, industrial metal",
+   "decimated": null
+  },
+  {
+   "id": "ph-rollershutter-window-02",
+   "name": "Ph Rollershutter Window 02",
+   "group": "window",
+   "file": "realistic/ph-rollershutter-window-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rollershutter_window_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-architecture",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    3.6,
+    1.561,
+    0.168
+   ],
+   "tris": 1120,
+   "bytes": 2100856,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rollershutter window",
+   "decimated": null
+  },
+  {
+   "id": "ph-rollershutter-window-03",
+   "name": "Ph Rollershutter Window 03",
+   "group": "window",
+   "file": "realistic/ph-rollershutter-window-03.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rollershutter_window_03",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-architecture",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    2.976,
+    1.546,
+    0.153
+   ],
+   "tris": 1120,
+   "bytes": 2259524,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rollershutter window",
+   "decimated": null
+  },
+  {
+   "id": "ph-water-manhole-cover",
+   "name": "Ph Water Manhole Cover",
+   "group": "courtyard",
+   "file": "realistic/ph-water-manhole-cover.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/water_manhole_cover",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.691,
+    0.068,
+    0.691
+   ],
+   "tris": 6301,
+   "bytes": 2331756,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "stone-ground fitting for courtyards",
+   "decimated": null
+  },
+  {
+   "id": "ph-chandelier-01",
+   "name": "Ph Chandelier 01",
+   "group": "hall",
+   "file": "realistic/ph-chandelier-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/chandelier_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.746,
+    0.798,
+    0.816
+   ],
+   "tris": 26860,
+   "bytes": 1302204,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "hanging chandelier for halls",
+   "decimated": null
+  },
+  {
+   "id": "ph-chandelier-02",
+   "name": "Ph Chandelier 02",
+   "group": "hall",
+   "file": "realistic/ph-chandelier-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/chandelier_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.679,
+    0.848,
+    0.619
+   ],
+   "tris": 21514,
+   "bytes": 1176528,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "hanging chandelier for halls",
+   "decimated": null
+  },
+  {
+   "id": "ph-chandelier-03",
+   "name": "Ph Chandelier 03",
+   "group": "hall",
+   "file": "realistic/ph-chandelier-03.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/chandelier_03",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.78,
+    1.041,
+    0.785
+   ],
+   "tris": 29301,
+   "bytes": 1362148,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "hanging chandelier for halls",
+   "decimated": null
+  },
+  {
+   "id": "ph-lantern-chandelier-01",
+   "name": "Ph Lantern Chandelier 01",
+   "group": "hall",
+   "file": "realistic/ph-lantern-chandelier-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/lantern_chandelier_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.579,
+    0.878,
+    0.575
+   ],
+   "tris": 5971,
+   "bytes": 1429980,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "lantern chandelier",
+   "decimated": null
+  },
+  {
+   "id": "ph-lantern-01",
+   "name": "Ph Lantern 01",
+   "group": "exterior",
+   "file": "realistic/ph-lantern-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/lantern_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.122,
+    0.294,
+    0.097
+   ],
+   "tris": 33902,
+   "bytes": 1418328,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "lantern for walls and gates",
+   "decimated": null
+  },
+  {
+   "id": "ph-wooden-lantern-01",
+   "name": "Ph Wooden Lantern 01",
+   "group": "exterior",
+   "file": "realistic/ph-wooden-lantern-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wooden_lantern_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.221,
+    0.53,
+    0.235
+   ],
+   "tris": 8321,
+   "bytes": 3764692,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "wooden lantern",
+   "decimated": null
+  },
+  {
+   "id": "ph-brass-candleholders",
+   "name": "Ph Brass Candleholders",
+   "group": "decor",
+   "file": "realistic/ph-brass-candleholders.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/brass_candleholders",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    1.053,
+    0.835,
+    0.365
+   ],
+   "tris": 41936,
+   "bytes": 9496112,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "brass candleholders",
+   "decimated": null
+  },
+  {
+   "id": "ph-wooden-candlestick",
+   "name": "Ph Wooden Candlestick",
+   "group": "decor",
+   "file": "realistic/ph-wooden-candlestick.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wooden_candlestick",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-lighting",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.097,
+    0.22,
+    0.099
+   ],
+   "tris": 150010,
+   "bytes": 6635624,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "wooden candlestick",
+   "decimated": "from 212992 to about 150010 triangles"
+  },
+  {
+   "id": "ph-gothic-statue",
+   "name": "Ph Gothic Statue",
+   "group": "statue",
+   "file": "realistic/ph-gothic-statue.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/gothic_statue",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-decor-and-art",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    1.477,
+    1.74,
+    1.564
+   ],
+   "tris": 27739,
+   "bytes": 3977560,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "gothic statue for courtyards and halls",
+   "decimated": null
+  },
+  {
+   "id": "ph-wine-barrel-01",
+   "name": "Ph Wine Barrel 01",
+   "group": "storage",
+   "file": "realistic/ph-wine-barrel-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wine_barrel_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.742,
+    0.871,
+    0.756
+   ],
+   "tris": 10820,
+   "bytes": 921920,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "wine barrel",
+   "decimated": null
+  },
+  {
+   "id": "ph-wooden-barrels-01",
+   "name": "Ph Wooden Barrels 01",
+   "group": "storage",
+   "file": "realistic/ph-wooden-barrels-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wooden_barrels_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    4.44,
+    0.957,
+    3.345
+   ],
+   "tris": 33142,
+   "bytes": 7477584,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "wooden barrels",
+   "decimated": null
+  },
+  {
+   "id": "ph-barrel-01",
+   "name": "Ph Barrel 01",
+   "group": "storage",
+   "file": "realistic/ph-barrel-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/barrel_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.563,
+    0.88,
+    0.563
+   ],
+   "tris": 2682,
+   "bytes": 692004,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "barrel",
+   "decimated": null
+  },
+  {
+   "id": "ph-barrel-02",
+   "name": "Ph Barrel 02",
+   "group": "storage",
+   "file": "realistic/ph-barrel-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/barrel_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.488,
+    0.88,
+    0.485
+   ],
+   "tris": 2688,
+   "bytes": 420600,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "barrel",
+   "decimated": null
+  },
+  {
+   "id": "ph-barrel-03",
+   "name": "Ph Barrel 03",
+   "group": "storage",
+   "file": "realistic/ph-barrel-03.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/barrel_03",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.634,
+    0.93,
+    0.639
+   ],
+   "tris": 1473,
+   "bytes": 573228,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "barrel",
+   "decimated": null
+  },
+  {
+   "id": "ph-wooden-crate-01",
+   "name": "Ph Wooden Crate 01",
+   "group": "storage",
+   "file": "realistic/ph-wooden-crate-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wooden_crate_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.825,
+    0.35,
+    0.409
+   ],
+   "tris": 6576,
+   "bytes": 2274660,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "wooden crate",
+   "decimated": null
+  },
+  {
+   "id": "ph-wooden-crate-02",
+   "name": "Ph Wooden Crate 02",
+   "group": "storage",
+   "file": "realistic/ph-wooden-crate-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wooden_crate_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.529,
+    0.464,
+    1.166
+   ],
+   "tris": 5176,
+   "bytes": 2234632,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "wooden crate",
+   "decimated": null
+  },
+  {
+   "id": "ph-treasure-chest",
+   "name": "Ph Treasure Chest",
+   "group": "storage",
+   "file": "realistic/ph-treasure-chest.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/treasure_chest",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-containers-and-storage",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.959,
+    0.619,
+    0.523
+   ],
+   "tris": 103330,
+   "bytes": 5480140,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "treasure chest",
+   "decimated": null
+  },
+  {
+   "id": "ph-coast-rocks-01",
+   "name": "Ph Coast Rocks 01",
+   "group": "rock",
+   "file": "realistic/ph-coast-rocks-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/coast_rocks_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    59.507,
+    3.289,
+    42.52
+   ],
+   "tris": 149966,
+   "bytes": 6723904,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "coast rock for outcrops",
+   "decimated": "from 679936 to about 149966 triangles"
+  },
+  {
+   "id": "ph-coast-rocks-02",
+   "name": "Ph Coast Rocks 02",
+   "group": "rock",
+   "file": "realistic/ph-coast-rocks-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/coast_rocks_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    45.965,
+    3.171,
+    49.465
+   ],
+   "tris": 149989,
+   "bytes": 7043000,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "coast rock for outcrops",
+   "decimated": "from 1260423 to about 149989 triangles"
+  },
+  {
+   "id": "ph-coast-rocks-03",
+   "name": "Ph Coast Rocks 03",
+   "group": "rock",
+   "file": "realistic/ph-coast-rocks-03.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/coast_rocks_03",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    21.121,
+    3.198,
+    28.27
+   ],
+   "tris": 150002,
+   "bytes": 6931076,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "coast rock for outcrops",
+   "decimated": "from 813464 to about 150002 triangles"
+  },
+  {
+   "id": "ph-coast-land-rocks-02",
+   "name": "Ph Coast Land Rocks 02",
+   "group": "rock",
+   "file": "realistic/ph-coast-land-rocks-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/coast_land_rocks_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    4.889,
+    1.397,
+    10.454
+   ],
+   "tris": 150006,
+   "bytes": 7339292,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "coast land rock",
+   "decimated": "from 1291146 to about 150006 triangles"
+  },
+  {
+   "id": "ph-coast-land-rocks-03",
+   "name": "Ph Coast Land Rocks 03",
+   "group": "rock",
+   "file": "realistic/ph-coast-land-rocks-03.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/coast_land_rocks_03",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    8.975,
+    1.526,
+    5.63
+   ],
+   "tris": 150021,
+   "bytes": 7229792,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "coast land rock",
+   "decimated": "from 1096655 to about 150021 triangles"
+  },
+  {
+   "id": "ph-coast-land-rocks-04",
+   "name": "Ph Coast Land Rocks 04",
+   "group": "rock",
+   "file": "realistic/ph-coast-land-rocks-04.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/coast_land_rocks_04",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    9.963,
+    0.845,
+    11.501
+   ],
+   "tris": 149960,
+   "bytes": 7232648,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "coast land rock",
+   "decimated": "from 1086668 to about 149960 triangles"
+  },
+  {
+   "id": "ph-rock-face-01",
+   "name": "Ph Rock Face 01",
+   "group": "rock",
+   "file": "realistic/ph-rock-face-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rock_face_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    4.954,
+    3.564,
+    3.827
+   ],
+   "tris": 20174,
+   "bytes": 3048964,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rock face for cliffs and tower bases",
+   "decimated": null
+  },
+  {
+   "id": "ph-rock-face-02",
+   "name": "Ph Rock Face 02",
+   "group": "rock",
+   "file": "realistic/ph-rock-face-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rock_face_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    2.711,
+    2.472,
+    2.127
+   ],
+   "tris": 29566,
+   "bytes": 3527364,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rock face for cliffs and tower bases",
+   "decimated": null
+  },
+  {
+   "id": "ph-rock-moss-set-01",
+   "name": "Ph Rock Moss Set 01",
+   "group": "rock",
+   "file": "realistic/ph-rock-moss-set-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rock_moss_set_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    8.005,
+    1.768,
+    6.949
+   ],
+   "tris": 63127,
+   "bytes": 1932784,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "mossy rock set",
+   "decimated": null
+  },
+  {
+   "id": "ph-rock-moss-set-02",
+   "name": "Ph Rock Moss Set 02",
+   "group": "rock",
+   "file": "realistic/ph-rock-moss-set-02.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rock_moss_set_02",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    8.278,
+    1.368,
+    3.41
+   ],
+   "tris": 57647,
+   "bytes": 1937272,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "mossy rock set",
+   "decimated": null
+  },
+  {
+   "id": "ph-rock-07",
+   "name": "Ph Rock 07",
+   "group": "rock",
+   "file": "realistic/ph-rock-07.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rock_07",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.169,
+    0.144,
+    0.32
+   ],
+   "tris": 14844,
+   "bytes": 2182932,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rock",
+   "decimated": null
+  },
+  {
+   "id": "ph-rock-09",
+   "name": "Ph Rock 09",
+   "group": "rock",
+   "file": "realistic/ph-rock-09.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/rock_09",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.074,
+    0.033,
+    0.145
+   ],
+   "tris": 12416,
+   "bytes": 1963408,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "rock",
+   "decimated": null
+  },
+  {
+   "id": "ph-stone-01",
+   "name": "Ph Stone 01",
+   "group": "rock",
+   "file": "realistic/ph-stone-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/stone_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-nature-5",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    0.147,
+    0.072,
+    0.089
+   ],
+   "tris": 53520,
+   "bytes": 3723408,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "stone",
+   "decimated": null
+  },
+  {
+   "id": "ph-gothiccabinet-01",
+   "name": "Ph Gothiccabinet 01",
+   "group": "academy",
+   "file": "realistic/ph-gothiccabinet-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/gothiccabinet_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-furniture",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    1.719,
+    2.361,
+    1.117
+   ],
+   "tris": 12170,
+   "bytes": 1011664,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "gothic cabinet for study and archive",
+   "decimated": null
+  },
+  {
+   "id": "ph-gothiccommode-01",
+   "name": "Ph Gothiccommode 01",
+   "group": "academy",
+   "file": "realistic/ph-gothiccommode-01.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/gothiccommode_01",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-furniture",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    1.201,
+    1.212,
+    0.581
+   ],
+   "tris": 3897,
+   "bytes": 601260,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "gothic commode for study and archive",
+   "decimated": null
+  },
+  {
+   "id": "ph-wooden-bookshelf-worn",
+   "name": "Ph Wooden Bookshelf Worn",
+   "group": "academy",
+   "file": "realistic/ph-wooden-bookshelf-worn.glb",
+   "style": "REALISTIC",
+   "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+   "mirror": "https://github.com/zuujis-cc0/polyhaven-models-furniture",
+   "licence": "CC0-1.0",
+   "creator": "Poly Haven artist (named on the source page)",
+   "attribution_required": false,
+   "size_m": [
+    1.374,
+    2.063,
+    0.581
+   ],
+   "tris": 10106,
+   "bytes": 2776140,
+   "scale_note": "Poly Haven models are real-world metres.",
+   "note": "worn wooden bookshelf",
+   "decimated": null
   }
  ]
 }

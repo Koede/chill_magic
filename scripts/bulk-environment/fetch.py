@@ -55,14 +55,15 @@ def main():
     man = {}
     for m in models:
         kit = kits[m["kit"]]
-        rows = manifest(man, kit["repo"])
+        repo = m.get("repo", kit["repo"])
+        rows = manifest(man, repo)
         if m["kit"] == "polyhaven":
             folder = f"{m['asset']}/1k/"
             files = [r[0] for r in rows if r[0].startswith(folder)]
             if not files:
                 print("MISSING", m["id"]); continue
             for path in files:
-                fetch_file(cache, kit["repo"], rows, path, os.path.join(m["id"], path[len(folder):]))
+                fetch_file(cache, repo, rows, path, os.path.join(m["id"], path[len(folder):]))
             print("ok", m["id"], len(files), "files")
         else:
             root = kit["root"]
