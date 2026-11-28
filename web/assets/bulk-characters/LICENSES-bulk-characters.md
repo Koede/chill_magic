@@ -12,3 +12,15 @@ Only models whose licence I could check are included. Each row gives where the l
 Downloads came from the zuujis-cc0 mirror (raw.githubusercontent.com/zuujis-cc0/polyhaven-models-apparel-and-personal-items). Every file was checked against the SHA-256 in that repo's MANIFEST.tsv. No attribution is required under CC0; credit to Poly Haven is appreciated.
 
 Excluded: OpenGameArt characters with no licence file in the mirror, Muscleboy (CC0 but a static mesh with no value here), and all low-poly or stylised packs (Forest's rule).
+
+## Unverified (added on the project lead's instruction, personal project)
+
+These three are in `unverified/`. The mirror holds no licence file for them, and the OpenGameArt source pages could not be reached to check one. Treat them as **licence unknown** before any public release.
+
+| File | Source | Licence |
+| --- | --- | --- |
+| unverified/baldman-painted-rigged.glb | https://opengameart.org/content/bald-man-rigged | UNKNOWN |
+| unverified/female-basic-painted-rigged.glb | https://opengameart.org/content/basic-female | UNKNOWN |
+| unverified/emopreben-man-model-1.glb | https://opengameart.org/content/character-guy-rigged | UNKNOWN |
+
+Textures: albedo and normal only. Roughness/metal maps were not bound.
