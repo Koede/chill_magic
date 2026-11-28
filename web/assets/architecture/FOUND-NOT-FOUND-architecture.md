@@ -28,3 +28,9 @@ Search reach from this cloud session: Poly Haven via the zuujis-cc0 GitHub mirro
 ## Extra (not on the list)
 - large_iron_gate.glb (Poly Haven large_iron_gate, CC0): wrought-iron gate, useful for the entrance or courtyard.
 - modular_fort_01.glb is 10.6 MB, the largest file in this pack. Check it before use.
+
+## Gaps after the low-poly removal (no free realistic model found)
+- Stair flight with turned newel posts, balusters and handrail (was Quaternius stairs, removed): NOT FOUND. Model a timber stair flight.
+- Torch holder: wrought-iron wall bracket with a cup and a lit or unlit pitch torch (was Quaternius torch, removed): NOT FOUND. Model the bracket and torch.
+- Windows: leaded casement (item 1) and round stained-glass (item 15) remain NOT FOUND. The Quaternius window models were removed.
+- Doors: only the Poly Haven arched castle door (item 3) is FOUND. A plank door with strap hinges and a ring handle (the Quaternius door was removed) is NOT FOUND.
