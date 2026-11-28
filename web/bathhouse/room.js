@@ -313,7 +313,7 @@ Wing.boot({
       if (sc.step < STEPS.length - 1) { sc.step++; sc.busy = true; const d = STEPS[sc.step].run(); E.wait(d, () => { sc.busy = false; }); return; }
       // HOOK for the pipe ritual (built in its own module): if window.PipeRitual.start exists it takes over here.
       // It gets the engine, the two figures, hands()/hold()/say()/look(), V() (points relative to the stool) and done() to hand control back.
-      if (!sc.pipe && window.PipeRitual && window.PipeRitual.start) { sc.pipe = true; sc.busy = true; window.PipeRitual.start({ E, FOLK, sc, hands, hold, say, look, V, prop, seat: SEAT, done() { sc.busy = false; } }); return; }
+      if (!sc.pipe && window.PipeRitual && window.PipeRitual.start) { sc.pipe = true; sc.busy = true; window.PipeRitual.start({ E, FOLK, sc, hands, hold, say, look, V, prop, you, seat: SEAT, done() { sc.busy = false; } }); return; }
       if (!sc.pipe) { sc.pipe = true; sc.busy = true; look(0.15, -0.3); hold('juniper', null); hands('juniper', null, null, 0.05); hold('elenwe', 'pipe', 'R'); hands('elenwe', null, V(0.14, 0.92, 0.42), 0.3);
         say('elenwe', 'Your pipe, dear. Moonmint and starflower, the blend that smokes in little lilac rings. Mind the towel.');
         E.wait(2.2, () => { smoke.amount = 1; E.sfx('pipe/pipe_puff', { volume: 0.6 }); ringT = 0; });

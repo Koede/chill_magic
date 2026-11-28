@@ -17,7 +17,7 @@ Elenwë and Juniper, the bedroom's two companions (both adults: bible section 20
 5. Feet, with the long brush. It tickles.
 6. The rinse. The foam pops away a bubble at a time.
 7. A warm towel and a cup of barley tea.
-8. Ask for your pipe (placeholder: see the hook below), then stand up.
+8. Ask for your pipe: the full ritual from `../shared/pipe-ritual.js` (pick a plant, grind, pack, strike a match, light, lie back and smoke; see `../shared/PIPE-RITUAL.md`), then stand up.
 
 Looking up and pressing E stands you up early. Looking down shows your own arms and legs in a linen bathing wrap. Air bubbles drift, wobble and pop on their own after a few seconds or when they touch a wall; foam on you pops and regrows while you are being scrubbed. Giggles and pops are tiny synthesised sounds (no voice acting), and only play once sound is on.
 
@@ -32,7 +32,7 @@ After the tea, `room.js` checks for `window.PipeRitual.start`. If a script defin
 - `hands(who, leftPoint, rightPoint, lean, scrub)` puts a companion's hands at points in the room (`V(x, y, z)` is relative to the stool: x toward your left, z ahead of you).
 - `hold(who, propName, 'both' | 'L' | 'R')` shows a prop from `prop` in her hands; `say(who, line)` speaks (a line with `[giggles]` also giggles); `look(yaw, pitch)` turns your head.
 
-Without it, a short placeholder runs: Elenwë brings the pipe, lilac smoke and a ring, and she coughs.
+`index.html` loads `../shared/pipe-ritual.js`, which defines it: a tray is set down in front of the stool, Elenwë and whoever else is in `FOLK` each offer one prep step and hold the pipe with their own hands, and `you` (also passed) is hidden while you lie back. Without that script, a short placeholder runs: Elenwë brings the pipe, lilac smoke and a ring, and she coughs.
 
 ## Technical notes
 
