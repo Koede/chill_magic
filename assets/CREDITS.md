@@ -46,3 +46,8 @@ These were made by the scripts in `scripts/` from noise, maths and the fonts abo
 - **CC0** (Poly Haven, ambientCG, many Freesound sounds): no credit needed, but list them here anyway so you know where they came from.
 - **CC-BY** (some Freesound sounds): credit is required. Add the author, title, link and licence here, and put the same line in the game's credits.
 - **Fab / Megascans**: Fab Standard License. Fine to ship inside a game, not as loose files. Note the listing URL here.
+
+
+## Towers (web/towers)
+
+The Potion Lab, Greenhouse and Observatory use only the project's own generated and Poly Haven CC0 textures already listed above (basalt, castle slates, flagstone, fir floor, oak, dark wood, copper, brass, cast iron, plaster, parchment, linen, fabrics) and the recorded sounds in `assets/audio`. All props, plants, the star field and the star map are generated in code. No new third-party files were added.
