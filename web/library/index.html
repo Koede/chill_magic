@@ -106,6 +106,7 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="library-assets.js"></script>
+<script src="library-models.js"></script>
 <script>
 (function () {
 'use strict';
@@ -196,7 +197,8 @@ const std = o => new T.MeshStandardMaterial(Object.assign({ roughness: .85, meta
 function amat(name, tile, o, fallback) {
   const a = atex(name, 'albedo', tile, true), n = atex(name, 'normal', tile, false);
   const opts = Object.assign({}, o, { map: a || (fallback || null) }), tint = opts.tint; delete opts.tint;
-  const m = std(opts); if (a && tint) m.color.set(tint); if (n) { m.normalMap = n; m.normalScale = new T.Vector2(.7, .7); }
+  const m = std(opts); if (a && tint) m.color.set(tint); if (n) { m.normalMap = n; m.normalScale = new T.Vector2(.8, .8); }
+  const rgh = atex(name, 'rough', tile, false); if (rgh) { m.roughnessMap = rgh; m.roughness = 1; }
   return m;
 }
 const M = {};
@@ -229,22 +231,22 @@ function fineWood(o) {
   const bump = new T.CanvasTexture(cv); bump.wrapS = bump.wrapT = T.RepeatWrapping; bump.repeat.copy(map.repeat);
   return std({ map, bumpMap: bump, bumpScale: o.bump || .0015, roughness: o.rough || .6 });
 }
-M.fir = fineWood({ base: [138, 92, 54], dark: '60,30,12', rows: 10, planks: true, size: [3, 2], rough: .62, bump: .002 });   // wide Douglas fir boards, honey-coloured
-M.oak = fineWood({ base: [112, 76, 46], dark: '40,22,10', rays: true, size: [1.2, 1.2], rough: .5 });                      // quarter-sawn white oak, oiled to amber
-M.walnut = fineWood({ base: [70, 44, 30], dark: '22,12,6', size: [.8, .8], rough: .45 });
-M.cherry = fineWood({ base: [96, 48, 32], dark: '40,14,6', light: '255,200,170', size: [1.5, 1.5], rough: .35 });       // long cherry tables
-M.railCap = fineWood({ base: [92, 60, 40], dark: '30,16,8', size: [.8, .8], rough: .3 });                               // walnut worn pale by hands
+M.fir = LA && LA.tex.floor ? amat('floor', [2.2, 2.2], { tint: 0xc8a888 }) : fineWood({ base: [138, 92, 54], dark: '60,30,12', rows: 10, planks: true, size: [3, 2], rough: .62, bump: .002 });   // wide Douglas fir boards, honey-coloured
+M.oak = LA && LA.tex.oak ? amat('oak', [.9, .9], { roughness: .5, tint: 0xa07850 }) : fineWood({ base: [112, 76, 46], dark: '40,22,10', rays: true, size: [1.2, 1.2], rough: .5 });                      // quarter-sawn white oak, oiled to amber
+M.walnut = LA && LA.tex.walnut ? amat('walnut', [.8, .8], { roughness: .45, tint: 0x907060 }) : fineWood({ base: [70, 44, 30], dark: '22,12,6', size: [.8, .8], rough: .45 });
+M.cherry = LA && LA.tex.cherry ? amat('cherry', [1.2, 1.2], { tint: 0xd8a890 }) : fineWood({ base: [96, 48, 32], dark: '40,14,6', light: '255,200,170', size: [1.5, 1.5], rough: .35 });       // long cherry tables
+M.railCap = LA && LA.tex.walnut ? amat('walnut', [.6, .6], { roughness: .3, tint: 0xc0a090 }) : fineWood({ base: [92, 60, 40], dark: '30,16,8', size: [.8, .8], rough: .3 });                               // walnut worn pale by hands
 M.cedar = amat('cedar', [1, 1], { roughness: .8 }, woodTex('#8a5632', '#2a160a', 2, [1, 1]));
-M.basalt = amat('basalt', [2, 2], { roughness: .8, tint: 0x8a8a90 });
+M.basalt = amat('basalt', [2, 2], { roughness: .85, tint: 0x6a6a72 });
 M.flag = amat('flag', [2, 2], { roughness: .85, tint: 0xb0a8a0 });
 M.plaster = amat('plaster', [2, 2], { roughness: .95, side: T.DoubleSide, tint: 0xd8c8a8 });
 M.iron = amat('iron', [.5, .5], { roughness: .5, metalness: .6, tint: 0x606064 });
 M.brass = amat('brass', [.5, .5], { roughness: .3, metalness: .9 });
 if (!LA) { M.basalt.color.set(0x2c2e31); M.iron.color.set(0x1b1b1d); M.brass.color.set(0xc9a455); M.plaster.color.set(0xc9b691); }
-M.leather = std({ color: 0x5a1d18, roughness: .55 }); { const n = atex('leather', 'normal', [.5, .5]); if (n) M.leather.normalMap = n; }
-M.velvet = amat('velvet', [.5, .5], { roughness: 1, tint: 0xb8c8a0 });
+M.leather = LA && LA.tex.leather ? amat('leather', [.6, .6], { tint: 0x9a5048 }) : std({ color: 0x5a1d18, roughness: .55 });
+M.velvet = amat('velvet', [.4, .4], { roughness: 1 });
 if (!LA) M.velvet.color.set(0x4f6238);
-M.rose = std({ color: 0xb87a7a, roughness: .95 }); { const n = atex('velvet', 'normal', [.5, .5]); if (n) M.rose.normalMap = n; }
+M.rose = LA && LA.tex.damask ? amat('damask', [.5, .5], { roughness: .9 }) : std({ color: 0xb87a7a, roughness: .95 });
 M.paper = std({ color: 0xe9dcc0, roughness: 1 });
 M.wax = std({ color: 0xefe3c4, roughness: .5, emissive: 0x3a2408, emissiveIntensity: .25 });
 M.blueWax = std({ color: 0x5a7ab8, roughness: .5, emissive: 0x0a1a40, emissiveIntensity: .3 });
@@ -731,12 +733,17 @@ const benchLid = box(NK.x0 + 2.0, NK.x1 - .05, NK.y + .44, NK.y + .46, NK.z1 - .
 
 // ---------- hanging lanterns down the middle of the well ----------
 const hanging = [];
-for (const [x, z, y] of [[-3.5, 5.6, 7.0], [0, 6.2, 6.2], [3.5, 5.6, 7.0]]) {
+for (const [x, z, y] of [[-3.5, 5.6, 7.0], [3.5, 5.6, 7.0]]) {
   put(new T.CylinderGeometry(.006, .006, SPRING + 1.5 - y, 4), M.iron, x, (y + SPRING + 1.5) / 2, z);
   put(new T.CylinderGeometry(.13, .15, .34, 6, 1, true), M.glass, x, y - .17, z); put(new T.ConeGeometry(.18, .14, 6), M.iron, x, y + .05, z);
   put(new T.CylinderGeometry(.16, .12, .04, 6), M.iron, x, y - .36, z);
   const [f, gl] = flameAt(x, y - .2, z); f.scale.set(.06, .14, 1); gl.scale.setScalar(1.3);
   const l = new T.PointLight(0xffb060, 9, 10, 1.6); l.position.set(x, y - .2, z); room.add(l); hanging.push({ f, gl, l, ph: rnd() * 9 }); }
+
+// a candle chandelier in the middle of the well, on a long chain from the vault
+put(new T.CylinderGeometry(.008, .008, SPRING + 2 - 7.4, 4), M.iron, 0, (7.4 + SPRING + 2) / 2, 6.2);
+{ const l = new T.PointLight(0xffb060, 14, 12, 1.6); l.position.set(0, 6.6, 6.2); room.add(l); hanging.push({ f: null, gl: null, l, ph: 1 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, [f, gl] = flameAt(Math.cos(a) * .42, 6.95, 6.2 + Math.sin(a) * .42); f.scale.set(.03, .07, 1); gl.scale.setScalar(.45); } }
 
 // ---------- the two spiral stairs: oak treads, a cast-iron newel, a rail that winds up with you ----------
 // a(t): 0 at the foot, facing in from the north; 3π at the second gallery (stepping off south); 5π at the top balcony.
@@ -794,23 +801,28 @@ prop('stub1', 4.3, .8, 3.35); prop('lampbook', 2.9, .8, 7.25, { ry: 1.1 }); prop
 prop('stub2', 4.4, .8, 7.6); prop('teacup', 2.0, .8, 7.6);
 for (const tb of TABLES) for (const dx of [-1.4, 0, 1.4]) for (const s of [-1, 1]) chair(tb.x + dx + rr(-.08, .08), tb.z + s * .78, (s > 0 ? 0 : Math.PI) + rr(-.12, .12));
 // by the fire
-prop('teapot', -3.2, .0, 3.0); prop('cocoa', -3.0, .0, 3.15); prop('logs', -W + .75, 0, 2.85, { ry: Math.PI / 2 });
-prop('sofa', -2.4, 0, 5.2, { ry: -Math.PI / 2, recolor: 0xa86068, w: 2.0 }); prop('armchair', -7.2, 0, 2.6, { ry: Math.PI * .8, tint: 0xd8b0b0, h: 1.05 });
-prop('violets', -W + .75, 1.92, 5.7); prop('chamberstick', MAPT.x + .6, .87, MAPT.z - .3);
+prop('teapot', -3.2, .0, 3.0); prop('cocoa', -3.0, .0, 3.15); prop('ottoman', -6.6, 0, 5.2, { h: .42 });
+prop('sofa', -2.4, 0, 5.2, { ry: -Math.PI / 2, fabric: M.rose, w: 2.0 }); prop('armchair', -7.2, 0, 2.6, { ry: Math.PI * .8, h: 1.0 });
+prop('violets', -W + .75, 1.92, 5.7); prop('oillamp', MAPT.x + .6, .87, MAPT.z - .25, { h: .42 }); prop('compass', MAPT.x - .1, .875, MAPT.z + .2, { w: .14 });
+prop('shell', 1.75, .82, 3.25, { w: .2, ry: .8 }); prop('spectacles', 3.55, .99, 2.98, { w: .13, ry: .3 });
+for (const x of [WINX[0] - 1.45, WINX[2] + 1.45]) { prop('pot', x, 0, N - .7, { h: .38 }); prop('fern', x, .34, N - .7, { h: .8 }); }
+prop('commode', 3.2, 0, S0 + .72, { w: 1.3 });
+prop('chandelier', 0, 6.4, 6.2, { h: 1.0 });
 // up on the second gallery
-prop('stub3', -5.0, F1 + 1.02, SG - .08); prop('bookset', 8.5, F1, 9.0, { ry: -Math.PI / 2 });
+prop('stub3', -5.0, F1 + 1.02, SG - .08);
 // in the nook
 prop('teapot', NK.x0 + 1.5, NK.y + .34, NK.z0 + .45, { parent: nook }); prop('teacup', NK.x0 + 1.32, NK.y + .34, NK.z0 + .32, { parent: nook });
 prop('letter', NK.x0 + 1.0, NK.y + .55, NK.z1 - .3, { ry: .3, parent: nook });
 function loadProps() {
-  if (!LA || !T.GLTFLoader) return;
+  if (!T.GLTFLoader) return; const LM = window.LIBRARY_MODELS || {};
   const loader = new T.GLTFLoader(), cache = {};
-  const get = name => cache[name] || (cache[name] = new Promise((ok, no) => { try { loader.parse(Uint8Array.from(atob(LA.glb[name]), c => c.charCodeAt(0)).buffer, '', ok, no); } catch (e) { no(e); } }));
-  for (const p of PROPS) { if (!LA.glb[p.name]) continue;
+  const src = name => LM[name] || (LA && LA.glb[name]);
+  const get = name => cache[name] || (cache[name] = new Promise((ok, no) => { try { loader.parse(Uint8Array.from(atob(src(name)), c => c.charCodeAt(0)).buffer, '', ok, no); } catch (e) { no(e); } }));
+  for (const p of PROPS) { if (!src(p.name) || p.onTop) continue;
     get(p.name).then(gltf => {
       const o = gltf.scene.clone(true); const bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3());
       let k = 1; if (p.h) k = p.h / sz.y; else if (p.w) k = p.w / Math.max(sz.x, sz.z);
-      o.scale.multiplyScalar(k); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (p.tint) { m.material.color.multiply(new T.Color(p.tint)); } if (p.recolor) { m.material.map = null; m.material.color.set(p.recolor); } if (m.material.map) m.material.map.encoding = T.sRGBEncoding; } });
+      o.scale.multiplyScalar(k); o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); if (p.tint) { m.material.color.multiply(new T.Color(p.tint)); } if (p.recolor) { m.material.map = null; m.material.color.set(p.recolor); } if (p.fabric && /fabric/i.test(m.material.name)) m.material = p.fabric; if (m.material.map) m.material.map.encoding = T.sRGBEncoding; } });
       const wrap = new T.Group(); wrap.add(o); o.position.y -= bb.min.y * k; wrap.position.set(p.x, p.y, p.z); wrap.rotation.y = p.ry || 0; (p.parent || room).add(wrap);
     }).catch(() => {}); }
 }
@@ -1195,7 +1207,7 @@ function frame() {
   for (const c of candles) { c.level = ease(c.level, c.target, .9, dt); const k = c.level * (.86 + .1 * Math.sin(t * 9 + c.ph) + .06 * Math.sin(t * 17.3 + c.ph * 2));
     c.flame.visible = c.glow.visible = c.level > .01; c.flame.scale.set(.034 * (.6 + .4 * k), .085 * k, 1); c.glow.scale.setScalar(.75 * k); if (c.light) c.light.intensity = (c.blue ? 2.4 : 1.8) * k; }
   for (const g of farGlows) { const k = .85 + .15 * Math.sin(t * 7 + g.ph); g.gl.scale.setScalar(.5 * k); g.f.scale.set(.03 * k, .07 * k, 1); }
-  for (const h of hanging) { const k = .9 + .07 * Math.sin(t * 6 + h.ph) + .04 * Math.sin(t * 13 + h.ph); h.f.scale.set(.06 * k, .14 * k, 1); h.l.intensity = 9 * k; }
+  for (const h of hanging) { const k = .9 + .07 * Math.sin(t * 6 + h.ph) + .04 * Math.sin(t * 13 + h.ph); if (h.f) { h.f.scale.set(.06 * k, .14 * k, 1); h.l.intensity = 9 * k; } else h.l.intensity = 14 * k; }
   if (S.match > 0) { S.match -= dt; const k = clamp(S.match / .6, 0, 1) * (.9 + .1 * Math.sin(t * 30)); matchGroup.userData.flame.scale.set(.022 * k, .05 * k, 1); matchLight.intensity = 1.6 * k; if (S.match <= 0) { matchGroup.visible = false; matchLight.intensity = 0; } }
   S.flare = Math.max(0, S.flare - dt * .22);
   const ff = .85 + .1 * Math.sin(t * 11.3) + .07 * Math.sin(t * 23.7 + 1);
