@@ -39,6 +39,7 @@ These were made by the scripts in `scripts/` from noise, maths and the fonts abo
 | Material textures (wood, plaster, slate, textiles, metal) | `textures/` (list in `textures/MANIFEST.md`) | `scripts/make_textures.py` |
 | Props (candles, teaware, letter, journal, books, hair pin, pipe set, inkwell) | `props/` (list in `props/MANIFEST.md`) | `scripts/make_props.py` (text drawn with the fonts above) |
 | UI paper, text bubble | `ui/` | `scripts/make_ui_textures.py` |
+| Soundscape kit: room beds, one-shot sounds, footsteps, interface sounds and four music pieces ("Wrenhaven, Quietly", "Golden Hour", "Lantern Light", "Rain on Slate") | `web/shared/` (`soundscape.js`, `sfx-synth.js`, `music.js`, `rooms.js`; guide in `SOUNDSCAPE.md`) | Synthesised live in the browser by code. No samples and no third-party material, so it's yours to use however you like. |
 | Runes, wren sigil, tarot frame and suits | `runes/`, `tarot/` | `scripts/make_runes.py` |
 
 ## When you add downloaded assets
