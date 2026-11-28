@@ -40,3 +40,12 @@ Summary: 7 FOUND, 10 PARTIAL, 12 NOT FOUND (29 rows). Item 12 (fruit bowl) cover
 
 
 Round 2 (fantasy OpenGameArt and interior models) was removed. None of those models met the realistic PBR bar: they were flat grey, untextured, or stylised low-poly.
+
+## Group 2 update (g2-study-magic-light-tavern)
+
+- Barrel (10): `web/assets/g2-study-magic-light-tavern/oak_wine_barrel.glb`, `wooden_barrel_stack.glb`, `barrel_industrial_01.glb` (Poly Haven, CC0). Tap not included.
+- Wicker basket (17): FOUND. `wicker_basket_round.glb` and `wicker_basket_tall.glb` (Poly Haven, CC0). The earlier note that these were absent from the manifests is wrong for the current API.
+- Kettle (27): PARTIAL. `kettle_vintage.glb` (Poly Haven, CC0) is an electric kettle, not a stove kettle.
+- Cheese wheel (6): PARTIAL. `cheese_box.glb` (Poly Haven, CC0) is a box, not a wheel.
+- Cauldron (not a row): PARTIAL. `enamel_pot_cauldron.glb` (Poly Haven, CC0) is an enamel pot.
+- Still NOT FOUND after this pass: tankards, pewter plates and bowls, mortar and pestle, cake stand.
