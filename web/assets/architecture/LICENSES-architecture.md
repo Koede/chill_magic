@@ -27,15 +27,4 @@ Files were downloaded from the zuujis-cc0 CC0 mirror (raw.githubusercontent.com/
 - OpenGameArt cast-iron stove and Germanic castle tower (zuujis-cc0 mirror of OGA): stylised low-poly look, not in line with the realistic brief. The mirror says CC0, but the OGA pages were not reachable to confirm. Not pulled.
 - Kenney kits: stylised, and kept out of this pass.
 - CGTrader search results: paid or with unverified licences. Not pulled.
-
-## Fantasy pass: Quaternius (web/assets/fantasy/quaternius/)
-Source: the trebeljahr/quaternius-showcase mirror of Quaternius packs, public/glb/<pack>/. Upstream licence for these packs is CC0-1.0, as listed in that mirror's LICENSES.md. quaternius.com was not reachable from this session, so the licence comes from the mirror. Attribution is not required, but it is noted here.
-
-| File | Pack (upstream) | Source page | Licence |
-|---|---|---|---|
-| web/assets/fantasy/quaternius/Door_Round.glb, Door_Straight.glb | medieval_village_pack (Medieval Village Pack) | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
-| web/assets/fantasy/quaternius/Window_1..4.glb, village_Stairs.glb | medieval_village_pack | https://quaternius.com/packs/medievalvillage.html | CC0-1.0 |
-| web/assets/fantasy/quaternius/modmed_Door.glb, modmed_WindowGothic.glb, modmed_WindowSquare.glb, modmed_WallEntrance.glb | modular_medieval_buildings_pack (not in mirror licence table; same CC0 publisher) | https://quaternius.com/packs/ | CC0-1.0 per mirror |
-| web/assets/fantasy/quaternius/dungeon_Entrance.glb, dungeon_Window.glb, dungeon_Stairs.glb, dungeon_Torch_wall.glb | modular_dungeon_pack (Modular Dungeon Pack, pack 2) | https://quaternius.com/packs/medievaldungeon.html | CC0-1.0 |
-
-Style note: these are low-poly and stylised, not realistic. Use them in the painterly rooms, not the hero rooms (bedroom and library).
+- Quaternius medieval packs (CC0-1.0): low-poly and stylised. Excluded by Forest's rule of realistic PBR only.
