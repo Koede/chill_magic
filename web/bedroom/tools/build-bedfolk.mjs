@@ -1,8 +1,8 @@
 // Builds the model files for the two who share the bed, from free VRoid sample models. See ../CREDITS.md.
 //   node build-bedfolk.mjs elenwe head <Sendagaya_Shino.vrm> <out dir>       -> elenwe-head.glb.js     (face and hair, recoloured blonde and blue-eyed)
 //   node build-bedfolk.mjs elenwe body <HairSample_Female.vrm> <out dir>     -> elenwe-body.glb.js     (body in a white dress, shoes removed)
-//   node build-bedfolk.mjs companion head <AvatarSample_A.vrm> <out dir>     -> companion-head.glb.js
-//   node build-bedfolk.mjs companion body <AvatarSample_A.vrm> <out dir>     -> companion-body.glb.js
+//   node build-bedfolk.mjs juniper head <AvatarSample_A.vrm> <out dir>     -> juniper-head.glb.js
+//   node build-bedfolk.mjs juniper body <AvatarSample_A.vrm> <out dir>     -> juniper-body.glb.js
 // Heads and bodies are separate files. Each keeps the standard VRoid skeleton, and the page joins a head and a body
 // onto one skeleton, bone for bone by name, every time it loads.
 import { NodeIO } from '@gltf-transform/core';
@@ -39,6 +39,13 @@ for (const m of root.listMaterials()) { const n = m.getName(); m.setNormalTextur
   if (ELENWE && /Brow/.test(n)) m.setBaseColorFactor([.36, .24, .1, 1]);
   if (/Eyeline|Eyelash/.test(n)) m.setBaseColorFactor([.2, .1, .06, 1]); }
 await doc.transform(prune(), dedup());
+// one draw call per material, not one per lock of hair: primitives that share vertices and a material become one
+for (const mesh of root.listMeshes()) { const first = new Map();
+  for (const p of mesh.listPrimitives()) { const key = p.getMaterial().getName() + '|' + root.listAccessors().indexOf(p.getAttribute('POSITION')), a = first.get(key);
+    if (!a) { first.set(key, p); continue; }
+    const x = a.getIndices().getArray(), y = p.getIndices().getArray(), z = new Uint32Array(x.length + y.length); z.set(x); z.set(y, x.length);
+    a.setIndices(doc.createAccessor().setType('SCALAR').setArray(z).setBuffer(a.getIndices().getBuffer())); p.dispose(); } }
+await doc.transform(prune());
 
 for (const t of root.listTextures()) { const n = t.getName(); let img = sharp(Buffer.from(t.getImage()));
   if (DUMP) fs.writeFileSync(path.join(DUMP, who + '_' + mode + '_' + n + '.src.png'), t.getImage());

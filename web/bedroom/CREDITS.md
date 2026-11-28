@@ -7,7 +7,7 @@ the collection at https://github.com/madjin/vrm-samples (folder `vroid/beta`, an
 |---|---|---|
 | `elenwe-head.glb.js` | Sendagaya Shino (face and hair) | CC0, public domain |
 | `elenwe-body.glb.js` | HairSample Female (body and white dress) | CC0, public domain |
-| `companion-head.glb.js`, `companion-body.glb.js` | AvatarSample A | VRoid sample model conditions of use (not public domain) |
+| `juniper-head.glb.js`, `juniper-body.glb.js` | AvatarSample A | VRoid sample model conditions of use (not public domain) |
 
 What was changed, by `tools/build-bedfolk.mjs`:
 
@@ -21,5 +21,5 @@ What was changed, by `tools/build-bedfolk.mjs`:
 The CC0 models carry no conditions. AvatarSample A is different: pixiv keeps its copyright and allows use, changes and
 redistribution under its conditions of use. Its file metadata allows commercial use. The full conditions are at
 https://vroid.pixiv.help/hc/en-us/articles/4402394424089 and should be read before a commercial release. Those terms have
-not been checked line by line for this prototype. If they turn out not to fit, the companion can be rebuilt from one of
+not been checked line by line for this prototype. If they turn out not to fit, Juniper can be rebuilt from one of
 the CC0 models with one command.

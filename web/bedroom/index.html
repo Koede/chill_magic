@@ -76,7 +76,7 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
   <button type="button" id="w1" aria-pressed="true">rain</button>
   <button type="button" id="w2" aria-pressed="false">storm</button>
   <span>·</span>
-  <button type="button" id="tod" aria-pressed="false">golden hour</button>
+  <button type="button" id="tod" aria-pressed="false" title="Change the hour: night, dawn, golden hour">night</button>
   <span>·</span>
   <button type="button" id="snd" aria-pressed="true">sound</button>
 </div>
@@ -95,8 +95,8 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="elenwe-head.glb.js"></script>
 <script src="elenwe-body.glb.js"></script>
-<script src="companion-head.glb.js"></script>
-<script src="companion-body.glb.js"></script>
+<script src="juniper-head.glb.js"></script>
+<script src="juniper-body.glb.js"></script>
 <script>
 (function () {
 'use strict';
@@ -313,12 +313,12 @@ for (const s of [-1, 1]) { const g = new T.PlaneGeometry(.4, 2.4, 24, 1); const 
 box(-1.75, 1.75, 2.44, 2.47, HL - .1, HL - .07, M.brass);
 
 // ---------- windows: one shader paints the weather, the sea and the drops ----------
-const winU = { uTime: { value: 0 }, uRain: { value: .6 }, uFlash: { value: 0 }, uGold: { value: 0 }, uWarm: { value: 0 } };
+const winU = { uTime: { value: 0 }, uRain: { value: .6 }, uFlash: { value: 0 }, uGold: { value: 0 }, uDawn: { value: 0 }, uWarm: { value: 0 } };
 const WIN_VS = `varying vec3 vW; varying vec2 vUv; uniform vec2 uSize;
 void main(){ vUv = uv*uSize; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 const WIN_FS = `precision highp float;
 varying vec3 vW; varying vec2 vUv;
-uniform float uTime, uRain, uFlash, uGold, uWarm; uniform vec3 uT;
+uniform float uTime, uRain, uFlash, uGold, uDawn, uWarm; uniform vec3 uT;
 float ss(float a, float b, float x){ float t = clamp((x-a)/(b-a), 0., 1.); return t*t*(3.-2.*t); }
 float h11(float n){ return fract(sin(n*91.345)*47453.5453); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -354,8 +354,8 @@ vec3 runs(vec2 uv, float t, float sc, float dens){
 }
 vec3 sky(vec3 d){
   float y = d.y; float az = atan(d.x, d.z);
-  vec3 zen = mix(vec3(.060,.092,.14), vec3(.20,.20,.25), uGold);
-  vec3 hor = mix(vec3(.20,.27,.32), vec3(.95,.50,.22), uGold);
+  vec3 zen = mix(mix(vec3(.060,.092,.14), vec3(.20,.20,.25), uGold), vec3(.46,.44,.56), uDawn);
+  vec3 hor = mix(mix(vec3(.20,.27,.32), vec3(.95,.50,.22), uGold), vec3(.98,.68,.66), uDawn);
   float cl = fbm(vec2(az*2.6+uTime*.006, y*7.+uTime*.004));
   vec3 col = mix(hor, zen, pow(clamp(y*1.7+.04,0.,1.),.45));
   col *= .62+.7*cl;
@@ -389,7 +389,7 @@ vec3 sky(vec3 d){
   vec3 ld = normalize(vec3(sin(.86), .048, cos(.86)));
   float la = acos(clamp(dot(d,ld),-1.,1.));
   float sweep = pow(.5+.5*cos(uTime*.55), 24.);
-  col += vec3(1.,.9,.7)*(exp(-la*220.)*(.35+2.2*sweep) + exp(-la*14.)*sweep*.22)*(1.-.75*uGold);
+  col += vec3(1.,.9,.7)*(exp(-la*220.)*(.35+2.2*sweep) + exp(-la*14.)*sweep*.22)*(1.-.75*uGold)*(1.-.85*uDawn);
   col = mix(col, fog, exp(-abs(y)*9.)*(.25+.45*uRain));
   // rain falling outside
   float fall = vnoise(vec2(az*240.+y*12., y*9.+uTime*7.));
@@ -493,11 +493,15 @@ const fur = box(BED.x1 - .46, BED.x1 - .05, .62, .7, BED.z0 + 1.0, BED.z1 - .1, 
 function pillow(x, z, sx, sz, mat, ry) { const p = put(new T.SphereGeometry(.5, 20, 14), mat, x, .6, z); p.scale.set(sx, .16, sz); p.rotation.y = ry || 0; return p; }
 pillow(-2.6, .78, .52, .74, M.cream, .05); pillow(-2.6, 1.62, .52, .74, M.cream, -.04);
 pillow(-2.78, 1.2, .3, .6, M.linen, 0).position.y = .7;
-box(-2.47, -2.41, .682, .688, .52, .53, M.brass, { noCast: true });                              // a hairpin on your pillow
+box(-2.74, -2.68, .782, .788, 1.36, 1.37, M.brass, { noCast: true });                              // a hairpin on your pillow
 // bedside tables
 for (const z of [BED.z0 - .47, BED.z1 + .05]) { box(-2.96, -2.56, 0, .56, z, z + .42, M.walnut, { solid: true }); put(new T.SphereGeometry(.018, 8, 6), M.brass, -2.55, .42, z + .21); }
 const journal = box(-2.86, -2.66, .56, .6, BED.z0 - .4, BED.z0 - .12, M.leather); journal.rotation.y = .25;
 put(new T.CylinderGeometry(.045, .055, .2, 14), std({ color: 0xbfd6d9, roughness: .1, transparent: true, opacity: .45 }), -2.72, .66, BED.z1 + .34);
+{ const bk = (x, y, z, w, d, col, ry) => { const b = box(x, x + w, y, y + .035, z, z + d, std({ color: col, roughness: .8 }), { noCast: true }); b.rotation.y = ry; };          // a book or two on each bedside table
+  bk(-2.9, .56, BED.z1 + .1, .15, .21, 0x4a2f2a, .1); bk(-2.89, .595, BED.z1 + .11, .13, .19, 0x2f4238, -.15); bk(-2.84, .6, BED.z0 - .38, .13, .19, 0x39304f, .25); }
+pillow(-2.88, .62, .22, .5, M.linen, 0).position.y = .78; pillow(-2.88, 1.78, .22, .5, M.linen, 0).position.y = .78; pillow(-2.9, 1.2, .2, .44, M.cream, 0).position.y = .86;      // six pillows in all
+{ const cf = put(new T.SphereGeometry(.5, 20, 12), std({ color: 0xd9cdb4, roughness: 1 }), BED.x1 - .26, .63, BED.z0 + .5); cf.scale.set(.5, .16, .86); }                             // and the cream fur, folded beside the silver one
 // wardrobe, east of the bay
 box(1.74, 2.55, 0, 1.86, HL - .58, HL - .01, M.wardrobe, { solid: true }); box(1.7, 2.58, 1.86, 1.92, HL - .62, HL, M.oak);
 for (const x of [2.1, 2.19]) put(new T.SphereGeometry(.02, 8, 6), M.brass, x, 1.0, HL - .6);
@@ -696,8 +700,8 @@ const EL = { open: 0, gx: 0, gy: 0, smile: .3, blush: 0, key: '', blink: 3, blin
 // the hand-made Elenwe above is used instead.
 const FOLK = [], BEDCAM = { pos: [-2.68, 1.08, 1.2], yaw: -Math.PI / 2, pitch: -.62 };
 const bedMounds = new T.Group(); bedMounds.visible = false; room.add(bedMounds);
-const POSE = { Spine: [0, 1, .05], Chest: [.02, 1, .12], UpperChest: [.05, 1, .2], Neck: [.4, 1, .55], face: .7,
-  T_UpperArm: [-.1, -.2, 1], T_LowerArm: [-.25, .15, 1], T_Hand: [-.2, .2, 1], B_UpperArm: [0, -.6, .8], B_LowerArm: [.25, .9, .3], B_Hand: [.1, 1, .2],
+const POSE = { Spine: [0, 1, .05], Chest: [.02, 1, .12], UpperChest: [.05, 1, .2], Neck: [.4, 1, .55], face: .7, T_Shoulder: [1, -.1, .4],
+  T_UpperArm: [-.4, -.5, .75], T_LowerArm: [-.12, .35, .9], T_Hand: [-.3, .35, .9], B_UpperArm: [0, -.6, .8], B_LowerArm: [.25, .9, .3], B_Hand: [.1, 1, .2],
   T_UpperLeg: [-.05, -.85, .5], T_LowerLeg: [-.1, -.85, -.5], B_UpperLeg: [0, -.95, .3], B_LowerLeg: [0, -.9, -.4] };
 // The quilt, pulled up over the three of you: a surface whose height follows the bodies under it. It starts at your chest, and at their waists.
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -722,9 +726,13 @@ function elfEarsAndBraids(bone) { const H = { parent: bone.J_Bip_C_Head }, skin 
       const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 110, .0039, 7, false), hair); m.castShadow = true; H.parent.add(m); }
     put(new T.SphereGeometry(.0075, 8, 6), M.moss, s * .076, -.076, -.06, H); } }
 const parseGLB = b64 => new Promise((ok, no) => new T.GLTFLoader().parse(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)).buffer, '', ok, no));
-function bedfellow(o) {      // o: name, at [x, y, z] (where the base of her neck goes), f (-1: she faces -z, +1: she faces +z), pose (overrides)
+// Kneeling on the bed, waiting for you: [toward her left, up, toward her front] for each bone.
+const KNEEL = { Spine: [0, 1, .08], Chest: [0, 1, .04], UpperChest: [0, 1, 0], Neck: [0, 1, .05],
+  L_UpperLeg: [.05, -.35, 1], L_LowerLeg: [.03, -.06, -1], L_Foot: [0, -.25, -1], R_UpperLeg: [-.05, -.35, 1], R_LowerLeg: [-.03, -.06, -1], R_Foot: [0, -.25, -1],
+  L_UpperArm: [.28, -1, .12], L_LowerArm: [-.12, -.6, .8], L_Hand: [-.2, -.35, 1], R_UpperArm: [-.28, -1, .12], R_LowerArm: [.12, -.6, .8], R_Hand: [.2, -.35, 1] };
+function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when lying), f (-1: lying, she faces -z; +1: +z), pose, kneelAt [x, z], kneel, pat, extras
   return Promise.all([parseGLB(window.BEDFOLK[o.name + '-body']), parseGLB(window.BEDFOLK[o.name + '-head'])]).then(([B, Hd]) => {
-    const bone = {}, faces = [], skinned = [], f = o.f, me = { name: o.name, look: 0, open: 0, smile: .3, gx: 0, gy: 0, blink: 3, blinkPh: 0, shy: 0, nextShy: rr(8, 14) };
+    const bone = {}, faces = [], skinned = [], f = o.f, me = { name: o.name, look: 0, open: 0, smile: .3, gx: 0, gy: 0, blink: 3, blinkPh: 0, shy: 0, nextShy: rr(8, 14), state: '' };
     B.scene.traverse(x => { if (x.isBone) bone[x.name] = x; });
     // the body's skeleton is the one skeleton. Bones only the head has (her hair) move across onto it...
     const extra = []; Hd.scene.traverse(x => { if (x.isBone && !bone[x.name] && x.parent && bone[x.parent.name]) extra.push(x); });
@@ -738,27 +746,31 @@ function bedfellow(o) {      // o: name, at [x, y, z] (where the base of her nec
       if (x.morphTargetDictionary) faces.push(x); });
     const set = (k, v) => { for (const m of faces) { const i = m.morphTargetDictionary[k]; if (i !== undefined) m.morphTargetInfluences[i] = v; } };
 
-    // lay her down: the model's up becomes "toward the headboard", its front becomes toward you
-    const root = new T.Group(); root.add(B.scene); root.visible = false; room.add(root); B.scene.updateMatrixWorld(true);
-    const neckY = bone.J_Bip_C_Neck.getWorldPosition(new T.Vector3()).y;
-    root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, -f, 0), new T.Vector3(-1, 0, 0), new T.Vector3(0, 0, -f)));
-    root.position.set(o.at[0] + neckY, o.at[1], o.at[2]); root.updateMatrixWorld(true);
-    const dirW = d => new T.Vector3(-d[1], d[0], f * d[2]).normalize();          // [up, toward the headboard, toward you] -> the room's axes
+    const root = new T.Group(); root.add(B.scene); room.add(root); B.scene.updateMatrixWorld(true);
+    const neckY = bone.J_Bip_C_Neck.getWorldPosition(new T.Vector3()).y, hipsY = bone.J_Bip_C_Hips.getWorldPosition(new T.Vector3()).y;
+    const head = bone.J_Bip_C_Head, eyes = [bone.J_Adj_L_FaceEye, bone.J_Adj_R_FaceEye].filter(Boolean), chest = bone.J_Bip_C_UpperChest;
+    if (o.extras) o.extras(bone);
+    const rest = Object.keys(bone).map(k => [bone[k], bone[k].quaternion.clone()]);
     const pw = new T.Quaternion(), bw = new T.Quaternion(), q = new T.Quaternion(), A = new T.Vector3(), Bv = new T.Vector3();
     const turn = (b, from, to) => { q.setFromUnitVectors(from, to); b.parent.getWorldQuaternion(pw); b.getWorldQuaternion(bw); b.quaternion.copy(pw.invert().multiply(q).multiply(bw)); b.updateMatrixWorld(true); };
-    const pose = Object.assign({}, POSE, o.pose), top = f < 0 ? 'R' : 'L', bot = f < 0 ? 'L' : 'R';
-    for (const k in pose) { if (k === 'face') continue; const name = 'J_Bip_' + k.replace(/^T_/, top + '_').replace(/^B_/, bot + '_').replace(/^(?![LR]_)/, 'C_'), b = bone[name]; if (!b) continue;
+    const top = f < 0 ? 'R' : 'L', bot = f < 0 ? 'L' : 'R';
+    const aim = (pose, dirW) => { for (const k in pose) { if (k === 'face') continue;
+      const name = 'J_Bip_' + k.replace(/^T_/, top + '_').replace(/^B_/, bot + '_').replace(/^(?![LR]_)/, 'C_'), b = bone[name]; if (!b) continue;
       const kids = b.children.filter(x => x.isBone && /^J_Bip/.test(x.name)), c = kids.find(x => /Middle1/.test(x.name)) || kids.find(x => /_C_/.test(x.name)) || kids[0]; if (!c) continue;
-      b.getWorldPosition(A); c.getWorldPosition(Bv); turn(b, Bv.sub(A).normalize(), dirW(pose[k])); }
-    for (const k in bone) { const m = /^J_Bip_([LR])_(Index|Middle|Ring|Little)(\d)/.exec(k); if (m) bone[k].rotation.z += (m[1] === 'L' ? 1 : -1) * (m[1] === top ? .22 : .5); }      // loosely curled fingers
-    if (o.extras) o.extras(bone);
-    // her face turns most of the way up toward yours
-    const head = bone.J_Bip_C_Head, eyes = [bone.J_Adj_L_FaceEye, bone.J_Adj_R_FaceEye].filter(Boolean), camAt = new T.Vector3(...BEDCAM.pos);
-    { head.getWorldPosition(A); const fwd = new T.Vector3(0, 0, -1).applyQuaternion(head.getWorldQuaternion(bw.clone()));
-      turn(head, fwd, fwd.clone().lerp(camAt.clone().sub(A).normalize(), pose.face).normalize()); }
-    const headQ = head.quaternion.clone();
+      b.getWorldPosition(A); c.getWorldPosition(Bv); turn(b, Bv.sub(A).normalize(), dirW(pose[k]).normalize()); } };
+    const curl = fn => { for (const k in bone) { const m = /^J_Bip_([LR])_(Index|Middle|Ring|Little)(\d)/.exec(k); if (m) bone[k].rotation.z += (m[1] === 'L' ? 1 : -1) * fn(m[1]); } };
+    const begin = () => { for (const [b, q0] of rest) b.quaternion.copy(q0); root.updateMatrixWorld(true); };
+    const keep = () => ({ q: rest.map(([b]) => b.quaternion.clone()), pos: root.position.clone(), rq: root.quaternion.clone(), headQ: head.quaternion.clone() });
+    const states = {};
 
-    // Her hair is modelled hanging down a standing figure. Lay it down instead: bend each strand, joint by joint, toward the bed,
+    // --- lying against you: the model's up becomes "toward the headboard", its front becomes toward you
+    root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, -f, 0), new T.Vector3(-1, 0, 0), new T.Vector3(0, 0, -f)));
+    root.position.set(o.at[0] + neckY, o.at[1], o.at[2]); begin();
+    const pose = Object.assign({}, POSE, o.pose);
+    aim(pose, d => new T.Vector3(-d[1], d[0], f * d[2])); curl(side => side === top ? .22 : .5);
+    { head.getWorldPosition(A); const fwd = new T.Vector3(0, 0, -1).applyQuaternion(head.getWorldQuaternion(bw.clone()));      // her face turns most of the way up toward yours
+      turn(head, fwd, fwd.clone().lerp(new T.Vector3(...BEDCAM.pos).sub(A).normalize(), pose.face).normalize()); }
+    // Her hair is modelled hanging down a standing figure. Lay it down: bend each strand, joint by joint, toward the bed,
     // stopping at the bedclothes and going round her head and neck.
     { const C = head.localToWorld(new T.Vector3(0, .085, -.01)), N = head.getWorldPosition(new T.Vector3()), d = new T.Vector3(), tg = new T.Vector3(), k = .3;
       const floor = p => { const qy = quiltY(p.x, p.z); return qy === null ? (p.x < -2.34 && Math.abs(p.z - 1.2) > .1 ? .665 : .6) : qy + .012; };
@@ -769,37 +781,52 @@ function bedfellow(o) {      // o: name, at [x, y, z] (where the base of her nec
           turn(b, d, tg.copy(Bv).sub(A).normalize()); }
         for (const ch of b.children) if (ch.isBone) walk(ch, /^HairJoint/.test(b.name) ? depth + 1 : 0); };
       walk(head, 0); }
+    states.lie = keep();
 
-    const chest = bone.J_Bip_C_UpperChest, tmp = new T.Vector3(), e = new T.Euler();
+    // --- kneeling on the quilt, sitting back on her heels, facing the room. Her hair hangs as it was modelled.
+    root.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2 + (o.kneelYaw || 0)); root.position.set(o.kneelAt[0], .585 + .19 - hipsY, o.kneelAt[1]); begin();
+    const Fw = new T.Vector3(0, 0, -1).applyQuaternion(root.quaternion), Lw = new T.Vector3(-1, 0, 0).applyQuaternion(root.quaternion);
+    aim(Object.assign({}, KNEEL, o.kneel), d => new T.Vector3(0, d[1], 0).addScaledVector(Lw, d[0]).addScaledVector(Fw, d[2])); curl(side => o.pat === side ? .04 : .2);
+    states.kneel = keep();
+    const patB = o.pat && bone['J_Bip_' + o.pat + '_UpperArm'], pat = patB && { pwInv: patB.parent.getWorldQuaternion(new T.Quaternion()).invert(), baseW: patB.getWorldQuaternion(new T.Quaternion()) };
+
+    const headQ = new T.Quaternion(), tmp = new T.Vector3(), e = new T.Euler();
     me.root = root; me.bone = bone; me.set = set; me.head = head;
-    me.reset = () => { me.look = 0; me.open = 0; me.smile = .3; me.shy = 0; me.nextShy = rr(8, 14); };
-    me.update = (dt, t) => { const ph = t * 1.25 + (f > 0 ? 1.9 : 0);
+    me.setState = name => { const st = states[name]; me.state = name; rest.forEach(([b], i) => b.quaternion.copy(st.q[i])); root.position.copy(st.pos); root.quaternion.copy(st.rq); headQ.copy(st.headQ);
+      root.updateMatrixWorld(true); me.look = name === 'lie' ? 2.4 : 0; me.shy = 0; me.nextShy = rr(8, 14); };
+    me.update = (dt, t) => { const ph = t * 1.25 + (f > 0 ? 1.9 : 0), up = me.state === 'kneel';
       if (chest) chest.scale.setScalar(1 + .012 * Math.sin(ph));
       head.getWorldPosition(tmp); const to = tmp.sub(camera.position).normalize(), facing = to.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
-      me.look = clamp(me.look + (facing > .72 ? dt : -dt * 1.6), 0, 16); const a = me.look; let openT = a < .7 ? 0 : a < 1.7 ? .5 : 1;
-      if (a > 1.7) { me.blink -= dt; if (me.blink < 0) { me.blink = rr(2.4, 6); me.blinkPh = .17; } me.nextShy -= dt; if (me.nextShy < 0) { me.nextShy = rr(9, 16); me.shy = 1.7; } }
+      me.look = clamp(me.look + (facing > .72 ? dt : -dt * 1.6), 0, 16); const a = me.look; let openT = up ? 1 : a < .7 ? 0 : a < 1.7 ? .5 : 1;
+      if (up || a > 1.7) { me.blink -= dt; if (me.blink < 0) { me.blink = rr(2.4, 6); me.blinkPh = .17; } }
+      if (a > 1.7) { me.nextShy -= dt; if (me.nextShy < 0) { me.nextShy = rr(9, 16); me.shy = 1.7; } }
       if (me.blinkPh > 0) { me.blinkPh -= dt; openT *= Math.abs(me.blinkPh / .17 - .5) * 2; }
       me.shy = Math.max(0, me.shy - dt);
-      const c = head.worldToLocal(tmp.copy(camera.position)); let gx = clamp(Math.atan2(c.x, -c.z), -.6, .6), gy = clamp(Math.atan2(c.y, -c.z), -.5, .5);
+      // where you are, as seen from her head at rest: her head turns part of the way and her eyes do the rest
+      const c = head.parent.worldToLocal(tmp.copy(camera.position)).sub(head.position).applyQuaternion(q.copy(headQ).invert());
+      let gx = Math.atan2(c.x, -c.z), gy = Math.atan2(c.y, Math.hypot(c.x, c.z)); if (Math.abs(gx) > 2.2) gx = 0;      // not when you are behind her
       if (me.shy > .25) { gy = -.5; gx *= .3; openT *= .72; }
-      me.open = ease(me.open, openT, me.blinkPh > 0 ? 60 : 5, dt); me.gx = ease(me.gx, gx, 7, dt); me.gy = ease(me.gy, gy, 7, dt);
-      me.smile = ease(me.smile, a > 3.4 ? 1 : a > 1.7 ? .55 : .3, 1.6, dt);
-      head.quaternion.copy(headQ).multiply(q.setFromEuler(e.set(Math.sin(ph - .6) * .012 + me.gy * .08 * me.open, -me.gx * .1 * me.open, 0)));
-      for (const b of eyes) b.rotation.set(me.gy * .3, -me.gx * .35, 0);
+      me.open = ease(me.open, openT, me.blinkPh > 0 ? 60 : 5, dt); me.gx = ease(me.gx, gx, up ? 3 : 7, dt); me.gy = ease(me.gy, gy, up ? 3 : 7, dt);
+      me.smile = ease(me.smile, up ? (a > 1 ? 1 : .6) : a > 3.4 ? 1 : a > 1.7 ? .55 : .3, 1.6, dt);
+      const hk = up ? .7 : .12 * me.open, hx = clamp(me.gx, -1.1, 1.1) * hk, hy = clamp(me.gy, -.5, .6) * hk;
+      head.quaternion.copy(headQ).multiply(q.setFromEuler(e.set(hy + Math.sin(ph - .6) * .012, -hx, up ? Math.sin(t * .7 + f) * .03 : 0, 'YXZ')));
+      for (const b of eyes) b.rotation.set(clamp(me.gy - hy, -.35, .35) * .6, -clamp(me.gx - hx, -.6, .6) * .55, 0);
+      if (up && pat) { const tau = (t + 1) % 3.4, lift = tau < 1.35 ? .2 * Math.max(0, Math.sin(tau * Math.PI * 2 / .45)) : 0;      // pat, pat, pat, then wait
+        patB.quaternion.copy(pat.pwInv).multiply(q.setFromAxisAngle(Fw, lift)).multiply(pat.baseW); }
       set('Fcl_EYE_Close', clamp(1 - me.open, 0, 1)); set('Fcl_MTH_Fun', clamp(me.smile * .85, 0, 1)); set('Fcl_EYE_Joy', me.open * clamp(me.smile - .6, 0, 1) * .5); set('Fcl_BRW_Joy', me.smile * .4); };
-    me.update(0, 0); FOLK.push(me); return me;
+    me.setState(S.mode === 'bed' ? 'lie' : 'kneel'); me.update(0, 0); FOLK.push(me); return me;
   });
 }
 if (window.BEDFOLK && T.GLTFLoader) {
-  Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: { T_UpperArm: [-.12, .1, 1], T_LowerArm: [-.3, .25, 1], T_Hand: [-.25, .3, 1] }, extras: elfEarsAndBraids }),
-               bedfellow({ name: 'companion', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.15, -.5, .85], T_LowerArm: [-.3, -.15, 1], T_Hand: [-.25, -.1, 1] } })])
-    .then(() => {
-      if (S.mode === 'bed') settle('bed'); })
+  Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: {}, extras: elfEarsAndBraids, kneelAt: [-1.95, 1.66], kneelYaw: .25, pat: 'L',
+                 kneel: { Spine: [.24, 1, .08], Chest: [.1, 1, .04], UpperChest: [-.06, 1, 0], Neck: [-.16, 1, .05], L_UpperArm: [.3, -1, .1], L_LowerArm: [.26, -1, .14], L_Hand: [1, -.2, .25] } }),
+               bedfellow({ name: 'juniper', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.4, -.75, .6], T_LowerArm: [-.15, .1, 1], T_Hand: [-.3, .1, 1] }, kneelAt: [-1.95, .74], kneelYaw: .1 })])
+    .then(() => { if (S.mode === 'bed') { elenwe.visible = false; bedMounds.visible = true; pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; } })
     .catch(e => { FOLK.length = 0; console.warn('The model files did not load; using the hand-made Elenwe.', e); });
 }
 
 // ---------- state ----------
-const S = { started: false, rain: 1, rainLevel: .6, gold: 0, goldT: 0, fire: 0, fireT: 0, match: 0, mode: 'walk', sound: true,
+const S = { started: false, rain: 1, rainLevel: .6, gold: 0, goldT: 0, dawn: 0, dawnT: 0, tod: 0, fire: 0, fireT: 0, match: 0, mode: 'walk', sound: true,
   flash: 0, nextFlash: 12, rockAmp: 0, rockPh: 0, lookAtHer: 0, blink: 3, reading: false, t: 0 };
 const pos = new T.Vector3(1.55, 1.62, -2.3); let yaw = 2.5, pitch = -.1;
 const ret = { pos: new T.Vector3(), yaw: 0, pitch: 0 };
@@ -912,10 +939,10 @@ function settle(mode) {
     if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
     S.mode = mode;
     if (mode === 'seat') { pos.set(0, 1.22, HL + .22); yaw = Math.PI; pitch = -.02; }
-    else if (mode === 'bed' && FOLK.length) { pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; FOLK.forEach(g => g.reset()); }
+    else if (mode === 'bed' && FOLK.length) { pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; }
     else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; EL.reset(); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; }
-    elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.root.visible = mode === 'bed'; fur.visible = mode !== 'bed';
+    elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.setState(mode === 'bed' ? 'lie' : 'kneel'); fur.visible = mode !== 'bed';
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
 }
@@ -930,7 +957,7 @@ addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
   if (e.code === 'KeyE' || e.code === 'Enter') interact();
   if (e.code === 'Escape' && S.reading) closePage();
   if (e.code === 'Digit1') setRain(0); if (e.code === 'Digit2') setRain(1); if (e.code === 'Digit3') setRain(2);
-  if (e.code === 'KeyT') setGold(!S.goldT); if (e.code === 'KeyM') setSound(!S.sound); });
+  if (e.code === 'KeyT') setTod((S.tod + 1) % 3); if (e.code === 'KeyM') setSound(!S.sound); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let drag = null; const touch = { move: null, look: null, mx: 0, mz: 0 };
@@ -951,10 +978,12 @@ canvas.addEventListener('touchend', endTouch); canvas.addEventListener('touchcan
 $('hint').addEventListener('click', interact);
 $('page').addEventListener('click', closePage);
 function setRain(i) { S.rain = i; ['w0', 'w1', 'w2'].forEach((id, k) => $(id).setAttribute('aria-pressed', String(k === i))); if (i === 2) S.nextFlash = Math.min(S.nextFlash, 4); }
-function setGold(v) { S.goldT = v ? 1 : 0; $('tod').setAttribute('aria-pressed', String(!!v)); }
+const TOD = ['night', 'dawn', 'golden hour'];
+function setTod(i) { S.tod = i; S.dawnT = i === 1 ? 1 : 0; S.goldT = i === 2 ? 1 : 0; $('tod').textContent = TOD[i]; $('tod').setAttribute('aria-pressed', String(i > 0)); }
+function setGold(v) { setTod(v ? 2 : 0); }
 function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
-$('tod').addEventListener('click', () => setGold(!S.goldT)); $('snd').addEventListener('click', () => setSound(!S.sound));
+$('tod').addEventListener('click', () => setTod((S.tod + 1) % 3)); $('snd').addEventListener('click', () => setSound(!S.sound));
 function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); } catch (e) {} canvas.focus && canvas.focus(); }
 $('enter').addEventListener('click', begin);
 
@@ -984,24 +1013,28 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h
 addEventListener('resize', resize); resize();
 const clock = new T.Clock();
 function frame() {
-  const dt = Math.min(clock.getDelta(), .05); S.t += dt; const t = S.t;
+  const raw = clock.getDelta(), dt = Math.min(raw, .05); S.t += dt; const t = S.t;
+  // If this machine is struggling (under about 28 frames a second for a few seconds), draw fewer pixels, then drop to a smaller shadow map.
+  if (S.started && !DEBUG.has('shot')) { S.slow = (S.slow || 0) * .98 + raw * .02; S.slowT = (S.slowT || 0) + raw;
+    if (S.slowT > 4 && S.slow > .036 && (S.lod || 0) < 2) { S.lod = (S.lod || 0) + 1; S.slowT = 0;
+      if (S.lod === 1) { renderer.setPixelRatio(1); resize(); } else { renderer.setPixelRatio(.75); resize(); skyLight.shadow.mapSize.set(512, 512); if (skyLight.shadow.map) { skyLight.shadow.map.dispose(); skyLight.shadow.map = null; } } } }
   move(dt);
   S.roll = ease(S.roll || 0, S.mode === 'bed' && !FOLK.length ? ROLL : 0, 3, dt);
   camera.position.copy(pos); camera.rotation.set(pitch, yaw, S.roll);
   if (S.mode === 'bed') camera.position.y += Math.sin(t * .9) * .004;
 
   // weather and hour
-  S.rainLevel = ease(S.rainLevel, RAIN[S.rain], .5, dt); S.gold = ease(S.gold, S.goldT, .45, dt);
+  S.rainLevel = ease(S.rainLevel, RAIN[S.rain], .5, dt); S.gold = ease(S.gold, S.goldT, .45, dt); S.dawn = ease(S.dawn, S.dawnT, .45, dt);
   if (S.rain === 2) { S.nextFlash -= dt; if (S.nextFlash < 0) { S.nextFlash = rr(9, 24); S.flash = 1; S.flash2 = rnd() < .6 ? .22 : 0; const far = rnd(); setTimeout(() => sfx.thunder(far), 1500 + far * 6000); } }
   if (S.flash2 > 0) { S.flash2 -= dt; if (S.flash2 <= 0) S.flash = .8; }
   S.flash = Math.max(0, S.flash - dt * (S.flash > .5 ? 7 : 2.2));
-  const r = S.rainLevel, g = S.gold, dim = 1 - .55 * r;
-  winU.uTime.value = t; winU.uRain.value = r; winU.uGold.value = g; winU.uFlash.value = S.flash;
-  skyLight.color.setRGB(lerp(.42, 1, g), lerp(.6, .62, g), lerp(.95, .3, g));
-  skyLight.intensity = (lerp(30, 190, g) * dim + S.flash * 900);
-  amb.color.setRGB(lerp(.36, .8, g), lerp(.45, .55, g), lerp(.6, .42, g)); amb.intensity = lerp(.42, .7, g) * dim + S.flash * 1.2;
-  M.stars.emissiveIntensity = (1.25 - .55 * r) * (1 - .93 * g) * (1 + .06 * Math.sin(t * 1.7));
-  M.stars.color.setRGB(lerp(.075, .34, g), lerp(.1, .3, g), lerp(.23, .5, g));
+  const r = S.rainLevel, g = S.gold, dw = S.dawn, dim = 1 - .55 * r;
+  winU.uTime.value = t; winU.uRain.value = r; winU.uGold.value = g; winU.uDawn.value = dw; winU.uFlash.value = S.flash;
+  skyLight.color.setRGB(lerp(lerp(.42, 1, g), .9, dw), lerp(lerp(.6, .62, g), .7, dw), lerp(lerp(.95, .3, g), .76, dw));
+  skyLight.intensity = (lerp(lerp(30, 190, g), 330, dw) * dim + S.flash * 900);
+  amb.color.setRGB(lerp(lerp(.36, .8, g), .66, dw), lerp(lerp(.45, .55, g), .56, dw), lerp(lerp(.6, .42, g), .64, dw)); amb.intensity = lerp(lerp(.42, .7, g), 1.15, dw) * dim + S.flash * 1.2;
+  M.stars.emissiveIntensity = (1.25 - .55 * r) * (1 - .93 * g) * (1 - .88 * dw) * (1 + .06 * Math.sin(t * 1.7));
+  M.stars.color.setRGB(lerp(lerp(.075, .34, g), .46, dw), lerp(lerp(.1, .3, g), .42, dw), lerp(lerp(.23, .5, g), .6, dw));      // pale lavender at dawn
 
   // fire
   S.fire = ease(S.fire, S.fireT, S.fireT > S.fire ? .32 : 1, dt);
@@ -1022,7 +1055,7 @@ function frame() {
 
   // Elenwe
   if (elenwe.visible) EL.update(dt, t);
-  for (const g of FOLK) if (g.root.visible) g.update(dt, t);
+  for (const g of FOLK) g.update(dt, t);
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
@@ -1031,7 +1064,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 // test hooks for screenshots
-window.__room = { S, EL, FOLK, bedMounds, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, candles, interact };
+window.__room = { S, EL, FOLK, bedMounds, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, setTod, renderer, candles, interact };
 frame();
 })();
 </script>
