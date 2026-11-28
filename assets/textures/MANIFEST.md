@@ -19,3 +19,12 @@ Each folder holds `albedo.jpg` (sRGB colour), `normal.jpg` (OpenGL-style, green 
 | `slate_roof/` | tiles | 1.5 m x 1.5 m | Slate roof tiles in staggered courses, for the roof and the hearth surround. |
 | `cast_iron/` | tiles | 0.5 m x 0.5 m | Blackened cast iron for the small hearth, a little pitted, with faint rust. |
 | `copper_hammered/` | tiles | 0.5 m x 0.5 m | Hammered copper for the log basket and flashing, with a touch of verdigris. |
+| `basalt_wall/` | tiles | 2 m x 2 m | Dressed basalt blocks with pale lime mortar, for the castle's stone walls and fireplaces. |
+| `flagstone_floor/` | tiles | 2 m x 2 m | Irregular flagstones for corridors, the landing and in front of hearths. |
+| `oak/` | tiles | 1 m x 1 m (grain along U) | Quarter-sawn oak with ray flecks, for the study desk, shelves and doors. |
+| `brass_aged/` | tiles | 0.5 m x 0.5 m | Brushed brass, darkened where hands rarely reach: candlesticks, door furniture, lamps. |
+| `leather_tan/` | tiles | 0.5 m x 0.5 m | Worn tan leather for the study's wingback chairs and book bindings. |
+| `velvet_moss/` | tiles | 0.5 m x 0.5 m | Moss-green velvet for the window-seat cushion. |
+| `wallpaper_fern/` | tiles | 0.6 m x 0.6 m | Block-printed fern wallpaper in sage and cream, for the study's walls. |
+| `parchment/` | tiles | 0.3 m x 0.3 m | Old paper with foxing, for book pages, notes and the journal. |
+| `starry_ceiling/` | tiles | 3 m x 3 m | The enchanted ceiling: indigo sky, stars and a faint nebula. Use the albedo as the emissive map too. |

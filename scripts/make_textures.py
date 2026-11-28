@@ -10,6 +10,7 @@ The rug and the quilt are whole objects, not tiles.
 Needs NumPy and Pillow.   python3 scripts/make_textures.py
 """
 import os
+import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -386,6 +387,176 @@ def fur():
     return save("fur_silver", col, flow + clump, np.full((h, w), 0.9), 4, "The silver-grey faux fur that Elenwe keeps borrowing.", real_size="0.5 m x 0.5 m")
 
 
+# ---------- round two ----------
+
+def voronoi(h, w, count, seed_jitter=1.0):
+    """Tileable Voronoi: distance to nearest and second-nearest point, and the nearest point's id."""
+    pts = rng.random((count, 2)) * [h, w]
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    d1 = np.full((h, w), 1e9); d2 = np.full((h, w), 1e9); idx = np.zeros((h, w), int)
+    for k, (py, px) in enumerate(pts):
+        dy = np.abs(yy - py); dy = np.minimum(dy, h - dy)
+        dx = np.abs(xx - px); dx = np.minimum(dx, w - dx)
+        d = np.sqrt(dx * dx + dy * dy)
+        closer = d < d1
+        d2 = np.where(closer, d1, np.minimum(d2, d))
+        idx = np.where(closer, k, idx)
+        d1 = np.where(closer, d, d1)
+    return d1, d2, idx
+
+
+def basalt():
+    """Dressed basalt blocks for the castle walls: dark grey, coursed, with pale lime mortar."""
+    h = w = N
+    rows = 6; bh = h // rows
+    yy, xx = np.mgrid[0:h, 0:w]
+    tone = np.zeros((h, w)); height = np.zeros((h, w))
+    for r in range(rows):
+        widths = []
+        x = 0
+        while x < w:
+            bw = int(rng.uniform(150, 280)); widths.append((x, min(bw, w - x))); x += bw
+        off = int(rng.uniform(0, w))
+        for x0, bw in widths:
+            m = (yy >= r * bh) & (yy < (r + 1) * bh) & (((xx - off) % w >= x0) & ((xx - off) % w < x0 + bw))
+            tone[m] = rng.uniform(0, 1)
+            # pillowed faces: each block bulges a little
+            cy = (yy[m] - r * bh) / bh; cx = (((xx[m] - off) % w) - x0) / bw
+            height[m] = np.sin(np.pi * cy) ** 0.4 * np.sin(np.pi * cx) ** 0.4
+        # mortar joints for this course
+    pits = noise(h, w, 4)
+    grain = fbm(h, w, 80, 4)
+    joints = height < 0.15
+    t = 0.5 * tone + 0.3 * grain + 0.2 * pits
+    albedo = ramp(t, [(0, (74, 74, 76)), (0.5, (58, 58, 62)), (1, (40, 40, 44))])
+    albedo[joints] = np.array((176, 168, 150)) * (0.85 + 0.2 * pits[joints, None])
+    height = height + 0.25 * pits + 0.2 * grain
+    rough = np.where(joints, 0.95, 0.72 + 0.15 * pits)
+    return save("basalt_wall", albedo, height, rough, 7, "Dressed basalt blocks with pale lime mortar, for the castle's stone walls and fireplaces.", real_size="2 m x 2 m")
+
+
+def flagstone():
+    """Irregular slate-grey flagstones for corridors and the hearth floor."""
+    h = w = N
+    d1, d2, idx = voronoi(h, w, 26)
+    edge = d2 - d1
+    joint = edge < 7
+    tones = rng.random(26)
+    tone = tones[idx]
+    grain = fbm(h, w, 120, 4); pits = noise(h, w, 3)
+    t = 0.5 * tone + 0.35 * grain + 0.15 * pits
+    albedo = ramp(t, [(0, (132, 126, 116)), (0.5, (108, 104, 98)), (1, (84, 82, 80))])
+    albedo[joint] *= 0.45
+    height = np.clip(edge / 30, 0, 1) ** 0.5 + 0.2 * grain + 0.1 * pits
+    rough = np.where(joint, 0.95, 0.65 + 0.2 * grain)
+    return save("flagstone_floor", albedo, height, rough, 6, "Irregular flagstones for corridors, the landing and in front of hearths.", real_size="2 m x 2 m")
+
+
+def oak():
+    """Quarter-sawn oak: pale honey, straight grain with silvery ray flecks."""
+    h = w = N
+    streak, rings = grain_field(h, w, 40, 0.6, 60)
+    flecks = (noise(h, w, 18, aniso=(1, 0.25)) > 0.78).astype(float)
+    t = 0.5 * streak + 0.3 * rings
+    albedo = ramp(t, [(0, (196, 158, 108)), (0.5, (176, 136, 88)), (1, (140, 104, 64))])
+    albedo = albedo * (1 - 0.18 * flecks[..., None]) + np.array((214, 186, 140)) * 0.18 * flecks[..., None]
+    height = 0.3 * streak + 0.15 * rings + 0.1 * flecks
+    rough = 0.45 + 0.15 * noise(h, w, 30)
+    return save("oak", albedo, height, rough, 3, "Quarter-sawn oak with ray flecks, for the study desk, shelves and doors.", real_size="1 m x 1 m (grain along U)")
+
+
+def brass_aged():
+    h = w = N
+    brush = noise(h, w, 2, aniso=(1, 0.02))
+    tarnish = fbm(h, w, 220, 4)
+    albedo = ramp(0.3 * brush + 0.7 * tarnish, [(0, (214, 176, 96)), (0.6, (180, 140, 70)), (1, (120, 92, 52))])
+    rough = 0.25 + 0.35 * tarnish
+    return save("brass_aged", albedo, 0.5 * brush + 0.3 * tarnish, rough, 2, "Brushed brass, darkened where hands rarely reach: candlesticks, door furniture, lamps.", real_size="0.5 m x 0.5 m")
+
+
+def leather_tan():
+    h = w = N
+    d1, d2, _ = voronoi(h, w, 900)
+    crease = np.clip((d2 - d1) / 6, 0, 1)
+    pores = noise(h, w, 2)
+    wear = fbm(h, w, 260, 3)
+    albedo = ramp(0.6 * wear + 0.2 * pores + 0.2 * (1 - crease), [(0, (150, 92, 54)), (0.5, (120, 70, 40)), (1, (82, 46, 28))])
+    height = crease * 0.8 + 0.2 * pores
+    rough = 0.45 + 0.25 * (1 - wear)
+    return save("leather_tan", albedo, height, rough, 4, "Worn tan leather for the study's wingback chairs and book bindings.", real_size="0.5 m x 0.5 m")
+
+
+def velvet_moss():
+    """Moss-green wool velvet for the window-seat cushion: pile that shades with direction."""
+    h = w = N
+    pile = noise(h, w, 2)
+    crush = fbm(h, w, 160, 3, aniso=(1, 0.6))
+    albedo = ramp(0.7 * crush + 0.3 * pile, [(0, (112, 132, 72)), (0.5, (86, 106, 54)), (1, (58, 74, 38))])
+    rough = 0.8 + 0.15 * crush
+    return save("velvet_moss", albedo, 0.4 * pile + 0.6 * crush, rough, 2, "Moss-green velvet for the window-seat cushion.", real_size="0.5 m x 0.5 m")
+
+
+def fern_wallpaper():
+    """Hand-blocked wallpaper: sage ground with cream fern fronds in a half-drop repeat."""
+    W = H = N
+    img = Image.new("RGB", (W, H), (150, 164, 138))
+    d = ImageDraw.Draw(img)
+    def frond(cx, cy, length, ang, col):
+        segs = 16
+        for k in range(segs):
+            t = k / segs
+            x = cx + math.cos(ang) * length * t; y = cy + math.sin(ang) * length * t
+            leaf = length * 0.22 * math.sin(math.pi * min(1, t * 1.1 + 0.05))
+            for side in (-1, 1):
+                a2 = ang + side * 1.0
+                x2 = x + math.cos(a2) * leaf; y2 = y + math.sin(a2) * leaf
+                for ox in (-W, 0, W):
+                    for oy in (-H, 0, H):
+                        d.line([x + ox, y + oy, x2 + ox, y2 + oy], fill=col, width=5)
+            for ox in (-W, 0, W):
+                for oy in (-H, 0, H):
+                    d.line([x + ox, y + oy, x + math.cos(ang) * length / segs + ox, y + math.sin(ang) * length / segs + oy], fill=col, width=4)
+    import math as _m
+    for gx in range(2):
+        for gy in range(2):
+            cx = gx * W / 2 + W / 4; cy = gy * H / 2 + H / 4 + (H / 4 if gx % 2 else 0)
+            frond(cx, cy + 150, 300, -_m.pi / 2 - 0.25, (232, 226, 200))
+            frond(cx + 10, cy + 150, 220, -_m.pi / 2 + 0.6, (214, 210, 180))
+            frond(cx - 10, cy + 150, 200, -_m.pi / 2 - 1.0, (214, 210, 180))
+    arr = np.array(img).astype(float)
+    paper = fbm(H, W, 300, 3); speck = noise(H, W, 2)
+    arr *= (0.9 + 0.12 * paper[..., None]) * (0.97 + 0.05 * speck[..., None])
+    height = 0.1 * speck + 0.1 * (arr.mean(-1) / 255)
+    return save("wallpaper_fern", arr, height, np.full((H, W), 0.85), 1.5, "Block-printed fern wallpaper in sage and cream, for the study's walls.", real_size="0.6 m x 0.6 m")
+
+
+def parchment():
+    h = w = N
+    blot = fbm(h, w, 300, 4); fibre = noise(h, w, 3, aniso=(1, 0.3)); foxing = (fbm(h, w, 40, 3) > 0.74).astype(float)
+    albedo = ramp(0.6 * blot + 0.4 * fibre, [(0, (240, 228, 196)), (0.6, (226, 208, 168)), (1, (196, 170, 124))])
+    albedo = albedo * (1 - 0.2 * foxing[..., None]) + np.array((168, 120, 72)) * 0.2 * foxing[..., None]
+    return save("parchment", albedo, 0.3 * fibre + 0.2 * blot, np.full((h, w), 0.9), 1.5, "Old paper with foxing, for book pages, notes and the journal.", real_size="0.3 m x 0.3 m")
+
+
+def starry_ceiling():
+    """The enchanted ceiling between the rafters: deep indigo with stars and a faint nebula.
+    Use the albedo as the emissive map too."""
+    h = w = N
+    neb = fbm(h, w, 400, 5)
+    albedo = ramp(neb, [(0, (14, 16, 42)), (0.6, (26, 24, 66)), (1, (60, 44, 96))])
+    n_st = 1400
+    ys = rng.integers(0, h, n_st); xs = rng.integers(0, w, n_st)
+    mag = rng.power(4, n_st)
+    yy, xx = np.mgrid[-4:5, -4:5]
+    for y, x, m in zip(ys, xs, mag):
+        r = 0.6 + 2.2 * m ** 3
+        spot = np.exp(-(xx ** 2 + yy ** 2) / (2 * r * r)) * (120 + 135 * m)
+        tint = np.array((1.0, 0.95, 0.85)) if rng.random() < 0.6 else np.array((0.8, 0.88, 1.0))
+        ty = (y + yy) % h; tx = (x + xx) % w
+        albedo[ty, tx] = np.maximum(albedo[ty, tx], spot[..., None] * tint)
+    return save("starry_ceiling", albedo, neb * 0.1, np.full((h, w), 0.9), 0.5, "The enchanted ceiling: indigo sky, stars and a faint nebula. Use the albedo as the emissive map too.", real_size="3 m x 3 m")
+
+
 # ---------- preview ----------
 
 def preview(results):
@@ -415,7 +586,8 @@ def preview(results):
 
 def main():
     makers = [fir_floor, plaster, rug, quilt, linen, wool_knit, fur, madrone,
-              cedar_rafter, walnut, slate, cast_iron, copper]
+              cedar_rafter, walnut, slate, cast_iron, copper,
+              basalt, flagstone, oak, brass_aged, leather_tan, velvet_moss, fern_wallpaper, parchment, starry_ceiling]
     results = []
     for f in makers:
         name = f.__name__
