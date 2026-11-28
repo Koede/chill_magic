@@ -488,7 +488,7 @@ box(BED.x0 + .06, BED.x1 - .04, .32, .52, BED.z0 + .05, BED.z1 - .05, M.linen);
 box(BED.x0 + .7, BED.x1 + .01, .5, .58, BED.z0 - .01, BED.z1 + .01, M.quilt);
 box(BED.x0 + .7, BED.x1 + .02, .2, .52, BED.z0 - .03, BED.z0, M.quilt); box(BED.x0 + .7, BED.x1 + .02, .2, .52, BED.z1, BED.z1 + .03, M.quilt);
 box(BED.x0 + .62, BED.x0 + .74, .52, .6, BED.z0 + .02, BED.z1 - .02, M.linen);                 // turned-down sheet
-box(BED.x1 - .5, BED.x1 + .03, .58, .62, BED.z0 - .02, BED.z1 + .02, M.wool);                   // knitted throw
+const throwFlat = box(BED.x1 - .5, BED.x1 + .03, .58, .62, BED.z0 - .02, BED.z1 + .02, M.wool);                   // knitted throw
 const fur = box(BED.x1 - .46, BED.x1 - .05, .62, .7, BED.z0 + 1.0, BED.z1 - .1, M.furSilver);               // the silver fur
 function pillow(x, z, sx, sz, mat, ry) { const p = put(new T.SphereGeometry(.5, 20, 14), mat, x, .6, z); p.scale.set(sx, .16, sz); p.rotation.y = ry || 0; return p; }
 pillow(-2.6, .78, .52, .74, M.cream, .05); pillow(-2.6, 1.62, .52, .74, M.cream, -.04);
@@ -501,7 +501,7 @@ put(new T.CylinderGeometry(.045, .055, .2, 14), std({ color: 0xbfd6d9, roughness
 { const bk = (x, y, z, w, d, col, ry) => { const b = box(x, x + w, y, y + .035, z, z + d, std({ color: col, roughness: .8 }), { noCast: true }); b.rotation.y = ry; };          // a book or two on each bedside table
   bk(-2.9, .56, BED.z1 + .1, .15, .21, 0x4a2f2a, .1); bk(-2.89, .595, BED.z1 + .11, .13, .19, 0x2f4238, -.15); bk(-2.84, .6, BED.z0 - .38, .13, .19, 0x39304f, .25); }
 pillow(-2.88, .62, .22, .5, M.linen, 0).position.y = .78; pillow(-2.88, 1.78, .22, .5, M.linen, 0).position.y = .78; pillow(-2.9, 1.2, .2, .44, M.cream, 0).position.y = .86;      // six pillows in all
-{ const cf = put(new T.SphereGeometry(.5, 20, 12), std({ color: 0xd9cdb4, roughness: 1 }), BED.x1 - .26, .63, BED.z0 + .5); cf.scale.set(.5, .16, .86); }                             // and the cream fur, folded beside the silver one
+const furCream = put(new T.SphereGeometry(.5, 20, 12), std({ color: 0xd9cdb4, roughness: 1 }), BED.x1 - .26, .63, BED.z0 + .5); furCream.scale.set(.5, .16, .86);                             // and the cream fur, folded beside the silver one
 // wardrobe, east of the bay
 box(1.74, 2.55, 0, 1.86, HL - .58, HL - .01, M.wardrobe, { solid: true }); box(1.7, 2.58, 1.86, 1.92, HL - .62, HL, M.oak);
 for (const x of [2.1, 2.19]) put(new T.SphereGeometry(.02, 8, 6), M.brass, x, 1.0, HL - .6);
@@ -701,21 +701,72 @@ const EL = { open: 0, gx: 0, gy: 0, smile: .3, blush: 0, key: '', blink: 3, blin
 const FOLK = [], BEDCAM = { pos: [-2.68, 1.08, 1.2], yaw: -Math.PI / 2, pitch: -.62 };
 const bedMounds = new T.Group(); bedMounds.visible = false; room.add(bedMounds);
 const POSE = { Spine: [0, 1, .05], Chest: [.02, 1, .12], UpperChest: [.05, 1, .2], Neck: [.4, 1, .55], face: .7, T_Shoulder: [1, -.1, .4],
-  T_UpperArm: [-.4, -.5, .75], T_LowerArm: [-.12, .35, .9], T_Hand: [-.3, .35, .9], B_UpperArm: [0, -.6, .8], B_LowerArm: [.25, .9, .3], B_Hand: [.1, 1, .2],
-  T_UpperLeg: [-.05, -.85, .5], T_LowerLeg: [-.1, -.85, -.5], B_UpperLeg: [0, -.95, .3], B_LowerLeg: [0, -.9, -.4] };
-// The quilt, pulled up over the three of you: a surface whose height follows the bodies under it. It starts at your chest, and at their waists.
+  T_UpperArm: [-.12, -.6, .8], T_LowerArm: [.02, .45, .9], T_Hand: [-.08, .4, .9], B_UpperArm: [0, -.6, .8], B_LowerArm: [.25, .9, .3], B_Hand: [.1, 1, .2],
+  T_UpperLeg: [-.3, -.8, .5], T_LowerLeg: [-.05, -.8, -.6], B_UpperLeg: [0, -.95, .3], B_LowerLeg: [0, -.5, -.85] };
+// The quilt, pulled up over the three of you. It is laid over the real shapes under it each time the page loads: your own body (which has no
+// model, so it is described here), and the two of them as they actually lie. It hangs between you like cloth, and an arm resting on it presses it down.
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const QZ = [1.2 + .41, 1.2 - .41];
-const quiltEdge = z => { const dz = Math.abs(z - 1.2); return lerp(lerp(-2.42, -1.88, sstep(.22, .34, dz)), -2.2, sstep(.62, .8, dz)); };
-function quiltY(x, z) { const e = quiltEdge(z); if (x < e) return null; const dz = z - 1.2;
-  let y = .585 + .2 * Math.exp(-.5 * Math.pow(dz / .2, 2)) * sstep(-2.47, -2.37, x) * lerp(1, .6, sstep(-1.8, -1, x));
-  for (const zi of QZ) y += .3 * Math.exp(-.5 * Math.pow((z - zi) / .16, 2)) * sstep(-1.9, -1.74, x) * lerp(1, .45, sstep(-1.6, -.95, x));
+const QB = .585, QG = { x0: -2.66, x1: -.84, z0: .28, z1: 2.12, nx: 106, nz: 106, q: null };
+const quiltEdge = z => { const dz = Math.abs(z - 1.2); return lerp(lerp(-2.6, -1.9, sstep(.2, .36, dz)), -2.16, sstep(.6, .82, dz)); };
+function youY(x, z) { const a = Math.abs(z - 1.2); let y = 0;      // how high you lie above the mattress: chest, belly, hips, two legs, feet with the toes up
+  if (x < -1.86) { const w = lerp(.21, .17, sstep(-2.45, -2.05, x)), h = (lerp(.2, .17, sstep(-2.3, -1.95, x)) + .1 * (1 - sstep(-2.64, -2.3, x))) * (1 - .3 * sstep(-1.98, -1.86, x)); if (a < w) y = h * Math.sqrt(1 - a * a / (w * w)); }
+  if (x > -2 && x < -1.1) { const u = (x + 2) / .9, r = lerp(.085, .042, u), d = a - lerp(.09, .1, u); if (Math.abs(d) < r) y = Math.max(y, r + .035 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + Math.sqrt(r * r - d * d)); }
+  const fx = (x + 1.1) / .08, fz = (a - .14) / .08, s = 1 - fx * fx - fz * fz; if (s > 0) y = Math.max(y, .06 + .08 * Math.sqrt(s));
   return y; }
-{ const nu = 48, nv = 64, P = [], UV = [], I = [];
-  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const z = lerp(.28, 2.12, j / nv), x = lerp(quiltEdge(z), -.84, i / nu); P.push(x, quiltY(x + 1e-4, z), z); UV.push((x + 2.26) / 1.42, (z - .3) / 1.8); }
-  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, c, b, b, c, d); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
-  const m = M.quilt.clone(); m.side = T.DoubleSide; const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; bedMounds.add(q); }
+const fieldAt = (F, x, z) => { const G = QG, u = clamp((x - G.x0) / (G.x1 - G.x0), 0, 1) * G.nx, v = clamp((z - G.z0) / (G.z1 - G.z0), 0, 1) * G.nz, i = Math.min(G.nx - 1, u | 0), j = Math.min(G.nz - 1, v | 0), W = G.nx + 1, k = j * W + i, fu = u - i, fv = v - j;
+  return lerp(lerp(F[k], F[k + 1], fu), lerp(F[k + W], F[k + W + 1], fu), fv); };
+function quiltY(x, z) { return x < quiltEdge(z) ? null : QG.q ? fieldAt(QG.q, x, z) : QB + youY(x, z); }
+function drapeQuilt() { const G = QG, { x0, x1, z0, z1, nx, nz } = G, hx = (x1 - x0) / nx, hz = (z1 - z0) / nz, W = nx + 1, N = W * (nz + 1), THICK = .014;
+  const H = new Float32Array(N), C = new Float32Array(N).fill(9), cloth = new Uint8Array(N);
+  const blur = (F, n) => { const t = new Float32Array(N); for (let p = 0; p < n; p++) { t.set(F); for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const k = j * W + i;
+    F[k] = .5 * t[k] + .125 * (t[i > 0 ? k - 1 : k] + t[i < nx ? k + 1 : k] + t[j > 0 ? k - W : k] + t[j < nz ? k + W : k]); } } return F; };
+  for (let j = 0, k = 0; j <= nz; j++) for (let i = 0; i <= nx; i++, k++) { const x = x0 + i * hx, z = z0 + j * hz; H[k] = QB + youY(x, z); cloth[k] = x >= quiltEdge(z) - 1e-6 ? 1 : 0; }
+  blur(H, 5);
+  // 1. where their bodies are: every triangle of the two figures, as posed, drawn into a height map from above. Their top arms go into a second map, seen from below.
+  const v = new T.Vector3(), si = new T.Vector4(), sw = new T.Vector4();
+  const tri = (P, a, b, c, F, up) => { const ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2], bx = P[b * 3], by = P[b * 3 + 1], bz = P[b * 3 + 2], cx = P[c * 3], cy = P[c * 3 + 1], cz = P[c * 3 + 2];
+    const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / hx)), i1 = Math.min(nx, Math.ceil((Math.max(ax, bx, cx) - x0) / hx)), j0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - z0) / hz)), j1 = Math.min(nz, Math.ceil((Math.max(az, bz, cz) - z0) / hz));
+    const den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(den) < 1e-12) return;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = x0 + i * hx, pz = z0 + j * hz, w1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / den, w2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / den, w3 = 1 - w1 - w2;
+      if (w1 < -.2 || w2 < -.2 || w3 < -.2) continue; const c1 = Math.max(0, w1), c2 = Math.max(0, w2), c3 = Math.max(0, w3), y = (c1 * ay + c2 * by + c3 * cy) / (c1 + c2 + c3), k = j * W + i; if (up) { if (y > F[k]) F[k] = y; } else if (y < F[k]) F[k] = y; } };
+  for (const g of FOLK) { g.setState('lie'); const topArm = new RegExp('_' + g.top + '_(UpperArm|LowerArm|Hand|Thumb|Index|Middle|Ring|Little|LowerSleeve|TipSleeve)');
+    g.root.traverse(m => { if (!m.isSkinnedMesh || /HAIR|FACE|EYE|Face/.test(m.material.name)) return;
+      const kind = m.skeleton.bones.map(b => topArm.test(b.name) ? 2 : /Head|Neck|Hood/.test(b.name) ? 0 : 1);      // her lower arm is tucked under the quilt with the rest of her
+      const pos = m.geometry.attributes.position, SI = m.geometry.attributes.skinIndex, SW = m.geometry.attributes.skinWeight, P = new Float32Array(pos.count * 3), K = new Uint8Array(pos.count);
+      for (let n = 0; n < pos.count; n++) { si.fromBufferAttribute(SI, n); sw.fromBufferAttribute(SW, n); let best = 0; for (let c = 1; c < 4; c++) if (sw.getComponent(c) > sw.getComponent(best)) best = c;
+        K[n] = kind[si.getComponent(best)]; m.boneTransform(n, v).applyMatrix4(m.matrixWorld); P[n * 3] = v.x; P[n * 3 + 1] = v.y; P[n * 3 + 2] = v.z; 
+        if (K[n] === 1) { const i = Math.floor((v.x - x0) / hx), j = Math.floor((v.z - z0) / hz); if (i >= 0 && i < nx && j >= 0 && j < nz) for (const k of [j * W + i, j * W + i + 1, j * W + W + i, j * W + W + i + 1]) if (v.y > H[k]) H[k] = v.y; } }      // fingers are thinner than the grid
+      const ix = m.geometry.index.array; for (let t = 0; t < ix.length; t += 3) { const a = ix[t], b = ix[t + 1], c = ix[t + 2];
+        if (K[a] === 1 && K[b] === 1 && K[c] === 1) tri(P, a, b, c, H, true); else if (K[a] === 2 && K[b] === 2 && K[c] === 2) tri(P, a, b, c, C, false); } }); }
+  // 2. the cloth: it may not go below what is under it (plus its own thickness) nor above an arm lying on it. Between, each point settles to the average of
+  //    its neighbours less a little for its weight: stretched over the high places, hanging between them, down to the bed a hand's width away.
+  const raw = Float32Array.from(H), soft = blur(Float32Array.from(H), 3);      // a thick quilt rounds off what is under it
+  for (let k = 0; k < N; k++) { H[k] = Math.max(H[k] + .008, soft[k] + THICK); if (C[k] < 9) H[k] = Math.min(H[k], Math.max(QB + THICK, C[k] - .004)); }
+  const q = Float32Array.from(H), SAG = 3.3 * hx * hz;
+  for (let it = 0; it < 500; it++) { const fwd = it % 2 === 0;
+    for (let jj = 0; jj <= nz; jj++) for (let ii = 0; ii <= nx; ii++) { const i = fwd ? ii : nx - ii, j = fwd ? jj : nz - jj, k = j * W + i; if (!cloth[k]) continue; let s = 0, n = 0;
+      if (i > 0 && cloth[k - 1]) { s += q[k - 1]; n++; } if (i < nx && cloth[k + 1]) { s += q[k + 1]; n++; } if (j > 0 && cloth[k - W]) { s += q[k - W]; n++; } if (j < nz && cloth[k + W]) { s += q[k + W]; n++; }
+      if (!n) continue; let y = q[k] + 1.7 * (s / n - SAG - q[k]); if (C[k] < 9 && y > C[k] - .004) y = C[k] - .004; if (y < H[k]) y = H[k]; q[k] = y; } }
+  // a quilt is thick and does not crease sharply: round it once, still never below what it lies on
+  for (let p = 0; p < 3; p++) { const t = Float32Array.from(q); for (let j = 1; j < nz; j++) for (let i = 1; i < nx; i++) { const k = j * W + i; if (cloth[k] && cloth[k - 1] && cloth[k + 1]) q[k] = Math.max(H[k], .5 * t[k] + .125 * (t[k - 1] + t[k + 1] + t[k - W] + t[k + W])); } }
+  G.q = q; G.raw = raw;
+  // 3. cloth does not stretch: measure along the draped surface, so the patchwork keeps its size over every rise
+  const U = new Float32Array(N), V = new Float32Array(N), jc = Math.round((1.2 - z0) / hz), qs = blur(Float32Array.from(q), 8), EX = .6;
+  for (let j = 0; j <= nz; j++) for (let i = nx - 1; i >= 0; i--) { const k = j * W + i; U[k] = U[k + 1] + lerp(hx, Math.hypot(hx, qs[k] - qs[k + 1]), EX); }
+  for (let i = 0; i <= nx; i++) { for (let j = jc + 1; j <= nz; j++) { const k = j * W + i; V[k] = V[k - W] + lerp(hz, Math.hypot(hz, qs[k] - qs[k - W]), EX); } for (let j = jc - 1; j >= 0; j--) { const k = j * W + i; V[k] = V[k + W] - lerp(hz, Math.hypot(hz, qs[k] - qs[k + W]), EX); } }
+  blur(U, 4); blur(V, 4);
+  const sheet = (xa, xb, lift, mat, nu, nv, hemmed) => { const Pn = [], UV = [], I = [];
+    for (let j = 0; j <= nv; j++) { const z = lerp(z0, z1, j / nv), e = xa === null ? quiltEdge(z) : xa;
+      for (let i = 0; i <= nu; i++) { let x = lerp(e, xb, Math.max(0, i - 1) / (nu - 1)), y;
+        if (i === 0) { x = e - .006; y = lift ? fieldAt(q, x, z) + .002 : Math.max(QB, fieldAt(raw, x, z)) + .002; }       // the hem turns under, down onto whatever it lies across
+        else y = fieldAt(q, x, z) + lift + (hemmed ? .007 * (1 - sstep(0, .05, x - e)) : 0);
+        Pn.push(x, y, z); UV.push(1 - fieldAt(U, x, z) / 1.42, .5 + fieldAt(V, x, z) / 1.8); } }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(Pn, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+    const m = mat.clone(); m.side = T.DoubleSide; const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; bedMounds.add(o); return o; };
+  while (bedMounds.children.length) bedMounds.remove(bedMounds.children[0]);
+  sheet(null, x1, 0, M.quilt, 100, 110, true); sheet(-1.36, x1 + .01, .012, M.wool, 30, 110, true);      // the quilt, and the knitted throw over your feet
+}
 // Elenwe's own touches, fixed to the bone of her head: long elf ears, and a slim braid in front of each.
 function elfEarsAndBraids(bone) { const H = { parent: bone.J_Bip_C_Head }, skin = std({ color: 0xf6dfd2, roughness: .7, emissive: 0x3a1a12, emissiveIntensity: .2 }), hair = std({ color: 0xe6cc8e, roughness: .5 });
   for (const s of [-1, 1]) {
@@ -770,17 +821,17 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
     aim(pose, d => new T.Vector3(-d[1], d[0], f * d[2])); curl(side => side === top ? .22 : .5);
     { head.getWorldPosition(A); const fwd = new T.Vector3(0, 0, -1).applyQuaternion(head.getWorldQuaternion(bw.clone()));      // her face turns most of the way up toward yours
       turn(head, fwd, fwd.clone().lerp(new T.Vector3(...BEDCAM.pos).sub(A).normalize(), pose.face).normalize()); }
-    // Her hair is modelled hanging down a standing figure. Lay it down: bend each strand, joint by joint, toward the bed,
-    // stopping at the bedclothes and going round her head and neck.
-    { const C = head.localToWorld(new T.Vector3(0, .085, -.01)), N = head.getWorldPosition(new T.Vector3()), d = new T.Vector3(), tg = new T.Vector3(), k = .3;
-      const floor = p => { const qy = quiltY(p.x, p.z); return qy === null ? (p.x < -2.34 && Math.abs(p.z - 1.2) > .1 ? .665 : .6) : qy + .012; };
-      const walk = (b, depth) => { const c = b.children.find(x => x.isBone);
-        if (c && /^HairJoint/.test(b.name)) { b.getWorldPosition(A); c.getWorldPosition(Bv); const len = A.distanceTo(Bv); d.copy(Bv).sub(A).normalize();
-          tg.copy(d).multiplyScalar(1 - k); tg.y -= k * (depth ? 1 : .5); tg.normalize(); Bv.copy(A).addScaledVector(tg, len); const fl = floor(Bv); if (Bv.y < fl) Bv.y = fl;
-          for (const [P_, r] of [[C, .1], [N, .06]]) { const off = Bv.clone().sub(P_); if (off.length() < r) Bv.copy(P_).addScaledVector(off.normalize(), r); }
-          turn(b, d, tg.copy(Bv).sub(A).normalize()); }
-        for (const ch of b.children) if (ch.isBone) walk(ch, /^HairJoint/.test(b.name) ? depth + 1 : 0); };
-      walk(head, 0); }
+    // her feet lie on their sides, as feet do: each shin turns about its own length until the foot is flat to the bed
+    for (const side of 'LR') { const sh = bone['J_Bip_' + side + '_LowerLeg'], ft = bone['J_Bip_' + side + '_Foot']; sh.getWorldPosition(A); ft.getWorldPosition(Bv); const ax = Bv.clone().sub(A).normalize();
+      const lat = new T.Vector3(1, 0, 0).applyQuaternion(ft.getWorldQuaternion(bw)), up = new T.Vector3(0, 1, 0); lat.addScaledVector(ax, -lat.dot(ax)).normalize(); up.addScaledVector(ax, -up.dot(ax));
+      if (up.length() > .2) turn(sh, lat, up.normalize().multiplyScalar(lat.dot(up) < 0 ? -1 : 1)); }
+    // a skirt is modelled standing out round a standing figure: lying down, gather each panel in close along her thigh
+    { const P0 = new T.Vector3(), P1 = new T.Vector3(), seg = new T.Vector3(), d = new T.Vector3(), R = .095;
+      const walk = (b, side) => { const c = b.children.find(x => x.isBone); if (!c) return; bone['J_Bip_' + side + '_UpperLeg'].getWorldPosition(P0); bone['J_Bip_' + side + '_LowerLeg'].getWorldPosition(P1);
+        b.getWorldPosition(A); c.getWorldPosition(Bv); const len = A.distanceTo(Bv); d.copy(Bv).sub(A).normalize(); seg.copy(P1).sub(P0); const sl = seg.length(); seg.normalize();
+        Bv.copy(A).addScaledVector(seg, len); const on = P0.clone().addScaledVector(seg, clamp(Bv.clone().sub(P0).dot(seg), 0, sl * 1.2)), off = Bv.clone().sub(on); if (off.length() > R) Bv.copy(on).addScaledVector(off.normalize(), R);
+        turn(b, d, Bv.sub(A).normalize()); walk(c, side); };
+      for (const k in bone) { const m = /^J_Sec_([LR])_Skirt/.exec(k); if (m && !/^J_Sec_[LR]_Skirt/.test(bone[k].parent.name)) walk(bone[k], m[1]); } }
     states.lie = keep();
 
     // --- kneeling on the quilt, sitting back on her heels, facing the room. Her hair hangs as it was modelled.
@@ -814,14 +865,26 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
       if (up && pat) { const tau = (t + 1) % 3.4, lift = tau < 1.35 ? .2 * Math.max(0, Math.sin(tau * Math.PI * 2 / .45)) : 0;      // pat, pat, pat, then wait
         patB.quaternion.copy(pat.pwInv).multiply(q.setFromAxisAngle(Fw, lift)).multiply(pat.baseW); }
       set('Fcl_EYE_Close', clamp(1 - me.open, 0, 1)); set('Fcl_MTH_Fun', clamp(me.smile * .85, 0, 1)); set('Fcl_EYE_Joy', me.open * clamp(me.smile - .6, 0, 1) * .5); set('Fcl_BRW_Joy', me.smile * .4); };
-    me.setState(S.mode === 'bed' ? 'lie' : 'kneel'); me.update(0, 0); FOLK.push(me); return me;
+    // Her hair is modelled hanging down a standing figure. Lay it down: bend each strand, joint by joint, toward the bed,
+    // stopping at the bedclothes and going round her head and neck.
+    me.layHair = () => { me.setState('lie'); const C = head.localToWorld(new T.Vector3(0, .085, -.01)), N = head.getWorldPosition(new T.Vector3()), d = new T.Vector3(), tg = new T.Vector3(), k = .3;
+      const floor = p => { const qy = quiltY(p.x, p.z); return qy === null ? (p.x < -2.34 && Math.abs(p.z - 1.2) > .1 ? .665 : .6) : qy + .008; };
+      const walk = (b, depth) => { const c = b.children.find(x => x.isBone);
+        if (c && /^HairJoint/.test(b.name)) { b.getWorldPosition(A); c.getWorldPosition(Bv); const len = A.distanceTo(Bv); d.copy(Bv).sub(A).normalize();
+          tg.copy(d).multiplyScalar(1 - k); tg.y -= k * (depth ? 1 : .5); tg.normalize(); Bv.copy(A).addScaledVector(tg, len); const fl = floor(Bv); if (Bv.y < fl) Bv.y = fl;
+          for (const [P_, r] of [[C, .1], [N, .06]]) { const off = Bv.clone().sub(P_); if (off.length() < r) Bv.copy(P_).addScaledVector(off.normalize(), r); }
+          turn(b, d, tg.copy(Bv).sub(A).normalize()); }
+        for (const ch of b.children) if (ch.isBone) walk(ch, /^HairJoint/.test(b.name) ? depth + 1 : 0); };
+      walk(head, 0); states.lie = keep(); };
+    me.top = top; me.setState(S.mode === 'bed' ? 'lie' : 'kneel'); me.update(0, 0); FOLK.push(me); return me;
   });
 }
 if (window.BEDFOLK && T.GLTFLoader) {
   Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: {}, extras: elfEarsAndBraids, kneelAt: [-1.95, 1.66], kneelYaw: .25, pat: 'L',
                  kneel: { Spine: [.24, 1, .08], Chest: [.1, 1, .04], UpperChest: [-.06, 1, 0], Neck: [-.16, 1, .05], L_UpperArm: [.3, -1, .1], L_LowerArm: [.26, -1, .14], L_Hand: [1, -.2, .25] } }),
-               bedfellow({ name: 'juniper', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.4, -.75, .6], T_LowerArm: [-.15, .1, 1], T_Hand: [-.3, .1, 1] }, kneelAt: [-1.95, .74], kneelYaw: .1 })])
-    .then(() => { if (S.mode === 'bed') { elenwe.visible = false; bedMounds.visible = true; pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; } })
+               bedfellow({ name: 'juniper', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.1, -.85, .55], T_LowerArm: [.05, 0, 1], T_Hand: [-.1, .05, 1] }, kneelAt: [-1.95, .74], kneelYaw: .1 })])
+    .then(() => { drapeQuilt(); for (const g of FOLK) { g.layHair(); g.setState(S.mode === 'bed' ? 'lie' : 'kneel'); }
+      if (S.mode === 'bed') { throwFlat.visible = furCream.visible = false; elenwe.visible = false; bedMounds.visible = true; pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; } })
     .catch(e => { FOLK.length = 0; console.warn('The model files did not load; using the hand-made Elenwe.', e); });
 }
 
@@ -942,7 +1005,7 @@ function settle(mode) {
     else if (mode === 'bed' && FOLK.length) { pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; }
     else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; EL.reset(); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; }
-    elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.setState(mode === 'bed' ? 'lie' : 'kneel'); fur.visible = mode !== 'bed';
+    elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.setState(mode === 'bed' ? 'lie' : 'kneel'); fur.visible = mode !== 'bed'; throwFlat.visible = furCream.visible = !bedMounds.visible;
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
 }
@@ -1064,7 +1127,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 // test hooks for screenshots
-window.__room = { S, EL, FOLK, bedMounds, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, setTod, renderer, candles, interact };
+window.__room = { S, EL, FOLK, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, setTod, renderer, candles, interact };
 frame();
 })();
 </script>
