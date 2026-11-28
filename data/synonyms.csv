@@ -1,0 +1,81 @@
+---,entity,words,category
+E000,coffee,coffee|cuppa joe|joe|espresso|brew,drink
+E001,tea,tea|cuppa|cup of tea|pot of tea|brew,drink
+E002,cocoa,cocoa|hot chocolate|chocolate|drinking chocolate,drink
+E003,cider,cider|spiced cider|mulled cider,drink
+E004,water,water|glass of water,drink
+E005,wine,wine|moonwine|a glass|red|white,drink
+E006,cloudmint_tea,cloudmint|mint tea|cloudmint tea,drink
+E007,moonbell_tea,moonbell|sleep tea|sleepy tea,drink
+E008,pipe,pipe|my pipe|smoking pipe|wren pipe,item
+E009,lighter,lighter|light|flint,item
+E010,matches,matches|matchbox|a match,item
+E011,lavender_moss,lavender|lavender moss|purple blend|moth blend,pipe_blend
+E012,sage_ember,sage|sage and ember|ember blend|gold blend,pipe_blend
+E013,cloudmint_blend,cloudmint blend|cloud blend|mint blend,pipe_blend
+E014,firefly_blend,firefly|firefly blend|sparkly blend,pipe_blend
+E015,fogbloom_blend,fogbloom|fog blend|silver blend,pipe_blend
+E016,duskrose_blend,duskrose|rose blend|heart blend,pipe_blend
+E017,starthistle_blend,starthistle|star blend|blue blend,pipe_blend
+E018,seafoam_blend,seafoam|sea blend|teal blend,pipe_blend
+E019,candle,candle|candles|a light|taper,item
+E020,rose_candle,rose candle|pink candle,candle
+E021,cedar_candle,cedar candle,candle
+E022,blue_candle,blue candle|moonwax|moonwax candle,candle
+E023,lavender_candle,lavender candle|purple candle,candle
+E024,blanket,blanket|throw|cover|covers,item
+E025,quilt,quilt|patchwork|patchwork quilt,item
+E026,fur_blanket,fur|fur blanket|silver fur|the fur,item
+E027,pillow,pillow|cushion|pillows|cushions,item
+E028,fire,fire|fireplace|hearth|logs,thing
+E029,book,book|a book|something to read|novel,item
+E030,journal,journal|my journal|diary,item
+E031,tarot_deck,tarot|deck|cards,item
+E032,chess_set,chess|chessboard|chess set,item
+E033,gramophone,gramophone|record player|record|music,thing
+E034,food,food|snack|something to eat|biscuit|scone|bread|soup,food
+E035,biscuits,biscuits|cookies|oat biscuits,food
+E036,scones,scones|scone,food
+E037,soup,soup|chowder|stew,food
+E038,pie,pie|cobbler|tart,food
+E039,library,library|the books|atrium,place
+E040,study,study|my study|office,place
+E041,bedroom,bedroom|my room|bed|my bed,place
+E042,elenwe_room,your room|elenwe's room|your bedroom,place
+E043,kitchen,kitchen|pantry,place
+E044,dining_hall,dining hall|dining room|great hall,place
+E045,alcove,alcove|dining alcove,place
+E046,entrance_hall,entrance|entrance hall|front door|hall,place
+E047,herbology_class,herbology|alchemy classroom|herbology classroom,place
+E048,charms_class,charms|divination|charms classroom,place
+E049,baths,baths|bath|pool|pools,place
+E050,headmaster_office,headmaster's office|headmasters office,place
+E051,wine_cellar,cellar|wine cellar,place
+E052,archive,archive|dungeon|dungeon archive,place
+E053,potion_lab,potion lab|lab|potions|cauldron,place
+E054,greenhouse,greenhouse|glass tower,place
+E055,observatory,observatory|telescope|star tower|dome,place
+E056,lantern_nook,lantern nook|nook,place
+E057,attic,attic|loft|attic loft,place
+E058,catacomb,catacomb|catacombs|chamber,place
+E059,rain_room,rain room|the rain door,place
+E060,courtyard,courtyard|fountain|cloister,place
+E061,garden,garden|gardens|gazebo|pond,place
+E062,beach,beach|shore|tide pools|cliff path,place
+E063,forest,forest|woods|trees,place
+E064,headmaster,headmaster|aldous|fenwright|old man,person
+E065,hesketh,hesketh|mother hesketh|cook,person
+E066,tobiah,tobiah|gardener|reed,person
+E067,wynn,wynn|ghost,person
+E068,ithil,ithil|sister|your sister,person
+E069,pip,pip|cat|kitty,creature
+E070,bartleby,bartleby|owl,creature
+E071,gerald,gerald|pitcher plant,creature
+E072,sea_pinks,sea pinks|sea-pinks|sea pink|pink flowers,gift
+E073,duskrose,duskrose|duskroses|violet rose,gift
+E074,sea_glass,sea glass|seaglass,gift
+E075,ribbon,ribbon|hair ribbon,gift
+E076,poem,poem|poetry|a poem,gift
+E077,romance_novel,romance|romance novel|love story,gift
+E078,moth_orchid,moth orchid|orchid,gift
+E079,shell,shell|seashell,gift

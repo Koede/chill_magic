@@ -1,0 +1,73 @@
+---,intent,triggers,negative_triggers,min_score,needs_entity,notes
+I000,summon,elenwe:5|elen:4|come here:4|are you there:3|where are you:3|need you:3|hello?:2,,4,no,Calls her to you
+I001,greeting,hello:3|hi:3|hey:3|good morning:4|morning:2|good evening:4|evening:2|good afternoon:4,,3,no,
+I002,farewell,goodnight:4|good night:4|bye:4|goodbye:4|see you:3|that's all:4|thats all:4|you can go:4|off you go:4,,3,no,
+I003,thanks,thank you:4|thanks:4|cheers:3|ta:2|grateful:3|appreciate:3|hannon le:5,no thanks:-5,3,no,
+I004,fetch_item,bring:3|get:2|fetch:4|grab:3|could you get:4|i want:2|i need:2|can i have:3|pass me:3|hand me:3,,3,yes,Needs an item entity
+I005,make_drink,make:3|brew:4|pour:3|cup of:3|put the kettle on:5|kettle:2,,3,yes,Needs a drink entity
+I006,light_thing,light:4|kindle:4|start the fire:5|candle:2|fire:2|luma:3|warm it up:3,blow out:-5|put out:-5,3,no,
+I007,extinguish,blow out:5|put out:5|snuff:5|douse:4|dark:1,,4,no,
+I008,tidy,tidy:4|clean:3|put away:4|mess:3|clear up:4,,3,no,
+I009,play_music,music:3|record:4|gramophone:5|play something:4|put on:2|song:3,stop the music:-5,3,no,
+I010,stop_music,stop the music:5|turn it off:4|quiet please:3|silence:3,,4,no,
+I011,sit_together,sit with me:5|sit down:3|join me:4|come sit:5|sit here:4|sit beside:5|keep me company:4,,4,no,
+I012,share_blanket,blanket:3|under the covers:5|get under:4|share the blanket:5|cold:2|quilt:3|snuggle:4|cuddle:4,,3,no,
+I013,nap_together,nap:4|sleep:3|lie down:4|rest:3|tired:2|sleepy:2|doze:4|lay down:4|lie with me:5,not tired:-5|wake:-3,3,no,
+I014,wake_up,wake up:5|you awake:4|are you asleep:4|rise:2,,4,no,
+I015,bedtime,bedtime:5|going to bed:5|tuck me in:5|time for bed:5,,4,no,
+I016,chat_open,talk:3|chat:4|tell me something:4|let's talk:4|how was your day:5|what are you thinking:5,,3,no,
+I017,ask_how_she_is,how are you:5|you alright:4|are you okay:4|how do you feel:5|feeling:2,,4,no,
+I018,ask_about_her,about you:4|tell me about yourself:5|your past:4|where are you from:5|how old:4|your family:4|your home:3,,3,no,
+I019,ask_sister,sister:5|ithil:5|sibling:4,,4,no,
+I020,ask_favorite,favorite:4|favourite:4|do you like:3|what do you love:4,,3,no,
+I021,ask_about_place,tell me about:3|what is:2|where is:3|history of:4|what's in:3,,3,yes,Needs a place entity
+I022,ask_about_resident,headmaster:4|aldous:4|hesketh:4|cook:3|tobiah:4|gardener:3|wynn:4|ghost:3,,4,no,
+I023,ask_about_castle,castle:3|wrenhaven:5|school:3|academy:4|founders:4|history:3,,3,no,
+I024,compliment,beautiful:4|pretty:4|cute:4|lovely:3|gorgeous:4|your hair:3|your eyes:3|you look:3|adorable:4,,3,no,
+I025,affection,love you:5|miss you:5|missed you:5|adore you:5|care about you:4|glad you're here:4|you mean a lot:5,,4,no,Stage gated responses
+I026,hold_hand,hold my hand:5|hold hands:5|take my hand:5|your hand:3,,4,no,
+I027,hug,hug:5|hold me:4|embrace:4|come here you:3,,4,no,
+I028,tuck_hair,tuck your hair:5|your bangs:3|brush your hair:4,,4,no,
+I029,face_to_face,look at me:4|stay like this:5|face me:4|eyes:2,,4,no,Stage 4 in bed
+I030,tease_her,silly:3|dork:4|goof:4|you're funny:3|clumsy:4|nerd:3,,3,no,
+I031,flirt,flirt:4|wink:4|kiss:3|blush:4|charming:3|you're making me blush:5,,3,no,Kept non-explicit
+I032,apologize,sorry:5|apologize:5|my fault:4|forgive me:5,,4,no,
+I033,read_aloud,read to me:5|read aloud:5|read me:4|story:3|read something:4,,4,no,
+I034,ask_book_rec,recommend:4|good book:4|what should i read:5|book suggestion:5,,4,no,
+I035,tarot,tarot:5|cards:2|fortune:4|reading:3|read my cards:5|future:2,,4,no,
+I036,play_chess,chess:5|play a game:3|board game:4,,4,no,
+I037,play_cards,cards:3|card game:5|play cards:5|deal:3,tarot:-5,4,no,
+I038,walk,walk:4|go outside:4|stroll:4|garden:2|beach:3|let's go out:5,,3,no,
+I039,smoke_together,smoke:4|pipe:2|your turn:3|want some:3|have a puff:5|try it:2,,3,no,
+I040,smoke_shape,make a shape:5|figura:5|shape the smoke:5,,4,no,
+I041,bake_together,bake:5|baking:5|cook with me:5|make bread:5|cookies:3|biscuits:3,,4,no,
+I042,eat_together,eat with me:5|dinner:3|supper:3|breakfast:3|lunch:3|hungry:3|meal:3|food:2,,3,no,
+I043,practice_spells,practice:3|teach me:4|spell:3|magic:2|lesson:3|show me how:4,,3,no,
+I044,cast_spell,luma:4|calor:4|veni:4|aperi:4|sarcire:4|florere:4|nix:4|rosea:4|figura:4|renovare:4|lux:4|pluvia:4,,4,no,Spell words also run the spell system
+I045,mischief,prank:5|mischief:5|trick:4|snow on me:5|pink:2|surprise me:4,,4,no,
+I046,gift_give,for you:5|i got you:5|present:4|gift:4|here you go:3,,4,no,Fires with a held item
+I047,weather_talk,rain:3|raining:4|snow:4|fog:3|storm:4|thunder:4|weather:4|sunny:3|wind:3,,3,no,
+I048,time_talk,what time:5|late:2|early:2|morning:1|night:1,,4,no,
+I049,season_talk,spring:3|summer:3|autumn:3|fall:2|winter:3|season:4|solstice:4,,3,no,
+I050,ask_secret,secret:4|hidden:4|show me something:5|mystery:3|passage:4,,4,no,Gives hints
+I051,ask_help,help:3|what can i do:5|what can you do:5|i'm lost:4|bored:4,,3,no,In-world hints
+I052,preference_state,i love:3|i like:3|i prefer:4|my favorite:4|i hate:3|i don't like:3,,3,yes,Writes a memory fact
+I053,promise,i promise:5|i'll show you:4|later tonight:3|tomorrow:2,,4,no,Writes a promise fact
+I054,feeling_sad,sad:4|lonely:4|down:3|upset:4|bad day:5|tired of:3|stressed:4|anxious:4,,3,no,Comfort lines
+I055,feeling_happy,happy:4|good day:4|great:3|wonderful:3|excited:4,,3,no,
+I056,pet_pip,pip:5|cat:4|kitty:4,,4,no,
+I057,ask_name_call,call me:5|my name is:5|don't call me:4,,4,yes,Changes address
+I058,insult,stupid:4|shut up:5|annoying:4|hate you:5|useless:4,,4,no,Hurt but gentle; sets withdrawn flag
+I059,explicit_push,,,99,no,Matched by a separate word list kept out of this file; she deflects in character
+I060,yes,yes:4|yeah:4|sure:3|okay:3|ok:3|please:2|of course:4|alright:3,,3,no,Answers her questions
+I061,no,no:4|nope:4|not now:4|maybe later:4|no thanks:5,,3,no,Answers her questions
+I062,sys_opening,,,99,no,"System: scripted opening scene, lines play in weight order"
+I063,sys_checkin,,,99,no,System: she visits on her own every 20-40 min
+I064,sys_note,,,99,no,System: handwritten notes she leaves
+I065,sys_wake,,,99,no,System: after sleep or nap
+I066,sys_idle,,,99,no,System: idle remarks when near the player
+I067,sys_mood,,,99,no,System: mood changes
+I068,sys_milestone,,,99,no,System: relationship milestones
+I069,sys_tidy,,,99,no,System: tidying
+I070,sys_restore,,,99,no,System: reactions to restored rooms
+I071,smalltalk,,,0,no,Fallback when nothing else scores

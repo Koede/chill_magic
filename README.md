@@ -1,0 +1,63 @@
+# Chill Magic: The Arcane Library
+
+A cozy, first-person, photoreal game about living in **Wrenhaven Academy**, a small, half-forgotten school of magic on the rainy Pacific Northwest coast. You light candles, brew tea, read real books, smoke a pipe that breathes colored shapes, discover the castle's secrets, and slowly fall into a gentle, non-explicit romance with **Elenwë**, the castle's elf maid.
+
+No combat, no fail states, no quest log. Just rain, warmth, discovery and company.
+
+![Wrenhaven by level](docs/images/castle_map.png)
+
+## Start here
+
+| Document | What it is |
+| --- | --- |
+| [docs/design_bible.md](docs/design_bible.md) | The full design bible: world, all 20 rooms, Elenwë, systems, rain, discoveries, art, audio, tech, state machines, assets, roadmap and the dialogue spec. **The source of truth.** |
+| [assets/SOURCING.md](assets/SOURCING.md) | Where to get every 3D, texture and audio asset free or cheap, with links and licenses |
+| [docs/fable_prompt.md](docs/fable_prompt.md) | The original handoff prompt (partly superseded by the bible) |
+
+**Engine:** Unreal Engine 5 (Blueprints), PC. **First target:** the "Rainy Evening" MVP: bedroom, study, a library corner, Elenwë, and rain on the roof. See section 18 of the bible.
+
+## What's in this repo
+
+| Path | Contents |
+| --- | --- |
+| `data/lines.csv` | Elenwë's line library: 684 tagged lines and fragments across 72 intents, including the opening scene, check-ins, notes, idle remarks and the pipe-cough bit |
+| `data/intents.csv` | 72 intents with weighted trigger words (what the player's typing means) |
+| `data/synonyms.csv` | 80 entities (drinks, blends, rooms, people, gifts) with the words players might use |
+| `data/tarot.csv` | The full 78-card Wrenhaven tarot, with images, meanings and Elenwë's reading lines |
+| `data/books.csv` | Catalogue of all 40 readable books |
+| `books/` | The 5 MVP books written in full, with pages split by `--- page N ---` |
+| `assets/ui/` | Parchment text box, journal page, note paper, speech bubble (original, procedurally generated) |
+| `assets/runes/` | 17 spell and restoration runes, plus the wren sigil (SVG and PNG) |
+| `assets/tarot/` | Tarot card frame and 4 suit icons |
+| `scripts/` | Python that generates every CSV and asset: edit, then re-run |
+
+## Importing the CSVs into Unreal
+
+1. Create a **Structure** for each table whose fields match the CSV columns (for `lines.csv`: intent, entity, part, outcome, stage_min, stage_max, mood, weather, time, season, room, requires, sets, text, vocal_cue, anim, action, weight).
+2. Drag the CSV into the Content Browser and choose **DataTable** with that structure.
+3. The first column (`---`) is the row name. It's already a unique ID.
+4. To update: edit the script, re-run it, then **Reimport** the DataTable.
+
+## Tag conventions in lines.csv
+
+- **`any`** matches anything. Lines with more specific tags win (bible, section 19).
+- **`part`**: `full` lines stand alone. `opener` and `flourish` fragments are combined around replies for variety.
+- **`requires`**: memory facts needed; `not:` means the fact must be absent (for example `not:pipe_tried`).
+- **`sets`**: facts the line writes into memory.
+- **`action`**: what the game does, as `verb:target` (for example `fetch:coffee`, `nap:together_bed`). `{entity}` and `{drink_pref}` are filled at runtime.
+- **Slots in text**: `{pet_name}`, `{player_name}`, `{drink_pref}`, `{blend}`.
+- **Bracketed cues** like `[giggle]` are stage directions: strip them from displayed text and play the matching `vocal_cue` sound.
+- **`sys_` intents** are never matched from typing. The game triggers them (opening scene, check-ins, notes, wake-ups, idle remarks, moods, milestones, tidying, restorations).
+
+## Regenerating
+
+```bash
+python3 scripts/gen_intents.py      # intents.csv, synonyms.csv
+python3 scripts/build_lines.py      # lines.csv (from scripts/lines_p*.py)
+python3 scripts/gen_tarot.py        # tarot.csv
+python3 scripts/gen_books.py        # books.csv
+python3 scripts/make_ui_textures.py # assets/ui (needs Pillow, NumPy)
+python3 scripts/make_runes.py       # assets/runes, assets/tarot (needs rsvg-convert)
+```
+
+To add dialogue, add `L(...)` calls to a `scripts/lines_p*.py` file and run `build_lines.py`. Section 19 of the bible has coverage targets (about 5,000 lines at full release).

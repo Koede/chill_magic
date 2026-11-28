@@ -1,0 +1,685 @@
+---,line_id,intent,entity,part,outcome,stage_min,stage_max,mood,weather,time,season,room,requires,sets,text,vocal_cue,anim,action,weight
+SUMMON_ANY_FULL_001,SUMMON_ANY_FULL_001,summon,,full,neutral,1,2,any,any,any,any,any,,,You called? I came as quick as the stairs would let me.,[soft footsteps],arrive_breathless,,1
+SUMMON_ANY_FULL_002,SUMMON_ANY_FULL_002,summon,,full,neutral,1,2,any,any,any,any,any,,,Here I am. What may I do for you?,[mm?],curtsy_small,,1
+SUMMON_ANY_FULL_003,SUMMON_ANY_FULL_003,summon,,full,neutral,1,2,any,any,any,any,any,,,You rang? I was only dusting. The dust will wait.,[soft hum],,,1
+SUMMON_ANY_FULL_004,SUMMON_ANY_FULL_004,summon,,full,neutral,1,3,any,any,any,any,any,,,Forgive the delay. Pip was lying across the stairs again.,[small giggle],,,1
+SUMMON_ANY_FULL_005,SUMMON_ANY_FULL_005,summon,,full,neutral,1,2,any,any,any,any,any,,,I heard you from the gallery. Is all well?,[mm?],,,1
+SUMMON_ANY_FULL_006,SUMMON_ANY_FULL_006,summon,,full,neutral,2,4,any,any,any,any,any,,,At your service. Mostly. What is it?,[small giggle],,,1
+SUMMON_ANY_FULL_007,SUMMON_ANY_FULL_007,summon,,full,neutral,2,4,any,any,any,any,any,,,There you are. I looked in three rooms before this one.,,,,1
+SUMMON_ANY_FULL_008,SUMMON_ANY_FULL_008,summon,,full,neutral,3,4,any,any,any,any,any,,,"You called, {pet_name}? I was hoping you would.",[soft hum],,,1
+SUMMON_ANY_FULL_009,SUMMON_ANY_FULL_009,summon,,full,neutral,3,4,any,any,any,any,any,,,"Mm? Oh, it's you. Good. I was missing you a little.",[mm?],smile_soft,,1
+SUMMON_ANY_FULL_010,SUMMON_ANY_FULL_010,summon,,full,neutral,3,4,any,any,any,any,any,,,"I came the moment I heard. What do you need, {pet_name}?",,,,1
+SUMMON_ANY_FULL_011,SUMMON_ANY_FULL_011,summon,,full,neutral,4,4,any,any,any,any,any,,,"I am here, {pet_name}. I'm always near.",[soft whisper],,,1
+SUMMON_ANY_FULL_012,SUMMON_ANY_FULL_012,summon,,full,neutral,4,4,any,any,any,any,any,,,"Meleth. You called? Come, tell me what you need.",[soft hum],,,1
+SUMMON_ANY_FULL_013,SUMMON_ANY_FULL_013,summon,,full,neutral,1,4,sleepy,rain,any,any,any,,,[yawn] Forgive me. The rain made me sleepy. What shall it be?,[yawn],,,1
+SUMMON_ANY_FULL_014,SUMMON_ANY_FULL_014,summon,,full,neutral,1,4,any,storm,any,any,any,,,"Coming, coming. Goodness, it's coming down out there.",[soft footsteps],,,1
+SUMMON_ANY_FULL_015,SUMMON_ANY_FULL_015,summon,,full,neutral,1,4,giddy,any,any,any,any,,,You've caught me in a good mood. Ask for anything.,[giggle],,,1
+SUMMON_ANY_FULL_016,SUMMON_ANY_FULL_016,summon,,full,neutral,2,4,pouty,any,any,any,any,,,"[hmph] Oh, so now you call. Very well. What is it?",[hmph],,,1
+SUMMON_ANY_FULL_017,SUMMON_ANY_FULL_017,summon,,full,neutral,1,4,worried,any,any,any,any,,,Is something wrong? You called rather suddenly.,,,,1
+SUMMON_ANY_FULL_018,SUMMON_ANY_FULL_018,summon,,full,neutral,1,4,any,any,any,any,any,used_charm,,Ah. You rubbed the charm. I felt it ring like a little bell.,[soft chime],,,1
+SUMMON_ANY_FULL_019,SUMMON_ANY_FULL_019,summon,,full,neutral,1,4,any,any,night,any,any,,,It's very late. Can't you sleep? I'll sit up with you.,,,,1
+SUMMON_ANY_FULL_020,SUMMON_ANY_FULL_020,summon,,full,neutral,1,4,any,any,dawn,any,any,,,"Good morning, early bird. The kettle's only just boiled.",,,,1
+SUMMON_ANY_FULL_021,SUMMON_ANY_FULL_021,summon,,full,neutral,1,4,any,any,any,any,archive,,,"Up the archive stairs, are we? Hold the lantern steady.",,,,1
+SUMMON_ANY_FULL_022,SUMMON_ANY_FULL_022,summon,,full,neutral,1,4,any,any,any,any,study,,,The study again. I knew I'd find you by the fire.,,,,1
+SUMMON_ANY_FULL_023,SUMMON_ANY_FULL_023,summon,,full,neutral,2,4,any,any,any,any,attic,,,Even in the attic you find me. I'm flattered.,[small giggle],,,1
+GREETING_ANY_FULL_001,GREETING_ANY_FULL_001,greeting,,full,neutral,1,4,any,any,morning,any,any,,,"Good morning. I've brought your tea. Mind, it's hot.",[gentle hum],,,1
+GREETING_ANY_FULL_002,GREETING_ANY_FULL_002,greeting,,full,neutral,1,4,any,fog,morning,any,any,,,Good morning. Did you sleep well? The fog is thick as porridge today.,,,,1
+GREETING_ANY_FULL_003,GREETING_ANY_FULL_003,greeting,,full,neutral,1,4,any,snow,morning,any,any,,,Good morning! Have you looked outside? It snowed in the night!,[gasp],,,1
+GREETING_ANY_FULL_004,GREETING_ANY_FULL_004,greeting,,full,neutral,1,4,any,clear,morning,any,any,,,Morning. The sun came out for once. Let's not waste it.,,,,1
+GREETING_ANY_FULL_005,GREETING_ANY_FULL_005,greeting,,full,neutral,1,4,any,any,afternoon,any,any,,,Good afternoon. Have you eaten? Do not lie to me.,,,,1
+GREETING_ANY_FULL_006,GREETING_ANY_FULL_006,greeting,,full,neutral,1,4,any,any,dusk,any,any,,,Good evening. The lanterns are lit and the kettle's on.,,,,1
+GREETING_ANY_FULL_007,GREETING_ANY_FULL_007,greeting,,full,neutral,1,4,any,storm,night,any,any,,,Good evening. Shall I draw the curtains against the storm?,,,,1
+GREETING_ANY_FULL_008,GREETING_ANY_FULL_008,greeting,,full,neutral,1,2,any,any,any,any,any,,,Hello to you too. You look well today.,,,,1
+GREETING_ANY_FULL_009,GREETING_ANY_FULL_009,greeting,,full,neutral,2,4,any,any,any,any,any,,,"Hello, hello. What mischief are we about?",[giggle],,,1
+GREETING_ANY_FULL_010,GREETING_ANY_FULL_010,greeting,,full,neutral,3,4,any,any,any,any,any,,,"Hello, {pet_name}.",[soft hum],,,1
+GREETING_ANY_FULL_011,GREETING_ANY_FULL_011,greeting,,full,neutral,4,4,any,any,any,any,any,,,Hello yourself. Come here and say it properly.,[small giggle],,,1
+GREETING_ANY_FULL_012,GREETING_ANY_FULL_012,greeting,,full,neutral,1,4,any,any,any,any,any,,,"Oh, hello. You startled me. I was miles away.",[eep],,,1
+GREETING_ANY_FULL_013,GREETING_ANY_FULL_013,greeting,,full,neutral,3,4,any,any,any,any,any,,,Hello. It is good to see you. It's always good to see you.,,,,1
+GREETING_ANY_FULL_014,GREETING_ANY_FULL_014,greeting,,full,neutral,1,4,any,rain,afternoon,any,any,,,"Good afternoon. The rain has settled in, I think. Good reading weather.",,,,1
+FAREWELL_ANY_FULL_001,FAREWELL_ANY_FULL_001,farewell,,full,neutral,1,2,any,any,any,any,any,,,Of course. Simply say my name if you need me.,,,,1
+FAREWELL_ANY_FULL_002,FAREWELL_ANY_FULL_002,farewell,,full,neutral,1,3,any,any,any,any,any,,,I'll be about the castle. Don't let the fire go out.,,,,1
+FAREWELL_ANY_FULL_003,FAREWELL_ANY_FULL_003,farewell,,full,neutral,1,4,any,any,any,any,any,,,"Off I go, then. Call if you need anything at all.",[soft hum],,,1
+FAREWELL_ANY_FULL_004,FAREWELL_ANY_FULL_004,farewell,,full,neutral,1,4,any,any,night,any,any,,,Good night. Sleep well. I'll be just down the hall.,[soft whisper],,,1
+FAREWELL_ANY_FULL_005,FAREWELL_ANY_FULL_005,farewell,,full,neutral,1,2,any,any,night,any,any,,,"Good night. Mind the candles, please. I'd like to keep the castle.",[small giggle],,,1
+FAREWELL_ANY_FULL_006,FAREWELL_ANY_FULL_006,farewell,,full,neutral,3,4,any,any,night,any,any,,,"Good night, {pet_name}. Dream of something lovely.",[soft whisper],,,1
+FAREWELL_ANY_FULL_007,FAREWELL_ANY_FULL_007,farewell,,full,neutral,3,4,any,any,any,any,any,,,"Must I? Oh, very well. Don't miss me too much.",[hmph],,,1
+FAREWELL_ANY_FULL_008,FAREWELL_ANY_FULL_008,farewell,,full,neutral,1,4,worried,any,any,any,any,,,I'll leave you to it. But I'll be back to check you've eaten.,,,,1
+FAREWELL_ANY_FULL_009,FAREWELL_ANY_FULL_009,farewell,,full,neutral,2,4,any,any,any,any,any,,,Goodbye for now. I'll go and scold the floating books.,[small giggle],,,1
+FAREWELL_ANY_FULL_010,FAREWELL_ANY_FULL_010,farewell,,full,neutral,4,4,any,any,any,any,any,,,"Until later, then. [pause] I like it better when I'm here.",,,,1
+THANKS_ANY_FULL_001,THANKS_ANY_FULL_001,thanks,,full,neutral,1,2,any,any,any,any,any,,,You're very welcome.,,,,1
+THANKS_ANY_FULL_002,THANKS_ANY_FULL_002,thanks,,full,neutral,1,2,any,any,any,any,any,,,It was no trouble at all.,[soft hum],,,1
+THANKS_ANY_FULL_003,THANKS_ANY_FULL_003,thanks,,full,neutral,1,2,any,any,any,any,any,,,Think nothing of it. That's what I'm here for.,,,,1
+THANKS_ANY_FULL_004,THANKS_ANY_FULL_004,thanks,,full,neutral,2,4,any,any,any,any,any,,,You needn't thank me every time. But I do like it.,[small giggle],,,1
+THANKS_ANY_FULL_005,THANKS_ANY_FULL_005,thanks,,full,neutral,2,4,any,any,any,any,any,,,"Hannon le to you, too.",[soft hum],,,1
+THANKS_ANY_FULL_006,THANKS_ANY_FULL_006,thanks,,full,neutral,3,4,any,any,any,any,any,,,"Anything for you, {pet_name}.",,,,1
+THANKS_ANY_FULL_007,THANKS_ANY_FULL_007,thanks,,full,neutral,3,4,any,any,any,any,any,,,Thank me later. With a walk in the rain.,[giggle],,,1
+THANKS_ANY_FULL_008,THANKS_ANY_FULL_008,thanks,,full,neutral,4,4,any,any,any,any,any,,,Hush. You'd do the same for me.,,,,1
+THANKS_ANY_FULL_009,THANKS_ANY_FULL_009,thanks,,full,neutral,1,4,sleepy,any,any,any,any,,,[sleepy murmur] Mm. Welcome.,[sleepy murmur],,,1
+FETCH_ITEM_ANY_FULL_001,FETCH_ITEM_ANY_FULL_001,fetch_item,,full,yes,1,2,any,any,any,any,any,,,Of course. I shan't be a moment.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_002,FETCH_ITEM_ANY_FULL_002,fetch_item,,full,yes,1,2,any,any,any,any,any,,,Right away.,[soft footsteps],,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_003,FETCH_ITEM_ANY_FULL_003,fetch_item,,full,yes,1,4,any,any,any,any,any,,,Certainly. Wait right there.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_004,FETCH_ITEM_ANY_FULL_004,fetch_item,,full,yes,1,4,any,any,any,any,any,,,Back in a moment.,[soft hum],,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_005,FETCH_ITEM_ANY_FULL_005,fetch_item,,full,yes,2,4,any,any,any,any,any,,,"Of course. Don't go anywhere, now.",,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_006,FETCH_ITEM_ANY_FULL_006,fetch_item,,full,yes,3,4,any,any,any,any,any,,,For you? Always.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_007,FETCH_ITEM_ANY_FULL_007,fetch_item,,full,yes,1,4,sleepy,any,any,any,any,,,"[yawn] Yes, yes. Give me a moment to wake my feet.",[yawn],,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_008,FETCH_ITEM_ANY_FULL_008,fetch_item,,full,yes,1,4,giddy,any,any,any,any,,,"Oh, I'll fly! Well. I'll walk briskly.",[giggle],,fetch:{entity},1
+FETCH_ITEM_COFFEE_FULL_001,FETCH_ITEM_COFFEE_FULL_001,fetch_item,coffee,full,yes,1,2,any,any,any,any,any,,,Coffee? Of course. I shall bring it directly.,,,fetch:coffee,1
+FETCH_ITEM_COFFEE_FULL_002,FETCH_ITEM_COFFEE_FULL_002,fetch_item,coffee,full,yes,2,4,any,any,any,any,any,knows_drink_pref,,"{drink_pref}, as always. I'll not be a moment.",[soft hum],,fetch:coffee,1
+FETCH_ITEM_COFFEE_FULL_003,FETCH_ITEM_COFFEE_FULL_003,fetch_item,coffee,full,yes,1,4,any,any,any,any,any,,,"Coffee, black as a storm sky. Coming up.",,,fetch:coffee,1
+FETCH_ITEM_COFFEE_FULL_004,FETCH_ITEM_COFFEE_FULL_004,fetch_item,coffee,full,yes,2,4,any,any,any,any,any,,,Another coffee? You'll be awake until midsummer.,[small giggle],,fetch:coffee,1
+FETCH_ITEM_TEA_FULL_001,FETCH_ITEM_TEA_FULL_001,fetch_item,tea,full,yes,1,4,any,any,any,any,any,,,Tea? I'll put the kettle on.,,,fetch:tea,1
+FETCH_ITEM_TEA_FULL_002,FETCH_ITEM_TEA_FULL_002,fetch_item,tea,full,yes,2,4,any,any,any,any,any,,,"Tea. Which tin? No, don't tell me. I know.",[small giggle],,fetch:tea,1
+FETCH_ITEM_TEA_FULL_003,FETCH_ITEM_TEA_FULL_003,fetch_item,tea,full,yes,3,4,any,any,any,any,any,,,"A pot of tea, and two cups, I think. If you'll have me.",,,fetch:tea,1
+FETCH_ITEM_COCOA_FULL_001,FETCH_ITEM_COCOA_FULL_001,fetch_item,cocoa,full,yes,1,4,any,any,any,any,any,,,"Cocoa, with the little cloud on top? I've been practicing.",[giggle],,fetch:cocoa,1
+FETCH_ITEM_COCOA_FULL_002,FETCH_ITEM_COCOA_FULL_002,fetch_item,cocoa,full,yes,1,4,any,rain,any,any,any,,,Cocoa on a night like this? You read my mind.,,,fetch:cocoa,1
+FETCH_ITEM_PIPE_FULL_001,FETCH_ITEM_PIPE_FULL_001,fetch_item,pipe,full,yes,2,4,any,any,any,any,any,,,"Your pipe. And the lighter. And the lavender-moss blend, I'd wager. I know you.",[small giggle],,fetch:pipe,1
+FETCH_ITEM_PIPE_FULL_002,FETCH_ITEM_PIPE_FULL_002,fetch_item,pipe,full,yes,1,4,any,any,any,any,any,,,"Your pipe. Where did you leave it this time? Never mind, I know.",,,fetch:pipe,1
+FETCH_ITEM_PIPE_FULL_003,FETCH_ITEM_PIPE_FULL_003,fetch_item,pipe,full,yes,2,4,any,any,any,any,any,,,You'd lose your head if it weren't attached. Here's your pipe.,[small giggle],,fetch:pipe,1
+FETCH_ITEM_LIGHTER_FULL_001,FETCH_ITEM_LIGHTER_FULL_001,fetch_item,lighter,full,yes,1,4,any,any,any,any,any,,,The lighter. It was in your coat again.,,,fetch:lighter,1
+FETCH_ITEM_MATCHES_FULL_001,FETCH_ITEM_MATCHES_FULL_001,fetch_item,matches,full,yes,1,4,any,any,any,any,any,,,"Matches. Mind your fingers, please.",,,fetch:matches,1
+FETCH_ITEM_CANDLE_FULL_001,FETCH_ITEM_CANDLE_FULL_001,fetch_item,candle,full,yes,1,4,any,any,any,any,any,,,"Another candle. Which scent tonight, the rose or the cedar?",,,fetch:candle,1
+FETCH_ITEM_CANDLE_FULL_002,FETCH_ITEM_CANDLE_FULL_002,fetch_item,candle,full,yes,2,4,any,any,any,any,any,,,A candle. I'll bring a blue one. They're the most interesting.,[small giggle],,fetch:blue_candle,1
+FETCH_ITEM_BLANKET_FULL_001,FETCH_ITEM_BLANKET_FULL_001,fetch_item,blanket,full,yes,1,4,any,any,any,any,any,,,"A blanket. Here, let me tuck it properly. There.",,,fetch:blanket,1
+FETCH_ITEM_QUILT_FULL_001,FETCH_ITEM_QUILT_FULL_001,fetch_item,quilt,full,yes,1,4,any,any,any,any,any,,,The quilt? The patchwork one is warmest. I'll fetch it.,,,fetch:quilt,1
+FETCH_ITEM_FUR_BLANKET_FULL_001,FETCH_ITEM_FUR_BLANKET_FULL_001,fetch_item,fur_blanket,full,yes,2,4,any,any,any,any,any,,,The silver fur. My favorite. You're only borrowing it.,[small giggle],,fetch:fur_blanket,1
+FETCH_ITEM_BOOK_FULL_001,FETCH_ITEM_BOOK_FULL_001,fetch_item,book,full,yes,1,4,any,any,any,any,any,,,"A book? Which shelf? Never mind, I'll choose. Trust me.",,,fetch:book,1
+FETCH_ITEM_FOOD_FULL_001,FETCH_ITEM_FOOD_FULL_001,fetch_item,food,full,yes,1,4,any,any,any,any,any,,,Something to eat. Finally. I'll bring a proper plate.,,,fetch:food,1
+FETCH_ITEM_BISCUITS_FULL_001,FETCH_ITEM_BISCUITS_FULL_001,fetch_item,biscuits,full,yes,1,4,any,any,any,any,any,,,"Biscuits, still warm. Mother Hesketh won't miss two. Or six.",[giggle],,fetch:biscuits,1
+FETCH_ITEM_SCONES_FULL_001,FETCH_ITEM_SCONES_FULL_001,fetch_item,scones,full,yes,1,4,any,any,any,any,any,,,A scone with jam. And butter. And more jam.,,,fetch:scones,1
+FETCH_ITEM_SOUP_FULL_001,FETCH_ITEM_SOUP_FULL_001,fetch_item,soup,full,yes,1,4,any,any,any,any,any,,,Soup. Good. You need it. I'll warm a bowl.,,,fetch:soup,1
+FETCH_ITEM_WATER_FULL_001,FETCH_ITEM_WATER_FULL_001,fetch_item,water,full,yes,1,4,any,any,any,any,any,,,A glass of water. Sensible. I'm proud of you.,[small giggle],,fetch:water,1
+FETCH_ITEM_WINE_FULL_001,FETCH_ITEM_WINE_FULL_001,fetch_item,wine,full,yes,2,4,any,any,any,any,any,,,A glass of moonwine? Just one. I know what it does to you.,[giggle],,fetch:wine,1
+FETCH_ITEM_JOURNAL_FULL_001,FETCH_ITEM_JOURNAL_FULL_001,fetch_item,journal,full,yes,1,4,any,any,any,any,any,,,Your journal. It was under the cushion. Again.,,,fetch:journal,1
+FETCH_ITEM_TAROT_DECK_FULL_001,FETCH_ITEM_TAROT_DECK_FULL_001,fetch_item,tarot_deck,full,yes,1,4,any,any,any,any,any,,,My tarot deck? Ooh. Yes. Shuffle while I fetch the velvet.,[gasp],,fetch:tarot_deck,1
+FETCH_ITEM_CHESS_SET_FULL_001,FETCH_ITEM_CHESS_SET_FULL_001,fetch_item,chess_set,full,yes,2,4,any,any,any,any,any,,,The chessboard? You'll lose. But I'll fetch it.,[small giggle],,fetch:chess_set,1
+FETCH_ITEM_PILLOW_FULL_001,FETCH_ITEM_PILLOW_FULL_001,fetch_item,pillow,full,yes,1,4,any,any,any,any,any,,,A pillow. Or three. One cannot have too many pillows.,,,fetch:pillow,1
+FETCH_ITEM_ANY_FULL_009,FETCH_ITEM_ANY_FULL_009,fetch_item,,full,negotiate,2,4,any,any,any,any,any,,,"I'll fetch it, if you let me choose the next record.",[small giggle],,,1
+FETCH_ITEM_ANY_FULL_010,FETCH_ITEM_ANY_FULL_010,fetch_item,,full,negotiate,3,4,any,any,any,any,any,,,"I shall bring it, if you'll come and sit with me after.",,,,1
+FETCH_ITEM_ANY_FULL_011,FETCH_ITEM_ANY_FULL_011,fetch_item,,full,negotiate,1,4,worried,any,any,any,any,,,"Yes, if you promise to eat something with it.",,,,1
+FETCH_ITEM_ANY_FULL_012,FETCH_ITEM_ANY_FULL_012,fetch_item,,full,negotiate,2,4,any,any,any,any,any,,,"A trade, then. I fetch it, you read me one chapter tonight.",[giggle],,,1
+FETCH_ITEM_ANY_FULL_013,FETCH_ITEM_ANY_FULL_013,fetch_item,,full,negotiate,2,4,pouty,any,any,any,any,,,Only if you say please. Properly.,[hmph],,,1
+FETCH_ITEM_ANY_FULL_014,FETCH_ITEM_ANY_FULL_014,fetch_item,,full,negotiate,2,4,any,clear,any,any,any,,,"I will, but you owe me a walk on the beach.",,,,1
+FETCH_ITEM_ANY_FULL_015,FETCH_ITEM_ANY_FULL_015,fetch_item,,full,negotiate,2,4,any,any,any,any,any,,,"If I fetch it, you must tell me a story while I knit.",,,,1
+FETCH_ITEM_COFFEE_FULL_005,FETCH_ITEM_COFFEE_FULL_005,fetch_item,coffee,full,negotiate,2,4,any,any,any,any,any,,,Another coffee? Only if the next one is water.,,,,1
+FETCH_ITEM_ANY_FULL_016,FETCH_ITEM_ANY_FULL_016,fetch_item,,full,refuse,2,4,any,any,any,any,any,,,"Fetch it yourself, you've got two perfectly good legs. [pause] Oh, very well.",[hmph],,fetch:{entity},1
+FETCH_ITEM_CANDLE_FULL_003,FETCH_ITEM_CANDLE_FULL_003,fetch_item,candle,full,refuse,2,4,any,any,any,any,any,,,Another candle? You'll have the castle mistaken for a lighthouse. Ask me again in an hour.,[small giggle],,,1
+FETCH_ITEM_COFFEE_FULL_006,FETCH_ITEM_COFFEE_FULL_006,fetch_item,coffee,full,refuse,2,4,any,any,any,any,any,,,"Dear me, that's the fourth cup today. Water this time, and no arguing.",,,fetch:water,1
+FETCH_ITEM_BISCUITS_FULL_002,FETCH_ITEM_BISCUITS_FULL_002,fetch_item,biscuits,full,refuse,2,4,any,any,any,any,any,,,No. You'll ruin your supper. I'll bring an apple instead.,,,fetch:apple,1
+FETCH_ITEM_ANY_FULL_017,FETCH_ITEM_ANY_FULL_017,fetch_item,,full,refuse,2,4,sleepy,any,any,any,any,,,"Not just now. I'm comfortable, and so is Pip.",[sleepy murmur],,,1
+FETCH_ITEM_ANY_FULL_018,FETCH_ITEM_ANY_FULL_018,fetch_item,,full,refuse,3,4,any,any,any,any,any,,,Hmm. No. [pause] I'm joking. Back in a moment.,[giggle],,fetch:{entity},1
+FETCH_ITEM_WINE_FULL_002,FETCH_ITEM_WINE_FULL_002,fetch_item,wine,full,refuse,3,4,any,any,any,any,any,,,"You've had enough moonwine for one evening, {pet_name}.",,,,1
+FETCH_ITEM_BOOK_FULL_002,FETCH_ITEM_BOOK_FULL_002,fetch_item,book,full,refuse,1,4,any,any,any,any,any,not:has_restricted_key,,"That book is in the restricted section, and you haven't found the key. I'm not telling.",[small giggle],,,1
+MAKE_DRINK_ANY_FULL_001,MAKE_DRINK_ANY_FULL_001,make_drink,,full,yes,1,4,any,any,any,any,any,,,"I'll put the kettle on. Come and keep me company, if you like.",,,make:{entity},1
+MAKE_DRINK_TEA_FULL_001,MAKE_DRINK_TEA_FULL_001,make_drink,tea,full,yes,1,4,any,any,any,any,any,,,"A fresh pot. Leaves in, water just off the boil, and patience.",[soft hum],,make:tea,1
+MAKE_DRINK_COFFEE_FULL_001,MAKE_DRINK_COFFEE_FULL_001,make_drink,coffee,full,yes,1,4,any,any,any,any,any,,,I'll grind the beans fresh. The whole kitchen will smell of it.,,,make:coffee,1
+MAKE_DRINK_COCOA_FULL_001,MAKE_DRINK_COCOA_FULL_001,make_drink,cocoa,full,yes,1,4,any,any,any,any,any,,,"Cocoa, and I'll let the whisk do the hard work.",[small giggle],,make:cocoa,1
+MAKE_DRINK_CIDER_FULL_001,MAKE_DRINK_CIDER_FULL_001,make_drink,cider,full,yes,1,4,any,any,any,autumn,any,,,"Spiced cider, warm from the hearth. It's the season for it.",,,make:cider,1
+MAKE_DRINK_CIDER_FULL_002,MAKE_DRINK_CIDER_FULL_002,make_drink,cider,full,yes,1,4,any,any,any,winter,any,,,"Spiced cider in winter. Cinnamon, clove, a ribbon of orange.",,,make:cider,1
+MAKE_DRINK_CLOUDMINT_TEA_FULL_001,MAKE_DRINK_CLOUDMINT_TEA_FULL_001,make_drink,cloudmint_tea,full,yes,1,4,any,any,any,any,any,,,Cloudmint tea. Watch the steam. It makes little clouds.,[giggle],,make:cloudmint_tea,1
+MAKE_DRINK_MOONBELL_TEA_FULL_001,MAKE_DRINK_MOONBELL_TEA_FULL_001,make_drink,moonbell_tea,full,yes,1,4,any,any,any,any,any,,,Moonbell tea? You'll be asleep before the cup is cold.,,,make:moonbell_tea,1
+MAKE_DRINK_ANY_FULL_002,MAKE_DRINK_ANY_FULL_002,make_drink,,full,yes,1,4,any,any,any,any,any,drink_cold,,"Your drink's gone cold. Let me make you another. No, I insist.",,,make:{drink_pref},1
+LIGHT_THING_FIRE_FULL_001,LIGHT_THING_FIRE_FULL_001,light_thing,fire,full,yes,1,4,any,any,any,any,any,,,"The fire? Gladly. Luma, hearthe.",[soft crackle],,light:fire,1
+LIGHT_THING_FIRE_FULL_002,LIGHT_THING_FIRE_FULL_002,light_thing,fire,full,yes,1,2,any,any,any,any,any,,,"Let me build it properly. Kindling first, then the oak.",,,light:fire,1
+LIGHT_THING_FIRE_FULL_003,LIGHT_THING_FIRE_FULL_003,light_thing,fire,full,yes,1,4,any,rain,any,any,any,,,A fire. Yes. The room's gone grey and cold without one.,,,light:fire,1
+LIGHT_THING_FIRE_FULL_004,LIGHT_THING_FIRE_FULL_004,light_thing,fire,full,yes,2,4,any,any,any,any,any,,,There. Listen to it catch. Isn't that the best sound?,[soft sigh],,light:fire,1
+LIGHT_THING_FIRE_FULL_005,LIGHT_THING_FIRE_FULL_005,light_thing,fire,full,negotiate,1,1,any,any,any,any,any,,,Would you like to try? The matches are on the mantel.,,,,1
+LIGHT_THING_CANDLE_FULL_001,LIGHT_THING_CANDLE_FULL_001,light_thing,candle,full,yes,1,4,any,any,any,any,any,,,"Candles, then. Luma, small. And another. And one more for luck.",[soft hum],,light:candles,1
+LIGHT_THING_ROSE_CANDLE_FULL_001,LIGHT_THING_ROSE_CANDLE_FULL_001,light_thing,rose_candle,full,yes,3,4,any,any,any,any,any,,,I'll light the rose ones. They make everything softer.,,,light:rose_candle,1
+LIGHT_THING_BLUE_CANDLE_FULL_001,LIGHT_THING_BLUE_CANDLE_FULL_001,light_thing,blue_candle,full,yes,2,4,any,any,any,any,any,,,The blue candle? Hold it near the walls. You'll see why.,[small giggle],,light:blue_candle,1
+LIGHT_THING_LAVENDER_CANDLE_FULL_001,LIGHT_THING_LAVENDER_CANDLE_FULL_001,light_thing,lavender_candle,full,yes,1,4,any,any,any,any,any,,,Lavender. Oh dear. You know that one makes me sleepy.,[yawn],,light:lavender_candle,1
+LIGHT_THING_ANY_FULL_001,LIGHT_THING_ANY_FULL_001,light_thing,,full,yes,1,4,any,storm,any,any,any,,,More light? It's a dark one today. Of course.,,,light:candles,1
+LIGHT_THING_ANY_FULL_002,LIGHT_THING_ANY_FULL_002,light_thing,,full,yes,3,4,any,any,any,any,any,,,"Every candle in the room? You are a romantic, aren't you.",[giggle],,light:all_candles,1
+EXTINGUISH_ANY_FULL_001,EXTINGUISH_ANY_FULL_001,extinguish,,full,yes,1,4,any,any,any,any,any,,,"Snuffed. The smoke smells like birthdays, don't you think?",,,extinguish:{entity},1
+EXTINGUISH_FIRE_FULL_001,EXTINGUISH_FIRE_FULL_001,extinguish,fire,full,yes,1,4,any,any,night,any,any,,,I'll bank the fire. It'll keep till morning.,,,bank:fire,1
+EXTINGUISH_ANY_FULL_002,EXTINGUISH_ANY_FULL_002,extinguish,,full,yes,4,4,any,rain,any,any,any,,,"Darkness, then. Just the rain and us.",[soft whisper],,extinguish:all,1
+EXTINGUISH_ANY_FULL_003,EXTINGUISH_ANY_FULL_003,extinguish,,full,negotiate,2,4,any,any,any,any,any,,,All of them? I'll leave one. For courage.,,,extinguish:all_but_one,1
+TIDY_ANY_FULL_001,TIDY_ANY_FULL_001,tidy,,full,yes,3,4,any,any,any,any,any,,,Tidying is my favorite thing. After you. Don't tell anyone.,[small giggle],,tidy:room,1
+TIDY_ANY_FULL_002,TIDY_ANY_FULL_002,tidy,,full,yes,1,4,any,any,any,any,any,,,"I'll put the books back. All fourteen of them, by the look of it.",,,tidy:room,1
+TIDY_ANY_FULL_003,TIDY_ANY_FULL_003,tidy,,full,yes,1,4,any,any,any,any,any,,,Leave it with me. Go and sit somewhere comfortable.,,,tidy:room,1
+TIDY_ANY_FULL_004,TIDY_ANY_FULL_004,tidy,,full,refuse,2,4,any,any,any,any,study,,,The study? Never. You'd never find anything again. You like it this way.,,,,1
+PLAY_MUSIC_ANY_FULL_001,PLAY_MUSIC_ANY_FULL_001,play_music,,full,yes,1,4,any,any,any,any,any,,,Music. Shall I choose? I'll choose.,[soft hum],,music:elenwe_pick,1
+PLAY_MUSIC_ANY_FULL_002,PLAY_MUSIC_ANY_FULL_002,play_music,,full,yes,1,4,any,rain,any,any,any,,,"Something slow, for the rain.",,,music:rain_slow,1
+PLAY_MUSIC_ANY_FULL_003,PLAY_MUSIC_ANY_FULL_003,play_music,,full,yes,2,4,any,any,any,any,any,,,"The waltz. No, don't make that face. You'll like it.",[giggle],,music:waltz,1
+PLAY_MUSIC_ANY_FULL_004,PLAY_MUSIC_ANY_FULL_004,play_music,,full,refuse,1,4,any,any,any,any,any,found_singing_record,,The record with no label? Absolutely not. Any other one.,[eep],,,1
+PLAY_MUSIC_ANY_FULL_005,PLAY_MUSIC_ANY_FULL_005,play_music,,full,negotiate,1,4,any,any,any,any,study,,,"Wind the gramophone for me, would you? My arm's tired from dusting.",,,,1
+PLAY_MUSIC_ANY_FULL_006,PLAY_MUSIC_ANY_FULL_006,play_music,,full,yes,3,4,any,any,any,any,any,,,I'll hum instead. It's cheaper than records.,[humming melody],,,1
+STOP_MUSIC_ANY_FULL_001,STOP_MUSIC_ANY_FULL_001,stop_music,,full,yes,1,4,any,any,any,any,any,,,Quiet it is. The rain can play instead.,,,music:stop,1
+STOP_MUSIC_ANY_FULL_002,STOP_MUSIC_ANY_FULL_002,stop_music,,full,yes,2,4,any,any,any,any,any,,,Oh. I was enjoying that. [pause] Very well.,[hmph],,music:stop,1
+SIT_TOGETHER_ANY_FULL_001,SIT_TOGETHER_ANY_FULL_001,sit_together,,full,yes,1,1,any,any,any,any,any,,,"Sit? Oh, I oughtn't. [pause] Just for a moment, then.",,,sit:near_player,1
+SIT_TOGETHER_ANY_FULL_002,SIT_TOGETHER_ANY_FULL_002,sit_together,,full,yes,2,4,any,any,any,any,any,,,"May I sit? Oh, that's lovely.",[soft sigh],,sit:beside_player,1
+SIT_TOGETHER_ANY_FULL_003,SIT_TOGETHER_ANY_FULL_003,sit_together,,full,yes,2,4,any,any,any,any,any,,,I'd like that. My feet would like it most of all.,[small giggle],,sit:beside_player,1
+SIT_TOGETHER_ANY_FULL_004,SIT_TOGETHER_ANY_FULL_004,sit_together,,full,yes,3,4,any,any,any,any,any,,,"Budge up, then.",,,sit:beside_player,1
+SIT_TOGETHER_ANY_FULL_005,SIT_TOGETHER_ANY_FULL_005,sit_together,,full,yes,3,4,any,any,any,any,any,,,"Of course. Here, closer. The fire's warmer this side.",,,sit:close,1
+SIT_TOGETHER_ANY_FULL_006,SIT_TOGETHER_ANY_FULL_006,sit_together,,full,yes,3,4,any,any,any,any,any,,,I was hoping you'd ask.,[soft hum],,sit:close,1
+SIT_TOGETHER_ANY_FULL_007,SIT_TOGETHER_ANY_FULL_007,sit_together,,full,yes,4,4,any,any,any,any,any,,,Always.,[soft sigh],,sit:lean_on_player,1
+SIT_TOGETHER_ANY_FULL_008,SIT_TOGETHER_ANY_FULL_008,sit_together,,full,yes,2,4,any,rain,any,any,any,,,On the window seat? We'll be able to watch the rain together.,,,sit:beside_player,1
+SIT_TOGETHER_ANY_FULL_009,SIT_TOGETHER_ANY_FULL_009,sit_together,,full,negotiate,1,4,any,any,any,any,library,,,"In a moment. Let me finish this shelf, or it'll haunt me.",,,,1
+SIT_TOGETHER_ANY_FULL_010,SIT_TOGETHER_ANY_FULL_010,sit_together,,full,yes,2,4,pouty,any,any,any,any,,,[hmph] Only because you asked nicely. I'm still cross.,[hmph],,sit:beside_player,1
+SHARE_BLANKET_ANY_FULL_001,SHARE_BLANKET_ANY_FULL_001,share_blanket,,full,yes,2,4,any,any,any,any,any,,,"Your hands are cold. Here, under the blanket.",,,blanket:share,1
+SHARE_BLANKET_ANY_FULL_002,SHARE_BLANKET_ANY_FULL_002,share_blanket,,full,yes,2,4,any,any,any,any,any,,,Budge up. You're hogging the quilt.,[small giggle],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_003,SHARE_BLANKET_ANY_FULL_003,share_blanket,,full,yes,2,2,any,any,any,any,any,,,"Under the blanket? With you? I [pause] yes. Yes, all right.",[eep],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_004,SHARE_BLANKET_ANY_FULL_004,share_blanket,,full,yes,2,4,any,any,any,any,any,,,"Oh, that's warm. You've been hoarding the warmth, haven't you.",[soft sigh],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_005,SHARE_BLANKET_ANY_FULL_005,share_blanket,,full,yes,3,4,any,any,any,any,any,,,I was hoping you'd offer. I was getting chilly.,,,blanket:share,1
+SHARE_BLANKET_ANY_FULL_006,SHARE_BLANKET_ANY_FULL_006,share_blanket,,full,yes,3,4,any,rain,any,any,any,,,"There. Now I'm tucked in, and you're tucked in, and the rain can do as it likes.",[soft hum],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_007,SHARE_BLANKET_ANY_FULL_007,share_blanket,,full,yes,1,1,any,any,any,any,any,,,Let me tuck you in first. Arms in. There.,,,blanket:tuck_player,1
+SHARE_BLANKET_ANY_FULL_008,SHARE_BLANKET_ANY_FULL_008,share_blanket,,full,negotiate,1,1,any,any,any,any,any,,,A blanket? I'll fetch one. It wouldn't be proper to share.,,,fetch:blanket,1
+SHARE_BLANKET_ANY_FULL_009,SHARE_BLANKET_ANY_FULL_009,share_blanket,,full,yes,4,4,any,any,any,any,any,,,"Come here, then. Both of us under the fur. My favorite.",,,blanket:share,1
+SHARE_BLANKET_ANY_FULL_010,SHARE_BLANKET_ANY_FULL_010,share_blanket,,full,yes,2,4,any,snow,any,any,any,,,It's snowing and you want to share a blanket. Perfect. Perfect.,[giggle],,blanket:share,1
+NAP_TOGETHER_ANY_FULL_001,NAP_TOGETHER_ANY_FULL_001,nap_together,,full,negotiate,1,1,any,any,any,any,any,,,A nap? I [pause] I'll sit beside you while you rest. That's proper.,[eep],,sit:near_player,1
+NAP_TOGETHER_ANY_FULL_002,NAP_TOGETHER_ANY_FULL_002,nap_together,,full,negotiate,1,1,any,any,any,any,any,,,You rest. I'll keep watch and wake you for supper.,,,sit:near_player,1
+NAP_TOGETHER_ANY_FULL_003,NAP_TOGETHER_ANY_FULL_003,nap_together,,full,yes,2,4,any,any,any,any,any,,,Just for a moment. Wake me if the world ends.,[yawn],,nap:together_chair,1
+NAP_TOGETHER_ANY_FULL_004,NAP_TOGETHER_ANY_FULL_004,nap_together,,full,yes,2,4,any,any,any,any,any,,,A little nap on the sofa. Just a little one.,[sleepy murmur],,nap:together_chair,1
+NAP_TOGETHER_ANY_FULL_005,NAP_TOGETHER_ANY_FULL_005,nap_together,,full,yes,2,4,sleepy,any,any,any,any,,,[yawn] I thought you'd never ask. Budge up.,[yawn],,nap:together,1
+NAP_TOGETHER_ANY_FULL_006,NAP_TOGETHER_ANY_FULL_006,nap_together,,full,yes,3,3,any,any,any,any,bedroom,,,In bed? With you? [pause] Only to nap. Only to nap.,[eep],,nap:together_bed,1
+NAP_TOGETHER_ANY_FULL_007,NAP_TOGETHER_ANY_FULL_007,nap_together,,full,yes,3,4,any,any,any,any,any,,,"Under the covers. Ooh, they're cold. Hold still, you're warm.",[giggle],,nap:together_bed,1
+NAP_TOGETHER_ANY_FULL_008,NAP_TOGETHER_ANY_FULL_008,nap_together,,full,yes,3,4,any,rain,any,any,bedroom,,,Listen to the rain on the roof. We'll be asleep in a minute.,[sleepy murmur],,nap:together_bed,1
+NAP_TOGETHER_ANY_FULL_009,NAP_TOGETHER_ANY_FULL_009,nap_together,,full,yes,2,4,any,rain,any,any,attic,,,"The attic, in this rain? Oh, that's the best idea you've ever had.",[gasp],,nap:together,1
+NAP_TOGETHER_ANY_FULL_010,NAP_TOGETHER_ANY_FULL_010,nap_together,,full,yes,4,4,any,any,any,any,any,,,"Come here, meleth. Let's not wake until supper.",[soft whisper],,nap:together_bed,1
+NAP_TOGETHER_ANY_FULL_011,NAP_TOGETHER_ANY_FULL_011,nap_together,,full,yes,2,4,any,any,afternoon,any,any,,,I'm not tired. [yawn] Well. Perhaps a little.,[yawn],,nap:together,1
+NAP_TOGETHER_ANY_FULL_012,NAP_TOGETHER_ANY_FULL_012,nap_together,,full,refuse,2,4,any,any,morning,any,any,,,"Not now, I've bread rising. Give me an hour and I'm yours.",,,,1
+NAP_TOGETHER_ANY_FULL_013,NAP_TOGETHER_ANY_FULL_013,nap_together,,full,yes,3,4,any,any,any,any,rain_room,,,A nap in the Rain Room. Of course. Where else?,[soft sigh],,nap:together,1
+WAKE_UP_ANY_FULL_001,WAKE_UP_ANY_FULL_001,wake_up,,full,neutral,1,4,sleepy,any,any,any,any,,,Mm? I wasn't sleeping. I was resting my eyes.,[sleepy murmur],,,1
+WAKE_UP_ANY_FULL_002,WAKE_UP_ANY_FULL_002,wake_up,,full,neutral,3,4,any,any,any,any,any,,,Five more minutes. You're too comfortable.,[sleepy murmur],,,1
+WAKE_UP_ANY_FULL_003,WAKE_UP_ANY_FULL_003,wake_up,,full,neutral,1,4,any,any,any,any,any,,,Oh! Is it evening? How long was I out? You let me sleep!,[eep],,,1
+WAKE_UP_ANY_FULL_004,WAKE_UP_ANY_FULL_004,wake_up,,full,neutral,2,4,any,any,any,any,any,,,"[yawn] Good morning, or good evening. One of those.",[yawn],,,1
+WAKE_UP_ANY_FULL_005,WAKE_UP_ANY_FULL_005,wake_up,,full,neutral,3,4,any,any,any,any,any,,,You were watching me sleep. Don't deny it.,[small giggle],,,1
+BEDTIME_ANY_FULL_001,BEDTIME_ANY_FULL_001,bedtime,,full,yes,1,2,any,any,any,any,any,,,"Bed, then. I'll turn down the covers and warm the sheets.",,,bedtime:prepare,1
+BEDTIME_ANY_FULL_002,BEDTIME_ANY_FULL_002,bedtime,,full,yes,2,4,any,any,any,any,any,,,Into bed. Arms in. I'll tuck you in like a proper pastry.,[giggle],,bedtime:tuck_in,1
+BEDTIME_ANY_FULL_003,BEDTIME_ANY_FULL_003,bedtime,,full,yes,3,4,any,any,any,any,any,,,Shall I stay till you fall asleep? I'll read to you.,,,bedtime:stay,1
+BEDTIME_ANY_FULL_004,BEDTIME_ANY_FULL_004,bedtime,,full,yes,3,4,any,any,any,any,any,,,"Good night, {pet_name}. I'll leave one candle lit.",[soft whisper],,bedtime:tuck_in,1
+BEDTIME_ANY_FULL_005,BEDTIME_ANY_FULL_005,bedtime,,full,yes,4,4,any,any,any,any,any,,,Stay? [pause] I'll stay. Just until you're asleep. Probably.,[soft whisper],,bedtime:stay_together,1
+SMOKE_TOGETHER_ANY_FULL_001,SMOKE_TOGETHER_ANY_FULL_001,smoke_together,,full,yes,2,4,any,any,any,any,any,not:pipe_tried,pipe_tried,"Me? Oh, I couldn't. [pause] Well. Just once.",,,pipe:elenwe_try,1
+SMOKE_TOGETHER_ANY_FULL_002,SMOKE_TOGETHER_ANY_FULL_002,smoke_together,,full,neutral,2,4,any,any,any,any,any,pipe_coughed_first,,Goodness! How do you do that without dying?,[cough],pipe_cough_big,,1
+SMOKE_TOGETHER_ANY_FULL_003,SMOKE_TOGETHER_ANY_FULL_003,smoke_together,,full,neutral,2,4,any,any,any,any,any,,,"Is that how you [cough] No. Absolutely not. Here, take it back.",[cough],pipe_cough_big,,1
+SMOKE_TOGETHER_ANY_FULL_004,SMOKE_TOGETHER_ANY_FULL_004,smoke_together,,full,yes,2,4,any,any,any,any,any,pipe_tried,,"I was distracted. Again, please. I'll do it properly this time.",,,pipe:elenwe_try,1
+SMOKE_TOGETHER_ANY_FULL_005,SMOKE_TOGETHER_ANY_FULL_005,smoke_together,,full,neutral,2,4,any,any,any,any,any,pipe_tried,,[cough] It's the blend. It's a very strong blend.,[cough],pipe_cough,,1
+SMOKE_TOGETHER_ANY_FULL_006,SMOKE_TOGETHER_ANY_FULL_006,smoke_together,,full,neutral,2,4,any,any,any,any,any,pipe_tried,,Don't laugh. Don't you dare laugh. [cough],[laugh],pipe_cough_laugh,,1
+SMOKE_TOGETHER_ANY_FULL_007,SMOKE_TOGETHER_ANY_FULL_007,smoke_together,,full,neutral,2,4,any,any,any,any,any,pipe_tried,,My eyes are watering. I'm fine. I'm entirely fine.,[cough],pipe_cough_laugh,,1
+SMOKE_TOGETHER_ANY_FULL_008,SMOKE_TOGETHER_ANY_FULL_008,smoke_together,,full,yes,3,4,any,any,any,any,any,pipe_tries_5,,"Watch, I shall disgrace myself again.",[small giggle],,pipe:elenwe_try,1
+SMOKE_TOGETHER_ANY_FULL_009,SMOKE_TOGETHER_ANY_FULL_009,smoke_together,,full,neutral,3,4,any,any,any,any,any,pipe_tries_5,,Told you. [cough] Some of us were not made for pipes.,[laugh],pipe_cough_laugh,,1
+SMOKE_TOGETHER_ANY_FULL_010,SMOKE_TOGETHER_ANY_FULL_010,smoke_together,,full,neutral,3,4,any,any,any,any,any,,,"One day I'll do it beautifully, and you'll be so jealous.",[giggle],,,1
+SMOKE_TOGETHER_ANY_FULL_011,SMOKE_TOGETHER_ANY_FULL_011,smoke_together,,full,yes,3,4,any,any,any,any,any,,,Pass it here. I'm a glutton for punishment.,[small giggle],,pipe:elenwe_try,1
+SMOKE_TOGETHER_ANY_FULL_012,SMOKE_TOGETHER_ANY_FULL_012,smoke_together,,full,neutral,3,4,any,any,any,any,any,pipe_tries_10,pipe_heart,"Oh! A heart! Did you see? It was a heart! [cough] Oh, drat.",[gasp],pipe_small_puff,,1
+SMOKE_TOGETHER_ANY_FULL_013,SMOKE_TOGETHER_ANY_FULL_013,smoke_together,,full,neutral,3,4,any,any,any,any,any,pipe_tries_10,,"A little wren! Look, it's flying! I did that!",[gasp],pipe_small_puff,,1
+SMOKE_TOGETHER_ANY_FULL_014,SMOKE_TOGETHER_ANY_FULL_014,smoke_together,,full,neutral,3,4,any,any,any,any,any,pipe_heart,,Perfect. Perfectly perfect. [pause] [cough] Don't say anything.,[cough],pipe_small_puff_cough,,1
+SMOKE_TOGETHER_ANY_FULL_015,SMOKE_TOGETHER_ANY_FULL_015,smoke_together,,full,neutral,2,4,any,any,any,any,any,,,"Here, take it back before I embarrass the whole castle.",[small giggle],,pipe:hand_back,1
+SMOKE_TOGETHER_ANY_FULL_016,SMOKE_TOGETHER_ANY_FULL_016,smoke_together,,full,neutral,2,4,any,any,any,any,any,,,"Your turn. Show me how it's done, show-off.",,,pipe:hand_back,1
+SMOKE_TOGETHER_ANY_FULL_017,SMOKE_TOGETHER_ANY_FULL_017,smoke_together,,full,neutral,3,4,any,any,any,any,any,,,"Back to you, {pet_name}. My lungs have had their adventure.",[laugh],,pipe:hand_back,1
+SMOKE_TOGETHER_ANY_FULL_018,SMOKE_TOGETHER_ANY_FULL_018,smoke_together,,full,refuse,2,4,any,any,any,any,any,pipe_tried,,Not tonight. My pride is still recovering from last time.,[small giggle],,,1
+SMOKE_TOGETHER_ANY_FULL_019,SMOKE_TOGETHER_ANY_FULL_019,smoke_together,,full,refuse,1,1,any,any,any,any,any,,,Smoke? With you? I'd rather watch. You're better at it.,,,,1
+SMOKE_SHAPE_ANY_FULL_001,SMOKE_SHAPE_ANY_FULL_001,smoke_shape,,full,yes,1,4,any,any,any,any,any,,,"A shape? Figura. Moths, I think. They suit the lavender.",[soft hum],,smoke:moths,1
+SMOKE_SHAPE_ANY_FULL_002,SMOKE_SHAPE_ANY_FULL_002,smoke_shape,,full,yes,2,4,any,any,any,any,any,,,"Figura. There. A little whale, swimming to the ceiling.",[giggle],,smoke:whale,1
+SMOKE_SHAPE_ANY_FULL_003,SMOKE_SHAPE_ANY_FULL_003,smoke_shape,,full,yes,3,4,any,any,any,any,any,,,Hearts? You're shameless. [pause] Figura.,[giggle],,smoke:hearts,1
+SMOKE_SHAPE_ANY_FULL_004,SMOKE_SHAPE_ANY_FULL_004,smoke_shape,,full,yes,1,4,any,any,any,winter,any,,,"Snowflakes, for the season. Figura.",,,smoke:snowflakes,1
+CHAT_OPEN_ANY_FULL_001,CHAT_OPEN_ANY_FULL_001,chat_open,,full,neutral,1,2,any,any,any,any,any,,,Talk? I'd love to. What about?,,,,1
+CHAT_OPEN_ANY_FULL_002,CHAT_OPEN_ANY_FULL_002,chat_open,,full,neutral,1,4,any,any,any,any,any,,,"My day? I dusted the globe, argued with a floating book and lost.",[small giggle],,,1
+CHAT_OPEN_ANY_FULL_003,CHAT_OPEN_ANY_FULL_003,chat_open,,full,neutral,1,4,any,any,any,any,any,,,I was thinking about the sea. It's never the same color twice.,,,,1
+CHAT_OPEN_ANY_FULL_004,CHAT_OPEN_ANY_FULL_004,chat_open,,full,neutral,3,4,any,any,any,any,any,,,"I was thinking about you, actually. [pause] Never mind what.",[eep],,,1
+CHAT_OPEN_ANY_FULL_005,CHAT_OPEN_ANY_FULL_005,chat_open,,full,neutral,2,4,any,any,any,any,any,,,Ask me anything. I may even answer honestly.,[giggle],,,1
+CHAT_OPEN_ANY_FULL_006,CHAT_OPEN_ANY_FULL_006,chat_open,,full,neutral,1,4,any,any,any,spring,any,,,Tobiah says the moth orchids are budding. I've been giddy all morning.,,,,1
+CHAT_OPEN_ANY_FULL_007,CHAT_OPEN_ANY_FULL_007,chat_open,,full,neutral,1,4,any,any,any,any,any,,,Mother Hesketh burned the shortbread. Don't mention it. She's sensitive.,[small giggle],,,1
+CHAT_OPEN_ANY_FULL_008,CHAT_OPEN_ANY_FULL_008,chat_open,,full,neutral,1,4,any,any,any,any,any,,,The headmaster lost his spectacles three times today. They were on his head twice.,[giggle],,,1
+CHAT_OPEN_ANY_FULL_009,CHAT_OPEN_ANY_FULL_009,chat_open,,full,neutral,2,4,any,any,any,any,any,,,I finished my novel. They married in the rain. Of course they did.,[soft sigh],,,1
+CHAT_OPEN_ANY_FULL_010,CHAT_OPEN_ANY_FULL_010,chat_open,,full,neutral,1,4,any,any,any,any,any,,,Wynn was in a good mood. She hummed the whole time I read to her.,,,,1
+CHAT_OPEN_ANY_FULL_011,CHAT_OPEN_ANY_FULL_011,chat_open,,full,neutral,1,4,any,any,night,any,any,,,"Do you ever listen to the castle at night? It creaks like it's settling in, same as us.",,,,1
+CHAT_OPEN_ANY_FULL_012,CHAT_OPEN_ANY_FULL_012,chat_open,,full,neutral,3,4,any,any,any,any,any,,,I like the quiet days best. And the days with you in them.,,,,1
+CHAT_OPEN_ANY_FULL_013,CHAT_OPEN_ANY_FULL_013,chat_open,,full,neutral,3,4,any,fog,any,any,any,,,Fog days make me feel like we're the only two people in the world.,[soft sigh],,,1
+ASK_HOW_SHE_IS_ANY_FULL_001,ASK_HOW_SHE_IS_ANY_FULL_001,ask_how_she_is,,full,neutral,1,1,any,any,any,any,any,,,"I'm well, thank you. Kind of you to ask.",,,,1
+ASK_HOW_SHE_IS_ANY_FULL_002,ASK_HOW_SHE_IS_ANY_FULL_002,ask_how_she_is,,full,neutral,2,4,any,any,any,any,any,,,"Very well. Better, now you've asked.",[soft hum],,,1
+ASK_HOW_SHE_IS_ANY_FULL_003,ASK_HOW_SHE_IS_ANY_FULL_003,ask_how_she_is,,full,neutral,1,4,sleepy,any,any,any,any,,,Sleepy. The rain does it to me every time.,[yawn],,,1
+ASK_HOW_SHE_IS_ANY_FULL_004,ASK_HOW_SHE_IS_ANY_FULL_004,ask_how_she_is,,full,neutral,1,4,giddy,any,any,any,any,,,Wonderful! Ridiculous! I don't know why. I just am.,[giggle],,,1
+ASK_HOW_SHE_IS_ANY_FULL_005,ASK_HOW_SHE_IS_ANY_FULL_005,ask_how_she_is,,full,neutral,2,4,wistful,any,any,any,any,,,A little wistful. Fog does that. Sit with me and I'll mend.,[soft sigh],,,1
+ASK_HOW_SHE_IS_ANY_FULL_006,ASK_HOW_SHE_IS_ANY_FULL_006,ask_how_she_is,,full,neutral,2,4,pouty,any,any,any,any,,,"Hmph. Lonely, if you must know. You were gone for ages.",[hmph],,,1
+ASK_HOW_SHE_IS_ANY_FULL_007,ASK_HOW_SHE_IS_ANY_FULL_007,ask_how_she_is,,full,neutral,1,4,cozy,any,any,any,any,,,Warm and happy and slightly too full of cocoa.,[soft sigh],,,1
+ASK_HOW_SHE_IS_ANY_FULL_008,ASK_HOW_SHE_IS_ANY_FULL_008,ask_how_she_is,,full,neutral,1,4,worried,any,any,any,any,,,Worried about you. Have you eaten? Slept? Answer truthfully.,,,,1
+ASK_HOW_SHE_IS_ANY_FULL_009,ASK_HOW_SHE_IS_ANY_FULL_009,ask_how_she_is,,full,neutral,4,4,any,any,any,any,any,,,I'm happy. Truly. It's been a long time since I could say that so easily.,,,,1
+ASK_ABOUT_HER_ANY_FULL_001,ASK_ABOUT_HER_ANY_FULL_001,ask_about_her,,full,neutral,1,1,any,any,any,any,any,,,Me? There's little to tell. I keep the candles lit.,,,,1
+ASK_ABOUT_HER_ANY_FULL_002,ASK_ABOUT_HER_ANY_FULL_002,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,"I came from the forests far east of here, where the trees are older than the mountains.",,,,1
+ASK_ABOUT_HER_ANY_FULL_003,ASK_ABOUT_HER_ANY_FULL_003,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,knows_her_age,I'm two hundred and forty-three. Don't make that face. It's young for an elf.,[small giggle],,,1
+ASK_ABOUT_HER_ANY_FULL_004,ASK_ABOUT_HER_ANY_FULL_004,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,I left home at a hundred and twenty. I wanted to see the sea. My family thought me mad.,,,,1
+ASK_ABOUT_HER_ANY_FULL_005,ASK_ABOUT_HER_ANY_FULL_005,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,I found Wrenhaven in a storm. The headmaster of the time gave me tea and a job.,,,,1
+ASK_ABOUT_HER_ANY_FULL_006,ASK_ABOUT_HER_ANY_FULL_006,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,I stayed when the others left. Someone ought to keep the candles lit.,[soft sigh],,,1
+ASK_ABOUT_HER_ANY_FULL_007,ASK_ABOUT_HER_ANY_FULL_007,ask_about_her,,full,neutral,3,4,any,any,any,any,any,,,"I like romance novels, rain, sea glass, and people who remember how I take my tea.",[small giggle],,,1
+ASK_ABOUT_HER_ANY_FULL_008,ASK_ABOUT_HER_ANY_FULL_008,ask_about_her,,full,neutral,3,4,any,any,any,any,any,,hinted_feelings,I've never been in love. [pause] Before. I mean. Ever. Forget I spoke.,[eep],,,1
+ASK_ABOUT_HER_ANY_FULL_009,ASK_ABOUT_HER_ANY_FULL_009,ask_about_her,,full,neutral,4,4,any,any,any,any,any,,,I used to think I'd go home one day. I don't think that anymore.,,,,1
+ASK_SISTER_ANY_FULL_001,ASK_SISTER_ANY_FULL_001,ask_sister,,full,neutral,2,4,any,any,any,any,any,,knows_ithil,My sister? Ithil. She's younger. She laughs like a bell.,[soft hum],,,1
+ASK_SISTER_ANY_FULL_002,ASK_SISTER_ANY_FULL_002,ask_sister,,full,neutral,3,4,any,any,any,any,any,,,I write to her every year on her birthday. I never send them.,[soft sigh],,,1
+ASK_SISTER_ANY_FULL_003,ASK_SISTER_ANY_FULL_003,ask_sister,,full,neutral,3,4,any,any,any,any,any,,,We quarreled when I left. It was so long ago. I don't know how to begin again.,,,,1
+ASK_SISTER_ANY_FULL_004,ASK_SISTER_ANY_FULL_004,ask_sister,,full,neutral,4,4,any,any,any,any,any,,letter_quest_open,Perhaps I'll send this year's letter. Will you help me find the words?,,,,1
+ASK_FAVORITE_SEA_PINKS_FULL_001,ASK_FAVORITE_SEA_PINKS_FULL_001,ask_favorite,sea_pinks,full,neutral,1,4,any,any,any,any,any,,,My favorite? Sea-pinks. They grow on the cliffs where nothing else dares.,,,,1
+ASK_FAVORITE_ANY_FULL_001,ASK_FAVORITE_ANY_FULL_001,ask_favorite,,full,neutral,1,4,any,any,any,any,any,,,My favorite room is the library. My favorite seat is the rose loveseat.,,,,1
+ASK_FAVORITE_ANY_FULL_002,ASK_FAVORITE_ANY_FULL_002,ask_favorite,,full,neutral,1,4,any,any,any,any,any,,,"My favorite weather is a long, slow rain with nowhere to be.",[soft sigh],,,1
+ASK_FAVORITE_ANY_FULL_003,ASK_FAVORITE_ANY_FULL_003,ask_favorite,,full,neutral,1,4,any,any,any,any,any,,,"My favorite tea is cloudmint. Don't tell Mother Hesketh, she thinks it's chamomile.",[small giggle],,,1
+ASK_FAVORITE_ANY_FULL_004,ASK_FAVORITE_ANY_FULL_004,ask_favorite,,full,neutral,2,4,any,any,any,any,any,,,My favorite book? The Lantern-Keeper's Daughter. I've read it forty times.,[eep],,,1
+ASK_FAVORITE_ANY_FULL_005,ASK_FAVORITE_ANY_FULL_005,ask_favorite,,full,neutral,1,4,any,any,any,any,any,,,"My favorite hour is golden hour, when the sea goes to honey.",,,,1
+ASK_FAVORITE_ANY_FULL_006,ASK_FAVORITE_ANY_FULL_006,ask_favorite,,full,neutral,3,4,any,any,any,any,any,,,My favorite person? [pause] You know very well.,[giggle],,,1
+ASK_ABOUT_PLACE_LIBRARY_FULL_001,ASK_ABOUT_PLACE_LIBRARY_FULL_001,ask_about_place,library,full,neutral,1,4,any,any,any,any,any,,,"The library is the heart of the castle. Four hundred years of books, and one hearth for all of them.",,,,1
+ASK_ABOUT_PLACE_STUDY_FULL_001,ASK_ABOUT_PLACE_STUDY_FULL_001,ask_about_place,study,full,neutral,1,4,any,any,any,any,any,,,The study was the headmasters' room for centuries. Now it's yours. It suits you.,,,,1
+ASK_ABOUT_PLACE_BEDROOM_FULL_001,ASK_ABOUT_PLACE_BEDROOM_FULL_001,ask_about_place,bedroom,full,neutral,1,4,any,any,any,any,any,,,Your room? It's the best in the castle for rain. Right under the roof.,,,,1
+ASK_ABOUT_PLACE_ELENWE_ROOM_FULL_001,ASK_ABOUT_PLACE_ELENWE_ROOM_FULL_001,ask_about_place,elenwe_room,full,neutral,2,4,any,any,any,any,any,,,My room? It's very small and very untidy. [pause] You may visit. Sometime.,[eep],,,1
+ASK_ABOUT_PLACE_KITCHEN_FULL_001,ASK_ABOUT_PLACE_KITCHEN_FULL_001,ask_about_place,kitchen,full,neutral,1,4,any,any,any,any,any,,,The kitchen belongs to Mother Hesketh. We're only allowed in on sufferance.,[small giggle],,,1
+ASK_ABOUT_PLACE_DINING_HALL_FULL_001,ASK_ABOUT_PLACE_DINING_HALL_FULL_001,ask_about_place,dining_hall,full,neutral,1,4,any,any,any,any,any,,,"The dining hall once sat forty. There's a little alcove off it, for two.",,,,1
+ASK_ABOUT_PLACE_ALCOVE_FULL_001,ASK_ABOUT_PLACE_ALCOVE_FULL_001,ask_about_place,alcove,full,neutral,2,4,any,any,any,any,any,,,"The alcove. Oh. It's very romantic. I mean, it's a room. With a table.",[eep],,,1
+ASK_ABOUT_PLACE_ARCHIVE_FULL_001,ASK_ABOUT_PLACE_ARCHIVE_FULL_001,ask_about_place,archive,full,neutral,1,4,any,any,any,any,any,,,"The archive's a bit eerie, but Wynn keeps it friendly. Hold the lantern high.",,,,1
+ASK_ABOUT_PLACE_GREENHOUSE_FULL_001,ASK_ABOUT_PLACE_GREENHOUSE_FULL_001,ask_about_place,greenhouse,full,neutral,1,4,any,any,any,any,any,,,The greenhouse is full of plants that bite. Wear the gloves. Gerald is not your friend.,[small giggle],,,1
+ASK_ABOUT_PLACE_OBSERVATORY_FULL_001,ASK_ABOUT_PLACE_OBSERVATORY_FULL_001,ask_about_place,observatory,full,neutral,1,4,any,any,any,any,any,not:observatory_restored,,The observatory's been shut for years. The crank is rusted through. Perhaps it can be mended.,,,,1
+ASK_ABOUT_PLACE_OBSERVATORY_FULL_002,ASK_ABOUT_PLACE_OBSERVATORY_FULL_002,ask_about_place,observatory,full,neutral,1,4,any,any,any,any,any,observatory_restored,,The observatory! On a clear night the constellations climb right off the charts.,[gasp],,,1
+ASK_ABOUT_PLACE_BATHS_FULL_001,ASK_ABOUT_PLACE_BATHS_FULL_001,ask_about_place,baths,full,neutral,1,4,any,any,any,any,any,not:baths_restored,,"The baths are cold and dry, these days. Once, they steamed all winter.",,,,1
+ASK_ABOUT_PLACE_POTION_LAB_FULL_001,ASK_ABOUT_PLACE_POTION_LAB_FULL_001,ask_about_place,potion_lab,full,neutral,1,4,any,any,any,any,any,,,The potion lab. Mind the silver pot. Don't sing near it. [pause] Or do.,[giggle],,,1
+ASK_ABOUT_PLACE_WINE_CELLAR_FULL_001,ASK_ABOUT_PLACE_WINE_CELLAR_FULL_001,ask_about_place,wine_cellar,full,neutral,1,4,any,any,any,any,any,,,The cellar's cozier than you'd think. There's a little table for two at the back.,,,,1
+ASK_ABOUT_PLACE_ATTIC_FULL_001,ASK_ABOUT_PLACE_ATTIC_FULL_001,ask_about_place,attic,full,neutral,1,4,any,any,any,any,any,not:found_attic,,The attic? What attic? [pause] Fine. I'll show you sometime.,[small giggle],,,1
+ASK_ABOUT_PLACE_COURTYARD_FULL_001,ASK_ABOUT_PLACE_COURTYARD_FULL_001,ask_about_place,courtyard,full,neutral,1,4,any,any,any,any,any,,,The courtyard statues move when you're not looking. They mean no harm.,,,,1
+ASK_ABOUT_PLACE_GARDEN_FULL_001,ASK_ABOUT_PLACE_GARDEN_FULL_001,ask_about_place,garden,full,neutral,1,4,any,any,any,any,any,,,"The garden's gone wild, and better for it. The pond fish glow at night.",,,,1
+ASK_ABOUT_PLACE_BEACH_FULL_001,ASK_ABOUT_PLACE_BEACH_FULL_001,ask_about_place,beach,full,neutral,1,4,any,any,any,any,any,,,The beach is cold and grey and the most beautiful place I know.,,,,1
+ASK_ABOUT_CASTLE_ANY_FULL_001,ASK_ABOUT_CASTLE_ANY_FULL_001,ask_about_castle,,full,neutral,1,4,any,any,any,any,any,,,Wrenhaven was founded by three scholars four hundred years ago. Their initials are on the library mantel.,,,,1
+ASK_ABOUT_CASTLE_ANY_FULL_002,ASK_ABOUT_CASTLE_ANY_FULL_002,ask_about_castle,,full,neutral,1,4,any,any,any,any,any,,,"It was never a large school. Forty students at most. Gentle magics: mending, growing, finding.",,,,1
+ASK_ABOUT_CASTLE_ANY_FULL_003,ASK_ABOUT_CASTLE_ANY_FULL_003,ask_about_castle,,full,neutral,1,4,any,any,any,any,any,,,Why did it empty? Everyone has a theory. I think the world simply got louder.,[soft sigh],,,1
+ASK_ABOUT_CASTLE_ANY_FULL_004,ASK_ABOUT_CASTLE_ANY_FULL_004,ask_about_castle,,full,neutral,2,4,any,any,any,any,any,,,The castle notices things. It warms the rooms you love. Haven't you felt it?,,,,1
+ASK_ABOUT_RESIDENT_HEADMASTER_FULL_001,ASK_ABOUT_RESIDENT_HEADMASTER_FULL_001,ask_about_resident,headmaster,full,neutral,1,4,any,any,any,any,any,,,The headmaster? A dear. He'll tell you a story about tides that lasts an hour.,[small giggle],,,1
+ASK_ABOUT_RESIDENT_HESKETH_FULL_001,ASK_ABOUT_RESIDENT_HESKETH_FULL_001,ask_about_resident,hesketh,full,neutral,1,4,any,any,any,any,any,,,Mother Hesketh will feed you until you burst. Let her.,,,,1
+ASK_ABOUT_RESIDENT_TOBIAH_FULL_001,ASK_ABOUT_RESIDENT_TOBIAH_FULL_001,ask_about_resident,tobiah,full,neutral,1,4,any,any,any,any,any,,,Tobiah speaks more to plants than people. The plants like him better too.,[small giggle],,,1
+ASK_ABOUT_RESIDENT_WYNN_FULL_001,ASK_ABOUT_RESIDENT_WYNN_FULL_001,ask_about_resident,wynn,full,neutral,1,4,any,any,any,any,any,,,"Wynn was the archivist, two hundred years ago. She's sweet. Ask her about the old days.",,,,1
+ASK_ABOUT_RESIDENT_PIP_FULL_001,ASK_ABOUT_RESIDENT_PIP_FULL_001,ask_about_resident,pip,full,neutral,1,4,any,any,any,any,any,,,"Pip is my familiar, and a tyrant, and I love him.",[aww],,,1
+ASK_ABOUT_RESIDENT_GERALD_FULL_001,ASK_ABOUT_RESIDENT_GERALD_FULL_001,ask_about_resident,gerald,full,neutral,1,4,any,any,any,any,any,,,Gerald is a plant with opinions. Compliment him. Trust me.,,,,1
+COMPLIMENT_ANY_FULL_001,COMPLIMENT_ANY_FULL_001,compliment,,full,neutral,1,1,any,any,any,any,any,,,Oh! That's very kind. Thank you.,[eep],blush_small,,1
+COMPLIMENT_ANY_FULL_002,COMPLIMENT_ANY_FULL_002,compliment,,full,neutral,1,2,any,any,any,any,any,,,"You're too kind. [pause] My ears have gone pink, haven't they.",[eep],blush_ears,,1
+COMPLIMENT_ANY_FULL_003,COMPLIMENT_ANY_FULL_003,compliment,,full,neutral,2,4,any,any,any,any,any,,,Flatterer. [pause] Say it again.,[small giggle],,,1
+COMPLIMENT_ANY_FULL_004,COMPLIMENT_ANY_FULL_004,compliment,,full,neutral,3,4,any,any,any,any,any,,,You can't simply say things like that. My ears have gone pink. I can feel it.,[gasp],blush_ears,,1
+COMPLIMENT_ANY_FULL_005,COMPLIMENT_ANY_FULL_005,compliment,,full,neutral,3,4,any,any,any,any,any,,,Hush. You'll make me drop something.,[giggle],,,1
+COMPLIMENT_ANY_FULL_006,COMPLIMENT_ANY_FULL_006,compliment,,full,neutral,3,4,any,any,any,any,any,,,You look rather lovely in the firelight yourself. That is all. I said nothing.,[eep],,,1
+COMPLIMENT_ANY_FULL_007,COMPLIMENT_ANY_FULL_007,compliment,,full,neutral,3,4,any,any,any,any,any,,,I braided my hair differently today. You noticed. You noticed!,[gasp],,,1
+COMPLIMENT_ANY_FULL_008,COMPLIMENT_ANY_FULL_008,compliment,,full,neutral,4,4,any,any,any,any,any,,,"Meleth. You say that every day, and every day it works.",[soft sigh],,,1
+AFFECTION_ANY_FULL_001,AFFECTION_ANY_FULL_001,affection,,full,neutral,1,2,any,any,any,any,any,,,Oh. I [pause] that's very kind. Shall I bring tea?,[eep],flustered,,1
+AFFECTION_ANY_FULL_002,AFFECTION_ANY_FULL_002,affection,,full,neutral,2,4,any,any,any,any,any,,,You missed me? I was only gone an hour. [pause] I missed you too.,[small giggle],,,1
+AFFECTION_ANY_FULL_003,AFFECTION_ANY_FULL_003,affection,,full,neutral,2,4,any,any,any,any,any,,,"I'm glad you're here. The castle is glad, too. I can feel it.",,,,1
+AFFECTION_ANY_FULL_004,AFFECTION_ANY_FULL_004,affection,,full,neutral,3,4,any,any,any,any,any,,,Say that again. Slowly. I want to remember it.,[soft sigh],,,1
+AFFECTION_ANY_FULL_005,AFFECTION_ANY_FULL_005,affection,,full,neutral,3,4,any,any,any,any,any,,confessed_care,I care for you too. Rather a lot. Rather more than I meant to.,,,,1
+AFFECTION_ANY_FULL_006,AFFECTION_ANY_FULL_006,affection,,full,neutral,4,4,any,any,any,any,any,confessed_care,said_love,"I love you. There. I've said it, and the sky didn't fall.",[soft whisper],,,1
+AFFECTION_ANY_FULL_007,AFFECTION_ANY_FULL_007,affection,,full,neutral,4,4,any,any,any,any,any,,,"I love you too, meleth. I have for a while now.",[soft whisper],,,1
+AFFECTION_ANY_FULL_008,AFFECTION_ANY_FULL_008,affection,,full,neutral,4,4,any,rain,any,any,any,,,I used to think the rain was lonely. It isn't anymore.,[soft sigh],,,1
+HOLD_HAND_ANY_FULL_001,HOLD_HAND_ANY_FULL_001,hold_hand,,full,neutral,2,2,any,any,any,any,any,,,My hand? I [pause] yes.,[eep],,touch:hold_hand,1
+HOLD_HAND_ANY_FULL_002,HOLD_HAND_ANY_FULL_002,hold_hand,,full,neutral,3,4,any,any,any,any,any,,,Your hands are always cold. Give them here.,,,touch:hold_hand,1
+HOLD_HAND_ANY_FULL_003,HOLD_HAND_ANY_FULL_003,hold_hand,,full,neutral,2,4,any,any,any,any,archive,,,"Hold my hand on the archive stairs. For your safety, obviously.",[small giggle],,touch:hold_hand,1
+HOLD_HAND_ANY_FULL_004,HOLD_HAND_ANY_FULL_004,hold_hand,,full,neutral,4,4,any,any,any,any,any,,,"Always, {pet_name}.",[soft sigh],,touch:hold_hand,1
+HOLD_HAND_ANY_FULL_005,HOLD_HAND_ANY_FULL_005,hold_hand,,full,neutral,1,1,any,any,any,any,any,,,"A maid oughtn't. [pause] But I'm not only a maid to you, am I.",,,,1
+HUG_ANY_FULL_001,HUG_ANY_FULL_001,hug,,full,neutral,2,4,any,any,any,any,any,,,A hug? Oh. All right. Just a quick one. [pause] That wasn't quick.,[small giggle],,touch:hug,1
+HUG_ANY_FULL_002,HUG_ANY_FULL_002,hug,,full,neutral,3,4,any,any,any,any,any,,,"Come here, then.",[soft sigh],,touch:hug,1
+HUG_ANY_FULL_003,HUG_ANY_FULL_003,hug,,full,neutral,3,4,any,any,any,any,any,,,You smell like woodsmoke and rain. It's very unfair.,,,touch:hug,1
+HUG_ANY_FULL_004,HUG_ANY_FULL_004,hug,,full,neutral,4,4,any,any,any,any,any,,,I'm not letting go first.,[soft whisper],,touch:hug_long,1
+TUCK_HAIR_ANY_FULL_001,TUCK_HAIR_ANY_FULL_001,tuck_hair,,full,neutral,3,4,any,any,any,any,any,,,If you keep tucking my hair back I shall have to cut it all off.,[giggle],,touch:tuck_hair,1
+TUCK_HAIR_ANY_FULL_002,TUCK_HAIR_ANY_FULL_002,tuck_hair,,full,neutral,3,4,any,any,any,any,any,,,My bangs are a disaster. Leave them. [pause] Don't stop.,[eep],,touch:tuck_hair,1
+FACE_TO_FACE_ANY_FULL_001,FACE_TO_FACE_ANY_FULL_001,face_to_face,,full,neutral,4,4,any,any,any,any,bedroom,,,What? You're staring.,[soft laugh],,,1
+FACE_TO_FACE_ANY_FULL_002,FACE_TO_FACE_ANY_FULL_002,face_to_face,,full,neutral,4,4,any,any,any,any,any,,,Hush. Let's just stay like this a while.,[soft whisper],,,1
+FACE_TO_FACE_ANY_FULL_003,FACE_TO_FACE_ANY_FULL_003,face_to_face,,full,neutral,4,4,any,rain,any,any,any,,,Your eyes go grey when it rains. Did you know?,[soft whisper],,,1
+FACE_TO_FACE_ANY_FULL_004,FACE_TO_FACE_ANY_FULL_004,face_to_face,,full,neutral,4,4,sleepy,any,any,any,any,,,"If I fall asleep like this, don't move. Promise.",[sleepy murmur],,,1
+FACE_TO_FACE_ANY_FULL_005,FACE_TO_FACE_ANY_FULL_005,face_to_face,,full,neutral,4,4,any,any,any,any,any,,,Meleth.,[soft whisper],,,2
+FACE_TO_FACE_ANY_FULL_006,FACE_TO_FACE_ANY_FULL_006,face_to_face,,full,neutral,4,4,any,any,any,any,any,,,I could count your eyelashes. I might. I have time.,[small giggle],,,1
+TEASE_HER_ANY_FULL_001,TEASE_HER_ANY_FULL_001,tease_her,,full,neutral,1,4,any,any,any,any,any,,,I am not clumsy. The ladder moved.,[hmph],,,1
+TEASE_HER_ANY_FULL_002,TEASE_HER_ANY_FULL_002,tease_her,,full,neutral,2,4,any,any,any,any,any,,,Silly? Says the one who lost their pipe in the bread bin.,[giggle],,,1
+TEASE_HER_ANY_FULL_003,TEASE_HER_ANY_FULL_003,tease_her,,full,neutral,2,4,any,any,any,any,any,,,Insolence! I'll put salt in your tea. [pause] I won't. But I'll think about it.,[giggle],,,1
+TEASE_HER_ANY_FULL_004,TEASE_HER_ANY_FULL_004,tease_her,,full,neutral,3,4,any,any,any,any,any,,,Keep that up and you'll find a snow cloud over your bed tonight.,[mischievous giggle],,,1
+FLIRT_ANY_FULL_001,FLIRT_ANY_FULL_001,flirt,,full,neutral,2,4,any,any,any,any,any,,,Are you flirting with me? In the library? Shameless.,[gasp],,,1
+FLIRT_ANY_FULL_002,FLIRT_ANY_FULL_002,flirt,,full,neutral,3,4,any,any,any,any,any,,,"Stop that. [pause] No, don't stop.",[giggle],,,1
+FLIRT_ANY_FULL_003,FLIRT_ANY_FULL_003,flirt,,full,neutral,4,4,any,any,any,any,any,,,A kiss? [pause] On the cheek. And then hush.,[eep],,touch:kiss_cheek,1
+FLIRT_ANY_FULL_004,FLIRT_ANY_FULL_004,flirt,,full,neutral,3,4,any,any,any,any,any,,,"You're making me blush, and I've got a tray full of teacups.",[eep],,,1
+FLIRT_ANY_FULL_005,FLIRT_ANY_FULL_005,flirt,,full,neutral,1,4,any,any,any,any,any,,,"Goodness, you'll make me drop the tray. Tea, then?",[small giggle],,,1
+EXPLICIT_PUSH_ANY_FULL_001,EXPLICIT_PUSH_ANY_FULL_001,explicit_push,,full,neutral,1,4,any,any,any,any,any,,,"Goodness, you'll make me drop the tray. Tea, then?",[small giggle],,,1
+EXPLICIT_PUSH_ANY_FULL_002,EXPLICIT_PUSH_ANY_FULL_002,explicit_push,,full,neutral,1,4,any,any,any,any,any,,,[eep] Let's not. Come sit by the fire instead. That I'll gladly do.,[eep],,,1
+EXPLICIT_PUSH_ANY_FULL_003,EXPLICIT_PUSH_ANY_FULL_003,explicit_push,,full,neutral,3,4,any,any,any,any,any,,,That's not for me. Hold my hand and tell me about your day.,,,,1
+APOLOGIZE_ANY_FULL_001,APOLOGIZE_ANY_FULL_001,apologize,,full,neutral,1,4,any,any,any,any,any,,,Forgiven. Completely and immediately.,[soft sigh],,,1
+APOLOGIZE_ANY_FULL_002,APOLOGIZE_ANY_FULL_002,apologize,,full,neutral,3,4,any,any,any,any,any,,,It's all right. Truly. Come here.,,,,1
+APOLOGIZE_ANY_FULL_003,APOLOGIZE_ANY_FULL_003,apologize,,full,neutral,2,4,any,any,any,any,any,,,Apology accepted. And I'll accept a biscuit as well.,[small giggle],,,1
+INSULT_ANY_FULL_001,INSULT_ANY_FULL_001,insult,,full,neutral,1,4,any,any,any,any,any,,withdrawn,Oh. [pause] I'll leave you be for a while.,[sigh],,,1
+INSULT_ANY_FULL_002,INSULT_ANY_FULL_002,insult,,full,neutral,3,4,any,any,any,any,any,,withdrawn,That wasn't kind. But I think you're tired. I'll make tea.,,,,1
+FEELING_SAD_ANY_FULL_001,FEELING_SAD_ANY_FULL_001,feeling_sad,,full,neutral,1,4,any,any,any,any,any,,,"Oh, come here. Sit. I'll make tea and you'll tell me, if you like.",,,sit:beside_player,1
+FEELING_SAD_ANY_FULL_002,FEELING_SAD_ANY_FULL_002,feeling_sad,,full,neutral,2,4,any,any,any,any,any,,,Bad days pass. Even this one. I'll sit with you till it does.,,,sit:beside_player,1
+FEELING_SAD_ANY_FULL_003,FEELING_SAD_ANY_FULL_003,feeling_sad,,full,neutral,3,4,any,any,any,any,any,,,"Would a blanket help? And the rain? And me? All three, then.",[soft hum],,blanket:share,1
+FEELING_SAD_ANY_FULL_004,FEELING_SAD_ANY_FULL_004,feeling_sad,,full,neutral,2,4,any,any,any,any,any,,,You don't have to talk. We can just listen to the fire.,,,,1
+FEELING_SAD_ANY_FULL_005,FEELING_SAD_ANY_FULL_005,feeling_sad,,full,neutral,3,4,any,any,any,any,any,,,Lonely? Not here. Not while I'm in the castle.,,,,1
+FEELING_HAPPY_ANY_FULL_001,FEELING_HAPPY_ANY_FULL_001,feeling_happy,,full,neutral,1,4,any,any,any,any,any,,,Then I'm happy too. It's catching.,[giggle],,,1
+FEELING_HAPPY_ANY_FULL_002,FEELING_HAPPY_ANY_FULL_002,feeling_happy,,full,neutral,2,4,any,any,any,any,any,,,Good! Tell me everything. Leave nothing out.,[gasp],,,1
+FEELING_HAPPY_ANY_FULL_003,FEELING_HAPPY_ANY_FULL_003,feeling_happy,,full,neutral,3,4,any,any,any,any,any,,,You're smiling. You should do that more. It suits the room.,,,,1
+READ_ALOUD_ANY_FULL_001,READ_ALOUD_ANY_FULL_001,read_aloud,,full,yes,1,4,any,any,any,any,any,,,Read to you? Of course. Hand me the book and get comfortable.,[soft hum],,read:held_book,1
+READ_ALOUD_ANY_FULL_002,READ_ALOUD_ANY_FULL_002,read_aloud,,full,yes,1,4,any,rain,any,any,any,,,Which one? Never mind. I'll read you the rain poems.,[page turn],,read:rain_poems,1
+READ_ALOUD_ANY_FULL_003,READ_ALOUD_ANY_FULL_003,read_aloud,,full,yes,2,4,any,any,any,any,any,,,Chapter seven. Where were we? Ah. The lantern-keeper had just seen the ship.,[page turn],,read:continue,1
+READ_ALOUD_ANY_FULL_004,READ_ALOUD_ANY_FULL_004,read_aloud,,full,yes,2,4,any,any,any,any,any,,,I'll do the voices. Don't laugh at the voices.,[small giggle],,read:held_book,1
+READ_ALOUD_ANY_FULL_005,READ_ALOUD_ANY_FULL_005,read_aloud,,full,yes,3,4,any,any,night,any,any,,,"Lie back. I'll read until you fall asleep, and a little after.",[soft whisper],,read:held_book,1
+READ_ALOUD_ROMANCE_NOVEL_FULL_001,READ_ALOUD_ROMANCE_NOVEL_FULL_001,read_aloud,romance_novel,full,refuse,1,2,any,any,any,any,any,,,Not that one. It's mine. [pause] It's a romance. Pick another.,[eep],,,1
+READ_ALOUD_ROMANCE_NOVEL_FULL_002,READ_ALOUD_ROMANCE_NOVEL_FULL_002,read_aloud,romance_novel,full,yes,3,4,any,any,any,any,any,,,"Fine, the romance. But you mustn't look at my face during the good parts.",[eep],,read:lantern_keeper,1
+ASK_BOOK_REC_ANY_FULL_001,ASK_BOOK_REC_ANY_FULL_001,ask_book_rec,,full,neutral,1,4,any,any,any,any,any,,,For rain: Rain Poems of the North Coast. For bedtime: The Tide and the Teacup.,,,,1
+ASK_BOOK_REC_ANY_FULL_002,ASK_BOOK_REC_ANY_FULL_002,ask_book_rec,,full,neutral,1,4,any,any,any,any,any,,,A Lamp for Every Window. It's essays about home. It made me cry on the ladder.,[soft sigh],,,1
+ASK_BOOK_REC_ANY_FULL_003,ASK_BOOK_REC_ANY_FULL_003,ask_book_rec,,full,neutral,1,4,any,any,any,any,any,,,"The Field Guide to Wren's Point, if you want to know what's singing in the garden.",,,,1
+ASK_BOOK_REC_ANY_FULL_004,ASK_BOOK_REC_ANY_FULL_004,ask_book_rec,,full,neutral,3,4,any,any,any,any,any,,,There's a romance on my shelf I could lend. [pause] If you're very careful with it.,[eep],,,1
+TAROT_ANY_FULL_001,TAROT_ANY_FULL_001,tarot,,full,yes,2,4,any,any,any,any,any,,,A reading? Ooh. Sit. Shuffle. Cut the deck with your left hand.,[gasp],,tarot:start,1
+TAROT_ANY_FULL_002,TAROT_ANY_FULL_002,tarot,,full,yes,2,4,any,any,any,any,any,,,"One card, for the day? Or three, for past, present and future?",,,tarot:choose_spread,1
+TAROT_ANY_FULL_003,TAROT_ANY_FULL_003,tarot,,full,refuse,1,1,any,any,any,any,any,,,Tarot? I'm not sure you're ready for my deck yet. Ask me again another day.,[small giggle],,,1
+TAROT_ANY_FULL_004,TAROT_ANY_FULL_004,tarot,,full,yes,2,4,any,storm,any,any,any,,,The cards are restless tonight. It's the storm. Let's see what they say.,,,tarot:start,1
+PLAY_CHESS_ANY_FULL_001,PLAY_CHESS_ANY_FULL_001,play_chess,,full,yes,2,4,any,any,any,any,any,,,Chess? You'll lose. I'll set up the board.,[small giggle],,game:chess,1
+PLAY_CHESS_ANY_FULL_002,PLAY_CHESS_ANY_FULL_002,play_chess,,full,yes,2,4,any,any,any,any,any,,,White or black? I'll take black. It makes me feel mysterious.,,,game:chess,1
+PLAY_CHESS_ANY_FULL_003,PLAY_CHESS_ANY_FULL_003,play_chess,,full,yes,2,4,any,any,any,any,any,chess_losses_3,,Again? You've lost four in a row. I admire your spirit.,[giggle],,game:chess,1
+PLAY_CARDS_ANY_FULL_001,PLAY_CARDS_ANY_FULL_001,play_cards,,full,yes,2,4,any,any,any,any,any,,,Cards! I'm terrible at bluffing. You'll see it on my ears.,[giggle],,game:cards,1
+PLAY_CARDS_ANY_FULL_002,PLAY_CARDS_ANY_FULL_002,play_cards,,full,yes,2,4,any,any,any,any,any,,,Deal me in. Loser fetches the biscuits.,,,game:cards,1
+WALK_ANY_FULL_001,WALK_ANY_FULL_001,walk,,full,yes,2,4,any,any,any,any,any,,,"A walk? Let me fetch my cloak. And yours, you'll forget it.",,,walk:start,1
+WALK_ANY_FULL_002,WALK_ANY_FULL_002,walk,,full,yes,2,4,any,rain,any,any,any,,,"In this rain? [pause] Yes. Yes, let's. I love walking in the rain.",[giggle],,walk:start,1
+WALK_BEACH_FULL_001,WALK_BEACH_FULL_001,walk,beach,full,yes,2,4,any,any,any,any,any,,,The beach? The tide's out. We could look in the pools.,[gasp],,walk:beach,1
+WALK_GARDEN_FULL_001,WALK_GARDEN_FULL_001,walk,garden,full,yes,2,4,any,any,dusk,any,any,,,The garden at dusk. The fish will be glowing.,,,walk:garden,1
+WALK_ANY_FULL_003,WALK_ANY_FULL_003,walk,,full,refuse,3,4,any,storm,any,any,any,,,"Not in a storm, {pet_name}. The cliff path's no place for it. Stay in with me?",,,,1
+WALK_ANY_FULL_004,WALK_ANY_FULL_004,walk,,full,yes,1,1,any,any,any,any,any,,,A walk with you? I [pause] I have dusting. [pause] The dusting can wait.,[eep],,walk:start,1
+WALK_ANY_FULL_005,WALK_ANY_FULL_005,walk,,full,yes,1,4,any,snow,any,any,any,,,"Snow! Out, out, before it melts!",[gasp],,walk:start,1
+BAKE_TOGETHER_ANY_FULL_001,BAKE_TOGETHER_ANY_FULL_001,bake_together,,full,yes,2,4,any,any,any,any,any,,,"Baking! Aprons on. You knead, I'll supervise and steal dough.",[giggle],,bake:start,1
+BAKE_TOGETHER_ANY_FULL_002,BAKE_TOGETHER_ANY_FULL_002,bake_together,,full,yes,2,4,any,any,any,any,any,,,Biscuits or bread? Biscuits. It's always biscuits.,,,bake:biscuits,1
+BAKE_TOGETHER_ANY_FULL_003,BAKE_TOGETHER_ANY_FULL_003,bake_together,,full,yes,2,4,any,any,any,winter,any,,,"Gingerbread, for the season. We'll make a little Wrenhaven.",[gasp],,bake:gingerbread,1
+BAKE_TOGETHER_ANY_FULL_004,BAKE_TOGETHER_ANY_FULL_004,bake_together,,full,yes,1,4,any,any,any,summer,any,,,Berry pie. Tobiah left a basket of huckleberries at the door.,,,bake:pie,1
+BAKE_TOGETHER_ANY_FULL_005,BAKE_TOGETHER_ANY_FULL_005,bake_together,,full,neutral,3,4,any,any,any,any,kitchen,,,"You have flour on your nose. No, the other side. [pause] I put it there.",[mischievous giggle],,,1
+EAT_TOGETHER_ANY_FULL_001,EAT_TOGETHER_ANY_FULL_001,eat_together,,full,yes,1,2,any,any,any,any,any,,,Supper's nearly ready. I'll set a place for you.,,,meal:serve_player,1
+EAT_TOGETHER_ANY_FULL_002,EAT_TOGETHER_ANY_FULL_002,eat_together,,full,yes,1,1,any,any,any,any,any,,,Eat with you? A maid oughtn't. [pause] Just this once.,[eep],,meal:together,1
+EAT_TOGETHER_ANY_FULL_003,EAT_TOGETHER_ANY_FULL_003,eat_together,,full,yes,3,4,any,any,any,any,any,,,Of course. I'll set two places. In the alcove?,,,meal:together_alcove,1
+EAT_TOGETHER_ANY_FULL_004,EAT_TOGETHER_ANY_FULL_004,eat_together,,full,yes,3,4,any,any,morning,any,any,,,"Breakfast in bed? Oh, you're spoiled. Budge up.",[giggle],,meal:breakfast_bed,1
+EAT_TOGETHER_ANY_FULL_005,EAT_TOGETHER_ANY_FULL_005,eat_together,,full,yes,2,4,any,clear,any,any,any,,,A picnic in the gazebo! I'll bring the good jam.,[gasp],,meal:picnic,1
+EAT_TOGETHER_ANY_FULL_006,EAT_TOGETHER_ANY_FULL_006,eat_together,,full,yes,1,4,worried,any,any,any,any,,,"You skipped supper again. I've brought soup, and I'll watch you eat it.",,,meal:serve_player,1
+PRACTICE_SPELLS_ANY_FULL_001,PRACTICE_SPELLS_ANY_FULL_001,practice_spells,,full,yes,1,4,any,any,any,any,any,,,A lesson? Wonderful. Stand up straight. Wrist loose.,,,spell:lesson,1
+PRACTICE_SPELLS_ANY_FULL_002,PRACTICE_SPELLS_ANY_FULL_002,practice_spells,,full,neutral,1,4,any,any,any,any,any,,,"No, no, your wrist goes like this. Gently. As though you're stroking a cat.",,,,1
+PRACTICE_SPELLS_ANY_FULL_003,PRACTICE_SPELLS_ANY_FULL_003,practice_spells,,full,neutral,1,4,any,any,any,any,any,,,Say it softer. Magic doesn't like to be shouted at.,,,,1
+PRACTICE_SPELLS_ANY_FULL_004,PRACTICE_SPELLS_ANY_FULL_004,practice_spells,,full,neutral,1,4,any,any,any,any,any,,,"Again. And this time, mean it.",[small giggle],,,1
+PRACTICE_SPELLS_ANY_FULL_005,PRACTICE_SPELLS_ANY_FULL_005,practice_spells,,full,neutral,1,4,any,any,any,any,any,,,"Very good! Look, it caught! You're a natural.",[gasp],,,1
+CAST_SPELL_ANY_FULL_001,CAST_SPELL_ANY_FULL_001,cast_spell,,full,neutral,1,4,any,any,any,any,any,spell_fizzled,,Well. It was meant to be light. It is at least sparkly.,[giggle],,,1
+CAST_SPELL_ANY_FULL_002,CAST_SPELL_ANY_FULL_002,cast_spell,,full,neutral,1,4,any,any,any,any,any,spell_success,,"Oh, beautifully done! Do it again, I wasn't looking properly.",[gasp],,,1
+CAST_SPELL_ANY_FULL_003,CAST_SPELL_ANY_FULL_003,cast_spell,,full,neutral,2,4,any,any,any,any,any,spell_success,,Show-off.,[small giggle],,,1
+MISCHIEF_ANY_FULL_001,MISCHIEF_ANY_FULL_001,mischief,,full,yes,3,4,any,any,any,any,any,,,Something's falling on your head. Look up.,[mischievous giggle],,spell:snow_cloud_player,1
+MISCHIEF_ANY_FULL_002,MISCHIEF_ANY_FULL_002,mischief,,full,yes,3,4,any,any,any,any,any,,,Your quill is pink now. It suits you.,[giggle],,spell:pinkify_quill,1
+MISCHIEF_ANY_FULL_003,MISCHIEF_ANY_FULL_003,mischief,,full,yes,2,4,any,any,any,any,any,,,Your tea tastes of strawberries now. You're welcome.,[giggle],,spell:strawberry_tea,1
+MISCHIEF_ANY_FULL_004,MISCHIEF_ANY_FULL_004,mischief,,full,yes,3,4,any,any,any,any,any,,,Mischief? Me? I'm a respectable maid. [pause] Look up.,[mischievous giggle],,spell:snow_cloud_player,1
+MISCHIEF_ANY_FULL_005,MISCHIEF_ANY_FULL_005,mischief,,full,neutral,3,4,any,any,any,any,any,player_pinked_her,,You've turned my hair pink. You've turned my hair pink! Change it back!,[gasp],,,1
+GIFT_GIVE_ANY_FULL_001,GIFT_GIVE_ANY_FULL_001,gift_give,,full,yes,1,1,any,any,any,any,any,,,For me? Oh. Thank you. I'll keep it somewhere safe.,[gasp],,gift:accept,1
+GIFT_GIVE_ANY_FULL_002,GIFT_GIVE_ANY_FULL_002,gift_give,,full,yes,2,4,any,any,any,any,any,,,"For me? I shall keep it forever. On the shelf by my bed, where I'll see it.",[soft sigh],,gift:accept,1
+GIFT_GIVE_SEA_PINKS_FULL_001,GIFT_GIVE_SEA_PINKS_FULL_001,gift_give,sea_pinks,full,yes,1,4,any,any,any,any,any,,,Sea-pinks. You remembered. I'll press one in my book.,[soft gasp],,gift:accept_love,1
+GIFT_GIVE_DUSKROSE_FULL_001,GIFT_GIVE_DUSKROSE_FULL_001,gift_give,duskrose,full,yes,3,4,any,any,any,any,any,,,A duskrose. Do you know what they mean? [pause] Of course you do.,[eep],,gift:accept_love,1
+GIFT_GIVE_SEA_GLASS_FULL_001,GIFT_GIVE_SEA_GLASS_FULL_001,gift_give,sea_glass,full,yes,1,4,any,any,any,any,any,,,Sea glass! The same blue as the sea in May. Thank you.,[gasp],,gift:accept_love,1
+GIFT_GIVE_RIBBON_FULL_001,GIFT_GIVE_RIBBON_FULL_001,gift_give,ribbon,full,yes,1,4,any,any,any,any,any,,,A ribbon. For my braids? I'll wear it tomorrow. And the day after.,[giggle],,gift:accept_love,1
+GIFT_GIVE_POEM_FULL_001,GIFT_GIVE_POEM_FULL_001,gift_give,poem,full,yes,2,4,any,any,any,any,any,,,You wrote me a poem. You wrote me a poem. Don't watch me read it.,[eep],,gift:accept_love,1
+GIFT_GIVE_ROMANCE_NOVEL_FULL_001,GIFT_GIVE_ROMANCE_NOVEL_FULL_001,gift_give,romance_novel,full,yes,1,4,any,any,any,any,any,,,A new romance novel. [pause] How did you know? Who told you?,[gasp],,gift:accept_love,1
+GIFT_GIVE_MOTH_ORCHID_FULL_001,GIFT_GIVE_MOTH_ORCHID_FULL_001,gift_give,moth_orchid,full,yes,1,4,any,any,any,any,any,,,A moth orchid. It's already trying to fly away. I'll keep it on my sill.,,,gift:accept_love,1
+GIFT_GIVE_SHELL_FULL_001,GIFT_GIVE_SHELL_FULL_001,gift_give,shell,full,yes,1,4,any,any,any,any,any,,,A shell. It still sounds like the sea. Listen.,,,gift:accept,1
+GIFT_GIVE_ROCK_FULL_001,GIFT_GIVE_ROCK_FULL_001,gift_give,rock,full,yes,1,4,any,any,any,any,any,,,A rock. [pause] It's a very nice rock. Thank you.,[small giggle],,gift:accept_puzzled,1
+GIFT_GIVE_GERALD_FULL_001,GIFT_GIVE_GERALD_FULL_001,gift_give,gerald,full,yes,1,4,any,any,any,any,any,,,One of Gerald's leaves? He'll be livid. I love it.,[giggle],,gift:accept_puzzled,1
+WEATHER_TALK_ANY_FULL_001,WEATHER_TALK_ANY_FULL_001,weather_talk,,full,neutral,1,4,any,rain,any,any,any,,,Listen to it. Isn't it the loveliest sound?,[soft sigh],,,1
+WEATHER_TALK_ANY_FULL_002,WEATHER_TALK_ANY_FULL_002,weather_talk,,full,neutral,2,4,any,rain,any,any,any,found_attic,,It's pouring. Shall we go up to the attic? The rain is best there.,,,,1
+WEATHER_TALK_ANY_FULL_003,WEATHER_TALK_ANY_FULL_003,weather_talk,,full,neutral,1,4,any,drizzle,any,any,any,,,A drizzle. The kind that gets in your bones but makes the moss so happy.,,,,1
+WEATHER_TALK_ANY_FULL_004,WEATHER_TALK_ANY_FULL_004,weather_talk,,full,neutral,1,4,any,storm,any,any,any,,,A proper storm. Stay close to the fire. I'll bring the big quilt.,,,,1
+WEATHER_TALK_ANY_FULL_005,WEATHER_TALK_ANY_FULL_005,weather_talk,,full,neutral,1,4,any,storm,any,any,any,,,The thunder doesn't frighten me. [thunder] [eep] Mostly.,[eep],,,1
+WEATHER_TALK_ANY_FULL_006,WEATHER_TALK_ANY_FULL_006,weather_talk,,full,neutral,1,4,any,fog,any,any,any,,,Fog again. The lighthouse sounds so mournful in it. I rather love it.,[soft sigh],,,1
+WEATHER_TALK_ANY_FULL_007,WEATHER_TALK_ANY_FULL_007,weather_talk,,full,neutral,1,4,any,snow,any,any,any,,,"Snow! Real snow! Come to the window, quickly!",[gasp],,,1
+WEATHER_TALK_ANY_FULL_008,WEATHER_TALK_ANY_FULL_008,weather_talk,,full,neutral,1,4,any,clear,any,any,any,,,Sunshine. Don't trust it. It'll be raining by tea.,[small giggle],,,1
+WEATHER_TALK_ANY_FULL_009,WEATHER_TALK_ANY_FULL_009,weather_talk,,full,neutral,1,4,any,overcast,any,any,any,,,Grey and still. A good day for books.,,,,1
+WEATHER_TALK_ANY_FULL_010,WEATHER_TALK_ANY_FULL_010,weather_talk,,full,neutral,2,4,any,rain,any,any,any,habit_window_rain,,You always come to the window seat when it rains. I've noticed.,,,,1
+TIME_TALK_ANY_FULL_001,TIME_TALK_ANY_FULL_001,time_talk,,full,neutral,1,4,any,any,night,any,any,,,It's very late. You ought to sleep. I'll sit with you till you do.,,,,1
+TIME_TALK_ANY_FULL_002,TIME_TALK_ANY_FULL_002,time_talk,,full,neutral,1,4,any,any,golden,any,any,,,Golden hour. Look how the sea's turned to honey.,[soft sigh],,,1
+TIME_TALK_ANY_FULL_003,TIME_TALK_ANY_FULL_003,time_talk,,full,neutral,1,4,any,any,dawn,any,any,,,Still early. The fog hasn't lifted off the water yet.,,,,1
+TIME_TALK_ANY_FULL_004,TIME_TALK_ANY_FULL_004,time_talk,,full,neutral,1,4,any,any,midday,any,any,,,Midday already? Where does the morning go in this castle?,,,,1
+SEASON_TALK_ANY_FULL_001,SEASON_TALK_ANY_FULL_001,season_talk,,full,neutral,1,4,any,any,any,spring,any,,,Spring at last. The moth orchids are out. Come and see.,[gasp],,,1
+SEASON_TALK_ANY_FULL_002,SEASON_TALK_ANY_FULL_002,season_talk,,full,neutral,1,4,any,any,any,summer,any,,,Summer evenings here go on forever. I never want to go inside.,,,,1
+SEASON_TALK_ANY_FULL_003,SEASON_TALK_ANY_FULL_003,season_talk,,full,neutral,1,4,any,any,any,autumn,any,,,Autumn always makes me want to read sad poems and drink cider.,[soft sigh],,,1
+SEASON_TALK_ANY_FULL_004,SEASON_TALK_ANY_FULL_004,season_talk,,full,neutral,1,4,any,any,any,winter,any,,,"Winter. Candles in every window, and the longest nights. My favorite.",,,,1
+SEASON_TALK_ANY_FULL_005,SEASON_TALK_ANY_FULL_005,season_talk,,full,neutral,1,4,any,any,any,winter,any,,,The solstice feast is coming. I've already planned the menu. Twice.,[giggle],,,1
+ASK_SECRET_ANY_FULL_001,ASK_SECRET_ANY_FULL_001,ask_secret,,full,neutral,1,4,any,any,any,any,any,,,Secrets? This castle is made of them. Try the blue candles.,[small giggle],,,1
+ASK_SECRET_ANY_FULL_002,ASK_SECRET_ANY_FULL_002,ask_secret,,full,neutral,1,4,any,any,any,any,any,not:found_lantern_nook,,Have you tried pulling the books? Some of them don't want to come out all the way.,,,,1
+ASK_SECRET_ANY_FULL_003,ASK_SECRET_ANY_FULL_003,ask_secret,,full,neutral,1,4,any,any,any,any,any,,,"Pip knows things. If he stares at a wall, it's worth staring with him.",,,,1
+ASK_SECRET_ANY_FULL_004,ASK_SECRET_ANY_FULL_004,ask_secret,,full,neutral,1,4,any,any,any,any,any,not:found_rain_room,,Some doors only appear when it rains. Isn't that lovely?,,,,1
+ASK_SECRET_ANY_FULL_005,ASK_SECRET_ANY_FULL_005,ask_secret,,full,neutral,2,4,any,any,any,any,any,not:found_attic,,Want to see something? Come with me. Bring a candle.,[mischievous giggle],,lead:attic,1
+ASK_HELP_ANY_FULL_001,ASK_HELP_ANY_FULL_001,ask_help,,full,neutral,1,4,any,any,any,any,any,,,"You could simply sit, you know. That's allowed here.",[soft hum],,,1
+ASK_HELP_ANY_FULL_002,ASK_HELP_ANY_FULL_002,ask_help,,full,neutral,1,4,any,any,any,any,any,,,"Light a candle, put on a record, call me if you get lonely.",,,,1
+ASK_HELP_ANY_FULL_003,ASK_HELP_ANY_FULL_003,ask_help,,full,neutral,1,2,any,any,any,any,any,,,"Ask me for anything. Tea, a book, a blanket, a story. Or just my company.",,,,1
+ASK_HELP_ANY_FULL_004,ASK_HELP_ANY_FULL_004,ask_help,,full,neutral,2,4,any,any,any,any,any,,,Bored? Let's bake. Or nap. Or I could read your cards.,,,,1
+PREFERENCE_STATE_ANY_FULL_001,PREFERENCE_STATE_ANY_FULL_001,preference_state,,full,neutral,1,4,any,any,any,any,any,,pref:{entity},Noted. I'll remember.,[soft hum],,,1
+PREFERENCE_STATE_ANY_FULL_002,PREFERENCE_STATE_ANY_FULL_002,preference_state,,full,neutral,3,4,any,any,any,any,any,,pref:{entity},I'll remember that. I remember everything about you. It's a problem.,[small giggle],,,1
+PREFERENCE_STATE_ANY_FULL_003,PREFERENCE_STATE_ANY_FULL_003,preference_state,,full,neutral,1,4,any,any,any,any,any,,dislike:{entity},You don't like that? Then I'll never bring it again.,,,,1
+PROMISE_ANY_FULL_001,PROMISE_ANY_FULL_001,promise,,full,neutral,1,4,any,any,any,any,any,,promise:open,I'll hold you to that.,[small giggle],,,1
+PROMISE_ANY_FULL_002,PROMISE_ANY_FULL_002,promise,,full,neutral,2,4,any,any,any,any,any,,promise:open,A promise? I'll write it in my diary.,,,,1
+PROMISE_ANY_FULL_003,PROMISE_ANY_FULL_003,promise,,full,neutral,1,4,any,any,any,any,any,promise:walk_rain,,"You promised me a walk in the rain. Today, I think.",,,,1
+PROMISE_ANY_FULL_004,PROMISE_ANY_FULL_004,promise,,full,neutral,1,4,any,any,any,any,any,promise:attic_rain,,You said you'd show me the attic rain tonight.,,,,1
+PROMISE_ANY_FULL_005,PROMISE_ANY_FULL_005,promise,,full,neutral,1,4,any,any,any,any,any,topic:grandmother,,You never told me how that story ended. The one about your grandmother.,,,,1
+PET_PIP_PIP_FULL_001,PET_PIP_PIP_FULL_001,pet_pip,pip,full,neutral,1,4,any,any,any,any,any,,,Pip! Don't let him on the bed. [pause] Too late.,[small giggle],,,1
+PET_PIP_PIP_FULL_002,PET_PIP_PIP_FULL_002,pet_pip,pip,full,neutral,1,4,any,any,any,any,any,,,He likes you. He only sleeps on people he likes.,[aww],,,1
+PET_PIP_PIP_FULL_003,PET_PIP_PIP_FULL_003,pet_pip,pip,full,neutral,1,4,any,any,any,any,any,,,"Pip, off the desk. Off. [thump] Oh, the inkwell. Pip!",[eep],,,1
+YES_ANY_FULL_001,YES_ANY_FULL_001,yes,,full,neutral,1,4,any,any,any,any,any,,,Good. Lovely.,[soft hum],,,1
+YES_ANY_FULL_002,YES_ANY_FULL_002,yes,,full,neutral,1,4,any,any,any,any,any,,,Splendid. I'll see to it.,,,,1
+YES_ANY_FULL_003,YES_ANY_FULL_003,yes,,full,neutral,3,4,any,any,any,any,any,,,I hoped you'd say that.,,,,1
+NO_ANY_FULL_001,NO_ANY_FULL_001,no,,full,neutral,1,4,any,any,any,any,any,,,As you like.,,,,1
+NO_ANY_FULL_002,NO_ANY_FULL_002,no,,full,neutral,1,4,any,any,any,any,any,,,"Another time, then.",,,,1
+NO_ANY_FULL_003,NO_ANY_FULL_003,no,,full,neutral,2,4,pouty,any,any,any,any,,,[hmph] Very well.,[hmph],,,1
+SMALLTALK_ANY_FULL_001,SMALLTALK_ANY_FULL_001,smalltalk,,full,neutral,1,4,any,any,any,any,any,,,"I'm not sure I follow, but I like hearing you talk.",[small giggle],,,1
+SMALLTALK_ANY_FULL_002,SMALLTALK_ANY_FULL_002,smalltalk,,full,neutral,1,4,any,any,any,any,any,,,Hmm? Say it another way. My elf ears are only ornamental today.,[mm?],,,1
+SMALLTALK_ANY_FULL_003,SMALLTALK_ANY_FULL_003,smalltalk,,full,neutral,1,4,any,any,any,any,any,,,I don't quite understand. Shall I fetch something? Tea fixes most things.,,,,1
+SMALLTALK_ANY_FULL_004,SMALLTALK_ANY_FULL_004,smalltalk,,full,neutral,1,4,any,any,any,any,any,,,You've lost me. Was that about the fire? Do you mean the fire?,[mm?],,,1
+SMALLTALK_ANY_FULL_005,SMALLTALK_ANY_FULL_005,smalltalk,,full,neutral,1,4,any,any,any,any,any,,,Goodness. I think that went right over my head and out the window.,[giggle],,,1
+SMALLTALK_ANY_FULL_006,SMALLTALK_ANY_FULL_006,smalltalk,,full,neutral,2,4,any,any,any,any,any,,,I'll pretend I understood that and nod wisely.,[small giggle],,,1
+SMALLTALK_ANY_FULL_007,SMALLTALK_ANY_FULL_007,smalltalk,,full,neutral,3,4,any,any,any,any,any,,,"Mm. Tell me more, {pet_name}. I'm listening.",,,,1
+SMALLTALK_ANY_FULL_008,SMALLTALK_ANY_FULL_008,smalltalk,,full,neutral,2,4,any,any,any,any,any,,,"I didn't catch that, but you said it very nicely.",[giggle],,,1
+ANY_ANY_OPENER_001,ANY_ANY_OPENER_001,any,,opener,neutral,1,4,any,any,any,any,any,,,Of course.,,,,1
+ANY_ANY_OPENER_002,ANY_ANY_OPENER_002,any,,opener,neutral,1,2,any,any,any,any,any,,,Certainly.,,,,1
+ANY_ANY_OPENER_003,ANY_ANY_OPENER_003,any,,opener,neutral,1,2,any,any,any,any,any,,,Right away.,,,,1
+ANY_ANY_OPENER_004,ANY_ANY_OPENER_004,any,,opener,neutral,1,4,any,any,any,any,any,,,Ah.,[mm?],,,1
+ANY_ANY_OPENER_005,ANY_ANY_OPENER_005,any,,opener,neutral,1,4,any,any,any,any,any,,,Oh!,[eep],,,1
+ANY_ANY_OPENER_006,ANY_ANY_OPENER_006,any,,opener,neutral,2,4,any,any,any,any,any,,,Mm.,[mm?],,,1
+ANY_ANY_OPENER_007,ANY_ANY_OPENER_007,any,,opener,neutral,1,4,any,any,any,any,any,,,Well.,,,,1
+ANY_ANY_OPENER_008,ANY_ANY_OPENER_008,any,,opener,neutral,1,4,any,any,any,any,any,,,Goodness.,,,,1
+ANY_ANY_OPENER_009,ANY_ANY_OPENER_009,any,,opener,neutral,1,3,any,any,any,any,any,,,Dear me.,,,,1
+ANY_ANY_OPENER_010,ANY_ANY_OPENER_010,any,,opener,neutral,1,3,any,any,any,any,any,,,I daresay.,,,,1
+ANY_ANY_OPENER_011,ANY_ANY_OPENER_011,any,,opener,neutral,1,4,any,any,any,any,any,,,Very well.,,,,1
+ANY_ANY_OPENER_012,ANY_ANY_OPENER_012,any,,opener,neutral,3,4,any,any,any,any,any,,,"Mm, {pet_name}.",[mm?],,,1
+ANY_ANY_OPENER_013,ANY_ANY_OPENER_013,any,,opener,neutral,3,4,any,any,any,any,any,,,"Oh, {pet_name}.",[soft sigh],,,1
+ANY_ANY_OPENER_014,ANY_ANY_OPENER_014,any,,opener,neutral,1,4,any,any,any,any,any,,,Hmm.,,,,1
+ANY_ANY_OPENER_015,ANY_ANY_OPENER_015,any,,opener,neutral,1,4,any,any,any,any,any,,,Splendid.,,,,1
+ANY_ANY_OPENER_016,ANY_ANY_OPENER_016,any,,opener,neutral,1,4,sleepy,any,any,any,any,,,[yawn] Yes.,[yawn],,,1
+ANY_ANY_OPENER_017,ANY_ANY_OPENER_017,any,,opener,neutral,1,4,giddy,any,any,any,any,,,Ooh.,[gasp],,,1
+ANY_ANY_OPENER_018,ANY_ANY_OPENER_018,any,,opener,neutral,2,4,pouty,any,any,any,any,,,[hmph] Fine.,[hmph],,,1
+ANY_ANY_OPENER_019,ANY_ANY_OPENER_019,any,,opener,neutral,2,4,any,any,any,any,any,,,"Oh, all right.",,,,1
+ANY_ANY_OPENER_020,ANY_ANY_OPENER_020,any,,opener,neutral,3,4,any,any,any,any,any,,,For you?,,,,1
+ANY_ANY_OPENER_021,ANY_ANY_OPENER_021,any,,opener,neutral,1,4,any,any,any,any,any,,,Naturally.,,,,1
+ANY_ANY_OPENER_022,ANY_ANY_OPENER_022,any,,opener,neutral,1,2,any,any,any,any,any,,,At once.,,,,1
+ANY_ANY_FLOURISH_001,ANY_ANY_FLOURISH_001,any,,flourish,neutral,1,4,any,rain,any,any,any,,,"Listen to that rain, though.",[soft sigh],,,1
+ANY_ANY_FLOURISH_002,ANY_ANY_FLOURISH_002,any,,flourish,neutral,1,4,any,storm,any,any,any,,,The storm's in a temper tonight.,,,,1
+ANY_ANY_FLOURISH_003,ANY_ANY_FLOURISH_003,any,,flourish,neutral,1,4,any,fog,any,any,any,,,Mind the fog on the stairs.,,,,1
+ANY_ANY_FLOURISH_004,ANY_ANY_FLOURISH_004,any,,flourish,neutral,1,4,any,any,night,any,any,,,It's so late. Don't stay up too long.,,,,1
+ANY_ANY_FLOURISH_005,ANY_ANY_FLOURISH_005,any,,flourish,neutral,1,4,any,any,golden,any,any,,,Isn't the light lovely just now?,,,,1
+ANY_ANY_FLOURISH_006,ANY_ANY_FLOURISH_006,any,,flourish,neutral,3,4,any,any,any,any,any,,,"You'd lose your head if it weren't attached, {pet_name}.",[small giggle],,,1
+ANY_ANY_FLOURISH_007,ANY_ANY_FLOURISH_007,any,,flourish,neutral,2,4,any,any,any,any,any,,,Don't let it go cold this time.,,,,1
+ANY_ANY_FLOURISH_008,ANY_ANY_FLOURISH_008,any,,flourish,neutral,1,4,any,any,any,any,any,,,"Pip will want some, mind.",,,,1
+ANY_ANY_FLOURISH_009,ANY_ANY_FLOURISH_009,any,,flourish,neutral,1,4,any,any,any,any,any,,,I'll be right here if you need me.,,,,1
+ANY_ANY_FLOURISH_010,ANY_ANY_FLOURISH_010,any,,flourish,neutral,3,4,any,any,any,any,any,,,And then you're sitting with me. That's the rule.,[small giggle],,,1
+ANY_ANY_FLOURISH_011,ANY_ANY_FLOURISH_011,any,,flourish,neutral,2,4,any,any,any,any,any,,,"You're spoiled, you know.",[giggle],,,1
+ANY_ANY_FLOURISH_012,ANY_ANY_FLOURISH_012,any,,flourish,neutral,2,4,any,any,any,any,any,,,Mother Hesketh would scold us both.,[small giggle],,,1
+ANY_ANY_FLOURISH_013,ANY_ANY_FLOURISH_013,any,,flourish,neutral,3,4,any,any,any,any,any,,,The castle likes it when you're cozy. So do I.,,,,1
+ANY_ANY_FLOURISH_014,ANY_ANY_FLOURISH_014,any,,flourish,neutral,1,4,any,snow,any,any,any,,,"Oh, it's snowing. Did you see?",[gasp],,,1
+ANY_ANY_FLOURISH_015,ANY_ANY_FLOURISH_015,any,,flourish,neutral,1,4,any,any,any,spring,any,,,"The moth orchids are out, by the way.",,,,1
+ANY_ANY_FLOURISH_016,ANY_ANY_FLOURISH_016,any,,flourish,neutral,1,4,any,any,any,autumn,any,,,Autumn makes everything taste better.,,,,1
+ANY_ANY_FLOURISH_017,ANY_ANY_FLOURISH_017,any,,flourish,neutral,1,4,any,any,any,winter,any,,,Winter's for cocoa and hiding under quilts.,,,,1
+ANY_ANY_FLOURISH_018,ANY_ANY_FLOURISH_018,any,,flourish,neutral,1,4,sleepy,any,any,any,any,,,"I'm terribly sleepy, forgive me.",[yawn],,,1
+ANY_ANY_FLOURISH_019,ANY_ANY_FLOURISH_019,any,,flourish,neutral,1,4,giddy,any,any,any,any,,,I'm in such a good mood today!,[giggle],,,1
+ANY_ANY_FLOURISH_020,ANY_ANY_FLOURISH_020,any,,flourish,neutral,2,4,any,any,any,any,any,,,"Hannon le, for asking nicely.",,,,1
+SYS_OPENING_ANY_FULL_001,SYS_OPENING_ANY_FULL_001,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,[knock knock] Good morning. May I come in?,[knock knock],,anim:door_open,1
+SYS_OPENING_ANY_FULL_002,SYS_OPENING_ANY_FULL_002,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,"I've brought your tea. Mind, it's hot.",[gentle hum],,anim:carry_tray,2
+SYS_OPENING_ANY_FULL_003,SYS_OPENING_ANY_FULL_003,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,"Forgive me, how would you like me to address you?",[mm?],,ui:ask_address,3
+SYS_OPENING_ANY_FULL_004,SYS_OPENING_ANY_FULL_004,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,{player_name}. I shall remember. I'm Elenwë. I keep the castle.,[soft hum],,,4
+SYS_OPENING_ANY_FULL_005,SYS_OPENING_ANY_FULL_005,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,"Sit up, and I'll hand it to you.",,,tutorial:look,5
+SYS_OPENING_ANY_FULL_006,SYS_OPENING_ANY_FULL_006,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,"Here, take the cup. Both hands, it's full to the brim.",,,tutorial:pick_up,6
+SYS_OPENING_ANY_FULL_007,SYS_OPENING_ANY_FULL_007,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,Careful. Set it on the table by the bed.,,,tutorial:place,7
+SYS_OPENING_ANY_FULL_008,SYS_OPENING_ANY_FULL_008,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,Shall I light the fire? Or would you like to try? The matches are on the mantel.,,,tutorial:steps,8
+SYS_OPENING_ANY_FULL_009,SYS_OPENING_ANY_FULL_009,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,Strike it away from you. There. Now to the kindling.,,,tutorial:steps,9
+SYS_OPENING_ANY_FULL_010,SYS_OPENING_ANY_FULL_010,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,Beautifully done. You'll be lighting the whole castle by supper.,[small giggle],,,10
+SYS_OPENING_ANY_FULL_011,SYS_OPENING_ANY_FULL_011,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,"It's raining, of course. It's nearly always raining. I hope you like it.",[soft sigh],,,11
+SYS_OPENING_ANY_FULL_012,SYS_OPENING_ANY_FULL_012,sys_opening,,full,neutral,1,4,any,any,any,any,any,,,I'll be about the castle. Simply say my name if you need me.,,,tutorial:text_box,12
+SYS_CHECKIN_ANY_FULL_001,SYS_CHECKIN_ANY_FULL_001,sys_checkin,,full,neutral,1,4,any,any,any,any,any,,,You've been quiet a while. Is all well?,[knock knock],,,1
+SYS_CHECKIN_ANY_FULL_002,SYS_CHECKIN_ANY_FULL_002,sys_checkin,,full,neutral,1,4,any,any,any,any,any,,,I brought you tea. You looked like you needed it.,[soft hum],,give:tea,1
+SYS_CHECKIN_ANY_FULL_003,SYS_CHECKIN_ANY_FULL_003,sys_checkin,,full,neutral,2,4,any,any,any,any,any,,,Just checking the fire hasn't gone out. [pause] And that you haven't.,[small giggle],,,1
+SYS_CHECKIN_ANY_FULL_004,SYS_CHECKIN_ANY_FULL_004,sys_checkin,,full,neutral,3,4,any,any,any,any,any,,,I was passing. [pause] I wasn't passing. I came to see you.,[eep],,,1
+SYS_CHECKIN_ANY_FULL_005,SYS_CHECKIN_ANY_FULL_005,sys_checkin,,full,neutral,2,4,any,any,any,any,any,,,You've been reading for hours. Your neck will hate you. Stretch.,,,,1
+SYS_CHECKIN_ANY_FULL_006,SYS_CHECKIN_ANY_FULL_006,sys_checkin,,full,neutral,1,4,any,any,dusk,any,any,,,It's getting dark. Shall I light the candles?,,,,1
+SYS_CHECKIN_ANY_FULL_007,SYS_CHECKIN_ANY_FULL_007,sys_checkin,,full,neutral,2,4,any,rain,any,any,any,,,It's started raining. I thought you'd want to know. You always want to know.,,,,1
+SYS_CHECKIN_ANY_FULL_008,SYS_CHECKIN_ANY_FULL_008,sys_checkin,,full,neutral,1,4,any,storm,any,any,any,,,"The storm's picking up. I brought the big quilt, just in case.",,,give:quilt,1
+SYS_CHECKIN_ANY_FULL_009,SYS_CHECKIN_ANY_FULL_009,sys_checkin,,full,neutral,1,4,any,any,dusk,any,any,,,Supper is ready. You are coming. That wasn't a question.,,,,1
+SYS_CHECKIN_ANY_FULL_010,SYS_CHECKIN_ANY_FULL_010,sys_checkin,,full,neutral,1,4,any,any,any,any,any,,,I made biscuits. Some of them are even round.,[giggle],,give:biscuits,1
+SYS_CHECKIN_ANY_FULL_011,SYS_CHECKIN_ANY_FULL_011,sys_checkin,,full,neutral,1,4,worried,any,night,any,any,,,It's past midnight. Bed. I mean it.,,,,1
+SYS_CHECKIN_ANY_FULL_012,SYS_CHECKIN_ANY_FULL_012,sys_checkin,,full,neutral,3,4,any,any,any,any,any,,,May I sit with you a while? I've done all my chores. Truly.,,,sit:beside_player,1
+SYS_CHECKIN_ANY_FULL_013,SYS_CHECKIN_ANY_FULL_013,sys_checkin,,full,neutral,4,4,any,any,any,any,any,,,I missed you. That's all. That's the whole reason.,[soft sigh],,,1
+SYS_CHECKIN_ANY_FULL_014,SYS_CHECKIN_ANY_FULL_014,sys_checkin,,full,neutral,1,4,any,any,any,any,any,drink_cold,,"Your drink's gone cold. Here, a fresh one.",,,give:{drink_pref},1
+SYS_CHECKIN_ANY_FULL_015,SYS_CHECKIN_ANY_FULL_015,sys_checkin,,full,neutral,1,4,any,snow,any,any,any,,,"It's snowing! Come and look! Leave that, come and look!",[gasp],,,1
+SYS_CHECKIN_ANY_FULL_016,SYS_CHECKIN_ANY_FULL_016,sys_checkin,,full,neutral,2,4,any,any,golden,any,any,,,"Golden hour. Come to the window, quick, before it goes.",,,,1
+SYS_CHECKIN_ANY_FULL_017,SYS_CHECKIN_ANY_FULL_017,sys_checkin,,full,neutral,1,4,any,any,any,any,any,,,Pip's asleep in the bread basket. I can't bear to move him. Come and see.,[aww],,,1
+SYS_CHECKIN_ANY_FULL_018,SYS_CHECKIN_ANY_FULL_018,sys_checkin,,full,neutral,2,4,any,any,any,any,any,,,I found something in the archive you might like. A letter. Come.,,,,1
+SYS_NOTE_ANY_FULL_001,SYS_NOTE_ANY_FULL_001,sys_note,,full,neutral,1,4,any,any,any,any,any,drink_cold,,It was getting cold. I made another. — E.,,,,1
+SYS_NOTE_ANY_FULL_002,SYS_NOTE_ANY_FULL_002,sys_note,,full,neutral,1,4,any,any,any,any,any,tidied_books,,I put your books back. All fourteen of them. — E.,,,,1
+SYS_NOTE_ANY_FULL_003,SYS_NOTE_ANY_FULL_003,sys_note,,full,neutral,1,4,any,any,any,any,any,,,Gone to the garden with Tobiah. Back for tea. — E.,,,,1
+SYS_NOTE_ANY_FULL_004,SYS_NOTE_ANY_FULL_004,sys_note,,full,neutral,1,4,any,any,any,any,any,,,For the rainy days. — E.,,,gift:scarf,1
+SYS_NOTE_ANY_FULL_005,SYS_NOTE_ANY_FULL_005,sys_note,,full,neutral,1,4,any,any,any,any,any,,,Don't forget to eat. I will know. — E.,,,,1
+SYS_NOTE_ANY_FULL_006,SYS_NOTE_ANY_FULL_006,sys_note,,full,neutral,1,4,any,any,any,any,any,,,The blue candles are in the second drawer. You're welcome. — E.,,,,1
+SYS_NOTE_ANY_FULL_007,SYS_NOTE_ANY_FULL_007,sys_note,,full,neutral,1,4,any,any,any,any,any,,,You fell asleep reading again. I took your glasses off. Your book is marked. — E.,,,,1
+SYS_NOTE_ANY_FULL_008,SYS_NOTE_ANY_FULL_008,sys_note,,full,neutral,2,4,any,any,any,any,any,,,I'm in the library if you need me. Or if you don't. — E.,,,,1
+SYS_NOTE_ANY_FULL_009,SYS_NOTE_ANY_FULL_009,sys_note,,full,neutral,2,4,any,any,any,any,any,,,Your pipe was in the bread bin. I've put it on the stand. Please explain. — E.,,,,1
+SYS_NOTE_ANY_FULL_010,SYS_NOTE_ANY_FULL_010,sys_note,,full,neutral,3,4,any,any,any,any,any,,,"I left you the last scone. That's love, that is. — E.",,,,1
+SYS_NOTE_ANY_FULL_011,SYS_NOTE_ANY_FULL_011,sys_note,,full,neutral,3,4,any,any,any,any,any,,,"Good morning, {pet_name}. Tea's in the pot. Come find me. — E.",,,,1
+SYS_NOTE_ANY_FULL_012,SYS_NOTE_ANY_FULL_012,sys_note,,full,neutral,4,4,any,any,any,any,any,,,"Couldn't sleep, so I watched the rain from your window seat. Hope you don't mind. — E.",,,,1
+SYS_WAKE_ANY_FULL_001,SYS_WAKE_ANY_FULL_001,sys_wake,,full,neutral,1,4,any,any,morning,any,any,,,"Oh, you're awake. I've brought tea. It's still hot, if you're quick.",,,give:tea,1
+SYS_WAKE_ANY_FULL_002,SYS_WAKE_ANY_FULL_002,sys_wake,,full,neutral,1,4,any,fog,morning,any,any,,,"Good morning, sleepyhead. The fog's lifting.",,,,1
+SYS_WAKE_ANY_FULL_003,SYS_WAKE_ANY_FULL_003,sys_wake,,full,neutral,3,4,any,any,any,any,any,napped_together,,[sleepy murmur] Mm. Is it morning? Don't move yet.,[sleepy murmur],,,1
+SYS_WAKE_ANY_FULL_004,SYS_WAKE_ANY_FULL_004,sys_wake,,full,neutral,3,4,any,any,any,any,any,napped_together,,You snore. Just a little. It's rather sweet.,[small giggle],,,1
+SYS_WAKE_ANY_FULL_005,SYS_WAKE_ANY_FULL_005,sys_wake,,full,neutral,2,4,any,any,any,any,any,napped_together,,I fell asleep too. Don't tell Mother Hesketh. I was meant to be polishing.,[eep],,,1
+SYS_WAKE_ANY_FULL_006,SYS_WAKE_ANY_FULL_006,sys_wake,,full,neutral,3,4,any,any,any,any,any,napped_together,,Pip got in between us. He's very pleased with himself.,[aww],,,1
+SYS_WAKE_ANY_FULL_007,SYS_WAKE_ANY_FULL_007,sys_wake,,full,neutral,2,4,any,any,any,any,any,napped_together,,The rain stopped while we slept. Listen. Everything's dripping.,[soft sigh],,,1
+SYS_WAKE_ANY_FULL_008,SYS_WAKE_ANY_FULL_008,sys_wake,,full,neutral,1,4,any,any,afternoon,any,any,,,You missed lunch. I saved you some. Of course I did.,,,,1
+SYS_IDLE_ANY_FULL_001,SYS_IDLE_ANY_FULL_001,sys_idle,,full,neutral,1,4,any,any,any,any,any,,,[humming melody],[humming melody],,,1
+SYS_IDLE_ANY_FULL_002,SYS_IDLE_ANY_FULL_002,sys_idle,,full,neutral,1,4,any,any,any,any,any,,,This candle's guttering. Hold on.,,,,1
+SYS_IDLE_ANY_FULL_003,SYS_IDLE_ANY_FULL_003,sys_idle,,full,neutral,1,4,any,any,any,any,study,,,The fire wants another log. I'll see to it.,,,,1
+SYS_IDLE_ANY_FULL_004,SYS_IDLE_ANY_FULL_004,sys_idle,,full,neutral,1,4,any,any,any,any,library,,,"Floating books, behave. Go back to your shelf.",[small giggle],,,1
+SYS_IDLE_ANY_FULL_005,SYS_IDLE_ANY_FULL_005,sys_idle,,full,neutral,1,4,any,any,any,any,bedroom,,,I love this window. You can see the whole sea.,[soft sigh],,,1
+SYS_IDLE_ANY_FULL_006,SYS_IDLE_ANY_FULL_006,sys_idle,,full,neutral,1,4,any,rain,any,any,bedroom,,,The roof sounds like a drum tonight.,,,,1
+SYS_IDLE_ANY_FULL_007,SYS_IDLE_ANY_FULL_007,sys_idle,,full,neutral,1,4,any,fog,any,any,any,,,Listen to the lighthouse. Poor thing sounds lonely.,,,,1
+SYS_IDLE_ANY_FULL_008,SYS_IDLE_ANY_FULL_008,sys_idle,,full,neutral,3,4,any,any,any,any,any,,,I could stay here all day. I might.,[soft sigh],,,1
+SYS_IDLE_ANY_FULL_009,SYS_IDLE_ANY_FULL_009,sys_idle,,full,neutral,1,4,any,any,any,any,any,,,Hm. I've forgotten what I came in for.,[small giggle],,,1
+SYS_IDLE_ANY_FULL_010,SYS_IDLE_ANY_FULL_010,sys_idle,,full,neutral,2,4,any,any,any,any,any,,,You look very serious. What are you thinking about?,,,,1
+SYS_IDLE_ANY_FULL_011,SYS_IDLE_ANY_FULL_011,sys_idle,,full,neutral,1,4,any,any,any,any,any,,,"Oh, Pip, not the curtains.",[eep],,,1
+SYS_IDLE_ANY_FULL_012,SYS_IDLE_ANY_FULL_012,sys_idle,,full,neutral,1,4,any,rain,any,any,any,,,The moss on the sill's gone so green with all this rain.,,,,1
+SYS_IDLE_ANY_FULL_013,SYS_IDLE_ANY_FULL_013,sys_idle,,full,neutral,1,4,any,any,morning,any,any,,,Do you smell that? Mother Hesketh's baking bread.,,,,1
+SYS_IDLE_ANY_FULL_014,SYS_IDLE_ANY_FULL_014,sys_idle,,full,neutral,1,4,any,clear,any,any,any,,,The gulls are fighting over something on the cliff again.,,,,1
+SYS_IDLE_ANY_FULL_015,SYS_IDLE_ANY_FULL_015,sys_idle,,full,neutral,1,4,any,storm,any,any,any,,,The sea's very loud today. It must be cross about something.,,,,1
+SYS_IDLE_ANY_FULL_016,SYS_IDLE_ANY_FULL_016,sys_idle,,full,neutral,2,4,any,any,night,any,any,,,I'm going to read until my eyes close. You're welcome to join.,,,,1
+SYS_IDLE_ANY_FULL_017,SYS_IDLE_ANY_FULL_017,sys_idle,,full,neutral,1,4,sleepy,rain,any,any,any,,,[yawn] Excuse me. Rain always does this to me.,[yawn],,,1
+SYS_IDLE_ANY_FULL_018,SYS_IDLE_ANY_FULL_018,sys_idle,,full,neutral,3,4,cozy,any,any,any,any,,,"Mm, this is nice.",[soft sigh],,,1
+SYS_IDLE_ANY_FULL_019,SYS_IDLE_ANY_FULL_019,sys_idle,,full,neutral,3,4,cozy,any,any,any,any,,,I shan't move. I've decided. I live here now.,[small giggle],,,1
+SYS_IDLE_ANY_FULL_020,SYS_IDLE_ANY_FULL_020,sys_idle,,full,neutral,3,4,any,any,any,any,any,,,"Your hair's sticking up. No, leave it. It's charming.",[giggle],,,1
+SYS_IDLE_ANY_FULL_021,SYS_IDLE_ANY_FULL_021,sys_idle,,full,neutral,1,4,any,any,any,any,library,,,The fire's making shapes again. That one's a fox.,,,,1
+SYS_IDLE_ANY_FULL_022,SYS_IDLE_ANY_FULL_022,sys_idle,,full,neutral,3,4,any,any,any,any,any,,,I used to sit here alone. It's much better with company.,,,,1
+SYS_IDLE_ANY_FULL_023,SYS_IDLE_ANY_FULL_023,sys_idle,,full,neutral,1,4,any,any,any,winter,any,,,Do you think the statues get cold? They must.,,,,1
+SYS_IDLE_ANY_FULL_024,SYS_IDLE_ANY_FULL_024,sys_idle,,full,neutral,1,4,any,any,any,autumn,any,,,The leaves are turning. The big maple's half gold already.,,,,1
+SYS_IDLE_ANY_FULL_025,SYS_IDLE_ANY_FULL_025,sys_idle,,full,neutral,1,4,any,any,any,summer,any,,,It's warm enough to leave the window open. Smell the salt.,,,,1
+SYS_IDLE_ANY_FULL_026,SYS_IDLE_ANY_FULL_026,sys_idle,,full,neutral,1,4,any,any,any,spring,any,,,Everything's blooming at once. I can't keep up.,[giggle],,,1
+SYS_MOOD_ANY_FULL_001,SYS_MOOD_ANY_FULL_001,sys_mood,,full,neutral,2,4,pouty,any,any,any,any,,,Hmph. You've been gone all day. I'm not sulking. I'm resting my face.,[hmph],,,1
+SYS_MOOD_ANY_FULL_002,SYS_MOOD_ANY_FULL_002,sys_mood,,full,neutral,1,4,sleepy,any,any,any,any,,,[yawn] Is it naptime? It feels like naptime.,[yawn],,,1
+SYS_MOOD_ANY_FULL_003,SYS_MOOD_ANY_FULL_003,sys_mood,,full,neutral,3,4,giddy,any,any,any,any,,,I feel like dancing. Is that silly? It's silly. Dance with me.,[giggle],,,1
+SYS_MOOD_ANY_FULL_004,SYS_MOOD_ANY_FULL_004,sys_mood,,full,neutral,2,4,wistful,any,any,any,any,,,Fog always makes me think of home. Sit with me a moment?,[soft sigh],,,1
+SYS_MOOD_ANY_FULL_005,SYS_MOOD_ANY_FULL_005,sys_mood,,full,neutral,1,4,worried,any,any,any,any,,,You've not slept. I can tell. Your eyes are all shadows.,,,,1
+SYS_MOOD_ANY_FULL_006,SYS_MOOD_ANY_FULL_006,sys_mood,,full,neutral,3,4,cozy,any,any,any,any,,,I'm just so warm. Everything's lovely. Don't let anything change.,[soft sigh],,,1
+SYS_MILESTONE_ANY_FULL_001,SYS_MILESTONE_ANY_FULL_001,sys_milestone,,full,neutral,2,2,any,any,any,any,any,,may_call_elen,"I've been thinking. You may call me Elen, if you like. Only my sister ever did.",,,,1
+SYS_MILESTONE_ANY_FULL_002,SYS_MILESTONE_ANY_FULL_002,sys_milestone,,full,neutral,2,2,any,any,any,any,any,,found_attic,Come here. I want to show you something. Bring a candle. [pause] It's my secret place.,,,lead:attic,1
+SYS_MILESTONE_ANY_FULL_003,SYS_MILESTONE_ANY_FULL_003,sys_milestone,,full,neutral,3,3,any,any,any,any,any,,invited_room,Would you visit my room? I've tidied. Twice. It's still a mess.,[eep],,,1
+SYS_MILESTONE_ANY_FULL_004,SYS_MILESTONE_ANY_FULL_004,sys_milestone,,full,neutral,3,3,any,any,any,any,any,,pet_name_set,May I call you {pet_name}? It just came out. It's yours now.,[eep],,,1
+SYS_MILESTONE_ANY_FULL_005,SYS_MILESTONE_ANY_FULL_005,sys_milestone,,full,neutral,3,3,any,any,any,any,any,,confession,"I have to tell you something, and I'll only manage it once. [pause] I love you. There.",[soft whisper],,,1
+SYS_MILESTONE_ANY_FULL_006,SYS_MILESTONE_ANY_FULL_006,sys_milestone,,full,neutral,1,4,any,any,any,any,any,gifts_10,,You've filled my whole shelf with gifts. I need a second shelf. I'm thrilled.,[giggle],,,1
+SYS_MILESTONE_ANY_FULL_007,SYS_MILESTONE_ANY_FULL_007,sys_milestone,,full,neutral,4,4,any,any,any,any,any,,diary_shared,Read this. Just this page. [pause] It's about the day you came.,,,give:diary_page,1
+SYS_TIDY_ANY_FULL_001,SYS_TIDY_ANY_FULL_001,sys_tidy,,full,neutral,1,4,any,any,any,any,any,,,Teacups. Everywhere. You're a teacup bandit.,[small giggle],,,1
+SYS_TIDY_ANY_FULL_002,SYS_TIDY_ANY_FULL_002,sys_tidy,,full,neutral,1,4,any,any,any,any,any,,,"Books on the floor, books on the stairs, books in the bath.",[hmph],,,1
+SYS_TIDY_ANY_FULL_003,SYS_TIDY_ANY_FULL_003,sys_tidy,,full,neutral,1,4,any,any,any,any,any,,,There. Neat as a pin. You'll undo it by supper.,,,,1
+SYS_TIDY_ANY_FULL_004,SYS_TIDY_ANY_FULL_004,sys_tidy,,full,neutral,1,4,any,any,any,any,study,,,"Oh, you've moved the chair. [pause] No, it's better there. I'll leave it.",,,,1
+SYS_RESTORE_HERBOLOGY_CLASS_FULL_001,SYS_RESTORE_HERBOLOGY_CLASS_FULL_001,sys_restore,herbology_class,full,neutral,1,4,any,any,any,any,any,,,"Oh! Oh, look at it! It's like the day I first came!",[gasp],,,1
+SYS_RESTORE_OBSERVATORY_FULL_001,SYS_RESTORE_OBSERVATORY_FULL_001,sys_restore,observatory,full,neutral,1,4,any,any,any,any,any,,,The dome! Open the dome! I want to see the stars from in here again!,[gasp],,,1
+SYS_RESTORE_BATHS_FULL_001,SYS_RESTORE_BATHS_FULL_001,sys_restore,baths,full,neutral,1,4,any,any,any,any,any,,,Steam! The baths are warm! It's been sixty years!,[gasp],,,1
+SYS_RESTORE_ANY_FULL_001,SYS_RESTORE_ANY_FULL_001,sys_restore,,full,neutral,2,4,any,any,any,any,any,,,You've woken up the castle. Can you feel it? It's happy.,[soft sigh],,,1
+SUMMON_ANY_FULL_024,SUMMON_ANY_FULL_024,summon,,full,neutral,1,4,any,any,any,any,any,,,Yes? I'm here.,,,,1
+SUMMON_ANY_FULL_025,SUMMON_ANY_FULL_025,summon,,full,neutral,2,4,any,any,any,any,any,,,Did someone say my name? Twice?,[small giggle],,,1
+SUMMON_ANY_FULL_026,SUMMON_ANY_FULL_026,summon,,full,neutral,2,4,any,any,any,any,any,,,"I was halfway up a ladder. Worth it, I hope?",,,,1
+SUMMON_ANY_FULL_027,SUMMON_ANY_FULL_027,summon,,full,neutral,2,4,any,any,any,any,any,,,Present and correct. Mostly correct.,[small giggle],,,1
+SUMMON_ANY_FULL_028,SUMMON_ANY_FULL_028,summon,,full,neutral,1,4,any,any,any,any,any,,,"Here. Out of breath, but here.",[soft footsteps],,,1
+SUMMON_ANY_FULL_029,SUMMON_ANY_FULL_029,summon,,full,neutral,2,4,any,any,any,any,any,,,You sound like you need a cup of something.,,,,1
+SUMMON_ANY_FULL_030,SUMMON_ANY_FULL_030,summon,,full,neutral,2,4,any,any,any,any,any,,,I heard you from the kitchen. The whole kitchen heard you.,[giggle],,,1
+SUMMON_ANY_FULL_031,SUMMON_ANY_FULL_031,summon,,full,neutral,3,4,any,any,any,any,any,,,At last. I was inventing reasons to come and find you.,,,,1
+SUMMON_ANY_FULL_032,SUMMON_ANY_FULL_032,summon,,full,neutral,3,4,any,any,any,any,any,,,"I'm here, {pet_name}. What can I do?",,,,1
+SUMMON_ANY_FULL_033,SUMMON_ANY_FULL_033,summon,,full,neutral,4,4,any,any,any,any,any,,,"Hello, you. Miss me?",[small giggle],,,1
+SUMMON_ANY_FULL_034,SUMMON_ANY_FULL_034,summon,,full,neutral,2,4,any,any,any,any,any,,,"Ah, there you are. The castle told me where to look.",,,,1
+SUMMON_ANY_FULL_035,SUMMON_ANY_FULL_035,summon,,full,neutral,2,4,any,any,any,any,any,,,"Coming! Don't move! [pause] I mean, you can move. Just not far.",[soft footsteps],,,1
+SUMMON_ANY_FULL_036,SUMMON_ANY_FULL_036,summon,,full,neutral,3,4,any,any,any,any,any,may_call_elen,,"Elen, reporting for duty.",[giggle],,,1
+SUMMON_ANY_FULL_037,SUMMON_ANY_FULL_037,summon,,full,neutral,1,4,any,any,night,any,any,,,I brought a candle in case it was dark. Was it dark? It's dark.,,,,1
+SUMMON_ANY_FULL_038,SUMMON_ANY_FULL_038,summon,,full,neutral,1,4,any,storm,any,any,any,,,Mind the puddle by the door. The roof's leaking again.,,,,1
+FETCH_ITEM_ANY_FULL_019,FETCH_ITEM_ANY_FULL_019,fetch_item,,full,yes,1,4,any,any,any,any,any,,,I'll be quick as a wren.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_020,FETCH_ITEM_ANY_FULL_020,fetch_item,,full,yes,1,4,any,any,any,any,any,,,Fetching. Stay warm.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_021,FETCH_ITEM_ANY_FULL_021,fetch_item,,full,yes,1,4,any,any,any,any,any,,,On my way. Don't let the fire die while I'm gone.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_022,FETCH_ITEM_ANY_FULL_022,fetch_item,,full,yes,1,4,any,any,any,any,any,,,I know exactly where it is. For once.,[small giggle],,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_023,FETCH_ITEM_ANY_FULL_023,fetch_item,,full,yes,1,4,any,any,any,any,any,,,"Ah, I saw that this morning. Back in a tick.",,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_024,FETCH_ITEM_ANY_FULL_024,fetch_item,,full,yes,2,4,any,any,any,any,any,,,I'll take the servants' stair. Faster.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_025,FETCH_ITEM_ANY_FULL_025,fetch_item,,full,yes,2,4,any,any,any,any,any,,,"Veni, gently. [pause] Oh, it's stuck. I'll walk.",[small giggle],,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_026,FETCH_ITEM_ANY_FULL_026,fetch_item,,full,yes,3,4,any,any,any,any,any,,,"Of course, {pet_name}.",,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_027,FETCH_ITEM_ANY_FULL_027,fetch_item,,full,yes,1,4,any,any,any,any,any,,,Anything else while I'm up? Speak now.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_028,FETCH_ITEM_ANY_FULL_028,fetch_item,,full,yes,2,4,any,any,any,any,any,,,I'll bring two. You always want two.,,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_029,FETCH_ITEM_ANY_FULL_029,fetch_item,,full,yes,1,4,any,rain,any,any,any,,,"Through the rain to the kitchen and back. For you, gladly.",,,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_030,FETCH_ITEM_ANY_FULL_030,fetch_item,,full,yes,2,4,pouty,any,any,any,any,,,"[hmph] Yes, yes. I'm going.",[hmph],,fetch:{entity},1
+FETCH_ITEM_TEA_FULL_004,FETCH_ITEM_TEA_FULL_004,fetch_item,tea,full,yes,2,4,any,any,any,any,any,,,"Tea, coming. With honey, because you've had a long day.",,,fetch:tea,1
+FETCH_ITEM_TEA_FULL_005,FETCH_ITEM_TEA_FULL_005,fetch_item,tea,full,yes,1,4,any,any,night,any,any,,,"Tea at this hour? Chamomile, then, or you'll never sleep.",,,fetch:tea,1
+FETCH_ITEM_COFFEE_FULL_007,FETCH_ITEM_COFFEE_FULL_007,fetch_item,coffee,full,yes,1,4,any,any,dusk,any,any,,,Coffee in the evening. You're a rebel.,[small giggle],,fetch:coffee,1
+FETCH_ITEM_COCOA_FULL_003,FETCH_ITEM_COCOA_FULL_003,fetch_item,cocoa,full,yes,2,4,any,any,any,any,any,,,"Cocoa. I'll make one for me too, if you don't mind.",,,fetch:cocoa,1
+FETCH_ITEM_QUILT_FULL_002,FETCH_ITEM_QUILT_FULL_002,fetch_item,quilt,full,yes,3,4,any,any,any,any,any,,,The patchwork quilt. My square's the one with the E. Don't look.,[eep],,fetch:quilt,1
+FETCH_ITEM_BLANKET_FULL_002,FETCH_ITEM_BLANKET_FULL_002,fetch_item,blanket,full,yes,3,4,any,any,any,any,any,,,"A blanket for you, and I'll steal half of it later.",[small giggle],,fetch:blanket,1
+FETCH_ITEM_PIPE_FULL_004,FETCH_ITEM_PIPE_FULL_004,fetch_item,pipe,full,yes,3,4,any,any,any,any,any,,,"Your pipe, packed already. I watched how you do it.",,,fetch:pipe_packed,1
+FETCH_ITEM_CANDLE_FULL_004,FETCH_ITEM_CANDLE_FULL_004,fetch_item,candle,full,yes,2,4,any,any,any,any,any,,,Candles. I'll bring a basket. You burn through them like a moth.,,,fetch:candle,1
+FETCH_ITEM_ANY_FULL_031,FETCH_ITEM_ANY_FULL_031,fetch_item,,full,negotiate,3,4,any,any,any,any,any,,,Ask me nicely and I'll consider it. [pause] That was nicely enough.,[giggle],,fetch:{entity},1
+FETCH_ITEM_ANY_FULL_032,FETCH_ITEM_ANY_FULL_032,fetch_item,,full,negotiate,2,4,any,any,any,any,any,,,Only if I get the first biscuit.,[small giggle],,,1
+FETCH_ITEM_ANY_FULL_033,FETCH_ITEM_ANY_FULL_033,fetch_item,,full,negotiate,2,4,any,any,any,any,any,,,You'll owe me a story. A long one.,,,,1
+FETCH_ITEM_ANY_FULL_034,FETCH_ITEM_ANY_FULL_034,fetch_item,,full,refuse,3,4,cozy,any,any,any,any,,,I'm under the blanket and warm and I am not moving. Ask me in ten minutes.,[sleepy murmur],,,1
+FETCH_ITEM_ANY_FULL_035,FETCH_ITEM_ANY_FULL_035,fetch_item,,full,refuse,2,4,any,any,any,any,any,,,I just sat down! Five minutes. I'll be quick after.,[hmph],,,1
+GREETING_ANY_FULL_015,GREETING_ANY_FULL_015,greeting,,full,neutral,3,4,any,any,any,any,any,,,Hello! I was just thinking about you.,,,,1
+GREETING_ANY_FULL_016,GREETING_ANY_FULL_016,greeting,,full,neutral,1,4,any,rain,morning,any,any,,,"Well, good morning, sunshine. Though there isn't any.",[small giggle],,,1
+GREETING_ANY_FULL_017,GREETING_ANY_FULL_017,greeting,,full,neutral,2,4,any,any,dusk,any,any,,,"Good evening. The lanterns lit themselves for you, I think.",,,,1
+GREETING_ANY_FULL_018,GREETING_ANY_FULL_018,greeting,,full,neutral,1,4,any,any,night,any,any,,,Hello. You're up late. Or early. I can never tell with you.,,,,1
+GREETING_ANY_FULL_019,GREETING_ANY_FULL_019,greeting,,full,neutral,1,4,any,storm,any,any,any,,,Hello! Have you seen the sea today? It's wild.,,,,1
+GREETING_ANY_FULL_020,GREETING_ANY_FULL_020,greeting,,full,neutral,1,2,any,any,morning,any,any,,,"Good morning. I'd curtsy, but my arms are full of linen.",[small giggle],,,1
+GREETING_ANY_FULL_021,GREETING_ANY_FULL_021,greeting,,full,neutral,3,4,any,any,any,any,any,,,Hi. [pause] I don't usually say hi. You're rubbing off on me.,[giggle],,,1
+GREETING_ANY_FULL_022,GREETING_ANY_FULL_022,greeting,,full,neutral,3,4,any,any,morning,any,any,,,"Good morning, {pet_name}. Sleep well?",[soft hum],,,1
+THANKS_ANY_FULL_010,THANKS_ANY_FULL_010,thanks,,full,neutral,1,4,any,any,any,any,any,,,My pleasure. Truly.,[soft hum],,,1
+THANKS_ANY_FULL_011,THANKS_ANY_FULL_011,thanks,,full,neutral,1,4,any,any,any,any,any,,,Of course. Any time at all.,,,,1
+THANKS_ANY_FULL_012,THANKS_ANY_FULL_012,thanks,,full,neutral,2,4,any,any,any,any,any,,,You're very polite for someone who lost their pipe in the bread bin.,[small giggle],,,1
+THANKS_ANY_FULL_013,THANKS_ANY_FULL_013,thanks,,full,neutral,3,4,any,any,any,any,any,,,"You're welcome, {pet_name}.",[soft hum],,,1
+THANKS_ANY_FULL_014,THANKS_ANY_FULL_014,thanks,,full,neutral,3,4,any,any,any,any,any,,,Pay me in walks on the beach.,[giggle],,,1
+SIT_TOGETHER_ANY_FULL_011,SIT_TOGETHER_ANY_FULL_011,sit_together,,full,yes,2,2,any,any,any,any,any,,,Here? Next to you? [pause] Yes. All right.,[eep],,sit:beside_player,1
+SIT_TOGETHER_ANY_FULL_012,SIT_TOGETHER_ANY_FULL_012,sit_together,,full,yes,1,4,any,any,any,any,any,,,I'll take the cushion on the floor. I like the floor. Don't argue.,,,sit:floor_near_player,1
+SIT_TOGETHER_ANY_FULL_013,SIT_TOGETHER_ANY_FULL_013,sit_together,,full,yes,3,4,any,any,any,any,any,,,Move your book. There. Now there's room for me.,[small giggle],,sit:close,1
+SIT_TOGETHER_ANY_FULL_014,SIT_TOGETHER_ANY_FULL_014,sit_together,,full,yes,2,4,any,any,any,any,any,,,I'll sit. But I'm bringing my knitting.,,,sit:knit,1
+SIT_TOGETHER_ANY_FULL_015,SIT_TOGETHER_ANY_FULL_015,sit_together,,full,yes,3,4,any,any,any,any,any,,,"Lean on me, if you like. I'm sturdier than I look.",,,sit:player_leans,1
+SIT_TOGETHER_ANY_FULL_016,SIT_TOGETHER_ANY_FULL_016,sit_together,,full,yes,2,4,any,any,any,any,any,,,"By the fire? Oh, yes. My feet are frozen.",[soft sigh],,sit:beside_player,1
+SHARE_BLANKET_ANY_FULL_011,SHARE_BLANKET_ANY_FULL_011,share_blanket,,full,yes,2,4,any,any,any,any,any,,,Is there room? [pause] There's room.,[soft sigh],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_012,SHARE_BLANKET_ANY_FULL_012,share_blanket,,full,yes,3,4,any,any,any,any,any,,,You're very warm. That's not a complaint.,[small giggle],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_013,SHARE_BLANKET_ANY_FULL_013,share_blanket,,full,yes,3,4,any,any,any,any,any,,,The fur one. Yes. Wrap us both up like a pastry.,[giggle],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_014,SHARE_BLANKET_ANY_FULL_014,share_blanket,,full,yes,2,4,any,any,any,any,any,,,Pip wants in too. Of course he does.,[aww],,blanket:share,1
+SHARE_BLANKET_ANY_FULL_015,SHARE_BLANKET_ANY_FULL_015,share_blanket,,full,yes,1,4,any,any,any,any,any,,,Pull it up to your chin. There. Now you're properly cozy.,,,blanket:tuck_player,1
+NAP_TOGETHER_ANY_FULL_014,NAP_TOGETHER_ANY_FULL_014,nap_together,,full,yes,3,4,any,any,any,any,any,,,Wake me in an hour. Or don't.,[sleepy murmur],,nap:together,1
+NAP_TOGETHER_ANY_FULL_015,NAP_TOGETHER_ANY_FULL_015,nap_together,,full,yes,3,4,any,any,any,any,any,,,Your shoulder is a very good pillow. I'm keeping it.,[sleepy murmur],,nap:together,1
+NAP_TOGETHER_ANY_FULL_016,NAP_TOGETHER_ANY_FULL_016,nap_together,,full,yes,3,4,any,any,any,any,attic,,,Hammock? Both of us? We'll fall out. [pause] Let's try.,[giggle],,nap:together_hammock,1
+NAP_TOGETHER_ANY_FULL_017,NAP_TOGETHER_ANY_FULL_017,nap_together,,full,yes,2,4,sleepy,any,any,any,any,,,I'll just close my eyes. I'm listening. I'm completely awake.,[sleepy murmur],,nap:together,1
+NAP_TOGETHER_ANY_FULL_018,NAP_TOGETHER_ANY_FULL_018,nap_together,,full,yes,2,4,any,any,any,any,any,,,"A nap on the window seat, with the sea out there. Perfect.",[soft sigh],,nap:together,1
+COMPLIMENT_ANY_FULL_009,COMPLIMENT_ANY_FULL_009,compliment,,full,neutral,1,2,any,any,any,any,any,,,I [pause] thank you. I don't know where to look.,[eep],,,1
+COMPLIMENT_ANY_FULL_010,COMPLIMENT_ANY_FULL_010,compliment,,full,neutral,2,4,any,any,any,any,any,,,You're only saying that because I brought cocoa.,[small giggle],,,1
+COMPLIMENT_ANY_FULL_011,COMPLIMENT_ANY_FULL_011,compliment,,full,neutral,2,4,any,any,any,any,any,,,"My ears are betraying me again, aren't they.",[eep],,,1
+COMPLIMENT_ANY_FULL_012,COMPLIMENT_ANY_FULL_012,compliment,,full,neutral,3,4,any,any,any,any,any,,,Say that in front of Mother Hesketh. I dare you.,[giggle],,,1
+WEATHER_TALK_ANY_FULL_011,WEATHER_TALK_ANY_FULL_011,weather_talk,,full,neutral,2,4,any,storm,any,any,any,,,The rain's coming sideways off the sea. Stay in with me.,,,,1
+WEATHER_TALK_ANY_FULL_012,WEATHER_TALK_ANY_FULL_012,weather_talk,,full,neutral,1,4,any,drizzle,any,any,any,,,Drizzle. It's not even proper rain. It's just damp with ambition.,[small giggle],,,1
+WEATHER_TALK_ANY_FULL_013,WEATHER_TALK_ANY_FULL_013,weather_talk,,full,neutral,1,4,any,rain,any,any,any,,,I could listen to this rain for a hundred years. I nearly have.,[soft sigh],,,1
+WEATHER_TALK_ANY_FULL_014,WEATHER_TALK_ANY_FULL_014,weather_talk,,full,neutral,1,4,any,fog,any,any,any,,,The fog's so thick I can't see the fountain from the hall.,,,,1
+WEATHER_TALK_ANY_FULL_015,WEATHER_TALK_ANY_FULL_015,weather_talk,,full,neutral,1,4,any,snow,any,any,any,,,Snow on the statues. They look like they're wearing hats.,[giggle],,,1
+WEATHER_TALK_ANY_FULL_016,WEATHER_TALK_ANY_FULL_016,weather_talk,,full,neutral,1,4,any,clear,any,any,any,,,"The sun's out! Quick, before the sea notices.",[gasp],,,1
+CHAT_OPEN_ANY_FULL_014,CHAT_OPEN_ANY_FULL_014,chat_open,,full,neutral,1,4,any,any,any,any,any,,,I tried to teach Pip to fetch. He taught me to fetch instead.,[giggle],,,1
+CHAT_OPEN_ANY_FULL_015,CHAT_OPEN_ANY_FULL_015,chat_open,,full,neutral,1,4,any,any,any,any,any,,,The headmaster told me the same story three times today. It got better each time.,[small giggle],,,1
+CHAT_OPEN_ANY_FULL_016,CHAT_OPEN_ANY_FULL_016,chat_open,,full,neutral,1,4,any,any,any,any,any,,,Did you know the founders' carpenter hid a wren in every room he built? I've found eleven.,,,,1
+CHAT_OPEN_ANY_FULL_017,CHAT_OPEN_ANY_FULL_017,chat_open,,full,neutral,2,4,any,any,any,any,any,,,Sometimes I talk to the castle. I think it listens.,,,,1
+CHAT_OPEN_ANY_FULL_018,CHAT_OPEN_ANY_FULL_018,chat_open,,full,neutral,2,4,any,any,any,any,any,,,I like your questions. Nobody's asked me questions in a long while.,,,,1
+CHAT_OPEN_ANY_FULL_019,CHAT_OPEN_ANY_FULL_019,chat_open,,full,neutral,3,4,any,any,any,any,any,,,I had a dream we went to the beach and the sea was made of tea. It was very relaxing.,[giggle],,,1
+ASK_ABOUT_HER_ANY_FULL_010,ASK_ABOUT_HER_ANY_FULL_010,ask_about_her,,full,neutral,1,4,any,any,any,any,any,,,"I like the rain, the sea, old books, and quiet company.",,,,1
+ASK_ABOUT_HER_ANY_FULL_011,ASK_ABOUT_HER_ANY_FULL_011,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,"My ears? Yes, they move. No, I can't help it. Stop watching them.",[eep],,,1
+ASK_ABOUT_HER_ANY_FULL_012,ASK_ABOUT_HER_ANY_FULL_012,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,My hair takes an hour each morning. The braids are a family tradition.,,,,1
+ASK_ABOUT_HER_ANY_FULL_013,ASK_ABOUT_HER_ANY_FULL_013,ask_about_her,,full,neutral,2,4,any,any,any,any,any,,,I'm six feet tall and I still bang my head on the attic beams. Every time.,[small giggle],,,1
