@@ -91,11 +91,7 @@ All files below are from Poly Haven (https://polyhaven.com), licence CC0 1.0 (pu
 
 Note: the library and bedroom picks (PR #4, `scripts/polyhaven/picks.json`) are separate. If both PRs add `assets/CREDITS.md`, keep both tables.
 
-## Lighting and metalwork pack (`assets/lighting/`)
 
-Thirteen models, all CC0-1.0. Sources, licences and author notes are in `assets/lighting/LICENSES-lighting.md`. Found and not-found status for the lighting and metalwork list is in `assets/lighting/FOUND-NOT-FOUND-lighting.md`.
+## Lighting pack (`assets/lighting/`)
 
-| Files | Source | Licence |
-| --- | --- | --- |
-| `chandelier_brass_01`, `chandelier_02`, `hanging_lantern_01`, `brass_diya_lantern`, `wooden_lantern`, `wall_sconce_industrial`, `brass_candleholders`, `wooden_candlestick`, `oil_lamp_vintage` | Poly Haven (zuujis-cc0 mirror), https://polyhaven.com/a/ | CC0 |
-| `candle_stylised`, `key_iron_01`, `key_iron_02`, `bell_brass_stylised` | Quaternius packs, https://quaternius.com/packs/ | CC0 |
+Nine realistic models, all CC0-1.0, from Poly Haven (zuujis-cc0 mirror, https://polyhaven.com/a/). Sources and licences are in `assets/lighting/LICENSES-lighting.md`. Found and not-found status for the lighting and metalwork list is in `assets/lighting/FOUND-NOT-FOUND-lighting.md`.
