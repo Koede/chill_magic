@@ -28,14 +28,12 @@ On the floor are two long cherry reading tables with green-shaded brass lamps (e
 
 ## Assets
 
-The shared assets are packed into `library-assets.js` by `tools/bundle_assets.py`, so the page works when opened straight from disk. Run `python3 web/library/tools/bundle_assets.py` from the repo root after changing anything it lists. It takes:
+The shared assets are packed by `tools/bundle_assets.py`, so the page works when opened straight from disk. Run `python3 web/library/tools/bundle_assets.py` from the repo root after changing anything it lists (it needs `npx`, which fetches `@gltf-transform/cli` to shrink the model textures). It writes two files:
 
-- textures from `assets/textures` (basalt, flagstone, plaster, iron, brass, leather, velvet, cedar),
-- props from `assets/props` (candle stubs, inkwell, letter, book stack, teacup and teapot, journal, chamberstick, violets, cocoa) plus `found/velvet_sofa.glb`, `found/damask_armchair.glb` and `oort/` CC0 pieces,
-- sounds from `assets/audio` (the hearth, rain on the windows and roof, footsteps on fir and rug, pages, the match, the clock, thunder),
-- the fonts IM FELL English and Caveat, the founders' rune, and the five books.
+- `library-assets.js`: Poly Haven photo textures (old wood floor, white oak, lacquered cherry, walnut, red leather, castle stone, rose damask, moss velvet, limewash plaster, flagstone, aged brass, cast iron), the small script-made props (candle stubs, inkwell, letter, books, tea things, journal, violets, cocoa), the sounds, the fonts IM FELL English and Caveat, the founders' rune and the five books.
+- `library-models.js`: the Poly Haven furniture and objects (the velvet sofa, re-covered in rose damask, an armchair, an ottoman, the brass chandelier, an oil lamp, a shell, spectacles, a compass, ferns in pots, a commode).
 
-Credits and licences are in `assets/CREDITS.md`. The floor, oak, cherry and walnut grain is painted in the page instead (`fineWood`), because the library is a hero room and wants tighter, more realistic grain than the shared set.
+Credits and licences are in `assets/CREDITS.md`. If a texture is missing, the page falls back to painted wood grain (`fineWood`).
 
 ## Secrets (spoilers)
 

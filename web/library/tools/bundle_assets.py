@@ -6,36 +6,41 @@ as base64 into web/library/library-assets.js. The source files in assets/ are ne
 
 Run from the repo root:  python3 web/library/tools/bundle_assets.py
 """
-import base64, io, json, os, sys
+import base64, io, json, os, subprocess, sys, tempfile
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 A = os.path.join(ROOT, 'assets')
 OUT = os.path.join(ROOT, 'web', 'library', 'library-assets.js')
+OUT_MODELS = os.path.join(ROOT, 'web', 'library', 'library-models.js')
 
-TEX = {  # name: (folder, size, maps)
-    'fir': ('fir_floor', 512, ['albedo', 'normal']),
-    'oak': ('oak', 512, ['albedo', 'normal']),
-    'walnut': ('walnut', 256, ['albedo']),
-    'basalt': ('basalt_wall', 512, ['albedo', 'normal']),
-    'plaster': ('plaster_limewash', 512, ['albedo']),
+TEX = {  # name: (folder, size, maps). Photo textures from Poly Haven (CC0) for the hero-room surfaces.
+    'floor': ('old_wood_floor', 1024, ['albedo', 'normal', 'rough']),
+    'oak': ('white_oak_veneer', 1024, ['albedo', 'normal']),
+    'cherry': ('lacquered_cherry_wood', 1024, ['albedo', 'normal', 'rough']),
+    'walnut': ('walnut_veneer', 512, ['albedo', 'normal']),
+    'leather': ('leather_red_02', 512, ['albedo', 'normal', 'rough']),
+    'basalt': ('castle_wall_varriation', 1024, ['albedo', 'normal']),
+    'damask': ('rose_damask', 512, ['albedo', 'normal']),
+    'velvet': ('moss_velvet', 512, ['albedo', 'normal']),
+    'plaster': ('limewash_plaster', 512, ['albedo', 'normal']),
     'flag': ('flagstone_floor', 512, ['albedo', 'normal']),
-    'velvet': ('velvet_moss', 256, ['albedo', 'normal']),
-    'leather': ('leather_tan', 256, ['albedo', 'normal']),
     'brass': ('brass_aged', 256, ['albedo']),
     'iron': ('cast_iron', 256, ['albedo', 'normal']),
-    'cedar': ('cedar_rafter', 512, ['albedo']),
-    'parchment': ('parchment', 256, ['albedo']),
 }
-GLB = {
+GLB = {  # script-made props
     'stub1': 'props/candle_stub_melted_1.glb', 'stub2': 'props/candle_stub_melted_2.glb', 'stub3': 'props/candle_stub_melted_3.glb',
     'inkwell': 'props/inkwell_quill.glb', 'letter': 'props/letter_half_finished.glb', 'bookstack': 'props/book_stack.glb',
     'teacup': 'props/teacup_saucer.glb', 'teapot': 'props/teapot.glb', 'journal': 'props/journal_ink_stained.glb',
     'chamberstick': 'props/chamberstick_brass.glb', 'violets': 'props/jar_of_violets.glb',
     'lampbook': 'props/book_3_lamp_for_every_window.glb', 'cocoa': 'props/cocoa_mug.glb',
-    'armchair': 'props/found/damask_armchair.glb', 'sofa': 'props/found/velvet_sofa.glb',
-    'chair': 'props/oort/furn.chair_A_wood.glb', 'bookset': 'props/oort/furn.book_set.glb',
-    'logs': 'props/oort/kenney.log-stack.glb',
+}
+MODELS = {  # realistic models, packed separately (library-models.js) with their textures cut to 512 px
+    'sofa': 'props/found/velvet_sofa.glb',
+    'daybed': 'props/polyhaven/vintage_day_bed.glb', 'armchair': 'props/polyhaven/armchair_01.glb', 'ottoman': 'props/polyhaven/ottoman_01.glb',
+    'chandelier': 'props/polyhaven/chandelier_03.glb', 'oillamp': 'props/polyhaven/vintage_oil_lamp.glb', 'shell': 'props/polyhaven/lambis_shell.glb',
+    'spectacles': 'props/polyhaven/round_spectacles.glb', 'compass': 'props/polyhaven/seadogs_compass.glb',
+    'fern': 'props/polyhaven/fern_02.glb', 'pot': 'props/polyhaven/planter_pot_clay.glb', 'commode': 'props/polyhaven/gothiccommode_01.glb',
 }
 SND = {
     'fire': 'audio/fire/fire_hearth.ogg', 'rainWin': 'audio/rain/rain_window_steady.ogg', 'roof': 'audio/rain/rain_roof_slate_steady.ogg',
@@ -46,7 +51,6 @@ SND = {
     'clock': 'audio/castle/clock_tick.ogg', 'creak': 'audio/castle/beam_creak_1.ogg', 'door': 'audio/foley/door_creak_open.ogg',
     'cloth': 'audio/foley/cloth_blanket_1.ogg', 'thunder': 'audio/weather/thunder_far.ogg', 'owl': 'audio/creatures/owl_hoot_distant.ogg',
 }
-
 FONTS = {'fell': 'fonts/IMFellEnglish-Regular.ttf', 'fellItalic': 'fonts/IMFellEnglish-Italic.ttf', 'hand': 'fonts/Caveat-Variable.ttf'}
 IMG = {'rune': 'runes/rune_founders_rune.png', 'sigil': 'runes/wren_sigil.png'}
 BOOKS = ['01_rain_poems_of_the_north_coast.md', '02_the_tide_and_the_teacup.md', '03_a_lamp_for_every_window.md',
@@ -54,6 +58,18 @@ BOOKS = ['01_rain_poems_of_the_north_coast.md', '02_the_tide_and_the_teacup.md',
 
 def b64(path):
     with open(path, 'rb') as f: return base64.b64encode(f.read()).decode()
+
+def small_glb(path):
+    """The model with its textures cut to 512 px and re-encoded as JPEG, via glTF-Transform (npx). Falls back to the original."""
+    with tempfile.TemporaryDirectory() as d:
+        a, b = os.path.join(d, 'a.glb'), os.path.join(d, 'b.glb')
+        try:
+            subprocess.run(['npx', '--yes', '@gltf-transform/cli@4', 'resize', path, a, '--width', '512', '--height', '512'], check=True, capture_output=True)
+            subprocess.run(['npx', '--yes', '@gltf-transform/cli@4', 'jpeg', a, b, '--quality', '80'], check=True, capture_output=True)
+            with open(b, 'rb') as f: return base64.b64encode(f.read()).decode()
+        except Exception as e:
+            print('  (could not shrink', os.path.basename(path), '- packing it as is:', e, ')')
+            return b64(path)
 
 def main():
     out = {'tex': {}, 'glb': {}, 'snd': {}, 'font': {}, 'img': {}, 'books': []}
@@ -68,6 +84,11 @@ def main():
             buf = io.BytesIO(); im.save(buf, 'JPEG', quality=82); out['tex'][name][m] = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
     for name, p in GLB.items(): out['glb'][name] = b64(os.path.join(A, p))
     for name, p in SND.items(): out['snd'][name] = b64(os.path.join(A, p))
+    models = {name: small_glb(os.path.join(A, p)) for name, p in MODELS.items()}
+    with open(OUT_MODELS, 'w') as f:
+        f.write('// Generated by web/library/tools/bundle_assets.py from assets/props (see assets/CREDITS.md). Do not edit by hand.\n')
+        f.write('window.LIBRARY_MODELS = ' + json.dumps(models, separators=(',', ':')) + ';\n')
+    print(OUT_MODELS, round(os.path.getsize(OUT_MODELS) / 1e6, 2), 'MB')
     with open(OUT, 'w') as f:
         f.write('// Generated by web/library/tools/bundle_assets.py from files in assets/ (see assets/CREDITS.md). Do not edit by hand.\n')
         f.write('window.LIBRARY_ASSETS = ' + json.dumps(out, separators=(',', ':')) + ';\n')
