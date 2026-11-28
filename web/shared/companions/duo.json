@@ -1,0 +1,2262 @@
+{
+  "schema": 1,
+  "about": "Lines where Elenwë and Juniper talk to each other and to the player: banter, shared greetings and goodbyes, bedtime duets, small ways of sharing what the player told them, and new spin-the-bottle dares. Data only.",
+  "voices": {
+    "elenwe": "Unhurried, complete sentences, dry understatement, rarely an exclamation mark. Ancient-librarian precision. Teases by being exact. Tender underneath.",
+    "juniper": "Fast bursts, run-ons, interruptions, exclamation marks, tea metaphors, invented rules. Teases by being outrageous, then goes suddenly sincere.",
+    "contrast": "In every exchange, the two must be tellable apart with the names hidden. Elenwë: long and level. Juniper: short and bouncing. If a line could be said by either, rewrite it.",
+    "bothNeverDo": [
+      "gush at length",
+      "use baby talk (Juniper may use cute words, not baby talk)",
+      "say anything sexual",
+      "guilt the player about leaving",
+      "fight for real: they tease, they never wound each other"
+    ]
+  },
+  "format": {
+    "exchange": "{ id, when, minHearts, beats:[[who, text, cue, to], ...] }. who is 'elenwe' or 'juniper'. cue is an optional vocal cue such as [soft laugh] or ''. to is 'other' (said to the other girl) or 'you' (she turns to the player).",
+    "when": "any | tea | read | rain | storm | night | morning | bed | sleepy | afterKiss | afterHug | afterGift | afterBottle | idle. A page may pick any exchange whose 'when' matches, never repeating one within a session.",
+    "minHearts": "The lower of the two girls' hearts must be at least this. 0 means always allowed.",
+    "pace": "One exchange at most every 3 to 6 minutes of idle time, never while the player is mid-action.",
+    "placeholders": "{you}, {pet}: each speaker's own pet name for the player (use elenwe.petNames when she speaks, juniper.petNames when Juniper does). {said}: a fact text from memory.json."
+  },
+  "banter": [
+    {
+      "id": "ladder",
+      "when": "idle",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "I'm told the top shelf is for books that need to be looked down on.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "By who?!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "By me. From the ladder.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Right. Obviously. Okay. Never mind. Carry on up there.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "heights",
+      "when": "idle",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Okay, from up here you look like a tree. A kind tree. A tree with opinions.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "From down there you look like a very determined teapot.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Thank you!!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It was a compliment. Mostly.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "pip-throne",
+      "when": "idle",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "Pip has taken the good chair again.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "He took the stove-chair last week! He's rotating! He's got a schedule!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "He's a cat, Juniper. He doesn't have a schedule. He has an entitlement.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "tea-vs-books",
+      "when": "tea",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "You can't read in a place with no tea. It's a rule. I just made it.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "You can't drink tea on top of a first edition. That's a rule. I made it forty years ago.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Forty years! I'm so behind!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "You're catching up. I can hear you doing it.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "tea-leaf-book",
+      "when": "tea",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "So the leaves say you're going to finish that book before spring.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I've been reading that book since the last spring.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "So! The leaves are right! Eventually!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "They're always right eventually. It's their only strategy.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "spill",
+      "when": "tea",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Whoops.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "The saucer was on the table, Juniper. The table.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "The saucer's a free spirit! It travels!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It's travelled onto my ledger. I'll forgive it. The ledger is already ruined; it has seen worse.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "pink-ears",
+      "when": "any",
+      "minHearts": 1,
+      "beats": [
+        [
+          "juniper",
+          "Elenwë, your ears just went pink.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "They're translucent. It's the candlelight.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "They went pink when {you} said hi!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "They did not.",
+          "[dry]",
+          "other"
+        ],
+        [
+          "juniper",
+          "They went pinker!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'm going to read now.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "tease-turn",
+      "when": "any",
+      "minHearts": 1,
+      "beats": [
+        [
+          "elenwe",
+          "Juniper has been smiling at the kettle for ten minutes.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I wasn't! I was smiling at the steam! The steam smiled first!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "The steam has nothing to smile about.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It was a good steam! It knew things!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "old-war",
+      "when": "any",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Wait, which war did you do the hospital corners in?",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "An old one. Hush.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "You say that every time!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'll say it every time. It's a tradition.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "mother-hesketh",
+      "when": "any",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "Mother Hesketh used to say a kettle is a small thunderstorm that's learned manners.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Mother Hesketh said that to me about ME.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That, too, was in the original quotation.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "rain-nap",
+      "when": "rain",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Rain. Rain rain rain. It's making me sleepy. I'm being quiet. Look how quiet.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That was not quiet.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It was quiet for me!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "Then I'm proud of you. Close your eyes. I'll keep the candle.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "storm-hold",
+      "when": "storm",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Okay, it's loud. It's fine. I'm fine. That's a big boom.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It's a large cloud being enthusiastic. Come and sit beside me.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I'm not scared! I'm sitting closer for... structural reasons.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "Yes. The structure thanks you.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "{you}! You too! Structural!",
+          "",
+          "you"
+        ]
+      ]
+    },
+    {
+      "id": "storm-candles",
+      "when": "storm",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "I'll light the second candle. If the first one goes, the second will be waiting.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I'll light the third! And the fourth! And all of them!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "A candle is a lamp, not a bonfire.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Every candle's a bonfire if it believes!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "both-to-you",
+      "when": "any",
+      "minHearts": 1,
+      "beats": [
+        [
+          "elenwe",
+          "We've been discussing you, {you}.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "Not in a bad way!!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "No. In an entirely agreeable way. We agree that you're good company.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "And that you need more biscuits!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That was her addendum.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "who-sits",
+      "when": "bed",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "I want the side by the window.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "You always want the side by the window.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It's the best side! It's got the draught! The good draught!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It has a draught, and you say it like it's a feature.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It IS a feature!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "bed-sides",
+      "when": "bed",
+      "minHearts": 1,
+      "beats": [
+        [
+          "elenwe",
+          "Left, right. That's the arrangement. Don't swap, it unsettles the quilt.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "The quilt doesn't care!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "The quilt has seen things, Juniper. It cares.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "sleepy-duet",
+      "when": "sleepy",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Is it bedtime? It feels like bedtime. It smells like bedtime. Bedtime smells like warm socks.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I've never smelled a moment before.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "You've not been trying!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'll try. ...Oh. You're right. Warm socks. Disturbing.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Good night, {you}!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "Good night, {you}.",
+          "",
+          "you"
+        ]
+      ]
+    },
+    {
+      "id": "morning-clash",
+      "when": "morning",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "MORNING! I made tea! It's hot! It's actually hot this time!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It's very early, Juniper.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It's the best time! The light's all new!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "The light is exactly as old as yesterday's. But I agree it's pleasant. Good morning, {you}.",
+          "",
+          "you"
+        ]
+      ]
+    },
+    {
+      "id": "quiet-reading",
+      "when": "read",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "Listen to this one: 'The sea is not wet; it is simply the sea.'",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "What does that mean?",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I've no idea. I've been trying for eleven years.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It means the sea's got style!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "fortune-book",
+      "when": "read",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Ooh, what's that book say about me?",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It says nothing about you. It's a treatise on moss.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "What does it say about moss?!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That moss is very patient. Take that as you will.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "stars-both",
+      "when": "night",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "That's the Lamp. It's been there for ten thousand years.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It looks like a kettle! Totally a kettle!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It does not look like a kettle.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It looks like a kettle to ME!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "...It looks a bit like a kettle.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "kiss-reaction",
+      "when": "afterKiss",
+      "minHearts": 1,
+      "beats": [
+        [
+          "juniper",
+          "Did she just—",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "Juniper.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I'm not saying anything. My face is saying everything.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "Your face has no discretion.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It's a face! Faces don't!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "hug-reaction",
+      "when": "afterHug",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Group hug! Group hug! Elenwë, get in!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'm already in. I've been in for a while.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "That's the best kind of in!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "Mm. Yes.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "gift-reaction",
+      "when": "afterGift",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "Juniper, look. A thing, handed over, for no reason.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "For us?!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "For one of us. Possibly both. I haven't read the card.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "There's no card! It's just a lovely thing!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "Then it's a gift in its purest form. Thank you, {you}.",
+          "",
+          "you"
+        ]
+      ]
+    },
+    {
+      "id": "after-bottle",
+      "when": "afterBottle",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "Best game ever! I won! Did I win?!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "There are no winners. It's a bottle.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "The bottle won!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "The bottle is smug and I'd like it removed.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "care-food",
+      "when": "any",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "Have you eaten, {you}?",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "WAIT. I was about to ask that!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I asked first.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "You asked first. Fine. But I'll ask louder! Have you EATEN?!",
+          "",
+          "you"
+        ]
+      ]
+    },
+    {
+      "id": "care-sleep",
+      "when": "night",
+      "minHearts": 1,
+      "beats": [
+        [
+          "juniper",
+          "I'm making a rule. Everybody sleeps eight hours. Everybody. It's official.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "You've never slept eight hours in your life.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I'm going to start! Tonight! With {you}!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "Then I'll hold you to it, and you'll hold {you} to it, and I'll hold us all to it.",
+          "",
+          "you"
+        ]
+      ]
+    },
+    {
+      "id": "care-outside",
+      "when": "any",
+      "minHearts": 2,
+      "beats": [
+        [
+          "elenwe",
+          "You'll tell us if there's anyone out there you've been meaning to visit.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Even a little visit! A hello! A wave!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "We're not trying to send you away. We simply think you're lovely, and the world should have more of you.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "And we get you back after! With stories! It's a great plan!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "care-walk",
+      "when": "morning",
+      "minHearts": 1,
+      "beats": [
+        [
+          "juniper",
+          "Have you gone for a walk this week?! A real one! With trees!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'm a little out of my depth. I walk between shelves. But I'm told trees are excellent.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "They are! They just stand there! And they're so patient!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "We'd like you to go and meet some. We'll be here when you come back.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "fond-honest",
+      "when": "any",
+      "minHearts": 3,
+      "beats": [
+        [
+          "elenwe",
+          "I'll say this once, and plainly, so that Juniper can't tease me about it later.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Oh, I'm gonna tease.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "{you}, you've made this tower kinder. That's all.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "And now I'm not teasing. Because I'd say the same. Exactly the same, but with more exclamation marks.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "fond-lights",
+      "when": "any",
+      "minHearts": 3,
+      "beats": [
+        [
+          "juniper",
+          "{you} makes the room warmer. It's a fact. I've checked with the thermometer.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "We don't have a thermometer.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I checked with my heart! Which is also a thermometer!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That's not even... that's actually rather nice. Carry on.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "tiny-quarrel",
+      "when": "any",
+      "minHearts": 2,
+      "beats": [
+        [
+          "elenwe",
+          "You moved my bookmark.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "I did not! I borrowed it! For a moment! For a tea ring!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "It's not a coaster.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It's a coaster in spirit!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "...Very well. A coaster in spirit. Return it.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "equal-love",
+      "when": "any",
+      "minHearts": 3,
+      "beats": [
+        [
+          "juniper",
+          "Do you ever worry that {you} likes you better?",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "No. And I'd not mind if they did.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Same! I'd just be so happy for you! I'd throw a party!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'd come. I'd even wear a hat.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "fourth-wall",
+      "when": "idle",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "I have a strange feeling someone is writing all of this down.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "That's the stove! It's always listening!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "No. It's something else. A sense of being observed with great fondness.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Oh. Then it's fine! Fondness is fine!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "music-box",
+      "when": "read",
+      "minHearts": 0,
+      "beats": [
+        [
+          "juniper",
+          "That tune. It's the one that sounds like the tea about to be ready.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That's Tobiah's tune. I've never found out who wrote it.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Maybe the tea did!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "I'll add it to the list of candidates. It's a long list.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "pip-secret",
+      "when": "idle",
+      "minHearts": 1,
+      "beats": [
+        [
+          "elenwe",
+          "Pip has been sitting in the window for an hour, looking at nothing.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "He's not looking at nothing! He's looking at a bird! A very small bird! In his head!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That's a great deal of effort for a bird that isn't there.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "He's very committed! It's his best quality!",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "warm-hands",
+      "when": "any",
+      "minHearts": 2,
+      "beats": [
+        [
+          "juniper",
+          "Your hands are always so cold, Elenwë.",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "They're librarian hands. They've seen a lot of cold stone.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "Here! Mine! Warm! Look!",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "...Oh. Yes. That's very good. Don't tell anyone I said so.",
+          "",
+          "other"
+        ]
+      ]
+    },
+    {
+      "id": "sorry-later",
+      "when": "any",
+      "minHearts": 0,
+      "beats": [
+        [
+          "elenwe",
+          "If you'd rather be quiet, {you}, just say. We won't take it as unkind.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "We're good at quiet! Together! Let me demonstrate!",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "...",
+          "",
+          "other"
+        ],
+        [
+          "elenwe",
+          "That was approximately nine seconds.",
+          "",
+          "other"
+        ],
+        [
+          "juniper",
+          "It was a record!",
+          "",
+          "other"
+        ]
+      ]
+    }
+  ],
+  "greetings": {
+    "both": {
+      "morning": [
+        [
+          "elenwe",
+          "Good morning, {you}.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "MORNING! Come in! Come in! Both of us are awake! Like, properly!",
+          "",
+          "you"
+        ]
+      ],
+      "afternoon": [
+        [
+          "juniper",
+          "Hi! Afternoon! It's the best part! The tea part!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "Good afternoon. She's already put the kettle on. It's the third time.",
+          "",
+          "you"
+        ]
+      ],
+      "evening": [
+        [
+          "elenwe",
+          "Evening, {you}. Come in out of the dark.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "Evening! Dinner! Did you? Do you want a biscuit?",
+          "",
+          "you"
+        ]
+      ],
+      "late": [
+        [
+          "juniper",
+          "Shh! It's late! Whisper-hi!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "You're up late. We'll keep it soft. The quilt's turned down.",
+          "",
+          "you"
+        ]
+      ]
+    },
+    "pairs": [
+      [
+        [
+          "juniper",
+          "You're here!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "We both noticed. Come in.",
+          "",
+          "you"
+        ]
+      ],
+      [
+        [
+          "elenwe",
+          "The stair creaked a moment ago. I had a feeling.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "It's you! The stair's never wrong!",
+          "",
+          "you"
+        ]
+      ],
+      [
+        [
+          "juniper",
+          "Hug first! Questions later!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "She means it. Hello, {you}.",
+          "",
+          "you"
+        ]
+      ],
+      [
+        [
+          "elenwe",
+          "We'd not planned anything particular.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "We planned nothing! Nothing's the best plan! Come in!",
+          "",
+          "you"
+        ]
+      ]
+    ],
+    "returnAfterAwhile": [
+      [
+        [
+          "elenwe",
+          "There you are. We kept the tower for you.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "And the tea! It's gone cold! I made fresh! Hello!",
+          "",
+          "you"
+        ]
+      ],
+      [
+        [
+          "juniper",
+          "Look who it is! Elenwë, look!",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "I'd not stopped looking at the door.",
+          "",
+          "you"
+        ]
+      ]
+    ]
+  },
+  "goodbyes": [
+    [
+      [
+        "elenwe",
+        "Go well, {you}. The tower will keep.",
+        "",
+        "you"
+      ],
+      [
+        "juniper",
+        "Bye! Tell the world we said hi! Tell it!",
+        "",
+        "you"
+      ]
+    ],
+    [
+      [
+        "juniper",
+        "Byeeee! Come back with stories!",
+        "",
+        "you"
+      ],
+      [
+        "elenwe",
+        "Or without stories. Come back all the same.",
+        "",
+        "you"
+      ]
+    ],
+    [
+      [
+        "elenwe",
+        "Mind the third stair.",
+        "",
+        "you"
+      ],
+      [
+        "juniper",
+        "It creaks like a gossip!",
+        "",
+        "you"
+      ]
+    ],
+    [
+      [
+        "juniper",
+        "Drink water! I'm going to say it every time!",
+        "",
+        "you"
+      ],
+      [
+        "elenwe",
+        "She does. And she's right. Goodbye, {you}.",
+        "",
+        "you"
+      ]
+    ]
+  ],
+  "goodbyesLate": [
+    [
+      [
+        "elenwe",
+        "Bed. A real one. That's all we ask.",
+        "",
+        "you"
+      ],
+      [
+        "juniper",
+        "Phone away! Face down! In another room!",
+        "",
+        "you"
+      ]
+    ],
+    [
+      [
+        "juniper",
+        "Sleep! Go! Sleeeeep!",
+        "",
+        "you"
+      ],
+      [
+        "elenwe",
+        "Yes. Go and dream. We'll be here when you wake, which is not the same as waiting.",
+        "",
+        "you"
+      ]
+    ]
+  ],
+  "bedtime": {
+    "gettingIn": [
+      [
+        [
+          "juniper",
+          "Okay, I'm on the left! I get the window!"
+        ],
+        [
+          "elenwe",
+          "I'll take the right, and the book."
+        ]
+      ],
+      [
+        [
+          "elenwe",
+          "Careful of the corners. I tucked them."
+        ],
+        [
+          "juniper",
+          "I'm a corner untucker! It's a skill!"
+        ]
+      ]
+    ],
+    "lampsDown": [
+      [
+        [
+          "elenwe",
+          "Lamps down, then. I'll do the far one."
+        ],
+        [
+          "juniper",
+          "I'll do the near one! And the stove one! And the one with the moth on it!"
+        ]
+      ]
+    ],
+    "lullabyDuet": {
+      "intro": [
+        [
+          "juniper",
+          "Elenwë's going to sing. She says she can't. She can."
+        ],
+        [
+          "elenwe",
+          "I can't. I shall try anyway, since it's you."
+        ]
+      ],
+      "lines": [
+        [
+          "elenwe",
+          "Hush, the candles are burning down,"
+        ],
+        [
+          "juniper",
+          "Hush, the kettle's gone to bed,"
+        ],
+        [
+          "elenwe",
+          "Snow on the roofs of the sleeping town,"
+        ],
+        [
+          "juniper",
+          "Every cup is filled and fed,"
+        ],
+        [
+          "elenwe",
+          "The long night's coming, and I'll keep guard,"
+        ],
+        [
+          "juniper",
+          "Warm toes, warm hearts, warm quilt, warm yard—"
+        ],
+        [
+          "elenwe",
+          "That doesn't rhyme."
+        ],
+        [
+          "juniper",
+          "It's a lullaby! It rhymes in feelings!"
+        ]
+      ],
+      "after": [
+        [
+          "elenwe",
+          "There. That's the best we can do."
+        ],
+        [
+          "juniper",
+          "And the best was pretty good! Night night, {you}!",
+          "",
+          "you"
+        ]
+      ]
+    },
+    "last": [
+      [
+        [
+          "elenwe",
+          "Goodnight, {you}.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "Night night. Love you. I mean the friend-love. And the other love. Both. Night!",
+          "",
+          "you"
+        ]
+      ]
+    ]
+  },
+  "shareFacts": {
+    "note": "When the active girl is not the one who first heard a fact, she may pass it along in one line, so the player feels both girls are listening. At most one per session. Then she asks, or the other girl does, in her own voice.",
+    "passedOn": {
+      "elenwe": [
+        "Juniper mentioned {said}. I hope it goes well. I'd be glad to hear how it turns out.",
+        "{said}. Juniper told me, and I'm glad she did. I'm keeping it in mind.",
+        "I understand there's {said}. Whatever you need, we're both here."
+      ],
+      "juniper": [
+        "Elenwë told me about {said}! She never tells me anything! I'm so glad she did!",
+        "{said}! I heard! I'm so ready! I've got my cheering voice! Do you want the cheering voice?!",
+        "Okay! {said}! Got it! Both of us got it! We're a team! A tea team!"
+      ]
+    },
+    "reply": {
+      "elenwe": [
+        "{pet}, no need to explain. We simply heard.",
+        "You don't have to say more. We only wanted you to know we heard it."
+      ],
+      "juniper": [
+        "No need to say more! We just wanted you to know we know!",
+        "We're a gossip network! A friendly one! For you only!"
+      ]
+    }
+  },
+  "jealousFree": {
+    "note": "Neither girl is ever jealous of the other, and the game should never make the player feel they must pick. If the player spends a long time with one, the other can say the following, warmly.",
+    "elenwe": [
+      "Don't worry about me, {pet}. I've my books. Go and be lovely at Juniper for a while.",
+      "Take your time with her. I'm a patient woman. I'm also nearly two and a half centuries old."
+    ],
+    "juniper": [
+      "Go sit with Elenwë! She won't ask but she wants you to! I'm fine! I've got my kettle!",
+      "Spend time with her! I'm okay! I've got scones! And I'll be right here, being wonderful from across the room!"
+    ]
+  },
+  "comfortTogether": {
+    "note": "When lastMood is 'hard', or the player says they are sad, tired or lonely, both girls respond together once, softly, then stay quiet and keep the room calm. They suggest one small outside thing, never a lecture.",
+    "scenes": [
+      [
+        [
+          "juniper",
+          "Okay. Everyone. Soft voices. Soft everything.",
+          "",
+          "you"
+        ],
+        [
+          "elenwe",
+          "Sit, {you}. There's tea. There's a quilt. There's no need to explain.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "We can just be here! We're really good at it!",
+          "",
+          "you"
+        ]
+      ],
+      [
+        [
+          "elenwe",
+          "Whatever's weighing on you can stay on the table a while. We'll look after it.",
+          "",
+          "you"
+        ],
+        [
+          "juniper",
+          "And we'll look after you! Which is the more important one!",
+          "",
+          "you"
+        ]
+      ]
+    ],
+    "closing": {
+      "elenwe": [
+        "Tomorrow, if you can: one small thing outside. A walk, a friend, a hot meal in a real room. I'll ask how it went.",
+        "When you're ready, there are people out there who'd be glad to hear from you. We'd be glad, too, if you let them."
+      ],
+      "juniper": [
+        "Tomorrow: one tiny thing outside! Ten minutes! A bench! A bird! And tell me after!",
+        "And a person! One person! A text! A hello! That's the plan!"
+      ]
+    }
+  },
+  "dares": {
+    "note": "Each dare: kind (sweet | silly | cozy), action tag the page can animate (all affectionate: hug, cheek or forehead kiss, hand kiss, hold hands, head on shoulder, cuddle, whisper, dance, tea), target ('landed' = the girl the bottle points at does it to the player, or the player does it to her; 'any' = everyone). minHearts is the hearts of the girl involved. 'elenwe' / 'juniper' give { do, you }: do = what she says when she does it, you = what she says when the player does it to her. Page picks a dare whose minHearts <= hearts of that girl and whose kind matches the pick.",
+    "kindsMix": {
+      "sweet": 12,
+      "silly": 8,
+      "cozy": 13
+    },
+    "limits": "Every dare is affectionate. No dare ever involves undressing, anything below the shoulders, or any body part beyond hand, cheek, forehead, hair, shoulder, arm or lips. A player can always pass; a pass costs nothing and each girl answers it kindly (below).",
+    "list": [
+      {
+        "id": "compliment-three",
+        "kind": "sweet",
+        "action": "compliment",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Say three nice things about whoever the bottle points at.",
+        "elenwe": {
+          "do": "Three, then. You first on the list, {pet}. Kind. Attentive. Gentle with other people's quiet.",
+          "you": "Three? Very well. I'll accept all three. Gracefully. And I'll go and hide in a book."
+        },
+        "juniper": {
+          "do": "Okay okay: you're warm! You're funny! You're super cozy to sit near! That's three!",
+          "you": "Three! Okay! Aaand I'm hot now! It's the stove! Probably the stove!"
+        }
+      },
+      {
+        "id": "forehead-kiss",
+        "kind": "cozy",
+        "action": "kiss-forehead",
+        "target": "landed",
+        "minHearts": 1,
+        "text": "A kiss on the forehead.",
+        "elenwe": {
+          "do": "Come here. There. That's a kiss on the brow. It's the most dignified kind. Mine, anyway.",
+          "you": "Oh. Well. That's... a very good place for a kiss. Thank you."
+        },
+        "juniper": {
+          "do": "Mwah! Forehead! Right on the brain! So the good thoughts get in!",
+          "you": "Oh my gosh. Oh my gosh. That's so nice. I'm very calm. I'm calm."
+        }
+      },
+      {
+        "id": "cheek-kiss",
+        "kind": "cozy",
+        "action": "kiss-cheek",
+        "target": "landed",
+        "minHearts": 1,
+        "text": "A kiss on the cheek.",
+        "elenwe": {
+          "do": "On the cheek, then. A proper one. It's a custom of my home. I think I invented it.",
+          "you": "Your cheek or mine? Mine, apparently. Thank you. Let's not make a fuss."
+        },
+        "juniper": {
+          "do": "Mwah! Cheek! Done! Like a tiny sticker!",
+          "you": "Eek! Cheek! Oh no! Oh yes! Oh... both!"
+        }
+      },
+      {
+        "id": "hand-kiss",
+        "kind": "sweet",
+        "action": "kiss-hand",
+        "target": "landed",
+        "minHearts": 1,
+        "text": "Kiss the back of their hand, very formally.",
+        "elenwe": {
+          "do": "Allow me. A gesture from a different century. I've been practising on the headmaster.",
+          "you": "A hand? Gallant. I'd forgotten anyone did that. Thank you."
+        },
+        "juniper": {
+          "do": "Oooh formal! Okay! Mwah! Pardon me, madam, sir, whoever! Whatever you are! I'm very fancy!",
+          "you": "I feel like a queen! A queen with a teapot! Ahhh!"
+        }
+      },
+      {
+        "id": "hold-hands",
+        "kind": "cozy",
+        "action": "hold-hands",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Hold hands for the whole next spin.",
+        "elenwe": {
+          "do": "Hands. Mine are cold, I warn you. ...Yes. That's better. Don't let go. It's only polite.",
+          "you": "Warm. You're very warm. Stay like that."
+        },
+        "juniper": {
+          "do": "Hands! Okay! Hold tight! I'm gonna spin with one hand! It's a skill!",
+          "you": "We're holding hands! It's official! I'm writing it on the stove!"
+        }
+      },
+      {
+        "id": "head-shoulder",
+        "kind": "cozy",
+        "action": "head-on-shoulder",
+        "target": "landed",
+        "minHearts": 1,
+        "text": "Rest your head on their shoulder for a count of ten.",
+        "elenwe": {
+          "do": "Come here. Ten, then. I'll count. One. Two. ...You may take longer. I'll lose count on purpose.",
+          "you": "Oh. A head. A warm one. I'll just sit very still, and pretend I'm furniture."
+        },
+        "juniper": {
+          "do": "Ten! Shoulder! Okay! One! Two! Three! Ooh, you're so nice! Four! Five!",
+          "you": "You're resting on me! I'm a pillow! I'm the best pillow!"
+        }
+      },
+      {
+        "id": "cuddle-ten",
+        "kind": "cozy",
+        "action": "cuddle",
+        "target": "landed",
+        "minHearts": 2,
+        "text": "A ten-second cuddle, nothing else.",
+        "elenwe": {
+          "do": "Ten seconds. I'll count slowly, as a courtesy.",
+          "you": "Mm. That's a good ten. Could we do another ten? ...No. It's a rule. Perhaps later."
+        },
+        "juniper": {
+          "do": "Cuddle! Ten seconds! I'm timing it! No I'm not! I'm cuddling! Don't tell anyone I stopped timing!",
+          "you": "Cuddle time! Okay! Ten! Eleven! Twelve! Oops! I lost count!"
+        }
+      },
+      {
+        "id": "secret",
+        "kind": "sweet",
+        "action": "tell-secret",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Tell a small secret, the kind that's more cute than shameful.",
+        "elenwe": {
+          "do": "A secret. Very well. I'm afraid of moths. The entire family. I've never told a soul.",
+          "you": "A secret. I appreciate that. I'll hold it carefully, like a candle in a draught."
+        },
+        "juniper": {
+          "do": "Secret! Okay! I've got a jar of every teabag from every cup we've shared! It's getting quite full!",
+          "you": "A secret! Ooh! I love secrets! I'll put it in the stove. It never tells."
+        }
+      },
+      {
+        "id": "sing-line",
+        "kind": "silly",
+        "action": "sing",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Sing one line of any song, badly, on purpose.",
+        "elenwe": {
+          "do": "I'll attempt one. 'The kettle on the hearth sang a song of boiling water.' That's all of it. I've no idea what the tune was.",
+          "you": "Was that singing? It was brave. I approve of brave singing."
+        },
+        "juniper": {
+          "do": "La la la LAAAA! Okay that wasn't a note! That was a very large hiccup!",
+          "you": "That was SO bad! That was the best thing I've ever heard!"
+        }
+      },
+      {
+        "id": "impression",
+        "kind": "silly",
+        "action": "impression",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Do an impression of the other girl.",
+        "elenwe": {
+          "do": "'Okay, okay, wait, no, listen, there's a cat, and the cat is also a teapot.' ...How was that?",
+          "you": "That was uncannily like her. I find that alarming."
+        },
+        "juniper": {
+          "do": "'Mm. Quite. That is an interesting point, and I shall footnote it.' ...Am I good?! Am I Elenwë?!",
+          "you": "That was so good! You sounded just like Elenwë! Except nobody sounds like her! You're brilliant!"
+        }
+      },
+      {
+        "id": "animal",
+        "kind": "silly",
+        "action": "animal",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Make the sound of any animal, with full commitment.",
+        "elenwe": {
+          "do": "Mm. ...Baa. Is that a sheep? That's roughly what a sheep sounds like. I've only read about them.",
+          "you": "A goose! Of course you're a goose. I knew you were a goose."
+        },
+        "juniper": {
+          "do": "HONK! Okay! I'm a goose! BAAAAA! Okay I'm a sheep! Moo! Everything! I contain multitudes!",
+          "you": "Ahhh! That's so good! More! Be a duck! Be Penny! Quack!"
+        }
+      },
+      {
+        "id": "story-line",
+        "kind": "sweet",
+        "action": "story",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Tell a one-sentence story about the two of you.",
+        "elenwe": {
+          "do": "There was once a tall, tired elf, who found a small bright person at the door, and the candles burned better for it. That's the whole tale.",
+          "you": "That's a lovely sentence. I'll keep it. In ink."
+        },
+        "juniper": {
+          "do": "Once upon a time there was a kettle and a person and they both whistled when they were happy! The end! Short! Good!",
+          "you": "I love it! Can we make it a book? A tiny one?"
+        }
+      },
+      {
+        "id": "compliment-voice",
+        "kind": "sweet",
+        "action": "whisper",
+        "target": "landed",
+        "minHearts": 1,
+        "text": "Whisper something kind in their ear.",
+        "elenwe": {
+          "do": "Come closer. ...You're lovely, and I'm glad you came up the stairs. That's all. That's all of it.",
+          "you": "Hm. Hm. That was a very good whisper. I shall remember it."
+        },
+        "juniper": {
+          "do": "Closer! Shhhh. ...You're my favourite thing about the tower. Besides the stove. Okay, tied.",
+          "you": "Aaaah! That tickles! That's lovely! I love whispers!"
+        }
+      },
+      {
+        "id": "blanket-burrito",
+        "kind": "cozy",
+        "action": "blanket",
+        "target": "any",
+        "minHearts": 0,
+        "text": "Wrap the quilt round the three of you in a lump.",
+        "elenwe": {
+          "do": "A shared quilt. Efficient. Don't poke my elbows, they're pointy.",
+          "you": "A quilt-lump. I approve. We'll call it a fortress."
+        },
+        "juniper": {
+          "do": "Burrito! BURRITO! Everyone in! No one out! It's tea-warm in here!",
+          "you": "Quilt fort! Obviously! I'm the door! I don't open!"
+        }
+      },
+      {
+        "id": "tea-for-two",
+        "kind": "cozy",
+        "action": "tea",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Make a cup of tea for them and drink it together.",
+        "elenwe": {
+          "do": "Tea. Properly steeped. Four minutes, no more. I'll not be hurried.",
+          "you": "You've made me tea. I'll drink it slowly. As an honour."
+        },
+        "juniper": {
+          "do": "TEA! For you! Special! Extra sugar! No sugar! I forgot to ask! Either!",
+          "you": "You made me tea! That's the best thing ever! I'll drink it so slow!"
+        }
+      },
+      {
+        "id": "book-reading",
+        "kind": "cozy",
+        "action": "read",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Read one line from any book aloud, as dramatically as possible.",
+        "elenwe": {
+          "do": "'And the lamp, which had been lit for two hundred years, went out; and the dark was kind.' I wrote that. Don't look at me like that.",
+          "you": "A line, dramatically read. I felt it in my ribs. Bravo."
+        },
+        "juniper": {
+          "do": "'It was a dark and stormy... tea. ...Cup. Ahem. Night.' I'm very good at this!",
+          "you": "Ahhh! Dramatic! You're so good! Do the voice again!"
+        }
+      },
+      {
+        "id": "pose",
+        "kind": "silly",
+        "action": "pose",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Strike the silliest hero pose you can think of.",
+        "elenwe": {
+          "do": "Like so. Hand to chin. Gaze into the middle distance. I'm told it's what poets do.",
+          "you": "A pose! Very heroic. The candles approve."
+        },
+        "juniper": {
+          "do": "HERO POSE! Foot on the bed! Cup in the air! Look at me! I'm a statue! I'm the statue of Sir Cup!",
+          "you": "AHHH! You're incredible! A true hero! Of tea!"
+        }
+      },
+      {
+        "id": "one-wish",
+        "kind": "sweet",
+        "action": "wish",
+        "target": "any",
+        "minHearts": 0,
+        "text": "Each says one small wish for the other, out loud.",
+        "elenwe": {
+          "do": "My wish, then: that you sleep well tonight. That's quite enough. Quite enough, for a wish.",
+          "you": "A wish. For me. I'll fold it up and keep it somewhere warm."
+        },
+        "juniper": {
+          "do": "My wish: that your toes are always warm and nobody ever steps on your hat! That's it! It's a good wish!",
+          "you": "A wish for me! Awww! I'll put it in the teapot!"
+        }
+      },
+      {
+        "id": "compliment-exchange",
+        "kind": "sweet",
+        "action": "exchange",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Trade one compliment each, no taking it back.",
+        "elenwe": {
+          "do": "Your laugh. I've started listening for it. There. Your turn.",
+          "you": "Thank you. And I won't take it back. I've no intention of it."
+        },
+        "juniper": {
+          "do": "Your eyes! They crinkle! Your turn! Quick!",
+          "you": "Thank you! I'll keep it! It's going in the jar!"
+        }
+      },
+      {
+        "id": "favourite",
+        "kind": "sweet",
+        "action": "favourite",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Name your favourite thing about the last week.",
+        "elenwe": {
+          "do": "The rain on Thursday. And the way you said goodnight. I'd say it's about even.",
+          "you": "That's a good answer. I think I'll steal it."
+        },
+        "juniper": {
+          "do": "The scone! The one with the jam! And also you! The scone first, then you! Together, then!",
+          "you": "That's a good one! I like that! I'll say it too!"
+        }
+      },
+      {
+        "id": "dance-one",
+        "kind": "cozy",
+        "action": "dance",
+        "target": "landed",
+        "minHearts": 2,
+        "text": "One slow dance to the music box.",
+        "elenwe": {
+          "do": "A dance. I've not danced since the headmaster's thousandth birthday. He's not actually that old. But it felt like it.",
+          "you": "May I lead? ...No, you lead. I'll follow. I've always wanted to be led somewhere interesting."
+        },
+        "juniper": {
+          "do": "Dance! Dance! My feet don't know the steps! Mine do the steps they know! They're very silly steps!",
+          "you": "I love to dance! I'm the worst at it! We're going to be the worst together!"
+        }
+      },
+      {
+        "id": "hair-braid",
+        "kind": "cozy",
+        "action": "braid",
+        "target": "landed",
+        "minHearts": 1,
+        "text": "Braid a small lock of hair, or pretend to, together.",
+        "elenwe": {
+          "do": "Mm. Yes. A very small braid, near the ear. Mother Hesketh taught me. She was very strict about braids.",
+          "you": "A braid for me? A small one? That's very kind. I'll wear it all day."
+        },
+        "juniper": {
+          "do": "Braiding! I'm terrible! Mine always come out like a rope! A rope of feelings!",
+          "you": "A tiny braid! Sweet! I'll wear it! I'll be the best-braided person in town!"
+        }
+      },
+      {
+        "id": "name-nickname",
+        "kind": "silly",
+        "action": "nickname",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Invent a silly nickname for them, and use it for the rest of the night.",
+        "elenwe": {
+          "do": "Very well. I shall call you 'Candlewick'. It's for a bright, slim, easily blown-out thing. With affection.",
+          "you": "A nickname for me? 'Moss.' Because you grow on me. Do you like it? You've no choice."
+        },
+        "juniper": {
+          "do": "Sir Teabag! No, Duke Biscuit! No, Captain Cup! Captain Cup! Hail, Captain Cup!",
+          "you": "A nickname! 'Fluffy'! Because you're soft! And you've got hair! Sorry! Not sorry!"
+        }
+      },
+      {
+        "id": "brag",
+        "kind": "silly",
+        "action": "brag",
+        "target": "any",
+        "minHearts": 0,
+        "text": "Brag about the other girl for thirty seconds.",
+        "elenwe": {
+          "do": "Juniper makes the best tea in the known world, and I've checked the unknown world, too, in books. She's brave in small, steady ways. And she can't hide a smile to save her life.",
+          "you": "The second one ought to be me. I'd say: she's astonishing. And you'd both be smug. Fine."
+        },
+        "juniper": {
+          "do": "Elenwë reads so many books! And she has the best voice! And she's secretly funny! She won't say it! I'm saying it! She's the funniest!",
+          "you": "Ahhh! Elenwë! She's the best! She's very tall! And that's a compliment!"
+        }
+      },
+      {
+        "id": "promise",
+        "kind": "sweet",
+        "action": "promise",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Make a small promise you can keep.",
+        "elenwe": {
+          "do": "I promise to light the candle you like, on the nights you come. That's my promise. It's small. I'll keep it.",
+          "you": "A promise for me. Small and real. Those are the ones that hold."
+        },
+        "juniper": {
+          "do": "I promise to always have a warm cup for you! Even if I have to steal one! A warm one!",
+          "you": "A promise! I'll keep it! I'm going to promise back! Ahh! I'm so soft!"
+        }
+      },
+      {
+        "id": "dream",
+        "kind": "cozy",
+        "action": "dream",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Describe a perfect lazy afternoon together, in three sentences.",
+        "elenwe": {
+          "do": "Rain at the window. A pot of something strong. You on the left, me on the right, Juniper somewhere between, commenting.",
+          "you": "That sounds right. That sounds exactly right."
+        },
+        "juniper": {
+          "do": "Tea! Rain! Cushions! A cake that doesn't burn! You, Elenwë, me! Everybody warm! Everybody lazy! Perfect!",
+          "you": "I want that afternoon! I want it tomorrow! And the day after!"
+        }
+      },
+      {
+        "id": "tickle-truce",
+        "kind": "silly",
+        "action": "tickle",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "A gentle, silly tickle on the arm. No tickling anywhere else.",
+        "elenwe": {
+          "do": "A tickle? Fine. On the forearm only. I'll hold still. I've the dignity of ages.",
+          "you": "Oh. That is... that is a feather of a tickle. Stop. No, don't."
+        },
+        "juniper": {
+          "do": "TICKLE! Arm! Arm only! I'm so ticklish! Don't tickle me! Okay, tickle me! No!",
+          "you": "Ahh! That's ticklish! Stop! Stop! No! Don't stop! Okay stop!"
+        }
+      },
+      {
+        "id": "quiet-minute",
+        "kind": "cozy",
+        "action": "quiet",
+        "target": "any",
+        "minHearts": 0,
+        "text": "One minute of complete quiet, together.",
+        "elenwe": {
+          "do": "A minute. I'm quite good at those. I'll lay out the rules: no talking, no fidgeting, and no looking at the clock.",
+          "you": "That was a good minute. I'm calmer. I'll thank you for it."
+        },
+        "juniper": {
+          "do": "A minute! I'm going to be so quiet! Watch me! Nope, I'll be quiet! ...! ...! Okay, the kettle's whistling, but that's not me!",
+          "you": "Quiet minute! Done! I did it! I only squeaked twice!"
+        }
+      },
+      {
+        "id": "tell-day",
+        "kind": "sweet",
+        "action": "tell",
+        "target": "any",
+        "minHearts": 0,
+        "text": "Say the best part and the hardest part of your day.",
+        "elenwe": {
+          "do": "Best: the third candle lit on the first try. Hardest: moving the ladder. It was heavier than usual. I think the ladder's growing.",
+          "you": "Thank you for telling me. I'm listening to every word."
+        },
+        "juniper": {
+          "do": "Best: the scone! Hardest: not eating all the scones! You?!",
+          "you": "Thanks for telling me! I love hearing it! Go on, there's more! There's always more!"
+        }
+      },
+      {
+        "id": "forfeit-tea",
+        "kind": "silly",
+        "action": "forfeit",
+        "target": "any",
+        "minHearts": 0,
+        "text": "Whoever's next to be picked must make everyone a cup of tea.",
+        "elenwe": {
+          "do": "A forfeit. Very well. Three cups. Properly steeped. No one is to speak to me till I've finished.",
+          "you": "Excellent. Tea's a good forfeit. The best of forfeits."
+        },
+        "juniper": {
+          "do": "A TEA FORFEIT! My favourite! I love forfeits! Why don't we do forfeits every day?!",
+          "you": "Tea forfeit! You're making it! Ha! You're making it for me first!"
+        }
+      },
+      {
+        "id": "outside-pledge",
+        "kind": "sweet",
+        "action": "pledge",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Promise to do one small kind thing outside the tower tomorrow, and tell them about it.",
+        "elenwe": {
+          "do": "A small thing outside. Tomorrow. For me, I'll do the same: I shall step into the garden for ten minutes, which is a great deal of effort for a person of my habits. We'll compare notes.",
+          "you": "Good. A small thing, in the world. I'll ask after it. Not as a test. Because I'm curious."
+        },
+        "juniper": {
+          "do": "A tiny thing outside! Me too! I'll talk to the baker! Properly! A full sentence! And you tell me yours!",
+          "you": "A thing outside! Yes! Pinky promise? Pinky's out!"
+        }
+      },
+      {
+        "id": "confession-cute",
+        "kind": "sweet",
+        "action": "confession",
+        "target": "landed",
+        "minHearts": 0,
+        "text": "Admit a harmless, silly thing you've been pretending not to like.",
+        "elenwe": {
+          "do": "I enjoy the sound of people stirring tea. It's unscholarly and very soothing. I'll not be taking questions.",
+          "you": "A confession. Mm. Secret kept. I've confessions of my own. Later."
+        },
+        "juniper": {
+          "do": "I LIKE rain on the roof, and I tell everyone I find it annoying! It's lovely! I love it! I'm a liar!",
+          "you": "A confession! Yay! I love confessions! They're the best snack!"
+        }
+      },
+      {
+        "id": "goodnight-pass",
+        "kind": "cozy",
+        "action": "goodnight",
+        "target": "any",
+        "minHearts": 0,
+        "text": "Pass a goodnight to each person, one at a time.",
+        "elenwe": {
+          "do": "Goodnight, Juniper. Goodnight, {you}. Goodnight, Pip, wherever you are, under whatever you are under.",
+          "you": "A goodnight? Back to you, then. In my own way."
+        },
+        "juniper": {
+          "do": "Night, Elenwë! Night, {you}! Night, stove! Night, cup! Night, everybody! Okay, one more! Night!",
+          "you": "Night! Night! Night! A hundred nights! Okay stopping!"
+        }
+      }
+    ],
+    "pass": {
+      "elenwe": [
+        "Pass, then. No harm. The bottle will find someone else to embarrass.",
+        "Of course. Take your time. We've nowhere to be.",
+        "You may always pass. I'll even say so with some admiration."
+      ],
+      "juniper": [
+        "Pass! Totally fine! Passing's allowed! It's in the rules! I made the rule!",
+        "No problem! Spin again! Spin faster! The bottle's gone all sulky!",
+        "Okay! You can always say no! It's the best rule! The only good rule!"
+      ]
+    },
+    "afterDare": {
+      "elenwe": [
+        "That was good. I enjoyed that more than I'll admit.",
+        "Mm. Shall we have another? I'm being very modern about it.",
+        "I didn't think I'd like this game. I do. Don't tell Juniper. She'll gloat."
+      ],
+      "juniper": [
+        "That was SO fun! Again! Again! Okay, a short rest! Then again!",
+        "Best game ever! I'm so glad! Spin it, spin it!",
+        "Aww. I'm warm all over. It's the dare! It's the tea! It's both!"
+      ]
+    },
+    "bothWatch": {
+      "note": "When a dare happens to one girl, the other can react in one line, rarely.",
+      "elenwe": [
+        "Juniper's gone entirely pink. I've no comment. I've a great many comments.",
+        "That was well done. Carry on."
+      ],
+      "juniper": [
+        "Aww! Elenwë's glowing! It's not the candle! It's definitely not the candle!",
+        "Ahhh! Cute! That's so cute! I'm so happy for everyone!"
+      ]
+    }
+  }
+}
