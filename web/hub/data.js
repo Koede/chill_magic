@@ -36,6 +36,7 @@ window.WRENHAVEN_DATA = {
     { id: "obs", n: 16, name: "Observatory", level: 3, shape: [690, 520, 40], c: true, type: "glass", short: "Observatory", pages: ["observatory"], note: "Top of the Star Tower. A dome and an orrery." }
   ],
   news: [
+    { date: "2026-11-28", title: "Potion Lab, Greenhouse, Observatory", text: "Three walkable tower rooms: cauldrons and a drawer wall, a glass dome of dangerous plants with a thunderstorm, and a turning copper dome with a real star view. Each has a secret to find." },
     { date: "2026-11-28", title: "A front door", text: "This page. A title screen, a map of every room, and settings. Rooms light up on the map as soon as their page is added to the repo." },
     { date: "2026-11-28", title: "Elenw\u00eb and Juniper, properly", text: "The bedroom girls became companions: hugs, kisses, bed cuddles, spin the bottle, and free chat with voices. They remember things." },
     { date: "2026-11-28", title: "Library, with real books", text: "Fire, golden hour, a gallery, a vault and a tall ladder. Realistic textures and Poly Haven models." },

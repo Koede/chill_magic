@@ -62,3 +62,7 @@ Uses the Poly Haven / ambientCG CC0 texture sets already listed above (rustic_st
 ## Courtyards (web/courtyards)
 
 Uses the Poly Haven photo textures already listed above (castle_wall_slates, rustic_stone_wall, basalt_wall, flagstone_floor, cedar_rafter, roof_slates_02, rough_pine_door; CC0) and the shared sound module. Bark, leaves, moss, bronze patina, grass, statues, ferns and all models are drawn procedurally in the browser, with no outside assets.
+
+## Towers (web/towers)
+
+The Potion Lab, Greenhouse and Observatory use only the project's own generated and Poly Haven CC0 textures already listed above (basalt, castle slates, flagstone, fir floor, oak, dark wood, copper, brass, cast iron, plaster, parchment, linen, fabrics) and the recorded sounds in `assets/audio`. All props, plants, the star field and the star map are generated in code. No new third-party files were added.
