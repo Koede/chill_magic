@@ -921,6 +921,7 @@ function recW(id, x, y, z) { return REC[id].localToWorld(new T.Vector3(x, y, z))
 // ---------- light from outside, and fill ----------
 // The low sun, or the grey evening, comes in through the big window.
 const SUN = new T.Vector3(.71, 0, 1).normalize();
+const faceLight = new T.PointLight(0xffd6b0, 0, 4, 2); scene.add(faceLight);
 const skyLight = new T.SpotLight(0x8fb0d8, 0, 26, .3, .6, 1.2); skyLight.position.set(CX + SUN.x * 7, 3.7, CZ + SUN.z * 7); skyLight.target.position.set(CX - SUN.x * .2, .2, CZ - SUN.z * .2);
 skyLight.castShadow = true; skyLight.shadow.mapSize.set(1024, 1024); skyLight.shadow.bias = -.002; skyLight.shadow.radius = 4; room.add(skyLight, skyLight.target);
 const amb = new T.AmbientLight(0x6a7890, .2); scene.add(amb);
@@ -2875,7 +2876,10 @@ function tick(raw, dt) {
   audioFrame(dt);
 }
 function draw(dt) { for (const L of lanterns) L.l.shadow.needsUpdate = L.l.castShadow && L.l.intensity > .05;      // a lantern's shadows are only redrawn while it is lit
-  if (!LENS.live) { renderer.render(scene, camera); return; }
+  if (!LENS.live) { faceLight.intensity = 0; renderer.render(scene, camera); return; }
+  // A face that comes close with the lamps behind it would be in its own shade. As on a film set, a small warm light by the lens fills it: the same on her skin however near she is, and too weak to reach the room.
+  { let d = 9; camera.getWorldDirection(v3); for (const g of FOLK) { const e = g.eyes(), r = camera.position.distanceTo(e); if (r < d && e.sub(camera.position).normalize().dot(v3) > .45) d = r; }
+    faceLight.intensity = ease(faceLight.intensity, clamp((1.8 - d) / .9, 0, 1) * (S.mode === 'bed' ? .32 : .6) * Math.max(d, .3) ** 2, 4, dt); faceLight.position.copy(camera.position); faceLight.position.y += .1; }
   if (PROBE.on) { const K = ENVU.envK.value, first = PROBE.n < 3; if (PROBE.tick % 90 === 0) PROBE.tag(); K.x = .85; K.y = .5; ENVU.envC.value.set(CX, 1.45, CZ);
     amb.intensity *= PROBE.fill; warmAmb.intensity *= PROBE.fill; COZY.hemi.intensity *= PROBE.fill;      // the flat fill steps back, now that the room lights itself
     if (PROBE.tick > 1) for (let k = first ? 6 : (PROBE.tick % (LENS.q > 1 ? 1 : LENS.q > 0 ? 2 : 6) === 0 ? 1 : 0); k > 0; k--) PROBE.step();
