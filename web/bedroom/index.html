@@ -1535,7 +1535,7 @@ function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = clamp(m.
 // --- getting about the room
 function blocks(g, G) { const L = [[pos.x, pos.z, .36]]; for (const o of FOLK) if (o !== g && o.state !== 'lie') L.push([o.root.position.x, o.root.position.z, .34]);
   if (PART.tea.t > .1) { const p = W3(TEA.x, 0, TEA.z); L.push([p.x, p.z, .5]); } if (PART.trap.t > .1) { const p = W3(TRAP.x, 0, TRAP.z); L.push([p.x, p.z, .44]); }
-  L.push([ELW.x, ELW.z, .22]); { const p = W3(-1.67, 0, .1); L.push([p.x, p.z, .46]); }
+  L.push([ELW.x, ELW.z, .22]); if (PART.seat.t > .15) L.push([COZY.seatW.x, COZY.seatW.z, .36]); { const p = W3(-1.67, 0, .1); L.push([p.x, p.z, .46]); }
   return L.filter(b => Math.hypot(b[0] - G.x, b[1] - G.z) > b[2] + .3); }
 function onFloor(x, z, R) { const dx = x - CX, dz = z - CZ, d = Math.hypot(dx, dz), lim = RAD - (R || .42); if (d > lim) { x = CX + dx / d * lim; z = CZ + dz / d * lim; }
   if (PART.bed.t > .05) { const edge = BED.x1 + bedRig.position.x + .32; if (z > BED.z0 - .25 && z < BED.z1 + .25 && x < edge) x = edge; } return { x, z }; }
@@ -2146,6 +2146,227 @@ function live() { if (!(window.claude && window.claude.use)) return;
       return t.speak(text.slice(0, 600), g.name === 'elenwe' ? { voice: 'buttery', rate: (o && o.soft) ? .88 : .95 } : { voice: 'airy', rate: (o && o.soft) ? .96 : 1.06 }).catch(e => { if (e && e.code === 'not_granted') VOICE.tts = null; else if (e && e.code === 'rate_limited') VOICE.quiet = S.t + 30; throw e; }); }; }, () => {}); }
 live();
 
+// ---------- cozy ----------
+// The small living things of the room: dust turning in the lamplight, steam off the kettle and the cups, a draught that leans every flame at once,
+// bulbs that sway on their wire, a paper mobile turning in the candle heat, a moth at the lantern, the odd creak and settle.
+// And three more pieces that keep themselves in the walls: a reading bench, a shelf that turns round to show a music box, and a tray that hooks on the side of the bed.
+//
+// HOOKS: (this section is pasted just before "// ---------- input ----------"; everything else it needs it finds for itself)
+//   1. in frame(), straight after   for (const f of FOLK) f.update(dt, t);   add:     cozy(dt, t);
+//      (it must run after parts() and after the candle and stove lines, because it multiplies the intensities they have just set)
+//   2. in solids(), before   return L; }   add:     cozySolids(L);                      (the bench, when it is out, stops you)
+//   3. optional, in company's blocks(), before its `return`:     if (PART.seat.t > .15) L.push([COZY.seatW.x, COZY.seatW.z, .36]);      (and stops the girls)
+//   4. optional, in window.__room = { ... } add:     COZY,
+//   The three new parts are PART.seat, PART.box and PART.tray. They are left out of `for (k in PART)` on purpose (not enumerable), so parts() and setScene()
+//   pass over them and need no DUR entry: this section eases them itself and follows the scene buttons (Read pulls the bench out, Sleep swings the tray up).
+//   The grade, exactly: toneMappingExposure 1.35 -> 1.4; amb.color r x1.06, b x.9; warmAmb x1.3 + .012; one HemisphereLight(0xffcf9a over 0x2c170c)
+//   at .025 + .01 per lit candle + .07 x fire + .03 x lanterns-down, halved by day. No fog (it would grey the additive glows).
+const COZY = { gust: 0, gt: 99, gk: 0, nextGust: 16, boil: 0, sang: false, tune: 0, hush: 34, scene: undefined, wren: 18, wrenT: 99, mothA: 0, spin: 0, turn: 0, pb: 0, dur: { seat: 1.7, box: 1.9, tray: 1.4 }, seatW: null, frame: null, solids: null };
+for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value: { t: 0, on: false, e: 0 } });
+{
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), thump = u => { u = clamp(u, 0, 1); return 1 - Math.abs(Math.cos(u * Math.PI * 2.5)) * (1 - u) * (1 - u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.70158 * u * u * u + 1.70158 * u * u; };      // back: arrives a tenth too far, and comes home
+  const polar = th => (x, y, z) => W3(z * Math.cos(th * DEG) + x * Math.sin(th * DEG), y, z * Math.sin(th * DEG) - x * Math.cos(th * DEG));      // a point of a wall frame, in the world
+  const wallFrame = th => { const g = new T.Group(); g.rotation.y = Math.PI / 2 - th * DEG; tower.add(g); return g; };      // like an alcove's frame: x runs across, z runs outward, the wall is at z = RAD
+  const soft = { noCast: true };
+
+  // --- warmth
+  renderer.toneMappingExposure = 1.4;
+  const hemi = new T.HemisphereLight(0xffcf9a, 0x2c170c, 0); scene.add(hemi);
+
+  // --- dust motes, one cloud of points; each is lit by whatever flame or lamp it drifts near, and by the shaft from the big window in daylight
+  const MOTES = 220, moteTex = canvasTex(32, 32, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
+  const mp = new Float32Array(MOTES * 3), mc = new Float32Array(MOTES * 3), ms = new Float32Array(MOTES * 3), mg = new T.BufferGeometry();
+  for (let i = 0; i < MOTES; i++) { const a = rr(0, 6.283), r = 1.7 * Math.sqrt(rnd()); mp[i * 3] = CX + r * Math.cos(a); mp[i * 3 + 1] = rr(.15, 2.9); mp[i * 3 + 2] = CZ + r * Math.sin(a); ms[i * 3] = rr(0, 6.283); ms[i * 3 + 1] = rr(0, 6.283); ms[i * 3 + 2] = rr(.5, 1.5); }
+  mg.setAttribute('position', new T.BufferAttribute(mp, 3)); mg.setAttribute('color', new T.BufferAttribute(mc, 3)); mg.boundingSphere = new T.Sphere(new T.Vector3(CX, 1.5, CZ), 3.4);
+  { const m = new T.PointsMaterial({ map: moteTex, size: .013, sizeAttenuation: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true }); m.toneMapped = false; scene.add(new T.Points(mg, m)); }
+  const ML = new Float32Array((candles.length + lanterns.length + 1) * 4), FIREW = recW('fire', 0, .4, 1.6), STOVEW = recW('fire', 0, 0, 1.7), WINW = recW('win', 0, 1.2, 2.0);
+  const BO = skyLight.position.clone(), BD = WINW.clone().sub(BO).normalize();      // the line the daylight comes in along
+  const motesFrame = (dt, t, night, e) => { let n = 0;
+    for (const c of candles) { ML[n++] = c.pos.x; ML[n++] = c.pos.y; ML[n++] = c.pos.z; ML[n++] = c.level * .8; }
+    for (const L of lanterns) { const q = L.g.position; ML[n++] = CX + q.z; ML[n++] = q.y; ML[n++] = CZ - q.x; ML[n++] = (.45 + 1.7 * PART.lamps.e) * night * .5; }
+    ML[n++] = FIREW.x; ML[n++] = FIREW.y; ML[n++] = FIREW.z; ML[n++] = S.fire * 1.6;
+    const day = Math.max(S.gold, S.dawn) * (1 - .55 * S.rainLevel) * (1 - .9 * PART.shut.e), fl = S.flash * .5, ring = night * .35, gx = -.2 * e, gz = -.2 * e;
+    for (let i = 0; i < MOTES; i++) { const j = i * 3, a = ms[j], b = ms[j + 1], k = ms[j + 2]; let x = mp[j], y = mp[j + 1], z = mp[j + 2];
+      const sx = x - STOVEW.x, sz = z - STOVEW.z, lift = S.fire * .035 * Math.exp(-(sx * sx + sz * sz) * 3);      // warm air goes up over the stove
+      x += (.011 * Math.sin(z * 1.7 + t * .13 + a) + .007 * Math.sin(y * 2.3 + t * .21 + b) + gx * k) * dt;
+      z += (.011 * Math.cos(x * 1.7 + t * .11 + b) + .007 * Math.sin(y * 1.9 - t * .17 + a) + gz * k) * dt;
+      y += (-.0035 + .006 * Math.sin(x * 2.1 + z * 1.3 + t * .19 + a) + lift + .03 * e * Math.sin(a + t)) * dt;
+      const dx = x - CX, dz = z - CZ, d2 = dx * dx + dz * dz; if (d2 > 3.17) { x = CX - dx * .96; z = CZ - dz * .96; } if (y < .06) y = 2.9; else if (y > 2.95) y = .1;
+      mp[j] = x; mp[j + 1] = y; mp[j + 2] = z;
+      let br = .03 + fl; for (let q = 0; q < n; q += 4) { const ex = x - ML[q], ey = y - ML[q + 1], ez = z - ML[q + 2]; br += ML[q + 3] / (1 + (ex * ex + ey * ey + ez * ez) * 7); }
+      const rho = Math.sqrt(d2) - 1.42, hy = y - (GY - .05); br += ring / (1 + (rho * rho + hy * hy) * 14);
+      let db = 0; if (day > .01) { const vx = x - BO.x, vy = y - BO.y, vz = z - BO.z, al = vx * BD.x + vy * BD.y + vz * BD.z; db = day * (.1 + 1.6 * Math.exp(-(vx * vx + vy * vy + vz * vz - al * al) * 5)); }
+      const tw = .55 + .45 * Math.sin(t * k * 1.3 + a * 3), w = Math.min(1.1, br) * tw, d = Math.min(1.2, db) * tw;
+      mc[j] = w + d; mc[j + 1] = w * .8 + d * .93; mc[j + 2] = w * .5 + d * .8; }
+    mg.attributes.position.needsUpdate = true; mg.attributes.color.needsUpdate = true; };
+
+  // --- steam: soft wisps that rise, wander, widen and thin out. The kettle takes a little while to come to the boil.
+  const wispTex = canvasTex(64, 64, (g, w) => { for (const [x, y, r, a] of [[32, 34, 28, .55], [24, 26, 16, .4], [40, 40, 18, .4], [34, 22, 12, .3]]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); } });
+  const wisps = [], wispAt = (parent, x, y, z, n, o) => { for (let i = 0; i < n; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: wispTex, color: 0xe6ecee, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; parent.add(s);
+    wisps.push(Object.assign({ s, x, y, z, ph: (i + rnd() * .6) / n, a: rr(0, 6.283), sp: rr(.85, 1.2) }, o)); } };
+  wispAt(REC.fire, -.1, .86, STOVE.w - .03, 7, { k: 'kettle', rise: .5, wide: .05, size: .2, rate: .2 });
+  wispAt(teaSet, -.09, .13, -.03, 2, { k: 'tea', rise: .2, wide: .02, size: .09, rate: .26 });
+  for (const [cx, cz] of [[-.1, .09], [.12, .1], [-.02, -.15]]) wispAt(teaSet, cx, .06, cz, 2, { k: 'tea', rise: .14, wide: .012, size: .06, rate: .3 });
+  // now and then the steam off the kettle takes the shape of a small wren, and goes up with the rest
+  const wrenTex = canvasTex(96, 96, g => { g.fillStyle = 'rgba(255,255,255,.7)'; g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 7;
+    g.beginPath(); g.ellipse(46, 54, 20, 14, -.25, 0, 7); g.fill(); g.beginPath(); g.arc(66, 42, 9.5, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(74, 40); g.lineTo(85, 43); g.lineTo(74, 46); g.fill(); g.beginPath(); g.moveTo(31, 51); g.lineTo(17, 22); g.lineTo(27, 21); g.lineTo(40, 46); g.fill();
+    g.fillRect(43, 66, 2, 10); g.fillRect(51, 66, 2, 10); });
+  const steamWren = new T.Sprite(new T.SpriteMaterial({ map: wrenTex, color: 0xe6ecee, transparent: true, depthWrite: false, opacity: 0 })); steamWren.visible = false; REC.fire.add(steamWren);
+
+  // --- the string of lights, found again so each bulb can swing on its own bit of wire
+  const strIM = tower.children.find(c => c.isInstancedMesh && c.material === stringU.bulbs), strPts = tower.children.find(c => c.isPoints && c.material === stringU.glow), strD = new T.Object3D();
+
+  // --- a mobile of three folded paper wrens, hung in the crown of the big window, turning in the heat of the candles on the sill
+  const mobBar = new T.Group(), mobBirds = [];
+  { const top = OPEN.find(o => o.id === 'win').yt - .012, g = new T.Group(); g.position.set(0, top, 2.05); REC.win.add(g); const paper = std({ color: 0xeadfc6, roughness: 1, side: T.DoubleSide });
+    put(new T.CylinderGeometry(.0012, .0012, .26, 4), M.iron, 0, -.13, 0, { parent: g, noCast: true }); mobBar.position.y = -.26; g.add(mobBar);
+    const st = put(new T.CylinderGeometry(.004, .004, .24, 5), M.cedar, 0, 0, 0, { parent: mobBar, noCast: true }); st.rotation.z = Math.PI / 2;
+    const wing = new T.BufferGeometry(); wing.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.028, 0, 0, .03, .04, .016, .004], 3)); wing.computeVertexNormals();
+    for (const [x, drop] of [[-.115, .09], [0, .16], [.115, .06]]) { put(new T.CylinderGeometry(.001, .001, drop, 4), M.iron, x, -drop / 2, 0, { parent: mobBar, noCast: true });
+      const b = new T.Group(); b.position.set(x, -drop - .01, 0); mobBar.add(b); for (const s of [-1, 1]) { const m = new T.Mesh(wing, paper); m.scale.x = s; b.add(m); }
+      const body = put(new T.ConeGeometry(.007, .05, 4), paper, 0, -.004, .004, { parent: b, noCast: true }); body.rotation.x = Math.PI / 2; mobBirds.push(b); } }
+
+  // --- a moth, at night, round the lantern over the middle of the room
+  const moth = new T.Group(); moth.visible = false; tower.add(moth);
+  { const wing = new T.BufferGeometry(); wing.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.006, 0, 0, .008, .014, 0, .002], 3)); const mm = new T.MeshBasicMaterial({ color: 0x8f8672, side: T.DoubleSide });
+    for (const s of [-1, 1]) { const m = new T.Mesh(wing, mm); m.scale.x = s; moth.add(m); } }
+
+  // --- the reading bench: a drawer in the panelling between the desk and the cushion cupboard. It rolls out, and its cushions sit up and plump themselves.
+  const NOOK = { th: 48, out: .36 }, nook = wallFrame(NOOK.th), nookW = polar(NOOK.th), seatG = new T.Group(); nook.add(seatG); COZY.seatW = nookW(0, 0, 1.6);
+  { const o = { parent: nook }, s = { parent: seatG }, sn = { parent: seatG, noCast: true }, n = { parent: nook, noCast: true };
+    box(-.47, .47, .5, .55, 1.8, 1.87, M.oak, o); for (const x of [-.47, .43]) box(x, x + .04, 0, .5, 1.79, 1.87, M.oak, o);                 // the frame it comes out of
+    box(-.47, .47, .55, .98, 1.835, 1.87, M.walnut, o); box(-.47, .47, .98, 1.01, 1.74, 1.87, M.oak, o);                                           // panelling behind your back, and a ledge along the top of it
+    for (const x of [-.235, 0, .235]) box(x - .006, x + .006, .57, .96, 1.829, 1.836, M.oak, n);
+    const b1 = box(.16, .34, 1.01, 1.036, 1.755, 1.86, std({ color: 0x3f5f8a, roughness: .8 }), n), b2 = box(.18, .33, 1.036, 1.058, 1.76, 1.85, std({ color: 0x8c3b3b, roughness: .8 }), n); b1.rotation.y = .12; b2.rotation.y = -.2;      // two books left on the ledge
+    box(-.36, -.14, 1.01, 1.075, 1.755, 1.86, M.wool, n); box(-.355, -.145, 1.075, 1.082, 1.76, 1.855, M.cream, n);                                // and a folded blanket
+    box(-.425, .425, .03, .495, 1.765, 1.785, M.cedarBench, s);                                                                                  // the drawer's face
+    for (const x of [-.2, .2]) { const h = put(new T.TorusGeometry(.03, .006, 6, 14, Math.PI), M.brass, x, .31, 1.76, sn); h.rotation.z = Math.PI; }
+    box(-.425, .425, .4, .435, 1.785, 2.16, M.cedar, s); for (const x of [-.425, .4]) box(x, x + .025, .03, .4, 1.785, 2.16, M.cedarBench, s);
+    for (const x of [-.36, .36]) { const w = put(new T.CylinderGeometry(.03, .03, .02, 12), M.iron, x, .03, 1.81, sn); w.rotation.z = Math.PI / 2; }
+    NOOK.cush = put(new T.BoxGeometry(.8, .09, .27), M.moss, 0, .48, 1.95, s);
+    NOOK.bol = put(new T.CylinderGeometry(.065, .065, .24, 14), M.wool, -.27, .5, 1.95, sn); NOOK.bol.rotation.x = Math.PI / 2;
+    NOOK.backP = new T.Group(); NOOK.backP.position.set(0, .49, 2.15); seatG.add(NOOK.backP); NOOK.back = put(new T.BoxGeometry(.78, .32, .06), std({ color: 0x9a4a32, roughness: 1 }), 0, .16, -.03, { parent: NOOK.backP }); }
+  part('seat', nookW(0, .46, 1.68), 1.6, 'pull out the reading bench', 'push the bench back in', 'drawer');
+
+  // --- the turning shelf, on the wall by the stove: a little bookcase whose middle goes round to show a music box
+  const CAB = { th: -147 }, cab = wallFrame(CAB.th), cabW = polar(CAB.th), drum = new T.Group(); drum.position.set(0, 0, 1.8); cab.add(drum);
+  { const o = { parent: cab }, n = { parent: cab, noCast: true }, d = { parent: drum, noCast: true }, BK = [0x8c3b3b, 0x3f5f8a, 0xc79a3e, 0x4f7a4f, 0x7a4a7a, 0xb5653a, 0x2f4a5a, 0xd8c39a], book = () => std({ color: BK[(rnd() * BK.length) | 0], roughness: .8 });
+    box(-.33, .33, 1.5, 1.525, 1.69, 1.88, M.oak, o); box(-.33, .33, .955, .98, 1.69, 1.88, M.oak, o);
+    for (const x of [-.31, .29]) box(x, x + .02, .98, 1.5, 1.7, 1.88, M.oak, o); for (const x of [-.195, .185]) box(x, x + .01, .98, 1.5, 1.705, 1.88, M.oak, n);
+    for (const sd of [-1, 1]) { const x0 = sd < 0 ? -.29 : .195, x1 = x0 + .095; box(x0, x1, .98, 1.5, 1.86, 1.875, M.walnut, n); box(x0, x1, 1.235, 1.245, 1.72, 1.86, M.oak, n);
+      for (const y of [.98, 1.245]) { let x = x0 + .002; for (let k = 0; k < 2; k++) { const w = rr(.034, .043), h = rr(.17, .225); box(x, x + w, y, y + h, 1.74, 1.85, book(), n); x += w + .004; } } }
+    put(new T.SphereGeometry(.014, 8, 6), M.brass, -.19, 1.24, 1.698, n);                                                                        // the catch
+    box(-.17, .17, .985, 1.495, -.008, .008, M.walnut, { parent: drum });
+    // the face that shows at first: two shelves of books like any other
+    for (const y of [.985, 1.235]) { box(-.16, .16, y, y + .013, -.085, -.008, M.oak, d); let x = -.155; while (x < .115) { const w = rr(.03, .046), h = rr(.16, .215); box(x, x + w, y + .013, y + .013 + h, -.08, -.012, book(), d); x += w + .004; } }
+    // and the face it keeps to itself
+    box(-.16, .16, .985, 1.0, .008, .085, M.oak, d); box(-.16, .16, 1.3, 1.31, .008, .07, M.oak, d);
+    box(-.09, .09, 1.0, 1.045, .014, .08, M.madrone, d); box(-.08, .08, 1.045, 1.048, .02, .074, M.brass, d);
+    CAB.lid = new T.Group(); CAB.lid.position.set(0, 1.047, .014); drum.add(CAB.lid); box(-.09, .09, 0, .008, 0, .066, M.madrone, { parent: CAB.lid, noCast: true }); box(-.08, .08, -.002, 0, .006, .06, M.curtain, { parent: CAB.lid, noCast: true });
+    CAB.mech = new T.Group(); CAB.mech.position.set(0, 1.048, 0); drum.add(CAB.mech); const m = { parent: CAB.mech, noCast: true };
+    const cyl = put(new T.CylinderGeometry(.011, .011, .1, 10), M.brass, -.012, .013, .05, m); cyl.rotation.z = Math.PI / 2; box(-.06, .036, .001, .004, .062, .075, M.brass, m);
+    CAB.fig = new T.Group(); CAB.fig.position.set(.064, 0, .052); CAB.mech.add(CAB.fig); const f = { parent: CAB.fig, noCast: true }, brown = std({ color: 0x8a5a34, roughness: .7 });      // a small wren on a pin, who turns while it plays
+    put(new T.CylinderGeometry(.0015, .0015, .02, 4), M.brass, 0, .01, 0, f); const bd = put(new T.SphereGeometry(.011, 10, 8), brown, 0, .03, 0, f); bd.scale.set(1, .9, 1.35);
+    put(new T.SphereGeometry(.0065, 8, 6), brown, 0, .039, -.011, f); const tl = put(new T.ConeGeometry(.004, .018, 5), brown, 0, .04, .015, f); tl.rotation.x = -.6;
+    CAB.crank = new T.Group(); CAB.crank.position.set(.092, 1.025, .047); drum.add(CAB.crank); box(0, .004, 0, .022, -.003, .003, M.brass, { parent: CAB.crank, noCast: true }); put(new T.SphereGeometry(.005, 6, 5), M.brass, .008, .022, 0, { parent: CAB.crank, noCast: true });
+    const card = box(-.105, -.035, 1.31, 1.36, .03, .032, M.paper, d); card.rotation.x = -.22; const key = put(new T.TorusGeometry(.008, .002, 5, 10), M.brass, .06, 1.318, .04, d); key.rotation.x = Math.PI / 2; box(.066, .095, 1.316, 1.32, .039, .041, M.brass, d);
+    CAB.glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffc890, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); CAB.glow.material.toneMapped = false; CAB.glow.position.set(0, 1.07, .05); CAB.glow.scale.setScalar(.2); drum.add(CAB.glow); }
+  part('box', cabW(-.19, 1.24, 1.68), 1.45, 'turn the shelf round', 'turn the shelf back', 'door');
+  // with no tune of the room's own to hand, the box plays a few notes of its own
+  const chime = () => { const c = A.ctx || (AMB && AMB.started && AMB.ctx); if (!c || !S.sound) return 6; [76, 79, 84, 83, 79, 76, 77, 81, 84].forEach((nn, i) => { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + i * .45; o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (nn - 69) / 12);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.06, t0 + .008); g.gain.exponentialRampToValueAtTime(.0003, t0 + 1.6); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 1.7); }); return 6; };
+  things.push({ pos: cabW(0, 1.08, 1.7), range: 1.4, label: () => PART.box.t > .95 && COZY.tune <= 0 ? 'wind the music box' : null,
+    act: () => { sfx.clink(); COZY.tune = typeof music === 'function' ? music('waltz') : rec('music/music_box_lullaby', { volume: .55 }) ? 40 : chime(); } });
+
+  // --- the bedside tray: a leaf that hooks on the side of the bed by the little window, swings up level, and finds two cups on itself
+  const TRAY = { x: -1.6, z: .262 }, trayP = new T.Group(), trayCups = []; trayP.position.set(TRAY.x, .5, TRAY.z); bedRig.add(trayP);
+  { const b = { parent: bedRig, noCast: true }, p = { parent: trayP, noCast: true };
+    for (const dx of [-.1, .1]) box(TRAY.x + dx - .012, TRAY.x + dx + .012, .32, .5, TRAY.z - .004, TRAY.z + .008, M.iron, b);                 // two iron straps down to the frame
+    box(-.15, .15, -.24, 0, -.018, 0, M.walnut, { parent: trayP }); box(-.15, .15, -.24, -.232, -.026, -.018, M.oak, p); for (const x of [-.15, .142]) box(x, x + .008, -.24, 0, -.026, -.018, M.oak, p);
+    for (const x of [-.11, .11]) { const r = put(new T.BoxGeometry(.01, .17, .01), M.iron, x, -.06, .06, p); r.rotation.x = Math.PI / 4; }      // the stays that hold it level
+    const tea = std({ color: 0x6a3a14, roughness: .3 }), mk = (x, z) => { const g = new T.Group(); g.position.set(TRAY.x + x, .518, TRAY.z - .12 + z); g.visible = false; bedRig.add(g); trayCups.push(g); return { parent: g, noCast: true }; };
+    for (const x of [-.075, .075]) { const c = mk(x, .04); put(new T.CylinderGeometry(.045, .045, .006, 14), M.china, 0, .003, 0, c); put(new T.CylinderGeometry(.03, .022, .04, 12), M.china, 0, .026, 0, c); put(new T.CylinderGeometry(.026, .026, .002, 12), tea, 0, .0455, 0, c);
+      wispAt(c.parent, 0, .05, 0, 2, { k: 'tray', rise: .14, wide: .012, size: .06, rate: .3 }); }
+    const pl = mk(0, -.06), bis = std({ color: 0xc9a26a, roughness: .9 }); put(new T.CylinderGeometry(.042, .034, .006, 14), M.china, 0, .003, 0, pl); put(new T.CylinderGeometry(.017, .017, .007, 10), bis, -.012, .0095, .004, pl); const b2 = put(new T.CylinderGeometry(.017, .017, .007, 10), bis, .014, .013, -.006, pl); b2.rotation.z = .3; }
+  const trayThing = { pos: new T.Vector3(), range: 1.6, walkOnly: true, label: () => PART.bed.on && PART.bed.t > .9 ? (PART.tray.on ? 'fold the bedside tray away' : 'swing the bedside tray up') : null, act: flip('tray', 'clink') }; things.push(trayThing);
+
+  // --- a soft settle for the furniture that was here already: each piece gives a little as it lands
+  const LAND = {}; for (const k of ['desk', 'tea', 'lamps', 'shut', 'trap', 'ladder']) LAND[k] = { was: PART[k].t, tau: 9, dir: 1 };
+  const give = k => { const l = LAND[k]; return l.tau < 1.3 ? Math.exp(-5 * l.tau) * Math.sin(17 * l.tau) : 0; };
+
+  COZY.solids = L => { if (PART.seat.t > .15) for (const x of [-.27, 0, .27]) { const p = nookW(x, 0, 1.6); L.push([p.x - .15, p.x + .15, p.z - .15, p.z + .15]); } };
+
+  COZY.frame = (dt, t) => { const P = PART, day = Math.max(S.gold, S.dawn), night = 1 - .75 * day; let lit = 0; for (const c of candles) lit += c.level;
+    // the scene buttons speak for the new parts too
+    if (S.scene !== COZY.scene) { COZY.scene = S.scene; if (S.scene) { P.seat.on = S.scene === 'Read'; P.tray.on = S.scene === 'Sleep'; P.box.on = false; } }
+    for (const k of ['seat', 'box', 'tray']) { const p = P[k], on = k === 'tray' ? p.on && P.bed.on && P.bed.t > .9 : p.on; p.t = clamp(p.t + (on ? dt / COZY.dur[k] : -dt / (k === 'tray' ? .8 : COZY.dur[k])), 0, 1); p.e = sm(p.t); }
+
+    // a draught, now and then: every flame in the room dips and leans together, the bulbs swing wider, the dust is pushed along
+    COZY.nextGust -= dt; if (COZY.nextGust < 0) { const storm = S.rain === 2; COZY.nextGust = storm ? rr(6, 16) : rr(18, 44); COZY.gt = 0; COZY.gk = (storm ? rr(.7, 1) : rr(.3, .6)) * (P.shut.e > .5 && P.sky.e < .5 ? .5 : 1); if (storm && S.started) rec('weather/window_rattle_gust', { volume: .2 }); }
+    COZY.gt += dt; const gq = COZY.gt / .4, e = COZY.gust = gq < 12 ? COZY.gk * gq * Math.exp(1 - gq) : 0, k = 1 - .2 * e + .025 * Math.sin(t * .9);
+    for (const c of candles) { c.light.intensity *= k; c.flame.position.x = c.pos.x - .006 * e; c.flame.position.z = c.pos.z - .006 * e; c.flame.scale.y *= 1 - .22 * e; }
+    for (let i = 0; i < lanterns.length; i++) { const L = lanterns[i]; L.l.intensity *= k; L.g.rotation.x = Math.sin(t * .7 + i * 1.3) * (.008 + .035 * e); }
+    fireLight.intensity *= 1 - .08 * e;
+    amb.color.r *= 1.06; amb.color.b *= .9; warmAmb.intensity = warmAmb.intensity * 1.3 + .012; hemi.intensity = (.025 + .01 * lit + .07 * S.fire + .03 * P.lamps.e) * (1 - .5 * day);
+
+    // the string of lights
+    if (strIM && strPts) { const pa = strPts.geometry.attributes.position, n = stringU.n, amp = .003 + .012 * e;
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, tg = amp * Math.sin(t * 1.3 + i * 1.9), rd = 1.42 + amp * .6 * Math.sin(t * 1.05 + i * 2.7);
+        strD.position.set(rd * Math.cos(a) - tg * Math.sin(a), GY - .05 + Math.abs(tg) * .15, rd * Math.sin(a) + tg * Math.cos(a)); strD.updateMatrix(); strIM.setMatrixAt(i, strD.matrix); pa.setXYZ(i, strD.position.x, strD.position.y, strD.position.z); }
+      strIM.instanceMatrix.needsUpdate = true; pa.needsUpdate = true; }
+
+    // the mobile and the moth
+    COZY.spin += dt * (.1 + .25 * (candles[0].level + candles[1].level) + 1.5 * e); mobBar.rotation.y = COZY.spin + .4 * Math.sin(t * .31); mobBar.rotation.z = .03 * Math.sin(t * .83) * (1 + 5 * e);
+    for (let i = 0; i < mobBirds.length; i++) { const b = mobBirds[i]; b.rotation.y = 1.3 * Math.sin(t * .47 + i * 2.1) - COZY.spin * .4 * (i - 1); b.rotation.z = .12 * Math.sin(t * 1.1 + i * 1.7) * (1 + 3 * e); }
+    moth.visible = day < .3; if (moth.visible) { const q = lanterns[0].g.position, r = .15 + .04 * Math.sin(t * 1.7) + .03 * Math.sin(t * 2.9 + 1), fl = .9 * Math.sin(t * 38); COZY.mothA += dt * (2.6 + 1.4 * Math.sin(t * .6));
+      moth.position.set(q.x + r * Math.cos(COZY.mothA), q.y - .02 + .06 * Math.sin(t * 2.3) + .03 * Math.sin(t * 5.1), q.z + r * Math.sin(COZY.mothA)); moth.rotation.y = -COZY.mothA; moth.children[0].rotation.z = fl; moth.children[1].rotation.z = -fl; }
+
+    // steam
+    COZY.boil = ease(COZY.boil, S.fire > .5 ? 1 : 0, S.fire > .5 ? .08 : .25, dt); if (S.fire < .2) COZY.sang = false;
+    if (COZY.boil > .92 && !COZY.sang) { COZY.sang = true; if (S.started) rec('tea/kettle_boil_whistle', { volume: .12 }); }
+    const teaOn = sm((P.tea.t - .9) / .1), trayOn = seg(P.tray.t, .9, 1), lum = clamp(.16 + .5 * S.fire + .1 * lit + .5 * day + .25 * P.lamps.e * night, 0, 1);
+    for (const s of steam) s.s.visible = false;      // the three plain puffs that were here before give way to these
+    for (const w of wisps) { const on = w.k === 'kettle' ? COZY.boil : w.k === 'tea' ? teaOn : trayOn; if (on < .01) { w.s.visible = false; continue; }
+      const ph = (t * w.rate * w.sp + w.ph) % 1, u = Math.pow(ph, .8); w.s.visible = true;
+      w.s.position.set(w.x + (Math.sin(ph * 5.2 + w.a + t * .31) * w.wide + .06 * e) * u, w.y + w.rise * u, w.z + Math.cos(ph * 4.1 + w.a * 1.7) * w.wide * u);
+      w.s.scale.setScalar(w.size * (.3 + 1.5 * ph)); w.s.material.rotation = w.a + ph * 1.6 * (w.a > 3.14 ? 1 : -1);
+      w.s.material.opacity = on * .3 * Math.pow(Math.sin(Math.PI * ph), .7) * (1 - .35 * ph); w.s.material.color.setRGB(lum, lum * .96, lum * .9); }
+    if (COZY.boil > .9) { COZY.wren -= dt; if (COZY.wren < 0) { COZY.wren = rr(50, 95); COZY.wrenT = 0; } }
+    COZY.wrenT += dt; const wu = COZY.wrenT / 4.6; steamWren.visible = wu < 1;
+    if (wu < 1) { steamWren.position.set(-.1 + .03 * Math.sin(wu * 4), .98 + .34 * wu, STOVE.w - .03); steamWren.scale.setScalar(.1 + .08 * wu); steamWren.material.rotation = .12 * Math.sin(wu * 7);
+      steamWren.material.opacity = .36 * COZY.boil * Math.pow(Math.sin(Math.PI * wu), .6); steamWren.material.color.setRGB(lum, lum * .96, lum * .9); }
+
+    motesFrame(dt, t, night, e);
+
+    // small sounds, far apart and quiet: a log settling, a beam, an owl a long way off
+    COZY.hush -= dt; if (COZY.hush < 0) { COZY.hush = rr(28, 60); const r = rnd(); if (S.started) { if (S.fire > .6 && r < .5) rec('fire/log_settle', { volume: .3 }); else if (r < .7) rec('castle/beam_creak_', { variants: 2, volume: .16 });
+        else if (r < .86 && S.rain < 2 && day < .3) rec('creatures/owl_hoot_distant', { volume: .12 }); else if (r < .93) rec('castle/foghorn_distant', { volume: .1 }); } }
+
+    // the give in the older furniture
+    for (const kk in LAND) { const p = P[kk], l = LAND[kk]; if (p.t !== l.was && (p.t === 1 || p.t === 0)) { l.tau = 0; l.dir = p.t ? 1 : -1; } l.was = p.t; l.tau += dt; }
+    if (LAND.desk.dir > 0) deskFlap.rotation.x -= .03 * give('desk'); if (LAND.tea.dir > 0) teaTable.position.y -= .005 * give('tea');
+    { const b = give('lamps') * LAND.lamps.dir; if (b) for (const L of lanterns) { L.g.position.y -= .02 * b; L.chain.scale.y = Math.max(.05, L.top - L.g.position.y - .17); } }
+    { const b = Math.abs(give('shut')) * -LAND.shut.dir; if (b) for (const s of shutters) s.g.rotation.y += s.s * .03 * b; }
+    trapLid.rotation.x += LAND.trap.dir > 0 ? .03 * give('trap') : -.04 * Math.abs(give('trap')); ladderRig.rotation.y += .01 * give('ladder');
+
+    // the bench: out it rolls, the back cushion sits up, the seat plumps, the bolster last
+    { const p = P.seat.t, sy = lerp(.33, 1, back(seg(p, .5, .88))), sb = lerp(.2, 1, back(seg(p, .66, 1))), u = seg(p, .4, .86), sz = lerp(.35, 1, sm(u));
+      seatG.position.z = -NOOK.out * back(seg(p, 0, .62)); NOOK.cush.scale.y = sy; NOOK.cush.position.y = .435 + .045 * sy; NOOK.bol.scale.z = sb; NOOK.bol.position.y = .435 + .09 * sy + .065 * sb;
+      NOOK.backP.rotation.x = lerp(-Math.PI / 2, .12, thump(u)); NOOK.backP.position.y = lerp(.49, .468, sm(u)); NOOK.back.scale.z = sz; NOOK.back.position.z = -.03 * sz; }
+    // the shelf: the catch gives, the middle goes round, the lid lifts and the wren comes up on its pin
+    { const p = P.box.t, lid = back(seg(p, .8, 1)), playing = COZY.tune > 0; if (p >= .8 && COZY.pb < .8 && S.started) sfx.clink(); COZY.pb = p;
+      drum.rotation.y = Math.PI * back(seg(p, .12, .84)); drum.position.z = 1.8 + .012 * Math.sin(Math.PI * seg(p, 0, .2)); CAB.lid.rotation.x = -1.3 * lid; CAB.mech.scale.y = Math.max(.01, Math.min(1, lid)); CAB.mech.visible = lid > .02;
+      if (playing) { COZY.tune -= dt; COZY.turn += dt * 4; } CAB.fig.rotation.y = COZY.turn; CAB.fig.position.y = playing ? .002 * Math.sin(COZY.turn * 2) : 0; CAB.crank.rotation.x = COZY.turn * .8;
+      CAB.glow.material.opacity = .5 * clamp(lid, 0, 1) * (playing ? .8 + .2 * Math.sin(t * 6) : .45); }
+    // the tray: up it swings, a little too far, and settles; then the cups, one after the other, and the biscuits
+    { const p = P.tray.t; trayP.rotation.x = Math.PI / 2 * back(seg(p, 0, .58)); trayThing.pos.set(TRAY.x + bedRig.position.x, .5, .14);
+      for (let i = 0; i < trayCups.length; i++) { const g = trayCups[i], u = back(seg(p, .5 + i * .12, .8 + i * .1)); g.visible = u > .01; g.scale.setScalar(Math.max(.01, u)); g.position.y = .518 + .05 * (1 - Math.min(1, u)); } }
+  };
+}
+function cozy(dt, t) { COZY.frame(dt, t); }
+function cozySolids(L) { COZY.solids(L); }
+
 // ---------- input ----------
 const keys = {};
 addEventListener('keydown', e => { if (e.repeat) return; keys[e.code] = true;
@@ -2198,7 +2419,7 @@ function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, B
   if (PART.desk.t > .2) L.push(planRect(1.5, 1.9, -.38, .38));
   const la = -ladderRig.rotation.y; L.push(planRect(1.06 * Math.cos(la) - .12, 1.06 * Math.cos(la) + .12, 1.06 * Math.sin(la) - .12, 1.06 * Math.sin(la) + .12));
   for (const g of FOLK) if (g.state !== 'lie') { const p = g.root.position; L.push([p.x - .24, p.x + .24, p.z - .24, p.z + .24]); }
-  return L; }
+  cozySolids(L); return L; }
 function collide(p) {
   const R = .26, dx0 = p.x - CX, dz0 = p.z - CZ, d0 = Math.hypot(dx0, dz0), lim = RAD - R - .02;
   if (d0 > lim) { p.x = CX + dx0 / d0 * lim; p.z = CZ + dz0 / d0 * lim; }
@@ -2289,6 +2510,7 @@ function tick(raw, dt) {
   // the two of them
   if (elenwe.visible) EL.update(dt, t);
   for (const f of FOLK) f.update(dt, t);
+  cozy(dt, t);
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy && !CO.busy && !CO.menu) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
@@ -2297,7 +2519,7 @@ function tick(raw, dt) {
 function frame() { const raw = clock.getDelta(); tick(raw, Math.min(raw, .05)); renderer.render(scene, camera); requestAnimationFrame(frame); }
 // test hooks for screenshots
 window.__room = { S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
-  CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
+  COZY, CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
   async ff(sec) { for (let i = 0; i < sec * 20; i++) { tick(.05, .05); for (let k = 0; k < 12; k++) await null; } },
   snap() { for (const k in PART) PART[k].t = PART[k].on ? 1 : 0; S.gold = S.goldT; S.dawn = S.dawnT; S.rainLevel = RAIN[S.rain]; S.fire = S.fireT; for (const c of candles) c.level = c.target; } };
 frame();
