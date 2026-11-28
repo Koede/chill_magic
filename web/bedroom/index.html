@@ -150,6 +150,7 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 <script src="elenwe-body.glb.js"></script>
 <script src="juniper-head.glb.js"></script>
 <script src="juniper-body.glb.js"></script>
+<script src="companions.js"></script>
 <script>
 (function () {
 'use strict';
@@ -1542,8 +1543,10 @@ for (const ev of ['pagehide', 'visibilitychange']) addEventListener(ev, () => { 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lvl = n => Math.min(5, Math.floor(MEM[n].love / 20));
 const PET = { elenwe: ['dear', 'dear', 'dear heart', 'dear heart', 'meleth', 'meleth'], juniper: ['you', 'you', 'sweetpea', 'sweetpea', 'trouble', 'trouble'] };
-const fill = (g, s) => { s = s.replace(/\{you\}/g, MEM.name || PET[g.name][lvl(g.name)]).replace(/\{pet\}/g, PET[g.name][lvl(g.name)]); return s.charAt(0).toUpperCase() + s.slice(1); };
-const pick = (list, key) => { const u = CO.used[key] || (CO.used[key] = []); if (u.length >= list.length) u.length = 0; let i; do i = (Math.random() * list.length) | 0; while (u.indexOf(i) >= 0); u.push(i); return list[i]; };
+let pet = n => PET[n][lvl(n)];      // (the companions pack, further down, has more names for each heart)
+const fill = (g, s) => { const p = pet(g.name); s = s.replace(/\{you\}/g, MEM.name || p).replace(/\{pet\}/g, p); if (s.indexOf('{') >= 0) s = s.replace(/\{other\}/g, NAMES[g.name === 'elenwe' ? 'juniper' : 'elenwe']).replace(/(^|[.!?:] )?\{said\}/g, (m, a) => { const w = CO.said || 'that'; return a === undefined ? w : a + w.charAt(0).toUpperCase() + w.slice(1); }); return s.charAt(0).toUpperCase() + s.slice(1); };
+const GATE = new Map(), open = x => { const q = GATE.size && typeof x === 'string' && GATE.get(x); if (!q) return true; const l = lvl(q.n); return l >= (q.min || 0) && l <= (q.max === undefined ? 5 : q.max); };      // lines kept for certain hearts
+const pick = (list, key) => { const u = CO.used[key] || (CO.used[key] = []), c = []; for (let p = 0; p < 2 && !c.length; p++) { if (p) u.length = 0; for (let i = 0; i < list.length; i++) if (u.indexOf(i) < 0 && open(list[i])) c.push(i); } const i = c.length ? c[(Math.random() * c.length) | 0] : (Math.random() * list.length) | 0; u.push(i); return list[i]; };
 const wait = s => new Promise(res => CO.timers.push({ t: s, res }));
 const angTo = (a, b, k, dt) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * (1 - Math.exp(-k * dt)); };
 const aimAt = (from, to) => { const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }; };
@@ -1659,7 +1662,7 @@ function thump() { const c = actx(); if (!c || !S.sound) return; for (const d of
 
 // --- speech, choices, hearts
 const sayEl = $('say'), NAMES = { elenwe: 'Elenwë', juniper: 'Juniper' };
-function line(g, text, o) { o = o || {}; text = fill(g, text); return new Promise(res => { if (CO.talk) { const k = CO.talk; CO.talk = null; k.g.face.to.talk = 0; k.res(); }
+function line(g, text, o) { o = o || {}; const q = GATE.size && GATE.get(text); if (q && q.cue && !o.cue) o = Object.assign({ cue: q.cue }, o); text = fill(g, text); return new Promise(res => { if (CO.talk) { const k = CO.talk; CO.talk = null; k.g.face.to.talk = 0; k.res(); }
   CO.talk = { g, text, n: -1, t: 0, hold: o.hold !== undefined ? o.hold : 1.25 + text.length * .04, res, soft: !!o.soft, scene: CO.busy }; g.attend = Math.max(g.attend, 5); const k = CO.talk, sp = speak(g, text, o); if (sp && sp.then) { const h = k.hold; k.hold = 45; k.voiced = true; sp.then(() => { k.hold = .35; k.t = Math.max(k.t, k.text.length / 36); }, () => { k.hold = h; k.voiced = false; }); } }); }
 function you(text) { const el = $('yousay'); el.textContent = text; el.classList.add('on'); CO.you = 1.1 + text.length * .035; return wait(Math.min(2.4, .7 + text.length * .03)); }
 let speak = () => null;      // a real voice, where the page is allowed one
@@ -1673,7 +1676,8 @@ function typed(ph) { return new Promise(res => { const f = $('talk'), inp = $('t
 $('talk').addEventListener('submit', e => { e.preventDefault(); if (CO.ask) CO.ask($('talkIn').value.trim() || null); });
 for (const ev of ['keydown', 'keyup']) $('talkIn').addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape' && CO.ask) CO.ask(null); });
 function hud() { const h = n => { const l = lvl(n); return '<span>' + NAMES[n] + '</span>' + '♥'.repeat(l) + '<i>' + '♥'.repeat(5 - l) + '</i>'; }; $('hearts').innerHTML = h('elenwe') + '<br>' + h('juniper'); }
-function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = clamp(m.love + n, 0, 100); remember(); hud(); g.face.to.blush = Math.min(1, g.face.to.blush + .4); g.glad = 1;
+let gain = (n, m, v) => clamp(m.love + v, 0, 100);
+function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = gain(g.name, m, n); remember(); hud(); g.face.to.blush = Math.min(1, g.face.to.blush + .4); g.glad = 1;
   const h = document.createElement('div'); h.className = 'heart'; h.textContent = '♥'; const p = g.eyes().project(camera); h.style.left = clamp((p.x * .5 + .5) * innerWidth, 30, innerWidth - 30) + 'px'; h.style.top = clamp((-p.y * .5 + .5) * innerHeight - 60, 30, innerHeight - 60) + 'px';
   document.body.appendChild(h); setTimeout(() => h.remove(), 1700); if (lvl(g.name) > l0) { $('hearts').classList.add('up'); setTimeout(() => $('hearts').classList.remove('up'), 1600); CO.up = { g, l: lvl(g.name) }; } }
 
@@ -1776,9 +1780,11 @@ async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM
   await line(E, pick(back ? SAY.elenwe.back : SAY.elenwe.first, 'eg'), { soft: true }); fond(E, 2); fond(J, 2); await wait(.9); CO.glowT = 0; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = J.tipT = 0;
   const a2 = spotNearYou(.72, -.34), b2 = spotNearYou(.72, .34); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
   if (back && gap) { const g1 = Math.random() < .5 ? E : J, g2 = other(g1); await line(g1, pick(GAPS[g1.name][gap], g1.name + 'gap').replace('{n}', String(Math.max(2, days)))); await keepsake(g2);
-    const F = gap !== 'soon' && was && AFTER[was]; if (F) { const g = who(F.g); delete MEM.flags.day; remember(); await line(g, F.q); const r = await choose('', F.a.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); if (r[3] === true) MEM.flags.kept = (MEM.flags.kept || 0) + 1; else if (r[3]) MEM.flags.day = r[3]; remember(); } } }
+    const F = gap !== 'soon' && was && AFTER[was]; if (F) { const g = who(F.g); CO.asked = 1; delete MEM.flags.day; remember(); await line(g, F.q); const r = await choose('', F.a.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); if (r[3] === true) MEM.flags.kept = (MEM.flags.kept || 0) + 1; else if (r[3]) MEM.flags.day = r[3]; remember(); } } }
   else { await line(J, pick(SAY.juniper.after, 'ja')); await line(E, back ? pick(SAY.elenwe.after, 'ea') : pick(WHEN.elenwe[DAYPART], 'ewhen')); keepDay(); remember(); }
+  if (recall) await recall(E, J, gap);
   E.mind.linger = 5; J.mind.linger = 3; CO.hello.elenwec = CO.hello.juniperc = 40; }
+let recall = null, heard = null, duet = bed => { if (bed || Math.random() >= .28) return false; const B = pick(SAY.banter, 'ban'); (async () => { for (const [n, tx] of B) { if (CO.busy) break; const g = who(n); g.attend = 6; await line(g, tx); } })(); return true; };      // the pack's: a follow-up on arriving, what is done with what you type, and the two of them talking
 async function kissScene(g) { const n = g.name, m = MEM[n], first = !m.kisses, tall = g.headY > 1.5;
   await come(g, .56, 0); CO.cam = { look: () => g.eyes(), k: 3 }; await wait(.45); await line(g, pick(first ? SAY[n].kissFirst : SAY[n].kissBefore, n + 'kb'));
   g.setState('hold', { x: g.st.pos.x, z: g.st.pos.z, yaw: g.yaw }, .6); g.hands = shoulders(g); g.face.to.blush = 1; await wait(.7);
@@ -1812,7 +1818,7 @@ const KEYS = [[/\b(love|adore)\b/i, { elenwe: ['Oh. ...You can\'t just say that 
   [/\?$/, { elenwe: ['Hm. Ask me again when we\'re in bed and I\'ll give you the long answer.', 'A good question. I\'ll think on it. I have the time.'], juniper: ['Ooh. I\'d have to ask the leaves. They\'ll say yes. They always say yes about you.', 'Good question! No idea! Tea?'] }, 1]];
 const ANY = { elenwe: ['Mm. Tell me more of that.', 'I like hearing you talk. Go on.', 'Is that so? Sit with me and say the rest.'], juniper: ['Uh-huh! And then?', 'I\'m listening. I\'m a great listener. I have big ears. Not as big as Elenwë\'s.', 'Tell me everything.'] };
 let answer = async (g, text) => { for (const [re, R, love] of KEYS) if (re.test(text)) { if (love) fond(g, love); return pick(R[g.name], g.name + re.source); } return pick(ANY[g.name], g.name + 'any'); };
-async function typeTo(g) { for (let i = 0; i < 40; i++) { const t = await typed(i ? 'Go on\u2026 (Enter on an empty line, or Esc, to stop)' : 'Say something to ' + NAMES[g.name]); if (!t) return; if (VOICE.ask) { (MEM.said = MEM.said || []).push(t.slice(0, 140)); while (MEM.said.length > 8) MEM.said.shift(); remember(); } await you(t); g.attend = 30; const r = await answer(g, t); if (r) await line(g, r, { soft: S.mode === 'bed' }); if (!VOICE.ask) return; } }
+async function typeTo(g) { for (let i = 0; i < 40; i++) { const t = await typed(i ? 'Go on\u2026 (Enter on an empty line, or Esc, to stop)' : 'Say something to ' + NAMES[g.name]); if (!t) return; if (VOICE.ask && !(MEM.opt && MEM.opt.remember === false)) { (MEM.said = MEM.said || []).push(t.slice(0, 140)); while (MEM.said.length > 8) MEM.said.shift(); remember(); } await you(t); g.attend = 30; const r = heard && await heard(g, t) ? '' : await answer(g, t); if (r) await line(g, r, { soft: S.mode === 'bed' }); if (!VOICE.ask) return; } }
 async function talkTo(g) { const n = g.name; await moment(async () => { g.attend = 90; g.mind.linger = 30; CO.cam = { look: () => g.eyes(), k: 2.5 }; if (!CO.hello[n]) { CO.hello[n] = 1; await line(g, pick(SAY[n].hello, n + 'hi')); }
   for (;;) { CO.cam = { look: () => g.eyes(), k: 2.5 }; const fl = CO.follow[n];
     const c = await choose(NAMES[n], [['Talk a while', 'chat'], ['Flirt with her', 'flirt'], ['Hold her', 'hug'], ['Kiss her', 'kiss'], ['Pat her head', 'pat'], ['Dance with her', 'dance'], ['Do something together\u2026', 'more'], [fl ? 'You can go back to your ' + (n === 'elenwe' ? 'book' : 'kettle') : 'Stay close to me', 'follow'], ['Say something…', 'type'], ['That\'s all for now', null]]);
@@ -1861,7 +1867,7 @@ function bedMind(dt, t) { CO.bedT += dt;
   if (CO.up) { const u = CO.up; CO.up = null; u.g.attend = 8; u.g.face.to.blush = 1; line(u.g, UPLINE[u.g.name][u.l - 1], { soft: true }); CO.bedSay = rz(14, 24); return; }
   if (CO.bedKiss < 0) { CO.bedKiss = rz(240, 540); const g = FOLK[(Math.random() * 2) | 0]; moment(() => bedKiss(g, true)); return; }      // now and then, rarely, one of them leans up and kisses you
   if (CO.bedSay < 0) { CO.bedSay = rz(12, 24) * (CO.tucked ? 1.8 : 1); const g = FOLK[CO.bedN = ((CO.bedN || 0) + 1) % 2];
-    if (DAYPART === 'late' && !CO.lateBed && !CO.tucked && CO.bedT > 70) { CO.lateBed = true; line(g, KEEP.late[g.name], { soft: true }); } else line(g, pick(SAY[g.name].bed, g.name + 'bed'), { soft: true }); } }
+    if (DAYPART === 'late' && !CO.lateBed && !CO.tucked && CO.bedT > 70) { CO.lateBed = true; line(g, KEEP.late[g.name], { soft: true }); } else if (!duet(true)) line(g, pick(SAY[g.name].whisper || SAY[g.name].bed, g.name + 'bed'), { soft: true }); } }
 
 // --- noticing: what they do when you are simply in the room
 const PREV = {};
@@ -1879,7 +1885,7 @@ function notice(dt) { const E = who('elenwe'), J = who('juniper'), st = { fire: 
     // keeping near you, when asked to
     const M_ = g.mind; if (g.free && !M_.goal && g.bl >= 1 && g.state === 'stand') { if (CO.follow[n]) { if (d > 1.55) come(g, .95, n === 'elenwe' ? -.4 : .4); } else if (M_.linger > 0) { M_.linger -= dt; if (M_.linger <= 0) goHome(g); } } }
   if (CO.up && !CO.talk && S.mode === 'walk') { const u = CO.up; CO.up = null; u.g.attend = 8; u.g.face.to.blush = 1; line(u.g, UPLINE[u.g.name][u.l - 1]); CO.idle = Math.max(CO.idle, 14); return; }
-  if (!CO.talk) { CO.idle -= dt; if (CO.idle < 0) { CO.idle = rr(26, 48); if (Math.random() < .28) { const B = pick(SAY.banter, 'ban'); (async () => { for (const [n, tx] of B) { if (CO.busy) break; const g = who(n); g.attend = 6; await line(g, tx); } })(); } else { const g = Math.random() < .5 ? E : J; g.attend = 6; line(g, DAYPART === 'late' && Math.random() < .3 ? pick(LATE[g.name], g.name + 'late') : pick(SAY[g.name].idle, g.name + 'idle')); } } } }
+  if (!CO.talk) { CO.idle -= dt; if (CO.idle < 0) { CO.idle = rr(26, 48); if (!duet(false)) { const g = Math.random() < .5 ? E : J; g.attend = 6; line(g, DAYPART === 'late' && Math.random() < .3 ? pick(LATE[g.name], g.name + 'late') : pick(SAY[g.name].idle, g.name + 'idle')); } } } }
 
 // --- every frame
 function company(dt, t) {
@@ -2110,7 +2116,7 @@ const EXTRA = { fortune: teaFortune, read: readAloud, stars: stargaze, pin: give
 async function together(g) { const n = g.name, F = MEM.flags, opts = [];
   if (n === 'juniper') { opts.push(['Ask her to read your tea leaves', 'fortune']); if (CO.violet) opts.push(['Give her the violet', 'violet']); }
   else { opts.push(['Ask her to read to you', 'read']); if (F.pinGiven) opts.push(['Ask after her hairpin', 'pin']); else if (F.pin) opts.push(['Give her the silver hairpin', 'pin']); }
-  opts.push(['Look at the stars together', 'stars'], ['Spin the bottle, all three of us', 'bottle'], ['Never mind', null]);
+  opts.push(['Look at the stars together', 'stars'], ['Spin the bottle, all three of us', 'bottle']); if (EXTRA.mem) opts.push(['What you remember about me\u2026', 'mem']); opts.push(['Never mind', null]);
   const c = await choose('Together', opts); if (c === 'bottle') { await spinBottle(g); return c; } if (c && EXTRA[c]) await EXTRA[c](g); }
 things.push({ get pos() { return V(bedRig.position.x - 2.71, .8, 1.365); }, range: 2.6, walkOnly: true, label: () => !MEM.flags.pin && PART.bed.t > .9 ? 'pick up the hairpin' : null, act: takeHairpin });
 things.push({ get pos() { return this.p || (this.p = recW('bed', .45, 1.4, 3.29)); }, range: 3.3, wide: true, walkOnly: true, label: () => CO.violet ? null : 'pick a violet from the jar', act: takeViolet });
@@ -2304,11 +2310,12 @@ async function spinBottle() { if (BOT.on || FOLK.length < 2 || S.mode !== 'walk'
     MEM.flags.bottle = true; remember(); camOn(() => BOTW, 2.5); await choose('', [['Spin the bottle', 1]]);
     for (let last = false; ;) { BOT.round++; if (BOT.stop) break;
       for (const g of FOLK) { g.eye = BOTW; if (g.bhold) g.hands = holdHand(g); } camOn(() => BOTW, 3); const key = BOT.next || landOn(); BOT.next = null; await spinTo(key); BOT.last[key] = BOT.round; await wait(.35); E.eye = J.eye = null;
-      if (key === 'you') { E.attend = J.attend = 30; flash(E, 'wide', .7); flash(J, 'wide', .7); const a = Math.random() < .55 ? J : E; camOn(() => a.eyes(), 3); giggle(J); await line(a, pick(BL[a.name].landYou, 'b' + a.name + 'ly')); await pick(YOURS, 'byours')(E, J); }
+      if (key === 'you') { E.attend = J.attend = 30; flash(E, 'wide', .7); flash(J, 'wide', .7); const a = Math.random() < .55 ? J : E; camOn(() => a.eyes(), 3); giggle(J); await line(a, pick(BL[a.name].landYou, 'b' + a.name + 'ly')); const Y = pick(YOURS, 'byours'); if (!BOT.pass || Y.asks || await choose('', [['Take the dare', 1], ['Pass this one', 0]])) await Y(E, J); else await BOT.pass(a); }
       else { const g = who(key), o = other(g); o.eye = g.eyes(); camOn(() => g.eyes(), 3); flash(g, 'wide', .8); g.face.to.blush = .6; await line(g, pick(BL[key].land, 'b' + key + 'la')); o.eye = null;
-        const sweet = DARES.filter(d => !d.cozy), cozy = DARES.filter(d => d.cozy), a = pick(sweet, 'bsw' + key), b = pick(cozy, 'bcz' + key);
-        let d = await choose(NAMES[key] + ' takes a dare', [[a.label(g, o), a], [b.label(g, o), b], ['Let ' + NAMES[o.name] + ' choose', null]]);
-        if (!d) { d = Math.random() < .5 ? pick(sweet, 'bsw' + key) : pick(cozy, 'bcz' + key); camOn(() => o.eyes(), 3); await line(o, pick(BL[o.name].picks, 'b' + o.name + 'pk')); await line(o, d.call); camOn(() => g.eyes(), 3); }
+        const fit = d => !(d.min > lvl(key)), sweet = DARES.filter(d => !d.cozy && fit(d)), cozy = DARES.filter(d => d.cozy && fit(d)), a = pick(sweet, 'bsw' + key), b = pick(cozy, 'bcz' + key), opts = [[a.label(g, o), a], [b.label(g, o), b], ['Let ' + NAMES[o.name] + ' choose', null]]; if (BOT.pass) opts.push(['Pass this one', BOT.pass]);
+        let d = await choose(NAMES[key] + ' takes a dare', opts);
+        if (d && d === BOT.pass) { await BOT.pass(g); d = { run: async () => {} }; }
+        else if (!d) { d = Math.random() < .5 ? pick(sweet, 'bsw' + key) : pick(cozy, 'bcz' + key); camOn(() => o.eyes(), 3); await line(o, pick(BL[o.name].picks, 'b' + o.name + 'pk')); await line(o, d.call); camOn(() => g.eyes(), 3); }
         else await you(d.label(g, o) + '.');
         await d.run(g, o); }
       // everyone back to her cushion, unless a dare keeps her beside you a while longer
@@ -2359,8 +2366,170 @@ function live() { if (!(window.claude && window.claude.use)) return;
       catch (e) { g.tiltT = 0; H.pop(); if (e && e.code === 'not_granted') VOICE.ask = null; return scripted(g, text); } }; }, () => {});
   window.claude.use('tts').then(t => { if (!t) return; VOICE.tts = t;
     speak = (g, text, o) => { if (!VOICE.tts || !S.sound || (o && o.mute) || S.t < VOICE.quiet || /^[…♪ .]/.test(text)) return null;
-      return t.speak(text.slice(0, 600), g.name === 'elenwe' ? { voice: 'buttery', rate: (o && o.soft) ? .88 : .95 } : { voice: 'airy', rate: (o && o.soft) ? .96 : 1.06 }).catch(e => { if (e && e.code === 'not_granted') VOICE.tts = null; else if (e && e.code === 'rate_limited') VOICE.quiet = S.t + 30; throw e; }); }; }, () => {}); }
+      const cue = { '[dry]': .95, '[soft]': .93, '[slow]': .9, '[bright]': 1.05, '[quick]': 1.08 }[o && o.cue] || 1;      // a line can carry a cue for how it is said
+      return t.speak(text.slice(0, 600), g.name === 'elenwe' ? { voice: 'buttery', rate: ((o && o.soft) ? .88 : .95) * cue } : { voice: 'airy', rate: ((o && o.soft) ? .96 : 1.06) * cue }).catch(e => { if (e && e.code === 'not_granted') VOICE.tts = null; else if (e && e.code === 'rate_limited') VOICE.quiet = S.t + 30; throw e; }); }; }, () => {}); }
 live();
+
+// ---------- the companions pack ----------
+// companions.js (made by tools/build-companions.mjs from web/shared/companions) brings more of everything they say, talk between the two of them, more dares for the bottle, and a memory for what you tell them.
+// Without that file nothing in this section runs and the room is as it was. With it: hearts come from points, with a daily cap, and never fall; what you type is looked over for a few everyday topics
+// and kept, in this browser only, so that one of them can ask after it next time; and you can always ask them to forget. The line is the same as everywhere else: fond and flirtatious, never more;
+// no guilt about leaving; glad of your life outside; and if what you type sounds like real danger, the play stops and they point you to real people.
+const PACK = (p => p && p.elenwe && p.juniper && p.memory && p.duo ? p : null)(window.COMPANIONS);
+if (PACK) try { (() => {
+  const GIRLS = ['elenwe', 'juniper'], M = PACK.memory, D = PACK.duo, arr = v => Array.isArray(v) ? v : [], one = L => L[(Math.random() * L.length) | 0];
+  const put = (list, src, n) => { if (!Array.isArray(list)) return; for (const x of arr(src)) { const t = typeof x === 'string' ? x : x && x.t; if (typeof t !== 'string' || !t || list.indexOf(t) >= 0) continue; if (x !== t && (x.min !== undefined || x.max !== undefined || x.cue)) GATE.set(t, { n, min: x.min, max: x.max, cue: x.cue }); list.push(t); } };
+  const num = (v, hi) => { v = +v; return v > 0 && isFinite(v) ? Math.min(hi, v) : 0; }, str = (v, k) => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, k) : '';
+
+  // --- hearts: points toward the next one, at most so many a day from each of them, and never fewer than before
+  const H = M.hearts || {}, TH = [0]; for (let l = 0; l < 5; l++) TH.push(TH[l] + (num((H.pointsToNext || {})[l], 999) || [6, 14, 24, 36, 50][l])); const CAP = num(H.dailyCap, 99) || 8;
+  const loveOf = p => { let l = 0; while (l < 5 && p >= TH[l + 1]) l++; return l >= 5 ? 100 : 20 * l + 20 * (p - TH[l]) / (TH[l + 1] - TH[l]); };
+  const ptsOf = v => { const l = Math.min(4, Math.floor(v / 20)); return v >= 100 ? TH[5] : TH[l] + (v - 20 * l) / 20 * (TH[l + 1] - TH[l]); };
+  const today = () => { const d = dayKey(new Date()); return MEM.today && MEM.today.day === d ? MEM.today : (MEM.today = { day: d, elenwe: 0, juniper: 0 }); };
+  gain = (n, m, v) => { if (!(v > 0)) return m.love; const T = today(), add = Math.min(Math.max(1, Math.ceil(v / 2)), Math.max(0, CAP - T[n])); T[n] += add; m.pts = Math.min(TH[5], (m.pts || 0) + add); return Math.max(m.love, loveOf(m.pts)); };
+
+  // --- what is kept between visits: tidied on the way in, like everything else in the save
+  const TOP = {}; for (const t of arr(M.topics)) if (t && t.id && t.elenwe && t.juniper) TOP[t.id] = t;
+  const tidy = () => { const now = Date.now();
+    MEM.facts = arr(MEM.facts).filter(f => f && typeof f === 'object' && TOP[f.topic] && typeof f.text === 'string').slice(-24).map(f => ({ id: str(f.id, 28) || f.topic + '-' + Math.round(num(f.ts, now)), topic: f.topic, text: str(f.text, 80), said: str(f.said, 48), ts: num(f.ts, now) || now, due: num(f.due, now + 864e7) || now,
+      by: f.by === 'juniper' ? 'juniper' : 'elenwe', state: f.state === 'closed' ? 'closed' : 'open', outcome: ['good', 'hard', 'skipped'].indexOf(f.outcome) >= 0 ? f.outcome : '', skips: f.skips ? 1 : 0 }));
+    MEM.opt = { remember: !(MEM.opt && MEM.opt.remember === false) }; MEM.mood = MEM.mood === 'good' || MEM.mood === 'hard' ? MEM.mood : ''; MEM.miles = arr(MEM.miles).filter(x => typeof x === 'string').slice(0, 24).map(x => x.slice(0, 24)); MEM.met = num(MEM.met, now) || now;
+    const T = MEM.today && typeof MEM.today === 'object' ? MEM.today : {}; MEM.today = { day: str(T.day, 12), elenwe: num(T.elenwe, CAP), juniper: num(T.juniper, CAP) };
+    for (const n of GIRLS) { const m = MEM[n]; m.pts = Math.max(num(m.pts, TH[5]), ptsOf(m.love)); m.love = Math.max(m.love, loveOf(m.pts)); } };
+  tidy(); CO.petN = {}; CO.topics = {}; CO.banSeen = {};
+
+  // --- names for you, one for each heart; she keeps to one for the evening
+  pet = n => { const l = lvl(n), k = n + l, L = arr((arr(PACK[n].petNames)[l] || {}).names); return CO.petN[k] || (CO.petN[k] = L.length ? L[Math.random() < .6 ? 0 : (Math.random() * L.length) | 0] : PET[n][l]); };
+  for (const n of GIRLS) for (let l = 1; l <= 5; l++) { const u = (PACK[n].petNameUnlock || {})[l]; if (typeof u === 'string') UPLINE[n][l - 1] = u; }
+
+  // --- more of what they say, added to what they already say
+  for (const n of GIRLS) { const P = PACK[n], Y = SAY[n], R = P.return || {}, W = P.weather || {}, RM = P.room || {}, X = P.reactions || {}, G = M.greetings || {};
+    for (const k of ['morning', 'afternoon', 'evening', 'late']) put(WHEN[n][k], (P.greet || {})[k], n);
+    put(Y.first, R.first, n); for (const k of ['soon', 'day', 'days', 'long']) put(GAPS[n][k], R[k], n); put(GAPS[n].soon, (G.sameDayAgain || {})[n], n); put(Y.back, (G.withName || {})[n], n);
+    put(Y.storm, W.storm, n); put(Y.gold, W.golden, n); put(Y.tea, RM.tea, n); put(Y.candle, RM.candles, n); put(Y.stove, RM.fire, n); put(Y.dawn, RM.dawn, n); put(Y.trap, RM.trapdoor, n);
+    put(Y.idle, P.idle, n); put(Y.idle, W.rain, n); put(Y.idle, W.drizzle, n); put(Y.idle, P.encourage, n); put(Y.idle, P.compliments, n); put(LATE[n], P.late, n);
+    for (const x of arr(P.banter)) put(/\bstar(e|ing)\b|looking at me/i.test(typeof x === 'string' ? x : x.t) ? Y.stare : Y.idle, [x], n);
+    for (let l = 1; l <= 5; l++) put(Y.idle, arr((P.heartUp || {})[l]).map(t => ({ t, min: l, max: l })), n);      // what she says about a new heart turns up while you have that many
+    const K = KEYS.find(k => /beautiful/.test(k[0].source)); if (K) put(K[1][n], P.complimented, n);
+    Y.whisper = arr(Y.bed).slice(); put(Y.whisper, P.sweetNothings, n); put(Y.bedKiss, P.bedKiss, n); put(Y.morning, P.wakeUp, n);
+    put(Y.kissAfter, X.kissed, n); put(Y.hug, X.hugged, n); put(Y.pat, X.headPat, n); put(Y.danceAfter, X.danced, n);
+    for (const c of arr(P.checkIns)) if (c && typeof c.q === 'string' && arr(c.a).length && !Y.chat.some(t => t.a[0] === c.q)) Y.chat.push({ a: [c.q], ask: c.a.filter(o => Array.isArray(o) && typeof o[0] === 'string' && typeof o[1] === 'string').map(o => [o[0], o[1], num(o[2], 4) || 2]) });
+    for (const k in P.bottle || {}) { const L = BL[n][k]; if (!Array.isArray(L)) continue; if (Array.isArray(arr(P.bottle[k])[0])) { for (const a of P.bottle[k]) if (a.every(s => typeof s === 'string')) L.push(a); } else put(L, P.bottle[k], n); } }
+  { const J = PACK.juniper, E = PACK.elenwe, FF = J.fortuneFrames || {}, SF = E.storyFrames || {};
+    for (const f of arr(J.fortunes)) if (f && typeof f.n === 'string' && typeof f.f === 'string' && typeof f.s === 'string' && !LEAF.fortunes.some(o => o.n === f.n)) LEAF.fortunes.push({ n: f.n, g: str(f.g, 4) || '❧', f: f.f, s: f.s, flirt: f.flirt ? 1 : 0, out: f.out ? 1 : 0 });
+    put(LEAF.ask, FF.ask, 'juniper'); put(LEAF.swirl, FF.look, 'juniper'); put(LEAF.relent, FF.again, 'juniper');
+    for (const t of arr(E.stories)) if (t && typeof t.title === 'string' && arr(t.lines).length > 2 && t.lines.every(s => typeof s === 'string') && !TALES.some(o => o[0] === t.title)) TALES.push([t.title, t.lines]);
+    put(READ.open, SF.open, 'elenwe'); put(READ.title, arr(SF.title).filter(s => typeof s === 'string' && s.indexOf('{t}') >= 0), 'elenwe'); put(STARS.open, (E.stars || {}).open, 'elenwe'); }
+
+  // --- the two of them talking: one exchange every three to six minutes at most, never over anything else, and never the same one twice in an evening
+  const BAN = arr(D.banter).filter(b => b && b.id && arr(b.beats).length).concat(SAY.banter.map((b, i) => ({ id: 'own' + i, when: 'idle', minHearts: 0, beats: b })));
+  const did = (what, s) => !!CO.did && CO.did.what === what && S.t - CO.did.t < (s || 240);
+  const WHENS = { idle: b => !b, any: () => true, tea: b => !b && PART.tea.on, rain: b => !b && S.rain >= 1, storm: b => !b && S.rain === 2, morning: b => !b && (S.tod === 1 || DAYPART === 'morning'), night: b => !b && S.tod === 0, read: b => !b && did('read', 400),
+    bed: b => b, sleepy: b => b && (!!CO.tucked || DAYPART === 'late' || CO.bedT > 240), afterKiss: () => did('afterKiss'), afterHug: b => !b && did('afterHug'), afterGift: b => !b && did('afterGift'), afterBottle: b => !b && did('afterBottle') };
+  duet = bed => { if (CO.quiet || FOLK.length < 2) return false;
+    if (CO.share && S.t > CO.share.t && !CO.busy && !CO.menu && !CO.ask && !S.busy) { const sh = CO.share, o = who(sh.by === 'elenwe' ? 'juniper' : 'elenwe'), L = arr(((D.shareFacts || {}).passedOn || {})[o.name]); CO.share = null; if (L.length) { CO.said = sh.said; o.attend = 8; line(o, one(L), { soft: bed }); return true; } }      // the other one has heard, too; said once in an evening
+    if (CO.banAt === undefined) CO.banAt = S.t + rz(70, 150); if (S.t < CO.banAt || CO.busy || CO.menu || CO.ask || S.busy) return false;
+    const h = Math.min(lvl('elenwe'), lvl('juniper')), ok = BAN.filter(b => !CO.banSeen[b.id] && (b.minHearts || 0) <= h && (WHENS[b.when] || WHENS.idle)(bed)); if (!ok.length) return false;
+    const now = ok.filter(b => /^after/.test(b.when)), apt = ok.filter(b => b.when !== 'idle' && b.when !== 'any'), B = one(now.length ? now : apt.length && Math.random() < .6 ? apt : ok); CO.banSeen[B.id] = 1; CO.banAt = S.t + rz(180, 360); CO.banLast = B.id;
+    (async () => { let all = true; for (const x of B.beats) { if (CO.busy || CO.menu || bed !== (S.mode === 'bed')) { all = false; break; } const g = who(x[0]); if (!g || typeof x[1] !== 'string') continue; g.attend = 6; await line(g, x[1], { soft: bed, cue: x[2] || undefined }); }
+      if (all && !CO.busy) for (const g of FOLK) fond(g, 1); })(); return true; };
+  // (what was last done, so that they can remark on it afterwards)
+  const tag = (fn, what) => async function () { const r = await fn.apply(this, arguments); CO.did = { what, t: S.t }; return r; };
+  kissScene = tag(kissScene, 'afterKiss'); bedKiss = tag(bedKiss, 'afterKiss'); hugScene = tag(hugScene, 'afterHug'); spinBottle = tag(spinBottle, 'afterBottle');
+  EXTRA.read = readAloud = tag(readAloud, 'read'); EXTRA.pin = giveHairpin = tag(giveHairpin, 'afterGift'); EXTRA.violet = giveViolets = tag(giveViolets, 'afterGift');
+
+  // --- more dares for the bottle. Each is spoken; the ones that are a touch use what the game already knows how to do. You can always pass.
+  const DR = D.dares || {}, passL = DR.pass || {}, mine = s => s.replace(/whoever the bottle points at/g, 'me').replace(/\bthe (two|three) of you\b/g, 'the $1 of us').replace(/\btheir\b/g, 'my').replace(/\bthem\b/g, 'me').replace(/\.$/, '');
+  BOT.pass = async g => { await you('Pass.'); camOn(() => g.eyes(), 3); g.glad = 1; await line(g, pick(arr(passL[g.name]).length ? passL[g.name] : ['Pass, then. No harm done.'], 'bpass' + g.name)); };
+  const nestle = async (g, s, both) => { const L = both ? FOLK : [g]; await Promise.all(L.map(x => scoot(x, both ? 'close' : 'beside'))); for (const x of L) { x.tiltT = sideOf(x) * .28; x.face.to.shut = 1; x.face.to.blush = .7; x.glad = 1; } camOn(() => BOTW.clone().lerp(g.eyes(), .42), 1.6); CO.glowT = .6; CO.lidsT = .28; thump(); await wait(s); thump(); await wait(1);
+    CO.glowT = 0; CO.lidsT = 0; for (const x of L) { x.tiltT = 0; x.face.to.shut = 0; } camOn(() => g.eyes(), 2.4); };
+  const peck = async (g, hand) => { await scoot(g, 'close'); g.face.to.blush = .8; if (hand) { g.hands = holdHand(g); g.nodT = -.24; camOn(() => g.eyes().add(V(0, -.14, 0)), 2); } else { g.hands = shoulders(g, 0, .02); camOn(() => g.mouth().add(V(0, -.06, 0)), 1.8); CO.lidsT = .3; }
+    await wait(.8); g.face.to.shut = 1; g.face.to.kiss = .7; CO.glowT = .5; await wait(.7); smooch(); await wait(.9); g.face.to.kiss = 0; g.face.to.shut = 0; g.nodT = 0; g.hands = null; CO.glowT = 0; CO.lidsT = 0; camOn(() => g.eyes(), 2.2); await wait(.4); };
+  const ACT = { 'kiss-cheek': g => cheekKiss(g, true), 'kiss-forehead': g => peck(g, false), 'kiss-hand': g => peck(g, true), 'head-on-shoulder': g => nestle(g, 3.2), cuddle: g => nestle(g, 4.2), blanket: async g => { sfx.cloth(); await nestle(g, 3, true); }, quiet: async g => { CO.glowT = .4; CO.lidsT = .2; await wait(4); CO.glowT = 0; CO.lidsT = 0; },
+    'hold-hands': async g => { await scoot(g, 'beside'); g.bhold = true; g.hands = holdHand(g); g.buntil = BOT.round + 1; g.face.to.blush = .7; g.glad = 1; await wait(.8); },
+    whisper: async g => { await wait(.5); g.tiltT = 0; CO.glowT = 0; CO.lidsT = 0; }, dance: async g => { await scoot(g, 'close'); g.hands = holdHand(g); g.face.to.blush = .6; for (let i = 0; i < 6; i++) { g.tiltT = i % 2 ? -.13 : .13; chime(); await wait(.8); } g.tiltT = 0; g.hands = null; },
+    tea: async g => { sfx.clink(); g.glad = 1; await wait(.6); sfx.clink(); }, tickle: async g => { giggle(g); await wait(.7); await you(pick(['Ha! That tickles!', 'Stop, stop! Mercy!'], 'bptk')); giggle(g); }, braid: async g => { for (let i = 0; i < 3; i++) { sfx.cloth(); await wait(.5); } }, compliment: async g => { g.face.to.blush = 1; }, exchange: async g => { g.face.to.blush = 1; } };
+  const BEFORE = { whisper: async g => { await scoot(g, 'close'); g.face.to.blush = .7; g.tiltT = g.name === 'elenwe' ? .1 : -.1; CO.glowT = .4; CO.lidsT = .15; }, tickle: g => scoot(g, 'close'), braid: g => scoot(g, 'close'), 'kiss-cheek': g => scoot(g, 'close') };
+  const SOFT = { whisper: 1, 'head-on-shoulder': 1, cuddle: 1, quiet: 1, 'kiss-forehead': 1 }, seen = {}; let added = 0;
+  for (const d of arr(DR.list)) { if (!d || !d.id || typeof d.text !== 'string' || !d.elenwe || !d.juniper || seen[d.id]) continue; seen[d.id] = 1; added++; const cozy = d.kind === 'cozy' ? 1 : 0, act = d.action;
+    DARES.push({ id: 'p:' + d.id, pack: 1, cozy, min: num(d.minHearts, 5), call: d.text.replace(/whoever the bottle points at/g, '{you}').replace(/\bthe other girl\b/g, 'me').replace(/\b(them|their)\b/g, m => m === 'them' ? '{you}' : 'our guest’s'),
+      label: (g, o) => mine(d.text.replace(/\bthe other girl\b/g, NAMES[o.name])),
+      run: async (g, o) => { const say = d[g.name] && d[g.name].do; if (BEFORE[act]) await BEFORE[act](g, o); camOn(() => g.eyes(), 3); if (typeof say === 'string') await line(g, say, { soft: !!SOFT[act] }); if (ACT[act]) await ACT[act](g, o); fond(g, cozy ? 3 : 2);
+        const W = arr((DR.bothWatch || {})[o.name]), A = arr((DR.afterDare || {})[g.name]); if (W.length && Math.random() < .25) { camOn(() => o.eyes(), 3); flash(o, 'wide', .8); await line(o, pick(W, 'bpw' + o.name)); } else if (A.length && Math.random() < .3) { camOn(() => g.eyes(), 3); await line(g, pick(A, 'bpa' + g.name)); } } });
+    // and when the bottle points at you: one of them reads the dare out, you do it or pass, and whoever it was for answers
+    if (/\bother girl\b|Whoever's next/i.test(d.text) || !d.elenwe.you || !d.juniper.you) continue;
+    const Y = async (E, J) => { const a = Math.random() < .5 ? E : J, r = Math.random() < .5 ? E : J, R = r === a ? 'me' : NAMES[r.name]; camOn(() => a.eyes(), 3); await line(a, 'Dare: ' + d.text.replace(/whoever the bottle points at|\bthem\b/g, R).replace(/\btheir\b/g, r === a ? 'my' : R + '’s').replace(/^./, c => c.toLowerCase()));
+      if (!(await choose('', [['Do it', 1], ['Pass this one', 0]]))) { await BOT.pass(a); return; } await you(pick(['All right. Here goes.', 'Very well. Watch this.', 'Okay. For you.'], 'bpyou'));
+      if (/^(hold-hands|head-on-shoulder|cuddle|blanket|quiet)$/.test(act)) await ACT[act](r); else if (cozy) { await scoot(r, 'close'); CO.glowT = .4; } camOn(() => r.eyes(), 3); r.face.to.blush = .8; r.glad = 1; if (/^kiss/.test(act)) { smooch(); await wait(.5); } await line(r, d[r.name].you, { soft: !!SOFT[act] }); CO.glowT = 0; fond(r, cozy ? 3 : 2); };
+    Y.asks = true; Y.id = d.id; if (num(d.minHearts, 5) <= 1) YOURS.push(Y); }
+  BOT.packDares = added;
+
+  // --- remembering what you tell them. Only a handful of everyday topics, only your own words, only here; and never when you have asked them not to.
+  const CRISIS = /\b(kill(ing)? myself|suicid\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\b/;
+  const REAL = { elenwe: "I am going to step out of the story for a moment, because this matters more than any game. You matter. Please reach someone you trust tonight, or call a crisis line or your local emergency number now. I am a character in a tower. They are real people, and they can help.",
+    juniper: "Hey. I'm stopping the game for a second, because this is real, and you matter. Please talk to someone you trust right now, or call a crisis line or your local emergency number. I'm a character in a tower. They're real people, and they can actually help. Please." };
+  const SKIP = { down: 1, cold: 1, finished: 1, won: 1, proud: 1, running: 1, moving: 1, hurt: 1, pain: 1, alone: 1, mate: 1 }, MORE = { unwell: ['a cold', 'my cold', 'in pain', 'hurts'], lonely: ['all alone', 'so alone', 'feel alone', "i'm alone", 'im alone'], sad: ['feeling down', 'feel down', 'so down', 'bit down'], trip: ['moving house', 'moving out', 'moving in'], hobby: ['go running', 'went running', 'a run'] };
+  const ORDER = ['good', 'exam', 'work', 'school', 'trip', 'friend', 'pet', 'family', 'unwell', 'lonely', 'sad', 'worry', 'sleep', 'hobby'].filter(id => TOP[id]).concat(Object.keys(TOP).filter(id => ['good', 'exam', 'work', 'school', 'trip', 'friend', 'pet', 'family', 'unwell', 'lonely', 'sad', 'worry', 'sleep', 'hobby'].indexOf(id) < 0));
+  const rxs = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), WORDS = {}, RX = {};
+  for (const id of ORDER) { const k = arr(TOP[id].keywords).filter(x => typeof x === 'string' && x && !SKIP[x]).map(x => x.toLowerCase()).concat(MORE[id] || []).sort((a, b) => b.length - a.length); if (!k.length) continue; RX[id] = new RegExp('\\b(' + k.map(rxs).join('|') + ')\\b'); for (const x of k) if (/^(work|school|exam)$/.test(id)) WORDS[x] = 1; }
+  const ME = /\b(i|i'm|im|i've|ive|i'll|i'd|my|me|we|we're|we've|our|myself)\b/, GRIEF = /\b(passed (away|on)|died|dying|funeral|lost my|put (him|her|them) (down|to sleep))\b/, ILL = /\b(hospital|sick|ill|dying|died|dead|death|funeral|cancer|operation|surgery|accident|fight|fought|argument|argued|divorce|broke up|break ?up|left me|hates?|angry|worried|scared|missing|ran away)\b/;
+  const NOUN = { work: k => k === 'work' ? 'the work thing' : 'your ' + k, school: k => /^stud/.test(k) ? 'the studying' : /^(school|uni|university|college)$/.test(k) ? k : 'your ' + k, exam: k => 'your ' + k,
+    friend: k => /^(friend|friends)$/.test(k) ? 'seeing your ' + k : /^hang/.test(k) ? 'hanging out' : k === 'party' ? 'the party' : k === 'dinner with' ? 'dinner' : 'catching up', family: k => 'your ' + k, pet: k => 'your ' + k.replace(/^my /, ''),
+    unwell: k => /^(sick|ill)$/.test(k) ? 'feeling ' + k : /^(doctor|hospital)$/.test(k) ? 'the ' + k : /^(injured|hurts|in pain)$/.test(k) ? 'being hurt' : 'your ' + k.replace(/^(a|my) /, ''), worry: () => 'what was worrying you', hobby: k => /run/.test(k) ? 'running' : k === 'garden' ? 'the garden' : k,
+    trip: k => /^travel/.test(k) ? 'the travelling' : /^mov/.test(k) ? 'the move' : /^new /.test(k) ? 'the ' + k : k === 'away for' ? 'your time away' : 'your ' + k, good: () => 'your good news' };
+  const topicOf = t => { if (!ME.test(t) || /\?\s*$/.test(t)) return null; if (GRIEF.test(t)) return { id: 'sad', k: '', i: t.search(GRIEF) };
+    for (const id of ORDER) { const m = RX[id] && RX[id].exec(t); if (!m) continue; if (/^(family|friend|pet)$/.test(id) && ILL.test(t)) return { id: 'sad', k: '', i: m.index }; let k = m[1];
+      if (WORDS[k]) { const nx = /^\s+([a-z']+)/.exec(t.slice(m.index + k.length)); if (nx && WORDS[nx[1]] && nx[1] !== k) k += ' ' + nx[1]; } return { id, k, i: m.index }; } return null; };
+  const clause = (raw, i) => { let a = i, b = i; while (a > 0 && !/[.!?;\n]/.test(raw.charAt(a - 1))) a--; while (b < raw.length && !/[.!?;\n]/.test(raw.charAt(b))) b++; let s = raw.slice(a, b).trim(); if (s.length > 80) { const k = Math.max(0, Math.min(i - a - 30, s.length - 80)); s = s.slice(k, k + 80).replace(/^\S*\s/, '').replace(/\s\S*$/, ''); } return str(s, 80); };
+  const HINT = { elenwe: "And if you would ever rather I forgot a thing, only say so. I shall forget it gladly.", juniper: "Oh! And if you ever want me to forget stuff, just say! I'm great at forgetting! Ask the kettle!" };
+  const close = (g, soft) => { const L = arr(((D.comfortTogether || {}).closing || {})[g.name]); return L.length ? line(g, pick(L, 'pcl' + g.name), { soft }) : null; };
+  heard = async (g, raw) => { const n = g.name, t = String(raw).toLowerCase().replace(/[‘’]/g, "'"), soft = S.mode === 'bed';
+    if (CRISIS.test(t)) { g.glad = 0; CO.glowT = 0; g.face.to.blush = 0; await line(g, REAL[n], { soft: true, hold: 8 }); return true; }
+    if (/\b(forget (what|everything|all|that|about)|(don't|do not|stop) remember(ing)?|what do you (remember|know) about me)\b/.test(t)) { await memMenu(g); return true; }
+    if (!MEM.opt.remember) return false; const T = topicOf(t), top = T && TOP[T.id]; if (!top) return false;
+    const now = Date.now(), fresh = !CO.topics[T.id], said = T.k && NOUN[T.id] ? str(NOUN[T.id](T.k), 48) : 'that'; let f = MEM.facts.find(x => x.topic === T.id && x.state === 'open' && now - x.ts < 1728e5);
+    if (f) { f.text = clause(raw, T.i); f.said = said; } else if (fresh) { f = { id: T.id + '-' + now.toString(36), topic: T.id, text: clause(raw, T.i), said, ts: now, due: now + num(top.callbackAfterHours, 720) * 36e5, by: n, state: 'open', outcome: '', skips: 0 }; MEM.facts.push(f);
+      while (MEM.facts.length > 24) { const i = MEM.facts.findIndex(x => x.state === 'closed'); MEM.facts.splice(i < 0 ? 0 : i, 1); } } else return false;
+    CO.topics[T.id] = 1; if (fresh && T.k && !CO.shared && TOP[T.id].kind === 'event') { CO.shared = 1; CO.share = { said, by: n, t: S.t + 45 }; } if (/^(sad|lonely|worry)$/.test(T.id)) MEM.mood = 'hard'; else if (T.id === 'good') MEM.mood = 'good'; remember();
+    const A = arr(top[n].ack); if (!fresh || VOICE.ask || !A.length) return false;      // where they can answer for themselves, they do; the thing is kept all the same
+    CO.said = said; await line(g, pick(A, 'pack' + T.id + n), { soft }); fond(g, 3);
+    if (MEM.mood === 'hard' && /^(sad|lonely|worry)$/.test(T.id) && !CO.comforted) { CO.comforted = 1; const o = other(g); if (o) { o.attend = 8; await close(o, soft); } }
+    else if (!MEM.flags.memTold) { MEM.flags.memTold = 1; remember(); await line(g, HINT[n], { soft }); } return true; };
+
+  // --- and asking after it, once, when you come back: went well, rough, or not yet. Never twice running, never about a thing long past.
+  const mile = w => { let m; if ((m = /^visits >= (\d+)$/.exec(w))) return MEM.visits >= +m[1]; if ((m = /^days since firstMet >= (\d+)$/.exec(w))) return (Date.now() - MEM.met) / 864e5 >= +m[1]; if ((m = /^hearts of either girl == (\d+)$/.exec(w))) return Math.max(lvl('elenwe'), lvl('juniper')) >= +m[1]; return false; };
+  const LATER = { elenwe: "Then I shall ask another day, and only if you like.", juniper: "Okay! Another day! No rush! Zero rush!" };
+  recall = async (E, J, gap) => { const now = Date.now(); MEM.facts = MEM.facts.filter(f => { const top = TOP[f.topic]; return top && now - f.ts < (f.state === 'open' ? num(top.ttlDays, 365) || 7 : 30) * 864e5; });
+    const hit = arr((M.milestones || {}).list).filter(m => m && m.id && MEM.miles.indexOf(m.id) < 0 && mile(String(m.when))); for (const m of hit) MEM.miles.push(m.id); remember();
+    if (hit.length && MEM.visits > 1) { const m = hit[hit.length - 1], g = Math.random() < .5 ? E : J; if (typeof m[g.name] === 'string') { g.attend = 10; g.glad = 1; await line(g, m[g.name]); } }
+    if (CO.asked || gap === 'soon' || !gap || !MEM.opt.remember) return;
+    const f = MEM.facts.filter(x => x.state === 'open' && now >= x.due).sort((a, b) => (TOP[a.topic].kind === 'event' ? 0 : 1) - (TOP[b.topic].kind === 'event' ? 0 : 1) || a.ts - b.ts)[0];
+    if (!f) { const L = MEM.mood && ((M.greetings || {}).withMood || {})[MEM.mood]; if (!L) return; const g = Math.random() < .5 ? E : J, o = other(g), hard = MEM.mood === 'hard'; MEM.mood = ''; remember(); g.attend = 10; if (arr(L[g.name]).length) await line(g, one(L[g.name]), { soft: hard });
+      if (hard) { const sc = one(arr((D.comfortTogether || {}).scenes).concat([[]])); for (const x of arr(sc)) { const w = who(x[0]); if (w && typeof x[1] === 'string') { w.attend = 8; await line(w, x[1], { soft: true }); } } CO.comforted = 1; await close(o, true); } return; }
+    const top = TOP[f.topic], g = f.by === 'juniper' ? J : E, o = other(g), n = g.name, P = top[n], event = top.kind === 'event'; CO.said = f.said || 'that'; CO.asked = 1;
+    if (!arr(P.callback).length) return;
+    g.attend = 30; CO.cam = { look: () => g.eyes(), k: 2.5 }; await line(g, one(P.callback));
+    const opts = event ? [['It went well', 'good'], ['It was rough', 'hard']] : [['Better, thank you', 'good'], ['Still rough', 'hard']]; if (!f.skips) opts.push([event ? 'I haven’t yet' : 'Ask me another day', 'skipped']);
+    const c = await choose('', opts.map(x => [x[0], x])), r = c ? c[1] : 'skipped'; if (c) await you(c[0] + '.');
+    if (r === 'skipped') { if (f.skips) f.state = 'closed'; else { f.skips = 1; f.due = now + 864e5; } f.outcome = 'skipped'; remember(); if (c) await line(g, arr(P.skipped).length ? one(P.skipped) : LATER[n]); return; }
+    f.state = 'closed'; f.outcome = r; MEM.mood = r; remember(); const good = r === 'good', L = arr(P[r]), X = arr(PACK[n][good ? 'afterGoodNews' : 'afterBadNews']); if (good) { g.glad = 1; g.face.to.blush = .6; }
+    if (L.length) await line(g, one(L), { soft: !good }); if (X.length) await line(g, one(X), { soft: !good }); fond(g, 3); if (!good) { CO.comforted = 1; o.attend = 8; await close(o, true); } };
+
+  // --- "what you remember about me": what is kept, read back to you, and the ways to have it forgotten
+  const FG = M.forget || {}, FM = arr(FG.menu), ON = { elenwe: "Then I shall, gladly, and carefully.", juniper: "Okay! Remembering's back on! I'll be so careful with it!" }, NONE = { elenwe: "Nothing yet but your footsteps, and how you take your tea.", juniper: "Nothing yet! Blank page! Well. I know you like the good cushion." };
+  const memMenu = async g => { const n = g.name, F = FG[n] || {}, soft = S.mode === 'bed', say = (L, d) => line(g, arr(L).length ? one(L) : d, { soft }); g.attend = 40; await say(F.asked, 'Of course. It is yours to give and yours to take back.');
+    for (let i = 0; i < 4; i++) { const c = await choose('What they remember', [['What do you remember about me?', 'list'], [FM[0] || 'Please forget what I told you', 'facts'], [FM[1] || 'Forget everything', 'all'], MEM.opt.remember ? [FM[2] || 'Don’t remember things', 'stop'] : ['You can remember things again', 'start'], ['Never mind', null]]);
+      if (!c) return; await you(c === 'list' ? 'What do you remember about me?' : c === 'facts' ? (FM[0] || 'Please forget what I told you') + '.' : c === 'all' ? (FM[1] || 'Forget everything') + '.' : c === 'stop' ? (FM[2] || 'Don’t remember things') + '.' : 'You can remember things again.');
+      if (c === 'list') { const L = MEM.facts.slice(-4).map(f => '“' + f.text + '”'); await line(g, L.length ? (n === 'elenwe' ? 'This is what I have kept: ' : 'Okay! Here’s what I’ve got: ') + L.join('; ') + (MEM.name ? (n === 'elenwe' ? '. And your name.' : '. And your name! Obviously!') : '.') : MEM.opt.remember ? NONE[n] : (n === 'elenwe' ? 'Nothing. You asked me not to keep things, and I have not.' : 'Nothing! You said not to, so I didn’t!'), { soft, hold: 3 }); continue; }
+      if (c === 'start') { MEM.opt.remember = true; remember(); await line(g, ON[n], { soft }); return; }
+      if (c === 'all' && !(await choose('Hearts and your name too?', [['Yes, forget everything', 1], ['No, keep those', 0]]))) continue;
+      MEM.facts = []; MEM.said = []; MEM.mood = ''; CO.topics = {}; VOICE.hist.elenwe.length = VOICE.hist.juniper.length = 0; for (const k of ['day', 'did', 'didAt', 'didSaid', 'kept', 'keptSaid', 'leaf', 'memTold']) delete MEM.flags[k];
+      if (c === 'stop') MEM.opt.remember = false;
+      if (c === 'all') { MEM.name = ''; SESS.name = ''; $('who').value = ''; MEM.miles = []; MEM.met = Date.now(); MEM.visits = 1; MEM.nights = 0; MEM.days = 1; MEM.streak = 1; MEM.today = { day: '', elenwe: 0, juniper: 0 }; delete MEM.flags.slept; CO.petN = {}; for (const k of GIRLS) Object.assign(MEM[k], { love: 0, pts: 0, kisses: 0 }); hud(); }
+      remember(); await say(c === 'stop' ? F.stopped : F.done, 'Forgotten.'); return; } };
+  EXTRA.mem = memMenu; hud();
+  CO.pack = { TH, CAP, BAN, TOP, topicOf, clause, heard: (g, t) => heard(g, t), recall: (E, J, gap) => recall(E, J, gap), memMenu, tidy, loveOf, ptsOf };      // (for tests)
+})(); } catch (e) { console.warn('The companions pack did not load: ' + (e && e.message)); }
 
 // ---------- cozy ----------
 // The small living things of the room: dust turning in the lamplight, steam off the kettle and the cups, a draught that leans every flame at once,

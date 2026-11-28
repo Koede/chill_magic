@@ -31,13 +31,28 @@ Open `index.html` in a browser. It needs a connection the first time, for the 3D
 
 The line all of this keeps: romantic and flirtatious, never sexual or explicit. They are also written to care about your life outside the tower.
 
+## The companions pack
+
+`companions.js` holds the written content from `web/shared/companions` (`elenwe.json`, `juniper.json`, `memory.json`, `duo.json`), packed into one script so that the page still opens as a plain file. If the file is missing, the page carries on with the lines written in `index.html` and none of the following happens.
+
+- **More of what they say.** The pack's lines join the page's own for greetings by hour and by time away, the weather, the room, idle remarks, compliments, check-in questions, bed whispers, kisses, hugs, the bottle, Juniper's fortunes and Elenwë's stories. Lines marked for certain hearts are only said at those hearts.
+- **Names for you.** Each heart has its own pet names, and the line she says on reaching it comes from the pack.
+- **Hearts.** With the pack, hearts come from points: each girl gives at most eight a day, and hearts never fall. An older save keeps the hearts it had.
+- **The two of them talking.** An exchange between them, at most one every three to six minutes, never over a scene or a menu, never the same one twice in a visit, never with `?quiet`.
+- **More dares.** The pack's dares join spin the bottle. Dares that are a touch (a kiss on the cheek, brow or hand, holding hands, a head on your shoulder, a cuddle, a whisper, a small sway) use the moves the game already has; the rest are spoken. You can pass any dare.
+- **Remembering.** What you type is looked over for a few everyday topics (work, school, an exam, a friend, family, a pet, a trip, feeling unwell or low, a hobby, good news). One short note of your own words is kept, and the next time you come up, some hours later, the girl you told asks after it once: it went well, it was rough, or not yet. Notes expire on their own. They are kept in this browser only (`localStorage`, key `wrenhaven.tower`) and are never sent anywhere.
+- **Forgetting.** Under "Do something together" is "What you remember about me": hear what is kept, have it forgotten, have everything forgotten (hearts and name too), or ask them not to keep things. Typing "forget what I told you" to either of them opens the same choices.
+- **When it is serious.** If what you type sounds like real danger to yourself, she steps out of the story and asks you to reach a person you trust or a crisis line.
+
+To rebuild after the content changes: `node tools/build-companions.mjs ../shared/companions` from this folder. It needs nothing installed.
+
 ## Voices and free conversation
 
 On the published page the girls can answer anything you type, in character, and speak their lines aloud. Both come from the host page and ask your permission the first time. Anywhere else they use the lines written in `index.html` and a small babble sound.
 
 ## Changing it
 
-Everything is in `index.html`, in labelled sections: materials, the tower room, windows, the bed, candles, the two figures, photographs and models, sound, things your hands can do, company (speech, choices, hearts, walking, scenes, the bed), things to do together, spin the bottle, voices, input, movement, frame. Sizes are in metres. The room is laid out in plan coordinates and turned into the world by `W3`.
+Everything is in `index.html`, in labelled sections: materials, the tower room, windows, the bed, candles, the two figures, photographs and models, sound, things your hands can do, company (speech, choices, hearts, walking, scenes, the bed), things to do together, spin the bottle, voices, the companions pack, input, movement, frame. Sizes are in metres. The room is laid out in plan coordinates and turned into the world by `W3`.
 
 ## The figures
 
