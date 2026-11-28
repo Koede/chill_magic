@@ -25,7 +25,7 @@ Double-click `web/bedroom/index.html`. It needs an internet connection the first
 - **Light a candle in steps:** strike a match, touch it to the wick, watch it catch. All seven candles work. A match lasts about nine seconds.
 - **Light the fire** the same way. The rafters throw moving shadows once it is going.
 - **Sit in the window seat** and watch the rain run down the bay panes, the sea stacks and the lighthouse sweep.
-- **Get into bed.** Elenwë is there beside you, asleep. Look at her for a moment and she opens her eyes, then smiles. She is gone when you get up. This is the only place she appears, and she does not speak.
+- **Get into bed.** Elenwë is there beside you, asleep under the quilt and the silver fur she keeps borrowing. Look at her for a moment and she opens her eyes. They follow you. Hold her gaze and she smiles, blushes, and now and then glances down. She is gone when you get up. This is the only place she appears, and she does not speak.
 - **Read** the journal on the bedside table and the half-finished letter on the sill.
 - **Set the rocking chair going.** In a storm it rocks a little on its own.
 - **Change the weather and the hour.** Storms bring lightning, thunder a few seconds later, and wind.
