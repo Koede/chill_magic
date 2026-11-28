@@ -1,0 +1,22 @@
+{
+ "count": 1,
+ "models": [
+  {
+   "id": "kh_barramundi",
+   "name": "Barramundi fish (realistic)",
+   "file": "web/assets/bulk-creatures/kh_barramundi.glb",
+   "category": "animal",
+   "style": "REALISTIC",
+   "animated": false,
+   "animations": [],
+   "tris": 3864,
+   "size_m": null,
+   "bytes": 3770088,
+   "licence": "CC-BY-4.0 (file-level CC0-1.0 also listed; credited as CC-BY)",
+   "attribution_required": true,
+   "author": "Khronos glTF sample (see the model's LICENSE.md for the author credit)",
+   "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish",
+   "via": "Khronos glTF-Sample-Assets, BarramundiFish/LICENSE.md"
+  }
+ ]
+}

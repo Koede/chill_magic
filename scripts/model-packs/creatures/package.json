@@ -1,0 +1,13 @@
+{
+  "name": "bulk-creatures-build",
+  "private": true,
+  "type": "module",
+  "description": "Build tools for web/assets/bulk-creatures (no game code)",
+  "dependencies": {
+    "@gltf-transform/core": "^4.0.0",
+    "@gltf-transform/extensions": "^4.0.0",
+    "@gltf-transform/functions": "^4.0.0",
+    "meshoptimizer": "^0.22.0",
+    "sharp": "^0.33.0"
+  }
+}
