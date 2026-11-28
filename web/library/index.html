@@ -162,6 +162,8 @@ let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG.has('shot') }); }
 catch (e) { $('err').hidden = false; $('err').textContent = 'This browser could not start WebGL, which the library needs.'; return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// if the graphics card drops the page (low memory on a phone), say so and reload instead of freezing
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const n = document.getElementById('note'); if (n) { n.innerHTML = 'The candles gutter for a moment&hellip;'; n.classList.add('on'); } setTimeout(() => location.reload(), 1500); });
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -943,6 +945,13 @@ const SECRETS = {
 };
 const NSECRETS = Object.keys(SECRETS).length;
 let noteTimer = 0;
+// go to another page, but only if it is really there (a missing page would leave you on a browser error)
+function leaveTo(url, stuck, onStuck) {
+  const go = () => { location.href = url; };
+  const back = () => { $('fade').classList.remove('on'); S.busy = false; S.leaving = false; showNote(stuck, 4200); if (onStuck) onStuck(); };
+  if (!/^https?:$/.test(location.protocol)) { go(); return; }
+  fetch(url.split('?')[0], { method: 'GET', cache: 'no-store' }).then(r => r.ok ? go() : back()).catch(back);
+}
 function showNote(html, ms) { $('note').innerHTML = html; $('note').classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').classList.remove('on'), ms || 4400); }
 function found(id, line) { if (S.found.includes(id)) return; S.found.push(id); showNote(line + '<small>noted in your journal</small>', 5600); }
 function journalHTML() {
@@ -1076,7 +1085,7 @@ function rideFrame(dt) {
   const want = Math.atan2(-dx, -dz) + dir * .35; let dy = want - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 4);
   pitch = ease(pitch, dir > 0 ? .18 : -.3, 3, dt);
   if ((r.stepA === undefined) || Math.abs(a - r.stepA) > Math.PI / 12) { r.stepA = a; sfx.step(false); }
-  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => { location.href = (/\/library\/(index\.html)?$/.test(location.pathname) ? '../library-balcony/' : 'library-balcony/') + 'index.html?from=stair&back=' + encodeURIComponent(location.href.split('?')[0]); }, 900); }
+  if (r.a1 === A_TOP && k > .82 && !S.leaving) { S.leaving = true; $('fade').classList.add('on'); setTimeout(() => leaveTo((/\/library\/(index\.html)?$/.test(location.pathname) ? '../library-balcony/' : 'library-balcony/') + 'index.html?from=stair&back=' + encodeURIComponent(location.href.split('?')[0]), 'The trapdoor at the top is bolted tonight, so you come back down.', () => ride(r.s, A_TOP, A_MID)), 900); }
   if (k >= 1) {
     S.ride = null; S.mode = 'walk';
     if (r.a1 === A_MID) { S.level = 1; pos.set(r.s.x, F1, SG - .5); yaw = 0; pitch = -.05; }
@@ -1189,6 +1198,7 @@ const clock = new T.Clock();
 const tmpV = new T.Vector3(), tmpQ = new T.Quaternion(), FLAP_AXIS = new T.Vector3(-1, 0, -1).normalize();
 let lastClock = 0, nextOwl = 40;
 function frame() {
+  requestAnimationFrame(frame);   // first, so one bad frame can't stop the room
   const dt = Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1); S.t += dt; const t = S.t;
   if (S.mode === 'ride' && S.ride) rideFrame(dt); else move(dt);
   camera.position.set(pos.x, pos.y + (S.mode === 'sit' ? .55 : EYE) + (S.mode === 'walk' ? Math.sin(bob * 2) * .012 : 0), pos.z);
@@ -1249,7 +1259,6 @@ function frame() {
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
   audioFrame();
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
 // a reflection of the room itself, caught once from the middle of the floor, so brass, glass and oiled wood pick up the firelight
 function bakeEnvironment() { try {
@@ -1258,7 +1267,7 @@ function bakeEnvironment() { try {
   const env = pm.fromCubemap(cam.renderTarget.texture).texture; scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material.envMap = env; o.material.envMapIntensity = o.material.metalness > .5 ? 1.0 : .35; o.material.needsUpdate = true; } });
   pm.dispose(); } catch (e) {} }
 setTimeout(bakeEnvironment, 1800);
-window.__lib = { S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
+window.__things = things; window.__lib = { closePage, S, pos, cam: camera, set(x, y, z, yw, pt, lv) { pos.set(x, y, z); yaw = yw; pitch = pt; if (lv !== undefined) S.level = lv; }, begin, settle, ride, setRain, candles, nookLanterns, interact, findThing, strike };
 frame();
 })();
 </script>
