@@ -16,7 +16,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(src); const root = doc.getRoot();
 const DUMP = process.env.DUMP;
 // repaint every pixel the test marks with the skin colour around it: average the clean pixels on a coarse grid, spread that into the gaps, paint it back in
-async function paintOver(img, isMarked, y0, y1) {
+async function paintOver(img, isMarked, y0, y1, flat) {
       const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true }), w2 = info.width, h2 = info.height, mask = new Uint8Array(w2 * h2);
       for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) { const i = (y * w2 + x) * 4; if (isMarked(data, i) && y >= h2 * y0 && y < h2 * y1) mask[y * w2 + x] = 1; }
       const grow = new Uint8Array(mask), R = Math.round(w2 / 170);
@@ -33,6 +33,10 @@ async function paintOver(img, isMarked, y0, y1) {
         have.set(nh); col.set(nc); }
       const fill = await sharp(Buffer.from(col.map(v => Math.round(v))), { raw: { width: gw, height: gh, channels: 3 } }).resize(w2, h2, { kernel: 'cubic' }).raw().toBuffer();
       for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) if (grow[y * w2 + x]) { const i = (y * w2 + x) * 4, j = (y * w2 + x) * 3; for (let c = 0; c < 3; c++) data[i + c] = fill[j + c]; }
+  if (flat) {      // one even skin tone instead (for a texture whose clean parts are too scattered to spread from): the mean of the clean, unshaded pixels
+    const m = [0, 0, 0]; let n = 0; for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) if (!grow[y * w2 + x]) { const i = (y * w2 + x) * 4; if (data[i + 1] > data[i] * 0.84) { n++; for (let c = 0; c < 3; c++) m[c] += data[i + c]; } }
+    for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) if (grow[y * w2 + x]) { const i = (y * w2 + x) * 4; for (let c = 0; c < 3; c++) data[i + c] = m[c] / n; }
+  }
   return sharp(await sharp(data, { raw: info }).png().toBuffer());
 }
 const lum = (d, i) => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
@@ -54,8 +58,8 @@ if (VITA && !HEAD) {
   const topHem = chestY - 0.075, waist = hipY + 0.04, shortsEnd = legY - 0.2;
   const dom = v => { const a = ji.getElement(v, []), w = jw.getElement(v, []); let b = 0; for (let k = 1; k < 4; k++) if (w[k] > w[b]) b = k; return joints[a[b]].getName(); };
   const p3 = [0, 0, 0];
-  const isTop = v => { pos.getElement(v, p3); const d = dom(v); if (/UpperArm/.test(d)) return Math.abs(p3[0]) < shX + 0.12 && p3[1] > topHem; if (/Hand|Thumb|Index|Middle|Ring|Little|Head|Leg|Foot|Toe|LowerArm|Neck|Shoulder/.test(d)) return false; return p3[1] > topHem && p3[1] < neckY - 0.045; };
-  const isShorts = v => { pos.getElement(v, p3); const d = dom(v); if (/Foot|Toe|LowerLeg|Hand|Arm|Head|Neck|Chest/.test(d)) return false; return p3[1] < waist && p3[1] > shortsEnd; };
+  const isTop = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/UpperArm/.test(d)) return Math.abs(p3[0]) < shX + 0.12 - m && p3[1] > topHem + m; if (/Hand|Thumb|Index|Middle|Ring|Little|Head|Leg|Foot|Toe|LowerArm|Neck|Shoulder/.test(d)) return false; return p3[1] > topHem + m && p3[1] < neckY - 0.045 - m; };
+  const isShorts = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/Foot|Toe|LowerLeg|Hand|Arm|Head|Neck|Chest/.test(d)) return false; return p3[1] < waist - m && p3[1] > shortsEnd + m; };
   const buf = root.listBuffers()[0], A = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
   const part = (test, off, matName, rgb, extra) => {
     const keepV = new Map(), vp = [], vn = [], vj = [], vw = [], tri = [];
@@ -74,6 +78,10 @@ if (VITA && !HEAD) {
     for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) tri.push(b + f[0], b + f[1], b + f[2], b + f[0], b + f[2], b + f[3]); };
   part(isShorts, () => 0.016, 'Shorts_CLOTH', [0.55, 0.56, 0.38, 1], (vp, vn, vj, vw, tri) => { for (const side of ['L', 'R']) { const lp = P(side + '_UpperLeg'), sg = Math.sign(lp[0]) || 1;
     box(vp, vn, vj, vw, tri, lp[0] + sg * 0.082, lp[1] - 0.115, lp[2] + 0.005, 0.017, 0.055, 0.05, J(side + '_UpperLeg')); } });
+  // skin that is well under the clothes is removed, so a translucent Wynn does not show a second body through her top and shorts
+  const hid = v => isTop(v, 0.02) || isShorts(v, 0.02), keepI = [];
+  for (let t = 0; t < idx.length; t += 3) if (!(hid(idx[t]) && hid(idx[t + 1]) && hid(idx[t + 2]))) keepI.push(idx[t], idx[t + 1], idx[t + 2]);
+  body.setIndices(A('SCALAR', new Uint32Array(keepI)));
 }
 
 // keep only the expressions the page uses
@@ -119,7 +127,7 @@ for (const t of root.listTextures()) { const n = t.getName(); let img = sharp(Bu
       for (let c = 0; c < 3; c++) data[i + c] = ramp[k][c] + (ramp[k + 1][c] - ramp[k][c]) * f; }
     img = sharp(data, { raw: info });
   } else if (VITA && /Body_00$/.test(n)) {                 // the sample's painted-on bodysuit and stockings: back to plain skin, her new clothes are separate meshes
-    img = await paintOver(img, (d, i) => d[i + 2] > d[i] - 12 || lum(d, i) < 120, 0, 1);
+    img = await paintOver(img, (d, i) => d[i + 2] > d[i] - 12 || lum(d, i) < 120, 0, 1, true);
     if (t.getSize()[0] > 1024) img = img.resize(1024, 1024);
   } else if (HESK && /Hair(Back_00|_00_0\d)$/.test(n)) {  // coloured strand texture -> silver-grey, keeping its shading
     const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
