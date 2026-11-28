@@ -394,5 +394,81 @@
   "author": "Poly Haven artist (named on the source page)",
   "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
   "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "evil-lost-ark-chest",
+  "name": "Evil Lost Ark Chest",
+  "category": "chest",
+  "file": "furniture/chest/evil-lost-ark-chest.glb",
+  "size_m": [
+   0.995,
+   0.461,
+   0.654
+  ],
+  "tris": 9104,
+  "bytes": 2017528,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "see OpenGameArt page",
+  "source": "https://opengameart.org/content/evil-lost-ark-chest",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-3d-art",
+  "note": "FBX units unclear; scaled so the chest is about 1 m long, not verified against a reference"
+ },
+ {
+  "id": "medieval-chair-01",
+  "name": "Medieval Bench 01",
+  "category": "bench",
+  "file": "furniture/bench/medieval-chair-01.glb",
+  "size_m": [
+   0.491,
+   0.843,
+   1.281
+  ],
+  "tris": 1240,
+  "bytes": 3087424,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "see OpenGameArt page",
+  "source": "https://opengameart.org/content/medieval-chair-pbr",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-3d-art",
+  "note": "Carved-arch bench with no backrest, so not a chair; FBX units assumed cm; metallic TGA not used"
+ },
+ {
+  "id": "old-bookshelf",
+  "name": "Old Bookshelf With Books",
+  "category": "bookcase",
+  "file": "furniture/bookcase/old-bookshelf.glb",
+  "size_m": [
+   2.007,
+   1.999,
+   0.735
+  ],
+  "tris": 412,
+  "bytes": 1946740,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "see OpenGameArt page",
+  "source": "https://opengameart.org/content/old-bookshelf-with-books",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-3d-art",
+  "note": "OBJ units unclear; scaled to about 2 m tall, not verified against a reference"
+ },
+ {
+  "id": "wooden-stool",
+  "name": "Wooden Stool",
+  "category": "stool",
+  "file": "furniture/stool/wooden-stool.glb",
+  "size_m": [
+   0.35,
+   0.48,
+   0.35
+  ],
+  "tris": 84,
+  "bytes": 405892,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "see OpenGameArt page",
+  "source": "https://opengameart.org/content/wooden-stool",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-3d-art",
+  "note": "OBJ units assumed metres; no MTL, textures assigned by hand"
  }
 ]

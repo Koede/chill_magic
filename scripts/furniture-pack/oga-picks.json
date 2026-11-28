@@ -1,0 +1,38 @@
+[
+ {
+  "id": "evil-lost-ark-chest",
+  "cat": "chest",
+  "scale": 0.0033,
+  "slug": "evil-lost-ark-chest",
+  "name": "Evil Lost Ark Chest",
+  "author": "see OpenGameArt page",
+  "note": "FBX units unclear; scaled so the chest is about 1 m long, not verified against a reference"
+ },
+ {
+  "id": "medieval-chair-01",
+  "cat": "bench",
+  "scale": 0.01,
+  "slug": "medieval-chair-pbr",
+  "name": "Medieval Bench 01",
+  "author": "see OpenGameArt page",
+  "note": "Carved-arch bench with no backrest, so not a chair; FBX units assumed cm; metallic TGA not used"
+ },
+ {
+  "id": "old-bookshelf",
+  "cat": "bookcase",
+  "scale": 0.49,
+  "slug": "old-bookshelf-with-books",
+  "name": "Old Bookshelf With Books",
+  "author": "see OpenGameArt page",
+  "note": "OBJ units unclear; scaled to about 2 m tall, not verified against a reference"
+ },
+ {
+  "id": "wooden-stool",
+  "cat": "stool",
+  "scale": 1,
+  "slug": "wooden-stool",
+  "name": "Wooden Stool",
+  "author": "see OpenGameArt page",
+  "note": "OBJ units assumed metres; no MTL, textures assigned by hand"
+ }
+]
