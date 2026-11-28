@@ -1,0 +1,827 @@
+{
+  "_about": "Wrenhaven herbarium: 100 herbs, flowers, mushrooms, mosses and magical plants grown in the gardens, greenhouse and cellar. Real plants carry their Latin name and are described from common culinary and folk use only. Invented plants have latin set to null. Nothing here is medical advice.",
+  "_fields": {
+    "kind": "real (grounded in real botany and culinary use) or invented (magical, made up for Wrenhaven)",
+    "where_grown": "Wrenhaven locations, matching docs/design_bible.md room names",
+    "tea": "What the plant does in a cup, or null",
+    "potion": "What the plant does in the potion lab or a spell, or null",
+    "safety": "Only present where a real plant needs a warning"
+  },
+  "plants": [
+    {
+      "id": "P001", "name": "German chamomile", "latin": "Matricaria chamomilla", "kind": "real", "type": "flower",
+      "look": "Daisy-like heads: a yellow button centre with thin white petals that droop when the day is done.",
+      "where_grown": ["Kitchen garden", "Greenhouse"],
+      "tea": "Steep the flower heads for a soft, apple-scented cup, traditionally drunk to wind down before bed.",
+      "potion": "Base for sleep draughts and calming brews.",
+      "flavour": "Honey and green apple, with a faint warmth."
+    },
+    {
+      "id": "P002", "name": "Peppermint", "latin": "Mentha x piperita", "kind": "real", "type": "herb",
+      "look": "Dark green serrated leaves with purple-tinged stems and a sharp, sweet smell.",
+      "where_grown": ["Kitchen garden", "Pantry windowsill"],
+      "tea": "A cooling cup for after a heavy meal. Leave it to steep for five minutes.",
+      "potion": "Clears a foggy head in the morning draughts.",
+      "flavour": "Cool, clean and bright, like a window opened in winter."
+    },
+    {
+      "id": "P003", "name": "Spearmint", "latin": "Mentha spicata", "kind": "real", "type": "herb",
+      "look": "Long, soft, wrinkled leaves in a bright green, growing in a dense clump.",
+      "where_grown": ["Kitchen garden", "Tree Courtyard"],
+      "tea": "Gentler than peppermint. A good cup with a little honey.",
+      "potion": "Sweetens bitter brews without drowning them.",
+      "flavour": "Sweet, mild and a little grassy."
+    },
+    {
+      "id": "P004", "name": "Lemon balm", "latin": "Melissa officinalis", "kind": "real", "type": "herb",
+      "look": "Heart-shaped, crinkled leaves with a fine lemon scent when crushed.",
+      "where_grown": ["Kitchen garden", "Herb bed"],
+      "tea": "A cheerful cup on grey mornings, traditionally drunk to lift the mood.",
+      "potion": "Used in the Lantern Draught for a bright start.",
+      "flavour": "Lemon sherbet with a green edge."
+    },
+    {
+      "id": "P005", "name": "English lavender", "latin": "Lavandula angustifolia", "kind": "real", "type": "flower",
+      "look": "Silver-grey stems with spikes of small violet-blue flowers that dry well and keep their colour.",
+      "where_grown": ["Kitchen garden", "Bedroom windowsill", "Greenhouse"],
+      "tea": "A small pinch of buds for a floral, drowsy cup. Too much tastes of soap.",
+      "potion": "Lulls the Pillowslug and calms the Moonhare.",
+      "flavour": "Floral and earthy, with a honey edge when the buds are fresh."
+    },
+    {
+      "id": "P006", "name": "Rosemary", "latin": "Salvia rosmarinus", "kind": "real", "type": "herb",
+      "look": "Needle-thin, dark green leaves on a woody stem with tiny pale blue flowers.",
+      "where_grown": ["Kitchen garden", "Cloister planter"],
+      "tea": "A single sprig steeped in hot water. Traditionally thought to help memory.",
+      "potion": "Pinned to the study door for remembering things.",
+      "flavour": "Pine and lemon, with a warm woody finish."
+    },
+    {
+      "id": "P007", "name": "Common thyme", "latin": "Thymus vulgaris", "kind": "real", "type": "herb",
+      "look": "Tiny grey-green leaves on a low, woody mound with pale pink flowers in early summer.",
+      "where_grown": ["Herb bed", "Cloister planter"],
+      "tea": "A pinch in hot water, with a little lemon.",
+      "potion": "Used in the Hearth Tonic to keep the fire steady.",
+      "flavour": "Warm, herbal and a little peppery."
+    },
+    {
+      "id": "P008", "name": "Garden sage", "latin": "Salvia officinalis", "kind": "real", "type": "herb",
+      "look": "Soft, grey-green, velvet leaves that feel like felt, with purple-blue flowers on tall stems.",
+      "where_grown": ["Kitchen garden", "Herb bed"],
+      "tea": "A light, sparing steep. Sage is strong; a single leaf is plenty.",
+      "potion": "Burned as a cleansing smoke in the pipe room.",
+      "flavour": "Savoury and resinous, with a dry finish."
+    },
+    {
+      "id": "P009", "name": "Lemon verbena", "latin": "Aloysia citrodora", "kind": "real", "type": "herb",
+      "look": "Long, narrow, pale green leaves that smell of lemon when brushed.",
+      "where_grown": ["Greenhouse", "Pantry windowsill"],
+      "tea": "One fresh leaf in a cup of hot water. Strong lemon, very pretty.",
+      "potion": "Cleanses the taste of the pipe smoke.",
+      "flavour": "Bright, sharp lemon with a soft perfume."
+    },
+    {
+      "id": "P010", "name": "Damask rose", "latin": "Rosa damascena", "kind": "real", "type": "flower",
+      "look": "Pale pink, fragrant, layered petals on a thorny shrub.",
+      "where_grown": ["Tree Courtyard", "Garden wall", "Greenhouse"],
+      "tea": "A pinch of dried petals in a clear cup of tea. Sweet, not too strong.",
+      "potion": "Used in the Heartwarming Oil, rubbed on the wrists.",
+      "flavour": "Sweet, perfumed and delicate."
+    },
+    {
+      "id": "P011", "name": "Roselle hibiscus", "latin": "Hibiscus sabdariffa", "kind": "real", "type": "flower",
+      "look": "Red, fleshy calyces that stay on the plant after the flower falls.",
+      "where_grown": ["Greenhouse", "Kitchen garden"],
+      "tea": "Steep the dried calyces for a deep ruby tea. Tart, cool, and beautiful.",
+      "potion": "Turns a clear potion the colour of a sunset.",
+      "flavour": "Tart cranberry and hibiscus, with a clean finish."
+    },
+    {
+      "id": "P012", "name": "Elderflower", "latin": "Sambucus nigra", "kind": "real", "type": "flower",
+      "look": "Flat, creamy-white umbels of tiny blossoms with a sweet, muscat scent.",
+      "where_grown": ["Garden wall", "Forest edge"],
+      "tea": "Infused in hot water for a light, perfumed cup. Good with a little honey.",
+      "potion": "The base of the Spring Cordial.",
+      "flavour": "Muscat grapes and summer evenings."
+    },
+    {
+      "id": "P013", "name": "Lime blossom", "latin": "Tilia cordata", "kind": "real", "type": "flower",
+      "look": "Pale yellow-green flowers hanging in small clusters beneath a leafy bract.",
+      "where_grown": ["Tree Courtyard", "Entrance"],
+      "tea": "Linden tea, steeped and sweetened. A soft, honeyed cup to end the day.",
+      "potion": "Used for the Dusk Draught.",
+      "flavour": "Honey and soft green sweetness."
+    },
+    {
+      "id": "P014", "name": "Nasturtium", "latin": "Tropaeolum majus", "kind": "real", "type": "flower",
+      "look": "Round, bright orange and yellow flowers on trailing stems, with round leaves like coins.",
+      "where_grown": ["Kitchen garden", "Fountain Courtyard"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Peppery, like watercress, in a salad. The cook scatters them on bread."
+    },
+    {
+      "id": "P015", "name": "Pot marigold", "latin": "Calendula officinalis", "kind": "real", "type": "flower",
+      "look": "Bright orange daisy-like flowers that open with the sun and close at dusk.",
+      "where_grown": ["Kitchen garden", "Greenhouse border"],
+      "tea": "Petals steeped for a golden cup. Slightly bitter, very cheering.",
+      "potion": "Used in the Sunrise Salve for tired hands.",
+      "flavour": "Mild, golden and faintly bitter, like a sunny afternoon."
+    },
+    {
+      "id": "P016", "name": "Borage", "latin": "Borago officinalis", "kind": "real", "type": "flower",
+      "look": "Hairy, grey-green leaves and star-shaped sky-blue flowers that nod on the stem.",
+      "where_grown": ["Kitchen garden"],
+      "tea": "Fresh flowers in a summer jug of water, or a few star petals in a cup.",
+      "potion": "Used in the Courage Cordial.",
+      "flavour": "Fresh cucumber, with a little sweetness."
+    },
+    {
+      "id": "P017", "name": "Sweet violet", "latin": "Viola odorata", "kind": "real", "type": "flower",
+      "look": "Small, dark violet flowers with a heart-shaped leaf, hiding close to the ground.",
+      "where_grown": ["Kitchen garden", "Cloister planter", "Forest edge"],
+      "tea": "Violet flowers steeped for a pale purple cup. Sweet and very pretty.",
+      "potion": "Used to sweeten the Lantern Syrup.",
+      "flavour": "Sweet perfume with a green finish."
+    },
+    {
+      "id": "P018", "name": "Cornflower", "latin": "Centaurea cyanus", "kind": "real", "type": "flower",
+      "look": "Blue, fringed, tufted heads on slim, grey-green stems.",
+      "where_grown": ["Meadow edge", "Garden wall"],
+      "tea": "Petals in hot water make a pale blue cup that turns lilac with lemon.",
+      "potion": "Used in the Clear-Sighted Tonic.",
+      "flavour": "Mild, grassy and clean."
+    },
+    {
+      "id": "P019", "name": "Sweet fennel", "latin": "Foeniculum vulgare", "kind": "real", "type": "herb",
+      "look": "Feathery, thread-like leaves and yellow umbels that stand tall in late summer.",
+      "where_grown": ["Kitchen garden", "Herb bed"],
+      "tea": "Crushed seeds steeped for a few minutes. Good after a rich meal.",
+      "potion": "Used in the Sleep-Easy Draught.",
+      "flavour": "Anise and liquorice, warm and round."
+    },
+    {
+      "id": "P020", "name": "Anise hyssop", "latin": "Agastache foeniculum", "kind": "real", "type": "herb",
+      "look": "Tall spires of lavender-blue flowers over toothed, mint-scented leaves.",
+      "where_grown": ["Kitchen garden", "Herb bed"],
+      "tea": "A clear, light tea with a liquorice finish.",
+      "potion": null,
+      "flavour": "Anise and mint, with a gentle sweetness."
+    },
+    {
+      "id": "P021", "name": "Bee balm", "latin": "Monarda didyma", "kind": "real", "type": "flower",
+      "look": "Shaggy red flower heads like tiny fireworks, loved by bees.",
+      "where_grown": ["Tree Courtyard", "Greenhouse border"],
+      "tea": "Leaves and petals steeped for a citrus-y, bergamot-like cup.",
+      "potion": "Used in the Hum-bee Tonic.",
+      "flavour": "Bergamot and orange peel."
+    },
+    {
+      "id": "P022", "name": "Lemongrass", "latin": "Cymbopogon citratus", "kind": "real", "type": "herb",
+      "look": "Tall, blade-like grass with pale green stems and a sharp lemon scent.",
+      "where_grown": ["Greenhouse", "Pantry windowsill"],
+      "tea": "A bruised stalk steeped in hot water. Light and very clean.",
+      "potion": "Used in the Brightwater Draught.",
+      "flavour": "Lemon and fresh grass."
+    },
+    {
+      "id": "P023", "name": "Ginger", "latin": "Zingiber officinale", "kind": "real", "type": "root",
+      "look": "Knobbly, pale rhizomes with a golden flesh and a fierce, warm smell.",
+      "where_grown": ["Greenhouse", "Kitchen"],
+      "tea": "Thin slices steeped with honey and lemon for a warming cup on cold days.",
+      "potion": "Used in the Hearth Tonic.",
+      "flavour": "Warm, spicy and sharp."
+    },
+    {
+      "id": "P024", "name": "Cardamom", "latin": "Elettaria cardamomum", "kind": "real", "type": "seed",
+      "look": "Small green pods that split to show black seeds with a sweet resin smell.",
+      "where_grown": ["Greenhouse", "Pantry"],
+      "tea": "Crushed pods in milky chai, sweetened with honey.",
+      "potion": "Used in the Dawn Draught.",
+      "flavour": "Sweet, warm, lemony spice."
+    },
+    {
+      "id": "P025", "name": "Cinnamon", "latin": "Cinnamomum verum", "kind": "real", "type": "bark",
+      "look": "Thin, curled sticks of brown bark that smell of warm sugar.",
+      "where_grown": ["Pantry"],
+      "tea": "A single stick steeped in hot milk on a rainy night.",
+      "potion": "Used in the Hearth Tonic and the Fire-Calling Brew.",
+      "flavour": "Sweet, warm, woody."
+    },
+    {
+      "id": "P026", "name": "Holy basil", "latin": "Ocimum tenuiflorum", "kind": "real", "type": "herb",
+      "look": "Soft, fuzzy green leaves on purple stems, with a clove-like scent.",
+      "where_grown": ["Greenhouse", "Kitchen garden"],
+      "tea": "Fresh or dried leaves, steeped for a clove-warm cup.",
+      "potion": "Used for the Steadfast Tonic.",
+      "flavour": "Clove and mint with a soft, earthy edge."
+    },
+    {
+      "id": "P027", "name": "Rooibos", "latin": "Aspalathus linearis", "kind": "real", "type": "herb",
+      "look": "Thin, needle-like leaves on a low bush, which turn dark red when dried.",
+      "where_grown": ["Greenhouse", "Pantry"],
+      "tea": "Steep the dried leaves for a red, honeyed tea that needs no milk.",
+      "potion": null,
+      "flavour": "Honeyed, nutty and gently sweet."
+    },
+    {
+      "id": "P028", "name": "Stinging nettle", "latin": "Urtica dioica", "kind": "real", "type": "herb",
+      "look": "Serrated, heart-shaped leaves with tiny hairs that sting. Dried, they are harmless.",
+      "where_grown": ["Kitchen garden wall", "Cellar steps"],
+      "tea": "Dried leaves only. Steep gently for a green, earthy cup.",
+      "potion": "Used in the Iron Tonic.",
+      "flavour": "Green, grassy and mineral. Like spinach that has been to the sea."
+    },
+    {
+      "id": "P029", "name": "Red clover", "latin": "Trifolium pratense", "kind": "real", "type": "flower",
+      "look": "Round, rosy-purple flower heads with three-part leaves in the meadow.",
+      "where_grown": ["Meadow edge", "Garden"],
+      "tea": "Dried blossoms in hot water. Sweet, grassy, like new hay.",
+      "potion": null,
+      "flavour": "Sweet hay and clover honey."
+    },
+    {
+      "id": "P030", "name": "Dandelion root", "latin": "Taraxacum officinale", "kind": "real", "type": "root",
+      "look": "Long, brown taproots and bright yellow flowers that turn to white clocks.",
+      "where_grown": ["Garden lawn", "Kitchen garden"],
+      "tea": "Roasted root steeped like coffee. Earthy and dark, a good morning substitute.",
+      "potion": null,
+      "flavour": "Roasted, earthy, a little like cocoa."
+    },
+    {
+      "id": "P031", "name": "Yarrow", "latin": "Achillea millefolium", "kind": "real", "type": "herb",
+      "look": "Feathery leaves and flat white clusters of tiny flowers on a tall stem.",
+      "where_grown": ["Meadow edge", "Herb bed"],
+      "tea": "A small sprig for a bitter, grounding cup. Take a sip, not a mouthful.",
+      "potion": "Used in the Steady Salve.",
+      "flavour": "Bitter, herbal, grassy."
+    },
+    {
+      "id": "P032", "name": "Fly agaric", "latin": "Amanita muscaria", "kind": "real", "type": "mushroom",
+      "look": "Bright red cap flecked with white, on a white stem with a ring. A toadstool from a picture book.",
+      "where_grown": ["Forest edge", "Under the birches"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Decorative only. Looks lovely in the forest.",
+      "safety": "Toxic. Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P033", "name": "Chanterelle", "latin": "Cantharellus cibarius", "kind": "real", "type": "mushroom",
+      "look": "Golden, trumpet-shaped caps with wavy edges and a smell of apricots.",
+      "where_grown": ["Forest edge", "Under the beeches"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Sweet apricot scent in the forest, when the rain has just stopped.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P034", "name": "Shaggy ink cap", "latin": "Coprinus comatus", "kind": "real", "type": "mushroom",
+      "look": "Tall, shaggy white cap that melts into black ink as it ages.",
+      "where_grown": ["Garden lawn", "Forest edge"],
+      "tea": null,
+      "potion": "Its ink is used by the Quillwren's dye, not for drinking.",
+      "flavour": "Melts into ink overnight. Keep it away from the good parchment.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P035", "name": "Oyster mushroom", "latin": "Pleurotus ostreatus", "kind": "real", "type": "mushroom",
+      "look": "Fan-shaped, pale grey-brown caps growing in shelves on dead wood.",
+      "where_grown": ["Cellar logs", "Cloister wood"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Grows on logs in the cellar. Cook uses cultivated ones only.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P036", "name": "Honey fungus", "latin": "Armillaria mellea", "kind": "real", "type": "mushroom",
+      "look": "Clusters of honey-coloured caps at the base of old trees, with a faint glow.",
+      "where_grown": ["Tree Courtyard roots", "Forest edge"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Faint glow in the dark for the Moss Sprite to play with.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P037", "name": "Foxfire", "latin": "Omphalotus nidiformis", "kind": "real", "type": "mushroom",
+      "look": "Orange fan caps on tree stumps that glow a soft green in the dark.",
+      "where_grown": ["Cellar", "Forest edge"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Glows like a low lantern at night.",
+      "safety": "Toxic. Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P038", "name": "Turkey tail", "latin": "Trametes versicolor", "kind": "real", "type": "mushroom",
+      "look": "Thin, fan-shaped bracket fungus with striped bands of brown, cream and blue.",
+      "where_grown": ["Fallen logs", "Cloister wood"],
+      "tea": null,
+      "potion": "Pressed into the herbarium as a bookmark.",
+      "flavour": "Looks like a little painted fan. Lovely in the book press.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P039", "name": "Jelly ear", "latin": "Auricularia auricula-judae", "kind": "real", "type": "mushroom",
+      "look": "Wobbly, ear-shaped, reddish-brown fungus on dead elder wood.",
+      "where_grown": ["Elder by the garden gate"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Wobbles when you touch it. Children in the garden love it.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P040", "name": "Giant puffball", "latin": "Calvatia gigantea", "kind": "real", "type": "mushroom",
+      "look": "A huge white ball on the grass. Puff it and it gives out a cloud of brown dust.",
+      "where_grown": ["Meadow edge", "Garden lawn"],
+      "tea": null,
+      "potion": "Its spores are used to make a dust-cloud spell for the cellar.",
+      "flavour": "Puffs a cloud of dust when a sleeve brushes it.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P041", "name": "Earthstar", "latin": "Geastrum triplex", "kind": "real", "type": "mushroom",
+      "look": "A ball on a star-shaped base of split rays, like a flower opening in the dirt.",
+      "where_grown": ["Forest edge", "Garden"],
+      "tea": null,
+      "potion": null,
+      "flavour": "A tiny star on the ground. Makes a good ornament.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P042", "name": "Witch's butter", "latin": "Exidia glandulosa", "kind": "real", "type": "mushroom",
+      "look": "Black, glossy, jelly-like blobs on dead branches.",
+      "where_grown": ["Cellar", "Greenhouse frame"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Looks like spilled ink that set into a wobble.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P043", "name": "Birch polypore", "latin": "Fomitopsis betulina", "kind": "real", "type": "mushroom",
+      "look": "A hard, white-grey bracket on birch trunks, with a smooth, leathery underside.",
+      "where_grown": ["Birch by the headland path"],
+      "tea": null,
+      "potion": "Pressed and glued to the Lantern Nook door as a plaque.",
+      "flavour": "A hard shelf that lasts for years.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P044", "name": "Amethyst deceiver", "latin": "Laccaria amethystina", "kind": "real", "type": "mushroom",
+      "look": "Small, violet, slim-stemmed mushrooms that fade to grey in sunlight.",
+      "where_grown": ["Forest edge", "Under the beeches"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Purple as a plum, then grey as a dove. Lovely to paint.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P045", "name": "Hen of the woods", "latin": "Grifola frondosa", "kind": "real", "type": "mushroom",
+      "look": "A big, frilled grey-brown cluster at the base of an oak, like a frilled cabbage.",
+      "where_grown": ["Oak in the Tree Courtyard"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Rich, woody and ruffled. A good thing to sit beside in autumn.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P046", "name": "Scarlet elf cup", "latin": "Sarcoscypha coccinea", "kind": "real", "type": "mushroom",
+      "look": "Bright scarlet cups on dead twigs in early spring, like tiny red bowls.",
+      "where_grown": ["Forest edge", "Garden hedge"],
+      "tea": null,
+      "potion": "Used as a rain-sign in the Rain Room.",
+      "flavour": "Red bowls on wet sticks in the first thaw.",
+      "safety": "Never eat or sample a wild mushroom. In-game decoration only."
+    },
+    {
+      "id": "P047", "name": "Moonbell", "latin": null, "kind": "invented", "type": "flower",
+      "look": "Pale silver bells that chime softly when the wind passes, opening only after dark.",
+      "where_grown": ["Tree Courtyard", "Observatory garden"],
+      "tea": "Three petals steeped under a clear sky. The tea tastes of cold silver and sleep.",
+      "potion": "Used in the Dreamwell Draught to help a sleeper drift into a memory.",
+      "flavour": "Cool, silver, a faint chime on the tongue."
+    },
+    {
+      "id": "P048", "name": "Candlewick moss", "latin": null, "kind": "invented", "type": "moss",
+      "look": "A soft orange moss whose tips glow like a candle's wick when you breathe on them.",
+      "where_grown": ["Cellar steps", "Archive floor"],
+      "tea": null,
+      "potion": "Lights the Fire-Calling Brew without a match.",
+      "flavour": "Warm and slightly smoky, but never burns."
+    },
+    {
+      "id": "P049", "name": "Starmint", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Mint leaves with tiny white star-shaped flecks on each one, faintly luminous at dusk.",
+      "where_grown": ["Observatory garden", "Greenhouse"],
+      "tea": "A pinch gives a cup that tastes of clear nights and cool air.",
+      "potion": "Strengthens the Stargazer's Draught.",
+      "flavour": "Cool mint with a little sparkle."
+    },
+    {
+      "id": "P050", "name": "Hushwort", "latin": null, "kind": "invented", "type": "herb",
+      "look": "A grey, feathery herb that folds its leaves inward at any loud noise.",
+      "where_grown": ["Library", "Archive", "Study"],
+      "tea": "Makes the cup silent. You'll notice the room go quieter as you drink it.",
+      "potion": "Used to soften the sound of a spell or a door.",
+      "flavour": "Nothing at all, which is the point."
+    },
+    {
+      "id": "P051", "name": "Rainleaf", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Broad, glossy leaves that catch and hold water in tiny beads.",
+      "where_grown": ["Tree Courtyard", "Rain Room"],
+      "tea": "Steep in rainwater for a green, cool tea that tastes of the morning after a storm.",
+      "potion": "The core of the Rain-call spell.",
+      "flavour": "Fresh, wet green and a little bit silver."
+    },
+    {
+      "id": "P052", "name": "Ember sorrel", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Sharp, arrow-shaped leaves with a red glow along the veins, like coals.",
+      "where_grown": ["Kitchen garden", "Hearth"],
+      "tea": "Warms the hands and the cup alike. Best with honey.",
+      "potion": "Used in the Hearth Tonic.",
+      "flavour": "Tart and warm, a little like a bite of fire."
+    },
+    {
+      "id": "P053", "name": "Glassfern", "latin": null, "kind": "invented", "type": "fern",
+      "look": "Clear, crystalline fronds that catch the light and throw rainbows on the floor.",
+      "where_grown": ["Glass Tower", "Greenhouse"],
+      "tea": null,
+      "potion": "Ground into the Lens Draught for seeing far.",
+      "flavour": "Mineral and faintly sweet. Keep it out of the tea."
+    },
+    {
+      "id": "P054", "name": "Sea-glass orchid", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A pale green orchid with petals as smooth as sea glass, which change colour with the tide.",
+      "where_grown": ["Glass Tower", "Balcony"],
+      "tea": "Only a single petal, and only at high tide. Tastes of salt and sun.",
+      "potion": "Used in the Tidewater Elixir.",
+      "flavour": "Salt, sun and cool glass."
+    },
+    {
+      "id": "P055", "name": "Lullabloom", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A soft, round, pale pink flower that hums a lullaby while it sleeps.",
+      "where_grown": ["Your bedroom windowsill", "Greenhouse"],
+      "tea": "Steep for one minute only. It sends you off to a warm, easy sleep.",
+      "potion": "Used in every sleep draught the cook makes.",
+      "flavour": "Warm milk and honey."
+    },
+    {
+      "id": "P056", "name": "Fogsage", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Silver-grey sage that is always damp, and wears a faint halo of mist.",
+      "where_grown": ["Headland path", "Herb bed"],
+      "tea": "A cup that clears the fog from the mind. Quite bracing.",
+      "potion": "Used in the Clear-Sighted Tonic.",
+      "flavour": "Damp earth and cool sea air."
+    },
+    {
+      "id": "P057", "name": "Hearthroot", "latin": null, "kind": "invented", "type": "root",
+      "look": "A round, reddish root that stays warm long after it's dug up.",
+      "where_grown": ["Kitchen hearth", "Cellar"],
+      "tea": "Simmered slowly with apple. Warms you from the chest outward.",
+      "potion": "Used in the Hearth Tonic and the warming stone.",
+      "flavour": "Toasty, sweet and earthy, like a roasted chestnut."
+    },
+    {
+      "id": "P058", "name": "Owlseed", "latin": null, "kind": "invented", "type": "seed",
+      "look": "Round grey seeds with two dark spots, which look back at you.",
+      "where_grown": ["Library windowsill", "Tower top"],
+      "tea": null,
+      "potion": "Used in the Wisdom Brew, for a single night's reading.",
+      "flavour": "Nutty and wise. Bartleby won't share."
+    },
+    {
+      "id": "P059", "name": "Kettle thyme", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Thyme-like sprigs that sing softly when the kettle is about to boil.",
+      "where_grown": ["Kitchen", "Pantry windowsill"],
+      "tea": "A sprig in the pot, right before the water boils. The kettle's song flavours the tea.",
+      "potion": null,
+      "flavour": "Herb and steam, with a little kettle whistle at the end."
+    },
+    {
+      "id": "P060", "name": "Inkvine", "latin": null, "kind": "invented", "type": "vine",
+      "look": "A dark, ivy-like vine whose leaves drip a faint blue ink.",
+      "where_grown": ["Study wall", "Library outside"],
+      "tea": null,
+      "potion": "Used in the Scribe's Blessing, for good handwriting.",
+      "flavour": "Blue ink and dry leaves."
+    },
+    {
+      "id": "P061", "name": "Dreamclover", "latin": null, "kind": "invented", "type": "flower",
+      "look": "Three-leafed clover with lilac flower heads that drift like dandelion clocks.",
+      "where_grown": ["Meadow edge", "Your bedroom quilt box"],
+      "tea": "Leaves steeped with honey for a dreamy cup. Some people see colours after.",
+      "potion": "Used in the Sweetheart Charm, to be slipped under a pillow.",
+      "flavour": "Honey and clover, with a little lilac perfume."
+    },
+    {
+      "id": "P062", "name": "Quiltmoss", "latin": null, "kind": "invented", "type": "moss",
+      "look": "Patchwork moss in soft, mismatched greens and blues, woven in squares.",
+      "where_grown": ["Your bedroom roof", "Attic Loft"],
+      "tea": null,
+      "potion": null,
+      "flavour": "Soft and warm underfoot. A good place for a nap."
+    },
+    {
+      "id": "P063", "name": "Velvetcap", "latin": null, "kind": "invented", "type": "mushroom",
+      "look": "A small, deep-red mushroom with a cap as soft as velvet.",
+      "where_grown": ["Cellar", "Forest edge"],
+      "tea": null,
+      "potion": "A dye for the Pocketdragon's blanket.",
+      "flavour": "Soft, rich and warm to the touch."
+    },
+    {
+      "id": "P064", "name": "Warmclove", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Dark, round cloves on a grey stem, with a warmth felt in the hand.",
+      "where_grown": ["Pantry", "Kitchen garden"],
+      "tea": "A single clove in a milky cup. Warm to the bottom of the cup.",
+      "potion": "Used in the Dawn Draught.",
+      "flavour": "Clove, nutmeg and sweet smoke."
+    },
+    {
+      "id": "P065", "name": "Sunbell", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A golden, bell-shaped flower that faces the sun even on cloudy days.",
+      "where_grown": ["Garden wall", "Tree Courtyard"],
+      "tea": "Petals steeped for a sunny cup, even on a grey day.",
+      "potion": "Used in the Sunrise Salve.",
+      "flavour": "Buttery sunshine and honey."
+    },
+    {
+      "id": "P066", "name": "Mapleaf dew", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Maple-like leaves that hold drops of dew that are always the colour of the season.",
+      "where_grown": ["Forest edge", "Garden"],
+      "tea": "Steep in morning dew for a cup that tastes like the day's first light.",
+      "potion": "Used in the Seasons Charm.",
+      "flavour": "Sweet, crisp and a little like apple cider."
+    },
+    {
+      "id": "P067", "name": "Teaspire", "latin": null, "kind": "invented", "type": "herb",
+      "look": "A tall green spire with tiny cups along its length, each one filled with a drop of tea.",
+      "where_grown": ["Tea table", "Greenhouse"],
+      "tea": "Pick a single cup from the spire. It is always the right temperature.",
+      "potion": null,
+      "flavour": "Black tea and a little honey, always just right."
+    },
+    {
+      "id": "P068", "name": "Tallow lily", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A waxy white lily whose petals soften and glow when the candle is lit nearby.",
+      "where_grown": ["Dining Hall", "Chapel"],
+      "tea": null,
+      "potion": "Used as the base of the Candle-Glow salve.",
+      "flavour": "Waxy and faintly sweet. Not for eating."
+    },
+    {
+      "id": "P069", "name": "Pagewort", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Thin, papery leaves that rustle like turning pages, with tiny print on each.",
+      "where_grown": ["Library", "Archive"],
+      "tea": "Steeped for a quiet study. The leaves whisper a little while you read.",
+      "potion": "Used in the Reading Charm.",
+      "flavour": "Dry, papery and quietly sweet."
+    },
+    {
+      "id": "P070", "name": "Sugarfern", "latin": null, "kind": "invented", "type": "fern",
+      "look": "A pale fern with sugar-crystal fronds that sparkle in the light.",
+      "where_grown": ["Pantry", "Greenhouse"],
+      "tea": "A frond in the tea, for a sweet cup without the sugar bowl.",
+      "potion": null,
+      "flavour": "Sugar with a faint green leafiness."
+    },
+    {
+      "id": "P071", "name": "Honeyglass", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A small amber flower with a clear petal, like a drop of honey caught in glass.",
+      "where_grown": ["Greenhouse", "Pantry"],
+      "tea": "Petals stirred into a cup of tea make it glow gold.",
+      "potion": "Used in the Sweetheart Charm.",
+      "flavour": "Pure honey with a clear finish."
+    },
+    {
+      "id": "P072", "name": "Lanternfruit", "latin": null, "kind": "invented", "type": "berry",
+      "look": "Round, paper-thin berries that glow from within when ripe.",
+      "where_grown": ["Garden wall", "Forest edge"],
+      "tea": null,
+      "potion": "Crushed into the Lantern Draught for a long night's walk.",
+      "flavour": "Sweet, sharp and like a berry that has been left out in the sun."
+    },
+    {
+      "id": "P073", "name": "Snowbloom", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A white, six-petalled flower that appears only in the first snow.",
+      "where_grown": ["Tree Courtyard", "Headland garden"],
+      "tea": "Steep for a cup that tastes like the first cold morning.",
+      "potion": "Used in the Winter Salve.",
+      "flavour": "Crisp, cold and clean."
+    },
+    {
+      "id": "P074", "name": "Cloudlichen", "latin": null, "kind": "invented", "type": "lichen",
+      "look": "A grey-white lichen that looks like a cloud caught on the stone.",
+      "where_grown": ["Tower walls", "Headland rocks"],
+      "tea": null,
+      "potion": "Used for the Fog-Walk spell.",
+      "flavour": "Soft and damp. Feels like a cloud when touched."
+    },
+    {
+      "id": "P075", "name": "Gilt ivy", "latin": null, "kind": "invented", "type": "vine",
+      "look": "A glossy, gold-edged ivy that climbs the cloister walls.",
+      "where_grown": ["Cloister", "Dining Hall wall"],
+      "tea": null,
+      "potion": "Used for the Blessing of the Hall.",
+      "flavour": "Woody and faintly metallic. Decorative."
+    },
+    {
+      "id": "P076", "name": "Bellbriar", "latin": null, "kind": "invented", "type": "shrub",
+      "look": "A thorny shrub with bell-shaped flowers that chime when the wind blows.",
+      "where_grown": ["Garden gate", "Headland path"],
+      "tea": null,
+      "potion": "Used in the Wind-Calling charm.",
+      "flavour": "Thorny, sweet, and very loud when the wind comes."
+    },
+    {
+      "id": "P077", "name": "Whisperwheat", "latin": null, "kind": "invented", "type": "grass",
+      "look": "Tall, pale grass heads that whisper when a secret is shared nearby.",
+      "where_grown": ["Meadow edge", "Forest edge"],
+      "tea": "A stem in the cup for a cup that keeps secrets. Useful for teasing.",
+      "potion": null,
+      "flavour": "Mild, grassy and a little bit secret."
+    },
+    {
+      "id": "P078", "name": "Moonpetal", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A white flower whose petals turn to silver under the moon.",
+      "where_grown": ["Observatory garden", "Tree Courtyard"],
+      "tea": "Steep only under moonlight. Tastes of cool air and a clear sky.",
+      "potion": "Used in the Stargazer's Draught.",
+      "flavour": "Cool, silver and clean."
+    },
+    {
+      "id": "P079", "name": "Dawnthistle", "latin": null, "kind": "invented", "type": "herb",
+      "look": "A thistle with pink-gold tips that open with the first light.",
+      "where_grown": ["Headland path", "Meadow"],
+      "tea": "A pink-tipped cup to start a good morning.",
+      "potion": "Used in the Dawn Draught.",
+      "flavour": "Bright, cool and a little bitter."
+    },
+    {
+      "id": "P080", "name": "Silverbell", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A small silver bell-flower that rings softly when a friend comes near.",
+      "where_grown": ["Garden", "Greenhouse border"],
+      "tea": null,
+      "potion": "Used in the Friendship Charm.",
+      "flavour": "Light metal and clear water."
+    },
+    {
+      "id": "P081", "name": "Lamplily", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A pale lily with a small flame at its heart that never gutters.",
+      "where_grown": ["Entrance", "Fountain Courtyard"],
+      "tea": null,
+      "potion": "Used in the Entrance Lantern.",
+      "flavour": "Decorative only. Smells of warm oil and dust."
+    },
+    {
+      "id": "P082", "name": "Rainwort", "latin": null, "kind": "invented", "type": "herb",
+      "look": "A broad green herb with leaves that drip rain-cold water when the air is damp.",
+      "where_grown": ["Rain Room", "Greenhouse"],
+      "tea": "Steep in water from the Rain Room's gutter. The tea is cool and clean.",
+      "potion": "Used in the Rain-call spell alongside Rainleaf.",
+      "flavour": "Cold and clean, like the first drop of rain."
+    },
+    {
+      "id": "P083", "name": "Thimbleflower", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A small, pink flower shaped like a thimble, with a fine seam of gold.",
+      "where_grown": ["Sewing room", "Kitchen garden"],
+      "tea": null,
+      "potion": "Used in the Mending Charm, to stitch small tears in cloth.",
+      "flavour": "Sweet and dusty. Smells of a sewing basket."
+    },
+    {
+      "id": "P084", "name": "Starfern", "latin": null, "kind": "invented", "type": "fern",
+      "look": "A fern with tiny white dots on each frond that show the night sky.",
+      "where_grown": ["Greenhouse", "Observatory"],
+      "tea": null,
+      "potion": "Used to make the ceiling stars brighter.",
+      "flavour": "Crisp, cold and faintly sweet."
+    },
+    {
+      "id": "P085", "name": "Driftrose", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A pale rose that drifts in the air rather than growing on a stem.",
+      "where_grown": ["Headland", "Balcony"],
+      "tea": "A petal in the cup gives a dreamy, drifting feeling for a little while.",
+      "potion": "Used in the Drift Charm.",
+      "flavour": "Light rose with a sea breeze."
+    },
+    {
+      "id": "P086", "name": "Hushbell", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A small, grey-blue bell that makes no sound at all.",
+      "where_grown": ["Library", "Cloister"],
+      "tea": null,
+      "potion": "Used to keep a spell quiet.",
+      "flavour": "Quiet, clean and very faint."
+    },
+    {
+      "id": "P087", "name": "Ivory honeysuckle", "latin": null, "kind": "invented", "type": "vine",
+      "look": "A creamy honeysuckle that climbs the garden arbour and scents the evening.",
+      "where_grown": ["Garden arbour", "Tree Courtyard"],
+      "tea": "A few flowers steeped for a sweet, evening cup.",
+      "potion": "Used in the Sweetheart Charm.",
+      "flavour": "Sweet honey and creamy vanilla."
+    },
+    {
+      "id": "P088", "name": "Brass thyme", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Tiny gold-tinged thyme leaves that shine like brass when the sun is out.",
+      "where_grown": ["Herb bed", "Workshop"],
+      "tea": "A pinch in the cup gives a clear, bright, sharp flavour.",
+      "potion": "Used in the Steadfast Tonic.",
+      "flavour": "Thyme with a metallic edge."
+    },
+    {
+      "id": "P089", "name": "Velvet yarrow", "latin": null, "kind": "invented", "type": "herb",
+      "look": "Soft, grey-green yarrow with a velvet touch and pale cream flowers.",
+      "where_grown": ["Meadow edge", "Kitchen garden"],
+      "tea": "A small sprig, sipped slowly. Calm and grounding.",
+      "potion": "Used in the Steady Salve.",
+      "flavour": "Soft bitterness with a velvet finish."
+    },
+    {
+      "id": "P090", "name": "Ghostbloom", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A translucent white flower that only shows its colour when someone looks at it directly.",
+      "where_grown": ["Archive", "Cellar"],
+      "tea": null,
+      "potion": "Used to call a gentle spirit, such as Wynn, to a room.",
+      "flavour": "Faint and sweet. Hard to taste."
+    },
+    {
+      "id": "P091", "name": "Oakheart lichen", "latin": null, "kind": "invented", "type": "lichen",
+      "look": "A grey-green lichen that grows in the shape of a heart on oak bark.",
+      "where_grown": ["Tree Courtyard oak", "Forest edge"],
+      "tea": null,
+      "potion": "Used for the Oath-Keeping charm.",
+      "flavour": "Woody and earthy."
+    },
+    {
+      "id": "P092", "name": "Crowfoot clover", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A clover with five leaves instead of three, each one a tiny crow's foot.",
+      "where_grown": ["Meadow edge", "Garden lawn"],
+      "tea": "Steep for luck. Tastes green and a little sweet.",
+      "potion": "Used in the Lucky Charm.",
+      "flavour": "Clover-green and lucky."
+    },
+    {
+      "id": "P093", "name": "Pearlmoss", "latin": null, "kind": "invented", "type": "moss",
+      "look": "A moss with pearly beads on every tip, like dew held still.",
+      "where_grown": ["Cellar", "Headland rocks"],
+      "tea": null,
+      "potion": "Ground into the Tidewater Elixir.",
+      "flavour": "Cool and mineral."
+    },
+    {
+      "id": "P094", "name": "Wishgrass", "latin": null, "kind": "invented", "type": "grass",
+      "look": "A bright green grass that tips its heads when someone makes a wish near it.",
+      "where_grown": ["Meadow", "Garden lawn"],
+      "tea": null,
+      "potion": "Used in the Wishing Charm.",
+      "flavour": "Sweet and grassy, with a little wishing dust on top."
+    },
+    {
+      "id": "P095", "name": "Cocoavine", "latin": null, "kind": "invented", "type": "vine",
+      "look": "A dark, glossy vine with cocoa-brown pods that split to show cream seeds.",
+      "where_grown": ["Greenhouse", "Kitchen"],
+      "tea": "Pods simmered into a rich, warm cocoa, with a little cream.",
+      "potion": "Used in the Hearth Cocoa.",
+      "flavour": "Dark chocolate and cream."
+    },
+    {
+      "id": "P096", "name": "Gingerfrost", "latin": null, "kind": "invented", "type": "root",
+      "look": "A pale ginger root that is cold to the touch and frosted in white.",
+      "where_grown": ["Cellar", "Winter garden"],
+      "tea": "Steeped in cold water for a sparkling, spicy cup.",
+      "potion": "Used in the Winter Salve.",
+      "flavour": "Ginger with a clean, icy finish."
+    },
+    {
+      "id": "P097", "name": "Rosehip lantern", "latin": null, "kind": "invented", "type": "berry",
+      "look": "Orange-red rosehips that glow faintly from within at dusk.",
+      "where_grown": ["Garden wall", "Tree Courtyard"],
+      "tea": "Steeped for a tart, warm cup full of vitamin-sweet sunshine.",
+      "potion": "Used in the Lantern Draught.",
+      "flavour": "Tart, bright and sunny."
+    },
+    {
+      "id": "P098", "name": "Cinderbloom", "latin": null, "kind": "invented", "type": "flower",
+      "look": "A flower with ember-red petals that stay warm to the touch all night.",
+      "where_grown": ["Kitchen hearth", "Greenhouse"],
+      "tea": "A single petal in a cold cup warms it through.",
+      "potion": "Used in the Fire-Calling Brew.",
+      "flavour": "Warm, spicy, faintly smoky."
+    },
+    {
+      "id": "P099", "name": "Teaclove", "latin": null, "kind": "invented", "type": "herb",
+      "look": "A tall grey herb whose flowers open into small teacups, each with a steaming bud.",
+      "where_grown": ["Tea table", "Kitchen garden"],
+      "tea": "Pick a flower, drop it in hot water, and it becomes the cup itself.",
+      "potion": null,
+      "flavour": "Every tea you could want, in one."
+    },
+    {
+      "id": "P100", "name": "Pressedfern", "latin": null, "kind": "invented", "type": "fern",
+      "look": "A small fern that, when pressed in a book, keeps its colour for a hundred years.",
+      "where_grown": ["Herbarium", "Library"],
+      "tea": null,
+      "potion": "Used in the Memory Charm, to keep a moment in a book.",
+      "flavour": "Dry, green and papery."
+    }
+  ]
+}
