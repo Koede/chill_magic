@@ -92,6 +92,11 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 <div id="err" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="elenwe-head.glb.js"></script>
+<script src="elenwe-body.glb.js"></script>
+<script src="companion-head.glb.js"></script>
+<script src="companion-body.glb.js"></script>
 <script>
 (function () {
 'use strict';
@@ -685,6 +690,114 @@ const EL = { open: 0, gx: 0, gy: 0, smile: .3, blush: 0, key: '', blink: 3, blin
   };
 }
 
+// ---------- the two who share the bed ----------
+// Real figures: free VRoid sample models (see CREDITS.md). A head and a body are separate files, joined here onto one skeleton each time.
+// You lie on your back looking down the bed; one lies against each side, head on your shoulder. If the model files are missing,
+// the hand-made Elenwe above is used instead.
+const FOLK = [], BEDCAM = { pos: [-2.68, 1.08, 1.2], yaw: -Math.PI / 2, pitch: -.62 };
+const bedMounds = new T.Group(); bedMounds.visible = false; room.add(bedMounds);
+const POSE = { Spine: [0, 1, .05], Chest: [.02, 1, .12], UpperChest: [.05, 1, .2], Neck: [.4, 1, .55], face: .7,
+  T_UpperArm: [-.1, -.2, 1], T_LowerArm: [-.25, .15, 1], T_Hand: [-.2, .2, 1], B_UpperArm: [0, -.6, .8], B_LowerArm: [.25, .9, .3], B_Hand: [.1, 1, .2],
+  T_UpperLeg: [-.05, -.85, .5], T_LowerLeg: [-.1, -.85, -.5], B_UpperLeg: [0, -.95, .3], B_LowerLeg: [0, -.9, -.4] };
+// The quilt, pulled up over the three of you: a surface whose height follows the bodies under it. It starts at your chest, and at their waists.
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const QZ = [1.2 + .41, 1.2 - .41];
+const quiltEdge = z => { const dz = Math.abs(z - 1.2); return lerp(lerp(-2.42, -1.88, sstep(.22, .34, dz)), -2.2, sstep(.62, .8, dz)); };
+function quiltY(x, z) { const e = quiltEdge(z); if (x < e) return null; const dz = z - 1.2;
+  let y = .585 + .2 * Math.exp(-.5 * Math.pow(dz / .2, 2)) * sstep(-2.47, -2.37, x) * lerp(1, .6, sstep(-1.8, -1, x));
+  for (const zi of QZ) y += .3 * Math.exp(-.5 * Math.pow((z - zi) / .16, 2)) * sstep(-1.9, -1.74, x) * lerp(1, .45, sstep(-1.6, -.95, x));
+  return y; }
+{ const nu = 48, nv = 64, P = [], UV = [], I = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const z = lerp(.28, 2.12, j / nv), x = lerp(quiltEdge(z), -.84, i / nu); P.push(x, quiltY(x + 1e-4, z), z); UV.push((x + 2.26) / 1.42, (z - .3) / 1.8); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const m = M.quilt.clone(); m.side = T.DoubleSide; const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; bedMounds.add(q); }
+// Elenwe's own touches, fixed to the bone of her head: long elf ears, and a slim braid in front of each.
+function elfEarsAndBraids(bone) { const H = { parent: bone.J_Bip_C_Head }, skin = std({ color: 0xf6dfd2, roughness: .7, emissive: 0x3a1a12, emissiveIntensity: .2 }), hair = std({ color: 0xe6cc8e, roughness: .5 });
+  for (const s of [-1, 1]) {
+    const ear = put(new T.ConeGeometry(.03, .16, 14), skin, s * .115, .08, .022, H); ear.scale.set(1, 1, .4);
+    ear.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(s * .8, .38, .46).normalize());
+    const path = new T.CatmullRomCurve3([[s * .076, .105, -.055], [s * .086, .05, -.062], [s * .085, -.01, -.064], [s * .076, -.07, -.06]].map(p => new T.Vector3(p[0], p[1], p[2])));
+    for (const ph of [0, Math.PI]) { const pts = []; for (let k = 0; k <= 44; k++) { const u = k / 44, c = path.getPoint(u), th = u * Math.PI * 13 + ph; pts.push(new T.Vector3(c.x + Math.sin(th) * .0034 * s, c.y, c.z + Math.cos(th) * .0034)); }
+      const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 110, .0039, 7, false), hair); m.castShadow = true; H.parent.add(m); }
+    put(new T.SphereGeometry(.0075, 8, 6), M.moss, s * .076, -.076, -.06, H); } }
+const parseGLB = b64 => new Promise((ok, no) => new T.GLTFLoader().parse(Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)).buffer, '', ok, no));
+function bedfellow(o) {      // o: name, at [x, y, z] (where the base of her neck goes), f (-1: she faces -z, +1: she faces +z), pose (overrides)
+  return Promise.all([parseGLB(window.BEDFOLK[o.name + '-body']), parseGLB(window.BEDFOLK[o.name + '-head'])]).then(([B, Hd]) => {
+    const bone = {}, faces = [], skinned = [], f = o.f, me = { name: o.name, look: 0, open: 0, smile: .3, gx: 0, gy: 0, blink: 3, blinkPh: 0, shy: 0, nextShy: rr(8, 14) };
+    B.scene.traverse(x => { if (x.isBone) bone[x.name] = x; });
+    // the body's skeleton is the one skeleton. Bones only the head has (her hair) move across onto it...
+    const extra = []; Hd.scene.traverse(x => { if (x.isBone && !bone[x.name] && x.parent && bone[x.parent.name]) extra.push(x); });
+    for (const x of extra) { bone[x.parent.name].add(x); x.traverse(c => { if (c.isBone) bone[c.name] = c; }); }
+    // ...and the head's meshes are bound to it again, bone for bone by name
+    Hd.scene.traverse(x => { if (x.isSkinnedMesh) skinned.push(x); });
+    for (const m of skinned) { B.scene.add(m); m.bind(new T.Skeleton(m.skeleton.bones.map(b => bone[b.name] || b), m.skeleton.boneInverses), m.bindMatrix); }
+    B.scene.traverse(x => { if (!x.isMesh) return; x.frustumCulled = false; x.castShadow = !x.material.transparent; x.receiveShadow = true;
+      const m = x.material, n = m.name; m.metalness = 0; m.roughness = /HAIR/.test(n) ? .5 : /CLOTH/.test(n) ? .95 : .7;
+      if (/SKIN|Mouth/.test(n)) { m.emissive = new T.Color(0x3a1a12); m.emissiveIntensity = .2; }
+      if (x.morphTargetDictionary) faces.push(x); });
+    const set = (k, v) => { for (const m of faces) { const i = m.morphTargetDictionary[k]; if (i !== undefined) m.morphTargetInfluences[i] = v; } };
+
+    // lay her down: the model's up becomes "toward the headboard", its front becomes toward you
+    const root = new T.Group(); root.add(B.scene); root.visible = false; room.add(root); B.scene.updateMatrixWorld(true);
+    const neckY = bone.J_Bip_C_Neck.getWorldPosition(new T.Vector3()).y;
+    root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, -f, 0), new T.Vector3(-1, 0, 0), new T.Vector3(0, 0, -f)));
+    root.position.set(o.at[0] + neckY, o.at[1], o.at[2]); root.updateMatrixWorld(true);
+    const dirW = d => new T.Vector3(-d[1], d[0], f * d[2]).normalize();          // [up, toward the headboard, toward you] -> the room's axes
+    const pw = new T.Quaternion(), bw = new T.Quaternion(), q = new T.Quaternion(), A = new T.Vector3(), Bv = new T.Vector3();
+    const turn = (b, from, to) => { q.setFromUnitVectors(from, to); b.parent.getWorldQuaternion(pw); b.getWorldQuaternion(bw); b.quaternion.copy(pw.invert().multiply(q).multiply(bw)); b.updateMatrixWorld(true); };
+    const pose = Object.assign({}, POSE, o.pose), top = f < 0 ? 'R' : 'L', bot = f < 0 ? 'L' : 'R';
+    for (const k in pose) { if (k === 'face') continue; const name = 'J_Bip_' + k.replace(/^T_/, top + '_').replace(/^B_/, bot + '_').replace(/^(?![LR]_)/, 'C_'), b = bone[name]; if (!b) continue;
+      const kids = b.children.filter(x => x.isBone && /^J_Bip/.test(x.name)), c = kids.find(x => /Middle1/.test(x.name)) || kids.find(x => /_C_/.test(x.name)) || kids[0]; if (!c) continue;
+      b.getWorldPosition(A); c.getWorldPosition(Bv); turn(b, Bv.sub(A).normalize(), dirW(pose[k])); }
+    for (const k in bone) { const m = /^J_Bip_([LR])_(Index|Middle|Ring|Little)(\d)/.exec(k); if (m) bone[k].rotation.z += (m[1] === 'L' ? 1 : -1) * (m[1] === top ? .22 : .5); }      // loosely curled fingers
+    if (o.extras) o.extras(bone);
+    // her face turns most of the way up toward yours
+    const head = bone.J_Bip_C_Head, eyes = [bone.J_Adj_L_FaceEye, bone.J_Adj_R_FaceEye].filter(Boolean), camAt = new T.Vector3(...BEDCAM.pos);
+    { head.getWorldPosition(A); const fwd = new T.Vector3(0, 0, -1).applyQuaternion(head.getWorldQuaternion(bw.clone()));
+      turn(head, fwd, fwd.clone().lerp(camAt.clone().sub(A).normalize(), pose.face).normalize()); }
+    const headQ = head.quaternion.clone();
+
+    // Her hair is modelled hanging down a standing figure. Lay it down instead: bend each strand, joint by joint, toward the bed,
+    // stopping at the bedclothes and going round her head and neck.
+    { const C = head.localToWorld(new T.Vector3(0, .085, -.01)), N = head.getWorldPosition(new T.Vector3()), d = new T.Vector3(), tg = new T.Vector3(), k = .3;
+      const floor = p => { const qy = quiltY(p.x, p.z); return qy === null ? (p.x < -2.34 && Math.abs(p.z - 1.2) > .1 ? .665 : .6) : qy + .012; };
+      const walk = (b, depth) => { const c = b.children.find(x => x.isBone);
+        if (c && /^HairJoint/.test(b.name)) { b.getWorldPosition(A); c.getWorldPosition(Bv); const len = A.distanceTo(Bv); d.copy(Bv).sub(A).normalize();
+          tg.copy(d).multiplyScalar(1 - k); tg.y -= k * (depth ? 1 : .5); tg.normalize(); Bv.copy(A).addScaledVector(tg, len); const fl = floor(Bv); if (Bv.y < fl) Bv.y = fl;
+          for (const [P_, r] of [[C, .1], [N, .06]]) { const off = Bv.clone().sub(P_); if (off.length() < r) Bv.copy(P_).addScaledVector(off.normalize(), r); }
+          turn(b, d, tg.copy(Bv).sub(A).normalize()); }
+        for (const ch of b.children) if (ch.isBone) walk(ch, /^HairJoint/.test(b.name) ? depth + 1 : 0); };
+      walk(head, 0); }
+
+    const chest = bone.J_Bip_C_UpperChest, tmp = new T.Vector3(), e = new T.Euler();
+    me.root = root; me.bone = bone; me.set = set; me.head = head;
+    me.reset = () => { me.look = 0; me.open = 0; me.smile = .3; me.shy = 0; me.nextShy = rr(8, 14); };
+    me.update = (dt, t) => { const ph = t * 1.25 + (f > 0 ? 1.9 : 0);
+      if (chest) chest.scale.setScalar(1 + .012 * Math.sin(ph));
+      head.getWorldPosition(tmp); const to = tmp.sub(camera.position).normalize(), facing = to.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
+      me.look = clamp(me.look + (facing > .72 ? dt : -dt * 1.6), 0, 16); const a = me.look; let openT = a < .7 ? 0 : a < 1.7 ? .5 : 1;
+      if (a > 1.7) { me.blink -= dt; if (me.blink < 0) { me.blink = rr(2.4, 6); me.blinkPh = .17; } me.nextShy -= dt; if (me.nextShy < 0) { me.nextShy = rr(9, 16); me.shy = 1.7; } }
+      if (me.blinkPh > 0) { me.blinkPh -= dt; openT *= Math.abs(me.blinkPh / .17 - .5) * 2; }
+      me.shy = Math.max(0, me.shy - dt);
+      const c = head.worldToLocal(tmp.copy(camera.position)); let gx = clamp(Math.atan2(c.x, -c.z), -.6, .6), gy = clamp(Math.atan2(c.y, -c.z), -.5, .5);
+      if (me.shy > .25) { gy = -.5; gx *= .3; openT *= .72; }
+      me.open = ease(me.open, openT, me.blinkPh > 0 ? 60 : 5, dt); me.gx = ease(me.gx, gx, 7, dt); me.gy = ease(me.gy, gy, 7, dt);
+      me.smile = ease(me.smile, a > 3.4 ? 1 : a > 1.7 ? .55 : .3, 1.6, dt);
+      head.quaternion.copy(headQ).multiply(q.setFromEuler(e.set(Math.sin(ph - .6) * .012 + me.gy * .08 * me.open, -me.gx * .1 * me.open, 0)));
+      for (const b of eyes) b.rotation.set(me.gy * .3, -me.gx * .35, 0);
+      set('Fcl_EYE_Close', clamp(1 - me.open, 0, 1)); set('Fcl_MTH_Fun', clamp(me.smile * .85, 0, 1)); set('Fcl_EYE_Joy', me.open * clamp(me.smile - .6, 0, 1) * .5); set('Fcl_BRW_Joy', me.smile * .4); };
+    me.update(0, 0); FOLK.push(me); return me;
+  });
+}
+if (window.BEDFOLK && T.GLTFLoader) {
+  Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: { T_UpperArm: [-.12, .1, 1], T_LowerArm: [-.3, .25, 1], T_Hand: [-.25, .3, 1] }, extras: elfEarsAndBraids }),
+               bedfellow({ name: 'companion', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.15, -.5, .85], T_LowerArm: [-.3, -.15, 1], T_Hand: [-.25, -.1, 1] } })])
+    .then(() => {
+      if (S.mode === 'bed') settle('bed'); })
+    .catch(e => { FOLK.length = 0; console.warn('The model files did not load; using the hand-made Elenwe.', e); });
+}
+
 // ---------- state ----------
 const S = { started: false, rain: 1, rainLevel: .6, gold: 0, goldT: 0, fire: 0, fireT: 0, match: 0, mode: 'walk', sound: true,
   flash: 0, nextFlash: 12, rockAmp: 0, rockPh: 0, lookAtHer: 0, blink: 3, reading: false, t: 0 };
@@ -799,9 +912,10 @@ function settle(mode) {
     if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
     S.mode = mode;
     if (mode === 'seat') { pos.set(0, 1.22, HL + .22); yaw = Math.PI; pitch = -.02; }
+    else if (mode === 'bed' && FOLK.length) { pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; FOLK.forEach(g => g.reset()); }
     else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; EL.reset(); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; }
-    elenwe.visible = mode === 'bed'; fur.visible = mode !== 'bed';
+    elenwe.visible = mode === 'bed' && !FOLK.length; bedMounds.visible = mode === 'bed' && !!FOLK.length; for (const g of FOLK) g.root.visible = mode === 'bed'; fur.visible = mode !== 'bed';
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
 }
@@ -872,7 +986,7 @@ const clock = new T.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), .05); S.t += dt; const t = S.t;
   move(dt);
-  S.roll = ease(S.roll || 0, S.mode === 'bed' ? ROLL : 0, 3, dt);
+  S.roll = ease(S.roll || 0, S.mode === 'bed' && !FOLK.length ? ROLL : 0, 3, dt);
   camera.position.copy(pos); camera.rotation.set(pitch, yaw, S.roll);
   if (S.mode === 'bed') camera.position.y += Math.sin(t * .9) * .004;
 
@@ -908,6 +1022,7 @@ function frame() {
 
   // Elenwe
   if (elenwe.visible) EL.update(dt, t);
+  for (const g of FOLK) if (g.root.visible) g.update(dt, t);
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
@@ -916,7 +1031,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 // test hooks for screenshots
-window.__room = { S, EL, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, candles, interact };
+window.__room = { S, EL, FOLK, bedMounds, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, candles, interact };
 frame();
 })();
 </script>
