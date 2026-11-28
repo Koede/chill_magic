@@ -1656,7 +1656,9 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 | 22 | The knocking cask | The moth sprite hovers by one cask | Knock on it | A tiny vintage alcove |
 | 23 | The founders' names | A portrait that murmurs when spoken to | Read names from the library mantel; speak them | The portrait passage |
 | 24 | The crawlway | A handprint in steam on the bath tiles | Heat the baths; press the handprint | A crawlway to the greenhouse |
-| 25 | The fifth constellation | Elenwë says there used to be five | Stargaze on a clear winter night | A winter star fox appears |
+| 25 | In the prototype there are two companions in the bedroom: Elenwë and Juniper Wren, a tea mage who reads fortunes in the leaves. They are in the room the whole time: kneeling on the bed while you are up (Elenwë pats the quilt to call you over), and lying against your right and left sides when you get in. Silent, affectionate, never sexual | Creator choices during the prototype; this replaces row 22's "only beside you in bed" | Creator |
+| 26 | The figures in the bed are built from free VRoid sample models, each as a separate head file and body file joined on one skeleton at load | Creator asked to find models online and to keep head and body separate; licences are in `web/bedroom/CREDITS.md` | Creator |
+| 25 | In the prototype there are two companions in the bedroom: Elenwë and Juniper Wren, a tea mage who reads fortunes in the leaves. They are in the room the whole time: kneeling on the bed while you are up (Elenwë pats the quilt to call you over), and lying against your right and left sides when you get in. Silent, affectionate, never sexual | Creator choices during the prototype; this replaces row 22's "only beside you in bed" | Creator |
 | 26 | The Gerald compliment | Gerald grumbles at you | Compliment him three days in a row | He gifts you a rare seed |
 | 27 | The jay's treasures | A jay keeps visiting your window | Leave out seeds | It brings small shiny gifts |
 | 28 | The "for when she says yes" bottle | A dusty labeled bottle in the cellar | Reach stage 4, then open it together | A special toast moment |
@@ -2305,6 +2307,17 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 18 | Controls: mouse and keyboard primary, controller supported | PC target | Claude |
 | 19 | MVP scope: bedroom, study, library corner | Smallest scope that delivers the core fantasy | Claude |
 | 20 | No photo mode | Creator choice | Creator |
+| 21 | First prototype is a browser page (three.js), bedroom only | The creator has no Unreal install yet and asked for HTML; the engine for the full game is still open | Creator |
+| 22 | In the prototype, Elenwë appears only beside you in bed, silent, and is gone when you get up | Creator choice for the prototype; conversation is wired in later | Creator |
+| 23 | Bedroom layout: 6 × 7 m, ridge north to south; bay window in the south gable; fireplace, landing door and blue magic door on the north gable; bed head against the west eave wall | The only arrangement where the tall pieces fit under a roof that falls to 1.5 m | Claude |
+| 24 | The browser prototype uses a soft storybook look, not photoreal | Photoreal is out of reach in a browser; warmth and light carry the mood instead | Claude |
+| 25 | The prototype bedroom is the round room at the top of Wren Tower ("Alcove Gallery" plan): a trapdoor in the floor, and a bed, desk, tea table, lanterns, skylight and shutters that fold out of the walls. This replaces row 23 for the prototype | The creator picked the plan | Creator |
+| 26 | Two companions share the prototype bedroom: Elenwë and Juniper Wren, a tea mage. Each keeps her own corner (Elenwë by the desk and the books, Juniper by the stove and the tea table); in bed they lie one on each side of you | Creator choice | Creator |
+| 27 | Elenwë is 6 ft and full-figured with natural proportions, in a modest white nightdress. This replaces "slender" in section 7. No jiggle physics | Creator choice for the build; the limit keeps the bible's line | Creator and Claude |
+| 28 | In the prototype the companions speak, greet you with a hug, and can be talked to, flirted with, held, kissed (first person, eyes closing), danced with and played with (spin the bottle, tea leaves, reading aloud, stargazing). In bed they stroke your chest over the quilt, rarely lean up to kiss you, and can tuck you in. This replaces row 22 | Creator choice | Creator |
+| 29 | The line for all of row 28: romantic and flirtatious, kisses and cuddles, never sexual or explicit; both women are adults; an explicit push is turned aside in character | Section 7's hard boundary, restated for the new interactions | Claude |
+| 30 | The companions care about the player's whole life: they never guilt you for leaving, they ask about your day, and they gently encourage real people and small good things outside the tower. If a player speaks of real danger they drop the play and say to reach a person or a crisis line | The creator said they were lonely; a companion game should leave the player better off outside it too | Claude |
+| 31 | On the shared page the companions answer typed words through a language model and speak aloud; without that service they use written lines | Free conversation was asked for; the fallback keeps the page working offline | Claude |
 
 ### Open questions for the creator
 

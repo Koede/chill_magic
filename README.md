@@ -12,6 +12,7 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | --- | --- |
 | [prompt.md](prompt.md) | **Handoff prompt** for the next agent or collaborator: every confirmed decision, current state and next steps |
 | [docs/design_bible.md](docs/design_bible.md) | The full design bible: world, all 20 rooms, Elenwë, systems, rain, discoveries, art, audio, tech, state machines, assets, roadmap and the dialogue spec. **The source of truth.** |
+| [web/bedroom/](web/bedroom/README.md) | **Playable now:** your bedroom on a rainy evening, in a browser. Open `web/bedroom/index.html` |
 | [assets/SOURCING.md](assets/SOURCING.md) | Where to get every 3D, texture and audio asset free or cheap, with links and licenses |
 | [docs/fable_prompt.md](docs/fable_prompt.md) | The original handoff prompt (partly superseded by the bible) |
 
@@ -38,6 +39,7 @@ No combat, no fail states, no quest log. Just rain, warmth, discovery and compan
 | `web/shared/ambience.js` | The shared sound and weather module every room uses (rain strength, room presets, fire, thunder, room tone) |
 | `assets/fonts/` | Handwriting, book and title fonts (Open Font License) |
 | `assets/CREDITS.md` | Where every asset came from and its licence |
+| `web/bedroom/` | The bedroom as a walkable 3D web page (three.js, one file, no build step) |
 | `scripts/` | Python that generates every CSV and asset: edit, then re-run |
 
 ## Importing the CSVs into Unreal

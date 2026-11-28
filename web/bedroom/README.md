@@ -1,0 +1,48 @@
+# A Rainy Evening: the bedroom, in a browser
+
+Your bedroom at Wrenhaven: the round room at the top of Wren Tower, in the rain, with Elenwë and Juniper Wren in it. One page, three.js, no build step.
+
+## Open it
+
+Open `index.html` in a browser. It needs a connection the first time, for the 3D library. Served over http next to the repository's `assets/` folder it also uses the photographed textures, modelled props and recorded sound; opened as a plain file it draws and synthesises its own.
+
+## Controls
+
+| | |
+|---|---|
+| Walk | W A S D, Shift to hurry |
+| Look | Drag, or click the room to hold the mouse |
+| Use, talk, move a conversation along | E, Enter or a click |
+| Choices | A number key, or W and S then E. Esc backs out |
+| Weather | 1 drizzle, 2 rain, 3 storm |
+| Hour | T: night, dawn, golden hour |
+| Sound | M |
+| Phone or tablet | Drag the left side to walk, the right side to look, tap the hint to use |
+
+## What you can do
+
+- **Move the room.** Nearly everything folds out of the walls: the bed rolls out, the desk folds down, the tea table rises through the rug, the lanterns come down, the skylight winds open, the shutters close. The four words at the bottom left set the whole room at once.
+- **Light it.** Strike a match, touch it to a wick or to the stove.
+- **Be greeted.** When you come up through the trapdoor the two of them run over and hug you.
+- **Talk to either of them.** Walk up and press E: talk a while, flirt, hold her, kiss her, pat her head, dance, ask her to stay close, or say something of your own. Under "Do something together" are Juniper's tea-leaf fortunes, Elenwë reading aloud, stargazing under the skylight, two small gifts to find and give, and spin the bottle at the tea table.
+- **They notice things.** They look up when you come near, react to candles, the stove, storms and the hour, talk to each other, and now and then ask how you are.
+- **Get into bed.** They lie one on each side of you and stroke your chest over the quilt. E turns to them: a kiss, slow circles, being held, being tucked in with a lullaby, being read to, sleeping until morning. Rarely, one of them leans up and kisses you unasked.
+- **Hearts.** How close you are to each of them grows with what you do and is kept in the browser between visits, with the name you gave.
+
+The line all of this keeps: romantic and flirtatious, never sexual or explicit. They are also written to care about your life outside the tower.
+
+## Voices and free conversation
+
+On the published page the girls can answer anything you type, in character, and speak their lines aloud. Both come from the host page and ask your permission the first time. Anywhere else they use the lines written in `index.html` and a small babble sound.
+
+## Changing it
+
+Everything is in `index.html`, in labelled sections: materials, the tower room, windows, the bed, candles, the two figures, photographs and models, sound, things your hands can do, company (speech, choices, hearts, walking, scenes, the bed), things to do together, spin the bottle, voices, input, movement, frame. Sizes are in metres. The room is laid out in plan coordinates and turned into the world by `W3`.
+
+## The figures
+
+Each figure is two files, a head (face and hair) and a body (body and clothes), joined onto one skeleton by bone name when the page loads. The skeleton is posed for each of her places (stool, cushion, bed) and for standing, holding and kneeling anywhere; she walks between them, her arms reach by a small two-bone solver, and her face has expressions for speaking, a kiss, a wink, a pout, surprise and a blush.
+
+- Where the models come from and their licences: `CREDITS.md`.
+- To rebuild the files: `cd tools && npm install`, then run `build-bedfolk.mjs` as described at the top of that file.
+- If the model files are missing, the page falls back to an older hand-made Elenwë beside you in bed, and the companions' scenes are switched off.
