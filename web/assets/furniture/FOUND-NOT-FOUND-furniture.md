@@ -42,3 +42,9 @@ Sources searched:
 ## Not checked
 
 - Models were rendered in software GL only, not on a real GPU.
+
+## Group 1 update (realistic furniture, architecture and textiles)
+
+- Wing-back chair (17): still NOT FOUND as a true match. Closest stand-in added: `g1-furniture-arch-textiles/armchair_carved_bergere_01.glb` (carved bergere, CC0). See `g1-furniture-arch-textiles/CATALOGUE.md`.
+- Hanging wall shelf (16): closest stand-in added: `g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb` (painted wall box shelf, CC0). Plank-on-brackets shelf still to model.
+- Wardrobe (not on this list, see textiles note): closest stand-in added: `g1-furniture-arch-textiles/cabinet_gothic_wardrobe_01.glb` (gothic cupboard, CC0). Tall wardrobe still to model.
