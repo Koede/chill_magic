@@ -68,6 +68,17 @@
     portrait: 'From a frame on the wall'
   };
 
+  /* ---------------- carry the weather (and the halls' time of day) to the next room ---------------- */
+  var touched = false; ['keydown', 'pointerdown', 'touchstart'].forEach(function (ev) { addEventListener(ev, function () { touched = true; }, true); });
+  function saveWorld() {
+    if (!touched) return;
+    try {
+      var tod = document.querySelector('[data-tod][aria-pressed="true"]');
+      localStorage.setItem('wrenhaven.world', JSON.stringify({ weather: weatherNow(), tod: tod ? tod.getAttribute('data-tod') : null, t: Date.now() }));
+    } catch (e) {}
+  }
+  setInterval(saveWorld, 4000); addEventListener('pagehide', saveWorld); addEventListener('beforeunload', saveWorld);
+
   /* ---------------- remember where the player was ---------------- */
   try { localStorage.setItem('wrenhaven.lastRoom', JSON.stringify({ id: id, hub: R.hub, name: R.name, t: Date.now() })); } catch (e) {}
 
