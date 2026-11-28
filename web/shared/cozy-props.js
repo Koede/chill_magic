@@ -5,6 +5,8 @@
 'use strict';
 window.Cozy.props = function (A) {
   const T = A.T, scene = A.scene, rnd = A.rnd, rr = A.rr;
+  /* better meshes from prop-kit.js when it is loaded (candles, cups, jars); the old primitives are the fallback */
+  let KIT = null; try { if (window.Props) KIT = window.Props.create(T, {}); } catch (e) { KIT = null; }
   const BOOK_COLS = [0x6b2b25, 0x2f4a3c, 0x2c3e5a, 0x5a4326, 0x7a5a2c, 0x3b2a40, 0x8a3b2a, 0x20303a, 0x4e5a2e, 0x6b4a3a, 0x9a8460, 0x44302a];
 
   /* ---------- flames (additive crossed planes with a painted flame) ---------- */
@@ -24,8 +26,9 @@ window.Cozy.props = function (A) {
   /* a pillar candle or stub with a flame. lit: boolean. returns group with .flameG */
   A.candle = function (x, y, z, o, parent) {
     o = o || {}; const g = A.grp(x, y, z, parent), h = o.h || .07 + rnd() * .06, r = o.r || .016 + rnd() * .006;
-    A.cyl(r, r * 1.08, h, 0xe9dcc0, 0, h / 2, 0, 10, g);
-    A.sph(r * 1.1, 0xe6d6b4, 0, h, 0, g, 8, 6).scale.y = .4;
+    const body = KIT && KIT.candle({ h, r, seed: Math.floor(rnd() * 90) + 1, drips: o.drips });
+    if (body) g.add(body); else { A.cyl(r, r * 1.08, h, 0xe9dcc0, 0, h / 2, 0, 10, g);
+    A.sph(r * 1.1, 0xe6d6b4, 0, h, 0, g, 8, 6).scale.y = .4; }
     if (o.lit !== false) { const f = A.flame(0, h + .005, 0, .028, .06, g); g.flameG = f; g.glowS = A.glow(0, h + .04, 0, .22, 0xffc070, g); }
     return g;
   };
@@ -93,11 +96,14 @@ window.Cozy.props = function (A) {
   /* tea cup */
   A.cup = function (x, y, z, col, parent, s) {
     s = s || 1; const g = A.grp(x, y, z, parent);
+    if (KIT) { const set = col === undefined ? 'glaze' : { proc: 'glaze', color: col, rough: .28, tile: .4, nrm: .25 }; g.add(KIT.saucer({ size: s, glaze: set }), KIT.cup({ size: s, glaze: set, tea: false })); g.children[1].position.y = .0055 * s; return g; }
     A.lathe([[0, .0], [.022 * s, 0], [.035 * s, .012 * s], [.04 * s, .05 * s], [.037 * s, .05 * s], [.032 * s, .014 * s], [0, .012 * s]], A.mat(col || 0xeee8dc, { rough: .25, metal: .1 }), 0, 0, 0, 16, g);
     A.cyl(.052 * s, .052 * s, .006 * s, A.mat(col || 0xeee8dc, { rough: .25 }), 0, .003 * s, 0, 16, g); return g;
   };
   A.jar = function (x, y, z, r, h, liquid, parent) {
-    const g = A.grp(x, y, z, parent); const gm = new T.MeshStandardMaterial({ color: 0xcfe0e0, transparent: true, opacity: .32, roughness: .08, metalness: .1, depthWrite: false });
+    const g = A.grp(x, y, z, parent);
+    if (KIT) { const k = h / .16, j = KIT.jar({ size: k, fill: liquid === null ? null : (liquid || 0xd7a24a) }); j.scale.set(r / (.056 * k), 1, r / (.056 * k)); g.add(j); return g; }
+    const gm = new T.MeshStandardMaterial({ color: 0xcfe0e0, transparent: true, opacity: .32, roughness: .08, metalness: .1, depthWrite: false });
     const gl = new T.Mesh(new T.CylinderGeometry(r, r * .95, h, 14), gm); gl.position.y = h / 2; gl.userData.noPick = true; g.add(gl);
     if (liquid !== null) A.cyl(r * .93, r * .9, h * .72, A.mat(liquid || 0xd7a24a, { rough: .3 }), 0, h * .38, 0, 12, g);
     A.cyl(r * 1.02, r * 1.02, .014, A.mat(0xb08a50, { metal: .6, rough: .4 }), 0, h + .007, 0, 12, g); return g;
