@@ -17,7 +17,7 @@
 (function () {
 const K = window.TowerKit; if (!K) return;
 const P = K.PLAN, F = P.kettle;
-K.start({
+K.start({ noCarriedTea: true,
   title: 'The Kettle Landing', where: 'First landing · one flight above the front door',
   intro: ['A pantry shelf of jars and a kettle on a little hob. You can start the tea on the way up and it will be warm when you arrive.'],
   elevation: F.elevation, radius: P.radius, spawn: [-0.75, 0.75, -68],
