@@ -327,6 +327,7 @@ function start(cfg) {
     start: go
   };
   const q = new URLSearchParams(location.search);
+  if (q.get('mood')) { try { window.__room.mood(q.get('mood')); } catch (e) {} }
   if (q.get('at')) { const a = q.get('at').split(',').map(Number); window.__room.go(a[0], a[1], a[2], a[3]); }
   return ctx;
 }

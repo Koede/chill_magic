@@ -1,0 +1,398 @@
+[
+ {
+  "id": "wooden_stool_01",
+  "name": "Wooden Stool 1",
+  "category": "stool",
+  "file": "furniture/stool/wooden_stool_01.glb",
+  "size_m": [
+   0.425,
+   0.437,
+   0.442
+  ],
+  "tris": 10946,
+  "bytes": 450528,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_stool_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "wooden_stool_02",
+  "name": "Wooden Stool 2",
+  "category": "stool",
+  "file": "furniture/stool/wooden_stool_02.glb",
+  "size_m": [
+   0.265,
+   0.182,
+   0.183
+  ],
+  "tris": 11146,
+  "bytes": 454336,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_stool_02",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "folding_wooden_stool",
+  "name": "Folding Wooden Stool",
+  "category": "stool",
+  "file": "furniture/stool/folding_wooden_stool.glb",
+  "size_m": [
+   0.528,
+   0.442,
+   0.547
+  ],
+  "tris": 6324,
+  "bytes": 774628,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/folding_wooden_stool",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "painted_wooden_stool",
+  "name": "Painted Wooden Stool",
+  "category": "stool",
+  "file": "furniture/stool/painted_wooden_stool.glb",
+  "size_m": [
+   0.385,
+   0.579,
+   0.406
+  ],
+  "tris": 676,
+  "bytes": 527348,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/painted_wooden_stool",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "metal_stool_01",
+  "name": "Metal Stool 1",
+  "category": "stool",
+  "file": "furniture/stool/metal_stool_01.glb",
+  "size_m": [
+   0.352,
+   0.883,
+   0.355
+  ],
+  "tris": 8334,
+  "bytes": 770320,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/metal_stool_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "painted_wooden_bench",
+  "name": "Painted Wooden Bench",
+  "category": "bench",
+  "file": "furniture/bench/painted_wooden_bench.glb",
+  "size_m": [
+   1.165,
+   0.889,
+   0.497
+  ],
+  "tris": 630,
+  "bytes": 508016,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/painted_wooden_bench",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "treasure_chest",
+  "name": "Treasure Chest",
+  "category": "chest",
+  "file": "furniture/chest/treasure_chest.glb",
+  "size_m": [
+   0.959,
+   0.619,
+   0.523
+  ],
+  "tris": 103330,
+  "bytes": 3597460,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/treasure_chest",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "vintage_wooden_drawer_01",
+  "name": "Vintage Wooden Drawer 1",
+  "category": "dresser",
+  "file": "furniture/dresser/vintage_wooden_drawer_01.glb",
+  "size_m": [
+   1.715,
+   1.091,
+   1.007
+  ],
+  "tris": 5184,
+  "bytes": 759304,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "drawer_cabinet",
+  "name": "Drawer Cabinet",
+  "category": "dresser",
+  "file": "furniture/dresser/drawer_cabinet.glb",
+  "size_m": [
+   1.141,
+   1.881,
+   0.488
+  ],
+  "tris": 26406,
+  "bytes": 1137760,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/drawer_cabinet",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "vintage_cabinet_01",
+  "name": "Vintage Cabinet 1",
+  "category": "dresser",
+  "file": "furniture/dresser/vintage_cabinet_01.glb",
+  "size_m": [
+   2.022,
+   2.235,
+   0.67
+  ],
+  "tris": 61096,
+  "bytes": 2779260,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_cabinet_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "classicnightstand_01",
+  "name": "ClassicNightstand 1",
+  "category": "nightstand",
+  "file": "furniture/nightstand/classicnightstand_01.glb",
+  "size_m": [
+   0.568,
+   0.7,
+   0.424
+  ],
+  "tris": 2002,
+  "bytes": 457552,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ClassicNightstand_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "painted_wooden_nightstand",
+  "name": "Painted Wooden Nightstand",
+  "category": "nightstand",
+  "file": "furniture/nightstand/painted_wooden_nightstand.glb",
+  "size_m": [
+   0.505,
+   0.616,
+   0.509
+  ],
+  "tris": 470,
+  "bytes": 569856,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/painted_wooden_nightstand",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "side_table_01",
+  "name": "Side Table 1",
+  "category": "side-table",
+  "file": "furniture/side-table/side_table_01.glb",
+  "size_m": [
+   0.55,
+   0.551,
+   0.45
+  ],
+  "tris": 2756,
+  "bytes": 506944,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/side_table_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "round_wooden_table_01",
+  "name": "Round Wooden Table 1",
+  "category": "side-table",
+  "file": "furniture/side-table/round_wooden_table_01.glb",
+  "size_m": [
+   1.399,
+   1.005,
+   1.399
+  ],
+  "tris": 8640,
+  "bytes": 561452,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/round_wooden_table_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "coffeecart_01",
+  "name": "CoffeeCart 1",
+  "category": "bar-cart",
+  "file": "furniture/bar-cart/coffeecart_01.glb",
+  "size_m": [
+   2.168,
+   1.718,
+   1.073
+  ],
+  "tris": 27659,
+  "bytes": 1893356,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/CoffeeCart_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "shelf_01",
+  "name": "Shelf 1",
+  "category": "wall-shelf",
+  "file": "furniture/wall-shelf/shelf_01.glb",
+  "size_m": [
+   1.003,
+   2.08,
+   0.257
+  ],
+  "tris": 182,
+  "bytes": 617428,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/Shelf_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "wooden_display_shelves_01",
+  "name": "Wooden Display Shelves 1",
+  "category": "wall-shelf",
+  "file": "furniture/wall-shelf/wooden_display_shelves_01.glb",
+  "size_m": [
+   0.372,
+   1.556,
+   1.078
+  ],
+  "tris": 3174,
+  "bytes": 470388,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "rockingchair_01",
+  "name": "Rockingchair 1",
+  "category": "rocking-chair",
+  "file": "furniture/rocking-chair/rockingchair_01.glb",
+  "size_m": [
+   0.708,
+   0.995,
+   0.833
+  ],
+  "tris": 11866,
+  "bytes": 829144,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/Rockingchair_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "ottoman_01",
+  "name": "Ottoman 1",
+  "category": "footstool",
+  "file": "furniture/footstool/ottoman_01.glb",
+  "size_m": [
+   0.885,
+   0.624,
+   0.621
+  ],
+  "tris": 4240,
+  "bytes": 660200,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/Ottoman_01",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "chinese_screen_panels",
+  "name": "Chinese Screen Panels",
+  "category": "dressing-screen",
+  "file": "furniture/dressing-screen/chinese_screen_panels.glb",
+  "size_m": [
+   1.294,
+   1.603,
+   0.377
+  ],
+  "tris": 784,
+  "bytes": 498176,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/chinese_screen_panels",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "chinese_tea_table",
+  "name": "Chinese Tea Table",
+  "category": "tea-table",
+  "file": "furniture/tea-table/chinese_tea_table.glb",
+  "size_m": [
+   0.841,
+   0.499,
+   0.836
+  ],
+  "tris": 2508,
+  "bytes": 433580,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/chinese_tea_table",
+  "mirror": "https://github.com/zuujis-cc0"
+ },
+ {
+  "id": "wooden_bookshelf_worn",
+  "name": "Wooden Bookshelf Worn",
+  "category": "bookcase",
+  "file": "furniture/bookcase/wooden_bookshelf_worn.glb",
+  "size_m": [
+   1.374,
+   2.063,
+   0.581
+  ],
+  "tris": 10106,
+  "bytes": 1038800,
+  "licence": "CC0-1.0",
+  "attribution_required": false,
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+  "mirror": "https://github.com/zuujis-cc0"
+ }
+]

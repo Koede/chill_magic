@@ -1,0 +1,1208 @@
+[
+ {
+  "id": "antique_ceramic_vase_01",
+  "name": "Antique Ceramic Vase 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/antique_ceramic_vase_01.glb",
+  "size_m": [
+   0.255,
+   0.44,
+   0.255
+  ],
+  "tris": 9408,
+  "bytes": 312428,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+  "attribution_required": false
+ },
+ {
+  "id": "brass_vase_01",
+  "name": "Brass Vase 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/brass_vase_01.glb",
+  "size_m": [
+   0.227,
+   0.692,
+   0.227
+  ],
+  "tris": 21440,
+  "bytes": 841644,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/brass_vase_01",
+  "attribution_required": false
+ },
+ {
+  "id": "brass_vase_02",
+  "name": "Brass Vase 2",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/brass_vase_02.glb",
+  "size_m": [
+   0.21,
+   0.529,
+   0.21
+  ],
+  "tris": 6890,
+  "bytes": 599644,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/brass_vase_02",
+  "attribution_required": false
+ },
+ {
+  "id": "brass_vase_03",
+  "name": "Brass Vase 3",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/brass_vase_03.glb",
+  "size_m": [
+   0.083,
+   0.2,
+   0.083
+  ],
+  "tris": 2616,
+  "bytes": 182124,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/brass_vase_03",
+  "attribution_required": false
+ },
+ {
+  "id": "brass_vase_04",
+  "name": "Brass Vase 4",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/brass_vase_04.glb",
+  "size_m": [
+   0.082,
+   0.17,
+   0.061
+  ],
+  "tris": 2760,
+  "bytes": 171076,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/brass_vase_04",
+  "attribution_required": false
+ },
+ {
+  "id": "bronze_ray_statue",
+  "name": "Bronze Ray Statue",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/bronze_ray_statue.glb",
+  "size_m": [
+   0.707,
+   0.59,
+   0.536
+  ],
+  "tris": 1844,
+  "bytes": 611444,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/bronze_ray_statue",
+  "attribution_required": false
+ },
+ {
+  "id": "bronze_shark_statue",
+  "name": "Bronze Shark Statue",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/bronze_shark_statue.glb",
+  "size_m": [
+   0.352,
+   0.432,
+   0.76
+  ],
+  "tris": 7334,
+  "bytes": 684148,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/bronze_shark_statue",
+  "attribution_required": false
+ },
+ {
+  "id": "bronze_whale_statue",
+  "name": "Bronze Whale Statue",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/bronze_whale_statue.glb",
+  "size_m": [
+   0.932,
+   1.073,
+   1.366
+  ],
+  "tris": 3816,
+  "bytes": 683728,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/bronze_whale_statue",
+  "attribution_required": false
+ },
+ {
+  "id": "bull_head",
+  "name": "Bull Head",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/bull_head.glb",
+  "size_m": [
+   0.306,
+   0.433,
+   0.281
+  ],
+  "tris": 17148,
+  "bytes": 548836,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/bull_head",
+  "attribution_required": false
+ },
+ {
+  "id": "carved_wooden_elephant",
+  "name": "Carved Wooden Elephant",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/carved_wooden_elephant.glb",
+  "size_m": [
+   0.109,
+   0.096,
+   0.058
+  ],
+  "tris": 2752,
+  "bytes": 206008,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/carved_wooden_elephant",
+  "attribution_required": false
+ },
+ {
+  "id": "ceramic_vase_01",
+  "name": "Ceramic Vase 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/ceramic_vase_01.glb",
+  "size_m": [
+   0.204,
+   0.4,
+   0.204
+  ],
+  "tris": 10296,
+  "bytes": 323712,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ceramic_vase_01",
+  "attribution_required": false
+ },
+ {
+  "id": "ceramic_vase_02",
+  "name": "Ceramic Vase 2",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/ceramic_vase_02.glb",
+  "size_m": [
+   0.218,
+   0.309,
+   0.218
+  ],
+  "tris": 11128,
+  "bytes": 396512,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ceramic_vase_02",
+  "attribution_required": false
+ },
+ {
+  "id": "ceramic_vase_03",
+  "name": "Ceramic Vase 3",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/ceramic_vase_03.glb",
+  "size_m": [
+   0.112,
+   0.414,
+   0.112
+  ],
+  "tris": 11136,
+  "bytes": 407880,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ceramic_vase_03",
+  "attribution_required": false
+ },
+ {
+  "id": "ceramic_vase_04",
+  "name": "Ceramic Vase 4",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/ceramic_vase_04.glb",
+  "size_m": [
+   0.181,
+   0.342,
+   0.181
+  ],
+  "tris": 9000,
+  "bytes": 324904,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ceramic_vase_04",
+  "attribution_required": false
+ },
+ {
+  "id": "concrete_cat_statue",
+  "name": "Concrete Cat Statue",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/concrete_cat_statue.glb",
+  "size_m": [
+   0.153,
+   0.283,
+   0.25
+  ],
+  "tris": 11950,
+  "bytes": 524496,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/concrete_cat_statue",
+  "attribution_required": false
+ },
+ {
+  "id": "fancy_picture_frame_02",
+  "name": "Fancy Picture Frame 2",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/fancy_picture_frame_02.glb",
+  "size_m": [
+   0.661,
+   0.771,
+   0.089
+  ],
+  "tris": 35102,
+  "bytes": 1707816,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/fancy_picture_frame_02",
+  "attribution_required": false
+ },
+ {
+  "id": "garden_gnome",
+  "name": "Garden Gnome",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/garden_gnome.glb",
+  "size_m": [
+   0.258,
+   0.599,
+   0.21
+  ],
+  "tris": 28858,
+  "bytes": 1203368,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/garden_gnome",
+  "attribution_required": false
+ },
+ {
+  "id": "gothic_statue",
+  "name": "Gothic Statue",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/gothic_statue.glb",
+  "size_m": [
+   1.477,
+   1.74,
+   1.564
+  ],
+  "tris": 27739,
+  "bytes": 1952336,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/gothic_statue",
+  "attribution_required": false
+ },
+ {
+  "id": "hanging_picture_frame_01",
+  "name": "Hanging Picture Frame 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/hanging_picture_frame_01.glb",
+  "size_m": [
+   0.594,
+   0.841,
+   0.016
+  ],
+  "tris": 2586,
+  "bytes": 364208,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/hanging_picture_frame_01",
+  "attribution_required": false
+ },
+ {
+  "id": "hanging_picture_frame_02",
+  "name": "Hanging Picture Frame 2",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/hanging_picture_frame_02.glb",
+  "size_m": [
+   0.752,
+   0.5,
+   0.033
+  ],
+  "tris": 3678,
+  "bytes": 668316,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+  "attribution_required": false
+ },
+ {
+  "id": "hanging_picture_frame_03",
+  "name": "Hanging Picture Frame 3",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/hanging_picture_frame_03.glb",
+  "size_m": [
+   0.385,
+   0.502,
+   0.032
+  ],
+  "tris": 24348,
+  "bytes": 1243500,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/hanging_picture_frame_03",
+  "attribution_required": false
+ },
+ {
+  "id": "horse_head",
+  "name": "Horse Head",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/horse_head.glb",
+  "size_m": [
+   0.215,
+   0.419,
+   0.334
+  ],
+  "tris": 12068,
+  "bytes": 422932,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/horse_head",
+  "attribution_required": false
+ },
+ {
+  "id": "horse_statue_01",
+  "name": "Horse Statue 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/horse_statue_01.glb",
+  "size_m": [
+   0.163,
+   0.22,
+   0.108
+  ],
+  "tris": 22388,
+  "bytes": 993224,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/horse_statue_01",
+  "attribution_required": false
+ },
+ {
+  "id": "lion_head",
+  "name": "Lion Head",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/lion_head.glb",
+  "size_m": [
+   0.321,
+   0.436,
+   0.207
+  ],
+  "tris": 47214,
+  "bytes": 1282884,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/lion_head",
+  "attribution_required": false
+ },
+ {
+  "id": "marble_bust_01",
+  "name": "Marble Bust 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/marble_bust_01.glb",
+  "size_m": [
+   0.272,
+   0.515,
+   0.3
+  ],
+  "tris": 17456,
+  "bytes": 903392,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/marble_bust_01",
+  "attribution_required": false
+ },
+ {
+  "id": "standing_picture_frame_01",
+  "name": "Standing Picture Frame 1",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/standing_picture_frame_01.glb",
+  "size_m": [
+   0.1,
+   0.25,
+   0.201
+  ],
+  "tris": 1634,
+  "bytes": 155728,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/standing_picture_frame_01",
+  "attribution_required": false
+ },
+ {
+  "id": "standing_picture_frame_02",
+  "name": "Standing Picture Frame 2",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/standing_picture_frame_02.glb",
+  "size_m": [
+   0.102,
+   0.266,
+   0.217
+  ],
+  "tris": 2986,
+  "bytes": 215188,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/standing_picture_frame_02",
+  "attribution_required": false
+ },
+ {
+  "id": "vintage_telephone_wall_clock",
+  "name": "Vintage Telephone Wall Clock",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/vintage_telephone_wall_clock.glb",
+  "size_m": [
+   0.343,
+   0.501,
+   0.193
+  ],
+  "tris": 15864,
+  "bytes": 1096892,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_telephone_wall_clock",
+  "attribution_required": false
+ },
+ {
+  "id": "wall_clock",
+  "name": "Wall Clock",
+  "category": "decor-and-art",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/decor-and-art/wall_clock.glb",
+  "size_m": [
+   0.32,
+   0.32,
+   0.047
+  ],
+  "tris": 3658,
+  "bytes": 280744,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wall_clock",
+  "attribution_required": false
+ },
+ {
+  "id": "barrel_01",
+  "name": "Barrel 1",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/barrel_01.glb",
+  "size_m": [
+   0.563,
+   0.88,
+   0.563
+  ],
+  "tris": 2682,
+  "bytes": 736452,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/Barrel_01",
+  "attribution_required": false
+ },
+ {
+  "id": "barrel_02",
+  "name": "Barrel 2",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/barrel_02.glb",
+  "size_m": [
+   0.488,
+   0.88,
+   0.485
+  ],
+  "tris": 2688,
+  "bytes": 448248,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/Barrel_02",
+  "attribution_required": false
+ },
+ {
+  "id": "barrel_03",
+  "name": "Barrel 3",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/barrel_03.glb",
+  "size_m": [
+   0.634,
+   0.93,
+   0.639
+  ],
+  "tris": 1473,
+  "bytes": 609468,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/barrel_03",
+  "attribution_required": false
+ },
+ {
+  "id": "wooden_barrels_01",
+  "name": "Wooden Barrels 1",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/wooden_barrels_01.glb",
+  "size_m": [
+   4.44,
+   0.957,
+   3.345
+  ],
+  "tris": 33142,
+  "bytes": 2971616,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_barrels_01",
+  "attribution_required": false
+ },
+ {
+  "id": "wine_barrel_01",
+  "name": "Wine Barrel 1",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/wine_barrel_01.glb",
+  "size_m": [
+   0.742,
+   0.871,
+   0.756
+  ],
+  "tris": 10820,
+  "bytes": 961472,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wine_barrel_01",
+  "attribution_required": false
+ },
+ {
+  "id": "wooden_crate_01",
+  "name": "Wooden Crate 1",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/wooden_crate_01.glb",
+  "size_m": [
+   0.825,
+   0.35,
+   0.409
+  ],
+  "tris": 6576,
+  "bytes": 722376,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "attribution_required": false
+ },
+ {
+  "id": "wooden_crate_02",
+  "name": "Wooden Crate 2",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/wooden_crate_02.glb",
+  "size_m": [
+   0.529,
+   0.464,
+   1.166
+  ],
+  "tris": 5176,
+  "bytes": 718720,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_crate_02",
+  "attribution_required": false
+ },
+ {
+  "id": "wooden_military_crate",
+  "name": "Wooden Military Crate",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/wooden_military_crate.glb",
+  "size_m": [
+   1.242,
+   0.465,
+   0.52
+  ],
+  "tris": 22986,
+  "bytes": 1316980,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/wooden_military_crate",
+  "attribution_required": false
+ },
+ {
+  "id": "pocket_watch",
+  "name": "Pocket Watch",
+  "category": "apparel-and-personal-items",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/apparel-and-personal-items/pocket_watch.glb",
+  "size_m": [
+   0.058,
+   0.076,
+   0.016
+  ],
+  "tris": 15615,
+  "bytes": 536988,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/pocket_watch",
+  "attribution_required": false
+ },
+ {
+  "id": "sungka_board",
+  "name": "Sungka Board",
+  "category": "leisure",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/leisure/sungka_board.glb",
+  "size_m": [
+   0.14,
+   0.035,
+   0.601
+  ],
+  "tris": 7304,
+  "bytes": 450456,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/sungka_board",
+  "attribution_required": false
+ },
+ {
+  "id": "sungka_board_02",
+  "name": "Sungka Board 2",
+  "category": "leisure",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/leisure/sungka_board_02.glb",
+  "size_m": [
+   0.932,
+   0.026,
+   0.176
+  ],
+  "tris": 42558,
+  "bytes": 1584768,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/sungka_board_02",
+  "attribution_required": false
+ },
+ {
+  "id": "rubber_duck_toy",
+  "name": "Rubber Duck Toy",
+  "category": "leisure",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/leisure/rubber_duck_toy.glb",
+  "size_m": [
+   0.214,
+   0.286,
+   0.3
+  ],
+  "tris": 4288,
+  "bytes": 165928,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/rubber_duck_toy",
+  "attribution_required": false
+ },
+ {
+  "id": "standing_chalkboard_01",
+  "name": "Standing Chalkboard 1",
+  "category": "office-and-stationery",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/office-and-stationery/standing_chalkboard_01.glb",
+  "size_m": [
+   0.92,
+   1.509,
+   0.759
+  ],
+  "tris": 2372,
+  "bytes": 688540,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/standing_chalkboard_01",
+  "attribution_required": false
+ },
+ {
+  "id": "stationery_supplies",
+  "name": "Stationery Supplies",
+  "category": "office-and-stationery",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/office-and-stationery/stationery_supplies.glb",
+  "size_m": [
+   0.302,
+   0.164,
+   0.084
+  ],
+  "tris": 4412,
+  "bytes": 275776,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/stationery_supplies",
+  "attribution_required": false
+ },
+ {
+  "id": "mantel_clock_01",
+  "name": "Mantel Clock 1",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/mantel_clock_01.glb",
+  "size_m": [
+   0.342,
+   0.16,
+   0.126
+  ],
+  "tris": 25721,
+  "bytes": 806348,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/mantel_clock_01",
+  "attribution_required": false
+ },
+ {
+  "id": "vintage_grandfather_clock_01",
+  "name": "Vintage Grandfather Clock 1",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/vintage_grandfather_clock_01.glb",
+  "size_m": [
+   0.626,
+   2.191,
+   0.427
+  ],
+  "tris": 8582,
+  "bytes": 961732,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+  "attribution_required": false
+ },
+ {
+  "id": "alarm_clock_01",
+  "name": "Alarm Clock 1",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/alarm_clock_01.glb",
+  "size_m": [
+   0.132,
+   0.174,
+   0.067
+  ],
+  "tris": 8985,
+  "bytes": 439540,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/alarm_clock_01",
+  "attribution_required": false
+ },
+ {
+  "id": "vintage_microscope",
+  "name": "Vintage Microscope",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/vintage_microscope.glb",
+  "size_m": [
+   0.107,
+   0.4,
+   0.182
+  ],
+  "tris": 20631,
+  "bytes": 886600,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_microscope",
+  "attribution_required": false
+ },
+ {
+  "id": "vintage_binocular",
+  "name": "Vintage Binocular",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/vintage_binocular.glb",
+  "size_m": [
+   0.194,
+   0.068,
+   0.199
+  ],
+  "tris": 19362,
+  "bytes": 860924,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_binocular",
+  "attribution_required": false
+ },
+ {
+  "id": "bunsen_burner",
+  "name": "Bunsen Burner",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/bunsen_burner.glb",
+  "size_m": [
+   0.139,
+   0.173,
+   0.139
+  ],
+  "tris": 8434,
+  "bytes": 426552,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/bunsen_burner",
+  "attribution_required": false
+ },
+ {
+  "id": "dutch_ship_large_01",
+  "name": "Dutch Ship Large 1",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/dutch_ship_large_01.glb",
+  "size_m": [
+   34.251,
+   32.079,
+   8.387
+  ],
+  "tris": 110616,
+  "bytes": 6269756,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/dutch_ship_large_01",
+  "attribution_required": false
+ },
+ {
+  "id": "dutch_ship_large_02",
+  "name": "Dutch Ship Large 2",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/dutch_ship_large_02.glb",
+  "size_m": [
+   8.538,
+   32.079,
+   34.251
+  ],
+  "tris": 96506,
+  "bytes": 5287836,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/dutch_ship_large_02",
+  "attribution_required": false
+ },
+ {
+  "id": "dutch_ship_medium",
+  "name": "Dutch Ship Medium",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/dutch_ship_medium.glb",
+  "size_m": [
+   24.07,
+   24.657,
+   6.809
+  ],
+  "tris": 69162,
+  "bytes": 4208192,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/dutch_ship_medium",
+  "attribution_required": false
+ },
+ {
+  "id": "ship_pinnace",
+  "name": "Ship Pinnace",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/ship_pinnace.glb",
+  "size_m": [
+   9.527,
+   32.575,
+   39.789
+  ],
+  "tris": 168317,
+  "bytes": 10489568,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ship_pinnace",
+  "attribution_required": false
+ },
+ {
+  "id": "lifebuoy",
+  "name": "Lifebuoy",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/lifebuoy.glb",
+  "size_m": [
+   0.783,
+   0.841,
+   0.155
+  ],
+  "tris": 10728,
+  "bytes": 935752,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/lifebuoy",
+  "attribution_required": false
+ },
+ {
+  "id": "ocean_buoy",
+  "name": "Ocean Buoy",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/ocean_buoy.glb",
+  "size_m": [
+   1.067,
+   2.656,
+   0.952
+  ],
+  "tris": 12240,
+  "bytes": 1156300,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/ocean_buoy",
+  "attribution_required": false
+ },
+ {
+  "id": "lateral_sea_marker",
+  "name": "Lateral Sea Marker",
+  "category": "vehicles-and-transport",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/vehicles-and-transport/lateral_sea_marker.glb",
+  "size_m": [
+   3.005,
+   6.839,
+   3.005
+  ],
+  "tris": 13014,
+  "bytes": 1012204,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/lateral_sea_marker",
+  "attribution_required": false
+ },
+ {
+  "id": "gate_latch_01",
+  "name": "Gate Latch 1",
+  "category": "architecture",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/architecture/gate_latch_01.glb",
+  "size_m": [
+   0.205,
+   0.085,
+   0.075
+  ],
+  "tris": 5480,
+  "bytes": 323784,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/gate_latch_01",
+  "attribution_required": false
+ },
+ {
+  "id": "lantern_chandelier_01",
+  "name": "Lantern Chandelier 1",
+  "category": "lighting",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/lighting/lantern_chandelier_01.glb",
+  "size_m": [
+   0.579,
+   0.878,
+   0.575
+  ],
+  "tris": 5971,
+  "bytes": 1536812,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/lantern_chandelier_01",
+  "attribution_required": false
+ },
+ {
+  "id": "chinese_chandelier",
+  "name": "Chinese Chandelier",
+  "category": "lighting",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/lighting/chinese_chandelier.glb",
+  "size_m": [
+   0.878,
+   0.748,
+   0.879
+  ],
+  "tris": 7828,
+  "bytes": 910660,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/chinese_chandelier",
+  "attribution_required": false
+ },
+ {
+  "id": "old_military_crate",
+  "name": "Old Military Crate",
+  "category": "containers-and-storage",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/containers-and-storage/old_military_crate.glb",
+  "size_m": [
+   1.815,
+   0.301,
+   0.976
+  ],
+  "tris": 10476,
+  "bytes": 845000,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/old_military_crate",
+  "attribution_required": false
+ },
+ {
+  "id": "cigarette_case",
+  "name": "Cigarette Case",
+  "category": "apparel-and-personal-items",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/apparel-and-personal-items/cigarette_case.glb",
+  "size_m": [
+   0.323,
+   0.024,
+   0.101
+  ],
+  "tris": 16912,
+  "bytes": 604884,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/cigarette_case",
+  "attribution_required": false
+ },
+ {
+  "id": "vintage_lighter",
+  "name": "Vintage Lighter",
+  "category": "apparel-and-personal-items",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/apparel-and-personal-items/vintage_lighter.glb",
+  "size_m": [
+   0.08,
+   0.065,
+   0.014
+  ],
+  "tris": 3366,
+  "bytes": 270400,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_lighter",
+  "attribution_required": false
+ },
+ {
+  "id": "vintage_spacecraft_instrument",
+  "name": "Vintage Spacecraft Instrument",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/vintage_spacecraft_instrument.glb",
+  "size_m": [
+   0.41,
+   0.269,
+   0.204
+  ],
+  "tris": 13279,
+  "bytes": 714408,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/vintage_spacecraft_instrument",
+  "attribution_required": false
+ },
+ {
+  "id": "industrial_microscope",
+  "name": "Industrial Microscope",
+  "category": "electronics-and-appliances",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/electronics-and-appliances/industrial_microscope.glb",
+  "size_m": [
+   0.215,
+   0.462,
+   0.498
+  ],
+  "tris": 16598,
+  "bytes": 812504,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/industrial_microscope",
+  "attribution_required": false
+ },
+ {
+  "id": "dartboard",
+  "name": "Dartboard",
+  "category": "leisure",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/leisure/dartboard.glb",
+  "size_m": [
+   0.451,
+   0.451,
+   0.04
+  ],
+  "tris": 6800,
+  "bytes": 414248,
+  "licence": "CC0-1.0",
+  "author": "Poly Haven artist (named on the source page)",
+  "source": "https://polyhaven.com/a/dartboard",
+  "attribution_required": false
+ },
+ {
+  "id": "mosquitoinamber",
+  "name": "MosquitoInAmber",
+  "category": "curios",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/curios/mosquitoinamber.glb",
+  "size_m": [
+   0.097,
+   0.1,
+   0.088
+  ],
+  "tris": 14349,
+  "bytes": 1830484,
+  "licence": "CC-BY-4.0",
+  "author": "Model by Loïc Norgeot; mosquito scan by Geoffrey Marchal (Sketchfab, CC BY 4.0)",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MosquitoInAmber",
+  "attribution_required": true
+ },
+ {
+  "id": "waterbottle",
+  "name": "WaterBottle",
+  "category": "curios",
+  "style": "REALISTIC",
+  "file": "assets/bulk-decor/curios/waterbottle.glb",
+  "size_m": [
+   0.109,
+   0.26,
+   0.109
+  ],
+  "tris": 4510,
+  "bytes": 631656,
+  "licence": "CC0-1.0",
+  "author": "Microsoft for Everything (Khronos sample, CC0 per README)",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/WaterBottle",
+  "attribution_required": false
+ }
+]

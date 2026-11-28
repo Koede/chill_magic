@@ -90,3 +90,21 @@ All files below are from Poly Haven (https://polyhaven.com), licence CC0 1.0 (pu
 | rusty_metal_03 | texture set, 1k JPG | `assets/wishlist-cc0/textures/rusty_metal_03/` | Poly Haven artists | CC0 | https://polyhaven.com/a/rusty_metal_03 |
 
 Note: the library and bedroom picks (PR #4, `scripts/polyhaven/picks.json`) are separate. If both PRs add `assets/CREDITS.md`, keep both tables.
+
+## Clothing and closet (web/assets/clothing-closet)
+
+Full list, licences and attribution in `web/assets/clothing-closet/LICENSES-clothing-closet.md`. Found and missing items: `web/assets/clothing-closet/FOUND-NOT-FOUND-clothing-closet.md`.
+
+| Asset | Files | Author | Licence | Source |
+| --- | --- | --- | --- | --- |
+| Garden gloves | `web/assets/clothing-closet/gloves-garden.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/garden_gloves_01 |
+| Rubber boots (riding boot stand-in) | `web/assets/clothing-closet/boots-rubber.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/rubber_boots |
+| Fisherman's hat (wizard hat stand-in) | `web/assets/clothing-closet/hat-fishermans.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/fishermans_hat |
+| Painted wooden bench (closet bench) | `web/assets/clothing-closet/bench-painted-wood.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/painted_wooden_bench |
+| Worn metal rack (shoe rack stand-in) | `web/assets/clothing-closet/rack-worn-metal.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/worn_metal_rack |
+| Treasure chest (trunk, closest match) | `web/assets/clothing-closet/chest-treasure.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/treasure_chest |
+| Materials Variants Shoe | `web/assets/clothing-closet/shoe-variants.glb` | © 2021, Shopify | CC-BY 4.0 (credit required) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe |
+
+## Lighting pack (`assets/lighting/`)
+
+Nine realistic models, all CC0-1.0, from Poly Haven (zuujis-cc0 mirror, https://polyhaven.com/a/). Sources and licences are in `assets/lighting/LICENSES-lighting.md`. Found and not-found status for the lighting and metalwork list is in `assets/lighting/FOUND-NOT-FOUND-lighting.md`.

@@ -27,3 +27,4 @@ Files were downloaded from the zuujis-cc0 CC0 mirror (raw.githubusercontent.com/
 - OpenGameArt cast-iron stove and Germanic castle tower (zuujis-cc0 mirror of OGA): stylised low-poly look, not in line with the realistic brief. The mirror says CC0, but the OGA pages were not reachable to confirm. Not pulled.
 - Kenney kits: stylised, and kept out of this pass.
 - CGTrader search results: paid or with unverified licences. Not pulled.
+- Quaternius medieval packs (CC0-1.0): low-poly and stylised. Excluded by Forest's rule of realistic PBR only.

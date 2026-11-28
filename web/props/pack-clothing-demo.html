@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clothing and footwear props</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9dcc0;font:15px/1.4 Georgia,serif;overflow:hidden}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#tag{position:fixed;right:14px;top:12px;font-size:20px;letter-spacing:.04em;text-shadow:0 1px 8px #000}
+#cap{position:fixed;left:12px;bottom:12px;right:12px;max-width:min(52em,calc(100vw - 24px));font-style:italic;opacity:.85;text-shadow:0 1px 6px #000}
+#err{position:fixed;left:12px;top:12px;color:#f0a0a0;text-shadow:0 1px 6px #000}
+</style>
+</head>
+<body>
+<div id="tag">Wardrobe pack</div>
+<div id="cap">Thirteen pieces, about life size, on a turntable. Drag to orbit. Each piece turns on its own axis.</div>
+<div id="err"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../shared/prop-kit.js"></script>
+<script src="pack-clothing.js"></script>
+<script>
+(function () {
+'use strict';
+const T = THREE;
+const err = document.getElementById('err');
+window.addEventListener('error', e => { err.textContent = 'Error: ' + e.message; });
+if (!window.Props || !window.PropsClothing) { err.textContent = 'prop kit or clothing pack did not load'; return; }
+
+const P = Props.create(T, { textureBase: '../../assets/textures/' });
+const C = PropsClothing.install(P);
+
+const renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+if ('outputColorSpace' in renderer) renderer.outputColorSpace = 'srgb'; else renderer.outputEncoding = T.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.insertBefore(renderer.domElement, document.getElementById('tag'));
+
+const scene = new T.Scene();
+scene.background = new T.Color(0x0b0d12);
+scene.fog = new T.Fog(0x0b0d12, 9, 22);
+
+const camera = new T.PerspectiveCamera(34, innerWidth / innerHeight, .05, 60);
+const target = new T.Vector3(0, .7, 0);
+let yaw = .5, pitch = .32, dist = 9.5;
+function placeCamera() {
+  camera.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+  camera.lookAt(target);
+}
+placeCamera();
+
+scene.add(new T.HemisphereLight(0xfff1dc, 0x2a2430, .8));
+const key = new T.DirectionalLight(0xffe2b0, 1.5);
+key.position.set(4, 8, 5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 });
+scene.add(key);
+const fill = new T.DirectionalLight(0x9fb4d8, .35); fill.position.set(-5, 3, -4); scene.add(fill);
+
+const floor = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: 0x2a2622, roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+/* one pivot per piece on a grid; each pivot turns on its own axis */
+const names = C.names, pivots = [];
+names.forEach((name, i) => {
+  const piece = C[name]({});
+  const pivot = new T.Group();
+  pivot.position.set((i % 5 - 2) * 1.8, 0, (Math.floor(i / 5) - 1) * 2.2);
+  pivot.add(piece);
+  pivot.userData.phase = i * .37;
+  piece.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(pivot); pivots.push(pivot);
+});
+
+/* drag to orbit */
+let drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw = drag.yaw - (e.clientX - drag.x) * .006;
+  pitch = Math.max(.05, Math.min(1.2, drag.pitch + (e.clientY - drag.y) * .004));
+  placeCamera();
+});
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+const t0 = performance.now();
+function frame(now) {
+  const t = (now - t0) / 1000;
+  pivots.forEach(p => { p.rotation.y = t * .35 + p.userData.phase; });
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

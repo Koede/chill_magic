@@ -1,0 +1,2073 @@
+{
+ "licence": "CC0-1.0",
+ "count": 94,
+ "sets": [
+  {
+   "id": "acg-bark-bark001",
+   "category": "bark",
+   "name": "Bark001",
+   "source_repo": "ambientcg-materials-bark",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bark",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/bark/acg-bark-bark001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 687939,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "2a7e8c742aa0110057d7a3ff0e8ec193c26ef23b77bc778fb9258c0e41b29474",
+    "normal": "d7a275aa573a701d8814d7378abd8ea227f651ae6da33f8c57a6b862419e621e",
+    "rough": "2c0829e7a04b78234357ac6eb93173667fab9191c4340343ce88dddfcca1e6fd"
+   }
+  },
+  {
+   "id": "acg-bark-bark002",
+   "category": "bark",
+   "name": "Bark002",
+   "source_repo": "ambientcg-materials-bark",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bark",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/bark/acg-bark-bark002/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1368939,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "c9eb76535ddabf3eab1f11be6d46e4866bacd5ed8229910a5e4e3471ba36db37",
+    "albedo": "2c149035a03f1b56001ba444d5c22ad97a191a1fe3a2b90e1fdaf5a8415ca55a",
+    "normal": "e3a8e0b28ca156c9c4ab89343b55394bbef590b8b8f532be9a95aaebd286377e",
+    "rough": "2e2e898aec606742456bb83dd6b54079cfd26b3a88c145db9cc0cde75a6e21bf"
+   }
+  },
+  {
+   "id": "acg-bark-bark003",
+   "category": "bark",
+   "name": "Bark003",
+   "source_repo": "ambientcg-materials-bark",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bark",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/bark/acg-bark-bark003/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1303749,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "60351dd5bce5cc8d6be6288e207bd9be322c0ae6a834ff38e12914652cff132e",
+    "albedo": "9b0a65088b63ce2d5d2e5b7c33275dbc928e6e6674270f07ccc635d9eb742e73",
+    "normal": "22dbd485bc158140decf00e53a73390af74566990a29ad866ce18a396dc0345f",
+    "rough": "57f63ad973b506ed16a84eaa0e1c386aafb7f79100d748a59aad7d27074ef284"
+   }
+  },
+  {
+   "id": "acg-bark-bark004",
+   "category": "bark",
+   "name": "Bark004",
+   "source_repo": "ambientcg-materials-bark",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bark",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/bark/acg-bark-bark004/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1318311,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "d039dfcfa807a2c4915d5505eb935a1a173da5dc35edf7827a516b8911b48648",
+    "albedo": "63efa0c70f9a93edc15a3c568026066a55dc2c26de096b7b5aa327d5e9c6eee1",
+    "normal": "197e9ba1317517433d59f327cb7c8fac04b91b27b2f54ba16a58c4b2e329a180",
+    "rough": "e508b7dbf618087badc628ef6271290e5ecbe8163a2f6bc83957a1c9687b357a"
+   }
+  },
+  {
+   "id": "acg-bricks-4-bricks073b",
+   "category": "brick-plaster",
+   "name": "Bricks073B",
+   "source_repo": "ambientcg-materials-bricks-4",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bricks-4",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-bricks-4-bricks073b/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1247892,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "a5808352abb2ef2582899684908b5f87872da473c44ff07c17377d0d9b38759b",
+    "albedo": "e0e69d23258f80dd7f94611732e7b13a454328f5ca1f079713e9bd130a9e653d",
+    "normal": "9477fda855b5dd8c4c4fc8014b69f04f599ca5aee20e4aa11b5241a19198ddba",
+    "rough": "5372b21fce22705bb8678824461872e88647a17760b5e74794324b52d8098aaa"
+   }
+  },
+  {
+   "id": "acg-bricks-4-bricks073c",
+   "category": "brick-plaster",
+   "name": "Bricks073C",
+   "source_repo": "ambientcg-materials-bricks-4",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bricks-4",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-bricks-4-bricks073c/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1279527,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "999350a1dba23b451dc6bb0063506550ddd2dfb9e10a0253b85dadc3455d69dc",
+    "albedo": "1033cd1fd203a8191374ef572f989ca67973b9dfac2c52b6e40580a7e8fb2f9d",
+    "normal": "ae2bf68de4eddd17bb5e00022763c426364286064cb1b8bfd4ea40c19db260fc",
+    "rough": "d1838f18039599d9e40c95a0ab5380e67b54c5c19360db585cfb72fa151bcd4c"
+   }
+  },
+  {
+   "id": "acg-bricks-5-bricks091",
+   "category": "brick-plaster",
+   "name": "Bricks091",
+   "source_repo": "ambientcg-materials-bricks-5",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bricks-5",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-bricks-5-bricks091/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 834541,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "30e9aba717dc0bb215136d55616585fb0acde15aa7622d35a71b3f4da60cc6e3",
+    "albedo": "39a34df89bc520ebc489c3d9d38f316edceba2d73ca12e64d57756b2cd03e6ef",
+    "normal": "14b1ce52456d7e62480794d9b6815be22ccac0302eedf12f69bb9ffc89edd983",
+    "rough": "668999f035c568ff7eb00bdf71c2d55c1d59d892091f594af2c80282961e27e7"
+   }
+  },
+  {
+   "id": "acg-bricks-5-bricks092",
+   "category": "brick-plaster",
+   "name": "Bricks092",
+   "source_repo": "ambientcg-materials-bricks-5",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bricks-5",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-bricks-5-bricks092/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 578450,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "b253ae30ae212945793630bfbe080d7cc7cbc15f8f5659683e5c6ac68a0be8a0",
+    "albedo": "0602ee6408e34cd31921f6a0599812a6e5859254c9928d11aedd11a3138eebae",
+    "normal": "0f7fa37cb8b2c8d2e9b1f4239cec77b6d51d2832fcd185e4272ce78ac6fb5049",
+    "rough": "79008ce353161efe6448c5f04603e729e3f60d5f2777d480784a03751f1d9715"
+   }
+  },
+  {
+   "id": "acg-bricks-bricks001",
+   "category": "brick-plaster",
+   "name": "Bricks001",
+   "source_repo": "ambientcg-materials-bricks",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bricks",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-bricks-bricks001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 369545,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "496f6cfc9c1a7c7750e00927ede215de279a2b28833c51e97fdb8f1f71175a0a",
+    "normal": "e6203542a4c068cfac844a1a84b07d559b3d3a31c14bd6eb617d549c4dfdc0d5",
+    "rough": "caefa4bfd4b8fd88e57fd92a857b18ba45bf2cb8ed4d12dd1bfbaf1641625a8b"
+   }
+  },
+  {
+   "id": "acg-bricks-bricks002",
+   "category": "brick-plaster",
+   "name": "Bricks002",
+   "source_repo": "ambientcg-materials-bricks",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-bricks",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-bricks-bricks002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 621600,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "13bf3f1d37af4c2f6ee2ca5cf00a0cf604af4de979528aebd781c455ed027a39",
+    "normal": "0f6fdc6193fbb19590c8c4bf35aa53d769df3681a8c8c3e37c312e560e834f5b",
+    "rough": "6572ff2864462465cb58af784ccbdc9cde9e36693eafade52b322b854407ae1f"
+   }
+  },
+  {
+   "id": "acg-concrete-concrete002",
+   "category": "brick-plaster",
+   "name": "Concrete002",
+   "source_repo": "ambientcg-materials-concrete",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-concrete",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-concrete-concrete002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 524619,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "c0a3a89b578a1b5dbf44c12a3d8ab6866b91d267838c98221168efc4a48bf9e8",
+    "normal": "5c6d2a42df35e0b9f507c43d04194482f3ad7e3cb0173007433bfbf86400b67c",
+    "rough": "d472a0fb992c789781349224d539eb9af54aa96adf214829a13149df78f5c16f"
+   }
+  },
+  {
+   "id": "acg-painted-plaster-paintedplaster001",
+   "category": "brick-plaster",
+   "name": "PaintedPlaster001",
+   "source_repo": "ambientcg-materials-painted-plaster",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-painted-plaster",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-painted-plaster-paintedplaster001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 487337,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "68d929ee6934a135a553360e263f6402f0318d580070c02f4d2b884415292a30",
+    "normal": "5a2ac4286ef35d5740a832d588001fe6922600a89060a794a41caad8288dd0e2",
+    "rough": "db2486e8cf5135320682d6c3e62bb92357a75b5b41e22e3eb06ac1c013eb65f3"
+   }
+  },
+  {
+   "id": "acg-painted-plaster-paintedplaster002",
+   "category": "brick-plaster",
+   "name": "PaintedPlaster002",
+   "source_repo": "ambientcg-materials-painted-plaster",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-painted-plaster",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/brick-plaster/acg-painted-plaster-paintedplaster002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 438024,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "0506e139f663ee091e8e8b43c479a5754254b7c23e0f738ad68fe90b111a2be3",
+    "normal": "3e2143331324d146e26995bc960f8cbdb21b1bcf444b0a03586684c56f313c70",
+    "rough": "0c7787e24a5bcecdba0500d1cd008c4003d20998c329be98e94bc0973842beba"
+   }
+  },
+  {
+   "id": "acg-paving-stones-2-pavingstones025",
+   "category": "cobble-paving",
+   "name": "PavingStones025",
+   "source_repo": "ambientcg-materials-paving-stones-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-paving-stones-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/cobble-paving/acg-paving-stones-2-pavingstones025/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 956216,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "b93a27b9d3539e552563d69c7bc77917a9ae83fb7f8a7db0716e067062edadfc",
+    "albedo": "9346de63b910bd0c2c8c25ad39e1ff607027ba3e87678d8085e5cf6457122562",
+    "normal": "b2ba9ed2f48037f8a9cb9ca67376750e3ed91386283a10a01c653eb6f7570163",
+    "rough": "8b7b0e941a970e4856985d8d4b0a6c7bf31aeb625d81406fd845dd7c8e67bffd"
+   }
+  },
+  {
+   "id": "acg-paving-stones-2-pavingstones026",
+   "category": "cobble-paving",
+   "name": "PavingStones026",
+   "source_repo": "ambientcg-materials-paving-stones-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-paving-stones-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/cobble-paving/acg-paving-stones-2-pavingstones026/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 774008,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "f590318287326956839b4e45c3962521d13df7b8f03785597a26680633b962c5",
+    "albedo": "883ccd1d630da557618a572999225b5ca14a3bbe7319eada28449d8eeb8183ca",
+    "normal": "ba1442b725c30c0330399ee10ca1461f4906dec0f9130ccdf7d11cb241678ad8",
+    "rough": "9992c45b5b30989334b03cf97dfad9b9656d5220dc26d864627713608d3dc1f5"
+   }
+  },
+  {
+   "id": "acg-paving-stones-5-pavingstones094",
+   "category": "cobble-paving",
+   "name": "PavingStones094",
+   "source_repo": "ambientcg-materials-paving-stones-5",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-paving-stones-5",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/cobble-paving/acg-paving-stones-5-pavingstones094/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 849527,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "142c1af04f24993a00f3b9d5ede1e3e298973d1a4e23f3ed269cb64c96b3cb3e",
+    "albedo": "15378e10a823450166e1b1a97e068ade8ba5ac880071d1be1ddafbd00b8cbd17",
+    "normal": "ff2f6cf606e2a1db74c97a0950e1f7e3fddf8071369731d73ccb6b8807403421",
+    "rough": "12d8c64150429a635c24a70f6d81031b77f3abe85822098dde49fc449ddb360f"
+   }
+  },
+  {
+   "id": "acg-paving-stones-5-pavingstones095",
+   "category": "cobble-paving",
+   "name": "PavingStones095",
+   "source_repo": "ambientcg-materials-paving-stones-5",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-paving-stones-5",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/cobble-paving/acg-paving-stones-5-pavingstones095/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 816968,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "54df3dc64ca6f19b00b4e3b373da48aa6b5806a910bc7336491cc28365ddac9e",
+    "albedo": "8a76bc3affbc89d0b8532cb88b66b1e7f5218d58c907a985c8f9c10aad160f1c",
+    "normal": "9f6b7e86a106fb78d740761c216d847d8b5fc5d4489db8637e98c11f0533ec7d",
+    "rough": "b3a381f94e9e2c51fdc873a5989f1462cc5beefb4d105dc42388399023ad05ca"
+   }
+  },
+  {
+   "id": "acg-paving-stones-pavingstones001",
+   "category": "cobble-paving",
+   "name": "PavingStones001",
+   "source_repo": "ambientcg-materials-paving-stones",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-paving-stones",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/cobble-paving/acg-paving-stones-pavingstones001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 661297,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "224a6af2c4dfa01d2245b72014dd02c4828ffb9087f41326b3898e965d3aaae2",
+    "normal": "b1654fe3a31a79eded9c620a9cf1df29e143af82153a773bbcfdb66042434766",
+    "rough": "bc4c1984041757b697dbd22082aff2b43b036e4611e772e21a658ab1a0c40730"
+   }
+  },
+  {
+   "id": "acg-paving-stones-pavingstones002",
+   "category": "cobble-paving",
+   "name": "PavingStones002",
+   "source_repo": "ambientcg-materials-paving-stones",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-paving-stones",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/cobble-paving/acg-paving-stones-pavingstones002/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1398802,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "43dead54cd62c0a43b5a465d935223fa2e6d5ac54fb4356b74355ba3fde2cb91",
+    "albedo": "aeda474e073a3412a5b06d40d4e16cd5c8b8aa24ec850606784366a023eafc8b",
+    "normal": "9a0fee52050d91eb83aec2e2f0bf896c68e612ba2fd355467b2ef32a67625af3",
+    "rough": "10b9a7d3e7836b77cf5d060bd85b40efb538e47273d0ababa4610220e7ac5b6e"
+   }
+  },
+  {
+   "id": "acg-carpet-carpet001",
+   "category": "fabric",
+   "name": "Carpet001",
+   "source_repo": "ambientcg-materials-carpet",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-carpet",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-carpet-carpet001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1014933,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "603b24064bfbee2f8ac03903592be397f485a793ab6359630641ce9a446ac3dd",
+    "normal": "0cec36dbf2cfb24f16c82834c0bd8fd9a81f6ed686bb4e7ed1a5dc5239522a3c",
+    "rough": "f1311c8096b3f75bca3f427bb38fef74ffff74c52809b448137a2869096eb324"
+   }
+  },
+  {
+   "id": "acg-fabric-2-fabric029",
+   "category": "fabric",
+   "name": "Fabric029",
+   "source_repo": "ambientcg-materials-fabric-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-2-fabric029/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 895104,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "07e4dc1786b26e1ec16902d396f69f7a6688e21a5c31f74d13b1674b63e5859f",
+    "normal": "111c3f64f1656bc3eeaae1f4dd5a23ca2e6cf9d7813ae349a15b78d74b4832fc",
+    "rough": "6887e36bba2b4e70f3ae3319a277f7eec5000c77788b7829498a225a210a8505"
+   }
+  },
+  {
+   "id": "acg-fabric-2-fabric030",
+   "category": "fabric",
+   "name": "Fabric030",
+   "source_repo": "ambientcg-materials-fabric-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-2-fabric030/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1822687,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "c0f6be3cc6141868a44204dac5dc4a4f890ea585c0938bf9c06b7bf7ef99f802",
+    "albedo": "6388762708722de48cdbdfb4878b9ae6d8012de5948d564006067b629f0b84ef",
+    "normal": "c9a8f4ff15527af0b226b8a8840405f944c45a32c2e4462864d3b0136827e6e2",
+    "rough": "221bf708cb614b01ae83b856376fa79fff22dc249d8a397ab0f89dd3b7fe6da6"
+   }
+  },
+  {
+   "id": "acg-fabric-3-fabric051",
+   "category": "fabric",
+   "name": "Fabric051",
+   "source_repo": "ambientcg-materials-fabric-3",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric-3",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-3-fabric051/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1159660,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "9d27e5552f70500e4063e1b6c43b25f1bcd7ca925990b53f535a783ce0087e22",
+    "albedo": "2a07b38296410fd9bdf8050f0952b47d45947f717b489d150f92d42f705f19d0",
+    "normal": "550fe9de56496b4152a7d909c81cd40f58557a8db10a9dafa21bb8390bc8fecf",
+    "rough": "709f7cd6871510efdcde2f3116be01888b2a7898252edea3fb2b5b6d8f6932d7"
+   }
+  },
+  {
+   "id": "acg-fabric-3-fabric052",
+   "category": "fabric",
+   "name": "Fabric052",
+   "source_repo": "ambientcg-materials-fabric-3",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric-3",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-3-fabric052/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1160138,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "68d40913c80795fe8006209bb756e67ebafa125e771a51387571b1ce3eba890e",
+    "albedo": "97b96a254bff475700cf5debcb746a606730e23c3484170d5dcfe61fba8afbae",
+    "normal": "5c7f1e1971e10e8b16a908206ccf8376be9acc0a6177293dcdf321e71a798262",
+    "rough": "d0e68230053e296ddfa875bfc79368abb3340b19193cda8af82799c0c333c9b6"
+   }
+  },
+  {
+   "id": "acg-fabric-4-fabric072",
+   "category": "fabric",
+   "name": "Fabric072",
+   "source_repo": "ambientcg-materials-fabric-4",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric-4",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-4-fabric072/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1010323,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "6980c7ae5b815cf492d2d31f926c29d9a09fe14ebb7a69fc5482ea56384c30d1",
+    "normal": "cb96475d5ea8e48e3a92ee77e84a064697bbab5b03aae471af7443bd12323dcc",
+    "rough": "f1c4df11988f27236590bbd3857df0e2bddfdc52dc1f930d7087cbbd23c3fd36"
+   }
+  },
+  {
+   "id": "acg-fabric-4-fabric073",
+   "category": "fabric",
+   "name": "Fabric073",
+   "source_repo": "ambientcg-materials-fabric-4",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric-4",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-4-fabric073/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1257726,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "d6c36b82a3cf7e270609c1c7f51b5a155a2b8099373b479afe59b1ca2fb21466",
+    "normal": "60a5e12d429b4375bc112ff1457788812e6dcc47fbefbf56f56e14cb32028577",
+    "rough": "9f0d156e8be1d17feac430de6fc795f610f63d5ddbe0c2011f1f160b9f014bad"
+   }
+  },
+  {
+   "id": "acg-fabric-fabric001",
+   "category": "fabric",
+   "name": "Fabric001",
+   "source_repo": "ambientcg-materials-fabric",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-fabric001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 447121,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "e4d03bf5210d01b4b21a846b0256b5d322104094688a7f2f7babb84e8140a20a",
+    "normal": "c2b8a5e28b31b330095500eb2d4b03c635e62d526f2fac0781f1409309be1d63",
+    "rough": "1ecb388fff96904e1eead5dd1ebb270e0645c222b96c4f7343b2e84a869ef7b7"
+   }
+  },
+  {
+   "id": "acg-fabric-fabric002",
+   "category": "fabric",
+   "name": "Fabric002",
+   "source_repo": "ambientcg-materials-fabric",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-fabric002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 973180,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "2eda5e937ee0e12406683df94329863e7c13bb27de85f952e8b5289e0a13587e",
+    "normal": "5c5158f597d1bea9b470d2e3669990265841da0cbd772336612bc9b94c29020c",
+    "rough": "f55847cc682cefc751052654a9209895871fbedd7e32d7730d9bff3b2c38bc99"
+   }
+  },
+  {
+   "id": "acg-fabric-fabric003",
+   "category": "fabric",
+   "name": "Fabric003",
+   "source_repo": "ambientcg-materials-fabric",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-fabric",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/fabric/acg-fabric-fabric003/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 452996,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "76b5ebccc5fd6c250fe21d3cd270647487408e2178174cbe01ff92b603d631ec",
+    "normal": "ab8b34b4ab4e2e0ff598edc65479789ea5e598a4f61bebc34e52d036ee40cde5",
+    "rough": "aca2a3a83d9fb8cabd573b27bad1e46e5264a4656a6fe4f34f27165384af9130"
+   }
+  },
+  {
+   "id": "acg-grass-grass001",
+   "category": "grass",
+   "name": "Grass001",
+   "source_repo": "ambientcg-materials-grass",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-grass",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/grass/acg-grass-grass001/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1642929,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "a5e6e6a1c4329562e99f009313f09e44dd179dedbfb5dd679feeaf17ca122ab9",
+    "albedo": "b9b6d61bc3b6137b868a3447eef18737896acd26d58fe2f4b83ce8c0e9d3f8ad",
+    "normal": "eef0b56db5f00a6fcb3d0e0f8463e4e141e88aa85b26527a04d617b75a4ab5d2",
+    "rough": "8810effd44756341170d551501b7d0c645dc2395dbce46a8c7f1e61045258a06"
+   }
+  },
+  {
+   "id": "acg-grass-grass002",
+   "category": "grass",
+   "name": "Grass002",
+   "source_repo": "ambientcg-materials-grass",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-grass",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/grass/acg-grass-grass002/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1654719,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "3c15d3e41a49cdc4bc8d6884e9a41394e41ae257fd4aceca9e596adcc5c042c6",
+    "albedo": "9d6d920f27a38376747e0ac9458ee6449a94d382d2626b3d215d769231a023fd",
+    "normal": "23ab371ce30f33f54fca8d4c9a0a35d7e70f54ad910e6e7eb5f747b989ab9889",
+    "rough": "3fd5990ed6677e8dde54d4e56e99697a770ccafcedaea74bd538eeb6cef4cf6b"
+   }
+  },
+  {
+   "id": "acg-grass-grass003",
+   "category": "grass",
+   "name": "Grass003",
+   "source_repo": "ambientcg-materials-grass",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-grass",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/grass/acg-grass-grass003/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1690887,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "db4c5b0759a4fd2533c46df751360b69a578a34d9fca68c03e21b0b239bca872",
+    "albedo": "6beecbfe11d1c7e75784e5357d2ddd300024988e4028eb8a21838824ca80da2b",
+    "normal": "a191dbd7744c3bafbf6bf648f1a00d773cbc2249bfda61ba83666faefe59a354",
+    "rough": "43ec4aeb883c3f105c32221f393471352dc55791d89b8c0e693c81334b93c9bb"
+   }
+  },
+  {
+   "id": "acg-gravel-gravel002",
+   "category": "ground",
+   "name": "Gravel002",
+   "source_repo": "ambientcg-materials-gravel",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-gravel",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-gravel-gravel002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 938861,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "010374d62b44f77d3b84de4e53329b32edb86294fa228cfcf6c693dad79f0811",
+    "normal": "61e85ebcba0af79b9339ea1c4185e1814bbd780f9da59c0003672e1d6f546a37",
+    "rough": "2ee0bf24375e54c127038a5991236a4e5e39bdc4f950107a88d23a34bef07237"
+   }
+  },
+  {
+   "id": "acg-gravel-gravel003",
+   "category": "ground",
+   "name": "Gravel003",
+   "source_repo": "ambientcg-materials-gravel",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-gravel",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-gravel-gravel003/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1510426,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "559b1244d228f13ffb6dc5605b9ba4b4f60ae044c5eb5b9226a603a5aaed1c5e",
+    "albedo": "a07040a8bc7f018c76be20cb71c009d6cf1ac8248c4ab7852b7889825f0541db",
+    "normal": "ba5ded382d7fe80a82bef635ce6db9dae63361c09156d0440b99a97e28195c47",
+    "rough": "c96c49d8231b8f52708f54347827c6e3e8066ccd07ec7894959fcec144fef575"
+   }
+  },
+  {
+   "id": "acg-ground-2-ground023",
+   "category": "ground",
+   "name": "Ground023",
+   "source_repo": "ambientcg-materials-ground-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-2-ground023/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1581939,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "9acacb7c64099c3e570be8a58e331b1cf76a1afb80b4fdf9a0e3c1ad46d05cf3",
+    "albedo": "458156780810eefc52a945b55f11d02571042fcd077134b59bb330335f68571a",
+    "normal": "7dcdf120d837ccbd48de1a46619fa2b21d2988adf48ce9712a0028448719dc1c",
+    "rough": "639ab71c514098ba7cb1ebd017f1c7a20b7fd0e38a7ac2c5ff55e7bf2ae2f3d7"
+   }
+  },
+  {
+   "id": "acg-ground-2-ground024",
+   "category": "ground",
+   "name": "Ground024",
+   "source_repo": "ambientcg-materials-ground-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-2-ground024/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1498307,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "aecea8c4a2774881c31f4722caebab1702a067dbc19f3b85fd05dc981a7eea12",
+    "albedo": "e1814ec5ed772066736baf0a475af8bbffc8771cfabef399f0c80eb51ae519f9",
+    "normal": "a9fef33810ec7d7336886998f6818e1b7c1a4a065d0e09ce3f5af2386392067c",
+    "rough": "bc6341a03d90a2e9707446871082482168f271fab92a38c18f193dc9921f8b72"
+   }
+  },
+  {
+   "id": "acg-ground-3-ground044",
+   "category": "ground",
+   "name": "Ground044",
+   "source_repo": "ambientcg-materials-ground-3",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground-3",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-3-ground044/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1473883,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "520221ff178f8e5c62f8bd77c8eef83bc2a6d4bc781a6e9ad95e0344614c6b00",
+    "albedo": "4bb6b370719295c94e73c7d410f6bbfe93a50502d50bf49ccf74c1ac81d8ea15",
+    "normal": "ab7166159fda9cec99c00376f36fa34660e6df950d58f8502e98e61c8a08aefd",
+    "rough": "dc653dfb18d98765c238a5802d6e2883e08724413de68464fada85dd9e3ea3d7"
+   }
+  },
+  {
+   "id": "acg-ground-5-ground082l",
+   "category": "ground",
+   "name": "Ground082L",
+   "source_repo": "ambientcg-materials-ground-5",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground-5",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-5-ground082l/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1847954,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "259f9884b259389fa9ca1864ad6b92e11b7be66bf36e54116bad6c6833fec0a3",
+    "albedo": "0a6d0e5d5ac79cd762f8f3a00d43eb9d730bd1a97249a554315e1d0fe1180c31",
+    "normal": "d6abc0074d6b00363832e39b26600d65f580bd7f510030f3f46e84f5398d863e",
+    "rough": "f3f74bbade3a217e3e4c408ea9507472b57dec1dfcee8f553aee4d62a764a964"
+   }
+  },
+  {
+   "id": "acg-ground-5-ground082s",
+   "category": "ground",
+   "name": "Ground082S",
+   "source_repo": "ambientcg-materials-ground-5",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground-5",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-5-ground082s/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1721076,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "8d57e24996eb819b3744b5569c6e8e632268623dc3ecc74d8d0beb8c6e328003",
+    "albedo": "5c9a3752e7752bb4529942f1b8ce70bb2adda7b2b9589e8e0fd938ca826da895",
+    "normal": "178d9d3cc462be2ee9450be4d42a397f2ec124cd22dd999e31b450a01360f332",
+    "rough": "5a3f7c9bd4502b01ec2e70833e3a131a84e6b774639fb3df26d1f474e9a313ca"
+   }
+  },
+  {
+   "id": "acg-ground-ground001",
+   "category": "ground",
+   "name": "Ground001",
+   "source_repo": "ambientcg-materials-ground",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-ground001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 615806,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "f6eadaefb4f217346ee175a7a0606f381bc7640ae83d8b412710785d23ae144e",
+    "normal": "9490178194972c463e0c1b9466e9bc67bcc449bfe5e973b538ba9ce67ee6123f",
+    "rough": "181fd7e73a98c6804c647404cfe3b2f8b357412b63ced2dd2f0e6052856af793"
+   }
+  },
+  {
+   "id": "acg-ground-ground002",
+   "category": "ground",
+   "name": "Ground002",
+   "source_repo": "ambientcg-materials-ground",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-ground",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/ground/acg-ground-ground002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1148655,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "67ef38c79ad2fa6921dcd6d110bd9317d2b1c17fc52dd66daf7652a588a0c2dd",
+    "normal": "a4ce86d54155d27044954c8eb617d6e4dba21eb22f32abf1bec5645f0ae2705c",
+    "rough": "5591c2073f0361b9a03e63b56b395ebb46a26428d16fdb0b5acb7ace49876387"
+   }
+  },
+  {
+   "id": "acg-leather-2-leather029",
+   "category": "leather",
+   "name": "Leather029",
+   "source_repo": "ambientcg-materials-leather-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-leather-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/leather/acg-leather-2-leather029/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 833377,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "a27913852c1aa7111a8bfe35a705d925819961335a78391fd7723db6da73e586",
+    "normal": "c4f7ad61975542b86feed907aa023c711c030fe9cef21edf3483c83537cc3edf",
+    "rough": "559eba89520802da4a3608b30b0225b51257c84d33464e51e92592d0aa8c97d6"
+   }
+  },
+  {
+   "id": "acg-leather-2-leather030",
+   "category": "leather",
+   "name": "Leather030",
+   "source_repo": "ambientcg-materials-leather-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-leather-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/leather/acg-leather-2-leather030/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 831687,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "f9c37a23f64152c404d0ca33e84e6537e5ad7db3af0022b20d5aef559b865e8e",
+    "normal": "6c90ae49dd269d5fe87ce06e14bf0050e753de7225e6b18238d46b91a44fe8c8",
+    "rough": "c16587efdcab6c8288a26ba20577a17822bb90b78c3cd9cc663cb8dd04d8f0d1"
+   }
+  },
+  {
+   "id": "acg-leather-leather001",
+   "category": "leather",
+   "name": "Leather001",
+   "source_repo": "ambientcg-materials-leather",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-leather",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/leather/acg-leather-leather001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 453583,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "65e1a0fcc16cd9939881abe8e92cfd27114ef2f62ebfe09f66203a293c12be66",
+    "normal": "9db4139a524ea674cf5b8e73538c1d26ce7576be29600c1cbf44445076237afa",
+    "rough": "474c661108a552a7cf26efe038525f5545bfe0d7e9f42b4c2aacfa7b1293a811"
+   }
+  },
+  {
+   "id": "acg-leather-leather002",
+   "category": "leather",
+   "name": "Leather002",
+   "source_repo": "ambientcg-materials-leather",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-leather",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/leather/acg-leather-leather002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 631236,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "ecb62dbf234ffc5f96107ed943897dbfe9bbaee3310d78f55c8d4d5212330b5a",
+    "normal": "86bfa495a8f51075002da68aa5bca30b6378887c4c8a7181d732ee3863cace44",
+    "rough": "e48c3ef77c60a2b9ddbe4c90593b6e100cb83387f0a9ecf242f9aa298bea0682"
+   }
+  },
+  {
+   "id": "acg-metal-2-metal034",
+   "category": "metal",
+   "name": "Metal034",
+   "source_repo": "ambientcg-materials-metal-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-2-metal034/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 27632,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "9b247fca3fbffca8b9fec40b392ac246cbeb133728d41fbd5add167ec63297bd",
+    "normal": "09cae9df5198f1ba01003f6df52a4515b513bfdb9bd972d5ee559e68072c739d",
+    "rough": "d5e44d1ba081d9dd381ab6e67631725081607bb371f5cdfe8023529d799c1026"
+   }
+  },
+  {
+   "id": "acg-metal-2-metal035",
+   "category": "metal",
+   "name": "Metal035",
+   "source_repo": "ambientcg-materials-metal-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-2-metal035/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 109226,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "42de72d95fb793d436d4ae67fa6de20304e698d89f07bf7a6764d763479b1058",
+    "normal": "ac38b439951943919874df2fd39245e7cda863861523e43f0f87cb348cb576f5",
+    "rough": "4649688f030272f06f1c47fa0fff4ba7dc41acbdbae2f5d0a15c27b6a0821632"
+   }
+  },
+  {
+   "id": "acg-metal-2-metal036",
+   "category": "metal",
+   "name": "Metal036",
+   "source_repo": "ambientcg-materials-metal-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-2-metal036/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 144714,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "f7418afb4b46dd87b87486f55cd36d64a514c2024c4bc97f0250a75e17541192",
+    "normal": "857199621f23be5d5122fb1d5b4f8cb25f6baf75c34076e298c5952a27832755",
+    "rough": "707a040de55a985384a92a133240541e5553fc8878d92e720595815f991e1dfc"
+   }
+  },
+  {
+   "id": "acg-metal-3-metal056c",
+   "category": "metal",
+   "name": "Metal056C",
+   "source_repo": "ambientcg-materials-metal-3",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-3",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-3-metal056c/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 599894,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "f30cdf27867395235646010f9771739000eb44e14776da5f391bc2ae9a4f10b8",
+    "normal": "d2916e66278a81b863d6713e87795d847a40458010e6ca05e3b4ee0eddc5de76",
+    "rough": "283b50abd8b4e8f3fedce5dc0c10f5ed633055fe48a36d358fa6958a111f1120"
+   }
+  },
+  {
+   "id": "acg-metal-3-metal057a",
+   "category": "metal",
+   "name": "Metal057A",
+   "source_repo": "ambientcg-materials-metal-3",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-3",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-3-metal057a/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 75355,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "3b0a45c61a57299693f362ee8243ffc1763f7026e18fae64f1d6c48642fde9e0",
+    "normal": "0c02e236c550cbf94fe59bc73f44d2782a26dd0302656b7e17c5a8f0b4a6e239",
+    "rough": "f9cea26fd3b96907fcfee6cb6979502322d31426dd5bc40ae3d93f11654559c0"
+   }
+  },
+  {
+   "id": "acg-metal-metal001",
+   "category": "metal",
+   "name": "Metal001",
+   "source_repo": "ambientcg-materials-metal",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-metal001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 340298,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "730f8c7cf08c63e68051112ab44094334c66cf35aff54478a32c1651138ec2ea",
+    "normal": "90d136814b7d5ebfe39867775f4e7bd981c8cd01945c8f1b49cfafe30f642496",
+    "rough": "7bec7ef9627b3e00864e767c2ba735102745f62f284bcf31a29e3bcddc9b4127"
+   }
+  },
+  {
+   "id": "acg-metal-metal002",
+   "category": "metal",
+   "name": "Metal002",
+   "source_repo": "ambientcg-materials-metal",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-metal002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 416685,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "86997e1c731c65a2687ccf917ccbca2955f8819c09705c445fff1dce275b7880",
+    "normal": "72cce4176045004a57bfdc3673d1d4fd236a1f3847707e6bd302258e7aef8f6a",
+    "rough": "38378d4e12dad80facff0bf49113f9e4f7e1a7c22caf3a78a39aaff6e8c8c259"
+   }
+  },
+  {
+   "id": "acg-metal-plates-metalplates001",
+   "category": "metal",
+   "name": "MetalPlates001",
+   "source_repo": "ambientcg-materials-metal-plates",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-plates",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-plates-metalplates001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 283716,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "6532fc4e7598c85302611fe5e07c4a2d21ae5f74383d8420f153f2a0c778ed72",
+    "normal": "d69b68e3fd99eaaea3c8dc541a7df400f7448157eec98704988590bb9bf244f1",
+    "rough": "627e805fde93f8a6bc3e1caa6b621197ce70799e0da6316d72f320684fc6eb6b"
+   }
+  },
+  {
+   "id": "acg-metal-plates-metalplates002",
+   "category": "metal",
+   "name": "MetalPlates002",
+   "source_repo": "ambientcg-materials-metal-plates",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-metal-plates",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-metal-plates-metalplates002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 277051,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "3f5eb51de314505fb02b124b5505fc03628bb8c3b4a7ceee1838ed4a060a7a0a",
+    "normal": "5b4b4a51664e2f8a45697a9202cd59eea71958308a2b3df7387038c4fe57295e",
+    "rough": "df908267aa67011907b6212bff09dbeb44fd856ff408699092b791e708b91f26"
+   }
+  },
+  {
+   "id": "acg-rust-rust001",
+   "category": "metal",
+   "name": "Rust001",
+   "source_repo": "ambientcg-materials-rust",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rust",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/metal/acg-rust-rust001/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 262540,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "7d363e639eb73b0d724083694eca7cd2ea1a8984a40c994e8c5c7abbb2f42954",
+    "albedo": "539cabf8dd69c5c76fdde37867fffdf39944637b175b09ec8e66f1c7bf208c32",
+    "normal": "042bca7f2828a73651c2c4e3f2ecc6a273de8cb9445959aaea2280bea6bc9972",
+    "rough": "a0c9f1c21c2dee12a33256099a723dd0de063dedcbda42cf7210a36d12084239"
+   }
+  },
+  {
+   "id": "ph-paper-and-card-decrepit-wallpaper",
+   "category": "paper",
+   "name": "decrepit_wallpaper",
+   "source_repo": "polyhaven-textures-paper-and-card",
+   "source_url": "https://github.com/zuujis-cc0/polyhaven-textures-paper-and-card",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/paper/ph-paper-and-card-decrepit-wallpaper/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 574012,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "8aeb11915fe479837a58ea4fa5807adae325843e1b6a0a978ce4593035f3fac0",
+    "arm": "2649a9978007cf3ba1437d8d1f7b478f71ac02bbcaf213e9704ac5675e74b6f4",
+    "albedo": "895823967eba5296c0928694d1299964aa1884184215c510515fb246f5bbe4ec",
+    "normal": "dcb75f00c055b23f82250ef5c7ced71a5e28e197a563ff69011d8deb2c45a83c",
+    "rough": "25dd0dfc2021fe98fa40fbeaed8e634e420c2a34fa9227f36525d56b01cec22d"
+   }
+  },
+  {
+   "id": "acg-roofing-tiles-roofingtiles001",
+   "category": "roof-tiles",
+   "name": "RoofingTiles001",
+   "source_repo": "ambientcg-materials-roofing-tiles",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-roofing-tiles",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-roofing-tiles-roofingtiles001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 891065,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "e4cd7ab4c26444c5108bb7161b1085ca703c2a122cf83649409cd756fbe905b0",
+    "normal": "6aeb3936d1e3d6cba0387f47f5b8a324870157314318341acc460f8a9b77692d",
+    "rough": "a49985868ce4fe241cea0fda59ce7db0a5fd9d7df75bc9f99a67c106a67b4607"
+   }
+  },
+  {
+   "id": "acg-roofing-tiles-roofingtiles002",
+   "category": "roof-tiles",
+   "name": "RoofingTiles002",
+   "source_repo": "ambientcg-materials-roofing-tiles",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-roofing-tiles",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-roofing-tiles-roofingtiles002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 892007,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "d5fccc1387affad430890ebc47e55722f80e1ff83ba47054b1f93e638f22d7d3",
+    "normal": "4469f03be58cc2c9a5a13804374b3790638fdbaf95669167360b8382c4d9c60e",
+    "rough": "3453e044f36656ed341b6fa4fec933b3e5e7faa84a4194b036bdb948fa7f48d6"
+   }
+  },
+  {
+   "id": "acg-roofing-tiles-roofingtiles003",
+   "category": "roof-tiles",
+   "name": "RoofingTiles003",
+   "source_repo": "ambientcg-materials-roofing-tiles",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-roofing-tiles",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-roofing-tiles-roofingtiles003/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 946945,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "b984977aa581fa1d8484279f23870b1508914cc954f541e347ae88d4a1af82bc",
+    "normal": "7d5d5912fb04003ebc46d1d1d7f5c802f5774be0a155d40e3c60c2c21e6b2835",
+    "rough": "6d4e66713ba800157b029139988068830a705f1686418332526c4c9bff448aaa"
+   }
+  },
+  {
+   "id": "acg-tiles-3-tiles070",
+   "category": "roof-tiles",
+   "name": "Tiles070",
+   "source_repo": "ambientcg-materials-tiles-3",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-tiles-3",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-tiles-3-tiles070/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1220573,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "657e4a513bf5f635375b50ab933f2ff645cef8272c2237d92912883f78d8d633",
+    "albedo": "ae356b0d6971c96f7b654d9bb9f9e19d06da131c573661e46cde3260f0e10637",
+    "normal": "4792a5dc8d2b0e73c2bec1a637eb7f1549e0308d0249f98e6ad482b531425e06",
+    "rough": "83b25475ef0c9d370f9adadcdad757534b9e415ff39ee7a66024b3ccdc0b63ae"
+   }
+  },
+  {
+   "id": "acg-tiles-4-tiles098",
+   "category": "roof-tiles",
+   "name": "Tiles098",
+   "source_repo": "ambientcg-materials-tiles-4",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-tiles-4",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-tiles-4-tiles098/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1001809,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "b468999616deb3abbf615527cc3efb223525f28e320a8f56bd2a8b8ca7eb6a40",
+    "albedo": "6b798feb164aa190cae9bbd2033364810290e7e56be79f32c95dae9777170216",
+    "normal": "4466b0bca7d8e297305fd5b36fb21a1cb60da42d7caf2dc2750162569e280b18",
+    "rough": "6ae66a754570dd08af58991ec2b1432c076259eb2147c47b9239915a43aa1677"
+   }
+  },
+  {
+   "id": "acg-tiles-4-tiles099",
+   "category": "roof-tiles",
+   "name": "Tiles099",
+   "source_repo": "ambientcg-materials-tiles-4",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-tiles-4",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-tiles-4-tiles099/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1067181,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "793e10e41f1016bc7b0f863e8046542af72b271acecd35f04a62a9431999b6f0",
+    "albedo": "0132d42eec257589ca4b8fae239ee49a77a92daaef09f0e8482d5450f62e460c",
+    "normal": "c040586abb2271d7106aa516ab213a6632c101f651b083d2fb3a158a906a2cce",
+    "rough": "4a192a7561ccdc8201862debe32a7c977cc91107b8e17ecd74fe59c749ba02fd"
+   }
+  },
+  {
+   "id": "acg-tiles-tiles001",
+   "category": "roof-tiles",
+   "name": "Tiles001",
+   "source_repo": "ambientcg-materials-tiles",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-tiles",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-tiles-tiles001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 604688,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "6f8be2ade173fc1fd8cf71669438f578e70cb3ba1f31e911d5f0843a0f30ca0d",
+    "normal": "8d57ad98b599a0a41c61d8b64ecc82e19c300d8969b9300891edd48ffc616bdc",
+    "rough": "d00161f1075450ef6054270d885cc91e0a8b13a46b51a3e115b2c2aca978f692"
+   }
+  },
+  {
+   "id": "acg-tiles-tiles002",
+   "category": "roof-tiles",
+   "name": "Tiles002",
+   "source_repo": "ambientcg-materials-tiles",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-tiles",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/roof-tiles/acg-tiles-tiles002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 125909,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "7fe51b8792c1127329b10b5f8557a3559e7d85f9756ccf91b272af51e3c711f9",
+    "normal": "dabd3fa1475052acc0fa2a148052bb676d792e13879bedcee05cefa2e2ba62ed",
+    "rough": "83ed372b7a85d7ee3c848e2d625cd10e0b2382787b50893cbc81a8c5f6377bbd"
+   }
+  },
+  {
+   "id": "acg-snow-snow001",
+   "category": "snow",
+   "name": "Snow001",
+   "source_repo": "ambientcg-materials-snow",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-snow",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/snow/acg-snow-snow001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 492548,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "fa0323dae7fee84773fc7d7ad4a2cacc9fd41771fdf93522d5d8ba4b0f9a796f",
+    "normal": "e32616dc4eb25a5f28324c99f2c395e6150cd4a795e9ed48dfb3380b265eb941",
+    "rough": "fb9f2eaba6b3f851a1be8576437f7924321fa7458a1c1ddf94c13701a2428ba3"
+   }
+  },
+  {
+   "id": "acg-snow-snow002",
+   "category": "snow",
+   "name": "Snow002",
+   "source_repo": "ambientcg-materials-snow",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-snow",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/snow/acg-snow-snow002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 437129,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "c038848e3574552c0ae93dadc3582dd8d43cb104f72289e2c9d6876ae4b977fe",
+    "normal": "c2653e873b486f9a121f9221e4149d9a5f595fee17ac599d3941b0919f21b762",
+    "rough": "977a2799f13a1d6de6ca98e93df5edfbbdbf26faf7f48fe1720863cffdaa7a91"
+   }
+  },
+  {
+   "id": "acg-snow-snow003",
+   "category": "snow",
+   "name": "Snow003",
+   "source_repo": "ambientcg-materials-snow",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-snow",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/snow/acg-snow-snow003/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 531505,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "675daabff0eb65fb8ef1563fbc5681003a198a02ba38ae965ad19ea5199782b7",
+    "normal": "a47a7159f9a29d4a79da80e62924e910e6950f6b38c69699b0c559ab221838d0",
+    "rough": "b3925081b995b151dacca649d3d30b81fbc062a0161bfb3f19f1296031aade97"
+   }
+  },
+  {
+   "id": "acg-granite-granite001a",
+   "category": "stone",
+   "name": "Granite001A",
+   "source_repo": "ambientcg-materials-granite",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-granite",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-granite-granite001a/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 665134,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "3df54e01319611b02ec6207e5afa3f468c77cf4af128dcf3f5ec3ed5df12de1b",
+    "normal": "c1f32af1b5021db96f95a8241c8100777fdc0920b964837259b9fdd100714221",
+    "rough": "48f427fc3cb05c334da6e203e5dbb4ae54cb1eeeebeab568497b056aa1427070"
+   }
+  },
+  {
+   "id": "acg-granite-granite001b",
+   "category": "stone",
+   "name": "Granite001B",
+   "source_repo": "ambientcg-materials-granite",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-granite",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-granite-granite001b/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 815681,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "14c47277d395c14372e9ec2a1c3b06d2f9b3a5a3c4a75796226cff4b7d460eee",
+    "normal": "204d44456a59f001a71155796123f5a7b02f73e83a889102d7c683ace030fb6a",
+    "rough": "16e36b5dd5a70e98462e8a20cfb147d8a7a358b8c651053787438b3cf8e8c0d3"
+   }
+  },
+  {
+   "id": "acg-marble-marble001",
+   "category": "stone",
+   "name": "Marble001",
+   "source_repo": "ambientcg-materials-marble",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-marble",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-marble-marble001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 465252,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "953f608af2db75ad55d041bca4626a5a8255eeeb2e7cd18fd2467921b011e90a",
+    "normal": "18e861a239f679af261c0a14cd0ed088d84595b45f2877b6476f0c0f1e3a4a9b",
+    "rough": "2b83bb56f640a164676fbb5ade3324bf1270186556f3356aa07e1b070cc50af5"
+   }
+  },
+  {
+   "id": "acg-marble-marble002",
+   "category": "stone",
+   "name": "Marble002",
+   "source_repo": "ambientcg-materials-marble",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-marble",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-marble-marble002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 410871,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "22e99fefa10ebd6fc80a32ffec94a2983465f7a7a8366a2d53a23407f5539320",
+    "normal": "7758e1a70cd6f89f4b985852dad25e6c338729cf6476d89e0dabb97fda4c23ad",
+    "rough": "505a86ddb63ca3faa78f83a03c51be89b6f87010cf6da35e27df39e638a47c9a"
+   }
+  },
+  {
+   "id": "acg-rock-2-rock027",
+   "category": "stone",
+   "name": "Rock027",
+   "source_repo": "ambientcg-materials-rock-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rock-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rock-2-rock027/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 516168,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "272fdf086e39ad784b0e119c369aa0fd3068ed1bbb8dbaa789bf66f20d9a866e",
+    "albedo": "d86c2b71384cab25ab6498b50e88842af681b08640ecc8d832923f03b9f6dc6e",
+    "normal": "6f101dd51bfe667deb92662be4233e339f1e79f89f88798df1f0e5bc33b5c7a5",
+    "rough": "eaa46e944d043213568d69c86d30db47e8897ee27b10923c6253e3cb196f550e"
+   }
+  },
+  {
+   "id": "acg-rock-2-rock028",
+   "category": "stone",
+   "name": "Rock028",
+   "source_repo": "ambientcg-materials-rock-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rock-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rock-2-rock028/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1300874,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "288463b438063c8ea1aa718f3fcd2df1700d0e2dabeaa7fcf8a9ed89f2b26a7f",
+    "albedo": "be60af350ee59a7a0cbda2eee4d91ce6b9b4f6a91ad5a0952db53009986c644f",
+    "normal": "f4e01670a3750b81d90f33cd1f4eeec46f8cf3cec69b55fccd49e642655357dd",
+    "rough": "cab4a8c8b4868369822e6f8d51f458f85c57e9bb667df45df5a76f173cbfda52"
+   }
+  },
+  {
+   "id": "acg-rock-rock001",
+   "category": "stone",
+   "name": "Rock001",
+   "source_repo": "ambientcg-materials-rock",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rock",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rock-rock001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1213056,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "3c4e4915ff214401ac0709c6e5f385d95439ca9692dbda2551e97f0b060aeb38",
+    "normal": "8826b435cbfa9ae7c4c925d1d5777b8304922a1745c2e2386576cf028398c2ad",
+    "rough": "30ac605ba3060ff8714be873c0411cf1f0b6e4dc0ac7c123d1a73546a01e3dc6"
+   }
+  },
+  {
+   "id": "acg-rock-rock002",
+   "category": "stone",
+   "name": "Rock002",
+   "source_repo": "ambientcg-materials-rock",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rock",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rock-rock002/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1029828,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "7fa3ca9b0ef94d67dc65803e76f813ade637cc5867859203d0165b2c4a0a792c",
+    "albedo": "92988d995b04a31ecc1c9a5125b86af2f065af60bcd6ed62d191ddf490459c3e",
+    "normal": "ad39c4cb0992bb4674e0a7d8efbd86a00789f7aca651a6b8345f58761ea4b26e",
+    "rough": "563c4878100470d6102542c1ac243b5371c30a7b25cb966d1f2b290b029f2572"
+   }
+  },
+  {
+   "id": "acg-rock-rock003",
+   "category": "stone",
+   "name": "Rock003",
+   "source_repo": "ambientcg-materials-rock",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rock",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rock-rock003/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1175222,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "ad4cadf9b1f58abbb874e827df6d479b56a15816db0087fc44869e1ac13a9298",
+    "albedo": "b31760cc233e3763306c73eaf63b91a8d3c9c60a96d3151e445d47ce45e8ba77",
+    "normal": "e54d1b8dadfc45c7df85b6b5827788874cb8b49b6c91230d4167e9a6ee2216ef",
+    "rough": "6196d13b17c1718732959c1ce6d9e72b5e0cfe26fc8b8556149fde73c587864f"
+   }
+  },
+  {
+   "id": "acg-rocks-rocks001",
+   "category": "stone",
+   "name": "Rocks001",
+   "source_repo": "ambientcg-materials-rocks",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rocks",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rocks-rocks001/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 926808,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "2360ac727fdc0876b708cdd02e4b0205c85f5bc36e0c314b6250962733ffd470",
+    "albedo": "d65eca3af65c76e279f66be7ec2f4b93b5fe0549eadd8fef4f7e6a9099ee749a",
+    "normal": "863fc934608633430747369296dfb22293aa3f5bea4f48efad38e645fd938a5d",
+    "rough": "124d578381c438c0d8292363ce4816fab4168f3f24d9f65fbcaf67a5f8bd659f"
+   }
+  },
+  {
+   "id": "acg-rocks-rocks002",
+   "category": "stone",
+   "name": "Rocks002",
+   "source_repo": "ambientcg-materials-rocks",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-rocks",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/acg-rocks-rocks002/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1038681,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "fd00f474b67b373f38ce2b003b16be37697bcade60c3a0c0dc3cf6755e5a3aca",
+    "albedo": "b3ac268acc064915b3f92f2d6b2e76fbb0a88e30bd8c57f3be7ae4386f198738",
+    "normal": "fce46dc46e2bc63f04867d769e52719d51383663a580d5c6bf0cabf79d13a1ce",
+    "rough": "773f16452ae666017f122ab02aafb895574cebbfb69b5823d2cf2d26af5e28c0"
+   }
+  },
+  {
+   "id": "ph-stone-2-granite-tile-03",
+   "category": "stone",
+   "name": "granite_tile_03",
+   "source_repo": "polyhaven-textures-stone-2",
+   "source_url": "https://github.com/zuujis-cc0/polyhaven-textures-stone-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/ph-stone-2-granite-tile-03/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 750880,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "0d507ea8de822de5a2f7bf7ee26271b1a3a27da7f1f7ad58ebc721a6d5ca560d",
+    "arm": "13e2e13adc697b9e70a7a1f902ba5111ca518560ebbd5eaed9fd05c0ccc51c28",
+    "albedo": "bdb28bea17413f1a05b0498b43e9f61f253bb72d753d3bf6b555cbf5f3c9b1b4",
+    "normal": "016a678038f885f58fdb2ab642835dddd5a4d1302dbec8cb656e37ddd17dbbff",
+    "rough": "2ba3725af246e0f4a07ca7c23500fbc05f2f7961bdb055dfb95442f2d99a4a84"
+   }
+  },
+  {
+   "id": "ph-stone-aerial-grass-rock",
+   "category": "stone",
+   "name": "aerial_grass_rock",
+   "source_repo": "polyhaven-textures-stone",
+   "source_url": "https://github.com/zuujis-cc0/polyhaven-textures-stone",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/stone/ph-stone-aerial-grass-rock/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1107848,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "4ad3b0c6d03f3a427a2195c115bb3a9c05924383d04309c7f2b1b14086aa4b9d",
+    "arm": "95d8f5180bafaab3f76c394cee3dca9b4f8ca6531281c00c4a06e4485d0ab956",
+    "albedo": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d",
+    "normal": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78",
+    "rough": "b9f3f76aba74007f708333c0dbe73c52eb83ea0c4187a13e2e994f888a25114a"
+   }
+  },
+  {
+   "id": "acg-wicker-wicker001",
+   "category": "wicker",
+   "name": "Wicker001",
+   "source_repo": "ambientcg-materials-wicker",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wicker",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wicker/acg-wicker-wicker001/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 966715,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "91366e398846aac08ed3ffb5821c55d559b397fbda6b80325744b4e33fd3deb3",
+    "albedo": "ae306bfb80a550f10b212473caae22ed83404e15f4cdd4029e1eddf9b1fc9739",
+    "normal": "f9928f53dc6f7fe5ace2de36404feb70cfe2392e4d62ef2c4991f6bf8a32bf5c",
+    "rough": "5c86895d1712da54d53891022950ff56dcea9268123a41debc10fd25763998f7"
+   }
+  },
+  {
+   "id": "acg-wicker-wicker002",
+   "category": "wicker",
+   "name": "Wicker002",
+   "source_repo": "ambientcg-materials-wicker",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wicker",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wicker/acg-wicker-wicker002/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 1046904,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "bb755fc9ef3c29ec8f2526752da6726e709317190c3cd1a217bd9beb5e933d99",
+    "albedo": "590117c0c6e9e66b96a9e05adbc28899099c3e04e79cd6fbceeeebc4511dae3d",
+    "normal": "c1689bfaeb897077965a4e2f09a87d32d4b67e625348bf82597f34e4d72774ab",
+    "rough": "7bb69c5807645e3c01003d228bf73bf1a78bf76238f5688bb4a2290f6ca4db38"
+   }
+  },
+  {
+   "id": "acg-planks-2-planks024a",
+   "category": "wood",
+   "name": "Planks024A",
+   "source_repo": "ambientcg-materials-planks-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-planks-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-planks-2-planks024a/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 645627,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "856f22093bfacbac1bb8ed7d9d2abe0191658c40afabe8f12f1b6edd3aa8e395",
+    "albedo": "f765baa74c65f4f0d1eb34740ac3c46719df7b021d2e84249e88d4b29b84932a",
+    "normal": "9d5e528f69703ce37541fd24bf9505b994d7cddfefb8f949a320f1e058a46451",
+    "rough": "9c81d00f04e02f022d880f05e64debda72a793b8aad9fae2525c54e5b57af1d9"
+   }
+  },
+  {
+   "id": "acg-planks-2-planks024b",
+   "category": "wood",
+   "name": "Planks024B",
+   "source_repo": "ambientcg-materials-planks-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-planks-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-planks-2-planks024b/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 667584,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "3430693a1db53d1c7c2db210d33d20eee5513008efd8f9575970ba182778e346",
+    "albedo": "1e1580ebec9109f72023e1e83d117eaed1ef2b96859abdc8cf8998c892e5df9d",
+    "normal": "69ba3f9cbe2458b35b7de20a8068b04a7273c70b077434c884b29a4349faa004",
+    "rough": "ae2ca451f1f2453506e0cb4d5bb6beea12b2e13df495a552ea6fdbf3e03f9a7d"
+   }
+  },
+  {
+   "id": "acg-wood-2-wood035",
+   "category": "wood",
+   "name": "Wood035",
+   "source_repo": "ambientcg-materials-wood-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-2-wood035/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 879393,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "e3584ff468e6b6c53e051c8c0da9ab8769a3769a2b6781b9a24211c14a9c6960",
+    "normal": "9d0db2616c5511f29c135da71d08552482e3d42f95ad8e76fe655aec7f9f0a24",
+    "rough": "738a1b5b67c3ec8a9efeb3136c3c5adf4dc3081a39114b48863821479f08e054"
+   }
+  },
+  {
+   "id": "acg-wood-2-wood036",
+   "category": "wood",
+   "name": "Wood036",
+   "source_repo": "ambientcg-materials-wood-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-2-wood036/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 713031,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "07c584987cc266559076a863c1cf9d163eb77f14561d56c6d5a7602390e0d2ff",
+    "normal": "efca2240f58bba75bccd0522e79e12eef80fd6887abb2739b4ba72ac035a2a2d",
+    "rough": "6b9928f9f76c4d267db8d1094775283fc78e0a7f5aeb7a213306a096f5a53cde"
+   }
+  },
+  {
+   "id": "acg-wood-floor-2-woodfloor035",
+   "category": "wood",
+   "name": "WoodFloor035",
+   "source_repo": "ambientcg-materials-wood-floor-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-floor-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-floor-2-woodfloor035/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 544662,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "78f24e47e0b3c70c3093850e6945eb887ac408fbabb0f53f3718dc0c980f0715",
+    "albedo": "b248fb808c9cb514b7794834aa1dd773d51420d80f4ac4c7279ab5d8cd88533f",
+    "normal": "73ecdd7399618c832b5c3e312b6233c08016bfb4dd6a41ac55bffb4f22011646",
+    "rough": "f8259990ace92aec380c80bfdcee2bdbb9da69bd11e8c59a793b9114d3ea6f24"
+   }
+  },
+  {
+   "id": "acg-wood-floor-2-woodfloor036",
+   "category": "wood",
+   "name": "WoodFloor036",
+   "source_repo": "ambientcg-materials-wood-floor-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-floor-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-floor-2-woodfloor036/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 450030,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "745dc2c9a18254bd659f698b472ce3754df9029b03761bf5de003f21e5f4a2a5",
+    "albedo": "f23b9280d11eb6576c6fc93df3e1116e5cc52993137523d9386ab565be238f92",
+    "normal": "9b833f319bddd16ad53c99f37d170994bdd11c19fa77816e37b0a03d76a2db50",
+    "rough": "8657f7788ae592b848e22b96eec18c7c22042f37b410063d81e55062790a35d0"
+   }
+  },
+  {
+   "id": "acg-wood-floor-2-woodfloor037",
+   "category": "wood",
+   "name": "WoodFloor037",
+   "source_repo": "ambientcg-materials-wood-floor-2",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-floor-2",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-floor-2-woodfloor037/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 477734,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "72ca64088f9e02ae8f0ef53d0707ff3a4d1b98ad3f4e5a12f50d765b20f6b511",
+    "albedo": "799bc4e9de0ca280aa891f5a94eb3d43afd230690e6a52ea4fb2724b4543d2a3",
+    "normal": "b1eb76b845f2cd8044887d3d059075f3a95a5d62dfb50ab2a991826d26a0a54d",
+    "rough": "ca4f76f7dfee9fc37c332b3f72ba655f93f0a779aa9229ed3fa6e65a0e5ad459"
+   }
+  },
+  {
+   "id": "acg-wood-floor-woodfloor001",
+   "category": "wood",
+   "name": "WoodFloor001",
+   "source_repo": "ambientcg-materials-wood-floor",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-floor",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-floor-woodfloor001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 310474,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "bb978f99ee996136b89a630b076a6625aeaf28f3c83a83bed61e58ed5cf8628d",
+    "normal": "836707a926b31597f26694aabf7f5f9f747092a5a8937f2dd5a9f40e98803785",
+    "rough": "12eaebb25eb5c37ac155275482aa4a0c688753469a6ce7d18d9451ef1ade7eeb"
+   }
+  },
+  {
+   "id": "acg-wood-floor-woodfloor002",
+   "category": "wood",
+   "name": "WoodFloor002",
+   "source_repo": "ambientcg-materials-wood-floor",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-floor",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-floor-woodfloor002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 296042,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "eda17bd1bd20ffc91c67205ebc2913a079d65e49bfbdfbf59e7cb4756c8a01c9",
+    "normal": "2987f46e3fc45718ae0c0c870416ef07a01274e9e8a633ca14ed3bfb5814385b",
+    "rough": "5315be0aeadeb4aae06347b2f2ea5f3bcea00fdc9dd23fbc1997c0262815ac28"
+   }
+  },
+  {
+   "id": "acg-wood-floor-woodfloor003",
+   "category": "wood",
+   "name": "WoodFloor003",
+   "source_repo": "ambientcg-materials-wood-floor",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood-floor",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-floor-woodfloor003/",
+   "maps": [
+    "albedo.jpg",
+    "ao.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 902433,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "ao": "ad0d225599e3ed5b61ed20d18664988c51aaa0e98e615ba32731f33285657b7b",
+    "albedo": "abbf3aa26fa7abbe9dd6d047ca15e8bf5745261309327ed27c4aee65dd04aaaf",
+    "normal": "562241d5af4a61e9541cd9bc946f35d502cfe3aed50893f140de6cce25dc419d",
+    "rough": "2ec598c4e89c2c17c5f97c9dd4122cb622c6da4878788092c9dbc46f7cf99027"
+   }
+  },
+  {
+   "id": "acg-wood-wood001",
+   "category": "wood",
+   "name": "Wood001",
+   "source_repo": "ambientcg-materials-wood",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-wood001/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 659675,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "3288ceaaaa5389bbb737a070eda4226428f9670985cbaa98bde9abe2b644f9fe",
+    "normal": "41416669b2084b013215dbb33e44c41b713aa3236c2710186689a0347d275781",
+    "rough": "4e0241a950abc860b4056bdf9a93534d7655dd37de78e4f77a4063a725809c0d"
+   }
+  },
+  {
+   "id": "acg-wood-wood002",
+   "category": "wood",
+   "name": "Wood002",
+   "source_repo": "ambientcg-materials-wood",
+   "source_url": "https://github.com/zuujis-cc0/ambientcg-materials-wood",
+   "licence": "CC0-1.0",
+   "path": "bulk-textures/wood/acg-wood-wood002/",
+   "maps": [
+    "albedo.jpg",
+    "normal.jpg",
+    "rough.jpg"
+   ],
+   "bytes": 462318,
+   "resolution": "1K (1024 px)",
+   "source_sha256": {
+    "albedo": "5a2490421048b74b17d92301804e2f67926a317616d7e625a3ec6e3b9eedaf8d",
+    "normal": "8ed7d99e15923d5f77c33ca68dea360240e97d3f0a9b2ed09f13ba595cd63c8d",
+    "rough": "00cc54ca9a607129576bcd1e090bb56e4a90be797af2ede3e94dd9eae75c7e00"
+   }
+  }
+ ]
+}
