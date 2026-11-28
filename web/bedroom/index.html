@@ -3238,7 +3238,8 @@ function parts(dt, t) {
   if (!CO.busy) for (const g of FOLK) if (g.free && g.state === 'stand' && g.bl >= 1 && g.mind && !g.mind.goal) { const p = g.st.pos, out = (c, r) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d < r) { const a = d > .01 ? Math.atan2(dz, dx) : Math.atan2(pos.z - c.z, pos.x - c.x) + 2.2; p.x = ease(p.x, c.x + Math.cos(a) * r, 5, dt); p.z = ease(p.z, c.z + Math.sin(a) * r, 5, dt); } };
     if (P.tea.t > .1) out(TEAW, .62); if (P.trap.t > .1) out(TRAPW, .5); if (P.bed.t > .05 && p.z > BED.z0 - .2 && p.z < BED.z1 + .2) { const edge = BED.x1 + bedRig.position.x + .3; if (p.x < edge) p.x = ease(p.x, edge, 6, dt); } }
   trapLid.rotation.x = -1.9 * P.trap.e; trapLight.intensity = 26 * P.trap.e * (.92 + .08 * Math.sin(t * 6.3)); trapGlow.material.opacity = P.trap.e;
-  bedRig.position.x = bedReady ? -BEDSLIDE * (1 - P.bed.e) : 0;
+  P.bed.t = 1; P.bed.e = 1;   // the bed stays where it is: no slide-out
+  bedRig.position.x = 0;
   bedThing.pos.set(BED.x1 - .8 + bedRig.position.x, .6, 1.2); bedFoot.pos.set(BED.x1 + bedRig.position.x, .3, 1.2);
   deskFlap.rotation.x = Math.PI / 2 * (1 - P.desk.e);
   const la = lerp(66, 112, P.ladder.e) * DEG; ladderRig.rotation.y = -la; ladderThing.pos.copy(W3(1.2 * Math.cos(la), 1.25, 1.2 * Math.sin(la)));
