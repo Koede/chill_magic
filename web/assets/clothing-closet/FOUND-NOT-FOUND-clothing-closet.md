@@ -39,3 +39,6 @@ Of the 23 rows above:
 - NOT FOUND, with no stand-in: 14.
 
 Shoe: `shoe-variants.glb` (CC-BY 4.0, Shopify) is pulled in as a realistic shoe for a rack. It is not on the list, so it is not counted above.
+
+## Group 4 update (realistic models added)
+- Corset on a fabric mannequin (Khronos `Corset`, CC0): `g4-clothing-armour-characters/corset_mannequin.glb`. Partly covers the dress form and dresses.
