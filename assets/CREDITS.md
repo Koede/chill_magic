@@ -46,3 +46,7 @@ These were made by the scripts in `scripts/` from noise, maths and the fonts abo
 - **CC0** (Poly Haven, ambientCG, many Freesound sounds): no credit needed, but list them here anyway so you know where they came from.
 - **CC-BY** (some Freesound sounds): credit is required. Add the author, title, link and licence here, and put the same line in the game's credits.
 - **Fab / Megascans**: Fab Standard License. Fine to ship inside a game, not as loose files. Note the listing URL here.
+
+## Courtyards (web/courtyards)
+
+Uses the Poly Haven photo textures already listed above (castle_wall_slates, rustic_stone_wall, basalt_wall, flagstone_floor, cedar_rafter, roof_slates_02, rough_pine_door; CC0) and the shared sound module. Bark, leaves, moss, bronze patina, grass, statues, ferns and all models are drawn procedurally in the browser, with no outside assets.
