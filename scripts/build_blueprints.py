@@ -78,6 +78,56 @@ VARIANTS = [
       chairs=[(-1.2, 1.2), (1.2, -1.0)]),
 ]
 
+# Second main area ideas: an annex room joined to the round room. Each entry:
+# (title, note, wall_th or None, (cx, cy) annex centre, (w, h), items). wall_th = a new doorway cut in the
+# round wall at that angle with a short passage to the annex; None = the annex opens off the end of an existing
+# alcove (the shared edge is drawn as a door). Items are (dx0, dx1, dy0, dy1, label) from the annex centre, metres.
+ANNEX = [
+    ("Sun parlour", "Glass-roofed parlour through a new door in the flat wall (north-east): two settees, a low table, plants. For daytime and guests.", -40, (3.75, -3.15), (3.0, 2.6),
+     [(-1.3, -.8, -.9, .2, "SETTEE"), (-.2, .3, -.3, .3, "TABLE"), (.6, 1.3, -1.1, -.6, "PLANTS"), (.5, 1.2, .3, 1.1, "SETTEE")]),
+    ("Dressing and bath", "Wash room beyond the walk-in closet (south): tub, basin, dressing screen. The closet stays a closet.", "cup", (0, 5.2), (3.0, 2.6),
+     [(-1.3, -.2, -1.0, -.3, "TUB"), (.5, 1.2, -1.1, -.4, "BASIN"), (-.6, .6, .5, 1.1, "SCREEN")]),
+    ("Studio", "Easel and worktable room beyond the study bay (east): spell-writing and sketching.", "desk", (4.6, 0), (3.2, 3.0),
+     [(-1.4, -.5, -1.2, -.4, "WORKTABLE"), (.5, 1.0, .1, .9, "EASEL"), (1.3, 1.5, -1.3, 1.3, "SHELVES")]),
+    ("Dining nook", "A small dining room for two beyond the tavern nook (north-west): round table, sideboard, serving hatch.", "nook", (-4.7, -3.1), (3.0, 2.6),
+     [(-.45, .45, -.45, .45, "TABLE"), (-1.4, 1.4, -1.2, -.95, "SIDEBOARD"), (1.0, 1.4, .3, 1.0, "HATCH")]),
+    ("Library den", "Book-lined den beyond the stove inglenook (west): two armchairs, a lamp, a ladder; the gallery books overflow into it.", "fire", (-4.8, 0), (3.2, 3.0),
+     [(-1.4, -.5, -1.3, -.6, "ARMCHAIR"), (-1.4, -.5, .6, 1.3, "ARMCHAIR"), (-1.5, -1.3, -1.4, 1.4, "SHELVES"), (1.2, 1.5, -1.4, 1.4, "SHELVES")]),
+    ("Guest loft", "A second small sleeping room through the flat wall (north-east): bed, chest, window seat. For Elenwe or a guest.", -40, (3.75, -3.15), (3.0, 2.6),
+     [(-.5, 1.3, -.55, .55, "BED"), (-1.3, -.8, -1.0, -.5, "CHEST"), (-1.3, 1.3, 1.0, 1.25, "WINDOW SEAT")]),
+]
+
+def draw_annex(a):
+    title, note, via, (cx, cy), (w, h), items = a
+    o = [f'<svg viewBox="-235 -235 470 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{title}">',
+         '<rect x="-235" y="-235" width="470" height="470" fill="url(#g)"/><g transform="scale(.7)">']
+    gaps = [(x[0], math.degrees(math.asin(x[1]/R))) for x in ALC.values()]
+    gaps += [(ORIEL[0], math.degrees(math.asin(ORIEL[1]/R))), (DOOR[0], math.degrees(math.asin(DOOR[1]/R)))]
+    if not isinstance(via, str): gaps.append((via, math.degrees(math.asin(.45/R))))
+    o.append(circ(0, 0, R+WALL, "wall"))
+    for k, (t, hh, dd) in ALC.items(): o.append(local(t, rect(R-.02, R+dd, -hh, hh, "floor")))
+    if not isinstance(via, str):   # passage from a new wall door to the annex
+        L = math.hypot(cx, cy) - R
+        o.append(local(via, rect(R-.02, R+L, -.45, .45, "floor") + f'<path d="M{R*S:.1f} -22.5 H{(R+L)*S:.1f} M{R*S:.1f} 22.5 H{(R+L)*S:.1f}" class="wallline"/>'))
+    o.append(rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "floor") + rect(cx-w/2, cx+w/2, cy-h/2, cy+h/2, "annexwall"))
+    o.append(circ(0, 0, R, "floor")); o.append(arcs(R, gaps)); o.append(arcs(R+WALL, gaps))
+    for k, (t, hh, dd) in ALC.items():
+        path = f'M{R*S:.1f} {-hh*S:.1f} H{(R+dd)*S:.1f} V{hh*S:.1f} H{R*S:.1f}'
+        if via == k: path = f'M{R*S:.1f} {-hh*S:.1f} H{(R+dd)*S:.1f} M{(R+dd)*S:.1f} {hh*S:.1f} H{R*S:.1f}'   # open end: leads into the annex
+        o.append(local(t, f'<path d="{path}" class="wallline"/>'))
+    if isinstance(via, str):   # a door where the alcove meets the annex
+        t = ALC[via][0]; end = R + ALC[via][2]
+        o.append(local(t, rect(end-.08, end+.08, -.45, .45, "door", "DOOR", 4)))
+    else:
+        o.append(local(via, rect(R-.02, R+WALL, -.45, .45, "door", "NEW DOOR", 4)))
+    for a_, k in (("bed","bed"),("desk","study"),("fire","stove"),("cup","closet"),("nook","tavern")):
+        o.append(local(ALC[a_][0], content(k, a_)))
+    o.append(circ(0, 0, .95, "rug")); o.append(circ(0, 0, .33, "furn", "TEA"))
+    o.append(rect(.6, 1.3, .95, 1.65, "trap", "TRAPDOOR", 5))
+    o.append("".join(rect(cx+x0, cx+x1, cy+y0, cy+y1, "newf", lb, 5) for x0, x1, y0, y1, lb in items))
+    o.append('</g></svg>')
+    return "".join(o)
+
 def arcs(r, gaps):
     """Circle of radius r drawn as arcs, skipping gaps = [(th_deg, half_deg)]."""
     cuts = sorted(((th - h) % 360, (th + h) % 360) for th, h in gaps)
@@ -147,11 +197,12 @@ def draw(c):
 def main():
     assert len(VARIANTS) == 14
     cards = "".join(f'<figure><figcaption><b>{i:02d}. {c["title"]}</b><br><small>{c["note"]}</small></figcaption>{draw(c)}</figure>' for i, c in enumerate(VARIANTS, 1))
+    annex = "".join(f'<figure><figcaption><b>A{i}. {a[0]}</b><br><small>{a[1]}</small></figcaption>{draw_annex(a)}</figure>' for i, a in enumerate(ANNEX, 1))
     html = f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bedroom blueprints</title><style>
 :root{{--bg:#0d2a4a;--ink:#cfe6ff;--line:#6fa8dc;--fill:#143a63;--hi:#ffd479}}
 body{{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}}
-h1{{font-weight:600}} p{{max-width:75ch}}
+h1,h2{{font-weight:600}} p{{max-width:75ch}}
 main{{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}}
 figure{{margin:0;border:1px solid var(--line);padding:8px;background:#0a2240}}
 figcaption{{min-height:4.6em;margin-bottom:6px}} svg{{width:100%;height:auto;display:block}}
@@ -161,10 +212,10 @@ figcaption{{min-height:4.6em;margin-bottom:6px}} svg{{width:100%;height:auto;dis
 .furn{{fill:var(--fill);stroke:var(--ink);stroke-width:1.2}} .iron{{fill:#2a2a3a;stroke:var(--ink);stroke-width:1.2}}
 .bedc{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.8}} .door{{fill:var(--hi);stroke:var(--ink)}} .flat{{fill:none;stroke:var(--ink);stroke-width:3}}
 .trap{{fill:none;stroke:var(--hi);stroke-width:1.2;stroke-dasharray:5 3}} .trapopen{{fill:#06162b;stroke:var(--hi);stroke-width:1.5}}
-.lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
+.annexwall{{fill:none;stroke:var(--ink);stroke-width:2}} .newf{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.2}} .lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
 </style><h1>The bedroom, top-down blueprint</h1>
 <p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. Plan 01 is the base; 02 to 05 are the game's four modes; 06 to 14 move furniture between alcoves and around the floor. Generated by <code>scripts/build_blueprints.py</code>.</p>
-<main>{cards}</main></html>'''
+<main>{cards}</main><h2>Second main area: annex ideas</h2><p>Six ideas for a small second main area joined to the round room through a new doorway. Yellow-outlined pieces are new; the round room is the base plan.</p><main>{annex}</main></html>'''
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write(html); print("wrote", os.path.normpath(OUT))
 
