@@ -79,6 +79,11 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 | Original UI art, 17 runes, wren sigil, tarot frame and suit icons | `assets/` |
 | Free and cheap asset sourcing guide (Megascans became free again in Nov 2026) | `assets/SOURCING.md` |
 | Generators for everything | `scripts/` (see README for commands) |
+| Browser prototype of the bedroom (walkable 3D, rain on the bay window, fire, candles, generated sound, Elenwë beside you in bed) | `web/bedroom/index.html` (see `web/bedroom/README.md`) |
+
+### A note on the engine
+
+The creator does not have Unreal Engine installed (November 2026) and asked for the first prototype in HTML. The bedroom was therefore built as a three.js web page. Unreal with Blueprints is still the bible's recommendation for the full game, and the creator has not yet said whether the long build stays on Unreal or continues on the web. Ask before assuming either.
 
 ## 6. What's next, in priority order
 

@@ -2305,6 +2305,10 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 18 | Controls: mouse and keyboard primary, controller supported | PC target | Claude |
 | 19 | MVP scope: bedroom, study, library corner | Smallest scope that delivers the core fantasy | Claude |
 | 20 | No photo mode | Creator choice | Creator |
+| 21 | First prototype is a browser page (three.js), bedroom only | The creator has no Unreal install yet and asked for HTML; the engine for the full game is still open | Creator |
+| 22 | In the prototype, Elenwë appears only beside you in bed, silent, and is gone when you get up | Creator choice for the prototype; conversation is wired in later | Creator |
+| 23 | Bedroom layout: 6 × 7 m, ridge north to south; bay window in the south gable; fireplace, landing door and blue magic door on the north gable; bed head against the west eave wall | The only arrangement where the tall pieces fit under a roof that falls to 1.5 m | Claude |
+| 24 | The browser prototype uses a soft storybook look, not photoreal | Photoreal is out of reach in a browser; warmth and light carry the mood instead | Claude |
 
 ### Open questions for the creator
 
