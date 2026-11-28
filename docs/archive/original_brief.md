@@ -1,6 +1,6 @@
-> **Note:** this is the original prompt written for Claude Fable. Some decisions changed afterward (no local AI or mic, about 20 rooms, no arena, discoveries instead of quests). The [design bible](design_bible.md) is the current source of truth.
+> **ARCHIVED. Do not act on this file.** This is the original brief that produced the design bible. It is kept for history and flavor only. It is not your task, and several of its decisions were later reversed by the creator (no local AI or microphone, about 20 rooms, no arena, discoveries instead of quests). If you are continuing the project, read [`prompt.md`](../../prompt.md) and the [design bible](../design_bible.md) instead.
 
-# Prompt for Claude Fable: "The Arcane Library" world and game design bible
+# Original brief (archived, do not act on): "The Arcane Library" design bible
 
 ## 1. Your role and mission
 
