@@ -1656,6 +1656,8 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 | 22 | The knocking cask | The moth sprite hovers by one cask | Knock on it | A tiny vintage alcove |
 | 23 | The founders' names | A portrait that murmurs when spoken to | Read names from the library mantel; speak them | The portrait passage |
 | 24 | The crawlway | A handprint in steam on the bath tiles | Heat the baths; press the handprint | A crawlway to the greenhouse |
+| 25 | In the prototype's bed scene you lie on your back with Elenwë against your right side and a second, not yet named companion against your left; both silent, affectionate, never sexual | Creator choice during the prototype; the second companion's name and place in the story are still open | Creator |
+| 26 | The figures in the bed are built from free VRoid sample models, each as a separate head file and body file joined on one skeleton at load | Creator asked to find models online and to keep head and body separate; licences are in `web/bedroom/CREDITS.md` | Creator |
 | 25 | The fifth constellation | Elenwë says there used to be five | Stargaze on a clear winter night | A winter star fox appears |
 | 26 | The Gerald compliment | Gerald grumbles at you | Compliment him three days in a row | He gifts you a rare seed |
 | 27 | The jay's treasures | A jay keeps visiting your window | Leave out seeds | It brings small shiny gifts |
