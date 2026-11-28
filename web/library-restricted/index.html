@@ -160,7 +160,8 @@ const M = {
   leather: amat('leather', [.5, .5], { roughness: .6, tint: 0x7a4a30 }, 0x4a2a18),
   paper: std({ color: 0xe9dcc0, roughness: 1 }),
   wax: std({ color: 0xefe3c4, roughness: .5, emissive: 0x3a2408, emissiveIntensity: .25 }),
-  glass: new T.MeshPhysicalMaterial({ color: 0xdfe8e8, roughness: .05, transparent: true, opacity: .16, depthWrite: false, clearcoat: 1 }),
+  glass: new T.MeshStandardMaterial({ color: 0xdfe8e8, roughness: .05, metalness: .1, transparent: true, opacity: .12, depthWrite: false }),
+  plush: std({ color: 0x3a1420, roughness: 1 }),
   dark: new T.MeshBasicMaterial({ color: 0x050403 }),
 };
 // a hard French polish on the lectern and the cabinet
@@ -289,21 +290,21 @@ const topBook = box(-.025, .025, 0, .22, -.08, .08, std({ color: 0x7a2a3a, rough
 const cab = new T.Group(); cab.position.set(CAB.x, 0, CAB.z); room.add(cab);
 { box(-.45, .45, 0, .8, -.28, .28, M.walnut, cab); box(-.45, .45, 1.75, 1.85, -.28, .28, M.walnut, cab);
   for (const dx of [-.43, .43]) box(dx - .02, dx + .02, .8, 1.75, -.28, .28, M.walnut, cab);
-  box(-.43, .43, .8, 1.75, -.28, -.26, M.velvet, cab); box(-.4, .4, .8, .85, -.26, .26, M.velvet, cab);
+  box(-.43, .43, .8, 1.75, -.28, -.26, M.plush, cab); box(-.4, .4, .8, .85, -.26, .26, M.plush, cab); box(-.08, .08, .85, 1.0, -.1, .02, M.plush, cab);
   const gl = box(-.43, .43, .8, 1.75, .26, .27, M.glass, cab); gl.renderOrder = 5;
   for (const dx of [-.43, .43]) put(new T.BoxGeometry(.04, .95, .04), M.brass, dx, 1.27, .27, cab); }
 const cabDoor = new T.Group(); cabDoor.position.set(CAB.x - .43, 0, CAB.z + .27); room.add(cabDoor);
 { const p = box(0, .86, .8, 1.75, -.005, .005, M.glass, cabDoor); p.renderOrder = 5; box(0, .86, 1.72, 1.75, -.01, .01, M.brass, cabDoor); box(0, .86, .8, .83, -.01, .01, M.brass, cabDoor); }
 const humBook = new T.Group(); humBook.position.set(CAB.x, 1.05, CAB.z); room.add(humBook);
-{ box(-.14, .14, 0, .04, -.1, .1, std({ color: 0x1a2a4a, roughness: .5, emissive: 0x0a1a40, emissiveIntensity: .6 }), humBook);
+{ box(-.14, .14, 0, .04, -.1, .1, std({ color: 0x1a2a4a, roughness: .5, emissive: 0x2a4aa0, emissiveIntensity: .9 }), humBook);
   box(-.13, .13, .04, .045, -.09, .09, std({ color: 0xc8b88a, roughness: .9 }), humBook); humBook.rotation.x = -.5; }
 const humLight = new T.PointLight(0x6a8aff, .5, 2.2, 2); humLight.position.set(CAB.x, 1.25, CAB.z + .15); room.add(humLight);
 // Ansel Wren's letter, behind the little cage door
 const letter = box(-.1, .1, -.07, .07, -.004, .004, M.paper); letter.position.set(1.15, 1.05, -(HW - .31)); letter.rotation.z = .08;
 
 // a dark wool runner down the middle, and dust in the lamplight
-{ const t = canvasTex(256, 1024, (g, w, h) => { g.fillStyle = '#3a2420'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a4a2a'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28);
-    for (let y = 60; y < h - 60; y += 46) { g.fillStyle = '#2a3440'; g.beginPath(); g.moveTo(w / 2, y - 16); g.lineTo(w / 2 + 30, y); g.lineTo(w / 2, y + 16); g.lineTo(w / 2 - 30, y); g.fill(); }
+{ const t = canvasTex(256, 1024, (g, w, h) => { g.fillStyle = '#6a3a2c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a07a44'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28);
+    for (let y = 60; y < h - 60; y += 46) { g.fillStyle = '#3a4a5a'; g.beginPath(); g.moveTo(w / 2, y - 16); g.lineTo(w / 2 + 30, y); g.lineTo(w / 2, y + 16); g.lineTo(w / 2 - 30, y); g.fill(); }
     for (let i = 0; i < 16000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,240,210' : '0,0,0'},${rnd() * .1})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
   const r = plane(.9, 4.3, std({ map: t, roughness: 1 }), 2.55, .008, 0, 0); r.rotation.x = -Math.PI / 2; r.rotation.z = Math.PI / 2; r.material.map.repeat.set(1 / .9, 1 / 4.3); }
 const dust = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: 0xffd8a0, size: .02, transparent: true, opacity: .5, map: null, depthWrite: false, blending: T.AdditiveBlending }));
