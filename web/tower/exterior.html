@@ -14,11 +14,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="../shared/view-stream.js"></script>
 <script src="kit.js"></script>
 <script>
-/* The tower from outside, on its cliff over the sea, and the view from the bedroom's big window.
+/* The tower from outside, on its bluff in the redwoods above the lake, and the view from the bedroom's big window.
  * Two views: "outside" (orbit the tower; click the door or a window to go in) and "from the big window"
- * (a fixed seat at the bedroom window looking south at the sea, the lighthouse, the ship and the cottage). */
+ * (a fixed seat at the bedroom window looking south over the lake to the lighthouse, the far castle, the ferry and the cottage). */
 (function () {
 const K = window.TowerKit; if (!K || !window.THREE) { if (K) K.start({ title: 'The Tower on the Cliff' }); return; }
 const T = window.THREE, P = K.PLAN, Q = new URLSearchParams(location.search);
@@ -55,8 +56,8 @@ const GATE_R = 6.7, BENCH = [4.0, 7.6], COTTAGE = [27.5, 44.5];
 const SUN_K = { night: 2.6, rain: 1.6, golden: 1.15, storm: 1.3 }, AMB_K = { night: 2.2, rain: 2.0, golden: 1.35, storm: 1.9 };
 
 const cfg = {
-  title: 'The Tower on the Cliff', where: 'Outside · the cliff top above the sea',
-  intro: ['A round basalt tower on the grass, five floors of lit windows and a slate hat. The sea is below, the lighthouse is turning, and somebody has left the lantern on by the door.',
+  title: 'The Tower on the Cliff', where: 'Outside · the bluff above the lake',
+  intro: ['A round basalt tower on the grass, five floors of lit windows and a slate hat. Redwoods crowd in behind it and the lake is below; a lighthouse is turning far out, a castle sits on the far shore, and somebody has left the lantern on by the door.',
     'Press V, or use the words at the bottom, to sit at the big bedroom window instead.'],
   enter: 'Walk round the tower',
   controls: 'orbit', open: true, elevation: 0, radius: 3.4, rainY: 5, fov: 50, indoorFog: .35, ambient: 2, sunScale: 1.5,
@@ -101,6 +102,14 @@ function build(ctx) {
   const pathCurve = new T.CatmullRomCurve3(PATH.map(p => new T.Vector3(p[0], 0, p[1]))), branchCurve = new T.CatmullRomCurve3(BRANCH.map(p => new T.Vector3(p[0], 0, p[1])));
   const pathPts = pathCurve.getSpacedPoints(150).concat(branchCurve.getSpacedPoints(12));
   const nearPath = (x, z, d) => pathPts.some(p => Math.abs(p.x - x) < d && Math.abs(p.z - z) < d);
+  // how thick the redwood forest is at a spot, 0 (open) to 1 (dense): none on the cliff edge, in the garden round the tower,
+  // in the cone south of the big window, or round the cottage; thinner near the shore, dense inland
+  const forestD = (x, z) => {
+    const s = seaS(x, z); if (s > -3.5) return 0;
+    if (z > 2 && Math.abs(x) < 2.5 + .45 * z) return 0;
+    if (Math.hypot(x - COTTAGE[0], z - COTTAGE[1]) < 9) return 0;
+    return sm(12, 21, Math.hypot(x, z)) * (.45 + .55 * sm(-4, -14, s));
+  };
 
   const SPAN = 150, TS = Q.has('shot') ? 1024 : 1536;
   const groundTex = canvasTex(TS, TS, (g, w) => {
@@ -116,6 +125,8 @@ function build(ctx) {
         if (s > 1.9 && s < 2.5 && n > .5) { rr_ = lerp(rr_, 70, .6); rg = lerp(rg, 96, .6); rb = lerp(rb, 50, .6); }   // a grassy ledge
         r = lerp(r, rr_, tr); gg = lerp(gg, rg, tr); b = lerp(b, rb, tr);
       }
+      const fd = Math.min(1, forestD(x, z) * 1.8);   // the forest floor: shade, moss and needle duff
+      if (fd > 0) { const k = fd * .8; r = lerp(r, lerp(30, 70, n2) + sp, k); gg = lerp(gg, lerp(42, 50, n2) + sp, k); b = lerp(b, lerp(24, 34, n2) + sp * .6, k); }
       const o = (j * w + i) * 4; d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255;
     }
     g.putImageData(img, 0, 0);
@@ -127,7 +138,7 @@ function build(ctx) {
     g.fillStyle = 'rgba(124,106,80,.8)'; [[4.6, 1.7, 1.5], [BENCH[0], BENCH[1] + .5, 1.3], [COTTAGE[0] - 1.5, COTTAGE[1] - 3, 1.6]].forEach(p => { g.beginPath(); g.ellipse(u(p[0]), u(p[1]), p[2] * m, p[2] * .7 * m, 0, 0, 7); g.fill(); });
     g.shadowBlur = 0;
     // thrift and clover: little pale dots in the grass near the edge
-    for (let k = 0; k < 2600; k++) { const x = rr(-45, 45), z = rr(-30, 50), s = seaS(x, z); if (s > -.5 || s < -9 || Math.hypot(x, z) < 4) continue; g.fillStyle = rnd() < .6 ? 'rgba(226,150,176,.8)' : 'rgba(236,230,190,.8)'; g.fillRect(u(x), u(z), 2, 2); }
+    for (let k = 0; k < 2600; k++) { const x = rr(-45, 45), z = rr(-30, 50), s = seaS(x, z); if (s > -.5 || s < -9 || Math.hypot(x, z) < 4 || forestD(x, z) > .3) continue; g.fillStyle = rnd() < .6 ? 'rgba(226,150,176,.8)' : 'rgba(236,230,190,.8)'; g.fillRect(u(x), u(z), 2, 2); }
   });
   groundTex.anisotropy = 8;
   {
@@ -148,7 +159,7 @@ function build(ctx) {
     const tufts = new T.InstancedMesh(tg, new T.MeshStandardMaterial({ roughness: 1 }), N), o = new T.Object3D(), c = new T.Color(); let n = 0;
     for (let k = 0; k < 9000 && n < N; k++) {
       const a = rnd() * 6.283, r = 3.9 + Math.pow(rnd(), 1.5) * 36, x = Math.cos(a) * r, z = Math.sin(a) * r;
-      if (seaS(x, z) > -.5 || nearPath(x, z, .7)) continue;
+      if (seaS(x, z) > -.5 || nearPath(x, z, .7) || forestD(x, z) > .5) continue;
       o.position.set(x, groundY(x, z) - .03, z); o.rotation.set(rr(-.5, -.1), rnd() * 6.3, rr(.1, .5)); const s = rr(.6, 1.5); o.scale.set(s, s * rr(.7, 1.4), s); o.updateMatrix();
       tufts.setMatrixAt(n, o.matrix); tufts.setColorAt(n, c.setRGB(rr(.1, .2), rr(.17, .27), rr(.05, .09))); n++;
     }
@@ -211,16 +222,16 @@ function build(ctx) {
   }
   shrub(-9.5, -6.5, 1, true);
   [[-6.5, 7.6, 1], [9.2, 6.3, .9], [-12, 2.5, 1.2], [14.5, -6.5, 1], [7, -9.5, .8], [-15.5, 9.5, 1.1], [-3.5, -11, .9], [20, 9, 1.1], [24, 36, 1], [31.5, 40, .9]].forEach(p => shrub(p[0], p[1], p[2]));
-  ctx.addInteract(sway[0].g, 'the hawthorn', () => ctx.toast('Forty winters of sea wind and it has never once stood up straight.'));
+  ctx.addInteract(sway[0].g, 'the hawthorn', () => ctx.toast('Forty winters of lake wind and it has never once stood up straight.'));
 
-  // ---------- the bench looking out to sea ----------
+  // ---------- the bench looking out over the lake ----------
   {
     const b = new T.Group(); b.position.set(BENCH[0], groundY(BENCH[0], BENCH[1]), BENCH[1]); b.rotation.y = .12; scene.add(b);
     const oak = mat('oak', { repeat: [1.5, .2], color: '#b08a62' }), bx = (w, h, d, x, y, z, rx) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), oak); m.position.set(x, y, z); if (rx) m.rotation.x = rx; m.userData.cast = true; b.add(m); return m; };
     [-.13, 0, .13].forEach(z => bx(1.6, .035, .11, 0, .46, z)); [.62, .8].forEach(y => bx(1.6, .1, .03, 0, y, -.24 - (y - .5) * .25, -.25));
     [-.7, .7].forEach(x => { bx(.07, .46, .07, x, .23, .15); bx(.07, .92, .07, x, .46, -.27, -.12); bx(.07, .05, .5, x, .64, -.03); });
     ctx.prop('teacup_saucer', { pos: [.45, .48, .02], parent: b }, g => { const c = new T.Mesh(new T.CylinderGeometry(.04, .03, .05, 12), flat('#e9dcc4')); c.position.y = .03; g.add(c); });
-    ctx.addInteract(b, 'the bench', () => ctx.toast({ night: 'Still warm where somebody sat to count the lighthouse turning.', rain: 'Wet through. There is a cup out here filling up with rain.', golden: 'The best seat on the coast, and somebody forgot their tea on it.', storm: 'Nobody is sitting out here tonight.' }[ctx.mood]));
+    ctx.addInteract(b, 'the bench', () => ctx.toast({ night: 'Still warm where somebody sat to count the lighthouse turning.', rain: 'Wet through. There is a cup out here filling up with rain.', golden: 'The best seat on the lake, and somebody forgot their tea on it.', storm: 'Nobody is sitting out here tonight.' }[ctx.mood]));
   }
 
   // ---------- a signpost where the path sets off ----------
@@ -234,6 +245,69 @@ function build(ctx) {
     });
     ctx.addInteract(s, 'the signpost', () => ctx.toast('Wrenhaven, two miles by the cliff path. Longer if you stop to look at the sea.'));
   }
+
+  // ================= the redwood forest =================
+  // About 900 tall conifers. Real Poly Haven fir models (CC0, three variants), each in three levels of detail
+  // (assets/forest/redwood_lods.glb, built by scripts/polyhaven/make_redwoods.mjs), stretched up into redwoods, drawn as
+  // instanced meshes. Every 0.1 s each tree is tested against the camera view and given a level by distance; ViewStream
+  // hides whole 30-degree sectors that are out of view first. If the model cannot load, plain cone trees stand in.
+  const forest = (() => {
+    const NSEC = 12, STEP = 5.2, MODEL_H = 18.8, LOD_AT = [0, 48, 118], FAR = 210;
+    const trees = [], secs = Array.from({ length: NSEC }, () => ({ list: [], box: new T.Box3() }));
+    for (let gx = -112; gx < 112; gx += STEP) for (let gz = -112; gz < 60; gz += STEP) {
+      const x = gx + rr(-1, 1) * STEP * .45, z = gz + rr(-1, 1) * STEP * .45;
+      if (rnd() > forestD(x, z) * 1.15 || nearPath(x, z, 2.6)) continue;
+      const sy = rr(2.3, 3.3), sxz = rr(1.3, 1.9), m = new T.Matrix4().compose(new T.Vector3(x, groundY(x, z) - .15, z),
+        new T.Quaternion().setFromEuler(new T.Euler(rr(-.025, .025), rnd() * 6.283, rr(-.025, .025))), new T.Vector3(sxz, sy, sxz));
+      const t = { x, z, y: groundY(x, z), h: MODEL_H * sy, m, v: Math.floor(rnd() * 3) };
+      trees.push(t); const sec = secs[Math.min(NSEC - 1, Math.floor((Math.atan2(z, x) + Math.PI) / 6.2832 * NSEC))]; sec.list.push(t); sec.box.expandByPoint(new T.Vector3(x, t.y, z)); sec.box.expandByPoint(new T.Vector3(x, t.y + t.h, z));
+    }
+    // each sector gets an invisible box for ViewStream to cull; the trees read its visible flag
+    const zoneRoot = new T.Group(), size = new T.Vector3(), mid = new T.Vector3();
+    secs.forEach(s => { if (!s.list.length) return; s.box.expandByScalar(8); s.box.getSize(size); s.box.getCenter(mid);
+      s.zone = new T.Mesh(new T.BoxGeometry(size.x, size.y, size.z), new T.MeshBasicMaterial({ visible: false })); s.zone.position.copy(mid); zoneRoot.add(s.zone); });
+    const stream = window.ViewStream ? window.ViewStream.attach(T, { camera, root: zoneRoot }) : null;
+
+    // instanced meshes: lods[variant][level] = [{ geometry, material }], one InstancedMesh per piece
+    const cap = [0, 0, 0]; trees.forEach(t => cap[t.v]++);
+    const bins = [[[], [], []], [[], [], []], [[], [], []]];
+    function install(lods) {
+      lods.forEach((levels, v) => levels.forEach((pieces, L) => pieces.forEach(pc => {
+        const im = new T.InstancedMesh(pc.geometry, pc.material, Math.max(1, cap[v])); im.frustumCulled = false; im.count = 0; im.visible = false; im.userData.noShadow = true; im.castShadow = im.receiveShadow = false;
+        scene.add(im); bins[v][L].push(im); })));
+    }
+    // stand-in trees: a trunk and one or two cones, three levels sharing geometry
+    function stand() {
+      const bark = flat('#6e4a38', { rough: 1 }), needles = flat('#243d2a', { rough: 1 });
+      const trunk = new T.CylinderGeometry(.35, .6, 18, 7); trunk.translate(0, 9, 0);
+      const c1 = new T.ConeGeometry(3, 15, 8);  c1.translate(0, 11, 0);
+      return [0, 1, 2].map(() => [[{ geometry: trunk, material: bark }, { geometry: c1, material: needles }], [{ geometry: trunk, material: bark }, { geometry: c1, material: needles }], [{ geometry: c1, material: needles }]]);
+    }
+    if (T.GLTFLoader && location.protocol !== 'file:') new T.GLTFLoader().load('../assets/forest/redwood_lods.glb', g => {
+      const lods = [0, 1, 2].map(v => [0, 1, 2].map(L => { const node = g.scene.getObjectByName('redwood_' + 'abc'[v] + '_LOD' + L), pieces = [];
+        node.traverse(o => { if (!o.isMesh) return; const mt = o.material.clone(); if (/bark|trunk|dead/.test(mt.name)) mt.color.set('#d49a78'); pieces.push({ geometry: o.geometry, material: mt }); }); return pieces; }));
+      install(lods);
+    }, undefined, () => install(stand()));
+    else install(stand());
+
+    const frustum = new T.Frustum(), pv = new T.Matrix4(), cam = new T.Vector3(), sph = new T.Sphere(), n = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let acc = 0;
+    function refresh() {
+      camera.updateMatrixWorld(); camera.getWorldPosition(cam); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse.copy(camera.matrixWorld).invert()); frustum.setFromProjectionMatrix(pv);
+      n.fill(0);
+      for (const s of secs) { if (!s.list.length || (s.zone && !s.zone.visible)) continue;
+        for (const t of s.list) {
+          const dx = t.x - cam.x, dz = t.z - cam.z, d = Math.sqrt(dx * dx + dz * dz); if (d > FAR) continue;
+          sph.center.set(t.x, t.y + t.h * .45, t.z); sph.radius = t.h * .5 + 6; if (!frustum.intersectsSphere(sph)) continue;
+          const L = d < LOD_AT[1] ? 0 : d < LOD_AT[2] ? 1 : 2, slot = t.v * 3 + L, i = n[slot]++;
+          for (const im of bins[t.v][L]) im.setMatrixAt(i, t.m);
+        } }
+      bins.forEach((ls, v) => ls.forEach((ims, L) => ims.forEach(im => { im.count = n[v * 3 + L]; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = true; })));
+    }
+    ctx.onTick(dt => { if (stream) stream.tick(dt); acc += dt; if (acc > .1) { acc = 0; refresh(); } });
+    return { trees, stats: () => ({ trees: trees.length, drawn: n.slice(), streamed: stream && stream.stats() }) };
+  })();
+  window.__forest = forest;
 
   // ================= the sea =================
   const seaU = { uT: { value: 0 }, uNear: { value: new T.Color() }, uFar: { value: new T.Color() }, uFoam: { value: new T.Color() }, uGlintC: { value: new T.Color() }, uGlint: { value: 0 }, uAz: { value: 70 * D2R }, uGW: { value: .01 }, uRough: { value: .6 },
@@ -328,7 +402,7 @@ void main(){
     const l1 = new T.Sprite(lm); l1.scale.set(3.4, 3.4, 1); l1.position.set(.3, 6.9, 0); ship.add(l1);
     const l2 = new T.Sprite(lm); l2.scale.set(1.8, 1.8, 1); l2.position.set(-2.6, 1.6, 0); ship.add(l2);
     glowers.push(k => lm.opacity = .35 + k * .5);
-    ctx.addInteract(hull, 'a ship, far out', () => ctx.toast('A coaster bound for Wrenhaven, taking her time.'));
+    ctx.addInteract(hull, 'a ship, far out', () => ctx.toast('The ferry across the lake, taking her time.'));
   }
 
   // ================= the tower =================
@@ -552,8 +626,9 @@ void main(){
   const smokeCol = new T.Color('#8a8f9c'), smokeT = new T.Color();
   cfg._mood = (name, m) => {
     seaT.far.copy(lin(m.sea[1])).lerp(lin(m.sea[0]), .27); seaT.near.copy(lin(m.sea[0])).multiplyScalar(.8);
+    [seaT.near, seaT.far].forEach(c => { const hsl = {}; c.getHSL(hsl); c.setHSL(.47, Math.min(.55, hsl.s * .8 + .1), hsl.l); });   // a lake: green-teal and still
     seaT.foam.copy(lin(m.sea[1])).lerp(new T.Color(1, 1, 1), name === 'golden' ? .5 : .42);
-    seaT.glint = m.moon ? .5 : m.sunDisc ? .9 : 0; seaT.rough = { night: .55, rain: .8, golden: .45, storm: 1.05 }[name];
+    seaT.glint = m.moon ? .5 : m.sunDisc ? .9 : 0; seaT.rough = { night: .25, rain: .45, golden: .2, storm: .7 }[name];
     seaU.uAz.value = (m.sunDisc ? 88 : 70) * D2R; seaU.uGW.value = m.sunDisc ? .09 : .012; seaU.uGlintC.value.copy(lin(m.sunDisc ? '#ffc078' : '#cfd4ee'));
     lid.material.color.copy(lin(m.sky[0]));
     smokeT.set({ night: '#6f7690', rain: '#8d949c', golden: '#e6b9a0', storm: '#7a8088' }[name]);
