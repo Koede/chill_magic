@@ -2,7 +2,7 @@
 
 24 people (and ghosts, portraits and visitors) who live in, pass through, or haunt Wrenhaven Academy, besides Elenwë and Juniper Wren. Each character has one JSON file here, with a name, a look, a voice, and 36 short lines sorted by situation.
 
-Tone: cozy, funny, warm, a little mysterious. Nothing sexual, nothing cruel, no real copyrighted characters. Students are young friends, never romance targets.
+Tone: cozy, funny, warm, a little mysterious. Nothing sexual, nothing cruel, no real copyrighted characters. Every student is an adult (18 or older). They are friends, never romance targets.
 
 ## Who is here
 
@@ -118,7 +118,7 @@ Totals: 8 greetings, 5 weather, 5 gossip, 5 hint, 4 gift, 4 farewell, 5 rainy-ni
   - the servants' stair behind the kitchen dresser
   - the hidden drawer in the Study (spell "Aperi, quietly")
   - the living constellations in the Observatory
-- **Students are young friends.** No romance, flirting or crushes for anyone under 18. Kindness and fun only.
+- **Students are adults.** Every student character is 18 or older and is written that way. They are friends, not romance targets: no romance, flirting or crushes. Kindness and fun only.
 - **Non-sexual, always.** Affection is tender, never physical in a sexual way.
 - **Elenwë** may be mentioned by name as a friend. Do not write her lines or make her part of this cast.
 - **Placeholders.** Only `{player_name}` is allowed, and only where a name would feel natural. Most lines use none.

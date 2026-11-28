@@ -16,7 +16,7 @@ Status words: **implemented**, **partial**, **missing**. Nothing came back fully
 
 | # | Item | Status | Gap | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Content rule: "all characters adult" | partial | Six student NPCs in `data/npcs/` are written as 16 or 17 years old (Ashworth 16, Ross 16, Crane 17, Moreau 17, Park 17, Sandoval 17). Brandt is 19. The README calls them "young friends, never romance targets", but the creator's rule says every character is an adult. **Needs a creator decision**; no change made. | `data/npcs/*.json`, `data/npcs/README.md` |
+| 1 | Content rule: "all characters adult" | partial | Six student NPCs in `data/npcs/` were written as 16 or 17 years old (Ashworth, Ross, Crane, Moreau, Park, Sandoval). **Fixed after the creator approved aging them up**: all are now 18, with minor-framing wording removed. | `data/npcs/*.json`, `data/npcs/README.md` |
 | 2 | Pronoun choice at start; ambience-only mode | missing | Both are confirmed decisions in `prompt.md` §4. Neither has UI in `web/` (only a line in `data/lines.csv` and `scripts/lines_p5_unprompted.py` mention pronouns). | `prompt.md`, `web/` |
 | 3 | Typed-text parser (bible §15, §19) | missing | No normalize, intent score, entity match or line select in `web/`. No parser tests. Data is consistent (81 entities, 73 intents). | `docs/design_bible.md:1826-1875`, `data/intents.csv`, `data/synonyms.csv` |
 | 4 | Shared time, weather, seasons, set-time, sleep | partial | No shared clock or season state; weather and time only live in localStorage key `wrenhaven.world`. No pause or set-time UI. Sleep is a bedroom-only scene with no time skip and no waking surprises. | `web/shared/arrive.js`, `web/shared/polish.js:78`, `web/hub/settings.js` |
