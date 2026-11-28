@@ -1,15 +1,15 @@
 # Found and not found: realistic creatures and familiars
 
-Status at PR #54: one realistic model is in the library (`kh_barramundi.glb`, CC-BY 4.0). Everything else below is still missing. Opus modelling should build these; each entry lists what to make and why no download was used.
+Status at PR #54: three realistic models are in the library: `kh_barramundi.glb` (CC-BY 4.0), `kh_dragon.glb` and `kh_duck.glb` (both non-CC model licences, recorded in LICENSES-bulk-creatures.md). Everything else below is still missing. Opus modelling should build these; each entry lists what to make and why no download was used.
 
 ## Found, but not usable
 
 - Quaternius creature sets (animals, dragons, slimes, ghosts, skeletons, and more): CC0 and animated, but stylised low-poly. Excluded by request.
 - Vuena cat, fox and owl (CC0, rigged): stylised toy-style. Excluded.
 - Khronos Fox (CC-BY 4.0, animated): renders as a low-poly model. Excluded.
-- Khronos DragonAttenuation and Duck: realistic PBR, but licences are not CC (Stanford Graphics Library; SCEA Shared Source). Excluded pending a licence decision.
+- Khronos DragonAttenuation and Duck: now included (personal project, Forest allowed non-CC licences; recorded in the catalogue).
+- three.js examples Parrot, Flamingo, Stork and Horse: under 1,000 triangles (low-poly). Excluded.
 - Poly Haven and ambientCG (zuujis-cc0 mirror): horse, lion and cat items are statues, not animals. Excluded.
-- three.js examples: Parrot, Flamingo, Stork and Horse are realistic and animated, but no licence could be verified. Excluded.
 
 ## Still missing (realistic, PBR, rigged or animated)
 
