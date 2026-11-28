@@ -17,7 +17,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const OUT = path.join(REPO, 'assets/props/polyhaven');
 fs.mkdirSync(OUT, {recursive: true});
 
-for (const [, asset] of picks.models) {
+for (const [, asset] of process.env.TEXTURES_ONLY ? [] : picks.models) {
   const dir = path.join(CACHE, 'models', asset);
   const gltf = fs.readdirSync(dir).find(f => f.endsWith('.gltf'));
   const doc = await io.read(path.join(dir, gltf));
@@ -29,10 +29,10 @@ for (const [, asset] of picks.models) {
   console.log(name.padEnd(28), [0, 1, 2].map(i => (b.max[i] - b.min[i]).toFixed(2)).join(' x '), 'm', mb.toFixed(1) + 'MB');
 }
 
-const ROLE = [[/_(diff|albedo|col1|coll1)_/, 'albedo.jpg'], [/_nor_gl_/, 'normal.jpg'], [/_rough_/, 'rough.jpg'], [/_ao_/, 'ao.jpg']];
+const ROLE = [[/_(diff|albedo|col1|coll1)_|_Color\./, 'albedo.jpg'], [/_nor_gl_|_NormalGL\./, 'normal.jpg'], [/_rough_|_Roughness\./, 'rough.jpg'], [/_ao_|_AmbientOcclusion\./, 'ao.jpg']];
 for (const [, asset] of picks.textures) {
   const dir = path.join(CACHE, 'textures', asset);
-  const dest = path.join(REPO, 'assets/textures', asset);
+  const dest = path.join(REPO, 'assets/textures', asset.toLowerCase());
   fs.mkdirSync(dest, {recursive: true});
   for (const f of fs.readdirSync(dir)) {
     const role = ROLE.find(([re]) => re.test(f));

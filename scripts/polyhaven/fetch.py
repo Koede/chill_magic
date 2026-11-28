@@ -1,4 +1,4 @@
-"""Download the Poly Haven picks in picks.json from the zuujis-cc0 GitHub mirror and check each file's SHA-256.
+"""Download the Poly Haven (and a few ambientCG) picks in picks.json from the zuujis-cc0 GitHub mirror and check each file's SHA-256.
 
 polyhaven.com is blocked in the cloud build environment, but raw.githubusercontent.com is not. The mirror's
 MANIFEST.tsv records every file's checksum and its original dl.polyhaven.org URL.
@@ -7,7 +7,7 @@ MANIFEST.tsv records every file's checksum and its original dl.polyhaven.org URL
 
 Models land in CACHE_DIR/models/<asset>/ (glTF + bin + textures), textures in CACHE_DIR/textures/<asset>/.
 """
-import hashlib, json, os, sys, urllib.request
+import hashlib, json, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = "https://raw.githubusercontent.com/zuujis-cc0/{repo}/main/{path}"
@@ -34,13 +34,17 @@ def main():
             if repo not in manifests:
                 rows = get(RAW.format(repo=repo, path="MANIFEST.tsv")).decode().splitlines()[1:]
                 manifests[repo] = [r.split("\t") for r in rows]
-            files = [r for r in manifests[repo] if r[0].startswith(f"{asset}/{res}/")]
-            if kind == "textures":
+            acg = repo.startswith("ambientcg")
+            folder = f"{asset}/{res.upper()}-JPG/" if acg else f"{asset}/{res}/"
+            files = [r for r in manifests[repo] if r[0].startswith(folder)]
+            if acg:
+                files = [r for r in files if re.search(r"_(Color|NormalGL|Roughness|AmbientOcclusion)\.jpg$", r[0])]
+            if kind == "textures" and not acg:
                 files = [r for r in files if any(m in r[0] for m in MAPS) and "_rough_ao_" not in r[0]]
             if not files:
                 print("MISSING", repo, asset); continue
             for path, size, sha, _md5, src in files:
-                dest = os.path.join(cache, kind, asset, path.split(f"/{res}/", 1)[1])
+                dest = os.path.join(cache, kind, asset, path[len(folder):])
                 if os.path.exists(dest) and hashlib.sha256(open(dest, "rb").read()).hexdigest() == sha:
                     continue
                 data = get(RAW.format(repo=repo, path=path))
