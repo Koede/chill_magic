@@ -17,7 +17,8 @@ Open `index.html` in a browser. It needs a connection the first time, for the 3D
 | Weather | 1 drizzle, 2 rain, 3 storm |
 | Hour | T: night, dawn, golden hour |
 | Sound | M |
-| Phone or tablet | Drag the left side to walk, the right side to look, tap the hint to use |
+| How finished the picture is | The word at the end of the bottom row: film, clear, light, plain |
+| Phone or tablet | Drag the left side to walk, the right side to look, tap the room or the hint to use. Menus and the typing line have a × |
 
 ## What you can do
 
@@ -30,6 +31,31 @@ Open `index.html` in a browser. It needs a connection the first time, for the 3D
 - **Hearts.** How close you are to each of them grows with what you do and is kept in the browser between visits, with the name you gave.
 
 The line all of this keeps: romantic and flirtatious, never sexual or explicit. They are also written to care about your life outside the tower.
+
+## How it is drawn
+
+The room is drawn the way a film camera would see it, in two stages.
+
+- **The lens.** The room is first rendered in real light units, then passed through soft shading in the corners, glow around flames, depth of field (the eye settles on what is in the middle of the view, or on a face in a close moment), a little haze, an exposure that opens in the dark and stops down at dawn, the ACES film curve, a warm grade, a vignette and fine grain.
+- **The room's own light.** A small camera in the middle of the room photographs it in all six directions, one direction a frame, and every surface is lit by that picture as well as by the lamps. Plaster takes the fire's colour on the side that faces it; copper, china and the waxed floor show the windows and the flames; skin, hair and cloth catch light along their edges.
+- Lamplight falls off by the square of the distance. A small warm light by the lens fills a face that comes close.
+
+**Four looks.** The word at the end of the bottom row steps through them, and the choice is kept for next time.
+
+| Look | What it draws |
+|---|---|
+| film | Everything, at up to twice the screen's pixels. The default on a desktop |
+| clear | No depth of field, smaller shadows. The default on a phone |
+| light | Also no corner shading; the fire casts no shadow |
+| plain | No film stage at all: the room drawn straight to the screen, as it was before |
+
+A machine that struggles steps down by itself unless you chose the look by hand. If the film cannot be drawn at all (an old graphics card), the page notices and falls back to plain.
+
+Address flags for testing: `?look=0` to `?look=3`, `?nolens`, `?noprobe`, `?quiet` (no greeting, no chatter), `?shot` (no automatic stepping down).
+
+**Sound.** Served beside `web/shared/`, the page uses `soundscape.js` when it is there (the recordings plus the room's own air, its echo, an owl at night, a robin at dawn), and `ambience.js` otherwise. The kit's soundtrack is left off: this room has its own music box.
+
+**What has not been checked.** All of this was tested in a headless browser with software rendering. It has not been seen on a real graphics card or a real phone, and nobody has listened to it.
 
 ## The companions pack
 
