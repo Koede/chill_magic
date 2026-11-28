@@ -1,100 +1,148 @@
 #!/usr/bin/env python3
-"""Draw the bedroom (round Alcove Gallery, 3.8 m across) as top-down blueprints.
-
-Writes docs/blueprints/bedroom_blueprints.html with the base layout plus 13 variants.
-Sizes and props come from docs/rooms/bedroom-alcove-gallery.md. Angles: 0 = east, 90 = south
-(screen down), clockwise. Item positions are wall-hugging angles; every variant is a dict of
-overrides on the base. Run: python3 scripts/build_blueprints.py
-"""
+"""Top-down blueprints of the tower bedroom as it is built in web/bedroom/playable.html
+(blueprints rev B: radius 2.25 m, deep bed alcove, study bay, walk-in closet, Sea Bay oriel,
+stove inglenook, tavern nook, flat wall stretch, blue door, trapdoor, tea table on the rug).
+Writes docs/blueprints/bedroom_blueprints.html: the base plan plus 13 variants (14 in all).
+Plan angles: 0 = right, 90 = near wall (down), -90 = far wall (up), like OPEN{} in the game.
+Run: python3 scripts/build_blueprints.py"""
 import math, os
 
-R = 1.9  # room radius, metres
-S = 100  # px per metre
+R = 2.25          # room radius, m (RAD in playable.html)
+WALL = 0.3        # drawn wall thickness
+S = 50            # px per metre
 OUT = os.path.join(os.path.dirname(__file__), "..", "docs", "blueprints", "bedroom_blueprints.html")
 
-# name: (width along wall, depth into room)
-SIZES = {"bed": (1.9, 1.0), "fireplace": (0.9, 0.45), "wardrobe": (0.9, 0.5),
-         "windowseat": (1.3, 0.45), "table_l": (0.4, 0.4), "table_r": (0.4, 0.4)}
-LABEL = {"bed": "BED", "fireplace": "HEARTH", "wardrobe": "WARDROBE", "windowseat": "WINDOW SEAT",
-         "table_l": "BST", "table_r": "BST"}
+# alcoves from OPEN{} in playable.html: id -> (angle, half-width, depth = back radius - R)
+ALC = {"bed": (-90, 1.1, 2.15), "desk": (0, .75, .75), "fire": (180, .65, .95),
+       "cup": (90, .8, 1.6), "nook": (219, .72, 1.4)}
+ORIEL = (135, .8, .5)       # Sea Bay: window bay, with its seat
+DOOR = (45, .42)            # blue door to the library balcony
 
-BASE = dict(bed=270, fireplace=0, wardrobe=180, windowseat=90, door=22, trap=(0.0, 0.55),
-            chair=(-1.1, 1.0), tea=(1.05, 0.35), rug=(0.0, 0.0), gap=0, alcoves=45)
+def rect(x0, x1, y0, y1, cls, label=None, size=6):
+    s = f'<rect x="{x0*S:.1f}" y="{y0*S:.1f}" width="{(x1-x0)*S:.1f}" height="{(y1-y0)*S:.1f}" class="{cls}"/>'
+    if label:
+        s += f'<text class="lbl" style="font-size:{size}px" x="{(x0+x1)/2*S:.1f}" y="{(y0+y1)/2*S+2:.1f}" text-anchor="middle">{label}</text>'
+    return s
+
+def circ(cx, cy, r, cls, label=None):
+    s = f'<circle cx="{cx*S:.1f}" cy="{cy*S:.1f}" r="{r*S:.1f}" class="{cls}"/>'
+    if label: s += f'<text class="lbl" x="{cx*S:.1f}" y="{cy*S+2:.1f}" text-anchor="middle">{label}</text>'
+    return s
+
+def local(th, body):  # draw in an alcove frame: x' outward from the room centre, y' across
+    return f'<g transform="rotate({th})">{body}</g>'
+
+# furnishings that live in an alcove, in its local frame (x' radial, y' across); a = alcove id
+def content(kind, a):
+    _, hw, d = ALC[a]
+    if kind == "bed":      # fixed bed, head to the back wall
+        L = min(2.0, d + .1)
+        return (rect(R+d-L, R+d, -.75, .75, "bedc", "BED") + rect(R+d-.4, R+d-.1, -.62, -.1, "furn") + rect(R+d-.4, R+d-.1, .1, .62, "furn"))
+    if kind == "study":    # cabinet that folds into a desk, stool
+        return rect(R+.05, R+.75, -.55, .55, "furn", "DESK", 5) + circ(R-.15, 0, .17, "furn")
+    if kind == "stove":    # stove with settles either side
+        return (rect(R+.35, R+.85, -.27, .27, "iron", "STOVE", 5) + rect(R+.1, R+.9, -.62, -.38, "furn") + rect(R+.1, R+.9, .38, .62, "furn"))
+    if kind == "closet":   # walk-in closet: fern wardrobe + attic hatch
+        return rect(R+.55, R+1.5, -.7, .7, "furn", "WARDROBE", 5) + rect(R+.1, R+.5, -.2, .2, "trap", "HATCH", 4)
+    if kind == "tavern":   # tavern nook: small table and benches
+        return circ(R+.7, 0, .3, "furn", "TABLE") + rect(R+.4, R+1.0, -.68, -.5, "furn") + rect(R+.4, R+1.0, .5, .68, "furn")
+    if kind == "nest":     # reading nest: cushions
+        return circ(R+.45, -.25, .28, "furn") + circ(R+.45, .3, .28, "furn") + rect(R+.8, R+d-.05, -.5, .5, "furn", "BOOKS", 5)
+    if kind == "music":    # lute stand and a stool
+        return circ(R+.5, 0, .14, "iron", "LUTE") + circ(R+.35, .45, .17, "furn")
+    return ""
+
+BASE = dict(bed="bed", desk="study", fire="stove", cup="closet", nook="tavern",
+            tea=True, rug=(0, 0), trap=(.95, 1.3), trap_open=False, bed_out=False,
+            chairs=[(-1.2, 1.2)], seat="SEA BAY SEAT", cushions=False, desk_out=False, ladder=False,
+            title="", note="")
 
 def v(title, note, **o):
-    d = dict(BASE); d.update(o); d["title"] = title; d["note"] = note; return d
+    d = dict(BASE); d.update(o); d["title"], d["note"] = title, note; return d
 
 VARIANTS = [
-    dict(BASE, title="Base layout", note="As written in docs/rooms/bedroom-alcove-gallery.md: bed north, hearth east, window seat south, wardrobe west."),
-    v("Hearth bed", "Bed swaps to the east wall, so the fire is at its foot.", bed=0, fireplace=270),
-    v("Window bed", "Bed under the window seat's wall; seat moves north.", bed=90, windowseat=270),
-    v("Wardrobe wall", "Bed west, wardrobe north: the attic ladder faces the door.", bed=180, wardrobe=270),
-    v("Corner nook", "Everything shifted 45 degrees, so the bed sits in an alcove niche.", bed=315, fireplace=45, wardrobe=225, windowseat=135, door=22),
-    v("Fire and tea", "Tea table pulled to the hearth; rocking chair beside it.", tea=(1.0, -0.2), chair=(0.75, 0.75)),
-    v("Center bed", "Bed floated in the middle, head to the north wall; trapdoor moves east.", bed=270, trap=(1.0, 0.2), tea=(-1.0, 0.5), chair=(-0.9, -0.9), gap=0.55),
-    v("Reading end", "Window seat and rocking chair form a reading pair in the south.", windowseat=45, chair=(0.3, 1.0), tea=(-1.0, 0.7)),
-    v("Open floor", "Rug and tea table in the middle; furniture hugs the walls.", tea=(0.0, 0.0), chair=(-1.0, 0.9), trap=(0.9, -0.9)),
-    v("Alcove sleeper", "Bed rotated to sleep in the north-east alcove niche.", bed=315, fireplace=225, wardrobe=180, windowseat=90, door=22),
-    v("Twin chairs", "Chair by the hearth and a second seat at the tea table.", chair=(1.0, -0.8), tea=(-0.95, 0.2), trap=(0.0, 0.9)),
-    v("Gallery of books", "Wardrobe moves to the east, hearth to the west; bed stays north.", fireplace=180, wardrobe=0),
-    v("Winter nest", "Bed beside the fire, chair and tea tucked close for the cold months.", bed=330, fireplace=0, chair=(0.9, -0.1), tea=(0.35, 0.95), windowseat=90, wardrobe=190),
-    v("Rain watch", "Bed faces the window; hearth west; chair at the glass.", bed=60, windowseat=110, fireplace=180, wardrobe=0, door=200, chair=(-0.2, 1.1)),
+    v("Base plan", "The room as built: bed in its deep alcove, study bay east, stove inglenook west, walk-in closet south, tavern nook south-west, Sea Bay window seat, tea table on the rug."),
+    v("Arrive", "Game mode Arrive: the trapdoor is open, the tea table is down.", tea=False, trap_open=True),
+    v("Sleep", "Game mode Sleep: the bed rolls out of its alcove into the room, skylight open.", bed_out=True, tea=False, rug=(0, 0)),
+    v("Read", "Game mode Read: the desk folds down, the rolling ladder hooks on the gallery rail, lamps lowered.", desk_out=True, ladder=True, tea=False),
+    v("Tea", "Game mode Tea: the tea table rises with cushions around it, shutters closed.", cushions=True),
+    v("Study and tavern swap", "Study moves into the south-west alcove, tavern table into the east bay.", desk="tavern", nook="study"),
+    v("Closet and nook swap", "Walk-in closet takes the south-west alcove; the south alcove becomes a reading nest.", cup="nest", nook="closet"),
+    v("Reading nest", "East bay becomes a reading nest with cushions and books; the study goes to the south alcove.", desk="nest", cup="study"),
+    v("Music corner", "The tavern nook becomes a music corner with a lute stand.", nook="music", chairs=[(-1.2, 1.2), (1.1, -.9)]),
+    v("Trapdoor by the window", "Trapdoor moved across the room, near the Sea Bay.", trap=(-.95, 1.3), chairs=[(1.3, 1.0)]),
+    v("Rug by the stove", "Tea set and rug slide toward the stove; two chairs on the hearth side.", rug=(-.9, 0), cushions=True, chairs=[(-1.3, -.9), (-1.3, .9)]),
+    v("Open floor", "Tea table down, no chairs: the whole circle clear for walking.", tea=False, chairs=[]),
+    v("Window seat reading", "Rocking chair pulled up to the Sea Bay seat, tea table off to one side.", chairs=[(-.9, 1.5)], rug=(.7, -.6), cushions=True),
+    v("Full house", "Everything out at once: bed, desk, ladder, tea and cushions. A stress test of the floor.", bed_out=True, desk_out=True, ladder=True, cushions=True, trap_open=True,
+      chairs=[(-1.2, 1.2), (1.2, -1.0)]),
 ]
 
-def rot(x, y, a):
-    r = math.radians(a); return x*math.cos(r)-y*math.sin(r), x*math.sin(r)+y*math.cos(r)
+def arcs(r, gaps):
+    """Circle of radius r drawn as arcs, skipping gaps = [(th_deg, half_deg)]."""
+    cuts = sorted(((th - h) % 360, (th + h) % 360) for th, h in gaps)
+    pts, out = [], []
+    starts = [c[1] for c in cuts]; ends = [c[0] for c in cuts]
+    for i, s in enumerate(starts):
+        e = ends[(i+1) % len(ends)]
+        if e < s: e += 360
+        a0, a1 = math.radians(s), math.radians(e)
+        out.append(f'<path d="M{r*S*math.cos(a0):.1f} {r*S*math.sin(a0):.1f} A{r*S:.1f} {r*S:.1f} 0 {1 if e-s>180 else 0} 1 {r*S*math.cos(a1):.1f} {r*S*math.sin(a1):.1f}" class="wallline"/>')
+    return "".join(out)
 
-def wall_item(key, ang, cfg):
-    w, d = SIZES[key]
-    if key == "bed" and cfg["gap"]:  # floating bed: pulled away from wall
-        cx = (R - d/2 - cfg["gap"]) if False else (R - 1.9/2 - 0.0)
-    cx, cy = (R - d/2 - 0.05) * math.cos(math.radians(ang)), (R - d/2 - 0.05) * math.sin(math.radians(ang))
-    if key == "bed":  # headboard to wall, long axis radial
-        w, d = 1.0, 1.9
-        rr = R - d/2 - 0.05 - cfg["gap"]
-        cx, cy = rr*math.cos(math.radians(ang)), rr*math.sin(math.radians(ang))
-    return cx, cy, w, d, ang + 90
-
-def rect(cx, cy, w, h, ang, cls, label=None):
-    s = f'<g transform="translate({cx*S:.1f} {cy*S:.1f}) rotate({ang:.1f})"><rect x="{-w*S/2:.1f}" y="{-h*S/2:.1f}" width="{w*S:.1f}" height="{h*S:.1f}" class="{cls}"/>'
-    if label: s += f'<text class="lbl" transform="rotate({-ang:.1f})" text-anchor="middle" dy="3">{label}</text>'
-    return s + '</g>'
-
-def draw(cfg):
-    o = [f'<svg viewBox="-230 -230 460 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{cfg["title"]}">']
+def draw(c):
+    o = [f'<svg viewBox="-235 -235 470 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{c["title"]}">']
     o.append('<defs><pattern id="g" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" class="grid"/></pattern></defs>')
-    o.append('<rect x="-230" y="-230" width="460" height="460" fill="url(#g)"/>')
-    o.append(f'<circle r="{(R+0.2)*S}" class="wallout"/><circle r="{R*S}" class="floor"/>')
-    # alcoves
-    for a in range(cfg["alcoves"], 360, 90):
-        o.append(rect((R+0.1)*math.cos(math.radians(a)), (R+0.1)*math.sin(math.radians(a)), 0.8, 0.5, a+90, "alcove"))
-    # rug
-    rx, ry = cfg["rug"]; o.append(f'<ellipse cx="{rx*S}" cy="{ry*S}" rx="{0.9*S}" ry="{0.9*S}" class="rug"/>')
-    # blue magic door (gap in wall) + round door note
-    dx, dy = (R+0.1)*math.cos(math.radians(cfg["door"])), (R+0.1)*math.sin(math.radians(cfg["door"]))
-    o.append(rect(dx, dy, 0.5, 0.25, cfg["door"]+90, "door", "MAGIC DOOR"))
+    o.append('<rect x="-235" y="-235" width="470" height="470" fill="url(#g)"/>')
+    gaps = [(a[0], math.degrees(math.asin(a[1]/R))) for a in ALC.values()]
+    gaps.append((ORIEL[0], math.degrees(math.asin(ORIEL[1]/R))))
+    gaps.append((DOOR[0], math.degrees(math.asin(DOOR[1]/R))))
+    o.append(circ(0, 0, R+WALL, "wall"))
+    for k, (th, hw, d) in ALC.items():
+        o.append(local(th, rect(R-.02, R+d, -hw, hw, "floor")))
+    o.append(local(ORIEL[0], rect(R-.02, R+ORIEL[2], -ORIEL[1], ORIEL[1], "floor")))
+    o.append(circ(0, 0, R, "floor"))
+    # walls, with the openings left out
+    o.append(arcs(R, gaps)); o.append(arcs(R+WALL, gaps))
+    for k, (th, hw, d) in ALC.items():
+        o.append(local(th, f'<path d="M{(R)*S:.1f} {-hw*S:.1f} H{(R+d)*S:.1f} V{hw*S:.1f} H{R*S:.1f}" class="wallline"/>'))
+    th, hw, d = ORIEL
+    o.append(local(th, f'<path d="M{R*S:.1f} {-hw*S:.1f} L{(R+d)*S:.1f} {-hw*.6*S:.1f} V{hw*.6*S:.1f} L{R*S:.1f} {hw*S:.1f}" class="wallline"/>'))
+    o.append(local(th, rect(R+.02, R+d-.02, -hw*.6, hw*.6, "furn", c["seat"], 5)))
+    # blue door
+    o.append(local(DOOR[0], rect(R-.02, R+WALL, -DOOR[1], DOOR[1], "door", "DOOR", 5)))
+    # flat wall stretch and its little window, th = -40
+    o.append(local(-40, rect(R-.02, R+WALL, -.7, .7, "flat") + rect(R-.02, R+WALL, -.25, .25, "door")))
+    o.append(f'<text class="lbl" transform="rotate(-40) translate({(R+WALL+.05)*S:.1f} 0) rotate(90)" text-anchor="middle" style="font-size:5px">FLAT WALL + WINDOW</text>')
+    # gallery ring above (outline only)
+    o.append(circ(0, 0, R-.25, "gal"))
+    # alcove contents
+    for a in ALC:
+        o.append(local(ALC[a][0], content(c[a], a)))
+    # rug, tea table, cushions
+    rx, ry = c["rug"]
+    o.append(circ(rx, ry, .95, "rug"))
+    if c["tea"]:
+        o.append(circ(rx, ry, .33, "furn", "TEA"))
+        if c["cushions"]:
+            for a in (85, 205, 325):
+                o.append(circ(rx + .74*math.cos(math.radians(a)), ry + .74*math.sin(math.radians(a)), .22, "furn"))
+    if c["bed_out"]:
+        o.append(f'<g transform="translate(0 {-1.15*S}) rotate(0)">' + rect(-.75, .75, -1.0, 1.0, "bedc", "BED (rolled out)") + '</g>')
+    if c["desk_out"]:
+        o.append(local(0, rect(R-.05, R+.05-.0, -.55, .55, "furn") + rect(R-1.0, R-.1, -.5, .5, "furn", "DESK OUT", 5)))
+    if c["ladder"]:
+        o.append(f'<path d="M{(R-.25)*S*math.cos(math.radians(160)):.1f} {(R-.25)*S*math.sin(math.radians(160)):.1f} L{(R-.25)*S*math.cos(math.radians(120)):.1f} {(R-.25)*S*math.sin(math.radians(120)):.1f}" class="ink" stroke-dasharray="3 2"/>')
     # trapdoor
-    tx, ty = cfg["trap"]; o.append(rect(tx, ty, 0.8, 0.8, 0, "trap", "TRAPDOOR"))
-    # wall furniture
-    for k in ("bed", "fireplace", "wardrobe", "windowseat"):
-        cx, cy, w, d, a = wall_item(k, cfg[k], cfg)
-        o.append(rect(cx, cy, w, d, a, "bedc" if k == "bed" else "furn", LABEL[k]))
-        if k == "bed":
-            for side in (-1, 1):
-                px, py = rot(side*0.7, -0.55, a-90+90)  # beside the headboard end
-                bx = (R-0.3)*math.cos(math.radians(cfg[k]+side*17)); by = (R-0.3)*math.sin(math.radians(cfg[k]+side*17))
-                o.append(rect(bx, by, 0.4, 0.4, cfg[k]+90, "furn", "BST"))
-    # chair, tea table + stools
-    cx, cy = cfg["chair"]; o.append(f'<circle cx="{cx*S}" cy="{cy*S}" r="{0.3*S}" class="furn"/><text class="lbl" x="{cx*S}" y="{cy*S+3}" text-anchor="middle">CHAIR</text>')
-    tx, ty = cfg["tea"]; o.append(f'<circle cx="{tx*S}" cy="{ty*S}" r="{0.3*S}" class="furn"/><text class="lbl" x="{tx*S}" y="{ty*S+3}" text-anchor="middle">TEA</text>')
-    for sx, sy in ((0.5, 0), (-0.5, 0)):
-        o.append(f'<circle cx="{(tx+sx)*S}" cy="{(ty+sy)*S}" r="{0.12*S}" class="furn"/>')
-    # north arrow, scale bar, dimension
-    o.append(f'<path d="M-205 -190 l8 -22 l8 22 z" class="ink"/><text x="-197" y="-175" class="lbl" text-anchor="middle">N</text>')
-    o.append(f'<line x1="-{R*S}" y1="{(R+0.28)*S}" x2="{R*S}" y2="{(R+0.28)*S}" class="dim"/><text x="0" y="{(R+0.28)*S-3}" class="lbl" text-anchor="middle">3.8 m</text>')
-    o.append(f'<line x1="130" y1="205" x2="230" y2="205" class="ink"/><text x="180" y="220" class="lbl" text-anchor="middle">1 m</text>')
-    o.append('</svg>')
-    return "".join(o)
+    tx, ty = c["trap"]; a = .35
+    o.append(rect(tx-a, tx+a, ty-a, ty+a, "trap" if not c["trap_open"] else "trapopen", "TRAPDOOR" if not c["trap_open"] else "OPEN", 5))
+    for (cx, cy) in c["chairs"]:
+        o.append(circ(cx, cy, .3, "furn", "CHAIR"))
+    # north arrow (far wall = bed side is "up"), dimension, scale bar
+    o.append('<path d="M-222 -212 l6 -16 l6 16 z" class="ink"/><text x="-216" y="-200" class="lbl" text-anchor="middle">UP</text>')
+    o.append(f'<line x1="{-R*S}" y1="{(R+.5)*S}" x2="{R*S}" y2="{(R+.5)*S}" class="dim"/><text x="0" y="{(R+.5)*S-3}" class="lbl" text-anchor="middle">4.5 m</text>')
+    o.append(f'<line x1="150" y1="215" x2="200" y2="215" class="ink"/><text x="175" y="228" class="lbl" text-anchor="middle">1 m</text>')
+    o.append('</svg>'); return "".join(o)
 
 def main():
     assert len(VARIANTS) == 14
@@ -103,19 +151,21 @@ def main():
 <title>Bedroom blueprints</title><style>
 :root{{--bg:#0d2a4a;--ink:#cfe6ff;--line:#6fa8dc;--fill:#143a63;--hi:#ffd479}}
 body{{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}}
-h1{{font-weight:600}} p{{max-width:70ch}}
-main{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}}
+h1{{font-weight:600}} p{{max-width:75ch}}
+main{{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}}
 figure{{margin:0;border:1px solid var(--line);padding:8px;background:#0a2240}}
-figcaption{{min-height:3.6em;margin-bottom:6px}} svg{{width:100%;height:auto;display:block}}
-.grid{{fill:none;stroke:#1f4a78;stroke-width:.5}} .wallout{{fill:none;stroke:var(--ink);stroke-width:6}}
-.floor{{fill:#0d2f55;stroke:var(--ink);stroke-width:1.5}} .alcove{{fill:#0d2f55;stroke:var(--ink);stroke-width:1.5}}
-.rug{{fill:none;stroke:var(--line);stroke-dasharray:4 4}} .furn{{fill:var(--fill);stroke:var(--ink);stroke-width:1.5}}
-.bedc{{fill:#1d4f86;stroke:var(--hi);stroke-width:2}} .door{{fill:var(--hi);stroke:var(--ink)}}
-.trap{{fill:none;stroke:var(--hi);stroke-width:1.5;stroke-dasharray:6 3}}
-.lbl{{fill:var(--ink);font:7px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
-</style><h1>The bedroom: Alcove Gallery, top-down blueprint</h1>
-<p>Round room, 3.8 m across, four wall alcoves, in the Wren Tower. Layout 01 is the base from <code>docs/rooms/bedroom-alcove-gallery.md</code>; 02 to 14 are alternative furniture arrangements. Generated by <code>scripts/build_blueprints.py</code>.</p>
+figcaption{{min-height:4.6em;margin-bottom:6px}} svg{{width:100%;height:auto;display:block}}
+.grid{{fill:none;stroke:#1f4a78;stroke-width:.5}} .wall{{fill:#17436f;stroke:none}}
+.wallline{{fill:none;stroke:var(--ink);stroke-width:2}} .floor{{fill:#0d2f55;stroke:none}}
+.rug{{fill:none;stroke:var(--line);stroke-dasharray:4 4}} .gal{{fill:none;stroke:#3f78b0;stroke-dasharray:2 4}}
+.furn{{fill:var(--fill);stroke:var(--ink);stroke-width:1.2}} .iron{{fill:#2a2a3a;stroke:var(--ink);stroke-width:1.2}}
+.bedc{{fill:#1d4f86;stroke:var(--hi);stroke-width:1.8}} .door{{fill:var(--hi);stroke:var(--ink)}} .flat{{fill:none;stroke:var(--ink);stroke-width:3}}
+.trap{{fill:none;stroke:var(--hi);stroke-width:1.2;stroke-dasharray:5 3}} .trapopen{{fill:#06162b;stroke:var(--hi);stroke-width:1.5}}
+.lbl{{fill:var(--ink);font:6px monospace}} .ink{{stroke:var(--ink);fill:var(--ink);stroke-width:1.5}} .dim{{stroke:var(--ink);stroke-width:1}}
+</style><h1>The bedroom, top-down blueprint</h1>
+<p>The round tower room as built in <code>web/bedroom/playable.html</code> (radius 2.25 m, blueprints rev B), with its alcoves: the deep bed alcove (up), study bay, stove inglenook, walk-in closet, tavern nook and the Sea Bay oriel. Plan 01 is the base; 02 to 05 are the game's four modes; 06 to 14 move furniture between alcoves and around the floor. Generated by <code>scripts/build_blueprints.py</code>.</p>
 <main>{cards}</main></html>'''
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w").write(html); print("wrote", os.path.normpath(OUT))
+
 main()
