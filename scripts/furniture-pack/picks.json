@@ -1,0 +1,26 @@
+{
+"polyhaven": [
+["polyhaven-models-furniture","wooden_stool_01","stool"],
+["polyhaven-models-furniture","wooden_stool_02","stool"],
+["polyhaven-models-furniture","folding_wooden_stool","stool"],
+["polyhaven-models-furniture","painted_wooden_stool","stool"],
+["polyhaven-models-furniture","metal_stool_01","stool"],
+["polyhaven-models-furniture","painted_wooden_bench","bench"],
+["polyhaven-models-containers-and-storage","treasure_chest","chest"],
+["polyhaven-models-furniture","vintage_wooden_drawer_01","dresser"],
+["polyhaven-models-furniture","drawer_cabinet","dresser"],
+["polyhaven-models-furniture","vintage_cabinet_01","dresser"],
+["polyhaven-models-furniture","ClassicNightstand_01","nightstand"],
+["polyhaven-models-furniture","painted_wooden_nightstand","nightstand"],
+["polyhaven-models-furniture","side_table_01","side-table"],
+["polyhaven-models-furniture","round_wooden_table_01","side-table"],
+["polyhaven-models-furniture","CoffeeCart_01","bar-cart"],
+["polyhaven-models-furniture","Shelf_01","wall-shelf"],
+["polyhaven-models-furniture","wooden_display_shelves_01","wall-shelf"],
+["polyhaven-models-furniture","Rockingchair_01","rocking-chair"],
+["polyhaven-models-furniture","Ottoman_01","footstool"],
+["polyhaven-models-decor-and-art","chinese_screen_panels","dressing-screen"],
+["polyhaven-models-furniture","chinese_tea_table","tea-table"],
+["polyhaven-models-furniture","wooden_bookshelf_worn","bookcase"]
+]
+}
