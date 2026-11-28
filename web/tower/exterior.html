@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Tower on the Cliff</title>
 <style>
+body.embed .ctl,body.embed #toast{display:none!important}
 #fade{position:fixed;inset:0;background:#06070a;opacity:0;pointer-events:none;transition:opacity .3s ease}
 #fade.on{opacity:1}
 </style>
@@ -23,7 +24,7 @@
 (function () {
 const K = window.TowerKit; if (!K || !window.THREE) { if (K) K.start({ title: 'The Tower on the Cliff' }); return; }
 const T = window.THREE, P = K.PLAN, Q = new URLSearchParams(location.search);
-const D2R = Math.PI / 180, SEA = -18, LH = K.LIGHTHOUSE_DEG;
+const EMBED = Q.has('embed'), D2R = Math.PI / 180, SEA = -18, LH = K.LIGHTHOUSE_DEG;
 let view = 'outside', setView = () => {};
 
 /* The kit looks for things to click along the middle of the screen. Outside there is no cross-hair,
@@ -108,7 +109,9 @@ function build(ctx) {
     const s = seaS(x, z); if (s > -3.5) return 0;
     if (z > 2 && Math.abs(x) < 2.5 + .45 * z) return 0;
     if (Math.hypot(x - COTTAGE[0], z - COTTAGE[1]) < 9) return 0;
-    return sm(12, 21, Math.hypot(x, z)) * (.45 + .55 * sm(-4, -14, s));
+    const r = Math.hypot(x, z), cam = Math.hypot(x - 26.9, z + 10.9);   // keep the default shot (?cam=338,…) free of foreground trunks
+    if (cam < 9) return 0;
+    return sm(7.2, 12.5, r) * (.7 + .3 * sm(-4, -14, s)) * (.55 + .45 * sm(0, 9, cam)) * (.85 + .3 * vn(x * .06 + 3, z * .06));   // clumpy, never a grid
   };
 
   const SPAN = 150, TS = Q.has('shot') ? 1024 : 1536;
@@ -252,12 +255,12 @@ function build(ctx) {
   // instanced meshes. Every 0.1 s each tree is tested against the camera view and given a level by distance; ViewStream
   // hides whole 30-degree sectors that are out of view first. If the model cannot load, plain cone trees stand in.
   const forest = (() => {
-    const NSEC = 12, STEP = 5.2, MODEL_H = 18.8, LOD_AT = [0, 48, 118], FAR = 210;
+    const NSEC = 12, STEP = 3.3, MODEL_H = 18.8, LOD_AT = [0, 48, 118], FAR = 210;
     const trees = [], secs = Array.from({ length: NSEC }, () => ({ list: [], box: new T.Box3() }));
     for (let gx = -112; gx < 112; gx += STEP) for (let gz = -112; gz < 60; gz += STEP) {
       const x = gx + rr(-1, 1) * STEP * .45, z = gz + rr(-1, 1) * STEP * .45;
-      if (rnd() > forestD(x, z) * 1.15 || nearPath(x, z, 2.6)) continue;
-      const sy = rr(2.3, 3.3), sxz = rr(1.3, 1.9), m = new T.Matrix4().compose(new T.Vector3(x, groundY(x, z) - .15, z),
+      if (rnd() > forestD(x, z) * 1.25 || nearPath(x, z, 2.2)) continue;
+      const big = rnd(), young = big < .38, sy = young ? rr(.9, 1.9) : big > .9 ? rr(3.2, 4.2) : rr(2.0, 3.2), sxz = young ? rr(.8, 1.3) : rr(1.2, 2.1), m = new T.Matrix4().compose(new T.Vector3(x, groundY(x, z) - .15, z),
         new T.Quaternion().setFromEuler(new T.Euler(rr(-.025, .025), rnd() * 6.283, rr(-.025, .025))), new T.Vector3(sxz, sy, sxz));
       const t = { x, z, y: groundY(x, z), h: MODEL_H * sy, m, v: Math.floor(rnd() * 3) };
       trees.push(t); const sec = secs[Math.min(NSEC - 1, Math.floor((Math.atan2(z, x) + Math.PI) / 6.2832 * NSEC))]; sec.list.push(t); sec.box.expandByPoint(new T.Vector3(x, t.y, z)); sec.box.expandByPoint(new T.Vector3(x, t.y + t.h, z));
@@ -308,6 +311,29 @@ function build(ctx) {
     return { trees, stats: () => ({ trees: trees.length, drawn: n.slice(), streamed: stream && stream.stats() }) };
   })();
   window.__forest = forest;
+
+  // ================= the forest floor and the shore: ferns, bushes, fallen logs, rocks, reeds =================
+  {
+    const o = new T.Object3D(), c = new T.Color(), ok = (x, z, minD) => forestD(x, z) > minD && !nearPath(x, z, 1.2) && Math.hypot(x, z) > 5;
+    const mk = (geo, mt, N, place) => { const im = new T.InstancedMesh(geo, mt, N); let n = 0; for (let k = 0; k < N * 6 && n < N; k++) { if (place(n)) { o.updateMatrix(); im.setMatrixAt(n, o.matrix); im.setColorAt(n, c); n++; } } im.count = n; im.instanceColor.needsUpdate = true; im.frustumCulled = false; im.userData.noShadow = true; scene.add(im); return im; };
+    const px = () => [rr(-95, 95), rr(-95, 45)];
+    // ferns: a fan of leaning blades
+    const fg = new T.ConeGeometry(.5, .9, 5, 1, true); fg.translate(0, .45, 0);
+    mk(fg, new T.MeshStandardMaterial({ roughness: 1, side: T.DoubleSide }), 2600, () => { const [x, z] = px(); if (!ok(x, z, .25)) return 0; o.position.set(x, groundY(x, z) - .05, z); o.rotation.set(rr(-.2, .2), rnd() * 6.3, rr(-.2, .2)); const s = rr(.6, 1.6); o.scale.set(s * 1.3, s, s * 1.3); c.setRGB(rr(.06, .14), rr(.2, .34), rr(.05, .1)); return 1; });
+    // bushes and brambles
+    mk(blobG, new T.MeshStandardMaterial({ roughness: 1 }), 700, () => { const [x, z] = px(); if (!ok(x, z, .35)) return 0; const s = rr(.5, 1.4); o.position.set(x, groundY(x, z) + s * .3, z); o.rotation.set(rnd() * 3, rnd() * 3, 0); o.scale.set(s * 1.2, s * .7, s); c.setRGB(rr(.07, .16), rr(.16, .28), rr(.05, .1)); return 1; });
+    // fallen logs, mossy on top
+    const lg = new T.CylinderGeometry(.3, .38, 1, 7); lg.rotateZ(Math.PI / 2);
+    mk(lg, new T.MeshStandardMaterial({ roughness: 1 }), 120, () => { const [x, z] = px(); if (!ok(x, z, .45)) return 0; const L = rr(3, 9), r = rr(.5, 1.3); o.position.set(x, groundY(x, z) + r * .3, z); o.rotation.set(rr(-.06, .06), rnd() * 6.3, rr(-.1, .1)); o.scale.set(L, r, r); const m = rnd() < .55; c.setRGB(m ? .18 : .32, m ? .3 : .22, m ? .12 : .17); return 1; });
+    // shore: boulders and shingle along the waterline, reeds in the shallows
+    const rk = lump(new T.IcosahedronGeometry(1, 1), .25, 2);
+    mk(rk, new T.MeshStandardMaterial({ roughness: .95 }), 420, () => { const x = rr(-110, 110), z = edgeZ(x) + rr(-5, -.5), s = seaS(x, z); if (s > -.4 || s < -6 || forestD(x, z) > 0 && Math.hypot(x - 26.9, z + 10.9) < 9) return 0; const r = Math.pow(rnd(), 2.5) * 1.1 + .15; o.position.set(x, groundY(x, z) + r * .15, z); o.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); o.scale.set(r * rr(1, 1.8), r * .6, r * rr(1, 1.5)); const v = rr(.3, .55); c.setRGB(v, v * .98, v * .95); return 1; });
+    const rg = new T.ConeGeometry(.04, 1.4, 3); rg.translate(0, .7, 0);
+    mk(rg, new T.MeshStandardMaterial({ roughness: 1 }), 2400, () => { const x = rr(-110, 110), z = edgeZ(x) + rr(-4, 0), s = seaS(x, z); if (s > -.3 || s < -4) return 0; o.position.set(x, groundY(x, z) - .05, z); o.rotation.set(rr(-.15, .15), rnd() * 6.3, rr(-.2, .2)); const k = rr(.6, 1.6); o.scale.set(k, k, k); c.setRGB(rr(.28, .42), rr(.34, .46), rr(.12, .2)); return 1; });
+    // low mist drifting between the trunks
+    const mist = new T.SpriteMaterial({ map: glowTex(), color: '#c9d6d2', transparent: true, opacity: .09, depthWrite: false, fog: false });
+    for (let k = 0; k < 40; k++) { const a = rnd() * 6.283, r = 12 + rnd() * 50, x = Math.cos(a) * r, z = Math.sin(a) * r; if (forestD(x, z) < .3) continue; const sp = new T.Sprite(mist); sp.position.set(x, groundY(x, z) + rr(1.5, 4), z); const w = rr(14, 28); sp.scale.set(w, w * .35, 1); sp.userData.noShadow = true; scene.add(sp); }
+  }
 
   // ================= the sea =================
   const seaU = { uT: { value: 0 }, uNear: { value: new T.Color() }, uFar: { value: new T.Color() }, uFoam: { value: new T.Color() }, uGlintC: { value: new T.Color() }, uGlint: { value: 0 }, uAz: { value: 70 * D2R }, uGW: { value: .01 }, uRough: { value: .6 },
@@ -699,9 +725,11 @@ document.body.insertAdjacentHTML('beforeend', '<div id="fade"></div>');
 const floors = document.querySelector('#ctl .floors');
 if (floors) floors.insertAdjacentHTML('beforebegin', '<span>·</span><button type="button" data-view="outside" aria-pressed="true">outside</button><button type="button" data-view="window" aria-pressed="false">from the big window</button>');
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyV') setView(view === 'outside' ? 'window' : 'outside'); if (e.code === 'KeyO' || e.code === 'Escape') setView('outside'); if (e.code === 'KeyB') setView('window'); });
+addEventListener('keydown', e => { if (e.repeat) return;
+  if (EMBED) { if (e.code === 'Escape' || e.code === 'KeyV' || e.code === 'KeyO' || e.code === 'KeyB') parent.postMessage({ type: 'window-view:close' }, '*'); return; } if (e.code === 'KeyV') setView(view === 'outside' ? 'window' : 'outside'); if (e.code === 'KeyO' || e.code === 'Escape') setView('outside'); if (e.code === 'KeyB') setView('window'); });
 ctx.sound.scale(.5);
-if (Q.get('view') === 'window') cfg._apply('window');
+if (EMBED) document.body.classList.add('embed');
+if (Q.get('view') === 'window' || EMBED) cfg._apply('window');
 })();
 </script>
 <script src="../shared/polish.js" defer></script>
