@@ -484,7 +484,7 @@ box(BED.x0 + .7, BED.x1 + .01, .5, .58, BED.z0 - .01, BED.z1 + .01, M.quilt);
 box(BED.x0 + .7, BED.x1 + .02, .2, .52, BED.z0 - .03, BED.z0, M.quilt); box(BED.x0 + .7, BED.x1 + .02, .2, .52, BED.z1, BED.z1 + .03, M.quilt);
 box(BED.x0 + .62, BED.x0 + .74, .52, .6, BED.z0 + .02, BED.z1 - .02, M.linen);                 // turned-down sheet
 box(BED.x1 - .5, BED.x1 + .03, .58, .62, BED.z0 - .02, BED.z1 + .02, M.wool);                   // knitted throw
-box(BED.x1 - .46, BED.x1 - .05, .62, .7, BED.z0 + 1.0, BED.z1 - .1, M.furSilver);               // the silver fur
+const fur = box(BED.x1 - .46, BED.x1 - .05, .62, .7, BED.z0 + 1.0, BED.z1 - .1, M.furSilver);               // the silver fur
 function pillow(x, z, sx, sz, mat, ry) { const p = put(new T.SphereGeometry(.5, 20, 14), mat, x, .6, z); p.scale.set(sx, .16, sz); p.rotation.y = ry || 0; return p; }
 pillow(-2.6, .78, .52, .74, M.cream, .05); pillow(-2.6, 1.62, .52, .74, M.cream, -.04);
 pillow(-2.78, 1.2, .3, .6, M.linen, 0).position.y = .7;
@@ -548,61 +548,141 @@ const matchGroup = new T.Group(); matchGroup.position.set(.2, -.16, -.42); match
 const matchLight = new T.PointLight(0xffa450, 0, 4, 2); matchLight.position.set(.2, -.1, -.3); camera.add(matchLight);
 
 // ---------- Elenwe, only ever beside you in bed ----------
+// Her own axes: +y is the crown of her head (toward the headboard), +x is down into the pillow, +z is toward you.
 const elenwe = new T.Group(); elenwe.visible = false; room.add(elenwe);
-const elFace = {};
-{ const SKIN = '#f1dccf';
-  const face = (open, smile) => canvasTex(1024, 512, (g, w, h) => {
-    g.fillStyle = SKIN; g.fillRect(0, 0, w, h);
-    const cx = 256, cy = 256;
-    for (const s of [-1, 1]) { const gr = g.createRadialGradient(cx + s * 66, cy + 34, 2, cx + s * 66, cy + 34, 40); gr.addColorStop(0, 'rgba(236,150,150,.42)'); gr.addColorStop(1, 'rgba(236,150,150,0)'); g.fillStyle = gr; g.fillRect(cx + s * 66 - 44, cy - 10, 88, 88); }
+const EL = { open: 0, gx: 0, gy: 0, smile: .3, blush: 0, key: '', blink: 3, blinkPh: 0, shy: 0, nextShy: 9 };
+{ const P = { parent: elenwe };
+  const headG = new T.Group(); headG.rotation.z = 1.0; headG.position.set(-.075, .03, 0); elenwe.add(headG); const H = { parent: headG }; EL.head = headG;
+
+  // --- face, painted fresh whenever her expression changes
+  const fc = document.createElement('canvas'); fc.width = 1024; fc.height = 512; const g = fc.getContext('2d');
+  const faceTex = new T.CanvasTexture(fc); faceTex.encoding = T.sRGBEncoding; faceTex.anisotropy = 8;
+  const soft = (x, y, r, col, a, sy) => { g.save(); g.translate(x, y); g.scale(1, sy || 1); const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
+  EL.draw = function () {
+    const cx = 256, cy = 256, open = EL.open, sm = EL.smile, W = 1024, Hh = 512;
+    g.fillStyle = '#f3dfd3'; g.fillRect(0, 0, W, Hh);
+    soft(cx, cy - 150, 150, '196,150,120', .35, .5);                           // shade under her fringe
+    for (const s of [-1, 1]) { soft(cx + s * 128, cy + 10, 90, '214,160,140', .3, 1.5);   // sides of the face
+      soft(cx + s * 64, cy + 36, 46, '238,140,145', .3 + .4 * EL.blush);                  // cheeks
+      soft(cx + s * 47, cy - 12, 34, '205,160,160', .22, .7); }                           // eye sockets
+    soft(cx, cy + 36, 30, '238,150,150', .12 + .2 * EL.blush);
+    soft(cx, cy + 10, 12, '255,250,245', .5, 2.2);                              // light down the nose
     for (const s of [-1, 1]) { const ex = cx + s * 47, ey = cy - 12;
-      g.strokeStyle = 'rgba(150,120,80,.75)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(ex - s * 20, ey - 30); g.quadraticCurveTo(ex, ey - 40 - smile * 3, ex + s * 22, ey - 31); g.stroke();
-      if (open > .05) {
-        g.save(); g.beginPath(); g.ellipse(ex, ey, 20, 12.5 * open, 0, 0, 7); g.clip();
-        g.fillStyle = '#fbf8f4'; g.fillRect(ex - 24, ey - 16, 48, 32);
-        const ig = g.createRadialGradient(ex, ey, 1, ex, ey, 11.5); ig.addColorStop(0, '#2c4f7c'); ig.addColorStop(.55, '#5f9bd1'); ig.addColorStop(1, '#2a557f');
-        g.fillStyle = ig; g.beginPath(); g.arc(ex, ey + 1, 11.5, 0, 7); g.fill();
-        g.fillStyle = '#10161f'; g.beginPath(); g.arc(ex, ey + 1, 4.6, 0, 7); g.fill();
-        g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(ex - 4, ey - 4, 2.6, 0, 7); g.fill();
-        g.fillStyle = 'rgba(60,40,30,.22)'; g.fillRect(ex - 24, ey - 16, 48, 7);
+      g.strokeStyle = 'rgba(176,140,88,.85)'; g.lineWidth = 4.2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(ex - s * 21, ey - 29 - sm * 1.5); g.quadraticCurveTo(ex - s * 2, ey - 39 - sm * 2.5, ex + s * 23, ey - 31); g.stroke();
+      const lid = 13.5 * Math.max(open, 0) * (1 - .12 * sm);
+      if (open > .1) {
+        g.save(); g.beginPath(); g.ellipse(ex, ey, 20.5, lid, 0, 0, 7); g.clip();
+        g.fillStyle = '#f9f5f0'; g.fillRect(ex - 24, ey - 16, 48, 32);
+        const ix = ex + EL.gx * 5.5, iy = ey + 1.2 - EL.gy * 4;
+        const ig = g.createRadialGradient(ix, iy, 1, ix, iy, 12.2); ig.addColorStop(0, '#2a4c7a'); ig.addColorStop(.5, '#5b9ad4'); ig.addColorStop(.86, '#3f78b4'); ig.addColorStop(1, '#27456c');
+        g.fillStyle = ig; g.beginPath(); g.arc(ix, iy, 12.2, 0, 7); g.fill();
+        g.strokeStyle = 'rgba(200,225,250,.35)'; g.lineWidth = 1; for (let k = 0; k < 14; k++) { const a = k * .449; g.beginPath(); g.moveTo(ix + Math.cos(a) * 5.5, iy + Math.sin(a) * 5.5); g.lineTo(ix + Math.cos(a) * 11, iy + Math.sin(a) * 11); g.stroke(); }
+        g.fillStyle = '#0d131c'; g.beginPath(); g.arc(ix, iy, 5, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(ix - 4.2, iy - 4.4, 2.8, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,225,170,.7)'; g.beginPath(); g.arc(ix + 4, iy + 4, 1.5, 0, 7); g.fill();
+        const sh = g.createLinearGradient(0, ey - lid, 0, ey - lid + 9); sh.addColorStop(0, 'rgba(70,45,35,.45)'); sh.addColorStop(1, 'rgba(70,45,35,0)'); g.fillStyle = sh; g.fillRect(ex - 24, ey - lid, 48, 9);
         g.restore();
-        g.strokeStyle = '#5a4230'; g.lineWidth = 3.2; g.beginPath(); g.ellipse(ex, ey, 20, 12.5 * open, 0, Math.PI, Math.PI * 2); g.stroke();
-        g.strokeStyle = 'rgba(120,90,70,.45)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(ex, ey, 20, 12.5 * open, 0, 0, Math.PI); g.stroke();
+        g.strokeStyle = '#4e382a'; g.lineWidth = 3.6; g.beginPath(); g.ellipse(ex, ey, 20.5, lid, 0, Math.PI, Math.PI * 2); g.stroke();
+        g.lineWidth = 2.2; g.beginPath(); g.moveTo(ex + s * 19, ey - 2); g.lineTo(ex + s * 26, ey - 7 - 3 * open); g.stroke();          // outer lash
+        g.strokeStyle = 'rgba(150,110,95,.4)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(ex, ey, 20.5, lid, 0, .15, Math.PI - .15); g.stroke();
+        g.strokeStyle = 'rgba(170,125,110,.45)'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(ex, ey - 3, 22, lid + 6, 0, Math.PI + .35, Math.PI * 2 - .35); g.stroke();   // lid crease
       } else {
-        g.strokeStyle = '#5a4230'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(ex - 20, ey + 1); g.quadraticCurveTo(ex, ey + 10, ex + 20, ey + 1); g.stroke();
-        g.lineWidth = 1.6; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(ex + k * 7, ey + 6 - Math.abs(k)); g.lineTo(ex + k * 8.5, ey + 11 - Math.abs(k)); g.stroke(); }
+        g.strokeStyle = '#4e382a'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(ex - 20, ey + 1); g.quadraticCurveTo(ex, ey + 9.5, ex + 20, ey + 1); g.stroke();
+        g.lineWidth = 1.7; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(ex + k * 5.6, ey + 6.4 - Math.abs(k) * .9); g.lineTo(ex + k * 6.8 + s * 1.5, ey + 11.5 - Math.abs(k) * .9); g.stroke(); }
+        g.strokeStyle = 'rgba(170,125,110,.4)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ex - 19, ey - 8); g.quadraticCurveTo(ex, ey - 14, ex + 19, ey - 8); g.stroke();
       } }
-    g.strokeStyle = 'rgba(190,140,125,.55)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(cx - 5, cy + 30); g.quadraticCurveTo(cx, cy + 35, cx + 6, cy + 30); g.stroke();
-    const ly = cy + 62; g.fillStyle = '#e39aa4'; g.beginPath(); g.moveTo(cx - 21, ly - smile * 3); g.quadraticCurveTo(cx - 8, ly - 8, cx, ly - 4); g.quadraticCurveTo(cx + 8, ly - 8, cx + 21, ly - smile * 3);
-    g.quadraticCurveTo(cx, ly + 12 + smile * 2, cx - 21, ly - smile * 3); g.fill();
-    g.strokeStyle = 'rgba(170,90,100,.7)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 21, ly - smile * 3); g.quadraticCurveTo(cx, ly + 3 + smile * 2.5, cx + 21, ly - smile * 3); g.stroke();
-  });
-  elFace.sleep = face(0, .4); elFace.open = face(1, .2); elFace.half = face(.5, .6); elFace.smile = face(.86, 1);
-  const skin = std({ map: elFace.sleep, roughness: .75 });
-  const skinPlain = std({ color: 0xf1dccf, roughness: .75 });
-  const hair = std({ color: 0xe6cc86, roughness: .6 });
-  const gown = std({ color: 0xf2ead8, roughness: 1 });
-  const P = { parent: elenwe };
-  // Her own axes: +y is the crown of her head (toward the headboard), +x is down into the pillow, +z is toward you.
-  const headG = new T.Group(); headG.rotation.z = 1.0; headG.position.set(-.075, .03, 0); elenwe.add(headG); const H = { parent: headG };
-  const head = put(new T.SphereGeometry(.105, 40, 28), skin, 0, 0, 0, H); head.scale.set(.93, 1.08, 1); elenwe.userData.skin = skin;
-  put(new T.SphereGeometry(.118, 28, 20), hair, 0, .016, -.03, H).scale.set(.97, 1.04, 1);
-  { const b = put(new T.SphereGeometry(.111, 28, 10, Math.PI * .5 - 1.0, 2.0, .5, .62), hair, 0, .004, .002, H); b.scale.set(.95, 1.08, 1.02); }   // bangs
+    for (const s of [-1, 1]) soft(cx + s * 6.5, cy + 31, 5, '160,95,85', .55);                                                       // nostrils
+    g.strokeStyle = 'rgba(190,140,125,.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 9, cy + 29); g.quadraticCurveTo(cx, cy + 36, cx + 9, cy + 29); g.stroke();
+    const ly = cy + 62, lw = 20 + sm * 3, up = sm * 3.5;
+    g.fillStyle = '#d98893'; g.beginPath(); g.moveTo(cx - lw, ly - up); g.quadraticCurveTo(cx - 9, ly - 9, cx, ly - 4.5); g.quadraticCurveTo(cx + 9, ly - 9, cx + lw, ly - up); g.quadraticCurveTo(cx, ly + 2 + sm * 2, cx - lw, ly - up); g.fill();
+    g.fillStyle = '#eba6ae'; g.beginPath(); g.moveTo(cx - lw, ly - up); g.quadraticCurveTo(cx, ly + 2 + sm * 2, cx + lw, ly - up); g.quadraticCurveTo(cx, ly + 14 + sm * 1.5, cx - lw, ly - up); g.fill();
+    soft(cx, ly + 6, 8, '255,235,235', .5, .5);
+    g.strokeStyle = 'rgba(160,80,92,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - lw, ly - up); g.quadraticCurveTo(cx, ly + 2 + sm * 2, cx + lw, ly - up); g.stroke();
+    for (const s of [-1, 1]) soft(cx + s * (lw + 3), ly - up, 5, '190,120,120', .25 + .25 * sm);
+    soft(cx, ly + 26, 16, '205,160,150', .25, .5);
+    faceTex.needsUpdate = true;
+  };
+  EL.draw();
+
+  // --- head: a sphere pushed into a jaw, chin, nose and eye hollows
+  const hg = new T.SphereGeometry(.105, 64, 44), hp = hg.attributes.position, v = new T.Vector3();
+  for (let i = 0; i < hp.count; i++) { v.fromBufferAttribute(hp, i).normalize(); const d = v.clone();
+    const t = Math.max(0, -d.y); let sx = .92 * (1 - .3 * Math.pow(t, 1.35)), sz = 1 - .1 * t;
+    let r = 1 + .045 * Math.exp(-(d.x * d.x / .06 + Math.pow(d.y + .88, 2) / .03)) * (d.z > -.2 ? 1 : 0);
+    v.set(d.x * sx, d.y * 1.1, d.z * sz).multiplyScalar(.105 * r);
+    if (d.z > 0) { v.z += .0125 * Math.exp(-(d.x * d.x / .0035 + Math.pow(d.y + .14, 2) / .011)) + .004 * Math.exp(-(d.x * d.x / .012 + Math.pow(d.y + .37, 2) / .004));
+      for (const s of [-1, 1]) v.z -= .0045 * Math.exp(-(Math.pow(d.x - s * .3, 2) / .012 + Math.pow(d.y - .06, 2) / .006)); }
+    hp.setXYZ(i, v.x, v.y, v.z); }
+  hg.computeVertexNormals();
+  const skin = std({ map: faceTex, roughness: .7, emissive: 0x3a1a12, emissiveIntensity: .22 });
+  const skinPlain = std({ color: 0xf3dfd3, roughness: .7, emissive: 0x3a1a12, emissiveIntensity: .22 });
+  put(hg, skin, 0, 0, 0, H);
+
+  // --- hair
+  const strands = (vertical) => canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#e4c97f'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(${rnd() < .5 ? '255,244,200' : '150,115,50'},${rr(.08, .3)})`; const p = rnd() * w, q = rr(1, 4); vertical ? c.fillRect(p, 0, q, h) : c.fillRect(0, p, w, q); } });
+  const hair = std({ map: strands(false), roughness: .5 }); const hairCap = std({ map: strands(true), roughness: .5 });
+  const tube = (pts, r, mat, opt, seg) => { const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], p[2]))), seg || 24, r, 7, false), mat);
+    m.castShadow = true; m.receiveShadow = true; opt.parent.add(m); return m; };
+  const dir = (lon, lat, r) => [Math.sin(lon) * Math.cos(lat) * .92 * r, Math.sin(lat) * 1.1 * r, Math.cos(lon) * Math.cos(lat) * r];
+  put(new T.SphereGeometry(.116, 32, 24), hairCap, 0, .014, -.026, H).scale.set(.95, 1.07, 1);                    // the crown of her hair
+  for (let i = -6; i <= 6; i++) { const a = i * .115 + rr(-.02, .02), end = .33 + Math.abs(i) * .012 + rr(-.03, .03);     // bangs
+    tube([dir(a * .5, 1.12, .112), dir(a * .85, .78, .117), dir(a, .55, .1165), dir(a * 1.03, end, .112)], .0105, hair, H, 12); }
   for (const s of [-1, 1]) {
-    const e = put(new T.ConeGeometry(.026, .13, 10), skinPlain, s * .1, .02, -.018, H); e.scale.set(.45, 1, 1); e.rotation.set(-.85, 0, -s * .5);
-    for (let k = 0; k < 9; k++) put(new T.SphereGeometry(.0095 - k * .0003, 8, 6), hair, s * (.097 - k * .003), -.005 - k * .023, .035 + Math.sin(k * .5) * .01, H);   // side braid
-    put(new T.SphereGeometry(.007, 6, 5), M.moss, s * .07, -.212, .04, H);
+    for (let k = 0; k < 3; k++) tube([dir(s * (.75 + k * .12), .9, .114), dir(s * (.95 + k * .1), .35, .113), dir(s * (1.1 + k * .08), -.25, .11), [s * (.085 - k * .008), -.15 - k * .02, .035 - k * .03]], .0095, hair, H, 14);   // locks framing her face
+    // a slim braid in front of each ear: two strands wound round each other
+    const path = new T.CatmullRomCurve3([[s * .09, .05, .05], [s * .099, -.03, .052], [s * .092, -.12, .056], [s * .074, -.215, .06]].map(p => new T.Vector3(p[0], p[1], p[2])));
+    for (const ph of [0, Math.PI]) { const pts = []; for (let k = 0; k <= 44; k++) { const u = k / 44, c = path.getPoint(u), th = u * Math.PI * 13 + ph; pts.push([c.x + Math.sin(th) * .0034 * s, c.y, c.z + Math.cos(th) * .0034]); }
+      tube(pts, .0039, hair, H, 110); }
+    put(new T.SphereGeometry(.0075, 8, 6), M.moss, s * .074, -.222, .06, H);
+    const ear = put(new T.ConeGeometry(.03, .15, 14), skinPlain, s * .096, .022, -.02, H); ear.scale.set(.3, 1, .8); ear.rotation.set(-.95, 0, -s * .5);
   }
-  { const n = put(new T.CylinderGeometry(.04, .05, .16, 12), skinPlain, -.02, -.12, -.005, P); n.rotation.z = .45; }
-  { const h = put(new T.SphereGeometry(.2, 20, 14), hair, .0, -.2, -.1, P); h.scale.set(.62, 1.5, .26); }                          // long straight hair down her back
-  { const h = put(new T.SphereGeometry(.2, 20, 14), hair, .075, -.02, -.1, P); h.scale.set(.2, 1.3, .5); }                         // and pooled on the pillow
-  put(new T.SphereGeometry(.13, 18, 12), gown, .01, -.27, 0, P).scale.set(.8, 1.1, .85);                                            // shoulder of her nightgown
-  const body = put(new T.SphereGeometry(.5, 24, 16), M.quilt, .02, -1.0, .02, P); body.scale.set(.42, 1.62, .36); elenwe.userData.body = body;
-  put(new T.SphereGeometry(.055, 14, 10), gown, .085, -.3, .15, P).scale.set(.7, 1.6, .8);                                        // sleeve
-  { const hand = put(new T.SphereGeometry(.05, 14, 10), skinPlain, .1, -.17, .19, P); hand.scale.set(.42, 1.35, .8); hand.rotation.set(0, 0, .15); }
+  // long straight hair, falling from her crown onto the pillow and down her back
+  for (let k = 0; k < 20; k++) { const u = k / 19, z = lerp(-.24, .05, u) + rr(-.012, .012), front = u > .8;
+    tube([[-.075 + rr(-.06, .02), .1 + rr(-.02, .02), -.07 + rr(-.03, .02)], [lerp(-.02, .03, rnd()), -.02, -.115 + u * .06],
+      [front ? -.03 : .052, -.2 - rnd() * .03, z], [front ? .0 : .056, -.4 - rnd() * .05, z * 1.15 + (front ? .04 : 0)], [.058, -.56 - rnd() * .14, z * 1.3 + rr(-.02, .02)]], rr(.011, .015), hair, P, 26); }
+
+  // --- neck, nightgown, arm and hand
+  const limb = (a, b, r0, r1, mat) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), m = new T.Mesh(new T.CylinderGeometry(r1, r0, A.distanceTo(B), 14), mat);
+    m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.clone().sub(A).normalize()); m.castShadow = m.receiveShadow = true; elenwe.add(m);
+    put(new T.SphereGeometry(r0, 12, 8), mat, a[0], a[1], a[2], P); put(new T.SphereGeometry(r1, 12, 8), mat, b[0], b[1], b[2], P); return m; };
+  const gown = std({ color: 0xf4ecdb, roughness: 1 });
+  limb([-.01, -.16, -.005], [-.045, -.05, -.005], .046, .037, skinPlain);
+  put(new T.SphereGeometry(.13, 20, 14), gown, .005, -.275, .0, P).scale.set(.82, 1.1, .9);
+  put(new T.TorusGeometry(.052, .012, 8, 20), gown, -.012, -.165, -.004, P).rotation.set(Math.PI / 2, 0, .35);          // neckline
+  limb([.07, -.4, .1], [.082, -.24, .17], .04, .03, gown);                                                         // forearm in its sleeve
+  limb([.082, -.24, .17], [.086, -.2, .185], .021, .019, skinPlain);                                               // wrist
+  { const palm = put(new T.SphereGeometry(.034, 16, 12), skinPlain, .088, -.165, .195, P); palm.scale.set(.36, 1.1, .9); palm.rotation.x = -.3;
+    for (let f = 0; f < 4; f++) { const z = .178 + f * .0135 + .012, y = -.138 + f * .004, len = [.046, .053, .05, .04][f];                // fingers, loosely curled
+      limb([.088, y, z], [.09, y + len * .62, z + .012], .0066, .006, skinPlain); limb([.09, y + len * .62, z + .012], [.098, y + len, z + .017], .006, .0052, skinPlain); }
+    limb([.088, -.165, .17], [.093, -.13, .158], .0075, .0062, skinPlain); }
+  const body = put(new T.SphereGeometry(.5, 28, 18), M.quilt, .02, -1.0, .02, P); body.scale.set(.42, 1.62, .36); EL.body = body;
+  put(new T.SphereGeometry(.5, 24, 16), M.furSilver, .0, -1.2, .03, P).scale.set(.445, .95, .39);                       // the silver fur, borrowed again
+
   elenwe.position.set(-2.57, .745, 1.56);
   elenwe.quaternion.setFromEuler(new T.Euler(0, Math.PI, 0)).premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), Math.PI / 2 - .12))
     .premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), .1));
+
+  const tmp = new T.Vector3();
+  EL.reset = () => { S.lookAtHer = 0; EL.open = 0; EL.smile = .3; EL.blush = 0; EL.shy = 0; EL.nextShy = 9; EL.draw(); };
+  EL.update = (dt, t) => {
+    body.scale.x = .42 * (1 + .025 * Math.sin(t * 1.25)); headG.rotation.x = Math.sin(t * 1.25 - .6) * .012;
+    const to = tmp.copy(elenwe.position).sub(camera.position).normalize(), facing = to.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
+    S.lookAtHer = clamp(S.lookAtHer + (facing > .8 ? dt : -dt * 1.6), 0, 16);
+    const a = S.lookAtHer; let openT = a < .7 ? 0 : a < 1.7 ? .5 : 1;
+    // blinking, and now and then a shy glance down
+    if (a > 1.7) { EL.blink -= dt; if (EL.blink < 0) { EL.blink = rr(2.4, 6); EL.blinkPh = .17; } EL.nextShy -= dt; if (EL.nextShy < 0) { EL.nextShy = rr(9, 16); EL.shy = 1.7; } }
+    if (EL.blinkPh > 0) { EL.blinkPh -= dt; openT *= Math.abs(EL.blinkPh / .17 - .5) * 2; }
+    EL.shy = Math.max(0, EL.shy - dt);
+    const c = headG.worldToLocal(tmp.copy(camera.position)); let gx = clamp(c.x / Math.max(c.z, .1) * 2.4, -1, 1), gy = clamp(c.y / Math.max(c.z, .1) * 2.4, -1, 1);
+    if (EL.shy > .25) { gy = -1; gx *= .3; openT *= .72; }
+    EL.open = ease(EL.open, openT, EL.blinkPh > 0 ? 60 : 5, dt); EL.gx = ease(EL.gx, gx, 7, dt); EL.gy = ease(EL.gy, gy, 7, dt);
+    EL.smile = ease(EL.smile, a > 3.4 ? 1 : a > 1.7 ? .55 : .3, 1.6, dt); EL.blush = ease(EL.blush, clamp((a - 4) / 7, 0, 1) + (EL.shy > 0 ? .35 : 0), 1.2, dt);
+    const key = [EL.open * 24 | 0, EL.gx * 8 | 0, EL.gy * 8 | 0, EL.smile * 12 | 0, EL.blush * 10 | 0].join();
+    if (key !== EL.key) { EL.key = key; EL.draw(); }
+  };
 }
 
 // ---------- state ----------
@@ -719,9 +799,9 @@ function settle(mode) {
     if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
     S.mode = mode;
     if (mode === 'seat') { pos.set(0, 1.22, HL + .22); yaw = Math.PI; pitch = -.02; }
-    else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; S.lookAtHer = 0; elenwe.userData.skin.map = elFace.sleep; }
+    else if (mode === 'bed') { pos.set(-2.44, .86, .93); yaw = Math.PI - .2; pitch = -.1; EL.reset(); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; }
-    elenwe.visible = mode === 'bed';
+    elenwe.visible = mode === 'bed'; fur.visible = mode !== 'bed';
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
 }
@@ -827,12 +907,7 @@ function frame() {
   rock.rotation.x = Math.sin(S.rockPh) * S.rockAmp; if (S.rockAmp > .05 && Math.sin(S.rockPh) > .995 && !S.creaked) { sfx.creak(); S.creaked = true; } if (Math.sin(S.rockPh) < 0) S.creaked = false;
 
   // Elenwe
-  if (elenwe.visible) { const b = elenwe.userData.body; b.scale.x = .42 * (1 + .025 * Math.sin(t * 1.25));
-    const to = elenwe.position.clone().sub(camera.position).normalize(), facing = to.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion));
-    S.lookAtHer = clamp(S.lookAtHer + (facing > .82 ? dt : -dt * .6), 0, 6); S.blink -= dt;
-    let f = S.lookAtHer < .9 ? elFace.sleep : S.lookAtHer < 1.25 ? elFace.half : S.lookAtHer < 3.2 ? elFace.open : elFace.smile;
-    if (S.lookAtHer > 1.25) { if (S.blink < 0) S.blink = rr(2.5, 6); if (S.blink < .13) f = elFace.sleep; }
-    const sk = elenwe.userData.skin; if (sk.map !== f) { sk.map = f; sk.needsUpdate = true; } }
+  if (elenwe.visible) EL.update(dt, t);
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
@@ -841,7 +916,7 @@ function frame() {
   requestAnimationFrame(frame);
 }
 // test hooks for screenshots
-window.__room = { S, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, candles, interact };
+window.__room = { S, EL, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, begin, settle, setRain, setGold, candles, interact };
 frame();
 })();
 </script>
