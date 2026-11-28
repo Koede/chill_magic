@@ -11,7 +11,7 @@ Act as senior game designer, narrative writer and technical planner for a **solo
 1. **`docs/design_bible.md`**: the full design bible (20 sections). If anything conflicts, the bible wins.
 2. **This file**: the creator's decisions and the current state of the work.
 3. **`data/`, `books/`, `assets/`**: built content. These follow the bible.
-4. `docs/fable_prompt.md`: the *original* brief. **Partly out of date.** Use it only for flavor, never for decisions.
+4. `docs/archive/original_brief.md`: the *original* brief. **Archived and partly reversed.** It is not your task. Use it only for flavor, never for decisions.
 
 ## 3. The game in one paragraph
 
@@ -36,7 +36,7 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 ### Elenwë
 - Adult elf (243), arrived 120 years ago, has a younger sister, **Ithil**.
 - Look (creator's exact spec): **long straight blonde hair, subtle braids on both sides, bangs; kind blue eyes; 6 ft tall; pale skin; elf ears; soft pink lips; cute.**
-- **Maid outfit** (forest green wool and white apron: Claude's pick, pending the creator's confirmation in a doc comment).
+- **Maid outfit** (forest green wool and white apron: Claude's pick, **not yet confirmed**; it is open question 2 in section 8, so keep using it until the creator answers).
 - Personality: **soft-spoken and nurturing; playful and teasing; mischievous with little spells.**
 - Agreeableness: **balanced (3 of 5)**. She mostly helps, sometimes teases, negotiates or playfully refuses, and is never cold.
 - Speech: **softly old-fashioned.** Pet names **grow with the romance** (formal → "dear" → "meleth").
@@ -72,8 +72,8 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 | Done | Where |
 | --- | --- |
 | Full design bible, 20 sections, with castle map | `docs/design_bible.md`, `docs/images/castle_map.png` |
-| Elenwë line library: **684** lines across 72 intents (target 800 for the MVP) | `data/lines.csv` (built from `scripts/lines_p*.py`) |
-| Intents (72) and synonyms (80 entities) | `data/intents.csv`, `data/synonyms.csv` |
+| Elenwë line library: **693** lines across 73 intents (target 800 for the MVP) | `data/lines.csv` (built from `scripts/lines_p*.py`) |
+| Intents (73) and synonyms (81 entities) | `data/intents.csv`, `data/synonyms.csv` |
 | 78-card tarot with Elenwë's reading lines | `data/tarot.csv` |
 | 40-book catalogue; 5 MVP books in full | `data/books.csv`, `books/` |
 | Original UI art, 17 runes, wren sigil, tarot frame and suit icons | `assets/` |
@@ -87,7 +87,7 @@ The creator does not have Unreal Engine installed (November 2026) and asked for 
 
 ## 6. What's next, in priority order
 
-1. **Finish Elenwë's MVP lines (684 → 800+).** Focus: stage 1 and 2 variety for fetch, summon, greeting, sit, blanket, nap and pipe; MVP-room idle remarks (bedroom, study, library); more `sys_checkin` and `sys_note` lines. Add `L(...)` calls to `scripts/lines_p*.py`, then run `build_lines.py`.
+1. **Finish Elenwë's MVP lines (693 → 800+).** Focus: stage 1 and 2 variety for fetch, summon, greeting, sit, blanket, nap and pipe; MVP-room idle remarks (bedroom, study, library); more `sys_checkin` and `sys_note` lines. Add `L(...)` calls to `scripts/lines_p*.py`, then run `build_lines.py`.
 2. **MVP intent coverage check:** make sure every MVP interaction in bible §18 has lines for every stage it unlocks at.
 3. **Unreal project scaffold plan:** a beginner step-by-step build guide for the "A Rainy Evening" MVP (bible §18): project setup, folder structure, the first interactable (candle), the text box and parser Blueprint, DataTable import, Elenwë summon-and-fetch, the rain-on-glass material and three-layer rain audio, and the save game.
 4. **Parser reference implementation:** a clear Blueprint-friendly pseudocode, or a small C++ helper, for normalize → intent score → entity match → line select (bible §15 and §19), plus test inputs and expected matches.
@@ -101,7 +101,7 @@ The creator does not have Unreal Engine installed (November 2026) and asked for 
 - **Voice for Elenwë:** short (under about 25 words), softly old-fashioned, warm first and teasing second, references the world and memory, bracketed vocal cues. See the writing guide in bible §19.
 - **Content limits:** Elenwë is clearly adult; romance stays tender and non-explicit. Everything must be original: no copyrighted characters, songs or lyrics. Poems and books are written fresh.
 - **Keep it beginner-feasible:** buy and adapt assets before modeling; small scope first.
-- **Data conventions:** see the README ("Tag conventions in lines.csv"). Regenerate CSVs with the scripts; don't hand-edit the CSVs.
+- **Data conventions:** see the README ("Tag conventions in lines.csv"). Regenerate CSVs with the scripts; don't hand-edit the CSVs. The closed lists of memory facts, text slots and action verbs are in bible §15; add to them before a line uses anything new.
 - **Commits:** small, descriptive. Keep `README.md` and this file current when the state changes.
 
 ## 8. Open questions for the creator
