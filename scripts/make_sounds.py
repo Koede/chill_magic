@@ -565,7 +565,7 @@ def main():
 
     with open(os.path.join(ROOT, "MANIFEST.md"), "w") as f:
         f.write("# Sound manifest\n\nAll sounds are original, synthesised by `scripts/make_sounds.py`. "
-                "Licence: CC0, the same as the rest of this repo's generated assets. 44.1 kHz stereo Ogg Vorbis.\n\n")
+                "No third-party material: yours to use however you like (see assets/CREDITS.md). 44.1 kHz stereo Ogg Vorbis.\n\n")
         f.write("| File | Seconds | Type | What it is |\n| --- | --- | --- | --- |\n")
         for p, s, kind, d in MANIFEST:
             f.write(f"| `{p}` | {s} | {kind} | {d} |\n")
