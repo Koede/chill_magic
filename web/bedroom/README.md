@@ -32,6 +32,19 @@ Open `index.html` in a browser. It needs a connection the first time, for the 3D
 
 The line all of this keeps: romantic and flirtatious, never sexual or explicit. They are also written to care about your life outside the tower.
 
+## What is lying about
+
+The room is furnished as if the three of you live in it. None of this needs anything from you; it is there to be noticed.
+
+- **On the walls.** An oil of the tower in the rain over the reading bench, a pressed-fern plate and a star chart, a small ink drawing of a wren in the desk, postcards pinned up, and a crayon drawing of the three of you taped to the cupboard door. A wall clock by the desk shows the time where you are.
+- **By the way in.** A cloak, a scarf and an umbrella on a peg rail, and two pairs of boots by the trapdoor.
+- **Juniper's side.** Two shelves of tea tins and jars across the back of the stove alcove, herbs drying on a string, copper pans, fire irons, her knitting basket by her cushion, and a pair of slippers warming on the hearth.
+- **Elenwë's side.** Her sword leaning in its scabbard by the desk, spectacles by the journal, an hourglass and a small plant on the desk shelf, a pile of books under the little window with a cup left on top.
+- **Elsewhere.** A basket of blankets, curtains at the little window, a skirting board, an embroidery over the bed, candle stubs, a matchbox and mugs on the sills.
+- **Up on the gallery.** A brass telescope, a globe, a trunk, rolled charts, crates, a quilt over the rail, ivy, and paper stars on threads under the roof.
+
+Everything painted or built in code is there however the page is opened. The small models (stubs, mugs, the carafe, books, postcards) and the scanned cloth for the curtains arrive only when the page is served with the assets folder. The pieces that never move are welded into a few meshes when the page starts, so the room costs about a quarter more drawing than it did bare, not several times more.
+
 ## How it is drawn
 
 The room is drawn the way a film camera would see it, in two stages.
