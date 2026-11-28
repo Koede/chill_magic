@@ -56,14 +56,16 @@ if (VITA && !HEAD) {
   const pos = body.getAttribute('POSITION'), nor = body.getAttribute('NORMAL'), ji = body.getAttribute('JOINTS_0'), jw = body.getAttribute('WEIGHTS_0'), idx = body.getIndices().getArray();
   const hipY = P('C_Hips')[1], chestY = P('C_Chest')[1], neckY = P('C_Neck')[1], shX = Math.abs(P('L_UpperArm')[0]), legY = P('L_UpperLeg')[1], legX = Math.abs(P('L_UpperLeg')[0]);
   const topHem = chestY - 0.075, waist = hipY + 0.04, shortsEnd = legY - 0.2;
+  // the neckline: straight across the back, a soft scoop at the front (the model faces -z)
+  const hipZ = P('C_Hips')[2], neck = q => neckY - 0.045 - (q[2] < hipZ ? 0.06 * Math.max(0, 1 - (q[0] / 0.085) ** 2) : 0);
   const dom = v => { const a = ji.getElement(v, []), w = jw.getElement(v, []); let b = 0; for (let k = 1; k < 4; k++) if (w[k] > w[b]) b = k; return joints[a[b]].getName(); };
   const p3 = [0, 0, 0];
-  const isTop = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/UpperArm/.test(d)) return Math.abs(p3[0]) < shX + 0.12 - m && p3[1] > topHem + m; if (/Hand|Thumb|Index|Middle|Ring|Little|Head|Leg|Foot|Toe|LowerArm|Neck|Shoulder/.test(d)) return false; return p3[1] > topHem + m && p3[1] < neckY - 0.045 - m; };
+  const isTop = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/UpperArm/.test(d)) return Math.abs(p3[0]) < shX + 0.12 - m && p3[1] > topHem + m; if (/Hand|Thumb|Index|Middle|Ring|Little|Head|Leg|Foot|Toe|LowerArm|Neck|Shoulder/.test(d)) return false; return p3[1] > topHem + m && p3[1] < neck(p3) - m; };
   const isShorts = (v, m = 0) => { pos.getElement(v, p3); const d = dom(v); if (/Foot|Toe|LowerLeg|Hand|Arm|Head|Neck|Chest/.test(d)) return false; return p3[1] < waist - m && p3[1] > shortsEnd + m; };
   const buf = root.listBuffers()[0], A = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
-  const part = (test, off, matName, rgb, extra) => {
+  const part = (test, off, matName, rgb, extra, snap) => {
     const keepV = new Map(), vp = [], vn = [], vj = [], vw = [], tri = [];
-    const gv = v => { if (keepV.has(v)) return keepV.get(v); const n = vp.length / 3, q = pos.getElement(v, []), nn = nor.getElement(v, []), o = off(v, q);
+    const gv = v => { if (keepV.has(v)) return keepV.get(v); const n = vp.length / 3, q = pos.getElement(v, []), nn = nor.getElement(v, []), o = off(v, q); if (snap) snap(q, v);
       vp.push(q[0] + nn[0] * o, q[1] + nn[1] * o, q[2] + nn[2] * o); vn.push(...nn); vj.push(...ji.getElement(v, [])); vw.push(...jw.getElement(v, [])); keepV.set(v, n); return n; };
     for (let t = 0; t < idx.length; t += 3) if (test(idx[t]) && test(idx[t + 1]) && test(idx[t + 2])) tri.push(gv(idx[t]), gv(idx[t + 1]), gv(idx[t + 2]));
     if (extra) extra(vp, vn, vj, vw, tri);
@@ -71,13 +73,14 @@ if (VITA && !HEAD) {
       .setAttribute('POSITION', A('VEC3', new Float32Array(vp))).setAttribute('NORMAL', A('VEC3', new Float32Array(vn))).setAttribute('JOINTS_0', A('VEC4', new Uint16Array(vj))).setAttribute('WEIGHTS_0', A('VEC4', new Float32Array(vw))));
   };
   // top: a small offset on the body, a fat one on the upper arms so the sleeves puff
-  part(isTop, (v) => /UpperArm/.test(dom(v)) ? 0.032 : 0.011, 'Top_CLOTH', [0.93, 0.95, 0.99, 1]);
+  // (edge vertices are pulled onto the hem line, so the hem is straight, not a saw-edge of triangles)
+  part(isTop, (v) => /UpperArm/.test(dom(v)) ? 0.032 : 0.011, 'Top_CLOTH', [0.36, 0.46, 0.8, 1], null, (q, v) => { if (/Arm/.test(dom(v))) { if (Math.abs(q[0]) > shX + 0.085) q[0] = Math.sign(q[0]) * (shX + 0.12); return; } if (q[1] < topHem + 0.03) q[1] = topHem; else if (q[1] > neck(q) - 0.028) q[1] = neck(q); });
   // cargo shorts, with a patch pocket on the outside of each thigh
   const box = (vp, vn, vj, vw, tri, cx, cy, cz, sx, sy, sz, joint) => { const b = vp.length / 3;
     for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) { vp.push(cx + dx * sx, cy + dy * sy, cz + dz * sz); const l = Math.hypot(dx, dy, dz); vn.push(dx / l, dy / l, dz / l); vj.push(joint, 0, 0, 0); vw.push(1, 0, 0, 0); }
     for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) tri.push(b + f[0], b + f[1], b + f[2], b + f[0], b + f[2], b + f[3]); };
   part(isShorts, () => 0.016, 'Shorts_CLOTH', [0.55, 0.56, 0.38, 1], (vp, vn, vj, vw, tri) => { for (const side of ['L', 'R']) { const lp = P(side + '_UpperLeg'), sg = Math.sign(lp[0]) || 1;
-    box(vp, vn, vj, vw, tri, lp[0] + sg * 0.082, lp[1] - 0.115, lp[2] + 0.005, 0.017, 0.055, 0.05, J(side + '_UpperLeg')); } });
+    box(vp, vn, vj, vw, tri, lp[0] + sg * 0.082, lp[1] - 0.115, lp[2] + 0.005, 0.017, 0.055, 0.05, J(side + '_UpperLeg')); } }, q => { q[1] = q[1] > waist - 0.03 ? waist : q[1] < shortsEnd + 0.03 ? shortsEnd : q[1]; });
   // skin that is well under the clothes is removed, so a translucent Wynn does not show a second body through her top and shorts
   const hid = v => isTop(v, 0.02) || isShorts(v, 0.02), keepI = [];
   for (let t = 0; t < idx.length; t += 3) if (!(hid(idx[t]) && hid(idx[t + 1]) && hid(idx[t + 2]))) keepI.push(idx[t], idx[t + 1], idx[t + 2]);
