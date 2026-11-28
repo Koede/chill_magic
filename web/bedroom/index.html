@@ -246,15 +246,17 @@ const LENS = { on: false, live: false, q: 2, over: 0, t: 0, first: true, dof: 1,
   // glow: the bright parts, shrunk and blurred four times over
   const mBright = mat(SAFE + `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx; uniform float uThresh;
     void main() { vec3 c = (texture2D(tMap, vUv + uPx * vec2(-.5, -.5)).rgb + texture2D(tMap, vUv + uPx * vec2(.5, -.5)).rgb + texture2D(tMap, vUv + uPx * vec2(-.5, .5)).rgb + texture2D(tMap, vUv + uPx * vec2(.5, .5)).rgb) * .25;
-      c = safe(c); float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor = vec4(c * smoothstep(uThresh, uThresh * 2.2, l), 1.); }`, { tMap: { value: null }, uPx: { value: new T.Vector2() }, uThresh: { value: 1 } });
+      c = min(safe(c), vec3(5.)); float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor = vec4(c * smoothstep(uThresh, uThresh * 2.2, l), 1.); }`, { tMap: { value: null }, uPx: { value: new T.Vector2() }, uThresh: { value: 1 } });
   const mDown = mat(`varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx;
     void main() { gl_FragColor = vec4((texture2D(tMap, vUv + uPx * vec2(-.5, -.5)).rgb + texture2D(tMap, vUv + uPx * vec2(.5, -.5)).rgb + texture2D(tMap, vUv + uPx * vec2(-.5, .5)).rgb + texture2D(tMap, vUv + uPx * vec2(.5, .5)).rgb) * .25, 1.); }`, { tMap: { value: null }, uPx: { value: new T.Vector2() } });
   const mBlur = mat(`varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uDir;
     void main() { vec3 c = texture2D(tMap, vUv).rgb * .227027; c += (texture2D(tMap, vUv + uDir * 1.384615).rgb + texture2D(tMap, vUv - uDir * 1.384615).rgb) * .316216; c += (texture2D(tMap, vUv + uDir * 3.230769).rgb + texture2D(tMap, vUv - uDir * 3.230769).rgb) * .070270; gl_FragColor = vec4(c, 1.); }`, { tMap: { value: null }, uDir: { value: new T.Vector2() } });
   // where the eye is focused: the middle of the view, followed slowly; or a face, when a moment gives one
-  const mFocus = mat(DEPTH + `varying vec2 vUv; uniform sampler2D tPrev; uniform float uK, uOver;
+  // ...and how bright the view is, metered at thirty-six points, so the film can open up in the dark and stop down at dawn the way an eye does
+  const mFocus = mat(DEPTH + SAFE + `varying vec2 vUv; uniform sampler2D tPrev, tScene; uniform float uK, uKL, uOver;
     void main() { float d = (-zOf(vec2(.5)) * 2. - zOf(vec2(.47, .5)) - zOf(vec2(.53, .5)) - zOf(vec2(.5, .45)) - zOf(vec2(.5, .55))) / 6.; if (uOver > 0.) d = uOver; d = clamp(d, .16, 14.);
-      gl_FragColor = vec4(vec3(mix(texture2D(tPrev, vec2(.5)).r, d, uK)), 1.); }`, { tPrev: { value: null }, uK: { value: 1 }, uOver: { value: 0 } });
+      float L = 0.; for (int j = 0; j < 6; j++) for (int i = 0; i < 6; i++) L += log(clamp(dot(safe(texture2D(tScene, mix(vec2(.5), (vec2(float(i), float(j)) + .5) / 6., .9)).rgb), vec3(.2126, .7152, .0722)), .003, 3.));
+      vec4 was = texture2D(tPrev, vec2(.5)); gl_FragColor = vec4(mix(was.r, d, uK), mix(was.g, exp(L / 36.), uKL), 0., 1.); }`, { tPrev: { value: null }, tScene: { value: tScene.texture }, uK: { value: 1 }, uKL: { value: 1 }, uOver: { value: 0 } });
   // what is out of focus goes soft: each point gathers from a disc as wide as its own blur; the blur width is kept in alpha for the tidy-up in the next pass
   const mDof = mat(DEPTH + SAFE + `varying vec2 vUv; uniform sampler2D tScene, tFocus; uniform vec2 uPx; uniform float uDof, uMaxCoc, uTime;
     float cocOf(float d, float f) { return min(abs(1. / f - 1. / d) * uDof, uMaxCoc); }
@@ -264,19 +266,20 @@ const LENS = { on: false, live: false, q: 2, over: 0, t: 0, first: true, dof: 1,
         col /= ws; }
       gl_FragColor = vec4(col, c0); }`, { tScene: { value: tScene.texture }, tFocus: { value: null }, uPx: { value: new T.Vector2() }, uDof: { value: 0 }, uMaxCoc: { value: 12 } });
   // the exposure: shade, haze, glow, film curve, grade, vignette
-  const mFilm = mat(DEPTH + SAFE + `varying vec2 vUv; uniform sampler2D tScene, tAO, tB0, tB1, tB2, tB3; uniform vec2 uPx; uniform float uExp, uSoft, uAO, uBloom, uVig, uAspect, uHazeD, uTone; uniform vec3 uHaze;
+  const mFilm = mat(DEPTH + SAFE + `varying vec2 vUv; uniform sampler2D tScene, tAO, tB0, tB1, tB2, tB3, tFocus; uniform vec2 uPx; uniform float uExp, uSoft, uAO, uBloom, uVig, uAspect, uHazeD, uTone; uniform vec3 uHaze;
     vec3 fit(vec3 v) { vec3 a = v * (v + .0245786) - .000090537, b = v * (.983729 * v + .4329510) + .238081; return a / b; }
     void main() { float d0 = -zOf(vUv); vec4 src = texture2D(tScene, vUv); vec3 col = safe(src.rgb);
       if (uSoft > 0. && src.a > 1.) { vec2 o = uPx * min(src.a * .3, 1.6); col = (col * 2. + texture2D(tScene, vUv + o).rgb + texture2D(tScene, vUv - o).rgb + texture2D(tScene, vUv + vec2(o.x, -o.y)).rgb + texture2D(tScene, vUv + vec2(-o.x, o.y)).rgb) / 6.; }
       float ao = texture2D(tAO, vUv).r, lum = dot(col, vec3(.2126, .7152, .0722)); ao = mix(1., ao, uAO * (1. - .6 * smoothstep(.15, 1.4, lum)));
       col *= pow(vec3(ao), vec3(1., 1.08, 1.2));
       col += uHaze * (1. - exp(-min(d0, 9.) * uHazeD));
-      col += (texture2D(tB0, vUv).rgb * .3 + texture2D(tB1, vUv).rgb * .3 + texture2D(tB2, vUv).rgb * .22 + texture2D(tB3, vUv).rgb * .18) * uBloom;
-      col *= vec3(.945, 1., 1.1) * (uExp * .9 / .6); col = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777) * col; col = fit(col); col = clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * col, 0., 1.);
+      float ev = clamp(sqrt(.085 / max(texture2D(tFocus, vec2(.5)).g, .004)), .58, 1.3);      // the eye: wider in the dark, narrower at dawn; and a narrow eye sees less glare
+      col += (texture2D(tB0, vUv).rgb * .3 + texture2D(tB1, vUv).rgb * .3 + texture2D(tB2, vUv).rgb * .22 + texture2D(tB3, vUv).rgb * .18) * uBloom * min(1., ev * ev);
+      col *= vec3(.945, 1., 1.1) * (uExp * .9 / .6) * ev; col = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777) * col; col = fit(col); col = clamp(mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602) * col, 0., 1.);
       float l = dot(col, vec3(.2126, .7152, .0722)); col += (vec3(-.010, .002, .016) * (1. - l) * (1. - l) + vec3(.016, .006, -.018) * l) * uTone; col = mix(col, col * col * (3. - 2. * col), .14 * uTone); col = mix(vec3(dot(col, vec3(.2126, .7152, .0722))), col, 1. + .05 * uTone);
       vec2 q = (vUv - .5) * vec2(min(uAspect, 1.6), 1.); col *= 1. - uVig * smoothstep(.12, .95, dot(q, q) * 1.6);
       col = clamp(col, 0., 1.); col = mix(col * 12.92, 1.055 * pow(col, vec3(1. / 2.4)) - .055, step(.0031308, col)); gl_FragColor = vec4(col, 1.); }`,
-    { tScene: { value: tScene.texture }, tAO: { value: tAO.texture }, tB0: { value: BL[0][0].texture }, tB1: { value: BL[1][0].texture }, tB2: { value: BL[2][0].texture }, tB3: { value: BL[3][0].texture }, uPx: { value: new T.Vector2() },
+    { tScene: { value: tScene.texture }, tAO: { value: tAO.texture }, tB0: { value: BL[0][0].texture }, tB1: { value: BL[1][0].texture }, tB2: { value: BL[2][0].texture }, tB3: { value: BL[3][0].texture }, tFocus: { value: null }, uPx: { value: new T.Vector2() },
       uExp: { value: 1.35 }, uSoft: { value: 0 }, uAO: { value: 1 }, uBloom: { value: .5 }, uVig: { value: .5 }, uHazeD: { value: .16 }, uHaze: { value: new T.Color(0, 0, 0) }, uTone: { value: 1 } });
   // the print: edges smoothed, a breath of colour fringe toward the corners, grain
   const mPrint = mat(`varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uPx; uniform float uTime, uGrain, uCA;
@@ -301,9 +304,9 @@ const LENS = { on: false, live: false, q: 2, over: 0, t: 0, first: true, dof: 1,
     mBright.uniforms.tMap.value = tScene.texture; mBright.uniforms.uPx.value.set(1 / W, 1 / H); pass(mBright, BL[0][0]);
     BL.forEach((b, i) => { const w = Math.max(2, W >> (i + 1)), h = Math.max(2, H >> (i + 1)); if (i) { mDown.uniforms.tMap.value = BL[i - 1][0].texture; mDown.uniforms.uPx.value.set(2 / w * .5, 2 / h * .5); pass(mDown, b[0]); }
       mBlur.uniforms.tMap.value = b[0].texture; mBlur.uniforms.uDir.value.set(1 / w, 0); pass(mBlur, b[1]); mBlur.uniforms.tMap.value = b[1].texture; mBlur.uniforms.uDir.value.set(0, 1 / h); pass(mBlur, b[0]); });
-    mFocus.uniforms.tPrev.value = tF[fi].texture; mFocus.uniforms.uK.value = LENS.first ? 1 : 1 - Math.exp(-dt * (LENS.over ? 7 : 3.5)); mFocus.uniforms.uOver.value = LENS.over; pass(mFocus, tF[1 - fi]); fi = 1 - fi; LENS.first = false;
+    mFilm.uniforms.uBloom.value = .5 * (LENS.glare === undefined ? 1 : LENS.glare); mFocus.uniforms.tPrev.value = tF[fi].texture; mFocus.uniforms.uK.value = LENS.first ? 1 : 1 - Math.exp(-dt * (LENS.over ? 7 : 3.5)); mFocus.uniforms.uKL.value = LENS.first ? 1 : 1 - Math.exp(-dt * 1.4); mFocus.uniforms.uOver.value = LENS.over; pass(mFocus, tF[1 - fi]); fi = 1 - fi; LENS.first = false;
     const F = mFilm.uniforms, soft = q > 1 && LENS.dof > .02; if (soft) { const D = mDof.uniforms; D.tFocus.value = tF[fi].texture; D.uPx.value.set(1 / W, 1 / H); D.uDof.value = .0042 * H * LENS.dof; D.uMaxCoc.value = Math.max(4, H / 64); pass(mDof, tSoft); }
-    F.tScene.value = soft ? tSoft.texture : tScene.texture; F.uSoft.value = soft ? 1 : 0; F.uPx.value.set(1 / W, 1 / H); F.uExp.value = renderer.toneMappingExposure; F.uAO.value = q > 0 ? 1 : 0;
+    F.tFocus.value = tF[fi].texture; F.tScene.value = soft ? tSoft.texture : tScene.texture; F.uSoft.value = soft ? 1 : 0; F.uPx.value.set(1 / W, 1 / H); F.uExp.value = renderer.toneMappingExposure; F.uAO.value = q > 0 ? 1 : 0;
     F.uHaze.value.setRGB(.05 * haze, .03 * haze, .012 * haze); pass(mFilm, tLDR);
     mPrint.uniforms.uPx.value.set(1 / W, 1 / H); mPrint.uniforms.uGrain.value = .034 * LENS.grain; pass(mPrint, null); };
   // has the film come out? five points of the finished picture are read back; all of them exactly black means this graphics card did not draw it
@@ -1381,8 +1384,12 @@ if (ASSET) {
         h.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; } }); p.parent.add(h); p.visible = false; } });
   }
   // the shared sound module, if it and its recordings are there
-  if (SHARED) Promise.all([import(new URL(SHARED + 'ambience.js', location.href).href), fetch(ASSET + 'audio/rain/rain_roof_slate_steady.ogg')])
-    .then(([m, r]) => { if (!r.ok) return; AMB = new m.Ambience({ base: ASSET + 'audio/' }); AMB.setRoom('tower'); AMB.onLightning = k => { S.flash = Math.max(S.flash, k); }; }).catch(() => {});
+  // The fuller kit (soundscape.js) is used when it is there: the same recordings plus the room's own air, its echo, and small sounds by the hour (an owl at night, a robin at dawn, a creak now and then).
+  // Its soundtrack stays off: this room has its own music box, and the two of them hum.
+  const mod = f => import(new URL(SHARED + f, location.href).href);
+  if (SHARED) Promise.all([mod('soundscape.js').catch(() => mod('ambience.js')), fetch(ASSET + 'audio/rain/rain_roof_slate_steady.ogg')])
+    .then(([m, r]) => { if (!r.ok) return; if (m.Soundscape) { AMB = new m.Soundscape({ base: ASSET + 'audio/', music: false }); AMB.goTo('tower'); AMB.kit2 = true; } else { AMB = new m.Ambience({ base: ASSET + 'audio/' }); AMB.setRoom('tower'); }
+      AMB.onLightning = k => { S.flash = Math.max(S.flash, k); }; }).catch(() => {});
 }
 
 // ---------- state ----------
@@ -1448,7 +1455,8 @@ const RAINNAME = ['drizzle', 'steady', 'storm'];
 function audioFrame(dt) {
   if (AMB && AMB.started) { const wp = A.winP || (A.winP = recW('win', 0, 1.2, 2.0)), d = Math.hypot(camera.position.x - wp.x, camera.position.z - wp.z) + 2.5 * PART.shut.e;
     AMB.setRain(RAINNAME[S.rain]); if (Math.abs((A.d || 0) - d) > .05) { A.d = d; AMB.setWindowDistance(d); } if (Math.abs((A.f || 0) - S.fire) > .02) { A.f = S.fire; AMB.setFire(S.fire * .8); }
-    if (A.on !== S.sound) { A.on = S.sound; AMB.setVolume(S.sound ? .8 : 0); } return; }
+    if (A.on !== S.sound) { A.on = S.sound; AMB.setVolume(S.sound ? .8 : 0); if (AMB.kit2) AMB.setVolumes({ master: S.sound ? 1 : 0 }); }
+    if (AMB.kit2 && A.tod !== S.tod) { A.tod = S.tod; try { AMB.setTime(['night', 'dawn', 'golden'][S.tod]); } catch (e) {} } return; }
   if (!A.ctx) return; const c = A.ctx, now = c.currentTime, r = S.rainLevel, on = S.sound ? 1 : 0;
   A.master.gain.setTargetAtTime(.9 * on, now, .15);
   A.bed.gain.setTargetAtTime(.05 + .2 * r, now, .5);
@@ -2062,6 +2070,7 @@ async function readAloud() { const g = who('elenwe'), bed = S.mode === 'bed', at
       if (c === 'm') { await you('One more?'); fond(g, 1); await line(g, pick(["One more. You are easy to spoil.", "Another? Very well. Settle down again.", "I was hoping you would say that."], 'rdm'), { soft: true }); more = true; }
       else if (c === 'a') { await line(g, pick(READ.here, 'rdh')); fond(g, 3); }
       else if (c === 'b') { g.face.to.blush = .5; await line(g, pick(READ.barely, 'rdy'), { soft: true }); fond(g, 3); }
+      else if (c == null) fond(g, 2);      // the menu was waved away: that is not falling asleep
       else { CO.lidsT = .7; await line(g, pick(READ.asleep, 'rdz'), { soft: true }); fond(g, 3); if (bed) { await sleep(); return; } await wait(1.2); } }
   } finally { CO.lidsT = 0; CO.glowT = 0; g.nodT = 0; putDown(g, EX.book);
     if (knelt) { if (sat) CO.cam = { pos: V(sat.x, 1.62, sat.z), look: () => g.eyes(), k: 2.4 }; await upAgain(g, 9); } } }
@@ -2773,7 +2782,7 @@ function tick(raw, dt) {
   const r = S.rainLevel, g = S.gold, dw = S.dawn, dim = 1 - .55 * r;
   winU.uTime.value = t; winU.uRain.value = r; winU.uGold.value = g; winU.uDawn.value = dw; winU.uFlash.value = S.flash;
   skyLight.color.setRGB(lerp(lerp(.42, 1, g), .9, dw), lerp(lerp(.6, .62, g), .7, dw), lerp(lerp(.95, .3, g), .76, dw));
-  skyLight.intensity = (lerp(lerp(24, 420, g), 520, dw) * dim + S.flash * 1600);
+  skyLight.intensity = (lerp(lerp(24, 420, g), LENS.live ? 330 : 520, dw) * dim + S.flash * 1600);
   amb.color.setRGB(lerp(lerp(.36, .8, g), .66, dw), lerp(lerp(.45, .55, g), .56, dw), lerp(lerp(.6, .42, g), .64, dw)); amb.intensity = lerp(lerp(.13, .5, g), .85, dw) * dim + S.flash * 1.2;
   M.stars.emissiveIntensity = (1.25 - .55 * r) * (1 - .93 * g) * (1 - .88 * dw) * (1 + .06 * Math.sin(t * 1.7));
   M.stars.color.setRGB(lerp(lerp(.075, .34, g), .46, dw), lerp(lerp(.1, .3, g), .42, dw), lerp(lerp(.23, .5, g), .6, dw));      // pale lavender at dawn
@@ -2811,11 +2820,12 @@ function draw(dt) { for (const L of lanterns) L.l.shadow.needsUpdate = L.l.castS
   const lk = CO.cam && CO.cam.look, at = lk ? (typeof lk === 'function' ? lk() : lk) : null; LENS.over = at ? Math.max(.16, camera.position.distanceTo(at)) : 0;
   if (!at && S.mode === 'bed') { camera.getWorldDirection(v3); for (const g of FOLK) { const e = g.eyes(), d = camera.position.distanceTo(e); if (e.sub(camera.position).normalize().dot(v3) > .78 && (!LENS.over || d < LENS.over)) LENS.over = Math.max(.16, d); } }      // in bed, the eye settles on whichever face is in view
   LENS.dof = ease(LENS.dof, (at ? 1 : S.mode === 'bed' ? .55 : .3) * (LENS.over ? clamp(LENS.over / 1.2, .22, 1) : 1), 2.5, dt);      // a face a hand's width away would blur everything else to fog, so the lens stops down as she comes close
+  LENS.glare = 1 - .6 * Math.max(S.gold, S.dawn);      // daylight through glass glares less than a flame in the dark
   LENS.draw(dt, clamp(.35 + .5 * S.fire + .12 * candles.reduce((a, c) => a + c.level, 0), 0, 1.3) * (1 - .6 * Math.max(S.gold, S.dawn)));
   if (S.started && (LENS.t > 2 && !LENS.c1 || LENS.t > 6 && !LENS.c2)) { LENS.c1 = true; if (LENS.t > 6) LENS.c2 = true; if (LENS.blank()) { LENS.broken = true; setLook(0); } } }
 function frame() { requestAnimationFrame(frame); const raw = clock.getDelta(), dt = Math.min(raw, .05); tick(raw, dt); draw(dt); }      // the next frame is asked for first, so one bad frame cannot stop the room
 // test hooks for screenshots
-window.__room = { LENS, PROBE, ENVU, setLook, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
+window.__room = { LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
   COZY, CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
   async ff(sec) { for (let i = 0; i < sec * 20; i++) { tick(.05, .05); for (let k = 0; k < 12; k++) await null; } },
   snap() { for (const k in PART) PART[k].t = PART[k].on ? 1 : 0; S.gold = S.goldT; S.dawn = S.dawnT; S.rainLevel = RAIN[S.rain]; S.fire = S.fireT; for (const c of candles) c.level = c.target; } };
