@@ -1,0 +1,11 @@
+{
+  "spots": [
+    { "name": "doorway", "js": "window.setView && window.setView({ x: 0, y: 1.6, z: 4 }, { x: 0, y: 1.2, z: 0 });" },
+    { "name": "window", "js": "window.setView && window.setView({ x: -2, y: 1.5, z: 0 }, { x: -4, y: 1.2, z: 0 });" }
+  ],
+  "moods": {
+    "night": "window.setMood && window.setMood('night');",
+    "rain": "window.setMood && window.setMood('rain');",
+    "golden": "window.setMood && window.setMood('golden');"
+  }
+}
