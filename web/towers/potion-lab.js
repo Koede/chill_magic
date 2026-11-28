@@ -72,7 +72,7 @@ K.start({
       [.5, 1.7].forEach(y => { const s = new T.Mesh(new T.BoxGeometry(1.36, .12, .16), ironM); s.position.y = y; door.add(s); });
       const knob = new T.Mesh(new T.SphereGeometry(.07, 12, 8), brassM); knob.position.set(.5, 1.1, .12); door.add(knob);
       const arch = new T.Mesh(new T.TorusGeometry(.67, .07, 8, 16, Math.PI), mat('basalt_wall', { repeat: [.3, .3] })); arch.position.set(0, 2.3, 0); door.add(arch);
-      scene.add(door); ctx.interact(door, { label: 'Door to the corridor', range: 3.2, fn: c => { c.stuck('The corridor door is stuck. The west wing hasn’t been built behind it yet.'); } }); }
+      scene.add(door); ctx.interact(door, { label: 'Door to the corridor', range: 3.2, fn: c => { c.sfx('foley/door_creak_open', { volume: .3 }); c.go('../herbology/index.html?from=potion-lab'); } }); }
 
     // ---------- placement helper: back to the wall, front toward the room centre ----------
     const place = (g, a, r, y) => { const [x, z] = ctx.polar(a, r); g.position.set(x, y || 0, z); g.rotation.y = -a * D2R; scene.add(g); return g; };

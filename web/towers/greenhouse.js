@@ -77,7 +77,7 @@ K.start({
     [.28, .5, .75].forEach(f => { const t = th * f, rr = Math.sin(t) * sr; const r = new T.Mesh(new T.TorusGeometry(rr, .035, 5, 70), ironM); r.rotation.x = Math.PI / 2; r.position.y = cy + Math.cos(t) * sr; scene.add(r); });
     const finial = new T.Mesh(new T.ConeGeometry(.12, .5, 8), brassM); finial.position.y = H + .1; scene.add(finial);
     // outside: sky
-    ctx.skyColor = new T.Color('#9fd0ee'); scene.background = ctx.skyColor;
+    ctx.skyColor = new T.Color('#b4c8d2'); scene.background = ctx.skyColor;
 
     // vents: two glass panels that hinge open on their top edge
     const vents = VENT.map(a => {
@@ -210,7 +210,7 @@ K.start({
       const ivy = new T.Group(); const mass = new T.Mesh(new T.BoxGeometry(.95, .8, .08), flat('#2f5a2e', { rough: 1 })); mass.position.set(0, .4, .06); ivy.add(mass);
       const rl = ctx.rng(5); for (let i = 0; i < 26; i++) { const lf = leafMesh(.09, .06, LEAF[i % 6]); lf.position.set(-.42 + rl() * .84, .05 + rl() * .72, .11); lf.rotation.set(rl() * 3, rl() * 3, rl() * 3); ivy.add(lf); }
       crawl.add(ivy); crawl.userData.ivy = ivy; crawl.userData.reveal = [dark, arch]; dark.visible = arch.visible = false;
-      scene.add(crawl); ctx.crawl = crawl; ctx.crawlRec = ctx.interact(crawl, { label: 'Peer into the crawlway', range: 3.5, fn: c => c.stuck('A low passage leads off towards the Baths. It’s dark and, for now, stuck: nothing beyond is built yet.') }); ctx.crawlRec.off = true; }
+      scene.add(crawl); ctx.crawl = crawl; ctx.crawlRec = ctx.interact(crawl, { label: 'Crawl through to the Baths', range: 3.5, fn: c => { c.toast('You get down on your hands and knees. Warm, steamy air ahead.'); c.go('../baths/index.html?from=greenhouse'); } }); ctx.crawlRec.off = true; }
     ctx.interact(flower, { label: () => S.bloom > .6 ? 'Look closely at the glowing flower' : 'A closed grey bud', range: 3.5, fn: c => {
       if (S.bloom > .6) { c.sfx('candle/wick_catch', { volume: .5 }); const first = c.secret('storm-flower', 'a flower that blooms only in thunder. Its light draws a path to a hidden crawlway.'); if (!first) c.toast('The flower hums quietly. Its light leans toward the wall, where the ivy has parted.'); }
       else c.toast('A tight grey bud on a thin stem. A tag in Juniper’s hand reads: “Waiting for weather.”'); } });
@@ -246,7 +246,7 @@ K.start({
     if (S.stormy) { S.nextBolt -= dt; if (S.nextBolt < 0 && !(ctx.amb && ctx.amb.started)) { S.nextBolt = 9 + Math.random() * 14; ctx.flash(.7 + Math.random() * .3); } }
     S.flash = Math.max(0, S.flash - dt * 2.6);
     const fl = S.flash > .55 ? S.flash : S.flash * S.flash * .6;
-    ctx.skyColor.setRGB(lerp3(.62, .13, st) + fl * .7, lerp3(.82, .15, st) + fl * .7, lerp3(.93, .2, st) + fl * .85);
+    ctx.skyColor.setRGB(lerp3(.70, .13, st) + fl * .7, lerp3(.78, .15, st) + fl * .7, lerp3(.82, .2, st) + fl * .85);
     ctx.keyLight.intensity = (1 - st) * 1.9; ctx.hemi.intensity = lerp3(.62, .2, st) + fl * 1.2;
     ctx.hemi.color.setRGB(lerp3(.78, .45, st), lerp3(.9, .52, st), lerp3(1, .7, st)); ctx.hemi.groundColor.set('#4a5a3a');
     ctx.renderer.toneMappingExposure = lerp3(.78, 1.05, st);

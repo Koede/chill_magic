@@ -46,7 +46,7 @@ Wing.boot({
     E.use1(sc, 'look at the scorch on the ceiling', () => E.note('A scorch the shape of a startled hat. A levitation lesson went one lesson too high, long ago. Nobody has dared to paint over it.', 'object history'), { range: 5 });
     // door
     const doorG = E.group(W + 0.2, 0, 3.0); const doorLeaf = E.box(0.08, 2.4, 1.1, E.mat('rough_pine_door', { size: 1.2, c: 0x5a4028 }), 0, 1.2, 0, doorG); E.box(0.1, 0.05, 0.1, brass, -0.06, 1.05, 0.4, doorG);
-    E.stuckDoor(doorLeaf, 'try the gallery door', 'The door to the library gallery is stuck. The gallery corridor is not built yet.');
+    E.use1(doorLeaf, 'go out to the library gallery', () => { E.sfx('foley/door_creak_open', { volume: 0.4 }); E.go('../library/index.html?from=charms', 'The gallery door sticks. Try again in a moment.'); }, { range: 2.4 });
 
     // ---------- windows and the grounds beyond
     const outside = E.group(0, 0, 0);

@@ -217,7 +217,7 @@ const sun = new T.DirectionalLight(0xe0f0c8, .6); sun.position.set(2, 6, -11); s
 if (!A.touch && QS.get('q') !== 'low') { sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const c = sun.shadow.camera; c.left = -3.5; c.right = 3.5; c.top = 3.5; c.bottom = -3.5; c.near = 2; c.far = 20; sun.shadow.bias = -.0005; }
 function setTargets() {
   const rain = A.rainAmt[A.rain], night = S.mode === 'lamplight';
-  if (!night) { target.dir = .62 * (1 - rain * .5); target.hemi = .5; target.exp = 1; sun.color.setHex(0xe0f0c8); hemi.color.setHex(0xb8d0b0); target.fog.setHex(0x2a3020); }
+  if (!night) { target.dir = .7 * (1 - rain * .5); target.hemi = .32; target.exp = .95; sun.color.setHex(0xe0f0c8); hemi.color.setHex(0xb8d0b0); target.fog.setHex(0x2a3020); }
   else { target.dir = .12; target.hemi = .07; target.exp = 1.1; sun.color.setHex(0x7a90c0); hemi.color.setHex(0x40506a); target.fog.setHex(0x10120e); }
 }
 function paintView(t) {

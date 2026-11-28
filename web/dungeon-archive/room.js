@@ -7,8 +7,8 @@ UG.boot({
   id: 'dungeon-archive', title: 'The Dungeon Archive', where: 'Dungeon Archive, under the west wing',
   intro: 'The deepest, oldest room in the castle: iron shelves of scrolls and ledgers going back four hundred years, wet stone, a long reading desk with a single lamp, and the quiet of a place that has been well looked after by someone who is no longer quite alive. It is a little eerie. It is never unkind.',
   aria: 'The Dungeon Archive, a long dim vault of shelves',
-  start: { x: 18.2, z: 4.3, yaw: Math.PI / 2 + 0.2, pitch: -0.02 }, eye: 1.6, room: 'cellar', rain: 'steady', exposure: 1.15, lights: 6, shadows: 1,
-  fog: { color: 0x07090d, density: 0.05 }, hemiSky: 0x384860, hemiGround: 0x0c0e12, hemi: 0.38, envColor: 0x0c1018, envWall: 0x1c2430,
+  start: { x: 18.2, z: 4.3, yaw: Math.PI / 2 + 0.2, pitch: -0.02 }, eye: 1.6, room: 'cellar', rain: 'steady', exposure: 1.3, lights: 6, shadows: 1,
+  fog: { color: 0x07090d, density: 0.05 }, hemiSky: 0x40526c, hemiGround: 0x0c0e12, hemi: 0.5, envColor: 0x0c1018, envWall: 0x1c2430,
   envLights: [[18, 1.5, 3], [10, 1.8, 3], [2, 1, 3]],
   candleCarry: { intensity: 1.7, dist: 6.5 }, built: ['wine-cellar', 'dungeon-archive', 'catacomb'], stepRate: 0.6,
   build, onStart: () => { UG.note('The air is cold and still. Somewhere a drop of water is counting.', 5200); }

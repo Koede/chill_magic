@@ -140,7 +140,7 @@ Wing.boot({
     const doorM = E.mat('rough_pine_door', { size: 1.2, c: 0x6a4a2a });
     const doorG = E.group(W + 0.18, 0, 3.05); const door = E.box(0.09, 2.3, 1.06, doorM, 0, 1.15, 0, doorG);
     E.box(0.12, 0.05, 0.12, brass, -0.05, 1.05, 0.38, doorG);
-    E.stuckDoor(door, 'try the door to the corridor', 'The corridor door is stuck fast. The rest of the west wing is not built yet.');
+    E.use1(door, 'go out to the west wing', () => { E.sfx('foley/door_creak_open', { volume: 0.4 }); E.go('../herbology/index.html?from=baths', 'The corridor door sticks. Try again in a moment.'); }, { range: 2.4 });
 
     // ---------- windows: glass, sky, garden
     const outside = E.group(0, 0, 0);
@@ -301,7 +301,7 @@ Wing.boot({
         E.tween(1.4, k => { tilePanel.position.y = 0.45 - k * 0.88; tilePanel.position.z = k * 0.2; });
         E.secret('crawlway', 'The tile gives way. A crawlway, and cool air from far below.', 'a secret, steam and a handprint');
         tl.user = 1;
-      } else { E.note('The crawlway runs on into the dark, toward the Greenhouse. It is not dug out yet. You back out, a little disappointed, a little relieved.', 'the way to the Greenhouse'); }
+      } else { E.note('The crawlway runs on into the dark, cool and smelling of leaves. You crawl.', 'the way to the Greenhouse'); setTimeout(() => E.go('../greenhouse/index.html?from=baths', 'The crawlway is too narrow tonight. You back out.'), 900); }
     }, { enabled: () => handAlpha > 0.4 || crawl });
     let handAlpha = 0;
 
