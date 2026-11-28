@@ -32,3 +32,21 @@ Conversion: glTF 1k source folders were packed into one GLB each with @gltf-tran
 Not pulled in, but found under CC0 (see FOUND-NOT-FOUND-plants-instruments.md): jacaranda_tree, tree_small_02, island_tree_01 (all too heavy at 1.6 to 3.9 million triangles, need decimating first).
 
 The contact sheet (contact-sheet.png) is a preview render made from these files and carries no separate licence.
+
+## Quaternius fantasy and garden set (quaternius/)
+
+21 stylised low-poly models from the Quaternius packs. All are CC0-1.0, which the upstream notes in trebeljahr/quaternius-showcase (LICENSES.md, last checked 2026-10-10) record for each pack. No attribution is required. They are stylised, not realistic, so use them in the painterly rooms, not the hero rooms (bedroom, library). Each file's pack and source page are in `quaternius/catalog.json`.
+
+| Files | Pack | Source page |
+| --- | --- | --- |
+| bell, cauldron | Medieval Village Pack | https://quaternius.com/packs/medievalvillage.html |
+| candle | Modular Dungeon Pack | https://quaternius.com/packs/medievaldungeon.html |
+| mushroom_1 to mushroom_4 | Ultimate Crops Pack | https://quaternius.com/packs/ultimatecrops.html |
+| houseplant_1 to houseplant_4 | Ultimate House Interior Pack | https://quaternius.com/packs/ultimatehomeinterior.html |
+| plant_1 to plant_3 | Ultimate Nature Pack | https://quaternius.com/packs/ultimatenature.html |
+| pot, pot_small | Survival Pack | https://quaternius.com/packs/survival.html |
+| vase, barrel | Modular Dungeons Pack | https://quaternius.com/packs/modulardungeon.html |
+| potion1_filled | Ultimate RPG Pack | https://quaternius.com/packs/ultimaterpg.html |
+| potion2, potion3 | Modular Dungeon Pack | https://quaternius.com/packs/medievaldungeon.html |
+
+The preview, contact-sheet.png, now shows all 43 models.
