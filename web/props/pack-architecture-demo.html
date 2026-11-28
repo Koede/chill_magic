@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Architecture pack: turntable</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9dcc0;font:15px/1.4 Georgia,serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:12px;right:12px;top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;text-shadow:0 1px 6px #000}
+nav button{font:inherit;color:#e9dcc0;background:rgba(20,16,12,.55);border:1px solid rgba(233,220,192,.28);border-radius:3px;padding:6px 10px;cursor:pointer;min-height:34px}
+nav button[aria-pressed=true]{background:#f2b765;color:#1a1208;border-color:#f2b765}
+#spin{margin-left:auto}
+#cap{position:fixed;left:12px;bottom:12px;right:12px;max-width:40em;font-style:italic;opacity:.85;text-shadow:0 1px 6px #000}
+@media (max-width:600px){nav{top:8px;left:8px;right:8px;gap:4px}nav button{padding:5px 8px;font-size:13px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<nav id="nav"></nav>
+<div id="cap"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="pack-architecture.js"></script>
+<script>
+(function () {
+'use strict';
+const T = THREE, A = ArchPack.create(T, {});
+const PI = Math.PI;
+
+const renderer = new T.WebGLRenderer({ canvas: document.getElementById('view'), antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+if ('outputColorSpace' in renderer) renderer.outputColorSpace = 'srgb'; else renderer.outputEncoding = T.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+
+const scene = new T.Scene();
+scene.background = new T.Color(0x0b0d12);
+const cam = new T.PerspectiveCamera(32, 1, 0.02, 60);
+scene.add(new T.HemisphereLight(0xfff2dc, 0x221a14, 0.9));
+const key = new T.DirectionalLight(0xffd9a0, 1.6);
+key.position.set(2.5, 4, 3); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, far: 14 });
+scene.add(key);
+const floor = new T.Mesh(new T.CircleGeometry(3, 48), new T.MeshStandardMaterial({ color: 0x1a1612, roughness: 0.95 }));
+floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
+const turn = new T.Group(); scene.add(turn);
+
+const SPECS = [
+  ['leadedWindow', 'Leaded-glass window, sill and shutters', () => A.leadedWindow({ w: 0.7, h: 1.1 })],
+  ['archedDoor', 'Arched timber door with iron straps and ring pull', () => A.archedDoor({})],
+  ['stairRail', 'Stair rail with turned newel posts and balusters', () => A.stairRail({})],
+  ['timberBeam', 'Timber beam with turned ends', () => A.timberBeam({})],
+  ['shelfBracket', 'Concave corbel shelf brackets', () => A.shelfBracket({})],
+  ['mantel', 'Fireplace mantel with pilasters and crown', () => A.mantel({})],
+  ['windowSeat', 'Window seat with velvet cushion and brass buttons', () => A.windowSeat({})],
+  ['halfTimberPanel', 'Half-timber wall panel with crossed braces', () => A.halfTimberPanel({})],
+  ['stoneArch', 'Stone arch with keystone', () => A.stoneArch({})],
+  ['trapdoor', 'Plank trapdoor with ring pull', () => A.trapdoor({})],
+  ['ropeLadder', 'Rope-and-rung ladder', () => A.ropeLadder({})],
+  ['woodenLadder', 'Wooden ladder leaning on a wall', () => A.woodenLadder({})],
+  ['moulding', 'Crown moulding run', () => A.moulding({ kind: 'crown', length: 1.6 })],
+  ['niche', 'Stone niche with a small shelf', () => A.niche({})],
+  ['roundWindow', 'Round stained-glass window', () => A.roundWindow({})]
+];
+const EXTRA = [['skirting', 'Skirting board run', () => A.moulding({ kind: 'skirting', length: 1.6 })]];
+const ALL = SPECS.concat(EXTRA);
+
+const nav = document.getElementById('nav'), cap = document.getElementById('cap');
+const cache = {};
+let current = null, spin = true;
+ALL.forEach(([key2, label, make], i) => {
+  const b = document.createElement('button');
+  b.textContent = key2; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => show(i));
+  nav.appendChild(b);
+});
+const spinBtn = document.createElement('button');
+spinBtn.id = 'spin'; spinBtn.textContent = 'Pause'; spinBtn.setAttribute('aria-pressed', 'false');
+spinBtn.addEventListener('click', () => { spin = !spin; spinBtn.textContent = spin ? 'Pause' : 'Spin'; });
+nav.appendChild(spinBtn);
+
+function show(i) {
+  const [name, label, make] = ALL[i];
+  if (!cache[name]) cache[name] = make();
+  const obj = cache[name];
+  if (current) turn.remove(current);
+  turn.add(obj); current = obj;
+  turn.rotation.y = 0;
+  [...nav.querySelectorAll('button[aria-pressed]')].forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  cap.textContent = label;
+  const box = new T.Box3().setFromObject(obj), size = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
+  const span = Math.max(size.x, size.y, size.z, 0.4), dist = span * 2.7 + 0.6;
+  cam.position.set(0, c.y + span * 0.2, dist);
+  cam.lookAt(0, c.y, 0);
+  key.target.position.set(0, c.y, 0);
+  scene.add(key.target);
+}
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (spin) turn.rotation.y += dt * 0.5;
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+show(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
