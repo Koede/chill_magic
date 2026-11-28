@@ -1,6 +1,6 @@
 # Found or not found: textiles, bedding and wash
 
-Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics (furniture, objects, food, tools, fabric, art-3d), Khronos sample assets. Realistic models only; low-poly packs (OpenGameArt, Quaternius) were left out to match the realistic look.
+Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics, OpenGameArt 3D (mirror manifests), Quaternius CC0 packs (via trebeljahr/quaternius-showcase), Khronos sample assets. Fantasy setting: the Quaternius medieval and dungeon items are the fallback where no realistic model exists. Quaternius is stylised low-poly with flat colours and no PBR maps (see below).
 
 ## Found (pulled in, `web/assets/textiles-wash/`)
 - **Pillows / throw cushions**: FOUND `pillows.glb`, Poly Haven throw_pillows_01, CC0. Two chevron cushions, not a folded quilt.
@@ -16,8 +16,22 @@ Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics 
 - **Vanity stool**: PARTIAL `stool_chinese.glb` and `stool_folding.glb` (chinese_stool, folding_wooden_stool, CC0).
 - **Washstand**: PARTIAL `side_table.glb` (side_table_01, CC0), a two-shelf side table; `nightstand_classic.glb` (ClassicNightstand_01, CC0), a cabinet with a marble-style top.
 
+## Found: Quaternius fallbacks (stylised, CC0, `q_*.glb`)
+These are stylised low-poly with flat vertex or material colours and no normal or roughness maps. Use them as placeholders in painterly rooms; they will not reflect light like the PBR items.
+- **Round rug**: FOUND `q_rug_round.glb` (house_interior Carpet_Round).
+- **Rectangular rug**: FOUND `q_rug_rect_1.glb`, `q_rug_rect_2.glb` (house_interior Carpet_1 / Carpet_2). Carpet_2 also works as a runner.
+- **Dungeon rug**: FOUND `q_rug_dungeon.glb` (modular_dungeon Carpet), a long stone-hall carpet.
+- **Curtains with tie-back**: PARTIAL `q_curtains_single.glb`, `q_curtains_double.glb` (house_interior). No tie-back loops shown.
+- **Banner**: FOUND `q_banner.glb` (modular_dungeon Banner, on a pole), `q_banner_medieval.glb` (modular medieval buildings Banner, small).
+- **Tapestry with rod**: PARTIAL `q_tapestry_wall.glb` (modular_dungeon Banner_wall), a flat wall cloth. No rod included.
+- **Copper tub**: PARTIAL `q_tub.glb` (house_interior Bathroom_Bathtub), a plain bath. Not copper.
+- **Towel rail with towels**: PARTIAL `q_towel.glb` (Bathroom_Towel), a towel on a rail. No rail model.
+- **Hand or standing mirror**: PARTIAL `q_mirror_bath.glb` (Bathroom_Mirror1), a wall mirror.
+- **Bucket**: FOUND `q_bucket.glb` (modular_dungeon Bucket), a metal bucket.
+- **King bed**: `q_bed_king.glb` (house_interior Bed_King), plain. Use only if the gothic bed is not wanted.
+
 ## Found in the catalogue but not pulled in
-- Quaternius CC0 packs (house_interior, survival, rpg_items): low-poly stylised, not realistic. Not used.
+- Other Quaternius packs (survival, rpg_items, and more): not needed for this group.
 - OpenGameArt low-poly bottles, cups and chairs (50-bottles-3d, basket, bathroom): stylised. Not used.
 - Khronos SheenCloth: a flat fabric test plane, not a bedding model. Not used.
 
@@ -46,6 +60,7 @@ Searched: Poly Haven (CC0, via the zuujis-cc0 mirror), the CC0 catalogue topics 
 - **Bucket**: found, see above.
 
 ## Tallies
-- FOUND in full: 5 items (pillows, four-poster bed, bed frame, bucket, laundry basket).
-- PARTIAL stand-ins: 8 items.
-- NOT FOUND: 17 items (see the list above).
+- FOUND in full (realistic, Poly Haven): 5 items (pillows, four-poster bed, bed frame, bucket, laundry basket).
+- FOUND in full (stylised fallback, Quaternius): 5 items (round rug, rectangular rug, dungeon rug, banner, bucket).
+- PARTIAL stand-ins (Poly Haven and Quaternius): 13 items.
+- NOT FOUND (still to model): quilt (folded), quilt (draped), blanket roll, swing seat, ceramic basin and ewer, hand mirror, soap dish, hairbrush and comb, perfume bottles, copper tub (plain bath stands in), runner (Carpet_2 stands in), and tapestry rod.
