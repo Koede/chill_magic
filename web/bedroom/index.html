@@ -3048,7 +3048,7 @@ function draw(dt) { for (const L of lanterns) L.l.shadow.needsUpdate = L.l.castS
   if (!LENS.live) { faceLight.intensity = 0; renderer.render(scene, camera); return; }
   // A face that comes close with the lamps behind it would be in its own shade. As on a film set, a small warm light by the lens fills it: the same on her skin however near she is, and too weak to reach the room.
   { let d = 9; camera.getWorldDirection(v3); for (const g of FOLK) { const e = g.eyes(), r = camera.position.distanceTo(e); if (r < d && e.sub(camera.position).normalize().dot(v3) > .45) d = r; }
-    faceLight.intensity = ease(faceLight.intensity, clamp((1.8 - d) / .9, 0, 1) * (S.mode === 'bed' ? .32 : .6) * Math.max(d, .3) ** 2, 4, dt); faceLight.position.copy(camera.position); faceLight.position.y += .1; }
+    faceLight.intensity = ease(faceLight.intensity, clamp((1.8 - d) / .9, 0, 1) * (S.mode === 'bed' ? .32 : .6) * Math.max(d, .2) ** 2, 4, dt); faceLight.position.copy(camera.position); faceLight.position.y += .1; }
   if (PROBE.on) { const K = ENVU.envK.value, first = PROBE.n < 3; if (PROBE.tick % 90 === 0) PROBE.tag(); K.x = .85; K.y = .5; ENVU.envC.value.set(CX, 1.45, CZ);
     amb.intensity *= PROBE.fill; warmAmb.intensity *= PROBE.fill; COZY.hemi.intensity *= PROBE.fill;      // the flat fill steps back, now that the room lights itself
     if (PROBE.tick > 1) for (let k = first ? 6 : (PROBE.tick % (LENS.q > 1 ? 1 : LENS.q > 0 ? 2 : 6) === 0 ? 1 : 0); k > 0; k--) PROBE.step();
