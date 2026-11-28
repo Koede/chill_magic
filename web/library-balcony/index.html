@@ -514,6 +514,7 @@ const S = { started: false, rain: 1, rainLevel: .6, match: 0, mode: 'walk', soun
 const pos = new T.Vector3(-BX + .7, 1.6, -.2); let yaw = -Math.PI / 2 - .25, pitch = -.12;
 const ret = { pos: new T.Vector3(), yaw: 0, pitch: 0 };
 if (DEBUG.get('from') === 'stair') { pos.set(STAIR.x, 1.6, RAIL_Z - .35); yaw = Math.PI * .5; pitch = -.1; }   // just up the stair from the library
+if (DEBUG.get('from') === 'restricted') { pos.set(BX - .7, pos.y, .55); yaw = Math.PI * .5; pitch = -.05; }   // just back out through the restricted section's gate
 const RAIN = [.25, .6, 1];
 
 // ---------- sound, made in the browser ----------
@@ -639,8 +640,12 @@ things.push({ pos: new T.Vector3(0, RAIL_Y, RAIL_Z), range: 1.1, wide: true, wal
   if (Math.abs(pos.x - WREN_X) < .45) { sfx.click(); found('wren', 'Under your fingers, one fern frond on the rail is carved into a tiny wren.'); }
   else showNote(['Worn silky and pale, by four hundred years of hands.', 'Fern fronds, carved one after another. They all look the same.', 'Cool walnut. Somewhere along here the carving feels different.'][(Math.abs(pos.x * 3) | 0) % 3]); } });
 // the restricted section
-things.push({ pos: new T.Vector3(BX + .1, 1.2, .55), range: 1.6, wide: true, label: () => S.found.includes('gate') ? 'try the gate' : 'listen at the gate', act: () => {
-  if (!S.found.includes('gate')) { sfx.whisper(); setTimeout(() => found('gate', 'Behind the locked gate, something turned a page.'), 2600); }
+// the key lives in the Lantern Nook; the library page passes ?key=1 up the stair, and remembers it in this browser too
+let HASKEY = new URLSearchParams(location.search).get('key') === '1'; try { if (localStorage.getItem('wrenhaven.restrictedKey') === '1') HASKEY = true; else if (HASKEY) localStorage.setItem('wrenhaven.restrictedKey', '1'); } catch (e) {}
+things.push({ pos: new T.Vector3(BX + .1, 1.2, .55), range: 1.6, wide: true, label: () => HASKEY ? 'unlock the gate with the little brass key' : S.found.includes('gate') ? 'try the gate' : 'listen at the gate', act: () => {
+  if (!HASKEY && !S.found.includes('gate')) { sfx.whisper(); setTimeout(() => found('gate', 'Behind the locked gate, something turned a page.'), 2600); }
+  else if (HASKEY) { found('gate', 'Behind the gate, the restricted section.'); if (S.busy) return; S.busy = true; sfx.thunk(); setTimeout(() => sfx.creak(1.1), 400); $('fade').classList.add('on');
+    setTimeout(() => leaveTo('../library-restricted/index.html?back=' + encodeURIComponent(location.href), 'The key turns, but the gate is stuck fast tonight.'), 1100); }
   else { sfx.thunk(); showNote('Locked. The keyhole is old and the key is somewhere else in the castle.'); } } });
 
 let current = null;
@@ -707,6 +712,7 @@ function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
 function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); } catch (e) {} }
 $('enter').addEventListener('click', begin);
+if (DEBUG.get('from') === 'restricted') { document.querySelector('#veil p').textContent = 'You lock the iron gate behind you and the little key goes back in your pocket. The balcony is wide and warm after the dark shelves.'; }
 if (DEBUG.get('from') === 'stair') { document.querySelector('#veil p').textContent = 'The iron stair winds up out of the warm library and leaves you at the top gallery, under the vault. The fire is a small gold glow three storeys down.'; $('enter').textContent = 'Step off the stair'; }
 
 
