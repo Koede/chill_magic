@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magic and curiosity props</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d12;color:#e9dcc0;font:15px/1.4 Georgia,serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:12px;top:10px;right:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;text-shadow:0 1px 6px #000}
+nav button{font:inherit;color:#e9dcc0;background:rgba(20,16,12,.55);border:1px solid rgba(233,220,192,.28);border-radius:3px;padding:6px 9px;cursor:pointer;min-height:34px}
+nav button[aria-pressed=true]{background:#f2b765;color:#1a1208;border-color:#f2b765}
+#tag{position:fixed;right:14px;top:70px;font-size:22px;letter-spacing:.04em;text-shadow:0 1px 8px #000}
+#cap{position:fixed;left:12px;bottom:12px;right:12px;max-width:40em;font-style:italic;opacity:.85;text-shadow:0 1px 6px #000}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<nav id="nav"></nav>
+<div id="tag"></div>
+<div id="cap"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../shared/prop-kit.js"></script>
+<script src="pack-magic.js"></script>
+<script>
+(function () {
+'use strict';
+const T = THREE, q = new URLSearchParams(location.search);
+const P = Props.create(T, { textureBase: q.get('tex') || '../../assets/textures/' });
+const M = MagicProps.create(P);
+
+/* the lineup of potion shapes, one group */
+function potions() {
+  const g = new T.Group();
+  ['round', 'tall', 'flask', 'gourd', 'squat'].forEach((s, i) => { const bt = M.potionBottle({ shape: s }); bt.position.x = (i - 2) * .15; g.add(bt); });
+  return g;
+}
+const ITEMS = [
+  { name: 'Potions', tag: 'five shapes', cap: 'Round, tall, flask, gourd and squat. Glass, a filled liquid with a little glow, and real corks.', make: potions },
+  { name: 'Crystals', tag: 'cluster', cap: 'A hex-prism cluster with pointed tips on a slate base.', make: () => M.crystalCluster() },
+  { name: 'Orrery', tag: 'orrery', cap: 'Brass orbits on walnut, a glowing sun and four tilted planets.', make: () => M.orrery() },
+  { name: 'Armillary', tag: 'sphere', cap: 'Brass rings around a blue earth, on a tilted axis.', make: () => M.armillary() },
+  { name: 'Wand', tag: 'wand', cap: 'Darkwood with a leather grip, brass ferrule and a glowing star tip. Lies on the floor.', make: () => M.wand() },
+  { name: 'Staff', tag: 'staff with stand', cap: 'A wrapped darkwood staff in a walnut stand, with an amber crystal in copper claws.', make: () => M.staffStand() },
+  { name: 'Tarot', tag: 'deck', cap: 'A deck of cards with the top card turned.', make: () => M.tarot() },
+  { name: 'Tarot spread', tag: 'spread', cap: 'Three cards fanned on a velvet cloth.', make: () => M.tarot({ spread: true }) },
+  { name: 'Crystal ball', tag: 'on a stand', cap: 'Glass sphere with a misty core, held by three brass claws on a dark stand.', make: () => M.crystalBall() },
+  { name: 'Curio cabinet', tag: 'vitrine', cap: 'A walnut cabinet with a glazed front and three shelves of potions, crystals, books and stones.', make: () => M.curioCabinet() },
+  { name: 'Compass', tag: 'brass', cap: 'A pocket compass with a red and steel needle and a glass lid.', make: () => M.brassCompass() },
+  { name: 'Star chart', tag: 'on a frame', cap: 'A painted star chart with constellations in a walnut frame on a foot.', make: () => M.starChart() },
+  { name: 'Ship in bottle', tag: 'bottle', cap: 'A tiny ship with a parchment sail in a corked bottle of sea.', make: () => M.shipInBottle() },
+  { name: 'Mobile', tag: 'moon and stars', cap: 'A hanging brass mobile with a crescent moon and two stars. Origin is the hook.', make: () => M.moonMobile() },
+  { name: 'Mortar', tag: 'glowing powder', cap: 'A basalt mortar with a cyan glowing powder and a darkwood pestle.', make: () => M.mortar() },
+  { name: 'Bell jar', tag: 'flower', cap: 'A rose under glass on a walnut plinth.', make: () => M.bellJar() },
+  { name: 'Rune stones', tag: 'set', cap: 'Nine slate stones with carved runes, scattered loose.', make: () => M.runeStones() }
+];
+
+const view = document.getElementById('view'), nav = document.getElementById('nav'), tag = document.getElementById('tag'), cap = document.getElementById('cap');
+const renderer = new T.WebGLRenderer({ canvas: view, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0x0b0d12, 1);
+if ('outputEncoding' in renderer) renderer.outputEncoding = T.sRGBEncoding;
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(35, 1, .01, 50);
+scene.add(new T.HemisphereLight(0xfff1d6, 0x2a1d14, .9));
+const key = new T.DirectionalLight(0xffe2b0, 1.1); key.position.set(1.5, 2.5, 1.2); scene.add(key);
+const warm = new T.PointLight(0xffb060, .6, 3); warm.position.set(-.8, .6, .6); scene.add(warm);
+const floor = new T.Mesh(new T.CircleGeometry(3, 64), new T.MeshStandardMaterial({ color: 0x17120d, roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const pivot = new T.Group(); scene.add(pivot);
+
+let held = null, target = new T.Vector3(), dist = 1;
+function show(i) {
+  const it = ITEMS[i];
+  if (held) { pivot.remove(held); held = null; }
+  const g = it.make();
+  const box = new T.Box3().setFromObject(g), c = box.getCenter(new T.Vector3()), sz = box.getSize(new T.Vector3());
+  g.position.x -= c.x; g.position.z -= c.z; g.position.y -= box.min.y;
+  pivot.add(g); held = g;
+  dist = Math.max(sz.x, sz.y, sz.z) * 1.9 + .35;
+  target.set(0, sz.y * .48, 0);
+  camera.position.set(0, sz.y * .55 + dist * .25, dist);
+  camera.lookAt(target);
+  tag.textContent = it.tag; cap.textContent = it.cap;
+  [...nav.children].forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
+}
+ITEMS.forEach((it, i) => {
+  const b = document.createElement('button'); b.textContent = it.name; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => show(i)); nav.appendChild(b);
+});
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize); resize();
+show(Math.max(0, Math.min(ITEMS.length - 1, parseInt(q.get('i'), 10) || 0)));
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  pivot.rotation.y += dt * .35;
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
