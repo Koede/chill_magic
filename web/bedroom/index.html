@@ -1535,7 +1535,7 @@ function fond(g, n) { const m = MEM[g.name], l0 = lvl(g.name); m.love = clamp(m.
 // --- getting about the room
 function blocks(g, G) { const L = [[pos.x, pos.z, .36]]; for (const o of FOLK) if (o !== g && o.state !== 'lie') L.push([o.root.position.x, o.root.position.z, .34]);
   if (PART.tea.t > .1) { const p = W3(TEA.x, 0, TEA.z); L.push([p.x, p.z, .5]); } if (PART.trap.t > .1) { const p = W3(TRAP.x, 0, TRAP.z); L.push([p.x, p.z, .44]); }
-  L.push([ELW.x, ELW.z, .22]); if (PART.seat.t > .15) L.push([COZY.seatW.x, COZY.seatW.z, .36]); { const p = W3(-1.67, 0, .1); L.push([p.x, p.z, .46]); }
+  L.push([ELW.x, ELW.z, .22]); { const la = -ladderRig.rotation.y, p = W3(1.06 * Math.cos(la), 0, 1.06 * Math.sin(la)); L.push([p.x, p.z, .16]); } if (PART.seat.t > .15) L.push([COZY.seatW.x, COZY.seatW.z, .36]); { const p = W3(-1.67, 0, .1); L.push([p.x, p.z, .46]); }
   return L.filter(b => Math.hypot(b[0] - G.x, b[1] - G.z) > b[2] + .3); }
 function onFloor(x, z, R) { const dx = x - CX, dz = z - CZ, d = Math.hypot(dx, dz), lim = RAD - (R || .42); if (d > lim) { x = CX + dx / d * lim; z = CZ + dz / d * lim; }
   if (PART.bed.t > .05) { const edge = BED.x1 + bedRig.position.x + .32; if (z > BED.z0 - .25 && z < BED.z1 + .25 && x < edge) x = edge; } return { x, z }; }
@@ -1948,7 +1948,8 @@ const bottle = new T.Group(), bottleTip = new T.Group(); bottle.add(bottleTip); 
   put(new T.CylinderGeometry(.0346, .0346, .05, 24, 1, true), std({ color: 0xe6d9b8, roughness: .9 }), 0, -.05, 0, o); put(new T.CylinderGeometry(.011, .0115, .02, 10), std({ color: 0x9a7448, roughness: 1 }), 0, .116, 0, o); }
 const BSTAND = [Math.cos(265 * DEG) * .275, Math.sin(265 * DEG) * .275], TRAYTO = [Math.cos(150 * DEG) * .74, .158, Math.sin(150 * DEG) * .74];
 // every frame: the bottle stands at the table's edge when the table is up, and lies in the middle for the game; the tray goes to the spare cushion and back
-function bottleTick() { const dt = clamp(S.t - BOT.t0, 0, .05); BOT.t0 = S.t; const up = sm((PART.tea.t - .8) / .2);
+function bottleTick() { const dt = clamp(S.t - BOT.t0, 0, .05); BOT.t0 = S.t; if (BOT.on && (PART.bed.on || !PART.tea.on)) { BOT.stop = S.scene || true; PART.bed.on = false; PART.tea.on = true; }      // the table and the bed wait for the round to end
+  const up = sm((PART.tea.t - .8) / .2);
   BOT.lay = ease(BOT.lay, BOT.layT, 5, dt); BOT.tray = ease(BOT.tray, BOT.on && PART.tea.t > .95 ? BOT.trayT : 0, 3.2, dt);
   bottle.visible = up > .01 && FOLK.length === 2; bottle.scale.setScalar(Math.max(up, .01)); const k = sm(BOT.lay);
   bottle.position.set(lerp(BSTAND[0], 0, k), lerp(.4875, .4115, k) + .06 * Math.sin(Math.PI * k), lerp(BSTAND[1], 0, k)); bottleTip.rotation.z = -Math.PI / 2 * k; bottle.rotation.y = -BOT.ang;
@@ -2000,7 +2001,7 @@ const BL = {
     close: ["A fine game. I have not laughed like that since the last century. I mean that literally.", "Thank you for playing, {pet}. I'm keeping the bottle on the table. For next time."] },
   juniper: {
     land: ["ME! It picked me! ...Is that good or bad?", "Oh no. Oh yes. Oh no.", "The bottle loves me. Everyone saw.", "It's pointing right at me! Hi, bottle."],
-    landYou: ["YOU! Our turn to pick! Elenwë, huddle!", "It's you! I have SO many ideas. Most of them are allowed.", "Ha! It's you, {pet}! No take-backs!"],
+    landYou: ["YOU! Our turn to pick! Elenwë, huddle!", "It's you! I have SO many ideas. Most of them are allowed.", "Ha! It's you! No take-backs, {pet}!"],
     picks: ["I get to pick for Elenwë? Oh, this is the best day.", "Elenwë. Elenwë. I've got a good one."],
     again: ["Spin it spin it spin it!", "Again! I've got a feeling about this one."],
     nice3: [["One! You hold your cup with both hands, like it matters. It does matter.", "Two! You say thank you to the kettle. I heard you. Don't deny it.", "Three! Um. Your face. Just, the whole face. Good face."],
@@ -2078,14 +2079,14 @@ const YOURS = [
   async (E, J) => { await line(J, "Dare: do an impression of one of us. Go on. We can take it."); const g = await choose('', [['Do ' + NAMES.elenwe, E], ['Do ' + NAMES.juniper, J]]) || E, o = other(g); await you(MIMIC[g.name]); giggle(o); camOn(() => g.eyes(), 3); flash(g, 'pout', 2.4);
     await line(g, g === E ? "I do not sound like that. ...Do I sound like that?" : "I don't say tea that much! ...Tea, anyone?"); camOn(() => o.eyes(), 3); await line(o, o === J ? "You sound EXACTLY like that. Do it again!" : "Uncanny. I could hear the kettle."); fond(g, 1); fond(o, 2); },
   async (E, J) => { await line(E, "Dare: sit still and be held. By both of us. At once."); await Promise.all([scoot(E, 'close'), scoot(J, 'close')]); E.hands = shoulders(E, .1); J.hands = shoulders(J, .08, .1); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16; J.tiltT = .18;
-    camOn(() => J.eyes().lerp(E.eyes(), .5), 2); CO.glowT = .6; CO.lidsT = .3; thump(); await wait(1.2); await line(J, "Squeeze! This is the best dare. I thought of it first.", { soft: true }); thump(); await line(E, "Breathe out, {pet}. We have you. Both sides.", { soft: true }); fond(E, 3); fond(J, 3); await wait(1.2);
+    camOn(() => J.eyes(), 2); CO.glowT = .6; CO.lidsT = .3; thump(); await wait(1.2); await line(J, "Squeeze! This is the best dare. I thought of it first.", { soft: true }); thump(); camOn(() => E.eyes(), 2); await line(E, "Breathe out, {pet}. We have you. Both sides.", { soft: true }); fond(E, 3); fond(J, 3); await wait(1.2);
     CO.glowT = 0; CO.lidsT = 0; E.hands = J.hands = null; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = 0; },
   async (E, J) => { const a = Math.random() < .5 ? E : J, b = other(a); await line(a, a === E ? "Truth, in place of a dare: what is one thing you want from tomorrow?" : "Truth instead! What's one thing you want out of tomorrow? Just one.");
     const R = [["To get outside for a bit", a === E ? "Good. Go and be rained on a little. Then come and tell me what you saw." : "Outside! Yes! Bring me back a leaf. Or a story. A story's lighter."], ["To talk to somebody", a === E ? "Oh, I do like that one. Even a few words. People are warmer than they look from a distance, {pet}." : "Do it! Say hi to someone! Then run back up here and tell me EVERYTHING they said."],
       ["To finish one thing", a === E ? "One thing. Not five. I shall ask you tomorrow evening, and I'll be pleased either way." : "One thing! I believe in you. I'll have tea ready for the victory."], ["To rest", a === E ? "Then rest. It is not laziness; it's upkeep. Even candles are trimmed." : "Resting's a real thing to do. It's my best spell. I'll guard the quilt."]];
     const r = await choose('', R.map(x => [x[0], x])) || R[3]; await you(r[0]); camOn(() => a.eyes(), 3); await line(a, r[1]); fond(a, 2); camOn(() => b.eyes(), 3); await line(b, b === E ? "We'll be here when you come back up, whichever it turns out to be." : "And we'll be right here after. Kettle on."); fond(b, 1); },
   async (E, J) => { await line(J, "Dare: you have to NOT laugh. Ten seconds. Elenwë, get the other side!"); await Promise.all([scoot(E, 'close'), scoot(J, 'close')]); E.hands = shoulders(E, -.05, .3); J.hands = shoulders(J, -.05, .3);
-    camOn(() => J.eyes().lerp(E.eyes(), .5).add(V(Math.sin(S.t * 21) * .04, Math.sin(S.t * 17) * .03, 0)), 7); giggle(J); line(J, pick(BL.juniper.tickle, 'bjuniperti')); await wait(1.4); giggle(E); await you("Ha! No! That's cheating!"); giggle(J); await wait(.6);
+    camOn(() => J.eyes().add(V(Math.sin(S.t * 21) * .04, Math.sin(S.t * 17) * .03, 0)), 7); giggle(J); line(J, pick(BL.juniper.tickle, 'bjuniperti')); await wait(1.4); camOn(() => E.eyes().add(V(Math.sin(S.t * 21) * .04, Math.sin(S.t * 17) * .03, 0)), 7); giggle(E); await you("Ha! No! That's cheating!"); giggle(J); await wait(.6);
     E.hands = J.hands = null; camOn(() => J.eyes(), 3); await line(J, "You lasted three seconds!"); camOn(() => E.eyes(), 3); await line(E, "Two. I counted. I am very fond of that laugh, {pet}."); fond(E, 2); fond(J, 2); },
   async (E, J) => { await line(E, "Dare: a toast, {pet}. You choose what we drink to."); const R = [["To rainy evenings", "To rain! Nobody can make us go anywhere!", "To rain on slates. Long may it fall."], ["To the two of you", "To US? You're toasting US? I'm going to need a minute.", "Oh. ...To us, then. All three. I insist on three."], ["To tomorrow", "To tomorrow! It's going to be a good one. The leaves owe me.", "To tomorrow, and to you walking out into it. We'll keep the lamps lit."]];
     const r = await choose('', R.map(x => [x[0], x])) || R[0]; await you(r[0] + '.'); sfx.clink(); E.glad = J.glad = 1; camOn(() => J.eyes(), 3); await line(J, r[1]); camOn(() => E.eyes(), 3); await line(E, r[2]); fond(E, 2); fond(J, 2); },
@@ -2109,11 +2110,11 @@ async function spinBottle() { if (BOT.on || FOLK.length < 2 || S.mode !== 'walk'
     const seated = gather(); E.attend = J.attend = 30; J.glad = 1;
     await line(J, firstGame ? "Spin the bottle! I found one in the cushion cupboard. It had elderflower cordial in it once." : pick(["Bottle! Bottle bottle bottle. Everybody kneel!", "Spin the bottle? YES. I'll clear the table!"], 'bjin'));
     await seated; BOT.trayT = 1; sfx.clink(); await line(J, "Tea goes on the spare cushion. Nobody sit on the tea.", { hold: .6 }); BOT.layT = 1; sfx.clink(); camOn(() => E.eyes(), 2.5);
-    if (firstGame) { await line(E, "The rules, as I learned them some while ago: whoever it points at takes a dare. Sweet ones and silly ones. Nothing one would not do in front of a kettle."); camOn(() => J.eyes(), 2.5); await line(J, "And if it points at YOU, {pet}, we pick. Ready?"); }
+    if (firstGame) { await line(E, "The rules, as I learned them some while ago: whoever it points at takes a dare. Sweet ones and silly ones. Nothing one would not do in front of a kettle."); camOn(() => J.eyes(), 2.5); await line(J, "And if it points at YOU, we pick. Ready?"); }
     else await line(E, pick(["I'll mind the rules. Juniper cheats.", "Same rules as before, {pet}: the bottle chooses, and we behave. Mostly."], 'bein'));
     MEM.flags.bottle = true; remember(); camOn(() => BOTW, 2.5); await choose('', [['Spin the bottle', 1]]);
-    for (let last = false; ;) { BOT.round++; if (!PART.tea.on) break;
-      for (const g of FOLK) { g.eye = BOTW; if (g.bhold) g.hands = holdHand(g); } camOn(() => BOTW, 3); const key = landOn(); await spinTo(key); BOT.last[key] = BOT.round; await wait(.35); E.eye = J.eye = null;
+    for (let last = false; ;) { BOT.round++; if (BOT.stop) break;
+      for (const g of FOLK) { g.eye = BOTW; if (g.bhold) g.hands = holdHand(g); } camOn(() => BOTW, 3); const key = BOT.next || landOn(); BOT.next = null; await spinTo(key); BOT.last[key] = BOT.round; await wait(.35); E.eye = J.eye = null;
       if (key === 'you') { E.attend = J.attend = 30; flash(E, 'wide', .7); flash(J, 'wide', .7); const a = Math.random() < .55 ? J : E; camOn(() => a.eyes(), 3); giggle(J); await line(a, pick(BL[a.name].landYou, 'b' + a.name + 'ly')); await pick(YOURS, 'byours')(E, J); }
       else { const g = who(key), o = other(g); o.eye = g.eyes(); camOn(() => g.eyes(), 3); flash(g, 'wide', .8); g.face.to.blush = .6; await line(g, pick(BL[key].land, 'b' + key + 'la')); o.eye = null;
         const sweet = DARES.filter(d => !d.cozy), cozy = DARES.filter(d => d.cozy), a = pick(sweet, 'bsw' + key), b = pick(cozy, 'bcz' + key);
@@ -2126,21 +2127,23 @@ async function spinBottle() { if (BOT.on || FOLK.length < 2 || S.mode !== 'walk'
       for (const g of FOLK) { g.tiltT = g.nodT = 0; g.eye = null; const f = g.face.to; f.kiss = f.shut = f.pout = f.wide = 0;
         if (g.buntil !== undefined && BOT.round >= g.buntil) { g.buntil = undefined; if (g.bhold) { g.bhold = false; camOn(() => g.eyes(), 3); await line(g, pick(BL[g.name].handsAfter, 'b' + g.name + 'hx')); } g.hands = null; }
         if (g.buntil === undefined) { if (!g.bhold) g.hands = null; await scoot(g, 'own'); } }
-      if (last) break; const c = await choose('', [['Spin again', 'again'], ['One more, then tea', 'last'], ['That’s enough for tonight', 'stop']]); if (!c || c === 'stop') break; if (c === 'last') last = true;
+      if (last || BOT.stop) break; const c = await choose('', [['Spin again', 'again'], ['One more, then tea', 'last'], ['That’s enough for tonight', 'stop']]); if (!c || c === 'stop') break; if (c === 'last') last = true;
       if (Math.random() < .5) { const g = Math.random() < .5 ? E : J; line(g, pick(BL[g.name].again, 'b' + g.name + 'ag'), { hold: .4 }); await wait(.9); } }
     // the end of the game: the bottle stands up again, the tea comes back to the table
     for (const g of FOLK) { g.hands = null; g.bhold = false; g.buntil = undefined; } await Promise.all([scoot(E, 'own'), scoot(J, 'own')]); BOT.layT = 0; BOT.trayT = 0; sfx.clink(); camOn(() => J.eyes(), 2.5);
+    if (BOT.stop) { await line(J, "Oh! The room's rearranging. Everybody up, mind the bottle!"); camOn(() => E.eyes(), 2.5); await line(E, "We shall call that one a draw, {pet}."); return; }
     await line(J, pick(BL.juniper.close, 'bjcl')); camOn(() => E.eyes(), 2.5); await line(E, pick(BL.elenwe.close, 'becl')); camOn(() => J.eyes(), 2.5); sfx.clink(); await line(J, "Tea's still hot. I kept a little spell on it. Cups out!"); fond(E, 1); fond(J, 1);
-  } finally { BOT.on = false; BOT.layT = 0; BOT.trayT = 0; BOT.deg.elenwe = 85; BOT.deg.juniper = 205;
+  } finally { const then = BOT.stop; BOT.stop = null; BOT.on = false; BOT.layT = 0; BOT.trayT = 0; BOT.deg.elenwe = 85; BOT.deg.juniper = 205;
     for (const g of FOLK) { g.eye = null; g.hands = null; g.bhold = false; g.buntil = undefined; if (g.state === 'floor' && g.bat && g.bat !== 'own') scoot(g, 'own', true); }
     // Juniper is on her own cushion again and goes back to minding the pot; Elenwe stays at the table a while, then goes back to her book
     if (J.state === 'floor' && J.free) { const tk = J.mind.tk; wait(.5).then(() => { if (J.mind.tk !== tk || J.state !== 'floor') return; J.bat = null; J.setState(PART.tea.on ? 'tea' : 'stove', null, .4); wait(.45).then(() => { if (J.mind.tk === tk) J.free = false; }); }); }
-    if (E.state === 'floor' && E.free) lingerAtTable(E); }
+    if (E.state === 'floor' && E.free) { if (!then) lingerAtTable(E); else if (CO.follow.elenwe) come(E, .95, -.4); else goHome(E); }
+    if (typeof then === 'string') wait(1.2).then(() => { if (S.scene === then && !BOT.on) setScene(then); }); }
 }
 const bottleThing = { pos: W3(TEA.x + BSTAND[0], .49, TEA.z + BSTAND[1]), range: 1.9, walkOnly: true,
   label: () => { if (BOT.on || CO.busy || FOLK.length < 2 || PART.tea.t < .95) return null; const d = bottleThing.pos.clone().sub(camera.position).normalize(); return d.dot(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion)) > .955 ? 'spin the bottle' : null; },
   act: () => moment(spinBottle) };
-things.push(bottleThing);
+things.push(bottleThing); BOT.DARES = DARES; BOT.YOURS = YOURS;      // (for tests: BOT.next names who the next spin lands on)
 (async () => { for (;;) { await wait(0); bottleTick(); } })();
 
 // ---------- a real answer and a real voice, where the page is allowed them ----------
@@ -2271,7 +2274,13 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
     NOOK.cush = put(new T.BoxGeometry(.8, .09, .27), M.moss, 0, .48, 1.95, s);
     NOOK.bol = put(new T.CylinderGeometry(.065, .065, .24, 14), M.wool, -.27, .5, 1.95, sn); NOOK.bol.rotation.x = Math.PI / 2;
     NOOK.backP = new T.Group(); NOOK.backP.position.set(0, .49, 2.15); seatG.add(NOOK.backP); NOOK.back = put(new T.BoxGeometry(.78, .32, .06), std({ color: 0x9a4a32, roughness: 1 }), 0, .16, -.03, { parent: NOOK.backP }); }
-  part('seat', nookW(0, .46, 1.68), 1.6, 'pull out the reading bench', 'push the bench back in', 'drawer');
+  const seatThing = part('seat', nookW(0, .46, 1.68), 1.6, 'pull out the reading bench', 'push the bench back in', 'drawer'), SEAT0 = seatThing.pos.clone(), SEAT1 = nookW(0, .3, 1.4); { const l = seatThing.label; seatThing.label = () => COZY.sit ? null : l(); }
+  // sitting on it: E on the cushion sits you down, looking back into the room; E again, or a step, and you are up. Whoever is keeping close to you comes and sits beside you.
+  const SITME = nookW(.17, 1.25, 1.61), SITUP = nookW(.17, 1.62, 1.1), SITHER = nookW(-.25, 0, 1.63), SITBY = nookW(-.27, 0, 1.08), SITLOOK = V(CX, .95, CZ), sitCam = { pos: SITME, k: 3.2 }, sitAt = nookW(0, .8, 1.62), sitFwd = new T.Vector3();
+  COZY.down = () => { if (COZY.sit || CO.busy || S.mode !== 'walk') return; COZY.sit = true; sfx.cloth(); const c = CO.cam = { pos: SITME, look: () => SITLOOK, k: 3.2 }; wait(.9).then(() => { if (CO.cam === c) CO.cam = sitCam; });
+    const g = FOLK.find(g => CO.follow[g.name] && g.free && g.state === 'stand'); if (g) (async () => { await wait(.5); if (!(await goTo(g, SITBY.x, SITBY.z)) || !COZY.sit || CO.busy) return; g.bench = true; sfx.cloth(); g.glad = 1; g.setState('floor', { x: SITHER.x, z: SITHER.z, yaw: Math.atan2(SITHER.x - CX, SITHER.z - CZ) - .25, y: .5 }, .8); })(); };
+  COZY.up = quiet => { if (!COZY.sit) return; COZY.sit = false; if (CO.cam && CO.cam.pos === SITME) CO.cam = null; if (quiet || CO.busy) return; sfx.cloth(); const c = CO.cam = { pos: SITUP, k: 4.5 }; wait(.6).then(() => { if (CO.cam === c) CO.cam = null; }); };
+  things.push({ get pos() { return COZY.sit ? sitFwd : sitAt; }, range: 1.7, walkOnly: true, get wide() { return COZY.sit; }, label: () => COZY.sit ? 'get up' : PART.seat.t > .95 && !CO.busy ? 'sit on the bench' : null, act: () => COZY.sit ? COZY.up() : COZY.down() });
 
   // --- the turning shelf, on the wall by the stove: a little bookcase whose middle goes round to show a music box
   const CAB = { th: -147 }, cab = wallFrame(CAB.th), cabW = polar(CAB.th), drum = new T.Group(); drum.position.set(0, 0, 1.8); cab.add(drum);
@@ -2319,7 +2328,7 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   const LAND = {}; for (const k of ['desk', 'tea', 'lamps', 'shut', 'trap', 'ladder']) LAND[k] = { was: PART[k].t, tau: 9, dir: 1 };
   const give = k => { const l = LAND[k]; return l.tau < 1.3 ? Math.exp(-5 * l.tau) * Math.sin(17 * l.tau) : 0; };
 
-  COZY.solids = L => { if (PART.seat.t > .15) for (const x of [-.27, 0, .27]) { const p = nookW(x, 0, 1.6); L.push([p.x - .15, p.x + .15, p.z - .15, p.z + .15]); } };
+  COZY.solids = L => { if (PART.seat.t > .15 && !COZY.sit) for (const x of [-.27, 0, .27]) { const p = nookW(x, 0, 1.6); L.push([p.x - .15, p.x + .15, p.z - .15, p.z + .15]); } };
 
   COZY.frame = (dt, t) => { const P = PART, day = Math.max(S.gold, S.dawn), night = 1 - .75 * day; let lit = 0; for (const c of candles) lit += c.level;
     // the scene buttons speak for the new parts too
@@ -2375,6 +2384,11 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
     trapLid.rotation.x += LAND.trap.dir > 0 ? .03 * give('trap') : -.04 * Math.abs(give('trap')); ladderRig.rotation.y += .01 * give('ladder');
 
     // the bench: out it rolls, the back cushion sits up, the seat plumps, the bolster last
+    seatThing.pos.lerpVectors(SEAT0, SEAT1, P.seat.e);
+    if (COZY.sit) { const step = !CO.busy && !CO.menu && (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || Math.abs(touch.mx) + Math.abs(touch.mz) > .3);
+      if (S.mode !== 'walk') COZY.up(true); else if (!P.seat.on || step) COZY.up(); else if (!CO.busy && !CO.cam) CO.cam = sitCam;
+      sitFwd.set(0, 0, -.6).applyQuaternion(camera.quaternion).add(camera.position); }
+    for (const g of FOLK) if (g.bench && (!COZY.sit || g.state !== 'floor')) { g.bench = false; if (g.state === 'floor' && g.free) { sfx.cloth(); g.setState('stand', { x: SITBY.x, z: SITBY.z, yaw: g.yaw }, .7); g.mind.face = true; } }
     { const p = P.seat.t, sy = lerp(.33, 1, back(seg(p, .5, .88))), sb = lerp(.2, 1, back(seg(p, .66, 1))), u = seg(p, .4, .86), sz = lerp(.35, 1, sm(u));
       seatG.position.z = -NOOK.out * back(seg(p, 0, .62)); NOOK.cush.scale.y = sy; NOOK.cush.position.y = .435 + .045 * sy; NOOK.bol.scale.z = sb; NOOK.bol.position.y = .435 + .09 * sy + .065 * sb;
       NOOK.backP.rotation.x = lerp(-Math.PI / 2, .12, thump(u)); NOOK.backP.position.y = lerp(.49, .468, sm(u)); NOOK.back.scale.z = sz; NOOK.back.position.z = -.03 * sz; }
@@ -2438,11 +2452,12 @@ $('enter').addEventListener('click', begin);
 // ---------- movement ----------
 // You can walk the round floor. What stands on it stops you: the bed as far as it is rolled out, the stool, the stove's hearth, and whichever moving parts are out.
 function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, BED.z0, BED.z1], planRect(STOOL.x - .15, STOOL.x + .15, STOOL.z - .15, STOOL.z + .15), planRect(-1.9, -1.45, -.3, .5)];
-  if (PART.tea.t > .1) L.push(planRect(TEA.x - .28, TEA.x + .28, TEA.z - .28, TEA.z + .28));
-  if (PART.trap.t > .1) L.push(planRect(TRAP.x - .24, TRAP.x + .24, TRAP.z - .24, TRAP.z + .24));
-  if (PART.desk.t > .2) L.push(planRect(1.5, 1.9, -.38, .38));
+  const grow = (t, a) => a * Math.min(1, (t - .1) * 2.2 + .1);      // a piece that is arriving takes up its room little by little
+  if (PART.tea.t > .1) { const a = grow(PART.tea.t, .28); L.push(planRect(TEA.x - a, TEA.x + a, TEA.z - a, TEA.z + a)); }
+  if (PART.trap.t > .1) { const a = grow(PART.trap.t, .24); L.push(planRect(TRAP.x - a, TRAP.x + a, TRAP.z - a, TRAP.z + a)); }
+  if (PART.desk.t > .2) L.push(planRect(1.9 - grow(PART.desk.t - .1, .4), 1.9, -.38, .38));
   const la = -ladderRig.rotation.y; L.push(planRect(1.06 * Math.cos(la) - .12, 1.06 * Math.cos(la) + .12, 1.06 * Math.sin(la) - .12, 1.06 * Math.sin(la) + .12));
-  for (const g of FOLK) if (g.state !== 'lie') { const p = g.root.position; L.push([p.x - .24, p.x + .24, p.z - .24, p.z + .24]); }
+  for (const g of FOLK) if (g.state !== 'lie' && !g.bench) { const p = g.root.position; L.push([p.x - .24, p.x + .24, p.z - .24, p.z + .24]); }
   cozySolids(L); return L; }
 function collide(p) {
   const R = .26, dx0 = p.x - CX, dz0 = p.z - CZ, d0 = Math.hypot(dx0, dz0), lim = RAD - R - .02;
@@ -2472,11 +2487,12 @@ function parts(dt, t) {
   if (S.mode === 'bed') PART.bed.on = true;
   for (const k in PART) { const p = PART[k]; p.t = clamp(p.t + (p.on ? dt : -dt) / DUR[k], 0, 1); p.e = sm(p.t); }
   const P = PART, night = 1 - .75 * Math.max(S.gold, S.dawn);
+  if (S.mode === 'walk' && !CO.busy && !CO.cam) { const mv = p => p.t > 0 && p.t < 1; if (mv(P.tea) || mv(P.trap) || mv(P.desk) || mv(P.seat)) collide(pos); }
   trapLid.rotation.x = -1.9 * P.trap.e; trapLight.intensity = 26 * P.trap.e * (.92 + .08 * Math.sin(t * 6.3)); trapGlow.material.opacity = P.trap.e;
   bedRig.position.x = bedReady ? -BEDSLIDE * (1 - P.bed.e) : 0;
   bedThing.pos.set(BED.x1 - .8 + bedRig.position.x, .6, 1.2); bedFoot.pos.set(BED.x1 + bedRig.position.x, .3, 1.2);
   deskFlap.rotation.x = Math.PI / 2 * (1 - P.desk.e);
-  const la = lerp(66, 34, P.ladder.e) * DEG; ladderRig.rotation.y = -la; ladderThing.pos.copy(W3(1.2 * Math.cos(la), 1.25, 1.2 * Math.sin(la)));
+  const la = lerp(66, 112, P.ladder.e) * DEG; ladderRig.rotation.y = -la; ladderThing.pos.copy(W3(1.2 * Math.cos(la), 1.25, 1.2 * Math.sin(la)));
   teaTable.position.y = -.3775 * (1 - P.tea.e) - .002; const ts = sm((P.tea.t - .72) / .28); teaSet.visible = ts > .01; teaSet.scale.setScalar(Math.max(ts, .01));
   for (const d of cupDoors) d.g.rotation.y = -d.s * 1.4 * sm(P.tea.t * 2.6);
   for (const c of cushions) { const u = sm((P.tea.t - .12 - c.i * .09) / .55), a = c.from, b = c.to; c.m.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u) + .5 * Math.sin(Math.PI * u) * (1 - .4 * u), lerp(a[2], b[2], u));
