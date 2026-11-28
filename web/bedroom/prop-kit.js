@@ -562,6 +562,8 @@ function create(T, opts) {
     return b.build('tree');
   };
 
+  /* extension files (prop-kit-2.js, prop-kit-3.js ...) add props to the same kit: they push a function onto window.PropsExt before create() is called */
+  (window.PropsExt || []).forEach(f => { try { f(P, T, opts); } catch (e) { if (window.console) console.warn('prop-kit extension', e); } });
   return P;
 }
 })();
