@@ -104,3 +104,7 @@ Full list, licences and attribution in `web/assets/clothing-closet/LICENSES-clot
 | Worn metal rack (shoe rack stand-in) | `web/assets/clothing-closet/rack-worn-metal.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/worn_metal_rack |
 | Treasure chest (trunk, closest match) | `web/assets/clothing-closet/chest-treasure.glb` | Poly Haven artist | CC0 | https://polyhaven.com/a/treasure_chest |
 | Materials Variants Shoe | `web/assets/clothing-closet/shoe-variants.glb` | © 2021, Shopify | CC-BY 4.0 (credit required) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe |
+
+## Lighting pack (`assets/lighting/`)
+
+Nine realistic models, all CC0-1.0, from Poly Haven (zuujis-cc0 mirror, https://polyhaven.com/a/). Sources and licences are in `assets/lighting/LICENSES-lighting.md`. Found and not-found status for the lighting and metalwork list is in `assets/lighting/FOUND-NOT-FOUND-lighting.md`.
