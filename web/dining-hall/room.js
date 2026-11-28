@@ -5,7 +5,6 @@
 'use strict';
 const H = window.Halls, T = H.T, $ = H.$, mat = H.mat, plain = H.plain, box = H.box, put = H.put, cyl = H.cyl;
 H.fontFaces();
-H.audioLoops = ['rainWin', 'roof', 'fire'];
 H.loadModels(['carafe', 'teaset', 'vase', 'jug']).then(build);
 function build() {
 const R = H.room, S = H.S, rnd = H.rnd, rr = H.rr;
@@ -294,7 +293,7 @@ function readMenu() { H.readPage('<p class="date">Menu card, in a hand that has 
 function playLute() {
   if (!H.A || !H.S.sound) { H.note('The lute’s strings stir, but the sound is off. (Press M.)', 3600); return; }
   if (S.lutePlaying) { S.lutePlaying = false; H.note('The lute settles with a last soft string.', 3200); return; }
-  S.lutePlaying = true; S.luteStart = performance.now() / 1000; scheduleTune();
+  S.lutePlaying = true; S.luteStart = performance.now() / 1000; scheduleTune(); if (H.ss && H.ss.music && H.ss.music.duck) H.ss.music.duck(true);
   H.found('lute', 'The lute wakes and plays a folk tune by itself, unaided, with a faint buzz from the strings.', 'The self-playing lute in the minstrel’s gallery: it plays folk tunes at supper. (Songs heard: Wren’s Reel.)');
 }
 const D = (n) => 293.66 * Math.pow(2, n / 12);
@@ -333,7 +332,7 @@ things.push({ pos: new T.Vector3(8, TY, 4), r: 3.8, cone: .3, label: 'run a hand
 
 // ---------------------------------------------------------------- frame, walkable, floor
 H.setSun(new T.Vector3(-.5, .42, -1), 8, 4, 11, 2);
-let lastFl = null;
+let lastFl = null, shafts = [];
 function frame(dt, t) {
   // door-less things: hatch, curtain, gather
   hatchOpen = H.ease(hatchOpen, hatchTarget, 3, dt); hatchLeaf.position.y = 1.0 + H.smooth(hatchOpen) * 1.0; kitchenLight.intensity = hatchOpen * 3; kitchenGlow.material.color.setRGB(.6 + .1 * Math.sin(t * 4), .32, .12);
@@ -353,8 +352,9 @@ function frame(dt, t) {
   blueLit = H.ease(blueLit, blueTarget, 1.6, dt); panelMat.emissiveIntensity = blueLit * 1.1; aCandles[2].light.intensity = aCandles[2].k * 5;
   hearthLight.intensity = hearthOn ? 16 * (.9 + .1 * Math.sin(t * 9) * Math.sin(t * 5.3)) : .6; embers.material.opacity = hearthOn ? .85 : .25; embers.material.color.set(hearthOn ? 0xff6a20 : 0x7a2a10);
   tableCandles.forEach(f => { if (f.light) f.li = (lit || true) ? 1.6 : 0; });
+  { const sh = H.clamp(H.cur.sun / 4, 0, 1) * (H.S.tod === 'night' ? 0 : 1); shafts.forEach(m => { m.visible = sh > .05; m.material.uniforms.intensity.value = .2 * sh; }); }
   // lute
-  const now = performance.now() / 1000; const playing = S.lutePlaying && now < S.luteEnd; if (S.lutePlaying && !playing) S.lutePlaying = false;
+  const now = performance.now() / 1000; const playing = S.lutePlaying && now < S.luteEnd; if (S.lutePlaying && !playing) { S.lutePlaying = false; if (H.ss && H.ss.music && H.ss.music.duck) H.ss.music.duck(false); }
   luteGlow.intensity = playing ? 1.4 + Math.sin(t * 14) * .4 : 0; strings.forEach((s, i) => { s.position.x = -.055 + (i - 1.5) * .01 + (playing ? Math.sin(t * 90 + i * 2) * .0016 : 0); });
 }
 function where() { const p = H.player; return p.y > 2 ? 'the minstrel’s gallery' : p.z < -.4 ? 'the alcove' : 'the Grand Dining Hall'; }
@@ -384,7 +384,9 @@ function floorY(x, z) {
 H.run({
   spawn: Q_spawn(), walkable, floorY, frame, where, things,
   journalIntro: '<p>Grand Dining Hall.</p>',
-  audioFrame(A, dt) { const p = H.player; const d = Math.hypot(p.x - HX, p.z - 7.8); A.set('fire', hearthOn ? .06 + .5 / (1 + d * d * .12) : .02); A.set('rainWin', .12 + (p.z < 0 ? .2 : 0)); },
+  room: 'dining', probeAt: [8, 2.6, 4],
+  audioFrame(A, dt) { const p = H.player; const d = Math.hypot(p.x - HX, p.z - 7.8); A.set('fire', hearthOn ? .12 + .8 / (1 + d * d * .1) : .02); A.room(p.z < -.6 ? 'alcove' : 'dining'); A.window(p.z < -.6 ? Math.max(.3, p.z + 4) * 1 : Math.max(.3, p.z)); },
+  onKit(kit) { shafts = [[2.4, [4.2, .1, 6.0]], [5.4, [7.4, .1, 6.2]], [8.4, [10.4, .1, 6.2]]].map(([dx, to]) => kit.addShaft({ from: new T.Vector3(dx + 3.4, 2.8, -.2), to: new T.Vector3(to[0] + 3.4, to[1], to[2]), size: [1.1, 2.6], intensity: 0 })); shafts.forEach(m => { m.visible = false; }); kit.addDust({ box: new T.Box3(new T.Vector3(3, .3, .3), new T.Vector3(14, 4.2, 7)), count: 320, axis: { from: new T.Vector3(8, 2.8, -.2), to: new T.Vector3(10.4, .1, 6.2), radius: 3.5 } }); },
   onBegin() { H.note(fcLit() ? 'Candles hang in the dark under the beams, and the hearth is lit. Nobody is eating.' : 'The hall is quiet. After sunset the candles would wake.', 4800); }
 });
 function Q_spawn() { const q = H.Q.get('at'); if (q === 'alcove') { return { x: 1.7, z: -.2, yaw: Math.PI, pitch: .0 }; } if (q === 'gallery') { return { x: 14.8, z: 4, yaw: Math.PI / 2, pitch: -.1 }; } if (H.Q.get('from') === 'kitchen') return { x: .9, z: 3.0, yaw: -Math.PI / 2, pitch: 0 }; return { x: 15.1, z: 4, yaw: Math.PI / 2, pitch: -.02 }; }

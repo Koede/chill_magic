@@ -8,6 +8,8 @@
 if (!window.THREE) { var er = document.getElementById('err'); if (er) { er.hidden = false; er.textContent = 'The 3D library did not load. Check your connection and reload.'; } return; }
 const T = THREE;
 const H = window.Halls = {};
+const HK = window.HALLS_KIT || {};
+const srgb = t => { if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace; else t.encoding = T.sRGBEncoding; return t; };
 if (!T.CapsuleGeometry) T.CapsuleGeometry = function (r, len) { return new T.CylinderGeometry(r, r, len + 2 * r, 10); };   // r128 has none; a plain rod will do for boots and gloves
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -28,10 +30,8 @@ const smooth = H.smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t);
 // ---------- renderer, scene, camera ----------
 const canvas = $('view');
 const renderer = H.renderer = new T.WebGLRenderer({ canvas, antialias: !H.lowQ, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('shot') });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, H.lowQ ? 1.5 : 2));
-renderer.outputEncoding = T.sRGBEncoding;
-renderer.toneMapping = T.ACESFilmicToneMapping;
-renderer.physicallyCorrectLights = true;
+if (!HK.createKit) renderer.setPixelRatio(Math.min(devicePixelRatio || 1, H.lowQ ? 1.5 : 2));
+if (!HK.createKit) { renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.physicallyCorrectLights = true; }
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 const scene = H.scene = new T.Scene();
@@ -44,13 +44,15 @@ const room = H.room = new T.Group(); scene.add(room);
 const loader = new T.TextureLoader();
 const texCache = {}, matCache = {};
 const imgCache = {};
+const srgb_ = t => { if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace; else t.encoding = T.sRGBEncoding; };
 function loadTex(src, srgb, key) {   // textures with different repeats share one decoded image
   let img = imgCache[key]; if (!img) { img = imgCache[key] = new Image(); img.src = src; }
-  const t = new T.Texture(img); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = H.lowQ ? 2 : 8; if (srgb) t.encoding = T.sRGBEncoding;
+  const t = new T.Texture(img); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = H.lowQ ? 2 : 8; if (srgb) srgb_(t);
   if (img.complete && img.naturalWidth) t.needsUpdate = true; else img.addEventListener('load', () => { t.needsUpdate = true; });
   return t;
 }
 /** A PBR material from a bundled photo set. `tile` is the size in metres of one texture repeat. */
+const LIFT = { slate: 2.6, floor: 2.0, panel: 1.8, oak: 1.35, walnut: 1.3 };
 H.mat = function (name, tile, o) {
   o = o || {};
   const key = name + '|' + tile + '|' + JSON.stringify(o);
@@ -70,13 +72,14 @@ H.mat = function (name, tile, o) {
   if (o.emissive) { p.emissive = new T.Color(o.emissive); p.emissiveIntensity = o.ei || 1; }
   if (o.transparent) { p.transparent = true; p.opacity = o.opacity; }
   const m = new T.MeshStandardMaterial(p);
+  if (HK.createKit && LIFT[name]) m.color.multiplyScalar(LIFT[name]);   // modern light units are truer and darker; lift the dark albedos
   if (o.side) m.side = o.side;
   matCache[key] = m; return m;
 };
 H.plain = (color, rough, metal, extra) => new T.MeshStandardMaterial(Object.assign({ color, roughness: rough == null ? .7 : rough, metalness: metal || 0 }, extra || {}));
 H.canvasTex = function (w, h, draw, srgb) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new T.CanvasTexture(c); t.anisotropy = 4; if (srgb !== false) t.encoding = T.sRGBEncoding; t.userData = { canvas: c }; return t;
+  const t = new T.CanvasTexture(c); t.anisotropy = 4; if (srgb !== false) srgb_(t); t.userData = { canvas: c }; return t;
 };
 
 // ---------- geometry helpers (UVs in metres, so a material's `tile` is a real size) ----------
@@ -198,7 +201,7 @@ H.flames = [];
 H.flame = function (x, y, z, size, o) {
   o = o || {};
   const mat = new T.SpriteMaterial({ map: o.blue ? blueFlameTex : flameTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
-  const sp = new T.Sprite(mat); sp.scale.set(size * .5, size, 1); sp.center.set(.5, .12); sp.position.set(x, y, z); (o.parent || room).add(sp);
+  mat.color.setScalar(o.hdr || 1.8); const sp = new T.Sprite(mat); sp.scale.set(size * .5, size, 1); sp.center.set(.5, .12); sp.position.set(x, y, z); (o.parent || room).add(sp);
   const f = { sp, size, base: size, seed: rnd() * 100, on: o.lit !== false, k: o.lit === false ? 0 : 1, light: null, li: o.li || 0, blue: !!o.blue };
   if (o.light) {
     const L = new T.PointLight(o.blue ? 0x6f9bff : 0xffb55e, 0, o.dist || 9, 2); L.position.set(x, y + size * .4, z); L.castShadow = !!o.shadow && !H.lowQ;
@@ -240,10 +243,10 @@ H.bakeEnv = function (tint) {
 
 // ---------- weather and time of day ----------
 const TOD = {
-  night: { sun: [0.55, 0xa8bfe8], hemi: [0.22, 0x5a6f96, 0x1a1612], amb: 0.1, exp: 0.95, sky: [0x0b1020, 0x1a2638], light: .1 },
-  dawn: { sun: [0.9, 0xffd6c2], hemi: [0.9, 0x9fb0c8, 0x40382e], amb: 0.12, exp: 1.0, sky: [0x55698a, 0xe3b9a0], light: .45 },
-  day: { sun: [4.0, 0xfff1dd], hemi: [1.4, 0xbcd0e6, 0x5a4a3a], amb: 0.1, exp: 1.0, sky: [0x7fa4d0, 0xdfe9f0], light: 1 },
-  gold: { sun: [5.5, 0xffa347], hemi: [0.9, 0xe3b98a, 0x4e3a28], amb: 0.1, exp: 1.0, sky: [0x5d78a8, 0xf7b56a], light: .8 },
+  night:{ sun: [0.55, 0xa8bfe8], hemi: [0.22, 0x5a6f96, 0x1a1612], amb: 0.1, exp: 0.95, sky: [0x0b1020, 0x1a2638], light: .1, env:.55 },
+  dawn: { sun: [0.9, 0xffd6c2], hemi: [0.9, 0x9fb0c8, 0x40382e], amb: 0.12, exp: 1.0, sky: [0x55698a, 0xe3b9a0], light: .45, env: .6 },
+  day: { sun: [4.0, 0xfff1dd], hemi: [1.4, 0xbcd0e6, 0x5a4a3a], amb: 0.1, exp: 1.0, sky: [0x7fa4d0, 0xdfe9f0], light: 1, env: 1 },
+  gold: { sun: [5.5, 0xffa347], hemi: [0.9, 0xe3b98a, 0x4e3a28], amb: 0.1, exp: 1.0, sky: [0x5d78a8, 0xf7b56a], light: .8, env: .8 },
 };
 H.TOD = TOD; H.todNames = ['night', 'dawn', 'day', 'gold'];
 H.S = { tod: Q.get('tod') || 'night', rain: Q.has('rain') ? +Q.get('rain') : 1, sound: true, started: false, busy: false, found: [], reading: false };
@@ -267,7 +270,7 @@ function viewFrame() {
   H.views.forEach(v => {
     if (!v.dirty) return; v.dirty = false; const sky = H.skyNow(); const g = v.canvas.getContext('2d');
     v.paint(g, v.canvas.width, v.canvas.height, sky); v.tex.needsUpdate = true;
-    v.mat.color.setScalar(1);
+    v.mat.color.setScalar(H.kit ? 1.7 : 1);
   });
 }
 /** Glass with a painted outdoor scene behind it. `paint(g, w, h, sky)` draws the view. */
@@ -300,7 +303,7 @@ function rainFrame(dt) {
   const r = H.S.rain; H.rainPanes.forEach(p => { p.off += dt * (.04 + r * .07); p.t.offset.y = -p.off; p.m.material.opacity = r === 0 ? 0 : (.35 + .3 * r) * (H.cur.light < .3 ? .75 : 1); p.m.visible = r > 0; });
 }
 H.setTod = function (name, silent) {
-  if (!TOD[name]) return; H.S.tod = name; H.markViews(); H.onTod.forEach(f => f(name));
+  if (!TOD[name]) return; H.S.tod = name; H.markViews(); H.onTod.forEach(f => f(name)); if (H.kit) { H.kit.envScale = TOD[name].env; H.kit._applyEnv(); clearTimeout(H._probeT); H._probeT = setTimeout(() => H.bakeProbe(), 2500); } if (H.ss && H.ss.started) H.ss.setTime(SSTIME[name]);
   document.querySelectorAll('[data-tod]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tod === name)));
   if (!silent) H.note({ night: 'Night comes back down over the headland.', dawn: 'The first grey light, thin and cold, under the doors.', day: 'Midday: the whole sky is one bright, wet, silvery colour.', gold: 'The rain thins, and low gold light comes in through the glass.' }[name], 3200);
 };
@@ -318,9 +321,9 @@ function todFrame(dt) {
   H.sun.intensity = c.sun; H.sun.color.copy(c.sc); H.hemi.intensity = c.hemi; H.hemi.color.copy(c.hc); H.hemi.groundColor.copy(c.hg);
   // storm flashes
   let flash = 0;
-  if (H.S.rain === 3 && H.S.started) {
+  if (H.S.rain === 3 && H.S.started && !H.ss) {
     H.S.nextFlash = (H.S.nextFlash == null ? 8 : H.S.nextFlash) - dt;
-    if (H.S.nextFlash < 0) { H.S.flashT = .45; H.S.nextFlash = rr(12, 28); if (H.A) setTimeout(() => H.A.play('thunder', .8, rr(.85, 1.05)), rr(1200, 4500)); }
+    if (H.S.nextFlash < 0) { H.S.flashT = .45; H.S.nextFlash = rr(12, 28); }
   }
   if (H.S.flashT > 0) { H.S.flashT -= dt; flash = Math.max(0, Math.sin(H.S.flashT * 30)) * (H.S.flashT > .2 ? 1 : .5); }
   if (flash > 0) H.hemi.intensity += flash * 3.5;
@@ -329,26 +332,28 @@ function todFrame(dt) {
   scene.background.copy(new T.Color(k.sky[0]).multiplyScalar(.35));
 }
 
-// ---------- audio ----------
-H.A = null;
+// ---------- audio (the shared soundscape kit, web/shared/soundscape.js) ----------
+H.A = null; H.ss = null;
+const SFX = { creak: 'creak', door: 'creak', cloth: 'stir', clink: 'clink', page: 'pageTurn', drawer: 'scrape', match: 'candlePop', wick: 'candlePop', blow: 'gust', clock: 'clock', step: null };
+const SSTIME = { night: 'night', dawn: 'dawn', day: 'day', gold: 'golden' };
 function startAudio() {
-  const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx || !AS) return;
-  const ctx = new Ctx(); const master = ctx.createGain(); master.gain.value = H.S.sound ? 1 : 0; master.connect(ctx.destination);
-  const bufs = {}, loops = {}; let pending = 0;
-  const dec = name => { const bin = atob(AS.snd[name]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); pending++; return new Promise(r => ctx.decodeAudioData(u.buffer, b => { bufs[name] = b; r(b); }, () => r(null))); };
-  const A = H.A = { ctx, master, bufs,
-    play(name, vol, rate, pan) { const b = bufs[name]; if (!b) return false; const s = ctx.createBufferSource(); s.buffer = b; s.playbackRate.value = rate || 1; const g = ctx.createGain(); g.gain.value = vol == null ? .5 : vol; s.connect(g); g.connect(master); s.start(); return true; },
-    loop(name, vol, lp) { if (loops[name] || !bufs[name]) return loops[name]; const s = ctx.createBufferSource(); s.buffer = bufs[name]; s.loop = true; const g = ctx.createGain(); g.gain.value = 0; let node = s; if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); node = f; } node.connect(g); g.connect(master); s.start(0, Math.random() * Math.min(10, b2(name))); loops[name] = { s, g, vol }; return loops[name]; },
-    set(name, v) { const l = loops[name]; if (l) l.g.gain.setTargetAtTime(v, ctx.currentTime, .6); },
-    setRain(i) { const v = [0, .18, .3, .5][i]; A.set('rainWin', v); A.set('roof', v * .8); },
-    mute(m) { master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, .2); } };
-  const b2 = n => bufs[n] ? bufs[n].duration : 1;
-  const want = (H.audioLoops || ['rainWin', 'roof']).concat(Object.keys(AS.snd).filter(n => !(H.audioLoops || ['rainWin', 'roof']).includes(n)));
-  Promise.all(want.map(dec)).then(() => { (H.audioLoops || ['rainWin', 'roof']).forEach(n => A.loop(n, 1)); A.setRain(H.S.rain); if (H.onAudio) H.onAudio(A); });
-  if (ctx.state === 'suspended') ctx.resume();
+  if (!HK.Soundscape) return;
+  const ss = H.ss = new HK.Soundscape({ base: window.HALLS_AUDIO_BASE || '../../assets/audio/' });
+  ss.onLightning = st => { H.S.flashT = .45; };
+  ss.start().then(() => {
+    ss.goTo(H.cfg.room || 'entrance', { fade: 1.2 }); ss.setWeather(['off', 'drizzle', 'steady', 'storm'][H.S.rain]); ss.setTime(SSTIME[H.S.tod]);
+    if (!H.S.sound) ss.setVolumes({ master: 0 });
+    H.A = { ctx: ss.ctx, master: ss.sfxBus,
+      play(name, vol, rate) { const v = SFX[name]; if (!v) return false; try { ss.sfx(v, { level: vol == null ? .5 : vol, pitch: rate }); } catch (e) {} return true; },
+      set(name, v) { if (name === 'fire') ss.setFire(Math.min(1, v * 1.6)); },
+      setRain(i) { ss.setWeather(['off', 'drizzle', 'steady', 'storm'][i]); },
+      window(d) { ss.setWindowDistance(d); },
+      room(key) { if (H.A._room !== key) { H.A._room = key; ss.goTo(key, { fade: 1.5 }); } },
+      mute(m) { ss.setVolumes({ master: m ? 0 : 1 }); } };
+    H.A._room = H.cfg.room || 'entrance'; if (H.onAudio) H.onAudio(H.A);
+  }).catch(() => {});
 }
 H.sfx = (n, v, r) => { if (H.A && H.S.sound) H.A.play(n, v, r); };
-let stepT = 0;
 
 // ---------- UI: notes, hints, journal ----------
 let noteTimer = 0;
@@ -388,7 +393,7 @@ function hintFrame() {
   const t = (!H.S.started || H.S.reading || H.S.busy) ? null : findThing(); target = t;
   const hb = $('hint'); if (t) { const lab = typeof t.label === 'function' ? t.label() : t.label; hb.innerHTML = '<b>' + (H.touch ? 'tap' : 'E') + '</b>' + lab; hb.classList.add('on'); } else hb.classList.remove('on');
 }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 70; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; if (H.kit) H.kit.resize(w, h); else renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 84 : 70; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') { if (e.code === 'Enter' && H.onSay) H.onSay(e.target.value); if (e.code === 'Escape') H.closeSay(); return; }
@@ -434,7 +439,7 @@ function move(dt) {
   const p = H.player, w = H.cfg.walkable;
   if (w(p.x + dx, p.z + dz)) { p.x += dx; p.z += dz; } else if (w(p.x + dx, p.z)) p.x += dx; else if (w(p.x, p.z + dz)) p.z += dz;
   stepDist += Math.hypot(dx, dz); bob += Math.hypot(dx, dz) * 5.2;
-  if (stepDist > .78) { stepDist = 0; H.sfx('step' + (1 + (Math.random() * 3 | 0)), .25, .85 + Math.random() * .2); }
+  if (H.ss && H.ss.started && H.S.sound) H.ss.walk(Math.hypot(dx, dz), { running: !!(keys.ShiftLeft || keys.ShiftRight) });
 }
 
 // ---------- leaving through doors ----------
@@ -479,10 +484,13 @@ function frame(now) {
   if (H.A) { const rs = H.cfg.audioFrame; if (rs) rs(H.A, dt); }
   hintFrame();
   const w = $('where'); if (H.cfg.where && !H.S.reading) { const t = H.cfg.where(); if (w.textContent !== t) w.textContent = t; }
-  renderer.render(scene, camera);
+  if (H.kit) H.kit.render(); else renderer.render(scene, camera);
 }
-H.run = function (cfg) {
-  H.cfg = cfg; H.loadJournal(); resize();
+H.bakeProbe = function () { if (H.kit && H.cfg && H.cfg.probeAt) { H.sunWas = H.sun.visible; H.kit.bakeProbe(new T.Vector3(...H.cfg.probeAt)); } };
+H.run = async function (cfg) {
+  H.cfg = cfg;
+  if (HK.createKit) { try { H.kit = await HK.createKit({ renderer, scene, camera, preset: Q.get('preset') || 'photoreal-hero', quality: H.lowQ ? 'low' : (Q.get('q') || 'auto') }); H.exposure = +(Q.get("ex") || 1.1); H.kit.envScale = TOD[H.S.tod].env; } catch (e) { console.warn('render kit failed, plain three.js', e); H.kit = null; } }
+  H.loadJournal(); resize(); if (H.kit && cfg.onKit) cfg.onKit(H.kit);
   const s = cfg.spawn; H.player.x = s.x; H.player.z = s.z; H.player.y = cfg.floorY ? cfg.floorY(s.x, s.z) : 0; yaw = s.yaw || 0; pitch = s.pitch || 0;
   H.things = cfg.things || [];
   H.setRain(H.S.rain, true); H.setTod(H.S.tod, true); H.cur.sc.set(TOD[H.S.tod].sun[1]); H.cur.hc.set(TOD[H.S.tod].hemi[1]); H.cur.hg.set(TOD[H.S.tod].hemi[2]);
@@ -493,6 +501,7 @@ H.run = function (cfg) {
   $('snd') && $('snd').addEventListener('click', () => H.setSound(!H.S.sound));
   if (Q.has('go')) H.begin();
   requestAnimationFrame(frame);
+  setTimeout(() => H.bakeProbe(), 1200);
   document.body.dataset.ready = '1';
 };
 H.fontFaces = function () {

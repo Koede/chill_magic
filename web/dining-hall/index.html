@@ -40,11 +40,9 @@
 </div>
 <div id="err" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script src="../halls/halls-assets.js"></script>
 <script src="../halls/halls-models.js"></script>
-<script src="../halls/common.js"></script>
-<script src="room.js"></script>
+<script type="module" src="../halls/boot.js" data-room="room.js"></script>
 </body>
 </html>
