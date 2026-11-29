@@ -13,8 +13,10 @@
 <script src="../bedroom/elenwe-body.glb.js"></script>
 <script src="../shared/folk/wynn-head.glb.js"></script>
 <script src="../shared/folk/wynn-body.glb.js"></script>
-<script src="../shared/folk/maren-head.glb.js"></script>
-<script src="../shared/folk/maren-body.glb.js"></script>
+<script>
+// Maren's models (~7.7 MB) load only for ?second=maren (see lb-figures.js).
+if (/[?&]second=maren(&|$)/.test(location.search)) document.write('<script src="../shared/folk/maren-head.glb.js"><\/script><script src="../shared/folk/maren-body.glb.js"><\/script>');
+</script>
 <script src="../shared/folk/folk.js"></script>
 <script src="../shared/view-stream.js"></script>
 <script src="../wing-kit/kit.js"></script>
