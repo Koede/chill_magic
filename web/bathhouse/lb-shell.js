@@ -335,6 +335,30 @@ LB.modules.shell = function (LB) {
   slab(2.45, 6.92, 3.95, 7.32, 1.15, 1.20, marble);
   slab(2.50, 7.15, 3.90, 7.20, 1.04, 1.15, marble, { cast: false });                     // apron under the sill
   E.rainField(1.8, 4.6, -1, 5, 8.0, 13.2, 600);
+  // the world outside: the 3D headland (web/tower/exterior.html) runs in one small hidden frame; every frame it is told where you stand and look (this window faces +z,
+  // turned to the way the circle room's Sea Bay faces), and its picture is laid in the window's reveal, screen-space, behind the rain on the glass. ?noext keeps the painted sky.
+  const ext = { frame: null, tex: null, k: 0, t0: 0, mood: 'rain', mesh: null };
+  if (!/[?&]noext\b/.test(location.search) && location.protocol !== 'file:') {
+    const D = 10 * PI / 180, cD = Math.cos(D), sD = Math.sin(D), fw = new T.Vector3(), u = { uExt: { value: null }, uK: { value: 0 } };
+    const f = ext.frame = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
+    f.style.cssText = 'position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1';
+    const size = ext.size = () => { const k = Math.min(1, 720 / Math.max(innerWidth, innerHeight)); f.style.width = Math.round(innerWidth * k) + 'px'; f.style.height = Math.round(innerHeight * k) + 'px'; };
+    f.src = new URL('../tower/exterior.html?embed=1&nopolish=1&backdrop=1&view=window', location.href).href; size(); addEventListener('resize', size);
+    f.addEventListener('load', () => { try { const c = f.contentDocument.getElementById('view'); if (!c) return;
+      ext.tex = new T.Texture(c); ext.tex.minFilter = ext.tex.magFilter = T.LinearFilter; ext.tex.generateMipmaps = false; u.uExt.value = ext.tex; ext.t0 = performance.now(); } catch (e) { ext.frame = null; } });
+    document.body.appendChild(f);
+    const mat = new T.ShaderMaterial({ uniforms: u, toneMapped: false, fog: false, depthWrite: true,
+      vertexShader: 'varying vec4 vClip; void main(){ gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); vClip = gl_Position; }',
+      fragmentShader: 'precision highp float; varying vec4 vClip; uniform sampler2D uExt; uniform float uK; void main(){ gl_FragColor = vec4(texture2D(uExt, clamp(vClip.xy/vClip.w*.5+.5, .001, .999)).rgb, 1.); }' });
+    ext.mesh = new T.Mesh(new T.PlaneGeometry(1.5, 2.1), mat); ext.mesh.position.set(3.2, 2.15, 7.58); ext.mesh.rotation.y = PI; ext.mesh.visible = false; ext.mesh.userData.noPick = true; E.scene.add(ext.mesh);
+    ext.step = dt => { const w = ext.frame && ext.tex && ext.frame.contentWindow; if (!w) return; const rain = E.rain || 'steady'; ext.mood = rain === 'storm' ? 'storm' : rain === 'off' ? (ext.name === 'morning' ? 'golden' : 'night') : 'rain'; const cam = E.camera; cam.getWorldDirection(fw);
+      const ox = cam.position.x - 3.2, oz = cam.position.z - 7.42, k = .12;
+      w.WV_CAM = { p: [Math.cos(100 * PI / 180) * 1.6 + (ox * cD - oz * sD) * k, (cam.position.y - 1.7) * k, Math.sin(100 * PI / 180) * 1.6 + (ox * sD + oz * cD) * k],
+        lift: 0, yaw: Math.atan2(fw.z, fw.x) + D, pitch: Math.asin(Math.max(-1, Math.min(1, fw.y))), fov: cam.fov, aspect: cam.aspect, mood: ext.mood };
+      ext.tex.needsUpdate = true; if (performance.now() - ext.t0 > 2500) ext.k = Math.min(1, ext.k + dt * .8); ext.mesh.visible = ext.k > .02; };
+    ext.dispose = () => { removeEventListener('resize', size); if (ext.frame) { ext.frame.src = 'about:blank'; ext.frame.remove(); } ext.frame = null;
+      if (ext.tex) ext.tex.dispose(); if (ext.mesh) { E.scene.remove(ext.mesh); ext.mesh.geometry.dispose(); ext.mesh.material.dispose(); } };
+  }
 
   // ------------------------------------------------------------ the hatch back to the Baths
   box(0.9, 1.5, 0.3, dark, 1.2, 0.75, -0.25, 0, 0, 0, { cast: false });
@@ -355,9 +379,9 @@ LB.modules.shell = function (LB) {
   flush();
 
   return {
-    update(dt) { if (valve.k < 1) { valve.k = Math.min(1, valve.k + dt / valve.dur); wheels[0].rotation.y = LB.lerp(valve.from, valve.goal, LB.smooth(valve.k)); } },
-    onMood() {},
-    dispose() { if (E.ground === LB.ground) E.ground = () => 0; },
+    update(dt) { if (ext.step) ext.step(dt); if (valve.k < 1) { valve.k = Math.min(1, valve.k + dt / valve.dur); wheels[0].rotation.y = LB.lerp(valve.from, valve.goal, LB.smooth(valve.k)); } },
+    onMood(name) { ext.name = name; },
+    dispose() { if (ext.dispose) ext.dispose(); if (E.ground === LB.ground) E.ground = () => 0; },
   };
 };
 })();
