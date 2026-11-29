@@ -690,7 +690,7 @@ void main(){
     if (ctx.mood === 'night' && !BACKDROP) { nextOwl -= dt; if (nextOwl < 0) { ctx.sound.oneshot('creatures/owl_hoot_distant.ogg', .35); nextOwl = 20 + Math.random() * 35; } }
     // sitting at the window
     if (view === 'window' && BACKDROP && window.WV_CAM) {      // the backdrop of a room's windows: the room says where you stand and where you look, every frame
-      const c = window.WV_CAM; camera.position.set(WCAM.x + c.p[0], WCAM.y + c.p[1], WCAM.z + c.p[2]); const cp = Math.cos(c.pitch);
+      const c = window.WV_CAM; camera.position.set(WCAM.x + c.p[0], WCAM.y + c.p[1], WCAM.z + c.p[2]); if (c.lift > 0) { const l = c.lift * c.lift * (3 - 2 * c.lift); camera.position.y += (19.6 - camera.position.y) * l; } const cp = Math.cos(c.pitch);
       camera.lookAt(camera.position.x + Math.cos(c.yaw) * cp, camera.position.y + Math.sin(c.pitch), camera.position.z + Math.sin(c.yaw) * cp);
       if (camera.fov !== c.fov || Math.abs(camera.aspect - c.aspect) > 1e-3) { camera.fov = c.fov; camera.aspect = c.aspect; camera.updateProjectionMatrix(); }
       if (c.mood && c.mood !== ctx.mood && ctx.setMood) ctx.setMood(c.mood);
