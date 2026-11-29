@@ -100,7 +100,7 @@ float suitD(vec3 p, float arm) {
     edge = mix(mix(neck, 1.236, sst(0.100, 0.128, ax)), 1.214, bk), strap = 0.0175 - Math.abs(ax - 0.0825), top = Math.min(y - 1.100, Math.max(edge - y, strap)),
     waist = mix(0.990, 1.002, bk), u = sst(0.02, 0.15, ax), leg = mix(mix(0.785, 0.915, u), mix(0.785, 0.845, u), bk), bot = Math.min(waist - y, y - leg);
     return Math.min(Math.max(top, bot), (0.5 - arm) * 0.06 + (y >= 1.24 && ax <= 0.104 ? 1 : 0)); };
-  function swimsuit(f) {
+  function swimsuit(f, color) {
     let body = null; f.scene.traverse(x => { if (x.isSkinnedMesh && /Body_00_SKIN/.test(x.material.name)) body = x; });
     if (!body) throw new Error('no body mesh');
     const g0 = body.geometry, pos = g0.attributes.position, si = g0.attributes.skinIndex, sw = g0.attributes.skinWeight, ix = g0.index.array, bones = body.skeleton.bones;
@@ -111,7 +111,7 @@ float suitD(vec3 p, float arm) {
     const g = new T.BufferGeometry();
     for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) if (g0.attributes[k]) g.setAttribute(k, g0.attributes[k]);
     g.setAttribute('aArm', new T.BufferAttribute(arm, 1)); g.setIndex(keep);
-    const m = new T.MeshStandardMaterial({ color: 0x5b8a72, roughness: 0.85, metalness: 0, skinning: true });
+    const m = new T.MeshStandardMaterial({ color: color || 0x5b8a72, roughness: 0.85, metalness: 0, skinning: true });
     m.alphaToCoverage = true; m.extensions = { derivatives: true }; m.name = 'LB_swimsuit';
     m.onBeforeCompile = sh => {
       sh.vertexShader = 'attribute float aArm;\nvarying vec3 vRest;\nvarying float vArm;\n' + sh.vertexShader.replace('#include <begin_vertex>',
@@ -393,9 +393,9 @@ float suitD(vec3 p, float arm) {
   // Anyone in the suit (Elenwë, or an attendant registered with `suit: true`): the dress stays on until the swimsuit has been drawn once with a working
   // shader; only then is the dress hidden. If the suit is ever missing or hidden later, the dress comes back (checked every frame in poseFig).
   // So nobody is shown without one or the other. Returns { suit, dress }; the caller stores them on the figure's state once it is enrolled.
-  function wearSuit(f, id, label) {
+  function wearSuit(f, id, label, color) {
     let suit = null;
-    try { suit = swimsuit(f); } catch (err) { console.warn('[LB] swimsuit failed; ' + label + ' keeps her dress on', err && err.message); }
+    try { suit = swimsuit(f, color); } catch (err) { console.warn('[LB] swimsuit failed; ' + label + ' keeps her dress on', err && err.message); }
     const dress = []; f.scene.traverse(x => { if (x.isMesh && /CLOTH/.test(x.material.name)) dress.push(x); });
     if (suit) suit.onAfterRender = (renderer, scn, cam2, geo2, mat) => { if (mat !== suit.material) return;             // an override pass: wait for its own draw
       suit.onAfterRender = () => {};
@@ -408,7 +408,7 @@ float suitD(vec3 p, float arm) {
     opts = opts || {}; const id = opts.id; if (!id || id === 'elenwe') return Promise.resolve(null);
     let folkName = opts.folk || id;
     if (opts.body && opts.head) { window.BEDFOLK = window.BEDFOLK || {}; window.BEDFOLK[id + '-body'] = opts.body; window.BEDFOLK[id + '-head'] = opts.head; addedKeys.push(id + '-body', id + '-head'); folkName = id; }
-    const lo = { height: opts.height || 1.72 }; if (opts.ghost) lo.ghost = opts.ghost;
+    const lo = { height: opts.height || 1.72 }; if (opts.ghost) lo.ghost = opts.ghost; if (opts.bubbles !== undefined) lo.bubbles = opts.bubbles;      // a drifting cloud of bubbles: an effect only, never her cover
     return loadFolk(folkName, lo).then(f => {
       if (!alive) return null;
       if (secondId) removeFig(secondId);
@@ -416,7 +416,7 @@ float suitD(vec3 p, float arm) {
       const e = enroll(id, opts.name || id.charAt(0).toUpperCase() + id.slice(1), 'second', f, !!opts.ghost); secondId = id;
       LB.names[id] = e.name;
       if (opts.lines) LB.secondLines[id] = opts.lines;
-      if (opts.suit) { const w = wearSuit(f, id, opts.name || id); ST[id].suit = w.suit; ST[id].dress = w.dress; }      // an adult in the same opaque, full-coverage suit as Elenwë
+      if (opts.suit) { const w = wearSuit(f, id, opts.name || id, opts.suitColor); ST[id].suit = w.suit; ST[id].dress = w.dress; }      // an adult in the same opaque, full-coverage suit as Elenwë
       if (opts.at) place(id, opts.at, { snap: true });
       if (opts.build) try { opts.build(e, LB); } catch (err) { console.warn('[LB] attendant build failed', err); }
       return e;
@@ -433,7 +433,7 @@ float suitD(vec3 p, float arm) {
     return !!e;
   }).catch(err => { console.warn('[LB] Elenwë did not load; the bath is quiet tonight.', err && err.message); return false; });
   const pS = LB.flags.nowynn ? Promise.resolve(null)
-    : (LB.flags.second === 'maren' && window.BEDFOLK && window.BEDFOLK['maren-body']) ? LB.addAttendant({ id: 'maren', name: 'Maren', folk: 'maren', height: 1.74, suit: true })      // ?second=maren
+    : (LB.flags.second === 'maren' && window.BEDFOLK && window.BEDFOLK['maren-body']) ? LB.addAttendant({ id: 'maren', name: 'Maren', folk: 'maren', height: 1.74, suit: true, suitColor: 0x2f4f7a, bubbles: 260 })      // ?second=maren
     : (window.BEDFOLK && window.BEDFOLK['wynn-body']) ? LB.addAttendant({ id: 'wynn', name: 'Wynn', folk: 'wynn', ghost: 0.62, height: 1.72 }) : Promise.resolve(null);
   LB.figuresReady = Promise.all([pE, pS]).then(([el, s]) => ({ elenwe: !!el, second: s ? s.id : null }));
 
