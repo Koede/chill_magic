@@ -149,7 +149,7 @@ if (who === 'wynn' && !HEAD) {
     console.log('pearls on the top:', picked.length); }
 
   // ---- the cargo shorts: a seat from the waistband to a seam just under the crotch, closed underneath, and two straight, roomy legs to above the knee
-  const waist = hem + 0.03, shortsEnd = legY - 0.27, low = v => /Hips|UpperLeg|Spine/.test(bodyDom[v]) && bodyP[v][1] < waist + 0.05; let crotch = legY, zA = 9, zB = -9;
+  const waist = hem + 0.06, shortsEnd = legY - 0.27, low = v => /Hips|UpperLeg|Spine/.test(bodyDom[v]) && bodyP[v][1] < waist + 0.05; let crotch = legY, zA = 9, zB = -9;
   for (let v = 0; v < bodyP.length; v++) { const q = bodyP[v]; if (!low(v)) continue; if (Math.abs(q[0]) < 0.012 && /Hips/.test(bodyDom[v])) crotch = Math.min(crotch, q[1]); if (Math.abs(q[1] - hipY) < 0.03) { zA = Math.min(zA, q[2]); zB = Math.max(zB, q[2]); } }
   const zs = (zA + zB) / 2, capY = crotch - 0.02, ts = table(low, () => [0, zs], capY - 0.02, waist + 0.02);
   { let w = ts.row(waist); for (let iy = 0; iy < ts.NY; iy++) if (ts.R[iy][18] > ts.R[w][18]) w = iy; ts.hang(w, 0.1); }      // from her hips the seat drops nearly straight
@@ -167,7 +167,7 @@ if (who === 'wynn' && !HEAD) {
       const t = (a[0] * e[1] - a[1] * e[0]) / den, u = (a[0] * d[1] - a[1] * d[0]) / den; if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.max(best, t); } return best; };
     loft(shorts, strim, LR, LS, (r, i) => { const t = r / (LR - 1), y = yTop + (shortsEnd - yTop) * t, c = ax(y), ph = i / LS * 2 * Math.PI, d = [Math.sin(ph), -Math.cos(ph)], k = Math.max(0, Math.min(1, (d[0] * sg + 0.55) / 0.55));
       let rad = tl.rad(ph, y) + 0.012; rad += Math.max(0, toEdge(c, d) - rad) * k * k * (3 - 2 * k);
-      const x = c[0] + d[0] * rad; return [sg * Math.max(0.005, x * sg), y, c[1] + d[1] * rad]; },
+      const x = c[0] + d[0] * rad; return [sg * Math.max(0.035, x * sg), y, c[1] + d[1] * rad]; },
       q => { const c = ax(q[1]); return [q[0] - c[0], 0, q[2] - c[1]]; }, [LR - 2], sd);
     // a patch pocket with a flap on the outside of each thigh
     const py = capY - (capY - shortsEnd) * 0.52, c = ax(py), px = c[0] + sg * (Math.max(tl.rad(sg > 0 ? Math.PI / 2 : Math.PI * 1.5, py) + 0.012, toEdge(c, [sg, 0])) + 0.01);
@@ -177,7 +177,7 @@ if (who === 'wynn' && !HEAD) {
   // skin that is well inside the clothes is removed, so it can never poke through them
   const hidden = v => { const q = bodyP[v], d = bodyDom[v];
     if (/UpperArm/.test(d)) return Math.abs(q[0]) > shX + 0.01 && Math.abs(q[0]) < shX + sleeveEnd.L - 0.03;
-    if (low(v) && q[1] < waist - 0.05 && q[1] > shortsEnd + 0.03) return true;
+    if (low(v) && q[1] < waist - 0.01 && q[1] > shortsEnd + 0.03) return true;
     return torso(v) && q[1] > hem + 0.035 && q[1] < neckline(Math.atan2(q[0], -(q[2] - zc))) - 0.035; };
   const keepI = []; for (let t = 0; t < idx.length; t += 3) if (!(hidden(idx[t]) && hidden(idx[t + 1]) && hidden(idx[t + 2]))) keepI.push(idx[t], idx[t + 1], idx[t + 2]);
   body.setIndices(A('SCALAR', new Uint32Array(keepI)));
