@@ -25,7 +25,7 @@ LB.modules.body = function (LB) {
     feet: { e: L(.28, .28, .04), w: L(.26, .06, .08), c: 0.85, r: 0.0 },        // gripping the seat edge
     settee: { e: L(.22, .34, .10), w: L(.10, .14, .28), c: 0.30, r: 0.2 },
     reach: { e: L(.26, .42, .14), w: L(.30, .36, .25), c: 0.10, r: 0.5 },
-    cup: { e: L(.22, .38, .12), w: L(.07, .36, .30), c: 0.70, r: 1.35 },        // palms facing in around the cup
+    cup: { e: L(.22, .40, .12), w: L(.07, .46, .30), c: 0.70, r: 1.35 },        // palms facing in around the cup, raised into view (eye 1.24)
     stand: { e: L(.22, 1.10, 0), w: L(.24, .85, .05), c: 0.3, r: 0.0 },
   };
   const LEG = {
@@ -139,7 +139,7 @@ LB.modules.body = function (LB) {
   const towelM = new T.MeshStandardMaterial({ color: 0x9fb89a, roughness: 1, side: T.DoubleSide });
   const towelW = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.95, 18, 1, true), towelM); towelW.scale.set(1.15, 1, 0.85); towelW.visible = false; you.add(towelW);
   const drapeM = new T.MeshStandardMaterial({ color: 0xe2bcb2, roughness: 1, side: T.DoubleSide });
-  const drape = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.15, 18, 1, true), drapeM); drape.visible = false; you.add(drape);
+  const drape = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.15, 18, 1, true, 0.35 * PI, 1.3 * PI), drapeM);   // over the shoulders and back, open at the front (looking down shows your lap, not a ring of towel) drape.visible = false; you.add(drape);
 
   // ------------------------------------------------------------------ hands: palm ellipsoid, four 2-joint fingers, a thumb, curl
   const fa = new V3(), fb = new V3(), fc = new V3(), n0 = new V3(), nn = new V3(), ac = new V3(), td = new V3(), pc = new V3(), t1 = new V3(), t2 = new V3();
@@ -232,6 +232,8 @@ LB.modules.body = function (LB) {
       }
       // instances
       nSeg = 0; nSph = 0;
+      // the neckline: a flat skin oval closing the wrap's collar, so looking down shows your upper chest, not the inside of a linen tube
+      _s.set(0.172, 0.03, 0.118); tp.set(0, 0.566 + oy, 0.1 * lean); _m.compose(tp, _id, _s); balls.setMatrixAt(nSph++, _m);
       for (let i = 0; i < 2; i++) {
         const s = i === 0 ? 1 : -1;
         if (arms) {
@@ -260,8 +262,11 @@ LB.modules.body = function (LB) {
       limbs.count = nSeg; balls.count = nSph; limbs.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true;
       coreGeo.attributes.position.needsUpdate = true; coreGeo.attributes.normal.needsUpdate = true;
       const tw = towelW.visible;
-      coreMesh.position.set(0, oy, 0.1 * lean); lapMesh.visible = !standing && !tw; skirtMesh.visible = standing && !tw;
-      towelW.position.set(0, sc.anchor === 'settee' ? 0.2 : 0.925, 0); drape.position.set(0, 1.37, 0);
+      // on the settee the towel wraps the torso from the seat to under the arms (local 0.04 to 0.56), the linen lap drape stays over the
+      // thighs, and the rose drape sits on the shoulders: the camera (eye 1.24 = seat 0.44 + 0.80) is always above the cloth, never in it
+      const onSettee = seated && sc.anchor === 'settee';
+      coreMesh.position.set(0, oy, 0.1 * lean); lapMesh.visible = !standing && (!tw || onSettee); skirtMesh.visible = standing && !tw;
+      towelW.scale.y = onSettee ? 0.55 : 1; towelW.position.set(0, onSettee ? 0.30 : 0.925, 0); drape.position.set(0, onSettee ? 0.60 : 1.37, 0);
       // what you hold
       if (held.name) {
         const pr = LB.prop[held.name];

@@ -63,6 +63,52 @@ function boot(E) {
   // ownDeep(root): at dispose, remove root and dispose every geometry, material and texture under it (added to the contract)
   LB.ownDeep = root => { if (root) owned.push({ deep: root }); return root; };
   LB.probeHide = [];
+  // LB.batch(root, opts) [added by the integrator]: merge the static meshes under root into one mesh per material (and shadow flags),
+  // so a room built from many small E.mesh calls costs a handful of draw calls (and shadow-map draws). Skipped: instanced, skinned,
+  // transparent, invisible and multi-material meshes, anything with userData.dyn / userData.ix (or under such an ancestor), and the
+  // Object3Ds in opts.keep. opts.byName merges different material instances that share a name and colour map (clones of one model).
+  // The merged meshes are added to root in root space; the originals are removed (their geometries are released at dispose).
+  LB.batch = (root, opts) => {
+    if (!root) return 0; opts = opts || {}; const keep = new Set(opts.keep || []);
+    root.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(root.matrixWorld).invert(), m = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), bins = new Map(), rep = new Map();
+    const skip = o => { for (let p = o; p && p !== root; p = p.parent) if (!p.visible || p.userData.dyn || p.userData.ix || keep.has(p)) return true; return false; };
+    root.traverse(o => {
+      if (o === root || !o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.material || o.material.transparent || o.material.visible === false) return;
+      const g = o.geometry; if (!g || !g.attributes.position || g.morphAttributes.position || o.renderOrder || skip(o)) return;
+      const names = Object.keys(g.attributes).sort(); if (names.some(n => !/^(position|normal|uv|uv2|color)$/.test(n))) return;
+      let mat = o.material;
+      if (opts.byName && mat.name) { const tx = n => (mat[n] ? mat[n].uuid : ''), rk = [mat.type, mat.name, tx('map'), tx('normalMap'), tx('roughnessMap'), tx('emissiveMap'), mat.color ? mat.color.getHex() : '', mat.emissive ? mat.emissive.getHex() : '', mat.roughness, mat.metalness, mat.side, mat.vertexColors].join('|'); if (!rep.has(rk)) rep.set(rk, mat); mat = rep.get(rk); }
+      const k = mat.uuid + '|' + o.castShadow + o.receiveShadow + '|' + names.join() + '|' + !!g.index;
+      if (!bins.has(k)) bins.set(k, { mat, cast: o.castShadow, recv: o.receiveShadow, names, list: [] });
+      bins.get(k).list.push(o);
+    });
+    let made = 0;
+    for (const b of bins.values()) {
+      if (b.list.length < 2) continue;
+      const arr = {}, idx = []; let base = 0; for (const n of b.names) arr[n] = [];
+      for (const o of b.list) {
+        const g = o.geometry, pos = g.attributes.position, nrm = g.attributes.normal; m.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(m); const flip = m.determinant() < 0;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m); arr.position.push(v.x, v.y, v.z);
+          if (nrm) { v.fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize(); arr.normal.push(v.x, v.y, v.z); }
+          for (const n of b.names) { if (n === 'position' || n === 'normal') continue; const a = g.attributes[n]; for (let c = 0; c < a.itemSize; c++) arr[n].push(c === 0 ? a.getX(i) : c === 1 ? a.getY(i) : c === 2 ? a.getZ(i) : a.getW(i)); }
+        }
+        if (g.index) { const ix = g.index; for (let i = 0; i + 2 < ix.count; i += 3) { const a = ix.getX(i) + base, c1 = ix.getX(i + 1) + base, c2 = ix.getX(i + 2) + base; if (flip) idx.push(a, c2, c1); else idx.push(a, c1, c2); } }
+        else if (flip) { const n0 = pos.count; for (const n of b.names) { const a = arr[n], sz = g.attributes[n].itemSize, s0 = a.length - n0 * sz;
+            for (let t = 0; t + 2 < n0; t += 3) for (let c = 0; c < sz; c++) { const i1 = s0 + (t + 1) * sz + c, i2 = s0 + (t + 2) * sz + c, tmp = a[i1]; a[i1] = a[i2]; a[i2] = tmp; } } }
+        base += pos.count;
+        LB.own(g); if (o.parent) o.parent.remove(o);
+      }
+      const g = new T.BufferGeometry();
+      for (const n of b.names) g.setAttribute(n, new T.Float32BufferAttribute(arr[n], b.list[0].geometry.attributes[n].itemSize));
+      if (idx.length) g.setIndex(base > 65535 ? new T.Uint32BufferAttribute(idx, 1) : new T.Uint16BufferAttribute(idx, 1));
+      g.computeBoundingSphere();
+      const mesh = new T.Mesh(g, b.mat); mesh.castShadow = b.cast; mesh.receiveShadow = b.recv; mesh.name = 'lb-batch'; mesh.matrixAutoUpdate = false;
+      root.add(mesh); mesh.matrix.identity(); mesh.updateMatrixWorld(true); made++;
+    }
+    return made;
+  };
   // tracked kit handles (added to the contract): interactables and colliders made through these are switched off at dispose
   const ixs = [], cols = [];
   LB.use1 = (obj, label, fn, o) => { const ix = E.use1(obj, label, fn, o); ixs.push(ix); return ix; };
