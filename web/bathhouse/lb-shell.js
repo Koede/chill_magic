@@ -64,13 +64,13 @@ LB.modules.shell = function (LB) {
   // ------------------------------------------------------------ materials (section 7.1)
   const plaster = E.mat('limewash_plaster', { size: 2.0, ao: true, tint: [1.02, 0.96, 0.88] });
   const vaultM = E.mat('limewash_plaster', { size: 2.0, ao: true, tint: [1.02, 0.96, 0.88], side: T.DoubleSide });
-  const floorM = E.mat('monastery_stone_floor', { size: 1.6, ao: true, rough: 0.9, env: 0.5, tint: [1.05, 1.0, 0.94] });
+  const floorM = E.mat('interior_tiles', { size: 1.6, ao: true, rough: 0.7, env: 0.7 });
   const marble = E.mat(BT + 'stone/acg-marble-marble001', { size: 1.1, rough: 0.55, env: 1.0, tint: [1.0, 0.97, 0.92] });
   const wet = marble.clone(); wet.roughness = marble.roughness * 0.6; wet.userData = Object.assign({}, marble.userData);
   const black = E.mat(BT + 'stone/acg-marble-marble002', { size: 0.9, rough: 0.6, env: 0.9 });
   // the tiles070 albedo is a deep blue-teal hex (mean rgb 48, 65, 72); the tint pushes it toward a bath teal
   const mosaic = E.mat(BT + 'roof-tiles/acg-tiles-3-tiles070', { size: 0.35, ao: true, rough: 0.5, env: 1.1, tint: [0.9, 1.3, 1.25] });
-  const dadoM = E.mat('castle_wall_varriation', { size: 1.6, ao: true, tint: [0.9, 0.88, 0.85] });
+  const dadoM = E.mat('long_white_tiles', { size: 1.2, ao: true, env: 0.9, tint: [1.0, 0.97, 0.92] });
   const brass = E.mat('brass_aged', { metal: 1, env: 1.3, size: 0.3 });
   const iron = E.mat('cast_iron', { metal: 0.6, env: 0.8 });
   const pine = E.mat('rough_pine_door', { ao: true, tint: [0.7, 0.62, 0.55] });

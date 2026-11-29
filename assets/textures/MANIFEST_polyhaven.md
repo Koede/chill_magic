@@ -39,3 +39,5 @@ Every folder is a full PBR set for reflections: `albedo.jpg`, `normal.jpg` (Open
 | `wood_shutter/` | bedroom | window shutters. | Dimitrios Savva | [polyhaven.com/a/wood_shutter](https://polyhaven.com/a/wood_shutter) |
 | `paper005/` | both | crinkled old paper: letters, maps, the coast chart. | ambientCG | [ambientcg.com/view?id=Paper005](https://ambientcg.com/view?id=Paper005) |
 | `paper002/` | both | clean cream writing paper. | ambientCG | [ambientcg.com/view?id=Paper002](https://ambientcg.com/view?id=Paper002) |
+| `interior_tiles/` | bathhouse | cream ceramic floor tiles of the Lantern Bath. | Charlotte Baglioni | [polyhaven.com/a/interior_tiles](https://polyhaven.com/a/interior_tiles) |
+| `long_white_tiles/` | bathhouse | white glazed wall tiles for the bath dado. | Jenelle van Heerden, Sergej Majboroda | [polyhaven.com/a/long_white_tiles](https://polyhaven.com/a/long_white_tiles) |
