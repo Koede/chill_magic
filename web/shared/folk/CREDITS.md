@@ -19,3 +19,11 @@ materials, reduced textures, about two dozen expressions kept, lips painted on):
 - Mother Hesketh (Darkness Shibu): the hair and brows are recoloured silver-grey and the eyes brown.
 
 Maren Ashby: built by `web/bedroom/tools/build-bedfolk.mjs maren head|body`. The head is Darkness Shibu with her original colouring (the most mature face among the free samples); the body is HairSample Female's, like Elenwë's. In the bath her dress is hidden under the same opaque swimsuit Elenwë wears. Her height in the bath is 1.74 m.
+
+## Your own body in the Lantern Bath
+
+| File here | What it is | Built from | Licence of the source |
+|---|---|---|---|
+| `player-body.glb.js` | The player's own body in the Lantern Bath (chest, arms, hands, legs and feet; no head) | HairSample Male (`vroid/beta/HairSample_Male.vrm` in https://github.com/madjin/vrm-samples, SHA-256 `7aeca142dabbc26ba0f5b9c998c8f3cb6df341287d67788427ac837223785a3f`) | CC0, public domain: the file's own VRM metadata says `licenseName: CC0`, and the collection's README lists the HairSample models among pixiv's CC0 sample models |
+
+Built by `web/bedroom/tools/build-bedfolk.mjs player body <HairSample_Male.vrm> <out dir>`: the face, hair, top, trousers and shoes are removed, leaving only the bare body skin and its skeleton; the toon material becomes a plain lit one and the body texture is reduced to 1024 px. `web/bathhouse/lb-body.js` poses it every frame (arms, hands, fingers, legs and feet) and folds the neck away, since the head is not in the file. A linen wrap at the waist is drawn in code. None of the files in `web/assets/bulk-characters/unverified/` are used.
