@@ -29,7 +29,7 @@ const SETTLE_MS = 1500;                          // after load + network idle, l
 // A pixel differs when its colour distance (0..1, RGB) exceeds PIXEL_TOL; a room fails when more than MAX_DIFF % of pixels differ.
 const DEFAULTS = { pixelTol: 0.12, maxDiff: 2.0 };
 // Rooms that need looser limits (animated water, fire, particles...). Add `'bedroom': { maxDiff: 4 }` style entries.
-const ROOM_LIMITS = {};
+const ROOM_LIMITS = { 'tree-court': { maxDiff: 8 } };   // falling petals and leaves
 
 const args = process.argv.slice(2);
 const flag = (n) => args.includes(n);
