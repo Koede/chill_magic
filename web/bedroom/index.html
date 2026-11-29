@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Rainy Evening Bedroom</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- The bedroom is the bigger Alcove Gallery room (playable.html). The earlier, smaller room is still here as classic.html. -->
-<script>location.replace('playable.html' + location.search + location.hash);</script>
-<noscript><a href="playable.html">Go up to your room</a> · <a href="classic.html">the earlier room</a></noscript>
+<!-- The entry is the game shell (../game/), which boots the circle room (playable.html) and loads the neighbouring areas around it.
+     ?solo opens the circle room alone, as before. The earlier, smaller room is still here as classic.html. -->
+<script>location.replace((/[?&]solo\b/.test(location.search) ? 'playable.html' : '../game/') + location.search + location.hash);</script>
+<noscript><a href="../game/">Go up to your room</a> · <a href="classic.html">the earlier room</a></noscript>
 </head><body style="background:#0b0d12;color:#c9d3d6;font-family:serif"></body></html>
