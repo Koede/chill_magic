@@ -18,14 +18,14 @@ LB.modules.body = function (LB) {
 
   // ------------------------------------------------------------------ pose tables (local frame, left side s = +1; right mirrors x)
   const L = (x, y, z) => [x, y, z];
-  const ARM = {                                    // e elbow, w wrist, c finger curl, r palm roll (0 down, PI/2 inward)
-    rest: { e: L(.25, .34, .08), w: L(.16, .19, .30), c: 0.35, r: 0.0 },
+  const ARM = {                                    // e elbow, w wrist, c finger curl, r palm roll (0 down, PI/2 inward), h hand direction (default: along the forearm)
+    rest: { e: L(.27, .36, .06), w: L(.155, .150, .26), c: 0.22, r: 0.42, h: L(-.10, -.05, 1) },   // hand lying on the thigh
     out: { e: L(.44, .54, .08), w: L(.46, .54, .34), c: 0.0, r: 0.0 },          // forearm along the pier edge, hand flat, palm down
-    lean: { e: L(.20, .30, .20), w: L(.05, .12, .40), c: 0.55, r: 0.45 },       // clasped on the knees
-    feet: { e: L(.28, .28, .04), w: L(.26, .06, .08), c: 0.85, r: 0.0 },        // gripping the seat edge
-    settee: { e: L(.22, .34, .10), w: L(.10, .14, .28), c: 0.30, r: 0.2 },
+    lean: { e: L(.24, .32, .14), w: L(.125, .165, .32), c: 0.30, r: 0.30, h: L(-.10, -.10, 1) },   // resting on the knees
+    feet: { e: L(.30, .28, .02), w: L(.29, .06, .06), c: 0.75, r: 0.0 },        // gripping the seat edge
+    settee: { e: L(.25, .35, .06), w: L(.135, .155, .25), c: 0.22, r: 0.36, h: L(-.10, -.05, 1) },
     reach: { e: L(.26, .42, .14), w: L(.30, .36, .25), c: 0.10, r: 0.5 },
-    cup: { e: L(.22, .40, .12), w: L(.07, .46, .30), c: 0.70, r: 1.35 },        // palms facing in around the cup, raised into view (eye 1.24)
+    cup: { e: L(.25, .38, .10), w: L(.105, .45, .25), c: 0.36, r: 1.35, h: L(-.24, .12, 1) },        // palms facing in around the cup, raised into view (eye 1.24)
     stand: { e: L(.22, 1.10, 0), w: L(.24, .85, .05), c: 0.3, r: 0.0 },
   };
   const LEG = {
@@ -48,7 +48,7 @@ LB.modules.body = function (LB) {
     setteeReach: { al: 'reach', ar: 'settee', ll: 'settee', lr: 'settee' },
     setteeCup: { al: 'cup', ar: 'cup', ll: 'settee', lr: 'settee' },
   };
-  const NS = 37;                                    // state: per side 15 (elbow, wrist, knee, ankle, toe xyz), then oy, lean, wig, curlL, curlR, rollL, rollR
+  const NS = 43;                                    // state: per side 15 (elbow, wrist, knee, ankle, toe xyz), then oy, lean, wig, curlL, curlR, rollL, rollR, hand direction L xyz, R xyz
   const cur = new Float32Array(NS), from = new Float32Array(NS), tgt = new Float32Array(NS);
   const pose = { k: 1, dur: 0.6, name: 'tubRest', hidden: false };
   function fillTarget(name, out) {
@@ -58,6 +58,8 @@ LB.modules.body = function (LB) {
       const put = (o, v) => { out[b + o] = v[0] * s; out[b + o + 1] = v[1]; out[b + o + 2] = v[2]; };
       put(0, a.e); put(3, a.w); put(6, l.k); put(9, l.a); put(12, l.t);
       out[33 + i] = a.c; out[35 + i] = a.r;
+      const h = a.h || [a.w[0] - a.e[0], a.w[1] - a.e[1], a.w[2] - a.e[2]], hl = Math.hypot(h[0], h[1], h[2]) || 1;
+      out[37 + i * 3] = h[0] * s / hl; out[38 + i * 3] = h[1] / hl; out[39 + i * 3] = h[2] / hl;
     }
     out[30] = d.oy || 0; out[31] = d.lean || 0; out[32] = d.wig || 0;
   }
@@ -82,14 +84,17 @@ LB.modules.body = function (LB) {
   linen.color.setHex(0xfff4e2); linen.emissive.setHex(0x3a3020); linen.emissiveIntensity = 0.55; linen.side = T.DoubleSide; linen.vertexColors = true;
 
   // ------------------------------------------------------------------ instanced limbs and joints
-  const limbGeo = new T.CylinderGeometry(0.78, 1, 1, 12, 1, false); limbGeo.translate(0, 0.5, 0);   // y 0..1, radius 1 at the base, 0.78 at the tip
-  const limbs = new T.InstancedMesh(limbGeo, skin, 96), balls = new T.InstancedMesh(new T.SphereGeometry(1, 12, 9), skin, 112);
+  const limbGeo = new T.CylinderGeometry(0.88, 1, 1, 14, 1, false); limbGeo.translate(0, 0.5, 0);   // y 0..1, radius 1 at the base, 0.88 at the tip
+  const NL = 96, NB = 176, limbs = new T.InstancedMesh(limbGeo, skin, NL), balls = new T.InstancedMesh(new T.SphereGeometry(1, 16, 12), skin, NB);
   for (const m of [limbs, balls]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage); inner.add(m); }
   const _q = new T.Quaternion(), _m = new T.Matrix4(), _s = new T.Vector3(), _d = new T.Vector3(), _up = new T.Vector3(0, 1, 0), _id = new T.Quaternion();
   let nSeg = 0, nSph = 0;
-  const seg = (a, b, r) => { _d.subVectors(b, a); const len = _d.length(); if (len < 1e-5 || nSeg >= 96) return; _d.multiplyScalar(1 / len);
+  const seg = (a, b, r) => { _d.subVectors(b, a); const len = _d.length(); if (len < 1e-5 || nSeg >= NL) return; _d.multiplyScalar(1 / len);
     _q.setFromUnitVectors(_up, _d); _s.set(r, len, r); _m.compose(a, _q, _s); limbs.setMatrixAt(nSeg++, _m); };
-  const sph = (p, r) => { if (nSph >= 112) return; _s.set(r, r, r); _m.compose(p, _id, _s); balls.setMatrixAt(nSph++, _m); };
+  const sph = (p, r) => { if (nSph >= NB) return; _s.set(r, r, r); _m.compose(p, _id, _s); balls.setMatrixAt(nSph++, _m); };
+  const _e1 = new T.Vector3(), _e2 = new T.Vector3(), _e3 = new T.Vector3();
+  // an ellipsoid on a right-handed unit basis (ax, ay, az) with half-sizes rx, ry, rz
+  const ell = (c, ax, ay, az, rx, ry, rz) => { if (nSph >= NB) return; _m.makeBasis(_e1.copy(ax).multiplyScalar(rx), _e2.copy(ay).multiplyScalar(ry), _e3.copy(az).multiplyScalar(rz)); _m.setPosition(c); balls.setMatrixAt(nSph++, _m); };
 
   // ------------------------------------------------------------------ the wrap: merged cloth geometry
   const SZ = 0.5, V3 = T.Vector3;
@@ -141,29 +146,34 @@ LB.modules.body = function (LB) {
   const drapeM = new T.MeshStandardMaterial({ color: 0xe2bcb2, roughness: 1, side: T.DoubleSide });
   const drape = new T.Mesh(new T.CylinderGeometry(0.25, 0.25, 0.15, 18, 1, true, 0.35 * PI, 1.3 * PI), drapeM);   // over the shoulders and back, open at the front (looking down shows your lap, not a ring of towel) drape.visible = false; you.add(drape);
 
-  // ------------------------------------------------------------------ hands: palm ellipsoid, four 2-joint fingers, a thumb, curl
-  const fa = new V3(), fb = new V3(), fc = new V3(), n0 = new V3(), nn = new V3(), ac = new V3(), td = new V3(), pc = new V3(), t1 = new V3(), t2 = new V3();
-  const FS = [0.0155, 0.0052, -0.0052, -0.0155], FL = [0.034, 0.036, 0.033, 0.026];
-  // palm centre p, forearm direction f (unit, you-local), s = +1 left hand / -1 right hand, curl 0..1, roll radians (0 palm down, PI/2 palm inward)
+  // ------------------------------------------------------------------ hands: flat palm, heel and thenar pad, four 3-joint fingers on a
+  // knuckle arc with a little fan, a 3-joint thumb, curl
+  const fa = new V3(), fb = new V3(), fc = new V3(), n0 = new V3(), nn = new V3(), ac = new V3(), td = new V3(), pc = new V3(), t1 = new V3(), fd = new V3();
+  const FX = [0.0275, 0.0095, -0.0085, -0.0250], FZ = [0.047, 0.051, 0.047, 0.039], FSP = [0.06, 0.01, -0.04, -0.10];
+  const F1 = [0.040, 0.044, 0.040, 0.031], F2 = [0.025, 0.029, 0.027, 0.019], F3 = [0.021, 0.022, 0.021, 0.018], FR = [0.0086, 0.0088, 0.0083, 0.0073], FC = [0.9, 1, 1.08, 1.16];
+  const bend = (o, from, a, len) => o.copy(from).addScaledVector(fd, Math.cos(a) * len).addScaledVector(nn, Math.sin(a) * len);
+  // palm centre p, hand direction f (unit, you-local), s = +1 left hand / -1 right hand, curl 0..1, roll radians (0 palm down, PI/2 palm inward)
   function hand(p, f, s, curl, roll) {
     n0.set(0, -1, 0); n0.addScaledVector(f, -n0.dot(f)); if (n0.lengthSq() < 0.04) n0.set(0, 0, 1).addScaledVector(f, -f.z); n0.normalize();
     const ph = -s * roll, cs = Math.cos(ph), sn = Math.sin(ph);
     nn.crossVectors(f, n0).multiplyScalar(sn).addScaledVector(n0, cs).normalize();                 // palm normal
     ac.crossVectors(nn, f).normalize(); td.copy(ac).multiplyScalar(s);                              // ac: right-handed across axis, td: toward the thumb
-    _m.makeBasis(fa.copy(ac).multiplyScalar(0.042), fb.copy(nn).multiplyScalar(0.018), fc.copy(f).multiplyScalar(0.05)); _m.setPosition(p);
-    if (nSph < 112) balls.setMatrixAt(nSph++, _m);
-    const a1 = curl * 0.9, a2 = a1 + curl * 0.9, c1 = Math.cos(a1), s1 = Math.sin(a1), c2 = Math.cos(a2), s2 = Math.sin(a2);
+    ell(p, ac, nn, f, 0.040, 0.0135, 0.050);                                                        // palm
+    pc.copy(p).addScaledVector(f, -0.046).addScaledVector(nn, -0.002); ell(pc, ac, nn, f, 0.0265, 0.0185, 0.032);   // heel of the hand into the wrist
     for (let i = 0; i < 4; i++) {
-      pc.copy(p).addScaledVector(f, 0.046).addScaledVector(td, FS[i]);
-      fa.copy(pc).addScaledVector(f, c1 * FL[i]).addScaledVector(nn, s1 * FL[i]);
-      fb.copy(fa).addScaledVector(f, c2 * FL[i] * 0.75).addScaledVector(nn, s2 * FL[i] * 0.75);
-      seg(pc, fa, 0.0088); seg(fa, fb, 0.0080); sph(fa, 0.0086); sph(fb, 0.0078);
+      const sp = FSP[i] * (1 - 0.8 * curl), c = Math.min(1.15, (0.10 + curl) * FC[i]), a1 = c * 1.25 - 0.05, a2 = a1 + c * 1.5, a3 = a2 + c * 0.95, r = FR[i];
+      fd.copy(f).multiplyScalar(Math.cos(sp)).addScaledVector(td, Math.sin(sp));
+      pc.copy(p).addScaledVector(f, FZ[i]).addScaledVector(td, FX[i]).addScaledVector(nn, -0.003);
+      bend(fa, pc, a1, F1[i]); bend(fb, fa, a2, F2[i]); bend(fc, fb, a3, F3[i]);
+      sph(pc, r * 1.12); seg(pc, fa, r); sph(fa, r * 0.90); seg(fa, fb, r * 0.89); sph(fb, r * 0.80); seg(fb, fc, r * 0.79); sph(fc, r * 0.70);
     }
-    pc.copy(p).addScaledVector(td, 0.03).addScaledVector(f, 0.008);
-    t1.set(0, 0, 0).addScaledVector(f, 0.65).addScaledVector(td, 0.5 * (1 - curl * 0.5)).addScaledVector(nn, 0.3 + curl * 0.3).normalize();
-    t2.set(0, 0, 0).addScaledVector(f, 0.75).addScaledVector(td, 0.1).addScaledVector(nn, 0.45 + curl * 0.3).normalize();
-    fa.copy(pc).addScaledVector(t1, 0.03); fb.copy(fa).addScaledVector(t2, 0.024);
-    seg(pc, fa, 0.0098); seg(fa, fb, 0.0088); sph(fa, 0.0094); sph(fb, 0.0084);
+    // thumb: metacarpal under the thenar pad, then two joints that fold across the palm as the hand curls
+    pc.copy(p).addScaledVector(td, 0.026).addScaledVector(f, -0.028).addScaledVector(nn, 0.003);
+    t1.set(0, 0, 0).addScaledVector(f, 0.74).addScaledVector(td, 0.56).addScaledVector(nn, 0.08 + 0.30 * curl).normalize(); fa.copy(pc).addScaledVector(t1, 0.040);
+    fd.copy(pc).addScaledVector(t1, 0.017).addScaledVector(nn, 0.002); ell(fd, ac, nn, f, 0.017, 0.0125, 0.027);
+    t1.set(0, 0, 0).addScaledVector(f, 0.90).addScaledVector(td, 0.30 - 0.5 * curl).addScaledVector(nn, 0.10 + 0.5 * curl).normalize(); fb.copy(fa).addScaledVector(t1, 0.031);
+    t1.set(0, 0, 0).addScaledVector(f, 0.94).addScaledVector(td, 0.16 - 0.7 * curl).addScaledVector(nn, 0.12 + 0.7 * curl).normalize(); fc.copy(fb).addScaledVector(t1, 0.026);
+    sph(pc, 0.0122); seg(pc, fa, 0.0120); sph(fa, 0.0107); seg(fa, fb, 0.0105); sph(fb, 0.0094); seg(fb, fc, 0.0092); sph(fc, 0.0082);
   }
 
   // ------------------------------------------------------------------ API
@@ -189,7 +199,7 @@ LB.modules.body = function (LB) {
 
   // ------------------------------------------------------------------ per frame
   const sh = [new V3(), new V3()], el = [new V3(), new V3()], wr = [new V3(), new V3()], pa = [new V3(), new V3()], kn = [new V3(), new V3()], an = [new V3(), new V3()], to = [new V3(), new V3()];
-  const hipL = [new V3(), new V3()], fdir = new V3(), ex = new V3(), ey = new V3(), cp = new V3(), cs = new V3(), cr = new V3(), cw = new V3(), ref = new V3(), tp = new V3();
+  const hipL = [new V3(), new V3()], hd = [new V3(), new V3()], fX = new V3(), fF = new V3(), fD = new V3(), fO = new V3(), fF2 = new V3(), fD2 = new V3(), fdir = new V3(), ex = new V3(), ey = new V3(), cp = new V3(), cs = new V3(), cr = new V3(), cw = new V3(), ref = new V3(), tp = new V3();
   const sleeve = (s, a, b, oy, on, oz) => {                     // a shoulder, b elbow (you-local); writes the sleeve rings into the core geometry (core-local = local - oy)
     const pos = coreGeo.attributes.position, nor = coreGeo.attributes.normal; fdir.subVectors(b, a); const len = fdir.length(); fdir.multiplyScalar(1 / (len || 1));
     ref.set(0, 0, 1); if (Math.abs(fdir.z) > 0.9) ref.set(1, 0, 0); ex.crossVectors(fdir, ref).normalize(); ey.crossVectors(fdir, ex);
@@ -201,6 +211,7 @@ LB.modules.body = function (LB) {
     }
   };
   let wigT = 0;
+  const TX = [0.0275, 0.0095, -0.0055, -0.0195, -0.0320], TF = [0.172, 0.171, 0.163, 0.152, 0.139], TRX = [0.0135, 0.0095, 0.0090, 0.0085, 0.0080], TRF = [0.022, 0.017, 0.016, 0.014, 0.0125], TD = [0.0115, 0.0092, 0.0087, 0.0082, 0.0077];
   return {
     update(dt, t) {
       const a = LB.anchors && LB.anchors[sc.anchor];
@@ -222,7 +233,7 @@ LB.modules.body = function (LB) {
         const s = i === 0 ? 1 : -1, k = i === 0 ? 'L' : 'R', b = i * 15;
         sh[i].set(s * 0.19, 0.58 + oy - 0.02 * lean, -0.02 + 0.14 * lean); hipL[i].set(s * 0.10, 0.08 + oy * 1.06, 0.02);
         el[i].set(cur[b], cur[b + 1], cur[b + 2]); wr[i].set(cur[b + 3], cur[b + 4], cur[b + 5]);
-        fdir.subVectors(wr[i], el[i]).normalize(); pa[i].copy(wr[i]).addScaledVector(fdir, 0.055);
+        hd[i].set(cur[37 + i * 3], cur[38 + i * 3], cur[39 + i * 3]).normalize(); pa[i].copy(wr[i]).addScaledVector(hd[i], 0.05);
         kn[i].set(cur[b + 6], cur[b + 7], cur[b + 8]); an[i].set(cur[b + 9], cur[b + 10], cur[b + 11]); to[i].set(cur[b + 12], cur[b + 13], cur[b + 14]);
         if (wig > 0.01) { const ph = 0.2 * wig * Math.sin(wigT + s * 1.7), cph = Math.cos(ph), sph2 = Math.sin(ph), dy = to[i].y - an[i].y, dz = to[i].z - an[i].z;
           to[i].y = an[i].y + dy * cph - dz * sph2; to[i].z = an[i].z + dy * sph2 + dz * cph; }
@@ -237,14 +248,26 @@ LB.modules.body = function (LB) {
       for (let i = 0; i < 2; i++) {
         const s = i === 0 ? 1 : -1;
         if (arms) {
-          fdir.subVectors(wr[i], el[i]).normalize();
-          seg(sh[i], el[i], 0.036); seg(el[i], wr[i], 0.032); sph(el[i], 0.034); sph(wr[i], 0.026);
-          hand(pa[i], fdir, s, cur[33 + i], cur[35 + i]);
+          seg(sh[i], el[i], 0.036); seg(el[i], wr[i], 0.0315); sph(el[i], 0.034);
+          hand(pa[i], hd[i], s, cur[33 + i], cur[35 + i]);
         }
-        seg(kn[i], an[i], 0.045); sph(kn[i], 0.05); sph(an[i], 0.04);
-        seg(an[i], to[i], 0.036);                                                  // foot
-        fdir.subVectors(to[i], an[i]).normalize(); ex.set(1, 0, 0).addScaledVector(fdir, -fdir.x).normalize();
-        for (let j = 0; j < 5; j++) { tp.copy(to[i]).addScaledVector(ex, s * (-0.02 + j * 0.01)).addScaledVector(fdir, -0.004 * j); tp.y += wig * 0.006 * Math.sin(wigT * 1.2 + j * 0.9 + s); sph(tp, 0.013 - j * 0.0009); }
+        seg(kn[i], an[i], 0.043); sph(kn[i], 0.05); sph(an[i], 0.038);
+        fdir.subVectors(an[i], kn[i]).normalize(); _q.setFromUnitVectors(_up, fdir); _s.set(0.05, 0.13, 0.052); tp.copy(kn[i]).addScaledVector(fdir, 0.15); _m.compose(tp, _q, _s); balls.setMatrixAt(nSph++, _m);   // calf
+        // foot: heel, instep, ball, outer edge, ankle bones and five toes, on a sole frame (fX across, fF heel to toe, fD up through the instep)
+        fdir.subVectors(to[i], an[i]).normalize(); ex.set(1, 0, 0).addScaledVector(fdir, -fdir.x).normalize(); ey.crossVectors(fdir, ex);
+        fF.copy(fdir).multiplyScalar(0.963).addScaledVector(ey, 0.267); fD.copy(ey).multiplyScalar(0.963).addScaledVector(fdir, -0.267); fX.crossVectors(fD, fF);
+        fO.copy(an[i]).addScaledVector(fD, -0.062);
+        const inn = -s, at = (x, f, d) => tp.copy(fO).addScaledVector(fX, x).addScaledVector(fF, f).addScaledVector(fD, d);
+        ell(at(0, -0.020, 0.031), fX, fD, fF, 0.031, 0.031, 0.040);
+        fF2.copy(fF).multiplyScalar(0.94).addScaledVector(fD, -0.34); fD2.copy(fD).multiplyScalar(0.94).addScaledVector(fF, 0.34);
+        ell(at(inn * 0.003, 0.058, 0.040), fX, fD2, fF2, 0.033, 0.029, 0.082);
+        ell(at(inn * 0.002, 0.126, 0.021), fX, fD, fF, 0.046, 0.021, 0.044);
+        ell(at(-inn * 0.012, 0.055, 0.015), fX, fD, fF, 0.028, 0.015, 0.072);
+        sph(at(inn * 0.030, 0.0, 0.066), 0.0105); sph(at(-inn * 0.029, -0.004, 0.057), 0.0095);
+        for (let j = 0; j < 5; j++) {
+          const wg = wig * 0.006 * Math.sin(wigT * 1.2 + j * 0.9 + s);
+          ell(at(inn * TX[j], TF[j], TD[j] + 0.002 + wg), fX, fD, fF, TRX[j], TD[j], TRF[j]);
+        }
         sleeve(i, sh[i], el[i], oy, arms, 0.1 * lean);
       }
       // first-person hands
@@ -256,8 +279,8 @@ LB.modules.body = function (LB) {
         cs.set(sx, -0.24, -0.30); cam.localToWorld(cs); you.worldToLocal(cs);
         cr.set(sx * 0.8, -0.30, -0.30); cam.localToWorld(cr); you.worldToLocal(cr);
         cw.copy(h.last); you.worldToLocal(cw); cw.sub(cr).multiplyScalar(w).add(cr);                      // palm
-        fdir.subVectors(cw, cs).normalize(); wr[0].copy(cw).addScaledVector(fdir, -0.055);
-        seg(cs, wr[0], 0.029); sph(wr[0], 0.024); hand(cw, fdir, k === 'L' ? 1 : -1, h.curl, h.roll);
+        fdir.subVectors(cw, cs).normalize(); wr[0].copy(cw).addScaledVector(fdir, -0.05);
+        seg(cs, wr[0], 0.030); hand(cw, fdir, k === 'L' ? 1 : -1, h.curl, h.roll);
       }
       limbs.count = nSeg; balls.count = nSph; limbs.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true;
       coreGeo.attributes.position.needsUpdate = true; coreGeo.attributes.normal.needsUpdate = true;
