@@ -1,7 +1,7 @@
 // Extra residents for the bathhouse and elsewhere: Wynn the ghost (wynn) and Mother Hesketh (hesketh).
 // Models are built by ../../bedroom/tools/build-bedfolk.mjs from free VRoid sample models (CC0). See CREDITS.md.
 // Load the model scripts first (<name>-head.glb.js and <name>-body.glb.js, each adds itself to window.BEDFOLK), then:
-//   const f = await window.Folk.load(THREE, 'wynn', { height: 1.72, ghost: 0.6 });   // joined head and body on one skeleton (the ghost Wynn also gets her cloud of bubbles; bubbles: false turns it off; towel: true drops her pearl bubbles and makes her top plain cream towelling)
+//   const f = await window.Folk.load(THREE, 'wynn', { height: 1.72, ghost: 0.6 });   // joined head and body on one skeleton (the ghost Wynn also gets her cloud of bubbles; bubbles: false turns it off; towel: true drops her pearl dress, makes her top plain cream towelling and gives her cloud clear rainbow-rimmed bubbles)
 //   scene.add(f.root); f.face('Fcl_MTH_Fun', 0.8); f.update(dt, t);                // f.bone.J_Bip_* are the standard VRoid bones
 // It is deliberately separate from any room: a room places f.root and drives hands/bones itself (see the bathhouse hook).
 (function () {
@@ -32,14 +32,21 @@
       // a gentle idle: blink, sway, and (for a ghost) a slow float. Rooms that animate bones themselves can skip this.
       update(dt, t) { if (f.ghost) { root.position.y = f.lift + Math.sin(t * 1.1) * 0.035; f.ghost.setOpacity(f.ghostBase * (0.92 + 0.08 * Math.sin(t * 0.7))); } } };
     if (o.ghost) f.ghostBase = o.ghost, f.ghost = ghostify(T, f, o.ghost, o.lift === undefined ? 0.14 : o.lift);
-    if (o.bubbles === undefined ? name === 'wynn' && o.ghost : o.bubbles) f.bubbles = bubbles(T, f, o.height || 1.6, o.bubbles > 1 ? o.bubbles : 420);
+    if (o.bubbles === undefined ? name === 'wynn' && o.ghost : o.bubbles) f.bubbles = bubbles(T, f, o.height || 1.6, o.bubbles > 1 ? o.bubbles : 420, o.towel);
     return f;
+  }
+
+  // Clear soap-bubble skin: nearly see-through in the middle, a rainbow fringe at the rim (a thin-film fresnel), the hue shifting with each bubble's height and the time. One cheap shader, still one instanced draw.
+  function iridMat(T) {
+    return new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: { value: 0 } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vP; void main(){ mat4 im = instanceMatrix; vec4 mv = modelViewMatrix * im * vec4(position,1.); vN = normalize(mat3(modelViewMatrix) * mat3(im) * normal); vV = normalize(-mv.xyz); vP = im[3].y * 3.0 + im[3].x * 5.0; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform float uT; varying vec3 vN; varying vec3 vV; varying float vP; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float rim = pow(f, 2.2); vec3 rb = 0.5 + 0.5 * cos(6.2832 * (f * 1.3 + vP * 0.35 + uT * 0.08 + vec3(0., 0.33, 0.67))); float spec = pow(max(dot(normalize(vN), normalize(vec3(-0.4, 0.7, 0.6))), 0.), 40.); gl_FragColor = vec4(rb * rim * 1.1 + vec3(spec * 0.8) + rb * 0.03, 1.); }' });
   }
 
   // A thick cloud of soap bubbles that drifts up and around a figure, from the knees to the shoulders (Wynn's). It is only an effect: she is fully dressed
   // under it, in her blouse and shorts. The cloud moves by itself each time it is drawn, so a room does not have to call anything.
-  function bubbles(T, f, h, n) {
-    const mat = new T.MeshStandardMaterial({ color: 0xdff6ff, emissive: 0x38c8e8, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.7, depthWrite: false });
+  function bubbles(T, f, h, n, irid) {
+    const mat = irid ? iridMat(T) : new T.MeshStandardMaterial({ color: 0xdff6ff, emissive: 0x38c8e8, emissiveIntensity: 0.35, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.7, depthWrite: false });
     const mesh = new T.InstancedMesh(new T.SphereGeometry(1, 12, 9), mat, n), m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
     let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, lo = 0.36 * h, hi = 0.84 * h;
     const bs = Array.from({ length: n }, () => ({ a: rnd() * 6.283, d: (0.11 + 0.15 * rnd() * rnd()) * h / 1.6, y: rnd(), r: (0.02 + 0.036 * rnd() * rnd()) * h / 1.6, sp: 0.02 + 0.05 * rnd(), tw: (rnd() - 0.5) * 0.5, ph: rnd() * 6.283 }));
@@ -47,7 +54,7 @@
     const place = t => { for (let i = 0; i < n; i++) { const b = bs[i], y = (b.y + t * b.sp) % 1, a = b.a + t * b.tw, d = b.d * (1 + 0.12 * Math.sin(t * 0.9 + b.ph)), grow = Math.min(1, y * 8, (1 - y) * 8);
         v.set(Math.sin(a) * d, lo + (hi - lo) * y, Math.cos(a) * d * 0.8); sc.setScalar(b.r * grow + 1e-5); mesh.setMatrixAt(i, m4.compose(v, q, sc)); } mesh.instanceMatrix.needsUpdate = true; };
     let last = -1; place(0);
-    mesh.onBeforeRender = () => { const t = performance.now() / 1000; if (t - last > 0.03) { last = t; place(t); } };
+    mesh.onBeforeRender = () => { const t = performance.now() / 1000; if (t - last > 0.03) { last = t; place(t); } if (mat.uniforms) mat.uniforms.uT.value = t % 1000; };
     f.root.add(mesh); return mesh;
   }
 
