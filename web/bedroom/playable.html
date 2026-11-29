@@ -3659,14 +3659,23 @@ function denSecret(dt) { const P = DEN.pn, px = CZ - pos.z, pz = pos.x - CX, dx 
   if (P.open && e > .6 && !S.busy && !P.gone) { const b = ((Math.atan2(dz, dx) / DEG - P.a0) % 360 + 360) % 360;
     if (de > .86 && b > 5 && b < P.a1 - P.a0 - 5) { P.gone = true; exitTo('../bathhouse/index.html?from=bedroom')(); setTimeout(() => { P.gone = false; }, 3000); } } }
 let bob = 0;
+// footsteps: wood nearly everywhere, the wool rug round the tea table, the pocket room's rug. The shared soundscape does the sound when it is there; otherwise the small synth in shared/footsteps.js does
+const FOOT = { w: null, loading: false };
+function floorSurface() { if (NK && NK.in) return 'rug'; if (G.up) return 'fir'; return Math.hypot(pos.x - TEAW.x, pos.z - TEAW.z) < .95 ? 'rug' : 'fir'; }
+function stepSound(metres, running) {
+  if (!(metres > 0)) return;
+  if (AMB && AMB.started) { try { AMB.setSurface(floorSurface()); AMB.walk(metres, { running }); } catch (e) {} return; }
+  if (FOOT.w) { FOOT.w.walk(metres, { running, surface: floorSurface() }); return; }
+  if (!FOOT.loading && A.ctx && SHARED) { FOOT.loading = true; import(new URL(SHARED + 'footsteps.js', location.href).href).then(m => { FOOT.w = new m.Walker(A.ctx, A.master); }).catch(() => {}); }
+}
 function move(dt) {
   if (S.mode !== 'walk' || S.reading || S.busy || CO.busy || CO.menu) return;
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - touch.mz;
   let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.mx;
   const l = Math.hypot(f, s); if (l < .05) { if (PART.bed.t > 0 && PART.bed.t < 1) collide(pos); return; } if (l > 1) { f /= l; s /= l; }
-  const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.55) * dt;
+  const run = !!(keys.ShiftLeft || keys.ShiftRight), sp = (run ? 2.6 : 1.55) * dt, x0 = pos.x, z0 = pos.z;
   pos.x += (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp; pos.z += (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
-  collide(pos); bob += sp * 3.4;
+  collide(pos); bob += sp * 3.4; stepSound(Math.hypot(pos.x - x0, pos.z - z0), run);
   S.fy = lerp(S.fy || 0, G.up ? 0 : DEN.floorY(pos.x, pos.z), Math.min(1, dt * 10)); pos.y = (G.up ? GY + 1.62 : 1.62 + S.fy) + Math.sin(bob * 2) * .012;
 }
 
