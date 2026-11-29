@@ -6,7 +6,9 @@ A secret bath behind the Baths: a barrel-vaulted hall in stone and marble with a
 
 ## Limits
 
-Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby (the same cut in deep blue, with a cloud of drifting bubbles around her), the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her own clothes from her model; you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
+The bath rules: everyone in solid, opaque clothing; nothing sexual; a neutral camera; bubbles are decoration only.
+
+Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby (the same cut in deep blue, with a cloud of drifting bubbles around her), the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her pearl bubble dress (a white dress studded with pearl bubbles, with a thick cloud of drifting bubbles around her); you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
 
 ## Room plan
 
