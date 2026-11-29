@@ -212,6 +212,10 @@ function start(cfg) {
   const beamMat = new T.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false, fog: false, side: T.DoubleSide });
   const beamGeo = new T.ConeGeometry(5, 90, 24, 1, true); beamGeo.translate(0, -45, 0); beamGeo.rotateZ(Math.PI / 2);
   const beam = new T.Mesh(beamGeo, beamMat); beamGroup.add(beam);
+  // a lens throws two beams, back to back; each narrower and brighter than the old single haze, and each flares when it sweeps across the viewer
+  const beamGeo2 = new T.ConeGeometry(2.2, 110, 20, 1, true); beamGeo2.translate(0, -55, 0); beamGeo2.rotateZ(Math.PI / 2);
+  const beamMat2 = beamMat.clone(), beamMat3 = beamMat.clone(), beam2 = new T.Mesh(beamGeo2, beamMat2), beam3 = new T.Mesh(beamGeo2, beamMat3); beam3.rotation.y = Math.PI; beam.add(beam2, beam3);
+  const lhV = new T.Vector3();
   const lamp = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: '#fff3c4', transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
   lamp.scale.set(10, 10, 1); beamGroup.add(lamp);
 
@@ -418,7 +422,11 @@ function start(cfg) {
     }
     rain.position.y = cfg.rainY != null ? cfg.rainY : 0;
     // lighthouse
-    beam.rotation.y = tAll * 0.7; beamMat.opacity = .06 * moodState.beam; lamp.material.opacity = .9 * moodState.beam;
+    // one turn every nine seconds; how squarely each beam points at the camera decides how hard it flares
+    beam.rotation.y = tAll * 0.7; beamMat.opacity = .04 * moodState.beam;
+    lhV.copy(camera.position).sub(lhPos).setY(0).normalize(); const ba = beam.rotation.y, face = Math.cos(ba) * lhV.x - Math.sin(ba) * lhV.z, f1 = Math.pow(Math.max(0, face), 10), f2 = Math.pow(Math.max(0, -face), 10);
+    beamMat2.opacity = (.07 + .5 * f1) * moodState.beam; beamMat3.opacity = (.07 + .5 * f2) * moodState.beam;
+    lamp.material.opacity = (.6 + .4 * Math.max(f1, f2)) * moodState.beam; lamp.scale.setScalar(10 * (1 + .9 * Math.max(f1, f2)));
     // lamps
     lights.forEach(L => {
       let k = L.on ? 1 : 0; L.k = ease(L.k, k, 6, dt);
