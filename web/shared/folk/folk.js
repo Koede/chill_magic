@@ -60,7 +60,7 @@
     f.scene.traverse(x => { if (!x.isMesh) return; x.castShadow = false; const m = x.material, n = m.name, hair = /HAIR/.test(n), cut = /_FACE$|_EYE$/.test(n), face = cut || /Face_00/.test(n), cloth = /CLOTH/.test(n);
       m.transparent = true; m.depthWrite = false; m.color.multiply(tint); m.emissive = new T.Color(0x2cc4e6); m.emissiveIntensity = face ? 0.3 : 0.5;
       if (!hair && !face) m.side = T.FrontSide;
-      x.renderOrder = cut ? 2 : 1; mats.push([m, face ? 0.22 : hair ? 0.1 : cloth ? 0.2 : 0]); if (!cut) solid.push(x); });
+      x.renderOrder = cut ? 2 : 1; mats.push([m, face ? 0.22 : hair ? 0.1 : /Bubble/.test(n) ? -0.3 : cloth ? 0.2 : 0]); if (!cut) solid.push(x); });
     for (const x of solid) { const d = x.clone(false), m = d.material = x.material.clone();
       m.colorWrite = false; m.transparent = false; m.depthWrite = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 1;
       if (x.morphTargetInfluences) { d.morphTargetInfluences = x.morphTargetInfluences; d.morphTargetDictionary = x.morphTargetDictionary; }      // the same face, blink for blink
