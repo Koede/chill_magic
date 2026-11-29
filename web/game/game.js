@@ -42,7 +42,7 @@
     if (!area || !AREAS[area] || busy) return false;
     busy = true; fade.classList.add('on');
     wait(FADE).then(function () { return AREAS[area].home ? toHome() : toVisitor(abs, area); }).then(function () {
-      state.area = area; state.doors++; if (state.visited.indexOf(area) < 0) state.visited.push(area); save();
+      state.area = area; state.doors++; if (state.visited.indexOf(area) < 0) state.visited.push(area); save(); document.dispatchEvent(new Event('wrenhaven:door'));
       fade.classList.remove('on'); busy = false;
     }).catch(function (e) { console.error('[game] door failed', e); busy = false; fade.classList.remove('on'); });
     return true;
