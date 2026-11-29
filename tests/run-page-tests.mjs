@@ -439,8 +439,9 @@ async function main() {
       }
       let pages = discoverPages(webDir);
       if (opts.pageFilter) pages = pages.filter((p) => p.includes(opts.pageFilter));
-      const server = await serve(webDir);
-      const base = `http://127.0.0.1:${server.address().port}`;
+      // Serve the repo root, not web/, so pages' ../../assets/ paths resolve as they do from file://.
+      const server = await serve(root);
+      const base = `http://127.0.0.1:${server.address().port}/web`;
       const screenshotDir = path.join(HERE, 'out', label.replace(/[^\w.-]+/g, '_'));
       const runs = [];
       try {
