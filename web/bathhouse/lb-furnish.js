@@ -89,6 +89,24 @@ LB.modules.furnish = function (LB) {
   });
   const blurM = new T.MeshBasicMaterial({ map: blurTex, transparent: true, opacity: 0, depthWrite: false, fog: false });
   const blur = new T.Mesh(glass.geometry, blurM); blur.rotation.y = PI / 2; blur.renderOrder = 5; blur.visible = false; G.add(blur); LB.probeHide.push(blur);
+  // the reflection pass: the wiped glass shows the real room from a mirrored eye (a window seen from behind the glass: the virtual eye sits as far behind it as you stand in front,
+  // looking through the glass rectangle), drawn small (128 x 96) so bodies are soft colour and nothing is sharp enough to read a face. Only drawn while the wipe is showing, 12 times a second.
+  const reflM = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const refl = new T.Mesh(glass.geometry, reflM); refl.rotation.y = PI / 2; refl.renderOrder = 5.5; refl.visible = false; G.add(refl); LB.probeHide.push(refl);
+  let reflRT = null, reflCam = null, reflT = 0;
+  const reflect = () => { const r = E.renderer, c = E.camera; if (!r || !c || !LB.alive) return;
+    const xm = GL.x + 0.015, ex = 2 * xm - c.position.x, d = xm - ex; if (d < 0.2) return;      // you must be in front of the glass
+    if (!reflRT) { reflRT = new T.WebGLRenderTarget(128, 96, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true }); reflRT.texture.wrapS = T.RepeatWrapping; reflRT.texture.repeat.x = -1; reflRT.texture.offset.x = 1;      // flipped: the glass shows the view from behind it the right way round
+      reflCam = new T.PerspectiveCamera(60, 128 / 96, 0.1, 30); reflM.map = reflRT.texture; reflM.needsUpdate = true; }
+    const ey = c.position.y, ez = c.position.z, n = 0.1, k = n / d;
+    reflCam.position.set(ex, ey, ez); reflCam.rotation.set(0, -PI / 2, 0); reflCam.updateMatrixWorld(true);
+    reflCam.projectionMatrix.makePerspective((GL.z1 - ez) * k, (GL.z0 - ez) * k, (GL.y1 - ey) * k, (GL.y0 - ey) * k, n, 30);      // the glass rectangle (camera right = +z)
+    reflCam.projectionMatrixInverse.copy(reflCam.projectionMatrix).invert();
+    const hidden = []; for (const o of LB.probeHide) if (o && o.visible) { hidden.push(o); o.visible = false; }
+    const prev = r.getRenderTarget(), shadowAuto = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
+    const oldClip = r.clippingPlanes; r.clippingPlanes = [new T.Plane(new T.Vector3(1, 0, 0), -xm)];      // the wall behind the glass is not part of the reflection: keep only what is in front of it
+    try { r.setRenderTarget(reflRT); r.clear(); r.render(E.scene, reflCam); } catch (e) { console.warn('mirror reflection failed', e); }
+    r.clippingPlanes = oldClip; r.setRenderTarget(prev); r.shadowMap.autoUpdate = shadowAuto; for (const o of hidden) o.visible = true; };
   // fog layer: alpha = (1 - cleared) with a floor so it never fully clears (cleared max 0.70)
   const fogCv = document.createElement('canvas'); fogCv.width = CW; fogCv.height = CH; const fogCx = fogCv.getContext('2d'); const fogImg = fogCx.createImageData(CW, CH);
   const clearA = new Float32Array(NPX), noise = new Uint8Array(NPX); for (let i = 0; i < NPX; i++) noise[i] = 215 + Math.random() * 20;
@@ -107,7 +125,7 @@ LB.modules.furnish = function (LB) {
     fogCx.putImageData(fogImg, 0, 0); fogTex.needsUpdate = true; dirty = false; };
   const nop = () => {};
   const layout = () => { const w = GL.z0 - GL.z1, h = GL.y1 - GL.y0, cy = (GL.y0 + GL.y1) / 2, cz = (GL.z0 + GL.z1) / 2;
-    for (const [m, x] of [[glass, GL.x + 0.015], [blur, GL.x + 0.018], [fog, GL.x + 0.021]]) { m.scale.set(w, h, 1); m.position.set(x, cy, cz); }
+    for (const [m, x] of [[glass, GL.x + 0.015], [blur, GL.x + 0.018], [refl, GL.x + 0.0195], [fog, GL.x + 0.021]]) { m.scale.set(w, h, 1); m.position.set(x, cy, cz); }
     if (LB.mirror && LB.mirror.hit) { LB.mirror.hit.scale.set(1, h, w); LB.mirror.hit.position.set(0.07, cy, cz); } };
   const stroke = (pts, r, dur) => { const n = (pts.length / 2) | 0; if (n < 1) return; const run = k => { const f = k * (n - 1), i = Math.min(n - 2, Math.floor(f)), t = f - i;
       if (n === 1) stampAt(pts[0], pts[1], r, 1); else { for (let j = 0; j < 4; j++) { const q = i + t - (3 - j) * 0.08; if (q < 0) continue; const qi = Math.min(n - 2, Math.floor(q)), qt = q - qi;
@@ -302,6 +320,8 @@ LB.modules.furnish = function (LB) {
       // mirror: refog +0.02 * steam per 0.5 s (back toward the resting fog), redraw at 4 Hz only while dirty
       if (anyClear) { refogT += dt; if (refogT >= 0.5) { refogT = 0; const dec = 0.02 * (0.5 + steam); let live = false; for (let i = 0; i < NPX; i++) { const c = clearA[i], r = resting[i]; if (c > r) { const n = c - dec; clearA[i] = n > r ? n : r; live = true; } } dirty = true; if (!live) anyClear = false; } }
       if (dirty && (ticks++ & 1) === 0) redraw();
+      reflM.opacity = blurM.opacity * 0.85; refl.visible = blur.visible && !!reflRT;
+      if (blur.visible && blurM.opacity > 0.02 && E.loading() === 0 && (reflT += dt) >= 1 / 12) { reflT = 0; reflect(); refl.visible = !!reflRT; }
       if (vs) { if (!vsStarted && E.loading() === 0) vsStarted = true; if (vsStarted) vs.tick(dt); }
       for (let j = 0; j < candleFlames.length; j++) { const ca = candleFlames[j]; for (let i = 0; i < ca.count; i++) { const s = 0.88 + Math.sin(clock * 9 + i * 2.1) * 0.08 + Math.sin(clock * 23 + i) * 0.04; ca.setXYZ(i, s, s * 0.97, s * 0.92); } ca.needsUpdate = true; }
       if (!probeAsked && E.loading() === 0) { probeAsked = true; // small things stop casting (each caster is drawn again into all six faces of the chandelier's cube shadow): integrator
@@ -313,7 +333,7 @@ LB.modules.furnish = function (LB) {
     },
     onMood(name, mood) { E.glassSteam(name === 'lanterns' ? 0.5 : 0.2); steam = mood && mood.steam !== undefined ? mood.steam : 1; LB.mirror.fog(mood && mood.mirrorFog !== undefined ? mood.mirrorFog : 0.85); if (probeDone || probeAsked) scheduleProbe(2.5); },
     dispose() { for (const k in LB.lights) { const l = LB.lights[k]; l.light.parent && l.light.parent.remove(l.light); if (l.spr && l.spr.parent) l.spr.parent.remove(l.spr); if (l.flame && l.flame.parent) l.flame.parent.remove(l.flame); }
-      if (probeEnv) { probeEnv.dispose(); if (E.scene.environment === probeEnv.texture) E.scene.environment = null; } if (probeRT) probeRT.dispose(); fogTex.dispose(); blurTex.dispose(); },
+      if (probeEnv) { probeEnv.dispose(); if (E.scene.environment === probeEnv.texture) E.scene.environment = null; } if (probeRT) probeRT.dispose(); fogTex.dispose(); blurTex.dispose(); if (reflRT) reflRT.dispose(); reflM.dispose(); },
   };
 };
 })();
