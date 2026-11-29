@@ -32,6 +32,18 @@ LB.modules.scene = function (LB) {
     armsSolo: ['One arm at a time. I have only the two hands, and one of them is holding me up.'],
     back: ['Lean forward. Shoulders down. You carry half the castle up there, and none of it is yours tonight.', 'Long strokes, the way you would brush a horse. A very well-read horse.', '[soft laugh] You sighed. That is the noise I was waiting for.'],
     backSolo: ['[soft laugh] A palmful of foam and one little puff. I learned that before this castle had a roof.'],
+    // the closer, playful beats of the scrub (creator: "more intimate and fun", close not sexual)
+    hairClose: ['Small circles. Someone did this for me, long ago. Now it is your turn. Hush.', '[hums] Close your eyes. Nobody has ever hurried in this tub, and you shall not be the first.', 'There. You have gone all soft and sleepy. That is the whole point, dear.'],
+    playHair: ['[laughs] You blew bubbles at me. I am wearing them now. I hope you are proud.', '[soft laugh] Oh, very mature. Do it again; that one had a rainbow in it.'],
+    armsFingers: ['One finger, two, three... all ten present. You may keep them.', 'Your palm says long life and far too much tea. I read hands, you know. Badly.'],
+    playArms: ['Oh. [soft laugh] Hello to you too. Now let go; that hand still has jam on it.', '[soft laugh] You squeezed back. I shall pretend that was gratitude and not slippery fingers.'],
+    backWrite: ['Hold still. I am writing something on your back with one finger. Guess what it is.', 'Hold still, I am drawing on you. No peeking over your shoulder. Guess.'],
+    playBack: ['[soft laugh] Wrong. It was a heart. It is always a heart. You never guess right.', '[laughs] A teapot? It was a heart, you philistine. Hold still, I shall draw another.'],
+    backNoGuess: ['You did not even guess. [soft laugh] It was a heart, dear. It is always a heart.'],
+    backPat: ['Pat, pat. Done. You may sit up and be a person again.', 'There. Two pats means finished. Three means I am fond of you. [soft laugh] Pat.'],
+    playFeet: ['[laughs] Ten little hermits, all waving at me. Hello, hermits. Back in your shells.', '[laughs] Stop wiggling! I cannot brush a moving target, dear.'],
+    feetBack: ['[soft laugh] And one back for you. Fair is fair.', '[laughs] There. Now we are both damp and nobody is sorry.'],
+    playRinse: ['[gasps] You little... [laughs] That is war, dear. Very small, very warm war.', '[gasps] Right in the ear! [laughs] Oh, you asked for this.'],
     feet: ['Heels on the brass rail. Yes, it tickles. That is the brush, not me.', 'Toes out of the bubbles. They look like ten little hermits.', 'Hold still, you wriggling eel. It tickles because it is working.'],
     feetKick: ['[laughs] You splashed Bartholomew. He will sulk about it all week.', '[laughs] You kicked. I shall take that as a review.'],
     rinse: ['Eyes shut. On three. I never reach three, so brace at two.', 'There goes the foam. And the jam. And whatever that was.', 'Clean as a polished bell, dear.'],
@@ -111,6 +123,21 @@ LB.modules.scene = function (LB) {
     else { LB.towel(false, 'wrap'); LB.towel(false, 'drape'); }
   }
 
+  // ------------------------------------------------------------ play: one optional, playful press while a scrub step is playing.
+  // offer(from, to, label, fn) puts a second label on the wash prompt between t `from` and t `to` of the step; pressing E runs fn once.
+  // The step goes on either way. sc.played[id] records it so later beats can answer it (the back step's guess, for one).
+  let play = null; sc.played = {};
+  const offer = (from, to, label, fn) => { const h = { label, fn }; at(from, () => { play = h; }); at(to, () => { if (play === h) play = null; }); };
+  const usePlay = () => { const p = play; play = null; if (!p) return; sc.played[STEPS[sc.step] ? STEPS[sc.step].id : '?'] = true; try { p.fn(); } catch (e) { console.warn('[LB] play failed', e); } };
+  // the second attendant answers a playful moment a beat after Elenwë (silent if her table has no such key)
+  // delayed parts of a playful moment run only while its own step is still the current one (a late press must not leak into the next step)
+  const atS = (t, fn) => { const k = sc.step; return at(t, () => { if (sc.on && sc.step === k) fn(); }); };
+  const sAnswer = (key, dt) => { const s = S(); if (s) atS(dt === undefined ? 2.4 : dt, () => { say(s, sLine(key)); LB.face(s, 'smile', 1); }); };
+  const fond = (id, v) => { if (!id || !FOLK[id]) return; LB.face(id, 'smile', 1); LB.face(id, 'blush', v === undefined ? 0.45 : v); LB.look(id, 'player'); at(3.0, () => { LB.face(id, 'blush', id === EL ? 0.25 : 0); LB.look(id, null); }); };
+  const surprise = id => { if (!id || !FOLK[id]) return; LB.face(id, 'surprise', 1); at(0.5, () => LB.face(id, 'surprise', 0)); };
+  // a point in front of the camera (scratch), for bubbles you blow
+  const ahead = (d, out) => out.set(0, -0.02, -d).applyQuaternion(E.camera.quaternion).add(E.camera.position);
+
   // ------------------------------------------------------------ STEPS (section 5). eAt / sAt are where each figure stands when the step begins (ensure)
   const STEPS = [
     { id: 'warm', label: 'let the lion run the warm water', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
@@ -130,43 +157,68 @@ LB.modules.scene = function (LB) {
       at(5.8, () => LB.hold(EL, null));
       if (s) { at(0.6, () => LB.hands(s, V(-0.40, 0.30, 0.30), null, 0.1, 0, { tilt: 0.15, palmL: UPV, gaze: V(-0.40, 0.45, 0.30) })); at(3.8, () => say(s, sLine('warm'))); }
     } },
-    { id: 'hair', label: 'let them soap your hair', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
+    { id: 'hair', label: 'let them soap your hair', from: 'tub', anchor: 'tub', dur: 9, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
       const s = S(); look(0.25, 0.20); at(1.5, () => { sc.wob = 0.6; }); at(0.3, () => say(EL, eLine('hair')));
       at(0, () => LB.hold(EL, 'soap', 'R'));
       at(1.3, () => { LB.hands(EL, null, V(0.10, 0.50, -0.04), 0.15, 1, { tilt: 0.30, palmR: DOWNV, curlR: 0.35 }); LB.lather('hair', true); LB.lather('suds:elenwe', true, 0.5); });
       const bp = V(0.05, 0.55, 0); for (let t = 1.5; t < 6; t += 0.2) at(t, () => blowAt(bp, 1));
       if (!s) at(3.5, () => LB.hands(EL, null, V(-0.02, 0.52, -0.06), 0.25, 1, { tilt: 0.35 }));
-      at(6.2, () => LB.hold(EL, null));
+      // the scalp rub: she leans in close beside you, both hands slow; you half close your eyes; she says something near your ear
+      at(5.6, () => { LB.hold(EL, null); LB.hands(EL, V(0.06, 0.52, 0.02), V(0.12, 0.50, -0.06), 0.35, 0.35, { tilt: 0.35, palmL: DOWNV, palmR: DOWNV, curlL: 0.3, curlR: 0.3, gaze: 'player' });
+        sc.wob = 0.25; look(0.30, 0.12, 1.4); fade(0.22, 1.4); say(EL, eLine('hairClose')); LB.face(EL, 'smile', 1); });
+      at(8.4, () => { LB.hands(EL, null, null, 0); sc.wob = 0; });
+      offer(2.0, 5.4, 'blow the foam off your nose', () => {
+        const p = ahead(0.25, SCR); blowAt(p, 14, SCR2.set(0.55, 0.35, 0.1).applyQuaternion(E.camera.quaternion).normalize()); LB.snd.pop(1.2, 0.6); LB.lather('suds:elenwe', true, 1);
+        surprise(EL); atS(0.4, () => { say(EL, eLine('playHair')); fond(EL, 0.35); }); sAnswer('playHair'); });
       if (s) { at(1.0, () => LB.hands(s, V(-0.14, 0.50, -0.02), null, 0.3, 0.8, { tilt: 0.35, palmL: DOWNV }));
         at(3.6, () => say(s, sLine('hair'))); at(3.8, () => LB.hands(s, V(-0.30, 0.62, 0.30), null, 0.1));
         at(4.2, () => { const p = handWorld(s, 'L', V(-0.30, 0.62, 0.30, SCR2), SCR); blowAt(p, 12); LB.snd.giggle(s); }); }
     } },
-    { id: 'arms', label: 'rest your arm along the rim', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
+    { id: 'arms', label: 'rest your arm along the rim', from: 'tub', anchor: 'tub', dur: 9, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
       const s = S(); look(0.45, -0.85); /* down onto your forearm and her hands; her lap stays above and left of the frame (integrator: 0.75, -0.66 framed her hip) */ sc.wob = 0.2; LB.bodyPose('tubArmL'); at(0.3, () => say(EL, eLine('arms')));
       at(0, () => { LB.place(EL, 'rimArms', { dur: 0.8 }); LB.hold(EL, 'sponge', 'R'); });
       at(1.3, () => { LB.hands(EL, null, V(0.45, 0.10, 0.30), 0.5, 1, { palmR: DOWNV }); LB.lather('armL', true); });
       if (s) at(3.6, () => LB.hands(EL, null, V(0.44, 0.10, 0.20), 0.5, 1, { palmR: DOWNV }));
       else at(3.6, () => { LB.hands(EL, null, V(0.47, 0.10, 0.40), 0.5, 1, { palmR: DOWNV }); LB.lather('handsYou', true); say(EL, eLine('armsSolo')); });
+      // finger by finger: the sponge walks along the back of your hand in small dabs, then she counts
+      if (!s) for (let k = 0; k < 4; k++) at(5.2 + k * 0.45, () => LB.hands(EL, null, V(0.44 + k * 0.012, 0.11, 0.40 + k * 0.02), 0.5, 0.25, { palmR: DOWNV, gaze: 'hands' }));
+      at(s ? 6.6 : 5.4, () => say(EL, eLine('armsFingers')));
+      offer(1.6, 6.2, 'give her hand a little squeeze', () => {
+        LB.bodyPose('tubArmL', 0.2); LB.snd.splash(0.1); LB.water.ripple(V(0.47, 0, 0.40, SCR).x, SCR.z, 0.12, 0.2);
+        LB.hands(EL, null, V(0.47, 0.12, 0.42), 0.5, 0, { palmR: DOWNV, curlR: 0.7, gaze: 'player' });
+        atS(0.3, () => { say(EL, eLine('playArms')); fond(EL, 0.6); }); atS(1.6, () => LB.hands(EL, null, V(0.44, 0.10, 0.24), 0.5, 1, { palmR: DOWNV })); sAnswer('playArms'); });
       if (s) { at(3.4, () => { LB.place(s, 'rimArms', { dur: 0.8 }); LB.hold(s, 'sponge2', 'L'); LB.bodyPose('tubArms'); }); at(3.5, () => look(-0.45, -0.85));
         at(3.8, () => say(s, sLine('arms'))); at(4.4, () => { LB.hands(s, V(-0.50, 0.10, 0.26), null, 0.6, 1, { tilt: 0.30, palmL: DOWNV }); LB.lather('armR', true); }); }
     } },
-    { id: 'back', label: 'lean forward: shoulders and back', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rimArms', sAt: 'rimArms', body: 'tubRest', run() {
+    { id: 'back', label: 'lean forward: shoulders and back', from: 'tub', anchor: 'tub', dur: 9, eAt: 'rimArms', sAt: 'rimArms', body: 'tubRest', run() {
       const s = S(); const l0 = sc.lean; LB.tween(0.8, k => { sc.lean = LB.lerp(l0, 1, k); }); look(0, -0.42); sc.wob = 0.5; LB.bodyPose('tubLean'); at(0.3, () => say(EL, eLine('back')));
       at(0, () => { LB.place(EL, 'rimBack', { dur: 0.8 }); holdIf(EL, 'sponge', 'R'); });
       at(0.9, () => { LB.hands(EL, null, V(0.20, 0.12, -0.08), 0.5, 0.7, { tilt: 0.35 }); LB.lather('shoulderL', true); });
-      if (!s) { const sp = V(0.30, 0.45, 0.25); at(3.2, () => LB.hands(EL, null, sp, 0.2)); at(3.4, () => say(EL, eLine('backSolo'))); at(3.8, () => { blowAt(sp, 8); LB.snd.giggle(EL); }); }
-      at(6.4, () => { const l1 = sc.lean; LB.tween(0.6, k => { sc.lean = LB.lerp(l1, 0, k); }); LB.bodyPose('tubRest'); });
+      if (!s) { const sp = V(0.30, 0.45, 0.25); at(4.4, () => LB.hands(EL, null, sp, 0.2)); at(4.6, () => say(EL, eLine('backSolo'))); at(5.0, () => { blowAt(sp, 8); LB.snd.giggle(EL); }); }
+      // she draws on your back with one finger and makes you guess (it is always a heart); then two pats, and you sit up
+      at(2.2, () => { LB.hold(EL, null); say(EL, eLine('backWrite')); LB.face(EL, 'smile', 1); });
+      const HEARTPTS = [[0.14, 0.14], [0.10, 0.18], [0.14, 0.12], [0.18, 0.18], [0.14, 0.14]];
+      HEARTPTS.forEach((h, k) => at(2.6 + k * 0.35, () => LB.hands(EL, null, V(h[0] + 0.04, h[1], -0.10), 0.5, 0, { tilt: 0.35, curlR: 0.8 })));
+      offer(3.4, 6.2, 'guess what she drew', () => { atS(0.2, () => { say(EL, eLine('playBack')); fond(EL, 0.5); }); sAnswer('playBack'); });
+      at(6.6, () => { if (!sc.played.back) say(EL, eLine('backNoGuess')); });
+      at(7.4, () => { for (let k = 0; k < 2; k++) at(k * 0.3, () => { LB.hands(EL, null, V(0.20, 0.17, -0.08), 0.5, 0, { tilt: 0.35, flatR: true }); at(0.15, () => LB.hands(EL, null, V(0.20, 0.10, -0.08), 0.5, 0, { tilt: 0.35, flatR: true })); LB.snd.splash(0.08); }); });
+      at(8.0, () => { if (!sc.played.back) return; say(EL, eLine('backPat')); });
+      at(8.4, () => { const l1 = sc.lean; LB.tween(0.6, k => { sc.lean = LB.lerp(l1, 0, k); }); LB.bodyPose('tubRest'); LB.hands(EL, null, null, 0); });
       if (s) { at(0, () => LB.place(s, 'rimBack')); at(0.9, () => { LB.hands(s, V(-0.24, 0.16, -0.06), null, 0.6, 0.7, { tilt: 0.35 }); LB.lather('shoulderR', true); });   // target 5 cm toward her, on the shoulder top (her arm is shorter)
         at(3.6, () => LB.hold(s, 'wand', 'R')); at(3.8, () => say(s, sLine('back'))); at(4.4, () => LB.hands(s, null, V(-0.55, 0.62, 0.30), 0.1));
         at(4.8, () => { const p = tipWorld('wand', V(-0.55, 0.62, 0.30, SCR2), SCR); blowAt(p, 14, V(0, 0.5, 1.1).sub(p).normalize()); LB.snd.chime(0.04); }); }
     } },
-    { id: 'feet', label: 'put your feet up on the rail (it tickles)', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rimBack', sAt: 'rimBack', body: 'tubRest', run() {
+    { id: 'feet', label: 'put your feet up on the rail (it tickles)', from: 'tub', anchor: 'tub', dur: 8.5, eAt: 'rimBack', sAt: 'rimBack', body: 'tubRest', run() {
       const s = S(); look(0.15, -0.40); sc.wob = 0.3; LB.bodyPose('tubFeet'); at(0.3, () => say(EL, eLine('feet')));
       at(1.4, () => { for (const p of ['footL', 'footR', 'shinL', 'shinR']) LB.lather(p, true); });
       // the brush goes to her feet target only once it is in her right hand (put-backs and the pickup queue first), so the tip is aimed
       at(0, () => { LB.place(EL, 'rim'); const d = LB.hold(EL, 'brush', 'R') || 0; at(Math.max(1.4, d + 0.1), () => LB.hands(EL, null, V(0.13, 0.04, 0.80), 0.3, 1)); });
       at(3.4, () => { LB.bodyPose('tubKick', 0.25); const k = V(-0.13, 0, 0.88); LB.splash(k.x, k.z, 1.4); blowAt(V(-0.13, 0.10, 0.85), 6); LB.snd.splash(0.4, k, true); });
       at(3.6, () => say(EL, eLine('feetKick'))); at(3.8, () => LB.bodyPose('tubFeet'));
+      // she flicks a little water back at you with her free hand: fair is fair
+      at(6.4, () => { const p = V(0.12, 0, 0.42, SCR); LB.splash(p.x, p.z, 0.7); blowAt(V(0.10, 0.30, 0.40), 5); LB.snd.splash(0.2); LB.snd.giggle(EL); say(EL, eLine('feetBack')); fond(EL, 0.3); });
+      offer(1.6, 3.2, 'wiggle your toes at her', () => { LB.bodyPose('tubKick', 0.2); atS(0.25, () => LB.bodyPose('tubFeet', 0.2)); LB.snd.splash(0.12); blowAt(V(0, 0.10, 0.86), 4);
+        atS(0.2, () => { say(EL, eLine('playFeet')); LB.face(EL, 'smile', 1); }); sAnswer('playFeet', 1.6); });
       if (!s) at(4.2, () => LB.hands(EL, null, V(-0.13, 0.04, 0.80), 0.3, 1));
       // she puts the wand back and takes the jug at the caddy first, then glides down (an arm never trails back to the caddy mid-glide)
       if (s) { at(0.2, () => { LB.hands(s, null, null, 0); const p = prop('jug'), d = p && p.holder === s ? 0 : (LB.hold(s, null), LB.hold(s, 'jug', 'L')); at(d, () => LB.place(s, 'feet', { walk: true })); });
@@ -174,7 +226,7 @@ LB.modules.scene = function (LB) {
         at(3.8, () => LB.pour(true, lip('jug'), { rate: 0.4 }));
         at(4.6, () => say(s, sLine('feet'))); at(5.4, () => { LB.pour(false, lip('jug')); LB.propTilt('jug', 0); }); }
     } },
-    { id: 'rinse', label: 'close your eyes for the rinse', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'feet', body: 'tubRest', run() {
+    { id: 'rinse', label: 'close your eyes for the rinse', from: 'tub', anchor: 'tub', dur: 7.5, eAt: 'rim', sAt: 'feet', body: 'tubRest', run() {
       const s = S(); look(0, 0.30); sc.wob = 0; LB.bodyPose('tubRest'); at(0.3, () => say(EL, eLine('rinse')));
       at(2.1, () => fade(0.55, 1.0)); at(4.4, () => look(0, -0.15));
       at(0, () => LB.hold(EL, 'ewer', 'R'));
@@ -183,6 +235,11 @@ LB.modules.scene = function (LB) {
       at(2.2, () => { LB.lather('all', false); LB.lather('suds:elenwe', false); if (S()) LB.lather('suds:' + S(), false); foamTo(0.35, 1.5); for (let i = 0; i < 3; i++) at(i * 0.4, () => LB.snd.splash(0.25)); });
       at(4.0, () => { LB.pour(false, lip('ewer')); LB.propTilt('ewer', 0); });
       at(5.6, () => LB.hold(EL, null));
+      // a very small splash war: you flick water at her, she gasps, laughs and flicks some back
+      offer(4.6, 6.0, 'splash her, gently', () => { const e = V(0.62, 0, 0.12, SCR); LB.splash(e.x, e.z, 0.8); LB.snd.splash(0.25); surprise(EL);
+        atS(0.3, () => say(EL, eLine('playRinse')));
+        atS(1.1, () => { LB.hands(EL, null, V(0.32, 0.02, 0.30), 0.4, 0, { palmR: UPV }); const p = V(0.10, 0, 0.36, SCR2); LB.splash(p.x, p.z, 1.0); blowAt(V(0.10, 0.25, 0.36), 8); LB.snd.splash(0.3); fade(0.12, 0.2); LB.snd.giggle(EL); fond(EL, 0.35); });
+        atS(1.8, () => LB.hands(EL, null, null, 0)); sAnswer('playRinse', 2.6); });
       if (s) { at(0, () => { LB.hands(s, null, null, 0); LB.place(s, 'rim', { walk: true }); holdIf(s, 'jug', 'L'); }); at(2.6, () => { LB.hands(s, V(-0.24, 0.44, 0.06), null, 0.2, 0, { tilt: 0.3 }); LB.propTilt('jug', 1.2); });   // 6 cm toward her: in reach
         at(3.0, () => LB.pour(true, lip('jug'))); at(3.6, () => say(s, sLine('rinse'))); at(4.6, () => { LB.pour(false, lip('jug')); LB.propTilt('jug', 0); });
         at(5.0, () => { const p = V(-0.35, 0.70, 0.45); LB.hold(s, null); LB.hands(s, p, null); LB.water.popNear(p, 0.3); }); at(6.2, () => LB.hands(s, null, null, 0)); }
@@ -284,7 +341,7 @@ LB.modules.scene = function (LB) {
     standUp();
   }
   function runStep(i) {
-    sc.step = i; sc.busy = true; const st = STEPS[i];
+    sc.step = i; sc.busy = true; const st = STEPS[i]; play = null; sc.played[st.id] = false;
     const delay = ensure(i);
     callHelpers('onStep', i, st);
     LB.wait(delay, () => { let d = st.dur; try { const r = st.run(st); if (typeof r === 'number') d = r; } catch (e) { console.error('[LB] step ' + st.id + ' failed', e); } LB.wait(d, () => { sc.busy = false; }); });
@@ -320,6 +377,7 @@ LB.modules.scene = function (LB) {
     at(4.6, () => E.note('You sink onto the warm ledge. The lion is pouring, but whoever lit the lanterns has stepped out.', 'the figures did not load'));
   }
   function standUp() {
+    play = null;
     if (!sc.on) return; sc.busy = true;
     const after = sc.pipe; sc.lean = 0; sc.wob = 0; LB.youHold(null);
     const finish = () => { sc.on = false; sc.busy = false; sc.lock = false; sc.quiet = false; sc.pipeActive = false; col('settee').on = true; col('rail').on = true; callHelpers('onStand'); };
@@ -384,8 +442,9 @@ LB.modules.scene = function (LB) {
   // Looking up (more than 0.3 above the step's pitch) during tub steps turns it into 'stand up'.
   const prompt = hitBox(1.4, 0.6, 0.05, 0, 0, 0); const PROMPT_AT = new T.Vector3(0, -0.15, -0.9);
   const lookingUp = () => sc.on && !sc.quiet && !sc.pipe && sc.step < 6 && sc.anchor === 'tub' && P.pitch - sc.pitch > 0.3;
-  LB.use1(prompt, () => lookingUp() ? 'stand up' : sc.quiet ? 'stand up' : sc.step < STEPS.length - 1 ? STEPS[sc.step + 1].label : !sc.pipe ? 'ask for your pipe' : 'stand up, clean and warm',
-    () => lookingUp() ? standUp() : next(), { enabled: () => sc.on && !sc.busy && !sc.pipeActive, range: 3 });
+  // while a step plays, the same prompt offers that step's playful extra (if any); otherwise it is the next step
+  LB.use1(prompt, () => play && sc.busy ? play.label : lookingUp() ? 'stand up' : sc.quiet ? 'stand up' : sc.step < STEPS.length - 1 ? STEPS[sc.step + 1].label : !sc.pipe ? 'ask for your pipe' : 'stand up, clean and warm',
+    () => play && sc.busy ? usePlay() : lookingUp() ? standUp() : next(), { enabled: () => sc.on && !sc.pipeActive && (!sc.busy || !!play), range: 3 });
   const wired = new Set();
   const wireOnce = (key, fn) => { if (wired.has(key)) return; const ok = fn(); if (ok) wired.add(key); };
   const aimUV = () => { const c = E.camera, d = new T.Vector3(0, 0, -1).applyQuaternion(c.quaternion), gx = LB.mirror.glass ? LB.mirror.glass.position.x : 0.05;
@@ -426,7 +485,7 @@ LB.modules.scene = function (LB) {
     list.push = function () { for (const h of arguments) take(h); return 0; };
   });
 
-  window.__bathhouse = { sc, FOLK, next, sit, standUp, basin, STEPS, slots: LB.slots, spots: LB.spots, addHelper, addAttendant, ensure, say, look,
+  window.__bathhouse = { sc, FOLK, next, sit, standUp, basin, play: usePlay, get playLabel() { return play && sc.busy ? play.label : null; }, STEPS, slots: LB.slots, spots: LB.spots, addHelper, addAttendant, ensure, say, look,
     get bubbles() { return LB.water.bubbles; }, get foam() { return LB.water.foam; }, get vs() { return LB.vs || null; }, LB };
 
   // ------------------------------------------------------------ per frame: hold the player in the seat, clamp the look, lean and sway, the wipe
@@ -452,7 +511,7 @@ LB.modules.scene = function (LB) {
       if (fadeEl) fadeEl.style.opacity = '';
       const R = window.PipeRitual && window.PipeRitual.hosted; if (R && R.E === E && R.r) try { R.r.dispose(); } catch (e) {}
       if (window.BathHelpers) try { delete window.BathHelpers.push; } catch (e) {}
-      callHelpers('dispose'); helpers.length = 0; face.on = wipe.on = false; if (lookTw) lookTw.cancel();
+      callHelpers('dispose'); helpers.length = 0; play = null; face.on = wipe.on = false; if (lookTw) lookTw.cancel();
     },
   };
 };

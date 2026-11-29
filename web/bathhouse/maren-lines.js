@@ -14,6 +14,11 @@
     towel: ['Warm towel, straight off the stove. The best part of my job.', 'Wrap up. I\'ll not have you catching a chill on my watch.'],
     mirror: ['Wipe the glass, if you like. The mirror\'s never told a lie in this room, just a fogged one.'],
     tea: ['Tea. Sit. That\'s not a request.', 'Ginger and honey. It\'s what Mother Hesketh sends up when the weather turns.'],
+    playHair: ['[low laugh] Bubbles at the staff. Twenty years, and you\'re the first to dare.'],
+    playArms: ['There. A good grip. You\'ll do.'],
+    playBack: ['It was a heart. She always draws a heart. [low laugh] Don\'t tell her I told you.'],
+    playFeet: ['Ticklish after all. I knew it.'],
+    playRinse: ['[low laugh] Not the towels. Splash her all you like, but not the towels.'],
     early: ['Not done yet? Good. A proper bath shouldn\'t be hurried.'],
     chat: ['The rain\'s been at the roof since noon. I like the sound in here.', 'The castle\'s quieter than it used to be. I don\'t mind. It means the water stays hot.'],
     finish: ['There. Off you go. Sleep well, and mind the stairs.', 'The tub will be here tomorrow. So will I.']
