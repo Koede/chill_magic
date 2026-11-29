@@ -195,7 +195,9 @@ LB.modules.body = function (LB) {
     held.name = name && LB.prop[name] ? name : null;
     if (held.name) { const pr = LB.prop[held.name]; if (rel.pr === pr) rel.pr = null; pr.holder = 'you'; pr.hand = side || 'both'; }
   };
-  LB.towel = (on, which) => { if ((which || 'wrap') === 'wrap') towelW.visible = !!on; else drape.visible = !!on; };
+  // Your own body (arms, legs, towel) is only drawn when you sit in the tub, hold the tea, or stand at the sinks and mirror (writing and wiping there); walking about or sitting on the settee, looking down shows nothing of you.
+  const towelOn = { wrap: false, drape: false }, bodyShown = () => { const n = pose.name || '', sinks = P.x < 1.4 && P.z > 2.2 && P.z < 4.8; return /^tub/.test(n) || n === 'setteeCup' || n === 'setteeReach' || sinks; };
+  LB.towel = (on, which) => { if ((which || 'wrap') === 'wrap') towelOn.wrap = !!on; else towelOn.drape = !!on; };
 
   // ------------------------------------------------------------------ per frame
   const sh = [new V3(), new V3()], el = [new V3(), new V3()], wr = [new V3(), new V3()], pa = [new V3(), new V3()], kn = [new V3(), new V3()], an = [new V3(), new V3()], to = [new V3(), new V3()];
@@ -284,6 +286,7 @@ LB.modules.body = function (LB) {
       }
       limbs.count = nSeg; balls.count = nSph; limbs.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true;
       coreGeo.attributes.position.needsUpdate = true; coreGeo.attributes.normal.needsUpdate = true;
+      const shown = bodyShown() && !pose.hidden; inner.visible = shown; towelW.visible = towelOn.wrap && shown; drape.visible = towelOn.drape && shown;
       const tw = towelW.visible;
       // on the settee the towel wraps the torso from the seat to under the arms (local 0.04 to 0.56), the linen lap drape stays over the
       // thighs, and the rose drape sits on the shoulders: the camera (eye 1.24 = seat 0.44 + 0.80) is always above the cloth, never in it
