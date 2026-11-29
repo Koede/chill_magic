@@ -1154,7 +1154,7 @@ const NSECRETS = Object.keys(SECRETS).length;
 let noteTimer = 0;
 // go to another page, but only if it is really there (a missing page would leave you on a browser error)
 function leaveTo(url, stuck, onStuck) {
-  const go = () => { location.href = url; };
+  const go = () => { if (window.Wrenhaven && Wrenhaven.go(url)) return; location.href = url; };
   const back = () => { $('fade').classList.remove('on'); S.busy = false; S.leaving = false; showNote(stuck, 4200); if (onStuck) onStuck(); };
   if (!/^https?:$/.test(location.protocol)) { go(); return; }
   fetch(url.split('?')[0], { method: 'GET', cache: 'no-store' }).then(r => r.ok ? go() : back()).catch(back);
