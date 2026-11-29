@@ -30,3 +30,11 @@
   border: 2px solid #f3ead677; background: #0b0d1299; color: #f3ead6; font: italic 20px Georgia, serif; touch-action: none; }
 #touch .use:active { background: #e7b866cc; color: #1a1408; }
 #touch.idle .stick, #touch.idle .lookzone { pointer-events: none; }
+#loading { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; background: #0b0d12; color: #f3ead6; font-family: Georgia, serif; opacity: 1; transition: opacity .5s ease; }
+#loading[hidden] { display: none; }
+#loading.out { opacity: 0; pointer-events: none; }
+#loading .inner { width: min(360px, calc(100vw - 48px)); text-align: center; }
+#loading h1 { font-weight: normal; font-size: 34px; letter-spacing: .04em; margin: 0 0 6px; }
+#loading p { margin: 6px 0; opacity: .7; font-style: italic; min-height: 1.3em; }
+#loading .bar { height: 4px; border-radius: 2px; background: #f3ead622; overflow: hidden; margin: 16px 0; }
+#loading .bar i { display: block; height: 100%; width: 0; background: #e7b866; transition: width .25s ease; }
