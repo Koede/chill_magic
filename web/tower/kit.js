@@ -181,9 +181,9 @@ function start(cfg) {
   injectUI(cfg);
   const canvas = $('view');
   let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('shot') }); }
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('shot') || Q.has('backdrop') }); }      // backdrop: another page reads this canvas as the view through its windows
   catch (e) { $('err').hidden = false; $('err').textContent = 'This browser could not start WebGL, which the tower needs.'; return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Q.has('backdrop') ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
