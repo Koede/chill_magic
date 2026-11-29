@@ -28,6 +28,7 @@ Design bible section 8 says only a handful of people still live at Wrenhaven. So
 | brandt | Hollis Brandt | student | Potion Lab |
 | ross | Dagny Ross | student | Anywhere she shouldn't be |
 | park | Rowan Park | student | Library, window seats |
+| maren | Maren Ashby | staff | The Lantern Bath, linen press |
 | crane | Ottilie Crane | student | Baths and the gallery corridor |
 | penhallow | Jory Penhallow | visitor | The cove and the crab pots |
 | quist | Amara Quist | visitor | Bindery, autumn only |
