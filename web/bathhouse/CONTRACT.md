@@ -497,7 +497,7 @@ Discoveries (stable groups, correction 10):
 | basin | 0.95, 2.85 | π/2 | 0 | 1.62 | 1.62 |
 | towel | 1.55, 3.30 | π/2 | 0 | 1.62 | 1.62 |
 | mirror | 0.95, 3.50 | π/2 | 0 | 1.62 | 1.62 |
-| settee | 3.20, 5.95 | π | 0 | 1.00 | 1.00 |
+| settee | 3.20, 5.95 | π | 0 | 1.24 **[integration]** | 1.24 (seat 0.44 + 0.80; at 1.00 the eye sat inside the towel wrap) |
 | stand (after the pipe) | 2.35, 5.70 | π/2 | 0 | 1.62 | 1.62 |
 | out (early exit or climb-out) | 1.55, 3.30 | π/2 | 0 | 1.62 | 1.62 |
 
@@ -533,8 +533,8 @@ LB.spots.second (Wynn, or any later second attendant):
 | basin | 1.35 | 0 | 3.40 | 0.63 | stand (hover) |
 | rim | 2.48 | 0.04 | 1.62 | −(π−0.25) | rimsit |
 | rimArms | 2.48 | 0.04 | 1.62 | π | rimsit |
-| rimBack | 2.48 | 0.04 | 1.46 | −(π−0.35) | rimsit |
-| feet | 2.95 | −0.12 (the water surface) | 2.88 | 0 (faces north, at your feet) | hoverkneel |
+| rimBack | 2.56 **[integration]** | 0.04 | 1.46 | −(π−0.35) | rimsit (moved 8 cm in so her left arm reaches the shoulder without stretch) |
+| feet | 3.05 **[integration]** | −0.12 (the water surface) | 2.70 **[integration]** | 0 (faces north, at your feet) | hoverkneel |
 | towel | 1.45 | 0 | 2.80 | −2.94 | stand (hover) |
 | mirror | 1.20 | 0 | 2.85 | π/2+0.25 | stand (hover) |
 | pouf | 2.45 | 0.42 | 6.50 | −(π/2+0.35) | sitpouf |
@@ -756,8 +756,8 @@ Props owned by FIGURES (LB.prop). Every park point is on a caddy socket, the tow
 | wand | brass torus r 0.035 on a 0.18 stick, standing in a brass cup | (2.16, 0.18, 1.76) | | tipLen 0.20 |
 | towel | sage, PlaneGeometry 1.1 × 0.9 with 10 × 8 segments, curly_teddy_natural | draped over the horse top bar at (1.30, 1.05, 1.80) | 'both' master, top-edge vertices follow the palms, sine sag below | |
 | towel2 | rose, 0.8 × 0.6 | draped at (1.30, 1.05, 2.05) | 'both' | |
-| teapot | assets/props/teapot.glb | side table (4.36, 0.55, 6.04) | | lip |
-| cup | assets/props/teacup_saucer.glb | side table (4.44, 0.55, 6.20) | | |
+| teapot | assets/props/teapot.glb | side table (4.28, 0.55, 6.12) [integration] | | lip |
+| cup | assets/props/teacup_saucer.glb | side table (4.38, 0.55, 6.27) [integration: the near edge, toward her pouf] | | |
 
 Every prop stays opaque, including in Wynn's hands.
 
@@ -1224,7 +1224,7 @@ fogs at the edges first. [brightens] Some things keep."
 
 Duration 9.5 s, from mirror, anchor settee.
 - Camera: look(0.10, −0.45) from t3.6, at your hands and the cup, with the window ahead.
-- You: t0: walk LB.paths.toSettee (2.4 s) with the settee collider off; onto the seat (1.0 s); the eye 1.62 → 1.00; bodyPose 'settee'
+- You: t0: walk LB.paths.toSettee (2.4 s) with the settee collider off; onto the seat (1.0 s); the eye 1.62 → 1.24 [integration]; bodyPose 'settee'
   with the towel wrap. t8.0: bodyPose 'setteeReach'. t8.6: LB.youHold('cup', 'both'); bodyPose 'setteeCup'; LB.snd.file('tea/cup_clink_',
   { variants:2, volume:0.5 }); cup steam on.
 - E: t0: LB.place(E, 'pouf', { walk: LB.paths.elenweMirrorToPouf }) (about 5 s). t5.2: hold(E, 'teapot', 'R'). t5.9: hands(E, null,

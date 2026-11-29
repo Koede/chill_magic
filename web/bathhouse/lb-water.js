@@ -42,9 +42,9 @@ LB.modules.water = function (LB) {
     g.putImageData(im, 0, 0);
   }, { repeat: [4, 3.5] });
   nTex.encoding = T.LinearEncoding;
-  const COL_CLEAR = new T.Color(0x63a6a0), COL_MILK = new T.Color(0x8fb8b2);
-  const mat = new T.MeshStandardMaterial({ color: 0x63a6a0, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.8, depthWrite: false,
-    envMapIntensity: 1.6, normalMap: nTex, normalScale: new T.Vector2(0.45, 0.45) });
+  const COL_CLEAR = new T.Color(0x22625e), COL_MILK = new T.Color(0x3f7c76);   // integrator: deeper and clearer, so the mosaic and steps read through it
+  const mat = new T.MeshStandardMaterial({ color: 0x22625e, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.58, depthWrite: false,
+    envMapIntensity: 1.0, normalMap: nTex, normalScale: new T.Vector2(0.45, 0.45) });
   const surf = new T.Mesh(new T.ShapeGeometry(sh, 8).rotateX(-PI / 2), mat); surf.position.y = Y; surf.renderOrder = 3; surf.name = 'lb-water-surface';
   G.add(surf); LB.probeHide.push(surf);
 
@@ -144,7 +144,8 @@ LB.modules.water = function (LB) {
     if (p.segs) { p.a = p.segs.map(() => new T.Vector3()); p.b = p.segs.map(() => new T.Vector3()); p.ok = p.segs.map(() => false);
       p.bones = p.suds ? p.segs.map(s => ['J_Bip_' + s[0], 'J_Bip_' + s[1]]) : null; } }
   const foamM = new T.MeshStandardMaterial({ color: 0xf4f1ec, roughness: 0.55, metalness: 0, emissive: 0x6a6f74, emissiveIntensity: 0.3 });
-  const foam = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), foamM, FN);
+  const foamGeo = new T.IcosahedronGeometry(1, 1); { const fp = foamGeo.attributes.position, fn = foamGeo.attributes.normal; for (let i = 0; i < fp.count; i++) { vA.set(fp.getX(i), fp.getY(i), fp.getZ(i)).normalize(); fn.setXYZ(i, vA.x, vA.y, vA.z); } }   // smooth normals: round blobs, not facets
+  const foam = new T.InstancedMesh(foamGeo, foamM, FN);
   foam.instanceMatrix.setUsage(T.DynamicDrawUsage); foam.frustumCulled = false; foam.castShadow = false; foam.receiveShadow = false; foam.name = 'lb-foam'; G.add(foam); LB.probeHide.push(foam);
   const fx = new Float32Array(FN), fz = new Float32Array(FN), fhx = new Float32Array(FN), fhz = new Float32Array(FN), fSz = new Float32Array(FN), fS = new Float32Array(FN),
     fPop = new Float32Array(FN), fPh = new Float32Array(FN), fRank = new Float32Array(FN), fLife = new Float32Array(FN), fWait = new Float32Array(FN), fAlive = new Uint8Array(FN),

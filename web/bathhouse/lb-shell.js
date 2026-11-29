@@ -21,7 +21,7 @@ LB.modules.shell = function (LB) {
     basin: { x: 0.95, z: 2.85, yaw: PI / 2, ground: 0, eye: 1.62 },
     towel: { x: 1.55, z: 3.30, yaw: PI / 2, ground: 0, eye: 1.62 },
     mirror: { x: 0.95, z: 3.50, yaw: PI / 2, ground: 0, eye: 1.62 },
-    settee: { x: 3.20, z: 5.95, yaw: PI, ground: 0, eye: 1.00 },
+    settee: { x: 3.20, z: 5.95, yaw: PI, ground: 0, eye: 1.24 },        // seat top 0.44 + 0.80 (the body's head); was 1.00, inside the chest
     stand: { x: 2.35, z: 5.70, yaw: PI / 2, ground: 0, eye: 1.62 },
     out: { x: 1.55, z: 3.30, yaw: PI / 2, ground: 0, eye: 1.62 },
   };
@@ -30,8 +30,8 @@ LB.modules.shell = function (LB) {
     elenwe: { idle: sp(4.90, 0, 1.40, 1.42, 'stand'), rim: sp(3.92, 0.04, 1.62, PI - 0.25, 'rimsit'), rimArms: sp(3.92, 0.04, 1.62, PI, 'rimsit'),
       rimBack: sp(3.92, 0.04, 1.46, PI - 0.35, 'rimsit'), rimStand: sp(3.95, 0.04, 1.40, PI, 'stand'), towel: sp(1.05, 0, 3.40, -PI / 2, 'stand'),
       mirror: sp(1.20, 0, 4.15, PI / 2 - 0.25, 'stand'), pouf: sp(3.95, 0.42, 6.50, PI / 2 + 0.35, 'sitpouf') },
-    second: { idle: sp(1.15, 0, 3.95, PI / 2, 'stand'), basin: sp(1.35, 0, 3.40, 0.63, 'stand'), rim: sp(2.48, 0.04, 1.62, -(PI - 0.25), 'rimsit'),
-      rimArms: sp(2.48, 0.04, 1.62, PI, 'rimsit'), rimBack: sp(2.48, 0.04, 1.46, -(PI - 0.35), 'rimsit'), feet: sp(2.95, -0.12, 2.88, 0, 'hoverkneel'),
+    second: { idle: sp(1.15, 0, 3.95, PI / 2, 'stand'), basin: sp(0.74, 0, 3.24, 0.93, 'stand'), rim: sp(2.48, 0.04, 1.62, -(PI - 0.25), 'rimsit'),
+      rimArms: sp(2.48, 0.04, 1.62, PI, 'rimsit'), rimBack: sp(2.56, 0.04, 1.46, -(PI - 0.35), 'rimsit'), feet: sp(3.05, -0.12, 2.70, 0, 'hoverkneel'),   // integrator: rimBack hip 8 cm toward the bay, feet 18 cm nearer your toes (reach protocol 3.6, step 4)
       towel: sp(1.45, 0, 2.80, -2.94, 'stand'), mirror: sp(1.20, 0, 2.85, PI / 2 + 0.25, 'stand'), pouf: sp(2.45, 0.42, 6.50, -(PI / 2 + 0.35), 'sitpouf') },
   };
   const sl = (x, y, z, yaw) => ({ x, y, z, yaw });
@@ -44,7 +44,7 @@ LB.modules.shell = function (LB) {
     toSettee: [[1.30, 4.95], [2.45, 5.95]],
     elenweIdleToRim: [[4.60, 1.05], [3.95, 1.05], [3.95, 1.40]],
     // index 0 is the stand-up point on the pier; index 5 (1.62, 1.90) is where she picks the towel off the horse
-    elenweRimToTowel: [[3.95, 1.40], [3.95, 1.10], [3.20, 1.14], [2.40, 1.15], [1.85, 1.15], [1.62, 1.90], [1.62, 2.55], [1.05, 3.40]],
+    elenweRimToTowel: [[3.95, 1.40], [3.95, 1.10], [3.20, 1.14], [2.40, 1.15], [1.85, 1.15], [1.52, 1.90], [1.62, 2.55], [1.05, 3.40]],
     elenweTowelToMirror: [[1.20, 4.15]],
     elenweMirrorToPouf: [[1.40, 5.10], [3.95, 5.10], [3.95, 6.10]],
     elenwePoufToIdle: [[3.95, 5.10], [4.90, 5.10], [4.90, 1.40]],

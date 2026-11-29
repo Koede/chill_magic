@@ -56,7 +56,7 @@ LB.modules.furnish = function (LB) {
     E.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(neckPts(z)), 24, 0.011, 8), brass, 0, 0, 0, G);
     E.mesh(new T.CylinderGeometry(0.018, 0.022, 0.03, 10), brightBrass, 0.26, 1.095, z, G);                     // aerator
     cyl(0.026, 0.03, 0.05, brass, 0.10, 0.935, z, G);                                                           // tap base
-    const valves = [-0.10, 0.10].map(dz => { const v = new T.Group(); v.position.set(0.10, 1.00, z + dz); G.add(v);
+    const valves = [-0.10, 0.10].map(dz => { const v = new T.Group(); v.position.set(0.10, 1.00, z + dz); v.userData.dyn = true; G.add(v);
       cyl(0.008, 0.008, 0.07, brass, 0, -0.035, 0, v, 8); cyl(0.014, 0.018, 0.024, brightBrass, 0, 0.0, 0, v, 10);
       const bar = E.box(0.085, 0.012, 0.012, brightBrass, 0, 0.022, 0, v); for (const sx of [-1, 1]) E.mesh(new T.SphereGeometry(0.011, 8, 6), brightBrass, sx * 0.043, 0.022, 0, v);
       return v; });
@@ -71,15 +71,20 @@ LB.modules.furnish = function (LB) {
   const GL = { x: 0.040, z0: 4.58, z1: 2.42, y0: 1.15, y1: 2.81 };
   const CW = 512, CH = 384, NPX = CW * CH;
   const glassM = new T.MeshStandardMaterial({ color: 0xdfe6e8, metalness: 1, roughness: 0.07, envMapIntensity: 1.0 });
-  const glass = new T.Mesh(new T.PlaneGeometry(1, 1), glassM); glass.rotation.y = PI / 2; G.add(glass); LB.probeHide.push(glass);
+  const glass = new T.Mesh(new T.PlaneGeometry(1, 1), glassM); glass.rotation.y = PI / 2; glass.userData.dyn = true; G.add(glass); LB.probeHide.push(glass);
   // blur layer: painted soft colour blobs (no figure, no face), invisible until reveal(k)
   const blurTex = E.canvasTex(CW, CH, (g, w, h) => {
     const blob = (u, v0, v1, rx, col, a) => { g.save(); try { g.filter = 'blur(18px)'; } catch (e) {} g.globalAlpha = a; g.fillStyle = col; g.beginPath();
       g.ellipse(u * w, (1 - (v0 + v1) / 2) * h, rx * w, (v1 - v0) / 2 * h, 0, 0, 7); g.fill(); g.restore(); };
-    g.fillStyle = '#2b2018'; g.fillRect(0, 0, w, h);
-    blob(0.50, 0.30, 0.70, 0.10, '#8fb095', 0.9);           // sage towel
-    blob(0.30, 0.25, 0.85, 0.06, '#d9c9a6', 0.8);           // pale hair
-    blob(0.30, 0.25, 0.55, 0.05, '#8fb095', 0.8);           // and sage
+    // the lamplit room behind you, softly: cream vault and plaster above, the stone wainscot as a soft band, the floor darker below
+    // (a flat dark fill read as smudges through the wipe). Integrator.
+    { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#e2d2b6'); gr.addColorStop(0.5, '#cdb594'); gr.addColorStop(0.62, '#a48a6c'); gr.addColorStop(1, '#8c765e');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h); g.save(); try { g.filter = 'blur(10px)'; } catch (e) {} g.globalAlpha = 0.45; g.fillStyle = '#8a7056'; g.fillRect(0, (1 - 0.47) * h, w, 0.08 * h); g.restore(); }
+    // heights as a mirror shows them from the wipe spot (you and Elenwë stand below the glass's middle): integrator
+    blob(0.50, 0.00, 0.26, 0.11, '#8fb095', 0.9);           // sage towel
+    blob(0.50, 0.22, 0.36, 0.05, '#e0bfa4', 0.4);          // a soft, faceless warm blur above it
+    blob(0.30, 0.02, 0.34, 0.06, '#d9c9a6', 0.8);           // pale hair
+    blob(0.30, 0.00, 0.20, 0.05, '#8fb095', 0.8);           // and sage
     blob(0.12, 0.75, 0.90, 0.05, '#ffb766', 0.9); blob(0.88, 0.75, 0.90, 0.05, '#ffb766', 0.9); blob(0.69, 0.80, 0.92, 0.04, '#ffcf8a', 0.9);
   });
   const blurM = new T.MeshBasicMaterial({ map: blurTex, transparent: true, opacity: 0, depthWrite: false, fog: false });
@@ -193,7 +198,7 @@ LB.modules.furnish = function (LB) {
   col.stove = LB.collideBox(5.70, 2.60, 6.40, 3.40);
 
   // ---------------------------------------------------------------- discoveries and small dressing live under LB.decor (ViewStream root)
-  LB.duck = { obj: new T.Group() }; LB.duck.obj.position.set(4.59, 0.59, 4.69); G.add(LB.duck.obj);   // not under the ViewStream root: it gets floated
+  LB.duck = { obj: new T.Group() }; LB.duck.obj.position.set(4.59, 0.59, 4.69); LB.duck.obj.userData.dyn = true; G.add(LB.duck.obj);   // not under the ViewStream root: it gets floated
   fit('rubber_duck_toy', { dir: '../web/assets/bulk-decor/leisure/', max: 0.08, fallback: () => { const g = new T.Group(); E.mesh(new T.SphereGeometry(0.035, 12, 10), E.flat(0xf2c230, { rough: 0.4 }), 0, 0.035, 0, g); return g; } }, o => LB.duck.obj.add(o));
   LB.shell = { obj: mk(1.81, 0.59, 4.69) };
   fit('lambis_shell', { dir: 'props/polyhaven/', max: 0.13, fallback: () => { const g = new T.Group(); E.mesh(new T.ConeGeometry(0.04, 0.12, 10), E.flat(0xe8cdb8, { rough: 0.5 }), 0, 0.04, 0, g).rotation.z = PI / 2; return g; } }, o => LB.shell.obj.add(o));
@@ -226,9 +231,17 @@ LB.modules.furnish = function (LB) {
   const flameCore = new T.SpriteMaterial({ map: E.radialTex, color: 0xfff0c8, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9, fog: false }); LB.own(flameCore);
   const CH_H = 0.13, candleFlames = [];
   const placeCandles = (geo, mat) => { const im = new T.InstancedMesh(geo, mat, candleSpots.length); const m = new T.Matrix4();
-    candleSpots.forEach((p, i) => { m.makeTranslation(p[0], p[1], p[2]); im.setMatrixAt(i, m);
-      for (const [mt, sz] of [[flameM, 0.10], [flameCore, 0.04]]) { const s = new T.Sprite(mt); s.scale.set(sz, sz * 1.4, 1); s.position.set(p[0], p[1] + CH_H + 0.012, p[2]); s.renderOrder = 4; D.add(s); if (sz > 0.05) candleFlames.push(s); } });
+    candleSpots.forEach((p, i) => { m.makeTranslation(p[0], p[1], p[2]); im.setMatrixAt(i, m); });
     im.instanceMatrix.needsUpdate = true; im.castShadow = false; D.add(im); };
+  // the flames: two Points clouds (glow and core) instead of 22 sprites, so all eleven candles cost two draw calls. Flicker is per-candle
+  // brightness through the colour attribute (additive). Point size = world size / tan(fov / 2), so they keep their 0.10 / 0.04 m size.
+  for (const [mt, sz] of [[flameM, 0.10], [flameCore, 0.045]]) {
+    const n = candleSpots.length, pos = new Float32Array(n * 3), colA = new Float32Array(n * 3);
+    candleSpots.forEach((p, i) => { pos.set([p[0], p[1] + CH_H + 0.014, p[2]], i * 3); colA.set([1, 1, 1], i * 3); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); const ca = new T.BufferAttribute(colA, 3); ca.setUsage(T.DynamicDrawUsage); g.setAttribute('color', ca);
+    const pmat = new T.PointsMaterial({ map: mt.map, color: mt.color, size: sz / Math.tan((E.camera.fov || 70) * PI / 360), sizeAttenuation: true, vertexColors: true,
+      blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: mt.opacity, fog: false }); LB.own(pmat);
+    const pts = new T.Points(g, pmat); pts.renderOrder = 4; pts.frustumCulled = false; pts.userData.noStream = true; D.add(pts); if (sz > 0.05) candleFlames.push(ca); }
   E.model('candle_pillar', obj => { try { let mesh = null; obj.updateMatrixWorld(true); obj.traverse(c => { if (c.isMesh && !mesh) mesh = c; });
       const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox, k = CH_H / (bb.max.y - bb.min.y);
       geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); geo.scale(k, k, k); placeCandles(geo, mesh.material);
@@ -261,6 +274,8 @@ LB.modules.furnish = function (LB) {
     chain(x, 2.38, 3.60, 1.25); }
   for (const x of [2.85, 3.55]) { const pg = mk(x, 0.70, 4.75, G);
     fit('brass_diya_lantern', { dir: 'lighting/', h: 0.22, noshadow: true, fallback: () => { const g = new T.Group(); cyl(0.07, 0.09, 0.14, brass, 0, 0.07, 0, g, 8); E.mesh(new T.SphereGeometry(0.04, 8, 6), E.flat(0xffe2a0, { emissive: 0xffa050 }), 0, 0.10, 0, g); return g; } }, o => pg.add(o)); }
+  // the procedural furniture is static: one mesh per material (draw calls and shadow-map draws; CONTRACT 10). Integrator.
+  if (LB.batch) LB.batch(G);
   LB.vs = null;
   const vs = window.ViewStream ? window.ViewStream.attach(T, { camera: E.camera, root: D }) : null; LB.vs = vs;
 
@@ -288,8 +303,12 @@ LB.modules.furnish = function (LB) {
       if (anyClear) { refogT += dt; if (refogT >= 0.5) { refogT = 0; const dec = 0.02 * (0.5 + steam); let live = false; for (let i = 0; i < NPX; i++) { const c = clearA[i], r = resting[i]; if (c > r) { const n = c - dec; clearA[i] = n > r ? n : r; live = true; } } dirty = true; if (!live) anyClear = false; } }
       if (dirty && (ticks++ & 1) === 0) redraw();
       if (vs) { if (!vsStarted && E.loading() === 0) vsStarted = true; if (vsStarted) vs.tick(dt); }
-      for (let i = 0; i < candleFlames.length; i++) { const f = candleFlames[i], s = 1 + Math.sin(clock * 9 + i * 2.1) * 0.08 + Math.sin(clock * 23 + i) * 0.04; f.scale.y = 0.14 * s; }
-      if (!probeAsked && E.loading() === 0) { probeAsked = true; Promise.resolve(LB.figuresReady).catch(() => {}).then(() => { scheduleProbe(1.0); }); }
+      for (let j = 0; j < candleFlames.length; j++) { const ca = candleFlames[j]; for (let i = 0; i < ca.count; i++) { const s = 0.88 + Math.sin(clock * 9 + i * 2.1) * 0.08 + Math.sin(clock * 23 + i) * 0.04; ca.setXYZ(i, s, s * 0.97, s * 0.92); } ca.needsUpdate = true; }
+      if (!probeAsked && E.loading() === 0) { probeAsked = true; // small things stop casting (each caster is drawn again into all six faces of the chandelier's cube shadow): integrator
+        for (const r of [G, D]) r.traverse(o => { if (!o.isMesh || !o.castShadow || !o.geometry) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+          const ws = o.getWorldScale(new T.Vector3()); if (o.geometry.boundingSphere.radius * Math.max(ws.x, ws.y, ws.z) < 0.15) o.castShadow = false; });
+        if (LB.batch) { LB.batch(G, { byName: true }); for (const z of D.children.slice()) LB.batch(z, { byName: true }); }   // the loaded models too; decor per ViewStream zone (integrator)
+        Promise.resolve(LB.figuresReady).catch(() => {}).then(() => { scheduleProbe(1.0); }); }
       if (probeAt >= 0 && clock >= probeAt) { probeAt = -1; runProbe(); }
     },
     onMood(name, mood) { E.glassSteam(name === 'lanterns' ? 0.5 : 0.2); steam = mood && mood.steam !== undefined ? mood.steam : 1; LB.mirror.fog(mood && mood.mirrorFog !== undefined ? mood.mirrorFog : 0.85); if (probeDone || probeAsked) scheduleProbe(2.5); },

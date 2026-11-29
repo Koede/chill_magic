@@ -200,9 +200,9 @@ float suitD(vec3 p, float arm) {
     const ring = new T.Mesh(geo(new T.TorusGeometry(0.035, 0.0045, 6, 20)), brassM); ring.position.y = 0.2; obj.add(ring); } });
   { const cup = new T.Mesh(geo(new T.CylinderGeometry(0.028, 0.022, 0.06, 14, 1, true)), brassM); cup.position.set(2.16, 0.21, 1.76); G.add(cup);       // the wand's brass cup
     const bt = new T.Mesh(geo(new T.CircleGeometry(0.022, 14)), brassM); bt.rotation.x = -PI / 2; bt.position.set(2.16, 0.181, 1.76); G.add(bt); }
-  addProp('teapot', { kind: 'vessel', park: { x: 4.36, y: 0.55, z: 6.04, yaw: PI }, lip: [0.25, 0.04, 0], curl: 0.85, curls: [0.85, 0.95, 0.6] });
+  addProp('teapot', { kind: 'vessel', park: { x: 4.28, y: 0.55, z: 6.12, yaw: PI }, lip: [0.25, 0.04, 0], curl: 0.85, curls: [0.85, 0.95, 0.6] });
   loadVessel(P.teapot, 'teapot', 'props/', 0.158, 0.6, 0.62, 0.13);
-  addProp('cup', { kind: 'small', park: { x: 4.44, y: 0.55, z: 6.20, yaw: 0 }, anchor: [0, -0.012, 0], curl: 0.3, build: obj => {
+  addProp('cup', { kind: 'small', park: { x: 4.38, y: 0.55, z: 6.27, yaw: 0 }, anchor: [0, -0.012, 0], curl: 0.3, build: obj => {
     const inner = new T.Group(); obj.add(inner); const fb = () => { const c = new T.Mesh(geo(new T.CylinderGeometry(0.04, 0.03, 0.06, 14)), pm(0xeae4d6, 0.3)); c.position.y = 0.03; return c; };
     if (!E.model) { inner.add(fb()); return; }
     E.model('teacup_saucer', o => { if (!alive) return; o.updateMatrixWorld(true); const b = new T.Box3().setFromObject(o); o.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
@@ -246,7 +246,7 @@ float suitD(vec3 p, float arm) {
       palmLocal: new T.Vector3(), gripLocal: new T.Vector3(), rep: { who: id, side: '', dist: 0, max: 0, clamped: false } });
     const st = ST[id] = { id, holder, f, bone, bones, rest, cache: {}, from: bones.map(b => b.quaternion.clone()), goal: null, goalName: null, bl: 1, blDur: 1,
       hipY, s: f.scene.scale.x, ghost: !!ghost, x: 0, z: 0, y: 0, yaw: 0, tx: 0, tz: 0, ty: 0, tyaw: 0, spotName: null, move: null, gait: 0, step: 0,
-      H: { L: side(), R: side() }, lean: 0, leanGoal: 0, tilt: 0, tiltGoal: 0, scrubPh: Math.random() * 6, gazeMode: null, gazeV: new T.Vector3(),
+      H: { L: side(), R: side() }, lean: 0, leanGoal: 0, tilt: 0, tiltGoal: 0, bend: 0, bendAx: new T.Vector3(1, 0, 0), scrubPh: Math.random() * 6, gazeMode: null, gazeV: new T.Vector3(),
       gx: 0, gy: 0, glanceT: rr(2.5, 4), glancing: false, talkT: 0, talk: 0, blink: rr(1, 4), blinkPh: 0, smile: 0.25, ph: Math.random() * 6,
       faceGoal: { smile: 0.25, blush: role === 'elenwe' ? 0.25 : 0, surprise: 0, shut: 0 }, face: { blush: 0, surprise: 0, shut: 0 }, acts: [], skin: null, blushDrawn: -1,
       hair: [], sway: [], chest: bone.C_UpperChest, eyes: [f.bone.J_Adj_L_FaceEye, f.bone.J_Adj_R_FaceEye].filter(Boolean), headBase: new T.Quaternion() };
@@ -323,7 +323,7 @@ float suitD(vec3 p, float arm) {
       const speed = st.ghost ? 0.9 : 1.25, stand = st.goalName !== 'stand' && st.goalName !== 'glide' && !st.ghost ? 0.6 : 0;
       st.move = { pts, i: 0, speed, wait: stand, pose, pickup: opts.pickup || null, y0: st.y };
       setPose(st, st.ghost ? 'glide' : 'stand', st.ghost ? 0.6 : 0.6);
-      return stand + L / speed + 0.8;
+      return stand + L / speed + 0.8 + queued(st);
     }
     st.move = null; const dur = opts.dur === undefined ? 0.8 : opts.dur; setPose(st, pose, dur);
     if (dist > 0.005 || Math.abs(st.ty - st.y) > 0.005 || Math.abs(wrapA(st.tyaw - st.yaw)) > 0.01) {
@@ -345,6 +345,16 @@ float suitD(vec3 p, float arm) {
   // props: pickup, handoff and return as a little queue of hand actions per figure
   const heldBy = (id, hand) => { for (const k in P) { const pr = P[k]; if (pr.holder === id && (pr.hand === hand || pr.hand === 'both' || hand === 'both')) return pr; } return null; };
   const queued = st => { let s = 0; for (const a of st.acts) s += a.dur - a.t; return s; };
+  // put a prop back: if its park is nearer her other shoulder and that hand is free (and not about to be used), hand it across first,
+  // so she never reaches across her body to a caddy at her outer hip (integrator; the reach report showed 0.52 m against 0.47)
+  function queueReturn(st, pr, busyHand) {
+    let side = pr.hand; pr.claim = st.id; pr.aim = null;
+    if (side !== 'both' && pr.kind !== 'cloth' && pr.park && pr.park !== 'hidden') {
+      vA.set(pr.park.x, pr.park.y, pr.park.z); st.bone.L_UpperArm.getWorldPosition(vB); st.bone.R_UpperArm.getWorldPosition(vC);
+      const near = vA.distanceTo(vB) < vA.distanceTo(vC) ? 'L' : 'R';
+      if (near !== side && near !== busyHand && busyHand !== 'both' && !heldBy(st.id, near)) { st.acts.push({ kind: 'handoff', pr, from: side, side: near, t: 0, dur: 0.4 }); side = near; } }
+    st.acts.push({ kind: 'return', pr, side, t: 0, dur: 0.6 });
+  }
   function gripWorld(pr, sd, out) {        // where a hand takes this prop as it is now
     if (pr.kind === 'cloth') { const pk = pr.park, st = ST[pr.claim]; if (!pk || pk === 'hidden' || !st) return out.copy(pr.obj.position);
       const along = 0.2 * pr.cloth.w, sa = Math.sin(pk.yaw || 0), ca = Math.cos(pk.yaw || 0); figDir(st, 1, 0, 0, vK); const sg = (sa * vK.x + ca * vK.z) >= 0 ? 1 : -1;
@@ -353,20 +363,23 @@ float suitD(vec3 p, float arm) {
   }
   LB.hold = (id, name, hand) => {
     const st = ST[id]; if (!st) return 0;
-    if (!name) { let n = 0; for (const k in P) { const pr = P[k]; if (pr.holder === id) { st.acts.push({ kind: 'return', pr, side: pr.hand, t: 0, dur: 0.6 }); pr.claim = id; n++; }
+    if (!name) { let n = 0; for (const k in P) { const pr = P[k]; if (pr.holder === id) { queueReturn(st, pr); n++; }
         else if (pr.claim === id && !pr.holder) pr.claim = null; }
       for (let i = st.acts.length - 1; i >= 0; i--) if (st.acts[i].kind === 'reach') st.acts.splice(i, 1);
       return queued(st); }
     const pr = P[name]; if (!pr) return 0; hand = hand || 'R';
     if (pr.holder === id && pr.hand === hand) return queued(st);
     // free the hand(s) it needs
-    for (const k in P) { const o = P[k]; if (o === pr || o.holder !== id) continue; if (o.hand === hand || o.hand === 'both' || hand === 'both') { st.acts.push({ kind: 'return', pr: o, side: o.hand, t: 0, dur: 0.6 }); o.claim = id; } }
+    for (const k in P) { const o = P[k]; if (o === pr || o.holder !== id) continue; if (o.hand === hand || o.hand === 'both' || hand === 'both') queueReturn(st, o, hand); }
     if (pr.holder === id && hand !== 'both' && pr.hand !== 'both') st.acts.push({ kind: 'handoff', pr, from: pr.hand, side: hand, t: 0, dur: 0.4 });
     else {
       pr.holder = null; pr.hand = null; pr.to = null; pr.claim = id;
       let near = hand;
       if (hand !== 'both' && pr.kind !== 'cloth') { gripWorld(pr, 'R', vA); st.bone.L_UpperArm.getWorldPosition(vB); st.bone.R_UpperArm.getWorldPosition(vC); near = vA.distanceTo(vB) < vA.distanceTo(vC) ? 'L' : 'R'; }
       if (pr.kind === 'cloth') near = 'both';
+      // far out of reach (a step jump, or a prop parked across the room): take it at once instead of a long stretch
+      if (pr.kind !== 'cloth') { gripWorld(pr, near === 'both' ? 'R' : near, vA); st.bone[(near === 'L' ? 'L' : 'R') + '_UpperArm'].getWorldPosition(vB);
+        if (vA.distanceTo(vB) > 1.0) { pr.holder = id; pr.hand = hand; pr.claim = null; pr.to = null; return queued(st); } }
       st.acts.push({ kind: 'reach', pr, side: near, t: 0, dur: 0.6 });
       if (near !== hand && hand !== 'both') st.acts.push({ kind: 'handoff', pr, from: near, side: hand, t: 0, dur: 0.4 });
     }
@@ -453,7 +466,7 @@ float suitD(vec3 p, float arm) {
   }
   function actPoint(st, a, sd, out) {        // where a hand goes during an action
     if (a.kind === 'reach') return gripWorld(a.pr, sd, out);
-    if (a.kind === 'return') { const pk = a.pr.park; if (pk === 'hidden' || !pk) { st.bone.C_Hips.getWorldPosition(out); figDir(st, sd === 'L' ? 0.25 : -0.25, 0, 0.1, vK); return out.add(vK); }
+    if (a.kind === 'return') { const pk = a.pr.park; if (pk === 'hidden' || !pk) { st.bone.C_Hips.getWorldPosition(out); figDir(st, sd === 'L' ? 0.25 : -0.25, 0, 0.1, vK); return out.addScaledVector(vK, 0.27); }     // (figDir is a unit vector: scale it)
       if (a.pr.kind === 'cloth') { out.set(pk.x, pk.y, pk.z); out.x += sd === 'L' ? -0.12 : 0.12; return out; }
       vK.copy(a.pr.anchor).applyQuaternion(qC.setFromAxisAngle(UP, pk.yaw || 0).multiply(a.pr.parkQ)); return out.set(pk.x, pk.y, pk.z).sub(vK); }
     st.bone.C_UpperChest.getWorldPosition(out); figDir(st, 0, -0.35, 1, vK); return out.addScaledVector(vK, 0.35);             // handoff: in front of her chest
@@ -470,6 +483,9 @@ float suitD(vec3 p, float arm) {
   function walkStep(st, dt) {
     const mv = st.move; if (!mv) return;
     if (mv.wait > 0) { mv.wait -= dt; return; }
+    // a pickup, handoff or return in progress holds the walk (integrator): she takes or sets down the prop, then goes, so an arm never
+    // trails back to a caddy or a towel rail while she walks away from it
+    mv.paused = st.acts.length > 0; if (mv.paused) return;
     const p = mv.pts[mv.i], dx = p[0] - st.x, dz = p[1] - st.z, d = Math.hypot(dx, dz), step = mv.speed * dt;
     if (d > 0.02) st.yaw += wrapA(Math.atan2(-dx, -dz) - st.yaw) * Math.min(1, dt * 7);
     if (d <= step) { st.x = p[0]; st.z = p[1];
@@ -491,7 +507,7 @@ float suitD(vec3 p, float arm) {
     if (st.bl >= 1) for (let i = 0; i < n; i++) bones[i].quaternion.copy(st.goal[i]);
     else for (let i = 0; i < n; i++) bones[i].quaternion.copy(st.from[i]).slerp(st.goal[i], k);
     // walking: thighs swing, the knee of the leg coming forward bends, arms go the other way
-    st.gait = ease(st.gait, st.move && st.move.wait <= 0 && !st.ghost ? 1 : 0, 7, dt);
+    st.gait = ease(st.gait, st.move && st.move.wait <= 0 && !st.move.paused && !st.ghost ? 1 : 0, 7, dt);
     if (st.gait > 0.004) { const a = st.gait, w = st.step;
       for (const sd of SIDES) { const g = sd === 'L' ? 1 : -1, sw = Math.sin(w) * g, U = b[sd + '_UpperLeg'], L = b[sd + '_LowerLeg'], A = b[sd + '_UpperArm'];
         U.quaternion.premultiply(qA.setFromAxisAngle(XV, 0.44 * a * sw)); L.quaternion.multiply(qA.setFromAxisAngle(XV, -0.75 * a * Math.max(0, Math.cos(w) * g)));
@@ -507,11 +523,20 @@ float suitD(vec3 p, float arm) {
     if (st.lean > 0.001) { figDir(st, 1, 0, 0, vH); rotWorld(b.C_Spine, vH, st.lean * 0.6); rotWorld(b.C_Chest, vH, st.lean * 0.4); }
     if (Math.abs(st.tilt) > 0.001) { b.C_Hips.getWorldPosition(vB); vB.subVectors(cam.position, vB); const side = vB.dot(figDir(st, -1, 0, 0, vC)) >= 0 ? 1 : -1;
       figDir(st, 0, 0, 1, vH); rotWorld(b.C_Spine, vH, st.tilt * side * 0.6); rotWorld(b.C_Chest, vH, st.tilt * side * 0.4); }
-    // 3-5. hands: the action queue first, then a 'both' prop's grips, then hands() targets; reach, turn the hand, curl the fingers
+    // 2b. (integrator) a pickup or set-down beyond 90% of her reach bends her upper body toward it, so the arm never overstretches
+    // to a caddy below the rim: the bend axis is up x (hips to the point), the angle grows with the shortfall (at most 0.7 rad)
     const act = st.acts[0];
+    { let g = 0;
+      if (act && (act.kind === 'reach' || act.kind === 'return') && act.pr.park && act.pr.park !== 'hidden') {
+        const sd = act.side === 'both' ? 'R' : act.side; actPoint(st, act, sd, vJ); b[sd + '_UpperArm'].getWorldPosition(vB); const mx = st.H[sd].rep.max || 0.45;
+        g = LB.clamp((vB.distanceTo(vJ) - 0.9 * mx) / 0.4, 0, 0.7); b.C_Hips.getWorldPosition(vB); vJ.sub(vB); vJ.y = 0;
+        if (vJ.lengthSq() > 1e-4) st.bendAx.crossVectors(UP, vJ.normalize()); else g = 0; }
+      st.bend = ease(st.bend || 0, g, 5, dt);
+      if (st.bend > 0.002) { rotWorld(b.C_Spine, st.bendAx, st.bend * 0.6); rotWorld(b.C_Chest, st.bendAx, st.bend * 0.4); } }
+    // 3-5. hands: the action queue first, then a 'both' prop's grips, then hands() targets; reach, turn the hand, curl the fingers
     for (const sd of SIDES) { const h = st.H[sd];
       let on = h.on, tgt = vI, tool = null, held = heldBy(st.id, sd);
-      if (act && (act.side === sd || act.side === 'both' || (act.kind === 'handoff' && act.from === sd))) { actPoint(st, act, sd, tgt); on = true; if (act.kind === 'handoff') { figDir(st, sd === 'L' ? 0.04 : -0.04, 0, 0, vK); tgt.add(vK); } }
+      if (act && (act.side === sd || act.side === 'both' || (act.kind === 'handoff' && act.from === sd))) { actPoint(st, act, sd, tgt); on = true; if (act.kind === 'handoff') { figDir(st, sd === 'L' ? 1 : -1, 0, 0, vK); tgt.addScaledVector(vK, 0.04); } }
       else if (held && held.hand === 'both') { on = true; if (held.to) { vK.copy(held.grips[sd]).applyAxisAngle(UP, held.toYaw); tgt.copy(held.to).add(vK); }
         else { b.C_UpperChest.getWorldPosition(tgt); figDir(st, sd === 'L' ? 0.22 : -0.22, -0.55, 1, vK); tgt.addScaledVector(vK, 0.42); } }
       else if (on) { tgt.copy(h.goal);
@@ -614,7 +639,7 @@ float suitD(vec3 p, float arm) {
       const Hn = carrier.bone[hand + '_Hand']; Hn.localToWorld(o.position.copy(carrier.H[hand].gripLocal));
       if (pr.kind === 'tool') { if (pr.tipT && carrier.H[hand].on && st) vA.copy(pr.tipT).sub(o.position); else { Hn.getWorldQuaternion(qB); vA.copy(carrier.H[hand].finger).applyQuaternion(qB); }
         if (vA.lengthSq() < 1e-6) vA.set(0, 1, 0); o.quaternion.setFromUnitVectors(UP, vA.normalize()); }
-      else if (pr.kind === 'vessel') { vA.subVectors(cam.position, o.position); vA.y = 0; if (vA.lengthSq() < 0.0144) figDir(carrier, 0, 0, 1, vA); vA.y = 0; vA.normalize();
+      else if (pr.kind === 'vessel') { vA.subVectors(pr.aim && pr.aim.isVector3 ? pr.aim : cam.position, o.position); vA.y = 0; if (vA.lengthSq() < 0.0144) figDir(carrier, 0, 0, 1, vA); vA.y = 0; vA.normalize();
         qA.setFromAxisAngle(UP, Math.atan2(-vA.z, vA.x)); qB.setFromAxisAngle(ZV, -pr.tilt); o.quaternion.copy(qA).multiply(qB); }
       else { o.quaternion.setFromAxisAngle(UP, carrier.yaw); }
     }
