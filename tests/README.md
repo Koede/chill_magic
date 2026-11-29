@@ -1,5 +1,7 @@
 # Page test harness
 
+See also [`screenshots/`](screenshots/README.md): the per-room screenshot regression suite (`node tests/screenshots/run.mjs`).
+
 An automated check for every page under `web/`. It opens each HTML page at a desktop size (1280x800) and a phone size (390x844), clicks the visible controls, walks the player around while pressing E, follows any door it triggers, and writes a report.
 
 It finds pages by walking `web/` on every run, so a new room is tested with no changes here.

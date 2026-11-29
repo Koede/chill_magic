@@ -2,9 +2,16 @@
   "name": "chill-magic-page-tests",
   "private": true,
   "scripts": {
-    "test": "node run-page-tests.mjs"
+    "test": "node run-page-tests.mjs",
+    "shots": "node screenshots/run.mjs",
+    "shots:update": "node screenshots/run.mjs --update"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
   },
   "devDependencies": {
-    "playwright": "^1.63.0"
+    "playwright": "^1.63.0",
+    "three": "0.128.0",
+    "three170": "npm:three@0.170.0"
   }
 }
