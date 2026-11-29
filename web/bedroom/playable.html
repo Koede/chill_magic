@@ -1768,6 +1768,18 @@ part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lan
 // walkable exits to the rest of the castle: the trapdoor to the tower, the rolled ladder to the attic (the pages are in web/)
 const G = { up: false };      // up: you are on the gallery, reached by the ladder
 const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { if (window.Wrenhaven && Wrenhaven.go(url)) return; location.href = url; }, 750); };
+// a seashell on the bubble den's floor: click it and it opens onto the Lantern Bath (the hidden panel in the wall still works too)
+const SHELL = { open: 0, want: 0, a: 232, r: .95 };
+{ const [sx, sz] = denAt(SHELL.a, SHELL.r), pearl = std({ color: 0xf6e6dc, roughness: .35, emissive: 0xffb8c8, emissiveIntensity: .12 }), g = new T.Group(); g.position.set(sx, DEN.y + .035, sz); g.rotation.y = -SHELL.a * DEG + Math.PI / 2; denG.add(g);
+  const half = () => { const m = new T.Mesh(new T.SphereGeometry(.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), pearl); m.scale.set(1, .55, .8); m.castShadow = true;
+    for (let i = -4; i <= 4; i++) { const rib = new T.Mesh(new T.TorusGeometry(.15, .006, 6, 24, Math.PI), pearl); rib.rotation.set(Math.PI / 2, 0, 0); rib.rotation.z = i * .17; rib.scale.set(1, 1, 1); m.add(rib); } return m; };
+  const base = half(); base.rotation.x = Math.PI; base.position.y = .0; g.add(base);                                  // the lower half, a bowl
+  const hinge = new T.Group(); hinge.position.set(0, .01, -.1); g.add(hinge); const lid = half(); lid.position.set(0, 0, .1); hinge.add(lid);      // the lid turns on a hinge at the back
+  const glow = new T.PointLight(0xffc0d0, .5, 1.6, 2); glow.position.set(0, .15, 0); g.add(glow); SHELL.g = g; SHELL.hinge = hinge; SHELL.glow = glow; SHELL.mat = pearl; }
+SHELL.wp = new T.Vector3();
+things.push({ get pos() { return SHELL.g.getWorldPosition(SHELL.wp); }, range: 1.8, pri: .1, walkOnly: true, wide: true,
+  label: () => S.busy || G.up || CO.busy ? null : 'open the seashell',
+  act: () => { if (S.busy) return; SHELL.want = 1; sfx.creak(); setTimeout(() => { exitTo('../bathhouse/index.html?from=bedroom')(); }, 900); setTimeout(() => { SHELL.want = 0; }, 2600); } });
 // inside the game shell this room stays loaded while you are away; coming back just lifts the fade
 window.addEventListener('wrenhaven:resume', () => { S.busy = false; $('fade').classList.remove('on');
   // back from the bath: the hidden panel shuts behind you and you stand a pace in from it, so the den does not send you straight back through
@@ -3894,6 +3906,8 @@ function draw(dt) { const fr = ++PERF.frame; if (EXT.step) EXT.step(dt); lampFra
 function frame() { requestAnimationFrame(frame); const raw = clock.getDelta(), dt = Math.min(raw, .05); tick(raw, dt); if (!(window.WindowView && WindowView.isOpen())) draw(dt); }      // the next frame is asked for first, so one bad frame cannot stop the room
 // --- brewing the tea yourself, at the raised tea table: a fresh pot in five small steps (water, leaves, steep, pour, sip). There is no failing it, and leaving it half done is fine.
 const LIFE = { tick: [] };
+LIFE.tick.push(() => { SHELL.open += (SHELL.want - SHELL.open) * .12; SHELL.hinge.rotation.x = -SHELL.open * 1.25;
+  const hov = current && current.label && current.label() === 'open the seashell'; SHELL.mat.emissiveIntensity = .12 + (hov ? .5 : .1 * Math.sin(performance.now() / 700) + .1) + SHELL.open * .5; SHELL.glow.intensity = .4 + (hov ? 1.2 : 0) + SHELL.open * 1.5; });
 { const BREW = { s: 0, t: 0 }, liq = []; STAND.tea.traverse(o => { if (o.material && o.material.color && o.material.color.getHex() === 0x6a3a14) liq.push({ o, c: o.material.color.clone() }); });
   const tint = k => { for (const l of liq) { l.o.visible = k > 0; l.o.material.color.copy(l.c).lerp(new T.Color(0xe6d9b0), 1 - k); } };
   const pourSound = () => { if (!A.ctx || !S.sound) return; A.one(1.4, 2600, 'highpass', .1, .5); setTimeout(() => A.ctx && A.one(.9, 1800, 'bandpass', .07, .8), 500); };
@@ -3949,7 +3963,7 @@ const SITG = { cur: null };      // the seat you are sitting on now, if any (see
     if (S.mode !== 'walk' || COZY.sit || FS_ON() || !s.ok()) stand(true); else if (step) stand(); else { s.refresh(); if (!CO.busy && !CO.cam) CO.cam = s.cam; }
     sitAim.set(0, 0, -.6).applyQuaternion(camera.quaternion).add(camera.position); });
   // the desk stool
-  seat('stool', 'sit on the stool', () => W3(STOOL.x, .43, STOOL.z), .62, () => W3(2.15, .78, 0));
+  seat('stool', 'sit on the stool', () => W3(STOOL.x, .43, STOOL.z), .62, () => W3(2.15, .78, 0), () => PART.desk.t > .5).thing.pri = -.4;      // only while the desk is folded down (the stool sits by it), and never outranking the desk's own prompt
   // the window seat in the Sea Bay
   seat('bay', 'sit in the window seat', () => recW('win', 0, .52, 2.12), .6, () => recW('win', 0, 1.25, 2.9));
   // the tea-table cushions (the one at 325 degrees is the older "sit down on the cushion" above)
