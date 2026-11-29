@@ -25,7 +25,7 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 - Creator: **solo, beginner**. GPU: **12 GB VRAM** (mid-high).
 - **No AI and no microphone.** Elenwë's conversation uses a **typed text box** matched to **pre-written lines pieced together** from fragments (an intent and entity matcher with tagged line selection; see bible §15 and §19). *Do not reintroduce LLMs or speech input.*
 - Elenwë **speaks in text bubbles plus small non-verbal vocal sounds** (giggles, hums, yawns). No full voice acting.
-- **UI is nearly invisible and diegetic.** **No photo mode.** **The game is endless.**
+- **UI is nearly invisible and diegetic.** **Photo mode: added 2026-11-29 at the creator's request (it had been "no photo mode").** The web game shell (`web/game/`) now has settings, a pause menu, gamepad, touch controls, save/load, a loading screen and photo mode. **The game is endless.**
 - Accessibility: **ambience-only mode** (no tasks).
 
 ### Structure

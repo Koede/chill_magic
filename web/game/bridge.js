@@ -80,7 +80,8 @@
     rec = { frame: frame, win: w, gains: [] }; frames.push(rec);
     hook(rec); apply(rec);
     // keys and mouse lock that mean "the menu": P, or Escape that took the mouse back from the room (browsers keep Escape for themselves while the mouse is held)
-    w.addEventListener('keydown', function (e) { var t = e.target; if (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t && t.isContentEditable)) { e.preventDefault(); if (window.Wrenhaven.menu) window.Wrenhaven.menu.open('pause'); } }, true);
+    w.addEventListener('keydown', function (e) { var t = e.target; if (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t && t.isContentEditable)) { e.preventDefault(); if (window.Wrenhaven.menu) window.Wrenhaven.menu.open('pause'); }
+      else if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t && t.isContentEditable) && window.Wrenhaven.photo && !(window.Wrenhaven.menu && window.Wrenhaven.menu.isOpen)) { e.preventDefault(); window.Wrenhaven.photo.enter(); } }, true);
     try { var d = w.document, ex = d.exitPointerLock.bind(d); d.exitPointerLock = function () { rec.self = performance.now(); return ex(); };
       d.addEventListener('pointerlockchange', function () { if (!d.pointerLockElement && !rec.paused && performance.now() - (rec.self || -1e9) > 400 && window.Wrenhaven.menu && !window.Wrenhaven.menu.isOpen) window.Wrenhaven.menu.open('pause'); }); } catch (e) {}
     // the circle room builds itself after load, and rooms start their sound on a first press: say it all again then
