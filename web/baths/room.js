@@ -316,7 +316,7 @@ Wing.boot({
       if (!lantern) { lantern = true; fishGlow.user = 1; E.sfx('foley/drawer_open', { volume: 0.7 });
         E.tween(1.4, k => { fishPanel.position.y = 0.75 - k * 1.46; fish.position.y = 1.12 - k * 1.46; });
         E.secret('lanternbath', 'The fish clicks. A panel of the wainscot sinks into the floor, and warm lantern light spills out.', 'a secret: somebody is humming in there');
-      } else { E.note('You duck under the lintel. Cedar, steam, and two voices that stop and then start again, delighted.', 'the Lantern Bath'); setTimeout(() => E.go('../bathhouse/index.html?from=baths', 'The panel has stuck halfway. Try again in a moment.'), 900); }
+      } else { E.note('You duck under the lintel. Marble, steam, a lion\'s trickle, and two voices that stop and then start again, delighted.', 'the Lantern Bath'); setTimeout(() => E.go('../bathhouse/index.html?from=baths', 'The panel has stuck halfway. Try again in a moment.'), 900); }
     });
 
     // ---------- small details: etched initials, the mosaic wren, the copper rain chain
