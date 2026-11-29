@@ -18,3 +18,15 @@
 #menu .btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 #menu input[type=checkbox] { width: 22px; height: 22px; accent-color: #e7b866; }
 #menu output { min-width: 3ch; text-align: right; opacity: .75; font-variant-numeric: tabular-nums; }
+#touch { position: fixed; inset: 0; z-index: 4; pointer-events: none; touch-action: none; }
+#touch[hidden], #touch.hide { display: none; }
+#touch .stick, #touch .lookzone { position: absolute; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; }
+#touch .stick { left: 0; bottom: 18%; width: 42%; height: 46%; }
+#touch .lookzone { right: 0; bottom: 18%; width: 40%; height: 46%; }
+#touch .stick.on::before { content: ""; position: fixed; left: var(--ox); top: var(--oy); width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 2px solid #f3ead655; background: #0b0d1255; }
+#touch .knob { position: fixed; left: var(--ox); top: var(--oy); width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #f3ead6aa; display: none; }
+#touch .stick.on .knob { display: block; }
+#touch .use { position: absolute; pointer-events: auto; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); width: 64px; height: 64px; border-radius: 50%;
+  border: 2px solid #f3ead677; background: #0b0d1299; color: #f3ead6; font: italic 20px Georgia, serif; touch-action: none; }
+#touch .use:active { background: #e7b866cc; color: #1a1408; }
+#touch.idle .stick, #touch.idle .lookzone { pointer-events: none; }
