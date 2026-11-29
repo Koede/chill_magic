@@ -43,8 +43,10 @@ Arriving with `?from=attic` or `?from=balcony` puts you in front of that exit in
 | Baths | steam handprint, then the crawlway | Greenhouse |
 | Greenhouse | storm-flower crawlway | Baths |
 | Baths | the little brass fish in the south wainscot, then duck through | Lantern Bath (`bathhouse/`) |
-| Lantern Bath | low cedar hatch | Baths |
+| Lantern Bath | low hatch in the north wall | Baths |
 | Potion Lab | corridor door | Herbology |
+
+The Lantern Bath (`bathhouse/`) is the first wing room built from scanned assets: it loads models through `E.model` (the lion, the mirror frame, the props), reads the bulk PBR texture sets through `E.mat`, and lights the marble with a captured room probe. It is split into seven module scripts around a thin `room.js`; see `bathhouse/README.md` and `bathhouse/CONTRACT.md`.
 
 Every room page also loads `shared/polish.js`: a Map pill back to the hub, a soft vignette on the older rooms, bigger touch targets for the bottom controls, and small captions built from the writing packs (signs on arrival, weather thoughts, residents heard through a wall). `?quiet=1` turns the captions off and `?nopolish=1` turns the layer off. Doors that do not yet have an arrival spot put you at the room's normal start.
 
