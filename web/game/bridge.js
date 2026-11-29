@@ -41,6 +41,22 @@
     } catch (e) { console.warn('[bridge] hook failed', e); }
   }
 
+  /* pause: hold the room's animation frames and its sound until resume. Returns nothing; safe to call twice. */
+  function pauseRec(rec, on) {
+    var w = rec.win; if (!!rec.paused === on) return; rec.paused = on;
+    try {
+      if (!rec.raf) {
+        var orig = w.requestAnimationFrame.bind(w), cancel = w.cancelAnimationFrame.bind(w), fake = -1; rec.pending = {}; rec.orig = orig;
+        w.requestAnimationFrame = function (cb) { if (!rec.paused) return orig(cb); rec.pending[fake] = cb; return fake--; };
+        w.cancelAnimationFrame = function (id) { if (id < 0) delete rec.pending[id]; else cancel(id); };
+        rec.raf = true;
+      }
+      if (!on) { var p = rec.pending; rec.pending = {}; Object.keys(p).forEach(function (k) { rec.orig(p[k]); }); }
+      rec.gains.forEach(function (g) { try { on ? g.context.suspend() : g.context.resume(); } catch (e) {} });
+    } catch (e) { console.warn('[bridge] pause failed', e); }
+  }
+  function active() { for (var i = frames.length - 1; i >= 0; i--) { var f = frames[i].frame; if (!f.hidden && f.isConnected) return frames[i]; } return null; }
+
   function apply(rec) {
     var w = rec.win, cur = rec.cur = S.get();
     try {
@@ -63,6 +79,10 @@
     for (var i = frames.length - 1; i >= 0; i--) if (frames[i].frame === frame) { rec = frames[i]; frames.splice(i, 1); }
     rec = { frame: frame, win: w, gains: [] }; frames.push(rec);
     hook(rec); apply(rec);
+    // keys and mouse lock that mean "the menu": P, or Escape that took the mouse back from the room (browsers keep Escape for themselves while the mouse is held)
+    w.addEventListener('keydown', function (e) { var t = e.target; if (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t && t.isContentEditable)) { e.preventDefault(); if (window.Wrenhaven.menu) window.Wrenhaven.menu.open('pause'); } }, true);
+    try { var d = w.document, ex = d.exitPointerLock.bind(d); d.exitPointerLock = function () { rec.self = performance.now(); return ex(); };
+      d.addEventListener('pointerlockchange', function () { if (!d.pointerLockElement && !rec.paused && performance.now() - (rec.self || -1e9) > 400 && window.Wrenhaven.menu && !window.Wrenhaven.menu.isOpen) window.Wrenhaven.menu.open('pause'); }); } catch (e) {}
     // the circle room builds itself after load, and rooms start their sound on a first press: say it all again then
     setTimeout(function () { apply(rec); }, 1500); w.addEventListener('pointerdown', function () { setTimeout(function () { apply(rec); }, 60); }, true);
     w.addEventListener('keydown', function () { setTimeout(function () { apply(rec); }, 60); }, { capture: true, once: true });
@@ -70,5 +90,5 @@
   function refresh() { frames = frames.filter(function (r) { try { return r.frame.isConnected && r.win.document; } catch (e) { return false; } }); frames.forEach(apply); }
 
   S.onChange(refresh);
-  window.Wrenhaven.bridge = { attach: attach, refresh: refresh };
+  window.Wrenhaven.bridge = { attach: attach, refresh: refresh, pause: function (on) { var r = active(); if (r) pauseRec(r, on); else frames.forEach(function (x) { pauseRec(x, false); }); } };
 })();

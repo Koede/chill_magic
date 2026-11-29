@@ -15,13 +15,13 @@
     get isOpen() { return !root.hidden; }, get current() { return cur; },
     open: function (name) {
       if (!views[name]) return false;
-      release(); cur = name; root.innerHTML = ''; var card = el('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': name, tabindex: '-1' });
+      release(); if (name === 'pause' && W.bridge) W.bridge.pause(true); cur = name; root.innerHTML = ''; var card = el('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': name, tabindex: '-1' });
       root.appendChild(card); views[name](card, api); root.hidden = false;
-      var f = card.querySelector('button, input, select'); (f || card).focus();
+      var f = card.querySelector('button.primary, button, input, select'); (f || card).focus();
       return true;
     },
     close: function () {
-      if (root.hidden) return; root.hidden = true; root.innerHTML = ''; cur = null;
+      if (root.hidden) return; if (W.bridge) W.bridge.pause(false); root.hidden = true; root.innerHTML = ''; cur = null;
       var w = frameWin(); try { if (w) w.focus(); } catch (e) {}
       document.dispatchEvent(new Event('wrenhaven:menuclosed'));
     }
@@ -57,6 +57,32 @@
     card.appendChild(el('div', { class: 'btns' }, [reset, done]));
   });
 
+  /* ---------------- pause and controls ---------------- */
+  api.view('pause', function (card) {
+    card.appendChild(el('h2', { text: 'Paused' }));
+    card.appendChild(el('p', { text: 'The rain keeps for you. Nothing here is lost.', style: 'opacity:.7;margin:0 0 6px' }));
+    var col = el('div', { style: 'display:grid;gap:10px;margin-top:10px' });
+    [['Resume', api.close, 1], ['Settings', function () { api.open('settings'); }], ['Controls', function () { api.open('controls'); }]].forEach(function (b) {
+      var x = el('button', { class: 'btn' + (b[2] ? ' primary' : ''), type: 'button', text: b[0] }); x.addEventListener('click', b[1]); col.appendChild(x); });
+    (api.pauseItems || []).forEach(function (b) { var x = el('button', { class: 'btn', type: 'button', text: b.label }); x.addEventListener('click', b.run); col.appendChild(x); });
+    card.appendChild(col);
+  });
+  var CONTROLS = [
+    ['Move', 'W A S D · left stick · drag the left side of the screen'], ['Hurry', 'Shift'],
+    ['Look', 'Mouse (click the room to hold it) · right stick · drag the right side'],
+    ['Use, talk, go on', 'E, Enter or a click · A button · tap'], ['Choices', 'Number keys, or W/S then E · Esc backs out'],
+    ['Weather', '1 drizzle · 2 rain · 3 storm'], ['Hour', 'T'], ['Sound on/off', 'M'],
+    ['Pause menu', 'P, or Esc while the mouse is held · Start button · the gear'], ['Settings', 'Pause menu, or the gear']
+  ];
+  api.view('controls', function (card) {
+    card.appendChild(el('h2', { text: 'Controls' }));
+    var t = el('table', { style: 'width:100%;border-collapse:collapse;font-size:15px' });
+    CONTROLS.forEach(function (r) { t.appendChild(el('tr', {}, [el('th', { text: r[0], style: 'text-align:left;vertical-align:top;padding:6px 12px 6px 0;font-weight:normal;opacity:.7;white-space:nowrap' }), el('td', { text: r[1], style: 'padding:6px 0' })])); });
+    card.appendChild(t);
+    var back = el('button', { class: 'btn primary', type: 'button', text: 'Back' }); back.addEventListener('click', function () { api.open('pause'); });
+    card.appendChild(el('div', { class: 'btns' }, [back]));
+  });
+
   var gear = document.getElementById('gear');
-  if (gear) gear.addEventListener('click', function () { api.open('settings'); });
+  if (gear) gear.addEventListener('click', function () { api.open('pause'); });
 })();
