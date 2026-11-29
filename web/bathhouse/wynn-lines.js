@@ -59,6 +59,7 @@
     ],
     early: [
       'Oh. [sighs] Well. The bubbles will wait for you. They\'re patient, for bubbles.',
+      'Already? I\'ll mark it \'to be continued\'. [giggles] The archive is full of those.',
     ],
     chat: [
       'Good evening. I was reading the mirror. It has nothing to say about me, which is restful.',
@@ -67,6 +68,7 @@
     ],
     finish: [
       '[sighs] Clean and cosy. I believe the entry reads: \'a very good evening.\'',
+      'I counted every bubble. Well, most of them. [giggles] The rest I shall estimate, archivally.',
     ],
   };
 })();
