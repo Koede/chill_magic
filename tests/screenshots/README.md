@@ -34,7 +34,7 @@ Options: `--room <text>`, `--jobs <n>` (parallel pages, default 3; use 1 on a sl
 
 ## Tolerance
 
-A pixel counts as different when its RGB distance is above 12% of the maximum. A room fails when more than 2% of its pixels differ. In practice two runs on one machine differ by 0 to 0.9%. Rooms with heavy animation can be given looser limits in `ROOM_LIMITS` at the top of `run.mjs`.
+A pixel counts as different when its RGB distance is above 12% of the maximum. A room fails when more than 2% of its pixels differ. In practice two runs on one machine differ by 0 to 0.9%. `tree-court` (falling petals and leaves) is allowed 8%. Other rooms with heavy animation can be given looser limits in `ROOM_LIMITS` at the top of `run.mjs`.
 
 ## Limits
 
