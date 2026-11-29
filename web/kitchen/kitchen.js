@@ -144,6 +144,11 @@ A.box(3.8, .08, 1.05, sycamore, 0, .76, 0, tableRoot); [-1.7, 1.7].forEach(x => 
 const leaves = [-1, 1].map(s => { const l = A.box(.62, .06, 1.0, sycamore, s * 1.45, .72, 0, tableRoot); l.userData.s = s; return l; });
 const benches = [-.95, .95].map(z => { const b = A.box(3.6, .05, .35, A.mat('white_oak_veneer', { tile: .6, color: 0xc8aa80 }), 0, .45, z, tableRoot); [-1.6, 1.6].forEach(x => A.box(.08, .43, .3, oak, x, .22, z, tableRoot)); return b; });
 const tSol = A.solid(2.9, 2.2, 6.7, 4.15);
+// sit on the benches: three places each, facing the table; a step away stands you up outside the table's edge
+[[-.95, Math.PI, 1.75], [.95, 0, 4.6]].forEach(([bz, yaw, sz]) => [-1.2, 0, 1.2].forEach(bx => {
+  const wx = 4.8 + bx, wz = 3.175 + bz, hit = A.proxy(1.0, .12, .4, bx, .5, bz, tableRoot);
+  A.use({ obj: hit, dist: 2.6, label: () => A.seat ? 'get up from the bench' : 'sit on the bench', act() { if (A.seat) { A.standUp(); return; } A.sit(wx, wz + (bz < 0 ? .05 : -.05), yaw, { eye: 1.12, pitch: -.22, stand: { x: wx, z: sz } }); A.sfx('foley/wardrobe_door', .2); } });
+}));
 // table things: loaves (morning), bowls, jam-jar candles (night)
 const loaves = []; for (let i = 0; i < 4; i++) { const l = A.sph(.13, A.mat(0xb8803a, { rough: .8 }), -.8 + i * .32, .85, -.05 + (i % 2) * .15, tableRoot, 12, 8); l.scale.set(1.5, .7, 1); l.rotation.y = i * .5; loaves.push(l); }
 const bowl = A.grp(0, .8, .1, tableRoot); A.lathe([[0, 0], [.1, .02], [.18, .12], [.16, .12], [.08, .04], [0, .03]], A.mat(0xe8e2d4, { rough: .3 }), 0, 0, 0, 16, bowl);
