@@ -1690,7 +1690,9 @@ part('tea', W3(TEA.x, .12, TEA.z), 1.7, 'call up the tea table', 'send the tea t
 part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lanterns up');
 // walkable exits to the rest of the castle: the trapdoor to the tower, the rolled ladder to the attic (the pages are in web/)
 const G = { up: false };      // up: you are on the gallery, reached by the ladder
-const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { location.href = url; }, 750); };
+const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { if (window.Wrenhaven && Wrenhaven.go(url)) return; location.href = url; }, 750); };
+// inside the game shell this room stays loaded while you are away; coming back just lifts the fade
+window.addEventListener('wrenhaven:resume', () => { S.busy = false; $('fade').classList.remove('on'); });
 // the trapdoor is only part of the room: there is no tower to go down into, the way out is the attic hatch and the blue door
 things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, label: () => PART.ladder.on && !G.up ? 'climb the ladder to the gallery' : null,
   act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;

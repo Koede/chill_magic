@@ -1,3 +1,14 @@
+/* Door shim. When a room runs inside the game shell (web/game/) Wrenhaven.go(url) asks the shell to swap areas
+ * without a page load and returns true; it returns false when the shell does not take the door (or there is no shell),
+ * and the room then falls back to location.href exactly as before. */
+(function () {
+  try {
+    var sh = window.parent !== window && window.parent.__rainyShell;
+    window.Wrenhaven = window.Wrenhaven || {};
+    window.Wrenhaven.go = function (url) { return !!(sh && sh.go(url, window)); };
+    window.Wrenhaven.embedded = !!sh;
+  } catch (e) { window.Wrenhaven = window.Wrenhaven || { go: function () { return false; } }; }
+})();
 /* Arrival helper: runs first in <head> of every room.
  * - Time of day follows the player's real clock (night, dawn, day, golden), unless ?clock= or the last room set it.
  * - With ?from=<room> (a door) it carries the weather you left behind and puts you at the matching door.
