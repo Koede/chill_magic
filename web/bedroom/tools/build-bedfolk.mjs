@@ -121,7 +121,7 @@ if (who === 'wynn' && !HEAD) {
   const scoop = Math.max(bustY + 0.04, neckY - 0.115), backTop = neckY - 0.06;
   const neckline = th => { const side = Math.abs(Math.sin(th)), front = Math.cos(th) > 0, lo = front ? scoop : backTop; return lo + (shTop - lo) * Math.pow(side, front ? 2.2 : 2); };
   const top = garment('Top_CLOTH', [0.3, 0.72, 0.78, 1]), trim = garment('Trim_CLOTH', [0.16, 0.45, 0.5, 1]), ROWS = 16, SEG = 64;
-  loft(top, trim, ROWS, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, t = r / (ROWS - 1), y = hem + t * (neckline(th) - hem), rad = tb.rad(th, y) + 0.008 - 0.011 * Math.max(0, 1 - (ROWS - 1 - r) / 3) + (r === 0 ? 0.004 : 0); return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; },
+  loft(top, trim, ROWS, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, t = r / (ROWS - 1), y = hem + t * (neckline(th) - hem), rad = tb.rad(th, y) + 0.004 - 0.011 * Math.max(0, 1 - (ROWS - 1 - r) / 3) + (r === 0 ? 0.004 : 0); return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; },
     q => [q[0], 0, q[2] - zc], [0, ROWS - 2]);      // loose in the body, lying on her skin at the neckline (no gap to look down)
   // the hem is turned under and meets her waist, so there is nothing to see up under the blouse
   loft(top, trim, 2, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, rad = r ? tb.rad(th, hem + 0.012) + 0.002 : tb.rad(th, hem) + 0.018; return [Math.sin(th) * rad, hem + r * 0.012, zc - Math.cos(th) * rad]; }, () => [0, -1, 0], [0]);
@@ -133,6 +133,8 @@ if (who === 'wynn' && !HEAD) {
     const w = [0, 0, 1], v2 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], RG = 18, SG = 24; sleeveEnd[sd] = a1;
     loft(top, trim, RG, SG, (r, i) => { const s = r / (RG - 1), a = a0 + s * (a1 - a0), ph = i / SG * 2 * Math.PI, rr = profR(s), c = S.map((x, k) => x + u[k] * a); return c.map((x, k) => x + (v2[k] * Math.cos(ph) + w[k] * Math.sin(ph)) * rr); },
       q => { const t = (q[0] - S[0]) * u[0] + (q[1] - S[1]) * u[1] + (q[2] - S[2]) * u[2]; return q.map((x, k) => x - (S[k] + u[k] * t)); }, [RG - 2], sd); }
+  // a trim band round her waist, over the hem, so no skin shows between the top and the shorts
+  loft(trim, trim, 2, 64, (r, i) => { const th = i / 64 * 2 * Math.PI, y = hem - 0.012 + r * 0.034, rad = tb.rad(th, y) + 0.012; return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; }, q => [q[0], 0, q[2] - zc], [0]);
   finish(top, trim);
   // translucent pearls studded over the top (the solid cloth stays underneath); each one sits on the surface and skins to the nearest part of her body
   { const tv = top.vp, nv = tv.length / 3; let seed = 9; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -154,7 +156,7 @@ if (who === 'wynn' && !HEAD) {
   const zs = (zA + zB) / 2, capY = crotch - 0.02, ts = table(low, () => [0, zs], capY - 0.02, waist + 0.02);
   { let w = ts.row(waist); for (let iy = 0; iy < ts.NY; iy++) if (ts.R[iy][18] > ts.R[w][18]) w = iy; ts.hang(w, 0.1); }      // from her hips the seat drops nearly straight
   const shorts = garment('Shorts_CLOTH', [0.27, 0.29, 0.34, 1]), strim = garment('ShortsTrim_CLOTH', [0.16, 0.17, 0.2, 1]), SR = 10, SS = 56;
-  const b0 = loft(shorts, strim, SR, SS, (r, i) => { const th = i / SS * 2 * Math.PI, y = waist + (capY - waist) * r / (SR - 1), rad = ts.rad(th, y + ([0.025, 0.012][r] ?? 0)) + ([-0.003, 0.005][r] ?? 0.002); return [Math.sin(th) * rad, y, zs - Math.cos(th) * rad]; }, q => [q[0], 0, q[2] - zs], [0]);      // snug at the waistband, easier below
+  const b0 = loft(shorts, strim, SR, SS, (r, i) => { const th = i / SS * 2 * Math.PI, y = waist + (capY - waist) * r / (SR - 1), rad = ts.rad(th, y + ([0.025, 0.012][r] ?? 0)) + ([-0.003, 0.005][r] ?? 0.004); return [Math.sin(th) * rad, y, zs - Math.cos(th) * rad]; }, q => [q[0], 0, q[2] - zs], [0]);      // snug at the waistband, easier below
   { const cc = shorts.vp.length / 3; shorts.vp.push(0, capY, zs); shorts.tag.push('');      // closed underneath (its own vertices, so the seat's shading is not pulled downward)
     for (let i = 0; i < SS; i++) { const k = (b0 + (SR - 1) * SS + i) * 3; shorts.vp.push(shorts.vp[k], capY, shorts.vp[k + 2]); shorts.tag.push(''); }
     for (let i = 0; i < SS; i++) face(shorts, shorts.tri, [cc, cc + 1 + i, cc + 1 + (i + 1) % SS], () => [0, -1, 0]); }
