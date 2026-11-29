@@ -249,7 +249,7 @@ float suitD(vec3 p, float arm) {
       H: { L: side(), R: side() }, lean: 0, leanGoal: 0, tilt: 0, tiltGoal: 0, scrubPh: Math.random() * 6, gazeMode: null, gazeV: new T.Vector3(),
       gx: 0, gy: 0, glanceT: rr(2.5, 4), glancing: false, talkT: 0, talk: 0, blink: rr(1, 4), blinkPh: 0, smile: 0.25, ph: Math.random() * 6,
       faceGoal: { smile: 0.25, blush: role === 'elenwe' ? 0.25 : 0, surprise: 0, shut: 0 }, face: { blush: 0, surprise: 0, shut: 0 }, acts: [], skin: null, blushDrawn: -1,
-      hair: [], sway: [], autoLean: 0, autoTilt: 0, chest: bone.C_UpperChest, eyes: [f.bone.J_Adj_L_FaceEye, f.bone.J_Adj_R_FaceEye].filter(Boolean), headBase: new T.Quaternion() };
+      hair: [], sway: [], autoLean: 0, autoTilt: 0, autoPull: 0, autoSlide: 0, slideDir: new T.Vector3(), chest: bone.C_UpperChest, eyes: [f.bone.J_Adj_L_FaceEye, f.bone.J_Adj_R_FaceEye].filter(Boolean), headBase: new T.Quaternion() };
     bones.forEach((b, i) => { if (/^HairJoint|TipSleeve|LowerSleeve|J_Sec_[LR]_Skirt/.test(b.name)) st.sway.push(i); });
     // hands: the finger axis, the palm normal, the palm centre and the grip point, all in hand-bone space
     for (const sd of SIDES) { const h = st.H[sd], hn = bone[sd + '_Hand'], sg = sd === 'L' ? 1 : -1; h.rep.side = sd;
@@ -483,7 +483,7 @@ float suitD(vec3 p, float arm) {
   function poseFig(st, dt, t) {
     const e = FOLK[st.id], f = st.f, b = st.bone;
     walkStep(st, dt); runActs(st, dt);
-    st.holder.position.set(st.x, st.y, st.z); st.holder.rotation.y = st.yaw;
+    st.holder.position.set(st.x + st.slideDir.x * st.autoSlide, st.y, st.z + st.slideDir.z * st.autoSlide); st.holder.rotation.y = st.yaw;
     f.update(dt, t);                                                                          // a ghost's float and opacity (Folk's own)
     // 1. the blended pose
     if (st.bl < 1) st.bl = Math.min(1, st.bl + dt / st.blDur);
@@ -519,7 +519,8 @@ float suitD(vec3 p, float arm) {
           if (e.scrub > 0) { figDir(st, 1, 0, 0, vK); tgt.addScaledVector(vK, Math.sin(t * 37.7 + st.scrubPh) * 0.10 * e.scrub); }
           b[sd + '_UpperArm'].getWorldPosition(vJ); vK.copy(vJ).sub(tgt); const dd = vK.length(); vK.normalize();
           tool = held; held.tipT = held.tipT || new T.Vector3(); held.tipT.copy(tgt); tgt.addScaledVector(vK, Math.min(held.tipLen, Math.max(0, dd - 0.12))); }
-        else if (e.scrub > 0) { figDir(st, 1, 0, 0, vK); tgt.addScaledVector(vK, Math.sin(t * 31.4 + st.scrubPh) * 0.04 * e.scrub); } }
+        else if (e.scrub > 0) { figDir(st, 1, 0, 0, vK); tgt.addScaledVector(vK, Math.sin(t * 31.4 + st.scrubPh) * 0.04 * e.scrub); }
+        if (st.autoPull > 0) { b[sd + '_UpperArm'].getWorldPosition(vK); vK.sub(tgt); vK.y = 0; if (vK.lengthSq() > 1e-6) tgt.addScaledVector(vK.normalize(), st.autoPull); } }
       if (on && h.w < 0.02) { b[sd + '_Hand'].localToWorld(h.cur.copy(h.palmLocal)); }        // start from where the hand is now
       if (on) h.cur.lerp(tgt, 1 - Math.exp(-9 * dt));
       h.w = ease(h.w, on ? 1 : 0, on ? 6 : 4, dt); if (!on && h.w < 0.003) h.w = 0;
@@ -550,8 +551,14 @@ float suitD(vec3 p, float arm) {
     // reach out of range: first tilt toward the player (to 0.35), then lean (to 0.6), as the contract's tuning protocol says; ease back once inside
     let over = -1; for (const sd of SIDES) { const h = st.H[sd]; if (h.on && h.w > 0.9) over = Math.max(over, h.rep.dist - h.rep.max); }
     if (over > -0.005) { if (st.tiltGoal + st.autoTilt < 0.35) st.autoTilt = Math.min(0.35 - st.tiltGoal, st.autoTilt + dt * 0.5);
-      else if (st.leanGoal + st.autoLean < 0.6) st.autoLean = Math.min(0.6 - st.leanGoal, st.autoLean + dt * 0.5); }
-    else if (over < -0.04 || over === -1) { st.autoLean = Math.max(0, st.autoLean - dt * 0.25); st.autoTilt = Math.max(0, st.autoTilt - dt * 0.25); }
+      else if (st.leanGoal + st.autoLean < 0.6) st.autoLean = Math.min(0.6 - st.leanGoal, st.autoLean + dt * 0.5);
+      else if (st.autoPull < 0.06) st.autoPull = Math.min(0.06, st.autoPull + dt * 0.1);                  // 3. the touch moves up to 6 cm toward her
+      else if (st.autoSlide < 0.08 && !st.move) {                                                       // 4. she shifts her seat up to 8 cm toward it
+        if (st.autoSlide === 0) { st.slideDir.set(0, 0, 0); for (const sd of SIDES) if (st.H[sd].on) st.slideDir.add(st.H[sd].goal); st.bone.C_Hips.getWorldPosition(vA);
+          st.slideDir.y = 0; st.slideDir.x = st.slideDir.x / ((st.H.L.on ? 1 : 0) + (st.H.R.on ? 1 : 0)) - vA.x; st.slideDir.z = st.slideDir.z / ((st.H.L.on ? 1 : 0) + (st.H.R.on ? 1 : 0)) - vA.z; st.slideDir.normalize(); }
+        st.autoSlide = Math.min(0.08, st.autoSlide + dt * 0.12); } }
+    else if (over < -0.04 || over === -1) { st.autoLean = Math.max(0, st.autoLean - dt * 0.25); st.autoTilt = Math.max(0, st.autoTilt - dt * 0.25);
+      st.autoPull = Math.max(0, st.autoPull - dt * 0.05); if (over === -1 || st.move) st.autoSlide = Math.max(0, st.autoSlide - dt * 0.08); }
     // 6. head and eyes: 0.7 of the gaze on the head, the rest on the eyes
     const hd = b.C_Head; let gm = st.gazeMode, tgtOn = true;
     const busy = st.H.L.on || st.H.R.on || st.acts.length > 0;
