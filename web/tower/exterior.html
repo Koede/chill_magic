@@ -24,7 +24,7 @@ body.embed .ctl,body.embed #toast{display:none!important}
 (function () {
 const K = window.TowerKit; if (!K || !window.THREE) { if (K) K.start({ title: 'The Tower on the Cliff' }); return; }
 const T = window.THREE, P = K.PLAN, Q = new URLSearchParams(location.search);
-const EMBED = Q.has('embed'), D2R = Math.PI / 180, SEA = -18, LH = K.LIGHTHOUSE_DEG;
+const EMBED = Q.has('embed'), BACKDROP = Q.has('backdrop'), D2R = Math.PI / 180, SEA = -18, LH = K.LIGHTHOUSE_DEG;
 let view = 'outside', setView = () => {};
 
 /* The kit looks for things to click along the middle of the screen. Outside there is no cross-hair,
@@ -686,10 +686,15 @@ void main(){
     myRain.visible = view === 'outside' && ms.rain > .01; myRain.material.opacity = ms.rain * .32;
     if (myRain.visible) { for (let i = 0; i < RN; i++) { const o = i * 6, d = rspd[i] * dt; rpos[o + 1] -= d; rpos[o + 4] -= d; if (rpos[o + 1] < -9) { rpos[o + 1] += 18; rpos[o + 4] += 18; } } rgeo.attributes.position.needsUpdate = true; myRain.position.copy(camera.position); }
     // sounds: the foghorn now and then, an owl at night
-    nextHorn -= dt; if (nextHorn < 0) { ctx.sound.oneshot('castle/foghorn_distant.ogg', m.rain ? .45 : .3); nextHorn = (m.rain ? 28 : 45) + Math.random() * 40; }
-    if (ctx.mood === 'night') { nextOwl -= dt; if (nextOwl < 0) { ctx.sound.oneshot('creatures/owl_hoot_distant.ogg', .35); nextOwl = 20 + Math.random() * 35; } }
+    if (!BACKDROP) { nextHorn -= dt; } if (nextHorn < 0) { ctx.sound.oneshot('castle/foghorn_distant.ogg', m.rain ? .45 : .3); nextHorn = (m.rain ? 28 : 45) + Math.random() * 40; }
+    if (ctx.mood === 'night' && !BACKDROP) { nextOwl -= dt; if (nextOwl < 0) { ctx.sound.oneshot('creatures/owl_hoot_distant.ogg', .35); nextOwl = 20 + Math.random() * 35; } }
     // sitting at the window
-    if (view === 'window') {
+    if (view === 'window' && BACKDROP && window.WV_CAM) {      // the backdrop of a room's windows: the room says where you stand and where you look, every frame
+      const c = window.WV_CAM; camera.position.set(WCAM.x + c.p[0], WCAM.y + c.p[1], WCAM.z + c.p[2]); const cp = Math.cos(c.pitch);
+      camera.lookAt(camera.position.x + Math.cos(c.yaw) * cp, camera.position.y + Math.sin(c.pitch), camera.position.z + Math.sin(c.yaw) * cp);
+      if (camera.fov !== c.fov || Math.abs(camera.aspect - c.aspect) > 1e-3) { camera.fov = c.fov; camera.aspect = c.aspect; camera.updateProjectionMatrix(); }
+      if (c.mood && c.mood !== ctx.mood && ctx.setMood) ctx.setMood(c.mood);
+    } else if (view === 'window') {
       camera.position.copy(WCAM); camera.position.y += Math.sin(t * .9) * .004;
       const cp = Math.cos(look.pitch); camera.lookAt(WCAM.x + Math.cos(look.yaw) * cp, camera.position.y + Math.sin(look.pitch), WCAM.z + Math.sin(look.yaw) * cp);
       dropsA.material.opacity = ms.rain * .75; dropsB.material.opacity = ms.rain * .8; dropsB.material.map.offset.y = t * (.03 + ms.rain * .05);
@@ -706,9 +711,9 @@ void main(){
   canvas.addEventListener('pointerup', e => { wdrag = null; if (e.pointerType !== 'mouse') setTimeout(() => { ptrOn = false; }, 60); });
   canvas.addEventListener('pointerleave', () => { ptrOn = false; });
   function apply(v) {
-    view = v; inside.visible = v === 'window'; inLamp.on = v === 'window'; cfg.orbitSpin = v === 'outside';
+    view = v; inside.visible = v === 'window' && !BACKDROP; inLamp.on = v === 'window' && !BACKDROP; cfg.orbitSpin = v === 'outside';
     camera.fov = v === 'window' ? 66 : 50; camera.updateProjectionMatrix();
-    ctx.sound.scale(v === 'window' ? 1 : .5); if (cfg._mood && ctx.mood) cfg._mood(ctx.mood, K.MOODS[ctx.mood]);
+    ctx.sound.scale(BACKDROP ? 0 : v === 'window' ? 1 : .5); if (cfg._mood && ctx.mood) cfg._mood(ctx.mood, K.MOODS[ctx.mood]);
     document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   }
   setView = v => {
