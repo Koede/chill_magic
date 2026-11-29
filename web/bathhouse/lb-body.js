@@ -251,11 +251,11 @@ LB.modules.body = function (LB) {
         if (h.on && h.tgt) h.last.copy(h.tgt);
         if (h.e <= 0) continue;
         const cam = LB.camera, sx = k === 'L' ? -0.20 : 0.20, w = h.e * h.e * (3 - 2 * h.e); cam.updateMatrixWorld();
-        cs.set(sx, -0.35, -0.10); cam.localToWorld(cs); you.worldToLocal(cs);
+        cs.set(sx, -0.24, -0.30); cam.localToWorld(cs); you.worldToLocal(cs);
         cr.set(sx * 0.8, -0.30, -0.30); cam.localToWorld(cr); you.worldToLocal(cr);
         cw.copy(h.last); you.worldToLocal(cw); cw.sub(cr).multiplyScalar(w).add(cr);                      // palm
         fdir.subVectors(cw, cs).normalize(); wr[0].copy(cw).addScaledVector(fdir, -0.055);
-        seg(cs, wr[0], 0.034); sph(wr[0], 0.027); hand(cw, fdir, k === 'L' ? 1 : -1, h.curl, h.roll);
+        seg(cs, wr[0], 0.029); sph(wr[0], 0.024); hand(cw, fdir, k === 'L' ? 1 : -1, h.curl, h.roll);
       }
       limbs.count = nSeg; balls.count = nSph; limbs.instanceMatrix.needsUpdate = true; balls.instanceMatrix.needsUpdate = true;
       coreGeo.attributes.position.needsUpdate = true; coreGeo.attributes.normal.needsUpdate = true;
