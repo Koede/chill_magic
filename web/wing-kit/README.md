@@ -25,7 +25,7 @@ URL options for stills and tests: `?mood=`, `?weather=drizzle|rain|storm`, `?at=
 - **Headmaster:** his spectacles move each day (five spots). Find them, then ask the west-wall portrait to move: behind it is a book of small comforts.
 
 ## Decisions
-- No characters in these four rooms; the Baths are empty and calm. The one exception is the secret Lantern Bath behind them (`web/bathhouse/README.md`), where Elenwë and Juniper wait. Bartleby the owl is the only creature. The Headmaster is out looking for his spectacles (note on the blotter).
+- No characters in these four rooms; the Baths are empty and calm. The one exception is the secret Lantern Bath behind them (`web/bathhouse/README.md`), where Elenwë and Wynn wait. Bartleby the owl is the only creature. The Headmaster is out looking for his spectacles (note on the blotter).
 - Not built yet, so every door says it is stuck: corridor, gallery, tower stair, Greenhouse crawlway.
 - The shared render kit (PR #16) targets three.js 0.170 modules, these pages use the r128 global build like the bedroom and library, so the look comes from `kit.js` itself (ACES tone mapping, PBR sets, env light, shafts, steam). Moving to the render kit is a follow-up for when the rooms are merged.
-- Models: none of the scanned props are bundled in these pages yet; furniture is procedural over the shared PBR textures.
+- Models: none of the scanned props are bundled in these four pages yet; furniture is procedural over the shared PBR textures. The Lantern Bath (`web/bathhouse/`) is the first wing room to use them: `E.model` for the lion, mirror frame and props, bulk texture paths through `E.mat`, and a room probe for the marble and water reflections (see `web/bathhouse/README.md`).

@@ -7,8 +7,8 @@
   // No tower landings, no lone tower: the only exterior is the window view inside the circle room.
   var AREAS = {
     'bedroom': { home: true, page: '../bedroom/playable.html' },
-    'attic': {}, 'library-balcony': {}, 'library': {}, 'library-restricted': {}
-    // 'bathhouse': {}   // wired in once the Lantern Bath overhaul has merged (see tryWire below)
+    'attic': {}, 'library-balcony': {}, 'library': {}, 'library-restricted': {},
+    'bathhouse': {}   // the Lantern Bath: self-contained, unloaded with its frame (LB.dispose on pagehide)
   };
   var $ = function (id) { return document.getElementById(id); };
   var home = $('home'), visit = $('visit'), fade = $('fade'), say = $('say');
