@@ -161,7 +161,7 @@ When step 7 arrives, the bathhouse should need a manifest and a thin `enter` and
 
 1. Is r170 the right single three.js version? (Recommended: yes.)
 2. Is Stage A (iframe shell first, about a week) acceptable as the first deliverable, or should the plan skip straight to modules?
-3. Should this web shell be named as the long-term build, or is it still a prototype beside the Unreal plan? (`prompt.md` leaves this open.)
+3. ~~Is the web shell the long-term build?~~ **Answered by Forest (2026-11-29): the web build is a prototype that sits beside a 3D engine at some point.** So keep the shell and room contract light, keep content in `data/` and the shared JSON, and do not over-invest in porting every kit.
 
 ## Suggested next action
 
