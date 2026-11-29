@@ -10,7 +10,8 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prune, dedup } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import fs from 'fs'; import path from 'path';
-const [who, mode, src, out] = process.argv.slice(2), HEAD = mode === 'head', ELENWE = who === 'elenwe', VITA = who === 'wynn', HESK = who === 'hesketh';
+const [who, mode, src, out] = process.argv.slice(2), HEAD = mode === 'head', ELENWE = who === 'elenwe', VITA = who === 'wynn' && /Vita\.vrm$/.test(src),      // Wynn's head comes from Vita; her body, in its white dress, from HairSample_Female
+  HESK = who === 'hesketh';
 const DROP = process.env.DROP ? new RegExp(process.env.DROP) : null;      // extra head materials to remove, for trying things out
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(src); const root = doc.getRoot();
@@ -47,126 +48,24 @@ for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) { c
   if (HEAD ? (!isHead || (ELENWE && /HAIR_02/.test(n)) || (VITA && /EyeExtra|HAIR_03/.test(n)) || (DROP && DROP.test(n))) : (isHead || /Shoes|Accessory/.test(n))) p.dispose(); }
 for (const mesh of root.listMeshes()) if (!mesh.listPrimitives().length) { for (const n of mesh.listParents()) if (n.propertyType === 'Node') n.dispose(); mesh.dispose(); }
 
-// Wynn's outfit: the sample's sci-fi bodysuit is replaced by a cute puff-sleeve peasant blouse (cropped, midriff bare) and cargo shorts, everyday clothes for an adult.
-// Both are built here as loose garments, not copies of her skin: at each height the cloth takes the convex outline of her body there (so it bridges hollows instead
-// of following them), plus some ease, and hangs straight down from her widest points. Every garment vertex is then skinned like the nearest point of her body.
-if (VITA && !HEAD) {
-  const skin = root.listSkins()[0], joints = skin.listJoints(), J = n => joints.findIndex(j => j.getName() === 'J_Bip_' + n), P = n => joints[J(n)].getWorldTranslation();
-  for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) if (/CLOTH/.test(p.getMaterial().getName())) p.dispose();
-  const body = root.listMeshes().flatMap(m => m.listPrimitives()).find(p => /Body_00_SKIN/.test(p.getMaterial().getName())), mesh = body.listParents().find(x => x.propertyType === 'Mesh');
-  const pos = body.getAttribute('POSITION'), ji = body.getAttribute('JOINTS_0'), jw = body.getAttribute('WEIGHTS_0'), idx = body.getIndices().getArray();
-  const hipY = P('C_Hips')[1], chestY = P('C_Chest')[1], neckY = P('C_Neck')[1], shX = Math.abs(P('L_UpperArm')[0]), shY = P('L_UpperArm')[1], legY = P('L_UpperLeg')[1];
-  const buf = root.listBuffers()[0], A = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
-  const bodyP = [], bodyDom = [];
-  for (let v = 0; v < pos.getCount(); v++) { bodyP.push(pos.getElement(v, [])); const a = ji.getElement(v, []), w = jw.getElement(v, []); let b = 0; for (let k = 1; k < 4; k++) if (w[k] > w[b]) b = k; bodyDom.push(joints[a[b]].getName()); }
-  const sideOf = { L: Math.sign(P('L_UpperLeg')[0]) || 1, R: Math.sign(P('R_UpperLeg')[0]) || -1 };
-
-  // ---- tools
-  // The convex outline of a set of points around a centre, as a distance for each of NA directions (direction k points along x = sin, z = -cos: 0 is her front).
-  const outline = (pts, NA) => { if (pts.length < 3) return null; pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
-    for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
-    const h = lo.slice(0, -1).concat(up.slice(0, -1)), out = new Float32Array(NA); if (h.length < 3) return null;
-    for (let k = 0; k < NA; k++) { const th = k / NA * 2 * Math.PI, d = [Math.sin(th), Math.cos(th)];
-      for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], e = [b[0] - a[0], b[1] - a[1]], den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) continue;
-        const t = (a[0] * e[1] - a[1] * e[0]) / den, s = (a[0] * d[1] - a[1] * d[0]) / den; if (t > 0 && s >= -1e-6 && s <= 1 + 1e-6) out[k] = Math.max(out[k], t); } }
-    return out; };
-  // Outlines of the kept body vertices for a stack of heights (rows 1 cm apart, yLo up to yHi), around a centre that may move with height; smoothed up and down.
-  const NA = 72, DY = 0.01;
-  const table = (keep, centre, yLo, yHi) => { const NY = Math.round((yHi - yLo) / DY) + 1, rows = Array.from({ length: NY }, () => []);
-    for (let v = 0; v < bodyP.length; v++) { if (!keep(v)) continue; const q = bodyP[v], f = (q[1] - yLo) / DY; for (let iy = Math.max(0, Math.ceil(f - 1.5)); iy <= Math.min(NY - 1, Math.floor(f + 1.5)); iy++) { const c = centre(yLo + iy * DY); rows[iy].push([q[0] - c[0], -(q[2] - c[1])]); } }
-    let R = rows.map(r => outline(r, NA)); for (let k = 0; k < NY; k++) for (let iy = 0; iy < NY; iy++) if (!R[iy]) R[iy] = R[iy + 1] || R[iy - 1] || null;
-    R = R.map(r => r || new Float32Array(NA).fill(0.05));
-    for (let k = 0; k < 2; k++) R = R.map((r, iy) => r.map((x, ia) => (x * 2 + R[Math.max(0, iy - 1)][ia] + R[Math.min(NY - 1, iy + 1)][ia]) / 4));
-    const t = { R, NY, yLo, row: y => Math.max(0, Math.min(NY - 1, Math.round((y - yLo) / DY))) };
-    // cloth hangs: going down from row `from`, it comes back in toward the body by at most `slope` (0 = straight down) in the directions that `where` allows
-    t.hang = (from, slope, where = () => true) => { for (let iy = Math.min(NY - 2, from - 1); iy >= 0; iy--) for (let ia = 0; ia < NA; ia++) if (where(ia / NA * 2 * Math.PI)) R[iy][ia] = Math.max(R[iy][ia], R[iy + 1][ia] - slope * DY); };
-    t.rad = (th, y) => { const fy = Math.max(0, Math.min(NY - 1.001, (y - yLo) / DY)), fa = ((th / (2 * Math.PI) * NA) % NA + NA) % NA, iy = fy | 0, ia = fa | 0, ty = fy - iy, ta = fa - ia, g = (a, b) => R[a][b % NA];
-      return (g(iy, ia) * (1 - ta) + g(iy, ia + 1) * ta) * (1 - ty) + (g(iy + 1, ia) * (1 - ta) + g(iy + 1, ia + 1) * ta) * ty; };
-    return t; };
-  const garment = (name, rgb) => ({ vp: [], tag: [], tri: [], mat: doc.createMaterial(name).setBaseColorFactor(rgb).setDoubleSided(true) });
-  // add a triangle to list `tris` of garment g, wound so that it faces the way out(p) points
-  const face = (g, tris, t, out) => { const [A0, B0, C0] = t.map(k => [g.vp[k * 3], g.vp[k * 3 + 1], g.vp[k * 3 + 2]]), u = B0.map((x, k) => x - A0[k]), w = C0.map((x, k) => x - A0[k]);
-    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], o = out(A0); if (n[0] * o[0] + n[1] * o[1] + n[2] * o[2] < 0) t.reverse(); tris.push(...t); };
-  // a grid of rings x segments, closed around, added to garment g; rows listed in trimRows go to the trim garment tr. tag 'L' or 'R' ties the piece to that side of her body.
-  const loft = (g, tr, rings, segs, point, out, trimRows, tag = '') => { const b = g.vp.length / 3; for (let r = 0; r < rings; r++) for (let i = 0; i < segs; i++) { g.vp.push(...point(r, i)); g.tag.push(tag); }
-    for (let r = 0; r < rings - 1; r++) for (let i = 0; i < segs; i++) { const a = b + r * segs + i, c = b + r * segs + (i + 1) % segs, d = a + segs, e = c + segs;
-      for (const t of [[a, c, d], [c, e, d]]) face(g, (trimRows.includes(r) ? tr : g).tri, t, out); } return b; };
-  const block = (g, tris, c, h, tag) => { const b = g.vp.length / 3; for (const dx of [-1, 1]) for (const dy of [-1, 1]) for (const dz of [-1, 1]) { g.vp.push(c[0] + dx * h[0], c[1] + dy * h[1], c[2] + dz * h[2]); g.tag.push(tag); }
-    for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) for (const t of [[f[0], f[1], f[2]], [f[0], f[2], f[3]]]) face(g, tris, t.map(k => b + k), q => q.map((x, k) => x - c[k])); };
-  // skin every garment vertex like the nearest point of her body (on its own side, for a tagged piece), give it smooth normals, and add it to her mesh
-  const finish = (g, tr) => { const vp = g.vp, n = vp.length / 3, vj = new Uint16Array(n * 4), vw = new Float32Array(n * 4), vn = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) { let best = 0, bd = 1e9; const sx = g.tag[k] ? sideOf[g.tag[k]] : 0;
-      for (let v = 0; v < bodyP.length; v++) { const q = bodyP[v]; if ((sx && q[0] * sx < -0.002) || /Head|Neck|Hand|Thumb|Index|Middle|Ring|Little|Foot|Toe/.test(bodyDom[v])) continue; const dd = (q[0] - vp[k * 3]) ** 2 + (q[1] - vp[k * 3 + 1]) ** 2 + (q[2] - vp[k * 3 + 2]) ** 2; if (dd < bd) { bd = dd; best = v; } }
-      vj.set(ji.getElement(best, []), k * 4); vw.set(jw.getElement(best, []), k * 4); }
-    for (const x of [g, tr]) for (let t = 0; t < x.tri.length; t += 3) { const [a, b2, c] = [x.tri[t], x.tri[t + 1], x.tri[t + 2]], U = [0, 1, 2].map(k => vp[b2 * 3 + k] - vp[a * 3 + k]), W = [0, 1, 2].map(k => vp[c * 3 + k] - vp[a * 3 + k]);
-      const N = [U[1] * W[2] - U[2] * W[1], U[2] * W[0] - U[0] * W[2], U[0] * W[1] - U[1] * W[0]]; for (const k of [a, b2, c]) for (let m = 0; m < 3; m++) vn[k * 3 + m] += N[m]; }
-    for (let k = 0; k < n; k++) { const l = Math.hypot(vn[k * 3], vn[k * 3 + 1], vn[k * 3 + 2]) || 1; for (let m = 0; m < 3; m++) vn[k * 3 + m] /= l; }
-    const aP = A('VEC3', new Float32Array(vp)), aN = A('VEC3', vn), aJ = A('VEC4', vj), aW = A('VEC4', vw);
-    for (const x of [g, tr]) mesh.addPrimitive(doc.createPrimitive().setMaterial(x.mat).setIndices(A('SCALAR', new Uint32Array(x.tri))).setAttribute('POSITION', aP).setAttribute('NORMAL', aN).setAttribute('JOINTS_0', aJ).setAttribute('WEIGHTS_0', aW)); };
-
-  // ---- the blouse
-  const torso = v => !/Hand|Thumb|Index|Middle|Ring|Little|LowerArm|Head|Neck|Leg|Foot|Toe/.test(bodyDom[v]) && Math.abs(bodyP[v][0]) < shX + 0.02;
-  const shTop = shY + 0.005; let zLo = 9, zHi = -9;
-  for (let v = 0; v < bodyP.length; v++) { const q = bodyP[v]; if (torso(v) && Math.abs(q[1] - chestY) < 0.03) { zLo = Math.min(zLo, q[2]); zHi = Math.max(zHi, q[2]); } }
-  const zc = (zLo + zHi) / 2, tb = table(torso, () => [0, zc], hipY + 0.05, shTop + 0.03);
-  // her bust line (where the front reaches furthest) and her natural waist (the narrowest row under it): the blouse hangs from the first and is cropped at the second
-  let iyB = tb.row(chestY + 0.03), iyW; for (let iy = iyB; iy <= tb.row(neckY - 0.08); iy++) if (tb.R[iy][5] > tb.R[iyB][5]) iyB = iy;
-  iyW = iyB - 3; for (let iy = tb.row(hipY + 0.1); iy <= iyB - 3; iy++) if (tb.R[iy][18] < tb.R[iyW][18]) iyW = iy;
-  const bustY = tb.yLo + iyB * DY, hem = tb.yLo + iyW * DY - 0.005;
-  tb.hang(iyB, 0.12, th => Math.abs(Math.sin(th)) < 0.85);        // from the bust down, front and back; under the arms it stays on the ribs
-  // the neckline dips to a soft scoop at the front, less at the back, and rises to the points of the shoulders, where the sleeves take over
-  const scoop = Math.max(bustY + 0.04, neckY - 0.115), backTop = neckY - 0.06;
-  const neckline = th => { const side = Math.abs(Math.sin(th)), front = Math.cos(th) > 0, lo = front ? scoop : backTop; return lo + (shTop - lo) * Math.pow(side, front ? 2.2 : 2); };
-  const top = garment('Top_CLOTH', [0.5, 0.58, 0.9, 1]), trim = garment('Trim_CLOTH', [0.2, 0.26, 0.58, 1]), ROWS = 16, SEG = 64;
-  loft(top, trim, ROWS, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, t = r / (ROWS - 1), y = hem + t * (neckline(th) - hem), rad = tb.rad(th, y) + 0.014 - 0.011 * Math.max(0, 1 - (ROWS - 1 - r) / 3) + (r === 0 ? 0.004 : 0); return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; },
-    q => [q[0], 0, q[2] - zc], [0, ROWS - 2]);      // loose in the body, lying on her skin at the neckline (no gap to look down)
-  // the hem is turned under and meets her waist, so there is nothing to see up under the blouse
-  loft(top, trim, 2, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, rad = r ? tb.rad(th, hem + 0.012) + 0.002 : tb.rad(th, hem) + 0.018; return [Math.sin(th) * rad, hem + r * 0.012, zc - Math.cos(th) * rad]; }, () => [0, -1, 0], [0]);
-  // puff sleeves: a balloon around each upper arm that closes into a dome over the shoulder, is gathered above the elbow and ends in a small cuff
-  const prof = [[0, 0.006], [0.07, 0.046], [0.16, 0.07], [0.32, 0.09], [0.52, 0.098], [0.72, 0.088], [0.88, 0.056], [0.94, 0.053], [1, 0.06]];
-  const profR = s => { let k = 0; while (k < prof.length - 2 && s > prof[k + 1][0]) k++; const [s0, r0] = prof[k], [s1, r1] = prof[k + 1], u = Math.max(0, Math.min(1, (s - s0) / (s1 - s0))), e = u * u * (3 - 2 * u); return r0 + (r1 - r0) * e; };
-  const sleeveEnd = {};
-  for (const sd of ['L', 'R']) { const S = P(sd + '_UpperArm'), E2 = P(sd + '_LowerArm'), d = E2.map((x, k) => x - S[k]), len = Math.hypot(...d), u = d.map(x => x / len), a0 = -0.035, a1 = Math.min(0.15, len * 0.66);
-    const w = [0, 0, 1], v2 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], RG = 18, SG = 24; sleeveEnd[sd] = a1;
-    loft(top, trim, RG, SG, (r, i) => { const s = r / (RG - 1), a = a0 + s * (a1 - a0), ph = i / SG * 2 * Math.PI, rr = profR(s), c = S.map((x, k) => x + u[k] * a); return c.map((x, k) => x + (v2[k] * Math.cos(ph) + w[k] * Math.sin(ph)) * rr); },
-      q => { const t = (q[0] - S[0]) * u[0] + (q[1] - S[1]) * u[1] + (q[2] - S[2]) * u[2]; return q.map((x, k) => x - (S[k] + u[k] * t)); }, [RG - 2], sd); }
-  finish(top, trim);
-
-  // ---- the cargo shorts: a seat from the waistband to a seam just under the crotch, closed underneath, and two straight, roomy legs to above the knee
-  const waist = hipY + 0.04, shortsEnd = legY - 0.27, low = v => /Hips|UpperLeg|Spine/.test(bodyDom[v]) && bodyP[v][1] < waist + 0.05; let crotch = legY, zA = 9, zB = -9;
-  for (let v = 0; v < bodyP.length; v++) { const q = bodyP[v]; if (!low(v)) continue; if (Math.abs(q[0]) < 0.012 && /Hips/.test(bodyDom[v])) crotch = Math.min(crotch, q[1]); if (Math.abs(q[1] - hipY) < 0.03) { zA = Math.min(zA, q[2]); zB = Math.max(zB, q[2]); } }
-  const zs = (zA + zB) / 2, capY = crotch - 0.02, ts = table(low, () => [0, zs], capY - 0.02, waist + 0.02);
-  { let w = ts.row(waist); for (let iy = 0; iy < ts.NY; iy++) if (ts.R[iy][18] > ts.R[w][18]) w = iy; ts.hang(w, 0.1); }      // from her hips the seat drops nearly straight
-  const shorts = garment('Shorts_CLOTH', [0.55, 0.56, 0.38, 1]), strim = garment('ShortsTrim_CLOTH', [0.37, 0.38, 0.24, 1]), SR = 10, SS = 56;
-  const b0 = loft(shorts, strim, SR, SS, (r, i) => { const th = i / SS * 2 * Math.PI, y = waist + (capY - waist) * r / (SR - 1), rad = ts.rad(th, y + ([0.025, 0.012][r] ?? 0)) + ([-0.003, 0.005][r] ?? 0.009); return [Math.sin(th) * rad, y, zs - Math.cos(th) * rad]; }, q => [q[0], 0, q[2] - zs], [0]);      // snug at the waistband, easier below
-  { const cc = shorts.vp.length / 3; shorts.vp.push(0, capY, zs); shorts.tag.push('');      // closed underneath (its own vertices, so the seat's shading is not pulled downward)
-    for (let i = 0; i < SS; i++) { const k = (b0 + (SR - 1) * SS + i) * 3; shorts.vp.push(shorts.vp[k], capY, shorts.vp[k + 2]); shorts.tag.push(''); }
-    for (let i = 0; i < SS; i++) face(shorts, shorts.tri, [cc, cc + 1 + i, cc + 1 + (i + 1) % SS], () => [0, -1, 0]); }
-  for (const sd of ['L', 'R']) { const K = P(sd + '_UpperLeg'), N2 = P(sd + '_LowerLeg'), ax = y => { const t = (K[1] - y) / (K[1] - N2[1]); return [K[0] + (N2[0] - K[0]) * t, K[2] + (N2[2] - K[2]) * t]; }, own = new RegExp('_' + sd + '_(Upper|Lower)Leg');
-    const tl = table(v => own.test(bodyDom[v]), ax, shortsEnd - 0.02, capY + 0.06); tl.hang(tl.row(capY), 0);       // straight down from the seam
-    // Each leg hangs straight from the bottom edge of the seat on its outer side, front and back (so the shorts fall in one line from the hips), follows the
-    // thigh loosely on the inside, and stops just short of the centre line, which leaves a seam between the two legs.
-    const LR = 10, LS = 36, yTop = capY, sg = sideOf[sd], edge = Array.from({ length: SS }, (_, i) => { const th = i / SS * 2 * Math.PI, rad = ts.rad(th, capY) + 0.009; return [Math.sin(th) * rad, zs - Math.cos(th) * rad]; });
-    const toEdge = (c, d) => { let best = 0; for (let i = 0; i < SS; i++) { const a = [edge[i][0] - c[0], edge[i][1] - c[1]], b = edge[(i + 1) % SS], e = [b[0] - edge[i][0], b[1] - edge[i][1]], den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) continue;
-      const t = (a[0] * e[1] - a[1] * e[0]) / den, u = (a[0] * d[1] - a[1] * d[0]) / den; if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.max(best, t); } return best; };
-    loft(shorts, strim, LR, LS, (r, i) => { const t = r / (LR - 1), y = yTop + (shortsEnd - yTop) * t, c = ax(y), ph = i / LS * 2 * Math.PI, d = [Math.sin(ph), -Math.cos(ph)], k = Math.max(0, Math.min(1, (d[0] * sg + 0.55) / 0.55));
-      let rad = tl.rad(ph, y) + 0.012; rad += Math.max(0, toEdge(c, d) - rad) * k * k * (3 - 2 * k);
-      const x = c[0] + d[0] * rad; return [sg * Math.max(0.005, x * sg), y, c[1] + d[1] * rad]; },
-      q => { const c = ax(q[1]); return [q[0] - c[0], 0, q[2] - c[1]]; }, [LR - 2], sd);
-    // a patch pocket with a flap on the outside of each thigh
-    const py = capY - (capY - shortsEnd) * 0.52, c = ax(py), px = c[0] + sg * (Math.max(tl.rad(sg > 0 ? Math.PI / 2 : Math.PI * 1.5, py) + 0.012, toEdge(c, [sg, 0])) + 0.01);
-    block(shorts, shorts.tri, [px, py, c[1]], [0.012, 0.05, 0.047], sd); block(shorts, strim.tri, [px + sg * 0.003, py + 0.04, c[1]], [0.013, 0.014, 0.05], sd); }
-  finish(shorts, strim);
-
-  // skin that is well inside the clothes is removed, so it can never poke through them
-  const hidden = v => { const q = bodyP[v], d = bodyDom[v];
-    if (/UpperArm/.test(d)) return Math.abs(q[0]) > shX + 0.01 && Math.abs(q[0]) < shX + sleeveEnd.L - 0.03;
-    if (low(v) && q[1] < waist - 0.05 && q[1] > shortsEnd + 0.03) return true;
-    return torso(v) && q[1] > hem + 0.035 && q[1] < neckline(Math.atan2(q[0], -(q[2] - zc))) - 0.035; };
-  const keepI = []; for (let t = 0; t < idx.length; t += 3) if (!(hidden(idx[t]) && hidden(idx[t + 1]) && hidden(idx[t + 2]))) keepI.push(idx[t], idx[t + 1], idx[t + 2]);
-  body.setIndices(A('SCALAR', new Uint32Array(keepI)));
+// Wynn's bubble dress: her white dress is studded all over with glossy pearl bubbles, pinned to it so they move with the cloth (a pop-star stage costume; the dress stays whole under them).
+if (who === 'wynn' && !HEAD) {
+  const joints = root.listSkins()[0].listJoints();
+  const dress = root.listMeshes().flatMap(m => m.listPrimitives()).find(p => /Tops/.test(p.getMaterial().getName())), mesh = dress.listParents().find(x => x.propertyType === 'Mesh');
+  const pos = dress.getAttribute('POSITION'), nor = dress.getAttribute('NORMAL'), ji = dress.getAttribute('JOINTS_0'), jw = dress.getAttribute('WEIGHTS_0'), buf = root.listBuffers()[0];
+  const A = (type, arr) => doc.createAccessor().setType(type).setArray(arr).setBuffer(buf);
+  let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, order = [...Array(pos.getCount()).keys()].sort(() => rnd() - 0.5), picked = [];
+  const legJ = new Set(joints.map((j, i) => [j, i]).filter(([j]) => /Leg|Foot|Toe/.test(j.getName())).map(([, i]) => i));      // no studs on her legs
+  for (const v of order) { const q = pos.getElement(v, []), r = 0.016 + 0.024 * rnd() * rnd(); if (legJ.has(ji.getElement(v, [])[0]) || legJ.has(ji.getElement(v, [])[1])) continue; if (picked.every(([p, pr]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > (r + pr) * 1.02)) picked.push([q, r, v]); }
+  const tints = [['BubblePink_CLOTH', [1, 0.86, 0.94, 1]], ['BubbleBlue_CLOTH', [0.82, 0.93, 1, 1]], ['BubbleLilac_CLOTH', [0.9, 0.86, 1, 1]]];
+  const groups = tints.map(() => []), vp = [], vn = [], vj = [], vw = [], LA = 7, LO = 10;
+  picked.forEach(([q, r, v], k) => { const n = nor.getElement(v, []), c = q.map((x, m) => x + n[m] * r * 0.45), b = vp.length / 3, J0 = ji.getElement(v, []), W0 = jw.getElement(v, []);
+    for (let i = 0; i <= LA; i++) for (let o = 0; o < LO; o++) { const a = i / LA * Math.PI, t = o / LO * 2 * Math.PI, d = [Math.sin(a) * Math.cos(t), Math.cos(a), Math.sin(a) * Math.sin(t)]; vp.push(...c.map((x, m) => x + d[m] * r)); vn.push(...d); vj.push(...J0); vw.push(...W0); }
+    for (let i = 0; i < LA; i++) for (let o = 0; o < LO; o++) { const p0 = b + i * LO + o, p1 = b + i * LO + (o + 1) % LO; groups[k % 3].push(p0, p2(p0), p1, p1, p2(p0), p2(p1)); } });
+  function p2(x) { return x + LO; }
+  const aP = A('VEC3', new Float32Array(vp)), aN = A('VEC3', new Float32Array(vn)), aJ = A('VEC4', new Uint16Array(vj)), aW = A('VEC4', new Float32Array(vw));
+  tints.forEach(([name, rgb], g) => mesh.addPrimitive(doc.createPrimitive().setMaterial(doc.createMaterial(name).setBaseColorFactor(rgb)).setIndices(A('SCALAR', new Uint32Array(groups[g]))).setAttribute('POSITION', aP).setAttribute('NORMAL', aN).setAttribute('JOINTS_0', aJ).setAttribute('WEIGHTS_0', aW)));
+  console.log('bubbles on the dress:', picked.length);
 }
 
 // keep only the expressions the page uses

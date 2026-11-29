@@ -19,6 +19,7 @@
     for (const m of skinned) { B.scene.add(m); m.bind(new T.Skeleton(m.skeleton.bones.map(b => bone[b.name] || b), m.skeleton.boneInverses), m.bindMatrix); }
     B.scene.traverse(x => { if (!x.isMesh) return; x.frustumCulled = false; x.castShadow = !x.material.transparent; x.receiveShadow = true;
       const m = x.material, n = m.name; m.metalness = 0; m.roughness = /HAIR/.test(n) ? 0.5 : /CLOTH/.test(n) ? 0.95 : 0.7;
+      if (/Bubble/.test(n)) { m.roughness = 0.12; m.metalness = 0.25; m.emissive = m.color.clone().multiplyScalar(0.25); }      // Wynn's pearl bubbles: glossy
       if (/SKIN|Mouth/.test(n)) { m.emissive = new T.Color(0x3a1a12); m.emissiveIntensity = 0.2; }
       if (x.morphTargetDictionary) faces.push(x); });
     const root = new T.Group(); root.add(B.scene);
