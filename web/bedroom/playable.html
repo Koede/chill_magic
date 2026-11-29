@@ -154,7 +154,7 @@ body:not(.in) #hearts { visibility: hidden; }
 <button id="hint" type="button" tabindex="-1"></button>
 
 <div class="ctl" id="ctl" hidden>
-  <button type="button" id="m0" aria-pressed="true" title="The trapdoor is open and everything else is put away">arrive</button>
+  <button type="button" id="m0" aria-pressed="true" title="Everything put away, the floor clear">arrive</button>
   <button type="button" id="m1" aria-pressed="false" title="The bed rolls out and the skylight opens">sleep</button>
   <button type="button" id="m2" aria-pressed="false" title="The desk folds down, the ladder rolls along and the lanterns come down">read</button>
   <button type="button" id="m3" aria-pressed="false" title="The tea table rises, the cushions come out and the curtains close">tea</button>
@@ -630,7 +630,7 @@ const planRect = (x0, x1, z0, z1) => [CX + z0, CX + z1, CZ - x1, CZ - x0];     /
 const sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // The parts that move. Each has t (0 away, 1 out) easing toward its "on".
 const PART = {}; for (const k of ['trap', 'bed', 'desk', 'ladder', 'tea', 'lamps', 'sky', 'shut']) PART[k] = { t: 0, on: false, e: 0 };
-const MODES = { Arrive: ['trap'], Sleep: ['bed', 'sky'], Read: ['desk', 'ladder', 'lamps'], Tea: ['tea', 'lamps', 'shut'] };
+const MODES = { Arrive: [], Sleep: ['bed', 'sky'], Read: ['desk', 'ladder', 'lamps'], Tea: ['tea', 'lamps', 'shut'] };
 
 M.stone = std({ roughness: .95, map: canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#8f877a'; g.fillRect(0, 0, w, h); speckle(g, w, h, 1500, .14, false); speckle(g, w, h, 900, .1, true); }) });
 M.wall = std({ color: 0xffffff, roughness: .95, map: canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#d9c8a6'; g.fillRect(0, 0, w, h); speckle(g, w, h, 3200, .07, false); speckle(g, w, h, 2400, .08, true);
@@ -731,18 +731,15 @@ for (const o of OPEN) { const g = REC[o.id] = new T.Group(); g.rotation.y = Math
 { const f = recFloor.mesh(M.planks, tower); f.position.y = 0; const h = recHearth.mesh(M.slate, tower); }
 
 // --- floor, with the trapdoor's hole; and the shaft below it with the top of the ladder
-const TRAP = { x: .95, z: 1.3, a: .35 };      // off the rug now, between the tea and the blue door
-{ const s = new T.Shape(); for (let k = 0; k < 240; k++) { const a = k * 1.5, r = rWall(a, 0) + .03; s[k ? 'lineTo' : 'moveTo'](r * Math.cos(a * DEG), -r * Math.sin(a * DEG)); } const h = new T.Path(), { x, z, a } = TRAP; h.moveTo(x - a, -(z - a)); h.lineTo(x - a, -(z + a)); h.lineTo(x + a, -(z + a)); h.lineTo(x + a, -(z - a)); h.lineTo(x - a, -(z - a)); s.holes.push(h);
-  const f = new T.Mesh(new T.ShapeGeometry(s, 1), M.planks); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; tower.add(f);
-  for (const [dx, dz, w, d] of [[0, -a, a * 2, .04], [0, a, a * 2, .04], [-a, 0, .04, a * 2], [a, 0, .04, a * 2]]) box(x + dx - w / 2 - .02 * (w < .1), x + dx + w / 2 + .02 * (w < .1), -1.5, -.001, z + dz - d / 2 - .02 * (d < .1), z + dz + d / 2 + .02 * (d < .1), M.stone, { parent: tower, noCast: true });
-  for (const dx of [-.18, .18]) box(x + dx - .02, x + dx + .02, -1.5, .0, z + a - .09, z + a - .05, M.rail, { parent: tower, noCast: true });
-  for (let k = 0; k < 5; k++) box(x - .18, x + .18, -.28 - k * .28, -.25 - k * .28, z + a - .085, z + a - .055, M.ash, { parent: tower, noCast: true }); }
-const trapLid = new T.Group(); trapLid.position.set(TRAP.x, .012, TRAP.z - TRAP.a); tower.add(trapLid);
+const TRAP = { x: .95, z: 1.3, a: .35 };      // layout 11 has no trapdoor: you come and go by the blue door. TRAP is kept only as a name the old Arrive code still reads.
+{ const s = new T.Shape(); for (let k = 0; k < 240; k++) { const a = k * 1.5, r = rWall(a, 0) + .03; s[k ? 'lineTo' : 'moveTo'](r * Math.cos(a * DEG), -r * Math.sin(a * DEG)); }
+  const f = new T.Mesh(new T.ShapeGeometry(s, 1), M.planks); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; tower.add(f); }
+const trapLid = new T.Group(); trapLid.position.set(TRAP.x, .012, TRAP.z - TRAP.a); trapLid.visible = false; tower.add(trapLid);
 { const o = { parent: trapLid }; box(-TRAP.a - .01, TRAP.a + .01, -.012, .03, 0, TRAP.a * 2 + .01, M.hatch, o);
   for (const zz of [.1, .5]) box(-TRAP.a - .01, TRAP.a + .01, .03, .038, zz - .03, zz + .03, M.iron, o);
   const r = put(new T.TorusGeometry(.045, .009, 6, 16), M.iron, 0, .042, .52, o); r.rotation.x = Math.PI / 2; }
 const trapLight = new T.SpotLight(0xffb060, 0, 9, .3, .7, 1.4); trapLight.position.set(TRAP.x, -1.1, TRAP.z); trapLight.target.position.set(TRAP.x, 3, TRAP.z - .25); tower.add(trapLight, trapLight.target);      // the stair's lamplight, coming up through the hole
-const trapGlow = put(new T.PlaneGeometry(TRAP.a * 2, TRAP.a * 2), new T.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0, toneMapped: false }), TRAP.x, -1.2, TRAP.z, { parent: tower, noCast: true }); trapGlow.rotation.x = -Math.PI / 2;
+const trapGlow = put(new T.PlaneGeometry(TRAP.a * 2, TRAP.a * 2), new T.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0, toneMapped: false }), TRAP.x, -1.2, TRAP.z, { parent: tower, noCast: true }); trapGlow.rotation.x = -Math.PI / 2; trapGlow.visible = false;
 
 // --- the cone of the roof: the starry ceiling, its rafters, and the skylight at the top
 const SKY_R = .5, CONE_H = ROOFH * (1 - SKY_R / RAD);
@@ -858,7 +855,7 @@ void main(){ vec2 uv=vUv; float x=(uv.x-.5)*2.;
   vec3 c=mix(vec3(.85,.12,.01), vec3(1.,.5,.08), ss(.1,.6,core)); c=mix(c, vec3(1.,.88,.5), ss(.65,1.15,core));
   gl_FragColor=vec4(uLens > .5 ? pow(max(c, 0.), vec3(2.2)) * body * 3.4 : c*body*1.1, body); }`;
 const fireU = { uTime: winU.uTime, uLevel: { value: 0 }, uLens: LENSU };
-const STOVE = { w: 2.78 };      // the stove stands well back in its inglenook now, with a bench either side of the hearth
+const STOVE = { w: 2.78 };      // the stove stands well back in its inglenook, with nothing to sit on beside it
 const hearthGlow = new T.MeshBasicMaterial({ color: 0x120a07 });
 const STAND = { kettle: new T.Group(), tea: new T.Group(), jar: new T.Group(), plants: [], pillows: [], desk: [] };      // the painted stand-ins a real model can replace
 const embers = (() => { const g = REC.fire, o = { parent: g }, w = STOVE.w;
@@ -876,13 +873,7 @@ const embers = (() => { const g = REC.fire, o = { parent: g }, w = STOVE.w;
   const sp = put(new T.CylinderGeometry(.012, .02, .11, 8), M.copper, -.05, .79, w - .03, ko); sp.rotation.z = .9; const hd = put(new T.TorusGeometry(.06, .008, 6, 14, Math.PI), M.copper, .07, .84, w - .03, ko); put(new T.SphereGeometry(.014, 8, 6), M.brass, .07, .852, w - .03, ko);
   // a slate hearth out into the room, and the copper basket of logs
   box(-.62, .62, 0, .03, 2.08, 3.18, M.slate, { parent: g, noCast: true });
-  // the inglenook benches: settles of dark oak along both sides of the hearth, with high panelled ends; logs stacked under the right one
-  for (const sd of [-1, 1]) { const x0 = sd * .64, x1 = sd * .4, z0 = sd > 0 ? 2.24 : 2.62, z1 = 3.12, lo = Math.min(x0, x1), hi = Math.max(x0, x1);
-    box(lo, hi, .4, .44, z0, z1, M.oak, o); box(lo, hi, .4, .44, z0 - .015, z0, M.walnut, o);
-    box(sd > 0 ? hi - .04 : lo, sd > 0 ? hi : lo + .04, .44, 1.12, z0, z1, M.oak, o);                               // the high back, against the side of the inglenook
-    for (const z of [z0 + .02, z1 - .05]) for (const x of [lo + .02, hi - .05]) box(x, x + .03, 0, .4, z, z + .03, M.oak, o);
-    for (let k = 0; k < 3; k++) box(sd > 0 ? hi - .045 : lo + .04, sd > 0 ? hi - .04 : lo + .045, .52 + k * .2, .66 + k * .2, z0 + .06, z1 - .06, M.walnut, { parent: g, noCast: true });
-    const c = put(new T.BoxGeometry(hi - lo - .06, .06, z1 - z0 - .08), M.moss, (lo + hi) / 2 - sd * .015, .475, (z0 + z1) / 2, o); }
+  // no seating in the inglenook (layout 11): only the stove, its hearth and the log stack
   for (let i = 0; i < 11; i++) { const l = put(new T.CylinderGeometry(.045 + rr(-.01, .01), .045, .7 + rr(-.04, .04), 12), M.log, .45 + (i % 3) * .08 + (Math.floor(i / 3) % 2) * .04, .05 + Math.floor(i / 3) * .08, 2.68 + rr(-.04, .04), o); l.rotation.set(Math.PI / 2, rr(0, 3), 0); }
   return box(-.09, .09, .23, .26, w - .2, w - .05, std({ color: 0x1a0a05, emissive: 0xff4a12, emissiveIntensity: .6 }), { parent: g, noCast: true }); })();
 const fireLight = new T.PointLight(0xff8a3a, 0, 12, 1.2); fireLight.position.set(0, .42, 2.3); REC.fire.add(fireLight);
@@ -919,7 +910,7 @@ function bookRow(parent, x0, x1, y, z0, z1, hmax) { const L = []; let x = x0 + .
 // --- the cushion cupboard, in the near alcove; and the tea table that rises through the middle of the rug
 // --- the walk-in closet is in the near alcove now (furnished with the other lived-in things further down); the tea table still rises through the middle of the rug
 const cupDoors = [], cushions = [];
-const TEA = { x: 0, z: 0 };      // the tea table in the very middle of the room, under the skylight
+const TEA = { x: -.9, z: 0 };      // layout 11: the tea table and rug on the stove side of the room, Juniper kneeling at it on the hearth side
 const teaTable = new T.Group(), teaSet = new T.Group(); teaTable.position.set(TEA.x, 0, TEA.z); tower.add(teaTable);
 { const o = { parent: teaTable };
   const rug = new T.Mesh(new T.CircleGeometry(.95, 72), std({ roughness: 1, map: canvasTex(512, 512, (g, w, h) => { const c = w / 2; g.fillStyle = '#6e3142'; g.fillRect(0, 0, w, h);
@@ -935,6 +926,14 @@ const teaTable = new T.Group(), teaSet = new T.Group(); teaTable.position.set(TE
   for (let i = 0; i < 3; i++) steam.push({ s: puff(teaSet, -.09, .13, -.03), k: 'tea' });
   [[85, M.moss], [325, M.wool], [150, std({ color: 0x4f6f9a, roughness: 1 })]].forEach(([a, mat], i) => { const c = put(new T.SphereGeometry(.25, 18, 12), mat, 0, 0, 0, TW); c.scale.y = .3;
     cushions.push({ m: c, from: [.52, .075 + i * .15, 2.95], to: [TEA.x + Math.cos(a * DEG) * .74, .075, TEA.z + Math.sin(a * DEG) * .74], i }); }); }
+// --- the two chairs on the hearth side of the tea table (layout 11): low oak armchairs with moss cushions, turned in to the table
+const CHAIRS = [[-1.3, -.9], [-1.3, .9]];
+for (const [x, z] of CHAIRS) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(TEA.x - x, TEA.z - z); tower.add(g); const o = { parent: g };
+  for (const lx of [-.24, .2]) for (const lz of [-.24, .2]) box(lx, lx + .04, 0, .36, lz, lz + .04, M.oak, o);      // legs
+  box(-.26, .26, .34, .4, -.26, .26, M.oak, o);                                                                       // seat frame
+  box(-.22, .22, .4, .47, -.22, .24, M.moss, o);                                                                      // cushion
+  box(-.26, .26, .4, .98, -.29, -.23, M.oak, o); box(-.2, .2, .48, .9, -.235, -.17, M.moss, o);                     // back and its pad
+  for (const sx of [-1, 1]) { box(sx * .26 - .03, sx * .26 + .03, .4, .62, -.26, .24, M.oak, o); box(sx * .26 - .04, sx * .26 + .04, .62, .65, -.27, .27, M.walnut, o); } }
 const SPOT = { stove: [-2.02, -.3], tea: [TEA.x + Math.cos(205 * DEG) * .76, TEA.z + Math.sin(205 * DEG) * .76] };      // where Juniper kneels: by the stove, and at the tea table
 const herCushion = put(new T.SphereGeometry(.27, 18, 12), std({ color: 0xb5653a, roughness: 1 }), SPOT.stove[0], .08, SPOT.stove[1], TW); herCushion.scale.y = .3;
 
@@ -1581,8 +1580,8 @@ if (ASSET) {
 // ---------- state ----------
 const S = { started: false, rain: 1, rainLevel: .6, gold: 0, goldT: 0, dawn: 0, dawnT: 0, tod: 0, fire: 0, fireT: 0, match: 0, mode: 'walk', sound: true,
   flash: 0, nextFlash: 12, lookAtHer: 0, blink: 3, reading: false, t: 0, scene: 'Arrive' };
-PART.trap.on = true; PART.trap.t = 1;      // you have just come up through the floor
-const pos = W3(.45, 1.62, .75); let yaw = Math.atan2(-(W3(0, 0, -2.6).x - pos.x), -(W3(0, 0, -2.6).z - pos.z)), pitch = -.1;      // up through the trapdoor, looking across the tea to the bed alcove
+// you have just come in by the blue door, and stand at the head of the den steps
+const pos = W3(1.05, 1.62, 1.05); let yaw = Math.atan2(-(W3(-.9, 0, -.6).x - pos.x), -(W3(-.9, 0, -.6).z - pos.z)), pitch = -.1;      // in by the blue door, looking across to the tea and the stove
 { const from = new URLSearchParams(location.search).get('from');      // coming back from the attic hatch or the blue door: stand in front of it, facing it
   const spot = from === 'attic' ? [recW('cup', .2, 1.62, 2.7), recW('cup', .2, 1.62, 3.7)] : from === 'balcony' ? [tower.localToWorld(new T.Vector3(RAD * .5 * Math.cos(45 * DEG), 1.62, RAD * .5 * Math.sin(45 * DEG))), tower.localToWorld(new T.Vector3(RAD * Math.cos(45 * DEG), 1.62, RAD * Math.sin(45 * DEG)))] : null;
   if (spot) { pos.copy(spot[0]); yaw = Math.atan2(-(spot[1].x - pos.x), -(spot[1].z - pos.z)); pitch = -.05; PART.trap.on = false; PART.trap.t = 0; } }
@@ -1682,7 +1681,6 @@ things.push({ pos: recW('fire', 0, .4, 2.3), range: 2.0, label: () => S.fireT ? 
   act: () => { if (S.match > 0) { S.fireT = 1; sfx.whoosh(); } else strike(); } });
 const flip = (k, snd) => () => { PART[k].on = !PART[k].on; setScene(null); (sfx[snd] || sfx.creak)(); };
 const part = (k, p, range, on, off, snd, more) => { const th = Object.assign({ pos: p, range, label: () => PART[k].on ? off : on, act: flip(k, snd) }, more); things.push(th); return th; };
-part('trap', W3(TRAP.x, .15, TRAP.z), 2.1, 'lift the trapdoor', 'let the trapdoor down', 'door');
 part('desk', recW('desk', 0, 1.56, 2.33), 1.8, 'fold the desk down', 'fold the desk up', 'door');
 const ladderThing = part('ladder', new T.Vector3(), 1.5, 'roll the ladder along', 'roll the ladder back');
 ladderThing.label = () => G.up ? null : PART.ladder.on ? 'roll the ladder back' : 'roll the ladder along';      // up on the gallery you climb down, you don't roll it
@@ -3554,7 +3552,7 @@ $('enter').addEventListener('click', begin);
 
 // ---------- movement ----------
 // You can walk the round floor. What stands on it stops you: the bed as far as it is rolled out, the stool, the stove's hearth, and whichever moving parts are out.
-function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, BED.z0, BED.z1], planRect(STOOL.x - .15, STOOL.x + .15, STOOL.z - .15, STOOL.z + .15), planRect(-1.9, -1.45, -.3, .5)];
+function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, BED.z0, BED.z1], planRect(STOOL.x - .15, STOOL.x + .15, STOOL.z - .15, STOOL.z + .15), planRect(-1.9, -1.45, -.3, .5), ...CHAIRS.map(([x, z]) => planRect(x - .28, x + .28, z - .28, z + .28))];
   const grow = (t, a) => a * Math.min(1, (t - .1) * 2.2 + .1);      // a piece that is arriving takes up its room little by little
   if (PART.tea.t > .1) { const a = grow(PART.tea.t, .28); L.push(planRect(TEA.x - a, TEA.x + a, TEA.z - a, TEA.z + a)); }
   if (PART.trap.t > .1) { const a = grow(PART.trap.t, .24); L.push(planRect(TRAP.x - a, TRAP.x + a, TRAP.z - a, TRAP.z + a)); }
