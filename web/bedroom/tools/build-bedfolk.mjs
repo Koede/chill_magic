@@ -121,12 +121,12 @@ if (who === 'wynn' && !HEAD) {
   const scoop = Math.max(bustY + 0.04, neckY - 0.115), backTop = neckY - 0.06;
   const neckline = th => { const side = Math.abs(Math.sin(th)), front = Math.cos(th) > 0, lo = front ? scoop : backTop; return lo + (shTop - lo) * Math.pow(side, front ? 2.2 : 2); };
   const top = garment('Top_CLOTH', [0.3, 0.72, 0.78, 1]), trim = garment('Trim_CLOTH', [0.16, 0.45, 0.5, 1]), ROWS = 16, SEG = 64;
-  loft(top, trim, ROWS, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, t = r / (ROWS - 1), y = hem + t * (neckline(th) - hem), rad = tb.rad(th, y) + 0.014 - 0.011 * Math.max(0, 1 - (ROWS - 1 - r) / 3) + (r === 0 ? 0.004 : 0); return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; },
+  loft(top, trim, ROWS, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, t = r / (ROWS - 1), y = hem + t * (neckline(th) - hem), rad = tb.rad(th, y) + 0.008 - 0.011 * Math.max(0, 1 - (ROWS - 1 - r) / 3) + (r === 0 ? 0.004 : 0); return [Math.sin(th) * rad, y, zc - Math.cos(th) * rad]; },
     q => [q[0], 0, q[2] - zc], [0, ROWS - 2]);      // loose in the body, lying on her skin at the neckline (no gap to look down)
   // the hem is turned under and meets her waist, so there is nothing to see up under the blouse
   loft(top, trim, 2, SEG, (r, i) => { const th = i / SEG * 2 * Math.PI, rad = r ? tb.rad(th, hem + 0.012) + 0.002 : tb.rad(th, hem) + 0.018; return [Math.sin(th) * rad, hem + r * 0.012, zc - Math.cos(th) * rad]; }, () => [0, -1, 0], [0]);
   // puff sleeves: a balloon around each upper arm that closes into a dome over the shoulder, is gathered above the elbow and ends in a small cuff
-  const prof = [[0, 0.07], [0.5, 0.062], [1, 0.06]];
+  const prof = [[0, 0.058], [0.5, 0.052], [1, 0.05]];
   const profR = s => { let k = 0; while (k < prof.length - 2 && s > prof[k + 1][0]) k++; const [s0, r0] = prof[k], [s1, r1] = prof[k + 1], u = Math.max(0, Math.min(1, (s - s0) / (s1 - s0))), e = u * u * (3 - 2 * u); return r0 + (r1 - r0) * e; };
   const sleeveEnd = {};
   for (const sd of ['L', 'R']) { const S = P(sd + '_UpperArm'), E2 = P(sd + '_LowerArm'), d = E2.map((x, k) => x - S[k]), len = Math.hypot(...d), u = d.map(x => x / len), a0 = -0.035, a1 = Math.min(0.15, len * 0.66);
@@ -154,7 +154,7 @@ if (who === 'wynn' && !HEAD) {
   const zs = (zA + zB) / 2, capY = crotch - 0.02, ts = table(low, () => [0, zs], capY - 0.02, waist + 0.02);
   { let w = ts.row(waist); for (let iy = 0; iy < ts.NY; iy++) if (ts.R[iy][18] > ts.R[w][18]) w = iy; ts.hang(w, 0.1); }      // from her hips the seat drops nearly straight
   const shorts = garment('Shorts_CLOTH', [0.27, 0.29, 0.34, 1]), strim = garment('ShortsTrim_CLOTH', [0.16, 0.17, 0.2, 1]), SR = 10, SS = 56;
-  const b0 = loft(shorts, strim, SR, SS, (r, i) => { const th = i / SS * 2 * Math.PI, y = waist + (capY - waist) * r / (SR - 1), rad = ts.rad(th, y + ([0.025, 0.012][r] ?? 0)) + ([-0.003, 0.005][r] ?? 0.009); return [Math.sin(th) * rad, y, zs - Math.cos(th) * rad]; }, q => [q[0], 0, q[2] - zs], [0]);      // snug at the waistband, easier below
+  const b0 = loft(shorts, strim, SR, SS, (r, i) => { const th = i / SS * 2 * Math.PI, y = waist + (capY - waist) * r / (SR - 1), rad = ts.rad(th, y + ([0.025, 0.012][r] ?? 0)) + ([-0.003, 0.005][r] ?? 0.002); return [Math.sin(th) * rad, y, zs - Math.cos(th) * rad]; }, q => [q[0], 0, q[2] - zs], [0]);      // snug at the waistband, easier below
   { const cc = shorts.vp.length / 3; shorts.vp.push(0, capY, zs); shorts.tag.push('');      // closed underneath (its own vertices, so the seat's shading is not pulled downward)
     for (let i = 0; i < SS; i++) { const k = (b0 + (SR - 1) * SS + i) * 3; shorts.vp.push(shorts.vp[k], capY, shorts.vp[k + 2]); shorts.tag.push(''); }
     for (let i = 0; i < SS; i++) face(shorts, shorts.tri, [cc, cc + 1 + i, cc + 1 + (i + 1) % SS], () => [0, -1, 0]); }
@@ -166,7 +166,7 @@ if (who === 'wynn' && !HEAD) {
     const toEdge = (c, d) => { let best = 0; for (let i = 0; i < SS; i++) { const a = [edge[i][0] - c[0], edge[i][1] - c[1]], b = edge[(i + 1) % SS], e = [b[0] - edge[i][0], b[1] - edge[i][1]], den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) continue;
       const t = (a[0] * e[1] - a[1] * e[0]) / den, u = (a[0] * d[1] - a[1] * d[0]) / den; if (t > 0 && u >= -1e-6 && u <= 1 + 1e-6) best = Math.max(best, t); } return best; };
     loft(shorts, strim, LR, LS, (r, i) => { const t = r / (LR - 1), y = yTop + (shortsEnd - yTop) * t, c = ax(y), ph = i / LS * 2 * Math.PI, d = [Math.sin(ph), -Math.cos(ph)], k = Math.max(0, Math.min(1, (d[0] * sg + 0.55) / 0.55));
-      let rad = tl.rad(ph, y) + 0.012; rad += Math.max(0, toEdge(c, d) - rad) * k * k * (3 - 2 * k);
+      let rad = tl.rad(ph, y) + 0.006; rad += Math.max(0, toEdge(c, d) - rad) * k * k * (3 - 2 * k);
       const x = c[0] + d[0] * rad; return [sg * Math.max(0.035, x * sg), y, c[1] + d[1] * rad]; },
       q => { const c = ax(q[1]); return [q[0] - c[0], 0, q[2] - c[1]]; }, [LR - 2], sd);
     // a patch pocket with a flap on the outside of each thigh
