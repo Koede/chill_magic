@@ -1,7 +1,7 @@
 // Extra residents for the bathhouse and elsewhere: Wynn the ghost (wynn) and Mother Hesketh (hesketh).
 // Models are built by ../../bedroom/tools/build-bedfolk.mjs from free VRoid sample models (CC0). See CREDITS.md.
 // Load the model scripts first (<name>-head.glb.js and <name>-body.glb.js, each adds itself to window.BEDFOLK), then:
-//   const f = await window.Folk.load(THREE, 'wynn', { height: 1.72, ghost: 0.6 });   // joined head and body on one skeleton (the ghost Wynn also gets her cloud of bubbles; bubbles: false turns it off)
+//   const f = await window.Folk.load(THREE, 'wynn', { height: 1.72, ghost: 0.6 });   // joined head and body on one skeleton (the ghost Wynn also gets her cloud of bubbles; bubbles: false turns it off; towel: true drops her pearl bubbles and makes her top plain cream towelling)
 //   scene.add(f.root); f.face('Fcl_MTH_Fun', 0.8); f.update(dt, t);                // f.bone.J_Bip_* are the standard VRoid bones
 // It is deliberately separate from any room: a room places f.root and drives hands/bones itself (see the bathhouse hook).
 (function () {
@@ -20,6 +20,7 @@
     B.scene.traverse(x => { if (!x.isMesh) return; x.frustumCulled = false; x.castShadow = !x.material.transparent; x.receiveShadow = true;
       const m = x.material, n = m.name; m.metalness = 0; m.roughness = /HAIR/.test(n) ? 0.5 : /CLOTH/.test(n) ? 0.95 : 0.7;
       if (/Bubble/.test(n)) { m.roughness = 0.12; m.metalness = 0.25; m.emissive = m.color.clone().multiplyScalar(0.25); }      // Wynn's pearl bubbles: glossy
+      if (o.towel) { if (/Bubble/.test(n)) m.visible = false; else if (/Tops/.test(n)) { m.color.set(0xf1e8d6); m.roughness = 1; m.map = null; m.emissive = new T.Color(0x000000); m.needsUpdate = true; } }      // towel: no pearl bubbles, and her white top reads as plain cream terry
       if (/SKIN|Mouth/.test(n)) { m.emissive = new T.Color(0x3a1a12); m.emissiveIntensity = 0.2; }
       if (x.morphTargetDictionary) faces.push(x); });
     const root = new T.Group(); root.add(B.scene);
