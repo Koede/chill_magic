@@ -63,6 +63,20 @@ Each step names `from` (where it starts), `anchor` (where it ends) and `eAt`/`sA
 
 Reach targets (`V(x, y, z)`: x to your left, z ahead, y world height) are the section 5 numbers; reach is checked against `LB.reachReport()` (see "Known weak points").
 
+### Playful extras (closer, not sexual)
+
+The scrub steps are close and playful: Elenwë leans in for a slow scalp rub and says something near your ear, counts your fingers, draws a heart on your back with one finger and makes you guess, pats twice when she is done, and flicks a little water back after you kick. While a scrub step plays, the wash prompt offers one optional press (the step goes on either way):
+
+| Step | Prompt while it plays | What happens |
+|---|---|---|
+| hair | blow the foam off your nose | a puff of bubbles lands on Elenwë; she laughs |
+| arms | give her hand a little squeeze | she squeezes back, a little pink, and tells you to let go |
+| back | guess what she drew | wrong: it was a heart, it is always a heart (skip it and she tells you anyway) |
+| feet | wiggle your toes at her | ten little hermits |
+| rinse | splash her, gently | she gasps, laughs and splashes back |
+
+The second attendant answers each one a beat later from her own table (keys `playHair`, `playArms`, `playBack`, `playFeet`, `playRinse`; a missing key stays silent). `__bathhouse.playLabel` is the current offer (or null) and `__bathhouse.play()` presses it; `sc.played[stepId]` records it. The limits above still hold: these are hands, water, foam, faces and laughter, the camera does not move onto anyone's body, and the reactions are a smile, a blush and a line.
+
 ### Pipe hook
 
 After the tea, "ask for your pipe" calls
