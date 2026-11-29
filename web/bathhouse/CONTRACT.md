@@ -780,6 +780,14 @@ Acceptance:
 
 ### 4.4 BODY (lb-body.js)
 
+**[2026-11-29, Forest's request]** The body is no longer drawn in code. It is the CC0 VRoid sample HairSample Male (bare skin only,
+`web/shared/folk/player-body.glb.js`, credits in `web/shared/folk/CREDITS.md`), posed each frame from the same pose tables: a two-bone
+reach for each arm and leg (elbow and knee toward their targets), the hand turned to its direction and palm roll, fingers curled, the
+sole along the ankle-to-toe line. First-person hands (LB.bodyHand) now bend the real arm toward the target instead of a camera-parented
+forearm. The hips sit 0.06 m behind the eye and the neck is folded away (no head in the file). The torso wrap, collar and sleeves are
+gone: a man's bare chest, with a linen wrap at the waist (band seated, skirt to the knees standing); the sage towel is worn round the
+waist. joints now report where the model's joints really are. The geometry notes below describe the old code-drawn body.
+
 Exports:
 - LB.you: the existing T.Group (correction 12). Local frame: +x the player's left, +y up, +z ahead. Origin at the seat surface (tub and
   settee) or at the floor under the camera (standing). rotation.y = anchorYaw − π. BODY follows sc.seat and P each frame. Fields:
