@@ -667,7 +667,7 @@ const OPEN = [
 const DEN = { x: 2.04, z: 2.27, r: 1.2, y: -.4, h: 2.17, sky: .5 }; DEN.d = Math.hypot(DEN.x, DEN.z); DEN.th = Math.atan2(DEN.z, DEN.x) / DEG;
 DEN.half = Math.asin(Math.sqrt(RAD * RAD - ((DEN.d * DEN.d + RAD * RAD - DEN.r * DEN.r) / (2 * DEN.d)) ** 2) / RAD) / DEG;      // half the angle of tower wall the den takes away
 DEN.phi = Math.acos((DEN.d - (DEN.d * DEN.d + RAD * RAD - DEN.r * DEN.r) / (2 * DEN.d)) / DEN.r) / DEG;                        // the same seam, seen from the den's own middle
-DEN.back = DEN.th + 180; DEN.rise = .4 / 3; DEN.step = .13;      // the den's own bearing back toward the tower
+DEN.back = DEN.th + 180; DEN.rise = .4 / 3; DEN.step = .13; DEN.pn = { a0: 286, a1: 316, h: 2.0, lap: 0, last: null, open: 0, t: 0, gone: false };      // the den's own bearing back toward the tower
 OPEN.push({ id: 'den', th: DEN.th, hw: RAD * Math.sin(DEN.half * DEG), y0: 0, ys: DEN.h, yt: DEN.h, back: RAD, den: true });
 const FLAT = { th: -40, half: .7 }; FLAT.ph = Math.atan(FLAT.half / RAD) / DEG;      // the flat stretch: a straight wall touching the circle, from the floor up to the gallery
 const DOOR = { th: 45, hw: .42, top: 2.12 };      // the blue door, with its frame
@@ -861,8 +861,18 @@ for (const [x, z, down] of [[.55, .25, 1.9], [-.85, .85, 1.98]]) {      // one o
 const denG = new T.Group(); denG.position.set(DEN.x, 0, DEN.z); tower.add(denG); const DG = { parent: denG }, DGn = { parent: denG, noCast: true };
 const denAt = (a, r) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];      // a point in the den, by bearing and distance from its middle
 { M.denWall = M.wall.clone(); M.denWall.side = T.BackSide;
-  const H = DEN.h - DEN.y, wall = new T.Mesh(new T.CylinderGeometry(DEN.r, DEN.r, H, 72, 1, true, (90 - DEN.back + DEN.phi) * DEG, (360 - 2 * DEN.phi) * DEG), M.denWall);
-  wall.position.y = DEN.y + H / 2; wall.receiveShadow = true; denG.add(wall);
+  const H = DEN.h - DEN.y, A0 = DEN.back + DEN.phi, A1 = DEN.back - DEN.phi + 360, P = DEN.pn;
+  const seam = (g, a0, a1, y0, y1) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) { const a = a1 - uv.getX(i) * (a1 - a0), y = y0 + uv.getY(i) * (y1 - y0); uv.setXY(i, (A1 - a) / (A1 - A0), (y - DEN.y) / H); } return g; };      // one plaster skin across every piece, so no join shows
+  const arc = (a0, a1, y0, y1, r) => { const m = new T.Mesh(seam(new T.CylinderGeometry(r || DEN.r, r || DEN.r, y1 - y0, Math.max(2, Math.round((a1 - a0) / 5)), 1, true, (90 - a1) * DEG, (a1 - a0) * DEG), a0, a1, y0, y1), M.denWall); m.position.y = y0 + (y1 - y0) / 2; m.receiveShadow = true; return m; };
+  // the round wall, all the way from one side of the steps to the other
+  denG.add(arc(A0, P.a0, DEN.y, DEN.h), arc(P.a1, A1, DEN.y, DEN.h), arc(P.a0, P.a1, DEN.y + P.h, DEN.h));
+  // one stretch of it is not quite wall. Nothing marks it.
+  const leaf = new T.Mesh(seam(new T.CylinderGeometry(DEN.r - .004, DEN.r - .004, P.h, 8, 1, true, (90 - P.a1) * DEG, (P.a1 - P.a0) * DEG), P.a0, P.a1, DEN.y, DEN.y + P.h), M.denWall);
+  const hx = (DEN.r - .004) * Math.cos(P.a1 * DEG), hz = (DEN.r - .004) * Math.sin(P.a1 * DEG); leaf.geometry.translate(-hx, 0, -hz); leaf.receiveShadow = true;
+  P.leaf = new T.Group(); P.leaf.position.set(hx, DEN.y + P.h / 2, hz); P.leaf.add(leaf); denG.add(P.leaf);
+  { const am = (P.a0 + P.a1) / 2 * DEG, w = 2 * (DEN.r + .06) * Math.sin((P.a1 - P.a0) / 2 * DEG), dk = new T.Mesh(new T.PlaneGeometry(w, P.h), new T.MeshBasicMaterial({ color: 0x040303 }));
+    dk.position.set((DEN.r + .06) * Math.cos(am), DEN.y + P.h / 2, (DEN.r + .06) * Math.sin(am)); dk.rotation.y = Math.atan2(-Math.cos(am), -Math.sin(am)); denG.add(dk);
+    for (const a of [P.a0, P.a1]) { const j = new T.Mesh(new T.PlaneGeometry(.07, P.h), M.denJamb || (M.denJamb = Object.assign(M.niche.clone(), { side: T.DoubleSide }))); j.position.set((DEN.r + .03) * Math.cos(a * DEG), DEN.y + P.h / 2, (DEN.r + .03) * Math.sin(a * DEG)); j.rotation.y = Math.PI / 2 - a * DEG; denG.add(j); } }
   const fl = new T.Mesh(new T.CircleGeometry(DEN.r + .02, 64), M.planks); fl.rotation.x = -Math.PI / 2; fl.position.y = DEN.y; fl.receiveShadow = true; denG.add(fl);
   // the ceiling, open in the middle to the skylight; a short shaft and the glass at the top of it
   const ce = new T.Mesh(new T.RingGeometry(DEN.sky, DEN.r + .02, 64, 1), M.wall); ce.rotation.x = Math.PI / 2; ce.position.y = DEN.h; denG.add(ce);
@@ -879,7 +889,7 @@ const denAt = (a, r) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];      // 
   // the den table: low and round, with cushions round the curve of the wall
   put(new T.CylinderGeometry(.34, .34, .04, 36), M.walnut, 0, DEN.y + .34, 0, DG); put(new T.CylinderGeometry(.07, .12, .32, 14), M.walnut, 0, DEN.y + .16, 0, DG);
   for (const [a, cl] of [[100, 0x8a4b5c], [20, 0x4f6f9a], [-40, 0xb5653a], [150, 0x6b7d4a]]) { const [x, z] = denAt(a, .72); const c = put(new T.SphereGeometry(.24, 18, 12), std({ color: cl, roughness: 1 }), x, DEN.y + .07, z, DG); c.scale.y = .32; }
-  for (const a of [140, 300]) { const [x, z] = denAt(a, 1.02); const c = put(new T.BoxGeometry(.42, .34, .12), std({ color: 0xc9a46a, roughness: 1 }), x, DEN.y + .2, z, DG); c.rotation.y = -a * DEG + Math.PI / 2; c.rotation.z = .08; }
+  for (const a of [140, 340]) { const [x, z] = denAt(a, 1.02); const c = put(new T.BoxGeometry(.42, .34, .12), std({ color: 0xc9a46a, roughness: 1 }), x, DEN.y + .2, z, DG); c.rotation.y = -a * DEG + Math.PI / 2; c.rotation.z = .08; }
   // a little brass lamp on the table, and its light
   put(new T.CylinderGeometry(.05, .07, .03, 16), M.brass, .12, DEN.y + .375, -.08, DGn); put(new T.CylinderGeometry(.008, .008, .2, 8), M.brass, .12, DEN.y + .48, -.08, DGn);
   put(new T.CylinderGeometry(.06, .1, .1, 16, 1, true), std({ color: 0xf3d9a4, emissive: 0xffb860, emissiveIntensity: .8, side: T.DoubleSide }), .12, DEN.y + .6, -.08, DGn);
@@ -2309,7 +2319,7 @@ function direct(dt) { const c = CO.cam; if (c) { const p = c.pos && (typeof c.po
     const l = c.look && c.look(); if (l) { const a = aimAt(pos, l); yaw = angTo(yaw, a.yaw, c.k * 1.3, dt); pitch = ease(pitch, clamp(a.pitch, -1.2, 1.2), c.k * 1.3, dt); } }
   else if (S.mode === 'walk' && Math.abs(pos.y - (G.up ? GY + 1.62 : 1.62)) > .014) pos.y = ease(pos.y, G.up ? GY + 1.62 : 1.62, 5, dt); }
 hud();
-setTimeout(() => { if (window.__room) Object.assign(window.__room, { solids, NAV, navBuild, navPath, onFloor, spotNearYou, hurry, fond, pitchOf: () => pitch }); }, 0);      // more test hooks
+setTimeout(() => { if (window.__room) Object.assign(window.__room, { DEN, solids, NAV, navBuild, navPath, onFloor, spotNearYou, hurry, fond, pitchOf: () => pitch }); }, 0);      // more test hooks
 
 // ---------- things to do together ----------
 // HOOKS: (this file goes straight after the company section, in the same script scope)
@@ -3626,6 +3636,15 @@ function collide(p) {
       else { const l = p.x - c[0], r = c[1] - p.x, n = p.z - c[2], s = c[3] - p.z, m = Math.min(l, r, n, s);
         if (m === l) p.x = c[0] - R; else if (m === r) p.x = c[1] + R; else if (m === n) p.z = c[2] - R; else p.z = c[3] + R; } } }
 }
+// Round and round the den table, three times the same way without leaving the den, and the wall gives a little. It does not say so.
+function denSecret(dt) { const P = DEN.pn, px = CZ - pos.z, pz = pos.x - CX, dx = px - DEN.x, dz = pz - DEN.z, de = Math.hypot(dx, dz);
+  if (!G.up && de < .98 && de > .3) { const a = Math.atan2(dz, dx); if (P.last !== null) { let d = a - P.last; d = ((d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; P.lap += d; } P.last = a; }
+  else if (de >= .98) { P.lap = 0; P.last = null; }
+  if (!P.open && Math.abs(P.lap) > Math.PI * 6) { P.open = 1; P.t = 0; P.lap = 0; sfx.creak(); }
+  if (P.open) { P.t += dt; if (P.t > 50 && !S.busy) { P.open = 0; P.t = 0; } }
+  const e = P.leaf.userData.e = lerp(P.leaf.userData.e || 0, P.open ? 1 : 0, Math.min(1, dt * 1.4)); P.leaf.rotation.y = -1.15 * e;
+  if (P.open && e > .6 && !S.busy && !P.gone) { const b = ((Math.atan2(dz, dx) / DEG - P.a0) % 360 + 360) % 360;
+    if (de > .86 && b > 5 && b < P.a1 - P.a0 - 5) { P.gone = true; exitTo('../bathhouse/index.html?from=bedroom')(); setTimeout(() => { P.gone = false; }, 3000); } } }
 let bob = 0;
 function move(dt) {
   if (S.mode !== 'walk' || S.reading || S.busy || CO.busy || CO.menu) return;
@@ -3742,7 +3761,7 @@ function tick(raw, dt) {
   // If this machine is struggling (under about 28 frames a second for a few seconds), draw fewer pixels, then drop to a smaller shadow map.
   if (S.started && !DEBUG.has('shot')) { S.slow = (S.slow || 0) * .98 + raw * .02; S.slowT = (S.slowT || 0) + raw;
     if (S.slowT > 4 && S.slow > .036 && S.look > 0 && !S.lookSet) { setLook(S.look - 1); S.slowT = 0; S.slow = 0; } }
-  parts(dt, t); move(dt); company(dt, t); direct(dt);
+  parts(dt, t); move(dt); denSecret(dt); company(dt, t); direct(dt);
   if (bedReady && !DEBUG.has('nomerge') && ((PERF.pass === 0 && t > 4) || (PERF.pass === 1 && t > 15) || (PERF.pass === 2 && t > 40))) { try { staticMerge(); } catch (e) { console.warn('merge', e); PERF.pass = 9; } }      // again later, for the models that arrive after the page does
   if (PERF.pass && !PERF.pooled && !DEBUG.has('nopool')) { PERF.pooled = true; try { lampPool(); } catch (e) { console.warn(e); } }
   if (S.mode === 'bed' && camera.aspect < .8 && CO.talk && CO.talk.g && !CO.cam && !S.busy) { const e = CO.talk.g.eyes(), d = yawTo(pos, e) - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 1.8)); }      // on a tall narrow screen neither face fits beside you, so in bed you turn to whoever is speaking
