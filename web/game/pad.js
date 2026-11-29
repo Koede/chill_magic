@@ -25,11 +25,14 @@
     return true;
   }
   function endLook(w) { var d = lookDrag; lookDrag = null; if (d) try { w.dispatchEvent(new w.MouseEvent('mouseup', { clientX: d.x, clientY: d.y, bubbles: true })); } catch (e) {} }
-  function look(w, ax, ay, dt) {
-    var s = W.settings ? W.settings.get() : { sens: 1, invertY: false }, k = 900 * dt * s.sens, dx = ax * Math.abs(ax) * k, dy = ay * Math.abs(ay) * k * (s.invertY ? -1 : 1);
-    if (w.document.pointerLockElement) { w.dispatchEvent(new w.MouseEvent('mousemove', { movementX: dx / s.sens, movementY: dy / s.sens, bubbles: true })); return; }   // the bridge scales these again
+  function lookBy(w, dx, dy) {                     // dx, dy in room "mouse pixels", already scaled by the player's settings
+    if (w.document.pointerLockElement) { var s0 = W.settings ? W.settings.get() : { sens: 1 }; w.dispatchEvent(new w.MouseEvent('mousemove', { movementX: dx / s0.sens, movementY: dy / s0.sens, bubbles: true })); return; }   // the bridge scales these again
     if (!lookDrag && !startLook(w)) return;
     lookDrag.x += dx; lookDrag.y += dy; w.dispatchEvent(new w.MouseEvent('mousemove', { clientX: lookDrag.x, clientY: lookDrag.y, bubbles: true }));
+  }
+  function look(w, ax, ay, dt) {
+    var s = W.settings ? W.settings.get() : { sens: 1, invertY: false }, k = 900 * dt * s.sens;
+    lookBy(w, ax * Math.abs(ax) * k, ay * Math.abs(ay) * k * (s.invertY ? -1 : 1));
   }
 
   /* ---- menus ---- */
@@ -77,4 +80,5 @@
   requestAnimationFrame(frame);
   window.addEventListener('gamepadconnected', function () { if (W.say) W.say('Controller connected'); });
   W.pad = { held: held };
+  W.input = { win: frameWin, key: key, tap: tap, lookBy: lookBy, endLook: endLook, releaseAll: releaseAll };   // also used by touch.js
 })();
