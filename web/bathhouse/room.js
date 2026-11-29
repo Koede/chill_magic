@@ -16,8 +16,8 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math
 // Fallback moods and environment (FURNISH may register LB.cfgParts = { env, moods } at file load to replace them).
 const ENV = { top: '#4e4236', mid: '#b08758', bot: '#241a12', spots: [[40, 70, 26, 36, '#ffd9a0'], [150, 70, 26, 36, '#ffd9a0'], [300, 70, 26, 36, '#ffd9a0'], [410, 70, 26, 36, '#ffd9a0'], [96, 96, 60, 20, '#e8dcc2'], [230, 80, 30, 46, '#cfe0ff']] };
 const MOODS = {
-  lanterns: { label: 'lanterns', sky0: 0x1b2438, sky1: 0x45465a, skyGrey: 0x2c303c, sun: 0x93a8d8, sunI: 0.5, sunPos: [1, 7, 14], hemi: [0xb89a78, 0x3a2418, 0.55], exp: 1.15, env: 0.45, fog: 0x2e2620, fogD: 0.03, rainColor: 0x8899bb, glass: 0.3, lamps: { night: 1, niche: 1 }, steam: 1, mirrorFog: 0.85, time: 'night' },
-  morning: { label: 'grey morning', sky0: 0x9db4c9, sky1: 0xf1cdb9, skyGrey: 0x8d98a2, sun: 0xffc896, sunI: 1.6, sunPos: [1, 6, 14], hemi: [0xf2e4d2, 0x9a7a58, 0.7], exp: 1.0, env: 0.8, fog: 0xd8c4ae, fogD: 0.022, rainColor: 0xc8d4de, glass: 1, lamps: { night: 0.35, niche: 0.3 }, steam: 0.6, mirrorFog: 0.7, time: 'day' },
+  lanterns: { label: 'lanterns', sky0: 0x1b2438, sky1: 0x45465a, skyGrey: 0x2c303c, sun: 0x93a8d8, sunI: 0.5, sunPos: [1, 7, 14], hemi: [0xb89a78, 0x3a2418, 0.12], exp: 0.78, env: 0.18, fog: 0x2e2620, fogD: 0.03, rainColor: 0x8899bb, glass: 0.3, lamps: { night: 1.1, niche: 1.1 }, steam: 1, mirrorFog: 0.85, time: 'night' },
+  morning: { label: 'grey morning', sky0: 0x9db4c9, sky1: 0xf1cdb9, skyGrey: 0x8d98a2, sun: 0xffc896, sunI: 1.6, sunPos: [1, 6, 14], hemi: [0xf2e4d2, 0x9a7a58, 0.5], exp: 0.95, env: 0.5, fog: 0xd8c4ae, fogD: 0.022, rainColor: 0xc8d4de, glass: 1, lamps: { night: 0.35, niche: 0.3 }, steam: 0.6, mirrorFog: 0.7, time: 'day' },
 };
 const parts = LB.cfgParts || {};
 
