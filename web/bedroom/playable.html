@@ -662,6 +662,13 @@ const OPEN = [
   { id: 'nook', th: 219, hw: .72, y0: 0, ys: 1.42, yt: 1.98, back: 3.65 },
   { id: 'win2', th: -40, hw: .25, y0: 1.06, ys: 1.45, yt: 1.72, back: 2.6, flat: true },
   { id: 'winU', th: 135, hw: .3, y0: GY + .62, ys: GY + .92, yt: GY + 1.22, back: 2.55 } ];
+// the bubble den (layout 11): a smaller round room overlapping the tower toward the blue door; the two circles merge with no passage between them.
+// Its floor is 0.4 m lower, with three steps down across the overlap. DEN is in plan coordinates; TH is its bearing from the middle of the tower.
+const DEN = { x: 2.04, z: 2.27, r: 1.2, y: -.4, h: 2.17, sky: .5 }; DEN.d = Math.hypot(DEN.x, DEN.z); DEN.th = Math.atan2(DEN.z, DEN.x) / DEG;
+DEN.half = Math.asin(Math.sqrt(RAD * RAD - ((DEN.d * DEN.d + RAD * RAD - DEN.r * DEN.r) / (2 * DEN.d)) ** 2) / RAD) / DEG;      // half the angle of tower wall the den takes away
+DEN.phi = Math.acos((DEN.d - (DEN.d * DEN.d + RAD * RAD - DEN.r * DEN.r) / (2 * DEN.d)) / DEN.r) / DEG;                        // the same seam, seen from the den's own middle
+DEN.back = DEN.th + 180; DEN.rise = .4 / 3; DEN.step = .13;      // the den's own bearing back toward the tower
+OPEN.push({ id: 'den', th: DEN.th, hw: RAD * Math.sin(DEN.half * DEG), y0: 0, ys: DEN.h, yt: DEN.h, back: RAD, den: true });
 const FLAT = { th: -40, half: .7 }; FLAT.ph = Math.atan(FLAT.half / RAD) / DEG;      // the flat stretch: a straight wall touching the circle, from the floor up to the gallery
 const DOOR = { th: 45, hw: .42, top: 2.12 };      // the blue door, with its frame
 const UPY = new T.Vector3(0, 1, 0);
@@ -702,7 +709,7 @@ const gapBeside = o => { let g = 99; const span = x => [x.y0, Math.max(x.yt, x.y
 // each opening is a vaulted recess running out through the thick wall, with a ring of dressed stones round its mouth.
 // Inside a recess: x runs across it, z runs outward from the middle of the room.
 const REC = {}, recFloor = Builder(), recHearth = Builder();
-for (const o of OPEN) { const g = REC[o.id] = new T.Group(); g.rotation.y = Math.PI / 2 - o.th * DEG; tower.add(g);
+for (const o of OPEN) { if (o.den) continue; const g = REC[o.id] = new T.Group(); g.rotation.y = Math.PI / 2 - o.th * DEG; tower.add(g);
   const zf = u => o.flat ? RAD : Math.sqrt(RAD * RAD - u * u);
   const B = Builder(), w0 = u => zf(u) - .002, prof = [[-o.hw, o.y0]], yc = (o.y0 + o.yt) / 2, fy = o.y0 || .004;
   for (let k = 0; k <= 22; k++) { const a = Math.PI - k * Math.PI / 22; prof.push([o.hw * Math.cos(a), o.ys + (o.yt - o.ys) * Math.sin(a)]); }
@@ -732,7 +739,11 @@ for (const o of OPEN) { const g = REC[o.id] = new T.Group(); g.rotation.y = Math
 
 // --- floor, with the trapdoor's hole; and the shaft below it with the top of the ladder
 const TRAP = { x: .95, z: 1.3, a: .35 };      // layout 11 has no trapdoor: you come and go by the blue door. TRAP is kept only as a name the old Arrive code still reads.
-{ const s = new T.Shape(); for (let k = 0; k < 240; k++) { const a = k * 1.5, r = rWall(a, 0) + .03; s[k ? 'lineTo' : 'moveTo'](r * Math.cos(a * DEG), -r * Math.sin(a * DEG)); }
+{ const s = new T.Shape(), a0 = DEN.th - DEN.half, a1 = DEN.th + DEN.half; let first = true, cut = false;
+  const to = (x, z) => { s[first ? 'moveTo' : 'lineTo'](x, -z); first = false; };
+  for (let k = 0; k < 240; k++) { const a = k * 1.5, r = rWall(a, 0) + .03;
+    if (a > a0 && a < a1) { if (!cut) { cut = true; for (let j = 0; j <= 24; j++) { const b = (DEN.back + DEN.phi - j * 2 * DEN.phi / 24) * DEG; to(DEN.x + DEN.r * Math.cos(b), DEN.z + DEN.r * Math.sin(b)); } } continue; }
+    to(r * Math.cos(a * DEG), r * Math.sin(a * DEG)); }
   const f = new T.Mesh(new T.ShapeGeometry(s, 1), M.planks); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; tower.add(f); }
 const trapLid = new T.Group(); trapLid.position.set(TRAP.x, .012, TRAP.z - TRAP.a); trapLid.visible = false; tower.add(trapLid);
 { const o = { parent: trapLid }; box(-TRAP.a - .01, TRAP.a + .01, -.012, .03, 0, TRAP.a * 2 + .01, M.hatch, o);
@@ -766,7 +777,7 @@ DROP.mat.toneMapped = false;
     const gm = new T.CylinderGeometry(SKY_R, RAD, CONE_H, 10, 1, true, ts, hw * 2), uv = gm.attributes.uv;
     for (let j = 0; j < uv.count; j++) uv.setX(j, (ts + uv.getX(j) * hw * 2) / (2 * Math.PI) - kk);      // the stars keep their place on the roof
     gm.translate(0, CONE_H / 2, 0); gm.rotateY(mid); gm.translate(-hx, 0, 0);
-    const sl = new T.Group(); sl.position.set(hx * Math.cos(mid), WALLH, hx * Math.sin(mid)); sl.rotation.y = -mid; tower.add(sl); sl.add(new T.Mesh(gm, M.stars)); const wet = new T.Mesh(gm, ROOFRAIN); wet.renderOrder = 2; sl.add(wet);
+    const sl = new T.Group(); sl.position.set(hx * Math.cos(mid), WALLH, hx * Math.sin(mid)); sl.rotation.y = -mid; tower.add(sl); sl.add(new T.Mesh(gm, M.stars));      // the painted constellations: solid, with no rain on them. The rain is outside, and you only meet it when the roof opens
     const nd = 9, base = [], pg = new T.BufferGeometry(); for (let k = 0; k < nd; k++) base.push([rnd() * 2 - 1, rnd(), .6 + rnd() * .7]);
     pg.setAttribute('position', new T.Float32BufferAttribute(new Float32Array(nd * 3), 3)); const dr = new T.Points(pg, DROP.mat); dr.frustumCulled = false; dr.visible = false; sl.add(dr);
     ROOFSL.push({ g: sl, mid, hx, hw, dr, base }); } }
@@ -787,6 +798,11 @@ const skyDome = new T.Group(); skyDome.position.y = WALLH + CONE_H; skyDome.visi
 const domeBase = new T.Mesh(new T.SphereGeometry(30, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0x0a1030, side: T.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
 const domeStars = new T.Mesh(new T.SphereGeometry(29.5, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: starTex, side: T.BackSide, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
 domeBase.renderOrder = -2; domeStars.renderOrder = -1; skyDome.add(domeBase, domeStars);
+// when the roof opens it opens onto the weather: falling rain, thick or thin with the rain setting, over a cloudy sky; stars only show through a light drizzle
+const domeRainTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 420; i++) { const x = rnd() * w, y = rnd() * h, l = rr(8, 26); g.strokeStyle = `rgba(200,215,240,${rr(.12, .5)})`; g.lineWidth = rr(.6, 1.4); g.beginPath(); g.moveTo(x, y); g.lineTo(x - l * .06, y + l); g.stroke(); } });
+domeRainTex.wrapS = domeRainTex.wrapT = T.RepeatWrapping; domeRainTex.repeat.set(10, 3);
+const domeRain = new T.Mesh(new T.SphereGeometry(12, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshBasicMaterial({ map: domeRainTex, side: T.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+domeRain.renderOrder = 0; domeRain.material.toneMapped = false; skyDome.add(domeRain);
 
 // --- the gallery: a ring of deck above head height, books all the way round the wall behind it, a rail, and a string of lights under the rail
 { const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 96);
@@ -840,6 +856,37 @@ for (const [x, z, down] of [[.55, .25, 1.9], [-.85, .85, 1.98]]) {      // one o
   const cg = new T.CylinderGeometry(.0045, .0045, 1, 5); cg.translate(0, .5, 0); const chain = put(cg, M.iron, 0, .17, 0, { parent: g, noCast: true });
   const gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); gl.material.toneMapped = false; g.add(gl);
   const l = new T.PointLight(0xffb060, 0, 7, 1.5); l.shadow.mapSize.set(512, 512); l.shadow.bias = -.005; l.shadow.camera.near = .12; l.shadow.camera.far = 7; g.add(l); g.position.set(x, 2.8, z); lanterns.push({ g, body, glass, chain, gl, l, top, down, up: Math.min(3.5, top - .5) }); }
+
+// --- the bubble den itself: its curved wall, the lower floor, the three steps, a low ceiling with its own skylight, a den table, cushions and a lamp
+const denG = new T.Group(); denG.position.set(DEN.x, 0, DEN.z); tower.add(denG); const DG = { parent: denG }, DGn = { parent: denG, noCast: true };
+const denAt = (a, r) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];      // a point in the den, by bearing and distance from its middle
+{ M.denWall = M.wall.clone(); M.denWall.side = T.BackSide;
+  const H = DEN.h - DEN.y, wall = new T.Mesh(new T.CylinderGeometry(DEN.r, DEN.r, H, 72, 1, true, (90 - DEN.back + DEN.phi) * DEG, (360 - 2 * DEN.phi) * DEG), M.denWall);
+  wall.position.y = DEN.y + H / 2; wall.receiveShadow = true; denG.add(wall);
+  const fl = new T.Mesh(new T.CircleGeometry(DEN.r + .02, 64), M.planks); fl.rotation.x = -Math.PI / 2; fl.position.y = DEN.y; fl.receiveShadow = true; denG.add(fl);
+  // the ceiling, open in the middle to the skylight; a short shaft and the glass at the top of it
+  const ce = new T.Mesh(new T.RingGeometry(DEN.sky, DEN.r + .02, 64, 1), M.wall); ce.rotation.x = Math.PI / 2; ce.position.y = DEN.h; denG.add(ce);
+  const sh = new T.Mesh(new T.CylinderGeometry(DEN.sky, DEN.sky, .32, 40, 1, true), M.denWall); sh.position.y = DEN.h + .16; denG.add(sh);
+  const gl = new T.Mesh(new T.CircleGeometry(DEN.sky + .01, 32), pane(1, 1, new T.Vector3(1, 0, 0))); gl.rotation.x = Math.PI / 2; gl.position.y = DEN.h + .32; denG.add(gl); skyGlass.push(gl);
+  for (const a of [0, Math.PI / 2]) { const b = put(new T.BoxGeometry(DEN.sky * 2, .02, .022), M.iron, 0, DEN.h + .31, 0, DGn); b.rotation.y = a; }
+  // the steps: oak treads curving with the den, a third of the drop each
+  const band = (r0, r1, y0, y1, mat) => { const sp = new T.Shape(); const n = 28, A = DEN.back - DEN.phi - 2, B = DEN.back + DEN.phi + 2;
+    for (let k = 0; k <= n; k++) { const [x, z] = denAt(A + (B - A) * k / n, r1); sp[k ? 'lineTo' : 'moveTo'](x, -z); }
+    for (let k = n; k >= 0; k--) { const [x, z] = denAt(A + (B - A) * k / n, r0); sp.lineTo(x, -z); }
+    const m = new T.Mesh(new T.ExtrudeGeometry(sp, { depth: y1 - y0, bevelEnabled: false, curveSegments: 1 }), mat); m.rotation.x = -Math.PI / 2; m.position.y = y0; m.receiveShadow = m.castShadow = true; denG.add(m); };
+  for (let k = 0; k < 2; k++) band(DEN.r - (k + 1) * DEN.step, DEN.r - k * DEN.step, DEN.y, -(k + 1) * DEN.rise, M.oak);
+  band(DEN.r - .002, DEN.r + .06, DEN.y, -.002, M.oak);                       // the nosing under the edge of the tower floor
+  // the den table: low and round, with cushions round the curve of the wall
+  put(new T.CylinderGeometry(.34, .34, .04, 36), M.walnut, 0, DEN.y + .34, 0, DG); put(new T.CylinderGeometry(.07, .12, .32, 14), M.walnut, 0, DEN.y + .16, 0, DG);
+  for (const [a, cl] of [[100, 0x8a4b5c], [20, 0x4f6f9a], [-40, 0xb5653a], [150, 0x6b7d4a]]) { const [x, z] = denAt(a, .72); const c = put(new T.SphereGeometry(.24, 18, 12), std({ color: cl, roughness: 1 }), x, DEN.y + .07, z, DG); c.scale.y = .32; }
+  for (const a of [140, 300]) { const [x, z] = denAt(a, 1.02); const c = put(new T.BoxGeometry(.42, .34, .12), std({ color: 0xc9a46a, roughness: 1 }), x, DEN.y + .2, z, DG); c.rotation.y = -a * DEG + Math.PI / 2; c.rotation.z = .08; }
+  // a little brass lamp on the table, and its light
+  put(new T.CylinderGeometry(.05, .07, .03, 16), M.brass, .12, DEN.y + .375, -.08, DGn); put(new T.CylinderGeometry(.008, .008, .2, 8), M.brass, .12, DEN.y + .48, -.08, DGn);
+  put(new T.CylinderGeometry(.06, .1, .1, 16, 1, true), std({ color: 0xf3d9a4, emissive: 0xffb860, emissiveIntensity: .8, side: T.DoubleSide }), .12, DEN.y + .6, -.08, DGn);
+  DEN.lamp = new T.PointLight(0xffb868, 2.2, 5, 2); DEN.lamp.position.set(.12, DEN.y + .62, -.08); denG.add(DEN.lamp); }
+DEN.floorY = (wx, wz) => { const px = CZ - wz, pz = wx - CX, dd = Math.hypot(px - DEN.x, pz - DEN.z);      // how high the floor is under a point of the world
+  if (dd > DEN.r) return 0; const b = ((Math.atan2(pz - DEN.z, px - DEN.x) / DEG - DEN.back) % 360 + 540) % 360 - 180;
+  if (Math.abs(b) > DEN.phi + 2) return DEN.y; const k = Math.floor((DEN.r - dd) / DEN.step); return k >= 2 ? DEN.y : -(k + 1) * DEN.rise; };
 
 // --- the stove, in the left alcove: cast iron on four legs, a little window in its door, a kettle on top, its flue going up into the wall
 const FIRE_FS = `precision highp float; varying vec2 vUv; uniform float uTime, uLevel, uLens;
@@ -924,16 +971,9 @@ const teaTable = new T.Group(), teaSet = new T.Group(); teaTable.position.set(TE
   const sp = put(new T.CylinderGeometry(.008, .014, .08, 8), M.china, -.06, .08, -.03, t); sp.rotation.z = .9; const hd = put(new T.TorusGeometry(.035, .007, 6, 12, Math.PI), M.china, .095, .07, -.03, t); hd.rotation.z = -Math.PI / 2; put(new T.SphereGeometry(.012, 8, 6), M.china, .02, .138, -.03, t);
   for (const [cx, cz] of [[-.1, .09], [.12, .1], [-.02, -.15]]) { put(new T.CylinderGeometry(.045, .045, .006, 14), M.china, cx, .015, cz, t); put(new T.CylinderGeometry(.03, .022, .04, 12), M.china, cx, .038, cz, t); put(new T.CylinderGeometry(.026, .026, .002, 12), std({ color: 0x6a3a14, roughness: .3 }), cx, .054, cz, { parent: STAND.tea, noCast: true }); }
   for (let i = 0; i < 3; i++) steam.push({ s: puff(teaSet, -.09, .13, -.03), k: 'tea' });
-  [[85, M.moss], [325, M.wool], [150, std({ color: 0x4f6f9a, roughness: 1 })]].forEach(([a, mat], i) => { const c = put(new T.SphereGeometry(.25, 18, 12), mat, 0, 0, 0, TW); c.scale.y = .3;
+  // layout 11's two hearth-side seats are floor cushions now (118 and 250), so the floor stays open and anyone can walk round the table to you
+  [[85, M.moss], [325, M.wool], [150, std({ color: 0x4f6f9a, roughness: 1 })], [118, std({ color: 0x8a4b5c, roughness: 1 })], [250, std({ color: 0xc9a46a, roughness: 1 })]].forEach(([a, mat], i) => { const c = put(new T.SphereGeometry(.25, 18, 12), mat, 0, 0, 0, TW); c.scale.y = .3;
     cushions.push({ m: c, from: [.52, .075 + i * .15, 2.95], to: [TEA.x + Math.cos(a * DEG) * .74, .075, TEA.z + Math.sin(a * DEG) * .74], i }); }); }
-// --- the two chairs on the hearth side of the tea table (layout 11): low oak armchairs with moss cushions, turned in to the table
-const CHAIRS = [[-1.3, -.9], [-1.3, .9]];
-for (const [x, z] of CHAIRS) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(TEA.x - x, TEA.z - z); tower.add(g); const o = { parent: g };
-  for (const lx of [-.24, .2]) for (const lz of [-.24, .2]) box(lx, lx + .04, 0, .36, lz, lz + .04, M.oak, o);      // legs
-  box(-.26, .26, .34, .4, -.26, .26, M.oak, o);                                                                       // seat frame
-  box(-.22, .22, .4, .47, -.22, .24, M.moss, o);                                                                      // cushion
-  box(-.26, .26, .4, .98, -.29, -.23, M.oak, o); box(-.2, .2, .48, .9, -.235, -.17, M.moss, o);                     // back and its pad
-  for (const sx of [-1, 1]) { box(sx * .26 - .03, sx * .26 + .03, .4, .62, -.26, .24, M.oak, o); box(sx * .26 - .04, sx * .26 + .04, .62, .65, -.27, .27, M.walnut, o); } }
 const SPOT = { stove: [-2.02, -.3], tea: [TEA.x + Math.cos(205 * DEG) * .76, TEA.z + Math.sin(205 * DEG) * .76] };      // where Juniper kneels: by the stove, and at the tea table
 const herCushion = put(new T.SphereGeometry(.27, 18, 12), std({ color: 0xb5653a, roughness: 1 }), SPOT.stove[0], .08, SPOT.stove[1], TW); herCushion.scale.y = .3;
 
@@ -1583,7 +1623,7 @@ const S = { started: false, rain: 1, rainLevel: .6, gold: 0, goldT: 0, dawn: 0, 
 // you have just come in by the blue door, and stand at the head of the den steps
 const pos = W3(1.05, 1.62, 1.05); let yaw = Math.atan2(-(W3(-.9, 0, -.6).x - pos.x), -(W3(-.9, 0, -.6).z - pos.z)), pitch = -.1;      // in by the blue door, looking across to the tea and the stove
 { const from = new URLSearchParams(location.search).get('from');      // coming back from the attic hatch or the blue door: stand in front of it, facing it
-  const spot = from === 'attic' ? [recW('cup', .2, 1.62, 2.7), recW('cup', .2, 1.62, 3.7)] : from === 'balcony' ? [tower.localToWorld(new T.Vector3(RAD * .5 * Math.cos(45 * DEG), 1.62, RAD * .5 * Math.sin(45 * DEG))), tower.localToWorld(new T.Vector3(RAD * Math.cos(45 * DEG), 1.62, RAD * Math.sin(45 * DEG)))] : null;
+  const spot = from === 'attic' ? [recW('cup', .2, 1.62, 2.7), recW('cup', .2, 1.62, 3.7)] : from === 'balcony' ? [W3(DEN.x + .45 * Math.cos(DEN.th * DEG), 1.62 + DEN.y, DEN.z + .45 * Math.sin(DEN.th * DEG)), W3(DEN.x + DEN.r * Math.cos(DEN.th * DEG), 1.62 + DEN.y, DEN.z + DEN.r * Math.sin(DEN.th * DEG))] : null;
   if (spot) { pos.copy(spot[0]); yaw = Math.atan2(-(spot[1].x - pos.x), -(spot[1].z - pos.z)); pitch = -.05; PART.trap.on = false; PART.trap.t = 0; } }
 const ret = { pos: new T.Vector3(), yaw: 0, pitch: 0 };
 const RAIN = [.25, .6, 1]; const ROLL = DEBUG.has('roll') ? +DEBUG.get('roll') : -.3;
@@ -1794,7 +1834,7 @@ const nookTick = (() => {
   };
 })();
 // the blue door in the wall between the stove and the cupboard, out to the library balcony: a slab set into the wall on the plan's free arc at 45 degrees
-{ const DA = 45 * DEG, dg = new T.Group(); dg.position.set((RAD - .05) * Math.cos(DA), 0, (RAD - .05) * Math.sin(DA)); dg.rotation.y = Math.atan2(-Math.cos(DA), -Math.sin(DA)); tower.add(dg);
+{ const DA = DEN.th * DEG, dg = new T.Group(); dg.position.set((DEN.r - .07) * Math.cos(DA), DEN.y, (DEN.r - .07) * Math.sin(DA)); dg.rotation.y = Math.atan2(-Math.cos(DA), -Math.sin(DA)); denG.add(dg);      // the blue door, in the den's outer wall (layout 11)
   const P = { parent: dg }, Pn = { parent: dg, noCast: true }; box(-.36, .36, 0, 2.02, -.03, 0, M.blueDoor, P);      // a panelled door: stiles and rails, four raised panels, iron straps, a brass knob
   for (const [x0, x1] of [[-.36, -.25], [.25, .36], [-.045, .045]]) box(x0, x1, x0 > -.1 && x1 < .1 ? .2 : 0, x0 > -.1 && x1 < .1 ? 1.9 : 2.02, 0, .035, M.blueDoor, P);
   for (const [y0, y1] of [[0, .2], [.94, 1.07], [1.9, 2.02]]) box(-.25, .25, y0, y1, 0, .035, M.blueDoor, P);
@@ -1805,7 +1845,7 @@ const nookTick = (() => {
   { const r = put(new T.CylinderGeometry(.03, .03, .01, 24), M.brass, .3, 1.0, .04, Pn); r.rotation.x = Math.PI / 2; const st = put(new T.CylinderGeometry(.007, .007, .04, 10), M.brass, .3, 1.0, .06, Pn); st.rotation.x = Math.PI / 2; put(new T.SphereGeometry(.026, 20, 14), M.brass, .3, 1.0, .085, Pn);
     box(.285, .315, .86, .94, .035, .041, M.brass, Pn); box(.297, .303, .88, .91, .041, .042, M.iron, Pn); }
   for (const x of [-.42, .36]) box(x, x + .06, 0, 2.08, -.06, .05, M.oak, P); box(-.44, .44, 2.02, 2.1, -.06, .05, M.oak, P); box(-.47, .47, 2.1, 2.14, -.08, .05, M.oak, P); box(-.44, .44, 0, .025, -.06, .1, M.oak, P);      // an oak case round it, and a threshold
-  things.push({ pos: tower.localToWorld(new T.Vector3(RAD * .8 * Math.cos(DA), 1.0, RAD * .8 * Math.sin(DA))), range: 2.0, label: () => 'go out through the blue door to the library balcony', act: exitTo('../library-balcony/index.html?from=bedroom') }); }
+  things.push({ pos: denG.localToWorld(new T.Vector3(DEN.r * .8 * Math.cos(DA), DEN.y + 1.0, DEN.r * .8 * Math.sin(DA))), range: 1.6, label: () => 'go out through the blue door to the library balcony', act: exitTo('../library-balcony/index.html?from=bedroom') }); }
 part('sky', W3((RAD - .4) * Math.cos(WHEEL.a * DEG), 1.3, (RAD - .4) * Math.sin(WHEEL.a * DEG)), 1.5, 'wind the roof open and let the sky in', 'wind the roof shut');
 // look out of the big window: the tower's exterior scene over this page; closing it leaves the room exactly as it was
 const lookOut = () => { if (S.busy || !window.WindowView) return; S.busy = true; for (const k in keys) keys[k] = false;
@@ -2916,6 +2956,8 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1), thump = u => { u = clamp(u, 0, 1); return 1 - Math.abs(Math.cos(u * Math.PI * 2.5)) * (1 - u) * (1 - u); }, back = u => { u = clamp(u, 0, 1) - 1; return 1 + 2.70158 * u * u * u + 1.70158 * u * u; };      // back: arrives a tenth too far, and comes home
   const DZ = RAD - 1.9;      // these pieces were drawn for the old 1.9 m room: their frames are set out by the difference
   const polar = (th, dz = DZ) => (x, y, z) => W3((z + dz) * Math.cos(th * DEG) + x * Math.sin(th * DEG), y, (z + dz) * Math.sin(th * DEG) - x * Math.cos(th * DEG));      // a point of a wall frame, in the world
+  const denPolar = (a, dz = DZ) => (x, y, z) => { const r = z + dz + DEN.r - RAD; return W3(DEN.x + r * Math.cos(a * DEG) + x * Math.sin(a * DEG), y + DEN.y, DEN.z + r * Math.sin(a * DEG) - x * Math.cos(a * DEG)); };      // the same, for a frame on the bubble den's wall
+  const denWallFrame = (a, dz = DZ) => { const g = new T.Group(), k = new T.Group(); g.position.set(DEN.x, DEN.y, DEN.z); g.rotation.y = Math.PI / 2 - a * DEG; k.position.z = dz + DEN.r - RAD; g.add(k); tower.add(g); return k; };
   const wallFrame = (th, dz = DZ) => { const g = new T.Group(), k = new T.Group(); g.rotation.y = Math.PI / 2 - th * DEG; k.position.z = dz; g.add(k); tower.add(g); return k; };      // like an alcove's frame: x runs across, z runs outward, the wall at z = 1.9 here
   const soft = { noCast: true };
 
@@ -3007,7 +3049,8 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   things.push({ get pos() { return COZY.sit ? sitFwd : sitAt; }, range: 1.7, walkOnly: true, get wide() { return COZY.sit; }, label: () => COZY.sit ? 'get up' : PART.seat.t > .95 && !CO.busy ? 'sit on the bench' : null, act: () => COZY.sit ? COZY.up() : COZY.down() });
 
   // --- the turning shelf, on the wall by the stove: a little bookcase whose middle goes round to show a music box
-  const CAB = { th: 61.7 }, cab = wallFrame(CAB.th); cab.scale.x = .84; const cabW = (x, y, z) => polar(CAB.th)(x * .84, y, z), drum = new T.Group(); drum.position.set(0, 0, 1.8); cab.add(drum);
+  const CAB = { th: 95 }, cab = denWallFrame(CAB.th); cab.scale.x = .84; const cabW = (x, y, z) => denPolar(CAB.th)(x * .84, y, z),      // on the bubble den's wall now (layout 11)
+    drum = new T.Group(); drum.position.set(0, 0, 1.8); cab.add(drum);
   { const o = { parent: cab }, n = { parent: cab, noCast: true }, d = { parent: drum, noCast: true }, BK = [0x8c3b3b, 0x3f5f8a, 0xc79a3e, 0x4f7a4f, 0x7a4a7a, 0xb5653a, 0x2f4a5a, 0xd8c39a], book = () => std({ color: BK[(rnd() * BK.length) | 0], roughness: .8 });
     box(-.33, .33, 1.5, 1.525, 1.69, 1.88, M.oak, o); box(-.33, .33, .955, .98, 1.69, 1.88, M.oak, o);
     for (const x of [-.31, .29]) box(x, x + .02, .98, 1.5, 1.7, 1.88, M.oak, o); for (const x of [-.195, .185]) box(x, x + .01, .98, 1.5, 1.705, 1.88, M.oak, n);
@@ -3136,6 +3179,7 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
 const LIVED = { frame: null, solids: () => {} };
 {
   const still = new T.Group(), live = new T.Group(); tower.add(still, live);
+  const DF = (a, root) => { const g = new T.Group(), k = new T.Group(); g.position.set(DEN.x, DEN.y, DEN.z); g.rotation.y = Math.PI / 2 - a * DEG; k.position.z = DEN.r - RAD; g.add(k); (root || still).add(g); return k; };      // a frame on the bubble den's wall, by bearing from the den's middle, set out like F so z = RAD is the wall
   const F = (th, root) => { const g = new T.Group(); g.rotation.y = Math.PI / 2 - th * DEG; (root || still).add(g); return g; };      // a wall frame: x across (to your left as you face the wall), z outward, the wall at z = RAD
   const wz = x => Math.sqrt(RAD * RAD - x * x), P2 = pts => pts.map(p => new T.Vector2(p[0], p[1]));
   const TINT = new Map(), tint = (c, o) => { const k = c + JSON.stringify(o || 0); if (!TINT.has(k)) { const m = std(Object.assign({ color: c, roughness: .85 }, o)); m.userData.tint = JSON.stringify(o || 0); m.userData.o = o; TINT.set(k, m); } return TINT.get(k); };      // plain colours: welded together at the end, the colour carried on the corners
@@ -3213,7 +3257,7 @@ const LIVED = { frame: null, solids: () => {} };
     const m = std({ map, roughness: .92 }), p = put(new T.PlaneGeometry(w, h), m, 0, 0, fw ? -.012 : -.002, qq); p.rotation.y = Math.PI; PIC.mats.push(m); return k; };
   PIC.mats = [];
   hang(F(219), 0, 1.42, .5, .336, PIC.tower, { fw: .03, z: 3.648 });                 // over the booth in the tavern nook
-  hang(F(31), 0, 1.07, .19, .267, PIC.fern, { mat: M.oak });
+  hang(DF(122), 0, 1.07, .19, .267, PIC.fern, { mat: M.oak });      // in the bubble den
   hang(F(159.6), 0, 1.34, .19, .255, PIC.stars, { fw: .02, mat: M.oak, tilt: -.02 });   // in the pier between the Sea Bay and the inglenook
   hang(F(0), .23, .93, .08, .1, PIC.wren, { fw: .012, z: 2.73, mat: M.brass });
   { const g = F(90), p = put(new T.PlaneGeometry(.2, .144), std({ map: PIC.us, roughness: .95 }), -.52, 1.45, 3.846, q(g)); p.rotation.set(0, Math.PI, .05);      // taped to the back wall of the closet
@@ -3228,7 +3272,7 @@ const LIVED = { frame: null, solids: () => {} };
 
   // --- the clock: its hands show the hour where you are
   const CLOCK = {};
-  { const g = F(31, live), k = new T.Group(); k.position.set(0, 1.455, wz(.12) - .002); g.add(k); const o = q(k);
+  { const g = DF(165, live), k = new T.Group(); k.position.set(0, 1.455, wz(.12) - .002); g.add(k); const o = q(k);
     const face = canvasTex(256, 256, (g, w) => { const c = w / 2; g.fillStyle = '#efe5c9'; g.fillRect(0, 0, w, w); const v = g.createRadialGradient(c, c, 30, c, c, c); v.addColorStop(0, 'rgba(120,80,30,0)'); v.addColorStop(1, 'rgba(120,80,30,.3)'); g.fillStyle = v; g.fillRect(0, 0, w, w);
       g.strokeStyle = '#2a2018'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, 112, 0, 7); g.stroke(); g.beginPath(); g.arc(c, c, 98, 0, 7); g.stroke();
       for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30; g.lineWidth = i % 5 ? 1 : 3; g.beginPath(); g.moveTo(c + Math.sin(a) * 99, c - Math.cos(a) * 99); g.lineTo(c + Math.sin(a) * 111, c - Math.cos(a) * 111); g.stroke(); }
@@ -3267,14 +3311,14 @@ const LIVED = { frame: null, solids: () => {} };
     const sc = like(M.wool, { color: 0xb5653a }); if (K) KM(KIT2.scarf(), g, -.01, 1.535, z - .085, Math.PI); else { hangCloth(g, drape(.06, .62, 1, { depth: .008 }), sc, -.03, 1.535, z - .088, .62); hangCloth(g, drape(.06, .48, 1, { depth: .008 }), sc, .012, 1.535, z - .094, .48); ball(g, .03, -.01, 1.535, z - .08, sc, [1.2, .6, .8]); }
     const navy = tint(0x232c3e, { roughness: .9 }); if (!K) { const h = put(new T.TorusGeometry(.022, .006, 8, 14, Math.PI), M.cedarBench, -.09, 1.53, z - .06, o); h.rotation.y = Math.PI / 2; }
     if (K) KM(KIT2.umbrella({ color: 0x232c3e }), g, -.09, .58, z - .11, 0); else { cyl(g, .005, .005, .3, -.09, 1.23, z - .082, M.cedarBench, { seg: 8 }); cyl(g, .014, .03, .5, -.09, .75, z - .082, navy, { seg: 10 }); cyl(g, .004, .008, .05, -.09, .7, z - .082, M.brass, { seg: 8 }); } }
-  if (K) { const g = F(58); KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, -.055, 0, 2.13, Math.PI + .08); const b2 = KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, .055, 0, 2.14, Math.PI - .12); b2.rotation.set(0, Math.PI - .12, .16);
-    const g2 = F(65); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, -.05, 0, 2.12, Math.PI + .2); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, .055, 0, 2.13, Math.PI - .05); }
+  if (K) { const g = DF(12); KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, -.055, 0, 2.13, Math.PI + .08); const b2 = KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, .055, 0, 2.14, Math.PI - .12); b2.rotation.set(0, Math.PI - .12, .16);
+    const g2 = DF(-4); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, -.05, 0, 2.12, Math.PI + .2); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, .055, 0, 2.13, Math.PI - .05); }
   else {
   const boot = (g, x, z, H, mat, turn, lean) => { const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = turn; g.add(b); const o = q(b, true);
     box(-.046, .046, 0, .014, -.2, .05, tint(0x1c140e), o); ball(b, .05, 0, .05, -.13, mat, [.92, .78, 1.5], true); const s = put(new T.CylinderGeometry(.052, .046, H, 14), mat, 0, H / 2 + .012, 0, o); s.rotation.x = lean; s.position.z += lean * H * .4;
     const c = put(new T.TorusGeometry(.05, .008, 6, 14), mat, 0, H + .012, lean * H * .8, q(b)); c.rotation.x = Math.PI / 2 + lean; return b; };
-  { const g = F(58); boot(g, -.055, 2.13, .44, leatherDark, .08, 0); boot(g, .055, 2.14, .44, leatherDark, -.12, .16); for (const x of [-.055, .055]) for (const y of [.33, .4]) box(x - .054, x + .054, y, y + .012, 2.065, 2.08, leatherDark, q(g)); }
-  { const g = F(65); boot(g, -.05, 2.12, .17, leatherRed, .2, 0); boot(g, .055, 2.13, .17, leatherRed, -.05, 0); }
+  { const g = DF(12); boot(g, -.055, 2.13, .44, leatherDark, .08, 0); boot(g, .055, 2.14, .44, leatherDark, -.12, .16); for (const x of [-.055, .055]) for (const y of [.33, .4]) box(x - .054, x + .054, y, y + .012, 2.065, 2.08, leatherDark, q(g)); }
+  { const g = DF(-4); boot(g, -.05, 2.12, .17, leatherRed, .2, 0); boot(g, .055, 2.13, .17, leatherRed, -.05, 0); }
   }
 
   // --- the stove alcove: two shelves of tea across the back, herbs drying on a string, pans on the side wall, fire irons, slippers warming
@@ -3556,7 +3600,7 @@ $('enter').addEventListener('click', begin);
 
 // ---------- movement ----------
 // You can walk the round floor. What stands on it stops you: the bed as far as it is rolled out, the stool, the stove's hearth, and whichever moving parts are out.
-function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, BED.z0, BED.z1], planRect(STOOL.x - .15, STOOL.x + .15, STOOL.z - .15, STOOL.z + .15), planRect(-1.9, -1.45, -.3, .5), ...CHAIRS.map(([x, z]) => planRect(x - .28, x + .28, z - .28, z + .28))];
+function solids() { const o = bedRig.position.x, L = [[BED.x0 + o, BED.x1 + o, BED.z0, BED.z1], planRect(STOOL.x - .15, STOOL.x + .15, STOOL.z - .15, STOOL.z + .15), planRect(-1.9, -1.45, -.3, .5), planRect(DEN.x - .3, DEN.x + .3, DEN.z - .3, DEN.z + .3)];
   const grow = (t, a) => a * Math.min(1, (t - .1) * 2.2 + .1);      // a piece that is arriving takes up its room little by little
   if (PART.tea.t > .1) { const a = grow(PART.tea.t, .28); L.push(planRect(TEA.x - a, TEA.x + a, TEA.z - a, TEA.z + a)); }
   if (PART.trap.t > .1) { const a = grow(PART.trap.t, .24); L.push(planRect(TRAP.x - a, TRAP.x + a, TRAP.z - a, TRAP.z + a)); }
@@ -3569,10 +3613,14 @@ function collide(p) {
   if (NK && NK.in) { p.x = clamp(p.x, NK.X - 1.0, NK.X + 1.0); p.z = clamp(p.z, NK.Z - .55, NK.Z + .85); return; }      // the pocket room: a small walk between the shelves and the way out
   if (G.up) { const dx = p.x - CX, dz = p.z - CZ, d = Math.hypot(dx, dz) || 1, c = clamp(d, 1.6, RAD - .42); p.x = CX + dx / d * c; p.z = CZ + dz / d * c; return; }      // the gallery walk, between the rail and the books
   const R = .26, dx0 = p.x - CX, dz0 = p.z - CZ, d0 = Math.hypot(dx0, dz0), lim = RAD - R - .02;
-  if (d0 > lim) { // the round floor, or the aisle of the walk-in closet (plan x within a hand of its middle, out to the bench by the hatch)
+  const DWX = CX + DEN.z, DWZ = CZ - DEN.x, ex = p.x - DWX, ez = p.z - DWZ, de = Math.hypot(ex, ez) || 1, dlim = DEN.r - R - .02;      // the bubble den is floor too
+  if (d0 > lim && de > dlim) { // the round floor, the den and the steps between them, or the aisle of the walk-in closet (plan x within a hand of its middle, out to the bench by the hatch)
     const px = CZ - p.z, pz = p.x - CX, inAisle = pz > 1.5 && Math.abs(px) < .14 && pz < 3.3;
-    if (!inAisle) { const cx = clamp(px, -.14, .14), cz = clamp(pz, 1.5, 3.3), dA = Math.hypot(px - cx, pz - cz);
-      if (dA < d0 - lim) { p.x = CX + cz; p.z = CZ - cx; } else { p.x = CX + dx0 / d0 * lim; p.z = CZ + dz0 / d0 * lim; } } }
+    const ux = Math.cos(DEN.th * DEG), uz = Math.sin(DEN.th * DEG), al = px * ux + pz * uz, lt = pz * ux - px * uz, LW = RAD * Math.sin(DEN.half * DEG) - R - .02, inSteps = al > 1.5 && al < DEN.d && Math.abs(lt) < LW;
+    if (!inAisle && !inSteps) { const cx = clamp(px, -.14, .14), cz = clamp(pz, 1.5, 3.3), dA = Math.hypot(px - cx, pz - cz), dT = d0 - lim, dD = de - dlim;
+      const sa = clamp(al, 1.5, DEN.d), sl = clamp(lt, -LW, LW), dS = Math.hypot(al - sa, lt - sl), m = Math.min(dA, dT, dD, dS);
+      if (m === dS) { const qx = sa * ux - sl * uz, qz = sa * uz + sl * ux; p.x = CX + qz; p.z = CZ - qx; }
+      else if (m === dA) { p.x = CX + cz; p.z = CZ - cx; } else if (m === dD) { p.x = DWX + ex / de * dlim; p.z = DWZ + ez / de * dlim; } else { p.x = CX + dx0 / d0 * lim; p.z = CZ + dz0 / d0 * lim; } } }
   for (const c of solids()) { const nx = clamp(p.x, c[0], c[1]), nz = clamp(p.z, c[2], c[3]); let dx = p.x - nx, dz = p.z - nz; const d2 = dx * dx + dz * dz;
     if (d2 < R * R) { if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x = nx + dx / d * R; p.z = nz + dz / d * R; }
       else { const l = p.x - c[0], r = c[1] - p.x, n = p.z - c[2], s = c[3] - p.z, m = Math.min(l, r, n, s);
@@ -3587,7 +3635,7 @@ function move(dt) {
   const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.55) * dt;
   pos.x += (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp; pos.z += (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
   collide(pos); bob += sp * 3.4;
-  pos.y = (G.up ? GY + 1.62 : 1.62) + Math.sin(bob * 2) * .012;
+  S.fy = lerp(S.fy || 0, G.up ? 0 : DEN.floorY(pos.x, pos.z), Math.min(1, dt * 10)); pos.y = (G.up ? GY + 1.62 : 1.62 + S.fy) + Math.sin(bob * 2) * .012;
 }
 
 // ---------- frame ----------
@@ -3715,7 +3763,7 @@ function tick(raw, dt) {
   M.stars.emissiveIntensity = (1.25 - .55 * r) * (1 - .93 * g) * (1 - .88 * dw) * (1 + .06 * Math.sin(t * 1.7));
   { const e = PART.sky.e, k2 = r * .8; skyDome.visible = e > .01; domeBase.material.opacity = e;
     domeBase.material.color.setRGB(lerp(lerp(lerp(.012, .42, g), .78, dw), .22, k2), lerp(lerp(lerp(.02, .6, g), .52, dw), .24, k2), lerp(lerp(lerp(.06, .95, g), .6, dw), .28, k2));
-    domeStars.material.opacity = e * (1 - g) * (1 - dw) * (1 - .7 * r); }
+    domeStars.material.opacity = e * (1 - g) * (1 - dw) * clamp(1 - 2.2 * r, 0, 1); domeRain.material.opacity = e * clamp(r * 1.2, 0, 1); domeRainTex.offset.y = (t * (1.1 + 1.4 * r)) % 1; }
   M.stars.color.setRGB(lerp(lerp(.075, .34, g), .46, dw), lerp(lerp(.1, .3, g), .42, dw), lerp(lerp(.23, .5, g), .6, dw));      // pale lavender at dawn
 
   // the stove
