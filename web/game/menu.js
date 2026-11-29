@@ -72,7 +72,7 @@
     ['Look', 'Mouse (click the room to hold it) · right stick · drag the right side of the screen'],
     ['Use, talk, go on', 'E, Enter or a click · A button · tap'], ['Choices', 'Number keys, or W/S then E · Esc backs out'],
     ['Weather', '1 drizzle · 2 rain · 3 storm'], ['Hour', 'T · Y button'], ['Sound on/off', 'M · X button'],['Back out', 'Esc · B button'],['Menu choices', 'Arrows or W/S · D-pad up and down'],
-    ['Pause menu', 'P, or Esc while the mouse is held · Start button · the gear'], ['Settings', 'Pause menu, or the gear']
+    ['Photo mode', 'F, or the pause menu · Enter or A takes the picture · Esc or B comes back'], ['Pause menu', 'P, or Esc while the mouse is held · Start button · the gear'], ['Settings', 'Pause menu, or the gear']
   ];
   api.view('controls', function (card) {
     card.appendChild(el('h2', { text: 'Controls' }));
