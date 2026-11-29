@@ -193,10 +193,12 @@ body:not(.in) #hearts { visibility: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="elenwe-head.glb.js"></script>
-<script src="elenwe-body.glb.js"></script>
-<script src="juniper-head.glb.js"></script>
-<script src="juniper-body.glb.js"></script>
+<script>
+// The four character models (about 7 MB packed) no longer hold the page up: they download in parallel from the start, the room is built and shown
+// without waiting, and Elenwe and Juniper are built the moment their files are in (see window.__folkReady below). The big props pack is asked for now too, not later.
+window.__folkReady = Promise.all(['elenwe-head', 'elenwe-body', 'juniper-head', 'juniper-body'].map(n => new Promise(res => { const sc = document.createElement('script'); sc.src = n + '.glb.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); })));
+try { const m = document.querySelector('meta[name="wrenhaven-props"]'); if (m && location.protocol !== 'file:' && !/[?&]plain/.test(location.search)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = m.content; document.head.appendChild(l); } } catch (e) {}
+</script>
 <script src="companions.js"></script>
 <script src="../shared/view-stream.js"></script>
 <script src="../shared/window-view.js"></script>
@@ -1579,7 +1581,7 @@ function bedfellow(o) {      // o: name, at [x, y, z] (the base of her neck when
     me.top = top; me.f = f; me.setState(S.mode === 'bed' ? 'lie' : me.home); me.update(0, 0); FOLK.push(me); return me;
   });
 }
-if (window.BEDFOLK && T.GLTFLoader) {
+if (T.GLTFLoader) (window.__folkReady || Promise.resolve()).then(() => { if (!window.BEDFOLK) return;
   Promise.all([bedfellow({ name: 'elenwe', at: [-2.1, .7, 1.61], f: -1, pose: {}, extras: elfEarsAndBraids, kneelAt: [-1.95, 1.66], kneelYaw: .25, pat: 'L', build: fullFigure, poses: { stand: { L_UpperArm: [.24, -1, .12], L_LowerArm: [-.5, -.8, .55], L_Hand: [-.85, -.3, .4], R_UpperArm: [-.24, -1, .12], R_LowerArm: [.5, -.8, .55], R_Hand: [.85, -.3, .4] } }, spots: [{ name: 'desk', at: [ELW.x, ELW.z], yaw: yawTo(ELW, W3(.3, 0, .1)), y: .455 + .085, pose: SIT, seat: .47, prop: openBook }],
                  kneel: { Spine: [.24, 1, .08], Chest: [.1, 1, .04], UpperChest: [-.06, 1, 0], Neck: [-.16, 1, .05], L_UpperArm: [.3, -1, .1], L_LowerArm: [.26, -1, .14], L_Hand: [1, -.2, .25] } }),
                bedfellow({ name: 'juniper', at: [-2.1, .7, .79], f: 1, pose: { T_UpperArm: [-.1, -.85, .55], T_LowerArm: [.05, 0, 1], T_Hand: [-.1, .05, 1] }, kneelAt: [-1.95, .74], kneelYaw: .1,
@@ -1587,7 +1589,7 @@ if (window.BEDFOLK && T.GLTFLoader) {
     .then(() => { drapeQuilt(); for (const g of FOLK) { g.layHair(); g.setState(S.mode === 'bed' ? 'lie' : g.home); } bedReady = true;
       if (S.mode === 'bed') { throwFlat.visible = furCream.visible = false; elenwe.visible = false; bedMounds.visible = true; pos.set(...BEDCAM.pos); yaw = BEDCAM.yaw; pitch = BEDCAM.pitch; } })
     .catch(e => { FOLK.length = 0; bedReady = true; console.warn('The model files did not load; using the hand-made Elenwe.', e); });
-}
+});
 
 
 // ---------- photographs, models and recordings ----------
