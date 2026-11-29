@@ -1764,7 +1764,10 @@ part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lan
 const G = { up: false };      // up: you are on the gallery, reached by the ladder
 const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { if (window.Wrenhaven && Wrenhaven.go(url)) return; location.href = url; }, 750); };
 // inside the game shell this room stays loaded while you are away; coming back just lifts the fade
-window.addEventListener('wrenhaven:resume', () => { S.busy = false; $('fade').classList.remove('on'); });
+window.addEventListener('wrenhaven:resume', () => { S.busy = false; $('fade').classList.remove('on');
+  // back from the bath: the hidden panel shuts behind you and you stand a pace in from it, so the den does not send you straight back through
+  const P = DEN.pn; P.open = 0; P.t = 0; P.lap = 0; P.last = null; P.gone = false;
+  { const cx = CX + DEN.z, cz = CZ - DEN.x, dx = pos.x - cx, dz = pos.z - cz, d = Math.hypot(dx, dz) || 1; if (d > .7) { pos.x = cx + dx / d * .55; pos.z = cz + dz / d * .55; } } });
 // the trapdoor is only part of the room: there is no tower to go down into, the way out is the attic hatch and the blue door
 const rollThing = ladderThing.act; ladderThing.act = () => { if (G.up || PART.ladder.on) { rollThing(); return; } rollThing(); setTimeout(climbUp, 2700); };      // stowed: one press rolls it out, then you climb
 const climbUp = () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;
