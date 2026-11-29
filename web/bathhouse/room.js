@@ -36,7 +36,7 @@ function boot(E) {
   // ---------------------------------------------------------------- 2.2 the LB core
   LB.E = E; LB.T = T; LB.scene = E.scene; LB.camera = E.camera; LB.P = E.player; LB.alive = true;
   const q = location.search;
-  LB.flags = { nowynn: /[?&]nowynn=1/.test(q), noelenwe: /[?&]noelenwe=1/.test(q) };
+  LB.flags = { nowynn: /[?&]nowynn=1/.test(q), noelenwe: /[?&]noelenwe=1/.test(q), second: (/[?&]second=(\w+)/.exec(q) || [])[1] || '' };
   LB.visits = 0; try { LB.visits = Math.max(0, parseInt(localStorage.getItem('lb.visits'), 10) || 0); } catch (e) {}
   LB.sc = { on: false, step: -1, busy: false, yaw: Math.PI, pitch: -0.3, wob: 0, pour: 0, held: {}, pipe: false, pipeActive: false, anchor: 'tub',
     seat: { x: 3.20, z: 1.54, yaw: Math.PI }, lean: 0, washedHands: false, lock: false };

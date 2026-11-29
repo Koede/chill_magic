@@ -390,6 +390,20 @@ float suitD(vec3 p, float arm) {
   LB.talk = (id, sec) => { const st = ST[id]; if (st) st.talkT = Math.max(st.talkT, sec || 0); };
   LB._fig = { ST, P };                                                                      // for the test harness only
   LB.reachReport = () => { const out = []; for (const id in ST) for (const sd of SIDES) { const h = ST[id].H[sd]; if (h.on || h.w > 0.5) out.push(Object.assign({}, h.rep)); } return out; };
+  // Anyone in the suit (Elenwë, or an attendant registered with `suit: true`): the dress stays on until the swimsuit has been drawn once with a working
+  // shader; only then is the dress hidden. If the suit is ever missing or hidden later, the dress comes back (checked every frame in poseFig).
+  // So nobody is shown without one or the other. Returns { suit, dress }; the caller stores them on the figure's state once it is enrolled.
+  function wearSuit(f, id, label) {
+    let suit = null;
+    try { suit = swimsuit(f); } catch (err) { console.warn('[LB] swimsuit failed; ' + label + ' keeps her dress on', err && err.message); }
+    const dress = []; f.scene.traverse(x => { if (x.isMesh && /CLOTH/.test(x.material.name)) dress.push(x); });
+    if (suit) suit.onAfterRender = (renderer, scn, cam2, geo2, mat) => { if (mat !== suit.material) return;             // an override pass: wait for its own draw
+      suit.onAfterRender = () => {};
+      let ok = false; try { const pr = renderer.properties.get(suit.material).currentProgram, gl = renderer.getContext(); ok = !!(pr && pr.program && gl.getProgramParameter(pr.program, gl.LINK_STATUS)); } catch (err) { ok = false; }
+      if (ok) { for (const x of dress) x.visible = false; if (ST[id]) ST[id].suitOk = true; }
+      else { let log = ''; try { const pr = renderer.properties.get(suit.material).currentProgram; log = pr && pr.program ? renderer.getContext().getProgramInfoLog(pr.program) : 'no program'; } catch (e2) { log = String(e2); } console.warn('[LB] swimsuit shader did not link; ' + label + ' keeps her dress on', log); suit.visible = false; if (suit.parent) suit.parent.remove(suit); } };
+    return { suit, dress };
+  }
   LB.addAttendant = opts => {
     opts = opts || {}; const id = opts.id; if (!id || id === 'elenwe') return Promise.resolve(null);
     let folkName = opts.folk || id;
@@ -402,6 +416,7 @@ float suitD(vec3 p, float arm) {
       const e = enroll(id, opts.name || id.charAt(0).toUpperCase() + id.slice(1), 'second', f, !!opts.ghost); secondId = id;
       LB.names[id] = e.name;
       if (opts.lines) LB.secondLines[id] = opts.lines;
+      if (opts.suit) { const w = wearSuit(f, id, opts.name || id); ST[id].suit = w.suit; ST[id].dress = w.dress; }      // an adult in the same opaque, full-coverage suit as Elenwë
       if (opts.at) place(id, opts.at, { snap: true });
       if (opts.build) try { opts.build(e, LB); } catch (err) { console.warn('[LB] attendant build failed', err); }
       return e;
@@ -410,23 +425,16 @@ float suitD(vec3 p, float arm) {
 
   const pE = LB.flags.noelenwe ? Promise.resolve(false) : loadFolk('elenwe', { height: 1.83, bust: 1.2 }).then(f => {
     if (!alive) return false;
-    // Her dress stays on until the swimsuit has been drawn once with a working shader; only then is the dress hidden. If the suit is ever
-    // missing or hidden later, the dress comes back (checked every frame in poseFig). So she is never shown without one or the other.
-    let suit = null;
-    try { suit = swimsuit(f); } catch (err) { console.warn('[LB] swimsuit failed; Elenwë keeps her dress on', err && err.message); }
-    const dress = []; f.scene.traverse(x => { if (x.isMesh && /CLOTH/.test(x.material.name)) dress.push(x); });
-    if (suit) suit.onAfterRender = (renderer, scn, cam2, geo2, mat) => { if (mat !== suit.material) return;             // an override pass: wait for its own draw
-      suit.onAfterRender = () => {};
-      let ok = false; try { const pr = renderer.properties.get(suit.material).currentProgram, gl = renderer.getContext(); ok = !!(pr && pr.program && gl.getProgramParameter(pr.program, gl.LINK_STATUS)); } catch (err) { ok = false; }
-      if (ok) { for (const x of dress) x.visible = false; if (ST.elenwe) ST.elenwe.suitOk = true; }
-      else { let log = ''; try { const pr = renderer.properties.get(suit.material).currentProgram; log = pr && pr.program ? renderer.getContext().getProgramInfoLog(pr.program) : 'no program'; } catch (e2) { log = String(e2); } console.warn('[LB] swimsuit shader did not link; Elenwë keeps her dress on', log); suit.visible = false; if (suit.parent) suit.parent.remove(suit); } };
+    const worn = wearSuit(f, 'elenwe', 'Elenwë'), suit = worn.suit, dress = worn.dress;
     const earM = ears(f); const e = enroll('elenwe', 'Elenwë', 'elenwe', f, false); LB.names.elenwe = 'Elenwë';
     const st = ST.elenwe; f.scene.traverse(x => { if (x.isMesh && /Face_00_SKIN/.test(x.material.name)) st.skin = [x.material, earM]; }); if (!st.skin) st.skin = [earM];
     st.skinBase = st.skin.map(m => [m.emissive.clone(), m.emissiveIntensity]);
     st.suit = suit; st.dress = dress;
     return !!e;
   }).catch(err => { console.warn('[LB] Elenwë did not load; the bath is quiet tonight.', err && err.message); return false; });
-  const pS = (!LB.flags.nowynn && window.BEDFOLK && window.BEDFOLK['wynn-body']) ? LB.addAttendant({ id: 'wynn', name: 'Wynn', folk: 'wynn', ghost: 0.62, height: 1.72 }) : Promise.resolve(null);
+  const pS = LB.flags.nowynn ? Promise.resolve(null)
+    : (LB.flags.second === 'maren' && window.BEDFOLK && window.BEDFOLK['maren-body']) ? LB.addAttendant({ id: 'maren', name: 'Maren', folk: 'maren', height: 1.74, suit: true })      // ?second=maren
+    : (window.BEDFOLK && window.BEDFOLK['wynn-body']) ? LB.addAttendant({ id: 'wynn', name: 'Wynn', folk: 'wynn', ghost: 0.62, height: 1.72 }) : Promise.resolve(null);
   LB.figuresReady = Promise.all([pE, pS]).then(([el, s]) => ({ elenwe: !!el, second: s ? s.id : null }));
 
   // ------------------------------------------------------------ per frame

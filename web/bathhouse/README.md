@@ -6,7 +6,7 @@ A secret bath behind the Baths: a barrel-vaulted hall in stone and marble with a
 
 ## Limits
 
-Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini; Wynn wears her own clothes from her model; you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, bubbles and foam are never clothing, and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
+Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby, the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her own clothes from her model; you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
 
 ## Room plan
 
@@ -32,6 +32,7 @@ The room is seven plain scripts, each registering a factory on `window.LB.module
 | `lb-sound.js` | `LB.snd` |
 | `lb-scene.js` | the wash (steps, `next`/`sit`/`standUp`/`basin`), `say`, `look`, the camera while seated, every interactable except the hatch, the helper hook, the pipe hook, `window.__bathhouse` |
 | `wynn-lines.js` | Wynn's lines, `window.BATH_SECOND_LINES.wynn` |
+| `maren-lines.js` | Maren's lines, `window.BATH_SECOND_LINES.maren` (loaded with `?second=maren`) |
 | `tools/shot.js` | the headless test harness |
 
 Globals are limited to `LB`, `__bathhouse`, `BathHelpers` and `BATH_SECOND_LINES`. `LB.dispose()` stops updates, cancels every timer and tween, removes listeners, interactables and colliders, disconnects audio and disposes what the modules made.
@@ -98,6 +99,7 @@ All returned functions are optional, and every call is wrapped in try/catch (log
 **A second attendant** (a full figure in the `second` role, at the player's right). `window.__bathhouse.addAttendant({ id, name, body, head, folk, at, ghost, height, lines, build })`, or a `BathHelpers` entry `{ attendant: { ... } }`:
 
 - `folk: '<name>'` loads `window.BEDFOLK['<name>-body'/'-head']` through `Folk.load`; or `body`/`head` are raw base64 GLB strings in the same VRoid format.
+- `suit: true` draws Elenwë's opaque swimsuit on the attendant (hiding her dress only once the suit has drawn), for an adult figure on the VRoid body (Maren does this).
 - `ghost` is the opacity for a ghost (Wynn uses 0.62), `height` defaults to 1.72, `at` overrides the idle spot, `build(entry, LB)` runs once after load.
 - `lines` is `{ [stepId]: [strings] }`; without it the room looks in `window.BATH_SECOND_LINES[id]`. Keys: `basin, sit, warm, hair, arms, back, feet, rinse, towel, mirror, tea, early, chat, finish`. A missing key just leaves that slot silent.
 - Only one second attendant at a time: a later registration replaces the earlier one (removed and disposed). The pipe ritual picks up the new figure.
@@ -115,7 +117,7 @@ Example, Mother Hesketh (her model files are in `web/shared/folk/`):
 
 ## Testing
 
-URL flags: `?go` skips the title, `nopolish=1` drops the castle layer, `dpr=1`, `at=x,z,yaw,pitch`, `mood=lanterns|morning`, `nowynn=1` (Elenwë alone), `noelenwe=1` (the empty-room fallback: a quiet soak).
+URL flags: `?go` skips the title, `nopolish=1` drops the castle layer, `dpr=1`, `at=x,z,yaw,pitch`, `mood=lanterns|morning`, `second=maren` (Maren Ashby instead of Wynn), `nowynn=1` (Elenwë alone), `noelenwe=1` (the empty-room fallback: a quiet soak).
 
 `window.__bathhouse` = `{ sc, FOLK, next, sit, standUp, basin, STEPS, slots, spots, addHelper, addAttendant, ensure, say, look, bubbles, foam, vs, LB }`. `sc.busy` is true while a step plays; `sc.on` while you are in the wash; `sc.step` is the last step started.
 
