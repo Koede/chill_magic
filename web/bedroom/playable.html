@@ -3882,6 +3882,20 @@ const LIFE = { tick: [] };
     if (BREW.s && !PART.tea.on) { BREW.s = 0; tint(1); for (const l of liq) l.o.material.color.copy(l.c); } });
   LIFE.brew = BREW; }
 
+// --- sitting down on a floor cushion at the tea table: the view lowers to a seated eye height and settles on the table. A step, or E again, and you are up.
+{ const FS = { on: false }, SEATC = seatW(325, .5, .12), EYE = seatW(325, .66, .74), FSLOOK = W3(TEA.x, .4, TEA.z), fsAim = new T.Vector3();
+  const cam = { pos: EYE, look: () => FSLOOK, k: 2.4 };
+  const down = () => { if (FS.on || CO.busy || S.mode !== 'walk' || COZY.sit) return; FS.on = true; sfx.cloth(); pos.x = SEATC.x; pos.z = SEATC.z; CO.cam = cam; };
+  const up = quiet => { if (!FS.on) return; FS.on = false; if (CO.cam === cam) CO.cam = null; if (!quiet) sfx.cloth(); };
+  FS.up = up;
+  things.push({ get pos() { return FS.on ? fsAim : SEATC; }, range: 1.6, walkOnly: true, get wide() { return FS.on; }, pri: -.05,
+    label: () => FS.on ? 'get up' : PART.tea.t > .95 && !CO.busy && !BOT.on && !COZY.sit ? 'sit down on the cushion' : null, act: () => FS.on ? up() : down() });
+  LIFE.tick.push(() => { if (!FS.on) return;
+    const step = !CO.busy && !CO.menu && (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || Math.abs(touch.mx) + Math.abs(touch.mz) > .3);
+    if (S.mode !== 'walk' || !PART.tea.on || COZY.sit) up(true); else if (step) up(); else if (!CO.busy && !CO.cam) CO.cam = cam;
+    fsAim.set(0, 0, -.6).applyQuaternion(camera.quaternion).add(camera.position); });
+  LIFE.floorSit = FS; }
+
 // test hooks for screenshots
 window.__room = { LIFE, things, PERF, LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
   COZY, CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
