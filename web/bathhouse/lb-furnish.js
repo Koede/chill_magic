@@ -261,6 +261,20 @@ LB.modules.furnish = function (LB) {
     chain(x, 2.38, 3.60, 1.25); }
   for (const x of [2.85, 3.55]) { const pg = mk(x, 0.70, 4.75, G);
     fit('brass_diya_lantern', { dir: 'lighting/', h: 0.22, noshadow: true, fallback: () => { const g = new T.Group(); cyl(0.07, 0.09, 0.14, brass, 0, 0.07, 0, g, 8); E.mesh(new T.SphereGeometry(0.04, 8, 6), E.flat(0xffe2a0, { emissive: 0xffa050 }), 0, 0.10, 0, g); return g; } }, o => pg.add(o)); }
+  // ---------------------------------------------------------------- merge the static furniture meshes by material (draw-call budget)
+  const mergeStatic = () => {
+    const ok = new Set([walnut, darkWood, marble, blackMarble, tiles, brass, brightBrass, copper, iron, damask, moss, velour, sageTowel, roseTowel, boucle]);
+    const by = new Map(), gone = [];
+    G.updateMatrixWorld(true);
+    for (const o of G.children) { if (!o.isMesh || o.isInstancedMesh || !ok.has(o.material) || o.userData.keep) continue; if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); }
+    by.forEach((list, mat) => { if (list.length < 2) return; let nv = 0, ni = 0; const gs = list.map(o => { const g = o.geometry.clone(); g.applyMatrix4(o.matrix); if (!g.index) { const n = g.attributes.position.count, ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new T.BufferAttribute(ix, 1)); } nv += g.attributes.position.count; ni += g.index.count; return g; });
+      const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = new Uint32Array(ni); let vo = 0, io = 0;
+      for (const g of gs) { const n = g.attributes.position.count; pos.set(g.attributes.position.array, vo * 3); nor.set(g.attributes.normal.array, vo * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, vo * 2); const ia = g.index.array; for (let i = 0; i < ia.length; i++) idx[io + i] = ia[i] + vo; vo += n; io += ia.length; g.dispose(); }
+      const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(pos, 3)); mg.setAttribute('normal', new T.BufferAttribute(nor, 3)); mg.setAttribute('uv', new T.BufferAttribute(uv, 2)); mg.setIndex(new T.BufferAttribute(idx, 1)); mg.computeBoundingSphere();
+      const m = new T.Mesh(mg, mat); m.castShadow = true; m.receiveShadow = true; G.add(m); for (const o of list) gone.push(o); });
+    for (const o of gone) { G.remove(o); o.geometry.dispose(); }
+  };
+  mergeStatic();
   LB.vs = null;
   const vs = window.ViewStream ? window.ViewStream.attach(T, { camera: E.camera, root: D }) : null; LB.vs = vs;
 
