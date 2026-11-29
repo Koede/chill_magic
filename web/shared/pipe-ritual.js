@@ -15,22 +15,22 @@
 // ---------------------------------------------------------------------------------------------- plants and blends
 // Blend names, colours, shapes and moods follow design bible section "The pipe".
 const HERBS = {
-  moth_orchid: { name: 'Moth orchid', blend: 'Lavender-moss', mood: 'Calm', color: 0xb48cff, glow: 0xe2d2ff, shape: 'moth',
+  moth_orchid: { leaf: 0x55704a,  name: 'Moth orchid', blend: 'Lavender-moss', mood: 'Calm', color: 0xb48cff, glow: 0xe2d2ff, shape: 'moth',
     effect: 'Violet moths. The smoke lingers and the room slows down.', model: ['periwinkle_plant', 'periwinkle_plant_03_LOD0'],
     notes: [220, 277.2, 329.6], draws: 10, linger: 1.8, lung: 1, drift: 0.55 },
-  hearthroot: { name: 'Hearthroot', blend: 'Sage-and-ember', mood: 'Warmth', color: 0xffc04a, glow: 0xffe2a0, shape: 'flame',
+  hearthroot: { leaf: 0x6f7a3a,  name: 'Hearthroot', blend: 'Sage-and-ember', mood: 'Warmth', color: 0xffc04a, glow: 0xffe2a0, shape: 'flame',
     effect: 'Gold flames and stars. The bowl burns longer and the room glows warm.', model: ['flower_gazania', 'flower_gazania_c_LOD0'],
     notes: [196, 246.9, 293.7], draws: 14, linger: 1, lung: 1, drift: 1, warm: 1 },
-  cloudmint: { name: 'Cloudmint', blend: 'Cloudmint', mood: 'Refreshing', color: 0xbfe6ff, glow: 0xf0faff, shape: 'cloud',
+  cloudmint: { leaf: 0x7fae8c,  name: 'Cloudmint', blend: 'Cloudmint', mood: 'Refreshing', color: 0xbfe6ff, glow: 0xf0faff, shape: 'cloud',
     effect: 'Little clouds that drizzle, and bubbles. Deeper breaths, never a cough.', model: ['nettle_plant', 'nettle_plant_tall_a_LOD0'],
     notes: [261.6, 392, 523.3], draws: 10, linger: 1.2, lung: 1.6, drift: 1, bubbles: 1, noCough: 1 },
-  firefly_fern: { name: 'Firefly fern', blend: 'Firefly', mood: 'Joy', color: 0xffa83c, glow: 0xffe9a8, shape: 'firefly',
+  firefly_fern: { leaf: 0x3f6b35,  name: 'Firefly fern', blend: 'Firefly', mood: 'Joy', color: 0xffa83c, glow: 0xffe9a8, shape: 'firefly',
     effect: 'Amber smoke full of fireflies. Tap one and it sings.', model: ['fern_02', 'fern_02_d'],
     notes: [293.7, 370, 440], draws: 10, linger: 1, lung: 1, drift: 1.1 },
-  duskrose: { name: 'Duskrose', blend: 'Duskrose', mood: 'Romantic', color: 0xff6f9c, glow: 0xffc6d8, shape: 'heart',
+  duskrose: { leaf: 0x4e5f3a,  name: 'Duskrose', blend: 'Duskrose', mood: 'Romantic', color: 0xff6f9c, glow: 0xffc6d8, shape: 'heart',
     effect: 'Rose smoke, hearts and falling petals.', model: ['flower_ursinia', 'flower_ursinia_c_LOD0'], tint: [1.25, 0.5, 0.72],
     notes: [233.1, 293.7, 349.2], draws: 10, linger: 1.3, lung: 1, drift: 0.8 },
-  starthistle: { name: 'Starthistle', blend: 'Starthistle', mood: 'Wonder', color: 0x4f7dff, glow: 0xd4e2ff, shape: 'constellation',
+  starthistle: { leaf: 0x5a7068,  name: 'Starthistle', blend: 'Starthistle', mood: 'Wonder', color: 0x4f7dff, glow: 0xd4e2ff, shape: 'constellation',
     effect: 'Deep blue smoke that draws constellations. The room dims to watch.', model: ['flower_empodium', 'flower_empodium_a_LOD0'], tint: [0.7, 0.85, 1.5],
     notes: [174.6, 261.6, 392], draws: 10, linger: 1.4, lung: 1, drift: 0.7, dim: 1 },
 };
@@ -143,10 +143,31 @@ function create(T, o) {
     if (!T.GLTFLoader) return fail();
     loader = loader || new T.GLTFLoader(); loader.load(url, gl => ok(gl.scene), undefined, fail);
   }
-  function fallbackSprig(herb) {            // a simple leafy sprig, used until (or instead of) the scanned plant
-    const g = new T.Group(), m = std(0x4f7a45, { side: T.DoubleSide, roughness: 0.8 }), fm = std(herb.color, { side: T.DoubleSide, emissive: herb.color, emissiveIntensity: 0.25 });
-    mesh(new T.CylinderGeometry(0.0025, 0.003, 0.12, 5), m, 0, 0.06, 0, g);
-    for (let i = 0; i < 7; i++) { const lf = mesh(new T.CircleGeometry(0.02, 6), i > 4 ? fm : m, 0, 0.03 + i * 0.014, 0, g); lf.scale.set(1, 0.5, 1); lf.rotation.set(-0.9, i * 2.4, 0); lf.translateZ(0.016); }
+  // each plant has its own built shape, so the six pots never look alike, even when the scanned models cannot load (opened from disk, offline, slow)
+  function fallbackSprig(herb) {
+    const g = new T.Group(), DS = T.DoubleSide, leafM = std(herb.leaf || 0x4f7a45, { side: DS, roughness: 0.8 }), stemM = std(0x5d7a3e, { roughness: 0.9 });
+    const glowM = std(herb.color, { side: DS, emissive: herb.color, emissiveIntensity: 0.3, roughness: 0.6 });
+    const leaf = (r, x, y, z, rx, ry, sx, sy, m) => { const l = mesh(new T.CircleGeometry(r, 7), m || leafM, x, y, z, g); l.scale.set(sx || 1, sy || 0.5, 1); l.rotation.set(rx, ry, 0); return l; };
+    const stem = (h, x, z, lean, ry) => { const st = mesh(new T.CylinderGeometry(0.0018, 0.0026, h, 5), stemM, x, h / 2, z, g); st.rotation.set(0, ry || 0, lean || 0); return st; };
+    const tip = (x, y, z, r, m) => mesh(new T.SphereGeometry(r, 8, 6), m || glowM, x, y, z, g);
+    switch (herb.shape) {
+      case 'moth': for (let k = 0; k < 3; k++) { const a = k * 2.1, x = Math.cos(a) * 0.015, z = Math.sin(a) * 0.015, h = 0.1 + k * 0.025; stem(h, x, z, Math.cos(a) * 0.15);    // arching orchid stems with paired violet wings
+          for (let j = 0; j < 2; j++) for (const sd of [-1, 1]) leaf(0.012, x + sd * 0.009, h - j * 0.022, z, -0.2, a + sd * 0.9, 1, 0.75, glowM); }
+        for (let i = 0; i < 4; i++) leaf(0.03, 0, 0.008, 0, -1.35, i * 1.6, 0.45, 1); break;
+      case 'flame': for (let i = 0; i < 9; i++) leaf(0.034, 0, 0.012, 0, -0.75, i * 0.7, 0.32, 1); for (let k = 0; k < 4; k++) { const a = k * 1.6; tip(Math.cos(a) * 0.018, 0.05 + k * 0.004, Math.sin(a) * 0.018, 0.009); }   // low rosette with ember buds
+        tip(0, 0.012, 0, 0.018, std(0x9a2d1c, { roughness: 0.7 })); break;
+      case 'cloud': stem(0.13, 0, 0); for (let i = 0; i < 6; i++) { const y = 0.03 + i * 0.019; for (const sd of [0, Math.PI]) leaf(0.016, 0, y, 0, -0.5, i * 1.57 + sd, 1, 0.9).translateZ(0.014); }   // paired round mint leaves
+        for (let i = 0; i < 4; i++) tip(rr(-0.02, 0.02), 0.13 + rr(0, 0.02), rr(-0.02, 0.02), 0.008, std(0xe8f6ff, { transparent: true, opacity: 0.55, emissive: 0xbfe6ff, emissiveIntensity: 0.4 })); break;
+      case 'firefly': for (let i = 0; i < 6; i++) { const a = i * 1.05, f = new T.Group(); f.rotation.y = a; g.add(f);   // fern fronds, a spark at each tip
+          for (let j = 0; j < 7; j++) { const l = mesh(new T.CircleGeometry(0.009 - j * 0.0008, 5), leafM, 0, 0.02 + j * 0.012, 0.01 + j * 0.008, f); l.scale.set(1.6, 0.5, 1); l.rotation.x = -0.6; }
+          tip(Math.sin(a) * 0.07, 0.1, Math.cos(a) * 0.07, 0.006); } break;
+      case 'heart': for (let k = 0; k < 3; k++) { const a = k * 2.2 + 0.4, x = Math.cos(a) * 0.02, z = Math.sin(a) * 0.02, h = 0.09 + k * 0.018; stem(h, x, z);   // rose stems, layered heart-shaped petals
+          for (let j = 0; j < 5; j++) leaf(0.009, x, h + 0.004, z, -0.4 - j * 0.12, j * 1.26, 1, 1, glowM).translateZ(0.004); leaf(0.014, x, h - 0.03, z, -0.6, a, 1, 0.45); } break;
+      case 'constellation': for (let k = 0; k < 5; k++) { const a = k * 1.25, x = Math.cos(a) * 0.012, z = Math.sin(a) * 0.012, h = 0.11 + (k % 2) * 0.03; stem(h, x, z, Math.cos(a) * 0.25, a);   // thistle spikes with blue star heads
+          const hd = tip(x + Math.cos(a) * 0.02, h, z + Math.sin(a) * 0.02, 0.009); for (let j = 0; j < 6; j++) { const sp = mesh(new T.ConeGeometry(0.0015, 0.014, 4), glowM, 0, 0, 0, hd); sp.rotation.set(j * 1.05, 0, 1.2); sp.translateY(0.009); } }
+        for (let i = 0; i < 5; i++) leaf(0.03, 0, 0.01, 0, -1.2, i * 1.26, 0.22, 1, std(0x6f8a8f, { side: DS })); break;
+      default: stem(0.12, 0, 0); for (let i = 0; i < 7; i++) leaf(0.02, 0, 0.03 + i * 0.014, 0, -0.9, i * 2.4, 1, 0.5, i > 4 ? glowM : leafM).translateZ(0.016);
+    }
     return g;
   }
   function fitPlant(obj, herb) {             // stand it on y = 0, centred, about 14 cm tall, tinted where the bible asks for another colour
@@ -328,7 +349,7 @@ function create(T, o) {
     breath: 0, inhaling: false, over: 0, exhale: 0, exhaleK: 0, draws: 0, maxDraws: 10, ember: 0, level: 0, drawPose: 0, busy: false, bowls: 0 };
   const ptr = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, has: false }, ray = new T.Raycaster(), plane = new T.Plane(), hit = V(), loc = V(0, 0.12, 0.1), tmp = V(), tmp2 = V(), tmp3 = V();
   const view = { from: null, to: null, k: 1, dur: 1, cur: { pos: V(), yaw: 0, pitch: 0 }, saved: null, aimYaw: 0, aimPitch: 0, release: false };
-  const shapes = [];
+  const shapes = [], aim = V(), bowlW = V();
   let time = 0, emitAcc = 0, hoverPot = -1, effectSent = -1;
 
   function localToWorld(v, out) { return (out || V()).copy(v).applyAxisAngle(T.Object3D.DefaultUp || V(0, 1, 0), at.yaw).add(tmp3.set(at.x, at.y, at.z)); }
@@ -336,7 +357,6 @@ function create(T, o) {
   if (o.seat) { seat.pos.fromArray(o.seat.pos); if (o.seat.yaw !== undefined) seat.yaw = o.seat.yaw; if (o.seat.pitch !== undefined) seat.pitch = o.seat.pitch; }
   const lie = { pos: localToWorld(V(0, Math.max(0.08, 0.5 - at.y), 1.0)), yaw: at.yaw, pitch: 0.42 };
   if (o.lie) { lie.pos.fromArray(o.lie.pos); if (o.lie.yaw !== undefined) lie.yaw = o.lie.yaw; if (o.lie.pitch !== undefined) lie.pitch = o.lie.pitch; }
-  H.position.copy(lie.pos); H.rotation.y = lie.yaw;
   const MOUTH = V(0, -0.075, -0.04);
 
   function goView(to, dur, release) { view.from = { pos: view.cur.pos.clone(), yaw: view.cur.yaw, pitch: view.cur.pitch }; view.to = to; view.k = 0; view.dur = dur; view.release = !!release; }
@@ -359,11 +379,12 @@ function create(T, o) {
     else if (s === 'tamp') { hint(hold + ' on the bowl to pack it with your thumb', '<span class="pr-dots">○○○</span>'); pills([]); thumb.visible = true; }
     else if (s === 'match') { const h = helper('match'); hint(tap + ' the matchbox to take a match'); pills(h ? [['Let ' + h.name + ' strike one', () => helpMatch(h)]] : []); }
     else if (s === 'strike') { hint('Swipe the match along the box to strike it'); pills([]); }
-    else if (s === 'light') { hint('Hold the flame over the bowl and draw', coarse ? 'Hold to draw.' : 'Hold the mouse button to draw.'); pills([]); }
+    else if (s === 'light') { liftPipe(); hint('Bring the flame to the bowl and draw', coarse ? 'Hold to draw.' : 'Hold the mouse button to draw.'); pills([]); }
     else if (s === 'smoke') smokePills();
     else { hint(''); pills([]); }
     if (s !== 'tamp') thumb.visible = false;
   }
+  function liftPipe() { if (pipe.parent === H) return; pipe.updateMatrixWorld(true); H.updateMatrixWorld(true); H.attach(pipe); burst(700, 0.08, 0.2, 1.2); }   // the pipe comes up to your mouth to be lit
   function smokePills() {
     if (S.step !== 'smoke') return;
     const holder = companions[S.holder], list = [];
@@ -410,22 +431,28 @@ function create(T, o) {
     S.maxDraws = Math.max.apply(null, hs.map(h => h.draws)); S.draws = 0; S.level = 0.15; hs.forEach((h, i) => setTimeout(() => bell(h.notes[2] * 2, 0.08, 2), i * 220));
     setStep('busy'); pills([]); hint('');
     const holder = companions[S.holder]; if (holder) say(holder, 'hold'); else note('You lie back with the pipe.');
-    later(0.7, () => { if (!S.active) return; pipe.updateMatrixWorld(true); H.updateMatrixWorld(true); H.attach(pipe); goView({ pos: lie.pos, yaw: lie.yaw, pitch: lie.pitch }, 2.4); S.breath = 0; S.exhale = 0; S.drawPose = 0; setStep('smoke'); });
+    later(0.7, () => { if (!S.active) return; liftPipe(); goView({ pos: lie.pos, yaw: lie.yaw, pitch: lie.pitch }, 2.4); S.breath = 0; S.exhale = 0; S.drawPose = 0; setStep('smoke'); });
   }
   function helpGrind(c) { if (S.step !== 'grind' || S.helped) return; S.helped = c.id; say(c, 'grind'); if (o.onHelp) o.onHelp(c, 'grind', api); setStep('busy'); hint(c.name + ' turns the grinder for you'); const from = S.grind;
     tween(2.6, k => { const target = from + (1 - from) * k; grindBy((target - S.grind) * TAU * 3 + 0.0001); if (Math.random() < 0.3) { const w = localToWorld(GR_TOP, tmp2); glint.spawn({ p: w.clone().add(V(rr(-0.05, 0.05), rr(0, 0.06), rr(-0.05, 0.05))), ttl: 0.8, size: 0.014, color: col(c.color || 0xffe2a0), alpha: 0.8, rise: 0.15, twinkle: 14 }); } }, () => { if (S.step === 'busy' && S.grind < 1) { S.grind = 1; } if (ground.visible === false) openGrinder(); }); }
   function helpMatch(c) { if (S.step !== 'match' || S.helped) return; S.helped = c.id; say(c, 'match'); if (o.onHelp) o.onHelp(c, 'match', api); const m = makeMatch(); L.add(m); m.position.copy(MB_TOP); S.held = { kind: 'match', obj: m, auto: true }; S.lit = false; setStep('busy'); hint(c.name + ' strikes a match for you');
     const a = MB_TOP.clone(), b = V(MB.x - 0.02, 0.09, MB.z - 0.04), e = V(BOWL.x + 0.1, 0.12, BOWL.z + 0.02);
-    tween(0.5, k => m.position.lerpVectors(a, b, k), () => tween(0.22, k => { m.position.set(b.x + k * 0.07, b.y - Math.sin(k * Math.PI) * 0.05, b.z + k * 0.02); }, () => { strike(); setStep('busy'); const p0 = m.position.clone(); tween(0.7, k => m.position.lerpVectors(p0, e, k), () => { loc.copy(e); S.held.auto = false; setStep('light'); }); })); }
+    tween(0.5, k => m.position.lerpVectors(a, b, k), () => tween(0.22, k => { m.position.set(b.x + k * 0.07, b.y - Math.sin(k * Math.PI) * 0.05, b.z + k * 0.02); }, () => { strike(); setStep('busy'); const p0 = m.position.clone(); tween(0.7, k => m.position.lerpVectors(p0, e, k), () => { if (!S.held) return; loc.copy(e); S.held.auto = false; setStep('light'); }); })); }
   function setHolder(i) { S.holder = i; const c = companions[i]; if (c) say(c, 'hold'); else note('You take the pipe yourself.'); smokePills(); }
+  // a companion takes a real puff: her hand brings the stem to her lips, the ember brightens while she draws, then she breathes the smoke out
+  function guestMouth(c, out) { if (c.mouth && c.mouth(out)) return out; return H.localToWorld(out.set((c.side || -1) * 0.5, 0.02, -0.5)); }
   function offer(c) {
-    if (S.busy || S.step !== 'smoke' || S.inhaling || S.exhale > 0) return; S.busy = true; pills([]); hint(c.name + ' takes a turn');
-    const herb = HERBS[pick(S.herbs)], side = c.side || -1, from = H.localToWorld(V(side * 0.55, 0.05, -0.55)), dir = H.localToWorld(V(-side * 0.25, 0.25, -0.9)).sub(from).normalize();
-    S.away = side; setBreath(0.12, 700);
-    later(1.3, () => { setBreath(0, 600); if (c.id === 'elenwe') { coughSound(820); say(c, 'cough'); puffFrom(from, dir, herb, 46, 0.5, true); const j = companions.find(x => x !== c && LINES[x.id] && LINES[x.id].tease); if (j) later(2.6, () => S.active && say(j, 'tease')); }
-      else { say(c, 'puff'); spawnShape('ring', herb, from.clone().addScaledVector(dir, 0.15), dir, 0.05, from); bell(herb.notes[1] * 2, 0.08, 1.5); }
+    if (S.busy || S.step !== 'smoke' || S.inhaling || S.exhale > 0) return; S.busy = true; pills([]); hint(c.name + ' takes a puff');
+    const herb = HERBS[pick(S.herbs)], g = S.guest = { c, phase: 'reach' };
+    if (o.onPuff) o.onPuff(c, 'reach', api);
+    later(1.5, () => { if (S.guest !== g) return; g.phase = 'draw'; setBreath(0.12, 700); if (o.onPuff) o.onPuff(c, 'draw', api); });
+    later(3.1, () => { if (S.guest !== g) return; g.phase = 'out'; setBreath(0, 600); sfx('pipe/pipe_puff', { volume: 0.4 }); if (o.onPuff) o.onPuff(c, 'out', api); });
+    later(3.6, () => { if (S.guest !== g) return; const from = guestMouth(c, V()), dir = H.localToWorld(V(0, 0.3, -1.3)).sub(from).normalize(); from.addScaledVector(dir, 0.06);
+      if (c.id === 'elenwe') { coughSound(820); say(c, 'cough'); puffFrom(from, dir, herb, 22, 0.55, true); later(0.25, () => S.guest === g && puffFrom(guestMouth(c, V()), dir, herb, 16, 0.5, true)); later(0.5, () => S.guest === g && puffFrom(guestMouth(c, V()), dir, herb, 12, 0.4, true));
+        const j = companions.find(x => x !== c && LINES[x.id] && LINES[x.id].tease); if (j) later(2.6, () => S.active && say(j, 'tease')); if (o.onPuff) o.onPuff(c, 'cough', api); }
+      else { say(c, 'puff'); puffFrom(from, dir, herb, 10, 0.35, false); spawnShape('ring', herb, from.clone().addScaledVector(dir, 0.12), dir, 0.05, from); bell(herb.notes[1] * 2, 0.08, 1.5); }
       S.level = Math.min(1, S.level + 0.06); if (o.onOffer) o.onOffer(c, herb); });
-    later(3.6, () => { S.away = 0; S.busy = false; smokePills(); });
+    later(6, () => { if (S.guest !== g) return; S.guest = null; S.busy = false; if (o.onPuff) o.onPuff(c, 'done', api); smokePills(); });
   }
   function again() { if (S.busy) return; S.bowls++; resetProps(); goView(seat, 1.8); setStep('pick'); }
 
@@ -555,7 +582,7 @@ function create(T, o) {
     inGrinder.visible = true; inGrinder.scale.setScalar(1); ground.visible = false; lid.position.set(0, 0.042, 0); lid.visible = false; fill.visible = false; flame.visible = false; thumb.visible = false;
     if (pipe.parent !== L) { L.attach(pipe); } pipe.position.copy(STAND); pipe.rotation.set(0, STAND_YAW, 0); pipe.scale.setScalar(1);
     for (const P of pots) P.plant.scale.setScalar(1);
-    Object.assign(S, { herbs: [], helped: S.helped, grind: 0, pinches: 0, presses: 0, pressT: 0, pressing: false, lit: false, lightP: 0, breath: 0, inhaling: false, exhale: 0, draws: 0, ember: 0, busy: false, away: 0, drawPose: 0 });
+    Object.assign(S, { herbs: [], helped: S.helped, grind: 0, pinches: 0, presses: 0, pressT: 0, pressing: false, lit: false, lightP: 0, breath: 0, inhaling: false, exhale: 0, draws: 0, ember: 0, busy: false, guest: null, drawPose: 0 });
     setBreath(0, 600);
   }
   lid.visible = true;
@@ -580,9 +607,9 @@ function create(T, o) {
     else { moodLight.intensity = 0; tintEl.style.opacity = 0; if (au.ctx) au.droneG.gain.setTargetAtTime(0, au.ctx.currentTime, 0.4); }
     const lvR = Math.round(lv * 20); if (lvR !== effectSent) { effectSent = lvR; if (o.onEffect) o.onEffect({ level: lv, herbs: S.herbs.slice(), color: mc ? mc.getHex() : 0xffffff, dim: S.herbs.some(h => HERBS[h].dim) ? lv : 0, warm: S.herbs.some(h => HERBS[h].warm) ? lv : 0, bubbles: S.herbs.some(h => HERBS[h].bubbles) }); }
     // ember
-    const eg = S.ember * (0.25 + 0.2 * Math.sin(time * 3) * 0.3 + (S.inhaling ? 0.75 * Math.min(1, S.breath * 2 + 0.3) : 0) + (S.step === 'light' ? S.lightP : 0));
+    const eg = S.ember * (0.25 + 0.2 * Math.sin(time * 3) * 0.3 + (S.inhaling ? 0.75 * Math.min(1, S.breath * 2 + 0.3) : 0) + (S.guest && S.guest.phase === 'draw' ? 0.8 : 0) + (S.step === 'light' ? S.lightP : 0));
     emberMat.opacity = clamp(eg * 1.4, 0, 1); emberGlow.material.opacity = clamp(eg, 0, 1) * 0.9; const es = 0.05 + eg * 0.09; emberGlow.scale.set(es, es, 1);
-    if (S.ember > 0 && Math.random() < dt * (S.inhaling ? 5 : 0.8)) { const w = pipe.localToWorld(V(0, BOWL_TOP, 0)); smoke.spawn({ p: w, v: V(rr(-0.02, 0.02), rr(0.06, 0.14), rr(-0.02, 0.02)), ttl: rr(2, 3.5), size: 0.012, grow: 0.07, color: S.herbs.length ? col(blendColor(Math.random()).getHex()).lerp(col(0xffffff), 0.4) : col(0xdddddd), alpha: 0.16, drag: 0.6, rise: 0.04 }); }
+    if (S.ember > 0 && Math.random() < dt * (S.inhaling || (S.guest && S.guest.phase === 'draw') ? 5 : 0.8)) { const w = pipe.localToWorld(V(0, BOWL_TOP, 0)); smoke.spawn({ p: w, v: V(rr(-0.02, 0.02), rr(0.06, 0.14), rr(-0.02, 0.02)), ttl: rr(2, 3.5), size: 0.012, grow: 0.07, color: S.herbs.length ? col(blendColor(Math.random()).getHex()).lerp(col(0xffffff), 0.4) : col(0xdddddd), alpha: 0.16, drag: 0.6, rise: 0.04 }); }
     if (!S.active && view.k >= 1) return;
 
     // camera
@@ -595,12 +622,19 @@ function create(T, o) {
     else { view.aimYaw *= 0.9; view.aimPitch *= 0.9; if (ptr.has && view.k >= 1 && !view.release) { yaw += -ptr.x * 0.05; pitch += ptr.y * 0.03; } }
     if (S.shake > 0) { S.shake -= dt; yaw += Math.sin(time * 40) * 0.012 * S.shake; pitch -= Math.abs(Math.sin(time * 14)) * 0.05 * S.shake; }
     camera.position.copy(view.cur.pos); camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld();
+    H.position.copy(view.cur.pos); H.rotation.set(0, view.cur.yaw, 0); H.updateMatrixWorld(true);       // the head frame: where your mouth is, sitting or lying back
     if (!S.active) return;
     S.t += dt; const prim = S.primary || S.key;
 
     // what is in the hand follows the pointer over the tray
-    if (S.held && !S.held.auto) { const h = planeLocal(S.held.kind === 'match' ? 0.075 : 0.13); if (h) { loc.x = clamp(h.x, -0.48, 0.48); loc.z = clamp(h.z, -0.28, 0.32); loc.y = S.held.kind === 'match' ? 0.075 : 0.13; }
-      if (S.key && S.step === 'light') loc.set(BOWL.x + 0.02, 0.075, BOWL.z);          // keyboard: the flame goes to the bowl by itself
+    const atMouth = pipe.parent === H && S.step !== 'smoke';
+    if (atMouth) { pipe.position.lerp(tmp.set(0, -0.118, -0.185), Math.min(1, dt * 6)); pipe.rotation.set(0, angLerp(pipe.rotation.y, Math.atan2(MOUTH.z - pipe.position.z, -(MOUTH.x - pipe.position.x)), Math.min(1, dt * 6)), 0);
+      pipe.updateMatrixWorld(true); pipe.localToWorld(bowlW.set(0.006, BOWL_TOP + 0.01, 0)); }
+    if (S.held && !S.held.auto && S.held.kind === 'match' && S.step === 'light' && atMouth) {       // the lit match is carried up to the bowl at your mouth
+      ray.setFromCamera(ptr, camera); plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(tmp), bowlW);
+      if (ray.ray.intersectPlane(plane, hit)) { if (S.key || !ptr.has) hit.copy(bowlW); else if (hit.distanceTo(bowlW) < 0.04) hit.lerp(bowlW, 0.7); loc.copy(L.worldToLocal(hit)); }
+      const ob = S.held.obj; ob.position.lerp(loc, Math.min(1, dt * 14)); ob.rotation.set(0, 0.5, 0.35); }
+    else if (S.held && !S.held.auto) { const h = planeLocal(S.held.kind === 'match' ? 0.075 : 0.13); if (h) { loc.x = clamp(h.x, -0.48, 0.48); loc.z = clamp(h.z, -0.28, 0.32); loc.y = S.held.kind === 'match' ? 0.075 : 0.13; }
       const magnet = S.held.kind === 'sprig' ? GR_TOP : S.held.kind === 'pinch' ? BOWL : null; if (magnet && near(magnet, 0.07)) { loc.x = lerp(loc.x, magnet.x, 0.5); loc.z = lerp(loc.z, magnet.z, 0.5); loc.y = magnet.y + 0.05; }
       const ob = S.held.obj, pv = tmp2.copy(ob.position); ob.position.lerp(loc, Math.min(1, dt * 18));
       if (S.held.kind === 'match') { ob.rotation.set(0, 0.5, S.lit ? 0.35 : 0.1);
@@ -614,7 +648,7 @@ function create(T, o) {
       if (S.pressing && !S.pressDone) { S.pressT += dt; setFill(); if (S.pressT >= 0.5) { S.pressDone = true; S.presses++; S.pressT = 0; setFill(); burst(260, 0.12, 0.4, 1); const d = '●'.repeat(S.presses) + '○'.repeat(3 - S.presses); hint(hold + ' on the bowl to pack it with your thumb', '<span class="pr-dots">' + d + '</span>');
           if (S.presses >= 3) { S.pressing = false; setStep('busy'); hint('Packed snug'); later(0.65, () => S.active && S.step === 'busy' && setStep('match')); } } } }
     else if (S.step === 'light') {
-      const m = S.held && S.held.obj, over = m && Math.hypot(m.position.x - BOWL.x, m.position.z - BOWL.z) < 0.05;
+      const m = S.held && S.held.obj, over = m && atMouth && m.position.distanceTo(L.worldToLocal(tmp.copy(bowlW))) < 0.03;
       if (over && prim && S.lit) { S.lightP += dt / 1.5; setBreath(0.1, 800); S.ember = Math.max(S.ember, S.lightP); if (S.lightP >= 1) { setBreath(0, 600); pipeLit(); } } else { setBreath(0, 600); S.lightP = Math.max(0, S.lightP - dt * 0.3); }
       S.dip = lerp(S.dip || 0, over && prim ? 1 : 0, Math.min(1, dt * 8)); }
     // the match flame and its burn
@@ -640,12 +674,14 @@ function create(T, o) {
         for (let i = 0; i < smoke.max && n < 400; i++) { if (smoke.ttl[i] <= 0 || smoke.hasT[i]) continue; n++; const j = i * 3; tmp.set(smoke.pos[j], smoke.pos[j + 1], smoke.pos[j + 2]).project(camera); if (tmp.z > 1) continue;
           const dx = (tmp.x - ptr.x) * r.width / r.height, dy = tmp.y - ptr.y; if (dx * dx + dy * dy < 0.03) { smoke.v[j] += (b.r.x * pv + b.u.x * pu) * 0.5; smoke.v[j + 1] += (b.r.y * pv + b.u.y * pu) * 0.5; smoke.v[j + 2] += (b.r.z * pv + b.u.z * pu) * 0.5; } } }
       ptr.vx = ptr.vy = 0;
-      const c = companions[S.holder], side = c ? c.side || -1 : 0, dp = smooth(S.drawPose), away = S.away || 0;
-      const rest = c ? tmp.set(side * 0.24, 0.0 + Math.sin(time * 1.1) * 0.006, -0.42) : tmp.set(0.05, -0.3, -0.2); if (c && c.anchor) H.worldToLocal(c.anchor.getWorldPosition(rest)); if (away) rest.set(away * 0.5, 0.0, -0.5);
-      const draw = tmp2.set(0, -0.118, -0.185); const target = rest.lerp(draw, away ? 0 : dp);
-      pipe.position.lerp(target, Math.min(1, dt * 5)); const dx = MOUTH.x - pipe.position.x, dz = MOUTH.z - pipe.position.z; pipe.rotation.set(0, angLerp(pipe.rotation.y, Math.atan2(dz, -dx), Math.min(1, dt * 6)), (1 - dp) * 0.12 * (side || 1));
-      // no arms are drawn: in a companion's keeping the pipe rides a small hover charm in her colour, or sits at her hand if the room gives one
-      const keeper = away ? companions.find(x => (x.side || -1) === away) : c;
+      const c = companions[S.holder], side = c ? c.side || -1 : 0, dp = smooth(S.drawPose), g = S.guest;
+      const rest = c ? tmp.set(side * 0.24, 0.0 + Math.sin(time * 1.1) * 0.006, -0.42) : tmp.set(0.05, -0.3, -0.2); if (c && c.anchor) H.worldToLocal(c.anchor.getWorldPosition(rest));
+      const draw = tmp2.set(0, -0.118, -0.185); let target = rest.lerp(draw, dp), ax = MOUTH.x, az = MOUTH.z;
+      if (g) { const gm = H.worldToLocal(guestMouth(g.c, aim)), hl = Math.hypot(gm.x, gm.z) || 1, out = g.phase === 'out' ? 0.3 : 0.152;      // stem to her lips: the bowl sits a stem's length toward you
+        target = tmp.set(gm.x - gm.x / hl * out, gm.y - (g.phase === 'out' ? 0.12 : 0.045), gm.z - gm.z / hl * out); ax = gm.x; az = gm.z; }
+      pipe.position.lerp(target, Math.min(1, dt * (g ? 3.2 : 5))); const dx = ax - pipe.position.x, dz = az - pipe.position.z; pipe.rotation.set(0, angLerp(pipe.rotation.y, Math.atan2(dz, -dx), Math.min(1, dt * 6)), g ? 0 : (1 - dp) * 0.12 * (side || 1));
+      // no arms are drawn here: in a companion's keeping the pipe rides a small hover charm in her colour, or her own hand if the room has figures
+      const keeper = g ? g.c : c;
       if (o.onHold) o.onHold(keeper || null, H.localToWorld(tmp3.copy(target)), dp, api);
       if (keeper && o.charm !== false && Math.random() < dt * 7) { pipe.localToWorld(tmp.set(rr(-0.11, 0.01), rr(-0.02, 0.03), rr(-0.02, 0.02))); glint.spawn({ p: tmp, v: V(0, -0.03, 0), ttl: rr(0.6, 1.2), size: 0.009, color: col(keeper.color || 0xffe2a0), alpha: 0.75, drag: 1, twinkle: rr(10, 18) }); }
     }
@@ -655,7 +691,7 @@ function create(T, o) {
   const api = {
     group: G, live: L, fx: FX, HERBS, companions, update, toWorld: v => localToWorld(v, V()), spots: { grinder: GR_TOP, bowl: BOWL, matchbox: MB_TOP },
     get active() { return S.active; }, get step() { return S.step; },
-    state: () => ({ active: S.active, step: S.step, herbs: S.herbs.slice(), grind: S.grind, pinches: S.pinches, presses: S.presses, lit: S.lit, lightP: S.lightP, ember: S.ember, breath: S.breath, draws: S.draws, maxDraws: S.maxDraws, level: S.level, helped: S.helped, holder: companions[S.holder] ? companions[S.holder].id : 'self', shapes: shapes.map(s => s.kind), smoke: smoke.live, glints: glint.live, bubbles: bubbles.filter(b => b.ttl > 0).length }),
+    state: () => ({ active: S.active, step: S.step, herbs: S.herbs.slice(), grind: S.grind, pinches: S.pinches, presses: S.presses, lit: S.lit, lightP: S.lightP, ember: S.ember, breath: S.breath, draws: S.draws, maxDraws: S.maxDraws, level: S.level, helped: S.helped, holder: companions[S.holder] ? companions[S.holder].id : 'self', guest: S.guest ? S.guest.c.id + ':' + S.guest.phase : null, pipeAtMouth: pipe.parent === H, shapes: shapes.map(s => s.kind), smoke: smoke.live, glints: glint.live, bubbles: bubbles.filter(b => b.ttl > 0).length }),
     start() {
       if (S.active) return; S.active = true; tweens.length = 0; S.helped = null; S.holder = 0; resetProps(); smoke.clear(); glint.clear(); shapes.length = 0;
       if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
@@ -704,6 +740,9 @@ function start(ctx) {
     const KNOWN = { wynn: ['Wynn', 0x9fd0ff], juniper: ['Juniper', 0xffd27a] }, other = Object.keys(F).find(k => k !== 'elenwe'), comps = [];
     if (F.elenwe) comps.push({ id: 'elenwe', name: 'Elenwë', side: -1, color: 0xbfe8a8, helps: 'grind', hand: 'R' });
     if (other) comps.push({ id: other, name: (KNOWN[other] || [other.charAt(0).toUpperCase() + other.slice(1)])[0], side: comps.length ? 1 : -1, color: (KNOWN[other] || [0, 0xffe2a0])[1], helps: comps.length ? 'match' : 'grind', hand: comps.length ? 'L' : 'R' });
+    const up = new T.Vector3(), hp = new T.Vector3();
+    for (const c of comps) c.mouth = out => { const e = (h.ctx.FOLK || F)[c.id], b = e && e.bone && (e.bone.C_Head || e.bone.J_Bip_C_Head); if (!b) return null;      // her lips: a little above and in front of the head bone, toward you
+      b.getWorldPosition(hp); up.copy(E.camera.position).sub(hp).setY(0).normalize(); return out.copy(hp).addScaledVector(up, 0.09).setY(hp.y - 0.005); };
     const rest = () => { for (const c of comps) { hands(c.id, null, null, 0.08); hold(c.id, null); } };
     const reach = (c, p, lean, scrub) => hands(c.id, c.hand === 'L' ? p : null, c.hand === 'R' ? p : null, lean, scrub);
     const h = hosted = { E, ctx, comps, sig };
@@ -712,7 +751,8 @@ function start(ctx) {
       say: ctx.say ? (c, text) => h.ctx.say(c.id, text) : undefined,
       onStep(step) { if (step !== 'busy' && step !== 'smoke') rest(); if (h.ctx.you) h.ctx.you.visible = step !== 'smoke' && !(step === 'busy' && h.r && h.r.state().ember >= 1); },
       onHelp(c, kind, r) { reach(c, r.toWorld(kind === 'grind' ? r.spots.grinder : r.spots.matchbox).add(new T.Vector3(0, 0.05, 0)), 0.45, kind === 'grind' ? 0.5 : 0); },
-      onHold(c, p) { for (const x of comps) { if (x === c) reach(x, p.clone(), 0.32, 0); else hands(x.id, null, null, 0.08); } },
+      onHold(c, p, dp, r) { const puffing = r.state().guest; for (const x of comps) { if (x === c) reach(x, p.clone(), puffing ? 0.05 : 0.32, 0); else hands(x.id, null, null, 0.08); } },
+      onPuff(c, phase) { const LBx = h.ctx.LB; if (!LBx) return; try { if (LBx.face) { LBx.face(c.id, 'shut', phase === 'draw' ? 0.7 : 0); LBx.face(c.id, 'surprise', phase === 'cough' ? 0.8 : 0); if (phase === 'done') LBx.face(c.id, 'smile', 0.6); } if (LBx.talk && (phase === 'out' || phase === 'cough')) LBx.talk(c.id, phase === 'cough' ? 1.2 : 0.6); } catch (e) {} },
       onEnd() { rest(); holder.visible = h.r.live.visible = false; if (h.ctx.you) h.ctx.you.visible = true; if (h.ctx.done) h.ctx.done(); },
     });
     if (root.ViewStream) { const vs = root.ViewStream.attach(T, { camera: E.camera, root: holder }); E.each(dt => vs.tick(dt)); h.vs = vs; }
