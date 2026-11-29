@@ -488,11 +488,35 @@ LB.modules.scene = function (LB) {
   window.__bathhouse = { sc, FOLK, next, sit, standUp, basin, play: usePlay, get playLabel() { return play && sc.busy ? play.label : null; }, STEPS, slots: LB.slots, spots: LB.spots, addHelper, addAttendant, ensure, say, look,
     get bubbles() { return LB.water.bubbles; }, get foam() { return LB.water.foam; }, get vs() { return LB.vs || null; }, LB };
 
+  // ------------------------------------------------------------ resting: sit on the settee, a pouf or the tub's rim, just to sit. The eye lowers to a seated height and the view stays free;
+  // a step, or the 'stand up' prompt, and you are up again. (The wash itself is the other kind of sitting, above.) Nothing here changes the wash's state.
+  const rest = { on: false, seat: null, ret: null, up: 0 };
+  const RSEATS = [
+    { id: 'settee', label: 'sit on the settee', box: [1.0, 0.5, 0.9, 3.20, 0.62, 5.85], x: 3.20, z: 5.95, y: 0.44, yaw: PI, out: [3.20, 5.10], solid: 'settee' },
+    { id: 'poufE', label: 'sit on the pouf', box: [0.5, 0.45, 0.5, 3.95, 0.45, 6.50], x: 3.95, z: 6.50, y: 0.42, yaw: 0, out: [3.95, 6.05] },
+    { id: 'poufW', label: 'sit on the pouf', box: [0.5, 0.45, 0.5, 2.45, 0.45, 6.50], x: 2.45, z: 6.50, y: 0.42, yaw: 0, out: [2.45, 6.05] },
+    { id: 'rimE', label: 'sit on the edge of the bath', box: [0.9, 0.3, 0.5, 4.10, 0.2, 1.40], x: 4.10, z: 1.40, y: 0.04, yaw: PI / 2, out: [4.10, 1.40] },
+    { id: 'rimW', label: 'sit on the edge of the bath', box: [0.9, 0.3, 0.5, 2.30, 0.2, 1.40], x: 2.30, z: 1.40, y: 0.04, yaw: -PI / 2, out: [2.30, 1.40] } ];
+  const sitRest = r => { if (rest.on || sc.on || sc.busy) return; rest.on = true; rest.seat = r; rest.up = 0; rest.ret = { eye: P.eye, yaw: P.yaw, pitch: P.pitch };
+    if (r.solid) col(r.solid).on = false; P.vx = P.vz = 0; P.x = r.x; P.z = r.z; P.y = r.y; P.yaw = r.yaw; P.pitch = 0; };
+  const standRest = () => { if (!rest.on) return; const r = rest.seat; rest.on = false; rest.seat = null; P.x = r.out[0]; P.z = r.out[1]; P.y = ground(P.x, P.z); P.vx = P.vz = 0; P.eye = 1.62;
+    if (r.solid) col(r.solid).on = true; };
+  for (const r of RSEATS) LB.use1(hitBox(...r.box), r.label, () => sitRest(r), { enabled: () => !rest.on && !sc.on && !sc.busy && !walking, range: 2.4 });
+  const restPrompt = hitBox(1.4, 0.6, 0.05, 0, 0, 0);
+  LB.use1(restPrompt, 'stand up', standRest, { enabled: () => rest.on, range: 3 });
+  const restFrame = dt => { restPrompt.position.copy(PROMPT_AT).applyQuaternion(E.camera.quaternion).add(E.camera.position); restPrompt.quaternion.copy(E.camera.quaternion);
+    if (!rest.on) return; const r = rest.seat;
+    if (sc.on || sc.busy) { standRest(); return; }
+    rest.up += dt; if (rest.up > 0.6 && (Math.abs(P.vx) + Math.abs(P.vz) > 0.15 || Math.hypot(P.x - r.x, P.z - r.z) > 0.06)) { standRest(); return; }      // a step is enough
+    P.x = r.x; P.z = r.z; P.y = r.y; P.vx = P.vz = 0; P.eye += (r.y + 0.62 - P.eye) * (1 - Math.exp(-7 * dt)); };
+
+  Object.assign(window.__bathhouse, { rest, sitRest, standRest, RSEATS });
+
   // ------------------------------------------------------------ per frame: hold the player in the seat, clamp the look, lean and sway, the wipe
   const fwd = new T.Vector3(); let scrubT = 0;
   return {
     update(dt, t) {
-      wireRuntime();
+      wireRuntime(); restFrame(dt);
       prompt.position.copy(PROMPT_AT).applyQuaternion(E.camera.quaternion).add(E.camera.position); prompt.quaternion.copy(E.camera.quaternion);
       if (sc.on && !walking && !sc.pipeActive) {
         P.x = sc.seat.x; P.z = sc.seat.z; P.vx = P.vz = 0;

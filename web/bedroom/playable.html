@@ -899,7 +899,7 @@ const denAt = (a, r) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];      // 
   for (let k = 0; k < 2; k++) band(DEN.r - (k + 1) * DEN.step, DEN.r - k * DEN.step, DEN.y, -(k + 1) * DEN.rise, M.oak);
   band(DEN.r - .002, DEN.r + .06, DEN.y, -.002, M.oak);                       // the nosing under the edge of the tower floor
   // no table: the den floor stays open from the steps to the blue door. Floor cushions round the curve of the wall instead
-  for (const [a, cl] of [[95, 0x8a4b5c], [145, 0x4f6f9a], [335, 0xb5653a]]) { const [x, z] = denAt(a, .92); const c = put(new T.SphereGeometry(.24, 18, 12), std({ color: cl, roughness: 1 }), x, DEN.y + .07, z, DG); c.scale.y = .32; }
+  for (const [a, cl] of [[95, 0x8a4b5c], [145, 0x4f6f9a], [335, 0xb5653a]]) { const [x, z] = denAt(a, .92); const c = put(new T.SphereGeometry(.24, 18, 12), std({ color: cl, roughness: 1 }), x, DEN.y + .07, z, DG); c.scale.y = .32; (DEN.cush = DEN.cush || []).push(c); }
   for (const a of [140, 340]) { const [x, z] = denAt(a, 1.02); const c = put(new T.BoxGeometry(.42, .34, .12), std({ color: 0xc9a46a, roughness: 1 }), x, DEN.y + .2, z, DG); c.rotation.y = -a * DEG + Math.PI / 2; c.rotation.z = .08; }
   // a little brass lantern on the floor against the wall, and its light
   { const [x, z] = denAt(120, 1.0); put(new T.CylinderGeometry(.07, .08, .03, 16), M.brass, x, DEN.y + .015, z, DGn); put(new T.CylinderGeometry(.06, .06, .16, 16, 1, true), std({ color: 0xf3d9a4, emissive: 0xffb860, emissiveIntensity: .8, side: T.DoubleSide }), x, DEN.y + .11, z, DGn); put(new T.ConeGeometry(.08, .07, 16), M.brass, x, DEN.y + .225, z, DGn);
@@ -3083,10 +3083,10 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   const seatThing = part('seat', nookW(0, .46, 1.68), 1.6, 'pull out the reading bench', 'push the bench back in', 'drawer'), SEAT0 = seatThing.pos.clone(), SEAT1 = nookW(0, .3, 1.4); { const l = seatThing.label; seatThing.label = () => COZY.sit ? null : l(); }
   // sitting on it: E on the cushion sits you down, looking back into the room; E again, or a step, and you are up. Whoever is keeping close to you comes and sits beside you.
   const SITME = nookW(.17, 1.25, 1.61), SITUP = nookW(.17, 1.62, 1.1), SITHER = nookW(-.25, 0, 1.63), SITBY = nookW(-.27, 0, 1.08), SITLOOK = V(CX, .95, CZ), sitCam = { pos: SITME, k: 3.2 }, sitAt = nookW(0, .8, 1.62), sitFwd = new T.Vector3();
-  COZY.down = () => { if (COZY.sit || CO.busy || S.mode !== 'walk') return; COZY.sit = true; sfx.cloth(); const c = CO.cam = { pos: SITME, look: () => SITLOOK, k: 3.2 }; wait(.9).then(() => { if (CO.cam === c) CO.cam = sitCam; });
+  COZY.down = () => { if (COZY.sit || CO.busy || S.mode !== 'walk' || SITG.cur) return; COZY.sit = true; sfx.cloth(); const c = CO.cam = { pos: SITME, look: () => SITLOOK, k: 3.2 }; wait(.9).then(() => { if (CO.cam === c) CO.cam = sitCam; });
     const g = FOLK.find(g => CO.follow[g.name] && g.free && g.state === 'stand'); if (g) (async () => { await wait(.5); if (!(await goTo(g, SITBY.x, SITBY.z)) || !COZY.sit || CO.busy) return; g.bench = true; sfx.cloth(); g.glad = 1; g.setState('floor', { x: SITHER.x, z: SITHER.z, yaw: Math.atan2(SITHER.x - CX, SITHER.z - CZ) - .25, y: .5 }, .8); })(); };
   COZY.up = quiet => { if (!COZY.sit) return; COZY.sit = false; if (CO.cam && CO.cam.pos === SITME) CO.cam = null; if (quiet || CO.busy) return; sfx.cloth(); const c = CO.cam = { pos: SITUP, k: 4.5 }; wait(.6).then(() => { if (CO.cam === c) CO.cam = null; }); };
-  things.push({ get pos() { return COZY.sit ? sitFwd : sitAt; }, range: 1.7, walkOnly: true, get wide() { return COZY.sit; }, label: () => COZY.sit ? 'get up' : PART.seat.t > .95 && !CO.busy ? 'sit on the bench' : null, act: () => COZY.sit ? COZY.up() : COZY.down() });
+  things.push({ get pos() { return COZY.sit ? sitFwd : sitAt; }, range: 1.7, walkOnly: true, get wide() { return COZY.sit; }, label: () => COZY.sit ? 'get up' : PART.seat.t > .95 && !CO.busy && !SITG.cur ? 'sit on the bench' : null, act: () => COZY.sit ? COZY.up() : COZY.down() });
 
   // --- the turning shelf, on the wall by the stove: a little bookcase whose middle goes round to show a music box
   const CAB = { th: 95 }, cab = denWallFrame(CAB.th); cab.scale.x = .84; const cabW = (x, y, z) => denPolar(CAB.th)(x * .84, y, z),      // on the bubble den's wall now (layout 11)
@@ -3915,18 +3915,53 @@ const LIFE = { tick: [] };
   LIFE.brew = BREW; }
 
 // --- sitting down on a floor cushion at the tea table: the view lowers to a seated eye height and settles on the table. A step, or E again, and you are up.
+const SITG = { cur: null };      // the seat you are sitting on now, if any (see the block after this one)
 { const FS = { on: false }, SEATC = seatW(325, .5, .12), EYE = seatW(325, .66, .74), FSLOOK = W3(TEA.x, .4, TEA.z), fsAim = new T.Vector3();
   const cam = { pos: EYE, look: () => FSLOOK, k: 2.4 };
-  const down = () => { if (FS.on || CO.busy || S.mode !== 'walk' || COZY.sit) return; FS.on = true; sfx.cloth(); pos.x = SEATC.x; pos.z = SEATC.z; CO.cam = cam; };
+  const down = () => { if (FS.on || CO.busy || S.mode !== 'walk' || COZY.sit || SITG.cur) return; FS.on = true; sfx.cloth(); pos.x = SEATC.x; pos.z = SEATC.z; CO.cam = cam; };
   const up = quiet => { if (!FS.on) return; FS.on = false; if (CO.cam === cam) CO.cam = null; if (!quiet) sfx.cloth(); };
   FS.up = up;
   things.push({ get pos() { return FS.on ? fsAim : SEATC; }, range: 1.6, walkOnly: true, get wide() { return FS.on; }, pri: -.05,
-    label: () => FS.on ? 'get up' : PART.tea.t > .95 && !CO.busy && !BOT.on && !COZY.sit ? 'sit down on the cushion' : null, act: () => FS.on ? up() : down() });
+    label: () => FS.on ? 'get up' : PART.tea.t > .95 && !CO.busy && !BOT.on && !COZY.sit && !SITG.cur ? 'sit down on the cushion' : null, act: () => FS.on ? up() : down() });
   LIFE.tick.push(() => { if (!FS.on) return;
     const step = !CO.busy && !CO.menu && (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || Math.abs(touch.mx) + Math.abs(touch.mz) > .3);
     if (S.mode !== 'walk' || !PART.tea.on || COZY.sit) up(true); else if (step) up(); else if (!CO.busy && !CO.cam) CO.cam = cam;
     fsAim.set(0, 0, -.6).applyQuaternion(camera.quaternion).add(camera.position); });
   LIFE.floorSit = FS; }
+
+// --- sitting, everywhere: the stool at the desk, the window seat in the Sea Bay, every floor cushion (tea table, bubble den, reading nook) and the reading chair. E sits you down: the view lowers to a seated eye and
+// settles on whatever that seat looks at (and can be looked away from freely); a step, or E again, and you are up. Same feel as the bench and the tea cushion above, one list for all the rest.
+{ const FOLKS = () => (typeof FOLK !== 'undefined' ? FOLK : []), V3 = (x, y, z) => new T.Vector3(x, y, z), tmp = new T.Vector3(), sitAim = new T.Vector3(), SEATS = [];
+  const free = at => { const p = at(); for (const g of FOLKS()) if (g.state !== 'lie' && g.root && Math.hypot(g.root.position.x - p.x, g.root.position.z - p.z) < .4) return false; return true; };
+  const seat = (name, label, at, up, look, ok) => { const s = { name, label, at, up, look, ok: ok || (() => true), cam: null }; SEATS.push(s);
+    s.eye = V3(0, 0, 0); s.cam = { pos: s.eye, look: () => look(), k: 2.4 };
+    const refresh = () => { const p = at(); s.eye.set(p.x, p.y + up, p.z); };
+    s.thing = { get pos() { return SITG.cur === s ? sitAim : at(); }, range: 1.6, walkOnly: true, get wide() { return SITG.cur === s; }, pri: -.05,
+      label: () => SITG.cur === s ? 'get up' : !SITG.cur && !FS_ON() && !COZY.sit && !CO.busy && !S.busy && S.mode === 'walk' && s.ok() && free(at) ? label : null,
+      act: () => SITG.cur === s ? stand() : sit(s) };
+    s.refresh = refresh; things.push(s.thing); return s; };
+  const FS_ON = () => !!(LIFE.floorSit && LIFE.floorSit.on);
+  const sit = s => { if (SITG.cur || CO.busy || S.mode !== 'walk') return; s.refresh(); SITG.cur = s; sfx.cloth(); const p = s.at(); pos.x = p.x; pos.z = p.z; CO.cam = s.cam; };
+  const stand = quiet => { const s = SITG.cur; if (!s) return; SITG.cur = null; if (CO.cam === s.cam) CO.cam = null; if (!quiet) sfx.cloth(); };
+  window.__sit = LIFE.sitAny = { sit, stand, get cur() { return SITG.cur; }, SEATS };
+  LIFE.tick.push(() => { const s = SITG.cur; if (!s) return;
+    const step = !CO.busy && !CO.menu && (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || Math.abs(touch.mx) + Math.abs(touch.mz) > .3);
+    if (S.mode !== 'walk' || COZY.sit || FS_ON() || !s.ok()) stand(true); else if (step) stand(); else { s.refresh(); if (!CO.busy && !CO.cam) CO.cam = s.cam; }
+    sitAim.set(0, 0, -.6).applyQuaternion(camera.quaternion).add(camera.position); });
+  // the desk stool
+  seat('stool', 'sit on the stool', () => W3(STOOL.x, .43, STOOL.z), .62, () => W3(2.15, .78, 0));
+  // the window seat in the Sea Bay
+  seat('bay', 'sit in the window seat', () => recW('win', 0, .52, 2.12), .6, () => recW('win', 0, 1.25, 2.9));
+  // the tea-table cushions (the one at 325 degrees is the older "sit down on the cushion" above)
+  cushions.forEach((c, i) => { if (i === 1) return; seat('tea' + i, 'sit down on the cushion', () => c.m.getWorldPosition(tmp.set(0, 0, 0)).clone().setY(.075), .58, () => W3(TEA.x, .4, TEA.z), () => PART.tea.t > .95); });
+  // the bubble den's floor cushions
+  (DEN.cush || []).forEach((c, i) => seat('den' + i, 'sit down on the cushion', () => c.getWorldPosition(tmp.set(0, 0, 0)).clone(), .58, () => V3(CX, .95, CZ), () => !G.up && !(NK && NK.in)));
+  // the reading nook: two floor cushions and the reading chair, only while you are inside
+  if (typeof NK !== 'undefined' && NK) { const nk = (x, y, z) => V3(NK.X + x, y, NK.Z + z), inNook = () => !!NK.in;
+    seat('nookA', 'sit down on the cushion', () => nk(-.75, .08, .4), .58, () => nk(-.1, .6, -.55), inNook);
+    seat('nookB', 'sit down on the cushion', () => nk(-.45, .08, .75), .58, () => nk(-.1, .6, -.55), inNook);
+    seat('chair', 'sit in the reading chair', () => nk(.62, .5, -.56), .62, () => nk(.62, .95, .6), inNook); }
+}
 
 // --- the wash stand: rinse your hands in the basin and dry them on the towel. The towel goes damp, and dries again on its own, faster near a lit stove. (Everyone stays dressed; the camera only looks at the towel and basin.)
 if (TOWEL) { const WS = { s: 0, damp: 0, wob: 0 }, dry = new T.Color(0xe9e1cf), wet = new T.Color(0x8d9096), tp = new T.Vector3(), rot0 = TOWEL.rotation.z;
