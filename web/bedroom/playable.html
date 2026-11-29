@@ -1634,10 +1634,10 @@ if (ASSET) {
   }
   // the shared sound module, if it and its recordings are there
   // The fuller kit (soundscape.js) is used when it is there: the same recordings plus the room's own air, its echo, and small sounds by the hour (an owl at night, a robin at dawn, a creak now and then).
-  // Its soundtrack stays off: this room has its own music box, and the two of them hum.
+  // Its soundtrack plays quietly (rain-lofi in the rain, lantern light when dry) and ducks under this room's own music box, the waltz and the lullaby.
   const mod = f => import(new URL(SHARED + f, location.href).href);
   if (SHARED) Promise.all([mod('soundscape.js').catch(() => mod('ambience.js')), fetch(ASSET + 'audio/rain/rain_roof_slate_steady.ogg')])
-    .then(([m, r]) => { if (!r.ok) return; if (m.Soundscape) { AMB = new m.Soundscape({ base: ASSET + 'audio/', music: false }); AMB.goTo('tower'); AMB.kit2 = true; } else { AMB = new m.Ambience({ base: ASSET + 'audio/' }); AMB.setRoom('tower'); }
+    .then(([m, r]) => { if (!r.ok) return; if (m.Soundscape) { AMB = new m.Soundscape({ base: ASSET + 'audio/' }); AMB.goTo('tower'); AMB.kit2 = true; } else { AMB = new m.Ambience({ base: ASSET + 'audio/' }); AMB.setRoom('tower'); }
       AMB.onLightning = k => { S.flash = Math.max(S.flash, k); }; }).catch(() => {});
 }
 
@@ -2046,7 +2046,9 @@ function note(f, at, dur, vol) { const c = actx(); if (!c || !S.sound) return; c
 const HZ = n => 440 * Math.pow(2, (n - 69) / 12);
 // a small waltz for a music box, written for this room; played an octave down and slower it is the lullaby
 const WALTZ = [76, 79, 84, 83, 79, 76, 77, 81, 84, 83, 0, 79, 76, 79, 84, 86, 84, 81, 79, 76, 74, 72, 0, 0, 74, 77, 81, 79, 76, 72, 74, 77, 83, 84, 0, 79, 81, 84, 88, 86, 83, 79, 77, 74, 71, 72, 0, 0], BASS = [48, 43, 41, 43, 48, 41, 43, 48, 41, 48, 43, 48, 41, 43, 43, 48];
-function music(kind) { const lull = kind === 'lullaby', beat = lull ? .64 : .47, vol = lull ? .045 : .07; WALTZ.forEach((n, i) => { if (n) note(HZ(n - (lull ? 12 : 0)), i * beat, 1.7, vol); if (i % 3 === 0) note(HZ(BASS[i / 3] + 12), i * beat, 2.3, vol * .55); }); return WALTZ.length * beat; }
+let duckT = 0;
+function duckFor(sec) { if (!(AMB && AMB.started && AMB.music)) return; try { AMB.music.duck(true, { amount: .12, fade: .6 }); } catch (e) { return; } clearTimeout(duckT); duckT = setTimeout(() => { try { AMB.music.duck(false, { fade: 3 }); } catch (e) {} }, sec * 1000 + 600); }      // the soundtrack dips while a tune of the room's own plays
+function music(kind) { duckFor(WALTZ.length * (kind === 'lullaby' ? .64 : .47)); const lull = kind === 'lullaby', beat = lull ? .64 : .47, vol = lull ? .045 : .07; WALTZ.forEach((n, i) => { if (n) note(HZ(n - (lull ? 12 : 0)), i * beat, 1.7, vol); if (i % 3 === 0) note(HZ(BASS[i / 3] + 12), i * beat, 2.3, vol * .55); }); return WALTZ.length * beat; }
 function smooch() { const c = actx(); if (!c || !S.sound) return; const t0 = c.currentTime, o = c.createOscillator(), gn = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(700, t0); o.frequency.exponentialRampToValueAtTime(1500, t0 + .05); o.frequency.exponentialRampToValueAtTime(380, t0 + .12);
   gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(.04, t0 + .02); gn.gain.exponentialRampToValueAtTime(.0004, t0 + .16); o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + .2); }
 function thump() { const c = actx(); if (!c || !S.sound) return; for (const d of [0, .22]) { const t0 = c.currentTime + d, o = c.createOscillator(), gn = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(70, t0); o.frequency.exponentialRampToValueAtTime(42, t0 + .16);
@@ -3103,7 +3105,7 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   const chime = () => { const c = A.ctx || (AMB && AMB.started && AMB.ctx); if (!c || !S.sound) return 6; [76, 79, 84, 83, 79, 76, 77, 81, 84].forEach((nn, i) => { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + i * .45; o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (nn - 69) / 12);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.06, t0 + .008); g.gain.exponentialRampToValueAtTime(.0003, t0 + 1.6); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 1.7); }); return 6; };
   // the box plays the room's waltz through a gain of its own, so that it can fall quiet the moment a dance or a lullaby begins: never two tunes at once
-  const BOX = { c: null, g: null, quiet: 0 }, boxPlay = () => { const c = actx(), len = WALTZ.length * .47 + 1.2; if (!c || !S.sound) return len; if (BOX.c !== c) { BOX.c = c; BOX.g = c.createGain(); BOX.g.connect(c.destination); } BOX.g.gain.cancelScheduledValues(c.currentTime); BOX.g.gain.setValueAtTime(1, c.currentTime);
+  const BOX = { c: null, g: null, quiet: 0 }, boxPlay = () => { const c = actx(), len = WALTZ.length * .47 + 1.2; if (!c || !S.sound) return len; duckFor(len); if (BOX.c !== c) { BOX.c = c; BOX.g = c.createGain(); BOX.g.connect(c.destination); } BOX.g.gain.cancelScheduledValues(c.currentTime); BOX.g.gain.setValueAtTime(1, c.currentTime);
     WALTZ.forEach((n, i) => { if (n) for (const [m, v] of [[1, .05], [2, .016]]) { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + .2 + i * .47; o.type = 'sine'; o.frequency.value = HZ(n) * m; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .006); g.gain.exponentialRampToValueAtTime(.0003, t0 + 1.5); o.connect(g); g.connect(BOX.g); o.start(t0); o.stop(t0 + 1.6); } }); return len; };
   { const m0 = music; music = kind => { if (COZY.tune > 0) { COZY.tune = 0; if (BOX.g) { const c = BOX.c; BOX.g.gain.cancelScheduledValues(c.currentTime); BOX.g.gain.setValueAtTime(BOX.g.gain.value, c.currentTime); BOX.g.gain.linearRampToValueAtTime(0, c.currentTime + .5); } } const d = m0(kind); BOX.quiet = S.t + d; return d; }; }
   things.push({ pos: cabW(0, 1.08, 1.7), range: 1.4, label: () => PART.box.t > .95 && COZY.tune <= 0 && S.t > BOX.quiet ? 'wind the music box' : null, act: () => { sfx.clink(); COZY.tune = boxPlay(); } });

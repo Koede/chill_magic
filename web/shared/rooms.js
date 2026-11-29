@@ -39,7 +39,7 @@ export const ROOMS = {
   bedroom: {
     name: 'Your Bedroom', floor: 'Third',
     weather: { roof: 'slate', windows: 1, fire: 'hearth', walls: 'thin', sea: 0.35 }, fire: 0.6,
-    reverb: 'snug', surface: 'fir',
+    reverb: 'snug', surface: 'fir', music: 0.5,
     beds: [AIR(0.05)],
     events: [
       { v: 'creak', every: [35, 90], level: 0.16 },
@@ -48,6 +48,7 @@ export const ROOMS = {
     ],
   },
   attic: {
+    piece: { rain: 'night', dry: 'night' },
     name: 'The Attic Loft', floor: 'Above the bedroom', secret: true,
     weather: { roof: 'slate', windows: 0.6, fire: 'none', walls: 'thin', sea: 0.2 },
     reverb: 'snug', surface: 'fir',
@@ -93,6 +94,7 @@ export const ROOMS = {
     ],
   },
   library: {
+    piece: 'wrenhaven',
     name: 'The Library', floor: 'Ground to third',
     weather: { roof: 'none', windows: 0.7, fire: 'hearth', walls: 'thick', sea: 0.1 }, fire: 0.7,
     reverb: 'atrium', surface: 'fir',
@@ -107,6 +109,7 @@ export const ROOMS = {
     ],
   },
   lanternnook: {
+    piece: 'night',
     name: 'The Lantern Nook', floor: 'Behind the library, second floor', secret: true,
     weather: { roof: 'none', windows: 0.1, fire: 'none', walls: 'underground', sea: 0 },
     reverb: 'dead', surface: 'rug', music: 0.8,
@@ -212,6 +215,7 @@ export const ROOMS = {
     ],
   },
   bathhouse: {
+    piece: { rain: 'golden', dry: 'golden' },
     name: 'The Lantern Bath', floor: 'Second, behind the Baths', secret: true,
     weather: { roof: 'none', windows: 0.6, fire: 'none', walls: 'thick', sea: 0.1 },
     reverb: 'room', surface: 'wetstone',
@@ -263,6 +267,7 @@ export const ROOMS = {
 
   // ---- towers ----
   tower: {
+    piece: { rain: 'rain', dry: 'night' },
     name: 'Wren Tower room', floor: 'Tower top',
     weather: { roof: 'slate', windows: 1, fire: 'hearth', walls: 'thin', sea: 0.45 }, fire: 0.6,
     reverb: 'snug', surface: 'fir',
@@ -378,4 +383,15 @@ export const TIMES = ['dawn', 'day', 'golden', 'dusk', 'night'];
 // Accepts the bible's finer phases too.
 export function normaliseTime(t) {
   return { morning: 'day', midday: 'day', afternoon: 'day', 'golden hour': 'golden' }[t] || t;
+}
+
+// The tune a room plays: its own `piece` (a name, or { rain, dry }), else by weather and hour.
+// raining: bool; time: one of TIMES. Returns a piece name from music.js.
+export function roomPiece(cfg, raining, time = 'day') {
+  const p = cfg && cfg.piece;
+  if (p) { const w = typeof p === 'string' ? p : raining ? p.rain || p.dry : p.dry || p.rain; if (w) return w; }
+  if (raining) return 'rain';
+  if (time === 'golden') return 'golden';
+  if (time === 'dusk' || time === 'night') return 'night';
+  return 'wrenhaven';
 }
