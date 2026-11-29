@@ -3792,7 +3792,7 @@ function tick(raw, dt) {
   // If this machine is struggling (under about 28 frames a second for a few seconds), draw fewer pixels, then drop to a smaller shadow map.
   if (S.started && !DEBUG.has('shot')) { S.slow = (S.slow || 0) * .98 + raw * .02; S.slowT = (S.slowT || 0) + raw;
     if (S.slowT > 4 && S.slow > .036 && S.look > 0 && !S.lookSet) { setLook(S.look - 1); S.slowT = 0; S.slow = 0; } }
-  parts(dt, t); move(dt); denSecret(dt); company(dt, t); direct(dt);
+  parts(dt, t); move(dt); denSecret(dt); company(dt, t); for (const f of LIFE.tick) f(dt, t); direct(dt);
   if (bedReady && !DEBUG.has('nomerge') && ((PERF.pass === 0 && t > 4) || (PERF.pass === 1 && t > 15) || (PERF.pass === 2 && t > 40))) { try { staticMerge(); } catch (e) { console.warn('merge', e); PERF.pass = 9; } }      // again later, for the models that arrive after the page does
   if (PERF.pass && !PERF.pooled && !DEBUG.has('nopool')) { PERF.pooled = true; try { lampPool(); } catch (e) { console.warn(e); } }
   if (S.mode === 'bed' && camera.aspect < .8 && CO.talk && CO.talk.g && !CO.cam && !S.busy) { const e = CO.talk.g.eyes(), d = yawTo(pos, e) - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 1.8)); }      // on a tall narrow screen neither face fits beside you, so in bed you turn to whoever is speaking
@@ -3860,8 +3860,30 @@ function draw(dt) { const fr = ++PERF.frame; lampFrame(); const moving = PART.la
   LENS.draw(dt, clamp(.35 + .5 * S.fire + .12 * candles.reduce((a, c) => a + c.level, 0), 0, 1.3) * (1 - .6 * Math.max(S.gold, S.dawn)));
   if (S.started && (LENS.t > 2 && !LENS.c1 || LENS.t > 6 && !LENS.c2)) { LENS.c1 = true; if (LENS.t > 6) LENS.c2 = true; if (LENS.blank()) { LENS.broken = true; setLook(0); } } }
 function frame() { requestAnimationFrame(frame); const raw = clock.getDelta(), dt = Math.min(raw, .05); tick(raw, dt); if (!(window.WindowView && WindowView.isOpen())) draw(dt); }      // the next frame is asked for first, so one bad frame cannot stop the room
+// --- brewing the tea yourself, at the raised tea table: a fresh pot in five small steps (water, leaves, steep, pour, sip). There is no failing it, and leaving it half done is fine.
+const LIFE = { tick: [] };
+{ const BREW = { s: 0, t: 0 }, liq = []; STAND.tea.traverse(o => { if (o.material && o.material.color && o.material.color.getHex() === 0x6a3a14) liq.push({ o, c: o.material.color.clone() }); });
+  const tint = k => { for (const l of liq) { l.o.visible = k > 0; l.o.material.color.copy(l.c).lerp(new T.Color(0xe6d9b0), 1 - k); } };
+  const pourSound = () => { if (!A.ctx || !S.sound) return; A.one(1.4, 2600, 'highpass', .1, .5); setTimeout(() => A.ctx && A.one(.9, 1800, 'bandpass', .07, .8), 500); };
+  const NEXT = ['make a fresh pot of tea', 'pour hot water into the pot', 'add a pinch of leaves', null, 'pour the tea', 'take a sip'];
+  const buddy = () => FOLK.find(g => g.name === 'juniper' && g.state === 'tea' && !CO.talk);
+  const say = (g, t) => { if (g && !CO.talk && !CO.busy) line(g, t, { soft: true }); };
+  const advance = () => { if (!S.started || S.busy || CO.busy || CO.menu) return; const J = buddy();
+    switch (BREW.s) {
+      case 0: tint(0); sfx.clink(); say(J, 'Oh, a fresh pot? Yes. Yes please. I will supervise.'); break;
+      case 1: pourSound(); break;
+      case 2: sfx.cloth(); say(J, 'Not too much! Well. A bit more. There.'); break;
+      case 4: pourSound(); tint(.55); break;
+      case 5: sfx.clink(); tint(.25); say(J, 'Good? Is it good? Do not say it is good if it is not good. ...Say it is good.'); BREW.s = -1; break; }
+    BREW.s++; BREW.t = 0; if (BREW.s === 3) BREW.steep = 14; };
+  things.push({ pos: W3(TEA.x, .42, TEA.z), range: 1.3, wide: true, pri: .1, walkOnly: true,
+    label: () => PART.tea.t > .95 && !(typeof BOT !== 'undefined' && BOT.on) ? (BREW.s === 3 ? 'the tea is steeping…' : NEXT[BREW.s]) : null, act: advance });
+  LIFE.tick.push(dt => { if (BREW.s === 3) { BREW.steep -= dt; if (BREW.steep <= 0) { BREW.s = 4; sfx.clink(); } }
+    if (BREW.s && !PART.tea.on) { BREW.s = 0; tint(1); for (const l of liq) l.o.material.color.copy(l.c); } });
+  LIFE.brew = BREW; }
+
 // test hooks for screenshots
-window.__room = { PERF, LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
+window.__room = { LIFE, things, PERF, LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
   COZY, CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
   async ff(sec) { for (let i = 0; i < sec * 20; i++) { tick(.05, .05); for (let k = 0; k < 12; k++) await null; } },
   snap() { for (const k in PART) PART[k].t = PART[k].on ? 1 : 0; S.gold = S.goldT; S.dawn = S.dawnT; S.rainLevel = RAIN[S.rain]; S.fire = S.fireT; for (const c of candles) c.level = c.target; } };
