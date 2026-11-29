@@ -18,6 +18,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   var busy = false, sayT = 0;
+  [home, visit].forEach(function (f) { f.addEventListener('load', function () { if (window.Wrenhaven.bridge) window.Wrenhaven.bridge.attach(f); }); });
   function note(t) { say.textContent = t; say.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(function () { say.classList.remove('on'); }, 3200); }
   function areaOf(href) { var seg = new URL(href).pathname.split('/').filter(Boolean); if (seg.length && /\./.test(seg[seg.length - 1])) seg.pop(); return seg.pop(); }   // the room folder, whether or not served under /web/
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
