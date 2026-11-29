@@ -64,7 +64,12 @@
       if (i === 'v') return dir < 0 ? (ly < -0.6 && was.ly >= -0.6) : (ly > 0.6 && was.ly <= 0.6);
       return b(i) && !was.b[i];
     };
-    if (W.menu && W.menu.isOpen) { if (w) releaseAll(w); menuStep(g, edge); }
+    if (W.photo && W.photo.active) {
+      if (w) releaseAll(w);
+      W.photo.axes(Math.abs(lx) > DEAD ? lx : 0, Math.abs(ly) > DEAD ? ly : 0, Math.abs(rx) > LOOKDEAD ? rx : 0, Math.abs(ry) > LOOKDEAD ? ry : 0, (b(7) ? 1 : 0) - (b(6) ? 1 : 0), b(10));
+      if (edge(0) || edge(5)) W.photo.shoot(); if (edge(1) || edge(9)) W.photo.exit(); if (edge(3)) { var h = document.querySelector('#photo .bar .btn'); if (h) h.click(); }
+    }
+    else if (W.menu && W.menu.isOpen) { if (w) releaseAll(w); menuStep(g, edge); }
     else if (w) {
       if (edge(9)) { releaseAll(w); W.menu && W.menu.open('pause'); }
       else {
