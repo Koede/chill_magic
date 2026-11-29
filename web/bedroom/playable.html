@@ -971,6 +971,7 @@ function bookRow(parent, x0, x1, y, z0, z1, hmax) { const L = []; let x = x0 + .
 
 // --- the cushion cupboard, in the near alcove; and the tea table that rises through the middle of the rug
 // --- the walk-in closet is in the near alcove now (furnished with the other lived-in things further down); the tea table still rises through the middle of the rug
+var TOWEL = null;      // the towel on the wash stand's rail (see the drying interaction near the end of the file)
 const cupDoors = [], cushions = [];
 const TEA = { x: -.9, z: 0 };      // layout 11: the tea table and rug on the stove side of the room, Juniper kneeling at it on the hearth side
 const teaTable = new T.Group(), teaSet = new T.Group(); teaTable.position.set(TEA.x, 0, TEA.z); tower.add(teaTable);
@@ -3492,7 +3493,7 @@ const LIVED = { frame: null, solids: () => {} };
       const glaze = tint(0xeee8dc, { roughness: .18 }); put(new T.LatheGeometry(P2([[0, 0], [.06, 0], [.1, .03], [.135, .08], [.14, .085], [.132, .088], [.095, .04], [0, .012]]), 32), glaze, .62, .79, 3.63, q(g, true));
       if (K) KM(KIT2.jug(), g, .7, .79, 3.76, -.8); else put(new T.LatheGeometry(P2([[0, 0], [.05, 0], [.06, .1], [.04, .17], [.05, .21], [0, .21]]), 24), glaze, .7, .79, 3.76, q(g, true));
       const rail = put(new T.CylinderGeometry(.008, .008, .4, 10), M.brass, .435, .66, 3.63, oc); rail.rotation.x = Math.PI / 2;
-      const tw = hangCloth(g, drape(.22, .42, 2, { depth: .012 }), M.linen, .44, .68, 3.63, .42); tw.rotation.y = Math.PI / 2; }
+      const tw = hangCloth(g, drape(.22, .42, 2, { depth: .012 }), M.linen.clone(), .44, .68, 3.63, .42); tw.rotation.y = Math.PI / 2; TOWEL = tw; }
     // the bench under the hatch, and the hatch itself: three boards with strap hinges and a ring, a grab handle beside it
     { box(-.04, .44, .4, .44, 3.5, 3.84, M.oak, o); for (const x of [-.02, .4]) box(x, x + .04, 0, .4, 3.52, 3.82, M.oak, o); box(-.02, .42, .1, .13, 3.53, 3.81, M.oak, o); pad(g, -.02, .42, .44, .05, 3.52, 3.82, M.moss, true);
       const x0 = -.02, x1 = .42, y0 = .95, y1 = 1.6, zb = 3.85; box(x0 - .05, x1 + .05, y0 - .05, y1 + .05, zb - .03, zb, M.oak, o); box(x0, x1, y0, y1, zb - .032, zb - .02, tint(0x0c0907), oc);
@@ -3916,6 +3917,18 @@ const LIFE = { tick: [] };
     if (S.mode !== 'walk' || !PART.tea.on || COZY.sit) up(true); else if (step) up(); else if (!CO.busy && !CO.cam) CO.cam = cam;
     fsAim.set(0, 0, -.6).applyQuaternion(camera.quaternion).add(camera.position); });
   LIFE.floorSit = FS; }
+
+// --- the wash stand: rinse your hands in the basin and dry them on the towel. The towel goes damp, and dries again on its own, faster near a lit stove. (Everyone stays dressed; the camera only looks at the towel and basin.)
+if (TOWEL) { const WS = { s: 0, damp: 0, wob: 0 }, dry = new T.Color(0xe9e1cf), wet = new T.Color(0x8d9096), tp = new T.Vector3(), rot0 = TOWEL.rotation.z;
+  const spot = () => TOWEL.getWorldPosition(tp);
+  const water = () => { if (!A.ctx || !S.sound) return; A.one(1.1, 2200, 'highpass', .09, .5); setTimeout(() => A.ctx && A.one(.7, 1500, 'bandpass', .06, .8), 450); };
+  const look = () => { const c = CO.cam = { look: () => spot().clone(), k: 3 }; wait(1.8).then(() => { if (CO.cam === c) CO.cam = null; }); };
+  things.push({ get pos() { return spot(); }, range: 1.5, walkOnly: true, wide: true,
+    label: () => CO.busy || S.busy ? null : WS.s === 0 ? 'rinse your hands in the basin' : 'dry your hands on the towel',
+    act: () => { if (CO.busy || S.busy) return; if (WS.s === 0) { water(); look(); WS.s = 1; } else { sfx.cloth(); look(); WS.wob = 1; WS.damp = Math.min(1, WS.damp + .5); WS.s = 0; } } });
+  LIFE.tick.push(dt => { WS.damp = Math.max(0, WS.damp - dt / 70 * (1 + 2.5 * S.fire)); WS.wob = Math.max(0, WS.wob - dt * .8);
+    TOWEL.material.color.copy(dry).lerp(wet, WS.damp * .6); TOWEL.rotation.z = rot0 + Math.sin(S.t * 14) * .09 * WS.wob * WS.wob; });
+  LIFE.towel = WS; }
 
 // test hooks for screenshots
 window.__room = { LIFE, things, PERF, LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
