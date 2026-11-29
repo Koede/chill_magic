@@ -27,6 +27,7 @@ LB.modules.figures = function (LB) {
   // ------------------------------------------------------------ scratch (no allocation per frame)
   const vA = new T.Vector3(), vB = new T.Vector3(), vC = new T.Vector3(), vD = new T.Vector3(), vE = new T.Vector3(), vF = new T.Vector3(), vG = new T.Vector3(),
     vH = new T.Vector3(), vI = new T.Vector3(), vJ = new T.Vector3(), vK = new T.Vector3();
+  const mA = new T.Matrix4(), mB = new T.Matrix4();
   const qA = new T.Quaternion(), qB = new T.Quaternion(), qC = new T.Quaternion(), qD = new T.Quaternion();
   const UP = new T.Vector3(0, 1, 0), DOWN = new T.Vector3(0, -1, 0), XV = new T.Vector3(1, 0, 0), YV = new T.Vector3(0, 1, 0), ZV = new T.Vector3(0, 0, 1);
   const eul = new T.Euler(), SIDES = ['L', 'R'];
@@ -43,7 +44,7 @@ LB.modules.figures = function (LB) {
     ['L_Hand', ha[0], ha[1], ha[2]], ['R_Hand', -ha[0], ha[1], ha[2]]];
   const torso = (sp, ch, uc, nk) => [['C_Spine', 0, 1, sp], ['C_Chest', 0, 1, ch], ['C_UpperChest', 0, 1, uc], ['C_Neck', 0, 1, nk]];
   const ARMS = {
-    stand: arms([.14, -1, .03], [.06, -1, .16], [.02, -1, .14]),                          // hanging loose at her sides
+    stand: arms([.2, -1, .02], [.1, -1, .2], [.02, -1, .14]),                          // hanging loose at her sides
     sit: arms([.12, -1, .24], [-.08, -.42, 1], [-.05, -.55, 1]),                          // forearms along the thighs, hands on the knees
     kneel: arms([.2, -1, .18], [-.1, -.6, .8], [-.12, -.4, 1]),
   };
@@ -251,6 +252,12 @@ float suitD(vec3 p, float arm) {
       faceGoal: { smile: 0.25, blush: role === 'elenwe' ? 0.25 : 0, surprise: 0, shut: 0 }, face: { blush: 0, surprise: 0, shut: 0 }, acts: [], skin: null, blushDrawn: -1,
       hair: [], sway: [], autoLean: 0, autoTilt: 0, autoPull: 0, autoSlide: 0, slideDir: new T.Vector3(), chest: bone.C_UpperChest, eyes: [f.bone.J_Adj_L_FaceEye, f.bone.J_Adj_R_FaceEye].filter(Boolean), headBase: new T.Quaternion() };
     bones.forEach((b, i) => { if (/^HairJoint|TipSleeve|LowerSleeve|J_Sec_[LR]_Skirt/.test(b.name)) st.sway.push(i); });
+    // how thick her thigh is at mid length (rest pose, world metres), so a hand laid on it rests on the skin and never sinks in
+    st.thighR = 0.085 * st.s / 1.1075;
+    { const a = bone.L_UpperLeg.getWorldPosition(new T.Vector3()), c = bone.L_LowerLeg.getWorldPosition(new T.Vector3()).lerp(a, 0.5), v = new T.Vector3(), lim = 0.13 * st.s / 1.1075; let r = 0;
+      f.scene.traverse(x => { if (!x.isSkinnedMesh || !x.material || !/Body_00_SKIN/.test(x.material.name || '')) return; const pos = x.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(x.matrixWorld); if (Math.abs(v.y - c.y) > 0.02) continue; const d = Math.hypot(v.x - c.x, v.z - c.z); if (d < lim && d > r) r = d; } });
+      if (r > 0.04) st.thighR = r; }
     // hands: the finger axis, the palm normal, the palm centre and the grip point, all in hand-bone space
     for (const sd of SIDES) { const h = st.H[sd], hn = bone[sd + '_Hand'], sg = sd === 'L' ? 1 : -1; h.rep.side = sd;
       if (bone[sd + '_Middle1']) h.finger.copy(bone[sd + '_Middle1'].position).normalize(); else h.finger.set(0, -1, 0);
@@ -261,6 +268,11 @@ float suitD(vec3 p, float arm) {
       for (const fn of ['Index', 'Middle', 'Ring', 'Little']) for (let j = 1; j <= 3; j++) { const b = bone[sd + '_' + fn + j]; if (b) h.fing.push([bones.indexOf(b), j]); }
       for (let j = 1; j <= 3; j++) { const b = bone[sd + '_Thumb' + j]; if (b) h.thumb.push(bones.indexOf(b)); }
     }
+    { const fy = bone.L_Foot.getWorldPosition(new T.Vector3()), ty = bone.L_ToeBase ? bone.L_ToeBase.getWorldPosition(new T.Vector3()) : fy.clone(), base = holder.position.y + f.root.position.y;
+      st.ankleH = fy.y - base; st.toeH = ty.y - base; const d = ty.clone().sub(fy); const hl = Math.hypot(d.x, d.z) || 1e-3, n = Math.hypot(hl, d.y); st.footDY = d.y / n; st.footDH = hl / n;
+      // each foot's own forward and up, in foot-bone space, so a planted foot can be laid flat with no roll
+      st.footAx = {}; for (const sd of SIDES) { const Ft = bone[sd + '_Foot'], To = bone[sd + '_ToeBase']; if (!Ft || !To) continue; const fw = To.position.clone().normalize();
+        const up = new T.Vector3(0, 1, 0).applyQuaternion(Ft.getWorldQuaternion(new T.Quaternion()).invert()); up.addScaledVector(fw, -up.dot(fw)).normalize(); st.footAx[sd] = { fw, up }; } }
     FOLK[id] = entry;
     buildPoses(st);
     const idle = (LB.spots && LB.spots[role] && LB.spots[role].idle) || { x: role === 'elenwe' ? 4.9 : 1.15, y: 0, z: role === 'elenwe' ? 1.4 : 3.95, yaw: role === 'elenwe' ? 1.42 : PI / 2, pose: 'stand' };
@@ -271,7 +283,7 @@ float suitD(vec3 p, float arm) {
     const hy = st.holder.position.y; st.holder.position.y = 0;
     for (const name in POSES) { if (name === 'hoverkneel') continue;
       const P0 = POSES[name]; for (let i = 0; i < st.bones.length; i++) st.bones[i].quaternion.copy(st.rest[i]);
-      st.holder.updateMatrixWorld(true); aim(st, P0.dirs); aim(st, ARMS[P0.arms]); if (P0.hair) layHair(st, P0);
+      st.holder.updateMatrixWorld(true); aim(st, P0.dirs); aim(st, ARMS[P0.arms]); restHands(st, P0.arms); if (P0.hair) layHair(st, P0);
       st.cache[name] = st.bones.map(b => b.quaternion.clone()); }
     st.cache.hoverkneel = st.cache.kneel;
     st.holder.position.y = hy; st.goal = st.cache.stand; st.goalName = 'stand'; st.bl = 1;
@@ -441,8 +453,9 @@ float suitD(vec3 p, float arm) {
   const cam = LB.camera;
   const rose = new T.Color(0.62, 0.16, 0.2);
   // two-bone reach for the wrist; the elbow kept toward `pole`
-  function reach(st, sd, target, pole) {
-    const b = st.bone, U = b[sd + '_UpperArm'], Lo = b[sd + '_LowerArm'], Hn = b[sd + '_Hand'], r = st.H[sd].rep;
+  const noRep = { dist: 0, max: 0, clamped: false };
+  function reach(st, sd, target, pole) { const b = st.bone; solve2(b[sd + '_UpperArm'], b[sd + '_LowerArm'], b[sd + '_Hand'], target, pole, st.H[sd].rep); }
+  function solve2(U, Lo, Hn, target, pole, r) {
     U.getWorldPosition(vA); Lo.getWorldPosition(vB); Hn.getWorldPosition(vC); const a = vA.distanceTo(vB), c = vB.distanceTo(vC), max = (a + c) * 0.985;
     vD.copy(target).sub(vA); const d0 = vD.length(), dist = LB.clamp(d0, 0.06, max); vD.normalize();
     r.dist = d0; r.max = max; r.clamped = d0 > max + 0.002;
@@ -453,11 +466,12 @@ float suitD(vec3 p, float arm) {
     Lo.getWorldPosition(vB); Hn.getWorldPosition(vC); vG.copy(vA).addScaledVector(vD, dist); turn(Lo, vC.sub(vB).normalize(), vG.sub(vB).normalize());
   }
   // the hand: fingers along the forearm (level for a flat palm, laid along the surface for a palm direction), then rolled so the palm faces `palm`
-  function orientHand(st, sd, palm, flat) {
+  function orientHand(st, sd, palm, flat, fdir) {
     const h = st.H[sd], Hn = st.bone[sd + '_Hand'], Lo = st.bone[sd + '_LowerArm'];
     Hn.getWorldQuaternion(qD); vA.copy(h.finger).applyQuaternion(qD);
     Hn.getWorldPosition(vB); Lo.getWorldPosition(vC); vD.copy(vB).sub(vC).normalize();
-    if (flat) { vD.y *= 0.15; vD.normalize(); }
+    if (fdir) vD.copy(fdir).normalize();
+    else if (flat) { vD.y *= 0.15; vD.normalize(); }
     else if (palm) { vD.addScaledVector(palm, -0.75 * vD.dot(palm)).normalize(); }               // lay the fingers along the surface the palm faces
     turn(Hn, vA, vD);
     if (!palm) return;
@@ -466,11 +480,47 @@ float suitD(vec3 p, float arm) {
     const ang = Math.atan2(vG.crossVectors(vE, vF).dot(vD), vE.dot(vF));
     rotWorld(Hn, vD, LB.clamp(ang, -1.6, 1.6));
   }
+  // Fingers and thumb. VRoid hands are bound flat, fingers along local ∓x, palm down (-y), thumb pointing forward (-z) and out.
+  // Each finger curls about local z, a little more toward the little finger and most at the middle joint, and the fingers close up
+  // sideways as they curl. The thumb first swings in beside the index finger (about y), drops toward the palm (about x), then bends.
+  const HP = { f1: 1.0, f2: 1.35, f3: 0.9, per: [0.93, 1.0, 1.05, 1.11], spread: [0.07, 0.0, -0.06, -0.13], th1y: 0.42, th1yc: 0.25, th1x: 0.18, th1xc: 0.4, th2: 0.2, th2c: 0.55, th3: 0.1, th3c: 0.6 };
+  LB._fig.HP = HP;
   function curlFingers(st, sd, c) {
     const h = st.H[sd], sg = sd === 'L' ? 1 : -1;
-    for (let i = 0; i < h.fing.length; i++) { const [bi, j] = h.fing[i]; if (bi < 0) continue; st.bones[bi].quaternion.multiply(qA.setFromAxisAngle(ZV, sg * c * (j === 3 ? 0.85 : 1.25))); }
-    for (let i = 0; i < h.thumb.length; i++) { const bi = h.thumb[i]; if (bi < 0) continue; st.bones[bi].quaternion.multiply(qA.setFromAxisAngle(XV, -c * (i === 0 ? 0.3 : 0.45))); }
+    for (let i = 0; i < h.fing.length; i++) { const [bi, j] = h.fing[i]; if (bi < 0) continue; const fi = (i / 3) | 0, k = c * HP.per[fi] * (j === 1 ? HP.f1 : j === 2 ? HP.f2 : HP.f3);
+      const b = st.bones[bi]; if (j === 1) b.quaternion.multiply(qA.setFromAxisAngle(YV, sg * HP.spread[fi] * (0.4 + c)));
+      b.quaternion.multiply(qA.setFromAxisAngle(ZV, sg * k)); }
+    for (let i = 0; i < h.thumb.length; i++) { const bi = h.thumb[i]; if (bi < 0) continue; const b = st.bones[bi];
+      if (i === 0) { b.quaternion.multiply(qA.setFromAxisAngle(YV, sg * (HP.th1y + HP.th1yc * c))); b.quaternion.multiply(qA.setFromAxisAngle(XV, -(HP.th1x + HP.th1xc * c))); }
+      else b.quaternion.multiply(qA.setFromAxisAngle(YV, sg * (i === 1 ? HP.th2 + HP.th2c * c : HP.th3 + HP.th3c * c))); }
     st.bone[sd + '_Hand'].updateMatrixWorld(true);
+  }
+  // Hands at rest, baked into each pose: standing, the palms face her thighs; sitting or kneeling, each hand lies flat on its own thigh.
+  function restHands(st, kind) {
+    const b = st.bone;
+    for (const sd of SIDES) { const sg = sd === 'L' ? 1 : -1;
+      if (kind === 'stand') { figDir(st, -sg, -0.1, 0.25, vH); orientHand(st, sd, vH, false); continue; }
+      b[sd + '_UpperLeg'].getWorldPosition(vI); b[sd + '_LowerLeg'].getWorldPosition(vJ); vK.subVectors(vJ, vI);
+      const at = kind === 'kneel' ? 0.42 : 0.5; vH.copy(vI).addScaledVector(vK, at); vH.y += st.thighR + (st.suit ? 0.02 : 0.03); figDir(st, sg, 0, 0, vG); vH.addScaledVector(vG, 0.01);
+      figDir(st, sg * 0.8, -0.3, -0.6, vG); vI.copy(vH); reach(st, sd, vI, vG);
+      b[sd + '_UpperLeg'].getWorldPosition(vI); b[sd + '_LowerLeg'].getWorldPosition(vJ); vK.subVectors(vJ, vI).normalize(); figDir(st, -sg, 0, 0, vG); vK.addScaledVector(vG, 0.12); vK.y -= 0.02;
+      vJ.copy(vK); orientHand(st, sd, DOWN, false, vJ); }
+  }
+  // Feet never sink into what is under them: sitting or kneeling, a shin that would pass through the floor, a step or a bench bends at the knee
+  // until the foot rests on it, and the foot lies flat. A foot hanging free is left alone.
+  function groundFeet(st) {
+    if (!LB.ground) return; const b = st.bone;
+    for (const sd of SIDES) { const Lo = b[sd + '_LowerLeg'], Ft = b[sd + '_Foot'], To = b[sd + '_ToeBase']; if (!Lo || !Ft) continue;
+      Lo.getWorldPosition(vA); Ft.getWorldPosition(vB); const g = LB.ground(vB.x, vB.z), need = g + st.ankleH;
+      if (vB.y >= need - 0.002) { if (To) { To.getWorldPosition(vC); const gt = LB.ground(vC.x, vC.z) + st.toeH; if (vC.y < gt) { vD.subVectors(vC, vB); const len = vD.length(); vD.normalize(); vE.copy(vD); vE.y = LB.clamp((gt - vB.y) / len, -1, 1);
+            const hz = Math.sqrt(Math.max(0, 1 - vE.y * vE.y)); vF.set(vD.x, 0, vD.z); if (vF.lengthSq() < 1e-6) figDir(st, 0, 0, 1, vF); vF.normalize(); vE.set(vF.x * hz, vE.y, vF.z * hz); turn(Ft, vD, vE); } }
+        continue; }
+      // lift the ankle straight up onto the surface and re-solve hip, knee, ankle with the knee kept up and forward (so a low seat raises the knees)
+      vI.set(vB.x, need, vB.z); figDir(st, sd === 'L' ? 0.15 : -0.15, 1, 0.9, vJ); solve2(b[sd + '_UpperLeg'], Lo, Ft, vI, vJ, noRep);
+      const ax = st.footAx && st.footAx[sd];
+      if (To && ax) { figDir(st, sd === 'L' ? 0.1 : -0.1, st.footDY, st.footDH, vE); vF.copy(UP).addScaledVector(vE, -vE.y).normalize();      // toes ahead, sole down
+        mA.makeBasis(vE, vF, vD.crossVectors(vE, vF)); mB.makeBasis(ax.fw, ax.up, vD.crossVectors(ax.fw, ax.up)); qA.setFromRotationMatrix(mA.multiply(mB.transpose()));
+        Ft.parent.getWorldQuaternion(qB); Ft.quaternion.copy(qB.invert().multiply(qA)); Ft.updateMatrixWorld(true); } }
   }
   function actPoint(st, a, sd, out) {        // where a hand goes during an action
     if (a.kind === 'reach') return gripWorld(a.pr, sd, out);
@@ -541,6 +591,7 @@ float suitD(vec3 p, float arm) {
         if (vJ.lengthSq() > 1e-4) st.bendAx.crossVectors(UP, vJ.normalize()); else g = 0; }
       st.bend = ease(st.bend || 0, g, 5, dt);
       if (st.bend > 0.002) { rotWorld(b.C_Spine, st.bendAx, st.bend * 0.6); rotWorld(b.C_Chest, st.bendAx, st.bend * 0.4); } }
+    if ((st.goalName === 'rimsit' || st.goalName === 'sitpouf') && !st.move) groundFeet(st);
     // 3-5. hands: the action queue first, then a 'both' prop's grips, then hands() targets; reach, turn the hand, curl the fingers
     for (const sd of SIDES) { const h = st.H[sd];
       let on = h.on, tgt = vI, tool = null, held = heldBy(st.id, sd);
