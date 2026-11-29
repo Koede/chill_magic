@@ -1,8 +1,9 @@
 // Lantern Bath module SCENE: the wash itself. Step table, next() / sit() / standUp() / basin(), say() and look(), the camera while
 // seated, ensure() so any step can be jumped to, every E.use1 except the hatch, the line tables, the helper hook, the pipe hook,
 // the small discoveries, and window.__bathhouse.
-// SKELETON STUB: the full machine runs through every step with the contract calls at roughly the right times (placeholder
-// choreography); Elenwë's line tables are complete; reach targets are the specification's untuned numbers.
+// Choreography: CONTRACT.md section 5. Every step has an Elenwë part and an optional second-attendant part (Wynn by default), so the
+// wash runs complete with Elenwë alone. Hard limits (OVERHAUL-BRIEF.md): neutral camera (hands, water, foam, the tub, the room), the
+// companions stay at the player's sides, nothing sexual in any line, pose or framing.
 (function () { 'use strict';
 const LB = window.LB = window.LB || { modules: {} }; LB.modules = LB.modules || {};
 LB.modules.scene = function (LB) {
@@ -40,8 +41,8 @@ LB.modules.scene = function (LB) {
     tea: ['Feet up. Barley tea and honey. Drink it while it is too hot; that is the rule.', 'You sat, you soaked, you only kicked me once. Very well done.', 'Listen: rain, the lion dripping, the stove ticking. Best sound in the castle.'],
     pipe: ['Your pipe, dear. Moonmint and starflower, the blend that smokes in little lilac rings. Mind the towel.'],
     pipeCough: ['[coughs] ...Every time. [laughs] Do not look at me like that. Take it back, it is yours.'],
-    finish: ['Clean, warm, and full of tea. My work in this world is nearly done.'],
-    early: ['Out already? [soft laugh] The water will keep. So shall I.'],
+    finish: ['Clean, warm, and full of tea. My work in this world is nearly done.', '[soft laugh] There. Pink, sleepy and smelling of rosemary. Same time next week, dear.'],
+    early: ['Out already? [soft laugh] The water will keep. So shall I.', 'Running off half-soaped? [soft laugh] Very well. The lion will wait up for you.'],
     chat: ['The lanterns have been lit an hour. I was beginning to think you preferred being dusty.', 'Yes, a bathing costume. Sensible, green, and older than the plumbing.', 'I found this room because the wall hiccupped. I have never told the Headmaster. Neither will you.'],
   };
   const cnt = {};
@@ -59,10 +60,15 @@ LB.modules.scene = function (LB) {
     if (/\[sigh/.test(line)) LB.snd.sigh(id);
   }
   const angNear = (a, ref) => ref + Math.atan2(Math.sin(a - ref), Math.cos(a - ref));
+  // look(yaw, pitch, dur): a newer look cancels the one still running, so two calls never fight over the camera
+  let lookTw = null;
   function look(yaw, pitch, dur) {
+    if (lookTw) lookTw.cancel();
     const y1 = sc.seat.yaw + (yaw || 0), p1 = pitch || 0; P.yaw = angNear(P.yaw, y1);
     const y0 = P.yaw, p0 = P.pitch;
-    LB.tween(dur === undefined ? 1.2 : dur, k => { if (sc.pipeActive) return; sc.yaw = LB.lerp(y0, y1, k); sc.pitch = LB.lerp(p0, p1, k); P.yaw = sc.yaw; P.pitch = sc.pitch; });
+    // the clamp centre (sc.yaw, sc.pitch) travels with the view, so the free-look clamp never snaps a long turn
+    lookTw = LB.tween(dur === undefined ? 1.2 : dur, k => { if (sc.pipeActive) return; const e = LB.smooth(k); sc.yaw = LB.lerp(y0, y1, e); sc.pitch = LB.lerp(p0, p1, e); P.yaw = sc.yaw; P.pitch = sc.pitch; },
+      () => { lookTw = null; });
   }
 
   // ------------------------------------------------------------ the player: anchors, scripted walks, the #fade overlay
@@ -92,13 +98,24 @@ LB.modules.scene = function (LB) {
   const foamTo = (v, dur) => { const w = LB.water, a = w.foamLevel; LB.tween(dur, k => { w.foamLevel = LB.lerp(a, v, k); }); };
   const blowAt = (p, n, dir) => LB.blow(p.x, p.y, p.z, n, dir);
   const restAll = () => { for (const id in FOLK) { LB.hands(id, null, null, 0); } };
-  const tubLook = { yaw: 0, pitch: -0.3 };
+  // take a prop only if she is not already holding it (a jump into the middle of the wash skips the step that handed it to her)
+  const holdIf = (id, name, hand) => { const p = prop(name); if (!id || (p && p.holder === id)) return 0; return LB.hold(id, name, hand); };
+  const clearLooks = () => { for (const id in FOLK) LB.look(id, null); };
+  const tipWorld = (name, fb, out) => { const p = prop(name); return p && p.tip ? p.tip.getWorldPosition(out) : out.copy(fb); };
+  const handWorld = (id, side, fb, out) => { const f = FOLK[id], b = f && f.bone && f.bone['J_Bip_' + side + '_Hand']; return b ? b.getWorldPosition(out) : out.copy(fb); };
+  const SCR = new T.Vector3(), SCR2 = new T.Vector3();
+  // the player's towels and suds, for a fresh soak or a jump to a step
+  function dress(st) {
+    const dry = st && (st.from === 'towel' || st.from === 'mirror' || st.from === 'settee');
+    if (dry) { LB.towel(true, 'wrap'); LB.towel(true, 'drape'); }
+    else { LB.towel(false, 'wrap'); LB.towel(false, 'drape'); }
+  }
 
   // ------------------------------------------------------------ STEPS (section 5). eAt / sAt are where each figure stands when the step begins (ensure)
   const STEPS = [
     { id: 'warm', label: 'let the lion run the warm water', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
       const s = S(); look(0, 0.0); LB.bodyPose('tubRest');
-      at(0, () => LB.hands(EL, LB.valve ? LB.valve.pos : V(-1.04, 0.34, -0.21), null, 0.1, 0, { tilt: -0.15, curlL: 0.6 }));
+      at(0, () => LB.hands(EL, LB.valve ? LB.valve.pos : V(-1.04, 0.34, -0.21), null, 0.25, 0, { tilt: -0.15, curlL: 0.6 }));
       at(0.3, () => say(EL, sc.washedHands && !cnt.washedSaid ? (cnt.washedSaid = 1, eLine('warmWashed')) : eLine('warm')));
       at(0.4, () => { if (LB.valve) LB.valve.turn(1.6, 1.4); LB.snd.tap('creak'); });
       at(1.0, () => { LB.snd.tap('clank'); for (let i = 0; i < 3; i++) at(i * 0.25, () => LB.snd.voice('bubble', { big: true })); });
@@ -118,28 +135,28 @@ LB.modules.scene = function (LB) {
       const bp = V(0.05, 0.55, 0); for (let t = 1.5; t < 6; t += 0.2) at(t, () => blowAt(bp, 1));
       if (!s) at(3.5, () => LB.hands(EL, null, V(-0.02, 0.52, -0.06), 0.25, 1, { tilt: 0.35 }));
       at(6.2, () => LB.hold(EL, null));
-      if (s) { at(1.0, () => LB.hands(s, V(-0.10, 0.50, -0.02), null, 0.15, 0.8, { tilt: 0.30, palmL: DOWNV }));
+      if (s) { at(1.0, () => LB.hands(s, V(-0.14, 0.50, -0.02), null, 0.3, 0.8, { tilt: 0.35, palmL: DOWNV }));
         at(3.6, () => say(s, sLine('hair'))); at(3.8, () => LB.hands(s, V(-0.30, 0.62, 0.30), null, 0.1));
-        at(4.2, () => { const f = FOLK[s]; const p = f && f.bone && f.bone.J_Bip_L_Hand ? f.bone.J_Bip_L_Hand.getWorldPosition(new T.Vector3()) : V(-0.30, 0.62, 0.30); blowAt(p, 12); LB.snd.giggle(s); }); }
+        at(4.2, () => { const p = handWorld(s, 'L', V(-0.30, 0.62, 0.30, SCR2), SCR); blowAt(p, 12); LB.snd.giggle(s); }); }
     } },
     { id: 'arms', label: 'rest your arm along the rim', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
-      const s = S(); look(0.90, -0.60); sc.wob = 0.2; LB.bodyPose('tubArmL'); at(0.3, () => say(EL, eLine('arms')));
+      const s = S(); look(0.75, -0.66); /* on your forearm and her hands: a little less of her than the spec's 0.90, -0.60 */ sc.wob = 0.2; LB.bodyPose('tubArmL'); at(0.3, () => say(EL, eLine('arms')));
       at(0, () => { LB.place(EL, 'rimArms', { dur: 0.8 }); LB.hold(EL, 'sponge', 'R'); });
       at(1.3, () => { LB.hands(EL, null, V(0.45, 0.10, 0.30), 0.5, 1, { palmR: DOWNV }); LB.lather('armL', true); });
       if (s) at(3.6, () => LB.hands(EL, null, V(0.44, 0.10, 0.20), 0.5, 1, { palmR: DOWNV }));
       else at(3.6, () => { LB.hands(EL, null, V(0.47, 0.10, 0.40), 0.5, 1, { palmR: DOWNV }); LB.lather('handsYou', true); say(EL, eLine('armsSolo')); });
-      if (s) { at(3.4, () => { LB.place(s, 'rimArms', { dur: 0.8 }); LB.hold(s, 'sponge2', 'L'); LB.bodyPose('tubArms'); }); at(3.5, () => look(-0.90, -0.60));
-        at(3.8, () => say(s, sLine('arms'))); at(4.4, () => { LB.hands(s, V(-0.45, 0.10, 0.30), null, 0.5, 1, { palmL: DOWNV }); LB.lather('armR', true); }); }
+      if (s) { at(3.4, () => { LB.place(s, 'rimArms', { dur: 0.8 }); LB.hold(s, 'sponge2', 'L'); LB.bodyPose('tubArms'); }); at(3.5, () => look(-0.75, -0.66));
+        at(3.8, () => say(s, sLine('arms'))); at(4.4, () => { LB.hands(s, V(-0.50, 0.10, 0.26), null, 0.6, 1, { tilt: 0.30, palmL: DOWNV }); LB.lather('armR', true); }); }
     } },
-    { id: 'back', label: 'lean forward: shoulders and back', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rimArms', sAt: 'rimArms', body: 'tubArms', run() {
+    { id: 'back', label: 'lean forward: shoulders and back', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rimArms', sAt: 'rimArms', body: 'tubRest', run() {
       const s = S(); const l0 = sc.lean; LB.tween(0.8, k => { sc.lean = LB.lerp(l0, 1, k); }); look(0, -0.42); sc.wob = 0.5; LB.bodyPose('tubLean'); at(0.3, () => say(EL, eLine('back')));
-      at(0, () => LB.place(EL, 'rimBack', { dur: 0.8 }));
-      at(0.9, () => { LB.hands(EL, null, V(0.16, 0.12, -0.10), 0.3, 0.7, { tilt: 0.30 }); LB.lather('shoulderL', true); });
+      at(0, () => { LB.place(EL, 'rimBack', { dur: 0.8 }); holdIf(EL, 'sponge', 'R'); });
+      at(0.9, () => { LB.hands(EL, null, V(0.20, 0.12, -0.08), 0.5, 0.7, { tilt: 0.35 }); LB.lather('shoulderL', true); });
       if (!s) { const sp = V(0.30, 0.45, 0.25); at(3.2, () => LB.hands(EL, null, sp, 0.2)); at(3.4, () => say(EL, eLine('backSolo'))); at(3.8, () => { blowAt(sp, 8); LB.snd.giggle(EL); }); }
       at(6.4, () => { const l1 = sc.lean; LB.tween(0.6, k => { sc.lean = LB.lerp(l1, 0, k); }); LB.bodyPose('tubRest'); });
-      if (s) { at(0, () => LB.place(s, 'rimBack')); at(0.9, () => { LB.hands(s, V(-0.16, 0.12, -0.10), null, 0.3, 0.7, { tilt: 0.30 }); LB.lather('shoulderR', true); });
+      if (s) { at(0, () => LB.place(s, 'rimBack')); at(0.9, () => { LB.hands(s, V(-0.20, 0.12, -0.08), null, 0.6, 0.7, { tilt: 0.35 }); LB.lather('shoulderR', true); });
         at(3.6, () => LB.hold(s, 'wand', 'R')); at(3.8, () => say(s, sLine('back'))); at(4.4, () => LB.hands(s, null, V(-0.55, 0.62, 0.30), 0.1));
-        at(4.8, () => { const w = prop('wand'), p = w && w.tip ? w.tip.getWorldPosition(new T.Vector3()) : V(-0.55, 0.62, 0.30); blowAt(p, 14, V(0, 0.5, 1.1).sub(p).normalize()); LB.snd.chime(0.04); }); }
+        at(4.8, () => { const p = tipWorld('wand', V(-0.55, 0.62, 0.30, SCR2), SCR); blowAt(p, 14, V(0, 0.5, 1.1).sub(p).normalize()); LB.snd.chime(0.04); }); }
     } },
     { id: 'feet', label: 'put your feet up on the rail (it tickles)', from: 'tub', anchor: 'tub', dur: 7, eAt: 'rimBack', sAt: 'rimBack', body: 'tubRest', run() {
       const s = S(); look(0.05, -0.40); sc.wob = 0.3; LB.bodyPose('tubFeet'); at(0.3, () => say(EL, eLine('feet')));
@@ -149,11 +166,11 @@ LB.modules.scene = function (LB) {
       at(3.4, () => { LB.bodyPose('tubKick', 0.25); const k = V(-0.13, 0, 0.88); LB.splash(k.x, k.z, 1.4); blowAt(V(-0.13, 0.10, 0.85), 6); LB.snd.splash(0.4, k, true); });
       at(3.6, () => say(EL, eLine('feetKick'))); at(3.8, () => LB.bodyPose('tubFeet'));
       if (!s) at(4.2, () => LB.hands(EL, null, V(-0.13, 0.04, 0.80), 0.3, 1));
-      if (s) { at(0.2, () => { LB.hold(s, 'jug', 'L'); LB.place(s, 'feet', { walk: true }); });
+      if (s) { at(0.2, () => { LB.hands(s, null, null, 0); holdIf(s, 'jug', 'L'); LB.place(s, 'feet', { walk: true }); });
         at(3.0, () => { LB.hands(s, V(-0.13, 0.22, 0.86), null, 0.5); LB.propTilt('jug', 1.1); LB.pour(true, lip('jug'), { rate: 0.4 }); });
         at(4.6, () => say(s, sLine('feet'))); at(4.8, () => { LB.pour(false, lip('jug')); LB.propTilt('jug', 0); }); }
     } },
-    { id: 'rinse', label: 'close your eyes for the rinse', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'feet', body: 'tubFeet', run() {
+    { id: 'rinse', label: 'close your eyes for the rinse', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'feet', body: 'tubRest', run() {
       const s = S(); look(0, 0.30); sc.wob = 0; LB.bodyPose('tubRest'); at(0.3, () => say(EL, eLine('rinse')));
       at(2.1, () => fade(0.55, 1.0)); at(4.4, () => look(0, -0.15));
       at(0, () => LB.hold(EL, 'ewer', 'R'));
@@ -162,9 +179,9 @@ LB.modules.scene = function (LB) {
       at(2.2, () => { LB.lather('all', false); LB.lather('suds:elenwe', false); if (S()) LB.lather('suds:' + S(), false); foamTo(0.35, 1.5); for (let i = 0; i < 3; i++) at(i * 0.4, () => LB.snd.splash(0.25)); });
       at(4.0, () => { LB.pour(false, lip('ewer')); LB.propTilt('ewer', 0); });
       at(5.6, () => LB.hold(EL, null));
-      if (s) { at(0, () => LB.place(s, 'rim', { walk: true })); at(2.6, () => { LB.hands(s, V(-0.18, 0.40, 0.04), null, 0.2); LB.propTilt('jug', 1.2); });
+      if (s) { at(0, () => { LB.hands(s, null, null, 0); LB.place(s, 'rim', { walk: true }); holdIf(s, 'jug', 'L'); }); at(2.6, () => { LB.hands(s, V(-0.18, 0.40, 0.04), null, 0.2); LB.propTilt('jug', 1.2); });
         at(3.0, () => LB.pour(true, lip('jug'))); at(3.6, () => say(s, sLine('rinse'))); at(4.6, () => { LB.pour(false, lip('jug')); LB.propTilt('jug', 0); });
-        at(5.0, () => { const p = V(-0.35, 0.70, 0.45); LB.hands(s, p, null); LB.water.popNear(p, 0.3); }); }
+        at(5.0, () => { const p = V(-0.35, 0.70, 0.45); LB.hold(s, null); LB.hands(s, p, null); LB.water.popNear(p, 0.3); }); at(6.2, () => LB.hands(s, null, null, 0)); }
     } },
     { id: 'towel', label: 'climb out for a warm towel', from: 'tub', anchor: 'towel', dur: 8, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
       const s = S(); LB.pour(false, 'lion'); restAll();
@@ -189,11 +206,13 @@ LB.modules.scene = function (LB) {
       at(2.8, () => { LB.bodyHand('R', null); wipe.on = false; });
       at(0, () => { LB.place(EL, 'mirror', { walk: true }); LB.look(EL, LB.mirror.worldAt(0.5, 0.5, new T.Vector3())); LB.face(EL, 'smile', 0.8); });
       if (s) { at(0, () => LB.place(s, 'mirror'));
-        at(2.5, () => { const f = FOLK[s], h = f && f.holder ? f.holder.position : null; const p = h ? new T.Vector3(h.x - 0.4, 2.2, h.z) : V(0.2, 2.2, 0.5); LB.hands(s, null, p); LB.mirror.stroke(HEART, 0.03, 1.6); });
+        // she traces a heart in the air toward the glass (hand at 1.75 m, inside her reach; the spec's 2.2 m clamped) (the mirror faces +x); the fog clears along it without her touching it
+        at(2.5, () => { const f = FOLK[s], h = f && f.holder ? f.holder.position : null; const p = h ? new T.Vector3(h.x - 0.35, 1.75, h.z) : V(0.2, 1.75, 0.5); LB.hands(s, null, p); LB.mirror.stroke(HEART, 0.03, 1.6); });
+        at(4.4, () => LB.hands(s, null, null, 0));
         at(3.6, () => say(s, sLine('mirror'))); }
     } },
     { id: 'tea', label: 'settle on the settee for tea', from: 'mirror', anchor: 'settee', dur: 9.5, eAt: 'mirror', sAt: 'mirror', body: 'stand', run() {
-      const s = S(); col('settee').on = false;
+      const s = S(); col('settee').on = false; clearLooks(); LB.face(EL, 'smile', 0.5);
       walkPlayer(path('toSettee'), 3.4, 'settee', 1.00, () => { LB.bodyPose('settee'); });
       at(3.6, () => look(0.10, -0.45));
       at(0, () => LB.place(EL, 'pouf', { walk: path('elenweMirrorToPouf') }));
@@ -203,25 +222,39 @@ LB.modules.scene = function (LB) {
       at(7.0, () => { LB.pour(false, lip('teapot')); LB.propTilt('teapot', 0); LB.hold(EL, 'cup', 'R'); });
       at(8.0, () => { LB.hands(EL, null, V(0.30, 0.80, 0.25), 0.5); LB.bodyPose('setteeReach'); });
       at(8.6, () => { LB.youHold('cup', 'both'); LB.bodyPose('setteeCup'); LB.snd.file('tea/cup_clink_', { variants: 2, volume: 0.5 }); LB.hands(EL, null, null, 0); });
-      if (s) { at(0, () => LB.place(s, 'pouf', { walk: true })); at(6.0, () => LB.hands(s, null, null, 0)); at(8.8, () => say(s, sLine('tea'))); }
+      if (s) { at(0, () => LB.place(s, 'pouf', { walk: true }));
+        at(6.0, () => { LB.hands(s, null, null, 0); const t = prop('teapot'); LB.look(s, t && t.obj ? t.obj.getWorldPosition(new T.Vector3()).add(UPV.clone().multiplyScalar(0.12)) : new T.Vector3(4.40, 0.80, 6.10)); });
+        at(8.2, () => LB.look(s, 'player')); at(8.8, () => say(s, sLine('tea'))); at(9.4, () => LB.look(s, null)); }
     } },
   ];
 
   // the mirror wipe: a figure-eight around u 0.5, v 0.55 over 1.4 s (driven in update, scratch target)
   const wipe = { on: false, t: 0, target: new T.Vector3(), scrub: 0 };
+  // the basin beat's splash to the face (camera-local hand points, written in update)
+  const face = { on: false, t: 0, L: new T.Vector3(), R: new T.Vector3(), lo: new T.Vector3(0.05, -0.06, -0.18), ro: new T.Vector3(-0.05, -0.06, -0.18) };
   const HEART = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * PI * 2, x = 16 * Math.pow(Math.sin(a), 3), y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); HEART.push(0.84 + x * 0.0035, 0.28 + y * 0.0035 * 1.3); }
 
   // ------------------------------------------------------------ ensure(): place everyone for step i so any step can be jumped to; returns seconds to wait
+  // is a world point inside the current view? (scratch vector; ensure() lets an off-screen figure walk up to 5 m instead of snapping)
+  const NDC = new T.Vector3();
+  const onScreen = (x, y, z) => { NDC.set(x, y, z).project(E.camera); return NDC.z < 1 && Math.abs(NDC.x) < 1 && Math.abs(NDC.y) < 1; };
   function ensure(i) {
     const st = STEPS[i]; if (!st) return 0; let delay = 0;
     const a = A(st.from);
-    if (Math.hypot(P.x - a.x, P.z - a.z) > 0.5) { fade(1, 0.3, () => placePlayer(st.from)); delay = 0.35; } else { setSeat(st.from); P.eye = a.eye; }
+    if (Math.hypot(P.x - a.x, P.z - a.z) > 0.5) { fade(1, 0.3, () => { placePlayer(st.from); if (st.look) look(st.look[0], st.look[1], 0); }); delay = 0.35; }
+    else { setSeat(st.from); P.y = ground(a.x, a.z); P.eye = a.eye; }
     sc.lock = true; col('rail').on = true; col('settee').on = st.from !== 'settee';
+    // a jump lands with the right towels, no lean, and nobody staring at something from an earlier step
+    sc.lean = 0;
+    dress(st); clearLooks();
+    if (st.from === 'tub' && i > 0 && LB.water.foamLevel < 0.5) LB.water.foamLevel = 0.6;
     for (const [id, spot] of [[FOLK[EL] ? EL : null, st.eAt], [S(), st.sAt]]) {
       if (!id || !spot) continue; const e = FOLK[id]; if (e.spot === spot && !e.moving) continue;
       const tg = LB.spots && LB.spots[e.role] && LB.spots[e.role][spot]; if (!tg) continue;
       const h = e.holder ? e.holder.position : { x: tg.x, z: tg.z }, d = Math.hypot(h.x - tg.x, h.z - tg.z);
-      delay = Math.max(delay, d < 2.5 ? LB.place(id, spot, { walk: true }) : LB.place(id, spot, { snap: true }));
+      const walk = d < 2.5 || (d < 5 && !onScreen(h.x, 1.0, h.z));
+      LB.hands(id, null, null, 0);                                   // never walk or snap with an arm still reaching for the last step's target
+      delay = Math.max(delay, walk ? LB.place(id, spot, { walk: true }) : LB.place(id, spot, { snap: true }));
     }
     if (st.body) LB.bodyPose(st.body);
     return delay;
@@ -252,7 +285,10 @@ LB.modules.scene = function (LB) {
   }
   function sit() {
     if (sc.on || sc.busy) return;
+    // the figures are still loading: hold the wash (busy) until they settle, then sit for real
+    if (!figState) { sc.busy = true; ready().then(r => { figState = figState || r; sc.busy = false; sit(); }, () => { figState = { elenwe: false, second: null }; sc.busy = false; sit(); }); return; }
     setSeat('tub'); sc.step = -1; sc.pipe = false; sc.pipeActive = false; sc.lean = 0; sc.wob = 0; sc.held = {};
+    dress(null); LB.lather('all', false); clearLooks(); LB.youHold(null);
     if (figState && !figState.elenwe) { quietSoak(); return; }
     sc.on = true; sc.busy = true; sc.lock = true; sc.quiet = false;
     LB.visits++; try { localStorage.setItem('lb.visits', String(LB.visits)); } catch (e) {}
@@ -303,8 +339,9 @@ LB.modules.scene = function (LB) {
     const cupL = s0.pos.clone().add(new T.Vector3(0, 0, 0.05)), cupR = s0.pos.clone().add(new T.Vector3(0, 0, -0.05));
     at(1.8, () => { LB.bodyHand('L', cupL); LB.bodyHand('R', cupR); LB.water.ripple(s0.pos.x, s0.pos.z, 0.15, 0.3, 0.98); });
     if (s) { at(2.0, () => { LB.hands(s, s0.pos.clone().add(new T.Vector3(0, -0.02, 0.06)), null, 0.2); LB.water.ripple(s0.pos.x, s0.pos.z + 0.06, 0.1, 0.25, 0.98); }); at(3.4, () => say(s, sLine('basin'))); }
-    at(2.8, () => { fade(0.2, 0.3); LB.snd.splash(0.25); LB.mirror.fog(0.95); });
-    at(3.6, () => { s0.tap(false); LB.bodyHand('L', null); LB.bodyHand('R', null); if (s) LB.hands(s, null, null, 0); });
+    // the cupped water goes up to your face: both hands ride camera-local points (update), the view dips, a blink of the #fade
+    at(2.8, () => { face.on = true; face.t = 0; LB.bodyHand('L', face.L); LB.bodyHand('R', face.R); fade(0.2, 0.3); LB.snd.splash(0.25); LB.mirror.fog(0.95); });
+    at(3.6, () => { face.on = false; s0.tap(false); LB.bodyHand('L', null); LB.bodyHand('R', null); if (s) LB.hands(s, null, null, 0); });
     at(6.5, () => { sc.washedHands = true; sc.busy = false; sc.lock = false; if (s) LB.place(s, 'idle', { walk: true }); });
   }
   function pipe() {
@@ -371,9 +408,10 @@ LB.modules.scene = function (LB) {
   }
   ready().then(() => {
     const list = window.BathHelpers || []; window.BathHelpers = list;
-    for (const h of list.splice(0)) { if (h && h.attendant) addAttendant(h.attendant); else if (h && h.setup) addHelper(h); }
-    // later pushes still work
-    list.push = function () { for (const h of arguments) { if (h && h.attendant) addAttendant(h.attendant); else if (h && h.setup) addHelper(h); } return 0; };
+    const take = h => { if (!h || !LB.alive) return; if (h.attendant) addAttendant(h.attendant); if (h.setup) addHelper(h); };
+    for (const h of list.splice(0)) take(h);
+    // later pushes still work: they are taken at once (the array stays empty)
+    list.push = function () { for (const h of arguments) take(h); return 0; };
   });
 
   window.__bathhouse = { sc, FOLK, next, sit, standUp, basin, STEPS, slots: LB.slots, spots: LB.spots, addHelper, addAttendant, ensure, say, look,
@@ -391,6 +429,8 @@ LB.modules.scene = function (LB) {
         if (sc.lean > 0.001 || sc.wob > 0.001) { const c = E.camera; fwd.set(-Math.sin(sc.seat.yaw), 0, -Math.cos(sc.seat.yaw));
           c.position.addScaledVector(fwd, 0.10 * sc.lean); c.position.y -= 0.05 * sc.lean; c.position.x += Math.sin(t * 6.1) * 0.012 * sc.wob; }
       }
+      if (face.on) { face.t += dt; const c = E.camera; c.position.y -= 0.05 * Math.min(1, face.t / 0.3);
+        face.L.copy(face.lo).applyQuaternion(c.quaternion).add(c.position); face.R.copy(face.ro).applyQuaternion(c.quaternion).add(c.position); }
       if (wipe.on) { wipe.t += dt; const a = (wipe.t / 1.4) * PI * 2, u = 0.5 + Math.sin(a) * 0.16, v = 0.55 + Math.sin(2 * a) * 0.08;
         LB.mirror.worldAt(u, v, wipe.target); LB.mirror.wipe(u, v, 0.10); scrubT -= dt; if (scrubT <= 0) { scrubT = 0.3; LB.snd.scrub(0.05); } }
       if (helpers.length) for (const h of helpers) { const f = h.inst && h.inst.update; if (!f) continue; try { f.call(h.inst, dt, t); } catch (e) { if (!h.err.update) { h.err.update = 1; console.warn('[LB] helper ' + h.id + '.update failed', e); } } }
@@ -400,7 +440,7 @@ LB.modules.scene = function (LB) {
       if (fadeEl) fadeEl.style.opacity = '';
       const R = window.PipeRitual && window.PipeRitual.hosted; if (R && R.E === E && R.r) try { R.r.dispose(); } catch (e) {}
       if (window.BathHelpers) try { delete window.BathHelpers.push; } catch (e) {}
-      helpers.length = 0;
+      callHelpers('dispose'); helpers.length = 0; face.on = wipe.on = false; if (lookTw) lookTw.cancel();
     },
   };
 };
