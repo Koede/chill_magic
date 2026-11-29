@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "maren",
+  "name": "Maren Ashby",
+  "role": "Bath-keeper and linen-mistress",
+  "kind": "staff",
+  "where": "The Lantern Bath and the linen press behind the Baths",
+  "age": "forty-one",
+  "look": "A tall, straight-backed woman with a short crimson bob, a steady gaze and a faint laugh line at each corner of her mouth. In the bath she wears an opaque sage swimsuit, the same cut as Elenwë's.",
+  "personality": "Dry, warm and practical. Twenty years of lifting linen have made her strong and unhurried. She runs the bath by rules she never explains and always follows.",
+  "voice_quirks": [
+    "Says 'Hands first' before anything else",
+    "Gives orders as kindnesses",
+    "A low laugh she tries to hide"
+  ],
+  "lines": [
+    {"id": "maren_greeting_evening_01", "situation": "greeting_evening", "text": "Hands first. Then the water. Twenty years and I've never once been talked out of that rule."},
+    {"id": "maren_greeting_night_01", "situation": "greeting_night", "text": "Late for a bath. Good. The tub's quietest now, and so am I."},
+    {"id": "maren_weather_01", "situation": "weather", "text": "Rain on the bath roof sounds like the whole castle breathing out. I'd not trade it."},
+    {"id": "maren_farewell_01", "situation": "farewell", "text": "Off you go. Sleep well, and mind the second step."}
+  ]
+}
