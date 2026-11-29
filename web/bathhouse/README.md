@@ -6,7 +6,7 @@ A secret bath behind the Baths: a barrel-vaulted hall in stone and marble with a
 
 ## Limits
 
-Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby, the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her own clothes from her model; you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
+Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby (the same cut in deep blue, with a cloud of drifting bubbles around her), the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her own clothes from her model; you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
 
 ## Room plan
 
@@ -99,7 +99,7 @@ All returned functions are optional, and every call is wrapped in try/catch (log
 **A second attendant** (a full figure in the `second` role, at the player's right). `window.__bathhouse.addAttendant({ id, name, body, head, folk, at, ghost, height, lines, build })`, or a `BathHelpers` entry `{ attendant: { ... } }`:
 
 - `folk: '<name>'` loads `window.BEDFOLK['<name>-body'/'-head']` through `Folk.load`; or `body`/`head` are raw base64 GLB strings in the same VRoid format.
-- `suit: true` draws Elenwë's opaque swimsuit on the attendant (hiding her dress only once the suit has drawn), for an adult figure on the VRoid body (Maren does this).
+- `suit: true` draws Elenwë's opaque swimsuit on the attendant (`suitColor` is its colour, a hex number; `bubbles: n` adds a drifting cloud of about n bubbles, decoration only: the suit must cover her on its own) (hiding her dress only once the suit has drawn), for an adult figure on the VRoid body (Maren does this).
 - `ghost` is the opacity for a ghost (Wynn uses 0.62), `height` defaults to 1.72, `at` overrides the idle spot, `build(entry, LB)` runs once after load.
 - `lines` is `{ [stepId]: [strings] }`; without it the room looks in `window.BATH_SECOND_LINES[id]`. Keys: `basin, sit, warm, hair, arms, back, feet, rinse, towel, mirror, tea, early, chat, finish`. A missing key just leaves that slot silent.
 - Only one second attendant at a time: a later registration replaces the earlier one (removed and disposed). The pipe ritual picks up the new figure.
