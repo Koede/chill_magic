@@ -676,7 +676,14 @@ const OPEN = [
 const DEN = { x: 2.04, z: 2.27, r: 1.2, y: -.4, h: 2.17, sky: .5 }; DEN.d = Math.hypot(DEN.x, DEN.z); DEN.th = Math.atan2(DEN.z, DEN.x) / DEG;
 DEN.half = Math.asin(Math.sqrt(RAD * RAD - ((DEN.d * DEN.d + RAD * RAD - DEN.r * DEN.r) / (2 * DEN.d)) ** 2) / RAD) / DEG;      // half the angle of tower wall the den takes away
 DEN.phi = Math.acos((DEN.d - (DEN.d * DEN.d + RAD * RAD - DEN.r * DEN.r) / (2 * DEN.d)) / DEN.r) / DEG;                        // the same seam, seen from the den's own middle
-DEN.back = DEN.th + 180; DEN.rise = .4 / 3; DEN.step = .13; DEN.pn = { a0: 286, a1: 316, h: 2.0, lap: 0, last: null, open: 0, t: 0, gone: false };      // the den's own bearing back toward the tower
+DEN.L = {      // where everything in the bubble den goes: bearings in degrees round the den's middle (0 = the den's own x axis; DEN.th is the blue door), r = distance from the middle. Change it here.
+  door: DEN.th, panel: [286, 316],                                            // the blue door out to the balcony; the hidden panel back toward the tower
+  shelf: 95,                                                                   // the turning shelf with the music box (and the seashell on its far face)
+  cushions: [[70, 0x8a4b5c], [145, 0x4f6f9a], [335, 0xb5653a]], cushionR: .92,   // floor cushions round the curve (the first one moved off the shelf's foot)
+  pillows: [140, 340], pillowR: 1.02,                                          // bolsters leaning on the wall
+  lantern: 120, lanternR: 1.0,                                                 // the little brass lantern on the floor
+  picture: 122, window: 165, boots: [12, -4] };                                // wall frames and the boots by the steps
+DEN.back = DEN.th + 180; DEN.rise = .4 / 3; DEN.step = .13; DEN.pn = { a0: DEN.L.panel[0], a1: DEN.L.panel[1], h: 2.0, lap: 0, last: null, open: 0, t: 0, gone: false };      // the den's own bearing back toward the tower
 OPEN.push({ id: 'den', th: DEN.th, hw: RAD * Math.sin(DEN.half * DEG), y0: 0, ys: DEN.h, yt: DEN.h, back: RAD, den: true });
 const FLAT = { th: -40, half: .7 }; FLAT.ph = Math.atan(FLAT.half / RAD) / DEG;      // the flat stretch: a straight wall touching the circle, from the floor up to the gallery
 const DOOR = { th: 45, hw: .42, top: 2.12 };      // the blue door, with its frame
@@ -901,10 +908,10 @@ const denAt = (a, r) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];      // 
   for (let k = 0; k < 2; k++) band(DEN.r - (k + 1) * DEN.step, DEN.r - k * DEN.step, DEN.y, -(k + 1) * DEN.rise, M.oak);
   band(DEN.r - .002, DEN.r + .06, DEN.y, -.002, M.oak);                       // the nosing under the edge of the tower floor
   // no table: the den floor stays open from the steps to the blue door. Floor cushions round the curve of the wall instead
-  for (const [a, cl] of [[95, 0x8a4b5c], [145, 0x4f6f9a], [335, 0xb5653a]]) { const [x, z] = denAt(a, .92); const c = put(new T.SphereGeometry(.24, 18, 12), std({ color: cl, roughness: 1 }), x, DEN.y + .07, z, DG); c.scale.y = .32; (DEN.cush = DEN.cush || []).push(c); }
-  for (const a of [140, 340]) { const [x, z] = denAt(a, 1.02); const c = put(new T.BoxGeometry(.42, .34, .12), std({ color: 0xc9a46a, roughness: 1 }), x, DEN.y + .2, z, DG); c.rotation.y = -a * DEG + Math.PI / 2; c.rotation.z = .08; }
+  for (const [a, cl] of DEN.L.cushions) { const [x, z] = denAt(a, DEN.L.cushionR); const c = put(new T.SphereGeometry(.24, 18, 12), std({ color: cl, roughness: 1 }), x, DEN.y + .07, z, DG); c.scale.y = .32; (DEN.cush = DEN.cush || []).push(c); }
+  for (const a of DEN.L.pillows) { const [x, z] = denAt(a, DEN.L.pillowR); const c = put(new T.BoxGeometry(.42, .34, .12), std({ color: 0xc9a46a, roughness: 1 }), x, DEN.y + .2, z, DG); c.rotation.y = -a * DEG + Math.PI / 2; c.rotation.z = .08; }
   // a little brass lantern on the floor against the wall, and its light
-  { const [x, z] = denAt(120, 1.0); put(new T.CylinderGeometry(.07, .08, .03, 16), M.brass, x, DEN.y + .015, z, DGn); put(new T.CylinderGeometry(.06, .06, .16, 16, 1, true), std({ color: 0xf3d9a4, emissive: 0xffb860, emissiveIntensity: .8, side: T.DoubleSide }), x, DEN.y + .11, z, DGn); put(new T.ConeGeometry(.08, .07, 16), M.brass, x, DEN.y + .225, z, DGn);
+  { const [x, z] = denAt(DEN.L.lantern, DEN.L.lanternR); put(new T.CylinderGeometry(.07, .08, .03, 16), M.brass, x, DEN.y + .015, z, DGn); put(new T.CylinderGeometry(.06, .06, .16, 16, 1, true), std({ color: 0xf3d9a4, emissive: 0xffb860, emissiveIntensity: .8, side: T.DoubleSide }), x, DEN.y + .11, z, DGn); put(new T.ConeGeometry(.08, .07, 16), M.brass, x, DEN.y + .225, z, DGn);
     DEN.lamp = new T.PointLight(0xffb868, 2.2, 5, 2); DEN.lamp.position.set(x * .85, DEN.y + .3, z * .85); denG.add(DEN.lamp); } }
 DEN.floorY = (wx, wz) => { const px = CZ - wz, pz = wx - CX, dd = Math.hypot(px - DEN.x, pz - DEN.z);      // how high the floor is under a point of the world
   if (dd > DEN.r) return 0; const b = ((Math.atan2(pz - DEN.z, px - DEN.x) / DEG - DEN.back) % 360 + 540) % 360 - 180;
@@ -1770,17 +1777,10 @@ part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lan
 // walkable exits to the rest of the castle: the trapdoor to the tower, the rolled ladder to the attic (the pages are in web/)
 const G = { up: false };      // up: you are on the gallery, reached by the ladder
 const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { if (window.Wrenhaven && Wrenhaven.go(url)) return; location.href = url; }, 750); };
-// a seashell on the bubble den's floor: click it and it opens onto the Lantern Bath (the hidden panel in the wall still works too)
-const SHELL = { open: 0, want: 0, a: 232, r: .95 };
-{ const [sx, sz] = denAt(SHELL.a, SHELL.r), pearl = std({ color: 0xf6e6dc, roughness: .35, emissive: 0xffb8c8, emissiveIntensity: .12 }), g = new T.Group(); g.position.set(sx, DEN.y + .035, sz); g.rotation.y = -SHELL.a * DEG + Math.PI / 2; denG.add(g);
-  const half = () => { const m = new T.Mesh(new T.SphereGeometry(.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), pearl); m.scale.set(1, .55, .8); m.castShadow = true;
-    for (let i = -4; i <= 4; i++) { const rib = new T.Mesh(new T.TorusGeometry(.15, .006, 6, 24, Math.PI), pearl); rib.rotation.set(Math.PI / 2, 0, 0); rib.rotation.z = i * .17; rib.scale.set(1, 1, 1); m.add(rib); } return m; };
-  const base = half(); base.rotation.x = Math.PI; base.position.y = .0; g.add(base);                                  // the lower half, a bowl
-  const hinge = new T.Group(); hinge.position.set(0, .01, -.1); g.add(hinge); const lid = half(); lid.position.set(0, 0, .1); hinge.add(lid);      // the lid turns on a hinge at the back
-  const glow = new T.PointLight(0xffc0d0, .5, 1.6, 2); glow.position.set(0, .15, 0); g.add(glow); SHELL.g = g; SHELL.hinge = hinge; SHELL.glow = glow; SHELL.mat = pearl; }
-SHELL.wp = new T.Vector3();
-things.push({ get pos() { return SHELL.g.getWorldPosition(SHELL.wp); }, range: 1.8, pri: .1, walkOnly: true, wide: true,
-  label: () => S.busy || G.up || CO.busy ? null : 'open the seashell',
+// the seashell sits on the turning shelf's far face beside the music box (built with the shelf, below): turn the shelf round, click the shell, and it opens onto the Lantern Bath
+const SHELL = { open: 0, want: 0, g: null, wp: new T.Vector3() };
+things.push({ get pos() { return SHELL.g ? SHELL.g.getWorldPosition(SHELL.wp) : SHELL.wp; }, range: 1.5, walkOnly: true,
+  label: () => S.busy || G.up || CO.busy || !SHELL.g || PART.box.t < .95 ? null : 'open the seashell',
   act: () => { if (S.busy) return; SHELL.want = 1; sfx.creak(); setTimeout(() => { exitTo('../bathhouse/index.html?from=bedroom')(); }, 900); setTimeout(() => { SHELL.want = 0; }, 2600); } });
 // inside the game shell this room stays loaded while you are away; coming back just lifts the fade
 window.addEventListener('wrenhaven:resume', () => { S.busy = false; $('fade').classList.remove('on');
@@ -3103,7 +3103,7 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
   things.push({ get pos() { return COZY.sit ? sitFwd : sitAt; }, range: 1.7, walkOnly: true, get wide() { return COZY.sit; }, label: () => COZY.sit ? 'get up' : PART.seat.t > .95 && !CO.busy && !SITG.cur ? 'sit on the bench' : null, act: () => COZY.sit ? COZY.up() : COZY.down() });
 
   // --- the turning shelf, on the wall by the stove: a little bookcase whose middle goes round to show a music box
-  const CAB = { th: 95 }, cab = denWallFrame(CAB.th); cab.scale.x = .84; const cabW = (x, y, z) => denPolar(CAB.th)(x * .84, y, z),      // on the bubble den's wall now (layout 11)
+  const CAB = { th: DEN.L.shelf }, cab = denWallFrame(CAB.th); cab.scale.x = .84; const cabW = (x, y, z) => denPolar(CAB.th)(x * .84, y, z),      // on the bubble den's wall now (layout 11)
     drum = new T.Group(); drum.position.set(0, 0, 1.8); cab.add(drum);
   { const o = { parent: cab }, n = { parent: cab, noCast: true }, d = { parent: drum, noCast: true }, BK = [0x8c3b3b, 0x3f5f8a, 0xc79a3e, 0x4f7a4f, 0x7a4a7a, 0xb5653a, 0x2f4a5a, 0xd8c39a], book = () => std({ color: BK[(rnd() * BK.length) | 0], roughness: .8 });
     box(-.33, .33, 1.5, 1.525, 1.69, 1.88, M.oak, o); box(-.33, .33, .955, .98, 1.69, 1.88, M.oak, o);
@@ -3126,6 +3126,13 @@ for (const k of ['seat', 'box', 'tray']) Object.defineProperty(PART, k, { value:
     CAB.crank = new T.Group(); CAB.crank.position.set(.092, 1.025, .047); drum.add(CAB.crank); box(0, .004, 0, .022, -.003, .003, M.brass, { parent: CAB.crank, noCast: true }); put(new T.SphereGeometry(.005, 6, 5), M.brass, .008, .022, 0, { parent: CAB.crank, noCast: true });
     const card = box(-.105, -.035, 1.31, 1.36, .03, .032, M.paper, d); card.rotation.x = -.22; const key = put(new T.TorusGeometry(.008, .002, 5, 10), M.brass, .06, 1.318, .04, d); key.rotation.x = Math.PI / 2; box(.066, .095, 1.316, 1.32, .039, .041, M.brass, d);
     CAB.glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xffc890, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); CAB.glow.material.toneMapped = false; CAB.glow.position.set(0, 1.07, .05); CAB.glow.scale.setScalar(.2); drum.add(CAB.glow); }
+  // the seashell, on the far face's upper shelf above the music box (small: a palm's width); its lid is hinged at the back and lifts when you ask
+  { const pearl = std({ color: 0xf6e6dc, roughness: .35, emissive: 0xffb8c8, emissiveIntensity: .12 }), g = new T.Group(); g.position.set(.012, 1.31 + .025, .04); g.scale.setScalar(.3); drum.add(g);
+    const half = () => { const m = new T.Mesh(new T.SphereGeometry(.15, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), pearl); m.scale.set(1, .55, .8);
+      for (let i = -4; i <= 4; i++) { const rib = new T.Mesh(new T.TorusGeometry(.15, .006, 6, 24, Math.PI), pearl); rib.rotation.set(Math.PI / 2, 0, i * .17); m.add(rib); } return m; };
+    const base = half(); base.rotation.x = Math.PI; g.add(base);
+    const hinge = new T.Group(); hinge.position.set(0, .01, -.1); g.add(hinge); const lid = half(); lid.position.set(0, 0, .1); hinge.add(lid);
+    const glow = new T.PointLight(0xffc0d0, .4, .7, 2); glow.position.set(0, .2, 0); g.add(glow); SHELL.g = g; SHELL.hinge = hinge; SHELL.glow = glow; SHELL.mat = pearl; }
   part('box', cabW(-.19, 1.24, 1.68), 1.45, 'turn the shelf round', 'turn the shelf back', 'door');
   // with no tune of the room's own to hand, the box plays a few notes of its own
   const chime = () => { const c = A.ctx || (AMB && AMB.started && AMB.ctx); if (!c || !S.sound) return 6; [76, 79, 84, 83, 79, 76, 77, 81, 84].forEach((nn, i) => { const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + i * .45; o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (nn - 69) / 12);
@@ -3311,7 +3318,7 @@ const LIVED = { frame: null, solids: () => {} };
     const m = std({ map, roughness: .92 }), p = put(new T.PlaneGeometry(w, h), m, 0, 0, fw ? -.012 : -.002, qq); p.rotation.y = Math.PI; PIC.mats.push(m); return k; };
   PIC.mats = [];
   hang(F(219), 0, 1.42, .5, .336, PIC.tower, { fw: .03, z: 3.648 });                 // over the booth in the tavern nook
-  hang(DF(122), 0, 1.07, .19, .267, PIC.fern, { mat: M.oak });      // in the bubble den
+  hang(DF(DEN.L.picture), 0, 1.07, .19, .267, PIC.fern, { mat: M.oak });      // in the bubble den
   hang(F(159.6), 0, 1.34, .19, .255, PIC.stars, { fw: .02, mat: M.oak, tilt: -.02 });   // in the pier between the Sea Bay and the inglenook
   hang(F(0), .23, .93, .08, .1, PIC.wren, { fw: .012, z: 2.73, mat: M.brass });
   { const g = F(90), p = put(new T.PlaneGeometry(.2, .144), std({ map: PIC.us, roughness: .95 }), -.52, 1.45, 3.846, q(g)); p.rotation.set(0, Math.PI, .05);      // taped to the back wall of the closet
@@ -3326,7 +3333,7 @@ const LIVED = { frame: null, solids: () => {} };
 
   // --- the clock: its hands show the hour where you are
   const CLOCK = {};
-  { const g = DF(165, live), k = new T.Group(); k.position.set(0, 1.455, wz(.12) - .002); g.add(k); const o = q(k);
+  { const g = DF(DEN.L.window, live), k = new T.Group(); k.position.set(0, 1.455, wz(.12) - .002); g.add(k); const o = q(k);
     const face = canvasTex(256, 256, (g, w) => { const c = w / 2; g.fillStyle = '#efe5c9'; g.fillRect(0, 0, w, w); const v = g.createRadialGradient(c, c, 30, c, c, c); v.addColorStop(0, 'rgba(120,80,30,0)'); v.addColorStop(1, 'rgba(120,80,30,.3)'); g.fillStyle = v; g.fillRect(0, 0, w, w);
       g.strokeStyle = '#2a2018'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, 112, 0, 7); g.stroke(); g.beginPath(); g.arc(c, c, 98, 0, 7); g.stroke();
       for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30; g.lineWidth = i % 5 ? 1 : 3; g.beginPath(); g.moveTo(c + Math.sin(a) * 99, c - Math.cos(a) * 99); g.lineTo(c + Math.sin(a) * 111, c - Math.cos(a) * 111); g.stroke(); }
@@ -3365,14 +3372,14 @@ const LIVED = { frame: null, solids: () => {} };
     const sc = like(M.wool, { color: 0xb5653a }); if (K) KM(KIT2.scarf(), g, -.01, 1.535, z - .085, Math.PI); else { hangCloth(g, drape(.06, .62, 1, { depth: .008 }), sc, -.03, 1.535, z - .088, .62); hangCloth(g, drape(.06, .48, 1, { depth: .008 }), sc, .012, 1.535, z - .094, .48); ball(g, .03, -.01, 1.535, z - .08, sc, [1.2, .6, .8]); }
     const navy = tint(0x232c3e, { roughness: .9 }); if (!K) { const h = put(new T.TorusGeometry(.022, .006, 8, 14, Math.PI), M.cedarBench, -.09, 1.53, z - .06, o); h.rotation.y = Math.PI / 2; }
     if (K) KM(KIT2.umbrella({ color: 0x232c3e }), g, -.09, .58, z - .11, 0); else { cyl(g, .005, .005, .3, -.09, 1.23, z - .082, M.cedarBench, { seg: 8 }); cyl(g, .014, .03, .5, -.09, .75, z - .082, navy, { seg: 10 }); cyl(g, .004, .008, .05, -.09, .7, z - .082, M.brass, { seg: 8 }); } }
-  if (K) { const g = DF(12); KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, -.055, 0, 2.13, Math.PI + .08); const b2 = KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, .055, 0, 2.14, Math.PI - .12); b2.rotation.set(0, Math.PI - .12, .16);
-    const g2 = DF(-4); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, -.05, 0, 2.12, Math.PI + .2); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, .055, 0, 2.13, Math.PI - .05); }
+  if (K) { const g = DF(DEN.L.boots[0]); KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, -.055, 0, 2.13, Math.PI + .08); const b2 = KM(KIT2.boot({ h: .42, lace: false, strap: true, knee: true, color: 0x4a3024 }), g, .055, 0, 2.14, Math.PI - .12); b2.rotation.set(0, Math.PI - .12, .16);
+    const g2 = DF(DEN.L.boots[1]); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, -.05, 0, 2.12, Math.PI + .2); KM(KIT2.boot({ h: .17, color: 0x7a3a30 }), g2, .055, 0, 2.13, Math.PI - .05); }
   else {
   const boot = (g, x, z, H, mat, turn, lean) => { const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = turn; g.add(b); const o = q(b, true);
     box(-.046, .046, 0, .014, -.2, .05, tint(0x1c140e), o); ball(b, .05, 0, .05, -.13, mat, [.92, .78, 1.5], true); const s = put(new T.CylinderGeometry(.052, .046, H, 14), mat, 0, H / 2 + .012, 0, o); s.rotation.x = lean; s.position.z += lean * H * .4;
     const c = put(new T.TorusGeometry(.05, .008, 6, 14), mat, 0, H + .012, lean * H * .8, q(b)); c.rotation.x = Math.PI / 2 + lean; return b; };
-  { const g = DF(12); boot(g, -.055, 2.13, .44, leatherDark, .08, 0); boot(g, .055, 2.14, .44, leatherDark, -.12, .16); for (const x of [-.055, .055]) for (const y of [.33, .4]) box(x - .054, x + .054, y, y + .012, 2.065, 2.08, leatherDark, q(g)); }
-  { const g = DF(-4); boot(g, -.05, 2.12, .17, leatherRed, .2, 0); boot(g, .055, 2.13, .17, leatherRed, -.05, 0); }
+  { const g = DF(DEN.L.boots[0]); boot(g, -.055, 2.13, .44, leatherDark, .08, 0); boot(g, .055, 2.14, .44, leatherDark, -.12, .16); for (const x of [-.055, .055]) for (const y of [.33, .4]) box(x - .054, x + .054, y, y + .012, 2.065, 2.08, leatherDark, q(g)); }
+  { const g = DF(DEN.L.boots[1]); boot(g, -.05, 2.12, .17, leatherRed, .2, 0); boot(g, .055, 2.13, .17, leatherRed, -.05, 0); }
   }
 
   // --- the stove alcove: two shelves of tea across the back, herbs drying on a string, pans on the side wall, fire irons, slippers warming
