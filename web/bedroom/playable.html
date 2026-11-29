@@ -3930,6 +3930,21 @@ if (TOWEL) { const WS = { s: 0, damp: 0, wob: 0 }, dry = new T.Color(0xe9e1cf), 
     TOWEL.material.color.copy(dry).lerp(wet, WS.damp * .6); TOWEL.rotation.z = rot0 + Math.sin(S.t * 14) * .09 * WS.wob * WS.wob; });
   LIFE.towel = WS; }
 
+// --- hints for the room's secrets. Only vague nudges, only now and then, only after a long quiet spell with nothing found, and one at a time, spoken by Elenwe or Juniper. Never a marker, never an answer.
+// Off in the ambience-only mode and with ?nohints. Nothing here says what a secret is or where exactly it is.
+{ const H = { t: 0, next: 240, seen: {}, on: !/[?&]nohints/.test(location.search) };
+  const SECRETS = [
+    { id: 'gallery', found: () => NK.on || NK.in, said: { elenwe: ["The books up on the gallery lean as they please. One of them seems to lean on purpose.", "Some shelves are only shelves. Up on the gallery, I am less certain."], juniper: ["The gallery feels like it's holding its breath. Does it feel like that to you?", "Have you been all the way up the ladder yet? I'd look at the books. Just look."] } },
+    { id: 'den', found: () => DEN.pn.open > 0 || DEN.pn.gone, said: { elenwe: ["The curved wall by the stove sounds different from the others. Walls like to be asked politely.", "Rooms keep a little more of themselves than they show."], juniper: ["Knock on the round wall sometime! Walls like attention. I knocked once and it knocked back. ...I think it was the pipes.", "There is a place by the stove where the wall is shyer than the rest."] } },
+    { id: 'bench', found: () => PART.seat.on, said: { elenwe: ["There is a stretch of panelling near the desk that looks far too pleased with itself.", "I have long suspected that panelling of having something to say."], juniper: ["The wall between the desk and the cushion cupboard looks like it has a drawer's worth of secrets.", "Press on things! Gently! Between the desk and the cushions, maybe."] } },
+    { id: 'box', found: () => PART.box.on, said: { elenwe: ["The little shelf by the stove hums sometimes when nobody is near it.", "Tunes tend to wait where they were last put away."], juniper: ["Sometimes I hear a tune in here and nobody is playing anything. It's a very shy tune.", "The turning shelf by the stove has a middle that likes to go round."] } }];
+  const once = {}; const nudge = () => { const open = SECRETS.filter(x => !x.found()); if (!open.length) return false;
+    const x = open.sort((a, b) => (H.seen[a.id] || 0) - (H.seen[b.id] || 0))[0], g = FOLK.filter(g => g.free !== false && g.state !== 'lie')[Math.floor(Math.random() * 2)] || FOLK[0]; if (!g) return false;
+    const L = x.said[g.name] || x.said.elenwe, n = H.seen[x.id] || 0; H.seen[x.id] = n + 1; g.attend = 6; line(g, L[n % L.length], { soft: true }); return true; };
+  LIFE.tick.push(dt => { if (!H.on || !S.started || S.mode !== 'walk' || CO.quiet || CO.busy || CO.talk || CO.menu || S.reading || S.busy || COZY.sit) return;
+    H.t += dt; if (H.t > H.next) { H.t = 0; H.next = rr(300, 420); nudge(); } });
+  H.nudge = nudge; H.SECRETS = SECRETS; LIFE.hints = H; }
+
 // test hooks for screenshots
 window.__room = { LIFE, things, PERF, LENS, PROBE, ENVU, setLook, get AMB() { return AMB; }, S, EL, FOLK, PART, bedMounds, QG, quiltY, youY, cam: camera, pos, set(x, y, z, yw, pt) { pos.set(x, y, z); yaw = yw; pitch = pt; }, plan(px, y, pz, yw, pt) { pos.copy(W3(px, y, pz)); yaw = yw; pitch = pt; }, begin, settle, setScene, setRain, setGold, setTod, renderer, candles, interact, things, W3,
   COZY, CO, MEM, SAY, moment, talkTo, teaFortune, readAloud, stargaze, spinBottle, BOT, kissScene, hugScene, patScene, danceScene, greet, bedMenu, bedKiss, tuckIn, goTo, come, goHome, line, choose, who, yawOf: () => yaw,
