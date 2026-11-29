@@ -345,9 +345,9 @@ LB.modules.shell = function (LB) {
   put(lathe([[0, 0], [0.010, 0.008], [0.017, 0.028], [0.016, 0.05], [0.009, 0.068], [0, 0.074]], 14).scale(1, 1, 0.55), brass, 1.50, 0.80 - 0.035, -0.02, 0, 0, 0, KEEP);
   put(lathe([[0, 0], [0.004, 0], [0.02, -0.03], [0, -0.024]], 12).scale(1, 1, 0.3), brass, 1.50, 0.80 - 0.033, -0.02, 0, 0, 0, KEEP);
   put(new T.SphereGeometry(0.003, 6, 4), dark, 1.507, 0.80 + 0.018, -0.011, 0, 0, 0, KEEP);
-  const hatchIx = LB.use1(hatch, 'duck back through to the Baths', () => {
+  const hatchIx = LB.use1(hatch, 'duck back out to the circle room', () => {
     E.sfx('../../web/assets/bulk-sounds/door/door-stone', { volume: 0.5 });
-    const url = '../baths/index.html?from=bathhouse';
+    const url = '../bedroom/index.html?from=bathhouse';
     if (window.Wrenhaven && window.Wrenhaven.go(url)) return;   // inside the game shell
     E.go(url, 'The panel sticks. Try again in a moment.'); }, { range: 2.4 });
   LB.hatch = { obj: hatch, ix: hatchIx };
