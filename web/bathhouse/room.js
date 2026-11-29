@@ -166,6 +166,7 @@ function boot(E) {
     if (E.onMood) E.onMood = null; E.ground = () => 0; E.slow = null; E.windowDist = null;
     try { delete window.__bathhouse; } catch (e) { window.__bathhouse = undefined; }
   };
+  window.addEventListener('pagehide', () => LB.dispose(), { once: true });   // the game shell unloads the bath by blanking its frame
 
   const errd = {};
   return {
