@@ -130,7 +130,9 @@ LB.modules.scene = function (LB) {
   const offer = (from, to, label, fn) => { const h = { label, fn }; at(from, () => { play = h; }); at(to, () => { if (play === h) play = null; }); };
   const usePlay = () => { const p = play; play = null; if (!p) return; sc.played[STEPS[sc.step] ? STEPS[sc.step].id : '?'] = true; try { p.fn(); } catch (e) { console.warn('[LB] play failed', e); } };
   // the second attendant answers a playful moment a beat after Elenwë (silent if her table has no such key)
-  const sAnswer = (key, dt) => { const s = S(); if (s) at(dt === undefined ? 2.4 : dt, () => { say(s, sLine(key)); LB.face(s, 'smile', 1); }); };
+  // delayed parts of a playful moment run only while its own step is still the current one (a late press must not leak into the next step)
+  const atS = (t, fn) => { const k = sc.step; return at(t, () => { if (sc.on && sc.step === k) fn(); }); };
+  const sAnswer = (key, dt) => { const s = S(); if (s) atS(dt === undefined ? 2.4 : dt, () => { say(s, sLine(key)); LB.face(s, 'smile', 1); }); };
   const fond = (id, v) => { if (!id || !FOLK[id]) return; LB.face(id, 'smile', 1); LB.face(id, 'blush', v === undefined ? 0.45 : v); LB.look(id, 'player'); at(3.0, () => { LB.face(id, 'blush', id === EL ? 0.25 : 0); LB.look(id, null); }); };
   const surprise = id => { if (!id || !FOLK[id]) return; LB.face(id, 'surprise', 1); at(0.5, () => LB.face(id, 'surprise', 0)); };
   // a point in front of the camera (scratch), for bubbles you blow
@@ -167,7 +169,7 @@ LB.modules.scene = function (LB) {
       at(8.4, () => { LB.hands(EL, null, null, 0); sc.wob = 0; });
       offer(2.0, 5.4, 'blow the foam off your nose', () => {
         const p = ahead(0.25, SCR); blowAt(p, 14, SCR2.set(0.55, 0.35, 0.1).applyQuaternion(E.camera.quaternion).normalize()); LB.snd.pop(1.2, 0.6); LB.lather('suds:elenwe', true, 1);
-        surprise(EL); at(0.4, () => { say(EL, eLine('playHair')); fond(EL, 0.35); }); sAnswer('playHair'); });
+        surprise(EL); atS(0.4, () => { say(EL, eLine('playHair')); fond(EL, 0.35); }); sAnswer('playHair'); });
       if (s) { at(1.0, () => LB.hands(s, V(-0.14, 0.50, -0.02), null, 0.3, 0.8, { tilt: 0.35, palmL: DOWNV }));
         at(3.6, () => say(s, sLine('hair'))); at(3.8, () => LB.hands(s, V(-0.30, 0.62, 0.30), null, 0.1));
         at(4.2, () => { const p = handWorld(s, 'L', V(-0.30, 0.62, 0.30, SCR2), SCR); blowAt(p, 12); LB.snd.giggle(s); }); }
@@ -181,10 +183,10 @@ LB.modules.scene = function (LB) {
       // finger by finger: the sponge walks along the back of your hand in small dabs, then she counts
       if (!s) for (let k = 0; k < 4; k++) at(5.2 + k * 0.45, () => LB.hands(EL, null, V(0.44 + k * 0.012, 0.11, 0.40 + k * 0.02), 0.5, 0.25, { palmR: DOWNV, gaze: 'hands' }));
       at(s ? 6.6 : 5.4, () => say(EL, eLine('armsFingers')));
-      offer(1.6, 7.6, 'give her hand a little squeeze', () => {
+      offer(1.6, 6.2, 'give her hand a little squeeze', () => {
         LB.bodyPose('tubArmL', 0.2); LB.snd.splash(0.1); LB.water.ripple(V(0.47, 0, 0.40, SCR).x, SCR.z, 0.12, 0.2);
         LB.hands(EL, null, V(0.47, 0.12, 0.42), 0.5, 0, { palmR: DOWNV, curlR: 0.7, gaze: 'player' });
-        at(0.3, () => { say(EL, eLine('playArms')); fond(EL, 0.6); }); at(1.6, () => LB.hands(EL, null, V(0.44, 0.10, 0.24), 0.5, 1, { palmR: DOWNV })); sAnswer('playArms'); });
+        atS(0.3, () => { say(EL, eLine('playArms')); fond(EL, 0.6); }); atS(1.6, () => LB.hands(EL, null, V(0.44, 0.10, 0.24), 0.5, 1, { palmR: DOWNV })); sAnswer('playArms'); });
       if (s) { at(3.4, () => { LB.place(s, 'rimArms', { dur: 0.8 }); LB.hold(s, 'sponge2', 'L'); LB.bodyPose('tubArms'); }); at(3.5, () => look(-0.45, -0.85));
         at(3.8, () => say(s, sLine('arms'))); at(4.4, () => { LB.hands(s, V(-0.50, 0.10, 0.26), null, 0.6, 1, { tilt: 0.30, palmL: DOWNV }); LB.lather('armR', true); }); }
     } },
@@ -197,7 +199,7 @@ LB.modules.scene = function (LB) {
       at(2.2, () => { LB.hold(EL, null); say(EL, eLine('backWrite')); LB.face(EL, 'smile', 1); });
       const HEARTPTS = [[0.14, 0.14], [0.10, 0.18], [0.14, 0.12], [0.18, 0.18], [0.14, 0.14]];
       HEARTPTS.forEach((h, k) => at(2.6 + k * 0.35, () => LB.hands(EL, null, V(h[0] + 0.04, h[1], -0.10), 0.5, 0, { tilt: 0.35, curlR: 0.8 })));
-      offer(3.4, 6.4, 'guess what she drew', () => { at(0.2, () => { say(EL, eLine('playBack')); fond(EL, 0.5); }); sAnswer('playBack'); });
+      offer(3.4, 6.2, 'guess what she drew', () => { atS(0.2, () => { say(EL, eLine('playBack')); fond(EL, 0.5); }); sAnswer('playBack'); });
       at(6.6, () => { if (!sc.played.back) say(EL, eLine('backNoGuess')); });
       at(7.4, () => { for (let k = 0; k < 2; k++) at(k * 0.3, () => { LB.hands(EL, null, V(0.20, 0.17, -0.08), 0.5, 0, { tilt: 0.35, flatR: true }); at(0.15, () => LB.hands(EL, null, V(0.20, 0.10, -0.08), 0.5, 0, { tilt: 0.35, flatR: true })); LB.snd.splash(0.08); }); });
       at(8.0, () => { if (!sc.played.back) return; say(EL, eLine('backPat')); });
@@ -215,8 +217,8 @@ LB.modules.scene = function (LB) {
       at(3.6, () => say(EL, eLine('feetKick'))); at(3.8, () => LB.bodyPose('tubFeet'));
       // she flicks a little water back at you with her free hand: fair is fair
       at(6.4, () => { const p = V(0.12, 0, 0.42, SCR); LB.splash(p.x, p.z, 0.7); blowAt(V(0.10, 0.30, 0.40), 5); LB.snd.splash(0.2); LB.snd.giggle(EL); say(EL, eLine('feetBack')); fond(EL, 0.3); });
-      offer(1.6, 3.2, 'wiggle your toes at her', () => { LB.bodyPose('tubKick', 0.2); at(0.25, () => LB.bodyPose('tubFeet', 0.2)); LB.snd.splash(0.12); blowAt(V(0, 0.10, 0.86), 4);
-        at(0.2, () => { say(EL, eLine('playFeet')); LB.face(EL, 'smile', 1); }); sAnswer('playFeet', 1.6); });
+      offer(1.6, 3.2, 'wiggle your toes at her', () => { LB.bodyPose('tubKick', 0.2); atS(0.25, () => LB.bodyPose('tubFeet', 0.2)); LB.snd.splash(0.12); blowAt(V(0, 0.10, 0.86), 4);
+        atS(0.2, () => { say(EL, eLine('playFeet')); LB.face(EL, 'smile', 1); }); sAnswer('playFeet', 1.6); });
       if (!s) at(4.2, () => LB.hands(EL, null, V(-0.13, 0.04, 0.80), 0.3, 1));
       // she puts the wand back and takes the jug at the caddy first, then glides down (an arm never trails back to the caddy mid-glide)
       if (s) { at(0.2, () => { LB.hands(s, null, null, 0); const p = prop('jug'), d = p && p.holder === s ? 0 : (LB.hold(s, null), LB.hold(s, 'jug', 'L')); at(d, () => LB.place(s, 'feet', { walk: true })); });
@@ -234,10 +236,10 @@ LB.modules.scene = function (LB) {
       at(4.0, () => { LB.pour(false, lip('ewer')); LB.propTilt('ewer', 0); });
       at(5.6, () => LB.hold(EL, null));
       // a very small splash war: you flick water at her, she gasps, laughs and flicks some back
-      offer(4.6, 7.2, 'splash her, gently', () => { const e = V(0.62, 0, 0.12, SCR); LB.splash(e.x, e.z, 0.8); LB.snd.splash(0.25); surprise(EL);
-        at(0.3, () => say(EL, eLine('playRinse')));
-        at(1.1, () => { LB.hands(EL, null, V(0.32, 0.02, 0.30), 0.4, 0, { palmR: UPV }); const p = V(0.10, 0, 0.36, SCR2); LB.splash(p.x, p.z, 1.0); blowAt(V(0.10, 0.25, 0.36), 8); LB.snd.splash(0.3); fade(0.12, 0.2); LB.snd.giggle(EL); fond(EL, 0.35); });
-        at(1.8, () => LB.hands(EL, null, null, 0)); sAnswer('playRinse', 2.6); });
+      offer(4.6, 6.0, 'splash her, gently', () => { const e = V(0.62, 0, 0.12, SCR); LB.splash(e.x, e.z, 0.8); LB.snd.splash(0.25); surprise(EL);
+        atS(0.3, () => say(EL, eLine('playRinse')));
+        atS(1.1, () => { LB.hands(EL, null, V(0.32, 0.02, 0.30), 0.4, 0, { palmR: UPV }); const p = V(0.10, 0, 0.36, SCR2); LB.splash(p.x, p.z, 1.0); blowAt(V(0.10, 0.25, 0.36), 8); LB.snd.splash(0.3); fade(0.12, 0.2); LB.snd.giggle(EL); fond(EL, 0.35); });
+        atS(1.8, () => LB.hands(EL, null, null, 0)); sAnswer('playRinse', 2.6); });
       if (s) { at(0, () => { LB.hands(s, null, null, 0); LB.place(s, 'rim', { walk: true }); holdIf(s, 'jug', 'L'); }); at(2.6, () => { LB.hands(s, V(-0.24, 0.44, 0.06), null, 0.2, 0, { tilt: 0.3 }); LB.propTilt('jug', 1.2); });   // 6 cm toward her: in reach
         at(3.0, () => LB.pour(true, lip('jug'))); at(3.6, () => say(s, sLine('rinse'))); at(4.6, () => { LB.pour(false, lip('jug')); LB.propTilt('jug', 0); });
         at(5.0, () => { const p = V(-0.35, 0.70, 0.45); LB.hold(s, null); LB.hands(s, p, null); LB.water.popNear(p, 0.3); }); at(6.2, () => LB.hands(s, null, null, 0)); }
