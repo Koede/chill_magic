@@ -347,7 +347,9 @@ LB.modules.shell = function (LB) {
   put(new T.SphereGeometry(0.003, 6, 4), dark, 1.507, 0.80 + 0.018, -0.011, 0, 0, 0, KEEP);
   const hatchIx = LB.use1(hatch, 'duck back through to the Baths', () => {
     E.sfx('../../web/assets/bulk-sounds/door/door-stone', { volume: 0.5 });
-    E.go('../baths/index.html?from=bathhouse', 'The panel sticks. Try again in a moment.'); }, { range: 2.4 });
+    const url = '../baths/index.html?from=bathhouse';
+    if (window.Wrenhaven && window.Wrenhaven.go(url)) return;   // inside the game shell
+    E.go(url, 'The panel sticks. Try again in a moment.'); }, { range: 2.4 });
   LB.hatch = { obj: hatch, ix: hatchIx };
 
   flush();
