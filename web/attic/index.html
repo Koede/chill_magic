@@ -632,7 +632,7 @@ const things = [];
 candles.forEach(c => things.push({ pos: c.pos, range: 1.5, label: () => c.target ? null : (S.match > 0 ? 'touch the flame to the wick' : 'strike a match'),
   act: () => { if (S.match > 0) { c.target = 1; c.level = .08; setTimeout(sfx.catch, 500); } else strike(); } }));
 things.push({ pos: new T.Vector3(HATCH.x, .3, HATCH.z), range: 1.6, wide: true, walkOnly: true, label: () => 'climb back down to the bedroom',
-  act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth(); setTimeout(() => { location.href = '../bedroom/index.html?from=attic'; }, 800); } });
+  act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth(); setTimeout(() => { if (window.Wrenhaven && Wrenhaven.go('../bedroom/index.html?from=attic')) return; location.href = '../bedroom/index.html?from=attic'; }, 800); } });
 // 1. the rocking horse: rock it enough and something falls from under the saddle
 things.push({ pos: new T.Vector3(-.72, .5, -.2), range: 1.6, label: () => 'rock the horse', act: () => {
   S.horseAmp = Math.min(S.horseAmp + .12, .2); sfx.creak(1.3); S.rocks++;
