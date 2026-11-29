@@ -15,7 +15,7 @@
 // See SOUNDSCAPE.md for the full list.
 
 import { Ambience } from './ambience.js';
-import { ROOMS, REVERBS, TIMES, normaliseTime } from './rooms.js';
+import { ROOMS, REVERBS, TIMES, normaliseTime, roomPiece } from './rooms.js';
 import { VOICES, SURFACES, UI, footstep, noiseSource, reverbImpulse } from './sfx-synth.js';
 import { Music, PIECES } from './music.js';
 
@@ -259,6 +259,7 @@ export class Soundscape extends Ambience {
 
   setWeather(level) {
     if (!RAIN.includes(level)) throw new Error('weather must be one of ' + RAIN.join(', '));
+    if (level === this.weather) return;      // rooms call this every frame
     this.weather = level;
     if (this.started) { this._applyRain(); this._pickMusic(); }
   }
@@ -281,10 +282,8 @@ export class Soundscape extends Ambience {
   }
 
   _autoPiece() {
-    if (this.weather !== 'off' || this._roomRain()) return 'rain';
-    if (this.time === 'golden') return 'golden';
-    if (this.time === 'dusk' || this.time === 'night') return 'night';
-    return 'wrenhaven';
+    const w = roomPiece(this.roomCfg, this.weather !== 'off' || this._roomRain(), this.time);
+    return PIECES[w] ? w : 'wrenhaven';
   }
 
   _pickMusic() {
