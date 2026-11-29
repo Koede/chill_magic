@@ -724,10 +724,14 @@ canvas.addEventListener('touchend', endTouch); canvas.addEventListener('touchcan
 $('hint').addEventListener('click', interact);
 $('page').addEventListener('click', closePage);
 function setRain(i) { S.rain = i; ['w0', 'w1', 'w2'].forEach((id, k) => $(id).setAttribute('aria-pressed', String(k === i))); if (i === 2) S.nextFlash = Math.min(S.nextFlash, 4); }
-function setSound(v) { S.sound = v; $('snd').setAttribute('aria-pressed', String(v)); }
+// The room's own soundtrack (shared/room-music.js): the tune and level come from the room's entry in shared/rooms.js. Skipped when opened from disk.
+let RM = null;
+function startMusic() { if (!A.ctx || !/^https?:$/.test(location.protocol)) return;
+  import('../shared/room-music.js').then(m => m.startRoomMusic(A.ctx, 'attic', { raining: true, time: 'night' })).then(r => { RM = r; r.setOn(S.sound); }).catch(() => {}); }
+function setSound(v) { S.sound = v; if (RM) RM.setOn(v); $('snd').setAttribute('aria-pressed', String(v)); }
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
-function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); } catch (e) {} }
+function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); startMusic(); } catch (e) {} }
 $('enter').addEventListener('click', begin);
 
 // ---------- movement ----------
