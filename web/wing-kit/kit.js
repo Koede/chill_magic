@@ -131,11 +131,12 @@ function start(cfg, $, base) {
   // ------------------------------------------------------------ textures and materials
   const texLoader = new T.TextureLoader();
   const texCache = {};
+  const texErr = {};                                   // key -> callbacks to run if that file fails (every material sharing it, not only the first)
   function tex(path, srgb, onerr) {
     const key = path + (srgb ? ':s' : '');
-    if (texCache[key] !== undefined) return texCache[key];
-    pending++;
-    const t = texLoader.load(base + path, () => loaded(), undefined, () => { loaded(); texCache[key] = null; if (onerr) onerr(); });
+    if (texCache[key] !== undefined) { if (onerr && texErr[key]) texErr[key].push(onerr); return texCache[key]; }
+    pending++; texErr[key] = onerr ? [onerr] : [];
+    const t = texLoader.load(base + path, () => { loaded(); delete texErr[key]; }, undefined, () => { loaded(); texCache[key] = null; const f = texErr[key] || []; delete texErr[key]; f.forEach(g => g()); });
     t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = maxAniso;
     if (srgb) t.encoding = T.sRGBEncoding;
     texCache[key] = t; return t;
@@ -154,11 +155,13 @@ function start(cfg, $, base) {
     if (name && name !== 'flat') {
       const dir = 'textures/' + name + '/';
       let failed = false;
-      const albedo = tex(dir + 'albedo.jpg', true, () => { failed = true; m.color.setHex(o.c !== undefined ? o.c : 0x888888); m.needsUpdate = true; });
+      const albedo = tex(dir + 'albedo.jpg', true, () => { failed = true; m.map = null; m.color.setHex(o.c !== undefined ? o.c : 0x888888); m.needsUpdate = true; });
       m.map = albedo; if (Array.isArray(o.tint)) m.color.setRGB(o.tint[0], o.tint[1], o.tint[2]); else m.color.setHex(o.tint !== undefined ? o.tint : 0xffffff);
-      m.normalMap = tex(dir + 'normal.jpg', false); m.normalScale = new T.Vector2(o.ns !== undefined ? o.ns : 1, o.ns !== undefined ? o.ns : 1);
-      const r = tex(dir + 'rough.jpg', false);
+      // a normal or roughness map that fails to load must come off the material: an empty map samples black (a black, glossy surface)
+      m.normalMap = tex(dir + 'normal.jpg', false, () => { m.normalMap = null; m.needsUpdate = true; }); m.normalScale = new T.Vector2(o.ns !== undefined ? o.ns : 1, o.ns !== undefined ? o.ns : 1);
+      const r = tex(dir + 'rough.jpg', false, () => { m.roughnessMap = null; m.roughness = o.rough !== undefined ? o.rough : 0.85; m.needsUpdate = true; });
       m.roughnessMap = r; m.roughness = o.rough !== undefined ? o.rough : 1;
+      if (r === null) m.roughness = o.rough !== undefined ? o.rough : 0.85;
       if (o.ao) { m.aoMap = tex(dir + 'ao.jpg', false); m.userData.ao = true; }
       // if any map is missing the flat colour stands in
       if (albedo === null) { m.map = null; m.color.setHex(o.c !== undefined ? o.c : 0x888888); }
