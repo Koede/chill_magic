@@ -310,7 +310,7 @@ Barrel vault (axis north–south, rises 0.70 to a crown at 3.70):
   the skeleton: they follow the vault.)
 
 Wall finish:
-- Stone dado 0–1.05, as E.slab strips 0.03 proud of each face.
+- Glazed tile dado 0–1.05, as E.slab strips 0.03 proud of each face.
 - Black-marble chair rail 1.05–1.12, 0.05 proud.
 - Black-marble skirting 0–0.12.
 
@@ -1309,13 +1309,13 @@ BT = '../../web/assets/bulk-textures/' (E.mat resolves it under assets/textures/
 
 | Use | Call |
 |---|---|
-| Deck floor | E.mat('monastery_stone_floor', { size:1.6, ao:true, rough:0.9, env:0.5, tint:[1.05, 1.0, 0.94] }) |
+| Deck floor | E.mat('interior_tiles', { size:1.6, ao:true, rough:0.7, env:0.7 }) |
 | White marble: coping, piers, treads, seat, plinth, vanity top, sill, post caps, settee feet | E.mat(BT+'stone/acg-marble-marble001', { size:1.1, rough:0.55, env:1.0, tint:[1.0, 0.97, 0.92] }). Wet treads: a .clone() with roughness ×0.6. |
 | Black marble: border, chair rail, skirting, posts, splashback cap | E.mat(BT+'stone/acg-marble-marble002', { size:0.9, rough:0.6, env:0.9 }) |
 | Mosaic: linings, risers, tub floor | E.mat(BT+'roof-tiles/acg-tiles-3-tiles070', { size:0.35, ao:true, rough:0.5, env:1.1 }). SHELL checks the albedo is the teal hex. Fallback volcanic_rock_tiles. |
 | Splashback | E.mat(BT+'roof-tiles/acg-tiles-4-tiles099', { size:0.45, ao:true, rough:0.35 }) |
 | Walls and vault | E.mat('limewash_plaster', { size:2.0, ao:true, tint:[1.02, 0.96, 0.88] }), a DoubleSide variant for the vault |
-| Dado | E.mat('castle_wall_varriation', { size:1.6, ao:true, tint:[0.9, 0.88, 0.85] }) |
+| Dado | E.mat('long_white_tiles', { size:1.2, ao:true, env:0.9, tint:[1.0, 0.97, 0.92] }) |
 | Ribs | E.mat('stone_wall', { size:1.2, ao:true }) |
 | Vanity | 'walnut_veneer' { size:0.8, ao:true }; panels 'dark_wood' { size:0.6, ao:true } |
 | Settee frame, caddies | 'dark_wood' and 'walnut_veneer'; brass bands |
