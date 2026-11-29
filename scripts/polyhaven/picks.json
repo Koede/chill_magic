@@ -368,6 +368,18 @@
    "Paper002",
    "both",
    "clean cream writing paper"
+  ],
+  [
+   "polyhaven-textures-ceramic",
+   "interior_tiles",
+   "bathhouse",
+   "cream ceramic floor tiles of the Lantern Bath"
+  ],
+  [
+   "polyhaven-textures-ceramic",
+   "long_white_tiles",
+   "bathhouse",
+   "white glazed wall tiles for the bath dado"
   ]
  ]
 }
