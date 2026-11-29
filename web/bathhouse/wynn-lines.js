@@ -57,6 +57,25 @@
       '[sighs] I had a cup with a chip just there. [brightens] I believe it\'s still in the archive.',
       'Steam off the tea, steam off you. The whole room is breathing out.',
     ],
+    // answers to the playful moments of the scrub (the player blows foam, squeezes a hand, guesses the back drawing, wiggles, splashes)
+    playHair: [
+      'Again! Oh, do it again. [giggles] That one floated straight through me.',
+      '[giggles] I caught one! Well. It went through my hand. Same thing, really.',
+    ],
+    playArms: [
+      '[giggles] May I have a squeeze too? I shan\'t feel it, but I should like it for the record.',
+      'I believe the entry reads: \'hands held, briefly, with jam.\' How lovely.',
+    ],
+    playBack: [
+      'It was a heart. I watched. [giggles] I always tell. I\'m hopeless at secrets.',
+    ],
+    playFeet: [
+      'They\'re waving at me too! [giggles] Hello, toes. I\'ve recorded all ten.',
+    ],
+    playRinse: [
+      'I\'m on your side! [giggles] Splash her again. I can\'t get wet, so I\'m very brave.',
+      '[gasps] A splash war! The last one in this room was in eighteen-oh-four. You\'re winning.',
+    ],
     early: [
       'Oh. [sighs] Well. The bubbles will wait for you. They\'re patient, for bubbles.',
       'Already? I\'ll mark it \'to be continued\'. [giggles] The archive is full of those.',
