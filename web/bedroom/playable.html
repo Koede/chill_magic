@@ -1705,14 +1705,16 @@ const sfx = {
 const RAINNAME = ['drizzle', 'steady', 'storm'];
 function audioFrame(dt) {
   if (AMB && AMB.started) { const wp = A.winP || (A.winP = recW('win', 0, 1.2, 2.8)), d = Math.hypot(camera.position.x - wp.x, camera.position.z - wp.z) + 2.5 * PART.shut.e;
-    AMB.setRain(RAINNAME[S.rain]); if (Math.abs((A.d || 0) - d) > .05) { A.d = d; AMB.setWindowDistance(d); } if (Math.abs((A.f || 0) - S.fire) > .02) { A.f = S.fire; AMB.setFire(S.fire * .8); }
+    AMB.setRain(RAINNAME[S.rain]); { const o = Math.round(PART.sky.e * 50) / 50; if (A.ro !== o && AMB.setRoofOpen) { A.ro = o; AMB.setRoofOpen(o); } }      // the roof winding open: the slates stop drumming, the rain is heard in the open
+    if (Math.abs((A.d || 0) - d) > .05) { A.d = d; AMB.setWindowDistance(d); } if (Math.abs((A.f || 0) - S.fire) > .02) { A.f = S.fire; AMB.setFire(S.fire * .8); }
     if (A.on !== S.sound) { A.on = S.sound; AMB.setVolume(S.sound ? .8 : 0); if (AMB.kit2) AMB.setVolumes({ master: S.sound ? 1 : 0 }); }
     if (AMB.kit2 && A.tod !== S.tod) { A.tod = S.tod; try { AMB.setTime(['night', 'dawn', 'golden'][S.tod]); } catch (e) {} } return; }
   if (!A.ctx) return; const c = A.ctx, now = c.currentTime, r = S.rainLevel, on = S.sound ? 1 : 0;
   A.master.gain.setTargetAtTime(.9 * on, now, .15);
-  A.bed.gain.setTargetAtTime(.05 + .2 * r, now, .5);
-  A.roof.gain.setTargetAtTime(.1 + .95 * r * r + .25 * r, now, .5);
-  A.win.gain.setTargetAtTime(.25 + 1.5 * r, now, .5);
+  const op = PART.sky.e;      // the roof winding open: the slate drumming fades, the wash of rain and the patter come up
+  A.bed.gain.setTargetAtTime((.05 + .2 * r) * (1 + 1.2 * op), now, .5);
+  A.roof.gain.setTargetAtTime((.1 + .95 * r * r + .25 * r) * (1 - op), now, .5);
+  A.win.gain.setTargetAtTime((.25 + 1.5 * r) * (1 + .4 * op), now, .5);
   A.fire.gain.setTargetAtTime(.05 * (S.fire > 0 ? 1 : 0) + 1.5 * S.fire, now, .3);
   const gust = S.rain === 2 ? .12 + .14 * (.5 + .5 * Math.sin(S.t * .37)) * (.5 + .5 * Math.sin(S.t * .11 + 2)) : .0;
   A.wind.gain.setTargetAtTime(gust, now, .8); A.windF.frequency.setTargetAtTime(330 + 260 * Math.sin(S.t * .23), now, .6);
