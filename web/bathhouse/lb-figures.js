@@ -218,7 +218,7 @@ float suitD(vec3 p, float arm) {
     return pr;
   }
   towel('towel', 1.1, 0.9, [0.62, 0.74, 0.62], 1.05);
-  towel('towel2', 0.8, 0.6, [0.93, 0.76, 0.72], 0.85);          // on the middle bar, so the two never share a fold
+  towel('towel2', 0.8, 0.6, [0.93, 0.76, 0.72], 1.05).layer = 0.014;      // over the same top bar, hung just outside the sage towel
 
   LB.propPark = (name, p) => { const pr = P[name]; if (pr) { pr.park = p; if (pr.cloth) pr.cloth.drawn = ''; } };
   LB.propTilt = (name, rad, dur) => { const pr = P[name]; if (!pr) return; const a = pr.tilt; if (pr.tiltTw) pr.tiltTw.cancel(); pr.tiltTw = LB.tween(dur === undefined ? 0.6 : dur, k => { pr.tilt = LB.lerp(a, rad, smooth(k)); }); };
@@ -249,7 +249,7 @@ float suitD(vec3 p, float arm) {
       H: { L: side(), R: side() }, lean: 0, leanGoal: 0, tilt: 0, tiltGoal: 0, bend: 0, bendAx: new T.Vector3(1, 0, 0), scrubPh: Math.random() * 6, gazeMode: null, gazeV: new T.Vector3(),
       gx: 0, gy: 0, glanceT: rr(2.5, 4), glancing: false, talkT: 0, talk: 0, blink: rr(1, 4), blinkPh: 0, smile: 0.25, ph: Math.random() * 6,
       faceGoal: { smile: 0.25, blush: role === 'elenwe' ? 0.25 : 0, surprise: 0, shut: 0 }, face: { blush: 0, surprise: 0, shut: 0 }, acts: [], skin: null, blushDrawn: -1,
-      hair: [], sway: [], chest: bone.C_UpperChest, eyes: [f.bone.J_Adj_L_FaceEye, f.bone.J_Adj_R_FaceEye].filter(Boolean), headBase: new T.Quaternion() };
+      hair: [], sway: [], autoLean: 0, autoTilt: 0, chest: bone.C_UpperChest, eyes: [f.bone.J_Adj_L_FaceEye, f.bone.J_Adj_R_FaceEye].filter(Boolean), headBase: new T.Quaternion() };
     bones.forEach((b, i) => { if (/^HairJoint|TipSleeve|LowerSleeve|J_Sec_[LR]_Skirt/.test(b.name)) st.sway.push(i); });
     // hands: the finger axis, the palm normal, the palm centre and the grip point, all in hand-bone space
     for (const sd of SIDES) { const h = st.H[sd], hn = bone[sd + '_Hand'], sg = sd === 'L' ? 1 : -1; h.rep.side = sd;
@@ -519,7 +519,7 @@ float suitD(vec3 p, float arm) {
     if (st.chest) st.chest.scale.setScalar(1 + 0.012 * Math.sin(1.25 * t + st.ph));
     st.holder.updateMatrixWorld(true);
     // 2. lean (forward, about her left axis), then tilt (toward the player, about her front axis); spread over spine and chest
-    const ke = 1 - Math.exp(-3.2 * dt); st.lean = LB.lerp(st.lean, st.leanGoal, ke); st.tilt = LB.lerp(st.tilt, st.tiltGoal, ke);
+    const ke = 1 - Math.exp(-3.2 * dt); st.lean = LB.lerp(st.lean, Math.min(0.75, st.leanGoal + st.autoLean), ke); st.tilt = LB.lerp(st.tilt, LB.clamp(st.tiltGoal + st.autoTilt, -0.35, 0.35), ke);
     if (st.lean > 0.001) { figDir(st, 1, 0, 0, vH); rotWorld(b.C_Spine, vH, st.lean * 0.6); rotWorld(b.C_Chest, vH, st.lean * 0.4); }
     if (Math.abs(st.tilt) > 0.001) { b.C_Hips.getWorldPosition(vB); vB.subVectors(cam.position, vB); const side = vB.dot(figDir(st, -1, 0, 0, vC)) >= 0 ? 1 : -1;
       figDir(st, 0, 0, 1, vH); rotWorld(b.C_Spine, vH, st.tilt * side * 0.6); rotWorld(b.C_Chest, vH, st.tilt * side * 0.4); }
@@ -563,11 +563,20 @@ float suitD(vec3 p, float arm) {
         else if (held && held.kind === 'cloth') palm = figDir(st, 0, 0, -1, vH);
         else if (on) { palm = figDir(st, sd === 'L' ? -0.5 : 0.5, -1, 0.1, vH); }
         orientHand(st, sd, palm, h.flat);
+        if (held && held.kind === 'vessel' && Math.abs(held.tilt) > 0.01) {                     // half the pour's roll on the forearm
+          Lo.getWorldPosition(vA); Hn.getWorldPosition(vB); vC.subVectors(vB, vA).normalize(); Hn.getWorldQuaternion(qD); vD.copy(h.palmN).applyQuaternion(qD);
+          vE.subVectors(cam.position, vB); vE.y = 0; if (vE.lengthSq() < 1e-4) figDir(st, 0, 0, 1, vE); vE.normalize();
+          const sgn = vF.crossVectors(vD, vE).dot(vC) >= 0 ? 1 : -1; rotWorld(Lo, vC, sgn * Math.abs(held.tilt) * 0.5); }
         if (h.w < 0.999) { U.quaternion.copy(qD.copy(h.sv[0]).slerp(U.quaternion, h.w)); Lo.quaternion.copy(qD.copy(h.sv[1]).slerp(Lo.quaternion, h.w)); Hn.quaternion.copy(qD.copy(h.sv[2]).slerp(Hn.quaternion, h.w)); U.updateMatrixWorld(true); }
         if (h.w > 0.98) { Hn.getWorldPosition(vB); Hn.localToWorld(h.palmOff.copy(h.palmLocal)).sub(vB); }
       }
       if (h.curl > 0.01) curlFingers(st, sd, h.curl);
       if (tool) tool.tipSide = sd; }
+    // reach out of range: first tilt toward the player (to 0.35), then lean (to 0.6), as the contract's tuning protocol says; ease back once inside
+    let over = -1; for (const sd of SIDES) { const h = st.H[sd]; if (h.on && h.w > 0.9) over = Math.max(over, h.rep.dist - h.rep.max); }
+    if (over > -0.005) { if (st.tiltGoal + st.autoTilt < 0.35) st.autoTilt = Math.min(0.35 - st.tiltGoal, st.autoTilt + dt * 0.5);
+      else if (st.leanGoal + st.autoLean < 0.6) st.autoLean = Math.min(0.6 - st.leanGoal, st.autoLean + dt * 0.5); }
+    else if (over < -0.04 || over === -1) { st.autoLean = Math.max(0, st.autoLean - dt * 0.25); st.autoTilt = Math.max(0, st.autoTilt - dt * 0.25); }
     // 6. head and eyes: 0.7 of the gaze on the head, the rest on the eyes
     const hd = b.C_Head; let gm = st.gazeMode, tgtOn = true;
     const busy = st.H.L.on || st.H.R.on || st.acts.length > 0;
@@ -611,8 +620,8 @@ float suitD(vec3 p, float arm) {
       if (C.drawn === pk) return; C.drawn = pk;                                 // redrawn only when the park changes
       const along = 0.5 * C.w, ca = Math.cos(pk.yaw || 0), sa = Math.sin(pk.yaw || 0);           // folded in half lengthwise, then hung over the bar
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const u = i / (cols - 1) - 0.5, v = j / (rows - 1), s = (v - 0.5) * C.h * 1.0, side = s < 0 ? -1 : 1, drop = Math.abs(s);
-        const off = 0.018 + 0.012 * Math.min(1, drop / 0.06), lz = u * along, lx = side * off * (drop < 0.04 ? drop / 0.04 : 1), ly = -drop + 0.012 * Math.sin(u * 9 + side);
-        pos.setXYZ(j * cols + i, pk.x + lx * ca + lz * sa, pk.y + 0.012 + ly, pk.z - lx * sa + lz * ca); }
+        const off = 0.018 + (pr.layer || 0) + 0.012 * Math.min(1, drop / 0.06), lz = u * along, lx = side * off * (drop < 0.04 ? drop / 0.04 : 1), ly = -drop + 0.012 * Math.sin(u * 9 + side);
+        pos.setXYZ(j * cols + i, pk.x + lx * ca + lz * sa, pk.y + 0.012 + (pr.layer || 0) + ly, pk.z - lx * sa + lz * ca); }
       pos.needsUpdate = true; pr.mesh.geometry.computeVertexNormals(); return; }
     // held: the top edge runs between her palms, the rest hangs with a soft sag and a little sway
     C.drawn = ''; pr.mesh.visible = true;
