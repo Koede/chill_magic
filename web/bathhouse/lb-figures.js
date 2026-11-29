@@ -420,7 +420,8 @@ float suitD(vec3 p, float arm) {
     opts = opts || {}; const id = opts.id; if (!id || id === 'elenwe') return Promise.resolve(null);
     let folkName = opts.folk || id;
     if (opts.body && opts.head) { window.BEDFOLK = window.BEDFOLK || {}; window.BEDFOLK[id + '-body'] = opts.body; window.BEDFOLK[id + '-head'] = opts.head; addedKeys.push(id + '-body', id + '-head'); folkName = id; }
-    const lo = { height: opts.height || 1.72 }; if (opts.ghost) lo.ghost = opts.ghost; if (opts.bubbles !== undefined) lo.bubbles = opts.bubbles;      // a drifting cloud of bubbles: an effect only, never her cover
+    const lo = { height: opts.height || 1.72 }; if (opts.ghost) { lo.ghost = opts.ghost; lo.towel = true; lo.bubbles = false; }      // Wynn in the bath: no pearl-bubble dress, no bubble cloud, just a plain towelling wrap
+    if (opts.ghost) lo.ghost = opts.ghost; if (opts.bubbles !== undefined) lo.bubbles = opts.bubbles;      // a drifting cloud of bubbles: an effect only, never her cover
     return loadFolk(folkName, lo).then(f => {
       if (!alive) return null;
       if (secondId) removeFig(secondId);
