@@ -1683,7 +1683,8 @@ const flip = (k, snd) => () => { PART[k].on = !PART[k].on; setScene(null); (sfx[
 const part = (k, p, range, on, off, snd, more) => { const th = Object.assign({ pos: p, range, label: () => PART[k].on ? off : on, act: flip(k, snd) }, more); things.push(th); return th; };
 part('desk', recW('desk', 0, 1.56, 2.33), 1.8, 'fold the desk down', 'fold the desk up', 'door');
 const ladderThing = part('ladder', new T.Vector3(), 1.5, 'roll the ladder along', 'roll the ladder back');
-ladderThing.label = () => G.up ? null : PART.ladder.on ? 'roll the ladder back' : 'roll the ladder along';      // up on the gallery you climb down, you don't roll it
+ladderThing.flat = true; ladderThing.range = 1.7;      // reach is measured across the floor
+ladderThing.label = () => G.up ? null : PART.ladder.on ? 'roll the ladder back' : 'roll the ladder out and climb up';      // up on the gallery you climb down, you don't roll it
 part('tea', W3(TEA.x, .12, TEA.z), 1.7, 'call up the tea table', 'send the tea table down', 'clink', { wide: true });
 part('lamps', W3(TEA.x, 2.5, TEA.z), 2.6, 'let the lanterns down', 'haul the lanterns up');
 // walkable exits to the rest of the castle: the trapdoor to the tower, the rolled ladder to the attic (the pages are in web/)
@@ -1692,10 +1693,13 @@ const exitTo = url => () => { if (S.busy) return; S.busy = true; $('fade').class
 // inside the game shell this room stays loaded while you are away; coming back just lifts the fade
 window.addEventListener('wrenhaven:resume', () => { S.busy = false; $('fade').classList.remove('on'); });
 // the trapdoor is only part of the room: there is no tower to go down into, the way out is the attic hatch and the blue door
-things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, label: () => PART.ladder.on && !G.up ? 'climb the ladder to the gallery' : null,
+const rollThing = ladderThing.act; ladderThing.act = () => { if (G.up || PART.ladder.on) { rollThing(); return; } rollThing(); setTimeout(climbUp, 2700); };      // stowed: one press rolls it out, then you climb
+const climbUp = () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;
+    pos.x = CX + dx / d * 1.72; pos.z = CZ + dz / d * 1.72; G.up = true; $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); };
+things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, flat: true, label: () => PART.ladder.on && !G.up ? 'climb the ladder to the gallery' : null,
   act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;
     pos.x = CX + dx / d * 1.72; pos.z = CZ + dz / d * 1.72; G.up = true; $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); } });
-things.push({ pos: ladderThing.pos, range: 1.6, pri: .3, label: () => G.up ? 'climb down the ladder' : null,
+things.push({ pos: ladderThing.pos, range: 1.9, pri: .3, flat: true, label: () => G.up ? 'climb down the ladder' : null,
   act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); setTimeout(() => { G.up = false; const dx = ladderThing.pos.x - CX, dz = ladderThing.pos.z - CZ, d = Math.hypot(dx, dz) || 1;
     pos.x = CX + dx / d * .55; pos.z = CZ + dz / d * .55; $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500); }, 750); } });
 // the attic: up through the little hatch in the back wall of the walk-in closet, stepping on the closet bench
@@ -1816,10 +1820,10 @@ things.push(bedThing, bedFoot);
 let current = null;
 function findThing() {
   if (S.reading) return { label: () => 'put it down', act: closePage };
-  const fwd = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); let best = null, bs = -1;
+  const fwd = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); const fwdFlat = new T.Vector3(fwd.x, 0, fwd.z).normalize(); let best = null, bs = -1;
   for (const th of things) { if (th.walkOnly && S.mode !== 'walk') continue; if (S.mode === 'bed') continue;
-    const d = th.pos.clone().sub(camera.position), dist = d.length(); if (dist > th.range) continue;
-    const dot = d.normalize().dot(fwd); if (dot < (th.wide ? .35 : .6)) continue; if (!th.label()) continue;
+    const d = th.pos.clone().sub(camera.position); if (th.flat) d.y = 0; const dist = d.length(); if (dist > th.range) continue;      // flat: reach is measured across the floor, so the ladder can be used from the gallery above it
+    const dot = d.normalize().dot(th.flat ? fwdFlat : fwd); if (dot < (th.wide ? .35 : .6)) continue; if (!th.label()) continue;
     const sc = dot - dist * .15 - (th.wide ? .25 : 0) + (th.pri || 0); if (sc > bs) { bs = sc; best = th; } }
   if (!best && S.mode === 'bed') return FOLK.length === 2 ? { label: () => 'turn to them', act: bedMenu } : { label: () => 'get up', act: () => settle('walk') };
   return best;
