@@ -8,7 +8,7 @@ A secret bath behind the Baths: a barrel-vaulted hall in stone and marble with a
 
 The bath rules: everyone in solid, opaque clothing; nothing sexual; a neutral camera; bubbles are decoration only.
 
-Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby (the same cut in deep blue, with a cloud of drifting bubbles around her), the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her pearl bubble dress (a white dress studded with pearl bubbles, with a thick cloud of drifting bubbles around her); you wear a linen bathing wrap (only arms, shins and feet show). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
+Cozy, silly and affectionate, never sexual (design bible section 7, section 20 rows 29 and 38). Elenwë wears an opaque, sage-green, full-coverage bikini, and so does Maren Ashby (the same cut in deep blue, with a cloud of drifting bubbles around her), the adult bath-keeper who can stand in as the second attendant (`?second=maren`); Wynn wears her pearl bubble dress (a white dress studded with pearl bubbles, with a thick cloud of drifting bubbles around her); you are bare-chested with a linen wrap at the waist, and your own body (chest, arms, hands, legs and feet) is a man's, from the free CC0 VRoid sample HairSample Male (Forest's choice; credits in `web/shared/folk/CREDITS.md`). Nobody is undressed from any angle, an adult attendant may wear an opaque full-coverage swimsuit (design bible section 20 row 40), bubbles and foam are never what covers anyone (decoration over a complete suit is fine), and the camera stays neutral: during the wash the two stay at your sides and the view is hands, water, foam, the tub and the room. The mirror stays fogged and soft and never shows Wynn.
 
 ## Room plan
 
@@ -29,7 +29,7 @@ The room is seven plain scripts, each registering a factory on `window.LB.module
 | `lb-shell.js` | hall, vault, tub, steps, lion, valve, colliders, `LB.ground` |
 | `lb-furnish.js` | mirror stack, basins, lights, settee, caddies, towel horse, decor, discoveries, ViewStream |
 | `lb-figures.js` | Elenwë and the second attendant, poses, reach, props, `LB.addAttendant` |
-| `lb-body.js` | the player's arms, legs, wrap and towels |
+| `lb-body.js` | the player's own body (the CC0 VRoid HairSample Male model, posed each frame), waist wrap and towels |
 | `lb-water.js` | water surface, pours, ripples, splashes, foam, bubbles, steam |
 | `lb-sound.js` | `LB.snd` |
 | `lb-scene.js` | the wash (steps, `next`/`sit`/`standUp`/`basin`), `say`, `look`, the camera while seated, every interactable except the hatch, the helper hook, the pipe hook, `window.__bathhouse` |

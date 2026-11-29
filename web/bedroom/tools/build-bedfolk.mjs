@@ -3,6 +3,7 @@
 //   node build-bedfolk.mjs elenwe body <HairSample_Female.vrm> <out dir>     -> elenwe-body.glb.js     (body in a white dress, shoes removed)
 //   node build-bedfolk.mjs juniper head <AvatarSample_A.vrm> <out dir>     -> juniper-head.glb.js
 //   node build-bedfolk.mjs juniper body <AvatarSample_A.vrm> <out dir>     -> juniper-body.glb.js
+//   node build-bedfolk.mjs player body <HairSample_Male.vrm> <out dir>     -> player-body.glb.js     (your own body in the Lantern Bath: bare skin only, every piece of clothing removed)
 // Heads and bodies are separate files. Each keeps the standard VRoid skeleton, and the page joins a head and a body
 // onto one skeleton, bone for bone by name, every time it loads.
 import { NodeIO } from '@gltf-transform/core';
@@ -11,7 +12,7 @@ import { prune, dedup } from '@gltf-transform/functions';
 import sharp from 'sharp';
 import fs from 'fs'; import path from 'path';
 const [who, mode, src, out] = process.argv.slice(2), HEAD = mode === 'head', ELENWE = who === 'elenwe', VITA = who === 'wynn' && /Vita\.vrm$/.test(src),      // Wynn's head comes from Vita; her body, in its white dress, from HairSample_Female
-  HESK = who === 'hesketh';
+  HESK = who === 'hesketh', PLAYER = who === 'player';
 const DROP = process.env.DROP ? new RegExp(process.env.DROP) : null;      // extra head materials to remove, for trying things out
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(src); const root = doc.getRoot();
@@ -45,7 +46,7 @@ const lum = (d, i) => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
 // keep only the parts this file is for
 for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) { const n = p.getMaterial().getName();
   const isHead = /FACE|EYE|Face_00_SKIN|HAIR/.test(n);
-  if (HEAD ? (!isHead || (ELENWE && /HAIR_02/.test(n)) || (VITA && /EyeExtra|HAIR_03/.test(n)) || (DROP && DROP.test(n))) : (isHead || /Shoes|Accessory/.test(n))) p.dispose(); }
+  if (HEAD ? (!isHead || (ELENWE && /HAIR_02/.test(n)) || (VITA && /EyeExtra|HAIR_03/.test(n)) || (DROP && DROP.test(n))) : (isHead || /Shoes|Accessory/.test(n) || (PLAYER && /CLOTH/.test(n)))) p.dispose(); }
 for (const mesh of root.listMeshes()) if (!mesh.listPrimitives().length) { for (const n of mesh.listParents()) if (n.propertyType === 'Node') n.dispose(); mesh.dispose(); }
 
 // Wynn's bubble dress: her white dress is studded all over with glossy pearl bubbles, pinned to it so they move with the cloth (a pop-star stage costume; the dress stays whole under them).
@@ -110,6 +111,11 @@ for (const t of root.listTextures()) { const n = t.getName(); let img = sharp(Bu
     for (let i = 0; i < data.length; i += 4) { const l = Math.min(.999, Math.pow(lum(data, i) / 255, .62)) * 3, k = l | 0, f = l - k;
       for (let c = 0; c < 3; c++) data[i + c] = ramp[k][c] + (ramp[k + 1][c] - ramp[k][c]) * f; }
     img = sharp(data, { raw: info });
+  } else if (PLAYER && /Body_00$/.test(n)) {               // the sample's painted black socks: back to bare feet and toes (the dark briefs stay, under the waist wrap)
+    const W = t.getSize()[0], H = t.getSize()[1];
+    img = await paintOver(img, (d, i) => { const p = i / 4, x = (p % W) / W, y = Math.floor(p / W) / H;
+      return lum(d, i) < 165 && (y > 0.62 || (y > 0.575 && ((x > 0.27 && x < 0.47) || (x > 0.53 && x < 0.73)))); }, 0, 1);
+    if (W > 1024) img = img.resize(1024, 1024);
   } else if (VITA && /Body_00$/.test(n)) {                 // the sample's painted-on bodysuit and stockings: back to plain skin, her new clothes are separate meshes
     img = await paintOver(img, (d, i) => d[i + 2] > d[i] - 12 || lum(d, i) < 120, 0, 1, true);
     if (t.getSize()[0] > 1024) img = img.resize(1024, 1024);
