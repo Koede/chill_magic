@@ -45,6 +45,7 @@ export class Ambience {
     this.rain = 'steady';
     this.fire = 0;
     this.windowDistance = 3;
+    this.roofOpen = 0;                // 0 closed .. 1 wide open: the slates stop drumming and the rain is heard in the open
     this.room = { ...ROOM_PRESETS.bedroom };
     this.onLightning = null;
     this.started = false;
@@ -87,6 +88,14 @@ export class Ambience {
     if (!r) throw new Error('unknown room preset: ' + roomOrPreset);
     this.room = { ...this.room, ...r };
     if (this.started) { this._swapRainBuffers(); this._apply(1.5); }
+  }
+
+  // roofOpen 0..1 (a roof that winds open, like the bedroom's): safe to call every frame while it moves
+  setRoofOpen(o) {
+    o = Math.max(0, Math.min(1, +o || 0));
+    if (Math.abs(o - this.roofOpen) < 0.01 && o !== 0 && o !== 1) return;
+    this.roofOpen = o;
+    if (this.started) { this._apply(0.4, ['roof', 'ambient', 'wind']); this._ramp(this.outside.frequency, this._lowpass(), 0.4); }
   }
 
   setFire(level) { this.fire = Math.max(0, Math.min(1, level)); if (this.started) this._apply(1.2); }
@@ -195,17 +204,22 @@ export class Ambience {
     for (const k of ['roof', 'window', 'ambient']) this._setLayerFile(k, this._rainFile(k));
   }
 
+  _lowpass() {
+    const base = WALL_LOWPASS[this.room.walls] ?? 9000;
+    return base + (12000 - base) * this.roofOpen * (this.room.roof === 'none' ? 0 : 1);
+  }
+
   _apply(secs, only) {
-    const r = this.room, on = this.rain !== 'off';
+    const r = this.room, open = r.roof === 'none' ? 0 : this.roofOpen, on = this.rain !== 'off';
     const k = { off: 0, drizzle: 0.45, steady: 0.75, storm: 1 }[this.rain];
     const muffle = WALL_MUFFLE[r.walls] ?? 1;
     // the window layer falls off with distance: full within a metre, about a quarter at 4 m
     const near = (r.windows || 0) / (1 + Math.max(0, this.windowDistance - 1) * 0.9);
     const want = {
-      roof: on && r.roof !== 'none' ? 0.9 * k : 0,
+      roof: on && r.roof !== 'none' ? 0.9 * k * (1 - open) : 0,
       window: on ? 0.85 * near * (0.5 + 0.5 * k) : 0,
-      ambient: on ? 0.6 * k * muffle : 0,
-      wind: this.rain === 'storm' ? 0.55 * muffle : 0,
+      ambient: on ? 0.6 * k * muffle * (1 + open) : 0,
+      wind: this.rain === 'storm' ? 0.55 * muffle * (1 + 0.6 * open) : 0,
       sea: (r.sea || 0) * muffle,
       fire: r.fire === 'none' ? 0 : 0.75 * this.fire,
     };
@@ -215,7 +229,7 @@ export class Ambience {
       if (L) this._ramp(L.gain.gain, v, secs);
     }
     if (!only) {
-      this._ramp(this.outside.frequency, WALL_LOWPASS[r.walls] ?? 9000, secs);
+      this._ramp(this.outside.frequency, this._lowpass(), secs);
       // the room's own air is a touch louder when the rain is quiet
       this._ramp(this.roomTone.gain, on ? 0.05 : 0.09, secs);
     }
