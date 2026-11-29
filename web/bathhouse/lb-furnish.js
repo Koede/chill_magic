@@ -237,7 +237,7 @@ LB.modules.furnish = function (LB) {
   fit('fern_02', { dir: '../web/assets/plants-instruments/', scale: 0.7, fallback: () => { const g = new T.Group(); for (let i = 0; i < 7; i++) { const l = E.box(0.02, 0.5, 0.1, E.flat(0x3f6b3a, { rough: 0.8 }), 0, 0.25, 0, g); l.rotation.set(0.5, i * 0.9, 0.4); } return g; } }, o => { o.position.set(5.85, 0, 6.60); D.add(o); });
   fit('planter_pot_clay', { dir: 'props/polyhaven/', h: 0.28, fallback: () => { const g = new T.Group(); cyl(0.14, 0.10, 0.26, E.flat(0xb5654a, { rough: 0.85 }), 0, 0.13, 0, g, 16); return g; } }, o => { o.position.set(0.60, 0, 6.60); D.add(o);
     fit('moss_01', { dir: '../web/assets/plants-instruments/', max: 0.24, fallback: () => { const g = new T.Group(); E.mesh(new T.SphereGeometry(0.1, 10, 6), E.flat(0x4e6b34, { rough: 1 }), 0, 0, 0, g).scale.y = 0.5; return g; } }, m => { m.position.set(0.60, 0.26, 6.60); D.add(m); }); });
-  E.box(0.70, 0.012, 1.0, boucle, 1.50, 0.006 + 0.004, 3.30, D);
+  E.box(0.62, 0.012, 1.0, boucle, 1.47, 0.006 + 0.004, 3.30, D);      // ends at x 1.78 where the raised coping starts, so it no longer sinks into it
   { const hook = mk(1.95, 1.70, 0.03); cyl(0.012, 0.012, 0.09, brass, 0, 0.0, 0.045, hook, 8).rotation.x = PI / 2; E.mesh(new T.SphereGeometry(0.02, 8, 6), brightBrass, 0, 0, 0.095, hook);
     const robeM = E.mat('curly_teddy_natural', { size: 0.3, ao: true, tint: [0.7, 0.82, 0.72] });
     E.box(0.34, 0.80, 0.05, robeM, 0, -0.42, 0.075, hook); E.box(0.10, 0.60, 0.07, robeM, -0.20, -0.45, 0.08, hook).rotation.z = 0.08; E.box(0.10, 0.60, 0.07, robeM, 0.20, -0.45, 0.08, hook).rotation.z = -0.08; }
