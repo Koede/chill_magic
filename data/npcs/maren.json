@@ -14,9 +14,185 @@
     "A low laugh she tries to hide"
   ],
   "lines": [
-    {"id": "maren_greeting_evening_01", "situation": "greeting_evening", "text": "Hands first. Then the water. Twenty years and I've never once been talked out of that rule."},
-    {"id": "maren_greeting_night_01", "situation": "greeting_night", "text": "Late for a bath. Good. The tub's quietest now, and so am I."},
-    {"id": "maren_weather_01", "situation": "weather", "text": "Rain on the bath roof sounds like the whole castle breathing out. I'd not trade it."},
-    {"id": "maren_farewell_01", "situation": "farewell", "text": "Off you go. Sleep well, and mind the second step."}
+    {
+      "id": "maren_greeting_morning_01",
+      "situation": "greeting_morning",
+      "text": "Morning. Hands first, then the water. The tub's been warm since five, and so have I."
+    },
+    {
+      "id": "maren_greeting_morning_02",
+      "situation": "greeting_morning",
+      "text": "Up before breakfast for a bath? Good. Nobody else in this castle has the sense. Shoes off at the door."
+    },
+    {
+      "id": "maren_greeting_afternoon_01",
+      "situation": "greeting_afternoon",
+      "text": "Afternoon. The steam is just right at this hour, so don't stand in it for long. Hands first."
+    },
+    {
+      "id": "maren_greeting_afternoon_02",
+      "situation": "greeting_afternoon",
+      "text": "You're here for the warm room, I hope. Towels are on the left, and the left is the correct side."
+    },
+    {
+      "id": "maren_greeting_evening_01",
+      "situation": "greeting_evening",
+      "text": "Hands first. Then the water. Twenty years and I've never once been talked out of that rule."
+    },
+    {
+      "id": "maren_greeting_evening_02",
+      "situation": "greeting_evening",
+      "text": "Evening. The lanterns are lit in the bath house already. Mind the wet step, it's the only honest thing in this building."
+    },
+    {
+      "id": "maren_greeting_night_01",
+      "situation": "greeting_night",
+      "text": "Late for a bath. Good. The tub's quietest now, and so am I."
+    },
+    {
+      "id": "maren_greeting_night_02",
+      "situation": "greeting_night",
+      "text": "Still up? The bath is yours until the lamps go down, and then it's mine to scrub."
+    },
+    {
+      "id": "maren_weather_01",
+      "situation": "weather",
+      "text": "Rain on the bath roof sounds like the whole castle breathing out. I'd not trade it."
+    },
+    {
+      "id": "maren_weather_02",
+      "situation": "weather",
+      "text": "Fog on the windows and the bath gone soft and grey. Good weather for not hurrying anything."
+    },
+    {
+      "id": "maren_weather_03",
+      "situation": "weather",
+      "text": "Wind's come round to the sea. The lanterns flicker and the water hates it. So do I."
+    },
+    {
+      "id": "maren_weather_04",
+      "situation": "weather",
+      "text": "Rain's easing off the roof. You can hear the drips find the drain one at a time, like a clerk counting."
+    },
+    {
+      "id": "maren_weather_05",
+      "situation": "weather",
+      "text": "Frost on the glass this morning, so I brought the warm towels down early. Don't thank me, just dry off."
+    },
+    {
+      "id": "maren_gossip_01",
+      "situation": "gossip",
+      "text": "Mother Hesketh says someone's been taking the good soap. I said it was the bubbles. She didn't laugh, which is how I knew it was her."
+    },
+    {
+      "id": "maren_gossip_02",
+      "situation": "gossip",
+      "text": "The ghost in the courtyard fountain has been at my linen press again, folding towels into swans. Nobody asked her to. They're very good swans."
+    },
+    {
+      "id": "maren_gossip_03",
+      "situation": "gossip",
+      "text": "Tobiah Reed brought up a basket of lavender from the glasshouse. He said it was for the water. He said it with the face of a man who's been caught."
+    },
+    {
+      "id": "maren_gossip_04",
+      "situation": "gossip",
+      "text": "A parcel came up the path for 'the one who scrubs'. Ruth Abernathy left it with the post. I've decided it's for me."
+    },
+    {
+      "id": "maren_gossip_05",
+      "situation": "gossip",
+      "text": "The lamp in the east corridor blinked twice at me on the stairs. I bowed. Manners are manners, even for a building."
+    },
+    {
+      "id": "maren_hint_secret_01",
+      "situation": "hint_secret",
+      "text": "Every bath house has a draft from somewhere. This one comes from behind the library shelves, and the warm air knows the way better than I do."
+    },
+    {
+      "id": "maren_hint_secret_02",
+      "situation": "hint_secret",
+      "text": "Linen goes up by the servants' stair, behind the dresser in the kitchen. If you've ever wondered why the sheets are always warm, that's why."
+    },
+    {
+      "id": "maren_hint_secret_03",
+      "situation": "hint_secret",
+      "text": "There's a room that isn't on any plan, and it has the best rain in the castle. I'm not saying where. The rain will tell you."
+    },
+    {
+      "id": "maren_hint_secret_04",
+      "situation": "hint_secret",
+      "text": "The oldest towels in the castle came up from below the scroll rack in the archive. Wynn says nobody has asked for them in two hundred years. Ask her nicely."
+    },
+    {
+      "id": "maren_hint_secret_05",
+      "situation": "hint_secret",
+      "text": "The study desk has a drawer that opens only for someone who asks it properly. I'm only the bath-keeper, so I wouldn't know the words."
+    },
+    {
+      "id": "maren_gift_01",
+      "situation": "gift",
+      "text": "Here, a clean towel, warm from the press. Keep it. I've got forty more and they all look alike."
+    },
+    {
+      "id": "maren_gift_02",
+      "situation": "gift",
+      "text": "Lavender soap from the glasshouse. Hands first with this one too, mind."
+    },
+    {
+      "id": "maren_gift_03",
+      "situation": "gift",
+      "text": "A slow candle for the tub, smelling of wet stone and cedar. Light it after the bath, not before."
+    },
+    {
+      "id": "maren_gift_04",
+      "situation": "gift",
+      "text": "Tea? For me? Set it on the rim. I'll drink it between rinses, which is the only time I ever get to sit."
+    },
+    {
+      "id": "maren_farewell_01",
+      "situation": "farewell",
+      "text": "Off you go. Sleep well, and mind the second step."
+    },
+    {
+      "id": "maren_farewell_02",
+      "situation": "farewell",
+      "text": "Dry your hair before you go out in the fog. I'm not telling you twice."
+    },
+    {
+      "id": "maren_farewell_03",
+      "situation": "farewell",
+      "text": "Go on. The lanterns will see you to the stairs. They're nosy, but they're kind."
+    },
+    {
+      "id": "maren_farewell_04",
+      "situation": "farewell",
+      "text": "Mind the wet step, and come back when the water's warm again."
+    },
+    {
+      "id": "maren_rainy_night_01",
+      "situation": "rainy_night",
+      "text": "The rain's come down hard on the bath roof. It sounds like the whole castle is rinsing its hair."
+    },
+    {
+      "id": "maren_rainy_night_02",
+      "situation": "rainy_night",
+      "text": "Candles lit in every alcove and the steam gone thick and gold. This is the hour I'd keep for myself, if the castle let me."
+    },
+    {
+      "id": "maren_rainy_night_03",
+      "situation": "rainy_night",
+      "text": "Rain on the glass and the water too hot for anyone sensible. Sit down and let it do the work."
+    },
+    {
+      "id": "maren_rainy_night_04",
+      "situation": "rainy_night",
+      "text": "You can't hear the sea in a storm like this, only the roof. I've always thought that's a kindness."
+    },
+    {
+      "id": "maren_rainy_night_05",
+      "situation": "rainy_night",
+      "text": "Pull the blanket up, and don't lie down in the wet. Sit up. Dry hands first, then the cup."
+    }
   ]
 }

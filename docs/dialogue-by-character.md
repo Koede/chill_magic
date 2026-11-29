@@ -7,7 +7,7 @@ do not edit by hand.
 ## Summary
 
 - Elenwë: 693 lines (`data/lines.csv`)
-- Residents and visitors: 868 lines across 25 characters (`data/npcs/`)
+- Residents and visitors: 900 lines across 25 characters (`data/npcs/`)
 
 ## Elenwë (693 lines)
 
@@ -1626,25 +1626,75 @@ Laundress. The laundry room; comes up the cliff path on Tuesdays with the clean 
 - `lindqvist_rainy_night_04`: Nights like this I think about the sea coming up over the path. Then I think about tea, and I feel better.
 - `lindqvist_rainy_night_05`: There's nothing like clean sheets on a wet night. Crisp, cold at first, then warm as anything. Go on, wrap up in them.
 
-## Maren Ashby (4 lines)
+## Maren Ashby (36 lines)
 
 Bath-keeper and linen-mistress. The Lantern Bath and the linen press behind the Baths.
+
+### greeting_morning
+
+- `maren_greeting_morning_01`: Morning. Hands first, then the water. The tub's been warm since five, and so have I.
+- `maren_greeting_morning_02`: Up before breakfast for a bath? Good. Nobody else in this castle has the sense. Shoes off at the door.
+
+### greeting_afternoon
+
+- `maren_greeting_afternoon_01`: Afternoon. The steam is just right at this hour, so don't stand in it for long. Hands first.
+- `maren_greeting_afternoon_02`: You're here for the warm room, I hope. Towels are on the left, and the left is the correct side.
 
 ### greeting_evening
 
 - `maren_greeting_evening_01`: Hands first. Then the water. Twenty years and I've never once been talked out of that rule.
+- `maren_greeting_evening_02`: Evening. The lanterns are lit in the bath house already. Mind the wet step, it's the only honest thing in this building.
 
 ### greeting_night
 
 - `maren_greeting_night_01`: Late for a bath. Good. The tub's quietest now, and so am I.
+- `maren_greeting_night_02`: Still up? The bath is yours until the lamps go down, and then it's mine to scrub.
 
 ### weather
 
 - `maren_weather_01`: Rain on the bath roof sounds like the whole castle breathing out. I'd not trade it.
+- `maren_weather_02`: Fog on the windows and the bath gone soft and grey. Good weather for not hurrying anything.
+- `maren_weather_03`: Wind's come round to the sea. The lanterns flicker and the water hates it. So do I.
+- `maren_weather_04`: Rain's easing off the roof. You can hear the drips find the drain one at a time, like a clerk counting.
+- `maren_weather_05`: Frost on the glass this morning, so I brought the warm towels down early. Don't thank me, just dry off.
+
+### gossip
+
+- `maren_gossip_01`: Mother Hesketh says someone's been taking the good soap. I said it was the bubbles. She didn't laugh, which is how I knew it was her.
+- `maren_gossip_02`: The ghost in the courtyard fountain has been at my linen press again, folding towels into swans. Nobody asked her to. They're very good swans.
+- `maren_gossip_03`: Tobiah Reed brought up a basket of lavender from the glasshouse. He said it was for the water. He said it with the face of a man who's been caught.
+- `maren_gossip_04`: A parcel came up the path for 'the one who scrubs'. Ruth Abernathy left it with the post. I've decided it's for me.
+- `maren_gossip_05`: The lamp in the east corridor blinked twice at me on the stairs. I bowed. Manners are manners, even for a building.
+
+### hint_secret
+
+- `maren_hint_secret_01`: Every bath house has a draft from somewhere. This one comes from behind the library shelves, and the warm air knows the way better than I do.
+- `maren_hint_secret_02`: Linen goes up by the servants' stair, behind the dresser in the kitchen. If you've ever wondered why the sheets are always warm, that's why.
+- `maren_hint_secret_03`: There's a room that isn't on any plan, and it has the best rain in the castle. I'm not saying where. The rain will tell you.
+- `maren_hint_secret_04`: The oldest towels in the castle came up from below the scroll rack in the archive. Wynn says nobody has asked for them in two hundred years. Ask her nicely.
+- `maren_hint_secret_05`: The study desk has a drawer that opens only for someone who asks it properly. I'm only the bath-keeper, so I wouldn't know the words.
+
+### gift
+
+- `maren_gift_01`: Here, a clean towel, warm from the press. Keep it. I've got forty more and they all look alike.
+- `maren_gift_02`: Lavender soap from the glasshouse. Hands first with this one too, mind.
+- `maren_gift_03`: A slow candle for the tub, smelling of wet stone and cedar. Light it after the bath, not before.
+- `maren_gift_04`: Tea? For me? Set it on the rim. I'll drink it between rinses, which is the only time I ever get to sit.
 
 ### farewell
 
 - `maren_farewell_01`: Off you go. Sleep well, and mind the second step.
+- `maren_farewell_02`: Dry your hair before you go out in the fog. I'm not telling you twice.
+- `maren_farewell_03`: Go on. The lanterns will see you to the stairs. They're nosy, but they're kind.
+- `maren_farewell_04`: Mind the wet step, and come back when the water's warm again.
+
+### rainy_night
+
+- `maren_rainy_night_01`: The rain's come down hard on the bath roof. It sounds like the whole castle is rinsing its hair.
+- `maren_rainy_night_02`: Candles lit in every alcove and the steam gone thick and gold. This is the hour I'd keep for myself, if the castle let me.
+- `maren_rainy_night_03`: Rain on the glass and the water too hot for anyone sensible. Sit down and let it do the work.
+- `maren_rainy_night_04`: You can't hear the sea in a storm like this, only the roof. I've always thought that's a kindness.
+- `maren_rainy_night_05`: Pull the blanket up, and don't lie down in the wet. Sit up. Dry hands first, then the cup.
 
 ## Felix Moreau (36 lines)
 
