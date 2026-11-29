@@ -364,8 +364,17 @@ function create(cfg) {
     return false;
   }
   A.blocked = blocked;
+  /* sitting: A.sit(x, z, yaw, { eye, pitch, stand: { x, z } }) puts you on a seat with a lowered eye; any walking key stands you up at `stand`. A.standUp() does it too. */
+  A.seat = null;
+  A.sit = (x, z, yaw, o) => { o = o || {}; A.seat = { eye: o.eye || 1.1, stand: o.stand || { x: P.x, z: P.z } }; P.x = x; P.z = z; P.yaw = yaw; P.pitch = o.pitch !== undefined ? o.pitch : -.2; P.vx = P.vz = 0; };
+  A.standUp = () => { const s = A.seat; if (!s) return; A.seat = null; P.x = s.stand.x; P.z = s.stand.z; P.vx = P.vz = 0; };
   function walk(dt) {
     let fx = 0, fz = 0;
+    if (A.seat) {
+      if (keys.KeyW || keys.KeyS || keys.KeyA || keys.KeyD || keys.ArrowUp || keys.ArrowDown || Math.hypot(stick.x, stick.y) > .4) A.standUp();
+      else { P.eye = ease(P.eye, A.seat.eye, 8, dt); if (keys.ArrowLeft) P.yaw += 1.6 * dt; if (keys.ArrowRight) P.yaw -= 1.6 * dt; camera.position.set(P.x, P.eye, P.z); camera.rotation.order = 'YXZ'; camera.rotation.y = P.yaw; camera.rotation.x = P.pitch; return; }
+    }
+    if (P.eye < 1.62) P.eye = Math.min(1.62, ease(P.eye, 1.62, 8, dt) + .002);
     if (keys.KeyW || keys.ArrowUp) fz -= 1; if (keys.KeyS || keys.ArrowDown) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
     fx += stick.x; fz += stick.y;
     const L = Math.hypot(fx, fz); if (L > 1) { fx /= L; fz /= L; }
