@@ -25,3 +25,9 @@ Secrets stay hidden until found (found ones are remembered in localStorage).
 - Room pages live in `web/potion-lab/`, `web/greenhouse/` and `web/observatory/` so the hub (`web/hub/data.js`) finds them by slug.
 - The observatory doorway is now a stone arch with an oak door, ironwork and a dark stair behind it. It still says the way is stuck.
 - Render kit trial: `web/towers/trial.html?room=observatory&preset=painterly` (or `photoreal-hero`, or `none`) runs the same room on three r170 through `three170.js`, a small compatibility layer. Stills in `docs/towers-render-trial/`. Result: both presets came out darker and flatter than the current look (the copper dome went nearly black until its materials are tuned), so the rooms keep the current renderer. The trial page stays as an opt-in for later tuning.
+
+## Observatory furnishing (round three)
+
+- Tall south window with a stone **window seat for two** (cushions, quilt), a stool at the chart table and a velvet armchair by the stove: all sittable (move to stand).
+- Three **gold-leaf star charts** on the wall (readable), a third mood **Drizzly night** (key 3): dimmed stars and fine drizzle streaks falling through the open dome slot, drizzle rain sound.
+- Game shell hook needed (do not edit here): add `'observatory': {}` to `AREAS` and `observatory: 'The Observatory'` to `NAMES` in `web/game/game.js`; the oak door still says it is stuck until the Star Tower stair landing exists.
