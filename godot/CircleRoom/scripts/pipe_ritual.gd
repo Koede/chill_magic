@@ -310,7 +310,6 @@ func say(who: String, key: String) -> void:
 	if pool.is_empty():
 		return
 	var text := str(pool[randi() % pool.size()])
-	text = RegEx.create_from_string("\\[[^\\]]*\\]\\s*").sub(text, "", true)
 	b.use._note("%s: %s" % [NAMES[who], text], 5.5)
 	if b.actors != null:
 		b.actors.talk(WHO[who])

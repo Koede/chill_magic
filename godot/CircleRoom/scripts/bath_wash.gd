@@ -86,7 +86,6 @@ func say(who: String, key: String) -> void:
 	if list.is_empty() or not b.folk.has(who):
 		return
 	var t: String = list[randi() % list.size()]
-	t = t.replace("[soft laugh]", "").replace("[sigh]", "").replace("[laugh]", "").strip_edges()
 	var nm: String = "Elenwë" if who == "elenwe" else b.second_name.capitalize()
 	b.use._note("%s: %s" % [nm, t], 6.0)
 	if b.actors != null:

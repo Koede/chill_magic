@@ -65,10 +65,8 @@ func say(who: String, key: String, index := -1) -> void:
 	if list.is_empty() or not b.folk.has(who):
 		return
 	var t: String = list[(index if index >= 0 else randi()) % list.size()]
-	for cue in ["[soft laugh]", "[laughs]", "[laugh]", "[giggles]", "[giggle]", "[sighs]", "[sigh]", "[gasps]", "[hums]", "[brightens]", "[coughs]"]:
-		t = t.replace(cue, "")
 	var name_: String = "Elenwë" if who == "elenwe" else b.second_name.capitalize()
-	b.use._note("%s: %s" % [name_, t.replace("  ", " ").strip_edges()], 6.0)
+	b.use._note("%s: %s" % [name_, t], 6.0)
 	lines_said.append([who, key])
 	if b.actors != null:
 		b.actors.talk(who)
