@@ -96,18 +96,10 @@ func _circle(room: Node3D) -> void:
 	for k in INSIDE_OUT:
 		_right_side_out(k)
 	# the den's plaster was one picture stretched round the whole wall; its floor and ceiling one picture each
-	var den: BaseMaterial3D = null      # the wall pieces share one plaster, laid on by where they are, so no join shows
-	for k in ["n1495", "n1496", "n1497", "n1505"]:
-		if _mat(k) == null:
-			continue
-		if den == null:
-			den = _mat(k).duplicate()
-			den.uv1_triplanar = true
-			den.uv1_world_triplanar = true
-			den.uv1_scale = Vector3(0.5, 0.5, 0.5)
-			den.uv1_triplanar_sharpness = 4.0
-			den.texture_repeat = true
-		nodes[k].set_surface_override_material(0, den)
+	# (one skin runs across all three wall pieces, so the same scale keeps them joined; the picture must repeat)
+	for k in ["n1495", "n1496", "n1497"]:
+		_scale(k, Vector3(3.0, 1.3, 1))
+	_scale("n1505", Vector3(1.6, 0.16, 1))
 	_scale("n1503", Vector3(2.44, 2.44, 1))
 	_scale("n1504", Vector3(2.44, 2.44, 1))
 	for k in FLOOR_CUSHIONS:
