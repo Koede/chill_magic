@@ -58,6 +58,8 @@ func _volume(k: String) -> void:
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)))
 
 func _window() -> void:
+	if Slot.testing(self):      # a test never takes your screen or cursor
+		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if values.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 # turning your head: radians for a mouse movement

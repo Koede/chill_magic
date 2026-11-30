@@ -159,7 +159,7 @@ func close() -> void:
 	Slot.hold(self, false)
 	Slot.mouse(self, mouse_was)
 	# the grid's copies share one mixer: what a key-mashing check turned down must not silence its neighbours
-	if Slot.testing(self) and not Slot.has(self, "--settingstest"):
+	if Slot.testing(self) and get_parent().get_children().all(func(n): return n.get_script() == null or not n.get_script().resource_path.ends_with("extras_check.gd")):
 		for k in Settings.DEFAULTS:
 			if Settings.values[k] != Settings.DEFAULTS[k]:
 				Settings.put(k, Settings.DEFAULTS[k])
