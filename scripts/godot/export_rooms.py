@@ -5,13 +5,16 @@
     ... and the same for potion-lab, greenhouse, garden, library
 
 Wait for the tab's title to say "export: done". The page writes godot/CircleRoom/model/wings/<room>.glb and .json,
-then this server shrinks the textures (slim_glb.py). Copy any new sounds with:  python scripts/godot/export_rooms.py audio
+then this server shrinks the textures (slim_glb.py), moves them to model/wings/tex where rooms share them, and
+copies the sounds asked for (also: python scripts/godot/export_rooms.py audio).
 """
 import functools
+import hashlib
 import http.server
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -89,6 +92,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         print(f"saved {OUT / name} ({len(data):,} bytes)", flush=True)
         if name.endswith(".glb"):
             subprocess.run([sys.executable, str(ROOT / "scripts" / "godot" / "slim_glb.py"), str(OUT / name)], check=False)
+            share(OUT / name)
+            tidy()
         else:
             audio()
         self.send_response(204)
@@ -96,6 +101,68 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+def share(glb: Path):
+    """Move a room's pictures out of its .glb into model/wings/tex, named by their content, so rooms share one copy."""
+    d = glb.read_bytes()
+    size = struct.unpack("<I", d[12:16])[0]
+    j = json.loads(d[20:20 + size])
+    blob = d[28 + size:]
+    views = j["bufferViews"]
+    taken = set()
+    tex = OUT / "tex"
+    for image in j.get("images", []):
+        if "bufferView" not in image:
+            continue
+        index = image.pop("bufferView")
+        view = views[index]
+        start = view.get("byteOffset", 0)
+        data = blob[start:start + view["byteLength"]]
+        name = hashlib.sha1(data).hexdigest()[:16] + (".png" if image.pop("mimeType") == "image/png" else ".jpg")
+        image["uri"] = "tex/" + name
+        taken.add(index)
+        tex.mkdir(parents=True, exist_ok=True)
+        if not (tex / name).exists():
+            (tex / name).write_bytes(data)
+            # seen in a room, so with mipmaps; Godot fills in the rest of this file when it imports
+            lines = ["[remap]", "", 'importer="texture"', 'type="CompressedTexture2D"', "", "[params]", "", "mipmaps/generate=true", ""]
+            (tex / (name + ".import")).write_bytes(chr(10).join(lines).encode())
+    if not taken:
+        return
+    chunk, kept, new_index = bytearray(), [], {}
+    for i, view in enumerate(views):
+        if i in taken:
+            continue
+        start = view.get("byteOffset", 0)
+        data = blob[start:start + view["byteLength"]]
+        chunk += b"\0" * (-len(chunk) % 4)
+        view["byteOffset"] = len(chunk)
+        chunk += data
+        new_index[i] = len(kept)
+        kept.append(view)
+    chunk += b"\0" * (-len(chunk) % 4)
+    for accessor in j["accessors"]:
+        accessor["bufferView"] = new_index[accessor["bufferView"]]
+    j["bufferViews"] = kept
+    j["buffers"][0]["byteLength"] = len(chunk)
+    text = json.dumps(j, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    out = struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(chunk)) + struct.pack("<II", len(text), 0x4E4F534A) + text
+    glb.write_bytes(out + struct.pack("<II", len(chunk), 0x004E4942) + bytes(chunk))
+    print(f"{glb.name}: pictures shared, {len(d) / 1e6:.1f} MB -> {glb.stat().st_size / 1e6:.1f} MB", flush=True)
+
+
+def tidy():
+    """Drop shared pictures that no room refers to any more."""
+    used = set()
+    for glb in OUT.glob("*.glb"):
+        d = glb.read_bytes()
+        j = json.loads(d[20:20 + struct.unpack("<I", d[12:16])[0]])
+        used.update(i["uri"].split("/")[-1] for i in j.get("images", []) if "uri" in i)
+    for f in (OUT / "tex").glob("*"):
+        if f.name.removesuffix(".import") not in used:
+            f.unlink()
 
 
 def audio():
@@ -127,6 +194,10 @@ def audio():
 if __name__ == "__main__":
     if sys.argv[1:] == ["audio"]:
         audio()
+    elif sys.argv[1:] == ["share"]:
+        for f in sorted(OUT.glob("*.glb")):
+            share(f)
+        tidy()
     else:
         Handler.extensions_map.update({".js": "text/javascript", ".glb": "model/gltf-binary"})
         port = int(sys.argv[1]) if len(sys.argv) > 1 else 8793

@@ -19,6 +19,8 @@ const AMBIENT := {
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.8, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
+static var checking := false
+
 @export var id := ""
 
 var data: Dictionary
@@ -119,7 +121,9 @@ func _ready() -> void:
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
-	if Slot.has(self, "--wingtest"):
+	# only the room the check starts in: a door it goes through must not start a second one
+	if Slot.has(self, "--wingtest") and not checking:
+		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
 
 func _index(n: Node) -> void:
@@ -307,7 +311,10 @@ func _look(n: String, alpha: float, energy: float, tint = null) -> void:
 	if node == null:
 		return
 	for c in node.get_children():
-		if c.has_meta("soft"):
+		if c.has_meta("soft") and c.get_meta("soft") == "line":
+			var lm: StandardMaterial3D = c.material_override
+			lm.albedo_color.a = alpha
+		elif c.has_meta("soft"):
 			var sm: ShaderMaterial = c.material_override
 			if c.get_meta("soft") == "glow":
 				sm.set_shader_parameter("strength", alpha * 1.3)
@@ -566,6 +573,13 @@ func use(i: int) -> void:
 	if extra != null and extra.has_method("used"):
 		extra.used(i, step)
 	player.follow(i, step, play)
+
+## only the movements of one recorded use, without its words
+func mime(i: int, k: int) -> void:
+	var step: Dictionary = data.ix[i].steps[k].duplicate()
+	step.merge({"events": [], "labels": {}, "enabled": {}, "lights": []}, true)
+	step.erase("grid")
+	plays.append({"i": -1, "k": k, "step": step, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}})
 
 func _step_play(p: Dictionary, dt: float) -> bool:
 	p.t += dt

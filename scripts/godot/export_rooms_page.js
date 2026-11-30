@@ -166,7 +166,8 @@
   const texturesOf = () => { const s = new Set(); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap', 'metalnessMap']) if (m[k]) s.add(m[k]); }); return [...s]; };
   say('waiting for textures');
   await sleep(2500);
-  try { await until(() => texturesOf().every(t => !t.image || t.image.complete !== false && (t.image.width > 0)), 40000); } catch (e) { console.warn('some textures never arrived'); }
+  const there = t => !!(t.image && t.image.complete !== false && t.image.width > 0);
+  try { await until(() => texturesOf().every(there), 40000); } catch (e) { console.warn('some textures never arrived'); }
   A.renderer.render = () => {};          // nothing needs drawing while it is stepped
   fakeTimers();
   if (A.startMood) A.startMood();
@@ -333,6 +334,7 @@
     } else if (m.isMeshStandardMaterial || m.isMeshBasicMaterial) { n = m.clone(); n.name = m.name || ''; n.envMap = null; n.lightMap = null; n.aoMap = null; n.bumpMap = null; n.skinning = false;
       if (n.isMeshStandardMaterial) { n.metalnessMap = null; if (n.roughnessMap) { if (n.metalness > 0) { n.roughnessMap = roughTex(n.roughnessMap); n.metalnessMap = n.roughnessMap; } } }
     } else n = new T.MeshStandardMaterial({ color: m.color || 0xffffff, map: m.map || null, side: m.side, transparent: m.transparent, opacity: m.opacity, vertexColors: m.vertexColors });
+    for (const k of ['map', 'normalMap', 'emissiveMap', 'alphaMap', 'roughnessMap', 'metalnessMap']) if (n[k] && !there(n[k])) { console.warn('left out a picture that never arrived: ' + k); n[k] = null; }
     for (const k of ['map', 'normalMap', 'emissiveMap', 'alphaMap']) shareImage(n[k]);
     if (!n.metalnessMap) shareImage(n.roughnessMap);
     if (n.transparent && n.opacity < .02) n.opacity = .02;
