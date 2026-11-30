@@ -45,7 +45,7 @@ PATCHES = {
         # a stair or a door that leaves the page is only written down
         ("function leaveTo(url, stuck, onStuck) {\n", "function leaveTo(url, stuck, onStuck) {\n"
          "  if (window.__manual) { window.__leave(url); $('fade').classList.remove('on'); S.busy = false; S.leaving = false; return; }\n"),
-        ("window.__things = things; window.__scene = scene;", "window.__libx = { frame: () => frame(), sfx, walkable, setRain, openBook, BOOKS, ribbon, renderer, yaw: () => yaw, pitch: () => pitch }; window.__things = things; window.__scene = scene;"),
+        ("window.__things = things; window.__scene = scene;", "window.__libx = { frame: () => frame(), sfx, walkable, setRain, openBook, BOOKS, ribbon, renderer, yaw: () => yaw, pitch: () => pitch, named: () => ({ ladder, ribbon, spinner, globeCap, starChart, rugCorner, rune: runeMat.userData.m, caseDoor, floaters: floaters.map(f => f.b), flames: candles.map(c => c.flame), glows: candles.map(c => c.glow), candleLights: candles.map(c => c.light || {}), nookFlames: nookLanterns.map(l => l.f), nookGlows: nookLanterns.map(l => l.gl) }) }; window.__things = things; window.__scene = scene;"),
     ],
 }
 EMPTY = {"/web/shared/polish.js", "/web/shared/view-stream.js"}   # page chrome that would add things of its own

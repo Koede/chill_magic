@@ -195,6 +195,12 @@ func _ready() -> void:
 	var alike := {}     # a wall of drawers: a few are used in full, the rest only looked at
 	for round_ in 2:
 		var later := []
+		if round_ == 1 and not todo.is_empty():
+			# a way may have opened since the first look (the garden's salmonberries)
+			reach = []
+			me.level = 0
+			me.pos = spawn
+			flood()
 		for i in todo:
 			var t: Dictionary = room.data.ix[i]
 			if t.steps.is_empty() or (room.extra != null and room.extra.has_method("owns") and room.extra.owns(i)):

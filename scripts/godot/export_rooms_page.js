@@ -158,6 +158,7 @@
       moods: [['drizzle', '1', 0], ['rain', '2', 1], ['storm', '3', 2]].map(([n, k, r]) => ({ id: n, label: n, key: k, apply: () => { S.gold = 0; L.setRain(r); } }))
         .concat([{ id: 'gold', label: 'golden hour', key: 'G', apply: () => { S.gold = 1; S.goldK = 1; } }]),
       startMood: () => { S.gold = 0; L.setRain(1); },
+      named: () => L.named(),
       start: () => {}
     };
   }
@@ -329,6 +330,7 @@
     const n = t.clone(); n.image = c; n.format = T.RGBFormat; n.needsUpdate = true; return n; };
   const cleanMat = m => {
     if (matCache.has(m)) return matCache.get(m);
+    m.userData = {};     // a room may keep whole objects in here, which cannot be copied
     let n;
     if (m.isShaderMaterial) { n = new T.MeshStandardMaterial({ color: 0x6fb7c4, transparent: true, opacity: .5, side: m.side }); n.name = 'fx_shader_' + shaders.length;
       const u = m.uniforms || {}; shaders.push({ name: n.name, kind: u.uDeep ? 'water' : u.uFlare ? 'fire' : u.uSize ? 'window' : u.uGold ? 'beam' : 'other', deep: u.uDeep ? lin(u.uDeep.value) : null });
