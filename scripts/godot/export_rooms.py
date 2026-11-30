@@ -1,0 +1,133 @@
+"""Serve the repository so the web rooms can export themselves for Godot.
+
+    python scripts/godot/export_rooms.py [port]        (default 8793)
+    open http://127.0.0.1:8793/web/observatory/index.html?export&w=1&nostart
+    ... and the same for potion-lab, greenhouse, garden, library
+
+Wait for the tab's title to say "export: done". The page writes godot/CircleRoom/model/wings/<room>.glb and .json,
+then this server shrinks the textures (slim_glb.py). Copy any new sounds with:  python scripts/godot/export_rooms.py audio
+"""
+import functools
+import http.server
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "godot" / "CircleRoom"
+OUT = GAME / "model" / "wings"
+ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library"]
+ALLOWED = {f"{r}.{e}" for r in ROOMS for e in ("glb", "json")}
+INJECT = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_rooms_page.js";document.body.appendChild(s)})</script>'
+
+# the web code keeps its clock and a few things to itself: these let the exporter step the room by hand and reach them.
+# Each change must find its text exactly once, so a change to the web room that breaks the export is noticed.
+PATCHES = {
+    "/web/towers/kit.js": [
+        ("const dt = Math.min(clock.getDelta(), .05); elapsed", "const dt = window.__manual || Math.min(clock.getDelta(), .05); elapsed"),
+        ("    requestAnimationFrame(frame);\n  }\n  function resolve", "    if (!window.__manual) requestAnimationFrame(frame);\n  }\n  function resolve"),
+        ("  frame();\n\n  // ---- test hook", "  ctx.__frame = () => frame(); ctx.__resolve = (x, z) => resolve(x, z);\n  frame();\n\n  // ---- test hook"),
+    ],
+    "/web/courtyards/court-kit.js": [
+        ("  W.free = free;\n", "  W.free = free; W.__areas = areas; W.__interacts = interacts;\n"),
+        ("    renderer.render(scene, camera);\n    requestAnimationFrame(frame);", "    renderer.render(scene, camera);\n    if (!window.__manual) requestAnimationFrame(frame);"),
+        ("    W.sim(dt);\n", "    if (window.__manual) return;\n    W.sim(dt);\n"),
+    ],
+    "/web/library/index.html": [
+        ("  requestAnimationFrame(frame);   // first", "  if (!window.__manual) requestAnimationFrame(frame);   // first"),
+        ("const dt = Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1);", "const dt = window.__manual || Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1);"),
+        ("window.__things = things; window.__scene = scene;", "window.__libx = { frame: () => frame(), sfx, walkable, setRain, openBook, BOOKS, ribbon, renderer, yaw: () => yaw, pitch: () => pitch }; window.__things = things; window.__scene = scene;"),
+    ],
+}
+EMPTY = {"/web/shared/polish.js", "/web/shared/view-stream.js"}   # page chrome that would add things of its own
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def send_text(self, body: bytes, kind: str):
+        self.send_response(200)
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path, _, query = self.path.partition("?")
+        if path.endswith("/"):
+            path += "index.html"
+        if path in EMPTY:
+            return self.send_text(b"", "text/javascript")
+        html = path.endswith(".html")
+        page = path.startswith("/web/") and path.split("/")[2] in ROOMS and html and "export" in query
+        if path in PATCHES or page:
+            source = (ROOT / path.lstrip("/")).read_text(encoding="utf-8")
+            for old, new in PATCHES.get(path, []):
+                assert source.count(old) == 1, f"{path}: cannot patch {old!r}"
+                source = source.replace(old, new, 1)
+            body = source.encode()
+            if page:
+                body += INJECT
+            return self.send_text(body, "text/html" if html else "text/javascript")
+        super().do_GET()
+
+    def end_headers(self):
+        if not any(h.startswith(b"Cache-Control") for h in getattr(self, "_headers_buffer", [])):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def do_POST(self):
+        name = self.path.rsplit("/", 1)[-1]
+        if not self.path.startswith("/save/") or name not in ALLOWED:
+            self.send_error(404)
+            return
+        data = self.rfile.read(int(self.headers["Content-Length"]))
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / name).write_bytes(data)
+        print(f"saved {OUT / name} ({len(data):,} bytes)", flush=True)
+        if name.endswith(".glb"):
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "godot" / "slim_glb.py"), str(OUT / name)], check=False)
+        else:
+            audio()
+        self.send_response(204)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+def audio():
+    """Copy the sounds the exported rooms ask for into the Godot project."""
+    # footsteps, and the loops under each room (AMBIENT in scripts/wing.gd)
+    want = {f"foley/footstep_fir_{i}" for i in range(1, 5)}
+    want.update(re.findall(r'\["((?:rain|fire|castle|weather)/\w+)"', (GAME / "scripts" / "wing.gd").read_text(encoding="utf-8")))
+    for f in OUT.glob("*.json"):
+        room = json.loads(f.read_text(encoding="utf-8"))
+        for thing in room["ix"]:
+            for step in thing["steps"]:
+                for e in step["events"]:
+                    if e["type"] != "sfx":
+                        continue
+                    if e.get("variants"):
+                        want.update(e["name"][:-1] + str(i + 1) for i in range(e["variants"]))
+                    else:
+                        want.add(e["name"])
+    for name in sorted(want):
+        src = ROOT / "assets" / "audio" / f"{name}.ogg"
+        if not src.exists():
+            print("no sound file for", name)
+            continue
+        dst = GAME / "audio" / "wings" / f"{name}.ogg"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["audio"]:
+        audio()
+    else:
+        Handler.extensions_map.update({".js": "text/javascript", ".glb": "model/gltf-binary"})
+        port = int(sys.argv[1]) if len(sys.argv) > 1 else 8793
+        http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Handler, directory=str(ROOT))).serve_forever()
