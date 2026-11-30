@@ -135,6 +135,7 @@ func wind() -> void:
 	hands.sound("drawer_open.ogg", -10.0)
 	if music == null:
 		music = AudioStreamPlayer.new()
+		music.bus = &"Music"
 		music.stream = hands.cozy.melody(BOX_NOTES, 0.42, 0.14)
 		add_child(music)
 	music.play()

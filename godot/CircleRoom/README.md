@@ -5,12 +5,15 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | | |
 |---|---|
 | Walk | W A S D or arrows, Shift to hurry |
-| Look | Mouse (Esc lets go of it, click takes it back) |
+| Look | Mouse |
 | Use | E, when a line shows at the bottom |
 | Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
-| Sound off and on | M |
+| Sound off and on | M, or in the settings |
+| Settings | Esc: volume, look speed, picture quality, full screen and every key |
 | Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
 | Full screen | F11 |
+
+A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings; at the pipe, the D-pad picks a choice and RB takes it.
 
 Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. The chest turns toward you and she leans in a little while speaking.
 
@@ -62,6 +65,17 @@ The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a f
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only). `scripts/bath_pipe.gd` is an earlier, plainer pipe that is no longer wired in.
 
 **Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+
+## Settings, controller, saving, sound
+
+`scripts/extras.gd` adds these to both rooms.
+
+- **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
+- **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
+- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
+- **Sound** (`scripts/room_air.gd`: sea, rafters, owl, foghorn, footsteps, rain in the bath; `music.gd`: three of the web game's pieces, played live, with rests between them). Recordings are copies from `assets/audio/`.
+
+Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene res://scenes/bath.tscn -- --bathsettingstest`.
 
 **Debug grid.** Check the game only this way: `godot --fixed-fps 30 --path . res://scenes/grid.tscn`, four copies in a 2 x 2 window. Fifteen checks (room walk, bed, memory, greeting, room tour, bath, body and mirror, pipe, bath tour, random key mashing in both rooms, bone watching in both, clothing, round trips) are dealt between the four windows twice each (`-- --rounds=`), with live counts, a total bar and `shots/tally.md`. Runs that pass are recorded in `shots/passed.md`. Failed checks are run again only after their fix is merged (`-- --rerun-failed`; `scripts/godot/grid_parallel.py --rerun-failed` refuses while a fix is unmerged or nothing changed). It always runs flat out. Animations, walks and waits play twice as fast in debug (`-- --speed=`); every game step is the same 1/15 s however fast the machine gets through them; the views are drawn only for the snapshots (every 0.1 game-seconds, `shots/film/run/`). Each failure goes into `shots/ledger.md` as it happens, with the number of the test and the film around it, to be confirmed afterwards. Once the pictures have been looked at, `python scripts/godot/clean_photos.py` deletes every one that was never used or whose ledger line is marked fixed or dismissed. A second grid, `-- --scan --rounds=1`, plays through tours, key mashing and the activities to look for weak design, keeping its files in `shots/scan/`. To test one feature on its own, where it is: `--grid=feat:kiss,feat:roof,feat:pipe` (or `grid_run.py ... -- --featuretest --feature=kiss:juniper`; names in `scripts/feature_check.gd`). With `-- --stay` each window can be driven on its own: `python scripts/godot/grid_cmd.py "all status" "8 run room" "8 tap E" "all photo look"` (verbs in `scripts/grid.gd`). After a run, `python scripts/godot/ledger.py` adds its failures and script errors, with timestamps, to `shots/ledger.md` for review before they go to Linear. Scripts ask `scripts/slot.gd` for keys, flags, scene changes and quitting; new code should do the same.
 
