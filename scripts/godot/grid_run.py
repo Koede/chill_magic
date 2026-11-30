@@ -91,6 +91,7 @@ def main() -> int:
     ap.add_argument("--fixed-fps", type=int, default=30)
     ap.add_argument("--force", action="store_true", help="run even though the debug board says it repeats a run")
     ap.add_argument("--stale-ok", action="store_true", help="launch a copy without the newest unified version (for a before picture)")
+    ap.add_argument("--headless", action="store_true", help="no window and no pictures: for logic, data and merge checks")
     args = ap.parse_args(argv[:cut])
     # only the unified version is launched: a copy that lacks what is merged into the shared branch must merge it first
     git = ["git", "-C", args.path]
@@ -117,15 +118,16 @@ def main() -> int:
         n = int(slot.stem)
         user32 = ctypes.windll.user32
         width, height = user32.GetSystemMetrics(0) // COLUMNS, (user32.GetSystemMetrics(1) - 60) // COLUMNS
-        command = [str(GODOT), "--position", f"{(n % COLUMNS) * width},{(n // COLUMNS) * height + 30}",
-                   "--resolution", f"{width}x{height - 30}", "--fixed-fps", str(args.fixed_fps), "--path", args.path]
+        window = ["--headless"] if args.headless else ["--position", f"{(n % COLUMNS) * width},{(n // COLUMNS) * height + 30}",
+                                                       "--resolution", f"{width}x{height - 30}"]
+        command = [str(GODOT), *window, "--fixed-fps", str(args.fixed_fps), "--path", args.path]
         if args.script:
             command += ["-s", args.script]
         if args.scene:
             command.append(args.scene)
         if user:
             command += ["--", *user]
-        print(f"grid cell {n + 1}: {label}", flush=True)
+        print(f"{'no window' if args.headless else f'grid cell {n + 1}'}: {label}", flush=True)
         with tempfile.TemporaryFile() as out:
             game = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT)
             try:
