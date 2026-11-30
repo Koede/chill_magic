@@ -14,7 +14,7 @@ Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Junip
 
 Talk (E on them) works, with lines from the web room. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
 
-The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
+The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. Then run `python3 scripts/godot/slim_glb.py godot/CircleRoom/model/CircleRoom.glb` (downscales textures over 1024 px, re-encodes JPEGs at q80, turns fully opaque PNGs into JPEGs; keeps the file under GitHub's 50 MB advice). Godot extracts the textures next to each `.glb` when it imports them; those `*_N.jpg/png` files are git-ignored and come back with `godot --headless --import`. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
 
 ## The Lantern Bath
 
@@ -27,5 +27,11 @@ People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godo
 
 The attendants sit on the tub rim and on the poufs by the settee and reach (hair, shoulders, back, towel, cup) with `scripts/bath_pose.gd`: bone directions and hip heights from the web's `lb-figures.js`, a two-bone arm reach. `godot --headless --path . scenes/bath.tscn -- --test-pose` checks hip height, thigh direction and reach. Not seen on a GPU; the hair is not bent clear of the seat.
 
-Not done: your own body in the tub, the towel and teapot props moving, the mirror wipe, the pipe,
-the turning shelf in the circle room. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.
+Your own body (`scripts/bath_body.gd`, `model/folk/player-body.glb` from `extract_folk.py player`) shows in the tub and while you wipe the mirror, never on the settee or while you smoke.
+The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog, and the cleared glass shows the room from a mirrored eye (a small SubViewport); the fog creeps back.
+The pipe (`scripts/bath_pipe.gd`): after the tea, E asks for the pipe. A D choose a plant, E take it (a second one blends), Space or the second pick closes the grinder, hold E to grind, E E for pinches, E E E to press, E to take a match and E to strike, hold E to light, then hold E to draw and let go to breathe out
+(deep breath: the plant's shape; quick: a ring; far too long: a cough). T passes it to Elenwë, who coughs every time (not on cloudmint). Q or Backspace sets it down. Built in code, no sound or scans yet.
+Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
+
+Not done: the towel and teapot props moving, the basin splash and tea-cup poses for your body, the turning shelf in the circle room, the pipe's sound and Poly Haven plant scans.
+Seen only headless so far (no GPU here): the body's pose and scale, the mirror reflection, the smoke look, and the pipe tray position all need an eye on a real GPU. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.
