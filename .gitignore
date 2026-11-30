@@ -4,3 +4,4 @@ __pycache__/
 node_modules/
 tests/screenshots/out/
 tests/out/
+web/bedroom/room-props.glb.js

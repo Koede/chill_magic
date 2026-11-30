@@ -86,6 +86,7 @@ python3 scripts/make_runes.py       # assets/runes, assets/tarot (needs rsvg-con
 python3 scripts/make_sounds.py      # assets/audio (needs NumPy, SciPy, ffmpeg; about 4 minutes)
 python3 scripts/make_textures.py    # assets/textures (needs NumPy, Pillow)
 python3 scripts/make_props.py       # assets/props (needs NumPy, Pillow; uses assets/fonts)
+python3 scripts/build_props_pack.py # web/bedroom/room-props.glb.js, the props pack for the published game (not committed; see docs/publishing.md)
 ```
 
 Setup: `pip install -r requirements.txt` for the texture script, and install `rsvg-convert` (`librsvg2-bin` on Debian/Ubuntu, `librsvg` on Homebrew) for the rune script. The CSV scripts need only standard Python 3. The UI textures may differ by a few bytes between Pillow versions; that is expected.
