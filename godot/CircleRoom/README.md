@@ -10,6 +10,18 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
 | Full screen | F11 |
 
-Elenwë and Juniper are here but still: no animation or talk. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland, the way to the bath, steam. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
+Elenwë and Juniper are here but still: no animation or talk. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
 
 The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
+
+## The Lantern Bath
+
+Open the seashell (E, on the den's wall at the east side of the room) to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
+In the bath: look and press E for the seats, basins, mirror, duck, shell, House Rules and Elenwë and Wynn; look at the tub steps to sit in. Four presses of E run the wash
+(warm + hair, back + rinse, towel, tea); Q stands you up early. `-- --second=maren` swaps Maren in for Wynn.
+
+People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godot/extract_bath_lines.js`. Code: `scripts/bath.gd` (room), `folk.gd`, `bath_use.gd` (things you use),
+`bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`.
+
+Not done: poses and arm IK for the attendants (they walk and stand, face you, and speak), your own body in the tub, the towel and teapot props moving, the mirror wipe, the pipe,
+the turning shelf in the circle room. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.
