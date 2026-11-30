@@ -105,6 +105,7 @@ func _ready() -> void:
 		await _hours()
 	if only in ["", "walks"] and on:
 		await _walks()
+		_sounds()
 	if only in ["", "speed"]:
 		await _speed()
 	print("bubble check: %d failed" % bad)
@@ -204,6 +205,15 @@ func _walks() -> void:
 	view(old2(90, 1.0), old3(TH_(), 2.0, 1.0))
 	for who in ["elenwe", "juniper"]:
 		await _girl(who)
+
+# FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
+func _sounds() -> void:
+	var h = me.hands
+	var up_here := func(p: Vector3) -> bool: return B.flat2(p).distance_to(B.flat2(B.mid())) < B.R2 + 1.6 and p.y > B.FLOOR - 0.05
+	ok("the stove's sounds come from the kitchen", up_here.call(h.fire.STOVE) and h.fire.fire_sound != null and up_here.call(h.fire.fire_sound.global_position), [h.fire.STOVE, h.fire.fire_sound.global_position if h.fire.fire_sound else null])
+	ok("the kettle whistles and its wren rises in the kitchen", up_here.call(h.fire.KETTLE) and h.fire.kettle.all(func(p): return up_here.call(p.global_position)), h.fire.KETTLE)
+	ok("the tea clinks and pours at the table up there", up_here.call(h.cozy.TEA_AT + Vector3.UP * 0.45) and h.cozy.tea_liquid.all(func(l): return up_here.call(l[0].global_position)), h.cozy.TEA_AT)
+	ok("the hints point to the blue door, not the stove", not str(h.SECRETS).contains("by the stove"))
 
 func _girl(who: String) -> void:
 	var folk = room.folk
