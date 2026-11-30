@@ -13,8 +13,10 @@ K.start({
   nav: [{ href: '../potion-lab/', label: '↓ Potion Lab' }, { href: '../towers/', label: 'Towers' }],
   moods: [
     { id: 'day', label: 'Day', audio(a) { a.setWeather('off'); a.setTime('day'); a.setFire(0); } },
-    { id: 'storm', label: 'Thunderstorm', audio(a) { a.setWeather('storm'); a.setTime('night'); a.setFire(0); } }
+    { id: 'storm', label: 'Thunderstorm', audio(a) { a.setWeather('storm'); a.setTime('night'); a.setFire(0); } },
+    { id: 'rain', label: 'Rain', audio(a) { a.setWeather('steady'); a.setTime('day'); a.setFire(0); } }
   ],
+  onEscape(ctx) { ctx.interior && ctx.interior.stand(); },
   soundRoom: 'greenhouse',
   audio(a, ctx) { a.onLightning = s => ctx.flash(s); },
   env: ['#a9c6dc', '#c9c0a0', '#4a5a3a'],
@@ -230,17 +232,18 @@ K.start({
     // mist on the floor
     ctx.mist = K.puffs(ctx, 30, { size: 1.6, rise: .4, color: '#cfe8d8', opacity: .05, spread: 3.5, speed: .05 }); ctx.mist.userData.base.set(0, .05, 0); scene.add(ctx.mist);
     ctx.hemi.intensity = .5;
+    if (window.GreenhouseInterior) ctx.interior = GreenhouseInterior(ctx, { ironM, brassM, oakM, darkM, clayM, soilM, R, DWARF, EAVE, sr, cy, th, leafMesh, pot });
   },
 
   onMood(id, ctx, quiet) {
-    const S = ctx.state; S.stormy = id === 'storm'; if (quiet) { S.storm = S.stormy ? 1 : 0; S.bloom = S.storm; return; }
-    ctx.toast(S.stormy ? 'Thunder rolls in. Somewhere, a very small flower begins to glow.' : 'Warm, bright and humid. The glass is fogged at the edges.');
+    const S = ctx.state; S.stormy = id === 'storm'; S.rainy = id === 'rain'; if (quiet) { S.storm = S.stormy ? 1 : S.rainy ? .5 : 0; S.bloom = S.stormy ? 1 : 0; return; }
+    ctx.toast(S.rainy ? 'Rain, soft and steady, loud on every pane. The plants lean toward the sound.' : S.stormy ? 'Thunder rolls in. Somewhere, a very small flower begins to glow.' : 'Warm, bright and humid. The glass is fogged at the edges.');
   },
 
   update(dt, t, ctx) {
     const S = ctx.state; if (!S) return; const T_ = THREE;
     // storm factor eases in and out
-    S.storm = (S.storm || 0) + ((S.stormy ? 1 : 0) - (S.storm || 0)) * Math.min(1, dt * 1.1);
+    S.storm = (S.storm || 0) + ((S.stormy ? 1 : S.rainy ? .5 : 0) - (S.storm || 0)) * Math.min(1, dt * 1.1);
     const st = S.storm;
     // flashes: our own bolts, plus the audio module's if it's running
     if (S.stormy) { S.nextBolt -= dt; if (S.nextBolt < 0 && !(ctx.amb && ctx.amb.started)) { S.nextBolt = 9 + Math.random() * 14; ctx.flash(.7 + Math.random() * .3); } }
@@ -252,10 +255,11 @@ K.start({
     ctx.renderer.toneMappingExposure = lerp3(.78, 1.05, st);
     ctx.lamps.forEach((l, i) => { l.li.intensity = st * 1.2 * (1 + Math.sin(t * 6 + i) * .04); l.mesh.visible = true; l.mesh.material.color.setRGB(.28 + st * .72, .24 + st * .6, .16 + st * .35); });
     // rain streaks
-    const r = ctx.rain; r.rain.visible = st > .02; r.rain.material.opacity = .5 * st;
+    const r = ctx.rain; r.rain.visible = st > .02; r.rain.material.opacity = .5 * Math.max(st, S.rainy ? .8 : 0);
     if (r.rain.visible) for (let i = 0; i < r.seeds.length; i++) { const s = r.seeds[i], y = ((s[1] - t * 14) % 11 + 11) % 11 - .5, x = s[0] + (t % 1) * 0, z = s[2]; r.rp.set([x, y, z, x - .1, y + .55, z], i * 6); }
     r.rain.geometry.attributes.position.needsUpdate = true;
     ctx.mist.update(t, .4 + (1 - st) * .4);
+    ctx.interior && ctx.interior.update(dt, t, st, S.stormy || S.rainy);
     // the hanging garden, vents' crank wheel
     ctx.crank.children[0].rotation.z = ctx.crank.userData.spin || 0;
     // Gerald breathes, snaps, sways
