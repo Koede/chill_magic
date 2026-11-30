@@ -186,20 +186,43 @@ func ghost() -> void:
 				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
 	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
 	ok("the mist starts only below her knees", not misted.is_empty() and misted.all(func(t): return t < knee), [misted, knee])
+	var dressed := false
+	for m: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.get_active_material(i)
+			if mat is ShaderMaterial and "Body_00_SKIN" in mat.resource_name:
+				var d = mat.get_shader_parameter("dressed")
+				dressed = d != null and d.y > 1.2 and d.x > 0.4 and m.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0
+	ok("under her dress her skin is drawn as cloth, so none can show through", dressed)
+	# out on the open floor, where nothing stands between her and the camera
+	b.actors.anim.spots.second["look"] = {"x": 1.9, "y": 0.0, "z": 5.5, "yaw": PI / 2, "pose": "stand"}
+	b.actors.go("second", "look", true)
+	await wait(2.0)
 	for v in [["front", 2.0, 0.0], ["quarter", 2.2, 0.8], ["side", 2.0, 1.57], ["back", 2.0, 3.14]]:
 		await ghost_view("idle_" + v[0], v[1], v[2])
 	await ghost_view("idle_bubbles", 2.0, 0.4, 0.55, 0.35, true)
 	await ghost_view("idle_face", 0.8, 0.25, 0.65, 0.62)
 	await ghost_view("idle_legs", 1.35, 0.9, -0.05, -0.38)
 	await ghost_view("idle_low", 1.0, -0.4, -0.5, 0.05)
-	ok("she floats", g.float_k > 0.95 and her.position.y > 0.05, [g.float_k, her.position.y])
-	var cost_on: float = await frame_ms()
-	g.visible = false
-	g.process_mode = Node.PROCESS_MODE_DISABLED
-	var cost_off: float = await frame_ms()
+	var low := 9.0
+	for n in ["J_Bip_L_Foot", "J_Bip_R_Foot", "J_Bip_L_ToeBase", "J_Bip_R_ToeBase"]:
+		var i := skel.find_bone(n)
+		if i >= 0:
+			low = minf(low, (skel.global_transform * skel.get_bone_global_pose(i).origin).y)
+	ok("she floats, her toes clear of the floor", g.float_k > 0.95 and low > 0.1, [g.float_k, low])
+	var cost := {"all": [], "drawn only": [], "neither": []}
+	for round_ in 3:      # turn and turn about: other windows share the machine
+		for how in cost:
+			g.visible = how != "neither"
+			g.process_mode = Node.PROCESS_MODE_INHERIT if how == "all" else Node.PROCESS_MODE_DISABLED
+			cost[how].append(await frame_ms())
 	g.visible = true
 	g.process_mode = Node.PROCESS_MODE_INHERIT
-	print("FRAME ms with her mist, motes, light and trailing %.2f, without %.2f" % [cost_on, cost_off])
+	for how in cost:
+		cost[how].sort()
+		print("FRAME ms, her motion and effects %s: %.2f" % [how, cost[how][1]])
+	var each: float = g.spent / 1000.0 / maxi(1, g.frames)
+	ok("her own work is under 2 ms a frame", each < 2.0, "%.2f ms" % each)
 	b.actors.go("second", "towel")
 	var leaned := 0.0
 	var trailed := 0.0
