@@ -77,6 +77,9 @@ def take_slot(label: str) -> Path:
         time.sleep(3)
 
 
+UNIFIED = "claude/godot-anim"
+
+
 def main() -> int:
     argv = sys.argv[1:]
     cut = argv.index("--") if "--" in argv else len(argv)
@@ -87,7 +90,13 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--fixed-fps", type=int, default=30)
     ap.add_argument("--force", action="store_true", help="run even though the debug board says it repeats a run")
+    ap.add_argument("--stale-ok", action="store_true", help="launch a copy without the newest unified version (for a before picture)")
     args = ap.parse_args(argv[:cut])
+    # only the unified version is launched: a copy that lacks what is merged into the shared branch must merge it first
+    git = ["git", "-C", args.path]
+    if not args.stale_ok and subprocess.run(git + ["merge-base", "--is-ancestor", UNIFIED, "HEAD"], capture_output=True).returncode == 1:
+        print(f"grid: not run, this copy is behind {UNIFIED}. Commit, run `git merge {UNIFIED}`, then launch (--stale-ok only for a before picture)")
+        return 4
     user = argv[cut + 1:]
     label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
     who = Path(args.path).resolve().parent.parent.name
