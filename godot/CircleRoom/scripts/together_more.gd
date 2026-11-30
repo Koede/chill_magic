@@ -311,7 +311,7 @@ func heard(who: String, raw: String) -> bool:
 	if _found(CRISIS, t) != null:
 		glow_to = 0.0
 		face(who, "blush", 0.0)
-		await line(who, REAL[who], 12.0)
+		await show_safety(REAL[who])
 		return true
 	if _found("\\b(forget (what|everything|all|that|about)|(don't|do not|stop) remember(ing)?|what do you (remember|know) about me)\\b", t) != null:
 		await memory_menu(who)
@@ -482,7 +482,7 @@ func run_hug(whos: Array) -> Dictionary:
 				at += eyes_of(n) / whos.size()
 			return at, "k": 2.2}
 	var left := 9.0
-	while whos.any(func(n): return not folk.figures[n].path.is_empty()) and left > 0.0:
+	while whos.any(func(n): return not folk.figures[n].path.is_empty()) and left > 0.0 and not leaving:
 		await get_tree().process_frame
 		left -= get_process_delta_time() * quick
 	for n in whos:
@@ -579,6 +579,18 @@ func greet() -> void:
 	await wait(0.45)
 	say_label.text = "Juniper:  %s" % fill("juniper", pick(data.say.juniper["back" if back else "first"], "jg"))
 	var spots := await run_hug(NAMES.keys())
+	if back and gap == "soon":
+		# you were only just here: a hug, a word, and they leave you to it
+		await exchange(pick(hugs.missed, "missed"))
+		await fond("elenwe", 1)
+		await fond("juniper", 1)
+		await end_hug(spots)
+		keep_day()
+		save()
+		for n in NAMES:
+			folk.scene_release(n)
+		_end()
+		return
 	await line("elenwe", pick(data.say.elenwe["back" if back else "first"], "eg"))
 	if back:
 		await exchange(pick(hugs.missed, "missed"))
@@ -756,7 +768,7 @@ func stargaze() -> void:
 		folk.scene_take(n)
 		folk.scene_walk(n, s, me.pos)
 	var left := 10.0
-	while (not folk.figures.elenwe.path.is_empty() or not folk.figures.juniper.path.is_empty()) and left > 0.0:
+	while (not folk.figures.elenwe.path.is_empty() or not folk.figures.juniper.path.is_empty()) and left > 0.0 and not leaving:
 		await get_tree().process_frame
 		left -= get_process_delta_time() * quick
 	var base := Vector3(c.x + ahead.x * 0.9, 4.8, c.y + ahead.y * 0.9)
@@ -956,13 +968,13 @@ func seat_kiss(who: String) -> void:
 			var m := mouth_of(who)
 			var d: Vector3 = my_seat() - m
 			d.y = 0
-			return m + d.normalized() * 0.16 + Vector3.UP * 0.035,
-		"look": func(): return mouth_of(who) + Vector3(0, 0.028, 0), "k": 1.5}
+			return m + d.normalized() * 0.21 + Vector3.UP * 0.055,
+		"look": func(): return mouth_of(who).lerp(eyes_of(who), 0.65), "k": 1.5}
 	await wait(0.9)
 	face(who, "shut", 1.0)
 	face(who, "kiss", 0.8)
-	lids_to = 0.82
-	glow_to = 1.0
+	lids_to = KISS_LIDS
+	glow_to = 0.8
 	roll_to = -f.tilt_to * 0.5
 	await wait(1.1)
 	sound("kiss")
@@ -1357,7 +1369,7 @@ func _spin_to(key: String) -> void:
 	var turn := fposmod(goal - from, TAU) + TAU * (3 + randi() % 3)
 	var secs := 3.0 + turn / TAU * 0.24
 	var t := 0.0
-	while t < secs:
+	while t < secs and not leaving:
 		await get_tree().process_frame
 		t += get_process_delta_time() * quick
 		bottle.rotation.y = from + turn * (1.0 - pow(1.0 - minf(1.0, t / secs), 3.2))
@@ -1377,7 +1389,7 @@ func spin_bottle() -> void:
 		folk.scene_take(g)
 		folk.scene_walk(g, seat(seat_deg[g], 0.95), Vector2(my_seat().x, my_seat().z))
 	var left := 10.0
-	while (not folk.figures.elenwe.path.is_empty() or not folk.figures.juniper.path.is_empty()) and left > 0.0:
+	while (not folk.figures.elenwe.path.is_empty() or not folk.figures.juniper.path.is_empty()) and left > 0.0 and not leaving:
 		await get_tree().process_frame
 		left -= get_process_delta_time() * quick
 	me.pos = Vector2(my_seat().x, my_seat().z)
@@ -1403,6 +1415,8 @@ func spin_bottle() -> void:
 	var round_ := 0
 	var final := false
 	while true:
+		if leaving:
+			break
 		round_ += 1
 		cam_table(func(): return TABLE, 3.0)
 		for g in NAMES:
@@ -1420,6 +1434,8 @@ func spin_bottle() -> void:
 			key = bottle_next
 			bottle_next = ""
 		await _spin_to(key)
+		if leaving:
+			break
 		last[key] = round_
 		await wait(0.35)
 		for g in NAMES:
