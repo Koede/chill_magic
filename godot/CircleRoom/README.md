@@ -10,7 +10,7 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
 | Full screen | F11 |
 
-Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. Seen only in a software-rendered screenshot so far, not played on a real GPU. No walking, sitting down or arm gestures yet.
+Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. Seen only in a software-rendered screenshot so far, not played on a real GPU. The chest turns toward you and she leans in a little while speaking (unseen on a real GPU). No walking, sitting down or arm gestures yet.
 
 Talk (E on them) works, with lines from the web room. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
 
