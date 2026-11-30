@@ -68,7 +68,7 @@ func _ready() -> void:
 	add_child(steam)
 	steam.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
-	together = load("res://scripts/together_more.gd").new()
+	together = load("res://scripts/together_chatter.gd").new()
 	add_child(together)
 	together.setup(self)
 	var hands = load("res://scripts/room_things.gd").new()
@@ -77,6 +77,14 @@ func _ready() -> void:
 	player.hands = hands
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
+	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
+		add_child(load("res://scripts/extra_check.gd").new())
+	if Slot.has(self, "--featuretest"):
+		add_child(load("res://scripts/feature_check.gd").new())
+	if Slot.has(self, "--tourtest"):
+		add_child(load("res://scripts/tour_check.gd").new())
+	if Slot.has(self, "--dialoguetest"):
+		add_child(load("res://scripts/dialogue_check.gd").new())
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):
@@ -226,11 +234,8 @@ func _pose(p: Dictionary) -> void:
 
 func flip(k: String) -> void:
 	parts[k].on = not parts[k].on
-	# whoever is nearer to the thing you moved remarks on it
-	if parts[k].on and parts[k].pos != null and player != null:
-		var who := nearer(parts[k].pos)
-		if lines[who].has(k):
-			say(who, k)
+	if together != null:
+		together.part_moved(k, parts[k].on)      # one of them may remark on it
 
 # --- talk: lines come from web/bedroom/playable.html (scripts/godot/extract_circle_lines.js)
 func person_pos(who: String) -> Vector3:
@@ -338,3 +343,7 @@ func _motes() -> void:
 	p.mesh = q
 	p.position = v3(data.centre) + Vector3.UP * 1.6
 	add_child(p)
+
+# the way to the Lantern Bath is the seashell on the turning shelf (room_cozy.gd)
+func open_shell() -> void:
+	player.hands.cozy.open_shell()

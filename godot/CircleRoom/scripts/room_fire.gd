@@ -120,6 +120,7 @@ func light_candle(c: Dictionary) -> void:
 	c.target = 1.0
 	c.level = 0.08
 	_keep()
+	hands.noticed("candle")
 	await get_tree().create_timer(0.5).timeout
 	hands.sound("wick_catch.ogg", -4.0, c.pos)
 
@@ -130,6 +131,7 @@ func light_stove() -> void:
 	target = 1.0
 	_keep()
 	hands.sound("fire_ignite_whoosh.ogg", -2.0, STOVE)
+	hands.noticed("stove")
 
 func _keep() -> void:
 	if not Slot.testing(self):

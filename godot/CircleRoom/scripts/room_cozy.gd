@@ -99,6 +99,8 @@ func open_shell() -> void:
 	shell_want = 1.0
 	hands.sound("door_creak_open.ogg", -10.0)
 	await get_tree().create_timer(0.9).timeout
+	if room.together != null and room.together.has_method("goodbye"):
+		await room.together.goodbye()
 	Slot.change_scene(self, "res://scenes/bath.tscn")
 
 func _other_music() -> bool:

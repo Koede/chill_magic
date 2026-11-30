@@ -217,6 +217,9 @@ func _to_bath() -> void:
 	var tw := create_tween()
 	tw.tween_property(hands.veil, "color:a", 1.0, 0.7)
 	await tw.finished
+	if room.together != null and room.together.has_method("goodbye"):
+		hands.veil.color.a = 0.0      # they see you to the door
+		await room.together.goodbye()
 	Slot.change_scene(self, "res://scenes/bath.tscn")
 
 func _process(dt: float) -> void:

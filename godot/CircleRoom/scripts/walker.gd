@@ -72,7 +72,7 @@ func key(a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
 
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.05)
+	dt = minf(dt, DebugFilm.max_step)
 	if occupied():
 		if hands != null and together.in_bed:
 			hands.stand(true)
