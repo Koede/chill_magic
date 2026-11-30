@@ -917,11 +917,10 @@ func ways_out() -> void:
 				g.levels[lv].cells = was
 				ok("the floor closing leaves you free: " + str(room.data.ix[i].label), caught == 0, "%d cells close, %d catch you, e.g. %s" % [shut.size(), caught, shut[0]])
 
-## --perf: what a frame costs from a few fixed places (the door, looking four ways, and the middle of the room):
-## the CPU's time for a frame, the graphics card's, draw calls and triangles, each averaged over 40 frames
+## --perf: what a frame costs from a few fixed places (the door, looking four ways, and the middle of the room): the
+## whole frame by the wall clock (the run is not held to a frame rate), the scripts' share of it, draw calls and
+## triangles, each averaged over 60 frames
 func perf() -> void:
-	var vp := get_viewport().get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(vp, true)
 	var s: Dictionary = room.data.spawn
 	var views := []
 	for k in 4:
@@ -936,15 +935,17 @@ func perf() -> void:
 		me.rotation = Vector3(-0.05, v[1], 0)
 		await wait(1.5)
 		var sum := [0.0, 0.0, 0.0, 0.0]
-		for f in 40:
+		await RenderingServer.frame_post_draw
+		var t0 := Time.get_ticks_usec()
+		for f in 60:
 			await RenderingServer.frame_post_draw
-			sum[0] += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
-			sum[1] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+			sum[1] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 			sum[2] += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			sum[3] += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		sum[0] = (Time.get_ticks_usec() - t0) / 1000.0
 		for i in 4:
-			sum[i] /= 40.0
+			sum[i] /= 60.0
 			total[i] += sum[i] / views.size()
-		print("PERF view (%.1f, %.1f) yaw %.2f: cpu %.2f ms  gpu %.2f ms  draw calls %d  triangles %d" % [v[0].x, v[0].z, v[1], sum[0], sum[1], sum[2], sum[3]])
+		print("PERF view (%.1f, %.1f) yaw %.2f: frame %.2f ms  scripts %.2f ms  draw calls %d  triangles %d" % [v[0].x, v[0].z, v[1], sum[0], sum[1], sum[2], sum[3]])
 	me.held = false
-	print("PERF %s mean: cpu %.2f ms  gpu %.2f ms  draw calls %d  triangles %d  process %.2f ms" % [room.id, total[0], total[1], total[2], total[3], Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+	print("PERF %s mean: frame %.2f ms  scripts %.2f ms  draw calls %d  triangles %d" % [room.id, total[0], total[1], total[2], total[3]])
