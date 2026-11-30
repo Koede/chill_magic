@@ -124,7 +124,11 @@ def main() -> int:
             out.seek(0)
             text = out.read()
             sys.stdout.buffer.write(text)
-        failed = [l[5:].split("  ")[0] for l in text.decode("utf-8", "replace").splitlines() if l.startswith("FAIL ")]
+        lines = text.decode("utf-8", "replace").splitlines()
+        failed = [l[5:].split("  ")[0] for l in lines if l.startswith("FAIL ")]
+        noticed = [l[6:] for l in lines if l.startswith("NOTE: ")]
+        noticed += [f"engine {l}" for l in dict.fromkeys(lines) if l.startswith(("WARNING:", "SCRIPT ERROR:")) and not any(w in l for w in ("make owner", "inconsistent", "leaked", "still in use"))]
+        debug_board.ideas(noticed, who, check or "run")
         if failed:
             state = "failed"
         elif code == 0:
