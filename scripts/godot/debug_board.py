@@ -6,7 +6,11 @@ fixing, so nobody redoes another's work or goes round in a loop. grid_run.py rea
     python scripts/godot/debug_board.py fixed "juniper never settles" --who p-companions     once the fix is committed
     python scripts/godot/debug_board.py merged "juniper never settles"                       once it is in the main branch
 
-The readable copy is E:/Games/magicchill/_worktrees/DEBUG_BOARD.md.
+    python scripts/godot/debug_board.py idea "the tea cup floats above its saucer" --who p-interact --from "--bathtest"
+
+Every pass collects what could be better, however small: grid_run.py files the NOTE: lines and engine warnings of each
+run, and anyone who notices something adds it with "idea". Readable copies: _worktrees/DEBUG_BOARD.md and
+_worktrees/IMPROVEMENTS.md.
 """
 import contextlib
 import ctypes
@@ -21,6 +25,7 @@ from pathlib import Path
 
 HOME = Path(r"E:\Games\magicchill\_worktrees")
 DATA, PAGE, LOCK = HOME / ".debug_board.json", HOME / "DEBUG_BOARD.md", HOME / ".debug_board.lock"
+IDEAS = HOME / "IMPROVEMENTS.md"
 
 
 def alive(pid: int) -> bool:
@@ -69,6 +74,7 @@ def board():
         yield data
         DATA.write_text(json.dumps(data, indent=1), encoding="utf-8")
         PAGE.write_text(page(data), encoding="utf-8")
+        IDEAS.write_text(ideas_page(data), encoding="utf-8")
     finally:
         LOCK.unlink(missing_ok=True)
 
@@ -82,6 +88,35 @@ def page(data: dict) -> str:
         state = r["state"] if r["state"] != "running" or alive(r["pid"]) else "stopped"
         out += f"| {r['check']} | {r['version']} | {r['who']} | {state} | {r['when']} | {'; '.join(r.get('failed', []))[:200]} |\n"
     return out
+
+
+def ideas_page(data: dict) -> str:
+    out = ("# Things to improve\n\nEverything noticed while testing and fixing, small things included. Most often seen first.\n\n"
+           "| # | what | seen | in | noticed by | first |\n|---|---|---|---|---|---|\n")
+    rows = sorted(data.get("ideas", {}).items(), key=lambda kv: -kv[1]["times"])
+    for n, (what, i) in enumerate(rows, 1):
+        out += f"| {n} | {what.replace('|', '/')} | {i['times']} | {', '.join(i['in'][:5])} | {', '.join(i['by'])} | {i['first']} |\n"
+    return out
+
+
+def ideas(found: list, who: str, source: str) -> int:
+    """Add things noticed; the same thing again only raises its count. Returns how many were new."""
+    new = 0
+    if not found:
+        return 0
+    with board() as data:
+        book = data.setdefault("ideas", {})
+        for what in found:
+            what = " ".join(what.split())[:300]
+            if not what:
+                continue
+            new += what not in book
+            i = book.setdefault(what, {"times": 0, "in": [], "by": [], "first": now()})
+            i["times"] += 1
+            for key, value in (("in", source), ("by", who)):
+                if value and value not in i[key]:
+                    i[key].append(value)
+    return new
 
 
 def now() -> str:
@@ -119,6 +154,10 @@ def main() -> int:
     if verb == "show":
         with board() as data:
             print(page(data))
+        return 0
+    if verb == "idea" and len(args) >= 2:
+        source = args[args.index("--from") + 1] if "--from" in args else ""
+        print("noted" if ideas([args[1]], who, source) else "already on the list, counted again")
         return 0
     if verb not in ("claim", "fixed", "merged") or len(args) < 2:
         print(__doc__)
