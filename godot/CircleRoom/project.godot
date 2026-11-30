@@ -8,6 +8,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 Settings="*res://scripts/settings.gd"
+DebugFilm="*res://scripts/debug_film.gd"
 
 [display]
 window/size/viewport_width=1280

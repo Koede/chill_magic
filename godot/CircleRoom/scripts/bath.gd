@@ -80,6 +80,14 @@ func _ready() -> void:
 		add_child(load("res://scripts/pipe_check.gd").new())
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
+	for flag in ["--bathfuzztest", "--bathbonestest", "--dresstest", "--triptest"]:
+		if Slot.has(self, flag):
+			add_child(load("res://scripts/extra_check.gd").new())
+			break
+	if Slot.has(self, "--featuretest"):
+		add_child(load("res://scripts/feature_check.gd").new())
+	if Slot.has(self, "--bathtourtest"):
+		add_child(load("res://scripts/tour_check.gd").new())
 	if Slot.has(self, "--bathtest"):
 		add_child(load("res://scripts/bath_check.gd").new())
 
@@ -220,7 +228,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			Slot.change_scene(self, "res://main.tscn")
 
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.05)
+	dt = minf(dt, DebugFilm.max_step)
 	if use == null or (use.seat == null and not use.locked):
 		var fwd := Vector2(-sin(yaw), -cos(yaw))
 		var side := Vector2(cos(yaw), -sin(yaw))

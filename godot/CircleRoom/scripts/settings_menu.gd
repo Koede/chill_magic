@@ -89,7 +89,7 @@ func _ready() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	all.add_child(buttons)
-	for b in [["resume", "Back to the room", close], ["quit", "Leave the game", func(): Slot.quit(self)]]:
+	for b in [["resume", "Back to the room", close], ["quit", "Leave the game", _leave]]:
 		var button := Button.new()
 		button.text = b[1]
 		button.pressed.connect(b[2])
@@ -97,6 +97,13 @@ func _ready() -> void:
 		rows[b[0]] = button
 		order.append(button)
 	Settings.apply_quality(get_node("../.."))
+
+# a self-check mashing keys must not shut the game under itself
+func _leave() -> void:
+	if Slot.testing(self):
+		close()
+	else:
+		Slot.quit(self)
 
 func _percent(v: float) -> String:
 	return "%d%%" % roundi(v * 100)
@@ -151,6 +158,11 @@ func close() -> void:
 		f.release_focus()
 	Slot.hold(self, false)
 	Slot.mouse(self, mouse_was)
+	# the grid's copies share one mixer: what a key-mashing check turned down must not silence its neighbours
+	if Slot.testing(self) and not Slot.has(self, "--settingstest"):
+		for k in Settings.DEFAULTS:
+			if Settings.values[k] != Settings.DEFAULTS[k]:
+				Settings.put(k, Settings.DEFAULTS[k])
 
 func _exit_tree() -> void:
 	if open:
