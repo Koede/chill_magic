@@ -13,6 +13,9 @@ const SIZE := 64
 var grid := AStarGrid2D.new()
 var origin := Vector2()
 var stand_pose := {}
+var wide := SIZE                 # the walking grid, in cells; larger when the kitchen bubble is there
+var deep := SIZE
+var told = null                 # a check says where the next stroll goes
 
 func setup(r) -> void:
 	super.setup(r)
@@ -108,15 +111,19 @@ func _cheeks(f: Dictionary) -> Array:
 func _build_grid() -> void:
 	var c := Vector2(room.data.centre[0], room.data.centre[2])
 	origin = c - Vector2.ONE * CELL * SIZE * 0.5
-	grid.region = Rect2i(0, 0, SIZE, SIZE)
+	if room.player.bubble != null:
+		origin = Vector2(-2.7, -2.3)
+		wide = 66
+		deep = 84
+	grid.region = Rect2i(0, 0, wide, deep)
 	grid.cell_size = Vector2(CELL, CELL)
 	grid.offset = origin
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
 	var was: bool = room.player.up
 	room.player.up = false
-	for x in SIZE:
-		for y in SIZE:
+	for x in wide:
+		for y in deep:
 			var p := origin + Vector2(x, y) * CELL
 			grid.set_point_solid(Vector2i(x, y), room.player.collide(p).distance_to(p) > 0.015)
 	room.player.up = was
@@ -124,8 +131,8 @@ func _build_grid() -> void:
 func _free_cell(p: Vector2) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var near := 1e9
-	for x in SIZE:
-		for y in SIZE:
+	for x in wide:
+		for y in deep:
 			if grid.is_point_solid(Vector2i(x, y)):
 				continue
 			var d := p.distance_squared_to(origin + Vector2(x, y) * CELL)
@@ -138,8 +145,8 @@ func _route(from: Vector2, to: Vector2, keep_clear = null, berth := 0.7) -> Arra
 	_build_grid()
 	if keep_clear != null:
 		# she goes round you, never through where your eyes are
-		for x in SIZE:
-			for y in SIZE:
+		for x in wide:
+			for y in deep:
 				if (origin + Vector2(x, y) * CELL).distance_to(keep_clear) < berth:
 					grid.set_point_solid(Vector2i(x, y), true)
 	var ids := grid.get_point_path(_free_cell(from), _free_cell(to), true)
@@ -175,6 +182,12 @@ func go_home(who: String) -> void:
 	_set_off(f, f.at, home_point(f), "going")
 
 func _set_off(f: Dictionary, from: Vector2, to: Vector2, mode: String) -> void:
+	var B = room.player.bubble
+	if mode == "strolling" and B != null:      # Juniper likes it up in the kitchen; Elenwë goes up now and then
+		if told != null:
+			to = told
+		elif randf() < (0.8 if f == figures.get("juniper") else 0.35):
+			to = B.flat2(B.mid() + B.dir(randf_range(60.0, 340.0)) * randf_range(1.3, 1.8))
 	if f.mode == "home":
 		f.at = from
 		var face: Vector3 = f.node.global_basis * Vector3(0, 0, -1)

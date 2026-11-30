@@ -6,7 +6,8 @@ extends "res://scripts/together.gd"
 # what can be picked up
 const HAIRPIN_AT := Vector3(-2.71, 0.8, 1.365)
 const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
-const TABLE := Vector3(1.36, 0.42, 2.1)
+var TABLE := Vector3(1.36, 0.42, 2.1)      # the tea table top; scripts/bubble_kitchen.gd moves it up
+var TURN := 0.0                             # and turns it, by this many degrees
 const Stage := preload("res://scripts/bottle_stage.gd")
 const OwnBody := preload("res://scripts/own_body.gd")
 const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
@@ -911,11 +912,11 @@ func give_violet() -> void:
 # ---------------------------------------------------------------- spin the bottle
 # places round the tea table, by bearing as the web room lays them out
 func seat(deg: float, r: float) -> Vector2:
-	return Vector2(TABLE.x + r * sin(deg_to_rad(deg)), TABLE.z - r * cos(deg_to_rad(deg)))
+	return Vector2(TABLE.x + r * sin(deg_to_rad(deg + TURN)), TABLE.z - r * cos(deg_to_rad(deg + TURN)))
 
 func my_seat() -> Vector3:
 	var p := seat(325.0, 0.78)
-	return Vector3(p.x, 1.0, p.y)
+	return Vector3(p.x, 1.0 + TABLE.y - 0.42, p.y)
 
 func scoot(who: String, where: String, secs := 0.7) -> void:
 	if at_table.get(who, "") == where:
@@ -948,7 +949,7 @@ func hold_hand(who: String) -> Callable:
 	return func(t: float) -> Dictionary:
 		var p: Vector3 = folk.figures[who].node.global_position
 		var s := my_seat()
-		var at := Vector3(lerpf(s.x, p.x, 0.42), 0.5 + sin(t * 1.3) * 0.006, lerpf(s.z, p.z, 0.42))
+		var at := Vector3(lerpf(s.x, p.x, 0.42), TABLE.y + 0.08 + sin(t * 1.3) * 0.006, lerpf(s.z, p.z, 0.42))
 		var left := Vector3(-cos(folk.figures[who].yaw), 0, sin(folk.figures[who].yaw))
 		return {("L" if (s - p).dot(left) > 0.0 else "R"): at, "pole": Vector3.DOWN}
 
@@ -1411,7 +1412,7 @@ func spin_bottle() -> void:
 		own_body = OwnBody.new()
 		room.add_child(own_body)
 		own_body.setup(room)
-	own_body.sit(me.pos, atan2(-(TABLE.x - me.pos.x), -(TABLE.z - me.pos.y)), 0.0)
+	own_body.sit(me.pos, atan2(-(TABLE.x - me.pos.x), -(TABLE.z - me.pos.y)), me.floor_at(me.pos))
 	scoot("elenwe", "own")
 	await scoot("juniper", "own")
 	while room.parts.tea.t < 1.0:
