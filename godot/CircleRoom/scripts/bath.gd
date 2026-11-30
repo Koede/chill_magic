@@ -277,7 +277,23 @@ func _process(dt: float) -> void:
 		pos = _collide(pos)
 		floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
 	cam.position = Vector3(pos.x, eye + floor_y, pos.y)
+	_dry(dt)
 	cam.rotation = Vector3(pitch, yaw, 0)
+
+# your wrap is soaked while you are down in the water and dries over a minute or two once you are out
+var damp := 0.0
+var _wraps := []
+func _dry(dt: float) -> void:
+	if _wraps.is_empty():
+		for r in [body.root if body != null else null, wash.get("you") if wash != null else null]:
+			if r != null:
+				var w: Node = r.find_child("Wrap", true, false)
+				if w != null:
+					_wraps.append(w.material_override)
+	var in_water := wash != null and wash.on and eye + floor_y < 0.95      # sitting down in the tub
+	damp = 1.0 if in_water else maxf(0.0, damp - dt / 90.0)
+	for m in _wraps:
+		m.set_shader_parameter("damp", damp * 0.8)
 
 func _key(a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
