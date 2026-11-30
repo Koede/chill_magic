@@ -20,6 +20,7 @@ var frames := 0
 var shots := 0
 var shot_wait := 0.0
 var side := Vector3()
+var ankle_at := {}            # who -> how high her ankle is when she stands, in her standing pose
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
@@ -45,6 +46,28 @@ func _ready() -> void:
 		await walk_bath()
 	report()
 
+# measured by standing her up: the pose is drawn with her feet on the floor
+func standing_ankle(who: String) -> float:
+	var f: Dictionary = folk.figures[who]
+	var skel: Skeleton3D = f.skel
+	var pose: Dictionary = f.stand_pose if circle else f.poses.stand
+	var was := {}
+	for i in pose:
+		was[i] = skel.get_bone_pose_rotation(i)
+		skel.set_bone_pose_rotation(i, pose[i])
+	var foot: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_L_Foot")).origin
+	var h: float = (f.node.global_transform.affine_inverse() * foot).y * f.node.global_basis.get_scale().y
+	for i in was:
+		skel.set_bone_pose_rotation(i, was[i])
+	return h
+
+# how nearly straight a leg is: 1 is straight
+func reach(skel: Skeleton3D, sd: String) -> float:
+	var a := skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_UpperLeg" % sd)).origin
+	var b := skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_LowerLeg" % sd)).origin
+	var c := skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_Foot" % sd)).origin
+	return a.distance_to(c) / maxf(0.001, a.distance_to(b) + b.distance_to(c))
+
 func floor_at(p: Vector3, node: Node3D) -> float:
 	return room.player.floor_at(Vector2(p.x, p.z)) if circle else node.global_position.y
 
@@ -63,16 +86,17 @@ func _process(dt: float) -> void:
 		for sd in ["L", "R"]:
 			var i := skel.find_bone("J_Bip_%s_Foot" % sd)
 			var p: Vector3 = skel.global_transform * skel.get_bone_global_pose(i).origin
-			var rest: float = (skel.global_transform * skel.get_bone_global_rest(i).origin).y - root.y
+			if not ankle_at.has(who):
+				ankle_at[who] = standing_ankle(who)
 			ankles.append(p)
-			height.append(p.y - floor_at(p, node) - rest)
+			height.append(p.y - floor_at(p, node) - ankle_at[who])
 		var yaw := node.global_rotation.y
 		if seen.has(who) and seen[who].label == label:
 			var was: Dictionary = seen[who]
 			var flat := Vector2(root.x - was.root.x, root.z - was.root.z).length()
 			var key := "%s %s" % [label, who]
 			var t: Dictionary = tally.get_or_add(key, {"who": who, "ghost": f.get("ghost", false), "dist": 0.0, "lifts": [0, 0], "frames": 0,
-				"slid": 0.0, "off": 0, "root": 0.0, "rise": 0.0, "ankle": 0.0, "yaw": 0.0, "low": 0.0, "high": 0.0})
+				"slid": 0.0, "off": 0, "root": 0.0, "rise": 0.0, "ankle": 0.0, "yaw": 0.0, "low": 0.0, "high": 0.0, "bent": 0})
 			t.root = maxf(t.root, flat)
 			t.rise = maxf(t.rise, absf(root.y - was.root.y))
 			t.yaw = maxf(t.yaw, absf(angle_difference(was.yaw, yaw)) / dt)
@@ -86,6 +110,8 @@ func _process(dt: float) -> void:
 						t.lifts[k] += 1
 					if height[k] < 0.006 and was.height[k] < 0.006:
 						t.slid += Vector2(ankles[k].x - was.ankles[k].x, ankles[k].z - was.ankles[k].z).length() * 0.5
+				if maxf(reach(skel, "L"), reach(skel, "R")) < 0.9:
+					t.bent += 1      # one leg at least is nearly straight under a walker
 				t.low = minf(t.low, minf(height[0], height[1]))
 				t.high = maxf(t.high, minf(height[0], height[1]))
 				if absf(minf(height[0], height[1])) > 0.035:
@@ -243,7 +269,8 @@ func report() -> void:
 	for key in tally:
 		var t: Dictionary = tally[key]
 		var wash: bool = key.begins_with("wash")
-		var sum: Dictionary = totals.get_or_add(t.who, {"dist": 0.0, "lifts": [0, 0], "slid": 0.0, "off": 0, "frames": 0, "ghost": t.ghost})
+		var sum: Dictionary = totals.get_or_add(t.who, {"dist": 0.0, "lifts": [0, 0], "slid": 0.0, "off": 0, "frames": 0, "bent": 0, "ghost": t.ghost})
+		sum.bent += t.bent
 		sum.dist += t.dist
 		sum.slid += t.slid
 		sum.off += t.off
@@ -266,6 +293,9 @@ func report() -> void:
 			problems.append(key + ": feet leave the floor or sink into it")
 	for who in totals:
 		var s: Dictionary = totals[who]
+		if not s.ghost:
+			ok("%s's ankle height reads true" % who, ankle_at[who] > 0.02 and ankle_at[who] < 0.17, "%.3f m" % ankle_at[who])
+			ok("%s walks on her legs, not crouched" % who, s.bent < s.frames * 0.04, "%d of %d frames" % [s.bent, s.frames])
 		ok("%s walked" % who, s.dist > 3.0, "%.1f m" % s.dist)
 		if not s.ghost:
 			ok("%s steps with both legs" % who, s.lifts[0] > 3 and s.lifts[1] > 3, s.lifts)

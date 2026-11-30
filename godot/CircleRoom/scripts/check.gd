@@ -182,7 +182,7 @@ func _ready() -> void:
 				hugged = true
 				await wait(0.6)
 				await shot("come_%s_hug" % who)
-		ok(who + " hugs without coming through your eyes", hugged and close > 0.22, close)
+		ok(who + " hugs from a comfortable distance", hugged and close > 0.45, close)
 		await wait(0.8)
 		var gap: float = f.at.distance_to(me.pos)
 		ok(who + " comes over", f.mode == "with_you" and gap > 0.6 and gap < 1.5, [f.mode, gap, waited])

@@ -246,14 +246,14 @@ func scene_pose(who: String, pose: String, at: Vector2, yaw: float, secs: float,
 	var xf := Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(at.x, room.player.floor_at(at) + float(f.pose_data[pose].pos[1]) + lift, at.y))
 	_scene_set(f, _named_pose(f, f.pose_data[pose].bones), xf, secs)
 
-func scene_walk(who: String, to: Vector2, keep_clear: Vector2) -> void:
+func scene_walk(who: String, to: Vector2, keep_clear: Vector2, berth := 0.34) -> void:
 	var f: Dictionary = figures[who]
 	# sitting or kneeling, she gets to her feet before she sets off
 	if f.pose_name in ["floor", ""] or f.mode == "scene_lie":
 		f.wait = 0.45 if f.walker.weight < 0.5 else 0.0
 	f.pose_name = "stand"
 	f.ground = room.player.floor_at(f.at)
-	f.path = _route(f.at, to, keep_clear, 0.34)
+	f.path = _route(f.at, to, keep_clear, berth)
 	f.path.append(to)
 	f.mode = "scene_walk"
 
@@ -337,7 +337,8 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		var size: Vector3 = f.stand_in.global_basis.get_scale()
 		f.ground = lerpf(f.ground, room.player.floor_at(f.at), 1.0 - exp(-10.0 * dt * quick))
 		var feet := Transform3D(Basis(Vector3.UP, f.yaw) * Basis.from_scale(size), Vector3(f.at.x, f.ground, f.at.y))
-		f.node.global_transform = f.node.global_transform.interpolate_with(feet, 1.0 - exp(-10.0 * dt * quick))
+		# getting up from a seat is slower than keeping up with her own feet
+		f.node.global_transform = f.node.global_transform.interpolate_with(feet, 1.0 - exp(-(4.5 if f.wait > 0.0 else 10.0) * dt * quick))
 		_legs(f, dt * quick)
 		_arms(skel, f)
 	else:

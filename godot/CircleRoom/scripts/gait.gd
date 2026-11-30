@@ -76,13 +76,18 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 		return
 	speed = lerpf(speed, moved.length() / dt, 1.0 - exp(-12.0 * dt))
 	if moved.length() > 0.0005:
-		heading = moved.normalized()
+		var way := moved.normalized()
+		heading = way if heading.dot(way) < -0.5 else heading.slerp(way, 1.0 - exp(-12.0 * dt))
 	# where each ankle would be if she simply stood here
+	# How high her ankle rides is read from the standing pose itself, against the figure's own origin (which stands on the
+	# floor). The skeleton's rest pose is no use for this: the room's models rest in the seated pose they were exported in.
+	var ankle := 0.2
+	for leg in legs:
+		ankle = minf(ankle, (node.global_transform.affine_inverse() * _at(leg[2])).y * node.global_basis.get_scale().y)
+	ankle = clampf(ankle, 0.02, 0.2)
 	var home := []
-	var scale := skel.global_transform.basis.get_scale().y
 	var length := 0.0
 	for leg in legs:
-		var ankle: float = (skel.global_transform * skel.get_bone_global_rest(leg[2]).origin).y - here.y
 		var p := _at(leg[2])
 		p.y = float(floor_at.call(p)) + ankle
 		home.append(p)
@@ -129,8 +134,9 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 					var u := clampf((p - f.p0) / maxf(0.05, 1.0 - f.p0), 0.0, 1.0)
 					var land: Vector3 = home[i] + heading * ((1.0 - p) * stride + STANCE * stride * 0.5)
 					land.y = float(floor_at.call(land)) + ankle_y - float(floor_at.call(home[i]))
-					f.now = (f.from as Vector3).lerp(land, smoothstep(0.0, 1.0, u))
-					f.now.y += LIFT * sin(PI * u)
+					var want: Vector3 = (f.from as Vector3).lerp(land, smoothstep(0.0, 1.0, u))
+					want.y += LIFT * sin(PI * u)
+					_move(f, want, dt)
 		# a foot left far behind (a sharp turn) or out of square with her once she has stopped takes a small step
 		var off := Vector2(f.now.x - home[i].x, f.now.z - home[i].z).length()
 		var other: Dictionary = feet[1 - i]
@@ -141,9 +147,10 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 		if f.swing == "timed":
 			f.t = minf(1.0, f.t + dt / SETTLE)
 			var goal: Vector3 = home[i]
-			f.now = (f.from as Vector3).lerp(goal, smoothstep(0.0, 1.0, f.t))
-			f.now.y += LIFT * 0.7 * sin(PI * f.t)
-			if f.t >= 1.0:
+			var want: Vector3 = (f.from as Vector3).lerp(goal, smoothstep(0.0, 1.0, f.t))
+			want.y += LIFT * 0.7 * sin(PI * f.t)
+			_move(f, want, dt)
+			if f.t >= 1.0 and (f.now as Vector3).distance_to(goal) < 0.01:
 				f.swing = ""
 				f.at = goal
 				f.now = goal
@@ -188,6 +195,10 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 		if w < 1.0:
 			for k in 3:
 				skel.set_bone_pose_rotation(leg[k], (was[k] as Quaternion).slerp(skel.get_bone_pose_rotation(leg[k]), w))
+
+# a swinging foot is quick but never jumps, however sharply she turns
+func _move(f: Dictionary, want: Vector3, dt: float) -> void:
+	f.now = (f.now as Vector3).move_toward(want, maxf(3.0, speed * 3.4) * dt)
 
 func _aim(bone: int, child: int, dir: Vector3) -> void:
 	var a := skel.get_bone_global_pose(bone).origin

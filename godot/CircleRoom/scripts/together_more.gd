@@ -8,6 +8,8 @@ const HAIRPIN_AT := Vector3(-2.71, 0.8, 1.365)
 const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
 const TABLE := Vector3(1.36, 0.42, 2.1)
 const Stage := preload("res://scripts/bottle_stage.gd")
+const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
+const HUG_REACH := 0.26       # her hands stop this far in front of your eyes, and below them: never past the camera
 const CRISIS := "\\b(kill(ing)? myself|suicid\\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\\b"
 const REAL := {"elenwe": "I am going to step out of the story for a moment, because this matters more than any game. You matter. Please reach someone you trust tonight, or call a crisis line or your local emergency number now. I am a character in a tower. They are real people, and they can help.",
 	"juniper": "Hey. I'm stopping the game for a second, because this is real, and you matter. Please talk to someone you trust right now, or call a crisis line or your local emergency number. I'm a character in a tower. They're real people, and they can actually help. Please."}
@@ -446,8 +448,8 @@ func keepsake(who: String) -> void:
 # room allows it, turning further round you until it does
 func hug_spots(whos: Array) -> Dictionary:
 	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
-	var spread: Array = [-0.62, 0.62] if whos.size() > 1 else [0.0]
-	for dist in [0.46, 0.54, 0.64]:
+	var spread: Array = [-0.5, 0.5] if whos.size() > 1 else [0.0]
+	for dist in [HUG_AT, HUG_AT + 0.1, HUG_AT - 0.1]:
 		for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8, PI]:
 			var dir := ahead.rotated(turn)
 			var spots: Array = spread.map(func(a): return me.pos + dir.rotated(a) * dist)
@@ -462,7 +464,7 @@ func hug_spots(whos: Array) -> Dictionary:
 			return {whos[0]: spots[0], whos[1]: spots[1]}
 	var out := {}
 	for n in whos:
-		out[n] = spot_near(n, 0.55)
+		out[n] = spot_near(n, HUG_AT)
 	return out
 
 # they run to you and put their arms round you; returns where each stands
@@ -473,7 +475,7 @@ func run_hug(whos: Array) -> Dictionary:
 	var spots := hug_spots(whos)
 	for n in whos:
 		folk.figures[n].pace = 2.2
-		folk.scene_walk(n, spots[n], me.pos)
+		folk.scene_walk(n, spots[n], me.pos, 0.6)
 	cam = {"look": func():
 			var at := Vector3.ZERO
 			for n in whos:
@@ -489,13 +491,29 @@ func run_hug(whos: Array) -> Dictionary:
 		f.path = []
 		face(n, "wide", 0.0)
 		folk.scene_pose(n, "hold", spots[n], yaw_to_you(spots[n]), 0.4)
-		f.hands = shoulders(n, 0.12 if n == "elenwe" else 0.1, 0.0 if n == "elenwe" else 0.12)
+		var side := 0.0
+		if whos.size() > 1:
+			side = signf((spots[n] - me.pos).dot(Vector2(cos(me.yaw), -sin(me.yaw))))
+		f.hands = hug_hands(n, side)
 		face(n, "shut", 1.0)
 		face(n, "blush", 0.7)
 		f.tilt_to = -0.16 if n == "elenwe" else 0.2
 	glow_to = 0.5
 	sound("heart")
 	return spots
+
+# her arms out to hold you by the arms, just in front of you and below your eyes. With two of you hugging, each keeps
+# to her own side (side -1 your left, 1 your right, 0 she has you to herself)
+func hug_hands(who: String, side: float) -> Callable:
+	return func(_t: float) -> Dictionary:
+		var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
+		var right := Vector3(cos(me.yaw), 0, -sin(me.yaw))
+		var c: Vector3 = me.global_position + ahead * HUG_REACH + Vector3.DOWN * (0.34 if who == "juniper" else 0.3)
+		var half := 0.19 if side == 0.0 else 0.07
+		var a := c + right * (side * 0.22 + half)
+		var b := c + right * (side * 0.22 - half)
+		# she faces you, so the one on your right is on her left
+		return {"L": a, "R": b, "pole": Vector3.DOWN}
 
 func end_hug(spots: Dictionary) -> void:
 	glow_to = 0.0
@@ -504,7 +522,7 @@ func end_hug(spots: Dictionary) -> void:
 		face(n, "shut", 0.0)
 		f.tilt_to = 0.0
 		f.hands = null
-		var s: Vector2 = me.collide(me.pos + (spots[n] - me.pos).normalized() * 0.8)
+		var s: Vector2 = me.collide(me.pos + (spots[n] - me.pos).normalized() * 0.92)
 		folk.scene_pose(n, "stand", s, yaw_to_you(s), 0.6)
 	await wait(0.65)
 
