@@ -10,6 +10,7 @@ var seen := []           # menu titles and lines, for the checks
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -18,7 +19,7 @@ func wait(s: float) -> void:
 
 func shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/more_%s.png" % n)
+	DebugFilm.photo(get_viewport(), "res://shots/more_%s.png" % n)
 
 var answered := 0.0
 func _process(dt: float) -> void:
@@ -174,11 +175,13 @@ func _ready() -> void:
 	ok("violet prompt", me.target == "violet", me.target)
 	t.take("violet")
 	stand()
+	t.memory.today = {}      # a fresh day, so the daily cap on hearts is not in the way
 	var before: int = t.memory.elenwe.love
 	await moment("hairpin", t.give_hairpin, 60.0)
 	ok("the hairpin is hers", t.memory.flags.has("pinGiven") and t.memory.elenwe.love > before)
 	await home()
 	stand()
+	t.memory.today = {}
 	before = t.memory.juniper.love
 	await moment("violet", t.give_violet, 60.0)
 	ok("the violet is hers", not t.violet and t.memory.juniper.love > before)
