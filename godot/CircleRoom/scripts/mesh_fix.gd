@@ -99,6 +99,8 @@ func _circle(room: Node3D) -> void:
 	# (one skin runs across all three wall pieces, so the same scale keeps them joined; the picture must repeat)
 	for k in ["n1495", "n1496", "n1497"]:
 		_scale(k, Vector3(3.0, 1.3, 1))
+		if nodes.has(k):      # its plaster bumps, drawn at true size, showed every 5 degree facet of the curve
+			nodes[k].get_surface_override_material(0).normal_scale = 0.25
 	_scale("n1505", Vector3(1.6, 0.16, 1))
 	_scale("n1503", Vector3(2.44, 2.44, 1))
 	_scale("n1504", Vector3(2.44, 2.44, 1))
