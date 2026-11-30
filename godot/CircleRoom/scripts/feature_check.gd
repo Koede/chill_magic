@@ -207,9 +207,27 @@ func bath() -> void:
 			set_process(false)
 			await wait(600.0)       # the pipe's own check finishes the run
 		"mirror":
+			b.pos = Vector2(1.6, 3.5)
+			b.yaw = PI / 2
+			b.pitch = 0.0
+			await wait(1.0)
+			DebugFilm.photo(get_viewport(), "res://shots/feature/mirror/resting.png")
 			b.mirror.start_wipe()
-			await wait(2.0)
+			await wait(1.9)
 			ok("the wipe starts", b.mirror.wiping)
+			ok("the glass is wiped clear", b.mirror.cleared_amount() > 0.1, b.mirror.cleared_amount())
+			if DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				var spread: float = b.mirror.reflection_spread()
+				ok("the reflection is a picture, not one flat colour", spread > 0.04, spread)
+				var screen: Vector2 = b.cam.get_viewport().get_visible_rect().size
+				var middle: Vector2 = b.cam.unproject_position(b.mirror.world_at(0.5, b.mirror.WIPE_V)) / screen
+				ok("the wiped glass is mid-screen", absf(middle.x - 0.5) < 0.15 and absf(middle.y - 0.5) < 0.25, middle)
+				var skel: Skeleton3D = b.body.skel
+				for bone in ["J_Bip_R_LowerArm", "J_Bip_R_Hand"]:
+					var at: Vector2 = b.cam.unproject_position(skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)).origin) / screen
+					ok("your arm keeps to the edge: " + bone, at.x > 0.68 or at.y > 0.72, at)
+				DebugFilm.photo(get_viewport(), "res://shots/feature/mirror/wiped.png")
 			await wait(5.0)
 			ok("the wipe ends and lets you go", not b.mirror.wiping and not b.use.locked)
 		"wash", "tub":
