@@ -48,7 +48,7 @@ func _ready() -> void:
 	sound.setup(self)
 	if folk.has("second") and second_name == "wynn":
 		water.attach_wynn(folk["second"], 1.72)
-		folk["second"].add_child(WynnGhost.new(self, folk["second"]))
+		folk["second"].add_child(load("res://scripts/wynn_ghost.gd").new(self, folk["second"]))      # by path: a new class name is unknown until the project is imported again
 	cam = Camera3D.new()
 	cam.fov = 68
 	cam.near = 0.03
