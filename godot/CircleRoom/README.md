@@ -25,5 +25,11 @@ In the bath: look and press E for the seats, basins, mirror, duck, shell, House 
 People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godot/extract_bath_lines.js`. Code: `scripts/bath.gd` (room), `folk.gd`, `bath_use.gd` (things you use),
 `bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`.
 
-Not done: poses and arm IK for the attendants (they walk and stand, face you, and speak), your own body in the tub, the towel and teapot props moving, the mirror wipe, the pipe,
-the turning shelf in the circle room. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.
+Your own body (`scripts/bath_body.gd`, `model/folk/player-body.glb` from `extract_folk.py player`) shows in the tub and while you wipe the mirror, never on the settee or while you smoke.
+The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog, and the cleared glass shows the room from a mirrored eye (a small SubViewport); the fog creeps back.
+The pipe (`scripts/bath_pipe.gd`): after the tea, E asks for the pipe. A D choose a plant, E take it (a second one blends), Space or the second pick closes the grinder, hold E to grind, E E for pinches, E E E to press, E to take a match and E to strike, hold E to light, then hold E to draw and let go to breathe out
+(deep breath: the plant's shape; quick: a ring; far too long: a cough). T passes it to Elenwë, who coughs every time (not on cloudmint). Q or Backspace sets it down. Built in code, no sound or scans yet.
+Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
+
+Not done: poses and arm IK for the attendants (they walk and stand, face you, and speak), the towel and teapot props moving, the basin splash and tea-cup poses for your body, the turning shelf in the circle room, the pipe's sound and Poly Haven plant scans.
+Seen only headless so far (no GPU here): the body's pose and scale, the mirror reflection, the smoke look, and the pipe tray position all need an eye on a real GPU. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.

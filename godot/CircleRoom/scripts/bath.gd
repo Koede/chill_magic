@@ -17,6 +17,9 @@ var use: BathUse
 var wash: BathWash
 var water: BathWater
 var sound: BathSound
+var body: BathBody
+var mirror: BathMirror
+var pipe: BathPipe
 var room_node: Node3D
 
 func _ready() -> void:
@@ -55,6 +58,17 @@ func _ready() -> void:
 	use.add_person("elenwe", "Elenwë", func(): use._note("Elenwë: The lanterns have been lit an hour. I was beginning to think you preferred being dusty."))
 	if folk.has("second"):
 		use.add_person("second", "Wynn" if second_name == "wynn" else "Maren", func(): use._note("..."))
+	body = BathBody.new()
+	add_child(body)
+	body.setup(self)
+	mirror = BathMirror.new()
+	add_child(mirror)
+	mirror.setup(self)
+	pipe = BathPipe.new()
+	add_child(pipe)
+	pipe.setup(self)
+	if "--bath-test" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/bath_check.gd").new())
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
