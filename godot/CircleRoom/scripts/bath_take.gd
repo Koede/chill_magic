@@ -147,7 +147,7 @@ func _prompt():
 		return null
 	if step < data.steps.size() - 1:
 		return [data.steps[step + 1].label, press]
-	return ["ask for your pipe   (a walk key stands you up)", ask_for_pipe]
+	return ["ask for your pipe", ask_for_pipe]
 
 func enter() -> void:
 	if on or busy:

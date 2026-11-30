@@ -36,11 +36,14 @@ func tap(k: Key) -> void:
 
 func shot(n: String) -> void:
 	await frames(4)
+	if DisplayServer.get_name() == "headless":
+		return   # no renderer to take a picture from
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://shots/%s.png" % n)
 
 func stand(p: Vector2, look: Vector2) -> void:
 	me.pos = p
+	me.floor_y = me.GALLERY if me.up else me.floor_at(p)   # a jump, so the eye doesn't glide down the steps first
 	var d := look - p
 	me.yaw = atan2(-d.x, -d.y)
 	me.pitch = -0.1
@@ -93,6 +96,18 @@ func _ready() -> void:
 	for k in names:
 		await tap(k)
 	await wait(3.2)
+	for k in ["sky", "shut"]:
+		var at: Vector3 = room.parts[k].pos
+		var spot := Vector2(at.x, at.z)
+		stand(spot + (c - spot).normalized() * 0.8, spot)
+		me.pitch = atan2(at.y - me.EYE, 0.8)   # look straight at it, since the roof wheel and the curtains are near each other
+		await frames(3)
+		ok(k + " prompt", me.target == k and me.words(k) == room.WORDS[k][0], [me.target, me.pos])
+		await tap(KEY_E)
+		await wait(2.5)
+		ok(k + " moves with E", room.parts[k].on, room.parts[k].t)
+		await tap(KEY_E)
+	await wait(2.5)
 	var l: Vector3 = me.ladder_point()
 	stand(c, Vector2(l.x, l.z))
 	await frames(3)

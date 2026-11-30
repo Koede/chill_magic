@@ -258,6 +258,14 @@ func collide(p: Vector2) -> Vector2:
 				p.y = b.z1 + BODY
 	return p
 
+# is this spot on the floor (not in a wall or a piece of furniture)? Used to send Elenwë and Juniper walking.
+func clear_at(p: Vector2) -> bool:
+	var was := up
+	up = false
+	var q := collide(p)
+	up = was
+	return q.distance_to(p) < 0.02
+
 func floor_at(p: Vector2) -> float:
 	var den: Dictionary = room.data.den
 	var q := Vector2(room.data.centre[2] - p.y - den.x, p.x - room.data.centre[0] - den.z)

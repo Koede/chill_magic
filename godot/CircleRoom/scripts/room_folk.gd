@@ -54,7 +54,7 @@ func _meshes(n: Node, out: Array) -> void:
 		_meshes(c, out)
 
 func _figure(inst: Node3D, skel: Skeleton3D) -> Dictionary:
-	var f := {"node": inst, "skel": skel, "bones": {}, "base": {}, "off": Quaternion.IDENTITY, "eye": Quaternion.IDENTITY,
+	var f := {"node": inst, "skel": skel, "bones": {}, "base": {}, "off": Quaternion.IDENTITY, "lean": Quaternion.IDENTITY, "eye": Quaternion.IDENTITY,
 		"facing": Vector3(0, 0, -1), "t": randf() * 10.0, "blink": 2.0 + randf() * 3.0, "blinking": -1.0, "talk": 0.0, "faces": []}
 	for b in ["J_Bip_C_Spine", "J_Bip_C_Chest", "J_Bip_C_UpperChest", "J_Bip_C_Neck", "J_Bip_C_Head", "J_Adj_L_FaceEye", "J_Adj_R_FaceEye", "J_Bip_L_Shoulder", "J_Bip_R_Shoulder"]:
 		var i := skel.find_bone(b)
@@ -164,7 +164,10 @@ func _animate(f: Dictionary, dt: float, eye: Vector3) -> void:
 	var fid := _fidget(f, dt)
 	var breathe := [-0.006 * br, -0.014 * br, -0.016 * br]
 	for i in 3:
-		_turn(f, TORSO[i], Quaternion.from_euler(Vector3(breathe[i] - fid.x[i], 0, fid.z[i])))
+		var q := Quaternion.from_euler(Vector3(breathe[i] - fid.x[i], 0, fid.z[i]))
+		if i < 2:   # the body follows you a little too, and she leans in a touch while she speaks
+			q = q * Quaternion.IDENTITY.slerp(f.off, [0.12, 0.18][i]) * (f.lean if i == 0 else Quaternion.IDENTITY)
+		_turn(f, TORSO[i], q)
 	# hair and hems stir in the room's air, more while she moves
 	var amp: float = 0.012 + 0.03 * f.get("gait", 0.0)
 	for s in f.sway:
@@ -189,8 +192,12 @@ func _animate(f: Dictionary, dt: float, eye: Vector3) -> void:
 	f.off = f.off.slerp(want, 1.0 - exp(-3.0 * dt))
 	# a nod while she speaks
 	var nod := Quaternion(Vector3.RIGHT, 0.09 * speaking * maxf(0.0, sin(t * 5.5)) * (1.0 if f.talk > 0.5 else 0.0))
-	var q_neck := Quaternion.IDENTITY.slerp(f.off, 0.4)
-	var q_head := Quaternion.IDENTITY.slerp(f.off, 0.6)
+	# the body follows a little too: the chest turns toward you, and she leans in a touch while she speaks
+	var lean := Quaternion(Vector3.RIGHT, 0.05 * speaking)
+	var drift := Quaternion(Vector3.UP, 0.015 * sin(t * 0.37))
+	f.lean = f.lean.slerp(lean * drift, 1.0 - exp(-4.0 * dt))
+	var q_neck := Quaternion.IDENTITY.slerp(f.off, 0.3)
+	var q_head := Quaternion.IDENTITY.slerp(f.off, 0.5)
 	_turn(f, "J_Bip_C_Neck", q_neck * Quaternion.from_euler(Vector3(-fid.x[3], 0, fid.z[3])))
 	_turn(f, "J_Bip_C_Head", Quaternion.from_euler(Vector3(fid.pitch, fid.yaw, 0)) * q_head * nod)
 	# eyes: a touch beyond the head
