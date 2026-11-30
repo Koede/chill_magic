@@ -64,8 +64,9 @@ func _until(done: Callable) -> void:
 func _process(dt: float) -> void:
 	if room == null or (clear == clear_to and lay == lay_to):
 		return
-	clear = move_toward(clear, clear_to, dt * game.quick / SECS)
-	lay = move_toward(lay, lay_to, dt * game.quick / (SECS * 0.6))
+	var pace: float = 1000.0 if game.leaving else dt * game.quick      # leaving, it all goes straight back
+	clear = move_toward(clear, clear_to, pace / SECS)
+	lay = move_toward(lay, lay_to, pace / (SECS * 0.6))
 	var s := smoothstep(0.0, 1.0, clear)
 	var was := tray.global_position
 	tray.position = tray_home.lerp(TRAY_TO, s) + Vector3.UP * 0.2 * sin(PI * s)

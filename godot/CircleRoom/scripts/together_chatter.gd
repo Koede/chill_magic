@@ -39,6 +39,11 @@ func setup(r) -> void:
 		if not other_girl and d.elenwe.has("you") and d.juniper.has("you") and int(d.get("minHearts", 5)) <= 1:
 			pack_for_you.append(d)
 
+# the safety message silences the small talk too
+func hush() -> void:
+	_hush()
+	super.hush()
+
 # ---------------------------------------------------------------- talk that stops nothing
 func murmur(who: String, text, secs := 0.0) -> void:
 	if text == null:

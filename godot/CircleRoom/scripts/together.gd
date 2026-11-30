@@ -6,6 +6,9 @@ extends Node
 
 const NAMES := {"elenwe": "Elenwë", "juniper": "Juniper"}
 const SAVE := "user://together.json"
+const SAFETY_MIN := 5.0       # seconds the real-world safety message stays before it can be closed at all
+const LEAVE_HOLD := 0.8       # seconds Esc is held to leave a long moment
+const KISS_LIDS := 0.5        # how far your eyes close in a kiss: her closed eyes still read
 const WORDS := [["\\b(love|adore)\\b", {"elenwe": ["Oh. ...You can't just say that and stand there. Come here.", "And I, you. I've had a long time to learn what that word weighs. I mean it."], "juniper": ["You WHAT. Say it again. Slowly. I'm going to faint into the kettle.", "I love you too! There, I said it first. Second. I said it second. It still counts."]}, 4],
 	["\\b(lonely|alone|sad|down|tired|hard day|rough)\\b", {"elenwe": ["Then stay by me a while. You don't have to be anything this evening. And tomorrow, let one person out there know how you are. You deserve company in daylight too."], "juniper": ["C'mere. That's allowed, you know. Feeling like that. We've got you tonight. And tell a real-life someone tomorrow, okay? Even a little bit. Then come tell me how it went."]}, 3],
 	["\\b(beautiful|pretty|cute|gorgeous|lovely)\\b", {"elenwe": ["Flatterer. ...Go on.", "My ears have gone pink. You did that on purpose."], "juniper": ["I KNOW. I mean, thank you! I mean... say more.", "Stoppp. Don't stop."]}, 2],
@@ -50,6 +53,18 @@ var lid_bottom := ColorRect.new()
 var tint := ColorRect.new()
 var dusk := ColorRect.new()
 var menu_open := false
+var scroll := ScrollContainer.new()
+var safety_open := false
+var safety_since := 0            # real milliseconds when the safety message went up
+var safety_ui: Control
+var safety_note: Label
+var safety_button: Button
+signal safety_closed
+var leaving := false             # you held Esc: the moment hurries to its own ending
+var left_early := false          # the moment just ended was one you left
+var esc_held := 0.0
+var leave_fade := 0.0
+var leave_hint: Label
 var menu_index := 0
 var menu_items := []
 signal chosen(value)
@@ -118,7 +133,12 @@ func _ui() -> void:
 	style.set_corner_radius_all(14)
 	style.set_content_margin_all(16)
 	panel.add_theme_stylebox_override("panel", style)
-	panel.add_child(box)
+	# a long menu scrolls inside the panel, which never grows taller than the screen
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	panel.add_child(scroll)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	panel.anchor_left = 0.62
 	panel.anchor_right = 0.96
 	panel.anchor_top = 0.5
@@ -133,6 +153,8 @@ func _ui() -> void:
 	entry.visible = false
 	entry.text_submitted.connect(func(t): chosen.emit(t.strip_edges()))
 	ui.add_child(entry)
+	leave_hint = _label(0.93, 15, Color(0.86, 0.86, 0.9))
+	_safety_ui()
 	music = AudioStreamPlayer.new()
 	music.volume_db = -10.0
 	add_child(music)
@@ -242,13 +264,19 @@ func said(who: String, kind: String):
 func wait(s: float) -> void:
 	var left := s / quick
 	hurry = false
-	while left > 0.0 and not hurry:
+	if leaving:
+		await get_tree().process_frame
+		return
+	while left > 0.0 and not hurry and not leaving:
 		await get_tree().process_frame
 		left -= get_process_delta_time()
 
 # she says a line: the words stay up while her mouth moves; E hurries it along
 func line(who: String, text, hold := 0.0) -> void:
 	if text == null:
+		return
+	if leaving:
+		await get_tree().process_frame
 		return
 	var s := fill(who, str(text))
 	say_label.text = "%s:  %s" % [NAMES[who], s]
@@ -260,12 +288,21 @@ func line(who: String, text, hold := 0.0) -> void:
 	say_label.text = ""
 
 func you(text: String) -> void:
+	if leaving:
+		await get_tree().process_frame
+		return
 	you_label.text = "you:  " + text
 	await wait(minf(2.4, 0.7 + text.length() * 0.03))
 	you_label.text = ""
 
 # ---------------------------------------------------------------- the menu
 func choose(title: String, options: Array):
+	if leaving:      # on your way out: the answer that ends things, or none
+		await get_tree().process_frame
+		for o in options:
+			if str(o[1]) in ["bye", "stop"]:
+				return o[1]
+		return null
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
@@ -289,7 +326,7 @@ func choose(title: String, options: Array):
 		b.mouse_entered.connect(func(): _highlight(i))
 		box.add_child(b)
 		menu_items.append([b, options[i][1]])
-	panel.reset_size()
+	fit_menu()
 	panel.visible = true
 	menu_open = true
 	_highlight(0)
@@ -300,15 +337,166 @@ func choose(title: String, options: Array):
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	return v
 
+# the whole menu on screen: as tall as its rows, up to the screen's own height, scrolling past that
+func fit_menu() -> void:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var tall := menu_items.size() > 9
+	box.add_theme_constant_override("separation", 0 if tall else 4)
+	var want: Vector2 = box.get_combined_minimum_size()
+	scroll.custom_minimum_size = Vector2(minf(want.x + 12.0, screen.x * 0.6), minf(want.y, screen.y * 0.94 - 32.0))
+	scroll.scroll_vertical = 0
+	panel.reset_size()
+	var size: Vector2 = panel.get_combined_minimum_size()
+	panel.size = size
+	panel.position = Vector2(minf(screen.x * 0.62, screen.x - size.x - 12.0), (screen.y - size.y) * 0.5)
+
 func _highlight(i: int) -> void:
 	menu_index = i
 	for k in menu_items.size():
 		menu_items[k][0].modulate = Color(1.0, 0.86, 0.6) if k == i else Color(0.85, 0.85, 0.88)
+	if i < menu_items.size() and menu_items[i][0].is_inside_tree() and scroll.is_visible_in_tree():
+		scroll.ensure_control_visible.call_deferred(menu_items[i][0])
+
+# ---------------------------------------------------------------- the real-world safety message
+# It is not part of the story, so it looks nothing like it: a plain black-on-white card over a darkened screen, which
+# stays until you close it on purpose, and cannot be closed at all for the first few seconds.
+func _safety_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	safety_ui = ColorRect.new()
+	(safety_ui as ColorRect).color = Color(0, 0, 0, 0.94)
+	safety_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	safety_ui.visible = false
+	layer.add_child(safety_ui)
+	var middle := CenterContainer.new()
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	safety_ui.add_child(middle)
+	var card := PanelContainer.new()
+	var white := StyleBoxFlat.new()
+	white.bg_color = Color.WHITE
+	white.set_corner_radius_all(8)
+	white.set_content_margin_all(36)
+	card.add_theme_stylebox_override("panel", white)
+	middle.add_child(card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 22)
+	card.add_child(rows)
+	for part in [["title", 24], ["body", 28], ["note", 18]]:
+		var l := Label.new()
+		l.name = part[0]
+		l.custom_minimum_size = Vector2(760, 0)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_size_override("font_size", part[1])
+		l.add_theme_color_override("font_color", Color.BLACK)
+		rows.add_child(l)
+	(rows.get_node("title") as Label).text = "Outside the story"
+	safety_note = rows.get_node("note")
+	safety_button = Button.new()
+	safety_button.text = "Close"
+	safety_button.custom_minimum_size = Vector2(200, 48)
+	safety_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	safety_button.focus_mode = Control.FOCUS_NONE
+	safety_button.add_theme_font_size_override("font_size", 22)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var fill_ := StyleBoxFlat.new()
+		fill_.bg_color = Color(0.75, 0.75, 0.75) if state == "disabled" else Color.BLACK
+		fill_.set_corner_radius_all(6)
+		safety_button.add_theme_stylebox_override(state, fill_)
+	for key_ in ["font_color", "font_hover_color", "font_pressed_color"]:
+		safety_button.add_theme_color_override(key_, Color.WHITE)
+	safety_button.add_theme_color_override("font_disabled_color", Color.BLACK)
+	safety_button.pressed.connect(close_safety)
+	rows.add_child(safety_button)
+
+func safety_ready() -> bool:
+	return Time.get_ticks_msec() - safety_since >= int(SAFETY_MIN * 1000.0)
+
+func show_safety(text: String) -> void:
+	hush()
+	var was := busy
+	busy = true
+	(safety_ui.find_child("body", true, false) as Label).text = text
+	safety_since = Time.get_ticks_msec()
+	safety_open = true
+	safety_ui.visible = true
+	safety_button.disabled = true
+	safety_note.text = "Please take a moment."
+	Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
+	await safety_closed
+	safety_ui.visible = false
+	busy = was
+	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+
+# only the button, or Esc, and only once the message has been up a little while
+func close_safety() -> void:
+	if safety_open and safety_ready():
+		safety_open = false
+		safety_closed.emit()
+
+# everything playful stops at once: words, glow, music, and (scripts/together_chatter.gd) the small talk
+func hush() -> void:
+	say_label.text = ""
+	you_label.text = ""
+	glow = 0.0
+	glow_to = 0.0
+	lids = 0.0
+	lids_to = 0.0
+	roll_to = 0.0
+	music.stop()
+	room.speech_t = 0.0
+	for who in NAMES:
+		var f: Dictionary = folk.figures[who]
+		f.talk = 0.0
+		for k in ["blush", "kiss", "wink", "pout", "wide", "shut"]:
+			f.face_to[k] = 0.0
+
+# ---------------------------------------------------------------- leaving a long moment
+func leave_moment() -> void:
+	if leaving or not busy or safety_open:
+		return
+	leaving = true
+	hurry = true
+	say_label.text = ""
+	you_label.text = ""
+	music.stop()
+	if entry.visible:
+		chosen.emit("")
+	elif menu_open:
+		var out = null
+		for item in menu_items:
+			if str(item[1]) in ["bye", "stop"]:
+				out = item[1]
+		chosen.emit(out)
+
+func _watch_leave(dt: float) -> void:
+	var held: bool = busy and not safety_open and Slot.down(self, KEY_ESCAPE)
+	esc_held = esc_held + dt if held else 0.0
+	if esc_held >= LEAVE_HOLD:
+		esc_held = 0.0
+		leave_moment()
+	if leaving and not busy:
+		left_early = true
+		leaving = false
+	leave_fade = move_toward(leave_fade, 0.75 if leaving else 0.0, dt * 3.0)
+	if busy and not leaving and esc_held > 0.15:
+		leave_hint.text = "Keep holding Esc to leave" + ".".repeat(1 + int(esc_held / LEAVE_HOLD * 4.0))
+	else:
+		leave_hint.text = ""
+	if safety_open and safety_ready() and safety_button.disabled:
+		safety_button.disabled = false
+		safety_note.text = "Close this with the button, or Esc, when you are ready."
 
 func _input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	var k: int = e.physical_keycode
+	if safety_open:      # E, Enter and everything else are swallowed: it takes the button or Esc
+		if k == KEY_ESCAPE:
+			close_safety()
+		get_viewport().set_input_as_handled()
+		return
 	if entry.visible:
 		if k == KEY_ESCAPE:
 			chosen.emit("")
@@ -373,7 +561,7 @@ func come(who: String, dist: float) -> void:
 	var to := spot_near(who, dist)
 	folk.scene_walk(who, to, me.pos)
 	var left := 14.0
-	while not f.path.is_empty() and left > 0.0:
+	while not f.path.is_empty() and left > 0.0 and not leaving:
 		await get_tree().process_frame
 		left -= get_process_delta_time() * quick
 	f.at = to
@@ -409,6 +597,8 @@ func face(who: String, key: String, v: float) -> void:
 # ---------------------------------------------------------------- moments
 func _begin() -> void:
 	busy = true
+	leaving = false
+	left_early = false
 
 # lying still: your head is on the pillow, and the view eases from wherever it is toward the foot of the bed, then
 # is yours to turn
@@ -430,6 +620,10 @@ func _end() -> void:
 		for k in ["kiss", "shut", "wink", "pout", "wide"]:
 			f.face_to[k] = 0.0
 	say_label.text = ""
+	left_early = leaving
+	leaving = false
+	if not in_bed:
+		dim_to = 0.0
 	if in_bed:
 		bed_rest()
 	else:
@@ -582,13 +776,13 @@ func kiss(who: String) -> void:
 			var d: Vector3 = me.global_position - m
 			d.y = 0
 			d = d.normalized()
-			return m + d * 0.15 + Vector3.UP * 0.04,
-		"look": func(): return mouth_of(who) + Vector3(0, 0.028, 0), "k": 1.5}
+			return m + d * 0.2 + Vector3.UP * 0.055,
+		"look": func(): return mouth_of(who).lerp(eyes_of(who), 0.65), "k": 1.5}
 	await wait(0.85)
 	face(who, "shut", 1.0)
 	face(who, "kiss", 0.8)
-	lids_to = 0.82
-	glow_to = 1.0
+	lids_to = KISS_LIDS
+	glow_to = 0.8
 	roll_to = -f.tilt_to * 0.5
 	await wait(1.15)
 	sound("kiss")
@@ -674,7 +868,7 @@ func dance(who: String) -> void:
 				var o := other(who)
 				say_label.text = "%s:  %s" % [NAMES[o], fill(o, str(said(o, "danceWatch")))]
 				folk.figures[o].talk = 2.5
-		if hurry and t > 3.0:
+		if leaving or hurry and t > 3.0:
 			break
 	say_label.text = ""
 	music.stop()
@@ -890,14 +1084,14 @@ func bed_kiss_from(who: String, hers: bool) -> void:
 		await line(who, pick(["Mm? Oh...", "Come here, then.", "Yes."], "bk"), 1.0)
 	cam = {"pos": func():
 			var m := mouth_of(who)
-			return m + (bed_eye() - m).normalized() * 0.17,
-		"look": func(): return mouth_of(who) + Vector3(0, 0.02, 0), "k": 1.3}
+			return m + (bed_eye() - m).normalized() * 0.22,
+		"look": func(): return mouth_of(who).lerp(eyes_of(who), 0.65), "k": 1.3}
 	roll_to = (-1.0 if who == "elenwe" else 1.0) * 1.05
 	await wait(1.5)
 	face(who, "shut", 1.0)
 	face(who, "kiss", 0.8)
-	lids_to = 0.82
-	glow_to = 0.9
+	lids_to = KISS_LIDS
+	glow_to = 0.7
 	await wait(0.95)
 	sound("kiss")
 	memory[who].kisses += 1
@@ -987,7 +1181,8 @@ func _process(dt: float) -> void:
 	lid_bottom.size = Vector2(size.x, lids * 0.54 * size.y)
 	lid_bottom.position = Vector2(0, size.y - lid_bottom.size.y)
 	tint.color.a = glow * 0.16
-	dusk.color.a = dim
+	_watch_leave(dt)
+	dusk.color.a = maxf(dim, leave_fade)
 	# once the view has come to rest in bed, let go of it, so it stays wherever you then turn it
 	if in_bed and cam.get("rest", false) and cam.has("look"):
 		var to: Vector3 = cam.look.call() - me.position
