@@ -92,6 +92,8 @@ Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene re
 
 **At most nine game windows** run at once, in the grid or through `grid_run.py`.
 
+**Unified version only.** `grid_run.py` will not launch a copy that is behind `claude/godot-anim`: commit, merge it, then launch.
+
 **Key moments.** Every checking run keeps its own pictures of key moments with an index (`shots/moments/<check>_<process>/index.tsv`: when, why, camera, words on screen), so a problem can be diagnosed from the run that showed it instead of running it again. `-- --moments=0` turns it off.
 
 **Key moments.** Every checking run keeps its own pictures of key moments with an index (`shots/moments/<check>_<process>/index.tsv`: when, why, camera, words on screen), so a problem can be diagnosed from the run that showed it instead of running it again. `-- --moments=0` turns it off.
