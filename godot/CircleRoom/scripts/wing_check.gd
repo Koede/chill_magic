@@ -538,6 +538,10 @@ func clips() -> void:
 		if a.begins_with("--mood="):
 			room.set_mood(int(a.trim_prefix("--mood=")), true)
 			await wait(0.5)
+	if Slot.has(self, "--perf"):
+		await perf()
+		Slot.finish(self, 0)
+		return
 	for a in Slot.args(self):
 		if a.begins_with("--look="):
 			var n := 0
@@ -912,3 +916,35 @@ func ways_out() -> void:
 						caught += 1
 				g.levels[lv].cells = was
 				ok("the floor closing leaves you free: " + str(room.data.ix[i].label), caught == 0, "%d cells close, %d catch you, e.g. %s" % [shut.size(), caught, shut[0]])
+
+## --perf: what a frame costs from a few fixed places (the door, looking four ways, and the middle of the room):
+## the CPU's time for a frame, the graphics card's, draw calls and triangles, each averaged over 40 frames
+func perf() -> void:
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var s: Dictionary = room.data.spawn
+	var views := []
+	for k in 4:
+		views.append([Vector3(s.x, room.data.eye, s.z), s.yaw + k * PI / 2.0])
+	var g: Dictionary = room.data.grid
+	var mid := Vector2(g.x0 + g.nx * g.cell / 2.0, g.z0 + g.nz * g.cell / 2.0)
+	views.append([Vector3(mid.x, room.data.eye, mid.y), s.yaw])
+	var total := [0.0, 0.0, 0.0, 0.0]
+	for v in views:
+		me.held = true
+		me.global_position = v[0]
+		me.rotation = Vector3(-0.05, v[1], 0)
+		await wait(1.5)
+		var sum := [0.0, 0.0, 0.0, 0.0]
+		for f in 40:
+			await RenderingServer.frame_post_draw
+			sum[0] += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+			sum[1] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+			sum[2] += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			sum[3] += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		for i in 4:
+			sum[i] /= 40.0
+			total[i] += sum[i] / views.size()
+		print("PERF view (%.1f, %.1f) yaw %.2f: cpu %.2f ms  gpu %.2f ms  draw calls %d  triangles %d" % [v[0].x, v[0].z, v[1], sum[0], sum[1], sum[2], sum[3]])
+	me.held = false
+	print("PERF %s mean: cpu %.2f ms  gpu %.2f ms  draw calls %d  triangles %d  process %.2f ms" % [room.id, total[0], total[1], total[2], total[3], Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])

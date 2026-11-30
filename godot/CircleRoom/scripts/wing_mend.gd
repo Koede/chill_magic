@@ -2,9 +2,6 @@ extends RefCounted
 ## Mends to the exported wing rooms, made when a room loads (a new export of a room would undo hand edits, and the
 ## library takes ten minutes to export). What each one is for is said where it is done. Called from wing.gd.
 
-## Pieces taken from the repository's own asset library (credits in model/wings/props/CREDITS.md)
-const PROPS := "res://model/wings/props/"
-
 ## Straight after the model is in: shapes and surfaces.
 static func model(room: Node3D) -> void:
 	_inside_out(room)
@@ -195,29 +192,65 @@ static func _corners(n: MeshInstance3D) -> PackedVector3Array:
 			out.append(w)
 	return out
 
-## a mesh from the props folder, as a fresh scene (null if it is not there)
-static func prop(file: String) -> Node3D:
-	var path := PROPS + file
-	if not ResourceLoader.exists(path):
-		push_warning("wing_mend: missing " + path)
-		return null
-	return (load(path) as PackedScene).instantiate()
+## a box with rounded edges, the same size as a box mesh's bounds: medium-poly, smooth at the edges, flat on the faces
+static func rounded_box(box: AABB, r: float) -> ArrayMesh:
+	var b := BoxMesh.new()
+	b.size = box.size
+	b.subdivide_width = 3
+	b.subdivide_height = 3
+	b.subdivide_depth = 3
+	var a := b.get_mesh_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var h := box.size / 2.0
+	var lim := (h - Vector3.ONE * r).max(Vector3.ZERO)
+	for i in v.size():
+		# the three subdivisions sit at the edges' rounding line
+		var p := v[i]
+		var pull := Vector3(_edge(p.x, h.x, lim.x), _edge(p.y, h.y, lim.y), _edge(p.z, h.z, lim.z))
+		p = pull
+		var inner := p.clamp(-lim, lim)
+		var off := p - inner
+		if off.length() > 0.00001:
+			p = inner + off.normalized() * r
+			nn[i] = off.normalized()
+		v[i] = p + box.get_center()
+		# planar UVs by the metre, as the web kit's boxes have them
+		var n := nn[i].abs()
+		uv[i] = Vector2(v[i].z, v[i].y) if n.x >= n.y and n.x >= n.z else (Vector2(v[i].x, v[i].z) if n.y >= n.z else Vector2(v[i].x, v[i].y))
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nn
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_TANGENT] = null
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return out
 
-## hide a thing's own meshes but keep them for aiming at, and put a prop in its place
-static func stand_in(room: Node3D, root: String, file: String, xf: Transform3D) -> Node3D:
-	var r = room.nodes.get(root)
-	var p := prop(file)
-	if r == null or p == null:
-		return null
-	var list: Array = r.find_children("*", "MeshInstance3D", true, false)
-	if r is MeshInstance3D:
-		list.append(r)
-	for m in list:
-		m.set_meta("aim_hidden", true)
-		m.visible = false
-	room.add_child(p)
-	p.global_transform = xf
-	return p
+## a subdivision line inside a face moves out to where the rounding starts
+static func _edge(x: float, h: float, lim: float) -> float:
+	if absf(x) >= h - 0.0001 or absf(x) < 0.0001:
+		return x
+	return signf(x) * lim
+
+## soften every plain box (12 triangles) among a thing's meshes
+static func soften(room: Node3D, label: String, r := 0.05) -> void:
+	for t in room.data.ix:
+		if not str(t.label).begins_with(label):
+			continue
+		for n in t.get("nodes", []):
+			var m = room.nodes.get(n)
+			if not m is MeshInstance3D or m.mesh == null or m.mesh.get_surface_count() != 1:
+				continue
+			var tris: int = m.mesh.surface_get_array_index_len(0) / 3
+			if tris != 12:
+				continue
+			var box: AABB = m.mesh.get_aabb()
+			var mat: Material = m.mesh.surface_get_material(0)
+			var nm := rounded_box(box, minf(r, box.size[box.size.min_axis_index()] * 0.45))
+			nm.surface_set_material(0, mat)
+			m.mesh = nm
+		return
 
 ## the AABB of a node and all it holds, in the world
 static func box_of(n: Node3D) -> AABB:
@@ -236,47 +269,12 @@ static func box_of(n: Node3D) -> AABB:
 
 # --- one room each
 
-## the web's armchairs are a few flat boxes: put the repository's Poly Haven armchair in their place, facing the same way
-static func armchair(room: Node3D, label: String) -> void:
-	for t in room.data.ix:
-		if not str(t.label).begins_with(label) or t.get("nodes", []).is_empty():
-			continue
-		var first = room.nodes.get(t.nodes[0])
-		if first == null:
-			return
-		var root: Node3D = room.nodes.get(t.get("root", ""), first.get_parent())
-		var all := box_of(root)
-		var back := AABB()
-		for n in t.nodes:
-			var m = room.nodes.get(n)
-			if m is MeshInstance3D:
-				var b: AABB = m.global_transform * m.mesh.get_aabb()
-				if b.end.y > back.end.y:
-					back = b
-		var fwd := all.get_center() - back.get_center()
-		fwd.y = 0
-		if fwd.length() < 0.01:
-			return
-		fwd = fwd.normalized()
-		var at := Vector3(all.get_center().x, all.position.y, all.get_center().z)
-		var chair := stand_in(room, str(root.name), "armchair.glb", Transform3D(Basis(Vector3.UP, atan2(fwd.x, fwd.z)), at))
-		if chair != null:
-			chair.name = "armchair"
-			# the web's chairs are deep red velvet: warm the grey upholstery (and the wood with it, a little)
-			for m in chair.find_children("*", "MeshInstance3D", true, false):
-				for s in m.mesh.get_surface_count():
-					var mat = m.mesh.surface_get_material(s)
-					if mat is StandardMaterial3D:
-						var own: StandardMaterial3D = mat.duplicate()
-						own.albedo_color = own.albedo_color * Color(0.86, 0.46, 0.44)
-						m.set_surface_override_material(s, own)
-		return
-
+## the armchairs are a few hard-edged boxes: give them soft, upholstered edges
 static func _observatory(room: Node3D) -> void:
-	armchair(room, "Sit in the velvet armchair")
+	soften(room, "Sit in the velvet armchair", 0.06)
 
 static func _potion_lab(room: Node3D) -> void:
-	armchair(room, "Sit in the armchair")
+	soften(room, "Sit in the armchair", 0.06)
 
 static func _library(room: Node3D) -> void:
 	# the tall clock's face is a 0.4 m plane whose map was laid out by the metre: only a corner of the dial showed
