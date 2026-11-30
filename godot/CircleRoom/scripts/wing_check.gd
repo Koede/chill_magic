@@ -625,10 +625,12 @@ func note(hits: Dictionary, h: String, from: Vector3, at: Vector3) -> void:
 	hits[h].append([from, at])
 
 ## nodes that a use moves or hides: where they stand is the use's business, not the floor's
-func movers() -> Dictionary:
+func movers(opening_only := false) -> Dictionary:
 	var out := {}
 	for t in room.data.ix:
 		for s in t.steps:
+			if opening_only and not t.steps.any(func(x): return x.has("grid")):
+				continue
 			for tr in s.tracks:
 				if room.nodes.has(tr.n):
 					out.merge(family(room.nodes[tr.n]))
@@ -644,6 +646,7 @@ func walked() -> void:
 	cap.radius = 0.12
 	cap.height = 0.9
 	var moving_ := movers()
+	var opens := movers(true)      # doors and bookcases that open a way: where they stand shut is still floor
 	var shut := []           # per level: cell indices to take off the floor (--bake)
 	var raw: Array = room.get_meta("raw_cells") if room.has_meta("raw_cells") else room.data.grid.levels.map(func(l): return l.cells)
 	for lv in seen.size():
@@ -658,18 +661,18 @@ func walked() -> void:
 			var told := {}
 			for dy in [0.0, -0.16, -0.3]:       # standing up starts lower; leaves only count at eye height
 				for h in touching(ball, eye + Vector3(0, dy, 0), 3 if dy == 0.0 else 1):
-					if not told.has(h) and (base or not moving_.has(h)):
+					if not told.has(h) and ((base and not opens.has(h)) or not moving_.has(h)):
 						told[h] = true
 						note(eye_hits, h, eye, middle(h, eye))
 						bad_cells[c] = true
 			for h in touching(cap, Vector3(p.x, y + 0.85, p.y), 1):
-				if base or not moving_.has(h):
+				if (base and not opens.has(h)) or not moving_.has(h):
 					note(body_hits, h, eye + Vector3(0.0, 0.3, 0.0), middle(h, Vector3(p.x, y + 0.85, p.y)))
 					bad_cells[c] = true
 			var down := ray(eye, eye - Vector3(0, room.data.eye + 0.6, 0), 1)
 			if down.is_empty():
 				note(floor_hits, "nothing underfoot", eye, eye - Vector3(0.3, 1.6, 0.3))
-			elif down.position.y > y + 0.2 and (base or not moving_.has(down.node)):
+			elif down.position.y > y + 0.2 and ((base and not opens.has(down.node)) or not moving_.has(down.node)):
 				note(floor_hits, "standing in " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
 				bad_cells[c] = true
 			elif down.position.y < y - 0.12:
