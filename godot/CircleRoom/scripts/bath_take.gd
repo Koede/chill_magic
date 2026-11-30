@@ -267,6 +267,29 @@ func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
 	n.visible = e0.show
 	n.global_transform = _xf(e0.x, e1.x, k)
 
+# a jug or ewer held in a lap sits against her, not inside her: the recording's own people are a little slimmer
+const TORSO := 0.13
+func _clear_of_bodies(i: int) -> void:
+	var n: Node3D = props[i]
+	if n == null or not n.visible or cloth_info.has(i):
+		return
+	var r := 0.0
+	var mid := n.global_position
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		mid = box.get_center()
+		r = maxf(r, box.size.length() * 0.3)
+	for who in b.folk:
+		var skel := Folk._find_skel(b.folk[who])
+		var lo: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+		var hi: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_UpperChest")).origin
+		var on := Geometry3D.get_closest_point_to_segment(mid, lo, hi)
+		var away := mid - on
+		away.y = 0.0
+		var need := TORSO + r - away.length()
+		if need > 0.0 and away.length() > 0.01:
+			n.global_position += away.normalized() * need
+
 func _towel_shape(i: int, e: Dictionary) -> void:
 	var info: Dictionary = cloth_info[i]
 	if info.index == null:
@@ -336,6 +359,7 @@ func _pose(dt: float) -> void:
 		_steady(who, skel, dt)
 		if who == "second":
 			b.actors.drape(who)
+		b.actors.clear_arms(b.actors.folk_ids[who], dt)      # her hands never hang inside her skirt
 		if playing:
 			var fig: Dictionary = b.actors.folk_ids[who]
 			for s in data.face.size():
@@ -363,6 +387,7 @@ func _pose(dt: float) -> void:
 			you_skel.set_bone_pose_scale(neck, Vector3.ONE * 0.001)
 	for p in props.size():
 		_prop(p, f0.props[p], f1.props[p], k)
+		_clear_of_bodies(p)
 	for c in cloth.size():
 		cloth[c].visible = f0.cloth[c].show
 		cloth[c].global_transform = _xf(f0.cloth[c].x, f1.cloth[c].x, k)
