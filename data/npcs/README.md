@@ -35,6 +35,10 @@ Design bible section 8 says only a handful of people still live at Wrenhaven. So
 | thorne | Mabel Thorne | alumna | Observatory, autumn |
 | vale | Dr. Idris Vale | visitor | Garden, moth sprites |
 | osei | Wendell Osei | visitor | Greenhouse glass |
+| pip | Pip | familiar | Elenwë's cat. Everywhere: kitchen range, your bed, servants' stair |
+| bartleby | Bartleby | familiar | The headmaster's barn owl. Office perch by day, observatory at night |
+
+Familiars do not speak in words. Their lines are short captions of what they do, written in the same third-person voice, with no brackets.
 
 ## File schema
 
@@ -70,7 +74,7 @@ One file per character: `<id>.json`, UTF-8, pretty-printed.
 | `id` | string | yes | Lowercase slug. Same as the file name without `.json` |
 | `name` | string | yes | Full display name |
 | `role` | string | yes | Short job or role |
-| `kind` | string | yes | One of `staff`, `student`, `visitor`, `alumna`, `ghost`, `portrait` |
+| `kind` | string | yes | One of `staff`, `student`, `visitor`, `alumna`, `ghost`, `portrait`, `familiar` |
 | `where` | string | yes | Where you usually find them, in plain words |
 | `age` | string | no | Plain words, such as `"17"` or `"sixties"` |
 | `look` | string | yes | One line |
