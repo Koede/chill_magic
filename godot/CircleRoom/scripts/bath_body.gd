@@ -14,7 +14,6 @@ var root: Node3D
 var pose := "hidden"
 var hand_target := {}             # "L"/"R" -> Vector3 in world space while a hand reaches out
 var ready_ok := false
-var wrap: MeshInstance3D
 var _hip_y := 0.96
 var _bi := {}
 
@@ -31,11 +30,11 @@ func setup(bath: Node3D) -> void:
 		return
 	for n in skel.get_bone_count():
 		_bi[skel.get_bone_name(n)] = n
+	Folk.wear_swimsuit(root, false, Folk.YOUR_LINEN, true)      # a solid linen wrap, shoulders to thighs, from every side
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.extra_cull_margin = 4.0
 	_hip_y = skel.get_bone_global_rest(_bone("L_UpperLeg")).origin.y
-	_wrap()
 	ready_ok = true
 	visible = false
 
@@ -50,25 +49,6 @@ func _find_skel(n: Node) -> Skeleton3D:
 
 func _bone(n: String) -> int:
 	return _bi.get("J_Bip_" + n, -1)
-
-# a plain linen wrap tied at the waist (the web draws one too)
-func _wrap() -> void:
-	var at := BoneAttachment3D.new()
-	at.bone_name = "J_Bip_C_Hips"
-	skel.add_child(at)
-	wrap = MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = 0.17
-	c.bottom_radius = 0.2
-	c.height = 0.26
-	wrap.mesh = c
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.96, 0.92, 0.84)
-	m.roughness = 1.0
-	wrap.material_override = m
-	wrap.position = Vector3(0, -0.04, 0)
-	wrap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	at.add_child(wrap)
 
 # --- bone helpers. Everything works in skeleton space, top-down, so a parent's pose is already applied when its child is set.
 func _set_global_basis(i: int, g: Basis) -> void:
