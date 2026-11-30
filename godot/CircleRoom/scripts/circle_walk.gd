@@ -1,9 +1,10 @@
 extends "res://scripts/room_folk.gd"
-## The companions get up: ask one over (F while looking at her), she walks round the furniture to you and waves, then
-## after a while, or on F again, walks home and settles back. G makes whoever is nearest wave. Now and then one takes a
-## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), walking is its gait,
+## The companions get up: ask one over (F while looking at her), she walks round the furniture to you and hugs you, then
+## after a while, or on F again, walks home and settles back. G brings both running for a hug. Now and then one takes a
+## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), her legs are scripts/gait.gd,
 ## and the way round the furniture is found with Godot's AStarGrid2D over the player's own floor plan.
 
+const Gait := preload("res://scripts/gait.gd")
 const CELL := 0.12
 const SPEED := 0.85
 const SIZE := 64
@@ -20,25 +21,38 @@ func setup(r) -> void:
 		var skel: Skeleton3D = f.skel
 		f.home_pose = {}
 		f.stand_pose = {}
+		for i in skel.get_bone_count():
+			f.home_pose[i] = skel.get_bone_pose_rotation(i)
+			f.stand_pose[i] = f.home_pose[i]
 		var bones: Dictionary = data[who].bones
 		for n in bones:
 			var i := skel.find_bone(n)
 			if i < 0:
 				continue
 			var q: Array = bones[n]
-			f.home_pose[i] = skel.get_bone_pose_rotation(i)
 			f.stand_pose[i] = Quaternion(q[0], q[1], q[2], q[3]).normalized()
+		# the pose with nothing laid on it: every blend starts here, never from the skeleton, which also carries the
+		# stride, her hands, breathing and where she looks (blending from those piles them up until heads and legs spin)
+		f.clean = f.home_pose.duplicate()
+		f.fade = 1.0
+		f.fade_from = {}
+		f.fade_xf = Transform3D()
 		f.home_facing = f.facing
 		f.mode = "home"
 		f.up = 0.0              # 0 seated as modelled, 1 on her feet
 		f.path = []
-		f.step = 0.0
 		f.gait = 0.0
+		f.walker = Gait.new(skel)
 		f.yaw = 0.0
 		f.at = Vector2()
-		f.wave = 0.0
+		f.ground = 0.0
 		f.wait = 0.0
-		f.stroll = 45.0 + randf() * 60.0
+		f.stroll = 1e9 if Slot.testing(self) else 45.0 + randf() * 60.0      # a check says when one goes strolling
+		f.pose_name = ""
+		f.hand_local = {"L": Vector3(), "R": Vector3()}
+		f.hand_pole = {"L": Vector3.DOWN, "R": Vector3.DOWN}
+		f.hand_flat = Vector3.FORWARD
+		f.flat_w = 0.0
 		# what the menu and the bed ask of her (scripts/together.gd)
 		f.hands = null
 		f.hand_w = {"L": 0.0, "R": 0.0}
@@ -119,13 +133,13 @@ func _free_cell(p: Vector2) -> Vector2i:
 				best = Vector2i(x, y)
 	return best
 
-func _route(from: Vector2, to: Vector2, keep_clear = null) -> Array:
+func _route(from: Vector2, to: Vector2, keep_clear = null, berth := 0.7) -> Array:
 	_build_grid()
 	if keep_clear != null:
-		# she stops a polite step short of you
+		# she goes round you, never through where your eyes are
 		for x in SIZE:
 			for y in SIZE:
-				if (origin + Vector2(x, y) * CELL).distance_to(keep_clear) < 0.7:
+				if (origin + Vector2(x, y) * CELL).distance_to(keep_clear) < berth:
 					grid.set_point_solid(Vector2i(x, y), true)
 	var ids := grid.get_point_path(_free_cell(from), _free_cell(to), true)
 	return Array(ids)
@@ -142,8 +156,8 @@ func position_of(who: String) -> Vector3:
 
 # F: ask her over, or send her back
 func call_over(who: String) -> void:
-	if not figures.has(who):
-		return
+	if not figures.has(who) or (room.together != null and room.together.busy):
+		return      # not in the middle of a moment (a hug on arriving, say)
 	var f: Dictionary = figures[who]
 	if f.mode in ["coming", "with_you"]:
 		go_home(who)
@@ -164,25 +178,12 @@ func _set_off(f: Dictionary, from: Vector2, to: Vector2, mode: String) -> void:
 		f.at = from
 		var face: Vector3 = f.node.global_basis * Vector3(0, 0, -1)
 		f.yaw = atan2(-face.x, -face.z)
+		f.ground = room.player.floor_at(from)
 		f.wait = 0.8          # time to stand up
+	if f.mode.begins_with("scene"):
+		_fade_out_of_scene(f)
 	f.path = _route(from, to, room.player.pos if mode == "coming" else null)
 	f.mode = mode
-
-func wave(who: String) -> void:
-	if figures.has(who):
-		figures[who].wave = 3.0
-
-func wave_nearest() -> void:
-	var best := ""
-	var near := 1e9
-	for who in figures:
-		var p := position_of(who)
-		var d := Vector2(p.x, p.z).distance_to(room.player.pos)
-		if d < near:
-			near = d
-			best = who
-	if best != "":
-		wave(best)
 
 func _process(dt: float) -> void:
 	if room == null or room.player == null or stand_in_missing():
@@ -206,17 +207,16 @@ func scene_take(who: String) -> void:
 		f.yaw = atan2(-face.x, -face.z)
 	f.mode = "scene"
 	f.path = []
-	f.scene_goal = {}
-	for i in f.home_pose:
-		f.scene_goal[i] = f.skel.get_bone_pose_rotation(i)
+	f.fade = 1.0
+	f.pose_name = ""
+	f.scene_goal = f.clean.duplicate()
 	f.scene_from = f.scene_goal.duplicate()
 	f.scene_blend = 1.0
 	f.scene_xf = f.node.global_transform
 	f.scene_xf_from = f.scene_xf
 
 func _scene_set(f: Dictionary, pose: Dictionary, xf: Transform3D, secs: float) -> void:
-	for i in f.scene_goal:
-		f.scene_from[i] = f.skel.get_bone_pose_rotation(i)
+	f.scene_from = f.clean.duplicate()
 	f.scene_goal = pose
 	f.scene_xf_from = f.node.global_transform
 	f.scene_xf = xf
@@ -241,13 +241,19 @@ func scene_pose(who: String, pose: String, at: Vector2, yaw: float, secs: float,
 	f.path = []
 	f.at = at
 	f.yaw = yaw
+	f.pose_name = pose
 	var size: Vector3 = f.stand_in.global_basis.get_scale()
 	var xf := Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(at.x, room.player.floor_at(at) + float(f.pose_data[pose].pos[1]) + lift, at.y))
 	_scene_set(f, _named_pose(f, f.pose_data[pose].bones), xf, secs)
 
-func scene_walk(who: String, to: Vector2, keep_clear: Vector2) -> void:
+func scene_walk(who: String, to: Vector2, keep_clear: Vector2, berth := 0.34) -> void:
 	var f: Dictionary = figures[who]
-	f.path = _route(f.at, to)
+	# sitting or kneeling, she gets to her feet before she sets off
+	if f.pose_name in ["floor", ""] or f.mode == "scene_lie":
+		f.wait = 0.45 if f.walker.weight < 0.5 else 0.0
+	f.pose_name = "stand"
+	f.ground = room.player.floor_at(f.at)
+	f.path = _route(f.at, to, keep_clear, berth)
 	f.path.append(to)
 	f.mode = "scene_walk"
 
@@ -268,7 +274,11 @@ func scene_home(who: String) -> void:
 	f.up = 0.0
 	f.path = []
 	f.hands = null
+	f.hand_w = {"L": 0.0, "R": 0.0}
+	f.walker.reset()
+	f.fade = 1.0
 	for i in f.home_pose:
+		f.clean[i] = f.home_pose[i]
 		f.skel.set_bone_pose_rotation(i, f.home_pose[i])
 
 # the moment is over: she walks home from where she stands
@@ -277,9 +287,28 @@ func scene_release(who: String) -> void:
 	if not f.mode.begins_with("scene"):
 		return
 	f.hands = null
-	f.up = 1.0
+	_fade_out_of_scene(f)
 	f.path = _route(f.at, home_point(f), room.player.pos)      # round you, not through you
 	f.mode = "going"
+
+# a moment is over and she lingers beside you a while, as when you called her
+func scene_stay(who: String, secs: float) -> void:
+	var f: Dictionary = figures[who]
+	if not f.mode.begins_with("scene"):
+		return
+	f.hands = null
+	_fade_out_of_scene(f)
+	f.path = []
+	f.mode = "with_you"
+	f.stay = secs
+
+# from wherever a moment left her (kneeling, say) she eases up onto her feet before walking
+func _fade_out_of_scene(f: Dictionary) -> void:
+	f.up = 1.0
+	f.fade = 0.0
+	f.fade_from = f.clean.duplicate()
+	f.fade_xf = f.node.global_transform
+	f.wait = 0.35
 
 func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 	var skel: Skeleton3D = f.skel
@@ -289,7 +318,8 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		f[n] = lerpf(f[n], f[n + "_to"], k_ease)
 	if f.mode == "scene_walk":
 		var moving := false
-		if not f.path.is_empty():
+		f.wait = maxf(0.0, f.wait - dt * quick)
+		if not f.path.is_empty() and f.wait <= 0.0:
 			var to: Vector2 = f.path[0] - f.at
 			var step: float = SPEED * f.pace * dt * quick
 			if to.length() <= step:
@@ -298,31 +328,33 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 			else:
 				f.at += to.normalized() * step
 				f.yaw = lerp_angle(f.yaw, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt * quick))
-				f.step += step * TAU / 1.1
 			moving = true
 		var stand: Dictionary = _named_pose(f, f.pose_data.stand.bones)
 		for i in stand:
-			skel.set_bone_pose_rotation(i, skel.get_bone_pose_rotation(i).slerp(stand[i], 1.0 - exp(-8.0 * dt * quick)))
+			f.clean[i] = f.clean[i].slerp(stand[i], 1.0 - exp(-8.0 * dt * quick))
+			skel.set_bone_pose_rotation(i, f.clean[i])
 		f.gait = lerpf(f.gait, 1.0 if moving else 0.0, 1.0 - exp(-7.0 * dt * quick))
-		if f.gait > 0.004:
-			for sd in ["L", "R"]:
-				var g := 1.0 if sd == "L" else -1.0
-				var sw := sin(f.step) * g
-				_swing(skel, "J_Bip_%s_UpperLeg" % sd, 0.42 * f.gait * sw, true)
-				_swing(skel, "J_Bip_%s_LowerLeg" % sd, -0.7 * f.gait * maxf(0.0, cos(f.step) * g), false)
-				_swing(skel, "J_Bip_%s_UpperArm" % sd, -0.28 * f.gait * sw, true)
 		var size: Vector3 = f.stand_in.global_basis.get_scale()
-		var feet := Transform3D(Basis(Vector3.UP, f.yaw) * Basis.from_scale(size), Vector3(f.at.x, room.player.floor_at(f.at), f.at.y))
-		f.node.global_transform = f.node.global_transform.interpolate_with(feet, 1.0 - exp(-10.0 * dt * quick))
+		f.ground = lerpf(f.ground, room.player.floor_at(f.at), 1.0 - exp(-10.0 * dt * quick))
+		var feet := Transform3D(Basis(Vector3.UP, f.yaw) * Basis.from_scale(size), Vector3(f.at.x, f.ground, f.at.y))
+		# getting up from a seat is slower than keeping up with her own feet
+		f.node.global_transform = f.node.global_transform.interpolate_with(feet, 1.0 - exp(-(4.5 if f.wait > 0.0 else 10.0) * dt * quick))
+		_legs(f, dt * quick)
+		_arms(skel, f)
 	else:
 		f.gait = 0.0
 		f.scene_blend = minf(1.0, f.scene_blend + dt * quick / f.scene_secs)
 		var k := smoothstep(0.0, 1.0, f.scene_blend)
 		for i in f.scene_goal:
-			skel.set_bone_pose_rotation(i, f.scene_goal[i] if f.scene_blend >= 1.0 else f.scene_from[i].slerp(f.scene_goal[i], k))
+			f.clean[i] = f.scene_goal[i] if f.scene_blend >= 1.0 else f.scene_from[i].slerp(f.scene_goal[i], k)
+			skel.set_bone_pose_rotation(i, f.clean[i])
 		var xf: Transform3D = f.scene_xf if f.scene_blend >= 1.0 else f.scene_xf_from.interpolate_with(f.scene_xf, k)
 		xf.origin.y += f.tip
 		f.node.global_transform = xf
+		if f.mode == "scene_lie" or f.pose_name == "floor":
+			f.walker.reset()
+		else:
+			_legs(f, dt * quick)
 	# lean up toward you from the pillow
 	if f.mode == "scene_lie" and f.rise > 0.003:
 		for pair in [["J_Bip_C_Chest", "J_Bip_C_UpperChest", 0.3], ["J_Bip_C_UpperChest", "J_Bip_C_Neck", 0.32], ["J_Bip_C_Neck", "J_Bip_C_Head", 0.3]]:
@@ -385,12 +417,16 @@ func _hands(f: Dictionary, dt: float) -> void:
 	var want: Dictionary = f.hands.call(f.t) if f.hands != null else {}
 	var skel: Skeleton3D = f.skel
 	var inv := skel.global_transform.affine_inverse()
+	f.flat_w = move_toward(f.flat_w, 1.0 if want.has("flat") else 0.0, dt * 2.5)
 	for sd in ["L", "R"]:
 		var on := want.has(sd)
 		if on:
 			if f.hand_w[sd] < 0.02:
 				f.hand_at[sd] = want[sd]
-			f.hand_at[sd] = f.hand_at[sd].lerp(want[sd], 1.0 - exp(-9.0 * dt))
+			f.hand_at[sd] = f.hand_at[sd].move_toward(f.hand_at[sd].lerp(want[sd], 1.0 - exp(-9.0 * dt)), 2.2 * dt)
+			f.hand_local[sd] = f.node.global_transform.affine_inverse() * f.hand_at[sd]
+		elif f.hand_w[sd] > 0.0:
+			f.hand_at[sd] = f.node.global_transform * f.hand_local[sd]      # letting go, her hand comes with her
 		f.hand_w[sd] = move_toward(f.hand_w[sd], 1.0 if on else 0.0, dt * 2.5)
 		if f.hand_w[sd] <= 0.001:
 			continue
@@ -403,7 +439,14 @@ func _hands(f: Dictionary, dt: float) -> void:
 		var l1 := a.distance_to(b)
 		var l2 := b.distance_to(c)
 		var goal: Vector3 = inv * f.hand_at[sd]
-		var pole: Vector3 = (inv.basis * (want.get("pole", Vector3.DOWN) as Vector3)).normalized()
+		# the elbow leans out and back a little, so it has a side to be on even with the hand straight below
+		if on:
+			var lean := Vector3(signf(a.x) * 0.5, 0.0, 0.35)
+			var asked: Vector3 = ((inv.basis * (want.get("pole", Vector3.DOWN) as Vector3)).normalized() + lean).normalized()
+			if f.hand_w[sd] < 0.05:
+				f.hand_pole[sd] = asked
+			f.hand_pole[sd] = (f.hand_pole[sd] as Vector3).slerp(asked, 1.0 - exp(-6.0 * dt)).normalized()
+		var pole: Vector3 = f.hand_pole[sd]
 		var d := goal - a
 		var length := clampf(d.length(), 0.06, (l1 + l2) * 0.985)
 		d = d.normalized()
@@ -418,7 +461,9 @@ func _hands(f: Dictionary, dt: float) -> void:
 		var elbow_now := skel.get_bone_global_pose(skel.find_bone(lower)).origin
 		_aim(skel, lower, hand, a + d * length - elbow_now, w)
 		if want.has("flat"):
-			_aim(skel, hand, "J_Bip_%s_Middle1" % sd, inv.basis * (want.flat as Vector3), w)
+			f.hand_flat = want.flat
+		if f.flat_w > 0.001:
+			_aim(skel, hand, "J_Bip_%s_Middle1" % sd, inv.basis * (f.hand_flat as Vector3), w * f.flat_w)
 
 func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 	var skel: Skeleton3D = f.skel
@@ -428,7 +473,6 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		_expression(f, dt)
 		return
 	f.wait = maxf(0.0, f.wait - dt)
-	f.wave = maxf(0.0, f.wave - dt)
 	var moving := false
 	match f.mode:
 		"home":
@@ -450,7 +494,6 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 					else:
 						f.at += to.normalized() * step
 						f.yaw = lerp_angle(f.yaw, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt))
-						f.step += step * TAU / 1.1
 						moving = true
 		"with_you", "looking":
 			var to: Vector2 = room.player.pos - f.at
@@ -464,32 +507,29 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 	var standing := 0.0 if f.mode in ["home", "settling"] else 1.0
 	f.up = move_toward(f.up, standing, dt / 0.8)
 	var k: float = smoothstep(0.0, 1.0, f.up)
-	# the pose between seated and standing, then the gait and a wave on top
+	# the pose between seated and standing; her legs and arms are laid on once she is in place
+	f.fade = minf(1.0, f.fade + dt / 0.5)
+	var eased: float = smoothstep(0.0, 1.0, f.fade)
 	for i in f.home_pose:
-		skel.set_bone_pose_rotation(i, f.home_pose[i].slerp(f.stand_pose[i], k))
+		var q: Quaternion = f.home_pose[i].slerp(f.stand_pose[i], k)
+		f.clean[i] = q if f.fade >= 1.0 else f.fade_from[i].slerp(q, eased)
+		skel.set_bone_pose_rotation(i, f.clean[i])
 	f.gait = lerpf(f.gait, 1.0 if moving else 0.0, 1.0 - exp(-7.0 * dt))
-	if f.gait > 0.004:
-		for sd in ["L", "R"]:
-			var g := 1.0 if sd == "L" else -1.0
-			var sw := sin(f.step) * g
-			_swing(skel, "J_Bip_%s_UpperLeg" % sd, 0.42 * f.gait * sw, true)
-			_swing(skel, "J_Bip_%s_LowerLeg" % sd, -0.7 * f.gait * maxf(0.0, cos(f.step) * g), false)
-			_swing(skel, "J_Bip_%s_UpperArm" % sd, -0.28 * f.gait * sw, true)
-	if f.wave > 0.0:
-		var w := smoothstep(0.0, 0.35, f.wave) * smoothstep(0.0, 0.35, 3.0 - f.wave)
-		var swing := 0.38 * sin(f.wave * 11.0)
-		_aim(skel, "J_Bip_R_UpperArm", "J_Bip_R_LowerArm", Vector3(0.75, -0.35, -0.45), w)
-		_aim(skel, "J_Bip_R_LowerArm", "J_Bip_R_Hand", Vector3(0.15 + swing, 1.0, -0.25), w)
-		_aim(skel, "J_Bip_R_Hand", "J_Bip_R_Middle1", Vector3(0.1 + swing, 1.0, -0.15), w)
 	# where she is: seated where the room has her, or on her own two feet
 	var home: Transform3D = f.stand_in.global_transform
 	if k <= 0.0:
 		f.node.global_transform = home
 	else:
 		var size := home.basis.get_scale()
-		var floor_y: float = room.player.floor_at(f.at) + 0.012 * f.gait * absf(cos(f.step))
-		var feet := Transform3D(Basis(Vector3.UP, f.yaw) * Basis.from_scale(size), Vector3(f.at.x, floor_y, f.at.y))
-		f.node.global_transform = home.interpolate_with(feet, k)
+		f.ground = lerpf(f.ground, room.player.floor_at(f.at), 1.0 - exp(-10.0 * dt))
+		var feet := Transform3D(Basis(Vector3.UP, f.yaw) * Basis.from_scale(size), Vector3(f.at.x, f.ground, f.at.y))
+		var at := home.interpolate_with(feet, k)
+		f.node.global_transform = at if f.fade >= 1.0 else f.fade_xf.interpolate_with(at, eased)
+	if f.mode == "home":
+		f.walker.reset()
+	else:
+		_legs(f, dt)
+		_arms(skel, f)
 	f.facing = f.home_facing.slerp(Vector3(0, 0, -1), k).normalized()
 	for b in f.base:
 		f.base[b] = skel.get_bone_pose_rotation(f.bones[b])
@@ -503,14 +543,31 @@ func _arrive(who: String, f: Dictionary) -> void:
 		"coming":
 			f.mode = "with_you"
 			f.stay = 20.0
-			wave(who)
+			_greet(who)
 		"strolling":
 			f.mode = "looking"
 			f.stay = 6.0
 			if f.at.distance_to(room.player.pos) < 2.2:
-				wave(who)
+				_greet(who)
 		_:
 			f.mode = "settling"
+
+# she has arrived: up she comes for a hug (scripts/together_more.gd)
+func _greet(who: String) -> void:
+	if room.together != null:
+		room.together.hug_greet.call_deferred([who], "arrive")
+
+# the stride, with each foot kept where it lands
+func _legs(f: Dictionary, dt: float) -> void:
+	f.walker.apply(f.node, func(p: Vector3) -> float: return room.player.floor_at(Vector2(p.x, p.z)), dt)
+
+# arms swing against the legs
+func _arms(skel: Skeleton3D, f: Dictionary) -> void:
+	if f.gait <= 0.004:
+		return
+	var sw: float = cos(TAU * f.walker.phase) * f.gait
+	_swing(skel, "J_Bip_L_UpperArm", -0.26 * sw, true)
+	_swing(skel, "J_Bip_R_UpperArm", 0.26 * sw, true)
 
 func _swing(skel: Skeleton3D, bone: String, angle: float, before: bool) -> void:
 	var i := skel.find_bone(bone)

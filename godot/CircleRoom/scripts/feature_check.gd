@@ -16,6 +16,29 @@ var bad := 0
 var n := 0
 var filming := false
 var answered := 0.0
+# how near they come in a greeting: nearest head to your eyes, nearest reaching hand ahead of them, frames looked at
+var measure := false
+var head_near := 10.0
+var hand_ahead := 10.0
+var hand_near := 10.0
+var held := 0
+
+func _measure() -> void:
+	var me: Camera3D = s.player
+	var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
+	for who in ["elenwe", "juniper"]:
+		var f: Dictionary = s.folk.figures[who]
+		head_near = minf(head_near, t.head_of(who).distance_to(me.position))
+		if f.hands == null or f.hand_w.L < 0.5:
+			continue
+		held += 1
+		for b in ["J_Bip_L_Hand", "J_Bip_R_Hand", "J_Bip_L_Middle3_end", "J_Bip_R_Middle3_end"]:
+			var i: int = f.skel.find_bone(b)
+			if i < 0:
+				continue
+			var at: Vector3 = f.skel.global_transform * f.skel.get_bone_global_pose(i).origin - me.position
+			hand_ahead = minf(hand_ahead, at.dot(ahead))
+			hand_near = minf(hand_near, at.length())
 
 static func wanted(node: Node) -> String:
 	for a in Slot.args(node):
@@ -45,6 +68,8 @@ func film(every := 0.4) -> void:
 func _process(dt: float) -> void:
 	if t == null:
 		return
+	if measure:
+		_measure()
 	answered -= dt
 	if t.menu_open and answered <= 0.0:
 		answered = 0.5
@@ -154,8 +179,22 @@ func room() -> void:
 		"bottle":
 			await moment("spin the bottle", t.spin_bottle, 240.0)
 		"greet":
-			t.memory.visits = 0
-			await moment("the greeting at the door", t.greet, 90.0, true)
+			process_priority = 1000      # measure after they are posed
+			for visit in [0, 3]:
+				t.memory.visits = visit
+				head_near = 10.0
+				hand_ahead = 10.0
+				hand_near = 10.0
+				held = 0
+				measure = true
+				await moment("the greeting at the door, visit %d" % visit, t.greet, 90.0, true)
+				measure = false
+				ok("she stops at a comfortable distance, visit %d" % visit, head_near > 0.5, "%.2f m, nearest head to your eyes" % head_near)
+				ok("her hands never pass the camera, visit %d" % visit, held > 30 and hand_ahead > 0.15 and hand_near > 0.38, "%.2f m ahead at least, %.2f m away, %d frames held" % [hand_ahead, hand_near, held])
+				var waited := 0.0
+				while waited < 25.0 and s.folk.figures.values().any(func(f): return f.mode != "home"):
+					await wait(0.5)
+					waited += 0.5
 		"gifts":
 			for item in t.things():
 				var id := str(item.get("id", "")) if item is Dictionary else str(item)

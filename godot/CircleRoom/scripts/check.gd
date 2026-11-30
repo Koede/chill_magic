@@ -170,11 +170,25 @@ func _ready() -> void:
 		while f.mode == "coming" and waited < 14.0:
 			await wait(0.5)
 			waited += 0.5
+		await wait(0.2)
+		ok(who + " runs up to hug you", room.together.busy and f.mode.begins_with("scene"), f.mode)
+		var close := 10.0
+		var hugged := false
+		while room.together.busy and waited < 30.0:
+			await wait(0.1)
+			waited += 0.1
+			close = minf(close, Vector2(room.together.head_of(who).x - me.position.x, room.together.head_of(who).z - me.position.z).length())
+			if not hugged and f.hands != null and f.walker.speed < 0.05:
+				hugged = true
+				await wait(0.6)
+				await shot("come_%s_hug" % who)
+		ok(who + " hugs from a comfortable distance", hugged and close > 0.45, close)
+		await wait(0.8)
 		var gap: float = f.at.distance_to(me.pos)
 		ok(who + " comes over", f.mode == "with_you" and gap > 0.6 and gap < 1.5, [f.mode, gap, waited])
 		stand(me.pos, f.at)
 		await wait(1.2)
-		await shot("come_%s_waving" % who)
+		await shot("come_%s_beside" % who)
 		room.folk.call_over(who)
 		waited = 0.0
 		while f.mode != "home" and waited < 18.0:
