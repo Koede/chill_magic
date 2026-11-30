@@ -1,10 +1,10 @@
 extends "res://scripts/room_folk.gd"
 ## The companions get up: ask one over (F while looking at her), she walks round the furniture to you and hugs you, then
 ## after a while, or on F again, walks home and settles back. G brings both running for a hug. Now and then one takes a
-## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), her legs are scripts/gait.gd,
+## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), her legs are scripts/simple_walk.gd,
 ## and the way round the furniture is found with Godot's AStarGrid2D over the player's own floor plan.
 
-const Gait := preload("res://scripts/gait.gd")
+const Gait := preload("res://scripts/simple_walk.gd")
 const CELL := 0.12
 const ARM_TURN := 14.0          # radians a second, the fastest an arm bone turns while a hand is led somewhere
 const SPEED := 0.85
@@ -578,15 +578,15 @@ func _greet(who: String) -> void:
 	if room.together != null:
 		room.together.hug_greet.call_deferred([who], "arrive")
 
-# the stride, with each foot kept where it lands
+# the web's simple stride
 func _legs(f: Dictionary, dt: float) -> void:
-	f.walker.apply(f.node, func(p: Vector3) -> float: return room.player.floor_at(Vector2(p.x, p.z)), dt)
+	f.walker.apply(f.node, dt)
 
 # arms swing against the legs
 func _arms(skel: Skeleton3D, f: Dictionary) -> void:
 	if f.gait <= 0.004:
 		return
-	var sw: float = cos(TAU * f.walker.phase) * f.gait
+	var sw: float = sin(TAU * f.walker.phase) * f.gait
 	_swing(skel, "J_Bip_L_UpperArm", -0.26 * sw, true)
 	_swing(skel, "J_Bip_R_UpperArm", 0.26 * sw, true)
 

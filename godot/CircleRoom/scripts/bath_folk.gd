@@ -4,7 +4,7 @@ extends "res://scripts/room_folk.gd"
 ## web/bathhouse/lb-figures.js; breathing, looking, blinking and talking come from room_folk.gd.
 
 const SIDES := ["L", "R"]
-const Gait := preload("res://scripts/gait.gd")
+const Gait := preload("res://scripts/simple_walk.gd")
 
 var anim: Dictionary
 var bath
@@ -296,12 +296,12 @@ func _process(dt: float) -> void:
 		var k := smoothstep(0.0, 1.0, f.blend)
 		for i in f.goal:
 			skel.set_bone_pose_rotation(i, f.goal[i] if f.blend >= 1.0 else f.from[i].slerp(f.goal[i], k))
-		# 2. walking: her feet step and stay where they land, her arms go the other way. Wynn floats instead.
+		# 2. walking: the web's simple leg swing, her arms go the other way. Wynn floats instead.
 		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
 		if not f.ghost:
 			step_legs(f, dt)
 		if f.gait > 0.004:
-			var sw: float = cos(TAU * f.walker.phase) * f.gait
+			var sw: float = sin(TAU * f.walker.phase) * f.gait
 			_swing(skel, "J_Bip_L_UpperArm", -0.28 * sw, true)
 			_swing(skel, "J_Bip_R_UpperArm", 0.28 * sw, true)
 		# 3. everything small, on top of whatever the pose is now
@@ -313,7 +313,7 @@ func _process(dt: float) -> void:
 
 func step_legs(f: Dictionary, dt: float) -> void:
 	var node: Node3D = f.node
-	f.walker.apply(node, func(_p: Vector3) -> float: return node.global_position.y, dt)
+	f.walker.apply(node, dt)
 
 func _swing(skel: Skeleton3D, bone: String, angle: float, before: bool) -> void:
 	var i := skel.find_bone(bone)

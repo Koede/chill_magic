@@ -93,7 +93,7 @@ Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene re
 
 **Debug board.** `scripts/godot/debug_board.py` is shared by every worktree: `grid_run.py` records each run there (`_worktrees/DEBUG_BOARD.md`) and refuses one that is already running, passed or failed on the same code; `claim` a problem before fixing it, mark it `fixed` and `merged`.
 
-**Companion checks** (through `scripts/godot/grid_run.py`). `-- --walktest` (feet step, stay planted and on the floor; add `--scene res://scenes/bath.tscn`, `--second=maren`), `-- --spintest` (no bone or figure spins, in either room), and `-- --featuretest --feature=greet|safety|menu|kissframe|leave|waltz|bottle`. Legs are `scripts/gait.gd`; your body at spin the bottle is `scripts/own_body.gd`; holding Esc leaves a long moment.
+**Companion checks** (through `scripts/godot/grid_run.py`). `-- --spintest` (no bone or figure spins, in either room), and `-- --featuretest --feature=greet|safety|menu|kissframe|leave|waltz|bottle`. Legs are the web's simple swing, `scripts/simple_walk.gd`; your body at spin the bottle is `scripts/own_body.gd`; holding Esc leaves a long moment.
 
 **Making the data again:** `python scripts/godot/export_anim.py` (instructions at the top of the file), then `python scripts/godot/extract_folk.py wynn maren elenwe player`.
 
