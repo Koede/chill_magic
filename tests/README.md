@@ -2,6 +2,8 @@
 
 See also [`screenshots/`](screenshots/README.md): the per-room screenshot regression suite (`node tests/screenshots/run.mjs`).
 
+And [`check-arrivals.mjs`](check-arrivals.mjs) (`node tests/check-arrivals.mjs`, or `npm run arrivals` in `tests/`): opens every room plainly and through every `?from=` door, and fails any arrival where holding W, S, A and D cannot move you half a metre. Run it after moving a spawn point, a door or a collider. It finds doors by searching `web/`; add a door whose address is built at run time to `BUILT_DOORS`. `--page <text>`, `--jobs <n>`, `--port <n>`.
+
 An automated check for every page under `web/`. It opens each HTML page at a desktop size (1280x800) and a phone size (390x844), clicks the visible controls, walks the player around while pressing E, follows any door it triggers, and writes a report.
 
 It finds pages by walking `web/` on every run, so a new room is tested with no changes here.

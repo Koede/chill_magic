@@ -163,7 +163,7 @@
   var ARRIVE = {
     'entrance-hall': { library: [5, 1.7, Math.PI], dining: [1.7, 3.9, -Math.PI / 2], hall: [1.7, 3.9, -Math.PI / 2], fountain: [8.3, 5.5, Math.PI / 2] },
     'dining-hall': { kitchen: [1.6, 3.0, -Math.PI / 2], hall: [14.4, 4.0, Math.PI / 2] },
-    'kitchen': { dining: [7.6, 3.0, Math.PI / 2], cellar: [1.75, 4.4, 0] }
+    'kitchen': { dining: [7.6, 3.0, Math.PI / 2], cellar: [1.75, 3.7, 0] }
   };
   function applyArrival() {
     var f = Q.get('from'), t = ARRIVE[id] && ARRIVE[id][f]; if (!t || Q.has('at')) return;
