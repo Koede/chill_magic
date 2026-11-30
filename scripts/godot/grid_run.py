@@ -18,6 +18,8 @@ import tempfile
 import time
 from pathlib import Path
 
+import debug_board
+
 GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
 SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
 COLUMNS = 3
@@ -83,10 +85,22 @@ def main() -> int:
     ap.add_argument("--script")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--fixed-fps", type=int, default=30)
+    ap.add_argument("--force", action="store_true", help="run even though the debug board says it repeats a run")
     args = ap.parse_args(argv[:cut])
     user = argv[cut + 1:]
     label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
+    who = Path(args.path).resolve().parent.parent.name
+    check = " ".join(a for a in user if not a.startswith(("--photos", "--out"))) or ""
+    if args.script:
+        check = f"{Path(args.script).name} {check}".strip()
+    key = ""
+    if check:
+        key, why = debug_board.start(check, args.path, who, args.force or bool(args.script))
+        if why:
+            print(f"grid: not run, {why} (see {debug_board.PAGE}; --force to override)")
+            return 3
     slot = take_slot(label)
+    state, failed = "stopped", []
     try:
         n = int(slot.stem)
         user32 = ctypes.windll.user32
@@ -108,10 +122,18 @@ def main() -> int:
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(game.pid)], capture_output=True)
                 code = 124
             out.seek(0)
-            sys.stdout.buffer.write(out.read())
+            text = out.read()
+            sys.stdout.buffer.write(text)
+        failed = [l[5:].split("  ")[0] for l in text.decode("utf-8", "replace").splitlines() if l.startswith("FAIL ")]
+        if failed:
+            state = "failed"
+        elif code == 0:
+            state = "passed"
         return code
     finally:
         slot.unlink(missing_ok=True)
+        if key:
+            debug_board.end(key, state, failed)
 
 
 if __name__ == "__main__":
