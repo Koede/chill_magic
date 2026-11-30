@@ -14,7 +14,7 @@ Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Junip
 
 Talk (E on them) works, with lines from the web room. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
 
-The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
+The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. Then run `python3 scripts/godot/slim_glb.py godot/CircleRoom/model/CircleRoom.glb` (downscales textures over 1024 px, re-encodes JPEGs at q80, turns fully opaque PNGs into JPEGs; keeps the file under GitHub's 50 MB advice). Godot extracts the textures next to each `.glb` when it imports them; those `*_N.jpg/png` files are git-ignored and come back with `godot --headless --import`. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
 
 ## The Lantern Bath
 
