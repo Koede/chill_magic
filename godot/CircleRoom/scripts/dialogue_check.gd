@@ -212,10 +212,6 @@ func _ready() -> void:
 		t._hush()
 		t.react_in = 0.0
 		seen = []
-	for ev in ["sky", "skyShut", "shut", "shutOpen", "tea", "lamps", "lampsOff", "candle", "stove", "storm", "dawn", "gold", "night", "trap", "weather.fog", "weather.snow", "weather.wind", "weather.clear"]:
-		quiet.call()
-		t.noticed(ev)
-		ok("noticed: " + ev, t.talking > 0.0 and t.say_label.text != "", t.say_label.text.left(60))
 	quiet.call()
 	room.flip("sky")
 	await wait(0.1)

@@ -27,6 +27,8 @@ var streams := []
 var cup_steam: GPUParticles3D
 var basin_steam := []
 var ease_in := 1.0                  # 0 as a recording starts, 1 once it has her: no jumping into its first pose
+const TURN := 14.0                  # radians a second: the recording's wrists and knees never flip faster than this
+var steady := {}                    # who -> {"frame": int, "was": [...], "now": [...]}
 var ease_from := {}                 # who -> {"q": [...], "xf": Transform3D}
 
 static func available(bath) -> bool:
@@ -81,6 +83,7 @@ func _body() -> void:
 		return
 	you = load(path).instantiate()
 	b.add_child(you)
+	Folk.wear_swimsuit(you, false, Folk.YOUR_LINEN, true)
 	you_skel = Folk._find_skel(you)
 	for n in data.youBones:
 		you_bones.append(you_skel.find_bone(n))
@@ -88,6 +91,15 @@ func _body() -> void:
 		var mi: MeshInstance3D = c
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0
+	# the linen tied round you in the web bath (waist, lap, skirt) is dyed to match the wrap, so they read as one
+	var linen := StandardMaterial3D.new()
+	linen.albedo_color = Folk.YOUR_LINEN
+	linen.roughness = 1.0
+	linen.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for k in mini(3, cloth.size()):
+		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
+			if c is MeshInstance3D:
+				c.material_override = linen
 
 func _show_you(on: bool) -> void:
 	if you != null:
@@ -197,6 +209,7 @@ func _play(n: String) -> void:
 	last_eye = e
 	ease_in = 0.0
 	ease_from = {}
+	steady = {}
 	for who in b.folk:
 		var skel := Folk._find_skel(b.folk[who])
 		var q := []
@@ -319,8 +332,13 @@ func _pose(dt: float) -> void:
 			for n in from.size():
 				skel.set_bone_pose_rotation(n, (from[n] as Quaternion).slerp(skel.get_bone_pose_rotation(n), eased))
 		var actor: Dictionary = b.actors.folk_ids[who]
-		if not actor.ghost:
+		# the recorded legs are kept wherever she is not walking the deck: down by the water the recording knows the
+		# ledges and steps, and the gait does not
+		if not actor.ghost and node.global_position.y > -0.03:
 			b.actors.step_legs(actor, dt)
+		else:
+			actor.walker.reset()
+		_steady(who, skel, dt)
 		if who == "second":
 			b.actors.drape(who)
 		if playing:
@@ -375,6 +393,26 @@ func _pose(dt: float) -> void:
 		b.yaw += angle_difference(last_eye[3], yaw_now)
 		b.pitch = clampf(b.pitch + pitch_now - last_eye[4], -1.4, 1.4)
 		last_eye = [0, 0, 0, yaw_now, pitch_now]
+
+# the recording is sampled 15 times a second, and here and there a joint goes right round between two samples
+func _steady(who: String, skel: Skeleton3D, dt: float) -> void:
+	var frame := Engine.get_process_frames()
+	var s: Dictionary = steady.get_or_add(who, {"frame": -1, "was": [], "now": []})
+	if s.frame != frame:
+		s.was = s.now.duplicate()
+		s.frame = frame
+	if s.now.size() != skel.get_bone_count():
+		s.now.resize(skel.get_bone_count())
+	var step := TURN * dt
+	for i in skel.get_bone_count():
+		var want := skel.get_bone_pose_rotation(i).normalized()
+		if i < s.was.size() and s.was[i] != null:
+			var was: Quaternion = s.was[i]
+			var turn := 2.0 * acos(minf(1.0, absf(was.dot(want))))
+			if turn > step:
+				want = was.slerp(want, step / turn).normalized()
+				skel.set_bone_pose_rotation(i, want)
+		s.now[i] = want
 
 func _cue(kind: String, a: Array) -> void:
 	match kind:

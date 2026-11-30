@@ -65,7 +65,7 @@ func you_coughed() -> void:
 		_line(who, ASK_YOU))
 
 func _line(who: String, pool: Array) -> void:
-	b.use._note("%s: %s" % [p.NAMES[who], str(pool[randi() % pool.size()]).replace("[cough] ", "*cough* ")], 4.0)
+	b.use._note("%s: %s" % [p.NAMES[who], pool[randi() % pool.size()]], 4.0)
 	if b.actors != null:
 		b.actors.talk(p.WHO[who])
 

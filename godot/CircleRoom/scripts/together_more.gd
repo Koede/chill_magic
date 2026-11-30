@@ -8,6 +8,7 @@ const HAIRPIN_AT := Vector3(-2.71, 0.8, 1.365)
 const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
 const TABLE := Vector3(1.36, 0.42, 2.1)
 const Stage := preload("res://scripts/bottle_stage.gd")
+const OwnBody := preload("res://scripts/own_body.gd")
 const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
 const HUG_REACH := 0.44       # her wrists stop this far in front of your eyes, and below them: never past the camera
 const CRISIS := "\\b(kill(ing)? myself|suicid\\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\\b"
@@ -25,9 +26,13 @@ var violet := false
 var hairpin_meshes := []
 var cup: Node3D
 var bottle: Node3D
+var own_body: Node3D        # you, sitting on your cushion for the bottle (scripts/own_body.gd)
 var stage: Node             # moves the tea things out of the bottle game's way (scripts/bottle_stage.gd)
 var hugs: Dictionary        # data/hug_lines.json
 var stars: MultiMeshInstance3D
+var bottle_round := 0
+var held_until := {}         # who -> the round she stays beside you until
+var held_hands := {}         # who -> her hand is in yours
 var bottle_next := ""        # the self-check names where the next spin lands
 var at_table := {}           # who -> "own", "close" or "beside"
 var seat_deg := {"elenwe": 85.0, "juniper": 205.0, "you": 325.0}
@@ -185,6 +190,21 @@ func pack_dare(_id: String, _who: String) -> void:
 
 func dare_passed(who: String) -> void:
 	await line(who, "Pass, then. No harm done.")
+
+func giggle(_who: String) -> void:
+	pass
+
+func held_line(_who: String) -> void:
+	pass
+
+# her hand stays in yours into the next round (the web room's bhold)
+func hold_for_a_round(who: String) -> void:
+	held_hands[who] = true
+	held_until[who] = bottle_round + 1
+	folk.figures[who].hands = hold_hand(who)
+	face(who, "blush", 0.7)
+	await held_line(who)
+	await wait(0.8)
 
 func your_count() -> int:
 	return YOURS
@@ -505,15 +525,7 @@ func run_hug(whos: Array) -> Dictionary:
 # her arms out to hold you by the arms, just in front of you and below your eyes. With two of you hugging, each keeps
 # to her own side (side -1 your left, 1 your right, 0 she has you to herself)
 func hug_hands(who: String, side: float) -> Callable:
-	return func(_t: float) -> Dictionary:
-		var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
-		var right := Vector3(cos(me.yaw), 0, -sin(me.yaw))
-		var c: Vector3 = me.global_position + ahead * HUG_REACH + Vector3.DOWN * (0.34 if who == "juniper" else 0.3)
-		var half := 0.24 if side == 0.0 else 0.13
-		var a := c + right * (side * 0.3 + half)
-		var b := c + right * (side * 0.3 - half)
-		# she faces you, so the one on your right is on her left
-		return {"L": a, "R": b, "pole": Vector3.DOWN}
+	return front_hands(who, side, HUG_REACH)
 
 func end_hug(spots: Dictionary) -> void:
 	glow_to = 0.0
@@ -1126,6 +1138,7 @@ func run_dare(id: String, who: String) -> void:
 		"tickle":
 			await line(who, bl(who, "tickleBefore"))
 			await scoot(who, "close")
+			giggle(who)
 			f.hands = shoulders(who, -0.05, 0.3)
 			cam_table(func():
 				var t := Time.get_ticks_msec() / 1000.0
@@ -1152,6 +1165,7 @@ func run_dare(id: String, who: String) -> void:
 		"sit":
 			await line(who, bl(who, "sit"))
 			await scoot(who, "beside")
+			held_until[who] = bottle_round + 1
 			face(who, "blush", 0.5)
 			await fond(who, 2)
 		"cheek":
@@ -1181,12 +1195,8 @@ func run_dare(id: String, who: String) -> void:
 			await line(who, bl(who, "handsBefore"))
 			await scoot(who, "beside")
 			cam_her(who)
-			f.hands = hold_hand(who)
-			face(who, "blush", 0.7)
+			await hold_for_a_round(who)
 			await fond(who, 2)
-			await wait(2.5)
-			await line(who, bl(who, "handsAfter"))
-			f.hands = null
 		"brow":
 			await brow(who)
 		_:
@@ -1299,6 +1309,7 @@ func your_dare(n: int) -> void:
 			await line(b, "We'll be here when you come back up, whichever it turns out to be." if b == E else "And we'll be right here after. Kettle on.")
 		7:
 			await line(J, "Dare: you have to NOT laugh. Ten seconds. Elenwë, get the other side!")
+			giggle(J)
 			scoot(E, "close")
 			await scoot(J, "close")
 			for g in [E, J]:
@@ -1382,6 +1393,9 @@ func spin_bottle() -> void:
 		room.flip("tea")
 	say_label.text = "Juniper:  " + ("Spin the bottle! I found one in the cushion cupboard. It had elderflower cordial in it once." if first else "Spin the bottle? YES. I'll clear the table!")
 	at_table = {}
+	bottle_round = 0
+	held_until = {}
+	held_hands = {}
 	seat_deg.elenwe = 85.0
 	seat_deg.juniper = 205.0
 	cam_table(func(): return TABLE, 1.5)
@@ -1393,6 +1407,11 @@ func spin_bottle() -> void:
 		await get_tree().process_frame
 		left -= get_process_delta_time() * quick
 	me.pos = Vector2(my_seat().x, my_seat().z)
+	if own_body == null:
+		own_body = OwnBody.new()
+		room.add_child(own_body)
+		own_body.setup(room)
+	own_body.sit(me.pos, atan2(-(TABLE.x - me.pos.x), -(TABLE.z - me.pos.y)), 0.0)
 	scoot("elenwe", "own")
 	await scoot("juniper", "own")
 	while room.parts.tea.t < 1.0:
@@ -1418,9 +1437,12 @@ func spin_bottle() -> void:
 		if leaving:
 			break
 		round_ += 1
+		bottle_round = round_
 		cam_table(func(): return TABLE, 3.0)
 		for g in NAMES:
 			_look_up(g, TABLE)
+			if held_hands.has(g):
+				folk.figures[g].hands = hold_hand(g)
 		var keys := ["elenwe", "juniper", "you"]
 		var weights: Array = keys.map(func(k): return 0.3 if last[k] == round_ - 1 else 1.0 + 0.8 * minf(4.0, round_ - last[k]))
 		var r: float = randf() * (weights[0] + weights[1] + weights[2])
@@ -1445,6 +1467,7 @@ func spin_bottle() -> void:
 			cam_her(a)
 			flash("elenwe", "wide", 0.7)
 			flash("juniper", "wide", 0.7)
+			giggle("juniper")
 			await line(a, bl(a, "landYou"))
 			if await choose("", [["Take the dare", 1], ["Pass this one", 0]]) == 1:
 				await your_dare(pick(range(your_count()), "yours"))
@@ -1484,11 +1507,18 @@ func spin_bottle() -> void:
 			var f: Dictionary = folk.figures[g]
 			f.tilt_to = 0.0
 			f.nod_to = 0.0
-			f.hands = null
 			f.look_point = null
 			for k in ["kiss", "shut", "pout", "wide"]:
 				face(g, k, 0.0)
-			await scoot(g, "own")
+			if held_until.has(g) and round_ >= int(held_until[g]):
+				held_until.erase(g)
+				if held_hands.erase(g):
+					cam_her(g)
+					await line(g, bl(g, "handsAfter"))
+				f.hands = null
+			if not held_until.has(g):
+				f.hands = null
+				await scoot(g, "own")
 		if final:
 			break
 		var c = await choose("", [["Spin again", "again"], ["One more, then tea", "last"], ["That's enough for tonight", "stop"]])
@@ -1496,6 +1526,10 @@ func spin_bottle() -> void:
 			break
 		if c == "last":
 			final = true
+	held_until = {}
+	held_hands = {}
+	for g in NAMES:
+		folk.figures[g].hands = null
 	cam_table(func(): return TABLE, 1.5)
 	await stage.put_back()
 	for g in ["juniper", "elenwe"]:
@@ -1503,5 +1537,6 @@ func spin_bottle() -> void:
 		await line(g, bl(g, "close"))
 	await fond("elenwe", 1)
 	await fond("juniper", 1)
+	own_body.leave()
 	me.pos = me.collide(home_pos)
 	noted("bottle")

@@ -44,6 +44,9 @@ func _watch_game() -> void:
 	if s.lay >= 1.0 and staged.is_empty():
 		staged = _table_now()
 		_table_shot("laid")
+		var mine = t.own_body
+		seated_you = mine != null and mine.visible and mine.body.visible and _dressed(mine)
+		_lap_shot()
 
 func _table_now() -> Dictionary:
 	var s = t.stage
@@ -67,6 +70,43 @@ func _table_shot(n: String) -> void:
 	room.player.current = true
 
 var safety_seen := false
+var seated_you := false
+
+# every surface of your body wears the clothing material, and only a small part of it (the hands) is left bare
+func _dressed(mine) -> bool:
+	for m: MeshInstance3D in mine.body.root.find_children("*", "MeshInstance3D", true, false):
+		for s in m.mesh.get_surface_count():
+			var mat: Material = m.get_active_material(s)
+			if not (mat is ShaderMaterial and mat.shader.resource_path.ends_with("dressed.gdshader")):
+				return false
+			var colours: PackedColorArray = m.mesh.surface_get_arrays(s)[Mesh.ARRAY_COLOR]
+			var bare := 0
+			for c in colours:
+				if c.a < 0.5:
+					bare += 1
+			if bare > colours.size() * 0.35:
+				return false
+	return true
+
+# what you see looking down from your cushion, and your body from the side
+func _lap_shot() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var cam := Camera3D.new()
+	cam.fov = 68
+	cam.near = 0.03
+	add_child(cam)
+	var seat: Vector3 = t.my_seat()
+	for view in [["lap", seat, Vector3(seat.x, 0.2, seat.z).lerp(t.TABLE, 0.4)], ["you", seat + Vector3(-0.9, 0.2, 0.5), Vector3(seat.x, 0.4, seat.z)]]:
+		cam.global_position = view[1]
+		cam.look_at(view[2])
+		cam.current = true
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://shots/more_table_%s.png" % view[0])
+	cam.queue_free()
+	room.player.current = true
+
 var answered := 0.0
 func _process(dt: float) -> void:
 	if t == null:
@@ -305,6 +345,7 @@ func _ready() -> void:
 		await t.spin_bottle()
 		game = false, 200.0, 2.5)
 	ok("the game was played", t.memory.flags.has("bottle") and t.memory.flags.get("did") == "bottle")
+	ok("you sit in the circle too, clothed, and it goes with the game", seated_you and not t.own_body.visible, seated_you)
 	ok("both knelt and stayed down all game", knelt.size() == 2 and stood.is_empty(), [knelt, stood])
 	ok("neither rose while playing", knelt.size() == 2 and knelt.values().all(func(h): return h < 0.75), knelt)
 	ok("the tea things move out of the way", not staged.is_empty() and staged.tray.distance_to(before_table.tray) > 0.5 and staged.c0.distance_to(before_table.c0) > 0.3 and staged.c1.distance_to(before_table.c1) > 0.3 and staged.wisp.distance_to(before_table.wisp) > 0.5 and staged.bottle and not staged.standing, staged)

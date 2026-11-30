@@ -1,0 +1,366 @@
+extends Camera3D
+## You in one of the wing rooms: first-person walking on the web room's own floor (a grid saved from its collision),
+## its way of choosing what you are looking at, sitting down, and the moments when the room moves your eyes.
+
+var room: Node3D
+var pos := Vector2()
+var yaw := 0.0
+var pitch := 0.0
+var level := 0
+var floor_y := 0.0
+var bob := 0.0
+var stride := 0.0
+var target := -1
+var seat := {}        # while sat down or lying: {i, k, view, play}
+var ride := {}        # while a use is moving your eyes: {play, cam, from, mode}
+var held := false     # a room's own code (the telescope) has the camera
+var meshes := {}      # thing -> its MeshInstance3Ds, for aiming at
+
+func _ready() -> void:
+	fov = room.data.fov
+	near = 0.04
+	far = 200.0
+	current = true
+	var s: Dictionary = room.data.spawn
+	pos = Vector2(s.x, s.z)
+	yaw = s.yaw
+	pitch = s.pitch
+	_step_clear()
+	for i in room.data.ix.size():
+		var list := []
+		for n in room.data.ix[i].get("nodes", []):
+			if room.nodes.has(n) and room.nodes[n] is MeshInstance3D:
+				list.append(room.nodes[n])
+		meshes[i] = list
+	_own_meshes()
+	_stand_height()
+	_place()
+	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+
+## A piece of a thing that is a thing of its own (a herb jar on the brewing table) answers for itself alone. The web
+## kit hands such pieces to whichever was named last, which leaves the jars out of reach there.
+func _own_meshes() -> void:
+	var size := {}
+	for i in meshes:
+		size[i] = meshes[i].size()
+	var owner_ := {}
+	for i in meshes:
+		for m in meshes[i]:
+			if not owner_.has(m) or size[i] < size[owner_[m]]:
+				owner_[m] = i
+	for i in meshes:
+		meshes[i] = meshes[i].filter(func(m): return owner_[m] == i or size[owner_[m]] == size[i])
+
+# --- the floor
+
+func cell(x: float, z: float, lv: int) -> bool:
+	var g: Dictionary = room.data.grid
+	var i := roundi((x - g.x0) / g.cell)
+	var j := roundi((z - g.z0) / g.cell)
+	if i < 0 or j < 0 or i >= g.nx or j >= g.nz:
+		return false
+	return g.levels[lv].cells[j * int(g.nx) + i] == "1"
+
+func height(p: Vector2) -> float:
+	var g: Dictionary = room.data.grid
+	var y: float = g.levels[level].y
+	if g.heights.is_empty():
+		return y
+	var wide := int(ceil(g.nx / 2.0))
+	var i := clampi(roundi((p.x - g.x0) / (g.cell * 2.0)), 0, wide - 1)
+	var j := clampi(roundi((p.y - g.z0) / (g.cell * 2.0)), 0, int(g.heights.size() / wide) - 1)
+	return y + g.heights[j * wide + i]
+
+## a way in that starts up against the furniture: the web room's collision nudges you out, so find the nearest floor
+func _step_clear() -> void:
+	if cell(pos.x, pos.y, level):
+		return
+	for ring in range(1, 30):
+		for k in 24:
+			var p := pos + Vector2.from_angle(k * TAU / 24.0) * ring * 0.08
+			if cell(p.x, p.y, level):
+				pos = p
+				return
+
+func _stand_height() -> void:
+	floor_y = height(pos)
+
+## one step, sliding along whatever is in the way
+func walk_to(to: Vector2) -> void:
+	if cell(to.x, to.y, level):
+		pos = to
+	elif cell(to.x, pos.y, level):
+		pos.x = to.x
+	elif cell(pos.x, to.y, level):
+		pos.y = to.y
+
+# --- input
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or room.panel.visible:
+			return
+		if held:
+			room.extra.nudge(e.relative)
+			return
+		yaw -= e.relative.x * 0.0025
+		pitch = clampf(pitch - e.relative.y * 0.0025, -1.45, 1.45)
+	elif e is InputEventMouseButton and e.pressed:
+		if room.panel.visible:
+			if e.button_index == MOUSE_BUTTON_LEFT:
+				room.turn(1)
+		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+	elif e is InputEventKey and e.pressed and not e.echo:
+		_key(e.physical_keycode)
+
+func _key(k: Key) -> void:
+	if k == KEY_F11:
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
+	if room.panel.visible:
+		if k in [KEY_E, KEY_ENTER, KEY_ESCAPE, KEY_J]:
+			room.close_page()
+		elif k in [KEY_RIGHT, KEY_D]:
+			room.turn(1)
+		elif k in [KEY_LEFT, KEY_A]:
+			room.turn(-1)
+		return
+	if held:
+		if k in [KEY_E, KEY_ENTER, KEY_ESCAPE, KEY_BACKSPACE]:
+			room.extra.release()
+		return
+	if k == KEY_BACKSPACE:
+		room.leave()
+	elif k == KEY_J:
+		room.open_journal()
+	elif k == KEY_ESCAPE:
+		if not seat.is_empty():
+			stand()
+		else:
+			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
+	elif k == KEY_E or k == KEY_ENTER:
+		if not seat.is_empty():
+			if not (room.extra != null and room.extra.has_method("seated_use") and room.extra.seated_use()):
+				stand()
+		elif ride.is_empty() and target >= 0:
+			room.use(target)
+	else:
+		_mood_key(k)
+
+func _mood_key(k: Key) -> void:
+	var name_ := OS.get_keycode_string(k)
+	var same := []
+	for i in room.data.moods.size():
+		if room.data.moods[i].key == name_:
+			same.append(i)
+	if same.is_empty():
+		return
+	var at: int = same.find(room.mood)
+	room.set_mood(same[(at + 1) % same.size()])
+
+# --- using things
+
+## the room has started a use: follow its camera if it moves yours
+func follow(i: int, step: Dictionary, play: Dictionary) -> void:
+	if step.mode == "eye":
+		return
+	if step.mode == "sit":
+		seat = {"i": i, "k": play.k, "play": play, "view": step.view, "back": [pos, yaw, pitch, level]}
+	if step.has("cam"):
+		var c: Array = step.cam[0]
+		ride = {"play": play, "cam": step.cam, "mode": step.mode, "level": int(step.level),
+			"off": [position - Vector3(c[1], c[2], c[3]), wrapf(yaw - c[4], -PI, PI), pitch - c[5]]}
+
+func stand() -> void:
+	if seat.is_empty():
+		return
+	# getting up: what the thing says goes back to how it was, and the next use sits you down again
+	room.cursor[seat.i] = seat.k
+	for k in seat.play.was_labels:
+		room.labels[k] = seat.play.was_labels[k]
+	for k in seat.play.was_enabled:
+		room.enabled[k] = seat.play.was_enabled[k]
+	room.plays.erase(seat.play)
+	pos = seat.back[0]
+	level = seat.back[3]
+	pitch = clampf(pitch, -0.6, 0.6)
+	seat = {}
+	ride = {}
+	_stand_height()
+	floor_y -= 0.3
+
+func _ride_camera() -> void:
+	var cam: Array = ride.cam
+	var t: float = ride.play.t
+	var i := 0
+	while i < cam.size() - 1 and cam[i + 1][0] <= t:
+		i += 1
+	var a: Array = cam[i]
+	var b: Array = cam[mini(i + 1, cam.size() - 1)]
+	var w := clampf((t - a[0]) / (b[0] - a[0]), 0.0, 1.0) if b[0] > a[0] else 0.0
+	var at := Vector3(a[1], a[2], a[3]).lerp(Vector3(b[1], b[2], b[3]), w)
+	# it was filmed from somewhere else in the room: ease from where you stand into the film
+	var keep := 1.0 - smoothstep(0.0, 0.8, t)
+	position = at + ride.off[0] * keep
+	yaw = lerp_angle(a[4], b[4], w) + ride.off[1] * keep
+	pitch = lerpf(a[5], b[5], w) + ride.off[2] * keep
+
+func _process(dt: float) -> void:
+	dt = minf(dt, DebugFilm.max_step)
+	if held:
+		target = -1
+		room.hint.text = ""
+		room.dot.visible = false
+		return
+	var f := _axis(KEY_W, KEY_UP) - _axis(KEY_S, KEY_DOWN)
+	var s := _axis(KEY_D, KEY_RIGHT) - _axis(KEY_A, KEY_LEFT)
+	if room.panel.visible:
+		f = 0.0
+		s = 0.0
+	if not seat.is_empty() and (f != 0.0 or s != 0.0) and (ride.is_empty() or ride.play.t > 0.5):
+		stand()
+	if not ride.is_empty():
+		_ride_camera()
+		if ride.play.t >= ride.play.step.dur:
+			if ride.mode == "walk":
+				level = ride.level
+				pos = Vector2(position.x, position.z)
+				_stand_height()
+			ride = {}
+		rotation = Vector3(pitch, yaw, 0)
+	elif not seat.is_empty():
+		var v: Dictionary = seat.view
+		position = position.lerp(Vector3(v.x, v.y, v.z), minf(1.0, dt * 4.0))
+		rotation = Vector3(pitch, yaw, 0)
+	else:
+		var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
+		var speed: float = room.data.run if Slot.down(self, KEY_SHIFT) else room.data.walk
+		var step := speed * dt
+		var was := pos
+		var parts := maxi(1, int(ceil(step / 0.04)))
+		for i in parts:
+			walk_to(pos + wish * step / parts)
+		var went := pos.distance_to(was)
+		bob += went * 3.4
+		stride += went
+		if stride > 0.65:
+			stride = 0.0
+			room.sfx("foley/footstep_fir_%d" % (randi() % 4 + 1), 0, -9.0, randf_range(0.92, 1.08))
+		_place(dt)
+	target = look() if seat.is_empty() and ride.is_empty() and not room.panel.visible else -1
+	if target >= 0:
+		room.hint.text = "E   " + str(room.labels[target])
+	elif not seat.is_empty():
+		room.hint.text = "E   get up"
+	else:
+		room.hint.text = ""
+	room.dot.visible = not room.panel.visible
+	room.dot.color = Color(1.0, 0.82, 0.48) if target >= 0 else Color(1.0, 0.94, 0.82, 0.55)
+
+func _place(dt := 1.0) -> void:
+	floor_y = lerpf(floor_y, height(pos), minf(1.0, dt * 8.0))
+	position = Vector3(pos.x, room.data.eye + floor_y + sin(bob * 2.0) * 0.012, pos.y)
+	rotation = Vector3(pitch, yaw, 0)
+
+func _axis(a: Key, b: Key) -> float:
+	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
+
+# --- what you are looking at
+
+func usable(i: int) -> bool:
+	return room.enabled[i] and room.labels[i] != null and not room.data.ix[i].steps.is_empty()
+
+func thing_pos(i: int) -> Vector3:
+	var t: Dictionary = room.data.ix[i]
+	return room.v3(t.pos) if t.has("pos") else Vector3.ZERO
+
+func look() -> int:
+	if room.data.kit == "tower":
+		return _look_ray()
+	if room.data.kit == "court":
+		return _look_court()
+	return _look_library()
+
+# the tower rooms: whatever usable thing the middle of your view lands on first, if it is near enough
+func _look_ray() -> int:
+	var from := global_position
+	var dir := -global_basis.z
+	var best := -1
+	var near_ := 8.0
+	for i in meshes:
+		if not usable(i):
+			continue
+		for m in meshes[i]:
+			var node: MeshInstance3D = m
+			if node.mesh == null or not (node.is_visible_in_tree() or node.has_meta("aim_hidden")):
+				continue
+			var back := node.global_transform.affine_inverse()
+			var o: Vector3 = back * from
+			var d: Vector3 = (back.basis * dir).normalized()
+			if node.mesh.get_aabb().grow(0.001).intersects_ray(o, d) == null:
+				continue
+			var tri := _triangles(node.mesh)
+			if tri == null:
+				continue
+			var hit := tri.intersect_ray(o, d)
+			if hit.is_empty():
+				continue
+			var far_ := from.distance_to(node.global_transform * (hit.position as Vector3))
+			if far_ < near_:
+				near_ = far_
+				best = i
+	if best >= 0 and near_ > room.data.ix[best].range:
+		return -1
+	return best
+
+var cache := {}
+func _triangles(m: Mesh) -> TriangleMesh:
+	if not cache.has(m):
+		cache[m] = m.generate_triangle_mesh()
+	return cache[m]
+
+func _look_court() -> int:
+	var ahead := Vector2(-sin(yaw), -cos(yaw))
+	var best := -1
+	var score := 1e9
+	for i in room.data.ix.size():
+		if not usable(i):
+			continue
+		var t: Dictionary = room.data.ix[i]
+		var at := thing_pos(i)
+		var to := Vector2(at.x, at.z) - pos
+		var d := to.length()
+		if d > t.range:
+			continue
+		var facing := 1.0 if d < 0.9 else ahead.dot(to / d)
+		if facing < t.cone:
+			continue
+		var s := d - facing * 0.6
+		if s < score:
+			score = s
+			best = i
+	return best
+
+func _look_library() -> int:
+	var ahead := -global_basis.z
+	var best := -1
+	var score := -1e9
+	for i in room.data.ix.size():
+		if not usable(i):
+			continue
+		var t: Dictionary = room.data.ix[i]
+		if int(t.level) != level:
+			continue
+		var to := thing_pos(i) - position
+		var d := to.length()
+		if d > t.range:
+			continue
+		var facing := ahead.dot(to / maxf(d, 0.001))
+		if facing < (0.4 if t.wide else 0.62):
+			continue
+		var s: float = facing - d * 0.15 - (0.25 if t.wide else 0.0)
+		if s > score:
+			score = s
+			best = i
+	return best

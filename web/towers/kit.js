@@ -174,7 +174,12 @@ function start(cfg) {
   ctx.tween = (obj, prop, to, dur, done) => { const from = obj[prop]; ctx.anim(dur, k => { obj[prop] = lerp(from, to, ease(k)); }, done); };
 
   // ---- interactables: ctx.interact(object3D, {label, fn, range})
-  ctx.interact = (obj, o) => { const rec = Object.assign({ obj, range: 3.2 }, o); obj.traverse(c => { c.userData.ixRec = rec; }); ctx.ix.push(rec); return rec; };
+  // A part with its own interaction keeps it when the thing it sits on is registered too (the herb jars on the brewing table).
+  ctx.interact = (obj, o) => {
+    const rec = Object.assign({ obj, range: 3.2 }, o); obj.userData.ixRoot = true;
+    (function mark(c) { if (c !== obj && c.userData.ixRoot) return; c.userData.ixRec = rec; c.children.forEach(mark); })(obj);
+    ctx.ix.push(rec); return rec;
+  };
   ctx.collide = (x, z, r) => { const c = { x, z, r }; ctx.colliders.push(c); return c; };
 
   // ---- moods

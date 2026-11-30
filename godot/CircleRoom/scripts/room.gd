@@ -29,6 +29,7 @@ var clock := 0.0
 var player: Camera3D
 var together
 var folk
+var wings              # scripts/wing_door.gd: the way to the other rooms
 var lines: Dictionary
 var said := {}
 var speech := Label.new()
@@ -87,12 +88,17 @@ func _ready() -> void:
 	sky.setup(self)
 	if Slot.has(self, "--outsidetest"):
 		add_child(load("res://scripts/outside_check.gd").new())
+	wings = load("res://scripts/wing_door.gd").new()
+	add_child(wings)
+	wings.setup(self)
 	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
 		add_child(load("res://scripts/extra_check.gd").new())
 	if Slot.has(self, "--featuretest"):
 		add_child(load("res://scripts/feature_check.gd").new())
 	if Slot.has(self, "--tourtest"):
 		add_child(load("res://scripts/tour_check.gd").new())
+	if Slot.has(self, "--triggerstest"):
+		add_child(load("res://scripts/triggers_check.gd").new())
 	if Slot.has(self, "--dialoguetest"):
 		add_child(load("res://scripts/dialogue_check.gd").new())
 	if Slot.has(self, "--moretest"):

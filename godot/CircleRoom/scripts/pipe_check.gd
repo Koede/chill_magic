@@ -63,6 +63,60 @@ func face(who: String, name_: String) -> void:
 	extra.queue_free()
 	b.cam.current = true
 
+func _on_screen(at: Vector3) -> Vector2:
+	return b.cam.unproject_position(at)
+
+# points along a helper's arms and hands, as they show on screen
+func _arms(who: String) -> Array:
+	var skel := Folk._find_skel(b.folk[p.WHO[who]])
+	var out := []
+	for sd in ["L", "R"]:
+		var chain := ["UpperArm", "LowerArm", "Hand", "Middle2"].map(func(n): return skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_%s" % [sd, n])).origin)
+		for i in chain.size() - 1:
+			for k in 5:
+				var at: Vector3 = chain[i].lerp(chain[i + 1], k / 4.0)
+				if (b.cam.global_transform.affine_inverse() * at).z < -0.05:
+					out.append(_on_screen(at))
+	return out
+
+# where the words of the list are
+func _menu() -> Rect2:
+	var r := Rect2()
+	for c in p.list.get_children():
+		var one: Rect2 = c.get_global_rect()
+		one.size.x = c.get_theme_font("font").get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x + 8.0
+		r = one if r.size == Vector2.ZERO else r.merge(one)
+	return r
+
+# FWI-102, making up the bowl: nothing of theirs lies over the plants, grinder, pipe, matches or the list
+func tray_is_clear(name_: String) -> void:
+	var things: Array = [p.matchbox.global_position, p.pipe.global_position, p.grinder.global_position]
+	for q in p.data.pots:
+		things.append(p.set_node.to_global(Vector3(q.top[0], q.top[1], q.top[2])))
+	var tray := Rect2(_on_screen(things[0]), Vector2.ZERO)
+	for at in things:
+		tray = tray.expand(_on_screen(at))
+	tray = tray.grow(b.cam.get_viewport().get_visible_rect().size.y * 0.04)
+	var menu := _menu()
+	for who in ["elenwe", "wynn"]:
+		var over := _arms(who).filter(func(q): return tray.has_point(q) or menu.has_point(q))
+		ok("%s: %s keeps clear of the tray and the list" % [name_, who], over.is_empty(), over.slice(0, 3))
+	ok(name_ + ": Wynn's bubbles rest", not b.water.wynn_bubbles.visible)
+
+# FWI-102, lying back: no hand or arm, and not the list, over either face
+func faces_are_clear(name_: String) -> void:
+	var menu := _menu()
+	for who in ["elenwe", "wynn"]:
+		var skel := Folk._find_skel(b.folk[p.WHO[who]])
+		var head: Transform3D = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head"))
+		var face_at: Vector3 = head * Vector3(0, 0.05, -0.08)
+		var middle := _on_screen(face_at)
+		var r := middle.distance_to(_on_screen(face_at + b.cam.global_basis.x * 0.07))
+		var over := []
+		for other in ["elenwe", "wynn"]:
+			over.append_array(_arms(other).filter(func(q): return q.distance_to(middle) < r))
+		ok("%s: %s's face is clear" % [name_, who], over.is_empty() and (menu.size == Vector2.ZERO or not menu.grow(r).has_point(middle)), [over.size(), middle, r])
+
 func bowl(plant: String, help: bool) -> void:
 	p.pick_plant(plant)
 	await wait(0.8)
@@ -82,6 +136,7 @@ func bowl(plant: String, help: bool) -> void:
 	await press_until("pinch")
 	ok(plant + ": two pinches", p.step == "pack", p.step)
 	await shot(plant + "_packing")
+	tray_is_clear(plant + " packing")
 	await press_until("pack")
 	await wait(0.8)
 	ok(plant + ": packed", p.step == "strike", p.step)
@@ -104,13 +159,18 @@ func _ready() -> void:
 	b.yaw = PI
 	b.pitch = -0.5
 	await wait(0.5)
+	var seen: bool = p.matchbox.is_visible_in_tree() and p.pipe.is_visible_in_tree() and b.cam.is_position_in_frustum(p.pipe.global_position)
+	ok("the herb tray is there to be seen before you sit", seen and not p.active)
+	await shot("before_sitting")
 	p.start()
 	await wait(1.5)
 	ok("you sit down to the tray", p.active and p.step == "pick" and b.use.locked)
 	await shot("tray")
+	tray_is_clear("picking")
 	await bowl("moth_orchid", true)
 	await wait(1.5)
 	await shot("lying")
+	faces_are_clear("lying back")
 	var screen: Vector2 = b.cam.get_viewport().get_visible_rect().size
 	for who in ["elenwe", "wynn"]:       # FWI-89: each head well inside the view
 		var head: Vector3 = p.acting._head(p.acting._figure(who))
@@ -145,6 +205,7 @@ func _ready() -> void:
 			p.offer(who)
 			await until(func(): return p.guest.get("phase", "") == "hold")
 			await shot(who + "_enjoying")
+			faces_are_clear(who + " draws")
 			await face(who, who + "_face_draw")
 			if coughing:
 				await until(func(): return p.acting.doing(who) == "cough")

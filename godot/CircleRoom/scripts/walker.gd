@@ -131,6 +131,8 @@ func _look() -> String:
 	var l := ladder_point()
 	var flat := Vector2(l.x - pos.x, l.z - pos.y)
 	if up:
+		if room.wings.facing(self):
+			return "wings"
 		return "ladder" if flat.length() < 1.3 else ""
 	var ahead := Vector2(-sin(yaw), -cos(yaw))
 	var best := ""
@@ -177,6 +179,8 @@ func words(k: String) -> String:
 				return thing.label
 	if k == "bed":
 		return "get into bed"
+	if k == "wings":
+		return "take the tower stair"
 	if room.NAMES.has(k):
 		return "talk to " + room.NAMES[k]
 	if k != "ladder":
@@ -198,6 +202,9 @@ func use() -> void:
 		return
 	if together != null and room.NAMES.has(target):
 		together.talk_to(target)
+		return
+	if target == "wings":
+		room.wings.open()
 		return
 	if room.NAMES.has(target):
 		room.say(target, ["hello", "hello", "idle", "stare"].pick_random())
