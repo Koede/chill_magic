@@ -68,8 +68,8 @@ void fragment() {
 	if (fabric) {
 		// a stylised dress: pleated skirt with stitched stars, sash, shoulder capelet, and pale bands at every edge
 		base = cloth;
-		light = vec3(0.045, 0.09, 0.17);
-		edge_light = 0.28;
+		light = vec3(0.34, 0.5, 0.72);
+		edge_light = 0.42;
 		float turn = atan(rest.x, rest.z) / 6.28318;
 		if (rest.y < dressed.z - 0.02) {
 			base *= 0.78 + 0.3 * smoothstep(-0.5, 0.5, sin(turn * 6.28318 * 18.0));
