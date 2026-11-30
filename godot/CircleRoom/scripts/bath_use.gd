@@ -35,7 +35,7 @@ func setup(b: Node3D) -> void:
 		_add(r.box, r.label, func(): _sit(r), 2.4, func(): return seat == null)
 	_add([0.5, 0.25, 0.5, 0.36, 1.0, 2.85], "wash your hands and face at the basin", func(): _note("Warm and a little scented. Hands and face, done."), 2.0, func(): return seat == null)
 	_add([0.5, 0.25, 0.5, 0.36, 1.0, 4.15], "turn the tap", _tap, 2.0, func(): return seat == null)
-	_add([0.06, 1.0, 1.0, 0.07, 1.98, 3.5], "wipe the mirror", func(): _note("A clear stripe, and your own face in it."), 2.2, func(): return seat == null)
+	_add([0.06, 1.0, 1.0, 0.07, 1.98, 3.5], "wipe the mirror", func(): owner_bath.mirror.start_wipe(), 2.2, func(): return seat == null)
 	_add([0.3, 0.3, 0.3, 4.59, 0.59, 4.69], "put the duck in the water", func(): _duck(), 2.4, func(): return seat == null and not duck_in)
 	_add([0.3, 0.3, 0.3, 1.81, 0.59, 4.69], "hold the shell to your ear", func(): _note("The sea, or the plumbing. Both are older than you."), 2.4, func(): return seat == null)
 	_add([0.4, 0.5, 0.4, 6.37, 1.60, 5.20], "read the House Rules", func(): _note("1 Hands and face first. 2 Down the steps slowly; the second one knows. 3 Bubbles are not optional. 4 Everyone stays decent. 5 Tea afterwards. Always. 6 Kindly leave Bartholomew alone. W."), 2.6, func(): return seat == null)
@@ -136,6 +136,8 @@ func _process(dt: float) -> void:
 			current = i
 	if seat != null:
 		label.text = "[W A S D] stand up"
+		if pr != null and pr[0].begins_with("ask for"):
+			label.text = "[E] " + pr[0] + "   ·   [W A S D] stand up"
 	elif current >= 0:
 		label.text = "[E] " + items[current].label
 	else:
