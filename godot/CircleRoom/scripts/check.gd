@@ -133,6 +133,33 @@ func _ready() -> void:
 		await tap(KEY_E)
 		ok("talk line: " + who, room.speech.text.begins_with(room.NAMES[who]), room.speech.text)
 		await shot("talk_" + who)
+	# walking: each of them stands, walks off her seat with feet near the floor, and sits back down
+	for who in room.NAMES:
+		var fg: Dictionary = room.folk.figures.get(who, {})
+		if fg.is_empty():
+			continue   # no skeleton model, so no walking either
+		stand(c + Vector2(0, 1.5), c + Vector2(0, 5))
+		var home: Vector2 = fg.home2
+		ok("walk starts: " + who, room.folk.go(who, 1.0))
+		var far := 0.0
+		var low := 9.0
+		var high := -9.0
+		var t := 0.0
+		while room.folk.mode(who) != "seat" and t < 60.0:
+			await wait(0.25)
+			t += 0.25
+			far = maxf(far, fg.pos.distance_to(home))
+			if fg.mode == "walk":
+				var sk: Skeleton3D = fg.skel
+				for b in ["J_Bip_L_Foot", "J_Bip_R_Foot"]:
+					var fy: float = (sk.global_transform * sk.get_bone_global_pose(fg.bones[b]).origin).y - room.player.floor_at(fg.pos)
+					low = minf(low, fy)
+					high = maxf(high, fy)
+		print("  walk ", who, ": ", snappedf(t, 0.1), " s, furthest ", snappedf(far, 0.01), " m, ankle height ", snappedf(low, 0.01), " to ", snappedf(high, 0.01))
+		ok("walks away: " + who, far > 0.8, far)
+		ok("feet near the floor: " + who, low > 0.0 and high < 0.3, [low, high])
+		ok("sits back down: " + who, fg.mode == "seat" and fg.pos.distance_to(home) < 0.1 and fg.k == 0.0, [fg.mode, fg.pos, fg.k])
+		ok("talk prompt follows her: " + who, room.person_pos(who).distance_to(fg.node.global_position) < 0.01)
 	stand(c, c + Vector2(0, 3))
 	await wait(2.0)
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
