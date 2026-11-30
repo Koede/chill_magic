@@ -18,6 +18,9 @@ static func has(n: Node, flag: String) -> bool:
 
 # true while any self-check is running here: your saved memory is then left alone
 static func testing(n: Node) -> bool:
+	for a in OS.get_cmdline_args():
+		if a.ends_with("grid.tscn"):
+			return true
 	for a in args(n):
 		if a.ends_with("test"):
 			return true
@@ -25,21 +28,31 @@ static func testing(n: Node) -> bool:
 
 static func down(n: Node, key: Key) -> bool:
 	var vp := _vp(n)
+	if vp.has_meta("menu"):
+		return false
 	if vp.has_meta("slot"):
 		return vp.get_meta("keys").has(key)
 	return Input.is_physical_key_pressed(key)
 
-# a key pressed by a self-check
-static func send(n: Node, e: InputEventKey) -> void:
+# the settings screen is up: the room hears no held keys
+static func hold(n: Node, on: bool) -> void:
+	if on:
+		_vp(n).set_meta("menu", true)
+	else:
+		_vp(n).remove_meta("menu")
+
+# a key pressed by a self-check or the controller, or a controller event from a self-check
+static func send(n: Node, e: InputEvent) -> void:
 	var vp := _vp(n)
 	if not vp.has_meta("slot"):
 		Input.parse_input_event(e)
 		return
-	var keys: Dictionary = vp.get_meta("keys")
-	if e.pressed:
-		keys[e.physical_keycode] = true
-	else:
-		keys.erase(e.physical_keycode)
+	if e is InputEventKey:
+		var keys: Dictionary = vp.get_meta("keys")
+		if e.pressed:
+			keys[e.physical_keycode] = true
+		else:
+			keys.erase(e.physical_keycode)
 	vp.push_input(e)
 
 static func mouse(n: Node, mode: Input.MouseMode) -> void:
@@ -52,6 +65,13 @@ static func change_scene(n: Node, path: String) -> void:
 		vp.get_meta("host").swap.call_deferred(vp, path)
 	else:
 		n.get_tree().change_scene_to_file(path)
+
+# leave the game from inside it
+static func quit(n: Node) -> void:
+	if grid(n):
+		finish(n, 0)
+	else:
+		n.get_tree().quit()
 
 # a self-check found something wrong: photograph it (the whole grid, when there is one)
 static func issue(n: Node, what: String) -> void:

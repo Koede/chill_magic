@@ -209,11 +209,6 @@ func _input(e: InputEvent) -> void:
 	elif not seat.is_empty() and e is InputEventMouseMotion and e.relative.length() > 2.0:
 		seat["settle"] = 0.0      # a look of your own ends the settling
 
-func _unhandled_input(e: InputEvent) -> void:
-	# M: sound on and off, as in the web room (not in the debug grid, where the four copies share one mixer)
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_M and not Slot.grid(self):
-		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
-
 # ---------------------------------------------------------------- pages, sounds, the fade
 # one of them remarks on what you have just done, if they have a line for it
 func noticed(what: String) -> void:
