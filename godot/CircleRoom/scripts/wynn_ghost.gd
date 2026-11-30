@@ -1,0 +1,415 @@
+class_name WynnGhost
+extends Node3D
+## Makes Wynn a living ghost in the bath. A child of her figure's root; it runs after everything that poses her.
+## Look: shaders/wynn_ghost.gdshader (one solid shell, rim light, pulse, mist below the knees only).
+## Motion: she floats with weight, leans into where she goes and swings past as she stops; hair, hems and sleeves trail
+## behind her and drift as if weightless; her feet dangle. Mist follows her, spreads on the bath water, and her light
+## answers her talking and the pipe. Her root, her collisions and the recorded wash's places are never moved.
+
+const SHADER := preload("res://shaders/wynn_ghost.gdshader")
+const MOVING := "^HairJoint|J_Sec_[LR]_(Skirt|TopsUpperArm|LowerSleeve|TipSleeve)|J_Sec_Hood"
+const SKIN_TINT := Color(0.64, 0.79, 0.93)
+const SKIN_GLOW := Color(0.07, 0.20, 0.27)
+const OWN_LAYER := 1 << 18         # her meshes sit on their own layer, so her own small light never shines on her dress
+const HOVER := 0.1                # how far her own float holds her model above where the room stands her
+
+var bath
+var root: Node3D
+var body: Node3D                 # her model under the root: the part that bobs and leans
+var skel: Skeleton3D
+var materials := {}              # kind -> ShaderMaterial
+var chains := []                 # {bone, kind, depth, swing, speed, base, out}
+var limbs := {}                  # bone -> {base, out}
+var mist: GPUParticles3D
+var motes: GPUParticles3D
+var lamp: OmniLight3D
+var knee := 0.45                 # rest height of her knees
+var velocity := Vector3.ZERO     # her root's, smoothed, metres a second
+var lean := Vector2.ZERO         # x forward, y to the side (radians); springs, so she swings past and settles
+var lean_speed := Vector2.ZERO
+var drop := 0.0                  # how far her body hangs behind her root, up or down
+var drop_speed := 0.0
+var float_k := 1.0               # 1 afloat, 0 seated, kneeling or busy with her hands
+var energy := 1.0
+var _last := Vector3.INF
+var _home = null                  # her model's own place under the root, taken once the room has set her size
+var _t := 0.0
+var _act := ""
+var spent := 0                   # microseconds of her own script work, and the frames it covered (the check reads them)
+var frames := 0
+
+func _init(b, figure: Node3D) -> void:
+	bath = b
+	root = figure
+	name = "Ghost"
+	process_priority = 60
+
+func _ready() -> void:
+	body = root.get_child(0)
+	skel = Folk._find_skel(root)
+	if skel == null:
+		set_process(false)
+		return
+	knee = skel.get_bone_global_rest(skel.find_bone("J_Bip_L_LowerLeg")).origin.y
+	_dress()
+	_find_bones()
+	_effects()
+
+# ---------------------------------------------------------------- the look
+func _material(kind: String, from: Material) -> ShaderMaterial:
+	var old := from as BaseMaterial3D
+	var key := kind + (str(old.albedo_texture.get_rid().get_id()) if old != null and old.albedo_texture != null else "")
+	if materials.has(key):
+		return materials[key]
+	var m := ShaderMaterial.new()
+	m.shader = SHADER
+	m.resource_name = from.resource_name
+	if old != null and old.albedo_texture != null:
+		m.set_shader_parameter("albedo_map", old.albedo_texture)
+	match kind:
+		"skin", "face":
+			m.set_shader_parameter("tint", SKIN_TINT)
+			m.set_shader_parameter("glow", SKIN_GLOW)
+			m.set_shader_parameter("rim_strength", 0.45 if kind == "face" else 0.7)
+		"hair":
+			m.set_shader_parameter("tint", Color(0.72, 0.88, 1.0))
+			m.set_shader_parameter("glow", Color(0.12, 0.30, 0.40))
+			m.set_shader_parameter("rim_strength", 0.85)
+			m.set_shader_parameter("cut", 0.45)
+			m.set_shader_parameter("two_sided", true)
+		"cloth":
+			# her dress keeps its solid deep blue (a colour no skin has); only its edge catches the light
+			m.set_shader_parameter("tint", old.albedo_color if old != null else Folk.WRAP_COLOUR)
+			m.set_shader_parameter("garment", true)
+			m.set_shader_parameter("two_sided", true)
+	if kind == "skin" or kind == "cloth":
+		m.set_shader_parameter("mist_top", knee - 0.03)
+		m.set_shader_parameter("mist_bottom", 0.04)
+	materials[key] = m
+	return m
+
+func _dress() -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.layers = OWN_LAYER
+		if str(mi.name) == "Shorts":
+			continue
+		var kinds := []
+		var lower := false
+		for s in mi.mesh.get_surface_count():
+			var n := mi.mesh.surface_get_material(s).resource_name
+			var kind := ""
+			if "Bubble" in n:
+				kind = "pearl"
+			elif "Body_00_SKIN" in n:
+				kind = "skin"
+				lower = true
+			elif "Tops" in n:
+				kind = "cloth"
+				lower = true
+			elif "HAIR" in n:
+				kind = "hair"
+			elif "Face_00_SKIN" in n:
+				kind = "face"
+			kinds.append(kind)
+		if lower and mi.mesh.get_blend_shape_count() == 0:
+			_rest_heights(mi, kinds)
+		for s in mi.mesh.get_surface_count():
+			var from := mi.get_active_material(s)
+			if kinds.size() > s and kinds[s] != "" and kinds[s] != "pearl":
+				mi.set_surface_override_material(s, _material(kinds[s], from))
+			elif from is BaseMaterial3D and ("_EYE" in from.resource_name):
+				from.emission_energy_multiplier = 0.35      # her eyes are a little brighter than the rest of her
+	_measure_dress()
+
+# where her dress begins and ends, in her rest pose, for the skin beneath it and for its bands
+func _measure_dress() -> void:
+	var collar := -10.0
+	var hem := 10.0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s)
+			if m == null or not "Tops" in m.resource_name:
+				continue
+			var a := mi.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			for i in a[Mesh.ARRAY_INDEX]:
+				hem = minf(hem, v[i].y)
+				if absf(v[i].x) < 0.07:
+					collar = maxf(collar, v[i].y)
+	if collar < hem:
+		return
+	var wrist := absf(skel.get_bone_global_rest(skel.find_bone("J_Bip_L_Hand")).origin.x)
+	var waist := skel.get_bone_global_rest(skel.find_bone("J_Bip_C_Spine")).origin.y + 0.02
+	var chest := skel.get_bone_global_rest(skel.find_bone("J_Bip_C_UpperChest")).origin.y
+	for key in materials:
+		var m: ShaderMaterial = materials[key]
+		if String(key).begins_with("skin") or String(key).begins_with("cloth"):
+			m.set_shader_parameter("dressed", Vector4(wrist - 0.012, collar, waist, hem))
+			m.set_shader_parameter("yoke", chest - 0.055)
+			m.set_shader_parameter("cloth", Folk.WRAP_COLOUR)
+
+# the mist is measured on her as she was modelled, so each vertex carries its rest place. The old pearl surfaces are
+# invisible in the bath (folk.gd), tens of thousands of triangles drawn for nothing: they are left out.
+func _rest_heights(mi: MeshInstance3D, kinds: Array) -> void:
+	var mesh := ArrayMesh.new()
+	var worn := []
+	var kept := []
+	for s in mi.mesh.get_surface_count():
+		if kinds[s] == "pearl":
+			continue
+		var a := mi.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var custom := PackedFloat32Array()
+		custom.resize(v.size() * 4)
+		for i in v.size():
+			custom[i * 4] = v[i].x
+			custom[i * 4 + 1] = v[i].y
+			custom[i * 4 + 2] = v[i].z
+		a[Mesh.ARRAY_CUSTOM0] = custom
+		var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		if a[Mesh.ARRAY_BONES].size() == v.size() * 8:
+			flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mi.mesh.surface_get_material(s))
+		worn.append(mi.get_surface_override_material(s))
+		kept.append(kinds[s])
+	mi.mesh = mesh
+	for s in worn.size():
+		mi.set_surface_override_material(s, worn[s])
+	kinds.assign(kept)
+
+# ---------------------------------------------------------------- hair, hems, sleeves and legs
+func _find_bones() -> void:
+	var moving := RegEx.create_from_string(MOVING)
+	var depth := {}
+	for i in skel.get_bone_count():      # parents come before their children
+		var n := skel.get_bone_name(i)
+		var kids := skel.get_bone_children(i)
+		if moving.search(n) == null or kids.is_empty():
+			continue
+		var d: int = depth.get(skel.get_bone_parent(i), -1) + 1
+		depth[i] = d
+		var kind := "hair" if n.begins_with("Hair") else ("skirt" if "Skirt" in n else "sleeve")
+		chains.append({"under": depth.has(skel.get_bone_parent(i)), "bone": i, "tip": kids[0], "kind": kind, "depth": d, "swing": Vector3.ZERO, "speed": Vector3.ZERO, "base": Quaternion.IDENTITY, "out": null})
+	for n in ["L_LowerLeg", "R_LowerLeg", "L_Foot", "R_Foot", "L_UpperArm", "R_UpperArm", "L_LowerArm", "R_LowerArm"]:
+		var i := skel.find_bone("J_Bip_" + n)
+		if i >= 0:
+			limbs[i] = {"name": n, "base": Quaternion.IDENTITY, "out": null}
+
+# the pose as the others left it: if nobody has touched the bone since our last frame, it still carries our own turn,
+# which comes off first, so nothing ever piles up
+func _base(i: int, mine: Dictionary) -> void:
+	var now := skel.get_bone_pose_rotation(i)
+	if mine.out != null and now.is_equal_approx(mine.out):
+		now = mine.base
+		skel.set_bone_pose_rotation(i, now)
+	mine.base = now
+
+# turn a bone by a rotation given in the skeleton's own space
+func _turn(i: int, q: Quaternion) -> void:
+	var parent := skel.get_bone_parent(i)
+	var above := Basis.IDENTITY if parent < 0 else skel.get_bone_global_pose(parent).basis.orthonormalized()
+	var local := (above.inverse() * Basis(q) * above).get_rotation_quaternion()
+	skel.set_bone_pose_rotation(i, (local * skel.get_bone_pose_rotation(i)).normalized())
+
+func _trail(dt: float) -> void:
+	var wind: Vector3 = skel.global_transform.basis.orthonormalized().inverse() * -velocity
+	var posed := {}      # bone -> where it is now in the skeleton, worked down each chain: the engine is asked once only
+	for c in chains:
+		if not c.under:
+			var up := skel.get_bone_parent(c.bone)
+			if up >= 0 and not posed.has(up):
+				posed[up] = skel.get_bone_global_pose(up)
+	for c in chains:
+		var i: int = c.bone
+		_base(i, c)
+		var d: float = c.depth
+		var gain: float = {"hair": 0.30, "skirt": 0.17, "sleeve": 0.22}[c.kind] * (1.0 if c.kind == "hair" else float_k)
+		var most: float = {"hair": 0.34, "skirt": 0.16, "sleeve": 0.22}[c.kind]
+		# behind her as she goes, and a slow weightless drift that runs down each lock
+		var drift := Vector3(sin(_t * 0.9 + i * 0.53 - d * 0.8), 0, sin(_t * 0.7 + i * 0.31 - d * 0.6)) * (0.055 if c.kind == "hair" else 0.025 * float_k)
+		var want: Vector3 = Vector3(wind.x, wind.y * 0.35, wind.z) * gain + drift
+		# a looser spring further down the chain, so the end follows late and swings past
+		var stiff := 34.0 / (1.0 + d * 0.7)
+		c.speed += ((want - c.swing) * stiff - c.speed * sqrt(stiff) * 0.9) * dt
+		c.swing = (c.swing + c.speed * dt).limit_length(most)
+		var above: Transform3D = posed.get(skel.get_bone_parent(i), Transform3D.IDENTITY)
+		var mine: Transform3D = above * skel.get_bone_pose(i)
+		var along: Vector3 = mine.basis * skel.get_bone_pose_position(c.tip)
+		var axis: Vector3 = along.normalized().cross(c.swing)
+		if axis.length() > 0.001:
+			var turn := above.basis.orthonormalized()
+			var local := (turn.inverse() * Basis(Quaternion(axis.normalized(), axis.length())) * turn).get_rotation_quaternion()
+			skel.set_bone_pose_rotation(i, (local * skel.get_bone_pose_rotation(i)).normalized())
+			mine = above * skel.get_bone_pose(i)
+		posed[i] = mine
+		c.out = skel.get_bone_pose_rotation(i)
+
+# afloat, her legs hang and sway one after the other with pointed toes, and her arms drift a little from her sides
+func _dangle() -> void:
+	for i in limbs:
+		var l: Dictionary = limbs[i]
+		_base(i, l)
+		var side := 1.0 if String(l.name).begins_with("L") else -1.0
+		var wave := sin(_t * 1.15 + (0.0 if side > 0.0 else 2.2))
+		var q := Quaternion.IDENTITY
+		if String(l.name).ends_with("LowerLeg"):
+			q = Quaternion(Vector3.RIGHT, -(0.07 + 0.06 * wave + lean.x * 0.9) * float_k)
+		elif String(l.name).ends_with("Foot"):
+			q = Quaternion(Vector3.RIGHT, -(0.42 + 0.08 * wave) * float_k)
+		elif String(l.name).ends_with("UpperArm"):
+			# models face -Z, so their left is -X
+			q = Quaternion(Vector3(0, 0, 1), -side * (0.07 + 0.035 * wave) * float_k) * Quaternion(Vector3.RIGHT, -lean.x * 0.8 * float_k)
+		else:
+			q = Quaternion(Vector3.RIGHT, (0.06 + 0.05 * sin(_t * 0.8 + side)) * float_k)
+		_turn(i, q)
+		l.out = skel.get_bone_pose_rotation(i)
+
+# ---------------------------------------------------------------- the float
+func _figure():
+	return bath.actors.folk_ids.get("second") if bath.actors != null else null
+
+func _float(dt: float) -> void:
+	if _home == null:
+		_home = body.transform
+	var at := root.global_position
+	var v := Vector3.ZERO
+	if _last != Vector3.INF and at.distance_to(_last) < 0.6:      # a jump is a cut, not speed
+		v = (at - _last) / maxf(dt, 0.001)
+	_last = at
+	var was := velocity
+	velocity = velocity.lerp(v.limit_length(2.0), 1.0 - exp(-9.0 * dt))
+	var f = _figure()
+	var busy: bool = (bath.pipe_ritual != null and bath.pipe_ritual.active) or (bath.wash != null and bath.wash.get("playing") == true)
+	var afloat: bool = f != null and f.pose in ["stand", "glide"] and not busy
+	float_k = move_toward(float_k, 1.0 if afloat else 0.0, dt * 1.4)
+	dt = minf(dt, 0.05)      # the springs stay steady however long the frame was
+	# lean into the way she is going, in her own terms (she faces -Z)
+	var own: Vector3 = root.global_basis.orthonormalized().inverse() * velocity
+	var push: Vector3 = root.global_basis.orthonormalized().inverse() * ((velocity - was) / maxf(dt, 0.001))
+	var want := Vector2(clampf(-own.z * 0.16, -0.1, 0.17), clampf(own.x * 0.14 + push.x * 0.03, -0.12, 0.12))
+	want += Vector2(0.012 * sin(_t * 0.61), 0.016 * sin(_t * 0.43 + 1.3))      # never quite still
+	lean_speed += ((want * float_k - lean) * 16.0 - lean_speed * 4.2) * dt
+	lean += lean_speed * dt
+	# her weight: she sags as she sets off, lifts and settles again as she stops
+	var sag := clampf(-velocity.length() * 0.035, -0.045, 0.0) + 0.016 * sin(_t * 1.9 + 0.8)
+	drop_speed += ((sag * float_k - drop) * 22.0 - drop_speed * 4.0) * dt
+	drop += drop_speed * dt
+	var pivot := Vector3(0, 0.95, 0)      # about her hips, so her feet trail and her head leads
+	var turn := Basis(Vector3.RIGHT, -lean.x) * Basis(Vector3(0, 0, 1), -lean.y)
+	body.transform = Transform3D(Basis.IDENTITY, Vector3(0, drop + HOVER * float_k, 0) + pivot) * Transform3D(turn, Vector3.ZERO) * Transform3D(Basis.IDENTITY, -pivot) * _home
+
+# ---------------------------------------------------------------- mist, motes and her own light
+func _puffs(amount: int, life: float, size: float, colour: Color, box: Vector3, rise: Vector2) -> GPUParticles3D:
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = box
+	pm.direction = Vector3.UP
+	pm.spread = 35.0
+	pm.initial_velocity_min = rise.x
+	pm.initial_velocity_max = rise.y
+	pm.gravity = Vector3.ZERO
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.12
+	pm.turbulence_noise_scale = 2.5
+	pm.turbulence_influence_min = 0.03
+	pm.turbulence_influence_max = 0.09
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.35))
+	grow.add_point(Vector2(1, 1.0))
+	var curve := CurveTexture.new()
+	curve.curve = grow
+	pm.scale_curve = curve
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.25, Color(1, 1, 1, 1))
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = g
+	pm.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * size
+	var m := Soft.material(colour)
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	quad.material = m
+	var p := GPUParticles3D.new()
+	p.process_material = pm
+	p.draw_pass_1 = quad
+	p.amount = amount
+	p.lifetime = life
+	p.preprocess = life
+	p.local_coords = false      # left behind where she was: it trails her
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-3, -2, -3), Vector3(6, 5, 6))
+	add_child(p)
+	return p
+
+func _effects() -> void:
+	mist = _puffs(46, 2.4, 0.26, Color(0.4, 0.74, 0.9, 0.2), Vector3(0.16, 0.09, 0.14), Vector2(0.02, 0.09))
+	mist.name = "Mist"
+	motes = _puffs(22, 3.2, 0.03, Color(0.65, 0.95, 1.0, 0.9), Vector3(0.34, 0.55, 0.28), Vector2(0.03, 0.12))
+	motes.name = "Motes"
+	lamp = OmniLight3D.new()
+	lamp.name = "Glow"
+	lamp.light_color = Color(0.5, 0.82, 1.0)
+	lamp.light_energy = 0.16
+	lamp.light_cull_mask = 0xFFFFF & ~OWN_LAYER
+	lamp.omni_range = 1.5
+	lamp.omni_attenuation = 1.6
+	lamp.light_specular = 0.1
+	add_child(lamp)
+
+func _joint(bone: String) -> Vector3:
+	return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)).origin
+
+func _answer(dt: float) -> void:
+	var f = _figure()
+	var speaking: float = clampf(f.talk, 0.0, 1.0) if f != null else 0.0
+	var want := 1.0 + 0.11 * sin(_t * 1.5) + 0.04 * sin(_t * 3.7)      # a slow pulse, like breath
+	want += speaking * (0.22 + 0.18 * sin(_t * 9.0))
+	var pipe = bath.pipe_ritual
+	var smoking: bool = pipe != null and pipe.active
+	var act: String = pipe.acting.doing("wynn") if smoking and pipe.acting != null else ""
+	match act:
+		"draw": want -= 0.28      # she draws her light in with the smoke
+		"hold": want += 0.1
+		"blow", "bliss": want += 0.45
+		"laugh": want += 0.25 + 0.2 * maxf(0.0, sin(_t * 13.0))
+		"cough": want += 0.5 * sin(_t * 31.0)      # it flickers
+	if act != _act and act in ["blow", "cough", "laugh"]:
+		motes.restart()
+	_act = act
+	energy = lerpf(energy, want, 1.0 - exp(-8.0 * dt))
+	for key in materials:
+		materials[key].set_shader_parameter("energy", energy)
+	lamp.light_energy = 0.16 * energy
+	lamp.global_position = _joint("J_Bip_C_Chest") - root.global_basis.z.normalized() * 0.25
+	# the mist gathers where her legs come apart; over the bath it lies spread on the water
+	var feet := (_joint("J_Bip_L_Foot") + _joint("J_Bip_R_Foot")) * 0.5
+	var shins := (_joint("J_Bip_L_LowerLeg") + _joint("J_Bip_R_LowerLeg")) * 0.5
+	var at := feet.lerp(shins, 0.25)
+	var over_water: bool = at.x > 2.0 and at.x < 4.4 and at.z > 1.3 and at.z < 4.5 and at.y < BathWater.WATER_Y + 0.12
+	var pm := mist.process_material as ParticleProcessMaterial
+	if over_water:
+		at.y = BathWater.WATER_Y + 0.05
+	pm.emission_box_extents = Vector3(0.34, 0.015, 0.34) if over_water else Vector3(0.14, 0.09, 0.14)
+	mist.global_position = at
+	motes.global_position = _joint("J_Bip_C_Spine")
+	# quiet at the herb tray, so nothing drifts over the tray or a face (FWI-102); fuller when she moves or speaks
+	mist.amount_ratio = 0.4 if smoking else clampf(0.6 + velocity.length() * 0.6, 0.0, 1.0)
+	motes.amount_ratio = (1.0 if act in ["blow", "cough", "laugh"] else 0.25) if smoking else clampf(0.4 + 0.6 * maxf(speaking, velocity.length()), 0.0, 1.0)
+	motes.speed_scale = 1.0 + speaking * 0.8
+
+func _process(dt: float) -> void:
+	dt = minf(dt, 0.15)
+	_float(dt)
+	_t += dt
+	var from := Time.get_ticks_usec()
+	_trail(minf(dt, 0.05))
+	_dangle()
+	_answer(dt)
+	spent += Time.get_ticks_usec() - from
+	frames += 1
