@@ -27,14 +27,19 @@ GAME = ROOT / "godot" / "CircleRoom"
 SHOTS = GAME / "shots"
 RUNNER = Path(__file__).with_name("grid_run.py")
 CHECKS = ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "walktest", "walktest@bath", "spintest", "spintest@bath", "outsidetest"]
+          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "walktest", "walktest@bath", "spintest", "spintest@bath", "outsidetest", "doortest",
+          "wing:observatory", "wing:potion-lab", "wing:greenhouse", "wing:garden", "wing:library"]
 IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
 LOCK = threading.Lock()
 
 
 def run(name: str, round_: int) -> tuple[str, int, list]:
-    if name.startswith("feat:"):
+    scene = ""
+    if name.startswith("wing:"):      # one of the other rooms, walked and used by its own check
+        flags = ["--wingtest", f"--room={name[5:]}"]
+        bath, scene = False, f"res://scenes/wings/{name[5:]}.tscn"
+    elif name.startswith("feat:"):
         feature = name[5:]
         flags = ["--featuretest", f"--feature={feature}"]
         bath = feature.split(":")[0] in BATH_FEATURES
@@ -46,6 +51,8 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
         command.append("--force")
     if bath:
         command += ["--scene", "res://scenes/bath.tscn"]
+    elif scene:
+        command += ["--scene", scene]
     # no film of every tenth of a second per process (they would overwrite each other): each check takes its own pictures
     result = subprocess.run(command + ["--", *flags, "--photos=0"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     passed, failed = 0, []
