@@ -137,9 +137,9 @@ func _ready() -> void:
 		var changed := 0
 		for y in range(open_view.get_height() / 2, open_view.get_height(), 8):
 			for x in range(0, open_view.get_width(), 8):
-				var a := open_view.get_pixel(x, y)
-				var b := bare.get_pixel(x, y)
-				if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.35:
+				var with_sky := open_view.get_pixel(x, y)
+				var without := bare.get_pixel(x, y)
+				if absf(with_sky.r - without.r) + absf(with_sky.g - without.g) + absf(with_sky.b - without.b) > 0.35:
 					changed += 1
 		var samples := (open_view.get_width() / 8) * (open_view.get_height() / 16)
 		ok("the sky does not cover the room below", changed < samples / 20, [changed, samples])
@@ -151,9 +151,20 @@ func _ready() -> void:
 	await wait(2.6)
 	ok("the roof shuts the sky out", not sky.dome.visible)
 
-	# the stove
+	# the stove: laid and cold until a match lights it (room_fire.gd), and the flames rise with it
 	look(c + Vector3(0.0, 1.62, 1.3), Vector3(1.36, 0.35, 3.7))
-	await wait(0.5)
+	var fire = me.hands.fire
+	var flame: ShaderMaterial = fire.flames[0].get_surface_override_material(0)
+	fire.target = 0.0
+	fire.level = 0.0
+	await frames(3)
+	ok("a cold stove has no flames", not fire.flames[0].visible)
+	fire.target = 1.0
+	await wait(2.0)
+	var low: float = flame.get_shader_parameter("u_level")
+	await wait(8.0)
+	var high: float = flame.get_shader_parameter("u_level")
+	ok("the flames grow as it catches", fire.flames[0].visible and low > 0.0 and high > low and high > 0.8, [low, high])
 	await shot("outside_stove")
 
 	# no cracks: a marker colour behind everything must never show

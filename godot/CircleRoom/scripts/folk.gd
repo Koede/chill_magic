@@ -3,6 +3,8 @@ extends RefCounted
 ## Joins a head glb and a body glb onto one skeleton (what web/shared/folk/folk.js does), scales to a height, optional ghost tint.
 ## Files come from scripts/godot/extract_folk.py. Returns a Node3D whose child "Skel" is the Skeleton3D, or null if the files are missing.
 
+const WRAP_COLOUR := Color(0.16, 0.27, 0.52)      # deep lantern blue
+
 static func load_folk(name: String, height: float, ghost := 0.0, towel := false) -> Node3D:
 	var bp := "res://model/folk/%s-body.glb" % name
 	var hp := "res://model/folk/%s-head.glb" % name
@@ -169,7 +171,7 @@ static func _style(n: Node, ghost: float, towel: bool) -> void:
 					bm.albedo_color.a = 0.0   # Wynn in the bath: no pearl-bubble dress (her cloud of bubbles is an effect, see bath_water.gd)
 				elif towel and "Tops" in bm.resource_name:
 					bm.albedo_texture = null
-					bm.albedo_color = Color(0.945, 0.91, 0.84)   # plain towelling wrap, solid
+					bm.albedo_color = WRAP_COLOUR   # towelling wrap, solid: a colour no skin has, so it always reads as clothing
 					bm.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 					bm.roughness = 1.0
 				mi.set_surface_override_material(s, bm)

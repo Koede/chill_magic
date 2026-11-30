@@ -309,6 +309,7 @@ func _outside(dt: float) -> void:
 	outside.cam.fov = cam.fov
 	outside.cam.position = eye
 	outside.cam.look_at(eye + Vector3(cos(yaw) * cos(pitch), sin(pitch), sin(yaw) * cos(pitch)))
+	var warm := _fire()
 	for p in panes:
 		var m: ShaderMaterial = p[1]
 		m.set_shader_parameter("u_time", t)
@@ -316,7 +317,7 @@ func _outside(dt: float) -> void:
 		m.set_shader_parameter("u_gold", gold)
 		m.set_shader_parameter("u_dawn", dawn)
 		m.set_shader_parameter("u_flash", flash)
-		m.set_shader_parameter("u_warm", 1.2)
+		m.set_shader_parameter("u_warm", warm)
 		m.set_shader_parameter("ext_k", ext_k)
 	dome.visible = open > 0.01
 	if dome.visible:
@@ -327,6 +328,19 @@ func _outside(dt: float) -> void:
 		dome_m.set_shader_parameter("rain", clampf(r * 1.2, 0.0, 1.0))
 		dome_m.set_shader_parameter("fall", fmod(t * (1.1 + 1.4 * r), 1.0))
 		dome_m.set_shader_parameter("ext_k", ext_k)
+
+# the flames stand as high as the stove is burning (room_fire.gd lights it), and its glow and the candles' catch the
+# drops on the glass, as in the web room
+func _fire() -> float:
+	var fire = room.player.hands.fire
+	if fire == null:
+		return 1.2
+	for f in fire.flames:
+		(f.get_surface_override_material(0) as ShaderMaterial).set_shader_parameter("u_level", fire.level * 0.95)
+	var lit := 0.0
+	for c in fire.candles:
+		lit += c.level
+	return clampf(lit * 0.22 + fire.level * 0.5 + 0.25, 0.0, 1.4)
 
 func _sees_glass(cam: Camera3D) -> bool:
 	var planes := cam.get_frustum()
