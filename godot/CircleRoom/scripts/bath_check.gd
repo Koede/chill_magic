@@ -9,6 +9,7 @@ var peak := -200.0
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -20,7 +21,7 @@ func _process(_dt: float) -> void:
 
 func shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/bath_%s.png" % n)
+	DebugFilm.photo(get_viewport(), "res://shots/bath_%s.png" % n)
 
 func view(p: Vector2, look: Vector2, pitch := -0.15) -> void:
 	b.pos = p

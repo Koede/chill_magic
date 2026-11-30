@@ -66,6 +66,7 @@ func colour(a: Array) -> Color:
 	return Color(a[0], a[1], a[2]).linear_to_srgb()
 
 func _ready() -> void:
+	load("res://scripts/wing_door.gd").jumped = true   # you are in a room now: --room has done its work
 	if id == "":
 		for a in Slot.args(self):
 			if a.begins_with("--room="):
@@ -789,7 +790,7 @@ func close_page() -> void:
 # --- every frame
 
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.1)
+	dt = minf(dt, maxf(0.1, DebugFilm.max_step))
 	clock += dt
 	toast_t = maxf(0.0, toast_t - dt)
 	toast_box.modulate.a = clampf(toast_t * 2.0, 0.0, 1.0)

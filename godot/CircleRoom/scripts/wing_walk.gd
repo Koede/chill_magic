@@ -177,7 +177,7 @@ func _ride_camera() -> void:
 	pitch = lerpf(a[5], b[5], w) + ride.off[2] * keep
 
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.05)
+	dt = minf(dt, DebugFilm.max_step)
 	if held:
 		target = -1
 		room.hint.text = ""

@@ -39,6 +39,7 @@ func _ready() -> void:
 
 func _ok(what: String, good: bool, note = "") -> int:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	return 0 if good else 1
 
 func _tap(k: Key) -> void:

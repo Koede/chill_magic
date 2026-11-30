@@ -10,6 +10,7 @@ var shots := true
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if good:
 		good_count += 1
 	else:
