@@ -4,9 +4,7 @@ extends Node3D
 ## The web rooms' own numbers are in web/bedroom/playable.html and web/bathhouse/lb-furnish.js.
 ## room.gd and bath.gd call setup(room, "room" or "bath") once everything else is in place.
 
-const ROUGH := "res://art/rough/%s.jpg"
 const EDGE := 0.006          # how far a box's edges are rounded off, at most
-const SHOWN := 1 << 15       # the render layer the room's reflection is taken from: the room itself, not the people in it
 
 # pieces whose faces were exported inside out (the wardrobe's coats, the hat, the books and boots, the gallery's paper stars...)
 const INSIDE_OUT := ["n2001", "n2009", "n265", "n260", "n255", "n1970", "n1942", "n1954", "n1946", "n1934", "n1938", "n1930", "n1950",
@@ -21,7 +19,7 @@ const LEANING := ["n2440", "n2443", "n2446"]      # bed pillows that hung flat i
 const BATH_CANDLES := [[1.86, 0.04, 4.62], [4.54, 0.04, 4.62], [1.86, 0.04, 2.40], [4.54, 0.04, 2.40], [1.71, 0.59, 4.61], [1.92, 0.59, 4.64],
 	[1.81, 0.59, 4.57], [4.49, 0.59, 4.61], [4.70, 0.59, 4.64], [4.59, 0.59, 4.57]]
 
-var made := {"tris": 0, "boxes": 0, "books": 0, "flipped": 0, "rough": 0}
+var made := {"tris": 0, "boxes": 0, "smoothed": 0, "books": 0, "flipped": 0}
 var nodes := {}
 var done := {}
 var window_m: ShaderMaterial
@@ -34,7 +32,6 @@ func setup(room: Node3D, which: String) -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	_index(room.get_child(0) if which == "room" else room.room_node)
-	_roughness(which)
 	if which == "room":
 		_circle(room)
 	else:
@@ -51,45 +48,6 @@ func _index(n: Node) -> void:
 
 func _mat(k: String) -> BaseMaterial3D:
 	return nodes[k].get_active_material(0) as BaseMaterial3D if nodes.has(k) and nodes[k] is MeshInstance3D else null
-
-# The exporter drops a roughness picture that comes without a metalness one, so wood, leather, brass, iron and tile all came
-# out flat matte. The same pictures, small, from assets/textures.
-func _roughness(which: String) -> void:
-	var list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rough.json"))[which]
-	for k in list:
-		var m := _mat(k)
-		if m == null:
-			continue
-		if list[k] is String:
-			m.roughness = 1.0
-			m.roughness_texture = load(ROUGH % list[k])
-			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-		else:
-			m.roughness = list[k]
-		made.rough += 1
-
-# The web rooms take one picture of the finished room and let brass, copper, glass and polish reflect it. The export kept
-# none: this is the same, taken once, from the room's geometry only.
-func _probe(at: Vector3, size: Vector3, keep_out: Array) -> void:
-	for n in nodes.values():
-		if n is GeometryInstance3D:
-			var out := false
-			for k in keep_out:
-				if nodes.has(k) and nodes[k].is_ancestor_of(n):
-					out = true
-			if not out:
-				n.layers |= SHOWN
-	var p := ReflectionProbe.new()
-	p.name = "RoomProbe"
-	p.update_mode = ReflectionProbe.UPDATE_ONCE
-	p.box_projection = true
-	p.interior = true
-	p.size = size
-	p.cull_mask = SHOWN
-	p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
-	p.mesh_lod_threshold = 4.0
-	add_child(p)
-	p.global_position = at
 
 # ---------------------------------------------------------------- the circle room
 func _circle(room: Node3D) -> void:
@@ -120,11 +78,6 @@ func _circle(room: Node3D) -> void:
 		_log("n%d" % i, i)
 	_books(room)
 	_bulbs(room)
-	var people := []
-	for p in room.data.people:
-		people.append(p.node)
-	var c: Vector3 = room.v3(room.data.centre)
-	_probe(c + Vector3(0, 1.4, 0), Vector3(8.0, 2.8, 8.0), people)
 
 func _right_side_out(k: String) -> void:
 	if not nodes.has(k) or not (nodes[k] is MeshInstance3D):
@@ -217,19 +170,9 @@ func _skin(st: SurfaceTool, rows: Array, uvs: Array, flip := false) -> void:
 				st.set_uv(uvs[p[0]][p[1]])
 				st.add_vertex(rows[p[0]][p[1]])
 
-# bare colour keeps its colour and takes the weave of the knitted wool the next cushion wears
+# the cushion's own cover, as it was: flat colour, the room's stylised look
 func _cloth(k: String) -> Material:
-	var m := _mat(k)
-	var wool := _mat("n1613")
-	if m == null or m.albedo_texture != null or wool == null:
-		return m
-	m = m.duplicate()
-	m.normal_enabled = true
-	m.normal_texture = wool.normal_texture
-	m.normal_scale = 1.4
-	m.uv1_scale = wool.uv1_scale
-	m.roughness = 0.97
-	return m
+	return _mat(k)
 
 # a floor cushion: a piped seam round the middle, a button drawn in, the cover pulled into soft pleats (it was a squashed ball)
 func _floor_cushion(k: String) -> void:
@@ -244,8 +187,8 @@ func _floor_cushion(k: String) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
-	var seg := 40
-	var rings := [0.0, 0.05, 0.11, 0.2, 0.34, 0.5, 0.66, 0.8, 0.9, 0.965, 1.0]
+	var seg := 24
+	var rings := [0.0, 0.14, 0.32, 0.52, 0.72, 0.87, 0.96, 1.0]
 	for side in [1.0, -1.0]:
 		var rows := []
 		var uvs := []
@@ -256,7 +199,7 @@ func _floor_cushion(k: String) -> void:
 				var a := TAU * i / seg
 				var y := pow(1.0 - pow(p, 2.8), 0.55) * 0.97
 				y -= 0.42 * exp(-pow(p / 0.17, 2.0)) * (1.0 if side > 0.0 else 0.4)
-				y *= 1.0 + 0.035 * cos(a * 10.0) * sin(p * PI)
+				y *= 1.0 + 0.035 * cos(a * 8.0) * sin(p * PI)
 				y = maxf(y, 0.03)
 				var x := Vector3(cos(a) * p * 0.985, y * side, sin(a) * p * 0.985)
 				row.append(c + x * half)
@@ -266,8 +209,8 @@ func _floor_cushion(k: String) -> void:
 		_skin(st, rows, uvs, side < 0.0)
 	var rows := []      # the piping, a cord 16 mm thick
 	var uvs := []
-	for j in 9:
-		var t := TAU * j / 8.0
+	for j in 7:
+		var t := TAU * j / 6.0
 		var row := PackedVector3Array()
 		var uv := PackedVector2Array()
 		for i in seg + 1:
@@ -319,7 +262,7 @@ func _pillow(k: String) -> void:
 	var b := mi.mesh.get_aabb()
 	var c := b.get_center()
 	var half := b.size / 2.0
-	var n := 20
+	var n := 12
 	var rows := []
 	var uvs := []
 	for side in [1.0, -1.0]:
@@ -378,9 +321,9 @@ func _bolster(k: String) -> void:
 	for p in prof:
 		var row := PackedVector3Array()
 		var uv := PackedVector2Array()
-		for i in 33:
-			var a := TAU * i / 32.0
-			var pull := 1.0 + (0.04 * cos(a * 12.0) if p[1] < r * 0.9 and p[1] > 0.015 else 0.0)
+		for i in 21:
+			var a := TAU * i / 20.0
+			var pull := 1.0 + (0.04 * cos(a * 10.0) if p[1] < r * 0.9 and p[1] > 0.015 else 0.0)
 			var at := Vector3.ZERO
 			at[ax] = p[0] / size[ax] * b.size[ax]
 			at[u] = cos(a) * p[1] * pull / size[u] * b.size[u]
@@ -412,16 +355,13 @@ var _bark: StandardMaterial3D
 var _cut: StandardMaterial3D
 
 func _log(k: String, seed_: int) -> void:
-	if not nodes.has(k) or _mat("n269") == null:
+	if not nodes.has(k):
 		return
 	var mi: MeshInstance3D = nodes[k]
 	if _bark == null:
-		_bark = _mat("n269").duplicate()
-		_bark.albedo_color = Color(0.6, 0.47, 0.38)
-		_bark.normal_scale = 2.4
-		_bark.uv1_scale = Vector3(1, 1, 1)
+		_bark = StandardMaterial3D.new()      # flat colour, like the rest of the room
+		_bark.albedo_color = Color(0.36, 0.25, 0.17)
 		_bark.roughness = 1.0
-		_bark.roughness_texture = null
 		var g := Gradient.new()
 		g.set_color(0, Color(0.52, 0.36, 0.22))
 		g.set_color(1, Color(0.2, 0.13, 0.08))
@@ -642,8 +582,6 @@ func _bath(bath: Node3D) -> void:
 			nodes[k].scale = Vector3(0.76, 0.76, 1)
 	_bolster("n83")
 	_ferns(bath)
-	_pipe_set(bath)
-	_probe(Vector3(3.2, 1.4, 3.0), Vector3(6.4, 3.8, 7.2), [])
 
 # the rain window showed the tub's water shader; it gets the circle room's rain on glass, the painted sea and sky behind
 func _bath_window() -> void:
@@ -666,6 +604,7 @@ func _process(dt: float) -> void:
 			var n = pending.pop_back()
 			if is_instance_valid(n):
 				_soften(n)
+				_smooth(n)
 		if pending.is_empty():
 			print("mesh fix: edges done, %s" % made)
 	if window_m != null:
@@ -796,34 +735,52 @@ func _ferns(bath: Node3D) -> void:
 		fern.global_position = at + Vector3(0, 0.26 * s / 0.62 * 0.62, 0)
 		bath.data.circles.append({"x": at.x, "z": at.z, "r": 0.11 * s / 0.5})
 
-# the pipe set's tray was flat brown and its cloth flat white: the settee's walnut and the bath's linen
-func _pipe_set(bath: Node3D) -> void:
-	var ps = bath.get("pipe_ritual")
-	if ps == null or ps.set_node == null:
+# ---------------------------------------------------------------- smooth where round
+# Round things exported with a flat normal on every face (cups, pots, posts, lamps...) show each facet as a stripe. Where two
+# faces meet at under 40 degrees the corner gets one shared normal, so they shade round; sharper corners stay sharp.
+func _smooth(mi: MeshInstance3D) -> void:
+	if not is_instance_valid(mi) or not mi.is_visible_in_tree() or not (mi.mesh is ArrayMesh) or done.has(["smooth", mi.mesh]):
 		return
-	var wood := _mat("n138")
-	var linen := _mat("n1078")
-	if wood == null:
-		return
-	wood = wood.duplicate()
-	wood.uv1_triplanar = true
-	wood.uv1_scale = Vector3(3, 3, 3)
-	var cloth: BaseMaterial3D = null
-	if linen != null:
-		cloth = linen.duplicate()
-		cloth.uv1_triplanar = true
-		cloth.uv1_scale = Vector3(6, 6, 6)
-		cloth.albedo_color = Color(1.0, 0.9, 0.74)
-	for n in ps.set_node.find_children("p*", "MeshInstance3D", true, false):
-		var k := str(n.name)
-		if not k.substr(1).is_valid_int():
-			continue
-		var i := int(k.substr(1))
-		if i <= 12 and i not in [5, 9, 12]:
-			n.material_override = wood
-			nodes["pipe_" + k] = n
-		elif i == 13 and cloth != null:
-			n.material_override = cloth
+	done[["smooth", mi.mesh]] = true
+	var mesh: ArrayMesh = mi.mesh
+	var out := ArrayMesh.new()
+	var changed := false
+	for s in mesh.get_surface_count():
+		var a: Array = mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if a[Mesh.ARRAY_NORMAL] != null and v.size() > 24 and v.size() < 6000 and mesh.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES:
+			var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+			var spot := {}
+			for i in v.size():
+				var k := (v[i] * 5000.0).round()
+				if spot.has(k):
+					spot[k].append(i)
+				else:
+					spot[k] = [i]
+			var fresh := nn.duplicate()
+			var moved := 0
+			for k in spot:
+				var g: Array = spot[k]
+				if g.size() < 2:
+					continue
+				for i in g:
+					var sum := Vector3.ZERO
+					for j in g:
+						if nn[i].dot(nn[j]) > 0.766:
+							sum += nn[j]
+					var n := sum.normalized()
+					if n.dot(nn[i]) < 0.9995:
+						moved += 1
+					fresh[i] = n
+			if moved > v.size() / 5:      # only where faceting was the rule, not a stray corner
+				a[Mesh.ARRAY_NORMAL] = fresh
+				changed = true
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+		out.surface_set_name(s, mesh.surface_get_name(s))
+	if changed:
+		made.smoothed += 1
+		_wear(mi, out)
 
 # ---------------------------------------------------------------- soft edges
 # Every box in both rooms came with knife edges. Each one big enough to notice is rounded off: the same corners drawn in a
