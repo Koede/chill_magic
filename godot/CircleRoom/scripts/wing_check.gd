@@ -729,7 +729,7 @@ func bake(shut: Array) -> void:
 				continue
 			# breadth-first through blocked cells, from the piece to anywhere already reachable
 			var prev := {}
-			var todo := piece.keys()
+			var todo: Array = piece.keys()
 			for c in todo:
 				prev[c] = c
 			var hit := Vector2i(-1, -1)
@@ -805,6 +805,9 @@ func moving() -> void:
 			for tr in s.tracks:
 				if room.nodes.has(tr.n):
 					own.merge(family(room.nodes[tr.n]))
+			if room.extra != null and room.extra.has_method("steps_aside"):
+				for n in room.extra.steps_aside(i):
+					own[str(n.name)] = true
 			for tr in s.tracks:
 				var n = room.nodes.get(tr.n)
 				if n == null or not n is Node3D:
