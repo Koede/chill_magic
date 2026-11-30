@@ -205,7 +205,7 @@ func room() -> void:
 				down.near = 0.03
 				add_child(down)
 				down.global_position = t.my_seat()
-				down.look_at(Vector3(t.my_seat().x, 0.15, t.my_seat().z).lerp(t.TABLE, 0.35))
+				down.look_at(Vector3(t.my_seat().x, t.TABLE.y - 0.27, t.my_seat().z).lerp(t.TABLE, 0.35))
 				down.current = true
 				await shot("looking_down")
 				down.global_position = t.my_seat() + Vector3(-0.9, 0.25, 0.4)
