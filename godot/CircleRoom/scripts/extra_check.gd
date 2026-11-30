@@ -81,6 +81,10 @@ func fuzz(in_bath: bool) -> void:
 			key(k, true)
 			await wait(0.5)
 			key(k, false)
+		if get_viewport().has_meta("menu"):      # the settings screen, which Esc opens and shuts
+			key(KEY_ESCAPE, true)
+			await wait(0.2)
+			key(KEY_ESCAPE, false)
 		await wait(2.0)
 	var before: Vector2 = me.pos
 	var moved := false

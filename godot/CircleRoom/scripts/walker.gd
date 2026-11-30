@@ -44,22 +44,15 @@ func occupied() -> bool:
 func _unhandled_input(e: InputEvent) -> void:
 	if occupied() and not (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_ESCAPE, KEY_F11]):
 		if e is InputEventMouseMotion and together.in_bed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			yaw -= e.relative.x * 0.0025
-			pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+			_turn(e.relative)
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= e.relative.x * 0.0025
-		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+		_turn(e.relative)
 	elif e is InputEventMouseButton and e.pressed:
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var k: int = e.physical_keycode
-		if k == KEY_ESCAPE:
-			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
-		elif k == KEY_F11:
-			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
-		elif k == KEY_E or k == KEY_ENTER:
+		if k == KEY_E or k == KEY_ENTER:      # Esc and F11 belong to scripts/settings_menu.gd
 			use()
 		elif k == KEY_F and room.NAMES.has(target):
 			room.folk.call_over(target)
@@ -67,6 +60,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			room.folk.wave_nearest()
 		elif KEYS.has(k):
 			room.flip(KEYS[k])
+
+func _turn(relative: Vector2) -> void:
+	var by: Vector2 = Settings.look(relative)
+	yaw -= by.x
+	pitch = clampf(pitch - by.y, -1.4, 1.4)
 
 func key(a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
