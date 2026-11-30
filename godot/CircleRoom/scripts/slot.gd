@@ -73,6 +73,23 @@ static func quit(n: Node) -> void:
 	else:
 		n.get_tree().quit()
 
+# a self-check found something wrong: photograph it (the whole grid, when there is one)
+static func issue(n: Node, what: String) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").issue(vp, what)
+	else:
+		DirAccess.make_dir_recursive_absolute("res://shots/issues")
+		DebugFilm.photo(vp, "res://shots/issues/%s.png" % what.validate_filename().left(60).replace(" ", "_"))
+
+# one assertion of a self-check: counted in the grid's tallies, photographed if it failed
+static func result(n: Node, what: String, good: bool) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").result(vp, what, good)
+	elif not good:
+		issue(n, what)
+
 # a self-check is done
 static func finish(n: Node, failures: int) -> void:
 	var vp := _vp(n)
