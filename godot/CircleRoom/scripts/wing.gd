@@ -114,8 +114,6 @@ func _ready() -> void:
 	if extra != null:
 		add_child(extra)
 		extra.setup(self)
-	if not Slot.has(self, "--slow"):     # --slow: as exported, for measuring
-		Mend.merge_still(self)
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
