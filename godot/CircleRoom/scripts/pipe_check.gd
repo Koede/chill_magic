@@ -104,6 +104,9 @@ func _ready() -> void:
 	b.yaw = PI
 	b.pitch = -0.5
 	await wait(0.5)
+	var seen: bool = p.matchbox.is_visible_in_tree() and p.pipe.is_visible_in_tree() and b.cam.is_position_in_frustum(p.pipe.global_position)
+	ok("the herb tray is there to be seen before you sit", seen and not p.active)
+	await shot("before_sitting")
 	p.start()
 	await wait(1.5)
 	ok("you sit down to the tray", p.active and p.step == "pick" and b.use.locked)
