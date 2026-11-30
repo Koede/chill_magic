@@ -1,0 +1,169 @@
+extends Node3D
+## The Lantern Bath (web/bathhouse) in Godot: model, lights, glows and the same floor and walls the web room uses.
+## Walk with W A S D, look with the mouse, Esc frees the mouse, Backspace goes back to the circle room.
+
+const EYE := 1.62
+const BODY := 0.28
+const LAMP := 1.0
+
+var data: Dictionary
+var yaw := 0.0
+var pitch := 0.0
+var pos := Vector2()
+var floor_y := 0.0
+var cam: Camera3D
+
+func _ready() -> void:
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/LanternBath.json"))
+	var room: Node3D = load("res://model/LanternBath.glb").instantiate()
+	add_child(room)
+	for n in data.hidden:
+		var h := room.find_child(n, true, false)
+		if h:
+			h.visible = false
+	_environment()
+	_lights()
+	_glows()
+	cam = Camera3D.new()
+	cam.fov = 68
+	cam.near = 0.03
+	cam.far = 80
+	add_child(cam)
+	cam.current = true
+	pos = Vector2(data.spawn[0], data.spawn[2])
+	yaw = data.yaw
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _environment() -> void:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.03, 0.04, 0.07)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.45, 0.42, 0.4)
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = float(data.exposure) * 0.5
+	e.ssao_enabled = true
+	e.glow_enabled = true
+	var w := WorldEnvironment.new()
+	w.environment = e
+	add_child(w)
+
+func _lights() -> void:
+	for l in data.lights:
+		var light: Light3D
+		if l.type == "point":
+			var o := OmniLight3D.new()
+			o.omni_range = l.range if l.range > 0 else 10.0
+			o.omni_attenuation = 2.0
+			light = o
+		elif l.type == "spot":
+			var s := SpotLight3D.new()
+			s.spot_range = l.range
+			s.spot_angle = l.angle / 2.0
+			light = s
+		elif l.type == "directional":
+			light = DirectionalLight3D.new()
+			light.look_at_from_position(Vector3(l.pos[0], l.pos[1], l.pos[2]), Vector3.ZERO)
+		else:
+			continue
+		add_child(light)
+		if l.type != "directional":
+			light.position = Vector3(l.pos[0], l.pos[1], l.pos[2])
+		if l.type == "spot":
+			light.look_at(Vector3(l.target[0], l.target[1], l.target[2]))
+		var c: Array = l.color
+		light.light_color = Color(c[0], c[1], c[2]).linear_to_srgb()
+		light.light_energy = float(l.intensity) / PI * LAMP
+		light.shadow_enabled = l.shadow and l.type != "point"
+
+func _glows() -> void:
+	for g in data.glows:
+		var m := MeshInstance3D.new()
+		m.mesh = QuadMesh.new()
+		var s := ShaderMaterial.new()
+		s.shader = load("res://shaders/glow.gdshader")
+		var c: Array = g.color
+		s.set_shader_parameter("tint", Vector3(c[0], c[1], c[2]))
+		s.set_shader_parameter("strength", 4.0 if g.flame else float(g.alpha) * 0.3)
+		s.set_shader_parameter("sharpness", 1.2 if g.flame else 2.5)
+		m.material_override = s
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+		m.position = Vector3(g.pos[0], g.pos[1], g.pos[2])
+		m.scale = Vector3(g.size[0], g.size[1], 1)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= e.relative.x * 0.0025
+		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+	elif e is InputEventMouseButton and e.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e is InputEventKey and e.pressed and not e.echo:
+		if e.physical_keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif e.physical_keycode == KEY_BACKSPACE:
+			get_tree().change_scene_to_file("res://main.tscn")
+
+func _process(dt: float) -> void:
+	dt = minf(dt, 0.05)
+	var fwd := Vector2(-sin(yaw), -cos(yaw))
+	var side := Vector2(cos(yaw), -sin(yaw))
+	var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
+	# W/S move along fwd, A/D along side
+	var dir := side * move.x - fwd * move.y
+	if dir.length() > 0.001:
+		var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
+		pos += dir.normalized() * step
+	pos = _collide(pos)
+	floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
+	cam.position = Vector3(pos.x, EYE + floor_y, pos.y)
+	cam.rotation = Vector3(pitch, yaw, 0)
+
+func _key(a: Key, b: Key) -> float:
+	return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+
+func _collide(p: Vector2) -> Vector2:
+	var b: Dictionary = data.bounds
+	p.x = clampf(p.x, b.x0 + BODY, b.x1 - BODY)
+	p.y = clampf(p.y, b.z0 + BODY, b.z1 - BODY)
+	for box in data.boxes:
+		var edge := Vector2(clampf(p.x, box.x0, box.x1), clampf(p.y, box.z0, box.z1))
+		var v := p - edge
+		if v.length() >= BODY:
+			continue
+		if v.length() > 0.0001:
+			p = edge + v.normalized() * BODY
+		else:
+			# inside the box: leave by the nearest side
+			var l: float = p.x - box.x0
+			var r: float = box.x1 - p.x
+			var t: float = p.y - box.z0
+			var bt: float = box.z1 - p.y
+			var m: float = minf(minf(l, r), minf(t, bt))
+			if m == l: p.x = box.x0 - BODY
+			elif m == r: p.x = box.x1 + BODY
+			elif m == t: p.y = box.z0 - BODY
+			else: p.y = box.z1 + BODY
+	for c in data.circles:
+		var o := Vector2(c.x, c.z)
+		var d := p - o
+		var min_d: float = c.r + BODY
+		if d.length() < min_d and d.length() > 0.0001:
+			p = o + d.normalized() * min_d
+	return p
+
+# height of the floor from the grid the exporter sampled (0.1 m cells), bilinear
+func _floor(p: Vector2) -> float:
+	var g: Dictionary = data.grid
+	var fx := clampf((p.x - data.bounds.x0) / g.step, 0.0, g.nx - 1.001)
+	var fz := clampf((p.y - data.bounds.z0) / g.step, 0.0, g.nz - 1.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - ix
+	var tz := fz - iz
+	var h: Array = g.heights
+	var a: float = h[iz * g.nx + ix]
+	var b: float = h[iz * g.nx + ix + 1]
+	var c: float = h[(iz + 1) * g.nx + ix]
+	var d: float = h[(iz + 1) * g.nx + ix + 1]
+	return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), tz)

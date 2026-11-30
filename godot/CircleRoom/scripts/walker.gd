@@ -49,6 +49,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif k == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		elif k == KEY_B:
+			get_tree().change_scene_to_file("res://scenes/bath.tscn")
 		elif k == KEY_E or k == KEY_ENTER:
 			use()
 		elif KEYS.has(k):
