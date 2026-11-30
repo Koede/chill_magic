@@ -72,6 +72,12 @@ func _ready() -> void:
 	together = load("res://scripts/together_more.gd").new()
 	add_child(together)
 	together.setup(self)
+	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up
+	sky.name = "Sky"
+	add_child(sky)
+	sky.setup(self)
+	if Slot.has(self, "--outsidetest"):
+		add_child(load("res://scripts/outside_check.gd").new())
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):
