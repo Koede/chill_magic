@@ -138,6 +138,7 @@ func together_more(who: String) -> void:
 			options.append(["Ask after her hairpin", "pin"])
 		elif f.has("pin"):
 			options.append(["Give her the silver hairpin", "pin"])
+	options.append_array(extra_options(who))
 	options.append_array([["Look at the stars together", "stars"], ["Spin the bottle, all three of us", "bottle"], ["What you remember about me…", "mem"], ["Never mind", null]])
 	var c = await choose("Together", options)
 	match c:
@@ -156,6 +157,31 @@ func together_more(who: String) -> void:
 			await spin_bottle()
 		"mem":
 			await memory_menu(who)
+		_:
+			if c != null:
+				await extra_choice(who, c)
+
+# more for the second page, more dares and what is said when you pass: filled in by scripts/together_chatter.gd
+func extra_options(_who: String) -> Array:
+	return []
+
+func extra_choice(_who: String, _id) -> void:
+	pass
+
+func dare_pool(_who: String) -> Array:
+	return DARES
+
+func pack_dare(_id: String, _who: String) -> void:
+	pass
+
+func dare_passed(who: String) -> void:
+	await line(who, "Pass, then. No harm done.")
+
+func your_count() -> int:
+	return YOURS
+
+func pack_yours(_n: int) -> void:
+	pass
 
 func things() -> Array:
 	var out := []
@@ -1046,6 +1072,8 @@ func run_dare(id: String, who: String) -> void:
 			f.hands = null
 		"brow":
 			await brow(who)
+		_:
+			await pack_dare(id, who)
 
 func _pick_from(title: String, rows: Array) -> int:
 	var options := []
@@ -1194,7 +1222,7 @@ func your_dare(n: int) -> void:
 				folk.figures[g].nod_to = 0.0
 				face(g, "shut", 0.0)
 				await scoot(g, "own", 0.35)
-		_:
+		10:
 			await line(E, "Dare: hold a hand of each of ours, and say nothing for a little while.")
 			scoot(E, "close")
 			await scoot(J, "close")
@@ -1212,6 +1240,8 @@ func your_dare(n: int) -> void:
 				folk.figures[g].hands = null
 			await fond(E, 2)
 			await fond(J, 2)
+		_:
+			await pack_yours(n - YOURS)
 
 func _spin_to(key: String) -> void:
 	# the neck points at whoever it lands on
@@ -1291,22 +1321,23 @@ func spin_bottle() -> void:
 			flash("juniper", "wide", 0.7)
 			await line(a, bl(a, "landYou"))
 			if await choose("", [["Take the dare", 1], ["Pass this one", 0]]) == 1:
-				await your_dare(pick(range(YOURS), "yours"))
+				await your_dare(pick(range(your_count()), "yours"))
 			else:
 				await you("Pass.")
-				await line(a, "Pass, then. No harm done.")
+				await dare_passed(a)
 		else:
 			var o := other(key)
 			cam_her(key)
 			flash(key, "wide", 0.8)
 			face(key, "blush", 0.6)
 			await line(key, bl(key, "land"))
-			var sweet: Dictionary = pick(DARES.filter(func(d): return not d.cozy), "bsw" + key)
-			var cozy: Dictionary = pick(DARES.filter(func(d): return d.cozy), "bcz" + key)
+			var pool := dare_pool(key)
+			var sweet: Dictionary = pick(pool.filter(func(d): return not d.cozy), "bsw" + key)
+			var cozy: Dictionary = pick(pool.filter(func(d): return d.cozy), "bcz" + key)
 			var d = await choose(NAMES[key] + " takes a dare", [[str(sweet.label).replace("{other}", NAMES[o]), sweet.id], [str(cozy.label).replace("{other}", NAMES[o]), cozy.id], ["Let %s choose" % NAMES[o], "other"], ["Pass this one", "pass"]])
 			if d == "pass" or d == null:
 				await you("Pass.")
-				await line(key, "Pass, then. No harm done.")
+				await dare_passed(key)
 			else:
 				if d == "other":
 					var chosen_: Dictionary = sweet if randf() < 0.5 else cozy

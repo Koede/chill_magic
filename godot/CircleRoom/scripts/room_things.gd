@@ -215,6 +215,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
 
 # ---------------------------------------------------------------- pages, sounds, the fade
+# one of them remarks on what you have just done, if they have a line for it
+func noticed(what: String) -> void:
+	if room.together != null and room.together.has_method("noticed"):
+		room.together.noticed(what)
+
 func _ui() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -249,6 +254,7 @@ func read(which: String) -> void:
 	page_text.text = WORDS[which] + "\n\n[i]E, or a click, puts it down.[/i]"
 	page.visible = true
 	sound("cloth_blanket_1.ogg", -16.0)
+	noticed(which)
 
 func close_page() -> void:
 	reading = ""
