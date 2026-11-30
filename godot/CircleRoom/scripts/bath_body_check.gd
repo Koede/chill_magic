@@ -18,6 +18,7 @@ func wait(s: float) -> void:
 func _ready() -> void:
 	await wait(1.5)
 	ok("body model loaded", b.body.ready_ok)
+	ok("your body wears a solid linen wrap", b.body.root.find_child("Wrap", true, false) != null)
 	ok("body hidden while walking", not b.body.visible)
 	# --- the mirror wipe
 	var c0: float = b.mirror.cleared_amount()
@@ -26,8 +27,11 @@ func _ready() -> void:
 	ok("wipe holds the camera and shows your body", b.mirror.wiping and b.body.visible and b.use.locked, [b.mirror.wiping, b.body.visible])
 	var skel: Skeleton3D = b.body.skel
 	var hand: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_R_Hand")).origin
-	var glass: Vector3 = b.mirror.world_at(0.5, 0.55)
-	ok("your hand is at the glass", hand.distance_to(glass) < 0.6, hand.distance_to(glass))
+	var at: Vector3 = b.cam.global_transform.affine_inverse() * hand
+	ok("your hand wipes at the edge of the view", at.x > 0.15 and at.y < -0.1 and at.z < -0.2, at)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		ok("the reflection is a picture, not one flat colour", b.mirror.reflection_spread() > 0.04, b.mirror.reflection_spread())
 	await wait(3.6)
 	ok("the wipe clears fog", b.mirror.cleared_amount() > c0 + 0.02, [c0, b.mirror.cleared_amount()])
 	ok("wipe lets go", not b.mirror.wiping and not b.use.locked and not b.body.visible)
