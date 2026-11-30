@@ -5,10 +5,13 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | | |
 |---|---|
 | Walk | W A S D or arrows, Shift to hurry |
-| Look | Mouse (Esc lets go of it, click takes it back) |
+| Look | Mouse |
 | Use | E, when a line shows at the bottom (desk, tea table, lanterns, ladder to the gallery) |
 | Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
+| Settings | Esc: volume, look speed, picture quality, full screen and every key |
 | Full screen | F11 |
+
+A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings; at the pipe, the D-pad picks a choice and RB takes it.
 
 Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. The chest turns toward you and she leans in a little while speaking.
 
@@ -41,6 +44,17 @@ People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godo
 The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog, and the cleared glass shows the room from a mirrored eye (a small SubViewport); the fog creeps back. With the recorded wash, the tub body is the recording's own.
 
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only). `scripts/bath_pipe.gd` is an earlier, plainer pipe that is no longer wired in.
+
+## Settings, controller, saving, sound
+
+`scripts/extras.gd` adds these to both rooms.
+
+- **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
+- **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
+- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
+- **Sound** (`scripts/room_air.gd`: sea, rafters, owl, foghorn, footsteps, rain in the bath; `music.gd`: three of the web game's pieces, played live, with rests between them). Recordings are copies from `assets/audio/`.
+
+Check: `godot --path . -- --settingstest` and `godot --path . res://scenes/bath.tscn -- --settingstest`.
 
 **Debug grid.** `godot --path . res://scenes/grid.tscn` runs four copies of the game in a letterboxed 2 x 2 window, each with its own check (`-- --grid=test,bedtest,moretest,pipetest`, `--stay` to keep the window). Scripts ask `scripts/slot.gd` for keys, flags, scene changes and quitting, so the copies don't get in each other's way; new code should do the same.
 
