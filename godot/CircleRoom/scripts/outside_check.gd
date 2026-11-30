@@ -121,6 +121,29 @@ func _ready() -> void:
 	if seen.size() > 0:
 		ok("golden hour and night look different", seen.night.get_luminance() + 0.1 < seen.golden.get_luminance(), [seen.night, seen.golden])
 	ok("the lanterns burn low by day", night_energy > 0.0 and sky.night_lamps.all(func(e): return e[0][1] <= e[1] + 0.001), [lamp.light_energy, night_energy])
+	# from the gallery, looking down into the room, the open sky must not lie over it
+	sky.set_tod(2)
+	sky.set_rain(0)
+	sky.snap()
+	look(c + Vector3(0.0, 3.96, -1.7), c + Vector3(0.3, 0.5, 0.4))
+	sky.dome.visible = true
+	await wait(0.6)
+	var open_view := await picture()
+	if open_view != null:
+		sky.set_process(false)
+		sky.dome.visible = false
+		var bare := await picture()
+		sky.set_process(true)
+		var changed := 0
+		for y in range(open_view.get_height() / 2, open_view.get_height(), 8):
+			for x in range(0, open_view.get_width(), 8):
+				var a := open_view.get_pixel(x, y)
+				var b := bare.get_pixel(x, y)
+				if absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.35:
+					changed += 1
+		var samples := (open_view.get_width() / 8) * (open_view.get_height() / 16)
+		ok("the sky does not cover the room below", changed < samples / 20, [changed, samples])
+		open_view.save_png("res://shots/outside_gallery_down.png")
 	room.flip("sky")
 	sky.set_tod(0)
 	sky.set_rain(1)
