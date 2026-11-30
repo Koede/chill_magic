@@ -73,6 +73,25 @@ func _ready() -> void:
 	ok("the clock runs", sky.hour > h, [h, sky.hour])
 	await tap(KEY_H)
 	ok("H holds it", not sky.run)
+	var them = room.together
+	if them.has_method("noticed"):
+		sky.set_tod(0)
+		await frames(3)
+		var was_chatty: bool = them.ambient
+		them.ambient = true      # checks keep them quiet unless asked
+		them._hush()
+		them.react_in = 0.0
+		sky.set_tod(2)
+		await frames(3)
+		ok("they remark on the hour", them.talking > 0.0 and them.say_label.text != "", them.say_label.text.left(50))
+		them._hush()
+		them.ambient = was_chatty
+	sky.set_tod(0)
+	sky.set_rain(2)
+	await frames(3)
+	them.memory.nights += 1
+	await frames(3)
+	ok("a night's sleep ends at dawn in drizzle", sky.tod == 1 and sky.rain == 0, [sky.tod, sky.rain])
 
 	var seen := {}
 	var lamp: Light3D = sky.night_lamps[0][0][0]
