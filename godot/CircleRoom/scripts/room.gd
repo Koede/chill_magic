@@ -53,6 +53,9 @@ func _ready() -> void:
 	for n in data.hidden:
 		if nodes.has(n):
 			nodes[n].visible = false
+	for n in data.get("godotHidden", []):   # the bubble den's cushions: taken out in Godot only
+		if nodes.has(n):
+			nodes[n].visible = false
 	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json"))
 	_speech()
 	_environment()
