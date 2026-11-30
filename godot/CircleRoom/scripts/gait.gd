@@ -121,7 +121,8 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 		var ankle_y: float = home[i].y
 		var p := fposmod(phase + i * 0.5, 1.0)
 		if moving:
-			if p >= STANCE and f.swing == "":
+			# one foot at a time stays down: a stride waits while the other is taking its small step
+			if p >= STANCE and f.swing == "" and feet[1 - i].swing != "timed":
 				f.swing = "phase"
 				f.from = f.now
 				f.p0 = p
@@ -140,7 +141,7 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 		# a foot left far behind (a sharp turn) or out of square with her once she has stopped takes a small step
 		var off := Vector2(f.now.x - home[i].x, f.now.z - home[i].z).length()
 		var other: Dictionary = feet[1 - i]
-		if f.swing == "" and ((not moving and off > 0.06 and other.swing == "") or off > length * 0.6):
+		if f.swing == "" and other.swing == "" and ((not moving and off > 0.06) or off > length * 0.6):
 			f.swing = "timed"
 			f.from = f.now
 			f.t = 0.0
@@ -155,6 +156,8 @@ func apply(node: Node3D, floor_at: Callable, dt: float) -> void:
 				f.at = goal
 				f.now = goal
 		elif f.swing == "":
+			# planted: the spot stays, its height follows the floor under her (steps, and the bath's rising ledge)
+			f.at.y = float(floor_at.call(f.at)) + ankle_y - float(floor_at.call(home[i]))
 			f.now = f.at
 	# the hips come down as far as the longer reach needs
 	var need := 0.0

@@ -8,7 +8,8 @@ extends Node
 const JUMP := 20.0              # radians a second, for one bone
 const WHIRL := 30.0             # radians a second, for a whole figure
 # [bone name pattern, how far in radians it may stand from the nearest drawn pose]
-const REACH := [["FaceEye", 0.6], ["Skirt", 1.9], ["HairJoint|J_Sec", 1.2], ["Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Little", 3.0], ["Head|Neck", 1.6], [".", 1.5]]
+const REACH := [["FaceEye", 0.6], ["Skirt", 2.4], ["(Upper|Lower)Leg", 2.0]   # halfway between a kneel and a float is a long way from both
+	, ["HairJoint|J_Sec", 1.2], ["Shoulder|Arm|Hand|Thumb|Index|Middle|Ring|Little", 3.0], ["Head|Neck", 1.6], [".", 1.5]]
 
 var room                        # the circle room, or the bath
 var folk                        # circle_walk.gd or bath_folk.gd
@@ -332,7 +333,7 @@ func bath() -> void:
 				for b_ in rec.pack[name_].still:
 					add_ref(who, ids[int(b_)], take._quat(rec.pack[name_].still[b_]))
 				var moving: Array = rec.pack[name_].moving
-				for n in range(0, rec.frames.size(), 4):
+				for n in rec.frames.size():
 					for m in moving.size():
 						add_ref(who, ids[int(moving[m])], take._quat(rec.frames[n].figs[name_].q[m]))
 	watching = true

@@ -8,6 +8,7 @@ const HAIRPIN_AT := Vector3(-2.71, 0.8, 1.365)
 const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
 const TABLE := Vector3(1.36, 0.42, 2.1)
 const Stage := preload("res://scripts/bottle_stage.gd")
+const OwnBody := preload("res://scripts/own_body.gd")
 const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
 const HUG_REACH := 0.44       # her wrists stop this far in front of your eyes, and below them: never past the camera
 const CRISIS := "\\b(kill(ing)? myself|suicid\\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\\b"
@@ -25,6 +26,7 @@ var violet := false
 var hairpin_meshes := []
 var cup: Node3D
 var bottle: Node3D
+var own_body: Node3D        # you, sitting on your cushion for the bottle (scripts/own_body.gd)
 var stage: Node             # moves the tea things out of the bottle game's way (scripts/bottle_stage.gd)
 var hugs: Dictionary        # data/hug_lines.json
 var stars: MultiMeshInstance3D
@@ -505,15 +507,7 @@ func run_hug(whos: Array) -> Dictionary:
 # her arms out to hold you by the arms, just in front of you and below your eyes. With two of you hugging, each keeps
 # to her own side (side -1 your left, 1 your right, 0 she has you to herself)
 func hug_hands(who: String, side: float) -> Callable:
-	return func(_t: float) -> Dictionary:
-		var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
-		var right := Vector3(cos(me.yaw), 0, -sin(me.yaw))
-		var c: Vector3 = me.global_position + ahead * HUG_REACH + Vector3.DOWN * (0.34 if who == "juniper" else 0.3)
-		var half := 0.24 if side == 0.0 else 0.13
-		var a := c + right * (side * 0.3 + half)
-		var b := c + right * (side * 0.3 - half)
-		# she faces you, so the one on your right is on her left
-		return {"L": a, "R": b, "pole": Vector3.DOWN}
+	return front_hands(who, side, HUG_REACH)
 
 func end_hug(spots: Dictionary) -> void:
 	glow_to = 0.0
@@ -1393,6 +1387,11 @@ func spin_bottle() -> void:
 		await get_tree().process_frame
 		left -= get_process_delta_time() * quick
 	me.pos = Vector2(my_seat().x, my_seat().z)
+	if own_body == null:
+		own_body = OwnBody.new()
+		room.add_child(own_body)
+		own_body.setup(room)
+	own_body.sit(me.pos, atan2(-(TABLE.x - me.pos.x), -(TABLE.z - me.pos.y)), 0.0)
 	scoot("elenwe", "own")
 	await scoot("juniper", "own")
 	while room.parts.tea.t < 1.0:
@@ -1503,5 +1502,6 @@ func spin_bottle() -> void:
 		await line(g, bl(g, "close"))
 	await fond("elenwe", 1)
 	await fond("juniper", 1)
+	own_body.leave()
 	me.pos = me.collide(home_pos)
 	noted("bottle")
