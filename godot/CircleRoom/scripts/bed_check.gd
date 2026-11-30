@@ -18,6 +18,7 @@ var turn_step := 0.0     # the most the view turned in one frame
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -28,7 +29,7 @@ func shot(n: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/together_%s.png" % n)
+	DebugFilm.photo(get_viewport(), "res://shots/together_%s.png" % n)
 
 func _process(_dt: float) -> void:
 	if watch_cam:
@@ -159,6 +160,7 @@ func _ready() -> void:
 		for choice in ["hug", "kiss", "pat", "dance"]:
 			if who == "juniper" and choice == "pat":
 				continue
+			t.memory.erase("today")      # a fresh day, so the daily cap on hearts is not in the way
 			var before: int = t.memory[who].love
 			queue = [choice, "bye"]
 			me.pos = c + Vector2(0.1, 0.1)

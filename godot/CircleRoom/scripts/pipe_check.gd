@@ -9,6 +9,7 @@ var n := 0
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -24,7 +25,7 @@ func until(done: Callable, limit := 20.0) -> void:
 
 func shot(name_: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/pipe_%02d_%s.png" % [n, name_])
+	DebugFilm.photo(get_viewport(), "res://shots/pipe_%02d_%s.png" % [n, name_])
 	n += 1
 
 func press_until(step: String, limit := 12) -> void:
@@ -43,9 +44,24 @@ func draw_for(secs: float) -> void:
 
 func settle() -> void:
 	var waited := 0.0
-	while (p.exhale > 0.0 or not p.guest.is_empty()) and waited < 12.0:
+	while (p.exhale > 0.0 or not p.guest.is_empty()) and waited < 25.0:
 		await wait(0.3)
 		waited += 0.3
+
+# a picture of one of them from close by, then the view goes back
+func face(who: String, name_: String) -> void:
+	var f = p.acting._figure(who)
+	var head: Vector3 = p.acting._head(f)
+	var extra := Camera3D.new()
+	extra.fov = 38
+	b.add_child(extra)
+	var front: Vector3 = -(f.node.global_basis.z).normalized()
+	extra.look_at_from_position(head + front * 0.75 + Vector3(0, 0.06, 0), head - Vector3(0, 0.06, 0))
+	extra.current = true
+	await get_tree().process_frame
+	await shot(name_)
+	extra.queue_free()
+	b.cam.current = true
 
 func bowl(plant: String, help: bool) -> void:
 	p.pick_plant(plant)
@@ -109,15 +125,31 @@ func _ready() -> void:
 	await wait(0.5)
 	ok("holding far too long makes you cough", p.coughs >= 1)
 	await settle()
+	var puffs := 0
 	for who in ["elenwe", "wynn"]:
-		p.offer(who)
-		await wait(2.4)
-		await shot(who + "_drawing")
-		await wait(1.9)
-		await shot(who + "_after")
-		await settle()
-		ok(who + " takes a puff", p.puffs.get(who, 0) == 1, p.puffs)
-	ok("Elenwë coughs", p.coughs >= 2)
+		for coughing in [false, true]:
+			p.cough_chance = {"elenwe": 1.0 if coughing else 0.0, "wynn": 1.0 if coughing else 0.0}
+			var asked: int = p.acting.asked
+			p.offer(who)
+			await until(func(): return p.guest.get("phase", "") == "hold")
+			await shot(who + "_enjoying")
+			await face(who, who + "_face_draw")
+			if coughing:
+				await until(func(): return p.acting.doing(who) == "cough")
+				await wait(0.45)
+				await face(who, who + "_face_cough")
+				await until(func(): return p.acting.asked > asked)
+				await wait(0.7)
+				await face("wynn" if who == "elenwe" else "elenwe", who + "_friend_asks")
+				ok(who + " coughs and is asked after", p.acting.coughed.get(who, 0) == 1 and p.acting.asked > asked, [p.acting.coughed, p.acting.asked])
+			else:
+				await until(func(): return p.acting.doing(who) == "bliss")
+				await wait(0.8)
+				await face(who, who + "_face_bliss")
+				ok(who + " enjoys it without a cough", p.acting.coughed.get(who, 0) == 0, p.acting.coughed)
+			await settle()
+		ok(who + " closes her eyes on the draw", p.acting.peak_close.get(who, 0.0) > 0.85, p.acting.peak_close)
+		ok(who + " takes her puffs", p.puffs.get(who, 0) == 2, p.puffs)
 	p.set_holder("wynn")
 	await wait(1.5)
 	await shot("wynn_holds")
