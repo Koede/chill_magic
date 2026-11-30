@@ -111,6 +111,18 @@ func _ready() -> void:
 	await bowl("moth_orchid", true)
 	await wait(1.5)
 	await shot("lying")
+	var screen: Vector2 = b.cam.get_viewport().get_visible_rect().size
+	for who in ["elenwe", "wynn"]:       # FWI-89: each head well inside the view
+		var head: Vector3 = p.acting._head(p.acting._figure(who))
+		var at: Vector2 = b.cam.unproject_position(head) / screen
+		ok(who + " is in view while you lie back", not b.cam.is_position_behind(head) and at.x > 0.08 and at.x < 0.92 and at.y > 0.05 and at.y < 0.97, at)
+	var worn := []                       # FWI-91: Wynn's wrap is a colour skin never is
+	for m in b.folk["second"].find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat: Material = m.get_active_material(i)
+			if mat is BaseMaterial3D and "Tops" in mat.resource_name:
+				worn.append(mat.albedo_color)
+	ok("Wynn's wrap reads as clothing", not worn.is_empty() and worn.all(func(c): return c.b > c.r * 1.6 and c.a > 0.99), worn)
 	await draw_for(0.4)
 	await wait(1.2)
 	await shot("ring")

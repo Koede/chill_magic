@@ -140,7 +140,7 @@ func _people() -> void:
 		if s[0] == "elenwe":
 			Folk.wear_swimsuit(f)
 		elif s[0] == "wynn":
-			Folk.wear_swimsuit(f, true, Color(0.78, 0.83, 0.86))
+			Folk.wear_swimsuit(f, true, Color(0.11, 0.18, 0.38))
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 
 # hooks the wash scene calls
