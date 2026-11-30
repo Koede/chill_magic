@@ -94,6 +94,7 @@ func _ready() -> void:
 	wings = load("res://scripts/wing_door.gd").new()
 	add_child(wings)
 	wings.setup(self)
+	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "room")      # rounded edges, cushions, books, reflections
 	load("res://scripts/bubble_check.gd").start(self)      # blockout of the kitchen room, only with -- --bubble
 	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
 		add_child(load("res://scripts/extra_check.gd").new())
