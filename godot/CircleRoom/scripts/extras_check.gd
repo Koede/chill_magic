@@ -215,9 +215,11 @@ func _ready() -> void:
 	await click(JOY_BUTTON_B)
 	ok("B closes it", not menu.open and not Settings.values.invert)
 	if bath:
+		await _pipe_menu()
 		await _bath_save()
 	else:
 		await _room_use()
+		await _typing()
 		await _room_save()
 	ok("your files are untouched", stamps() == before and x.keep.off, [before, stamps()] if stamps() != before else "")
 	print("SETTINGS CHECK DONE, failures: ", bad)
@@ -298,6 +300,66 @@ func _room_save() -> void:
 	x.keep.snapshot(in_bed)
 	room.together.in_bed = false
 	ok("in bed, the spot beside it is kept", in_bed.get_value("circle", "pos").is_equal_approx(spot + Vector2(0.1, 0.0)))
+
+# FWI-115: with a controller, the typing choices say a keyboard is needed
+func _typing() -> void:
+	var them = room.together
+	await click(JOY_BUTTON_LEFT_STICK)
+	them.choose("", [["Say something…", "type"], ["That's all for now", "bye"]])
+	await frames(4)
+	ok("a pad is told typing needs a keyboard", them.menu_items[0][0].text.ends_with(x.pad.NEEDS) and not them.menu_items[1][0].text.ends_with(x.pad.NEEDS), them.menu_items[0][0].text)
+	await click(JOY_BUTTON_DPAD_DOWN)
+	await click(JOY_BUTTON_A)
+	ok("and can pick another choice", not them.menu_open)
+	them.entry.placeholder_text = "Your name"
+	them.entry.visible = true
+	await frames(4)
+	ok("the box says so too", them.entry.placeholder_text.begins_with(x.pad.BOX), them.entry.placeholder_text)
+	them.entry.visible = false
+
+# FWI-108: the pipe's choices, and keeping the room while a ritual is on
+func _pipe_menu() -> void:
+	var p = room.pipe_ritual
+	var m = p.get_children().filter(func(c): return c.get_script() != null and c.get_script().resource_path.ends_with("pipe_menu.gd"))[0]
+	p.start()
+	await frames(4)
+	ok("the first plant is marked", p.step == "pick" and m.index == 0 and p.list.get_child(0).modulate == m.MARKED, m.index)
+	await tap(KEY_S)
+	await tap(KEY_E)
+	ok("S walks the choices and E takes one", p.herbs == [p.data.order[1]], p.herbs)
+	await tap(KEY_ENTER)
+	ok("Enter takes the marked one", p.step == "grind", [p.step, p.herbs])
+	await tap(KEY_ESCAPE)
+	ok("Esc goes back one step, keeping the pipe out", p.active and p.step == "pick" and p.herbs.is_empty() and not x.menu.open, [p.step, p.herbs])
+	await tap(KEY_ESCAPE)
+	ok("at the start it asks before ending", p.active and m.asking and m.index == 0, p.hint.text)
+	await tap(KEY_E)
+	ok("keeping on is the first answer", p.active and not m.asking and p.step == "pick")
+	await tap(KEY_1)
+	await tap(KEY_1)
+	await click(JOY_BUTTON_A)
+	p._step("pinch")
+	await frames(3)
+	ok("at the tray nothing is marked, so E works the tray", m.index == -1, m.index)
+	await tap(KEY_E)
+	ok("a pinch", p.pinches == 1, p.pinches)
+	p._step("smoke")
+	await frames(3)
+	await tap(KEY_ESCAPE)
+	ok("a lit bowl is not lost by one Esc", p.active and m.asking)
+	await tap(KEY_BACKSPACE)
+	ok("Backspace is ignored during the ritual", p.active and room.is_inside_tree())
+	await click(JOY_BUTTON_B)
+	ok("B answers no", p.active and not m.asking)
+	await tap(KEY_ESCAPE)
+	await tap(KEY_S)
+	await tap(KEY_E)
+	ok("and yes sets it all down", not p.active and not room.use.locked)
+	room.wash.on = true
+	await tap(KEY_BACKSPACE)
+	await wait(0.3)
+	ok("Backspace is ignored during the wash", room.is_inside_tree())
+	room.wash.on = false
 
 func _bath_save() -> void:
 	clear_start()
