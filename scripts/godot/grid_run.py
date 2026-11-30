@@ -1,5 +1,5 @@
-"""Run one Godot check inside the shared 2 x 2 grid on screen, from any worktree. Every debug run goes through this, so
-no loose single windows open: each run takes one of four fixed cells, and waits its turn when they are all busy or the
+"""Run one Godot check inside the shared 3 x 3 grid on screen, from any worktree. Every debug run goes through this, so
+no loose single windows open: each run takes one of nine fixed cells, and waits its turn when they are all busy or the
 machine is short of memory.
 
     python scripts/godot/grid_run.py --path <worktree>/godot/CircleRoom -- --bedtest
@@ -22,8 +22,8 @@ import debug_board
 
 GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
 SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
-COLUMNS = 2
-WINDOWS = 4              # never more game windows than this at once, across every worktree
+COLUMNS = 3
+WINDOWS = 9              # never more game windows than this at once, across every worktree
 NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
 
 
