@@ -152,6 +152,7 @@ func setup(bath: Node3D) -> void:
 	add_child(acting)
 	acting.setup(self)
 	_show(false)
+	b.data.circles.append({"x": AT.x, "z": AT.z, "r": 0.28})      # it is always there, so you walk round it
 
 func _match() -> void:
 	match_stick = Node3D.new()
@@ -220,8 +221,8 @@ func _ui() -> void:
 	ui.add_child(meter)
 	ui.visible = false
 
+# the tray, its pots and the pipe always stand by the settee; only the words come and go
 func _show(on: bool) -> void:
-	set_node.visible = on
 	ui.visible = on
 
 # ---------------------------------------------------------------- sitting down and getting up
