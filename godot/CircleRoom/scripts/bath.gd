@@ -15,11 +15,14 @@ var cam: Camera3D
 var eye := EYE
 var use: BathUse
 var wash: BathWash
+var water: BathWater
+var room_node: Node3D
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/LanternBath.json"))
 	var room: Node3D = load("res://model/LanternBath.glb").instantiate()
 	add_child(room)
+	room_node = room
 	for n in data.hidden:
 		var h := room.find_child(n, true, false)
 		if h:
@@ -28,6 +31,11 @@ func _ready() -> void:
 	_lights()
 	_glows()
 	_people()
+	water = BathWater.new()
+	add_child(water)
+	water.setup(room_node)
+	if folk.has("second") and second_name == "wynn":
+		water.attach_wynn(folk["second"], 1.72)
 	cam = Camera3D.new()
 	cam.fov = 68
 	cam.near = 0.03
@@ -63,13 +71,23 @@ func _people() -> void:
 		[second, 1.72, 0.62 if second == "wynn" else 0.0, Vector3(1.15, 0, 3.95), PI / 2],
 	]
 	for s in spec:
-		var f := Folk.load_folk(s[0], s[1], s[2])
+		var f := Folk.load_folk(s[0], s[1], s[2], s[2] > 0.0)
 		if f == null:
 			continue
 		add_child(f)
 		f.position = s[3]
 		f.rotation.y = s[4] + FACE_FLIP
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
+
+# hooks the wash scene calls
+func pour(on: bool) -> void:
+	water.pour(on)
+func steam(level: float) -> void:
+	water.steam(level)
+func foam(level: float) -> void:
+	water.foam(level)
+func splash(x: float, z: float) -> void:
+	water.splash(x, z)
 
 func _environment() -> void:
 	var e := Environment.new()
