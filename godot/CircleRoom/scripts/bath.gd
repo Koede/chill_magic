@@ -14,6 +14,7 @@ var floor_y := 0.0
 var cam: Camera3D
 var eye := EYE
 var use: BathUse
+var wash: BathWash
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/LanternBath.json"))
@@ -36,6 +37,9 @@ func _ready() -> void:
 	use = BathUse.new()
 	add_child(use)
 	use.setup(self)
+	wash = BathWash.new()
+	add_child(wash)
+	wash.setup(self)
 	use.add_person("elenwe", "Elenwë", func(): use._note("Elenwë: The lanterns have been lit an hour. I was beginning to think you preferred being dusty."))
 	if folk.has("second"):
 		use.add_person("second", "Wynn" if second_name == "wynn" else "Maren", func(): use._note("..."))
@@ -139,7 +143,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
-	if use == null or use.seat == null:
+	if use == null or (use.seat == null and not use.locked):
 		var fwd := Vector2(-sin(yaw), -cos(yaw))
 		var side := Vector2(cos(yaw), -sin(yaw))
 		var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
