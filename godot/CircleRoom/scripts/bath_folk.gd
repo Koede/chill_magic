@@ -263,7 +263,6 @@ func _walk(f: Dictionary, dt: float) -> void:
 		f.move.remove_at(0)
 	else:
 		at += to / d * step
-		f.step += step * TAU / 1.25
 		# the models face -Z
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt))
 	node.position.x = at.x
