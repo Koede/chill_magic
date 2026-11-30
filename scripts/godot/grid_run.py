@@ -1,5 +1,5 @@
-"""Run one Godot check inside the shared 3 x 3 grid on screen, from any worktree. Every debug run goes through this, so
-no loose single windows open: each run takes one of nine fixed cells, and waits its turn when they are all busy or the
+"""Run one Godot check inside the shared 2 x 2 grid on screen, from any worktree. Every debug run goes through this, so
+no loose single windows open: each run takes one of four fixed cells, and waits its turn when they are all busy or the
 machine is short of memory.
 
     python scripts/godot/grid_run.py --path <worktree>/godot/CircleRoom -- --bedtest
@@ -22,7 +22,8 @@ import debug_board
 
 GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
 SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
-COLUMNS = 3
+COLUMNS = 2
+WINDOWS = 4              # never more game windows than this at once, across every worktree
 NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
 
 
@@ -61,8 +62,8 @@ def take_slot(label: str) -> Path:
                 busy += 1
             else:
                 slot.unlink(missing_ok=True)
-        if busy == 0 or (busy < 9 and free_gb() >= NEEDED_GB):
-            for n in range(9):
+        if busy == 0 or (busy < WINDOWS and free_gb() >= NEEDED_GB):
+            for n in range(WINDOWS):
                 slot = SLOTS / f"{n}.slot"
                 try:
                     with open(slot, "x") as f:
@@ -124,7 +125,11 @@ def main() -> int:
             out.seek(0)
             text = out.read()
             sys.stdout.buffer.write(text)
-        failed = [l[5:].split("  ")[0] for l in text.decode("utf-8", "replace").splitlines() if l.startswith("FAIL ")]
+        lines = text.decode("utf-8", "replace").splitlines()
+        failed = [l[5:].split("  ")[0] for l in lines if l.startswith("FAIL ")]
+        noticed = [l[6:] for l in lines if l.startswith("NOTE: ")]
+        noticed += [f"engine {l}" for l in dict.fromkeys(lines) if l.startswith(("WARNING:", "SCRIPT ERROR:")) and not any(w in l for w in ("make owner", "inconsistent", "leaked", "still in use"))]
+        debug_board.ideas(noticed, who, check or "run")
         if failed:
             state = "failed"
         elif code == 0:
