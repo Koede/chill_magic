@@ -45,6 +45,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e is InputEventMouseMotion and together.in_bed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			yaw -= e.relative.x * 0.0025
 			pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+			if together.cam.get("rest", false):
+				together.cam.erase("look")      # turning your head takes the view over
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= e.relative.x * 0.0025
@@ -62,8 +64,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			use()
 		elif k == KEY_F and room.NAMES.has(target):
 			room.folk.call_over(target)
-		elif k == KEY_G:
-			room.folk.wave_nearest()
+		elif k == KEY_G and together != null:
+			together.hug_greet(["elenwe", "juniper"])
 		elif KEYS.has(k):
 			room.flip(KEYS[k])
 
@@ -93,7 +95,8 @@ func _process(dt: float) -> void:
 func _directed(dt: float) -> void:
 	var cam: Dictionary = together.cam
 	var k: float = 1.0 - exp(-float(cam.get("k", 3.0)) * dt * together.quick)
-	var at := Vector3(pos.x, EYE + floor_at(pos), pos.y)
+	# in bed your eyes are on the pillow unless the scene moves them, never back where you stood
+	var at: Vector3 = together.bed_eye() if together.in_bed else Vector3(pos.x, EYE + floor_at(pos), pos.y)
 	if cam.has("pos"):
 		at = cam.pos.call()
 	position = position.lerp(at, minf(1.0, k * 1.5)) if cam.has("k") and cam.k < 30.0 else at

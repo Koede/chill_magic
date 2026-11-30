@@ -383,6 +383,7 @@ func come(who: String, dist: float) -> void:
 	await wait(0.45)
 
 func shoulders(who: String, back := 0.0, drop := 0.0) -> Callable:
+	var state := {"left": null}
 	return func(_t: float) -> Dictionary:
 		var right: Vector3 = me.global_basis.x
 		right.y = 0
@@ -395,7 +396,11 @@ func shoulders(who: String, back := 0.0, drop := 0.0) -> Callable:
 		b.y = a.y
 		var f: Dictionary = folk.figures[who]
 		var left_of_her := Vector3(-cos(f.yaw), 0, sin(f.yaw))
-		var a_is_left: bool = (a - f.node.global_position).dot(left_of_her) > 0.0
+		# which hand goes to which shoulder changes only when it is clearly the other way, or her arms swap each frame
+		var across: float = (a - b).dot(left_of_her)
+		if state.left == null or absf(across) > 0.12:
+			state.left = across > 0.0
+		var a_is_left: bool = state.left
 		return {"L": a if a_is_left else b, "R": b if a_is_left else a, "pole": Vector3.DOWN}
 
 func face(who: String, key: String, v: float) -> void:
@@ -404,6 +409,11 @@ func face(who: String, key: String, v: float) -> void:
 # ---------------------------------------------------------------- moments
 func _begin() -> void:
 	busy = true
+
+# lying still: your head is on the pillow, and the view eases from wherever it is toward the foot of the bed, then
+# is yours to turn
+func bed_rest() -> void:
+	cam = {"pos": func(): return bed_eye(), "look": func(): return bed_look(), "k": 2.0, "rest": true}
 
 func _end() -> void:
 	cam = {}
@@ -420,7 +430,9 @@ func _end() -> void:
 		for k in ["kiss", "shut", "wink", "pout", "wide"]:
 			f.face_to[k] = 0.0
 	say_label.text = ""
-	if not in_bed:
+	if in_bed:
+		bed_rest()
+	else:
 		me.pos = me.collide(me.pos)
 	busy = false
 
@@ -626,8 +638,8 @@ func dance(who: String) -> void:
 	var home_pos: Vector2 = me.pos
 	var centre := Vector2(room.data.centre[0], room.data.centre[2])
 	var spot: Vector2 = centre + Vector2(0.15, -0.25)
-	dim_to = 0.85
-	await wait(0.5)
+	dim_to = 1.0
+	await wait(0.75)
 	# turn on open floor, by the middle of the room
 	var turn := 0.0
 	folk.scene_pose(who, "hold", spot + Vector2(-0.29, 0), atan2(-1.0, 0.0), 0.2)
@@ -775,7 +787,7 @@ func get_into_bed() -> void:
 	me.yaw = data.bed.yaw
 	await wait(0.3)
 	await _curtain(0.0)
-	cam = {"pos": func(): return bed_eye(), "look": func(): return bed_look(), "k": 2.0}
+	bed_rest()
 	bed_say = 5.0
 	bed_kiss = randf_range(120.0, 300.0)
 	busy = false
@@ -854,7 +866,7 @@ func bed_menu() -> void:
 				folk.figures[who].caress = c
 			var g: String = ["elenwe", "juniper"][randi() % 2]
 			await line(g, said(g, c))
-	cam = {"pos": func(): return bed_eye(), "look": func(): return bed_look(), "k": 2.0}
+	bed_rest()
 	lids_to = 0.0
 	glow_to = 0.0
 	roll_to = 0.0
@@ -890,7 +902,7 @@ func bed_kiss_from(who: String, hers: bool) -> void:
 	await wait(0.6)
 	face(who, "shut", 0.0)
 	await line(who, said(who, "bedKiss"))
-	cam = {"pos": func(): return bed_eye(), "look": func(): return bed_look(), "k": 2.0}
+	bed_rest()
 	await wait(1.1)
 
 func tuck_in() -> void:
@@ -948,6 +960,11 @@ func _process(dt: float) -> void:
 	lid_bottom.position = Vector2(0, size.y - lid_bottom.size.y)
 	tint.color.a = glow * 0.16
 	dusk.color.a = dim
+	# once the view has come to rest in bed, let go of it, so it stays wherever you then turn it
+	if in_bed and cam.get("rest", false) and cam.has("look"):
+		var to: Vector3 = cam.look.call() - me.position
+		if (-me.global_basis.z).angle_to(to) < 0.03:
+			cam.erase("look")
 	if busy:
 		return
 	if in_bed:

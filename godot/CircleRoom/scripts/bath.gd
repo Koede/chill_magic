@@ -81,6 +81,10 @@ func _ready() -> void:
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	if Slot.has(self, "--bathtest"):
 		add_child(load("res://scripts/bath_check.gd").new())
+	if Slot.has(self, "--walktest"):
+		add_child(load("res://scripts/walk_check.gd").new())
+	if Slot.has(self, "--spintest"):
+		add_child(load("res://scripts/spin_check.gd").new())
 
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw

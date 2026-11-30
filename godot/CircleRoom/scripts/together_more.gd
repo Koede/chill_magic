@@ -1,12 +1,13 @@
 extends "res://scripts/together.gd"
 ## More of the web room's company, on top of the menu and the bed: what they remember between visits, the greeting at
-## the door, tea-leaf fortunes, stargazing, the two gifts and spin the bottle. Ported from web/bedroom/playable.html and
+## the door and the run-up hugs, tea-leaf fortunes, stargazing, the two gifts and spin the bottle. Ported from web/bedroom/playable.html and
 ## its companions pack, with their lines (data/together.json). Everyone is an adult; fond and flirtatious, never more.
 
 # what can be picked up
 const HAIRPIN_AT := Vector3(-2.71, 0.8, 1.365)
 const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
 const TABLE := Vector3(1.36, 0.42, 2.1)
+const Stage := preload("res://scripts/bottle_stage.gd")
 const CRISIS := "\\b(kill(ing)? myself|suicid\\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\\b"
 const REAL := {"elenwe": "I am going to step out of the story for a moment, because this matters more than any game. You matter. Please reach someone you trust tonight, or call a crisis line or your local emergency number now. I am a character in a tower. They are real people, and they can help.",
 	"juniper": "Hey. I'm stopping the game for a second, because this is real, and you matter. Please talk to someone you trust right now, or call a crisis line or your local emergency number. I'm a character in a tower. They're real people, and they can actually help. Please."}
@@ -22,6 +23,8 @@ var violet := false
 var hairpin_meshes := []
 var cup: Node3D
 var bottle: Node3D
+var stage: Node             # moves the tea things out of the bottle game's way (scripts/bottle_stage.gd)
+var hugs: Dictionary        # data/hug_lines.json
 var stars: MultiMeshInstance3D
 var bottle_next := ""        # the self-check names where the next spin lands
 var at_table := {}           # who -> "own", "close" or "beside"
@@ -43,6 +46,10 @@ func setup(r) -> void:
 		for m in hairpin_meshes:
 			m.visible = false
 	_props()
+	hugs = JSON.parse_string(FileAccess.get_file_as_string("res://data/hug_lines.json"))
+	stage = Stage.new()
+	add_child(stage)
+	stage.setup(self, room, bottle)
 	var testing := Slot.testing(self)
 	if not testing and not Engine.has_meta("greeted"):
 		Engine.set_meta("greeted", true)
@@ -409,6 +416,110 @@ func keepsake(who: String) -> void:
 	save()
 	await line(who, s if s != "" else pick(data.when[who][day_part()], who + "when"))
 
+# a place for each of them to stand and hug you from: clear of walls and furniture, and in front of your eyes if the
+# room allows it, turning further round you until it does
+func hug_spots(whos: Array) -> Dictionary:
+	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
+	var spread: Array = [-0.62, 0.62] if whos.size() > 1 else [0.0]
+	for dist in [0.46, 0.54, 0.64]:
+		for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8, PI]:
+			var dir := ahead.rotated(turn)
+			var spots: Array = spread.map(func(a): return me.pos + dir.rotated(a) * dist)
+			if not spots.all(func(s): return me.clear_at(s) and me.clear_at(me.pos.lerp(s, 0.5))):
+				continue
+			if whos.size() == 1:
+				return {whos[0]: spots[0]}
+			# each takes the side she is already nearer
+			var far := func(n: String, s: Vector2) -> float: return Vector2(folk.position_of(n).x, folk.position_of(n).z).distance_to(s)
+			if far.call(whos[0], spots[0]) + far.call(whos[1], spots[1]) > far.call(whos[0], spots[1]) + far.call(whos[1], spots[0]) + 0.1:
+				spots.reverse()
+			return {whos[0]: spots[0], whos[1]: spots[1]}
+	var out := {}
+	for n in whos:
+		out[n] = spot_near(n, 0.55)
+	return out
+
+# they run to you and put their arms round you; returns where each stands
+func run_hug(whos: Array) -> Dictionary:
+	for n in whos:
+		folk.scene_take(n)
+		face(n, "wide", 1.0)
+	var spots := hug_spots(whos)
+	for n in whos:
+		folk.figures[n].pace = 2.2
+		folk.scene_walk(n, spots[n], me.pos)
+	cam = {"look": func():
+			var at := Vector3.ZERO
+			for n in whos:
+				at += eyes_of(n) / whos.size()
+			return at, "k": 2.2}
+	var left := 9.0
+	while whos.any(func(n): return not folk.figures[n].path.is_empty()) and left > 0.0:
+		await get_tree().process_frame
+		left -= get_process_delta_time() * quick
+	for n in whos:
+		var f: Dictionary = folk.figures[n]
+		f.pace = 1.0
+		f.path = []
+		face(n, "wide", 0.0)
+		folk.scene_pose(n, "hold", spots[n], yaw_to_you(spots[n]), 0.4)
+		f.hands = shoulders(n, 0.12 if n == "elenwe" else 0.1, 0.0 if n == "elenwe" else 0.12)
+		face(n, "shut", 1.0)
+		face(n, "blush", 0.7)
+		f.tilt_to = -0.16 if n == "elenwe" else 0.2
+	glow_to = 0.5
+	sound("heart")
+	return spots
+
+func end_hug(spots: Dictionary) -> void:
+	glow_to = 0.0
+	for n in spots:
+		var f: Dictionary = folk.figures[n]
+		face(n, "shut", 0.0)
+		f.tilt_to = 0.0
+		f.hands = null
+		var s: Vector2 = me.collide(me.pos + (spots[n] - me.pos).normalized() * 0.8)
+		folk.scene_pose(n, "stand", s, yaw_to_you(s), 0.6)
+	await wait(0.65)
+
+# said together, one line each
+func exchange(lines_: Array) -> void:
+	for l in lines_:
+		await line(l[0], l[1])
+
+# G, or one of them arriving where you are: a run, a hug and a few fond words
+func hug_greet(whos: Array, cause := "key") -> void:
+	if busy or in_bed:
+		return
+	if me.up:
+		var n: String = whos[randi() % whos.size()]
+		_begin()
+		await line(n, pick(hugs.ladder[n], "ladder" + n))
+		_end()
+		return
+	var was := {}
+	for n in whos:
+		was[n] = folk.figures[n].mode
+	_begin()
+	var spots := await run_hug(whos)
+	if whos.size() > 1:
+		await exchange(pick(hugs.missed, "missed"))
+	else:
+		await line(whos[0], pick(hugs.alone[whos[0]], "alone" + whos[0]))
+	for n in whos:
+		await fond(n, 1)
+	await wait(0.6)
+	await end_hug(spots)
+	for n in whos:
+		if follow.get(n, false):
+			continue
+		# one you had asked over stays by you a while; the others go back to what they were doing
+		if cause == "arrive" or was[n] in ["coming", "with_you", "looking"]:
+			folk.scene_stay(n, 20.0)
+		else:
+			folk.scene_release(n)
+	_end()
+
 func greet() -> void:
 	if busy or in_bed:
 		return
@@ -422,46 +533,22 @@ func greet() -> void:
 	memory.last = now
 	save()
 	await wait(0.45)
-	for n in NAMES:
-		folk.scene_take(n)
-		face(n, "wide", 1.0)
 	say_label.text = "Juniper:  %s" % fill("juniper", pick(data.say.juniper["back" if back else "first"], "jg"))
-	# each runs to a side of you
-	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
-	var side := Vector2(-ahead.y, ahead.x)
-	var spots := {"elenwe": me.collide(me.pos + ahead * 0.5 - side * 0.27), "juniper": me.collide(me.pos + ahead * 0.5 + side * 0.27)}
-	for n in NAMES:
-		folk.figures[n].pace = 2.2
-		folk.scene_walk(n, spots[n], me.pos)
-	cam = {"look": func(): return eyes_of("juniper").lerp(eyes_of("elenwe"), 0.5), "k": 2.2}
-	var left := 9.0
-	while (not folk.figures.elenwe.path.is_empty() or not folk.figures.juniper.path.is_empty()) and left > 0.0:
-		await get_tree().process_frame
-		left -= get_process_delta_time() * quick
-	for n in NAMES:
-		var f: Dictionary = folk.figures[n]
-		f.pace = 1.0
-		face(n, "wide", 0.0)
-		folk.scene_pose(n, "hold", spots[n], yaw_to_you(spots[n]), 0.3)
-		f.hands = shoulders(n, 0.12 if n == "elenwe" else 0.1, 0.0 if n == "elenwe" else 0.12)
-		face(n, "shut", 1.0)
-		face(n, "blush", 0.7)
-		f.tilt_to = -0.16 if n == "elenwe" else 0.2
-	glow_to = 0.5
-	sound("heart")
+	var spots := await run_hug(NAMES.keys())
 	await line("elenwe", pick(data.say.elenwe["back" if back else "first"], "eg"))
+	if back:
+		await exchange(pick(hugs.missed, "missed"))
 	await fond("elenwe", 2)
 	await fond("juniper", 2)
 	await wait(0.9)
-	glow_to = 0.0
-	for n in NAMES:
-		var f: Dictionary = folk.figures[n]
-		face(n, "shut", 0.0)
-		f.tilt_to = 0.0
-		f.hands = null
-		var s: Vector2 = me.collide(me.pos + (spots[n] - me.pos).normalized() * 0.8)
-		folk.scene_pose(n, "stand", s, yaw_to_you(s), 0.6)
-	await wait(0.65)
+	await end_hug(spots)
+	# the two of them together, by the hour, or by how long you were away
+	if gap in ["days", "long"]:
+		await exchange(pick(hugs.back, "duoback"))
+	elif back and randf() < 0.5:
+		await exchange(pick(hugs.pairs, "duopair"))
+	else:
+		await exchange(hugs.daypart[day_part()][0])
 	if back and gap != "":
 		var one: String = ["elenwe", "juniper"][randi() % 2]
 		await line(one, str(pick(data.gaps[one][gap], one + "gap")).replace("{n}", str(days)))
@@ -1248,7 +1335,12 @@ func spin_bottle() -> void:
 	me.pos = Vector2(my_seat().x, my_seat().z)
 	scoot("elenwe", "own")
 	await scoot("juniper", "own")
-	bottle.visible = true
+	while room.parts.tea.t < 1.0:
+		await get_tree().process_frame
+	cam_table(func(): return TABLE, 1.5)
+	say_label.text = "Juniper:  Tea goes on the spare cushion. Nobody sit on the tea."
+	await stage.make_room()
+	say_label.text = ""
 	cam_her("elenwe", 2.5)
 	if first:
 		await line("elenwe", "The rules, as I learned them some while ago: whoever it points at takes a dare. Sweet ones and silly ones. Nothing one would not do in front of a kettle.")
@@ -1339,7 +1431,8 @@ func spin_bottle() -> void:
 			break
 		if c == "last":
 			final = true
-	bottle.visible = false
+	cam_table(func(): return TABLE, 1.5)
+	await stage.put_back()
 	for g in ["juniper", "elenwe"]:
 		cam_her(g, 2.5)
 		await line(g, bl(g, "close"))

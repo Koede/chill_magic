@@ -100,10 +100,15 @@ func _turn(f: Dictionary, name: String, q: Quaternion) -> void:
 # the current fidget's extra lean for each torso bone, and a turn of the head
 func _fidget(f: Dictionary, dt: float) -> Dictionary:
 	var out := {"x": [0.0, 0.0, 0.0, 0.0], "z": [0.0, 0.0, 0.0, 0.0], "yaw": 0.0, "pitch": 0.0}
-	if f.talk > 0.0 or f.get("gait", 0.0) > 0.02:
+	# speaking or walking lets a fidget go, gently: dropping it in one frame snapped her head straight
+	var held: bool = f.talk <= 0.0 and f.get("gait", 0.0) <= 0.02
+	f.fid_w = move_toward(f.get("fid_w", 1.0), 1.0 if held else 0.0, dt * 2.5)
+	if f.fid_w <= 0.0:
 		f.fidget = ""
 		return out
 	if f.fidget == "":
+		if not held:
+			return out
 		f.next -= dt
 		if f.next > 0.0:
 			return out
@@ -137,6 +142,12 @@ func _fidget(f: Dictionary, dt: float) -> Dictionary:
 	if u >= 1.0:
 		f.fidget = ""
 		f.next = 8.0 + randf() * 10.0
+	var w: float = smoothstep(0.0, 1.0, f.fid_w)
+	for i in 4:
+		out.x[i] *= w
+		out.z[i] *= w
+	out.yaw *= w
+	out.pitch *= w
 	return out
 
 func talk(who: String) -> void:

@@ -26,6 +26,8 @@ var you_bones := []
 var streams := []
 var cup_steam: GPUParticles3D
 var basin_steam := []
+var ease_in := 1.0                  # 0 as a recording starts, 1 once it has her: no jumping into its first pose
+var ease_from := {}                 # who -> {"q": [...], "xf": Transform3D}
 
 static func available(bath) -> bool:
 	return bath.second_name == "wynn" and FileAccess.file_exists("res://data/bath_take.json") and ResourceLoader.exists("res://model/LBTake.glb")
@@ -193,6 +195,14 @@ func _play(n: String) -> void:
 	b.yaw = e[3]
 	b.pitch = e[4]
 	last_eye = e
+	ease_in = 0.0
+	ease_from = {}
+	for who in b.folk:
+		var skel := Folk._find_skel(b.folk[who])
+		var q := []
+		for i in skel.get_bone_count():
+			q.append(skel.get_bone_pose_rotation(i))
+		ease_from[who] = {"q": q, "xf": b.folk[who].global_transform}
 	for name_ in take.pack:
 		var still: Dictionary = take.pack[name_].still
 		var skel := _skeleton(name_)
@@ -278,6 +288,7 @@ func _towel_shape(i: int, e: Dictionary) -> void:
 
 func _pose(dt: float) -> void:
 	var frames: Array = take.frames
+	ease_in = minf(1.0, ease_in + dt / 0.6)
 	var at := clampf(t * float(data.fps), 0.0, frames.size() - 1.0)
 	var i := int(at)
 	var j := mini(i + 1, frames.size() - 1)
@@ -292,10 +303,24 @@ func _pose(dt: float) -> void:
 		var g0: Dictionary = f0.figs[name_]
 		node.visible = g0.show
 		node.global_transform = _xf(g0.x, f1.figs[name_].x, k)
+		var eased := smoothstep(0.0, 1.0, ease_in)
+		if ease_in < 1.0 and ease_from.has(who):
+			node.global_transform = (ease_from[who].xf as Transform3D).interpolate_with(node.global_transform, eased)
 		var skel := _skeleton(name_)
+		# the bones the recording holds still go back first, every frame: the drape and her breathing are laid on top
+		var still: Dictionary = take.pack[name_].still
+		for s in still:
+			_set_bone(skel, name_, int(s), _quat(still[s]))
 		var moving: Array = take.pack[name_].moving
 		for m in moving.size():
 			_set_bone(skel, name_, int(moving[m]), _quat(g0.q[m]).slerp(_quat(f1.figs[name_].q[m]), k))
+		if ease_in < 1.0 and ease_from.has(who):
+			var from: Array = ease_from[who].q
+			for i in from.size():
+				skel.set_bone_pose_rotation(i, (from[i] as Quaternion).slerp(skel.get_bone_pose_rotation(i), eased))
+		var actor: Dictionary = b.actors.folk_ids[who]
+		if not actor.ghost:
+			b.actors.step_legs(actor, dt)
 		if who == "second":
 			b.actors.drape(who)
 		if playing:
@@ -434,6 +459,7 @@ func _done() -> void:
 		var size: float = b.actors.folk_ids[who].size
 		node.global_transform = Transform3D(Basis(Vector3.UP, yaw_now) * Basis.from_scale(Vector3.ONE * size), node.global_position)
 		node.visible = true
+		b.actors.take_over(who)
 		b.actors.driven[who] = true
 		b.actors.go(who, "idle")
 	if pipe_next and b.pipe_ritual != null:
