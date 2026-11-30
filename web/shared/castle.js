@@ -26,6 +26,8 @@
     '#wh-tools button:hover,#wh-tools button:focus-visible{opacity:1;background:rgba(40,28,18,.85)}#wh-tools button:focus-visible{outline:2px solid #f2c874;outline-offset:2px}',
     '#wh-tools button[hidden]{display:none}#wh-tools .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f2c874;margin-left:7px;vertical-align:middle}',
     '@media (pointer:coarse){#wh-tools button{min-height:40px;opacity:.75;font-size:15px}#wh-tools{top:42%}}',
+    // the pills stand aside while something is being read (#page in most rooms, #panel in the towers)
+    'body:has(#page:not([hidden])) #wh-tools,body:has(#panel.on) #wh-tools{visibility:hidden}',
     '.wh-card{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,6,10,.72);backdrop-filter:blur(3px)}',
     '.wh-card[hidden]{display:none}',
     '.wh-card>div{width:min(560px,100%);max-height:min(84vh,720px);overflow:auto;background:#1b1510;color:#f3e7cf;border:1px solid rgba(240,214,160,.3);border-radius:14px;padding:20px 22px;font:calc(17px*var(--text-scale,1))/1.5 "EB Garamond",Georgia,serif;box-shadow:0 12px 48px rgba(0,0,0,.6)}',

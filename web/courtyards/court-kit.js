@@ -432,7 +432,13 @@ K.create = function (cfg) {
     amb.setRoom(Object.assign({}, roomPreset, { walls: dry ? 'underground' : (W.audioWalls || roomPreset.walls) }));
   }
   W.setAudioWalls = function (w) { if (W.audioWalls !== w) { W.audioWalls = w; applyAudioWeather(); } };
-  W.playOnce = function (name, o) { if (amb && amb.started && W.state.sound) amb.play(name, o); };
+  // 'chime' has no recording: it is the sound kit's moonbell chime, made in code, played through the same output
+  W.playOnce = function (name, o) {
+    if (!(amb && amb.started && W.state.sound)) return;
+    if (name !== 'chime') { amb.play(name, o); return; }
+    import('../shared/sfx-synth.js').then(m => m.VOICES.chime({ ctx: amb.ctx, dry: amb.master }, amb.ctx.currentTime + .02, o || {}))
+      .catch(e => console.warn('[court] chime unavailable', e));
+  };
 
   // ------- lightning when sound is not running (otherwise Ambience schedules it)
   let flashT = 0, nextFlash = 14;
