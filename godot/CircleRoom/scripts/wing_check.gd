@@ -507,8 +507,11 @@ func union() -> Array:
 		out.append(b.get_string_from_ascii())
 	return out
 
+var start_cell := Vector2i()
+
 func floor_cells() -> void:
 	seen = []
+	start_cell = at_cell(me.pos)
 	var was: Array = room.data.grid.levels.map(func(l): return l.cells)
 	var all := union()
 	for lv in all.size():
@@ -635,9 +638,12 @@ func walked() -> void:
 	cap.height = 0.9
 	var moving_ := movers()
 	var shut := []           # per level: cell indices to take off the floor (--bake)
+	var raw: Array = room.get_meta("raw_cells") if room.has_meta("raw_cells") else room.data.grid.levels.map(func(l): return l.cells)
 	for lv in seen.size():
 		var bad_cells := {}
 		for c in seen[lv]:
+			# a cell only a use opens (a door swung back) may hold that use's moving part when shut; others may not
+			var base: bool = raw[lv][c.y * int(room.data.grid.nx) + c.x] == "1"
 			var p := place(c)
 			var y := ground(p, lv)
 			var eye := Vector3(p.x, y + room.data.eye, p.y)
@@ -647,18 +653,18 @@ func walked() -> void:
 					if not told.has(h):
 						told[h] = true
 						note(eye_hits, h, eye, middle(h, eye))
-						if not moving_.has(h):
+						if base or not moving_.has(h):
 							bad_cells[c] = true
 			for h in touching(cap, Vector3(p.x, y + 0.85, p.y), 1):
 				note(body_hits, h, eye + Vector3(0.0, 0.3, 0.0), middle(h, Vector3(p.x, y + 0.85, p.y)))
-				if not moving_.has(h):
+				if base or not moving_.has(h):
 					bad_cells[c] = true
 			var down := ray(eye, eye - Vector3(0, room.data.eye + 0.6, 0), 1)
 			if down.is_empty():
 				note(floor_hits, "nothing underfoot", eye, eye - Vector3(0.3, 1.6, 0.3))
 			elif down.position.y > y + 0.2:
 				note(floor_hits, "standing in " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
-				if not moving_.has(down.node):
+				if base or not moving_.has(down.node):
 					bad_cells[c] = true
 			elif down.position.y < y - 0.12:
 				note(floor_hits, "floating over " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
@@ -683,9 +689,8 @@ func bake(shut: Array) -> void:
 		# what can still be reached from where you come in (the door, or the top of each stair)
 		g.levels[lv].cells = b.get_string_from_ascii()
 		var from := []
-		var spawn := at_cell(Vector2(room.data.spawn.x, room.data.spawn.z))
-		if lv == 0 and me.cell(room.data.spawn.x, room.data.spawn.z, 0):
-			from.append(spawn)
+		if lv == 0:
+			from.append(start_cell)
 		for t in room.data.ix:
 			for s in t.steps:
 				if int(s.get("level", 0)) == lv and s.has("cam"):
@@ -694,8 +699,6 @@ func bake(shut: Array) -> void:
 						from.append(at_cell(Vector2(e[1], e[3])))
 				if s.has("view") and s.mode == "sit" and lv == int(s.get("level", 0)):
 					pass
-		if lv == 0 and from.is_empty():
-			from.append(spawn)
 		var still := flood_cells(lv, from)
 		var cells := []
 		for c in seen[lv]:
