@@ -10,6 +10,14 @@ const WORDS := {
 	"desk": ["fold the desk down", "fold the desk up"],
 	"tea": ["call up the tea table", "send the tea table down"],
 	"lamps": ["let the lanterns down", "haul the lanterns up"],
+	"sky": ["wind the roof open and let the sky in", "wind the roof shut"],
+	"shut": ["draw the curtains", "open the curtains"],
+}
+# Things the exporter's prompt list leaves out (it keeps only desk, tea and lanterns), with the web room's own spots worked out by hand:
+# the roof wheel is W3((RAD - .4) cos 112.5, 1.3, (RAD - .4) sin 112.5); the curtains are recW('win', .55, 1.3, 2.15), the window at 135 degrees.
+const EXTRA_PROMPTS := {
+	"sky": {"pos": Vector3(3.069, 1.3, 1.908), "range": 1.5},
+	"shut": {"pos": Vector3(3.269, 1.3, 2.331), "range": 1.7},
 }
 
 var data: Dictionary
@@ -178,6 +186,10 @@ func _parts() -> void:
 	for q in data.prompts:
 		parts[q.part].pos = v3(q.pos)
 		parts[q.part].range = q.range
+	for k in EXTRA_PROMPTS:
+		if parts.has(k) and parts[k].pos == null:
+			parts[k].pos = EXTRA_PROMPTS[k].pos
+			parts[k].range = EXTRA_PROMPTS[k].range
 	for k in parts:
 		_pose(parts[k])
 
