@@ -16,11 +16,11 @@ var body: BathBody
 func setup(room: Node3D) -> void:
 	body = BathBody.new()
 	add_child(body)
+	body.plain = true             # no bath linen: here you are dressed
 	body.setup(room)
 	body.set_process(false)       # nothing of the bath's drives it here
 	if not body.ready_ok:
 		return
-	body.wrap.free()             # the bath's linen: here you are dressed
 	for m: MeshInstance3D in body.root.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh is ArrayMesh:
 			_dress(m)
