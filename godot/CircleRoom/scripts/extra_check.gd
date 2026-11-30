@@ -181,6 +181,8 @@ func trip() -> void:
 		live += 1
 	ok("trip %d: %s is here with its people" % [n, "the bath" if in_bath else "the circle room"], live >= 2, live)
 	ok("trip %d: the camera is up" % n, vp.get_camera_3d() != null)
+	if n > 0 and not Slot.grid(self):
+		ok("trip %d: the loading screen covered the change and went away" % n, Loading.shown_for == ("bath" if in_bath else "main") and not Loading.visible, [Loading.shown_for, Loading.visible])
 	if n >= 6:
 		vp.remove_meta("trips")
 		finish()
@@ -192,6 +194,6 @@ func trip() -> void:
 		s.use._hatch()
 	else:
 		s.open_shell()
-	await wait(8.0)
+	await wait(150.0)       # loading takes real time, and a test's clock runs faster than that
 	ok("trip %d: the door takes you through" % n, false, "still in the same place")
 	finish()
