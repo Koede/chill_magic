@@ -76,7 +76,7 @@ func height(p: Vector2) -> float:
 func _step_clear() -> void:
 	if cell(pos.x, pos.y, level):
 		return
-	for ring in range(1, 30):
+	for ring in range(1, 80):     # up to 6 m: a ladder rolled away can leave a whole stretch of balcony
 		for k in 24:
 			var p := pos + Vector2.from_angle(k * TAU / 24.0) * ring * 0.08
 			if cell(p.x, p.y, level):
