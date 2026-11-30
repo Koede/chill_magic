@@ -1694,7 +1694,7 @@ Wrenhaven's magic is quiet and atmospheric. The layout is stable and learnable: 
 
 ## 13. Art direction
 
-> **Godot port (30 November 2026):** the look is now stylised and medium-high poly, not photoreal; see section 20, rows 45 and 52. The mood, principles and palettes below still apply.
+> **Godot port (30 November 2026):** the look is now stylised and medium-high poly, not photoreal; see section 20, rows 45 and 52, and 'Art identity' at the end of this section. The mood, principles and palettes below still apply.
 
 The target is **photoreal**, filtered through dark academia, Ghibli-like warmth and cottagecore. The world should look like a real place photographed on the best rainy day of your life.
 
@@ -1731,6 +1731,92 @@ The target is **photoreal**, filtered through dark academia, Ghibli-like warmth 
 ### Touchstones (described in words)
 
 The candlelit libraries of old universities; misty Pacific Northwest coastal mornings; the warm, cluttered kitchens of animated films by Studio Ghibli; cottagecore photography of quilts and teacups in window light; rainy-day lo-fi aesthetics.
+
+### Art identity: one look for every room (Godot port)
+
+This guide applies rows 45, 51, 52 and 54 of section 20. The numbers are row 54's; change them there first. Where the photoreal text below disagrees, this guide wins for the Godot port. The palette, material and interface choices were written by the design route (Claude) and stand until the creator changes them.
+
+**In one line:** a hand-made storybook room in warm light. Stylised painted colour, soft rounded shapes, smooth silhouettes, nothing photographic, nothing blocky.
+
+#### Model budget (row 54)
+
+Size class is the object's longest side.
+
+| Class | Longest side | Triangles | Vertices (about) | Picture |
+| --- | --- | --- | --- | --- |
+| Tiny | under 15 cm | 100 to 600 | 250 | 256 px |
+| Small | 15 to 50 cm | 300 to 2,500 | 800 | 512 px |
+| Medium | 0.5 to 1.5 m | 500 to 6,000 | 2,000 | 512 to 1024 px |
+| Large | over 1.5 m | up to 12,000 | 4,000 | 1024 px |
+| Person | whole figure | 30,000 to 60,000 | at most 90,000 | 1024 px per part |
+
+- Vertices at most 1.5 times triangles on props. About 512 picture pixels per metre (1024 for faces and hand-held things). No picture over 1024 px.
+- Rounded things have 24 to 32 sides. Spend triangles on the silhouette first, never on flat faces.
+
+#### Shape language
+
+1. **Soft, hand-made, solid.** Every edge a hand could touch is bevelled: 1 to 3 cm on furniture, 3 to 5 mm on small things. Knife edges only on blades and paper.
+2. **Curves before boxes.** Arches, turned legs, bulging cushions, a lean or a sag where weight sits. A piece of furniture is more than its bounding box: it has a base or feet, a top lip and one inset or moulding.
+3. **Thickness.** Cloth, leaves and paper that you can see edge-on have body and folds. No single flat sheet standing in for a garment, towel or curtain. Rods and cords in view are at least 8 mm thick.
+4. **Everything is held by something.** Feet on the floor, backs on the wall, lamps on a chain that reaches a hook, shelves on brackets, sides of a niche touching the piece in it.
+5. **Reads in one glance.** From 2 m a player can name it. If it needs a label, it needs a better shape.
+6. **Scale** (player eye 1.62 m, Elenwë 1.83 m): seat 0.42 to 0.48 m, floor cushion 0.12 to 0.18 m, table 0.72 to 0.78 m, low tea table 0.35 to 0.42 m, counter 0.85 to 0.90 m, door about 0.85 by 2.0 m, step rise 0.13 to 0.18 m, hand rail 0.90 to 1.0 m. Walkways at least 0.7 m.
+7. **Repeats vary.** A row of books, jars or plants varies in height, lean, gap and shape; at least three shapes for any set seen together.
+
+#### Picture (texture) identity
+
+- Base colour pictures only, painted-stylised: flat colour, a soft gradient, a few drawn details (grain, weave, stitch, chip). No photographic sets, no normal or roughness map sets, no reflection probes.
+- Roughness 0.70 to 0.95; polished wood and glaze 0.45 to 0.60; brass and copper 0.35 to 0.50 with metallic 0.6 to 1.0.
+- One grain and weave scale per material; grain follows the length of the part; no stretching, banding or mirrored seams.
+- Third-party scanned models are repainted into these families (or replaced) before they go in a room.
+
+#### Palette (picture colours, before light)
+
+| Family | Hex | Used for |
+| --- | --- | --- |
+| Cream plaster | `#EFDFC0` | walls, niches, ceilings |
+| Dark walnut | `#4A3222` | floor boards, deepest timber |
+| Cedar red-brown | `#7A4B2E` | gallery, beams, doors, rails |
+| Honey oak | `#A98857` | furniture, shelves, ladder |
+| Warm stone | `#8C8272` | arches, sills, hearth |
+| Slate | `#3B4046` | stone floors, roofs |
+| Iron | `#17181A` | stove, hinges, brackets (small areas only) |
+| Brass | `#C9A455` | handles, lamps, taps |
+| Copper | `#B8683A` | kettles, pans |
+| Linen cream | `#E9E1CF` | sheets, towels, paper, china `#F2EFE8` |
+| Moss green | `#4F6238` | cushions, velvet, plants |
+| Oxblood | `#5A2F2A` | curtains, leather `#4A1F1A` |
+| Dusty rose | `#B86A6E` | accent textiles |
+| Mustard | `#B98A3C` | wool, accent textiles |
+| Wren teal | `#2F6470` | magic doors and one accent per room |
+| Candle amber | `#FFB65C` | flames and lamp light |
+| Night indigo | `#141A3A` | sky, window glass at night |
+| Book cloths | `#8C3B3B #3F5F8A #C79A3E #4F7A4F #7A4A7A #B5653A #2F4A5A #D8C39A #5A2F2A #3D5A48` | every book in every room |
+
+- A room uses plaster, two timbers, one stone, two textiles and one accent. Pastels are not a family: books, jars and furniture use the saturated, muted values above.
+- Large surfaces stay within the neutral families; saturation belongs to small things.
+
+#### Material families
+
+Plaster (matte, hand-trowelled mottling), timber (painted grain, soft highlight), stone (blocks with drawn joints, slight colour change per block), metal (dark iron or warm brass, never grey plastic), textile (matte, drawn weave or patchwork, soft folds), ceramic and glass (smooth, one highlight), foliage (leaf cards or solid leaves with two greens, never faceted blobs), paper and wax (cream, matte).
+
+#### Light
+
+- Warm inside, cool outside. Every nook has one visible source (candle, lamp, fire, window) and its light comes from that source.
+- Nothing burns to flat white; the floor and gallery never drop to black. The eye should find the room's focus first (fire, bed, table, window).
+- Flames have shape and movement; a lamp's glass glows, its body does not.
+
+#### Interface
+
+- Nearly invisible and diegetic (section 11). No floating text or labels in the world: a sign is a painted or carved object with its words on it.
+- Type: **IM Fell English** for titles, **EB Garamond** for everything else (both in `godot/CircleRoom/art/fonts`). Laid out at 1280 by 800 and checked at 1920 by 1080 and 2560 by 1440. Sizes at that layout: title 26, reading and subtitles 20 to 22, prompts 19, nothing under 16.
+- Colours: card `#120C08` at 86 percent, corner radius 12; text `#F2E8CF`; gold accent `#FFDB99`; muted text `#BCA987`.
+- Speakers: Elenwë `#CCEDB8`, Juniper `#FFC2C9`, Wynn `#BDDBFF`, Maren `#E6CCFF`, you `#E0E3EB`, narration `#FFEDCC`.
+- One card style for prompts, subtitles, menus, journal and settings.
+
+#### Check before a model goes in
+
+Should it be here? Does it read from 2 m? Within budget for its size? 24 to 32 sides on rounded parts, no facets? Palette family and picture rules? Touching what holds it, clear of walkways, sight lines and other things? Seen from below, behind and the gallery? If you can use it, does using it do what its shape promises (design and function issues linked)?
 
 ## 14. Audio and music direction
 
@@ -2418,7 +2504,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 49 | Wynn is a dynamic ghost: soft glow, a drifting float with follow-through, mist below the knees and wisps that react to her. Her voice notes chime in time with her glow. Her clothing stays solid and opaque (rows 38, 41, 42). In progress | Creator's request | Creator |
 | 50 | A companion's touch never passes into your body or the bedding: fingers move, curl to the shape they rest on and give softly. Affectionate and over cloth, never sexual (row 42). In progress | Creator's request | Creator |
 | 51 | The finish to aim for is that of an $80 game: detail in every nook and cranny, and nothing clipping | Creator's quality bar | Creator |
-| 52 | One art identity across every room: a shared texture identity and model identity (palette, material families, shape language, poly budget). The style guide is being written by the design route | So that everything reads as one game | Creator |
+| 52 | One art identity across every room: a shared texture identity and model identity (palette, material families, shape language, poly budget). The style guide is in section 13, 'Art identity' | So that everything reads as one game | Creator |
 | 53 | Design counts as much as function. Work runs in paired routes (function and design on the same object), beside performance and stability, sound and atmosphere, and characters and writing | Creator's direction | Creator |
 | 54 | One model and picture budget for every room (Godot port), by an object's longest side. Tiny (under 15 cm): 100-600 triangles, about 250 vertices, 256 px picture. Small (15-50 cm): 300-2,500 triangles, about 800 vertices, 512 px. Medium (0.5-1.5 m): 500-6,000 triangles, about 2,000 vertices, 512-1024 px. Large (over 1.5 m): up to 12,000 triangles, about 4,000 vertices, 1024 px. A person: 30,000-60,000 triangles for the whole figure, at most 90,000 vertices, 1024 px per part. Vertices at most 1.5 times triangles on props; rounded things 24-32 sides; about 512 picture pixels per metre (1024 for faces and hand-held things); no picture over 1024 px; the interface is laid out at 1280x800 and must read at 1920x1080 and 2560x1440 | The creator asked for one standard; the numbers come from measuring the models on 30 Nov 2026 and may be tuned | Creator (numbers: Claude) |
 
