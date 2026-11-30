@@ -21,6 +21,8 @@ const RSEATS := [
 ]
 var sinks_on := [false, false]
 var duck_in := false
+var locked := false                 # the wash scene holds the camera: no walking, no pointing
+var prompt: Callable = Callable()   # returns null or [label, fn]: the wash's one prompt that rides in front of you
 var on_tub: Callable = Callable()   # set by the wash scene: called when you step down into the bath
 
 func setup(b: Node3D) -> void:
@@ -57,9 +59,9 @@ func _add(box: Array, text: String, fn: Callable, rng: float, enabled: Callable)
 func add_person(who: String, name_: String, fn: Callable) -> void:
 	items.append({"who": who, "label": "talk to " + name_, "fn": fn, "range": 2.6, "enabled": func(): return seat == null, "box": AABB()})
 
-func _note(t: String) -> void:
+func _note(t: String, secs := 5.0) -> void:
 	note.text = t
-	note_t = 5.0
+	note_t = secs
 
 func _duck() -> void:
 	duck_in = true
@@ -88,7 +90,7 @@ func _target_box(it: Dictionary) -> AABB:
 	return it.box
 
 func _process(dt: float) -> void:
-	if seat != null:
+	if seat != null and not locked:
 		for k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
 			if Input.is_physical_key_pressed(k):
 				stand()
@@ -98,6 +100,11 @@ func _process(dt: float) -> void:
 	var dir := -cam.global_transform.basis.z
 	current = -1
 	var best := 1e9
+	var pr = prompt.call() if prompt.is_valid() else null
+	if locked:
+		label.text = ("[E] " + pr[0]) if pr != null else ""
+		_tick_note(dt)
+		return
 	for i in items.size():
 		var it: Dictionary = items[i]
 		if it.has("who") and not owner_bath.folk.has(it.who):
@@ -115,10 +122,17 @@ func _process(dt: float) -> void:
 		label.text = "[E] " + items[current].label
 	else:
 		label.text = ""
+	_tick_note(dt)
+
+func _tick_note(dt: float) -> void:
 	note_t = maxf(0.0, note_t - dt)
 	if note_t == 0.0:
 		note.text = ""
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E and current >= 0:
-		items[current].fn.call()
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E:
+		var pr = prompt.call() if prompt.is_valid() else null
+		if pr != null:
+			pr[1].call()
+		elif not locked and current >= 0:
+			items[current].fn.call()

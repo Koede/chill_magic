@@ -1,0 +1,295 @@
+{
+ "elenwe": {
+  "basin": [
+   "Hands and face first, dear. The tub is for soaking, not for whatever you carried up the stairs.",
+   "Cup your hands. The left tap is warm; the right tap is a liar.",
+   "[soft laugh] You splash like a duckling. Pat, do not scrub."
+  ],
+  "sit": [
+   "Mind the steps, dear. One, two, three, and sit. The ledge is warm; I checked.",
+   "Down you go, slowly. The marble is honest but slippery.",
+   "[soft laugh] Into the warm. I shall take the rim, as ever."
+  ],
+  "warmWashed": [
+   "You washed your hands first. [soft laugh] Somebody read the rules."
+  ],
+  "warm": [
+   "Lean back, dear. I am waking the lion. He grumbles first, then he pours.",
+   "Warm water down your shoulders. Tell me if it is too hot, and I shall pretend not to hear.",
+   "Eyes on the window. Rain out there, warm in here. That is the whole arrangement."
+  ],
+  "hair": [
+   "Rosemary soap. Hold still, or you will be wearing it as a hat.",
+   "[soft laugh] Too late. It is a hat now. A tall one, very distinguished.",
+   "There is a quill behind your ear. There is always a quill. I shall put it with the others."
+  ],
+  "arms": [
+   "Arm on the rim, dear. Ink, candle wax, and is that jam? Do not explain.",
+   "Wrist to elbow and back. I learned on chandelier chains. You complain far less.",
+   "Scholar's wrists. All quill and no gardening. I approve, mostly."
+  ],
+  "armsSolo": [
+   "One arm at a time. I have only the two hands, and one of them is holding me up."
+  ],
+  "back": [
+   "Lean forward. Shoulders down. You carry half the castle up there, and none of it is yours tonight.",
+   "Long strokes, the way you would brush a horse. A very well-read horse.",
+   "[soft laugh] You sighed. That is the noise I was waiting for."
+  ],
+  "backSolo": [
+   "[soft laugh] A palmful of foam and one little puff. I learned that before this castle had a roof."
+  ],
+  "hairClose": [
+   "Small circles. Someone did this for me, long ago. Now it is your turn. Hush.",
+   "[hums] Close your eyes. Nobody has ever hurried in this tub, and you shall not be the first.",
+   "There. You have gone all soft and sleepy. That is the whole point, dear."
+  ],
+  "playHair": [
+   "[laughs] You blew bubbles at me. I am wearing them now. I hope you are proud.",
+   "[soft laugh] Oh, very mature. Do it again; that one had a rainbow in it."
+  ],
+  "armsFingers": [
+   "One finger, two, three... all ten present. You may keep them.",
+   "Your palm says long life and far too much tea. I read hands, you know. Badly."
+  ],
+  "playArms": [
+   "Oh. [soft laugh] Hello to you too. Now let go; that hand still has jam on it.",
+   "[soft laugh] You squeezed back. I shall pretend that was gratitude and not slippery fingers."
+  ],
+  "backWrite": [
+   "Hold still. I am writing something on your back with one finger. Guess what it is.",
+   "Hold still, I am drawing on you. No peeking over your shoulder. Guess."
+  ],
+  "playBack": [
+   "[soft laugh] Wrong. It was a heart. It is always a heart. You never guess right.",
+   "[laughs] A teapot? It was a heart, you philistine. Hold still, I shall draw another."
+  ],
+  "backNoGuess": [
+   "You did not even guess. [soft laugh] It was a heart, dear. It is always a heart."
+  ],
+  "backPat": [
+   "Pat, pat. Done. You may sit up and be a person again.",
+   "There. Two pats means finished. Three means I am fond of you. [soft laugh] Pat."
+  ],
+  "playFeet": [
+   "[laughs] Ten little hermits, all waving at me. Hello, hermits. Back in your shells.",
+   "[laughs] Stop wiggling! I cannot brush a moving target, dear."
+  ],
+  "feetBack": [
+   "[soft laugh] And one back for you. Fair is fair.",
+   "[laughs] There. Now we are both damp and nobody is sorry."
+  ],
+  "playRinse": [
+   "[gasps] You little... [laughs] That is war, dear. Very small, very warm war.",
+   "[gasps] Right in the ear! [laughs] Oh, you asked for this."
+  ],
+  "feet": [
+   "Heels on the brass rail. Yes, it tickles. That is the brush, not me.",
+   "Toes out of the bubbles. They look like ten little hermits.",
+   "Hold still, you wriggling eel. It tickles because it is working."
+  ],
+  "feetKick": [
+   "[laughs] You splashed Bartholomew. He will sulk about it all week.",
+   "[laughs] You kicked. I shall take that as a review."
+  ],
+  "rinse": [
+   "Eyes shut. On three. I never reach three, so brace at two.",
+   "There goes the foam. And the jam. And whatever that was.",
+   "Clean as a polished bell, dear."
+  ],
+  "towel": [
+   "Up the steps, the second one is slippery. Arms in. There: a very clean parcel.",
+   "Warm off the rail. I checked it with my elbow, the proper way.",
+   "Do not drip on the good marble, dear. It sulks worse than the lion."
+  ],
+  "towelSolo": [
+   "And a small one for your shoulders. There. Very scholarly."
+  ],
+  "mirror": [
+   "Go on, wipe a window in it. Everyone does. The mirror expects it.",
+   "There you are. Pink, damp, and much improved.",
+   "[soft laugh] A tall blur with tea on her mind. That is me. The towel is you."
+  ],
+  "tea": [
+   "Feet up. Barley tea and honey. Drink it while it is too hot; that is the rule.",
+   "You sat, you soaked, you only kicked me once. Very well done.",
+   "Listen: rain, the lion dripping, the stove ticking. Best sound in the castle."
+  ],
+  "pipe": [
+   "Your pipe, dear. Moonmint and starflower, the blend that smokes in little lilac rings. Mind the towel."
+  ],
+  "pipeCough": [
+   "[coughs] ...Every time. [laughs] Do not look at me like that. Take it back, it is yours."
+  ],
+  "finish": [
+   "Clean, warm, and full of tea. My work in this world is nearly done.",
+   "[soft laugh] There. Pink, sleepy and smelling of rosemary. Same time next week, dear."
+  ],
+  "early": [
+   "Out already? [soft laugh] The water will keep. So shall I.",
+   "Running off half-soaped? [soft laugh] Very well. The lion will wait up for you."
+  ],
+  "chat": [
+   "The lanterns have been lit an hour. I was beginning to think you preferred being dusty.",
+   "Yes, a bathing costume. Sensible, green, and older than the plumbing.",
+   "I found this room because the wall hiccupped. I have never told the Headmaster. Neither will you."
+  ]
+ },
+ "wynn": {
+  "basin": [
+   "Is it warm? Do tell me. I can't feel it anymore, so I've rather taken up asking.",
+   "I believe the entry reads: two copper basins, polished weekly. Never once by me."
+  ],
+  "sit": [
+   "I'll go the short way. [giggles] Straight through, I'm afraid.",
+   "The bath remembers you, I think. It's being very gentle."
+  ],
+  "warm": [
+   "His name is Bartholomew. The lion, I mean. I named him my first winter here, and nobody objected.",
+   "[sighs] I can't tell if it's hot anymore. [brightens] But you've gone pink, so I shall note 'satisfactory'.",
+   "Steam! It's the only weather I can keep indoors. I believe the entry reads: 'water, warm, to the shoulders.'"
+  ],
+  "hair": [
+   "May I take this side? [giggles] Oh, look, that bubble has a little window in it.",
+   "Two hundred years ago it was egg yolk and vinegar. You've no idea how lucky you are.",
+   "I believe the entry reads: 'hair washed, much splashing, nobody drowned.' Same as ever."
+  ],
+  "arms": [
+   "And this one to me, please. My hands go a little through things when I'm nervous.",
+   "[giggles] The sponge squeaks. It sounds exactly like the archive door.",
+   "Tell me if I press too hard. I simply can't judge it anymore."
+  ],
+  "back": [
+   "Pardon me, I've drifted into the rim a little. [giggles] Your shoulder is just here.",
+   "I kneaded bread for the kitchens once. My hands remember, even if they've misplaced the rest.",
+   "[sighs] Nobody has needed my hands in ages. [brightens] There. That knot is filed away."
+  ],
+  "feet": [
+   "Feet! I'd forgotten about feet. May I count your toes? An archivist's habit.",
+   "[giggles] A bubble sat on your big toe. That deserves its own entry.",
+   "A little warm water over them? I can't tell how warm. Wiggle if it's wrong."
+  ],
+  "rinse": [
+   "Goodbye, bubbles. [sighs] They never stay. [brightens] But there are always more.",
+   "I'll do this shoulder. Tell me when it's too much. I'll guess, and probably guess wrong.",
+   "I believe the entry reads: 'rinsed thoroughly, emerged pink.'"
+  ],
+  "towel": [
+   "I brought the rose one for your shoulders. Is it warm? Please say yes. I can't tell.",
+   "[giggles] You look like a letter folded for posting.",
+   "They hung towels just there, long ago. My dear, it's lovely to see it used again."
+  ],
+  "mirror": [
+   "I never show up in these. I find it restful, honestly.",
+   "[giggles] I always drew a little heart in the corner. Nobody ever caught me.",
+   "[sighs] Two hundred years, and it still fogs at the edges first. [brightens] Some things keep."
+  ],
+  "tea": [
+   "I'll watch you drink it. Watching tea is nearly as good as tea, I've found.",
+   "[sighs] I had a cup with a chip just there. [brightens] I believe it's still in the archive.",
+   "Steam off the tea, steam off you. The whole room is breathing out."
+  ],
+  "playHair": [
+   "Again! Oh, do it again. [giggles] That one floated straight through me.",
+   "[giggles] I caught one! Well. It went through my hand. Same thing, really."
+  ],
+  "playArms": [
+   "[giggles] May I have a squeeze too? I shan't feel it, but I should like it for the record.",
+   "I believe the entry reads: 'hands held, briefly, with jam.' How lovely."
+  ],
+  "playBack": [
+   "It was a heart. I watched. [giggles] I always tell. I'm hopeless at secrets."
+  ],
+  "playFeet": [
+   "They're waving at me too! [giggles] Hello, toes. I've recorded all ten."
+  ],
+  "playRinse": [
+   "I'm on your side! [giggles] Splash her again. I can't get wet, so I'm very brave.",
+   "[gasps] A splash war! The last one in this room was in eighteen-oh-four. You're winning."
+  ],
+  "early": [
+   "Oh. [sighs] Well. The bubbles will wait for you. They're patient, for bubbles.",
+   "Already? I'll mark it 'to be continued'. [giggles] The archive is full of those."
+  ],
+  "chat": [
+   "Good evening. I was reading the mirror. It has nothing to say about me, which is restful.",
+   "[sighs] I catalogued this room once. Then someone lost the page. [brightens] I'm so glad it's found.",
+   "I believe the entry reads: 'one lion, two basins, no ghosts.' I've amended it in pencil."
+  ],
+  "finish": [
+   "[sighs] Clean and cosy. I believe the entry reads: 'a very good evening.'",
+   "I counted every bubble. Well, most of them. [giggles] The rest I shall estimate, archivally."
+  ]
+ },
+ "maren": {
+  "basin": [
+   "Hands first. Twenty years and I have never once been talked out of that rule.",
+   "The left basin runs warmer. The right one has opinions."
+  ],
+  "sit": [
+   "In you go. Mind the second step; it has humbled better people than you.",
+   "Take your time. The tub isn't going anywhere, and neither am I."
+  ],
+  "warm": [
+   "There. Warm to the shoulders. I keep a very old thermometer and a very good elbow.",
+   "[low laugh] Lions don't usually pour this politely. He likes you."
+  ],
+  "hair": [
+   "Chin up. I've washed a headmaster's beard in this tub; your hair holds no fear for me.",
+   "Rosemary and a little vinegar. Don't make that face, it works."
+  ],
+  "arms": [
+   "Arm, please. Yes, that one. Good.",
+   "You carry your day in your shoulders. We'll set it down here."
+  ],
+  "back": [
+   "Lean forward. [hums] There's the knot. Breathe out.",
+   "Good. That's twenty years of linen-lifting talking, not the soap."
+  ],
+  "feet": [
+   "Feet. Everyone forgets them, and they carry the rest of you about.",
+   "Wiggle for me. Good. Nothing broken, nothing ticklish. Mostly."
+  ],
+  "rinse": [
+   "Eyes shut. One, two, there. All the day's rain gone down the drain.",
+   "Clean as a new sheet."
+  ],
+  "towel": [
+   "Warm towel, straight off the stove. The best part of my job.",
+   "Wrap up. I'll not have you catching a chill on my watch."
+  ],
+  "mirror": [
+   "Wipe the glass, if you like. The mirror's never told a lie in this room, just a fogged one."
+  ],
+  "tea": [
+   "Tea. Sit. That's not a request.",
+   "Ginger and honey. It's what Mother Hesketh sends up when the weather turns."
+  ],
+  "playHair": [
+   "[low laugh] Bubbles at the staff. Twenty years, and you're the first to dare."
+  ],
+  "playArms": [
+   "There. A good grip. You'll do."
+  ],
+  "playBack": [
+   "It was a heart. She always draws a heart. [low laugh] Don't tell her I told you."
+  ],
+  "playFeet": [
+   "Ticklish after all. I knew it."
+  ],
+  "playRinse": [
+   "[low laugh] Not the towels. Splash her all you like, but not the towels."
+  ],
+  "early": [
+   "Not done yet? Good. A proper bath shouldn't be hurried."
+  ],
+  "chat": [
+   "The rain's been at the roof since noon. I like the sound in here.",
+   "The castle's quieter than it used to be. I don't mind. It means the water stays hot."
+  ],
+  "finish": [
+   "There. Off you go. Sleep well, and mind the stairs.",
+   "The tub will be here tomorrow. So will I."
+  ]
+ }
+}
