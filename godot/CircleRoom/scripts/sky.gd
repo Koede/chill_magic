@@ -40,6 +40,9 @@ var note_t := 0.0
 var t := 0.0
 var _flash2 := 0.0
 var _next_flash := 12.0
+var _said_tod := 0
+var _said_rain := 1
+var _nights := -1
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -209,14 +212,40 @@ func _process(dt: float) -> void:
 		if _next_flash < 0.0:
 			_next_flash = randf_range(9, 24)
 			flash = 1.0
+			_remark("thunder")
 			_flash2 = 0.22 if randf() < 0.6 else 0.0
 	if _flash2 > 0.0:
 		_flash2 -= dt
 		if _flash2 <= 0.0:
 			flash = 0.8
 	flash = maxf(0.0, flash - dt * (7.0 if flash > 0.5 else 2.2))
+	_company()
 	_room_light()
 	_outside(dt)
+
+# as in the web room: one of them remarks on a change in the weather or the hour, and a night's sleep ends at dawn in drizzle
+func _company() -> void:
+	var them = room.together
+	if them == null:
+		return
+	var nights := int(them.memory.get("nights", 0))
+	if _nights >= 0 and nights > _nights:
+		set_tod(1)
+		set_rain(0)
+		_said_tod = tod
+		_said_rain = rain
+	_nights = nights
+	if tod != _said_tod:
+		_said_tod = tod
+		_remark(["night", "dawn", "gold"][tod])
+	if rain != _said_rain:
+		_said_rain = rain
+		if rain == 2:
+			_remark("storm")
+
+func _remark(what: String) -> void:
+	if room.together != null and room.together.has_method("noticed"):
+		room.together.noticed(what)
 
 static func _ease(a: float, b: float, k: float, dt: float) -> float:
 	return a + (b - a) * (1.0 - exp(-k * dt))
