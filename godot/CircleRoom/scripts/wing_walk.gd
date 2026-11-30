@@ -32,9 +32,24 @@ func _ready() -> void:
 			if room.nodes.has(n) and room.nodes[n] is MeshInstance3D:
 				list.append(room.nodes[n])
 		meshes[i] = list
+	_own_meshes()
 	_stand_height()
 	_place()
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+
+## A piece of a thing that is a thing of its own (a herb jar on the brewing table) answers for itself alone. The web
+## kit hands such pieces to whichever was named last, which leaves the jars out of reach there.
+func _own_meshes() -> void:
+	var size := {}
+	for i in meshes:
+		size[i] = meshes[i].size()
+	var owner_ := {}
+	for i in meshes:
+		for m in meshes[i]:
+			if not owner_.has(m) or size[i] < size[owner_[m]]:
+				owner_[m] = i
+	for i in meshes:
+		meshes[i] = meshes[i].filter(func(m): return owner_[m] == i or size[owner_[m]] == size[i])
 
 # --- the floor
 
