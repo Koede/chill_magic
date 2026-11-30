@@ -13,7 +13,7 @@ const PRESSES := [
 ]
 const PLAYER_IN := [Vector2(1.60, 3.30), Vector2(2.15, 3.25), Vector2(2.45, 3.20), Vector2(2.75, 3.10), Vector2(3.10, 2.85), Vector2(3.20, 2.10)]
 const PLAYER_OUT := [Vector2(3.20, 2.05), Vector2(3.10, 2.85), Vector2(2.75, 3.10), Vector2(2.45, 3.20), Vector2(2.15, 3.25), Vector2(1.55, 3.30)]
-const TUB := {"x": 3.20, "z": 1.54, "y": -0.46, "yaw": PI, "eye": 0.84}
+const TUB := {"x": 3.20, "z": 1.70, "y": -0.46, "yaw": PI, "eye": 0.84}      # far enough from the wall that your back is not in it
 const SETTEE := {"x": 3.20, "z": 5.95, "y": 0.0, "yaw": PI, "eye": 1.24}
 
 var b: Node3D
