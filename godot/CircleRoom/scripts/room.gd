@@ -81,6 +81,12 @@ func _ready() -> void:
 	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
+	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up
+	sky.name = "Sky"
+	add_child(sky)
+	sky.setup(self)
+	if Slot.has(self, "--outsidetest"):
+		add_child(load("res://scripts/outside_check.gd").new())
 	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
 		add_child(load("res://scripts/extra_check.gd").new())
 	if Slot.has(self, "--featuretest"):
