@@ -27,7 +27,7 @@ GAME = ROOT / "godot" / "CircleRoom"
 SHOTS = GAME / "shots"
 RUNNER = Path(__file__).with_name("grid_run.py")
 CHECKS = ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest"]
+          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "walktest", "walktest@bath", "spintest", "spintest@bath"]
 IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
 LOCK = threading.Lock()
@@ -38,9 +38,9 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
         feature = name[5:]
         flags = ["--featuretest", f"--feature={feature}"]
         bath = feature.split(":")[0] in BATH_FEATURES
-    else:
-        flags = [f"--{p}" for p in name.split("+")]
-        bath = name.split("+")[0] in IN_BATH
+    else:                      # "walktest@bath": the same check, run in the bath
+        flags = [f"--{p}" for p in name.removesuffix("@bath").split("+")]
+        bath = name.endswith("@bath") or name.split("+")[0] in IN_BATH
     command = [sys.executable, str(RUNNER), "--path", str(GAME), "--timeout", "600"]
     if "--anyway" in sys.argv:
         command.append("--force")
