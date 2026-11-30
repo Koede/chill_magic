@@ -138,6 +138,7 @@ func wind() -> void:
 	if tune == null:
 		tune = melody(WALTZ, 0.47, 0.16)
 		player = AudioStreamPlayer3D.new()
+		player.bus = &"Music"
 		player.unit_size = 2.0
 		player.max_db = 0.0
 		room.add_child(player)

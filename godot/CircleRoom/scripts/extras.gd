@@ -1,0 +1,27 @@
+extends Node
+## What both rooms get on top of their own scripts: saving, ambience, music, the controller and the settings screen.
+## The room adds this as its last child, so the settings screen (added last here) hears keys before anything else.
+
+var keep
+var air
+var music
+var pad
+var menu
+
+func _ready() -> void:
+	var room: Node = get_parent()
+	keep = _add("keep")
+	air = _add("room_air")
+	music = _add("music")
+	pad = load("res://scripts/pad.gd").new()
+	pad.body = room.player if room.get("player") != null else room
+	add_child(pad)
+	menu = _add("settings_menu")
+	pad.menu = menu
+	if Slot.has(self, "--settingstest") or Slot.has(self, "--bathsettingstest"):
+		add_child(load("res://scripts/extras_check.gd").new())
+
+func _add(file: String) -> Node:
+	var n: Node = load("res://scripts/%s.gd" % file).new()
+	add_child(n)
+	return n
