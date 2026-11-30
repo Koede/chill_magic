@@ -8,6 +8,7 @@ const NAMES := {"elenwe": "Elenwë", "juniper": "Juniper"}
 const SAVE := "user://together.json"
 const SAFETY_MIN := 5.0       # seconds the real-world safety message stays before it can be closed at all
 const LEAVE_HOLD := 0.8       # seconds Esc is held to leave a long moment
+const DANCE_R := 0.36         # half the distance between you as you turn
 const KISS_LIDS := 0.5        # how far your eyes close in a kiss: her closed eyes still read
 const WORDS := [["\\b(love|adore)\\b", {"elenwe": ["Oh. ...You can't just say that and stand there. Come here.", "And I, you. I've had a long time to learn what that word weighs. I mean it."], "juniper": ["You WHAT. Say it again. Slowly. I'm going to faint into the kettle.", "I love you too! There, I said it first. Second. I said it second. It still counts."]}, 4],
 	["\\b(lonely|alone|sad|down|tired|hard day|rough)\\b", {"elenwe": ["Then stay by me a while. You don't have to be anything this evening. And tomorrow, let one person out there know how you are. You deserve company in daylight too."], "juniper": ["C'mere. That's allowed, you know. Feeling like that. We've got you tonight. And tell a real-life someone tomorrow, okay? Even a little bit. Then come tell me how it went."]}, 3],
@@ -60,6 +61,8 @@ var safety_ui: Control
 var safety_note: Label
 var safety_button: Button
 signal safety_closed
+var spins := 0                   # waltzes finished with a spin (the checks count them)
+var lights_before := {}          # lamps and candles as they were before you were tucked in
 var leaving := false             # you held Esc: the moment hurries to its own ending
 var left_early := false          # the moment just ended was one you left
 var esc_held := 0.0
@@ -159,6 +162,7 @@ func _ui() -> void:
 	music.volume_db = -10.0
 	add_child(music)
 	sounds.kiss = _tone([[700.0, 1500.0, 380.0, 0.14]], 0.35)
+	sounds.cloth = load("res://audio/cloth_blanket_1.ogg")
 	sounds.heart = _tone([[70.0, 60.0, 42.0, 0.16], [0.0, 0.0, 0.0, 0.06], [70.0, 60.0, 42.0, 0.16]], 0.6)
 
 # a small synthesised sound: each part sweeps from one pitch through another to a third
@@ -591,6 +595,19 @@ func shoulders(who: String, back := 0.0, drop := 0.0) -> Callable:
 		var a_is_left: bool = state.left
 		return {"L": a if a_is_left else b, "R": b if a_is_left else a, "pole": Vector3.DOWN}
 
+# her hands to you but never past your eyes: `reach` metres in front of them and a little below. side -1 or 1 keeps
+# both to that side of you, 0 spreads them
+func front_hands(who: String, side: float, reach: float) -> Callable:
+	return func(_t: float) -> Dictionary:
+		var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
+		var right := Vector3(cos(me.yaw), 0, -sin(me.yaw))
+		var c: Vector3 = me.global_position + ahead * reach + Vector3.DOWN * (0.34 if who == "juniper" else 0.3)
+		var half := 0.24 if side == 0.0 else 0.13
+		var a := c + right * (side * 0.3 + half)
+		var b := c + right * (side * 0.3 - half)
+		# she faces you, so the one on your right is on her left
+		return {"L": a, "R": b, "pole": Vector3.DOWN}
+
 func face(who: String, key: String, v: float) -> void:
 	folk.figures[who].face_to[key] = v
 
@@ -820,6 +837,7 @@ func pat(who: String) -> void:
 	face(who, "blush", 0.6)
 	for i in 3:
 		f.tip_to = -0.012
+		sound("cloth")
 		await wait(0.45)
 		f.tip_to = 0.0
 		await wait(0.4)
@@ -839,10 +857,12 @@ func dance(who: String) -> void:
 	await wait(0.75)
 	# turn on open floor, by the middle of the room
 	var turn := 0.0
-	folk.scene_pose(who, "hold", spot + Vector2(-0.29, 0), atan2(-1.0, 0.0), 0.2)
-	f.hands = shoulders(who)
+	folk.scene_pose(who, "hold", spot + Vector2(-DANCE_R, 0), atan2(-1.0, 0.0), 0.2)
+	me.pos = spot + Vector2(DANCE_R, 0)
+	me.yaw = atan2(1.0, 0.0)
+	f.hands = front_hands(who, 0.0, 0.42)
 	var state := {"th": 0.0}
-	cam = {"pos": func(): return Vector3(spot.x + cos(state.th) * 0.29, 1.62 + sin(state.th * 8.0) * 0.012, spot.y + sin(state.th) * 0.29),
+	cam = {"pos": func(): return Vector3(spot.x + cos(state.th) * DANCE_R, 1.62 + sin(state.th * 8.0) * 0.012, spot.y + sin(state.th) * DANCE_R),
 		"look": func(): return eyes_of(who), "k": 7.0}
 	dim_to = 0.0
 	face(who, "blush", 0.6)
@@ -856,8 +876,8 @@ func dance(who: String) -> void:
 		var dt := get_process_delta_time() * quick
 		t += dt
 		state.th += dt * 0.75
-		var across: Vector2 = spot - Vector2.from_angle(state.th) * 0.29
-		me.pos = spot + Vector2.from_angle(state.th) * 0.29
+		var across: Vector2 = spot - Vector2.from_angle(state.th) * DANCE_R
+		me.pos = spot + Vector2.from_angle(state.th) * DANCE_R
 		folk.scene_pose(who, "hold", across, yaw_to_you(across), 0.0)
 		if (spoke == 0 and t > secs * 0.25) or (spoke == 1 and t > secs * 0.6):
 			spoke += 1
@@ -871,9 +891,20 @@ func dance(who: String) -> void:
 		if leaving or hurry and t > 3.0:
 			break
 	say_label.text = ""
+	# to finish, she lets go and spins once under the last bar
+	f.hands = null
+	if not leaving:
+		var from: float = f.yaw
+		var at: Vector2 = f.at
+		var round_ := 0.0
+		sound("cloth")
+		while round_ < 1.0 and not leaving:
+			await get_tree().process_frame
+			round_ = minf(1.0, round_ + get_process_delta_time() * quick / 1.4)
+			folk.scene_pose(who, "hold", at, from + TAU * smoothstep(0.0, 1.0, round_), 0.0)
+		spins += 1
 	music.stop()
 	cam = {"look": func(): return eyes_of(who), "k": 3.0}
-	f.hands = null
 	await fond(who, 4)
 	await line(who, said(who, "danceAfter"))
 	me.pos = me.collide(me.pos)
@@ -999,6 +1030,7 @@ func get_into_bed() -> void:
 func get_up() -> void:
 	busy = true
 	await _curtain(1.0)
+	lights_back()
 	in_bed = false
 	linen.visible = false
 	for c in covers:
@@ -1109,12 +1141,33 @@ func bed_kiss_from(who: String, hers: bool) -> void:
 	bed_rest()
 	await wait(1.1)
 
-func tuck_in() -> void:
+# lamps and candles out, with a rustle; what was lit is remembered until you sleep or get up
+func lights_out() -> void:
+	var candles: Array = room.player.hands.fire.candles
+	if lights_before.is_empty():
+		lights_before = {"lamps": room.parts.lamps.on, "candles": candles.map(func(c): return c.target)}
 	if room.parts.lamps.on:
 		room.flip("lamps")
+	for c in candles:
+		c.target = 0.0
+	sound("cloth")
+
+func lights_back() -> void:
+	if lights_before.is_empty():
+		return
+	var candles: Array = room.player.hands.fire.candles
+	if room.parts.lamps.on != lights_before.lamps:
+		room.flip("lamps")
+	for i in candles.size():
+		candles[i].target = lights_before.candles[i]
+	lights_before = {}
+
+func tuck_in() -> void:
+	lights_out()
 	dim_to = 0.45
 	await tuck_extra("lamps")
 	await line("elenwe", data.say.elenwe.tuck[0])
+	sound("cloth")
 	await line("juniper", data.say.juniper.tuck[0])
 	await tuck_extra("tucked")
 	music.stream = load("res://audio/music_box_lullaby.ogg")
@@ -1143,6 +1196,8 @@ func sleep() -> void:
 	dim_to = 1.0
 	lids_to = 1.0
 	await wait(3.2)
+	lights_out()
+	lights_before = {}      # by morning they stay out
 	music.stop()
 	memory.nights += 1
 	await wait(2.6)
@@ -1150,8 +1205,6 @@ func sleep() -> void:
 	lids_to = 0.5
 	await wait(1.2)
 	lids_to = 0.0
-	if not room.parts.lamps.on:
-		room.flip("lamps")
 	await line("juniper", said("juniper", "morning"))
 	await line("elenwe", said("elenwe", "morning"))
 	await fond("elenwe", 2)
