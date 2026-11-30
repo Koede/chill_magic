@@ -64,6 +64,8 @@ var fake_hold := false       # the self-check holds E for you
 var coughs := 0
 var puffs := {}
 var shapes_made := {}
+var acting: PipeActing
+var cough_chance := {"elenwe": 0.45, "wynn": 0.2}    # per puff of their own
 
 var ui := CanvasLayer.new()
 var hint := Label.new()
@@ -144,6 +146,9 @@ func setup(bath: Node3D) -> void:
 	flame_light.light_energy = 0.0
 	add_child(flame_light)
 	_ui()
+	acting = PipeActing.new()
+	add_child(acting)
+	acting.setup(self)
 	_show(false)
 
 func _match() -> void:
@@ -265,6 +270,7 @@ func stop() -> void:
 		return
 	active = false
 	_reset()
+	acting.reset()
 	_show(false)
 	for s in shapes:
 		_release(s, false)
@@ -338,8 +344,7 @@ func _sound(file: String, db := -6.0) -> void:
 
 func _cough() -> void:
 	coughs += 1
-	for i in 3:
-		get_tree().create_timer((i * 0.2) / quick).timeout.connect(func(): b.sound.scrub_burst() if b.sound.has_method("scrub_burst") else b.sound.cloth())
+	acting.you_coughed()
 
 func herb_of(id: String) -> Dictionary:
 	return data.herbs[id]
@@ -513,39 +518,59 @@ func offer(who: String) -> void:
 	if step != "smoke" or inhaling or exhale > 0.0 or not guest.is_empty() or draws >= max_draws():
 		return
 	guest = {"who": who, "phase": "reach", "t": 0.0}
+	acting.act(who, "reach", 1.6)
 	hint.text = "%s takes a puff" % NAMES[who]
 	_choices([])
 
 func _guest_step(dt: float) -> void:
 	guest.t += dt
 	var who: String = guest.who
-	var herb := herb_of(herbs[randi() % herbs.size()])
-	if guest.phase == "reach" and guest.t > 1.5:
-		guest.phase = "draw"
-	elif guest.phase == "draw" and guest.t > 3.1:
-		guest.phase = "out"
-		_sound("pipe_puff", -8.0)
-	elif guest.phase == "out" and guest.t > 3.6:
-		guest.phase = "after"
-		var from := _mouth_of(who)
-		var dir := (Vector3(LIE_EYE.x, 1.5, LIE_EYE.z + 0.9) - from).normalized()
-		from += dir * 0.07
-		puffs[who] = puffs.get(who, 0) + 1
-		if who == "elenwe":      # she draws too hard, coughs, laughs it off and passes it back
-			_cough()
-			say(who, "cough")
-			_puff(from, dir, herb, 40, 0.55, true)
-			get_tree().create_timer(2.6 / quick).timeout.connect(func():
-				if active and b.folk.has("second"):
-					say("wynn", "tease"))
-		else:
-			say(who, "puff")
-			_puff(from, dir, herb, 10, 0.35, false)
-			_shape("ring", herb, from + dir * 0.12, dir, 0.05, from)
-		level = minf(1.0, level + 0.06)
-	elif guest.t > 6.0:
-		guest = {}
-		_smoke_rows()
+	var herb := herb_of(herbs[0])
+	match guest.phase:
+		"reach":
+			if guest.t > 1.5:
+				guest.phase = "draw"
+				acting.act(who, "draw", 2.2)
+		"draw":
+			if guest.t > 3.6:
+				guest.phase = "hold"
+				acting.act(who, "hold", 1.1)
+				puffs[who] = puffs.get(who, 0) + 1
+		"hold":
+			if guest.t > 4.6:
+				guest.phase = "out"
+				guest.cough = not herb.get("noCough", 0) and randf() < cough_chance.get(who, 0.0)
+				guest.left = 0.0
+				_sound("pipe_puff", -8.0)
+				level = minf(1.0, level + 0.06)
+				if guest.cough:      # it catches in her throat: a small cough, and the other one asks after her
+					acting.cough(who)
+					coughs += 1
+					var from := _mouth_of(who)
+					_puff(from, (_mouth() - from).normalized(), herb, 14, 0.4, true, 0.7)
+				else:
+					acting.act(who, "blow", 1.5)
+		"out":
+			if not guest.cough:
+				var from := _mouth_of(who)
+				var dir := (Vector3(LIE_EYE.x, 1.5, LIE_EYE.z + 0.9) - from).normalized()
+				from += dir * 0.07
+				guest.left += dt * 14.0
+				while guest.left >= 1.0:
+					guest.left -= 1.0
+					_puff(from, dir, herb, 1, 0.38, false, 0.8)
+				if guest.t > 6.0:
+					guest.phase = "after"
+					acting.act(who, "bliss", 3.0)
+					say(who, "puff" if who == "wynn" else "hold")
+					if who == "wynn":
+						_shape("ring", herb, from + dir * 0.12, dir, 0.05, from)
+			elif guest.t > 11.0:
+				guest.phase = "after"
+		"after":
+			if guest.t > (11.4 if guest.cough else 7.6):
+				guest = {}
+				_smoke_rows()
 
 func _mouth_of(who: String) -> Vector3:
 	var node: Node3D = b.folk[WHO[who]]
@@ -715,13 +740,13 @@ func _shapes_step(dt: float) -> void:
 			shapes.erase(sh)
 
 # ---------------------------------------------------------------- hands
-# a helper's hand to a place: shoulder, elbow, wrist
-func _reach(who: String, goal_world: Vector3) -> void:
+# a helper's hand to a place: shoulder, elbow, wrist (her pipe hand unless another is asked for)
+func _reach(who: String, goal_world: Vector3, arm := "") -> void:
 	if not b.folk.has(WHO[who]):
 		return
 	var skel := Folk._find_skel(b.folk[WHO[who]])
 	var inv := skel.global_transform.affine_inverse()
-	var sd := "R" if who == "wynn" else "L"
+	var sd := arm if arm != "" else ("R" if who == "wynn" else "L")
 	var up_ := skel.find_bone("J_Bip_%s_UpperArm" % sd)
 	var low := skel.find_bone("J_Bip_%s_LowerArm" % sd)
 	var hand := skel.find_bone("J_Bip_%s_Hand" % sd)
@@ -770,7 +795,7 @@ func holding() -> bool:
 	return fake_hold or Slot.down(self, KEY_E) or Slot.down(self, KEY_SPACE)
 
 func _process(dt: float) -> void:
-	var k := minf(dt, 0.05) * quick
+	var k := minf(dt, DebugFilm.max_step) * quick
 	time += k
 	if shapes.size() or smoke.live or glint.live or active:
 		_shapes_step(k)
@@ -829,7 +854,7 @@ func _process(dt: float) -> void:
 						draws += 1
 						_cough()
 						_puff(_mouth(), -b.cam.global_basis.z, herb_of(herbs[0]), 30, 0.6, true)
-						b.use._note("You cough. Elenwë pretends, kindly, not to have noticed.", 4.0)
+						b.use._note("You cough.", 1.5)
 						_smoke_rows()
 			else:
 				end_inhale()
@@ -857,14 +882,15 @@ func _process(dt: float) -> void:
 		var yaw2 := atan2(-f2.x, -f2.z)
 		var mine := Transform3D(Basis(Vector3.UP, yaw2 - PI / 2), b.cam.global_transform * Vector3(0.0, -0.13, -0.24))
 		var want := mine
-		if not guest.is_empty() and guest.phase != "after":
+		if not guest.is_empty() and guest.phase in ["reach", "draw", "hold"]:
 			var m := _mouth_of(guest.who)
 			var toward := (_mouth() - m).normalized()
 			want = Transform3D(Basis(Vector3.UP, atan2(toward.x, toward.z) - PI / 2), m + toward * 0.13 - Vector3(0, 0.03, 0))
 		pipe.global_transform = pipe.global_transform.interpolate_with(want, 1.0 - exp(-4.0 * k))
 		var hand_to := guest.get("who", holder) as String
 		if hand_to != "":
-			_reach(hand_to, pipe.global_position - Vector3(0, 0.03, 0))
+			_reach(hand_to, pipe.global_position - Vector3(0, 0.1, 0))      # the wrist sits under the bowl, clear of her face
+		acting.step(k)
 	flame.visible = lit
 	flame_light.light_energy = 0.5 * (0.9 + 0.1 * sin(time * 23.0)) if lit else 0.0
 	flame_light.global_position = match_stick.global_position + Vector3.UP * 0.02

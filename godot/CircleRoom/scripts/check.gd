@@ -11,6 +11,7 @@ func _process(_dt: float) -> void:
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -39,7 +40,7 @@ func shot(n: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return   # no renderer to take a picture from
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/%s.png" % n)
+	DebugFilm.photo(get_viewport(), "res://shots/%s.png" % n)
 
 func stand(p: Vector2, look: Vector2) -> void:
 	me.pos = p

@@ -72,6 +72,12 @@ func _ready() -> void:
 	together = load("res://scripts/together_more.gd").new()
 	add_child(together)
 	together.setup(self)
+	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
+		add_child(load("res://scripts/extra_check.gd").new())
+	if Slot.has(self, "--featuretest"):
+		add_child(load("res://scripts/feature_check.gd").new())
+	if Slot.has(self, "--tourtest"):
+		add_child(load("res://scripts/tour_check.gd").new())
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):

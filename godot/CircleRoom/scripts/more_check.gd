@@ -10,6 +10,7 @@ var seen := []           # menu titles and lines, for the checks
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -18,7 +19,7 @@ func wait(s: float) -> void:
 
 func shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/more_%s.png" % n)
+	DebugFilm.photo(get_viewport(), "res://shots/more_%s.png" % n)
 
 var answered := 0.0
 func _process(dt: float) -> void:
