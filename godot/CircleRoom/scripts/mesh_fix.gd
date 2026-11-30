@@ -739,9 +739,14 @@ func _ferns(bath: Node3D) -> void:
 # Round things exported with a flat normal on every face (cups, pots, posts, lamps...) show each facet as a stripe. Where two
 # faces meet at under 40 degrees the corner gets one shared normal, so they shade round; sharper corners stay sharp.
 func _smooth(mi: MeshInstance3D) -> void:
-	if not is_instance_valid(mi) or not mi.is_visible_in_tree() or not (mi.mesh is ArrayMesh) or done.has(["smooth", mi.mesh]):
+	if not is_instance_valid(mi) or not mi.is_visible_in_tree() or not (mi.mesh is ArrayMesh):
 		return
-	done[["smooth", mi.mesh]] = true
+	var key := ["smooth", mi.mesh]
+	if done.has(key):
+		if done[key] != null:          # another piece with the same shape: it wears the smoothed one too
+			_wear(mi, done[key])
+		return
+	done[key] = null
 	var mesh: ArrayMesh = mi.mesh
 	var out := ArrayMesh.new()
 	var changed := false
@@ -780,6 +785,7 @@ func _smooth(mi: MeshInstance3D) -> void:
 		out.surface_set_name(s, mesh.surface_get_name(s))
 	if changed:
 		made.smoothed += 1
+		done[key] = out
 		_wear(mi, out)
 
 # ---------------------------------------------------------------- soft edges
