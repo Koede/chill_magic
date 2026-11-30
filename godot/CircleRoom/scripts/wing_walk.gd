@@ -276,7 +276,7 @@ func _look_ray() -> int:
 			continue
 		for m in meshes[i]:
 			var node: MeshInstance3D = m
-			if not node.is_visible_in_tree() or node.mesh == null:
+			if node.mesh == null or not (node.is_visible_in_tree() or node.has_meta("aim_hidden")):
 				continue
 			var back := node.global_transform.affine_inverse()
 			var o: Vector3 = back * from

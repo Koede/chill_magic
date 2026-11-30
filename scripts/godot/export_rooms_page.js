@@ -133,6 +133,7 @@
     for (const k in L.sfx) L.sfx[k] = () => { if (SOUNDS[k]) ev({ type: 'sfx', name: SOUNDS[k], db: -4, rate: 1 }); };
     let lastNote = '';
     const watchDom = () => { const e = document.getElementById('note'), on = e.classList.contains('on'), h = on ? e.innerHTML : ''; if (h && h !== lastNote) ev({ type: 'toast', text: bb(h) }); lastNote = h; };
+    window.__leave = url => ev({ type: 'go', to: (url.match(/([a-z-]+)\/(index\.html|\?|$)/) || [, url])[1] });
     window.__lib.begin();
     const step = () => { L.frame(); watchDom(); if (S.reading) {
         const pages = []; const grab = () => { const c = document.getElementById('pageBody').cloneNode(true); c.querySelectorAll('small,.pg').forEach(x => x.remove()); pages.push(bb(c.innerHTML)); };

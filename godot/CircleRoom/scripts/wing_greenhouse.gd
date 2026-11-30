@@ -84,6 +84,9 @@ func setup(r: Node3D) -> void:
 	# the can in your hand is a second copy of the one by the wall
 	var rest := _can_rest()
 	if rest != null:
+		# the web page hides the spot with the can, so it could never be put back there: here its place still takes it
+		for c in rest.find_children("*", "MeshInstance3D", true, false):
+			c.set_meta("aim_hidden", true)
 		held = rest.duplicate()
 		held.visible = false
 		room.player.add_child(held)
