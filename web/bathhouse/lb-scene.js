@@ -37,9 +37,6 @@ LB.modules.scene = function (LB) {
     playHair: ['[laughs] You blew bubbles at me. I am wearing them now. I hope you are proud.', '[soft laugh] Oh, very mature. Do it again; that one had a rainbow in it.'],
     armsFingers: ['One finger, two, three... all ten present. You may keep them.', 'Your palm says long life and far too much tea. I read hands, you know. Badly.'],
     playArms: ['Oh. [soft laugh] Hello to you too. Now let go; that hand still has jam on it.', '[soft laugh] You squeezed back. I shall pretend that was gratitude and not slippery fingers.'],
-    backWrite: ['Hold still. I am writing something on your back with one finger. Guess what it is.', 'Hold still, I am drawing on you. No peeking over your shoulder. Guess.'],
-    playBack: ['[soft laugh] Wrong. It was a heart. It is always a heart. You never guess right.', '[laughs] A teapot? It was a heart, you philistine. Hold still, I shall draw another.'],
-    backNoGuess: ['You did not even guess. [soft laugh] It was a heart, dear. It is always a heart.'],
     backPat: ['Pat, pat. Done. You may sit up and be a person again.', 'There. Two pats means finished. Three means I am fond of you. [soft laugh] Pat.'],
     playFeet: ['[laughs] Ten little hermits, all waving at me. Hello, hermits. Back in your shells.', '[laughs] Stop wiggling! I cannot brush a moving target, dear.'],
     feetBack: ['[soft laugh] And one back for you. Fair is fair.', '[laughs] There. Now we are both damp and nobody is sorry.'],
@@ -141,7 +138,7 @@ LB.modules.scene = function (LB) {
 
   // ------------------------------------------------------------ STEPS (section 5). eAt / sAt are where each figure stands when the step begins (ensure)
   const STEPS = [
-    { id: 'warm', label: 'let her pour the warm water over you', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
+    { id: 'warm', chain: true, label: 'let her pour the warm water over you', from: 'tub', anchor: 'tub', dur: 6.5, eAt: 'rim', sAt: 'rim', body: 'tubRest', run() {
       const s = S(); look(0, 0.0); LB.bodyPose('tubRest');
       at(0.3, () => say(EL, sc.washedHands && !cnt.washedSaid ? (cnt.washedSaid = 1, eLine('warmWashed')) : eLine('warm')));
       at(1.0, () => { LB.steam(1.5); foamTo(0.7, 3); });
@@ -172,7 +169,7 @@ LB.modules.scene = function (LB) {
         at(3.6, () => say(s, sLine('hair'))); at(3.8, () => LB.hands(s, V(-0.30, 0.62, 0.30), null, 0.1));
         at(4.2, () => { const p = handWorld(s, 'L', V(-0.30, 0.62, 0.30, SCR2), SCR); blowAt(p, 12); LB.snd.giggle(s); }); }
     } },
-    { id: 'back', label: 'lean forward: shoulders and back', from: 'tub', anchor: 'tub', dur: 9, eAt: 'rimArms', sAt: 'rimArms', body: 'tubRest', run() {
+    { id: 'back', chain: true, label: 'lean forward: shoulders and back', from: 'tub', anchor: 'tub', dur: 9, eAt: 'rimArms', sAt: 'rimArms', body: 'tubRest', run() {
       const s = S(); const l0 = sc.lean; LB.tween(0.8, k => { sc.lean = LB.lerp(l0, 1, k); }); look(0, -0.42); sc.wob = 0.5; LB.bodyPose('tubLean'); at(0.3, () => say(EL, eLine('back')));
       at(0, () => { LB.place(EL, 'rimBack', { dur: 0.8 }); holdIf(EL, 'sponge', 'R'); });
       at(0.9, () => { LB.hands(EL, null, V(0.20, 0.12, -0.08), 0.5, 0.7, { tilt: 0.35 }); LB.lather('shoulderL', true); });
@@ -290,7 +287,7 @@ LB.modules.scene = function (LB) {
     sc.step = i; sc.busy = true; const st = STEPS[i]; play = null; sc.played[st.id] = false;
     const delay = ensure(i);
     callHelpers('onStep', i, st);
-    LB.wait(delay, () => { let d = st.dur; try { const r = st.run(st); if (typeof r === 'number') d = r; } catch (e) { console.error('[LB] step ' + st.id + ' failed', e); } LB.wait(d, () => { sc.busy = false; }); });
+    LB.wait(delay, () => { let d = st.dur; try { const r = st.run(st); if (typeof r === 'number') d = r; } catch (e) { console.error('[LB] step ' + st.id + ' failed', e); } LB.wait(d, () => { if (st.chain && sc.on && sc.step === i && STEPS[i + 1]) runStep(i + 1); else sc.busy = false; }); });
   }
   function enterTub(done) {
     const p0 = path('playerIn')[0] || [1.6, 3.3];
