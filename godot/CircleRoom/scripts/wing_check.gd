@@ -799,7 +799,8 @@ func family(n: Node) -> Dictionary:
 func sweep(hits: Dictionary, what: String, own: Dictionary, last: PackedVector3Array, now: PackedVector3Array) -> void:
 	for j in mini(last.size(), now.size()):
 		var h := ray(last[j], now[j])
-		if not h.is_empty() and not own.has(h.node):
+		# a corner sliding along what it rests on (a cushion on the rug) only touches it
+		if not h.is_empty() and not own.has(h.node) and h.position.distance_to(last[j]) > 0.005:
 			var side: Vector3 = (me.position - h.position) * Vector3(1, 0, 1)
 			note(hits, "%s through %s" % [what, h.node], h.position + side.limit_length(1.3) + Vector3(0, 0.4, 0), h.position)
 
@@ -932,8 +933,8 @@ func seats() -> void:
 				var end: Array = s.cam[-1]
 				# the film may end a hair off the floor's edge: the room steps you onto the nearest floor (wing_walk.gd)
 				var near_floor := false
-				for k in 25:
-					var p := Vector2(end[1], end[3]) + Vector2.from_angle(k * TAU / 24.0) * (0.0 if k == 24 else 0.25)
+				for j in 25:
+					var p := Vector2(end[1], end[3]) + Vector2.from_angle(j * TAU / 24.0) * (0.0 if j == 24 else 0.25)
 					near_floor = near_floor or me.cell(p.x, p.y, int(s.level))
 				ok("the way ends on floor: " + str(t.label), near_floor, [end[1], end[2], end[3]])
 		room.enabled[i] = true
