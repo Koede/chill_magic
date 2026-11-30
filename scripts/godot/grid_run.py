@@ -99,8 +99,7 @@ def play(command: list, timeout: int) -> tuple:
         if code is not None:
             break
         if done and now - done > 20:
-            code, why = int(b"
-FAIL " in text), "its check had finished but the window stayed open"
+            code, why = int(any(l.startswith(b"FAIL ") for l in text.splitlines())), "its check had finished but the window stayed open"
         elif b"SCRIPT ERROR" in text and now - changed > 60:
             code, why = 1, "a script error and nothing printed for a minute"
         elif now - start > timeout:
@@ -114,9 +113,7 @@ FAIL " in text), "its check had finished but the window stayed open"
     except OSError:
         pass
     if why:
-        text += f"
-grid: window closed, {why}
-".encode()
+        text += os.linesep.encode() + f"grid: window closed, {why}".encode() + os.linesep.encode()
     return code, text
 
 
