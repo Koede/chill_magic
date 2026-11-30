@@ -80,6 +80,43 @@ def take_slot(label: str) -> Path:
 UNIFIED = "claude/godot-anim"
 
 
+def play(command: list, timeout: int) -> tuple:
+    """Runs the game and never leaves a window doing nothing: it is closed 20 s after its check says it is done, a
+    minute after a script error with nothing printed since, or at the time limit."""
+    fd, log = tempfile.mkstemp(suffix=".log")
+    game = subprocess.Popen(command, stdout=fd, stderr=subprocess.STDOUT)
+    os.close(fd)
+    start = changed = time.time()
+    size, done, code, why = 0, 0.0, None, ""
+    while code is None:
+        time.sleep(1)
+        now, text = time.time(), Path(log).read_bytes()
+        if len(text) != size:
+            size, changed = len(text), now
+        if not done and b"CHECK DONE" in text:
+            done = now
+        code = game.poll()
+        if code is not None:
+            break
+        if done and now - done > 20:
+            code, why = int(any(l.startswith(b"FAIL ") for l in text.splitlines())), "its check had finished but the window stayed open"
+        elif b"SCRIPT ERROR" in text and now - changed > 60:
+            code, why = 1, "a script error and nothing printed for a minute"
+        elif now - start > timeout:
+            code, why = 124, "the time limit"
+        if why:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(game.pid)], capture_output=True)
+            game.wait(30)
+    text = Path(log).read_bytes()
+    try:
+        os.unlink(log)
+    except OSError:
+        pass
+    if why:
+        text += os.linesep.encode() + f"grid: window closed, {why}".encode() + os.linesep.encode()
+    return code, text
+
+
 def main() -> int:
     argv = sys.argv[1:]
     cut = argv.index("--") if "--" in argv else len(argv)
@@ -121,6 +158,8 @@ def main() -> int:
         window = ["--headless"] if args.headless else ["--position", f"{(n % COLUMNS) * width},{(n // COLUMNS) * height + 30}",
                                                        "--resolution", f"{width}x{height - 30}"]
         command = [str(GODOT), *window, "--fixed-fps", str(args.fixed_fps), "--path", args.path]
+        if not args.headless:                    # watchable: twice real speed, never faster
+            command += ["--max-fps", str(args.fixed_fps * 2)]
         if args.script:
             command += ["-s", args.script]
         if args.scene:
@@ -128,16 +167,9 @@ def main() -> int:
         if user:
             command += ["--", *user]
         print(f"{'no window' if args.headless else f'grid cell {n + 1}'}: {label}", flush=True)
-        with tempfile.TemporaryFile() as out:
-            game = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT)
-            try:
-                code = game.wait(args.timeout)
-            except subprocess.TimeoutExpired:
-                subprocess.run(["taskkill", "/T", "/F", "/PID", str(game.pid)], capture_output=True)
-                code = 124
-            out.seek(0)
-            text = out.read()
-            sys.stdout.buffer.write(text)
+        code, text = play(command, args.timeout)
+        sys.stdout.buffer.write(text)
+        sys.stdout.flush()
         lines = text.decode("utf-8", "replace").splitlines()
         failed = [l[5:].split("  ")[0] for l in lines if l.startswith("FAIL ")]
         noticed = [l[6:] for l in lines if l.startswith("NOTE: ")]
