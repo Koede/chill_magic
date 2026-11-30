@@ -1,0 +1,187 @@
+extends Camera3D
+## First-person walking on the web room's own floor plan (collide() and DEN.floorY in web/bedroom/playable.html).
+
+const BODY := 0.26
+const EYE := 1.62
+const GALLERY := 2.34
+const KEYS := {KEY_1: "desk", KEY_2: "tea", KEY_3: "lamps", KEY_4: "sky", KEY_5: "shut", KEY_6: "ladder"}
+
+var room: Node3D
+var pos := Vector2()      # x and z
+var yaw := 0.0
+var pitch := 0.0
+var floor_y := 0.0
+var bob := 0.0
+var up := false
+var hint := Label.new()
+var target := ""
+
+func _ready() -> void:
+	fov = 68
+	near = 0.03
+	far = 60
+	current = true
+	var s: Array = room.data.spawn
+	pos = Vector2(s[0], s[2])
+	yaw = room.data.yaw
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(hint)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hint.offset_bottom = -70
+	hint.add_theme_font_size_override("font_size", 22)
+	hint.add_theme_color_override("font_shadow_color", Color.BLACK)
+	hint.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= e.relative.x * 0.0025
+		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+	elif e is InputEventMouseButton and e.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e is InputEventKey and e.pressed and not e.echo:
+		var k: int = e.physical_keycode
+		if k == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif k == KEY_F11:
+			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		elif k == KEY_E or k == KEY_ENTER:
+			use()
+		elif KEYS.has(k):
+			room.flip(KEYS[k])
+
+func key(a: Key, b: Key) -> float:
+	return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+
+func _process(dt: float) -> void:
+	dt = minf(dt, 0.05)
+	var f := key(KEY_W, KEY_UP) - key(KEY_S, KEY_DOWN)
+	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
+	var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
+	var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
+	pos = collide(pos + wish * step)
+	bob += wish.length() * step * 3.4
+	floor_y = lerpf(floor_y, GALLERY if up else floor_at(pos), minf(1.0, dt * (5.0 if up or floor_y > 0.05 else 10.0)))
+	position = Vector3(pos.x, EYE + floor_y + sin(bob * 2.0) * 0.012, pos.y)
+	rotation = Vector3(pitch, yaw, 0)
+	target = look()
+	hint.text = "" if target == "" else "E   " + words(target)
+
+func ladder_point() -> Vector3:
+	var a := deg_to_rad(lerpf(28, 62, smoothstep(0.0, 1.0, room.parts.ladder.t)))
+	return Vector3(room.data.centre[0] + sin(a), 1.25, room.data.centre[2] - cos(a))
+
+func look() -> String:
+	var l := ladder_point()
+	var flat := Vector2(l.x - pos.x, l.z - pos.y)
+	if up:
+		return "ladder" if flat.length() < 1.3 else ""
+	var ahead := Vector2(-sin(yaw), -cos(yaw))
+	var best := ""
+	var score := 0.72
+	if flat.length() < 1.5 and ahead.dot(flat.normalized()) > score:
+		best = "ladder"
+		score = ahead.dot(flat.normalized())
+	for k in room.parts:
+		var p: Dictionary = room.parts[k]
+		if p.pos == null:
+			continue
+		var to: Vector3 = p.pos - position
+		var d := (-global_basis.z).dot(to.normalized())
+		if to.length() < p.range and d > score:
+			best = k
+			score = d
+	return best
+
+func words(k: String) -> String:
+	if k != "ladder":
+		return room.WORDS[k][1 if room.parts[k].on else 0]
+	if up:
+		return "climb down"
+	return "climb the ladder" if room.parts.ladder.on else "roll the ladder out"
+
+func use() -> void:
+	if target == "":
+		return
+	if target != "ladder":
+		room.flip(target)
+	elif up:
+		up = false
+		pos = collide(pos)
+	elif room.parts.ladder.on:
+		up = true
+	else:
+		room.flip("ladder")
+
+func collide(p: Vector2) -> Vector2:
+	var d: Dictionary = room.data
+	var den: Dictionary = d.den
+	var c := Vector2(d.centre[0], d.centre[2])
+	if up:
+		var r := p - c
+		return c + (r.normalized() if r.length() > 0.001 else Vector2.RIGHT) * clampf(r.length(), 1.6, d.radius - 0.42)
+	var rad: float = d.radius
+	var lim := rad - BODY - 0.02
+	var o := p - c
+	var dc := Vector2(c.x + den.z, c.y - den.x)
+	var e := p - dc
+	var dlim: float = den.r - BODY - 0.02
+	if o.length() > lim and e.length() > dlim:
+		var q := Vector2(c.y - p.y, p.x - c.x)      # plan axes
+		var u := Vector2(cos(deg_to_rad(den.th)), sin(deg_to_rad(den.th)))
+		var al := q.dot(u)
+		var lt := q.y * u.x - q.x * u.y
+		var lw := rad * sin(deg_to_rad(den.half)) - BODY - 0.02
+		var aisle := q.y > 1.5 and absf(q.x) < 0.14 and q.y < 3.3
+		var steps: bool = al > 1.5 and al < den.d and absf(lt) < lw
+		if not aisle and not steps:
+			var qa := Vector2(clampf(q.x, -0.14, 0.14), clampf(q.y, 1.5, 3.3))
+			var sa := clampf(al, 1.5, den.d)
+			var sl := clampf(lt, -lw, lw)
+			var da := q.distance_to(qa)
+			var dt := o.length() - lim
+			var dd := e.length() - dlim
+			var ds := Vector2(al - sa, lt - sl).length()
+			var m := minf(minf(da, dt), minf(dd, ds))
+			if m == ds:
+				var w := Vector2(sa * u.x - sl * u.y, sa * u.y + sl * u.x)
+				p = Vector2(c.x + w.y, c.y - w.x)
+			elif m == da:
+				p = Vector2(c.x + qa.y, c.y - qa.x)
+			elif m == dd:
+				p = dc + e.normalized() * dlim
+			else:
+				p = c + o.normalized() * lim
+	for b in d.solids:
+		var edge := Vector2(clampf(p.x, b.x0, b.x1), clampf(p.y, b.z0, b.z1))
+		var v := p - edge
+		if v.length() >= BODY:
+			continue
+		if v.length() > 0.0001:
+			p = edge + v.normalized() * BODY
+		else:
+			var m2 := minf(minf(p.x - b.x0, b.x1 - p.x), minf(p.y - b.z0, b.z1 - p.y))
+			if is_equal_approx(m2, p.x - b.x0):
+				p.x = b.x0 - BODY
+			elif is_equal_approx(m2, b.x1 - p.x):
+				p.x = b.x1 + BODY
+			elif is_equal_approx(m2, p.y - b.z0):
+				p.y = b.z0 - BODY
+			else:
+				p.y = b.z1 + BODY
+	return p
+
+func floor_at(p: Vector2) -> float:
+	var den: Dictionary = room.data.den
+	var q := Vector2(room.data.centre[2] - p.y - den.x, p.x - room.data.centre[0] - den.z)
+	if q.length() > den.r:
+		return 0.0
+	var b := wrapf(rad_to_deg(q.angle()) - den.back, -180.0, 180.0)
+	if absf(b) > den.phi + 2:
+		return den.y
+	var k := floori((den.r - q.length()) / den.step)
+	return den.y if k >= 2 else -(k + 1) * den.rise
