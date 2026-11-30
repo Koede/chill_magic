@@ -103,7 +103,8 @@
     if (plain.index) out.setIndex(plain.index); for (const gr of src.groups) out.addGroup(gr.start, gr.count, gr.materialIndex);
     if (src.drawRange.count !== Infinity) out.setDrawRange(src.drawRange.start, src.drawRange.count);
     out.computeVertexNormals(); return out; };
-  const names = new Map(), hidden = [];
+  const names = new Map(), hidden = [], godotHidden = [];
+  const denCush = new Set((W.DEN && W.DEN.cush) || []);
   let serial = 0, meshes = 0;
   const copy = o => {
     if (!exportable(o)) return null;
@@ -122,6 +123,7 @@
     } else n = new T.Group();
     n.name = 'n' + serial++; names.set(o, n.name);
     if (!o.visible && !moving.has(index.get(o))) hidden.push(n.name);
+    if (denCush.has(o)) godotHidden.push(n.name);   // the bubble den's floor cushions: Godot only (Unity keeps them)
     if (o.matrixAutoUpdate) { n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); }
     else o.matrix.decompose(n.position, n.quaternion, n.scale);
     if (moving.has(index.get(o))) { n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); }
@@ -183,7 +185,7 @@
     centre: [1.36, 0, 1.2], radius: 2.25,
     solids: W.solids().map(c => ({ x0: c[0], x1: c[1], z0: c[2], z1: c[3] })),
     den: (({ x, z, r, y, d, th, half, phi, back, step, rise }) => ({ x, z, r, y, d, th, half, phi, back, step, rise }))(W.DEN),
-    exposure: W.renderer.toneMappingExposure, lights, glows, parts, prompts, hidden, people,
+    exposure: W.renderer.toneMappingExposure, lights, glows, parts, prompts, hidden, godotHidden, people,
   };
 
   say('writing ' + meshes + ' meshes');
