@@ -35,7 +35,7 @@ func _ready() -> void:
 	hint.add_theme_font_size_override("font_size", 22)
 	hint.add_theme_color_override("font_shadow_color", Color.BLACK)
 	hint.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 
 func occupied() -> bool:
 	return together != null and (together.busy or together.in_bed)
@@ -50,11 +50,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		yaw -= e.relative.x * 0.0025
 		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
 	elif e is InputEventMouseButton and e.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var k: int = e.physical_keycode
 		if k == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 		elif k == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -68,7 +68,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			room.flip(KEYS[k])
 
 func key(a: Key, b: Key) -> float:
-	return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
@@ -78,7 +78,7 @@ func _process(dt: float) -> void:
 	var f := key(KEY_W, KEY_UP) - key(KEY_S, KEY_DOWN)
 	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
 	var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
-	var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
+	var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
 	pos = collide(pos + wish * step)
 	bob += wish.length() * step * 3.4
 	floor_y = lerpf(floor_y, GALLERY if up else floor_at(pos), minf(1.0, dt * (5.0 if up or floor_y > 0.05 else 10.0)))

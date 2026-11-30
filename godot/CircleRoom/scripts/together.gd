@@ -71,7 +71,7 @@ func setup(r) -> void:
 	folk = room.folk
 	me.together = self
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/together.json"))
-	if FileAccess.file_exists(SAVE) and not "--test" in OS.get_cmdline_user_args():
+	if FileAccess.file_exists(SAVE) and not Slot.testing(self):
 		var kept = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if kept is Dictionary:
 			memory.merge(kept, true)
@@ -178,14 +178,8 @@ func _hud() -> void:
 		text += "%s  %s%s\n" % [NAMES[who], "♥".repeat(l), "♡".repeat(5 - l)]
 	hearts.text = text
 
-func testing() -> bool:
-	for a in OS.get_cmdline_user_args():
-		if a.ends_with("test"):
-			return true
-	return false
-
 func save() -> void:
-	if testing():
+	if Slot.testing(self):
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f != null:
@@ -299,11 +293,11 @@ func choose(title: String, options: Array):
 	panel.visible = true
 	menu_open = true
 	_highlight(0)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 	var v = await chosen
 	panel.visible = false
 	menu_open = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	return v
 
 func _highlight(i: int) -> void:
@@ -677,11 +671,11 @@ func type_to(who: String) -> void:
 		entry.text = ""
 		entry.placeholder_text = "Say something to %s (empty line or Esc to stop)" % NAMES[who]
 		entry.visible = true
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 		entry.grab_focus()
 		var t = await chosen
 		entry.visible = false
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 		if t == null or str(t) == "":
 			return
 		await you(str(t))

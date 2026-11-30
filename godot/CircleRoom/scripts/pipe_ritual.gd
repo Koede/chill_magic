@@ -767,7 +767,7 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func holding() -> bool:
-	return fake_hold or Input.is_physical_key_pressed(KEY_E) or Input.is_physical_key_pressed(KEY_SPACE)
+	return fake_hold or Slot.down(self, KEY_E) or Slot.down(self, KEY_SPACE)
 
 func _process(dt: float) -> void:
 	var k := minf(dt, 0.05) * quick

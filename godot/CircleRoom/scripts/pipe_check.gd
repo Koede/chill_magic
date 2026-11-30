@@ -15,6 +15,13 @@ func ok(what: String, good: bool, note = "") -> void:
 func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
+# the ritual runs slower than the clock when frames are long (the four-view grid), so wait for what should happen
+func until(done: Callable, limit := 20.0) -> void:
+	var waited := 0.0
+	while not done.call() and waited < limit:
+		await wait(0.2)
+		waited += 0.2
+
 func shot(name_: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://shots/pipe_%02d_%s.png" % [n, name_])
@@ -53,7 +60,7 @@ func bowl(plant: String, help: bool) -> void:
 		p.fake_hold = true
 	await wait(1.2)
 	await shot(plant + "_grinding")
-	await wait(2.0)
+	await until(func(): return p.step != "grind")
 	p.fake_hold = false
 	ok(plant + ": ground", p.step == "pinch", p.step)
 	await press_until("pinch")
@@ -69,7 +76,7 @@ func bowl(plant: String, help: bool) -> void:
 	await wait(0.8)
 	await shot(plant + "_match")
 	p.fake_hold = true
-	await wait(2.6)
+	await until(func(): return p.step != "light")
 	p.fake_hold = false
 	ok(plant + ": lit, lying back", p.step == "smoke" and p.ember_k >= 1.0, [p.step, p.ember_k])
 
@@ -130,4 +137,4 @@ func _ready() -> void:
 		await wait(0.5)
 	print("FPS ", Engine.get_frames_per_second())
 	print("PIPE CHECK DONE, failures: ", bad)
-	get_tree().quit(1 if bad else 0)
+	Slot.finish(self, bad)

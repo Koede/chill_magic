@@ -82,7 +82,7 @@ func _hatch() -> void:
 		add_child(p)
 		p.play()
 	await get_tree().create_timer(0.7).timeout
-	get_tree().change_scene_to_file("res://main.tscn")
+	Slot.change_scene(self, "res://main.tscn")
 
 func _duck() -> void:
 	duck_in = true
@@ -113,7 +113,7 @@ func _target_box(it: Dictionary) -> AABB:
 func _process(dt: float) -> void:
 	if seat != null and not locked:
 		for k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
-			if Input.is_physical_key_pressed(k):
+			if Slot.down(self, k):
 				stand()
 				break
 	var cam: Camera3D = owner_bath.cam

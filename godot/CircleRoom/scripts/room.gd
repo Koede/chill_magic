@@ -72,11 +72,11 @@ func _ready() -> void:
 	together = load("res://scripts/together_more.gd").new()
 	add_child(together)
 	together.setup(self)
-	if "--moretest" in OS.get_cmdline_user_args():
+	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
-	if "--bedtest" in OS.get_cmdline_user_args():
+	if Slot.has(self, "--bedtest"):
 		add_child(load("res://scripts/bed_check.gd").new())
-	if "--test" in OS.get_cmdline_user_args():
+	if Slot.has(self, "--test"):
 		add_child(load("res://scripts/check.gd").new())
 
 func _index(n: Node) -> void:
@@ -385,4 +385,4 @@ func open_shell() -> void:
 	var tw := create_tween()
 	tw.tween_property(shell_hinge, "rotation:x", -1.1, 0.6)
 	await get_tree().create_timer(0.9).timeout
-	get_tree().change_scene_to_file("res://scenes/bath.tscn")
+	Slot.change_scene(self, "res://scenes/bath.tscn")
