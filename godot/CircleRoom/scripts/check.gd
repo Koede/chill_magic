@@ -2,6 +2,10 @@ extends Node
 ## A self-check with simulated key presses: godot --path . -- --test   (pictures go to shots/)
 
 var bad := 0
+var peak := -200.0
+
+func _process(_dt: float) -> void:
+	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 @onready var room = get_parent()
 @onready var me = room.player
 
@@ -120,6 +124,53 @@ func _ready() -> void:
 		await shot("talk_" + who)
 	stand(c, c + Vector2(0, 3))
 	await wait(2.0)
+	var steams = room.get_children().filter(func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("steam.gd"))
+	ok("steam is there", steams.size() == 1 and steams[0].get_child_count() == 5)
+	if not room.parts.tea.on:
+		await tap(KEY_2)
+		await wait(3.2)
+	for who in room.NAMES:
+		ok("live figure: " + who, room.folk.figures.has(who))
+	# ask each of them over, then send her home
+	for who in room.NAMES:
+		var f: Dictionary = room.folk.figures[who]
+		var home: Vector3 = f.node.global_position
+		var q: Vector3 = room.person_pos(who)
+		stand(Vector2(q.x, q.z) + (c - Vector2(q.x, q.z)).normalized() * 1.3, Vector2(q.x, q.z))
+		await frames(3)
+		stand(c, Vector2(q.x, q.z))
+		room.folk.call_over(who)
+		await wait(1.4)
+		await shot("come_%s_walking" % who)
+		var waited := 1.4
+		while f.mode == "coming" and waited < 14.0:
+			await wait(0.5)
+			waited += 0.5
+		var gap: float = f.at.distance_to(me.pos)
+		ok(who + " comes over", f.mode == "with_you" and gap > 0.6 and gap < 1.5, [f.mode, gap, waited])
+		stand(me.pos, f.at)
+		await wait(1.2)
+		await shot("come_%s_waving" % who)
+		room.folk.call_over(who)
+		waited = 0.0
+		while f.mode != "home" and waited < 18.0:
+			await wait(0.5)
+			waited += 0.5
+		await wait(0.3)
+		ok(who + " goes home and settles", f.mode == "home" and f.node.global_position.distance_to(home) < 0.05, [f.mode, f.node.global_position.distance_to(home)])
+		await shot("come_%s_home" % who)
+	var j: Vector3 = room.folk.figures.juniper.node.global_position
+	await tap(KEY_2)
+	await wait(3.2)
+	ok("Juniper rides the tea cushion", room.folk.figures.juniper.node.global_position.distance_to(j) > 0.3, [j, room.folk.figures.juniper.node.global_position])
+	await tap(KEY_2)
+	await wait(6.0)
+	stand(Vector2(c.x - 0.1, c.y + 0.2), Vector2(c.x - 0.1, c.y + 2.7))
+	await shot("steam_stove")
+	stand(Vector2(c.x + 0.1, c.y + 0.1), Vector2(c.x, c.y + 1.0))
+	me.pitch = -0.7
+	await shot("steam_tea")
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	ok("the room is heard without clipping", peak > -50.0 and peak < 0.5, "loudest %.1f dB" % peak)
 	print("CHECK DONE, failures: ", bad)
 	get_tree().quit(1 if bad else 0)

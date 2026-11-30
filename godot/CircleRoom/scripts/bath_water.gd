@@ -53,14 +53,7 @@ func setup(room: Node3D) -> void:
 	bubbles_p = _bubbles_tub()
 
 func _quad_mat(col: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.vertex_color_use_as_albedo = true
-	m.albedo_color = col
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return m
+	return Soft.material(col)
 
 func _stream() -> void:
 	var d := LMOUTH - LIMPACT
@@ -116,13 +109,13 @@ func _cloud() -> GPUParticles3D:
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 0.0))
 	g.set_color(1, Color(1, 1, 1, 0.0))
-	g.add_point(0.35, Color(1, 1, 1, 0.14))
+	g.add_point(0.35, Color(1, 1, 1, 0.055))
 	var gt := GradientTexture1D.new()
 	gt.gradient = g
 	pm.color_ramp = gt
 	p.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(1.4, 1.4)
+	q.size = Vector2(1.0, 1.0)
 	q.material = _quad_mat(Color(1, 1, 1, 1))
 	p.draw_pass_1 = q
 	p.amount = 60
@@ -147,10 +140,9 @@ func _foam() -> GPUParticles3D:
 	pm.emission_box_extents = Vector3(0.9, 0.0, 1.4)
 	p.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(0.09, 0.09)
+	q.size = Vector2(0.15, 0.15)
 	q.orientation = PlaneMesh.FACE_Y
-	var m := _quad_mat(Color(0.97, 0.98, 1.0, 0.85))
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	var m := Soft.material(Color(0.97, 0.98, 1.0, 0.9), false)
 	q.material = m
 	p.draw_pass_1 = q
 	p.amount = 260
@@ -210,15 +202,18 @@ func attach_wynn(root: Node3D, height: float) -> void:
 	pm.scale_max = 1.8
 	pm.turbulence_enabled = true
 	pm.turbulence_noise_strength = 0.08
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.38
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	pm.emission_ring_axis = Vector3.UP
+	pm.emission_ring_radius = 0.26 * height / 1.6
+	pm.emission_ring_inner_radius = 0.13 * height / 1.6
+	pm.emission_ring_height = height * 0.4
 	p.process_material = pm
 	p.draw_pass_1 = _bubble_mesh(0.03)
-	p.amount = 140
+	p.amount = 220
 	p.lifetime = 5.0
 	p.preprocess = 3.0
 	p.local_coords = false
-	p.position = Vector3(0, height * 0.5, 0)
+	p.position = Vector3(0, height * 0.55, 0)
 	p.visibility_aabb = AABB(Vector3(-1, -0.5, -1), Vector3(2, 3, 2))
 	root.add_child(p)
 	wynn_bubbles = p

@@ -51,6 +51,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif k == KEY_E or k == KEY_ENTER:
 			use()
+		elif k == KEY_F and room.NAMES.has(target):
+			room.folk.call_over(target)
+		elif k == KEY_G:
+			room.folk.wave_nearest()
 		elif KEYS.has(k):
 			room.flip(KEYS[k])
 
@@ -70,6 +74,8 @@ func _process(dt: float) -> void:
 	rotation = Vector3(pitch, yaw, 0)
 	target = look()
 	hint.text = "" if target == "" else "E   " + words(target)
+	if room.NAMES.has(target) and room.folk != null and room.folk.figures.has(target):
+		hint.text += "      F   " + ("send her back" if room.folk.figures[target].mode in ["coming", "with_you"] else "ask her over")
 
 func ladder_point() -> Vector3:
 	var a := deg_to_rad(lerpf(28, 62, smoothstep(0.0, 1.0, room.parts.ladder.t)))
@@ -91,9 +97,11 @@ func look() -> String:
 		best = "shell"
 		score = (-global_basis.z).dot(sh.normalized())
 	for who in room.NAMES:
-		var to: Vector3 = room.person_pos(who) + Vector3.UP * 1.0 - position
-		var d := (-global_basis.z).dot(to.normalized())
-		if to.length() < 2.0 and d > score and d > 0.8:
+		# judged across the floor: they sit and kneel, so their height says little about where you must look
+		var at: Vector3 = room.person_pos(who)
+		var to := Vector2(at.x, at.z) - pos
+		var d := ahead.dot(to.normalized())
+		if to.length() < 1.6 and d > score and d > 0.8:
 			best = who
 			score = d
 	for k in room.parts:

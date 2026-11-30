@@ -1,0 +1,119 @@
+extends Node
+## Plays the whole wash and checks it: godot --path . res://scenes/bath.tscn -- --bathtest
+## Pictures go to shots/ (one every two seconds of the wash, plus the clothing check with all bubbles removed),
+## and the loudest sound heard in each part is printed.
+
+@onready var b = get_parent()
+var bad := 0
+var peak := -200.0
+
+func ok(what: String, good: bool, note = "") -> void:
+	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	if not good:
+		bad += 1
+
+func wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func _process(_dt: float) -> void:
+	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
+
+func shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://shots/bath_%s.png" % n)
+
+func view(p: Vector2, look: Vector2, pitch := -0.15) -> void:
+	b.pos = p
+	var d := look - p
+	b.yaw = atan2(-d.x, -d.y)
+	b.pitch = pitch
+
+# stand back and look at one of them, with the water effects off, from in front
+func inspect(who: String, name_: String, back := false, away := 1.6, height := 1.45) -> void:
+	var node: Node3D = b.folk[who]
+	var skel := Folk._find_skel(node)
+	var hips: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+	var ahead := -node.global_basis.z.normalized() * (-1.0 if back else 1.0)
+	var cam := Camera3D.new()
+	cam.fov = 55
+	b.add_child(cam)
+	var at := hips + Vector3(ahead.x, 0, ahead.z).normalized() * away + Vector3(0, height - 0.9, 0)
+	var r: Dictionary = b.data.bounds      # stay inside the walls
+	at.x = clampf(at.x, r.x0 + 0.08, r.x1 - 0.08)
+	at.z = clampf(at.z, r.z0 + 0.08, r.z1 - 0.08)
+	cam.global_position = at
+	cam.look_at(hips + Vector3(0, 0.12, 0))
+	cam.current = true
+	await wait(0.15)
+	await shot(name_)
+	cam.queue_free()
+	b.cam.current = true
+
+func clothing(name_: String) -> void:
+	var shown: bool = b.water.visible
+	b.water.visible = false
+	var bubbles: GPUParticles3D = b.water.wynn_bubbles
+	if bubbles != null:
+		bubbles.visible = false
+	for who in b.folk:
+		await inspect(who, "dressed_%s_%s_front" % [name_, who])
+		await inspect(who, "dressed_%s_%s_back" % [name_, who], true)
+	b.water.visible = shown
+	if bubbles != null:
+		bubbles.visible = true
+
+func play(name_: String) -> void:
+	peak = -200.0
+	var n := 0
+	var before: Dictionary = {}
+	for who in b.folk:
+		before[who] = b.folk[who].global_position
+	var travelled := 0.0
+	var clock := 0.0
+	while b.wash.busy:
+		await wait(0.5)
+		clock += 0.5
+		for who in b.folk:
+			travelled += before[who].distance_to(b.folk[who].global_position)
+			before[who] = b.folk[who].global_position
+		if int(clock * 2) % 4 == 0:
+			await shot("%s_%02d" % [name_, n])
+			n += 1
+		if clock > 60.0:
+			break
+	ok(name_ + " finishes", not b.wash.busy, "%.1f s, they moved %.1f m" % [clock, travelled])
+	ok(name_ + " is heard", peak > -50.0, "loudest %.1f dB" % peak)
+
+func _ready() -> void:
+	DirAccess.make_dir_absolute("res://shots")
+	await wait(2.0)
+	ok("recorded wash is in use", b.wash is BathTake)
+	ok("Elenwe wears her swimsuit", b.folk["elenwe"].find_child("Swimsuit", true, false) != null)
+	ok("Wynn wears shorts under her skirt", b.folk["second"].find_child("Shorts", true, false) != null)
+	view(Vector2(1.0, 6.3), Vector2(3.4, 2.5))
+	await wait(0.5)
+	await shot("room")
+	await clothing("standing")
+	view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+	b.wash.enter()
+	await play("sit")
+	await clothing("rim")
+	var i := 0
+	while b.wash.step < b.wash.data.steps.size() - 1:
+		b.wash.press()
+		await play("step%d" % i)
+		await clothing("after%d" % i)
+		i += 1
+	b.wash.leave()
+	await play("finish")
+	await wait(1.0)
+	b.use.sinks_on[0] = true
+	b.use.sinks_on[1] = true
+	view(Vector2(1.9, 3.5), Vector2(0.3, 3.2), -0.2)
+	await wait(5.0)
+	await shot("basin_steam")
+	ok("you can walk again", not b.use.locked and not b.wash.on)
+	await shot("after")
+	print("FPS ", Engine.get_frames_per_second())
+	print("BATH CHECK DONE, failures: ", bad)
+	get_tree().quit(1 if bad else 0)

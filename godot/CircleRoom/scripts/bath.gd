@@ -31,6 +31,7 @@ func _ready() -> void:
 	_environment()
 	_lights()
 	_glows()
+	_hide_stray_figures(room)
 	_people()
 	water = BathWater.new()
 	add_child(water)
@@ -49,19 +50,48 @@ func _ready() -> void:
 	use = BathUse.new()
 	add_child(use)
 	use.setup(self)
-	wash = BathWash.new()
-	add_child(wash)
-	wash.setup(self)
 	use.add_person("elenwe", "Elenwë", func(): use._note("Elenwë: The lanterns have been lit an hour. I was beginning to think you preferred being dusty."))
 	if folk.has("second"):
 		use.add_person("second", "Wynn" if second_name == "wynn" else "Maren", func(): use._note("..."))
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
+	actors = preload("res://scripts/bath_folk.gd").new()
+	add_child(actors)
+	actors.setup_bath(self)
+	wash = BathTake.new() if BathTake.available(self) else BathWash.new()
+	add_child(wash)
+	wash.setup(self)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if "--bathtest" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/bath_check.gd").new())
 
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
 var folk := {}
+var actors
+
+# The exported room still holds the web page's own figures, frozen: two attendants (with a swimsuit shell that does
+# not survive the export) and your own headless body. The live figures replace them, so they are hidden.
+func _hide_stray_figures(room: Node3D) -> void:
+	for c in room.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = c
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s)
+			if m == null:
+				continue
+			var n := m.resource_name
+			if not (n.begins_with("F00_") or n.begins_with("M00_")):
+				continue
+			var chain: Array = [mi]
+			while chain[0].get_parent() != room:
+				chain.push_front(chain[0].get_parent())
+			# chain runs from the room's child down to the mesh; groups are named n<number>
+			var first := 0
+			while first < chain.size() - 1 and not str(chain[first].name).begins_with("n"):
+				first += 1
+			# your body is one group under the room; each attendant is a holder one level further down
+			var depth := 0 if n.begins_with("M00_") else 1
+			chain[mini(first + depth, chain.size() - 1)].visible = false
 var second_name := "wynn"
 
 func _people() -> void:
@@ -81,6 +111,10 @@ func _people() -> void:
 		add_child(f)
 		f.position = s[3]
 		f.rotation.y = s[4] + FACE_FLIP
+		if s[0] == "elenwe":
+			Folk.wear_swimsuit(f)
+		elif s[0] == "wynn":
+			Folk.wear_swimsuit(f, true, Color(0.78, 0.83, 0.86))
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 
 # hooks the wash scene calls
