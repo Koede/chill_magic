@@ -63,7 +63,13 @@ func mood() -> String:
 
 func tune_of_the_room() -> bool:
 	var t = room.get("together")
-	return t != null and t.music != null and t.music.playing
+	if t == null:      # the bath
+		return false
+	var tunes: Array = [t.music]
+	var hands = room.player.hands      # and the two music boxes
+	if hands != null:
+		tunes += [hands.cozy.player, hands.nook.music]
+	return tunes.any(func(p): return p != null and p.playing)
 
 # let what is sounding fade, and start a piece in a moment
 func play(name_: String) -> void:
