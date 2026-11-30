@@ -29,6 +29,7 @@ var clock := 0.0
 var player: Camera3D
 var together
 var folk
+var wings              # scripts/wing_door.gd: the way to the other rooms
 var lines: Dictionary
 var said := {}
 var speech := Label.new()
@@ -72,6 +73,9 @@ func _ready() -> void:
 	together = load("res://scripts/together_more.gd").new()
 	add_child(together)
 	together.setup(self)
+	wings = load("res://scripts/wing_door.gd").new()
+	add_child(wings)
+	wings.setup(self)
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):

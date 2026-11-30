@@ -25,6 +25,14 @@ In the bath: look and press E for the seats, basins, mirror, duck, shell, House 
 People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godot/extract_bath_lines.js`. Code: `scripts/bath.gd` (room), `folk.gd`, `bath_use.gd` (things you use),
 `bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`.
 
+## The other rooms
+
+The observatory is ported from the web page (more rooms follow the same way). Climb to the gallery and use the small door (E, then a number), or start there: `godot --path . -- --room=observatory`. Walk, look and E as usual; number keys (T and G where the room has them) change the weather or hour; arrows turn pages; Esc gets up; Backspace or the room's own door comes back.
+
+How it works: `python scripts/godot/export_rooms.py` serves the web game on port 8793; opening `/web/<room>/index.html?export&w=1&nostart` makes the page step itself by hand, use every interactable, and save what it said, played and moved, with the model, to `model/wings/<room>.glb` and `.json`. `scripts/wing.gd` (room), `wing_walk.gd` (you), `wing_<room>.gd` (what only that room does; the observatory's telescope, drizzle and orrery) and `wing_door.gd` (the door) play it. Words and movements are the web room's own: change the web room, then export again. Random lines are the ones drawn during the export, and each use of a thing replays in the order recorded.
+
+Check one room: `godot --path . res://scenes/wings/observatory.tscn -- --wingtest`; the door: `godot --path . -- --doortest`.
+
 ## Movement, steam and bubbles
 
 **Circle room.** The companions breathe, blink, watch you and fidget. Look at one and press **F** to ask her over (F again sends her home); **G** makes the nearest one wave. Now and then one takes a turn about the room. `scripts/circle_walk.gd` (Godot's AStarGrid2D over the floor plan; standing poses in `data/circle_poses.json`). Steam rises from the kettle, teapot and cups (`scripts/steam.gd`).
