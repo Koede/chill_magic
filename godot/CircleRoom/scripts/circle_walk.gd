@@ -6,6 +6,7 @@ extends "res://scripts/room_folk.gd"
 
 const Gait := preload("res://scripts/gait.gd")
 const CELL := 0.12
+const ARM_TURN := 14.0          # radians a second, the fastest an arm bone turns while a hand is led somewhere
 const SPEED := 0.85
 const SIZE := 64
 
@@ -209,6 +210,7 @@ func scene_take(who: String) -> void:
 	f.path = []
 	f.fade = 1.0
 	f.pose_name = ""
+	f.arm_last = {}
 	f.scene_goal = f.clean.duplicate()
 	f.scene_from = f.scene_goal.duplicate()
 	f.scene_blend = 1.0
@@ -464,6 +466,25 @@ func _hands(f: Dictionary, dt: float) -> void:
 			f.hand_flat = want.flat
 		if f.flat_w > 0.001:
 			_aim(skel, hand, "J_Bip_%s_Middle1" % sd, inv.basis * (f.hand_flat as Vector3), w * f.flat_w)
+	_steady_arms(f)
+
+# however fast a hand's place changes, no arm bone turns faster than an arm can: a straight elbow reaching close past
+# the shoulder would otherwise swivel right over between two frames
+func _steady_arms(f: Dictionary) -> void:
+	var skel: Skeleton3D = f.skel
+	var step: float = ARM_TURN * get_process_delta_time()
+	var last: Dictionary = f.get_or_add("arm_last", {})
+	for sd in ["L", "R"]:
+		for part in ["UpperArm", "LowerArm", "Hand"]:
+			var i := skel.find_bone("J_Bip_%s_%s" % [sd, part])
+			var want := skel.get_bone_pose_rotation(i).normalized()
+			if last.has(i):
+				var was: Quaternion = last[i]
+				var turn := 2.0 * acos(minf(1.0, absf(was.dot(want))))
+				if turn > step:
+					want = was.slerp(want, step / turn).normalized()
+					skel.set_bone_pose_rotation(i, want)
+			last[i] = want
 
 func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 	var skel: Skeleton3D = f.skel

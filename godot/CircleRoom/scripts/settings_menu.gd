@@ -9,7 +9,7 @@ const KEYS := [
 	["Use, talk, sit, choose (hold on the pipe)", "E", "A"],
 	["Close, stop, back", "Esc", "B"],
 	["Ask her over / pop a smoke shape", "F", "X"],
-	["The nearest one waves", "G", "Y"],
+	["Both run up and hug you", "G", "Y"],
 	["Move in a menu", "W S or arrows", "Stick or D-pad"],
 	["Furniture and numbered choices", "1 to 9", "A on the thing; pipe: D-pad, then RB"],
 	["Stand up early in the bath", "Q", "LB"],
