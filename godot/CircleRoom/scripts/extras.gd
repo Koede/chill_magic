@@ -16,6 +16,8 @@ func _ready() -> void:
 	pad = load("res://scripts/pad.gd").new()
 	pad.body = room.player if room.get("player") != null else room
 	add_child(pad)
+	if room.get("pipe_ritual") != null:      # the pipe's choices, worked like the companion menu
+		room.pipe_ritual.add_child(load("res://scripts/pipe_menu.gd").new())
 	menu = _add("settings_menu")
 	pad.menu = menu
 	if Slot.has(self, "--settingstest") or Slot.has(self, "--bathsettingstest"):

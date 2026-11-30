@@ -10,6 +10,8 @@ const BUTTONS := {
 	"pad_left": [JOY_BUTTON_DPAD_LEFT, KEY_LEFT], "pad_right": [JOY_BUTTON_DPAD_RIGHT, KEY_RIGHT],
 	"pad_hurry": [JOY_BUTTON_LEFT_STICK, KEY_SHIFT],
 }
+const NEEDS := "  (needs a keyboard)"
+const BOX := "Needs a keyboard, B closes. "
 const MOVE := 0.35       # how far the left stick goes before you walk
 const DEAD := 0.15       # the right stick's dead middle
 const TURN := 2.6        # radians a second at full tilt and look speed 1
@@ -18,9 +20,8 @@ var menu                 # scripts/settings_menu.gd
 var body: Node           # whatever has yaw and pitch: the walker, or the bath
 var axes := {}
 var held := {}           # key -> {source: true}, so the trigger and L3 can share Shift
-var pick := 0            # the highlighted row of the pipe's choices
 var was_open := false
-var used := false        # a controller has been touched, so show its highlight
+var used := false        # the last thing touched was a controller
 
 static func map_actions() -> void:
 	if InputMap.has_action("pad_use"):
@@ -62,14 +63,11 @@ func _key(k: Key, down: bool, source: String) -> void:
 	e.set_meta("pad", true)
 	Slot.send(self, e)
 
-# the pipe's choices are numbered and have no key to walk them, so the pad walks them here
-func _pipe():
-	var p = get_node("../..").get("pipe_ritual")
-	return p if p != null and p.active and not p.options.is_empty() else null
-
 func _input(e: InputEvent) -> void:
 	if menu != null and menu.open:
 		return
+	if e is InputEventKey and e.pressed and not e.has_meta("pad"):
+		used = false
 	if e is InputEventJoypadButton or e is InputEventJoypadMotion and absf(e.axis_value) > MOVE:
 		used = true
 	if e is InputEventJoypadMotion:
@@ -83,15 +81,6 @@ func _input(e: InputEvent) -> void:
 		elif e.axis == JOY_AXIS_TRIGGER_LEFT:
 			_key(KEY_SHIFT, e.axis_value > 0.5, "trigger")
 	elif e is InputEventJoypadButton:
-		var pipe = _pipe()
-		if pipe != null and e.pressed:
-			var n: int = pipe.options.size()
-			if e.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
-				pick = posmod(pick + (1 if e.button_index == JOY_BUTTON_DPAD_DOWN else -1), n)
-				return
-			if e.button_index == JOY_BUTTON_RIGHT_SHOULDER:
-				pipe.choose_(mini(pick, n - 1))
-				return
 		for a in BUTTONS:
 			if e.is_action(a):
 				_key(BUTTONS[a][1], e.pressed, a)
@@ -101,11 +90,8 @@ func _process(dt: float) -> void:
 	if open and not was_open:
 		release()
 	was_open = open
-	var pipe = _pipe()
-	if pipe != null and used:
-		var rows: Array = pipe.list.get_children()
-		for i in rows.size():
-			rows[i].modulate = Color(1.0, 0.8, 0.45) if i == mini(pick, rows.size() - 1) else Color.WHITE
+	if used:
+		_say_keyboard()
 	if open or body == null:
 		return
 	var stick := Vector2(axes.get(JOY_AXIS_RIGHT_X, 0.0), axes.get(JOY_AXIS_RIGHT_Y, 0.0))
@@ -116,6 +102,19 @@ func _process(dt: float) -> void:
 	var by: Vector2 = Settings.look(turn)
 	body.yaw -= by.x
 	body.pitch = clampf(body.pitch - by.y, -1.4, 1.4)
+
+# typing wants a keyboard: the choices that open a text box say so, and so does the box (B closes it)
+func _say_keyboard() -> void:
+	var them = get_node("../..").get("together")
+	if them == null:
+		return
+	if them.menu_open:
+		for item in them.menu_items:
+			if str(item[1]) == "type" and not item[0].text.ends_with(NEEDS):
+				item[0].text += NEEDS
+				them.fit_menu()
+	if them.entry.visible and not them.entry.placeholder_text.begins_with(BOX):
+		them.entry.placeholder_text = BOX + them.entry.placeholder_text
 
 func _exit_tree() -> void:
 	release()
