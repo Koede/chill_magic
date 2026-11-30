@@ -5,6 +5,10 @@ extends Node3D
 const EYE := 1.62
 const BODY := 0.28
 const LAMP := 1.0
+const EXPOSURE := 0.64       # times the web bath's own exposure
+const AMBIENT := 1.45        # stands in for the web room's sky-and-floor light, which Godot has no lamp for
+# soft warm light where the corners went black: [where, strength, reach] by the settee and poufs, the basins and the hatch
+const FILLS := [[Vector3(3.2, 1.7, 5.7), 0.32, 3.0], [Vector3(5.2, 1.6, 5.6), 0.2, 2.6], [Vector3(1.25, 1.9, 3.5), 0.22, 2.8], [Vector3(1.5, 1.7, 0.9), 0.3, 2.8]]
 
 var data: Dictionary
 var yaw := 0.0
@@ -175,9 +179,19 @@ func _environment() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.45, 0.42, 0.4)
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = float(data.exposure) * 0.5
+	e.ambient_light_energy = AMBIENT
+	e.tonemap_exposure = float(data.exposure) * EXPOSURE
 	e.ssao_enabled = true
 	e.glow_enabled = true
+	# brass and copper need something warm to shine back, or they come out black; the sky is only ever seen in them
+	var glowing := ProceduralSkyMaterial.new()
+	glowing.sky_top_color = Color(0.62, 0.48, 0.33)
+	glowing.sky_horizon_color = Color(0.5, 0.36, 0.23)
+	glowing.ground_horizon_color = Color(0.36, 0.26, 0.18)
+	glowing.ground_bottom_color = Color(0.2, 0.15, 0.11)
+	e.sky = Sky.new()
+	e.sky.sky_material = glowing
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	var w := WorldEnvironment.new()
 	w.environment = e
 	add_child(w)
@@ -209,6 +223,15 @@ func _lights() -> void:
 		light.light_color = Color(c[0], c[1], c[2]).linear_to_srgb()
 		light.light_energy = float(l.intensity) / PI * LAMP
 		light.shadow_enabled = l.shadow and l.type != "point"
+	for f in FILLS:
+		var fill := OmniLight3D.new()
+		fill.position = f[0]
+		fill.light_color = Color(1.0, 0.74, 0.48)
+		fill.light_energy = f[1]
+		fill.omni_range = f[2]
+		fill.omni_attenuation = 1.4
+		fill.light_specular = 0.2
+		add_child(fill)
 
 func _glows() -> void:
 	for g in data.glows:
