@@ -64,7 +64,7 @@ static func change_scene(n: Node, path: String) -> void:
 	if vp.has_meta("slot"):
 		vp.get_meta("host").swap.call_deferred(vp, path)
 	else:
-		n.get_tree().change_scene_to_file(path)
+		Loading.go(path)
 
 # leave the game from inside it
 static func quit(n: Node) -> void:
