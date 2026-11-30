@@ -84,6 +84,7 @@ func _ready() -> void:
 	play = load("res://scripts/bath_play.gd").new()
 	add_child(play)
 	play.setup(self)
+	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "bath")      # rounded edges, window, candles, stove, reflections
 	if Slot.has(self, "--bathplaytest"):
 		add_child(load("res://scripts/bath_play_check.gd").new())
 	if Slot.has(self, "--pipetest"):
