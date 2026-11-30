@@ -19,7 +19,13 @@ static func elsewhere(n: Node) -> bool:
 	if Slot.testing(n) or Engine.has_meta("launched"):
 		return false
 	var f := ConfigFile.new()
-	if f.load(PATH) != OK or f.get_value("game", "scene", ROOM) != BATH:
+	if f.load(PATH) != OK:
+		return false
+	# the candles and the stove: room_fire.gd looks for them here while it builds
+	var hearth = f.get_value("circle", "hearth", {})
+	if hearth is Dictionary and hearth.get("candles", []).size() == preload("res://scripts/room_fire.gd").CANDLES.size():
+		Engine.set_meta("hearth", hearth)
+	if f.get_value("game", "scene", ROOM) != BATH:
 		return false
 	Engine.set_meta("launched", true)
 	Engine.set_meta("resume_bath", true)
@@ -54,11 +60,16 @@ func snapshot(f: ConfigFile) -> void:
 			f.set_value("bath", "view", Vector2(room.yaw, room.pitch))
 		return
 	var me = room.player
-	# in bed, the spot you stood on before getting in
+	var hands = me.hands
+	# in bed or sitting, the spot you will stand up on; in the pocket room, the last spot kept from outside it
 	var bed: bool = room.together.in_bed
-	f.set_value("circle", "pos", room.together.back_at if bed else me.pos)
-	f.set_value("circle", "view", Vector2(room.together.back_yaw, 0.0) if bed else Vector2(me.yaw, me.pitch))
-	f.set_value("circle", "up", me.up)
+	if not hands.nook.inside:
+		f.set_value("circle", "pos", room.together.back_at if bed else hands.seat.get("out", me.pos))
+		f.set_value("circle", "view", Vector2(room.together.back_yaw, 0.0) if bed else Vector2(me.yaw, me.pitch))
+		f.set_value("circle", "up", me.up)
+	f.set_value("circle", "hearth", {"candles": hands.fire.candles.map(func(c): return c.target > 0.0), "stove": hands.fire.target})
+	f.set_value("circle", "bench", hands.cozy.bench.on)
+	f.set_value("circle", "box", hands.cozy.box.on)
 	for k in room.parts:
 		f.set_value("parts", k, room.parts[k].on)
 	f.set_value("circle", "violet", room.together.violet)
@@ -72,6 +83,9 @@ func restore(f: ConfigFile, place: bool) -> void:
 			p.t = 1.0 if p.on else 0.0
 			room._pose(p)
 		room.together.violet = bool(f.get_value("circle", "violet", false))
+		var cozy = room.player.hands.cozy      # these two roll out again as you arrive
+		cozy.bench.on = bool(f.get_value("circle", "bench", cozy.bench.on))
+		cozy.box.on = bool(f.get_value("circle", "box", cozy.box.on))
 	if not place or not f.has_section_key(section, "pos"):
 		return
 	var pos: Vector2 = f.get_value(section, "pos")

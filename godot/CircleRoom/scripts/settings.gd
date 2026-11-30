@@ -4,7 +4,7 @@ extends Node
 ## While a self-check runs (Slot.testing) nothing is read from or written to your files: everything is at its default.
 
 const PATH := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false}
+const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false}
 const BUSES := {"master": "Master", "music": "Music", "ambience": "Ambience", "effects": "Effects"}
 const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
 const QUALITY := ["Low", "Medium", "High"]
@@ -45,6 +45,8 @@ func put(k: String, v) -> void:
 	values[k] = v
 	if BUSES.has(k):
 		_volume(k)
+	elif k == "mute":
+		_volume("master")
 	elif k == "fullscreen":
 		_window()
 	save()
@@ -54,7 +56,7 @@ func _volume(k: String) -> void:
 	if i < 0:
 		return
 	var v: float = clampf(values[k], 0.0, 1.0)
-	AudioServer.set_bus_mute(i, v <= 0.001)
+	AudioServer.set_bus_mute(i, v <= 0.001 or k == "master" and values.mute)
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)))
 
 func _window() -> void:

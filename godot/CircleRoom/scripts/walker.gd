@@ -16,6 +16,7 @@ var up := false
 var hint := Label.new()
 var target := ""
 var together                # scripts/together.gd: the menu, the bed, and where it points your eyes
+var hands                   # scripts/room_things.gd: matches, the bench and shelf, seats, tea, pages, the hidden places
 
 func _ready() -> void:
 	fov = 68
@@ -71,7 +72,14 @@ func key(a: Key, b: Key) -> float:
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	if occupied():
+		if hands != null and together.in_bed:
+			hands.stand(true)
 		_directed(dt)
+		return
+	if hands != null and hands.holding():      # a page, a seat or a fade holds you where you are
+		hands.hold(dt)
+		target = "" if hands.reading != "" or hands.nook.fading else look()
+		hint.text = "" if target == "" else "E   " + words(target)
 		return
 	var f := key(KEY_W, KEY_UP) - key(KEY_S, KEY_DOWN)
 	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
@@ -111,6 +119,10 @@ func ladder_point() -> Vector3:
 	return Vector3(room.data.centre[0] + sin(a), 1.25, room.data.centre[2] - cos(a))
 
 func look() -> String:
+	var found := _look()
+	return found if hands == null else hands.pick(found)
+
+func _look() -> String:
 	var l := ladder_point()
 	var flat := Vector2(l.x - pos.x, l.z - pos.y)
 	if up:
@@ -125,10 +137,6 @@ func look() -> String:
 	if flat.length() < 1.5 and ahead.dot(flat.normalized()) > score:
 		best = "ladder"
 		score = ahead.dot(flat.normalized())
-	var sh: Vector3 = room.SHELL_AT - position
-	if sh.length() < 1.6 and (-global_basis.z).dot(sh.normalized()) > maxf(score, 0.75):
-		best = "shell"
-		score = (-global_basis.z).dot(sh.normalized())
 	if together != null:
 		for thing in together.things():
 			var to_it: Vector3 = thing.pos - position
@@ -156,14 +164,14 @@ func look() -> String:
 	return best
 
 func words(k: String) -> String:
+	if hands != null and hands.words(k) != "":
+		return hands.words(k)
 	if together != null:
 		for thing in together.things():
 			if thing.id == k:
 				return thing.label
 	if k == "bed":
 		return "get into bed"
-	if k == "shell":
-		return "open the seashell"
 	if room.NAMES.has(k):
 		return "talk to " + room.NAMES[k]
 	if k != "ladder":
@@ -175,6 +183,8 @@ func words(k: String) -> String:
 func use() -> void:
 	if target == "":
 		return
+	if hands != null and hands.use(target):
+		return
 	if together != null and target in ["hairpin", "violet"]:
 		together.take(target)
 		return
@@ -184,9 +194,7 @@ func use() -> void:
 	if together != null and room.NAMES.has(target):
 		together.talk_to(target)
 		return
-	if target == "shell":
-		room.open_shell()
-	elif room.NAMES.has(target):
+	if room.NAMES.has(target):
 		room.say(target, ["hello", "hello", "idle", "stare"].pick_random())
 	elif target != "ladder":
 		room.flip(target)
@@ -202,6 +210,8 @@ func collide(p: Vector2) -> Vector2:
 	var d: Dictionary = room.data
 	var den: Dictionary = d.den
 	var c := Vector2(d.centre[0], d.centre[2])
+	if hands != null and hands.nook.inside and p.x > 30.0:
+		return hands.nook.collide(p)
 	if up:
 		var r := p - c
 		return c + (r.normalized() if r.length() > 0.001 else Vector2.RIGHT) * clampf(r.length(), 1.6, d.radius - 0.42)
@@ -237,7 +247,7 @@ func collide(p: Vector2) -> Vector2:
 				p = dc + e.normalized() * dlim
 			else:
 				p = c + o.normalized() * lim
-	for b in d.solids:
+	for b in (d.solids if hands == null else d.solids + hands.cozy.solids()):
 		var edge := Vector2(clampf(p.x, b.x0, b.x1), clampf(p.y, b.z0, b.z1))
 		var v := p - edge
 		if v.length() >= BODY:

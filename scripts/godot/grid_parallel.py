@@ -27,8 +27,8 @@ GAME = ROOT / "godot" / "CircleRoom"
 SHOTS = GAME / "shots"
 RUNNER = Path(__file__).with_name("grid_run.py")
 CHECKS = ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest"]
-IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest"}
+          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest"]
+IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
 LOCK = threading.Lock()
 

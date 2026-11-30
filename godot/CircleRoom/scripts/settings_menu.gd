@@ -16,6 +16,7 @@ const KEYS := [
 	["Leave the bath", "Backspace", "Back / View"],
 	["Settings", "Esc", "Start"],
 	["Full screen", "F11", ""],
+	["Sound off and on", "M", ""],
 ]
 const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5]]
 
@@ -62,6 +63,10 @@ func _ready() -> void:
 			Settings.put(s[0], v)
 			amount.text = _percent(v))
 		_row(grid, s[0], s[1], bar, amount)
+	var mute := CheckBox.new()
+	mute.button_pressed = Settings.values.mute
+	_switch(mute, "mute")
+	_row(grid, "mute", "Sound off", mute)
 	var invert := CheckBox.new()
 	invert.button_pressed = Settings.values.invert
 	_switch(invert, "invert")
@@ -241,8 +246,12 @@ func press(f: Control) -> void:
 	elif f is Button:
 		f.pressed.emit()
 
-# Esc opens it, but only when nothing in the room wanted that Esc (a menu, a moment, the pipe). The pad's B is not an opener.
+# M: sound off and on, as in the web room (not in the debug grid, where the copies share one mixer).
+# Esc opens the screen, but only when nothing in the room wanted that Esc (a menu, a moment, the pipe). The pad's B is not an opener.
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE and not e.has_meta("pad"):
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_M and not Slot.grid(self):
+		rows.mute.button_pressed = not rows.mute.button_pressed
+		get_viewport().set_input_as_handled()
+	elif e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE and not e.has_meta("pad"):
 		show_menu()
 		get_viewport().set_input_as_handled()

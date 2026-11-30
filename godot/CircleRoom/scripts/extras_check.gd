@@ -112,6 +112,12 @@ func _ready() -> void:
 		for line in x.music.PIECES[p].bars:
 			for token in line[0].split(" "):
 				made += x.music.voicing(x.music.chord(token.split(":")[0]), 53).size()
+	if not Slot.grid(self):
+		var master := AudioServer.get_bus_index("Master")
+		await tap(KEY_M)
+		var off: bool = AudioServer.is_bus_mute(master) and Settings.values.mute
+		await tap(KEY_M)
+		ok("M turns the sound off and on", off and not AudioServer.is_bus_mute(master))
 	ok("every chord can be read", made > 100 and x.music.midi("A4") == 69 and x.music.midi("Bb4") == 70, made)
 	# --- settings
 	ok("checks start from the defaults", Settings.values == Settings.DEFAULTS, Settings.values)
@@ -264,6 +270,13 @@ func _room_save() -> void:
 	g.parse(text)
 	x.keep.restore(g, false)
 	ok("furniture comes back", room.parts.desk.on == desk and room.parts.desk.t == (1.0 if desk else 0.0))
+	var hands = room.player.hands
+	var hearth: Dictionary = g.get_value("circle", "hearth")
+	ok("candles and stove are written down", hearth.candles.size() == hands.fire.CANDLES.size() and hearth.stove == hands.fire.target)
+	var bench: bool = g.get_value("circle", "bench")
+	hands.cozy.bench.on = not bench
+	x.keep.restore(g, false)
+	ok("the reading bench comes back", hands.cozy.bench.on == bench)
 	ok("the violet is still in your hand", room.together.violet)
 	ok("coming through a door leaves you at the door", me.pos.distance_to(spot) > 0.4)
 	x.keep.restore(g, true)
