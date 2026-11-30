@@ -89,6 +89,18 @@ func _ready() -> void:
 	for k in names:
 		await tap(k)
 	await wait(3.2)
+	for k in ["sky", "shut"]:
+		var at: Vector3 = room.parts[k].pos
+		var spot := Vector2(at.x, at.z)
+		stand(spot + (c - spot).normalized() * 0.8, spot)
+		me.pitch = 0.0
+		await frames(3)
+		ok(k + " prompt", me.target == k and me.words(k) == room.WORDS[k][0], [me.target, me.pos])
+		await tap(KEY_E)
+		await wait(2.5)
+		ok(k + " moves with E", room.parts[k].on, room.parts[k].t)
+		await tap(KEY_E)
+	await wait(2.5)
 	var l: Vector3 = me.ladder_point()
 	stand(c, Vector2(l.x, l.z))
 	await frames(3)
