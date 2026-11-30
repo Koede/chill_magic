@@ -163,7 +163,10 @@ function start(cfg) {
   ctx.read = (title, html) => { panel.firstElementChild.innerHTML = '<h3>' + title + '</h3>' + html + '<p><small>E, Esc or tap to close</small></p>'; panel.classList.add('on'); ctx.ui('open'); };
   const closePanel = () => { if (panel.classList.contains('on')) ctx.ui('close'); panel.classList.remove('on'); };
   panel.addEventListener('pointerdown', e => { e.stopPropagation(); closePanel(); });
-  ctx.go = href => { fade.style.opacity = 1; setTimeout(() => { if (!(window.Wrenhaven && Wrenhaven.go && Wrenhaven.go(href))) location.href = href; }, 650); };
+  ctx.go = href => { fade.style.opacity = 1; setTimeout(() => {
+    // inside the game shell (web/game/) the shell swaps areas; if it does not take this door, say so rather than navigate the frame away
+    try { if (window.Wrenhaven && window.Wrenhaven.go && window.Wrenhaven.go(new URL(href, location.href).href)) return; if (window.Wrenhaven && window.Wrenhaven.embedded) { fade.style.opacity = 0; ctx.stuck('The way is stuck. Not that way, not yet.'); return; } } catch (e) {}
+    location.href = href; }, 650); };
   ctx.stuck = what => { ctx.toast(what || 'The door is stuck. Nothing gives, however hard you push.'); ctx.sfx('foley/door_creak_open', { volume: .3, rate: .6 }); };
 
   // ---- animation helpers: ctx.anim(seconds, k => ..., done)
