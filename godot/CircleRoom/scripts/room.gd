@@ -46,6 +46,7 @@ func _ready() -> void:
 	_lights()
 	_glows()
 	_parts()
+	_shell()
 	_sounds()
 	_motes()
 	player = preload("res://scripts/walker.gd").new()
@@ -300,3 +301,56 @@ func _motes() -> void:
 	p.mesh = q
 	p.position = v3(data.centre) + Vector3.UP * 1.6
 	add_child(p)
+
+# --- the way to the Lantern Bath: the seashell on the bubble den's turning shelf (web/bedroom/playable.html, SHELL and cabW(0, 1.08, 1.7)).
+# Its position is that frame worked out by hand: bearing 95 degrees on the den's wall. The turning shelf itself is not in this room yet,
+# so the shell just sits there. Open it with E (walker.gd) and it opens onto the bath.
+const SHELL_AT := Vector3(4.626, 0.94, -0.753)
+var shell_hinge: Node3D
+var shell_busy := false
+
+func _shell() -> void:
+	var pearl := StandardMaterial3D.new()
+	pearl.albedo_color = Color(0.965, 0.90, 0.86)
+	pearl.roughness = 0.35
+	pearl.emission_enabled = true
+	pearl.emission = Color(1.0, 0.72, 0.78)
+	pearl.emission_energy_multiplier = 0.12
+	var g := Node3D.new()
+	g.position = SHELL_AT
+	g.scale = Vector3.ONE * 0.3
+	add_child(g)
+	var base := _shell_half(pearl)
+	base.rotation.x = PI
+	g.add_child(base)
+	shell_hinge = Node3D.new()
+	shell_hinge.position = Vector3(0, 0.01, -0.1)
+	g.add_child(shell_hinge)
+	var lid := _shell_half(pearl)
+	lid.position = Vector3(0, 0, 0.1)
+	shell_hinge.add_child(lid)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.75, 0.82)
+	glow.light_energy = 0.4
+	glow.omni_range = 0.7
+	glow.position = Vector3(0, 0.2, 0)
+	g.add_child(glow)
+
+func _shell_half(m: Material) -> MeshInstance3D:
+	var s := SphereMesh.new()
+	s.radius = 0.15
+	s.height = 0.3
+	var mi := MeshInstance3D.new()
+	mi.mesh = s
+	mi.material_override = m
+	mi.scale = Vector3(1, 0.55, 0.8)
+	return mi
+
+func open_shell() -> void:
+	if shell_busy:
+		return
+	shell_busy = true
+	var tw := create_tween()
+	tw.tween_property(shell_hinge, "rotation:x", -1.1, 0.6)
+	await get_tree().create_timer(0.9).timeout
+	get_tree().change_scene_to_file("res://scenes/bath.tscn")

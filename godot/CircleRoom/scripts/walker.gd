@@ -49,8 +49,6 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif k == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
-		elif k == KEY_B:
-			get_tree().change_scene_to_file("res://scenes/bath.tscn")
 		elif k == KEY_E or k == KEY_ENTER:
 			use()
 		elif KEYS.has(k):
@@ -88,6 +86,10 @@ func look() -> String:
 	if flat.length() < 1.5 and ahead.dot(flat.normalized()) > score:
 		best = "ladder"
 		score = ahead.dot(flat.normalized())
+	var sh: Vector3 = room.SHELL_AT - position
+	if sh.length() < 1.6 and (-global_basis.z).dot(sh.normalized()) > maxf(score, 0.75):
+		best = "shell"
+		score = (-global_basis.z).dot(sh.normalized())
 	for who in room.NAMES:
 		var to: Vector3 = room.person_pos(who) + Vector3.UP * 1.0 - position
 		var d := (-global_basis.z).dot(to.normalized())
@@ -106,6 +108,8 @@ func look() -> String:
 	return best
 
 func words(k: String) -> String:
+	if k == "shell":
+		return "open the seashell"
 	if room.NAMES.has(k):
 		return "talk to " + room.NAMES[k]
 	if k != "ladder":
@@ -117,7 +121,9 @@ func words(k: String) -> String:
 func use() -> void:
 	if target == "":
 		return
-	if room.NAMES.has(target):
+	if target == "shell":
+		room.open_shell()
+	elif room.NAMES.has(target):
 		room.say(target, ["hello", "hello", "idle", "stare"].pick_random())
 	elif target != "ladder":
 		room.flip(target)
