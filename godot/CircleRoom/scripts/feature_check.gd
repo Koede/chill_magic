@@ -190,7 +190,7 @@ func room() -> void:
 				await moment("the greeting at the door, visit %d" % visit, t.greet, 90.0, true)
 				measure = false
 				ok("she stops at a comfortable distance, visit %d" % visit, head_near > 0.5, "%.2f m, nearest head to your eyes" % head_near)
-				ok("her hands never pass the camera, visit %d" % visit, held > 30 and hand_ahead > 0.08 and hand_near > 0.25, "%.2f m ahead at least, %.2f m away, %d frames held" % [hand_ahead, hand_near, held])
+				ok("her hands never pass the camera, visit %d" % visit, held > 30 and hand_ahead > 0.15 and hand_near > 0.38, "%.2f m ahead at least, %.2f m away, %d frames held" % [hand_ahead, hand_near, held])
 				var waited := 0.0
 				while waited < 25.0 and s.folk.figures.values().any(func(f): return f.mode != "home"):
 					await wait(0.5)
