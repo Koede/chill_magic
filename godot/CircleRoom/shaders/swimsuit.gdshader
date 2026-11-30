@@ -75,10 +75,9 @@ void fragment() {
 		cloth *= mix(1.0, 1.12, hem) * mix(1.0, 0.82, lip);
 		rough = 0.78;
 	} else if (cover < 0.0) {
-		ALBEDO = texture(skin, UV).rgb * mix(1.0, 0.85, wet);
-		ROUGHNESS = mix(0.7, 0.35, wet);
-		SPECULAR = mix(0.5, 0.7, wet);
-		return;
+		// your arms and shins: skin, a little glossy when wet
+		cloth = texture(skin, UV).rgb * mix(1.0, 1.36, wet);
+		rough = 0.7;
 	} else {
 		// linen: a stripe in the weave, a sash tied at the waist, a rolled and tucked top edge, soft folds in the skirt, a bound hem
 		float weave_k = 0.92 + 0.08 * step(0.5, fract(rest.y * 55.0)) + 0.04 * step(0.5, fract(rest.x * 55.0));
