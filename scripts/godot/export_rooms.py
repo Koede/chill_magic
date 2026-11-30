@@ -98,6 +98,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             share(OUT / name)
             tidy()
         else:
+            if name == "library.json":
+                compact(OUT / name)
             audio()
         self.send_response(204)
         self.end_headers()
@@ -168,6 +170,56 @@ def tidy():
             f.unlink()
 
 
+def compact(path: Path):
+    """The library's flames keep flickering after they are lit, so every use seems to go on for ever. Leave that
+    flicker out (wing_library.gd makes it again), end each use when it is really over, and keep one round of repeats."""
+    room = json.loads(path.read_text(encoding="utf-8"))
+    flames = {g["n"] for g in room["glows"]}
+    for key in ("flames", "glows", "nookFlames", "nookGlows"):
+        flames.update(room["named"].get(key, []))
+    differ = lambda a, b, at: any(abs(a[i] - b[i]) > 0.004 for i in at)
+    before = path.stat().st_size
+    for thing in room["ix"]:
+        for step in thing["steps"]:
+            tracks, last = [], 0.0
+            for track in step["tracks"]:
+                keys = track["k"]
+                flicker = track["n"] in flames
+                # time, position 1-3, turn 4-7, size 8-10, shown 11, opacity 12, glow 13
+                at = (1, 2, 3, 4, 5, 6, 7, 11, 12) if flicker else range(1, 14)
+                if not any(differ(k, keys[0], at) for k in keys):
+                    continue
+                end = max(i for i in range(len(keys)) if i == 0 or differ(keys[i], keys[i - 1], at))
+                track["k"] = keys[:end + 1]
+                last = max(last, keys[end][0])
+                tracks.append(track)
+            step["tracks"] = tracks
+            cam = step.get("cam")
+            if cam:
+                end = max(i for i in range(len(cam)) if i == 0 or differ(cam[i], cam[i - 1], range(1, 6)))
+                step["cam"] = cam[:end + 1]
+                last = max(last, cam[end][0])
+            if step["mode"] != "walk" and cam:
+                step["cam"] = [c for c in step["cam"] if c[0] <= 2.0]     # you are settled well before this
+                last = min(last, 2.0)
+            last = max([last] + [e["t"] for e in step["events"]])
+            step["dur"] = round(min(step["dur"], max(0.6, last + 0.1)), 3)
+
+        def sign(s):
+            return json.dumps([s["label"], s["mode"], [[e["type"], e.get("text"), e.get("name")] for e in s["events"]],
+                               sorted([t["n"], [round(v, 1) for v in t["k"][-1][1:12]]] for t in s["tracks"] if t["n"] not in flames),
+                               s["labels"], s["enabled"], [round(v, 1) for v in s["cam"][-1][1:]] if s.get("cam") else 0])
+        signs = [sign(s) for s in thing["steps"]]
+        n = len(signs)
+        found = next(((start, period) for period in range(1, n // 2 + 1) for start in range(0, n - 2 * period + 1)
+                      if all(signs[k] == signs[k + period] for k in range(start, n - period))), None)
+        if found:
+            thing["steps"] = thing["steps"][:found[0] + found[1]]
+            thing["loop"] = found[0]
+    path.write_text(json.dumps(room, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"{path.name}: {before / 1e6:.1f} MB -> {path.stat().st_size / 1e6:.1f} MB", flush=True)
+
+
 def audio():
     """Copy the sounds the exported rooms ask for into the Godot project."""
     # footsteps, and the loops under each room (AMBIENT in scripts/wing.gd)
@@ -197,6 +249,8 @@ def audio():
 if __name__ == "__main__":
     if sys.argv[1:] == ["audio"]:
         audio()
+    elif sys.argv[1:] == ["compact"]:
+        compact(OUT / "library.json")
     elif sys.argv[1:] == ["share"]:
         for f in sorted(OUT.glob("*.glb")):
             share(f)

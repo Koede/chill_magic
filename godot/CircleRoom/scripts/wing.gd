@@ -41,6 +41,7 @@ var plays := []
 var sways := {}
 var spins := []
 var puffs := []
+var windows := []      # the library's rain-streaked panes
 var mood := -1
 var clock := 0.0
 var secrets := {}
@@ -300,6 +301,10 @@ func set_mood(i: int, quiet := false) -> void:
 	for p in puffs:
 		if m.looks.has(p.id):
 			p.mat.set_shader_parameter("opacity", m.looks[p.id].a)
+	for w in windows:
+		w.set_shader_parameter("uRain", {"drizzle": 0.3, "rain": 0.6, "storm": 1.0}.get(m.id, 0.2))
+		w.set_shader_parameter("uGold", 1.0 if m.id == "gold" else 0.0)
+		w.set_shader_parameter("uWarm", 0.0 if m.id == "gold" else 0.55)
 	if extra != null and extra.has_method("mood"):
 		extra.mood(m.id)
 	if not quiet and m.toast != "":
@@ -320,8 +325,9 @@ func _look(n: String, alpha: float, energy: float, tint = null) -> void:
 		elif c.has_meta("soft"):
 			var sm: ShaderMaterial = c.material_override
 			if c.get_meta("soft") == "glow":
-				sm.set_shader_parameter("strength", alpha * 1.3)
-				if tint != null:
+				var plain: bool = tint == null or (tint[0] > 0.98 and tint[1] > 0.98 and tint[2] > 0.98)
+				sm.set_shader_parameter("strength", alpha * (0.45 if c.get_meta("plain", false) else 1.3))
+				if tint != null and not plain:
 					sm.set_shader_parameter("tint", v3(tint))
 			else:
 				sm.set_shader_parameter("opacity", alpha)
@@ -331,7 +337,7 @@ func _look(n: String, alpha: float, energy: float, tint = null) -> void:
 		var list := []
 		for i in node.mesh.get_surface_count():
 			var src: Material = node.mesh.surface_get_material(i)
-			if src is BaseMaterial3D:
+			if src is BaseMaterial3D and not src.resource_name.begins_with("fx_shader"):    # those have their own stand-ins
 				var m: BaseMaterial3D = src.duplicate()
 				node.set_surface_override_material(i, m)
 				list.append({"m": m, "energy": m.emission_energy_multiplier, "e0": 0.0, "mode": m.transparency})
@@ -365,11 +371,11 @@ func _shaders() -> void:
 			var s: Dictionary = by_name[m.resource_name]
 			if not made.has(s.name):
 				made[s.name] = _fx(s)
-			if made[s.name] == null:
-				node.visible = false
-			else:
-				node.set_surface_override_material(i, made[s.name])
-				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var look: Material = made[s.name]
+			if s.kind == "window" and id == "library":
+				look = _window(node)
+			node.set_surface_override_material(i, look)
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _fx(s: Dictionary) -> Material:
 	if s.kind == "fire":
@@ -390,7 +396,20 @@ func _fx(s: Dictionary) -> Material:
 		g.cull_mode = BaseMaterial3D.CULL_DISABLED
 		g.albedo_color = Color(0.07, 0.12, 0.17)
 		return g
-	return null
+	# light beams and other web-only effects: left clear
+	var none := StandardMaterial3D.new()
+	none.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	none.albedo_color = Color(0, 0, 0, 0)
+	return none
+
+func _window(node: MeshInstance3D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/wing_window.gdshader")
+	var box := node.mesh.get_aabb()
+	m.set_shader_parameter("uSize", Vector2(maxf(box.size.x, box.size.z), box.size.y))
+	m.set_shader_parameter("uT", node.global_basis.x.normalized())
+	windows.append(m)
+	return m
 
 func _soft(kind: String, n: String, mat: ShaderMaterial, mesh: Mesh) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -408,12 +427,13 @@ func _glows() -> void:
 			continue
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/glow.gdshader")
-		m.set_shader_parameter("tint", v3(g.color))
-		m.set_shader_parameter("strength", g.alpha * 1.3)
+		var plain: bool = g.color[0] > 0.98 and g.color[1] > 0.98 and g.color[2] > 0.98
+		m.set_shader_parameter("tint", Vector3(1.0, 0.42, 0.1) if plain else v3(g.color))
+		m.set_shader_parameter("strength", g.alpha * (0.45 if plain else 1.3))
 		m.set_shader_parameter("sharpness", 2.2)
 		var q := QuadMesh.new()
 		q.center_offset = Vector3(0.5 - g.center[0], 0.5 - g.center[1], 0)
-		_soft("glow", g.n, m, q)
+		_soft("glow", g.n, m, q).set_meta("plain", plain)
 	for s in data.sprites:
 		if not nodes.has(s.n) or s.image == "":
 			continue

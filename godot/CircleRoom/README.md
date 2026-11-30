@@ -27,11 +27,13 @@ People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godo
 
 ## The other rooms
 
-The observatory is ported from the web page (more rooms follow the same way). Climb to the gallery and use the small door (E, then a number), or start there: `godot --path . -- --room=observatory`. Walk, look and E as usual; number keys (T and G where the room has them) change the weather or hour; arrows turn pages; Esc gets up; Backspace or the room's own door comes back.
+The observatory, potion lab, greenhouse, overgrown garden and library, ported from the web pages. Climb to the gallery and use the small door (E, then a number), or start in one: `godot --path . -- --room=observatory` (`potion-lab`, `greenhouse`, `garden`, `library`). Walk, look and E as usual; number keys (T and G where the room has them) change the weather or hour; arrows turn pages; J opens your journal; Esc gets up; Backspace or the room's own way out comes back.
 
-How it works: `python scripts/godot/export_rooms.py` serves the web game on port 8793; opening `/web/<room>/index.html?export&w=1&nostart` makes the page step itself by hand, use every interactable, and save what it said, played and moved, with the model, to `model/wings/<room>.glb` and `.json`. `scripts/wing.gd` (room), `wing_walk.gd` (you), `wing_<room>.gd` (what only that room does; the observatory's telescope, drizzle and orrery) and `wing_door.gd` (the door) play it. Words and movements are the web room's own: change the web room, then export again. Random lines are the ones drawn during the export, and each use of a thing replays in the order recorded.
+One pipeline serves them all. `python scripts/godot/export_rooms.py` serves the web game on port 8793; opening `/web/<room>/index.html?export&w=1&nostart` makes the page step itself by hand, use every interactable, and save what it said, played and moved, with the model, to `model/wings/<room>.glb` and `.json` (pictures go to `model/wings/tex`, named by content, so rooms share them). The library takes about ten minutes. Export only the room whose web page changed.
 
-Check one room: `python scripts/godot/grid_run.py --path godot/CircleRoom --scene res://scenes/wings/observatory.tscn -- --wingtest --room=observatory`; the door: the same with just `-- --doortest`.
+`scripts/wing.gd` (room), `wing_walk.gd` (you) and `wing_door.gd` (the door) play it. What a room works out afresh each time is ported by hand in `wing_<room>.gd`: the telescope and drizzle; brewing and the recipe book; herb beds, watering can, mister, Gerald and the storm flower; rain and the moonkoi crumb; the match and candles, globe, carving, clock, rune and floating books. Everything else replays in the order recorded, with the random lines drawn during the export. Not carried over: web sound beds (a few loops stand in), library recordings that live only in `library-sounds.js` (the nearest recording in `assets/audio` is used), saved secrets between visits (only the recipe book is saved), and the rooms behind other doors (those say the way is stuck).
+
+Check one room (a few minutes): `python scripts/godot/grid_run.py --path godot/CircleRoom --scene res://scenes/wings/<room>.tscn -- --wingtest --room=<room>`; the door: the same with only `-- --doortest`.
 
 ## Movement, steam and bubbles
 
