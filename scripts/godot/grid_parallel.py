@@ -1,12 +1,12 @@
-"""The 3 x 3 grid as nine separate games, so every processor core helps: much faster than nine views in one game.
+"""The 2 x 2 grid as up to four separate games, so every processor core helps: much faster than nine views in one game.
 
     python scripts/godot/grid_parallel.py                         every check
     python scripts/godot/grid_parallel.py test bedtest feat:kiss  just these
     python scripts/godot/grid_parallel.py --rerun-failed          only what failed last time
 
-Each check takes a cell on screen (scripts/godot/grid_run.py), as many at once as memory allows. Runs that pass are
+Each check takes a cell on screen (scripts/godot/grid_run.py), at most four at once. Runs that pass are
 recorded in shots/passed.md; failures go into shots/ledger.md with their test number. Nothing is run twice for
-nothing: fixes are merged first (a run is refused while a claude/* branch holds commits this checkout lacks), and
+nothing: finished fixes are merged first (a run is refused while one marked fixed on the debug board is unmerged), and
 --rerun-failed runs only what failed, and only once the code has changed since it failed.
 """
 import hashlib
@@ -19,6 +19,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
+
+import debug_board
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
@@ -78,13 +80,12 @@ def git(*args: str) -> str:
 
 
 def unmerged() -> list:
-    """Branches of fixes that are committed but not yet part of this checkout."""
-    out = []
-    for branch in git("for-each-ref", "--format=%(refname:short)", "refs/heads/claude/p-*").splitlines():
-        count = git("rev-list", "--count", f"HEAD..{branch}")
-        if count not in ("", "0"):
-            out.append(f"{branch} ({count} commits)")
-    return out
+    """Fixes their owners have marked finished on the debug board that this checkout still lacks. Work in progress on a
+    branch doesn't hold a run up."""
+    with debug_board.board() as data:
+        done = {c["who"] for c in data["claims"].values() if c["state"].startswith("fixed")}
+    return sorted(f"claude/{who}" for who in done
+                  if git("rev-list", "--count", f"HEAD..claude/{who}") not in ("", "0"))
 
 
 def version() -> str:
@@ -119,7 +120,7 @@ def main() -> int:
     round_ = 2 if "--rerun-failed" in sys.argv else 1
     tested = version()
     print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
-    with ThreadPoolExecutor(max_workers=9) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         for done in as_completed([pool.submit(run, name, round_) for name in todo]):
             name, passed, failed = done.result()
             if passed < 0:
