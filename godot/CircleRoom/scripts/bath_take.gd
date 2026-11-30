@@ -92,14 +92,39 @@ func _body() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0
 	# the linen tied round you in the web bath (waist, lap, skirt) is dyed to match the wrap, so they read as one
-	var linen := StandardMaterial3D.new()
-	linen.albedo_color = Folk.YOUR_LINEN
-	linen.roughness = 1.0
-	linen.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var linen := BathCloth.linen(Folk.YOUR_LINEN)
 	for k in mini(3, cloth.size()):
 		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
 			if c is MeshInstance3D:
 				c.material_override = linen
+	# the towel she wraps round you and the one Wynn lays over your shoulders: thick terry with rolled edges, not a
+	# single sheet that shows as a pale slab from the side
+	for k in range(3, cloth.size()):
+		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
+			if c is MeshInstance3D and c.mesh != null:
+				c.mesh = BathCloth.thick_from(c.mesh, 0.012)
+				c.material_override = BathCloth.terry(BathCloth.CREAM if k == 3 else BathCloth.ROSE, BathCloth.SAGE)
+	_carried_towels()
+
+# The recording carries the towels by their transform only (its towels were cloth sheets with nothing to export). The two
+# folded towels on the rail in the room are those towels: they go where the recording takes them, and away when it parks them.
+var rail := {}           # prop index -> [MeshInstance3D, its transform at rest, the prop's transform at rest]
+func _carried_towels() -> void:
+	var first: Dictionary = data.takes.sit.frames[0]
+	for i in cloth_info:
+		var e: Dictionary = first.props[i]
+		if not e.has("x"):
+			continue
+		var home := _xf(e.x, e.x, 0.0)
+		var best: MeshInstance3D = null
+		var near := 0.35
+		for mi: MeshInstance3D in b.room_node.find_children("*", "MeshInstance3D", true, false):
+			var at: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+			if at.distance_to(home.origin) < near and mi.get_aabb().size.length() < 0.9 and not rail.values().any(func(r): return r[0] == mi):
+				near = at.distance_to(home.origin)
+				best = mi
+		if best != null:
+			rail[i] = [best, best.global_transform, home]
 
 func _show_you(on: bool) -> void:
 	if you != null:
@@ -254,6 +279,11 @@ func _xf(a: Array, c: Array, k: float) -> Transform3D:
 func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
 	var n: Node3D = props[i]
 	if n == null:
+		return
+	if rail.has(i) and e0.has("x"):
+		var r: Array = rail[i]
+		r[0].visible = e0.show
+		r[0].global_transform = _xf(e0.x, e1.x, k) * (r[2] as Transform3D).affine_inverse() * (r[1] as Transform3D)
 		return
 	if cloth_info.has(i):
 		# a towel is drawn from its recorded shape rather than moved as a solid thing
