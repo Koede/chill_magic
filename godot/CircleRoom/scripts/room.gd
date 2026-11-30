@@ -93,6 +93,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/feature_check.gd").new())
 	if Slot.has(self, "--tourtest"):
 		add_child(load("res://scripts/tour_check.gd").new())
+	if Slot.has(self, "--triggerstest"):
+		add_child(load("res://scripts/triggers_check.gd").new())
 	if Slot.has(self, "--dialoguetest"):
 		add_child(load("res://scripts/dialogue_check.gd").new())
 	if Slot.has(self, "--moretest"):

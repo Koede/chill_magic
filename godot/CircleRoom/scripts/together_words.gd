@@ -7,6 +7,7 @@ extends "res://scripts/together_more.gd"
 const POINTS := [0, 6, 20, 44, 80, 130]      # points at which each heart is full (memory.json hearts.pointsToNext)
 const DAY_CAP := 8                           # from each of them, silently
 const NIGHTS := [3, 7, 14, 30, 50, 100]
+const SAID := 8                              # the last lines you typed that are kept
 const LONG_WORDS := ["work", "school", "exam"]
 
 var clock := 0.0             # seconds spent in the room, for "a little while ago"
@@ -27,6 +28,8 @@ func tidy() -> void:
 	for k in fresh:
 		if not memory.has(k):
 			memory[k] = fresh[k]
+	var typed: Array = memory.get("said", []) if memory.get("said") is Array else []
+	memory.said = typed.filter(func(x): return x is String).slice(-SAID)
 	for who in NAMES:
 		var m: Dictionary = memory[who]
 		m.pts = maxf(float(m.get("pts", 0.0)), pts_of(float(m.love)))
@@ -164,6 +167,18 @@ func sleep() -> void:
 		await line(who, str(data.keep.nights[who]).replace("{n}", str(int(memory.nights))))
 
 # ---------------------------------------------------------------- what they keep of what you type
+# the last few things you typed, as the web page keeps them; never while you have asked them not to remember, and never
+# anything that set off the safety message
+func answer(who: String, text: String) -> String:
+	tidy()
+	var low := text.to_lower().replace("\u2018", "'").replace("\u2019", "'")
+	if memory.remember and _found(CRISIS, low) == null:
+		memory.said.append(text.left(140))
+		while memory.said.size() > SAID:
+			memory.said.pop_front()
+		save()
+	return await super.answer(who, text)
+
 func topic_of(text: String) -> Dictionary:
 	var found := super.topic_of(text)
 	if found.is_empty() or found.word == "":
@@ -443,6 +458,7 @@ func memory_menu(who: String) -> void:
 # "facts" lets go of what you told them; "stop" also keeps nothing new; "all" is a clean beginning
 func forget(how: String) -> void:
 	memory.facts = []
+	memory.said = []
 	memory.mood = ""
 	topics_said.clear()
 	share = {}

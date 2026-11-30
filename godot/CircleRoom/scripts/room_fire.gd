@@ -23,6 +23,7 @@ var hands
 var room
 var candles := []          # {pos, level, target, glows: [], lamp: Array or null, needs}
 var match_left := 0.0
+var just_lit := ""         # the wick your match caught last, while the match still burns
 var match_node: Node3D
 var match_flame: Node3D
 var match_light: OmniLight3D
@@ -105,6 +106,8 @@ func _match_words(with_flame: String) -> String:
 	return with_flame if match_left > 0.0 else "strike a match"
 
 func _candle_words(c: Dictionary) -> String:
+	if c.id == just_lit and match_left > 0.0 and c.level > 0.5:
+		return "pass a finger by the flame"
 	if c.target > 0.0 or (c.needs != "" and room.parts[c.needs].t < 0.9):
 		return ""
 	return _match_words("touch the flame to the wick")
@@ -114,11 +117,16 @@ func strike() -> void:
 	hands.sound("match_strike.ogg", -4.0)
 
 func light_candle(c: Dictionary) -> void:
+	if c.target > 0.0:
+		just_lit = ""
+		hands.touched("elenwe", "pokedCandle")
+		return
 	if match_left <= 0.0:
 		strike()
 		return
 	c.target = 1.0
 	c.level = 0.08
+	just_lit = c.id
 	_keep()
 	hands.noticed("candle")
 	await get_tree().create_timer(0.5).timeout
