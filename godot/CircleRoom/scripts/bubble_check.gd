@@ -1,6 +1,6 @@
 extends Node
-## The blockout kitchen room's own check. start() builds the room with -- --bubble; with -- --bubbletest it also takes
-## pictures and walks the stair, with --bubble or, for the room as it was, without. --out=<folder>, --only=pictures,
+## The kitchen room's own check. start() builds the room (always, unless -- --nobubble); with -- --bubbletest it also
+## takes pictures and walks the stair, or with --nobubble shows the room as it was. --out=<folder>, --only=pictures,
 ## hours, walks or speed.
 
 const B := preload("res://scripts/bubble_kitchen.gd")
@@ -12,7 +12,7 @@ var out := "res://shots/bubble"
 var on := false
 
 static func start(r) -> void:
-	if Slot.has(r, "--bubble"):
+	if B.on(r):
 		var b = B.new()
 		r.add_child(b)
 		b.setup(r)
@@ -85,7 +85,7 @@ func hour(i: int) -> void:
 
 func _ready() -> void:
 	me = room.player
-	on = Slot.has(self, "--bubble")
+	on = B.on(self)
 	var only := ""
 	for a in Slot.args(self):
 		if a.begins_with("--out="):
