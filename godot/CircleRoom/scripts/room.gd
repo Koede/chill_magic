@@ -64,10 +64,10 @@ func _ready() -> void:
 	_parts()
 	_sounds()
 	_motes()
-	player = (load("res://scripts/bubble_walker.gd") if Slot.has(self, "--bubble") else preload("res://scripts/walker.gd")).new()
+	player = (load("res://scripts/bubble_walker.gd") if load("res://scripts/bubble_kitchen.gd").on(self) else preload("res://scripts/walker.gd")).new()
 	player.room = self
 	add_child(player)
-	folk = load("res://scripts/bubble_folk.gd" if Slot.has(self, "--bubble") else "res://scripts/circle_walk.gd").new()
+	folk = load("res://scripts/bubble_folk.gd" if load("res://scripts/bubble_kitchen.gd").on(self) else "res://scripts/circle_walk.gd").new()
 	add_child(folk)
 	folk.setup(self)
 	var steam = preload("res://scripts/steam.gd").new()

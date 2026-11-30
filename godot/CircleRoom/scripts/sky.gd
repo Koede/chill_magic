@@ -309,7 +309,7 @@ func _outside(dt: float) -> void:
 	outside.flash = flash
 	# where you stand, measured from the big bay, moves the outside eye a little: that is the parallax
 	var bay := Vector3(room.data.centre[0] + 2.3 * sin(PI / 4), 1.3, room.data.centre[2] + 2.3 * cos(PI / 4))
-	bay += load("res://scripts/bubble_kitchen.gd").bay_shift() if Slot.has(self, "--bubble") else Vector3.ZERO
+	bay += load("res://scripts/bubble_kitchen.gd").bay_shift() if load("res://scripts/bubble_kitchen.gd").on(self) else Vector3.ZERO
 	var o := cam.global_position - bay
 	var a := deg_to_rad(100.0)
 	var eye: Vector3 = outside.WCAM + Vector3(cos(a) * 1.6 + (o.x * cos(TURN) - o.z * sin(TURN)) * PARALLAX, o.y * PARALLAX, sin(a) * 1.6 + (o.x * sin(TURN) + o.z * cos(TURN)) * PARALLAX)
