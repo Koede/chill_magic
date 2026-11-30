@@ -32,6 +32,7 @@ Secrets stay hidden until found (found ones are remembered in localStorage).
 - Brewing table (west): measure up to three herbs from the six jars into the dish, then pour into Old Bubbles. Known pairs make named potions; any other mix is a cosmetic "X and Y Brew"; three of one herb is a harmless pink-smoke mishap. New brews write into the recipe book (localStorage `wren-potion-book`).
 - Armchair by the furnace (south): sit, look around, walk to stand.
 - `ctx.go` in `kit.js` asks the game shell (`Wrenhaven.go`) first; if embedded and the shell refuses the door, the room says the way is stuck instead of navigating the frame away.
+
 ## Observatory furnishing (round three)
 
 - Tall south window with a stone **window seat for two** (cushions, quilt), a stool at the chart table and a velvet armchair by the stove: all sittable (move to stand).
