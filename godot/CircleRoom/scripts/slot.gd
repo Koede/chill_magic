@@ -88,6 +88,7 @@ static func result(n: Node, what: String, good: bool) -> void:
 	if vp.has_meta("slot"):
 		vp.get_meta("host").result(vp, what, good)
 	elif not good:
+		DebugFilm.moment("FAIL " + what)
 		issue(n, what)
 
 # a self-check is done
