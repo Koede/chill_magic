@@ -1,5 +1,5 @@
-"""Run one Godot check inside the shared 3 x 3 grid on screen, from any worktree. Every debug run goes through this, so
-no loose single windows open: each run takes one of nine fixed cells, and waits its turn when they are all busy or the
+"""Run one Godot check inside the shared 2 x 2 grid on screen, from any worktree. Every debug run goes through this, so
+no loose single windows open: each run takes one of four fixed cells, and waits its turn when they are all busy or the
 machine is short of memory.
 
     python scripts/godot/grid_run.py --path <worktree>/godot/CircleRoom -- --bedtest
@@ -18,9 +18,12 @@ import tempfile
 import time
 from pathlib import Path
 
+import debug_board
+
 GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
 SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
-COLUMNS = 3
+COLUMNS = 2
+WINDOWS = 4              # never more game windows than this at once, across every worktree
 NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
 
 
@@ -59,8 +62,8 @@ def take_slot(label: str) -> Path:
                 busy += 1
             else:
                 slot.unlink(missing_ok=True)
-        if busy == 0 or (busy < 9 and free_gb() >= NEEDED_GB):
-            for n in range(9):
+        if busy == 0 or (busy < WINDOWS and free_gb() >= NEEDED_GB):
+            for n in range(WINDOWS):
                 slot = SLOTS / f"{n}.slot"
                 try:
                     with open(slot, "x") as f:
@@ -83,10 +86,22 @@ def main() -> int:
     ap.add_argument("--script")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--fixed-fps", type=int, default=30)
+    ap.add_argument("--force", action="store_true", help="run even though the debug board says it repeats a run")
     args = ap.parse_args(argv[:cut])
     user = argv[cut + 1:]
     label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
+    who = Path(args.path).resolve().parent.parent.name
+    check = " ".join(a for a in user if not a.startswith(("--photos", "--out"))) or ""
+    if args.script:
+        check = f"{Path(args.script).name} {check}".strip()
+    key = ""
+    if check:
+        key, why = debug_board.start(check, args.path, who, args.force or bool(args.script))
+        if why:
+            print(f"grid: not run, {why} (see {debug_board.PAGE}; --force to override)")
+            return 3
     slot = take_slot(label)
+    state, failed = "stopped", []
     try:
         n = int(slot.stem)
         user32 = ctypes.windll.user32
@@ -108,10 +123,22 @@ def main() -> int:
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(game.pid)], capture_output=True)
                 code = 124
             out.seek(0)
-            sys.stdout.buffer.write(out.read())
+            text = out.read()
+            sys.stdout.buffer.write(text)
+        lines = text.decode("utf-8", "replace").splitlines()
+        failed = [l[5:].split("  ")[0] for l in lines if l.startswith("FAIL ")]
+        noticed = [l[6:] for l in lines if l.startswith("NOTE: ")]
+        noticed += [f"engine {l}" for l in dict.fromkeys(lines) if l.startswith(("WARNING:", "SCRIPT ERROR:")) and not any(w in l for w in ("make owner", "inconsistent", "leaked", "still in use"))]
+        debug_board.ideas(noticed, who, check or "run")
+        if failed:
+            state = "failed"
+        elif code == 0:
+            state = "passed"
         return code
     finally:
         slot.unlink(missing_ok=True)
+        if key:
+            debug_board.end(key, state, failed)
 
 
 if __name__ == "__main__":

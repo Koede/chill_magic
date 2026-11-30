@@ -1,13 +1,15 @@
-"""The 3 x 3 grid as nine separate games, so every processor core helps: much faster than nine views in one game.
+"""The 2 x 2 grid as up to four separate games, so every processor core helps: much faster than nine views in one game.
 
     python scripts/godot/grid_parallel.py                         every check
     python scripts/godot/grid_parallel.py test bedtest feat:kiss  just these
     python scripts/godot/grid_parallel.py --rerun-failed          only what failed last time
 
-Each check takes a cell on screen (scripts/godot/grid_run.py), as many at once as memory allows. Runs that pass are
-recorded in shots/passed.md; only the checks that failed are run again, once. Failures go into shots/ledger.md with
-their test number; the pictures are in each check's shots/.
+Each check takes a cell on screen (scripts/godot/grid_run.py), at most four at once. Runs that pass are
+recorded in shots/passed.md; failures go into shots/ledger.md with their test number. Nothing is run twice for
+nothing: finished fixes are merged first (a run is refused while one marked fixed on the debug board is unmerged), and
+--rerun-failed runs only what failed, and only once the code has changed since it failed.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -17,6 +19,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
+
+import debug_board
 
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
@@ -38,6 +42,8 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
         flags = [f"--{p}" for p in name.split("+")]
         bath = name.split("+")[0] in IN_BATH
     command = [sys.executable, str(RUNNER), "--path", str(GAME), "--timeout", "600"]
+    if "--anyway" in sys.argv:
+        command.append("--force")
     if bath:
         command += ["--scene", "res://scenes/bath.tscn"]
     # no film of every tenth of a second per process (they would overwrite each other): each check takes its own pictures
@@ -48,6 +54,9 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
             passed += 1
         elif line.startswith("FAIL "):
             failed.append((passed + len(failed) + 1, line[5:].split("  ")[0]))
+    if result.returncode == 3:          # the debug board: it would only repeat someone's run
+        print("  skipped  " + (result.stdout.strip().splitlines() or [name])[-1], flush=True)
+        return name, -1, []
     errors = len(re.findall(r"^SCRIPT ERROR", result.stdout, re.M))
     if result.returncode != 0 and not failed:
         failed.append((passed + 1, "stopped without finishing (timeout)" if result.returncode == 124 else f"exit code {result.returncode}"))
@@ -66,14 +75,41 @@ def note(path: Path, head: str, row: str) -> None:
             f.write(row + "\n")
 
 
+def git(*args: str) -> str:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout.strip()
+
+
+def unmerged() -> list:
+    """Fixes their owners have marked finished on the debug board that this checkout still lacks. Work in progress on a
+    branch doesn't hold a run up."""
+    with debug_board.board() as data:
+        done = {c["who"] for c in data["claims"].values() if c["state"].startswith("fixed")}
+    return sorted(f"claude/{who}" for who in done
+                  if git("rev-list", "--count", f"HEAD..claude/{who}") not in ("", "0"))
+
+
+def version() -> str:
+    """What the game's code is right now: the commit plus any edit not committed yet."""
+    return hashlib.sha1((git("rev-parse", "HEAD") + git("diff", "HEAD", "--", "godot/CircleRoom/scripts", "godot/CircleRoom/shaders",
+                                                          "godot/CircleRoom/data")).encode()).hexdigest()
+
+
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     open_file = SHOTS / "failed.json"
+    waiting = unmerged()
+    if waiting and "--anyway" not in sys.argv:
+        print("merge these fixes first, so the run tests them:", ", ".join(waiting))
+        return 2
     if "--rerun-failed" in sys.argv:
-        args = json.loads(open_file.read_text()) if open_file.exists() else []
+        kept = json.loads(open_file.read_text()) if open_file.exists() else {}
+        args = kept.get("checks", []) if isinstance(kept, dict) else kept
         if not args:
             print("nothing failed last time")
             return 0
+        if isinstance(kept, dict) and kept.get("version") == version() and "--anyway" not in sys.argv:
+            print("nothing has been fixed since these failed, so they are not run again:", ", ".join(args))
+            return 2
     todo = args or CHECKS
     started = datetime.now().strftime("%Y-%m-%d %H:%M")
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -81,30 +117,29 @@ def main() -> int:
     clock = time.time()
     total_pass = total_fail = 0
     failing: dict[str, list] = {}
-    for round_ in (1, 2):
-        if not todo:
-            break
-        print(f"round {round_}: {len(todo)} checks: {', '.join(todo)}", flush=True)
-        failing = {}
-        with ThreadPoolExecutor(max_workers=9) as pool:
-            for done in as_completed([pool.submit(run, name, round_) for name in todo]):
-                name, passed, failed = done.result()
-                total_pass += passed
-                total_fail += len(failed)
-                left = len(todo)
-                print(f"  {'passed' if not failed else 'FAILED'}  {name}: {passed} passed, {len(failed)} failed  "
-                      f"[total {total_pass} passed, {total_fail} failed, {time.time() - clock:.0f} s]", flush=True)
-                if not failed:
-                    note(SHOTS / "passed.md", "| run | round | check | tests passed |\n|---|---|---|---|\n", f"| {started} | {round_} | {name} | {passed} |")
-                else:
-                    failing[name] = failed
-                    for index, what in failed:
-                        print(f"      test {index}: {what}", flush=True)
-                        note(SHOTS / "ledger.md", "| run | check | test # | test of run | window | what failed | pictures | reviewed | Linear |\n|---|---|---|---|---|---|---|---|---|\n",
-                             f"| {started} | {name} | {index} |  |  | {what} (round {round_}) | shots/logs | | |")
-        todo = list(failing)
-        open_file.write_text(json.dumps(todo))
-    print(f"DONE in {time.time() - clock:.0f} s: {total_pass} passed, {total_fail} failed; still failing after rerun: {', '.join(failing) or 'none'}")
+    round_ = 2 if "--rerun-failed" in sys.argv else 1
+    tested = version()
+    print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for done in as_completed([pool.submit(run, name, round_) for name in todo]):
+            name, passed, failed = done.result()
+            if passed < 0:
+                continue
+            total_pass += passed
+            total_fail += len(failed)
+            print(f"  {'passed' if not failed else 'FAILED'}  {name}: {passed} passed, {len(failed)} failed  "
+                  f"[total {total_pass} passed, {total_fail} failed, {time.time() - clock:.0f} s]", flush=True)
+            if not failed:
+                note(SHOTS / "passed.md", "| run | round | check | tests passed |\n|---|---|---|---|\n", f"| {started} | {round_} | {name} | {passed} |")
+            else:
+                failing[name] = failed
+                for index, what in failed:
+                    print(f"      test {index}: {what}", flush=True)
+                    note(SHOTS / "ledger.md", "| run | check | test # | test of run | window | what failed | pictures | reviewed | Linear |\n|---|---|---|---|---|---|---|---|---|\n",
+                         f"| {started} | {name} | {index} |  |  | {what} (round {round_}) | shots/logs | | |")
+                open_file.write_text(json.dumps({"version": tested, "checks": list(failing)}))
+    open_file.write_text(json.dumps({"version": tested, "checks": list(failing)}))
+    print(f"DONE in {time.time() - clock:.0f} s: {total_pass} passed, {total_fail} failed; to fix, merge, then --rerun-failed: {', '.join(failing) or 'none'}")
     return 1 if failing else 0
 
 
