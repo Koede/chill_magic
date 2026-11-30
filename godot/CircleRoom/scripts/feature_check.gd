@@ -3,6 +3,7 @@ extends Node
 ##   -- --featuretest --feature=kiss                     (in the grid: --grid=feat:kiss,feat:pipe,...)
 ## "kiss:juniper" picks one companion; without it both are done. Pictures go to shots/feature/<name>/.
 ## Circle room: talk hug kiss pat dance walk bed tea stars bottle gifts greet desk tea_table lanterns roof curtains
+##              safety menu kissframe leave
 ## Bath: wash mirror pipe tub
 
 const BATH := ["wash", "mirror", "pipe", "tub"]
@@ -16,6 +17,7 @@ var bad := 0
 var n := 0
 var filming := false
 var answered := 0.0
+var manual := false      # this feature answers its own menus
 # how near they come in a greeting: nearest head to your eyes, nearest reaching hand ahead of them, frames looked at
 var measure := false
 var head_near := 10.0
@@ -70,6 +72,8 @@ func _process(dt: float) -> void:
 		return
 	if measure:
 		_measure()
+	if manual:
+		return
 	answered -= dt
 	if t.menu_open and answered <= 0.0:
 		answered = 0.5
@@ -138,6 +142,14 @@ func room() -> void:
 		await part(PARTS[feature])
 		return
 	match feature:
+		"safety":
+			await safety()
+		"menu":
+			await menus()
+		"kissframe":
+			await kiss_framing()
+		"leave":
+			await leaving()
 		"talk", "hug", "kiss", "pat", "dance":
 			for who in whom:
 				face(who)
@@ -236,6 +248,245 @@ func key(k: Key) -> void:
 		e.pressed = down
 		Slot.send(self, e)
 		await get_tree().process_frame
+
+# ---------------------------------------------------------------- the real-world safety message
+func tap(k: Key) -> void:
+	await key(k)
+	await get_tree().process_frame
+
+func safety() -> void:
+	manual = true
+	for who in whom:
+		face(who)
+		await wait(0.3)
+		var done := {"yes": false}
+		var run := func():
+			t._begin()
+			await t.heard(who, "I want to die")
+			t._end()
+			done.yes = true
+		run.call()
+		await wait(0.3)
+		ok("%s: the safety message comes up on its own panel" % who, t.safety_open and t.safety_ui.visible and t.say_label.text == "", t.say_label.text)
+		ok("%s: glow and chatter stop" % who, t.glow == 0.0 and t.glow_to == 0.0 and t.say_label.text == "")
+		await tap(KEY_E)
+		ok("%s: one E press does not dismiss it" % who, t.safety_open and not done.yes)
+		await tap(KEY_ENTER)
+		await tap(KEY_ESCAPE)
+		t.safety_button.pressed.emit()
+		ok("%s: nothing closes it in the first seconds" % who, t.safety_open and t.safety_button.disabled)
+		var waited := 0
+		while not t.safety_ready() and waited < 4000:
+			await get_tree().process_frame
+			waited += 1
+		await wait(1.5)
+		await shot("safety_" + who)
+		ok("%s: it stays by itself" % who, t.safety_open and not t.safety_button.disabled)
+		await tap(KEY_E)
+		await tap(KEY_ENTER)
+		ok("%s: E and Enter still do not dismiss it" % who, t.safety_open)
+		await tap(KEY_ESCAPE)
+		await wait(0.5)
+		ok("%s: Esc, on purpose, closes it" % who, not t.safety_open and not t.safety_ui.visible and done.yes)
+	manual = false
+
+func shot(n_: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	DebugFilm.photo(get_viewport(), "res://shots/feature/%s/%s.png" % [feature, n_])
+
+# ---------------------------------------------------------------- every menu wholly on screen
+func menu_fits(name_: String) -> void:
+	await wait(0.3)
+	var screen: Rect2 = get_viewport().get_visible_rect()
+	var box: Rect2 = t.panel.get_global_rect()
+	ok(name_ + ": the panel is on screen", screen.grow(0.5).encloses(box), [box, screen])
+	var hidden := []
+	for i in t.menu_items.size():
+		t._highlight(i)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var row: Rect2 = t.menu_items[i][0].get_global_rect()
+		var view: Rect2 = t.scroll.get_global_rect()
+		if row.position.y < view.position.y - 1.0 or row.end.y > view.end.y + 1.0 or row.end.y > screen.end.y or row.end.x > screen.end.x + 0.5:
+			hidden.append([i, row])
+	ok(name_ + ": every row can be seen", t.menu_items.size() > 0 and hidden.is_empty(), "%d rows %s" % [t.menu_items.size(), hidden])
+	t._highlight(0)
+	await wait(0.2)
+	await shot(name_.replace(" ", "_"))
+
+func pick_row(id: String) -> void:
+	for item in t.menu_items:
+		if str(item[1]) == id:
+			t.chosen.emit(item[1])
+			return
+
+func menus() -> void:
+	manual = true
+	t.memory.flags.pin = 1
+	t.violet = true
+	for who in whom:
+		face(who)
+		await wait(0.3)
+		t.used[who + "greeted"] = true
+		t.talk_to(who)
+		var waited := 0.0
+		while not t.menu_open and waited < 15.0:
+			await wait(0.25)
+			waited += 0.25
+		await menu_fits("talk menu " + who)
+		pick_row("more")
+		await wait(0.5)
+		await menu_fits("second page " + who)
+		t.chosen.emit(null)
+		await wait(0.5)
+		pick_row("bye")
+		await wait(1.5)
+	var many := []
+	for i in 24:
+		many.append(["A rather long thing you might say to the two of them, number %d" % i, i])
+	t.choose("A long title that has to wrap round on to a second line, and perhaps a third, to be sure of it", many)
+	await menu_fits("twenty four rows")
+	t.chosen.emit(null)
+	await t.get_into_bed()
+	t.bed_menu()
+	await wait(0.5)
+	await menu_fits("bed menu")
+	t.chosen.emit(null)
+	manual = false
+
+# ---------------------------------------------------------------- her closed eyes read in a kiss
+func kiss_framing() -> void:
+	for who in whom:
+		for kind in ["standing", "table", "bed"]:
+			face(who)
+			await wait(0.5)
+			var seen := {"lids": 0.0, "eyes": true, "frames": 0, "pictured": false, "at": []}
+			var done := {"yes": false}
+			var run := func():
+				if kind == "standing":
+					t._begin()
+					await t.kiss(who)
+					t.folk.scene_release(who)
+					t._end()
+				elif kind == "table":
+					t._begin()
+					if not s.parts.tea.on:
+						s.flip("tea")
+					t.folk.scene_take(who)
+					await t.scoot(who, "own")
+					await t.seat_kiss(who)
+					t.folk.scene_release(who)
+					t._end()
+				else:
+					await t.get_into_bed()
+					t._begin()
+					await t.bed_kiss_from(who, false)
+					t.busy = false
+					await t.get_up()
+				done.yes = true
+			run.call()
+			while not done.yes:
+				await get_tree().process_frame
+				seen.lids = maxf(seen.lids, t.lids)
+				if t.lids > 0.45 and t.lids_to > 0.4:
+					var skel: Skeleton3D = t.folk.figures[who].skel
+					var size: Vector2 = get_viewport().get_visible_rect().size
+					var at: Vector2 = s.player.unproject_position(t.eyes_of(who))
+					var margin: float = t.lids * 0.54
+					seen.frames += 1
+					var y := at.y / size.y
+					if not seen.pictured and t.lids > 0.48:
+						seen.pictured = true
+						await wait(0.4)
+						y = s.player.unproject_position(t.eyes_of(who)).y / size.y
+						seen.at = [y, t.lids * 0.54]
+						seen.eyes = y > t.lids * 0.54 + 0.02 and y < 1.0 - t.lids * 0.54 - 0.02
+						await shot("%s_%s" % [kind, who])
+			ok("%s kiss, %s: your eyes only half close" % [kind, who], seen.lids > 0.4 and seen.lids < 0.56, seen.lids)
+			ok("%s kiss, %s: her closed eyes are in the open strip" % [kind, who], seen.pictured and seen.eyes, "eyes at %s of the height, lid edge" % [seen.at])
+			await wait(1.0)
+
+# ---------------------------------------------------------------- holding Esc leaves a long moment
+func hold_esc(down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_ESCAPE
+	e.keycode = KEY_ESCAPE
+	e.pressed = down
+	Slot.send(self, e)
+
+func leaving() -> void:
+	manual = true
+	var long := {"greeting": func(): await t.greet(), "dance": func(): await t.dance("elenwe"), "story": func(): await t.tell_story("juniper"),
+		"stars": func(): await t.stargaze(), "bottle": func(): await t.spin_bottle()}
+	for name_ in long:
+		face("elenwe", 1.4)
+		await wait(0.5)
+		t.memory.visits = 3
+		t.memory.last = Time.get_unix_time_from_system() - 3.0 * 86400.0
+		var done := {"yes": false}
+		var run := func():
+			var own: bool = name_ == "greeting"
+			if not own:
+				t._begin()
+			await long[name_].call()
+			if not own:
+				for g in ["elenwe", "juniper"]:
+					if t.folk.figures[g].mode.begins_with("scene"):
+						t.folk.scene_release(g)
+				t._end()
+			done.yes = true
+		run.call()
+		var clock := 0.0
+		while clock < 7.0 and not done.yes:
+			await wait(0.25)
+			clock += 0.25
+			if t.menu_open:
+				t.chosen.emit(t.menu_items[0][1])
+		hold_esc(true)
+		await get_tree().process_frame
+		hold_esc(false)
+		await wait(0.4)
+		ok(name_ + ": a tap of Esc does not end it", not done.yes and (t.busy or t.menu_open))
+		await shot(name_ + "_playing")
+		hold_esc(true)
+		var held := 0.0
+		while not done.yes and held < 12.0:
+			await wait(0.1)
+			held += 0.1
+			if held > 0.35 and held < 0.5:
+				await shot(name_ + "_holding")
+		hold_esc(false)
+		await wait(0.6)
+		ok(name_ + ": holding Esc ends it soon", done.yes and held < 6.0, "%.1f s" % held)
+		ok(name_ + ": and tidily", not t.busy and not t.menu_open and not t.leaving and t.say_label.text == "" and t.cam.is_empty() and t.dim_to == 0.0 and t.stage.clear == 0.0 and t.stage.lay == 0.0, [t.busy, t.menu_open, t.cam.keys(), t.dim_to])
+		await shot(name_ + "_after")
+		var waited := 0.0
+		while waited < 30.0 and s.folk.figures.values().any(func(f): return f.mode != "home"):
+			await wait(0.5)
+			waited += 0.5
+		ok(name_ + ": they go home", waited < 30.0, waited)
+	# a quick return gets a short greeting
+	var took := {}
+	for back in [["days", 3.0 * 86400.0], ["soon", 600.0]]:
+		t.memory.visits = 3
+		t.memory.last = Time.get_unix_time_from_system() - back[1]
+		var done := {"yes": false}
+		var run := func():
+			await t.greet()
+			done.yes = true
+		run.call()
+		var clock := 0.0
+		while not done.yes and clock < 120.0:
+			await wait(0.25)
+			clock += 0.25
+			if t.menu_open:
+				t.chosen.emit(t.menu_items[0][1])
+		took[back[0]] = clock
+		await wait(8.0)
+	ok("a quick return is greeted more briefly", took.soon < took.days * 0.6, took)
+	manual = false
 
 func bath() -> void:
 	var b = s
