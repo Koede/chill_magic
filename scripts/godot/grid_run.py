@@ -1,0 +1,118 @@
+"""Run one Godot check inside the shared 3 x 3 grid on screen, from any worktree. Every debug run goes through this, so
+no loose single windows open: each run takes one of nine fixed cells, and waits its turn when they are all busy or the
+machine is short of memory.
+
+    python scripts/godot/grid_run.py --path <worktree>/godot/CircleRoom -- --bedtest
+    python scripts/godot/grid_run.py --path <worktree>/godot/CircleRoom --scene res://scenes/bath.tscn -- --pipetest
+    python scripts/godot/grid_run.py --path <...> --timeout 900 --script C:/tmp/look.gd -- --out=C:/tmp/out
+
+The check's output is printed when it ends, and the exit code is the game's. Engine pictures work as in a normal window.
+"""
+import argparse
+import ctypes
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
+SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
+COLUMNS = 3
+NEEDED_GB = 1.5          # free memory wanted before another copy starts (the first one always may)
+
+
+class Memory(ctypes.Structure):
+    _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in
+                ("total", "free", "page_total", "page_free", "virtual_total", "virtual_free", "extended")]
+
+
+def free_gb() -> float:
+    m = Memory(length=ctypes.sizeof(Memory))
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+    return m.free / 2 ** 30
+
+
+def alive(pid: int) -> bool:
+    handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return False
+    code = ctypes.c_ulong()
+    ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+    ctypes.windll.kernel32.CloseHandle(handle)
+    return code.value == 259
+
+
+def take_slot(label: str) -> Path:
+    SLOTS.mkdir(parents=True, exist_ok=True)
+    said = False
+    while True:
+        busy = 0
+        for slot in SLOTS.glob("*.slot"):
+            try:
+                owner = json.loads(slot.read_text())["pid"]
+            except (OSError, ValueError, KeyError):
+                continue
+            if alive(owner):
+                busy += 1
+            else:
+                slot.unlink(missing_ok=True)
+        if busy == 0 or (busy < 9 and free_gb() >= NEEDED_GB):
+            for n in range(9):
+                slot = SLOTS / f"{n}.slot"
+                try:
+                    with open(slot, "x") as f:
+                        json.dump({"pid": os.getpid(), "run": label}, f)
+                    return slot
+                except FileExistsError:
+                    pass
+        if not said:
+            print(f"grid: waiting for a cell ({busy} busy, {free_gb():.1f} GB free)", flush=True)
+            said = True
+        time.sleep(3)
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    cut = argv.index("--") if "--" in argv else len(argv)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--path", required=True)
+    ap.add_argument("--scene")
+    ap.add_argument("--script")
+    ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--fixed-fps", type=int, default=30)
+    args = ap.parse_args(argv[:cut])
+    user = argv[cut + 1:]
+    label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
+    slot = take_slot(label)
+    try:
+        n = int(slot.stem)
+        user32 = ctypes.windll.user32
+        width, height = user32.GetSystemMetrics(0) // COLUMNS, (user32.GetSystemMetrics(1) - 60) // COLUMNS
+        command = [str(GODOT), "--position", f"{(n % COLUMNS) * width},{(n // COLUMNS) * height + 30}",
+                   "--resolution", f"{width}x{height - 30}", "--fixed-fps", str(args.fixed_fps), "--path", args.path]
+        if args.script:
+            command += ["-s", args.script]
+        if args.scene:
+            command.append(args.scene)
+        if user:
+            command += ["--", *user]
+        print(f"grid cell {n + 1}: {label}", flush=True)
+        with tempfile.TemporaryFile() as out:
+            game = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT)
+            try:
+                code = game.wait(args.timeout)
+            except subprocess.TimeoutExpired:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(game.pid)], capture_output=True)
+                code = 124
+            out.seek(0)
+            sys.stdout.buffer.write(out.read())
+        return code
+    finally:
+        slot.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
