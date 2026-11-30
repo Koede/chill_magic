@@ -22,7 +22,7 @@ const KEYS := [
 	["Full screen", "F11", ""],
 	["Sound off and on", "M", ""],
 ]
-const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5]]
+const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5], ["text", "Subtitle size", 0.8, 1.6]]
 
 var open := false
 var rows := {}            # key -> the control that shows it

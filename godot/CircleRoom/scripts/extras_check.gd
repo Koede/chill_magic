@@ -214,6 +214,7 @@ func _ready() -> void:
 	await click(JOY_BUTTON_A)
 	await click(JOY_BUTTON_B)
 	ok("B closes it", not menu.open and not Settings.values.invert)
+	await _subtitles(bath)
 	if bath:
 		await _pipe_menu()
 		await _bath_save()
@@ -300,6 +301,58 @@ func _room_save() -> void:
 	x.keep.snapshot(in_bed)
 	room.together.in_bed = false
 	ok("in bed, the spot beside it is kept", in_bed.get_value("circle", "pos").is_equal_approx(spot + Vector2(0.1, 0.0)))
+
+# FWI-97: one subtitle style, a colour for the speaker, your size, and off people's faces
+func _subtitles(bath: bool) -> void:
+	var subs = x.get_children().filter(func(c): return c.get_script() != null and c.get_script().resource_path.ends_with("subtitles.gd"))[0]
+	var l: Label = room.use.note if bath else room.together.say_label
+	var say := func(text: String):
+		if bath:
+			room.use._note(text, 60.0)
+		else:
+			l.text = text
+	# look away from everyone: the line sits low
+	var cam := get_viewport().get_camera_3d()
+	var who: Node3D = room.folk["elenwe"] if bath else room.folk.figures.elenwe.node
+	say.call("Elenwë: The kettle has only just boiled, and the rain is not going anywhere.")
+	await frames(4)
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	ok("lines have a backing", l.get_theme_stylebox("normal") == subs.box and subs.box.bg_color.a > 0.4)
+	ok("the backing hugs the words, on screen", l.visible and l.size.x < screen.x * 0.85 and l.position.x >= 0.0 and l.get_rect().end.y <= screen.y, l.get_rect())
+	ok("her colour", l.get_theme_color("font_color") == subs.WHO["Elenwë"])
+	say.call("Juniper:  Tea?")
+	await frames(4)
+	ok("and hers", l.get_theme_color("font_color") == subs.WHO["Juniper"])
+	var size := l.get_theme_font_size("font_size")
+	var tall := l.size.y
+	Settings.put("text", 1.5)
+	await frames(4)
+	ok("the size setting", l.get_theme_font_size("font_size") == roundi(size * 1.5) and l.size.y > tall, [size, l.get_theme_font_size("font_size")])
+	Settings.put("text", 1.0)
+	# a close-up with her face where the line would be
+	var skel: Skeleton3D = Folk._find_skel(who)
+	var head: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head")).origin + Vector3.UP * 0.07
+	var close := Camera3D.new()
+	close.fov = 45
+	room.add_child(close)
+	var ahead: Vector3 = -who.global_basis.z.normalized()
+	ahead = Vector3(ahead.x, 0, ahead.z).normalized()
+	var eye := head + ahead * 0.55
+	# aimed above her, so that her face is low on the screen
+	close.look_at_from_position(eye, head + Vector3.UP * 0.55 * tan(deg_to_rad(close.fov * 0.27)))
+	close.current = true
+	await frames(6)
+	var seen: Array = subs.faces()
+	var over: float = subs.covered([l.get_rect()], seen)
+	ok("in a close-up the line keeps off her face", not seen.is_empty() and subs.top and over == 0.0 and l.position.y < screen.y * 0.4, [seen, l.get_rect()])
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://shots/subtitle_%s.png" % ("bath" if bath else "room"))
+	close.queue_free()
+	cam.current = true
+	say.call("")
+	await frames(3)
+	ok("no words, no box", not l.visible)
 
 # FWI-115: with a controller, the typing choices say a keyboard is needed
 func _typing() -> void:
