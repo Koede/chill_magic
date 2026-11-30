@@ -4,7 +4,8 @@
 (function () {
 const T = UG.T;
 const from = new URLSearchParams(location.search).get('from');
-const start = from === 'archive' ? { x: 10.1, z: 2.0, yaw: Math.PI / 2 } : { x: 1.1, z: 0.9, yaw: Math.PI + 0.25, pitch: -0.05 };
+// coming up from the archive you step off the stair on its cellar side: there is no way round the stairwell in its alcove
+const start = from === 'archive' ? { x: 7.2, z: 2.0, yaw: Math.PI / 2 } : { x: 1.1, z: 0.9, yaw: Math.PI + 0.25, pitch: -0.05 };
 
 UG.boot({
   id: 'wine-cellar', title: 'The Wine Cellar', where: 'Wine Cellar, below the kitchen',
