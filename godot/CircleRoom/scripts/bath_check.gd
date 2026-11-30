@@ -162,6 +162,26 @@ func frame_ms() -> float:
 		await get_tree().process_frame
 	return (Time.get_ticks_usec() - from) / 120000.0
 
+# seated and kneeling: the skirt lies over her lap, her shorts read as cloth, the mist starts at the knee
+func ghost_seated(g, skel: Skeleton3D) -> void:
+	b.actors.anim.spots.second["kneeling"] = {"x": 1.9, "y": 0.06, "z": 5.5, "yaw": PI / 2, "pose": "kneel"}
+	for spot in ["rim", "pouf", "feet", "kneeling"]:
+		b.actors.go("second", spot, spot == "kneeling")
+		await wait(8.0 if spot == "pouf" else 5.0)
+		ok(spot + ": her body sits where the pose puts it", g.float_k < 0.01 and absf(g.drop) < 0.01 and g.lean.length() < 0.03, [g.float_k, g.drop, g.lean])
+		var over := []
+		for side in ["L", "R"]:
+			var hip: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_UpperLeg" % side)).origin
+			var along: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_LowerLeg" % side)).origin - hip
+			for n in ["2", "2_end"]:
+				var at: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Sec_%s_SkirtFront%s" % [side, n])).origin - hip
+				var off: Vector3 = at - along * (at.dot(along) / along.length_squared())
+				over.append([snappedf(off.length(), 0.001), off.y > 0.0 or along.normalized().y < -0.5])
+		ok(spot + ": the front of her skirt lies over her thighs", g.lap_k > 0.9 and over.all(func(o): return o[0] > 0.085 and o[0] < 0.19 and o[1]), [g.lap_k, over])
+		for v in [["front", 0.15], ["quarter", 0.85], ["side", 1.55]]:
+			await ghost_view("%s_%s" % [spot, v[0]], 1.25, v[1], 0.45, -0.02)
+		await ghost_view(spot + "_back", 1.5, 2.7, 0.5, 0.0)
+
 func ghost() -> void:
 	var her: Node3D = b.folk["second"]
 	var g = her.get_node_or_null("Ghost")
@@ -175,10 +195,18 @@ func ghost() -> void:
 		for i in m.mesh.get_surface_count():
 			var mat := m.get_active_material(i)
 			if mat is ShaderMaterial:
-				solid = solid and not "ALPHA" + " =" in mat.shader.code and not "blend_" in mat.shader.code
 				var top = mat.get_shader_parameter("mist_top")
-				if top != null:
+				if top == null:      # everything but the legs below her knees: never writes alpha
+					solid = solid and not "ALPHA" + " =" in mat.shader.code and not "blend_" in mat.shader.code
+				else:
 					misted.append(top)
+					# a see-through surface may only be bare leg, all of it down by her knee or below
+					var arrays := m.mesh.surface_get_arrays(i)
+					var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+					var high := -10.0
+					for n in arrays[Mesh.ARRAY_INDEX]:
+						high = maxf(high, verts[n].y)
+					solid = solid and "Body_00_SKIN" in mat.resource_name and high < knee + 0.08
 			var base := m.mesh.surface_get_material(i)
 			var name_ := base.resource_name if base != null else str(m.name)
 			if ("CLOTH" in name_ and not "Bubble" in name_) or str(m.name) == "Shorts":
@@ -186,6 +214,11 @@ func ghost() -> void:
 				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
 	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
 	ok("the mist starts only below her knees", not misted.is_empty() and misted.all(func(t): return t < knee), [misted, knee])
+	if Slot.has(self, "--seated"):
+		await ghost_seated(g, skel)
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
+		return
 	var dressed := false
 	for m: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
@@ -247,18 +280,7 @@ func ghost() -> void:
 		if k == 6:
 			await ghost_view("talk", 1.3, 0.2, 0.6, 0.45)
 	ok("her light answers her voice", bright > 1.2, bright)
-	b.actors.go("second", "rim")
-	await wait(5.0)
-	ok("seated, her body sits where the pose puts it", g.float_k < 0.01 and absf(g.drop) < 0.01 and g.lean.length() < 0.03, [g.float_k, g.drop, g.lean])
-	await ghost_view("rim_front", 1.9, 0.35, 0.5, 0.15)
-	await ghost_view("rim_back", 1.9, 2.8, 0.5, 0.15)
-	b.actors.go("second", "feet")
-	await wait(5.0)
-	await ghost_view("water_front", 1.8, 0.4, 0.55, 0.0)
-	await ghost_view("water_side", 1.8, 1.6, 0.55, 0.0)
-	b.actors.go("second", "pouf")
-	await wait(8.0)
-	await ghost_view("pouf", 1.8, 0.3, 0.5, 0.15)
+	await ghost_seated(g, skel)
 	b.actors.go("second", "idle")
 	await wait(6.0)
 	b.wash.enter()
