@@ -347,6 +347,11 @@ function create(cfg) {
   const BUILT = ['/study/', '/elenwes-room/', '/kitchen/'];
   /* go(url, stuckMessage): navigates if the page exists, else says the door is stuck */
   A.go = async function (url, msg, fadeDelay) {
+    if (window.Wrenhaven && Wrenhaven.embedded) {   // inside the game shell: the shell owns navigation, a door it does not know is "stuck"
+      if (Wrenhaven.can(url)) { $('fade').classList.add('on'); A.busy = true; setTimeout(() => { if (!Wrenhaven.go(url)) { $('fade').classList.remove('on'); A.busy = false; } }, fadeDelay || 700); }
+      else note(msg || 'The door sticks. Nobody has finished this part of the castle yet.', 'It is stuck for now.');
+      return;
+    }
     const ok = async () => { if (BUILT.some(b => url.includes(b))) return true; if (location.protocol === 'file:') return false;
       try { const r = await fetch(url.split('?')[0], { method: 'HEAD' }); return r.ok; } catch (e) { return false; } };
     if (await ok()) { $('fade').classList.add('on'); A.busy = true; setTimeout(() => { location.href = url; }, fadeDelay || 700); }
