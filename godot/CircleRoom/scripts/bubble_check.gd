@@ -112,38 +112,30 @@ func _ready() -> void:
 
 func _pictures() -> void:
 	hour(2)
-	view(old2(39, 1.0), old3(TH_(), 2.2, 1.0))
-	await shot("01_main_floor_to_stair")
-	view(old2(TH_(), 1.05), new3(219, 1.0, 1.0))
-	await shot("02_up_the_stair")
-	view(new2(39, 1.5), new3(219, 2.4, 0.6))
-	await shot("03_top_of_stair")
-	view(new2(39, 1.15), new3(135, 2.6, 0.9))
-	await shot("04_middle_toward_bay")
-	view(new2(219, 1.1), new3(39, 2.6, 0.9))
-	await shot("05_middle_back_to_stair")
-	view(new2(100, 1.2), new3(283, 2.4, 0.8))
-	await shot("06_middle_toward_nook")
-	view(new2(135, 0.75), new3(135, 3.2, 0.95))
-	await shot("07_alcove_bay_sea_view")
-	view(new2(200, 0.85), new3(221, 2.6, 0.8))
-	await shot("08_alcove_stove")
-	view(new2(283, 0.8), new3(283, 2.9, 0.8))
-	await shot("09_alcove_nook")
-	view(new2(160, 0.7), new3(179.5, 2.1, 0.7))
-	await shot("10_alcove_wash_stand")
-	view(new2(80, 1.1), new3(235, 0.75, 0.6))
-	await shot("11_juniper_up_there")
-	view(old2(0, 0.9), old3(180, 2.4, 0.8))
-	await shot("12_downstairs_fireplace")
-	view(old2(330, 1.0), old3(136, 2.2, 0.9))
-	await shot("13_downstairs_shelf_and_bench")
-	view(old2(160, 1.2), old3(320, 2.2, 0.7))
-	await shot("14_where_the_bench_was")
+	var shots := [
+		["01_main_floor_to_arch", old2(20, 1.0), old3(200, 2.3, 1.1)],
+		["02_up_the_stair", old2(200, 1.2), new3(200, 1.0, 1.0)],
+		["03_threshold_under_the_soffit", new2(20, 1.6), new3(200, 1.6, 1.0)],
+		["04_middle_toward_bay", new2(20, 1.3), new3(135, 3.0, 0.9)],
+		["05_middle_back_to_arch", new2(200, 1.6), new3(20, 2.6, 1.0)],
+		["06_middle_toward_nook", new2(110, 1.6), new3(275, 3.0, 0.8)],
+		["07_alcove_bay_sea_view", new2(135, 1.3), new3(135, 3.4, 0.95)],
+		["08_alcove_stove", new2(215, 1.2), new3(215, 3.0, 0.8)],
+		["09_alcove_nook", new2(275, 1.2), new3(275, 3.4, 0.8)],
+		["10_alcove_wash_stand", new2(150, 1.3), new3(175, 2.7, 0.8)],
+		["11_juniper_up_there", new2(60, 1.7), new3(215, 0.75, 0.6)],
+		["12_downstairs_fireplace", old2(315, 1.1), old3(135, 2.4, 0.9)],
+		["13_main_floor_arch_from_the_side", old2(90, 1.2), old3(215, 2.2, 1.3)],
+		["14_threshold_looking_out", new2(20, 1.25), old3(20, 1.0, 0.6)],
+		["16_looking_down_from_the_ledge", new2(345, 1.95), old3(20, 1.4, 0.4)],
+		["17_dressed_wall_pantry_shelf", new2(220, 1.3), new3(88, 2.4, 1.1)],
+		["18_dressed_wall_bookcase", new2(110, 1.4), new3(318, 2.4, 1.1)],
+	]
+	for v in shots:
+		view(v[1], v[2])
+		await shot(v[0])
 	var m := (B.mid() + B.C) * 0.5
-	await fly("15_from_above", m + Vector3(0, 2.25, 0) + B.dir(219) * 2.0, B.mid() + Vector3(0, 0.5, 0), 95)
-	view(new2(39, 1.75), old3(39, 1.5, 1.0))
-	await shot("16_looking_down_into_main_room")
+	await fly("15_from_above", m + Vector3(0, 2.6, 0) + B.dir(B.TH) * 2.2, B.mid() + Vector3(0, 0.5, 0), 100)
 
 func TH_() -> float:
 	return B.TH
@@ -163,7 +155,7 @@ func _hours() -> void:
 				sum += img.get_pixel(x, y).get_luminance()
 		print("brightness %s %.4f" % [tag, sum / (64 * 36)])
 		if on:
-			view(new2(100, 1.2), new3(250, 1.6, 0.8))
+			view(new2(100, 1.6), new3(250, 2.0, 0.8))
 			await shot("new_" + tag)
 
 # hold W and steer through the points
@@ -190,12 +182,12 @@ func _walk(title: String, points: Array) -> void:
 	ok(title, true, "highest floor %.2f, largest step in one frame %.3f" % [highest, leap])
 
 func _walks() -> void:
-	view(old2(39, 0.8), old3(TH_(), 2.0, 1.0))
+	view(old2(20, 0.8), old3(TH_(), 2.0, 1.0))
 	await frames(5)
-	await _walk("you walk up the stair", [old2(TH_(), 1.2), new2(39, 1.4), new2(60, 1.05)])
+	await _walk("you walk up the stair", [old2(TH_(), 1.2), new2(20, 1.2), new2(80, 1.6)])
 	ok("you are on the new floor", absf(me.floor_y - B.FLOOR) < 0.03, me.floor_y)
-	await _walk("you walk all round the tea table", [new2(120, 1.15), new2(170, 1.15), new2(215, 1.35), new2(270, 1.15), new2(330, 1.15), new2(39, 1.2)])
-	await _walk("you walk down again", [new2(39, 1.4), old2(TH_(), 1.2), old2(90, 0.6)])
+	await _walk("you walk all round the tea table", [new2(120, 1.7), new2(170, 1.7), new2(215, 1.9), new2(270, 1.7), new2(330, 1.7), new2(20, 1.2)])
+	await _walk("you walk down again", [new2(20, 1.5), old2(TH_(), 1.2), old2(90, 0.6)])
 	ok("you are back on the main floor", absf(me.floor_y) < 0.03, me.floor_y)
 	for th in range(0, 360, 5):      # push outward from everywhere: never out through a wall, never off the floor
 		for from in [new2(th, 0.9), old2(th, 1.2)]:
@@ -217,23 +209,28 @@ func _girl(who: String) -> void:
 	var folk = room.folk
 	var f: Dictionary = folk.figures[who]
 	var head: int = f.skel.find_bone("J_Bip_C_Head")
-	var goals := [new2(120, 1.15), old2(90 if who == "elenwe" else 300, 0.9)]
+	var goals := [new2(120, 1.6), old2(90 if who == "elenwe" else 300, 0.9)]
 	if who == "juniper":
 		goals.reverse()
 	for g in goals:
+		for i in 900:      # a hug or a moment from the last arrival finishes first
+			if room.together == null or not room.together.busy:
+				break
+			await get_tree().process_frame
 		folk.told = g
 		folk._set_off(f, folk.home_point(f) if f.mode == "home" else f.at, g, "strolling")
 		var reach: Vector2 = f.path[-1] if not f.path.is_empty() else Vector2.INF
 		var length := 0.0
 		for i in maxi(0, f.path.size() - 1):
 			length += f.path[i].distance_to(f.path[i + 1])
-		ok("%s has a way to %s" % [who, "the new room" if g == new2(120, 1.15) else "the main floor"], reach.distance_to(g) < 0.2, "%.1f m" % length)
+		ok("%s has a way to %s" % [who, "the new room" if g == new2(120, 1.6) else "the main floor"], reach.distance_to(g) < 0.2, "%.1f m" % length)
 		var left := 1500
 		var still := 0
 		var longest := 0
 		var was: Vector2 = f.at
 		var top := 0.0
 		var shown := false
+		var clear := 9.0
 		while f.mode == "strolling" and left > 0:
 			await get_tree().process_frame
 			left -= 1
@@ -241,13 +238,17 @@ func _girl(who: String) -> void:
 			longest = maxi(longest, still)
 			was = f.at
 			# the crown of her head while she is under the opening (the head bone is the base of the skull)
-			var al: float = (f.at - B.flat2(B.C)).dot(B.flat2(B.dir(B.TH)))
-			if al > 1.55 and al < 2.4 and f.at.distance_to(B.flat2(B.mid())) < 2.3:
-				top = maxf(top, (f.skel.global_transform * f.skel.get_bone_global_pose(head).origin).y + 0.2)
-				if not shown and al > 1.85 and al < 2.05:
+			var tr: float = B.tower_r(f.at)
+			var th: float = B.bearing(Vector3(f.at.x, 0, f.at.y) - B.C)
+			if tr > 1.95 and tr < B.SOFFIT + 0.05 and B.arch_height(th) > 0.0:
+				var crown: float = (f.skel.global_transform * f.skel.get_bone_global_pose(head).origin).y + 0.2
+				top = maxf(top, crown)
+				clear = minf(clear, B.arch_height(th) - crown)
+				if not shown and tr > 2.2:
 					shown = true
-					await fly("walk_%s_%s" % [who, "up" if g == new2(120, 1.15) else "down"], old3(80, 1.3, 1.6), old3(TH_(), 2.0, 1.1))
-		ok("%s arrives" % who, left > 0 and f.at.distance_to(g) < 0.25, "%.2f m from the goal, ground %.2f, crown under the opening %.2f (opening %.2f), longest pause %d frames" % [f.at.distance_to(g), f.ground, top, B.HEAD, longest])
+					await fly("walk_%s_%s" % [who, "up" if g == new2(120, 1.6) else "down"], old3(80, 1.3, 1.6), old3(TH_(), 2.0, 1.1))
+		ok("%s arrives" % who, left > 0 and f.at.distance_to(g) < 0.25, "%.2f m from the goal, ground %.2f, highest crown under the arch %.2f, least room over her head %.2f, longest pause %d frames, ended %s" % [f.at.distance_to(g), f.ground, top, clear, longest, f.mode])
+		ok("%s fits under the arch" % who, clear > 0.0, "%.2f m to spare" % clear)
 		f.mode = "looking"
 		f.stay = 99.0
 	folk.go_home(who)
@@ -262,8 +263,8 @@ func _speed() -> void:
 	hour(0)
 	var spots := {"main floor, toward the stove or stair": [old2(0, 0.9), old3(200, 2.0, 1.0)], "main floor, toward the bed": [old2(90, 0.9), old3(270, 2.0, 1.0)]}
 	if on:
-		spots["new room, toward the bay"] = [new2(39, 1.15), new3(135, 2.4, 0.9)]
-		spots["new room, toward the main room"] = [new2(219, 1.1), new3(39, 2.4, 0.9)]
+		spots["new room, toward the bay"] = [new2(20, 1.3), new3(135, 2.4, 0.9)]
+		spots["new room, toward the main room"] = [new2(200, 1.6), new3(20, 2.4, 0.9)]
 	for s in spots:
 		view(spots[s][0], spots[s][1])
 		await frames(30)
