@@ -19,6 +19,7 @@ uniform bool garment = false;             // this surface is her dress
 uniform vec4 dressed = vec4(0.0, -10.0, -10.0, -10.0);
 uniform float yoke = -10.0;               // rest height of the lower edge of her shoulder capelet
 uniform vec3 cloth : source_color = vec3(0.16, 0.27, 0.52);
+uniform vec3 under_shorts : source_color = vec3(0.11, 0.18, 0.38);      // the thighs, where her shorts are
 uniform vec3 trim : source_color = vec3(0.55, 0.72, 0.98);
 uniform float energy = 1.0;               // pulse, speech and breath, set every frame
 varying vec3 rest;
@@ -57,6 +58,7 @@ void fragment() {
 		edge = (1.0 - smoothstep(0.0, 0.35, keep - n)) + (1.0 - keep) * 0.7;
 	}
 	float ax = abs(rest.x);
+	float aa = max(fwidth(rest.y), 0.0006);      // a pixel, in her rest pose: the bands and stitches are drawn smooth
 	// under the dress: from above the shorts' lower edge to the collar, and down the arms to the wrists
 	bool covered = rest.y > 0.57 && rest.y < dressed.y + 0.11 * step(0.085, ax) && ax < dressed.x;
 	bool fabric = garment || covered;
@@ -68,31 +70,28 @@ void fragment() {
 		base = cloth;
 		light = vec3(0.045, 0.09, 0.17);
 		edge_light = 0.28;
-		float round_her = atan(rest.x, rest.z);
-		float scallop = 0.014 * abs(sin(rest.x * 48.0));
+		float turn = atan(rest.x, rest.z) / 6.28318;
 		if (rest.y < dressed.z - 0.02) {
-			base *= 0.78 + 0.3 * smoothstep(-0.5, 0.5, sin(round_her * 18.0));
-			vec2 cell = vec2(round_her * 7.0, rest.y * 17.0);
+			base *= 0.78 + 0.3 * smoothstep(-0.5, 0.5, sin(turn * 6.28318 * 18.0));
+			vec2 cell = vec2(turn * 44.0, rest.y * 17.0);
 			cell.x += 0.5 * mod(floor(cell.y), 2.0);
 			vec2 at = fract(cell) - 0.5;
-			float star = max(0.0, 0.11 - abs(at.x) - abs(at.y) * 0.55) + max(0.0, 0.11 - abs(at.y) - abs(at.x) * 0.55);
-			base = mix(base, trim, step(0.03, star) * step(dressed.w + 0.07, rest.y));
+			float star = max(0.0, 0.12 - abs(at.x) - abs(at.y) * 0.55) + max(0.0, 0.12 - abs(at.y) - abs(at.x) * 0.55);
+			base = mix(base, trim, smoothstep(0.02, 0.05, star) * step(dressed.w + 0.07, rest.y));
 		}
-		float cape = yoke - scallop;
-		if (rest.y > cape && ax < 0.21) {
-			base = cloth * 0.55;
-			if (rest.y < cape + 0.014) {
-				base = trim;
-			}
-		}
-		if (abs(rest.y - dressed.z) < 0.028) {
-			base = cloth * 0.45;
-		}
-		bool hems = rest.y < dressed.w + 0.024 || abs(rest.y - dressed.w - 0.045) < 0.004;
-		bool collar = ax < 0.085 && rest.y > dressed.y - 0.016;
-		bool cuffs = ax > dressed.x - 0.04 && ax < dressed.x + 0.03;
-		if (hems || collar || cuffs || abs(abs(rest.y - dressed.z) - 0.028) < 0.0045) {
-			base = trim * 0.85;
+		float cape = yoke - 0.014 * abs(sin(rest.x * 48.0));
+		float in_cape = (1.0 - smoothstep(0.205, 0.215, ax)) * smoothstep(cape - aa, cape + aa, rest.y);
+		base = mix(base, cloth * 0.55, in_cape);
+		base = mix(base, trim, in_cape * (1.0 - smoothstep(cape + 0.012, cape + 0.014 + aa, rest.y)));
+		base = mix(base, cloth * 0.45, 1.0 - smoothstep(0.028 - aa, 0.028 + aa, abs(rest.y - dressed.z)));
+		float edges = 1.0 - smoothstep(0.0045, 0.0045 + aa, abs(abs(rest.y - dressed.z) - 0.028));
+		edges = max(edges, 1.0 - smoothstep(dressed.w + 0.024 - aa, dressed.w + 0.024 + aa, rest.y));
+		edges = max(edges, 1.0 - smoothstep(0.004, 0.004 + aa, abs(rest.y - dressed.w - 0.045)));
+		edges = max(edges, smoothstep(dressed.y - 0.016 - aa, dressed.y - 0.016 + aa, rest.y) * (1.0 - smoothstep(0.085, 0.09, ax)));
+		edges = max(edges, step(dressed.x - 0.04, ax) * (1.0 - step(dressed.x + 0.03, ax)));
+		base = mix(base, trim * 0.85, edges);
+		if (!garment && rest.y < dressed.z - 0.1 && ax < 0.25) {
+			base = under_shorts;      // the thighs under her skirt are her shorts
 		}
 	}
 	float inside = FRONT_FACING ? 1.0 : 0.0;

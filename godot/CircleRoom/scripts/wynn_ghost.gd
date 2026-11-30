@@ -10,6 +10,7 @@ const SHADER := preload("res://shaders/wynn_ghost.gdshader")
 const MOVING := "^HairJoint|J_Sec_[LR]_(Skirt|TopsUpperArm|LowerSleeve|TipSleeve)|J_Sec_Hood"
 const SKIN_TINT := Color(0.64, 0.79, 0.93)
 const SKIN_GLOW := Color(0.07, 0.20, 0.27)
+const OWN_LAYER := 1 << 18         # her meshes sit on their own layer, so her own small light never shines on her dress
 const HOVER := 0.1                # how far her own float holds her model above where the room stands her
 
 var bath
@@ -90,6 +91,7 @@ func _material(kind: String, from: Material) -> ShaderMaterial:
 func _dress() -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.layers = OWN_LAYER
 		if str(mi.name) == "Shorts":
 			continue
 		var kinds := []
@@ -346,14 +348,15 @@ func _puffs(amount: int, life: float, size: float, colour: Color, box: Vector3, 
 	return p
 
 func _effects() -> void:
-	mist = _puffs(46, 2.4, 0.26, Color(0.35, 0.68, 0.85, 0.13), Vector3(0.16, 0.09, 0.14), Vector2(0.02, 0.09))
+	mist = _puffs(46, 2.4, 0.26, Color(0.4, 0.74, 0.9, 0.2), Vector3(0.16, 0.09, 0.14), Vector2(0.02, 0.09))
 	mist.name = "Mist"
-	motes = _puffs(22, 3.2, 0.022, Color(0.65, 0.95, 1.0, 0.9), Vector3(0.34, 0.55, 0.28), Vector2(0.03, 0.12))
+	motes = _puffs(22, 3.2, 0.03, Color(0.65, 0.95, 1.0, 0.9), Vector3(0.34, 0.55, 0.28), Vector2(0.03, 0.12))
 	motes.name = "Motes"
 	lamp = OmniLight3D.new()
 	lamp.name = "Glow"
 	lamp.light_color = Color(0.5, 0.82, 1.0)
 	lamp.light_energy = 0.16
+	lamp.light_cull_mask = 0xFFFFF & ~OWN_LAYER
 	lamp.omni_range = 1.5
 	lamp.omni_attenuation = 1.6
 	lamp.light_specular = 0.1
