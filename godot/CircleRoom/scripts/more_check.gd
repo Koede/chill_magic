@@ -21,10 +21,57 @@ func shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/more_%s.png" % n)
 
+# during spin the bottle: once each has knelt she stays down till the game ends, and the tea things stay clear
+var game := false
+var knelt := {}          # who -> highest her hips have been since she knelt, above the floor
+var stood := []
+var staged := {}
+
+func hips(who: String) -> float:
+	var f: Dictionary = room.folk.figures[who]
+	return (f.skel.global_transform * f.skel.get_bone_global_pose(f.skel.find_bone("J_Bip_C_Hips")).origin).y
+
+func _watch_game() -> void:
+	for who in ["elenwe", "juniper"]:
+		var f: Dictionary = room.folk.figures[who]
+		if knelt.has(who):
+			knelt[who] = maxf(knelt[who], hips(who))
+			if (f.mode != "scene" or f.pose_name != "floor") and not stood.has(who + " " + f.mode + " " + f.pose_name):
+				stood.append(who + " " + f.mode + " " + f.pose_name)
+		elif f.mode == "scene" and f.pose_name == "floor" and f.scene_blend >= 1.0:
+			knelt[who] = hips(who)
+	var s = t.stage
+	if s.lay >= 1.0 and staged.is_empty():
+		staged = _table_now()
+		_table_shot("laid")
+
+func _table_now() -> Dictionary:
+	var s = t.stage
+	return {"tray": s.tray.global_position, "c0": s.cushions[0][0].global_position, "c1": s.cushions[1][0].global_position,
+		"wisp": s.wisps[0][0].position, "standing": s.standing.visible, "bottle": t.bottle.visible}
+
+# a picture of the table from above, from a camera of the check's own
+func _table_shot(n: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var cam := Camera3D.new()
+	cam.fov = 65
+	add_child(cam)
+	cam.global_position = Vector3(t.TABLE.x - 0.5, 2.2, t.TABLE.z - 0.9)
+	cam.look_at(t.TABLE)
+	cam.current = true
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://shots/more_table_%s.png" % n)
+	cam.queue_free()
+	room.player.current = true
+
 var answered := 0.0
 func _process(dt: float) -> void:
 	if t == null:
 		return
+	if game:
+		_watch_game()
 	if t.say_label.text != "" and (seen.is_empty() or seen[-1] != t.say_label.text):
 		seen.append(t.say_label.text)
 	answered -= dt
@@ -139,6 +186,41 @@ func _ready() -> void:
 		print("MORE CHECK DONE, failures: ", bad)
 		Slot.finish(self, bad)
 		return
+	# G: both run to hug you, wherever you face, even nose to a wall
+	var near_wall: Vector2 = me.collide(Vector2(room.data.centre[0], room.data.centre[2]) + Vector2(2.4, -0.6))
+	var places := [[Vector2(room.data.centre[0], room.data.centre[2]) + Vector2(0.2, -0.1), PI * 0.9], [near_wall, -PI / 2], [Vector2(room.data.centre[0], room.data.centre[2]) + Vector2(0.9, -0.9), 0.0]]
+	for i in places.size():
+		me.pos = places[i][0]
+		me.yaw = places[i][1]
+		me.pitch = -0.2
+		await wait(0.3)
+		seen = []
+		var nearest := {"head": 10.0, "clear": true, "hugging": false}
+		var watching := func():
+			var done := {"yes": false}
+			var run := func():
+				await t.hug_greet(["elenwe", "juniper"])
+				done.yes = true
+			run.call()
+			var pictured := false
+			while not done.yes:
+				await get_tree().process_frame
+				for n in ["elenwe", "juniper"]:
+					var h: Vector3 = t.head_of(n)
+					nearest.head = minf(nearest.head, Vector2(h.x - me.position.x, h.z - me.position.z).length())
+					var f: Dictionary = room.folk.figures[n]
+					if f.hands != null and f.walker.speed < 0.05 and f.scene_blend >= 1.0:
+						nearest.hugging = true
+						if not me.clear_at(f.at):
+							nearest.clear = false
+				if nearest.hugging and not pictured:
+					pictured = true
+					await wait(0.7)
+					await shot("hug_g%d_close" % i)
+		await moment("hug_g%d" % i, watching, 40.0, 0.7, true)
+		ok("G hug %d: both arrive, clear of furniture and walls, not through your eyes" % i, nearest.hugging and nearest.clear and nearest.head > 0.45, nearest)
+		ok("G hug %d: they say they missed you" % i, t.hugs.missed.any(func(x): return heard_line(str(x[0][1]).left(20))), seen)
+		await home()
 	# blushing
 	stand()
 	var p: Vector3 = room.person_pos("elenwe")
@@ -200,8 +282,22 @@ func _ready() -> void:
 		t.bottle_next = "you"
 	rounds.call()
 	queue = ["Spin the bottle", "Come and sit", "again", "Let", "again", "Take the dare"]
-	await moment("bottle", t.spin_bottle, 200.0, 2.5)
+	if not room.parts.tea.on:
+		room.flip("tea")
+	await wait(3.2)
+	var before_table := _table_now()
+	await _table_shot("before")
+	game = true
+	await moment("bottle", func():
+		await t.spin_bottle()
+		game = false, 200.0, 2.5)
 	ok("the game was played", t.memory.flags.has("bottle") and t.memory.flags.get("did") == "bottle")
+	ok("both knelt and stayed down all game", knelt.size() == 2 and stood.is_empty(), [knelt, stood])
+	ok("neither rose while playing", knelt.size() == 2 and knelt.values().all(func(h): return h < 0.75), knelt)
+	ok("the tea things move out of the way", not staged.is_empty() and staged.tray.distance_to(before_table.tray) > 0.5 and staged.c0.distance_to(before_table.c0) > 0.3 and staged.c1.distance_to(before_table.c1) > 0.3 and staged.wisp.distance_to(before_table.wisp) > 0.5 and staged.bottle and not staged.standing, staged)
+	var after_table := _table_now()
+	await _table_shot("after")
+	ok("and all of it goes back", ["tray", "c0", "c1", "wisp"].all(func(k): return after_table[k].distance_to(before_table[k]) < 0.002) and after_table.standing and not after_table.bottle, [before_table, after_table])
 	await home()
 	# every dare, once each, so none of them can break
 	for d in t.DARES:
