@@ -62,7 +62,7 @@ func say(who: String, key: String) -> void:
 		return
 	var t: String = list[randi() % list.size()]
 	t = t.replace("[soft laugh]", "").replace("[sigh]", "").replace("[laugh]", "").strip_edges()
-	var nm := "Elenwë" if who == "elenwe" else b.second_name.capitalize()
+	var nm: String = "Elenwë" if who == "elenwe" else b.second_name.capitalize()
 	b.use._note("%s: %s" % [nm, t], 6.0)
 
 func place(who: String, spot: String, secs := 1.6) -> void:
