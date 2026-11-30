@@ -85,7 +85,55 @@ func keep(dir: String) -> void:
 	var each := maxf(interval, 0.001)
 	_keeps.append({"dir": dir, "from": maxi(0, frame - int(BEFORE / each)), "to": frame + int(AFTER / each)})
 
+# ---------------------------------------------------------------- noticing small things while a check plays
+var _looked := 0.0
+var _noted := {}
+
+func note(what: String, key := "") -> void:
+	key = key if key != "" else what
+	if not _noted.has(key):
+		_noted[key] = true
+		print("NOTE: " + what)
+
+# where a label's letters are, which is much smaller than its box
+func _letters(l: Label) -> Rect2:
+	var s := l.get_theme_font("font").get_multiline_string_size(l.text, l.horizontal_alignment, l.size.x, l.get_theme_font_size("font_size"))
+	var x := (l.size.x - s.x) * (0.5 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
+	return Rect2(l.global_position + Vector2(x, 0), s)
+
+func _look_around(dt: float) -> void:
+	_looked += dt
+	var scene := get_tree().current_scene
+	if _looked < 0.5 or scene == null or scene.name == "Grid" or DisplayServer.get_name() == "headless":
+		return
+	_looked = 0.0
+	var where := scene.scene_file_path.get_file().get_basename()
+	var cam := get_viewport().get_camera_3d()
+	var heads := []
+	for sk in scene.find_children("*", "Skeleton3D", true, false):
+		var h: int = sk.find_bone("J_Bip_C_Head")
+		if h >= 0 and sk.is_visible_in_tree():
+			heads.append([str(sk.get_parent().name), sk.global_transform * sk.get_bone_global_pose(h).origin])
+	for i in heads.size():
+		if cam != null and heads[i][1].distance_to(cam.global_position) < 0.25:
+			note("%s: the camera goes almost inside %s's head" % [where, heads[i][0]])
+		for j in range(i + 1, heads.size()):
+			if heads[i][1].distance_to(heads[j][1]) < 0.18:
+				note("%s: %s and %s pass through each other (heads together)" % [where, heads[i][0], heads[j][0]])
+	var screen := get_viewport().get_visible_rect()
+	var words: Array = scene.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.strip_edges() != "" and l.modulate.a > 0.2)
+	for l in words:
+		if l.text.length() > 200:
+			note("%s: a line on screen is very long (%d letters): %s..." % [where, l.text.length(), l.text.left(60)], "long " + l.text.left(40))
+		if not screen.grow(2.0).encloses(_letters(l)):
+			note("%s: words run off the screen: %s" % [where, l.text.left(60)], "off " + l.text.left(30))
+	for i in words.size():
+		for j in range(i + 1, words.size()):
+			if _letters(words[i]).grow(-3.0).intersects(_letters(words[j]).grow(-3.0)):
+				note("%s: words overlap: '%s' and '%s'" % [where, words[i].text.left(40), words[j].text.left(40)], "over " + words[i].text.left(20) + words[j].text.left(20))
+
 func _process(dt: float) -> void:
+	_look_around(dt)
 	_since += dt
 	game_time += dt
 	for id in _tasks.duplicate():
