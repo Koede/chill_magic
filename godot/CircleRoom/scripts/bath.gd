@@ -12,6 +12,8 @@ var pitch := 0.0
 var pos := Vector2()
 var floor_y := 0.0
 var cam: Camera3D
+var eye := EYE
+var use: BathUse
 
 func _ready() -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/LanternBath.json"))
@@ -31,6 +33,12 @@ func _ready() -> void:
 	cam.far = 80
 	add_child(cam)
 	cam.current = true
+	use = BathUse.new()
+	add_child(use)
+	use.setup(self)
+	use.add_person("elenwe", "Elenwë", func(): use._note("Elenwë: The lanterns have been lit an hour. I was beginning to think you preferred being dusty."))
+	if folk.has("second"):
+		use.add_person("second", "Wynn" if second_name == "wynn" else "Maren", func(): use._note("..."))
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -38,12 +46,14 @@ func _ready() -> void:
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
 var folk := {}
+var second_name := "wynn"
 
 func _people() -> void:
-	var second := "wynn"
+	var second := second_name
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--second="):
 			second = a.substr(9)
+	second_name = second
 	var spec := [
 		["elenwe", 1.83, 0.0, Vector3(4.90, 0, 1.40), 1.42],
 		[second, 1.72, 0.62 if second == "wynn" else 0.0, Vector3(1.15, 0, 3.95), PI / 2],
@@ -55,7 +65,7 @@ func _people() -> void:
 		add_child(f)
 		f.position = s[3]
 		f.rotation.y = s[4] + FACE_FLIP
-		folk[s[0]] = f
+		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 
 func _environment() -> void:
 	var e := Environment.new()
@@ -129,17 +139,18 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
-	var fwd := Vector2(-sin(yaw), -cos(yaw))
-	var side := Vector2(cos(yaw), -sin(yaw))
-	var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
-	# W/S move along fwd, A/D along side
-	var dir := side * move.x - fwd * move.y
-	if dir.length() > 0.001:
-		var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
-		pos += dir.normalized() * step
-	pos = _collide(pos)
-	floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
-	cam.position = Vector3(pos.x, EYE + floor_y, pos.y)
+	if use == null or use.seat == null:
+		var fwd := Vector2(-sin(yaw), -cos(yaw))
+		var side := Vector2(cos(yaw), -sin(yaw))
+		var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
+		# W/S move along fwd, A/D along side
+		var dir := side * move.x - fwd * move.y
+		if dir.length() > 0.001:
+			var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
+			pos += dir.normalized() * step
+		pos = _collide(pos)
+		floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
+	cam.position = Vector3(pos.x, eye + floor_y, pos.y)
 	cam.rotation = Vector3(pitch, yaw, 0)
 
 func _key(a: Key, b: Key) -> float:
