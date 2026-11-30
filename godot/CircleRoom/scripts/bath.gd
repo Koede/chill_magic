@@ -96,6 +96,8 @@ func _ready() -> void:
 			break
 	if Slot.has(self, "--featuretest"):
 		add_child(load("res://scripts/feature_check.gd").new())
+	if Slot.has(self, "--bathcliptest"):
+		add_child(load("res://scripts/bath_check.gd").new())
 	if Slot.has(self, "--bathtourtest"):
 		add_child(load("res://scripts/tour_check.gd").new())
 	if Slot.has(self, "--bathtest"):
@@ -152,7 +154,9 @@ func _people() -> void:
 		f.rotation.y = s[4] + FACE_FLIP
 		if s[0] == "elenwe":
 			Folk.wear_swimsuit(f)
-		elif s[0] == "wynn":
+		else:
+			Folk.tuck_under_dress(f)
+		if s[0] == "wynn":
 			Folk.wear_swimsuit(f, true, Color(0.11, 0.18, 0.38))
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 

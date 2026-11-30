@@ -133,6 +133,10 @@ func spoken(v, out: Array) -> void:
 			spoken(x, out)
 
 func _ready() -> void:
+	if Slot.has(self, "--bathcliptest"):
+		add_child(Clip.new())      # the clip check runs on its own: nothing below
+		set_process(false)
+		return
 	DirAccess.make_dir_absolute("res://shots")
 	await wait(2.0)
 	ok("recorded wash is in use", b.wash is BathTake)
@@ -181,3 +185,713 @@ func _ready() -> void:
 	print("FPS ", Engine.get_frames_per_second())
 	print("BATH CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
+
+
+class Clip:
+	extends Node
+	## Nothing may pass through anything in the Lantern Bath. Plays one activity and, several times a second, measures every
+	## body, dress, head of hair, hand and prop against every other and against the room:
+	##   grid_run.py --path <here> --scene res://scenes/bath.tscn -- --bathcliptest --clip=wash [--second=maren] [--out=<folder>]
+	## Activities: idle walk wash basin mirror pipe seats.
+	## How: each vertex is asked whether something solid lies between it and the bone it hangs from; if so it has come out on
+	## the other side, and how far is the depth of the clip. Cloth and hair, which hang beside their bones, are asked edge by
+	## edge instead. Every new or much deeper hit is photographed twice from close by, with the moment frozen.
+
+	# how deep (metres) before it counts: a body, dress or prop, its own dress over her, hair
+	const LIMIT := {"room": 0.02, "figure": 0.02, "cloth": 0.006, "prop": 0.02, "prop_room": 0.012, "hair": 0.03, "skirt": 0.03}
+	const EVERY := 0.2            # seconds of the game between two measurements
+	const NEAR := 0.065           # the farthest corner of the camera's near plane
+
+	var b
+	var out := "res://shots/clip"
+	var what := "idle"
+	var room: TriangleMesh
+	var room_label := PackedInt32Array()
+	var labels: Array[String] = []
+	var figs := {}                # name -> {root, skel, parts}
+	var hits := {}                # key -> {depth, n, at, when, first, photo, shots}
+	var clock := 0.0
+	var since := 0.0
+	var stage := ""
+	var busy := false
+	var film := 0
+	var film_t := 0.0
+	var samples := 0
+	var cam_only := false
+	var _now := {}
+
+	func arg(n: String, d: String) -> String:
+		for a in Slot.args(self):
+			if a.begins_with("--%s=" % n):
+				return a.substr(n.length() + 3)
+		return d
+
+	func wait(s: float) -> void:
+		var until := clock + s
+		while clock < until:
+			await get_tree().process_frame
+
+	func _ready() -> void:
+		b = get_parent().get_parent()
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		process_priority = 100
+		out = arg("out", out)
+		what = arg("clip", what)
+		seed(4)
+		DirAccess.make_dir_recursive_absolute(out)
+		await get_tree().create_timer(2.0).timeout
+		_learn_room()
+		for who in b.folk:
+			_learn(who if who == "elenwe" else b.second_name, b.folk[who])
+		if b.wash is BathTake and b.wash.you != null:
+			_learn("you", b.wash.you)
+		if b.body.ready_ok:
+			_learn("body", b.body.root)
+		RenderingServer.frame_pre_draw.connect(_sample)
+		await call("_do_" + what)
+		RenderingServer.frame_pre_draw.disconnect(_sample)
+		var keys := hits.keys()
+		keys.sort_custom(func(x, y): return hits[x].depth > hits[y].depth)
+		for k in keys:
+			var h: Dictionary = hits[k]
+			print("FAIL clip %s  depth %.1f cm, %d samples, first %s, worst %s at %s photo %s" % [k, h.depth * 100.0, h.n, h.first, h.when, h.at, h.photo])
+			Slot.result(self, "clip " + k, false)
+		if keys.is_empty():
+			print("PASS nothing clips: ", what)
+		Slot.result(self, "nothing clips", keys.is_empty())
+		print("CLIP CHECK DONE, %s: %d measurements, %d kinds of clip" % [what, samples, keys.size()])
+		Slot.finish(self, keys.size())
+
+	func _process(dt: float) -> void:
+		if not get_tree().paused:
+			clock += dt
+			since += dt
+			film_t += dt
+
+	# ---------------------------------------------------------------- what there is
+	func _learn_room() -> void:
+		var faces := PackedVector3Array()
+		for mi: MeshInstance3D in b.room_node.find_children("*", "MeshInstance3D", true, false):
+			if not mi.is_visible_in_tree() or mi.mesh == null:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(s)
+				if m is ShaderMaterial or (m is BaseMaterial3D and not m.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR]):
+					continue          # water, steam, glass and glows are not solid
+				var f := _faces(mi.mesh.surface_get_arrays(s), mi.global_transform)
+				var c: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+				labels.append("%s %s (%.2f %.2f %.2f)" % [mi.name, m.resource_name if m else "", c.x, c.y, c.z])
+				for k in f.size() / 3:
+					room_label.append(labels.size() - 1)
+				faces.append_array(f)
+		room = TriangleMesh.new()
+		room.create_from_faces(faces)
+		print("room: ", faces.size() / 3, " triangles, ", labels.size(), " pieces")
+
+	func _faces(a: Array, xf: Transform3D) -> PackedVector3Array:
+		var v: PackedVector3Array = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		if a[Mesh.ARRAY_INDEX] == null or a[Mesh.ARRAY_INDEX].is_empty():
+			return v
+		var r := PackedVector3Array()
+		for i in a[Mesh.ARRAY_INDEX]:
+			r.append(v[i])
+		return r
+
+	func _learn(name_: String, root: Node3D) -> void:
+		var skel := Folk._find_skel(root)
+		var f := {"root": root, "skel": skel, "parts": [], "arms": {}}
+		for i in skel.get_bone_count():
+			for w in ["UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little", "Shoulder"]:
+				if w in skel.get_bone_name(i):
+					f.arms[i] = w
+		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mi.name in ["Swimsuit", "Shorts"] or mi.skin == null or not mi.visible:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var m := mi.mesh.surface_get_material(s)
+				var mn := m.resource_name if m else ""
+				var active := mi.get_active_material(s)
+				if active is BaseMaterial3D and active.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and active.albedo_color.a < 0.05:
+					continue
+				var kind := ""
+				if "Body_00_SKIN" in mn or mi.name == "Wrap":
+					kind = "skin"
+				elif "HAIR" in mn:
+					kind = "hair"
+				elif "Tops" in mn:
+					kind = "cloth"
+				elif "Face_00_SKIN" in mn:
+					kind = "face"
+				else:
+					continue
+				var a := mi.mesh.surface_get_arrays(s)
+				var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				var bs: PackedInt32Array = a[Mesh.ARRAY_BONES]
+				var ws: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+				var per := bs.size() / v.size()
+				var own := PackedInt32Array()
+				own.resize(v.size())
+				for i in v.size():
+					var best := 0
+					for k in per:
+						if ws[i * per + k] > ws[i * per + best]:
+							best = k
+					var bind := bs[i * per + best]
+					var bn := mi.skin.get_bind_name(bind)
+					own[i] = skel.find_bone(bn) if bn != "" else mi.skin.get_bind_bone(bind)
+				f.parts.append({"mi": mi, "s": s, "kind": kind, "own": own, "index": a[Mesh.ARRAY_INDEX]})
+				print("part ", name_, " ", mi.name, " ", mn, " ", kind, " ", v.size(), " vertices")
+		figs[name_] = f
+
+	# every figure as it stands this instant
+	func _snap() -> Dictionary:
+		var r := {}
+		for n in figs:
+			var f: Dictionary = figs[n]
+			if not is_instance_valid(f.root) or not f.root.is_visible_in_tree():
+				continue
+			var skel: Skeleton3D = f.skel
+			var at := PackedVector3Array()
+			for i in skel.get_bone_count():
+				at.append(skel.global_transform * skel.get_bone_global_pose(i).origin)
+			var baked := {}
+			var faces := PackedVector3Array()
+			var cloth := PackedVector3Array()
+			var bare := PackedVector3Array()
+			var trunk := PackedVector3Array()      # all of her but her arms, for her hands to be tried against
+			var parts := []
+			for p in f.parts:
+				if not baked.has(p.mi):
+					baked[p.mi] = p.mi.bake_mesh_from_current_skeleton_pose()
+				var v: PackedVector3Array = p.mi.global_transform * (baked[p.mi].surface_get_arrays(p.s)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+				var fs := PackedVector3Array()
+				for i in p.index:
+					fs.append(v[i])
+				if p.kind == "skin":
+					for t in range(0, p.index.size(), 3):
+						if not (f.arms.has(p.own[p.index[t]]) or f.arms.has(p.own[p.index[t + 1]]) or f.arms.has(p.own[p.index[t + 2]])):
+							for c in 3:
+								trunk.append(fs[t + c])
+				elif p.kind == "face":
+					trunk.append_array(fs)
+				parts.append({"kind": p.kind, "v": v, "own": p.own, "index": p.index})
+				if p.kind != "hair":
+					faces.append_array(fs)
+				if p.kind == "cloth":
+					cloth.append_array(fs)
+				if p.kind in ["skin", "face"]:
+					bare.append_array(fs)
+			var d := {"at": at, "parts": parts, "skel": skel, "tri": TriangleMesh.new(), "cloth": null, "bare": TriangleMesh.new()}
+			d.tri.create_from_faces(faces)
+			d.bare.create_from_faces(bare)
+			d.arms = f.arms
+			d.trunk = TriangleMesh.new()
+			d.trunk.create_from_faces(trunk)
+			if cloth.size():
+				d.cloth = TriangleMesh.new()
+				d.cloth.create_from_faces(cloth)
+			var box := AABB(at[0], Vector3.ZERO)
+			for q in at:
+				box = box.expand(q)
+			d.box = box.grow(0.15)
+			r[n] = d
+		return r
+
+	func _props() -> Array:
+		var list := []
+		if b.wash is BathTake:
+			for i in b.wash.props.size():
+				if b.wash.props[i] != null:
+					list.append([b.wash.data.props[i], b.wash.cloth_mesh.get(i, b.wash.props[i])])
+			for i in b.wash.cloth.size():
+				list.append(["linen%d" % i, b.wash.cloth[i]])
+		elif b.wash.get("towel") != null:
+			list.append(["towel", b.wash.towel])
+		for k in ["grinder", "pipe", "matchbox", "match_stick"]:
+			list.append([k, b.pipe_ritual.get(k)])
+		var r := []
+		for e in list:
+			if e[1] == null or not e[1].is_visible_in_tree():
+				continue
+			var faces := PackedVector3Array()
+			var ms: Array = e[1].find_children("*", "MeshInstance3D", true, false)
+			if e[1] is MeshInstance3D:
+				ms.append(e[1])
+			for mi: MeshInstance3D in ms:
+				if mi.is_visible_in_tree() and mi.mesh != null and not (mi.material_override is ShaderMaterial):
+					for s in mi.mesh.get_surface_count():
+						faces.append_array(_faces(mi.mesh.surface_get_arrays(s), mi.global_transform))
+			if faces.is_empty():
+				continue
+			var t := TriangleMesh.new()
+			t.create_from_faces(faces)
+			var box := AABB(faces[0], Vector3.ZERO)
+			for q in faces:
+				box = box.expand(q)
+			r.append({"name": e[0], "tri": t, "faces": faces, "box": box})
+		return r
+
+	# ---------------------------------------------------------------- measuring
+	func _hit(key: String, depth: float, at: Vector3, n: Vector3) -> void:
+		if not _now.has(key) or depth > _now[key][0]:
+			_now[key] = [depth, at, n]
+
+	# from a bone out to the surface: anything in the way means the surface has come out behind it
+	func _ray(tri: TriangleMesh, from: Vector3, to: Vector3) -> Array:
+		var h := tri.intersect_segment(from, to)
+		if h.is_empty():
+			return []
+		return [absf((to - h.position).dot(h.normal)), h.position, h.normal, h.get("face_index", -1)]
+
+	func _core(d: Dictionary, bone: int, v: Vector3) -> Vector3:
+		var skel: Skeleton3D = d.skel
+		var i := bone
+		var n := skel.get_bone_name(i)
+		while (n.begins_with("J_Sec") or n.begins_with("J_Adj") or n.begins_with("J_Opt")) and skel.get_bone_parent(i) >= 0:
+			i = skel.get_bone_parent(i)
+			n = skel.get_bone_name(i)
+		var best: Vector3 = d.at[i]
+		for c in skel.get_bone_children(i):
+			if skel.get_bone_name(c).begins_with("J_Bip"):
+				var q := Geometry3D.get_closest_point_to_segment(v, d.at[i], d.at[c])
+				if q.distance_squared_to(v) < best.distance_squared_to(v):
+					best = q
+		return best
+
+	func _short(n: String) -> String:
+		return n.trim_prefix("J_Bip_").trim_prefix("J_Sec_")
+
+	func _past(h: Dictionary, a: Vector3, e: Vector3) -> float:
+		return maxf(absf((a - h.position).dot(h.normal)), absf((e - h.position).dot(h.normal)))
+
+	func _sample() -> void:
+		if busy or get_tree().paused:
+			return
+		if film_t > 0.5:
+			film_t = 0.0
+			_film.call_deferred()
+		if since < EVERY:
+			return
+		since = 0.0
+		samples += 1
+		_now = {}
+		var snap := _snap()
+		_camera(snap)
+		if not cam_only:
+			_bodies(snap, _props())
+		var shoot := []
+		for k in _now:
+			var h: Array = _now[k]
+			if not hits.has(k):
+				hits[k] = {"depth": 0.0, "n": 0, "at": h[1], "when": "", "first": "%s %.1f" % [stage, clock], "photo": "", "shots": 0}
+			var e: Dictionary = hits[k]
+			e.n += 1
+			if h[0] > e.depth:
+				e.when = "%s %.1f" % [stage, clock]
+				e.at = h[1]
+				if h[0] > e.depth * 1.5 and e.shots < 2:
+					e.shots += 1
+					shoot.append([k, h[1], h[2]])
+				e.depth = h[0]
+		if shoot.size():
+			_photograph.call_deferred(shoot)
+
+	func _bodies(snap: Dictionary, props: Array) -> void:
+		for n in snap:
+			var d: Dictionary = snap[n]
+			var skel: Skeleton3D = d.skel
+			for p in d.parts:
+				if p.kind in ["skin", "face"]:
+					_skin(n, d, p, snap, props)
+				else:
+					_soft(n, d, p, snap)
+			# whole limbs: the bone itself
+			for i in skel.get_bone_count():
+				var par := skel.get_bone_parent(i)
+				if par < 0 or not skel.get_bone_name(i).begins_with("J_Bip") or not skel.get_bone_name(par).begins_with("J_Bip"):
+					continue
+				var h := room.intersect_segment(d.at[par], d.at[i])
+				if not h.is_empty():
+					_hit("%s BONE %s > room %s" % [n, _short(skel.get_bone_name(i)), labels[room_label[h.face_index]]], 0.05, h.position, h.normal)
+				for o in snap:
+					if o != n:
+						h = snap[o].tri.intersect_segment(d.at[par], d.at[i])
+						if not h.is_empty():
+							_hit("%s BONE %s > %s" % [n, _short(skel.get_bone_name(i)), o], 0.05, h.position, h.normal)
+		for q in props:
+			var f: PackedVector3Array = q.faces
+			var step := maxi(1, f.size() / 3 / 1500)
+			var mid: Vector3 = q.box.get_center()
+			for t in range(0, f.size() / 3, step):
+				var h := room.intersect_segment(mid, f[t * 3])
+				if not h.is_empty():
+					var deep := absf((f[t * 3] - h.position).dot(h.normal))
+					if deep > LIMIT.prop_room:
+						_hit("prop:%s > room %s" % [q.name, labels[room_label[h.face_index]]], deep, h.position, h.normal)
+			for o in props:
+				if o.name == q.name or not o.box.intersects(q.box) or q.name.begins_with("linen") or o.name.begins_with("linen"):
+					continue
+				for t in range(0, f.size() / 3, step):
+					var h: Dictionary = o.tri.intersect_segment(mid, f[t * 3])
+					if not h.is_empty():
+						var deep := absf((f[t * 3] - h.position).dot(h.normal))
+						if deep > LIMIT.prop_room and deep < 0.2:
+							_hit("prop:%s > prop:%s" % [q.name, o.name], deep, h.position, h.normal)
+
+	func _skin(n: String, d: Dictionary, p: Dictionary, snap: Dictionary, props: Array) -> void:
+		var v: PackedVector3Array = p.v
+		var step := maxi(1, v.size() / 2600)
+		for i in range(samples % step, v.size(), step):
+			var bone: int = p.own[i]
+			var at := v[i]
+			var core := _core(d, bone, at)
+			var tag: String = _short(d.skel.get_bone_name(bone))
+			var h := _ray(room, core, at)
+			if h.size() and h[0] > LIMIT.room:
+				_hit("%s %s > room %s" % [n, tag, labels[room_label[h[3]]]], h[0], h[1], h[2])
+			for o in snap:
+				if o != n and snap[o].box.has_point(at):
+					h = _ray(snap[o].tri, core, at)
+					if h.size() and h[0] > LIMIT.figure:
+						_hit("%s %s > %s" % [n, tag, o], h[0], h[1], h[2])
+			if d.cloth != null and p.kind == "skin":
+				h = _ray(d.cloth, core, at)
+				if h.size() and h[0] > LIMIT.cloth:
+					_hit("CLOTH %s %s through own dress" % [n, tag], h[0], h[1], h[2])
+			if p.kind == "skin" and d.arms.has(bone) and not d.arms[bone] in ["UpperArm", "Shoulder"]:
+				h = _ray(d.trunk, core, at)
+				if h.size() and h[0] > 0.015:
+					_hit("SELF %s %s in own %s" % [n, tag, _nearest(d, h[1])], h[0], h[1], h[2])
+			for q in props:
+				if q.box.grow(0.01).has_point(at) and not (q.name.begins_with("linen") and n == "you"):
+					h = _ray(q.tri, core, at)
+					if h.size() and h[0] > LIMIT.prop:
+						_hit("prop:%s in %s %s" % [q.name, n, tag], h[0], h[1], h[2])
+
+	# cloth and hair: edges against the room, the other figures, and (hair) her own body
+	func _soft(n: String, d: Dictionary, p: Dictionary, snap: Dictionary) -> void:
+		var skel: Skeleton3D = d.skel
+		var v: PackedVector3Array = p.v
+		var idx: PackedInt32Array = p.index
+		var tris := idx.size() / 3
+		var step := maxi(1, tris / 2200)
+		for t in range(samples % step, tris, step):
+			var a: Vector3 = v[idx[t * 3]]
+			var e: Vector3 = v[idx[t * 3 + 1]]
+			var bone: int = p.own[idx[t * 3]]
+			var tag: String = p.kind + " " + _short(skel.get_bone_name(bone))
+			var h := room.intersect_segment(a, e)
+			if not h.is_empty():
+				var deep := _past(h, a, e)
+				# and how far the whole strand goes in, from where it hangs to its tip
+				var tip: Vector3 = a
+				for c in skel.get_bone_children(bone):
+					tip = d.at[c]
+				var h2 := room.intersect_segment(d.at[bone], tip)
+				if not h2.is_empty():
+					deep = maxf(deep, absf((tip - h2.position).dot(h2.normal)))
+				if deep > LIMIT["hair" if p.kind == "hair" else "skirt"]:
+					_hit("%s %s > room %s" % [n, tag, labels[room_label[h.face_index]]], deep, h.position, h.normal)
+			for o in snap:
+				if o == n or not snap[o].box.has_point(a):
+					continue
+				h = snap[o].tri.intersect_segment(a, e)
+				if not h.is_empty() and _past(h, a, e) > 0.006:
+					_hit("%s %s > %s" % [n, tag, o], _past(h, a, e), h.position, h.normal)
+			if p.kind == "hair":
+				h = d.bare.intersect_segment(a, e)
+				if not h.is_empty() and _past(h, a, e) > LIMIT.hair:
+					var on := _nearest(d, h.position)
+					if not on in ["C_Head", "C_Neck"]:      # it grows from there
+						_hit("%s hair > own %s" % [n, on], _past(h, a, e), h.position, h.normal)
+
+	func _nearest(d: Dictionary, p: Vector3) -> String:
+		var skel: Skeleton3D = d.skel
+		var best := ""
+		var far := 1e9
+		for i in skel.get_bone_count():
+			var n := skel.get_bone_name(i)
+			if n.begins_with("J_Bip") and d.at[i].distance_squared_to(p) < far:
+				far = d.at[i].distance_squared_to(p)
+				best = _short(n)
+		return best
+
+	# your eye: nothing solid inside the near plane
+	func _camera(snap: Dictionary) -> void:
+		var c: Vector3 = b.cam.global_position
+		for i in 26:
+			var y := 1.0 - 2.0 * (i + 0.5) / 26.0
+			var r := sqrt(1.0 - y * y)
+			var dir := Vector3(cos(i * 2.4) * r, y, sin(i * 2.4) * r)
+			var h := room.intersect_segment(c, c + dir * NEAR)
+			if not h.is_empty():
+				_hit("CAMERA near plane in room %s" % labels[room_label[h.face_index]], NEAR - c.distance_to(h.position) + 0.03, h.position, dir)
+			for o in snap:
+				h = snap[o].tri.intersect_segment(c, c + dir * NEAR)
+				if not h.is_empty():
+					_hit("CAMERA near plane in %s" % o, NEAR - c.distance_to(h.position) + 0.03, h.position, dir)
+
+	# ---------------------------------------------------------------- pictures
+	func _keep(file: String, wide: int) -> void:
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.resize(wide, int(float(wide) * img.get_height() / img.get_width()))
+		img.save_jpg(file, 0.88)
+
+	func _film() -> void:
+		if busy:
+			return
+		busy = true
+		await _keep("%s/film_%s_%04d.jpg" % [out, what, film], 640)
+		film += 1
+		busy = false
+
+	func _photograph(list: Array) -> void:
+		get_tree().paused = true      # the moment stays as it was measured
+		while busy:
+			await get_tree().process_frame
+		busy = true
+		get_tree().paused = true
+		var cam := Camera3D.new()
+		cam.fov = 55
+		cam.near = 0.02
+		b.add_child(cam)
+		var cloud: GPUParticles3D = b.water.wynn_bubbles
+		var shown := cloud != null and cloud.visible
+		if cloud != null:
+			cloud.visible = false
+		for e in list:
+			var view := _open_views(e[1], e[2].normalized())
+			for i in mini(2, view.size()):
+				cam.look_at_from_position(view[i], e[1], Vector3.UP if absf((view[i] - e[1]).normalized().y) < 0.98 else Vector3.RIGHT)
+				cam.current = true
+				await get_tree().process_frame
+				var file: String = "%s/hit_%s_%s_%d%s.jpg" % [out, what, e[0].validate_filename().replace(" ", "_").left(70), hits[e[0]].shots, "ab"[i]]
+				await _keep(file, 800)
+				if i == 0:
+					hits[e[0]].photo = file
+		if cloud != null:
+			cloud.visible = shown
+		cam.queue_free()
+		b.cam.current = true
+		get_tree().paused = false
+		busy = false
+
+	# places to look at a spot from, with nothing of the room in between
+	func _open_views(at: Vector3, n: Vector3) -> Array:
+		var good := []
+		for away in [0.5, 0.8]:
+			for dir in [n, -n, n + Vector3.UP * 0.6, -n + Vector3.UP * 0.6, Vector3(1, 0.5, 0), Vector3(-1, 0.5, 0), Vector3(0, 0.5, 1), Vector3(0, 0.5, -1), Vector3(0.7, 0.2, 0.7), Vector3(-0.7, 0.2, 0.7)]:
+				var d: Vector3 = dir.normalized()
+				var p: Vector3 = at + d * away
+				var in_tub := p.x > 2.1 and p.x < 4.3 and p.z > 1.4 and p.z < 4.4 and p.y > -0.4
+				if p.x < 0.25 or p.x > 6.15 or p.z < 0.25 or p.z > 6.95 or (p.y < 0.05 and not in_tub):
+					continue
+				if not room.intersect_segment(p, at + d * 0.02).is_empty() or good.any(func(q): return (q - at).normalized().dot(d) > 0.6):
+					continue
+				good.append(p)
+			if good.size() >= 2:
+				break
+		if good.is_empty():
+			good.append(at + Vector3(0.4, 0.5, 0.3))
+		return good
+
+	# both of them from all round, for judging by eye
+	func look_all(name_: String) -> void:
+		while busy:
+			await get_tree().process_frame
+		busy = true
+		get_tree().paused = true
+		var cam := Camera3D.new()
+		cam.fov = 50
+		b.add_child(cam)
+		var cloud: GPUParticles3D = b.water.wynn_bubbles
+		var shown := cloud != null and cloud.visible
+		if cloud != null:
+			cloud.visible = false
+		for who in b.folk:
+			var skel := Folk._find_skel(b.folk[who])
+			var hips: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+			var ahead: Vector3 = -b.folk[who].global_basis.z
+			ahead.y = 0.0
+			ahead = ahead.normalized()
+			for k in 4:
+				var p := hips + ahead.rotated(Vector3.UP, PI / 2 * k) * 1.35 + Vector3(0, 0.35, 0)
+				p.x = clampf(p.x, 0.12, 6.28)
+				p.z = clampf(p.z, 0.12, 7.08)
+				cam.look_at_from_position(p, hips)
+				cam.current = true
+				await get_tree().process_frame
+				await _keep("%s/look_%s_%s_%s_%d%s.jpg" % [out, what, name_, who, k, ["front", "left", "back", "right"][k]], 640)
+		if cloud != null:
+			cloud.visible = shown
+		cam.queue_free()
+		b.cam.current = true
+		get_tree().paused = false
+		busy = false
+
+	func face(at: Vector2, to: Vector2, pitch := -0.15) -> void:
+		b.pos = at
+		var d := to - at
+		b.yaw = atan2(-d.x, -d.y)
+		b.pitch = pitch
+
+	# ---------------------------------------------------------------- the activities
+	func _do_idle() -> void:
+		for v in [[Vector2(1.0, 6.3), Vector2(3.4, 2.5)], [Vector2(5.6, 5.4), Vector2(1.2, 3.9)], [Vector2(2.0, 5.3), Vector2(4.9, 1.4)]]:
+			stage = "idle"
+			face(v[0], v[1])
+			await wait(4.0)
+		await look_all("idle")
+
+	func _do_walk() -> void:
+		face(Vector2(5.8, 5.2), Vector2(2.5, 2.5))
+		for leg in [["rim", "rim"], ["rimBack", "feet"], ["rim", "rim"], ["towel", "towel"], ["mirror", "mirror"], ["pouf", "pouf"], ["idle", "idle"]]:
+			b.actors.go("elenwe", leg[0])
+			b.actors.go("second", leg[1])
+			stage = "to " + leg[0]
+			await _until(func(): return b.actors.folk_ids.values().all(func(f): return f.move.is_empty()))
+			stage = "at " + leg[0]
+			await wait(2.0)
+			await look_all("at_" + leg[0] + leg[1])
+
+	func _do_wash() -> void:
+		face(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+		b.wash.enter()
+		await _part("sit")
+		var n: int = b.wash.data.steps.size() if b.wash is BathTake else 4
+		for i in n:
+			b.wash.press()
+			await _part("step%d" % i)
+		b.wash.leave()
+		await _part("finish")
+		await wait(6.0)
+
+	func _part(name_: String) -> void:
+		stage = name_
+		var t := 0.0
+		while b.wash.busy and t < 60.0:
+			await wait(0.2)
+			t += 0.2
+			if fmod(t + 0.1, 4.0) < 0.2:
+				await look_all("%s_%02d" % [name_, int(t)])
+		stage = name_ + " rest"
+		await wait(1.5)
+		await look_all(name_ + "_rest")
+
+	func _do_basin() -> void:
+		face(Vector2(1.0, 2.9), Vector2(0.36, 2.85), -0.5)
+		stage = "basin"
+		b.play.basin()
+		await wait(4.0)
+		await look_all("basin")
+		await wait(5.0)
+		b.use._tap()
+		await wait(2.0)
+
+	func _do_mirror() -> void:
+		face(Vector2(1.6, 3.5), Vector2(0.1, 3.5), 0.0)
+		stage = "wipe"
+		b.mirror.start_wipe()
+		await wait(1.6)
+		await look_all("wiping")
+		await wait(4.4)
+		b.use.sinks_on = [true, true]
+		await wait(2.0)
+
+	func _until(done: Callable, limit := 25.0) -> void:
+		var t := 0.0
+		while not done.call() and t < limit:
+			await wait(0.2)
+			t += 0.2
+
+	func _do_pipe() -> void:
+		var p = b.pipe_ritual
+		for helped in [false, true]:
+			var tag := "helped_" if helped else ""
+			face(Vector2(3.2, 5.0), Vector2(3.2, 6.7), -0.5)
+			stage = tag + "sit"
+			p.start()
+			await wait(1.5)
+			await look_all(tag + "sit")
+			p.pick_plant("moth_orchid")
+			await wait(0.7)
+			stage = tag + "grind"
+			p.choose_(0)
+			if helped:
+				p.help_grind()
+			else:
+				p.fake_hold = true
+			await _until(func(): return p.step != "grind")
+			p.fake_hold = false
+			for s in ["pinch", "pack"]:
+				stage = tag + s
+				for i in 12:
+					if p.step == s:
+						p.press()
+						await wait(0.8)
+			await wait(0.8)
+			stage = tag + "strike"
+			if helped:
+				p.help_match()
+			else:
+				p.press()
+			await wait(1.0)
+			stage = tag + "light"
+			p.fake_hold = true
+			await _until(func(): return p.step != "light")
+			p.fake_hold = false
+			stage = tag + "lie back"
+			await wait(2.5)
+			await look_all(tag + "lying")
+			for who in ["wynn", "", "elenwe"]:
+				p.set_holder(who)
+				stage = tag + "held by " + (who if who else "you")
+				await wait(2.0)
+				await look_all(tag + "held_" + who)
+				p.fake_hold = true
+				p.start_inhale()
+				await wait(2.2)
+				p.fake_hold = false
+				p.end_inhale()
+				await _until(func(): return p.exhale <= 0.0)
+				await wait(1.0)
+			for who in ["elenwe", "wynn"]:
+				for coughing in [0.0, 1.0]:
+					p.cough_chance = {"elenwe": coughing, "wynn": coughing}
+					stage = "%s%s %s" % [tag, who, "coughs" if coughing else "puffs"]
+					p.offer(who)
+					await _until(func(): return p.guest.get("phase", "") == "draw")
+					await wait(0.8)
+					await look_all(stage.replace(" ", "_"))
+					await _until(func(): return p.guest.get("phase", "") == "out")
+					await wait(0.5)
+					await look_all(stage.replace(" ", "_") + "_out")
+					await _until(func(): return p.guest.is_empty())
+			stage = tag + "stop"
+			p.stop()
+			await wait(6.0)
+
+	func _do_seats() -> void:
+		for r in b.use.RSEATS:
+			b.use._sit(r)
+			stage = "seat " + r.id
+			for k in 8:
+				b.yaw = r.yaw + TAU * k / 8
+				b.pitch = [-0.2, -1.0, -1.35, 0.3][k % 4]
+				await wait(0.5)
+			b.use.stand()
+			stage = "stood up from " + r.id
+			await wait(0.6)
+		# everywhere you can walk to: your eye against walls, furniture and the two of them
+		stage = "walk about"
+		cam_only = true
+		for x in 18:
+			for z in 20:
+				b.pos = b._collide(Vector2(0.3 + x * 0.35, 0.3 + z * 0.35))
+				b.floor_y = b._floor(b.pos)
+				film_t = 0.0
+				await get_tree().process_frame
+				since = EVERY
+				await get_tree().process_frame
+		cam_only = false
