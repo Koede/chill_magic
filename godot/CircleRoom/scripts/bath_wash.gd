@@ -63,6 +63,8 @@ func _prompt():
 		return null
 	if step < PRESSES.size() - 1:
 		return [PRESSES[step + 1].label, press]
+	if b.pipe != null and not b.pipe.on and b.use.seat != null:
+		return ["ask for your pipe", b.pipe.start]
 	return ["stand up, clean and warm", leave]
 
 func _process(_dt: float) -> void:
