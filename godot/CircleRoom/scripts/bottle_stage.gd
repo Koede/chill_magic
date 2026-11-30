@@ -42,10 +42,13 @@ func setup(g, r, b: Node3D) -> void:
 	for c in room.get_children():
 		if c.get_script() != null and c.get_script().resource_path.ends_with("steam.gd"):
 			for p in c.tea:
-				wisps.append([p, p.position])
+				wisps.append([p, p.global_position])
 
 # the table is made ready: tea things away first, then the bottle goes down
 func make_room() -> void:
+	if clear <= 0.0:
+		for w in wisps:
+			w[1] = w[0].global_position
 	clear_to = 1.0
 	await _until(func(): return clear >= 1.0)
 	lay_to = 1.0
@@ -72,11 +75,11 @@ func _process(dt: float) -> void:
 	tray.position = tray_home.lerp(TRAY_TO, s) + Vector3.UP * 0.2 * sin(PI * s)
 	var carried: Vector3 = tray.global_position - (table.global_transform * tray_home)
 	for w in wisps:
-		w[0].position = w[1] + carried
+		w[0].global_position = w[1] + carried
 	for c in cushions:
 		c[0].position = (c[1] as Vector3).lerp(c[2], s) + Vector3.UP * 0.12 * sin(PI * s)
 	var k := smoothstep(0.0, 1.0, lay)
-	var down := Vector3(table.global_position.x, LYING_Y, table.global_position.z)
+	var down := Vector3(table.global_position.x, game.TABLE.y + LYING_Y - 0.42, table.global_position.z)
 	standing.visible = lay <= 0.0
 	bottle.visible = lay > 0.0
 	bottle.global_position = standing.global_position.lerp(down, k) + Vector3.UP * 0.06 * sin(PI * k)
