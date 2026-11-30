@@ -27,7 +27,7 @@ GAME = ROOT / "godot" / "CircleRoom"
 SHOTS = GAME / "shots"
 RUNNER = Path(__file__).with_name("grid_run.py")
 CHECKS = ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "walktest", "walktest@bath", "spintest", "spintest@bath"]
+          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "walktest", "walktest@bath", "spintest", "spintest@bath", "outsidetest"]
 IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
 LOCK = threading.Lock()
@@ -60,8 +60,8 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
     errors = len(re.findall(r"^SCRIPT ERROR", result.stdout, re.M))
     if result.returncode != 0 and not failed:
         failed.append((passed + 1, "stopped without finishing (timeout)" if result.returncode == 124 else f"exit code {result.returncode}"))
-    if errors and not failed:
-        failed.append((passed + 1, f"{errors} script errors"))
+    if errors and not any("script errors" in w for _, w in failed):
+        failed.append((passed + len(failed) + 1, f"{errors} script errors"))
     (SHOTS / "logs").mkdir(parents=True, exist_ok=True)
     (SHOTS / "logs" / f"{re.sub(r'[^A-Za-z0-9+-]', '_', name)}.log").write_text(result.stdout + result.stderr, encoding="utf-8")
     return name, passed, failed

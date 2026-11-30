@@ -94,6 +94,8 @@ def main() -> int:
     check = " ".join(a for a in user if not a.startswith(("--photos", "--out"))) or ""
     if args.script:
         check = f"{Path(args.script).name} {check}".strip()
+    if check and args.scene:                 # the same flags in another scene are another run
+        check = f"{check} in {Path(args.scene).stem}"
     key = ""
     if check:
         key, why = debug_board.start(check, args.path, who, args.force or bool(args.script))
@@ -130,6 +132,11 @@ def main() -> int:
         noticed = [l[6:] for l in lines if l.startswith("NOTE: ")]
         noticed += [f"engine {l}" for l in dict.fromkeys(lines) if l.startswith(("WARNING:", "SCRIPT ERROR:")) and not any(w in l for w in ("make owner", "inconsistent", "leaked", "still in use"))]
         debug_board.ideas(noticed, who, check or "run")
+        broken = sum(l.startswith("SCRIPT ERROR") for l in lines)
+        if broken:                 # a check that passes over broken scripts has not passed
+            failed.append(f"{broken} script errors")
+            print(f"FAIL the run has {broken} script errors")
+            code = code or 1
         if failed:
             state = "failed"
         elif code == 0:
