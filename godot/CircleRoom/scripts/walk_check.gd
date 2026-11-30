@@ -76,7 +76,7 @@ func _process(dt: float) -> void:
 			t.root = maxf(t.root, flat)
 			t.rise = maxf(t.rise, absf(root.y - was.root.y))
 			t.yaw = maxf(t.yaw, absf(angle_difference(was.yaw, yaw)) / dt)
-			var walking := flat / dt > 0.25 and (f.get("ghost", false) or f.walker.weight >= 1.0)
+			var walking: bool = flat / dt > 0.25 and (f.get("ghost", false) or f.walker.weight >= 1.0)
 			if walking:
 				t.frames += 1
 				t.dist += flat

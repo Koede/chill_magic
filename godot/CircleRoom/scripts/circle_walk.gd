@@ -156,8 +156,8 @@ func position_of(who: String) -> Vector3:
 
 # F: ask her over, or send her back
 func call_over(who: String) -> void:
-	if not figures.has(who):
-		return
+	if not figures.has(who) or (room.together != null and room.together.busy):
+		return      # not in the middle of a moment (a hug on arriving, say)
 	var f: Dictionary = figures[who]
 	if f.mode in ["coming", "with_you"]:
 		go_home(who)
