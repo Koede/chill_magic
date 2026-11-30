@@ -12,7 +12,7 @@ extends Control
 ## with the number of the test (its place in that check, and in the whole run) and the film around it, to be confirmed
 ## afterwards.
 ## When every queue is done, runs that passed are recorded in shots/passed.md and are not run again; only the checks
-## that failed go into a new rerun (once; -- --reruns= for more). -- --rerun-failed starts with last time's failures.
+## that failed are left to rerun, after their fixes are merged: -- --rerun-failed starts with last time's failures.
 ## Names: test, bedtest, moretest, moretest+greetonly, tourtest (circle room); bathtest, bath-test, pipetest,
 ## bathtourtest (bath). "room" and "bath" just open that scene. "+" adds a second flag.
 ## Commands go in while it runs (use --stay): python scripts/godot/grid_cmd.py "3 tap E" "5 photo" (see _command).
@@ -49,7 +49,7 @@ var failed_list := []
 var summary := Label.new()
 var finished := false
 var bad_checks := []       # failed in the round now running
-var reruns_left := 1
+var reruns_left := 0       # nothing is run twice for nothing: fix, merge, then -- --rerun-failed
 var round_ := 1
 var chosen := []          # the checks this run was asked for: spare windows repeat only these
 var flagged := []          # every failure: {"key", "check", "what", "window", "t", "game", "frame", "dir"}
