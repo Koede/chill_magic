@@ -24,6 +24,7 @@ func _ready() -> void:
 	_environment()
 	_lights()
 	_glows()
+	_people()
 	cam = Camera3D.new()
 	cam.fov = 68
 	cam.near = 0.03
@@ -33,6 +34,28 @@ func _ready() -> void:
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
+const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
+var folk := {}
+
+func _people() -> void:
+	var second := "wynn"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--second="):
+			second = a.substr(9)
+	var spec := [
+		["elenwe", 1.83, 0.0, Vector3(4.90, 0, 1.40), 1.42],
+		[second, 1.72, 0.62 if second == "wynn" else 0.0, Vector3(1.15, 0, 3.95), PI / 2],
+	]
+	for s in spec:
+		var f := Folk.load_folk(s[0], s[1], s[2])
+		if f == null:
+			continue
+		add_child(f)
+		f.position = s[3]
+		f.rotation.y = s[4] + FACE_FLIP
+		folk[s[0]] = f
 
 func _environment() -> void:
 	var e := Environment.new()
