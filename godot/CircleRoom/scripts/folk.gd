@@ -72,15 +72,12 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 		return false
 	var skel: Skeleton3D = body.get_node(body.skeleton)
 	var arm_bind := {}
-	var leg_bind := {}
 	var limb := RegEx.create_from_string("UpperArm|LowerArm|Hand|Thumb|Index|Middle|Ring|Little")
-	var legs := RegEx.create_from_string("UpperLeg|LowerLeg|Foot|Toe")
 	for i in body.skin.get_bind_count():
 		var n := String(body.skin.get_bind_name(i))
 		if n == "":
 			n = skel.get_bone_name(body.skin.get_bind_bone(i))
 		arm_bind[i] = limb.search(n) != null
-		leg_bind[i] = legs.search(n) != null
 	var a := body.mesh.surface_get_arrays(surface)
 	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
@@ -88,19 +85,11 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	var per := bones.size() / verts.size()
 	var custom := PackedFloat32Array()
 	custom.resize(verts.size() * 4)
-	# how much of each vertex moves with her thighs: the swimsuit's leg openings follow the crease where her legs
-	# join, not a height, so the bottoms never reach down onto her thighs when she sits or kneels
-	var thigh := PackedFloat32Array()
-	thigh.resize(verts.size() * 4)
 	for v in verts.size():
 		var arm := 0.0
-		var leg := 0.0
 		for k in per:
 			if arm_bind.get(bones[v * per + k], false):
 				arm += weights[v * per + k]
-			if leg_bind.get(bones[v * per + k], false):
-				leg += weights[v * per + k]
-		thigh[v * 4] = leg
 		custom[v * 4] = verts[v].x
 		custom[v * 4 + 1] = verts[v].y
 		custom[v * 4 + 2] = verts[v].z
@@ -110,8 +99,7 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]:
 		out[k] = a[k]
 	out[Mesh.ARRAY_CUSTOM0] = custom
-	out[Mesh.ARRAY_CUSTOM1] = thigh
-	var flags := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 	if per == 8:
 		flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 	var mesh := ArrayMesh.new()

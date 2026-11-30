@@ -19,40 +19,37 @@ uniform float water_line = -0.12; // the bath's surface, in the world
 uniform float damp = 0.0;         // 0 dry, 1 just out of the water: the whole garment, slowly drying
 varying vec3 rest;
 varying float arm;
-varying float thigh;
 varying vec3 world;
 varying vec3 rest_n;
 
 void vertex() {
 	rest = CUSTOM0.xyz;
 	arm = CUSTOM0.w;
-	thigh = CUSTOM1.x;
 	rest_n = NORMAL;
 	VERTEX += NORMAL * (wrap ? 0.0 : 0.004);
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
-float suit(vec3 p, float a, float leg_w) {
+float suit(vec3 p, float a) {
 	float ax = abs(p.x), y = p.y, bk = smoothstep(-0.03, 0.05, p.z);
 	float neck = mix(1.262, 1.302, smoothstep(0.0, 0.045, ax));
 	float edge = mix(mix(neck, 1.236, smoothstep(0.100, 0.128, ax)), 1.214, bk);
 	float strap = 0.0175 - abs(ax - 0.0825);
 	float top = min(y - 1.100, max(edge - y, strap));
 	float waist = mix(0.990, 1.002, bk);
-	// the leg openings. In front they follow the crease where her body hands over to her thighs (the skin weights), with
-	// a gusset that is always covered, so sitting or kneeling never pulls the bottoms down onto her thighs; behind they
-	// keep the full seat of the web swimsuit
-	float u = smoothstep(0.02, 0.15, ax);
-	float front = max((0.5 - leg_w) * 0.08, (0.042 - ax) * 0.5);
-	float behind = y - mix(0.785, 0.845, u);
-	float opening = mix(front, behind, bk);
+	// the leg openings, cut high along the crease where her legs join (measured on her model: the skin hands over to the
+	// thigh bones about here), so seated or kneeling the bottoms stay on her hips and never reach down her thighs. A
+	// covered gusset between, and the full seat behind, a little higher at the outside than before.
+	float front = mix(0.795, 0.905, smoothstep(0.03, 0.09, ax)) + 0.025 * smoothstep(0.10, 0.16, ax);
+	float behind = mix(0.79, 0.87, smoothstep(0.04, 0.16, ax));
+	float opening = y - mix(front, behind, bk);
 	float bottom = min(min(waist - y, opening), y - 0.74);
 	float arm_cut = (0.5 - a) * 0.06 + step(1.24, y) * step(ax, 0.104);
 	return min(max(top, bottom), arm_cut);
 }
 
 void fragment() {
-	float cover = shorts ? min(min(1.03 - rest.y, rest.y - 0.56), (0.5 - arm) * 0.06) : suit(rest, arm, thigh);
+	float cover = shorts ? min(min(1.03 - rest.y, rest.y - 0.56), (0.5 - arm) * 0.06) : suit(rest, arm);
 	if (wrap) {
 		cover = min(rest.y - 0.66, (0.6 - arm) * 0.1);
 	}
