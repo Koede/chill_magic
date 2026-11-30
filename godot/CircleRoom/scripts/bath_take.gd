@@ -316,8 +316,8 @@ func _pose(dt: float) -> void:
 			_set_bone(skel, name_, int(moving[m]), _quat(g0.q[m]).slerp(_quat(f1.figs[name_].q[m]), k))
 		if ease_in < 1.0 and ease_from.has(who):
 			var from: Array = ease_from[who].q
-			for i in from.size():
-				skel.set_bone_pose_rotation(i, (from[i] as Quaternion).slerp(skel.get_bone_pose_rotation(i), eased))
+			for n in from.size():
+				skel.set_bone_pose_rotation(n, (from[n] as Quaternion).slerp(skel.get_bone_pose_rotation(n), eased))
 		var actor: Dictionary = b.actors.folk_ids[who]
 		if not actor.ghost:
 			b.actors.step_legs(actor, dt)
