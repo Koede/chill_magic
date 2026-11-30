@@ -239,8 +239,7 @@ func _company() -> void:
 		_remark(["night", "dawn", "gold"][tod])
 	if rain != _said_rain:
 		_said_rain = rain
-		if rain == 2:
-			_remark("storm")
+		_remark("storm" if rain == 2 else ("weather.rain" if rain == 1 else "weather.drizzle"))
 
 func _remark(what: String) -> void:
 	if room.together != null and room.together.has_method("noticed"):
