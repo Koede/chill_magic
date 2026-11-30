@@ -268,7 +268,7 @@ func _ready() -> void:
 			ok("E uses: " + name_, did, [said, "%d uses" % n])
 		todo = later
 	for i in todo:
-		if not room.data.ix[i].steps.is_empty():
+		if not room.data.ix[i].steps.is_empty() and not (room.extra != null and room.extra.has_method("seated_use")):
 			print("SKIP (never offered) %02d %s" % [i, room.data.ix[i].label])
 	me.level = 0
 	me.pos = spawn

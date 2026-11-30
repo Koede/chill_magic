@@ -25,6 +25,7 @@ func _ready() -> void:
 	pos = Vector2(s.x, s.z)
 	yaw = s.yaw
 	pitch = s.pitch
+	_step_clear()
 	for i in room.data.ix.size():
 		var list := []
 		for n in room.data.ix[i].get("nodes", []):
@@ -54,6 +55,17 @@ func height(p: Vector2) -> float:
 	var i := clampi(roundi((p.x - g.x0) / (g.cell * 2.0)), 0, wide - 1)
 	var j := clampi(roundi((p.y - g.z0) / (g.cell * 2.0)), 0, int(g.heights.size() / wide) - 1)
 	return y + g.heights[j * wide + i]
+
+## a way in that starts up against the furniture: the web room's collision nudges you out, so find the nearest floor
+func _step_clear() -> void:
+	if cell(pos.x, pos.y, level):
+		return
+	for ring in range(1, 30):
+		for k in 24:
+			var p := pos + Vector2.from_angle(k * TAU / 24.0) * ring * 0.08
+			if cell(p.x, p.y, level):
+				pos = p
+				return
 
 func _stand_height() -> void:
 	floor_y = height(pos)
@@ -112,7 +124,8 @@ func _key(k: Key) -> void:
 			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 	elif k == KEY_E or k == KEY_ENTER:
 		if not seat.is_empty():
-			stand()
+			if not (room.extra != null and room.extra.has_method("seated_use") and room.extra.seated_use()):
+				stand()
 		elif ride.is_empty() and target >= 0:
 			room.use(target)
 	else:
