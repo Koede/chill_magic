@@ -132,6 +132,151 @@ func spoken(v, out: Array) -> void:
 		for x in v.values():
 			spoken(x, out)
 
+# Wynn the ghost on her own: godot --path . res://scenes/bath.tscn -- --bathtest --ghost
+func ghost_view(name_: String, away: float, turn: float, height := 0.55, aim := 0.35, bubbles := false) -> void:
+	var node: Node3D = b.folk["second"]
+	var skel := Folk._find_skel(node)
+	var hips: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+	var ahead := (-node.global_basis.z).rotated(Vector3.UP, turn)
+	var r: Dictionary = b.data.bounds
+	var at := hips + Vector3(ahead.x, 0, ahead.z).normalized() * away + Vector3(0, height, 0)
+	at.x = clampf(at.x, r.x0 + 0.08, r.x1 - 0.08)
+	at.z = clampf(at.z, r.z0 + 0.08, r.z1 - 0.08)
+	var cam := Camera3D.new()
+	cam.fov = 50
+	b.add_child(cam)
+	cam.global_position = at
+	cam.look_at(hips + Vector3(0, aim, 0))
+	cam.current = true
+	b.water.wynn_bubbles.visible = bubbles
+	await wait(0.2)
+	await shot("ghost_" + name_)
+	b.water.wynn_bubbles.visible = true
+	cam.queue_free()
+	b.cam.current = true
+
+func frame_ms() -> float:
+	await wait(0.5)
+	var from := Time.get_ticks_usec()
+	for i in 120:
+		await get_tree().process_frame
+	return (Time.get_ticks_usec() - from) / 120000.0
+
+func ghost() -> void:
+	var her: Node3D = b.folk["second"]
+	var g = her.get_node_or_null("Ghost")
+	ok("Wynn is a ghost", g != null)
+	var skel := Folk._find_skel(her)
+	var knee: float = skel.get_bone_global_rest(skel.find_bone("J_Bip_L_LowerLeg")).origin.y
+	var clothes := []
+	var solid := true
+	var misted := []
+	for m: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.get_active_material(i)
+			if mat is ShaderMaterial:
+				solid = solid and not "ALPHA" + " =" in mat.shader.code and not "blend_" in mat.shader.code
+				var top = mat.get_shader_parameter("mist_top")
+				if top != null:
+					misted.append(top)
+			var base := m.mesh.surface_get_material(i)
+			var name_ := base.resource_name if base != null else str(m.name)
+			if ("CLOTH" in name_ and not "Bubble" in name_) or str(m.name) == "Shorts":
+				clothes.append(name_)
+				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
+	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
+	ok("the mist starts only below her knees", not misted.is_empty() and misted.all(func(t): return t < knee), [misted, knee])
+	var dressed := false
+	for m: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.get_active_material(i)
+			if mat is ShaderMaterial and "Body_00_SKIN" in mat.resource_name:
+				var d = mat.get_shader_parameter("dressed")
+				dressed = d != null and d.y > 1.2 and d.x > 0.4 and m.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0
+	ok("under her dress her skin is drawn as cloth, so none can show through", dressed)
+	# out on the open floor, where nothing stands between her and the camera
+	b.actors.anim.spots.second["look"] = {"x": 1.9, "y": 0.0, "z": 5.5, "yaw": PI / 2, "pose": "stand"}
+	b.actors.go("second", "look", true)
+	await wait(2.0)
+	for v in [["front", 2.0, 0.0], ["quarter", 2.2, 0.8], ["side", 2.0, 1.57], ["back", 2.0, 3.14]]:
+		await ghost_view("idle_" + v[0], v[1], v[2])
+	await ghost_view("idle_bubbles", 2.0, 0.4, 0.55, 0.35, true)
+	await ghost_view("idle_face", 0.8, 0.25, 0.65, 0.62)
+	await ghost_view("idle_legs", 1.35, 0.9, -0.05, -0.38)
+	await ghost_view("idle_low", 1.0, -0.4, -0.5, 0.05)
+	var low := 9.0
+	for n in ["J_Bip_L_Foot", "J_Bip_R_Foot", "J_Bip_L_ToeBase", "J_Bip_R_ToeBase"]:
+		var i := skel.find_bone(n)
+		if i >= 0:
+			low = minf(low, (skel.global_transform * skel.get_bone_global_pose(i).origin).y)
+	ok("she floats, her toes clear of the floor", g.float_k > 0.95 and low > 0.1, [g.float_k, low])
+	var cost := {"all": [], "drawn only": [], "neither": []}
+	for round_ in 3:      # turn and turn about: other windows share the machine
+		for how in cost:
+			g.visible = how != "neither"
+			g.process_mode = Node.PROCESS_MODE_INHERIT if how == "all" else Node.PROCESS_MODE_DISABLED
+			cost[how].append(await frame_ms())
+	g.visible = true
+	g.process_mode = Node.PROCESS_MODE_INHERIT
+	for how in cost:
+		cost[how].sort()
+		print("FRAME ms, her motion and effects %s: %.2f" % [how, cost[how][1]])
+	var each: float = g.spent / 1000.0 / maxi(1, g.frames)
+	ok("her own work is under 2 ms a frame", each < 2.0, "%.2f ms" % each)
+	b.actors.go("second", "towel")
+	var leaned := 0.0
+	var trailed := 0.0
+	for k in 16:
+		await wait(0.15)
+		leaned = maxf(leaned, absf(g.lean.x))
+		for c in g.chains:
+			if c.kind == "hair":
+				trailed = maxf(trailed, c.swing.length())
+		if k == 4:
+			await ghost_view("glide_side", 2.3, 1.5)
+		if k == 8:
+			await ghost_view("glide_quarter", 2.3, 0.7)
+	ok("she leans into her glide and her hair trails", leaned > 0.05 and trailed > 0.12, [leaned, trailed])
+	await wait(4.0)
+	ok("she settles when she stops", absf(g.lean.x) < 0.04 and g.velocity.length() < 0.05, [g.lean, g.velocity])
+	b.actors.talk("second")
+	var bright := 0.0
+	for k in 12:
+		await wait(0.15)
+		bright = maxf(bright, g.energy)
+		if k == 6:
+			await ghost_view("talk", 1.3, 0.2, 0.6, 0.45)
+	ok("her light answers her voice", bright > 1.2, bright)
+	b.actors.go("second", "rim")
+	await wait(5.0)
+	ok("seated, her body sits where the pose puts it", g.float_k < 0.01 and absf(g.drop) < 0.01 and g.lean.length() < 0.03, [g.float_k, g.drop, g.lean])
+	await ghost_view("rim_front", 1.9, 0.35, 0.5, 0.15)
+	await ghost_view("rim_back", 1.9, 2.8, 0.5, 0.15)
+	b.actors.go("second", "feet")
+	await wait(5.0)
+	await ghost_view("water_front", 1.8, 0.4, 0.55, 0.0)
+	await ghost_view("water_side", 1.8, 1.6, 0.55, 0.0)
+	b.actors.go("second", "pouf")
+	await wait(8.0)
+	await ghost_view("pouf", 1.8, 0.3, 0.5, 0.15)
+	b.actors.go("second", "idle")
+	await wait(6.0)
+	b.wash.enter()
+	await wait(2.0)
+	await ghost_view("wash_sit", 2.0, 0.6, 0.6, 0.2)
+	while b.wash.busy:
+		await wait(0.5)
+	b.wash.press()
+	for k in 3:
+		await wait(2.0)
+		await ghost_view("wash_%d" % k, 1.7, 0.5 - k * 0.6, 0.6, 0.2)
+	var sane := true
+	for i in skel.get_bone_count():
+		sane = sane and skel.get_bone_global_pose(i).is_finite()
+	ok("her bones stay sound", sane)
+	print("BATH CHECK DONE, failures: ", bad)
+	Slot.finish(self, bad)
+
 func _ready() -> void:
 	if Slot.has(self, "--bathcliptest"):
 		add_child(Clip.new())      # the clip check runs on its own: nothing below
@@ -139,6 +284,9 @@ func _ready() -> void:
 		return
 	DirAccess.make_dir_absolute("res://shots")
 	await wait(2.0)
+	if Slot.has(self, "--ghost"):
+		await ghost()
+		return
 	ok("recorded wash is in use", b.wash is BathTake)
 	ok("Elenwe wears her swimsuit", b.folk["elenwe"].find_child("Swimsuit", true, false) != null)
 	ok("Wynn wears shorts under her skirt", b.folk["second"].find_child("Shorts", true, false) != null)

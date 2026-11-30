@@ -25,7 +25,11 @@ func prompt(id: String, words := "") -> void:
 # a spot `far` from a thing, toward the middle of the tower
 func near(p: Vector3, far := 0.8) -> Vector2:
 	var q := Vector2(p.x, p.z)
-	return q + (Vector2(1.36, 1.2) - q).normalized() * far
+	var middle := Vector2(1.36, 1.2)
+	var B = me.bubble
+	if B != null and q.distance_to(B.flat2(B.mid())) < B.R2 + 1.6 and q.distance_to(middle) > B.RAD + 0.3:
+		middle = B.flat2(B.mid())      # in the kitchen, up the stair
+	return q + (middle - q).normalized() * far
 
 # look at it from `from`, or failing that from any clear spot round it, as a player would step about
 func find_spot(id: String, from: Vector2) -> bool:
@@ -62,7 +66,7 @@ func _ready() -> void:
 	ok("the stove starts cold", fire.level == 0.0 and not fire.flames.is_empty() and not fire.flames[0].visible and fire.fire_lamp != null, [fire.flames.size(), fire.embers.size()])
 	var stove_light: OmniLight3D = fire.fire_lamp[0]
 	var cold := stove_light.light_energy
-	await aim(Vector2(1.36, 2.45), Vector3(1.36, 0.35, 3.6))
+	await aim(near(fire.STOVE, 1.05), fire.STOVE + Vector3(0, -0.05, 0))
 	await snap("stove_cold")
 	prompt("stove", "strike a match")
 	await tap(KEY_E)
@@ -73,7 +77,7 @@ func _ready() -> void:
 	await wait(7.0)
 	ok("the stove catches", fire.level > 0.85 and fire.flames[0].visible and stove_light.light_energy > cold * 5.0, [fire.level, cold, stove_light.light_energy])
 	ok("the fire is heard", fire.fire_sound != null and fire.fire_sound.playing and not fire.fire_sound.stream_paused)
-	await aim(Vector2(1.36, 2.45), Vector3(1.36, 0.35, 3.6))
+	await aim(near(fire.STOVE, 1.05), fire.STOVE + Vector3(0, -0.05, 0))
 	ok("nothing more to light there", me.target != "stove", me.target)
 	await snap("stove_lit")
 	fire.boil = 0.93
@@ -81,7 +85,7 @@ func _ready() -> void:
 	await wait(2.2)
 	ok("the kettle whistles and steams", fire.sang and h.last_sound == "kettle_boil_whistle.ogg" and fire.kettle.size() > 0 and fire.kettle[0].emitting, fire.kettle.size())
 	ok("a steam wren rises", fire.wren.visible, fire.wren.position)
-	await aim(Vector2(1.36, 2.5), fire.wren.position)
+	await aim(near(fire.STOVE, 1.0), fire.wren.position)
 	await snap("wren")
 	for id in ["sill", "bed", "desk"]:
 		var c: Dictionary = fire.candles.filter(func(x): return x.id == id)[0]
@@ -96,7 +100,7 @@ func _ready() -> void:
 			await tap(KEY_E)
 			await tap(KEY_E)
 		await wait(3.5)
-		ok("candle %s catches" % id, c.level > 0.85 and c.glows[0].visible and c.lamp[0][0].light_energy > 0.05, [c.level, c.lamp[0][0].light_energy])
+		ok("candle %s catches" % id, c.level > 0.85 and c.glows[0].visible and c.lamp[0][0].light_energy > 0.05, [c.level, c.lamp[0][0].light_energy, c.pos, h.find("candle_" + id).pos.call(), from])
 		await snap("candle_%s_lit" % id)
 	await wait(6.0)
 	ok("the match burns out", fire.match_left <= 0.0 and not fire.match_node.visible)
@@ -159,11 +163,11 @@ func _ready() -> void:
 	prompt("shell", "open the seashell")
 	await snap("shell")
 	# ---- every seat
-	var seats := ["tea_cushion", "tea0", "tea1", "tea2", "tea3", "den0", "den1", "den2", "stool", "bay"]
+	var seats := ["tea_cushion", "tea0", "tea1", "tea2", "tea3", "den0", "den1", "den2", "stool", "bay"] + (["nook_sit"] if h.find("nook_sit") else [])
 	for id in seats:
 		var t: Dictionary = h.find(id)
 		var p: Vector3 = t.pos.call()
-		var found := await find_spot(id, Vector2(2.2, 2.7) if id == "tea1" else near(p, 0.75))
+		var found := await find_spot(id, Vector2(2.2, 2.7) if id == "tea1" and me.bubble == null else near(p, 0.75))
 		if not found and t.label.call() == "":
 			ok("seat %s is taken by a companion" % id, not cozy._free(p), p)
 			continue
@@ -183,7 +187,7 @@ func _ready() -> void:
 		ok("a step stands you up: " + id, h.seat.is_empty())
 	# ---- tea
 	# the pot is out of reach standing up (as in the web room): you brew from a cushion
-	await use_thing("tea_cushion", Vector2(0.72, 2.05))
+	await use_thing("tea_cushion", Vector2(0.72, 2.05) if me.bubble == null else near(h.find("tea_cushion").pos.call(), 0.75))
 	await wait(1.8)
 	var table: Vector3 = h.find("brew").pos.call()
 	var names := []
@@ -213,12 +217,13 @@ func _ready() -> void:
 	await wait(0.3)
 	# ---- the wash stand
 	var towel: Vector3 = cozy.towel.global_position
-	await find_spot("wash", Vector2(4.35, 1.12))
+	var wash_from: Vector2 = Vector2(4.35, 1.12) if me.bubble == null else near(h.find("wash").pos.call(), 0.9)
+	await find_spot("wash", wash_from)
 	prompt("wash", "rinse your hands in the basin")
 	await snap("wash_stand")
 	await tap(KEY_E)
 	await wait(0.8)
-	await aim(Vector2(4.35, 1.12), towel)
+	await aim(wash_from, towel)
 	prompt("wash", "dry your hands on the towel")
 	await tap(KEY_E)
 	await wait(0.4)

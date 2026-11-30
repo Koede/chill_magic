@@ -49,6 +49,7 @@ func _ready() -> void:
 	sound.setup(self)
 	if folk.has("second") and second_name == "wynn":
 		water.attach_wynn(folk["second"], 1.72)
+		folk["second"].add_child(WynnGhost.new(self, folk["second"]))
 	cam = Camera3D.new()
 	cam.fov = 68
 	cam.near = 0.03
