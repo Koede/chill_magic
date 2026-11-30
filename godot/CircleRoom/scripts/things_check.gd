@@ -100,7 +100,7 @@ func _ready() -> void:
 			await tap(KEY_E)
 			await tap(KEY_E)
 		await wait(3.5)
-		ok("candle %s catches" % id, c.level > 0.85 and c.glows[0].visible and c.lamp[0][0].light_energy > 0.05, [c.level, c.lamp[0][0].light_energy])
+		ok("candle %s catches" % id, c.level > 0.85 and c.glows[0].visible and c.lamp[0][0].light_energy > 0.05, [c.level, c.lamp[0][0].light_energy, c.pos, h.find("candle_" + id).pos.call(), from])
 		await snap("candle_%s_lit" % id)
 	await wait(6.0)
 	ok("the match burns out", fire.match_left <= 0.0 and not fire.match_node.visible)
