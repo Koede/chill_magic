@@ -19,6 +19,12 @@ var lamps := []
 var glow_cache := {}
 var clock := 0.0
 var player: Camera3D
+var lines: Dictionary
+var said := {}
+var speech := Label.new()
+var speech_t := 0.0
+const NAMES := {"elenwe": "Elenwë", "juniper": "Juniper"}
+const PETS := {"elenwe": "dear", "juniper": "you"}
 
 func v3(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -34,6 +40,8 @@ func _ready() -> void:
 	for n in data.hidden:
 		if nodes.has(n):
 			nodes[n].visible = false
+	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json"))
+	_speech()
 	_environment()
 	_lights()
 	_glows()
@@ -185,9 +193,58 @@ func _pose(p: Dictionary) -> void:
 
 func flip(k: String) -> void:
 	parts[k].on = not parts[k].on
+	# whoever is nearer to the thing you moved remarks on it
+	if parts[k].on and parts[k].pos != null and player != null:
+		var who := nearer(parts[k].pos)
+		if lines[who].has(k):
+			say(who, k)
+
+# --- talk: lines come from web/bedroom/playable.html (scripts/godot/extract_circle_lines.js)
+func person_pos(who: String) -> Vector3:
+	for p in data.people:
+		if p.name == who and nodes.has(p.node):
+			return nodes[p.node].global_position
+	return Vector3.ZERO
+
+func nearer(at: Vector3) -> String:
+	return "elenwe" if person_pos("elenwe").distance_to(at) <= person_pos("juniper").distance_to(at) else "juniper"
+
+func say(who: String, kind: String) -> void:
+	var list: Array = lines[who].get(kind, [])
+	if list.is_empty():
+		return
+	var used: Array = said.get(who + kind, [])
+	if used.size() >= list.size():
+		used = []
+	var i := randi() % list.size()
+	while used.has(i):
+		i = randi() % list.size()
+	used.append(i)
+	said[who + kind] = used
+	var t: String = list[i].replace("{you}", PETS[who]).replace("{pet}", PETS[who])
+	speech.text = "%s   %s" % [NAMES[who], t.substr(0, 1).to_upper() + t.substr(1)]
+	speech.modulate.a = 1.0
+	speech_t = 6.0
+
+func _speech() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(speech)
+	speech.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	speech.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	speech.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	speech.offset_bottom = -120
+	speech.custom_minimum_size = Vector2(900, 0)
+	speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech.add_theme_font_size_override("font_size", 22)
+	speech.add_theme_color_override("font_shadow_color", Color.BLACK)
+	speech.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
 
 func _process(dt: float) -> void:
 	clock += dt
+	speech_t = maxf(0.0, speech_t - dt)
+	speech.modulate.a = clampf(speech_t, 0.0, 1.0)
 	for k in parts:
 		var p: Dictionary = parts[k]
 		var goal := 1.0 if p.on else 0.0
