@@ -10,6 +10,7 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
 | Sound off and on | M, or in the settings |
 | Settings | Esc: volume, look speed, picture quality, full screen and every key |
+| Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
 | Full screen | F11 |
 
 A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings; at the pipe, the D-pad picks a choice and RB takes it.
@@ -62,6 +63,8 @@ People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godo
 The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog, and the cleared glass shows the room from a mirrored eye (a small SubViewport); the fog creeps back. With the recorded wash, the tub body is the recording's own.
 
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only). `scripts/bath_pipe.gd` is an earlier, plainer pipe that is no longer wired in.
+
+**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
 
 ## Settings, controller, saving, sound
 

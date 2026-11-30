@@ -1,0 +1,194 @@
+extends Node3D
+## Closes the see-through cracks the exported room has, in the web room's own plan coordinates (web/bedroom/playable.html):
+## the two ends of the flat stretch of wall between the bed and the desk, which stands out from the round wall with
+## nothing joining them; the hair-thin gaps under the dressed stones of the arches, where the curve of the recess and
+## the curve of the stones are cut into different numbers of pieces; the corners of floor missed at those two ends; the
+## edges of the den's hidden panel and the rim of its skylight; and the slits in the roof either side of each rafter.
+
+const RAD := 2.25
+const WALLH := 4.3
+const CONE_H := 1.8
+const SKY_R := 0.5
+const GY := 2.34
+const FLAT_TH := -40.0
+const FLAT_HALF := 0.7
+# the arched openings: bearing, half width, where the arch springs, its crown
+const ARCHES := [[-90.0, 1.1, 1.0, 1.98], [0.0, 0.75, 1.35, 1.98], [180.0, 0.65, 1.3, 1.9], [90.0, 0.8, 1.62, 1.98], [135.0, 0.8, 1.86, 1.98], [219.0, 0.72, 1.42, 1.98], [-40.0, 0.25, 1.45, 1.72], [135.0, 0.3, 3.26, 3.56]]
+
+var centre := Vector3()
+
+# a point of the plan, by bearing and distance from the middle of the tower
+func at(a: float, r: float, y: float) -> Vector3:
+	return Vector3(centre.x + r * sin(a), y, centre.z - r * cos(a))
+
+func setup(room: Node3D) -> void:
+	centre = room.v3(room.data.centre)
+	_jambs(room)
+	_under_floor()
+	_flush_panel(room)
+	_rafter_backs()
+
+func _jambs(room: Node3D) -> void:
+	var ph := atan(FLAT_HALF / RAD)
+	var th := deg_to_rad(FLAT_TH)
+	var out := RAD / cos(ph)
+	var wall := _wall_material(room, at(th + ph, RAD, 0), at(th + ph, out, 0))
+	if wall == null:
+		push_warning("circle room: the wall was not found, so the flat stretch is closed in plain plaster")
+		var plain := StandardMaterial3D.new()
+		plain.albedo_color = Color(0.82, 0.74, 0.6)
+		plain.roughness = 0.95
+		wall = plain
+	var m: BaseMaterial3D = wall.duplicate()
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side in [-1.0, 1.0]:
+		var a: float = th + side * ph
+		# faces back into the flat stretch
+		var n := (at(a - side * 0.1, RAD, 0) - at(a, RAD, 0)).normalized()
+		var q := []
+		for c in [[RAD - 0.004, -0.01], [out + 0.004, -0.01], [out + 0.004, GY + 0.01], [RAD - 0.004, GY + 0.01]]:
+			q.append([at(a, c[0], c[1]), Vector2(a * RAD + c[0] - RAD, c[1])])
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(n)
+			st.set_uv(q[i][1])
+			st.add_vertex(q[i][0])
+	st.generate_tangents()
+	_add(st.commit(), m, "FlatJambs")
+	_collars(m)
+	_den_rim(m)
+
+# the den's ceiling and the shaft up to its skylight are cut into different numbers of pieces: a hair of daylight round the rim
+func _den_rim(m: Material) -> void:
+	var middle := Vector3(centre.x + 2.27, 2.173, centre.z - 2.04)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 80:
+		var q := []
+		for k in [[i, 0.494], [i + 1, 0.494], [i + 1, 0.512], [i, 0.512]]:
+			var a: float = TAU * k[0] / 80.0
+			q.append(middle + Vector3(cos(a), 0, sin(a)) * float(k[1]))
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.DOWN)
+			st.set_uv(Vector2(q[k].x, q[k].z))
+			st.add_vertex(q[k])
+	st.generate_tangents()
+	_add(st.commit(), m, "DenRim")
+
+# a narrow band of plaster tucked behind each arch's stones
+func _collars(m: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for arch in ARCHES:
+		var th := deg_to_rad(arch[0])
+		var hw: float = arch[1]
+		var ys: float = arch[2]
+		var rise: float = arch[3] - ys
+		var flat: bool = is_equal_approx(arch[0], FLAT_TH)
+		var inward := -(at(th, 1.0, 0) - at(th, 0.0, 0))
+		var ring := []
+		for k in 65:
+			var a := PI - k * PI / 64.0
+			var pair := []
+			for grow in [-0.007, 0.024]:
+				var u: float = (hw + grow) * cos(a)
+				var y: float = ys + (rise + grow) * sin(a)
+				var z := (RAD if flat else sqrt(RAD * RAD - minf(u * u, hw * hw))) + 0.004
+				# u runs across the opening, z out from the middle of the room
+				var p := at(th, z, y) + (at(th + PI / 2.0, u, 0) - centre) * Vector3(1, 0, 1)
+				pair.append([p, Vector2(u, y)])
+			ring.append(pair)
+		for k in 64:
+			for v in [ring[k][0], ring[k + 1][0], ring[k + 1][1], ring[k][0], ring[k + 1][1], ring[k][1]]:
+				st.set_normal(inward)
+				st.set_uv(v[1])
+				st.add_vertex(v[0])
+	st.generate_tangents()
+	_add(st.commit(), m, "ArchCollars")
+
+# the wall is the one surface with corners at both depths of the flat stretch's edge
+func _wall_material(room: Node3D, a: Vector3, b: Vector3) -> BaseMaterial3D:
+	for n in room.nodes.values():
+		if not (n is MeshInstance3D) or n.mesh == null:
+			continue
+		var box: AABB = (n.global_transform * n.get_aabb()).grow(0.01)
+		if not box.has_point(a) or not box.has_point(b):
+			continue
+		for i in n.mesh.get_surface_count():
+			var got := [false, false]
+			for v in n.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				var w: Vector3 = n.global_transform * v
+				got[0] = got[0] or w.distance_squared_to(a) < 0.000004
+				got[1] = got[1] or w.distance_squared_to(b) < 0.000004
+			if got[0] and got[1]:
+				return n.get_active_material(i) as BaseMaterial3D
+	return null
+
+# The hidden panel in the den was cut a hair inside the wall, and the dark behind it drew a line down either edge. Set flush,
+# nothing marks it, which is what the web room means by it. (Plan: den middle 2.04, 2.27, radius 1.2; panel from 286 degrees.)
+func _flush_panel(room: Node3D) -> void:
+	var middle := Vector3(centre.x + 2.27, 0, centre.z - 2.04)
+	var a := deg_to_rad(286.0)
+	var low := middle + Vector3(sin(a), 0, -cos(a)) * 1.196 + Vector3(0, -0.4, 0)
+	for n in room.nodes.values():
+		if not (n is MeshInstance3D) or n.mesh == null or not (n.global_transform * n.get_aabb()).grow(0.01).has_point(low):
+			continue
+		for v in n.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if (n.global_transform * v).distance_squared_to(low) < 0.000001:
+				var grow := Basis.from_scale(Vector3(1.2 / 1.196, 1, 1.2 / 1.196))
+				n.global_transform = Transform3D(grow, middle - grow * middle) * n.global_transform
+				return
+	push_warning("circle room: the den's panel was not found")
+
+# dark boards just under the floor of the flat stretch, where the floor's edge cuts across its two corners
+func _under_floor() -> void:
+	var ph := atan(FLAT_HALF / RAD) + 0.02
+	var th := deg_to_rad(FLAT_TH)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 8:
+		var a0 := th - ph + i * ph / 4.0
+		var a1 := a0 + ph / 4.0
+		var q := [at(a0, RAD - 0.05, -0.004), at(a1, RAD - 0.05, -0.004), at(a1, (RAD + 0.04) / cos(a1 - th), -0.004), at(a0, (RAD + 0.04) / cos(a0 - th), -0.004)]
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(q[k])
+	_add(st.commit(), _wood(Color(0.2, 0.11, 0.06)), "FlatFloor")
+
+func _wood(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.9
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+# boards behind the rafters: they close the slits whether the roof is shut or its slices have lifted away
+func _rafter_backs() -> void:
+	var m := _wood(Color(0.17, 0.085, 0.05))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 12:
+		var th := i * PI / 6.0
+		for s in 3:
+			var a0 := th - 0.066 + s * 0.044
+			var a1 := a0 + 0.044
+			var low0 := at(a0, RAD + 0.012, WALLH - 0.02)
+			var low1 := at(a1, RAD + 0.012, WALLH - 0.02)
+			var high0 := at(a0, SKY_R + 0.012, WALLH + CONE_H)
+			var high1 := at(a1, SKY_R + 0.012, WALLH + CONE_H)
+			var n := (high0 - low0).cross(low1 - low0).normalized()
+			if n.y > 0.0:
+				n = -n
+			for v in [low0, low1, high1, low0, high1, high0]:
+				st.set_normal(n)
+				st.add_vertex(v)
+	_add(st.commit(), m, "RafterBacks")
+
+func _add(mesh: Mesh, m: Material, title: String) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = title
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
