@@ -66,6 +66,7 @@ func _ready() -> void:
 		for choice in ["hug", "kiss", "pat", "dance"]:
 			if who == "juniper" and choice == "pat":
 				continue
+			t.memory.erase("today")      # a fresh day, so the daily cap on hearts is not in the way
 			var before: int = t.memory[who].love
 			queue = [choice, "bye"]
 			me.pos = c + Vector2(0.1, 0.1)
