@@ -21,7 +21,7 @@ var keys := {}         # held down by the check
 
 func press(k: Key, down: bool) -> void:
 	if down:
-		keys[k] = true
+		keys[k] = keys.get(k, false)     # true once the press has been seen
 	else:
 		keys.erase(k)
 	var e := InputEventKey.new()
@@ -34,8 +34,15 @@ func press(k: Key, down: bool) -> void:
 # W "did not move" you in the garden, and a stand-up never came, leaving the next uses with nothing to do). Hold on.
 func _process(_dt: float) -> void:
 	for k in keys:
-		if not Slot.down(self, k):
-			press(k, true)
+		if Slot.down(self, k):
+			keys[k] = true
+		elif keys[k]:
+			keys[k] = false
+			var e := InputEventKey.new()
+			e.physical_keycode = k
+			e.keycode = k
+			e.pressed = true
+			Slot.send(self, e)
 
 func frames(n: int) -> void:
 	for i in n:
@@ -642,7 +649,8 @@ func walked() -> void:
 	for lv in seen.size():
 		var bad_cells := {}
 		for c in seen[lv]:
-			# a cell only a use opens (a door swung back) may hold that use's moving part when shut; others may not
+			# a cell only a use opens (a door swung back, a bush pushed aside) may hold that use's moving part while it is
+			# still shut, as you cannot stand there yet; anything else in it is a clip
 			var base: bool = raw[lv][c.y * int(room.data.grid.nx) + c.x] == "1"
 			var p := place(c)
 			var y := ground(p, lv)
@@ -650,22 +658,20 @@ func walked() -> void:
 			var told := {}
 			for dy in [0.0, -0.16, -0.3]:       # standing up starts lower; leaves only count at eye height
 				for h in touching(ball, eye + Vector3(0, dy, 0), 3 if dy == 0.0 else 1):
-					if not told.has(h):
+					if not told.has(h) and (base or not moving_.has(h)):
 						told[h] = true
 						note(eye_hits, h, eye, middle(h, eye))
-						if base or not moving_.has(h):
-							bad_cells[c] = true
+						bad_cells[c] = true
 			for h in touching(cap, Vector3(p.x, y + 0.85, p.y), 1):
-				note(body_hits, h, eye + Vector3(0.0, 0.3, 0.0), middle(h, Vector3(p.x, y + 0.85, p.y)))
 				if base or not moving_.has(h):
+					note(body_hits, h, eye + Vector3(0.0, 0.3, 0.0), middle(h, Vector3(p.x, y + 0.85, p.y)))
 					bad_cells[c] = true
 			var down := ray(eye, eye - Vector3(0, room.data.eye + 0.6, 0), 1)
 			if down.is_empty():
 				note(floor_hits, "nothing underfoot", eye, eye - Vector3(0.3, 1.6, 0.3))
-			elif down.position.y > y + 0.2:
+			elif down.position.y > y + 0.2 and (base or not moving_.has(down.node)):
 				note(floor_hits, "standing in " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
-				if base or not moving_.has(down.node):
-					bad_cells[c] = true
+				bad_cells[c] = true
 			elif down.position.y < y - 0.12:
 				note(floor_hits, "floating over " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
 		shut.append(bad_cells)
@@ -924,7 +930,12 @@ func seats() -> void:
 		for s in t.steps:
 			if s.has("cam") and s.mode == "walk":
 				var end: Array = s.cam[-1]
-				ok("the way ends on floor: " + str(t.label), me.cell(end[1], end[3], int(s.level)), [end[1], end[2], end[3]])
+				# the film may end a hair off the floor's edge: the room steps you onto the nearest floor (wing_walk.gd)
+				var near_floor := false
+				for k in 25:
+					var p := Vector2(end[1], end[3]) + Vector2.from_angle(k * TAU / 24.0) * (0.0 if k == 24 else 0.25)
+					near_floor = near_floor or me.cell(p.x, p.y, int(s.level))
+				ok("the way ends on floor: " + str(t.label), near_floor, [end[1], end[2], end[3]])
 		room.enabled[i] = true
 		room.labels[i] = t.steps[k].label
 		if not spot_for(i):
