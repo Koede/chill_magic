@@ -99,7 +99,7 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 // The textures, sounds and fonts are the library's (web/library/library-assets.js). In the repo the page sits beside the
 // library's folder; in the published preview the library's files sit one level up. Try both, then build the room either way.
 (function () {
-  const tries = ['../library/library-assets.js', '../library-assets.js'];
+  const tries = ['../library/library-restricted-assets.js', '../library-restricted-assets.js', '../library/library-assets.js', '../library-assets.js'];
   function next() { const src = tries.shift(); if (!src) { window.__assetsDone = true; document.dispatchEvent(new Event('assets')); return; }
     const s = document.createElement('script'); s.src = src; s.onload = () => { window.__assetsDone = true; document.dispatchEvent(new Event('assets')); }; s.onerror = next; document.head.appendChild(s); }
   next();
