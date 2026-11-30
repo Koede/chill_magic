@@ -113,7 +113,7 @@ func _carried_towels() -> void:
 	var first: Dictionary = data.takes.sit.frames[0]
 	for i in cloth_info:
 		var e: Dictionary = first.props[i]
-		if not e.has("x"):
+		if e.get("x") == null:
 			continue
 		var home := _xf(e.x, e.x, 0.0)
 		var best: MeshInstance3D = null
@@ -280,10 +280,12 @@ func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
 	var n: Node3D = props[i]
 	if n == null:
 		return
-	if rail.has(i) and e0.has("x"):
+	if rail.has(i):
 		var r: Array = rail[i]
-		r[0].visible = e0.show
-		r[0].global_transform = _xf(e0.x, e1.x, k) * (r[2] as Transform3D).affine_inverse() * (r[1] as Transform3D)
+		r[0].visible = e0.show and e0.get("x") != null
+		if not r[0].visible:
+			return
+		r[0].global_transform = _xf(e0.x, e1.x if e1.get("x") != null else e0.x, k) * (r[2] as Transform3D).affine_inverse() * (r[1] as Transform3D)
 		return
 	if cloth_info.has(i):
 		# a towel is drawn from its recorded shape rather than moved as a solid thing
