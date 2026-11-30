@@ -95,12 +95,11 @@ func _probe(at: Vector3, size: Vector3, keep_out: Array) -> void:
 func _circle(room: Node3D) -> void:
 	for k in INSIDE_OUT:
 		_right_side_out(k)
-	# the den's plaster was one picture stretched round the whole wall; its floor and ceiling one picture each
-	# (one skin runs across all three wall pieces, so the same scale keeps them joined; the picture must repeat)
+	# its plaster was one picture stretched round the whole wall: laid on again by where each point is, half a picture a metre
+	var den := Vector3(room.data.centre[0] + 2.27, 0, room.data.centre[2] - 2.04)
+	var opening := atan2(room.data.centre[0] - den.x, room.data.centre[2] - den.z)
 	for k in ["n1495", "n1496", "n1497"]:
-		_scale(k, Vector3(3.0, 1.3, 1))
-		if nodes.has(k):      # its plaster bumps, drawn at true size, showed every 5 degree facet of the curve
-			nodes[k].get_surface_override_material(0).normal_scale = 0.25
+		_den_uv(k, den, opening)
 	_scale("n1505", Vector3(1.6, 0.16, 1))
 	_scale("n1503", Vector3(2.44, 2.44, 1))
 	_scale("n1504", Vector3(2.44, 2.44, 1))
@@ -156,6 +155,34 @@ func _indices(a: Array) -> PackedInt32Array:
 	if a[Mesh.ARRAY_INDEX] != null and not a[Mesh.ARRAY_INDEX].is_empty():
 		return a[Mesh.ARRAY_INDEX]
 	return PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
+
+func _den_uv(k: String, den: Vector3, opening: float) -> void:
+	if not nodes.has(k) or not (nodes[k] is MeshInstance3D):
+		return
+	var mi: MeshInstance3D = nodes[k]
+	var out := ArrayMesh.new()
+	for s in mi.mesh.get_surface_count():
+		var a: Array = mi.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var uv := PackedVector2Array()
+		for p in v:
+			var w := mi.global_transform * p
+			var turn := wrapf(atan2(w.x - den.x, w.z - den.z) - opening, 0.0, TAU)
+			uv.append(Vector2(turn * 1.2, -w.y) * 0.5)
+		a[Mesh.ARRAY_TEX_UV] = uv
+		var st := SurfaceTool.new()
+		st.create_from_arrays(a)
+		st.generate_tangents()
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+		out.surface_set_material(s, mi.mesh.surface_get_material(s))
+	mi.mesh = out
+	var m := _mat(k)
+	if m != null:
+		m = m.duplicate()
+		m.uv1_scale = Vector3.ONE
+		m.uv1_offset = Vector3.ZERO
+		m.texture_repeat = true
+		mi.set_surface_override_material(0, m)
 
 func _scale(k: String, by: Vector3) -> void:
 	var m := _mat(k)
