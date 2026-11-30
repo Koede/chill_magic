@@ -197,8 +197,8 @@ func _ready() -> void:
 		var later := []
 		for i in todo:
 			var t: Dictionary = room.data.ix[i]
-			if t.steps.is_empty():
-				continue
+			if t.steps.is_empty() or (room.extra != null and room.extra.has_method("owns") and room.extra.owns(i)):
+				continue    # the room's own check tries those
 			var name_ := "%02d %s" % [i, str(room.labels[i] if room.labels[i] != null else t.label)]
 			if not me.usable(i):
 				later.append(i)
@@ -230,12 +230,8 @@ func _ready() -> void:
 					break
 				var before: int = room.log_events.size()
 				var step_i: int = room.cursor[i]
-				var was_pos: Vector3 = me.position
-				var snap := {}
-				var step: Dictionary = t.steps[step_i if step_i < t.steps.size() else int(t.loop)]
-				for tr in step.tracks:
-					snap[tr.n] = [room.nodes[tr.n].transform, room.nodes[tr.n].visible]
 				await tap(KEY_E)
+				var step: Dictionary = t.steps[clampi(room.cursor[i] - 1, 0, t.steps.size() - 1)]
 				await settle()
 				var fired: int = room.log_events.size() - before
 				var changed: bool = fired > 0 or not step.tracks.is_empty() or step.has("cam")
