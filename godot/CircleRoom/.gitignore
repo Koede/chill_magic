@@ -12,3 +12,4 @@ model/LanternBath_[0-9]*.*
 model/**/*.TMP
 *.TMP
 model/wings/*_[0-9]*.*
+model/wings/props/*_[0-9]*.*

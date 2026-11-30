@@ -1,6 +1,7 @@
 extends Node
 ## A walking-and-using check for a wing room, with simulated key presses:
 ##   godot --path . res://scenes/wings/observatory.tscn -- --wingtest      (pictures go to shots/)
+## and, with --wingcliptest, the clip and trap check further down.
 
 var bad := 0
 var good_count := 0
@@ -8,20 +9,33 @@ var shots := true
 @onready var room = get_parent()
 @onready var me = room.player
 
-func ok(what: String, good: bool, note = "") -> void:
-	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+func ok(what: String, good: bool, about = "") -> void:
+	print(("PASS " if good else "FAIL ") + what + "  " + str(about))
 	Slot.result(self, what, good)
 	if good:
 		good_count += 1
 	else:
 		bad += 1
 
+var keys := {}         # held down by the check
+
 func press(k: Key, down: bool) -> void:
+	if down:
+		keys[k] = true
+	else:
+		keys.erase(k)
 	var e := InputEventKey.new()
 	e.physical_keycode = k
 	e.keycode = k
 	e.pressed = down
 	Slot.send(self, e)
+
+# Another game window taking the keyboard makes Godot let go of every key (it did, intermittently, in the four-window grid:
+# W "did not move" you in the garden, and a stand-up never came, leaving the next uses with nothing to do). Hold on.
+func _process(_dt: float) -> void:
+	for k in keys:
+		if not Slot.down(self, k):
+			press(k, true)
 
 func frames(n: int) -> void:
 	for i in n:
@@ -139,6 +153,9 @@ func settle() -> void:
 	await frames(3)
 
 func _ready() -> void:
+	if Slot.has(self, "--wingcliptest"):
+		await clips()
+		return
 	DirAccess.make_dir_absolute("res://shots")
 	await wait(1.5)
 	await shot("00_start")
@@ -322,3 +339,576 @@ func _ready() -> void:
 			ok("Backspace returns to the circle room", tree.current_scene.scene_file_path == "res://main.tscn")
 	print("CHECK DONE %s: %d passed, %d failed" % [id_, good_count, bad])
 	Slot.finish(self, bad)
+
+# ---------------------------------------------------------------- clips and traps
+## Clips and traps in a wing room, measured and photographed (pictures go to shots/clip/):
+##   grid_run.py --scene res://scenes/wings/<room>.tscn -- --wingcliptest --room=<room>
+## It walks every cell you can reach, sits on every seat and moves every moving part, against the room's real triangles:
+## does the eye pass into something, do you stand in something solid, is the floor where your feet are, do moving parts
+## go through still ones, and can you always walk away again.
+##   --out=<folder>              where the pictures go
+##   --survey                    also photograph the room from every place you can stand
+##   --look=x,y,z,tx,ty,tz;...   only take these pictures (from, towards), with --mood=<n> if wanted
+
+const EYE := 0.08          # the near plane's corner, at 70 degrees and 16:9, is 7 cm from the eye
+const NOTICE := 3          # cells; fewer is a grazed corner of the collision grid
+## looked at and meant to be, with the reason
+const KNOWN := {}
+
+var space: PhysicsDirectSpaceState3D
+var bodies := {}           # RID -> node name
+var seen := []             # per level: Vector2i -> true, every cell you can walk to
+var out := "res://shots/clip"
+func photo(n: String, from: Vector3, at: Vector3) -> void:
+	var c := Camera3D.new()
+	c.fov = room.data.fov
+	c.near = 0.04
+	c.far = 200.0
+	add_child(c)
+	c.global_position = from
+	if from.distance_to(at) > 0.01:
+		var d := (at - from).normalized()
+		c.look_at(at, Vector3.UP if absf(d.y) < 0.99 else Vector3.RIGHT)
+	c.make_current()
+	room.ui.visible = false
+	await frames(3)
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.resize(800, int(800.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_LANCZOS)
+	img.save_jpg("%s/%s_%s.jpg" % [out, room.id, n.validate_filename().replace(" ", "_")], 0.85)
+	me.make_current()
+	c.queue_free()
+	room.ui.visible = true
+
+# --- the room's triangles, for asking about
+
+func solid(m: Material) -> bool:
+	if m is BaseMaterial3D:
+		return m.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and not m.resource_name.begins_with("fx_")
+	return m == null
+
+func _bodies(n: Node) -> void:
+	if n == self or n == me:
+		return
+	if n is MeshInstance3D and n.mesh != null and n.is_visible_in_tree() and not n.has_meta("soft"):
+		var faces := PackedVector3Array()
+		for s in n.mesh.get_surface_count():
+			if n.mesh is ArrayMesh and n.mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+				continue
+			if not solid(n.get_active_material(s)):
+				continue
+			var a: Array = n.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			if a[Mesh.ARRAY_INDEX] != null and not a[Mesh.ARRAY_INDEX].is_empty():
+				for i in a[Mesh.ARRAY_INDEX]:
+					faces.append(v[i])
+			else:
+				faces.append_array(v)
+		_body(str(n.name), faces, n.global_transform, leafy(n))
+	elif n is MultiMeshInstance3D and n.multimesh != null and not n.has_meta("soft"):
+		var f: PackedVector3Array = n.multimesh.mesh.get_faces()
+		for i in n.multimesh.instance_count:
+			_body(str(n.get_parent().name) + "#", f.duplicate(), n.global_transform * n.multimesh.get_instance_transform(i), true)
+	for c in n.get_children():
+		_bodies(c)
+
+## leaves, fronds and grass: cut-out cards and scattered copies. You may brush through them, though not with your eye.
+func leafy(n: MeshInstance3D) -> bool:
+	if n.has_meta("leafy"):
+		return true
+	for s in n.mesh.get_surface_count():
+		var m := n.get_active_material(s)
+		if m is BaseMaterial3D and m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+			return true
+	return false
+
+func _body(name_: String, faces: PackedVector3Array, t: Transform3D, soft := false) -> void:
+	if faces.is_empty():
+		return
+	for i in faces.size():
+		faces[i] = t * faces[i]
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var b := StaticBody3D.new()
+	b.collision_layer = 2 if soft else 1
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	b.add_child(cs)
+	add_child(b)
+	bodies[b.get_rid()] = name_
+
+func touching(shape: Shape3D, at: Vector3, mask := 3) -> Array:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.collision_mask = mask
+	q.shape = shape
+	q.transform = Transform3D(Basis(), at)
+	var list := []
+	for h in space.intersect_shape(q, 16):
+		if bodies.has(h.rid):
+			list.append(bodies[h.rid])
+	return list
+
+func ray(a: Vector3, b: Vector3, mask := 3) -> Dictionary:
+	if a.distance_to(b) < 0.0005:
+		return {}
+	var q := PhysicsRayQueryParameters3D.create(a, b, mask)
+	q.hit_back_faces = true
+	var h := space.intersect_ray(q)
+	if not h.is_empty():
+		h["node"] = bodies.get(h.rid, "?")
+	return h
+
+# --- where you can walk
+
+func flood_cells(lv: int, from: Array) -> Dictionary:
+	var did := {}
+	var todo := from.duplicate()
+	for s in from:
+		did[s] = true
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			var p := place(n)
+			if not did.has(n) and me.cell(p.x, p.y, lv):
+				did[n] = true
+				todo.append(n)
+	return did
+
+func place(c: Vector2i) -> Vector2:
+	var g: Dictionary = room.data.grid
+	return Vector2(g.x0 + c.x * g.cell, g.z0 + c.y * g.cell)
+
+func at_cell(p: Vector2) -> Vector2i:
+	var g: Dictionary = room.data.grid
+	return Vector2i(roundi((p.x - g.x0) / g.cell), roundi((p.y - g.z0) / g.cell))
+
+func ground(p: Vector2, lv: int) -> float:
+	var was: int = me.level
+	me.level = lv
+	var h: float = me.height(p)
+	me.level = was
+	return h
+
+## every floor a use can leave behind, laid over each other
+func union() -> Array:
+	var out := []
+	var raw: Array = room.get_meta("raw_cells") if Slot.has(self, "--bake") and room.has_meta("raw_cells") else room.data.grid.levels.map(func(l): return l.cells)
+	for lv in raw.size():
+		var b: PackedByteArray = raw[lv].to_ascii_buffer()
+		for t in room.data.ix:
+			for s in t.steps:
+				if s.has("grid"):
+					var o: PackedByteArray = s.get("raw_grid", s.grid)[lv].to_ascii_buffer() if Slot.has(self, "--bake") else s.grid[lv].to_ascii_buffer()
+					for i in mini(b.size(), o.size()):
+						if o[i] == 49:
+							b[i] = 49
+		out.append(b.get_string_from_ascii())
+	return out
+
+func floor_cells() -> void:
+	seen = []
+	var was: Array = room.data.grid.levels.map(func(l): return l.cells)
+	var all := union()
+	for lv in all.size():
+		room.data.grid.levels[lv].cells = all[lv]
+	for lv in room.data.grid.levels.size():
+		var from := []
+		if lv == 0:
+			from = [at_cell(me.pos)]
+		else:
+			for t in room.data.ix:
+				for s in t.steps:
+					if int(s.level) == lv and s.has("cam"):
+						var c: Array = s.cam[-1]
+						if me.cell(c[1], c[3], lv):
+							from.append(at_cell(Vector2(c[1], c[3])))
+		seen.append(flood_cells(lv, from))
+	for lv in was.size():
+		room.data.grid.levels[lv].cells = was[lv]
+
+func clips() -> void:
+	for a in Slot.args(self):
+		if a.begins_with("--out="):
+			out = a.trim_prefix("--out=")
+	DirAccess.make_dir_recursive_absolute(out)
+	await wait(1.5)
+	for a in Slot.args(self):
+		if a.begins_with("--mood="):
+			room.set_mood(int(a.trim_prefix("--mood=")), true)
+			await wait(0.5)
+	for a in Slot.args(self):
+		if a.begins_with("--look="):
+			var n := 0
+			for p in a.trim_prefix("--look=").split(";", false):
+				var v := p.split_floats(",")
+				await photo("look%02d" % n, Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]))
+				n += 1
+			Slot.finish(self, 0)
+			return
+	print("COST triangles drawn ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		"  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	floor_cells()
+	if Slot.has(self, "--survey"):
+		await survey()
+	_bodies(room)
+	space = room.get_world_3d().direct_space_state
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await walked()
+	if Slot.has(self, "--bake"):
+		Slot.finish(self, 0)
+		return
+	await moving()
+	await seats()
+	ways_out()
+	print("CLIPS DONE %s: %d passed, %d failed, %d meshes, floor %s" % [room.id, good_count, bad, bodies.size(), seen.map(func(s): return s.size())])
+	Slot.finish(self, bad)
+
+func survey() -> void:
+	var gap := int(ceil((2.6 if room.id == "garden" else 1.9 if room.id == "library" else 1.4) / room.data.grid.cell))
+	var n := 0
+	for lv in seen.size():
+		for c in seen[lv]:
+			if posmod(c.x, gap) != gap / 2 or posmod(c.y, gap) != gap / 2:
+				continue
+			var p := place(c)
+			var eye := Vector3(p.x, ground(p, lv) + room.data.eye, p.y)
+			var turn := 0.0 if (c.x / gap + c.y / gap) % 2 == 0 else PI / 4.0
+			for k in 4:
+				var a := turn + k * PI / 2.0
+				await photo("s%d_%03d_%d" % [lv, n, k], eye, eye + Vector3(sin(a), -0.12, cos(a)))
+			print("SURVEY %d at (%.2f, %.2f) level %d" % [n, p.x, p.y, lv])
+			n += 1
+
+# hits grouped by what was hit, each told once with a picture
+func tell(what: String, hits: Dictionary, least := NOTICE) -> void:
+	var n := 0
+	var names: Array = hits.keys()
+	names.sort_custom(func(a, b): return hits[a].size() > hits[b].size())
+	for h in names:
+		if hits[h].size() < least or KNOWN.get(room.id, {}).has("%s: %s" % [what, h]):
+			continue
+		n += 1
+		var e: Array = hits[h][hits[h].size() / 2]
+		print("CLIP %s: %s, %d places, e.g. %s -> %s" % [what, h, hits[h].size(), e[0], e[1]])
+		if n <= 24:
+			await photo("%s_%s" % [what, h], e[0], e[1])
+	ok("%s: %s" % [room.id, what], n == 0, "%d things" % n)
+
+func middle(h: String, from: Vector3) -> Vector3:
+	var node = room.nodes.get(h)
+	if not node is MeshInstance3D or node.mesh == null:
+		return from + Vector3(0.01, -1, 0)
+	var box: AABB = node.global_transform * node.mesh.get_aabb()
+	var p := from.clamp(box.position, box.end)
+	return p if p.distance_to(from) > 0.05 else box.get_center()
+
+func note(hits: Dictionary, h: String, from: Vector3, at: Vector3) -> void:
+	if not hits.has(h):
+		hits[h] = []
+	hits[h].append([from, at])
+
+## nodes that a use moves or hides: where they stand is the use's business, not the floor's
+func movers() -> Dictionary:
+	var out := {}
+	for t in room.data.ix:
+		for s in t.steps:
+			for tr in s.tracks:
+				if room.nodes.has(tr.n):
+					out.merge(family(room.nodes[tr.n]))
+	return out
+
+func walked() -> void:
+	var eye_hits := {}
+	var body_hits := {}
+	var floor_hits := {}
+	var ball := SphereShape3D.new()
+	ball.radius = EYE
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.12
+	cap.height = 0.9
+	var moving_ := movers()
+	var shut := []           # per level: cell indices to take off the floor (--bake)
+	for lv in seen.size():
+		var bad_cells := {}
+		for c in seen[lv]:
+			var p := place(c)
+			var y := ground(p, lv)
+			var eye := Vector3(p.x, y + room.data.eye, p.y)
+			var told := {}
+			for dy in [0.0, -0.16, -0.3]:       # standing up starts lower; leaves only count at eye height
+				for h in touching(ball, eye + Vector3(0, dy, 0), 3 if dy == 0.0 else 1):
+					if not told.has(h):
+						told[h] = true
+						note(eye_hits, h, eye, middle(h, eye))
+						if not moving_.has(h):
+							bad_cells[c] = true
+			for h in touching(cap, Vector3(p.x, y + 0.85, p.y), 1):
+				note(body_hits, h, eye + Vector3(0.0, 0.3, 0.0), middle(h, Vector3(p.x, y + 0.85, p.y)))
+				if not moving_.has(h):
+					bad_cells[c] = true
+			var down := ray(eye, eye - Vector3(0, room.data.eye + 0.6, 0), 1)
+			if down.is_empty():
+				note(floor_hits, "nothing underfoot", eye, eye - Vector3(0.3, 1.6, 0.3))
+			elif down.position.y > y + 0.2:
+				note(floor_hits, "standing in " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
+				if not moving_.has(down.node):
+					bad_cells[c] = true
+			elif down.position.y < y - 0.12:
+				note(floor_hits, "floating over " + down.node, eye, down.position + Vector3(0.1, 0, 0.1))
+		shut.append(bad_cells)
+	if Slot.has(self, "--bake"):
+		bake(shut)
+		return
+	await tell("eye goes into", eye_hits)
+	await tell("body goes into", body_hits)
+	await tell("floor", floor_hits)
+
+## write model/wings/<room>_keep.json: the cells to take off the web room's floor, and the pockets that leaves cut off
+func bake(shut: Array) -> void:
+	var g: Dictionary = room.data.grid
+	var levels := []
+	var raw: Array = room.get_meta("raw_cells") if room.has_meta("raw_cells") else g.levels.map(func(l): return l.cells)
+	var union_ := union()
+	for lv in seen.size():
+		var b: PackedByteArray = union_[lv].to_ascii_buffer()
+		for c in shut[lv]:
+			b[c.y * int(g.nx) + c.x] = 48
+		# what can still be reached from where you come in (the door, or the top of each stair)
+		g.levels[lv].cells = b.get_string_from_ascii()
+		var from := []
+		var spawn := at_cell(Vector2(room.data.spawn.x, room.data.spawn.z))
+		if lv == 0 and me.cell(room.data.spawn.x, room.data.spawn.z, 0):
+			from.append(spawn)
+		for t in room.data.ix:
+			for s in t.steps:
+				if int(s.get("level", 0)) == lv and s.has("cam"):
+					var e: Array = s.cam[-1]
+					if me.cell(e[1], e[3], lv):
+						from.append(at_cell(Vector2(e[1], e[3])))
+				if s.has("view") and s.mode == "sit" and lv == int(s.get("level", 0)):
+					pass
+		if lv == 0 and from.is_empty():
+			from.append(spawn)
+		var still := flood_cells(lv, from)
+		var cells := []
+		for c in seen[lv]:
+			if shut[lv].has(c) or not still.has(c):
+				cells.append(c.y * int(g.nx) + c.x)
+		cells.sort()
+		levels.append(cells)
+		g.levels[lv].cells = raw[lv]
+		print("BAKE level %d: %d of %d cells off (%d in something, %d cut off)" % [lv, cells.size(), seen[lv].size(), shut[lv].size(), cells.size() - shut[lv].size()])
+	var f := FileAccess.open("res://model/wings/%s_keep.json" % room.id, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"room": room.id, "nx": int(g.nx), "made_by": "wing_clip_check.gd --bake", "levels": levels}))
+	f.close()
+
+# --- things that move: sweep some of each one's corners along its way and see what they cross
+
+func corners(n: Node3D) -> PackedVector3Array:
+	var list := PackedVector3Array()
+	var all: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		all.append(n)
+	for m in all:
+		if m.mesh == null or m.mesh.get_surface_count() == 0 or m.has_meta("soft") or not solid(m.get_active_material(0)):
+			continue
+		var f: PackedVector3Array = m.mesh.get_faces()
+		var back: Transform3D = n.global_transform.affine_inverse() * m.global_transform
+		for i in range(0, f.size(), maxi(1, f.size() / 60)):
+			list.append(back * f[i])
+	return list
+
+func family(n: Node) -> Dictionary:
+	var own := {str(n.name): true}
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		own[str(m.name)] = true
+	return own
+
+func sweep(hits: Dictionary, what: String, own: Dictionary, last: PackedVector3Array, now: PackedVector3Array) -> void:
+	for j in mini(last.size(), now.size()):
+		var h := ray(last[j], now[j])
+		if not h.is_empty() and not own.has(h.node):
+			var side: Vector3 = (me.position - h.position) * Vector3(1, 0, 1)
+			note(hits, "%s through %s" % [what, h.node], h.position + side.limit_length(1.3) + Vector3(0, 0.4, 0), h.position)
+
+func moving() -> void:
+	var hits := {}
+	for i in room.data.ix.size():
+		for s in room.data.ix[i].steps:
+			var own := {}        # what moves in this use may touch itself
+			for tr in s.tracks:
+				if room.nodes.has(tr.n):
+					own.merge(family(room.nodes[tr.n]))
+			for tr in s.tracks:
+				var n = room.nodes.get(tr.n)
+				if n == null or not n is Node3D:
+					continue
+				var was: Transform3D = n.transform
+				var c := corners(n)
+				var last := PackedVector3Array()
+				for k in tr.k:
+					if k[8] < 0.01 or k[11] < 0.5:
+						last = PackedVector3Array()
+						continue
+					n.transform = Transform3D(Basis(Quaternion(k[4], k[5], k[6], k[7]).normalized()) * Basis.from_scale(Vector3(k[8], k[9], k[10])), Vector3(k[1], k[2], k[3]))
+					var now := PackedVector3Array()
+					for p in c:
+						now.append(n.global_transform * p)
+					sweep(hits, "%s (%s)" % [tr.n, str(room.data.ix[i].label).left(28)], own, last, now)
+					last = now
+				n.transform = was
+	for s in room.spins:
+		var n: Node3D = s.n
+		var c := corners(n)
+		if c.is_empty():
+			continue
+		var own := family(n)
+		var last := PackedVector3Array()
+		var q0: Quaternion = n.quaternion
+		for k in 61:
+			n.quaternion = (Quaternion(s.axis, TAU * k / 60.0) * q0).normalized()
+			var now := PackedVector3Array()
+			for p in c:
+				now.append(n.global_transform * p)
+			sweep(hits, "%s (turning)" % s.id, own, last, now)
+			last = now
+		n.quaternion = q0
+	for id in room.sways:
+		var n = room.nodes.get(id)
+		if not n is Node3D:
+			continue
+		var c := corners(n)
+		var own := family(n)
+		var was: Transform3D = n.transform
+		var last := PackedVector3Array()
+		for k in room.sways[id].k:
+			n.transform = Transform3D(Basis(Quaternion(k[3], k[4], k[5], k[6]).normalized()) * Basis.from_scale(Vector3(k[7], k[8], k[9])), Vector3(k[0], k[1], k[2]))
+			var now := PackedVector3Array()
+			for p in c:
+				now.append(n.global_transform * p)
+			sweep(hits, "%s (swaying)" % id, own, last, now)
+			last = now
+		n.transform = was
+	await tell("moving part", hits, 2)
+
+# --- sitting down, getting up and being left somewhere
+
+func spot_for(i: int) -> bool:
+	var t: Dictionary = room.data.ix[i]
+	var marks := []
+	if room.data.kit == "tower":
+		for m in me.meshes[i]:
+			if m.is_visible_in_tree() or m.has_meta("aim_hidden"):
+				marks.append((m.global_transform * m.mesh.get_aabb()).get_center())
+	else:
+		marks = [me.thing_pos(i)]
+	if marks.is_empty():
+		return false
+	var lv: int = t.get("level", 0)
+	me.level = lv
+	var c: Vector3 = marks[0]
+	var flat := Vector2(c.x, c.z)
+	var near_: Array = seen[lv].keys().map(func(k): return place(k))
+	near_ = near_.filter(func(p): return p.distance_to(flat) < float(t.range) + 1.0)
+	near_.sort_custom(func(a, b): return absf(a.distance_to(flat) - 1.2) < absf(b.distance_to(flat) - 1.2))
+	for j in range(0, near_.size(), 5):
+		me.pos = near_[j]
+		me.floor_y = me.height(me.pos)
+		for at in marks.slice(0, 12):
+			var d: Vector3 = at - Vector3(me.pos.x, room.data.eye + me.height(me.pos), me.pos.y)
+			me.yaw = atan2(-d.x, -d.z)
+			me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
+			me._place()
+			me.force_update_transform()
+			if me.look() == i:
+				return true
+	return false
+
+func free_to_walk(what: String) -> void:
+	var from: Vector2 = me.pos
+	var far_ := 0.0
+	var y: float = me.yaw
+	for k in 4:
+		me.yaw = y + k * PI / 2.0
+		press(KEY_W, true)
+		await wait(0.4)
+		press(KEY_W, false)
+		await frames(2)
+		far_ = maxf(far_, me.pos.distance_to(from))
+	ok("you can walk away: " + what, far_ > 0.25 and me.seat.is_empty(), "%s moved %.2f" % [from, far_])
+	if far_ <= 0.25:
+		await photo("stuck_" + what.left(24), Vector3(from.x, room.data.eye + 0.6, from.y), Vector3(from.x, 0.4, from.y + 0.01))
+
+func seats() -> void:
+	var ball := SphereShape3D.new()
+	ball.radius = EYE
+	var hits := {}
+	for i in room.data.ix.size():
+		var t: Dictionary = room.data.ix[i]
+		var k := -1
+		for j in t.steps.size():
+			if t.steps[j].has("cam") and t.steps[j].mode != "eye":
+				k = j
+				break
+		if k < 0:
+			continue
+		for s in t.steps:
+			if s.has("cam") and s.mode == "walk":
+				var end: Array = s.cam[-1]
+				ok("the way ends on floor: " + str(t.label), me.cell(end[1], end[3], int(s.level)), [end[1], end[2], end[3]])
+		room.enabled[i] = true
+		room.labels[i] = t.steps[k].label
+		if not spot_for(i):
+			print("NOTE no place found to use %s" % t.label)
+			continue
+		var back: Vector2 = me.pos
+		room.cursor[i] = k
+		room.use(i)
+		var waited := 0.0
+		while (room.busy(i) or not me.ride.is_empty()) and waited < 25.0:
+			await frames(1)
+			waited += 1.0 / 30.0
+			for h in touching(ball, me.position):
+				note(hits, "%s, into %s" % [str(t.label).left(30), h], me.position, me.position - me.global_basis.z)
+		if not me.seat.is_empty():
+			await photo("sat_%02d" % i, me.position, me.position - me.global_basis.z)
+			press(KEY_S, true)
+			await frames(3)
+			press(KEY_S, false)
+			await wait(0.6)
+			ok("getting up puts you on floor: " + str(t.label), me.seat.is_empty() and me.cell(me.pos.x, me.pos.y, me.level), [back, me.pos])
+			me.stand()
+		await free_to_walk(str(t.label))
+		room.plays.clear()
+		me.ride = {}
+	await tell("sitting", hits, 2)
+
+## places that close over you: a use that changes the floor while you stand on it
+func ways_out() -> void:
+	for i in room.data.ix.size():
+		for s in room.data.ix[i].steps:
+			if not s.has("grid"):
+				continue
+			var g: Dictionary = room.data.grid
+			for lv in s.grid.size():
+				var shut := []
+				for c in seen[lv]:
+					if s.grid[lv][c.y * int(g.nx) + c.x] != "1":
+						shut.append(place(c))
+				if shut.is_empty():
+					continue
+				var was: String = g.levels[lv].cells
+				me.level = lv
+				var caught := 0
+				for p in shut:
+					g.levels[lv].cells = was
+					me.pos = p
+					var play := {"i": -1, "k": 0, "step": {"dur": 0.0, "events": [], "tracks": [], "lights": [], "labels": {}, "enabled": {}, "grid": s.grid}, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}}
+					room._step_play(play, 0.1)
+					if not me.cell(me.pos.x, me.pos.y, lv):
+						caught += 1
+				g.levels[lv].cells = was
+				ok("the floor closing leaves you free: " + str(room.data.ix[i].label), caught == 0, "%d cells close, %d catch you, e.g. %s" % [shut.size(), caught, shut[0]])
