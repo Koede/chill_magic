@@ -365,7 +365,7 @@ LB.modules.water = function (LB) {
 
   function updateCupSteam(dt) {
     const cup = LB.prop && LB.prop.cup; let on = false;
-    if (cup && cup.obj && cup.obj.parent && (cup.holder === 'you' || (sc.on && sc.step === 8 && cup.holder))) { cup.obj.getWorldPosition(vA); on = true;
+    if (cup && cup.obj && cup.obj.parent && (cup.holder === 'you' || (sc.on && sc.step === sc.teaStep && cup.holder))) { cup.obj.getWorldPosition(vA); on = true;
       const r = cupSteam.o.region; r[0] = vA.x - 0.025; r[1] = vA.x + 0.025; r[2] = vA.y + 0.04; r[3] = vA.y + 0.32; r[4] = vA.z - 0.025; r[5] = vA.z + 0.025; }
     cupSteam.amount = LB.lerp(cupSteam.amount, on ? 1 : 0, Math.min(1, dt * 1.5)); cupSteam.pts.visible = cupSteam.amount > 0.02;
   }
