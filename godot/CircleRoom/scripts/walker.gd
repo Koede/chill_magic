@@ -18,6 +18,7 @@ var debug_keys := false       # 1 to 6 work the furniture from anywhere: only wi
 var target := ""
 var together                # scripts/together.gd: the menu, the bed, and where it points your eyes
 var hands                   # scripts/room_things.gd: matches, the bench and shelf, seats, tea, pages, the hidden places
+var bubble = null           # scripts/bubble_kitchen.gd (its walking numbers), unless -- --nobubble
 
 func _ready() -> void:
 	fov = 68
@@ -25,6 +26,8 @@ func _ready() -> void:
 	far = 60
 	current = true
 	debug_keys = Slot.has(self, "--debugkeys")
+	if load("res://scripts/bubble_kitchen.gd").on(self):
+		bubble = load("res://scripts/bubble_kitchen.gd")
 	var s: Array = room.data.spawn
 	pos = Vector2(s[0], s[2])
 	yaw = room.data.yaw
@@ -219,6 +222,54 @@ func use() -> void:
 		room.flip("ladder")
 
 func collide(p: Vector2) -> Vector2:
+	if bubble != null and not up and not (hands != null and hands.nook.inside and p.x > 30.0):
+		return _bubble_collide(p)
+	return _tower_collide(p)
+
+# ---------------------------------------------------------------- the kitchen bubble (scripts/bubble_kitchen.gd)
+# You come and go only by its stair; either side of the stair, under the arch, the ledge has a rail.
+func in_bubble(q: Vector2) -> bool:
+	var v: Vector2 = bubble.rel(q)
+	if v.length() > bubble.R2 - BODY - 0.02:
+		return false
+	return absf(bubble.off_axis(v)) <= bubble.PHI or bubble.tower_r(q) >= bubble.SOFFIT + BODY
+
+func _tower_ok(q: Vector2) -> bool:
+	return _tower_collide(q).distance_to(q) < 0.0001
+
+func _bubble_collide(p: Vector2) -> Vector2:
+	var B = bubble
+	var o: Vector2 = B.flat2(B.mid())
+	var c: Vector2 = B.flat2(B.C)
+	if not (in_bubble(p) or _tower_ok(p)):
+		var v := p - o
+		var lim: float = B.R2 - BODY - 0.02
+		var inside: float = minf(v.length(), lim - 0.002)      # a hair inside the wall, or rounding makes it count as through it
+		var tries := [_tower_collide(p), o + v.normalized() * inside, c + (p - c).normalized() * (B.SOFFIT + BODY + 0.001)]
+		for s in [-1.0, 1.0]:      # onto the stair, at the same distance from the bubble's middle
+			tries.append(o + B.flat2(B.dir(B.TH + 180.0 + s * B.PHI)) * inside)
+		var best: Vector2 = tries[0]
+		var near := INF
+		for q in tries:
+			if (in_bubble(q) or _tower_ok(q)) and q.distance_to(p) < near:
+				best = q
+				near = q.distance_to(p)
+		p = best
+	# the stair's sides: its rails from the ledge down to the foot (out under the bubble's ceiling, a single low step, open)
+	for side in [-1.0, 1.0]:
+		var d: Vector2 = B.flat2(B.dir(B.TH + 180.0 + side * B.PHI))
+		var on: Vector2 = o + d * clampf((p - o).dot(d), B.R_TOP, B.R_FOOT)
+		var away := p - on
+		if away.length() < BODY and away.length() > 0.0001 and B.tower_r(on) < B.SOFFIT + BODY:
+			p = on + away.normalized() * BODY
+	# the tea table, and Juniper's cushion beside it
+	for circle in [[o, 0.36], [B.juniper_spot(), 0.2]]:
+		var w: Vector2 = p - circle[0]
+		if w.length() < circle[1] + BODY and w.length() > 0.0001:
+			p = circle[0] + w.normalized() * (circle[1] + BODY)
+	return p
+
+func _tower_collide(p: Vector2) -> Vector2:
 	var d: Dictionary = room.data
 	var den: Dictionary = d.den
 	var c := Vector2(d.centre[0], d.centre[2])
@@ -287,6 +338,10 @@ func clear_at(p: Vector2) -> bool:
 	return q.distance_to(p) < 0.02
 
 func floor_at(p: Vector2) -> float:
+	if bubble != null:
+		var y: float = bubble.floor_at(p)
+		if not is_nan(y):
+			return y
 	var den: Dictionary = room.data.den
 	var q := Vector2(room.data.centre[2] - p.y - den.x, p.x - room.data.centre[0] - den.z)
 	if q.length() > den.r:

@@ -64,10 +64,10 @@ func _ready() -> void:
 	_parts()
 	_sounds()
 	_motes()
-	player = (load("res://scripts/bubble_walker.gd") if load("res://scripts/bubble_kitchen.gd").on(self) else preload("res://scripts/walker.gd")).new()
+	player = preload("res://scripts/walker.gd").new()
 	player.room = self
 	add_child(player)
-	folk = load("res://scripts/bubble_folk.gd" if load("res://scripts/bubble_kitchen.gd").on(self) else "res://scripts/circle_walk.gd").new()
+	folk = load("res://scripts/circle_walk.gd").new()
 	add_child(folk)
 	folk.setup(self)
 	var steam = preload("res://scripts/steam.gd").new()
@@ -95,7 +95,7 @@ func _ready() -> void:
 	add_child(wings)
 	wings.setup(self)
 	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "room")      # rounded edges, cushions, books, reflections
-	load("res://scripts/bubble_check.gd").start(self)      # blockout of the kitchen room, only with -- --bubble
+	load("res://scripts/bubble_check.gd").start(self)      # the kitchen (scripts/bubble_kitchen.gd); -- --nobubble leaves it out
 	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
 		add_child(load("res://scripts/extra_check.gd").new())
 	if Slot.has(self, "--featuretest"):
