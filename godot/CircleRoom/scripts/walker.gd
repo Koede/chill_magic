@@ -86,6 +86,12 @@ func look() -> String:
 	if flat.length() < 1.5 and ahead.dot(flat.normalized()) > score:
 		best = "ladder"
 		score = ahead.dot(flat.normalized())
+	for who in room.NAMES:
+		var to: Vector3 = room.person_pos(who) + Vector3.UP * 1.0 - position
+		var d := (-global_basis.z).dot(to.normalized())
+		if to.length() < 2.0 and d > score and d > 0.8:
+			best = who
+			score = d
 	for k in room.parts:
 		var p: Dictionary = room.parts[k]
 		if p.pos == null:
@@ -98,6 +104,8 @@ func look() -> String:
 	return best
 
 func words(k: String) -> String:
+	if room.NAMES.has(k):
+		return "talk to " + room.NAMES[k]
 	if k != "ladder":
 		return room.WORDS[k][1 if room.parts[k].on else 0]
 	if up:
@@ -107,7 +115,9 @@ func words(k: String) -> String:
 func use() -> void:
 	if target == "":
 		return
-	if target != "ladder":
+	if room.NAMES.has(target):
+		room.say(target, ["hello", "hello", "idle", "stare"].pick_random())
+	elif target != "ladder":
 		room.flip(target)
 	elif up:
 		up = false

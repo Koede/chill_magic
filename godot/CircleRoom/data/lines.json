@@ -1,0 +1,118 @@
+{
+ "elenwe": {
+  "first": [
+   "There you are. I was beginning to think the stairs had kept you.",
+   "Oh! You came up after all. Come in out of the stairwell, you're letting the warm out."
+  ],
+  "back": [
+   "You came back. I counted the steps on the stair and hoped they were yours.",
+   "There you are, {you}. The room has been too quiet without you in it.",
+   "Welcome home, {pet}. Let me look at you."
+  ],
+  "after": [
+   "Now. Sit, get warm, and tell me everything or nothing. I'm content either way.",
+   "You feel cold. That won't do. Stay near the stove a while.",
+   "I'll be by my window with my book, pretending not to watch you."
+  ],
+  "hello": [
+   "Mm? Oh, it's you. I like it when it's you.",
+   "Did you want something, {pet}, or only to look at me? Both are permitted.",
+   "You're hovering. Come closer, then.",
+   "I've read this page four times. You are very distracting."
+  ],
+  "stare": [
+   "If you keep looking at me like that I shall forget how to read.",
+   "You're staring. I don't mind. I only thought you should know I noticed.",
+   "My ears are going pink, aren't they. Stop that."
+  ],
+  "idle": [
+   "Listen to that rain. I've loved this sound for a hundred years and I love it better with you here.",
+   "This book has a tower in it. Not as nice as ours.",
+   "Hm hm hmm... oh. Was I humming? I was humming.",
+   "You've gone quiet. Good quiet or heavy quiet? You can tell me either.",
+   "Have you eaten today, {pet}? Properly, I mean. Tea doesn't count, whatever Juniper says.",
+   "Come and sit by me when you're ready. No hurry. I have decades.",
+   "I do like watching you potter about the room.",
+   "If you get into that bed before me I shall be cross. Briefly."
+  ],
+  "candle": [
+   "Oh, that's lovely. One more little light.",
+   "You have a steady hand with a match. I noticed."
+  ],
+  "stove": [
+   "There. Now it's a proper evening.",
+   "You lit it first try. Juniper takes three."
+  ],
+  "sky": [
+   "Stars. Come and stand under them with me sometime.",
+   "Careful, the rain will come in. No... it never does, here. I forget."
+  ],
+  "shut": [
+   "Shutters closed. Now nobody can see me looking at you."
+  ],
+  "tea": [
+   "Tea! Juniper will be unbearable now. Pour me one?"
+  ],
+  "lamps": [
+   "Lower lamps. Softer faces."
+  ]
+ },
+ "juniper": {
+  "first": [
+   "Oh! It's YOU! You're here, you're actually here!",
+   "There you are! The leaves said tonight and I didn't believe them!"
+  ],
+  "back": [
+   "You're back! You're back, you're back!",
+   "{you}! I knew it! I put the kettle on a whole hour ago because I KNEW it!",
+   "There you are, {pet}! Get over here!"
+  ],
+  "after": [
+   "Okay. Okay. I'm calm. I'm a calm professional tea mage. ...I missed you.",
+   "You're cold! Stove. Now. I'll put the kettle on.",
+   "Don't go anywhere. I mean it. I'm watching the trapdoor."
+  ],
+  "hello": [
+   "Hi, {pet}. Hi. Hello. I'm being normal.",
+   "You came over! Sit, sit. Well, kneel. There's cushions.",
+   "Mm? Want something? Tea? A fortune? Me?",
+   "Careful, the kettle's hot. So am I. That was a joke. Mostly."
+  ],
+  "stare": [
+   "What? Have I got ash on my nose? ...Oh. You're just looking. Okay. Look, then.",
+   "Stop it, I'll spill the tea.",
+   "You're doing the eyes. I'm not strong enough for the eyes."
+  ],
+  "idle": [
+   "Psst. {you}. Come sit by the stove with me.",
+   "I read your leaves this morning. I'm not telling. Okay, I'll tell a little: it was good.",
+   "This kettle sings in C when it's happy. It's been in C all evening.",
+   "Elenwë's been on the same page for an hour. She keeps looking at you over the top.",
+   "Did you drink any water today? Tea counts. I've decided tea counts.",
+   "Hey. You okay over there? You went somewhere in your head. Come back, it's nice here.",
+   "I love when it rains. Nobody can make us go anywhere.",
+   "If you're cold I know a trick. It's me. I'm the trick. I'm very warm."
+  ],
+  "candle": [
+   "Ooh, pretty. Do another!",
+   "Nice. I'd have used my finger, but matches are good too."
+  ],
+  "stove": [
+   "YES. Fire. Come on, sit, sit, sit!",
+   "Ohh, that's better. My hands were getting sad."
+  ],
+  "sky": [
+   "Stars! Hello, stars! They know me.",
+   "Open sky. Make a wish. I already did mine."
+  ],
+  "shut": [
+   "Cozy mode. I approve."
+  ],
+  "tea": [
+   "Tea table! My moment! Everybody kneel!"
+  ],
+  "lamps": [
+   "Mood lighting! Ooh."
+  ]
+ }
+}

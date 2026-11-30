@@ -107,6 +107,17 @@ func _ready() -> void:
 	await tap(KEY_E)
 	await wait(2.0)
 	ok("climb down", not me.up and me.position.y < 1.8, me.position)
+	for who in room.NAMES:
+		var q: Vector3 = room.person_pos(who)
+		var from := Vector2(q.x, q.z) + Vector2(0.9, 0.0)
+		stand(from, Vector2(q.x, q.z))
+		me.pitch = 0.0
+		await frames(3)
+		ok("talk prompt: " + who, me.target == who, [me.target, me.pos, q])
+		room.speech.text = ""
+		await tap(KEY_E)
+		ok("talk line: " + who, room.speech.text.begins_with(room.NAMES[who]), room.speech.text)
+		await shot("talk_" + who)
 	stand(c, c + Vector2(0, 3))
 	await wait(2.0)
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
