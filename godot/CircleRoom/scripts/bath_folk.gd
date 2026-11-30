@@ -4,6 +4,7 @@ extends "res://scripts/room_folk.gd"
 ## web/bathhouse/lb-figures.js; breathing, looking, blinking and talking come from room_folk.gd.
 
 const SIDES := ["L", "R"]
+const Gait := preload("res://scripts/gait.gd")
 
 var anim: Dictionary
 var bath
@@ -36,6 +37,12 @@ func setup_bath(b) -> void:
 					var q: Array = quats[i]
 					list[bi] = Quaternion(q[0], q[1], q[2], q[3]).normalized()
 			poses[p] = list
+		# a borrowed pose (Maren wears Wynn's) misses her own hair: those bones still go back to rest every frame,
+		# or the sway laid on them piles up and they whirl
+		for p in poses:
+			for i in skel.get_bone_count():
+				if not poses[p].has(i):
+					poses[p][i] = skel.get_bone_pose_rotation(i)
 		var hip: int = skel.find_bone("J_Bip_L_UpperLeg")
 		f.skirts = []
 		for i in skel.get_bone_count():
@@ -56,7 +63,8 @@ func setup_bath(b) -> void:
 		f.speed = 1.25
 		f.wait = 0.0
 		f.gait = 0.0
-		f.step = 0.0
+		f.walker = Gait.new(skel)
+		f.drape_last = {}
 		f.ground = node.position.y
 		f.end = {}
 		for p in ["rimsit", "sitpouf", "kneel"]:
@@ -90,24 +98,37 @@ func _draped(f: Dictionary, pose: String) -> Dictionary:
 			_hang(skel, i, caps, seat, list)
 	return list
 
-# drape her skirt over whatever pose a recording has just put her in
+# drape her skirt over whatever pose a recording has just put her in; the cloth eases there, it never flicks
 func drape(who: String) -> void:
 	var f: Dictionary = folk_ids[who]
 	var skel: Skeleton3D = f.skel
 	var hip := _joint(skel, "J_Bip_L_UpperLeg")
-	if (_joint(skel, "J_Bip_L_LowerLeg") - hip).normalized().y < -0.8:
-		return      # standing: the skirt hangs as modelled
-	var unit: float = skel.global_transform.basis.get_scale().y
-	var caps := []
-	for sd in SIDES:
-		var a := _joint(skel, "J_Bip_%s_UpperLeg" % sd)
-		var b := _joint(skel, "J_Bip_%s_LowerLeg" % sd)
-		var c := _joint(skel, "J_Bip_%s_Foot" % sd)
-		caps.append([a, b, 0.1 / unit])
-		caps.append([b, c, 0.075 / unit])
-	var scratch := {}
-	for i in f.skirts:
-		_hang(skel, i, caps, hip.y - 0.1 / unit, scratch)
+	var draped := {}
+	if (_joint(skel, "J_Bip_L_LowerLeg") - hip).normalized().y >= -0.8:      # standing, it hangs as modelled
+		var unit: float = skel.global_transform.basis.get_scale().y
+		var caps := []
+		for sd in SIDES:
+			var a := _joint(skel, "J_Bip_%s_UpperLeg" % sd)
+			var b := _joint(skel, "J_Bip_%s_LowerLeg" % sd)
+			var c := _joint(skel, "J_Bip_%s_Foot" % sd)
+			caps.append([a, b, 0.1 / unit])
+			caps.append([b, c, 0.075 / unit])
+		for i in f.skirts:
+			_hang(skel, i, caps, hip.y - 0.1 / unit, draped)
+	var step: float = 6.0 * get_process_delta_time()
+	for top in f.skirts:
+		var chain: Array = [top]
+		while not chain.is_empty():
+			var i: int = chain.pop_back()
+			chain.append_array(Array(skel.get_bone_children(i)))
+			var want: Quaternion = (draped[i] if draped.has(i) else skel.get_bone_pose_rotation(i)).normalized()
+			if f.drape_last.has(i):
+				var was: Quaternion = f.drape_last[i]
+				var turn := was.angle_to(want)
+				if turn > step:
+					want = was.slerp(want, step / turn).normalized()
+			f.drape_last[i] = want
+			skel.set_bone_pose_rotation(i, want)
 
 func _joint(skel: Skeleton3D, bone: String) -> Vector3:
 	return skel.get_bone_global_pose(skel.find_bone(bone)).origin
@@ -139,6 +160,18 @@ func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary)
 		list[i] = local
 	_hang(skel, kids[0], caps, seat, list)
 
+# a recording has finished with her: carry on from exactly the pose it left
+func take_over(who: String) -> void:
+	var f: Dictionary = folk_ids[who]
+	var skel: Skeleton3D = f.skel
+	f.from = {}
+	for i in f.poses.stand:
+		f.from[i] = skel.get_bone_pose_rotation(i)
+	f.goal = f.poses.stand
+	f.pose = "stand"
+	f.blend = 0.0
+	f.blend_time = 0.6
+
 # send an attendant to one of the web room's spots: she stands, walks the web room's path there, then takes the spot's pose
 func go(who: String, spot: String, snap := false) -> void:
 	if not folk_ids.has(who):
@@ -162,6 +195,7 @@ func go(who: String, spot: String, snap := false) -> void:
 		pts.append(Vector2(s.x, s.z))
 		f.move = pts
 		f.speed = 0.9 if f.ghost else 1.25
+		f.ground = maxf(0.0, bath._floor(Vector2(node.position.x, node.position.z)))
 		f.wait = 0.0 if f.pose in ["stand", "glide"] or f.ghost else 0.6
 		_set_pose(f, "glide" if f.ghost else "stand", 0.6)
 	else:
@@ -213,8 +247,11 @@ func _walk(f: Dictionary, dt: float) -> void:
 	var node: Node3D = f.node
 	if f.move.is_empty():
 		return
+	var level: float = f.ground + (0.05 + 0.035 * sin(f.t * 1.4) if f.ghost else 0.0)
 	if f.wait > 0.0:
+		# rising from her seat: up to the floor (or her hover) as the pose stands her up
 		f.wait -= dt
+		node.position.y = move_toward(node.position.y, level, dt * 1.2)
 		return
 	var target: Vector2 = f.move[0]
 	var at := Vector2(node.position.x, node.position.z)
@@ -232,7 +269,7 @@ func _walk(f: Dictionary, dt: float) -> void:
 	node.position.x = at.x
 	node.position.z = at.y
 	f.ground = lerpf(f.ground, maxf(0.0, bath._floor(at)), 1.0 - exp(-6.0 * dt))
-	node.position.y = f.ground
+	node.position.y = move_toward(node.position.y, level, dt * 1.2)
 	if f.move.is_empty():
 		_set_pose(f, f.end.pose, 0.8)
 
@@ -260,22 +297,24 @@ func _process(dt: float) -> void:
 		var k := smoothstep(0.0, 1.0, f.blend)
 		for i in f.goal:
 			skel.set_bone_pose_rotation(i, f.goal[i] if f.blend >= 1.0 else f.from[i].slerp(f.goal[i], k))
-		# 2. walking: thighs swing, the knee of the leg coming forward bends, arms go the other way
+		# 2. walking: her feet step and stay where they land, her arms go the other way. Wynn floats instead.
 		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
+		if not f.ghost:
+			step_legs(f, dt)
 		if f.gait > 0.004:
-			for sd in SIDES:
-				var g := 1.0 if sd == "L" else -1.0
-				var sw := sin(f.step) * g
-				_swing(skel, "J_Bip_%s_UpperLeg" % sd, 0.44 * f.gait * sw, true)
-				_swing(skel, "J_Bip_%s_LowerLeg" % sd, -0.75 * f.gait * maxf(0.0, cos(f.step) * g), false)
-				_swing(skel, "J_Bip_%s_UpperArm" % sd, -0.3 * f.gait * sw, true)
-			node.position.y = f.ground + 0.014 * f.gait * absf(cos(f.step))
+			var sw: float = cos(TAU * f.walker.phase) * f.gait
+			_swing(skel, "J_Bip_L_UpperArm", -0.28 * sw, true)
+			_swing(skel, "J_Bip_R_UpperArm", 0.28 * sw, true)
 		# 3. everything small, on top of whatever the pose is now
 		for b in f.base:
 			f.base[b] = skel.get_bone_pose_rotation(f.bones[b])
 		for s in f.sway:
 			s[1] = skel.get_bone_pose_rotation(s[0])
 		_animate(f, dt, eye)
+
+func step_legs(f: Dictionary, dt: float) -> void:
+	var node: Node3D = f.node
+	f.walker.apply(node, func(_p: Vector3) -> float: return node.global_position.y, dt)
 
 func _swing(skel: Skeleton3D, bone: String, angle: float, before: bool) -> void:
 	var i := skel.find_bone(bone)
