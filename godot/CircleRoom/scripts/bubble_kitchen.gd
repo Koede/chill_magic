@@ -324,7 +324,7 @@ func _nook_seat() -> void:
 	var out3 := t * Vector3(0.0, 0.0, R2 - 0.45)
 	hands.add("nook_sit", func(): return table, 1.9,
 		func(): return "sit at the nook table" if hands.seat.is_empty() and not me.up else "",
-		func(): hands.sit({"id": "nook", "eye": func(): return eye, "look": func(): return table, "ok": func(): return true, "out": Vector2(out3.x, out3.z)}))
+		func(): hands.sit({"id": "nook_sit", "eye": func(): return eye, "look": func(): return table, "ok": func(): return true, "out": Vector2(out3.x, out3.z)}))
 
 # ---------------------------------------------------------------- building
 func _materials() -> void:
