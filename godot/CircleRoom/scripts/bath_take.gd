@@ -113,7 +113,7 @@ func _carried_towels() -> void:
 	var first: Dictionary = data.takes.sit.frames[0]
 	for i in cloth_info:
 		var e: Dictionary = first.props[i]
-		if e.get("x") == null:
+		if not _placed(e):
 			continue
 		var home := _xf(e.x, e.x, 0.0)
 		var best: MeshInstance3D = null
@@ -269,6 +269,11 @@ func _set_bone(skel: Skeleton3D, name_: String, index: int, q: Quaternion) -> vo
 func _quat(a: Array, at := 0) -> Quaternion:
 	return Quaternion(a[at], a[at + 1], a[at + 2], a[at + 3]).normalized()
 
+# a towel parked out of sight has no transform in the recording (null, or a row of nulls)
+func _placed(e: Dictionary) -> bool:
+	var x = e.get("x")
+	return x is Array and x.size() >= 10 and not x.has(null)
+
 # a recorded transform: position, rotation, scale
 func _xf(a: Array, c: Array, k: float) -> Transform3D:
 	var p := Vector3(a[0], a[1], a[2]).lerp(Vector3(c[0], c[1], c[2]), k)
@@ -282,10 +287,10 @@ func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
 		return
 	if rail.has(i):
 		var r: Array = rail[i]
-		r[0].visible = e0.show and e0.get("x") != null
+		r[0].visible = e0.show and _placed(e0)
 		if not r[0].visible:
 			return
-		r[0].global_transform = _xf(e0.x, e1.x if e1.get("x") != null else e0.x, k) * (r[2] as Transform3D).affine_inverse() * (r[1] as Transform3D)
+		r[0].global_transform = _xf(e0.x, e1.x if _placed(e1) else e0.x, k) * (r[2] as Transform3D).affine_inverse() * (r[1] as Transform3D)
 		return
 	if cloth_info.has(i):
 		# a towel is drawn from its recorded shape rather than moved as a solid thing
