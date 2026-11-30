@@ -80,10 +80,9 @@ func setup(r: Node3D) -> void:
 	note.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
 
 func _dome() -> void:
-	var s := SphereMesh.new()
+	var s := SphereMesh.new()      # a whole ball: Godot closes a half ball with a flat lid, which would lie across the room
 	s.radius = 30.0
-	s.height = 30.0
-	s.is_hemisphere = true
+	s.height = 60.0
 	dome_m.shader = load("res://shaders/roof_sky.gdshader")
 	dome_m.render_priority = -10
 	dome_m.set_shader_parameter("ext_tex", outside.get_texture())
