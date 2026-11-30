@@ -39,6 +39,7 @@ func _ready() -> void:
 	_lights()
 	_glows()
 	_hide_stray_figures(room)
+	BathCloth.dress_room(room)      # terry towels and the settee throw
 	_people()
 	water = BathWater.new()
 	add_child(water)

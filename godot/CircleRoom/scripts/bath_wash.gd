@@ -31,13 +31,8 @@ func setup(bath: Node3D) -> void:
 	b.use.prompt = _prompt
 	# a plain towel prop (the baked model has none): it waits on the tub rim, is carried over for the towel step, then goes away
 	towel = MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.5, 0.05, 0.22)
-	towel.mesh = box
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.945, 0.91, 0.84)
-	cloth.roughness = 1.0
-	towel.material_override = cloth
+	towel.mesh = BathCloth.folded(Vector3(0.5, 0.05, 0.22))
+	towel.material_override = BathCloth.terry(BathCloth.CREAM, BathCloth.SAGE)
 	towel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	towel.visible = false
 	b.add_child(towel)
