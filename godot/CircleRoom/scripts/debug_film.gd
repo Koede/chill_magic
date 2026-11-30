@@ -140,7 +140,7 @@ func _moments() -> void:
 	f.seek_end()
 	f.store_string("%04d.jpg\t%.1f\t%s\t%s\t%s\t%d\t%s\n" % [_m_n, game_time, _m_why.left(200), scene.scene_file_path.get_file(), cam.global_position.snapped(Vector3.ONE * 0.01), Engine.get_frames_per_second(), _m_words.left(300)])
 	_m_why = ""
-	_save(get_viewport().get_texture().get_image(), "%s/%04d.jpg" % [_m_dir, _m_n], true)
+	_save(get_viewport().get_texture().get_image(), "%s/%04d.jpg" % [_m_dir, _m_n], false)
 	_m_n += 1
 
 # ---------------------------------------------------------------- noticing small things while a check plays
