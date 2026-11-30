@@ -43,7 +43,7 @@ static func send(n: Node, e: InputEventKey) -> void:
 	vp.push_input(e)
 
 static func mouse(n: Node, mode: Input.MouseMode) -> void:
-	if not grid(n):
+	if not testing(n):      # a test never takes your cursor
 		Input.mouse_mode = mode
 
 static func change_scene(n: Node, path: String) -> void:
