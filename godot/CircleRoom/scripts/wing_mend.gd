@@ -298,8 +298,8 @@ static func _greenhouse(room: Node3D) -> void:
 				var c := b.get_center()
 				n.global_transform = Transform3D(Basis(Vector3.UP, PI), c) * Transform3D(Basis(), -c) * n.global_transform
 	# the hanging ring is winched down into the plants on their stands (web/towers/greenhouse.js lowerRing): stop it
-	# 0.75 m higher, and lay the chains from the dome to the ring again for the new height, as lowerRing does
-	const LOW := 2.7
+	# 1.25 m higher, and lay the chains from the dome to the ring again for the new height, as lowerRing does
+	const LOW := 3.2
 	for t in room.data.ix:
 		if not str(t.label).begins_with("Winch the hanging garden"):
 			continue
