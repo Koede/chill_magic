@@ -104,7 +104,7 @@ func _key(k: Key) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	if room.panel.visible:
-		if k in [KEY_E, KEY_ENTER, KEY_ESCAPE]:
+		if k in [KEY_E, KEY_ENTER, KEY_ESCAPE, KEY_J]:
 			room.close_page()
 		elif k in [KEY_RIGHT, KEY_D]:
 			room.turn(1)
@@ -117,6 +117,8 @@ func _key(k: Key) -> void:
 		return
 	if k == KEY_BACKSPACE:
 		room.leave()
+	elif k == KEY_J:
+		room.open_journal()
 	elif k == KEY_ESCAPE:
 		if not seat.is_empty():
 			stand()

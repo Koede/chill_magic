@@ -17,7 +17,7 @@ const AMBIENT := {
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
-	"court": {"exposure": 0.8, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
+	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
 static var checking := false
 
@@ -44,6 +44,7 @@ var puffs := []
 var mood := -1
 var clock := 0.0
 var secrets := {}
+var journal := []       # what has been written in your journal
 var log_events := []   # for the self-check
 
 # on screen
@@ -202,7 +203,8 @@ func _apply_env(e: Dictionary) -> void:
 		env.fog_light_color = colour(e.fog.color)
 		env.fog_sky_affect = 0.0
 		if e.fog.density > 0:
-			env.fog_density = e.fog.density
+			# three.js thickens this fog with the square of the distance: matched to Godot's at about 30 m
+			env.fog_density = e.fog.density * e.fog.density * 30.0
 		else:
 			env.fog_mode = Environment.FOG_MODE_DEPTH
 			env.fog_depth_begin = e.fog.near
@@ -456,12 +458,12 @@ func _points() -> void:
 	for p in data.points:
 		if not nodes.has(p.n):
 			continue
-		var tint := v3(p.color)
-		var t := colour(p.color)
-		tint = Vector3(t.r, t.g, t.b)
+		var t := colour(p.get("color", [1, 1, 1]))
+		var tint := Vector3(t.r, t.g, t.b)
+		var size: float = p.get("size", 0.06)    # points drawn by a web shader keep their size to themselves
 		if p.has("puff"):
 			var u: Dictionary = p.puff
-			var mat := point_material(p.size, true, tint, p.opacity)
+			var mat := point_material(size, true, tint, p.opacity)
 			var d := dots(u.count, mat)
 			for i in u.count:
 				d.multimesh.set_instance_color(i, Color.WHITE)
@@ -472,10 +474,10 @@ func _points() -> void:
 		var pos := floats(p.pos)
 		var col := floats(p.col) if p.col != "" else PackedFloat32Array()
 		var count := pos.size() / 3
-		var mat := point_material(p.size, p.attenuate, tint, p.opacity)
+		var mat := point_material(size, p.attenuate, tint, p.get("opacity", 1.0))
 		if not p.attenuate:
 			# specks a few pixels wide fade away without a little help
-			mat.set_shader_parameter("size", p.size * 1.4)
+			mat.set_shader_parameter("size", size * 1.4)
 			mat.set_shader_parameter("glow", 1.8)
 		var d := dots(count, mat)
 		for i in count:
@@ -654,8 +656,11 @@ func _track(tr: Dictionary, t: float) -> void:
 func _event(e: Dictionary) -> void:
 	log_events.append(e)
 	if e.type == "toast":
+		if "journal" in e.text:
+			keep(e.text.split("\n")[0])
 		say(e.text, 4.5)
 	elif e.type == "secret":
+		keep(e.get("journal", e.text))
 		secrets[e.text] = true
 		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
 		say(e.text, 6.0)
@@ -667,6 +672,19 @@ func _event(e: Dictionary) -> void:
 		sfx(e.name, e.get("variants", 0), e.get("db", 0.0), e.get("rate", 1.0))
 	elif e.type == "go":
 		go(e.to)
+
+func keep(line: String) -> void:
+	if not line in journal:
+		journal.append(line)
+
+## J: what you have found here
+func open_journal() -> void:
+	var text := "[font_size=26]Your journal, %s[/font_size]\n\n" % data.title.to_lower().trim_prefix("the ")
+	if journal.is_empty():
+		text += "Nothing written down yet. The place is quiet and has plenty to say if you wait."
+	for line in journal:
+		text += "• %s\n\n" % line
+	read([text])
 
 func go(to: String) -> void:
 	if to in ROOMS:
