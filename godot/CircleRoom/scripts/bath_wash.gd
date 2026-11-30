@@ -33,6 +33,30 @@ func setup(bath: Node3D) -> void:
 	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/bath_lines.json"))
 	b.use.on_tub = enter
 	b.use.prompt = _prompt
+	# a plain towel prop (the baked model has none): it waits on the tub rim, is carried over for the towel step, then goes away
+	towel = MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.5, 0.05, 0.22)
+	towel.mesh = box
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.945, 0.91, 0.84)
+	cloth.roughness = 1.0
+	towel.material_override = cloth
+	towel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	towel.visible = false
+	b.add_child(towel)
+
+var towel: MeshInstance3D
+const TOWEL_RIM := Vector3(3.92, 0.95, 1.62)
+const TOWEL_HELD := Vector3(1.05, 1.15, 3.40)
+
+func _towel_reset() -> void:
+	towel.position = TOWEL_RIM
+	towel.visible = true
+
+func _carry_towel(to: Vector3, secs: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(towel, "position", to, secs)
 
 func _prompt():
 	if not on or busy:
@@ -97,6 +121,7 @@ func enter() -> void:
 	busy = true
 	step = -1
 	washed = false
+	_towel_reset()
 	b.use.locked = true
 	_move_player(PLAYER_IN, 3.4, TUB)
 	var g := gen
@@ -149,6 +174,7 @@ func press() -> void:
 			_fx("foam", [0.0])
 		2:
 			say("elenwe", "towel")
+			_carry_towel(TOWEL_HELD, 2.5)
 			place("elenwe", "towel", 2.5)
 			place("second", "towel", 2.5)
 			if not await _wait(2.0): return
@@ -157,6 +183,7 @@ func press() -> void:
 			say("second", "towel")
 			if not await _wait(2.5): return
 		3:
+			towel.visible = false
 			_fx("pour", [false])
 			_move_player([Vector2(1.30, 4.95), Vector2(2.45, 5.95)], 3.4, SETTEE)
 			place("elenwe", "pouf", 4.0)

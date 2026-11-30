@@ -53,7 +53,7 @@ func _ready() -> void:
 	player = preload("res://scripts/walker.gd").new()
 	player.room = self
 	add_child(player)
-	folk = preload("res://scripts/folk.gd").new()
+	folk = preload("res://scripts/room_folk.gd").new()
 	add_child(folk)
 	folk.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
