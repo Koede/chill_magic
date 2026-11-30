@@ -202,8 +202,29 @@ func check(t: Node) -> void:
 	room.set_mood(0)
 	var first: Array = jars.keys()
 	first.sort()
-	for i in jars:
-		t.ok("can be looked at: " + str(room.labels[i]), t.find_spot(i))
+	t.ok("six herb jars", jars.size() == 6, jars.size())
+	# every herb: aim at its jar, measure it with E, pour, and see it brewed
+	for i in first:
+		var herb: String = jars[i][0]
+		var seen: bool = t.find_spot(i)
+		t.ok("can be looked at: the %s jar" % herb, seen)
+		t.ok("no jar answers for the table: " + herb, not room.player.meshes[table_thing].any(func(m): return m in room.player.meshes[i]))
+		await t.frames(2)
+		await t.tap(KEY_E)
+		await t.wait(0.3)
+		t.ok("E measures " + herb, mix == [herb], mix)
+		var before := book.size()
+		t.find_spot(pot_thing)
+		await t.frames(2)
+		await t.tap(KEY_E)
+		await t.wait(3.5)
+		t.ok("a %s brew completes" % herb, mix.is_empty() and book.size() == before + 1 and book[-1].key == herb, room.toast.text)
+	t.ok("the brewing table can still be looked at", t.find_spot(table_thing))
+	for b in bottles:
+		b.queue_free()
+	bottles.clear()
+	book.clear()
+	_labels()
 	# lavender and chamomile make the sleeping draught
 	for want in ["chamomile", "lavender"]:
 		for i in jars:
