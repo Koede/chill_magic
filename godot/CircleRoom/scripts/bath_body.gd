@@ -14,6 +14,7 @@ var root: Node3D
 var pose := "hidden"
 var hand_target := {}             # "L"/"R" -> Vector3 in world space while a hand reaches out
 var ready_ok := false
+var plain := false                # set before setup to leave the bath's linen off (own_body.gd dresses you itself)
 var _hip_y := 0.96
 var _bi := {}
 
@@ -30,7 +31,8 @@ func setup(bath: Node3D) -> void:
 		return
 	for n in skel.get_bone_count():
 		_bi[skel.get_bone_name(n)] = n
-	Folk.wear_swimsuit(root, false, Folk.YOUR_LINEN, true)      # a solid linen wrap, shoulders to thighs, from every side
+	if not plain:
+		Folk.wear_swimsuit(root, false, Folk.YOUR_LINEN, true)      # a solid linen wrap, shoulders to thighs, from every side
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.extra_cull_margin = 4.0
