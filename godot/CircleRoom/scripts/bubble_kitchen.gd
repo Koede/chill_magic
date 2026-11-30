@@ -617,10 +617,10 @@ func _threshold() -> void:
 		var hit := _edge_bearing(s)
 		var far: float = TH + s * ARCH_HALF
 		_strip(face, C, RAD, minf(hit, far), maxf(hit, far), 0.0, 0.0, FLOOR)
-		var n := 10
-		for k in n:
-			var a0: float = lerpf(hit, far, float(k) / n)
-			var a1: float = lerpf(hit, far, float(k + 1) / n)
+		var pieces := 10
+		for k in pieces:
+			var a0: float = lerpf(hit, far, float(k) / pieces)
+			var a1: float = lerpf(hit, far, float(k + 1) / pieces)
 			var p0 := C + dir(a0) * (RAD + 0.07)
 			var p1 := C + dir(a1) * (RAD + 0.07)
 			var along := p1 - p0
