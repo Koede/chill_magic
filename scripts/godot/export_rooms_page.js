@@ -79,7 +79,12 @@
       walkable: (x, z) => { const p = E.__resolve(x, z); return Math.hypot(p[0] - x, p[1] - z) < 1e-4; },
       floor: (x, z) => cfg.floorY ? cfg.floorY(x, z, E) : 0,
       moods: (cfg.moods || []).map((m, i) => ({ id: m.id, label: m.label, key: String(i + 1), apply: () => E.setMood(m.id) })),
-      named: () => { const E2 = E; const o = {}; for (const k of ['dome', 'tube', 'skyG', 'scope', 'moon', 'wander', 'sunSpr', 'orrery', 'conLines']) if (E2[k]) o[k] = E2[k]; if (E2.oPlanets) o.planets = E2.oPlanets; return o; },
+      named: () => { const E2 = E; const o = {}; for (const k of ['dome', 'tube', 'skyG', 'scope', 'moon', 'wander', 'sunSpr', 'orrery', 'conLines']) if (E2[k]) o[k] = E2[k]; if (E2.oPlanets) o.planets = E2.oPlanets; if (E2.old) o.oldLiquid = E2.old.userData.liq;
+        if (E2.interior) { const B = E2.interior.beds; o.plots = B.flatMap(b => b.plots); o.flowers = B.flatMap(b => b.plots.map(p => p.userData.flowers)); o.soils = B.map(b => b.soil);
+          const g = E2.gerald.userData; Object.assign(o, { gerald: E2.gerald, upperJaw: g.upper, lowerJaw: g.lower, geraldHead: g.head });
+          o.bud = E2.flower.userData.bud; o.petals = o.bud.children.filter(c => c.userData.pe).map(c => c.userData.pe); o.petalPivots = o.bud.children.filter(c => c.userData.pe); o.budCore = E2.flower.userData.core; o.budLight = E2.flower.userData.pl;
+          o.trail = E2.trail; o.ivy = E2.crawl.userData.ivy; o.reveal = E2.crawl.userData.reveal; o.rain = E2.rain.rain; }
+        return o; },
       start: () => {}
     };
   }
@@ -293,7 +298,7 @@
     for (const k of ['wide', 'level', 'walkOnly', 'inNook', 'follow']) if (t[k] !== undefined) entry[k] = t[k];
     if (A.prepare) A.prepare(i); else A.home();
     if (t.pos) { entry.pos = arr(t.pos().toArray()); if (!A.prepare) A.place(t.pos().x, t.pos().z + .6); }
-    if (t.obj) { const ids = []; t.obj.traverse(o => { const r = reg.get(o); if (r && o.isMesh) ids.push(r.id); }); entry.nodes = ids; }
+    if (t.obj) { const own = reg.get(t.obj); if (own) entry.root = own.id; const ids = []; t.obj.traverse(o => { const r = reg.get(o); if (r && o.isMesh) ids.push(r.id); }); entry.nodes = ids; }
     for (let k = 0; k < 10; k++) { runTimers(); A.step(); }
     const history = [];
     for (let n = 0; n < 14; n++) {
@@ -385,7 +390,7 @@
   for (const [o, r] of reg) { const n = nodes.get(o), p = r.parent === scene ? root : nodes.get(r.parent) || root; p.add(n); }
   // empty branches that nothing refers to are noise
   const used = new Set();
-  for (const e of ix) { (e.nodes || []).forEach(n => used.add(n)); for (const s of e.steps) { s.tracks.forEach(t => used.add(t.n)); s.lights.forEach(t => used.add(t.n)); } }
+  for (const e of ix) { if (e.root) used.add(e.root); (e.nodes || []).forEach(n => used.add(n)); for (const s of e.steps) { s.tracks.forEach(t => used.add(t.n)); s.lights.forEach(t => used.add(t.n)); } }
   [instances, points, lines, sprites, glows, lightList, spins, sways].forEach(l => l.forEach(e => used.add(e.n)));
   moods.forEach(m => { Object.keys(m.looks).forEach(n => used.add(n)); Object.keys(m.lights).forEach(n => used.add(n)); });
   const prune = n => { for (const c of n.children.slice()) prune(c); if (n !== root && !n.isMesh && !n.children.length && !used.has(n.name)) n.parent.remove(n); };

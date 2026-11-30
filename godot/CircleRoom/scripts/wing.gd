@@ -543,9 +543,19 @@ func use(i: int) -> void:
 	var t: Dictionary = data.ix[i]
 	if t.steps.is_empty() or busy(i):
 		return
+	# some things a room's own code works out afresh each time (brewing, herb beds)
+	if extra != null and extra.has_method("owns") and extra.owns(i):
+		extra.take(i)
+		return
 	var k: int = cursor[i]
 	if k >= t.steps.size():
 		k = clampi(int(t.loop), 0, t.steps.size() - 1)
+	# play the time that starts from what the thing says now
+	if str(t.steps[k].label) != str(labels[i]):
+		for j in range(t.steps.size() - 1, -1, -1):
+			if str(t.steps[j].label) == str(labels[i]):
+				k = j
+				break
 	cursor[i] = k + 1
 	var step: Dictionary = t.steps[k]
 	var play := {"i": i, "k": k, "step": step, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}}
