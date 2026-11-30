@@ -332,12 +332,7 @@ func _pose(dt: float) -> void:
 			for n in from.size():
 				skel.set_bone_pose_rotation(n, (from[n] as Quaternion).slerp(skel.get_bone_pose_rotation(n), eased))
 		var actor: Dictionary = b.actors.folk_ids[who]
-		# the recorded legs are kept wherever she is not walking the deck: down by the water the recording knows the
-		# ledges and steps, and the gait does not
-		if not actor.ghost and node.global_position.y > -0.03:
-			b.actors.step_legs(actor, dt)
-		else:
-			actor.walker.reset()
+		actor.walker.reset()      # the recording's own steps are the web's walk
 		_steady(who, skel, dt)
 		if who == "second":
 			b.actors.drape(who)
