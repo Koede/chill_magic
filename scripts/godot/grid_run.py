@@ -21,7 +21,7 @@ from pathlib import Path
 GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
 SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
 COLUMNS = 3
-NEEDED_GB = 1.5          # free memory wanted before another copy starts (the first one always may)
+NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
 
 
 class Memory(ctypes.Structure):

@@ -175,11 +175,13 @@ func _ready() -> void:
 	ok("violet prompt", me.target == "violet", me.target)
 	t.take("violet")
 	stand()
+	t.memory.today = {}      # a fresh day, so the daily cap on hearts is not in the way
 	var before: int = t.memory.elenwe.love
 	await moment("hairpin", t.give_hairpin, 60.0)
 	ok("the hairpin is hers", t.memory.flags.has("pinGiven") and t.memory.elenwe.love > before)
 	await home()
 	stand()
+	t.memory.today = {}
 	before = t.memory.juniper.love
 	await moment("violet", t.give_violet, 60.0)
 	ok("the violet is hers", not t.violet and t.memory.juniper.love > before)

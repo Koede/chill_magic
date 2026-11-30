@@ -19,7 +19,7 @@ extends Control
 ## Pictures: shots/film/<n>_<name>/ (running film), shots/issues/ (failures), shots/grid.png (the end).
 
 const CHECKS := ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-	"fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest"]
+	"fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest"]
 const WINDOWS := 9
 const FEATURES_IN_BATH := ["wash", "mirror", "pipe", "tub"]
 const BATH := ["bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bath"]
@@ -34,7 +34,7 @@ const EXPECTED := "res://shots/expected.json"
 # how many assertions each check makes, until a run has measured it
 const GUESS := {"test": 33, "bedtest": 35, "moretest": 53, "moretest+greetonly": 6, "tourtest": 8, "bathtest": 16,
 	"bath-test": 6, "pipetest": 49, "bathtourtest": 12, "fuzztest": 25, "bathfuzztest": 25, "bonestest": 21,
-	"bathbonestest": 21, "dresstest": 24, "triptest": 14}
+	"bathbonestest": 21, "dresstest": 24, "triptest": 14, "dialoguetest": 184}
 const HUNG := 240.0        # real seconds without a single result before a check is given up on
 
 var slots := []
