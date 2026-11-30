@@ -182,6 +182,8 @@ func _ready() -> void:
 			var mat: Material = m.get_active_material(i)
 			if mat is BaseMaterial3D and "Tops" in mat.resource_name:
 				worn.append(mat.albedo_color)
+			elif mat is ShaderMaterial and "Tops" in mat.resource_name:      # her ghost shell: solid only if it never writes ALPHA
+				worn.append(Color(mat.get_shader_parameter("tint"), 0.0 if "ALPHA" + " =" in mat.shader.code else 1.0))
 	ok("Wynn's wrap reads as clothing", not worn.is_empty() and worn.all(func(c): return c.b > c.r * 1.6 and c.a > 0.99), worn)
 	await draw_for(0.4)
 	await wait(1.2)
