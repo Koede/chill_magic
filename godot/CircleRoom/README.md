@@ -6,21 +6,37 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 |---|---|
 | Walk | W A S D or arrows, Shift to hurry |
 | Look | Mouse (Esc lets go of it, click takes it back) |
-| Use | E, when a line shows at the bottom (desk, tea table, lanterns, ladder to the gallery) |
+| Use | E, when a line shows at the bottom |
 | Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
+| Sound off and on | M |
 | Full screen | F11 |
 
 Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. The chest turns toward you and she leans in a little while speaking.
 
-Talk (E on them) works, with lines from the web room. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
+Talk (E on them) works, with lines from the web room. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
 
 The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. Then run `python3 scripts/godot/slim_glb.py godot/CircleRoom/model/CircleRoom.glb` (downscales textures over 1024 px, re-encodes JPEGs at q80, turns fully opaque PNGs into JPEGs; keeps the file under GitHub's 50 MB advice). Godot extracts the textures next to each `.glb` when it imports them; those `*_N.jpg/png` files are git-ignored and come back with `godot --headless --import`. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
 
+## Things in the room
+
+Look and press E, as in the web room. `scripts/room_things.gd` holds the list, the pages, sitting and the quiet hints.
+
+- **Matches** (`scripts/room_fire.gd`): strike one, then touch it to an unlit candle or the laid stove (it burns 9 s). The room starts as the web room does: stove cold, four candles lit, three waiting. A lit stove brings the kettle to the boil: a whistle, steam, now and then a steam wren.
+- **Reading bench, turning shelf** (`scripts/room_cozy.gd`): pull the bench out and sit; turn the shelf by the blue door to wind the music box, and open the seashell on it for the Lantern Bath.
+- **Seats** (cushions, desk stool, window seat; a step or E gets you up), **tea** (brewed in five steps from a cushion) and the **wash stand**.
+- **Desk**: the letter and the journal. **Hidden** (`scripts/room_nook.gd`): the green book on the gallery opens a pocket room; three rounds of the den open a panel to the bath.
+
+These move the exported model's own nodes by name (`n1747` and so on): after a new export of the model, update the names at the top of `room_cozy.gd`, `room_fire.gd` and `room_nook.gd`. Check: `--thingstest`.
+
+Longer reach than the web's, where its own cannot be met: the second sill candle, the candle behind the bed and the cushion against the hearth. The shell's pink light is dimmer.
+
+Not ported: the keys for rain (1 to 3) and time of day (T), the exits to the attic hatch and the library balcony (those rooms are not in Godot), the room's room-wide draught, paper mobile, moth, beam creaks and owl, the companion coming to sit beside you on the bench, and the bedside tray (it never swings up in the web room either).
+
 ## The Lantern Bath
 
-Open the seashell (E, on the den's wall at the east side of the room) to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
+Open the seashell to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
 In the bath: look and press E for the seats, basins, mirror, duck, shell, House Rules and Elenwë and Wynn; look at the tub steps to sit in. Four presses of E run the wash
-(warm + hair, back + rinse, towel, tea); Q stands you up early. `-- --second=maren` swaps Maren in for Wynn.
+(warm + hair, back + rinse, towel, tea); Q stands you up early. While the hair and rinse parts play, one extra E is offered (blow the foam off your nose; splash her, gently). Talk, the basin, the duck and the shell are in `scripts/bath_play.gd` (check: `res://scenes/bath.tscn -- --bathplaytest`). `-- --second=maren` swaps Maren in for Wynn.
 
 People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godot/extract_bath_lines.js`. Code: `scripts/bath.gd` (room), `folk.gd`, `bath_use.gd` (things you use),
 `bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`.
@@ -33,7 +49,7 @@ People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godo
 
 **Between visits** (`scripts/together_more.gd`). One of them greets you at the door and picks up what you told them last time; "do you remember" shows what they keep and lets you ask them to forget. Cups at the tea table leave leaves to read; you can watch the stars, find a hairpin and a violet to give, and spin the bottle. Check: `godot --path . -- --moretest`.
 
-**What they say** (`scripts/together_words.gd`, `scripts/together_chatter.gd`; lines from `web/shared/companions`, merged into `data/together.json` by `node scripts/godot/extract_together_lines.mjs`). Hearts take points with a daily cap and never fall; pet names grow with them; they ask your name once, mark milestones, ask after what you told them and forget when asked. Left alone they notice you and what you move, chatter, and talk to each other; there is bed talk, bedtime, a goodbye at the seashell, Juniper's stories and the pack's dares. Weather, time-of-day, candle, stove and trapdoor lines are loaded but have nothing to set them off here yet. Check: `godot --path . -- --dialoguetest`.
+**What they say** (`scripts/together_words.gd`, `scripts/together_chatter.gd`; lines from `web/shared/companions`, merged into `data/together.json` by `node scripts/godot/extract_together_lines.mjs`). Hearts take points with a daily cap and never fall; pet names grow with them; they ask your name once, mark milestones, ask after what you told them and forget when asked. Left alone they notice you and what you move, chatter, and talk to each other; there is bed talk, bedtime, a goodbye at the seashell, Juniper's stories and the pack's dares. Weather, time-of-day and trapdoor lines are loaded but have nothing to set them off here yet. Check: `godot --path . -- --dialoguetest`.
 
 **Lantern Bath.** The wash is a recording of the web bath played back (`scripts/bath_take.gd`, `data/bath_take.json`, `model/LBTake.glb`): walking, arm reaches, pouring and scrubbing, the towel, your own body and linen, where your eyes go, lines and sound cues. Elenwe wears the web bath's swimsuit (`shaders/swimsuit.gdshader`). Wynn is tinted, never see-through, with solid shorts under the skirt: everyone in the bath wears opaque clothing (design bible section 20, row 42). With `-- --second=maren` there is no recording, and the plainer wash in `bath_wash.gd` runs.
 
@@ -54,4 +70,4 @@ Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bo
 
 **Checks:** `godot --path . -- --test` and `godot --path . res://scenes/bath.tscn -- --bathtest`. Both save pictures to `shots/` and measure that sound is playing.
 
-Not done: the extra "splash her" offers during the wash, the kettle's steam wren, the turning shelf in the circle room. `data/circle_poses.json` was saved from the browser by hand.
+`data/circle_poses.json` was saved from the browser by hand.

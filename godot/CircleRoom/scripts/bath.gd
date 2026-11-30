@@ -19,6 +19,7 @@ var water: BathWater
 var sound: BathSound
 var body: BathBody
 var mirror: BathMirror
+var play            # scripts/bath_play.gd: the splash offers, the basin, talk, the duck and the shell
 var room_node: Node3D
 
 func _ready() -> void:
@@ -76,6 +77,11 @@ func _ready() -> void:
 	pipe_ritual.setup(self)
 	use.add_item([1.0, 0.4, 0.6, 3.2, 0.55, 6.71], "sit down to the herb tray", pipe_ritual.start, 2.4,
 		func(): return use.seat == null and not wash.on and not pipe_ritual.active)
+	play = load("res://scripts/bath_play.gd").new()
+	add_child(play)
+	play.setup(self)
+	if Slot.has(self, "--bathplaytest"):
+		add_child(load("res://scripts/bath_play_check.gd").new())
 	if Slot.has(self, "--pipetest"):
 		add_child(load("res://scripts/pipe_check.gd").new())
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
