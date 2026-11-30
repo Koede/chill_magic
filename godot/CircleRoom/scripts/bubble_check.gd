@@ -1,0 +1,273 @@
+extends Node
+## The blockout kitchen room's own check. start() builds the room with -- --bubble; with -- --bubbletest it also takes
+## pictures and walks the stair, with --bubble or, for the room as it was, without. --out=<folder>, --only=pictures,
+## hours, walks or speed.
+
+const B := preload("res://scripts/bubble_kitchen.gd")
+
+var room
+var me
+var bad := 0
+var out := "res://shots/bubble"
+var on := false
+
+static func start(r) -> void:
+	if Slot.has(r, "--bubble"):
+		var b = B.new()
+		r.add_child(b)
+		b.setup(r)
+	if Slot.has(r, "--bubbletest"):
+		var c = load("res://scripts/bubble_check.gd").new()
+		c.room = r
+		r.add_child(c)
+
+func ok(what: String, good: bool, note = "") -> void:
+	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	if not good:
+		bad += 1
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func press(k: Key, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = k
+	e.keycode = k
+	e.pressed = down
+	Slot.send(self, e)
+
+func shot(title: String) -> void:
+	await frames(5)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, title])
+
+# stand at a place and look at a point
+func view(at: Vector2, to: Vector3) -> void:
+	me.pos = at
+	me.floor_y = me.floor_at(at)
+	var eye := Vector3(at.x, me.EYE + me.floor_y, at.y)
+	var d := to - eye
+	me.yaw = atan2(-d.x, -d.z)
+	me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
+
+# a camera where you could not stand
+func fly(title: String, at: Vector3, to: Vector3, fov := 75.0) -> void:
+	var cam := Camera3D.new()
+	cam.fov = fov
+	cam.near = 0.03
+	room.add_child(cam)
+	cam.global_position = at
+	cam.look_at(to, Vector3.UP if absf((to - at).normalized().y) < 0.95 else Vector3(0, 0, -1))
+	cam.make_current()
+	await shot(title)
+	me.make_current()
+	cam.queue_free()
+
+func new2(th: float, r: float) -> Vector2:
+	return B.flat2(B.mid() + B.dir(th) * r)
+
+func new3(th: float, r: float, y: float) -> Vector3:
+	return B.mid() + B.dir(th) * r + Vector3(0, B.FLOOR + y, 0)
+
+func old2(th: float, r: float) -> Vector2:
+	return B.flat2(B.C + B.dir(th) * r)
+
+func old3(th: float, r: float, y: float) -> Vector3:
+	return B.C + B.dir(th) * r + Vector3(0, y, 0)
+
+func hour(i: int) -> void:
+	var sky = room.get_node("Sky")
+	sky.run = false
+	sky.set_rain(0)
+	sky.set_tod(i)
+	sky.snap()
+
+func _ready() -> void:
+	me = room.player
+	on = Slot.has(self, "--bubble")
+	var only := ""
+	for a in Slot.args(self):
+		if a.begins_with("--out="):
+			out = a.trim_prefix("--out=")
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
+	DirAccess.make_dir_recursive_absolute(out)
+	await get_tree().create_timer(3.0).timeout
+	# the opening greeting would take the camera
+	for i in 60:
+		if not me.occupied():
+			break
+		await get_tree().create_timer(0.5).timeout
+	if only in ["", "pictures"] and on:
+		await _pictures()
+	if only in ["", "hours"]:
+		await _hours()
+	if only in ["", "walks"] and on:
+		await _walks()
+	if only in ["", "speed"]:
+		await _speed()
+	print("bubble check: %d failed" % bad)
+	Slot.finish(self, bad)
+
+func _pictures() -> void:
+	hour(2)
+	view(old2(39, 1.0), old3(TH_(), 2.2, 1.0))
+	await shot("01_main_floor_to_stair")
+	view(old2(TH_(), 1.05), new3(219, 1.0, 1.0))
+	await shot("02_up_the_stair")
+	view(new2(39, 1.5), new3(219, 2.4, 0.6))
+	await shot("03_top_of_stair")
+	view(new2(39, 1.15), new3(135, 2.6, 0.9))
+	await shot("04_middle_toward_bay")
+	view(new2(219, 1.1), new3(39, 2.6, 0.9))
+	await shot("05_middle_back_to_stair")
+	view(new2(100, 1.2), new3(283, 2.4, 0.8))
+	await shot("06_middle_toward_nook")
+	view(new2(135, 0.75), new3(135, 3.2, 0.95))
+	await shot("07_alcove_bay_sea_view")
+	view(new2(200, 0.85), new3(221, 2.6, 0.8))
+	await shot("08_alcove_stove")
+	view(new2(283, 0.8), new3(283, 2.9, 0.8))
+	await shot("09_alcove_nook")
+	view(new2(160, 0.7), new3(179.5, 2.1, 0.7))
+	await shot("10_alcove_wash_stand")
+	view(new2(80, 1.1), new3(235, 0.75, 0.6))
+	await shot("11_juniper_up_there")
+	view(old2(0, 0.9), old3(180, 2.4, 0.8))
+	await shot("12_downstairs_fireplace")
+	view(old2(330, 1.0), old3(136, 2.2, 0.9))
+	await shot("13_downstairs_shelf_and_bench")
+	view(old2(160, 1.2), old3(320, 2.2, 0.7))
+	await shot("14_where_the_bench_was")
+	var m := (B.mid() + B.C) * 0.5
+	await fly("15_from_above", m + Vector3(0, 2.25, 0) + B.dir(219) * 2.0, B.mid() + Vector3(0, 0.5, 0), 95)
+	view(new2(39, 1.75), old3(39, 1.5, 1.0))
+	await shot("16_looking_down_into_main_room")
+
+func TH_() -> float:
+	return B.TH
+
+func _hours() -> void:
+	for i in 3:
+		hour(i)
+		view(old2(0, 1.0), old3(160, 2.2, 1.0))
+		await frames(30)
+		var tag: String = ("after_" if on else "before_") + ["night", "dawn", "golden"][i]
+		await shot("main_" + tag)
+		var img := get_viewport().get_texture().get_image()
+		img.resize(64, 36, Image.INTERPOLATE_LANCZOS)
+		var sum := 0.0
+		for y in 36:
+			for x in 64:
+				sum += img.get_pixel(x, y).get_luminance()
+		print("brightness %s %.4f" % [tag, sum / (64 * 36)])
+		if on:
+			view(new2(100, 1.2), new3(250, 1.6, 0.8))
+			await shot("new_" + tag)
+
+# hold W and steer through the points
+func _walk(title: String, points: Array) -> void:
+	press(KEY_W, true)
+	var highest := 0.0
+	var leap := 0.0
+	var was: float = me.floor_y
+	for p in points:
+		var left := 600
+		while me.pos.distance_to(p) > 0.15 and left > 0:
+			var d: Vector2 = p - me.pos
+			me.yaw = atan2(-d.x, -d.y)
+			await get_tree().process_frame
+			leap = maxf(leap, absf(me.floor_y - was))
+			was = me.floor_y
+			highest = maxf(highest, me.floor_y)
+			left -= 1
+		if left == 0:
+			press(KEY_W, false)
+			ok(title, false, "stuck at %s on the way to %s" % [me.pos, p])
+			return
+	press(KEY_W, false)
+	ok(title, true, "highest floor %.2f, largest step in one frame %.3f" % [highest, leap])
+
+func _walks() -> void:
+	view(old2(39, 0.8), old3(TH_(), 2.0, 1.0))
+	await frames(5)
+	await _walk("you walk up the stair", [old2(TH_(), 1.2), new2(39, 1.4), new2(60, 1.05)])
+	ok("you are on the new floor", absf(me.floor_y - B.FLOOR) < 0.03, me.floor_y)
+	await _walk("you walk all round the tea table", [new2(120, 1.15), new2(170, 1.15), new2(215, 1.35), new2(270, 1.15), new2(330, 1.15), new2(39, 1.2)])
+	await _walk("you walk down again", [new2(39, 1.4), old2(TH_(), 1.2), old2(39, 0.6)])
+	ok("you are back on the main floor", absf(me.floor_y) < 0.03, me.floor_y)
+	for th in range(0, 360, 5):      # push outward from everywhere: never out through a wall, never off the floor
+		for from in [new2(th, 0.9), old2(th, 1.2)]:
+			var p: Vector2 = me.collide(from)
+			for i in 40:
+				var v: Vector2 = p - (B.flat2(B.mid()) if from == new2(th, 0.9) else B.flat2(B.C))
+				p = me.collide(p + v.normalized() * 0.08)
+			var r_new := p.distance_to(B.flat2(B.mid()))
+			var r_old := p.distance_to(B.flat2(B.C))
+			var den := p.distance_to(Vector2(B.C.x + 2.27, B.C.z - 2.04)) < 1.2
+			var closet: bool = p.x > 2.8 and absf(p.y - B.C.z) < 0.3
+			if r_new > B.R2 and r_old > B.RAD and not den and not closet:
+				ok("pushed out at bearing %d" % th, false, p)
+	view(old2(90, 1.0), old3(TH_(), 2.0, 1.0))
+	for who in ["elenwe", "juniper"]:
+		await _girl(who)
+
+func _girl(who: String) -> void:
+	var folk = room.folk
+	var f: Dictionary = folk.figures[who]
+	var head: int = f.skel.find_bone("J_Bip_C_Head")
+	var goals := [new2(120, 1.15), old2(90 if who == "elenwe" else 300, 0.9)]
+	if who == "juniper":
+		goals.reverse()
+	for g in goals:
+		folk.told = g
+		folk._set_off(f, folk.home_point(f) if f.mode == "home" else f.at, g, "strolling")
+		var reach: Vector2 = f.path[-1] if not f.path.is_empty() else Vector2.INF
+		var length := 0.0
+		for i in maxi(0, f.path.size() - 1):
+			length += f.path[i].distance_to(f.path[i + 1])
+		ok("%s has a way to %s" % [who, "the new room" if g == new2(120, 1.15) else "the main floor"], reach.distance_to(g) < 0.2, "%.1f m" % length)
+		var left := 1500
+		var still := 0
+		var longest := 0
+		var was: Vector2 = f.at
+		var top := 0.0
+		var shown := false
+		while f.mode == "strolling" and left > 0:
+			await get_tree().process_frame
+			left -= 1
+			still = still + 1 if f.at.distance_to(was) < 0.0001 else 0
+			longest = maxi(longest, still)
+			was = f.at
+			# the crown of her head while she is under the opening (the head bone is the base of the skull)
+			var al: float = (f.at - B.flat2(B.C)).dot(B.flat2(B.dir(B.TH)))
+			if al > 1.55 and al < 2.4 and f.at.distance_to(B.flat2(B.mid())) < 2.3:
+				top = maxf(top, (f.skel.global_transform * f.skel.get_bone_global_pose(head).origin).y + 0.2)
+				if not shown and al > 1.85 and al < 2.05:
+					shown = true
+					await fly("walk_%s_%s" % [who, "up" if g == new2(120, 1.15) else "down"], old3(80, 1.3, 1.6), old3(TH_(), 2.0, 1.1))
+		ok("%s arrives" % who, left > 0 and f.at.distance_to(g) < 0.25, "ground %.2f, crown under the opening %.2f (opening %.2f), longest pause %d frames" % [f.ground, top, B.HEAD, longest])
+		f.mode = "looking"
+		f.stay = 99.0
+	folk.go_home(who)
+	var wait := 1500
+	while f.mode != "home" and wait > 0:
+		await get_tree().process_frame
+		wait -= 1
+	ok("%s goes home" % who, wait > 0, folk.position_of(who))
+	folk.told = null
+
+func _speed() -> void:
+	hour(0)
+	var spots := {"main floor, toward the stove or stair": [old2(0, 0.9), old3(200, 2.0, 1.0)], "main floor, toward the bed": [old2(90, 0.9), old3(270, 2.0, 1.0)]}
+	if on:
+		spots["new room, toward the bay"] = [new2(39, 1.15), new3(135, 2.4, 0.9)]
+		spots["new room, toward the main room"] = [new2(219, 1.1), new3(39, 2.4, 0.9)]
+	for s in spots:
+		view(spots[s][0], spots[s][1])
+		await frames(30)
+		var from := Time.get_ticks_usec()
+		await frames(200)
+		var ms := (Time.get_ticks_usec() - from) / 200000.0
+		print("speed %s, %s: %.1f ms (%.0f fps), %d draws" % ["with" if on else "without", s, ms, 1000.0 / ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
