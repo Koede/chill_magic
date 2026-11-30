@@ -78,12 +78,16 @@ func _things() -> void:
 		func(): return "" if hands.seat.get("id") == "bench" else ("push the bench back in" if bench.on else "pull out the reading bench"),
 		func():
 			bench.on = not bench.on
-			hands.sound("drawer_open.ogg", -6.0))
+			hands.sound("drawer_open.ogg", -6.0)
+			if bench.on:
+				hands.noticed("room.read"))
 	hands.add("box_part", hands.at(shelf_point(-0.19, 1.24, 1.68)), 1.45,
 		func(): return "turn the shelf back" if box.on else "turn the shelf round",
 		func():
 			box.on = not box.on
-			hands.sound("door_creak_open.ogg", -8.0, shelf_point(0, 1.24, 1.8)))
+			hands.sound("door_creak_open.ogg", -8.0, shelf_point(0, 1.24, 1.8))
+			if box.on:
+				hands.noticed("room.puzzleBox"))
 	hands.add("musicbox", hands.at(shelf_point(0, 1.08, 1.7)), 1.4,
 		func(): return "wind the music box" if box.t > 0.95 and tune_left <= 0.0 and not _other_music() else "",
 		wind)
@@ -147,6 +151,7 @@ func wind() -> void:
 	player.volume_db = 0.0
 	player.play()
 	tune_left = WALTZ.size() * 0.47 + 1.2
+	hands.noticed("room.musicBox")
 
 # ---------------------------------------------------------------- the moving pieces
 static func seg(t: float, a: float, b: float) -> float:
@@ -286,6 +291,8 @@ func advance() -> void:
 			hands.sound("cup_clink_1.ogg", -6.0, TEA_AT + Vector3.UP * 0.45)
 		1, 4:
 			hands.sound("tea_pour.ogg", -6.0, TEA_AT + Vector3.UP * 0.45)
+			if brew == 1:
+				hands.touched("juniper", "touchedKettle")
 			if brew == 4:
 				_tint(0.55)
 		2:
