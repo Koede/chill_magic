@@ -495,7 +495,7 @@ func _shelve() -> void:
 	cyl.top_radius = 0.42
 	cyl.bottom_radius = 0.5
 	cyl.height = 1.0
-	cyl.radial_segments = 10
+	cyl.radial_segments = 24
 	jm.mesh = cyl
 	jm.instance_count = jar_xf.size()
 	for i in jar_xf.size():
