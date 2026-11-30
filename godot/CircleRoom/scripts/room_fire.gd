@@ -16,8 +16,8 @@ const CANDLES := [
 	{"id": "closet", "pos": Vector3(4.81, 0.905, 0.7), "lit": true},
 ]
 const MATCH_TIME := 9.0
-const STOVE := Vector3(1.36, 0.4, 3.5)       # recW('fire', 0, .4, 2.3), the fire's own light
-const KETTLE := Vector3(1.26, 0.98, 3.95)    # where the steam wren leaves the spout
+var STOVE := Vector3(1.36, 0.4, 3.5)         # recW('fire', 0, .4, 2.3), the fire's own light
+var KETTLE := Vector3(1.26, 0.98, 3.95)      # where the steam wren leaves the spout
 
 var hands
 var room
