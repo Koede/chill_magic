@@ -14,7 +14,8 @@ const INSIDE_OUT := ["n2001", "n2009", "n265", "n260", "n255", "n1970", "n1942",
 	"n2132", "n234", "n232", "n257", "n1871", "n1877", "n2016", "n166", "n230", "n224", "n227", "n266", "n2454", "n2474", "n2450",
 	"n2462", "n2470", "n2458", "n2466", "n1988"]
 const FLOOR_CUSHIONS := ["n1608", "n1609", "n1610", "n1611", "n1612", "n1613", "n1512", "n1513", "n1514", "n2905", "n2906"]
-const BACK_PILLOWS := ["n1515", "n1516", "n305", "n306", "n307"]
+const BACK_PILLOWS := ["n1515", "n1516"]
+const BAY_PILLOWS := ["n305", "n306", "n307"]      # the Sea Bay's three pillows (squashed balls)
 const LEANING := ["n2440", "n2443", "n2446"]      # bed pillows that hung flat in the air above the others
 # the eleven rim candles of the bath (lb-furnish.js candleSpots), 0.13 m tall
 const BATH_CANDLES := [[1.86, 0.04, 4.62], [4.54, 0.04, 4.62], [1.86, 0.04, 2.40], [4.54, 0.04, 2.40], [1.71, 0.59, 4.61], [1.92, 0.59, 4.64],
@@ -95,15 +96,26 @@ func _circle(room: Node3D) -> void:
 	for k in INSIDE_OUT:
 		_right_side_out(k)
 	# the den's plaster was one picture stretched round the whole wall; its floor and ceiling one picture each
-	for k in ["n1495", "n1496", "n1497"]:
-		_scale(k, Vector3(3.0, 1.3, 1))
-	_scale("n1505", Vector3(1.6, 0.16, 1))
+	var den: BaseMaterial3D = null      # the wall pieces share one plaster, laid on by where they are, so no join shows
+	for k in ["n1495", "n1496", "n1497", "n1505"]:
+		if _mat(k) == null:
+			continue
+		if den == null:
+			den = _mat(k).duplicate()
+			den.uv1_triplanar = true
+			den.uv1_world_triplanar = true
+			den.uv1_scale = Vector3(0.5, 0.5, 0.5)
+			den.uv1_triplanar_sharpness = 4.0
+			den.texture_repeat = true
+		nodes[k].set_surface_override_material(0, den)
 	_scale("n1503", Vector3(2.44, 2.44, 1))
 	_scale("n1504", Vector3(2.44, 2.44, 1))
 	for k in FLOOR_CUSHIONS:
 		_floor_cushion(k)
 	for k in BACK_PILLOWS:
 		_back_pillow(k)
+	for k in BAY_PILLOWS:
+		_pillow(k)
 	for k in ["n303", "n304"]:
 		_bolster(k)
 	for k in LEANING:      # tipped back against the headboard, resting on the pillows in front
@@ -157,6 +169,7 @@ func _scale(k: String, by: Vector3) -> void:
 		return
 	m = m.duplicate()
 	m.uv1_scale *= by
+	m.texture_repeat = true
 	nodes[k].set_surface_override_material(0, m)
 
 # the size of a piece in metres, along its own axes
@@ -199,7 +212,7 @@ func _cloth(k: String) -> Material:
 
 # a floor cushion: a piped seam round the middle, a button drawn in, the cover pulled into soft pleats (it was a squashed ball)
 func _floor_cushion(k: String) -> void:
-	if not nodes.has(k):
+	if not nodes.has(k) or not nodes[k].is_visible_in_tree():      # the den's are taken out in Godot (data godotHidden)
 		return
 	var mi: MeshInstance3D = nodes[k]
 	var size := _size(mi)
@@ -248,7 +261,7 @@ func _floor_cushion(k: String) -> void:
 
 # the room's own pillow (the bed's), fitted in place of a block or an egg of the same size
 func _back_pillow(k: String) -> void:
-	if not nodes.has(k) or not nodes.has("n2432"):
+	if not nodes.has(k) or not nodes.has("n2432") or not nodes[k].is_visible_in_tree():
 		return
 	var mi: MeshInstance3D = nodes[k]
 	var m := _cloth(k)
@@ -275,6 +288,54 @@ func _back_pillow(k: String) -> void:
 	made.tris += mesh.surface_get_array_index_len(0) / 3
 	mi.mesh = mesh
 	mi.set_surface_override_material(0, m)
+
+# a pillow: square-cornered, full in the middle and pinched to a seam at the edges, in the ball's own box, so it keeps its
+# thickness, its tilt and its cover
+func _pillow(k: String) -> void:
+	if not nodes.has(k):
+		return
+	var mi: MeshInstance3D = nodes[k]
+	var b := mi.mesh.get_aabb()
+	var c := b.get_center()
+	var half := b.size / 2.0
+	var n := 20
+	var rows := []
+	var uvs := []
+	for side in [1.0, -1.0]:
+		for j in n + 1:
+			var row := PackedVector3Array()
+			var uv := PackedVector2Array()
+			var v := -1.0 + 2.0 * j / n
+			for i in n + 1:
+				var u := -1.0 + 2.0 * i / n
+				var full := sqrt(maxf(0.0, (1.0 - pow(absf(u), 5.0)) * (1.0 - pow(absf(v), 5.0))))
+				var y: float = side * pow(full, 0.6)      # the two halves meet at the seam
+				var x := u * (1.0 - 0.06 * (1.0 - v * v))      # the sides draw in a little between the corners
+				var z := v * (1.0 - 0.06 * (1.0 - u * u))
+				row.append(c + Vector3(x, y, z) * half)
+				uv.append(Vector2(u, v) * 0.5 + Vector2(0.5, 0.5))
+			rows.append(row)
+			uvs.append(uv)
+	var top := rows.slice(0, n + 1)
+	var under := rows.slice(n + 1)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	_skin(st, top, uvs.slice(0, n + 1), false)
+	_skin(st, under, uvs.slice(n + 1), true)
+	st.generate_normals()
+	var a := st.commit_to_arrays()
+	var out := 0.0
+	for i in range(0, a[Mesh.ARRAY_VERTEX].size(), 5):
+		out += a[Mesh.ARRAY_NORMAL][i].dot(a[Mesh.ARRAY_VERTEX][i] - c)
+	if out < 0.0:
+		st = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_smooth_group(0)
+		_skin(st, top, uvs.slice(0, n + 1), true)
+		_skin(st, under, uvs.slice(n + 1), false)
+		st.generate_normals()
+	_swap(mi, st, _mat(k))
 
 # a bolster with rounded, gathered ends (they were cut square)
 func _bolster(k: String) -> void:
