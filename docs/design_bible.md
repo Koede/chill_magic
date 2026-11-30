@@ -100,6 +100,8 @@ Elenwë came to Wrenhaven about 120 years ago, during its fading. She stayed whe
 
 ## 4. The castle: master layout
 
+> **Castle plan v3 (approved 30 November 2026):** the creator approved all of it, which raises the room count beyond 20 and moves Elenwë's Room; see section 20, rows 55 and 56. Where this section disagrees, those rows and the plan win.
+
 Wrenhaven has **20 rooms**: 16 ordinary rooms and 4 secret or pocket rooms, across three floors, two towers and two levels below ground. Corridors, stairs and passages connect them but don't count as rooms. The castle is built of gray basalt and silver-weathered cedar, with slate roofs green with moss.
 
 ### Shape
@@ -2507,6 +2509,8 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 52 | One art identity across every room: a shared texture identity and model identity (palette, material families, shape language, poly budget). The style guide is in section 13, 'Art identity' | So that everything reads as one game | Creator |
 | 53 | Design counts as much as function. Work runs in paired routes (function and design on the same object), beside performance and stability, sound and atmosphere, and characters and writing | Creator's direction | Creator |
 | 54 | One model and picture budget for every room (Godot port), by an object's longest side. Tiny (under 15 cm): 100-600 triangles, about 250 vertices, 256 px picture. Small (15-50 cm): 300-2,500 triangles, about 800 vertices, 512 px. Medium (0.5-1.5 m): 500-6,000 triangles, about 2,000 vertices, 512-1024 px. Large (over 1.5 m): up to 12,000 triangles, about 4,000 vertices, 1024 px. A person: 30,000-60,000 triangles for the whole figure, at most 90,000 vertices, 1024 px per part. Vertices at most 1.5 times triangles on props; rounded things 24-32 sides; about 512 picture pixels per metre (1024 for faces and hand-held things); no picture over 1024 px; the interface is laid out at 1280x800 and must read at 1920x1080 and 2560x1440 | The creator asked for one standard; the numbers come from measuring the models on 30 Nov 2026 and may be tuned | Creator (numbers: Claude) |
+| 55 | The castle follows the "Castle and school plan (v3)" (Linear): built rooms at their true sizes, joined as their pages say. Elenwë's Room (4.2 x 4.4 m, north window onto the cedars) moves to the north range over the Fountain Court, with the Headmaster's octagonal bay and the Star Tower; nothing is built north of the library, whose windows face the forest, or east of the Fountain Court. Library as built: 18 x 12.7 x 14 m, galleries at 4.8 and 9.6 m | Creator approved all of v3 | Creator |
+| 56 | New spaces are added, raising the 20-room cap of row 2: Rainy Common Room, Lecture Hall, Spell Practice Gallery, Scriptorium, student dormitories (everyone 18 or over), Deep Stacks under the library, the Bindery and Lost Books under the Entrance Hall, a Tide Cistern under the court, so the underground is one loop, and the Cloister Bridge from the far side of the Lantern Nook. Winding-hall rules: two ways into every area, every dead end rewards, about 40 m at most between main rooms, lanterns light the way, different windows along each hall | Creator approved all of v3 | Creator |
 
 ### Open questions for the creator
 
