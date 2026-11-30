@@ -312,7 +312,7 @@ func _find_lap() -> void:
 		var shin := skel.find_bone("J_Bip_%s_LowerLeg" % side)
 		var out := signf(skel.get_bone_global_rest(leg).origin.x)
 		# [panel, [how far along the thigh, how far above it, how far outward] for its middle joint and its end]
-		for panel in [["Front", [[0.36, 0.125, 0.012], [0.82, 0.108, 0.02]]], ["Side", [[0.34, 0.025, 0.14], [0.72, -0.012, 0.132]]]]:
+		for panel in [["Front", [[0.55, 0.118, 0.008], [1.04, 0.088, 0.012]]], ["Side", [[0.48, 0.0, 0.124], [0.94, -0.055, 0.112]]]]:
 			var bones := []
 			for n in ["0", "1", "2", "2_end"]:
 				bones.append(skel.find_bone("J_Sec_%s_Skirt%s%s" % [side, panel[0], n]))
@@ -323,6 +323,7 @@ func _find_lap() -> void:
 func _lift_lap() -> void:
 	for k in range(_lap_set.size() - 1, -1, -1):
 		var c: Dictionary = _lap_set[k]
+		skel.set_bone_pose_position(c.bone, skel.get_bone_rest(c.bone).origin)      # nothing else moves a skirt joint
 		if skel.get_bone_pose_rotation(c.bone).is_equal_approx(c.out):
 			skel.set_bone_pose_rotation(c.bone, c.base)
 	_lap_set.clear()
@@ -352,6 +353,11 @@ func _lay_lap() -> void:
 			if j > 0:
 				var at: Array = c.at[j - 1]
 				var target: Vector3 = hip + along * at[0] + up * at[1] + side * at[2]
+				if j == 2:
+					# the lower joint is carried out along her thigh, so the hem reaches her knees instead of riding up
+					var from: Array = c.at[0]
+					var joint: Vector3 = above.affine_inverse() * (hip + along * from[0] + up * from[1] + side * from[2])
+					skel.set_bone_pose_position(i, skel.get_bone_rest(i).origin.lerp(joint, k))
 				var mine := above * Transform3D(Basis(want), skel.get_bone_pose_position(i))
 				var points: Vector3 = mine.basis * skel.get_bone_pose_position(c.bones[j + 1])
 				var swing := Basis(Quaternion(points.normalized(), (target - mine.origin).normalized()))

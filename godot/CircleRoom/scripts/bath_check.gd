@@ -167,7 +167,11 @@ func ghost_seated(g, skel: Skeleton3D) -> void:
 	b.actors.anim.spots.second["kneeling"] = {"x": 1.9, "y": 0.06, "z": 5.5, "yaw": PI / 2, "pose": "kneel"}
 	for spot in ["rim", "pouf", "feet", "kneeling"]:
 		b.actors.go("second", spot, spot == "kneeling")
-		await wait(8.0 if spot == "pouf" else 5.0)
+		for k in 40:      # until she has got there
+			await wait(0.5)
+			if b.actors.folk_ids["second"].move.is_empty():
+				break
+		await wait(4.0)
 		ok(spot + ": her body sits where the pose puts it", g.float_k < 0.01 and absf(g.drop) < 0.01 and g.lean.length() < 0.03, [g.float_k, g.drop, g.lean])
 		var over := []
 		for side in ["L", "R"]:
