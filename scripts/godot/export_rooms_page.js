@@ -187,6 +187,7 @@
   const far = (a, b, k) => a.some((v, i) => Math.abs(v - b[i]) > k);
   const moved = (a, b) => far(a.p, b.p, 2e-3) || (far(a.q, b.q, 2e-3) && far(a.q, b.q.map(v => -v), 2e-3)) || far(a.s, b.s, 2e-3);
   const looks = (a, b) => a.v !== b.v || Math.abs(a.a - b.a) > .06 || Math.abs(a.e - b.e) > .15;
+  const gone = (a, b) => a.a < .01 && b.a < .01 && a.v === b.v;
 
   // ---------------------------------------------------------------- what moves by itself
   say('watching the room at rest');
@@ -255,7 +256,7 @@
   const pack = s => arr(s.p.concat(s.q, s.s, [s.v, s.a, s.e]));
   const labels = () => A.things.map(t => { try { const l = t.label(); return l == null ? null : String(l); } catch (e) { return null; } });
   const enabled = () => A.things.map(t => { try { return !!t.enabled(); } catch (e) { return false; } });
-  const same = (a, b) => { for (const [r, s] of a) { const u = b.get(r); if (!u) continue; if (u.v !== s.v) return false; if (idle.has(r)) continue; if (moved(s, u) || (!idleLook.has(r) && looks(s, u))) return false; } return true; };
+  const same = (a, b) => { for (const [r, s] of a) { const u = b.get(r); if (!u) continue; if (u.v !== s.v) return false; if (idle.has(r) || gone(s, u)) continue; if (moved(s, u) || (!idleLook.has(r) && looks(s, u))) return false; } return true; };
   function runStep(t, maxT) {
     events = []; stepT = 0;
     const lab0 = labels(), en0 = enabled();
@@ -268,7 +269,7 @@
       for (const r of register()) { r.first.v = 0; }
       const now = snapshot(); let changed = false;
       for (const [r, s] of now) { const u = prev.get(r) || r.first; const m = !idle.has(r) && moved(u, s), l = u.v !== s.v || (!idleLook.has(r) && looks(u, s));
-        if (!m && !l) continue; changed = true; if (!tracks.has(r)) tracks.set(r, [[r4(stepT - 3 * DT)].concat(pack(pre.get(r) || r.first))]); tracks.get(r).push([r4(stepT)].concat(pack(s))); }
+        if ((!m && !l) || gone(u, s)) continue; changed = true; if (!tracks.has(r)) tracks.set(r, [[r4(stepT - 3 * DT)].concat(pack(pre.get(r) || r.first))]); tracks.get(r).push([r4(stepT)].concat(pack(s))); }
       prev = now;
       const v = A.view(), last = cam.length ? cam[cam.length - 1] : [0, v0.x, v0.y, v0.z, v0.yaw, v0.pitch];
       if (Math.abs(v.x - last[1]) + Math.abs(v.y - last[2]) + Math.abs(v.z - last[3]) + Math.abs(v.yaw - last[4]) + Math.abs(v.pitch - last[5]) > .01) { cam.push([r4(stepT), r4(v.x), r4(v.y), r4(v.z), r4(v.yaw), r4(v.pitch)]); changed = true; }
@@ -330,7 +331,7 @@
     const n = t.clone(); n.image = c; n.format = T.RGBFormat; n.needsUpdate = true; return n; };
   const cleanMat = m => {
     if (matCache.has(m)) return matCache.get(m);
-    m.userData = {};     // a room may keep whole objects in here, which cannot be copied
+    const kept = m.userData; m.userData = {};     // a room may keep whole objects in here, which cannot be copied
     let n;
     if (m.isShaderMaterial) { n = new T.MeshStandardMaterial({ color: 0x6fb7c4, transparent: true, opacity: .5, side: m.side }); n.name = 'fx_shader_' + shaders.length;
       const u = m.uniforms || {}; shaders.push({ name: n.name, kind: u.uDeep ? 'water' : u.uFlare ? 'fire' : u.uSize ? 'window' : u.uGold ? 'beam' : 'other', deep: u.uDeep ? lin(u.uDeep.value) : null });
@@ -342,6 +343,7 @@
     if (!n.metalnessMap) shareImage(n.roughnessMap);
     if (n.transparent && n.opacity < .02) n.opacity = .02;
     if (n.side === T.BackSide) n.side = T.DoubleSide;
+    m.userData = kept;
     matCache.set(m, n); return n;
   };
   const geoCache = new Map();
