@@ -3,6 +3,7 @@ extends Node3D
 ## scripts/godot/export_rooms.py saved out of the web room: model/wings/<id>.glb and .json. The web room itself said what
 ## each thing you use shows, sounds like and moves; this plays it back. Room-only moving parts are in wing_<id>.gd.
 
+const Mend := preload("res://scripts/wing_mend.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library"]
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
@@ -91,12 +92,14 @@ func _ready() -> void:
 	_glows()
 	_points()
 	_instances()
+	Mend.model(self)     # after the copies are made: some mends swap their meshes
 	for s in data.spins:
 		if nodes.has(s.n):
 			spins.append({"n": nodes[s.n], "id": s.n, "axis": v3(s.axis).normalized(), "rate": float(s.rate)})
 	for s in data.sways:
 		if nodes.has(s.n):
 			sways[s.n] = s
+	Mend.floor_(self)
 	labels = data.labels.duplicate()
 	enabled = data.enabled.duplicate()
 	cursor.resize(data.ix.size())
@@ -125,6 +128,9 @@ func _ready() -> void:
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
 	# only the room the check starts in: a door it goes through must not start a second one
 	if Slot.has(self, "--wingtest") and not checking:
+		checking = true
+		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
 
@@ -557,7 +563,7 @@ func _instances() -> void:
 			var o: int = i * 16
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3(a[o], a[o + 1], a[o + 2]), Vector3(a[o + 4], a[o + 5], a[o + 6]),
 				Vector3(a[o + 8], a[o + 9], a[o + 10])), Vector3(a[o + 12], a[o + 13], a[o + 14])))
-			mm.set_instance_color(i, Color(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]).linear_to_srgb())
+			mm.set_instance_color(i, Color(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]))     # linear, as vertex colours are read
 		var inst := MultiMeshInstance3D.new()
 		inst.multimesh = mm
 		nodes[e.n].add_child(inst)
@@ -638,6 +644,8 @@ func _step_play(p: Dictionary, dt: float) -> bool:
 	if step.has("grid"):
 		for i in step.grid.size():
 			data.grid.levels[i].cells = step.grid[i]
+		if player.seat.is_empty() and player.ride.is_empty():
+			player._step_clear()
 	return true
 
 func _track(tr: Dictionary, t: float) -> void:
