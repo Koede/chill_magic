@@ -1,6 +1,6 @@
 extends Node3D
 ## The Lantern Bath (web/bathhouse) in Godot: model, lights, glows and the same floor and walls the web room uses.
-## Walk with W A S D, look with the mouse, Esc frees the mouse, Backspace goes back to the circle room.
+## Walk with W A S D, look with the mouse, Esc opens the settings, Backspace goes back to the circle room.
 
 const EYE := 1.62
 const BODY := 0.28
@@ -85,6 +85,7 @@ func _ready() -> void:
 	if Slot.has(self, "--pipetest"):
 		add_child(load("res://scripts/pipe_check.gd").new())
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	for flag in ["--bathfuzztest", "--bathbonestest", "--dresstest", "--triptest"]:
 		if Slot.has(self, flag):
 			add_child(load("res://scripts/extra_check.gd").new())
@@ -227,14 +228,13 @@ func _glows() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= e.relative.x * 0.0025
-		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+		var by: Vector2 = Settings.look(e.relative)
+		yaw -= by.x
+		pitch = clampf(pitch - by.y, -1.4, 1.4)
 	elif e is InputEventMouseButton and e.pressed:
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode == KEY_ESCAPE:
-			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
-		elif e.physical_keycode == KEY_BACKSPACE:
+		if e.physical_keycode == KEY_BACKSPACE:
 			Slot.change_scene(self, "res://main.tscn")
 
 func _process(dt: float) -> void:
