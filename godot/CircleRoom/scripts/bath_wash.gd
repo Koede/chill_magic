@@ -162,6 +162,7 @@ func press() -> void:
 			place("elenwe", "pouf", 4.0)
 			place("second", "pouf", 4.0)
 			if not await _wait(5.0): return
+			_fx("tea_pour")
 			say("elenwe", "tea")
 			if not await _wait(3.5): return
 			say("second", "tea")

@@ -16,6 +16,7 @@ var eye := EYE
 var use: BathUse
 var wash: BathWash
 var water: BathWater
+var sound: BathSound
 var room_node: Node3D
 
 func _ready() -> void:
@@ -34,6 +35,9 @@ func _ready() -> void:
 	water = BathWater.new()
 	add_child(water)
 	water.setup(room_node)
+	sound = BathSound.new()
+	add_child(sound)
+	sound.setup(self)
 	if folk.has("second") and second_name == "wynn":
 		water.attach_wynn(folk["second"], 1.72)
 	cam = Camera3D.new()
@@ -82,12 +86,16 @@ func _people() -> void:
 # hooks the wash scene calls
 func pour(on: bool) -> void:
 	water.pour(on)
+	sound.pour(on)
 func steam(level: float) -> void:
 	water.steam(level)
+func tea_pour() -> void:
+	sound.tea_pour()
 func foam(level: float) -> void:
 	water.foam(level)
 func splash(x: float, z: float) -> void:
 	water.splash(x, z)
+	sound.splash(Vector3(x, -0.12, z))
 
 func _environment() -> void:
 	var e := Environment.new()
