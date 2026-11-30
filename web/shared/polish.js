@@ -45,6 +45,7 @@
     'observatory':     { name: 'The Observatory',      hub: 'obs',    keys: ['observatory', 'star chart', 'telescope'], npc: ['moreau', 'thorne'], grade: 1 },
     'fountain-court':  { name: 'The Fountain Court',   hub: 'fount',  keys: ['fountain'], npc: ['wynn', 'fenwright'] },
     'tree-court':      { name: 'The Tree Court',       hub: 'tree',   keys: ['tree court', 'garden'], npc: ['vale', 'ashworth'] },
+    'garden':          { name: 'The Overgrown Garden', hub: 'tree',   keys: ['garden'], npc: ['reed', 'osei'] },
     'wine-cellar':     { name: 'The Wine Cellar',      hub: 'cellar', keys: ['cellar'], npc: ['hesketh'], grade: 1 },
     'dungeon-archive': { name: 'The Dungeon Archive',  hub: 'arch',   keys: ['archive'], npc: ['wynn'], grade: 1 },
     'catacomb':        { name: 'The Catacomb',         hub: 'cata',   keys: ['catacomb', 'archive'], npc: ['wynn'], grade: 1 },
