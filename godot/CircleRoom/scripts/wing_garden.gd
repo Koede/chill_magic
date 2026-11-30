@@ -168,7 +168,7 @@ static func _cedars(room: Node3D) -> void:
 		if trunk == null:
 			continue
 		var s: float = (trunk.global_transform * trunk.mesh.get_aabb()).size.y / 7.0
-		trunk.mesh = _round(trunk.mesh, 18)
+		trunk.mesh = _round(trunk.mesh, 28)
 		for c in parts:
 			if c == trunk:
 				continue
@@ -231,8 +231,8 @@ static func _lump(r: float, seed_: int) -> Mesh:
 	var sphere := SphereMesh.new()
 	sphere.radius = r
 	sphere.height = r * 2.0
-	sphere.radial_segments = 20
-	sphere.rings = 10
+	sphere.radial_segments = 28
+	sphere.rings = 14
 	var a := sphere.get_mesh_arrays()
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
