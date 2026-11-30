@@ -187,7 +187,8 @@ func _apply_env(e: Dictionary) -> void:
 	if e.has("bg"):
 		# the web page shows its plain sky just as the numbers are, but here the tone mapper dims it: brighten to match
 		env.background_color = Color(e.bg[0], e.bg[1], e.bg[2])
-		env.background_energy_multiplier = 1.5
+		# dim colours need lifting more than bright ones
+		env.background_energy_multiplier = lerpf(1.5, 0.85, clampf(maxf(e.bg[0], maxf(e.bg[1], e.bg[2])), 0.0, 1.0))
 	if sky_mat != null and e.has("sky"):
 		for k in e.sky:
 			var v = e.sky[k]

@@ -57,7 +57,7 @@ func marks(i: int) -> Array:
 	var all := AABB()
 	var first := true
 	for m in me.meshes[i]:
-		if not m.is_visible_in_tree():
+		if not (m.is_visible_in_tree() or m.has_meta("aim_hidden")):
 			continue
 		var box: AABB = m.global_transform * m.mesh.get_aabb()
 		all = box if first else all.merge(box)

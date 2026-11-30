@@ -42,6 +42,9 @@ PATCHES = {
     "/web/library/index.html": [
         ("  requestAnimationFrame(frame);   // first", "  if (!window.__manual) requestAnimationFrame(frame);   // first"),
         ("const dt = Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1);", "const dt = window.__manual || Math.min(clock.getDelta(), .05) * (+DEBUG.get('fast') || 1);"),
+        # a stair or a door that leaves the page is only written down
+        ("function leaveTo(url, stuck, onStuck) {\n", "function leaveTo(url, stuck, onStuck) {\n"
+         "  if (window.__manual) { window.__leave(url); $('fade').classList.remove('on'); S.busy = false; S.leaving = false; return; }\n"),
         ("window.__things = things; window.__scene = scene;", "window.__libx = { frame: () => frame(), sfx, walkable, setRain, openBook, BOOKS, ribbon, renderer, yaw: () => yaw, pitch: () => pitch }; window.__things = things; window.__scene = scene;"),
     ],
 }
