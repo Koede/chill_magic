@@ -159,8 +159,8 @@ func _bubble_mesh(r: float) -> SphereMesh:
 	var s := SphereMesh.new()
 	s.radius = r
 	s.height = r * 2.0
-	s.radial_segments = 16
-	s.rings = 6
+	s.radial_segments = 24
+	s.rings = 10
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/bubble.gdshader")
 	s.material = m
@@ -348,8 +348,8 @@ class Rafts:
 		s.radius = 1.0
 		s.height = 1.0
 		s.is_hemisphere = true
-		s.radial_segments = 16
-		s.rings = 4
+		s.radial_segments = 24
+		s.rings = 6
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/foam.gdshader")
 		s.material = m
@@ -359,8 +359,8 @@ class Rafts:
 		var s := SphereMesh.new()
 		s.radius = 1.0
 		s.height = 2.0
-		s.radial_segments = 16
-		s.rings = 8
+		s.radial_segments = 24
+		s.rings = 12
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/bubble.gdshader")
 		m.set_shader_parameter("base_alpha", 0.03)
