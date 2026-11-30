@@ -19,6 +19,7 @@ var lamps := []
 var glow_cache := {}
 var clock := 0.0
 var player: Camera3D
+var folk
 var lines: Dictionary
 var said := {}
 var speech := Label.new()
@@ -51,6 +52,9 @@ func _ready() -> void:
 	player = preload("res://scripts/walker.gd").new()
 	player.room = self
 	add_child(player)
+	folk = preload("res://scripts/folk.gd").new()
+	add_child(folk)
+	folk.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
 	if "--test" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/check.gd").new())
@@ -225,6 +229,8 @@ func say(who: String, kind: String) -> void:
 	speech.text = "%s   %s" % [NAMES[who], t.substr(0, 1).to_upper() + t.substr(1)]
 	speech.modulate.a = 1.0
 	speech_t = 6.0
+	if folk != null:
+		folk.talk(who)
 
 func _speech() -> void:
 	var layer := CanvasLayer.new()
