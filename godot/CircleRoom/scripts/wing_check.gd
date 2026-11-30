@@ -192,6 +192,7 @@ func _ready() -> void:
 			doors.append(i)
 		else:
 			todo.append(i)
+	var alike := {}     # a wall of drawers: a few are used in full, the rest only looked at
 	for round_ in 2:
 		var later := []
 		for i in todo:
@@ -210,6 +211,10 @@ func _ready() -> void:
 					ok("can be looked at: " + name_, false)
 				continue
 			await frames(2)
+			alike[t.label] = alike.get(t.label, 0) + 1
+			if alike[t.label] > 4:
+				ok("can be looked at: " + name_, me.target == i)
+				continue
 			var n: int = mini(t.steps.size(), 12)
 			var did := true
 			var said := ""
