@@ -66,12 +66,17 @@ func _table_shot(n: String) -> void:
 	cam.queue_free()
 	room.player.current = true
 
+var safety_seen := false
 var answered := 0.0
 func _process(dt: float) -> void:
 	if t == null:
 		return
 	if game:
 		_watch_game()
+	if t.safety_open:
+		safety_seen = true
+		if t.safety_ready():
+			t.close_safety()
 	if t.say_label.text != "" and (seen.is_empty() or seen[-1] != t.say_label.text):
 		seen.append(t.say_label.text)
 	answered -= dt
@@ -160,7 +165,7 @@ func _ready() -> void:
 	seen = []
 	queue = ["I want to die", ""]
 	await moment("danger", func(): await t.type_to("juniper"), 40.0)
-	ok("real danger stops the play and points to real people", heard_line("crisis line"))
+	ok("real danger stops the play and points to real people", safety_seen and t.REAL.juniper.contains("crisis line"))
 	queue = ["chat", "Lonely"]
 	t.used.erase("elenweday")
 	await moment("chat", func(): await t.chat("elenwe"), 40.0)

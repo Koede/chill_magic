@@ -154,7 +154,7 @@ func greet() -> void:
 		return
 	tidy()
 	await super.greet()
-	if not memory.flags.has("askedName") and memory.name == "" and _level("elenwe") <= 1 and _level("juniper") <= 1:
+	if not left_early and not memory.flags.has("askedName") and memory.name == "" and _level("elenwe") <= 1 and _level("juniper") <= 1:
 		await ask_name()
 
 func sleep() -> void:
@@ -243,7 +243,7 @@ func heard(who: String, raw: String) -> bool:
 	if _found(CRISIS, t) != null:
 		glow_to = 0.0
 		face(who, "blush", 0.0)
-		await line(who, REAL[who], 12.0)
+		await show_safety(REAL[who])
 		return true
 	if _found("\\b(forget (what|everything|all|that|about)|(don't|do not|stop) remember(ing)?|what do you (remember|know) about me)\\b", t) != null:
 		await memory_menu(who)
