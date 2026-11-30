@@ -9,8 +9,10 @@ const AT := Vector3(3.2, 0.5, 6.71)
 const NAMES := {"elenwe": "Elenwë", "wynn": "Wynn"}
 const WHO := {"elenwe": "elenwe", "wynn": "second"}
 # where each helper kneels while you lie back: on your left and your right
-const KNEEL := {"elenwe": Vector3(3.76, 0.06, 6.34), "wynn": Vector3(2.64, 0.06, 6.34)}
+const KNEEL := {"elenwe": Vector3(3.72, 0.06, 6.38), "wynn": Vector3(2.68, 0.06, 6.38)}
 const LIE_EYE := Vector3(3.2, 0.86, 5.67)
+const LIE_FOV := 84.0       # lying back the view opens wider, so both of them are in it
+const SIT_FOV := 68.0
 
 var b: Node3D
 var data: Dictionary
@@ -284,6 +286,7 @@ func stop() -> void:
 	flame_light.light_energy = 0.0
 	b.use.locked = false
 	b.eye = b.EYE
+	create_tween().tween_property(b.cam, "fov", SIT_FOV, 0.4)
 	b.pos = Vector2(3.2, 5.1)
 	b.pitch = 0.0
 	for who in WHO.values():
@@ -298,6 +301,8 @@ func _view(eye: Vector3, pitch: float) -> void:
 	b.yaw = PI
 	look_goal = Vector2(PI, pitch)
 	look_left = 0.8
+	var fov := LIE_FOV if eye == LIE_EYE else SIT_FOV
+	create_tween().tween_property(b.cam, "fov", fov, 0.8 / quick)
 
 func say(who: String, key: String) -> void:
 	var pool: Array = data.lines.get(who, {}).get(key, [])
@@ -627,8 +632,8 @@ func _shape(kind: String, herb: Dictionary, centre: Vector3, fwd: Vector3, scale
 	var sh := {"kind": kind, "herb": herb, "c": centre, "r": bs[1], "u": bs[2], "scale": scale_, "t": 0.0, "ttl": life, "items": [], "seed": randf() * 100.0, "acc": 0.0, "vel": fwd * 0.12}
 	for q in data.shapes[kind]:
 		if not (q.get("node", 0) or q.has("fly")):
-			var size := 0.028 if q.get("line", 0) else (0.12 if q.get("fill", 0) else 0.045)
-			var i := smoke.spawn({"p": from + Vector3(randf_range(-0.03, 0.03), randf_range(-0.03, 0.03), randf_range(-0.03, 0.03)), "target": true, "ttl": life + 3.0, "size": size, "color": c, "alpha": 0.16 if q.get("fill", 0) else 0.42})
+			var size := 0.028 if q.get("line", 0) else (0.09 if q.get("fill", 0) else 0.045)
+			var i := smoke.spawn({"p": from + Vector3(randf_range(-0.03, 0.03), randf_range(-0.03, 0.03), randf_range(-0.03, 0.03)), "target": true, "ttl": life + 3.0, "size": size, "color": c, "alpha": 0.07 if q.get("fill", 0) else 0.5})
 			sh.items.append([smoke, i, smoke.gen[i], q])
 		if q.get("b", 0):
 			var big: bool = q.get("node", 0) or q.has("fly")
@@ -863,8 +868,8 @@ func _process(dt: float) -> void:
 			var herb := herb_of(herbs[draws % herbs.size()])
 			var from := _mouth()
 			var f: Vector3 = -b.cam.global_basis.z
-			if exhale_k >= 0.3 and randf() < k * 40.0:
-				_puff(from + f * 0.2, f, herb, 1, 0.7, false, 0.55)
+			if exhale_k >= 0.3 and randf() < k * 18.0:
+				_puff(from + f * 0.25 - Vector3.UP * 0.05, (f + Vector3.DOWN * 0.18).normalized(), herb, 1, 1.15, false, 0.28)
 			if herb.get("bubbles", 0) and randf() < k * 5.0:
 				_bubble(from + f * 0.25, f * 0.35)
 			if exhale <= 0.0:
