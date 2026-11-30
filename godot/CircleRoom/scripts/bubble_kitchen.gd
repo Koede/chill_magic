@@ -4,7 +4,7 @@ extends Node3D
 ## low curved soffit over the top of a curved stair. The stove, the tavern nook, the Sea Bay, the wash stand and the rising
 ## tea table are the exported model's own nodes, moved here under holders (names and local transforms kept, so the moving
 ## parts still move). Walls, floor, stair, threshold and lights are made here; the shelves are Poly Haven models already in
-## web/assets. bubble_walker.gd and bubble_folk.gd are the walking; bubble_check.gd (--bubbletest) the pictures and walks.
+## web/assets. walker.gd and circle_walk.gd walk it (their bubble parts); bubble_check.gd (--bubbletest) the pictures and walks.
 ## Bearings are the web plan's: 0 the desk, 90 the closet, 180 the old stove, 270 the bed.
 
 ## The kitchen is part of the room (the creator locked it in, 2026-11-30); -- --nobubble gives the old room, for a
@@ -267,18 +267,64 @@ func _prompts() -> void:
 	for k in ["tea", "shut"]:
 		var p: Dictionary = room.parts[k]
 		p.pos = zones["tea" if k == "tea" else "win"].g * p.pos
-	for t in room.player.hands.list:
+	var hands = room.player.hands
+	for t in hands.list:
 		var p: Vector3 = t.pos.call()
 		var z := zone_of(p)
-		if t.id.begins_with("tea") or t.id == "bay":
-			t.label = func(): return ""
+		if t.id.begins_with("tea") or t.id == "bay":      # the cushions and the window seat: you sit where they now are
+			_follow_seat(t, zones["win" if t.id == "bay" else "tea"].g)
 		elif z != "" and not t.id.begins_with("bench") and t.id != "seat_part":
 			var to: Vector3 = zones[z].g * p
 			t.pos = func(): return to
-	for c in room.player.hands.fire.candles:
+	for c in hands.fire.candles:
 		var z := zone_of(c.pos)
 		if z != "":
 			c.pos = zones[z].g * c.pos
+	# the places other scripts keep for the moved pieces
+	var tea: Transform3D = zones.tea.g
+	hands.cozy.TEA_AT = tea * hands.cozy.TEA_AT
+	hands.fire.STOVE = zones.stove.g * hands.fire.STOVE
+	hands.fire.KETTLE = zones.stove.g * hands.fire.KETTLE
+	if room.together != null and room.together.get("TABLE") != null:
+		room.together.TABLE = tea * room.together.TABLE
+		room.together.TURN = 35.0      # the table turned with the room, from facing the old stove (180) to the new one (215)
+		if room.together.get("bottle") != null:
+			room.together.bottle.position = room.together.TABLE + Vector3(0, 0.03, 0)
+	_nook_seat()
+
+# a seat that moved: the prompt, where you sit and what you look at all follow it
+func _follow_seat(t: Dictionary, g: Transform3D) -> void:
+	var hands = room.player.hands
+	var me = room.player
+	var old_pos: Callable = t.pos
+	t.pos = func(): return g * old_pos.call()
+	var old_act: Callable = t.act
+	t.act = func():
+		old_act.call()
+		var s: Dictionary = hands.seat
+		if s.is_empty():
+			return
+		var eye: Callable = s.eye
+		var look: Callable = s.look
+		s.eye = func(): return g * eye.call()
+		s.look = func(): return g * look.call()
+		if s.has("out"):
+			var o3: Vector3 = g * Vector3(s.out.x, 0, s.out.y)
+			s.out = Vector2(o3.x, o3.z)
+		var e: Vector3 = s.eye.call()
+		me.pos = Vector2(e.x, e.z)
+
+# the tavern nook: sit on its bench at the table
+func _nook_seat() -> void:
+	var hands = room.player.hands
+	var me = room.player
+	var t := frame(ARCH.nook[0], mid() + Vector3(0, FLOOR, 0))
+	var table := t * Vector3(0.0, 0.8, R2 + 0.6)
+	var eye := t * Vector3(-0.42, 1.08, R2 + 0.6)
+	var out3 := t * Vector3(0.0, 0.0, R2 - 0.45)
+	hands.add("nook_sit", func(): return table, 1.9,
+		func(): return "sit at the nook table" if hands.seat.is_empty() and not me.up else "",
+		func(): hands.sit({"id": "nook", "eye": func(): return eye, "look": func(): return table, "ok": func(): return true, "out": Vector2(out3.x, out3.z)}))
 
 # ---------------------------------------------------------------- building
 func _materials() -> void:
@@ -389,7 +435,30 @@ func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
 	var n: Node3D = doc.generate_scene(state)
 	add_child(n)
 	n.global_transform = at * Transform3D(Basis.from_scale(size), Vector3.ZERO)
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(k, _tint(mi.mesh.surface_get_material(k)))
 	return n
+
+# the room's own surfaces are flat colours with a little roughness, not scanned detail: borrowed models are made to match
+func _tint(m: Material) -> Material:
+	var c := Color(0.55, 0.4, 0.28)
+	if m is BaseMaterial3D:
+		c = m.albedo_color
+		var tex: Texture2D = m.albedo_texture
+		if tex != null:
+			var img := tex.get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				img.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+				c *= img.get_pixel(0, 0)
+	var key := c.to_html(false)
+	if not mats.has("tint" + key):
+		var flat_m := flat(c.lightened(0.05))
+		flat_m.roughness = 0.85
+		mats["tint" + key] = flat_m
+	return mats["tint" + key]
 
 func _books(t: Transform3D, width: float, y: float, z: float, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -548,17 +617,27 @@ func _threshold() -> void:
 		var hit := _edge_bearing(s)
 		var far: float = TH + s * ARCH_HALF
 		_strip(face, C, RAD, minf(hit, far), maxf(hit, far), 0.0, 0.0, FLOOR)
-		var posts := 3
-		var last := Vector3()
-		for k in posts + 1:
-			var a := lerpf(hit, far - s * 2.0, float(k) / posts)
-			var at := C + dir(a) * (RAD + 0.06) + Vector3(0, FLOOR, 0)
-			box(Vector3(0.03, 0.5, 0.03), mats.dark, Transform3D(Basis(), at + Vector3(0, 0.25, 0)))
-			if k > 0:
-				var along := at - last
-				box(Vector3(0.035, 0.03, along.length() + 0.03), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (at + last) * 0.5 + Vector3(0, 0.5, 0)))
-			last = at
-	face.done(self, mats.oak, "LedgeFace")
+		var n := 10
+		for k in n:
+			var a0: float = lerpf(hit, far, float(k) / n)
+			var a1: float = lerpf(hit, far, float(k + 1) / n)
+			var p0 := C + dir(a0) * (RAD + 0.07)
+			var p1 := C + dir(a1) * (RAD + 0.07)
+			var along := p1 - p0
+			box(Vector3(0.14, 0.18, along.length() + 0.01), mats.stone, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (p0 + p1) * 0.5 + Vector3(0, FLOOR + 0.09, 0)))
+		# a short row of books on the lip, near the jamb, and a fern by the stair
+		var fern: Node3D = room.nodes.get("n1614")
+		if fern != null:
+			var copy: Node3D = fern.duplicate()
+			add_child(copy)
+			copy.global_transform = Transform3D(fern.global_basis * Basis.from_scale(Vector3.ONE * 0.8), C + dir(lerpf(hit, far, 0.25)) * (RAD + 0.07) + Vector3(0, FLOOR + 0.18, 0))
+		for k in 7:
+			var a := lerpf(hit, far, 0.62) + signf(far - hit) * rad_to_deg(k * 0.045 / RAD)
+			var bw := 0.035 + 0.01 * (k % 3)
+			var bh := 0.16 + 0.03 * ((k * 7) % 3)
+			book_xf.append(Transform3D(Basis.looking_at(dir(a + 90.0), Vector3.UP) * Basis.from_scale(Vector3(0.14, bh, bw)), C + dir(a) * (RAD + 0.07) + Vector3(0, FLOOR + 0.18 + bh * 0.5, 0)))
+			book_ink.append(Color(INKS[(k * 3 + int(s)) % INKS.size()]).darkened(0.25))
+	face.done(self, mats.stone, "LedgeFace")
 
 # the tower bearing where the stair's side meets the tower wall
 func _edge_bearing(s: float) -> float:
@@ -656,13 +735,6 @@ func _stair() -> void:
 			var p := func(rr: float, yy: float): return [o + dir(a) * rr + Vector3(0, yy, 0), Vector2(rr, yy)]
 			sides.quad([p.call(r, top), p.call(r1, top), p.call(r1, -0.01), p.call(r, -0.01)], across(a) * s)
 			r = r1
-		# the handrail down the stair, from the ledge's rail to the foot
-		var hit := ray_circle(o, dir(a), RAD)
-		var high: Vector3 = o + dir(a) * hit + Vector3(0, FLOOR + 0.5, 0)
-		var low: Vector3 = o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.8, 0)
-		box(Vector3(0.035, 0.8, 0.035), mats.dark, Transform3D(Basis(), o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.4, 0)))
-		var along := high - low
-		box(Vector3(0.04, 0.035, along.length()), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (high + low) * 0.5))
 	tops.done(self, mats.oak, "StairTreads")
 	sides.done(self, mats.dark, "StairRisers")
 
@@ -824,7 +896,7 @@ func _lights() -> void:
 			l.light_size = 0.4
 			l.spot_angle_attenuation = 2.2
 
-# ---------------------------------------------------------------- walking (used by bubble_walker.gd and bubble_folk.gd)
+# ---------------------------------------------------------------- walking (used by walker.gd and circle_walk.gd)
 static func flat2(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
 

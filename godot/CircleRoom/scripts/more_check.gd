@@ -60,7 +60,7 @@ func _table_shot(n: String) -> void:
 	var cam := Camera3D.new()
 	cam.fov = 65
 	add_child(cam)
-	cam.global_position = Vector3(t.TABLE.x - 0.5, 2.2, t.TABLE.z - 0.9)
+	cam.global_position = Vector3(t.TABLE.x - 0.5, t.TABLE.y + 1.78, t.TABLE.z - 0.9)
 	cam.look_at(t.TABLE)
 	cam.current = true
 	await RenderingServer.frame_post_draw
@@ -97,7 +97,7 @@ func _lap_shot() -> void:
 	cam.near = 0.03
 	add_child(cam)
 	var seat: Vector3 = t.my_seat()
-	for view in [["lap", seat, Vector3(seat.x, 0.2, seat.z).lerp(t.TABLE, 0.4)], ["you", seat + Vector3(-0.9, 0.2, 0.5), Vector3(seat.x, 0.4, seat.z)]]:
+	for view in [["lap", seat, Vector3(seat.x, t.TABLE.y - 0.22, seat.z).lerp(t.TABLE, 0.4)], ["you", seat + Vector3(-0.9, 0.2, 0.5), Vector3(seat.x, t.TABLE.y - 0.02, seat.z)]]:
 		cam.global_position = view[1]
 		cam.look_at(view[2])
 		cam.current = true
