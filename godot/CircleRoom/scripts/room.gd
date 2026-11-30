@@ -218,6 +218,8 @@ func flip(k: String) -> void:
 
 # --- talk: lines come from web/bedroom/playable.html (scripts/godot/extract_circle_lines.js)
 func person_pos(who: String) -> Vector3:
+	if folk != null and folk.figures.has(who):
+		return folk.figures[who].node.global_position   # she may have walked off her seat
 	for p in data.people:
 		if p.name == who and nodes.has(p.node):
 			return nodes[p.node].global_position
