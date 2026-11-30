@@ -6,6 +6,7 @@
     var sh = window.parent !== window && window.parent.__rainyShell;
     window.Wrenhaven = window.Wrenhaven || {};
     window.Wrenhaven.go = function (url) { return !!(sh && sh.go(url, window)); };
+    window.Wrenhaven.can = function (url) { return !!(sh && sh.can && sh.can(url, window)); };   // is this door part of the game yet?
     window.Wrenhaven.embedded = !!sh;
   } catch (e) { window.Wrenhaven = window.Wrenhaven || { go: function () { return false; } }; }
 })();
