@@ -1203,12 +1203,13 @@ for (const s of ST) {
 const DOORS = [
   [0, 1.4, S0 + .4, 0, 'try the great doors', 'The great doors to the Entrance Hall are barred for the night. Beyond them, the sea is loud.'],
   [-W + .4, 1.2, 0, 0, 'open the west door', 'The west wing corridor is dark, and smells of earth from the herbology room. Not tonight.'],
-  [-2.2, F1 + 1.2, S0 + .4, 1, 'try the Study door', 'Your study is through here, cold and dark at this hour. Better to stay by the fire.'],
-  [-7.3, F1 + 1.2, N - .4, 1, 'listen at Elenwë\'s door', 'Not a sound. It is very late, and you let her sleep.'],
+  [-2.2, F1 + 1.2, S0 + .4, 1, 'open the Study door', 'The Study door sticks.', '../study/index.html?from=library'],
+  [-7.3, F1 + 1.2, N - .4, 1, 'knock at Elenwë\'s door', 'Elenwë\'s door sticks.', '../elenwes-room/index.html?from=library'],
   [-W + .4, F1 + 1.2, 6.2, 1, 'try the Charms door', 'Charms and Divination. Locked, with a faint smell of tea leaves.'],
   [W - .4, 1.4, 5.5, 0, 'look out at the Fountain Court', 'Through the wet glass: the fountain court, the heron fountain running over in the rain, the cloister lamps out.'],
 ];
-for (const [x, y, z, lv, label, line] of DOORS) thing({ pos: new T.Vector3(x, y, z), range: 1.9, wide: true, lv, label: () => label, act: () => { sfx.door(); showNote(line); } });
+for (const [x, y, z, lv, label, line, url] of DOORS) thing({ pos: new T.Vector3(x, y, z), range: 1.9, wide: true, lv, label: () => label, act: () => { sfx.door(); if (!url) { showNote(line); return; }
+  if (S.leaving) return; S.leaving = true; S.busy = true; $('fade').classList.add('on'); setTimeout(() => leaveTo(url, line), 900); } });
 // the fire, the fox fire dogs, the mantel carving
 thing({ pos: new T.Vector3(-W + 1.1, .5, 5), range: 2.0, lv: 0, label: () => 'stoke the fire', act: () => { S.flare = Math.max(S.flare, .55); sfx.logs(); burst(12); } });
 thing({ pos: new T.Vector3(-W + 1.0, .3, 4.35), range: 1.4, lv: 0, label: () => S.found.includes('foxes') ? 'pat Ember on the head' : 'whisper a wish into the brass fox\'s ear', act: () => {
@@ -1398,6 +1399,7 @@ function begin() { if (S.started) return; S.started = true; $('veil').classList.
 $('enter').addEventListener('click', begin);
 if (FROM === 'balcony') { $('veilText').textContent = 'From the top balcony, the iron stair winds down and down into the warm. The great fire is still going, and rain runs down the tall north windows.'; $('enter').textContent = 'Go down';
   S.level = 1; helixAt(ST[0], A_TOP, pos); yaw = -Math.PI / 2; pitch = -.4; }
+else if (FROM === 'study' || FROM === 'elenwe') { S.level = 1; pos.set(FROM === 'study' ? -2.2 : -7.3, F1, FROM === 'study' ? S0 + .8 : N - .8); yaw = FROM === 'study' ? Math.PI : 0; pitch = -.04; }   // back out of the Study / Elenwë's door onto the second gallery
 else { pos.set(0, 0, .8); yaw = Math.PI; pitch = -.04; }   // just inside the great doors, facing into the room
 
 // ---------- movement ----------
