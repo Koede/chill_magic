@@ -3,6 +3,7 @@ extends Camera3D
 
 const BODY := 0.26
 const EYE := 1.62
+const THEM := 0.4          # how near you can walk to one of them
 const GALLERY := 2.34
 const KEYS := {KEY_1: "desk", KEY_2: "tea", KEY_3: "lamps", KEY_4: "sky", KEY_5: "shut", KEY_6: "ladder"}
 
@@ -90,6 +91,8 @@ func _process(dt: float) -> void:
 	var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
 	var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
 	pos = collide(pos + wish * step)
+	if wish != Vector2.ZERO:
+		pos = _round_them(pos)
 	bob += wish.length() * step * 3.4
 	floor_y = lerpf(floor_y, GALLERY if up else floor_at(pos), minf(1.0, dt * (5.0 if up or floor_y > 0.05 else 10.0)))
 	position = Vector3(pos.x, EYE + floor_y + sin(bob * 2.0) * 0.012, pos.y)
@@ -276,6 +279,19 @@ func collide(p: Vector2) -> Vector2:
 				p.y = b.z0 - BODY
 			else:
 				p.y = b.z1 + BODY
+	return p
+
+# you go round them, never through: at home their seats are solid, up and about they are too
+func _round_them(p: Vector2) -> Vector2:
+	if up or room.folk == null or not room.folk.get("figures") is Dictionary:
+		return p
+	for who in room.folk.figures:
+		var f: Dictionary = room.folk.figures[who]
+		if f.get("mode", "home") in ["home", "scene_lie"]:
+			continue
+		var v: Vector2 = p - f.at
+		if v.length() < THEM:
+			p = collide(f.at + (v.normalized() if v.length() > 0.01 else Vector2.RIGHT) * THEM)
 	return p
 
 # is this spot on the floor (not in a wall or a piece of furniture)? Used to send Elenwë and Juniper walking.
