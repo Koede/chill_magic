@@ -4,11 +4,12 @@ The secret loft above your bedroom (design bible 5.18), reached by the ladder at
 
 - Walk with W A S D, look by dragging (or click to hold the mouse), **E** to use things, **J** for the journal.
 - 1 / 2 / 3 switch drizzle, rain and storm. M toggles sound. All sound is made in the browser.
+- **Seats:** E sits you on the reading stool, the floor cushion by the north window, the rocking horse (it rocks you), or in the quilt nest (sit up, or lie back and listen). W or S gets you up.
 - The hatch at the north end climbs back down to `../bedroom/index.html` (that page lives in the bedroom PR).
 
 ## What's here
 
-A 9 × 3 m space under the roof ridge with round windows at each gable (sea to the south, forest to the north): a quilt nest under the sea window, a hammock of sail rope, a rocking horse, a dress form in a half-made gown, a costume trunk, a small locked trunk, stacks of books and tin soldiers, and candles in jars you can light with matches. Rain on the slates is louder here than anywhere, and louder still when you lie down.
+A 9 × 3 m space under the roof ridge with round windows at each gable (sea to the south, forest to the north). The windows are live: after you climb up, the same 3D headland that sits behind the circle room's Sea Bay (`../tower/exterior.html`) is drawn through the glass and bent by the raindrops on it. The south window shows the sea and lighthouse, the north window the redwoods and the cottage on its point. It loads after you climb up, and `?noext` (or opening the file from disk) keeps the painted sky. A hanging lantern keeps the loft readable, and: a quilt nest under the sea window, a hammock of sail rope, a rocking horse, a dress form in a half-made gown, a costume trunk, a small locked trunk, stacks of books and tin soldiers, and candles in jars you can light with matches. Rain on the slates is louder here than anywhere, and louder still when you lie down.
 
 ## Secrets (spoilers)
 
