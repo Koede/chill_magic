@@ -63,7 +63,7 @@ func setup(r) -> void:
 	_zone("win", frame(135, C), frame(135, mid() + dir(135) * (R2 - RAD) + up), AABB(Vector3(-1.08, -0.1, 1.9), Vector3(2.16, 2.2, 1.4)))
 	# the wash stand stands sideways in the closet, its back to the right-hand wall
 	var old := Transform3D(Basis(-dir(90), Vector3.UP, across(90)), C + dir(90) * 3.625)
-	_zone("wash", old, frame(179.5, mid() + dir(179.5) * (R2 - 0.5) + up), AABB(Vector3(-0.33, -0.05, 0.41), Vector3(0.6, 1.13, 0.5)))
+	_zone("wash", old, frame(179.5, mid() + dir(179.5) * (R2 - 0.5) + up), AABB(Vector3(-0.33, -0.05, 0.425), Vector3(0.6, 1.13, 0.49)))
 	_zone("tea", frame(180, C + dir(180) * 0.9), frame(219, mid() + up), AABB(Vector3(-1.1, -0.1, -1.1), Vector3(2.2, 0.8, 2.2)))
 	_zone("bench", frame(320, C), frame(149, C - dir(149) * 0.05), AABB(Vector3(-0.6, -0.1, 1.6), Vector3(1.2, 1.2, 0.64)))
 	_materials()
@@ -140,6 +140,9 @@ func _split(mi: MeshInstance3D) -> void:
 	for z in ["stove", "nook", "win", "wash", "bench"]:
 		var inv: Transform3D = zones[z].inv * mi.global_transform
 		var inside: AABB = zones[z].box
+		if z in ["stove", "win"]:      # the wall frame between the two stays on its wall
+			var m := 0.09 if z == "stove" else 0.2
+			inside = AABB(inside.position + Vector3(m, 0, 0), inside.size - Vector3(2.0 * m, 0, 0))
 		var take := func(a: Vector3, b: Vector3, c: Vector3) -> bool: return inside.has_point(inv * ((a + b + c) / 3.0))
 		var both := divide(mi.mesh, take)
 		if both[1].get_surface_count() == 0:
@@ -520,6 +523,8 @@ func _downstairs() -> void:
 	# stand-in: the bookshelf against the wall that closes the Sea Bay (Poly Haven wooden_bookshelf_worn, Ulan Cabanilla, CC0)
 	var b := frame(125, C)
 	_model("../../web/assets/furniture/bookcase/wooden_bookshelf_worn.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, 2.0)), Vector3(0.62, 0.9, 0.62))
+	for y in [0.105, 0.385, 0.665, 0.945, 1.26, 1.645]:      # the model's own shelf tops
+		_books(b, 0.74, y * 0.9 + 0.01, 2.02, int(y * 100))
 
 # ---------------------------------------------------------------- light to judge it by
 func _lamp(at: Vector3, c: Color, energy: float, reach: float) -> OmniLight3D:
@@ -537,6 +542,8 @@ func _lights() -> void:
 	var o := mid()
 	for p in [[o + Vector3(0, 2.55, 0), 0.95], [o + dir(283) * 2.2 + Vector3(0, 1.95, 0), 0.45], [o + dir(60) * 1.35 + Vector3(0, 2.2, 0), 0.4], [o + dir(179.5) * 1.5 + Vector3(0, 2.1, 0), 0.35]]:
 		var l := _lamp(p[0], Color(1.0, 0.75, 0.48), p[1], 4.5)
+		if p[1] < 0.9:
+			continue
 		var bulb := SphereMesh.new()
 		bulb.radius = 0.05
 		bulb.height = 0.1

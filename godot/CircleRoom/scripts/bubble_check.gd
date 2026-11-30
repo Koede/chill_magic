@@ -195,7 +195,7 @@ func _walks() -> void:
 	await _walk("you walk up the stair", [old2(TH_(), 1.2), new2(39, 1.4), new2(60, 1.05)])
 	ok("you are on the new floor", absf(me.floor_y - B.FLOOR) < 0.03, me.floor_y)
 	await _walk("you walk all round the tea table", [new2(120, 1.15), new2(170, 1.15), new2(215, 1.35), new2(270, 1.15), new2(330, 1.15), new2(39, 1.2)])
-	await _walk("you walk down again", [new2(39, 1.4), old2(TH_(), 1.2), old2(39, 0.6)])
+	await _walk("you walk down again", [new2(39, 1.4), old2(TH_(), 1.2), old2(90, 0.6)])
 	ok("you are back on the main floor", absf(me.floor_y) < 0.03, me.floor_y)
 	for th in range(0, 360, 5):      # push outward from everywhere: never out through a wall, never off the floor
 		for from in [new2(th, 0.9), old2(th, 1.2)]:
@@ -247,7 +247,7 @@ func _girl(who: String) -> void:
 				if not shown and al > 1.85 and al < 2.05:
 					shown = true
 					await fly("walk_%s_%s" % [who, "up" if g == new2(120, 1.15) else "down"], old3(80, 1.3, 1.6), old3(TH_(), 2.0, 1.1))
-		ok("%s arrives" % who, left > 0 and f.at.distance_to(g) < 0.25, "ground %.2f, crown under the opening %.2f (opening %.2f), longest pause %d frames" % [f.ground, top, B.HEAD, longest])
+		ok("%s arrives" % who, left > 0 and f.at.distance_to(g) < 0.25, "%.2f m from the goal, ground %.2f, crown under the opening %.2f (opening %.2f), longest pause %d frames" % [f.at.distance_to(g), f.ground, top, B.HEAD, longest])
 		f.mode = "looking"
 		f.stay = 99.0
 	folk.go_home(who)
