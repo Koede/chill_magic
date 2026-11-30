@@ -8,6 +8,7 @@
   var AREAS = {
     'bedroom': { home: true, page: '../bedroom/playable.html' },
     'attic': {}, 'library-balcony': {}, 'library': {}, 'library-restricted': {},
+    'kitchen': {}, 'study': {}, 'elenwes-room': {},   // cozy core: wired through A.go in shared/cozy-core.js (see game/WIRING.md)
     'bathhouse': {}   // the Lantern Bath: self-contained, unloaded with its frame (LB.dispose on pagehide)
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -20,7 +21,7 @@
   /* Loading screen. A frame cannot tell us how many bytes are left, so progress is honest stages (document found,
    * parsed, loaded, room settled) with a slow creep between them, and it never goes backwards. */
   var TIPS = ['Rain on the roof first, then everything else.', 'The kettle is always nearly ready.', 'Nothing here is a quest. Wander.', 'Press P any time to pause.', 'Doors remember who opened them.', 'Elenwë says mind the third stair.'];
-  var NAMES = { bedroom: 'Your room', attic: 'The attic', library: 'The library', 'library-balcony': 'The top balcony', 'library-restricted': 'The restricted section', bathhouse: 'The Lantern Bath' };
+  var NAMES = { bedroom: 'Your room', attic: 'The attic', library: 'The library', 'library-balcony': 'The top balcony', 'library-restricted': 'The restricted section', bathhouse: 'The Lantern Bath', kitchen: 'The kitchen', study: 'The study', 'elenwes-room': 'Elenwë’s room' };
   var ld = $('loading'), ldBar = ld.querySelector('i'), tipN = 0, ldT = 0, ldP = 0;
   function ldSet(p) { ldP = Math.max(ldP, Math.min(1, p)); ldBar.style.width = (ldP * 100).toFixed(0) + '%'; ld.setAttribute('aria-valuenow', (ldP * 100).toFixed(0)); }
   function ldStart(frame, area) {
@@ -52,6 +53,7 @@
     try { home.contentWindow.dispatchEvent(new Event('wrenhaven:resume')); home.contentWindow.focus(); } catch (e) {}
   }
 
+  function can(url, from) { try { var a = areaOf(new URL(url, (from || window).location.href).href); return !!(a && AREAS[a]); } catch (e) { return false; } }
   /* go(url, fromWindow): true if the shell took the door, false if that place is not part of the game (yet). */
   function go(url, from) {
     var abs; try { abs = new URL(url, (from || window).location.href).href; } catch (e) { return false; }
@@ -65,7 +67,7 @@
     return true;
   }
 
-  window.__rainyShell = { go: go, state: state, areas: AREAS };
+  window.__rainyShell = { go: go, can: can, state: state, areas: AREAS };
   window.Wrenhaven = window.Wrenhaven || {};
   window.Wrenhaven.shell = window.__rainyShell;
 

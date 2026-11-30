@@ -27,20 +27,21 @@ K.start({
   nav: [{ href: '../towers/', label: 'Towers' }],
   moods: [
     { id: 'day', label: 'Day lesson', audio(a) { a.setWeather('off'); a.setTime('day'); a.setFire(.4); } },
-    { id: 'night', label: 'Clear night', audio(a) { a.setWeather('off'); a.setTime('night'); a.setFire(.6); } }
+    { id: 'night', label: 'Clear night', audio(a) { a.setWeather('off'); a.setTime('night'); a.setFire(.6); } },
+    { id: 'drizzle', label: 'Drizzly night', audio(a) { a.setWeather('drizzle'); a.setTime('night'); a.setFire(.6); } }
   ],
   soundRoom: 'observatory',
   env: ['#506080', '#a08060', '#2a2018'],
 
   build(ctx) {
     const { scene, mat, flat, polar, lerp, rng } = ctx;
-    const S = ctx.state = { domeAz: 0, domeTarget: 0, slot: 0, slotOpen: false, off: { az: 0, alt: 0 }, dial: 3, solved: false, nest: 0, lying: false, eyepiece: false, sky: 0, night: false, tea: 0 };
+    const S = ctx.state = { domeAz: 0, domeTarget: 0, slot: 0, slotOpen: false, off: { az: 0, alt: 0 }, dial: 3, solved: false, nest: 0, lying: false, seated: -1, dz: 0, drizzle: false, eyepiece: false, sky: 0, night: false, tea: 0 };
     const brassM = mat('brass_aged', { repeat: [1, 1], metal: .9, rough: .42 }), darkM = mat('dark_wood', { repeat: [1, 1], rough: .7 }), oakM = mat('oak', { repeat: [1, 1], rough: .7, color: '#d9c0a0' });
     const copperM = mat('copper_hammered', { repeat: [3, 3], metal: .9, rough: .38, color: '#d9b69c', side: T.DoubleSide, normal: .35 });
     const ironM = flat('#3a3e42', { metal: .35, rough: .55 });
 
     // ---------- shell: stone wall, wooden floor with a brass meridian, doorway and two round portholes ----------
-    const ops = [{ a: 270, w: 1.0, sill: 0, head: 2.2 }, { a: 160, w: .5, sill: 1.4, head: 1.9 }, { a: 200, w: .5, sill: 1.4, head: 1.9 }];
+    const ops = [{ a: 270, w: 1.0, sill: 0, head: 2.2 }, { a: 160, w: .5, sill: 1.4, head: 1.9 }, { a: 200, w: .5, sill: 1.4, head: 1.9 }, { a: 180, w: .9, sill: .95, head: 2.6 }];
     scene.add(K.roundWall(R, WALL_H, THICK, ops, mat('basalt_wall', { repeat: [1, 1], rough: .95, color: '#b0a590', normal: 1 }), mat('castle_wall_slates', { rough: .95 }), .5));
     scene.add(K.disc(R + THICK, 0, mat('fir_floor', { repeat: [(R + THICK), (R + THICK)], rough: .6, color: '#b89a74' })));
     { const ring = new T.Mesh(new T.RingGeometry(2.3, 2.36, 72), brassM); ring.rotation.x = -Math.PI / 2; ring.position.y = .004; scene.add(ring);
@@ -230,7 +231,7 @@ K.start({
       if (S.nest < .5) { c.anim(1.4, k => { S.nestK = k; setNest(k); }, () => { S.nest = 1; }); S.nest = .6; c.sfx('foley/cloth_pillow_', { variants: 2, volume: .8 }); c.toast('You plump and spread the cushions. The pile blooms into a nest big enough for two.'); return; }
       if (!S.lying) { S.lying = true; c.player.lock = { eye: .5, look: true }; const to = { x: nest.position.x + .1, z: nest.position.z }; const f = { x: c.player.x, z: c.player.z }; c.anim(1.0, k => { c.player.x = c.lerp(f.x, to.x, k); c.player.z = c.lerp(f.z, to.z, k); c.player.pitch += (1.05 - c.player.pitch) * .1; }); c.sfx('foley/cloth_blanket_', { variants: 2, volume: .7 }); c.toast('You sink into the cushions. The dome is right there, and so is the sky. Move to stand again.'); }
       else standUp(); } });
-    function standUp() { S.lying = false; ctx.player.lock = S.eyepiece ? ctx.player.lock : null; }
+    function standUp() { S.lying = false; S.seated = -1; ctx.player.lock = S.eyepiece ? ctx.player.lock : null; }
     ctx.standUp = standUp;
 
     // ---------- chart table (NW), with the log ----------
@@ -262,6 +263,57 @@ K.start({
       const a = 130, [x, z] = polar(a, 3.6); board.position.set(x, 0, z); board.rotation.y = -a * D2R; scene.add(board); ctx.collide(x, z, .6);
       ctx.interact(board, { label: 'Read the chalkboard', fn: c => c.read('Lesson Three', '<p><i>Why the moon follows you home.</i></p><p>Because it is very far away, and you are very small, and the sky is generous about such things. Also because it’s shy and likes the company. (Tides are an unrelated matter and involve teacups.)</p><p><small>— chalked by Juniper Wren</small></p>') }); }
 
+
+    // ---------- tall south window, a stone window seat for two beneath it ----------
+    { const [x, z] = polar(180, R + .02), g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = -180 * D2R;
+      const gl = new T.Mesh(new T.PlaneGeometry(.9, 1.65), K.glassMat('#cfe0f0', .14)); gl.position.set(0, 1.775, -.05); g.add(gl);
+      [[0, .95, 1.0, .07], [0, 2.6, 1.0, .07], [-.46, 1.775, .07, 1.7], [.46, 1.775, .07, 1.7], [0, 1.775, .03, 1.65], [0, 1.78, .9, .03]].forEach(([bx, by, bw, bh]) => { const b = new T.Mesh(new T.BoxGeometry(bw, bh, .08), brassM); b.position.set(bx, by, -.04); g.add(b); });
+      scene.add(g); }
+    const ws = { n: 11, a0: 156, a1: 204, r: R - .33 }; const stoneM = flat('#8d8671', { rough: .92 }), padM = flat('#5a2f3a', { rough: .95 }), quiltM = flat('#2f4a5c', { rough: 1 });
+    const seatBase = new T.Group(); scene.add(seatBase);
+    for (let i = 0; i < ws.n; i++) { const a = lerp(ws.a0, ws.a1, i / (ws.n - 1)), [x, z] = polar(a, ws.r); const b = new T.Mesh(new T.BoxGeometry(.5, .44, .56), stoneM); b.position.set(x, .22, z); b.rotation.y = -a * D2R; b.castShadow = b.receiveShadow = true; seatBase.add(b); if (i % 2 === 0) ctx.collide(x, z, .32); }
+    const sitters = [];
+    function sit(i, x, z, yawDeg, pitchDeg, msg) { const P = ctx.player; if (S.seated === i) { standUp(); return; }
+      if (S.eyepiece) ctx.exitEye(); S.lying = false; S.seated = i; P.lock = { eye: .98, look: true };
+      const f = { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, ty = yawDeg * D2R, dy = ((ty - f.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      ctx.anim(.9, k => { const e = ctx.ease(k); P.x = lerp(f.x, x, e); P.z = lerp(f.z, z, e); P.yaw = f.yaw + dy * e; P.pitch = lerp(f.pitch, pitchDeg * D2R, e); });
+      ctx.sfx('foley/cloth_blanket_', { variants: 2, volume: .6 }); ctx.toast(msg); }
+    [0, 1].forEach(i => { const a = i ? 186 : 174, [x, z] = polar(a, ws.r), [sx, sz] = polar(a, ws.r - .62), g = new T.Group();
+      const pad = new T.Mesh(new T.BoxGeometry(.62, .09, .5), padM); pad.position.set(0, .485, 0); pad.castShadow = true; g.add(pad);
+      const pil = new T.Mesh(new T.SphereGeometry(.2, 12, 8), flat(i ? '#c89a3c' : '#7c9a8a', { rough: 1 })); pil.scale.set(1, .5, .8); pil.position.set(i ? .12 : -.12, .62, .12); g.add(pil);
+      if (i) { const q = new T.Mesh(new T.BoxGeometry(.7, .06, .45), quiltM); q.position.set(-.5, .53, -.02); q.rotation.y = .12; g.add(q); }
+      g.position.set(x, 0, z); g.rotation.y = -a * D2R; scene.add(g);
+      ctx.interact(g, { label: () => S.seated === i ? 'Stand up from the window seat' : (i ? 'Sit on the window seat, under the quilt' : 'Sit on the window seat and stargaze'), range: 3.4,
+        fn: () => sit(i, sx, sz, -a, 22, i ? 'Shoulder to shoulder on the cool stone, the quilt over your knees. The sky fills the tall window. Move to stand.' : 'The stone is cool, the cushion deep. Room beside you for someone. Move to stand.') }); });
+    // a stool at the chart table and a velvet chair near the stove, both sittable
+    { const [x, z] = polar(314, 2.2), g = new T.Group(); const top = new T.Mesh(new T.CylinderGeometry(.22, .22, .06, 16), darkM); top.position.y = .5; g.add(top);
+      [0, 1, 2].forEach(k => { const l = new T.Mesh(new T.CylinderGeometry(.025, .03, .5, 6), darkM); l.position.set(Math.cos(k * 2.1) * .14, .25, Math.sin(k * 2.1) * .14); l.rotation.z = Math.cos(k * 2.1) * .12; l.rotation.x = -Math.sin(k * 2.1) * .12; g.add(l); });
+      g.position.set(x, 0, z); scene.add(g); ctx.collide(x, z, .24);
+      ctx.interact(g, { label: () => S.seated === 2 ? 'Get off the stool' : 'Sit at the chart table', range: 3.2, fn: () => { const [tx, tz] = polar(314, 3.1); sit(2, x, z, Math.atan2(-(tx - x), -(tz - z)) / D2R, -18, 'You perch at the chart table, pencil within reach.'); } }); }
+    { const [x, z] = polar(62, 3.25), g = new T.Group(), velM = flat('#7a2a30', { rough: .95 });
+      const seat = new T.Mesh(new T.BoxGeometry(.78, .2, .72), velM); seat.position.y = .38; g.add(seat);
+      const back = new T.Mesh(new T.BoxGeometry(.78, .62, .16), velM); back.position.set(0, .72, .28); g.add(back);
+      [-.4, .4].forEach(sx => { const arm = new T.Mesh(new T.BoxGeometry(.14, .3, .66), velM); arm.position.set(sx, .55, 0); g.add(arm); });
+      [[-.32, -.3], [.32, -.3], [-.32, .3], [.32, .3]].forEach(([lx, lz]) => { const l = new T.Mesh(new T.CylinderGeometry(.03, .03, .28, 6), darkM); l.position.set(lx, .14, lz); g.add(l); });
+      g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+      const [fx, fz] = polar(36, 3.5); g.position.set(x, 0, z); g.rotation.y = Math.atan2(fx - x, fz - z) + Math.PI; scene.add(g); ctx.collide(x, z, .45);
+      ctx.interact(g, { label: () => S.seated === 3 ? 'Get out of the armchair' : 'Sit in the velvet armchair by the stove', range: 3.2, fn: () => sit(3, x + (fx - x) * .08, z + (fz - z) * .08, Math.atan2(-(fx - x), -(fz - z)) / D2R, -8, 'The velvet is worn soft. The stove ticks and the copper hums overhead.') }); }
+    // ---------- gold-leaf star charts painted on the wall ----------
+    [[236, [0, 1]], [352, [2, 3]], [24, [4, 5]]].forEach(([a, ids]) => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d');
+      g.fillStyle = 'rgba(14,18,34,.88)'; g.fillRect(0, 0, 512, 512); g.strokeStyle = '#d8b25a'; g.fillStyle = '#e8c874'; g.lineWidth = 3; g.strokeRect(10, 10, 492, 492); g.lineWidth = 1.2; g.beginPath(); g.arc(256, 256, 214, 0, 7); g.stroke(); g.beginPath(); g.arc(256, 256, 150, 0, 7); g.stroke();
+      for (let i = 0; i < 12; i++) { const th = i / 12 * 6.283; g.beginPath(); g.moveTo(256 + Math.cos(th) * 150, 256 + Math.sin(th) * 150); g.lineTo(256 + Math.cos(th) * 214, 256 + Math.sin(th) * 214); g.stroke(); }
+      ids.forEach((id, k) => { const c = CONS[id], ox = 256 + (k ? 80 : -80), oy = 256 + (k ? 60 : -60), sc = 14; const P = c.pts.map(p => [ox + p[0] * sc, oy - p[1] * sc]); g.lineWidth = 1.6; c.lines.forEach(l => { g.beginPath(); g.moveTo(P[l[0]][0], P[l[0]][1]); g.lineTo(P[l[1]][0], P[l[1]][1]); g.stroke(); }); P.forEach(q => { g.beginPath(); g.arc(q[0], q[1], 4.5, 0, 7); g.fill(); }); g.font = 'italic 26px Georgia'; g.textAlign = 'center'; g.fillText(c.n, ox, oy + (k ? 120 : -100)); });
+      for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(30 + ((i * 97) % 450), 30 + ((i * 61) % 450), 1.2, 0, 7); g.fill(); }
+      const tx = new T.CanvasTexture(cv); const m = new T.Mesh(new T.PlaneGeometry(1.25, 1.25), new T.MeshStandardMaterial({ map: tx, roughness: .5, metalness: .35, emissive: '#2a1e08', emissiveMap: tx, emissiveIntensity: .45 }));
+      const [x, z] = polar(a, R - .03); m.position.set(x, 1.9, z); m.rotation.y = -a * D2R; scene.add(m);
+      const fr = new T.Mesh(new T.BoxGeometry(1.34, 1.34, .04), brassM); fr.position.set(x, 1.9, z); fr.rotation.y = -a * D2R; fr.translateZ(-.025); scene.add(fr);
+      ctx.interact(m, { label: 'Study the gold-leaf chart', range: 3.8, fn: c => c.read('A gold-leaf chart', '<p>Painted in gold leaf directly on the stone: ' + ids.map(i => CONS[i].n).join(' and ') + '. Someone has added a tiny extra star beside the second one, in pencil, and signed it with a heart.</p>') }); });
+    // ---------- drizzle: fine streaks in the slot's wedge, turning with the dome (only seen when the slot is open) ----------
+    { const N = 220, pos = new Float32Array(N * 6), seed = []; ctx.drizSeed = seed;
+      for (let i = 0; i < N; i++) seed.push({ az: (rnd() * 2 - 1) * SLOT * .9, el: 8 + rnd() * 70, ph: rnd(), sp: .7 + rnd() * .5 });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); ctx.drizMat = new T.LineBasicMaterial({ color: '#b8c8e0', transparent: true, opacity: 0, depthWrite: false });
+      const ls = new T.LineSegments(g, ctx.drizMat); ls.frustumCulled = false; dome.add(ls); ctx.drizzle = ls; }
+
     // ---------- lights ----------
     ctx.keyLight.intensity = 0; ctx.hemi.intensity = .3;
     const sunL = new T.DirectionalLight('#fff0d0', 1.6); sunL.castShadow = true; sunL.shadow.mapSize.set(2048, 2048); const sc = sunL.shadow.camera; sc.left = sc.bottom = -6; sc.right = sc.top = 6; sc.near = 5; sc.far = 90; sunL.shadow.bias = -.0008; scene.add(sunL, sunL.target); ctx.sunL = sunL;
@@ -277,20 +329,20 @@ K.start({
   onLook(dx, dy, ctx) { const S = ctx.state; if (!S || !S.eyepiece) return; S.off.az = ctx.clamp(S.off.az - dx * .02, -9, 9) ; S.off.alt = ctx.clamp(S.off.alt - dy * .02, -7, 7); },
 
   onMood(id, ctx, quiet) {
-    const S = ctx.state; S.night = id === 'night';
+    const S = ctx.state; S.night = id === 'night' || id === 'drizzle'; S.drizzle = id === 'drizzle';
     if (quiet) { S.sky = S.night ? 1 : 0; }
-    ctx.toast(S.night ? 'Night. The lamps come up, and the sea goes quiet.' : 'A bright morning lesson: the portholes blaze and chalk dust floats in the light.');
+    ctx.toast(S.drizzle ? 'A light drizzle at night. The stars blur softly behind it, and the copper ticks.' : S.night ? 'Night. The lamps come up, and the sea goes quiet.' : 'A bright morning lesson: the portholes blaze and chalk dust floats in the light.');
   },
 
   update(dt, t, ctx) {
     const S = ctx.state; if (!S) return;
-    S.sky += ((S.night ? 1 : 0) - S.sky) * Math.min(1, dt * 1.2); const n = S.sky;
+    S.sky += ((S.night ? 1 : 0) - S.sky) * Math.min(1, dt * 1.2); const n = S.sky; S.dz += ((S.drizzle ? 1 : 0) - S.dz) * Math.min(1, dt * 1.5); const dz = S.dz;
     // the sky turns slowly about the pole
     ctx.skyG.setRotationFromAxisAngle(ctx.pole, t * .0055);
     ctx.skyG.updateMatrixWorld(true);
     // background and light
-    const bg = ctx.scene.background || (ctx.scene.background = new THREE.Color()); bg.setRGB(lerp(.6, .012, n), lerp(.78, .02, n), lerp(.95, .05, n));
-    ctx.starMat.opacity = n; ctx.starMat2.opacity = n; ctx.conLineMat.opacity = S.solved && n > .5 ? .35 : 0;
+    const bg = ctx.scene.background || (ctx.scene.background = new THREE.Color()); bg.setRGB(lerp(.6, .012, n) + .012 * dz, lerp(.78, .02, n) + .02 * dz, lerp(.95, .05, n) + .035 * dz);
+    ctx.starMat.opacity = n * (1 - .4 * dz); ctx.starMat2.opacity = n * (1 - .25 * dz); ctx.conLineMat.opacity = S.solved && n > .5 ? .35 : 0;
     ctx.moon.material.opacity = lerp(.25, 1, n); ctx.wander.material.opacity = n; ctx.sunSpr.material.opacity = 1 - n;
     ctx.sea.material.color.setRGB(lerp(.22, .02, n), lerp(.45, .06, n), lerp(.62, .12, n));
     ctx.hemi.intensity = lerp(.62, .12, n); ctx.hemi.color.setRGB(lerp(.8, .3, n), lerp(.88, .38, n), lerp(1, .62, n)); ctx.hemi.groundColor.set('#6a5238');
@@ -299,6 +351,11 @@ K.start({
     ctx.renderer.toneMappingExposure = lerp(.95, 1.3, n);
     ctx.lamps.forEach(l => { l.li.intensity = (.25 + n * 1.0) * (1 + Math.sin(t * 7 + l.ph) * .04); });
     ctx.tableGlow.material.color.setScalar(.5 + n * .5);
+    // drizzle streaks fall through the open slot
+    { const sd = ctx.drizSeed, pa = ctx.drizzle.geometry.attributes.position.array, rad = R + .1; ctx.drizMat.opacity = .5 * dz * Math.min(1, S.slot * 1.4); ctx.drizzle.visible = ctx.drizMat.opacity > .01;
+      if (ctx.drizzle.visible) for (let i = 0; i < sd.length; i++) { const q = sd[i], ph = (t * q.sp * .5 + q.ph) % 1, e = q.el * D2R, hr = (rad * Math.cos(e)) * .96, top = WALL_H + Math.sin(e) * (H - WALL_H) * 1.1 + .0;
+        const y = lerp(top, 0.4, ph), sc = y < WALL_H ? (ph > .35 ? 0 : 1) : 1; const az = q.az * D2R, x = Math.sin(az) * hr * Math.max(.15, (top - y) < 0 ? 1 : 1), zz = -Math.cos(az) * hr;
+        pa.set([x, y, zz, x * 1.0, y - .35 * sc, zz], i * 6); } ctx.drizzle.geometry.attributes.position.needsUpdate = true; }
     // dome and telescope
     ctx.aim();
     // orrery
@@ -308,7 +365,7 @@ K.start({
     S.tea = Math.max(0, S.tea - dt); ctx.stove.userData.steam.update(t, S.tea > 0 ? 1.6 : .3); ctx.stove.userData.li.intensity = .7 + Math.sin(t * 11) * .08 + n * .3;
     // the crank wheel keeps its last angle; nothing else to do
     // lying in the nest: stand up if you try to walk
-    if (S.lying && (ctx.keys['w'] || ctx.keys['a'] || ctx.keys['s'] || ctx.keys['d'] || ctx.keys['arrowup'] || ctx.keys['arrowdown'])) ctx.standUp();
+    if ((S.lying || S.seated >= 0) && (ctx.keys['w'] || ctx.keys['a'] || ctx.keys['s'] || ctx.keys['d'] || ctx.keys['arrowup'] || ctx.keys['arrowdown'])) ctx.standUp();
     // eyepiece camera and what's in view
     if (S.eyepiece) {
       const d = new THREE.Vector3(); ctx.tube.getWorldDirection(d); const pivot = new THREE.Vector3(); ctx.tube.getWorldPosition(pivot);

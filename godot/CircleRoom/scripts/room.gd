@@ -1,0 +1,356 @@
+extends Node3D
+## Puts the circle room together from the exported model and its JSON (scripts/unity/export_circle_room.js):
+## lamps, flames, windows, folding furniture, sound and the player.
+
+const LAMP := 1.0      # overall lamp brightness
+const EXPOSURE := 0.45 # against the web room's own, which its lens stops down further
+const BOUNCE := 1.3    # stands in for light bouncing round the room
+const TIMES := {"desk": 1.0, "tea": 2.8, "lamps": 2.6, "sky": 2.2, "shut": 1.4, "ladder": 2.6}
+const WORDS := {
+	"desk": ["fold the desk down", "fold the desk up"],
+	"tea": ["call up the tea table", "send the tea table down"],
+	"lamps": ["let the lanterns down", "haul the lanterns up"],
+}
+
+var data: Dictionary
+var nodes := {}
+var parts := {}
+var lamps := []
+var glow_cache := {}
+var clock := 0.0
+var player: Camera3D
+var lines: Dictionary
+var said := {}
+var speech := Label.new()
+var speech_t := 0.0
+const NAMES := {"elenwe": "Elenwë", "juniper": "Juniper"}
+const PETS := {"elenwe": "dear", "juniper": "you"}
+
+func v3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func colour(a: Array) -> Color:
+	return Color(a[0], a[1], a[2]).linear_to_srgb()
+
+func _ready() -> void:
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/CircleRoom.json"))
+	var room: Node3D = load("res://model/CircleRoom.glb").instantiate()
+	add_child(room)
+	_index(room)
+	for n in data.hidden:
+		if nodes.has(n):
+			nodes[n].visible = false
+	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json"))
+	_speech()
+	_environment()
+	_lights()
+	_glows()
+	_parts()
+	_shell()
+	_sounds()
+	_motes()
+	player = preload("res://scripts/walker.gd").new()
+	player.room = self
+	add_child(player)
+	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
+	if "--test" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/check.gd").new())
+
+func _index(n: Node) -> void:
+	nodes[str(n.name)] = n
+	if n is MeshInstance3D and n.mesh:
+		for i in n.mesh.get_surface_count():
+			var m: Material = n.mesh.surface_get_material(i)
+			if m == null:
+				continue
+			# the glTF importer leaves some vertex colours unused (ivy, herbs, slippers)
+			if m is BaseMaterial3D and n.mesh is ArrayMesh and n.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
+				m.vertex_color_use_as_albedo = true
+			var fx := ""
+			if m.resource_name.begins_with("fx_window"):
+				fx = "window"
+			elif m.resource_name.begins_with("fx_fire"):
+				fx = "fire"
+			if fx != "":
+				n.set_surface_override_material(i, _shader(fx))
+				n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_index(c)
+
+func _shader(file: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % file)
+	return m
+
+func _environment() -> void:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.03, 0.04, 0.07)
+	var sum := Vector3.ZERO
+	for l in data.lights:
+		if l.type == "ambient":
+			sum += v3(l.color) * l.intensity
+		elif l.type == "hemisphere":
+			sum += (v3(l.color) + v3(l.ground)) * 0.5 * l.intensity
+	sum *= BOUNCE / PI
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = data.exposure * EXPOSURE
+	e.tonemap_white = 6.0
+	e.ssao_enabled = true
+	e.ssao_radius = 0.5
+	e.glow_enabled = true
+	e.glow_intensity = 0.5
+	var w := WorldEnvironment.new()
+	w.environment = e
+	add_child(w)
+
+# three.js and Godot share the same inverse-square falloff; Godot leaves out the 1/pi
+func _lights() -> void:
+	for l in data.lights:
+		var light: Light3D
+		if l.type == "point":
+			var o := OmniLight3D.new()
+			o.omni_range = l.range if l.range > 0 else 10.0
+			o.omni_attenuation = 2.0
+			light = o
+		elif l.type == "spot":
+			var s := SpotLight3D.new()
+			s.spot_range = l.range
+			s.spot_angle = l.angle / 2.0
+			s.spot_attenuation = 1.2
+			light = s
+		else:
+			continue
+		add_child(light)
+		light.position = v3(l.pos)
+		if l.type == "spot":
+			light.look_at(v3(l.target))
+		light.light_color = colour(l.color)
+		light.light_energy = l.intensity / PI * LAMP
+		light.light_specular = 0.4
+		light.shadow_enabled = l.shadow or l.intensity > 2.0
+		light.shadow_bias = 0.03
+		_ride(light, l.parent)
+		if l.type == "point":
+			lamps.append([light, light.light_energy, randf() * 50.0])
+
+# a lamp or flame travels with the piece it belongs to
+func _ride(n: Node3D, parent: String) -> void:
+	if nodes.has(parent):
+		n.reparent(nodes[parent], true)
+
+func _glow_material(c: Array, strength: float, sharp: float) -> ShaderMaterial:
+	var key := str([c, strength, sharp])
+	if not glow_cache.has(key):
+		var m := _shader("glow")
+		m.set_shader_parameter("tint", v3(c))
+		m.set_shader_parameter("strength", strength)
+		m.set_shader_parameter("sharpness", sharp)
+		glow_cache[key] = m
+	return glow_cache[key]
+
+func _glows() -> void:
+	for g in data.glows:
+		var m := MeshInstance3D.new()
+		m.mesh = QuadMesh.new()
+		m.material_override = _glow_material(g.color, 4.0 if g.flame else g.alpha * 0.3, 1.2 if g.flame else 2.5)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+		m.position = v3(g.pos)
+		m.scale = Vector3(g.size[0], g.size[1], 1)
+		_ride(m, g.parent)
+
+func _parts() -> void:
+	for p in data.parts:
+		var moves := []
+		for m in p.moves:
+			if not nodes.has(m.node):
+				push_error("circle room: moving piece %s is not in the model" % m.node)
+				continue
+			moves.append({"n": nodes[m.node], "a": m.away, "b": m.out})
+		parts[p.name] = {"t": float(p.start), "on": p.start > 0.5, "moves": moves, "pos": null, "range": 0.0}
+	for q in data.prompts:
+		parts[q.part].pos = v3(q.pos)
+		parts[q.part].range = q.range
+	for k in parts:
+		_pose(parts[k])
+
+func _quat(a: Array) -> Quaternion:
+	return Quaternion(a[0], a[1], a[2], a[3]).normalized()
+
+func _pose(p: Dictionary) -> void:
+	var e: float = smoothstep(0.0, 1.0, p.t)
+	for m in p.moves:
+		var basis := Basis(_quat(m.a.q).slerp(_quat(m.b.q), e)) * Basis.from_scale(v3(m.a.s).lerp(v3(m.b.s), e))
+		m.n.transform = Transform3D(basis, v3(m.a.p).lerp(v3(m.b.p), e))
+		if p.t <= 0.0:
+			m.n.visible = m.a.v
+		elif p.t >= 1.0:
+			m.n.visible = m.b.v
+		else:
+			m.n.visible = m.a.v or m.b.v
+
+func flip(k: String) -> void:
+	parts[k].on = not parts[k].on
+	# whoever is nearer to the thing you moved remarks on it
+	if parts[k].on and parts[k].pos != null and player != null:
+		var who := nearer(parts[k].pos)
+		if lines[who].has(k):
+			say(who, k)
+
+# --- talk: lines come from web/bedroom/playable.html (scripts/godot/extract_circle_lines.js)
+func person_pos(who: String) -> Vector3:
+	for p in data.people:
+		if p.name == who and nodes.has(p.node):
+			return nodes[p.node].global_position
+	return Vector3.ZERO
+
+func nearer(at: Vector3) -> String:
+	return "elenwe" if person_pos("elenwe").distance_to(at) <= person_pos("juniper").distance_to(at) else "juniper"
+
+func say(who: String, kind: String) -> void:
+	var list: Array = lines[who].get(kind, [])
+	if list.is_empty():
+		return
+	var used: Array = said.get(who + kind, [])
+	if used.size() >= list.size():
+		used = []
+	var i := randi() % list.size()
+	while used.has(i):
+		i = randi() % list.size()
+	used.append(i)
+	said[who + kind] = used
+	var t: String = list[i].replace("{you}", PETS[who]).replace("{pet}", PETS[who])
+	speech.text = "%s   %s" % [NAMES[who], t.substr(0, 1).to_upper() + t.substr(1)]
+	speech.modulate.a = 1.0
+	speech_t = 6.0
+
+func _speech() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(speech)
+	speech.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	speech.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	speech.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	speech.offset_bottom = -120
+	speech.custom_minimum_size = Vector2(900, 0)
+	speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech.add_theme_font_size_override("font_size", 22)
+	speech.add_theme_color_override("font_shadow_color", Color.BLACK)
+	speech.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+
+func _process(dt: float) -> void:
+	clock += dt
+	speech_t = maxf(0.0, speech_t - dt)
+	speech.modulate.a = clampf(speech_t, 0.0, 1.0)
+	for k in parts:
+		var p: Dictionary = parts[k]
+		var goal := 1.0 if p.on else 0.0
+		if p.t != goal:
+			p.t = move_toward(p.t, goal, dt / TIMES[k])
+			_pose(p)
+	for l in lamps:
+		l[0].light_energy = l[1] * (1.0 + 0.05 * sin(clock * 7.1 + l[2]) + 0.04 * sin(clock * 13.7 + l[2] * 2.0))
+
+func _loop(file: String, db: float, at = null, reach := 5.0) -> void:
+	var s: AudioStreamOggVorbis = load("res://audio/" + file)
+	s.loop = true
+	var p: Node
+	if at == null:
+		p = AudioStreamPlayer.new()
+	else:
+		p = AudioStreamPlayer3D.new()
+		p.position = at
+		p.unit_size = 1.5
+		p.max_distance = reach
+	p.stream = s
+	p.volume_db = db
+	add_child(p)
+	p.play()
+
+func _sounds() -> void:
+	_loop("rain_roof_slate_steady.ogg", -8.0)
+	for l in data.lights:
+		if l.type == "point" and l.shadow:
+			_loop("fire_small.ogg", -4.0, v3(l.pos))
+		if l.type == "spot":
+			var c := v3(data.centre)
+			var d := v3(l.pos) - c
+			d.y = 0
+			_loop("rain_window_steady.ogg", -6.0, c + d.normalized() * data.radius + Vector3.UP * 1.4)
+	_loop("clock_tick.ogg", -14.0, v3(data.centre) + Vector3.UP * 1.6, 4.0)
+
+func _motes() -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 160
+	p.lifetime = 24.0
+	p.preprocess = 24.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(1.8, 1.3, 1.8)
+	p.gravity = Vector3.ZERO
+	p.direction = Vector3(1, 0.3, 0.5)
+	p.spread = 180.0
+	p.initial_velocity_min = 0.004
+	p.initial_velocity_max = 0.02
+	var q := QuadMesh.new()
+	q.size = Vector2(0.01, 0.01)
+	q.material = _glow_material([1.0, 0.75, 0.45], 0.25, 2.0)
+	p.mesh = q
+	p.position = v3(data.centre) + Vector3.UP * 1.6
+	add_child(p)
+
+# --- the way to the Lantern Bath: the seashell on the bubble den's turning shelf (web/bedroom/playable.html, SHELL and cabW(0, 1.08, 1.7)).
+# Its position is that frame worked out by hand: bearing 95 degrees on the den's wall. The turning shelf itself is not in this room yet,
+# so the shell just sits there. Open it with E (walker.gd) and it opens onto the bath.
+const SHELL_AT := Vector3(4.626, 0.94, -0.753)
+var shell_hinge: Node3D
+var shell_busy := false
+
+func _shell() -> void:
+	var pearl := StandardMaterial3D.new()
+	pearl.albedo_color = Color(0.965, 0.90, 0.86)
+	pearl.roughness = 0.35
+	pearl.emission_enabled = true
+	pearl.emission = Color(1.0, 0.72, 0.78)
+	pearl.emission_energy_multiplier = 0.12
+	var g := Node3D.new()
+	g.position = SHELL_AT
+	g.scale = Vector3.ONE * 0.3
+	add_child(g)
+	var base := _shell_half(pearl)
+	base.rotation.x = PI
+	g.add_child(base)
+	shell_hinge = Node3D.new()
+	shell_hinge.position = Vector3(0, 0.01, -0.1)
+	g.add_child(shell_hinge)
+	var lid := _shell_half(pearl)
+	lid.position = Vector3(0, 0, 0.1)
+	shell_hinge.add_child(lid)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.75, 0.82)
+	glow.light_energy = 0.4
+	glow.omni_range = 0.7
+	glow.position = Vector3(0, 0.2, 0)
+	g.add_child(glow)
+
+func _shell_half(m: Material) -> MeshInstance3D:
+	var s := SphereMesh.new()
+	s.radius = 0.15
+	s.height = 0.3
+	var mi := MeshInstance3D.new()
+	mi.mesh = s
+	mi.material_override = m
+	mi.scale = Vector3(1, 0.55, 0.8)
+	return mi
+
+func open_shell() -> void:
+	if shell_busy:
+		return
+	shell_busy = true
+	var tw := create_tween()
+	tw.tween_property(shell_hinge, "rotation:x", -1.1, 0.6)
+	await get_tree().create_timer(0.9).timeout
+	get_tree().change_scene_to_file("res://scenes/bath.tscn")

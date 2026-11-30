@@ -1,0 +1,122 @@
+class_name BathSound
+extends Node
+## The bath's sound. The web bath synthesises its water and pops on WebAudio (web/bathhouse/lb-sound.js); here they are small
+## procedural samples (filtered noise for pours and splashes, a sine blip for drips) plus the room's own recordings:
+## rain on the window, the stove fire, the tea pour. Hooks: pour(on), splash(), drip(), tea_pour(). Volumes are guesses.
+
+const RATE := 22050
+var pour_player: AudioStreamPlayer3D
+var lap_player: AudioStreamPlayer3D
+var splash_stream: AudioStreamWAV
+var drip_stream: AudioStreamWAV
+var tea: AudioStreamPlayer3D
+var drip_t := 3.0
+var pouring := false
+
+static func _wav(samples: PackedFloat32Array, loop: bool) -> AudioStreamWAV:
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	var bytes := PackedByteArray()
+	bytes.resize(samples.size() * 2)
+	for i in samples.size():
+		bytes.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32000.0))
+	w.data = bytes
+	if loop:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = samples.size()
+	return w
+
+static func _noise(secs: float, lp: float, seed_: int) -> PackedFloat32Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var n := int(secs * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var y := 0.0
+	for i in n:
+		y += (rng.randf_range(-1.0, 1.0) - y) * lp     # one-pole low-pass: smaller lp, darker water
+		out[i] = y
+	# crossfade the tail into the head so the loop has no click
+	var f := int(0.2 * RATE)
+	for i in f:
+		var k := float(i) / f
+		out[n - f + i] = out[n - f + i] * (1.0 - k) + out[i] * k
+	return out
+
+func setup(parent: Node3D) -> void:
+	# running water from the lion's mouth (LMOUTH in lb-water.js)
+	pour_player = _player3d(parent, Vector3(3.20, 0.2, 4.30), _wav(_noise(2.0, 0.22, 7), true), -9.0, 8.0)
+	# a faint lap of tub water, always on
+	lap_player = _player3d(parent, Vector3(3.2, -0.1, 3.0), _wav(_noise(3.0, 0.04, 21), true), -26.0, 6.0)
+	lap_player.play()
+	# rain on the window and the stove fire, from the circle room's own recordings
+	_loop3d(parent, "res://audio/rain_window_steady.ogg", Vector3(3.2, 1.6, 7.0), -14.0, 10.0)
+	_loop3d(parent, "res://audio/fire_small.ogg", Vector3(6.05, 0.78, 3.0), -16.0, 5.0)
+	tea = AudioStreamPlayer3D.new()
+	tea.stream = load("res://audio/tea_pour.ogg")
+	tea.volume_db = -6.0
+	tea.position = Vector3(4.38, 0.55, 6.27)
+	parent.add_child(tea)
+	# one-shots
+	var sp := _noise(0.6, 0.35, 5)
+	for i in sp.size():
+		var t := float(i) / sp.size()
+		sp[i] *= pow(1.0 - t, 2.2) * 0.9
+	splash_stream = _wav(sp, false)
+	var dr := PackedFloat32Array()
+	dr.resize(int(0.12 * RATE))
+	for i in dr.size():
+		var t := float(i) / RATE
+		dr[i] = sin(TAU * (900.0 + 2200.0 * t) * t) * exp(-t * 38.0) * 0.5
+	drip_stream = _wav(dr, false)
+
+func _player3d(parent: Node3D, at: Vector3, stream: AudioStream, db: float, dist: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.volume_db = db
+	p.max_distance = dist
+	p.unit_size = 2.0
+	p.position = at
+	parent.add_child(p)
+	return p
+
+func _loop3d(parent: Node3D, path: String, at: Vector3, db: float, dist: float) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var s: AudioStream = load(path)
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	var p := _player3d(parent, at, s, db, dist)
+	p.play()
+
+func pour(on: bool) -> void:
+	pouring = on
+	if on:
+		pour_player.play()
+	else:
+		pour_player.stop()
+
+func _one(stream: AudioStream, at: Vector3, db: float) -> void:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.volume_db = db
+	p.position = at
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()
+
+func splash(at: Vector3) -> void:
+	_one(splash_stream, at, -8.0)
+
+func tea_pour() -> void:
+	tea.play()
+
+func _process(dt: float) -> void:
+	# the lion drips between pours (and a little while pouring)
+	drip_t -= dt
+	if drip_t <= 0.0:
+		drip_t = randf_range(2.5, 6.0)
+		_one(drip_stream, Vector3(3.20, -0.1, 4.2), -18.0 if not pouring else -26.0)
