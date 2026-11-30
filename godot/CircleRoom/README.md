@@ -71,6 +71,7 @@ Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bo
 `scripts/extras.gd` adds these to both rooms.
 
 - **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
+- **Subtitles** (`scripts/subtitles.gd`): every spoken line in both rooms has one style, a soft backing and the speaker's colour; "Subtitle size" in the settings; the lines move to the top of the screen when they would cross a face.
 - **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
 - **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf, the hour, the weather, whether the clock runs, and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
 - **Sound** (`scripts/room_air.gd`: sea, rafters, owl, foghorn, footsteps, rain in the bath; `music.gd`: three of the web game's pieces, played live, with rests between them). Recordings are copies from `assets/audio/`.
