@@ -61,6 +61,13 @@ func _ready() -> void:
 	wash = BathTake.new() if BathTake.available(self) else BathWash.new()
 	add_child(wash)
 	wash.setup(self)
+	pipe_ritual = load("res://scripts/pipe_ritual.gd").new()
+	add_child(pipe_ritual)
+	pipe_ritual.setup(self)
+	use.add_item([1.0, 0.4, 0.6, 3.2, 0.55, 6.71], "sit down to the herb tray", pipe_ritual.start, 2.4,
+		func(): return use.seat == null and not wash.on and not pipe_ritual.active)
+	if "--pipetest" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/pipe_check.gd").new())
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if "--bathtest" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/bath_check.gd").new())
@@ -69,6 +76,7 @@ func _ready() -> void:
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
 var folk := {}
 var actors
+var pipe_ritual
 
 # The exported room still holds the web page's own figures, frozen: two attendants (with a swimsuit shell that does
 # not survive the export) and your own headless body. The live figures replace them, so they are hidden.

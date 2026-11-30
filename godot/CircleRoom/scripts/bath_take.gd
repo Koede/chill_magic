@@ -147,7 +147,7 @@ func _prompt():
 		return null
 	if step < data.steps.size() - 1:
 		return [data.steps[step + 1].label, press]
-	return ["stand up, clean and warm", leave]
+	return ["ask for your pipe   (a walk key stands you up)", ask_for_pipe]
 
 func enter() -> void:
 	if on or busy:
@@ -172,6 +172,13 @@ func leave() -> void:
 	washed = step >= data.steps.size() - 1
 	busy = true
 	_play("finish")
+
+var pipe_next := false
+
+func ask_for_pipe() -> void:
+	if on and not busy:
+		pipe_next = true
+		leave()
 
 func _play(n: String) -> void:
 	take_name = n
@@ -429,6 +436,10 @@ func _done() -> void:
 		node.visible = true
 		b.actors.driven[who] = true
 		b.actors.go(who, "idle")
+	if pipe_next and b.pipe_ritual != null:
+		pipe_next = false
+		b.pipe_ritual.start()
+		return
 	if washed:
 		b.use._note("Scrubbed, rinsed, towelled and full of tea. You have never been this clean.", 6.0)
 

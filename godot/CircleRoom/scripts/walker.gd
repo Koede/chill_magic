@@ -15,6 +15,7 @@ var bob := 0.0
 var up := false
 var hint := Label.new()
 var target := ""
+var together                # scripts/together.gd: the menu, the bed, and where it points your eyes
 
 func _ready() -> void:
 	fov = 68
@@ -36,7 +37,15 @@ func _ready() -> void:
 	hint.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func occupied() -> bool:
+	return together != null and (together.busy or together.in_bed)
+
 func _unhandled_input(e: InputEvent) -> void:
+	if occupied() and not (e is InputEventKey and e.pressed and e.physical_keycode in [KEY_ESCAPE, KEY_F11]):
+		if e is InputEventMouseMotion and together.in_bed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			yaw -= e.relative.x * 0.0025
+			pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= e.relative.x * 0.0025
 		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
@@ -63,6 +72,9 @@ func key(a: Key, b: Key) -> float:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
+	if occupied():
+		_directed(dt)
+		return
 	var f := key(KEY_W, KEY_UP) - key(KEY_S, KEY_DOWN)
 	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
 	var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
@@ -77,6 +89,25 @@ func _process(dt: float) -> void:
 	if room.NAMES.has(target) and room.folk != null and room.folk.figures.has(target):
 		hint.text += "      F   " + ("send her back" if room.folk.figures[target].mode in ["coming", "with_you"] else "ask her over")
 
+# during a moment, or in bed, the scene says where your head is and what you look at
+func _directed(dt: float) -> void:
+	var cam: Dictionary = together.cam
+	var k: float = 1.0 - exp(-float(cam.get("k", 3.0)) * dt * together.quick)
+	var at := Vector3(pos.x, EYE + floor_at(pos), pos.y)
+	if cam.has("pos"):
+		at = cam.pos.call()
+	position = position.lerp(at, minf(1.0, k * 1.5)) if cam.has("k") and cam.k < 30.0 else at
+	if cam.has("look"):
+		var to: Vector3 = cam.look.call() - position
+		if to.length() > 0.02:
+			yaw = lerp_angle(yaw, atan2(-to.x, -to.z), k)
+			pitch = lerpf(pitch, atan2(to.y, Vector2(to.x, to.z).length()), k)
+	rotation = Vector3(pitch, yaw, together.roll)
+	target = ""
+	hint.text = "E   " if together.in_bed and not together.busy else ""
+	if hint.text != "":
+		hint.text = "E   be with them"
+
 func ladder_point() -> Vector3:
 	var a := deg_to_rad(lerpf(28, 62, smoothstep(0.0, 1.0, room.parts.ladder.t)))
 	return Vector3(room.data.centre[0] + sin(a), 1.25, room.data.centre[2] - cos(a))
@@ -89,6 +120,10 @@ func look() -> String:
 	var ahead := Vector2(-sin(yaw), -cos(yaw))
 	var best := ""
 	var score := 0.72
+	var bed := Vector3(-1.9, 0.7, 1.2) - position
+	if Vector2(bed.x, bed.z).length() < 2.3 and ahead.dot(Vector2(bed.x, bed.z).normalized()) > 0.85:
+		best = "bed"
+		score = 0.85
 	if flat.length() < 1.5 and ahead.dot(flat.normalized()) > score:
 		best = "ladder"
 		score = ahead.dot(flat.normalized())
@@ -96,6 +131,13 @@ func look() -> String:
 	if sh.length() < 1.6 and (-global_basis.z).dot(sh.normalized()) > maxf(score, 0.75):
 		best = "shell"
 		score = (-global_basis.z).dot(sh.normalized())
+	if together != null:
+		for thing in together.things():
+			var to_it: Vector3 = thing.pos - position
+			var facing := (-global_basis.z).dot(to_it.normalized())
+			if to_it.length() < thing.range and facing > maxf(score, 0.965):
+				best = thing.id
+				score = facing
 	for who in room.NAMES:
 		# judged across the floor: they sit and kneel, so their height says little about where you must look
 		var at: Vector3 = room.person_pos(who)
@@ -116,6 +158,12 @@ func look() -> String:
 	return best
 
 func words(k: String) -> String:
+	if together != null:
+		for thing in together.things():
+			if thing.id == k:
+				return thing.label
+	if k == "bed":
+		return "get into bed"
 	if k == "shell":
 		return "open the seashell"
 	if room.NAMES.has(k):
@@ -128,6 +176,15 @@ func words(k: String) -> String:
 
 func use() -> void:
 	if target == "":
+		return
+	if together != null and target in ["hairpin", "violet"]:
+		together.take(target)
+		return
+	if together != null and target == "bed":
+		together.get_into_bed()
+		return
+	if together != null and room.NAMES.has(target):
+		together.talk_to(target)
 		return
 	if target == "shell":
 		room.open_shell()

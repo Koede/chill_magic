@@ -57,6 +57,9 @@ func _mk_label(layer: CanvasLayer, y: float, size: int) -> Label:
 func _add(box: Array, text: String, fn: Callable, rng: float, enabled: Callable) -> void:
 	items.append({"box": AABB(Vector3(box[3] - box[0] / 2, box[4] - box[1] / 2, box[5] - box[2] / 2), Vector3(box[0], box[1], box[2])), "label": text, "fn": fn, "range": rng, "enabled": enabled})
 
+func add_item(box: Array, text: String, fn: Callable, rng: float, enabled: Callable) -> void:
+	_add(box, text, fn, rng, enabled)
+
 func add_person(who: String, name_: String, fn: Callable) -> void:
 	items.append({"who": who, "label": "talk to " + name_, "fn": fn, "range": 2.6, "enabled": func(): return seat == null, "box": AABB()})
 
