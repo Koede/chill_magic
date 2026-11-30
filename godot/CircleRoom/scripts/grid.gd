@@ -100,7 +100,6 @@ func _ready() -> void:
 	get_window().size = size_ * Vector2i(columns, lines) + Vector2i(0, 64)
 	get_window().move_to_center()
 	get_window().title = "Circle Room: improvement scan" if SCAN else "Circle Room: debug grid"
-	get_window().move_to_foreground()
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

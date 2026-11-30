@@ -33,6 +33,9 @@ func start() -> void:
 	if _filming:
 		return
 	_filming = true
+	# test windows stay out of your way: they never take the keyboard focus or the mouse
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	var fixed := "--fixed-fps" in OS.get_cmdline_args()
 	var speed := 2.0 if fixed else 3.0      # animations, walks and waits all play this much faster
 	interval = 0.1
