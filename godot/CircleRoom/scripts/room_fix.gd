@@ -3,7 +3,7 @@ extends Node3D
 ## the two ends of the flat stretch of wall between the bed and the desk, which stands out from the round wall with
 ## nothing joining them; the hair-thin gaps under the dressed stones of the arches, where the curve of the recess and
 ## the curve of the stones are cut into different numbers of pieces; the corners of floor missed at those two ends; the
-## edges of the den's hidden panel; and the slits in the roof either side of each rafter.
+## edges of the den's hidden panel and the rim of its skylight; and the slits in the roof either side of each rafter.
 
 const RAD := 2.25
 const WALLH := 4.3
@@ -57,6 +57,24 @@ func _jambs(room: Node3D) -> void:
 	st.generate_tangents()
 	_add(st.commit(), m, "FlatJambs")
 	_collars(m)
+	_den_rim(m)
+
+# the den's ceiling and the shaft up to its skylight are cut into different numbers of pieces: a hair of daylight round the rim
+func _den_rim(m: Material) -> void:
+	var middle := Vector3(centre.x + 2.27, 2.173, centre.z - 2.04)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 80:
+		var q := []
+		for k in [[i, 0.494], [i + 1, 0.494], [i + 1, 0.512], [i, 0.512]]:
+			var a: float = TAU * k[0] / 80.0
+			q.append(middle + Vector3(cos(a), 0, sin(a)) * float(k[1]))
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(Vector3.DOWN)
+			st.set_uv(Vector2(q[k].x, q[k].z))
+			st.add_vertex(q[k])
+	st.generate_tangents()
+	_add(st.commit(), m, "DenRim")
 
 # a narrow band of plaster tucked behind each arch's stones
 func _collars(m: Material) -> void:
