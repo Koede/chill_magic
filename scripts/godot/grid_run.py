@@ -25,6 +25,8 @@ SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
 COLUMNS = 3
 WINDOWS = 9              # never more game windows than this at once, across every worktree
 NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
+USERDATA = Path(r"E:\Games\magicchill\_worktrees\.userdata")      # a user:// folder per cell, never the player's own
+SAVES = ("settings.cfg", "room.cfg", "together.json", "potion_book.json")
 
 
 class Memory(ctypes.Structure):
@@ -80,11 +82,22 @@ def take_slot(label: str) -> Path:
 UNIFIED = "claude/godot-anim"
 
 
-def play(command: list, timeout: int) -> tuple:
+def own_saves(cell: int) -> dict:
+    """The environment for a run in this cell: Godot finds user:// under APPDATA, so each cell gets its own, emptied of
+    saves before every run. A debug run can then neither change the player's saves nor another running check's."""
+    home = USERDATA / f"cell{cell}"
+    home.mkdir(parents=True, exist_ok=True)
+    for name in SAVES:
+        for old in home.glob(f"Godot/app_userdata/*/{name}"):
+            old.unlink(missing_ok=True)
+    return {**os.environ, "APPDATA": str(home)}
+
+
+def play(command: list, timeout: int, env: dict) -> tuple:
     """Runs the game and never leaves a window doing nothing: it is closed 20 s after its check says it is done, a
     minute after a script error with nothing printed since, or at the time limit."""
     fd, log = tempfile.mkstemp(suffix=".log")
-    game = subprocess.Popen(command, stdout=fd, stderr=subprocess.STDOUT)
+    game = subprocess.Popen(command, stdout=fd, stderr=subprocess.STDOUT, env=env)
     os.close(fd)
     start = changed = time.time()
     size, done, code, why = 0, 0.0, None, ""
@@ -136,7 +149,10 @@ def main() -> int:
         print(f"grid: not run, this copy is behind {UNIFIED}. Commit, run `git merge {UNIFIED}`, then launch (--stale-ok only for a before picture)")
         return 4
     user = argv[cut + 1:]
-    label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
+    if not args.script and not any(a.endswith("test") for a in user):      # a plain game would sit there doing nothing
+        print("grid: not run, no check named (a flag ending in 'test', or --script)")
+        return 2
+    label =f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
     who = Path(args.path).resolve().parent.parent.name
     check = " ".join(a for a in user if not a.startswith(("--photos", "--out"))) or ""
     if args.script:
@@ -167,7 +183,7 @@ def main() -> int:
         if user:
             command += ["--", *user]
         print(f"{'no window' if args.headless else f'grid cell {n + 1}'}: {label}", flush=True)
-        code, text = play(command, args.timeout)
+        code, text = play(command, args.timeout, own_saves(n))
         sys.stdout.buffer.write(text)
         sys.stdout.flush()
         lines = text.decode("utf-8", "replace").splitlines()
