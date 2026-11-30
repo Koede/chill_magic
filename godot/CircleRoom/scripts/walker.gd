@@ -244,9 +244,10 @@ func _bubble_collide(p: Vector2) -> Vector2:
 	if not (in_bubble(p) or _tower_ok(p)):
 		var v := p - o
 		var lim: float = B.R2 - BODY - 0.02
-		var tries := [_tower_collide(p), o + v.normalized() * minf(v.length(), lim), c + (p - c).normalized() * (B.SOFFIT + BODY + 0.001)]
+		var inside: float = minf(v.length(), lim - 0.002)      # a hair inside the wall, or rounding makes it count as through it
+		var tries := [_tower_collide(p), o + v.normalized() * inside, c + (p - c).normalized() * (B.SOFFIT + BODY + 0.001)]
 		for s in [-1.0, 1.0]:      # onto the stair, at the same distance from the bubble's middle
-			tries.append(o + B.flat2(B.dir(B.TH + 180.0 + s * B.PHI)) * minf(v.length(), lim))
+			tries.append(o + B.flat2(B.dir(B.TH + 180.0 + s * B.PHI)) * inside)
 		var best: Vector2 = tries[0]
 		var near := INF
 		for q in tries:
