@@ -8,7 +8,7 @@ extends Node
 const MAX_YAW := deg_to_rad(55.0)      # how far the head and neck turn sideways from where she was facing
 const MAX_PITCH := deg_to_rad(22.0)    # and up or down
 const SEE := 4.5                       # she notices you inside this many metres
-const FORWARD := Vector3(0, 0, 1)      # VRoid's front, in bone space
+const FORWARD := Vector3(0, 0, -1)     # a VRM model faces -Z in bone space
 
 var room
 var figures := {}                      # name -> Dictionary
@@ -48,7 +48,7 @@ func _meshes(n: Node, out: Array) -> void:
 
 func _figure(inst: Node3D, skel: Skeleton3D) -> Dictionary:
 	var f := {"node": inst, "skel": skel, "bones": {}, "base": {}, "off": Quaternion.IDENTITY, "eye": Quaternion.IDENTITY,
-		"facing": Vector3(0, 0, 1), "t": randf() * 10.0, "blink": 2.0 + randf() * 3.0, "blinking": -1.0, "talk": 0.0, "faces": []}
+		"facing": Vector3(0, 0, -1), "t": randf() * 10.0, "blink": 2.0 + randf() * 3.0, "blinking": -1.0, "talk": 0.0, "faces": []}
 	for b in ["J_Bip_C_Spine", "J_Bip_C_Chest", "J_Bip_C_UpperChest", "J_Bip_C_Neck", "J_Bip_C_Head", "J_Adj_L_FaceEye", "J_Adj_R_FaceEye", "J_Bip_L_Shoulder", "J_Bip_R_Shoulder"]:
 		var i := skel.find_bone(b)
 		if i >= 0:
