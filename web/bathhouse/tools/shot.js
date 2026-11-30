@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   await pg.route('**/GLTFLoader.js', r => r.fulfill({ path: path.join(process.env.THREE_DIR || path.join(__dirname, 'node_modules/three'), 'examples/js/loaders/GLTFLoader.js'), contentType: 'text/javascript' }));
   const plan = JSON.parse(process.argv[2]);
   for (const s of plan) {
-    if (s.url) { await pg.goto('http://localhost:' + PORT + '/web/' + s.url, { waitUntil: 'load' }); await pg.waitForTimeout(s.wait || 9000); }
+    if (s.url) { await pg.goto('http://localhost:' + PORT + '/web/' + s.url, { waitUntil: 'load', timeout: 150000 }); await pg.waitForTimeout(s.wait || 9000); }
     if (s.eval) { const r = await pg.evaluate(s.eval); if (r !== undefined) console.log('eval:', JSON.stringify(r)); }
     if (s.idle) await pg.waitForFunction(() => !__bathhouse.sc.busy, null, { timeout: 240000 });
     if (s.wait && !s.url) await pg.waitForTimeout(s.wait);
