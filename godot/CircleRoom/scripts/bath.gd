@@ -55,6 +55,7 @@ func _ready() -> void:
 	cam.far = 80
 	add_child(cam)
 	cam.current = true
+	water.use_rafts(self)
 	use = BathUse.new()
 	add_child(use)
 	use.setup(self)
