@@ -39,6 +39,7 @@ func setup(b: Node3D) -> void:
 	_add([0.3, 0.3, 0.3, 4.59, 0.59, 4.69], "put the duck in the water", func(): _duck(), 2.4, func(): return seat == null and not duck_in)
 	_add([0.3, 0.3, 0.3, 1.81, 0.59, 4.69], "hold the shell to your ear", func(): _note("The sea, or the plumbing. Both are older than you."), 2.4, func(): return seat == null)
 	_add([0.4, 0.5, 0.4, 6.37, 1.60, 5.20], "read the House Rules", func(): _note("1 Hands and face first. 2 Down the steps slowly; the second one knows. 3 Bubbles are not optional. 4 Everyone stays decent. 5 Tea afterwards. Always. 6 Kindly leave Bartholomew alone. W."), 2.6, func(): return seat == null)
+	_add([0.9, 1.5, 0.3, 1.2, 0.75, -0.1], "duck back out to the circle room", func(): _hatch(), 2.4, func(): return seat == null)
 	for t in [[0.9, 0.3, 1.0, 2.15, -0.1, 3.3], [0.8, 0.5, 0.5, 3.2, -0.2, 1.55]]:
 		_add(t, "step down into the bath", func(): if on_tub.is_valid(): on_tub.call() else: _note("(the wash scene is not wired yet)"), 3.0, func(): return seat == null)
 
@@ -62,6 +63,15 @@ func add_person(who: String, name_: String, fn: Callable) -> void:
 func _note(t: String, secs := 5.0) -> void:
 	note.text = t
 	note_t = secs
+
+func _hatch() -> void:
+	var p := AudioStreamPlayer.new()
+	p.stream = load("res://audio/door_stone.ogg") if ResourceLoader.exists("res://audio/door_stone.ogg") else null
+	if p.stream:
+		add_child(p)
+		p.play()
+	await get_tree().create_timer(0.7).timeout
+	get_tree().change_scene_to_file("res://main.tscn")
 
 func _duck() -> void:
 	duck_in = true
