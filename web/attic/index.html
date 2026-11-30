@@ -158,7 +158,7 @@ camera.rotation.order = 'YXZ';
 scene.add(camera);
 
 // The loft, in metres: 9 long (z; south = +z = sea, north = -z = forest) by 3 wide (x), under the ridge.
-const HW = 1.5, HL = 4.5, EAVE = .45, RIDGE = 2.45, WALL = .22, WIN_Y = 1.32, WIN_R = .34;
+const HW = 1.5, HL = 4.5, EAVE = .45, RIDGE = 2.45, WALL = .22, WIN_Y = 1.32, WIN_R = .42;
 const ceilAt = x => RIDGE - (RIDGE - EAVE) * Math.abs(x) / HW;
 
 // ---------- materials ----------
@@ -272,11 +272,11 @@ for (const z of [-2.64, 2.64]) box(-.33, .33, 1.98, 2.07, z - .05, z + .05, M.ra
 
 // ---------- windows: one small shader paints sea (south) or forest (north), with rain on the glass ----------
 const winU = { uTime: { value: 0 }, uRain: { value: .6 }, uFlash: { value: 0 }, uWarm: { value: 0 } };
-const WIN_VS = `varying vec3 vW; varying vec2 vUv; uniform vec2 uSize;
-void main(){ vUv = uv*uSize; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const WIN_VS = `varying vec3 vW; varying vec2 vUv; varying vec4 vClip; uniform vec2 uSize;
+void main(){ vUv = uv*uSize; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; vClip = gl_Position; }`;
 const WIN_FS = `precision highp float;
-varying vec3 vW; varying vec2 vUv;
-uniform float uTime, uRain, uFlash, uWarm, uSea; uniform vec3 uT;
+varying vec3 vW; varying vec2 vUv; varying vec4 vClip;
+uniform float uTime, uRain, uFlash, uWarm, uSea, uK; uniform vec3 uT; uniform sampler2D uExt;
 float ss(float a, float b, float x){ float t = clamp((x-a)/(b-a), 0., 1.); return t*t*(3.-2.*t); }
 float h11(float n){ return fract(sin(n*91.345)*47453.5453); }
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -349,12 +349,21 @@ void main(){
   col *= 1.-.25*m*ss(.2,1.,length(off));
   col += vec3(1.,.62,.28)*uWarm*m*(.05+.22*max(off.y,0.));
   col += (h21(gl_FragCoord.xy+t)-.5)*.012;
-  gl_FragColor = vec4(pow(max(col,0.), vec3(1./2.2)), 1.);
+  vec3 painted = pow(max(col,0.), vec3(1./2.2));
+  // the live headland, seen through the same drops: bent by them, darkened and warmed where they sit, a little blurred when it is raining hard
+  vec2 suv = vClip.xy/vClip.w*.5+.5;
+  vec3 ex = texture2D(uExt, clamp(suv + off*vec2(.03,.04), .002, .998)).rgb;
+  ex = mix(ex, texture2D(uExt, clamp(suv + off*.02 + vec2(.004,.006), .002, .998)).rgb, .35*uRain);
+  ex *= 1.-.3*m*ss(.2,1.,length(off));
+  ex += vec3(1.,.62,.28)*uWarm*m*(.03+.14*max(off.y,0.)) + m*.035 + uFlash*vec3(.22,.26,.32);
+  gl_FragColor = vec4(mix(painted, ex, uK), 1.);
 }`;
+const noExt = new T.DataTexture(new Uint8Array([8, 12, 18, 255]), 1, 1, T.RGBAFormat);   // stands in until the live view is up
+const winMats = {};
 for (const s of [-1, 1]) {
   const mat = new T.ShaderMaterial({ vertexShader: WIN_VS, fragmentShader: WIN_FS, side: T.DoubleSide,
-    uniforms: Object.assign({ uSize: { value: new T.Vector2(.7, .7) }, uT: { value: new T.Vector3(1, 0, 0) }, uSea: { value: s > 0 ? 1 : 0 } }, winU) });
-  mat.toneMapped = false;
+    uniforms: Object.assign({ uSize: { value: new T.Vector2(.84, .84) }, uT: { value: new T.Vector3(1, 0, 0) }, uSea: { value: s > 0 ? 1 : 0 }, uK: { value: 0 }, uExt: { value: noExt } }, winU) });
+  mat.toneMapped = false; winMats[s] = mat;
   const w = new T.Mesh(new T.CircleGeometry(WIN_R, 40), mat); w.position.set(0, WIN_Y, s * (HL + WALL * .55)); if (s > 0) w.rotation.y = Math.PI; room.add(w);
 }
 // breath fog on the sea window, with what someone once drew in it
@@ -430,7 +439,7 @@ const musicBox = new T.Group(); musicBox.position.set(CT.x - .05, .41, CT.z - .2
 box(-.07, .07, 0, .07, -.05, .05, M.oak, { parent: musicBox }); box(-.075, .075, .07, .085, -.055, .055, M.red, { parent: musicBox });
 const crank = put(new T.CylinderGeometry(.006, .006, .05, 6), M.brass, .09, .04, 0, { parent: musicBox }); crank.rotation.z = Math.PI / 2;
 // the dress form, wearing a half-made gown
-const form = new T.Group(); form.position.set(-.72, 0, -2.6); room.add(form);
+const form = new T.Group(); form.position.set(-.62, 0, -2.55); form.scale.setScalar(.9); room.add(form);
 { const pts = [[.0, 1.5], [.07, 1.49], [.09, 1.45], [.16, 1.38], [.19, 1.28], [.15, 1.12], [.13, 1.02], [.18, .92], [.2, .86], [0, .84]].map(p => new T.Vector2(p[0], p[1]));
   const torso = new T.Mesh(new T.LatheGeometry(pts, 24), M.dressForm); torso.castShadow = true; form.add(torso);
   const pole = new T.Mesh(new T.CylinderGeometry(.015, .015, .84, 8), M.oak); pole.position.y = .42; form.add(pole);
@@ -438,7 +447,7 @@ const form = new T.Group(); form.position.set(-.72, 0, -2.6); room.add(form);
   const skirt = new T.Mesh(new T.CylinderGeometry(.21, .44, .62, 28, 1, true, 0, Math.PI * 1.55), M.dress); skirt.position.y = .6; skirt.castShadow = true; form.add(skirt);
   const bod = new T.Mesh(new T.CylinderGeometry(.165, .2, .3, 24, 1, true, .6, Math.PI * 1.1), M.dress); bod.position.y = 1.0; form.add(bod);
   const pin = new T.Mesh(new T.SphereGeometry(.012, 6, 6), M.red); pin.position.set(.18, 1.12, .05); form.add(pin); }
-colliders.push([-1.0, -.44, -2.9, -2.3]);
+colliders.push([-.9, -.36, -2.85, -2.25]);
 
 // ---------- the hammock of sail rope, slung along the loft ----------
 const HM = { x: .48, z0: -1.25, z1: .85, y: .62 };
@@ -503,6 +512,22 @@ const moths = [];
 for (let i = 0; i < 7; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: mothTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
   s.material.toneMapped = false; s.scale.setScalar(.045); room.add(s); moths.push({ s, ph: rnd() * 10, r: rr(.08, .22), sp: rr(.8, 1.6), h: rr(.05, .3) }); }
 
+// ---------- a hanging lantern (always lit, so the loft is never pitch dark), a reading stool, a floor cushion at the north window ----------
+const lanternL = new T.PointLight(0xffb066, 0, 6.5, 1.5); lanternL.position.set(0, 1.9, .3); room.add(lanternL);
+{ put(new T.CylinderGeometry(.004, .004, .22, 5), M.iron, 0, 2.06, .3, { noCast: true });
+  put(new T.CylinderGeometry(.045, .06, .016, 10), M.iron, 0, 1.935, .3, { noCast: true });
+  put(new T.CylinderGeometry(.06, .06, .12, 10, 1, true), M.glass, 0, 1.995, .3, { noCast: true });
+  put(new T.ConeGeometry(.075, .05, 10), M.iron, 0, 2.08, .3, { noCast: true });
+  const lf = new T.Sprite(new T.SpriteMaterial({ map: glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 })); lf.material.toneMapped = false; lf.scale.setScalar(.9); lf.position.set(0, 1.99, .3); room.add(lf); }
+const STOOL = { x: -.52, z: 1.15 };
+{ put(new T.CylinderGeometry(.19, .19, .05, 18), M.oak, STOOL.x, .43, STOOL.z);
+  put(new T.CylinderGeometry(.17, .17, .03, 18), M.quilt2, STOOL.x, .475, STOOL.z, { noCast: true });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, l = put(new T.CylinderGeometry(.015, .012, .43, 6), M.oak, STOOL.x + Math.sin(a) * .13, .215, STOOL.z + Math.cos(a) * .13); l.rotation.set(Math.cos(a) * .12, 0, -Math.sin(a) * .12); } }
+colliders.push([STOOL.x - .2, STOOL.x + .2, STOOL.z - .2, STOOL.z + .2]);
+const CUSH = { x: -.2, z: -4.02 };
+{ const c = put(new T.CylinderGeometry(.27, .27, .09, 20), M.quilt, CUSH.x, .05, CUSH.z, { noCast: true }); c.scale.set(1, 1, 1);
+  const c2 = put(new T.SphereGeometry(.26, 18, 10), M.cream, CUSH.x, .1, CUSH.z, { noCast: true }); c2.scale.set(1, .22, 1); }
+
 // ---------- light from outside, and fill ----------
 const amb = new T.AmbientLight(0x6a7890, .3); scene.add(amb);
 const warmAmb = new T.AmbientLight(0xff9a55, 0); scene.add(warmAmb);
@@ -518,7 +543,7 @@ const matchLight = new T.PointLight(0xffa450, 0, 4, 2); matchLight.position.set(
 // ---------- state ----------
 const S = { started: false, rain: 1, rainLevel: .6, match: 0, mode: 'walk', sound: true, flash: 0, nextFlash: 10, reading: false, t: 0,
   horseAmp: 0, horsePh: 0, rocks: 0, keyOut: false, hasKey: false, ptOpen: 0, ptOpenT: 0, ctOpen: 0, ctOpenT: 0, boardUp: 0, boardUpT: 0,
-  formYaw: .9, formT: .9, music: 0, fog: 0, onBoard: false, found: [] };
+  formYaw: .9, formT: .9, music: 0, fog: 0, onBoard: false, found: [], rideT: 0 };
 const pos = new T.Vector3(HATCH.x + .1, 1.55, HATCH.z + .55); let yaw = Math.PI + .05, pitch = -.08;
 const ret = { pos: new T.Vector3(), yaw: 0, pitch: 0 };
 const RAIN = [.25, .6, 1];
@@ -633,10 +658,17 @@ candles.forEach(c => things.push({ pos: c.pos, range: 1.5, label: () => c.target
   act: () => { if (S.match > 0) { c.target = 1; c.level = .08; setTimeout(sfx.catch, 500); } else strike(); } }));
 things.push({ pos: new T.Vector3(HATCH.x, .3, HATCH.z), range: 1.6, wide: true, walkOnly: true, label: () => 'climb back down to the bedroom',
   act: () => { if (S.busy) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth(); setTimeout(() => { if (window.Wrenhaven && Wrenhaven.go('../bedroom/index.html?from=attic')) return; location.href = '../bedroom/index.html?from=attic'; }, 800); } });
-// 1. the rocking horse: rock it enough and something falls from under the saddle
+// 1. the rocking horse: rock it enough and something falls from under the saddle (or climb on and ride it)
+function dropKey() { if (S.keyOut) return; S.keyOut = true; setTimeout(() => { key.visible = true; key.position.set(-.55, .004, .12); key.rotation.x = Math.PI / 2; sfx.clink(); }, 600); }
 things.push({ pos: new T.Vector3(-.72, .5, -.2), range: 1.6, label: () => 'rock the horse', act: () => {
-  S.horseAmp = Math.min(S.horseAmp + .12, .2); sfx.creak(1.3); S.rocks++;
-  if (S.rocks === 4 && !S.keyOut) setTimeout(() => { S.keyOut = true; key.visible = true; key.position.set(-.55, .004, .12); key.rotation.x = Math.PI / 2; sfx.clink(); }, 600); } });
+  S.horseAmp = Math.min(S.horseAmp + .12, .2); sfx.creak(1.3); S.rocks++; if (S.rocks >= 4) dropKey(); } });
+things.push({ pos: new T.Vector3(-.72, .55, -.2), range: 1.7, wide: true, label: () => 'climb on the rocking horse', act: () => settle('horse') });
+// the seats: you sit, look about, and W or S or E gets you up again
+things.push({ pos: new T.Vector3(STOOL.x, .45, STOOL.z), range: 1.6, wide: true, label: () => 'sit on the reading stool', act: () => settle('stool') });
+things.push({ pos: new T.Vector3(CUSH.x, .12, CUSH.z), range: 1.7, wide: true, label: () => 'sit on the cushion by the north window', act: () => settle('cushion') });
+things.push({ pos: new T.Vector3(0, .3, 3.5), range: 2.0, wide: true, label: () => 'sit in the quilt nest', act: () => settle('nestsit') });
+things.push({ pos: new T.Vector3(0, .3, 3.5), range: 9, modes: ['nestsit'], label: () => 'lie back and listen', act: () => settle('nest') });
+things.push({ pos: new T.Vector3(0, .3, 3.5), range: 9, modes: ['nest'], label: () => 'sit up', act: () => settle('nestsit') });
 things.push({ pos: new T.Vector3(-.55, .05, .12), range: 1.7, label: () => S.keyOut && !S.hasKey ? 'pick up the little brass key' : null, act: () => {
   S.hasKey = true; key.visible = false; sfx.clink(); found('horse', 'A small brass key was hidden under the horse\'s saddle.'); } });
 // 2. the locked photograph trunk
@@ -663,7 +695,7 @@ things.push({ pos: new T.Vector3(CT.x - .05, .45, CT.z - .2), range: 1.5, label:
   const len = sfx.musicBox() || 14; S.music = len; S.formT = Math.atan2(pos.x - form.position.x, pos.z - form.position.z);
   setTimeout(() => { if (S.music > 0) found('music', 'The dress form turned round to listen to the music box.'); }, 5000); } });
 // 8. the quilt nest
-things.push({ pos: new T.Vector3(0, .3, 3.6), range: 2.0, wide: true, walkOnly: true, label: () => 'curl up in the quilt nest', act: () => settle('nest') });
+things.push({ pos: new T.Vector3(0, .3, 3.6), range: 2.0, wide: true, walkOnly: true, label: () => 'lie down in the quilt nest', act: () => settle('nest') });
 things.push({ pos: new T.Vector3(.85, .3, 3.28), range: 1.5, label: () => S.mode === 'nest' ? null : 'pick up the folded shawl', act: () => { sfx.cloth(); showNote('Soft plum wool, darned twice. It smells of cedar and rain, and very faintly of tea.'); } });
 
 function showNote(txt) { $('note').innerHTML = txt; $('note').classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').classList.remove('on'), 4200); }
@@ -671,9 +703,9 @@ function litNear(p, r) { return candles.some(c => c.level > .5 && c.pos.distance
 let current = null;
 function findThing() {
   if (S.reading) return { label: () => 'put it down', act: closePage };
-  const fwd = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); let best = null, bs = -1;
+  const fwd = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion); let best = null, bs = -1; if (S.mode !== 'walk') { const m = things.find(t => t.modes && t.modes.includes(S.mode)); if (m && m.label()) return m; }
   for (const th of things) { if (th.walkOnly && S.mode !== 'walk') continue; if (th.hammockOnly && S.mode !== 'hammock') continue;
-    if (S.mode !== 'walk' && !th.hammockOnly) continue;
+    if (th.modes ? !th.modes.includes(S.mode) : (S.mode !== 'walk' && !th.hammockOnly)) continue;
     const d = th.pos.clone().sub(camera.position), dist = d.length(); if (dist > th.range) continue;
     const dot = d.normalize().dot(fwd); if (dot < (th.wide ? .35 : .6)) continue; if (!th.label()) continue;
     const sc = dot - dist * .15 - (th.wide ? .25 : 0); if (sc > bs) { bs = sc; best = th; } }
@@ -681,12 +713,16 @@ function findThing() {
   return best;
 }
 function settle(mode) {
-  if (S.busy) return; S.busy = true; $('fade').classList.add('on'); sfx.cloth();
+  if (S.busy) return; if (mode !== 'walk' && !S.toldUp) { S.toldUp = 1; setTimeout(() => showNote('W or S gets you up again.'), 1400); } S.busy = true; $('fade').classList.add('on'); sfx.cloth();
   setTimeout(() => {
     if (S.mode === 'walk') { ret.pos.copy(pos); ret.yaw = yaw; ret.pitch = pitch; }
     S.mode = mode;
     if (mode === 'hammock') { pos.set(HM.x - .02, .78, HM.z0 + .35); yaw = Math.PI; pitch = .55; }
     else if (mode === 'nest') { pos.set(-.1, .45, 3.25); yaw = Math.PI - .1; pitch = .2; S.nestT = 0; }
+    else if (mode === 'nestsit') { pos.set(-.1, .78, 3.2); yaw = Math.PI - .05; pitch = -.04; }
+    else if (mode === 'stool') { pos.set(STOOL.x, .98, STOOL.z); yaw = Math.PI * .75; pitch = -.18; }
+    else if (mode === 'cushion') { pos.set(CUSH.x, .72, CUSH.z + .08); yaw = -.12; pitch = .22; }
+    else if (mode === 'horse') { pos.set(-.72, 1.1, -.18); yaw = Math.PI; pitch = -.05; S.rideT = 0; S.horseAmp = .05; sfx.creak(1.2); }
     else { pos.copy(ret.pos); yaw = ret.yaw; pitch = ret.pitch; }
     $('fade').classList.remove('on'); setTimeout(() => { S.busy = false; }, 500);
   }, 750);
@@ -731,7 +767,34 @@ function startMusic() { if (!A.ctx || !/^https?:$/.test(location.protocol)) retu
 function setSound(v) { S.sound = v; if (RM) RM.setOn(v); $('snd').setAttribute('aria-pressed', String(v)); }
 [0, 1, 2].forEach(i => $('w' + i).addEventListener('click', () => setRain(i)));
 $('snd').addEventListener('click', () => setSound(!S.sound)); $('jr').addEventListener('click', () => read('journal'));
-function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); startMusic(); } catch (e) {} }
+// The world outside the round windows: the 3D headland (web/tower/exterior.html, the same one behind the circle room's Sea Bay) runs in one small hidden frame.
+// Every frame it is told where you stand and look; its picture is read by the window glass shader, which bends it through the raindrops.
+// The south window looks out over the sea and lighthouse; the north window looks over the redwoods and the cottage on its point. Only the window you face is live; the other keeps its painted sky.
+// Loaded after you climb up (not at page load), and skipped with ?noext or when opened from disk.
+const ext = { frame: null, tex: null, k: 0, t0: 0, side: 1 };
+function startExterior() {
+  if (/[?&]noext\b/.test(location.search) || !/^https?:$/.test(location.protocol)) return;
+  const f = ext.frame = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
+  f.style.cssText = 'position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1';
+  const size = () => { const k = Math.min(1, 640 / Math.max(innerWidth, innerHeight)); f.style.width = Math.round(innerWidth * k) + 'px'; f.style.height = Math.round(innerHeight * k) + 'px'; };
+  size(); addEventListener('resize', size);
+  f.src = new URL('../tower/exterior.html?embed=1&nopolish=1&backdrop=1&view=window', location.href).href;
+  f.addEventListener('load', () => { try { const c = f.contentDocument.getElementById('view'); if (!c) return;
+    ext.tex = new T.Texture(c); ext.tex.minFilter = ext.tex.magFilter = T.LinearFilter; ext.tex.generateMipmaps = false; ext.t0 = performance.now(); } catch (e) { ext.frame = null; } });
+  document.body.appendChild(f);
+}
+const EXT_D = { 1: 10 * Math.PI / 180, '-1': 135 * Math.PI / 180 }, EXT_BASE = { 1: [Math.cos(100 * Math.PI / 180) * 1.6, 0, Math.sin(100 * Math.PI / 180) * 1.6], '-1': [.9, .3, 2.4] };
+const fwTmp = new T.Vector3();
+function extStep(dt) {
+  const w = ext.frame && ext.tex && ext.frame.contentWindow; if (!w) return;
+  camera.getWorldDirection(fwTmp); const side = fwTmp.z >= 0 ? 1 : -1, D = EXT_D[side], cD = Math.cos(D), sD = Math.sin(D), b = EXT_BASE[side], k = .12;
+  const ox = camera.position.x, oz = camera.position.z - side * (HL + .1);
+  w.WV_CAM = { p: [b[0] + (ox * cD - oz * sD) * k, b[1] + (camera.position.y - WIN_Y) * k, b[2] + (ox * sD + oz * cD) * k], lift: 0,
+    yaw: Math.atan2(fwTmp.z, fwTmp.x) + D, pitch: Math.asin(clamp(fwTmp.y, -1, 1)), fov: camera.fov, aspect: camera.aspect, mood: S.rain === 2 ? 'storm' : 'rain' };
+  ext.tex.needsUpdate = true; if (performance.now() - ext.t0 > 2500) ext.k = Math.min(1, ext.k + dt * .8);
+  for (const sd of [-1, 1]) { const m = winMats[sd]; m.uniforms.uExt.value = ext.tex; m.uniforms.uK.value = sd === side ? ext.k : 0; }
+}
+function begin() { if (S.started) return; S.started = true; $('veil').classList.add('gone'); $('ctl').hidden = false; try { startAudio(); startMusic(); } catch (e) {} startExterior(); }
 $('enter').addEventListener('click', begin);
 
 // ---------- movement ----------
@@ -748,6 +811,7 @@ function collide(p) {
 }
 let bob = 0;
 function move(dt) {
+  if (S.mode !== 'walk' && !S.reading && !S.busy && S.started && (keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown)) { settle('walk'); return; }
   if (S.mode !== 'walk' || S.reading || S.busy) return;
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - touch.mz;
   let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.mx;
@@ -791,6 +855,7 @@ function frame() {
   if (S.match > 0) { S.match -= dt; const k = clamp(S.match / .6, 0, 1) * (.9 + .1 * Math.sin(t * 30)); matchGroup.userData.flame.scale.set(.022 * k, .05 * k, 1); matchLight.intensity = 1.6 * k; if (S.match <= 0) { matchGroup.visible = false; matchLight.intensity = 0; } }
   warmAmb.intensity = .02 * lit; winU.uWarm.value = clamp(lit * .2, 0, 1.2);
   below.intensity = 2 + .3 * Math.sin(t * 7) + .2 * Math.sin(t * 13);
+  lanternL.intensity = (3.2 + .25 * Math.sin(t * 5.3) + .15 * Math.sin(t * 11.1)) * (1 + S.flash * .1);
 
   // moths drift over the creaking board while the board is down, brighter with more candles lit
   const mothOn = S.boardUpT ? 0 : clamp((lit - 1) * .35, 0, .9);
@@ -798,7 +863,9 @@ function frame() {
     m.s.material.opacity = ease(m.s.material.opacity, mothOn * (.6 + .4 * Math.sin(t * 5 + i)), 1.5, dt); });
 
   // the horse, the lids, the board, the dress form, the fog
-  S.horseAmp = Math.max(0, S.horseAmp - dt * .03); S.horsePh += dt * 3.2; horse.rotation.x = Math.sin(S.horsePh) * S.horseAmp;
+  if (S.mode === 'horse') { S.horseAmp = ease(S.horseAmp, .17, .5, dt); S.rideT += dt; if (S.rideT > 4.5) { S.rocks = 4; dropKey(); } camera.position.y += Math.sin(S.horsePh) * S.horseAmp * .18; camera.rotation.x += Math.sin(S.horsePh) * S.horseAmp * .45; }
+  else S.horseAmp = Math.max(0, S.horseAmp - dt * .03);
+  S.horsePh += dt * 3.2; horse.rotation.x = Math.sin(S.horsePh) * S.horseAmp;
   S.ptOpen = ease(S.ptOpen, S.ptOpenT, 2.5, dt); ptLid.rotation.z = S.ptOpen * 1.7;
   S.ctOpen = ease(S.ctOpen, S.ctOpenT, 2, dt); ctLid.rotation.z = S.ctOpen * 1.5;
   S.boardUp = ease(S.boardUp, S.boardUpT, 3, dt); board.rotation.z = S.boardUp * .9; tin.position.y = -.03 + S.boardUp * .05;
@@ -808,6 +875,7 @@ function frame() {
 
   // hint
   if (S.started) { const th = findThing(); current = th; const el = $('hint'); if (th && !S.busy) { const txt = th.label(); if (el.dataset.t !== txt) { el.dataset.t = txt; el.innerHTML = '<b>E</b>' + txt; } el.classList.add('on'); } else el.classList.remove('on'); }
+  extStep(dt);
   audioFrame();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
