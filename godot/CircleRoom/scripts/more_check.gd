@@ -224,7 +224,7 @@ func _ready() -> void:
 					await shot("hug_g%d_close" % i)
 		await moment("hug_g%d" % i, watching, 40.0, 0.7, true)
 		ok("G hug %d: both arrive, clear of furniture and walls, not through your eyes" % i, nearest.hugging and nearest.clear and nearest.head > 0.45, nearest)
-		ok("G hug %d: they say they missed you" % i, t.hugs.missed.any(func(x): return heard_line(str(x[0][1]).left(20))), seen)
+		ok("G hug %d: they say they missed you" % i, t.hugs.missed.any(func(x): return x.any(func(l): return not "{" in str(l[1]).left(20) and heard_line(str(l[1]).left(20)))), seen)
 		await home()
 	# blushing
 	stand()
