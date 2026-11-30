@@ -639,13 +639,12 @@ func _lighthouse() -> void:
 		var turn := Node3D.new()
 		turn.rotation.y = spec[2]
 		beam.add_child(turn)
-		var m := _lit(Color(1.0, .953, .769, 0.0))
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		m.disable_fog = true
-		_put(_cyl(0.0, spec[0], spec[1], 24, false), m, Vector3(spec[1] * .5, 0, 0), turn, Vector3(0, 0, PI / 2))
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/beam.gdshader")
+		m.set_shader_parameter("reach", spec[1])
+		var cone := _cyl(0.0, spec[0], spec[1], 32, false)
+		cone.rings = 12
+		_put(cone, m, Vector3(spec[1] * .5, 0, 0), turn, Vector3(0, 0, PI / 2))
 		beams.append(m)
 	lamp_sprite = _glow(Color("fff3c4"), Vector2(10, 10), 1.0, beam.position, null, 2.2)
 
@@ -807,9 +806,10 @@ func _process(dt: float) -> void:
 	var f1 := pow(maxf(0.0, face), 10)
 	var f2 := pow(maxf(0.0, -face), 10)
 	var strength: float = now.beam
-	beams[0].albedo_color.a = .04 * strength
-	beams[1].albedo_color.a = (.07 + .5 * f1) * strength
-	beams[2].albedo_color.a = (.07 + .5 * f2) * strength
+	var glare := [.04, .07 + .5 * f1, .07 + .5 * f2]
+	for i in 3:
+		beams[i].set_shader_parameter("strength", glare[i] * strength)
+		beams[i].set_shader_parameter("tint", Color(1.0, .953, .769) * minf(1.0, strength))
 	lamp_sprite.material_override.set_shader_parameter("strength", (.6 + .4 * maxf(f1, f2)) * strength)
 	lamp_sprite.scale = Vector3.ONE * 10.0 * (1.0 + .9 * maxf(f1, f2))
 	# the ferry rides the swell and creeps along the far water
