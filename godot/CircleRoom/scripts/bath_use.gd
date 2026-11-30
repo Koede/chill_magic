@@ -63,8 +63,13 @@ func add_item(box: Array, text: String, fn: Callable, rng: float, enabled: Calla
 func add_person(who: String, name_: String, fn: Callable) -> void:
 	items.append({"who": who, "label": "talk to " + name_, "fn": fn, "range": 2.6, "enabled": func(): return seat == null, "box": AABB()})
 
+## Every spoken line is cleaned here before it is shown: stage cues such as [giggles] are directions, not words.
+static func clean(line: String) -> String:
+	var bare := RegEx.create_from_string("\\[[^\\]]*\\]").sub(line, "", true)
+	return RegEx.create_from_string(" {2,}").sub(bare, " ", true).replace(": ,", ":").strip_edges()
+
 func _note(t: String, secs := 5.0) -> void:
-	note.text = t
+	note.text = clean(t)
 	note_t = secs
 
 func _tap() -> void:

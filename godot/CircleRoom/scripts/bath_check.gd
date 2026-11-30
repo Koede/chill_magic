@@ -6,6 +6,7 @@ extends Node
 @onready var b = get_parent()
 var bad := 0
 var peak := -200.0
+var cued := []             # lines seen on screen with a [stage cue] still in them
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
@@ -17,6 +18,8 @@ func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 func _process(_dt: float) -> void:
+	if b.use.note.text.contains("[") and not b.use.note.text in cued:
+		cued.append(b.use.note.text)
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
@@ -117,6 +120,18 @@ func play(name_: String) -> void:
 	ok(name_ + " finishes", not b.wash.busy, "%.1f s, they moved %.1f m" % [clock, travelled])
 	ok(name_ + " is heard", peak > -50.0, "loudest %.1f dB" % peak)
 
+# every line the bath can say, from its data files
+func spoken(v, out: Array) -> void:
+	if v is String:
+		if v.contains("["):
+			out.append(v)
+	elif v is Array:
+		for x in v:
+			spoken(x, out)
+	elif v is Dictionary:
+		for x in v.values():
+			spoken(x, out)
+
 func _ready() -> void:
 	DirAccess.make_dir_absolute("res://shots")
 	await wait(2.0)
@@ -125,6 +140,16 @@ func _ready() -> void:
 	ok("Wynn wears shorts under her skirt", b.folk["second"].find_child("Shorts", true, false) != null)
 	var wraps := [b.wash.you, b.body.root].map(func(n): return n.find_child("Wrap", true, false))
 	ok("your own body wears a solid linen wrap", wraps.all(func(w): return w != null and w.visible and not "ALPHA =" in w.material_override.shader.code and w.get_parent().find_children("*", "MeshInstance3D", true, false).all(func(m): return m == w or not m.visible)), wraps)
+	var with_cues := []
+	for f in ["bath_lines", "pipe"]:
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % f))
+		spoken(d.lines if f == "pipe" else d, with_cues)
+	for t in b.wash.data.takes.values():
+		for e in t.events:
+			if e[1] == "note":
+				spoken(e[2][0], with_cues)
+	var left := with_cues.filter(func(l): return "[" in BathUse.clean(l) or "]" in BathUse.clean(l))
+	ok("cleaning takes every stage cue out", not with_cues.is_empty() and left.is_empty(), [with_cues.size(), left])
 	view(Vector2(1.0, 6.3), Vector2(3.4, 2.5))
 	await wait(0.5)
 	await shot("room")
@@ -151,6 +176,7 @@ func _ready() -> void:
 	await wait(5.0)
 	await shot("basin_steam")
 	ok("you can walk again", not b.use.locked and not b.wash.on)
+	ok("no stage cue was printed", cued.is_empty(), cued)
 	await shot("after")
 	print("FPS ", Engine.get_frames_per_second())
 	print("BATH CHECK DONE, failures: ", bad)
