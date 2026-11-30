@@ -100,7 +100,9 @@ func _things() -> void:
 		func(): return ("push the green book back" if open else "tip the green book") if _on_gallery() else "",
 		func():
 			open = not open
-			hands.sound("door_creak_open.ogg" if open else "drawer_open.ogg", -8.0), {"wide": true, "pri": 0.2})
+			hands.sound("door_creak_open.ogg" if open else "drawer_open.ogg", -8.0)
+			if open:
+				hands.touched("elenwe", "touchedBooks"), {"wide": true, "pri": 0.2})
 	hands.add("step_through", hands.at(door_point()), 1.9,
 		func(): return "step through" if _on_gallery() and swing > 0.9 else "", step_through)
 	hands.add("step_back", hands.at(AT + Vector3(0, 1.0, 1.0)), 1.6,
@@ -113,7 +115,8 @@ func _things() -> void:
 			tin = not tin
 			hands.sound("drawer_open.ogg", -8.0)
 			if tin:
-				hands.read("nookTin"))
+				hands.read("nookTin")
+				hands.touched("juniper", "touchedTea"))
 	hands.add("nook_box", hands.at(AT + Vector3(-0.2, 0.65, -0.67)), 1.3,
 		func(): return "wind the music box" if inside and box_left <= 0.0 else "", wind)
 	# its cushions and the reading chair
@@ -139,6 +142,7 @@ func wind() -> void:
 		music.stream = hands.cozy.melody(BOX_NOTES, 0.42, 0.14)
 		add_child(music)
 	music.play()
+	hands.noticed("room.musicBox")
 
 # a short fade to black, the move, and back
 func _through(move: Callable) -> void:
@@ -200,6 +204,7 @@ func _den(dt: float) -> void:
 		panel_time = 0.0
 		lap = 0.0
 		hands.sound("door_creak_open.ogg", -6.0, panel.global_position)
+		hands.noticed("room.trapdoor")
 	if panel_open:
 		panel_time += dt
 		if panel_time > 50.0:
