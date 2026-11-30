@@ -28,7 +28,8 @@ float mound(float dx, float left, float right, float crown) {
 }
 void vertex() { local = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	float az = mod(degrees(atan(local.z, local.x)), 360.0);
+	// degrees along the canvas: the web room turns its painted cylinder so that this is the bearing plus a quarter turn
+	float az = mod(degrees(atan(local.z, local.x)) + 90.0, 360.0);
 	vec2 p = vec2(az * PX, (63.2 - local.y) / 120.0 * H);
 	vec3 col = p.y < HZ ? mix(sky0, sky1, clamp(p.y / HZ, 0.0, 1.0)) : mix(sea1, sea0, clamp((p.y - HZ) / (H - HZ), 0.0, 1.0));
 	if (stars > 0.0 && p.y < HZ * 0.9) {

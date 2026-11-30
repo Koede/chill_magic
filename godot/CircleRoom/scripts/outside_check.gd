@@ -121,6 +121,65 @@ func _ready() -> void:
 	if seen.size() > 0:
 		ok("golden hour and night look different", seen.night.get_luminance() + 0.1 < seen.golden.get_luminance(), [seen.night, seen.golden])
 	ok("the lanterns burn low by day", night_energy > 0.0 and sky.night_lamps.all(func(e): return e[0][1] <= e[1] + 0.001), [lamp.light_energy, night_energy])
+	# the lighthouse's beam, swung full on the window, stays something you can see through
+	sky.set_tod(0)
+	sky.set_rain(0)
+	sky.snap()
+	look(eye, glass)
+	await wait(0.4)
+	var to: Vector3 = out.cam.position - out.beam.position
+	var facing := atan2(-to.z, to.x)
+	var worst_glare := 0.0
+	for turn in [-0.09, 0.0, 0.09]:
+		var images := []
+		for lit in [true, false]:
+			out.set_process(true)
+			out.t = fposmod(facing + turn, TAU) / 0.7
+			await frames(2)
+			out.set_process(false)
+			out.beam.visible = lit
+			await frames(2)
+			var view := await picture()
+			if view != null:
+				images.append(out.get_texture().get_image())
+		out.beam.visible = true
+		if images.size() == 2:
+			if turn == 0.0:
+				images[0].save_png("res://shots/outside_beam_facing.png")
+			var solid := 0
+			var total := 0
+			for y in range(0, images[0].get_height(), 4):
+				for x in range(0, images[0].get_width(), 4):
+					var with_beam: Color = images[0].get_pixel(x, y)
+					var no_beam: Color = images[1].get_pixel(x, y)
+					total += 1
+					# well away from the lamp itself, how much of the view the beam all but hides
+					if with_beam.get_luminance() - no_beam.get_luminance() > 0.45:
+						solid += 1
+			worst_glare = maxf(worst_glare, float(solid) / total)
+	out.set_process(true)
+	ok("the beam stays translucent", worst_glare < 0.02, worst_glare)
+
+	# the golden sky through the roof is graded, not one flat colour
+	sky.set_tod(2)
+	sky.snap()
+	look(c + Vector3(0.1, 1.62, 0.1), c + Vector3(-0.4, 6.0, -0.3))
+	if not room.parts.sky.on:
+		room.flip("sky")
+	await wait(2.8)
+	var up := await picture()
+	if up != null:
+		var seen_sky := []
+		for y in range(0, up.get_height(), 12):
+			for x in range(up.get_width() / 5, up.get_width() * 4 / 5, 12):
+				var px := up.get_pixel(x, y)
+				if px.get_luminance() > 0.3:
+					seen_sky.append(px.r - px.b)      # how warm
+		seen_sky.sort()
+		var spread: float = seen_sky[seen_sky.size() * 19 / 20] - seen_sky[seen_sky.size() / 20] if seen_sky.size() > 40 else 0.0
+		ok("the golden sky is graded", spread > 0.15, [spread, seen_sky.size()])
+		up.save_png("res://shots/outside_golden_graded.png")
+
 	# from the gallery, looking down into the room, the open sky must not lie over it
 	sky.set_tod(2)
 	sky.set_rain(0)

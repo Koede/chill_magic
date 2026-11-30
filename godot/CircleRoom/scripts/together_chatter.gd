@@ -27,10 +27,14 @@ var with_count := 0
 var jealous_said := false
 var pack_list := {}          # id -> a dare from duo.json
 var pack_for_you := []       # the ones they may set you
+var voice                    # scripts/voice.gd: their small voices
+var next_cue := ""
 
 func setup(r) -> void:
 	super.setup(r)
 	ambient = not Slot.testing(self)
+	voice = preload("res://scripts/voice.gd").new()
+	add_child(voice)
 	for d in data.duo.dares.list:
 		if pack_list.has("p:" + d.id):
 			continue
@@ -45,13 +49,24 @@ func hush() -> void:
 	super.hush()
 
 # ---------------------------------------------------------------- talk that stops nothing
-func murmur(who: String, text, secs := 0.0) -> void:
+func line(who: String, text, hold := 0.0) -> void:
+	var cue := next_cue
+	next_cue = ""
+	if text != null and not leaving:
+		voice.speak(who, fill(who, str(text)), cue)
+	await super.line(who, text, hold)
+
+func giggle(who: String) -> void:
+	voice.giggle(who)
+
+func murmur(who: String, text, secs := 0.0, cue := "") -> void:
 	if text == null:
 		return
 	var s := fill(who, str(text))
 	murmured = "%s:  %s" % [NAMES[who], s]
 	say_label.text = murmured
 	talking = secs if secs > 0.0 else 1.6 + s.length() * 0.05
+	voice.speak(who, s, cue)
 	folk.figures[who].talk = minf(talking, s.length() * 0.05)
 
 func _hush() -> void:
@@ -75,12 +90,23 @@ func noticed(what: String) -> void:
 		list = data.extra[who].room.get("lampOff")
 	elif what.begins_with("weather."):
 		list = data.extra[who].weather.get(what.trim_prefix("weather."))
+	elif what.begins_with("room."):
+		list = data.extra[who].room.get(what.trim_prefix("room."))
 	if not (list is Array) or list.is_empty():
 		return
 	react_in = 7.0
 	idle_in = maxf(idle_in, 12.0)
 	if what in ["storm", "thunder"]:
 		flash(who, "wide", 0.9)
+	murmur(who, pick(list, who + what))
+
+# you laid a hand on something of hers: she answers, whatever was said a moment ago
+func touched(who: String, what: String) -> void:
+	var list: Array = data.extra[who].reactions.get(what, [])
+	if not ambient or busy or menu_open or in_bed or list.is_empty():
+		return
+	react_in = 7.0
+	idle_in = maxf(idle_in, 12.0)
 	murmur(who, pick(list, who + what))
 
 # a piece of the room was moved (room.gd flip)
@@ -100,14 +126,18 @@ func part_moved(part: String, on: bool) -> void:
 func _recent(what: String, secs := 240.0) -> bool:
 	return did.get("what", "") == what and clock - float(did.t) < secs
 
+# the hour and the weather outside (scripts/sky.gd)
+func sky() -> Node:
+	return room.get_node("Sky")
+
 func apt(when: String, bed: bool) -> bool:
 	match when:
 		"any": return true
 		"tea": return not bed and room.parts.tea.on
-		"rain": return not bed              # it always rains here, so far
-		"storm": return false
-		"morning": return not bed and day_part() == "morning"
-		"night": return not bed
+		"rain": return not bed and sky().rain >= 1
+		"storm": return not bed and sky().rain == 2
+		"morning": return not bed and (sky().tod == 1 or day_part() == "morning")
+		"night": return not bed and sky().tod == 0
 		"read": return not bed and _recent("read", 400.0)
 		"bed": return bed
 		"sleepy": return bed and (tucked or day_part() == "late" or bed_clock > 240.0)
@@ -135,7 +165,7 @@ func play_duet(beats: Array, bed: bool) -> bool:
 		var turned: bool = not bed and beat.size() > 3 and beat[3] == "other"
 		if turned:
 			_look_up(who, eyes_of(other(who)))
-		murmur(who, beat[1])
+		murmur(who, beat[1], 0.0, beat[2] if beat.size() > 2 else "")
 		while talking > 0.0 and not busy:
 			await get_tree().process_frame
 		if turned:
@@ -182,6 +212,8 @@ func _process(dt: float) -> void:
 	clock += k
 	super._process(dt)
 	react_in -= k
+	if say_label.text == "" and voice.left > 0 and voice.gap == voice.GAP / voice.rate:
+		voice.stop()      # the words are gone, so is the voice; a giggle runs its four notes
 	if talking > 0.0:
 		talking -= k
 		if talking <= 0.0:
@@ -300,8 +332,14 @@ func get_into_bed() -> void:
 	bed_clock = 0.0
 	late_bed = false
 	if ambient:
-		var ways: Array = data.duo.bedtime.gettingIn
-		play_duet(ways[randi() % ways.size()], true)
+		_bedtime_talk()
+
+# the two of them settling in, then one on the bed itself
+func _bedtime_talk() -> void:
+	var ways: Array = data.duo.bedtime.gettingIn
+	if await play_duet(ways[randi() % ways.size()], true) and in_bed and not menu_open:
+		var who: String = BOTH[randi() % 2]
+		murmur(who, pick(data.extra[who].room.sleep, who + "sleep"))
 
 func get_up() -> void:
 	tucked = false
@@ -314,6 +352,7 @@ func tuck_in() -> void:
 
 func _beats(beats: Array) -> void:
 	for beat in beats:
+		next_cue = beat[2] if beat.size() > 2 else ""
 		await line(beat[0], beat[1])
 
 func tuck_extra(stage: String) -> void:
@@ -362,11 +401,25 @@ func goodbye() -> void:
 
 # ---------------------------------------------------------------- stories, leaves and stars
 func extra_options(who: String) -> Array:
-	return [["Ask her for a story", "story"]] if who == "juniper" else []
+	return [["Ask her for a story", "story"]] if who == "juniper" else [["Ask her to read your leaves", "leaves"]]
 
 func extra_choice(who: String, id) -> void:
 	if str(id) == "story":
 		await tell_story(who)
+	elif str(id) == "leaves":
+		await elenwe_reading()
+
+# Elenwë reads a cup herself, from her own cards
+func elenwe_reading() -> void:
+	var who := "elenwe"
+	await come(who, 0.66)
+	await you("(You hand her your cup.)")
+	face(who, "blush", 0.4)
+	var card: Dictionary = pick(data.extra[who].fortuneReading, "ereading")
+	await choose("Read in your cup by Elenwë\n\n%s   %s\n\n%s" % [card.g, card.n, card.f], [["Put the card down", 1]])
+	cam = {"look": func(): return eyes_of(who), "k": 2.5}
+	await line(who, card.s)
+	await fond(who, 1)
 
 func tell_story(who: String) -> void:
 	await come(who, 0.85)
@@ -403,6 +456,12 @@ func stargaze() -> void:
 	var who: String = BOTH[randi() % 2]
 	cam = {"look": func(): return eyes_of(who), "k": 2.2}
 	await line(who, extra(who, ["constellations", "starsTalk", "starsSleepy"][2 if day_part() == "late" else randi() % 2]))
+
+# said when her hand is in yours
+func held_line(who: String) -> void:
+	var list: Array = data.extra[who].reactions.get("handHeld", [])
+	if not list.is_empty():
+		await line(who, pick(list, who + "handHeld"))
 
 # ---------------------------------------------------------------- the pack's dares for the bottle
 func _mine(text: String) -> String:
@@ -499,9 +558,7 @@ func act(action: String, who: String) -> void:
 			lids_to = 0.0
 		"hold-hands":
 			await scoot(who, "beside")
-			f.hands = hold_hand(who)
-			face(who, "blush", 0.7)
-			await wait(0.8)
+			await hold_for_a_round(who)
 		"whisper":
 			await wait(0.5)
 			f.tilt_to = 0.0
@@ -518,6 +575,7 @@ func act(action: String, who: String) -> void:
 			f.hands = null
 		"tea", "braid": await wait(1.5)
 		"tickle":
+			giggle(who)
 			await wait(0.7)
 			await you(["Ha! That tickles!", "Stop, stop! Mercy!"][randi() % 2])
 		"compliment", "exchange": face(who, "blush", 1.0)

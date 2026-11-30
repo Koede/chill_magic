@@ -215,6 +215,11 @@ func noticed(what: String) -> void:
 	if room.together != null and room.together.has_method("noticed"):
 		room.together.noticed(what)
 
+# a touch of something that is hers
+func touched(who: String, what: String) -> void:
+	if room.together != null and room.together.has_method("touched"):
+		room.together.touched(who, what)
+
 func _ui() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5

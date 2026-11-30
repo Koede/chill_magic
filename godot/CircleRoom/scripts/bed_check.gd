@@ -31,15 +31,15 @@ func shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/together_%s.png" % n)
 
-func _process(_dt: float) -> void:
-	if watch_cam:
+func _process(dt: float) -> void:
+	if watch_cam and dt > 0.0:      # judged as speeds, so they mean the same at any frame rate
 		var at: Vector3 = room.player.position
-		if cam_frames > 0 and at.distance_to(cam_last) > cam_step:
-			cam_step = at.distance_to(cam_last)
+		if cam_frames > 0 and at.distance_to(cam_last) / dt > cam_step:
+			cam_step = at.distance_to(cam_last) / dt
 			cam_where = doing
 		var ahead: Vector3 = -room.player.global_basis.z
 		if cam_frames > 0 and t.dim < 0.7:
-			turn_step = maxf(turn_step, ahead.angle_to(look_last))
+			turn_step = maxf(turn_step, ahead.angle_to(look_last) / dt)
 		look_last = ahead
 		cam_away = maxf(cam_away, at.distance_to(t.bed_eye()))
 		cam_last = at
@@ -111,6 +111,7 @@ func camera_run() -> void:
 	t.cam.erase("look")
 	me.yaw += 0.5
 	me.pitch = -0.2
+	me.rotation = Vector3(me.pitch, me.yaw, 0)
 	look_last = -me.global_basis.z      # that turn was yours, not a snap
 	await wait(0.1)
 	var turned: Vector3 = -me.global_basis.z
@@ -123,8 +124,8 @@ func camera_run() -> void:
 	await watch("cam_look", 30.0, 1.0)
 	watch_cam = false
 	ok("the camera was watched", cam_frames > 600, cam_frames)
-	ok("in bed the camera never jumps", cam_step < 0.07, "%.3f m in one frame, during %s" % [cam_step, cam_where])
-	ok("in bed the view never snaps round", turn_step < 0.12, "%.3f rad in one frame at most" % turn_step)
+	ok("in bed the camera never jumps", cam_step < 4.0, "%.2f m/s at most, during %s" % [cam_step, cam_where])
+	ok("in bed the view never snaps round", turn_step < 6.0, "%.2f rad/s at most" % turn_step)
 	ok("in bed the camera stays with you in bed", cam_away < 0.9, "%.2f m from the pillow at most" % cam_away)
 	queue = ["up"]
 	t.bed_menu()

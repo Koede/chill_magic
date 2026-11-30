@@ -3,7 +3,7 @@ extends Node
 ##   -- --featuretest --feature=kiss                     (in the grid: --grid=feat:kiss,feat:pipe,...)
 ## "kiss:juniper" picks one companion; without it both are done. Pictures go to shots/feature/<name>/.
 ## Circle room: talk hug kiss pat dance walk bed tea stars bottle gifts greet desk tea_table lanterns roof curtains
-##              safety menu kissframe leave
+##              safety menu kissframe leave waltz (dance, pat, tuck-in and sleep)
 ## Bath: wash mirror pipe tub
 
 const BATH := ["wash", "mirror", "pipe", "tub"]
@@ -28,6 +28,8 @@ var held := 0
 func _measure() -> void:
 	var me: Camera3D = s.player
 	var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
+	if t.dim > 0.7:
+		return      # behind the curtain nothing is seen
 	for who in ["elenwe", "juniper"]:
 		var f: Dictionary = s.folk.figures[who]
 		head_near = minf(head_near, t.head_of(who).distance_to(me.position))
@@ -150,6 +152,8 @@ func room() -> void:
 			await kiss_framing()
 		"leave":
 			await leaving()
+		"waltz":
+			await waltz()
 		"talk", "hug", "kiss", "pat", "dance":
 			for who in whom:
 				face(who)
@@ -189,7 +193,29 @@ func room() -> void:
 		"stars":
 			await moment("stargazing", t.stargaze, 150.0)
 		"bottle":
+			var sat := {"yes": false}
+			var look := func():
+				while t.own_body == null or not t.own_body.visible or t.stage.lay < 1.0:
+					await get_tree().process_frame
+				sat.yes = true
+				var me: Camera3D = s.player
+				await wait(1.0)
+				var down := Camera3D.new()
+				down.fov = 68
+				down.near = 0.03
+				add_child(down)
+				down.global_position = t.my_seat()
+				down.look_at(Vector3(t.my_seat().x, 0.15, t.my_seat().z).lerp(t.TABLE, 0.35))
+				down.current = true
+				await shot("looking_down")
+				down.global_position = t.my_seat() + Vector3(-0.9, 0.25, 0.4)
+				down.look_at(t.my_seat() + Vector3(0, -0.6, 0))
+				await shot("from_the_side")
+				down.queue_free()
+				me.current = true
+			look.call()
 			await moment("spin the bottle", t.spin_bottle, 240.0)
+			ok("you sit in the circle too, and are gone after", sat.yes and not t.own_body.visible)
 		"greet":
 			process_priority = 1000      # measure after they are posed
 			for visit in [0, 3]:
@@ -408,6 +434,71 @@ func kiss_framing() -> void:
 			ok("%s kiss, %s: her closed eyes are in the open strip" % [kind, who], seen.pictured and seen.eyes, "eyes at %s of the height, lid edge" % [seen.at])
 			await wait(1.0)
 
+# ---------------------------------------------------------------- the waltz and its spin, the pat, lights out
+func waltz() -> void:
+	process_priority = 1000
+	var cloth: AudioStream = t.sounds.cloth
+	var rustles := {"n": 0}
+	t.child_entered_tree.connect(func(c: Node):
+		(func():
+			if c is AudioStreamPlayer and c.stream == cloth:
+				rustles.n += 1).call_deferred())
+	for who in whom:
+		face(who)
+		await wait(0.4)
+		var before: int = t.spins
+		head_near = 10.0
+		hand_ahead = 10.0
+		hand_near = 10.0
+		held = 0
+		measure = true
+		await moment("dance with " + who, func(): await t.dance(who))
+		measure = false
+		ok(who + " finishes the waltz with a spin", t.spins == before + 1, t.spins)
+		ok(who + " keeps her face and hands off the camera as you dance", head_near > 0.5 and held > 30 and hand_ahead > 0.15 and hand_near > 0.35, "head %.2f, hands %.2f ahead and %.2f away, %d frames" % [head_near, hand_ahead, hand_near, held])
+		face(who)
+		await wait(0.4)
+		rustles.n = 0
+		await moment("pat on " + who, func(): await t.pat(who))
+		ok(who + "'s head pat rustles", rustles.n >= 3, rustles.n)
+	var fire = s.player.hands.fire
+	await moment("getting in", t.get_into_bed, 60.0, true)
+	for c in fire.candles:
+		c.target = 1.0
+	if not s.parts.lamps.on:
+		s.flip("lamps")
+	await wait(1.0)
+	var lit: Array = fire.candles.map(func(c): return c.target)
+	rustles.n = 0
+	manual = true
+	var run := func():
+		t.busy = true
+		await t.tuck_in()
+		t.busy = false
+	run.call()
+	var waited := 0.0
+	while not t.menu_open and waited < 60.0:
+		await wait(0.25)
+		waited += 0.25
+	await wait(2.0)
+	await shot("tucked_dark")
+	ok("tucking in puts every candle and the lamps out, with a rustle", not s.parts.lamps.on and fire.candles.all(func(c): return c.target == 0.0 and c.level < 0.2) and rustles.n >= 1, [s.parts.lamps.on, fire.candles.map(func(c): return c.level), rustles.n])
+	t.chosen.emit(0)
+	await wait(1.0)
+	manual = false
+	await moment("getting up", t.get_up, 60.0, true)
+	ok("getting up lights what was lit again", s.parts.lamps.on and fire.candles.map(func(c): return c.target) == lit, fire.candles.map(func(c): return c.target))
+	await moment("getting in again", t.get_into_bed, 60.0, true)
+	rustles.n = 0
+	await moment("sleeping", func():
+		t.busy = true
+		await t.sleep()
+		t.busy = false, 90.0, true)
+	await wait(1.0)
+	ok("sleeping puts them out, with a rustle", not s.parts.lamps.on and fire.candles.all(func(c): return c.target == 0.0) and rustles.n >= 1, rustles.n)
+	await shot("after_sleep")
+	await moment("up for the day", t.get_up, 60.0, true)
+
 # ---------------------------------------------------------------- holding Esc leaves a long moment
 func hold_esc(down: bool) -> void:
 	var e := InputEventKey.new()
@@ -497,9 +588,27 @@ func bath() -> void:
 			set_process(false)
 			await wait(600.0)       # the pipe's own check finishes the run
 		"mirror":
+			b.pos = Vector2(1.6, 3.5)
+			b.yaw = PI / 2
+			b.pitch = 0.0
+			await wait(1.0)
+			DebugFilm.photo(get_viewport(), "res://shots/feature/mirror/resting.png")
 			b.mirror.start_wipe()
-			await wait(2.0)
+			await wait(1.9)
 			ok("the wipe starts", b.mirror.wiping)
+			ok("the glass is wiped clear", b.mirror.cleared_amount() > 0.1, b.mirror.cleared_amount())
+			if DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				var spread: float = b.mirror.reflection_spread()
+				ok("the reflection is a picture, not one flat colour", spread > 0.04, spread)
+				var screen: Vector2 = b.cam.get_viewport().get_visible_rect().size
+				var middle: Vector2 = b.cam.unproject_position(b.mirror.world_at(0.5, b.mirror.WIPE_V)) / screen
+				ok("the wiped glass is mid-screen", absf(middle.x - 0.5) < 0.15 and absf(middle.y - 0.5) < 0.25, middle)
+				var skel: Skeleton3D = b.body.skel
+				for bone in ["J_Bip_R_LowerArm", "J_Bip_R_Hand"]:
+					var at: Vector2 = b.cam.unproject_position(skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)).origin) / screen
+					ok("your arm keeps to the edge: " + bone, at.x > 0.68 or at.y > 0.72, at)
+				DebugFilm.photo(get_viewport(), "res://shots/feature/mirror/wiped.png")
 			await wait(5.0)
 			ok("the wipe ends and lets you go", not b.mirror.wiping and not b.use.locked)
 		"wash", "tub":

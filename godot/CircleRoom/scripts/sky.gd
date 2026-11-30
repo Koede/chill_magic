@@ -251,8 +251,7 @@ func _company() -> void:
 		_remark(["night", "dawn", "gold"][tod])
 	if rain != _said_rain:
 		_said_rain = rain
-		if rain == 2:
-			_remark("storm")
+		_remark("storm" if rain == 2 else ("weather.rain" if rain == 1 else "weather.drizzle"))
 
 func _remark(what: String) -> void:
 	if room.together != null and room.together.has_method("noticed"):
@@ -337,6 +336,7 @@ func _outside(dt: float) -> void:
 		var cloud := r * 0.8
 		dome_m.set_shader_parameter("base", _lin(lerpf(lerpf(lerpf(0.012, 0.42, gold), 0.78, dawn), 0.22, cloud), lerpf(lerpf(lerpf(0.02, 0.6, gold), 0.52, dawn), 0.24, cloud), lerpf(lerpf(lerpf(0.06, 0.95, gold), 0.6, dawn), 0.28, cloud)))
 		dome_m.set_shader_parameter("opacity", open)
+		dome_m.set_shader_parameter("gold", gold * (1.0 - 0.7 * clampf((r - 0.25) / 0.75, 0.0, 1.0)))      # cloud greys it
 		dome_m.set_shader_parameter("rain", clampf(r * 1.2, 0.0, 1.0))
 		dome_m.set_shader_parameter("fall", fmod(t * (1.1 + 1.4 * r), 1.0))
 		dome_m.set_shader_parameter("ext_k", ext_k)

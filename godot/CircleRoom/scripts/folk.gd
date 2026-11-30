@@ -4,6 +4,7 @@ extends RefCounted
 ## Files come from scripts/godot/extract_folk.py. Returns a Node3D whose child "Skel" is the Skeleton3D, or null if the files are missing.
 
 const WRAP_COLOUR := Color(0.16, 0.27, 0.52)      # deep lantern blue
+const YOUR_LINEN := Color(0.46, 0.17, 0.25)        # madder-dyed linen: no skin and no water has this colour
 
 static func load_folk(name: String, height: float, ghost := 0.0, towel := false) -> Node3D:
 	var bp := "res://model/folk/%s-body.glb" % name
@@ -49,7 +50,9 @@ static func load_folk(name: String, height: float, ghost := 0.0, towel := false)
 
 ## Puts the swimsuit on a loaded figure and only then takes her dress off: if the suit cannot be built, the dress stays.
 ## With shorts true it adds solid shorts in the given colour and leaves the clothes on.
-static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 0.541, 0.447)) -> bool:
+## With wrap true your own body is redrawn with a linen bathing wrap on it, solid from the neck to just above the knees:
+## cloth and skin are one surface, so no skin can show through it, from any side or down the folded neck.
+static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 0.541, 0.447), wrap := false) -> bool:
 	var body: MeshInstance3D = null
 	var surface := -1
 	var dress := []
@@ -93,7 +96,7 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 		custom[v * 4 + 3] = arm
 	var out := []
 	out.resize(Mesh.ARRAY_MAX)
-	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]:
+	for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]:
 		out[k] = a[k]
 	out[Mesh.ARRAY_CUSTOM0] = custom
 	var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
@@ -108,15 +111,21 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	mat.shader = load("res://shaders/swimsuit.gdshader")
 	mat.set_shader_parameter("shorts", shorts)
 	mat.set_shader_parameter("colour", colour)
+	mat.set_shader_parameter("wrap", wrap)
 	var suit := MeshInstance3D.new()
-	suit.name = "Shorts" if shorts else "Swimsuit"
+	suit.name = "Wrap" if wrap else ("Shorts" if shorts else "Swimsuit")
 	suit.mesh = mesh
 	suit.skin = body.skin
 	suit.material_override = mat
 	body.get_parent().add_child(suit)
 	suit.transform = body.transform
 	suit.skeleton = body.skeleton
-	if shorts:
+	if wrap:
+		var under := body.mesh.surface_get_material(surface) as BaseMaterial3D
+		if under != null:
+			mat.set_shader_parameter("skin", under.albedo_texture)
+		body.visible = false
+	if shorts or wrap:
 		return true
 	var gone := StandardMaterial3D.new()
 	gone.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
