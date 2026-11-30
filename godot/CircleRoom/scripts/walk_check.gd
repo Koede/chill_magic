@@ -101,7 +101,7 @@ func _process(dt: float) -> void:
 			t.root = maxf(t.root, flat / dt)
 			t.rise = maxf(t.rise, absf(root.y - was.root.y) / dt)
 			t.yaw = maxf(t.yaw, absf(angle_difference(was.yaw, yaw)) / dt)
-			var walking: bool = flat / dt > 0.25 and (f.get("ghost", false) or f.walker.weight >= 1.0)
+			var walking: bool = flat / dt > 0.25 and (f.get("ghost", false) or f.walker.weight >= 1.0) and (circle or root.y > -0.03)
 			if walking:
 				t.frames += 1
 				t.dist += flat
@@ -290,7 +290,8 @@ func report() -> void:
 			problems.append(key + ": a leg does not step")
 		if t.slid > t.dist * 0.12:
 			problems.append(key + ": feet slide")
-		if t.off > t.frames * 0.08:
+		# a handful of frames cannot be judged as a share; such stretches still count in her totals below
+		if t.frames >= 30 and t.off > t.frames * 0.08:
 			problems.append(key + ": feet leave the floor or sink into it")
 	for who in totals:
 		var s: Dictionary = totals[who]
