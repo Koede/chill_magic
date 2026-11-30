@@ -9,9 +9,12 @@ const KEYS := [
 	["Use, talk, sit, choose (hold on the pipe)", "E", "A"],
 	["Close, stop, back", "Esc", "B"],
 	["Ask her over / pop a smoke shape", "F", "X"],
-	["The nearest one waves", "G", "Y"],
+	["Call them for a run-up hug", "G", "Y"],
+	["The hour: night, dawn, golden", "T", ""],
+	["The rain: drizzle, steady, storm", "R", ""],
+	["Hold the clock or let it run", "H", ""],
 	["Move in a menu", "W S or arrows", "Stick or D-pad"],
-	["Furniture and numbered choices", "1 to 9", "A on the thing; pipe: D-pad, then RB"],
+	["Numbered choices", "1 to 9", "D-pad, then A"],
 	["Stand up early in the bath", "Q", "LB"],
 	["Leave the bath", "Backspace", "Back / View"],
 	["Settings", "Esc", "Start"],
@@ -84,7 +87,7 @@ func _ready() -> void:
 	var keys := GridContainer.new()
 	keys.columns = 3
 	keys.add_theme_constant_override("h_separation", 18)
-	keys.add_theme_constant_override("v_separation", 0)
+	keys.add_theme_constant_override("v_separation", -3)
 	for h in ["", "Keys", "Controller"]:
 		keys.add_child(_text(h, 15, Color(1.0, 0.86, 0.6)))
 	for k in KEYS:
