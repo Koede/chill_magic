@@ -1633,7 +1633,7 @@ if (ASSET) {
     // where model files can't be served as they are, they come packed in one script instead (window.ROOMPROPS: file name to base64)
     const packed = metaOf('wrenhaven-props'), pack = packed && new Promise(res => { const sc = document.createElement('script'); sc.src = packed; sc.onload = () => res(window.ROOMPROPS || {}); sc.onerror = () => res({}); document.head.appendChild(sc); });
     const glb = (file, ok) => { if (!pack) return GL.load(ASSET + 'props/' + file, ok, undefined, () => {});
-      pack.then(P => { if (!P[file]) return; const bin = atob(P[file]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); GL.parse(u.buffer, '', ok, () => {}); }); };
+      pack.then(P => { if (!P[file]) return GL.load(ASSET + 'props/' + file, ok, undefined, () => {}); const bin = atob(P[file]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); GL.parse(u.buffer, '', ok, () => {}); }); };
     const prop = (file, parent, at, ry, hide, o) => { o = o || {}; glb(file, g => { let m = g.scene; if (o.pick) { m = m.getObjectByName(o.pick) || m; m.position.set(0, 0, 0); }
       const h = new T.Group(); h.add(m); h.position.set(at[0], at[1], at[2]); h.rotation.y = ry || 0; if (o.scale) h.scale.setScalar(o.scale);
       h.traverse(x => { if (!x.isMesh) return; x.castShadow = !o.noCast && !x.material.transparent; x.receiveShadow = true; if (x.material.metalness > .55) x.material.metalness = .55; });      // there is no sky in here for bare metal to reflect, so let the lamps shade it
