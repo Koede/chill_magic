@@ -18,7 +18,7 @@ func _ready() -> void:
 	add_child(pad)
 	menu = _add("settings_menu")
 	pad.menu = menu
-	if Slot.has(self, "--settingstest"):
+	if Slot.has(self, "--settingstest") or Slot.has(self, "--bathsettingstest"):
 		add_child(load("res://scripts/extras_check.gd").new())
 
 func _add(file: String) -> Node:
