@@ -9,7 +9,7 @@ const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
 const TABLE := Vector3(1.36, 0.42, 2.1)
 const Stage := preload("res://scripts/bottle_stage.gd")
 const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
-const HUG_REACH := 0.26       # her hands stop this far in front of your eyes, and below them: never past the camera
+const HUG_REACH := 0.44       # her wrists stop this far in front of your eyes, and below them: never past the camera
 const CRISIS := "\\b(kill(ing)? myself|suicid\\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\\b"
 const REAL := {"elenwe": "I am going to step out of the story for a moment, because this matters more than any game. You matter. Please reach someone you trust tonight, or call a crisis line or your local emergency number now. I am a character in a tower. They are real people, and they can help.",
 	"juniper": "Hey. I'm stopping the game for a second, because this is real, and you matter. Please talk to someone you trust right now, or call a crisis line or your local emergency number. I'm a character in a tower. They're real people, and they can actually help. Please."}
@@ -509,9 +509,9 @@ func hug_hands(who: String, side: float) -> Callable:
 		var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
 		var right := Vector3(cos(me.yaw), 0, -sin(me.yaw))
 		var c: Vector3 = me.global_position + ahead * HUG_REACH + Vector3.DOWN * (0.34 if who == "juniper" else 0.3)
-		var half := 0.19 if side == 0.0 else 0.07
-		var a := c + right * (side * 0.22 + half)
-		var b := c + right * (side * 0.22 - half)
+		var half := 0.24 if side == 0.0 else 0.13
+		var a := c + right * (side * 0.3 + half)
+		var b := c + right * (side * 0.3 - half)
 		# she faces you, so the one on your right is on her left
 		return {"L": a, "R": b, "pole": Vector3.DOWN}
 

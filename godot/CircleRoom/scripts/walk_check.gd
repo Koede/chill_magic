@@ -97,15 +97,16 @@ func _process(dt: float) -> void:
 			var key := "%s %s" % [label, who]
 			var t: Dictionary = tally.get_or_add(key, {"who": who, "ghost": f.get("ghost", false), "dist": 0.0, "lifts": [0, 0], "frames": 0,
 				"slid": 0.0, "off": 0, "root": 0.0, "rise": 0.0, "ankle": 0.0, "yaw": 0.0, "low": 0.0, "high": 0.0, "bent": 0})
-			t.root = maxf(t.root, flat)
-			t.rise = maxf(t.rise, absf(root.y - was.root.y))
+			# jumps are judged as speeds, so they mean the same at any frame rate
+			t.root = maxf(t.root, flat / dt)
+			t.rise = maxf(t.rise, absf(root.y - was.root.y) / dt)
 			t.yaw = maxf(t.yaw, absf(angle_difference(was.yaw, yaw)) / dt)
 			var walking: bool = flat / dt > 0.25 and (f.get("ghost", false) or f.walker.weight >= 1.0)
 			if walking:
 				t.frames += 1
 				t.dist += flat
 				for k in 2:
-					t.ankle = maxf(t.ankle, ankles[k].distance_to(was.ankles[k]))
+					t.ankle = maxf(t.ankle, ankles[k].distance_to(was.ankles[k]) / dt)
 					if height[k] > 0.025 and was.height[k] <= 0.025:
 						t.lifts[k] += 1
 					if height[k] < 0.006 and was.height[k] < 0.006:
@@ -277,9 +278,9 @@ func report() -> void:
 		sum.frames += t.frames
 		sum.lifts[0] += t.lifts[0]
 		sum.lifts[1] += t.lifts[1]
-		print("    %-26s walked %.2f m  lifts %s  slid %.2f  off-floor %d/%d  jumps root %.3f up %.3f ankle %.3f  yaw %.1f  low %.3f high %.3f" % [key, t.dist, t.lifts, t.slid, t.off, t.frames, t.root, t.rise, t.ankle, t.yaw, t.low, t.high])
+		print("    %-26s walked %.2f m  lifts %s  slid %.2f  off-floor %d/%d  fastest root %.2f up %.2f ankle %.2f m/s  yaw %.1f  low %.3f high %.3f" % [key, t.dist, t.lifts, t.slid, t.off, t.frames, t.root, t.rise, t.ankle, t.yaw, t.low, t.high])
 		# the recording places her itself, and may carry her from one place to another between presses
-		if not wash and (t.root > 0.09 or t.rise > 0.06 or t.ankle > 0.16):
+		if not wash and (t.root > 5.4 or t.rise > 3.6 or t.ankle > 9.0):
 			problems.append(key + ": pops")
 		if t.yaw > 30.0:
 			problems.append(key + ": spins")
