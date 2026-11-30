@@ -32,11 +32,14 @@ func tap(k: Key) -> void:
 
 func shot(n: String) -> void:
 	await frames(4)
+	if DisplayServer.get_name() == "headless":
+		return   # no renderer to take a picture from
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://shots/%s.png" % n)
 
 func stand(p: Vector2, look: Vector2) -> void:
 	me.pos = p
+	me.floor_y = me.GALLERY if me.up else me.floor_at(p)   # a jump, so the eye doesn't glide down the steps first
 	var d := look - p
 	me.yaw = atan2(-d.x, -d.y)
 	me.pitch = -0.1

@@ -92,8 +92,10 @@ func look() -> String:
 		score = (-global_basis.z).dot(sh.normalized())
 	for who in room.NAMES:
 		var to: Vector3 = room.person_pos(who) + Vector3.UP * 1.0 - position
-		var d := (-global_basis.z).dot(to.normalized())
-		if to.length() < 2.0 and d > score and d > 0.8:
+		# people sit lower than your eyes: judge the aim mostly by where they are across the room, not how far down
+		var aim := Vector3(to.x, to.y * 0.3, to.z).normalized()
+		var d := (-global_basis.z).dot(aim)
+		if Vector2(to.x, to.z).length() < 2.0 and d > score and d > 0.8:
 			best = who
 			score = d
 	for k in room.parts:
