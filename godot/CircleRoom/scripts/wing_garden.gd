@@ -2,7 +2,6 @@ extends Node3D
 ## The overgrown garden's weather and pond (web/courtyards/garden.js, court-kit.js): rain that falls round you in the
 ## rain moods, and a crumb for the moonkoi while you kneel. The sky itself is shaders/wing_sky.gdshader.
 
-const WingMend := preload("res://scripts/wing_mend.gd")
 const HEAVY := {"rain_drizzle": 0.34, "rain_steady": 0.7, "rain_storm": 1.0}
 
 var room: Node3D
@@ -87,17 +86,13 @@ func check(t: Node) -> void:
 	room.set_mood(2)
 
 # ---------------------------------------------------------------- the planting
-## The overgrown garden's planting, mended when the room loads (web/courtyards/garden.js draws it all with primitives:
-## cone trees, ball bushes, cone foxgloves, ball flowers and ball herbs). The trees and the salmonberry thicket become the
-## repository's own Poly Haven fir and shrub (model/wings/props); the small planting is rebuilt here from code in the
-## web room's own colours, every copy staying where the web room put it. Called from setup.
+## The overgrown garden's planting, mended when the room loads. web/courtyards/garden.js draws it with bare primitives:
+## nine-sided cones for trees, faceted balls for bushes and herbs, cones for foxgloves and balls for flowers and lilies.
+## Each is rebuilt here as a clean medium-poly shape in the web room's own colours, every copy staying where the web room
+## put it. The cedars' lowest skirts hung at eye height; they start a metre higher now. Called from setup.
 
 static func dress(room: Node3D) -> void:
-	var trees := WingMend.prop("redwood.glb")
-	if trees != null:
-		_cedars(room, trees)
-		_firs(room, trees)
-		trees.free()
+	_cedars(room)
 	_thicket(room)
 	for e in room.data.instances:
 		var mmi := _copies(room, e.n)
@@ -116,6 +111,8 @@ static func dress(room: Node3D) -> void:
 			new_mesh = _bloom()
 		elif count == 18 and size.x > 0.3:
 			new_mesh = _herb()
+		elif count == 276 and size.y > 0.9:
+			new_mesh = _skirt(Vector3(0, 0.5, 0), 1.0, 1.0)     # the far firs: a unit cone standing on its base
 		if new_mesh == null:
 			continue
 		var old: Material = mmi.multimesh.mesh.surface_get_material(0)
@@ -133,9 +130,30 @@ static func _copies(room: Node3D, n: String) -> MultiMeshInstance3D:
 			return c
 	return null
 
+## a fir's tier of branches: an open cone whose rim droops in eighteen soft points, lit darker underneath
+static func _skirt(centre: Vector3, radius: float, height: float) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 18
+	var tip := centre + Vector3(0, height / 2.0, 0)
+	var ring := []
+	for i in n * 2:
+		var a := i * TAU / (n * 2)
+		var r := radius * (1.0 if i % 2 == 0 else 0.84)
+		var drop := height * (0.0 if i % 2 == 0 else 0.07)
+		ring.append(centre + Vector3(cos(a) * r, -height / 2.0 + drop, sin(a) * r))
+	for i in ring.size():
+		var p: Vector3 = ring[i]
+		var q: Vector3 = ring[(i + 1) % ring.size()]
+		for v in [tip, q, p]:
+			var out := Vector3(v.x - centre.x, 0, v.z - centre.z).normalized() if v != tip else Vector3.ZERO
+			st.set_normal((out * height + Vector3.UP * radius * 0.6).normalized() if v != tip else Vector3.UP)
+			st.set_color(Color(1, 1, 1) if v == tip else Color(0.78, 0.82, 0.78))
+			st.add_vertex(v)
+	return st.commit()
+
 ## the six cedars: a trunk and four open cones each, as groups of five
-static func _cedars(room: Node3D, trees: Node3D) -> void:
-	var k := 0
+static func _cedars(room: Node3D) -> void:
 	for g in room.nodes.values():
 		if not g is Node3D or g is MeshInstance3D or g.get_child_count() != 5:
 			continue
@@ -149,86 +167,90 @@ static func _cedars(room: Node3D, trees: Node3D) -> void:
 				trunk = c
 		if trunk == null:
 			continue
-		var box: AABB = trunk.global_transform * trunk.mesh.get_aabb()
-		var s := box.size.y / 7.0
-		var lod0: MeshInstance3D = trees.find_child("redwood_%s_LOD0" % "abc"[k % 3], true, false)
-		if lod0 == null:
-			continue
+		var s: float = (trunk.global_transform * trunk.mesh.get_aabb()).size.y / 7.0
+		trunk.mesh = _round(trunk.mesh, 18)
 		for c in parts:
-			c.visible = false
-		var t := MeshInstance3D.new()
-		t.mesh = lod0.mesh
-		t.name = "fir"
-		g.add_child(t)
-		var sc := 12.5 * s / lod0.mesh.get_aabb().end.y
-		t.global_transform = Transform3D(Basis(Vector3.UP, k * 2.1) * Basis.from_scale(Vector3(sc * 1.1, sc, sc * 1.1)), Vector3(box.get_center().x, -0.1, box.get_center().z))
-		k += 1
-
-## the ring of dark firs beyond the walls (court-props.js P.firs): six stacked cones a tree, as one set of copies
-static func _firs(room: Node3D, trees: Node3D) -> void:
-	for e in room.data.instances:
-		if e.count != 276:
-			continue
-		var mmi := _copies(room, e.n)
-		if mmi == null:
-			return
-		var spots := {}
-		for i in mmi.multimesh.instance_count:
-			var x: Transform3D = mmi.multimesh.get_instance_transform(i)
-			var key := Vector2i(roundi(x.origin.x * 10), roundi(x.origin.z * 10))
-			spots[key] = maxf(spots.get(key, 0.0), x.basis.get_scale().y / 0.3)
-		var groups := [[], [], []]
-		var k := 0
-		for key in spots:
-			groups[k % 3].append([Vector3(key.x / 10.0, -0.2, key.y / 10.0), spots[key], k])
-			k += 1
-		var any := false
-		for v in 3:
-			var lod: MeshInstance3D = trees.find_child("redwood_%s_LOD1" % "abc"[v], true, false)
-			if lod == null:
+			if c == trunk:
 				continue
-			var h: float = lod.mesh.get_aabb().end.y
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = lod.mesh
-			mm.instance_count = groups[v].size()
-			for i in groups[v].size():
-				var g: Array = groups[v][i]
-				var sc: float = g[1] / h
-				mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g[2] * 1.7) * Basis.from_scale(Vector3(sc * 1.15, sc, sc * 1.15)), g[0]))
-			var inst := MultiMeshInstance3D.new()
-			inst.multimesh = mm
-			inst.name = "firs"
-			mmi.add_sibling(inst)
-			any = true
-		mmi.visible = not any
+			var box: AABB = c.mesh.get_aabb()
+			var old: Material = c.mesh.surface_get_material(0)
+			var m := _skirt(box.get_center(), box.size.x / 2.0, box.size.y)
+			var mat := _vmat(old)
+			m.surface_set_material(0, mat)
+			c.mesh = m
+			c.position.y += 1.0 / s        # (in the group's scale) the lowest skirt hung at eye height
+	return
 
-## the salmonberry thicket: six faceted balls and nine berries a bush; the third one opens as a way through
+## a cylinder or cone made smooth and round: same size, more sides
+static func _round(mesh: Mesh, sides: int) -> Mesh:
+	var box := mesh.get_aabb()
+	var c := CylinderMesh.new()
+	var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var top := 0.0
+	var bottom := 0.0
+	for p in v:
+		var r := Vector2(p.x - box.get_center().x, p.z - box.get_center().z).length()
+		if p.y > box.get_center().y:
+			top = maxf(top, r)
+		else:
+			bottom = maxf(bottom, r)
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = box.size.y
+	c.radial_segments = sides
+	c.rings = 1
+	var out := ArrayMesh.new()
+	var a := c.get_mesh_arrays()
+	var pts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	for i in pts.size():
+		pts[i] += box.get_center()
+	a[Mesh.ARRAY_VERTEX] = pts
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	out.surface_set_material(0, mesh.surface_get_material(0))
+	return out
+
+## the salmonberry thicket: six faceted balls a bush, each made a soft, lumpy, smooth-shaded mound of leaves
 static func _thicket(room: Node3D) -> void:
 	var spots := [Vector2(8.0, 12.4), Vector2(8.0, 16.2), Vector2(8.1, 14.3), Vector2(7.1, 11.4), Vector2(7.2, 17.2)]
-	var radius := [1.1, 1.1, 1.0, 1.0, 1.0]
+	var k := 0
 	for g in room.nodes.values():
 		if not g is Node3D or g is MeshInstance3D or g.get_child_count() < 10:
 			continue
 		var at := Vector2(g.global_position.x, g.global_position.z)
-		var which := -1
-		for i in spots.size():
-			if at.distance_to(spots[i]) < 0.05:
-				which = i
-		if which < 0:
+		if not spots.any(func(p): return at.distance_to(p) < 0.05):
 			continue
-		var b := WingMend.prop("bush.glb")
-		if b == null:
-			return
 		for c in g.get_children():
 			if c is MeshInstance3D and c.mesh.get_aabb().size.x > 0.3:
-				c.visible = false
-		g.add_child(b)
-		var size := WingMend.box_of(b).size
-		var wide := maxf(size.x, size.z)
-		var r: float = radius[which]
-		var sc := 2.1 * r / wide
-		b.transform = Transform3D(Basis(Vector3.UP, which * 1.3) * Basis.from_scale(Vector3(sc, 1.5 * r / maxf(size.y, 0.1), sc)), Vector3.ZERO)
+				var old: Material = c.mesh.surface_get_material(0)
+				var m := _lump(c.mesh.get_aabb().size.x / 2.0, k)
+				m.surface_set_material(0, _vmat(old))
+				c.mesh = m
+				k += 1
+
+static func _lump(r: float, seed_: int) -> Mesh:
+	var sphere := SphereMesh.new()
+	sphere.radius = r
+	sphere.height = r * 2.0
+	sphere.radial_segments = 20
+	sphere.rings = 10
+	var a := sphere.get_mesh_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var cols := PackedColorArray()
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_
+	noise.frequency = 2.2 / r
+	for i in v.size():
+		var d := v[i].normalized()
+		var bump := noise.get_noise_3dv(v[i]) * 0.22
+		v[i] = d * r * (1.0 + bump)
+		cols.append(Color(1, 1, 1) * clampf(0.72 + bump * 1.3 + d.y * 0.18, 0.5, 1.0))
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_COLOR] = cols
+	var st := SurfaceTool.new()
+	st.create_from_arrays(a)
+	st.generate_normals()
+	return st.commit()
 
 # --- small planting, coloured by each copy's own colour (a vertex colour shades the parts)
 
@@ -236,7 +258,7 @@ static func _vmat(base: Material) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.roughness = 0.85
+	m.roughness = 0.9
 	if base is StandardMaterial3D:
 		m.albedo_color = base.albedo_color
 	return m
