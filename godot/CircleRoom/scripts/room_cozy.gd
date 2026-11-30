@@ -5,7 +5,7 @@ extends Node
 
 const BENCH_FRAME := "n1719"      # the wall frame the bench is drawn in (nookW)
 const SHELF_FRAME := "n1746"      # the turning shelf's frame on the den wall (cabW)
-const TEA_AT := Vector3(1.36, 0.0, 2.1)
+var TEA_AT := Vector3(1.36, 0.0, 2.1)      # scripts/bubble_kitchen.gd moves it up with the table
 const BENCH_TIME := 1.7
 const SHELF_TIME := 1.9
 const WALTZ := [76, 79, 84, 83, 79, 76, 77, 81, 84, 83, 0, 79, 76, 79, 84, 86, 84, 81, 79, 76, 74, 72, 0, 0, 74, 77, 81, 79, 76, 72, 74, 77, 83, 84, 0, 79, 81, 84, 88, 86, 83, 79, 77, 74, 71, 72, 0, 0]
