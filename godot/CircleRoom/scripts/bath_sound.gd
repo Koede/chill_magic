@@ -114,6 +114,36 @@ func splash(at: Vector3) -> void:
 func tea_pour() -> void:
 	tea.play()
 
+var soft := {}
+var last_soft := {}
+
+# little cues from the recorded wash, made like the rest: a bubble's blip, a lathering brush, a towel
+func _cue_stream(kind: String) -> AudioStreamWAV:
+	if not soft.has(kind):
+		var secs: float = {"scrub": 0.16, "cloth": 0.35}[kind]
+		var s := _noise(maxf(secs, 0.25), 0.6 if kind == "scrub" else 0.09, 31 if kind == "scrub" else 47)
+		s.resize(int(secs * RATE))
+		for i in s.size():
+			s[i] *= sin(PI * i / s.size()) * (0.5 if kind == "scrub" else 0.8)
+		soft[kind] = _wav(s, false)
+	return soft[kind]
+
+func _quiet(kind: String, stream: AudioStream, db: float, gap: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - last_soft.get(kind, -9.0) < gap:
+		return
+	last_soft[kind] = now
+	_one(stream, Vector3(3.2, 0.3, 1.8), db)
+
+func pop() -> void:
+	_quiet("pop", drip_stream, -24.0, 0.12)
+
+func scrub() -> void:
+	_quiet("scrub", _cue_stream("scrub"), -22.0, 0.14)
+
+func cloth() -> void:
+	_quiet("cloth", _cue_stream("cloth"), -16.0, 0.5)
+
 func _process(dt: float) -> void:
 	# the lion drips between pours (and a little while pouring)
 	drip_t -= dt

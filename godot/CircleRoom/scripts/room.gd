@@ -53,9 +53,12 @@ func _ready() -> void:
 	player = preload("res://scripts/walker.gd").new()
 	player.room = self
 	add_child(player)
-	folk = preload("res://scripts/room_folk.gd").new()
+	folk = load("res://scripts/circle_walk.gd").new()
 	add_child(folk)
 	folk.setup(self)
+	var steam = preload("res://scripts/steam.gd").new()
+	add_child(steam)
+	steam.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
 	if "--test" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/check.gd").new())
@@ -206,6 +209,8 @@ func flip(k: String) -> void:
 
 # --- talk: lines come from web/bedroom/playable.html (scripts/godot/extract_circle_lines.js)
 func person_pos(who: String) -> Vector3:
+	if folk != null and folk.away(who):
+		return folk.position_of(who)
 	for p in data.people:
 		if p.name == who and nodes.has(p.node):
 			return nodes[p.node].global_position
@@ -271,6 +276,7 @@ func _loop(file: String, db: float, at = null, reach := 5.0) -> void:
 		p = AudioStreamPlayer3D.new()
 		p.position = at
 		p.unit_size = 1.5
+		p.max_db = 0.0      # close by, it must not swell past its own level and clip
 		p.max_distance = reach
 	p.stream = s
 	p.volume_db = db

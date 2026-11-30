@@ -2,7 +2,7 @@ class_name BathWash
 extends Node
 ## The wash ritual: four presses of E (warm + hair, back + rinse, towel, tea), ported from web/bathhouse/lb-scene.js STEPS on main.
 ## Timings and spots are the web's (LB.spots / LB.paths in lb-shell.js); lines come from data/bath_lines.json
-## (scripts/godot/extract_bath_lines.js). No arm IK or sitting poses yet: the attendants walk to their spots and stand, face you, and speak.
+## (scripts/godot/extract_bath_lines.js). The attendants' poses and walking are in bath_folk.gd. No arm IK yet.
 ## Hooks for the water piece: bath.pour(on), bath.steam(amount), bath.splash(x, z). Missing methods are skipped.
 
 const PRESSES := [
@@ -11,10 +11,6 @@ const PRESSES := [
 	{"label": "climb out for a warm towel", "keys": ["towel"], "dur": 8.0},
 	{"label": "settle on the settee for tea", "keys": ["tea"], "dur": 9.5},
 ]
-const SPOTS := {
-	"elenwe": {"idle": [4.90, 0, 1.40, 1.42], "rim": [3.92, 0.04, 1.62, PI - 0.25], "rimArms": [3.92, 0.04, 1.62, PI], "rimBack": [3.92, 0.04, 1.46, PI - 0.35], "towel": [1.05, 0, 3.40, -PI / 2], "pouf": [3.95, 0.42, 6.50, PI / 2 + 0.35]},
-	"second": {"idle": [1.15, 0, 3.95, PI / 2], "rim": [2.48, 0.04, 1.62, -(PI - 0.25)], "rimArms": [2.48, 0.04, 1.62, PI], "rimBack": [2.56, 0.04, 1.46, -(PI - 0.35)], "feet": [3.05, -0.12, 2.70, 0.0], "towel": [1.45, 0, 2.80, -2.94], "pouf": [2.45, 0.42, 6.50, -(PI / 2 + 0.35)]},
-}
 const PLAYER_IN := [Vector2(1.60, 3.30), Vector2(2.15, 3.25), Vector2(2.45, 3.20), Vector2(2.75, 3.10), Vector2(3.10, 2.85), Vector2(3.20, 2.10)]
 const PLAYER_OUT := [Vector2(3.20, 2.05), Vector2(3.10, 2.85), Vector2(2.75, 3.10), Vector2(2.45, 3.20), Vector2(2.15, 3.25), Vector2(1.55, 3.30)]
 const TUB := {"x": 3.20, "z": 1.54, "y": -0.46, "yaw": PI, "eye": 0.84}
@@ -47,7 +43,7 @@ func setup(bath: Node3D) -> void:
 	b.add_child(towel)
 
 var towel: MeshInstance3D
-const TOWEL_RIM := Vector3(3.92, 0.95, 1.62)
+const TOWEL_RIM := Vector3(4.62, 0.04, 2.15)
 const TOWEL_HELD := Vector3(1.05, 1.15, 3.40)
 
 func _towel_reset() -> void:
@@ -88,15 +84,12 @@ func say(who: String, key: String) -> void:
 	t = t.replace("[soft laugh]", "").replace("[sigh]", "").replace("[laugh]", "").strip_edges()
 	var nm: String = "Elenwë" if who == "elenwe" else b.second_name.capitalize()
 	b.use._note("%s: %s" % [nm, t], 6.0)
+	if b.actors != null:
+		b.actors.talk(who)
 
-func place(who: String, spot: String, secs := 1.6) -> void:
-	if not b.folk.has(who):
-		return
-	var s: Array = SPOTS["elenwe" if who == "elenwe" else "second"][spot]
-	var f: Node3D = b.folk[who]
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(f, "position", Vector3(s[0], s[1], s[2]), secs)
-	tw.tween_property(f, "rotation:y", float(s[3]) + b.FACE_FLIP, secs)
+func place(who: String, spot: String, _secs := 1.6) -> void:
+	if b.actors != null:
+		b.actors.go(who, spot)
 
 func _move_player(path: Array, secs: float, to: Dictionary) -> void:
 	var tw := create_tween()

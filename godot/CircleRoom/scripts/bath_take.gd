@@ -1,0 +1,438 @@
+class_name BathTake
+extends BathWash
+## The wash played back from a recording of the web bath (data/bath_take.json and model/LBTake.glb, made by
+## scripts/godot/export_take_page.js): both attendants with their walking, arm reaches and faces, your own body and
+## linen, every prop they pick up and pour, where your eyes go, and each line, splash and pour at its moment.
+## Maren has no recording, so with her the plain version in bath_wash.gd runs instead.
+
+const BASINS := [2.85, 4.15]
+const IDS := {"elenwe": "elenwe", "wynn": "second"}
+
+var data: Dictionary
+var take: Dictionary = {}
+var take_name := ""
+var t := 0.0
+var playing := false
+var next_event := 0
+var last_eye: Array = []
+var stage: Node3D                   # the props and your linen
+var props := []                     # nodes, in the recording's order
+var cloth := []
+var cloth_mesh := {}                # prop index -> MeshInstance3D for the towels, whose shape changes
+var cloth_info := {}
+var you: Node3D
+var you_skel: Skeleton3D
+var you_bones := []
+var streams := []
+var cup_steam: GPUParticles3D
+var basin_steam := []
+
+static func available(bath) -> bool:
+	return bath.second_name == "wynn" and FileAccess.file_exists("res://data/bath_take.json") and ResourceLoader.exists("res://model/LBTake.glb")
+
+func setup(bath: Node3D) -> void:
+	b = bath
+	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/bath_lines.json"))
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://data/bath_take.json"))
+	b.use.on_tub = enter
+	b.use.prompt = _prompt
+	for c in data.clothInfo:
+		cloth_info[int(c.prop)] = c
+	_hide_still_props()
+	stage = load("res://model/LBTake.glb").instantiate()
+	b.add_child(stage)
+	for n in data.props:
+		props.append(stage.find_child("prop_" + n, true, false))
+	var i := 0
+	while stage.find_child("cloth_%d" % i, true, false) != null:
+		cloth.append(stage.find_child("cloth_%d" % i, true, false))
+		i += 1
+	_body()
+	for k in 3:
+		streams.append(_stream())
+	cup_steam = _steam(0.05, 0.22, 0.28, 12, 0.10)
+	cup_steam.emitting = false
+	for z in BASINS:
+		var s := _steam(0.12, 0.45, 0.45, 14, 0.07)
+		s.position = Vector3(0.36, 0.98, z)
+		basin_steam.append(s)
+	# everything waits where the recording begins
+	var first: Dictionary = data.takes.sit.frames[0]
+	for k in props.size():
+		_prop(k, first.props[k], first.props[k], 0.0)
+	_show_you(false)
+
+# the room model holds a still copy of every prop: hide those meshes
+func _hide_still_props() -> void:
+	for c in b.room_node.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = c
+		var at: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+		for p in data.centres:
+			if at.distance_squared_to(Vector3(p[0], p[1], p[2])) < 0.0001:
+				mi.visible = false
+				break
+
+func _body() -> void:
+	var path := "res://model/folk/player-body.glb"
+	if not ResourceLoader.exists(path):
+		push_warning("no player body: run scripts/godot/extract_folk.py player")
+		return
+	you = load(path).instantiate()
+	b.add_child(you)
+	you_skel = Folk._find_skel(you)
+	for n in data.youBones:
+		you_bones.append(you_skel.find_bone(n))
+	for c in you.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = c
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.extra_cull_margin = 4.0
+
+func _show_you(on: bool) -> void:
+	if you != null:
+		you.visible = on
+	if not on:
+		for c in cloth:
+			c.visible = false
+
+func _stream() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.008
+	cyl.bottom_radius = 0.014
+	cyl.height = 1.0
+	cyl.radial_segments = 8
+	m.mesh = cyl
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/lion_stream.gdshader")
+	m.material_override = sm
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visible = false
+	b.add_child(m)
+	return m
+
+# a thin column of steam, for the cup and the basins
+func _steam(spread: float, rise: float, size: float, amount: int, alpha: float) -> GPUParticles3D:
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3.UP
+	pm.spread = 10.0
+	pm.initial_velocity_min = rise / 4.0 * 0.7
+	pm.initial_velocity_max = rise / 4.0 * 1.2
+	pm.gravity = Vector3.ZERO
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = spread * 0.5
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.0))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	g.add_point(0.35, Color(1, 1, 1, 1.0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * size * 0.45
+	q.material = Soft.material(Color(0.93, 0.95, 0.97, alpha * 2.2))
+	var p := GPUParticles3D.new()
+	p.process_material = pm
+	p.draw_pass_1 = q
+	p.amount = amount
+	p.lifetime = 4.0
+	p.preprocess = 2.0
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	b.add_child(p)
+	return p
+
+# ---------------------------------------------------------------- the presses
+func _prompt():
+	if not on or busy:
+		return null
+	if step < data.steps.size() - 1:
+		return [data.steps[step + 1].label, press]
+	return ["stand up, clean and warm", leave]
+
+func enter() -> void:
+	if on or busy:
+		return
+	on = true
+	busy = true
+	step = -1
+	washed = false
+	b.use.locked = true
+	_play("sit")
+
+func press() -> void:
+	if not on or busy or step >= data.steps.size() - 1:
+		return
+	step += 1
+	busy = true
+	_play(data.steps[step].take)
+
+func leave() -> void:
+	if not on or busy and take_name == "finish":
+		return
+	washed = step >= data.steps.size() - 1
+	busy = true
+	_play("finish")
+
+func _play(n: String) -> void:
+	take_name = n
+	take = data.takes[n]
+	t = 0.0
+	next_event = 0
+	playing = true
+	for who in b.folk:
+		if b.actors != null:
+			b.actors.driven[who] = false
+	var e: Array = take.frames[0].eye
+	b.yaw = e[3]
+	b.pitch = e[4]
+	last_eye = e
+	for name_ in take.pack:
+		var still: Dictionary = take.pack[name_].still
+		var skel := _skeleton(name_)
+		if skel == null:
+			continue
+		for k in still:
+			_set_bone(skel, name_, int(k), _quat(still[k]))
+
+func _skeleton(name_: String) -> Skeleton3D:
+	if name_ == "you":
+		return you_skel
+	var who: String = IDS.get(name_, "")
+	if who == "" or not b.folk.has(who):
+		return null
+	return Folk._find_skel(b.folk[who])
+
+func _set_bone(skel: Skeleton3D, name_: String, index: int, q: Quaternion) -> void:
+	var i: int
+	if name_ == "you":
+		i = you_bones[index]
+	else:
+		i = skel.find_bone(data.bones[name_][index])
+	if i >= 0:
+		skel.set_bone_pose_rotation(i, q)
+
+func _quat(a: Array, at := 0) -> Quaternion:
+	return Quaternion(a[at], a[at + 1], a[at + 2], a[at + 3]).normalized()
+
+# a recorded transform: position, rotation, scale
+func _xf(a: Array, c: Array, k: float) -> Transform3D:
+	var p := Vector3(a[0], a[1], a[2]).lerp(Vector3(c[0], c[1], c[2]), k)
+	var q := _quat(a, 3).slerp(_quat(c, 3), k)
+	var s := Vector3(a[7], a[8], a[9])
+	return Transform3D(Basis(q) * Basis.from_scale(s.max(Vector3.ONE * 0.0001)), p)
+
+func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
+	var n: Node3D = props[i]
+	if n == null:
+		return
+	if cloth_info.has(i):
+		# a towel is drawn from its recorded shape rather than moved as a solid thing
+		n.visible = false
+		if e0.has("verts"):
+			_towel_shape(i, e0)
+		if cloth_mesh.has(i):
+			cloth_mesh[i].visible = e0.show
+			cloth_mesh[i].global_transform = _xf(e0.vx, e0.vx, 0.0) if e0.has("vx") else cloth_mesh[i].global_transform
+		return
+	n.visible = e0.show
+	n.global_transform = _xf(e0.x, e1.x, k)
+
+func _towel_shape(i: int, e: Dictionary) -> void:
+	var info: Dictionary = cloth_info[i]
+	if info.index == null:
+		return
+	var v: Array = e.verts
+	var verts := PackedVector3Array()
+	verts.resize(v.size() / 3)
+	for j in verts.size():
+		verts[j] = Vector3(v[j * 3], v[j * 3 + 1], v[j * 3 + 2])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p in verts:
+		st.add_vertex(p)
+	var index: Array = info.index
+	# three.js winds triangles the other way from Godot
+	for j in range(0, index.size(), 3):
+		st.add_index(index[j])
+		st.add_index(index[j + 2])
+		st.add_index(index[j + 1])
+	st.generate_normals()
+	if not cloth_mesh.has(i):
+		var mi := MeshInstance3D.new()
+		var m := StandardMaterial3D.new()
+		var c: Array = info.color
+		m.albedo_color = Color(c[0], c[1], c[2]).linear_to_srgb()
+		m.roughness = 1.0
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = m
+		b.add_child(mi)
+		cloth_mesh[i] = mi
+	cloth_mesh[i].mesh = st.commit()
+
+func _pose(dt: float) -> void:
+	var frames: Array = take.frames
+	var at := clampf(t * float(data.fps), 0.0, frames.size() - 1.0)
+	var i := int(at)
+	var j := mini(i + 1, frames.size() - 1)
+	var k := at - i
+	var f0: Dictionary = frames[i]
+	var f1: Dictionary = frames[j]
+	for name_ in IDS:
+		var who: String = IDS[name_]
+		if not b.folk.has(who):
+			continue
+		var node: Node3D = b.folk[who]
+		var g0: Dictionary = f0.figs[name_]
+		node.visible = g0.show
+		node.global_transform = _xf(g0.x, f1.figs[name_].x, k)
+		var skel := _skeleton(name_)
+		var moving: Array = take.pack[name_].moving
+		for m in moving.size():
+			_set_bone(skel, name_, int(moving[m]), _quat(g0.q[m]).slerp(_quat(f1.figs[name_].q[m]), k))
+		if who == "second":
+			b.actors.drape(who)
+		if playing:
+			var fig: Dictionary = b.actors.folk_ids[who]
+			for s in data.face.size():
+				b.actors._shape(fig, data.face[s], lerpf(g0.face[s], f1.figs[name_].face[s], k))
+		else:
+			# between presses they keep breathing, blinking and watching you
+			var fig: Dictionary = b.actors.folk_ids[who]
+			for bone in fig.base:
+				fig.base[bone] = skel.get_bone_pose_rotation(fig.bones[bone])
+			for s in fig.sway:
+				s[1] = skel.get_bone_pose_rotation(s[0])
+			b.actors._animate(fig, dt, b.cam.global_position)
+	if you != null and f0.you != null:
+		you.visible = f0.you.show
+		you_skel.global_transform = _xf(f0.you.x, f1.you.x, k)
+		var moving: Array = take.pack.you.moving
+		for m in moving.size():
+			_set_bone(you_skel, "you", int(moving[m]), _quat(f0.you.q[m]).slerp(_quat(f1.you.q[m]), k))
+		var root: int = you_bones[0]
+		if root >= 0:
+			you_skel.set_bone_pose_position(root, Vector3(f0.you.p[0], f0.you.p[1], f0.you.p[2]))
+		# no head in this model: fold the neck away so looking down never shows into it
+		var neck := you_skel.find_bone("J_Bip_C_Neck")
+		if neck >= 0:
+			you_skel.set_bone_pose_scale(neck, Vector3.ONE * 0.001)
+	for p in props.size():
+		_prop(p, f0.props[p], f1.props[p], k)
+	for c in cloth.size():
+		cloth[c].visible = f0.cloth[c].show
+		cloth[c].global_transform = _xf(f0.cloth[c].x, f1.cloth[c].x, k)
+	# water running from whatever is tipped
+	for s in streams.size():
+		var on_: bool = s < f0.lips.size()
+		streams[s].visible = on_
+		if on_:
+			var lip := Vector3(f0.lips[s][0], f0.lips[s][1], f0.lips[s][2])
+			var over_tub := lip.x > 2.0 and lip.x < 4.4 and lip.z > 1.3 and lip.z < 4.5
+			var bottom := -0.12 if over_tub else 0.56
+			var length := clampf(lip.y - bottom, 0.02, 1.2)
+			streams[s].global_transform = Transform3D(Basis.from_scale(Vector3(1, length, 1)), lip - Vector3(0, length * 0.5, 0))
+	# your eyes go where the web bath takes them; the mouse still looks about on top of that
+	if playing:
+		var e0: Array = f0.eye
+		var e1: Array = f1.eye
+		b.pos = Vector2(lerpf(e0[0], e1[0], k), lerpf(e0[2], e1[2], k))
+		b.floor_y = 0.0
+		b.eye = lerpf(e0[1], e1[1], k)
+		var yaw_now := lerp_angle(e0[3], e1[3], k)
+		var pitch_now := lerpf(e0[4], e1[4], k)
+		b.yaw += angle_difference(last_eye[3], yaw_now)
+		b.pitch = clampf(b.pitch + pitch_now - last_eye[4], -1.4, 1.4)
+		last_eye = [0, 0, 0, yaw_now, pitch_now]
+
+func _cue(kind: String, a: Array) -> void:
+	match kind:
+		"note":
+			b.use._note(str(a[0]), 6.0)
+		"pour":
+			if a[1] == "lion":
+				_fx("pour", [a[0]])
+			else:
+				b.sound.pour(a[0])
+		"steam":
+			_fx("steam", [a[0]])
+		"splash":
+			_fx("splash", [a[0], a[1]])
+		"lather":
+			if a[1]:
+				_fx("foam", [0.7])
+			elif a[0] == "all":
+				_fx("foam", [0.35])
+		"snd":
+			match str(a[0]):
+				"pop":
+					b.sound.pop()
+				"scrub":
+					b.sound.scrub()
+				"cloth":
+					b.sound.cloth()
+				"file":
+					if str(a[1]).begins_with("tea/tea_pour"):
+						_fx("tea_pour")
+						cup_steam.emitting = true
+
+func _process(dt: float) -> void:
+	# the basins steam while a tap runs, and a little after hands are washed
+	for i in basin_steam.size():
+		basin_steam[i].emitting = b.use.sinks_on[i]
+	var cup: int = data.props.find("cup")
+	if cup >= 0 and props[cup] != null:
+		cup_steam.global_position = props[cup].global_position + Vector3.UP * 0.07
+		if not props[cup].visible:
+			cup_steam.emitting = false
+	if take.is_empty():
+		return
+	if playing:
+		t += dt
+		while next_event < take.events.size() and take.events[next_event][0] <= t:
+			_cue(take.events[next_event][1], take.events[next_event][2])
+			next_event += 1
+		if t >= take.seconds:
+			playing = false
+			busy = false
+			_pose(dt)
+			if take_name == "finish":
+				_done()
+				return
+	else:
+		t = take.seconds
+		# after the tea you are on the settee: a walk key stands you up
+		if on and step >= data.steps.size() - 1:
+			for key in [KEY_W, KEY_A, KEY_S, KEY_D]:
+				if Input.is_physical_key_pressed(key):
+					leave()
+					return
+	if not take.is_empty():
+		_pose(dt)
+
+func _done() -> void:
+	on = false
+	take = {}
+	b.use.locked = false
+	b.use.seat = null
+	b.eye = b.EYE
+	_fx("pour", [false])
+	b.sound.pour(false)
+	cup_steam.emitting = false
+	_show_you(false)
+	for s in streams:
+		s.visible = false
+	for who in b.folk:
+		var node: Node3D = b.folk[who]
+		var yaw_now := node.global_rotation.y
+		var size: float = b.actors.folk_ids[who].size
+		node.global_transform = Transform3D(Basis(Vector3.UP, yaw_now) * Basis.from_scale(Vector3.ONE * size), node.global_position)
+		node.visible = true
+		b.actors.driven[who] = true
+		b.actors.go(who, "idle")
+	if washed:
+		b.use._note("Scrubbed, rinsed, towelled and full of tea. You have never been this clean.", 6.0)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_Q and on and take_name != "finish":
+		busy = false
+		leave()
