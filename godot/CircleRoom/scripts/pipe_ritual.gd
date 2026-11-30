@@ -8,8 +8,9 @@ extends Node3D
 const AT := Vector3(3.2, 0.5, 6.71)
 const NAMES := {"elenwe": "Elenwë", "wynn": "Wynn"}
 const WHO := {"elenwe": "elenwe", "wynn": "second"}
-# where each helper kneels while you lie back: on your left and your right
-const KNEEL := {"elenwe": Vector3(3.72, 0.06, 6.38), "wynn": Vector3(2.68, 0.06, 6.38)}
+# where each helper kneels: wide of the tray while you make up the bowl, closer (on your left and right) while you lie back
+const WORK := {"elenwe": Vector3(4.12, 0.06, 6.40), "wynn": Vector3(2.28, 0.06, 6.40)}
+const KNEEL := {"elenwe": Vector3(3.84, 0.06, 6.42), "wynn": Vector3(2.56, 0.06, 6.42)}
 const LIE_EYE := Vector3(3.2, 0.86, 5.67)
 const LIE_FOV := 84.0       # lying back the view opens wider, so both of them are in it
 const SIT_FOV := 68.0
@@ -207,10 +208,10 @@ func _ui() -> void:
 	hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 6)
 	ui.add_child(hint)
-	list.anchor_left = 0.66
-	list.anchor_right = 0.97
-	list.anchor_top = 0.28
-	list.anchor_bottom = 0.7
+	list.anchor_left = 0.74      # up in the corner, above their heads and clear of the matches
+	list.anchor_right = 0.98
+	list.anchor_top = 0.02
+	list.anchor_bottom = 0.4
 	ui.add_child(list)
 	meter.anchor_left = 0.4
 	meter.anchor_right = 0.6
@@ -235,18 +236,27 @@ func start() -> void:
 	b.use.label.text = ""
 	draws = 0
 	level = 0.0
+	_cloud(false)
+	_kneel(WORK)
+	_reset()
+	_view(Vector3(AT.x, AT.y + 0.5, AT.z - 0.5), -0.74)
+	_step("pick")
+
+func _kneel(spots: Dictionary) -> void:
 	for who in WHO:
 		if not b.folk.has(WHO[who]):
 			continue
-		var at: Vector3 = KNEEL[who]
+		var at: Vector3 = spots[who]
 		var to := Vector2(LIE_EYE.x - at.x, LIE_EYE.z - at.z + 0.25)
 		var role := "elenwe" if who == "elenwe" else "second"
 		b.actors.anim.spots[role]["pipe"] = {"x": at.x, "y": at.y, "z": at.z, "yaw": atan2(-to.x, -to.y), "pose": "kneel"}
 		b.actors.driven[WHO[who]] = true
 		b.actors.go(WHO[who], "pipe", true)
-	_reset()
-	_view(Vector3(AT.x, AT.y + 0.5, AT.z - 0.5), -0.74)
-	_step("pick")
+
+# Wynn's cloud of bubbles rests while the pipe is out, so it never drifts over the tray or a face
+func _cloud(on: bool) -> void:
+	if b.water.wynn_bubbles != null:
+		b.water.wynn_bubbles.visible = on
 
 func _reset() -> void:
 	herbs = []
@@ -275,6 +285,7 @@ func stop() -> void:
 	_reset()
 	acting.reset()
 	_show(false)
+	_cloud(true)
 	for s in shapes:
 		_release(s, false)
 	shapes = []
@@ -477,6 +488,7 @@ func _bowl() -> Vector3:
 
 # ---------------------------------------------------------------- lying back
 func _lie_back() -> void:
+	_kneel(KNEEL)
 	_view(LIE_EYE, 0.42)
 	match_stick.visible = false
 	lit = false
@@ -492,6 +504,7 @@ func _smoke_rows() -> void:
 		hint.text = "The bowl is spent"
 		rows.append(["Pack another bowl", func():
 			_reset()
+			_kneel(WORK)
 			_view(Vector3(AT.x, AT.y + 0.5, AT.z - 0.5), -0.74)
 			_step("pick")])
 		rows.append(["Set the pipe down", stop])
@@ -887,14 +900,18 @@ func _process(dt: float) -> void:
 		var yaw2 := atan2(-f2.x, -f2.z)
 		var mine := Transform3D(Basis(Vector3.UP, yaw2 - PI / 2), b.cam.global_transform * Vector3(0.0, -0.13, -0.24))
 		var want := mine
+		var aside := Vector3.ZERO
 		if not guest.is_empty() and guest.phase in ["reach", "draw", "hold"]:
+			# the pipe comes to her lips from the side of the hand that holds it, so the hand never covers her face
 			var m := _mouth_of(guest.who)
 			var toward := (_mouth() - m).normalized()
-			want = Transform3D(Basis(Vector3.UP, atan2(toward.x, toward.z) - PI / 2), m + toward * 0.13 - Vector3(0, 0.03, 0))
+			aside = b.folk[WHO[guest.who]].global_basis.x.normalized() * (1.0 if guest.who == "wynn" else -1.0)
+			var out := (aside * 0.85 + toward * 0.5).normalized()
+			want = Transform3D(Basis(Vector3.UP, atan2(out.x, out.z) - PI / 2), m + out * 0.13 - Vector3(0, 0.05, 0))
 		pipe.global_transform = pipe.global_transform.interpolate_with(want, 1.0 - exp(-4.0 * k))
 		var hand_to := guest.get("who", holder) as String
 		if hand_to != "":
-			_reach(hand_to, pipe.global_position - Vector3(0, 0.1, 0))      # the wrist sits under the bowl, clear of her face
+			_reach(hand_to, pipe.global_position - Vector3(0, 0.11, 0) + aside * 0.05)      # the wrist sits under the bowl, clear of her face
 		acting.step(k)
 	flame.visible = lit
 	flame_light.light_energy = 0.5 * (0.9 + 0.1 * sin(time * 23.0)) if lit else 0.0
