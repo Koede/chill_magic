@@ -46,6 +46,9 @@ func setup(g, r, b: Node3D) -> void:
 
 # the table is made ready: tea things away first, then the bottle goes down
 func make_room() -> void:
+	if clear <= 0.0:
+		for w in wisps:
+			w[1] = w[0].global_position
 	clear_to = 1.0
 	await _until(func(): return clear >= 1.0)
 	lay_to = 1.0

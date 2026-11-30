@@ -29,7 +29,8 @@ var staged := {}
 
 func hips(who: String) -> float:
 	var f: Dictionary = room.folk.figures[who]
-	return (f.skel.global_transform * f.skel.get_bone_global_pose(f.skel.find_bone("J_Bip_C_Hips")).origin).y
+	var hip: Vector3 = f.skel.global_transform * f.skel.get_bone_global_pose(f.skel.find_bone("J_Bip_C_Hips")).origin
+	return hip.y - room.player.floor_at(Vector2(hip.x, hip.z))
 
 func _watch_game() -> void:
 	for who in ["elenwe", "juniper"]:
