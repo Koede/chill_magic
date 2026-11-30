@@ -37,10 +37,12 @@ Golden hour (G) is unchanged.
 
 ## Assets
 
-The shared assets are packed by `tools/bundle_assets.py`, so the page works when opened straight from disk. Run `python3 web/library/tools/bundle_assets.py` from the repo root after changing anything it lists (it needs `npx`, which fetches `@gltf-transform/cli` to shrink the model textures). It writes two files:
+The shared assets are packed by `tools/bundle_assets.py`, so the page works when opened straight from disk. Run `python3 web/library/tools/bundle_assets.py` from the repo root after changing anything it lists (it needs `npx`, which fetches `@gltf-transform/cli` to shrink the model textures). It writes four files, so each page fetches only what it needs:
 
-- `library-assets.js`: Poly Haven photo textures (old wood floor, white oak, lacquered cherry, walnut, red leather, castle stone, rose damask, moss velvet, limewash plaster, flagstone, aged brass, cast iron), the small script-made props (candle stubs, inkwell, letter, books, tea things, journal, violets, cocoa), the sounds, the fonts IM FELL English and Caveat, the founders' rune and the five books.
-- `library-models.js`: the Poly Haven furniture and objects (the velvet sofa, re-covered in rose damask, an armchair, an ottoman, the brass chandelier, an oil lamp, a shell, spectacles, a compass, ferns in pots, a commode).
+- `library-assets.js` (6.6 MB, was 10.7): Poly Haven photo textures (old wood floor, white oak, lacquered cherry, walnut, red leather, castle stone, rose damask, moss velvet, limewash plaster, flagstone, aged brass, cast iron), the small script-made props (candle stubs, inkwell, letter, books, tea things, journal, violets, cocoa), the fonts IM FELL English and Caveat, the founders' rune and the five books.
+- `library-sounds.js` (4.5 MB): the recordings, fetched by the library when sound starts. Until they decode, painted stand-ins play.
+- `library-restricted-assets.js` (4.5 MB): just the textures, sounds and fonts the Restricted Section uses.
+- `library-models.js` (6.5 MB, fetched after the room has drawn): the Poly Haven furniture and objects (the velvet sofa, re-covered in rose damask, an armchair, an ottoman, the brass chandelier, an oil lamp, a shell, spectacles, a compass, ferns in pots, a commode).
 
 Credits and licences are in `assets/CREDITS.md`. If a texture is missing, the page falls back to painted wood grain (`fineWood`).
 

@@ -110,7 +110,6 @@ body { margin: 0; background: var(--night); color: var(--mist); font-family: var
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="../shared/view-stream.js"></script>
 <script src="library-assets.js"></script>
-<script src="library-models.js"></script>
 <script>
 (function () {
 'use strict';
@@ -1010,12 +1009,16 @@ prop('stub3', -5.0, F1 + 1.02, SG - .08);
 // in the nook
 prop('teapot', NK.x0 + 1.5, NK.y + .34, NK.z0 + .45, { parent: nook }); prop('teacup', NK.x0 + 1.32, NK.y + .34, NK.z0 + .32, { parent: nook });
 prop('letter', NK.x0 + 1.0, NK.y + .55, NK.z1 - .3, { ry: .3, parent: nook });
+// The big packs (furniture models, recordings) are separate files, fetched after the room has drawn its first frames.
+function lazyPack(file, then) { const sc = document.createElement('script'); sc.src = file; sc.onload = then; sc.onerror = () => {}; document.head.appendChild(sc); }
+const propsDone = {};
 function loadProps() {
   if (!T.GLTFLoader) return; const LM = window.LIBRARY_MODELS || {};
   const loader = new T.GLTFLoader(), cache = {};
   const src = name => LM[name] || (LA && LA.glb[name]);
   const get = name => cache[name] || (cache[name] = new Promise((ok, no) => { try { loader.parse(Uint8Array.from(atob(src(name)), c => c.charCodeAt(0)).buffer, '', ok, no); } catch (e) { no(e); } }));
-  for (const p of PROPS) { if (!src(p.name) || p.onTop) continue;
+  for (const p of PROPS) { if (!src(p.name) || p.onTop || propsDone[p.__i]) continue;
+    propsDone[p.__i] = true;
     get(p.name).then(gltf => {
       const o = gltf.scene.clone(true); const bb = new T.Box3().setFromObject(o), sz = bb.getSize(new T.Vector3());
       let k = 1; if (p.h) k = p.h / sz.y; else if (p.w) k = p.w / Math.max(sz.x, sz.z);
@@ -1023,7 +1026,10 @@ function loadProps() {
       const wrap = new T.Group(); wrap.add(o); o.position.y -= bb.min.y * k; wrap.position.set(p.x, p.y, p.z); wrap.rotation.y = p.ry || 0; (p.parent || room).add(wrap);
     }).catch(() => {}); }
 }
+PROPS.forEach((p, i) => { p.__i = i; });
 loadProps();
+const wantModels = () => setTimeout(() => lazyPack('library-models.js', loadProps), 800);
+if (document.readyState === 'complete') wantModels(); else window.addEventListener('load', wantModels);
 
 // ---------- the books you can read (books/*.md, in the packed file) ----------
 const BOOKS = (LA && LA.books || []).map(md => {
@@ -1082,15 +1088,16 @@ function startAudio() {
     g.connect(dest || A.room); s.connect(f); s.start(ctx.currentTime, Math.random() * 3); s.stop(ctx.currentTime + dur + .05); return f; };
   A.tone = (freq, at, dur, peak) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = freq;
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + .005); g.gain.exponentialRampToValueAtTime(.0005, at + dur); o.connect(g); g.connect(A.room); o.start(at); o.stop(at + dur + .05); };
-  if (!LA || !LA.snd) return;
   const beds = { rainWin: 0, roof: 1, fire: 2 };
-  for (const [name, data] of Object.entries(LA.snd)) {
-    let ab; try { ab = Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer; } catch (e) { continue; }
-    const done = b => { A.buf[name] = b;
-      if (name in beds) { const k = beds[name]; try { A.fallback[k].stop(); } catch (e) {} A.loop(b, [A.hush, A.roof, A.fire][k]); }
-      if (name === 'clock') A.loop(b, A.clock); };
-    try { const p = ctx.decodeAudioData(ab, done, () => {}); if (p && p.catch) p.catch(() => {}); } catch (e) {}
-  }
+  const decodeAll = () => { const snd = window.LIBRARY_SOUNDS; if (!snd) return;
+    for (const [name, data] of Object.entries(snd)) {
+      let ab; try { ab = Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer; } catch (e) { continue; }
+      const done = b => { A.buf[name] = b;
+        if (name in beds) { const k = beds[name]; try { A.fallback[k].stop(); } catch (e) {} A.loop(b, [A.hush, A.roof, A.fire][k]); }
+        if (name === 'clock') A.loop(b, A.clock); };
+      try { const p = ctx.decodeAudioData(ab, done, () => {}); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    } };
+  if (window.LIBRARY_SOUNDS) decodeAll(); else lazyPack('library-sounds.js', decodeAll);
 }
 function play(name, vol, rate, dest) {   // a recording if we have it; returns false if not
   if (!A.ctx || !A.buf[name]) return false;
