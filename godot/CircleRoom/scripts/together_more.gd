@@ -473,7 +473,7 @@ func hug_spots(whos: Array) -> Dictionary:
 		for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8, PI]:
 			var dir := ahead.rotated(turn)
 			var spots: Array = spread.map(func(a): return me.pos + dir.rotated(a) * dist)
-			if not spots.all(func(s): return me.clear_at(s) and me.clear_at(me.pos.lerp(s, 0.5))):
+			if not spots.all(func(s): return me.clear_at(s) and folk.open_at(s) and me.clear_at(me.pos.lerp(s, 0.5))):
 				continue
 			if whos.size() == 1:
 				return {whos[0]: spots[0]}
@@ -926,10 +926,11 @@ func scoot(who: String, where: String, secs := 0.7) -> void:
 	var face_to := Vector2(TABLE.x, TABLE.z)
 	if where == "own":
 		deg = 85.0 if who == "elenwe" else 205.0
-		p = seat(deg, 0.74 if who == "elenwe" else 0.76)
+		p = seat(deg, 0.84 if who == "elenwe" else 0.86)
 	else:
-		deg = seat_deg.you + sg * (27.0 if where == "beside" else 31.0)
-		p = seat(deg, 0.8 if where == "beside" else 0.76)
+		# far enough round that her knees and arms are beside you, not in you
+		deg = seat_deg.you + sg * (36.0 if where == "beside" else 46.0)
+		p = seat(deg, 0.8)
 		if where == "close":
 			face_to = Vector2(my_seat().x, my_seat().z)
 	at_table[who] = where
