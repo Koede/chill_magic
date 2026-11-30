@@ -705,6 +705,21 @@ func bake(shut: Array) -> void:
 						from.append(at_cell(Vector2(e[1], e[3])))
 				if s.has("view") and s.mode == "sit" and lv == int(s.get("level", 0)):
 					pass
+		# a thing used from a place (the library's teapot nook) must keep somewhere to stand within reach
+		if room.data.kit != "tower":
+			for t in room.data.ix:
+				if int(t.get("level", 0)) != lv or not t.has("pos") or t.steps.is_empty():
+					continue
+				var at := Vector2(t.pos[0], t.pos[2])
+				var up: float = g.levels[lv].y + room.data.eye - float(t.pos[1])
+				var reach_ := sqrt(maxf(0.0, float(t.range) * float(t.range) - up * up)) - 0.1
+				var near_cells: Array = seen[lv].keys().filter(func(c): return place(c).distance_to(at) < reach_)
+				if not near_cells.is_empty() and near_cells.all(func(c): return shut[lv].has(c)):
+					for c in near_cells:
+						shut[lv].erase(c)
+						b[c.y * int(g.nx) + c.x] = 49
+					g.levels[lv].cells = b.get_string_from_ascii()
+					print("BAKE level %d: %d cells kept open to reach %s" % [lv, near_cells.size(), t.label])
 		var still := flood_cells(lv, from)
 		# A larger piece the blocked cells have cut off (a gazebo, a stair top) is a real place: open the fewest blocked
 		# cells that join it back on. Small pockets are only gaps behind furniture, and go.
