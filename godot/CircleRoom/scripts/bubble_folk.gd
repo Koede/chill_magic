@@ -4,13 +4,13 @@ extends "res://scripts/circle_walk.gd"
 ## the new room most of the time, and Elenwë climbs up now and then.
 
 const B := preload("res://scripts/bubble_kitchen.gd")
-const WIDE := 72
-const DEEP := 76
+const WIDE := 66
+const DEEP := 84
 
 var told = null      # a check says where the next stroll goes
 
 func _build_grid() -> void:
-	origin = Vector2(-3.1, -2.7)
+	origin = Vector2(-2.7, -2.3)
 	grid.region = Rect2i(0, 0, WIDE, DEEP)
 	grid.cell_size = Vector2(CELL, CELL)
 	grid.offset = origin
@@ -51,5 +51,5 @@ func _set_off(f: Dictionary, from: Vector2, to: Vector2, mode: String) -> void:
 		if told != null:
 			to = told
 		elif randf() < (0.8 if f == figures.juniper else 0.35):
-			to = B.flat2(B.mid() + B.dir(randf_range(90.0, 340.0)) * randf_range(1.0, 1.2))
+			to = B.flat2(B.mid() + B.dir(randf_range(60.0, 340.0)) * randf_range(1.3, 1.8))
 	super._set_off(f, from, to, mode)
