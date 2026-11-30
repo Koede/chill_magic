@@ -7,7 +7,7 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Walk | W A S D or arrows, Shift to hurry |
 | Look | Mouse |
 | Use | E, when a line shows at the bottom |
-| Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
+| Debug | with `-- --debugkeys`: 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder, from anywhere |
 | Sound off and on | M, or in the settings |
 | Settings | Esc: volume, look speed, picture quality, full screen and every key |
 | Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
@@ -72,7 +72,7 @@ Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bo
 
 - **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
 - **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
-- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
+- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf, the hour, the weather, whether the clock runs, and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
 - **Sound** (`scripts/room_air.gd`: sea, rafters, owl, foghorn, footsteps, rain in the bath; `music.gd`: three of the web game's pieces, played live, with rests between them). Recordings are copies from `assets/audio/`.
 
 Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene res://scenes/bath.tscn -- --bathsettingstest`.

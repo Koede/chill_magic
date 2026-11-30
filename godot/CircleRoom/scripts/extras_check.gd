@@ -170,6 +170,10 @@ func _ready() -> void:
 	ok("Esc closes it", not menu.open)
 	gone = await walked(func(): press(KEY_W, true), func(): press(KEY_W, false))
 	ok("keys come back", gone > 0.4, gone)
+	var help: Array = menu.KEYS.map(func(k): return k[1] + " " + k[0])
+	ok("the key help names the hug, the hour and the weather", help.any(func(h): return h.begins_with("G ") and "hug" in h) and ["T ", "R ", "H "].all(func(k): return help.any(func(h): return h.begins_with(k))), help)
+	var panel: Control = menu.dim.get_child(0).get_child(0)
+	ok("the whole screen fits", panel.size.y <= get_viewport().get_visible_rect().size.y, [panel.size, get_viewport().get_visible_rect().size])
 	# --- the controller
 	ok("pad buttons are InputMap actions", InputMap.has_action("pad_use") and InputMap.action_get_events("pad_use").size() == 1)
 	gone = await walked(func(): await stick(JOY_AXIS_LEFT_Y, -1.0), func(): await stick(JOY_AXIS_LEFT_Y, 0.0))
@@ -258,9 +262,15 @@ func _room_save() -> void:
 	room.flip("desk")
 	var desk: bool = room.parts.desk.on
 	room.together.violet = true
+	var sky = room.get_node("Sky")
+	await tap(KEY_H)
+	sky.set_tod(2)
+	sky.set_rain(2)
+	var hour: float = sky.hour
 	var f := ConfigFile.new()
 	x.keep.snapshot(f)
 	var text := f.encode_to_text()
+	sky.recall(3.0, 0, true)
 	room.flip("desk")
 	room.together.violet = false
 	me.pos = spot + Vector2(-0.5, 0.2)
@@ -278,6 +288,7 @@ func _room_save() -> void:
 	x.keep.restore(g, false)
 	ok("the reading bench comes back", hands.cozy.bench.on == bench)
 	ok("the violet is still in your hand", room.together.violet)
+	ok("the hour and the weather come back", is_equal_approx(sky.hour, hour) and sky.rain == 2 and not sky.run and sky.tod == 2 and sky.rain_level == sky.RAIN[2], [sky.hour, sky.rain, sky.run])
 	ok("coming through a door leaves you at the door", me.pos.distance_to(spot) > 0.4)
 	x.keep.restore(g, true)
 	ok("a new visit puts you where you were", me.pos.distance_to(spot) < 0.05 and is_equal_approx(me.yaw, yaw) and is_equal_approx(me.pitch, 0.2), [me.pos, spot])

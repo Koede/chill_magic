@@ -5,7 +5,7 @@ extends Node
 
 const BUTTONS := {
 	"pad_use": [JOY_BUTTON_A, KEY_E], "pad_back": [JOY_BUTTON_B, KEY_ESCAPE], "pad_ask": [JOY_BUTTON_X, KEY_F],
-	"pad_wave": [JOY_BUTTON_Y, KEY_G], "pad_early": [JOY_BUTTON_LEFT_SHOULDER, KEY_Q], "pad_leave": [JOY_BUTTON_BACK, KEY_BACKSPACE],
+	"pad_hug": [JOY_BUTTON_Y, KEY_G], "pad_early": [JOY_BUTTON_LEFT_SHOULDER, KEY_Q], "pad_leave": [JOY_BUTTON_BACK, KEY_BACKSPACE],
 	"pad_up": [JOY_BUTTON_DPAD_UP, KEY_UP], "pad_down": [JOY_BUTTON_DPAD_DOWN, KEY_DOWN],
 	"pad_left": [JOY_BUTTON_DPAD_LEFT, KEY_LEFT], "pad_right": [JOY_BUTTON_DPAD_RIGHT, KEY_RIGHT],
 	"pad_hurry": [JOY_BUTTON_LEFT_STICK, KEY_SHIFT],
