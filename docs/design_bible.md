@@ -1694,7 +1694,7 @@ Wrenhaven's magic is quiet and atmospheric. The layout is stable and learnable: 
 
 ## 13. Art direction
 
-> **Godot port (30 November 2026):** the look is now stylised and medium-poly, not photoreal; see section 20, row 45. The mood, principles and palettes below still apply.
+> **Godot port (30 November 2026):** the look is now stylised and medium-high poly, not photoreal; see section 20, rows 45 and 52. The mood, principles and palettes below still apply.
 
 The target is **photoreal**, filtered through dark academia, Ghibli-like warmth and cottagecore. The world should look like a real place photographed on the best rainy day of your life.
 
@@ -2411,13 +2411,15 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 42 | The bath rules in one place (rows 38, 40 and 41): everyone in the Lantern Bath wears solid, opaque clothing; nothing is sexual; the camera stays neutral on hands, water, foam and the room; bubbles and foam are decoration only and never what covers anyone | Section 7's hard boundary, restated so later bath work has one checklist | Claude |
 | 43 | The prototype bedroom is now circle-room layout 11: the Wren Tower round room plus the bubble den, a smaller round room overlapping the tower toward the blue door, its floor 0.4 m lower with three curved steps down, a low ceiling with its own skylight, a den table, cushions and a lamp. The blue door sits in the den's outer wall. The two hearth-side chairs are floor cushions. The painted constellations on the roof are solid when it is closed; opening the roof shows the weather outside (falling rain over cloud, stars only in a light drizzle). The den also has a hidden way into the Lantern Bath, deliberately left unmarked and undocumented here | Creator picked the layout; the hidden way is kept a surprise | Creator and Claude |
 | 44 | The game's engine port is Godot 4.7 (`godot/CircleRoom`): the circle room, the Lantern Bath and five further rooms, translated from the web game rather than reinvented | Godot is free and licence-free, and the Unity install failed | Creator |
-| 45 | The Godot port's look is stylised and medium-poly, meshes and textures alike, as in the web game: clean silhouettes (rounded things about 16-24 sides), no blocky facets, no dense subdivision, no photoreal texture sets, restored roughness maps or reflection probes. This replaces the photoreal target of section 13 for the port | Creator's call after seeing it, 30 Nov 2026 | Creator |
+| 45 | The Godot port's look is stylised and medium-high poly, meshes and textures alike, as in the web game: smooth silhouettes (rounded things about 24-32 sides), no visible facets, no photoreal texture sets, restored roughness maps or reflection probes. This replaces the photoreal target of section 13 for the port | Creator's call after seeing it, 30 Nov 2026 | Creator |
 | 46 | The kitchen things move upstairs into a bubble room half a level above the circle room, reached by a curved stair through one wide stone arch, roomy and itself like an alcove: the Sea Bay (moved up, not copied), stove and kettle, tavern nook, tea table and cushions with spin the bottle, and wash stand. It is Juniper's favourite place. A small fireplace with books takes the freed space downstairs. The layout as built (2.5 m radius) is locked in and improved from there; moving every interaction up with it is still being finished | Creator's request | Creator |
 | 47 | One loading screen everywhere, at launch and between rooms: a 2D animated flickering candle flame, the name Wrenhaven, where you are going, a progress line and a tip | A professional, unified look instead of black | Creator |
 | 48 | Companions walk with the web game's simple leg swing; there is no custom foot-planting gait | The custom gait cost more than it gave | Creator |
 | 49 | Wynn is a dynamic ghost: soft glow, a drifting float with follow-through, mist below the knees and wisps that react to her. Her clothing stays solid and opaque (rows 38, 41, 42). In progress | Creator's request | Creator |
 | 50 | A companion's touch never passes into your body or the bedding: fingers move, curl to the shape they rest on and give softly. Affectionate and over cloth, never sexual (row 42). In progress | Creator's request | Creator |
 | 51 | The finish to aim for is that of an $80 game: detail in every nook and cranny, and nothing clipping | Creator's quality bar | Creator |
+| 52 | One art identity across every room: a shared texture identity and model identity (palette, material families, shape language, poly budget). The style guide is being written by the design route | So that everything reads as one game | Creator |
+| 53 | Design counts as much as function. Work runs in paired routes (function and design on the same object), beside performance and stability, sound and atmosphere, and characters and writing | Creator's direction | Creator |
 
 ### Open questions for the creator
 
