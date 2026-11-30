@@ -7,13 +7,13 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Walk | W A S D or arrows, Shift to hurry |
 | Look | Mouse |
 | Use | E, when a line shows at the bottom |
-| Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
+| Debug | with `-- --debugkeys`: 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder, from anywhere |
 | Sound off and on | M, or in the settings |
 | Settings | Esc: volume, look speed, picture quality, full screen and every key |
 | Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
 | Full screen | F11 |
 
-A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings; at the pipe, the D-pad picks a choice and RB takes it.
+A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings. Typing (say something, whisper, your name) needs a keyboard, and says so.
 
 Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. The chest turns toward you and she leans in a little while speaking.
 
@@ -67,7 +67,7 @@ Check one room (a few minutes): `python scripts/godot/grid_run.py --path godot/C
 
 **Lantern Bath.** The wash is a recording of the web bath played back (`scripts/bath_take.gd`, `data/bath_take.json`, `model/LBTake.glb`): walking, arm reaches, pouring and scrubbing, the towel, your own body and linen, where your eyes go, lines and sound cues. Elenwe wears the web bath's swimsuit (`shaders/swimsuit.gdshader`). Wynn is tinted, never see-through, with solid shorts under the skirt: everyone in the bath wears opaque clothing (design bible section 20, row 42). With `-- --second=maren` there is no recording, and the plainer wash in `bath_wash.gd` runs.
 
-**The pipe** (`scripts/pipe_ritual.gd`). Look at the herb tray by the settee and press E, or press E after the tea to ask for your pipe. Pick one of six magical plants (or two), hold E to grind, press E for each pinch and press, strike a match and hold E until the ember catches. Lying back: hold E to draw and let go to breathe out (a quick puff makes a ring, a deep breath the plant's shape, far too long a cough); F pops a shape you look at; number keys offer a puff, change who holds it or set it down (Esc too). The herb is fictional and everyone is an adult. Plants, lines and shapes come from `data/pipe.json` and `model/PipeSet.glb` (made by `export_anim.py`, then opening `web/shared/pipe-ritual-demo.html?export` on its server). The tray stays set out all the time; Wynn's bubble cloud rests while the pipe is out. Check: `godot --path . res://scenes/bath.tscn -- --pipetest`.
+**The pipe** (`scripts/pipe_ritual.gd`). Look at the herb tray by the settee and press E, or press E after the tea to ask for your pipe. Pick one of six magical plants (or two), hold E to grind, press E for each pinch and press, strike a match and hold E until the ember catches. Lying back: hold E to draw and let go to breathe out (a quick puff makes a ring, a deep breath the plant's shape, far too long a cough); F pops a shape you look at; the choices work like the companion menu (`scripts/pipe_menu.gd`: pointer, W S, E or Enter, numbers); Esc goes back one step and asks before ending; hold the right mouse button to look about. The herb is fictional and everyone is an adult. Plants, lines and shapes come from `data/pipe.json` and `model/PipeSet.glb` (made by `export_anim.py`, then opening `web/shared/pipe-ritual-demo.html?export` on its server). The tray stays set out all the time; Wynn's bubble cloud rests while the pipe is out. Check: `godot --path . res://scenes/bath.tscn -- --pipetest`.
 
 **Body and mirror.** Your own body (`scripts/bath_body.gd`, `model/folk/player-body.glb` from `extract_folk.py player`) shows in the tub and while you wipe the mirror, never on the settee or while you smoke. It always wears a solid linen wrap from the neck to just above the knees (`Folk.wear_swimsuit` with `wrap`, drawn by `shaders/swimsuit.gdshader`).
 The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog (low at the edge of your view), and the cleared glass shows the room from a mirrored eye (a small SubViewport that leaves your own headless body out); under the fog the room shows faintly; the fog creeps back. With the recorded wash, the tub body is the recording's own.
@@ -81,8 +81,9 @@ Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bo
 `scripts/extras.gd` adds these to both rooms.
 
 - **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
+- **Subtitles** (`scripts/subtitles.gd`): every spoken line in both rooms has one style, a soft backing and the speaker's colour; "Subtitle size" in the settings; the lines move to the top of the screen when they would cross a face.
 - **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
-- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
+- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf, the hour, the weather, whether the clock runs, and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
 - **Sound** (`scripts/room_air.gd`: sea, rafters, owl, foghorn, footsteps, rain in the bath; `music.gd`: three of the web game's pieces, played live, with rests between them). Recordings are copies from `assets/audio/`.
 
 Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene res://scenes/bath.tscn -- --bathsettingstest`.

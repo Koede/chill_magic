@@ -170,6 +170,10 @@ func _ready() -> void:
 	ok("Esc closes it", not menu.open)
 	gone = await walked(func(): press(KEY_W, true), func(): press(KEY_W, false))
 	ok("keys come back", gone > 0.4, gone)
+	var help: Array = menu.KEYS.map(func(k): return k[1] + " " + k[0])
+	ok("the key help names the hug, the hour and the weather", help.any(func(h): return h.begins_with("G ") and "hug" in h) and ["T ", "R ", "H "].all(func(k): return help.any(func(h): return h.begins_with(k))), help)
+	var panel: Control = menu.dim.get_child(0).get_child(0)
+	ok("the whole screen fits", panel.size.y <= get_viewport().get_visible_rect().size.y, [panel.size, get_viewport().get_visible_rect().size])
 	# --- the controller
 	ok("pad buttons are InputMap actions", InputMap.has_action("pad_use") and InputMap.action_get_events("pad_use").size() == 1)
 	gone = await walked(func(): await stick(JOY_AXIS_LEFT_Y, -1.0), func(): await stick(JOY_AXIS_LEFT_Y, 0.0))
@@ -210,10 +214,13 @@ func _ready() -> void:
 	await click(JOY_BUTTON_A)
 	await click(JOY_BUTTON_B)
 	ok("B closes it", not menu.open and not Settings.values.invert)
+	await _subtitles(bath)
 	if bath:
+		await _pipe_menu()
 		await _bath_save()
 	else:
 		await _room_use()
+		await _typing()
 		await _room_save()
 	ok("your files are untouched", stamps() == before and x.keep.off, [before, stamps()] if stamps() != before else "")
 	print("SETTINGS CHECK DONE, failures: ", bad)
@@ -258,9 +265,15 @@ func _room_save() -> void:
 	room.flip("desk")
 	var desk: bool = room.parts.desk.on
 	room.together.violet = true
+	var sky = room.get_node("Sky")
+	await tap(KEY_H)
+	sky.set_tod(2)
+	sky.set_rain(2)
+	var hour: float = sky.hour
 	var f := ConfigFile.new()
 	x.keep.snapshot(f)
 	var text := f.encode_to_text()
+	sky.recall(3.0, 0, true)
 	room.flip("desk")
 	room.together.violet = false
 	me.pos = spot + Vector2(-0.5, 0.2)
@@ -278,6 +291,7 @@ func _room_save() -> void:
 	x.keep.restore(g, false)
 	ok("the reading bench comes back", hands.cozy.bench.on == bench)
 	ok("the violet is still in your hand", room.together.violet)
+	ok("the hour and the weather come back", is_equal_approx(sky.hour, hour) and sky.rain == 2 and not sky.run and sky.tod == 2 and sky.rain_level == sky.RAIN[2], [sky.hour, sky.rain, sky.run])
 	ok("coming through a door leaves you at the door", me.pos.distance_to(spot) > 0.4)
 	x.keep.restore(g, true)
 	ok("a new visit puts you where you were", me.pos.distance_to(spot) < 0.05 and is_equal_approx(me.yaw, yaw) and is_equal_approx(me.pitch, 0.2), [me.pos, spot])
@@ -287,6 +301,118 @@ func _room_save() -> void:
 	x.keep.snapshot(in_bed)
 	room.together.in_bed = false
 	ok("in bed, the spot beside it is kept", in_bed.get_value("circle", "pos").is_equal_approx(spot + Vector2(0.1, 0.0)))
+
+# FWI-97: one subtitle style, a colour for the speaker, your size, and off people's faces
+func _subtitles(bath: bool) -> void:
+	var subs = x.get_children().filter(func(c): return c.get_script() != null and c.get_script().resource_path.ends_with("subtitles.gd"))[0]
+	var l: Label = room.use.note if bath else room.together.say_label
+	var say := func(text: String):
+		if bath:
+			room.use._note(text, 60.0)
+		else:
+			l.text = text
+	# look away from everyone: the line sits low
+	var cam := get_viewport().get_camera_3d()
+	var who: Node3D = room.folk["elenwe"] if bath else room.folk.figures.elenwe.node
+	say.call("Elenwë: The kettle has only just boiled, and the rain is not going anywhere.")
+	await frames(4)
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	ok("lines have a backing", l.get_theme_stylebox("normal") == subs.box and subs.box.bg_color.a > 0.4)
+	ok("the backing hugs the words, on screen", l.visible and l.size.x < screen.x * 0.85 and l.position.x >= 0.0 and l.get_rect().end.y <= screen.y, l.get_rect())
+	ok("her colour", l.get_theme_color("font_color") == subs.WHO["Elenwë"])
+	say.call("Juniper:  Tea?")
+	await frames(4)
+	ok("and hers", l.get_theme_color("font_color") == subs.WHO["Juniper"])
+	var size := l.get_theme_font_size("font_size")
+	var tall := l.size.y
+	Settings.put("text", 1.5)
+	await frames(4)
+	ok("the size setting", l.get_theme_font_size("font_size") == roundi(size * 1.5) and l.size.y > tall, [size, l.get_theme_font_size("font_size")])
+	Settings.put("text", 1.0)
+	# a close-up with her face where the line would be
+	var skel: Skeleton3D = Folk._find_skel(who)
+	var head: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head")).origin + Vector3.UP * 0.07
+	var close := Camera3D.new()
+	close.fov = 45
+	room.add_child(close)
+	var ahead: Vector3 = -who.global_basis.z.normalized()
+	ahead = Vector3(ahead.x, 0, ahead.z).normalized()
+	var eye := head + ahead * 0.55
+	# aimed above her, so that her face is low on the screen
+	close.look_at_from_position(eye, head + Vector3.UP * 0.55 * tan(deg_to_rad(close.fov * 0.27)))
+	close.current = true
+	await frames(6)
+	var seen: Array = subs.faces()
+	var over: float = subs.covered([l.get_rect()], seen)
+	ok("in a close-up the line keeps off her face", not seen.is_empty() and subs.top and over == 0.0 and l.position.y < screen.y * 0.4, [seen, l.get_rect()])
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://shots/subtitle_%s.png" % ("bath" if bath else "room"))
+	close.queue_free()
+	cam.current = true
+	say.call("")
+	await frames(3)
+	ok("no words, no box", not l.visible)
+
+# FWI-115: with a controller, the typing choices say a keyboard is needed
+func _typing() -> void:
+	var them = room.together
+	await click(JOY_BUTTON_LEFT_STICK)
+	them.choose("", [["Say something…", "type"], ["That's all for now", "bye"]])
+	await frames(4)
+	ok("a pad is told typing needs a keyboard", them.menu_items[0][0].text.ends_with(x.pad.NEEDS) and not them.menu_items[1][0].text.ends_with(x.pad.NEEDS), them.menu_items[0][0].text)
+	await click(JOY_BUTTON_DPAD_DOWN)
+	await click(JOY_BUTTON_A)
+	ok("and can pick another choice", not them.menu_open)
+	them.entry.placeholder_text = "Your name"
+	them.entry.visible = true
+	await frames(4)
+	ok("the box says so too", them.entry.placeholder_text.begins_with(x.pad.BOX), them.entry.placeholder_text)
+	them.entry.visible = false
+
+# FWI-108: the pipe's choices, and keeping the room while a ritual is on
+func _pipe_menu() -> void:
+	var p = room.pipe_ritual
+	var m = p.get_children().filter(func(c): return c.get_script() != null and c.get_script().resource_path.ends_with("pipe_menu.gd"))[0]
+	p.start()
+	await frames(4)
+	ok("the first plant is marked", p.step == "pick" and m.index == 0 and p.list.get_child(0).modulate == m.MARKED, m.index)
+	await tap(KEY_S)
+	await tap(KEY_E)
+	ok("S walks the choices and E takes one", p.herbs == [p.data.order[1]], p.herbs)
+	await tap(KEY_ENTER)
+	ok("Enter takes the marked one", p.step == "grind", [p.step, p.herbs])
+	await tap(KEY_ESCAPE)
+	ok("Esc goes back one step, keeping the pipe out", p.active and p.step == "pick" and p.herbs.is_empty() and not x.menu.open, [p.step, p.herbs])
+	await tap(KEY_ESCAPE)
+	ok("at the start it asks before ending", p.active and m.asking and m.index == 0, p.hint.text)
+	await tap(KEY_E)
+	ok("keeping on is the first answer", p.active and not m.asking and p.step == "pick")
+	await tap(KEY_1)
+	await tap(KEY_1)
+	await click(JOY_BUTTON_A)
+	p._step("pinch")
+	await frames(3)
+	ok("at the tray nothing is marked, so E works the tray", m.index == -1, m.index)
+	await tap(KEY_E)
+	ok("a pinch", p.pinches == 1, p.pinches)
+	p._step("smoke")
+	await frames(3)
+	await tap(KEY_ESCAPE)
+	ok("a lit bowl is not lost by one Esc", p.active and m.asking)
+	await tap(KEY_BACKSPACE)
+	ok("Backspace is ignored during the ritual", p.active and room.is_inside_tree())
+	await click(JOY_BUTTON_B)
+	ok("B answers no", p.active and not m.asking)
+	await tap(KEY_ESCAPE)
+	await tap(KEY_S)
+	await tap(KEY_E)
+	ok("and yes sets it all down", not p.active and not room.use.locked)
+	room.wash.on = true
+	await tap(KEY_BACKSPACE)
+	await wait(0.3)
+	ok("Backspace is ignored during the wash", room.is_inside_tree())
+	room.wash.on = false
 
 func _bath_save() -> void:
 	clear_start()

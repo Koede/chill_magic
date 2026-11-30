@@ -165,6 +165,18 @@ func mood() -> String:
 		return "storm"
 	return "rain" if rain >= 1 or tod == 1 else "night"
 
+# as it was when you left (keep.gd): there at once, and nobody remarks on it as a change
+func recall(at: float, weather: int, flows: bool) -> void:
+	hour = fposmod(at, 24.0)
+	set_rain(clampi(weather, 0, RAIN.size() - 1))
+	run = flows
+	_hour_targets()
+	gold = gold_t
+	dawn = dawn_t
+	rain_level = RAIN[rain]
+	_said_tod = tod
+	_said_rain = rain
+
 # jump straight to the weather and hour asked for (the checks use this)
 func snap() -> void:
 	gold = gold_t

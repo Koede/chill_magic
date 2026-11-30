@@ -14,6 +14,7 @@ var floor_y := 0.0
 var bob := 0.0
 var up := false
 var hint := Label.new()
+var debug_keys := false       # 1 to 6 work the furniture from anywhere: only with -- --debugkeys, or a check that asks
 var target := ""
 var together                # scripts/together.gd: the menu, the bed, and where it points your eyes
 var hands                   # scripts/room_things.gd: matches, the bench and shelf, seats, tea, pages, the hidden places
@@ -23,6 +24,7 @@ func _ready() -> void:
 	near = 0.03
 	far = 60
 	current = true
+	debug_keys = Slot.has(self, "--debugkeys")
 	var s: Array = room.data.spawn
 	pos = Vector2(s[0], s[2])
 	yaw = room.data.yaw
@@ -60,7 +62,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			room.folk.call_over(target)
 		elif k == KEY_G and together != null:
 			together.hug_greet(["elenwe", "juniper"])
-		elif KEYS.has(k):
+		elif debug_keys and KEYS.has(k):
 			room.flip(KEYS[k])
 
 func _turn(relative: Vector2) -> void:

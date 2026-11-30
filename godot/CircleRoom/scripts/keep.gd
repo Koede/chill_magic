@@ -1,6 +1,6 @@
 extends Node
 ## Remembers the rooms between visits, in user://room.cfg: which room you were in, where you stood and looked, what you
-## had folded down, called up or drawn in the circle room, and the violet in your hand. (Hearts, gifts given and what
+## had folded down, called up or drawn in the circle room, the hour and the weather, and the violet in your hand. (Hearts, gifts given and what
 ## they remember are together.gd's own, in user://together.json.) Written every few seconds and on leaving a room.
 ## While a self-check runs (Slot.testing) your file is neither read nor written.
 
@@ -73,6 +73,10 @@ func snapshot(f: ConfigFile) -> void:
 	for k in room.parts:
 		f.set_value("parts", k, room.parts[k].on)
 	f.set_value("circle", "violet", room.together.violet)
+	var sky = room.get_node("Sky")
+	f.set_value("sky", "hour", sky.hour)
+	f.set_value("sky", "rain", sky.rain)
+	f.set_value("sky", "run", sky.run)
 
 func restore(f: ConfigFile, place: bool) -> void:
 	var section := "bath" if is_bath() else "circle"
@@ -86,6 +90,7 @@ func restore(f: ConfigFile, place: bool) -> void:
 		var cozy = room.player.hands.cozy      # these two roll out again as you arrive
 		cozy.bench.on = bool(f.get_value("circle", "bench", cozy.bench.on))
 		cozy.box.on = bool(f.get_value("circle", "box", cozy.box.on))
+		room.get_node("Sky").recall(float(f.get_value("sky", "hour", 22.0)), int(f.get_value("sky", "rain", 1)), bool(f.get_value("sky", "run", true)))
 	if not place or not f.has_section_key(section, "pos"):
 		return
 	var pos: Vector2 = f.get_value(section, "pos")
