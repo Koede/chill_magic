@@ -43,6 +43,8 @@ func colour(a: Array) -> Color:
 	return Color(a[0], a[1], a[2]).linear_to_srgb()
 
 func _ready() -> void:
+	if preload("res://scripts/keep.gd").elsewhere(self):
+		return      # you left from the bath, so that is where this visit starts
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/CircleRoom.json"))
 	var room: Node3D = load("res://model/CircleRoom.glb").instantiate()
 	add_child(room)
@@ -72,6 +74,8 @@ func _ready() -> void:
 	together = load("res://scripts/together_more.gd").new()
 	add_child(together)
 	together.setup(self)
+	together.music.bus = &"Music"
+	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):
