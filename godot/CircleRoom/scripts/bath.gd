@@ -255,7 +255,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton and e.pressed:
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode == KEY_BACKSPACE:
+		# not in the middle of the wash, the pipe or the basin
+		if e.physical_keycode == KEY_BACKSPACE and not (wash.on or pipe_ritual.active or use.locked):
 			Slot.change_scene(self, "res://main.tscn")
 
 func _process(dt: float) -> void:

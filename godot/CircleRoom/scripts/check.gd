@@ -82,6 +82,10 @@ func _ready() -> void:
 	ok("the steps go down into the den", me.floor_y < -0.3, [me.floor_y, me.pos])
 	await shot("den")
 	stand(c, c + Vector2(0, 3))
+	var desk: bool = room.parts.desk.on
+	await tap(KEY_1)
+	ok("number keys leave the furniture alone", room.parts.desk.on == desk)
+	me.debug_keys = true
 	var names := {KEY_1: "desk", KEY_2: "tea", KEY_3: "lamps", KEY_4: "sky", KEY_5: "shut", KEY_6: "ladder"}
 	for k in names:
 		var p: Dictionary = room.parts[names[k]]

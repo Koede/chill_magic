@@ -7,18 +7,22 @@ const KEYS := [
 	["Walk", "W A S D or arrows, Shift to hurry", "Left stick, LT or L3 to hurry"],
 	["Look", "Mouse", "Right stick"],
 	["Use, talk, sit, choose (hold on the pipe)", "E", "A"],
-	["Close, stop, back", "Esc", "B"],
+	["Close, back one step (at the pipe too)", "Esc", "B"],
+	["Look about at the pipe", "Hold the right mouse button", "Right stick"],
 	["Ask her over / pop a smoke shape", "F", "X"],
-	["Both run up and hug you", "G", "Y"],
+	["Call them for a run-up hug", "G", "Y"],
+	["The hour: night, dawn, golden", "T", ""],
+	["The rain: drizzle, steady, storm", "R", ""],
+	["Hold the clock or let it run", "H", ""],
 	["Move in a menu", "W S or arrows", "Stick or D-pad"],
-	["Furniture and numbered choices", "1 to 9", "A on the thing; pipe: D-pad, then RB"],
+	["Numbered choices", "1 to 9", "D-pad, then A"],
 	["Stand up early in the bath", "Q", "LB"],
 	["Leave the bath", "Backspace", "Back / View"],
 	["Settings", "Esc", "Start"],
 	["Full screen", "F11", ""],
 	["Sound off and on", "M", ""],
 ]
-const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5]]
+const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5], ["text", "Subtitle size", 0.8, 1.6]]
 
 var open := false
 var rows := {}            # key -> the control that shows it
@@ -84,7 +88,7 @@ func _ready() -> void:
 	var keys := GridContainer.new()
 	keys.columns = 3
 	keys.add_theme_constant_override("h_separation", 18)
-	keys.add_theme_constant_override("v_separation", 0)
+	keys.add_theme_constant_override("v_separation", -3)
 	for h in ["", "Keys", "Controller"]:
 		keys.add_child(_text(h, 15, Color(1.0, 0.86, 0.6)))
 	for k in KEYS:
