@@ -523,6 +523,9 @@ func flirt(who: String) -> void:
 	if randf() < 0.35:
 		face(who, "wink", 1.0)
 		get_tree().create_timer(0.7).timeout.connect(face.bind(who, "wink", 0.0))
+	elif randf() < 0.3:
+		face(who, "pout", 1.0)
+		get_tree().create_timer(1.5).timeout.connect(face.bind(who, "pout", 0.0))
 	await line(who, f[1])
 	await fond(who, 2)
 
@@ -667,6 +670,10 @@ func dance(who: String) -> void:
 			var s = said(who, "dance")
 			say_label.text = "%s:  %s" % [NAMES[who], fill(who, s)]
 			f.talk = 2.5
+			if spoke == 2:      # the other one is watching
+				var o := other(who)
+				say_label.text = "%s:  %s" % [NAMES[o], fill(o, str(said(o, "danceWatch")))]
+				folk.figures[o].talk = 2.5
 		if hurry and t > 3.0:
 			break
 	say_label.text = ""
@@ -701,7 +708,10 @@ func answer(who: String, text: String) -> String:
 		if re.search(text) != null:
 			if w[2] > 0:
 				await fond(who, w[2])
-			return pick(w[1][who], who + w[0])
+			var list: Array = w[1][who]
+			if str(w[0]).contains("beautiful"):
+				list = list + data.complimented[who]
+			return pick(list, who + w[0])
 	return pick(ANY[who], who + "any")
 
 func read_aloud() -> void:
@@ -909,8 +919,10 @@ func tuck_in() -> void:
 	if room.parts.lamps.on:
 		room.flip("lamps")
 	dim_to = 0.45
+	await tuck_extra("lamps")
 	await line("elenwe", data.say.elenwe.tuck[0])
 	await line("juniper", data.say.juniper.tuck[0])
+	await tuck_extra("tucked")
 	music.stream = load("res://audio/music_box_lullaby.ogg")
 	music.play()
 	await wait(1.5)
@@ -919,6 +931,7 @@ func tuck_in() -> void:
 	await line("elenwe", "♪ mm… hm-hmm…", 4.0)
 	lids_to = 0.6
 	await wait(2.0)
+	await tuck_extra("lullaby")
 	var c = await choose("", [["Sleep until morning", 1], ["Stay awake a little longer", 0]])
 	music.stop()
 	if c == 1:
@@ -927,7 +940,12 @@ func tuck_in() -> void:
 		lids_to = 0.0
 		dim_to = 0.0
 
+# more to say while tucking in and at lights out: filled in by scripts/together_chatter.gd
+func tuck_extra(_stage: String) -> void:
+	pass
+
 func sleep() -> void:
+	await tuck_extra("goodnight")
 	dim_to = 1.0
 	lids_to = 1.0
 	await wait(3.2)
@@ -944,6 +962,16 @@ func sleep() -> void:
 	await line("elenwe", said("elenwe", "morning"))
 	await fond("elenwe", 2)
 	await fond("juniper", 2)
+
+# something soft in the dark, now and then
+func bed_murmur() -> void:
+	var g: String = ["elenwe", "juniper"][randi() % 2]
+	var s = said(g, "whisper")
+	say_label.text = "%s:  %s" % [NAMES[g], fill(g, s)]
+	folk.figures[g].talk = 2.5
+	get_tree().create_timer(5.0).timeout.connect(func():
+		if not busy:
+			say_label.text = "")
 
 # ---------------------------------------------------------------- every frame
 func _process(dt: float) -> void:
@@ -978,13 +1006,7 @@ func _process(dt: float) -> void:
 			busy = false
 		elif bed_say < 0.0:
 			bed_say = randf_range(14.0, 24.0)
-			var g: String = ["elenwe", "juniper"][randi() % 2]
-			var s = said(g, "whisper")
-			say_label.text = "%s:  %s" % [NAMES[g], fill(g, s)]
-			folk.figures[g].talk = 2.5
-			get_tree().create_timer(5.0).timeout.connect(func():
-				if not busy:
-					say_label.text = "")
+			bed_murmur()
 	else:
 		# keeping near you, when asked to
 		for who in NAMES:
