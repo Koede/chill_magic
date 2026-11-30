@@ -28,7 +28,8 @@ const TOP := FLOOR + 3.9
 const CUT := [163.2, 237.7]               # the tower wall taken out: the old stove and nook arches and the pier between
 const ARCH := {                           # bearing in the bubble: half width, sill, spring, crown (above its floor), depth
 	"win": [135.0, 0.8, 0.42, 1.86, 1.98, 0.5], "wash": [175.0, 0.42, 0.0, 1.5, 1.8, 0.36],
-	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4]}
+	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4],
+	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 1.9, 1.9, 0.35]}      # the two bookcases sit in recesses
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -41,6 +42,9 @@ var split := 0
 var mats := {}
 var book_xf := []
 var book_ink := []
+var jar_xf := []
+var jar_ink := []
+const JARS := ["6a8a5a", "c79a3e", "8a4b3a", "b8c8c0", "5a6a8a", "d8b070"]
 
 static func dir(th: float) -> Vector3:
 	return Vector3(sin(deg_to_rad(th)), 0, -cos(deg_to_rad(th)))
@@ -410,6 +414,27 @@ func _shelve() -> void:
 	n.multimesh = mm
 	n.material_override = m
 	add_child(n)
+	var jm := MultiMesh.new()
+	jm.transform_format = MultiMesh.TRANSFORM_3D
+	jm.use_colors = true
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.42
+	cyl.bottom_radius = 0.5
+	cyl.height = 1.0
+	cyl.radial_segments = 10
+	jm.mesh = cyl
+	jm.instance_count = jar_xf.size()
+	for i in jar_xf.size():
+		jm.set_instance_transform(i, jar_xf[i])
+		jm.set_instance_color(i, jar_ink[i])
+	var glass := flat(Color.WHITE)
+	glass.vertex_color_use_as_albedo = true
+	glass.roughness = 0.25
+	var jars := MultiMeshInstance3D.new()
+	jars.name = "Jars"
+	jars.multimesh = jm
+	jars.material_override = glass
+	add_child(jars)
 
 func _lamp(at: Vector3, c: Color, energy: float, reach: float) -> OmniLight3D:
 	var l := OmniLight3D.new()
@@ -518,15 +543,15 @@ func _threshold() -> void:
 		var hit := _edge_bearing(s)
 		var far: float = TH + s * ARCH_HALF
 		_strip(face, C, RAD, minf(hit, far), maxf(hit, far), 0.0, 0.0, FLOOR)
-		var posts := 6
+		var posts := 3
 		var last := Vector3()
 		for k in posts + 1:
 			var a := lerpf(hit, far - s * 2.0, float(k) / posts)
 			var at := C + dir(a) * (RAD + 0.06) + Vector3(0, FLOOR, 0)
-			box(Vector3(0.05, 0.85, 0.05), mats.dark, Transform3D(Basis(), at + Vector3(0, 0.425, 0)))
+			box(Vector3(0.03, 0.5, 0.03), mats.dark, Transform3D(Basis(), at + Vector3(0, 0.25, 0)))
 			if k > 0:
 				var along := at - last
-				box(Vector3(0.06, 0.05, along.length() + 0.05), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (at + last) * 0.5 + Vector3(0, 0.85, 0)))
+				box(Vector3(0.035, 0.03, along.length() + 0.03), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (at + last) * 0.5 + Vector3(0, 0.5, 0)))
 			last = at
 	face.done(self, mats.oak, "LedgeFace")
 
@@ -588,7 +613,7 @@ func _shell() -> void:
 		f.quad([fl.call(a0, 0.0), fl.call(a0, rows[0][1]), fl.call(a1, rows[1][1]), fl.call(a1, 0.0)], Vector3.UP)
 	c.done(self, mats.plaster, "BubbleCeiling")
 	f.done(self, mats.planks, "BubbleFloor")
-	for k in ["wash", "stove", "nook"]:
+	for k in ["wash", "stove", "nook", "shelf", "books"]:
 		var w: Array = ARCH[k]
 		var t := frame(w[0], o)
 		var n := Quads.new()
@@ -596,7 +621,8 @@ func _shell() -> void:
 		var pt := func(u: float, z: float): return [t * Vector3(u, y, z), Vector2(u, z) * 0.5]
 		n.quad([pt.call(-w[1], R2 - 0.2), pt.call(w[1], R2 - 0.2), pt.call(w[1], R2 + w[5]), pt.call(-w[1], R2 + w[5])], Vector3.UP)
 		n.done(self, mats.slate if k == "stove" else mats.planks, "AlcoveFloor_" + k)
-	_niche(frame(ARCH.wash[0], o), ARCH.wash, R2, FLOOR, R2 + 0.36)
+	for k in ["wash", "shelf", "books"]:
+		_niche(frame(ARCH[k][0], o), ARCH[k], R2, FLOOR, R2 + ARCH[k][5])
 
 # the curved stair: treads round the bubble's middle, its sides showing the ledge or the steps
 func _stair() -> void:
@@ -627,30 +653,121 @@ func _stair() -> void:
 			r = r1
 		# the handrail down the stair, from the ledge's rail to the foot
 		var hit := ray_circle(o, dir(a), RAD)
-		var high: Vector3 = o + dir(a) * hit + Vector3(0, FLOOR + 0.85, 0)
-		var low: Vector3 = o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.9, 0)
-		box(Vector3(0.05, 0.9, 0.05), mats.dark, Transform3D(Basis(), o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.45, 0)))
+		var high: Vector3 = o + dir(a) * hit + Vector3(0, FLOOR + 0.5, 0)
+		var low: Vector3 = o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.8, 0)
+		box(Vector3(0.035, 0.8, 0.035), mats.dark, Transform3D(Basis(), o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.4, 0)))
 		var along := high - low
-		box(Vector3(0.06, 0.05, along.length()), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (high + low) * 0.5))
+		box(Vector3(0.04, 0.035, along.length()), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (high + low) * 0.5))
 	tops.done(self, mats.oak, "StairTreads")
 	sides.done(self, mats.dark, "StairRisers")
 
 # ---------------------------------------------------------------- dressing the walls (FWI-139): Poly Haven shelves already in web/assets
 func _dress() -> void:
 	var o := mid() + Vector3(0, FLOOR, 0)
-	# a tall open shelf on the pantry wall between the doorway and the bay (shelf_01, Gabriel Radić, CC0)
-	_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", frame(88, o) * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 - 0.07)), Vector3(0.95, 0.95, 0.95))
-	for y in [0.42, 0.82, 1.22]:
-		_books(frame(88, o), 0.8, y, R2 - 0.2, int(y * 50))
-	# a dresser of display shelves between the stove and the nook (wooden_display_shelves_01, James Ray Cock, CC0)
-	_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", frame(244, o) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9))
-	# the bookcase on the wall between the nook and the doorway (wooden_bookshelf_worn, Ulan Cabanilla, CC0)
-	var b := frame(318, o)
-	_model("../../web/assets/furniture/bookcase/wooden_bookshelf_worn.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 - 0.2)), Vector3(0.7, 0.9, 0.62))
-	for y in [0.105, 0.385, 0.665, 0.945, 1.26, 1.645]:      # the model's own shelf tops
-		_books(b, 0.85, y * 0.9 + 0.01, R2 - 0.18, int(y * 100) + 7)
+	# a tall open shelf in a recess on the pantry wall between the doorway and the bay (shelf_01, Gabriel Radić, CC0):
+	# its back against the recess, its front a hair proud of the wall
+	var a := frame(ARCH.shelf[0], o)
+	_fill(_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", a * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.shelf[5])), Vector3(0.95, 0.95, 0.95)), a, 3, true)
+	# a dresser of display cubbies between the stove and the nook (wooden_display_shelves_01, James Ray Cock, CC0), every cubby filled
+	var c := frame(244, o)
+	_fill(_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", c * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9)), c, 5, false)
+	# the bookcase in a recess between the nook and the doorway (wooden_bookshelf_worn, Ulan Cabanilla, CC0)
+	var b := frame(ARCH.books[0], o)
+	_fill(_model("../../web/assets/furniture/bookcase/wooden_bookshelf_worn.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.books[5] - 0.18)), Vector3(0.7, 0.9, 0.62)), b, 7, true)
 	# a hanging shelf of the painted kind beside the wash stand (hanging_wall_shelf_painted_01, CC0, see web/assets/g1-furniture-arch-textiles)
-	_model("../../web/assets/g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb", frame(160, o) * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.05, R2 - 0.01)), Vector3(0.55, 0.55, 0.55))
+	var h := frame(160, o)
+	_fill(_model("../../web/assets/g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb", h * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.05, R2 - 0.01)), Vector3(0.55, 0.55, 0.55)), h, 11, false)
+
+# books and jars on every shelf of a model: its boards are the upward faces of its own mesh, its cubbies are split by
+# the faces that look across it. Laid out in `t`'s frame: x across the shelf, z out from the bubble's middle.
+func _fill(n: Node3D, t: Transform3D, seed_: int, mostly_books: bool) -> void:
+	if n == null:
+		return
+	var inv := t.affine_inverse()
+	var tops := {}
+	var sides := {}
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	var meshes: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D:
+		meshes.append(n)
+	for mi in meshes:
+		if mi.mesh == null:
+			continue
+		var g: Transform3D = inv * mi.global_transform
+		for k in mi.mesh.get_surface_count():
+			var arr: Array = mi.mesh.surface_get_arrays(k)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx = arr[Mesh.ARRAY_INDEX]
+			if idx == null or idx.is_empty():
+				idx = PackedInt32Array(range(v.size()))
+			for i in range(0, idx.size() - 2, 3):
+				var pa: Vector3 = g * v[idx[i]]
+				var pb: Vector3 = g * v[idx[i + 1]]
+				var pc: Vector3 = g * v[idx[i + 2]]
+				var cr := (pb - pa).cross(pc - pa)
+				var area := cr.length() * 0.5
+				if area < 0.000001:
+					continue
+				var nn := cr.normalized()
+				var mc := (pa + pb + pc) / 3.0
+				lo = lo.min(mc)
+				hi = hi.max(mc)
+				if absf(nn.y) > 0.95:
+					var key := roundi(mc.y / 0.02)
+					tops[key] = tops.get(key, 0.0) + area
+				elif absf(nn.x) > 0.95:
+					var key := roundi(mc.x / 0.02)
+					sides[key] = sides.get(key, 0.0) + area
+	var boards := _peaks(tops, 0.2)
+	var walls := _peaks(sides, 0.25).filter(func(x): return x > lo.x + 0.04 and x < hi.x - 0.04)
+	walls = [lo.x] + walls + [hi.x]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var z := (lo.z + hi.z) * 0.5
+	var deep := minf(0.16, hi.z - lo.z - 0.04)
+	for i in boards.size() - 1:
+		var y: float = boards[i]
+		var room_up: float = boards[i + 1] - y - 0.03
+		if room_up < 0.1:
+			continue
+		for w in walls.size() - 1:
+			var x0: float = walls[w] + 0.025
+			var x1: float = walls[w + 1] - 0.025
+			var x := x0
+			while x < x1 - 0.03:
+				if rng.randf() < (0.1 if mostly_books else 0.45):      # a jar of tea, herbs or preserves
+					var r := minf(rng.randf_range(0.03, 0.05), (x1 - x) * 0.5)
+					if r < 0.02:
+						break
+					var tall := minf(rng.randf_range(0.08, 0.16), room_up - 0.01)
+					jar_xf.append(t * Transform3D(Basis.from_scale(Vector3(r * 2.0, tall, r * 2.0)), Vector3(x + r, y + tall * 0.5, z)))
+					jar_ink.append(Color(JARS[rng.randi() % JARS.size()]))
+					x += r * 2.0 + 0.01
+				else:
+					var bw := rng.randf_range(0.022, 0.045)
+					if x + bw > x1:
+						break
+					var bh := minf(rng.randf_range(0.15, 0.25), room_up - 0.01)
+					book_xf.append(t * Transform3D(Basis.from_scale(Vector3(bw, bh, deep)), Vector3(x + bw * 0.5, y + bh * 0.5, z)))
+					book_ink.append(Color(INKS[rng.randi() % INKS.size()]).darkened(0.25))
+					x += bw + 0.003
+				if rng.randf() < 0.06:
+					x += rng.randf_range(0.04, 0.1)      # a gap where something was taken down
+
+# where much of a model's area lies flat, at one height (or one offset across): its boards
+static func _peaks(buckets: Dictionary, share: float) -> Array:
+	var most := 0.0
+	for k in buckets:
+		most = maxf(most, buckets[k])
+	var out := []
+	var keys := buckets.keys()
+	keys.sort()
+	for k in keys:
+		var a: float = buckets[k]
+		if a >= most * share and a >= buckets.get(k - 1, 0.0) and a >= buckets.get(k + 1, 0.0):
+			out.append(k * 0.02)
+	return out
 
 func _downstairs() -> void:
 	# the small fireplace, raised on the old bay's sill: stone round Poly Haven's stone_fire_pit (CC0, see web/assets/architecture)
