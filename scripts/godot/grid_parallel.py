@@ -1,10 +1,10 @@
-"""The 3 x 3 grid as nine separate games, so every processor core helps: much faster than nine views in one game.
+"""The 2 x 2 grid as up to four separate games, so every processor core helps: much faster than nine views in one game.
 
     python scripts/godot/grid_parallel.py                         every check
     python scripts/godot/grid_parallel.py test bedtest feat:kiss  just these
     python scripts/godot/grid_parallel.py --rerun-failed          only what failed last time
 
-Each check takes a cell on screen (scripts/godot/grid_run.py), as many at once as memory allows. Runs that pass are
+Each check takes a cell on screen (scripts/godot/grid_run.py), at most four at once. Runs that pass are
 recorded in shots/passed.md; failures go into shots/ledger.md with their test number. Nothing is run twice for
 nothing: finished fixes are merged first (a run is refused while one marked fixed on the debug board is unmerged), and
 --rerun-failed runs only what failed, and only once the code has changed since it failed.
@@ -120,7 +120,7 @@ def main() -> int:
     round_ = 2 if "--rerun-failed" in sys.argv else 1
     tested = version()
     print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
-    with ThreadPoolExecutor(max_workers=9) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         for done in as_completed([pool.submit(run, name, round_) for name in todo]):
             name, passed, failed = done.result()
             if passed < 0:

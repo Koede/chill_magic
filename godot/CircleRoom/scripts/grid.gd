@@ -1,5 +1,5 @@
 extends Control
-## Debug only: nine copies of the game in a 3 x 3 grid, each running a different self-check at the same time, each one
+## Debug only: four copies of the game in a 2 x 2 grid, each running a different self-check at the same time, each one
 ## commandable on its own while it runs. Whenever a check fails, the whole grid is photographed with that view framed.
 ##   godot --path . res://scenes/grid.tscn
 ##   godot --path . res://scenes/grid.tscn -- --grid=test,bedtest,room,bath [--stay] [--speed=2] [--photos=0.5]
@@ -20,7 +20,7 @@ extends Control
 
 const CHECKS := ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
 	"fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest"]
-const WINDOWS := 9
+const WINDOWS := 4
 const FEATURES_IN_BATH := ["wash", "mirror", "pipe", "tub"]
 const BATH := ["bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bath"]
 # the second, scanning grid (-- --scan) keeps its own files, so it never overwrites the testing grid's
