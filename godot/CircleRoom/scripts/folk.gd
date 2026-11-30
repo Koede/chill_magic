@@ -3,7 +3,7 @@ extends RefCounted
 ## Joins a head glb and a body glb onto one skeleton (what web/shared/folk/folk.js does), scales to a height, optional ghost alpha.
 ## Files come from scripts/godot/extract_folk.py. Returns a Node3D whose child "Skel" is the Skeleton3D, or null if the files are missing.
 
-static func load_folk(name: String, height: float, ghost := 0.0) -> Node3D:
+static func load_folk(name: String, height: float, ghost := 0.0, towel := false) -> Node3D:
 	var bp := "res://model/folk/%s-body.glb" % name
 	var hp := "res://model/folk/%s-head.glb" % name
 	if not ResourceLoader.exists(bp) or not ResourceLoader.exists(hp):
@@ -42,7 +42,7 @@ static func load_folk(name: String, height: float, ghost := 0.0) -> Node3D:
 	var box := _bounds(body)
 	if box.size.y > 0.01:
 		body.scale = Vector3.ONE * (height / box.size.y)
-	_style(body, ghost)
+	_style(body, ghost, towel)
 	return root
 
 static func _find_skel(n: Node) -> Skeleton3D:
@@ -67,7 +67,7 @@ static func _bounds(n: Node) -> AABB:
 			b = b.merge(a)
 	return b
 
-static func _style(n: Node, ghost: float) -> void:
+static func _style(n: Node, ghost: float, towel: bool) -> void:
 	for c in n.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = c
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -80,4 +80,11 @@ static func _style(n: Node, ghost: float) -> void:
 				if ghost > 0.0 and not "Bubble" in bm.resource_name:
 					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 					bm.albedo_color.a = ghost
+				if towel and "Bubble" in bm.resource_name:
+					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					bm.albedo_color.a = 0.0   # Wynn in the bath: no pearl-bubble dress (her cloud of bubbles is an effect, see bath_water.gd)
+				elif towel and "Tops" in bm.resource_name:
+					bm.albedo_texture = null
+					bm.albedo_color = Color(0.945, 0.91, 0.84, bm.albedo_color.a)   # plain towelling wrap
+					bm.roughness = 1.0
 				mi.set_surface_override_material(s, bm)
