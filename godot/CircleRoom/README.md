@@ -25,5 +25,7 @@ In the bath: look and press E for the seats, basins, mirror, duck, shell, House 
 People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godot/extract_bath_lines.js`. Code: `scripts/bath.gd` (room), `folk.gd`, `bath_use.gd` (things you use),
 `bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`.
 
-Not done: poses and arm IK for the attendants (they walk and stand, face you, and speak), your own body in the tub, the towel and teapot props moving, the mirror wipe, the pipe,
+The attendants sit on the tub rim and on the poufs by the settee and reach (hair, shoulders, back, towel, cup) with `scripts/bath_pose.gd`: bone directions and hip heights from the web's `lb-figures.js`, a two-bone arm reach. `godot --headless --path . scenes/bath.tscn -- --test-pose` checks hip height, thigh direction and reach. Not seen on a GPU; the hair is not bent clear of the seat.
+
+Not done: your own body in the tub, the towel and teapot props moving, the mirror wipe, the pipe,
 the turning shelf in the circle room. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.

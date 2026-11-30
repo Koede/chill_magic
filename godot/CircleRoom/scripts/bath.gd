@@ -17,6 +17,7 @@ var use: BathUse
 var wash: BathWash
 var water: BathWater
 var sound: BathSound
+var pose: BathPose
 var room_node: Node3D
 
 func _ready() -> void:
@@ -52,6 +53,9 @@ func _ready() -> void:
 	wash = BathWash.new()
 	add_child(wash)
 	wash.setup(self)
+	pose = BathPose.new()
+	add_child(pose)
+	pose.setup(self)
 	use.add_person("elenwe", "Elenwë", func(): use._note("Elenwë: The lanterns have been lit an hour. I was beginning to think you preferred being dusty."))
 	if folk.has("second"):
 		use.add_person("second", "Wynn" if second_name == "wynn" else "Maren", func(): use._note("..."))
