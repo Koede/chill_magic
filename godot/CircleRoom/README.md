@@ -42,6 +42,8 @@ The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a f
 
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only). `scripts/bath_pipe.gd` is an earlier, plainer pipe that is no longer wired in.
 
+**Debug grid.** `godot --path . res://scenes/grid.tscn` runs four copies of the game in a letterboxed 2 x 2 window, each with its own check (`-- --grid=test,bedtest,moretest,pipetest`, `--stay` to keep the window). Scripts ask `scripts/slot.gd` for keys, flags, scene changes and quitting, so the copies don't get in each other's way; new code should do the same.
+
 **Making the data again:** `python scripts/godot/export_anim.py` (instructions at the top of the file), then `python scripts/godot/extract_folk.py wynn maren elenwe player`.
 
 **Checks:** `godot --path . -- --test` and `godot --path . res://scenes/bath.tscn -- --bathtest`. Both save pictures to `shots/` and measure that sound is playing.

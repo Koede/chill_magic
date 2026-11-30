@@ -1,0 +1,62 @@
+class_name Slot
+## One running copy of the game. Normally that is the whole program. In the debug grid (scenes/grid.tscn) there are four,
+## each in its own SubViewport with its own flags, keys and scene, so the self-checks can run side by side.
+## Scripts ask here instead of Input, OS or the scene tree for anything the four copies must not share.
+
+static func _vp(n: Node) -> Viewport:
+	return n.get_viewport()
+
+static func grid(n: Node) -> bool:
+	return _vp(n).has_meta("slot")
+
+static func args(n: Node) -> PackedStringArray:
+	var vp := _vp(n)
+	return vp.get_meta("args") if vp.has_meta("args") else OS.get_cmdline_user_args()
+
+static func has(n: Node, flag: String) -> bool:
+	return flag in args(n)
+
+# true while any self-check is running here: your saved memory is then left alone
+static func testing(n: Node) -> bool:
+	for a in args(n):
+		if a.ends_with("test"):
+			return true
+	return grid(n)
+
+static func down(n: Node, key: Key) -> bool:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		return vp.get_meta("keys").has(key)
+	return Input.is_physical_key_pressed(key)
+
+# a key pressed by a self-check
+static func send(n: Node, e: InputEventKey) -> void:
+	var vp := _vp(n)
+	if not vp.has_meta("slot"):
+		Input.parse_input_event(e)
+		return
+	var keys: Dictionary = vp.get_meta("keys")
+	if e.pressed:
+		keys[e.physical_keycode] = true
+	else:
+		keys.erase(e.physical_keycode)
+	vp.push_input(e)
+
+static func mouse(n: Node, mode: Input.MouseMode) -> void:
+	if not grid(n):
+		Input.mouse_mode = mode
+
+static func change_scene(n: Node, path: String) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").swap.call_deferred(vp, path)
+	else:
+		n.get_tree().change_scene_to_file(path)
+
+# a self-check is done
+static func finish(n: Node, failures: int) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").done(vp, failures)
+	else:
+		n.get_tree().quit(1 if failures else 0)

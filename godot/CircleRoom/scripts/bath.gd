@@ -61,7 +61,7 @@ func _ready() -> void:
 	mirror = BathMirror.new()
 	add_child(mirror)
 	mirror.setup(self)
-	if "--bath-test" in OS.get_cmdline_user_args():
+	if Slot.has(self, "--bath-test"):
 		add_child(load("res://scripts/bath_body_check.gd").new())
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
@@ -76,10 +76,10 @@ func _ready() -> void:
 	pipe_ritual.setup(self)
 	use.add_item([1.0, 0.4, 0.6, 3.2, 0.55, 6.71], "sit down to the herb tray", pipe_ritual.start, 2.4,
 		func(): return use.seat == null and not wash.on and not pipe_ritual.active)
-	if "--pipetest" in OS.get_cmdline_user_args():
+	if Slot.has(self, "--pipetest"):
 		add_child(load("res://scripts/pipe_check.gd").new())
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if "--bathtest" in OS.get_cmdline_user_args():
+	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+	if Slot.has(self, "--bathtest"):
 		add_child(load("res://scripts/bath_check.gd").new())
 
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
@@ -114,7 +114,7 @@ var second_name := "wynn"
 
 func _people() -> void:
 	var second := second_name
-	for a in OS.get_cmdline_user_args():
+	for a in Slot.args(self):
 		if a.begins_with("--second="):
 			second = a.substr(9)
 	second_name = second
@@ -212,12 +212,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		yaw -= e.relative.x * 0.0025
 		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
 	elif e is InputEventMouseButton and e.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.physical_keycode == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 		elif e.physical_keycode == KEY_BACKSPACE:
-			get_tree().change_scene_to_file("res://main.tscn")
+			Slot.change_scene(self, "res://main.tscn")
 
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
@@ -228,7 +228,7 @@ func _process(dt: float) -> void:
 		# W/S move along fwd, A/D along side
 		var dir := side * move.x - fwd * move.y
 		if dir.length() > 0.001:
-			var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
+			var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
 			pos += dir.normalized() * step
 		pos = _collide(pos)
 		floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
@@ -236,7 +236,7 @@ func _process(dt: float) -> void:
 	cam.rotation = Vector3(pitch, yaw, 0)
 
 func _key(a: Key, b: Key) -> float:
-	return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
 
 func _collide(p: Vector2) -> Vector2:
 	var b: Dictionary = data.bounds

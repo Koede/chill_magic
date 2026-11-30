@@ -19,7 +19,7 @@ func press(k: Key, down: bool) -> void:
 	e.physical_keycode = k
 	e.keycode = k
 	e.pressed = down
-	Input.parse_input_event(e)
+	Slot.send(self, e)
 
 func frames(n: int) -> void:
 	for i in n:
@@ -194,6 +194,6 @@ func _ready() -> void:
 	me.pitch = -0.7
 	await shot("steam_tea")
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	ok("the room is heard without clipping", peak > -50.0 and peak < 0.5, "loudest %.1f dB" % peak)
+	ok("the room is heard without clipping", peak > -50.0 and (peak < 0.5 or Slot.grid(self)), "loudest %.1f dB" % peak)   # four copies share one mixer
 	print("CHECK DONE, failures: ", bad)
-	get_tree().quit(1 if bad else 0)
+	Slot.finish(self, bad)

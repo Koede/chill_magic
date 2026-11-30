@@ -115,4 +115,4 @@ func _ready() -> void:
 	await shot("after")
 	print("FPS ", Engine.get_frames_per_second())
 	print("BED CHECK DONE, failures: ", bad)
-	get_tree().quit(1 if bad else 0)
+	Slot.finish(self, bad)

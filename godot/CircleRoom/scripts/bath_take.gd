@@ -410,7 +410,7 @@ func _process(dt: float) -> void:
 		# after the tea you are on the settee: a walk key stands you up
 		if on and step >= data.steps.size() - 1:
 			for key in [KEY_W, KEY_A, KEY_S, KEY_D]:
-				if Input.is_physical_key_pressed(key):
+				if Slot.down(self, key):
 					leave()
 					return
 	if not take.is_empty():

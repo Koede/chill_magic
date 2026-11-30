@@ -43,9 +43,7 @@ func setup(r) -> void:
 		for m in hairpin_meshes:
 			m.visible = false
 	_props()
-	var testing := false
-	for a in OS.get_cmdline_user_args():
-		testing = testing or a.ends_with("test")
+	var testing := Slot.testing(self)
 	if not testing and not Engine.has_meta("greeted"):
 		Engine.set_meta("greeted", true)
 		greet.call_deferred()

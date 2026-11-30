@@ -134,9 +134,9 @@ func _ready() -> void:
 	await moment("forget", func(): await t.memory_menu("juniper"), 40.0)
 	ok("they forget when asked", t.memory.facts.is_empty() and not t.memory.flags.has("dayWas"))
 	await home()
-	if "--greetonly" in OS.get_cmdline_user_args():
+	if Slot.has(self, "--greetonly"):
 		print("MORE CHECK DONE, failures: ", bad)
-		get_tree().quit(1 if bad else 0)
+		Slot.finish(self, bad)
 		return
 	# blushing
 	stand()
@@ -224,4 +224,4 @@ func _ready() -> void:
 	await shot("after")
 	print("FPS ", Engine.get_frames_per_second())
 	print("MORE CHECK DONE, failures: ", bad)
-	get_tree().quit(1 if bad else 0)
+	Slot.finish(self, bad)
