@@ -98,6 +98,14 @@ func _process(dt: float) -> void:
 		answered = 0.4
 		t.chosen.emit(queue.pop_front() if not queue.is_empty() else "")
 
+# the longest stretch of a written line with nothing to fill in ({pet}, {you}), as it will appear on screen
+func plain_part(text: String) -> String:
+	var best := ""
+	for piece in RegEx.create_from_string("\\{[^}]*\\}").sub(text, "|", true).split("|"):
+		if piece.length() > best.length():
+			best = piece
+	return best.strip_edges().left(20)
+
 func heard_line(part: String) -> bool:
 	return seen.any(func(s): return s.to_lower().contains(part.to_lower()))
 
@@ -224,7 +232,7 @@ func _ready() -> void:
 					await shot("hug_g%d_close" % i)
 		await moment("hug_g%d" % i, watching, 40.0, 0.7, true)
 		ok("G hug %d: both arrive, clear of furniture and walls, not through your eyes" % i, nearest.hugging and nearest.clear and nearest.head > 0.45, nearest)
-		ok("G hug %d: they say they missed you" % i, t.hugs.missed.any(func(x): return x.any(func(l): return not "{" in str(l[1]).left(20) and heard_line(str(l[1]).left(20)))), seen)
+		ok("G hug %d: they say they missed you" % i, t.hugs.missed.any(func(x): return heard_line(plain_part(str(x[0][1])))), seen)
 		await home()
 	# blushing
 	stand()

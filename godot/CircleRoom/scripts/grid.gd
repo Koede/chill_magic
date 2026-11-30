@@ -19,7 +19,7 @@ extends Control
 ## Pictures: shots/film/<n>_<name>/ (running film), shots/issues/ (failures), shots/grid.png (the end).
 
 const CHECKS := ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-	"fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest"]
+	"fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "outsidetest"]
 const WINDOWS := 4
 const FEATURES_IN_BATH := ["wash", "mirror", "pipe", "tub"]
 const BATH := ["bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest", "bath"]
