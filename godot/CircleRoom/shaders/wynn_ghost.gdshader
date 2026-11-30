@@ -13,7 +13,12 @@ uniform float cut = 0.0;                  // hair and other cut-outs: texture al
 uniform bool two_sided = false;           // cloth and hair have an inside; skin never shows its back faces
 uniform float mist_top = -10.0;           // rest height where the mist begins; far below the floor means none
 uniform float mist_bottom = -11.0;
-uniform float hem = -10.0;                // rest height of the dress hem; far below the floor means no trim
+uniform bool garment = false;             // this surface is her dress
+// where she is dressed, in her rest pose: x wrist (out from the middle), y collar, z waist, w hem. The skin there is
+// drawn as cloth too, so no skin can ever show through the dress, at any seam, in any pose.
+uniform vec4 dressed = vec4(0.0, -10.0, -10.0, -10.0);
+uniform float yoke = -10.0;               // rest height of the lower edge of her shoulder capelet
+uniform vec3 cloth : source_color = vec3(0.16, 0.27, 0.52);
 uniform vec3 trim : source_color = vec3(0.55, 0.72, 0.98);
 uniform float energy = 1.0;               // pulse, speech and breath, set every frame
 varying vec3 rest;
@@ -51,9 +56,44 @@ void fragment() {
 		}
 		edge = (1.0 - smoothstep(0.0, 0.35, keep - n)) + (1.0 - keep) * 0.7;
 	}
+	float ax = abs(rest.x);
+	// under the dress: from above the shorts' lower edge to the collar, and down the arms to the wrists
+	bool covered = rest.y > 0.57 && rest.y < dressed.y + 0.11 * step(0.085, ax) && ax < dressed.x;
+	bool fabric = garment || covered;
 	vec3 base = tex.rgb * tint;
-	if (rest.y < hem + 0.024 || abs(rest.y - hem - 0.045) < 0.004) {
-		base = trim;
+	vec3 light = glow;
+	float edge_light = rim_strength;
+	if (fabric) {
+		// a stylised dress: pleated skirt with stitched stars, sash, shoulder capelet, and pale bands at every edge
+		base = cloth;
+		light = vec3(0.045, 0.09, 0.17);
+		edge_light = 0.28;
+		float round_her = atan(rest.x, rest.z);
+		float scallop = 0.014 * abs(sin(rest.x * 48.0));
+		if (rest.y < dressed.z - 0.02) {
+			base *= 0.78 + 0.3 * smoothstep(-0.5, 0.5, sin(round_her * 18.0));
+			vec2 cell = vec2(round_her * 7.0, rest.y * 17.0);
+			cell.x += 0.5 * mod(floor(cell.y), 2.0);
+			vec2 at = fract(cell) - 0.5;
+			float star = max(0.0, 0.11 - abs(at.x) - abs(at.y) * 0.55) + max(0.0, 0.11 - abs(at.y) - abs(at.x) * 0.55);
+			base = mix(base, trim, step(0.03, star) * step(dressed.w + 0.07, rest.y));
+		}
+		float cape = yoke - scallop;
+		if (rest.y > cape && ax < 0.21) {
+			base = cloth * 0.55;
+			if (rest.y < cape + 0.014) {
+				base = trim;
+			}
+		}
+		if (abs(rest.y - dressed.z) < 0.028) {
+			base = cloth * 0.45;
+		}
+		bool hems = rest.y < dressed.w + 0.024 || abs(rest.y - dressed.w - 0.045) < 0.004;
+		bool collar = ax < 0.085 && rest.y > dressed.y - 0.016;
+		bool cuffs = ax > dressed.x - 0.04 && ax < dressed.x + 0.03;
+		if (hems || collar || cuffs || abs(abs(rest.y - dressed.z) - 0.028) < 0.0045) {
+			base = trim * 0.85;
+		}
 	}
 	float inside = FRONT_FACING ? 1.0 : 0.0;
 	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
@@ -63,7 +103,7 @@ void fragment() {
 	float shimmer = noise(vec3(world.x * 5.0, world.y * 7.0 - TIME * 0.55, world.z * 5.0));
 	ALBEDO = base * mix(0.55, 1.0, inside);
 	ROUGHNESS = 1.0;
-	EMISSION = (base * glow * (0.75 + 0.5 * shimmer) * mix(0.4, 1.0, inside)
-			+ rim * fres * rim_strength
+	EMISSION = (base * light * (0.75 + 0.5 * shimmer) * mix(0.4, 1.0, inside)
+			+ rim * fres * edge_light
 			+ rim * edge * 0.55) * energy;
 }
