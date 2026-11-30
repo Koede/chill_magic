@@ -19,6 +19,9 @@ var body: Node3D                 # her model under the root: the part that bobs 
 var skel: Skeleton3D
 var materials := {}              # kind -> ShaderMaterial
 var chains := []                 # {bone, kind, depth, swing, speed, base, out}
+var lap := []                    # her front and side skirt panels, laid over her thighs when they are raised
+var lap_k := 0.0                 # how far the skirt is lying on her lap, 0 to 1
+var _lap_set := []               # {bone, base, out}: what the lap changed last frame
 var limbs := {}                  # bone -> {base, out}
 var mist: GPUParticles3D
 var motes: GPUParticles3D
@@ -53,6 +56,7 @@ func _ready() -> void:
 	knee = skel.get_bone_global_rest(skel.find_bone("J_Bip_L_LowerLeg")).origin.y
 	_dress()
 	_find_bones()
+	_find_lap()
 	_effects()
 
 # ---------------------------------------------------------------- the look
@@ -63,11 +67,16 @@ func _material(kind: String, from: Material) -> ShaderMaterial:
 		return materials[key]
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
+	if kind == "skinmist":
+		m.shader = _mist_shader()
+		m.render_priority = -1      # before the water and the steam, so they lie over her feet as they should
 	m.resource_name = from.resource_name
 	if old != null and old.albedo_texture != null:
 		m.set_shader_parameter("albedo_map", old.albedo_texture)
 	match kind:
-		"skin", "face":
+		"shorts":
+			m.set_shader_parameter("shorts", true)
+		"skin", "skinmist", "face":
 			m.set_shader_parameter("tint", SKIN_TINT)
 			m.set_shader_parameter("glow", SKIN_GLOW)
 			m.set_shader_parameter("rim_strength", 0.45 if kind == "face" else 0.7)
@@ -82,17 +91,27 @@ func _material(kind: String, from: Material) -> ShaderMaterial:
 			m.set_shader_parameter("tint", old.albedo_color if old != null else Folk.WRAP_COLOUR)
 			m.set_shader_parameter("garment", true)
 			m.set_shader_parameter("two_sided", true)
-	if kind == "skin" or kind == "cloth":
+	if kind == "skinmist":
 		m.set_shader_parameter("mist_top", knee - 0.03)
 		m.set_shader_parameter("mist_bottom", 0.04)
 	materials[key] = m
 	return m
+
+# the one see-through thing about her: the same shader with alpha written, for the legs below her knees only
+static func _mist_shader() -> Shader:
+	var s := Shader.new()
+	s.code = SHADER.code.replace("render_mode cull_disabled, specular_disabled;", "render_mode cull_disabled, specular_disabled, depth_draw_always;").replace("// MIST_ALPHA", "ALPHA = mist_alpha;")
+	return s
 
 func _dress() -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = OWN_LAYER
 		if str(mi.name) == "Shorts":
+			var own := mi.material_override
+			var worn := _material("shorts", own)
+			worn.resource_name = "Shorts"
+			mi.material_override = worn
 			continue
 		var kinds := []
 		var lower := false
@@ -113,7 +132,7 @@ func _dress() -> void:
 				kind = "face"
 			kinds.append(kind)
 		if lower and mi.mesh.get_blend_shape_count() == 0:
-			_rest_heights(mi, kinds)
+			_rest_heights(mi, kinds)      # which also parts the legs below the knee into surfaces of their own
 		for s in mi.mesh.get_surface_count():
 			var from := mi.get_active_material(s)
 			if kinds.size() > s and kinds[s] != "" and kinds[s] != "pearl":
@@ -144,7 +163,7 @@ func _measure_dress() -> void:
 	var chest := skel.get_bone_global_rest(skel.find_bone("J_Bip_C_UpperChest")).origin.y
 	for key in materials:
 		var m: ShaderMaterial = materials[key]
-		if String(key).begins_with("skin") or String(key).begins_with("cloth"):
+		if String(key).begins_with("skin") or String(key).begins_with("cloth") or String(key).begins_with("shorts"):
 			m.set_shader_parameter("dressed", Vector4(wrist - 0.012, collar, waist, hem))
 			m.set_shader_parameter("yoke", chest - 0.055)
 			m.set_shader_parameter("cloth", Folk.WRAP_COLOUR)
@@ -170,10 +189,28 @@ func _rest_heights(mi: MeshInstance3D, kinds: Array) -> void:
 		var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		if a[Mesh.ARRAY_BONES].size() == v.size() * 8:
 			flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, mi.mesh.surface_get_material(s))
-		worn.append(mi.get_surface_override_material(s))
-		kept.append(kinds[s])
+		var parts := [[kinds[s], a[Mesh.ARRAY_INDEX]]]
+		if kinds[s] == "skin":
+			# any triangle that reaches below the knee goes to the misting surface; it stays solid above mist_top
+			var upper := PackedInt32Array()
+			var lower := PackedInt32Array()
+			var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			for t in range(0, index.size(), 3):
+				var low := minf(v[index[t]].y, minf(v[index[t + 1]].y, v[index[t + 2]].y))
+				var three := PackedInt32Array([index[t], index[t + 1], index[t + 2]])
+				if low < knee - 0.03:
+					lower.append_array(three)
+				else:
+					upper.append_array(three)
+			parts = [["skin", upper], ["skinmist", lower]]
+		for part in parts:
+			if part[1].is_empty():
+				continue
+			a[Mesh.ARRAY_INDEX] = part[1]
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, mi.mesh.surface_get_material(s))
+			worn.append(mi.get_surface_override_material(s))
+			kept.append(part[0])
 	mi.mesh = mesh
 	for s in worn.size():
 		mi.set_surface_override_material(s, worn[s])
@@ -265,6 +302,65 @@ func _dangle() -> void:
 			q = Quaternion(Vector3.RIGHT, (0.06 + 0.05 * sin(_t * 0.8 + side)) * float_k)
 		_turn(i, q)
 		l.out = skel.get_bone_pose_rotation(i)
+
+# ---------------------------------------------------------------- the skirt on her lap
+# Seated or kneeling, the room's drape lets the front of the skirt fall through her thighs, and her shorts showed over
+# it. Here the front panels are laid along the top of each thigh and the side panels along its outer side.
+func _find_lap() -> void:
+	for side in ["L", "R"]:
+		var leg := skel.find_bone("J_Bip_%s_UpperLeg" % side)
+		var shin := skel.find_bone("J_Bip_%s_LowerLeg" % side)
+		var out := signf(skel.get_bone_global_rest(leg).origin.x)
+		# [panel, [how far along the thigh, how far above it, how far outward] for its middle joint and its end]
+		for panel in [["Front", [[0.36, 0.125, 0.012], [0.82, 0.108, 0.02]]], ["Side", [[0.34, 0.025, 0.14], [0.72, -0.012, 0.132]]]]:
+			var bones := []
+			for n in ["0", "1", "2", "2_end"]:
+				bones.append(skel.find_bone("J_Sec_%s_Skirt%s%s" % [side, panel[0], n]))
+			if not -1 in bones:
+				lap.append({"leg": leg, "shin": shin, "out": out, "bones": bones, "at": panel[1]})
+
+# take last frame's lap off again before anything else of hers moves the same bones
+func _lift_lap() -> void:
+	for k in range(_lap_set.size() - 1, -1, -1):
+		var c: Dictionary = _lap_set[k]
+		if skel.get_bone_pose_rotation(c.bone).is_equal_approx(c.out):
+			skel.set_bone_pose_rotation(c.bone, c.base)
+	_lap_set.clear()
+
+func _lay_lap() -> void:
+	lap_k = 0.0
+	for c in lap:
+		var leg: Transform3D = skel.get_bone_global_pose(c.leg)
+		var hip := leg.origin
+		var along := skel.get_bone_global_pose(c.shin).origin - hip
+		var dir := along.normalized()
+		var k := smoothstep(0.4, 1.0, dir.angle_to(Vector3.DOWN))
+		lap_k = maxf(lap_k, k)
+		if k <= 0.0:
+			continue
+		# which way her thigh's front and outer side face now
+		var turned: Basis = leg.basis.orthonormalized() * skel.get_bone_global_rest(c.leg).basis.orthonormalized().inverse()
+		var up := turned * Vector3(0, 0, -1)
+		up = (up - dir * up.dot(dir)).normalized()
+		var side := turned * Vector3(c.out, 0, 0)
+		side = (side - dir * side.dot(dir)).normalized()
+		var above: Transform3D = skel.get_bone_global_pose(skel.get_bone_parent(c.bones[0]))
+		for j in 3:
+			var i: int = c.bones[j]
+			var now := skel.get_bone_pose_rotation(i)
+			var want := skel.get_bone_rest(i).basis.get_rotation_quaternion()
+			if j > 0:
+				var at: Array = c.at[j - 1]
+				var target: Vector3 = hip + along * at[0] + up * at[1] + side * at[2]
+				var mine := above * Transform3D(Basis(want), skel.get_bone_pose_position(i))
+				var points: Vector3 = mine.basis * skel.get_bone_pose_position(c.bones[j + 1])
+				var swing := Basis(Quaternion(points.normalized(), (target - mine.origin).normalized()))
+				var frame := above.basis.orthonormalized()
+				want = (frame.inverse() * swing * frame).get_rotation_quaternion() * want
+			var set_to := now.slerp(want.normalized(), k).normalized()
+			skel.set_bone_pose_rotation(i, set_to)
+			_lap_set.append({"bone": i, "base": now, "out": skel.get_bone_pose_rotation(i)})
+			above = above * skel.get_bone_pose(i)
 
 # ---------------------------------------------------------------- the float
 func _figure():
@@ -408,8 +504,10 @@ func _process(dt: float) -> void:
 	_float(dt)
 	_t += dt
 	var from := Time.get_ticks_usec()
+	_lift_lap()
 	_trail(minf(dt, 0.05))
 	_dangle()
+	_lay_lap()
 	_answer(dt)
 	spent += Time.get_ticks_usec() - from
 	frames += 1
