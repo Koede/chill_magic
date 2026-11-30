@@ -86,6 +86,9 @@ func fuzz(in_bath: bool) -> void:
 			await wait(0.2)
 			key(KEY_ESCAPE, false)
 		await wait(2.0)
+	if not in_bath and s.together.in_bed:      # walk keys rightly do nothing in bed: get up, as the bed menu would
+		await s.together.get_up()
+		await wait(2.0)
 	var before: Vector2 = me.pos
 	var moved := false
 	for yaw in [0.0, PI / 2, PI, -PI / 2]:
