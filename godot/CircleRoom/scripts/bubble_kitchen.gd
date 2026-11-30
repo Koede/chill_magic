@@ -1,0 +1,734 @@
+extends Node3D
+## BLOCKOUT, only with -- --bubble: the kitchen bubble, a big round alcove of the circle room, half a level up, built at
+## load. It opens off the tower through one wide stone-dressed arch, where the old stove and nook alcoves were, with a
+## low curved soffit over the top of a curved stair. The stove, the tavern nook, the Sea Bay, the wash stand and the rising
+## tea table are the exported model's own nodes, moved here under holders (names and local transforms kept, so the moving
+## parts still move). Walls, floor, stair, threshold and lights are made here; the shelves are Poly Haven models already in
+## web/assets. bubble_walker.gd and bubble_folk.gd are the walking; bubble_check.gd (--bubbletest) the pictures and walks.
+## Bearings are the web plan's: 0 the desk, 90 the closet, 180 the old stove, 270 the bed.
+
+const C := Vector3(1.36, 0, 1.2)          # the middle of the tower
+const RAD := 2.25
+const TH := 200.0                         # the bubble's bearing from the tower: the middle of the wide arch
+const D := 3.98                           # middle to middle
+const R2 := 2.5                           # was 1.8 in the first blockout
+const FLOOR := 1.6 / 3.0                  # four risers of 0.133
+const RISER := FLOOR / 4.0
+const TREAD := 0.28
+const R_TOP := 1.15                       # the top riser, from the bubble's middle; the lowest is at 1.99. Under the
+                                          # soffit the floor is then 0.267, which leaves Elenwë (1.83 m) room under the 2.28 crown
+const R_FOOT := R_TOP + 3.0 * TREAD
+const PHI := 26.0                         # half the stair, seen from the bubble's middle
+const ARCH_HALF := 35.0                   # half the arch, seen from the tower: from 165 to 235
+const SPRING := 1.95                      # where the arch springs, and its crown under the gallery (2.34)
+const HEAD := 2.28
+const SOFFIT := RAD + 0.3                 # the arch runs back as a low vault to here, then the bubble's ceiling rises
+const CEIL := FLOOR + 3.0                 # the bubble's wall top, and its crown
+const TOP := FLOOR + 3.9
+const CUT := [163.2, 237.7]               # the tower wall taken out: the old stove and nook arches and the pier between
+const ARCH := {                           # bearing in the bubble: half width, sill, spring, crown (above its floor), depth
+	"win": [135.0, 0.8, 0.42, 1.86, 1.98, 0.5], "wash": [175.0, 0.42, 0.0, 1.5, 1.8, 0.36],
+	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4]}
+const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
+const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
+
+var room
+var model: Node3D
+var zones := {}                           # name -> {"g": the move, "inv": into the old alcove's own frame, "box": its box there}
+var holders := {}
+var moved := 0
+var split := 0
+var mats := {}
+var book_xf := []
+var book_ink := []
+
+static func dir(th: float) -> Vector3:
+	return Vector3(sin(deg_to_rad(th)), 0, -cos(deg_to_rad(th)))
+
+static func across(th: float) -> Vector3:
+	return Vector3(-cos(deg_to_rad(th)), 0, -sin(deg_to_rad(th)))
+
+static func mid() -> Vector3:
+	return C + dir(TH) * D
+
+static func frame(th: float, at: Vector3) -> Transform3D:
+	return Transform3D(Basis(across(th), Vector3.UP, dir(th)), at)
+
+# half the opening in the bubble's own wall, seen from its middle (where the two circles cross)
+static func seam() -> float:
+	var d1 := (D * D + RAD * RAD - R2 * R2) / (2.0 * D)
+	return rad_to_deg(acos((D - d1) / R2))
+
+# how far the Sea Bay has moved (sky.gd measures the sea view's parallax from the bay)
+static func bay_shift() -> Vector3:
+	return mid() + dir(135) * (R2 - RAD) + Vector3(0, FLOOR, 0) - C
+
+# the arch's height over a point of the tower's plan bearing
+static func arch_height(th: float) -> float:
+	var off := wrapf(th - TH, -180.0, 180.0)
+	if absf(off) > ARCH_HALF:
+		return 0.0
+	return arch_top(RAD * sin(deg_to_rad(off)), RAD * sin(deg_to_rad(ARCH_HALF)), SPRING, HEAD)
+
+func _zone(title: String, old: Transform3D, new: Transform3D, box_: AABB) -> void:
+	zones[title] = {"g": new * old.affine_inverse(), "inv": old.affine_inverse(), "box": box_}
+
+func setup(r) -> void:
+	room = r
+	name = "BubbleKitchen"
+	model = room.nodes["n0"]
+	var up := Vector3(0, FLOOR, 0)
+	_zone("stove", frame(180, C), frame(ARCH.stove[0], mid() + dir(ARCH.stove[0]) * (R2 - RAD) + up), AABB(Vector3(-0.76, -0.1, 1.95), Vector3(1.52, 2.16, 1.4)))
+	_zone("nook", frame(219, C), frame(ARCH.nook[0], mid() + dir(ARCH.nook[0]) * (R2 - RAD) + up), AABB(Vector3(-0.92, -0.1, 1.95), Vector3(1.84, 2.16, 1.8)))
+	_zone("win", frame(135, C), frame(135, mid() + dir(135) * (R2 - RAD) + up), AABB(Vector3(-1.08, -0.1, 1.9), Vector3(2.16, 2.2, 1.4)))
+	# the wash stand stands sideways in the closet, its back to the right-hand wall
+	var old := Transform3D(Basis(-dir(90), Vector3.UP, across(90)), C + dir(90) * 3.625)
+	_zone("wash", old, frame(ARCH.wash[0], mid() + dir(ARCH.wash[0]) * (R2 - 0.5) + up), AABB(Vector3(-0.33, -0.05, 0.425), Vector3(0.6, 1.13, 0.49)))
+	_zone("tea", frame(180, C + dir(180) * 0.9), frame(215, mid() + up), AABB(Vector3(-1.1, -0.1, -1.1), Vector3(2.2, 0.8, 2.2)))
+	_materials()
+	_move()
+	_move_lights()
+	_prompts()
+	_solids()
+	_close_tower()
+	_threshold()
+	_shell()
+	_stair()
+	_dress()
+	_downstairs()
+	_lights()
+	_shelve()
+	print("bubble: moved %d pieces, split %d, middle %s, radius %.2f, seam %.1f" % [moved, split, mid(), R2, seam()])
+
+# ---------------------------------------------------------------- moving what exists
+func _move() -> void:
+	for part in ["n1558", "n1607", "n1608", "n1609", "n1610", "n1611", "n1612", "n1613", "n2967"]:
+		if room.nodes.has(part):
+			_carry(room.nodes[part], "tea")
+	var whole := {"n184": "stove", "n355": "stove", "n267": "win", "n335": "nook"}
+	for part in whole:
+		if room.nodes.has(part):
+			_carry(room.nodes[part], whole[part])
+	_visit(model)
+	# the two ferns stood under the arch and by the old bay; the picture beside the old stove would sit on the new arch's stones
+	for p in [["n1614", 159.0, 1.96, 62.0, 2.15], ["n1630", 241.0, 1.96, 338.0, 2.15]]:
+		if room.nodes.has(p[0]):
+			_zone(p[0], frame(p[1], C + dir(p[1]) * p[2]), frame(p[3], mid() + dir(p[3]) * p[4] + Vector3(0, FLOOR, 0)), AABB())
+			_carry(room.nodes[p[0]], p[0])
+	if room.nodes.has("n1835"):
+		_zone("frame", frame(160, C), frame(300, mid() + Vector3(0, FLOOR - 0.05, 0)) * Transform3D(Basis(), Vector3(0, 0, R2 - RAD)), AABB())
+		_carry(room.nodes["n1835"], "frame")
+	if room.nodes.has("n446"):
+		room.nodes["n446"].visible = false      # the gallery bracket that stood on the pier between the two old arches
+
+func _solids() -> void:
+	# the hearth front, the tea table and Juniper's cushion are gone from the main floor; the raised hearth in the old bay is new
+	var keep := []
+	for b in room.data.solids:
+		var at := Vector2(b.x0 + b.x1, b.z0 + b.z1) * 0.5
+		if not (at.distance_to(Vector2(1.36, 2.1)) < 0.3 or at.distance_to(Vector2(1.46, 2.875)) < 0.2 or at.distance_to(Vector2(1.04, 2.79)) < 0.2):
+			keep.append(b)
+	for u in [-0.55, 0.0, 0.55]:
+		var p := frame(135, C) * Vector3(u, 0, 2.08)
+		keep.append({"x0": p.x - 0.17, "x1": p.x + 0.17, "z0": p.z - 0.17, "z1": p.z + 0.17})
+	room.data.solids = keep
+
+func _holder(zone: String, parent: Node3D) -> Node3D:
+	var key := zone + str(parent.get_instance_id())
+	if not holders.has(key):
+		var h := Node3D.new()
+		h.name = "Bubble_" + zone
+		parent.add_child(h)
+		h.transform = parent.global_transform.affine_inverse() * (zones[zone].g as Transform3D) * parent.global_transform
+		holders[key] = h
+	return holders[key]
+
+func _carry(n: Node3D, zone: String) -> void:
+	n.reparent(_holder(zone, n.get_parent()), false)      # its own transform stays as exported
+	moved += 1
+
+func _bounds(n: Node3D, inv: Transform3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for mi in [n] + n.find_children("*", "MeshInstance3D", true, false):
+		if mi is MeshInstance3D and mi.mesh != null:
+			var b: AABB = (inv * mi.global_transform) * mi.get_aabb()
+			out = b if first else out.merge(b)
+			first = false
+	return AABB(Vector3(0, -99, 0), Vector3.ZERO) if first else out
+
+func _visit(n: Node3D) -> void:
+	for c in n.get_children():
+		if not (c is Node3D) or str(c.name).begins_with("Bubble_") or str(c.name) in LEFT_ALONE:
+			continue
+		var found := ""
+		var straddles := false
+		for z in ["stove", "nook", "win", "wash"]:
+			var b := _bounds(c, zones[z].inv)
+			if zones[z].box.encloses(b):
+				found = z
+				break
+			straddles = straddles or zones[z].box.intersects(b)
+		if found != "":
+			_carry(c, found)
+		elif straddles:
+			if c is MeshInstance3D and str(n.name) == "n1827":
+				_split(c)      # leftovers the export merged by material across the whole room
+			_visit(c)
+
+func _split(mi: MeshInstance3D) -> void:
+	for z in ["stove", "nook", "win", "wash"]:
+		var inv: Transform3D = zones[z].inv * mi.global_transform
+		var inside: AABB = zones[z].box
+		if z in ["stove", "win"]:      # the wall frame between the two stays on its wall
+			var m := 0.09 if z == "stove" else 0.2
+			inside = AABB(inside.position + Vector3(m, 0, 0), inside.size - Vector3(2.0 * m, 0, 0))
+		var take := func(a: Vector3, b: Vector3, c: Vector3) -> bool: return inside.has_point(inv * ((a + b + c) / 3.0))
+		var both := divide(mi.mesh, take)
+		if both[1].get_surface_count() == 0:
+			continue
+		var bit := MeshInstance3D.new()
+		bit.mesh = both[1]
+		bit.transform = mi.transform
+		bit.cast_shadow = mi.cast_shadow
+		mi.get_parent().add_child(bit)
+		_carry(bit, z)
+		mi.mesh = both[0]
+		split += 1
+		if both[0].get_surface_count() == 0:
+			mi.visible = false
+			return
+
+# one mesh in two: [what stays, what take() takes]
+static func divide(mesh: Mesh, take: Callable) -> Array:
+	var out := [ArrayMesh.new(), ArrayMesh.new()]
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx = a[Mesh.ARRAY_INDEX]
+		if idx == null or idx.is_empty():
+			idx = PackedInt32Array(range(v.size()))
+		var lists := [PackedInt32Array(), PackedInt32Array()]
+		for i in range(0, idx.size() - 2, 3):
+			var k := 1 if take.call(v[idx[i]], v[idx[i + 1]], v[idx[i + 2]]) else 0
+			lists[k].append_array(PackedInt32Array([idx[i], idx[i + 1], idx[i + 2]]))
+		for k in 2:
+			if lists[k].is_empty():
+				continue
+			var b := a.duplicate()
+			b[Mesh.ARRAY_INDEX] = lists[k]
+			out[k].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+			out[k].surface_set_material(out[k].get_surface_count() - 1, mesh.surface_get_material(s))
+	return out
+
+func zone_of(p: Vector3) -> String:
+	for z in ["stove", "nook", "win", "wash", "tea"]:
+		if zones[z].box.grow(0.06).has_point(zones[z].inv * p):
+			return z
+	return ""
+
+func _under_holder(n: Node) -> bool:
+	while n != null and n != room:
+		if str(n.name).begins_with("Bubble_"):
+			return true
+		n = n.get_parent()
+	return false
+
+# lamps, flames, sounds and steam that the export left in the room's own frame
+func _move_lights() -> void:
+	var list: Array = room.find_children("*", "OmniLight3D", true, false)
+	list += room.find_children("*", "AudioStreamPlayer3D", true, false)
+	list += room.find_children("*", "GPUParticles3D", true, false)
+	for m in room.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh is QuadMesh and m.get_parent() in [room, model]:
+			list.append(m)
+	for n in list:
+		if _under_holder(n) or not (n.get_parent() is Node3D) or n.get_viewport() != get_viewport():
+			continue
+		var z := zone_of(n.global_position)
+		if z != "":
+			_carry(n, z)
+	for l in room.find_children("*", "SpotLight3D", true, false):      # the daylight through the bay, the first spot
+		if not _under_holder(l):
+			_carry(l, "win")
+			break
+
+# E-prompts follow what moved. Places you sit or play at are fixed in other scripts, so those are put away for now.
+func _prompts() -> void:
+	for k in ["tea", "shut"]:
+		var p: Dictionary = room.parts[k]
+		p.pos = zones["tea" if k == "tea" else "win"].g * p.pos
+	for t in room.player.hands.list:
+		var p: Vector3 = t.pos.call()
+		var z := zone_of(p)
+		if t.id.begins_with("tea") or t.id == "bay":
+			t.label = func(): return ""
+		elif z != "" and not t.id.begins_with("bench") and t.id != "seat_part":
+			var to: Vector3 = zones[z].g * p
+			t.pos = func(): return to
+	for c in room.player.hands.fire.candles:
+		var z := zone_of(c.pos)
+		if z != "":
+			c.pos = zones[z].g * c.pos
+
+# ---------------------------------------------------------------- building
+func _materials() -> void:
+	var plain := {"plaster": "d9c49e", "wall": "d9c49e", "planks": "664024", "oak": "664024", "stone": "736b61", "slate": "4a4d52"}
+	for p in [["plaster", "n336"], ["planks", "n354"], ["stone", "n338"], ["slate", "n355"], ["oak", "n1724"], ["wall", "n2"]]:
+		var m: Material = null
+		if room.nodes.has(p[1]) and room.nodes[p[1]] is MeshInstance3D:
+			m = room.nodes[p[1]].get_active_material(0)
+		if m is BaseMaterial3D:
+			m = m.duplicate()
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		else:
+			print("bubble: no material from " + p[1])
+			m = flat(Color(plain[p[0]]))
+		mats[p[0]] = m
+	for c in INKS:
+		mats[c] = flat(Color(c).darkened(0.25))
+	mats.dark = flat(Color(0.24, 0.13, 0.07))
+
+func flat(c: Color, glow := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.9
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = glow
+	return m
+
+# quads gathered into one mesh: each corner is [place, uv]; the normal faces `to`
+class Quads:
+	var st := SurfaceTool.new()
+	var used := false
+	func _init() -> void:
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	func quad(p: Array, to: Vector3) -> void:
+		for tri in [[0, 1, 2], [0, 2, 3]]:
+			var n: Vector3 = (p[tri[2]][0] - p[tri[0]][0]).cross(p[tri[1]][0] - p[tri[0]][0])
+			if n.length() < 0.0000001:
+				continue
+			if n.dot(to) < 0.0:
+				n = -n
+				tri = [tri[0], tri[2], tri[1]]
+			for i in tri:
+				st.set_normal(n.normalized())
+				st.set_uv(p[i][1])
+				st.add_vertex(p[i][0])
+			used = true
+	func done(parent: Node3D, m: Material, title: String) -> void:
+		if not used:
+			return
+		st.generate_tangents()
+		var mi := MeshInstance3D.new()
+		mi.name = title
+		mi.mesh = st.commit()
+		mi.material_override = m
+		parent.add_child(mi)
+
+func box(size: Vector3, m: Material, t: Transform3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = size
+	mi.mesh = b
+	mi.material_override = m
+	add_child(mi)
+	mi.global_transform = t
+	return mi
+
+# a curved strip of wall round `at`: from lo at either edge up to hi
+func _strip(q: Quads, at: Vector3, r: float, a0: float, a1: float, lo0: float, lo1: float, hi: float, outward := false) -> void:
+	if minf(lo0, lo1) >= hi - 0.0005:
+		return
+	var p := func(a: float, y: float): return [at + dir(a) * r + Vector3(0, y, 0), Vector2(deg_to_rad(a) * RAD, y)]
+	q.quad([p.call(a0, lo0), p.call(a1, lo1), p.call(a1, hi), p.call(a0, hi)], dir((a0 + a1) * 0.5) * (1.0 if outward else -1.0))
+
+static func arch_top(u: float, hw: float, ys: float, yt: float) -> float:
+	return ys + (yt - ys) * sqrt(maxf(0.0, 1.0 - u * u / (hw * hw)))
+
+static func bearing(v: Vector3) -> float:
+	return rad_to_deg(atan2(v.x, -v.z))
+
+# a plain vaulted recess (for the wash stand and the small fireplace)
+func _niche(t: Transform3D, w: Array, r: float, base: float, back: float) -> void:
+	var q := Quads.new()
+	var prof := [[-w[1], base]]
+	for k in 23:
+		var a := PI - k * PI / 22.0
+		prof.append([w[1] * cos(a), base + w[3] + (w[4] - w[3]) * sin(a)])
+	prof.append([w[1], base])
+	var heart := t * Vector3(0, base + w[3] * 0.6, back)
+	for k in prof.size() - 1:
+		var a: Array = prof[k]
+		var b: Array = prof[k + 1]
+		var za := sqrt(r * r - a[0] * a[0]) - 0.004
+		var zb := sqrt(r * r - b[0] * b[0]) - 0.004
+		q.quad([[t * Vector3(a[0], a[1], za), Vector2(a[1], za)], [t * Vector3(b[0], b[1], zb), Vector2(b[1], zb)], [t * Vector3(b[0], b[1], back), Vector2(b[1], back)], [t * Vector3(a[0], a[1], back), Vector2(a[1], back)]], heart - t * Vector3(a[0], a[1], back))
+		q.quad([[t * Vector3(a[0], a[1], back), Vector2(a[0], a[1])], [t * Vector3(b[0], b[1], back), Vector2(b[0], b[1])], [t * Vector3(b[0], base, back), Vector2(b[0], base)], [t * Vector3(a[0], base, back), Vector2(a[0], base)]], -t.basis.z)
+	q.done(self, mats.plaster, "Niche")
+
+func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
+	var file := ProjectSettings.globalize_path("res://").path_join(path).simplify_path()
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if not FileAccess.file_exists(file) or doc.append_from_file(file, state) != OK:
+		print("bubble: no model " + path)
+		return null
+	var n: Node3D = doc.generate_scene(state)
+	add_child(n)
+	n.global_transform = at * Transform3D(Basis.from_scale(size), Vector3.ZERO)
+	return n
+
+func _books(t: Transform3D, width: float, y: float, z: float, seed_: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var x := -width * 0.5
+	while x < width * 0.5 - 0.05:
+		var w := rng.randf_range(0.025, 0.05)
+		var h := rng.randf_range(0.17, 0.25)
+		book_xf.append(t * Transform3D(Basis.from_scale(Vector3(w, h, 0.16)), Vector3(x + w * 0.5, y + h * 0.5, z)))
+		book_ink.append(Color(INKS[rng.randi() % INKS.size()]).darkened(0.25))
+		x += w + 0.003
+
+# every book is one instance of a single box: one draw for all of them
+func _shelve() -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = book_xf.size()
+	for i in book_xf.size():
+		mm.set_instance_transform(i, book_xf[i])
+		mm.set_instance_color(i, book_ink[i])
+	var m := flat(Color.WHITE)
+	m.vertex_color_use_as_albedo = true
+	var n := MultiMeshInstance3D.new()
+	n.name = "Books"
+	n.multimesh = mm
+	n.material_override = m
+	add_child(n)
+
+func _lamp(at: Vector3, c: Color, energy: float, reach: float) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.light_color = c
+	l.light_energy = energy
+	l.omni_range = reach
+	l.omni_attenuation = 2.0
+	l.light_specular = 0.3
+	add_child(l)
+	l.global_position = at
+	return l
+
+
+# where a ray from `from` along `d` first meets a circle round C of radius r (INF if it never does)
+static func ray_circle(from: Vector3, d: Vector3, r: float) -> float:
+	var f := Vector2(from.x - C.x, from.z - C.z)
+	var v := Vector2(d.x, d.z)
+	var b := f.dot(v)
+	var disc := b * b - (f.length_squared() - r * r)
+	if disc < 0.0:
+		return INF
+	var t := -b - sqrt(disc)
+	return t if t >= 0.0 else INF
+
+# ---------------------------------------------------------------- the tower side: one wide arch
+func _close_tower() -> void:
+	var wall: MeshInstance3D = room.nodes["n2"]
+	var gt := wall.global_transform
+	var over := func(a: Vector3, b: Vector3, c: Vector3) -> bool:
+		var v := gt * ((a + b + c) / 3.0) - C
+		var th := fposmod(bearing(v), 360.0)
+		return th > CUT[0] and th < CUT[1]
+	wall.mesh = divide(wall.mesh, over)[0]
+	var q := Quads.new()
+	var n := 64
+	for i in n:
+		var a0: float = lerpf(CUT[0], CUT[1], float(i) / n)
+		var a1: float = lerpf(CUT[0], CUT[1], float(i + 1) / n)
+		_strip(q, C, RAD, a0, a1, arch_height(a0), arch_height(a1), 4.3)
+	# the hole the Sea Bay left: closed below the sill (it stays), the arch above it kept for the raised hearth
+	q.done(self, mats.wall, "TowerPatch")
+	# collars that closed hairline cracks round the arches that are gone (room_fix.gd)
+	for mi in room.find_children("ArchCollars", "MeshInstance3D", true, false):
+		var at: Transform3D = mi.global_transform
+		var gone := func(a: Vector3, b: Vector3, c: Vector3) -> bool:
+			var v := at * ((a + b + c) / 3.0) - C
+			var th := fposmod(bearing(v), 360.0)
+			return v.y < 2.25 and th > CUT[0] - 2.0 and th < CUT[1] + 2.0
+		mi.mesh = divide(mi.mesh, gone)[0]
+	# the dressed stones round the arch, as round the other alcoves: a band standing a little proud of the plaster
+	var hw := RAD * sin(deg_to_rad(ARCH_HALF))
+	var pts := []      # [u, y, outward normal in (u, y)]
+	for k in 9:
+		pts.append([-hw, SPRING * k / 8.0, Vector2(-1, 0)])
+	for k in range(1, 48):
+		var a := PI - k * PI / 48.0
+		var c := cos(a)
+		var s := sin(a)
+		var ey := HEAD - SPRING
+		pts.append([hw * c, SPRING + ey * s, Vector2(c * ey, s * hw).normalized()])
+	for k in range(8, -1, -1):
+		pts.append([hw, SPRING * k / 8.0, Vector2(1, 0)])
+	var band := Quads.new()
+	var vw := 0.17
+	var at_u := func(u: float, y: float, r: float): return _on_circle(u, r) + Vector3(0, y, 0)
+	var run := 0.0
+	for k in pts.size() - 1:
+		var a: Array = pts[k]
+		var b: Array = pts[k + 1]
+		var l := Vector2(b[0] - a[0], b[1] - a[1]).length()
+		var u0 := run / 0.62
+		var u1 := (run + l) / 0.62
+		run += l
+		var ao: Vector2 = Vector2(a[0], a[1]) + a[2] * vw
+		var bo: Vector2 = Vector2(b[0], b[1]) + b[2] * vw
+		var face := -dir(TH)
+		band.quad([[at_u.call(a[0], a[1], RAD - 0.028), Vector2(u0, 0)], [at_u.call(b[0], b[1], RAD - 0.028), Vector2(u1, 0)], [at_u.call(bo.x, bo.y, RAD - 0.028), Vector2(u1, 1)], [at_u.call(ao.x, ao.y, RAD - 0.028), Vector2(u0, 1)]], face)
+		band.quad([[at_u.call(a[0], a[1], RAD - 0.028), Vector2(u0, 0.2)], [at_u.call(b[0], b[1], RAD - 0.028), Vector2(u1, 0.2)], [at_u.call(b[0], b[1], RAD + 0.01), Vector2(u1, 0.05)], [at_u.call(a[0], a[1], RAD + 0.01), Vector2(u0, 0.05)]], -(across(TH) * -a[2].x + Vector3.UP * a[2].y))
+		band.quad([[at_u.call(ao.x, ao.y, RAD - 0.028), Vector2(u0, 0.8)], [at_u.call(bo.x, bo.y, RAD - 0.028), Vector2(u1, 0.8)], [at_u.call(bo.x, bo.y, RAD + 0.01), Vector2(u1, 0.95)], [at_u.call(ao.x, ao.y, RAD + 0.01), Vector2(u0, 0.95)]], across(TH) * -a[2].x + Vector3.UP * a[2].y)
+	band.done(self, mats.stone, "ArchStones")
+
+# a point on a circle round C, u across the arch's chord
+func _on_circle(u: float, r: float) -> Vector3:
+	return C + dir(TH + rad_to_deg(asin(clampf(u / r, -1.0, 1.0)))) * r
+
+# the low vault under the arch, its two jambs, the ledge either side of the stair and its rail
+func _threshold() -> void:
+	var v := Quads.new()
+	var n := 48
+	for i in n:
+		var a0: float = TH - ARCH_HALF + 2.0 * ARCH_HALF * i / n
+		var a1: float = TH - ARCH_HALF + 2.0 * ARCH_HALF * (i + 1) / n
+		var y0 := arch_height(a0)
+		var y1 := arch_height(a1)
+		var p := func(a: float, r: float, y: float): return [C + dir(a) * r + Vector3(0, y, 0), Vector2(deg_to_rad(a) * RAD, r)]
+		v.quad([p.call(a0, RAD, y0), p.call(a1, RAD, y1), p.call(a1, SOFFIT, y1), p.call(a0, SOFFIT, y0)], Vector3.DOWN)
+		_strip(v, C, SOFFIT, a0, a1, y0, y1, TOP + 0.2, true)
+	for s in [-1.0, 1.0]:
+		var a: float = TH + s * ARCH_HALF
+		var p := func(r: float, y: float): return [C + dir(a) * r + Vector3(0, y, 0), Vector2(r, y)]
+		v.quad([p.call(RAD, 0.0), p.call(SOFFIT + 0.02, 0.0), p.call(SOFFIT + 0.02, TOP + 0.2), p.call(RAD, TOP + 0.2)], across(a) * s)
+	v.done(self, mats.plaster, "Soffit")
+	# the ledge's face toward the main floor, and the rail along it, from the stair to each jamb
+	var face := Quads.new()
+	for s in [-1.0, 1.0]:
+		var hit := _edge_bearing(s)
+		var far: float = TH + s * ARCH_HALF
+		_strip(face, C, RAD, minf(hit, far), maxf(hit, far), 0.0, 0.0, FLOOR)
+		var posts := 6
+		var last := Vector3()
+		for k in posts + 1:
+			var a := lerpf(hit, far - s * 2.0, float(k) / posts)
+			var at := C + dir(a) * (RAD + 0.06) + Vector3(0, FLOOR, 0)
+			box(Vector3(0.05, 0.85, 0.05), mats.dark, Transform3D(Basis(), at + Vector3(0, 0.425, 0)))
+			if k > 0:
+				var along := at - last
+				box(Vector3(0.06, 0.05, along.length() + 0.05), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (at + last) * 0.5 + Vector3(0, 0.85, 0)))
+			last = at
+	face.done(self, mats.oak, "LedgeFace")
+
+# the tower bearing where the stair's side meets the tower wall
+func _edge_bearing(s: float) -> float:
+	var d := dir(TH + 180.0 + s * PHI)
+	var t := ray_circle(mid(), d, RAD)
+	return fposmod(bearing(mid() + d * t - C), 360.0)
+
+# ---------------------------------------------------------------- the bubble: wall with its alcoves, floor, ceiling
+func _shell() -> void:
+	var o := mid()
+	var up := Vector3(0, FLOOR, 0)
+	var q := Quads.new()
+	var edges := []
+	var half := seam()
+	var first := TH + 180.0 + half
+	for i in 241:
+		edges.append(first + (360.0 - 2.0 * half) * i / 240.0)
+	for k in ARCH:
+		var w: Array = ARCH[k]
+		var h := rad_to_deg(asin(w[1] / R2))
+		for s in [-1.0, 1.0]:
+			edges.append(first + fposmod(w[0] + s * h - first, 360.0))
+	edges.sort()
+	for i in edges.size() - 1:
+		var a0: float = edges[i]
+		var a1: float = edges[i + 1]
+		if a1 - a0 < 0.0005:
+			continue
+		var lo0 := FLOOR
+		var lo1 := FLOOR
+		for k in ARCH:
+			var w: Array = ARCH[k]
+			if absf(wrapf((a0 + a1) * 0.5 - w[0], -180.0, 180.0)) < rad_to_deg(asin(w[1] / R2)):
+				if w[2] > 0.0:
+					_strip(q, o, R2, a0, a1, FLOOR, FLOOR, FLOOR + w[2])
+				lo0 = FLOOR + arch_top(R2 * sin(deg_to_rad(wrapf(a0 - w[0], -180, 180))), w[1], w[3], w[4])
+				lo1 = FLOOR + arch_top(R2 * sin(deg_to_rad(wrapf(a1 - w[0], -180, 180))), w[1], w[3], w[4])
+		_strip(q, o, R2, a0, a1, lo0, lo1, CEIL)
+	q.done(self, mats.wall, "BubbleWall")
+	# a shallow cone of ceiling, stopping at the back of the vault
+	var c := Quads.new()
+	var f := Quads.new()
+	for i in 120:
+		var a0 := i * 3.0
+		var a1 := a0 + 3.0
+		var rows := []
+		for a in [a0, a1]:
+			var lid := minf(R2 + 0.01, ray_circle(o, dir(a), SOFFIT))
+			var ground := minf(R2 + 0.01, ray_circle(o, dir(a), RAD))
+			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI:
+				ground = minf(ground, R_TOP)
+			rows.append([lid, ground])
+		for k in 4:
+			var pt := func(a: float, r: float): return [o + dir(a) * r + Vector3(0, lerpf(TOP, CEIL, r / R2), 0), Vector2(dir(a).x, dir(a).z) * r]
+			c.quad([pt.call(a0, rows[0][0] * k / 4.0), pt.call(a1, rows[1][0] * k / 4.0), pt.call(a1, rows[1][0] * (k + 1) / 4.0), pt.call(a0, rows[0][0] * (k + 1) / 4.0)], Vector3.DOWN)
+		var fl := func(a: float, r: float): return [o + up + dir(a) * r, Vector2(o.x + dir(a).x * r, o.z + dir(a).z * r) * 0.5]
+		f.quad([fl.call(a0, 0.0), fl.call(a0, rows[0][1]), fl.call(a1, rows[1][1]), fl.call(a1, 0.0)], Vector3.UP)
+	c.done(self, mats.plaster, "BubbleCeiling")
+	f.done(self, mats.planks, "BubbleFloor")
+	for k in ["wash", "stove", "nook"]:
+		var w: Array = ARCH[k]
+		var t := frame(w[0], o)
+		var n := Quads.new()
+		var y := FLOOR - 0.001
+		var pt := func(u: float, z: float): return [t * Vector3(u, y, z), Vector2(u, z) * 0.5]
+		n.quad([pt.call(-w[1], R2 - 0.2), pt.call(w[1], R2 - 0.2), pt.call(w[1], R2 + w[5]), pt.call(-w[1], R2 + w[5])], Vector3.UP)
+		n.done(self, mats.slate if k == "stove" else mats.planks, "AlcoveFloor_" + k)
+	_niche(frame(ARCH.wash[0], o), ARCH.wash, R2, FLOOR, R2 + 0.36)
+
+# the curved stair: treads round the bubble's middle, its sides showing the ledge or the steps
+func _stair() -> void:
+	var o := mid()
+	var back := TH + 180.0
+	var tops := Quads.new()
+	var sides := Quads.new()
+	for k in 4:
+		var y := FLOOR - RISER * k
+		var r0 := R_TOP + TREAD * (k - 1)
+		for i in 20:
+			var a0 := back - PHI + 2.0 * PHI * i / 20
+			var a1 := a0 + 2.0 * PHI / 20
+			var p := func(a: float, r: float, yy: float): return [o + dir(a) * r + Vector3(0, yy, 0), Vector2(deg_to_rad(a) * 2.0, r) * 0.6]
+			if k > 0:
+				tops.quad([p.call(a0, r0 - 0.02, y), p.call(a1, r0 - 0.02, y), p.call(a1, r0 + TREAD + 0.02, y), p.call(a0, r0 + TREAD + 0.02, y)], Vector3.UP)
+			tops.quad([p.call(a0, r0 + TREAD - 0.04, y + 0.001), p.call(a1, r0 + TREAD - 0.04, y + 0.001), p.call(a1, r0 + TREAD + 0.02, y + 0.001), p.call(a0, r0 + TREAD + 0.02, y + 0.001)], Vector3.UP)
+			sides.quad([p.call(a0, r0 + TREAD, y), p.call(a1, r0 + TREAD, y), p.call(a1, r0 + TREAD, y - RISER - 0.002), p.call(a0, r0 + TREAD, y - RISER - 0.002)], dir(back))
+	for s in [-1.0, 1.0]:
+		var a: float = back + s * PHI
+		var r := R_TOP
+		while r < R_FOOT - 0.001:
+			var r1 := minf(r + 0.04, R_FOOT)
+			var at := o + dir(a) * ((r + r1) * 0.5)
+			var top := FLOOR if Vector2(at.x - C.x, at.z - C.z).length() >= RAD else floor_at(Vector2(at.x, at.z))
+			var p := func(rr: float, yy: float): return [o + dir(a) * rr + Vector3(0, yy, 0), Vector2(rr, yy)]
+			sides.quad([p.call(r, top), p.call(r1, top), p.call(r1, -0.01), p.call(r, -0.01)], across(a) * s)
+			r = r1
+		# the handrail down the stair, from the ledge's rail to the foot
+		var hit := ray_circle(o, dir(a), RAD)
+		var high: Vector3 = o + dir(a) * hit + Vector3(0, FLOOR + 0.85, 0)
+		var low: Vector3 = o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.9, 0)
+		box(Vector3(0.05, 0.9, 0.05), mats.dark, Transform3D(Basis(), o + dir(a) * (R_FOOT - 0.03) + Vector3(0, 0.45, 0)))
+		var along := high - low
+		box(Vector3(0.06, 0.05, along.length()), mats.dark, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (high + low) * 0.5))
+	tops.done(self, mats.oak, "StairTreads")
+	sides.done(self, mats.dark, "StairRisers")
+
+# ---------------------------------------------------------------- dressing the walls (FWI-139): Poly Haven shelves already in web/assets
+func _dress() -> void:
+	var o := mid() + Vector3(0, FLOOR, 0)
+	# a tall open shelf on the pantry wall between the doorway and the bay (shelf_01, Gabriel Radić, CC0)
+	_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", frame(88, o) * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 - 0.07)), Vector3(0.95, 0.95, 0.95))
+	for y in [0.42, 0.82, 1.22]:
+		_books(frame(88, o), 0.8, y, R2 - 0.2, int(y * 50))
+	# a dresser of display shelves between the stove and the nook (wooden_display_shelves_01, James Ray Cock, CC0)
+	_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", frame(244, o) * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9))
+	# the bookcase on the wall between the nook and the doorway (wooden_bookshelf_worn, Ulan Cabanilla, CC0)
+	var b := frame(318, o)
+	_model("../../web/assets/furniture/bookcase/wooden_bookshelf_worn.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 - 0.2)), Vector3(0.7, 0.9, 0.62))
+	for y in [0.105, 0.385, 0.665, 0.945, 1.26, 1.645]:      # the model's own shelf tops
+		_books(b, 0.85, y * 0.9 + 0.01, R2 - 0.18, int(y * 100) + 7)
+	# a hanging shelf of the painted kind beside the wash stand (hanging_wall_shelf_painted_01, CC0, see web/assets/g1-furniture-arch-textiles)
+	_model("../../web/assets/g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb", frame(160, o) * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.05, R2 - 0.01)), Vector3(0.55, 0.55, 0.55))
+
+func _downstairs() -> void:
+	# the small fireplace, raised on the old bay's sill: stone round Poly Haven's stone_fire_pit (CC0, see web/assets/architecture)
+	var t := frame(135, C)
+	var sill := 0.42
+	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72)
+	var s := flat(Color(0.42, 0.39, 0.35))
+	var sooty := flat(Color(0.05, 0.04, 0.035))
+	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.62, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
+			[Vector3(1.6, 0.02, 0.5), Vector3(0, sill + 0.01, 2.47), mats.slate],
+			[Vector3(0.22, 0.6, 0.26), Vector3(-0.4, sill + 0.3, 2.5), s], [Vector3(0.22, 0.6, 0.26), Vector3(0.4, sill + 0.3, 2.5), s],
+			[Vector3(1.04, 0.14, 0.28), Vector3(0, sill + 0.67, 2.5), s], [Vector3(1.12, 0.05, 0.36), Vector3(0, sill + 0.765, 2.46), mats.oak],
+			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty], [Vector3(1.4, 0.03, 0.2), Vector3(0, sill + 1.12, 2.6), mats.oak]]:
+		box(b[0], b[2], t * Transform3D(Basis(), b[1]))
+	_model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
+	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + 0.24, 2.54)))
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.36, 0.36)
+	flame.mesh = quad
+	flame.material_override = room._shader("fire")
+	_books(t, 0.4, sill + 0.79, 2.48, 4)
+	_books(t, 1.2, sill + 1.135, 2.6, 9)
+	_lamp(t * Vector3(0, sill + 0.35, 2.3), Color(1.0, 0.54, 0.23), 1.4, 5.0)
+
+# ---------------------------------------------------------------- light to judge it by (FWI-138): the room's own lantern and candles, no bare bulbs
+func _lights() -> void:
+	var o := mid() + Vector3(0, FLOOR, 0)
+	# a copy of the lantern that hangs by the bay, over the tea table, with its own light
+	var lantern: Node3D = room.nodes.get("n1490")
+	if lantern != null:
+		var copy: Node3D = lantern.duplicate()
+		add_child(copy)
+		copy.global_transform = Transform3D(lantern.global_basis, o + Vector3(0, 2.15, 0))
+	_lamp(o + Vector3(0, 2.0, 0), Color(1.0, 0.7, 0.42), 0.75, 6.0)      # no shadow: it would draw the whole main room again (FWI-138 speed)
+	# candles on little brackets round the wall: copies of the nook's candle
+	var candle: Node3D = room.nodes.get("n2468")
+	for a in [62.0, 112.0, 192.0, 262.0, 300.0, 336.0]:
+		var at := o + dir(a) * (R2 - 0.1) + Vector3(0, 1.55, 0)
+		box(Vector3(0.16, 0.025, 0.12), mats.oak, frame(a, at) * Transform3D(Basis(), Vector3(0, -0.012, 0)))
+		if candle != null:
+			var c: Node3D = candle.duplicate()
+			add_child(c)
+			c.global_transform = Transform3D(candle.global_basis, at)
+		_lamp(at + Vector3(0, 0.2, 0) - dir(a) * 0.15, Color(1.0, 0.62, 0.32), 0.28, 3.2)
+	# the daylight through the moved bay: softer edged, so it does not cut a hard white stripe across the wall
+	for l in room.find_children("*", "SpotLight3D", true, false):
+		if _under_holder(l):
+			l.shadow_blur = 3.0
+			l.light_size = 0.4
+			l.spot_angle_attenuation = 2.2
+
+# ---------------------------------------------------------------- walking (used by bubble_walker.gd and bubble_folk.gd)
+static func flat2(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+static func rel(p: Vector2) -> Vector2:
+	return p - flat2(mid())
+
+# the bearing from the bubble's middle, measured from straight back toward the tower
+static func off_axis(v: Vector2) -> float:
+	return wrapf(rad_to_deg(atan2(v.x, -v.y)) - TH - 180.0, -180.0, 180.0)
+
+static func tower_r(p: Vector2) -> float:
+	return p.distance_to(flat2(C))
+
+# NAN where the bubble has no say
+static func floor_at(p: Vector2) -> float:
+	var v := rel(p)
+	var r := v.length()
+	if absf(off_axis(v)) < PHI + 0.5 and r < R_FOOT:
+		if r < R_TOP:
+			return FLOOR
+		return FLOOR - RISER * (floori((r - R_TOP) / TREAD) + 1)
+	if r < R2 + 0.02 and tower_r(p) >= RAD - 0.01:
+		return FLOOR
+	return NAN
+
+# where Juniper kneels at the tea table, moved up with it
+static func juniper_spot() -> Vector2:
+	var g := frame(215, mid() + Vector3(0, FLOOR, 0)) * frame(180, C + dir(180) * 0.9).affine_inverse()
+	return flat2(g * Vector3(1.039, 0, 2.789))
