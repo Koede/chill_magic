@@ -16,7 +16,8 @@ const RECIPES = [
   ['Margin note, in Juniper’s hand', '“If the silver pot ever sings back to you, you’ve done it right. Hum something kind.”']
 ];
 const NOTE_COLORS = ['#ff8a7a', '#ffc16a', '#fff08a', '#8ae8a0', '#7ad6ff', '#a79bff', '#ff9bd8'];
-const SCALE = [0, 2, 4, 7, 9, 12, 14];   // a pentatonic-ish ladder so any hum sounds friendly
+const SCALE = [0, 2, 4, 7, 9, 12, 14];
+let seatPosX = 0, seatPosZ = 0;   // a pentatonic-ish ladder so any hum sounds friendly
 
 K.start({
   id: 'potion', R,
@@ -60,9 +61,9 @@ K.start({
     const skirt = new T.Mesh(K.curved(R - .02, 0, 359.9, 0, .22, { uScale: .5, vScale: .5 }), mat('dark_wood', { repeat: [4, 1] })); scene.add(skirt);
 
     // slit windows: a dusky sky behind each, and a deep sill
-    const skyM = new T.MeshBasicMaterial({ color: '#28344c' }); ctx.skyM = skyM;
+    const skyM = new T.MeshBasicMaterial({ color: '#080c16', toneMapped: false }); ctx.skyM = skyM;
     slits.forEach(a => {
-      const [x, z] = ctx.polar(a, R + THICK + .03); const p = new T.Mesh(new T.PlaneGeometry(.5, 1.6), skyM); p.position.set(x, 2.3, z); p.rotation.y = -a * D2R; scene.add(p);
+      const [x, z] = ctx.polar(a, R + THICK + 3.2); const p = new T.Mesh(new T.PlaneGeometry(9, 8), skyM); p.position.set(x, 3.0, z); p.rotation.y = -a * D2R; scene.add(p);
       const [sx, sz] = ctx.polar(a, R + .3); const sill = new T.Mesh(new T.BoxGeometry(.7, .08, .6), mat('basalt_wall', { repeat: [.4, .3] })); sill.position.set(sx, 1.58, sz); sill.rotation.y = -a * D2R; scene.add(sill);
     });
 
@@ -123,7 +124,6 @@ K.start({
       S.silverUp = !S.silverUp; const from = hoist, to = S.silverUp ? 1 : 0; c.sfx('foley/drawer_open', { volume: .5, rate: .7 });
       c.anim(2.2, k => { hoist = c.lerp(from, to, k); placeSilver(hoist); }); c.toast(S.silverUp ? 'The chain rattles and the silver pot swings clear of the fire to cool.' : 'You lower the silver pot onto the furnace. It sighs.'); } });
     ctx.collide(silver.position.x, silver.position.z, .0);
-    ctx.interact(bubbles, { label: 'Stir Old Bubbles', fn: c => { S.stir = 2.5; c.sfx('tea/spoon_stir', { volume: .8 }); c.toast(['Old Bubbles burbles contentedly.', 'Old Bubbles blows a green bubble the size of your head. It pops with a small apologetic noise.', 'Old Bubbles hums along. Slightly off key.'][(Math.random() * 3) | 0]); } });
     ctx.interact(iron, { label: 'Lift the lid of the iron cauldron', fn: c => { S.puff = 1.6; c.sfx('foley/wardrobe_door', { volume: .35, rate: 1.4 }); c.toast('A violet cloud rolls out, smells of wet slate, and goes politely back in.'); } });
 
     // ---------- the drawer wall: 12 columns x 6 rows on a curve, NE of the room ----------
@@ -207,7 +207,7 @@ K.start({
       const pages = new T.Mesh(new T.BoxGeometry(.5, .05, .34), mat('parchment', { repeat: [1.5, 1] })); pages.position.set(0, 1.12, .02); pages.rotation.x = -.45; lect.add(pages);
       const ribbon = new T.Mesh(new T.PlaneGeometry(.025, .22), new T.MeshStandardMaterial({ color: '#b3302c', side: T.DoubleSide })); ribbon.position.set(.1, 1.1, .17); ribbon.rotation.x = -.45; lect.add(ribbon);
     }
-    place(lect, 127, R - 1.35, 0); ctx.interact(lect, { label: 'Read the recipe book', fn: c => { c.sfx('paper/page_turn_', { variants: 3 }); c.read('Wrenhaven Potions — the Recipe Book', RECIPES.map(r => `<p><b>${r[0]}</b><br>${r[1]}</p>`).join('')); } });
+    place(lect, 127, R - 1.35, 0); ctx.interact(lect, { label: 'Read the recipe book', fn: c => { c.sfx('paper/page_turn_', { variants: 3 }); c.read('Wrenhaven Potions — the Recipe Book', RECIPES.map(r => `<p><b>${r[0]}</b><br>${r[1]}</p>`).join('') + '<hr><p><b>Brewed by you</b></p>' + (S.book.length ? S.book.map(r => `<p><b style="color:${r.col}">${r.name}</b><br>Gives ${r.fx}. <i>Written in automatically.</i></p>`).join('') : '<p><i>Blank so far. Measure herbs from the jars on the brewing table, pour them into Old Bubbles, and the page fills itself.</i></p>')); } });
     ctx.collide(...ctx.polar(127, R - 1.35), .35);
 
     // ---------- spiral stair up (north) ----------
@@ -238,6 +238,97 @@ K.start({
       const b = new T.Mesh(new T.ConeGeometry(.06, .26, 7), flat(['#4f6a38', '#6b7238', '#5a4a78', '#7a5a34'][i % 4], { rough: 1 })); b.position.y = -.12 - rnd2() * .1; b.rotation.x = Math.PI; g.add(b);
       g.position.set(x, 3.35 - rnd2() * .35, z); scene.add(g);
     }
+
+    // ---------- rain outside the slit windows, a bucket that catches the drip ----------
+    const RAIN_N = 360, rainPos = new Float32Array(RAIN_N * 6), rainSeed = [];
+    for (let i = 0; i < RAIN_N; i++) rainSeed.push({ a: slits[i % 4], u: (Math.random() - .5) * 2.6, d: .3 + Math.random() * 2.4, y: Math.random() * 6, v: 7 + Math.random() * 3 });
+    const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute('position', new T.BufferAttribute(rainPos, 3));
+    const rainLines = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: '#cfe0f4', transparent: true, opacity: .85, toneMapped: false })); rainLines.frustumCulled = false; scene.add(rainLines);
+    ctx.rainTick = dt => {
+      for (let i = 0; i < RAIN_N; i++) {
+        const s = rainSeed[i]; s.y -= s.v * dt; if (s.y < -.2) { s.y = 5.5 + Math.random(); s.u = (Math.random() - .5) * 2.6; }
+        const [x, z] = ctx.polar(s.a, R + THICK + s.d), tx = Math.cos(s.a * D2R), tz = Math.sin(s.a * D2R);
+        const px = x + tx * s.u, pz = z + tz * s.u; rainPos.set([px, s.y, pz, px, s.y + .45, pz], i * 6);
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    };
+    ctx.rainTick(0);
+    const bucket = new T.Group(); {
+      const b = new T.Mesh(new T.CylinderGeometry(.2, .16, .26, 14, 1, true), mat('cast_iron', { repeat: [1, 1], metal: .6, color: '#8a8a8a', rough: .6 })); b.material.side = T.DoubleSide; b.position.y = .13; bucket.add(b);
+      const wat = new T.Mesh(new T.CircleGeometry(.18, 14), new T.MeshBasicMaterial({ color: '#6f8fae' })); wat.rotation.x = -Math.PI / 2; wat.position.y = .19; bucket.add(wat);
+      const ring = new T.Mesh(new T.RingGeometry(.02, .035, 16), new T.MeshBasicMaterial({ color: '#cfe0f0', transparent: true, opacity: .6, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.y = .195; bucket.add(ring); bucket.userData.ring = ring;
+      const drop = new T.Mesh(new T.SphereGeometry(.014, 6, 5), new T.MeshBasicMaterial({ color: '#cfe0f0' })); bucket.add(drop); bucket.userData.drop = drop;
+    }
+    place(bucket, 200, R - .45, 0); ctx.bucket = bucket; ctx.collide(...ctx.polar(200, R - .45), .22);
+    ctx.interact(bucket, { label: 'Listen to the drip in the bucket', range: 2.6, fn: c => { c.toast('Plink. Plink. The bucket has been catching this same leak for a hundred years and is quietly proud of it.'); } });
+
+    // ---------- the brewing table (west): six jars of garden herbs, a mixing dish and a row of finished bottles ----------
+    const INGS = [
+      { id: 'chamomile', name: 'chamomile', col: '#f2e08a', fx: 'calm' }, { id: 'peppermint', name: 'peppermint', col: '#7be3b8', fx: 'a clear head' },
+      { id: 'lavender', name: 'lavender', col: '#b79bff', fx: 'sleepiness' }, { id: 'borage', name: 'borage', col: '#7ab0ff', fx: 'courage' },
+      { id: 'elderflower', name: 'elderflower', col: '#f3ecd0', fx: 'a spring brightness' }, { id: 'ginger', name: 'ginger', col: '#ffa05a', fx: 'warmth' }];
+    const KNOWN = { 'chamomile+lavender': ['Sleep-Easy Draught', '#b9a6ff'], 'ginger+peppermint': ['Clear-Head Morning Draught', '#8ee8c0'], 'borage+elderflower': ['Courage Cordial', '#8fb8ff'], 'elderflower': ['Spring Cordial', '#f3ecd0'], 'chamomile': ['Calm Draught', '#f2e08a'] };
+    S.mix = []; S.book = []; try { S.book = JSON.parse(localStorage.getItem('wren-potion-book') || '[]') || []; } catch (e) { S.book = []; }
+    const bt = new T.Group(); {
+      const top = new T.Mesh(new T.BoxGeometry(2.0, .07, .7), oakM); top.position.y = .88; top.castShadow = top.receiveShadow = true; bt.add(top);
+      [[-.9, -.28], [.9, -.28], [-.9, .28], [.9, .28]].forEach(([x, z]) => { const l = new T.Mesh(new T.BoxGeometry(.08, .88, .08), darkM); l.position.set(x, .44, z); bt.add(l); });
+      const dish = K.lathe([[.001, 0], [.1, .01], [.14, .06], [.001, .04]], copperM, 18); dish.material.side = T.DoubleSide; dish.position.set(0, .915, .12); bt.add(dish); bt.userData.dish = dish;
+      const shelfTop = new T.Mesh(new T.BoxGeometry(2.0, .04, .22), oakM); shelfTop.position.set(0, 1.42, -.3); bt.add(shelfTop);
+      const bk = new T.Mesh(new T.BoxGeometry(2.0, .5, .03), darkM); bk.position.set(0, 1.62, -.34); bt.add(bk);
+    }
+    place(bt, 268, R - .95, 0); ctx.collide(...ctx.polar(268, R - 1.0), .85);
+    INGS.forEach((g, i) => {
+      const jar = new T.Group(), gl = K.glassMat('#dbeee8', .3);
+      const body = K.lathe([[.001, 0], [.07, .01], [.08, .06], [.08, .17], [.05, .2], [.001, .2]], gl, 14); body.material.side = T.DoubleSide; jar.add(body);
+      const herb = new T.Mesh(new T.SphereGeometry(.06, 8, 6), new T.MeshStandardMaterial({ color: g.col, roughness: .9 })); herb.scale.y = 1.2; herb.position.y = .1; jar.add(herb);
+      const cork = new T.Mesh(new T.CylinderGeometry(.04, .035, .04, 8), new T.MeshStandardMaterial({ color: '#8a6a45', roughness: .9 })); cork.position.y = .21; jar.add(cork);
+      jar.position.set(-.8 + i * .32, 1.44, -.3); bt.add(jar);
+      ctx.interact(jar, { label: () => 'Measure some ' + g.name + ' into the dish (' + S.mix.length + '/3)', range: 3.0, fn: c => {
+        if (S.mix.length >= 3) { c.toast('The dish is full. Pour it into Old Bubbles first.'); return; }
+        S.mix.push(g.id); c.sfx('paper/paper_handle', { volume: .5, rate: .7 });
+        const dc = bt.userData.dish; dc.material = dc.material.clone(); dc.material.color.set(g.col);
+        c.toast('A pinch of ' + g.name + ' in the dish (' + S.mix.length + '/3). Now add more, or pour it into Old Bubbles.'); } });
+    });
+    scene.add(bt);
+    const bottles = []; ctx.bottles = bottles;
+    ctx.interact(bt, { label: () => S.mix.length ? 'Tip out the mixing dish' : 'The brewing table: jars of herbs and a mixing dish', range: 3.0, fn: c => {
+      if (S.mix.length) { S.mix = []; c.toast('You tip the dish back into its jars, more or less.'); } else c.toast('Measure up to three herbs into the dish, then pour them into Old Bubbles.'); } });
+    function brewIt(c) {
+      const ids = S.mix.slice().sort(), key = ids.join('+'), picks = ids.map(id => INGS.find(g => g.id === id));
+      S.mix = []; S.stir = 4; c.sfx('tea/spoon_stir', { volume: .8 });
+      const col = new T.Color(0, 0, 0); picks.forEach(p => col.add(new T.Color(p.col))); col.multiplyScalar(1 / picks.length);
+      const same = ids.length === 3 && ids[0] === ids[2], known = KNOWN[key];
+      const u = c.old.userData; S.liqFrom = u.liqBase.clone(); const tgt = known ? new T.Color(known[1]) : col; S.liqTo = tgt.clone().convertSRGBToLinear().multiplyScalar(.8);
+      c.toast('You pour the dish in and stir. Old Bubbles thinks it over…');
+      c.anim(2.6, k => { u.liqBase.copy(S.liqFrom).lerp(S.liqTo, c.ease(k)); }, () => {
+        if (same) { ctx.burst(new T.Vector3(-.63 + .1, 1.6, -.28 + .15), '#ff7ad8', 22); c.sfx('foley/wardrobe_door', { volume: .4, rate: 1.6 }); c.toast('Three of the same? Old Bubbles hiccups a cloud of pink smoke and your hair glows faintly for a moment. Harmless. Quite pretty.'); S.resetAt = c.time + 6; return; }
+        const name = known ? known[0] : picks.map(p => p.name).join(' and ') + ' Brew';
+        const fx = picks.map(p => p.fx).filter((v, i, a) => a.indexOf(v) === i).join(' and ');
+        const isNew = !S.book.some(b => b.key === key); if (isNew) { S.book.push({ key, name, fx, col: '#' + tgt.getHexString() }); try { localStorage.setItem('wren-potion-book', JSON.stringify(S.book)); } catch (e) {} }
+        const bo = K.bottle('#' + tgt.getHexString(), .2, .05); const n = bottles.length % 8; bo.position.set(-.85 + n * .24, .955, .1); bt.add(bo); bottles.push(bo); if (bottles.length > 8) bt.remove(bottles.shift());
+        ctx.burst(new T.Vector3(-.63 + .1, 1.6, -.28 + .15), '#' + tgt.getHexString(), 14); c.sfx('candle/wick_catch', { volume: .5 });
+        c.toast('✦ Brewed: ' + name + ' (' + fx + '). ' + (isNew ? 'Written into your recipe book.' : 'Already in your recipe book.') + ' A bottle joins the row on the table.'); S.resetAt = c.time + 25; });
+    }
+    ctx.interact(bubbles, { label: () => S.mix.length ? 'Pour the dish into Old Bubbles and brew' : 'Stir Old Bubbles', fn: c => {
+      if (S.mix.length) { brewIt(c); return; }
+      S.stir = 2.5; c.sfx('tea/spoon_stir', { volume: .8 }); c.toast(['Old Bubbles burbles contentedly.', 'Old Bubbles blows a green bubble the size of your head. It pops with a small apologetic noise.', 'Old Bubbles hums along. Slightly off key.'][(Math.random() * 3) | 0]); } });
+
+    // ---------- the armchair by the furnace, with a window and a drip to listen to ----------
+    const chair = new T.Group(); {
+      const fab = mat('oak', { repeat: [1, 1], color: '#7a5a8a', rough: .95 });
+      const mk = (w, h, d, x, y, z, m) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m || fab); q.position.set(x, y, z); q.castShadow = true; chair.add(q); return q; };
+      mk(.8, .22, .75, 0, .32, 0); mk(.8, .62, .16, 0, .62, -.3); mk(.16, .4, .75, -.4, .45, 0); mk(.16, .4, .75, .4, .45, 0);
+      [[-.34, -.3], [.34, -.3], [-.34, .3], [.34, .3]].forEach(([x, z]) => mk(.07, .2, .07, x, .1, z, darkM));
+      const cush = new T.Mesh(new T.SphereGeometry(.2, 10, 8), mat('oak', { repeat: [1, 1], color: '#d89a5a', rough: 1 })); cush.scale.set(1, .4, 1); cush.position.set(.15, .5, .05); chair.add(cush);
+    }
+    place(chair, 180, R - 1.15, 0); ctx.collide(...ctx.polar(180, R - 1.15), .5);
+    const seatPos = ctx.polar(180, R - 1.15 - .05); S.sitting = false; seatPosX = seatPos[0]; seatPosZ = seatPos[1];
+    ctx.interact(chair, { label: () => S.sitting ? 'Get up' : 'Sit in the armchair', range: 3.0, fn: c => {
+      if (S.sitting) { c.standUp(); return; }
+      S.sitting = true; S.settled = false; c.player.lock = { eye: .95, look: true }; const f = { x: c.player.x, z: c.player.z };
+      c.anim(.9, k => { c.player.x = c.lerp(f.x, seatPos[0], k); c.player.z = c.lerp(f.z, seatPos[1], k); c.player.yaw += (0 - c.player.yaw) * .05; c.player.pitch += (-.05 - c.player.pitch) * .08; }, () => { S.settled = true; });
+      c.sfx('foley/cloth_blanket_', { variants: 2, volume: .6 }); c.toast('The armchair is warm from the furnace. Rain at the slit, the pots muttering. Move to stand up.'); } });
+    ctx.standUp = () => { S.sitting = false; ctx.player.lock = null; };
 
     // ---------- key light and mood bookkeeping ----------
     ctx.keyLight.color.set('#ffd9a8'); ctx.keyLight.intensity = .0;
@@ -286,7 +377,7 @@ K.start({
 
   onMood(id, ctx) {
     const S = ctx.state; S.brew = id === 'brewing' ? 1 : 0;
-    ctx.skyM.color.set(id === 'brewing' ? '#24304a' : '#4a3a4e');
+    ctx.skyM.color.set(id === 'brewing' ? '#080c16' : '#2c2236');
     ctx.spot.intensity = id === 'brewing' ? 1.0 : 1.3;
     ctx.hemi.color.set(id === 'brewing' ? '#9fb2d4' : '#d8b8a0');
     ctx.renderer.toneMappingExposure = id === 'brewing' ? 1.05 : 1.15;
@@ -309,6 +400,10 @@ K.start({
       u.liq.position.y = u.baseY + Math.sin(t * 3 + i) * .006 * power;
       u.spoon.rotation.y += dt * (S.stir > 0 && p === ctx.old ? 5 : .3 * power);
     });
+    ctx.rainTick(dt);
+    { const b = ctx.bucket.userData, k = (t * .9) % 1; b.drop.position.set(0, 1.35 - k * k * 1.15, 0); b.drop.visible = k < .98; const r = (t * .9 + .02) % 1; b.ring.scale.setScalar(.4 + r * 3); b.ring.material.opacity = .6 * (1 - r) * (k > .9 || k < .3 ? 1 : 0); }
+    if (S.resetAt && ctx.time > S.resetAt) { S.resetAt = 0; const u0 = ctx.old.userData; S.liqFrom = u0.liqBase.clone(); const g0 = new T.Color('#5ed36a').convertSRGBToLinear().multiplyScalar(.75); ctx.anim(3, k => u0.liqBase.copy(S.liqFrom).lerp(g0, ctx.ease(k))); }
+    if (S.sitting && S.settled && Math.hypot(ctx.player.x - seatPosX, ctx.player.z - seatPosZ) > .6) ctx.standUp();
     ctx.lamps.forEach(l => { l.li.intensity = l.base * (1 + Math.sin(t * 9 + l.ph) * .04 + Math.sin(t * 5.1 + l.ph) * .05); });
     // alembic
     const a = ctx.al.userData; if (S.alembic) { a.bub.update(t, 1); a.drip.update(t, 1); a.drip.visible = a.bub.visible = true; a.liq.scale.y = 1 + Math.sin(t * 4) * .02; a.recv.scale.y = Math.min(6, a.recv.scale.y + dt * .6); a.flame.scale.y = 1.8 + Math.sin(t * 20) * .3; } else { a.drip.visible = a.bub.visible = false; }

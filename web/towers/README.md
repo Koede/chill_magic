@@ -25,3 +25,10 @@ Secrets stay hidden until found (found ones are remembered in localStorage).
 - Room pages live in `web/potion-lab/`, `web/greenhouse/` and `web/observatory/` so the hub (`web/hub/data.js`) finds them by slug.
 - The observatory doorway is now a stone arch with an oak door, ironwork and a dark stair behind it. It still says the way is stuck.
 - Render kit trial: `web/towers/trial.html?room=observatory&preset=painterly` (or `photoreal-hero`, or `none`) runs the same room on three r170 through `three170.js`, a small compatibility layer. Stills in `docs/towers-render-trial/`. Result: both presets came out darker and flatter than the current look (the copper dome went nearly black until its materials are tuned), so the rooms keep the current renderer. The trial page stays as an opt-in for later tuning.
+
+## Potion Lab brewing, rain and seat
+
+- Slit windows show live 3D rain (a line-segment field behind each slit); a bucket under the south-west slit catches a drip.
+- Brewing table (west): measure up to three herbs from the six jars into the dish, then pour into Old Bubbles. Known pairs make named potions; any other mix is a cosmetic "X and Y Brew"; three of one herb is a harmless pink-smoke mishap. New brews write into the recipe book (localStorage `wren-potion-book`).
+- Armchair by the furnace (south): sit, look around, walk to stand.
+- `ctx.go` in `kit.js` asks the game shell (`Wrenhaven.go`) first; if embedded and the shell refuses the door, the room says the way is stuck instead of navigating the frame away.
