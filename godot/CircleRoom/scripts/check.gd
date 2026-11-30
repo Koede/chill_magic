@@ -93,7 +93,7 @@ func _ready() -> void:
 		var at: Vector3 = room.parts[k].pos
 		var spot := Vector2(at.x, at.z)
 		stand(spot + (c - spot).normalized() * 0.8, spot)
-		me.pitch = 0.0
+		me.pitch = atan2(at.y - me.EYE, 0.8)   # look straight at it, since the roof wheel and the curtains are near each other
 		await frames(3)
 		ok(k + " prompt", me.target == k and me.words(k) == room.WORDS[k][0], [me.target, me.pos])
 		await tap(KEY_E)
