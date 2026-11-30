@@ -19,6 +19,7 @@ var lamps := []
 var glow_cache := {}
 var clock := 0.0
 var player: Camera3D
+var together
 var folk
 var lines: Dictionary
 var said := {}
@@ -60,6 +61,13 @@ func _ready() -> void:
 	add_child(steam)
 	steam.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
+	together = load("res://scripts/together_more.gd").new()
+	add_child(together)
+	together.setup(self)
+	if "--moretest" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/more_check.gd").new())
+	if "--bedtest" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/bed_check.gd").new())
 	if "--test" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/check.gd").new())
 

@@ -7,6 +7,12 @@
 and for the recorded wash (data/bath_take.json, model/LBTake.glb; a few minutes):
     open http://127.0.0.1:8769/web/bathhouse/index.html?take
 
+and for the companions' menu and the bed (data/together.json, model/BedLinen.glb):
+    open http://127.0.0.1:8769/web/bedroom/playable.html?solo&shot&together
+
+and for the pipe ritual (data/pipe.json, model/PipeSet.glb):
+    open http://127.0.0.1:8769/web/shared/pipe-ritual-demo.html?export
+
 Wait for each tab's title to say "export: done".
 """
 import functools
@@ -58,7 +64,7 @@ PAGES = {
     "/web/bedroom/playable.html": "/__export_room.js",
 }
 SCRIPTS = {"/__export_bath.js": BATH, "/__export_room.js": ROOM}
-ALLOWED = {"bath_anim.json", "circle_steam.json", "bath_take.json", "circle_poses.json", "LBTake.glb"}
+ALLOWED = {"bath_anim.json", "circle_steam.json", "bath_take.json", "circle_poses.json", "LBTake.glb", "together.json", "BedLinen.glb", "pipe.json", "PipeSet.glb"}
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -85,6 +91,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             page = (ROOT / path.lstrip("/")).read_bytes().replace(b"wing-kit/kit.js", b"wing-kit/kit.js?take=1")
             late = '<script>addEventListener("load",()=>{const a=document.createElement("script");a.src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js";a.onload=()=>{const b=document.createElement("script");b.src="/scripts/godot/export_take_page.js";document.body.appendChild(b)};document.body.appendChild(a)})</script>'
             return self.send_text(page + late.encode(), "text/html")
+        if path == "/web/bedroom/playable.html" and "together" in query:
+            late = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_together_page.js";document.body.appendChild(s)})</script>'
+            return self.send_text((ROOT / path.lstrip("/")).read_bytes() + late, "text/html")
+        if path == "/web/shared/pipe-ritual.js" and "export" in query:
+            source = (ROOT / path.lstrip("/")).read_text(encoding="utf-8")
+            for old, new in (("  return api;\n", "  grinder.name = 'grinder'; lid.name = 'lid'; pipe.name = 'pipe'; matchbox.name = 'matchbox'; ground.name = 'ground'; fill.name = 'fill'; ember.name = 'ember'; thumb.name = 'thumb';\n  api._parts = { pots, grinder, pipe, matchbox };\n  return api;\n"),
+                             ("root.PipeRitual = { create,", "root.PipeRitual = { shapePts, create,")):
+                assert old in source, old
+                source = source.replace(old, new, 1)
+            return self.send_text(source.encode(), "text/javascript")
+        if path == "/web/shared/pipe-ritual-demo.html" and "export" in query:
+            page = (ROOT / path.lstrip("/")).read_bytes().replace(b'"pipe-ritual.js"', b'"pipe-ritual.js?export=1"')
+            late = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_pipe_page.js";document.body.appendChild(s)})</script>'
+            return self.send_text(page + late, "text/html")
         if path in SCRIPTS:
             return self.send_text(SCRIPTS[path].encode(), "text/javascript")
         if path == "/web/bathhouse/lb-figures.js":

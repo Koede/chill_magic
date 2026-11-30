@@ -1,0 +1,227 @@
+extends Node
+## Plays the greeting, memory, tea leaves, stargazing, both gifts and spin the bottle, choosing for itself:
+## godot --path . -- --moretest      (pictures go to shots/more_*.png; your saved memory is not touched)
+
+@onready var room = get_parent()
+var t
+var bad := 0
+var queue := []          # answers to give, in order; anything else takes the first option
+var seen := []           # menu titles and lines, for the checks
+
+func ok(what: String, good: bool, note = "") -> void:
+	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	if not good:
+		bad += 1
+
+func wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://shots/more_%s.png" % n)
+
+var answered := 0.0
+func _process(dt: float) -> void:
+	if t == null:
+		return
+	if t.say_label.text != "" and (seen.is_empty() or seen[-1] != t.say_label.text):
+		seen.append(t.say_label.text)
+	answered -= dt
+	if t.menu_open and answered <= 0.0:
+		answered = 0.4
+		var labels: Array = t.menu_items.map(func(i): return str(i[1]))
+		if not queue.is_empty():
+			var want = queue[0]
+			for item in t.menu_items:
+				if str(item[1]) == str(want) or item[0].text.contains(str(want)):
+					queue.pop_front()
+					t.chosen.emit(item[1])
+					return
+		if labels.has("again"):
+			t.chosen.emit("stop")
+		else:
+			t.chosen.emit(t.menu_items[0][1])
+	elif t.entry.visible and answered <= 0.0:
+		answered = 0.4
+		t.chosen.emit(queue.pop_front() if not queue.is_empty() else "")
+
+func heard_line(part: String) -> bool:
+	return seen.any(func(s): return s.to_lower().contains(part.to_lower()))
+
+# run one moment inside the busy flag, as the menu would, with a picture now and then
+func moment(name_: String, what: Callable, limit := 90.0, every := 1.6, own := false) -> void:
+	var done := {"yes": false}
+	var run := func():
+		if not own:
+			t._begin()      # the greeting starts and ends its own moment
+		await what.call()
+		if not own:
+			for n in ["elenwe", "juniper"]:
+				if room.folk.figures[n].mode.begins_with("scene"):
+					t.folk.scene_release(n)
+			t._end()
+		done.yes = true
+	run.call()
+	var clock := 0.0
+	var n := 0
+	while not done.yes and clock < limit:
+		await wait(every)
+		clock += every
+		await shot("%s_%02d" % [name_, n])
+		n += 1
+	ok(name_ + " finishes", done.yes, "%.0f s" % clock)
+	await wait(1.0)
+
+func home() -> void:
+	var waited := 0.0
+	while waited < 20.0 and room.folk.figures.values().any(func(f): return f.mode != "home"):
+		await wait(0.5)
+		waited += 0.5
+
+func stand() -> void:
+	var me = room.player
+	me.pos = Vector2(room.data.centre[0], room.data.centre[2]) + Vector2(0.2, -0.1)
+	me.yaw = PI * 0.9
+	me.pitch = -0.15
+
+func _ready() -> void:
+	DirAccess.make_dir_absolute("res://shots")
+	await wait(2.0)
+	t = room.together
+	t.quick = 1.8
+	t.memory = {"elenwe": {"love": 0, "kisses": 0}, "juniper": {"love": 0, "kisses": 0}, "nights": 0, "flags": {}, "facts": [], "visits": 0, "last": 0.0, "days": 0, "streak": 0, "day": "", "remember": true}
+	var now := Time.get_unix_time_from_system()
+	var me = room.player
+	stand()
+	# the first time through the door
+	await moment("greet_first", t.greet, 60.0, 1.6, true)
+	ok("first greeting counted", t.memory.visits == 1 and t.memory.elenwe.love > 0, [t.memory.visits, t.memory.elenwe.love])
+	await home()
+	# tell them things
+	queue = ["I have an exam at work tomorrow and I am worried", ""]
+	await moment("telling", func(): await t.type_to("elenwe"), 40.0)
+	ok("they keep what you said", t.memory.facts.size() == 1, t.memory.facts)
+	seen = []
+	queue = ["I want to die", ""]
+	await moment("danger", func(): await t.type_to("juniper"), 40.0)
+	ok("real danger stops the play and points to real people", heard_line("crisis line"))
+	queue = ["chat", "Lonely"]
+	t.used.erase("elenweday")
+	await moment("chat", func(): await t.chat("elenwe"), 40.0)
+	ok("they remember how your day was", t.memory.flags.get("dayWas", "") != "", t.memory.flags)
+	# two days later
+	t.memory.last = now - 2.0 * 86400.0
+	t.memory.day = ""
+	for f in t.memory.facts:
+		f.due = now - 60.0
+		f.ts = now - 2.0 * 86400.0
+	t.memory.flags.did = "stars"
+	t.memory.flags.didAt = now - 100.0
+	var was: String = t.memory.flags.get("dayWas", "")
+	t.asked = false
+	seen = []
+	stand()
+	await moment("greet_back", t.greet, 80.0, 1.6, true)
+	ok("they ask after your day", was != "" and heard_line(str(t.data.after[was].q).left(30)), was)
+	t.asked = false
+	seen = []
+	await moment("recall", func(): await t.recall("days"), 40.0)
+	ok("they ask after what you told them", t.memory.facts.is_empty() or t.memory.facts[0].state == "closed" or t.memory.facts[0].skips > 0, t.memory.facts)
+	seen = []
+	queue = ["list", "Never mind"]
+	await moment("memory_menu", func(): await t.memory_menu("elenwe"), 40.0)
+	queue = ["facts"]
+	await moment("forget", func(): await t.memory_menu("juniper"), 40.0)
+	ok("they forget when asked", t.memory.facts.is_empty() and not t.memory.flags.has("dayWas"))
+	await home()
+	if "--greetonly" in OS.get_cmdline_user_args():
+		print("MORE CHECK DONE, failures: ", bad)
+		get_tree().quit(1 if bad else 0)
+		return
+	# blushing
+	stand()
+	var p: Vector3 = room.person_pos("elenwe")
+	me.pos = Vector2(p.x, p.z).lerp(me.pos, 0.35)
+	me.yaw = atan2(-(p.x - me.pos.x), -(p.z - me.pos.y))
+	me.pitch = -0.3
+	await shot("cheeks_off")
+	t.face("elenwe", "blush", 1.0)
+	await wait(0.8)
+	await shot("cheeks_on")
+	ok("her cheeks colour", not room.folk.figures.elenwe.cheeks.is_empty() and room.folk.figures.elenwe.cheeks[0].emission_energy_multiplier > 0.5 and not room.folk.figures.juniper.cheeks.is_empty())
+	stand()
+	await moment("tea", t.tea_fortune, 60.0)
+	ok("a fortune is read", t.memory.flags.has("leaf"), t.memory.flags.get("leaf"))
+	await home()
+	stand()
+	await moment("stars", t.stargaze, 80.0)
+	ok("you looked at the stars", t.memory.flags.get("did") == "stars" and room.parts.sky.on and t.stars.visible)
+	await home()
+	# gifts
+	me.pos = Vector2(-0.55, 1.2)
+	var to: Vector3 = t.HAIRPIN_AT - Vector3(me.pos.x, 1.62, me.pos.y)
+	me.yaw = atan2(-to.x, -to.z)
+	me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+	await wait(0.5)
+	await shot("hairpin_prompt")
+	ok("hairpin prompt", me.target == "hairpin", [me.target, t.hairpin_meshes.size()])
+	t.take("hairpin")
+	to = t.VIOLET_AT - Vector3(me.pos.x, 1.62, me.pos.y)
+	me.yaw = atan2(-to.x, -to.z)
+	me.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+	await wait(0.5)
+	await shot("violet_prompt")
+	ok("violet prompt", me.target == "violet", me.target)
+	t.take("violet")
+	stand()
+	var before: int = t.memory.elenwe.love
+	await moment("hairpin", t.give_hairpin, 60.0)
+	ok("the hairpin is hers", t.memory.flags.has("pinGiven") and t.memory.elenwe.love > before)
+	await home()
+	stand()
+	before = t.memory.juniper.love
+	await moment("violet", t.give_violet, 60.0)
+	ok("the violet is hers", not t.violet and t.memory.juniper.love > before)
+	await home()
+	# spin the bottle: land on each of the three
+	stand()
+	t.bottle_next = "elenwe"
+	queue = ["Spin the bottle", "cheek", "again"]
+	var rounds := func():
+		await get_tree().create_timer(1.0).timeout
+		while t.bottle_next != "":
+			await get_tree().process_frame
+		t.bottle_next = "juniper"
+		while t.bottle_next != "":
+			await get_tree().process_frame
+		t.bottle_next = "you"
+	rounds.call()
+	queue = ["Spin the bottle", "Come and sit", "again", "Let", "again", "Take the dare"]
+	await moment("bottle", t.spin_bottle, 200.0, 2.5)
+	ok("the game was played", t.memory.flags.has("bottle") and t.memory.flags.get("did") == "bottle")
+	await home()
+	# every dare, once each, so none of them can break
+	for d in t.DARES:
+		t.at_table = {}
+		await moment("dare_" + d.id, func():
+			if not room.parts.tea.on:
+				room.flip("tea")
+			t.folk.scene_take("elenwe")
+			t.folk.scene_take("juniper")
+			await t.scoot("elenwe", "own")
+			await t.scoot("juniper", "own")
+			await t.run_dare(d.id, "elenwe" if d.id.length() % 2 == 0 else "juniper"), 50.0, 2.5)
+	for n in t.YOURS:
+		t.at_table = {}
+		await moment("yours_%d" % n, func():
+			t.folk.scene_take("elenwe")
+			t.folk.scene_take("juniper")
+			await t.scoot("elenwe", "own")
+			await t.scoot("juniper", "own")
+			await t.your_dare(n), 60.0, 3.0)
+	await home()
+	ok("everyone ends at home", room.folk.figures.values().all(func(f): return f.mode == "home"))
+	await shot("after")
+	print("FPS ", Engine.get_frames_per_second())
+	print("MORE CHECK DONE, failures: ", bad)
+	get_tree().quit(1 if bad else 0)

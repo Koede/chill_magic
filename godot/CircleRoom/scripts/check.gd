@@ -118,10 +118,18 @@ func _ready() -> void:
 		me.pitch = 0.0
 		await frames(3)
 		ok("talk prompt: " + who, me.target == who, [me.target, me.pos, q])
-		room.speech.text = ""
 		await tap(KEY_E)
-		ok("talk line: " + who, room.speech.text.begins_with(room.NAMES[who]), room.speech.text)
+		await wait(0.8)
+		ok("E opens her menu: " + who, room.together.menu_open or room.together.say_label.text.begins_with(room.NAMES[who]), room.together.say_label.text)
+		var waited := 0.0
+		while not room.together.menu_open and waited < 12.0:
+			await tap(KEY_E)
+			await wait(0.5)
+			waited += 0.5
 		await shot("talk_" + who)
+		await tap(KEY_ESCAPE)
+		await wait(1.0)
+		ok("Esc ends the moment: " + who, not room.together.busy and not room.together.menu_open)
 	stand(c, c + Vector2(0, 3))
 	await wait(2.0)
 	var steams = room.get_children().filter(func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("steam.gd"))
