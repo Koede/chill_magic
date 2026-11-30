@@ -2,7 +2,7 @@ class_name BathWash
 extends Node
 ## The wash ritual: four presses of E (warm + hair, back + rinse, towel, tea), ported from web/bathhouse/lb-scene.js STEPS on main.
 ## Timings and spots are the web's (LB.spots / LB.paths in lb-shell.js); lines come from data/bath_lines.json
-## (scripts/godot/extract_bath_lines.js). No arm IK or sitting poses yet: the attendants walk to their spots and stand, face you, and speak.
+## (scripts/godot/extract_bath_lines.js). Sitting (tub rim, poufs by the settee) and arm reaches come from scripts/bath_pose.gd; the attendants walk to their spots, sit or stand, reach, face you, and speak.
 ## Hooks for the water piece: bath.pour(on), bath.steam(amount), bath.splash(x, z). Missing methods are skipped.
 
 const PRESSES := [
@@ -17,6 +17,17 @@ const SPOTS := {
 }
 const PLAYER_IN := [Vector2(1.60, 3.30), Vector2(2.15, 3.25), Vector2(2.45, 3.20), Vector2(2.75, 3.10), Vector2(3.10, 2.85), Vector2(3.20, 2.10)]
 const PLAYER_OUT := [Vector2(3.20, 2.05), Vector2(3.10, 2.85), Vector2(2.75, 3.10), Vector2(2.45, 3.20), Vector2(2.15, 3.25), Vector2(1.55, 3.30)]
+# where the attendants' hands go (bath coordinates): your crown, shoulders and back as you sit in the tub, the towel's hand-over, the cup
+const HEAD := Vector3(3.20, 0.47, 1.56)
+const SHOULDER_E := Vector3(3.40, 0.16, 1.54)
+const SHOULDER_W := Vector3(3.00, 0.16, 1.54)
+const BACK_E := Vector3(3.36, 0.14, 1.42)
+const BACK_W := Vector3(3.04, 0.14, 1.42)
+const FRONT := Vector3(3.20, 0.30, 1.70)
+const JUG := Vector3(3.10, 0.62, 1.72)
+const TOWEL_HAND := Vector3(1.30, 1.10, 3.40)
+const CUP := Vector3(4.15, 0.78, 6.20)
+const CUP_TO_YOU := Vector3(3.55, 0.85, 6.15)
 const TUB := {"x": 3.20, "z": 1.54, "y": -0.46, "yaw": PI, "eye": 0.84}
 const SETTEE := {"x": 3.20, "z": 5.95, "y": 0.0, "yaw": PI, "eye": 1.24}
 
@@ -97,6 +108,13 @@ func place(who: String, spot: String, secs := 1.6) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(f, "position", Vector3(s[0], s[1], s[2]), secs)
 	tw.tween_property(f, "rotation:y", float(s[3]) + b.FACE_FLIP, secs)
+	if b.pose != null:
+		b.pose.for_spot(who, spot, secs)   # sit on the rim or a pouf once she is there, stand and drop her hands otherwise
+
+# a hand to a point (null lets go); the nearer hand takes it
+func _reach(who: String, to, hand := "near", secs := 0.7, wob := 0.0) -> void:
+	if b.pose != null:
+		b.pose.reach(who, to, hand, secs, wob)
 
 func _move_player(path: Array, secs: float, to: Dictionary) -> void:
 	var tw := create_tween()
@@ -154,32 +172,46 @@ func press() -> void:
 			say("second", "warm")
 			if not await _wait(3.5): return
 			_fx("foam", [0.7])
+			_reach("elenwe", HEAD)
 			say("elenwe", "hair")
 			if not await _wait(5.5): return
+			_reach("elenwe", null)
+			_reach("second", SHOULDER_W, "near", 0.7, 0.03)
 			say("second", "hair")
 			if not await _wait(2.2): return
+			_reach("second", null)
 		1:
 			place("elenwe", "rimBack", 0.8)
 			place("second", "rimBack", 0.8)
+			_reach("elenwe", BACK_E, "near", 0.8, 0.05)
 			say("elenwe", "back")
 			if not await _wait(4.0): return
+			_reach("second", BACK_W, "near", 0.8, 0.05)
 			say("second", "back")
 			if not await _wait(3.5): return
+			_reach("elenwe", null)
+			_reach("second", null)
 			place("elenwe", "rim", 0.8)
 			place("second", "feet", 0.8)
 			say("elenwe", "rinse")
+			_reach("elenwe", FRONT, "near", 0.7, 0.04)
 			if not await _wait(3.0): return
+			_reach("elenwe", null)
+			_reach("second", JUG, "near", 0.8)
 			say("second", "rinse")
 			if not await _wait(1.5): return
+			_reach("second", null)
 			_fx("foam", [0.0])
 		2:
 			say("elenwe", "towel")
 			_carry_towel(TOWEL_HELD, 2.5)
 			place("elenwe", "towel", 2.5)
 			place("second", "towel", 2.5)
+			_reach("elenwe", TOWEL_HAND, "both", 2.4)      # after place(): standing drops her hands
 			if not await _wait(2.0): return
 			_move_player(PLAYER_OUT, 3.4, {"x": 1.55, "z": 3.30, "y": 0.0, "eye": 1.62, "yaw": PI / 2})
 			if not await _wait(3.5): return
+			_reach("elenwe", null)
 			say("second", "towel")
 			if not await _wait(2.5): return
 		3:
@@ -190,8 +222,12 @@ func press() -> void:
 			place("second", "pouf", 4.0)
 			if not await _wait(5.0): return
 			_fx("tea_pour")
+			_reach("elenwe", CUP, "near", 0.8)
 			say("elenwe", "tea")
-			if not await _wait(3.5): return
+			if not await _wait(2.0): return
+			_reach("elenwe", CUP_TO_YOU, "near", 0.8)
+			if not await _wait(1.5): return
+			_reach("elenwe", null, "near", 0.8)
 			say("second", "tea")
 			if not await _wait(1.0): return
 			b.use.locked = false
