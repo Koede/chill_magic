@@ -7,6 +7,11 @@ extends Node3D
 ## web/assets. bubble_walker.gd and bubble_folk.gd are the walking; bubble_check.gd (--bubbletest) the pictures and walks.
 ## Bearings are the web plan's: 0 the desk, 90 the closet, 180 the old stove, 270 the bed.
 
+## The kitchen is part of the room (the creator locked it in, 2026-11-30); -- --nobubble gives the old room, for a
+## before picture.
+static func on(n: Node) -> bool:
+	return not Slot.has(n, "--nobubble")
+
 const C := Vector3(1.36, 0, 1.2)          # the middle of the tower
 const RAD := 2.25
 const TH := 200.0                         # the bubble's bearing from the tower: the middle of the wide arch
