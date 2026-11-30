@@ -27,36 +27,38 @@
   var dataBase = base.replace(/web\/$/, 'data/');
 
   /* ---------------- which rooms are which ---------------- */
-  // keys: words that find this room in the sign and graffiti packs. npc: residents who might be heard.
+  // signs: the places in the sign pack that are in this room, named in full (a shared word is not enough: "Glass Tower"
+  // and "Classroom doorway" each belong to more than one room). keys: words that find this room in the graffiti pack.
+  // npc: residents who might be heard.
   // grade: draw the vignette (rooms the render kit already grades skip it). voice: false keeps the captions quiet.
   var ROOMS = {
-    'entrance-hall':   { name: 'The Entrance Hall',    hub: 'hall',   keys: ['entrance hall', 'coat rack', 'clock above the stair'], npc: ['tolliver', 'holm', 'halloway', 'abernathy'] },
-    'dining-hall':     { name: 'The Grand Dining Hall', hub: 'din',   keys: ['dining hall'], npc: ['tolliver', 'hesketh', 'lindqvist'] },
-    'kitchen':         { name: 'The Kitchen',          hub: 'kit',    keys: ['kitchen', 'pantry', 'stove'], npc: ['hesketh', 'penhallow'], grade: 1 },
-    'study':           { name: 'The Study',            hub: 'study',  keys: ['study', 'fireplace', 'window seat'], npc: ['fenwright'], grade: 1 },
-    'elenwes-room':    { name: 'Elenwë’s Room',       hub: 'elen',   keys: ['elenwë', 'wardrobe door'], npc: [], grade: 1 },
-    'herbology':       { name: 'Herbology and Alchemy', hub: 'herb',  keys: ['herb', 'classroom doorway'], npc: ['ashworth', 'vale', 'reed'], grade: 1 },
-    'charms':          { name: 'Charms and Divination', hub: 'charm', keys: ['classroom doorway', 'blackboard'], npc: ['sandoval'], grade: 1 },
-    'baths':           { name: 'The Baths',            hub: 'bath',   keys: ['bath'], npc: ['crane'], grade: 1 },
-    'bathhouse':       { name: 'The Lantern Bath',     hub: 'bath',   keys: ['bath'], npc: [], grade: 1 },
-    'headmaster':      { name: 'The Headmaster’s Office', hub: 'head', keys: ['headmaster'], npc: ['fenwright'], grade: 1 },
-    'potion-lab':      { name: 'The Potion Lab',       hub: 'potion', keys: ['potion lab', 'glass tower'], npc: ['brandt'], grade: 1 },
-    'greenhouse':      { name: 'The Greenhouse',       hub: 'green',  keys: ['greenhouse'], npc: ['reed', 'osei'], grade: 1 },
-    'observatory':     { name: 'The Observatory',      hub: 'obs',    keys: ['observatory', 'star chart', 'telescope'], npc: ['moreau', 'thorne'], grade: 1 },
-    'fountain-court':  { name: 'The Fountain Court',   hub: 'fount',  keys: ['fountain'], npc: ['wynn', 'fenwright'] },
-    'tree-court':      { name: 'The Tree Court',       hub: 'tree',   keys: ['tree court', 'garden'], npc: ['vale', 'ashworth'] },
-    'garden':          { name: 'The Overgrown Garden', hub: 'tree',   keys: ['garden'], npc: ['reed', 'osei'] },
-    'wine-cellar':     { name: 'The Wine Cellar',      hub: 'cellar', keys: ['cellar'], npc: ['hesketh'], grade: 1 },
-    'dungeon-archive': { name: 'The Dungeon Archive',  hub: 'arch',   keys: ['archive'], npc: ['wynn'], grade: 1 },
+    'entrance-hall':   { name: 'The Entrance Hall',    hub: 'hall',   signs: ['Entrance Hall, above the great doors', 'Coat rack, entrance', 'Clock above the stair'], keys: ['entrance hall', 'coat rack', 'clock above the stair'], npc: ['tolliver', 'holm', 'halloway', 'abernathy'] },
+    'dining-hall':     { name: 'The Grand Dining Hall', hub: 'din',   signs: ['Dining Hall doorway'], keys: ['dining hall'], npc: ['tolliver', 'hesketh', 'lindqvist'] },
+    'kitchen':         { name: 'The Kitchen',          hub: 'kit',    signs: ['Kitchen door', 'Pantry shelf', 'Stove, kitchen'], keys: ['kitchen', 'pantry', 'stove'], npc: ['hesketh', 'penhallow'], grade: 1 },
+    'study':           { name: 'The Study',            hub: 'study',  signs: ['Study door', 'Chaise lounge, study'], keys: ['study', 'fireplace', 'window seat'], npc: ['fenwright'], grade: 1 },
+    'elenwes-room':    { name: 'Elenwë’s Room',       hub: 'elen',   signs: ["Elenwë's Room door"], keys: ['elenwë', 'wardrobe door'], npc: [], grade: 1 },
+    'herbology':       { name: 'Herbology and Alchemy', hub: 'herb',  signs: ['Herb Beds gate', 'Classroom doorway, herbology'], keys: ['herb', 'classroom doorway'], npc: ['ashworth', 'vale', 'reed'], grade: 1 },
+    'charms':          { name: 'Charms and Divination', hub: 'charm', signs: ['Classroom doorway, charms'], keys: ['classroom doorway', 'blackboard'], npc: ['sandoval'], grade: 1 },
+    'baths':           { name: 'The Baths',            hub: 'bath',   signs: ['Bath house door'], keys: ['bath'], npc: ['crane'], grade: 1 },
+    'bathhouse':       { name: 'The Lantern Bath',     hub: 'bath',   signs: ['Bath house door'], keys: ['bath'], npc: [], grade: 1 },
+    'headmaster':      { name: 'The Headmaster’s Office', hub: 'head', signs: ["Headmaster's Office door"], keys: ['headmaster'], npc: ['fenwright'], grade: 1 },
+    'potion-lab':      { name: 'The Potion Lab',       hub: 'potion', signs: ['Potion Lab door'], keys: ['potion lab', 'glass tower'], npc: ['brandt'], grade: 1 },
+    'greenhouse':      { name: 'The Greenhouse',       hub: 'green',  signs: ['Glass Tower base', 'Greenhouse fern shelf'], keys: ['greenhouse'], npc: ['reed', 'osei'], grade: 1 },
+    'observatory':     { name: 'The Observatory',      hub: 'obs',    signs: ['Observatory dome door', 'Telescope stand'], keys: ['observatory', 'star chart', 'telescope'], npc: ['moreau', 'thorne'], grade: 1 },
+    'fountain-court':  { name: 'The Fountain Court',   hub: 'fount',  signs: ['Fountain courtyard, plinth'], keys: ['fountain'], npc: ['wynn', 'fenwright'] },
+    'tree-court':      { name: 'The Tree Court',       hub: 'tree',   signs: ['Tree courtyard, bench'], keys: ['tree court', 'garden'], npc: ['vale', 'ashworth'] },
+    'garden':          { name: 'The Overgrown Garden', hub: 'tree',   signs: ['Garden wall, north gate', 'Garden tool shed', 'Rain barrel, garden'], keys: ['garden'], npc: ['reed', 'osei'] },
+    'wine-cellar':     { name: 'The Wine Cellar',      hub: 'cellar', signs: ['Wine Cellar door'], keys: ['cellar'], npc: ['hesketh'], grade: 1 },
+    'dungeon-archive': { name: 'The Dungeon Archive',  hub: 'arch',   signs: ['Archive door, below stairs'], keys: ['archive'], npc: ['wynn'], grade: 1 },
     'catacomb':        { name: 'The Catacomb',         hub: 'cata',   keys: ['catacomb', 'archive'], npc: ['wynn'], grade: 1 },
-    'lantern-nook':    { name: 'The Lantern Nook',     hub: 'nook',   keys: ['lantern nook'], npc: ['park'], grade: 1 },
-    'rain-room':       { name: 'The Rain Room',        hub: 'rain',   keys: ['rain room'], npc: [], grade: 1 },
-    'library':         { name: 'The Library',          hub: 'lib',    keys: ['library'], npc: ['park', 'quist', 'ross', 'thorne'] },
-    'library-balcony': { name: 'The Top Balcony',      hub: 'lib',    keys: ['balcony', 'library'], npc: ['ross'] },
+    'lantern-nook':    { name: 'The Lantern Nook',     hub: 'nook',   signs: ['Lantern Nook entrance'], keys: ['lantern nook'], npc: ['park'], grade: 1 },
+    'rain-room':       { name: 'The Rain Room',        hub: 'rain',   signs: ['Rain Room door'], keys: ['rain room'], npc: [], grade: 1 },
+    'library':         { name: 'The Library',          hub: 'lib',    signs: ['Library door'], keys: ['library'], npc: ['park', 'quist', 'ross', 'thorne'] },
+    'library-balcony': { name: 'The Top Balcony',      hub: 'lib',    signs: ['Gallery corridor, second floor'], keys: ['balcony', 'library'], npc: ['ross'] },
     'attic':           { name: 'The Attic Loft',       hub: 'wren',   keys: ['attic'], npc: [], voice: false },
     'bedroom':         { name: 'Your Bedroom',         hub: 'wren',   keys: [], npc: [], voice: false },
     'library-restricted': { name: 'The Restricted Section', hub: 'lib', keys: ['library', 'archive'], npc: ['quist'] },
-    'tower': { name: 'The Wren Tower',       hub: 'wren',   keys: ['stairway', 'glass tower'], npc: ['ambrose'] }
+    'tower': { name: 'The Wren Tower',       hub: 'wren',   pageSigns: { 'coats.html': ['Stairway, third landing'], 'door.html': ['Front door, from the inside'] }, keys: ['stairway', 'glass tower'], npc: ['ambrose'] }
   };
   var R = ROOMS[id];
   if (!R || id === 'hub' || id === '') return;
@@ -163,7 +165,7 @@
   var ARRIVE = {
     'entrance-hall': { library: [5, 1.7, Math.PI], dining: [1.7, 3.9, -Math.PI / 2], hall: [1.7, 3.9, -Math.PI / 2], fountain: [8.3, 5.5, Math.PI / 2] },
     'dining-hall': { kitchen: [1.6, 3.0, -Math.PI / 2], hall: [14.4, 4.0, Math.PI / 2] },
-    'kitchen': { dining: [7.6, 3.0, Math.PI / 2], cellar: [1.75, 4.4, 0] }
+    'kitchen': { dining: [7.6, 3.0, Math.PI / 2], cellar: [1.75, 3.7, 0] }
   };
   function applyArrival() {
     var f = Q.get('from'), t = ARRIVE[id] && ARRIVE[id][f]; if (!t || Q.has('at')) return;
@@ -226,7 +228,8 @@
     var t = pick(list); if (!t) return null; mark(t.id); return { text: t.text };
   }
   function signLine() {
-    var s = pick((DATA.signs || []).filter(function (x) { return hasKey(x.location); })); if (!s) return null; mark(s.id);
+    var here = R.signs || (R.pageSigns && R.pageSigns[location.pathname.split('/').pop()]) || [];
+    var s = pick((DATA.signs || []).filter(function (x) { return here.indexOf(x.location) >= 0; })); if (!s) return null; mark(s.id);
     return { text: s.text, who: s.location };
   }
   function graffitiLine() {
