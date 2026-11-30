@@ -700,6 +700,62 @@ func bake(shut: Array) -> void:
 				if s.has("view") and s.mode == "sit" and lv == int(s.get("level", 0)):
 					pass
 		var still := flood_cells(lv, from)
+		# A larger piece the blocked cells have cut off (a gazebo, a stair top) is a real place: open the fewest blocked
+		# cells that join it back on. Small pockets are only gaps behind furniture, and go.
+		var cut := {}
+		for c in seen[lv]:
+			if not shut[lv].has(c) and not still.has(c):
+				cut[c] = true
+		var pockets := []
+		var done := {}
+		for c in cut:
+			if done.has(c):
+				continue
+			var piece := {c: true}
+			var todo := [c]
+			done[c] = true
+			while not todo.is_empty():
+				var q: Vector2i = todo.pop_back()
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var n: Vector2i = q + d
+					if cut.has(n) and not done.has(n):
+						done[n] = true
+						piece[n] = true
+						todo.append(n)
+			pockets.append(piece)
+		var reopened := 0
+		for piece in pockets:
+			if piece.size() < 40:
+				continue
+			# breadth-first through blocked cells, from the piece to anywhere already reachable
+			var prev := {}
+			var todo := piece.keys()
+			for c in todo:
+				prev[c] = c
+			var hit := Vector2i(-1, -1)
+			var i := 0
+			while i < todo.size() and hit.x < 0:
+				var q: Vector2i = todo[i]
+				i += 1
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var n: Vector2i = q + d
+					if prev.has(n) or not seen[lv].has(n):
+						continue
+					prev[n] = q
+					if still.has(n):
+						hit = n
+						break
+					if shut[lv].has(n):
+						todo.append(n)
+			while hit.x >= 0 and prev[hit] != hit:
+				if shut[lv].has(hit):
+					shut[lv].erase(hit)
+					reopened += 1
+				hit = prev[hit]
+			for c in piece:
+				still[c] = true
+		if reopened > 0:
+			print("BAKE level %d: %d blocked cells opened again to keep places joined" % [lv, reopened])
 		var cells := []
 		for c in seen[lv]:
 			if shut[lv].has(c) or not still.has(c):
@@ -709,7 +765,7 @@ func bake(shut: Array) -> void:
 		g.levels[lv].cells = raw[lv]
 		print("BAKE level %d: %d of %d cells off (%d in something, %d cut off)" % [lv, cells.size(), seen[lv].size(), shut[lv].size(), cells.size() - shut[lv].size()])
 	var f := FileAccess.open("res://model/wings/%s_keep.json" % room.id, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"room": room.id, "nx": int(g.nx), "made_by": "wing_clip_check.gd --bake", "levels": levels}))
+	f.store_string(JSON.stringify({"room": room.id, "nx": int(g.nx), "made_by": "wing_check.gd --wingcliptest --bake", "levels": levels}))
 	f.close()
 
 # --- things that move: sweep some of each one's corners along its way and see what they cross
