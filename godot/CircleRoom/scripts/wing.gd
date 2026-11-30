@@ -12,11 +12,17 @@ const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "tow
 const AMBIENT := {
 	"observatory": {"": [["fire/fire_small", -18.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -8.0]]},
 	"potion-lab": {"": [["fire/fire_small", -12.0], ["rain/rain_window_steady", -10.0]]},
-	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "storm": [["rain/rain_greenhouse_glass", -6.0], ["rain/rain_ambient_storm", -12.0]]},
-	"garden": {"rain_drizzle": [["rain/rain_ambient_drizzle", -8.0]], "rain_steady": [["rain/rain_ambient_steady", -8.0]], "rain_storm": [["rain/rain_ambient_storm", -6.0]]},
+	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "rain": [["rain/rain_greenhouse_glass", -9.0], ["rain/rain_ambient_steady", -18.0]],
+		"storm": [["rain/rain_greenhouse_glass", -6.0], ["rain/rain_ambient_storm", -12.0]]},
+	# the garden is never silent: the sea below the cliff (garden.js: sound sea .35) under every hour and weather
+	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -8.0]],
+		"rain_steady": [["rain/rain_ambient_steady", -8.0]], "rain_storm": [["rain/rain_ambient_storm", -6.0]]},
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
+## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
+const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
@@ -727,10 +733,14 @@ func leave() -> void:
 
 # --- sound
 
+## "../name" is one of the circle room's own recordings in audio/, shared rather than copied
+static func wing_sound(file: String) -> String:
+	return "res://audio/%s.ogg" % file.trim_prefix("../") if file.begins_with("../") else "res://audio/wings/%s.ogg" % file
+
 func sfx(file: String, variants: int, db: float, rate: float) -> void:
 	if variants > 0:
 		file = file.left(-1) + str(randi() % variants + 1)
-	var path := "res://audio/wings/%s.ogg" % file
+	var path := wing_sound(file)
 	if not ResourceLoader.exists(path):
 		return
 	var s := AudioStreamPlayer.new()
@@ -747,7 +757,7 @@ func _ambient_sound(mood_id: String) -> void:
 	loops = []
 	var table: Dictionary = AMBIENT.get(id, {})
 	for entry in table.get("", []) + table.get(mood_id, []):
-		var path := "res://audio/wings/%s.ogg" % entry[0]
+		var path := wing_sound(entry[0])
 		if not ResourceLoader.exists(path):
 			continue
 		var stream: AudioStreamOggVorbis = load(path)
