@@ -744,6 +744,22 @@ class Clip:
 			await wait(4.0)
 		await look_all("idle")
 
+	# each of them in every pose she has, by turns, for close-ups: standing, on the rim with her legs in the water, on a
+	# pouf, kneeling, and the recorded wash's tall kneel
+	func _do_poses() -> void:
+		face(Vector2(5.8, 6.6), Vector2(3.2, 3.0))
+		var spots := {"stand": [Vector3(4.9, 0.0, 1.4), 1.42], "rimsit": [Vector3(3.92, 0.04, 1.62), PI - 0.25], "sitpouf": [Vector3(3.95, 0.42, 6.5), 1.92],
+			"kneel": [Vector3(5.2, 0.0, 4.2), 1.57], "tallkneel": [Vector3(5.2, 0.0, 3.2), 1.57]}
+		for pose in spots:
+			for who in b.folk:
+				var at: Vector3 = spots[pose][0] + (Vector3(-1.44, 0, 0) if who == "second" and pose in ["rimsit", "sitpouf"] else (Vector3(0, 0, 0.9) if who == "second" else Vector3.ZERO))
+				var role := "elenwe" if who == "elenwe" else "second"
+				b.actors.anim.spots[role]["check"] = {"x": at.x, "y": at.y, "z": at.z, "yaw": spots[pose][1] * (-1.0 if who == "second" and pose in ["rimsit", "sitpouf"] else 1.0), "pose": pose}
+				b.actors.go(who, "check", true)
+			stage = pose
+			await wait(3.0)
+			await look_all(pose)
+
 	func _do_walk() -> void:
 		face(Vector2(5.8, 5.2), Vector2(2.5, 2.5))
 		for leg in [["rim", "rim"], ["rimBack", "feet"], ["rim", "rim"], ["towel", "towel"], ["mirror", "mirror"], ["pouf", "pouf"], ["idle", "idle"]]:
