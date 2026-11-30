@@ -85,6 +85,64 @@ func keep(dir: String) -> void:
 	var each := maxf(interval, 0.001)
 	_keeps.append({"dir": dir, "from": maxi(0, frame - int(BEFORE / each)), "to": frame + int(AFTER / each)})
 
+# ---------------------------------------------------------------- key moments, so a run need not be repeated to study it
+## Each checking process keeps pictures of its own key moments (a new line or prompt, a camera cut, something noticed, a
+## failed test, and otherwise every 4 game-seconds) in shots/moments/<check>_<process>/, with index.tsv saying when, why,
+## and what was going on. -- --moments=0 turns it off.
+const MOMENTS_MAX := 400
+var _m_dir := ""
+var _m_n := 0
+var _m_last := -99.0
+var _m_words := ""
+var _m_cam := Transform3D()
+var _m_why := ""
+
+func moment(why: String) -> void:
+	_m_why = why if _m_why == "" else _m_why + "; " + why
+
+func _moments() -> void:
+	if not _filming or DisplayServer.get_name() == "headless" or _m_n >= MOMENTS_MAX:
+		return
+	var scene := get_tree().current_scene
+	if scene == null or scene.name == "Grid" or "--moments=0" in OS.get_cmdline_user_args():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var words := PackedStringArray()
+	if Engine.get_process_frames() % 4 == 0:
+		for l in scene.find_children("*", "Label", true, false):
+			if l.is_visible_in_tree() and l.text.strip_edges().length() > 2 and l.modulate.a > 0.2:
+				words.append(l.text.strip_edges().replace("\n", " ").left(120))
+		var now := " / ".join(words)
+		if now != _m_words:
+			_m_words = now
+			moment("words changed")
+	if cam.global_position.distance_to(_m_cam.origin) > 0.8 or (-cam.global_basis.z).dot(-_m_cam.basis.z) < 0.7:
+		moment("camera cut")
+	_m_cam = cam.global_transform
+	if game_time - _m_last > 4.0:
+		moment("a while later")
+	if _m_why == "" or (game_time - _m_last < 0.5 and not "FAIL" in _m_why):
+		return
+	if _m_dir == "":
+		var check := "run"
+		for a in OS.get_cmdline_user_args():
+			if a.ends_with("test"):
+				check = a.trim_prefix("--")
+			elif a.begins_with("--feature=") or a.begins_with("--room="):
+				check += "-" + a.get_slice("=", 1)
+		_m_dir = "res://shots/moments/%s_%d" % [check.validate_filename(), OS.get_process_id()]
+		DirAccess.make_dir_recursive_absolute(_m_dir)
+		FileAccess.open(_m_dir + "/index.tsv", FileAccess.WRITE).store_string("picture\tgame time\twhy\tscene\tcamera\tfps\twords on screen\n")
+	_m_last = game_time
+	var f := FileAccess.open(_m_dir + "/index.tsv", FileAccess.READ_WRITE)
+	f.seek_end()
+	f.store_string("%04d.jpg\t%.1f\t%s\t%s\t%s\t%d\t%s\n" % [_m_n, game_time, _m_why.left(200), scene.scene_file_path.get_file(), cam.global_position.snapped(Vector3.ONE * 0.01), Engine.get_frames_per_second(), _m_words.left(300)])
+	_m_why = ""
+	_save(get_viewport().get_texture().get_image(), "%s/%04d.jpg" % [_m_dir, _m_n], true)
+	_m_n += 1
+
 # ---------------------------------------------------------------- noticing small things while a check plays
 var _looked := 0.0
 var _noted := {}
@@ -94,6 +152,7 @@ func note(what: String, key := "") -> void:
 	if not _noted.has(key):
 		_noted[key] = true
 		print("NOTE: " + what)
+		moment("noticed: " + what)
 
 # where a label's letters are, which is much smaller than its box
 func _letters(l: Label) -> Rect2:
@@ -104,7 +163,7 @@ func _letters(l: Label) -> Rect2:
 func _look_around(dt: float) -> void:
 	_looked += dt
 	var scene := get_tree().current_scene
-	if _looked < 0.5 or scene == null or scene.name == "Grid" or DisplayServer.get_name() == "headless":
+	if _looked < 0.5 or scene == null or scene.name == "Grid" or DisplayServer.get_name() == "headless" or get_viewport().has_meta("menu"):
 		return
 	_looked = 0.0
 	var where := scene.scene_file_path.get_file().get_basename()
@@ -112,7 +171,7 @@ func _look_around(dt: float) -> void:
 	var heads := []
 	for sk in scene.find_children("*", "Skeleton3D", true, false):
 		var h: int = sk.find_bone("J_Bip_C_Head")
-		if h >= 0 and sk.is_visible_in_tree():
+		if h >= 0 and sk.is_visible_in_tree() and not str(sk.get_parent().name).begins_with("player"):
 			heads.append([str(sk.get_parent().name), sk.global_transform * sk.get_bone_global_pose(h).origin])
 	for i in heads.size():
 		if cam != null and heads[i][1].distance_to(cam.global_position) < 0.25:
@@ -121,7 +180,7 @@ func _look_around(dt: float) -> void:
 			if heads[i][1].distance_to(heads[j][1]) < 0.18:
 				note("%s: %s and %s pass through each other (heads together)" % [where, heads[i][0], heads[j][0]])
 	var screen := get_viewport().get_visible_rect()
-	var words: Array = scene.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.strip_edges() != "" and l.modulate.a > 0.2)
+	var words: Array = scene.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.strip_edges().length() > 2 and l.modulate.a > 0.2)
 	for l in words:
 		if l.text.length() > 200:
 			note("%s: a line on screen is very long (%d letters): %s..." % [where, l.text.length(), l.text.left(60)], "long " + l.text.left(40))
@@ -146,6 +205,7 @@ func _process(dt: float) -> void:
 			_keeps.erase(k)
 
 func _drawn() -> void:
+	_moments()
 	if interval <= 0.0 or _since < interval * 0.999:
 		return
 	_since = fmod(_since, interval) if _since < interval * 2.0 else 0.0
