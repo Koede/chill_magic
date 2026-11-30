@@ -81,6 +81,7 @@ func _body() -> void:
 		return
 	you = load(path).instantiate()
 	b.add_child(you)
+	Folk.wear_swimsuit(you, false, Folk.YOUR_LINEN, true)
 	you_skel = Folk._find_skel(you)
 	for n in data.youBones:
 		you_bones.append(you_skel.find_bone(n))
@@ -88,6 +89,15 @@ func _body() -> void:
 		var mi: MeshInstance3D = c
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0
+	# the linen tied round you in the web bath (waist, lap, skirt) is dyed to match the wrap, so they read as one
+	var linen := StandardMaterial3D.new()
+	linen.albedo_color = Folk.YOUR_LINEN
+	linen.roughness = 1.0
+	linen.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for k in mini(3, cloth.size()):
+		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
+			if c is MeshInstance3D:
+				c.material_override = linen
 
 func _show_you(on: bool) -> void:
 	if you != null:
