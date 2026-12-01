@@ -320,6 +320,8 @@ func _ready() -> void:
 	# a door out of the room (or Backspace) takes you where it says
 	var tree := get_tree()
 	var id_: String = room.id
+	var scene: String = room.scene_file_path
+	var left: Dictionary = room.extra.left() if room.extra != null and room.extra.has_method("left") else {}
 	var door: int = -1
 	var want := "res://main.tscn"
 	for i in doors:
@@ -347,6 +349,14 @@ func _ready() -> void:
 			await Loading.wait_for(there.bind("res://main.tscn"))
 			await wait(4.0)
 			ok("Backspace returns to the circle room", there.call("res://main.tscn"))
+		# what a room remembers: go back in and look
+		if not left.is_empty():
+			Slot.change_scene(self, scene)
+			await Loading.wait_for(there.bind(scene))
+			await wait(1.0)
+			room = tree.current_scene
+			me = room.player
+			room.extra.remembered(self, left)
 	print("CHECK DONE %s: %d passed, %d failed" % [id_, good_count, bad])
 	Slot.finish(self, bad)
 

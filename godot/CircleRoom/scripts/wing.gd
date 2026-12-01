@@ -10,13 +10,13 @@ const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "tow
 	"garden": ["tree-court"], "library": ["entrance-hall"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
-	"observatory": {"": [["fire/fire_small", -18.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -8.0]]},
-	"potion-lab": {"": [["fire/fire_small", -12.0], ["rain/rain_window_steady", -10.0]]},
-	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "rain": [["rain/rain_greenhouse_glass", -9.0], ["rain/rain_ambient_steady", -18.0]],
-		"storm": [["rain/rain_greenhouse_glass", -6.0], ["rain/rain_ambient_storm", -12.0]]},
+	"observatory": {"": [["fire/fire_small", -14.0], ["../sea_surf_distant", -22.0], ["../wind_storm", -30.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -14.0]]},
+	"potion-lab": {"": [["rain/rain_window_steady", -9.0]], "brewing": [["fire/fire_small", -11.0]], "cooling": [["fire/fire_small", -18.0]]},
+	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "rain": [["rain/rain_greenhouse_glass", -7.0], ["rain/rain_ambient_steady", -18.0]],
+		"storm": [["rain/rain_greenhouse_glass", -4.0], ["rain/rain_ambient_storm", -14.0], ["../wind_storm", -20.0]]},
 	# the garden is never silent: the sea below the cliff (garden.js: sound sea .35) under every hour and weather
-	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -8.0]],
-		"rain_steady": [["rain/rain_ambient_steady", -8.0]], "rain_storm": [["rain/rain_ambient_storm", -6.0]]},
+	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]],
+		"rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
@@ -68,7 +68,7 @@ var page := RichTextLabel.new()
 var page_foot := Label.new()
 var pages := []
 var page_i := 0
-var loops := []
+var air: Node
 
 func v3(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -714,6 +714,8 @@ func _event(e: Dictionary) -> void:
 func keep(line: String) -> void:
 	if not line in journal:
 		journal.append(line)
+		if extra != null and extra.has_method("kept"):
+			extra.kept(line)
 
 ## J: what you have found here
 func open_journal() -> void:
@@ -722,6 +724,8 @@ func open_journal() -> void:
 		text += "Nothing written down yet. The place is quiet and has plenty to say if you wait."
 	for line in journal:
 		text += "• %s\n\n" % line
+	if extra != null and extra.has_method("journal_foot"):
+		text += extra.journal_foot()
 	read([text])
 
 func go(to: String) -> void:
@@ -755,23 +759,17 @@ func sfx(file: String, variants: int, db: float, rate: float) -> void:
 	s.finished.connect(s.queue_free)
 	s.play()
 
+# the beds, what is heard now and then, and the music (room_air.gd, music.gd)
 func _ambient_sound(mood_id: String) -> void:
-	for s in loops:
-		s.queue_free()
-	loops = []
+	if air == null:
+		air = load("res://scripts/room_air.gd").new()
+		air.room = self
+		add_child(air)
+		var music: Node = load("res://scripts/music.gd").new()
+		music.room = self
+		add_child(music)
 	var table: Dictionary = AMBIENT.get(id, {})
-	for entry in table.get("", []) + table.get(mood_id, []):
-		var path := wing_sound(entry[0])
-		if not ResourceLoader.exists(path):
-			continue
-		var stream: AudioStreamOggVorbis = load(path)
-		stream.loop = true
-		var s := AudioStreamPlayer.new()
-		s.stream = stream
-		s.volume_db = entry[1]
-		add_child(s)
-		s.play()
-		loops.append(s)
+	air.bed((table.get("", []) + table.get(mood_id, [])).map(func(e): return [wing_sound(e[0]), e[1]]))
 
 # --- words on screen
 
