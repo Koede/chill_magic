@@ -1,0 +1,334 @@
+extends RefCounted
+## The castle's one layout (data/castle.json) and everything that follows from it: which door leads where, where you
+## stand when you come through, and the doors, signs and stonework built where a web room had only a dark recess.
+## Used by wing.gd (the exported rooms), castle_hall.gd (corridors) and castle_run.gd (the library's top-floor
+## hallway in Wren Tower). preload it; no class name, so a fresh checkout needs no re-import to know it.
+
+const FILE := "res://data/castle.json"
+const SEG := 24          # sides to an arch: the art identity's rounded things
+const FONT := "res://art/fonts/IMFellEnglish-Regular.ttf"
+
+static var _data := {}
+static var _mats := {}
+
+static func layout() -> Dictionary:
+	if _data.is_empty():
+		_data = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+	return _data
+
+static func room(id: String) -> Dictionary:
+	return layout().rooms.get(id, {})
+
+## "room/door" -> that door
+static func door(ref: String) -> Dictionary:
+	return room(ref.get_slice("/", 0)).get("doors", {}).get(ref.get_slice("/", 1), {})
+
+## through a door, behind the loading screen
+static func travel(n: Node, ref: String) -> void:
+	var r := room(ref.get_slice("/", 0))
+	if r.is_empty():
+		push_error("castle: no room for " + ref)
+		return
+	n.get_viewport().set_meta("castle_arrive", ref)
+	Slot.change_scene(n, r.scene)
+
+## the name of the door you have just come in by ("" if you did not come by one), told once
+static func arrival(n: Node, id: String) -> String:
+	var vp := n.get_viewport()
+	var ref: String = vp.get_meta("castle_arrive", "")
+	if ref.get_slice("/", 0) != id:
+		return ""
+	vp.remove_meta("castle_arrive")
+	return ref.get_slice("/", 1)
+
+## the castle door a web room's own thing stands for ({} if it is only a thing)
+static func match_thing(id: String, label: String) -> Dictionary:
+	for d in room(id).get("doors", {}).values():
+		if d.has("thing") and label.containsn(d.thing):
+			return d
+	return {}
+
+## the doors and signs the layout says a room still needs
+static func dress(parent: Node3D, id: String) -> void:
+	for d in room(id).get("doors", {}).values():
+		if d.has("build"):
+			var b: Array = d.build
+			door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), d.get("sign", ""))
+		elif d.has("sign_at"):
+			var s: Array = d.sign_at
+			plaque(parent, d.sign, Vector3(s[0], s[1], s[2]), s[3])
+
+# ---------------------------------------------------------------- materials: the Entrance Hall's own, laid by the metre
+
+## "plaster", "panel", "oak" (mid), "dark", "stone", "slate", "iron", "brass", "door"
+static func mat(key: String) -> StandardMaterial3D:
+	if _mats.is_empty():
+		var found := {}
+		var hall: Node = load("res://model/wings/entrance-hall.glb").instantiate()
+		for n in hall.find_children("*", "MeshInstance3D", true, false):
+			for i in n.mesh.get_surface_count():
+				var m: Material = n.mesh.surface_get_material(i)
+				if m is StandardMaterial3D and m.resource_name.begins_with("hall_"):
+					found[m.resource_name] = m
+		hall.free()
+		var wanted := {"plaster": "hall_plaster_c4bcae", "panel": "hall_panel_b49b84", "oak": "hall_oak_806042", "dark": "hall_oak_59412f",
+			"stone": "hall_stone_b7b0a6", "slate": "hall_slate_ffffff", "iron": "hall_iron_6f6a66", "brass": "hall_brass_e2c58a", "door": "hall_door_9a8670"}
+		for k in wanted:
+			var m: StandardMaterial3D = found[wanted[k]].duplicate() if found.has(wanted[k]) else StandardMaterial3D.new()
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = false
+			m.uv1_scale = Vector3.ONE * (absf(m.uv1_scale.x) if found.has(wanted[k]) else 1.0)
+			m.uv1_offset = Vector3.ZERO
+			m.cull_mode = BaseMaterial3D.CULL_BACK
+			_mats[k] = m
+	return _mats[key]
+
+static func plain(c: Color, rough := 0.6, glow := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = glow
+	return m
+
+# ---------------------------------------------------------------- stonework and joinery
+
+static func part(parent: Node3D, mesh: Mesh, m: Material, at := Vector3.ZERO) -> MeshInstance3D:
+	var i := MeshInstance3D.new()
+	i.mesh = mesh
+	i.material_override = m
+	i.position = at
+	parent.add_child(i)
+	return i
+
+static func box(parent: Node3D, from: Vector3, to: Vector3, m: Material) -> MeshInstance3D:
+	var b := BoxMesh.new()
+	b.size = (to - from).abs()
+	return part(parent, b, m, (from + to) * 0.5)
+
+static func rod(parent: Node3D, from: Vector3, to: Vector3, r: float, m: Material, sides := 12) -> MeshInstance3D:
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = from.distance_to(to)
+	c.radial_segments = sides
+	c.rings = 1
+	var i := part(parent, c, m, (from + to) * 0.5)
+	var d := (to - from).normalized()
+	if absf(d.y) < 0.999:
+		i.quaternion = Quaternion(Vector3.UP, d)
+	return i
+
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3) -> void:
+	if (b - a).cross(c - a).dot(n) > 0.0:      # Godot's front faces run clockwise
+		var t := b
+		b = c
+		c = t
+	for v in [a, b, c]:
+		st.set_normal(n)
+		st.add_vertex(v)
+
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+	_tri(st, a, b, c, n)
+	_tri(st, a, c, d, n)
+
+# the outline of an arched opening w wide and h high, from the left foot over the top to the right foot
+static func _outline(w: float, h: float, arch: bool) -> PackedVector2Array:
+	var p := PackedVector2Array([Vector2(-w / 2.0, 0)])
+	if arch:
+		var r := minf(w / 2.0, h)
+		for k in SEG + 1:
+			var a := PI - PI * k / SEG
+			p.append(Vector2(cos(a) * w / 2.0, h - r + sin(a) * r))
+	else:
+		p.append(Vector2(-w / 2.0, h))
+		p.append(Vector2(w / 2.0, h))
+	p.append(Vector2(w / 2.0, 0))
+	return p
+
+## a door leaf or panel: the arched shape, d thick, standing on y 0 and centred on x and z
+static func slab(w: float, h: float, d: float, arch := true) -> ArrayMesh:
+	var o := _outline(w, h, arch)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mid := Vector2(0, h * 0.45)
+	for i in o.size():
+		var a := o[i]
+		var b := o[(i + 1) % o.size()]
+		for z in [d / 2.0, -d / 2.0]:
+			_tri(st, Vector3(mid.x, mid.y, z), Vector3(a.x, a.y, z), Vector3(b.x, b.y, z), Vector3(0, 0, signf(z)))
+		var out := Vector2(b.y - a.y, a.x - b.x).normalized()
+		if out.dot((a + b) * 0.5 - mid) < 0.0:
+			out = -out
+		_quad(st, Vector3(a.x, a.y, d / 2.0), Vector3(b.x, b.y, d / 2.0), Vector3(b.x, b.y, -d / 2.0), Vector3(a.x, a.y, -d / 2.0), Vector3(out.x, out.y, 0))
+	return st.commit()
+
+## the stone surround of an opening: a band t wide standing d proud of z 0
+static func surround(w: float, h: float, t: float, d: float, arch := true) -> ArrayMesh:
+	var a := _outline(w, h, arch)
+	var b := _outline(w + t * 2.0, h + t, arch)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in a.size() - 1:
+		var i0 := Vector3(a[i].x, a[i].y, d)
+		var i1 := Vector3(a[i + 1].x, a[i + 1].y, d)
+		var o0 := Vector3(b[i].x, b[i].y, d)
+		var o1 := Vector3(b[i + 1].x, b[i + 1].y, d)
+		var back := Vector3(0, 0, -d)
+		_quad(st, i0, i1, o1, o0, Vector3.BACK)
+		var n := Vector3(a[i + 1].y - a[i].y, a[i].x - a[i + 1].x, 0).normalized()
+		if n.dot(((o0 + o1) - (i0 + i1)) * 0.5) < 0.0:
+			n = -n
+		_quad(st, o0, o1, o1 + back, o0 + back, n)
+		_quad(st, i0, i1, i1 + back, i0 + back, -n)
+	return st.commit()
+
+## a wall from x 0 to `length`, `high`, its face at z 0 looking to +z and `thick` behind, with openings
+## [{x (middle), w, sill, top, arch}]
+static func wall(length: float, high: float, openings: Array, thick := 0.3) -> ArrayMesh:
+	var cuts := [0.0, length]
+	for o in openings:
+		for k in SEG + 1:
+			cuts.append(clampf(o.x - o.w / 2.0 + o.w * (0.5 - 0.5 * cos(PI * k / SEG)), 0.0, length))
+	cuts.sort()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var curve := func(o: Dictionary, x: float) -> float:
+		if not o.get("arch", true):
+			return o.top
+		var r: float = minf(o.w / 2.0, o.top - o.sill)
+		var u := clampf((x - o.x) / (o.w / 2.0), -1.0, 1.0)
+		return o.top - r + sqrt(maxf(0.0, 1.0 - u * u)) * r
+	for i in cuts.size() - 1:
+		var a: float = cuts[i]
+		var b: float = cuts[i + 1]
+		if b - a < 0.0001:
+			continue
+		var hole = null
+		for o in openings:
+			if (a + b) / 2.0 > o.x - o.w / 2.0 and (a + b) / 2.0 < o.x + o.w / 2.0:
+				hole = o
+		for z in [0.0, -thick]:
+			var n := Vector3.BACK if z == 0.0 else Vector3.FORWARD
+			if hole == null:
+				_quad(st, Vector3(a, 0, z), Vector3(b, 0, z), Vector3(b, high, z), Vector3(a, high, z), n)
+				continue
+			if hole.sill > 0.001:
+				_quad(st, Vector3(a, 0, z), Vector3(b, 0, z), Vector3(b, hole.sill, z), Vector3(a, hole.sill, z), n)
+			_quad(st, Vector3(a, curve.call(hole, a), z), Vector3(b, curve.call(hole, b), z), Vector3(b, high, z), Vector3(a, high, z), n)
+		if hole != null:
+			var ya: float = curve.call(hole, a)
+			var yb: float = curve.call(hole, b)
+			_quad(st, Vector3(a, ya, 0), Vector3(b, yb, 0), Vector3(b, yb, -thick), Vector3(a, ya, -thick), Vector3(yb - ya, a - b, 0).normalized())
+			if hole.sill > 0.001:
+				_quad(st, Vector3(a, hole.sill, 0), Vector3(b, hole.sill, 0), Vector3(b, hole.sill, -thick), Vector3(a, hole.sill, -thick), Vector3.UP)
+	for o in openings:
+		for s in [-1.0, 1.0]:
+			var x: float = o.x + s * o.w / 2.0
+			var y: float = curve.call(o, x)
+			_quad(st, Vector3(x, o.sill, 0), Vector3(x, y, 0), Vector3(x, y, -thick), Vector3(x, o.sill, -thick), Vector3(-s, 0, 0))
+	# the ends and the top
+	for x in [0.0, length]:
+		_quad(st, Vector3(x, 0, 0), Vector3(x, high, 0), Vector3(x, high, -thick), Vector3(x, 0, -thick), Vector3(-1.0 if x == 0.0 else 1.0, 0, 0))
+	_quad(st, Vector3(0, high, 0), Vector3(length, high, 0), Vector3(length, high, -thick), Vector3(0, high, -thick), Vector3.UP)
+	return st.commit()
+
+## a small brass-edged board with a room's name, facing `facing` degrees (0 looks to +z)
+static func plaque(parent: Node3D, text: String, at: Vector3, facing: float) -> Node3D:
+	var g := Node3D.new()
+	g.position = at
+	g.rotation.y = deg_to_rad(facing)
+	parent.add_child(g)
+	var w := clampf(0.2 + text.length() * 0.047, 0.5, 1.5)
+	box(g, Vector3(-w / 2.0 - 0.015, -0.115, 0.0), Vector3(w / 2.0 + 0.015, 0.115, 0.022), mat("brass"))
+	box(g, Vector3(-w / 2.0, -0.1, 0.0), Vector3(w / 2.0, 0.1, 0.032), mat("dark"))
+	var l := Label3D.new()
+	l.text = text
+	l.font = load(FONT)
+	l.font_size = 64
+	l.pixel_size = minf(0.0015, (w - 0.08) / maxf(1.0, text.length() * 27.0))
+	l.modulate = Color(0.96, 0.86, 0.62)
+	l.outline_size = 0
+	l.position = Vector3(0, 0, 0.035)
+	g.add_child(l)
+	return g
+
+## a closed oak door in its stone surround, with iron straps, a brass ring and its sign
+static func door_at(parent: Node3D, at: Vector3, facing: float, w: float, h: float, sign_ := "", moon := false) -> Node3D:
+	var g := Node3D.new()
+	g.name = "door " + sign_
+	g.position = at
+	g.rotation.y = deg_to_rad(facing)
+	parent.add_child(g)
+	part(g, slab(w, h, 0.07), mat("door"))
+	part(g, surround(w, h, 0.16, 0.1), mat("stone"))
+	box(g, Vector3(-0.006, 0, 0.03), Vector3(0.006, h - 0.02, 0.042), mat("dark"))      # the two leaves meet
+	for y in [0.32, h * 0.42, h - w / 2.0 - 0.08]:
+		for s in [-1.0, 1.0]:
+			box(g, Vector3(s * (w / 2.0 - 0.01), y - 0.035, 0.035), Vector3(s * 0.12, y + 0.035, 0.048), mat("iron"))
+			for k in 3:
+				var stud := SphereMesh.new()
+				stud.radius = 0.018
+				stud.height = 0.026
+				stud.radial_segments = 10
+				stud.rings = 5
+				part(g, stud, mat("iron"), Vector3(s * lerpf(0.17, w / 2.0 - 0.07, k / 2.0), y, 0.05))
+	for s in [-1.0, 1.0]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.058
+		ring.outer_radius = 0.08
+		ring.rings = 24
+		ring.ring_segments = 8
+		var r := part(g, ring, mat("brass"), Vector3(s * 0.13, 1.08, 0.055))
+		r.rotation.x = PI / 2.0
+		rod(g, Vector3(s * 0.13, 1.155, 0.03), Vector3(s * 0.13, 1.155, 0.065), 0.022, mat("brass"))
+	if moon:
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.15
+		disc.bottom_radius = 0.15
+		disc.height = 0.012
+		disc.radial_segments = 32
+		var m := part(g, disc, plain(Color(0.72, 0.82, 1.0), 0.4, 1.1), Vector3(0, h - 0.5, 0.045))
+		m.rotation.x = PI / 2.0
+		var cool := OmniLight3D.new()
+		cool.light_color = Color(0.62, 0.74, 1.0)
+		cool.light_energy = 0.7
+		cool.omni_range = 2.6
+		cool.position = Vector3(0, h - 0.5, 0.35)
+		g.add_child(cool)
+	if sign_ != "":
+		plaque(g, sign_, Vector3(0, h + 0.32, 0.1), 0.0)
+	return g
+
+## a wall lantern: bracket, glass, flame and its light. Returns the light, so the way can light itself as you walk
+static func lantern(parent: Node3D, at: Vector3, facing: float) -> OmniLight3D:
+	var g := Node3D.new()
+	g.position = at
+	g.rotation.y = deg_to_rad(facing)
+	parent.add_child(g)
+	box(g, Vector3(-0.05, -0.09, 0.0), Vector3(0.05, 0.09, 0.015), mat("iron"))
+	rod(g, Vector3(0, 0.0, 0.0), Vector3(0, 0.0, 0.17), 0.011, mat("iron"), 8)
+	for y in [-0.12, 0.1]:
+		var cap := CylinderMesh.new()
+		cap.top_radius = 0.02 if y > 0 else 0.07
+		cap.bottom_radius = 0.085 if y > 0 else 0.05
+		cap.height = 0.05
+		cap.radial_segments = 12
+		part(g, cap, mat("iron"), Vector3(0, y, 0.19))
+	var glass := CylinderMesh.new()
+	glass.top_radius = 0.062
+	glass.bottom_radius = 0.05
+	glass.height = 0.17
+	glass.radial_segments = 12
+	var pane := plain(Color(1.0, 0.72, 0.38, 0.55), 0.2, 1.6)
+	pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	part(g, glass, pane, Vector3(0, -0.01, 0.19)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.7, 0.4)
+	l.omni_range = 4.2
+	l.light_energy = 0.6
+	l.position = Vector3(0, 0.0, 0.34)
+	g.add_child(l)
+	return l
