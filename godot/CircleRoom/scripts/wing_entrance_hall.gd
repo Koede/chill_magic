@@ -95,7 +95,7 @@ func _stair() -> void:
 			var z: float = j * g.cell * 2.0
 			var on: bool = x > 7.9 and x < 9.8 and z > 1.5 and z < 5.2
 			# 18 steps, walked as a slope through the middle of their treads
-			heights.append(GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.3) / 18.0, 0.0, 1.0) if on and z < 5.05 else 0.0)
+			heights.append(GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.35) / 18.0, 0.0, 1.0) if on and z < 5.05 else 0.0)
 	g.heights = heights
 	for i in RIDES:
 		room.enabled[i] = false
