@@ -228,6 +228,7 @@ func _process(dt: float) -> void:
 			pitch = held_at.y
 		target = -1
 		room.hint.text = ""
+		room.hint.visible = false
 		room.dot.visible = false
 		return
 	var f := _axis(KEY_W, KEY_UP) - _axis(KEY_S, KEY_DOWN)
@@ -277,6 +278,7 @@ func _process(dt: float) -> void:
 		room.hint.text = "E   get up"
 	else:
 		room.hint.text = ""
+	room.hint.visible = room.hint.text != "" and not room.panel.visible
 	room.dot.visible = not room.panel.visible
 	room.dot.color = Color(1.0, 0.82, 0.48) if target >= 0 else Color(1.0, 0.94, 0.82, 0.55)
 

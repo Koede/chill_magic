@@ -82,6 +82,7 @@ void fragment() { float r = distance(UV * size, size * 0.5) / min(size.x, size.y
 func mood(id: String) -> void:
 	night = id != "day"
 	drizzle = id == "drizzle"
+	room.Mend.outside(room, id)
 
 func used(i: int, step: Dictionary) -> void:
 	if i == lever:

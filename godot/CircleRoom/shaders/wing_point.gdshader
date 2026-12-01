@@ -6,9 +6,12 @@ uniform bool attenuate = false;
 uniform vec3 tint = vec3(1.0);
 uniform float opacity = 1.0;
 uniform float glow = 1.0;
+uniform float horizon = -1000.0;      // stars lower than this (height over distance) have set
 varying vec4 own;
 void vertex() {
 	own = COLOR;
+	vec3 at = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	if (at.y < horizon * length(at.xz)) own.a = 0.0;
 	vec4 centre = MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0);
 	if (attenuate) {
 		POSITION = PROJECTION_MATRIX * (centre + vec4(VERTEX.xy * size, 0.0, 0.0));
