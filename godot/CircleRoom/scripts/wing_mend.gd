@@ -581,8 +581,7 @@ static func _library(room: Node3D) -> void:
 ## half as strong, and the room's own fill is raised: still deep night, with the chairs and lower shelves in it.
 const LAMP := 5.0
 static func _lamps(room: Node3D) -> void:
-	room.tune = room.tune.duplicate()
-	room.tune.ambient *= 2.8
+	room.tune = room.tune.duplicate()      # the fill is raised by night only (wing_library.gd mood()); golden hour was right
 	var all: Array = room.data.lights.duplicate()
 	for m in room.data.moods:
 		all.append_array(m.lights.values())

@@ -428,6 +428,8 @@ func _drop_hall() -> void:
 
 func mood(id: String) -> void:
 	weather = id
+	room.tune.ambient = room.TUNE.library.ambient * (1.0 if id == "gold" else 7.5)
+	room._ambient()
 	if id == "storm":
 		next_flash = minf(next_flash, 4.0)
 
