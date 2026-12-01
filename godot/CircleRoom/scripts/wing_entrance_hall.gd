@@ -640,8 +640,8 @@ func check(c: Node) -> void:
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
-	for p in [["the cloister door past the newel", 6, Vector2(7.2, 5.6), Vector3(9.9, 1.5, 5.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(7.2, 5.6), Vector3(7.87, 1.42, 5.06), "wren"],
-			["the wren, seen with the door behind it", 10, Vector2(7.2, 4.75), Vector3(7.87, 1.42, 5.06), "wren"], ["the hidden stair past the open portrait", PASSAGE, Vector2(2.3, 1.3), Vector3(1.9, 1.0, 0.0), "Fountain Court"],
+	for p in [["the cloister door past the newel", 6, Vector2(7.2, 5.6), Vector3(9.9, 1.5, 5.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(7.2, 5.6), Vector3(7.87, 1.42, 5.06), "foley/cloth_blanket_1"],
+			["the wren, seen with the door behind it", 10, Vector2(7.2, 4.75), Vector3(7.87, 1.42, 5.06), "foley/cloth_blanket_1"], ["the hidden stair past the open portrait", PASSAGE, Vector2(2.3, 1.3), Vector3(1.9, 1.0, 0.0), "Fountain Court"],
 			["the founders, swung open", FOUNDERS, Vector2(2.3, 1.3), Vector3(1.05, 1.6, 1.2), "Ingrid"]]:
 		room.toast.text = ""
 		me.level = 0
@@ -655,7 +655,10 @@ func _prompts(c: Node) -> void:
 		me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
 		await c.frames(4)
 		c.ok("E is offered for " + p[0], me.target == p[1], room.labels[me.target] if me.target >= 0 else "nothing")
+		var before: int = room.log_events.size()
 		await c.tap(KEY_E)
 		await c.wait(1.0)
-		c.ok("E does " + p[0], p[4] in room.toast.text, room.toast.text)
+		# its words, or (the wren, once rubbed, only has its sound) its own sound played
+		var did: Array = room.log_events.slice(before).map(func(e): return str(e.get("name", "")))
+		c.ok("E does " + p[0], p[4] in room.toast.text or p[4] in did, room.toast.text if room.toast.text != "" else did)
 		await c.settle()
