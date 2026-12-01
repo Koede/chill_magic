@@ -15,20 +15,22 @@ var room_id := "circle"                 # which room this is: circle, or a wing'
 var people := {}                        # id -> Node3D (figure in this room)
 var records := []                       # the residents this room places, for the residents check
 var talk_wired := false                 # true once E-to-talk reaches a figure here; the check fails a model that cannot be spoken to
+var own_key := false                    # no walker things here (the wings): this script takes E itself
 const REACH := 2.4                      # metres; you can talk to someone this close and in front of you
-var prompt: Label
-var near := ""                          # the resident in reach and in view right now
 var said := {}                          # id -> lines already said, so they do not repeat until all are used
+
+# Place names a line can use. A line that names a place other than this room's is never said here
+# (Pip's "kitchen range" line must not play by the bed). Room keys are the wing ids; the circle room is "circle".
+const PLACES := {
+	"kitchen": ["kitchen", "range"], "library": ["library", "bookcase", "shelves of books"], "observatory": ["observatory", "telescope", "dome"],
+	"garden": ["garden"], "greenhouse": ["greenhouse"], "potion-lab": ["potion lab", "potion-lab", "cauldron"],
+	"bath": ["bath"], "stair": ["stair"], "tower": ["tower"], "laundry": ["laundry"], "bell-tower": ["bell tower", "bells"],
+	"study": ["study"], "office": ["office"], "dormitory": ["dormitor", "dorm"], "cellar": ["cellar"],
+}
 
 func setup(r, id := "circle") -> void:
 	room = r
 	room_id = id
-	prompt = Label.new()
-	prompt.add_theme_font_size_override("font_size", 18)
-	prompt.visible = false
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	layer.add_child(prompt)
 	talk_wired = room.has_method("speak_line")
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	if data == null:
@@ -56,6 +58,7 @@ func setup(r, id := "circle") -> void:
 		inst.rotation.y = deg_to_rad(float(rec.yaw))
 		inst.set_meta("resident", rec)
 		people[rec.id] = inst
+	_register_talk()
 
 ## The VRoid figures are made in a T pose (arms out along the shoulders). Lower each upper arm to hang at the side:
 ## the left arm turns +74 degrees about Z, the right -74 degrees, both about the bone's own rest pose.
@@ -95,47 +98,77 @@ func lines_for(id: String, situation: String) -> Array:
 			return out
 	return []
 
-## Talk: the nearest placed resident within REACH and in front of you gets a prompt; E picks one of their lines
-## (greetings first, then any line) and shows it through the room's own subtitle (room.speak_line).
-func _process(_dt: float) -> void:
-	near = ""
-	var cam := get_viewport().get_camera_3d()
-	if cam == null or people.is_empty():
-		prompt.visible = false
-		return
-	var best := REACH
-	var fwd := -cam.global_transform.basis.z
-	for id in people:
-		var p: Node3D = people[id]
-		var to: Vector3 = p.global_position + Vector3(0, 1.0, 0) - cam.global_position
-		var d := to.length()
-		if d < best and fwd.dot(to.normalized()) > 0.6:
-			best = d
-			near = id
-	prompt.visible = near != ""
-	if near != "":
-		var rec: Dictionary = people[near].get_meta("resident")
-		prompt.text = "E  talk to %s" % rec.name
-		var head: Vector3 = people[near].global_position + Vector3(0, 1.0, 0)
-		prompt.position = get_viewport().get_visible_rect().size * 0.5 + Vector2(-80, -120)
-		prompt.position = cam.unproject_position(head) + Vector2(-60, -28)
+## Talk. Each placed resident is one of the walker's things (room_things.gd), so the nearest one you are facing
+## takes the E prompt and the E key, the same rule as the lanterns, the desk and the rest. Wings have no walker
+## things, so there this script takes E itself while a resident is in reach and in front.
+func _register_talk() -> void:
+	var walker = room.get("player")
+	var hands = walker.get("hands") if walker != null else null
+	if hands != null:
+		for id in people:
+			hands.add("talk_" + id, Callable(self, "_talk_pos").bind(id), REACH,
+				Callable(self, "_talk_label").bind(id), Callable(self, "talk").bind(id), {"pri": 0.3})
+		talk_wired = true
+	else:
+		own_key = true
 
-func _unhandled_input(ev: InputEvent) -> void:
-	if near != "" and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_E:
+func _talk_pos(id: String) -> Vector3:
+	return people[id].global_position + Vector3(0, 0.55, 0) if people.has(id) else Vector3.ZERO
+
+func _talk_label(id: String) -> String:
+	return "talk to %s" % people[id].get_meta("resident").name if people.has(id) else ""
+
+func _input(ev: InputEvent) -> void:
+	if not own_key or not (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_E):
+		return
+	var near := _near_in_front()
+	if near != "":
 		talk(near)
 		get_viewport().set_input_as_handled()
+
+func _near_in_front() -> String:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return ""
+	var best := REACH
+	var out := ""
+	var fwd := -cam.global_transform.basis.z
+	for id in people:
+		var to: Vector3 = people[id].global_position + Vector3(0, 1.0, 0) - cam.global_position
+		if to.length() < best and fwd.dot(to.normalized()) > 0.6:
+			best = to.length()
+			out = id
+	return out
+
+## True when a line names no place other than this room's.
+func _fits_here(text: String) -> bool:
+	var low := text.to_lower()
+	for key in PLACES:
+		if key == room_id:
+			continue
+		for word in PLACES[key]:
+			if low.contains(word):
+				return false
+	return true
 
 func talk(id: String) -> String:
 	var rec: Dictionary = people[id].get_meta("resident") if people.has(id) else {}
 	if rec.is_empty():
 		return ""
-	var greet := []
+	var fit := []
 	var any := []
 	for l in rec.lines:
+		if _fits_here(l.text):
+			fit.append(l)
 		any.append(l)
+	var greet := []
+	for l in fit:
 		if str(l.situation).begins_with("greeting_"):
 			greet.append(l)
-	var pool: Array = greet if not greet.is_empty() else any
+	var pool: Array = greet if not greet.is_empty() else fit
+	if pool.is_empty():
+		print("TALK %s: no line fits this room" % id)
+		return ""
 	var used: Array = said.get(id, [])
 	if used.size() >= pool.size():
 		used = []
