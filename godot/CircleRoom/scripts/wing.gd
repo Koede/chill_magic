@@ -120,6 +120,10 @@ func _ready() -> void:
 	if extra != null:
 		add_child(extra)
 		extra.setup(self)
+	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
+	residents.name = "Residents"
+	add_child(residents)
+	residents.setup(self, id)
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
@@ -840,6 +844,9 @@ func _ui() -> void:
 	page_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(page_foot)
 	ui.add_child(panel)
+
+func speak_line(who: String, text: String) -> void:   # a resident's line, in the wing's subtitle (residents.gd)
+	say("%s   %s" % [who, text], 6.0)
 
 func say(text: String, seconds: float) -> void:
 	toast.text = "[center]%s[/center]" % text
