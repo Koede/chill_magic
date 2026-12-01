@@ -356,7 +356,7 @@ static func tube(points: PackedVector3Array, r: float, sides := 8) -> ArrayMesh:
 static func merge(root: Node3D, list: Array, cell := 0.0) -> Array:
 	var groups := {}      # [material, shadow, cell] -> [[vertex, normal, uv, colour], index]
 	var back := root.global_transform.affine_inverse()
-	for m in list:
+	for m: MeshInstance3D in list:
 		var t: Transform3D = back * m.global_transform
 		var turn: Basis = t.basis.inverse().transposed()
 		var flip := t.basis.determinant() < 0.0
