@@ -137,7 +137,6 @@ func collide(p: Vector2):
 			q.y = clampf(q.y, mid - 0.15, mid + 0.17)
 	if q.x >= 0.2:
 		q.y = clampf(q.y, BODY, W - 0.12 - BODY) if q.x >= 0.38 else q.y
-	q.x = minf(q.x, L - BODY)
 	for b in blocks:
 		var edge := Vector2(clampf(q.x, b[0], b[1]), clampf(q.y, b[2], b[3]))
 		var v := q - edge
@@ -147,6 +146,7 @@ func collide(p: Vector2):
 			q = edge + v.normalized() * BODY
 		else:      # inside it: out by the walkway side
 			q.y = b[3] + BODY if b[2] < mid else b[2] - BODY
+	q.x = minf(q.x, L - BODY)
 	if open > 0.1:      # the open leaf stands into the hallway
 		var a := deg_to_rad(SWING) * smoothstep(0.0, 1.0, open)
 		var tip := HINGE + Vector2(sin(a), cos(a)) * LEAF
@@ -331,6 +331,7 @@ static func many(parent: Node3D, mesh: Mesh, mat: Material, places: Array, colou
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = mm
 	node.material_override = mat
+	node.set_meta("places", places)      # a check reads them: a window-less run keeps no copy in the renderer
 	parent.add_child(node)
 	return node
 
@@ -370,8 +371,8 @@ func _brace(from: Vector3, along: Vector3, down: float) -> void:
 
 func _frame(u: float, under: float) -> void:
 	soft(hall, Vector3(u - 0.09, under, -0.0), Vector3(u + 0.09, under + 0.24, W - 0.08), 0.025, "cedar")
-	for z in [[0.045, 1.0], [W - 0.15, -1.0]]:
-		soft(hall, Vector3(u - 0.065, 0.0, z[0] - 0.045), Vector3(u + 0.065, under + 0.02, z[0] + 0.045), 0.016, "cedar")
+	for z in [[0.035, 1.0], [W - 0.15, -1.0]]:
+		soft(hall, Vector3(u - 0.065, 0.0, z[0] - 0.04), Vector3(u + 0.065, under + 0.02, z[0] + 0.04), 0.016, "cedar")
 		_brace(Vector3(u, under, z[0] + 0.04 * z[1]), Vector3(0, 0, 0.42 * z[1]), 0.42)
 
 # your end: the wall round the blue door
@@ -431,7 +432,7 @@ func _rail_bay() -> void:
 	# a rolling ladder on its brass rail, left where somebody stopped reading
 	var brass := Castle.mat("brass")
 	Castle.rod(hall, Vector3(0.45, 2.3, 0.37), Vector3(2.0 * step, 2.3, 0.37), 0.014, brass, 12)
-	for x in [-0.2, 0.2]:
+	for x: float in [-0.2, 0.2]:
 		var u := 2.95 + x
 		Castle.rod(hall, Vector3(u, 0.05, 0.47), Vector3(u, 2.3, 0.37), 0.02, m("honey"), 16)
 		var wheel := CylinderMesh.new()
@@ -1061,9 +1062,12 @@ func _sea(sky) -> void:
 
 func _swing_door(you: Vector2, in_hall: bool, dt: float) -> void:
 	var want := false
-	var from_door := you.distance_to(Vector2(-0.1, W / 2.0))
-	if not me.up and not me.occupied() and you.x < 0.0 and you.x > -2.5:
-		want = from_door < (1.25 if opening else 1.05)
+	var to_door := Vector2(-0.1, W / 2.0) - you
+	var from_door := to_door.length()
+	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
+	var toward := Vector2(ahead.dot(f), ahead.dot(r)).dot(to_door.normalized()) > 0.45      # you are making for it
+	if not me.up and not me.occupied() and not in_hall and you.x < 0.0 and you.x > -2.5:
+		want = from_door < 0.8 or toward and from_door < (1.65 if opening else 1.5)
 	elif in_hall:
 		want = from_door < (2.3 if opening else 1.9)
 	for who in followers:
@@ -1074,7 +1078,7 @@ func _swing_door(you: Vector2, in_hall: bool, dt: float) -> void:
 	if want != opening:
 		opening = want
 		_door_sound("door_creak_open" if want else "drawer_close", -9.0 if want else -12.0)
-	open = move_toward(open, 1.0 if opening else 0.0, dt / 0.8)
+	open = move_toward(open, 1.0 if opening else 0.0, dt / 0.6)
 	pivot.rotation.y = deg_to_rad(SWING) * smoothstep(0.0, 1.0, open)
 
 func _door_sound(file: String, db: float) -> void:
