@@ -2,7 +2,8 @@ class_name BathWater
 extends Node3D
 ## Water look for the bath: the exported flat blue is replaced by a shader, the lion pours into the tub, steam hangs over it,
 ## drifting iridescent bubbles rise from the water and Wynn carries her cloud of rainbow bubbles. Geometry numbers come from
-## web/bathhouse/lb-water.js (Y, the tub opening, LMOUTH, LIMPACT). The bath calls pour(on), steam(level), foam(level), splash(x, z).
+## web/bathhouse/lb-water.js (Y, the tub opening, LMOUTH, LIMPACT). The bath calls pour(on), steam(level), foam(level), splash(x, z),
+## and hair_pour(on) while a jug is poured over your hair.
 
 const WATER_Y := -0.12
 const TUB_MIN := Vector3(2.0, WATER_Y, 1.3)
@@ -254,6 +255,176 @@ func splash(x: float, z: float) -> void:
 	await get_tree().create_timer(0.5).timeout
 	splash_p.position = LIMPACT
 	splash_p.emitting = stream_on
+
+var over: HairPour                   # the jug poured over your hair (HairPour, below)
+
+func use_hair_pour(cam: Camera3D) -> void:
+	over = HairPour.new()
+	add_child(over)
+	over.setup(cam, _burst(Vector3.ZERO, 0.2, 0.35, 36, Color(0.9, 0.97, 1.0, 0.65), 0.022))
+
+func hair_pour(on: bool) -> void:
+	over.pour(on)
+
+
+class HairPour:
+	extends Node3D
+	## The jug poured over your hair. Your view stays turned away from the one who pours (design bible rows 68 and 69), so
+	## the water itself shows it: ropes of water, drops and foam fall in front of you from just above your view down into
+	## the bath, with a splash where they land. It falls in front of whichever way you look, never turns your view, and it is
+	## water and foam only: decoration, never covering anyone (row 42).
+
+	const WATER := -0.12
+	const AHEAD := 0.46                       # how far in front of your eyes it falls
+	# the ropes: [across, nearer (+) or farther (-), thickness]; heavier to the sides, thin where you look through
+	const ROPES := [[-0.35, 0.04, 0.010], [-0.27, -0.04, 0.006], [-0.17, 0.03, 0.0035], [-0.05, -0.05, 0.0025],
+		[0.10, 0.02, 0.004], [0.22, -0.03, 0.007], [0.31, 0.05, 0.011], [0.39, -0.02, 0.005]]
+	const TAIL := 1.2                         # seconds after the jug is tipped back by which the last of it has landed
+
+	var cam: Camera3D
+	var on := false
+	var since := 0.0                          # seconds since the pour began
+	var after := 0.0                          # seconds since it stopped
+	var top := 0.8                            # the height it falls from: just above the top of your view
+	var ropes: Array[MeshInstance3D] = []
+	var drops: GPUParticles3D
+	var foam: GPUParticles3D
+	var splash: GPUParticles3D
+
+	func setup(eyes: Camera3D, splash_: GPUParticles3D) -> void:
+		cam = eyes
+		splash = splash_
+		for i in ROPES.size():
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = ROPES[i][2] * 0.6
+			cyl.bottom_radius = ROPES[i][2]
+			cyl.height = 1.0
+			cyl.radial_segments = 12
+			cyl.rings = 14
+			cyl.cap_top = false
+			cyl.cap_bottom = false
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/lion_stream.gdshader")
+			m.set_shader_parameter("flow", 1.15)
+			m.set_shader_parameter("close", 1.0)
+			m.set_shader_parameter("tint", Color(0.7, 0.89, 0.96))
+			m.set_shader_parameter("wobble", 0.006 + 0.002 * (i % 3))
+			m.set_shader_parameter("fade", 0.22)
+			m.set_shader_parameter("seed", i * 2.4)
+			cyl.material = m
+			var rope := MeshInstance3D.new()
+			rope.mesh = cyl
+			rope.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			rope.extra_cull_margin = 1.0
+			rope.visible = false
+			add_child(rope)
+			ropes.append(rope)
+		# drops: long beads that point the way they fall
+		var bead := SphereMesh.new()
+		bead.radius = 0.0035
+		bead.height = 0.028
+		bead.radial_segments = 12
+		bead.rings = 6
+		var water := StandardMaterial3D.new()
+		water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		water.albedo_color = Color(0.74, 0.91, 0.97, 0.55)
+		bead.material = water
+		drops = _falling(bead, 130, 0.42, Vector2(0.8, 1.2), -4.8, 3.0, Vector2(0.5, 1.3))
+		drops.process_material.particle_flag_align_y = true
+		# foam: little clumps of the same soap foam as the rafts on the water, falling slower
+		foam = _falling(_clump(), 30, 0.7, Vector2(0.35, 0.65), -1.5, 10.0, Vector2(0.004, 0.012))
+		set_process(false)
+
+	# a few bubbles stuck together
+	func _clump() -> Mesh:
+		var ball := SphereMesh.new()
+		ball.radius = 1.0
+		ball.height = 2.0
+		ball.radial_segments = 24
+		ball.rings = 8
+		var st := SurfaceTool.new()
+		for b in [[Vector3.ZERO, 1.0], [Vector3(1.15, 0.25, 0.2), 0.7], [Vector3(-0.9, -0.35, 0.3), 0.62], [Vector3(0.15, 0.95, -0.35), 0.5]]:
+			st.append_from(ball, 0, Transform3D(Basis.from_scale(Vector3.ONE * b[1]), b[0]))
+		var mesh := st.commit()
+		var white := ShaderMaterial.new()
+		white.shader = load("res://shaders/foam.gdshader")
+		white.set_shader_parameter("glow", 0.3)
+		mesh.surface_set_material(0, white)
+		return mesh
+
+	func _falling(mesh: Mesh, amount: int, life: float, speed: Vector2, gravity: float, spread: float, size: Vector2) -> GPUParticles3D:
+		var pm := ParticleProcessMaterial.new()
+		pm.direction = Vector3.DOWN
+		pm.spread = spread
+		pm.initial_velocity_min = speed.x
+		pm.initial_velocity_max = speed.y
+		pm.gravity = Vector3(0, gravity, 0)
+		pm.scale_min = size.x
+		pm.scale_max = size.y
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		pm.emission_box_extents = Vector3(0.4, 0.04, 0.07)
+		var p := GPUParticles3D.new()
+		p.process_material = pm
+		p.draw_pass_1 = mesh
+		p.amount = amount
+		p.lifetime = life
+		p.local_coords = false
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		p.emitting = false
+		add_child(p)
+		return p
+
+	# how far water has fallen so long after leaving the top
+	static func fall(t: float) -> float:
+		return 0.0 if t <= 0.0 else 0.8 * t + 2.4 * t * t
+
+	func pour(now: bool) -> void:
+		if now == on:
+			return
+		on = now
+		if on:
+			since = 0.0
+			_place()
+			set_process(true)
+		else:
+			after = 0.0
+		drops.emitting = on
+		foam.emitting = on
+		_move(0.0)
+
+	# in front of your eyes, whichever way you are looking; its top just over the upper edge of your view
+	func _place() -> void:
+		var eye := cam.global_position
+		global_transform = Transform3D(Basis(Vector3.UP, cam.global_rotation.y), Vector3(eye.x, 0.0, eye.z))
+		var edge := clampf(cam.global_rotation.x + deg_to_rad(cam.fov / 2.0), -0.3, 1.1)
+		top = eye.y + clampf(AHEAD * tan(edge) + 0.07, 0.2, 1.0)
+		drops.position = Vector3(0, top - 0.04, -AHEAD)
+		foam.position = Vector3(0, top - 0.04, -AHEAD)
+
+	func _process(dt: float) -> void:
+		_place()
+		_move(dt)
+
+	func _move(dt: float) -> void:
+		since += dt
+		after += dt
+		var landing := false
+		for i in ropes.size():
+			var late := 0.035 * ((i * 3) % ropes.size())      # they do not all start, or stop, at once
+			var head := maxf(top - fall(since - late), WATER)
+			var tail := top if on else top - fall(after - late)
+			var rope := ropes[i]
+			rope.visible = tail - head > 0.02
+			if rope.visible:
+				rope.position = Vector3(ROPES[i][0], (head + tail) / 2.0, -AHEAD + ROPES[i][1])
+				rope.scale = Vector3(1.0, tail - head, 1.0)
+				landing = landing or head <= WATER
+		splash.global_position = global_transform * Vector3(0, WATER, -AHEAD)
+		splash.emitting = landing
+		if not on and after > TAIL:
+			splash.emitting = false
+			set_process(false)
 
 
 class Rafts:

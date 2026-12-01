@@ -3,6 +3,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 // Bath foam: a raft of many tiny bubbles. Soft white and slightly milky, a faint soap-film colour where the dome turns
 // away from you, a thin bright rim, and a little darker where it sinks into the water. Never see-through enough to
 // matter, never used as clothing (bubbles are decoration only, design bible section 20, row 42).
+uniform float glow = 0.06;      // its own light: more for foam seen falling against a dim room
 varying float seed;
 varying float height;
 void vertex() {
@@ -17,5 +18,5 @@ void fragment() {
 	ROUGHNESS = 0.35;
 	SPECULAR = 0.6;
 	ALPHA = mix(0.9, 0.55, f);
-	EMISSION = white * 0.06;
+	EMISSION = white * glow;
 }

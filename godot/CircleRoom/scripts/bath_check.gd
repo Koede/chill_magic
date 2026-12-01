@@ -21,6 +21,7 @@ func _process(_dt: float) -> void:
 	if b.use.note.text.contains("[") and not b.use.note.text in cued:
 		cued.append(b.use.note.text)
 	_your_view()
+	_hair_watch(_dt)
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
@@ -149,6 +150,115 @@ func _her_body() -> void:
 		if p.z < 0.0 and absf(p.x / p.z) < tall * 16.0 / 9.0 and absf(p.y / p.z) < tall:
 			her_seen += get_process_delta_time()
 			return
+
+# The jug over your hair (design bible row 69): when its water shows, whether it sounds, and whether it is in your picture.
+var hair := {"runs": [], "falling": 0, "heard": 0, "seen": 0, "left": 0}
+var _hair_part := ""
+var _hair_clock := 0.0
+var _hair_was := false
+func _hair_watch(dt: float) -> void:
+	if b.water == null or b.water.over == null or b.wash == null:
+		return
+	var w = b.wash
+	var part: String = w.take_name if w is BathTake else ("step%d" % w.step if w.on and w.step >= 0 else "")
+	if part != _hair_part:
+		_hair_part = part
+		_hair_clock = 0.0
+	_hair_clock = w.t if w is BathTake else _hair_clock + dt
+	var o = b.water.over
+	if o.on:
+		if not _hair_was:
+			hair.runs.append([part, snappedf(_hair_clock, 0.01), 0.0])
+		hair.runs[-1][2] += dt
+		if o.since > 0.7:      # the first of it has had time to reach the water
+			hair.falling += 1
+			hair.heard += int(b.sound.pouring if w is BathTake else b.sound.over_player.playing)
+			hair.seen += int(_ropes_in_picture() >= o.ropes.size() / 2 and o.drops.emitting and o.foam.emitting)
+	elif o.after > o.TAIL + 0.3 and _water_left():
+		hair.left += 1
+	_hair_was = o.on
+
+# how many of the falling ropes cross your picture on a 16:9 screen
+func _ropes_in_picture() -> int:
+	var tall := tan(deg_to_rad(b.cam.fov / 2.0))
+	var n := 0
+	for rope: MeshInstance3D in b.water.over.ropes:
+		for k in 9:
+			var p: Vector3 = b.cam.global_transform.affine_inverse() * (rope.global_transform * Vector3(0, k / 8.0 - 0.5, 0))
+			if rope.visible and p.z < 0.0 and absf(p.x / p.z) < tall * 16.0 / 9.0 and absf(p.y / p.z) < tall:
+				n += 1
+				break
+	return n
+
+func _water_left() -> bool:
+	var o = b.water.over
+	return o.drops.emitting or o.foam.emitting or o.splash.emitting or o.ropes.any(func(r): return r.visible)
+
+func hair_checks() -> void:
+	var runs: Array = hair.runs
+	ok("the jug over your hair shows once, in the hair wash, about 3.4 s in, for about 2 s (row 69)", runs.size() == 1 and runs[0][0] == "step0" and absf(runs[0][1] - 3.43) < 0.35 and absf(runs[0][2] - 2.0) < 0.4, runs)
+	ok("its water and foam fall inside your picture", hair.falling > 10 and hair.seen >= hair.falling * 0.95, "%d of %d frames" % [hair.seen, hair.falling])
+	ok("and are heard as they fall", hair.falling > 10 and hair.heard >= hair.falling - 1, "%d of %d frames" % [hair.heard, hair.falling])
+	ok("and are gone once the jug is tipped back", hair.left == 0 and not b.water.over.on and not _water_left(), hair.left)
+
+# The hair pour on its own, from your own eyes, with its checks; with a window, pictures through it go to --out=<folder>
+# (default shots/hair/):  grid_run.py --path <here> --scene res://scenes/bath.tscn -- --bathtest --hair [--second=maren]
+func hair_alone() -> void:
+	var out := "res://shots/hair"
+	for a in Slot.args(self):
+		if a.begins_with("--out="):
+			out = a.substr(6)
+	var drawn := DisplayServer.get_name() != "headless"
+	var vp: SubViewport
+	var eyes: Camera3D
+	if drawn:
+		DirAccess.make_dir_recursive_absolute(out)
+		vp = SubViewport.new()
+		eyes = Camera3D.new()
+		vp.size = SEEN
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		vp.add_child(eyes)
+		add_child(vp)
+		eyes.current = true
+	view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+	b.wash.enter()
+	while b.wash.busy:
+		await wait(0.1)
+	b.wash.press()
+	var times := [2.8, 3.6, 3.9, 4.3, 4.8, 5.3, 5.65, 6.4]
+	var clock := 0.0
+	while b.wash.busy:
+		await get_tree().process_frame
+		clock = b.wash.t if b.wash is BathTake else clock + get_process_delta_time()
+		if drawn:
+			eyes.global_transform = b.cam.global_transform
+			eyes.fov = b.cam.fov
+			eyes.near = b.cam.near
+			if not times.is_empty() and clock >= times[0]:
+				var at: float = times.pop_front()
+				await RenderingServer.frame_post_draw
+				vp.get_texture().get_image().save_png("%s/%s_%04.1f.png" % [out, b.second_name, at])
+				print("HAIR picture at %.2f s, yaw %.3f pitch %.3f, ropes in view %d" % [clock, b.yaw, b.pitch, _ropes_in_picture()])
+	await wait(2.0)
+	hair_checks()
+
+# standing up while the jug pours takes its water away with you
+func hair_left_early() -> void:
+	await wait(7.0)
+	b.wash.enter()
+	while b.wash.busy:
+		await wait(0.1)
+	b.wash.press()
+	while not b.water.over.on and b.wash.busy:
+		await wait(0.1)
+	await wait(0.5)
+	var was: bool = b.water.over.on
+	b.wash.busy = false
+	b.wash.leave()
+	await wait(b.water.over.TAIL + 0.3)
+	ok("standing up during the pour takes its water with it", was and not b.water.over.on and not _water_left(), was)
+	while b.wash.leaving:
+		await wait(0.1)
 
 func play(name_: String) -> void:
 	peak = -200.0
@@ -528,6 +638,7 @@ func plain_wash() -> void:
 	ok("a finished wash is a finished wash", b.wash.washed)
 	ok("you can walk again", not b.use.locked and not b.wash.on)
 	ok("no stage cue was printed", cued.is_empty(), cued)
+	hair_checks()
 
 # FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
 # grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
@@ -693,6 +804,11 @@ func _ready() -> void:
 	if Slot.has(self, "--bathspeed"):
 		await speed()
 		return
+	if Slot.has(self, "--hair"):
+		await hair_alone()
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
+		return
 	if Slot.has(self, "--myview"):
 		await my_view()
 		print("BATH CHECK DONE, failures: ", bad)
@@ -752,6 +868,8 @@ func _ready() -> void:
 	ok("you can walk again", not b.use.locked and not b.wash.on)
 	ok("no stage cue was printed", cued.is_empty(), cued)
 	await shot("after")
+	hair_checks()
+	await hair_left_early()
 	print("FPS ", Engine.get_frames_per_second())
 	print("BATH CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)

@@ -9,6 +9,7 @@ const BASINS := [2.85, 4.15]
 # where the recording seats you in the tub, and how far your eyes rest away from Elenwë, who sits on your left there
 const SEAT := Vector2(3.20, 1.54)
 const AWAY := 0.14
+const HAIR_WASH := "step0"      # the part whose jug is poured over your hair
 const IDS := {"elenwe": "elenwe", "wynn": "second"}
 
 var data: Dictionary
@@ -599,6 +600,8 @@ func _cue(kind: String, a: Array) -> void:
 				_fx("pour", [a[0]])
 			else:
 				b.sound.pour(a[0])
+				if take_name == HAIR_WASH:      # your view is turned from the one pouring: the water falls in front of you (row 69)
+					_fx("hair_pour", [a[0]])
 		"steam":
 			_fx("steam", [a[0]])
 		"splash":
@@ -664,6 +667,7 @@ func _done() -> void:
 	b.eye = b.EYE
 	_fx("pour", [false])
 	b.sound.pour(false)
+	_fx("hair_pour", [false])
 	cup_steam.emitting = false
 	_show_you(false)
 	for s in streams:

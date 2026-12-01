@@ -6,6 +6,7 @@ extends Node
 
 const RATE := 22050
 var pour_player: AudioStreamPlayer3D
+var over_player: AudioStreamPlayer3D
 var lap_player: AudioStreamPlayer3D
 var splash_stream: AudioStreamWAV
 var drip_stream: AudioStreamWAV
@@ -55,6 +56,7 @@ static func _noise(secs: float, lp: float, seed_: int) -> PackedFloat32Array:
 func setup(parent: Node3D) -> void:
 	# running water from the lion's mouth (LMOUTH in lb-water.js)
 	pour_player = _player3d(parent, Vector3(3.20, 0.2, 4.30), _wav(_noise(2.0, 0.22, 7), true), -9.0, 8.0)
+	over_player = _player3d(parent, Vector3(3.20, 0.45, 1.75), pour_player.stream, -12.0, 6.0)      # a jug over your head
 	# a faint lap of tub water, always on
 	lap_player = _player3d(parent, Vector3(3.2, -0.1, 3.0), _wav(_noise(3.0, 0.04, 21), true), -26.0, 6.0)
 	lap_player.play(Settings.clock_at(lap_player.stream))
@@ -107,6 +109,13 @@ func pour(on: bool) -> void:
 		pour_player.play()
 	else:
 		pour_player.stop()
+
+# the plain wash's hair pour (the recorded wash sounds its own through pour())
+func pour_over(on: bool) -> void:
+	if on:
+		over_player.play()
+	elif over_player.playing:
+		over_player.stop()
 
 func _one(stream: AudioStream, at: Vector3, db: float) -> void:
 	var p := AudioStreamPlayer3D.new()

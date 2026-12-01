@@ -16,6 +16,8 @@ const PLAYER_IN := [Vector2(1.60, 3.30), Vector2(2.15, 3.25), Vector2(2.45, 3.20
 const PLAYER_OUT := [Vector2(3.20, 2.05), Vector2(3.10, 2.85), Vector2(2.75, 3.10), Vector2(2.45, 3.20), Vector2(2.15, 3.25), Vector2(1.55, 3.30)]
 const TUB := {"x": 3.20, "z": 1.70, "y": -0.46, "yaw": PI, "eye": 0.84}      # far enough from the wall that your back is not in it
 const SETTEE := {"x": 3.20, "z": 5.95, "y": 0.0, "yaw": PI, "eye": 1.24}
+const POUR_AT := 3.4      # seconds into the hair wash that the jug is tipped over your hair, as in the recorded wash,
+const POUR_FOR := 2.0     # and how long it pours
 
 var b: Node3D
 var lines: Dictionary
@@ -118,6 +120,11 @@ func _fx(method: String, args := []) -> void:
 	if b.has_method(method):
 		b.callv(method, args)
 
+# the jug over your hair: the water you see, and its own sound by your head, since the lion is already running
+func _hair_pour(on_: bool) -> void:
+	_fx("hair_pour", [on_])
+	b.sound.pour_over(on_)
+
 # --- sitting down in the tub (the web's sit())
 func enter() -> void:
 	if on or busy:
@@ -155,9 +162,13 @@ func press() -> void:
 	match step:
 		0:
 			say("elenwe", "warm")
-			if not await _wait(3.8): return
+			if not await _wait(POUR_AT): return
+			_hair_pour(true)
+			if not await _wait(3.8 - POUR_AT): return
 			say("second", "warm")
-			if not await _wait(3.5): return
+			if not await _wait(POUR_AT + POUR_FOR - 3.8): return
+			_hair_pour(false)
+			if not await _wait(3.8 + 3.5 - POUR_AT - POUR_FOR): return
 			_fx("foam", [0.7])
 			say("elenwe", "hair")
 			if not await _wait(5.5): return
@@ -223,6 +234,7 @@ func leave() -> void:
 		say("second", "finish")
 	else:
 		_fx("pour", [false])
+		_hair_pour(false)
 		say("elenwe", "early")
 		_move_player(PLAYER_OUT, 3.4, {"x": 1.55, "z": 3.30, "y": 0.0, "eye": 1.62, "yaw": PI / 2})
 		await get_tree().create_timer(3.8).timeout
