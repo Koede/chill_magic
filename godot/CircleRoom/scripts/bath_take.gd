@@ -453,9 +453,9 @@ func _pose(dt: float) -> void:
 		b.pitch = clampf(b.pitch + pitch_now - last_eye[4], -1.4, 1.4)
 		last_eye = [0, 0, 0, yaw_now, pitch_now]
 
-# The recording walks the second attendant straight through Elenwë on the way to the towels. She steps round her
+# The recording walks the second attendant straight through ElenwÃ« on the way to the towels. She steps round her
 # instead: whenever the two would come closer than ROUND, she is moved aside (to the side she is already on, away from
-# Elenwë's line), easing in and out so she never jumps.
+# ElenwÃ«'s line), easing in and out so she never jumps.
 const ROUND := 0.62
 var aside := Vector3.ZERO
 func _step_round(node: Node3D, dt: float) -> void:
