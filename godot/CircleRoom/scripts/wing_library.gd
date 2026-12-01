@@ -145,6 +145,7 @@ func setup(r: Node3D) -> void:
 				thing[key.get_slice(":", 0)] = i
 	thing.key = thing.flower + 1
 	_as_you_left_it()
+	_hall()
 	_labels()
 
 # --- what is remembered
@@ -223,6 +224,7 @@ func _save() -> void:
 
 func _exit_tree() -> void:
 	_save()
+	_drop_hall()
 
 ## the self-check has left the library and come back
 func remembered(t: Node, was: Dictionary) -> void:
@@ -344,8 +346,179 @@ func _globe() -> void:
 		spin = 7.0
 		room.sfx("foley/drawer_open", 0, -8.0, 0.6)
 
+# --- what you hear, and the weather and flames that never hold still
+
+## The room's own voices (web/shared/rooms.js "library" and "lanternnook"): each now and then, at a place in the room, so
+## they are nearest by the hearth and the tables and thin out up on the galleries. [files, seconds between, web level]
+const VOICES := {
+	"page turn": [["paper/page_turn_1", "paper/page_turn_2", "paper/page_turn_3"], 6.0, 18.0, 0.2],
+	"pages riffled": [["paper/page_riffle"], 50.0, 120.0, 0.12],
+	"book closed": [["paper/book_close"], 35.0, 80.0, 0.16],
+	"creak": [["castle/beam_creak_1", "../beam_creak_2"], 40.0, 90.0, 0.1],
+	"distant steps": [["foley/footstep_fir_1", "foley/footstep_fir_2", "foley/footstep_fir_3", "foley/footstep_fir_4"], 45.0, 110.0, 0.07],
+	"candle pop": [[], 10.0, 25.0, 0.08],
+	"owl": [["../owl_hoot_distant"], 60.0, 140.0, 0.12],     # over the forest, in the drizzle
+}
+const NOOK := {"candle pop": [4.0, 12.0], "page turn": [30.0, 80.0]}      # the library heard through the round window
+## where each is heard from: the tables and the hearth, the shelves, the ladders and balconies, the galleries
+const PLACE := {"page turn": [Vector3(2.5, 0.9, 3.2), Vector3(2.5, 0.9, 7.4), Vector3(-4.3, 0.9, 5.2), Vector3(-1.2, 1.0, 9.2)],
+	"pages riffled": [Vector3(2.5, 0.9, 7.4), Vector3(-2.4, 0.9, 5.2)], "book closed": [Vector3(3.6, 0.9, 3.0), Vector3(-7.8, 1.4, 2.0), Vector3(8.2, 1.4, 8.0)],
+	"creak": [Vector3(8.4, 1.6, 6.0), Vector3(-8.3, 4.8, 4.0), Vector3(5.0, 4.8, 2.4), Vector3(8.3, 9.6, 5.0)],
+	"distant steps": [Vector3(-8.3, 4.9, 2.0), Vector3(8.3, 9.7, 3.0), Vector3(-3.0, 9.7, -0.8)],
+	"candle pop": [Vector3(2.5, 1.2, 3.2), Vector3(2.5, 1.2, 7.4), Vector3(-8.0, 1.8, 5.0)], "owl": [Vector3(6.0, 6.0, 30.0)]}
+const HEARTH := Vector3(-8.7, 0.6, 5.0)
+const CLOCK := Vector3(-2.4, 1.2, -0.8)
+var due := {}
+var heard := {}        # voice -> how often it has been heard (for the check)
+var pop: AudioStreamWAV
+var nook := false
+var weather := ""
+var next_flash := 4.0
+var flash := 0.0
+var flames := []       # [light, its phase, its node's name]
+var rug := Rect2()
+
+func _hall() -> void:
+	# the four storeys' long soft echo, for this room's voices alone
+	_drop_hall()
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, "Library")
+	AudioServer.set_bus_send(bus, &"Ambience")
+	var hall := AudioEffectReverb.new()
+	hall.room_size = 0.86
+	hall.damping = 0.58
+	hall.predelay_msec = 45.0
+	hall.wet = 0.42
+	hall.dry = 0.8
+	hall.hipass = 0.1
+	AudioServer.add_bus_effect(bus, hall)
+	# a candle's pop is a few milliseconds of crackle (sfx-synth.js candlePop): there is no recording of one
+	var data := PackedByteArray()
+	var low := 0.0
+	for i in 2400:
+		low += (rng.randf_range(-1.0, 1.0) - low) * 0.45
+		var v := int(clampf(low * (exp(-i / 160.0) + 0.5 * exp(-absf(i - 1700) / 70.0)), -1.0, 1.0) * 26000.0)
+		data.append(v & 0xff)
+		data.append((v >> 8) & 0xff)
+	pop = AudioStreamWAV.new()
+	pop.format = AudioStreamWAV.FORMAT_16_BITS
+	pop.mix_rate = 44100
+	pop.data = data
+	for v in VOICES:
+		due[v] = rng.randf_range(2.0, VOICES[v][2])
+	# flames never hold still: the fire, the hanging lanterns and the far candles (web/library/index.html frame()).
+	# The reading lamps under their shades do, and the candles you light have their own.
+	var lamps := float(12.0 / PI * room.tune.light)
+	for id in room.lights:
+		var l: Light3D = room.lights[id]
+		if l is OmniLight3D and not id in named.candleLights and absf(l.get_meta("energy", 0.0) - lamps) > 0.001:
+			flames.append([l, rng.randf() * 9.0, id])
+	# the wool rug lies round the corner you can turn back
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.global_transform * n.mesh.get_aabb()
+			if b.size.x > 2.5 and b.size.z > 2.5 and b.size.x < 8.0 and b.size.y < 0.06 and b.end.y < 0.06 and b.has_point(Vector3(-7.0, b.get_center().y, 6.0)):
+				rug = Rect2(b.position.x, b.position.z, b.size.x, b.size.z)
+
+func _drop_hall() -> void:
+	var i := AudioServer.get_bus_index(&"Library")
+	if i >= 0:
+		AudioServer.remove_bus(i)
+
+func mood(id: String) -> void:
+	weather = id
+	if id == "storm":
+		next_flash = minf(next_flash, 4.0)
+
+## the rug by the hearth is wool underfoot
+func step_sound(p: Vector2, level: int) -> Array:
+	return ["../footstep_rug_%d", 4] if level == 0 and rug.has_point(p) else []
+
+func _voice(v: String) -> void:
+	heard[v] = heard.get(v, 0) + 1
+	if Slot.testing(self):
+		print("VOICE %s at %.1f s" % [v, clock])
+	var spot: Vector3 = PLACE[v][rng.randi() % PLACE[v].size()]
+	if nook and v == "candle pop":
+		spot = Vector3(10.5, 6.5, 6.8)
+	var count := rng.randi_range(4, 9) if v == "distant steps" else 1
+	for i in count:
+		var files: Array = VOICES[v][0]
+		var s := AudioStreamPlayer3D.new()
+		s.bus = &"Library"
+		s.stream = pop if files.is_empty() else load(room.wing_sound(files[rng.randi() % files.size()]))
+		s.volume_db = linear_to_db(VOICES[v][3]) + 10.0 - (6.0 if nook else 0.0)
+		s.unit_size = 7.0
+		s.max_db = -6.0
+		s.pitch_scale = rng.randf_range(0.93, 1.07) * (1.15 if v == "creak" else 1.0)
+		s.position = spot + Vector3(i * 0.7, 0, 0)
+		add_child(s)
+		s.finished.connect(s.queue_free)
+		s.play()
+		if count > 1:
+			await get_tree().create_timer(rng.randf_range(0.48, 0.6)).timeout
+
+func _air(dt: float) -> void:
+	var me: Camera3D = room.player
+	nook = me.level == 1 and me.position.x > 9.0
+	for v in due:
+		due[v] -= dt
+		if due[v] > 0.0:
+			continue
+		var gap: Array = NOOK.get(v, []) if nook else [VOICES[v][1], VOICES[v][2]]
+		if gap.is_empty():
+			due[v] = 5.0         # not in the nook: ask again later
+			continue
+		due[v] = rng.randf_range(gap[0], gap[1])
+		if v != "owl" or weather == "drizzle":
+			_voice(v)
+	# the fire, the clock and the rain by how far you are from the hearth, the clock and the windows
+	for b in room.air.beds if room.air != null else []:
+		var l = b[0]
+		if not is_instance_valid(l) or l.stream == null:
+			continue
+		if not l.has_meta("db"):
+			for e in room.AMBIENT.library.values().reduce(func(a, x): return a + x, []):
+				if room.wing_sound(e[0]) == b[1]:
+					l.set_meta("db", e[1])
+		var file: String = l.stream.resource_path.get_file()
+		var k := 1.0
+		if file.begins_with("fire"):
+			k = 2.35 / (1.0 + me.position.distance_to(HEARTH) * 0.45) * (0.3 if nook else 1.0)
+		elif file.begins_with("clock"):
+			k = 2.8 / (1.0 + me.position.distance_to(CLOCK) * 0.6) * (0.3 if nook else 1.0)
+		elif file.begins_with("rain"):
+			k = 1.6 / (1.0 + maxf(0.0, 11.3 - me.position.z) * 0.12) * (0.25 if nook else 1.0)
+		l.volume_db = lerpf(l.volume_db, l.get_meta("db", -12.0) + linear_to_db(maxf(k, 0.02)), minf(1.0, dt * 3.0))
+	# a storm's lightning through the tall windows, and its thunder after
+	if weather == "storm":
+		next_flash -= dt
+		if next_flash < 0.0:
+			next_flash = rng.randf_range(9.0, 24.0)
+			flash = 1.0
+			var far_ := rng.randf()
+			get_tree().create_timer(1.5 + far_ * 6.0).timeout.connect(_thunder.bind(far_))
+	if flash > 0.0:
+		flash = maxf(0.0, flash - dt * (7.0 if flash > 0.5 else 2.2))
+		for w in room.windows:
+			w.set_shader_parameter("uFlash", flash)
+	for f in flames:
+		var l: Light3D = f[0]
+		if not l.visible or room.plays.any(func(p): return p.lights.has(f[2])):
+			continue
+		var k := 1.0 + 0.07 * sin(clock * 6.0 + f[1]) + 0.04 * sin(clock * 13.0 + f[1])
+		if l.omni_range > 20.0:
+			k = 1.0 + 0.1 * sin(clock * 11.3) + 0.07 * sin(clock * 23.7 + 1.0)
+		l.light_energy = l.get_meta("energy", l.light_energy) * k
+
+func _thunder(far_: float) -> void:
+	heard["thunder"] = heard.get("thunder", 0) + 1
+	room.sfx("weather/thunder_far" if far_ > 0.66 else ("weather/thunder_mid" if far_ > 0.3 else "weather/thunder_near"), 0, -4.0 - far_ * 5.0, 1.0 - far_ * 0.15)
+
 func _process(dt: float) -> void:
 	clock += dt
+	_air(dt)
 	match_t = maxf(0.0, match_t - dt)
 	match_stick.visible = match_t > 0.0
 	for i in candles:
@@ -465,6 +638,26 @@ func check(t: Node) -> void:
 		t.ok("the tiny wren is in the carving", room.secrets.has("wren"), [me.target, frieze, me.pos])
 	else:
 		t.ok("the carving can be looked at", false)
+	# every voice within 130 seconds, and a storm's lightning with its thunder
+	room.set_mood(0)
+	heard = {}
+	due.owl = 1.0
+	var from := clock
+	while clock - from < 130.0 and VOICES.keys().any(func(v): return not heard.has(v)):
+		await t.wait(1.0)
+	for v in VOICES:
+		t.ok("heard within 130 s: " + v, heard.has(v), heard.get(v, 0))
+	room.set_mood(2)
+	from = clock
+	var lit_up := false
+	while clock - from < 20.0 and not (lit_up and heard.has("thunder")):
+		await t.frames(1)
+		if not lit_up and flash > 0.1:
+			lit_up = true
+			heard.erase("thunder")      # an earlier storm's may still have been on its way
+	t.ok("lightning, and thunder after it", lit_up and heard.has("thunder"), heard)
+	room.set_mood(1)
+	t.ok("the rug is soft underfoot", not step_sound(Vector2(-5.0, 5.0), 0).is_empty() and step_sound(Vector2(0, 0.8), 0).is_empty(), rug)
 	await t.tap(KEY_J)
 	await t.wait(0.3)
 	t.ok("J opens the journal", room.panel.visible and room.page.text.contains("tiny wren"))
