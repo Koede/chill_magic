@@ -110,6 +110,8 @@ func _ready() -> void:
 		await _sounds()
 	if only in ["", "seats"] and on:
 		await _seats()
+	if only in ["", "cracks"] and on:
+		await _cracks()
 	if only == "desk" and on:
 		await _desk()
 	if only in ["", "speed"]:
@@ -309,6 +311,52 @@ func _seats() -> void:
 		h.stand()
 		await get_tree().create_timer(1.0).timeout
 		ok("and stand up again up here", h.seat.is_empty() and absf(me.floor_at(me.pos) - B.FLOOR) < 0.02 and me.clear_at(me.pos), me.pos)
+
+# FWI-145, FWI-188: a marker colour behind everything must never show, from all round the kitchen and through its arch
+func _cracks() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("NOT RUN cracks: they are read from the picture, so it needs a window")
+		return
+	hour(0)
+	var sky = room.get_node("Sky")
+	var glow: bool = sky.env.glow_enabled
+	var back: Color = sky.env.background_color
+	var stops := [new2(20, 1.5), new2(80, 1.7), new2(135, 1.5), new2(200, 1.7), new2(275, 1.7), new2(330, 1.7), old2(20, 1.2), old2(110, 1.3), old2(290, 1.2), old2(200, 1.6)]
+	var found := []
+	var total := 0
+	for i in stops.size():
+		for k in 8:
+			for pitch in [-0.6, 0.05, 0.55]:
+				view(me.collide(stops[i]), old3(0, 1.0, 1.0))
+				me.yaw = k * TAU / 8.0
+				me.pitch = pitch
+				await frames(2)
+				sky.env.glow_enabled = false
+				sky.env.background_color = Color(1, 0, 1)
+				await frames(2)
+				await RenderingServer.frame_post_draw
+				var img := get_viewport().get_texture().get_image()
+				var n := 0
+				var where := Vector2.ZERO
+				for y in range(0, img.get_height(), 2):
+					for x in range(0, img.get_width(), 2):
+						var c := img.get_pixel(x, y)
+						if c.r > 0.5 and c.b > 0.5 and c.g < 0.2:
+							n += 1
+							where += Vector2(x, y)
+				total += n
+				if n > 1:
+					var eye: Vector3 = me.position
+					var ray: Vector3 = me.project_ray_normal(where / n)
+					found.append([n, eye, ray, "%d_%d_%d" % [i, k, int(pitch * 100)]])
+					if n > 6:
+						img.save_png("%s/crack_%s.png" % [out, found[-1][3]])
+	sky.env.background_color = back
+	sky.env.glow_enabled = glow
+	found.sort_custom(func(a, b): return a[0] > b[0])
+	for f in found.slice(0, 14):
+		print("crack %d pixels from %s toward %s view %s" % f)
+	ok("nothing shows through round the kitchen", total <= 4, "%d pixels in %d views" % [total, found.size()])
 
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
