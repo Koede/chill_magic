@@ -287,7 +287,8 @@ func _faces() -> void:
 		return
 	var m: BaseMaterial3D = canvas.mesh.surface_get_material(0).duplicate()
 	canvas.set_surface_override_material(0, m)
-	m.albedo_color = Color.WHITE
+	m.albedo_color = Color(1.7, 1.65, 1.6)      # old varnish, but the faces read across the hall
+	room.nodes.n484.visible = false             # the web's pane of gloss over it
 	m.roughness = 0.6
 	m.metallic = 0.0
 	for state in 3:
