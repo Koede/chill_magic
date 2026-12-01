@@ -13,7 +13,7 @@
   localStorage.clear();
 
   // the halls run on the page's own newer three.js, and use its exporter; the others on r128
-  const HALLS = ID === 'entrance-hall';
+  const HALLS = ['entrance-hall', 'dining-hall'].includes(ID);
   let Exporter = null;
   if (HALLS) Exporter = (await import('three/addons/exporters/GLTFExporter.js')).GLTFExporter;
   else await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js'; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
@@ -57,7 +57,10 @@
   // web/halls/common.js: the Entrance Hall. Its stair is walked on the web; here it is a thing you use, filmed like the library's spiral.
   async function halls() {
     await until(() => window.Halls && window.Halls.__frame && document.body.dataset.ready === '1');
-    const H = window.Halls, S = H.S, P = H.player, cam = H.camera, GY = 3.4, SX = 8.8, SZB = 5.0, SZT = 1.5;
+    const H = window.Halls, S = H.S, P = H.player, cam = H.camera, SX = 8.8, SZB = 5.0, SZT = 1.5;
+    // what differs from hall to hall: up (a place on its upper floor), mid (a place on its ground floor), the stair's film, the floor's edges
+    const HALL = { 'entrance-hall': { title: 'The Entrance Hall', intro: 'The doors are barred, the lantern is lit, and rain is on all the windows.', GY: 3.4, up: [5, .8], mid: [5, 4], stair: true, bounds: { x0: 0, z0: 0, x1: 10, z1: 10.6 }, near: p => [H.clamp(p.x, 1.4, 7.4), H.clamp(p.z, 1.0, 7.4)], nearUp: p => [H.clamp(p.x + .8, .6, 7.4), .8], upper: (x, z) => z < 1.2 },
+      'dining-hall': { title: 'The Grand Dining Hall', intro: 'Candles hang in the dark under the beams, and the hearth is lit. Nobody is eating.', GY: 3.3, up: [15, 4], mid: [13, 4], bounds: { x0: 0, z0: -4.2, x1: 16, z1: 8 }, near: p => p.z < -.5 ? [1.7, -1.25] : p.x > 4 && p.x < 12 && p.z > 2 && p.z < 6 ? [p.x, p.z > 4.2 ? 5.9 : 1.9] : [H.clamp(p.x, .9, 15.2), H.clamp(p.z, .8, 6.6)], nearUp: p => [15, H.clamp(p.z, .6, 7.2)], upper: (x, z) => x > 14.2 } }[ID], GY = HALL.GY;
     window.__manual = DT; H.kit = null;
     const SOUNDS = { creak: 'foley/rocking_chair_creak_1', door: 'foley/door_creak_open', cloth: 'foley/cloth_blanket_1', page: 'paper/page_turn_1', drawer: 'foley/drawer_open', match: 'candle/match_strike', wick: 'candle/wick_catch', clock: 'castle/clock_tick' };
     H.sfx = n => { if (SOUNDS[n]) ev({ type: 'sfx', name: SOUNDS[n], db: -6, rate: 1 }); };
@@ -74,26 +77,27 @@
     const at = (x, z, lv) => { P.x = x; P.z = z; P.y = lv ? GY : 0; };
     const ride = up => { const n = 105; for (let k = 1; k <= n; k++) window.setTimeout(() => { const t = k / n, e = t * t * (3 - 2 * t), z = up ? 5.35 + (0.9 - 5.35) * e : 0.9 + (5.5 - 0.9) * e;
       P.x = up ? SX - H.clamp((t - .85) / .15, 0, 1) * 1.4 : SX - H.clamp((.15 - t) / .15, 0, 1) * 1.4; P.z = z; P.y = GY * H.clamp((SZB - z) / (SZB - SZT), 0, 1); H.setLook(up ? 0 : Math.PI, up ? .12 : -.28); }, k * 1000 / 30); };
-    const upstairs = t => { if (!t.on) return 0; at(5, .8, 1); const a = t.on(); at(5, 4, 0); return a && !t.on() ? 1 : 0; };
+    const upstairs = t => { if (!t.on) return 0; at(...HALL.up, 1); const a = t.on(); at(...HALL.mid, 0); return a && !t.on() ? 1 : 0; };
     // name the materials after their texture, so the Godot corridors (scripts/castle_hall.gd) can build with the same ones
     const tex = (window.HALLS_ASSETS || {}).tex || {};
     H.scene.traverse(o => { for (const m of [].concat(o.material || [])) { const im = m.map && m.map.image; if (!im || m.name) continue; for (const k in tex) if (tex[k].albedo === im.src) m.name = 'hall_' + k + '_' + m.color.getHexString(); } });
     // a thing is "on" for its own floor: which floor you stand on is the Godot walker's business, not the thing's
-    const on = (t, lv) => { if (!t.on) return true; const was = P.y; P.y = lv ? GY : 0; const ok = !!t.on(); P.y = was; return ok; };
+    // ... and which side of the alcove's curtain you are on is too
+    const on = (t, lv) => { if (!t.on) return true; const was = [P.x, P.y, P.z]; P.y = lv ? GY : 0; if (ID === 'dining-hall' && !lv) { const p = typeof t.pos === 'function' ? t.pos() : t.pos; P.z = p.z < -1 ? -2 : p.z < -.3 ? -.6 : 1.9; P.x = p.z < 0 ? 1.7 : 8; } const ok = !!t.on(); [P.x, P.y, P.z] = was; return ok; };
     const things = H.things.map(t => { const lv = upstairs(t); return { rec: t, kind: 'point', range: t.r || 1.8, cone: t.cone != null ? t.cone : .72, level: lv, wide: false,
       pos: () => typeof t.pos === 'function' ? t.pos() : t.pos, label: () => typeof t.label === 'function' ? t.label() : t.label, enabled: () => on(t, lv), use: () => t.act(t) }; });
     const stair = (label, pos, up) => ({ rec: {}, kind: 'point', range: 2.2, cone: .5, level: up ? 0 : 1, wide: true, pos: () => new T.Vector3(...pos), label: () => label, enabled: () => true, use: () => ride(up) });
-    things.push(stair('climb the oak stair', [SX, 1.0, 5.2], true), stair('go down the oak stair', [7.7, GY + 1.0, .8], false));
+    if (HALL.stair) things.push(stair('climb the oak stair', [SX, 1.0, 5.2], true), stair('go down the oak stair', [7.7, GY + 1.0, .8], false));
     return {
-      kit: 'halls', title: 'The Entrance Hall', where: '', intro: 'The doors are barred, the lantern is lit, and rain is on all the windows.', spawn, eye: 1.6, walk: 1.7, run: 3.1, fov: 70, physical: true,
+      kit: 'halls', title: HALL.title, where: '', intro: HALL.intro, named: () => H.named ? H.named() : {}, spawn, eye: 1.6, walk: 1.7, run: 3.1, fov: 70, physical: true,
       scene: H.scene, camera: cam, renderer: H.renderer, step: () => H.__frame(), ctx: H, busy: () => S.busy,
       things,
-      prepare: i => { const t = things[i]; S.seat = null; S.busy = false; S.reading = false; const p = t.pos(); if (t.level) at(H.clamp(p.x + .8, .6, 7.4), .8, 1); else at(H.clamp(p.x, 1.4, 7.4), H.clamp(p.z, 1.0, 7.4), 0); },
+      prepare: i => { const t = things[i]; S.seat = null; S.busy = false; S.reading = false; const p = t.pos(); if (t.level) at(...HALL.nearUp(p), 1); else at(...HALL.near(p), 0); },
       sitting: () => !!S.seat, stand: () => H.standUp(),
       view: () => ({ x: cam.position.x, y: cam.position.y, z: cam.position.z, yaw: cam.rotation.y, pitch: cam.rotation.x, fov: cam.fov }),
       mode: () => S.seat ? 'sit' : 'walk', level, place: (x, z) => { P.x = x; P.z = z; }, home: () => at(spawn.x, spawn.z, 0),
-      levels: [{ y: 0 }, { y: GY }], bounds: { x0: 0, z0: 0, x1: 10, z1: 10.6 },
-      walkable: (x, z, lv) => { const was = [P.x, P.y, P.z]; P.x = 5; P.z = 4; P.y = lv ? GY : 0; const ok = H.cfg.walkable(x, z) && (!lv || z < 1.2); P.x = was[0]; P.y = was[1]; P.z = was[2]; return ok; }, floor: () => 0,
+      levels: [{ y: 0 }, { y: GY }], bounds: HALL.bounds,
+      walkable: (x, z, lv) => { const was = [P.x, P.y, P.z]; [P.x, P.z] = HALL.mid; P.y = lv ? GY : 0; const ok = H.cfg.walkable(x, z) && (!lv || HALL.upper(x, z)); P.x = was[0]; P.y = was[1]; P.z = was[2]; return ok; }, floor: () => 0,
       moods: [['drizzle', '1'], ['rain', '2'], ['storm', '3']].map(([n, k], i) => ({ id: n, label: n, key: k, apply: () => { H.setTod('night', true); H.setRain(i + 1, true); } }))
         .concat(['dawn', 'day', 'gold'].map(n => ({ id: 'time_' + n, label: n === 'gold' ? 'golden hour' : n === 'day' ? 'midday' : 'dawn', key: 'T', apply: () => { H.setRain(1, true); H.setTod(n, true); } }))),
       startMood: () => { at(spawn.x, spawn.z, 0); H.setTod('night', true); H.setRain(2, true); },
