@@ -117,8 +117,9 @@ var folk := {}
 var actors
 var pipe_ritual
 
-# The exported room still holds the web page's own figures, frozen: two attendants (with a swimsuit shell that does
-# not survive the export) and your own headless body. The live figures replace them, so they are hidden.
+# A fresh export holds the web page's own figures, frozen: two attendants (with a swimsuit shell that does not survive
+# the export) and your own headless body. slim_glb.py --drop-figures takes them out of the model (row 69); this still
+# hides them wherever they are left, as in a copy not imported again since, or an export that was not slimmed.
 func _hide_stray_figures(room: Node3D) -> void:
 	for c in room.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = c

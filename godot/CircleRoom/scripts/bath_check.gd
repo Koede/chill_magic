@@ -260,6 +260,17 @@ func hair_left_early() -> void:
 	while b.wash.leaving:
 		await wait(0.1)
 
+# design bible row 69: the web page's still figures are out of the room's model (scripts/godot/slim_glb.py
+# --drop-figures). A fail here on an unchanged model means this copy still holds the old import.
+func no_still_figures() -> void:
+	var left := []
+	for mi: MeshInstance3D in b.room_node.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s)
+			if m != null and (m.resource_name.begins_with("F00_") or m.resource_name.begins_with("M00_")):
+				left.append(str(mi.name))
+	ok("the room's model holds none of the web page's still figures", left.is_empty(), [left.size(), left.slice(0, 4)])
+
 func play(name_: String) -> void:
 	peak = -200.0
 	var n := 0
@@ -819,6 +830,7 @@ func _ready() -> void:
 		print("BATH CHECK DONE, failures: ", bad)
 		Slot.finish(self, bad)
 		return
+	no_still_figures()
 	# Maren has no recording: with her the plain wash runs (FWI-244)
 	ok("recorded wash is in use" if b.second_name == "wynn" else "Maren's plain wash is in use", b.wash is BathTake if b.second_name == "wynn" else (b.wash is BathWash and not b.wash is BathTake))
 	if not b.wash is BathTake:

@@ -1,6 +1,7 @@
 // Exports the Lantern Bath for Godot: godot/CircleRoom/model/LanternBath.glb and .json.
 // Needs: npm i three@0.128.0 playwright   Run: node scripts/godot/export_bath.mjs <dir with node_modules/three>
-// The model's pictures are then brought down to a 28 MB file by scripts/godot/slim_glb.py (needs Python with Pillow and numpy).
+// scripts/godot/slim_glb.py (needs Python with Pillow and numpy) then takes the web page's still figures out of the
+// model and brings its pictures down to a 23 MB file.
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { createServer } from 'http';
@@ -38,5 +39,5 @@ const res = await page.evaluate(() => window.__result);
 writeFileSync(join(OUT, 'LanternBath.glb'), Buffer.from(res.glb, 'base64'));
 writeFileSync(join(OUT, 'LanternBath.json'), res.json);
 console.log('saved', res.meshes, 'meshes,', res.lights, 'lights');
-execFileSync(process.platform === 'win32' ? 'python' : 'python3', [join(ROOT, 'scripts/godot/slim_glb.py'), join(OUT, 'LanternBath.glb'), '--target', '28'], { stdio: 'inherit' });
+execFileSync(process.platform === 'win32' ? 'python' : 'python3', [join(ROOT, 'scripts/godot/slim_glb.py'), join(OUT, 'LanternBath.glb'), '--drop-figures', '--target', '23'], { stdio: 'inherit' });
 await browser.close(); srv.close();
