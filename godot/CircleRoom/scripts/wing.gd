@@ -5,7 +5,7 @@ extends Node3D
 
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
-const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall"]
+const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall"]
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall"], "entrance-hall": ["circle"]}
@@ -21,11 +21,14 @@ const AMBIENT := {
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
 	"entrance-hall": {"drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -12.0]], "time_day": [["rain/rain_window_drizzle", -12.0]], "time_gold": [["rain/rain_window_drizzle", -12.0]]},
+	# the side hearth and the rain on the alcove's window are heard from where they are (wing_dining_hall.gd)
+	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
+		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
 ## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
 const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
-	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5]}
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
@@ -133,7 +136,7 @@ func _ready() -> void:
 		for i in data.moods.size():
 			if data.moods[i].id == "time_golden":
 				start = i
-	elif id in ["library", "entrance-hall"]:
+	elif id in ["library", "entrance-hall", "dining-hall"]:
 		start = 1
 	Castle.enter(self)
 	if not data.moods.is_empty():

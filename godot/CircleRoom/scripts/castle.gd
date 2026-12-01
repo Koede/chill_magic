@@ -122,10 +122,10 @@ static func go(r: Node3D, to: String) -> bool:
 ## the doors and signs the layout says a room still needs
 static func dress(parent: Node3D, id: String) -> void:
 	for d in room(id).get("doors", {}).values():
-		if d.has("build"):
+		if d.has("build"):      # its sign over it, unless the layout says where else to hang it
 			var b: Array = d.build
-			door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), d.get("sign", ""))
-		elif d.has("sign_at"):
+			door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""))
+		if d.has("sign_at"):
 			var s: Array = d.sign_at
 			plaque(parent, d.sign, Vector3(s[0], s[1], s[2]), s[3])
 
@@ -182,6 +182,8 @@ const PAINT := {
 	"hall_plaster": ["plaster", Color("efdfc0"), 0.92, 0.0], "hall_slate": ["slate", Color("62676c"), 0.72, 0.0], "hall_stone": ["stone", Color("a89c88"), 0.9, 0.0],
 	"hall_panel": ["panel", Color("7a4b2e"), 0.7, 0.0], "hall_door": ["boards", Color("7a4b2e"), 0.72, 0.0], "hall_leather": ["weave", Color("5a2f2a"), 0.8, 0.0],
 	"hall_linen": ["weave", Color("e9e1cf"), 0.95, 0.0], "hall_iron": ["", Color("26272a"), 0.55, 0.5], "hall_brass": ["", Color("c9a455"), 0.42, 0.8],
+	"hall_floor": ["boards", Color("7a5537"), 0.55, 0.0], "hall_walnut": ["timber", Color("5c3d29"), 0.52, 0.0], "hall_velvet": ["weave", Color("6a2f30"), 0.95, 0.0],
+	"hall_oak_7a5d3f": ["timber", Color("7a4b2e"), 0.74, 0.0],
 	"hall_oak_59412f": ["timber", Color("5c3f2b"), 0.7, 0.0], "hall_oak_806042": ["timber", Color("7a4b2e"), 0.78, 0.0], "hall_oak": ["timber", Color("a98857"), 0.62, 0.0]}
 
 static func painted(m: Material) -> void:
