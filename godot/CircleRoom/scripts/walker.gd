@@ -240,6 +240,15 @@ func in_bubble(q: Vector2) -> bool:
 func _tower_ok(q: Vector2) -> bool:
 	return _tower_collide(q).distance_to(q) < 0.0001
 
+const REACH := 0.5         # the farthest one step may push you aside
+func _nearest_floor(p: Vector2, instead: Vector2) -> Vector2:
+	for ring in range(1, 14):
+		for i in 24:
+			var q := p + Vector2.RIGHT.rotated(i * TAU / 24.0) * ring * 0.05
+			if _tower_ok(q) or in_bubble(q):
+				return q
+	return instead
+
 func _bubble_collide(p: Vector2) -> Vector2:
 	var B = bubble
 	var o: Vector2 = B.flat2(B.mid())
@@ -248,7 +257,13 @@ func _bubble_collide(p: Vector2) -> Vector2:
 		var v := p - o
 		var lim: float = B.R2 - BODY - 0.02
 		var inside: float = minf(v.length(), lim - 0.002)      # a hair inside the wall, or rounding makes it count as through it
-		var tries := [_tower_collide(p), o + v.normalized() * inside, c + (p - c).normalized() * (B.SOFFIT + BODY + 0.001)]
+		# pushed out of one thing into another (the desk's stool and the wall): pushed again until it is clear of both
+		var settled := p
+		for i in 8:
+			if _tower_ok(settled):
+				break
+			settled = _tower_collide(settled)
+		var tries := [settled, o + v.normalized() * inside, c + (p - c).normalized() * (B.SOFFIT + BODY + 0.001)]
 		for s in [-1.0, 1.0]:      # onto the stair, at the same distance from the bubble's middle
 			tries.append(o + B.flat2(B.dir(B.TH + 180.0 + s * B.PHI)) * inside)
 		var best: Vector2 = tries[0]
@@ -257,6 +272,8 @@ func _bubble_collide(p: Vector2) -> Vector2:
 			if (in_bubble(q) or _tower_ok(q)) and q.distance_to(p) < near:
 				best = q
 				near = q.distance_to(p)
+		if near > REACH and B.tower_r(p) < B.SOFFIT + BODY:      # nothing clear close by: the nearest bit of floor, never one across the room (FWI-256)
+			best = _nearest_floor(p, best)
 		p = best
 	# the stair's sides: its rails from the ledge down to the foot (out under the bubble's ceiling, a single low step, open)
 	for side in [-1.0, 1.0]:
