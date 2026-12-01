@@ -4,6 +4,17 @@ extends "res://scripts/check.gd"
 ## the wash stand, the gallery's pocket room and the den's hidden panel. Pictures go to shots/things_*.png.
 
 var h
+var due := -1.0      # when the clock should reach this frame, in ms; below 0 the check runs flat out
+
+# The mixer runs on the clock, and a check flat out at over ten times that: the matches, cloth and cups of two minutes'
+# play then sound at once, some thirty-five players together, and the loudness judged at the end is one no player could
+# hear. So this check holds each frame until the clock has caught up with the game (it takes as long as the play does).
+func _process(dt: float) -> void:
+	if due >= 0.0:
+		due = maxf(due + dt * 1000.0, Time.get_ticks_msec())
+		while Time.get_ticks_msec() < due:
+			OS.delay_msec(4)
+	super(dt)
 
 func snap(n: String) -> void:
 	await shot("things_" + n)
@@ -53,6 +64,8 @@ func use_thing(id: String, from: Vector2, words := "") -> void:
 
 func _ready() -> void:
 	DirAccess.make_dir_absolute("res://shots")
+	if not Slot.grid(self):      # four copies share one mixer, and their loudness is not judged
+		due = 0.0
 	await wait(2.0)
 	h = me.hands
 	var fire = h.fire
