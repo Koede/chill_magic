@@ -253,12 +253,20 @@ func read(which: String) -> void:
 	reading = which
 	page_text.text = WORDS[which] + "\n\n[i]E, or a click, puts it down.[/i]"
 	page.visible = true
-	sound("cloth_blanket_1.ogg", -16.0)
+	if which == "journal":      # a book falls open; the rest are loose sheets
+		turn_page()
+	else:
+		sound("wings/paper/paper_handle.ogg", -10.0)
 	noticed(which)
 
 func close_page() -> void:
+	if reading != "":
+		sound("book_close.ogg" if reading == "journal" else "wings/paper/paper_handle.ogg", -15.0)
 	reading = ""
 	page.visible = false
+
+func turn_page() -> void:
+	sound("wings/paper/page_turn_%d.ogg" % randi_range(1, 3), -10.0)
 
 # a one-shot, at a place in the room or everywhere
 func sound(file: String, db := 0.0, at_pos = null) -> void:

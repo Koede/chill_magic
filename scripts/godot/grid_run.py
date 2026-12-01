@@ -7,6 +7,8 @@ machine is short of memory.
     python scripts/godot/grid_run.py --path <...> --timeout 900 --script C:/tmp/look.gd -- --out=C:/tmp/out
 
 The check's output is printed when it ends, and the exit code is the game's. Engine pictures work as in a normal window.
+Checks run flat out; add --watch to hold one to twice real speed. Each cell has its own user:// folder, never the
+player's, and a project with a class_name Godot does not know yet is imported first.
 """
 import argparse
 import contextlib
@@ -199,7 +201,10 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="run even though the debug board says it repeats a run")
     ap.add_argument("--stale-ok", action="store_true", help="launch a copy without the newest unified version (for a before picture)")
     ap.add_argument("--headless", action="store_true", help="no window and no pictures: for logic, data and merge checks")
+    ap.add_argument("--watch", action="store_true", help="hold the game to twice real speed, to watch it; otherwise it runs flat out")
     args = ap.parse_args(argv[:cut])
+    if args.watch:                    # slow enough to follow is also several times longer to finish
+        args.timeout = max(args.timeout, 1800)
     # only the unified version is launched: a copy that lacks what is merged into the shared branch must merge it first
     git = ["git", "-C", args.path]
     if not args.stale_ok and subprocess.run(git + ["merge-base", "--is-ancestor", UNIFIED, "HEAD"], capture_output=True).returncode == 1:
@@ -211,7 +216,7 @@ def main() -> int:
         return 2
     label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
     who = Path(args.path).resolve().parent.parent.name
-    check = " ".join(a for a in user if not a.startswith(("--photos", "--out"))) or ""
+    check = " ".join(a for a in user if not a.startswith(("--photos", "--out", "--watch"))) or ""
     if args.script:
         check = f"{Path(args.script).name} {check}".strip()
     if check and args.scene:                 # the same flags in another scene are another run
@@ -231,14 +236,15 @@ def main() -> int:
         window = ["--headless"] if args.headless else ["--position", f"{(n % COLUMNS) * width},{(n // COLUMNS) * height + 30}",
                                                        "--resolution", f"{width}x{height - 30}"]
         command = [str(GODOT), *window, "--fixed-fps", str(args.fixed_fps), "--path", args.path]
-        if not args.headless:                    # watchable: twice real speed, never faster
+        if args.watch:      # a check's own pacing is set by --watch below; this holds anything that isn't a check
             command += ["--max-fps", str(args.fixed_fps * 2)]
         if args.script:
             command += ["-s", args.script]
         if args.scene:
             command.append(args.scene)
-        if user:
-            command += ["--", *user]
+        passed_on = user + (["--watch"] if args.watch and "--watch" not in user else [])
+        if passed_on:
+            command += ["--", *passed_on]
         print(f"{'no window' if args.headless else f'grid cell {n + 1}'}: {label}", flush=True)
         env = own_saves(n)
         import_if_needed(Path(args.path).resolve(), env)
