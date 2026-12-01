@@ -47,6 +47,7 @@ func setup(r, id := "circle") -> void:
 			print("NOSPOT %s: no spot in this room yet" % rec.id)
 			continue
 		var inst: Node3D = load(path).instantiate()
+		lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
 		room.add_child(inst)
 		var spot := Vector3(rec.spot[0], rec.spot[1], rec.spot[2])
 		if rec.pose == "perch":
@@ -55,6 +56,26 @@ func setup(r, id := "circle") -> void:
 		inst.rotation.y = deg_to_rad(float(rec.yaw))
 		inst.set_meta("resident", rec)
 		people[rec.id] = inst
+
+## The VRoid figures are made in a T pose (arms out along the shoulders). Lower each upper arm to hang at the side:
+## the left arm turns +74 degrees about Z, the right -74 degrees, both about the bone's own rest pose.
+const ARM_DROP := 74.0
+
+static func lower_arms(inst: Node3D) -> bool:
+	var skel: Skeleton3D = null
+	for n in inst.find_children("*", "Skeleton3D", true, false):
+		skel = n
+		break
+	if skel == null:
+		return false
+	var done := false
+	for pair in [["J_Bip_L_UpperArm", ARM_DROP], ["J_Bip_R_UpperArm", -ARM_DROP]]:
+		var i := skel.find_bone(pair[0])
+		if i < 0:
+			continue
+		skel.set_bone_pose_rotation(i, Quaternion(Vector3(0, 0, 1), deg_to_rad(pair[1])))   # a delta on the rest pose
+		done = true
+	return done
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:
