@@ -280,39 +280,20 @@ func _block() -> void:
 	if me.level == 0:
 		me._step_clear()
 
-# the web room repaints the portrait's eyes and mouths; the same three faces are painted here over the saved picture
+# the portrait asleep, with its eyes open and yawning (scripts/godot/paint_textures.py), in place of the web's plain figures
 func _faces() -> void:
 	canvas = room.nodes.get("n479")
 	if canvas == null:
 		return
 	var m: BaseMaterial3D = canvas.mesh.surface_get_material(0).duplicate()
 	canvas.set_surface_override_material(0, m)
-	var base: Image = m.albedo_texture.get_image()
-	if base.is_compressed():
-		base.decompress()
-	base.convert(Image.FORMAT_RGBA8)
-	var k := base.get_width() / 512.0
+	m.albedo_color = Color(1.7, 1.65, 1.6)      # old varnish, but the faces read across the hall
+	room.nodes.n484.visible = false             # the web's pane of gloss over it
+	m.roughness = 0.6
+	m.metallic = 0.0
 	for state in 3:
-		var img: Image = base.duplicate()
-		for f in [[0.5, 0.18], [0.2, 0.3], [0.8, 0.3]]:
-			var c := Vector2(512.0 * f[0], 692.0 * f[1])
-			if state == 1:
-				var skin := img.get_pixelv(Vector2i(((c + Vector2(0, 52)) * k).round()))
-				for dx in [-18.0, 18.0]:
-					var at := c + Vector2(dx, 66)
-					_oval(img, (at + Vector2(0, 1)) * k, Vector2(11, 9) * k, skin)
-					_oval(img, at * k, Vector2(8, 5) * k, Color8(232, 224, 208))
-					_oval(img, at * k, Vector2(3.2, 3.2) * k, Color8(42, 31, 20))
-			elif state == 2:
-				_oval(img, (c + Vector2(0, 94)) * k, Vector2(8, 11) * k, Color8(74, 26, 20))
-		img.generate_mipmaps()
-		faces.append(ImageTexture.create_from_image(img))
-
-func _oval(img: Image, at: Vector2, r: Vector2, c: Color) -> void:
-	for y in range(int(at.y - r.y), int(at.y + r.y) + 2):
-		for x in range(int(at.x - r.x), int(at.x + r.x) + 2):
-			if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() and pow((x - at.x) / r.x, 2) + pow((y - at.y) / r.y, 2) <= 1.0:
-				img.set_pixel(x, y, c)
+		faces.append(load("res://model/wings/tex/paint_founders_%d.jpg" % state))
+	_face(0, 0.0)
 
 func _face(state: int, seconds: float) -> void:
 	if not faces.is_empty():
@@ -366,8 +347,7 @@ func _room() -> void:
 				m.rotation = Vector3.ZERO
 				m.position.y = 0.165
 			elif m.get_parent() == room.nodes.n316 and absf(size.x - 0.6) < 0.02 and size.y > 0.5:
-				m.position.y = 2.1
-				m.scale = Vector3(0.75, 0.5, 0.12)
+				_dent(m)
 	# the web leaves a gap between the stair's head and the gallery
 	Castle.box(room, Vector3(7.9, 3.1, 1.38), Vector3(9.7, 3.4, 1.51), room.nodes.n196.mesh.surface_get_material(0))
 	_hinges()
@@ -375,6 +355,21 @@ func _room() -> void:
 		_coat(room.nodes[n])
 	room.lights.n363.light_size = 0.12
 	room.lights.n363.shadow_blur = 1.6
+
+# the dent a log left in the door: a hollow in the boards (the web's is a black disc)
+func _dent(m: MeshInstance3D) -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.4, 0.25)
+	var look := StandardMaterial3D.new()
+	look.albedo_texture = load("res://model/wings/tex/paint_dent.png")
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.roughness = 0.9
+	m.mesh = quad
+	m.material_override = look
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.position = Vector3(m.position.x, 2.1, -0.053)
+	m.rotation = Vector3(0, PI, 0.2)
+	m.scale = Vector3.ONE
 
 ## the great doors turn clear of their posts and the terrace step, and the lantern rides its chain, in what is played back
 func _hinges() -> void:
