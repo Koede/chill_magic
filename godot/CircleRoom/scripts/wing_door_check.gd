@@ -28,12 +28,15 @@ func _ready() -> void:
 	var want := "res://scenes/wings/%s.tscn" % door.rooms[0][0]
 	var vp := get_viewport()
 	reparent(tree.root)
+	var there := func(path: String) -> bool: return tree.current_scene != null and tree.current_scene.scene_file_path == path
 	_tap(KEY_1)
+	await Loading.wait_for(there.bind(want))
 	await tree.create_timer(2.0).timeout
-	bad += _ok("1 takes you there", tree.current_scene.scene_file_path == want, tree.current_scene.scene_file_path)
+	bad += _ok("1 takes you there", there.call(want), tree.current_scene.scene_file_path if tree.current_scene != null else "")
 	_tap(KEY_BACKSPACE)
+	await Loading.wait_for(there.bind("res://main.tscn"))
 	await tree.create_timer(2.0).timeout
-	bad += _ok("Backspace brings you back", tree.current_scene.scene_file_path == "res://main.tscn")
+	bad += _ok("Backspace brings you back", there.call("res://main.tscn"))
 	print("DOOR CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
 
