@@ -138,8 +138,8 @@ func shown() -> Dictionary:
 
 func the_way(tower: Dictionary) -> void:
 	var mid: float = run.W / 2.0
-	put(-1.55, mid, 1.0)
-	await wait(0.5)
+	put(-1.55, mid, -1.0)      # your back to it
+	await wait(1.2)
 	ok("in the den the blue door is shut and the hallway is not drawn", run.open == 0.0 and not run.hall.visible, [run.open, run.hall.visible])
 	ok("the door's leaf and case are all there", run.pivot.get_child_count() >= 20 and run.door.get_child_count() >= 6, [run.pivot.get_child_count(), run.door.get_child_count()])
 	key(KEY_W, false)
@@ -232,8 +232,8 @@ func gather() -> void:
 			places = [inv * n.global_transform]
 		elif n is MultiMeshInstance3D:
 			mesh = n.multimesh.mesh
-			for i in n.multimesh.instance_count:
-				places.append(inv * n.global_transform * n.multimesh.get_instance_transform(i))
+			for t: Transform3D in n.get_meta("places", []):
+				places.append(inv * n.global_transform * t)
 		if mesh == null:
 			continue
 		var leaf: bool = run.pivot.is_ancestor_of(n)
@@ -251,7 +251,7 @@ func gather() -> void:
 					if hi < 0.06 or lo > 2.3:
 						continue
 					var id := tris.size()
-					tris.append([tri[0], tri[1], tri[2], str(n.get_path()).get_slice("/Run/", 1), leaf])
+					tris.append([tri[0], tri[1], tri[2], "%s %s" % [n.get_class(), ((tri[0] + tri[1] + tri[2]) / 3.0).snapped(Vector3.ONE * 0.01)], leaf])
 					var from := floori(minf(tri[0].x, minf(tri[1].x, tri[2].x)) / 0.5 - 0.6)
 					var to := floori(maxf(tri[0].x, maxf(tri[1].x, tri[2].x)) / 0.5 + 0.6)
 					for b in range(maxi(from, -4), mini(to, 40) + 1):
