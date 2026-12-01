@@ -114,6 +114,7 @@ func setup(r) -> void:
 	_shelve()
 	if room.player.hands.fire.fire_lamp != null:
 		stove_light = room.player.hands.fire.fire_lamp[0]
+	_roof_sounds()
 	print("bubble: moved %d pieces, split %d, middle %s, radius %.2f, seam %.1f" % [moved, split, mid(), R2, seam()])
 
 # FWI-153: a cold stove gives no light, so its shadow (six views of everything within 12 m, the whole main room through
@@ -121,9 +122,47 @@ func setup(r) -> void:
 func _process(_dt: float) -> void:
 	if stove_light != null:
 		stove_light.shadow_enabled = room.player.hands.fire.level > 0.02
+	var sky = room.get_node_or_null("Sky")
+	if sky != null:
+		for s in rains:
+			s[0].volume_db = s[1] - 7.0 * clampf((0.6 - sky.rain_level) / 0.35, 0.0, 1.0)
+	creak_in -= _dt
+	if creak_in <= 0.0 and not creaks.is_empty():      # the kitchen's own rafters, now and then
+		creak_in = randf_range(40.0, 110.0)
+		rafter.stream = creaks.pick_random()
+		rafter.pitch_scale = randf_range(0.92, 1.05)
+		rafter.position = mid() + dir(randf() * 360.0) * 1.4 + Vector3(0, CEIL, 0)
+		rafter.play()
 	if day != null and window_sun != null:
 		window_sun.light_color = day.light_color
 		window_sun.light_energy = day.light_energy * WINDOW_SHARE
+
+# FWI-239: the rain on the kitchen's own low roof, over your head, and a creak from its rafters
+var creaks := []
+var rafter: AudioStreamPlayer3D
+var creak_in := 25.0
+var roof_rain: AudioStreamPlayer3D
+var rains := []      # [player, its volume in steady rain]: softer in a drizzle, as sky.gd does with the room's own
+func _roof_sounds() -> void:
+	for n in ["beam_creak_1", "beam_creak_2"]:
+		creaks.append(load("res://audio/%s.ogg" % n))
+	rafter = _speaker(null, -14.0, mid() + Vector3(0, CEIL, 0), 7.0)
+	var rain: AudioStreamOggVorbis = load("res://audio/rain_roof_slate_steady.ogg").duplicate()      # its own copy, so the two never drum in step
+	rain.loop = true
+	roof_rain = _speaker(rain, -11.0, mid() + Vector3(0, TOP - 0.3, 0), 6.5)
+	roof_rain.play(fmod(7.3, rain.get_length()))
+	rains.append([roof_rain, roof_rain.volume_db])
+
+func _speaker(stream: AudioStream, db: float, at: Vector3, reach: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.volume_db = db
+	p.unit_size = 2.0
+	p.max_db = 0.0
+	p.max_distance = reach
+	add_child(p)
+	p.global_position = at
+	return p
 
 # ---------------------------------------------------------------- moving what exists
 func _move() -> void:
@@ -987,7 +1026,7 @@ func _hearth_window(t: Transform3D, back: float) -> void:
 		add_child(rain)
 		rain.global_position = t * Vector3(0, spring, back)
 		rain.play()
-		sky.rain_sounds.append([rain, rain.volume_db])
+		rains.append([rain, rain.volume_db])
 
 # ---------------------------------------------------------------- light to judge it by (FWI-138): the room's own lantern and candles, no bare bulbs
 func _lights() -> void:
