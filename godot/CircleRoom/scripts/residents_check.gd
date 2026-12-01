@@ -75,6 +75,16 @@ func _ready() -> void:
 			var line: String = res.talk(id)
 			ok("%s: talk gives a line" % id, line != "", line.substr(0, 60))
 			ok("%s: subtitle shows it" % id, line != "" and room.speech.text.contains(rec.name), room.speech.text.substr(0, 60))
+			var placed_lines := 0
+			var bad_place := 0
+			for _k in 24:
+				var l2: String = res.talk(id)
+				if l2 != "":
+					placed_lines += 1
+					if not res._fits_here(l2):
+						bad_place += 1
+			ok("%s: lines name only this room" % id, placed_lines > 0 and bad_place == 0, "%d talked, %d naming another place" % [placed_lines, bad_place])
+			await _press_e_facing(res, id, figure, rec)
 			var fp := _footprint_clear(Vector3(rec.spot[0], 0, rec.spot[2]), 0.14)
 			ok("%s: footprint clear of room solids" % id, fp, "0.14 m radius, from model/CircleRoom.json")
 			if photo != "" and (only == "" or only == id) and shown == "":
@@ -87,6 +97,36 @@ func _ready() -> void:
 		else:
 			print("SKIP %s: no model yet (%s)" % [id, rec.model])
 	Slot.finish(self, bad)
+
+
+## Walks the player one metre in front of the figure, facing it, asks the walker's things which one is picked, then
+## sends a real E key event through the input system and checks the figure spoke.
+func _press_e_facing(res, id: String, figure: Node3D, rec: Dictionary) -> void:
+	var walker = room.get("player")
+	var hands = walker.get("hands") if walker != null else null
+	if hands == null:
+		ok("%s: E key talks (walker things)" % id, res.own_key, "wing: the script takes E itself")
+		return
+	walker.pos = Vector2(figure.global_position.x, figure.global_position.z + 1.0)   # the walker's own ground position (x, z)
+	walker.yaw = 0.0
+	for _f in 3:
+		await get_tree().process_frame
+	var picked: String = hands.pick("")
+	var names := []
+	for t in hands.list:
+		if not str(t.id).begins_with("talk_"):
+			continue
+		names.append("%s=%s" % [t.id, str(hands.score(t.pos.call(), t.range, t.wide, t.pri, t.flat))])
+	ok("%s: nearest faced thing is talk" % id, picked == "talk_" + id, "picked '%s' of %d things; %s; walker at %s yaw %.2f" % [picked, hands.list.size(), ", ".join(names.slice(0, 6)), str(walker.global_position), walker.yaw])
+	room.speech.text = ""
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_E
+	ev.physical_keycode = KEY_E
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ok("%s: a real E press talks" % id, room.speech.text.contains(rec.name), room.speech.text.substr(0, 60))
 
 
 ## One picture of a placed figure from a little way off, at her height: judged by eye, not by the check.
