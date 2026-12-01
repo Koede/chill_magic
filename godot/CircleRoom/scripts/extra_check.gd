@@ -194,6 +194,12 @@ func trip() -> void:
 		s.use._hatch()
 	else:
 		s.open_shell()
-	await wait(150.0)       # loading takes real time, and a test's clock runs faster than that
+	# loading takes real time and a check's clock runs far faster than that, so this wait is by the wall clock
+	var tree := get_tree()
+	var until := Time.get_ticks_msec() + 90000
+	while Time.get_ticks_msec() < until:
+		await tree.process_frame
+		if not is_inside_tree():
+			return      # you went through: the next room has its own copy of this check
 	ok("trip %d: the door takes you through" % n, false, "still in the same place")
 	finish()
