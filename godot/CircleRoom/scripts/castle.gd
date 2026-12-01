@@ -122,10 +122,10 @@ static func go(r: Node3D, to: String) -> bool:
 ## the doors and signs the layout says a room still needs
 static func dress(parent: Node3D, id: String) -> void:
 	for d in room(id).get("doors", {}).values():
-		if d.has("build"):
+		if d.has("build"):      # its sign over it, unless the layout says where else to hang it
 			var b: Array = d.build
-			door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), d.get("sign", ""))
-		elif d.has("sign_at"):
+			door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""))
+		if d.has("sign_at"):
 			var s: Array = d.sign_at
 			plaque(parent, d.sign, Vector3(s[0], s[1], s[2]), s[3])
 
@@ -182,6 +182,8 @@ const PAINT := {
 	"hall_plaster": ["plaster", Color("efdfc0"), 0.92, 0.0], "hall_slate": ["slate", Color("62676c"), 0.72, 0.0], "hall_stone": ["stone", Color("a89c88"), 0.9, 0.0],
 	"hall_panel": ["panel", Color("7a4b2e"), 0.7, 0.0], "hall_door": ["boards", Color("7a4b2e"), 0.72, 0.0], "hall_leather": ["weave", Color("5a2f2a"), 0.8, 0.0],
 	"hall_linen": ["weave", Color("e9e1cf"), 0.95, 0.0], "hall_iron": ["", Color("26272a"), 0.55, 0.5], "hall_brass": ["", Color("c9a455"), 0.42, 0.8],
+	"hall_floor": ["boards", Color("7a5537"), 0.55, 0.0], "hall_walnut": ["timber", Color("5c3d29"), 0.52, 0.0], "hall_velvet": ["weave", Color("6a2f30"), 0.95, 0.0],
+	"hall_oak_7a5d3f": ["timber", Color("7a4b2e"), 0.74, 0.0],
 	"hall_oak_59412f": ["timber", Color("5c3f2b"), 0.7, 0.0], "hall_oak_806042": ["timber", Color("7a4b2e"), 0.78, 0.0], "hall_oak": ["timber", Color("a98857"), 0.62, 0.0]}
 
 static func painted(m: Material) -> void:
@@ -511,6 +513,21 @@ static func wall(length: float, high: float, openings: Array, thick := 0.3) -> A
 		_quad(st, Vector3(x, 0, 0), Vector3(x, high, 0), Vector3(x, high, -thick), Vector3(x, 0, -thick), Vector3(-1.0 if x == 0.0 else 1.0, 0, 0))
 	_quad(st, Vector3(0, high, 0), Vector3(length, high, 0), Vector3(length, high, -thick), Vector3(0, high, -thick), Vector3.UP)
 	return st.commit()
+
+## a soft glow turned to the camera, `size` metres, standing on its foot at `at`: a flame, or the bright heart of one
+static func glow(parent: Node3D, size: Vector2, tint: Vector3, strength: float, sharpness: float, at := Vector3.ZERO, kind := "glow") -> MeshInstance3D:
+	var q := QuadMesh.new()
+	q.size = size
+	q.center_offset = Vector3(0, size.y * 0.4, 0)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/glow.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("strength", strength)
+	m.set_shader_parameter("sharpness", sharpness)
+	var i := part(parent, q, m, at)
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.set_meta("soft", kind)
+	return i
 
 ## painted leather: the weave's grain in a palette colour
 static func hide(c: Color) -> StandardMaterial3D:
