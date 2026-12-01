@@ -304,6 +304,8 @@ func look() -> int:
 		return _look_ray()
 	if room.data.kit == "court":
 		return _look_court()
+	if room.data.kit == "halls":
+		return room.Castle.pick(room, self)
 	return _look_library()
 
 # the tower rooms: whatever usable thing the middle of your view lands on first, if it is near enough

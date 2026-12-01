@@ -10,6 +10,7 @@ var me
 var bad := 0
 var out := "res://shots/bubble"
 var on := false
+var drop_key := false
 
 static func start(r) -> void:
 	if B.on(r):
@@ -112,6 +113,10 @@ func _ready() -> void:
 		await _seats()
 	if only in ["", "cracks"] and on:
 		await _cracks()
+	if only in ["", "stair"] and on:
+		await _stair()
+	if only == "traps" and on:
+		await _traps()
 	if only == "desk" and on:
 		await _desk()
 	if only in ["", "speed"]:
@@ -184,22 +189,33 @@ func _walk(title: String, points: Array) -> void:
 	press(KEY_W, true)
 	var highest := 0.0
 	var leap := 0.0
+	var lost := 0
+	var held := false
 	var was: float = me.floor_y
 	for p in points:
 		var left := 600
 		while me.pos.distance_to(p) > 0.15 and left > 0:
 			var d: Vector2 = p - me.pos
 			me.yaw = atan2(-d.x, -d.y)
+			if not Slot.down(me, KEY_W):      # another window opening takes the focus, and the engine then lets go of every key
+				lost += 1 if held else 0      # (a key pressed this frame is only seen on the next)
+				press(KEY_W, true)
+			held = held or Slot.down(me, KEY_W)
 			await get_tree().process_frame
 			leap = maxf(leap, absf(me.floor_y - was))
 			was = me.floor_y
 			highest = maxf(highest, me.floor_y)
 			left -= 1
+			if drop_key and left == 594:      # what the engine does to held keys when another window takes the focus
+				press(KEY_W, false)
 		if left == 0:
+			var was_down: bool = Slot.down(me, KEY_W)
 			press(KEY_W, false)
-			ok(title, false, "stuck at %s on the way to %s" % [me.pos, p])
+			ok(title, false, "stuck at %s on the way to %s" % [me.pos, p] + "; W held: %s, window focused: %s, taken: %s, holding: %s, could step to %s" % [was_down, DisplayServer.window_is_focused(), me.occupied(), me.hands.holding(), me.collide(me.pos + (p - me.pos).normalized() * 0.05)])
 			return
 	press(KEY_W, false)
+	if lost > 0:
+		print("NOTE the keyboard was let go %d times during: %s" % [lost, title])
 	ok(title, true, "highest floor %.2f, largest step in one frame %.3f" % [highest, leap])
 
 func _walks() -> void:
@@ -270,6 +286,55 @@ func _desk() -> void:
 			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
 	desk.on = was_on
 
+# the stair, up and down, in five lanes across it, walking and running, coming at it from either side of the arch
+func _stair() -> void:
+	drop_key = Slot.has(self, "--dropkey")
+	for run in [false, true]:
+		if run:
+			press(KEY_SHIFT, true)
+		for lane in [-18.0, -9.0, 0.0, 9.0, 18.0]:
+			for from in [-45.0, 40.0]:
+				view(me.collide(old2(TH_() + from, 1.2)), old3(TH_(), 2.0, 1.0))
+				await frames(8)
+				var foot := B.flat2(B.mid() + B.dir(TH_() + 180.0 + lane) * 2.25)
+				var top := B.flat2(B.mid() + B.dir(TH_() + 180.0 + lane) * 0.95)
+				var how := "%s, lane %d, from %s" % ["running" if run else "walking", lane, "the hearth" if from < 0.0 else "the bed"]
+				await _walk("up the stair " + how, [foot, top])
+				await frames(40)
+				ok("and you are up", absf(me.floor_y - B.FLOOR) < 0.06, me.floor_y)
+				await _walk("down the stair " + how, [foot, old2(TH_() - from, 1.2)])
+				await frames(40)
+				ok("and you are down", absf(me.floor_y) < 0.06, me.floor_y)
+		if run:
+			press(KEY_SHIFT, false)
+	drop_key = false
+
+# nowhere on either floor or the stair may hold you: from every clear spot some direction of a small step must move you
+func _traps() -> void:
+	var p0 := Vector2(1.535654, 1.688786)
+	var d0 := (old2(90, 0.6) - p0).normalized()
+	for size in [0.005, 0.01, 0.026, 0.05, 0.1, 0.16]:
+		print("probe step %.3f from the stuck place: %s" % [size, me.collide(p0 + d0 * size)])
+	print("probe tower_ok %s in_bubble %s clear %s occupied %s holding %s up %s key %s" % [me._tower_ok(p0), me.in_bubble(p0), me.clear_at(p0), me.occupied(), me.hands.holding(), me.up, Slot.down(self, KEY_W)])
+	var held := []
+	var slow := []
+	for ix in 150:
+		for iz in 190:
+			var from := Vector2(-2.3 + ix * 0.037, -1.1 + iz * 0.045)
+			if not me.clear_at(from):
+				continue
+			for size in [0.01, 0.05, 0.16]:
+				var free := 0
+				for a in 16:
+					if me.collide(from + Vector2.RIGHT.rotated(a * PI / 8.0) * size).distance_to(from) > size * 0.5:
+						free += 1
+				if free == 0:
+					held.append([from, size])
+				elif free < 4:
+					slow.append([from, size, free])
+	ok("nowhere holds you", held.is_empty(), "%d places %s" % [held.size(), held.slice(0, 6)])
+	print("tight places: %d %s" % [slow.size(), slow.slice(0, 6)])
+
 # FWI-143: every seat up here is offered when you look at it, E sits you down on it at the right height looking in, and E
 # stands you up on the kitchen floor again
 func _seats() -> void:
@@ -324,6 +389,7 @@ func _cracks() -> void:
 	var stops := [new2(20, 1.5), new2(80, 1.7), new2(135, 1.5), new2(200, 1.7), new2(275, 1.7), new2(330, 1.7), old2(20, 1.2), old2(110, 1.3), old2(290, 1.2), old2(200, 1.6)]
 	var found := []
 	var total := 0
+	var coloured := 0
 	for i in stops.size():
 		for k in 8:
 			for pitch in [-0.6, 0.05, 0.55]:
@@ -338,25 +404,45 @@ func _cracks() -> void:
 				var img := get_viewport().get_texture().get_image()
 				var n := 0
 				var where := Vector2.ZERO
+				var seen_at := []
 				for y in range(0, img.get_height(), 2):
 					for x in range(0, img.get_width(), 2):
 						var c := img.get_pixel(x, y)
 						if c.r > 0.5 and c.b > 0.5 and c.g < 0.2:
+							seen_at.append(Vector2i(x, y))
+				if not seen_at.is_empty():      # the same view without the marker: a pixel that is still purple is a thing of that colour, not a hole
+					sky.env.background_color = Color.BLACK
+					await frames(3)
+					await RenderingServer.frame_post_draw
+					var plain := get_viewport().get_texture().get_image()
+					for at in seen_at:
+						var c := plain.get_pixelv(at)
+						if c.r > 0.5 and c.b > 0.5 and c.g < 0.2:
+							coloured += 1
+						else:
 							n += 1
-							where += Vector2(x, y)
+							where += Vector2(at)
 				total += n
-				if n > 1:
+				if n > 0:
 					var eye: Vector3 = me.position
-					var ray: Vector3 = me.project_ray_normal(where / n)
+					var ray: Vector3 = me.project_ray_normal(where / n * Vector2(get_viewport().get_visible_rect().size) / Vector2(img.get_size()))
 					found.append([n, eye, ray, "%d_%d_%d" % [i, k, int(pitch * 100)]])
-					if n > 6:
+					if n > 0:
+						var mark := img.duplicate()
+						for at in seen_at:
+							for dx in range(-9, 10):
+								for e in [Vector2i(dx, -9), Vector2i(dx, 9), Vector2i(-9, dx), Vector2i(9, dx)]:
+									var q: Vector2i = at + e
+									if q.x >= 0 and q.y >= 0 and q.x < mark.get_width() and q.y < mark.get_height():
+										mark.set_pixelv(q, Color.YELLOW)
+						img = mark
 						img.save_png("%s/crack_%s.png" % [out, found[-1][3]])
 	sky.env.background_color = back
 	sky.env.glow_enabled = glow
 	found.sort_custom(func(a, b): return a[0] > b[0])
 	for f in found.slice(0, 14):
 		print("crack %d pixels from %s toward %s view %s" % f)
-	ok("nothing shows through round the kitchen", total <= 4, "%d pixels in %d views" % [total, found.size()])
+	ok("nothing shows through round the kitchen", total <= 4, "%d pixels in %d views; %d more were things of that colour" % [total, found.size(), coloured])
 
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
@@ -366,7 +452,22 @@ func _sounds() -> void:
 	ok("the kettle whistles and its wren rises in the kitchen", up_here.call(h.fire.KETTLE) and h.fire.kettle.all(func(p): return up_here.call(p.global_position)), h.fire.KETTLE)
 	ok("the tea clinks and pours at the table up there", up_here.call(h.cozy.TEA_AT + Vector3.UP * 0.45) and h.cozy.tea_liquid.all(func(l): return up_here.call(l[0].global_position)), h.cozy.TEA_AT)
 	var k = room.get_node("BubbleKitchen")
-	ok("rain is heard on the kitchen's own roof, following the weather", k.roof_rain.playing and up_here.call(k.roof_rain.global_position) and k.rains.any(func(x): return x[0] == k.roof_rain), k.roof_rain.global_position)
+	var sky = room.get_node("Sky")
+	var roof: Array = sky.rain_sounds.filter(func(x): return x.at[1] == k.roof_rain)
+	ok("the weather drives the kitchen's own roof", roof.size() == 1 and roof[0].at.all(func(p): return up_here.call(p.global_position)), roof.size())
+	var was_rain: int = sky.rain
+	var runs: bool = sky.run
+	sky.run = false
+	if roof.size() == 1:
+		for r in 3:      # drizzle, steady and storm each have their own recording: that one is heard, and no other
+			sky.set_rain(r)
+			sky.snap()
+			await frames(5)
+			var heard: Array = range(3).filter(func(i): return roof[0].at[i].playing and not roof[0].at[i].stream_paused and roof[0].at[i].volume_db > -40.0)
+			ok("rain is heard on the kitchen's own roof, following the weather: %s" % ["drizzle", "steady", "storm"][r], heard == [r], heard)
+	sky.set_rain(was_rain)
+	sky.snap()
+	sky.run = runs
 	k.creak_in = 0.0
 	await frames(2)
 	ok("its rafters creak now and then", k.rafter.stream != null and k.creak_in > 30.0 and k.rafter.position.y > B.FLOOR + 2.0, k.rafter.position)
