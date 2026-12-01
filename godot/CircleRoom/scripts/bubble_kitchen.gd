@@ -46,6 +46,7 @@ var moved := 0
 var split := 0
 var mats := {}
 var book_xf := []
+var stove_light: Light3D      # its shadow only while the stove burns (FWI-153)
 var book_ink := []
 var jar_xf := []
 var jar_ink := []
@@ -107,7 +108,15 @@ func setup(r) -> void:
 	_downstairs()
 	_lights()
 	_shelve()
+	if room.player.hands.fire.fire_lamp != null:
+		stove_light = room.player.hands.fire.fire_lamp[0]
 	print("bubble: moved %d pieces, split %d, middle %s, radius %.2f, seam %.1f" % [moved, split, mid(), R2, seam()])
+
+# FWI-153: a cold stove gives no light, so its shadow (six views of everything within 12 m, the whole main room through
+# the arch) is drawn only while it burns. The look is the same.
+func _process(_dt: float) -> void:
+	if stove_light != null:
+		stove_light.shadow_enabled = room.player.hands.fire.level > 0.02
 
 # ---------------------------------------------------------------- moving what exists
 func _move() -> void:
