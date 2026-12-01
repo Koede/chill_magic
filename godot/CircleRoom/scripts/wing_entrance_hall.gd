@@ -100,9 +100,8 @@ func _stair() -> void:
 				h = GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.32) / 18.0, 0.0, 1.0)
 				for r in [j * 2 - 1, j * 2, j * 2 + 1]:
 					var zc: float = r * g.cell
-					if roundi(zc / (g.cell * 2.0)) == j:
-						var top := GY * clampf(floorf((STAIR[2] - zc) / (STAIR[2] - STAIR[3]) * 18.0) + 1.0, 0.0, 18.0) / 18.0
-						h = clampf(h, top - 0.18, top + 0.1)
+					var top := GY * clampf(floorf((STAIR[2] - zc) / (STAIR[2] - STAIR[3]) * 18.0) + 1.0, 0.0, 18.0) / 18.0
+					h = clampf(h, top - 0.18, top + 0.1)
 			heights.append(h)
 	g.heights = heights
 	for i in RIDES:
