@@ -71,6 +71,7 @@ func setup_bath(b) -> void:
 			if f.poses.has(p):
 				f.poses[p] = _draped(f, p)
 		f.poses.hoverkneel = f.poses.kneel
+		_learn_skirt(f)
 		folk_ids[who] = f
 		figures[who] = f
 		go(who, "idle", true)
@@ -90,7 +91,7 @@ func _draped(f: Dictionary, pose: String) -> Dictionary:
 		var c := _joint(skel, "J_Bip_%s_Foot" % sd)
 		caps.append([a, b, 0.1 / unit])
 		caps.append([b, c, 0.075 / unit])
-	var hip: float = {"rimsit": 0.10, "sitpouf": 0.10}.get(pose, 0.22 * f.size / 1.1075)
+	var hip: float = {"rimsit": 0.10, "sitpouf": 0.15}.get(pose, 0.22 * f.size / 1.1075)
 	var seat: float = _joint(skel, "J_Bip_L_UpperLeg").y - hip / unit
 	for i in skel.get_bone_count():
 		var parent := skel.get_bone_parent(i)
@@ -114,7 +115,7 @@ func drape(who: String) -> void:
 			caps.append([a, b, 0.1 / unit])
 			caps.append([b, c, 0.075 / unit])
 		for i in f.skirts:
-			_hang(skel, i, caps, hip.y - 0.1 / unit, draped)
+			_hang(skel, i, caps, hip.y - 0.1 / unit, draped, true)
 	var step: float = 6.0 * get_process_delta_time()
 	for top in f.skirts:
 		var chain: Array = [top]
@@ -133,7 +134,7 @@ func drape(who: String) -> void:
 func _joint(skel: Skeleton3D, bone: String) -> Vector3:
 	return skel.get_bone_global_pose(skel.find_bone(bone)).origin
 
-func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary) -> void:
+func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary, ground := false) -> void:
 	var kids := skel.get_bone_children(i)
 	if kids.is_empty():
 		return
@@ -151,6 +152,22 @@ func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary)
 				if off.length() < cap[2]:
 					b = on + off.normalized() * cap[2]
 		b.y = maxf(b.y, seat)
+		if ground:
+			# and it lies on the floor, the rim or the steps under her, never through them
+			var w: Vector3 = skel.global_transform * b
+			# over the side of a pouf, not into it
+			for r in bath.use.RSEATS:
+				if str(r.id).begins_with("pouf"):
+					var d := Vector2(w.x - r.x, w.z - r.z)
+					if d.length() < 0.25 and w.y < 0.44 and d.length() > 0.001:
+						d = d.normalized() * 0.25
+						w.x = r.x + d.x
+						w.z = r.z + d.y
+			var under := -1.0
+			for o in [Vector2(-0.05, -0.05), Vector2(0.05, -0.05), Vector2(-0.05, 0.05), Vector2(0.05, 0.05)]:
+				under = maxf(under, bath._floor(Vector2(w.x, w.z) + o) + 0.02)      # the grid is coarse: its highest corner
+			w.y = maxf(w.y, under)
+			b = skel.global_transform.affine_inverse() * w
 		var want := (b - a).normalized()
 		var parent := skel.get_bone_parent(i)
 		var above := Basis.IDENTITY if parent < 0 else skel.get_bone_global_pose(parent).basis.orthonormalized()
@@ -158,7 +175,7 @@ func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary)
 		var local := (above.inverse() * Basis(Quaternion(now, want)) * mine).get_rotation_quaternion()
 		skel.set_bone_pose_rotation(i, local)
 		list[i] = local
-	_hang(skel, kids[0], caps, seat, list)
+	_hang(skel, kids[0], caps, seat, list, ground)
 
 # a recording has finished with her: carry on from exactly the pose it left
 func take_over(who: String) -> void:
@@ -226,7 +243,7 @@ func _route(from: Vector3, s: Dictionary) -> Array:
 
 # where her root sits at a spot: on the floor when standing, or with the hips resting on the seat
 func _root_y(f: Dictionary, s: Dictionary) -> float:
-	var hip = {"rimsit": 0.10, "sitpouf": 0.10, "tallkneel": 0.50, "kneel": 0.22 * f.size / 1.1075}.get(s.pose)
+	var hip = {"rimsit": 0.10, "sitpouf": 0.15, "tallkneel": 0.50, "kneel": 0.22 * f.size / 1.1075}.get(s.pose)
 	var y: float = s.y if hip == null else s.y + hip - f.hip_height
 	return y - (0.09 if f.ghost else 0.0)
 
@@ -310,6 +327,100 @@ func _process(dt: float) -> void:
 		for s in f.sway:
 			s[1] = skel.get_bone_pose_rotation(s[0])
 		_animate(f, dt, eye)
+		if not f.skirts.is_empty():
+			drape(who)          # seated, her skirt lies over the seat and the floor rather than through them
+		clear_arms(f, dt)
+
+# how wide her skirt stands round her hips as it was modelled: [height band][which way] -> radius, in her own rest space
+const BAND := 0.04
+const WAYS := 16
+const ROOM := 0.03        # a hand keeps this far out from the cloth
+
+func _learn_skirt(f: Dictionary) -> void:
+	var skel: Skeleton3D = f.skel
+	f.skirt_size = {}
+	f.hips = skel.find_bone("J_Bip_C_Hips")
+	f.out = {"L": 0.0, "R": 0.0}
+	if f.skirts.is_empty():
+		return
+	for mi: MeshInstance3D in f.node.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s)
+			var worn := mi.get_active_material(s)
+			if m == null or not "Tops" in m.resource_name or (worn is BaseMaterial3D and worn.albedo_color.a < 0.05):
+				continue
+			var a := mi.mesh.surface_get_arrays(s)
+			var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var per := bones.size() / v.size()
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var of_skirt := func(i: int) -> bool:
+				for k in per:
+					var n := String(mi.skin.get_bind_name(bones[i * per + k]))
+					if n == "":
+						n = skel.get_bone_name(mi.skin.get_bind_bone(bones[i * per + k]))
+					if weights[i * per + k] > 0.2 and ("Skirt" in n or "Hips" in n):
+						return true
+				return false
+			# along the edges too: the panels are longer than a band is high
+			for t in idx.size():
+				var p := v[idx[t]]
+				var q := v[idx[t - 2 if t % 3 == 2 else t + 1]]
+				if not (of_skirt.call(idx[t]) and of_skirt.call(idx[t - 2 if t % 3 == 2 else t + 1])):
+					continue
+				for k in 7:
+					var at := p.lerp(q, k / 6.0)
+					var key := Vector2i(floori(at.y / BAND), _way(at))
+					f.skirt_size[key] = maxf(f.skirt_size.get(key, 0.0), Vector2(at.x, at.z).length())
+
+func _way(at: Vector3) -> int:
+	return posmod(roundi(atan2(at.x, at.z) / TAU * WAYS), WAYS)
+
+# how far a point of hers is inside her standing skirt, in metres of her own size
+func _in_skirt(f: Dictionary, p: Vector3) -> float:
+	var r := Vector2(p.x, p.z).length()
+	var deep := -1.0
+	for band in [-1, 0, 1]:
+		for w in [-1, 0, 1]:
+			var key := Vector2i(floori(p.y / BAND) + band, posmod(_way(p) + w, WAYS))
+			if f.skirt_size.has(key):
+				deep = maxf(deep, f.skirt_size[key] + ROOM - r)
+	return deep
+
+# on her feet, a hand that would hang inside her skirt is carried out to lie beside it
+func clear_arms(f: Dictionary, dt: float) -> void:
+	if f.skirt_size.is_empty():
+		return
+	var skel: Skeleton3D = f.skel
+	var up := true
+	for sd in SIDES:
+		if (_joint(skel, "J_Bip_%s_LowerLeg" % sd) - _joint(skel, "J_Bip_%s_UpperLeg" % sd)).normalized().y > -0.8:
+			up = false
+	var home: Transform3D = skel.get_bone_global_rest(f.hips) * skel.get_bone_global_pose(f.hips).affine_inverse()
+	for sd in SIDES:
+		var i := skel.find_bone("J_Bip_%s_UpperArm" % sd)
+		var shoulder: Vector3 = home * skel.get_bone_global_pose(i).origin
+		var pts := []
+		for n in ["LowerArm", "Hand", "Middle1", "Middle3", "Index3", "Thumb2", "Thumb3", "Little3"]:
+			pts.append(home * _joint(skel, "J_Bip_%s_%s" % [sd, n]))
+		pts.append(pts[0].lerp(pts[1], 0.6))
+		var side: float = signf(shoulder.x)
+		var turn := 0.0
+		if up:
+			while turn < 0.9:
+				var q := Quaternion(Vector3(0, 0, 1), side * turn)
+				if pts.all(func(p): return _in_skirt(f, shoulder + q * (p - shoulder)) <= 0.0):
+					break
+				turn += 0.03
+			if turn >= 0.9:
+				turn = 0.0          # folded across her, or reaching: no swing to the side would help
+		f.out[sd] = move_toward(f.out[sd], turn, dt * 3.0)
+		if f.out[sd] > 0.001:
+			var par := skel.get_bone_global_pose(skel.get_bone_parent(i)).basis.orthonormalized()
+			var axis: Vector3 = skel.get_bone_global_pose(f.hips).basis.orthonormalized() * skel.get_bone_global_rest(f.hips).basis.orthonormalized().inverse() * Vector3(0, 0, 1)
+			var local := (par.inverse() * Basis(Quaternion(axis, side * f.out[sd])) * par).get_rotation_quaternion()
+			skel.set_bone_pose_rotation(i, local * skel.get_bone_pose_rotation(i))
 
 func step_legs(f: Dictionary, dt: float) -> void:
 	var node: Node3D = f.node

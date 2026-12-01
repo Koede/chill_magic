@@ -19,6 +19,8 @@ var foam_p: GPUParticles3D
 var bubbles_p: GPUParticles3D
 var wynn_bubbles: GPUParticles3D
 var steam_level := 0.6
+var rafts: Rafts                     # the foam and rising bubbles (Rafts, below); the old flat foam and drifting balls rest
+const RESTING_FOAM := 0.12
 
 func setup(room: Node3D) -> void:
 	water_mat = ShaderMaterial.new()
@@ -157,8 +159,8 @@ func _bubble_mesh(r: float) -> SphereMesh:
 	var s := SphereMesh.new()
 	s.radius = r
 	s.height = r * 2.0
-	s.radial_segments = 12
-	s.rings = 6
+	s.radial_segments = 24
+	s.rings = 10
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/bubble.gdshader")
 	s.material = m
@@ -198,22 +200,22 @@ func attach_wynn(root: Node3D, height: float) -> void:
 	pm.initial_velocity_min = 0.02
 	pm.initial_velocity_max = 0.08
 	pm.gravity = Vector3.ZERO
-	pm.scale_min = 0.4
-	pm.scale_max = 1.8
+	pm.scale_min = 0.25
+	pm.scale_max = 2.4
 	pm.turbulence_enabled = true
 	pm.turbulence_noise_strength = 0.08
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
 	pm.emission_ring_axis = Vector3.UP
-	pm.emission_ring_radius = 0.26 * height / 1.6
-	pm.emission_ring_inner_radius = 0.13 * height / 1.6
-	pm.emission_ring_height = height * 0.4
+	pm.emission_ring_radius = 0.3 * height / 1.6
+	pm.emission_ring_inner_radius = 0.16 * height / 1.6
+	pm.emission_ring_height = height * 0.3      # knees to waist: risen for their whole life they still stop below her chin
 	p.process_material = pm
 	p.draw_pass_1 = _bubble_mesh(0.03)
 	p.amount = 220
-	p.lifetime = 5.0
+	p.lifetime = 4.0
 	p.preprocess = 3.0
 	p.local_coords = false
-	p.position = Vector3(0, height * 0.55, 0)
+	p.position = Vector3(0, height * 0.42, 0)
 	p.visibility_aabb = AABB(Vector3(-1, -0.5, -1), Vector3(2, 3, 2))
 	root.add_child(p)
 	wynn_bubbles = p
@@ -229,8 +231,21 @@ func steam(level: float) -> void:
 	steam_p.amount_ratio = clampf(steam_level / 1.5, 0.05, 1.0)
 
 func foam(level: float) -> void:
+	if rafts != null:
+		rafts.level = maxf(RESTING_FOAM, level)
+		return
 	foam_p.emitting = level > 0.01
 	foam_p.amount_ratio = clampf(level, 0.05, 1.0)
+
+func use_rafts(bath) -> void:
+	rafts = Rafts.new()
+	add_child(rafts)
+	rafts.setup(bath)
+	rafts.level = RESTING_FOAM
+	foam_p.emitting = false
+	foam_p.visible = false
+	bubbles_p.emitting = false
+	bubbles_p.visible = false
 
 func splash(x: float, z: float) -> void:
 	splash_p.position = Vector3(x, WATER_Y, z)
@@ -239,3 +254,241 @@ func splash(x: float, z: float) -> void:
 	await get_tree().create_timer(0.5).timeout
 	splash_p.position = LIMPACT
 	splash_p.emitting = stream_on
+
+
+class Rafts:
+	extends Node3D
+	## Foam and soap bubbles on the bath (after web/bathhouse/lb-water.js): rafts of foam in clusters of mixed sizes that
+	## gather along the tub's walls and round whoever is in the water, drift, and part when someone moves through them; now
+	## and then one breathes out a bubble that rises with a wobble and pops. Two instanced meshes, a fixed number of each.
+	## Rules kept every frame: a bubble pops before it reaches a face or the pipe, and nothing is drawn outside the water
+	## or inside the rim. Foam and bubbles are decoration, never clothing (design bible section 20, row 42).
+
+	const Y := -0.12                          # the water
+	const LO := Vector2(2.06, 1.36)           # the open water, a little in from the tub's walls (x, z)
+	const HI := Vector2(4.34, 4.44)
+	const FOAM := 420
+	const BUBBLES := 70
+	const KEEP_CLEAR := 0.22                  # no bubble this near a face or the pipe
+
+	var foam: MultiMeshInstance3D
+	var air: MultiMeshInstance3D
+	var level := 0.0                          # how much foam there is (0..1), set by the wash
+	var shown := 0.0
+	var fp := PackedVector2Array()            # foam: where, which way it drifts, how big
+	var fv := PackedVector2Array()
+	var fr := PackedFloat32Array()
+	var home := PackedVector2Array()
+	var bp := PackedVector3Array()            # bubbles: where, how big, age, life, a wobble phase
+	var bv := PackedVector3Array()
+	var br := PackedFloat32Array()
+	var age := PackedFloat32Array()
+	var life := PackedFloat32Array()
+	var phase := PackedFloat32Array()
+	var t := 0.0
+	var bodies := []                          # [position, velocity] of things in the water this frame
+	var _last := {}
+	var avoid := []                           # faces and the pipe: points no bubble may come near
+	var bath
+
+	func setup(b) -> void:
+		bath = b
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 21
+		# clusters: most along the walls, some out in the open, each a few big blobs with many small ones round them
+		var centres := []
+		for i in 34:
+			var c := Vector2(rng.randf_range(LO.x, HI.x), rng.randf_range(LO.y, HI.y))
+			if i < 24:
+				match i % 4:
+					0: c.x = LO.x + 0.05
+					1: c.x = HI.x - 0.05
+					2: c.y = LO.y + 0.05
+					3: c.y = HI.y - 0.05
+			centres.append(c)
+		for i in FOAM:
+			var c: Vector2 = centres[i % centres.size()]
+			var r := 0.006 + 0.028 * pow(rng.randf(), 3.0)            # many small, a few large
+			var at := c + Vector2(rng.randfn(0.0, 0.07), rng.randfn(0.0, 0.07)) * (1.0 + r * 20.0)
+			fp.append(_inside(at))
+			home.append(fp[-1])
+			fv.append(Vector2.ZERO)
+			fr.append(r)
+		foam = _pool(FOAM, _dome(), "foam")
+		air = _pool(BUBBLES, _ball(), "bubble")
+		for i in BUBBLES:
+			bp.append(Vector3.ZERO)
+			bv.append(Vector3.ZERO)
+			br.append(0.0)
+			age.append(0.0)
+			life.append(0.0)
+			phase.append(rng.randf() * TAU)
+
+	func _inside(p: Vector2) -> Vector2:
+		return p.clamp(LO, HI)
+
+	func _pool(n: int, mesh: Mesh, kind: String) -> MultiMeshInstance3D:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = mesh
+		mm.instance_count = n
+		mm.visible_instance_count = 0
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = mm
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.name = kind
+		add_child(m)
+		m.custom_aabb = AABB(Vector3(LO.x - 0.3, Y - 0.2, LO.y - 0.3), Vector3(HI.x - LO.x + 0.6, 1.6, HI.y - LO.y + 0.6))
+		return m
+
+	# a flattened dome of foam: soft white with a faint film of colour where it turns away from you
+	func _dome() -> Mesh:
+		var s := SphereMesh.new()
+		s.radius = 1.0
+		s.height = 1.0
+		s.is_hemisphere = true
+		s.radial_segments = 24
+		s.rings = 6
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/foam.gdshader")
+		s.material = m
+		return s
+
+	func _ball() -> Mesh:
+		var s := SphereMesh.new()
+		s.radius = 1.0
+		s.height = 2.0
+		s.radial_segments = 24
+		s.rings = 12
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/bubble.gdshader")
+		m.set_shader_parameter("base_alpha", 0.03)
+		m.set_shader_parameter("rim_alpha", 0.6)
+		s.material = m
+		return s
+
+	## what is in the water this frame, and where faces are
+	func _gather(dt: float) -> void:
+		bodies.clear()
+		avoid.clear()
+		var points := {}
+		for who in bath.folk:
+			var skel := Folk._find_skel(bath.folk[who])
+			if skel == null or not bath.folk[who].visible:
+				continue
+			for bone in ["J_Bip_C_Hips", "J_Bip_L_LowerLeg", "J_Bip_R_LowerLeg", "J_Bip_L_Foot", "J_Bip_R_Foot", "J_Bip_L_Hand", "J_Bip_R_Hand"]:
+				var i := skel.find_bone(bone)
+				if i >= 0:
+					points[who + bone] = skel.global_transform * skel.get_bone_global_pose(i).origin
+			var head := skel.find_bone("J_Bip_C_Head")
+			if head >= 0:
+				avoid.append(skel.global_transform * skel.get_bone_global_pose(head).origin)
+		var you: Node3D = bath.wash.get("you") if bath.wash != null else null
+		var skel: Skeleton3D = null
+		if you != null and you.visible:
+			skel = Folk._find_skel(you)
+		elif bath.body != null and bath.body.visible:
+			skel = bath.body.skel
+		if skel != null:
+			for bone in ["J_Bip_C_Hips", "J_Bip_C_Chest", "J_Bip_L_LowerLeg", "J_Bip_R_LowerLeg", "J_Bip_L_Hand", "J_Bip_R_Hand", "J_Bip_L_Foot", "J_Bip_R_Foot"]:
+				var i := skel.find_bone(bone)
+				if i >= 0:
+					points["you" + bone] = skel.global_transform * skel.get_bone_global_pose(i).origin
+		avoid.append(bath.cam.global_position)
+		if bath.pipe_ritual != null and bath.pipe_ritual.active:
+			avoid.append(bath.pipe_ritual.pipe.global_position)
+		for k in points:
+			var p: Vector3 = points[k]
+			var v := Vector3.ZERO
+			if _last.has(k):
+				v = (p - _last[k]) / maxf(dt, 0.001)
+			_last[k] = p
+			if absf(p.y - Y) < 0.35 and p.x > LO.x - 0.1 and p.x < HI.x + 0.1 and p.z > LO.y - 0.1 and p.z < HI.y + 0.1:
+				bodies.append([Vector2(p.x, p.z), Vector2(v.x, v.z)])
+
+	func _process(dt: float) -> void:
+		dt = minf(dt, 0.1)
+		t += dt
+		shown = move_toward(shown, level, dt * 0.25)
+		var n := int(FOAM * clampf(shown, 0.0, 1.0))
+		foam.multimesh.visible_instance_count = n
+		if n == 0 and _alive() == 0:
+			air.multimesh.visible_instance_count = 0
+			return
+		_gather(dt)
+		var mm := foam.multimesh
+		for i in n:
+			var p := fp[i]
+			var v := fv[i]
+			# a slow drift, a pull back toward where its raft is, and room made for anyone moving through
+			v += Vector2(sin(t * 0.21 + i * 0.7), cos(t * 0.17 + i * 1.3)) * 0.004 * dt
+			v += (home[i] - p) * 0.06 * dt
+			for body in bodies:
+				var d: Vector2 = p - body[0]
+				var reach := 0.16 + 0.12 * minf(1.0, body[1].length() * 2.0)
+				if d.length() < reach and d.length() > 0.0001:
+					v += d.normalized() * (reach - d.length()) * (0.4 + body[1].length()) * dt * 6.0
+			v *= exp(-1.6 * dt)
+			p = _inside(p + v * dt)
+			fp[i] = p
+			fv[i] = v
+			var r := fr[i]
+			var bob := 0.002 * sin(t * 1.3 + i)
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r, r * 0.75, r)), Vector3(p.x, Y + bob, p.y)))
+			mm.set_instance_color(i, Color(1, 1, 1, float(i % 7) / 7.0))
+		# now and then the foam breathes out a bubble
+		if n > 0 and randf() < dt * (0.6 + 2.0 * shown):
+			var j := randi() % n
+			_spawn(Vector3(fp[j].x, Y + fr[j] * 0.6, fp[j].y), randf_range(0.006, 0.026))
+		_bubbles(dt)
+
+	func _alive() -> int:
+		var k := 0
+		for i in BUBBLES:
+			if life[i] > 0.0:
+				k += 1
+		return k
+
+	func _spawn(at: Vector3, r: float) -> void:
+		for i in BUBBLES:
+			if life[i] <= 0.0:
+				bp[i] = at
+				bv[i] = Vector3(randf_range(-0.02, 0.02), randf_range(0.04, 0.09), randf_range(-0.02, 0.02))
+				br[i] = r
+				age[i] = 0.0
+				life[i] = randf_range(2.5, 6.0)
+				return
+
+	func _bubbles(dt: float) -> void:
+		var mm := air.multimesh
+		var top := 0
+		for i in BUBBLES:
+			if life[i] <= 0.0:
+				mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO))
+				continue
+			age[i] += dt
+			bv[i].y = move_toward(bv[i].y, 0.03, dt * 0.02)
+			bp[i] += (bv[i] + Vector3(sin(t * 1.7 + phase[i]) * 0.015, 0.0, cos(t * 1.3 + phase[i]) * 0.015)) * dt
+			var near := false
+			for a in avoid:
+				if bp[i].distance_to(a) < KEEP_CLEAR + br[i]:
+					near = true
+			var out: bool = bp[i].x < LO.x or bp[i].x > HI.x or bp[i].z < LO.y or bp[i].z > HI.y
+			var k := 1.0
+			if age[i] > life[i] or near or out:
+				# a pop: it swells a touch and is gone in a tenth of a second
+				if age[i] < life[i]:
+					life[i] = age[i]
+				k = 1.0 + 0.2 * (age[i] - life[i]) / 0.1
+				if age[i] - life[i] > 0.1:
+					life[i] = 0.0
+					if bath.sound != null and br[i] > 0.015 and randf() < 0.3:
+						bath.sound.pop()
+					continue
+			var grow := minf(1.0, age[i] * 3.0)
+			var wob := 0.08 * sin(t * 9.0 + phase[i])
+			var r := br[i] * grow * k
+			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r * (1.0 + wob), r * (1.0 - wob), r * (1.0 + wob * 0.6))), bp[i]))
+			top = i + 1
+		mm.visible_instance_count = top
