@@ -2519,6 +2519,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 62 | Where the castle layout in the code (data/castle.json) and the plan document differ in heights or positions, the code's layout wins and the document is corrected | Creator's answer, 30 November 2026 | Creator |
 | 63 | Elenwë's swimsuit keeps the higher leg line along the leg crease (the seat stays fully covered), as the creator chose | Creator's answer, 30 November 2026 | Creator |
 | 64 | The six student residents (Ashworth, Ross, Crane, Moreau, Park, Sandoval) are adults aged 18 in the data; the creator chose to age them up, 1 Dec 2026 | Creator's decision | Creator |
+| 65 | Every resident is fully animated, Pip the cat and Bartleby the owl included: rigged figures that breathe, look, move, sit, walk and gesture. No static or statue-like residents. A figure without a skeleton and animations is not finished | Creator: "these things are going to be like fully animated. The cat too. They're not just like these static little things" (2026-11-30) | Creator |
 
 ### Open questions for the creator
 
