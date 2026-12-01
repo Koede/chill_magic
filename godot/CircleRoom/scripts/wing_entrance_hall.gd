@@ -383,6 +383,8 @@ func _hinges() -> void:
 		var leaf: Node3D = room.nodes[d[0]]
 		leaf.position = at
 		leaf.scale = Vector3(0.95, 1, 1)
+		var out: float = 5.0 - 1.29 * d[1]      # its post, so no daylight shows past the hinge
+		Castle.box(room, Vector3(minf(at.x + 0.01 * d[1], out), 0, 7.955), Vector3(maxf(at.x + 0.01 * d[1], out), 3.14, 8.12), Castle.mat("dark"))
 		for s in room.data.ix[DOORS].steps:
 			for tr in s.tracks:
 				if tr.n == d[0]:
