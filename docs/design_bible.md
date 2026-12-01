@@ -2521,6 +2521,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 64 | The six student residents (Ashworth, Ross, Crane, Moreau, Park, Sandoval) are adults aged 18 in the data; the creator chose to age them up, 1 Dec 2026 | Creator's decision | Creator |
 | 65 | Every resident is fully animated, Pip the cat and Bartleby the owl included: rigged figures that breathe, look, move, sit, walk and gesture. No static or statue-like residents. A figure without a skeleton and animations is not finished | Creator: "these things are going to be like fully animated. The cat too. They're not just like these static little things" (2026-11-30) | Creator |
 | 66 | Pip is a black cat. His figure is to be the CC-BY "Toon Cat FREE" by omabuarts (Sketchfab), recoloured black and credited, replacing the statue-based grey tabby once it is rigged, animated and checked | Creator liked that model and chose: "Orange. Or no, make him a black cat" (2026-11-30) | Creator |
+| 67 | Bartleby's figure is, for now only, the animated "Barn owl" by Joacooficial (Sketchfab, marked CC-BY 4.0), credited. It is a stand-in: its origin is unconfirmed (its structure suggests it may come from a commercial game), so it is replaced before the game is sold or shared unless the origin checks out | Creator chose the stand-in (2026-11-30) | Creator and Claude |
 
 ### Open questions for the creator
 
