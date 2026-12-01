@@ -18,16 +18,27 @@
    {"type": "plain", "to": 1.0}
   ],
   "doors": {
-   "far": {"end": true, "to": "entrance-hall/gallery", "sign": "The stair head", "note": "one stair head: the Entrance Hall now, the west-wing upper rooms when they are built (row 59)"},
-   "down": {"at": 0.86, "side": "library", "to": "library/top", "sign": "Down to the Library"},
-   "charms": {"at": 0.86, "side": "wall", "closed": "Charms and Divination, half a flight up. Locked for tonight.", "sign": "Charms"}
-  }
+   "far": {"end": true, "to": "entrance-hall/gallery", "sign": "The Stair Head", "arrive": [16.5, 1.0, -1], "note": "one stair head: the Entrance Hall now, the west-wing upper rooms when they are built (row 59)"},
+   "down": {"at": 0.86, "side": "library", "to": "library/top", "sign": "Down to the Library", "arrive": [14.6, 1.05, -1]},
+   "charms": {"at": 0.86, "side": "wall", "closed": "Charms and Divination, half a flight up. Locked for tonight.", "sign": "Charms"},
+   "west": {"at": 0.952, "side": "wall", "closed": "The west wing stair is roped off: Charms and the Baths are shut this way for tonight.", "sign": "West Wing"}
+  },
+  "seat": 13.85,
+  "rail": "The library, small and far below: the fire, the lamps, the floating books. Nobody down there can see you.",
+  "remarks_about": "Elenwe's own lines about the library (data/lines.csv SYS_IDLE_ANY_FULL_004 and 021, ASK_ABOUT_PLACE_LIBRARY_FULL_001, ASK_ABOUT_CASTLE_ANY_FULL_001; godot data/together.json say.elenwe.idle), said as she walks it with you; from and to are metres along the hallway",
+  "remarks": [
+   {"from": 1.2, "to": 4.0, "line": "Floating books, behave. Go back to your shelf."},
+   {"from": 4.0, "to": 6.4, "line": "The fire's making shapes again. That one's a fox."},
+   {"from": 6.4, "to": 10.0, "line": "The library is the heart of the castle. Four hundred years of books, and one hearth for all of them."},
+   {"from": 10.0, "to": 13.0, "line": "One of the floating books in the library bit Tobiah yesterday. He deserved it. He was dog-earing."},
+   {"from": 13.0, "to": 17.6, "line": "Wrenhaven was founded by three scholars four hundred years ago. Their initials are on the library mantel."}
+  ]
  },
 
  "rooms": {
   "circle": {"title": "Wren Tower", "scene": "res://main.tscn", "at": [-3.0, 9.6, 1.5], "size": [4.5, 6.0, 4.5], "doors": {
-   "run_far": {"run": true},
-   "run_down": {"run": true}
+   "run_far": {"run": "far"},
+   "run_down": {"run": "down"}
   }},
   "bath": {"title": "The Lantern Bath", "scene": "res://scenes/bath.tscn", "at": [-30.0, 7.2, 8.0], "size": [9, 3.5, 7], "doors": {}},
 
@@ -45,7 +56,7 @@
   "library": {"title": "The Library", "scene": "res://scenes/wings/library.tscn", "at": [5.0, 0.0, -2.0], "size": [18, 14, 12.7], "doors": {
    "great": {"live": true, "thing": "try the great doors", "to": "entrance-hall/library", "label": "go through to the Entrance Hall", "sign_at": [0.0, 3.25, -1.28, 0], "sign": "The Entrance Hall", "arrive": [0.0, -0.1, 3.1416, 0]},
    "west": {"thing": "open the west door", "to": "west-corridor/library", "label": "go out to the west corridor", "sign_at": [-8.88, 2.55, 0.0, 90], "sign": "The West Corridor", "arrive": [-7.7, 0.0, -1.5708, 0]},
-   "top": {"thing": "climb up to the top balcony", "to": "circle/run_down", "label": "go up to the top balcony", "arrive": [5.0, 0.8, 0.0, 1]},
+   "top": {"live": true, "thing": "climb up to the top balcony", "to": "circle/run_down", "label": "go up to the top balcony", "arrive": [5.0, 0.8, 0.0, 1]},
    "court": {"thing": "look out at the Fountain Court", "sign_at": [8.88, 2.7, 5.5, -90], "sign": "The Fountain Court"},
    "study": {"thing": "open the Study door", "closed": "The Study door sticks. Another night.", "sign_at": [-2.2, 7.15, -1.28, 0], "sign": "The Study"},
    "elenwe": {"thing": "knock at Elenw", "closed": "No answer. Her door is latched.", "sign_at": [-7.3, 7.15, 11.18, 180], "sign": "Elenwë"},
