@@ -1,18 +1,32 @@
 extends Node
-## Residents check: godot --path . -- --residentstest [--resident=<id>]
+## Residents check: godot --path . -- --residentstest [--resident=<id>] [--photo=<file.png>]
 ## One section per resident so each can hold one grid cell: --resident=pip, --resident=bartleby, ...
-## Checks: the resident's data is complete (name, model file, pose, tone, lines), a figure is placed at the spot
-## when the model file exists (a missing model is reported, not a failure), the spot sits inside the circle room's
-## radius, and each situation has at least one line. Scripts ask Slot for the result.
+## Checks: the resident's data is complete (name, model file, pose, tone, lines); a figure with a model is placed at
+## its spot, its mesh is drawn, it can be spoken to (a line, shown in the subtitle), and its footprint is clear of the
+## room's solids (model/CircleRoom.json). A model that is held back or not placed FAILS; a missing model is only
+## reported. --photo saves one picture of the placed figure from a little way off, to be judged by eye.
+## Scripts ask Slot for the result.
 
 @onready var room = get_parent()
 var bad := 0
+
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
 	Slot.result(self, what, good)
 	if not good:
 		bad += 1
+
+
+func _footprint_clear(at: Vector3, r: float) -> bool:
+	var data = room.data
+	if Vector2(at.x - 1.36, at.z - 1.2).length() > 2.25 - r:
+		return false
+	for s in data.solids:
+		if at.x > s.x0 - r and at.x < s.x1 + r and at.z > s.z0 - r and at.z < s.z1 + r:
+			return false
+	return true
+
 
 func _drawn_meshes(n: Node) -> int:
 	var count := 0
@@ -21,11 +35,15 @@ func _drawn_meshes(n: Node) -> int:
 			count += 1
 	return count
 
+
 func _ready() -> void:
 	var only := ""
+	var photo := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--resident="):
 			only = a.substr("--resident=".length())
+		if a.begins_with("--photo="):
+			photo = a.substr("--photo=".length())
 	await get_tree().create_timer(1.0).timeout
 	var res = room.get_node_or_null("Residents")
 	if res == null:
@@ -34,6 +52,7 @@ func _ready() -> void:
 		return
 	for line in res.report():
 		print(line)
+	var shown := ""
 	for rec in res.records:
 		if only != "" and rec.id != only:
 			continue
@@ -48,10 +67,19 @@ func _ready() -> void:
 			print("SKIP %s: no spot in the circle room yet" % id)
 		var has_model := ResourceLoader.exists(rec.model)
 		if res.people.has(id):
-			ok("%s: figure placed" % id, true, res.people[id].position)
-			var drawn := _drawn_meshes(res.people[id])
+			var figure: Node3D = res.people[id]
+			ok("%s: figure placed" % id, true, figure.position)
+			var drawn := _drawn_meshes(figure)
 			ok("%s: mesh drawn" % id, drawn > 0, "%d visible meshes" % drawn)
-			ok("%s: can be spoken to" % id, res.talk_wired, "E-talk is not wired to residents yet")
+			ok("%s: can be spoken to" % id, res.talk_wired, "room has speak_line")
+			var line: String = res.talk(id)
+			ok("%s: talk gives a line" % id, line != "", line.substr(0, 60))
+			ok("%s: subtitle shows it" % id, line != "" and room.speech.text.contains(rec.name), room.speech.text.substr(0, 60))
+			var fp := _footprint_clear(Vector3(rec.spot[0], 0, rec.spot[2]), 0.14)
+			ok("%s: footprint clear of room solids" % id, fp, "0.14 m radius, from model/CircleRoom.json")
+			if photo != "" and (only == "" or only == id) and shown == "":
+				shown = id
+				await _photograph(figure, photo)
 		elif has_model and not rec.get("ready", true):
 			ok("%s: figure placed" % id, false, "held back: talk and the room clip check have not passed")
 		elif has_model:
@@ -59,3 +87,16 @@ func _ready() -> void:
 		else:
 			print("SKIP %s: no model yet (%s)" % [id, rec.model])
 	Slot.finish(self, bad)
+
+
+## One picture of a placed figure from a little way off, at her height: judged by eye, not by the check.
+func _photograph(figure: Node3D, path: String) -> void:
+	var cam := Camera3D.new()
+	room.add_child(cam)
+	var at := figure.global_position
+	cam.global_position = at + Vector3(0.0, 0.45, 1.1).rotated(Vector3.UP, figure.rotation.y)
+	cam.look_at(at + Vector3(0, 0.2, 0), Vector3.UP)
+	cam.make_current()
+	await get_tree().create_timer(0.6).timeout
+	get_viewport().get_texture().get_image().save_png(path)
+	print("PHOTO saved ", path)

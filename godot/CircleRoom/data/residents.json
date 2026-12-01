@@ -9,12 +9,16 @@
    "model": "res://model/folk/pip.glb",
    "room": "circle",
    "fallback": "",
-   "spot": null,
-   "yaw": 180,
+   "spot": [
+    0.16,
+    0.0,
+    0.3
+   ],
+   "yaw": 53.1,
    "pose": "sit",
    "tone": "reserved",
-   "ready": false,
-   "note": "Kitchen range and bed in the castle; provisional spot by the rug in the circle room.",
+   "ready": true,
+   "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
    "lines": [
     {
