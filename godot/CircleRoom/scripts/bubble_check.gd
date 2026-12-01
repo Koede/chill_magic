@@ -38,6 +38,8 @@ func press(k: Key, down: bool) -> void:
 	Slot.send(self, e)
 
 func shot(title: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return      # nothing is ever drawn there, so the wait below would never end
 	await frames(5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, title])
@@ -105,7 +107,9 @@ func _ready() -> void:
 		await _hours()
 	if only in ["", "walks"] and on:
 		await _walks()
-		_sounds()
+		await _sounds()
+	if only == "desk" and on:
+		await _desk()
 	if only in ["", "speed"]:
 		await _speed()
 	print("bubble check: %d failed" % bad)
@@ -126,6 +130,7 @@ func _pictures() -> void:
 		["10_alcove_wash_stand", new2(150, 1.3), new3(175, 2.7, 0.8)],
 		["11_juniper_up_there", new2(60, 1.7), new3(215, 0.75, 0.6)],
 		["12_downstairs_fireplace", old2(315, 1.1), old3(135, 2.4, 0.9)],
+		["19_hearth_window", old2(315, 0.8), old3(135, 2.5, 1.45)],
 		["13_main_floor_arch_from_the_side", old2(90, 1.2), old3(215, 2.2, 1.3)],
 		["14_threshold_looking_out", new2(20, 1.25), old3(20, 1.0, 0.6)],
 		["16_looking_down_from_the_ledge", new2(345, 1.95), old3(20, 1.4, 0.4)],
@@ -142,24 +147,35 @@ func TH_() -> float:
 	return B.TH
 
 func _hours() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("NOT RUN hours: brightness is read from the picture, so it needs a window")
+		return
 	for i in 3:
 		hour(i)
 		view(old2(0, 1.0), old3(160, 2.2, 1.0))
-		await frames(30)
-		var tag: String = ("after_" if on else "before_") + ["night", "dawn", "golden"][i]
-		await shot("main_" + tag)
-		var img := get_viewport().get_texture().get_image()
-		img.resize(64, 36, Image.INTERPOLATE_LANCZOS)
-		var sum := 0.0
-		for y in 36:
-			for x in 64:
-				sum += img.get_pixel(x, y).get_luminance()
-		print("brightness %s %.4f" % [tag, sum / (64 * 36)])
+		var kitchen = room.get_node_or_null("BubbleKitchen")
+		var parts := [] if kitchen == null else [kitchen.window_sun, kitchen.get_node_or_null("HearthWindow")].filter(func(x): return x != null)
+		for with_window in ([false, true] if not parts.is_empty() else [true]):
+			for x in parts:      # FWI-146: the same view without the hearth window and its sun, then with them
+				x.visible = with_window
+			await frames(30)
+			var tag: String = ("after_" if on else "before_") + ("" if with_window or parts.is_empty() else "nowindow_") + ["night", "dawn", "golden"][i]
+			await shot("main_" + tag)
+			print("brightness %s %.4f" % [tag, _brightness()])
 		if on:
 			view(new2(100, 1.6), new3(250, 2.0, 0.8))
-			await shot("new_" + tag)
+			await shot("new_after_" + ["night", "dawn", "golden"][i])
 
 # hold W and steer through the points
+func _brightness() -> float:
+	var img := get_viewport().get_texture().get_image()
+	img.resize(64, 36, Image.INTERPOLATE_LANCZOS)
+	var sum := 0.0
+	for y in 36:
+		for x in 64:
+			sum += img.get_pixel(x, y).get_luminance()
+	return sum / (64 * 36)
+
 func _walk(title: String, points: Array) -> void:
 	press(KEY_W, true)
 	var highest := 0.0
@@ -190,6 +206,7 @@ func _walks() -> void:
 	await _walk("you walk all round the tea table", [new2(120, 1.7), new2(170, 1.7), new2(215, 1.9), new2(270, 1.7), new2(330, 1.7), new2(20, 1.2)])
 	await _walk("you walk down again", [new2(20, 1.5), old2(TH_(), 1.2), old2(90, 0.6)])
 	ok("you are back on the main floor", absf(me.floor_y) < 0.03, me.floor_y)
+	await _desk()
 	for th in range(0, 360, 5):      # push outward from everywhere: never out through a wall, never off the floor
 		for from in [new2(th, 0.9), old2(th, 1.2)]:
 			var p: Vector2 = me.collide(from)
@@ -202,9 +219,52 @@ func _walks() -> void:
 			var closet: bool = p.x > 2.8 and absf(p.y - B.C.z) < 0.3
 			if r_new > B.R2 and r_old > B.RAD and not den and not closet:
 				ok("pushed out at bearing %d" % th, false, p)
-	view(old2(90, 1.0), old3(TH_(), 2.0, 1.0))
+	view(old2(45, 1.5), old3(TH_(), 2.0, 1.0))
 	for who in ["elenwe", "juniper"]:
 		await _girl(who)
+
+# FWI-256: walking by the desk threw you up into the kitchen. One step of your feet moves you one step, never across the
+# room: from all over the main floor in every direction, and with the keys along the desk, folded up and down.
+func _desk() -> void:
+	var desk: Dictionary = room.parts.desk
+	var was_on: bool = desk.on
+	for open_ in [false, true]:
+		desk.on = open_
+		await get_tree().create_timer(1.6).timeout
+		var worst := 0.0
+		var where := []
+		var leaps := 0
+		for ix in 60:
+			for iz in 60:
+				var from: Vector2 = B.flat2(B.C) + Vector2(ix - 30, iz - 30) * 0.075
+				if not me.clear_at(from):
+					continue
+				for a in 16:
+					var by := Vector2.RIGHT.rotated(a * PI / 8.0) * 0.06
+					var to: Vector2 = me.collide(from + by)
+					var d := to.distance_to(from)
+					if d > 0.45:
+						leaps += 1
+					if d > worst:
+						worst = d
+						where = [from, to]
+		ok("no step on the main floor throws you across it (desk %s)" % ("down" if open_ else "up"), leaps == 0, "%d leaps, longest %.2f m %s" % [leaps, worst, where])
+		for path in [[-70, 70, 1.5], [70, -70, 1.75], [-60, 60, 1.95], [0, 0, 2.2], [20, 20, 2.2], [-20, -20, 2.2], [45, 45, 2.2], [-45, -45, 2.2]]:
+			view(me.collide(old2(path[0] if path[0] != path[1] else path[0], 1.5 if path[0] != path[1] else 0.6)), old3(0, 2.0, 1.0))
+			press(KEY_W, true)
+			var far := 0.0
+			var high := 0.0
+			for i in 90:
+				var goal := old2(lerpf(path[0], path[1], i / 89.0), path[2] + 0.1)
+				var d: Vector2 = goal - me.pos
+				me.yaw = atan2(-d.x, -d.y)
+				var last: Vector2 = me.pos
+				await get_tree().process_frame
+				far = maxf(far, me.pos.distance_to(last))
+				high = maxf(high, me.floor_y)
+			press(KEY_W, false)
+			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
+	desk.on = was_on
 
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
@@ -213,6 +273,11 @@ func _sounds() -> void:
 	ok("the stove's sounds come from the kitchen", up_here.call(h.fire.STOVE) and h.fire.fire_sound != null and up_here.call(h.fire.fire_sound.global_position), [h.fire.STOVE, h.fire.fire_sound.global_position if h.fire.fire_sound else null])
 	ok("the kettle whistles and its wren rises in the kitchen", up_here.call(h.fire.KETTLE) and h.fire.kettle.all(func(p): return up_here.call(p.global_position)), h.fire.KETTLE)
 	ok("the tea clinks and pours at the table up there", up_here.call(h.cozy.TEA_AT + Vector3.UP * 0.45) and h.cozy.tea_liquid.all(func(l): return up_here.call(l[0].global_position)), h.cozy.TEA_AT)
+	var k = room.get_node("BubbleKitchen")
+	ok("rain is heard on the kitchen's own roof, following the weather", k.roof_rain.playing and up_here.call(k.roof_rain.global_position) and k.rains.any(func(x): return x[0] == k.roof_rain), k.roof_rain.global_position)
+	k.creak_in = 0.0
+	await frames(2)
+	ok("its rafters creak now and then", k.rafter.stream != null and k.creak_in > 30.0 and k.rafter.position.y > B.FLOOR + 2.0, k.rafter.position)
 	ok("the hints point to the blue door, not the stove", not str(h.SECRETS).contains("by the stove"))
 
 func _girl(who: String) -> void:
@@ -282,6 +347,11 @@ func _speed() -> void:
 		await frames(200)
 		var ms := (Time.get_ticks_usec() - from) / 200000.0
 		print("speed %s, %s: %.1f ms (%.0f fps), %d draws" % ["with" if on else "without", s, ms, 1000.0 / ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	for s in spots:
+		view(spots[s][0], spots[s][1])
+		await _cost(s)
+	if Slot.has(self, "--lights"):
+		await _cost_of_lights(room)
 	if on:      # FWI-153: what the view back through the arch costs, piece by piece (each put back after)
 		view(new2(200, 1.6), new3(20, 2.4, 0.9))
 		var fire = me.hands.fire
@@ -304,6 +374,26 @@ func _speed() -> void:
 			fix.visible = false
 			await _draws("mesh_fix's own added pieces hidden (%d meshes)" % fix.find_children("*", "GeometryInstance3D", true, false).size())
 			fix.visible = true
+
+# what one view costs: time, draws and triangles for the picture itself and for the shadows
+func _cost(what: String) -> void:
+	await frames(20)
+	var v := get_viewport()
+	var from := Time.get_ticks_usec()
+	await frames(100)
+	var ms := (Time.get_ticks_usec() - from) / 100000.0
+	var of := func(t: int, i: int) -> int: return v.get_render_info(t, i)
+	print("cost %s: %.1f ms; picture %d draws %d k triangles; shadows %d draws %d k triangles" % [what, ms,
+		of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+		of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
+
+# every shadowed light, its shadow put out alone: what each one costs
+func _cost_of_lights(root: Node) -> void:
+	for l in root.find_children("*", "Light3D", true, false):
+		if l.shadow_enabled and l.is_visible_in_tree():
+			l.shadow_enabled = false
+			await _cost("without the shadow of %s at %s, reach %.1f" % [l.name, l.global_position, l.get_param(Light3D.PARAM_RANGE)])
+			l.shadow_enabled = true
 
 func _draws(what: String) -> void:
 	await frames(20)
