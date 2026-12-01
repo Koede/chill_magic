@@ -8,6 +8,7 @@ extends Node3D
 const Castle := preload("res://scripts/castle.gd")
 const X := 9.0
 const NEAR := -1.4
+const CLEAR := 0.85              # the gallery you walk, with its doorway and stair head, lies between this and NEAR
 const FAR := 11.3
 const SPRING := 12.6
 const RISE := 2.3
@@ -133,13 +134,16 @@ func _walls() -> void:
 	for lv in [[0.0, 4.55], [4.8, 9.35], [9.6, SPRING]]:
 		var y0: float = lv[0]
 		var y1: float = lv[1]
+		# the two end walls stop short of your doorway and of the stair head, which stand where they would be
+		var west := CLEAR if y0 > 9.0 else NEAR
+		var east := CLEAR if y0 > 4.0 else NEAR
 		# the hearth's wall (x -9), broken by the chimney on the floor
 		if y0 < 1.0:
-			_wall_books(Vector2(NEAR, 0), Vector2(3.3, 0), y0, y1, Vector3.RIGHT, 0, -X + 0.01)
+			_wall_books(Vector2(west, 0), Vector2(3.3, 0), y0, y1, Vector3.RIGHT, 0, -X + 0.01)
 			_wall_books(Vector2(6.7, 0), Vector2(FAR, 0), y0, y1, Vector3.RIGHT, 0, -X + 0.01)
 		else:
-			_wall_books(Vector2(NEAR, 0), Vector2(FAR, 0), y0, y1, Vector3.RIGHT, 0, -X + 0.01)
-		_wall_books(Vector2(NEAR, 0), Vector2(FAR, 0), y0, y1, Vector3.LEFT, 0, X - 0.01)
+			_wall_books(Vector2(west, 0), Vector2(FAR, 0), y0, y1, Vector3.RIGHT, 0, -X + 0.01)
+		_wall_books(Vector2(east, 0), Vector2(FAR, 0), y0, y1, Vector3.LEFT, 0, X - 0.01)
 		for span in [[-X, -5.55], [-3.65, -0.95], [0.95, 3.65], [5.55, X]]:      # between the great windows
 			_wall_books(Vector2(span[0], 0), Vector2(span[1], 0), y0, y1, Vector3.FORWARD, 2, FAR - 0.01)
 		if y0 < 9.0:      # under the gallery you walk on
@@ -147,8 +151,8 @@ func _walls() -> void:
 	for x in WINDOWS:
 		_wall_books(Vector2(x - 0.95, 0), Vector2(x + 0.95, 0), 9.55, SPRING, Vector3.FORWARD, 2, FAR - 0.01)
 		_wall_books(Vector2(x - 0.95, 0), Vector2(x + 0.95, 0), 0.0, 0.85, Vector3.FORWARD, 2, FAR - 0.01)
-	box(Vector3(-X, SPRING - 0.05, NEAR), Vector3(-X + 0.2, SPRING + 0.2, FAR), m("walnut"))
-	box(Vector3(X - 0.2, SPRING - 0.05, NEAR), Vector3(X, SPRING + 0.2, FAR), m("walnut"))
+	box(Vector3(-X, SPRING - 0.05, CLEAR), Vector3(-X + 0.2, SPRING + 0.2, FAR), m("walnut"))
+	box(Vector3(X - 0.2, SPRING - 0.05, CLEAR), Vector3(X, SPRING + 0.2, FAR), m("walnut"))
 	box(Vector3(-X, SPRING - 0.05, FAR - 0.2), Vector3(X, SPRING + 0.2, FAR), m("walnut"))
 
 func _rail(a: Vector3, b: Vector3) -> void:
@@ -466,13 +470,13 @@ func _omni(at: Vector3, c: Color, energy: float, reach: float, flicker := -1.0, 
 	lights.append([l, energy, flicker, kind])
 
 func _light() -> void:
-	_omni(Vector3(-7.2, 1.7, 5.0), Color(1.0, 0.54, 0.23), 3.4, 11.0, 3.0)
-	_omni(Vector3(2.4, 2.1, 3.4), Color(1.0, 0.78, 0.48), 1.5, 6.5)
-	_omni(Vector3(2.4, 2.1, 7.4), Color(1.0, 0.78, 0.48), 1.5, 6.5)
-	_omni(Vector3(0.0, 9.2, 5.2), Color(1.0, 0.68, 0.38), 2.0, 11.0, 17.0)
-	_omni(Vector3(-4.8, 6.8, 2.6), Color(1.0, 0.66, 0.36), 1.1, 8.5)
-	_omni(Vector3(4.8, 6.8, 8.2), Color(1.0, 0.66, 0.36), 1.1, 8.5)
-	_omni(Vector3(0.0, 8.0, 10.0), Color(0.55, 0.66, 0.85), 1.3, 11.0, -1.0, "day")
+	_omni(Vector3(-7.0, 1.8, 5.0), Color(1.0, 0.54, 0.23), 5.5, 13.0, 3.0)
+	_omni(Vector3(2.4, 2.4, 3.4), Color(1.0, 0.78, 0.48), 2.8, 7.5)
+	_omni(Vector3(2.4, 2.4, 7.4), Color(1.0, 0.78, 0.48), 2.8, 7.5)
+	_omni(Vector3(0.0, 9.0, 5.2), Color(1.0, 0.68, 0.38), 4.2, 12.0, 17.0)
+	_omni(Vector3(-5.0, 6.8, 3.0), Color(1.0, 0.66, 0.36), 2.2, 9.0)
+	_omni(Vector3(5.0, 6.8, 8.0), Color(1.0, 0.66, 0.36), 2.2, 9.0)
+	_omni(Vector3(0.0, 8.0, 9.6), Color(0.55, 0.66, 0.85), 2.4, 12.0, -1.0, "day")
 
 ## the hour and the weather, as the tower's windows show them; `along`: how far down the hallway you are
 func weather(sky, along: float, dt: float) -> void:

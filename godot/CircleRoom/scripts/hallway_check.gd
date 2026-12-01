@@ -496,13 +496,17 @@ const VIEWS := [
 ]
 
 var eye: Camera3D
+var canvas: SubViewport        # pictures are taken at the size you play at, whatever the window's cell
 func frame_from(v: Array) -> void:
 	if eye == null:
 		eye = Camera3D.new()
 		eye.fov = 68
 		eye.near = 0.03
 		eye.far = 60
-		add_child(eye)
+		if canvas != null:
+			canvas.add_child(eye)
+		else:
+			add_child(eye)
 	eye.make_current()
 	var u: float = v[0]
 	me.pos = run.plan(u, v[2])
@@ -522,6 +526,13 @@ func look(list: String) -> void:
 	if list != "":
 		views = Array(list.split(";", false)).map(func(p): return Array(p.split_floats(",")))
 	me.set_process(false)
+	me.hint.text = ""
+	canvas = SubViewport.new()
+	canvas.size = Vector2i(1280, 800)
+	canvas.world_3d = get_viewport().find_world_3d()
+	canvas.msaa_3d = Viewport.MSAA_4X
+	canvas.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(canvas)
 	for i in views.size():
 		frame_from(views[i])
 		await wait(1.6)
@@ -529,7 +540,7 @@ func look(list: String) -> void:
 		if DisplayServer.get_name() == "headless":
 			continue
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/hall_%02d.png" % [out, i])
+		canvas.get_texture().get_image().save_png("%s/hall_%02d.png" % [out, i])
 		print("LOOK hall_%02d from %s" % [i, views[i]])
 
 func perf() -> void:
@@ -547,6 +558,7 @@ func perf() -> void:
 	var rid := vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	me.set_process(false)
+	me.hint.text = ""
 	var worst := 0.0
 	var total := 0.0
 	await wait(3.0)
