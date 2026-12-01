@@ -16,7 +16,7 @@ Languages: **Wrennic** is the old tongue of incantations. **Elvish** is Elenwë'
 | 6 | Mother Hesketh | The cook. Her recipe cards are scattered through the kitchen. |
 | 7 | Tobiah Reed | The gardener. Shy, dry, and gentler than he looks. |
 | 8 | Wynn | The gentle ghost archivist of the Dungeon Archive, dead for two hundred years. |
-| 9 | Pip | Elenwë's gray tabby familiar. Leads you to secrets and sleeps on whoever is napping. |
+| 9 | Pip | Elenwë's black cat familiar. Leads you to secrets and sleeps on whoever is napping. |
 | 10 | Bartleby | The headmaster's barn owl. Delivers notes between residents. |
 | 11 | Gerald | The grumpy, carnivorous plant in the greenhouse. Refuses to be moved. |
 | 12 | Dorothea | The cellar spider. Keeps to the wine cellar racks. |
