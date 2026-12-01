@@ -3,10 +3,18 @@ shader_type sky;
 uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol;
 uniform vec3 uMoonDir; uniform vec3 uCloudLit; uniform vec3 uCloudDark;
 uniform float uStars; uniform float uCloud; uniform float uMoon; uniform float uFlash; uniform float uMist;
-float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+// A hash of the whole-numbered lattice point. The web page's fract() hash came out differently for one point in the two
+// cells that share it (the compiler folds i + 1 into the product), so the clouds broke into tiles.
+float h21(vec2 p) {
+	ivec2 q = ivec2(floor(p + 0.5));
+	uint n = uint(q.x) * 1597334677u ^ uint(q.y) * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float(n ^ (n >> 16u)) / 4294967295.0;
+}
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
-float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 2.03 + 17.1; a *= 0.5; } return s; }
 void sky() {
 	vec3 d = EYEDIR;
 	float h = d.y;
