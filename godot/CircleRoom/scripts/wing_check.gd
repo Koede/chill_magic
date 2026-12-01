@@ -121,6 +121,10 @@ func find_spot(i: int) -> bool:
 
 var reach := []
 
+## where a stair you walk (no film of it) sets you on an upper floor
+func landings(lv: int) -> Array:
+	return room.extra.landings(lv) if room.extra != null and room.extra.has_method("landings") else []
+
 ## every cell you can walk to from the door (or from where each stair puts you)
 func flood() -> void:
 	var g: Dictionary = room.data.grid
@@ -134,6 +138,8 @@ func flood() -> void:
 					if int(s.level) == lv and s.has("cam"):
 						var c: Array = s.cam[s.cam.size() - 1]
 						seeds.append(Vector2i(roundi((c[1] - g.x0) / g.cell), roundi((c[3] - g.z0) / g.cell)))
+			for p in landings(lv):
+				seeds.append(Vector2i(roundi((p.x - g.x0) / g.cell), roundi((p.y - g.z0) / g.cell)))
 		var seen := {}
 		var todo := []
 		for s in seeds:
@@ -220,7 +226,10 @@ func _ready() -> void:
 	for round_ in 2:
 		var later := []
 		if round_ == 1 and not todo.is_empty():
-			# a way may have opened since the first look (the garden's salmonberries)
+			# a way may have opened since the first look (the garden's salmonberries), or may need opening again after the
+			# first round shut it (the Dining Hall's curtain)
+			if room.extra != null and room.extra.has_method("open_ways"):
+				await room.extra.open_ways(self)
 			reach = []
 			me.level = 0
 			me.pos = spawn
@@ -625,6 +634,8 @@ func floor_cells() -> void:
 						var c: Array = s.cam[-1]
 						if me.cell(c[1], c[3], lv):
 							from.append(at_cell(Vector2(c[1], c[3])))
+			for p in landings(lv):
+				from.append(at_cell(p))
 		seen.append(flood_cells(lv, from))
 	for lv in was.size():
 		room.data.grid.levels[lv].cells = was[lv]
@@ -809,6 +820,9 @@ func bake(shut: Array) -> void:
 						from.append(at_cell(Vector2(e[1], e[3])))
 				if s.has("view") and s.mode == "sit" and lv == int(s.get("level", 0)):
 					pass
+		if lv > 0:
+			for p in landings(lv):
+				from.append(at_cell(p))
 		# a thing used from a place (the library's teapot nook) must keep somewhere to stand within reach
 		if room.data.kit != "tower":
 			for t in room.data.ix:

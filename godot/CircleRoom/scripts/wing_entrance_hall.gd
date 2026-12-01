@@ -320,19 +320,8 @@ func _candelabrum(made: Node3D, parent: Node3D, at: Vector2) -> void:
 
 ## a candle flame as the room's others are drawn: a soft glow standing on its wick, and a brighter heart
 func _flame(parent: Node3D, wick: Vector3) -> void:
-	for f in [[Vector2(0.11, 0.17), Vector3(1.0, 0.42, 0.1), 1.5, 2.2], [Vector2(0.032, 0.068), Vector3(1.0, 0.82, 0.45), 5.0, 0.8]]:
-		var q := QuadMesh.new()
-		q.size = f[0]
-		q.center_offset = Vector3(0, f[0].y * 0.4, 0)
-		var m := ShaderMaterial.new()
-		m.shader = load("res://shaders/glow.gdshader")
-		m.set_shader_parameter("tint", f[1])
-		m.set_shader_parameter("strength", f[2])
-		m.set_shader_parameter("sharpness", f[3])
-		var i := Castle.part(parent, q, m, wick)
-		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		i.set_meta("soft", "glow")
-		flames_.append(i)
+	flames_.append(Castle.glow(parent, Vector2(0.11, 0.17), Vector3(1.0, 0.42, 0.1), 1.5, 2.2, wick))
+	flames_.append(Castle.glow(parent, Vector2(0.032, 0.068), Vector3(1.0, 0.82, 0.45), 5.0, 0.8, wick))
 
 # they flicker, and are as strong as the hour makes the hall's other candles
 func _candlelight() -> void:
