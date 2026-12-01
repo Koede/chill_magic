@@ -790,7 +790,7 @@ func _shell() -> void:
 	for i in 240:
 		turns.append(i * 1.5)
 	for side in [-1.0, 1.0]:
-		for off in [PHI - 0.01, PHI + 0.01]:
+		for off in [PHI - 0.08, PHI - 0.06]:      # a hair over the side, so no line shows between them
 			turns.append(fposmod(TH + 180.0 + side * off, 360.0))
 		for r in [RAD, SOFFIT]:
 			var lo := 0.0
@@ -813,7 +813,7 @@ func _shell() -> void:
 		for a in [a0, a1]:
 			var lid := minf(R2 + 0.05, ray_circle(o, dir(a), SOFFIT) + 0.08)
 			var ground := minf(R2 + 0.06, ray_circle(o, dir(a), RAD))
-			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI:
+			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI - 0.07:
 				ground = minf(ground, R_TOP)
 			rows.append([lid, ground])
 		for k in 4:
@@ -990,8 +990,8 @@ func _downstairs() -> void:
 	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72, WINDOW)
 	var s := flat(Color(0.42, 0.39, 0.35))
 	var sooty := flat(Color(0.05, 0.04, 0.035))
-	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.62, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
-			[Vector3(1.6, 0.02, 0.5), Vector3(0, sill + 0.01, 2.47), mats.slate],
+	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.72, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
+			[Vector3(1.72, 0.02, 0.56), Vector3(0, sill + 0.01, 2.44), mats.slate],
 			[Vector3(0.22, 0.6, 0.26), Vector3(-0.4, sill + 0.3, 2.5), s], [Vector3(0.22, 0.6, 0.26), Vector3(0.4, sill + 0.3, 2.5), s],
 			[Vector3(1.04, 0.14, 0.28), Vector3(0, sill + 0.67, 2.5), s], [Vector3(1.12, 0.05, 0.36), Vector3(0, sill + 0.765, 2.46), mats.oak],
 			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty]]:
