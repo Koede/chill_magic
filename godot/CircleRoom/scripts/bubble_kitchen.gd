@@ -507,8 +507,8 @@ func _back_with_hole(q: Quads, t: Transform3D, w: Array, base: float, back: floa
 	for i in n:
 		var u0: float = lerpf(-w[1], w[1], float(i) / n)
 		var u1: float = lerpf(-w[1], w[1], float(i + 1) / n)
-		var top0: float = base + arch_top(u0, w[1], w[3], w[4])
-		var top1: float = base + arch_top(u1, w[1], w[3], w[4])
+		var top0: float = base + arch_top(u0, w[1], w[3], w[4]) + 0.03      # on past the vault, which hides it: its curve is cut finer than the vault's
+		var top1: float = base + arch_top(u1, w[1], w[3], w[4]) + 0.03
 		var um := (u0 + u1) * 0.5
 		var spans := [[base, base, top0, top1]]
 		if absf(um) < hole[0]:
@@ -521,6 +521,15 @@ func _back_with_hole(q: Quads, t: Transform3D, w: Array, base: float, back: floa
 			q.quad([[t * Vector3(u0, sp[0], back), Vector2(u0, sp[0])], [t * Vector3(u1, sp[1], back), Vector2(u1, sp[1])], [t * Vector3(u1, sp[3], back), Vector2(u1, sp[3])], [t * Vector3(u0, sp[2], back), Vector2(u0, sp[2])]], -t.basis.z)
 
 func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
+	# FWI-271: the models lie outside the project, where an exported game has nothing. What the kitchen needs of them, the
+	# shapes in their flat colours, is kept in model/kitchen (made by -- --bakekitchen); the originals are only for making it
+	var kept := "res://model/kitchen/%s.scn" % path.get_file().get_basename()
+	if ResourceLoader.exists(kept) and not Slot.has(self, "--bakekitchen"):
+		var ready_made: Node3D = load(kept).instantiate()
+		add_child(ready_made)
+		ready_made.global_transform = at * Transform3D(Basis.from_scale(size), Vector3.ZERO)
+		loaded.append(kept)
+		return ready_made
 	var file := ProjectSettings.globalize_path("res://").path_join(path).simplify_path()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -533,7 +542,26 @@ func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		for k in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(k, _tint(mi.mesh.surface_get_material(k)))
+	if Slot.has(self, "--bakekitchen"):
+		_keep(n, kept)
 	return n
+
+var loaded := []
+func _keep(n: Node3D, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute("res://model/kitchen")
+	var copy: Node3D = n.duplicate()
+	copy.transform = Transform3D.IDENTITY
+	for mi in copy.find_children("*", "MeshInstance3D", true, false) + ([copy] if copy is MeshInstance3D else []):
+		var mesh: ArrayMesh = mi.mesh.duplicate()
+		for k in mesh.get_surface_count():
+			mesh.surface_set_material(k, null)      # the scanned pictures stay behind
+		mi.mesh = mesh
+	for c in copy.find_children("*", "", true, false):
+		c.owner = copy
+	var scene := PackedScene.new()
+	scene.pack(copy)
+	print("bake %s: %s" % [to, error_string(ResourceSaver.save(scene, to, ResourceSaver.FLAG_COMPRESS))])
+	copy.free()
 
 # the room's own surfaces are flat colours with a little roughness, not scanned detail: borrowed models are made to match
 func _tint(m: Material) -> Material:
@@ -833,8 +861,30 @@ func _shell() -> void:
 		var wide: float = w[1] + 0.06
 		n.quad([pt.call(-wide, R2 - 0.2), pt.call(wide, R2 - 0.2), pt.call(wide, R2 + w[5] + 0.06), pt.call(-wide, R2 + w[5] + 0.06)], Vector3.UP)
 		n.done(self, mats.slate if k == "stove" else mats.planks, "AlcoveFloor_" + k)
+	for k in ARCH:
+		_collar(frame(ARCH[k][0], o + up), R2, ARCH[k][1], ARCH[k][2], ARCH[k][3], ARCH[k][4])
 	for k in ["wash", "shelf", "books"]:
 		_niche(frame(ARCH[k][0], o), ARCH[k], R2, FLOOR, R2 + ARCH[k][5])
+
+# a thin band of plaster just behind a round wall, all along the edge of an arch in it: the moved alcoves were curved for
+# the tower, so a hairline stayed open between their mouths and this wall (FWI-145)
+func _collar(t: Transform3D, r: float, hw: float, low: float, spring: float, crown: float) -> void:
+	var pts := []
+	for k in 13:
+		pts.append([Vector2(-hw, lerpf(low, spring, k / 12.0)), Vector2(-1, 0)])
+	for k in range(1, 48):
+		var a := PI - k * PI / 48.0
+		pts.append([Vector2(hw * cos(a), spring + (crown - spring) * sin(a)), Vector2(cos(a) * (crown - spring), sin(a) * hw).normalized()])
+	for k in range(12, -1, -1):
+		pts.append([Vector2(hw, lerpf(low, spring, k / 12.0)), Vector2(1, 0)])
+	var q := Quads.new()
+	for k in pts.size() - 1:
+		var c := []
+		for pair in [[pts[k], -0.004], [pts[k + 1], -0.004], [pts[k + 1], 0.09], [pts[k], 0.09]]:
+			var p: Vector2 = pair[0][0] + pair[0][1] * float(pair[1])
+			c.append([t * Vector3(p.x, p.y, sqrt(r * r - p.x * p.x) + 0.014), p])
+		q.quad(c, -t.basis.z)
+	q.done(self, mats.plaster, "Collar")
 
 # the curved stair: treads round the bubble's middle, its sides showing the ledge or the steps
 func _stair() -> void:
@@ -988,6 +1038,7 @@ func _downstairs() -> void:
 	var t := frame(135, C)
 	var sill := 0.42
 	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72, WINDOW)
+	_collar(t, RAD, 0.8, sill, sill + 1.44, sill + 1.56)
 	var s := flat(Color(0.42, 0.39, 0.35))
 	var sooty := flat(Color(0.05, 0.04, 0.035))
 	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.72, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],

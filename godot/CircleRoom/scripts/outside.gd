@@ -10,6 +10,8 @@ const WCAM := Vector3(0, 12.78, 2.35)      # the seat at the big window
 const COTTAGE := Vector2(27.5, 44.5)
 const BENCH := Vector2(4.0, 7.6)
 const DETAIL := Vector2(22, 40)            # nearer than these, the fir's finest and middle models (the web room's 48 and 118 cost too much here)
+const TREES_KEPT := "res://model/kitchen/redwood_lods.scn"
+var trees_from := ""
 const TREES := "../../web/assets/forest/redwood_lods.glb"      # the web room's own fir models; plain cones if missing
 const PATH := [[4.0, 1.45], [5.6, 2.0], [7.6, 2.3], [10, .6], [12.3, -3], [11.4, -7.5], [13, -12], [17, -17], [18.2, -24], [15, -32], [17, -42], [22, -56], [26, -75]]
 const BRANCH := [[7.4, 2.4], [8.0, 4.6], [7.0, 6.6], [5.3, 7.3]]
@@ -465,35 +467,66 @@ func _forest() -> void:
 func _tree_models() -> Array:
 	var file := ProjectSettings.globalize_path("res://").path_join(TREES).simplify_path()
 	var out := []
-	if FileAccess.file_exists(file):
+	# FWI-271: the model lies outside the project, where an exported game has nothing: a copy is kept inside it (made by
+	# -- --bakekitchen from the original)
+	var scene: Node = null
+	if ResourceLoader.exists(TREES_KEPT) and not Slot.has(self, "--bakekitchen"):
+		scene = load(TREES_KEPT).instantiate()
+		trees_from = TREES_KEPT
+	elif FileAccess.file_exists(file):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		if doc.append_from_file(file, state) == OK:
-			var scene := doc.generate_scene(state)
-			for v in "abc":
-				var levels := []
-				for level in 3:
-					var node := scene.find_child("redwood_%s_LOD%d" % [v, level], true, false)
-					var pieces := []
-					if node != null:
-						var meshes := node.find_children("*", "MeshInstance3D", true, false)
-						if node is MeshInstance3D:
-							meshes.append(node)
-						for mi in meshes:
-							var mesh: Mesh = mi.mesh
-							for i in mesh.get_surface_count():
-								var m := mesh.surface_get_material(i)
-								if m is BaseMaterial3D:
-									var n := m.resource_name.to_lower()
-									if n.contains("bark") or n.contains("trunk") or n.contains("dead"):
-										m.albedo_color = Color("d49a78").linear_to_srgb()
-							pieces.append([mesh, null])
-					levels.append(pieces)
-				out.append(levels)
-			scene.free()
-			if out.all(func(levels): return levels.all(func(p): return not p.is_empty())):
-				real_trees = true
-				return out
+			scene = doc.generate_scene(state)
+			trees_from = file
+			if Slot.has(self, "--bakekitchen"):
+				for c in scene.find_children("*", "", true, false):
+					c.owner = scene
+				var done := {}      # its pictures packed without loss: whole, and a third of the size
+				for mi in scene.find_children("*", "MeshInstance3D", true, false):
+					for k in mi.mesh.get_surface_count():
+						var m: BaseMaterial3D = mi.mesh.surface_get_material(k) as BaseMaterial3D
+						if m == null:
+							continue
+						for slot_ in [BaseMaterial3D.TEXTURE_ALBEDO, BaseMaterial3D.TEXTURE_NORMAL, BaseMaterial3D.TEXTURE_METALLIC, BaseMaterial3D.TEXTURE_ROUGHNESS, BaseMaterial3D.TEXTURE_AMBIENT_OCCLUSION, BaseMaterial3D.TEXTURE_ORM]:
+							var tex: Texture2D = m.get_texture(slot_)
+							if tex == null or tex is PortableCompressedTexture2D:
+								continue
+							if not done.has(tex):
+								var small := PortableCompressedTexture2D.new()
+								small.keep_compressed_buffer = true      # or it has nothing left to save
+								small.create_from_image(tex.get_image(), PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
+								done[tex] = small
+							m.set_texture(slot_, done[tex])
+				var kept := PackedScene.new()
+				kept.pack(scene)
+				DirAccess.make_dir_recursive_absolute(TREES_KEPT.get_base_dir())
+				print("bake %s: %s" % [TREES_KEPT, error_string(ResourceSaver.save(kept, TREES_KEPT, ResourceSaver.FLAG_COMPRESS))])
+	if scene != null:
+		for v in "abc":
+			var levels := []
+			for level in 3:
+				var node := scene.find_child("redwood_%s_LOD%d" % [v, level], true, false)
+				var pieces := []
+				if node != null:
+					var meshes := node.find_children("*", "MeshInstance3D", true, false)
+					if node is MeshInstance3D:
+						meshes.append(node)
+					for mi in meshes:
+						var mesh: Mesh = mi.mesh
+						for i in mesh.get_surface_count():
+							var m := mesh.surface_get_material(i)
+							if m is BaseMaterial3D:
+								var n := m.resource_name.to_lower()
+								if n.contains("bark") or n.contains("trunk") or n.contains("dead"):
+									m.albedo_color = Color("d49a78").linear_to_srgb()
+						pieces.append([mesh, null])
+				levels.append(pieces)
+			out.append(levels)
+		scene.free()
+		if out.all(func(levels): return levels.all(func(p): return not p.is_empty())):
+			real_trees = true
+			return out
 	out = []
 	var trunk := ArrayMesh.new()
 	var needles := ArrayMesh.new()

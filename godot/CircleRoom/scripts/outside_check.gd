@@ -41,6 +41,18 @@ func _ready() -> void:
 	var c := Vector3(room.data.centre[0], 0, room.data.centre[2])
 	var out: SubViewport = sky.outside
 	ok("the world outside has its own world", out.own_world_3d and out.find_world_3d() != get_viewport().find_world_3d())
+	# FWI-271: the firs come from inside the project, with every picture the original has
+	var kept: Node = load(out.TREES_KEPT).instantiate()
+	var pictures := {}
+	for mi in kept.find_children("*", "MeshInstance3D", true, false):
+		for k in mi.mesh.get_surface_count():
+			var m: BaseMaterial3D = mi.mesh.surface_get_material(k)
+			for slot_ in [BaseMaterial3D.TEXTURE_ALBEDO, BaseMaterial3D.TEXTURE_NORMAL]:
+				var t: Texture2D = m.get_texture(slot_)
+				if t != null:
+					pictures[t] = "%dx%d" % [t.get_width(), t.get_height()]
+	kept.free()
+	ok("the firs come from inside the project, pictures and all", out.trees_from == out.TREES_KEPT and not pictures.is_empty() and pictures.values().all(func(p): return not p.begins_with("0x")), [out.trees_from, pictures.values()])
 	ok("the redwoods stand", out.tree_count > 200, [out.tree_count, "fir models" if out.real_trees else "cones"])
 	var glass_count := 8 if room.player.bubble != null else 7      # the kitchen adds the window over the hearth (FWI-146)
 	ok("all the glass shows it", sky.panes.size() == glass_count, sky.panes.size())
