@@ -350,9 +350,12 @@ func _share(p: Node, share: float, db: float) -> void:
 	var on := share > 0.001
 	if on:
 		p.volume_db = db + 10.0 * log(share) / log(10.0)      # shares of power, so a cross-fade keeps its loudness
+	if not p.has_meta("begun"):      # once: a paused player says it is not playing, so asking that would start it over and over
+		p.set_meta("begun", true)
 		if not p.playing:
 			p.play(randf() * p.stream.get_length())
-	p.stream_paused = not on
+	if p.stream_paused == on:
+		p.stream_paused = not on
 
 func _weather_mix(dt: float) -> void:
 	var shares := rain_shares(rain_level)
