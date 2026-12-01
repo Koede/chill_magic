@@ -16,7 +16,7 @@ const RIDES := [16, 17]      # the exporter's filmed stair: here you walk it
 const SWING := 1.45          # the portrait stops short of the console table (the web swings it through)
 const GY := 3.4              # the gallery floor
 const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
-const ROWS := [[0, 1.44, 5.04], [1, 1.1, 1.6]]   # the stair's part of each floor: level, z from, z to
+const ROWS := [[0, 1.52, 5.04], [1, 1.1, 1.44]]   # the stair's part of each floor: level, z from, z to
 ## what is outside, and how much of the room's own bounced light to keep, by mood (the web's numbers are for another renderer)
 const OUTSIDE := {
 	"drizzle": {"zen": Color(0.05, 0.07, 0.15), "hor": Color(0.17, 0.21, 0.32), "sea": Color(0.05, 0.08, 0.13), "shine": Color(0.62, 0.68, 0.85), "moon": 1.0, "sun": 0.0, "lamp": 1.0, "cloud": 0.5, "rain": 0.25, "fill": 3.0},
@@ -81,17 +81,36 @@ func _stair() -> void:
 			if s.has("grid"):
 				for r in ROWS:
 					s.grid[r[0]] = _patched(s.grid[r[0]], g, r)
+	# the web lets you brush closer than a body can: a hand's breadth more off the furniture, the rail and the door posts
+	_close(func(p: Vector2) -> bool:
+		for r in [[0.2, 1.05, 0.6, 2.75], [0.2, 5.39, 0.66, 7.31], [7.76, 1.4, 7.92, 5.1]]:
+			if p.distance_to(Vector2(clampf(p.x, r[0], r[2]), clampf(p.y, r[1], r[3]))) < 0.19:
+				return not (p.x >= STAIR[0] - 0.01 and p.y < 5.05)
+		return p.distance_to(Vector2(7.87, 5.06)) < 0.34 or p.distance_to(Vector2(2.4, 7.4)) < 0.62 or (p.y > 7.7 and p.y < 8.75 and absf(p.x - 5.0) > 0.85))
 	var heights := []
 	for j in int(ceil(g.nz / 2.0)):
 		for i in int(ceil(g.nx / 2.0)):
 			var x: float = i * g.cell * 2.0
 			var z: float = j * g.cell * 2.0
 			var on: bool = x > 7.9 and x < 9.8 and z > 1.5 and z < 5.2
-			heights.append(GY * clampf((STAIR[2] - z) / (STAIR[2] - STAIR[3]), 0.0, 1.0) if on else 0.0)
+			# 18 steps: you stand on the top of the one under your feet, and the walker eases from step to step
+			heights.append(GY * clampf(ceilf((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0) / 18.0, 0.0, 1.0) if on else 0.0)
 	g.heights = heights
 	for i in RIDES:
 		room.enabled[i] = false
 		room.data.enabled[i] = false
+
+func _close(no: Callable) -> void:
+	var g: Dictionary = room.data.grid
+	for j in int(g.nz):
+		for i in int(g.nx):
+			var k := j * int(g.nx) + i
+			if no.call(Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)):
+				g.levels[0].cells[k] = "0"
+				for t in room.data.ix:
+					for s in t.steps:
+						if s.has("grid"):
+							s.grid[0][k] = "0"
 
 func _patched(cells: String, g: Dictionary, r: Array) -> String:
 	for j in range(roundi(r[1] / g.cell), roundi(r[2] / g.cell) + 1):
@@ -101,16 +120,18 @@ func _patched(cells: String, g: Dictionary, r: Array) -> String:
 
 ## at the stair's head the hall's floor hands you to the gallery's, and back
 func _floors() -> void:
-	var to: int = me.level
-	if me.pos.x > STAIR[0] - 0.1:
-		if me.level == 0 and me.pos.y < 1.52 and me.pos.y > 1.3:      # 1.52: where the saved heights change cell
+	if me.pos.x > STAIR[0] - 0.1 and me.ride.is_empty():
+		var to: int = me.level
+		if me.level == 0 and me.pos.y < 1.515 and me.pos.y > 1.3:
 			to = 1
-		elif me.level == 1 and me.pos.y >= 1.52:
+			me.pos.y = 1.46
+		elif me.level == 1 and me.pos.y > 1.465:
 			to = 0
-	if to != me.level and me.ride.is_empty():
-		me.level = to
-		me.floor_y = was_floor
-		me._place(0.016)
+			me.pos.y = 1.525
+		if to != me.level:
+			me.level = to
+			me.floor_y = was_floor
+			me._place(0.016)
 	was_floor = me.floor_y
 
 # --- words and sounds the export could not keep
@@ -245,21 +266,9 @@ func speak(text: String) -> void:
 
 # the swung portrait is in your way
 func _block() -> void:
-	var g: Dictionary = room.data.grid
 	var a := Vector2(0.9, 0.06)
 	var b := a + Vector2(cos(SWING), sin(SWING)) * 2.1
-	var spots := []
-	for j in range(0, int(2.6 / g.cell)):
-		for i in range(0, int(2.0 / g.cell)):
-			var p := Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)
-			if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24:
-				spots.append(j * int(g.nx) + i)
-	for k in spots:
-		g.levels[0].cells[k] = "0"
-		for t in room.data.ix:
-			for s in t.steps:
-				if s.has("grid"):
-					s.grid[0][k] = "0"
+	_close(func(p: Vector2) -> bool: return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24)
 	if me.level == 0:
 		me._step_clear()
 
@@ -351,10 +360,39 @@ func _room() -> void:
 			elif m.get_parent() == room.nodes.n316 and absf(size.x - 0.6) < 0.02 and size.y > 0.5:
 				m.position.y = 2.1
 				m.scale = Vector3(0.75, 0.5, 0.12)
+	# the web leaves a gap between the stair's head and the gallery
+	Castle.box(room, Vector3(7.9, 3.1, 1.38), Vector3(9.7, 3.4, 1.51), room.nodes.n196.mesh.surface_get_material(0))
+	_hinges()
 	for n in ["n388", "n389", "n390"]:
 		_coat(room.nodes[n])
 	room.lights.n363.light_size = 0.12
 	room.lights.n363.shadow_blur = 1.6
+
+## the great doors turn clear of their posts and the terrace step, and the lantern rides its chain, in what is played back
+func _hinges() -> void:
+	for d in [["n255", 1.0], ["n316", -1.0]]:
+		var at := Vector3(5.0 - 1.14 * d[1], 0.012, 7.9)
+		var leaf: Node3D = room.nodes[d[0]]
+		leaf.position = at
+		leaf.scale = Vector3(0.95, 1, 1)
+		for s in room.data.ix[DOORS].steps:
+			for tr in s.tracks:
+				if tr.n == d[0]:
+					for k in tr.k:
+						var a: float = 2.0 * atan2(k[5], k[7]) * 1.5 / 1.75
+						k[1] = at.x
+						k[2] = at.y
+						k[3] = at.z
+						k[5] = sin(a / 2.0)
+						k[7] = cos(a / 2.0)
+						k[8] = 0.95
+	for s in room.data.ix[7].steps:
+		for tr in s.tracks.duplicate():
+			if tr.n == "n360":
+				var keys := []
+				for k in tr.k:
+					keys.append([k[0], 5.0, k[2] * 2.0 - 7.6, 4.0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0])
+				s.tracks.append({"n": "n352", "k": keys})
 
 ## behind the portrait the web room has only a black board: here the north wall is opened and a stone stair goes down
 func _passage() -> void:
