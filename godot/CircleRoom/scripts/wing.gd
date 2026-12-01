@@ -656,7 +656,7 @@ func _step_play(p: Dictionary, dt: float) -> bool:
 		p.was_enabled[int(key)] = enabled[int(key)]
 		enabled[int(key)] = step.enabled[key]
 	if step.has("grid"):
-		for i in step.grid.size():
+		for i in ([step.only] if step.has("only") else range(step.grid.size())):
 			data.grid.levels[i].cells = step.grid[i]
 		if player.seat.is_empty() and player.ride.is_empty():
 			player._step_clear()
