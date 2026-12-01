@@ -20,6 +20,7 @@ var target := ""
 var together                # scripts/together.gd: the menu, the bed, and where it points your eyes
 var hands                   # scripts/room_things.gd: matches, the bench and shelf, seats, tea, pages, the hidden places
 var bubble = null           # scripts/bubble_kitchen.gd (its walking numbers), unless -- --nobubble
+var run = null              # scripts/castle_run.gd: the hallway beyond the blue door
 
 func _ready() -> void:
 	fov = 68
@@ -64,7 +65,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			use()
 		elif k == KEY_F and room.NAMES.has(target):
 			room.folk.call_over(target)
-		elif k == KEY_G and together != null:
+		elif k == KEY_F and target.begins_with("run:who:"):
+			run.send_back(target.get_slice(":", 2))
+		elif k == KEY_G and together != null and not in_hall():
 			together.hug_greet(["elenwe", "juniper"])
 		elif debug_keys and KEYS.has(k):
 			room.flip(KEYS[k])
@@ -129,7 +132,13 @@ func ladder_point() -> Vector3:
 	var a := deg_to_rad(lerpf(28, 62, smoothstep(0.0, 1.0, room.parts.ladder.t)))
 	return Vector3(room.data.centre[0] + sin(a), 1.25, room.data.centre[2] - cos(a))
 
+## beyond the blue door
+func in_hall() -> bool:
+	return run != null and not up and run.holds(pos)
+
 func look() -> String:
+	if in_hall():
+		return run.look()
 	var found := _look()
 	return found if hands == null else hands.pick(found)
 
@@ -177,6 +186,8 @@ func _look() -> String:
 	return best
 
 func words(k: String) -> String:
+	if k.begins_with("run:"):
+		return run.words(k)
 	if hands != null and hands.words(k) != "":
 		return hands.words(k)
 	if together != null:
@@ -197,6 +208,9 @@ func words(k: String) -> String:
 
 func use() -> void:
 	if target == "":
+		return
+	if target.begins_with("run:"):
+		run.use(target)
 		return
 	if hands != null and hands.use(target):
 		return
@@ -225,6 +239,10 @@ func use() -> void:
 		room.flip("ladder")
 
 func collide(p: Vector2) -> Vector2:
+	if run != null and not up:
+		var through = run.collide(p)
+		if through != null:
+			return through
 	if bubble != null and not up and not (hands != null and hands.nook.inside and p.x > 30.0):
 		return _bubble_collide(p)
 	return _tower_collide(p)
@@ -371,6 +389,8 @@ func clear_at(p: Vector2) -> bool:
 	return q.distance_to(p) < 0.02
 
 func floor_at(p: Vector2) -> float:
+	if run != null and run.holds(p):
+		return run.floor_y
 	if bubble != null:
 		var y: float = bubble.floor_at(p)
 		if not is_nan(y):

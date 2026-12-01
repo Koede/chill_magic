@@ -266,6 +266,18 @@
     ]
   },
 
+  "hallway": {
+    "rail": [
+      "Ooh, look how tiny the tables are from up here! Hold my hand. Not because I'm wobbly. Because it's nice. Mostly because it's nice."
+    ],
+    "arches": [
+      "It smells like old paper and chimney smoke up here. If you could steep that, I'd drink it. I'd have two cups!"
+    ],
+    "windows": [
+      "All those books, and I only know where the tea ones are. That's fine! That's plenty. ...Okay. Read me the others sometime."
+    ]
+  },
+
   "idle": [
     "I'm trying a new blend. It's got orange peel and a bit of cloud. You can't put cloud in tea. I'm trying.",
     "Pip stole a teabag again. He doesn't even drink tea. He just likes to own things.",

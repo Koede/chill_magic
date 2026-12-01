@@ -245,7 +245,8 @@ func _build_grid() -> void:
 	for x in wide:
 		for y in deep:
 			var p := origin + Vector2(x, y) * CELL
-			grid.set_point_solid(Vector2i(x, y), room.player.collide(p).distance_to(p) > 0.015 or not open_at(p))
+			var past: bool = room.player.run != null and room.player.run.beyond(p)      # the hallway has its own walking
+			grid.set_point_solid(Vector2i(x, y), past or room.player.collide(p).distance_to(p) > 0.015 or not open_at(p))
 	room.player.up = was
 
 func _free_cell(p: Vector2) -> Vector2i:
@@ -708,6 +709,8 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		"settling":
 			if f.up <= 0.02:
 				f.mode = "home"
+		"hall":      # walking the hallway beyond the blue door with you
+			moving = room.player.run.step(who, f, dt)
 	var standing := 0.0 if f.mode in ["home", "settling"] else 1.0
 	f.up = move_toward(f.up, standing, dt / 0.8)
 	var k: float = smoothstep(0.0, 1.0, f.up)

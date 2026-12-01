@@ -102,6 +102,10 @@ func _ready() -> void:
 	if Slot.has(self, "--residentstest"):
 		add_child(load("res://scripts/residents_check.gd").new())
 	load("res://scripts/bubble_check.gd").start(self)      # the kitchen (scripts/bubble_kitchen.gd); -- --nobubble leaves it out
+	var hallway = load("res://scripts/castle_run.gd").new()      # the library's top floor, beyond the blue door
+	hallway.name = "Run"
+	add_child(hallway)
+	hallway.setup(self)
 	if not Slot.has(self, "--noshadowmerge"):
 		var shadows = load("res://scripts/shadow_merge.gd").new()      # the still pieces cast their shadows together
 		add_child(shadows)

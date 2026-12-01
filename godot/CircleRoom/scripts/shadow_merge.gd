@@ -29,12 +29,16 @@ func setup(r) -> void:
 	for p in room.data.people:      # the two of them, and whatever they wear or carry, get up and go
 		if room.nodes.has(p.node):
 			moving[room.nodes[p.node]] = true
+	if room.player.run != null:      # the blue door swings, and the hallway beyond it comes and goes
+		moving[room.player.run] = true
 	for who in room.folk.figures:
 		for k in ["node", "stand_in"]:
 			if room.folk.figures[who].get(k) is Node:
 				moving[room.folk.figures[who][k]] = true
 
 func _process(_dt: float) -> void:
+	if room.player.run != null and room.player.run.away:
+		return      # far down the hallway the tower is put away on purpose: its pieces are not "gone"
 	if waiting:
 		var fix = room.get_node_or_null("MeshFix")
 		if fix != null and not fix.pending.is_empty():

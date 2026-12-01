@@ -8,6 +8,8 @@ uniform float uFlash = 0.0;
 uniform float uWarm = 0.55;
 uniform float uSea = 0.0;
 uniform float uGold = 0.0;
+// from the world into the room's own measures: the library's windows seen from the tower hallway (castle_run_library.gd)
+uniform mat4 to_room = mat4(1.0);
 varying vec3 world;
 float ss(float a, float b, float x){ float t = clamp((x-a)/(b-a), 0., 1.); return t*t*(3.-2.*t); }
 float h11(float n){ return fract(sin(n*91.345)*47453.5453); }
@@ -122,7 +124,8 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 void fragment() {
-  vec3 dir = normalize(world - CAMERA_POSITION_WORLD);
+  vec3 at = (to_room * vec4(world, 1.0)).xyz;
+  vec3 dir = normalize(at - (to_room * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz);
   float t = TIME; vec2 uv = vec2(UV.x, 1.0 - UV.y) * uSize;
   vec3 a = beads(uv, t, 22., .18+.5*uRain);
   vec3 b = beads(uv+3.7, t, 48., .15+.45*uRain);
@@ -131,9 +134,9 @@ void fragment() {
   vec2 off = a.xy*.9 + b.xy*.6 + c.xy + e.xy*.8;
   float m = clamp(a.z + b.z*.7 + c.z + e.z, 0., 1.);
   vec3 dd = normalize(dir - (uT*off.x + vec3(0.,1.,0.)*off.y)*.55);
-  vec3 col = forest(sky(dd), world, dd);
+  vec3 col = forest(sky(dd), at, dd);
   vec3 d2 = normalize(dir+uT*.04);
-  col = mix(col, forest(sky(d2), world, d2), (.12+.2*uRain)*(1.-m));
+  col = mix(col, forest(sky(d2), at, d2), (.12+.2*uRain)*(1.-m));
   col *= 1.-.25*m*ss(.2,1.,length(off));
   col += vec3(1.,.62,.28)*uWarm*m*(.05+.22*max(off.y,0.));
   col += (h21(FRAGCOORD.xy+t)-.5)*.012;
