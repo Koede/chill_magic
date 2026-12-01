@@ -19,11 +19,11 @@ const SWING := 1.45          # the portrait stops short of the console table (th
 ## the middle of the floor (row 68): a rug from the great doors' side up to the compass rose, travellers' trunks either
 ## side of it, and a candelabrum each side of the way to the stair's foot
 const RUG := Rect2(4.1, 5.2, 1.8, 2.0)       # x, z, wide, deep; its fringes reach 6 cm past each end
-const CANDELABRA := [Vector2(7.5, 4.3), Vector2(7.5, 5.98)]
+const CANDELABRA := [Vector2(7.5, 4.3), Vector2(7.5, 6.22)]
 ## [middle, yaw, size, leather, off the floor]
 const TRUNKS := [[Vector2(3.22, 6.1), -0.22, Vector3(0.94, 0.44, 0.52), "oxblood", 0.0], [Vector2(3.17, 6.08), 0.1, Vector3(0.62, 0.28, 0.38), "cedar", 0.44],
-	[Vector2(6.58, 6.5), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0]]
-const HATBOX := [Vector2(6.5, 6.47), 0.17, 0.2, 0.4]        # middle, radius, height, off the floor
+	[Vector2(6.55, 6.4), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0]]
+const HATBOX := [Vector2(6.47, 6.37), 0.17, 0.2, 0.4]        # middle, radius, height, off the floor
 const GY := 3.4              # the gallery floor
 const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
 const ROWS := [[0, 1.52, 5.04], [1, 1.1, 1.44]]   # the stair's part of each floor: level, z from, z to
@@ -320,7 +320,7 @@ func _candelabrum(made: Node3D, parent: Node3D, at: Vector2) -> void:
 
 ## a candle flame as the room's others are drawn: a soft glow standing on its wick, and a brighter heart
 func _flame(parent: Node3D, wick: Vector3) -> void:
-	for f in [[Vector2(0.05, 0.1), Vector3(1.0, 0.42, 0.1), 1.1, 2.0], [Vector2(0.018, 0.046), Vector3(1.0, 0.85, 0.5), 2.4, 1.2]]:
+	for f in [[Vector2(0.11, 0.17), Vector3(1.0, 0.42, 0.1), 1.5, 2.2], [Vector2(0.032, 0.068), Vector3(1.0, 0.82, 0.45), 5.0, 0.8]]:
 		var q := QuadMesh.new()
 		q.size = f[0]
 		q.center_offset = Vector3(0, f[0].y * 0.4, 0)
@@ -797,9 +797,9 @@ func _check_middle(c: Node) -> void:
 		solid = solid and not me.cell(t[0].x, t[0].y, 0)
 	c.ok("you walk round the trunks and candelabra", solid)
 	# 0.7 m clear along each way through: the middle of it and 35 cm to either side, less the body the floor already allows for
-	for way in [["library to great doors", [Vector2(5, 1.7), Vector2(5, 7.4)]], ["dining arch to cloister", [Vector2(1.2, 3.9), Vector2(5, 4.8), Vector2(8.9, 5.45)]],
-			["rose to the stair's foot", [Vector2(5.5, 4.8), Vector2(7.3, 5.15), Vector2(8.8, 5.4)]], ["rose to the settle", [Vector2(4.3, 5.3), Vector2(1.7, 5.9)]],
-			["rose to the umbrella stand", [Vector2(5.6, 5.4), Vector2(5.65, 6.9), Vector2(6.3, 7.15)]]]:
+	for way in [["library to great doors", [Vector2(5, 1.7), Vector2(5, 7.4)]], ["dining arch to cloister", [Vector2(1.2, 3.9), Vector2(5, 4.8), Vector2(7.4, 5.66), Vector2(8.0, 5.66), Vector2(8.9, 5.56)]],
+			["rose to the stair's foot", [Vector2(5.5, 5.0), Vector2(7.4, 5.66), Vector2(8.0, 5.66), Vector2(8.8, 5.55)]], ["rose to the settle", [Vector2(4.3, 5.0), Vector2(1.7, 5.3), Vector2(1.35, 6.2)]],
+			["rose to the umbrella stand", [Vector2(5.6, 5.4), Vector2(5.6, 6.95), Vector2(6.0, 7.2)]]]:
 		var shut := []
 		var line_: Array = way[1]
 		for k in line_.size() - 1:
