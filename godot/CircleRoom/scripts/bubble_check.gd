@@ -108,6 +108,8 @@ func _ready() -> void:
 	if only in ["", "walks"] and on:
 		await _walks()
 		await _sounds()
+	if only in ["", "seats"] and on:
+		await _seats()
 	if only == "desk" and on:
 		await _desk()
 	if only in ["", "speed"]:
@@ -265,6 +267,48 @@ func _desk() -> void:
 			press(KEY_W, false)
 			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
 	desk.on = was_on
+
+# FWI-143: every seat up here is offered when you look at it, E sits you down on it at the right height looking in, and E
+# stands you up on the kitchen floor again
+func _seats() -> void:
+	var h = me.hands
+	if not room.parts.tea.on:
+		room.flip("tea")
+		await get_tree().create_timer(3.2).timeout
+	for id in ["tea_cushion", "tea0", "tea1", "tea2", "bay", "nook_sit"]:
+		var t: Dictionary = {}
+		for x in h.list:
+			if x.id == id:
+				t = x
+		if t.is_empty():
+			continue
+		var at: Vector3 = t.pos.call()
+		if not h.cozy._free(at):
+			print("seat %s is Juniper's just now" % id)
+			continue
+		var offered := false
+		for a in 36:      # some place round it from which looking at it offers it
+			var from: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(a * PI / 18.0) * 0.75
+			if not me.clear_at(from) or absf(me.floor_at(from) - B.FLOOR) > 0.02:
+				from = me.collide(B.flat2(at) + Vector2.RIGHT.rotated(a * PI / 18.0) * 1.1)
+				if absf(me.floor_at(from) - B.FLOOR) > 0.02:
+					continue
+			view(from, at)
+			await frames(3)
+			if me.target == id:
+				offered = true
+				break
+		ok("seat %s is offered" % id, offered, me.target)
+		if not offered:
+			continue
+		me.use()
+		await get_tree().create_timer(1.8).timeout
+		var sat: bool = not h.seat.is_empty() and h.seat.id in [id, id.trim_suffix("_sit")]
+		var eye: Vector3 = me.position
+		ok("you sit there", sat and eye.y > B.FLOOR + 0.35 and eye.y < B.FLOOR + 1.5 and B.flat2(eye).distance_to(B.flat2(at)) < 0.9, [h.seat.get("id", ""), eye])
+		h.stand()
+		await get_tree().create_timer(1.0).timeout
+		ok("and stand up again up here", h.seat.is_empty() and absf(me.floor_at(me.pos) - B.FLOOR) < 0.02 and me.clear_at(me.pos), me.pos)
 
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
