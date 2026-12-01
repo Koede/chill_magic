@@ -48,7 +48,7 @@ var away := false
 var clock := 0.0
 var mats := {}
 var pane: ShaderMaterial
-var sounds := []                      # [player, loudness, u where it fades out]
+var sounds := []                      # [player, loudness, u where it has faded out]
 
 func setup(r_: Node3D) -> void:
 	room = r_
@@ -794,7 +794,7 @@ func _lamps() -> void:
 	_lamp(Vector3(3.5, 2.4, W - 0.3), 0.6, 4.6, 5.0, Color("ffc890"))
 	var seat: float = run.seat
 	for l in [[Vector3((bay[0] + bay[1]) / 2.0, 1.95, W - 0.12), 180.0, 0.75], [Vector3((bay[1] + bay[2]) / 2.0 + 0.1, 1.95, 0.0), 0.0, 0.8],
-			[Vector3(seat - 0.9, 2.0, 0.0), 0.0, 0.8], [Vector3(seat + 0.05, 2.28, 0.0), 0.0, 0.6], [Vector3(run.doors.charms.at * L - 0.75, 1.98, W - 0.12), 180.0, 0.7],
+			[Vector3(seat, 2.28, 0.0), 0.0, 0.8], [Vector3(run.doors.charms.at * L - 0.75, 1.98, W - 0.12), 180.0, 0.7],
 			[Vector3(L - 0.6, 1.95, W - 0.12), 180.0, 0.8]]:
 		var at: Vector3 = l[0]
 		var light := Castle.lantern(hall, at, l[1])
@@ -827,11 +827,8 @@ func _sounds() -> void:
 	_sound("wings/castle/clock_tick", -13.0, lib + Vector3(6.5, 6.0, 8.0), 18.0, 12.0, 4.0)
 	# rain on the great windows, and on the pane by the seat: both follow the weather
 	var sky: Node = room.get_node("Sky")
-	for p in [_sound("rain_window_steady", -10.0, lib + Vector3(0.0, 8.5, 10.6), 17.0, 14.5, 4.0), _sound("rain_window_steady", -9.0, Vector3(run.seat, 1.2, -0.2), 5.5, 99.0, 1.2)]:
-		var n := hall.get_child_count()
-		sky.adopt(p, true)
-		for i in range(n, hall.get_child_count()):      # its drizzle and storm
-			sounds.append([hall.get_child(i), hall.get_child(i).volume_db, -1.0])
+	sky.adopt(_sound("rain_window_steady", -10.0, lib + Vector3(0.0, 8.5, 10.6), 17.0, 0.0, 4.0), true)
+	sky.adopt(_sound("rain_window_steady", -9.0, Vector3(run.seat, 1.2, -0.2), 5.5, 0.0, 1.2), true)
 
 # ---------------------------------------------------------------- what you can use
 func _things() -> void:
@@ -1038,7 +1035,7 @@ func _remark(asked := "") -> void:
 func _arrive() -> void:
 	var vp := room.get_viewport()
 	var ref: String = vp.get_meta("castle_arrive", "")
-	if ref.get_slice("/", 0) != room_id():
+	if ref.get_slice("/", 0) != run["in"]:
 		return
 	vp.remove_meta("castle_arrive")
 	var d: Dictionary = Castle.door(ref)
@@ -1052,9 +1049,6 @@ func _arrive() -> void:
 	me.floor_y = floor_y
 	hall.visible = true
 	me._process(0.0)
-
-func room_id() -> String:
-	return run["in"]
 
 # ---------------------------------------------------------------- each frame
 func _process(dt: float) -> void:
@@ -1077,14 +1071,16 @@ func _process(dt: float) -> void:
 			room.together.idle_in = maxf(room.together.idle_in, 20.0)
 		if remark_in <= 0.0 and room.together.talking <= 0.0 and you.x > 1.2:
 			_remark()
-	for s in sounds:
-		if s[2] > 0.0:
-			var open_here := clampf((s[2] - you.x) / 7.0, 0.0, 1.0) if in_hall else (0.35 * open)
-			s[0].stream_paused = s[0].stream_paused if s[0].has_meta("weather") else open_here <= 0.0
-			if not s[0].has_meta("weather"):
-				if not s[0].playing and open_here > 0.0:
-					s[0].play(Settings.clock_at(s[0].stream))
-				s[0].volume_db = s[1] + linear_to_db(maxf(open_here, 0.001))
+	for s in sounds:      # the fire and the clock below: the rain loops follow the weather (sky.gd)
+		var p: AudioStreamPlayer3D = s[0]
+		if p.has_meta("weather"):
+			continue
+		var heard := clampf((s[2] - you.x) / 7.0, 0.0, 1.0) if in_hall else 0.35 * open
+		p.stream_paused = heard <= 0.0
+		if heard > 0.0:
+			if not p.playing:
+				p.play(Settings.clock_at(p.stream))
+			p.volume_db = s[1] + linear_to_db(heard)
 	if not shown:
 		return
 	var near := []
