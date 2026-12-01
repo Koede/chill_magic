@@ -2,7 +2,8 @@ extends Node
 ## The castle's doors, walked (FWI-212): grid_run.py --headless --scene res://scenes/wings/entrance-hall.tscn -- --castletest
 ## For every room the layout says is built, each live door with a `to` is stood at, used with E, and must leave you in the
 ## right room, on its arrival spot, on floor you can walk away on, and able to come back by the door you came in by. Doors that
-## are shut say their line. Every room must have a way on foot to the tower: nobody is stranded.
+## are shut say their line. A door to the tower comes out in the hallway beyond the blue door (castle_run.gd), and the way
+## back is the one beside you there. Every room must have a way on foot to the tower: nobody is stranded.
 
 const Castle := preload("res://scripts/castle.gd")
 
@@ -80,8 +81,12 @@ func stand_at(i: int) -> bool:
 	var lv := int(r.data.ix[i].get("level", 0))
 	var floor_ := reach(me, me.level, me.pos)
 	if lv != me.level:
-		# the hall's stair joins its floors; elsewhere a floor's own way up has put you there
+		# the hall's stair joins its floors; the library's first gallery is where its top stair arrives; elsewhere a floor's
+		# own way up has put you there
 		floor_ = reach(me, lv, Vector2(8.8, 1.2)) if r.id == "entrance-hall" and (Vector2i(110, 20) in floor_) else {}
+		var up: Array = Castle.door("library/top").get("arrive", [])
+		if r.id == "library" and lv == int(up[3]):
+			floor_ = reach(me, lv, Vector2(up[0], up[1]))
 	var at: Vector3 = me.thing_pos(i)
 	var cells := floor_.keys()
 	cells.sort_custom(func(a, b): return Vector2(g.x0 + a.x * g.cell - at.x, g.z0 + a.y * g.cell - at.z).length_squared() < Vector2(g.x0 + b.x * g.cell - at.x, g.z0 + b.y * g.cell - at.z).length_squared())
@@ -98,6 +103,35 @@ func stand_at(i: int) -> bool:
 		if me.look() == i:
 			return true
 	return false
+
+## through a door into the tower: you stand in the hallway by that way, facing home, and the way beside you leads back
+func hallway(back: Node, id: String, name_: String, d: Dictionary, scene: String) -> void:
+	var run = back.player.run
+	var me = back.player
+	var key: String = Castle.door(d.to).get("run", "")
+	var a: Array = run.run.doors.get(key, {}).get("arrive", [])
+	ok("%s/%s: you stand in the hallway by that way, on the floor" % [id, name_], a.size() == 3 and run.holds(me.pos) and run.local(me.pos).distance_to(Vector2(a[0], a[1])) < 0.2 and me.collide(me.pos).distance_to(me.pos) < 0.01 and absf(me.floor_y - run.floor_y) < 0.03, [run.local(me.pos), me.floor_y])
+	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
+	ok("%s/%s: you face along open floor, the way home" % [id, name_], ahead.dot(run.f) < -0.9 and range(1, 16).all(func(k): var p: Vector2 = me.pos + ahead * k * 0.1; return me.collide(p).distance_to(p) < 0.01))
+	await shot("%s_to_hallway" % id)
+	ok("%s/%s: its other side leads back to the same room" % [id, name_], run.run.doors[key].to.get_slice("/", 0) == id, run.run.doors[key].to)
+	var spot: Vector2 = Vector2(run.L - 0.9, 1.0) if key == "far" else Vector2(run.run.doors[key].at * run.L, 0.8)
+	me.pos = run.plan(spot.x, spot.y)
+	var thing: Array = run.things.filter(func(t): return t.id == "run:" + key)
+	var seen := false
+	if not thing.is_empty():
+		var at: Vector3 = run.global_transform * (thing[0].at as Vector3) - Vector3(me.pos.x, me.EYE + me.floor_y, me.pos.y)
+		me.yaw = atan2(-at.x, -at.z)
+		me.pitch = atan2(at.y, Vector2(at.x, at.z).length())
+		await wait(0.4)
+		seen = me.target == "run:" + key
+	ok("%s/%s: the way back can be walked to" % [id, name_], seen, me.target)
+	var was := back.get_instance_id()
+	await tap(KEY_E)
+	var home := await arrive(scene, was)
+	ok("%s/%s: and leads back" % [id, name_], home)
+	if home:
+		leads.get_or_add("circle", []).append(id)
 
 func _ready() -> void:
 	await wait(1.0)
@@ -146,7 +180,9 @@ func _ready() -> void:
 			leads[id].append(to)
 			var back := here()
 			ok("%s/%s leads to %s" % [id, name_, to], true)
-			if to != "circle":
+			if to == "circle":
+				await hallway(back, id, name_, d, rooms[id].scene)
+			else:
 				var spot: Array = Castle.door(d.to).get("arrive", [])
 				var me = back.player
 				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() == 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 and me.level == int(spot[3]) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level])
