@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
 OUT = GAME / "model" / "wings"
-ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall"]
+ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall"]
 ALLOWED = {f"{r}.{e}" for r in ROOMS for e in ("glb", "json")}
 INJECT = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_rooms_page.js";document.body.appendChild(s)})</script>'
 
@@ -33,6 +33,12 @@ PATCHES = {
         ("  requestAnimationFrame(frame);\n  const dt = Math.min(.05, (now - last) / 1000 || .016);",
          "  if (!window.__manual) requestAnimationFrame(frame);\n  const dt = window.__manual || Math.min(.05, (now - last) / 1000 || .016);"),
         ("H.bakeProbe = function () {", "H.__frame = () => frame(last + (window.__manual || .016) * 1000);\nH.bakeProbe = function () {"),
+    ],
+    "/web/dining-hall/room.js": [
+        ("try { return window.Props ?", "try { return null; return window.Props ?"),      # the plain ladder-back, in the hall's own oak
+        ("H.run({\n  spawn: Q_spawn()", "H.named = () => ({ floaters: floaters.map(f => f.g), flames: floaters.map(f => f.f.sp), halls: hallLights, hearth: [hearthLight], embers: [embers], "
+         "hearthFlames: hearthFlames.map(f => f.sp), alcove: [aLight], blue: [aCandles[2].light], blueFlame: [aCandles[2].sp], panel: [panelM], kitchen: [kitchenLight], lute: [luteGlow], strings, "
+         "chairs: chairs.map(c => c.g), curtains: curt, hatch: [hatchLeaf] });\nH.run({\n  spawn: Q_spawn()"),
     ],
     "/web/towers/kit.js": [
         ("const dt = Math.min(clock.getDelta(), .05); elapsed", "const dt = window.__manual || Math.min(clock.getDelta(), .05); elapsed"),
@@ -166,7 +172,7 @@ def share(glb: Path):
 
 # the halls' photographs -> the painted families of scripts/godot/paint_textures.py (design bible 13); castle.gd colours them
 FAMILY = {"plaster": "plaster", "slate": "slate", "stone": "stone", "panel": "panel", "door": "boards", "oak": "timber",
-          "leather": "weave", "linen": "weave", "velvet": "weave", "fabric": "weave", "rug": "weave", "iron": None, "brass": None}
+          "leather": "weave", "linen": "weave", "velvet": "weave", "walnut": "timber", "floor": "boards", "fabric": "weave", "rug": "weave", "iron": None, "brass": None}
 
 
 def repaint(glb: Path):
@@ -288,7 +294,7 @@ def audio():
     want.update(re.findall(r'\["((?:rain|fire|castle|weather)/\w+)"', (GAME / "scripts" / "wing.gd").read_text(encoding="utf-8")))
     for f in OUT.glob("*.json"):
         room = json.loads(f.read_text(encoding="utf-8"))
-        for thing in room["ix"]:
+        for thing in room.get("ix", []):      # (a room's _keep.json has none)
             for step in thing["steps"]:
                 for e in step["events"]:
                     if e["type"] != "sfx":
