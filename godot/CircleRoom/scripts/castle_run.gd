@@ -521,13 +521,65 @@ func _picture(at: Vector3, face: float, which: int) -> void:
 	g.rotation.y = deg_to_rad(face)
 	hall.add_child(g)
 	var s := StandardMaterial3D.new()
-	s.albedo_texture = load("res://model/wings/tex/paint_founders_%d.jpg" % which)
+	s.albedo_texture = _painting(which)
 	s.roughness = 0.8
 	var q := QuadMesh.new()
 	q.size = Vector2(0.36, 0.49)
 	Castle.part(g, q, s, Vector3(0, 0, 0.026))
 	Castle.part(g, Castle.surround(0.36, 0.49, 0.05, 0.034, false), Castle.mat("brass"), Vector3(0, -0.245, 0.0))
 	Castle.box(g, Vector3(-0.23, -0.295, 0.0), Vector3(0.23, -0.245, 0.034), Castle.mat("brass"))
+
+# a small painting of the country outside, in flat soft colour: 0 the point and its light at evening, 1 the cedars under
+# the moon, 2 the sea in a blow
+static func _painting(which: int) -> ImageTexture:
+	var wide := 192
+	var high := 256
+	var img := Image.create(wide, high, false, Image.FORMAT_RGB8)
+	var skies := [[Color("56608a"), Color("e8b48a")], [Color("101a34"), Color("3c5a72")], [Color("3a4654"), Color("93a2a4")]]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90 + which
+	var level := int(high * (0.6 if which != 1 else 0.68))
+	for y in level:
+		var c: Color = (skies[which][0] as Color).lerp(skies[which][1], pow(float(y) / level, 1.4))
+		img.fill_rect(Rect2i(0, y, wide, 1), c)
+	var disc := func(at: Vector2, radius: float, c: Color) -> void:
+		for y in range(int(at.y - radius), int(at.y + radius) + 1):
+			var half := sqrt(maxf(0.0, radius * radius - (y - at.y) * (y - at.y)))
+			if half > 0.5 and y >= 0 and y < high:
+				img.fill_rect(Rect2i(int(at.x - half), y, int(half * 2.0), 1), c)
+	disc.call(Vector2(134, 54 if which == 1 else 112), 17.0, [Color("ffd9a0"), Color("dfe6f4"), Color("b9c4c4")][which])
+	for i in 9:      # long soft clouds
+		var y := rng.randi_range(14, level - 40)
+		var x := rng.randi_range(-20, wide - 40)
+		for k in 7:
+			disc.call(Vector2(x + k * 11, y + rng.randf_range(-3, 3)), rng.randf_range(5, 10), (skies[which][1] as Color).lerp(skies[which][0], 0.35).lightened(0.08))
+	var water := [Color("2f4a66"), Color("16262c"), Color("24414a")]
+	for y in range(level, high):
+		img.fill_rect(Rect2i(0, y, wide, 1), (water[which] as Color).lightened(0.14 * (1.0 - float(y - level) / (high - level))))
+	if which == 1:
+		for row in 3:      # three ranks of cedars, darker as they come near
+			var x := -6
+			while x < wide:
+				var foot := level + 8 + row * 26
+				var tall := rng.randi_range(46, 96) - row * 6
+				for k in tall:
+					var half := int(1.0 + 0.2 * k * (0.7 + 0.3 * float(k % 11) / 11.0))
+					img.fill_rect(Rect2i(x - half, foot - tall + k, half * 2, 1), Color("24413c").darkened(0.28 * row))
+				x += rng.randi_range(16, 30)
+			img.fill_rect(Rect2i(0, level + 8 + row * 26, wide, high), Color("24413c").darkened(0.28 * row + 0.1))
+	else:
+		for i in 90:      # the light on the water
+			var y := rng.randi_range(level + 3, high - 6)
+			var long := rng.randi_range(6, 26)
+			img.fill_rect(Rect2i(rng.randi_range(0, wide - long), y, long, 2 if which == 0 else 3), (skies[which][1] as Color).darkened(rng.randf_range(0.0, 0.35)))
+		for x in range(0, 86):      # the headland
+			var top := level - 34 + int(0.004 * x * x + 3.0 * sin(x * 0.21))
+			img.fill_rect(Rect2i(x, top, 1, maxi(0, level + 14 - top)), Color("2c3a30"))
+		img.fill_rect(Rect2i(30, level - 70, 10, 38), Color("e9e1cf"))
+		img.fill_rect(Rect2i(28, level - 78, 14, 9), Color("5a2f2a"))
+		disc.call(Vector2(35, level - 66), 3.5, Color("ffd98a"))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 # panelling to the waist with its rail
 func _wainscot(u0: float, u1: float, z: float, out: float) -> void:

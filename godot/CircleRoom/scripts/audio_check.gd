@@ -267,6 +267,26 @@ func _steps(who: Node, air: Node, room: String) -> void:
 	who.pos = from
 	ok(room + ": footsteps fall as you walk", air.steps > before and air.step.bus == &"Effects", [before, air.steps, name_of(air.step)])
 
+## the library's top floor beyond the tower's blue door (scripts/castle_run.gd)
+func _hallway() -> void:
+	await open(ROOMS.main)
+	var room = current_scene
+	var sky = room.get_node("Sky")
+	sky.run = false
+	var run = room.player.run
+	for rain in [1, 2]:
+		sky.set_rain(rain)
+		sky.snap()
+		for u in [3.0, 15.0]:
+			room.player.pos = run.plan(u, 1.0)
+			room.player.floor_y = run.floor_y
+			await real(1.0)
+			await _level("tower hallway %s, %s" % ["at the rail" if u < 10.0 else "by the window seat", sky.RAIN_NAMES[rain]])
+	_routed("tower hallway")
+	await _steps(room.player, find_script(room, "room_air.gd"), "tower hallway")
+	var air := find_script(room, "room_air.gd")
+	ok("tower hallway: the steps are boards", name_of(air.step).begins_with("footstep_fir"), name_of(air.step))
+
 func _bath() -> void:
 	await open(ROOMS.bath)
 	var b = current_scene
@@ -393,6 +413,8 @@ func _run() -> void:
 		_buses()
 	if wants("main"):
 		await _main()
+	if wants("hallway"):
+		await _hallway()
 	if wants("bath"):
 		await _bath()
 	for id in load("res://scripts/wing.gd").ROOMS:
