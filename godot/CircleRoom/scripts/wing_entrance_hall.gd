@@ -1,0 +1,630 @@
+extends Node
+## The Entrance Hall's own moving parts (web/entrance-hall/room.js): the oak stair you walk up, the founders' portrait
+## that wants their names and swings aside, the winched lantern, the compass needle, the guest book you sign, the rain
+## at the great doors. Everything else plays back from the export.
+
+const Castle := preload("res://scripts/castle.gd")
+const DOORS := 0
+const FOUNDERS := 1
+const PASSAGE := 2
+const FLAME := 8
+const ROSE := 9
+const TUBE := 12
+const BOOK := 13
+const GLASS := 14
+const RIDES := [16, 17]      # the exporter's filmed stair: here you walk it
+const BOOTS := Vector2(6.55, 7.5)     # the muddy boots stand by the wall, out of your way (the web leaves them underfoot)
+const SWING := 1.45          # the portrait stops short of the console table (the web swings it through)
+const GY := 3.4              # the gallery floor
+const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
+const ROWS := [[0, 1.52, 5.04], [1, 1.1, 1.44]]   # the stair's part of each floor: level, z from, z to
+## what is outside, and how much of the room's own bounced light to keep, by mood (the web's numbers are for another renderer)
+const OUTSIDE := {
+	"drizzle": {"zen": Color(0.05, 0.07, 0.15), "hor": Color(0.17, 0.21, 0.32), "sea": Color(0.05, 0.08, 0.13), "shine": Color(0.62, 0.68, 0.85), "moon": 1.0, "sun": 0.0, "lamp": 1.0, "cloud": 0.5, "rain": 0.25, "fill": 3.0},
+	"rain": {"zen": Color(0.06, 0.08, 0.14), "hor": Color(0.17, 0.20, 0.28), "sea": Color(0.05, 0.08, 0.12), "shine": Color(0.5, 0.55, 0.68), "moon": 0.5, "sun": 0.0, "lamp": 1.0, "cloud": 0.85, "rain": 0.6, "fill": 3.0},
+	"storm": {"zen": Color(0.05, 0.06, 0.09), "hor": Color(0.14, 0.16, 0.20), "sea": Color(0.04, 0.06, 0.08), "shine": Color(0.4, 0.44, 0.5), "moon": 0.0, "sun": 0.0, "lamp": 1.0, "cloud": 1.0, "rain": 1.0, "fill": 2.8},
+	"time_dawn": {"zen": Color(0.36, 0.42, 0.58), "hor": Color(0.88, 0.70, 0.64), "sea": Color(0.28, 0.36, 0.46), "shine": Color(1.0, 0.82, 0.7), "moon": 0.0, "sun": 0.5, "lamp": 0.6, "cloud": 0.5, "rain": 0.15, "fill": 0.8},
+	"time_day": {"zen": Color(0.42, 0.58, 0.76), "hor": Color(0.76, 0.83, 0.88), "sea": Color(0.24, 0.40, 0.50), "shine": Color(1.0, 0.98, 0.9), "moon": 0.0, "sun": 0.0, "lamp": 0.0, "cloud": 0.7, "rain": 0.15, "fill": 0.42},
+	"time_gold": {"zen": Color(0.42, 0.38, 0.58), "hor": Color(1.0, 0.70, 0.42), "sea": Color(0.36, 0.32, 0.42), "shine": Color(1.0, 0.75, 0.45), "moon": 0.0, "sun": 1.0, "lamp": 0.5, "cloud": 0.45, "rain": 0.1, "fill": 0.75},
+}
+const PANES := ["n223", "n239", "n338"]                      # the two tall windows and the fanlight
+const PAINTED := ["n224", "n225", "n240", "n241", "n339", "n340", "n341", "n494"]   # the web's flat boards; n494: a second runner in the first one's place
+const SAVE := "user://entrance_hall.cfg"
+const MUMBLE := "One of the founders shifts in the frame and mumbles something about tea."
+
+var room: Node3D
+var me: Camera3D
+var was_floor := 0.0
+var open := 0.0              # how far the portrait has swung
+var opening := false
+var faces := []              # the portrait asleep, eyes open, yawning
+var canvas: MeshInstance3D
+var face_t := 0.0
+var idle := 6.0
+var asked := false
+var needle := 0.4
+var needle_to := 0.4
+var glass := 0
+var signing := false
+var signed := []
+var storm := 0.0
+var ask_box := PanelContainer.new()
+var line := LineEdit.new()
+
+func setup(r: Node3D) -> void:
+	room = r
+	me = r.player
+	process_priority = 1      # after you have moved
+	_stair()
+	_words()
+	_faces()
+	_rain()
+	_outside()
+	_room()
+	_ask()
+	# what moves with the lantern or sways in the web room was saved as swaying: it is worked out here instead
+	for n in ["n352", "n362", "n363", "n364", "n365"]:
+		room.sways.erase(n)
+	room.spins = room.spins.filter(func(s): return s.id != "n3")
+	var f := ConfigFile.new()
+	if not Slot.testing(self) and f.load(SAVE) == OK:
+		signed = f.get_value("book", "signed", [])
+	_book()
+
+# --- the oak stair: part of the floor, its height a ramp between the hall and the gallery
+
+func _stair() -> void:
+	var g: Dictionary = room.data.grid
+	for r in ROWS:
+		g.levels[r[0]].cells = _patched(g.levels[r[0]].cells, g, r)
+	for t in room.data.ix:      # the floors the great doors bring have the stair as well
+		for s in t.steps:
+			if s.has("grid"):
+				for r in ROWS:
+					s.grid[r[0]] = _patched(s.grid[r[0]], g, r)
+	# the web lets you brush closer than a body can: a hand's breadth more off the furniture, the rail and the door posts
+	_close(func(p: Vector2) -> bool:
+		for r in [[0.2, 1.05, 0.6, 2.75], [0.2, 5.39, 0.66, 7.31], [7.76, 1.4, 7.92, 5.1]]:
+			if p.distance_to(Vector2(clampf(p.x, r[0], r[2]), clampf(p.y, r[1], r[3]))) < 0.19:
+				return not (p.x >= STAIR[0] - 0.01 and p.y < 5.05)
+		return p.distance_to(Vector2(7.87, 5.06)) < 0.34 or p.distance_to(Vector2(2.4, 7.4)) < 0.62 or p.distance_to(BOOTS) < 0.3 or (p.y > 7.7 and p.y < 8.75 and absf(p.x - 5.0) > 0.85))
+	var heights := []
+	for j in int(ceil(g.nz / 2.0)):
+		for i in int(ceil(g.nx / 2.0)):
+			var x: float = i * g.cell * 2.0
+			var z: float = j * g.cell * 2.0
+			var on: bool = x > 7.9 and x < 9.8 and z > 1.5 and z < 5.2
+			# 18 steps, walked as a slope, kept to the treads this sample stands for
+			var h := 0.0
+			if on:
+				h = GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.32) / 18.0, 0.0, 1.0)
+				for r in [j * 2 - 1, j * 2, j * 2 + 1]:
+					var zc: float = r * g.cell
+					var top := GY * clampf(floorf((STAIR[2] - zc) / (STAIR[2] - STAIR[3]) * 18.0) + 1.0, 0.0, 18.0) / 18.0
+					h = clampf(h, top - 0.18, top + 0.1)
+			heights.append(h)
+	g.heights = heights
+	for i in RIDES:
+		room.enabled[i] = false
+		room.data.enabled[i] = false
+
+func _close(no: Callable) -> void:
+	var g: Dictionary = room.data.grid
+	for j in int(g.nz):
+		for i in int(g.nx):
+			var k := j * int(g.nx) + i
+			if no.call(Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)):
+				g.levels[0].cells[k] = "0"
+				for t in room.data.ix:
+					for s in t.steps:
+						if s.has("grid"):
+							s.grid[0][k] = "0"
+
+func _patched(cells: String, g: Dictionary, r: Array) -> String:
+	for j in range(roundi(r[1] / g.cell), roundi(r[2] / g.cell) + 1):
+		for i in range(roundi(STAIR[0] / g.cell), roundi(STAIR[1] / g.cell) + 1):
+			cells[j * int(g.nx) + i] = "1"
+	return cells
+
+## at the stair's head the hall's floor hands you to the gallery's, and back
+func _floors() -> void:
+	if me.pos.x > STAIR[0] - 0.1 and me.ride.is_empty():
+		var to: int = me.level
+		if me.level == 0 and me.pos.y < 1.535 and me.pos.y > 1.3:
+			to = 1
+			me.pos.y = 1.43
+		elif me.level == 1 and me.pos.y > 1.44:
+			to = 0
+			me.pos.y = 1.55
+		if to != me.level:
+			me.level = to
+			me.floor_y = was_floor
+			me._place(0.016)
+	was_floor = me.floor_y
+
+# --- words and sounds the export could not keep
+
+func _words() -> void:
+	for t in room.data.ix:
+		for s in t.steps:
+			s.events = s.events.filter(func(e): return e.get("text", "") != MUMBLE)
+			# a note and a discovery at the same moment: say both
+			var found = null
+			var note = null
+			for e in s.events:
+				if e.type == "secret":
+					found = e
+				elif e.type == "toast" and float(e.t) < 0.1:
+					note = e
+			if found != null and note != null:
+				found.text = note.text + "\n" + found.text
+				s.events.erase(note)
+			for e in s.events:
+				if "boots" in e.get("text", ""):
+					e.t = s.dur
+	for i in [ROSE, TUBE, GLASS]:
+		for s in room.data.ix[i].steps:
+			s.events.push_front({"t": 0.0, "type": "sfx", "name": "../cup_clink_1", "db": -8.0, "rate": 1.8 if i == GLASS else 0.65})
+	for s in room.data.ix[FLAME].steps:
+		if str(s.label).begins_with("snuff"):
+			s.events.push_front({"t": 0.0, "type": "sfx", "name": "candle/candle_blow_out", "db": -6.0, "rate": 1.0})
+
+## a discovery is only one the first time; after that the thing says its plain words again
+func secret(text: String) -> void:
+	for t in room.data.ix:
+		for s in t.steps:
+			var events := []
+			for e in s.events:
+				if e.type == "secret" and e.text == text:
+					events.append({"t": e.t, "type": "toast", "text": text.get_slice("\n[font_size", 0)})
+				else:
+					events.append(e)
+			s.events = events
+
+func used(i: int, _step: Dictionary) -> void:
+	if i == ROSE:
+		needle_to = -1.15 if needle_to > 0.0 else 0.4
+	elif i == BOOK:
+		signing = signed.is_empty()
+	elif i == GLASS:
+		glass += 1
+		if glass == 2:      # from the third piece on
+			for s in room.data.ix[GLASS].steps:
+				s.events = [s.events[0], {"t": 0.0, "type": "toast", "text": "The bowl is still exactly as full. It never empties."}]
+
+func _book() -> void:
+	for s in room.data.ix[BOOK].steps:
+		for e in s.events:
+			if e.type == "read":
+				if not e.has("plain"):
+					e.plain = e.pages[0]
+				var text: String = e.plain
+				for d in signed:
+					text += "\n• [i]You, %s[/i]\nHere, and glad of it.\n" % d
+				e.pages = [text if not signed.is_empty() else text + "\n\n[i]E signs it and closes it.[/i]"]
+
+# --- the founders
+
+func owns(i: int) -> bool:
+	return i == FOUNDERS
+
+func take(_i: int) -> void:
+	if opening:
+		room.say("“Mind the steps,” murmurs Ingrid, without opening her eyes.", 3.8)
+		return
+	if not asked:
+		asked = true
+		_face(1, 2.4)
+		room.say("One eye opens. “Names,” the portrait mumbles. “If you’re asking politely… all of them.”", 5.2)
+	ask_box.visible = true
+	line.text = ""
+	Slot.hold(self, true)
+	line.grab_focus.call_deferred()
+
+func _ask() -> void:
+	ask_box.add_theme_stylebox_override("panel", room._card(Color(0.85, 0.72, 0.47)))
+	var rows := VBoxContainer.new()
+	var title := Label.new()
+	title.text = "Say the three founders’ names"
+	room._label(title, 20)
+	rows.add_child(title)
+	line.custom_minimum_size = Vector2(420, 0)
+	line.add_theme_font_size_override("font_size", 20)
+	rows.add_child(line)
+	var foot := Label.new()
+	foot.text = "Enter to say them, Esc to leave them dozing"
+	room._label(foot, 14)
+	rows.add_child(foot)
+	ask_box.add_child(rows)
+	room.ui.add_child(ask_box)
+	ask_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	ask_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	ask_box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	ask_box.visible = false
+	line.text_submitted.connect(speak)
+
+func _shut_ask() -> void:
+	ask_box.visible = false
+	line.release_focus()
+	Slot.hold(self, false)
+
+func _input(e: InputEvent) -> void:
+	if ask_box.visible and e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_shut_ask()
+
+func speak(text: String) -> void:
+	_shut_ask()
+	var t := text.to_lower()
+	var right := false
+	for names in [["ansel", "ingrid", "corin"], ["wren", "marrow", "sallow"]]:
+		right = right or names.all(func(n): return n in t)
+	if right and not opening:
+		opening = true
+		_block()
+		_face(1, 0.0)
+		room.labels[FOUNDERS] = "look at the founders"
+		room.sfx("foley/rocking_chair_creak_1", 0, -4.0, 1.0)
+		room.sfx("foley/door_creak_open", 0, -8.0, 1.0)
+		room._event({"type": "secret", "text": "The founders open their eyes and, with a sigh, swing aside on a hidden hinge. Behind them, a stair goes down.\n[font_size=15][i]noted in your journal[/i][/font_size]",
+			"journal": "Portrait passage: say the founders' names (carved on the library hearth). A stair down to the courtyard."})
+	elif t.strip_edges() != "":
+		_face(2, 2.6)
+		room.say("“Mmm?” The portrait yawns. “Not quite. Try… all three. Gently.”", 4.8)
+
+# the swung portrait is in your way
+func _block() -> void:
+	var a := Vector2(0.9, 0.06)
+	var b := a + Vector2(cos(SWING), sin(SWING)) * 2.1
+	_close(func(p: Vector2) -> bool: return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24)
+	if me.level == 0:
+		me._step_clear()
+
+# the web room repaints the portrait's eyes and mouths; the same three faces are painted here over the saved picture
+func _faces() -> void:
+	canvas = room.nodes.get("n479")
+	if canvas == null:
+		return
+	var m: BaseMaterial3D = canvas.mesh.surface_get_material(0).duplicate()
+	canvas.set_surface_override_material(0, m)
+	var base: Image = m.albedo_texture.get_image()
+	if base.is_compressed():
+		base.decompress()
+	base.convert(Image.FORMAT_RGBA8)
+	var k := base.get_width() / 512.0
+	for state in 3:
+		var img: Image = base.duplicate()
+		for f in [[0.5, 0.18], [0.2, 0.3], [0.8, 0.3]]:
+			var c := Vector2(512.0 * f[0], 692.0 * f[1])
+			if state == 1:
+				var skin := img.get_pixelv(Vector2i(((c + Vector2(0, 52)) * k).round()))
+				for dx in [-18.0, 18.0]:
+					var at := c + Vector2(dx, 66)
+					_oval(img, (at + Vector2(0, 1)) * k, Vector2(11, 9) * k, skin)
+					_oval(img, at * k, Vector2(8, 5) * k, Color8(232, 224, 208))
+					_oval(img, at * k, Vector2(3.2, 3.2) * k, Color8(42, 31, 20))
+			elif state == 2:
+				_oval(img, (c + Vector2(0, 94)) * k, Vector2(8, 11) * k, Color8(74, 26, 20))
+		img.generate_mipmaps()
+		faces.append(ImageTexture.create_from_image(img))
+
+func _oval(img: Image, at: Vector2, r: Vector2, c: Color) -> void:
+	for y in range(int(at.y - r.y), int(at.y + r.y) + 2):
+		for x in range(int(at.x - r.x), int(at.x + r.x) + 2):
+			if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height() and pow((x - at.x) / r.x, 2) + pow((y - at.y) / r.y, 2) <= 1.0:
+				img.set_pixel(x, y, c)
+
+func _face(state: int, seconds: float) -> void:
+	if not faces.is_empty():
+		canvas.get_surface_override_material(0).albedo_texture = faces[state]
+	face_t = seconds
+
+# --- what is outside, and what the web room gets wrong
+
+var views := []
+
+func _outside() -> void:
+	for n in PAINTED:
+		room.nodes[n].visible = false
+	var sh: Shader = load("res://shaders/hall_outside.gdshader")
+	for n in PANES + ["sky"]:
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		views.append(m)
+		if n == "sky":
+			var ball := SphereMesh.new()
+			ball.radius = 60.0
+			ball.height = 120.0
+			ball.radial_segments = 32
+			ball.rings = 16
+			var i := MeshInstance3D.new()
+			i.mesh = ball
+			i.material_override = m
+			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			i.position = Vector3(5, 0, 4)
+			room.add_child(i)
+		else:
+			m.set_shader_parameter("glass", 1.0)
+			room.nodes[n].material_override = m
+			room.nodes[n].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _room() -> void:
+	# the first roof truss stands at head height over the gallery and the stair's head: its rafters and collar go back
+	# against the gable, and the beams you would walk through are not there
+	for k in range(47, 62):
+		room.nodes["n%d" % k].position.z -= 1.04
+		room.nodes["n%d" % k].visible = k in [47, 53, 59]
+	# the lantern's own cage does not black out the floor under it
+	for m in room.nodes.n352.find_children("*", "MeshInstance3D", true, false) + [room.nodes.n360, room.nodes.n361]:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_passage()
+	for m in room.nodes.values():
+		if m is MeshInstance3D and m.mesh != null:
+			var size: Vector3 = m.mesh.get_aabb().size
+			# the sea-glass bowl was turned over its own glass; the dent in the door hid the note pinned under it
+			if absf(size.x - 0.32) < 0.01 and absf(size.y - 0.16) < 0.01 and absf(size.z - 0.32) < 0.02:
+				m.rotation = Vector3.ZERO
+				m.position.y = 0.165
+			elif m.get_parent() == room.nodes.n316 and absf(size.x - 0.6) < 0.02 and size.y > 0.5:
+				m.position.y = 2.1
+				m.scale = Vector3(0.75, 0.5, 0.12)
+	# the web leaves a gap between the stair's head and the gallery
+	Castle.box(room, Vector3(7.9, 3.1, 1.38), Vector3(9.7, 3.4, 1.51), room.nodes.n196.mesh.surface_get_material(0))
+	_hinges()
+	for n in ["n388", "n389", "n390"]:
+		_coat(room.nodes[n])
+	room.lights.n363.light_size = 0.12
+	room.lights.n363.shadow_blur = 1.6
+
+## the great doors turn clear of their posts and the terrace step, and the lantern rides its chain, in what is played back
+func _hinges() -> void:
+	for d in [["n255", 1.0], ["n316", -1.0]]:
+		var at := Vector3(5.0 - 1.14 * d[1], 0.012, 7.9)
+		var leaf: Node3D = room.nodes[d[0]]
+		leaf.position = at
+		leaf.scale = Vector3(0.95, 1, 1)
+		var out: float = 5.0 - 1.29 * d[1]      # its post, so no daylight shows past the hinge
+		Castle.box(room, Vector3(minf(at.x + 0.01 * d[1], out), 0, 7.955), Vector3(maxf(at.x + 0.01 * d[1], out), 3.14, 8.12), Castle.mat("dark"))
+		for s in room.data.ix[DOORS].steps:
+			for tr in s.tracks:
+				if tr.n == d[0]:
+					for k in tr.k:
+						var a: float = 2.0 * atan2(k[5], k[7]) * 1.5 / 1.75
+						k[1] = at.x
+						k[2] = at.y
+						k[3] = at.z
+						k[5] = sin(a / 2.0)
+						k[7] = cos(a / 2.0)
+						k[8] = 0.95
+	room.nodes.n409.position = Vector3(BOOTS.x, 0, BOOTS.y)
+	for s in room.data.ix[DOORS].steps:
+		for tr in s.tracks:
+			if tr.n == "n409":
+				for k in tr.k:
+					k[1] = BOOTS.x
+					k[3] = BOOTS.y
+	for s in room.data.ix[7].steps:
+		for tr in s.tracks.duplicate():
+			if tr.n == "n360":
+				var keys := []
+				for k in tr.k:
+					keys.append([k[0], 5.0, k[2] * 2.0 - 7.6, 4.0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0])
+				s.tracks.append({"n": "n352", "k": keys})
+
+## behind the portrait the web room has only a black board: here the north wall is opened and a stone stair goes down
+func _passage() -> void:
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.transform * n.mesh.get_aabb()
+			var c := b.get_center()
+			if absf(c.x - 1.9) < 0.02 and absf(c.z + 0.28) < 0.04 and b.size.y > 2.0:
+				n.visible = false
+	room.nodes.n8.visible = false
+	var stone: Material = Castle.mat("stone")
+	var wall := Castle.part(room, Castle.wall(11.2, 5.8, [{"x": 2.5, "w": 1.7, "sill": 0.2, "top": 2.75, "arch": false}, {"x": 5.6, "w": 2.2, "sill": 0.0, "top": 3.0, "arch": true}], 0.6), Castle.mat("plaster"), Vector3(-0.6, 0, 0))
+	wall.name = "north wall"
+	Castle.box(room, Vector3(0.8, 0, 0), Vector3(3.0, 0.2, 0.05), Castle.mat("dark"))
+	for k in 9:
+		Castle.box(room, Vector3(1.0, -2.4, -0.55 - 0.3 * k), Vector3(2.8, 0.2 - 0.18 * k, -0.85 - 0.3 * k), stone)
+	for x in [[0.75, 1.05], [2.75, 3.05]]:
+		Castle.box(room, Vector3(x[0], -2.4, -3.7), Vector3(x[1], 2.9, -0.5), stone)
+	var roof := Castle.box(room, Vector3(0.75, 2.6, -3.9), Vector3(3.05, 2.9, -0.4), stone)
+	roof.rotation.x = -0.42
+	roof.position.y = 2.1
+	Castle.box(room, Vector3(0.75, -2.4, -3.8), Vector3(3.05, 2.9, -3.5), stone)
+	Castle.box(room, Vector3(1.0, -2.4, -3.5), Vector3(2.8, -1.4, -3.2), stone)
+	Castle.door_at(room, Vector3(1.9, -1.4, -3.48), 0.0, 1.1, 1.9)
+	room.lights.n493.omni_range = 5.0
+	room.nodes.n493.position = Vector3(1.9, 0.9, -2.2)
+
+## an oilskin hanging from its hook, in place of the web's plain cone: shoulders, folds that deepen to the hem, two sleeves
+func _coat(at: MeshInstance3D) -> void:
+	var m: Material = at.mesh.surface_get_material(0)
+	var mesh := ArrayMesh.new()
+	mesh = _hang(mesh, 40, [[0.575, 0.015], [0.56, 0.055], [0.53, 0.10], [0.49, 0.165], [0.42, 0.195], [0.25, 0.20], [0.0, 0.215], [-0.25, 0.235], [-0.45, 0.255], [-0.56, 0.265], [-0.575, 0.255]], 9, 0.10, Vector3.ZERO, 0.0)
+	for s in [-1.0, 1.0]:
+		mesh = _hang(mesh, 20, [[0.45, 0.02], [0.44, 0.055], [0.38, 0.075], [0.1, 0.068], [-0.14, 0.062], [-0.17, 0.066], [-0.18, 0.05], [-0.16, 0.02]], 3, 0.06, Vector3(0.20 * s, 0, 0.02), 0.05 * s)
+	var own: StandardMaterial3D = m.duplicate()
+	own.cull_mode = BaseMaterial3D.CULL_DISABLED
+	own.roughness = 0.62
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i, own)
+	at.mesh = mesh
+
+func _hang(mesh: ArrayMesh, sides: int, profile: Array, folds: int, depth: float, off: Vector3, lean: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in profile.size():
+		var low := clampf((0.45 - float(profile[j][0])) / 1.0, 0.0, 1.0)
+		for i in sides + 1:
+			var a := TAU * i / sides
+			var r: float = profile[j][1] * (1.0 + depth * low * (sin(a * folds) + 0.4 * sin(a * (folds * 2 + 1) + 1.3)))
+			st.set_uv(Vector2(float(i) / sides, float(j) / profile.size()))
+			st.add_vertex(Vector3(cos(a) * r, profile[j][0], sin(a) * r * 0.8) + off + Vector3(lean * (0.45 - profile[j][0]), 0, 0))
+	for j in profile.size() - 1:
+		for i in sides:
+			var k := j * (sides + 1) + i
+			for v in [k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1]:
+				st.add_index(v)
+	st.generate_normals()
+	return st.commit(mesh)
+
+func mood(id: String) -> void:
+	var o: Dictionary = OUTSIDE.get(id, OUTSIDE.rain)
+	for m in views:
+		for k in o:
+			if k != "fill":
+				m.set_shader_parameter(k, o[k])
+	var c: Color = room.env.ambient_light_color
+	room.env.ambient_light_energy = o.fill
+	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
+		room.env.ambient_light_color = c.lerp(Color(0.42, 0.33, 0.27), 0.45)
+		room.lights.n363.light_color = Color(1.0, 0.72, 0.44)
+
+# --- the rain past the great doors
+
+func _rain() -> void:
+	var node = room.nodes.get("n346")
+	if node == null or room.data.lines.is_empty():
+		return
+	for c in node.get_children():
+		c.queue_free()
+	var p: PackedFloat32Array = room.floats(room.data.lines[0].pos)
+	var pts := PackedVector3Array()
+	var colours := PackedColorArray()
+	for i in p.size() / 6:
+		var speed := randf()
+		for e in 2:
+			pts.append(Vector3(p[i * 6 + e * 3], p[i * 6 + e * 3 + 1], p[i * 6 + e * 3 + 2]))
+			colours.append(Color(clampf(p[i * 6 + 1] / 6.0, 0.0, 1.0), speed, 0))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = pts
+	arrays[Mesh.ARRAY_COLOR] = colours
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nrender_mode unshaded, shadows_disabled;\nvoid vertex() { float y = COLOR.r * 6.0; VERTEX.y += mod(y - TIME * (6.0 + COLOR.g * 5.0), 5.0) - y; }\nvoid fragment() { ALBEDO = vec3(0.45, 0.52, 0.62); ALPHA = 0.35; }\n"
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	var i := MeshInstance3D.new()
+	i.mesh = mesh
+	i.material_override = m
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.extra_cull_margin = 5.0
+	node.add_child(i)
+
+# --- every frame
+
+func _process(dt: float) -> void:
+	_floors()
+	# the portrait
+	open += ((1.0 if opening else 0.0) - open) * minf(1.0, dt * 1.6)
+	room.nodes.n478.rotation.y = -smoothstep(0.0, 1.0, open) * SWING
+	room.lights.n493.light_energy = open * 4.0 / PI * room.tune.light
+	room.lights.n493.visible = open > 0.02
+	room.enabled[PASSAGE] = open > 0.8
+	if face_t > 0.0:
+		face_t -= dt
+		if face_t <= 0.0:
+			_face(0, 0.0)
+	idle -= dt
+	if idle < 0.0:
+		idle = randf_range(7.0, 19.0)
+		if not opening and face_t <= 0.0:
+			_face(1, 0.9)
+			if randf() < 0.3 and room.toast_t <= 0.0:
+				room.say(MUMBLE, 3.0)
+	# the lantern hangs on its chain, and its flames and light with it
+	var y: float = room.nodes.n360.position.y * 2.0 - 7.6
+	room.nodes.n352.position.y = y + sin(room.clock * 0.6) * 0.006
+	room.nodes.n352.rotation = Vector3(cos(room.clock * 0.5) * 0.008, 0, sin(room.clock * 0.7) * 0.012 * (1.0 if y > 3.0 else 0.3))
+	room.nodes.n362.position.y = y - 0.12
+	room.nodes.n364.position.y = y - 0.11
+	for n in ["n363", "n365"]:
+		room.nodes[n].position.y = y - 0.1
+	needle += (needle_to - needle) * minf(1.0, dt * 1.1)
+	room.nodes.n3.rotation.y = needle + sin(room.clock * 0.8) * 0.01
+	# signing the guest book
+	if signing and not room.panel.visible and not room.busy(BOOK):
+		signing = false
+		var d := Time.get_date_dict_from_system()
+		signed.append("%04d-%02d-%02d" % [d.year, d.month, d.day])
+		_book()
+		room.say("You write your name under the last entry and blot it with your sleeve.", 3.6)
+		if not Slot.testing(self):
+			var f := ConfigFile.new()
+			f.set_value("book", "signed", signed)
+			f.save(SAVE)
+	# the rain outside, and the storm at the doors
+	var ajar: float = absf(room.nodes.n255.rotation.y)
+	room.nodes.n346.visible = ajar > 0.04
+	if room.mood >= 0 and room.data.moods[room.mood].id == "storm" and not room.busy(DOORS) and ajar < 0.02:
+		storm += dt
+		var k := sin(storm * 29.0) * sin(storm * 3.1) * maxf(0.0, sin(storm * 0.4)) * 0.004
+		room.nodes.n255.rotation.y = k
+		room.nodes.n316.rotation.y = -k
+
+# --- the room's own check, run by wing_check.gd
+
+func check(c: Node) -> void:
+	me.level = 0
+	c.ok("founders can be looked at", c.find_spot(FOUNDERS), room.labels[FOUNDERS])
+	await c.frames(2)
+	await c.tap(KEY_E)
+	c.ok("the founders ask for their names", ask_box.visible)
+	await c.shot("ask")
+	await c.tap(KEY_ESCAPE)
+	c.ok("Esc leaves them dozing", not ask_box.visible and not opening)
+	take(FOUNDERS)
+	line.text_submitted.emit("Ansel")
+	c.ok("one name is not enough", not opening and not ask_box.visible)
+	c.ok("the passage is not offered yet", not room.enabled[PASSAGE])
+	take(FOUNDERS)
+	line.text_submitted.emit("Ansel, Ingrid and Corin")
+	await c.wait(3.0)
+	c.ok("all three names swing the portrait aside", open > 0.8 and room.enabled[PASSAGE], open)
+	c.ok("the swung portrait is solid", not me.cell(1.05, 1.2, 0) and me.cell(1.9, 1.0, 0))
+	c.ok("the passage can be looked at", c.find_spot(PASSAGE))
+	await c.shot("passage")
+	# the stair, walked up and down
+	me.level = 0
+	me.pos = Vector2(8.8, 5.6)
+	me._stand_height()
+	me.yaw = 0.0
+	me.pitch = 0.1
+	var jump := 0.0
+	var at := []
+	await c.frames(3)
+	var last: float = me.position.y
+	var t := 0.0
+	c.press(KEY_W, true)
+	while t < 4.5:
+		await c.frames(1)
+		t += c.get_process_delta_time()
+		var rate: float = absf(me.position.y - last) / clampf(c.get_process_delta_time(), 0.001, DebugFilm.max_step)
+		if rate > jump:
+			jump = rate
+			at = [me.pos, me.level, me.floor_y]
+		last = me.position.y
+	c.press(KEY_W, false)
+	await c.frames(2)
+	c.ok("W walks up the oak stair to the gallery", me.level == 1 and absf(me.floor_y - GY) < 0.05, [me.pos, me.level, me.floor_y])
+	c.ok("the climb is smooth (metres a second)", jump < 3.2, [jump, at])
+	await c.shot("gallery")
+	me.yaw = PI
+	c.press(KEY_W, true)
+	await c.wait(4.5)
+	c.press(KEY_W, false)
+	await c.frames(2)
+	c.ok("and down again", me.level == 0 and absf(me.floor_y) < 0.05, [me.pos, me.level, me.floor_y])
+	me.yaw = PI / 2.0
+	me.pos = Vector2(8.8, 0.8)
+	me.level = 1
+	me._stand_height()
+	c.press(KEY_W, true)
+	await c.wait(7.0)
+	c.press(KEY_W, false)
+	c.ok("the gallery can be walked to its door", me.pos.x < 1.0 and me.level == 1, me.pos)
+	c.ok("the guest book was signed", not signed.is_empty(), signed)
+	me.level = 0
