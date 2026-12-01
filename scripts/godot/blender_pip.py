@@ -1,57 +1,29 @@
-"""Pip: the concrete cat statue made into a flat grey cat for the Godot castle.
+"""Pip: the concrete cat statue (Poly Haven, CC0-1.0) made into a painted grey tabby for the Godot castle.
 
 Source: web/assets/bulk-decor/decor-and-art/concrete_cat_statue.glb, Poly Haven "Concrete Cat Statue", CC0-1.0,
 by the Poly Haven artist named on https://polyhaven.com/a/concrete_cat_statue (attribution not required; the record
-is in LICENSES-bulk-decor.md). Not a stylised tabby yet: no stripes, one flat grey.
+is in LICENSES-bulk-decor.md). The mesh is kept, decimated; the surface is one painted 512 px picture (tabby stripes,
+pale chest and muzzle, round eyes with pupils and a catchlight, a small nose and mouth line), made by
+scripts/godot/blender_texture.py.
 
 Run from the repo root:
   "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" -b -P scripts/godot/blender_pip.py -- \
       web/assets/bulk-decor/decor-and-art/concrete_cat_statue.glb godot/CircleRoom/model/folk/pip.glb
 
-Steps: import, keep the mesh, join, decimate to the small-object budget (bible row 54: 300-2,500 triangles),
-smooth shading, one flat grey material (the statue's concrete texture is dropped), feet on z = 0 in Blender
-(y = 0 in Godot after export), about 1.2x so it reads as a cat in the room, export as GLB.
+Face at -Y (the glTF export turns it to Godot's +Z). Feet on z = 0. About 1.2x so it reads in the room.
 """
+import math
+import os
 import sys
 
 import bpy
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import blender_texture as bt  # noqa: E402
+
 TARGET_TRIS = 2000
 SCALE = 1.2
-# vertex paint, read in Blender space: the face is at -Y (the glTF export turns it to Godot's +Z), up is +Z
-GREY = (0.50, 0.50, 0.53)
-STRIPE = (0.22, 0.22, 0.25)
-PALE = (0.90, 0.89, 0.86)
-DARK = (0.06, 0.05, 0.05)
-PINK = (0.80, 0.50, 0.50)
-
-
-def paint(co, lo, hi, h, f):
-    """co: local vertex; lo/hi: bounds; h: height; f: 0 at the face, 1 at the tail."""
-    x, y, z = co
-    zn = (z - lo[2]) / h
-    fn = (y - lo[1]) / (hi[1] - lo[1]) if hi[1] > lo[1] else 0.5
-    ax = abs(x) / max(1e-6, (hi[0] - lo[0]) / 2)
-    c = GREY
-    # tabby stripes: transverse bands across the back and sides
-    if zn > 0.42 and fn > 0.3 and fn < 0.85 and ((y - lo[1]) * 14.0) % 1.0 < 0.35:
-        c = STRIPE
-    # head: face toward the front, eyes and nose
-    if zn > 0.72 and fn < 0.28:
-        c = GREY
-        if ax > 0.25 and ax < 0.6 and zn > 0.80 and zn < 0.9:
-            c = DARK                              # eyes
-        if ax < 0.1 and 0.73 < zn < 0.79 and fn < 0.12:
-            c = PINK                              # nose
-    # pale chest and muzzle
-    if fn < 0.3 and 0.25 < zn < 0.7 and ax < 0.7:
-        c = PALE
-    # legs and tail darker, paws grey
-    if zn < 0.22 and fn > 0.55:
-        c = STRIPE
-    if fn > 0.85 and zn < 0.5:
-        c = STRIPE
-    return c
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, dst = argv[0], argv[1]
@@ -66,6 +38,11 @@ meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 with bpy.context.temp_override(active_object=meshes[0], selected_editable_objects=meshes):
     bpy.ops.object.join()
 cat = meshes[0]
+for m in list(cat.data.materials):
+    pass
+cat.data.materials.clear()
+for old in list(cat.data.color_attributes):
+    cat.data.color_attributes.remove(old)
 bpy.context.view_layer.objects.active = cat
 bpy.ops.object.select_all(action="DESELECT")
 cat.select_set(True)
@@ -75,38 +52,73 @@ tris_before = sum(len(p.vertices) - 2 for p in cat.data.polygons)
 mod = cat.modifiers.new("Decimate", "DECIMATE")
 mod.decimate_type = "COLLAPSE"
 mod.ratio = max(0.01, min(1.0, TARGET_TRIS / max(1, tris_before)))
-bpy.context.view_layer.objects.active = cat
 bpy.ops.object.modifier_apply(modifier=mod.name)
-
 bpy.ops.object.shade_smooth()
-bpy.ops.object.mode_set(mode="OBJECT")
-
-# colour by face: one material per paint colour (vertex colour did not reach Godot through the export)
-cat.data.materials.clear()
-lo = [min(v.co[i] for v in cat.data.vertices) for i in range(3)]
-hi = [max(v.co[i] for v in cat.data.vertices) for i in range(3)]
-h = hi[2] - lo[2]
-slots = {}
-for name, rgb in (("grey", GREY), ("stripe", STRIPE), ("pale", PALE), ("dark", DARK), ("pink", PINK)):
-    m = bpy.data.materials.new("Pip_" + name)
-    m.use_nodes = True
-    bsdf = m.node_tree.nodes["Principled BSDF"]
-    bsdf.inputs["Base Color"].default_value = (rgb[0], rgb[1], rgb[2], 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.85
-    cat.data.materials.append(m)
-    slots[rgb] = len(cat.data.materials) - 1
-for f in cat.data.polygons:
-    centre = sum((cat.data.vertices[i].co for i in f.vertices), start=cat.data.vertices[0].co * 0) / len(f.vertices)
-    f.material_index = slots[paint(tuple(centre), lo, hi, h, 0.0)]
 
 cat.scale = (SCALE, SCALE, SCALE)
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-min_z = min((cat.matrix_world @ v.co).z for v in cat.data.vertices)
-cat.location.z -= min_z        # feet on the ground
+lo = [min(v.co[i] for v in cat.data.vertices) for i in range(3)]
+cat.location.z -= lo[2]
 bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
 
-tris_after = sum(len(p.vertices) - 2 for p in cat.data.polygons)
-verts_after = len(cat.data.vertices)
-print(f"PIP tris {tris_before} -> {tris_after}, verts {verts_after}")
+verts = [v.co for v in cat.data.vertices]
+lo = [min(v[i] for v in verts) for i in range(3)]
+hi = [max(v[i] for v in verts) for i in range(3)]
+H = hi[2] - lo[2]
+WIDTH_H = (hi[0] - lo[0]) / H          # figure width in height units
+DEPTH_H = (hi[1] - lo[1]) / H          # figure depth in height units
 
-bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", use_selection=False, export_apply=True)
+BASE = (0.50, 0.50, 0.53)
+STRIPE = (0.26, 0.26, 0.29)
+PALE = (0.84, 0.83, 0.80)
+IRIS = (0.42, 0.56, 0.30)
+PUPIL = (0.04, 0.04, 0.04)
+WHITE = (0.96, 0.96, 0.94)
+NOSE = (0.80, 0.50, 0.50)
+
+
+def paint(nx, ny, nz):
+    """nx: across, in height units (0 on the centre line); ny: 0 at the face to DEPTH_H at the tail;
+    nz: height in height units (0 feet, 1 ears)."""
+    fn = ny / DEPTH_H                    # 0 front .. 1 tail
+    ax = abs(nx) / (WIDTH_H / 2)         # 0 centre .. 1 side
+    c = BASE
+    # tabby: soft transverse bands over the back and flanks, not on the head
+    band = 0.5 + 0.5 * math.sin(fn * 2 * math.pi * 6.0 + 0.6 * ax)
+    back = bt.smoothstep(0.35, 0.55, nz) * bt.smoothstep(0.18, 0.3, fn) * (1 - bt.smoothstep(0.82, 0.92, fn))
+    c = bt.mix(c, STRIPE, back * bt.smoothstep(0.72, 0.9, band) * 0.85)
+    # legs and tail: darker
+    low = bt.smoothstep(0.30, 0.2, nz) * bt.smoothstep(0.45, 0.6, fn)
+    tail = bt.smoothstep(0.7, 0.85, fn) * bt.smoothstep(0.55, 0.42, nz)
+    c = bt.mix(c, STRIPE, max(low, tail) * 0.8)
+    # pale chest and muzzle, soft edges
+    chest = bt.smoothstep(0.42, 0.25, fn) * bt.smoothstep(0.25, 0.4, nz) * bt.smoothstep(0.95, 0.7, ax) * (1 - bt.smoothstep(0.6, 0.7, nz))
+    c = bt.mix(c, PALE, chest * 0.9)
+    # head: round eyes with iris, pupil and catchlight; nose; mouth line
+    head = bt.smoothstep(0.62, 0.7, nz) * bt.smoothstep(0.35, 0.2, fn)
+    if head > 0.01:
+        for s in (-1, 1):
+            dx = nx - s * 0.075
+            dz = nz - 0.80
+            r = math.hypot(dx, dz)
+            if r < 0.034:
+                c = IRIS
+            if r < 0.024:
+                c = PUPIL
+            if math.hypot(dx - 0.008, dz - 0.009) < 0.007:
+                c = WHITE
+        nose = math.hypot(nx / 0.018, (nz - 0.725) / 0.012)
+        if nose < 1.0:
+            c = NOSE
+        if abs(nz - 0.695) < 0.006 and abs(nx) < 0.03:
+            c = PUPIL
+    return c
+
+
+img = bt.bake(cat, paint, size=512, name="PipTabby", fill=BASE)
+cat.name = "Pip"
+
+bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", use_selection=False, export_apply=True,
+                          export_image_format="AUTO")
+tris_after = sum(len(p.vertices) - 2 for p in cat.data.polygons)
+print(f"PIP tris {tris_before} -> {tris_after}, verts {len(cat.data.vertices)}, height {H:.3f}")
