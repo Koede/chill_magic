@@ -135,6 +135,8 @@ func _key(k: Key) -> void:
 		room.leave()
 	elif k == KEY_J:
 		room.open_journal()
+	elif k == KEY_M and not Slot.grid(self):      # sound off and on, as in the circle room and the bath
+		Settings.put("mute", not Settings.values.mute)
 	elif k == KEY_ESCAPE:
 		if not seat.is_empty():
 			stand()
