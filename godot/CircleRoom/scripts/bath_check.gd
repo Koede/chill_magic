@@ -20,6 +20,7 @@ func wait(s: float) -> void:
 func _process(_dt: float) -> void:
 	if b.use.note.text.contains("[") and not b.use.note.text in cued:
 		cued.append(b.use.note.text)
+	_your_view()
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
@@ -84,8 +85,13 @@ func yourself(name_: String) -> void:
 	var cam := Camera3D.new()
 	cam.fov = 55
 	b.add_child(cam)
-	for who in b.folk:      # nobody standing in the way
-		b.folk[who].visible = false
+	# nobody standing in the way of this camera (the recording shows them again every frame, so they are left out of its view)
+	var others := []
+	for who in b.folk:
+		for m in b.folk[who].find_children("*", "VisualInstance3D", true, false):
+			others.append([m, m.layers])
+			m.layers = 1 << 15
+	cam.cull_mask &= ~(1 << 15)
 	for wet in [true, false]:
 		b.water.visible = wet
 		var views := {"front": ahead, "left": ahead.rotated(Vector3.UP, 1.5), "right": ahead.rotated(Vector3.UP, -1.5), "back": -ahead}
@@ -95,10 +101,36 @@ func yourself(name_: String) -> void:
 			await wait(0.15)
 			await shot("you_%s_%s_%s" % [name_, v, "water" if wet else "dry"])
 	b.water.visible = true
-	for who in b.folk:
-		b.folk[who].visible = true
+	for m in others:
+		if is_instance_valid(m[0]):
+			m[0].layers = m[1]
 	cam.queue_free()
 	b.cam.current = true
+
+# what your own eyes are turned to all through the wash: how far off the middle of the view each of their bodies is, and how near
+var ahead_of_you := {}
+func _your_view() -> void:
+	if not (b.wash is BathTake) or not b.wash.playing or not b.cam.current:
+		return
+	var eye: Vector3 = b.cam.global_position
+	var look: Vector3 = -b.cam.global_basis.z
+	for who in b.folk:
+		var skel := Folk._find_skel(b.folk[who])
+		var lo: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+		var hi: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_UpperChest")).origin
+		var at := Geometry3D.get_closest_point_to_segment(eye, lo, hi)
+		for k in 5:
+			var p := lo.lerp(hi, k / 4.0)
+			var off := rad_to_deg(look.angle_to(p - eye))
+			var key := "%s %s" % [b.wash.take_name, who]
+			var was: Array = ahead_of_you.get(key, [999.0, 0.0, 9.0, 0.0])
+			if off < was[0]:
+				was[0] = off
+				was[1] = eye.distance_to(p)
+			was[2] = minf(was[2], eye.distance_to(at))
+			if off < 20.0 and eye.distance_to(p) < 0.6:
+				was[3] += get_process_delta_time()
+			ahead_of_you[key] = was
 
 func play(name_: String) -> void:
 	peak = -200.0
@@ -545,6 +577,9 @@ func wash_words() -> void:
 	while w.busy:
 		await wait(0.1)
 	w.leave()
+	for key in ahead_of_you:
+		var v: Array = ahead_of_you[key]
+		print("your view, %s: nearest the middle of it %.0f degrees at %.2f m; nearest at all %.2f m; filling it %.1f s" % [key, v[0], v[1], v[2], v[3]])
 	ok("a finished wash is a finished wash", w.washed)
 	await wait(1.0)
 	ok("and it ends on her finish lines", w.lines.elenwe.finish.any(func(l): return b.use.note.text.ends_with(BathUse.clean(l))), b.use.note.text)

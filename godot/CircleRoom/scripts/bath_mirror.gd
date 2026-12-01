@@ -215,6 +215,7 @@ func start_wipe() -> void:
 	wiping = false
 	b.use.locked = false
 
+var _first := 0
 func _process(dt: float) -> void:
 	# fog creeps back toward its resting level, a little faster in a steamy room
 	if any_clear:
@@ -230,6 +231,12 @@ func _process(dt: float) -> void:
 	if dirty and _tex_t > 0.12:
 		_tex_t = 0.0
 		_paint()
+	# nothing has been drawn into its picture yet: until it has, what shows is whatever was left in the card's memory
+	if _first < 4:
+		_first += 1
+		refl_quad.visible = _first == 4
+		_aim_reflection()
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	# the mirrored room is drawn only while you are near enough to see it: often while the glass is clear, now and then at rest
 	_refl_t += dt
 	var eye: Vector3 = b.cam.global_position
