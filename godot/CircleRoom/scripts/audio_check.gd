@@ -291,6 +291,15 @@ func _bath() -> void:
 	await real(0.5)
 	ok("bath: she has a voice", sound.voice.blips > blips, sound.voice.blips)
 
+func _tap(k: Key) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = k
+		e.keycode = k
+		e.pressed = down
+		Input.parse_input_event(e)
+		await frames(2)
+
 func _wing(id: String) -> void:
 	await open("res://scenes/wings/%s.tscn" % id)
 	var room = current_scene
@@ -298,9 +307,9 @@ func _wing(id: String) -> void:
 	var slates: bool = room.AMBIENT.get(id, {}).values().any(func(l): return l.any(func(e): return e[0].contains("rain_roof")))
 	ok(id + ": rain on a roof only where there is one overhead", slates == (id == "observatory"))
 	ok(id + ": it has the sounds of its own floor", room.STEPS.has(id))
-	room.player._key(KEY_M)
+	await _tap(KEY_M)
 	var quiet := AudioServer.is_bus_mute(0)
-	room.player._key(KEY_M)
+	await _tap(KEY_M)
 	ok(id + ": M turns the sound off and on", quiet and not AudioServer.is_bus_mute(0))
 	var was := {}
 	for i in room.data.moods.size():
