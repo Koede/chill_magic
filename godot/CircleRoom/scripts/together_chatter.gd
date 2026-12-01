@@ -29,7 +29,6 @@ var pack_list := {}          # id -> a dare from duo.json
 var pack_for_you := []       # the ones they may set you
 var voice                    # scripts/voice.gd: their small voices
 var next_cue := ""
-var welcomed := false        # Juniper has asked you into her kitchen this visit
 
 func setup(r) -> void:
 	super.setup(r)
@@ -228,33 +227,12 @@ func _process(dt: float) -> void:
 		return
 	if not ambient or menu_open or duet_on:
 		return
-	_welcome_up()
 	_watch_you(k)
 	idle_in -= k
 	if idle_in < 0.0 and talking <= 0.0:
 		idle_in = randf_range(26.0, 48.0)
 		if not duet(false):
 			remark()
-
-# up the stair into the kitchen, her favourite room: the first time she is there too, Juniper asks you to the stove, in
-# lines she already has
-func _welcome_up() -> void:
-	if welcomed or talking > 0.0 or not _in_kitchen(me.pos, me.floor_y) or me.up:
-		return
-	var at: Vector3 = folk.position_of("juniper")
-	if not _in_kitchen(Vector2(at.x, at.z), at.y):
-		return
-	var asks: Array = data.say.juniper.idle.filter(func(x): return x is String and x.containsn("sit by the stove"))
-	if asks.is_empty():
-		return
-	welcomed = true
-	idle_in = maxf(idle_in, 12.0)
-	murmur("juniper", pick(asks, "juniperkitchen"))
-
-# on the kitchen's own floor (not its stair, the gallery or the pocket room)
-func _in_kitchen(at: Vector2, height: float) -> bool:
-	var b = me.bubble
-	return b != null and height > b.FLOOR - 0.05 and height < b.FLOOR + 1.0 and at.distance_to(b.flat2(b.mid())) < b.R2
 
 func remark() -> void:
 	var who: String = BOTH[randi() % 2]
