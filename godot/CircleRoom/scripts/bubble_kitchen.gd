@@ -854,8 +854,9 @@ func _stair() -> void:
 	for s in [-1.0, 1.0]:
 		var a: float = back + s * PHI
 		var r := R_TOP
-		while r < R_FOOT - 0.001:
-			var r1 := minf(r + 0.04, R_FOOT)
+		var end := maxf(R_FOOT, ray_circle(o, dir(a), RAD) + 0.005)      # past the lowest step, on to the ledge's corner
+		while r < end - 0.001:
+			var r1 := minf(r + 0.04, end)
 			var at := o + dir(a) * ((r + r1) * 0.5)
 			var top := FLOOR if Vector2(at.x - C.x, at.z - C.z).length() >= RAD else floor_at(Vector2(at.x, at.z))
 			var p := func(rr: float, yy: float): return [o + dir(a) * rr + Vector3(0, yy, 0), Vector2(rr, yy)]
