@@ -23,6 +23,8 @@ func _process(_dt: float) -> void:
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return      # nothing is ever drawn there, so the wait below would never end
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/bath_%s.png" % n)
 
@@ -394,6 +396,112 @@ func ghost() -> void:
 	print("BATH CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
 
+# what one view costs: time, draws and triangles for the picture itself and for the shadows
+func _cost(what: String) -> void:
+	for i in 20:
+		await get_tree().process_frame
+	var v := get_viewport()
+	var from := Time.get_ticks_usec()
+	for i in 100:
+		await get_tree().process_frame
+	var ms := (Time.get_ticks_usec() - from) / 100000.0
+	var of := func(t: int, i: int) -> int: return v.get_render_info(t, i)
+	print("cost %s: %.1f ms; picture %d draws %d k triangles; shadows %d draws %d k triangles" % [what, ms,
+		of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+		of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
+
+# every shadowed light, its shadow put out alone: what each one costs
+func _cost_of_lights(root: Node) -> void:
+	for l in root.find_children("*", "Light3D", true, false):
+		if l.shadow_enabled and l.is_visible_in_tree():
+			l.shadow_enabled = false
+			await _cost("without the shadow of %s at %s, reach %.1f" % [l.name, l.global_position, l.get_param(Light3D.PARAM_RANGE)])
+			l.shadow_enabled = true
+
+func speed() -> void:
+	await wait(6.0)      # the edges are rounded a few a frame: let them finish
+	var spots := {"tub": [Vector2(1.0, 6.3), Vector2(3.4, 2.5)], "basins": [Vector2(2.6, 4.9), Vector2(0.2, 3.5)], "settee": [Vector2(1.6, 2.0), Vector2(3.2, 6.6)], "window": [Vector2(1.6, 3.6), Vector2(3.2, 0.5)]}
+	for s in spots:
+		view(spots[s][0], spots[s][1])
+		await _cost(s)
+	if Slot.has(self, "--lights"):
+		await _cost_of_lights(b)
+	print("BATH CHECK DONE, failures: ", bad)
+	Slot.finish(self, bad)
+
+# FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
+# grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
+func wash_words() -> void:
+	var w = b.wash
+	var said := []
+	for round_ in 2:
+		var now := []
+		for name_ in ["sit", "step0", "step1", "step2", "step3"]:
+			for e in w.data.takes[name_].events:
+				if e[1] == "note":
+					now.append(w._line(str(e[2][0])))
+		said.append(now)
+	var same := 0
+	for i in said[0].size():
+		same += 1 if said[0][i] == said[1][i] else 0
+	ok("no line of the second wash is the first one's", same == 0 and said[0].size() >= 14, [same, said[0].size()])
+	var early: Array = w.lines.elenwe.early
+	w.washed = false
+	var one: String = w._line(w._first_note("finish", 0))
+	ok("standing up early keeps the early words", early.any(func(l): return one.ends_with(l)), one)
+	w.washed = true
+	for n in 2:
+		var who: String = ["elenwe", "wynn"][n]
+		var end: String = w._line(w._first_note("finish", n))
+		ok(who + " ends a finished wash on her finish lines", w.lines[who].finish.any(func(l): return end.ends_with(l)), end)
+	w.washed = false
+	w.enter()
+	while w.busy:
+		await wait(0.1)
+	w.press()
+	await wait(3.0)
+	var was := Vector3(b.pos.x, b.eye, b.pos.y)
+	var leap := 0.0
+	var dip := 9.0
+	w.busy = false
+	w.leave()
+	ok("leaving early says an early line", early.any(func(l): return b.use.note.text.ends_with(BathUse.clean(l))), b.use.note.text)
+	while w.leaving:
+		await get_tree().process_frame
+		var now := Vector3(b.pos.x, b.eye, b.pos.y)
+		leap = maxf(leap, now.distance_to(was) / maxf(get_process_delta_time(), 0.001))
+		dip = minf(dip, now.y)
+		was = now
+	ok("you climb out on your feet, never across the room", leap < 3.0 and was.distance_to(Vector3(1.55, 1.62, 3.3)) < 0.05 and not b.use.locked, "fastest %.1f m/s, ended %s" % [leap, was])
+	ok("your eyes stay above the water", dip > b.water.WATER_Y + 0.2, dip)
+	await wait(6.0)
+	w.enter()
+	dip = 9.0
+	while w.step < 2:
+		while w.busy:
+			await wait(0.1)
+			if w.take_name == "step2":
+				dip = minf(dip, b.eye)
+		w.press()
+	var apart := 9.0
+	while w.busy:
+		await get_tree().process_frame
+		dip = minf(dip, b.eye)
+		var gap: Vector3 = b.folk["elenwe"].global_position - b.folk["second"].global_position
+		apart = minf(apart, Vector2(gap.x, gap.z).length())
+	ok("at the towel step the two of them go round each other (FWI-158)", apart > 0.66, "nearest %.2f m" % apart)
+	ok("climbing out for the towel your eyes stay above the water", dip > b.water.WATER_Y + 0.2, dip)
+	w.press()
+	while w.busy:
+		await wait(0.1)
+	w.leave()
+	ok("a finished wash is a finished wash", w.washed)
+	await wait(1.0)
+	ok("and it ends on her finish lines", w.lines.elenwe.finish.any(func(l): return b.use.note.text.ends_with(BathUse.clean(l))), b.use.note.text)
+	while w.busy:
+		await wait(0.1)
+	ok("you can walk again after it", not b.use.locked and not w.on)
+
 func _ready() -> void:
 	if Slot.has(self, "--bathcliptest"):
 		add_child(Clip.new())      # the clip check runs on its own: nothing below
@@ -403,6 +511,14 @@ func _ready() -> void:
 	await wait(2.0)
 	if Slot.has(self, "--ghost"):
 		await ghost()
+		return
+	if Slot.has(self, "--bathspeed"):
+		await speed()
+		return
+	if Slot.has(self, "--lines"):
+		await wash_words()
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
 		return
 	ok("recorded wash is in use", b.wash is BathTake)
 	ok("Elenwe wears her swimsuit", b.folk["elenwe"].find_child("Swimsuit", true, false) != null)
@@ -898,6 +1014,8 @@ class Clip:
 
 	# ---------------------------------------------------------------- pictures
 	func _keep(file: String, wide: int) -> void:
+		if DisplayServer.get_name() == "headless":
+			return      # nothing is ever drawn there, so the wait below would never end
 		await RenderingServer.frame_post_draw
 		var img := get_viewport().get_texture().get_image()
 		img.resize(wide, int(float(wide) * img.get_height() / img.get_width()))
@@ -1024,6 +1142,16 @@ class Clip:
 			stage = pose
 			await wait(3.0)
 			await look_all(pose)
+
+	# only the towel step of the recorded wash: in, then straight to the third press
+	func _do_towel() -> void:
+		face(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+		b.wash.enter()
+		await _part("sit")
+		b.wash.step = 1
+		b.wash.press()
+		face(Vector2(2.6, 4.2), Vector2(1.3, 3.0), -0.1)
+		await _part("step2")
 
 	func _do_walk() -> void:
 		face(Vector2(5.8, 5.2), Vector2(2.5, 2.5))
