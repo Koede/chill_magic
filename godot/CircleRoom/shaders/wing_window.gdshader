@@ -68,6 +68,56 @@ vec3 sky(vec3 d){
   col += pow(fall,9.)*uRain*.06*(1.+3.*uFlash);
   return col;
 }
+// The forest a few metres off (design bible 5.1): five rows of spruce and cedar standing in planes beyond the glass, and
+// ferns along the nearest, each where the ray through the pane meets its plane, so they pass each other as you walk and
+// as you climb to the galleries. Only where the pane faces the forest (the great north windows).
+float spruce(vec2 p, float id, float w, float far) {
+  float tall = 8.5 + 8.*h11(id+3.3), wide = w*(.36+.2*h11(id+8.1));
+  float y = (p.y+2.5)/tall; if(y < 0. || y > 1.) return 0.;
+  float tiers = 7.+floor(5.*h11(id+1.9));
+  float k = fract(y*tiers);
+  float droop = mix(1., .56, k);                       // each tier is widest at its hem
+  float hem = .9+.1*sin(p.x*(9.+4.*h11(id)) + id*5.);  // and its hem is uneven
+  float r = wide*pow(1.-y, .85)*droop*hem;
+  float edge = .03+.012*far;
+  float tree = ss(edge, -edge, abs(p.x)-r) * step(.09, y);
+  float trunk = ss(edge, -edge, abs(p.x)-.14*(1.-y*.5)) * step(y, .2);
+  return max(tree, trunk);
+}
+vec3 forest(vec3 col, vec3 from, vec3 d) {
+  if(abs(uT.x) < .5 || d.z < .02) return col;
+  vec3 hor = mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold);
+  for(int i = 4; i >= 0; i--) {
+    float far = float(i);
+    float z = 3.2 + far*far*1.5 + far*1.4;
+    vec3 p = from + d*(z/d.z);
+    float w = 2.6 + far*.55;
+    float sway = sin(TIME*(.7+.1*far)+p.x*.6)*.02*(.3+uRain)*max(p.y+1., 0.)*.35;
+    float gap = (p.x+sway)/w + far*.37;
+    float cover = 0., id0 = floor(gap);
+    float shade = 0.;
+    for(float c = -1.; c <= 1.; c += 1.) {
+      float id = id0+c+far*57.;
+      if(i == 0 && h11(id+.7) > .55) continue;          // the nearest row is open: you see between its trees
+      float x = (gap-(id0+c)-.5-(h11(id)-.5)*.5)*w;
+      float m = spruce(vec2(x, p.y), id, w, far);
+      if(m > cover) { cover = m; shade = vnoise(vec2(x*5.+id*7., p.y*6.))*.6 + .4*ss(1.2, -1.2, x); }
+    }
+    // ferns and salal at the feet of the nearest rows
+    if(i < 2) {
+      float fx = p.x*(2.1-.5*far)+far*3.1; float fid = floor(fx); float f = fract(fx)-.5;
+      float h = -1.1 + .9*h11(fid+20.*far) - abs(f)*abs(f)*2.6 + .22*abs(sin(f*26.+fid));
+      float fern = ss(.05, -.05, p.y-h);
+      if(fern > cover) { cover = fern; shade = .35+.5*vnoise(vec2(p.x*14., p.y*14.)); }
+    }
+    vec3 bark = mix(vec3(.010,.022,.016), vec3(.085,.075,.030), uGold) * (.55+1.3*shade);
+    bark += uFlash*vec3(.16,.19,.24)*(.4+shade);
+    vec3 mist = hor*mix(.34, .42, uGold);
+    float haze = clamp(.10 + far*.17 + uRain*.05*far, 0., .85);
+    col = mix(col, mix(bark, mist, haze), cover*.97);
+  }
+  return col;
+}
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -81,8 +131,9 @@ void fragment() {
   vec2 off = a.xy*.9 + b.xy*.6 + c.xy + e.xy*.8;
   float m = clamp(a.z + b.z*.7 + c.z + e.z, 0., 1.);
   vec3 dd = normalize(dir - (uT*off.x + vec3(0.,1.,0.)*off.y)*.55);
-  vec3 col = sky(dd);
-  col = mix(col, sky(normalize(dir+uT*.04)), (.12+.2*uRain)*(1.-m));
+  vec3 col = forest(sky(dd), world, dd);
+  vec3 d2 = normalize(dir+uT*.04);
+  col = mix(col, forest(sky(d2), world, d2), (.12+.2*uRain)*(1.-m));
   col *= 1.-.25*m*ss(.2,1.,length(off));
   col += vec3(1.,.62,.28)*uWarm*m*(.05+.22*max(off.y,0.));
   col += (h21(FRAGCOORD.xy+t)-.5)*.012;
