@@ -100,6 +100,17 @@ func _process(dt: float) -> void:
 	_shown = move_toward(_shown, progress, dt * 1.6)
 	line.queue_redraw()
 
+# For self-checks. Loading takes real time and a check's clock runs far faster, so they wait by the wall clock: until
+# `arrived` says so and the card has gone, for at most `limit` real seconds.
+func wait_for(arrived: Callable, limit := 90.0) -> bool:
+	var tree := get_tree()
+	var until := Time.get_ticks_msec() + int(limit * 1000.0)
+	while showing or not arrived.call():
+		if Time.get_ticks_msec() > until:
+			return false
+		await tree.process_frame
+	return true
+
 func go(path: String) -> void:
 	if showing:
 		return

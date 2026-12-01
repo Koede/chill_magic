@@ -5,6 +5,7 @@ extends Node
 ##   godot --fixed-fps 30 --path . res://scenes/grid.tscn      each step is 1/15 game-second (1/30 at twice speed, -- --speed=)
 ##   (without --fixed-fps game time runs 3 times faster, -- --speed= to change, and slow frames can skip some steps)
 ##   -- --photos=0.1  game seconds between photos (0 turns them off)
+##   -- --watch       hold game time to twice real speed, to watch it (grid_run.py --watch)
 ## Contact sheets of a film: python scripts/godot/film_sheet.py
 
 var FILM := "res://shots/film/scan" if "--scan" in OS.get_cmdline_user_args() else "res://shots/film/run"
@@ -41,8 +42,18 @@ func start() -> void:
 			speed = clampf(a.trim_prefix("--speed=").to_float(), 0.01, 100.0)
 		elif a.begins_with("--photos="):
 			interval = a.trim_prefix("--photos=").to_float()
+	# flat out, unless you asked to watch: then game time runs at twice the clock and no faster
+	var watch := "--watch" in OS.get_cmdline_user_args()
+	var cap := 0
+	if watch:
+		var engine := OS.get_cmdline_args()
+		var at := engine.find("--fixed-fps")
+		if at >= 0 and at + 1 < engine.size():      # every frame is speed / fps game-seconds
+			cap = maxi(1, roundi(2.0 * engine[at + 1].to_int() / speed))
+		else:                                       # game time follows the clock
+			speed = minf(speed, 2.0)
 	Engine.time_scale = speed
-	Engine.max_fps = 0
+	Engine.max_fps = cap
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	max_step = maxf(0.05 * speed, 0.11)
 	DirAccess.make_dir_recursive_absolute(FILM)
