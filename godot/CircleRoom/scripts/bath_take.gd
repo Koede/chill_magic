@@ -423,6 +423,9 @@ func _pose(dt: float) -> void:
 		if ease_in < 1.0 and ease_from.has(who):
 			node.global_transform = (ease_from[who].xf as Transform3D).interpolate_with(node.global_transform, eased)
 		if who == "second":
+			drawn = _draw_back()
+			at_second = node.global_position
+			node.global_position += drawn
 			_step_round(node, dt)
 		var skel := _skeleton(name_)
 		# the bones the recording holds still go back first, every frame: the drape and her breathing are laid on top
@@ -469,6 +472,8 @@ func _pose(dt: float) -> void:
 			you_skel.set_bone_pose_scale(neck, Vector3.ONE * 0.001)
 	for p in props.size():
 		_prop(p, f0.props[p], f1.props[p], k)
+		if drawn.length() > 0.01:
+			_carry_along(p, f0.props[p].has("vx"))
 		_clear_of_bodies(p)
 	for c in cloth.size():
 		cloth[c].visible = f0.cloth[c].show
@@ -503,6 +508,17 @@ func _pose(dt: float) -> void:
 # Elenwë's line), easing in and out so she never jumps.
 const ROUND := 0.62
 var aside := Vector3.ZERO
+# and at the towel step she draws back in good time to let Elenwë by, then comes in again: [frames she starts, is there,
+# starts back, is back, how far]. She drifts, as ghosts do; what she carries goes with her.
+const DRAW_BACK := {"step2": [34, 50, 76, 92, Vector3(-0.66, 0, -0.5)]}
+var drawn := Vector3.ZERO
+func _draw_back() -> Vector3:
+	if not DRAW_BACK.has(take_name):
+		return Vector3.ZERO
+	var d: Array = DRAW_BACK[take_name]
+	var f := t * float(data.fps)
+	return d[4] * smoothstep(d[0], d[1], f) * (1.0 - smoothstep(d[2], d[3], f))
+
 func _step_round(node: Node3D, dt: float) -> void:
 	var want := Vector3.ZERO
 	if b.folk.has("elenwe") and b.folk["elenwe"].visible and node.visible:
@@ -513,6 +529,7 @@ func _step_round(node: Node3D, dt: float) -> void:
 			want = away * (ROUND - d.length())
 	aside = aside.move_toward(want, dt * 2.0)
 	node.global_position += aside
+	drawn += aside
 
 # the recording is sampled 15 times a second, and here and there a joint goes right round between two samples
 func _steady(who: String, skel: Skeleton3D, dt: float) -> void:
@@ -548,6 +565,16 @@ func _line(text: String) -> String:
 				var place_: String = "finish" if key == "early" and washed and tab.has("finish") else key
 				return "%s: %s" % [nm, draw(who, place_, tab[place_])]
 	return text
+
+# what the second attendant holds goes aside with her
+var at_second := Vector3.ZERO
+func _carry_along(i: int, placed: bool) -> void:
+	for n: Node3D in [props[i], rail[i][0] if rail.has(i) else null, cloth_mesh.get(i) if placed else null]:
+		if n == null or not n.visible:
+			continue
+		var at: Vector3 = n.global_transform * n.get_aabb().get_center() if n is MeshInstance3D else n.global_position
+		if at.y > 0.4 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5 and at.x < 1.9:
+			n.global_position += drawn
 
 func _cue(kind: String, a: Array) -> void:
 	match kind:

@@ -483,9 +483,13 @@ func wash_words() -> void:
 			if w.take_name == "step2":
 				dip = minf(dip, b.eye)
 		w.press()
+	var apart := 9.0
 	while w.busy:
 		await get_tree().process_frame
 		dip = minf(dip, b.eye)
+		var gap: Vector3 = b.folk["elenwe"].global_position - b.folk["second"].global_position
+		apart = minf(apart, Vector2(gap.x, gap.z).length())
+	ok("at the towel step the two of them go round each other (FWI-158)", apart > 0.66, "nearest %.2f m" % apart)
 	ok("climbing out for the towel your eyes stay above the water", dip > b.water.WATER_Y + 0.2, dip)
 	w.press()
 	while w.busy:
