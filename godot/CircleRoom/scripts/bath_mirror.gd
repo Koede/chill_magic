@@ -205,7 +205,10 @@ func start_wipe() -> void:
 			# you stand a step back, so your hand only follows the stroke, low at the right edge of what you see
 			b.body.reach("R", b.cam.global_transform * Vector3(0.40 + 0.05 * sin(a), -0.27 + 0.04 * sin(2.0 * a), -0.5))
 		await get_tree().process_frame
-	b.use._note("A clear stripe, and the warm room in it. Pink, damp, and much improved.", 5.0)
+	if b.wash != null:      # whoever else is in the room answers her
+		b.wash.say("second", "mirror")
+	else:
+		b.use._note("A clear stripe, and the warm room in it. Pink, damp, and much improved.", 5.0)
 	if b.body != null:
 		b.body.reach("R", null)
 	await get_tree().create_timer(2.0).timeout

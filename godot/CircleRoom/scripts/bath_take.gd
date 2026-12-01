@@ -189,12 +189,13 @@ func _prompt():
 	return ["ask for your pipe", ask_for_pipe]
 
 func enter() -> void:
-	if on or busy:
+	if on or busy or leaving:
 		return
 	on = true
 	busy = true
 	step = -1
 	washed = false
+	tea_done = false
 	b.use.locked = true
 	_play("sit")
 
@@ -208,11 +209,53 @@ func press() -> void:
 func leave() -> void:
 	if not on or busy and take_name == "finish":
 		return
-	washed = step >= data.steps.size() - 1
+	washed = tea_done
+	if not washed:
+		_leave_early()
+		return
 	busy = true
 	_play("finish")
 
+# The recorded goodbye begins on the settee, so it only follows the tea. Standing up before that, you climb out on your own
+# feet from wherever you are and the two of them go back to their places (FWI-177).
+var leaving := false
+func _leave_early() -> void:
+	leaving = true
+	var from := Vector3(b.pos.x, b.eye, b.pos.y)
+	var in_water: bool = from.y < 1.55 and from.x > 1.7 and from.z < 4.0
+	_done()
+	b.use.locked = true
+	b.eye = from.y
+	b.use._note(_line(_first_note("finish", 0)), 6.0)
+	if in_water:
+		var tw := create_tween()
+		for way in OUT:
+			if way.z < from.z - 0.2 or way.x > from.x + 0.3:
+				continue      # already past it: you were still on your way in
+			tw.tween_property(b, "pos", Vector2(way.x, way.z), 0.55)
+			tw.parallel().tween_property(b, "eye", way.y, 0.55)
+			tw.parallel().tween_property(b, "yaw", b.yaw + angle_difference(b.yaw, PI / 2), 0.55)
+		await tw.finished
+	else:
+		var tw := create_tween()
+		tw.tween_property(b, "eye", b.EYE, 0.5)
+		await tw.finished
+	b.eye = b.EYE
+	b.use.locked = false
+	leaving = false
+	await get_tree().create_timer(1.5).timeout
+	if not on:
+		b.use._note(_line(_first_note("finish", 1)), 6.0)
+		b.actors.talk("second")
+
+const OUT := [Vector3(3.20, 0.75, 1.75), Vector3(3.20, 0.75, 2.30), Vector3(3.00, 0.80, 2.90), Vector3(2.45, 1.10, 3.20), Vector3(2.15, 1.35, 3.25), Vector3(1.55, 1.62, 3.30)]
+
+func _first_note(take_: String, n: int) -> String:
+	var notes: Array = data.takes[take_].events.filter(func(e): return e[1] == "note")
+	return str(notes[n][2][0]) if n < notes.size() else ""
+
 var pipe_next := false
+var tea_done := false
 
 func ask_for_pipe() -> void:
 	if on and not busy:
@@ -447,6 +490,8 @@ func _pose(dt: float) -> void:
 		b.pos = Vector2(lerpf(e0[0], e1[0], k), lerpf(e0[2], e1[2], k))
 		b.floor_y = 0.0
 		b.eye = lerpf(e0[1], e1[1], k)
+		if take_name == "step2" and b.pos.x > 1.9:      # the recorded climb ducks you under the water (FWI-160)
+			b.eye = maxf(b.eye, e0[1] if i < 2 else 0.38)
 		var yaw_now := lerp_angle(e0[3], e1[3], k)
 		var pitch_now := lerpf(e0[4], e1[4], k)
 		b.yaw += angle_difference(last_eye[3], yaw_now)
@@ -489,10 +534,25 @@ func _steady(who: String, skel: Skeleton3D, dt: float) -> void:
 				skel.set_bone_pose_rotation(i, want)
 		s.now[i] = want
 
+# The recording holds the words said on the day it was made. Each stands for its speaker and its place in the wash, and
+# one of her lines for that place is said instead; standing up once the tea is drunk has its own (FWI-177).
+func _line(text: String) -> String:
+	for who in IDS:
+		var nm: String = "Elenwë" if who == "elenwe" else who.capitalize()
+		if not text.begins_with(nm + ": "):
+			continue
+		var words: String = text.substr(nm.length() + 2)
+		var tab: Dictionary = lines.get(who, {})
+		for key in tab:
+			if tab[key].has(words):
+				var place_: String = "finish" if key == "early" and washed and tab.has("finish") else key
+				return "%s: %s" % [nm, draw(who, place_, tab[place_])]
+	return text
+
 func _cue(kind: String, a: Array) -> void:
 	match kind:
 		"note":
-			b.use._note(str(a[0]), 6.0)
+			b.use._note(_line(str(a[0])), 6.0)
 		"pour":
 			if a[1] == "lion":
 				_fx("pour", [a[0]])
@@ -539,6 +599,7 @@ func _process(dt: float) -> void:
 		if t >= take.seconds:
 			playing = false
 			busy = false
+			tea_done = tea_done or step >= data.steps.size() - 1
 			_pose(dt)
 			if take_name == "finish":
 				_done()
@@ -579,7 +640,8 @@ func _done() -> void:
 		pipe_next = false
 		b.pipe_ritual.start()
 		return
-	if washed:
+	pipe_next = false
+	if washed and not leaving:
 		b.use._note("Scrubbed, rinsed, towelled and full of tea. You have never been this clean.", 6.0)
 
 func _unhandled_input(e: InputEvent) -> void:
