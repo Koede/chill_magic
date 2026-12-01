@@ -3,8 +3,13 @@ extends Node3D
 ## the two ends of the flat stretch of wall between the bed and the desk, which stands out from the round wall with
 ## nothing joining them; the hair-thin gaps under the dressed stones of the arches, where the curve of the recess and
 ## the curve of the stones are cut into different numbers of pieces; the corners of floor missed at those two ends; the
-## edges of the den's hidden panel and the rim of its skylight; and the slits in the roof either side of each rafter.
+## edges of the den's hidden panel and the rim of its skylight; the slits in the roof either side of each rafter; and the
+## hairlines where one piece of plaster meets another.
 
+# the plaster shell: the tower's wall, the arched recesses and their backs, and the den
+const PLASTER := ["n2", "n5", "n6", "n64", "n65", "n185", "n186", "n242", "n243", "n268", "n336", "n337", "n1495", "n1496",
+	"n1497", "n1499", "n1504", "n1505"]
+const LIP := 0.0001      # how far each of its triangles is run on past its own edges
 const RAD := 2.25
 const WALLH := 4.3
 const CONE_H := 1.8
@@ -27,6 +32,58 @@ func setup(room: Node3D) -> void:
 	_under_floor()
 	_flush_panel(room)
 	_rafter_backs()
+	_lips.call_deferred(room)      # once the kitchen has cut its arch out of the wall (bubble_kitchen.gd)
+
+# The shell's pieces meet edge to edge, but some are cut where their neighbour is not, and the import rounds each piece's
+# corners on its own. Here and there one of a pixel's two samples fell between two triangles and showed what is behind
+# everything (FWI-145). So each triangle is run on by a hair past its edges, sloping a quarter as far behind its own face,
+# so it never lies level with the surface next to it.
+func _lips(room: Node3D) -> void:
+	for k in PLASTER:
+		var mi := room.nodes.get(k) as MeshInstance3D
+		if mi == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			push_warning("circle room: no plaster piece " + k)
+			continue
+		var out := ArrayMesh.new()
+		for s in mi.mesh.get_surface_count():
+			var a: Array = mi.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+			var uv = a[Mesh.ARRAY_TEX_UV]
+			var tan = a[Mesh.ARRAY_TANGENT]
+			var ix = a[Mesh.ARRAY_INDEX]
+			if ix == null or ix.is_empty():
+				ix = PackedInt32Array(range(v.size()))
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for t in range(0, ix.size() - 2, 3):
+				for e in 3:
+					var i: int = ix[t + e]
+					var j: int = ix[t + (e + 1) % 3]
+					var along := (v[j] - v[i]).normalized()
+					var away: Vector3 = v[i] - v[ix[t + (e + 2) % 3]]
+					var face := away.cross(along).normalized()
+					if face.dot(normals[i]) < 0.0:
+						face = -face
+					away = ((away - along * away.dot(along)).normalized() - face * 0.25) * LIP
+					var from_i := [i, away - along * LIP]
+					var from_j := [j, away + along * LIP]
+					for c in [[j, Vector3.ZERO], [i, Vector3.ZERO], from_i, [j, Vector3.ZERO], from_i, from_j]:      # facing as the triangle does
+						var p: int = c[0]
+						st.set_normal(normals[p])
+						if uv != null:
+							st.set_uv(uv[p])
+						if tan != null:
+							st.set_tangent(Plane(tan[p * 4], tan[p * 4 + 1], tan[p * 4 + 2], tan[p * 4 + 3]))
+						st.add_vertex(v[p] + c[1])
+			st.commit(out)
+			out.surface_set_material(s, mi.get_active_material(s))
+		var lip := MeshInstance3D.new()
+		lip.name = "Lip"
+		lip.mesh = out
+		lip.layers = mi.layers
+		lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(lip)
 
 func _jambs(room: Node3D) -> void:
 	var ph := atan(FLAT_HALF / RAD)
@@ -61,7 +118,8 @@ func _jambs(room: Node3D) -> void:
 
 # the den's ceiling and the shaft up to its skylight are cut into different numbers of pieces: a hair of daylight round the rim
 func _den_rim(m: Material) -> void:
-	var middle := Vector3(centre.x + 2.27, 2.173, centre.z - 2.04)
+	# a hair over the ceiling: any higher and a low view slips out between the two and past the rim's outer edge
+	var middle := Vector3(centre.x + 2.27, 2.1704, centre.z - 2.04)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 80:
