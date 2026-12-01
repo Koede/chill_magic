@@ -190,6 +190,7 @@ func _walk(title: String, points: Array) -> void:
 	var highest := 0.0
 	var leap := 0.0
 	var lost := 0
+	var held := false
 	var was: float = me.floor_y
 	for p in points:
 		var left := 600
@@ -197,8 +198,9 @@ func _walk(title: String, points: Array) -> void:
 			var d: Vector2 = p - me.pos
 			me.yaw = atan2(-d.x, -d.y)
 			if not Slot.down(me, KEY_W):      # another window opening takes the focus, and the engine then lets go of every key
-				lost += 1
+				lost += 1 if held else 0      # (a key pressed this frame is only seen on the next)
 				press(KEY_W, true)
+			held = held or Slot.down(me, KEY_W)
 			await get_tree().process_frame
 			leap = maxf(leap, absf(me.floor_y - was))
 			was = me.floor_y
@@ -387,6 +389,7 @@ func _cracks() -> void:
 	var stops := [new2(20, 1.5), new2(80, 1.7), new2(135, 1.5), new2(200, 1.7), new2(275, 1.7), new2(330, 1.7), old2(20, 1.2), old2(110, 1.3), old2(290, 1.2), old2(200, 1.6)]
 	var found := []
 	var total := 0
+	var coloured := 0
 	for i in stops.size():
 		for k in 8:
 			for pitch in [-0.6, 0.05, 0.55]:
@@ -401,25 +404,45 @@ func _cracks() -> void:
 				var img := get_viewport().get_texture().get_image()
 				var n := 0
 				var where := Vector2.ZERO
+				var seen_at := []
 				for y in range(0, img.get_height(), 2):
 					for x in range(0, img.get_width(), 2):
 						var c := img.get_pixel(x, y)
 						if c.r > 0.5 and c.b > 0.5 and c.g < 0.2:
+							seen_at.append(Vector2i(x, y))
+				if not seen_at.is_empty():      # the same view without the marker: a pixel that is still purple is a thing of that colour, not a hole
+					sky.env.background_color = Color.BLACK
+					await frames(3)
+					await RenderingServer.frame_post_draw
+					var plain := get_viewport().get_texture().get_image()
+					for at in seen_at:
+						var c := plain.get_pixelv(at)
+						if c.r > 0.5 and c.b > 0.5 and c.g < 0.2:
+							coloured += 1
+						else:
 							n += 1
-							where += Vector2(x, y)
+							where += Vector2(at)
 				total += n
-				if n > 1:
+				if n > 0:
 					var eye: Vector3 = me.position
-					var ray: Vector3 = me.project_ray_normal(where / n)
+					var ray: Vector3 = me.project_ray_normal(where / n * Vector2(get_viewport().get_visible_rect().size) / Vector2(img.get_size()))
 					found.append([n, eye, ray, "%d_%d_%d" % [i, k, int(pitch * 100)]])
-					if n > 6:
+					if n > 0:
+						var mark := img.duplicate()
+						for at in seen_at:
+							for dx in range(-9, 10):
+								for e in [Vector2i(dx, -9), Vector2i(dx, 9), Vector2i(-9, dx), Vector2i(9, dx)]:
+									var q: Vector2i = at + e
+									if q.x >= 0 and q.y >= 0 and q.x < mark.get_width() and q.y < mark.get_height():
+										mark.set_pixelv(q, Color.YELLOW)
+						img = mark
 						img.save_png("%s/crack_%s.png" % [out, found[-1][3]])
 	sky.env.background_color = back
 	sky.env.glow_enabled = glow
 	found.sort_custom(func(a, b): return a[0] > b[0])
 	for f in found.slice(0, 14):
 		print("crack %d pixels from %s toward %s view %s" % f)
-	ok("nothing shows through round the kitchen", total <= 4, "%d pixels in %d views" % [total, found.size()])
+	ok("nothing shows through round the kitchen", total <= 4, "%d pixels in %d views; %d more were things of that colour" % [total, found.size(), coloured])
 
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
