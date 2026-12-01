@@ -546,7 +546,7 @@ func exchange(lines_: Array) -> void:
 
 # G, or one of them arriving where you are: a run, a hug and a few fond words
 func hug_greet(whos: Array, cause := "key") -> void:
-	if busy or in_bed:
+	if busy or in_bed or me.in_hall():
 		return
 	if me.up:
 		var n: String = whos[randi() % whos.size()]
@@ -578,7 +578,7 @@ func hug_greet(whos: Array, cause := "key") -> void:
 	_end()
 
 func greet() -> void:
-	if busy or in_bed:
+	if busy or in_bed or me.in_hall():
 		return
 	_begin()
 	var back: bool = int(memory.visits) > 0

@@ -70,6 +70,7 @@ for (const n of ['elenwe', 'juniper']) {
     lullaby: { intro: plain((P.lullaby || {}).intro), verses: plain((P.lullaby || {}).verses), after: plain((P.lullaby || {}).after) },
     stories: P.stories, storyFrames: pools(P.storyFrames), fortuneAside: plain(P.fortuneAside), fortuneReading: P.fortuneReading || [],
     constellations: arr(S.constellations).map(c => c.line), starsTalk: plain(S.talk), starsSleepy: plain(S.sleepy), room: pools(RM), weather: pools(W), reactions: pools(X),
+    hallway: pools(P.hallway),      // the library hallway beyond the blue door (scripts/castle_run.gd says them as you walk it)
     jealous: plain((D.jealousFree || {})[n]), news: { good: plain(P.afterGoodNews), hard: plain(P.afterBadNews) } };
 }
 { const J = PACK.juniper, E = PACK.elenwe, FF = J.fortuneFrames || {}, SF = E.storyFrames || {}, LEAF = data.leaf;
