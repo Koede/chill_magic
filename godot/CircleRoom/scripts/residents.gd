@@ -26,6 +26,9 @@ func setup(r, id := "circle") -> void:
 		if not _belongs_here(rec):
 			continue
 		records.append(rec)
+		if not rec.get("ready", true):
+			print("HELD %s: not placed until its look check passes" % rec.id)
+			continue
 		var path: String = rec.model
 		if not ResourceLoader.exists(path):
 			continue                    # the model worker has not made it yet

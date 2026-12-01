@@ -14,6 +14,13 @@ func ok(what: String, good: bool, note = "") -> void:
 	if not good:
 		bad += 1
 
+func _drawn_meshes(n: Node) -> int:
+	var count := 0
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		if m.is_visible_in_tree() and m.mesh != null and m.mesh.get_surface_count() > 0:
+			count += 1
+	return count
+
 func _ready() -> void:
 	var only := ""
 	for a in OS.get_cmdline_user_args():
@@ -42,7 +49,11 @@ func _ready() -> void:
 		var has_model := ResourceLoader.exists(rec.model)
 		if res.people.has(id):
 			ok("%s: figure placed" % id, true, res.people[id].position)
+			var drawn := _drawn_meshes(res.people[id])
+			ok("%s: mesh drawn" % id, drawn > 0, "%d visible meshes" % drawn)
 			ok("%s: can be spoken to" % id, res.talk_wired, "E-talk is not wired to residents yet")
+		elif has_model and not rec.get("ready", true):
+			ok("%s: figure placed" % id, false, "held back: its look check has not passed")
 		elif has_model:
 			ok("%s: figure placed" % id, false, "model exists but nothing placed it in this room")
 		else:
