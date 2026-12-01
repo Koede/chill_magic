@@ -137,6 +137,13 @@ func _ready() -> void:
 	Castle.enter(self)
 	if not data.moods.is_empty():
 		set_mood(start, true)
+	# The settings screen, as in the circle room and the bath. It sits first, so that Esc comes to it last: a page, the
+	# telescope and a seat have it before.
+	var extras := Node.new()
+	extras.name = "Extras"
+	add_child(extras)
+	move_child(extras, 0)
+	extras.add_child(load("res://scripts/settings_menu.gd").new())
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
@@ -309,6 +316,8 @@ func set_mood(i: int, quiet := false) -> void:
 		return
 	mood = i
 	var m: Dictionary = data.moods[i]
+	if extra != null and extra.has_method("both"):      # the garden's hour and weather are two choices
+		m = extra.both(m)
 	_apply_env(m.env)
 	for n in m.lights:
 		set_light(n, m.lights[n])
