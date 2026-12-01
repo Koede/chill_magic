@@ -317,8 +317,42 @@ func _room() -> void:
 	# the lantern's own cage does not black out the floor under it
 	for m in room.nodes.n352.find_children("*", "MeshInstance3D", true, false) + [room.nodes.n360, room.nodes.n361]:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for n in ["n388", "n389", "n390"]:
+		_coat(room.nodes[n])
 	room.lights.n363.light_size = 0.12
 	room.lights.n363.shadow_blur = 1.6
+
+## an oilskin hanging from its hook, in place of the web's plain cone: shoulders, folds that deepen to the hem, two sleeves
+func _coat(at: MeshInstance3D) -> void:
+	var m: Material = at.mesh.surface_get_material(0)
+	var mesh := ArrayMesh.new()
+	mesh = _hang(mesh, 40, [[0.575, 0.015], [0.56, 0.055], [0.53, 0.10], [0.49, 0.165], [0.42, 0.195], [0.25, 0.20], [0.0, 0.215], [-0.25, 0.235], [-0.45, 0.255], [-0.56, 0.265], [-0.575, 0.255]], 9, 0.10, Vector3.ZERO, 0.0)
+	for s in [-1.0, 1.0]:
+		mesh = _hang(mesh, 20, [[0.45, 0.02], [0.44, 0.055], [0.38, 0.075], [0.1, 0.068], [-0.14, 0.062], [-0.17, 0.066], [-0.18, 0.05], [-0.16, 0.02]], 3, 0.06, Vector3(0.20 * s, 0, 0.02), 0.05 * s)
+	var own: StandardMaterial3D = m.duplicate()
+	own.cull_mode = BaseMaterial3D.CULL_DISABLED
+	own.roughness = 0.62
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i, own)
+	at.mesh = mesh
+
+func _hang(mesh: ArrayMesh, sides: int, profile: Array, folds: int, depth: float, off: Vector3, lean: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in profile.size():
+		var low := clampf((0.45 - float(profile[j][0])) / 1.0, 0.0, 1.0)
+		for i in sides + 1:
+			var a := TAU * i / sides
+			var r: float = profile[j][1] * (1.0 + depth * low * (sin(a * folds) + 0.4 * sin(a * (folds * 2 + 1) + 1.3)))
+			st.set_uv(Vector2(float(i) / sides, float(j) / profile.size()))
+			st.add_vertex(Vector3(cos(a) * r, profile[j][0], sin(a) * r * 0.8) + off + Vector3(lean * (0.45 - profile[j][0]), 0, 0))
+	for j in profile.size() - 1:
+		for i in sides:
+			var k := j * (sides + 1) + i
+			for v in [k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1]:
+				st.add_index(v)
+	st.generate_normals()
+	return st.commit(mesh)
 
 func mood(id: String) -> void:
 	var o: Dictionary = OUTSIDE.get(id, OUTSIDE.rain)
