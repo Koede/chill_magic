@@ -493,6 +493,10 @@ const VIEWS := [
 	[16.4, 1.62, 1.1, 19.5, -0.4, 1.0],     # down the stair
 	[16.6, 1.62, 1.0, 8.0, 1.3, 1.1],       # looking home
 	[3.2, 1.62, 1.1, 0.0, 1.2, 0.9],        # your door from outside
+	[-1.1, 1.62, 0.95, 1.0, 1.2, 0.95],     # the door open, from the den
+	[-0.75, 1.62, 1.55, 0.2, 0.9, 0.45],    # its hinge jamb, close
+	[1.7, 1.62, 1.45, -0.4, 1.0, 0.7],      # the open door from the hallway
+	[3.0, 1.62, 1.5, 6.0, -8.0, 4.2],       # straight down: the western stair and the sofas
 ]
 
 var eye: Camera3D
@@ -509,12 +513,13 @@ func frame_from(v: Array) -> void:
 			add_child(eye)
 	eye.make_current()
 	var u: float = v[0]
-	me.pos = run.plan(u, v[2])
+	me.pos = run.plan(u, clampf(v[2], 0.4, 1.5) if u > 0.4 else v[2])      # a picture from out over the rail is still taken from the gallery
 	me.floor_y = run.floor_y
 	me.position = run.world(u, v[1], v[2])
 	eye.global_position = me.position
 	eye.look_at(run.world(v[3], v[4], v[5]))
 	me.rotation = eye.rotation
+	me.yaw = eye.rotation.y      # the blue door opens for one who makes for it
 
 func look(list: String) -> void:
 	var out := "res://shots"

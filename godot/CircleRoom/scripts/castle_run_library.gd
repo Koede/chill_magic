@@ -8,7 +8,7 @@ extends Node3D
 const Castle := preload("res://scripts/castle.gd")
 const X := 9.0
 const NEAR := -1.4
-const CLEAR := 0.85              # the gallery you walk, with its doorway and stair head, lies between this and NEAR
+const CLEAR := 0.55              # the gallery you walk, with its doorway and stair head, lies between this and NEAR
 const FAR := 11.3
 const SPRING := 12.6
 const RISE := 2.3
@@ -144,6 +144,8 @@ func _walls() -> void:
 		else:
 			_wall_books(Vector2(west, 0), Vector2(FAR, 0), y0, y1, Vector3.RIGHT, 0, -X + 0.01)
 		_wall_books(Vector2(east, 0), Vector2(FAR, 0), y0, y1, Vector3.LEFT, 0, X - 0.01)
+		if y0 > 4.0 and y0 < 9.0:      # under the stair's going down
+			_wall_books(Vector2(NEAR, 0), Vector2(CLEAR, 0), y0, 7.65, Vector3.LEFT, 0, X - 0.01)
 		for span in [[-X, -5.55], [-3.65, -0.95], [0.95, 3.65], [5.55, X]]:      # between the great windows
 			_wall_books(Vector2(span[0], 0), Vector2(span[1], 0), y0, y1, Vector3.FORWARD, 2, FAR - 0.01)
 		if y0 < 9.0:      # under the gallery you walk on
