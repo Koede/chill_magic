@@ -2,7 +2,7 @@
 
     python scripts/godot/export_rooms.py [port]        (default 8793)
     open http://127.0.0.1:8793/web/observatory/index.html?export&w=1&nostart
-    ... and the same for potion-lab, greenhouse, garden, library
+    ... and the same for potion-lab, greenhouse, garden, library, entrance-hall (add &lq for the hall)
 
 Wait for the tab's title to say "export: done". The page writes godot/CircleRoom/model/wings/<room>.glb and .json,
 then this server shrinks the textures (slim_glb.py), moves them to model/wings/tex where rooms share them, and
@@ -22,13 +22,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
 OUT = GAME / "model" / "wings"
-ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library"]
+ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall"]
 ALLOWED = {f"{r}.{e}" for r in ROOMS for e in ("glb", "json")}
 INJECT = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_rooms_page.js";document.body.appendChild(s)})</script>'
 
 # the web code keeps its clock and a few things to itself: these let the exporter step the room by hand and reach them.
 # Each change must find its text exactly once, so a change to the web room that breaks the export is noticed.
 PATCHES = {
+    "/web/halls/common.js": [
+        ("  requestAnimationFrame(frame);\n  const dt = Math.min(.05, (now - last) / 1000 || .016);",
+         "  if (!window.__manual) requestAnimationFrame(frame);\n  const dt = window.__manual || Math.min(.05, (now - last) / 1000 || .016);"),
+        ("H.bakeProbe = function () {", "H.__frame = () => frame(last + (window.__manual || .016) * 1000);\nH.bakeProbe = function () {"),
+    ],
     "/web/towers/kit.js": [
         ("const dt = Math.min(clock.getDelta(), .05); elapsed", "const dt = window.__manual || Math.min(clock.getDelta(), .05); elapsed"),
         ("    requestAnimationFrame(frame);\n  }\n  function resolve", "    if (!window.__manual) requestAnimationFrame(frame);\n  }\n  function resolve"),
@@ -96,6 +101,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if name.endswith(".glb"):
             subprocess.run([sys.executable, str(ROOT / "scripts" / "godot" / "slim_glb.py"), str(OUT / name)], check=False)
             share(OUT / name)
+            repaint(OUT / name)
             tidy()
         else:
             if name == "library.json":
@@ -158,6 +164,61 @@ def share(glb: Path):
     print(f"{glb.name}: pictures shared, {len(d) / 1e6:.1f} MB -> {glb.stat().st_size / 1e6:.1f} MB", flush=True)
 
 
+# the halls' photographs -> the painted families of scripts/godot/paint_textures.py (design bible 13); castle.gd colours them
+FAMILY = {"plaster": "plaster", "slate": "slate", "stone": "stone", "panel": "panel", "door": "boards", "oak": "timber",
+          "leather": "weave", "linen": "weave", "velvet": "weave", "fabric": "weave", "rug": "weave", "iron": None, "brass": None}
+
+
+def repaint(glb: Path):
+    """Point a Halls-kit room's materials (named hall_<family>_<colour> by the exporter) at the painted pictures and drop
+    their photographs, normal and roughness maps. Their lay (metres to a repeat) is kept."""
+    d = glb.read_bytes()
+    size = struct.unpack("<I", d[12:16])[0]
+    j = json.loads(d[20:20 + size])
+    done = 0
+    for m in j.get("materials", []):
+        family = m.get("name", "").removeprefix("hall_").split("_")[0]
+        if not m.get("name", "").startswith("hall_") or family not in FAMILY:
+            continue
+        pbr = m.setdefault("pbrMetallicRoughness", {})
+        lay = (pbr.pop("baseColorTexture", {}) or {}).get("extensions")
+        pbr.pop("metallicRoughnessTexture", None)
+        m.pop("normalTexture", None)
+        done += 1
+        if FAMILY[family] is None:
+            continue
+        uri = f"tex/paint_{FAMILY[family]}.jpg"
+        image = next((i for i, im in enumerate(j["images"]) if im.get("uri") == uri), None)
+        if image is None:
+            image = len(j["images"])
+            j["images"].append({"uri": uri})
+            j["textures"].append({"source": image, "sampler": 0})
+        texture = next(i for i, t in enumerate(j["textures"]) if t["source"] == image)
+        pbr["baseColorTexture"] = {"index": texture}
+        if lay:
+            pbr["baseColorTexture"]["extensions"] = lay
+    if not done:
+        return
+    # leave out the pictures nothing uses now
+    def slots():
+        for m in j["materials"]:
+            pbr = m.get("pbrMetallicRoughness", {})
+            for holder, key in [(pbr, "baseColorTexture"), (pbr, "metallicRoughnessTexture"), (m, "normalTexture"), (m, "emissiveTexture"), (m, "occlusionTexture")]:
+                if key in holder:
+                    yield holder[key]
+    keep = sorted({t["index"] for t in slots()})
+    images = sorted({j["textures"][t]["source"] for t in keep})
+    for t in slots():
+        t["index"] = keep.index(t["index"])
+    j["textures"] = [dict(j["textures"][t], source=images.index(j["textures"][t]["source"])) for t in keep]
+    j["images"] = [j["images"][i] for i in images]
+    text = json.dumps(j, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    blob = d[20 + size:]
+    glb.write_bytes(struct.pack("<4sII", b"glTF", 2, 20 + len(text) + len(blob)) + struct.pack("<II", len(text), 0x4E4F534A) + text + blob)
+    print(f"{glb.name}: {done} materials repainted, {len(j['images'])} pictures left", flush=True)
+
+
 def tidy():
     """Drop shared pictures that no room refers to any more."""
     used = set()
@@ -166,7 +227,7 @@ def tidy():
         j = json.loads(d[20:20 + struct.unpack("<I", d[12:16])[0]])
         used.update(i["uri"].split("/")[-1] for i in j.get("images", []) if "uri" in i)
     for f in (OUT / "tex").glob("*"):
-        if f.name.removesuffix(".import") not in used:
+        if f.name.removesuffix(".import") not in used and not f.name.startswith("paint_"):
             f.unlink()
 
 
@@ -251,6 +312,9 @@ if __name__ == "__main__":
         audio()
     elif sys.argv[1:] == ["compact"]:
         compact(OUT / "library.json")
+    elif sys.argv[1:2] == ["repaint"]:
+        repaint(OUT / f"{sys.argv[2]}.glb")
+        tidy()
     elif sys.argv[1:] == ["share"]:
         for f in sorted(OUT.glob("*.glb")):
             share(f)
