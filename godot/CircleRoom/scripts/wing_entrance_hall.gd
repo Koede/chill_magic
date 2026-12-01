@@ -20,9 +20,12 @@ const SWING := 1.45          # the portrait stops short of the console table (th
 ## side of it, and a candelabrum each side of the way to the stair's foot
 const RUG := Rect2(4.1, 5.2, 1.8, 2.0)       # x, z, wide, deep; its fringes reach 6 cm past each end
 const CANDELABRA := [Vector2(7.5, 4.3), Vector2(7.5, 6.22)]
-## [middle, yaw, size, leather, off the floor]
-const TRUNKS := [[Vector2(3.22, 6.1), -0.22, Vector3(0.94, 0.44, 0.52), "oxblood", 0.0], [Vector2(3.17, 6.08), 0.1, Vector3(0.62, 0.28, 0.38), "cedar", 0.44],
-	[Vector2(6.55, 6.4), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0]]
+## [middle, yaw, size, leather, off the floor, its label's two lines, where the label is: 1 or -1 hung at that end, 0 on the lid]
+## The places are ones already in the castle's words (the library's globe knows the Salt Isles).
+const TRUNKS := [[Vector2(3.22, 6.1), -0.22, Vector3(0.94, 0.44, 0.52), "oxblood", 0.0, ["WREN’S POINT", "keep dry"], 1],
+	[Vector2(3.17, 6.08), 0.1, Vector3(0.62, 0.28, 0.38), "cedar", 0.44, ["THE SALT ISLES", "carry level"], 0],
+	[Vector2(6.55, 6.4), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0, ["THE LIBRARY", "books, heavy"], -1]]
+const TAG := Vector2(0.33, 0.165)     # a luggage label, big enough to read from a step away
 const HATBOX := [Vector2(6.47, 6.37), 0.17, 0.2, 0.4]        # middle, radius, height, off the floor
 const GY := 3.4              # the gallery floor
 const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
@@ -54,6 +57,7 @@ var asked := false
 var needle := 0.4
 var needle_to := 0.4
 var glass := 0
+var lantern_lit := true      # the hanging lantern, until you snuff it
 var signing := false
 var signed := []
 var storm := 0.0
@@ -164,7 +168,12 @@ func _words() -> void:
 func secret(text: String) -> void:
 	Castle.told(room, text)
 
-func used(i: int, _step: Dictionary) -> void:
+func used(i: int, step: Dictionary) -> void:
+	for c in candelabra:
+		if c.thing == i:
+			c.lit = str(step.label).begins_with("light")
+	if i == FLAME:
+		lantern_lit = str(step.label).begins_with("light")
 	if i == ROSE:
 		needle_to = -1.15 if needle_to > 0.0 else 0.4
 	elif i == BOOK:
@@ -188,8 +197,10 @@ func _book() -> void:
 
 # --- the middle of the floor: a rug, travellers' trunks and two candelabra
 
-var flames_ := []        # the candelabra's flames
+var flames_ := []        # the candelabra's flames, six to each
 var candle_light := []
+var candelabra := []     # {thing, lit, level} for each: you can snuff them and light them again
+var tags := []           # the luggage labels' lettering, two lines to each
 var paper := Castle.plain(Color("e9dcbc"), 0.95)      # the luggage labels
 var wax := Castle.plain(Color("efe4c8"), 0.7)
 
@@ -203,10 +214,15 @@ func _furnish() -> void:
 	var strap := Castle.hide(Color("3a2418"))
 	var hides := {"oxblood": Castle.hide(Color("6a332a")), "cedar": Castle.hide(Color("86552f")), "moss": Castle.hide(Color("52663a"))}
 	for t in TRUNKS:
-		Castle.trunk(pieces, Vector3(t[0].x, t[4], t[0].y), t[1], t[2], hides[t[3]], strap, paper)
+		var g := Castle.trunk(pieces, Vector3(t[0].x, t[4], t[0].y), t[1], t[2], hides[t[3]], strap, paper)
+		for c in g.get_children():      # the trunk's own little blank label makes way for one you can read
+			if c.get_class() == "Node3D":
+				c.free()
+		_tag(made, pieces, g, t[2], t[5], t[6], strap)
 	_hatbox(pieces, Vector3(HATBOX[0].x, HATBOX[3], HATBOX[0].y), HATBOX[1], HATBOX[2], Castle.hide(Color("b86a6e")), strap)
 	for at in CANDELABRA:
 		_candelabrum(made, pieces, at)
+		_candle_thing(at)
 	Castle.merge(made, pieces.find_children("*", "MeshInstance3D", true, false))
 	pieces.free()
 	# you walk round them; the rug you walk on
@@ -261,6 +277,68 @@ func _rug(parent: Node3D) -> void:
 	for m in Castle.merge(parent, tassels.get_children()):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tassels.free()
+
+## a trunk's luggage label, lettered, on its cord: hung from the handle at one end, or lying on the lid
+func _tag(made: Node3D, pieces: Node3D, trunk: Node3D, size: Vector3, lines: Array, end: int, cord_: Material) -> void:
+	var seam := size.y * 0.68
+	var card: Transform3D      # in the trunk's own frame: x along the lines, y up them, z out of the card's face
+	var cord := PackedVector3Array()
+	if end == 0:      # on the lid, read from the middle of the hall (+x)
+		var at := Vector3(0.06, size.y + 0.018, 0.0)
+		card = Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), at)
+		cord = PackedVector3Array([at + Vector3(0, -0.005, -TAG.x / 2.0 + 0.012), Vector3(0.1, size.y + 0.016, -0.18), Vector3(size.x / 2.0 + 0.006, size.y + 0.004, -0.13),
+			Vector3(size.x / 2.0 + 0.036, seam - 0.08, -0.06)])
+	else:
+		# from the handle, its foot kicked out so that it faces up at you
+		var lean := 0.55
+		var up := Vector3(-end * sin(lean), cos(lean), 0.0)
+		var out := Vector3(end * cos(lean), sin(lean), 0.0)
+		var top := Vector3(end * (size.x / 2.0 + 0.052), seam - 0.088, 0.0)
+		card = Transform3D(Basis(up.cross(out), up, out), top - up * TAG.y / 2.0)
+		cord = PackedVector3Array([Vector3(end * (size.x / 2.0 + 0.036), seam - 0.08, 0.0), top - up * 0.012])
+	var run := PackedVector3Array()
+	for p in cord:
+		run.append(trunk.transform * p)
+	Castle.part(pieces, Castle.tube(run, 0.0045), cord_)
+	var g := Node3D.new()
+	g.transform = trunk.transform * card
+	pieces.add_child(g)
+	Castle.soft_box(g, Vector3(-TAG.x / 2.0, -TAG.y / 2.0, -0.008), Vector3(TAG.x / 2.0, TAG.y / 2.0, 0.0), 0.004, paper)
+	var ink := FontVariation.new()      # the old face's strokes thickened, to read across a step
+	ink.base_font = load(Castle.FONT)
+	ink.variation_embolden = 0.7
+	for k in lines.size():
+		var l := Label3D.new()
+		l.text = lines[k]
+		l.font = ink
+		l.font_size = 64
+		# as large as the card allows, the place larger than the note under it
+		var wide: float = l.font.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
+		l.pixel_size = minf((TAG.x - 0.03) / wide, [0.001, 0.00072][k])
+		l.modulate = Color(0.16, 0.08, 0.035)
+		l.outline_size = 0
+		l.shaded = true
+		l.double_sided = false
+		l.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
+		made.add_child(l)
+		l.transform = g.transform * Transform3D(Basis(), Vector3(0, [0.027, -0.04][k], 0.0012))
+		tags.append(l)
+
+## a candelabrum is a thing you use, as the hall's lantern is: each use plays the next of its two steps
+func _candle_thing(at: Vector2) -> void:
+	var i: int = room.data.ix.size()
+	var steps := []
+	for s in [["snuff the candelabrum", "light the candelabrum", "candle/candle_blow_out"], ["light the candelabrum", "snuff the candelabrum", "candle/wick_catch"]]:
+		steps.append({"label": s[0], "dur": 0.4, "events": [{"t": 0.0, "type": "sfx", "name": s[2], "db": -6.0, "rate": 1.0}], "labels": {str(i): s[1]},
+			"enabled": {}, "lights": [], "tracks": [], "mode": "walk", "level": 0})
+	room.data.ix.append({"label": steps[0].label, "range": 2.1, "cone": 0.8, "level": 0, "loop": 0, "steps": steps,
+		"pos": [at.x, 1.58, at.y], "box": [Vector3(at.x, 1.52, at.y), Vector3(0.06, 0.16, 0.24)]})
+	for list in [room.labels, room.data.labels]:
+		list.append(steps[0].label)
+	for list in [room.enabled, room.data.enabled]:
+		list.append(true)
+	room.cursor.append(0)
+	candelabra.append({"thing": i, "lit": true, "level": 1.0})
 
 ## a round hat box with its lid, ribbons and bow
 func _hatbox(parent: Node3D, at: Vector3, r: float, h: float, paper: Material, ribbon: Material) -> void:
@@ -323,17 +401,23 @@ func _flame(parent: Node3D, wick: Vector3) -> void:
 	flames_.append(Castle.glow(parent, Vector2(0.11, 0.17), Vector3(1.0, 0.42, 0.1), 1.5, 2.2, wick))
 	flames_.append(Castle.glow(parent, Vector2(0.032, 0.068), Vector3(1.0, 0.82, 0.45), 5.0, 0.8, wick))
 
-# they flicker, and are as strong as the hour makes the hall's other candles
-func _candlelight() -> void:
+# they flicker, and are as strong as the hour makes the hall's other candles; a snuffed one dies at once, a lit one
+# takes a moment to catch
+func _candlelight(dt: float) -> void:
 	var t: float = room.clock
+	for c in candelabra:
+		c.level = move_toward(c.level, 1.0 if c.lit else 0.0, dt * (2.5 if c.lit else 6.0))
 	for i in flames_.size():
 		var wick := i / 2
+		var level: float = candelabra[i / 6].level
 		var k := 1.0 + 0.09 * sin(t * 9.0 + wick * 1.7) + 0.06 * sin(t * 17.3 + wick * 4.1)
-		flames_[i].scale = Vector3(2.0 - k, k, 1.0)
+		flames_[i].scale = Vector3(2.0 - k, k, 1.0) * maxf(level, 0.001)
+		flames_[i].visible = level > 0.01
 	var like: Light3D = room.lights.n459      # the sconce by the library arch
 	for i in candle_light.size():
-		candle_light[i].light_energy = like.light_energy * (0.85 + 0.05 * sin(t * 7.0 + i * 2.3) + 0.03 * sin(t * 13.1 + i))
-		candle_light[i].visible = like.visible
+		var level: float = candelabra[i].level
+		candle_light[i].light_energy = like.light_energy * level * (0.85 + 0.05 * sin(t * 7.0 + i * 2.3) + 0.03 * sin(t * 13.1 + i))
+		candle_light[i].visible = like.visible and level > 0.01
 
 # --- the founders
 
@@ -617,6 +701,12 @@ func mood(id: String) -> void:
 	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
 		room.env.ambient_light_color = c.lerp(Color(0.42, 0.33, 0.27), 0.45)
 		room.lights.n363.light_color = Color(1.0, 0.72, 0.44)
+	# every hour's own lights include the lantern's: snuffed, it stays out
+	if not lantern_lit:
+		for s in room.data.ix[FLAME].steps:
+			if str(s.label).begins_with("snuff"):
+				for l in s.lights:
+					room.set_light(l.n, {"intensity": l.intensity})
 
 # --- the rain past the great doors
 
@@ -655,7 +745,7 @@ func _rain() -> void:
 
 func _process(dt: float) -> void:
 	_floors()
-	_candlelight()
+	_candlelight(dt)
 	# the portrait
 	open += ((1.0 if opening else 0.0) - open) * minf(1.0, dt * 1.6)
 	room.nodes.n478.rotation.y = -smoothstep(0.0, 1.0, open) * SWING
@@ -727,6 +817,9 @@ func check(c: Node) -> void:
 	await c.shot("passage")
 	await _prompts(c)
 	_check_middle(c)
+	_check_tags(c)
+	await _check_candelabra(c)
+	await _check_lantern(c)
 	# the stair, walked up and down
 	me.level = 0
 	me.pos = Vector2(8.8, 5.6)
@@ -801,6 +894,98 @@ func _check_middle(c: Node) -> void:
 					if not me.cell(p.x, p.y, 0):
 						shut.append(p)
 		c.ok("the way is open: " + way[0], shut.is_empty(), shut.slice(0, 4))
+
+## the luggage labels are lettered, big enough to read, and face somewhere you can stand
+func _check_tags(c: Node) -> void:
+	var words := tags.map(func(l): return l.text)
+	c.ok("each trunk's label is lettered with a place and a note", words == TRUNKS.reduce(func(a, t): return a + t[5], []), words)
+	var sizes := tags.map(func(l): return Vector2(l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x, 64.0) * l.pixel_size)
+	c.ok("the lettering fits its card and is large enough to read", sizes.all(func(s): return s.x <= TAG.x - 0.025 and s.y >= 0.03), sizes)
+	# from some place you can stand, within 2 m of your eye, the card is turned well towards you
+	var unseen := []
+	for k in range(0, tags.size(), 2):
+		var l: Label3D = tags[k]
+		var found := false
+		for j in 600:
+			var p := Vector2(l.global_position.x, l.global_position.z) + Vector2.from_angle(j * 0.7) * (0.4 + (j % 29) * 0.05)
+			var to := Vector3(p.x, room.data.eye, p.y) - l.global_position
+			found = found or me.cell(p.x, p.y, 0) and to.length() < 2.0 and l.global_basis.z.normalized().dot(to.normalized()) > 0.55
+		if not found:
+			unseen.append(l.text)
+	c.ok("each can be faced from where you walk", unseen.is_empty(), unseen)
+
+## the candelabra snuffed and lit with real key presses
+func _check_candelabra(c: Node) -> void:
+	var mood_was: int = room.mood
+	for k in candelabra.size():
+		var i: int = candelabra[k].thing
+		var at: Vector2 = CANDELABRA[k]
+		var other: int = 1 - k
+		me.level = 0
+		me.pos = at + [Vector2(-1.1, 0.0), Vector2(-0.75, -0.72)][k]
+		me._stand_height()
+		me.floor_y = 0.0
+		me._place()
+		c.aim_at(Vector3(at.x, 1.52, at.y))
+		await c.frames(4)
+		c.ok("E is offered to snuff candelabrum %d" % k, me.cell(me.pos.x, me.pos.y, 0) and me.target == i and room.hint.text == "E   snuff the candelabrum", [me.target, room.hint.text])
+		var before: int = room.log_events.size()
+		await c.tap(KEY_E)
+		await c.wait(1.0)
+		var heard: Array = room.log_events.slice(before).map(func(e): return str(e.get("name", "")))
+		c.ok("snuffed: its flames and light are out, with the breath's sound", candelabra[k].level == 0.0 and range(k * 6, k * 6 + 6).all(func(f): return not flames_[f].visible) and not candle_light[k].visible and "candle/candle_blow_out" in heard, [candelabra[k], heard])
+		c.ok("the other one burns on", candelabra[other].lit and flames_[other * 6].visible and candle_light[other].visible)
+		c.ok("and the prompt now offers to light it", room.hint.text == "E   light the candelabrum", room.hint.text)
+		await c.shot("candelabrum_out%d" % k)
+		room.set_mood((mood_was + 1) % room.data.moods.size(), true)
+		await c.frames(4)
+		c.ok("a change of hour leaves it out", not candle_light[k].visible and not flames_[k * 6].visible)
+		room.set_mood(mood_was, true)
+		await c.frames(4)
+		before = room.log_events.size()
+		await c.tap(KEY_E)
+		await c.wait(1.0)
+		heard = room.log_events.slice(before).map(func(e): return str(e.get("name", "")))
+		c.ok("lit again, with the wick's sound", candelabra[k].level == 1.0 and flames_[k * 6].visible and candle_light[k].light_energy > 0.0 and "candle/wick_catch" in heard and room.hint.text == "E   snuff the candelabrum", [candelabra[k], heard, room.hint.text])
+
+## the hanging lantern snuffed and lit with real key presses, through every hour and weather
+func _check_lantern(c: Node) -> void:
+	var mood_was: int = room.mood
+	var light: Light3D = room.lights.n363
+	var flames: Array = [room.nodes.n362, room.nodes.n364]
+	# one use from a place that offers it; true if E was taken
+	var use := func() -> bool:
+		me.level = 0
+		if not c.find_spot(FLAME):
+			return false
+		await c.frames(4)
+		var before: int = room.cursor[FLAME]
+		await c.tap(KEY_E)
+		var took: bool = room.cursor[FLAME] != before
+		await c.settle()
+		return took
+	if str(room.labels[FLAME]).begins_with("light"):
+		await use.call()
+	var took: bool = await use.call()
+	c.ok("snuffed: the lantern's light and flames are out", took and not light.visible and flames.all(func(f): return not f.visible) and room.labels[FLAME] == "light the lantern", [took, light.light_energy, room.labels[FLAME]])
+	var relit := []
+	for i in room.data.moods.size():
+		room.set_mood(i, true)
+		await c.frames(3)
+		if light.visible or flames.any(func(f): return f.visible):
+			relit.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
+	c.ok("no hour or weather relights it", relit.is_empty() and room.labels[FLAME] == "light the lantern", [relit, room.labels[FLAME]])
+	room.set_mood(mood_was, true)
+	took = await use.call()
+	var dark := []
+	for i in room.data.moods.size():
+		room.set_mood(i, true)
+		await c.frames(3)
+		if not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible):
+			dark.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
+	c.ok("lit again, it burns through every hour and weather", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
+	room.set_mood(mood_was, true)
+	await c.frames(3)
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
