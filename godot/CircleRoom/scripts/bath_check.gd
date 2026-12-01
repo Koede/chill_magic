@@ -464,6 +464,7 @@ func plain_wash() -> void:
 				solid = solid and m.visible and (mat is ShaderMaterial and not "ALPHA =" in mat.shader.code or mat is BaseMaterial3D and mat.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR] and mat.albedo_color.a > 0.99)
 		ok(who + " wears solid clothing", suit != null or (not clothes.is_empty() and solid), ["swimsuit" if suit != null else "her own clothes", clothes, solid])
 	ok("your own body wears a solid linen wrap", b.body.root.find_child("Wrap", true, false) != null)
+	await clothing("maren")
 	view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
 	b.wash.enter()
 	await play("sit")
