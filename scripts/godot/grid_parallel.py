@@ -3,6 +3,7 @@
     python scripts/godot/grid_parallel.py                         every check
     python scripts/godot/grid_parallel.py test bedtest feat:kiss  just these
     python scripts/godot/grid_parallel.py --rerun-failed          only what failed last time
+    python scripts/godot/grid_parallel.py test --watch            held to twice real speed, to watch; otherwise flat out
 
 Each check takes a cell on screen (scripts/godot/grid_run.py), at most nine at once. Runs that pass are
 recorded in shots/passed.md; failures go into shots/ledger.md with their test number. Nothing is run twice for
@@ -49,6 +50,8 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
     command = [sys.executable, str(RUNNER), "--path", str(GAME), "--timeout", "600"]
     if "--anyway" in sys.argv:
         command.append("--force")
+    if "--watch" in sys.argv:
+        command.append("--watch")
     if bath:
         command += ["--scene", "res://scenes/bath.tscn"]
     elif scene:
@@ -110,7 +113,7 @@ def main() -> int:
         return 0
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
-    unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--rerun-failed", "--anyway")]
+    unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--rerun-failed", "--anyway", "--watch")]
     unknown += [a for a in args if not (a.startswith(("wing:", "feat:")) or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")
