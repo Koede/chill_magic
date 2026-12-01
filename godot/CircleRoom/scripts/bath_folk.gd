@@ -215,16 +215,36 @@ func go(who: String, spot: String, snap := false) -> void:
 		_set_pose(f, s.pose, 0.0)
 		f.move = []
 	elif dist > 0.35:
-		var pts: Array = [] if f.ghost else _route(node.position, s)
+		var pts: Array = _round_the_bath(who, node.position, s)
+		if pts.is_empty() and not f.ghost:
+			pts = _route(node.position, s)
 		pts.append(Vector2(s.x, s.z))
 		f.move = pts
 		f.speed = 0.9 if f.ghost else 1.25
-		f.ground = maxf(0.0, bath._floor(Vector2(node.position.x, node.position.z)))
+		f.ground = _ground(Vector2(node.position.x, node.position.z))
 		f.wait = 0.0 if f.pose in ["stand", "glide"] or f.ghost else 0.6
 		_set_pose(f, "glide" if f.ghost else "stand", 0.6)
 	else:
 		f.move = []
 		_set_pose(f, s.pose, 0.8)
+
+# Nobody walks on the air over the bath (design bible rows 42 and 69): underfoot is the room's own floor, down into the
+# tub, so anyone crossing it wades.
+func _ground(at: Vector2) -> float:
+	return bath._floor(at)
+
+# Between her place on the tub's edge and the room, the second attendant goes round behind the bath along the deck, out of
+# your sight from the water, and never across it. The way is the web's own: Elenwe's from her side to the towels.
+const HER_EDGE := Vector2(2.5, 1.55)
+func _round_the_bath(who: String, from: Vector3, s: Dictionary) -> Array:
+	var leaving := Vector2(from.x, from.z).distance_to(HER_EDGE) < 0.4
+	var coming := Vector2(s.x, s.z).distance_to(HER_EDGE) < 0.4
+	if who != "second" or leaving == coming:
+		return []
+	var way: Array = anim.paths.elenweRimToTowel.slice(3, 7).map(func(p): return Vector2(p[0], p[1]))      # edge to room
+	if coming:
+		way.reverse()
+	return way
 
 func _route(from: Vector3, s: Dictionary) -> Array:
 	var best: Array = []
@@ -240,7 +260,8 @@ func _route(from: Vector3, s: Dictionary) -> Array:
 			var first: Array = pts[0]
 			var d_end := Vector2(last[0] - s.x, last[1] - s.z).length()
 			var d_start := Vector2(first[0] - from.x, first[1] - from.z).length()
-			if d_end < 0.55 and d_start < 1.0 and d_end + d_start < best_d:
+			# (from her pouf the way to her place goes round the bath's corner, not across it: it starts further off)
+			if d_end < 0.55 and d_start < (1.5 if k == "elenwePoufToIdle" else 1.0) and d_end + d_start < best_d:
 				best_d = d_end + d_start
 				best = pts.slice(0, pts.size() - 1)
 	var out: Array = []
@@ -291,7 +312,7 @@ func _walk(f: Dictionary, dt: float) -> void:
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt))
 	node.position.x = at.x
 	node.position.z = at.y
-	f.ground = lerpf(f.ground, maxf(0.0, bath._floor(at)), 1.0 - exp(-6.0 * dt))
+	f.ground = lerpf(f.ground, _ground(at), 1.0 - exp(-6.0 * dt))
 	node.position.y = move_toward(node.position.y, level, dt * 1.2)
 	if f.move.is_empty():
 		_set_pose(f, f.end.pose, 0.8)

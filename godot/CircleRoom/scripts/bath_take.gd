@@ -228,7 +228,7 @@ func _leave_early() -> void:
 	leaving = true
 	var from := Vector3(b.pos.x, b.eye, b.pos.y)
 	var in_water: bool = from.y < 1.55 and from.x > 1.7 and from.z < 4.0
-	_done()
+	_done(false)      # they stay as they are while you climb out: setting off now, they would pass over you
 	b.use.locked = true
 	b.eye = from.y
 	b.use._note(_line(_first_note("finish", 0)), 6.0)
@@ -248,6 +248,7 @@ func _leave_early() -> void:
 	b.eye = b.EYE
 	b.use.locked = false
 	leaving = false
+	_send_back()
 	await get_tree().create_timer(1.5).timeout
 	if not on:
 		b.use._note(_line(_first_note("finish", 1)), 6.0)
@@ -436,6 +437,7 @@ func _pose(dt: float) -> void:
 			at_second = node.global_position
 			node.global_position += drawn
 			_step_round(node, dt)
+		_out_of_your_view(who, node)
 		var skel := _skeleton(name_)
 		# the bones the recording holds still go back first, every frame: the drape and her breathing are laid on top
 		var still: Dictionary = take.pack[name_].still
@@ -527,7 +529,7 @@ const ROUND := 0.62
 var aside := Vector3.ZERO
 # and at the towel step she draws back in good time to let Elenwë by, then comes in again: [frames she starts, is there,
 # starts back, is back, how far]. She drifts, as ghosts do; what she carries goes with her.
-const DRAW_BACK := {"step2": [34, 50, 76, 92, Vector3(-0.66, 0, -0.5)]}
+const DRAW_BACK := {"step2": [28, 40, 76, 92, Vector3(-0.66, 0, -0.5)]}      # early: she comes up beside your way out
 var drawn := Vector3.ZERO
 func _draw_back() -> Vector3:
 	if not DRAW_BACK.has(take_name):
@@ -547,6 +549,47 @@ func _step_round(node: Node3D, dt: float) -> void:
 	aside = aside.move_toward(want, dt * 2.0)
 	node.global_position += aside
 	drawn += aside
+
+# The recorded way to her place in the sit goes straight over the water in front of you, looked up at as you go down, and
+# at your feet she hangs just above it. Instead she comes round behind the bath along the deck, over the same frames, and
+# at your feet she kneels down into the water (design bible rows 42 and 69). Frames are the recording's.
+const COME_ROUND := {"sit": [24, 73]}                          # leaves her place by the basins, is at the tub's edge
+const KNEEL_IN := {"step1": [150, 166, 196, 212, 0.1]}         # starts down, is down, starts up, is up, how far
+# in the goodbye Elenwe's way cuts across the corner of the water: she goes by on the deck
+const PAST_CORNER := {"finish": [20, 32, 40, 52, 0.16]}       # starts aside, is aside, starts back, is back, how far (x)
+func _out_of_your_view(who: String, node: Node3D) -> void:
+	var f := t * float(data.fps)
+	if who == "elenwe":
+		if PAST_CORNER.has(take_name):
+			var c: Array = PAST_CORNER[take_name]
+			node.global_position.x += c[4] * smoothstep(c[0], c[1], f) * (1.0 - smoothstep(c[2], c[3], f))
+		return
+	if KNEEL_IN.has(take_name):
+		var d: Array = KNEEL_IN[take_name]
+		node.global_position.y -= d[4] * smoothstep(d[0], d[1], f) * (1.0 - smoothstep(d[2], d[3], f))
+	if not COME_ROUND.has(take_name):
+		return
+	var span: Array = COME_ROUND[take_name]
+	if f <= span[0] or f >= span[1]:
+		return
+	var way: Array = b.actors.anim.paths.elenweRimToTowel.slice(3, 7).map(func(p): return Vector2(p[0], p[1]))
+	way.reverse()
+	for end in [[0, span[0]], [way.size() + 1, span[1]]]:      # from where the recording has her, to where it puts her
+		var x: Array = take.frames[end[1]].figs["wynn"].x
+		way.insert(end[0], Vector2(x[0], x[2]))
+	var length := 0.0
+	for i in way.size() - 1:
+		length += way[i].distance_to(way[i + 1])
+	var go := smoothstep(span[0], span[1], f) * length
+	var i := 0
+	while i < way.size() - 2 and go > way[i].distance_to(way[i + 1]):
+		go -= way[i].distance_to(way[i + 1])
+		i += 1
+	var to: Vector2 = way[i + 1] - way[i]
+	var at: Vector2 = way[i] + to.normalized() * go
+	var turn := angle_difference(node.global_rotation.y, atan2(-to.x, -to.y))
+	turn *= smoothstep(span[0], span[0] + 8.0, f) * (1.0 - smoothstep(span[1] - 8.0, span[1], f))
+	node.global_transform = Transform3D(Basis(Vector3.UP, turn) * node.global_basis, Vector3(at.x, node.global_position.y, at.y))
 
 # the recording is sampled 15 times a second, and here and there a joint goes right round between two samples
 func _steady(who: String, skel: Skeleton3D, dt: float) -> void:
@@ -662,7 +705,7 @@ func _process(dt: float) -> void:
 	if not take.is_empty():
 		_pose(dt)
 
-func _done() -> void:
+func _done(send := true) -> void:
 	on = false
 	take = {}
 	b.use.locked = false
@@ -676,6 +719,18 @@ func _done() -> void:
 	_show_you(false)
 	for s in streams:
 		s.visible = false
+	if send:
+		_send_back()
+	if pipe_next and b.pipe_ritual != null:
+		pipe_next = false
+		b.pipe_ritual.start()
+		return
+	pipe_next = false
+	if washed and not leaving:
+		b.use._note("Scrubbed, rinsed, towelled and full of tea. You have never been this clean.", 6.0)
+
+# the two of them, upright again, back to their places
+func _send_back() -> void:
 	for who in b.folk:
 		var node: Node3D = b.folk[who]
 		var yaw_now := node.global_rotation.y
@@ -685,13 +740,6 @@ func _done() -> void:
 		b.actors.take_over(who)
 		b.actors.driven[who] = true
 		b.actors.go(who, "idle")
-	if pipe_next and b.pipe_ritual != null:
-		pipe_next = false
-		b.pipe_ritual.start()
-		return
-	pipe_next = false
-	if washed and not leaving:
-		b.use._note("Scrubbed, rinsed, towelled and full of tea. You have never been this clean.", 6.0)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_Q and on and take_name != "finish":

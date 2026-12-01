@@ -22,6 +22,7 @@ func _process(_dt: float) -> void:
 		cued.append(b.use.note.text)
 	_your_view()
 	_hair_watch(_dt)
+	_framing_watch(_dt)
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
@@ -281,6 +282,112 @@ func no_still_figures() -> void:
 			if m != null and (m.resource_name.begins_with("F00_") or m.resource_name.begins_with("M00_")):
 				left.append(str(mi.name))
 	ok("the room's model holds none of the web page's still figures", left.is_empty(), [left.size(), left.slice(0, 4)])
+
+# What each attendant is to your own eyes all through a wash (design bible rows 42 and 69), frame by frame, from her bones
+# on a 16:9 screen. Three things may never happen: she hangs in the air over the bath (the room's floor under her hips is
+# below the water, and nothing of her is down in it); you look up at her from underneath (hips or legs in your picture more
+# than STEEP degrees above your eyes); or she fills your picture.
+const STEEP := 15.0
+const MOST := 0.5
+const FIGURE := ["C_Hips", "C_Chest", "C_Head", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_Foot", "R_Foot",
+	"L_ToeBase", "R_ToeBase", "L_Hand", "R_Hand", "L_UpperArm", "R_UpperArm"]
+var framed := {}             # "part who" -> {"aloft": s, "below": s, "steepest": degrees, "fill": largest share of the picture}
+var _framed_tail := 0.0
+var _framed_part := ""
+func _framing_watch(dt: float) -> void:
+	if b.wash == null or not b.cam.current:
+		return
+	var w = b.wash
+	if w.on:
+		_framed_tail = 8.0      # the goodbye, and their way back to their places
+		_framed_part = (w.take_name if w is BathTake else ("step%d" % w.step if w.step >= 0 else "sit"))
+	else:
+		_framed_tail -= dt
+		if _framed_tail <= 0.0:
+			return
+	var tall := tan(deg_to_rad(b.cam.fov / 2.0))
+	var wide := tall * 16.0 / 9.0
+	var back: Transform3D = b.cam.global_transform.affine_inverse()
+	var eye: Vector3 = b.cam.global_position
+	for who in b.folk:
+		var node: Node3D = b.folk[who]
+		if not node.visible:
+			continue
+		var skel := Folk._find_skel(node)
+		var lowest := 9.0
+		var hips := Vector3.ZERO
+		var seen := false
+		var steepest := -90.0
+		var lo := Vector2(9, 9)
+		var hi := Vector2(-9, -9)
+		for n in FIGURE:
+			var i := skel.find_bone("J_Bip_" + n)
+			if i < 0:
+				continue
+			var at: Vector3 = skel.global_transform * skel.get_bone_global_pose(i).origin
+			lowest = minf(lowest, at.y)
+			if n == "C_Hips":
+				hips = at
+			var p: Vector3 = back * at
+			if p.z > -0.05:
+				continue
+			var v := Vector2(p.x / -p.z / wide, p.y / -p.z / tall)
+			if absf(v.x) < 1.0 and absf(v.y) < 1.0:
+				seen = true
+				if "Leg" in n or "Hips" in n or "Foot" in n or "Toe" in n:
+					steepest = maxf(steepest, rad_to_deg(atan2(at.y - eye.y, Vector2(at.x - eye.x, at.z - eye.z).length())))
+			v = v.clamp(-Vector2.ONE, Vector2.ONE)
+			lo = lo.min(v)
+			hi = hi.max(v)
+		var r: Dictionary = framed.get_or_add("%s %s" % [_framed_part, who], {"aloft": 0.0, "below": 0.0, "steepest": -90.0, "fill": 0.0})
+		if b._floor(Vector2(hips.x, hips.z)) < b.water.WATER_Y and lowest > b.water.WATER_Y + 0.08:
+			r.aloft += dt
+		r.steepest = maxf(r.steepest, steepest)
+		if steepest > STEEP:
+			r.below += dt
+		if seen:
+			r.fill = maxf(r.fill, maxf(0.0, hi.x - lo.x) * maxf(0.0, hi.y - lo.y) / 4.0)
+
+func framing_checks() -> void:
+	var bad_aloft := []
+	var bad_below := []
+	var bad_fill := []
+	var parts := {}
+	for key in framed:
+		var r: Dictionary = framed[key]
+		parts[key.get_slice(" ", 0)] = true
+		print("FRAMING %s: aloft %.1f s, from below %.1f s (steepest %.0f degrees), most of the picture %.0f%%" % [key, r.aloft, r.below, r.steepest, r.fill * 100.0])
+		if r.aloft > 0.0:
+			bad_aloft.append("%s %.1f s" % [key, r.aloft])
+		if r.below > 0.0:
+			bad_below.append("%s %.1f s" % [key, r.below])
+		if r.fill > MOST:
+			bad_fill.append("%s %.0f%%" % [key, r.fill * 100.0])
+	var every := ["sit", "step0", "step1", "step2", "step3"].all(func(p): return parts.has(p))      # no pass for a part never watched
+	ok("all through the wash neither attendant hangs in the air over the bath (row 69)", every and bad_aloft.is_empty(), bad_aloft)
+	ok("neither is ever looked up at from underneath", every and bad_below.is_empty(), bad_below)
+	ok("neither ever fills your picture", every and bad_fill.is_empty(), bad_fill)
+
+# Every step of a wash and a goodbye, then one left early in the rinse, watched only for the above:
+#   grid_run.py --path <here> --scene res://scenes/bath.tscn --headless -- --bathtest --framing [--second=maren]
+func framing_alone() -> void:
+	for round_ in 2:
+		view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+		b.wash.enter()
+		var steps: int = b.wash.data.steps.size() if b.wash is BathTake else BathWash.PRESSES.size()
+		for i in (steps if round_ == 0 else 2):
+			while b.wash.busy:
+				await wait(0.1)
+			b.wash.press()
+		if round_ == 0:
+			while b.wash.busy:
+				await wait(0.1)
+		else:
+			await wait(9.0)      # into the rinse
+			b.wash.busy = false
+		b.wash.leave()
+		await wait(14.0)
+	framing_checks()
 
 func play(name_: String) -> void:
 	peak = -200.0
@@ -661,6 +768,7 @@ func plain_wash() -> void:
 	ok("you can walk again", not b.use.locked and not b.wash.on)
 	ok("no stage cue was printed", cued.is_empty(), cued)
 	hair_checks()
+	framing_checks()
 
 # FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
 # grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
@@ -831,6 +939,11 @@ func _ready() -> void:
 		print("BATH CHECK DONE, failures: ", bad)
 		Slot.finish(self, bad)
 		return
+	if Slot.has(self, "--framing"):
+		await framing_alone()
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
+		return
 	if Slot.has(self, "--myview"):
 		await my_view()
 		print("BATH CHECK DONE, failures: ", bad)
@@ -893,6 +1006,7 @@ func _ready() -> void:
 	await shot("after")
 	hair_checks()
 	await hair_left_early()
+	framing_checks()      # every wash above, the ones left early among them
 	print("FPS ", Engine.get_frames_per_second())
 	print("BATH CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
