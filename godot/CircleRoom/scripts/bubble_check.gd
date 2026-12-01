@@ -10,6 +10,7 @@ var me
 var bad := 0
 var out := "res://shots/bubble"
 var on := false
+var drop_key := false
 
 static func start(r) -> void:
 	if B.on(r):
@@ -112,6 +113,8 @@ func _ready() -> void:
 		await _seats()
 	if only in ["", "cracks"] and on:
 		await _cracks()
+	if only in ["", "stair"] and on:
+		await _stair()
 	if only == "traps" and on:
 		await _traps()
 	if only == "desk" and on:
@@ -197,9 +200,12 @@ func _walk(title: String, points: Array) -> void:
 			was = me.floor_y
 			highest = maxf(highest, me.floor_y)
 			left -= 1
+			if drop_key and left == 570:      # what the engine does to held keys when another window takes the focus
+				Input.release_pressed_events()
 		if left == 0:
+			var was_down: bool = Slot.down(me, KEY_W)
 			press(KEY_W, false)
-			ok(title, false, "stuck at %s on the way to %s" % [me.pos, p])
+			ok(title, false, "stuck at %s on the way to %s" % [me.pos, p] + "; W held: %s, window focused: %s, taken: %s, holding: %s, could step to %s" % [was_down, DisplayServer.window_is_focused(), me.occupied(), me.hands.holding(), me.collide(me.pos + (p - me.pos).normalized() * 0.05)])
 			return
 	press(KEY_W, false)
 	ok(title, true, "highest floor %.2f, largest step in one frame %.3f" % [highest, leap])
@@ -271,6 +277,29 @@ func _desk() -> void:
 			press(KEY_W, false)
 			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
 	desk.on = was_on
+
+# the stair, up and down, in five lanes across it, walking and running, coming at it from either side of the arch
+func _stair() -> void:
+	drop_key = Slot.has(self, "--dropkey")
+	for run in [false, true]:
+		if run:
+			press(KEY_SHIFT, true)
+		for lane in [-18.0, -9.0, 0.0, 9.0, 18.0]:
+			for from in [-45.0, 40.0]:
+				view(me.collide(old2(TH_() + from, 1.2)), old3(TH_(), 2.0, 1.0))
+				await frames(8)
+				var foot := B.flat2(B.mid() + B.dir(TH_() + 180.0 + lane) * 2.25)
+				var top := B.flat2(B.mid() + B.dir(TH_() + 180.0 + lane) * 0.95)
+				var how := "%s, lane %d, from %s" % ["running" if run else "walking", lane, "the hearth" if from < 0.0 else "the bed"]
+				await _walk("up the stair " + how, [foot, top])
+				await frames(40)
+				ok("and you are up", absf(me.floor_y - B.FLOOR) < 0.06, me.floor_y)
+				await _walk("down the stair " + how, [foot, old2(TH_() - from, 1.2)])
+				await frames(40)
+				ok("and you are down", absf(me.floor_y) < 0.06, me.floor_y)
+		if run:
+			press(KEY_SHIFT, false)
+	drop_key = false
 
 # nowhere on either floor or the stair may hold you: from every clear spot some direction of a small step must move you
 func _traps() -> void:
