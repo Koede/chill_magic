@@ -613,7 +613,9 @@ func _steady(who: String, skel: Skeleton3D, dt: float) -> void:
 
 # The recording holds the words said on the day it was made. Each stands for its speaker and its place in the wash, and
 # one of her lines for that place is said instead; standing up once the tea is drunk has its own (FWI-177).
-func _line(text: String) -> String:
+# A line the port leaves out (LEFT_OUT in extract_bath_lines.js) is still in the recording: another of that place's stands for it.
+const PLACE_OF := {"sit": "sit"}
+func _line(text: String, part := take_name) -> String:
 	for who in IDS:
 		var nm: String = "Elenwë" if who == "elenwe" else who.capitalize()
 		if not text.begins_with(nm + ": "):
@@ -624,6 +626,8 @@ func _line(text: String) -> String:
 			if tab[key].has(words):
 				var place_: String = "finish" if key == "early" and washed and tab.has("finish") else key
 				return "%s: %s" % [nm, draw(who, place_, tab[place_])]
+		if PLACE_OF.has(part) and tab.has(PLACE_OF[part]):
+			return "%s: %s" % [nm, draw(who, PLACE_OF[part], tab[PLACE_OF[part]])]
 	return text
 
 # what the second attendant holds goes aside with her

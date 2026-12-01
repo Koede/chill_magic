@@ -14,7 +14,7 @@
    "You washed your hands first. [soft laugh] Somebody read the rules."
   ],
   "warm": [
-   "Lean back, dear. I am waking the lion. He grumbles first, then he pours.",
+   "Lean back, dear. Bartholomew started on his own; he never does that for guests. He likes you.",
    "Warm water down your shoulders. Tell me if it is too hot, and I shall pretend not to hear.",
    "Eyes on the window. Rain out there, warm in here. That is the whole arrangement."
   ],
@@ -55,17 +55,6 @@
   "playArms": [
    "Oh. [soft laugh] Hello to you too. Now let go; that hand still has jam on it.",
    "[soft laugh] You squeezed back. I shall pretend that was gratitude and not slippery fingers."
-  ],
-  "backWrite": [
-   "Hold still. I am writing something on your back with one finger. Guess what it is.",
-   "Hold still, I am drawing on you. No peeking over your shoulder. Guess."
-  ],
-  "playBack": [
-   "[soft laugh] Wrong. It was a heart. It is always a heart. You never guess right.",
-   "[laughs] A teapot? It was a heart, you philistine. Hold still, I shall draw another."
-  ],
-  "backNoGuess": [
-   "You did not even guess. [soft laugh] It was a heart, dear. It is always a heart."
   ],
   "backPat": [
    "Pat, pat. Done. You may sit up and be a person again.",
@@ -141,7 +130,6 @@
    "I believe the entry reads: two copper basins, polished weekly. Never once by me."
   ],
   "sit": [
-   "I'll go the short way. [giggles] Straight through, I'm afraid.",
    "The bath remembers you, I think. It's being very gentle."
   ],
   "warm": [
