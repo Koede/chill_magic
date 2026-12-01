@@ -21,10 +21,10 @@ OUT = ROOT / "godot/CircleRoom/data/residents.json"
 # "room" names where they live. Rooms not built in Godot yet keep a note of the intended room, and the nearest
 # built room is used until it exists (see "fallback").
 PLACE = {
-    "pip":       {"room": "circle", "spot": [0.9, 0.0, 2.6], "yaw": 180, "pose": "sit", "tone": "reserved",
+    "pip":       {"room": "circle", "spot": [0.9, 0.0, 2.6], "yaw": 180, "pose": "sit", "tone": "reserved", "ready": False,
                   "note": "Kitchen range and bed in the castle; provisional spot by the rug in the circle room."},
     "bartleby":  {"room": "observatory", "spot": [0.0, 2.6, -1.0], "yaw": 0, "pose": "perch", "tone": "reserved",
-                  "note": "Observatory perch; the library rafters are a second perch. Observatory is not in Godot yet.",
+                  "note": "Observatory perch; the library rafters are a second perch.", "ready": False,
                   "fallback": ""},
     "fenwright": {"room": "headmaster", "spot": None, "yaw": 0, "pose": "stand", "tone": "reserved",
                   "note": "Headmaster's office is not built in Godot; placed in the circle room's nearest free spot later.",
@@ -69,6 +69,7 @@ def main():
             "yaw": p["yaw"],
             "pose": p["pose"],
             "tone": p["tone"],
+            "ready": p.get("ready", True),   # false holds the figure back from the room until it passes its look check
             "note": p["note"],
             "personality": src.get("personality", ""),
             "lines": lines,

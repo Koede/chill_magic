@@ -17,6 +17,7 @@
    "yaw": 180,
    "pose": "sit",
    "tone": "reserved",
+   "ready": false,
    "note": "Kitchen range and bed in the castle; provisional spot by the rug in the circle room.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
    "lines": [
@@ -218,7 +219,8 @@
    "yaw": 0,
    "pose": "perch",
    "tone": "reserved",
-   "note": "Observatory perch; the library rafters are a second perch. Observatory is not in Godot yet.",
+   "ready": false,
+   "note": "Observatory perch; the library rafters are a second perch.",
    "personality": "Dignified, sleepy by day and sharp by night. Carries notes between residents and takes the job very seriously. Hoots at the right constellation.",
    "lines": [
     {
@@ -415,6 +417,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Headmaster's office is not built in Godot; placed in the circle room's nearest free spot later.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
    "lines": [
@@ -612,6 +615,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Potion lab (built on the web; placed in the circle room until the Godot lab exists).",
    "personality": "Competent and steady with flames. Stammers when excited, and is a bit proud of being the careful one in a school of show-offs.",
    "lines": [
@@ -809,6 +813,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "affectionate",
+   "ready": true,
    "note": "Kitchen is not built in Godot yet; the bubble kitchen in the circle room is the nearest.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
    "lines": [
@@ -1006,6 +1011,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "affectionate",
+   "ready": true,
    "note": "Bell tower is not built in Godot; placed in the circle room until it is.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
    "lines": [
@@ -1203,6 +1209,7 @@
    "yaw": 0,
    "pose": "sit",
    "tone": "affectionate",
+   "ready": true,
    "note": "Library (wing_library.gd) is built in Godot; a bookbinder's bench there is the intended spot.",
    "personality": "Patient, warm and precise. Loves a good spine and a bad binding even more. Calm company, and a bit of a gossip about books.",
    "lines": [
@@ -1400,6 +1407,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "tsundere",
+   "ready": true,
    "note": "Laundry is not built in Godot yet; placed in the circle room until it is.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
    "lines": [
@@ -1597,6 +1605,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
    "lines": [
@@ -1794,6 +1803,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Sharp-tongued, honest and loyal to her friends. Pranks are harmless, and she has a strict personal code about never upsetting anyone who doesn't deserve it.",
    "lines": [
@@ -1991,6 +2001,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
    "lines": [
@@ -2188,6 +2199,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
    "lines": [
@@ -2385,6 +2397,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
    "lines": [
@@ -2582,6 +2595,7 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
    "lines": [
