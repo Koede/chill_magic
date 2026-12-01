@@ -507,8 +507,8 @@ func _back_with_hole(q: Quads, t: Transform3D, w: Array, base: float, back: floa
 	for i in n:
 		var u0: float = lerpf(-w[1], w[1], float(i) / n)
 		var u1: float = lerpf(-w[1], w[1], float(i + 1) / n)
-		var top0: float = base + arch_top(u0, w[1], w[3], w[4])
-		var top1: float = base + arch_top(u1, w[1], w[3], w[4])
+		var top0: float = base + arch_top(u0, w[1], w[3], w[4]) + 0.03      # on past the vault, which hides it: its curve is cut finer than the vault's
+		var top1: float = base + arch_top(u1, w[1], w[3], w[4]) + 0.03
 		var um := (u0 + u1) * 0.5
 		var spans := [[base, base, top0, top1]]
 		if absf(um) < hole[0]:
