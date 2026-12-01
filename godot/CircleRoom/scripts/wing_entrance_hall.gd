@@ -3,6 +3,7 @@ extends Node
 ## that wants their names and swings aside, the winched lantern, the compass needle, the guest book you sign, the rain
 ## at the great doors. Everything else plays back from the export.
 
+const Castle := preload("res://scripts/castle.gd")
 const DOORS := 0
 const FOUNDERS := 1
 const PASSAGE := 2
@@ -317,10 +318,47 @@ func _room() -> void:
 	# the lantern's own cage does not black out the floor under it
 	for m in room.nodes.n352.find_children("*", "MeshInstance3D", true, false) + [room.nodes.n360, room.nodes.n361]:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_passage()
+	for m in room.nodes.values():
+		if m is MeshInstance3D and m.mesh != null:
+			var size: Vector3 = m.mesh.get_aabb().size
+			# the sea-glass bowl was turned over its own glass; the dent in the door hid the note pinned under it
+			if absf(size.x - 0.32) < 0.01 and absf(size.y - 0.16) < 0.01 and absf(size.z - 0.32) < 0.02:
+				m.rotation = Vector3.ZERO
+				m.position.y = 0.165
+			elif m.get_parent() == room.nodes.n316 and absf(size.x - 0.6) < 0.02 and size.y > 0.5:
+				m.position.y = 2.1
+				m.scale = Vector3(0.75, 0.5, 0.12)
 	for n in ["n388", "n389", "n390"]:
 		_coat(room.nodes[n])
 	room.lights.n363.light_size = 0.12
 	room.lights.n363.shadow_blur = 1.6
+
+## behind the portrait the web room has only a black board: here the north wall is opened and a stone stair goes down
+func _passage() -> void:
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.transform * n.mesh.get_aabb()
+			var c := b.get_center()
+			if n.get_parent() == room.nodes.n8.get_parent() and absf(c.x - 1.9) < 0.02 and absf(c.z + 0.28) < 0.04 and b.size.y > 2.0:
+				n.visible = false
+	room.nodes.n8.visible = false
+	var stone: Material = Castle.mat("stone")
+	var wall := Castle.part(room, Castle.wall(11.2, 5.8, [{"x": 2.5, "w": 1.7, "sill": 0.2, "top": 2.75, "arch": false}, {"x": 5.6, "w": 2.2, "sill": 0.0, "top": 3.0, "arch": true}], 0.6), Castle.mat("plaster"), Vector3(-0.6, 0, 0))
+	wall.name = "north wall"
+	Castle.box(room, Vector3(0.8, 0, 0), Vector3(3.0, 0.2, 0.05), Castle.mat("dark"))
+	for k in 9:
+		Castle.box(room, Vector3(1.0, -2.4, -0.55 - 0.3 * k), Vector3(2.8, 0.2 - 0.18 * k, -0.85 - 0.3 * k), stone)
+	for x in [[0.75, 1.05], [2.75, 3.05]]:
+		Castle.box(room, Vector3(x[0], -2.4, -3.7), Vector3(x[1], 2.9, -0.5), stone)
+	var roof := Castle.box(room, Vector3(0.75, 2.6, -3.9), Vector3(3.05, 2.9, -0.4), stone)
+	roof.rotation.x = -0.42
+	roof.position.y = 2.1
+	Castle.box(room, Vector3(0.75, -2.4, -3.8), Vector3(3.05, 2.9, -3.5), stone)
+	Castle.box(room, Vector3(1.0, -2.4, -3.5), Vector3(2.8, -1.4, -3.2), stone)
+	Castle.door_at(room, Vector3(1.9, -1.4, -3.48), 0.0, 1.1, 1.9)
+	room.lights.n493.omni_range = 5.0
+	room.nodes.n493.position = Vector3(1.9, 0.9, -2.2)
 
 ## an oilskin hanging from its hook, in place of the web's plain cone: shoulders, folds that deepen to the hem, two sleeves
 func _coat(at: MeshInstance3D) -> void:
