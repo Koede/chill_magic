@@ -125,7 +125,7 @@ func _process(_dt: float) -> void:
 	var sky = room.get_node_or_null("Sky")
 	if sky != null:
 		for s in rains:
-			s[0].volume_db = s[1] - 7.0 * clampf((0.6 - sky.rain_level) / 0.35, 0.0, 1.0)
+			sky.adopt(s[0], s[0] != roof_rain)
 	creak_in -= _dt
 	if creak_in <= 0.0 and not creaks.is_empty():      # the kitchen's own rafters, now and then
 		creak_in = randf_range(40.0, 110.0)
@@ -142,7 +142,7 @@ var creaks := []
 var rafter: AudioStreamPlayer3D
 var creak_in := 25.0
 var roof_rain: AudioStreamPlayer3D
-var rains := []      # [player, its volume in steady rain]: softer in a drizzle, as sky.gd does with the room's own
+var rains := []      # [player, its volume in steady rain]: sky.gd makes them follow the weather with the room's own
 func _roof_sounds() -> void:
 	for n in ["beam_creak_1", "beam_creak_2"]:
 		creaks.append(load("res://audio/%s.ogg" % n))
@@ -160,6 +160,7 @@ func _speaker(stream: AudioStream, db: float, at: Vector3, reach: float) -> Audi
 	p.unit_size = 2.0
 	p.max_db = 0.0
 	p.max_distance = reach
+	p.bus = &"Ambience"
 	add_child(p)
 	p.global_position = at
 	return p

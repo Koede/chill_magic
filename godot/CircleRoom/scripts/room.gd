@@ -347,7 +347,7 @@ func _loop(file: String, db: float, at = null, reach := 5.0) -> Node:
 	p.stream = s
 	p.volume_db = db
 	add_child(p)
-	p.play()
+	p.play(Settings.clock_at(s))
 	return p
 
 # (sky.gd turns the rain loops up and down with the weather)
@@ -355,7 +355,7 @@ func _sounds() -> void:
 	_loop("rain_roof_slate_steady.ogg", -8.0)
 	for l in data.lights:
 		if l.type == "point" and l.shadow:
-			_loop("fire_small.ogg", -4.0, v3(l.pos))
+			_loop("fire_small.ogg", -9.0, v3(l.pos))
 		if l.type == "spot":
 			var c := v3(data.centre)
 			var d := v3(l.pos) - c

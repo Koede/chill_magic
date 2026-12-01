@@ -10,12 +10,21 @@ const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
 const QUALITY := ["Low", "Medium", "High"]
 const AMBIENT := ["rain_", "fire_", "clock_", "sea_", "wind_", "window_", "thunder_", "beam_", "owl_", "foghorn_"]
 
+const FADE := 1.2          # seconds for one room's air to give way to the next one's
+const DOOR_DB := -13.0     # a door, about as loud as every room's own
+
 var values := DEFAULTS.duplicate()
+var faders := {}           # bus -> AudioEffectAmplify
+var carried := []          # the old room's loops, still heard until the new room's have come up
+var door_at := -100000     # when a door was last heard, in ticks
 
 func _enter_tree() -> void:
 	get_tree().node_added.connect(_route)
 
 func _ready() -> void:
+	for n in ["Ambience", "Music"]:      # how far each is faded while you go through a door (arrived, hush_music)
+		faders[n] = AudioEffectAmplify.new()
+		AudioServer.add_bus_effect(AudioServer.get_bus_index(n), faders[n])
 	if not Slot.testing(self):
 		var f := ConfigFile.new()
 		if f.load(PATH) == OK:
@@ -58,6 +67,10 @@ func _volume(k: String) -> void:
 	var v: float = clampf(values[k], 0.0, 1.0)
 	AudioServer.set_bus_mute(i, v <= 0.001 or k == "master" and values.mute)
 	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)))
+	if k == "ambience":      # what follows you through a door is the room's air too
+		i = AudioServer.get_bus_index("Crossing")
+		AudioServer.set_bus_mute(i, v <= 0.001)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.001)))
 
 func _window() -> void:
 	if Slot.testing(self):      # a test never takes your screen or cursor
@@ -93,6 +106,83 @@ func bus_for(path: String) -> String:
 	return "Effects"
 
 func _route(n: Node) -> void:
-	if not (n is AudioStreamPlayer or n is AudioStreamPlayer3D) or n.bus != &"Master":
+	if not (n is AudioStreamPlayer or n is AudioStreamPlayer3D):
+		return
+	if n.stream != null and n.stream.resource_path.get_file().begins_with("door_"):
+		door_at = Time.get_ticks_msec()
+	if n.bus != &"Master":
 		return
 	n.bus = bus_for(n.stream.resource_path if n.stream != null else "")
+
+# ---------------------------------------------------------------- through a door (scripts/loading.gd)
+# A looping recording is at the same place in every room that plays it, as though it had never stopped: rooms start
+# theirs here.
+func clock_at(s: AudioStream) -> float:
+	var l := s.get_length() if s != null else 0.0
+	return fmod(Time.get_ticks_msec() / 1000.0, l) if l > 0.0 else 0.0
+
+# how loud a player is where you stand
+func heard(p: Node) -> float:
+	if p is AudioStreamPlayer:
+		return p.volume_db
+	var cam: Camera3D = p.get_viewport().get_camera_3d()
+	if cam == null:
+		return -80.0
+	var d := maxf(0.01, cam.global_position.distance_to(p.global_position))
+	if p.max_distance > 0.0 and d >= p.max_distance:
+		return -80.0
+	return minf(p.volume_db + linear_to_db(p.unit_size / d), p.max_db) + (linear_to_db(1.0 - d / p.max_distance) if p.max_distance > 0.0 else 0.0)
+
+func _follow(s: AudioStream, db: float, bus: StringName, from := 0.0) -> AudioStreamPlayer:
+	var c := AudioStreamPlayer.new()
+	c.stream = s
+	c.volume_db = db
+	c.bus = bus
+	c.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(c)
+	c.play(from)
+	return c
+
+# you are leaving: what can be heard goes with you, short sounds to their end and the room's air until the next room's
+# has come up. (The music keeps itself going, music.gd.)
+func leaving(scene: Node) -> void:
+	for p in scene.find_children("*", "AudioStreamPlayer", true, false) + scene.find_children("*", "AudioStreamPlayer3D", true, false):
+		var s: AudioStream = p.stream
+		if s == null or s is AudioStreamPolyphonic or not p.playing or p.stream_paused:
+			continue
+		var db := heard(p)
+		if db < -60.0:
+			continue
+		var c := _follow(s, db, &"Crossing" if p.bus == &"Ambience" else p.bus, p.get_playback_position())
+		c.pitch_scale = p.pitch_scale
+		p.stop()
+		if s.get("loop") == true or s.get_length() > 12.0 or (s is AudioStreamWAV and s.loop_mode != AudioStreamWAV.LOOP_DISABLED):
+			carried.append(c)
+		else:
+			c.finished.connect(c.queue_free)
+	if Time.get_ticks_msec() - door_at > 8000:      # whichever way you went, a door is heard once
+		var d := _follow(load("res://audio/door_creak_open.ogg"), DOOR_DB, &"Effects")
+		d.finished.connect(d.queue_free)
+	faders.Ambience.volume_db = -60.0
+
+# the music dies away before the old room is taken down, and the new room's starts from there
+func hush_music() -> void:
+	var t := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	t.tween_property(faders.Music, "volume_db", -60.0, 0.35)
+	await t.finished
+
+# the new room is up: its air rises as the old one's falls
+func arrived() -> void:
+	faders.Music.volume_db = 0.0
+	var scene := get_tree().current_scene
+	if scene != null:      # 3D players only begin after the room's long first frame: back to the clock, before they are heard
+		for p in scene.find_children("*", "AudioStreamPlayer3D", true, false):
+			if p.stream != null and p.stream.get("loop") == true and p.playing and not p.stream_paused and not p.stream.resource_path.ends_with("fire_small.ogg"):
+				p.seek(clock_at(p.stream))
+	var t := create_tween().set_parallel()
+	t.tween_method(func(k: float): faders.Ambience.volume_db = linear_to_db(maxf(k, 0.001)), 0.0, 1.0, FADE)
+	for c in carried:
+		var from := db_to_linear(c.volume_db)
+		t.tween_method(func(k: float): c.volume_db = linear_to_db(maxf(from * k, 0.0001)), 1.0, 0.0, FADE)
+		t.finished.connect(c.queue_free)
+	carried = []
