@@ -386,14 +386,15 @@ func check(c: Node) -> void:
 	while t < 4.5:
 		await c.frames(1)
 		t += c.get_process_delta_time()
-		if absf(me.position.y - last) > jump:
-			jump = absf(me.position.y - last)
+		var rate: float = absf(me.position.y - last) / clampf(c.get_process_delta_time(), 0.001, DebugFilm.max_step)
+		if rate > jump:
+			jump = rate
 			at = [me.pos, me.level, me.floor_y]
 		last = me.position.y
 	c.press(KEY_W, false)
 	await c.frames(2)
 	c.ok("W walks up the oak stair to the gallery", me.level == 1 and absf(me.floor_y - GY) < 0.05, [me.pos, me.level, me.floor_y])
-	c.ok("the climb is smooth", jump < 0.12, [jump, at])
+	c.ok("the climb is smooth (metres a second)", jump < 3.2, [jump, at])
 	await c.shot("gallery")
 	me.yaw = PI
 	c.press(KEY_W, true)
