@@ -347,9 +347,23 @@ func _speed() -> void:
 		await frames(200)
 		var ms := (Time.get_ticks_usec() - from) / 200000.0
 		print("speed %s, %s: %.1f ms (%.0f fps), %d draws" % ["with" if on else "without", s, ms, 1000.0 / ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var merge = room.get_node_or_null("ShadowMerge")
+	if merge != null:
+		for i in 12000:
+			if not merge.waiting and merge.queue.is_empty():
+				break
+			await get_tree().process_frame
+		ok("the still pieces' shadows are gathered", merge.gathered > 500, "%d pieces in %d patches" % [merge.gathered, merge.patches.size()])
 	for s in spots:
 		view(spots[s][0], spots[s][1])
-		await _cost(s)
+		for on_ in ([false, true] if merge != null else [true]):
+			if merge != null:
+				merge.show_merged(on_)
+			await _cost(s + (" merged" if merge != null and on_ else ""))
+			if merge != null:
+				await shot("merge_%d_%s" % [spots.keys().find(s), "after" if on_ else "before"])
+	if merge != null:
+		ok("nothing gathered moved by itself", merge.put_back == 0, merge.put_back)
 	if Slot.has(self, "--lights"):
 		await _cost_of_lights(room)
 	if on:      # FWI-153: what the view back through the arch costs, piece by piece (each put back after)
