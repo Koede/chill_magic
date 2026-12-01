@@ -64,7 +64,10 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
     if result.returncode == 3:          # the debug board: it would only repeat someone's run
         print("  skipped  " + (result.stdout.strip().splitlines() or [name])[-1], flush=True)
         return name, -1, []
-    errors = len(re.findall(r"^SCRIPT ERROR", result.stdout, re.M))
+    if result.returncode == 4:          # the shared branch moved on while this waited its turn: not run, so not failed
+        print(f"  not run  {name}: " + (result.stdout.strip().splitlines() or [""])[-1], flush=True)
+        return name, -1, []
+    errors =len(re.findall(r"^SCRIPT ERROR", result.stdout, re.M))
     if result.returncode != 0 and not failed:
         failed.append((passed + 1, "stopped without finishing (timeout)" if result.returncode == 124 else f"exit code {result.returncode}"))
     if errors and not any("script errors" in w for _, w in failed):
@@ -102,7 +105,16 @@ def version() -> str:
 
 
 def main() -> int:
+    if {"-h", "--help"} & set(sys.argv[1:]):
+        print(__doc__)
+        return 0
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    # anything else would start a plain game that runs no check
+    unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--rerun-failed", "--anyway")]
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:")) or a.removesuffix("@bath").split("+")[0].endswith("test"))]
+    if unknown:
+        print("not a check or an option:", ", ".join(unknown), "(see --help)")
+        return 2
     open_file = SHOTS / "failed.json"
     waiting = unmerged()
     if waiting and "--anyway" not in sys.argv:

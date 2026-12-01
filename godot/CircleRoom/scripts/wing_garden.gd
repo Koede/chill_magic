@@ -120,6 +120,8 @@ static func dress(room: Node3D) -> void:
 			if new_mesh.surface_get_material(s) == null:
 				new_mesh.surface_set_material(s, _vmat(old))
 		mmi.multimesh.mesh = new_mesh
+		if count != 276:      # flowers, herbs and lilies are too small to throw a shadow worth its cost; the firs keep theirs
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func _copies(room: Node3D, n: String) -> MultiMeshInstance3D:
 	var holder = room.nodes.get(n)
@@ -394,6 +396,7 @@ static func _foxglove(mmi: MultiMeshInstance3D) -> Mesh:
 	var leaves := MultiMeshInstance3D.new()
 	leaves.multimesh = plain
 	leaves.name = "foxglove_leaves"
+	leaves.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.add_sibling(leaves)
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _fill(bells.commit_to_arrays(), Color(1, 1, 1)))
