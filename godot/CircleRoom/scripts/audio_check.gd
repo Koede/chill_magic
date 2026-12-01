@@ -328,6 +328,17 @@ func _wing(id: String) -> void:
 			room.set_mood(m, true)
 			air.due[k] = 0.0
 			await frames(2)
+	if id == "garden":
+		for m in ["time_day", "rain_storm"]:
+			room.set_mood(range(room.data.moods.size()).filter(func(i): return room.data.moods[i].id == m)[0], true)
+		await real(0.2)
+		var had: int = air.heard.get("bird", 0)
+		air.due[0] = 0.0
+		await frames(3)
+		ok("garden: no bird sings in a storm, and the music is the rain's", air.heard.get("bird", 0) == had and find_script(room, "music.gd").piece == "night" and room.air.beds.any(func(b): return b[1].ends_with("rain_ambient_storm.ogg")), find_script(room, "music.gd").piece)
+		room.set_mood(range(room.data.moods.size()).filter(func(i): return room.data.moods[i].id == "time_night")[0], true)
+		await real(0.2)
+		ok("garden: choosing an hour keeps the storm's sound", room.air.beds.any(func(b): return b[1].ends_with("rain_ambient_storm.ogg")))
 	var kinds: Array = air.EVENTS.get(id, []).map(func(e): return e[0])
 	ok(id + ": each of its now-and-then sounds is heard", kinds.all(func(k): return air.heard.get(k, 0) > 0), air.heard)
 
