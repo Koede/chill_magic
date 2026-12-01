@@ -418,6 +418,8 @@ func _cost_of_lights(root: Node) -> void:
 			await _cost("without the shadow of %s at %s, reach %.1f" % [l.name, l.global_position, l.get_param(Light3D.PARAM_RANGE)])
 			l.shadow_enabled = true
 
+var was_ssr := false
+var was_fog := false
 func speed() -> void:
 	await wait(6.0)      # the edges are rounded a few a frame: let them finish
 	var spots := {"tub": [Vector2(1.0, 6.3), Vector2(3.4, 2.5)], "basins": [Vector2(2.6, 4.9), Vector2(0.2, 3.5)], "settee": [Vector2(1.6, 2.0), Vector2(3.2, 6.6)], "window": [Vector2(1.6, 3.6), Vector2(3.2, 0.5)]}
@@ -426,8 +428,43 @@ func speed() -> void:
 		await _cost(s)
 	if Slot.has(self, "--lights"):
 		await _cost_of_lights(b)
+	if Slot.has(self, "--parts"):      # the dearest view again, one thing put away at a time
+		view(spots.tub[0], spots.tub[1])
+		await _cost("tub once more")
+		var env: Environment = b.find_children("*", "WorldEnvironment", true, false)[0].environment
+		var put := [["the second attendant", func(on): b.folk["second"].visible = on], ["Elenwe", func(on): b.folk["elenwe"].visible = on], ["the water's own pieces", func(on): b.water.visible = on],
+			["the water's surface", func(on): for m in b.room_node.find_children("*", "MeshInstance3D", true, false):
+				if m.mesh != null and m.get_surface_override_material_count() > 0 and m.get_active_material(0) is ShaderMaterial: m.visible = on],
+			["ssao", func(on): env.ssao_enabled = on], ["glow", func(on): env.glow_enabled = on], ["ssr", func(on): env.ssr_enabled = on and was_ssr], ["fog", func(on): env.volumetric_fog_enabled = on and was_fog],
+			["the mirror's picture", func(on): b.mirror.set_process(on)], ["every particle", func(on): for p in b.find_children("*", "GPUParticles3D", true, false) + b.find_children("*", "CPUParticles3D", true, false): p.visible = on],
+			["every multimesh", func(on): for p in b.find_children("*", "MultiMeshInstance3D", true, false): p.visible = on]]
+		was_ssr = env.ssr_enabled
+		was_fog = env.volumetric_fog_enabled
+		for x in put:
+			x[1].call(false)
+			await _cost("tub without " + x[0])
+			x[1].call(true)
 	print("BATH CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
+
+# the wash with Maren: every step is offered, played and left again, and both of them are dressed
+func plain_wash() -> void:
+	for who in b.folk:
+		ok(who + " wears her swimsuit", b.folk[who].find_child("Swimsuit", true, false) != null)
+	ok("your own body wears a solid linen wrap", b.body.root.find_child("Wrap", true, false) != null)
+	view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+	b.wash.enter()
+	await play("sit")
+	for i in BathWash.PRESSES.size():
+		var p = b.wash._prompt()
+		ok("step %d is offered" % (i + 1), p != null and p[0] == BathWash.PRESSES[i].label, p[0] if p != null else "")
+		b.wash.press()
+		await play("step%d" % i)
+	b.wash.leave()
+	await wait(8.0)
+	ok("a finished wash is a finished wash", b.wash.washed)
+	ok("you can walk again", not b.use.locked and not b.wash.on)
+	ok("no stage cue was printed", cued.is_empty(), cued)
 
 # FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
 # grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
@@ -520,7 +557,13 @@ func _ready() -> void:
 		print("BATH CHECK DONE, failures: ", bad)
 		Slot.finish(self, bad)
 		return
-	ok("recorded wash is in use", b.wash is BathTake)
+	# Maren has no recording: with her the plain wash runs (FWI-244)
+	ok("recorded wash is in use" if b.second_name == "wynn" else "Maren's plain wash is in use", b.wash is BathTake if b.second_name == "wynn" else (b.wash is BathWash and not b.wash is BathTake))
+	if not b.wash is BathTake:
+		await plain_wash()
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
+		return
 	ok("Elenwe wears her swimsuit", b.folk["elenwe"].find_child("Swimsuit", true, false) != null)
 	ok("Wynn wears shorts under her skirt", b.folk["second"].find_child("Shorts", true, false) != null)
 	var wraps := [b.wash.you, b.body.root].map(func(n): return n.find_child("Wrap", true, false))
