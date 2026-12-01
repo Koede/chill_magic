@@ -20,6 +20,11 @@ const GY := 3.3                       # the gallery floor
 const STAIR := [9.9, 14.0, 6.8, 7.72]     # x from the foot to the head, z from and to
 const HEAD := 7.3                     # by the head a roof rib comes low over the wall side: you keep to z below this
 const ALCOVE := Vector2(1.7, -2.3)    # its table
+const HATCH_X := 0.116
+const HEARTH_AT := Vector3(8.2, 0.1, 7.8)      # the foot of its fire
+## how much of each hall light is left when it has come into the little round room (the web's own sum washes it white)
+const GATHERED := {"n1062": 0.12, "n1063": 0.04, "n1064": 0.04, "n1065": 0.04, "n1066": 0.04}
+const ALCOVE_LIGHT := 0.36
 const HEART := 14                     # which chair has the carved heart (web: the eighth along the north side)
 const PANES := ["n70", "n83", "n96", "n888"]
 const WEB_GLASS := ["n71", "n72", "n84", "n85", "n97", "n98", "n889", "n890"]      # the web's gloss and painted rain
@@ -56,6 +61,8 @@ var song_i := 0
 var song_next := 0.0
 var plucked := 0
 var fire := AudioStreamPlayer3D.new()
+var tongues := []         # the hearth's flames
+var blaze := 1.0
 var drips := AudioStreamPlayer3D.new()      # the rain close on the alcove's one window
 var before := 0           # meshes before they were drawn together
 var after := 0
@@ -71,8 +78,11 @@ func setup(r: Node3D) -> void:
 	_chairs()
 	_table()
 	_curtain()
+	_mend()
 	_gallery()
 	_floaters()
+	_flames()
+	_hall_lights()
 	_sounds()
 	_draw_together()
 
@@ -86,10 +96,15 @@ func _floor() -> void:
 			s.erase("grid")
 	# the stair's treads, with the passage narrowed at the head
 	_open(0, true, [[STAIR[0] - 0.1, 13.6, STAIR[2], STAIR[3]], [13.6, 13.97, STAIR[2], HEAD]])
-	# beside the rail, across the stair's end under the gallery, over the wall side of the head, and at the hearth's mantel
-	_open(0, false, [[10.0, 14.26, 6.44, STAIR[2] - 0.01], [13.98, 14.26, 6.44, 8.0], [13.6, 13.98, HEAD + 0.01, 8.0], [9.2, 9.78, 7.18, 8.0]])
+	# beside the rail, across the stair's end under the gallery, over the wall side of the head, and under the mantel,
+	# which stands at the height of your eye
+	_open(0, false, [[9.76, 14.26, 6.44, STAIR[2] - 0.01], [13.98, 14.26, 6.44, 8.0], [13.6, 13.98, HEAD + 0.01, 8.0], [6.65, 9.78, 7.18, 8.0]])
+	# the web lets you into the north panelling and the sides of the alcove's arch, where the curtain also hangs
+	_open(0, false, [[0.0, 0.99, -0.72, 0.33], [2.37, 2.96, -0.72, 0.33], [2.96, 16.0, 0.0, 0.29]])
+	_drawn_floor()
 	# the gallery: nothing short of its rail but the stair's head; the lute and the chest stand against the wall
-	_open(1, false, [[0.0, 14.29, 0.0, STAIR[2] - 0.01], [0.0, 14.39, HEAD + 0.01, 8.0], [0.0, 13.95, 0.0, 8.0], [15.1, 16.0, 1.95, 3.05], [15.32, 16.0, 6.2, 7.4]])
+	_open(1, false, [[0.0, 14.29, 0.0, STAIR[2] - 0.01], [0.0, 14.39, HEAD + 0.01, 8.0], [0.0, 13.95, 0.0, 8.0], [15.1, 16.0, 1.95, 3.05], [15.32, 16.0, 6.2, 7.4],
+		[15.55, 16.0, 7.3, 8.0], [15.55, 16.0, 0.0, 0.7]])      # and the roof's ribs come down in the far corners
 	# the two velvet chairs at the table for two
 	_open(0, false, [[0.52, 1.34, -2.72, -1.88], [2.06, 2.88, -2.72, -1.88]])
 	_open(1, true, [[13.96, 14.3, STAIR[2], HEAD]])
@@ -108,6 +123,22 @@ func _floor() -> void:
 					h = clampf(h, top - 0.18, top + 0.1)
 			heights.append(h)
 	g.heights = heights
+
+## while the curtain is drawn you stop short of it (the open floors keep their way through)
+func _drawn_floor() -> void:
+	var g: Dictionary = room.data.grid
+	var floors := []      # [holder, key] of each floor with the curtain drawn
+	floors.append([g.levels[0], "cells"])
+	for i in [CURTAIN, CURTAIN + 1]:
+		for st in room.data.ix[i].steps:
+			if st.has("grid") and str(st.label).begins_with("draw the curtain"):
+				floors.append([st.grid, 0])
+	for j in int(g.nz):
+		for i in int(g.nx):
+			var q := Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)
+			if q.x > 0.98 and q.x < 2.38 and q.y > 0.1 and q.y < 0.33:
+				for f in floors:
+					f[0][f[1]][j * int(g.nx) + i] = "0"
 
 ## every cell inside any of these [x from, x to, z from, z to]
 func _open(level: int, open: bool, areas: Array) -> void:
@@ -137,6 +168,16 @@ func step_sound(at: Vector2, level: int) -> Array:
 	if level == 0 and Rect2(6.7, 7.0, 3.0, 1.0).has_point(at):
 		return ["foley/footstep_stone_%d", 5]
 	return []
+
+## where the stair sets you on the gallery (for the room checks, which walk every floor)
+func landings(level: int) -> Array:
+	return [Vector2(14.5, 7.05)] if level == 1 else []
+
+## the alcove is behind its curtain: draw it back
+func open_ways(c: Node) -> void:
+	if str(room.labels[CURTAIN]).begins_with("draw back"):
+		room.use(CURTAIN)
+		await c.settle()
 
 # --- words
 
@@ -175,6 +216,8 @@ func mood(id: String) -> void:
 	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
 		room.env.ambient_light_color = room.env.ambient_light_color.lerp(Color(0.42, 0.33, 0.27), 0.45)
 	lit = not (night or candles_on)      # so that the candles are set afresh
+	room.lights.n937.light_energy *= ALCOVE_LIGHT
+	room.lights.n937.set_meta("energy", room.lights.n937.light_energy)
 	drips.volume_db = {"drizzle": -17.0, "rain": -13.0, "storm": -10.0}.get(id, -22.0)
 
 # --- the chairs: ladder-backs in the hall's own oak, in place of the web's twelve sticks each
@@ -348,6 +391,47 @@ func _table() -> void:
 			[[Vector2(0, 0.2), Vector2(0.018, 0.205), Vector2(0.02, 0.235), Vector2(0.027, 0.245), Vector2(0.026, 0.268), Vector2(0.012, 0.28), Vector2(0, 0.282)], glass]]:
 		Castle.part(ware, Castle.lathe(p[0]), p[1], jar).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+# --- what the web room leaves wrong
+
+func _mend() -> void:
+	# no floor under the alcove's arch, through the thickness of the wall
+	Castle.box(room, Vector3(0.85, -0.05, -0.75), Vector3(2.55, -0.0015, 0.005), room.nodes.n1.get_active_material(0)).name = "threshold"
+	# silver with nothing to mirror is drawn black: let it keep some of its own colour
+	for m in room.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh != null:
+			for k in m.mesh.get_surface_count():
+				var look: Material = m.get_active_material(k)
+				if look is BaseMaterial3D and look.metallic > 0.9 and look.albedo_color.v > 0.6:
+					look.metallic = 0.5
+					look.roughness = 0.36
+	# the alcove's window stands in a gap of the round wall, with nothing round it: plaster makes its reveal
+	var plaster: Material = room.nodes.n882.get_active_material(0)
+	for b in [[Vector3(0.86, 0.0, -4.3), Vector3(1.19, 2.47, -3.93)], [Vector3(2.21, 0.0, -4.3), Vector3(2.54, 2.47, -3.93)], [Vector3(1.19, 0.0, -4.3), Vector3(2.21, 0.84, -3.97)]]:
+		Castle.box(room, b[0], b[1], plaster).name = "reveal"
+	# and between that round wall and the hall's own, the arch has no sides: from inside you saw into the dark
+	for b in [[Vector3(0.74, 0.0, -0.99), Vector3(0.9, 2.47, -0.575)], [Vector3(2.5, 0.0, -0.99), Vector3(2.66, 2.47, -0.575)]]:
+		Castle.box(room, b[0], b[1], plaster).name = "reveal"
+	# the alcove's panel is a bare board: give it a moulding
+	var board: MeshInstance3D = room.nodes.n936
+	var half: Vector3 = board.mesh.get_aabb().size / 2.0
+	var middle: Vector3 = board.mesh.get_aabb().get_center() + Vector3(0, 0, 0.04)      # clear of the round wall at its ends
+	var across := Vector3(0, 0, 1) if half.z > half.x else Vector3(1, 0, 0)
+	var wide: float = maxf(half.x, half.z)
+	var brass := Castle.mat("brass")
+	for y in [-half.y, half.y]:
+		Castle.part(board, Castle.tube(PackedVector3Array([middle + Vector3(0, y, 0) - across * wide, middle + Vector3(0, y, 0) + across * wide]), 0.018, 10), brass)
+	for side in [-1.0, 1.0]:
+		Castle.part(board, Castle.tube(PackedVector3Array([middle + across * wide * side - Vector3(0, half.y, 0), middle + across * wide * side + Vector3(0, half.y, 0)]), 0.018, 10), brass)
+	# above the mantel the hearth's opening stood as a black square: stone closes it
+	Castle.box(room, Vector3(7.5, 1.575, 7.47), Vector3(8.9, 2.12, 7.96), room.nodes.n750.get_active_material(0)).name = "overmantel"
+	# the serving hatch slid up through the head of its own frame: it runs in front of it
+	room.nodes.n872.position.x = HATCH_X
+	for st in room.data.ix[2].steps:
+		for tr in st.tracks:
+			if tr.n == "n872":
+				for key in tr.k:
+					key[1] = HATCH_X
+
 # --- the alcove's curtain: two halves of folded velvet in place of two slabs
 
 func _curtain() -> void:
@@ -357,6 +441,7 @@ func _curtain() -> void:
 		velvet.cull_mode = BaseMaterial3D.CULL_BACK
 		half.mesh = null
 		var cloth := Castle.part(half, _folds(0.85, 2.8, 5 + k), velvet)
+		cloth.position.z = 0.065      # clear of the arch's stone and the panelling (the web hangs it through them)
 		drapes.append([cloth, -1.0 if k == 0 else 1.0])
 
 ## a hanging cloth w wide and h high about its middle: folds that deepen to the hem, with two faces and its edges
@@ -516,6 +601,28 @@ func _play(dt: float) -> void:
 	if song_i >= SONG.size() and song_t > song_next + 1.2:
 		_hush()
 
+# --- the flames: each candle's recorded glow gets a bright heart, and the hearth its tongues of fire
+
+func _flames() -> void:
+	for g in room.data.glows:
+		var n: Node3D = room.nodes.get(g.n)
+		var warm: bool = g.color[0] > 0.98 and g.color[2] > 0.98      # not the blue candle's
+		if n != null and warm and not g.n in room.data.named.hearthFlames:
+			Castle.glow(n, Vector2(0.34, 0.4), Vector3(1.0, 0.8, 0.42), 4.0, 0.9, Vector3.ZERO, "heart")
+	var shader: Shader = load("res://shaders/fire.gdshader")
+	for f in [[Vector2(1.2, 1.15), Vector3(-0.03, 0.0, 0.04), 2.4], [Vector2(0.8, 0.8), Vector3(0.12, 0.0, -0.14), 1.8]]:
+		var q := QuadMesh.new()
+		q.size = f[0]
+		q.center_offset = Vector3(0, -f[0].y / 2.0, 0)      # turned over below: the shader's flames rise from v 0
+		var m := ShaderMaterial.new()
+		m.shader = shader
+		m.set_shader_parameter("heat", f[2])
+		var i := Castle.part(room, q, m, HEARTH_AT + f[1])
+		i.rotation.z = PI
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i.set_meta("soft", "fire")
+		tongues.append(i)
+
 # --- the floating candles: they hang under the roof after sunset, drift, and come when called, by way of the arch
 
 func _floaters() -> void:
@@ -528,7 +635,12 @@ func _floaters() -> void:
 		var flame: Node3D = room.nodes[flames[i]]
 		room.sways.erase(names[i])
 		room.sways.erase(flames[i])
-		floaters.append({"wax": wax, "flame": flame, "name": flames[i], "home": wax.position, "tall": flame.position.y - wax.position.y, "a": i, "ph": rng.randf() * 6.0})
+		# how big its flame was drawn (the recording's own sway, which the drifting here replaces)
+		var size := Vector3(0.09, 0.18, 1.0)
+		for s in room.data.sways:
+			if s.n == flames[i]:
+				size = Vector3(s.k[0][7], s.k[0][8], 1.0)
+		floaters.append({"wax": wax, "flame": flame, "name": flames[i], "home": wax.position, "tall": flame.position.y - wax.position.y, "size": size, "a": i, "ph": rng.randf() * 6.0})
 
 ## where candle `f` is when the call has reached it `s` of the way (0 under the roof, 1 over the table for two): down to
 ## the arch, under it and under the alcove's lintel, then up to its own place
@@ -566,7 +678,7 @@ func _float(dt: float) -> void:
 		f.flame.position = at + Vector3(0, f.tall, 0)
 		f.flame.visible = lit
 		var k := 1.0 + 0.1 * sin(t * 9.0 + f.ph * 3.0) + 0.06 * sin(t * 17.0 + f.ph)
-		f.flame.scale = Vector3(2.0 - k, k, 1.0)
+		f.flame.scale = f.size * Vector3(2.0 - k, k, 1.0)
 		passing = passing or (s > 0.4 and s < 0.95)
 	# a drawn curtain stirs aside to let them by
 	var shut: bool = str(room.labels[CURTAIN]).begins_with("draw back") and not room.busy(CURTAIN)
@@ -574,6 +686,22 @@ func _float(dt: float) -> void:
 	for d in drapes:
 		d[0].position.x = d[1] * 0.5 * parted
 		d[0].scale.x = 1.0 - 0.55 * parted
+
+## the five hall lights are the floating candles' own: as bright as a night's, wherever the candles are, and out with them
+func _hall_lights() -> void:
+	for st in room.data.ix[CANDLES].steps:
+		st.lights = []      # worked out below instead, so that an hour chosen meanwhile cannot undo it
+
+func _light_hall() -> void:
+	var rain: Dictionary = room.data.moods[1].lights
+	var g := smoothstep(0.0, 1.0, gather)
+	var i := 0
+	for n in GATHERED:
+		var l: Light3D = room.lights[n]
+		var e: float = rain[n].intensity * room.tune.light / PI if lit else 0.0
+		l.light_energy = e * lerpf(1.0, GATHERED[n], g) * (0.94 + 0.06 * sin(room.clock * 7.0 + i))
+		l.visible = l.light_energy > 0.001
+		i += 1
 
 # --- what you hear close by: the side hearth, and the rain on the alcove's window
 
@@ -664,6 +792,7 @@ func _process(dt: float) -> void:
 		if heart_in <= 0.0:
 			_discover("Someone carved a small heart into the back of this chair, long ago.", "The ladder-back chair with a carved heart.")
 	_float(dt)
+	_light_hall()
 	_play(dt)
 	for k in strings.size():
 		var s: Array = strings[k]
@@ -672,11 +801,17 @@ func _process(dt: float) -> void:
 	room.lights.n870.light_energy = (1.4 + sin(room.clock * 14.0) * 0.4) / PI * room.tune.light if playing else 0.0
 	var burning: bool = str(room.labels[HEARTH]).begins_with("bank")
 	fire.volume_db = move_toward(fire.volume_db, -7.0 if burning else -30.0, dt * 20.0)
+	blaze = move_toward(blaze, 1.0 if burning else 0.0, dt * 1.2)
+	for f in tongues:
+		f.visible = blaze > 0.02
+		f.material_override.set_shader_parameter("u_level", 0.95 * blaze)
 
 # --- the room's own check, run by wing_check.gd
 
 func check(c: Node) -> void:
 	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
+	c.ok("the hearth burns with flames while it is lit", tongues.size() == 2 and (not str(room.labels[HEARTH]).begins_with("bank") or tongues[0].visible and blaze > 0.9), [blaze, room.labels[HEARTH]])
+	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
 	c.ok("24 chairs, one with the carved heart", chairs.size() == 24 and chairs.filter(func(x): return x.heart).size() == 1)
 	c.ok("the Tree Court is past all four windows", views.size() == 4 and views.all(func(m): return m.get_shader_parameter("court") == 1.0))
 	await _check_stair(c)

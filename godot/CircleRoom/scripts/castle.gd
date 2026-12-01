@@ -514,6 +514,21 @@ static func wall(length: float, high: float, openings: Array, thick := 0.3) -> A
 	_quad(st, Vector3(0, high, 0), Vector3(length, high, 0), Vector3(length, high, -thick), Vector3(0, high, -thick), Vector3.UP)
 	return st.commit()
 
+## a soft glow turned to the camera, `size` metres, standing on its foot at `at`: a flame, or the bright heart of one
+static func glow(parent: Node3D, size: Vector2, tint: Vector3, strength: float, sharpness: float, at := Vector3.ZERO, kind := "glow") -> MeshInstance3D:
+	var q := QuadMesh.new()
+	q.size = size
+	q.center_offset = Vector3(0, size.y * 0.4, 0)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/glow.gdshader")
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("strength", strength)
+	m.set_shader_parameter("sharpness", sharpness)
+	var i := part(parent, q, m, at)
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.set_meta("soft", kind)
+	return i
+
 ## painted leather: the weave's grain in a palette colour
 static func hide(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
