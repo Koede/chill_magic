@@ -25,6 +25,9 @@ const HEARTH_AT := Vector3(8.2, 0.1, 7.8)      # the foot of its fire
 ## how much of each hall light is left when it has come into the little round room (the web's own sum washes it white)
 const GATHERED := {"n1062": 0.12, "n1063": 0.04, "n1064": 0.04, "n1065": 0.04, "n1066": 0.04}
 const ALCOVE_LIGHT := 0.36
+const CLOTH := Color("86575f")        # the palette's dusty rose, deepened: warm light turns it lighter and pinker
+const TABLE_CANDLES := ["n919", "n922"]      # the two flames' lights, a hand over the cloth
+const TABLE_LIGHT := 0.45             # how much of the web's strength they keep
 const HEART := 14                     # which chair has the carved heart (web: the eighth along the north side)
 const PANES := ["n70", "n83", "n96", "n888"]
 const WEB_GLASS := ["n71", "n72", "n84", "n85", "n97", "n98", "n889", "n890"]      # the web's gloss and painted rain
@@ -84,6 +87,7 @@ func setup(r: Node3D) -> void:
 	_flames()
 	_hall_lights()
 	_sounds()
+	_rounder()
 	_draw_together()
 
 # --- the floor: the stair is part of it, a ramp between the hall and the gallery, as in the Entrance Hall
@@ -218,6 +222,10 @@ func mood(id: String) -> void:
 	lit = not (night or candles_on)      # so that the candles are set afresh
 	room.lights.n937.light_energy *= ALCOVE_LIGHT
 	room.lights.n937.set_meta("energy", room.lights.n937.light_energy)
+	for n in TABLE_CANDLES:
+		var l: Light3D = room.lights[n]
+		l.light_energy *= TABLE_LIGHT
+		l.set_meta("energy", l.light_energy)
 	drips.volume_db = {"drizzle": -17.0, "rain": -13.0, "storm": -10.0}.get(id, -22.0)
 
 # --- the chairs: ladder-backs in the hall's own oak, in place of the web's twelve sticks each
@@ -248,8 +256,9 @@ func _chairs() -> void:
 func _chair(frame: Material, seat: Material) -> Array:
 	var out := []
 	var at := func(x: float, y: float, z: float) -> Transform3D: return Transform3D(Basis(), Vector3(x, y, z))
-	var leg := Castle.lathe([Vector2(0, 0), Vector2(0.016, 0), Vector2(0.022, 0.05), Vector2(0.018, 0.09), Vector2(0.023, 0.2), Vector2(0.017, 0.38), Vector2(0.022, 0.41), Vector2(0.022, 0.45), Vector2(0, 0.45)], 12)
-	var post := Castle.lathe([Vector2(0, 0), Vector2(0.017, 0), Vector2(0.023, 0.06), Vector2(0.021, 0.45), Vector2(0.019, 0.98), Vector2(0.013, 1.0), Vector2(0.024, 1.022), Vector2(0.016, 1.045), Vector2(0, 1.052)], 12)
+	# no faces where none can be seen: the legs' feet are on the floor and the front pair's heads are in the seat
+	var leg := Castle.lathe([Vector2(0.016, 0), Vector2(0.022, 0.05), Vector2(0.018, 0.09), Vector2(0.023, 0.2), Vector2(0.017, 0.38), Vector2(0.022, 0.41), Vector2(0.022, 0.446)], 12)
+	var post := Castle.lathe([Vector2(0.017, 0), Vector2(0.023, 0.06), Vector2(0.021, 0.45), Vector2(0.019, 0.98), Vector2(0.013, 1.0), Vector2(0.024, 1.022), Vector2(0.016, 1.045), Vector2(0, 1.052)], 12)
 	for x in [-0.19, 0.19]:
 		out.append([leg, frame, at.call(x, 0.0, 0.19)])
 		out.append([post, frame, at.call(x, 0.0, -0.2)])
@@ -258,14 +267,106 @@ func _chair(frame: Material, seat: Material) -> Array:
 	# three rails bowed to the back, standing tall and thin
 	for r in [[0.625, 2.0], [0.755, 2.2], [0.9, 2.8]]:
 		var bow := PackedVector3Array()
-		for k in 9:
-			var u := k / 4.0 - 1.0
+		for k in 8:
+			var u := k / 3.5 - 1.0
 			bow.append(Vector3(u * 0.18, 0, -0.2 - 0.018 * (1.0 - u * u)))
-		out.append([Castle.tube(bow, 0.012, 10), frame, Transform3D(Basis.from_scale(Vector3(1, r[1], 1)), Vector3(0, r[0], 0))])
+		out.append([_open_tube(bow, 0.012, 10), frame, Transform3D(Basis.from_scale(Vector3(1, r[1], 1)), Vector3(0, r[0], 0))])
 	for s in [[Vector3(-0.19, 0.16, 0.19), Vector3(0.19, 0.16, 0.19)], [Vector3(-0.19, 0.2, -0.2), Vector3(0.19, 0.2, -0.2)],
 			[Vector3(-0.19, 0.13, -0.2), Vector3(-0.19, 0.13, 0.19)], [Vector3(0.19, 0.13, -0.2), Vector3(0.19, 0.13, 0.19)]]:
-		out.append([Castle.tube(PackedVector3Array([s[0], s[1]]), 0.011, 8), frame, Transform3D()])
+		out.append([_open_tube(PackedVector3Array([s[0], s[1]]), 0.011, 8), frame, Transform3D()])
 	return out
+
+## Castle.tube without its two end caps, for rods whose ends are buried in what they join
+func _open_tube(points: PackedVector3Array, r: float, sides: int) -> ArrayMesh:
+	var a: Array = Castle.tube(points, r, sides).surface_get_arrays(0)
+	a[Mesh.ARRAY_INDEX] = (a[Mesh.ARRAY_INDEX] as PackedInt32Array).slice(0, (points.size() - 1) * sides * 6)
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
+# --- the web's rough small things made round (design bible row 69): cups, candlesticks, candles, pumpkins, balusters
+
+## what each is, told by the web mesh's size and triangle count -> [how many there are, its new outline as
+## [radius, height] about its middle]. The outlines leave out faces that rest on something.
+const ROUND := {
+	"cup": [Vector3(0.058, 0.07, 0.06), 56, 24, [[0.024, -0.035], [0.0305, 0.035], [0.021, -0.028], [0.0, -0.028]]],
+	"plate": [Vector3(0.25, 0.018, 0.25), 96, 24, [[0.1, -0.009], [0.125, 0.009], [0.0, 0.009]]],
+	"plate well": [Vector3(0.14, 0.006, 0.14), 80, 24, [[0.07, -0.003], [0.07, 0.003], [0.0, 0.003]]],
+	"plate for two": [Vector3(0.218, 0.015, 0.22), 88, 2, [[0.09, -0.0075], [0.11, 0.0075], [0.0, 0.0075]]],
+	"stick foot": [Vector3(0.097, 0.02, 0.1), 56, 6, [[0.05, -0.01], [0.04, 0.008], [0.0, 0.012]]],
+	"stick stem": [Vector3(0.032, 0.26, 0.032), 32, 6, [[0.016, -0.13], [0.0105, -0.05], [0.012, 0.13]]],
+	"stick socket": [Vector3(0.064, 0.03, 0.064), 48, 6, [[0.018, -0.015], [0.032, 0.015], [0.0, 0.012]]],
+	"stick candle": [Vector3(0.023, 0.09, 0.024), 40, 6, [[0.012, -0.045], [0.0118, 0.043], [0.0, 0.045]]],
+	"sill candle": [Vector3(0.026, 0.1, 0.026), 48, 3, [[0.013, -0.05], [0.0128, 0.048], [0.0, 0.05]]],
+	"foot for two": [Vector3(0.175, 0.03, 0.18), 56, 1, [[0.09, -0.015], [0.07, 0.012], [0.0, 0.016]]],
+	"stem for two": [Vector3(0.04, 0.26, 0.04), 32, 1, [[0.02, -0.13], [0.013, -0.04], [0.014, 0.13]]],
+	"candle for two": [Vector3(0.023, 0.1, 0.024), 40, 3, [[0.012, -0.05], [0.0118, 0.048], [0.0, 0.05]]],
+	"glass": [Vector3(0.05, 0.09, 0.05), 48, 2, [[0.02, -0.045], [0.0255, 0.045], [0.0225, 0.045], [0.017, -0.039], [0.0, -0.039]]],
+	"gallery baluster": [Vector3(0.048, 0.84, 0.048), 32, 47, [[0.022, -0.42], [0.029, -0.14], [0.019, 0.42]]],
+	"stair baluster": [Vector3(0.048, 0.9, 0.048), 32, 13, [[0.022, -0.45], [0.029, -0.15], [0.019, 0.45]]],
+	"pumpkin stalk": [Vector3(0.026, 0.04, 0.03), 24, 3, [[0.015, -0.02], [0.0105, 0.013], [0.0, 0.02]]],
+}
+const SIDES := 24
+var rounded := {}      # what -> how many were made again
+
+func _rounder() -> void:
+	for n in room.nodes.values():
+		if not n is MeshInstance3D or n.mesh == null or n.mesh.get_surface_count() != 1:
+			continue
+		var tris: int = n.mesh.surface_get_array_index_len(0) / 3
+		var size: Vector3 = n.mesh.get_aabb().size
+		var made: ArrayMesh = null
+		var what := ""
+		for k in ROUND:
+			var r: Array = ROUND[k]
+			if tris == r[1] and (size - r[0]).abs()[(size - r[0]).abs().max_axis_index()] < 0.0025:
+				what = k
+				made = Castle.lathe(r[3].map(func(p): return Vector2(p[0], p[1])), SIDES)
+		if tris == 252 and is_equal_approx(size.x, size.y):      # the web's pumpkins: plain balls, flattened
+			what = "pumpkin"
+			made = _pumpkin(size.x / 2.0)
+		if made == null:
+			continue
+		made.surface_set_material(0, n.get_active_material(0))
+		n.mesh = made
+		rounded[what] = rounded.get(what, 0) + 1
+	# the floating candles: one piece with a lip of run wax, in place of a stick and a ball
+	for name_ in room.data.named.floaters:
+		for c in room.nodes[name_].find_children("*", "MeshInstance3D", true, false):
+			var tris: int = c.mesh.surface_get_array_index_len(0) / 3
+			if tris == 80:
+				c.visible = false
+			elif tris == 40:
+				var h: float = c.mesh.get_aabb().size.y / 2.0
+				var wax := Castle.lathe([Vector2(0, -h), Vector2(0.019, -h), Vector2(0.018, h - 0.014), Vector2(0.0225, h - 0.002), Vector2(0, h - 0.004)], SIDES)
+				wax.surface_set_material(0, c.get_active_material(0))
+				c.mesh = wax
+				rounded["floating candle"] = rounded.get("floating candle", 0) + 1
+
+## a ribbed pumpkin r in radius, dimpled where its stalk sits (the web's own flattening stays on its node)
+func _pumpkin(r: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 32      # eight ribs, four faces to each
+	var rows := 8
+	var point := func(i: int, j: int) -> Vector3:
+		var a := TAU * (i % sides) / sides
+		var b := PI * j / rows      # 0 underneath
+		var rib: float = [0.9, 0.975, 1.0, 0.975][i % 4]
+		var wide: float = 0.0 if j == 0 or j == rows else r * sin(b) * rib
+		return Vector3(cos(a) * wide, -r * cos(b) * (1.0 - 0.1 * pow(absf(cos(b)), 6.0)), sin(a) * wide)
+	for j in rows:
+		for i in sides:
+			var q := [point.call(i, j), point.call(i + 1, j), point.call(i + 1, j + 1), point.call(i, j + 1)]
+			for t in [[0, 1, 2], [0, 2, 3]]:
+				if (j == 0 and t == [0, 1, 2]) or (j == rows - 1 and t == [0, 2, 3]):
+					continue      # no width at the poles
+				for k in t:
+					st.set_uv(Vector2(float(i) / sides, float(j) / rows))
+					st.add_vertex(q[k])
+	st.index()
+	st.generate_normals()
+	return st.commit()
 
 ## the seat you are offered is the one nearest you, at the long table and at the table for two
 func _offer_seat() -> void:
@@ -422,6 +523,12 @@ func _mend() -> void:
 		Castle.part(board, Castle.tube(PackedVector3Array([middle + Vector3(0, y, 0) - across * wide, middle + Vector3(0, y, 0) + across * wide]), 0.018, 10), brass)
 	for side in [-1.0, 1.0]:
 		Castle.part(board, Castle.tube(PackedVector3Array([middle + across * wide * side - Vector3(0, half.y, 0), middle + across * wide * side + Vector3(0, half.y, 0)]), 0.018, 10), brass)
+	# the table for two's cloth glared white under its own candles: a dusty rose one, of its own (row 69)
+	var cloth: MeshInstance3D = room.nodes.n896
+	var weave: StandardMaterial3D = cloth.get_active_material(0).duplicate()
+	weave.albedo_color = CLOTH
+	weave.roughness = 0.95
+	cloth.set_surface_override_material(0, weave)
 	# above the mantel the hearth's opening stood as a black square: stone closes it
 	Castle.box(room, Vector3(7.5, 1.575, 7.47), Vector3(8.9, 2.12, 7.96), room.nodes.n750.get_active_material(0)).name = "overmantel"
 	# the serving hatch slid up through the head of its own frame: it runs in front of it
@@ -822,6 +929,14 @@ func check(c: Node) -> void:
 	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
 	c.ok("24 chairs, one with the carved heart", chairs.size() == 24 and chairs.filter(func(x): return x.heart).size() == 1)
 	c.ok("the Tree Court is past all four windows", views.size() == 4 and views.all(func(m): return m.get_shader_parameter("court") == 1.0))
+	var short := ROUND.keys().filter(func(k): return rounded.get(k, 0) != ROUND[k][2])
+	c.ok("every rough cup, plate, candlestick, candle and baluster was made again", short.is_empty() and rounded.get("pumpkin", 0) == 3 and rounded.get("floating candle", 0) == 30, [short, rounded])
+	var dear := ROUND.keys().filter(func(k): return Castle.lathe(ROUND[k][3].map(func(p): return Vector2(p[0], p[1])), SIDES).get_faces().size() / 3 > 300)
+	var gourd := _pumpkin(0.15).get_faces().size() / 3
+	c.ok("each has 24 to 32 sides and stays within the budget for its size", SIDES >= 24 and SIDES <= 32 and dear.is_empty() and gourd >= 300 and gourd <= 600, [dear, gourd])
+	var cloth: StandardMaterial3D = room.nodes.n896.get_active_material(0)
+	c.ok("the table for two has a calm cloth, softly lit", cloth.albedo_color == CLOTH and cloth.albedo_color.v < 0.65 and TABLE_CANDLES.all(func(n): return room.lights[n].light_energy > 0.05 and room.lights[n].light_energy < 0.5),
+		[cloth.albedo_color, TABLE_CANDLES.map(func(n): return room.lights[n].light_energy)])
 	await _check_stair(c)
 	await _check_seats(c)
 	await _check_candles(c)
