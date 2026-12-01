@@ -106,6 +106,8 @@ func _ready() -> void:
 	if only in ["", "walks"] and on:
 		await _walks()
 		_sounds()
+	if only == "desk" and on:
+		await _desk()
 	if only in ["", "speed"]:
 		await _speed()
 	print("bubble check: %d failed" % bad)
@@ -157,7 +159,7 @@ func _hours() -> void:
 			print("brightness %s %.4f" % [tag, _brightness()])
 		if on:
 			view(new2(100, 1.6), new3(250, 2.0, 0.8))
-			await shot("new_" + tag)
+			await shot("new_after_" + ["night", "dawn", "golden"][i])
 
 # hold W and steer through the points
 func _brightness() -> float:
@@ -199,6 +201,7 @@ func _walks() -> void:
 	await _walk("you walk all round the tea table", [new2(120, 1.7), new2(170, 1.7), new2(215, 1.9), new2(270, 1.7), new2(330, 1.7), new2(20, 1.2)])
 	await _walk("you walk down again", [new2(20, 1.5), old2(TH_(), 1.2), old2(90, 0.6)])
 	ok("you are back on the main floor", absf(me.floor_y) < 0.03, me.floor_y)
+	await _desk()
 	for th in range(0, 360, 5):      # push outward from everywhere: never out through a wall, never off the floor
 		for from in [new2(th, 0.9), old2(th, 1.2)]:
 			var p: Vector2 = me.collide(from)
@@ -214,6 +217,49 @@ func _walks() -> void:
 	view(old2(90, 1.0), old3(TH_(), 2.0, 1.0))
 	for who in ["elenwe", "juniper"]:
 		await _girl(who)
+
+# FWI-256: walking by the desk threw you up into the kitchen. One step of your feet moves you one step, never across the
+# room: from all over the main floor in every direction, and with the keys along the desk, folded up and down.
+func _desk() -> void:
+	var desk: Dictionary = room.parts.desk
+	var was_on: bool = desk.on
+	for open_ in [false, true]:
+		desk.on = open_
+		await get_tree().create_timer(1.6).timeout
+		var worst := 0.0
+		var where := []
+		var leaps := 0
+		for ix in 60:
+			for iz in 60:
+				var from: Vector2 = B.flat2(B.C) + Vector2(ix - 30, iz - 30) * 0.075
+				if not me.clear_at(from):
+					continue
+				for a in 16:
+					var by := Vector2.RIGHT.rotated(a * PI / 8.0) * 0.06
+					var to: Vector2 = me.collide(from + by)
+					var d := to.distance_to(from)
+					if d > 0.45:
+						leaps += 1
+					if d > worst:
+						worst = d
+						where = [from, to]
+		ok("no step on the main floor throws you across it (desk %s)" % ("down" if open_ else "up"), leaps == 0, "%d leaps, longest %.2f m %s" % [leaps, worst, where])
+		for path in [[-70, 70, 1.5], [70, -70, 1.75], [-60, 60, 1.95], [0, 0, 2.2], [20, 20, 2.2], [-20, -20, 2.2], [45, 45, 2.2], [-45, -45, 2.2]]:
+			view(me.collide(old2(path[0] if path[0] != path[1] else path[0], 1.5 if path[0] != path[1] else 0.6)), old3(0, 2.0, 1.0))
+			press(KEY_W, true)
+			var far := 0.0
+			var high := 0.0
+			for i in 90:
+				var goal := old2(lerpf(path[0], path[1], i / 89.0), path[2] + 0.1)
+				var d: Vector2 = goal - me.pos
+				me.yaw = atan2(-d.x, -d.y)
+				var last: Vector2 = me.pos
+				await get_tree().process_frame
+				far = maxf(far, me.pos.distance_to(last))
+				high = maxf(high, me.floor_y)
+			press(KEY_W, false)
+			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
+	desk.on = was_on
 
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
