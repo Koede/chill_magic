@@ -6,7 +6,7 @@ const R := 4.5
 const WALL_H := 3.3
 const H := 6.0
 const SLOT := 12.0
-const PIVOT := Vector3(0, 1.45, -1.3)
+const PIVOT := Vector3(0, 1.65, -1.3)
 # Wrenhaven's own sky: name, compass azimuth and altitude of its middle, stars as offsets in degrees
 const CONS := [
 	["the Heron", 0, 57, [[-6, 3], [-4, 6], [-1, 8], [1, 4], [2, 0], [3, -4], [5, -7]]],
@@ -31,6 +31,7 @@ var dz := 0.0
 var streaks := MeshInstance3D.new()
 var streak_mat := StandardMaterial3D.new()
 var drops := []
+var fork: Node3D          # the telescope's two cheeks (wing_mend.gd), which turn with it
 var clock := 0.0
 var mask := ColorRect.new()
 var info := Label.new()
@@ -43,6 +44,7 @@ func setup(r: Node3D) -> void:
 	dome = room.nodes[n.dome]
 	tube = room.nodes[n.tube]
 	sky = room.nodes[n.skyG]
+	fork = room.nodes[n.scope].get_node_or_null("fork")
 	for i in room.data.ix.size():
 		var label: String = room.data.ix[i].label
 		if label.contains("dome slot") and not label.contains("telescope"):
@@ -86,6 +88,10 @@ func used(i: int, step: Dictionary) -> void:
 		slot_goal = 0.0 if slot_goal > 0.5 else 1.0
 	elif i == scope_thing:
 		_look_through()
+
+## what moves out of the way, or along, while thing i is used (for the clip check)
+func steps_aside(_i: int) -> Array:
+	return fork.get_children() if fork != null else []
 
 func secret(_text: String) -> void:
 	solved = true
@@ -147,6 +153,8 @@ func _process(dt: float) -> void:
 	var az := az0 + off.x
 	var alt := lerpf(8.0, alt0, open) + off.y * open
 	tube.rotation = Vector3(-deg_to_rad(alt), PI - deg_to_rad(az), 0)
+	if fork != null:
+		fork.rotation.y = tube.rotation.y
 	if solved:
 		align = minf(1.0, align + dt)
 		for n in room.data.named.get("planets", []):

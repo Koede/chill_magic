@@ -17,6 +17,24 @@ static func model(room: Node3D) -> void:
 		"greenhouse":
 			_greenhouse(room)
 
+	_quiet(room)
+
+## The web rooms draw their lamps' shadows once and keep them. Here a lamp draws its shadow again, all six ways, in every
+## frame that anything casting one moves in its reach: the library's floating books and its clock's pendulum did that to
+## all five lamps (2,150 of 2,750 draws a frame), three stirring spoons to the potion lab's, a bird at the fountain to the
+## garden's. Those small things cast no shadow now, and the lamps keep theirs.
+static func _quiet(room: Node3D) -> void:
+	if room.id in ["library", "potion-lab", "garden"]:
+		var ids: Array = room.data.sways.map(func(s): return s.n) + room.data.spins.map(func(s): return s.n) + (room.data.named.get("floaters", []) if room.data.named is Dictionary else [])
+		for id in ids:
+			if not room.nodes.has(id):
+				continue
+			if room.id == "garden" and box_of(room.nodes[id]).get_longest_axis_size() > 0.4:
+				continue
+			for m in room.nodes[id].find_children("*", "GeometryInstance3D", true, false) + [room.nodes[id]]:
+				if m is GeometryInstance3D:
+					m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 ## After the room has set itself up: the floor.
 static func floor_(room: Node3D) -> void:
 	var path: String = "res://model/wings/%s_keep.json" % room.id
@@ -32,8 +50,38 @@ static func floor_(room: Node3D) -> void:
 	for t in room.data.ix:
 		for s in t.steps:
 			if s.has("grid"):
+				# the recording keeps every floor as it was just then: rolling the library's ladder shut the nook's floor again,
+				# and opening the nook put the ladder's floor where it had been left. Each changes only the floor it is on.
+				if room.data.grid.levels.size() > 1:
+					s.only = int(t.get("level", 0))
 				s.raw_grid = s.grid
 				s.grid = shut(room, s.grid, false)
+	_rides(room)
+
+## A stair's film ends where the web page put you, up to 0.9 m from the nearest open floor, and you jumped the rest. Bend
+## the last part of it to end where you will stand.
+static func _rides(room: Node3D) -> void:
+	var g: Dictionary = room.data.grid
+	for t in room.data.ix:
+		for s in t.steps:
+			if s.mode != "walk" or not s.has("cam"):
+				continue
+			var end: Array = s.cam[-1]
+			var lv := int(s.level)
+			var off := Vector2.INF
+			for ring in 25:
+				for k in 24:
+					var p := Vector2.from_angle(k * TAU / 24.0) * ring * 0.08
+					var i := roundi((end[1] + p.x - g.x0) / g.cell)
+					var j := roundi((end[3] + p.y - g.z0) / g.cell)
+					if off == Vector2.INF and i >= 0 and j >= 0 and i < g.nx and j < g.nz and g.levels[lv].cells[j * int(g.nx) + i] == "1":
+						off = p
+			if off == Vector2.INF or off == Vector2.ZERO:
+				continue
+			for key in s.cam:
+				var w := smoothstep(0.6, 1.0, key[0] / end[0])
+				key[1] += off.x * w
+				key[3] += off.y * w
 
 ## the floor less the cells where you would stand in something (see wing_clip_check.gd --bake); returns the new strings
 static func shut(room: Node3D, grids: Array, store := true) -> Array:
@@ -273,6 +321,115 @@ static func box_of(n: Node3D) -> AABB:
 static func _observatory(room: Node3D) -> void:
 	soften(room, "Sit in the velvet armchair", 0.06)
 	_shared_stone(room)
+	for t in room.data.ix:           # the door's corner rubbed its stone arch
+		if str(t.label).begins_with("Oak door"):
+			for s in t.steps:
+				for tr in s.tracks:
+					var door: Node3D = room.nodes.get(tr.n)
+					for key in tr.k:
+						key[8] *= 0.94
+						key[9] *= 0.95
+					if door != null and not door.has_meta("out"):
+						door.set_meta("out", true)
+						door.scale *= Vector3(0.94, 0.95, 1)
+	_orrery(room)
+	_telescope(room)
+	_still(room)
+	for t in room.data.ix:
+		if not str(t.label).begins_with("Spread the cushions"):
+			continue
+		for s in t.steps:
+			for tr in s.tracks:
+				for key in tr.k:      # the outer ring of the nest settled 26 mm into the rug
+					if key[2] < 0.19:
+						key[2] += 0.04 * clampf(key[0] / 1.4, 0.0, 1.0)
+			if s.mode == "sit":         # your head lay 8 cm inside the cushions
+				s.view.y += 0.16
+				for key in s.cam:
+					key[2] += 0.16 * smoothstep(0.0, 0.6, key[0])
+
+## The planets' arms and rings shared three heights, so every arm cut through the rings and planets inside it. Each planet
+## now has its own height, the inner ones near the sun's and the great ones lower.
+static func _orrery(room: Node3D) -> void:
+	const AT := [1.35, 1.29, 1.22, 1.41, 1.12, 1.03]
+	var arms: Array = room.data.named.planets
+	for k in arms.size():
+		var arm: Node3D = room.nodes[arms[k]]
+		var ring: Node3D = room.nodes["n%d" % (int(arms[k].trim_prefix("n")) - 1)]
+		var dy: float = AT[k] - arm.position.y
+		arm.position.y += dy
+		ring.position.y += dy
+		for t in room.data.ix:
+			for s in t.steps:
+				for tr in s.tracks:
+					if tr.n == arms[k]:
+						for key in tr.k:
+							key[2] += dy
+
+## The telescope's tube turned inside a solid block and its eyepiece end swung down through the pillar. The pivot is
+## 20 cm higher, between two cheeks, on a slimmer pillar. wing_observatory.gd's PIVOT is the same point.
+static func _telescope(room: Node3D) -> void:
+	var tube: Node3D = room.nodes[room.data.named.tube]
+	tube.position.y += 0.2
+	for t in room.data.ix:
+		for s in t.steps:
+			for tr in s.tracks:
+				if tr.n == room.data.named.tube:
+					for key in tr.k:
+						key[2] += 0.2
+	var scope: Node3D = room.nodes[room.data.named.scope]
+	for n in scope.get_children():
+		if not n is MeshInstance3D:
+			continue
+		var size: Vector3 = (n.transform * n.mesh.get_aabb()).size
+		if absf(size.y - 1.2) < 0.02 and size.x < 0.6:
+			n.scale *= Vector3(0.38, 1, 0.38)
+		elif absf(size.y - 0.1) < 0.02 and size.x < 0.6:
+			n.scale *= Vector3(1.05, 1, 0.4)
+		elif absf(size.y - 0.3) < 0.02 and absf(size.x - 0.4) < 0.02:
+			var box := rounded_box(AABB(Vector3(-0.022, -0.26, -0.055), Vector3(0.044, 0.52, 0.11)), 0.02)
+			box.surface_set_material(0, n.get_active_material(0))
+			n.mesh = box
+			var fork := Node3D.new()       # wing_observatory.gd turns it with the tube
+			fork.name = "fork"
+			scope.add_child(fork)
+			for side in [-1.0, 1.0]:
+				var cheek := MeshInstance3D.new()
+				cheek.name = "fork_left" if side < 0.0 else "fork_right"
+				cheek.mesh = box
+				cheek.position = Vector3(side * 0.192, 1.5, 0)
+				fork.add_child(cheek)
+			n.visible = false
+	for n in tube.get_children():
+		if n is MeshInstance3D and n.mesh.surface_get_array_index_len(0) / 3 == 168:
+			n.scale *= 0.5      # the counterweight, which swung into the pillar
+
+## a lever buried in its own plate, and the dome's two sliding leaves rubbing its ribs
+static func _still(room: Node3D) -> void:
+	for t in room.data.ix:
+		if not str(t.label).contains("dome slot") or str(t.label).contains("telescope"):
+			continue
+		for s in t.steps:
+			for tr in s.tracks:
+				var n: Node3D = room.nodes.get(tr.n)
+				if n == null or tr.n == room.data.named.tube:
+					continue
+				if absf(tr.k[0][6]) > 0.1:     # the lever
+					var inward: Vector3 = n.get_parent().global_basis.inverse() * (Vector3(-n.global_position.x, 0, -n.global_position.z).normalized() * 0.075)
+					for key in tr.k:
+						key[1] += inward.x
+						key[2] += inward.y
+						key[3] += inward.z
+					if not n.has_meta("out"):
+						n.set_meta("out", true)
+						n.position += inward
+				elif n.get_parent() == room.nodes[room.data.named.dome]:
+					for key in tr.k:
+						for j in [8, 9, 10]:
+							key[j] *= 1.015
+					if not n.has_meta("out"):
+						n.set_meta("out", true)
+						n.scale *= 1.015
 
 ## The observatory's inner wall, now that it shows (see _inside_out), is dark basalt in big blocks. Give it the circle
 ## room's own stone picture, the speckled grey of its stone bands (web/bedroom/playable.html M.stone), keeping the basalt's
@@ -299,6 +456,23 @@ static func _shared_stone(room: Node3D) -> void:
 
 static func _potion_lab(room: Node3D) -> void:
 	soften(room, "Sit in the armchair", 0.06)
+	for t in room.data.ix:
+		for s in t.steps:
+			for tr in s.tracks:
+				var n: Node3D = room.nodes.get(tr.n)
+				if n == null:
+					continue
+				if str(t.label).begins_with("Hoist the silver pot") and (n.has_meta("out") or absf(n.position.y - 0.35) < 0.02):
+					for key in tr.k:       # its three feet stood 5 mm deep in the hearth
+						key[2] += 0.008
+					if not n.has_meta("out"):
+						n.set_meta("out", true)
+						n.position.y += 0.008
+				elif t.label == "Open a drawer" and absf(n.position.x - 0.686) < 0.01 and absf(n.position.z + 3.666) < 0.01:
+					for key in tr.k:       # two drawers open against the spiral stair: they give only a little
+						if absf(n.position.y - 0.5) < 0.05 or absf(n.position.y - 1.34) < 0.05:
+							key[1] = lerpf(0.6861, key[1], 0.1)
+							key[3] = lerpf(-3.6663, key[3], 0.1)
 
 static func _library(room: Node3D) -> void:
 	# the tall clock's face is a 0.4 m plane whose map was laid out by the metre: only a corner of the dial showed
@@ -311,8 +485,141 @@ static func _library(room: Node3D) -> void:
 					var own: BaseMaterial3D = m.duplicate()
 					own.uv1_scale = Vector3(2.5, 2.5, 1)
 					n.set_surface_override_material(0, own)
+	for t in room.data.ix:
+		var label := str(t.label)
+		for s in t.steps:
+			if label.begins_with("climb up to the top balcony"):
+				# the top balcony is not built yet: the film climbed to it, and you dropped back 4.8 m when it ended
+				s.erase("cam")
+			elif label.begins_with("pull out A Lamp"):
+				_nook_door(room, s)
+			elif label.begins_with("lift the bench lid"):
+				_bench_lid(room, s)
+			elif label.begins_with("turn back the corner"):
+				for tr in s.tracks:
+					if tr.n == room.data.named.rugCorner:
+						for key in tr.k:        # it turned under the boards instead of over on to the rug
+							key[4] = -key[4]
+							key[6] = -key[6]
+	_bench_cushion(room)
+	# the nook's favourite books stood sunk through their shelf, half of each below it
+	for id in room.nodes:
+		var n = room.nodes[id]
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.global_transform * n.mesh.get_aabb()
+			if b.position.x > 11.7 and b.end.x < 11.9 and b.position.y < 6.0 and b.end.y > 6.04 and b.size.y < 0.3 and b.position.z < 7.0 and b.position.z > 5.6:
+				var up := 6.041 - b.position.y
+				n.global_position.y += up
+				for t in room.data.ix:
+					for s in t.steps:
+						for tr in s.tracks:
+							if tr.n == id:
+								for key in tr.k:
+									key[2] += up
+
+## The secret bookcase swung straight round its hinge, out through the gallery's rail and through the cases either side.
+## It comes straight out first, then turns aside, its near end sliding back into the doorway so its far end clears the rail.
+static func _nook_door(room: Node3D, s: Dictionary) -> void:
+	for tr in s.tracks:
+		if tr.n != room.data.named.caseDoor:
+			continue
+		var keys := []
+		for j in 25:
+			var u := smoothstep(0.0, 1.0, j / 24.0)
+			var out := clampf(u / 0.3, 0.0, 1.0) * 0.45
+			var a := clampf((u - 0.3) / 0.7, 0.0, 1.0) * PI / 2.0
+			var key: Array = tr.k[0].duplicate()
+			key[0] = j * 2.1 / 24.0
+			if j > 0:
+				key[2] = 4.812      # a hair's play in the doorway, top and bottom
+				key[9] = 0.99
+			key[1] = 8.66 - out + 0.89 * sin(a)
+			key[3] = 7.4 - 0.12 * sin(a)
+			key[4] = 0.0
+			key[5] = sin(a / 2.0)
+			key[6] = 0.0
+			key[7] = cos(a / 2.0)
+			keys.append(key)
+		tr.k = keys
+	var g: Dictionary = room.data.grid
+	var open: PackedByteArray = s.grid[1].to_ascii_buffer()
+	for i in open.size():
+		var p := Vector2(g.x0 + (i % int(g.nx)) * g.cell, g.z0 + (i / int(g.nx)) * g.cell)
+		if p.x > 7.6 and p.x < 9.28 and p.y > 6.8 and p.y < 7.52:
+			open[i] = 48      # where it stands when open
+	s.grid[1] = open.get_string_from_ascii()
+
+## The nook's bench lid turned about its middle, its front edge going down into the bench: hinge it at the back.
+static func _bench_lid(room: Node3D, s: Dictionary) -> void:
+	for tr in s.tracks:
+		for key in tr.k:
+			if absf(key[1] - 11.475) < 0.01:
+				var a := absf(2.0 * atan2(key[4], key[7])) * 0.75
+				key[4] = sin(a / 2.0)
+				key[5] = 0.0
+				key[6] = 0.0
+				key[7] = cos(a / 2.0)
+				key[2] = 5.262 + 0.225 * sin(a)
+				key[3] = 8.0 - 0.225 * cos(a) - 0.16 * sin(a)      # clear of the wall behind, cushion and all
+
+## and the cushion lay over the lid in one piece: the part on the lid lifts with it
+static func _bench_cushion(room: Node3D) -> void:
+	var lid: MeshInstance3D = null
+	var pad: MeshInstance3D = null
+	var pillow: MeshInstance3D = null
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.global_transform * n.mesh.get_aabb()
+			if b.get_center().distance_to(Vector3(11.475, 5.25, 7.775)) < 0.02:
+				lid = n
+			elif b.get_center().distance_to(Vector3(10.65, 5.3, 7.775)) < 0.02 and b.size.x > 2.6:
+				pad = n
+			elif b.get_center().distance_to(Vector3(11.0, 5.4, 7.87)) < 0.03:
+				pillow = n
+	if lid == null or pad == null:
+		return
+	var box: AABB = pad.global_transform * pad.mesh.get_aabb()
+	var mat: Material = pad.get_active_material(0)
+	var left := rounded_box(AABB(box.position, Vector3(10.985 - box.position.x, box.size.y, box.size.z)), 0.03)
+	left.surface_set_material(0, mat)
+	pad.global_transform = Transform3D()
+	pad.mesh = left
+	pad.material_override = null
+	var part := rounded_box(AABB(Vector3(-0.475, 0.012, -0.22), Vector3(0.95, box.size.y - 0.012, 0.44)), 0.03)
+	part.surface_set_material(0, mat)
+	var over := MeshInstance3D.new()
+	over.mesh = part
+	over.name = "lid_cushion"
+	lid.add_child(over)
+	lid.position.y = 5.262
+	if pillow != null:
+		pillow.position.x -= 0.26
+	for n in room.nodes.values():      # the pillow that lay on the lid would lift into the wall
+		if n is MeshInstance3D and n.mesh != null and (n.global_transform * n.mesh.get_aabb()).get_center().distance_to(Vector3(11.6, 5.43, 7.87)) < 0.03:
+			n.visible = false
 
 static func _greenhouse(room: Node3D) -> void:
+	# the dome crank's rim turned and its spokes and handle did not; and the two roof panels lay in the ribs they lift off
+	for t in room.data.ix:
+		if not str(t.label).begins_with("Crank the dome"):
+			continue
+		for s in t.steps:
+			for tr in s.tracks:
+				var n: Node3D = room.nodes.get(tr.n)
+				if n == null:
+					continue
+				if absf(absf(tr.k[0][1]) - 2.21) < 0.01:
+					for key in tr.k:
+						key[2] += 0.05
+					if not n.has_meta("out"):
+						n.set_meta("out", true)
+						n.position.y += 0.05
+				elif n is MeshInstance3D and not n.has_meta("out"):
+					n.set_meta("out", true)
+					var rim: Vector3 = (n.global_transform * n.mesh.get_aabb()).get_center()
+					for c in n.get_parent().get_children():
+						if c is MeshInstance3D and c != n and (c.global_transform * c.mesh.get_aabb()).get_center().distance_to(rim) < 0.06:
+							c.reparent(n)
 	# "Gloves. MEANT. IT." hangs on the glove hooks turned to the glass, so the room reads it backwards: turn it round
 	for n in room.nodes.values():
 		if n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() == 1:
@@ -323,7 +630,7 @@ static func _greenhouse(room: Node3D) -> void:
 				n.global_transform = Transform3D(Basis(Vector3.UP, PI), c) * Transform3D(Basis(), -c) * n.global_transform
 	# the hanging ring is winched down into the plants on their stands (web/towers/greenhouse.js lowerRing): stop it
 	# 1.25 m higher, and lay the chains from the dome to the ring again for the new height, as lowerRing does
-	const LOW := 3.2
+	const LOW := 3.45
 	for t in room.data.ix:
 		if not str(t.label).begins_with("Winch the hanging garden"):
 			continue

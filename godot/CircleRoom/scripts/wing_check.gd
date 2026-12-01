@@ -358,18 +358,27 @@ func _ready() -> void:
 ## go through still ones, and can you always walk away again.
 ##   --out=<folder>              where the pictures go
 ##   --survey                    also photograph the room from every place you can stand
-##   --look=x,y,z,tx,ty,tz;...   only take these pictures (from, towards), with --mood=<n> if wanted
+##   --look=x,y,z,tx,ty,tz;...   only take these pictures (from, towards), with --mood=<n> if wanted, after --use=<n>,...
 
 const EYE := 0.08          # the near plane's corner, at 70 degrees and 16:9, is 7 cm from the eye
 const NOTICE := 3          # cells; fewer is a grazed corner of the collision grid
 ## looked at and meant to be, with the reason
-const KNOWN := {}
+const KNOWN := {
+	"observatory": {
+		"moving part: n266 (Turn the orrery’s dial (now:) through n238": "the dial is a band let into the orrery's drum, turning about the drum's own middle",
+		"moving part: n278 (Turn the orrery’s dial (now:) through n277": "the chart unrolls off its own roller",
+	},
+	"greenhouse": {"moving part: n932 (Winch the hanging garden dow) through n931": "the winch's handle is fixed to its own drum"},
+	"potion-lab": {"moving part: n435 (Grind something in the morta) through n434": "the pestle grinds in its own mortar"},
+}
 
 var space: PhysicsDirectSpaceState3D
 var bodies := {}           # RID -> node name
 var seen := []             # per level: Vector2i -> true, every cell you can walk to
 var out := "res://shots/clip"
 func photo(n: String, from: Vector3, at: Vector3) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var c := Camera3D.new()
 	c.fov = room.data.fov
 	c.near = 0.04
@@ -400,7 +409,7 @@ func solid(m: Material) -> bool:
 func _bodies(n: Node) -> void:
 	if n == self or n == me:
 		return
-	if n is MeshInstance3D and n.mesh != null and n.is_visible_in_tree() and not n.has_meta("soft"):
+	if n is MeshInstance3D and n.mesh != null and (n.is_visible_in_tree() or opened(n)) and not n.has_meta("soft"):
 		var faces := PackedVector3Array()
 		for s in n.mesh.get_surface_count():
 			if n.mesh is ArrayMesh and n.mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
@@ -421,6 +430,27 @@ func _bodies(n: Node) -> void:
 			_body(str(n.get_parent().name) + "#", f.duplicate(), n.global_transform * n.multimesh.get_instance_transform(i), true)
 	for c in n.get_children():
 		_bodies(c)
+
+## hidden until a use opens the way to it (the library's nook, behind its bookcase): as solid as the rest once you can
+## stand there
+var opened_ := {}
+func opened(n: Node3D) -> bool:
+	if opened_.is_empty():
+		for t in room.data.ix:
+			for s in t.steps:
+				if s.has("grid"):
+					for tr in s.tracks:
+						if tr.k[0][11] < 0.5 and tr.k[-1][11] > 0.5 and room.nodes.has(tr.n):
+							opened_[room.nodes[tr.n]] = true
+		opened_[self] = true
+	var at: Node = n
+	while at != null and at != room:
+		if opened_.has(at):
+			return true
+		if at is Node3D and not at.visible:
+			return false
+		at = at.get_parent()
+	return false
 
 ## leaves, fronds and grass: cut-out cards and scattered copies. You may brush through them, though not with your eye.
 func leafy(n: MeshInstance3D) -> bool:
@@ -551,10 +581,16 @@ func clips() -> void:
 		if a.begins_with("--mood="):
 			room.set_mood(int(a.trim_prefix("--mood=")), true)
 			await wait(0.5)
-	if Slot.has(self, "--perf"):
+	if Slot.has(self, "--perf") or Slot.has(self, "--perf=split"):
 		await perf()
 		Slot.finish(self, 0)
 		return
+	for a in Slot.args(self):
+		if a.begins_with("--use="):        # work these things first, one after another: --use=81,91
+			for i in a.trim_prefix("--use=").split_floats(","):
+				room.use(int(i))
+				await settle()
+				room.close_page()
 	for a in Slot.args(self):
 		if a.begins_with("--look="):
 			var n := 0
@@ -635,7 +671,7 @@ func movers(opening_only := false) -> Dictionary:
 			if opening_only and not t.steps.any(func(x): return x.has("grid")):
 				continue
 			for tr in s.tracks:
-				if room.nodes.has(tr.n):
+				if room.nodes.has(tr.n) and not opened_.has(room.nodes[tr.n]):
 					out.merge(family(room.nodes[tr.n]))
 	return out
 
@@ -825,6 +861,23 @@ func sweep(hits: Dictionary, what: String, own: Dictionary, last: PackedVector3A
 			var side: Vector3 = (me.position - h.position) * Vector3(1, 0, 1)
 			note(hits, "%s through %s" % [what, h.node], h.position + side.limit_length(1.3) + Vector3(0, 0.4, 0), h.position)
 
+func key_at(keys: Array, t: float) -> Array:
+	var i := 0
+	while i < keys.size() - 1 and keys[i + 1][0] <= t:
+		i += 1
+	var a: Array = keys[i]
+	var b: Array = keys[mini(i + 1, keys.size() - 1)]
+	var w := clampf((t - a[0]) / (b[0] - a[0]), 0.0, 1.0) if b[0] > a[0] else 0.0
+	var q := Quaternion(a[4], a[5], a[6], a[7]).normalized().slerp(Quaternion(b[4], b[5], b[6], b[7]).normalized(), w)
+	var out := []
+	for j in 12:
+		out.append(lerpf(a[j], b[j], w))
+	out[4] = q.x
+	out[5] = q.y
+	out[6] = q.z
+	out[7] = q.w
+	return out
+
 func moving() -> void:
 	var hits := {}
 	for i in room.data.ix.size():
@@ -836,24 +889,34 @@ func moving() -> void:
 			if room.extra != null and room.extra.has_method("steps_aside"):
 				for n in room.extra.steps_aside(i):
 					own[str(n.name)] = true
+			# every piece of the use moves together, as it does in play (the winch's chains ride on the ring they hang)
+			var parts := []
+			var times := {}
 			for tr in s.tracks:
 				var n = room.nodes.get(tr.n)
-				if n == null or not n is Node3D:
-					continue
-				var was: Transform3D = n.transform
-				var c := corners(n)
-				var last := PackedVector3Array()
-				for k in tr.k:
-					if k[8] < 0.01 or k[11] < 0.5:
-						last = PackedVector3Array()
+				if n is Node3D:
+					parts.append({"tr": tr, "n": n, "was": n.transform, "c": corners(n), "last": PackedVector3Array()})
+					for k in tr.k:
+						times[k[0]] = true
+			var order := times.keys()
+			order.sort()
+			for at in order:
+				for p in parts:
+					var k := key_at(p.tr.k, at)
+					p.shown = k[8] >= 0.01 and k[11] >= 0.5
+					if p.shown:
+						p.n.transform = Transform3D(Basis(Quaternion(k[4], k[5], k[6], k[7]).normalized()) * Basis.from_scale(Vector3(k[8], k[9], k[10])), Vector3(k[1], k[2], k[3]))
+				for p in parts:
+					if not p.shown:
+						p.last = PackedVector3Array()
 						continue
-					n.transform = Transform3D(Basis(Quaternion(k[4], k[5], k[6], k[7]).normalized()) * Basis.from_scale(Vector3(k[8], k[9], k[10])), Vector3(k[1], k[2], k[3]))
 					var now := PackedVector3Array()
-					for p in c:
-						now.append(n.global_transform * p)
-					sweep(hits, "%s (%s)" % [tr.n, str(room.data.ix[i].label).left(28)], own, last, now)
-					last = now
-				n.transform = was
+					for q in p.c:
+						now.append(p.n.global_transform * q)
+					sweep(hits, "%s (%s)" % [p.tr.n, str(room.data.ix[i].label).left(28)], own, p.last, now)
+					p.last = now
+			for p in parts:
+				p.n.transform = p.was
 	for s in room.spins:
 		var n: Node3D = s.n
 		var c := corners(n)
@@ -1012,10 +1075,25 @@ func ways_out() -> void:
 				g.levels[lv].cells = was
 				ok("the floor closing leaves you free: " + str(room.data.ix[i].label), caught == 0, "%d cells close, %d catch you, e.g. %s" % [shut.size(), caught, shut[0]])
 
-## --perf: what a frame costs from a few fixed places (the door, looking four ways, and the middle of the room): the
-## whole frame by the wall clock (the run is not held to a frame rate), the scripts' share of it, draw calls and
-## triangles, each averaged over 60 frames
+## --perf: what a frame costs from a few fixed places (the door, looking four ways, and the middle of the room), at
+## 1280x800's worth of pixels on Medium (--quality=0..2 to change): the whole frame by the wall clock (no vsync, no
+## photographs, real speed), the scripts' share of it, the renderer's CPU and GPU time, draw calls (those for shadows
+## apart) and triangles, each averaged over 90 frames. --perf=split also turns one thing off at a time in the dearest view.
+const PERF := ["frame", "scripts", "cpu", "gpu", "draws", "shadow draws", "triangles"]
+var perf_eye: Camera3D
 func perf() -> void:
+	DebugFilm.interval = 0.0
+	DebugFilm.set_process(false)
+	Engine.time_scale = 1.0
+	Engine.max_fps = 0
+	var vp := get_viewport()
+	Settings.values.quality = 1
+	for a in Slot.args(self):
+		if a.begins_with("--quality="):
+			Settings.values.quality = int(a.trim_prefix("--quality="))
+	Settings.apply_quality(room)
+	vp.scaling_3d_scale = clampf(1280.0 / get_window().size.x, 0.25, 2.0)
+	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	var s: Dictionary = room.data.spawn
 	var views := []
 	for k in 4:
@@ -1023,24 +1101,117 @@ func perf() -> void:
 	var g: Dictionary = room.data.grid
 	var mid := Vector2(g.x0 + g.nx * g.cell / 2.0, g.z0 + g.nz * g.cell / 2.0)
 	views.append([Vector3(mid.x, room.data.eye, mid.y), s.yaw])
-	var total := [0.0, 0.0, 0.0, 0.0]
-	for v in views:
-		me.held = true
-		me.global_position = v[0]
-		me.rotation = Vector3(-0.05, v[1], 0)
-		await wait(1.5)
-		var sum := [0.0, 0.0, 0.0, 0.0]
-		await RenderingServer.frame_post_draw
-		var t0 := Time.get_ticks_usec()
-		for f in 60:
-			await RenderingServer.frame_post_draw
-			sum[1] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-			sum[2] += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-			sum[3] += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-		sum[0] = (Time.get_ticks_usec() - t0) / 1000.0
-		for i in 4:
-			sum[i] /= 60.0
+	perf_eye = Camera3D.new()      # its own: the observatory's telescope takes yours
+	perf_eye.fov = room.data.fov
+	perf_eye.near = 0.04
+	perf_eye.far = 200.0
+	add_child(perf_eye)
+	perf_eye.make_current()
+	var total := PackedFloat64Array([0, 0, 0, 0, 0, 0, 0])
+	var worst := 0.0
+	var dear := 0
+	await wait(2.0)
+	for v in views.size():
+		var sum := await cost(views[v], vp)
+		for i in 7:
 			total[i] += sum[i] / views.size()
-		print("PERF view (%.1f, %.1f) yaw %.2f: frame %.2f ms  scripts %.2f ms  draw calls %d  triangles %d" % [v[0].x, v[0].z, v[1], sum[0], sum[1], sum[2], sum[3]])
-	me.held = false
-	print("PERF %s mean: frame %.2f ms  scripts %.2f ms  draw calls %d  triangles %d" % [room.id, total[0], total[1], total[2], total[3]])
+		if sum[0] > worst:
+			worst = sum[0]
+			dear = v
+		print("PERF view (%.1f, %.1f) yaw %.2f: %s" % [views[v][0].x, views[v][0].z, views[v][1], costs(sum)])
+	print("PERF %s mean: %s, dearest view %.2f ms" % [room.id, costs(total), worst])
+	if Slot.has(self, "--perf=split"):
+		await restless()
+		var v: Array = views[dear]
+		print("PERF split, all on: ", costs(await cost(v, vp)))
+		var lights: Array = room.lights.values()
+		var shadowed := lights.filter(func(l): return l.shadow_enabled)
+		for l in shadowed:
+			l.shadow_enabled = false
+		print("PERF split, no shadows: ", costs(await cost(v, vp)))
+		for l in shadowed:
+			l.shadow_enabled = true
+			for o in shadowed:
+				o.shadow_enabled = o == l
+			print("PERF split, only the shadow of %s: %s" % [l.get_parent().name, costs(await cost(v, vp))])
+		for l in shadowed:
+			l.shadow_enabled = true
+		var shown := lights.filter(func(l): return l.visible)
+		for l in shown:
+			l.visible = false
+		print("PERF split, no lights: ", costs(await cost(v, vp)))
+		for l in shown:
+			l.visible = true
+		room.set_process(false)
+		print("PERF split, room still: ", costs(await cost(v, vp)))
+		if room.extra != null:
+			room.extra.set_process(false)
+		print("PERF split, room and extra still: ", costs(await cost(v, vp)))
+		me.set_process(false)
+		print("PERF split, you too: ", costs(await cost(v, vp)))
+		room.ui.visible = false
+		print("PERF split, no words: ", costs(await cost(v, vp)))
+		room.env.glow_enabled = false
+		print("PERF split, no glow: ", costs(await cost(v, vp)))
+		vp.msaa_3d = Viewport.MSAA_DISABLED
+		print("PERF split, no msaa: ", costs(await cost(v, vp)))
+		var clear := []
+		for n in room.find_children("*", "GeometryInstance3D", true, false):
+			if n.visible and n is MeshInstance3D and n.mesh != null and n.mesh.get_surface_count() > 0 and n.get_active_material(0) is BaseMaterial3D and n.get_active_material(0).transparency != 0:
+				clear.append(n)
+		for n in clear:
+			n.visible = false
+		print("PERF split, no see-through things (%d): %s" % [clear.size(), costs(await cost(v, vp))])
+
+## What keeps the shadow maps from being kept: a light redraws its shadow whenever a piece that casts one moves in its
+## reach, or is drawn with a shader that runs on TIME.
+func restless() -> void:
+	var was := {}
+	var casters := []
+	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		if n.is_visible_in_tree() and n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			casters.append(n)
+			was[n] = n.global_transform
+			var mats := [n.material_override]
+			if n is MeshInstance3D and n.mesh != null:
+				for i in n.mesh.get_surface_count():
+					mats.append(n.get_active_material(i))
+			for m in mats:
+				if m is ShaderMaterial and m.shader != null and "TIME" in m.shader.code:
+					print("PERF restless shader: %s %s" % [room.get_path_to(n), m.shader.resource_path])
+	var was_lights := {}
+	for l in room.lights.values():
+		was_lights[l] = l.global_transform
+	await wait(0.5)
+	var moved := []
+	for l in room.lights.values():
+		if was_lights[l] != l.global_transform:
+			print("PERF a light moves: ", room.get_path_to(l))
+	for n in casters:
+		if n.global_transform != was[n]:
+			moved.append(str(room.get_path_to(n)))
+	print("PERF %d casters, %d of them move by themselves: %s" % [casters.size(), moved.size(), moved.slice(0, 60)])
+
+func costs(c: PackedFloat64Array) -> String:
+	return "frame %.2f ms  scripts %.2f  render cpu %.2f  gpu %.2f  draws %d (shadows %d)  triangles %d" % Array(c)
+
+func cost(view: Array, vp: Viewport) -> PackedFloat64Array:
+	perf_eye.global_position = view[0]
+	perf_eye.rotation = Vector3(-0.05, view[1], 0)
+	await wait(1.2)
+	var c := PackedFloat64Array([0, 0, 0, 0, 0, 0, 0])
+	var rid := vp.get_viewport_rid()
+	await RenderingServer.frame_post_draw
+	var t0 := Time.get_ticks_usec()
+	for f in 90:
+		await RenderingServer.frame_post_draw
+		c[2] += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		c[3] += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+		c[4] += RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		c[5] += RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		c[6] += RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	c[0] = (Time.get_ticks_usec() - t0) / 1000.0
+	c[1] = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 * 90.0     # the engine's own figure for the last second
+	for i in 7:
+		c[i] /= 90.0
+	return c
