@@ -550,7 +550,7 @@ func spot_near(who: String, dist: float) -> Vector2:
 	var base: float = (Vector2(from.x, from.z) - me.pos).angle()
 	for turn in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3, PI]:
 		var p: Vector2 = me.pos + Vector2.from_angle(base + turn) * dist
-		if me.collide(p).distance_to(p) < 0.02:
+		if me.collide(p).distance_to(p) < 0.02 and folk.open_at(p):
 			return p
 	return me.collide(me.pos + Vector2.from_angle(base) * dist)
 
@@ -769,6 +769,8 @@ func hug(who: String) -> void:
 func _step_back(who: String) -> void:
 	var f: Dictionary = folk.figures[who]
 	var s: Vector2 = me.collide(me.pos + (f.at - me.pos).normalized() * 0.65)
+	if not folk.open_at(s):
+		s = spot_near(who, 0.65)
 	f.hands = null
 	folk.scene_pose(who, "stand", s, yaw_to_you(s), 0.55)
 	await wait(0.6)
@@ -852,7 +854,16 @@ func dance(who: String) -> void:
 	var f: Dictionary = folk.figures[who]
 	var home_pos: Vector2 = me.pos
 	var centre := Vector2(room.data.centre[0], room.data.centre[2])
-	var spot: Vector2 = centre + Vector2(0.15, -0.25)
+	# the openest floor there is, wherever the cushions, the ladder and the table stand
+	var spot: Vector2 = centre
+	var most := -1.0
+	for x in range(-8, 9):
+		for y in range(-8, 9):
+			var p: Vector2 = centre + Vector2(x, y) * 0.1
+			var room_: float = minf(folk.clearance(p), DANCE_R + 0.45) - p.distance_to(centre) * 0.02
+			if room_ > most:
+				most = room_
+				spot = p
 	dim_to = 1.0
 	await wait(0.75)
 	# turn on open floor, by the middle of the room
@@ -1059,18 +1070,22 @@ func caress(who: String) -> Callable:
 	var phase := 0.0 if who == "elenwe" else 2.1
 	return func(t: float) -> Dictionary:
 		var f: Dictionary = folk.figures[who]
-		var mode: String = f.get("caress", "chest")
+		var mode: String = "low" if f.rise_to > 0.0 else f.get("caress", "chest")
 		var u := 0.5 + 0.3 * sin(t * 0.43 + phase) + 0.15 * sin(t * 0.79 + phase * 2.3)
 		var x := lerpf(-2.4, -1.96, clampf(u, 0.0, 1.0))
 		var z := 1.2 + side * (0.13 + 0.02 * sin(t * 0.31 + phase * 1.7))
 		if mode == "tummy":
 			x = -1.98 + side * 0.07 + 0.055 * cos(t * 1.1 + phase)
 			z = 1.2 + side * (0.15 + 0.05 * sin(t * 1.1 + phase))
+		elif mode == "low":      # leaning up to kiss you, her arm is down out of the way of both your faces
+			x = -1.86
+			z = 1.2 + side * 0.17
 		elif mode == "rest":
 			x = -2.27 + side * 0.07
 			z = 1.2 + side * 0.12
 		var key := "R" if who == "elenwe" else "L"      # the arm on top of her as she lies
-		return {key: Vector3(x, quilt_y(x, z) + 0.025, z), "pole": Vector3(1.0, 0.22, 0.0), "flat": Vector3(-0.45, 0.0, -side).normalized()}
+		# the arm she lies on stays under the quilt
+		return {key: Vector3(x, quilt_y(x, z) + 0.025, z), ("L" if key == "R" else "R"): Vector3(-2.0, 0.72, 1.2 + side * 0.24), "pole": Vector3(1.0, 0.22, 0.0), "flat": Vector3(-0.45, 0.0, -side).normalized()}
 
 func bed_menu() -> void:
 	if busy or not in_bed:
