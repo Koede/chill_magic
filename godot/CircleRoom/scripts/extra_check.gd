@@ -20,6 +20,8 @@ func wait(secs: float) -> void:
 	await get_tree().create_timer(secs).timeout
 
 func shot(name_: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return      # no window draws no frame: waiting for one would never end, and there is nothing to photograph
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/extra_%s.png" % name_.validate_filename().replace(" ", "_"))
 
