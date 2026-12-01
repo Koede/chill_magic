@@ -13,6 +13,7 @@ const TUBE := 12
 const BOOK := 13
 const GLASS := 14
 const RIDES := [16, 17]      # the exporter's filmed stair: here you walk it
+const SWING := 1.45          # the portrait stops short of the console table (the web swings it through)
 const GY := 3.4              # the gallery floor
 const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
 const ROWS := [[0, 1.44, 5.04], [1, 1.1, 1.6]]   # the stair's part of each floor: level, z from, z to
@@ -229,8 +230,9 @@ func speak(text: String) -> void:
 	var right := false
 	for names in [["ansel", "ingrid", "corin"], ["wren", "marrow", "sallow"]]:
 		right = right or names.all(func(n): return n in t)
-	if right:
+	if right and not opening:
 		opening = true
+		_block()
 		_face(1, 0.0)
 		room.labels[FOUNDERS] = "look at the founders"
 		room.sfx("foley/rocking_chair_creak_1", 0, -4.0, 1.0)
@@ -240,6 +242,26 @@ func speak(text: String) -> void:
 	elif t.strip_edges() != "":
 		_face(2, 2.6)
 		room.say("“Mmm?” The portrait yawns. “Not quite. Try… all three. Gently.”", 4.8)
+
+# the swung portrait is in your way
+func _block() -> void:
+	var g: Dictionary = room.data.grid
+	var a := Vector2(0.9, 0.06)
+	var b := a + Vector2(cos(SWING), sin(SWING)) * 2.1
+	var spots := []
+	for j in range(0, int(2.6 / g.cell)):
+		for i in range(0, int(2.0 / g.cell)):
+			var p := Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)
+			if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24:
+				spots.append(j * int(g.nx) + i)
+	for k in spots:
+		g.levels[0].cells[k] = "0"
+		for t in room.data.ix:
+			for s in t.steps:
+				if s.has("grid"):
+					s.grid[0][k] = "0"
+	if me.level == 0:
+		me._step_clear()
 
 # the web room repaints the portrait's eyes and mouths; the same three faces are painted here over the saved picture
 func _faces() -> void:
@@ -443,7 +465,7 @@ func _process(dt: float) -> void:
 	_floors()
 	# the portrait
 	open += ((1.0 if opening else 0.0) - open) * minf(1.0, dt * 1.6)
-	room.nodes.n478.rotation.y = -smoothstep(0.0, 1.0, open) * 1.9
+	room.nodes.n478.rotation.y = -smoothstep(0.0, 1.0, open) * SWING
 	room.lights.n493.light_energy = open * 4.0 / PI * room.tune.light
 	room.lights.n493.visible = open > 0.02
 	room.enabled[PASSAGE] = open > 0.8
@@ -507,6 +529,7 @@ func check(c: Node) -> void:
 	line.text_submitted.emit("Ansel, Ingrid and Corin")
 	await c.wait(3.0)
 	c.ok("all three names swing the portrait aside", open > 0.8 and room.enabled[PASSAGE], open)
+	c.ok("the swung portrait is solid", not me.cell(1.05, 1.2, 0) and me.cell(1.9, 1.0, 0))
 	c.ok("the passage can be looked at", c.find_spot(PASSAGE))
 	await c.shot("passage")
 	# the stair, walked up and down
