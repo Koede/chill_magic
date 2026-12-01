@@ -3,6 +3,7 @@ extends Node3D
 ## lanterns, the serpent globe, the mantel carving, the clock, the rune under the rug, the rolling ladder that things
 ## ride on, and the floating books that come to keep you company when you sit. The words are the web room's own.
 
+const Castle := preload("res://scripts/castle.gd")
 const PLACES := ["the Serpent Sea", "the Salt Isles", "the far shore of the Grey Ocean", "a sea serpent wearing spectacles", "Wren's Point"]
 const CARVINGS := ["A.W., I.M., C.S. The founders, carved the day the library opened.", "Waves, and more waves, all the way along.",
 	"The carving is finer toward one end, as if the carver lingered there."]
@@ -145,6 +146,7 @@ func setup(r: Node3D) -> void:
 				thing[key.get_slice(":", 0)] = i
 	thing.key = thing.flower + 1
 	_as_you_left_it()
+	_picture_lamps()
 	_hall()
 	_labels()
 
@@ -426,8 +428,86 @@ func _drop_hall() -> void:
 	if i >= 0:
 		AudioServer.remove_bus(i)
 
+# --- picture lamps over the bookcases (design bible row 69)
+
+## Small shaded lamps over single bays of the north wall's bookcases and the galleries', so that by night the shelves
+## have shape: wall -> [the bay's middle along it, the lamp's height]. Bays beside a door or the nook are left alone.
+const LAMPS := {
+	"north": [[-6.75, 3.2], [-2.25, 3.2], [2.25, 3.2], [6.75, 3.2], [-2.25, 8.0], [2.25, 8.0], [6.75, 8.0], [-6.75, 11.73], [-2.25, 11.73], [2.25, 11.73], [6.75, 11.73]],
+	"east": [[2.3, 8.0], [8.3, 8.0], [3.8, 11.73], [8.3, 11.73]],
+	"west": [[2.3, 8.0], [8.3, 8.0], [3.8, 11.73], [8.3, 11.73]],
+	"south": [[-5.25, 8.0], [3.75, 8.0]],
+}
+## each wall's uprights: where their fronts stand, and the way a lamp on them faces
+const CASES := {"north": [10.96, PI], "south": [-1.06, 0.0], "east": [8.66, -PI / 2.0], "west": [-8.66, PI / 2.0]}
+const SHADE := "n371"       # a reading lamp's green shade and its brass stem: the picture lamps are made of the same
+const STEM := "n370"
+const LAMP_LIGHT := {"night": 3.2, "gold": 0.9}
+var lamp_lights := []       # one soft light under each shade
+var lamp_pieces := []       # the lamps themselves, drawn together
+var lamp_bulb: StandardMaterial3D
+
+func _picture_lamps() -> void:
+	var made := Node3D.new()
+	made.name = "picture lamps"
+	room.add_child(made)
+	var pieces := Node3D.new()
+	made.add_child(pieces)
+	var shade: Material = room.nodes[SHADE].mesh.surface_get_material(0)
+	var brass: Material = room.nodes[STEM].mesh.surface_get_material(0)
+	lamp_bulb = Castle.plain(Color(1.0, 0.76, 0.44), 0.6, 3.0)
+	# the table lamp's shade, drawn out sideways into a hood
+	var hood := Castle.lathe([Vector2(0.16, 0.0), Vector2(0.163, 0.01), Vector2(0.15, 0.034), Vector2(0.064, 0.134), Vector2(0.032, 0.147), Vector2(0.0, 0.15)])
+	var arm := PackedVector3Array()
+	for k in 11:
+		arm.append(Vector3(0, 0.0, 0.012).bezier_interpolate(Vector3(0, 0.12, 0.02), Vector3(0, 0.15, 0.15), Vector3(0, 0.06, 0.17), k / 10.0))
+	var bow := Castle.tube(arm, 0.008)
+	# a thin brass rod from upright to upright carries each one
+	var rail := Castle.tube(PackedVector3Array([Vector3(-0.71, 0, 0.008), Vector3(0.71, 0, 0.008)]), 0.008)
+	var plate := Castle.lathe([Vector2(0, 0), Vector2(0.034, 0), Vector2(0.03, 0.012), Vector2(0.012, 0.018), Vector2(0, 0.019)])
+	var knob := Castle.lathe([Vector2(0.008, 0.0), Vector2(0.015, 0.011), Vector2(0.012, 0.022), Vector2(0, 0.027)])
+	var bar := Castle.tube(PackedVector3Array([Vector3(-0.15, 0, 0), Vector3(0.15, 0, 0)]), 0.014)
+	for wall in LAMPS:
+		var face: Array = CASES[wall]
+		for l in LAMPS[wall]:
+			var g := Node3D.new()
+			g.position = Vector3(l[0], l[1], face[0]) if wall in ["north", "south"] else Vector3(face[0], l[1], l[0])
+			g.rotation.y = face[1]
+			pieces.add_child(g)
+			Castle.part(g, rail, brass)
+			Castle.part(g, plate, brass, Vector3(0, 0, 0.002)).rotation.x = PI / 2.0
+			Castle.part(g, bow, brass)
+			Castle.part(g, hood, shade, Vector3(0, -0.02, 0.17)).scale = Vector3(1.5, 0.58, 0.68)
+			Castle.part(g, knob, brass, Vector3(0, 0.064, 0.17))
+			Castle.part(g, bar, lamp_bulb, Vector3(0, -0.024, 0.17))
+			var light := SpotLight3D.new()
+			made.add_child(light)
+			light.global_position = g.to_global(Vector3(0, -0.03, 0.2))
+			# down and back to the shelves, which stand 34 cm behind the uprights' fronts
+			light.look_at(g.to_global(Vector3(0, -1.05, -0.34)), Vector3.UP)
+			light.light_color = Color(1.0, 0.7, 0.42)
+			light.light_specular = 0.2
+			light.spot_range = 2.8
+			light.spot_angle = 58.0
+			light.spot_attenuation = 1.0
+			light.spot_angle_attenuation = 1.2
+			lamp_lights.append(light)
+	var list := pieces.find_children("*", "MeshInstance3D", true, false)
+	for m in list:      # small things up on the shelves: the room's lamps need not draw them into their shadows
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamp_pieces = Castle.merge(made, list)
+	pieces.free()
+
+func _lamps_for(id: String) -> void:
+	var at := "gold" if id == "gold" else "night"
+	for l in lamp_lights:
+		l.light_energy = LAMP_LIGHT[at] * room.tune.light
+	if lamp_bulb != null:
+		lamp_bulb.emission_energy_multiplier = 3.0 if at == "night" else 1.0
+
 func mood(id: String) -> void:
 	weather = id
+	_lamps_for(id)
 	# by night the fill carries the shelves: the white light that did (wing_mend.gd _window_light) now stops at the walls
 	room.tune.ambient = room.TUNE.library.ambient * (1.0 if id == "gold" else 22.0)
 	room._ambient()
@@ -667,9 +747,38 @@ func check(t: Node) -> void:
 			heard.erase("thunder")      # an earlier storm's may still have been on its way
 	t.ok("lightning, and thunder after it", lit_up and heard.has("thunder"), heard)
 	room.set_mood(1)
+	await _check_lamps(t)
 	t.ok("the rug is soft underfoot", not step_sound(Vector2(-5.0, 5.0), 0).is_empty() and step_sound(Vector2(0, 0.8), 0).is_empty(), rug)
 	await t.tap(KEY_J)
 	await t.wait(0.3)
 	t.ok("J opens the journal", room.panel.visible and room.page.text.contains("tiny wren"))
 	await t.shot("journal")
 	await t.tap(KEY_J)
+
+func _check_lamps(t: Node) -> void:
+	var places := []
+	for wall in LAMPS:
+		for l in LAMPS[wall]:
+			places.append([wall, l[0], l[1]])
+	t.ok("a picture lamp and its light over each chosen bay", lamp_lights.size() == places.size() and places.size() >= 16 and places.size() <= 24, [lamp_lights.size(), places.size()])
+	# the uprights stand 1.5 m apart, from -7.5 along the long walls and from 0.05 along the sides
+	var off := places.filter(func(p): return absf(fposmod(p[1] - (-6.75 if p[0] in ["north", "south"] else 0.8) + 0.75, 1.5) - 0.75) > 0.01)
+	t.ok("each hangs over the middle of a bay", off.is_empty(), off)
+	# [wall, the door's middle, the floor it is on]: Elenwë's, the Study's, Charms, the nook's bookcase
+	var barred := places.filter(func(p): return [["north", -7.3, 4.8], ["south", -2.2, 4.8], ["west", 6.2, 4.8], ["east", 6.8, 4.8]].any(
+		func(d): return p[0] == d[0] and absf(p[1] - d[1]) < 1.2 and p[2] > d[2] and p[2] < d[2] + 4.8))
+	t.ok("none hangs over a door", barred.is_empty(), barred)
+	t.ok("they are well above your head", places.all(func(p): return p[2] - 4.8 * floorf(p[2] / 4.8) > 2.0), places.map(func(p): return p[2]))
+	var triangles := 0
+	for m in lamp_pieces:
+		triangles += m.mesh.get_faces().size() / 3
+	t.ok("they are drawn together, rounded and within the budget", lamp_pieces.size() <= 4 and triangles > 300 * places.size() and triangles <= 2500 * places.size(), "%d meshes, %d triangles" % [lamp_pieces.size(), triangles])
+	t.ok("they wear the reading lamps' shade and brass", lamp_pieces.any(func(m): return m.material_override == room.nodes[SHADE].mesh.surface_get_material(0)) and lamp_pieces.any(func(m): return m.material_override == room.nodes[STEM].mesh.surface_get_material(0)))
+	t.ok("they cast and draw no shadows", lamp_pieces.all(func(m): return m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) and lamp_lights.all(func(l): return not l.shadow_enabled))
+	var night: float = lamp_lights[0].light_energy
+	room.set_mood(3, true)
+	await t.frames(3)
+	var gold: float = lamp_lights[0].light_energy
+	room.set_mood(1, true)
+	await t.frames(3)
+	t.ok("they burn warm by night, and low in the golden hour", night > 0.5 and gold > 0.05 and gold < night * 0.5 and lamp_lights.all(func(l): return is_equal_approx(l.light_energy, night) and l.light_color.r > l.light_color.b * 1.5), [night, gold])
