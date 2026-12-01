@@ -107,7 +107,25 @@ func place(who: String, spot: String, _secs := 1.6) -> void:
 	if b.actors != null:
 		b.actors.go(who, spot)
 
-func _move_player(path: Array, secs: float, to: Dictionary) -> void:
+# At the towel and at the tea Elenwë stands and sits a step from you, and her face and shoulders would fill your picture.
+# Your view is turned off her, to the side given for the step (left at the towel, so you look into the room; right at the
+# tea, away from the pouf she sits on), as far as keeps her out of a 16:9 picture: her middle round far enough that her
+# whole width, taken as that far (a seated one has her knees toward you), is out of it. You can still look her way with
+# the mouse (design bible rows 42 and 69).  [side, half her width in metres]
+const TURN_FROM_HER := {"step2": [1.0, 0.45], "step3": [-1.0, 0.9]}
+func turn_off(yaw: float, from: Vector2, her: Vector2, how: Array) -> float:
+	var d := her - from
+	if d.length() < 0.2:
+		return 0.0
+	var off := angle_difference(yaw, atan2(-d.x, -d.y))
+	var need := atan(tan(deg_to_rad(b.cam.fov / 2.0)) * 16.0 / 9.0) + atan2(float(how[1]), d.length()) + deg_to_rad(3.0)
+	return how[0] * (need + how[0] * off) if absf(off) < need else 0.0
+
+func _move_player(path: Array, secs: float, to: Dictionary, her := "") -> void:
+	if her != "":      # she stands or sits at this spot of hers, for this step
+		var at: Dictionary = b.actors.anim.spots.elenwe[her]
+		to = to.duplicate()
+		to.yaw = float(to.yaw) + turn_off(float(to.yaw), Vector2(to.x, to.z), Vector2(at.x, at.z), TURN_FROM_HER["step%d" % step])
 	var tw := create_tween()
 	var per := secs / maxf(1.0, path.size())
 	if float(to.y) + float(to.eye) > b.floor_y + b.eye:      # climbing out: you are up as you leave the water, not
@@ -206,14 +224,14 @@ func press() -> void:
 			place("elenwe", "towel", 2.5)
 			place("second", "towel", 2.5)
 			if not await _wait(2.0): return
-			_move_player(PLAYER_OUT, 3.4, {"x": 1.55, "z": 3.30, "y": 0.0, "eye": 1.62, "yaw": PI / 2})
+			_move_player(PLAYER_OUT, 3.4, {"x": 1.55, "z": 3.30, "y": 0.0, "eye": 1.62, "yaw": PI / 2}, "towel")
 			if not await _wait(3.5): return
 			say("second", "towel")
 			if not await _wait(2.5): return
 		3:
 			towel.visible = false
 			_fx("pour", [false])
-			_move_player([Vector2(1.30, 4.95), Vector2(2.45, 5.95)], 3.4, SETTEE)
+			_move_player([Vector2(1.30, 4.95), Vector2(2.45, 5.95)], 3.4, SETTEE, "pouf")
 			place("elenwe", "pouf", 4.0)
 			place("second", "pouf", 4.0)
 			if not await _wait(5.0): return
