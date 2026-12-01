@@ -522,6 +522,7 @@ const VIEWS := [
 	[-0.75, 1.62, 1.55, 0.2, 0.9, 0.45],    # its hinge jamb, close
 	[1.7, 1.62, 1.45, -0.4, 1.0, 0.7],      # the open door from the hallway
 	[3.0, 1.62, 1.5, 6.0, -8.0, 4.2],       # straight down: the western stair and the sofas
+	[-0.9, 1.62, 0.95, -4.5, 1.3, 0.95],    # the tower itself from the den, door shut behind you: what the tower costs alone
 ]
 
 var eye: Camera3D
