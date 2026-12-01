@@ -37,7 +37,7 @@ const ARCH := {                           # bearing in the bubble: half width, s
 	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 2.02, 2.02, 0.23]}      # the two bookcases sit in recesses
 const WINDOW := [0.2, 1.48, 1.63]          # the window over the hearth: half width, sill, where its round head springs (over the mantel's books)
 const WINDOW_SHARE := 1.0                 # its sun, against the bay's
-const WINDOW_FILL := 0.024                # and the soft daylight it spreads round it, which makes no shadows
+const WINDOW_FILL := 0.013                # and the soft daylight it spreads round it, which makes no shadows
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -709,10 +709,15 @@ func _threshold() -> void:
 	# the ledge's face toward the main floor, and the rail along it, from the stair to each jamb
 	var face := Quads.new()
 	for s in [-1.0, 1.0]:
-		var hit := _edge_bearing(s)
+		# seen from the kitchen's middle the sides are the other way about: with the near one the ledge and its rail ran
+		# right across the stair (FWI-156), and the floor behind them was open (FWI-188)
+		var hit := _edge_bearing(-s)
 		var far: float = TH + s * ARCH_HALF
-		_strip(face, C, RAD, minf(hit, far), maxf(hit, far), 0.0, 0.0, FLOOR)
-		var pieces := 10
+		for k in 8:
+			var f0: float = lerpf(hit, far, k / 8.0)
+			var f1: float = lerpf(hit, far, (k + 1) / 8.0)
+			_strip(face, C, RAD, minf(f0, f1), maxf(f0, f1), 0.0, 0.0, FLOOR)
+		var pieces := 4
 		for k in pieces:
 			var a0: float = lerpf(hit, far, float(k) / pieces)
 			var a1: float = lerpf(hit, far, float(k + 1) / pieces)
@@ -730,8 +735,8 @@ func _threshold() -> void:
 			book_xf.append(Transform3D(turn * Basis.from_scale(Vector3(0.2 - k * 0.015, thick, 0.14 - k * 0.01)), at_stack + Vector3(0, y + thick * 0.5, 0)))
 			book_ink.append(Color(INKS[(k * 5 + 2) % INKS.size()]).darkened(0.25))
 			y += thick
-		for k in 7:
-			var a := lerpf(hit, far, 0.62) + signf(far - hit) * rad_to_deg(k * 0.045 / RAD)
+		for k in 3:
+			var a := lerpf(hit, far, 0.58) + signf(far - hit) * rad_to_deg(k * 0.045 / RAD)
 			var bw := 0.035 + 0.01 * (k % 3)
 			var bh := 0.16 + 0.03 * ((k * 7) % 3)
 			book_xf.append(Transform3D(Basis.looking_at(dir(a + 90.0), Vector3.UP) * Basis.from_scale(Vector3(0.14, bh, bw)), C + dir(a) * (RAD + 0.07) + Vector3(0, FLOOR + 0.18 + bh * 0.5, 0)))
