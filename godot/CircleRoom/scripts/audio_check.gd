@@ -88,6 +88,8 @@ func _files() -> void:
 	var bare := RegEx.create_from_string("_sound\\(\"([a-z_0-9]+)\"")
 	var sfx := RegEx.create_from_string("sfx(?:\\.bind)?\\(\"([a-z_0-9/]+[a-z0-9])\", ?(\\d+)")
 	var bus := RegEx.create_from_string("bus = &\"(\\w+)\"")
+	var own := RegEx.create_from_string("set_bus_name\\(\\w+, \"(\\w+)\"")
+	var made := []
 	for f in DirAccess.get_files_at("res://scripts"):
 		if not f.ends_with(".gd") or f.ends_with("_check.gd"):
 			continue
@@ -102,6 +104,8 @@ func _files() -> void:
 			_sfx(named, m.get_string(1), int(m.get_string(2)), f)
 		for m in bus.search_all(text):
 			buses[m.get_string(1)] = f
+		for m in own.search_all(text):      # a room's own, made as it opens: there while you are in it (_routed)
+			made.append(m.get_string(1))
 	var wing = load("res://scripts/wing.gd")
 	for id in wing.AMBIENT:
 		for mood in wing.AMBIENT[id]:
@@ -128,7 +132,7 @@ func _files() -> void:
 			_data(named, data, id + ".json")
 	var lost: Array = named.keys().filter(func(p): return not ResourceLoader.exists(p))
 	ok("every recording the scripts and rooms name is there", named.size() > 60 and lost.is_empty(), "%d named, missing %s" % [named.size(), lost.map(func(p): return [p, named[p]])])
-	var none: Array = buses.keys().filter(func(b): return AudioServer.get_bus_index(b) < 0)
+	var none: Array = buses.keys().filter(func(b): return AudioServer.get_bus_index(b) < 0 and not b in made)
 	ok("every bus the scripts name exists", buses.size() > 1 and none.is_empty(), [buses.keys(), none])
 	for what in WEB:
 		ok("web sound: " + what, ResourceLoader.exists("res://audio/" + WEB[what]))
@@ -204,6 +208,8 @@ func _routed(room: String) -> void:
 	var lost: Array = all.filter(func(p): return p.bus == &"Master" or AudioServer.get_bus_index(p.bus) < 0)
 	ok(room + ": every player is on a bus that exists, none straight to Master", all.size() > 1 and lost.is_empty(), "%d players, %s" % [all.size(), lost.map(name_of)])
 	var loops: Array = all.filter(func(p): return looping(p.stream) and p.playing and not p.stream_paused)
+	var apart := range(AudioServer.bus_count).filter(func(i): return i > 0 and not AudioServer.get_bus_send(i) in [&"Master", &"Ambience", &"Effects", &"Music"])
+	ok(room + ": every bus leads to one the settings turn", apart.is_empty(), apart)
 	ok(room + ": it has a bed that plays", loops.size() > 0, loops.map(func(p): return "%s %.0f" % [name_of(p), p.volume_db]))
 	var music := find_script(current_scene, "music.gd")
 	ok(room + ": it has music on the music bus", music != null and music.player.playing and music.player.bus == &"Music" and music.piece != "", music.piece if music else "none")

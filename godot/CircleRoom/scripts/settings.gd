@@ -153,7 +153,7 @@ func leaving(scene: Node) -> void:
 		var db := heard(p)
 		if db < -60.0:
 			continue
-		var c := _follow(s, db, &"Crossing" if p.bus == &"Ambience" else p.bus, p.get_playback_position())
+		var c := _follow(s, db, p.bus if p.bus in [&"Music", &"Effects"] else &"Crossing", p.get_playback_position())
 		c.pitch_scale = p.pitch_scale
 		p.stop()
 		if s.get("loop") == true or s.get_length() > 12.0 or (s is AudioStreamWAV and s.loop_mode != AudioStreamWAV.LOOP_DISABLED):
