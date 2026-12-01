@@ -29,6 +29,8 @@ func setup(r) -> void:
 	for p in room.data.people:      # the two of them, and whatever they wear or carry, get up and go
 		if room.nodes.has(p.node):
 			moving[room.nodes[p.node]] = true
+	if room.player.run != null:      # the blue door swings, and the hallway beyond it comes and goes
+		moving[room.player.run] = true
 	for who in room.folk.figures:
 		for k in ["node", "stand_in"]:
 			if room.folk.figures[who].get(k) is Node:
