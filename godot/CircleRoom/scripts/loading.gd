@@ -126,6 +126,8 @@ func go(path: String) -> void:
 	var tree := get_tree()
 	await tree.process_frame
 	await tree.process_frame      # it is on screen now
+	if tree.current_scene != null:
+		Settings.leaving(tree.current_scene)
 	tree.paused = true            # nothing can be touched in the room you are leaving
 	var wanted := [path]
 	for m in MODELS.get(id, [id] if path.contains("/wings/") else []):
@@ -142,6 +144,7 @@ func go(path: String) -> void:
 			await tree.process_frame
 		progress = maxf(progress, 0.9 * (i + 1.0) / wanted.size())
 		_kept.append(ResourceLoader.load_threaded_get(w))
+	await Settings.hush_music()
 	tree.paused = false
 	var scene: PackedScene = _kept[0]
 	if scene == null:
@@ -152,6 +155,7 @@ func go(path: String) -> void:
 			await tree.process_frame
 	progress = 1.0
 	_kept.clear()
+	Settings.arrived()
 	var fade := create_tween()
 	fade.tween_property(back, "modulate:a", 0.0, 0.35)
 	await fade.finished
