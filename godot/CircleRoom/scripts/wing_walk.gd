@@ -248,10 +248,10 @@ func _process(dt: float) -> void:
 		var went := pos.distance_to(was)
 		bob += went * 3.4
 		stride += went
-		if stride > 0.65:
+		if stride > (1.1 if Slot.down(self, KEY_SHIFT) else 0.65):
 			stride = 0.0
 			var steps: Array = room.STEPS.get(room.id, ["foley/footstep_fir_%d", 4])
-			room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if room.id != "garden" else -13.0, randf_range(0.92, 1.08))
+			room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if steps[0].contains("stone") else -13.0, randf_range(0.92, 1.08))
 		_place(dt)
 	target = look() if seat.is_empty() and ride.is_empty() and not room.panel.visible else -1
 	if target >= 0:

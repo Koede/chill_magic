@@ -101,7 +101,7 @@ func open_shell() -> void:
 		return
 	leaving = true
 	shell_want = 1.0
-	hands.sound("door_creak_open.ogg", -10.0)
+	hands.sound("door_creak_open.ogg", Settings.DOOR_DB)
 	await get_tree().create_timer(0.9).timeout
 	if room.together != null and room.together.has_method("goodbye"):
 		await room.together.goodbye()

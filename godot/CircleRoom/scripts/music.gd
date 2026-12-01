@@ -3,7 +3,8 @@ extends Node
 ## melodies are copied from there; the small instruments are made here as short samples and played, pitched, through
 ## Godot's AudioStreamPolyphonic. "Wrenhaven, Quietly" keeps the circle room, "Golden Hour" the bath, and "Lantern
 ## Light" comes in when you are in bed. A piece plays twice, rests a while, and returns (design bible section 14),
-## and the music dips while the room plays a tune of its own.
+## and the music dips while the room plays a tune of its own. In the other rooms the hour and the weather choose
+## between them. A piece the next room shares goes on there from where it was (it plays on while the room loads).
 
 const RATE := 22050
 const LEVEL := -7.0           # the whole soundtrack
@@ -32,6 +33,7 @@ const PIECES := {
 		["Fmaj7", "A4:1 C5:1 E5:2"], ["Fmaj7", "D5:2 C5:2"], ["E7sus4", "B4:4"], ["E7", "G#4:3 r:1"]]},
 }
 
+static var kept := {}         # the piece, and where it had got to, as you left the last room
 static var samples := {}      # [instrument, octave] -> AudioStreamWAV, kept between rooms
 
 var room: Node
@@ -46,7 +48,9 @@ var sounding := []            # held notes: {id, start, end, db, attack, release
 var notes := 0                # how many have been played (for the check)
 
 func _ready() -> void:
-	room = get_node("../..")
+	if room == null:
+		room = get_node("../..")
+	process_mode = Node.PROCESS_MODE_ALWAYS      # a door does not stop it
 	var s := AudioStreamPolyphonic.new()
 	s.polyphony = 48
 	player.stream = s
@@ -55,11 +59,29 @@ func _ready() -> void:
 	add_child(player)
 	player.play()
 	play(mood())
+	if kept.get("piece", "") == piece:
+		bar = kept.bar
+		cycle = kept.cycle
+		next_bar = clock + maxf(0.6, kept.wait)
+
+func _exit_tree() -> void:
+	kept = {"piece": piece, "bar": bar, "cycle": cycle, "wait": next_bar - clock}
 
 func mood() -> String:
 	if room.get("wash") != null:
 		return "golden"
+	if room.get("together") == null:
+		return _wing_mood()
 	return "night" if room.together.in_bed else "wrenhaven"
+
+# roomPiece in web/shared/rooms.js, with "Lantern Light" for the rain until "Rain on Slate" is here
+func _wing_mood() -> String:
+	if room.mood < 0 or room.id == "library":
+		return "wrenhaven"
+	var m: String = room.data.moods[room.mood].id
+	if m in ["night", "time_night", "time_moon", "drizzle", "rain", "storm", "rain_drizzle", "rain_steady", "rain_storm"]:
+		return "night"
+	return "golden" if m in ["gold", "time_golden"] else "wrenhaven"
 
 func tune_of_the_room() -> bool:
 	var t = room.get("together")
