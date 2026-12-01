@@ -450,7 +450,19 @@ func speed() -> void:
 # the wash with Maren: every step is offered, played and left again, and both of them are dressed
 func plain_wash() -> void:
 	for who in b.folk:
-		ok(who + " wears her swimsuit", b.folk[who].find_child("Swimsuit", true, false) != null)
+		var suit: Node = b.folk[who].find_child("Swimsuit", true, false)
+		# Maren keeps her own dress in this port: whatever she wears is cloth, and solid
+		var clothes := []
+		var solid := true
+		for m: MeshInstance3D in b.folk[who].find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				var base := m.mesh.surface_get_material(i)
+				var mat := m.get_active_material(i)
+				if base == null or not ("CLOTH" in base.resource_name or "Tops" in base.resource_name):
+					continue
+				clothes.append(base.resource_name)
+				solid = solid and m.visible and (mat is ShaderMaterial and not "ALPHA =" in mat.shader.code or mat is BaseMaterial3D and mat.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR] and mat.albedo_color.a > 0.99)
+		ok(who + " wears solid clothing", suit != null or (not clothes.is_empty() and solid), ["swimsuit" if suit != null else "her own clothes", clothes, solid])
 	ok("your own body wears a solid linen wrap", b.body.root.find_child("Wrap", true, false) != null)
 	view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
 	b.wash.enter()
