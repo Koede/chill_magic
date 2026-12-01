@@ -32,21 +32,58 @@ static func travel(n: Node, ref: String) -> void:
 	n.get_viewport().set_meta("castle_arrive", ref)
 	Slot.change_scene(n, r.scene)
 
-## the name of the door you have just come in by ("" if you did not come by one), told once
-static func arrival(n: Node, id: String) -> String:
-	var vp := n.get_viewport()
-	var ref: String = vp.get_meta("castle_arrive", "")
-	if ref.get_slice("/", 0) != id:
-		return ""
-	vp.remove_meta("castle_arrive")
-	return ref.get_slice("/", 1)
+## a door is live once both its sides are built: until then a room keeps what its web page says there
+static func live(id: String, d: Dictionary) -> bool:
+	return d.get("live", room(id).get("live", false))
 
-## the castle door a web room's own thing stands for ({} if it is only a thing)
-static func match_thing(id: String, label: String) -> Dictionary:
-	for d in room(id).get("doors", {}).values():
-		if d.has("thing") and label.containsn(d.thing):
-			return d
-	return {}
+## the live doors of a room as [thing number, door]: the things are found by their web words, before anything renames them
+static func doors(r: Node3D) -> Array:
+	var out := []
+	for d in room(r.id).get("doors", {}).values():
+		if d.has("thing") and live(r.id, d):
+			for i in r.data.ix.size():
+				if str(r.data.ix[i].label).containsn(d.thing):
+					out.append([i, d])
+	return out
+
+## a castle room has been put together (wing.gd): its doors get their castle places, and you stand where you came in
+static func enter(r: Node3D) -> void:
+	for e in doors(r):
+		var d: Dictionary = e[1]
+		var leads: String = d.get("to", "").get_slice("/", 0)
+		var open := leads != "" and ResourceLoader.exists(room(leads).get("scene", ""))
+		var events := [{"t": 0.0, "type": "sfx", "name": "foley/door_creak_open" if open else "castle/beam_creak_1", "db": -8.0, "rate": 1.0}]
+		events.append({"t": 0.1, "type": "go", "to": leads} if open else {"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
+		for s in r.data.ix[e[0]].steps:
+			s.events = events
+		if open and d.has("label"):
+			r.labels[e[0]] = d.label
+			for s in r.data.ix[e[0]].steps:
+				s.label = d.label
+	if room(r.id).get("live", false):
+		dress(r, r.id)
+	var vp := r.get_viewport()
+	var ref: String = vp.get_meta("castle_arrive", "")
+	vp.remove_meta("castle_arrive")
+	if ref.get_slice("/", 0) == r.id and door(ref).has("arrive"):
+		var a: Array = door(ref).arrive
+		r.player.pos = Vector2(a[0], a[1])
+		r.player.yaw = a[2]
+		r.player.level = int(a[3])
+		r.player._step_clear()
+		r.player._stand_height()
+		r.player._place()
+	if Slot.has(r, "--castletest") and not vp.has_meta("castle_check"):
+		vp.set_meta("castle_check", true)
+		vp.get_tree().root.add_child.call_deferred(load("res://scripts/castle_check.gd").new())
+
+## through the live door of this room that leads to room `to`
+static func go(r: Node3D, to: String) -> bool:
+	for e in doors(r):
+		if e[1].get("to", "").get_slice("/", 0) == to:
+			travel(r, e[1].to)
+			return true
+	return false
 
 ## the doors and signs the layout says a room still needs
 static func dress(parent: Node3D, id: String) -> void:
