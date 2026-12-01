@@ -292,6 +292,10 @@ func _wing(id: String) -> void:
 	var slates: bool = room.AMBIENT.get(id, {}).values().any(func(l): return l.any(func(e): return e[0].contains("rain_roof")))
 	ok(id + ": rain on a roof only where there is one overhead", slates == (id == "observatory"))
 	ok(id + ": it has the sounds of its own floor", room.STEPS.has(id))
+	room.player._key(KEY_M)
+	var quiet := AudioServer.is_bus_mute(0)
+	room.player._key(KEY_M)
+	ok(id + ": M turns the sound off and on", quiet and not AudioServer.is_bus_mute(0))
 	var was := {}
 	for i in room.data.moods.size():
 		for b in room.air.beds:
