@@ -119,11 +119,15 @@ func sound(kind: String, db: float) -> void:
 func _process(dt: float) -> void:
 	var now: Array = EVENTS.get(id, [])
 	var mood: String = room.data.moods[room.mood].id if not now.is_empty() and id != "bath" else ""
+	var wet := ""
+	if id == "garden":      # the hour and the weather are two choices there
+		mood = room.extra.hour
+		wet = room.extra.weather
 	for i in now.size():
 		due[i] -= dt
 		if due[i] <= 0.0:
 			due[i] = randf_range(now[i][1], now[i][2])
-			if now[i][4].is_empty() or mood in now[i][4]:
+			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] == "bird" and wet in ["rain_steady", "rain_storm"]):
 				sound(now[i][0], now[i][3])
 	if id == "circle":
 		next -= dt
