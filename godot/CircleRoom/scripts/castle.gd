@@ -129,6 +129,52 @@ static func dress(parent: Node3D, id: String) -> void:
 			var s: Array = d.sign_at
 			plaque(parent, d.sign, Vector3(s[0], s[1], s[2]), s[3])
 
+# ---------------------------------------------------------------- what a recorded hall's room code needs
+
+## a note and a discovery at the same moment: say both
+static func one_note(r: Node3D) -> void:
+	for t in r.data.ix:
+		for s in t.steps:
+			var found = null
+			var note = null
+			for e in s.events:
+				if e.type == "secret":
+					found = e
+				elif e.type == "toast" and float(e.t) < 0.1:
+					note = e
+			if found != null and note != null:
+				found.text = note.text + "\n" + found.text
+				s.events.erase(note)
+
+## a discovery is only one the first time; after that the thing says its plain words again
+static func told(r: Node3D, text: String) -> void:
+	for t in r.data.ix:
+		for s in t.steps:
+			var events := []
+			for e in s.events:
+				if e.type == "secret" and e.text == text:
+					events.append({"t": e.t, "type": "toast", "text": text.get_slice("\n[font_size", 0)})
+				else:
+					events.append(e)
+			s.events = events
+
+## open or close every cell of one floor whose place `where` says yes to, in the floor as it is now and in every floor a
+## use brings with it
+static func set_floor(r: Node3D, level: int, open: bool, where: Callable) -> void:
+	var g: Dictionary = r.data.grid
+	var floors := [g.levels[level]]
+	var to := "1" if open else "0"
+	for j in int(g.nz):
+		for i in int(g.nx):
+			if not where.call(Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)):
+				continue
+			var k := j * int(g.nx) + i
+			floors[0].cells[k] = to
+			for t in r.data.ix:
+				for s in t.steps:
+					if s.has("grid"):
+						s.grid[level][k] = to
+
 # ---------------------------------------------------------------- the painted families in place of the web's photographs
 
 ## material name -> [its painted picture, put there by export_rooms.py, palette colour, roughness, metallic] (design bible section 13, 'Art identity')
@@ -237,6 +283,134 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 	_tri(st, a, b, c, n)
 	_tri(st, a, c, d, n)
 
+## turned work: `profile` is the outline as (radius, height) from the bottom up. Round the turn it is smooth; every step
+## of the outline keeps its own edge
+static func lathe(profile: Array, sides := 28) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for k in profile.size() - 1:
+		var a: Vector2 = profile[k]
+		var b: Vector2 = profile[k + 1]
+		var out := Vector2(b.y - a.y, a.x - b.x).normalized()
+		var first := v.size()
+		for i in sides + 1:
+			var t := TAU * i / sides
+			for p in [a, b]:
+				v.append(Vector3(cos(t) * p.x, p.y, sin(t) * p.x))
+				n.append(Vector3(cos(t) * out.x, out.y, sin(t) * out.x))
+				uv.append(Vector2(float(i) / sides, p.y))
+		for i in sides:
+			var j := first + i * 2
+			# a point on the axis has no width: leave out the triangle that would have none
+			if b.x > 0.0001:
+				idx.append_array([j, j + 3, j + 1])
+			if a.x > 0.0001:
+				idx.append_array([j, j + 2, j + 3])
+	return _surface(v, n, uv, idx)
+
+## a round rod bent along `points`, closed at both ends
+static func tube(points: PackedVector3Array, r: float, sides := 8) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var side := Vector3.ZERO
+	for k in points.size():
+		var along := (points[mini(k + 1, points.size() - 1)] - points[maxi(k - 1, 0)]).normalized()
+		if side == Vector3.ZERO:
+			side = along.cross(Vector3.UP if absf(along.y) < 0.9 else Vector3.RIGHT)
+		side = (side - along * side.dot(along)).normalized()
+		for i in sides + 1:
+			var out := side.rotated(along, TAU * i / sides)
+			v.append(points[k] + out * r)
+			n.append(out)
+			uv.append(Vector2(float(i) / sides, k * 0.05))
+	var row := sides + 1
+	for k in points.size() - 1:
+		for i in sides:
+			var j := k * row + i
+			idx.append_array([j, j + row, j + 1, j + 1, j + row, j + row + 1])
+	for end in [0, points.size() - 1]:
+		var out := (points[end] - points[1 if end == 0 else end - 1]).normalized()
+		var middle := v.size()
+		v.append(points[end])
+		n.append(out)
+		uv.append(Vector2.ZERO)
+		for i in sides + 1:
+			v.append(v[end * row + i])
+			n.append(out)
+			uv.append(Vector2.ZERO)
+		for i in sides:
+			var a := middle + 1 + i
+			if end == 0:
+				idx.append_array([middle, a, a + 1])
+			else:
+				idx.append_array([middle, a + 1, a])
+	return _surface(v, n, uv, idx)
+
+## Many still pieces drawn as one: every surface in `list` (MeshInstance3Ds under `root`) that shares a look, whether
+## it casts a shadow and, if `cell` is given, a part of the room that many metres across, becomes a single mesh under
+## `root`. The pieces are hidden, not freed: whatever still looks for them finds them.
+static func merge(root: Node3D, list: Array, cell := 0.0) -> Array:
+	var groups := {}      # [material, shadow, cell] -> [[vertex, normal, uv, colour], index]
+	var back := root.global_transform.affine_inverse()
+	for m: MeshInstance3D in list:
+		var t: Transform3D = back * m.global_transform
+		var turn: Basis = t.basis.inverse().transposed()
+		var flip := t.basis.determinant() < 0.0
+		var at := (t * m.mesh.get_aabb()).get_center()
+		for s in m.mesh.get_surface_count():
+			var look: Material = m.get_active_material(s)
+			var key := [look, m.cast_shadow, Vector3i((at / cell).floor()) if cell > 0.0 else Vector3i.ZERO]
+			if not groups.has(key):
+				groups[key] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array(), false]
+			var g: Array = groups[key]
+			var a: Array = m.mesh.surface_get_arrays(s)
+			var first: int = g[0].size()
+			var count: int = a[Mesh.ARRAY_VERTEX].size()
+			for i in count:
+				g[0].append(t * a[Mesh.ARRAY_VERTEX][i])
+				g[1].append((turn * a[Mesh.ARRAY_NORMAL][i]).normalized())
+				g[2].append(a[Mesh.ARRAY_TEX_UV][i] if a[Mesh.ARRAY_TEX_UV] != null else Vector2.ZERO)
+				g[3].append(a[Mesh.ARRAY_COLOR][i] if a[Mesh.ARRAY_COLOR] != null else Color.WHITE)
+			g[5] = g[5] or a[Mesh.ARRAY_COLOR] != null
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(count))
+			if idx.is_empty():
+				idx = PackedInt32Array(range(count))
+			for i in range(0, idx.size() - 2, 3):
+				g[4].append_array([first + idx[i], first + idx[i + (2 if flip else 1)], first + idx[i + (1 if flip else 2)]])
+		m.visible = false
+	var out := []
+	for key in groups:
+		var g: Array = groups[key]
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = g[0]
+		a[Mesh.ARRAY_NORMAL] = g[1]
+		a[Mesh.ARRAY_TEX_UV] = g[2]
+		if g[5]:
+			a[Mesh.ARRAY_COLOR] = g[3]
+		a[Mesh.ARRAY_INDEX] = g[4]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		var i := part(root, mesh, key[0])
+		i.cast_shadow = key[1]
+		out.append(i)
+	return out
+
+static func _surface(v: PackedVector3Array, n: PackedVector3Array, uv: PackedVector2Array, idx: PackedInt32Array) -> ArrayMesh:
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
+
 # the outline of an arched opening w wide and h high, from the left foot over the top to the right foot
 static func _outline(w: float, h: float, arch: bool) -> PackedVector2Array:
 	var p := PackedVector2Array([Vector2(-w / 2.0, 0)])
@@ -337,6 +511,61 @@ static func wall(length: float, high: float, openings: Array, thick := 0.3) -> A
 		_quad(st, Vector3(x, 0, 0), Vector3(x, high, 0), Vector3(x, high, -thick), Vector3(x, 0, -thick), Vector3(-1.0 if x == 0.0 else 1.0, 0, 0))
 	_quad(st, Vector3(0, high, 0), Vector3(length, high, 0), Vector3(length, high, -thick), Vector3(0, high, -thick), Vector3.UP)
 	return st.commit()
+
+## painted leather: the weave's grain in a palette colour
+static func hide(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://model/wings/tex/paint_weave.jpg")
+	m.albedo_color = c
+	m.roughness = 0.72
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE * 2.0
+	return m
+
+## a box with rounded edges between two corners (wing_mend.gd rounded_box)
+static func soft_box(parent: Node3D, from: Vector3, to: Vector3, r: float, m: Material) -> MeshInstance3D:
+	return part(parent, load("res://scripts/wing_mend.gd").rounded_box(AABB(from, to - from), r), m)
+
+## a travelling trunk on two skids: its lid's seam, two straps over it, brass at the corners, a lock, a handle at each
+## end and a luggage label (`paper`)
+static func trunk(parent: Node3D, at: Vector3, yaw: float, size: Vector3, hide_: Material, strap: Material, paper: Material) -> Node3D:
+	var g := Node3D.new()
+	g.position = at
+	g.rotation.y = yaw
+	parent.add_child(g)
+	var brass := mat("brass")
+	var w := size.x / 2.0
+	var d := size.z / 2.0
+	var h := size.y
+	for s in [-1.0, 1.0]:
+		soft_box(g, Vector3(s * w * 0.72 - 0.035, 0.0, -d + 0.02), Vector3(s * w * 0.72 + 0.035, 0.045, d - 0.02), 0.012, mat("dark"))
+	soft_box(g, Vector3(-w, 0.035, -d), Vector3(w, h, d), 0.035, hide_)
+	var seam := h * 0.68
+	soft_box(g, Vector3(-w - 0.007, seam - 0.014, -d - 0.007), Vector3(w + 0.007, seam + 0.014, d + 0.007), 0.007, strap)
+	for s in [-1.0, 1.0]:
+		var x: float = s * w * 0.5
+		soft_box(g, Vector3(x - 0.032, h - 0.012, -d - 0.012), Vector3(x + 0.032, h + 0.012, d + 0.012), 0.01, strap)
+		for z in [-1.0, 1.0]:
+			soft_box(g, Vector3(x - 0.032, 0.05, z * d - 0.011), Vector3(x + 0.032, h - 0.004, z * d + 0.011), 0.009, strap)
+			for y in [0.075, h - 0.035]:      # the corners
+				var c := Vector3(s * (w - 0.028), y, z * (d - 0.028))
+				soft_box(g, c - Vector3(0.036, 0.04, 0.036), c + Vector3(0.036, 0.04, 0.036), 0.018, brass)
+		# the end's handle
+		var loop := PackedVector3Array()
+		for k in 9:
+			var t := PI * k / 8.0
+			loop.append(Vector3(s * (w + 0.004 + 0.035 * sin(t)), seam - 0.07 - 0.045 * sin(t), -0.09 * cos(t)))
+		part(g, tube(loop, 0.012), strap)
+	soft_box(g, Vector3(-0.045, seam - 0.075, d - 0.002), Vector3(0.045, seam + 0.02, d + 0.016), 0.007, brass)
+	box(g, Vector3(-0.006, seam - 0.055, d + 0.014), Vector3(0.006, seam - 0.028, d + 0.018), mat("iron"))
+	var label := Node3D.new()
+	label.position = Vector3(w * 0.2, seam - 0.12, d + 0.004)
+	label.rotation.z = -0.28
+	g.add_child(label)
+	soft_box(label, Vector3(-0.05, -0.03, 0.0), Vector3(0.05, 0.03, 0.007), 0.003, paper)
+	for y in [0.008, -0.01]:
+		box(label, Vector3(-0.032, y - 0.002, 0.0069), Vector3(0.02 + y, y + 0.002, 0.0078), mat("iron"))
+	return g
 
 ## a small brass-edged board with a room's name, facing `facing` degrees (0 looks to +z)
 static func plaque(parent: Node3D, text: String, at: Vector3, facing: float) -> Node3D:
