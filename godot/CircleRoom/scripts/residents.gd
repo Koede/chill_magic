@@ -106,8 +106,9 @@ func _register_talk() -> void:
 	var hands = walker.get("hands") if walker != null else null
 	if hands != null:
 		for id in people:
+			# Pip sits by the reading bench: furniture you are facing (priority 0) comes before talking to him (FWI-178)
 			hands.add("talk_" + id, Callable(self, "_talk_pos").bind(id), REACH,
-				Callable(self, "_talk_label").bind(id), Callable(self, "talk").bind(id), {"pri": 0.3})
+				Callable(self, "_talk_label").bind(id), Callable(self, "talk").bind(id), {"pri": -0.15 if id == "pip" else 0.3})
 		talk_wired = true
 	else:
 		own_key = true
@@ -116,6 +117,9 @@ func _talk_pos(id: String) -> Vector3:
 	return people[id].global_position + Vector3(0, 0.55, 0) if people.has(id) else Vector3.ZERO
 
 func _talk_label(id: String) -> String:
+	var walker = room.get("player")
+	if id == "pip" and walker != null and walker.get("hands") != null and not walker.hands.seat.is_empty():
+		return ""      # from a seat (the bench is beside him) E gets you up
 	return "talk to %s" % people[id].get_meta("resident").name if people.has(id) else ""
 
 func _input(ev: InputEvent) -> void:
