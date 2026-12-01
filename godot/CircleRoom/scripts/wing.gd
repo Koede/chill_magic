@@ -3,6 +3,7 @@ extends Node3D
 ## scripts/godot/export_rooms.py saved out of the web room: model/wings/<id>.glb and .json. The web room itself said what
 ## each thing you use shows, sounds like and moves; this plays it back. Room-only moving parts are in wing_<id>.gd.
 
+const Mend := preload("res://scripts/wing_mend.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library"]
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
@@ -11,11 +12,17 @@ const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "tow
 const AMBIENT := {
 	"observatory": {"": [["fire/fire_small", -18.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -8.0]]},
 	"potion-lab": {"": [["fire/fire_small", -12.0], ["rain/rain_window_steady", -10.0]]},
-	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "storm": [["rain/rain_greenhouse_glass", -6.0], ["rain/rain_ambient_storm", -12.0]]},
-	"garden": {"rain_drizzle": [["rain/rain_ambient_drizzle", -8.0]], "rain_steady": [["rain/rain_ambient_steady", -8.0]], "rain_storm": [["rain/rain_ambient_storm", -6.0]]},
+	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "rain": [["rain/rain_greenhouse_glass", -9.0], ["rain/rain_ambient_steady", -18.0]],
+		"storm": [["rain/rain_greenhouse_glass", -6.0], ["rain/rain_ambient_storm", -12.0]]},
+	# the garden is never silent: the sea below the cliff (garden.js: sound sea .35) under every hour and weather
+	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -8.0]],
+		"rain_steady": [["rain/rain_ambient_steady", -8.0]], "rain_storm": [["rain/rain_ambient_storm", -6.0]]},
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
+## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
+const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
@@ -91,12 +98,14 @@ func _ready() -> void:
 	_glows()
 	_points()
 	_instances()
+	Mend.model(self)     # after the copies are made: some mends swap their meshes
 	for s in data.spins:
 		if nodes.has(s.n):
 			spins.append({"n": nodes[s.n], "id": s.n, "axis": v3(s.axis).normalized(), "rate": float(s.rate)})
 	for s in data.sways:
 		if nodes.has(s.n):
 			sways[s.n] = s
+	Mend.floor_(self)
 	labels = data.labels.duplicate()
 	enabled = data.enabled.duplicate()
 	cursor.resize(data.ix.size())
@@ -125,6 +134,9 @@ func _ready() -> void:
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
 	# only the room the check starts in: a door it goes through must not start a second one
 	if Slot.has(self, "--wingtest") and not checking:
+		checking = true
+		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
 
@@ -557,7 +569,7 @@ func _instances() -> void:
 			var o: int = i * 16
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3(a[o], a[o + 1], a[o + 2]), Vector3(a[o + 4], a[o + 5], a[o + 6]),
 				Vector3(a[o + 8], a[o + 9], a[o + 10])), Vector3(a[o + 12], a[o + 13], a[o + 14])))
-			mm.set_instance_color(i, Color(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]).linear_to_srgb())
+			mm.set_instance_color(i, Color(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]))     # linear, as vertex colours are read
 		var inst := MultiMeshInstance3D.new()
 		inst.multimesh = mm
 		nodes[e.n].add_child(inst)
@@ -638,6 +650,8 @@ func _step_play(p: Dictionary, dt: float) -> bool:
 	if step.has("grid"):
 		for i in step.grid.size():
 			data.grid.levels[i].cells = step.grid[i]
+		if player.seat.is_empty() and player.ride.is_empty():
+			player._step_clear()
 	return true
 
 func _track(tr: Dictionary, t: float) -> void:
@@ -719,10 +733,14 @@ func leave() -> void:
 
 # --- sound
 
+## "../name" is one of the circle room's own recordings in audio/, shared rather than copied
+static func wing_sound(file: String) -> String:
+	return "res://audio/%s.ogg" % file.trim_prefix("../") if file.begins_with("../") else "res://audio/wings/%s.ogg" % file
+
 func sfx(file: String, variants: int, db: float, rate: float) -> void:
 	if variants > 0:
 		file = file.left(-1) + str(randi() % variants + 1)
-	var path := "res://audio/wings/%s.ogg" % file
+	var path := wing_sound(file)
 	if not ResourceLoader.exists(path):
 		return
 	var s := AudioStreamPlayer.new()
@@ -739,7 +757,7 @@ func _ambient_sound(mood_id: String) -> void:
 	loops = []
 	var table: Dictionary = AMBIENT.get(id, {})
 	for entry in table.get("", []) + table.get(mood_id, []):
-		var path := "res://audio/wings/%s.ogg" % entry[0]
+		var path := wing_sound(entry[0])
 		if not ResourceLoader.exists(path):
 			continue
 		var stream: AudioStreamOggVorbis = load(path)
