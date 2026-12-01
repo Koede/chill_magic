@@ -42,7 +42,8 @@ func _ready() -> void:
 	var out: SubViewport = sky.outside
 	ok("the world outside has its own world", out.own_world_3d and out.find_world_3d() != get_viewport().find_world_3d())
 	ok("the redwoods stand", out.tree_count > 200, [out.tree_count, "fir models" if out.real_trees else "cones"])
-	ok("all the glass shows it", sky.panes.size() == 7, sky.panes.size())
+	var glass_count := 8 if room.player.bubble != null else 7      # the kitchen adds the window over the hearth (FWI-146)
+	ok("all the glass shows it", sky.panes.size() == glass_count, sky.panes.size())
 	ok("it has faded in behind the glass", sky.ext_k > 0.9, sky.ext_k)
 
 	var bay := Vector3(1, 0, 1).normalized()

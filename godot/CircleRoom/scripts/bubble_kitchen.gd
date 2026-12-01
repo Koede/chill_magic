@@ -36,7 +36,8 @@ const ARCH := {                           # bearing in the bubble: half width, s
 	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4],
 	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 2.02, 2.02, 0.23]}      # the two bookcases sit in recesses
 const WINDOW := [0.2, 1.48, 1.63]          # the window over the hearth: half width, sill, where its round head springs (over the mantel's books)
-const WINDOW_SHARE := 0.35                # its sun, against the bay's
+const WINDOW_SHARE := 1.0                 # its sun, against the bay's
+const WINDOW_FILL := 0.013                # and the soft daylight it spreads round it, which makes no shadows
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -50,6 +51,7 @@ var mats := {}
 var book_xf := []
 var stove_light: Light3D      # its shadow only while the stove burns (FWI-153)
 var day: SpotLight3D          # the daylight through the bay (scripts/sky.gd sets it)
+var window_fill: OmniLight3D
 var window_sun: SpotLight3D   # and its share through the window over the hearth
 var book_ink := []
 var jar_xf := []
@@ -136,6 +138,8 @@ func _process(_dt: float) -> void:
 	if day != null and window_sun != null:
 		window_sun.light_color = day.light_color
 		window_sun.light_energy = day.light_energy * WINDOW_SHARE
+		window_fill.light_color = day.light_color
+		window_fill.light_energy = day.light_energy * WINDOW_FILL
 
 # FWI-239: the rain on the kitchen's own low roof, over your head, and a creak from its rafters
 var creaks := []
@@ -705,10 +709,15 @@ func _threshold() -> void:
 	# the ledge's face toward the main floor, and the rail along it, from the stair to each jamb
 	var face := Quads.new()
 	for s in [-1.0, 1.0]:
-		var hit := _edge_bearing(s)
+		# seen from the kitchen's middle the sides are the other way about: with the near one the ledge and its rail ran
+		# right across the stair (FWI-156), and the floor behind them was open (FWI-188)
+		var hit := _edge_bearing(-s)
 		var far: float = TH + s * ARCH_HALF
-		_strip(face, C, RAD, minf(hit, far), maxf(hit, far), 0.0, 0.0, FLOOR)
-		var pieces := 10
+		for k in 8:
+			var f0: float = lerpf(hit, far, k / 8.0)
+			var f1: float = lerpf(hit, far, (k + 1) / 8.0)
+			_strip(face, C, RAD, minf(f0, f1), maxf(f0, f1), 0.0, 0.0, FLOOR)
+		var pieces := 4
 		for k in pieces:
 			var a0: float = lerpf(hit, far, float(k) / pieces)
 			var a1: float = lerpf(hit, far, float(k + 1) / pieces)
@@ -726,8 +735,8 @@ func _threshold() -> void:
 			book_xf.append(Transform3D(turn * Basis.from_scale(Vector3(0.2 - k * 0.015, thick, 0.14 - k * 0.01)), at_stack + Vector3(0, y + thick * 0.5, 0)))
 			book_ink.append(Color(INKS[(k * 5 + 2) % INKS.size()]).darkened(0.25))
 			y += thick
-		for k in 7:
-			var a := lerpf(hit, far, 0.62) + signf(far - hit) * rad_to_deg(k * 0.045 / RAD)
+		for k in 3:
+			var a := lerpf(hit, far, 0.58) + signf(far - hit) * rad_to_deg(k * 0.045 / RAD)
 			var bw := 0.035 + 0.01 * (k % 3)
 			var bh := 0.16 + 0.03 * ((k * 7) % 3)
 			book_xf.append(Transform3D(Basis.looking_at(dir(a + 90.0), Vector3.UP) * Basis.from_scale(Vector3(0.14, bh, bw)), C + dir(a) * (RAD + 0.07) + Vector3(0, FLOOR + 0.18 + bh * 0.5, 0)))
@@ -775,14 +784,36 @@ func _shell() -> void:
 	# a shallow cone of ceiling, stopping at the back of the vault
 	var c := Quads.new()
 	var f := Quads.new()
-	for i in 120:
-		var a0 := i * 3.0
-		var a1 := a0 + 3.0
+	# every 1.5 degrees, and exactly where the stair's sides, the vault and the tower cut across: between two whole steps
+	# the floor and ceiling stopped short there and showed through (FWI-188, FWI-145)
+	var turns := []
+	for i in 240:
+		turns.append(i * 1.5)
+	for side in [-1.0, 1.0]:
+		for off in [PHI - 0.08, PHI - 0.06]:      # a hair over the side, so no line shows between them
+			turns.append(fposmod(TH + 180.0 + side * off, 360.0))
+		for r in [RAD, SOFFIT]:
+			var lo := 0.0
+			var hi := 90.0
+			for i in 40:      # where the ray that far round stops meeting the circle inside the bubble's wall
+				var m := (lo + hi) * 0.5
+				if ray_circle(o, dir(TH + 180.0 + side * m), r) < R2 + 0.01:
+					lo = m
+				else:
+					hi = m
+			turns.append(fposmod(TH + 180.0 + side * hi, 360.0))
+	turns.sort()
+	turns.append(turns[0] + 360.0)
+	for i in turns.size() - 1:
+		var a0: float = turns[i]
+		var a1: float = turns[i + 1]
+		if a1 - a0 < 0.0005:
+			continue
 		var rows := []
 		for a in [a0, a1]:
-			var lid := minf(R2 + 0.01, ray_circle(o, dir(a), SOFFIT))
-			var ground := minf(R2 + 0.01, ray_circle(o, dir(a), RAD))
-			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI:
+			var lid := minf(R2 + 0.05, ray_circle(o, dir(a), SOFFIT) + 0.08)
+			var ground := minf(R2 + 0.06, ray_circle(o, dir(a), RAD))
+			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI - 0.07:
 				ground = minf(ground, R_TOP)
 			rows.append([lid, ground])
 		for k in 4:
@@ -798,7 +829,9 @@ func _shell() -> void:
 		var n := Quads.new()
 		var y := FLOOR - 0.001
 		var pt := func(u: float, z: float): return [t * Vector3(u, y, z), Vector2(u, z) * 0.5]
-		n.quad([pt.call(-w[1], R2 - 0.2), pt.call(w[1], R2 - 0.2), pt.call(w[1], R2 + w[5]), pt.call(-w[1], R2 + w[5])], Vector3.UP)
+		# a little wider and deeper than the alcove: it runs on under its walls, so no line shows through at their feet (FWI-145)
+		var wide: float = w[1] + 0.06
+		n.quad([pt.call(-wide, R2 - 0.2), pt.call(wide, R2 - 0.2), pt.call(wide, R2 + w[5] + 0.06), pt.call(-wide, R2 + w[5] + 0.06)], Vector3.UP)
 		n.done(self, mats.slate if k == "stove" else mats.planks, "AlcoveFloor_" + k)
 	for k in ["wash", "shelf", "books"]:
 		_niche(frame(ARCH[k][0], o), ARCH[k], R2, FLOOR, R2 + ARCH[k][5])
@@ -823,14 +856,23 @@ func _stair() -> void:
 	for s in [-1.0, 1.0]:
 		var a: float = back + s * PHI
 		var r := R_TOP
-		while r < R_FOOT - 0.001:
-			var r1 := minf(r + 0.04, R_FOOT)
+		var end := maxf(R_FOOT, ray_circle(o, dir(a), RAD) + 0.005)      # past the lowest step, on to the ledge's corner
+		while r < end - 0.001:
+			var r1 := minf(r + 0.04, end)
 			var at := o + dir(a) * ((r + r1) * 0.5)
 			var top := FLOOR if Vector2(at.x - C.x, at.z - C.z).length() >= RAD else floor_at(Vector2(at.x, at.z))
 			var p := func(rr: float, yy: float): return [o + dir(a) * rr + Vector3(0, yy, 0), Vector2(rr, yy)]
 			sides.quad([p.call(r, top), p.call(r1, top), p.call(r1, -0.01), p.call(r, -0.01)], across(a) * s)
 			r = r1
 	tops.done(self, mats.oak, "StairTreads")
+	# the last bit of main floor, between the lowest riser and where the tower's own boards end
+	var apron := Quads.new()
+	for i in 24:
+		var a0 := back - PHI - 1.0 + (2.0 * PHI + 2.0) * i / 24
+		var a1 := a0 + (2.0 * PHI + 2.0) / 24
+		var p := func(a: float, r: float): return [o + dir(a) * r + Vector3(0, -0.006, 0), Vector2(o.x + dir(a).x * r, o.z + dir(a).z * r) * 0.5]
+		apron.quad([p.call(a0, R_FOOT - 0.08), p.call(a1, R_FOOT - 0.08), p.call(a1, ray_circle(o, dir(a1), RAD) + 0.1), p.call(a0, ray_circle(o, dir(a0), RAD) + 0.1)], Vector3.UP)
+	apron.done(self, mats.planks, "StairApron")
 	sides.done(self, mats.dark, "StairRisers")
 
 # ---------------------------------------------------------------- dressing the walls (FWI-139): Poly Haven shelves already in web/assets
@@ -948,8 +990,8 @@ func _downstairs() -> void:
 	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72, WINDOW)
 	var s := flat(Color(0.42, 0.39, 0.35))
 	var sooty := flat(Color(0.05, 0.04, 0.035))
-	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.62, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
-			[Vector3(1.6, 0.02, 0.5), Vector3(0, sill + 0.01, 2.47), mats.slate],
+	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.72, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
+			[Vector3(1.72, 0.02, 0.56), Vector3(0, sill + 0.01, 2.44), mats.slate],
 			[Vector3(0.22, 0.6, 0.26), Vector3(-0.4, sill + 0.3, 2.5), s], [Vector3(0.22, 0.6, 0.26), Vector3(0.4, sill + 0.3, 2.5), s],
 			[Vector3(1.04, 0.14, 0.28), Vector3(0, sill + 0.67, 2.5), s], [Vector3(1.12, 0.05, 0.36), Vector3(0, sill + 0.765, 2.46), mats.oak],
 			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty]]:
@@ -1025,6 +1067,9 @@ func _hearth_window(t: Transform3D, back: float) -> void:
 	window_sun.shadow_bias = 0.03
 	window_sun.shadow_blur = 2.0
 	window_sun.light_specular = 0.4
+	window_fill = _lamp(t * Vector3(0, 1.8, 1.3), Color.WHITE, 0.0, 5.5)
+	window_fill.light_specular = 0.0
+	window_fill.reparent(window_sun, true)
 	# and the rain on its glass, as at the other windows
 	if sky != null:
 		var rain := AudioStreamPlayer3D.new()

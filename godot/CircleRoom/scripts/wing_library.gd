@@ -409,7 +409,7 @@ func _hall() -> void:
 		due[v] = rng.randf_range(2.0, VOICES[v][2])
 	# flames never hold still: the fire, the hanging lanterns and the far candles (web/library/index.html frame()).
 	# The reading lamps under their shades do, and the candles you light have their own.
-	var lamps := float(12.0 / PI * room.tune.light)
+	var lamps := float(room.Mend.LAMP / PI * room.tune.light)
 	for id in room.lights:
 		var l: Light3D = room.lights[id]
 		if l is OmniLight3D and not id in named.candleLights and absf(l.get_meta("energy", 0.0) - lamps) > 0.001:
@@ -428,6 +428,8 @@ func _drop_hall() -> void:
 
 func mood(id: String) -> void:
 	weather = id
+	room.tune.ambient = room.TUNE.library.ambient * (1.0 if id == "gold" else 7.5)
+	room._ambient()
 	if id == "storm":
 		next_flash = minf(next_flash, 4.0)
 
@@ -519,6 +521,13 @@ func _thunder(far_: float) -> void:
 func _process(dt: float) -> void:
 	clock += dt
 	_air(dt)
+	var where := "the second gallery" if room.player.level == 1 else "the library floor"
+	if not room.player.ride.is_empty() and room.player.seat.is_empty():
+		where = "on the spiral stair"
+	elif nook:
+		where = "the Lantern Nook"
+	room.title_label.text = room.data.title + "
+" + where
 	match_t = maxf(0.0, match_t - dt)
 	match_stick.visible = match_t > 0.0
 	for i in candles:

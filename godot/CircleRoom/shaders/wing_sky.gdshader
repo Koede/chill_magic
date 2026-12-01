@@ -2,11 +2,21 @@
 shader_type sky;
 uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol;
 uniform vec3 uMoonDir; uniform vec3 uCloudLit; uniform vec3 uCloudDark;
+uniform vec3 uEnvTop = vec3(0.4); uniform vec3 uEnvHor = vec3(0.5); uniform vec3 uEnvGnd = vec3(0.1);
+uniform float uLand = 0.0;      // 1: the sea and wooded headlands below, for rooms with none of their own
 uniform float uStars; uniform float uCloud; uniform float uMoon; uniform float uFlash; uniform float uMist;
-float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+// A hash of the whole-numbered lattice point. The web page's fract() hash came out differently for one point in the two
+// cells that share it (the compiler folds i + 1 into the product), so the clouds broke into tiles.
+float h21(vec2 p) {
+	ivec2 q = ivec2(floor(p + 0.5));
+	uint n = uint(q.x) * 1597334677u ^ uint(q.y) * 3812015801u;
+	n = (n ^ (n >> 15u)) * 2246822519u;
+	n = (n ^ (n >> 13u)) * 3266489917u;
+	return float(n ^ (n >> 16u)) / 4294967295.0;
+}
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
-float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 2.03 + 17.1; a *= 0.5; } return s; }
 void sky() {
 	vec3 d = EYEDIR;
 	float h = d.y;
@@ -31,5 +41,28 @@ void sky() {
 		col += vec3(0.65, 0.72, 1.0) * uFlash * (0.35 + c * 1.4);
 	}
 	col = mix(col, uHor * 0.95 + vec3(0.04), uMist * (1.0 - smoothstep(0.0, 0.55, h)) * 0.85);
+	if (uLand > 0.5) {
+		float az = atan(d.x, d.z);
+		vec3 haze = uHor * 0.92;
+		// the sea, paler toward the horizon
+		if (h < 0.0) {
+			float k = clamp(-h * 4.0, 0.0, 1.0);
+			float wave = vn(vec2(az * 70.0, 3.0 / (-h + 0.04) + TIME * 0.35));
+			col = mix(haze, uGnd * vec3(0.7, 0.95, 1.15), pow(k, 0.5)) * (0.94 + 0.1 * wave);
+		}
+		// three ranges of headland, each nearer, darker and lower, with firs along the nearest two
+		for (int i = 0; i < 3; i++) {
+			float fi = float(i);
+			vec2 at = vec2(sin(az), cos(az));
+			float ridge = 0.075 - 0.05 * fi + 0.13 * (fbm(at * (2.0 + fi * 1.4) + 11.0 * fi) - 0.5);
+			float firs = i == 0 ? 0.0 : (0.012 + 0.012 * fi) * pow(abs(fract(az * (26.0 + 9.0 * fi)) - 0.5) * 2.0, 1.5) * (0.5 + 0.8 * vn(vec2(az * 40.0, fi)));
+			float edge = ridge + firs;
+			vec3 wood = mix(haze, uGnd * vec3(0.55, 0.8, 0.6), 0.35 + 0.3 * fi);
+			col = mix(col, wood + uFlash * 0.05, smoothstep(edge + 0.002, edge - 0.002, h));
+		}
+	}
+	if (AT_CUBEMAP_PASS && uLand > 0.5) {      // brass and glass go on reflecting the room's own warm surroundings
+		col = h > 0.0 ? mix(uEnvHor, uEnvTop, sqrt(h)) : mix(uEnvHor, uEnvGnd, sqrt(-h));
+	}
 	COLOR = col;
 }

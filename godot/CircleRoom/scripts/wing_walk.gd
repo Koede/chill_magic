@@ -13,7 +13,11 @@ var stride := 0.0
 var target := -1
 var seat := {}        # while sat down or lying: {i, k, view, play}
 var ride := {}        # while a use is moving your eyes: {play, cam, from, mode}
-var held := false     # a room's own code (the telescope) has the camera
+var held := false:    # a room's own code (the telescope) has the camera
+	set(v):
+		held = v
+		held_at = Vector2(yaw, pitch)
+var held_at := Vector2()
 var meshes := {}      # thing -> its MeshInstance3Ds, for aiming at
 
 func _ready() -> void:
@@ -104,15 +108,19 @@ func _unhandled_input(e: InputEvent) -> void:
 		if held:
 			room.extra.nudge(e.relative)
 			return
-		yaw -= e.relative.x * 0.0025
-		pitch = clampf(pitch - e.relative.y * 0.0025, -1.45, 1.45)
+		var by: Vector2 = Settings.look(e.relative)      # your look speed, and up and down reversed if you like
+		yaw -= by.x
+		pitch = clampf(pitch - by.y, -1.45, 1.45)
 	elif e is InputEventMouseButton and e.pressed:
 		if room.panel.visible:
 			if e.button_index == MOUSE_BUTTON_LEFT:
 				room.turn(1)
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
+		var mine: bool = room.panel.visible or held or not seat.is_empty()
 		_key(e.physical_keycode)
+		if mine and e.physical_keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()      # else the settings screen would open on it too
 
 func _key(k: Key) -> void:
 	if k == KEY_F11:
@@ -135,19 +143,17 @@ func _key(k: Key) -> void:
 		room.leave()
 	elif k == KEY_J:
 		room.open_journal()
-	elif k == KEY_M and not Slot.grid(self):      # sound off and on, as in the circle room and the bath
-		Settings.put("mute", not Settings.values.mute)
 	elif k == KEY_ESCAPE:
 		if not seat.is_empty():
 			stand()
-		else:
-			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 	elif k == KEY_E or k == KEY_ENTER:
 		if not seat.is_empty():
 			if not (room.extra != null and room.extra.has_method("seated_use") and room.extra.seated_use()):
 				stand()
 		elif ride.is_empty() and target >= 0:
 			room.use(target)
+	elif room.extra != null and room.extra.has_method("key_used") and room.extra.key_used(k):
+		pass
 	else:
 		_mood_key(k)
 
@@ -160,6 +166,8 @@ func _mood_key(k: Key) -> void:
 	if same.is_empty():
 		return
 	var at: int = same.find(room.mood)
+	if at < 0 and room.extra != null and room.extra.get("hour") != null:      # the next hour, though rain was chosen since
+		at = same.find_custom(func(i): return room.data.moods[i].id == room.extra.hour)
 	room.set_mood(same[(at + 1) % same.size()])
 
 # --- using things
@@ -213,8 +221,14 @@ func _ride_camera() -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	if held:
+		# a controller turns your head, and here your head is the telescope
+		if yaw != held_at.x or pitch != held_at.y:
+			room.extra.nudge(Vector2(held_at.x - yaw, held_at.y - pitch) / Settings.MOUSE)
+			yaw = held_at.x
+			pitch = held_at.y
 		target = -1
 		room.hint.text = ""
+		room.hint.visible = false
 		room.dot.visible = false
 		return
 	var f := _axis(KEY_W, KEY_UP) - _axis(KEY_S, KEY_DOWN)
@@ -264,6 +278,7 @@ func _process(dt: float) -> void:
 		room.hint.text = "E   get up"
 	else:
 		room.hint.text = ""
+	room.hint.visible = room.hint.text != "" and not room.panel.visible
 	room.dot.visible = not room.panel.visible
 	room.dot.color = Color(1.0, 0.82, 0.48) if target >= 0 else Color(1.0, 0.94, 0.82, 0.55)
 
