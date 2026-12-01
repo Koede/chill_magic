@@ -16,6 +16,7 @@ var max_step := 0.05      # the longest step per frame the walking and the ritua
 var interval := 0.0
 var frame := 0            # photos taken so far
 var game_time := 0.0
+var _watching := false
 var _started := 0
 var _filming := false
 var _since := 0.0
@@ -44,6 +45,7 @@ func start() -> void:
 			interval = a.trim_prefix("--photos=").to_float()
 	# flat out, unless you asked to watch: then game time runs at twice the clock and no faster
 	var watch := "--watch" in OS.get_cmdline_user_args()
+	_watching = watch
 	var cap := 0
 	if watch:
 		var engine := OS.get_cmdline_args()
@@ -206,6 +208,10 @@ func _process(dt: float) -> void:
 	_look_around(dt)
 	_since += dt
 	game_time += dt
+	if _watching:      # with --fixed-fps Godot ignores max_fps, so the pace is kept by waiting for the clock
+		var early := game_time * 1000.0 / 2.0 - (Time.get_ticks_msec() - _started)
+		if early > 1.0:
+			OS.delay_msec(mini(int(early), 100))
 	for id in _tasks.duplicate():
 		if WorkerThreadPool.is_task_completed(id):
 			WorkerThreadPool.wait_for_task_completion(id)
