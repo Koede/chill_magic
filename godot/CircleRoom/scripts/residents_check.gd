@@ -53,7 +53,7 @@ func _ready() -> void:
 			ok("%s: mesh drawn" % id, drawn > 0, "%d visible meshes" % drawn)
 			ok("%s: can be spoken to" % id, res.talk_wired, "E-talk is not wired to residents yet")
 		elif has_model and not rec.get("ready", true):
-			ok("%s: figure placed" % id, false, "held back: its look check has not passed")
+			ok("%s: figure placed" % id, false, "held back: talk and the room clip check have not passed")
 		elif has_model:
 			ok("%s: figure placed" % id, false, "model exists but nothing placed it in this room")
 		else:
