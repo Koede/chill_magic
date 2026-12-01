@@ -1,7 +1,8 @@
 extends Node
 ## The Entrance Hall's own moving parts (web/entrance-hall/room.js): the oak stair you walk up, the founders' portrait
 ## that wants their names and swings aside, the winched lantern, the compass needle, the guest book you sign, the rain
-## at the great doors. Everything else plays back from the export.
+## at the great doors, and the rug, trunks and candelabra that furnish its middle (design bible row 68). Everything else
+## plays back from the export.
 
 const Castle := preload("res://scripts/castle.gd")
 const DOORS := 0
@@ -15,6 +16,14 @@ const GLASS := 14
 const RIDES := [16, 17]      # the exporter's filmed stair: here you walk it
 const BOOTS := Vector2(6.55, 7.5)     # the muddy boots stand by the wall, out of your way (the web leaves them underfoot)
 const SWING := 1.45          # the portrait stops short of the console table (the web swings it through)
+## the middle of the floor (row 68): a rug from the great doors' side up to the compass rose, travellers' trunks either
+## side of it, and a candelabrum each side of the way to the stair's foot
+const RUG := Rect2(4.1, 5.2, 1.8, 2.0)       # x, z, wide, deep; its fringes reach 6 cm past each end
+const CANDELABRA := [Vector2(7.5, 4.3), Vector2(7.5, 6.22)]
+## [middle, yaw, size, leather, off the floor]
+const TRUNKS := [[Vector2(3.22, 6.1), -0.22, Vector3(0.94, 0.44, 0.52), "oxblood", 0.0], [Vector2(3.17, 6.08), 0.1, Vector3(0.62, 0.28, 0.38), "cedar", 0.44],
+	[Vector2(6.55, 6.4), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0]]
+const HATBOX := [Vector2(6.47, 6.37), 0.17, 0.2, 0.4]        # middle, radius, height, off the floor
 const GY := 3.4              # the gallery floor
 const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
 const ROWS := [[0, 1.52, 5.04], [1, 1.1, 1.44]]   # the stair's part of each floor: level, z from, z to
@@ -56,6 +65,7 @@ func setup(r: Node3D) -> void:
 	me = r.player
 	process_priority = 1      # after you have moved
 	_stair()
+	_furnish()
 	_words()
 	_faces()
 	_rain()
@@ -87,7 +97,7 @@ func _stair() -> void:
 				for r in ROWS:
 					s.grid[r[0]] = _patched(s.grid[r[0]], g, r)
 	# the web lets you brush closer than a body can: a hand's breadth more off the furniture, the rail and the door posts
-	_close(func(p: Vector2) -> bool:
+	Castle.set_floor(room, 0, false, func(p: Vector2) -> bool:
 		for r in [[0.2, 1.05, 0.6, 2.75], [0.2, 5.39, 0.66, 7.31], [7.76, 1.4, 7.92, 5.1]]:
 			if p.distance_to(Vector2(clampf(p.x, r[0], r[2]), clampf(p.y, r[1], r[3]))) < 0.19:
 				return not (p.x >= STAIR[0] - 0.01 and p.y < 5.05)
@@ -111,18 +121,6 @@ func _stair() -> void:
 	for i in RIDES:
 		room.enabled[i] = false
 		room.data.enabled[i] = false
-
-func _close(no: Callable) -> void:
-	var g: Dictionary = room.data.grid
-	for j in int(g.nz):
-		for i in int(g.nx):
-			var k := j * int(g.nx) + i
-			if no.call(Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell)):
-				g.levels[0].cells[k] = "0"
-				for t in room.data.ix:
-					for s in t.steps:
-						if s.has("grid"):
-							s.grid[0][k] = "0"
 
 func _patched(cells: String, g: Dictionary, r: Array) -> String:
 	for j in range(roundi(r[1] / g.cell), roundi(r[2] / g.cell) + 1):
@@ -152,20 +150,10 @@ func _words() -> void:
 	for t in room.data.ix:
 		for s in t.steps:
 			s.events = s.events.filter(func(e): return e.get("text", "") != MUMBLE)
-			# a note and a discovery at the same moment: say both
-			var found = null
-			var note = null
-			for e in s.events:
-				if e.type == "secret":
-					found = e
-				elif e.type == "toast" and float(e.t) < 0.1:
-					note = e
-			if found != null and note != null:
-				found.text = note.text + "\n" + found.text
-				s.events.erase(note)
 			for e in s.events:
 				if "boots" in e.get("text", ""):
 					e.t = s.dur
+	Castle.one_note(room)
 	for i in [ROSE, TUBE, GLASS]:
 		for s in room.data.ix[i].steps:
 			s.events.push_front({"t": 0.0, "type": "sfx", "name": "../cup_clink_1", "db": -8.0, "rate": 1.8 if i == GLASS else 0.65})
@@ -173,17 +161,8 @@ func _words() -> void:
 		if str(s.label).begins_with("snuff"):
 			s.events.push_front({"t": 0.0, "type": "sfx", "name": "candle/candle_blow_out", "db": -6.0, "rate": 1.0})
 
-## a discovery is only one the first time; after that the thing says its plain words again
 func secret(text: String) -> void:
-	for t in room.data.ix:
-		for s in t.steps:
-			var events := []
-			for e in s.events:
-				if e.type == "secret" and e.text == text:
-					events.append({"t": e.t, "type": "toast", "text": text.get_slice("\n[font_size", 0)})
-				else:
-					events.append(e)
-			s.events = events
+	Castle.told(room, text)
 
 func used(i: int, _step: Dictionary) -> void:
 	if i == ROSE:
@@ -206,6 +185,166 @@ func _book() -> void:
 				for d in signed:
 					text += "\n• [i]You, %s[/i]\nHere, and glad of it.\n" % d
 				e.pages = [text if not signed.is_empty() else text + "\n\n[i]E signs it and closes it.[/i]"]
+
+# --- the middle of the floor: a rug, travellers' trunks and two candelabra
+
+var flames_ := []        # the candelabra's flames
+var candle_light := []
+var paper := Castle.plain(Color("e9dcbc"), 0.95)      # the luggage labels
+var wax := Castle.plain(Color("efe4c8"), 0.7)
+
+func _furnish() -> void:
+	var made := Node3D.new()
+	made.name = "furnishings"
+	room.add_child(made)
+	_rug(made)
+	var pieces := Node3D.new()
+	made.add_child(pieces)
+	var strap := Castle.hide(Color("3a2418"))
+	var hides := {"oxblood": Castle.hide(Color("6a332a")), "cedar": Castle.hide(Color("86552f")), "moss": Castle.hide(Color("52663a"))}
+	for t in TRUNKS:
+		Castle.trunk(pieces, Vector3(t[0].x, t[4], t[0].y), t[1], t[2], hides[t[3]], strap, paper)
+	_hatbox(pieces, Vector3(HATBOX[0].x, HATBOX[3], HATBOX[0].y), HATBOX[1], HATBOX[2], Castle.hide(Color("b86a6e")), strap)
+	for at in CANDELABRA:
+		_candelabrum(made, pieces, at)
+	Castle.merge(made, pieces.find_children("*", "MeshInstance3D", true, false))
+	pieces.free()
+	# you walk round them; the rug you walk on
+	Castle.set_floor(room, 0, false, func(p: Vector2) -> bool:
+		for t in TRUNKS:
+			var half := Vector2(t[2].x, t[2].z) / 2.0
+			var u: Vector2 = (p - t[0]).rotated(t[1])
+			if t[4] == 0.0 and u.distance_to(u.clamp(-half, half)) < 0.2:
+				return true
+		return CANDELABRA.any(func(at): return p.distance_to(at) < 0.37))
+
+## wool: its picture on top, a bound edge that slopes to the flags, and a fringe at each end
+func _rug(parent: Node3D) -> void:
+	var wool := StandardMaterial3D.new()
+	wool.albedo_texture = load("res://model/wings/tex/paint_rug.jpg")
+	wool.albedo_color = Color(0.92, 0.9, 0.88)
+	wool.roughness = 0.95
+	var top := 0.009       # under the great doors as they swing
+	var edge := [Vector3(RUG.position.x, top, RUG.position.y), Vector3(RUG.end.x, top, RUG.position.y), Vector3(RUG.end.x, top, RUG.end.y), Vector3(RUG.position.x, top, RUG.end.y)]
+	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var points := []      # [point, uv], three to a triangle, wound clockwise from above
+	for i in [0, 1, 2, 0, 2, 3]:
+		points.append([edge[i], uvs[i]])
+	var middle := Vector3(RUG.get_center().x, top, RUG.get_center().y)
+	for i in 4:
+		var j := (i + 1) % 4
+		var a: Vector3 = edge[i]
+		var b: Vector3 = edge[j]
+		var oa := a + Vector3(signf(a.x - middle.x) * 0.012, 0.001 - top, signf(a.z - middle.z) * 0.012)
+		var ob := b + Vector3(signf(b.x - middle.x) * 0.012, 0.001 - top, signf(b.z - middle.z) * 0.012)
+		points.append_array([[a, uvs[i]], [oa, uvs[i]], [ob, uvs[j]], [a, uvs[i]], [ob, uvs[j]], [b, uvs[j]]])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p in points:
+		st.set_normal(Vector3.UP)
+		st.set_uv(p[1])
+		st.add_vertex(p[0])
+	var rug := Castle.part(parent, st.commit(), wool)
+	rug.name = "rug"
+	rug.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tassels := Node3D.new()
+	parent.add_child(tassels)
+	var thread := Castle.plain(Color("d9ccae"), 0.95)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 68
+	for side in [-1.0, 1.0]:
+		for k in 36:
+			var long := rng.randf_range(0.04, 0.052)
+			var b := Castle.box(tassels, Vector3(-0.008, 0.0, -long / 2.0), Vector3(0.008, 0.006, long / 2.0), thread)
+			b.position = Vector3(RUG.position.x + 0.03 + k * (RUG.size.x - 0.06) / 35.0, 0.004, (RUG.position.y if side < 0.0 else RUG.end.y) + side * (0.008 + long / 2.0))
+			b.rotation.y = rng.randf_range(-0.16, 0.16)
+	for m in Castle.merge(parent, tassels.get_children()):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tassels.free()
+
+## a round hat box with its lid, ribbons and bow
+func _hatbox(parent: Node3D, at: Vector3, r: float, h: float, paper: Material, ribbon: Material) -> void:
+	var g := Node3D.new()
+	g.position = at
+	parent.add_child(g)
+	var lid := h * 0.76
+	Castle.part(g, Castle.lathe([Vector2(0, 0), Vector2(r - 0.012, 0), Vector2(r, 0.012), Vector2(r, lid)]), paper)
+	Castle.part(g, Castle.lathe([Vector2(r, lid - 0.004), Vector2(r + 0.012, lid), Vector2(r + 0.012, h - 0.012), Vector2(r, h), Vector2(r * 0.6, h + 0.008), Vector2(0, h + 0.012)]), paper)
+	for y in [lid - 0.006, 0.03]:
+		Castle.part(g, Castle.lathe([Vector2(r, y), Vector2(r + 0.015, y + 0.004), Vector2(r + 0.015, y + 0.022), Vector2(r, y + 0.026)]), ribbon)
+	var bow := PackedVector3Array()
+	for k in 25:
+		var t := TAU * k / 24.0
+		bow.append(Vector3(0.07 * sin(t), h + 0.02 + 0.006 * absf(sin(t)), 0.035 * sin(t * 2.0)))
+	Castle.part(g, Castle.tube(bow, 0.008), ribbon)
+
+## a standing brass candelabrum, 1.6 m to its middle wick, its two arms spread along the stair's side of the hall
+func _candelabrum(made: Node3D, parent: Node3D, at: Vector2) -> void:
+	var g := Node3D.new()
+	g.position = Vector3(at.x, 0, at.y)
+	parent.add_child(g)
+	var brass := Castle.mat("brass")
+	Castle.part(g, Castle.lathe([Vector2(0, 0), Vector2(0.165, 0), Vector2(0.17, 0.022), Vector2(0.13, 0.034), Vector2(0.125, 0.056), Vector2(0.065, 0.072), Vector2(0.034, 0.115),
+		Vector2(0.044, 0.14), Vector2(0.022, 0.17), Vector2(0.017, 0.58), Vector2(0.036, 0.615), Vector2(0.042, 0.65), Vector2(0.024, 0.69), Vector2(0.016, 0.72), Vector2(0.015, 1.16),
+		Vector2(0.034, 1.19), Vector2(0.036, 1.235), Vector2(0.018, 1.27), Vector2(0.013, 1.4), Vector2(0, 1.4)]), brass)
+	var cups := [[Vector3(0, 1.4, 0), 0.17]]
+	for s in [-1.0, 1.0]:
+		var arm := PackedVector3Array()
+		for k in 11:
+			arm.append(Vector3(0, 1.21, 0).bezier_interpolate(Vector3(0, 1.13, s * 0.09), Vector3(0, 1.17, s * 0.21), Vector3(0, 1.34, s * 0.2), k / 10.0))
+		Castle.part(g, Castle.tube(arm, 0.011, 10), brass)
+		var curl := PackedVector3Array()
+		for k in 13:
+			var t := TAU * 0.85 * k / 12.0
+			var out := 0.032 * (1.0 - k / 20.0)
+			curl.append(Vector3(0, 1.185 - out * cos(t), s * (0.062 + out * sin(t))))
+		Castle.part(g, Castle.tube(curl, 0.006), brass)
+		cups.append([Vector3(0, 1.33, s * 0.2), 0.14 if s < 0.0 else 0.122])
+	for c in cups:
+		var foot: Vector3 = c[0]
+		var tall: float = c[1]
+		var cup := Castle.part(g, Castle.lathe([Vector2(0, 0), Vector2(0.018, 0), Vector2(0.046, 0.016), Vector2(0.05, 0.026), Vector2(0.021, 0.024), Vector2(0.023, 0.048), Vector2(0.015, 0.05)], 24), brass)
+		cup.position = foot
+		var candle := Castle.part(g, Castle.lathe([Vector2(0.016, 0.03), Vector2(0.0155, tall + 0.03), Vector2(0.019, tall + 0.036), Vector2(0.012, tall + 0.043), Vector2(0, tall + 0.04)], 24), wax)
+		candle.position = foot
+		Castle.box(g, foot + Vector3(-0.0015, tall + 0.038, -0.0015), foot + Vector3(0.0015, tall + 0.052, 0.0015), Castle.mat("iron"))
+		_flame(made, g.position + foot + Vector3(0, tall + 0.048, 0))
+	var light := OmniLight3D.new()
+	light.position = g.position + Vector3(0, 1.8, 0)
+	light.light_color = Color(1.0, 0.68, 0.38)
+	light.omni_range = 4.0
+	light.omni_attenuation = 1.6
+	light.light_specular = 0.4
+	made.add_child(light)
+	candle_light.append(light)
+
+## a candle flame as the room's others are drawn: a soft glow standing on its wick, and a brighter heart
+func _flame(parent: Node3D, wick: Vector3) -> void:
+	for f in [[Vector2(0.11, 0.17), Vector3(1.0, 0.42, 0.1), 1.5, 2.2], [Vector2(0.032, 0.068), Vector3(1.0, 0.82, 0.45), 5.0, 0.8]]:
+		var q := QuadMesh.new()
+		q.size = f[0]
+		q.center_offset = Vector3(0, f[0].y * 0.4, 0)
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/glow.gdshader")
+		m.set_shader_parameter("tint", f[1])
+		m.set_shader_parameter("strength", f[2])
+		m.set_shader_parameter("sharpness", f[3])
+		var i := Castle.part(parent, q, m, wick)
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i.set_meta("soft", "glow")
+		flames_.append(i)
+
+# they flicker, and are as strong as the hour makes the hall's other candles
+func _candlelight() -> void:
+	var t: float = room.clock
+	for i in flames_.size():
+		var wick := i / 2
+		var k := 1.0 + 0.09 * sin(t * 9.0 + wick * 1.7) + 0.06 * sin(t * 17.3 + wick * 4.1)
+		flames_[i].scale = Vector3(2.0 - k, k, 1.0)
+	var like: Light3D = room.lights.n459      # the sconce by the library arch
+	for i in candle_light.size():
+		candle_light[i].light_energy = like.light_energy * (0.85 + 0.05 * sin(t * 7.0 + i * 2.3) + 0.03 * sin(t * 13.1 + i))
+		candle_light[i].visible = like.visible
 
 # --- the founders
 
@@ -284,7 +423,7 @@ func speak(text: String) -> void:
 func _block() -> void:
 	var a := Vector2(0.9, 0.06)
 	var b := a + Vector2(cos(SWING), sin(SWING)) * 2.1
-	_close(func(p: Vector2) -> bool: return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24)
+	Castle.set_floor(room, 0, false, func(p: Vector2) -> bool: return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24)
 	if me.level == 0:
 		me._step_clear()
 
@@ -308,8 +447,10 @@ func _face(state: int, seconds: float) -> void:
 		canvas.get_surface_override_material(0).albedo_texture = faces[state]
 	face_t = seconds
 
-## the stair, the gallery and the newel's foot are oak; the hall's own STEPS are its flags
+## the stair, the gallery and the newel's foot are oak and the rug is wool; the hall's own STEPS are its flags
 func step_sound(at: Vector2, level: int) -> Array:
+	if level == 0 and RUG.has_point(at):
+		return ["../footstep_rug_%d", 4]
 	return ["foley/footstep_fir_%d", 4] if level == 1 or (at.x > STAIR[0] - 0.1 and at.y < 5.0) else []
 
 # --- what is outside, and what the web room gets wrong
@@ -525,6 +666,7 @@ func _rain() -> void:
 
 func _process(dt: float) -> void:
 	_floors()
+	_candlelight()
 	# the portrait
 	open += ((1.0 if opening else 0.0) - open) * minf(1.0, dt * 1.6)
 	room.nodes.n478.rotation.y = -smoothstep(0.0, 1.0, open) * SWING
@@ -595,6 +737,7 @@ func check(c: Node) -> void:
 	c.ok("the passage can be looked at", c.find_spot(PASSAGE))
 	await c.shot("passage")
 	await _prompts(c)
+	_check_middle(c)
 	# the stair, walked up and down
 	me.level = 0
 	me.pos = Vector2(8.8, 5.6)
@@ -637,6 +780,38 @@ func check(c: Node) -> void:
 	c.ok("oak underfoot on the stair and the gallery, stone in the hall", step_sound(Vector2(8.8, 3.0), 0) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(5, 0.8), 1) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(5, 4), 0).is_empty() and step_sound(Vector2(9.2, 5.6), 0).is_empty())
 	c.ok("the guest book was signed", not signed.is_empty(), signed)
 	me.level = 0
+
+## the middle of the floor: the furnishings stand where they block no door and no way through
+func _check_middle(c: Node) -> void:
+	var made: Node3D = room.get_node("furnishings")
+	var drawn := made.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.visible and not m.has_meta("soft"))
+	var triangles := 0
+	for m in drawn:
+		triangles += m.mesh.get_faces().size() / 3
+	c.ok("the furnishings are merged, and within the budget", drawn.size() <= 12 and triangles > 3000 and triangles < 30000, "%d meshes, %d triangles" % [drawn.size(), triangles])
+	c.ok("a flame on each of six candles, and two lights", flames_.size() == 12 and candle_light.size() == 2 and candle_light.all(func(l): return l.light_energy > 0.0), candle_light.map(func(l): return l.light_energy))
+	c.ok("the rug reaches the compass rose and stops at it", RUG.position.y - 0.06 > 5.1 and RUG.position.y - 0.06 < 5.2 and me.cell(5.0, 5.5, 0) and me.cell(5.0, 6.9, 0))
+	c.ok("wool underfoot on the rug", step_sound(Vector2(5, 6), 0) == ["../footstep_rug_%d", 4] and step_sound(Vector2(3.5, 4), 0).is_empty() and step_sound(Vector2(5, 6), 1) != step_sound(Vector2(5, 6), 0))
+	var solid := CANDELABRA.all(func(at): return not me.cell(at.x, at.y, 0))
+	for t in TRUNKS:
+		solid = solid and not me.cell(t[0].x, t[0].y, 0)
+	c.ok("you walk round the trunks and candelabra", solid)
+	# 0.7 m clear along each way through: the middle of it and 35 cm to either side, less the body the floor already allows for
+	for way in [["library to great doors", [Vector2(5, 1.7), Vector2(5, 7.4)]], ["dining arch to cloister", [Vector2(1.2, 3.9), Vector2(5, 4.8), Vector2(7.4, 5.66), Vector2(8.0, 5.66), Vector2(8.9, 5.56)]],
+			["rose to the stair's foot", [Vector2(5.5, 5.0), Vector2(7.4, 5.66), Vector2(8.0, 5.66), Vector2(8.8, 5.55)]], ["rose to the settle", [Vector2(4.3, 5.0), Vector2(1.7, 5.3), Vector2(1.35, 6.2)]],
+			["rose to the umbrella stand", [Vector2(5.6, 5.4), Vector2(5.6, 6.95), Vector2(6.0, 7.2)]]]:
+		var shut := []
+		var line_: Array = way[1]
+		for k in line_.size() - 1:
+			var a: Vector2 = line_[k]
+			var b: Vector2 = line_[k + 1]
+			var across := (b - a).orthogonal().normalized()
+			for j in 21:
+				for off in [-0.16, 0.0, 0.16]:
+					var p: Vector2 = a.lerp(b, j / 20.0) + across * off
+					if not me.cell(p.x, p.y, 0):
+						shut.append(p)
+		c.ok("the way is open: " + way[0], shut.is_empty(), shut.slice(0, 4))
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
