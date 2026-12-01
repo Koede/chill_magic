@@ -780,12 +780,18 @@ func wash_words() -> void:
 		for name_ in ["sit", "step0", "step1", "step2", "step3"]:
 			for e in w.data.takes[name_].events:
 				if e[1] == "note":
-					now.append(w._line(str(e[2][0])))
+					now.append(w._line(str(e[2][0]), name_))
 		said.append(now)
+	var only := {}      # a place with one line has no other to say the second time
+	for who in ["elenwe", "wynn"]:
+		for key in w.lines[who]:
+			if w.lines[who][key].size() == 1:
+				only["%s: %s" % ["Elenwë" if who == "elenwe" else "Wynn", w.lines[who][key][0]]] = true
 	var same := 0
 	for i in said[0].size():
-		same += 1 if said[0][i] == said[1][i] else 0
-	ok("no line of the second wash is the first one's", same == 0 and said[0].size() >= 14, [same, said[0].size()])
+		same += 1 if said[0][i] == said[1][i] and not only.has(said[0][i]) else 0
+	ok("no line of the second wash is the first one's, where there is another to say", same == 0 and said[0].size() >= 14, [same, said[0].size(), only.size()])
+	ok("the line Wynn would have said crossing the tub is not said", not said[0].any(func(l): return "Straight through" in l) and not said[1].any(func(l): return "Straight through" in l) and not w.lines.wynn.sit.any(func(l): return "Straight through" in l), w.lines.wynn.sit)
 	var early: Array = w.lines.elenwe.early
 	w.washed = false
 	var one: String = w._line(w._first_note("finish", 0))

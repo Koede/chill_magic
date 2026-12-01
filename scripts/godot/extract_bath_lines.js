@@ -11,5 +11,13 @@ const out = { elenwe: vm.runInNewContext('(' + m[1] + ')') };
 const win = { BATH_SECOND_LINES: {} };
 for (const f of ['wynn-lines.js', 'maren-lines.js']) vm.runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), { window: win });
 Object.assign(out, win.BATH_SECOND_LINES);
+// Lines the web bath says that the Godot port leaves out, as { who: { place: [words] } } (design bible row 70's creator answer):
+// Wynn no longer crosses the tub, so "Straight through" says what she does not do. The web game keeps it.
+const LEFT_OUT = { wynn: { sit: ["I'll go the short way. [giggles] Straight through, I'm afraid."] } };
+for (const who in LEFT_OUT) for (const place in LEFT_OUT[who]) {
+  const was = out[who][place].length;
+  out[who][place] = out[who][place].filter(l => !LEFT_OUT[who][place].includes(l));
+  if (out[who][place].length !== was - LEFT_OUT[who][place].length) throw new Error('left-out line not found: ' + who + ' ' + place);
+}
 fs.writeFileSync(path.join(root, 'godot/CircleRoom/data/bath_lines.json'), JSON.stringify(out, null, 1));
 for (const k in out) console.log(k, Object.keys(out[k]).join(' '));
