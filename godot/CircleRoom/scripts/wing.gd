@@ -137,6 +137,7 @@ func _ready() -> void:
 	Castle.enter(self)
 	if not data.moods.is_empty():
 		set_mood(start, true)
+	_recall()
 	# The settings screen, as in the circle room and the bath. It sits first, so that Esc comes to it last: a page, the
 	# telescope and a seat have it before.
 	var extras := Node.new()
@@ -711,8 +712,8 @@ func _event(e: Dictionary) -> void:
 			keep(e.text.split("\n")[0])
 		say(e.text, 4.5)
 	elif e.type == "secret":
-		keep(e.get("journal", e.text))
 		secrets[e.text] = true
+		keep(e.get("journal", e.text))
 		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
 		say(e.text, 6.0)
 		if extra != null and extra.has_method("secret"):
@@ -729,6 +730,36 @@ func keep(line: String) -> void:
 		journal.append(line)
 		if extra != null and extra.has_method("kept"):
 			extra.kept(line)
+		else:
+			_remember()
+
+## The other rooms' secrets and journal lines, kept while the game runs and in user://wings.json, as the web pages keep
+## them in the browser: room -> {"journal", "secrets"}. A self-check starts with none and leaves the file alone.
+const FOUND := "user://wings.json"
+static var memory := {}
+
+func _recall() -> void:
+	if memory.is_empty() and not Slot.testing(self) and FileAccess.file_exists(FOUND):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(FOUND))
+		if saved is Dictionary:
+			memory = saved
+	if (extra != null and extra.has_method("kept")) or not memory.get(id) is Dictionary:
+		return
+	journal = memory[id].get("journal", []).duplicate()
+	for s in memory[id].get("secrets", []):
+		secrets[s] = true
+	if not secrets.is_empty():
+		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
+	if extra != null and extra.has_method("recalled"):
+		extra.recalled()
+
+func _remember() -> void:
+	memory[id] = {"journal": journal.duplicate(), "secrets": secrets.keys()}
+	if Slot.testing(self):
+		return
+	var f := FileAccess.open(FOUND, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(memory))
 
 ## J: what you have found here
 func open_journal() -> void:

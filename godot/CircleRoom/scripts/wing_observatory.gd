@@ -153,6 +153,10 @@ func _process(dt: float) -> void:
 	var az := az0 + off.x
 	var alt := lerpf(8.0, alt0, open) + off.y * open
 	tube.rotation = Vector3(-deg_to_rad(alt), PI - deg_to_rad(az), 0)
+	for id in room.lights:      # the stove's and the lamps' little flames waver
+		var l: Light3D = room.lights[id]
+		if l is OmniLight3D and room.plays.is_empty():
+			l.light_energy = l.get_meta("energy", l.light_energy) * (1.0 + sin(clock * 11.0 + l.position.x) * 0.05 + sin(clock * 6.0 + l.global_position.x) * 0.04)
 	if fork != null:
 		fork.rotation.y = tube.rotation.y
 	if solved:

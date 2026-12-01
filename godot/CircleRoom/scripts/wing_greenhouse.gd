@@ -42,6 +42,11 @@ var streak_mat := StandardMaterial3D.new()
 var rain_seeds := []
 var own_mats := {}
 
+## found on an earlier visit: the crawlway stays shown, and nothing is told twice
+func recalled() -> void:
+	found_flower = room.secrets.keys().any(func(s): return "blooms only in thunder" in s)
+	told = room.secrets.keys().any(func(s): return "twelve herbs" in s)
+
 func setup(r: Node3D) -> void:
 	room = r
 	named = room.data.named

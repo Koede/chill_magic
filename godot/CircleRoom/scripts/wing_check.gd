@@ -339,6 +339,8 @@ func _ready() -> void:
 	var tree := get_tree()
 	var id_: String = room.id
 	var scene: String = room.scene_file_path
+	var had: Array = room.journal.duplicate()
+	var secret: bool = not room.secrets.is_empty()
 	var left: Dictionary = room.extra.left() if room.extra != null and room.extra.has_method("left") else {}
 	var door: int = -1
 	var want := "res://main.tscn"
@@ -368,6 +370,12 @@ func _ready() -> void:
 			await wait(4.0)
 			ok("Backspace returns to the circle room", there.call("res://main.tscn"))
 		# what a room remembers: go back in and look
+		if left.is_empty() and not had.is_empty() and scene != "":
+			Slot.change_scene(self, scene)
+			await Loading.wait_for(there.bind(scene))
+			await wait(1.0)
+			room = tree.current_scene
+			ok("the room remembers its journal and secrets", room.journal == had and (room.secrets.size() > 0) == secret, [room.journal.size(), room.secrets.size()])
 		if not left.is_empty():
 			Slot.change_scene(self, scene)
 			await Loading.wait_for(there.bind(scene))
