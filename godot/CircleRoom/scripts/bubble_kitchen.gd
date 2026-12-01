@@ -34,7 +34,7 @@ const CUT := [163.2, 237.7]               # the tower wall taken out: the old st
 const ARCH := {                           # bearing in the bubble: half width, sill, spring, crown (above its floor), depth
 	"win": [135.0, 0.8, 0.42, 1.86, 1.98, 0.5], "wash": [175.0, 0.42, 0.0, 1.5, 1.8, 0.36],
 	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4],
-	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 1.9, 1.9, 0.35]}      # the two bookcases sit in recesses
+	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 2.02, 2.02, 0.23]}      # the two bookcases sit in recesses
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -46,6 +46,7 @@ var moved := 0
 var split := 0
 var mats := {}
 var book_xf := []
+var stove_light: Light3D      # its shadow only while the stove burns (FWI-153)
 var book_ink := []
 var jar_xf := []
 var jar_ink := []
@@ -107,7 +108,15 @@ func setup(r) -> void:
 	_downstairs()
 	_lights()
 	_shelve()
+	if room.player.hands.fire.fire_lamp != null:
+		stove_light = room.player.hands.fire.fire_lamp[0]
 	print("bubble: moved %d pieces, split %d, middle %s, radius %.2f, seam %.1f" % [moved, split, mid(), R2, seam()])
+
+# FWI-153: a cold stove gives no light, so its shadow (six views of everything within 12 m, the whole main room through
+# the arch) is drawn only while it burns. The look is the same.
+func _process(_dt: float) -> void:
+	if stove_light != null:
+		stove_light.shadow_enabled = room.player.hands.fire.level > 0.02
 
 # ---------------------------------------------------------------- moving what exists
 func _move() -> void:
@@ -298,6 +307,8 @@ func _follow_seat(t: Dictionary, g: Transform3D) -> void:
 	var me = room.player
 	var old_pos: Callable = t.pos
 	t.pos = func(): return g * old_pos.call()
+	var old_label: Callable = t.label
+	t.label = func(): return old_label.call() if hands.cozy._free(g * old_pos.call()) else ""      # not where Juniper now kneels
 	var old_act: Callable = t.act
 	t.act = func():
 		old_act.call()
@@ -626,11 +637,15 @@ func _threshold() -> void:
 			var along := p1 - p0
 			box(Vector3(0.14, 0.18, along.length() + 0.01), mats.stone, Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (p0 + p1) * 0.5 + Vector3(0, FLOOR + 0.09, 0)))
 		# a short row of books on the lip, near the jamb, and a fern by the stair
-		var fern: Node3D = room.nodes.get("n1614")
-		if fern != null:
-			var copy: Node3D = fern.duplicate()
-			add_child(copy)
-			copy.global_transform = Transform3D(fern.global_basis * Basis.from_scale(Vector3.ONE * 0.8), C + dir(lerpf(hit, far, 0.25)) * (RAD + 0.07) + Vector3(0, FLOOR + 0.18, 0))
+		# by the stair, a small stack of books lying flat
+		var at_stack := C + dir(lerpf(hit, far, 0.25)) * (RAD + 0.07) + Vector3(0, FLOOR + 0.18, 0)
+		var y := 0.0
+		for k in 4:
+			var thick := 0.03 + 0.01 * (k % 2)
+			var turn := Basis(Vector3.UP, deg_to_rad(lerpf(hit, far, 0.25) + 90.0 + (k * 23 % 17) - 8.0))
+			book_xf.append(Transform3D(turn * Basis.from_scale(Vector3(0.2 - k * 0.015, thick, 0.14 - k * 0.01)), at_stack + Vector3(0, y + thick * 0.5, 0)))
+			book_ink.append(Color(INKS[(k * 5 + 2) % INKS.size()]).darkened(0.25))
+			y += thick
 		for k in 7:
 			var a := lerpf(hit, far, 0.62) + signf(far - hit) * rad_to_deg(k * 0.045 / RAD)
 			var bw := 0.035 + 0.01 * (k % 3)
@@ -748,9 +763,9 @@ func _dress() -> void:
 	# a dresser of display cubbies between the stove and the nook (wooden_display_shelves_01, James Ray Cock, CC0), every cubby filled
 	var c := frame(244, o)
 	_fill(_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", c * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9)), c, 5, false)
-	# the bookcase in a recess between the nook and the doorway (wooden_bookshelf_worn, Ulan Cabanilla, CC0)
+	# a second open shelf in a recess between the nook and the doorway (shelf_01 again, 182 triangles: design bible row 54)
 	var b := frame(ARCH.books[0], o)
-	_fill(_model("../../web/assets/furniture/bookcase/wooden_bookshelf_worn.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.books[5] - 0.18)), Vector3(0.7, 0.9, 0.62)), b, 7, true)
+	_fill(_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.books[5])), Vector3(0.95, 0.95, 0.95)), b, 7, true)
 	# a hanging shelf of the painted kind beside the wash stand (hanging_wall_shelf_painted_01, CC0, see web/assets/g1-furniture-arch-textiles)
 	var h := frame(160, o)
 	_fill(_model("../../web/assets/g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb", h * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.05, R2 - 0.01)), Vector3(0.55, 0.55, 0.55)), h, 11, false)

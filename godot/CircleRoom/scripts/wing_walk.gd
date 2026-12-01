@@ -71,11 +71,12 @@ func height(p: Vector2) -> float:
 	var j := clampi(roundi((p.y - g.z0) / (g.cell * 2.0)), 0, int(g.heights.size() / wide) - 1)
 	return y + g.heights[j * wide + i]
 
-## a way in that starts up against the furniture: the web room's collision nudges you out, so find the nearest floor
+## a way in that starts up against the furniture: the web room's collision nudges you out, so find the nearest floor.
+## Also after anything that may leave you off the floor (a ride, getting up, a floor that changes under you).
 func _step_clear() -> void:
 	if cell(pos.x, pos.y, level):
 		return
-	for ring in range(1, 30):
+	for ring in range(1, 80):     # up to 6 m: a ladder rolled away can leave a whole stretch of balcony
 		for k in 24:
 			var p := pos + Vector2.from_angle(k * TAU / 24.0) * ring * 0.08
 			if cell(p.x, p.y, level):
@@ -187,6 +188,7 @@ func stand() -> void:
 	pitch = clampf(pitch, -0.6, 0.6)
 	seat = {}
 	ride = {}
+	_step_clear()     # where you sat from may have closed since (a door, the ladder, a floor the room took back)
 	_stand_height()
 	floor_y -= 0.3
 
@@ -226,6 +228,8 @@ func _process(dt: float) -> void:
 			if ride.mode == "walk":
 				level = ride.level
 				pos = Vector2(position.x, position.z)
+				# a stair or a ladder leaves you where its film ended, which can be a hair off the floor's edge
+				_step_clear()
 				_stand_height()
 			ride = {}
 		rotation = Vector3(pitch, yaw, 0)
@@ -246,7 +250,8 @@ func _process(dt: float) -> void:
 		stride += went
 		if stride > 0.65:
 			stride = 0.0
-			room.sfx("foley/footstep_fir_%d" % (randi() % 4 + 1), 0, -9.0, randf_range(0.92, 1.08))
+			var steps: Array = room.STEPS.get(room.id, ["foley/footstep_fir_%d", 4])
+			room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if room.id != "garden" else -13.0, randf_range(0.92, 1.08))
 		_place(dt)
 	target = look() if seat.is_empty() and ride.is_empty() and not room.panel.visible else -1
 	if target >= 0:
