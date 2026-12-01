@@ -13,7 +13,11 @@ var stride := 0.0
 var target := -1
 var seat := {}        # while sat down or lying: {i, k, view, play}
 var ride := {}        # while a use is moving your eyes: {play, cam, from, mode}
-var held := false     # a room's own code (the telescope) has the camera
+var held := false:    # a room's own code (the telescope) has the camera
+	set(v):
+		held = v
+		held_at = Vector2(yaw, pitch)
+var held_at := Vector2()
 var meshes := {}      # thing -> its MeshInstance3Ds, for aiming at
 
 func _ready() -> void:
@@ -104,8 +108,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if held:
 			room.extra.nudge(e.relative)
 			return
-		yaw -= e.relative.x * 0.0025
-		pitch = clampf(pitch - e.relative.y * 0.0025, -1.45, 1.45)
+		var by: Vector2 = Settings.look(e.relative)      # your look speed, and up and down reversed if you like
+		yaw -= by.x
+		pitch = clampf(pitch - by.y, -1.45, 1.45)
 	elif e is InputEventMouseButton and e.pressed:
 		if room.panel.visible:
 			if e.button_index == MOUSE_BUTTON_LEFT:
@@ -216,6 +221,11 @@ func _ride_camera() -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	if held:
+		# a controller turns your head, and here your head is the telescope
+		if yaw != held_at.x or pitch != held_at.y:
+			room.extra.nudge(Vector2(held_at.x - yaw, held_at.y - pitch) / Settings.MOUSE)
+			yaw = held_at.x
+			pitch = held_at.y
 		target = -1
 		room.hint.text = ""
 		room.dot.visible = false

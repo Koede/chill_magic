@@ -66,6 +66,7 @@ var toast_box := PanelContainer.new()
 var toast := RichTextLabel.new()
 var toast_t := 0.0
 var found := Label.new()
+var title_label := Label.new()
 var panel := ColorRect.new()
 var page := RichTextLabel.new()
 var page_foot := Label.new()
@@ -144,7 +145,11 @@ func _ready() -> void:
 	extras.name = "Extras"
 	add_child(extras)
 	move_child(extras, 0)
-	extras.add_child(load("res://scripts/settings_menu.gd").new())
+	var pad: Node = load("res://scripts/pad.gd").new()      # a controller speaks to the rooms as the keyboard does
+	pad.body = player
+	extras.add_child(pad)
+	pad.menu = load("res://scripts/settings_menu.gd").new()
+	extras.add_child(pad.menu)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
@@ -835,7 +840,7 @@ func _card(border: Color) -> StyleBoxFlat:
 
 func _ui() -> void:
 	add_child(ui)
-	var title := Label.new()
+	var title := title_label
 	title.text = data.title + ("\n" + data.where if data.where != "" else "")
 	title.position = Vector2(16, 12)
 	_label(title, 17)

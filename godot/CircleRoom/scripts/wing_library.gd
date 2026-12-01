@@ -519,6 +519,13 @@ func _thunder(far_: float) -> void:
 func _process(dt: float) -> void:
 	clock += dt
 	_air(dt)
+	var where := "the second gallery" if room.player.level == 1 else "the library floor"
+	if not room.player.ride.is_empty() and room.player.seat.is_empty():
+		where = "on the spiral stair"
+	elif nook:
+		where = "the Lantern Nook"
+	room.title_label.text = room.data.title + "
+" + where
 	match_t = maxf(0.0, match_t - dt)
 	match_stick.visible = match_t > 0.0
 	for i in candles:
