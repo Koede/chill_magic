@@ -156,8 +156,9 @@ func _walk() -> void:
 		step.pitch_scale = randf_range(0.84, 0.94)
 		step.play()
 		return
-	# the sunken den is laid with rugs, the rest is fir boards
-	step.stream = load("res://audio/footstep_%s_%d.ogg" % ["rug" if room.player.floor_y < -0.1 else "fir", randi_range(1, 4)])
+	# the sunken den is laid with rugs, the rest is fir boards, and so is the hallway beyond the blue door
+	var boards: bool = room.player.floor_y >= -0.1 or room.player.in_hall()
+	step.stream = load("res://audio/footstep_%s_%d.ogg" % ["fir" if boards else "rug", randi_range(1, 4)])
 	step.pitch_scale = randf_range(0.94, 1.06)
 	step.play()
 
