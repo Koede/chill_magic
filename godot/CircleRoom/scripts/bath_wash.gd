@@ -1,5 +1,6 @@
 class_name BathWash
 extends Node
+const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class name is unknown until the project is imported again
 ## The wash ritual: four presses of E (warm + hair, back + rinse, towel, tea), ported from web/bathhouse/lb-scene.js STEPS on main.
 ## Timings and spots are the web's (LB.spots / LB.paths in lb-shell.js); lines come from data/bath_lines.json
 ## (scripts/godot/extract_bath_lines.js). The attendants' poses and walking are in bath_folk.gd. No arm IK yet.
@@ -31,8 +32,8 @@ func setup(bath: Node3D) -> void:
 	b.use.prompt = _prompt
 	# a plain towel prop (the baked model has none): it waits on the tub rim, is carried over for the towel step, then goes away
 	towel = MeshInstance3D.new()
-	towel.mesh = BathCloth.folded(Vector3(0.5, 0.05, 0.22))
-	towel.material_override = BathCloth.terry(BathCloth.CREAM, BathCloth.SAGE)
+	towel.mesh = Cloth.folded(Vector3(0.5, 0.05, 0.22))
+	towel.material_override = Cloth.terry(Cloth.CREAM, Cloth.SAGE)
 	towel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	towel.visible = false
 	b.add_child(towel)
