@@ -8,9 +8,10 @@ extends Node3D
 const AT := Vector3(3.2, 0.5, 6.71)
 const NAMES := {"elenwe": "Elenwë", "wynn": "Wynn"}
 const WHO := {"elenwe": "elenwe", "wynn": "second"}
-# where each helper kneels: wide of the tray while you make up the bowl, closer (on your left and right) while you lie back
-const WORK := {"elenwe": Vector3(4.12, 0.06, 6.40), "wynn": Vector3(2.28, 0.06, 6.40)}
-const KNEEL := {"elenwe": Vector3(3.84, 0.06, 6.42), "wynn": Vector3(2.56, 0.06, 6.42)}
+# where each helper sits: on the two poufs either side of the tray (kneeling beside them put her knees and hips inside
+# the pouf). The same seats while you make up the bowl and while you lie back; only which way she faces changes.
+const WORK := {"elenwe": Vector3(3.95, 0.42, 6.50), "wynn": Vector3(2.45, 0.42, 6.50)}
+const KNEEL := WORK
 const LIE_EYE := Vector3(3.2, 0.86, 5.67)
 const LIE_FOV := 84.0       # lying back the view opens wider, so both of them are in it
 const SIT_FOV := 68.0
@@ -247,9 +248,9 @@ func _kneel(spots: Dictionary) -> void:
 		if not b.folk.has(WHO[who]):
 			continue
 		var at: Vector3 = spots[who]
-		var to := Vector2(LIE_EYE.x - at.x, LIE_EYE.z - at.z + 0.25)
+		var to := Vector2(AT.x - at.x, 6.2 - at.z)      # toward the gap between the settee and the tray: her feet go there, not under either
 		var role := "elenwe" if who == "elenwe" else "second"
-		b.actors.anim.spots[role]["pipe"] = {"x": at.x, "y": at.y, "z": at.z, "yaw": atan2(-to.x, -to.y), "pose": "kneel"}
+		b.actors.anim.spots[role]["pipe"] = {"x": at.x, "y": at.y, "z": at.z, "yaw": atan2(-to.x, -to.y), "pose": "sitpouf"}
 		b.actors.driven[WHO[who]] = true
 		b.actors.go(WHO[who], "pipe", true)
 
