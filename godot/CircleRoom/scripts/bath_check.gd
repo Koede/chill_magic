@@ -151,7 +151,8 @@ func _her_body() -> void:
 			her_seen += get_process_delta_time()
 			return
 
-# The jug over your hair (design bible row 69): when its water shows, whether it sounds, and whether it is in your picture.
+# The jugs over you, hair wash and rinse (design bible row 69): when their water shows, whether it sounds, and whether it
+# is in your picture.
 var hair := {"runs": [], "falling": 0, "heard": 0, "seen": 0, "left": 0}
 var _hair_part := ""
 var _hair_clock := 0.0
@@ -196,13 +197,17 @@ func _water_left() -> bool:
 
 func hair_checks() -> void:
 	var runs: Array = hair.runs
-	ok("the jug over your hair shows once, in the hair wash, about 3.4 s in, for about 2 s (row 69)", runs.size() == 1 and runs[0][0] == "step0" and absf(runs[0][1] - 3.43) < 0.35 and absf(runs[0][2] - 2.0) < 0.4, runs)
+	var shows := func(n: int, part: String, at: float, long: float) -> bool:
+		return runs.size() == 2 and runs[n][0] == part and absf(runs[n][1] - at) < 0.35 and absf(runs[n][2] - long) < 0.4
+	ok("the jug over your hair shows once, in the hair wash, about 3.4 s in, for about 2 s (row 69)", shows.call(0, "step0", 3.43, 2.0), runs)
+	# the recorded rinse's two jugs overlap: one fall of water from the first tipped to the last, about 14.9 to 17.5 s
+	ok("the rinse shows once, in the rinse, for as long as its jugs pour (row 69)", shows.call(1, "step1", 14.87 if b.wash is BathTake else 7.8, 2.63), runs)
 	ok("its water and foam fall inside your picture", hair.falling > 10 and hair.seen >= hair.falling * 0.95, "%d of %d frames" % [hair.seen, hair.falling])
 	ok("and are heard as they fall", hair.falling > 10 and hair.heard >= hair.falling - 1, "%d of %d frames" % [hair.heard, hair.falling])
 	ok("and are gone once the jug is tipped back", hair.left == 0 and not b.water.over.on and not _water_left(), hair.left)
 
-# The hair pour on its own, from your own eyes, with its checks; with a window, pictures through it go to --out=<folder>
-# (default shots/hair/):  grid_run.py --path <here> --scene res://scenes/bath.tscn -- --bathtest --hair [--second=maren]
+# The hair pour and the rinse on their own, from your own eyes, with their checks; with a window, pictures through them go
+# to --out=<folder> (default shots/hair/):  grid_run.py --path <here> --scene res://scenes/bath.tscn -- --bathtest --hair [--second=maren]
 func hair_alone() -> void:
 	var out := "res://shots/hair"
 	for a in Slot.args(self):
@@ -224,41 +229,47 @@ func hair_alone() -> void:
 	b.wash.enter()
 	while b.wash.busy:
 		await wait(0.1)
-	b.wash.press()
-	var times := [2.8, 3.6, 3.9, 4.3, 4.8, 5.3, 5.65, 6.4]
-	var clock := 0.0
-	while b.wash.busy:
-		await get_tree().process_frame
-		clock = b.wash.t if b.wash is BathTake else clock + get_process_delta_time()
-		if drawn:
-			eyes.global_transform = b.cam.global_transform
-			eyes.fov = b.cam.fov
-			eyes.near = b.cam.near
-			if not times.is_empty() and clock >= times[0]:
-				var at: float = times.pop_front()
-				await RenderingServer.frame_post_draw
-				vp.get_texture().get_image().save_png("%s/%s_%04.1f.png" % [out, b.second_name, at])
-				print("HAIR picture at %.2f s, yaw %.3f pitch %.3f, ropes in view %d" % [clock, b.yaw, b.pitch, _ropes_in_picture()])
+	var rinse := [14.6, 15.3, 16.2, 17.2, 18.2] if b.wash is BathTake else [7.5, 8.3, 9.2, 10.2, 11.2]
+	for part in [["hair", [2.8, 3.6, 3.9, 4.3, 4.8, 5.3, 5.65, 6.4]], ["rinse", rinse]]:
+		b.wash.press()
+		var times: Array = part[1]
+		var clock := 0.0
+		while b.wash.busy:
+			await get_tree().process_frame
+			clock = b.wash.t if b.wash is BathTake else clock + get_process_delta_time()
+			if drawn:
+				eyes.global_transform = b.cam.global_transform
+				eyes.fov = b.cam.fov
+				eyes.near = b.cam.near
+				if not times.is_empty() and clock >= times[0]:
+					var at: float = times.pop_front()
+					await RenderingServer.frame_post_draw
+					vp.get_texture().get_image().save_png("%s/%s_%s_%04.1f.png" % [out, b.second_name, part[0], at])
+					print("HAIR picture, %s at %.2f s, yaw %.3f pitch %.3f, ropes in view %d" % [part[0], clock, b.yaw, b.pitch, _ropes_in_picture()])
 	await wait(2.0)
 	hair_checks()
 
-# standing up while the jug pours takes its water away with you
+# standing up while a jug pours takes its water and its noise away: once in the hair wash, once in the rinse
 func hair_left_early() -> void:
-	await wait(7.0)
-	b.wash.enter()
-	while b.wash.busy:
-		await wait(0.1)
-	b.wash.press()
-	while not b.water.over.on and b.wash.busy:
-		await wait(0.1)
-	await wait(0.5)
-	var was: bool = b.water.over.on
-	b.wash.busy = false
-	b.wash.leave()
-	await wait(b.water.over.TAIL + 0.3)
-	ok("standing up during the pour takes its water with it", was and not b.water.over.on and not _water_left(), was)
-	while b.wash.leaving:
-		await wait(0.1)
+	for part in 2:
+		await wait(7.0)
+		b.wash.enter()
+		while b.wash.busy:
+			await wait(0.1)
+		for n in part + 1:
+			while b.wash.busy:
+				await wait(0.1)
+			b.wash.press()
+		while not b.water.over.on and b.wash.busy:
+			await wait(0.1)
+		await wait(0.5 if part == 0 else 1.5)      # in the rinse, with both jugs tipped
+		var was: bool = b.water.over.on
+		b.wash.busy = false
+		b.wash.leave()
+		await wait(b.water.over.TAIL + 0.3)
+		ok("standing up during the %s takes its water with it" % ["pour", "rinse"][part], was and not b.water.over.on and not b.sound.pouring and not _water_left(), was)
+		while b.wash.leaving:
+			await wait(0.1)
 
 # design bible row 69: the web page's still figures are out of the room's model (scripts/godot/slim_glb.py
 # --drop-figures). A fail here on an unchanged model means this copy still holds the old import.

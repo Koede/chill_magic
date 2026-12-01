@@ -3,7 +3,7 @@ extends Node3D
 ## Water look for the bath: the exported flat blue is replaced by a shader, the lion pours into the tub, steam hangs over it,
 ## drifting iridescent bubbles rise from the water and Wynn carries her cloud of rainbow bubbles. Geometry numbers come from
 ## web/bathhouse/lb-water.js (Y, the tub opening, LMOUTH, LIMPACT). The bath calls pour(on), steam(level), foam(level), splash(x, z),
-## and hair_pour(on) while a jug is poured over your hair.
+## and hair_pour(on) while a jug is poured over you.
 
 const WATER_Y := -0.12
 const TUB_MIN := Vector3(2.0, WATER_Y, 1.3)
@@ -256,7 +256,7 @@ func splash(x: float, z: float) -> void:
 	splash_p.position = LIMPACT
 	splash_p.emitting = stream_on
 
-var over: HairPour                   # the jug poured over your hair (HairPour, below)
+var over: HairPour                   # the jug poured over you (HairPour, below)
 
 func use_hair_pour(cam: Camera3D) -> void:
 	over = HairPour.new()
@@ -269,8 +269,8 @@ func hair_pour(on: bool) -> void:
 
 class HairPour:
 	extends Node3D
-	## The jug poured over your hair. Your view stays turned away from the one who pours (design bible rows 68 and 69), so
-	## the water itself shows it: ropes of water, drops and foam fall in front of you from just above your view down into
+	## The jugs poured over you, for your hair and for the rinse. Your view stays turned away from the one who pours (design
+	## bible rows 68 and 69), so the water itself shows it: ropes of water, drops and foam fall in front of you from just above your view down into
 	## the bath, with a splash where they land. It falls in front of whichever way you look, never turns your view, and it is
 	## water and foam only: decoration, never covering anyone (row 42).
 

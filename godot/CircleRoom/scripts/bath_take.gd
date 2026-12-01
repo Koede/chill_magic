@@ -9,7 +9,8 @@ const BASINS := [2.85, 4.15]
 # where the recording seats you in the tub, and how far your eyes rest away from Elenwë, who sits on your left there
 const SEAT := Vector2(3.20, 1.54)
 const AWAY := 0.14
-const HAIR_WASH := "step0"      # the part whose jug is poured over your hair
+const OVER_YOU := ["step0", "step1"]      # the parts whose jugs are poured over you: the hair wash and the rinse
+var jugs := 0                              # how many are tipped at once: in the rinse the second starts before the first ends
 const IDS := {"elenwe": "elenwe", "wynn": "second"}
 
 var data: Dictionary
@@ -269,6 +270,7 @@ func ask_for_pipe() -> void:
 func _play(n: String) -> void:
 	take_name = n
 	take = data.takes[n]
+	jugs = 0
 	t = 0.0
 	next_event = 0
 	playing = true
@@ -599,9 +601,10 @@ func _cue(kind: String, a: Array) -> void:
 			if a[1] == "lion":
 				_fx("pour", [a[0]])
 			else:
-				b.sound.pour(a[0])
-				if take_name == HAIR_WASH:      # your view is turned from the one pouring: the water falls in front of you (row 69)
-					_fx("hair_pour", [a[0]])
+				jugs = maxi(0, jugs + (1 if a[0] else -1))
+				b.sound.pour(jugs > 0)      # heard for as long as any jug pours
+				if take_name in OVER_YOU:      # your view is turned from the one pouring: the water falls in front of you (row 69)
+					_fx("hair_pour", [jugs > 0])
 		"steam":
 			_fx("steam", [a[0]])
 		"splash":
@@ -668,6 +671,7 @@ func _done() -> void:
 	_fx("pour", [false])
 	b.sound.pour(false)
 	_fx("hair_pour", [false])
+	jugs = 0
 	cup_steam.emitting = false
 	_show_you(false)
 	for s in streams:

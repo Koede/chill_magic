@@ -18,6 +18,8 @@ const TUB := {"x": 3.20, "z": 1.70, "y": -0.46, "yaw": PI, "eye": 0.84}      # f
 const SETTEE := {"x": 3.20, "z": 5.95, "y": 0.0, "yaw": PI, "eye": 1.24}
 const POUR_AT := 3.4      # seconds into the hair wash that the jug is tipped over your hair, as in the recorded wash,
 const POUR_FOR := 2.0     # and how long it pours
+const RINSE_AT := 0.3     # seconds after her rinsing words that the rinse is poured over you,
+const RINSE_FOR := 2.6    # for as long as the recorded wash's two jugs pour
 
 var b: Node3D
 var lines: Dictionary
@@ -120,7 +122,8 @@ func _fx(method: String, args := []) -> void:
 	if b.has_method(method):
 		b.callv(method, args)
 
-# the jug over your hair: the water you see, and its own sound by your head, since the lion is already running
+# a jug over you (the hair wash, the rinse): the water you see, and its own sound by your head, since the lion is
+# already running
 func _hair_pour(on_: bool) -> void:
 	_fx("hair_pour", [on_])
 	b.sound.pour_over(on_)
@@ -184,7 +187,11 @@ func press() -> void:
 			place("elenwe", "rim", 0.8)
 			place("second", "feet", 0.8)
 			say("elenwe", "rinse")
-			if not await _wait(3.0): return
+			if not await _wait(RINSE_AT): return
+			_hair_pour(true)
+			if not await _wait(RINSE_FOR): return
+			_hair_pour(false)
+			if not await _wait(3.0 - RINSE_AT - RINSE_FOR): return
 			say("second", "rinse")
 			if not await _wait(1.5): return
 			_fx("foam", [0.0])
