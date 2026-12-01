@@ -108,6 +108,8 @@ func _ready() -> void:
 	if only in ["", "walks"] and on:
 		await _walks()
 		await _sounds()
+	if only in ["", "seats"] and on:
+		await _seats()
 	if only == "desk" and on:
 		await _desk()
 	if only in ["", "speed"]:
@@ -266,6 +268,48 @@ func _desk() -> void:
 			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
 	desk.on = was_on
 
+# FWI-143: every seat up here is offered when you look at it, E sits you down on it at the right height looking in, and E
+# stands you up on the kitchen floor again
+func _seats() -> void:
+	var h = me.hands
+	if not room.parts.tea.on:
+		room.flip("tea")
+		await get_tree().create_timer(3.2).timeout
+	for id in ["tea_cushion", "tea0", "tea1", "tea2", "bay", "nook_sit"]:
+		var t: Dictionary = {}
+		for x in h.list:
+			if x.id == id:
+				t = x
+		if t.is_empty():
+			continue
+		var at: Vector3 = t.pos.call()
+		if not h.cozy._free(at):
+			print("seat %s is Juniper's just now" % id)
+			continue
+		var offered := false
+		var instead := {}
+		for k in 108:      # some place round it, near or a step back, from which looking at it offers it
+			var from: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(k * PI / 18.0) * [0.45, 0.75, 1.1][k / 36]
+			if not me.clear_at(from) or absf(me.floor_at(from) - B.FLOOR) > 0.02:
+				continue
+			view(from, at)
+			await frames(3)
+			if me.target == id:
+				offered = true
+				break
+			instead[me.target] = [from, snappedf(me.position.distance_to(at), 0.01)]
+		ok("seat %s is offered" % id, offered, me.target if offered else [at, instead])
+		if not offered:
+			continue
+		me.use()
+		await get_tree().create_timer(1.8).timeout
+		var sat: bool = not h.seat.is_empty() and h.seat.id in [id, id.trim_suffix("_sit")]
+		var eye: Vector3 = me.position
+		ok("you sit there", sat and eye.y > B.FLOOR + 0.35 and eye.y < B.FLOOR + 1.5 and B.flat2(eye).distance_to(B.flat2(at)) < 0.9, [h.seat.get("id", ""), eye])
+		h.stand()
+		await get_tree().create_timer(1.0).timeout
+		ok("and stand up again up here", h.seat.is_empty() and absf(me.floor_at(me.pos) - B.FLOOR) < 0.02 and me.clear_at(me.pos), me.pos)
+
 # FWI-168: what you hear of the stove, the kettle and the tea comes from where they now stand, up in the kitchen
 func _sounds() -> void:
 	var h = me.hands
@@ -347,9 +391,23 @@ func _speed() -> void:
 		await frames(200)
 		var ms := (Time.get_ticks_usec() - from) / 200000.0
 		print("speed %s, %s: %.1f ms (%.0f fps), %d draws" % ["with" if on else "without", s, ms, 1000.0 / ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var merge = room.get_node_or_null("ShadowMerge")
+	if merge != null:
+		for i in 12000:
+			if not merge.waiting and merge.queue.is_empty():
+				break
+			await get_tree().process_frame
+		ok("the still pieces' shadows are gathered", merge.gathered > 500, "%d pieces in %d patches" % [merge.gathered, merge.patches.size()])
 	for s in spots:
 		view(spots[s][0], spots[s][1])
-		await _cost(s)
+		for on_ in ([false, true] if merge != null else [true]):
+			if merge != null:
+				merge.show_merged(on_)
+			await _cost(s + (" merged" if merge != null and on_ else ""))
+			if merge != null:
+				await shot("merge_%d_%s" % [spots.keys().find(s), "after" if on_ else "before"])
+	if merge != null:
+		ok("nothing gathered moved by itself", merge.put_back == 0, merge.put_back)
 	if Slot.has(self, "--lights"):
 		await _cost_of_lights(room)
 	if on:      # FWI-153: what the view back through the arch costs, piece by piece (each put back after)

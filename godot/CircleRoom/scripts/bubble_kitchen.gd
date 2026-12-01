@@ -354,8 +354,19 @@ func _follow_seat(t: Dictionary, g: Transform3D) -> void:
 	var me = room.player
 	var old_pos: Callable = t.pos
 	t.pos = func(): return g * old_pos.call()
+	if t.id.begins_with("tea"):      # low cushions: at the web's 1.6 m you had to stand on one before it was offered
+		t.range = maxf(t.range, 1.75)
 	var old_label: Callable = t.label
-	t.label = func(): return old_label.call() if hands.cozy._free(g * old_pos.call()) else ""      # not where Juniper now kneels
+	t.label = func():
+		if not hands.cozy._free(g * old_pos.call()):      # not where Juniper now kneels
+			return ""
+		# coming up the stair there is a cushion between you and the table: looked at squarely, the table is what you get
+		if t.id.begins_with("tea") and hands.seat.is_empty():
+			var ahead: Vector3 = -me.global_basis.z
+			var to_table: Vector3 = (room.parts.tea.pos - me.position).normalized()
+			if ahead.dot(to_table) > 0.985 and ahead.dot(to_table) > ahead.dot((t.pos.call() - me.position).normalized()):
+				return ""
+		return old_label.call()
 	var old_act: Callable = t.act
 	t.act = func():
 		old_act.call()
