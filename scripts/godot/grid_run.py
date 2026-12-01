@@ -115,10 +115,23 @@ def unknown_classes(game: Path) -> list:
     return sorted(names)
 
 
+def unready(game: Path) -> list:
+    """What an import must see to first: classes Godot has not been told about, and recordings, models and pictures a
+    merge brought whose imported copy is not here yet (they would load as nothing)."""
+    left = unknown_classes(game)
+    for note in game.rglob("*.import"):
+        if ".godot" in note.relative_to(game).parts:
+            continue
+        made = re.search(r'^path="res://([^"]+)"', note.read_text(encoding="utf-8", errors="replace"), re.M)
+        if made and not (game / made[1]).exists() and note.with_suffix("").exists():
+            left.append(note.stem)
+    return left
+
+
 def import_if_needed(game: Path, env: dict) -> None:
-    """Runs a headless import first when a class is unknown. One import at a time per project: others wait for it."""
+    """Runs a headless import first when a class or a recording, model or picture is unknown. One import at a time per project: others wait for it."""
     lock = game / ".godot" / "grid_import.lock"
-    while unknown_classes(game):
+    while unready(game):
         lock.parent.mkdir(parents=True, exist_ok=True)
         try:
             with open(lock, "x") as f:
@@ -134,17 +147,17 @@ def import_if_needed(game: Path, env: dict) -> None:
             time.sleep(2)
             continue
         try:
-            names = unknown_classes(game)
+            names = unready(game)
             if names:
-                print(f"grid: importing first, new class names: {', '.join(names)}", flush=True)
+                print(f"grid: importing first, new here: {', '.join(names[:8])}{' ...' if len(names) > 8 else ''}", flush=True)
             for attempt in (1, 2):
-                if not unknown_classes(game):
+                if not unready(game):
                     break
                 if attempt == 2:      # an import can crash on a stale editor cache
                     shutil.rmtree(game / ".godot" / "editor", ignore_errors=True)
                 with contextlib.suppress(subprocess.TimeoutExpired):
                     subprocess.run([str(GODOT), "--headless", "--path", str(game), "--import"], capture_output=True, timeout=600, env=env)
-            left = unknown_classes(game)
+            left = unready(game)
             if left:
                 print(f"grid: still unknown after importing: {', '.join(left)}", flush=True)
         finally:
