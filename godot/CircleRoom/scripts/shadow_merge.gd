@@ -37,6 +37,8 @@ func setup(r) -> void:
 				moving[room.folk.figures[who][k]] = true
 
 func _process(_dt: float) -> void:
+	if room.player.run != null and room.player.run.away:
+		return      # far down the hallway the tower is put away on purpose: its pieces are not "gone"
 	if waiting:
 		var fix = room.get_node_or_null("MeshFix")
 		if fix != null and not fix.pending.is_empty():
