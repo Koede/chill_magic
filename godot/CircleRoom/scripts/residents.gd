@@ -7,15 +7,18 @@ extends Node
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
 const DATA := "res://data/residents.json"
-const BUILT := ["circle"]               # rooms that exist in Godot today
+const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden"]   # rooms built in Godot today
 const PERCH_Y := 1.4
 
 var room
+var room_id := "circle"                 # which room this is: circle, or a wing's id (observatory, library, ...)
 var people := {}                        # id -> Node3D (figure in this room)
 var records := []                       # the residents this room places, for the residents check
+var talk_wired := false                 # true once E-to-talk reaches a figure here; the check fails a model that cannot be spoken to
 
-func setup(r) -> void:
+func setup(r, id := "circle") -> void:
 	room = r
+	room_id = id
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	if data == null:
 		return
@@ -41,8 +44,8 @@ func setup(r) -> void:
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:
-		return rec.room == "circle"
-	return rec.fallback == "circle"
+		return rec.room == room_id
+	return rec.fallback == room_id
 
 func tone(id: String) -> String:
 	return people[id].get_meta("resident").tone if people.has(id) else ""
