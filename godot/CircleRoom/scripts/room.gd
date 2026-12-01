@@ -95,6 +95,12 @@ func _ready() -> void:
 	add_child(wings)
 	wings.setup(self)
 	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "room")      # rounded edges, cushions, books, reflections
+	var residents = load("res://scripts/residents.gd").new()   # castle residents placed here (data/residents.json)
+	residents.name = "Residents"
+	add_child(residents)
+	residents.setup(self)
+	if Slot.has(self, "--residentstest"):
+		add_child(load("res://scripts/residents_check.gd").new())
 	load("res://scripts/bubble_check.gd").start(self)      # the kitchen (scripts/bubble_kitchen.gd); -- --nobubble leaves it out
 	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
 		add_child(load("res://scripts/extra_check.gd").new())
