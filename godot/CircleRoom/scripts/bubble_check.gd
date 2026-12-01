@@ -221,6 +221,11 @@ func _walk(title: String, points: Array) -> void:
 	ok(title, true, "highest floor %.2f, largest step in one frame %.3f" % [highest, leap])
 
 func _walks() -> void:
+	# FWI-271: everything the kitchen shows comes from inside the project, so an exported game has it too
+	var kitchen = room.get_node("BubbleKitchen")
+	var inside: bool = kitchen.loaded.all(func(p): return p.begins_with("res://model/kitchen/") and ResourceLoader.get_dependencies(p).is_empty())
+	print("kitchen: %d books, %d jars" % [kitchen.book_xf.size(), kitchen.jar_xf.size()])
+	ok("the shelves and the fire pit come from inside the project, whole", kitchen.loaded.size() == 5 and inside, kitchen.loaded)
 	view(old2(20, 0.8), old3(TH_(), 2.0, 1.0))
 	await frames(5)
 	await _walk("you walk up the stair", [old2(TH_(), 1.2), new2(20, 1.2), new2(80, 1.6)])
