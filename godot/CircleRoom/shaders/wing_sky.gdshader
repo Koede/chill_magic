@@ -2,6 +2,8 @@
 shader_type sky;
 uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uGnd; uniform vec3 uSunDir; uniform vec3 uSunCol;
 uniform vec3 uMoonDir; uniform vec3 uCloudLit; uniform vec3 uCloudDark;
+uniform vec3 uEnvTop = vec3(0.4); uniform vec3 uEnvHor = vec3(0.5); uniform vec3 uEnvGnd = vec3(0.1);
+uniform float uLand = 0.0;      // 1: the sea and wooded headlands below, for rooms with none of their own
 uniform float uStars; uniform float uCloud; uniform float uMoon; uniform float uFlash; uniform float uMist;
 // A hash of the whole-numbered lattice point. The web page's fract() hash came out differently for one point in the two
 // cells that share it (the compiler folds i + 1 into the product), so the clouds broke into tiles.
@@ -39,5 +41,28 @@ void sky() {
 		col += vec3(0.65, 0.72, 1.0) * uFlash * (0.35 + c * 1.4);
 	}
 	col = mix(col, uHor * 0.95 + vec3(0.04), uMist * (1.0 - smoothstep(0.0, 0.55, h)) * 0.85);
+	if (uLand > 0.5) {
+		float az = atan(d.x, d.z);
+		vec3 haze = uHor * 0.92;
+		// the sea, paler toward the horizon
+		if (h < 0.0) {
+			float k = clamp(-h * 4.0, 0.0, 1.0);
+			float wave = vn(vec2(az * 70.0, 3.0 / (-h + 0.04) + TIME * 0.35));
+			col = mix(haze, uGnd * vec3(0.7, 0.95, 1.15), pow(k, 0.5)) * (0.94 + 0.1 * wave);
+		}
+		// three ranges of headland, each nearer, darker and lower, with firs along the nearest two
+		for (int i = 0; i < 3; i++) {
+			float fi = float(i);
+			vec2 at = vec2(sin(az), cos(az));
+			float ridge = 0.075 - 0.05 * fi + 0.13 * (fbm(at * (2.0 + fi * 1.4) + 11.0 * fi) - 0.5);
+			float firs = i == 0 ? 0.0 : (0.012 + 0.012 * fi) * pow(abs(fract(az * (26.0 + 9.0 * fi)) - 0.5) * 2.0, 1.5) * (0.5 + 0.8 * vn(vec2(az * 40.0, fi)));
+			float edge = ridge + firs;
+			vec3 wood = mix(haze, uGnd * vec3(0.55, 0.8, 0.6), 0.35 + 0.3 * fi);
+			col = mix(col, wood + uFlash * 0.05, smoothstep(edge + 0.002, edge - 0.002, h));
+		}
+	}
+	if (AT_CUBEMAP_PASS && uLand > 0.5) {      // brass and glass go on reflecting the room's own warm surroundings
+		col = h > 0.0 ? mix(uEnvHor, uEnvTop, sqrt(h)) : mix(uEnvHor, uEnvGnd, sqrt(-h));
+	}
 	COLOR = col;
 }

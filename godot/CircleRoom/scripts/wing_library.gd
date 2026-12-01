@@ -409,7 +409,7 @@ func _hall() -> void:
 		due[v] = rng.randf_range(2.0, VOICES[v][2])
 	# flames never hold still: the fire, the hanging lanterns and the far candles (web/library/index.html frame()).
 	# The reading lamps under their shades do, and the candles you light have their own.
-	var lamps := float(12.0 / PI * room.tune.light)
+	var lamps := float(room.Mend.LAMP / PI * room.tune.light)
 	for id in room.lights:
 		var l: Light3D = room.lights[id]
 		if l is OmniLight3D and not id in named.candleLights and absf(l.get_meta("energy", 0.0) - lamps) > 0.001:

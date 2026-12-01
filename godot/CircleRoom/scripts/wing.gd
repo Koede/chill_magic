@@ -858,6 +858,14 @@ func _ui() -> void:
 	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hint.offset_bottom = -70
 	_label(hint, 22)
+	# the same backing as the spoken lines, or it cannot be read over pale things (FWI-125)
+	var back := _card(Color(0.94, 0.84, 0.63, 0.3))
+	back.content_margin_top = 5
+	back.content_margin_bottom = 5
+	hint.add_theme_stylebox_override("normal", back)
+	for l in [title, found]:
+		l.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.85))
+		l.add_theme_constant_override("outline_size", 5)
 	toast_box.add_theme_stylebox_override("panel", _card(Color(0.94, 0.84, 0.63, 0.4)))
 	toast.bbcode_enabled = true
 	toast.fit_content = true
