@@ -235,6 +235,75 @@ def dent():
     Image.fromarray(np.dstack([rgb, a * 235]).astype(np.uint8), "RGBA").filter(ImageFilter.GaussianBlur(2)).save(OUT / "paint_dent.png")
 
 
+def rug():
+    """The Entrance Hall's rug, 1.8 by 2.0 m, in the palette's wools: borders, a field of small crosses, and an
+    eight-point star that answers the compass rose it reaches to. Already coloured."""
+    w, h, k = 896, 1024, 2
+    oxblood, deep, mustard, cream, moss, teal = (108, 52, 46), (74, 34, 32), (185, 138, 60), (222, 208, 180), (79, 98, 56), (47, 100, 112)
+    im = Image.new("RGB", (w * k, h * k), deep)
+    d = ImageDraw.Draw(im)
+
+    def ring(inset, colour):
+        d.rectangle([inset * k, inset * k, (w - inset) * k - 1, (h - inset) * k - 1], fill=colour)
+
+    def poly(points, colour):
+        d.polygon([(x * k, y * k) for x, y in points], fill=colour)
+
+    def diamond(x, y, rx, ry, colour):
+        poly([(x - rx, y), (x, y - ry), (x + rx, y), (x, y + ry)], colour)
+
+    ring(14, cream); ring(24, moss); ring(44, cream); ring(50, mustard); ring(122, cream); ring(128, deep); ring(144, oxblood)
+    # the broad border: diamonds turn about, with a pip between each pair
+    for along, across in ((w, h), (h, w)):
+        count = round((along - 172) / 64)
+        step = (along - 172) / count
+        for i in range(count + 1):
+            u = 86 + i * step
+            for v in (86, across - 86):
+                x, y = (u, v) if along == w else (v, u)
+                diamond(x, y, 27, 27, deep if i % 2 else teal)
+                diamond(x, y, 17, 17, cream if i % 2 else mustard)
+                diamond(x, y, 7, 7, oxblood)
+                if i < count:
+                    px, py = (u + step / 2, v) if along == w else (v, u + step / 2)
+                    diamond(px, py, 6, 6, deep)
+    # the field's little crosses
+    for row, y in enumerate(range(190, h - 170, 58)):
+        for x in range(190 + (row % 2) * 29, w - 170, 58):
+            for rx, ry in ((9, 3), (3, 9)):
+                d.rectangle([(x - rx) * k, (y - ry) * k, (x + rx) * k, (y + ry) * k], fill=(150, 92, 66))
+    # corner pieces and the star
+    cx, cy = w / 2, h / 2
+    for sx in (1, -1):
+        for sy in (1, -1):
+            x, y = cx - sx * (cx - 144), cy - sy * (cy - 144)
+            poly([(x, y), (x + sx * 150, y), (x, y + sy * 150)], cream)
+            poly([(x, y), (x + sx * 136, y), (x, y + sy * 136)], moss)
+            poly([(x, y), (x + sx * 66, y), (x, y + sy * 66)], mustard)
+    diamond(cx, cy, 262, 318, cream); diamond(cx, cy, 250, 304, moss); diamond(cx, cy, 214, 262, deep)
+
+    def star(points, outer, inner, turn, colour):
+        angles = [turn + i * np.pi / points for i in range(points * 2)]
+        poly([(cx + np.sin(a) * (inner if i % 2 else outer), cy - np.cos(a) * (inner if i % 2 else outer)) for i, a in enumerate(angles)], colour)
+
+    star(8, 178, 96, np.pi / 8, teal)
+    star(4, 206, 62, np.pi / 4, mustard)
+    star(4, 236, 58, 0.0, cream)
+    for r, colour in ((50, deep), (38, mustard), (20, oxblood), (8, cream)):
+        d.ellipse([(cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k], fill=colour)
+    rgb = np.asarray(im.resize((w, h), Image.LANCZOS).filter(ImageFilter.GaussianBlur(0.8)), float)
+    # wool: rows of knots, patches the dye took differently, and the middle walked a little pale
+    own = np.random.default_rng(11)
+    knots = 1 + 0.045 * np.sin(np.arange(h) * np.pi / 3)[:, None] + 0.03 * np.sin(np.arange(w) * np.pi / 4)[None, :]
+    patch = np.asarray(Image.fromarray((own.random((16, 14)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), float) / 255 - 0.5
+    fleck = own.normal(0, 0.025, (h // 2, w // 2)).repeat(2, 0).repeat(2, 1)
+    y, x = np.mgrid[0:h, 0:w]
+    worn = np.exp(-(((x - cx) / 210) ** 2 + ((y - cy) / 520) ** 2))
+    rgb = rgb * (knots + 0.10 * patch + fleck)[..., None]
+    rgb += (np.array([196, 170, 140]) - rgb) * (0.10 * worn)[..., None]
+    Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).save(OUT / "paint_rug.jpg", quality=90)
+
+
 def main():
     save("plaster", 0.93 + 0.035 * noise(110, 70) + 0.018 * noise(26, 18) + 0.01 * noise(7, 7), 0.4 * noise(150, 150))
     g = grain()
@@ -255,6 +324,7 @@ def main():
     save("weave", 0.90 + 0.04 * np.sin(np.arange(N)[None, :] * 2 * np.pi * 64 / N) * np.sin(np.arange(N)[:, None] * 2 * np.pi * 64 / N) + 0.03 * noise(60, 60))
     founders()
     dent()
+    rug()
     for f in sorted(OUT.glob("paint_*.*g")):
         print(f.name, f.stat().st_size // 1024, "KB")
 
