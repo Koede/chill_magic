@@ -9,6 +9,29 @@ const CARVINGS := ["A.W., I.M., C.S. The founders, carved the day the library op
 const WREN_Z := 6.25
 const CHART := "[i]Rolled up inside the globe[/i]\n\nA star chart, hand-inked, with the summer sky over Wren's Point. Seven stars are joined in the shape of a small bird, and someone has written beside them: [i]for when the library roof is open[/i].\n\nThere is no way to open the library roof. As far as you know."
 
+## the nine things to find (web/library/index.html SECRETS), known by how their line in the journal starts
+const SECRETS := {"nook": "You pulled the book", "lid": "Inside the bench lid", "globe": "The globe opened", "rune": "By blue candlelight",
+	"foxes": "You whispered a wish", "wren": "Hidden in the carved waves", "desk": "Carved into the cherry", "ribbon": "A blue hair ribbon",
+	"key": "A little brass key"}
+const FILE := "user://library.json"
+## What you have found and how you left it: {"found": [[key, line], ...] in the order found, "nook_lit", "globe_open",
+## "book_out"}. Kept for as long as the game runs and in user://library.json; a self-check starts with nothing found and
+## neither reads nor writes the file. The gate of the restricted section asks has("key").
+static var memory := {}
+
+static func recall(n: Node) -> Dictionary:
+	if memory.is_empty():
+		memory = {"found": [], "nook_lit": false, "globe_open": false, "book_out": false}
+		if not Slot.testing(n) and FileAccess.file_exists(FILE):
+			var saved = JSON.parse_string(FileAccess.get_file_as_string(FILE))
+			if saved is Dictionary and saved.get("found") is Array:
+				memory.merge(saved, true)
+				memory.found = memory.found.filter(func(f): return f is Array and f.size() == 2 and SECRETS.has(f[0]))
+	return memory
+
+static func has(n: Node, key: String) -> bool:
+	return recall(n).found.any(func(f): return f[0] == key)
+
 var room: Node3D
 var named: Dictionary
 var candles := {}     # thing -> index of its flame
@@ -112,7 +135,108 @@ func setup(r: Node3D) -> void:
 	match_stick.position = Vector3(0.2, -0.16, -0.42)
 	match_stick.visible = false
 	room.player.add_child(match_stick)
+	# the recording was made with the blue candle burning: turning the rug alone must not announce the rune
+	if rug_thing >= 0:
+		for s in room.data.ix[rug_thing].steps:
+			s.events = s.events.filter(func(e): return not str(e.get("text", "")).begins_with(SECRETS.rune))
+	for i in room.data.ix.size():
+		for key in ["nook:pull out A Lamp", "ribbon:untangle the blue", "flower:take down the book with a flower", "foxes:whisper a wish"]:
+			if str(room.data.ix[i].label).begins_with(key.get_slice(":", 1)):
+				thing[key.get_slice(":", 0)] = i
+	thing.key = thing.flower + 1
+	_as_you_left_it()
 	_labels()
+
+# --- what is remembered
+
+var thing := {}       # secret -> its thing
+var recalling := false
+
+func _as_you_left_it() -> void:
+	recalling = true
+	var m := recall(self)
+	for f in m.found:
+		room.secrets[f[0]] = true
+		room.keep(f[1])
+	_count()
+	for key in ["nook", "ribbon"]:
+		if room.secrets.has(key):
+			_done(thing[key])
+	if m.book_out or room.secrets.has("key"):
+		_done(thing.flower)
+	if room.secrets.has("key"):
+		_done(thing.key)
+	if room.secrets.has("foxes"):
+		room.cursor[thing.foxes] = 1
+		room.labels[thing.foxes] = room.data.ix[thing.foxes].steps[0].labels[str(thing.foxes)]
+	rune_found = room.secrets.has("rune")
+	globe_open = m.globe_open
+	chart_taken = room.secrets.has("globe")
+	if globe_open:
+		globe_i = 4
+		var chart := _node("starChart")
+		if chart != null:
+			chart.visible = not chart_taken
+	nook_lit = m.nook_lit
+	if nook_lit:
+		_light_nook(true)
+	recalling = false
+
+## a thing used on an earlier visit: the end of its film, without the film
+func _done(i: int) -> void:
+	var step: Dictionary = room.data.ix[i].steps[0].duplicate()
+	step.events = []
+	step.lights = []
+	step.erase("cam")
+	room.cursor[i] = 1
+	room._step_play({"i": i, "k": 0, "step": step, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}}, step.dur + 0.01)
+
+## a line has gone into the journal
+func kept(line: String) -> void:
+	if recalling:
+		return
+	for key in SECRETS:
+		if line.begins_with(SECRETS[key]) and not has(self, key):
+			recall(self).found.append([key, line])
+			room.secrets[key] = true
+			_count()
+	_save()
+
+func _count() -> void:
+	var n: int = recall(self).found.size()
+	room.found.text = "" if n == 0 else "✦ %d secret%s found" % [n, "" if n == 1 else "s"]
+
+func journal_foot() -> String:
+	return "[color=#b9a98a]%d of %d found here[/color]" % [recall(self).found.size(), SECRETS.size()]
+
+func _save() -> void:
+	var m := recall(self)
+	m.nook_lit = nook_lit
+	m.globe_open = globe_open
+	if thing.has("flower"):
+		m.book_out = room.cursor[thing.flower] > 0
+	if Slot.testing(self):
+		return
+	var f := FileAccess.open(FILE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(m))
+
+func _exit_tree() -> void:
+	_save()
+
+## the self-check has left the library and come back
+func remembered(t: Node, was: Dictionary) -> void:
+	t.ok("the journal keeps its secrets, in the order found", recall(self).found.map(func(f): return f[1]) == room.journal and room.journal == was.journal and not room.journal.is_empty(), [room.journal.size(), recall(self).found.map(func(f): return f[0])])
+	t.ok("the bookcase is as you left it", room.nodes[named.caseDoor].position.distance_to(was.door) < 0.01 and room.labels[thing.nook] == null, room.nodes[named.caseDoor].position)
+	t.ok("the nook can be walked into", room.player.cell(9.6, 7.0, 1) or room.player.cell(9.8, 6.4, 1))
+	t.ok("the key and the ribbon are gone", room.labels[thing.key] == null and not room.enabled[thing.ribbon], [room.labels[thing.key], room.labels[thing.ribbon]])
+	t.ok("the globe stays open and its chart taken", globe_open and chart_taken and room.labels[globe] == null)
+	t.ok("the lanterns are as you left them", nook_lit == was.nook_lit, nook_lit)
+
+func left() -> Dictionary:
+	_save()
+	memory = JSON.parse_string(JSON.stringify(memory))      # as it would come back from the file
+	return {"journal": room.journal.duplicate(), "door": room.nodes[named.caseDoor].position, "nook_lit": nook_lit}
 
 func owns(i: int) -> bool:
 	return candles.has(i) or i == globe or i == frieze or i == clock_thing or i in nook_things
@@ -152,6 +276,7 @@ func take(i: int) -> void:
 		if match_t > 0.0:
 			nook_lit = true
 			_light_nook()
+			_save()
 		else:
 			_strike()
 	elif i == globe:
@@ -171,19 +296,18 @@ func take(i: int) -> void:
 func _secret(key: String, line: String) -> void:
 	if room.secrets.has(key):
 		return
-	room.secrets[key] = true
-	room.found.text = "✦ %d secret%s found" % [room.secrets.size(), "s" if room.secrets.size() > 1 else ""]
 	room.keep(line)
 	room.say(line + "\n[i]noted in your journal[/i]", 5.6)
 
-func _light_nook() -> void:
+func _light_nook(at_once := false) -> void:
 	var k := 0
 	for i in named.get("nookFlames", []).size():
 		if i == 4:
 			continue      # one of them will not light: it is waiting for two people
 		var flame := _node("nookFlames", i)
 		var glow := _node("nookGlows", i)
-		await get_tree().create_timer(0.3 if k == 0 else 0.38).timeout
+		if not at_once:
+			await get_tree().create_timer(0.3 if k == 0 else 0.38).timeout
 		k += 1
 		for n in [flame, glow]:
 			if n != null:
@@ -193,7 +317,8 @@ func _light_nook() -> void:
 		if glow != null:
 			glow.scale = Vector3.ONE * 0.5
 			room._look(named.nookGlows[i], 1.0, 0.0)
-		room.sfx("candle/wick_catch", 0, -9.0, 1.0)
+		if not at_once:
+			room.sfx("candle/wick_catch", 0, -9.0, 1.0)
 
 func _globe() -> void:
 	if globe_open:
@@ -210,6 +335,7 @@ func _globe() -> void:
 		room.say("Your finger lands on %s." % PLACES[globe_i], 4.0)
 	elif globe_i == 4:
 		globe_open = true
+		_save()
 		var chart := _node("starChart")
 		if chart != null:
 			chart.visible = true

@@ -718,6 +718,8 @@ func _event(e: Dictionary) -> void:
 func keep(line: String) -> void:
 	if not line in journal:
 		journal.append(line)
+		if extra != null and extra.has_method("kept"):
+			extra.kept(line)
 
 ## J: what you have found here
 func open_journal() -> void:
@@ -726,6 +728,8 @@ func open_journal() -> void:
 		text += "Nothing written down yet. The place is quiet and has plenty to say if you wait."
 	for line in journal:
 		text += "• %s\n\n" % line
+	if extra != null and extra.has_method("journal_foot"):
+		text += extra.journal_foot()
 	read([text])
 
 func go(to: String) -> void:
