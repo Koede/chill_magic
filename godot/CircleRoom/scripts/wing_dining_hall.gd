@@ -635,6 +635,9 @@ func _floaters() -> void:
 		var flame: Node3D = room.nodes[flames[i]]
 		room.sways.erase(names[i])
 		room.sways.erase(flames[i])
+		# small things that never stop moving cast no shadow, or every lamp draws its shadow again in every frame (FWI-134)
+		for m in wax.find_children("*", "GeometryInstance3D", true, false):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# how big its flame was drawn (the recording's own sway, which the drifting here replaces)
 		var size := Vector3(0.09, 0.18, 1.0)
 		for s in room.data.sways:
@@ -810,6 +813,11 @@ func _process(dt: float) -> void:
 
 func check(c: Node) -> void:
 	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
+	var drawn: Array = room.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.mesh != null and m.is_visible_in_tree() and not m.has_meta("soft"))
+	var triangles := 0
+	for m in drawn:
+		triangles += m.mesh.get_faces().size() / 3
+	c.ok("the room is within what a frame can draw", drawn.size() < 340 and triangles < 100000, "%d meshes, %d triangles" % [drawn.size(), triangles])
 	c.ok("the hearth burns with flames while it is lit", tongues.size() == 2 and (not str(room.labels[HEARTH]).begins_with("bank") or tongues[0].visible and blaze > 0.9), [blaze, room.labels[HEARTH]])
 	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
 	c.ok("24 chairs, one with the carved heart", chairs.size() == 24 and chairs.filter(func(x): return x.heart).size() == 1)
