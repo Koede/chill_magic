@@ -170,7 +170,7 @@ func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary,
 			w.y = maxf(w.y, under)
 			b = skel.global_transform.affine_inverse() * w
 		var want := (b - a).normalized()
-		if not ground and along != Vector3.ZERO and want.angle_to(along) > FOLD:
+		if along != Vector3.ZERO and want.angle_to(along) > FOLD:
 			var about := along.cross(want)
 			about = about.normalized() if about.length() > 0.01 else along.cross(now).normalized()
 			if about.length() > 0.5:
