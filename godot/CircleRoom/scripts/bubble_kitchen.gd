@@ -812,7 +812,7 @@ func _shell() -> void:
 		var rows := []
 		for a in [a0, a1]:
 			var lid := minf(R2 + 0.05, ray_circle(o, dir(a), SOFFIT) + 0.08)
-			var ground := minf(R2 + 0.01, ray_circle(o, dir(a), RAD))
+			var ground := minf(R2 + 0.06, ray_circle(o, dir(a), RAD))
 			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI:
 				ground = minf(ground, R_TOP)
 			rows.append([lid, ground])
@@ -829,7 +829,9 @@ func _shell() -> void:
 		var n := Quads.new()
 		var y := FLOOR - 0.001
 		var pt := func(u: float, z: float): return [t * Vector3(u, y, z), Vector2(u, z) * 0.5]
-		n.quad([pt.call(-w[1], R2 - 0.2), pt.call(w[1], R2 - 0.2), pt.call(w[1], R2 + w[5]), pt.call(-w[1], R2 + w[5])], Vector3.UP)
+		# a little wider and deeper than the alcove: it runs on under its walls, so no line shows through at their feet (FWI-145)
+		var wide: float = w[1] + 0.06
+		n.quad([pt.call(-wide, R2 - 0.2), pt.call(wide, R2 - 0.2), pt.call(wide, R2 + w[5] + 0.06), pt.call(-wide, R2 + w[5] + 0.06)], Vector3.UP)
 		n.done(self, mats.slate if k == "stove" else mats.planks, "AlcoveFloor_" + k)
 	for k in ["wash", "shelf", "books"]:
 		_niche(frame(ARCH[k][0], o), ARCH[k], R2, FLOOR, R2 + ARCH[k][5])
