@@ -396,6 +396,39 @@ func ghost() -> void:
 	print("BATH CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
 
+# what one view costs: time, draws and triangles for the picture itself and for the shadows
+func _cost(what: String) -> void:
+	for i in 20:
+		await get_tree().process_frame
+	var v := get_viewport()
+	var from := Time.get_ticks_usec()
+	for i in 100:
+		await get_tree().process_frame
+	var ms := (Time.get_ticks_usec() - from) / 100000.0
+	var of := func(t: int, i: int) -> int: return v.get_render_info(t, i)
+	print("cost %s: %.1f ms; picture %d draws %d k triangles; shadows %d draws %d k triangles" % [what, ms,
+		of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+		of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
+
+# every shadowed light, its shadow put out alone: what each one costs
+func _cost_of_lights(root: Node) -> void:
+	for l in root.find_children("*", "Light3D", true, false):
+		if l.shadow_enabled and l.is_visible_in_tree():
+			l.shadow_enabled = false
+			await _cost("without the shadow of %s at %s, reach %.1f" % [l.name, l.global_position, l.get_param(Light3D.PARAM_RANGE)])
+			l.shadow_enabled = true
+
+func speed() -> void:
+	await wait(6.0)      # the edges are rounded a few a frame: let them finish
+	var spots := {"tub": [Vector2(1.0, 6.3), Vector2(3.4, 2.5)], "basins": [Vector2(2.6, 4.9), Vector2(0.2, 3.5)], "settee": [Vector2(1.6, 2.0), Vector2(3.2, 6.6)], "window": [Vector2(1.6, 3.6), Vector2(3.2, 0.5)]}
+	for s in spots:
+		view(spots[s][0], spots[s][1])
+		await _cost(s)
+	if Slot.has(self, "--lights"):
+		await _cost_of_lights(b)
+	print("BATH CHECK DONE, failures: ", bad)
+	Slot.finish(self, bad)
+
 # FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
 # grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
 func wash_words() -> void:
@@ -474,6 +507,9 @@ func _ready() -> void:
 	await wait(2.0)
 	if Slot.has(self, "--ghost"):
 		await ghost()
+		return
+	if Slot.has(self, "--bathspeed"):
+		await speed()
 		return
 	if Slot.has(self, "--lines"):
 		await wash_words()
