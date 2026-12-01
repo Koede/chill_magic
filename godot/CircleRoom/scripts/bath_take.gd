@@ -92,7 +92,7 @@ func _body() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0
 	# the linen tied round you in the web bath (waist, lap, skirt) is dyed to match the wrap, so they read as one
-	var linen := BathCloth.linen(Folk.YOUR_LINEN)
+	var linen := Cloth.linen(Folk.YOUR_LINEN)
 	for k in mini(3, cloth.size()):
 		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
 			if c is MeshInstance3D:
@@ -102,8 +102,8 @@ func _body() -> void:
 	for k in range(3, cloth.size()):
 		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
 			if c is MeshInstance3D and c.mesh != null:
-				c.mesh = BathCloth.thick_from(c.mesh, 0.012)
-				c.material_override = BathCloth.terry(BathCloth.CREAM if k == 3 else BathCloth.ROSE, BathCloth.SAGE)
+				c.mesh = Cloth.thick_from(c.mesh, 0.012)
+				c.material_override = Cloth.terry(Cloth.CREAM if k == 3 else Cloth.ROSE, Cloth.SAGE)
 	_carried_towels()
 
 # The recording carries the towels by their transform only (its towels were cloth sheets with nothing to export). The two
