@@ -340,7 +340,7 @@ func _passage() -> void:
 		if n is MeshInstance3D and n.mesh != null:
 			var b: AABB = n.transform * n.mesh.get_aabb()
 			var c := b.get_center()
-			if n.get_parent() == room.nodes.n8.get_parent() and absf(c.x - 1.9) < 0.02 and absf(c.z + 0.28) < 0.04 and b.size.y > 2.0:
+			if absf(c.x - 1.9) < 0.02 and absf(c.z + 0.28) < 0.04 and b.size.y > 2.0:
 				n.visible = false
 	room.nodes.n8.visible = false
 	var stone: Material = Castle.mat("stone")
