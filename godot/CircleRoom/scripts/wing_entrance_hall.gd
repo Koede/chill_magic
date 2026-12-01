@@ -88,9 +88,9 @@ func _patched(cells: String, g: Dictionary, r: Array) -> String:
 func _floors() -> void:
 	var to: int = me.level
 	if me.pos.x > STAIR[0] - 0.1:
-		if me.level == 0 and me.pos.y < 1.5 and me.pos.y > 1.3:
+		if me.level == 0 and me.pos.y < 1.52 and me.pos.y > 1.3:      # 1.52: where the saved heights change cell
 			to = 1
-		elif me.level == 1 and me.pos.y >= 1.54:
+		elif me.level == 1 and me.pos.y >= 1.52:
 			to = 0
 	if to != me.level and me.ride.is_empty():
 		me.level = to
@@ -378,6 +378,7 @@ func check(c: Node) -> void:
 	me.yaw = 0.0
 	me.pitch = 0.1
 	var jump := 0.0
+	var at := []
 	await c.frames(3)
 	var last: float = me.position.y
 	var t := 0.0
@@ -385,12 +386,14 @@ func check(c: Node) -> void:
 	while t < 4.5:
 		await c.frames(1)
 		t += c.get_process_delta_time()
-		jump = maxf(jump, absf(me.position.y - last))
+		if absf(me.position.y - last) > jump:
+			jump = absf(me.position.y - last)
+			at = [me.pos, me.level, me.floor_y]
 		last = me.position.y
 	c.press(KEY_W, false)
 	await c.frames(2)
 	c.ok("W walks up the oak stair to the gallery", me.level == 1 and absf(me.floor_y - GY) < 0.05, [me.pos, me.level, me.floor_y])
-	c.ok("the climb is smooth", jump < 0.12, jump)
+	c.ok("the climb is smooth", jump < 0.12, [jump, at])
 	await c.shot("gallery")
 	me.yaw = PI
 	c.press(KEY_W, true)

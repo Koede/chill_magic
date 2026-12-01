@@ -38,14 +38,13 @@ func here() -> Node:
 	return get_tree().current_scene
 
 ## the scene, once it is up and ready
-func arrive(path: String, seconds := 30.0) -> bool:
-	var t := 0.0
-	while t < seconds:
-		if here() != null and here().scene_file_path == path and here().is_node_ready() and here().get("player") != null:
+func arrive(path: String, was: int, seconds := 60.0) -> bool:
+	var until := Time.get_ticks_msec() + int(seconds * 1000.0)     # rooms load in real time, however fast the check runs
+	while Time.get_ticks_msec() < until:
+		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and here().get("player") != null and not Loading.showing:
 			await frames(8)
 			return true
-		await wait(0.1)
-		t += 0.1
+		await frames(1)
 	return false
 
 func shot(n: String) -> void:
@@ -111,8 +110,9 @@ func _ready() -> void:
 			var d: Dictionary = rooms[id].doors[name_]
 			if not Castle.live(id, d) or not d.has("thing"):
 				continue
+			var was := here().get_instance_id()
 			Slot.change_scene(here(), rooms[id].scene)
-			if not await arrive(rooms[id].scene):
+			if not await arrive(rooms[id].scene, was):
 				ok("%s opens" % id, false)
 				continue
 			await frames(20)
@@ -134,12 +134,13 @@ func _ready() -> void:
 			var to: String = d.get("to", "").get_slice("/", 0)
 			var target: String = Castle.room(to).get("scene", "") if to != "" else ""
 			var before: int = r.log_events.size()
+			was = r.get_instance_id()
 			await tap(KEY_E)
 			if target == "" or not ResourceLoader.exists(target):
 				await wait(1.5)
 				ok("%s/%s is shut and says so" % [id, name_], here() == r and r.log_events.size() > before and r.toast.text.length() > 20, r.toast.text)
 				continue
-			if not await arrive(target):
+			if not await arrive(target, was):
 				ok("%s/%s leads to %s" % [id, name_, to], false, here().scene_file_path if here() != null else "")
 				continue
 			leads[id].append(to)
@@ -161,8 +162,9 @@ func _ready() -> void:
 				if j >= 0:
 					ok("%s/%s: the way back can be walked to" % [id, name_], stand_at(j))
 					await frames(3)
+					was = back.get_instance_id()
 					await tap(KEY_E)
-					ok("%s/%s: and leads back" % [id, name_], await arrive(rooms[id].scene))
+					ok("%s/%s: and leads back" % [id, name_], await arrive(rooms[id].scene, was))
 	# nobody is stranded
 	for id in leads:
 		var seen := {id: true}
