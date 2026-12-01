@@ -1025,6 +1025,16 @@ class Clip:
 			await wait(3.0)
 			await look_all(pose)
 
+	# only the towel step of the recorded wash: in, then straight to the third press
+	func _do_towel() -> void:
+		face(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+		b.wash.enter()
+		await _part("sit")
+		b.wash.step = 1
+		b.wash.press()
+		face(Vector2(2.6, 4.2), Vector2(1.3, 3.0), -0.1)
+		await _part("step2")
+
 	func _do_walk() -> void:
 		face(Vector2(5.8, 5.2), Vector2(2.5, 2.5))
 		for leg in [["rim", "rim"], ["rimBack", "feet"], ["rim", "rim"], ["towel", "towel"], ["mirror", "mirror"], ["pouf", "pouf"], ["idle", "idle"]]:

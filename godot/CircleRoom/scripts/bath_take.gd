@@ -379,6 +379,8 @@ func _pose(dt: float) -> void:
 		var eased := smoothstep(0.0, 1.0, ease_in)
 		if ease_in < 1.0 and ease_from.has(who):
 			node.global_transform = (ease_from[who].xf as Transform3D).interpolate_with(node.global_transform, eased)
+		if who == "second":
+			_step_round(node, dt)
 		var skel := _skeleton(name_)
 		# the bones the recording holds still go back first, every frame: the drape and her breathing are laid on top
 		var still: Dictionary = take.pack[name_].still
@@ -450,6 +452,22 @@ func _pose(dt: float) -> void:
 		b.yaw += angle_difference(last_eye[3], yaw_now)
 		b.pitch = clampf(b.pitch + pitch_now - last_eye[4], -1.4, 1.4)
 		last_eye = [0, 0, 0, yaw_now, pitch_now]
+
+# The recording walks the second attendant straight through Elenwë on the way to the towels. She steps round her
+# instead: whenever the two would come closer than ROUND, she is moved aside (to the side she is already on, away from
+# Elenwë's line), easing in and out so she never jumps.
+const ROUND := 0.62
+var aside := Vector3.ZERO
+func _step_round(node: Node3D, dt: float) -> void:
+	var want := Vector3.ZERO
+	if b.folk.has("elenwe") and b.folk["elenwe"].visible and node.visible:
+		var d: Vector3 = node.global_position - b.folk["elenwe"].global_position
+		d.y = 0.0
+		if d.length() < ROUND:
+			var away := d.normalized() if d.length() > 0.02 else node.global_basis.x.normalized()
+			want = away * (ROUND - d.length())
+	aside = aside.move_toward(want, dt * 2.0)
+	node.global_position += aside
 
 # the recording is sampled 15 times a second, and here and there a joint goes right round between two samples
 func _steady(who: String, skel: Skeleton3D, dt: float) -> void:
