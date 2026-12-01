@@ -87,8 +87,9 @@ func _wing_mood() -> String:
 
 func tune_of_the_room() -> bool:
 	var t = room.get("together")
-	if t == null:      # the bath
-		return false
+	if t == null:      # the bath, and the other rooms: the Dining Hall's lute
+		var extra = room.get("extra")
+		return extra != null and extra.has_method("tune_playing") and extra.tune_playing()
 	var tunes: Array = [t.music]
 	var hands = room.player.hands      # and the two music boxes
 	if hands != null:
