@@ -166,7 +166,7 @@ func _stove() -> void:
 	if fire_lamp != null:
 		fire_lamp[1] = fire_energy * (0.03 + 0.97 * level)
 	if fire_sound != null:
-		fire_sound.volume_db = -4.0 + linear_to_db(maxf(level, 0.0001))
+		fire_sound.volume_db = -9.0 + linear_to_db(maxf(level, 0.0001))
 		fire_sound.stream_paused = level < 0.02
 
 # the match you hold: a stick and its flame, low on the right
