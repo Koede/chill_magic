@@ -561,6 +561,7 @@ static func _library(room: Node3D) -> void:
 							key[4] = -key[4]
 							key[6] = -key[6]
 	_lamps(room)
+	_window_light(room)
 	_bench_cushion(room)
 	# the nook's favourite books stood sunk through their shelf, half of each below it
 	for id in room.nodes:
@@ -594,6 +595,33 @@ static func _lamps(room: Node3D) -> void:
 	for l in room.data.lights:
 		if absf(float(l.intensity) - LAMP) < 0.01:
 			room.set_light(l.n, {"intensity": LAMP})
+
+## A hard white light the same in every weather came level from the forest side (it rode in with a loaded model): it
+## bleached the sides of the bookcases and, with no shadow, lit the insides of walls. The creator's choice (FWI-268):
+## keep it as soft, cool window light, a third as strong, blue-grey, with a shadow so that it stops at walls. The window
+## panes cast none, so it comes in through them. One shadow map over the whole room, not four, and only pieces a metre
+## long or more cast into it (it is drawn afresh every frame): walls, floors, cases and tables, not each small thing.
+const CASTS := 1 << 19      # the visual layer of the pieces that cast it
+const WINDOW_LIGHT := "n1390"
+const WINDOW_LOOK := {"color": [0.56, 0.68, 0.9], "intensity": 1.0, "shadow": true}
+static func _window_light(room: Node3D) -> void:
+	if not room.lights.has(WINDOW_LIGHT):
+		return
+	var all: Array = [room.data.lights.filter(func(l): return l.n == WINDOW_LIGHT)[0]]
+	for m in room.data.moods:
+		if m.lights.has(WINDOW_LIGHT):
+			all.append(m.lights[WINDOW_LIGHT])
+	for l in all:
+		l.merge(WINDOW_LOOK, true)
+	room.set_light(WINDOW_LIGHT, WINDOW_LOOK)
+	var sun: DirectionalLight3D = room.lights[WINDOW_LIGHT]
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 26.0      # corner to corner of the library
+	sun.shadow_blur = 2.0
+	sun.shadow_caster_mask = CASTS
+	for n in room.find_children("*", "GeometryInstance3D", true, false):
+		if (n.global_transform * n.get_aabb()).get_longest_axis_size() >= 1.0:
+			n.layers |= CASTS
 
 ## The secret bookcase swung straight round its hinge, out through the gallery's rail and through the cases either side.
 ## It comes straight out first, then turns aside, its near end sliding back into the doorway so its far end clears the rail.
