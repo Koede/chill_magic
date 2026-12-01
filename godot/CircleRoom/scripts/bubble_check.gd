@@ -287,6 +287,7 @@ func _seats() -> void:
 			print("seat %s is Juniper's just now" % id)
 			continue
 		var offered := false
+		var instead := {}
 		for k in 108:      # some place round it, near or a step back, from which looking at it offers it
 			var from: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(k * PI / 18.0) * [0.45, 0.75, 1.1][k / 36]
 			if not me.clear_at(from) or absf(me.floor_at(from) - B.FLOOR) > 0.02:
@@ -296,7 +297,8 @@ func _seats() -> void:
 			if me.target == id:
 				offered = true
 				break
-		ok("seat %s is offered" % id, offered, me.target)
+			instead[me.target] = [from, snappedf(me.position.distance_to(at), 0.01)]
+		ok("seat %s is offered" % id, offered, me.target if offered else [at, instead])
 		if not offered:
 			continue
 		me.use()
