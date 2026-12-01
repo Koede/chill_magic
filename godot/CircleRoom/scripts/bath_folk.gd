@@ -134,7 +134,8 @@ func drape(who: String) -> void:
 func _joint(skel: Skeleton3D, bone: String) -> Vector3:
 	return skel.get_bone_global_pose(skel.find_bone(bone)).origin
 
-func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary, ground := false) -> void:
+const FOLD := 1.9      # a link of cloth never folds back on the one above it further than this (FWI-208: it turned right round)
+func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary, ground := false, along := Vector3.ZERO) -> void:
 	var kids := skel.get_bone_children(i)
 	if kids.is_empty():
 		return
@@ -169,13 +170,19 @@ func _hang(skel: Skeleton3D, i: int, caps: Array, seat: float, list: Dictionary,
 			w.y = maxf(w.y, under)
 			b = skel.global_transform.affine_inverse() * w
 		var want := (b - a).normalized()
+		if along != Vector3.ZERO and want.angle_to(along) > FOLD:
+			var about := along.cross(want)
+			about = about.normalized() if about.length() > 0.01 else along.cross(now).normalized()
+			if about.length() > 0.5:
+				want = along.rotated(about, FOLD)
+		along = want
 		var parent := skel.get_bone_parent(i)
 		var above := Basis.IDENTITY if parent < 0 else skel.get_bone_global_pose(parent).basis.orthonormalized()
 		var mine := skel.get_bone_global_pose(i).basis.orthonormalized()
 		var local := (above.inverse() * Basis(Quaternion(now, want)) * mine).get_rotation_quaternion()
 		skel.set_bone_pose_rotation(i, local)
 		list[i] = local
-	_hang(skel, kids[0], caps, seat, list, ground)
+	_hang(skel, kids[0], caps, seat, list, ground, along)
 
 # a recording has finished with her: carry on from exactly the pose it left
 func take_over(who: String) -> void:
