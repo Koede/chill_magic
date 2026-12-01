@@ -1313,7 +1313,7 @@ Four quiet residents and a handful of creatures keep Wrenhaven company. They are
 
 | Creature | Type | Where | Behavior |
 | --- | --- | --- | --- |
-| **Pip** | A plump gray tabby cat, Elenwë's familiar | Everywhere; favorite spots are the kitchen range and your bed | Leads you to secrets (the servants' stair), sleeps on whoever's napping, demands attention, knocks things off desks |
+| **Pip** | A plump black cat, Elenwë's familiar | Everywhere; favorite spots are the kitchen range and your bed | Leads you to secrets (the servants' stair), sleeps on whoever's napping, demands attention, knocks things off desks |
 | **Bartleby** | A barn owl, the headmaster's familiar | Headmaster's office perch; observatory at night | Delivers notes between residents, hoots at the right constellation, sleepy by day |
 | **Moth sprites** | Small glowing moth-winged spirits, thumb-sized | Gather around candles; the wine cellar; the garden at dusk | Hover near hidden things, multiply around lit candles, flee from loud noise, return when you hum |
 | **Hearth sprite** | A tiny fire spirit living in the library hearth | The library fireplace | Brightens when you compliment it, sulks into embers if ignored, appears as a little face in the flames |
@@ -2429,7 +2429,7 @@ One row per line or line fragment.
 | Mother Hesketh | The cook |
 | Tobiah Reed | The gardener |
 | Wynn | The gentle ghost archivist |
-| Pip | Elenwë's gray tabby cat familiar |
+| Pip | Elenwë's black cat familiar |
 | Bartleby | The headmaster's barn owl |
 | Gerald | The grumpy carnivorous plant in the greenhouse |
 | Dorothea | The cellar spider |
