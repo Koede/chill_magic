@@ -107,7 +107,7 @@ func _ready() -> void:
 		await _hours()
 	if only in ["", "walks"] and on:
 		await _walks()
-		_sounds()
+		await _sounds()
 	if only == "desk" and on:
 		await _desk()
 	if only in ["", "speed"]:
@@ -273,6 +273,11 @@ func _sounds() -> void:
 	ok("the stove's sounds come from the kitchen", up_here.call(h.fire.STOVE) and h.fire.fire_sound != null and up_here.call(h.fire.fire_sound.global_position), [h.fire.STOVE, h.fire.fire_sound.global_position if h.fire.fire_sound else null])
 	ok("the kettle whistles and its wren rises in the kitchen", up_here.call(h.fire.KETTLE) and h.fire.kettle.all(func(p): return up_here.call(p.global_position)), h.fire.KETTLE)
 	ok("the tea clinks and pours at the table up there", up_here.call(h.cozy.TEA_AT + Vector3.UP * 0.45) and h.cozy.tea_liquid.all(func(l): return up_here.call(l[0].global_position)), h.cozy.TEA_AT)
+	var k = room.get_node("BubbleKitchen")
+	ok("rain is heard on the kitchen's own roof, following the weather", k.roof_rain.playing and up_here.call(k.roof_rain.global_position) and k.rains.any(func(x): return x[0] == k.roof_rain), k.roof_rain.global_position)
+	k.creak_in = 0.0
+	await frames(2)
+	ok("its rafters creak now and then", k.rafter.stream != null and k.creak_in > 30.0 and k.rafter.position.y > B.FLOOR + 2.0, k.rafter.position)
 	ok("the hints point to the blue door, not the stove", not str(h.SECRETS).contains("by the stove"))
 
 func _girl(who: String) -> void:
@@ -342,6 +347,11 @@ func _speed() -> void:
 		await frames(200)
 		var ms := (Time.get_ticks_usec() - from) / 200000.0
 		print("speed %s, %s: %.1f ms (%.0f fps), %d draws" % ["with" if on else "without", s, ms, 1000.0 / ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	for s in spots:
+		view(spots[s][0], spots[s][1])
+		await _cost(s)
+	if Slot.has(self, "--lights"):
+		await _cost_of_lights(room)
 	if on:      # FWI-153: what the view back through the arch costs, piece by piece (each put back after)
 		view(new2(200, 1.6), new3(20, 2.4, 0.9))
 		var fire = me.hands.fire
@@ -364,6 +374,26 @@ func _speed() -> void:
 			fix.visible = false
 			await _draws("mesh_fix's own added pieces hidden (%d meshes)" % fix.find_children("*", "GeometryInstance3D", true, false).size())
 			fix.visible = true
+
+# what one view costs: time, draws and triangles for the picture itself and for the shadows
+func _cost(what: String) -> void:
+	await frames(20)
+	var v := get_viewport()
+	var from := Time.get_ticks_usec()
+	await frames(100)
+	var ms := (Time.get_ticks_usec() - from) / 100000.0
+	var of := func(t: int, i: int) -> int: return v.get_render_info(t, i)
+	print("cost %s: %.1f ms; picture %d draws %d k triangles; shadows %d draws %d k triangles" % [what, ms,
+		of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000,
+		of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME), of.call(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME) / 1000])
+
+# every shadowed light, its shadow put out alone: what each one costs
+func _cost_of_lights(root: Node) -> void:
+	for l in root.find_children("*", "Light3D", true, false):
+		if l.shadow_enabled and l.is_visible_in_tree():
+			l.shadow_enabled = false
+			await _cost("without the shadow of %s at %s, reach %.1f" % [l.name, l.global_position, l.get_param(Light3D.PARAM_RANGE)])
+			l.shadow_enabled = true
 
 func _draws(what: String) -> void:
 	await frames(20)
