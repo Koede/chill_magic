@@ -42,6 +42,11 @@ var streak_mat := StandardMaterial3D.new()
 var rain_seeds := []
 var own_mats := {}
 
+## found on an earlier visit: the crawlway stays shown, and nothing is told twice
+func recalled() -> void:
+	found_flower = room.secrets.keys().any(func(s): return "blooms only in thunder" in s)
+	told = room.secrets.keys().any(func(s): return "twelve herbs" in s)
+
 func setup(r: Node3D) -> void:
 	room = r
 	named = room.data.named
@@ -135,6 +140,7 @@ func owns(i: int) -> bool:
 func mood(id: String) -> void:
 	stormy = id == "storm"
 	rainy = id == "rain"
+	room.Mend.outside(room, id)
 
 func used(_i: int, _step: Dictionary) -> void:
 	pass
@@ -424,6 +430,7 @@ func _rain(dt: float, t: float) -> void:
 	if flash > 0.0:
 		flash = maxf(0.0, flash - dt * 2.6)
 		room.env.ambient_light_energy = 1.0 + (flash if flash > 0.55 else flash * flash * 0.6) * 3.0
+		room.get_meta("outside").set_shader_parameter("uFlash", flash)
 
 func check(t: Node) -> void:
 	room.set_mood(0)

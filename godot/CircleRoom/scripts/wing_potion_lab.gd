@@ -24,6 +24,17 @@ var clock := 0.0
 var ladder_thing := -1
 var drawers := {}       # thing -> its root node, for the drawers on the curved wall
 var rolling := false    # the ladder is moving out of a drawer's way
+# humming to the silver pot
+const SCALE := [0, 2, 4, 7, 9, 12, 14]
+const NOTE_COLORS := ["#ff8a7a", "#ffc16a", "#fff08a", "#8ae8a0", "#7ad6ff", "#a79bff", "#ff9bd8"]
+var silver: Node3D
+var notes := []
+var note_t := 0.0
+var singing := false
+var sung := []          # what the pot has sung back (for the check)
+var stir := 0.0
+var spoon := {}         # Old Bubbles' spoon among the room's slow turnings
+var flames := []        # [light, its phase, the furnace's own?]
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -57,7 +68,137 @@ func setup(r: Node3D) -> void:
 		for c in table.get_children():
 			if c is MeshInstance3D and c.position.distance_to(Vector3(0, 0.915, 0.12)) < 0.02:
 				dish = c
+	for t in room.data.ix:
+		if str(t.label).begins_with("Hoist the silver pot"):
+			for tr in t.steps[0].tracks:
+				var n: Node3D = room.nodes.get(tr.n)
+				if n != null and n.position.y < 0.6 and silver == null:
+					silver = n
+	for s in room.spins:      # the spoon nearest the Old Bubbles' brew
+		if old is Node3D and s.n.global_position.distance_to(old.global_position) < 0.8:
+			spoon = s
+			spoon.slow = s.rate
+	for id in room.lights:
+		var l: Light3D = room.lights[id]
+		if l is OmniLight3D:
+			flames.append([l, flames.size() * 2.1, l.omni_range > 8.0])
+	var tip := Label.new()      # a gentle mystery, not a quest marker (the web page's unexplained button)
+	tip.text = "♪ H"
+	room._label(tip, 14)
+	tip.modulate.a = 0.6
+	room.ui.add_child(tip)
+	tip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	tip.offset_left = -56
+	tip.offset_top = -34
 	_labels()
+
+# --- humming: H hums a note, higher the higher you look; three or more near the silver pot and it sings them back
+
+func key_used(k: Key) -> bool:
+	if k != KEY_H:
+		return false
+	_hum()
+	return true
+
+func _hum() -> void:
+	var i := clampi(roundi(clampf((room.player.pitch + 0.8) / 1.6, 0.0, 0.999) * SCALE.size() - 0.5), 0, SCALE.size() - 1)
+	var f: float = 196.0 * pow(2.0, SCALE[i] / 12.0)
+	_tone(f, 0.7, -14.0, 0.2)
+	var near_: bool = silver != null and Vector2(room.player.pos.x - silver.position.x, room.player.pos.y - silver.position.z).length() < 2.6
+	room.say("♪ you hum a note…" if near_ else "♪ you hum a little tune to yourself.", 2.0)
+	if not near_:
+		notes = []
+	elif not singing:
+		notes.append(i)
+		if notes.size() > 8:
+			notes.pop_front()
+		note_t = 1.7
+
+func _sing() -> void:
+	singing = true
+	var tune := notes.duplicate()
+	notes = []
+	await get_tree().create_timer(0.5).timeout
+	for i in tune:
+		_tone(392.0 * pow(2.0, SCALE[i] / 12.0), 0.8, -15.0, 0.45)
+		_steam(Color(NOTE_COLORS[i]))
+		sung.append(i)
+		await get_tree().create_timer(0.65).timeout
+	await get_tree().create_timer(0.3).timeout
+	singing = false
+	if not room.secrets.has(SONG):
+		room._event({"type": "secret", "text": SONG})
+
+const SONG := "✦ Secret found: the silver pot sang your tune back in coloured steam."
+
+## a soft note with a slow waver, and some of its octave
+func _tone(f: float, secs: float, db: float, octave: float) -> void:
+	const RATE := 22050
+	var data := PackedByteArray()
+	var n := int(secs * RATE)
+	data.resize(n * 2)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		ph += TAU * f * (1.0 + 0.012 * sin(TAU * 5.5 * t)) / RATE
+		var level := minf(1.0, t / 0.08) * (1.0 - t / secs)
+		data.encode_s16(i * 2, int((sin(ph) + octave * sin(ph * 2.0)) / (1.0 + octave) * level * 30000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = data
+	var s := AudioStreamPlayer.new()
+	s.bus = &"Effects"
+	s.stream = w
+	s.volume_db = db + 6.0
+	add_child(s)
+	s.finished.connect(s.queue_free)
+	s.play()
+
+func _steam(c: Color) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 16
+	p.lifetime = 1.8
+	p.direction = Vector3.UP
+	p.spread = 35.0
+	p.initial_velocity_min = 0.35
+	p.initial_velocity_max = 0.8
+	p.gravity = Vector3(0, 0.15, 0)
+	p.scale_amount_min = 0.12
+	p.scale_amount_max = 0.26
+	p.color = c
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.8, 0.8, 0.8, 0.4))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	var dot := GradientTexture2D.new()
+	dot.width = 64
+	dot.height = 64
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color.WHITE)
+	g.set_color(1, Color(1, 1, 1, 0))
+	dot.gradient = g
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = dot
+	var q := QuadMesh.new()
+	q.material = m
+	p.mesh = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	room.add_child(p)
+	p.global_position = silver.global_position + Vector3(0, 0.8, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.14
+	p.emitting = true
+	p.finished.connect(p.queue_free)
 
 func _table() -> Node3D:
 	return room.nodes.get(room.data.ix[table_thing].get("root", "")) if table_thing >= 0 else null
@@ -137,6 +278,7 @@ func take(i: int) -> void:
 	elif mix.is_empty():
 		room.sfx("tea/spoon_stir", 0, -2.0, 1.0)
 		room.say(STIRRING.pick_random(), 3.6)
+		stir = 2.5
 	else:
 		_brew()
 	_labels()
@@ -231,12 +373,44 @@ func _bottle(c: Color) -> void:
 
 func _process(dt: float) -> void:
 	clock += dt
+	if note_t > 0.0:
+		note_t -= dt
+		if note_t <= 0.0:
+			if notes.size() >= 3:
+				_sing()
+			else:
+				notes = []
+	stir = maxf(0.0, stir - dt)
+	if not spoon.is_empty():
+		spoon.rate = 5.0 if stir > 0.0 else spoon.slow
+	# the furnace and the lamps flicker (web/towers/potion-lab.js update())
+	for f in flames:
+		var l: Light3D = f[0]
+		if not room.plays.is_empty():
+			break
+		var k := 1.0 + sin(clock * 13.0) * 0.05 + sin(clock * 7.3) * 0.06 if f[2] else 1.0 + sin(clock * 9.0 + f[1]) * 0.04 + sin(clock * 5.1 + f[1]) * 0.05
+		l.light_energy = l.get_meta("energy", l.light_energy) * k
 	if settle_at > 0.0 and clock > settle_at:
 		settle_at = 0.0
 		if liquid != null:
 			create_tween().tween_property(liquid, "albedo_color", Color(REST_COLOUR).darkened(0.2), 3.0)
 
 func check(t: Node) -> void:
+	# three notes by the silver pot, each higher than the last, and it sings them back
+	var you = room.player
+	you.pos = Vector2(silver.position.x, silver.position.z) + Vector2(-1.4, 1.0)
+	you._step_clear()
+	for p in [-0.5, 0.0, 0.5]:
+		you.pitch = p
+		await t.tap(KEY_H)
+		await t.wait(0.3)
+	var heard: Array = notes.duplicate()
+	t.ok("humming near the silver pot is noted", heard.size() == 3 and heard[0] < heard[1] and heard[1] < heard[2], heard)
+	t.aim_at(silver.global_position + Vector3(0, 0.9, 0))
+	await t.wait(2.6)
+	await t.shot("song")
+	await t.wait(4.0)
+	t.ok("the silver pot sings it back, and that is a secret", sung == heard and room.secrets.has(SONG), [sung, singing])
 	room.set_mood(0)
 	var first: Array = jars.keys()
 	first.sort()

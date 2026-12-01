@@ -285,6 +285,8 @@ func _play(n: String) -> void:
 			q.append(skel.get_bone_pose_rotation(i))
 		ease_from[who] = {"q": q, "xf": b.folk[who].global_transform}
 	for name_ in take.pack:
+		if IDS.has(name_):
+			continue      # hers go back every frame in _pose(), under her skirt's drape: here they would show for a frame
 		var still: Dictionary = take.pack[name_].still
 		var skel := _skeleton(name_)
 		if skel == null:

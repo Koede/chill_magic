@@ -434,7 +434,11 @@ static func _still(room: Node3D) -> void:
 ## The observatory's inner wall, now that it shows (see _inside_out), is dark basalt in big blocks. Give it the circle
 ## room's own stone picture, the speckled grey of its stone bands (web/bedroom/playable.html M.stone), keeping the basalt's
 ## relief map so the coursing still reads in the light: one stone for the castle. The jambs and the new reveals share it.
-const STONE := "res://model/CircleRoom_54.jpg"     # extracted from CircleRoom.glb on import; check it after a new export
+## tower_stone.jpg is that picture's colour and speckle, fine and quiet, coursed like the basalt: laid straight on the
+## tower's wall the speckle came out as stretched blots.
+const STONE := "res://model/wings/tower_stone.jpg"
+## the basalt with its mortar toned down: the pale mortar shone brighter than the stones (potion lab, greenhouse)
+const BASALT := "res://model/wings/basalt_quiet.jpg"
 static func _shared_stone(room: Node3D) -> void:
 	var wall: MeshInstance3D = null
 	for n in room.nodes.values():
@@ -452,10 +456,65 @@ static func _shared_stone(room: Node3D) -> void:
 		m.albedo_color = Color(1.0, 0.97, 0.92)
 	else:
 		m.albedo_color = m.albedo_color.lightened(0.45)
-	m.normal_scale = 1.4
+	m.normal_scale = 0.8
+
+static func _quiet_mortar(room: Node3D) -> void:
+	if not ResourceLoader.exists(BASALT):
+		return
+	var done := {}
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			for s in n.mesh.get_surface_count():
+				var m := n.mesh.surface_get_material(s) as StandardMaterial3D
+				if m != null and not done.has(m) and m.albedo_texture != null and m.albedo_texture.resource_path.contains("8fa5766f0c60a336"):
+					done[m] = true
+					m.albedo_texture = load(BASALT)
+
+## What stands outside a tower's glass: sky and cloud, the sea and the wooded headlands under it, for each mood. The
+## page's plain colour showed as one flat pale card. (the hours and weathers: zenith, horizon, lit cloud, dark cloud, cover)
+const OUTSIDE := {
+	"observatory": {"day": [[0.16, 0.36, 0.66], [0.62, 0.74, 0.84], [0.95, 0.97, 1.0], [0.42, 0.52, 0.66], 0.5],
+		"night": [[0.006, 0.010, 0.026], [0.022, 0.034, 0.066], [0.03, 0.042, 0.07], [0.007, 0.011, 0.024], 0.25],
+		"drizzle": [[0.02, 0.035, 0.07], [0.06, 0.085, 0.13], [0.08, 0.1, 0.14], [0.025, 0.035, 0.06], 0.9]},
+	"greenhouse": {"day": [[0.24, 0.42, 0.64], [0.66, 0.76, 0.82], [0.92, 0.95, 0.97], [0.46, 0.55, 0.64], 0.62],
+		"rain": [[0.24, 0.29, 0.34], [0.42, 0.48, 0.52], [0.48, 0.53, 0.57], [0.23, 0.27, 0.31], 1.0],
+		"storm": [[0.05, 0.065, 0.10], [0.12, 0.145, 0.19], [0.15, 0.17, 0.22], [0.035, 0.045, 0.07], 1.0]},
+}
+static func outside(room: Node3D, mood: String) -> void:
+	if not OUTSIDE.has(room.id):
+		return
+	if not room.has_meta("outside"):
+		var sky := ShaderMaterial.new()
+		sky.shader = load("res://shaders/wing_sky.gdshader")
+		room.set_meta("outside", sky)
+		var s := Sky.new()
+		s.sky_material = sky
+		s.radiance_size = Sky.RADIANCE_SIZE_64
+		s.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		room.env.sky = s
+		room.env.background_mode = Environment.BG_SKY
+	var o: Array = OUTSIDE[room.id].get(mood, OUTSIDE[room.id].values()[0])
+	room.env.background_energy_multiplier = 1.0
+	var m: ShaderMaterial = room.get_meta("outside")
+	for pair in [["uTop", o[0]], ["uHor", o[1]], ["uGnd", [o[1][0] * 0.3, o[1][1] * 0.34, o[1][2] * 0.32]], ["uCloudLit", o[2]], ["uCloudDark", o[3]], ["uMoonDir", [0.0, -1.0, 0.0]], ["uSunDir", [0.45, 0.5, 0.74]]]:
+		m.set_shader_parameter(pair[0], Vector3(pair[1][0], pair[1][1], pair[1][2]))
+	m.set_shader_parameter("uSunCol", Vector3(0.55, 0.5, 0.4) if mood == "day" else Vector3.ZERO)
+	m.set_shader_parameter("uCloud", o[4])
+	m.set_shader_parameter("uMist", 0.35 if mood in ["rain", "storm", "drizzle"] else 0.12)
+	m.set_shader_parameter("uLand", 1.0)
+	var stars: Node = room.nodes.get(room.data.named.get("skyG", "")) if room.data.named is Dictionary else null
+	if stars != null:
+		for c in stars.find_children("*", "MultiMeshInstance3D", true, false):
+			if c.material_override is ShaderMaterial:
+				c.material_override.set_shader_parameter("horizon", 0.1)
+	var e: Array = room.data.env
+	for pair in [["uEnvTop", Color(e[0]).lightened(0.15)], ["uEnvHor", Color(e[1]).lightened(0.15)], ["uEnvGnd", Color(e[e.size() - 1])]]:
+		var c: Color = pair[1].srgb_to_linear()
+		m.set_shader_parameter(pair[0], Vector3(c.r, c.g, c.b))
 
 static func _potion_lab(room: Node3D) -> void:
 	soften(room, "Sit in the armchair", 0.06)
+	_quiet_mortar(room)
 	for t in room.data.ix:
 		for s in t.steps:
 			for tr in s.tracks:
@@ -501,6 +560,7 @@ static func _library(room: Node3D) -> void:
 						for key in tr.k:        # it turned under the boards instead of over on to the rug
 							key[4] = -key[4]
 							key[6] = -key[6]
+	_lamps(room)
 	_bench_cushion(room)
 	# the nook's favourite books stood sunk through their shelf, half of each below it
 	for id in room.nodes:
@@ -516,6 +576,24 @@ static func _library(room: Node3D) -> void:
 							if tr.n == id:
 								for key in tr.k:
 									key[2] += up
+
+## The reading lamps burned the tables to white while the furniture round them went to black. Their light is less than
+## half as strong, and the room's own fill is raised: still deep night, with the chairs and lower shelves in it.
+const LAMP := 5.0
+static func _lamps(room: Node3D) -> void:
+	room.tune = room.tune.duplicate()      # the fill is raised by night only (wing_library.gd mood()); golden hour was right
+	var all: Array = room.data.lights.duplicate()
+	for m in room.data.moods:
+		all.append_array(m.lights.values())
+	for t in room.data.ix:
+		for s in t.steps:
+			all.append_array(s.lights)
+	for l in all:
+		if absf(float(l.get("intensity", 0.0)) - 12.0) < 0.01 and l.get("type", "point") == "point":
+			l.intensity = LAMP
+	for l in room.data.lights:
+		if absf(float(l.intensity) - LAMP) < 0.01:
+			room.set_light(l.n, {"intensity": LAMP})
 
 ## The secret bookcase swung straight round its hinge, out through the gallery's rail and through the cases either side.
 ## It comes straight out first, then turns aside, its near end sliding back into the doorway so its far end clears the rail.
@@ -599,6 +677,9 @@ static func _bench_cushion(room: Node3D) -> void:
 			n.visible = false
 
 static func _greenhouse(room: Node3D) -> void:
+	_quiet_mortar(room)
+	# you came in with a plant's leaves against your face: the same trapdoor's edge, turned to the open middle
+	room.data.spawn = {"x": -0.5, "z": -2.0, "yaw": 2.75, "pitch": 0.04}
 	# the dome crank's rim turned and its spokes and handle did not; and the two roof panels lay in the ribs they lift off
 	for t in room.data.ix:
 		if not str(t.label).begins_with("Crank the dome"):

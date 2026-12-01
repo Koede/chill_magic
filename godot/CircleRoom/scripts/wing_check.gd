@@ -316,11 +316,53 @@ func _ready() -> void:
 		await shot("mood_" + str(room.data.moods[room.mood].id))
 	if room.extra != null and room.extra.has_method("check"):
 		await room.extra.check(self)
+	# a controller: the right stick turns your head, the left one walks
+	var was_yaw: float = me.yaw
+	me._step_clear()
+	for axis in [[JOY_AXIS_RIGHT_X, 1.0], [JOY_AXIS_RIGHT_X, 0.0]]:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axis[0]
+		e.axis_value = axis[1]
+		Slot.send(self, e)
+		await wait(0.3)
+	ok("the controller's right stick looks round", absf(wrapf(me.yaw - was_yaw, -PI, PI)) > 0.1, me.yaw - was_yaw)
+	var from: Vector2 = me.pos
+	var moved := 0.0
+	for k in 4:
+		for v in [-1.0, 0.0]:
+			var e := InputEventJoypadMotion.new()
+			e.axis = JOY_AXIS_LEFT_Y
+			e.axis_value = v
+			Slot.send(self, e)
+			await wait(0.3)
+		moved = maxf(moved, me.pos.distance_to(from))
+		me.yaw += PI / 2.0
+	ok("the controller's left stick walks", moved > 0.2, moved)
+	# Esc: a page first, then the settings screen
+	var menu = room.get_node("Extras").get_child(1)
+	room.read(["a page"])
+	await tap(KEY_ESCAPE)
+	ok("Esc closes a page and no more", not room.panel.visible and not menu.open)
+	await tap(KEY_ESCAPE)
+	ok("Esc opens the settings screen", menu.open)
+	var stood: Vector2 = me.pos
+	press(KEY_W, true)
+	await wait(0.3)
+	press(KEY_W, false)
+	ok("the room hears no keys meanwhile", me.pos == stood)
+	await tap(KEY_ESCAPE)
+	ok("Esc closes it again", not menu.open)
+	await tap(KEY_M)
+	ok("M turns the sound off", Settings.values.mute)
+	await tap(KEY_M)
+	ok("M turns it on again", not Settings.values.mute)
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	# a door out of the room (or Backspace) takes you where it says
 	var tree := get_tree()
 	var id_: String = room.id
 	var scene: String = room.scene_file_path
+	var had: Array = room.journal.duplicate()
+	var secret: bool = not room.secrets.is_empty()
 	var left: Dictionary = room.extra.left() if room.extra != null and room.extra.has_method("left") else {}
 	var door: int = -1
 	var want := "res://main.tscn"
@@ -350,6 +392,12 @@ func _ready() -> void:
 			await wait(4.0)
 			ok("Backspace returns to the circle room", there.call("res://main.tscn"))
 		# what a room remembers: go back in and look
+		if left.is_empty() and not had.is_empty() and scene != "":
+			Slot.change_scene(self, scene)
+			await Loading.wait_for(there.bind(scene))
+			await wait(1.0)
+			room = tree.current_scene
+			ok("the room remembers its journal and secrets", room.journal == had and (room.secrets.size() > 0) == secret, [room.journal.size(), room.secrets.size()])
 		if not left.is_empty():
 			Slot.change_scene(self, scene)
 			await Loading.wait_for(there.bind(scene))
@@ -589,13 +637,17 @@ func clips() -> void:
 	await wait(1.5)
 	for a in Slot.args(self):
 		if a.begins_with("--mood="):
-			room.set_mood(int(a.trim_prefix("--mood=")), true)
+			for i in a.trim_prefix("--mood=").split_floats(","):      # an hour, then a weather
+				room.set_mood(int(i), true)
 			await wait(0.5)
 	if Slot.has(self, "--perf") or Slot.has(self, "--perf=split"):
 		await perf()
 		Slot.finish(self, 0)
 		return
 	for a in Slot.args(self):
+		if a.begins_with("--dark="):       # with these lights out: --dark=n1390,...
+			for n in a.trim_prefix("--dark=").split(","):
+				room.lights[n].visible = false
 		if a.begins_with("--use="):        # work these things first, one after another: --use=81,91
 			for i in a.trim_prefix("--use=").split_floats(","):
 				room.use(int(i))

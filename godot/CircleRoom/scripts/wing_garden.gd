@@ -42,6 +42,83 @@ func setup(r: Node3D) -> void:
 	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rain)
 
+## The hour and the weather are chosen apart (court-kit.js targetFor). The recordings have every hour in clear weather and
+## every weather at golden hour; this puts the two together with the web page's own sums.
+const LAMP := {"time_dawn": 0.55, "time_day": 0.0, "time_golden": 0.3, "time_night": 1.0, "time_moon": 1.0}
+var hour := "time_golden"
+var weather := "rain_off"
+
+func recorded(id: String) -> Dictionary:
+	for m in room.data.moods:
+		if m.id == id:
+			return m
+	return {}
+
+static func _dull(c: Array, t: float) -> Array:
+	var lum: float = (c[0] + c[1] + c[2]) / 3.0
+	return [lerpf(c[0], 0.40 * lum * 1.6 + 0.02, t), lerpf(c[1], 0.42 * lum * 1.6 + 0.02, t), lerpf(c[2], 0.46 * lum * 1.6 + 0.03, t)]
+
+func both(m: Dictionary) -> Dictionary:
+	if str(m.id).begins_with("time_"):
+		hour = m.id
+	else:
+		weather = m.id
+	var p := recorded(hour)
+	var clear := recorded("time_golden")
+	var wet := recorded(weather)
+	if weather == "rain_off" or p.is_empty() or wet.is_empty():
+		return _named(p, m) if not p.is_empty() else m
+	if hour == "time_golden":
+		return _named(wet, m)
+	var r: float = HEAVY.get(weather, 0.0)
+	var mist := 1.0 if weather == "rain_fog" else 0.0
+	var w := maxf(r * 0.8, mist * 0.55)
+	var o: Dictionary = p.duplicate(true)
+	var sun: Dictionary = o.lights.n1
+	var moon: Dictionary = o.lights.n3
+	var sky: Dictionary = o.env.sky
+	var moon_i: float = moon.intensity
+	sun.intensity *= (1.0 - 0.82 * r) * (1.0 - 0.75 * mist)
+	moon.intensity *= 1.0 - 0.55 * r
+	o.env.exposure *= 1.0 - 0.2 * r
+	o.env.fog.color = _dull(o.env.fog.color, w * 0.5)
+	o.env.fog.density *= 1.0 + 1.4 * r + 7.0 * mist
+	# the clouds' lit side keeps the sun's and the moon's share of it, and follows the dulled horizon for the rest
+	var horizon: Array = _dull(sky.uHor, w * 0.85)
+	for j in 3:
+		sky.uCloudLit[j] += (horizon[j] - sky.uHor[j]) * 0.75 + moon.color[j] * (moon.intensity - moon_i) * 0.12
+	sky.uHor = horizon
+	var top: Array = _dull(sky.uTop, w)
+	var lit: float = 1.0 if sun.intensity > 0.05 else 0.5
+	sky.uTop = top
+	sky.uCloudDark = [(top[0] * 0.8 + 0.02) * lit, (top[1] * 0.8 + 0.02) * lit, (top[2] * 0.8 + 0.03) * lit]
+	sky.uStars *= (1.0 - r) * (1.0 - mist)
+	sky.uCloud = clampf(sky.uCloud + r * 0.9, 0.0, 1.0)
+	sky.uMoon *= 1.0 - 0.85 * r - 0.8 * mist
+	sky.uMist = mist
+	var lamp := clampf(LAMP.get(hour, 0.3) + r * 0.22 + mist * 0.15, 0.0, 1.0)
+	for n in o.lights:
+		var l: Dictionary = o.lights[n]
+		if l.type == "hemisphere":
+			l.color = _dull(l.color, w * 0.6)
+			l.intensity *= (1.0 - 0.3 * r) * (1.0 + 0.1 * mist)
+		elif l.type == "point":
+			var was: float = LAMP.get(hour, 0.3)
+			l.intensity = l.intensity * lamp / was if was > 0.0 else clear.lights[n].intensity * lamp / 0.3
+	# whatever the weather itself changes: wet stone, the mist's specks, the rain's
+	for n in wet.looks:
+		if JSON.stringify(wet.looks[n]) != JSON.stringify(clear.looks.get(n, {})):
+			o.looks[n] = wet.looks[n]
+	return _named(o, m)
+
+## looks and lights of one, name and words of the other; the rain's sound is the weather's
+func _named(o: Dictionary, m: Dictionary) -> Dictionary:
+	var out := o.duplicate()
+	out.id = weather if weather != "rain_off" else hour
+	out.label = m.label
+	out.toast = m.toast
+	return out
+
 func mood(id: String) -> void:
 	var heavy: float = HEAVY.get(id, 0.0)
 	rain.emitting = heavy > 0.0
@@ -82,6 +159,19 @@ func check(t: Node) -> void:
 	room.set_mood(id)
 	await t.wait(1.5)
 	t.ok("the storm brings rain", rain.emitting)
+	var gold: float = room.env.ambient_light_color.get_luminance()
+	room.set_mood(room.data.moods.find(recorded("time_night")))
+	await t.frames(3)
+	t.ok("choosing the night keeps the rain", rain.emitting and weather == "rain_storm" and hour == "time_night", [hour, weather])
+	t.ok("and it is night in the storm", room.env.ambient_light_color.get_luminance() < gold * 0.6, [gold, room.env.ambient_light_color.get_luminance()])
+	room.set_mood(room.data.moods.find(recorded("rain_drizzle")))
+	await t.frames(3)
+	t.ok("a lighter rain leaves the night be", rain.emitting and room.env.ambient_light_color.get_luminance() < gold * 0.6, [hour, weather])
+	await t.shot("night_drizzle")
+	room.set_mood(room.data.moods.find(recorded("rain_off")))
+	await t.frames(3)
+	t.ok("the rain stops and the night stays", not rain.emitting and hour == "time_night" and room.env.ambient_light_color.get_luminance() < gold * 0.6, [hour, weather])
+	room.set_mood(2)
 	await t.shot("storm")
 	room.set_mood(2)
 
@@ -119,7 +209,7 @@ static func dress(room: Node3D) -> void:
 		for s in new_mesh.get_surface_count():
 			if new_mesh.surface_get_material(s) == null:
 				new_mesh.surface_set_material(s, _vmat(old))
-		mmi.multimesh.mesh = new_mesh
+		mmi.multimesh.mesh = _right_way_round(new_mesh)
 		if count != 276:      # flowers, herbs and lilies are too small to throw a shadow worth its cost; the firs keep theirs
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -179,7 +269,7 @@ static func _cedars(room: Node3D) -> void:
 			var m := _skirt(box.get_center(), box.size.x / 2.0, box.size.y)
 			var mat := _vmat(old)
 			m.surface_set_material(0, mat)
-			c.mesh = m
+			c.mesh = _right_way_round(m)
 			c.position.y += 1.0 / s        # (in the group's scale) the lowest skirt hung at eye height
 	return
 
@@ -265,6 +355,30 @@ static func _vmat(base: Material) -> StandardMaterial3D:
 		m.albedo_color = base.albedo_color
 	return m
 
+## A piece wound against its own normals is lit from its far side (these are drawn both ways round), and comes out dark.
+## Turn every such triangle; what was right stays as it was.
+static func _right_way_round(mesh: Mesh) -> Mesh:
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var a: Array = mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var nn = a[Mesh.ARRAY_NORMAL]
+		var idx := PackedInt32Array()
+		if a[Mesh.ARRAY_INDEX] != null and not a[Mesh.ARRAY_INDEX].is_empty():
+			idx = a[Mesh.ARRAY_INDEX]
+		else:
+			idx = PackedInt32Array(range(v.size()))
+		for i in range(0, idx.size() - 2, 3):
+			var f := (v[idx[i + 1]] - v[idx[i]]).cross(v[idx[i + 2]] - v[idx[i]])
+			if nn != null and f.dot(nn[idx[i]] + nn[idx[i + 1]] + nn[idx[i + 2]]) > 0.0:
+				var k := idx[i + 1]
+				idx[i + 1] = idx[i + 2]
+				idx[i + 2] = k
+		a[Mesh.ARRAY_INDEX] = idx
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	return out
+
 static func _fill(a: Array, c: Color) -> Array:
 	var cols := PackedColorArray()
 	cols.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
@@ -281,7 +395,8 @@ static func _pad() -> Mesh:
 	for i in n:
 		var a0 := notch + (TAU - notch) * i / n
 		var a1 := notch + (TAU - notch) * (i + 1) / n
-		for p in [Vector3.ZERO, Vector3(cos(a0) * 0.2, sin(a0) * 0.2, -0.006), Vector3(cos(a1) * 0.2, sin(a1) * 0.2, -0.006)]:
+		# clockwise from above: the other way round, the light fell on the underside and the pads came out black
+		for p in [Vector3.ZERO, Vector3(cos(a1) * 0.2, sin(a1) * 0.2, -0.006), Vector3(cos(a0) * 0.2, sin(a0) * 0.2, -0.006)]:
 			st.set_color(Color(1, 1, 1) if p == Vector3.ZERO else Color(0.8, 0.88, 0.76))
 			st.set_normal(Vector3(0, 0, 1))
 			st.add_vertex(p)
@@ -389,7 +504,7 @@ static func _foxglove(mmi: MultiMeshInstance3D) -> Mesh:
 	leaf_mesh.surface_set_material(0, lm)
 	var plain := MultiMesh.new()
 	plain.transform_format = MultiMesh.TRANSFORM_3D
-	plain.mesh = leaf_mesh
+	plain.mesh = _right_way_round(leaf_mesh)
 	plain.instance_count = mmi.multimesh.instance_count
 	for i in plain.instance_count:
 		plain.set_instance_transform(i, mmi.multimesh.get_instance_transform(i))

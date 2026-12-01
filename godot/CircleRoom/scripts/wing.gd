@@ -66,6 +66,7 @@ var toast_box := PanelContainer.new()
 var toast := RichTextLabel.new()
 var toast_t := 0.0
 var found := Label.new()
+var title_label := Label.new()
 var panel := ColorRect.new()
 var page := RichTextLabel.new()
 var page_foot := Label.new()
@@ -137,6 +138,18 @@ func _ready() -> void:
 	Castle.enter(self)
 	if not data.moods.is_empty():
 		set_mood(start, true)
+	_recall()
+	# The settings screen, as in the circle room and the bath. It sits first, so that Esc comes to it last: a page, the
+	# telescope and a seat have it before.
+	var extras := Node.new()
+	extras.name = "Extras"
+	add_child(extras)
+	move_child(extras, 0)
+	var pad: Node = load("res://scripts/pad.gd").new()      # a controller speaks to the rooms as the keyboard does
+	pad.body = player
+	extras.add_child(pad)
+	pad.menu = load("res://scripts/settings_menu.gd").new()
+	extras.add_child(pad.menu)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
@@ -309,6 +322,8 @@ func set_mood(i: int, quiet := false) -> void:
 		return
 	mood = i
 	var m: Dictionary = data.moods[i]
+	if extra != null and extra.has_method("both"):      # the garden's hour and weather are two choices
+		m = extra.both(m)
 	_apply_env(m.env)
 	for n in m.lights:
 		set_light(n, m.lights[n])
@@ -702,8 +717,8 @@ func _event(e: Dictionary) -> void:
 			keep(e.text.split("\n")[0])
 		say(e.text, 4.5)
 	elif e.type == "secret":
-		keep(e.get("journal", e.text))
 		secrets[e.text] = true
+		keep(e.get("journal", e.text))
 		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
 		say(e.text, 6.0)
 		if extra != null and extra.has_method("secret"):
@@ -720,6 +735,36 @@ func keep(line: String) -> void:
 		journal.append(line)
 		if extra != null and extra.has_method("kept"):
 			extra.kept(line)
+		else:
+			_remember()
+
+## The other rooms' secrets and journal lines, kept while the game runs and in user://wings.json, as the web pages keep
+## them in the browser: room -> {"journal", "secrets"}. A self-check starts with none and leaves the file alone.
+const FOUND := "user://wings.json"
+static var memory := {}
+
+func _recall() -> void:
+	if memory.is_empty() and not Slot.testing(self) and FileAccess.file_exists(FOUND):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(FOUND))
+		if saved is Dictionary:
+			memory = saved
+	if (extra != null and extra.has_method("kept")) or not memory.get(id) is Dictionary:
+		return
+	journal = memory[id].get("journal", []).duplicate()
+	for s in memory[id].get("secrets", []):
+		secrets[s] = true
+	if not secrets.is_empty():
+		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
+	if extra != null and extra.has_method("recalled"):
+		extra.recalled()
+
+func _remember() -> void:
+	memory[id] = {"journal": journal.duplicate(), "secrets": secrets.keys()}
+	if Slot.testing(self):
+		return
+	var f := FileAccess.open(FOUND, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(memory))
 
 ## J: what you have found here
 func open_journal() -> void:
@@ -795,7 +840,7 @@ func _card(border: Color) -> StyleBoxFlat:
 
 func _ui() -> void:
 	add_child(ui)
-	var title := Label.new()
+	var title := title_label
 	title.text = data.title + ("\n" + data.where if data.where != "" else "")
 	title.position = Vector2(16, 12)
 	_label(title, 17)
@@ -813,6 +858,14 @@ func _ui() -> void:
 	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hint.offset_bottom = -70
 	_label(hint, 22)
+	# the same backing as the spoken lines, or it cannot be read over pale things (FWI-125)
+	var back := _card(Color(0.94, 0.84, 0.63, 0.3))
+	back.content_margin_top = 5
+	back.content_margin_bottom = 5
+	hint.add_theme_stylebox_override("normal", back)
+	for l in [title, found]:
+		l.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.85))
+		l.add_theme_constant_override("outline_size", 5)
 	toast_box.add_theme_stylebox_override("panel", _card(Color(0.94, 0.84, 0.63, 0.4)))
 	toast.bbcode_enabled = true
 	toast.fit_content = true
