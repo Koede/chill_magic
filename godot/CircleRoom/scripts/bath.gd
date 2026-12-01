@@ -58,6 +58,7 @@ func _ready() -> void:
 	add_child(cam)
 	cam.current = true
 	water.use_rafts(self)
+	water.use_hair_pour(cam)
 	use = BathUse.new()
 	add_child(use)
 	use.setup(self)
@@ -169,6 +170,8 @@ func _people() -> void:
 func pour(on: bool) -> void:
 	water.pour(on)
 	sound.pour(on)
+func hair_pour(on: bool) -> void:      # the jug over your hair, seen falling in front of you
+	water.hair_pour(on)
 func steam(level: float) -> void:
 	water.steam(level)
 func tea_pour() -> void:
