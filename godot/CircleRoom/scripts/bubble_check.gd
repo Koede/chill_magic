@@ -219,7 +219,7 @@ func _walks() -> void:
 			var closet: bool = p.x > 2.8 and absf(p.y - B.C.z) < 0.3
 			if r_new > B.R2 and r_old > B.RAD and not den and not closet:
 				ok("pushed out at bearing %d" % th, false, p)
-	view(old2(90, 1.0), old3(TH_(), 2.0, 1.0))
+	view(old2(45, 1.5), old3(TH_(), 2.0, 1.0))
 	for who in ["elenwe", "juniper"]:
 		await _girl(who)
 
