@@ -37,7 +37,7 @@ const ARCH := {                           # bearing in the bubble: half width, s
 	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 2.02, 2.02, 0.23]}      # the two bookcases sit in recesses
 const WINDOW := [0.2, 1.48, 1.63]          # the window over the hearth: half width, sill, where its round head springs (over the mantel's books)
 const WINDOW_SHARE := 1.0                 # its sun, against the bay's
-const WINDOW_FILL := 0.12                 # and the soft daylight it spreads round it, which makes no shadows
+const WINDOW_FILL := 0.024                # and the soft daylight it spreads round it, which makes no shadows
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -779,12 +779,34 @@ func _shell() -> void:
 	# a shallow cone of ceiling, stopping at the back of the vault
 	var c := Quads.new()
 	var f := Quads.new()
-	for i in 120:
-		var a0 := i * 3.0
-		var a1 := a0 + 3.0
+	# every 1.5 degrees, and exactly where the stair's sides, the vault and the tower cut across: between two whole steps
+	# the floor and ceiling stopped short there and showed through (FWI-188, FWI-145)
+	var turns := []
+	for i in 240:
+		turns.append(i * 1.5)
+	for side in [-1.0, 1.0]:
+		for off in [PHI - 0.01, PHI + 0.01]:
+			turns.append(fposmod(TH + 180.0 + side * off, 360.0))
+		for r in [RAD, SOFFIT]:
+			var lo := 0.0
+			var hi := 90.0
+			for i in 40:      # where the ray that far round stops meeting the circle inside the bubble's wall
+				var m := (lo + hi) * 0.5
+				if ray_circle(o, dir(TH + 180.0 + side * m), r) < R2 + 0.01:
+					lo = m
+				else:
+					hi = m
+			turns.append(fposmod(TH + 180.0 + side * hi, 360.0))
+	turns.sort()
+	turns.append(turns[0] + 360.0)
+	for i in turns.size() - 1:
+		var a0: float = turns[i]
+		var a1: float = turns[i + 1]
+		if a1 - a0 < 0.0005:
+			continue
 		var rows := []
 		for a in [a0, a1]:
-			var lid := minf(R2 + 0.01, ray_circle(o, dir(a), SOFFIT))
+			var lid := minf(R2 + 0.01, ray_circle(o, dir(a), SOFFIT) + 0.02)
 			var ground := minf(R2 + 0.01, ray_circle(o, dir(a), RAD))
 			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI:
 				ground = minf(ground, R_TOP)
