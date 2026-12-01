@@ -11,6 +11,9 @@ uniform vec3 rim : source_color = vec3(0.6, 0.9, 1.0);
 uniform float rim_strength = 0.8;
 uniform float cut = 0.0;                  // hair and other cut-outs: texture alpha under this is left out
 uniform bool two_sided = false;           // cloth and hair have an inside; skin never shows its back faces
+uniform bool shorts = false;              // the shell that is her shorts: only waist to just above the knee, no arms
+// Only the legs below her knees are drawn with the see-through variant of this shader (wynn_ghost.gd adds the one
+// line that writes alpha). As written here nothing is ever see-through.
 uniform float mist_top = -10.0;           // rest height where the mist begins; far below the floor means none
 uniform float mist_bottom = -11.0;
 uniform bool garment = false;             // this surface is her dress
@@ -19,13 +22,17 @@ uniform bool garment = false;             // this surface is her dress
 uniform vec4 dressed = vec4(0.0, -10.0, -10.0, -10.0);
 uniform float yoke = -10.0;               // rest height of the lower edge of her shoulder capelet
 uniform vec3 cloth : source_color = vec3(0.16, 0.27, 0.52);
-uniform vec3 under_shorts : source_color = vec3(0.11, 0.18, 0.38);      // the thighs, where her shorts are
 uniform vec3 trim : source_color = vec3(0.55, 0.72, 0.98);
 uniform float energy = 1.0;               // pulse, speech and breath, set every frame
 varying vec3 rest;
+varying float arm;
 
 void vertex() {
 	rest = CUSTOM0.xyz;
+	arm = CUSTOM0.w;
+	if (shorts) {
+		VERTEX += NORMAL * 0.004;
+	}
 }
 
 float hash(vec3 p) {
@@ -46,16 +53,18 @@ void fragment() {
 	if (tex.a < cut || (!two_sided && !FRONT_FACING)) {
 		discard;
 	}
+	if (shorts && (rest.y > 1.03 || rest.y < 0.56 || arm >= 0.5)) {
+		discard;
+	}
 	float edge = 0.0;
+	float mist_alpha = 1.0;
 	if (rest.y < mist_top) {
-		// long streaks that rise and tear away, thinner the lower they are
+		// from the knee down she thins smoothly into vapour, with slow soft curls rising through it
 		float keep = smoothstep(mist_bottom, mist_top, rest.y);
-		vec3 p = vec3(rest.x * 34.0, rest.y * 11.0 - TIME * 0.7, rest.z * 34.0);
-		float n = clamp((noise(p) * 0.7 + noise(p * 2.3) * 0.3 - 0.2) / 0.6, 0.0, 0.999);
-		if (n >= keep) {
-			discard;
-		}
-		edge = (1.0 - smoothstep(0.0, 0.35, keep - n)) + (1.0 - keep) * 0.7;
+		vec3 p = vec3(rest.x * 17.0, rest.y * 9.0 - TIME * 0.45, rest.z * 17.0);
+		float n = noise(p) * 0.7 + noise(p * 2.1) * 0.3;
+		mist_alpha = clamp(keep + (n - 0.5) * 1.3 * keep * (1.0 - keep), 0.0, 1.0);
+		edge = (1.0 - keep) * 0.75;
 	}
 	float ax = abs(rest.x);
 	float aa = max(fwidth(rest.y), 0.0006);      // a pixel, in her rest pose: the bands and stitches are drawn smooth
@@ -91,7 +100,8 @@ void fragment() {
 		edges = max(edges, step(dressed.x - 0.04, ax) * (1.0 - step(dressed.x + 0.03, ax)));
 		base = mix(base, trim * 0.85, edges);
 		if (!garment && rest.y < dressed.z - 0.1 && ax < 0.25) {
-			base = under_shorts;      // the thighs under her skirt are her shorts
+			// her shorts, and the thighs under them: the same blue cloth as the dress, with its pale band at the leg
+			base = mix(cloth * 0.82, trim * 0.85, 1.0 - smoothstep(0.58 - aa, 0.58 + aa, rest.y));
 		}
 	}
 	float inside = FRONT_FACING ? 1.0 : 0.0;
@@ -105,4 +115,5 @@ void fragment() {
 	EMISSION = (base * light * (0.75 + 0.5 * shimmer) * mix(0.4, 1.0, inside)
 			+ rim * fres * edge_light
 			+ rim * edge * 0.55) * energy;
+	// MIST_ALPHA
 }
