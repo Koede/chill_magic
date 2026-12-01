@@ -9,11 +9,7 @@
    "model": "res://model/folk/pip.glb",
    "room": "circle",
    "fallback": "",
-   "spot": [
-    0.9,
-    0.0,
-    2.6
-   ],
+   "spot": null,
    "yaw": 180,
    "pose": "sit",
    "tone": "reserved",

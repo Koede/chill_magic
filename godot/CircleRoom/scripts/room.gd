@@ -280,6 +280,11 @@ func person_pos(who: String) -> Vector3:
 func nearer(at: Vector3) -> String:
 	return "elenwe" if person_pos("elenwe").distance_to(at) <= person_pos("juniper").distance_to(at) else "juniper"
 
+func speak_line(who: String, text: String) -> void:   # a resident's line, in the room's own subtitle (residents.gd)
+	speech.text = "%s   %s" % [who, text]
+	speech.modulate.a = 1.0
+	speech_t = 6.0
+
 func say(who: String, kind: String) -> void:
 	var list: Array = lines[who].get(kind, [])
 	if list.is_empty():

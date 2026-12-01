@@ -21,7 +21,7 @@ OUT = ROOT / "godot/CircleRoom/data/residents.json"
 # "room" names where they live. Rooms not built in Godot yet keep a note of the intended room, and the nearest
 # built room is used until it exists (see "fallback").
 PLACE = {
-    "pip":       {"room": "circle", "spot": [0.9, 0.0, 2.6], "yaw": 180, "pose": "sit", "tone": "reserved", "ready": False,
+    "pip":       {"room": "circle", "spot": None, "yaw": 180, "pose": "sit", "tone": "reserved", "ready": False,   # no spot until the room clip check passes
                   "note": "Kitchen range and bed in the castle; provisional spot by the rug in the circle room."},
     "bartleby":  {"room": "observatory", "spot": [0.0, 2.6, -1.0], "yaw": 0, "pose": "perch", "tone": "reserved",
                   "note": "Observatory perch; the library rafters are a second perch.", "ready": False,
