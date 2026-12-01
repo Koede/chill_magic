@@ -48,6 +48,8 @@ func _process(_dt: float) -> void:
 		next = (next + 1) % watched.size()
 		var w: Array = watched[next]
 		if patches.has(w[3]) and not (is_instance_valid(w[0]) and w[0].is_visible_in_tree() and w[0].mesh == w[2] and w[0].global_transform.is_equal_approx(w[1])):
+			var n = w[0]
+			print("shadow merge: put back %s: %s" % [w[3], "gone" if not is_instance_valid(n) else "%s seen %s, mesh kept %s, moved %.4f m" % [n.get_path(), n.is_visible_in_tree(), n.mesh == w[2], n.global_position.distance_to(w[1].origin)]])
 			_put_back(w[3])
 
 # a piece that stays where it is and that nothing shines through

@@ -189,12 +189,16 @@ func _walk(title: String, points: Array) -> void:
 	press(KEY_W, true)
 	var highest := 0.0
 	var leap := 0.0
+	var lost := 0
 	var was: float = me.floor_y
 	for p in points:
 		var left := 600
 		while me.pos.distance_to(p) > 0.15 and left > 0:
 			var d: Vector2 = p - me.pos
 			me.yaw = atan2(-d.x, -d.y)
+			if not Slot.down(me, KEY_W):      # another window opening takes the focus, and the engine then lets go of every key
+				lost += 1
+				press(KEY_W, true)
 			await get_tree().process_frame
 			leap = maxf(leap, absf(me.floor_y - was))
 			was = me.floor_y
@@ -208,6 +212,8 @@ func _walk(title: String, points: Array) -> void:
 			ok(title, false, "stuck at %s on the way to %s" % [me.pos, p] + "; W held: %s, window focused: %s, taken: %s, holding: %s, could step to %s" % [was_down, DisplayServer.window_is_focused(), me.occupied(), me.hands.holding(), me.collide(me.pos + (p - me.pos).normalized() * 0.05)])
 			return
 	press(KEY_W, false)
+	if lost > 0:
+		print("NOTE the keyboard was let go %d times during: %s" % [lost, title])
 	ok(title, true, "highest floor %.2f, largest step in one frame %.3f" % [highest, leap])
 
 func _walks() -> void:
@@ -423,7 +429,22 @@ func _sounds() -> void:
 	ok("the kettle whistles and its wren rises in the kitchen", up_here.call(h.fire.KETTLE) and h.fire.kettle.all(func(p): return up_here.call(p.global_position)), h.fire.KETTLE)
 	ok("the tea clinks and pours at the table up there", up_here.call(h.cozy.TEA_AT + Vector3.UP * 0.45) and h.cozy.tea_liquid.all(func(l): return up_here.call(l[0].global_position)), h.cozy.TEA_AT)
 	var k = room.get_node("BubbleKitchen")
-	ok("rain is heard on the kitchen's own roof, following the weather", k.roof_rain.playing and up_here.call(k.roof_rain.global_position) and k.rains.any(func(x): return x[0] == k.roof_rain), k.roof_rain.global_position)
+	var sky = room.get_node("Sky")
+	var roof: Array = sky.rain_sounds.filter(func(x): return x.at[1] == k.roof_rain)
+	ok("the weather drives the kitchen's own roof", roof.size() == 1 and roof[0].at.all(func(p): return up_here.call(p.global_position)), roof.size())
+	var was_rain: int = sky.rain
+	var runs: bool = sky.run
+	sky.run = false
+	if roof.size() == 1:
+		for r in 3:      # drizzle, steady and storm each have their own recording: that one is heard, and no other
+			sky.set_rain(r)
+			sky.snap()
+			await frames(5)
+			var heard: Array = range(3).filter(func(i): return roof[0].at[i].playing and not roof[0].at[i].stream_paused and roof[0].at[i].volume_db > -40.0)
+			ok("rain is heard on the kitchen's own roof, following the weather: %s" % ["drizzle", "steady", "storm"][r], heard == [r], heard)
+	sky.set_rain(was_rain)
+	sky.snap()
+	sky.run = runs
 	k.creak_in = 0.0
 	await frames(2)
 	ok("its rafters creak now and then", k.rafter.stream != null and k.creak_in > 30.0 and k.rafter.position.y > B.FLOOR + 2.0, k.rafter.position)
