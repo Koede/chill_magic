@@ -61,6 +61,10 @@ func setup(r: Node3D) -> void:
 	_rain()
 	_outside()
 	_room()
+	room.data.ix[DOORS].box = [Vector3(5, 1.55, 7.9), Vector3(1.15, 1.55, 0.06)]
+	room.data.ix[FOUNDERS].box = [Vector3(1.9, 1.65, 0.06), Vector3(1.0, 1.35, 0.06)]
+	room.data.ix[PASSAGE].box = [Vector3(1.9, 1.3, -0.2), Vector3(0.85, 1.2, 0.2)]
+	room.data.ix[3].box = [Vector3(0.05, GY + 1.05, 0.8), Vector3(0.05, 1.05, 0.45)]
 	_ask()
 	# what moves with the lantern or sways in the web room was saved as swaying: it is worked out here instead
 	for n in ["n352", "n362", "n363", "n364", "n365"]:
@@ -262,6 +266,10 @@ func speak(text: String) -> void:
 	if right and not opening:
 		opening = true
 		_block()
+		# the portrait stands out from the wall now: that is where it is looked at
+		var tip := Vector3(cos(SWING), 0, sin(SWING))
+		room.data.ix[FOUNDERS].pos = [0.9 + tip.x, 1.6, 0.06 + tip.z]
+		room.data.ix[FOUNDERS].box = [Vector3(0.9, 1.65, 0.06) + tip, Vector3(0.14, 1.35, 1.0)]
 		_face(1, 0.0)
 		room.labels[FOUNDERS] = "look at the founders"
 		room.sfx("foley/rocking_chair_creak_1", 0, -4.0, 1.0)
@@ -299,6 +307,10 @@ func _face(state: int, seconds: float) -> void:
 	if not faces.is_empty():
 		canvas.get_surface_override_material(0).albedo_texture = faces[state]
 	face_t = seconds
+
+## the stair, the gallery and the newel's foot are oak; the hall's own STEPS are its flags
+func step_sound(at: Vector2, level: int) -> Array:
+	return ["foley/footstep_fir_%d", 4] if level == 1 or (at.x > STAIR[0] - 0.1 and at.y < 5.0) else []
 
 # --- what is outside, and what the web room gets wrong
 
@@ -582,6 +594,7 @@ func check(c: Node) -> void:
 	c.ok("the swung portrait is solid", not me.cell(1.05, 1.2, 0) and me.cell(1.9, 1.0, 0))
 	c.ok("the passage can be looked at", c.find_spot(PASSAGE))
 	await c.shot("passage")
+	await _prompts(c)
 	# the stair, walked up and down
 	me.level = 0
 	me.pos = Vector2(8.8, 5.6)
@@ -621,5 +634,28 @@ func check(c: Node) -> void:
 	await c.wait(7.0)
 	c.press(KEY_W, false)
 	c.ok("the gallery can be walked to its door", me.pos.x < 1.0 and me.level == 1, me.pos)
+	c.ok("oak underfoot on the stair and the gallery, stone in the hall", step_sound(Vector2(8.8, 3.0), 0) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(5, 0.8), 1) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(5, 4), 0).is_empty() and step_sound(Vector2(9.2, 5.6), 0).is_empty())
 	c.ok("the guest book was signed", not signed.is_empty(), signed)
 	me.level = 0
+
+## what you face is what E does, where two things are close together: pressed for real
+func _prompts(c: Node) -> void:
+	for p in [["the cloister door past the newel", 6, Vector2(7.2, 5.6), Vector3(9.9, 1.5, 5.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(7.2, 5.6), Vector3(7.87, 1.42, 5.06), "wren"],
+			["the wren, seen with the door behind it", 10, Vector2(7.2, 4.75), Vector3(7.87, 1.42, 5.06), "wren"], ["the hidden stair past the open portrait", PASSAGE, Vector2(2.3, 1.3), Vector3(1.9, 1.0, 0.0), "Fountain Court"],
+			["the founders, swung open", FOUNDERS, Vector2(2.3, 1.3), Vector3(1.05, 1.6, 1.2), "Ingrid"]]:
+		room.toast.text = ""
+		me.level = 0
+		me.pos = p[2]
+		me._stand_height()
+		me.floor_y = 0.0
+		me._place()
+		c.ok("stands for: " + p[0], me.cell(me.pos.x, me.pos.y, 0))
+		var d: Vector3 = p[3] - me.position
+		me.yaw = atan2(-d.x, -d.z)
+		me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
+		await c.frames(4)
+		c.ok("E is offered for " + p[0], me.target == p[1], room.labels[me.target] if me.target >= 0 else "nothing")
+		await c.tap(KEY_E)
+		await c.wait(1.0)
+		c.ok("E does " + p[0], p[4] in room.toast.text, room.toast.text)
+		await c.settle()
