@@ -118,7 +118,15 @@ func _ready() -> void:
 			Slot.finish(self, 0)
 			return
 	var tower := shown()
+	var merge = room.get_node_or_null("ShadowMerge")
+	var until := Time.get_ticks_msec() + 60000
+	while merge != null and (merge.waiting or not merge.queue.is_empty() or merge.patches.is_empty()) and Time.get_ticks_msec() < until:
+		await frames(5)
+	var patches: int = merge.patches.size() if merge != null else 0
+	var gathered: int = merge.gathered if merge != null else 0
 	await the_way(tower)
+	if merge != null:
+		ok("the tower's merged shadows survive the walk: put away and brought back, none is put back", gathered > 1000 and merge.patches.size() == patches and merge.put_back == 0, [gathered, patches, merge.patches.size(), merge.put_back])
 	await edges()
 	await clear()
 	await lit()
