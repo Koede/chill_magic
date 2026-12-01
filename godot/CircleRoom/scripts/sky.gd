@@ -1,7 +1,7 @@
 extends Node
 ## Weather and the hour in the circle room, as in web/bedroom/playable.html: drizzle, steady rain or storm; night, dawn
 ## and golden hour, with the clock running (an hour takes 75 s). Feeds the window panes, the daylight, the lanterns, the
-## painted roof, the sky over the open roof and the 3D world outside (scripts/outside.gd).
+## painted roof, the sky over the open roof and the 3D world outside (scripts/outside.gd), and how the weather sounds.
 ## T sets the hour, R changes the rain, H holds the clock or lets it run.
 
 const RAIN := [0.25, 0.6, 1.0]
@@ -11,6 +11,16 @@ const HOUR_AT := [22.0, 6.5, 17.5]
 const HOUR_SECONDS := 75.0
 const PARALLAX := 0.12
 const TURN := deg_to_rad(55.0)      # turns the room so the big bay faces out the way the headland's own big window does
+# The weather's sound, all of it under "Wrenhaven, Quietly" (music.gd). Volumes in dB.
+# What each recording of drizzle, steady rain and storm is turned by, over the layer's own steady level:
+const RAIN_TRIM := [-6.0, 0.0, 2.0]
+const WINDOW_TRIM := [-4.0, 0.0, 4.0]
+const OPEN_DB := -13.0       # the rain heard in the open, with the roof wound right back
+const CURTAIN_DB := -9.0     # what drawn curtains take off the big bay's patter
+const WIND_DB := -20.0       # the storm's wind (and 4 dB more with the roof open)
+const RATTLE_DB := -14.0     # a gust shaking a window
+const THUNDER_DB := {"near": -12.0, "mid": -14.0, "far": -16.0}
+const THUNDER_AFTER := [3.0, 10.0]      # seconds after the flash (design bible section 10): the nearer, the sooner
 
 var rain := 1
 var tod := 0
@@ -33,7 +43,12 @@ var env: Environment
 var daylight: SpotLight3D
 var night_lamps := []       # [entry of room.lamps, its brightness at night]
 var roof_mats := []         # [material, its glow as exported]
-var rain_sounds := []       # [player, its volume in steady rain]
+var rain_sounds := []       # {at: [drizzle, steady, storm players], db: its steady volume, window, bay}
+var open_air := []          # the rain heard in the open: [drizzle, steady, storm players]
+var wind: AudioStreamPlayer
+var thunder := []           # claps on their way: [seconds still to go, "near", "mid" or "far"]
+var claps := 0              # thunder heard so far (for the checks)
+var _next_rattle := 8.0
 var other_light := Vector3()      # the room's ambient light that does not come from the sky
 var note := Label.new()
 var note_t := 0.0
@@ -67,9 +82,7 @@ func setup(r: Node3D) -> void:
 	_dome()
 	_lights()
 	_roof()
-	for c in room.get_children():
-		if (c is AudioStreamPlayer or c is AudioStreamPlayer3D) and c.stream != null and c.stream.resource_path.get_file().begins_with("rain_"):
-			rain_sounds.append([c, c.volume_db])
+	_weather_sounds()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(note)
@@ -223,6 +236,7 @@ func _process(dt: float) -> void:
 		if _next_flash < 0.0:
 			_next_flash = randf_range(9, 24)
 			flash = 1.0
+			_clap()
 			_remark("thunder")
 			_flash2 = 0.22 if randf() < 0.6 else 0.0
 	if _flash2 > 0.0:
@@ -232,6 +246,7 @@ func _process(dt: float) -> void:
 	flash = maxf(0.0, flash - dt * (7.0 if flash > 0.5 else 2.2))
 	_company()
 	_room_light()
+	_weather_mix(dt)
 	_outside(dt)
 
 # as in the web room: one of them remarks on a change in the weather or the hour, and a night's sleep ends at dawn in drizzle
@@ -287,8 +302,110 @@ func _room_light() -> void:
 	if room.together != null and room.together.get("stars") != null:
 		var sm: ShaderMaterial = room.together.stars.multimesh.mesh.material
 		sm.set_shader_parameter("strength", 2.5 * (1.0 - maxf(g, w)) * clampf(1.3 - 1.4 * r, 0.2, 1.0))
+
+# ---------------------------------------------------------------- how the weather sounds
+# The room's own steady loops (room.gd: the slates overhead and the windows) each get a drizzle and a storm recording
+# beside them, and the rain level fades between the three. This runs before the kitchen is built, so the new players move
+# with the window they belong to.
+func _weather_sounds() -> void:
+	var base := []
+	for c in room.get_children():
+		if (c is AudioStreamPlayer or c is AudioStreamPlayer3D) and c.stream != null and c.stream.resource_path.get_file().begins_with("rain_"):
+			base.append(c)
+	for c in base:
+		var window: bool = c is AudioStreamPlayer3D
+		var files := ["wings/rain/rain_window_drizzle", "", "wings/rain/rain_window_storm"] if window else ["wings/rain/rain_roof_slate_drizzle", "", "rain_roof_slate_storm"]
+		var three := [null, c, null]
+		for i in [0, 2]:
+			var p: Node = c.duplicate(0)
+			p.stream = _looping(files[i])
+			room.add_child(p)
+			three[i] = p
+		rain_sounds.append({"at": three, "db": c.volume_db, "window": window, "bay": c.get_meta("bay", false)})
+	for file in ["rain_ambient_drizzle", "wings/rain/rain_ambient_steady", "wings/rain/rain_ambient_storm"]:
+		open_air.append(_ambient(file))
+	wind = _ambient("wind_storm")
+	_weather_mix(0.0)
+
+func _looping(file: String) -> AudioStream:
+	var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % file)
+	s.loop = true
+	return s
+
+func _ambient(file: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = _looping(file)
+	p.volume_db = -80.0
+	room.add_child(p)
+	return p
+
+# how much of the drizzle, the steady and the storm recording to hear at this rain level
+static func rain_shares(r: float) -> Array:
+	var light := clampf((RAIN[1] - r) / (RAIN[1] - RAIN[0]), 0.0, 1.0)
+	var heavy := clampf((r - RAIN[1]) / (RAIN[2] - RAIN[1]), 0.0, 1.0)
+	return [light, 1.0 - light - heavy, heavy]
+
+# one loop at a share of its volume; a silent one rests
+func _share(p: Node, share: float, db: float) -> void:
+	var on := share > 0.001
+	if on:
+		p.volume_db = db + 10.0 * log(share) / log(10.0)      # shares of power, so a cross-fade keeps its loudness
+	if not p.has_meta("begun"):      # once: a paused player says it is not playing, so asking that would start it over and over
+		p.set_meta("begun", true)
+		if not p.playing:
+			p.play(randf() * p.stream.get_length())
+	if p.stream_paused == on:
+		p.stream_paused = not on
+
+func _weather_mix(dt: float) -> void:
+	var shares := rain_shares(rain_level)
+	var open: float = clampf(room.parts.sky.t, 0.0, 1.0)
+	var drawn: float = clampf(room.parts.shut.t, 0.0, 1.0)
 	for s in rain_sounds:
-		s[0].volume_db = s[1] - 7.0 * clampf((0.6 - r) / 0.35, 0.0, 1.0)
+		for i in 3:
+			if s.window:
+				_share(s.at[i], shares[i], s.db + WINDOW_TRIM[i] + (CURTAIN_DB * drawn if s.bay else 0.0))
+			else:      # the slates stop drumming as the roof winds open
+				_share(s.at[i], shares[i] * (1.0 - open), s.db + RAIN_TRIM[i])
+	for i in open_air.size():
+		_share(open_air[i], shares[i] * open, OPEN_DB + RAIN_TRIM[i])
+	_share(wind, shares[2], WIND_DB + 4.0 * open)
+	# a gust rattles one of the windows
+	if shares[2] > 0.5:
+		_next_rattle -= dt
+		if _next_rattle < 0.0:
+			_next_rattle = randf_range(18.0, 45.0)
+			_rattle(drawn)
+	for k in range(thunder.size() - 1, -1, -1):
+		thunder[k][0] -= dt
+		if thunder[k][0] <= 0.0:
+			var near: String = thunder[k][1]
+			thunder.remove_at(k)
+			claps += 1
+			_once(AudioStreamPlayer.new(), "wings/weather/thunder_" + near, THUNDER_DB[near] + 3.0 * open)
+
+func _rattle(drawn: float) -> void:
+	var windows := rain_sounds.filter(func(s): return s.window)
+	if windows.is_empty():
+		return
+	var s: Dictionary = windows.pick_random()
+	var p := AudioStreamPlayer3D.new()
+	p.unit_size = 1.5
+	p.max_db = 0.0
+	_once(p, "window_rattle_gust", RATTLE_DB + (CURTAIN_DB * drawn if s.bay else 0.0))
+	p.global_position = (s.at[1] as AudioStreamPlayer3D).global_position
+
+# lightning has flashed: its thunder is on the way
+func _clap() -> void:
+	var after := randf_range(THUNDER_AFTER[0], THUNDER_AFTER[1])
+	thunder.append([after, "near" if after < 5.0 else ("mid" if after < 8.0 else "far")])
+
+func _once(p: Node, file: String, db: float) -> void:
+	p.stream = load("res://audio/%s.ogg" % file)
+	p.volume_db = db
+	room.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 func _outside(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()

@@ -332,7 +332,7 @@ func _process(dt: float) -> void:
 	for l in lamps:
 		l[0].light_energy = l[1] * (1.0 + 0.05 * sin(clock * 7.1 + l[2]) + 0.04 * sin(clock * 13.7 + l[2] * 2.0))
 
-func _loop(file: String, db: float, at = null, reach := 5.0) -> void:
+func _loop(file: String, db: float, at = null, reach := 5.0) -> Node:
 	var s: AudioStreamOggVorbis = load("res://audio/" + file)
 	s.loop = true
 	var p: Node
@@ -348,7 +348,9 @@ func _loop(file: String, db: float, at = null, reach := 5.0) -> void:
 	p.volume_db = db
 	add_child(p)
 	p.play()
+	return p
 
+# (sky.gd turns the rain loops up and down with the weather)
 func _sounds() -> void:
 	_loop("rain_roof_slate_steady.ogg", -8.0)
 	for l in data.lights:
@@ -358,7 +360,9 @@ func _sounds() -> void:
 			var c := v3(data.centre)
 			var d := v3(l.pos) - c
 			d.y = 0
-			_loop("rain_window_steady.ogg", -6.0, c + d.normalized() * data.radius + Vector3.UP * 1.4)
+			_loop("rain_window_steady.ogg", -6.0, c + d.normalized() * data.radius + Vector3.UP * 1.4).set_meta("bay", true)      # the curtains draw across it
+	# the small window by the desk patters too, more softly: the main floor keeps its rain when the bay is up in the kitchen
+	_loop("rain_window_steady.ogg", -9.0, preload("res://scripts/room_things.gd").recess(-40, 0.0, 1.39, 2.4), 4.5)
 	_loop("clock_tick.ogg", -14.0, v3(data.centre) + Vector3.UP * 1.6, 4.0)
 
 func _motes() -> void:
