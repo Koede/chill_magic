@@ -15,7 +15,7 @@ const TURN := deg_to_rad(55.0)      # turns the room so the big bay faces out th
 # What each recording of drizzle, steady rain and storm is turned by, over the layer's own steady level:
 const RAIN_TRIM := [-6.0, 0.0, 2.0]
 const WINDOW_TRIM := [-4.0, 0.0, 4.0]
-const OPEN_DB := -13.0       # the rain heard in the open, with the roof wound right back
+const OPEN_DB := -11.0       # the rain heard in the open, with the roof wound right back
 const CURTAIN_DB := -9.0     # what drawn curtains take off the big bay's patter
 const WIND_DB := -20.0       # the storm's wind (and 4 dB more with the roof open)
 const RATTLE_DB := -14.0     # a gust shaking a window
@@ -313,19 +313,26 @@ func _weather_sounds() -> void:
 		if (c is AudioStreamPlayer or c is AudioStreamPlayer3D) and c.stream != null and c.stream.resource_path.get_file().begins_with("rain_"):
 			base.append(c)
 	for c in base:
-		var window: bool = c is AudioStreamPlayer3D
-		var files := ["wings/rain/rain_window_drizzle", "", "wings/rain/rain_window_storm"] if window else ["wings/rain/rain_roof_slate_drizzle", "", "rain_roof_slate_storm"]
-		var three := [null, c, null]
-		for i in [0, 2]:
-			var p: Node = c.duplicate(0)
-			p.stream = _looping(files[i])
-			room.add_child(p)
-			three[i] = p
-		rain_sounds.append({"at": three, "db": c.volume_db, "window": window, "bay": c.get_meta("bay", false)})
+		adopt(c, c is AudioStreamPlayer3D, c is AudioStreamPlayer)
 	for file in ["rain_ambient_drizzle", "wings/rain/rain_ambient_steady", "wings/rain/rain_ambient_storm"]:
 		open_air.append(_ambient(file))
 	wind = _ambient("wind_storm")
 	_weather_mix(0.0)
+
+# one steady loop, to follow the weather from now on (bubble_kitchen.gd hands over its own). `opens`: a roof that winds back
+func adopt(c: Node, window: bool, opens := false) -> void:
+	if c.has_meta("weather"):
+		return
+	c.set_meta("weather", true)
+	c.bus = &"Ambience"
+	var files := ["wings/rain/rain_window_drizzle", "", "wings/rain/rain_window_storm"] if window else ["wings/rain/rain_roof_slate_drizzle", "", "rain_roof_slate_storm"]
+	var three := [null, c, null]
+	for i in [0, 2]:
+		var p: Node = c.duplicate(0)
+		p.stream = _looping(files[i])
+		c.get_parent().add_child(p)
+		three[i] = p
+	rain_sounds.append({"at": three, "db": c.volume_db, "window": window, "opens": opens, "bay": c.get_meta("bay", false)})
 
 func _looping(file: String) -> AudioStream:
 	var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % file)
@@ -353,7 +360,7 @@ func _share(p: Node, share: float, db: float) -> void:
 	if not p.has_meta("begun"):      # once: a paused player says it is not playing, so asking that would start it over and over
 		p.set_meta("begun", true)
 		if not p.playing:
-			p.play(randf() * p.stream.get_length())
+			p.play(Settings.clock_at(p.stream))
 	if p.stream_paused == on:
 		p.stream_paused = not on
 
@@ -366,7 +373,7 @@ func _weather_mix(dt: float) -> void:
 			if s.window:
 				_share(s.at[i], shares[i], s.db + WINDOW_TRIM[i] + (CURTAIN_DB * drawn if s.bay else 0.0))
 			else:      # the slates stop drumming as the roof winds open
-				_share(s.at[i], shares[i] * (1.0 - open), s.db + RAIN_TRIM[i])
+				_share(s.at[i], shares[i] * (1.0 - open if s.opens else 1.0), s.db + RAIN_TRIM[i])
 	for i in open_air.size():
 		_share(open_air[i], shares[i] * open, OPEN_DB + RAIN_TRIM[i])
 	_share(wind, shares[2], WIND_DB + 4.0 * open)
