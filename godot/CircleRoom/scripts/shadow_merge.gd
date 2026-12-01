@@ -26,6 +26,13 @@ func setup(r) -> void:
 	for k in room.parts:
 		for m in room.parts[k].moves:
 			moving[m.n] = true
+	for p in room.data.people:      # the two of them, and whatever they wear or carry, get up and go
+		if room.nodes.has(p.node):
+			moving[room.nodes[p.node]] = true
+	for who in room.folk.figures:
+		for k in ["node", "stand_in"]:
+			if room.folk.figures[who].get(k) is Node:
+				moving[room.folk.figures[who][k]] = true
 
 func _process(_dt: float) -> void:
 	if waiting:
