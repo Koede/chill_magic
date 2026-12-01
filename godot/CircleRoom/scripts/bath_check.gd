@@ -162,6 +162,116 @@ func frame_ms() -> float:
 		await get_tree().process_frame
 	return (Time.get_ticks_usec() - from) / 120000.0
 
+# seated and kneeling: the skirt lies over her lap, her shorts read as cloth, the mist starts at the knee
+func ghost_seated(g, skel: Skeleton3D) -> void:
+	b.actors.anim.spots.second["kneeling"] = {"x": 1.9, "y": 0.06, "z": 5.5, "yaw": PI / 2, "pose": "kneel"}
+	for spot in ["rim", "pouf", "feet", "kneeling"]:
+		b.actors.go("second", spot, spot == "kneeling")
+		for k in 40:      # until she has got there
+			await wait(0.5)
+			if b.actors.folk_ids["second"].move.is_empty():
+				break
+		await wait(4.0)
+		ok(spot + ": her body sits where the pose puts it", g.float_k < 0.01 and absf(g.drop) < 0.01 and g.lean.length() < 0.03, [g.float_k, g.drop, g.lean])
+		var over := []
+		for side in ["L", "R"]:
+			var hip: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_UpperLeg" % side)).origin
+			var along: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_LowerLeg" % side)).origin - hip
+			for n in ["2", "2_end"]:
+				var at: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Sec_%s_SkirtFront%s" % [side, n])).origin - hip
+				var off: Vector3 = at - along * (at.dot(along) / along.length_squared())
+				over.append([snappedf(off.length(), 0.001), off.y > 0.0 or along.normalized().y < -0.5])
+		ok(spot + ": the front of her skirt lies over her thighs", g.lap_k > 0.9 and over.all(func(o): return o[0] > 0.085 and o[0] < 0.19 and o[1]), [g.lap_k, over])
+		for v in [["front", 0.15], ["quarter", 0.85], ["side", 1.55]]:
+			await ghost_view("%s_%s" % [spot, v[0]], 1.25, v[1], 0.45, -0.02)
+		await ghost_view(spot + "_back", 1.5, 2.7, 0.5, 0.0)
+
+# her voice: a chime on her words, laughs and hums, her light peaking on the same beats, and silence when she stops
+func listen(g, secs: float) -> Array:
+	var seen := []
+	var until: float = g._t + secs
+	while g._t < until:
+		await get_tree().process_frame
+		seen.append([g._t, g.energy, g.chimes.filter(func(p): return p.playing).size(), g.speaking])
+	return seen
+
+func ghost_voice(g, skel: Skeleton3D) -> void:
+	await wait(7.0)      # whatever was being said is over
+	b.use._note("")
+	await wait(1.0)
+	var before: int = g.notes
+	b.play.say("second", "chat", 0)
+	var line: String = b.use.note.text.substr(5).strip_edges()
+	var begun: float = g._t
+	var seen: Array = await listen(g, 8.0)
+	var heard: Array = g.rang.filter(func(r): return r.t >= begun)
+	var long: float = clampf(line.length() / g.LETTERS, 0.6, 6.0)
+	ok("voice: her line chimes", heard.size() >= 3 and g.notes - before == heard.size(), [heard.size(), line])
+	var offs := []
+	var rises := []
+	for r in heard:
+		var peak := [0.0, -1.0]
+		var low := 9.0
+		for s in seen:
+			if s[0] >= r.t - 0.17 and s[0] <= r.t + 0.17 and s[1] > peak[1]:
+				peak = [s[0], s[1]]
+			if s[0] < r.t - 0.001 and s[0] >= r.t - 0.2:
+				low = minf(low, s[1])
+		offs.append(snappedf(peak[0] - r.t, 0.001))
+		rises.append(snappedf(peak[1] - (low if low < 9.0 else 1.0), 0.01))
+	var frame := 0.0
+	for i in range(1, seen.size()):
+		frame = maxf(frame, seen[i][0] - seen[i - 1][0])
+	ok("voice: her light peaks on each note", not offs.is_empty() and offs.all(func(o): return absf(o) <= 0.02) and rises.all(func(r): return r > 0.15), {"off s": offs, "rise": rises, "longest frame": frame})
+	var ends: float = begun + long
+	ok("voice: nothing sounds after she stops", heard.all(func(r): return r.t <= ends + 0.2) and seen.filter(func(s): return s[0] > ends + 1.0).all(func(s): return s[2] == 0), [snappedf(long, 0.01), snappedf(heard[-1].t - begun if heard else -1.0, 0.01), b.use.note.text != ""])
+	var near: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head")).origin
+	var voices: Array = g.chimes + [g.hummer]
+	ok("voice: it comes from her, on the effects bus", voices.all(func(p): return p is AudioStreamPlayer3D and p.bus == &"Effects" and p.global_position.distance_to(near) < 0.4))
+	var loudest := -200.0
+	for p: AudioStreamPlayer3D in voices:
+		var data: PackedByteArray = p.stream.data
+		var high := 0
+		for i in range(0, data.size(), 2):
+			high = maxi(high, absi(data.decode_s16(i)))
+		loudest = maxf(loudest, p.max_db + linear_to_db(high / 32767.0))
+	var words := linear_to_db(0.04)      # the peak of their speaking notes (voice.gd)
+	var tune: float = preload("res://scripts/music.gd").LEVEL + linear_to_db(0.2 * 0.8 * 0.75 * 26000.0 / 32767.0)      # a melody note
+	ok("voice: never louder than their lines or the music", loudest <= words and loudest <= tune, "chime %.1f dB, lines %.1f, music %.1f" % [loudest, words, tune])
+	b.play.say("second", "chat", 1)
+	await listen(g, 0.9)
+	b.play.say("elenwe", "chat", 0)
+	var cut: float = g._t
+	seen = await listen(g, 1.5)
+	ok("voice: she falls silent when someone else speaks", g.rang.filter(func(r): return r.t > cut + 0.05).is_empty() and seen[-1][2] == 0 and g.speaking == 0.0)
+	await wait(7.0)
+	b.use._note("")
+	var from: float = g._t
+	g.laugh()
+	await listen(g, 2.0)
+	g.hum()
+	seen = await listen(g, 2.6)
+	var kinds: Array = g.rang.filter(func(r): return r.t >= from).map(func(r): return r.kind)
+	var top := [0.0, -1.0]
+	var hum_at: float = g.rang[-1].t
+	for s in seen:
+		if s[1] > top[1]:
+			top = [s[0], s[1]]
+	ok("voice: a laugh trills and a hum swells with her light", kinds.count("laugh") == 4 and kinds.count("hum") == 1 and absf(top[0] - hum_at - 1.0) < 0.25 and not g.hummer.playing, [kinds, snappedf(top[0] - hum_at, 0.01)])
+	b.actors.go("second", "look", true) if b.actors.anim.spots.second.has("look") else null
+	b.play.say("second", "chat", 2)
+	var n: int = g.notes
+	while g.notes < n + 2:
+		await get_tree().process_frame
+	await ghost_view("voice_beat", 1.2, 0.3, 0.6, 0.45)
+	await wait(7.0)
+	from = g._t
+	b.wash.enter()
+	while b.wash.busy:
+		await wait(0.5)
+	var wash_kinds: Array = g.rang.filter(func(r): return r.t >= from).map(func(r): return r.kind)
+	ok("voice: in the recorded wash her giggle and her lines chime", wash_kinds.has("laugh") and wash_kinds.has("line"), wash_kinds)
+
 func ghost() -> void:
 	var her: Node3D = b.folk["second"]
 	var g = her.get_node_or_null("Ghost")
@@ -175,10 +285,18 @@ func ghost() -> void:
 		for i in m.mesh.get_surface_count():
 			var mat := m.get_active_material(i)
 			if mat is ShaderMaterial:
-				solid = solid and not "ALPHA" + " =" in mat.shader.code and not "blend_" in mat.shader.code
 				var top = mat.get_shader_parameter("mist_top")
-				if top != null:
+				if top == null:      # everything but the legs below her knees: never writes alpha
+					solid = solid and not "ALPHA" + " =" in mat.shader.code and not "blend_" in mat.shader.code
+				else:
 					misted.append(top)
+					# a see-through surface may only be bare leg, all of it down by her knee or below
+					var arrays := m.mesh.surface_get_arrays(i)
+					var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+					var high := -10.0
+					for n in arrays[Mesh.ARRAY_INDEX]:
+						high = maxf(high, verts[n].y)
+					solid = solid and "Body_00_SKIN" in mat.resource_name and high < knee + 0.08
 			var base := m.mesh.surface_get_material(i)
 			var name_ := base.resource_name if base != null else str(m.name)
 			if ("CLOTH" in name_ and not "Bubble" in name_) or str(m.name) == "Shorts":
@@ -186,6 +304,16 @@ func ghost() -> void:
 				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
 	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
 	ok("the mist starts only below her knees", not misted.is_empty() and misted.all(func(t): return t < knee), [misted, knee])
+	if Slot.has(self, "--voice"):
+		await ghost_voice(g, skel)
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
+		return
+	if Slot.has(self, "--seated"):
+		await ghost_seated(g, skel)
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
+		return
 	var dressed := false
 	for m: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
@@ -247,18 +375,7 @@ func ghost() -> void:
 		if k == 6:
 			await ghost_view("talk", 1.3, 0.2, 0.6, 0.45)
 	ok("her light answers her voice", bright > 1.2, bright)
-	b.actors.go("second", "rim")
-	await wait(5.0)
-	ok("seated, her body sits where the pose puts it", g.float_k < 0.01 and absf(g.drop) < 0.01 and g.lean.length() < 0.03, [g.float_k, g.drop, g.lean])
-	await ghost_view("rim_front", 1.9, 0.35, 0.5, 0.15)
-	await ghost_view("rim_back", 1.9, 2.8, 0.5, 0.15)
-	b.actors.go("second", "feet")
-	await wait(5.0)
-	await ghost_view("water_front", 1.8, 0.4, 0.55, 0.0)
-	await ghost_view("water_side", 1.8, 1.6, 0.55, 0.0)
-	b.actors.go("second", "pouf")
-	await wait(8.0)
-	await ghost_view("pouf", 1.8, 0.3, 0.5, 0.15)
+	await ghost_seated(g, skel)
 	b.actors.go("second", "idle")
 	await wait(6.0)
 	b.wash.enter()
