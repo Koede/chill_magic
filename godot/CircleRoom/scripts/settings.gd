@@ -8,7 +8,7 @@ const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0,
 const BUSES := {"master": "Master", "music": "Music", "ambience": "Ambience", "effects": "Effects"}
 const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
 const QUALITY := ["Low", "Medium", "High"]
-const AMBIENT := ["rain_", "fire_", "clock_", "sea_", "wind_", "beam_", "owl_", "foghorn_"]
+const AMBIENT := ["rain_", "fire_", "clock_", "sea_", "wind_", "window_", "thunder_", "beam_", "owl_", "foghorn_"]
 
 var values := DEFAULTS.duplicate()
 

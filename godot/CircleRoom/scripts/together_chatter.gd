@@ -286,6 +286,7 @@ func hug(who: String) -> void:
 	_did("afterHug")
 
 func read_aloud() -> void:
+	room.player.hands.turn_page()
 	await super.read_aloud()
 	_did("read")
 
@@ -427,6 +428,7 @@ func tell_story(who: String) -> void:
 	var tale: Dictionary = pick(data.extra[who].stories, who + "story")
 	await line(who, pick(frames.open, who + "sto"))
 	await line(who, str(pick(frames.title, who + "stt")).replace("{t}", tale.title))
+	room.player.hands.turn_page()
 	glow_to = 0.3
 	for i in tale.lines.size():
 		await line(who, tale.lines[i], 1.1 + str(tale.lines[i]).length() * 0.03)
