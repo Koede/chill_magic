@@ -33,8 +33,8 @@ vec3 view(vec3 d) {
 	if (y < 0.0) {
 		float k = clamp(-y * 3.2, 0.0, 1.0);
 		c = mix(hor * 0.62 + sea * 0.2, sea, pow(k, 0.5));
-		float w = vnoise(vec2(az * 46.0, 2.2 / (-y + 0.025) + TIME * 0.5));
-		c += shine * 0.10 * smoothstep(0.62, 0.85, w) * (1.0 - k * 0.5);
+		float w = vnoise(vec2(az * 60.0, 3.4 / (-y + 0.02) + TIME * 0.6));
+		c += shine * 0.06 * smoothstep(0.62, 0.95, w) * (1.0 - k * 0.5);
 		float path = exp(-abs(az - (sun > 0.0 ? -0.25 : 0.3)) * 9.0);
 		c += shine * max(moon, sun) * path * 0.22 * smoothstep(0.45, 0.8, w);
 	}
