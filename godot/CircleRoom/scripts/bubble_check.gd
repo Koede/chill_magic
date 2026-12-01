@@ -335,6 +335,75 @@ func _follow(title: String, at: Vector3, id: String) -> bool:
 	ok("the prompt is there: " + title, false, "%d places, offered instead %s" % [spots.size(), instead])
 	return false
 
+# what each place round `at`, with your eyes within `reach` of it, offers when you look at it: {what: [places]}
+func _offers(at: Vector3, reach: float) -> Dictionary:
+	var got := {}
+	for r in [0.6, 0.8, 1.0, 1.2]:
+		for k in 24:
+			var p: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(k * TAU / 24.0) * r
+			if not (me.clear_at(p) and me.floor_at(p) < 0.1):
+				continue
+			view(p, at)
+			await frames(3)
+			me.pos = p
+			await frames(2)
+			await _face(at)
+			if me.position.distance_to(at) > reach:
+				continue
+			if not got.has(me.target):
+				got[me.target] = []
+			got[me.target].append(p)
+	return got
+
+func _tally(got: Dictionary) -> Dictionary:
+	var n := {}
+	for k in got:
+		n[k] = got[k].size()
+	return n
+
+# Pip sits by the reading bench: furniture you are facing comes before talking to him, and he can still be talked to
+func _beside_pip() -> void:
+	var h = me.hands
+	var talk: Dictionary = h.find("talk_pip")
+	ok("Pip sits in the circle room and can be talked to", not talk.is_empty())
+	if talk.is_empty():
+		return
+	var got := await _offers(h.cozy.bench_point(0, 0.46, 1.68), h.find("seat_part").range)
+	ok("looking at the bench offers it, never Pip", got.has("seat_part") and not got.has("talk_pip"), _tally(got))
+	h.cozy.bench.on = true
+	await get_tree().create_timer(2.0).timeout
+	for part in [["push it back in", h.cozy.bench_point(0, 0.3, 1.4), "seat_part"], ["sit on it", h.cozy.bench_point(0, 0.8, 1.62), "bench_sit"]]:
+		got = await _offers(part[1], h.find(part[2]).range)
+		ok("with the bench out you can %s, and Pip is not offered instead" % part[0], got.has(part[2]) and not got.has("talk_pip"), _tally(got))
+	var from: Array = got.get("bench_sit", [])
+	if not from.is_empty():      # sit, and E must get you up again though Pip is in front of you
+		view(from[0], h.cozy.bench_point(0, 0.8, 1.62))
+		await frames(3)
+		me.pos = from[0]
+		await _face(h.cozy.bench_point(0, 0.8, 1.62))
+		await _press_e()
+		await get_tree().create_timer(2.5).timeout
+		ok("sitting on the bench, E offers to get up, not Pip", h.seat.get("id") == "bench" and me.target == "stand", me.target)
+		await _press_e()
+		ok("and you get up", h.seat.is_empty(), me.target)
+	h.cozy.bench.on = false
+	await get_tree().create_timer(2.0).timeout
+	var face: Vector3 = talk.pos.call()
+	got = await _offers(face, talk.range)
+	var places := 0
+	for k in got:
+		places += got[k].size()
+	ok("looking at Pip offers talking to him from most places", got.get("talk_pip", []).size() * 2 > places, _tally(got))
+	if got.has("talk_pip"):
+		var folk = room.find_child("Residents", true, false)
+		var p: Vector2 = got.talk_pip[0]
+		view(p, face)
+		await frames(3)
+		me.pos = p
+		await _face(face)
+		await _press_e()
+		ok("and E talks to him", folk != null and folk.said.has("pip"), me.target)
+
 func _hints() -> void:
 	var h = me.hands
 	var door: Vector3 = room.nodes["n1522"].global_transform * room.nodes["n1522"].get_aabb().get_center()
@@ -345,6 +414,7 @@ func _hints() -> void:
 	var th: float = fposmod(B.bearing(h.cozy.bench_point(0, 0.46, 1.68) - B.C), 360.0)
 	print("hint places: the bench is at bearing %.0f (the desk is 0)" % th)
 	h.cozy.bench.on = false
+	await _beside_pip()
 	# "the little shelf by the blue door"
 	if await _follow("the turning shelf", h.cozy.shelf_point(-0.19, 1.24, 1.68), "box_part"):
 		ok("the music box hint leads to the turning shelf", h.found("box"))
