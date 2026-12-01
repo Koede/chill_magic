@@ -147,6 +147,8 @@ func _key(k: Key) -> void:
 				stand()
 		elif ride.is_empty() and target >= 0:
 			room.use(target)
+	elif room.extra != null and room.extra.has_method("key_used") and room.extra.key_used(k):
+		pass
 	else:
 		_mood_key(k)
 
