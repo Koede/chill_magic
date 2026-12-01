@@ -48,6 +48,8 @@ static func doors(r: Node3D) -> Array:
 
 ## a castle room has been put together (wing.gd): its doors get their castle places, and you stand where you came in
 static func enter(r: Node3D) -> void:
+	if r.data.kit == "halls":
+		paint(r)
 	for e in doors(r):
 		var d: Dictionary = e[1]
 		var leads: String = d.get("to", "").get_slice("/", 0)
@@ -95,6 +97,42 @@ static func dress(parent: Node3D, id: String) -> void:
 			var s: Array = d.sign_at
 			plaque(parent, d.sign, Vector3(s[0], s[1], s[2]), s[3])
 
+# ---------------------------------------------------------------- the painted families in place of the web's photographs
+
+## material name -> [painted picture ("" for flat colour), palette colour, roughness, metallic] (design bible section 13, 'Art identity')
+const PAINT := {
+	"hall_plaster": ["plaster", Color("efdfc0"), 0.92, 0.0], "hall_slate": ["slate", Color("62676c"), 0.72, 0.0], "hall_stone": ["stone", Color("a89c88"), 0.9, 0.0],
+	"hall_panel": ["panel", Color("7a4b2e"), 0.7, 0.0], "hall_door": ["boards", Color("7a4b2e"), 0.72, 0.0], "hall_leather": ["weave", Color("5a2f2a"), 0.8, 0.0],
+	"hall_linen": ["weave", Color("e9e1cf"), 0.95, 0.0], "hall_iron": ["", Color("26272a"), 0.55, 0.5], "hall_brass": ["", Color("c9a455"), 0.42, 0.8],
+	"hall_oak_59412f": ["timber", Color("5c3f2b"), 0.7, 0.0], "hall_oak_806042": ["timber", Color("7a4b2e"), 0.78, 0.0], "hall_oak": ["timber", Color("a98857"), 0.62, 0.0]}
+
+static func painted(m: Material) -> void:
+	if not m is StandardMaterial3D or m.has_meta("painted"):
+		return
+	var key := ""
+	for k in PAINT:
+		if m.resource_name.begins_with(k) and k.length() > key.length():
+			key = k
+	if key == "":
+		return
+	var p: Array = PAINT[key]
+	m.set_meta("painted", true)
+	m.albedo_texture = load("res://model/wings/tex/paint_%s.jpg" % p[0]) if p[0] != "" else null
+	m.albedo_color = Color(p[1].r, p[1].g, p[1].b, m.albedo_color.a)
+	m.roughness = p[2]
+	m.metallic = p[3]
+	m.roughness_texture = null
+	m.metallic_texture = null
+	m.normal_enabled = false
+	m.normal_texture = null
+
+## every material of a room exported from the Halls kit
+static func paint(n: Node) -> void:
+	for i in n.find_children("*", "MeshInstance3D", true, false):
+		if i.mesh != null:
+			for k in i.mesh.get_surface_count():
+				painted(i.mesh.surface_get_material(k))
+
 # ---------------------------------------------------------------- materials: the Entrance Hall's own, laid by the metre
 
 ## "plaster", "panel", "oak" (mid), "dark", "stone", "slate", "iron", "brass", "door"
@@ -106,6 +144,7 @@ static func mat(key: String) -> StandardMaterial3D:
 			for i in n.mesh.get_surface_count():
 				var m: Material = n.mesh.surface_get_material(i)
 				if m is StandardMaterial3D and m.resource_name.begins_with("hall_"):
+					painted(m)
 					found[m.resource_name] = m
 		hall.free()
 		var wanted := {"plaster": "hall_plaster_c4bcae", "panel": "hall_panel_b49b84", "oak": "hall_oak_806042", "dark": "hall_oak_59412f",

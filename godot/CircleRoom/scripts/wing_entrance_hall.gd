@@ -17,16 +17,15 @@ const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
 const ROWS := [[0, 1.44, 5.04], [1, 1.1, 1.6]]   # the stair's part of each floor: level, z from, z to
 ## what is outside, and how much of the room's own bounced light to keep, by mood (the web's numbers are for another renderer)
 const OUTSIDE := {
-	"drizzle": {"zen": Color(0.05, 0.07, 0.15), "hor": Color(0.17, 0.21, 0.32), "sea": Color(0.05, 0.08, 0.13), "shine": Color(0.62, 0.68, 0.85), "moon": 1.0, "sun": 0.0, "lamp": 1.0, "cloud": 0.5, "rain": 0.25, "fill": 3.6},
-	"rain": {"zen": Color(0.06, 0.08, 0.14), "hor": Color(0.17, 0.20, 0.28), "sea": Color(0.05, 0.08, 0.12), "shine": Color(0.5, 0.55, 0.68), "moon": 0.5, "sun": 0.0, "lamp": 1.0, "cloud": 0.85, "rain": 0.6, "fill": 3.6},
-	"storm": {"zen": Color(0.05, 0.06, 0.09), "hor": Color(0.14, 0.16, 0.20), "sea": Color(0.04, 0.06, 0.08), "shine": Color(0.4, 0.44, 0.5), "moon": 0.0, "sun": 0.0, "lamp": 1.0, "cloud": 1.0, "rain": 1.0, "fill": 3.4},
+	"drizzle": {"zen": Color(0.05, 0.07, 0.15), "hor": Color(0.17, 0.21, 0.32), "sea": Color(0.05, 0.08, 0.13), "shine": Color(0.62, 0.68, 0.85), "moon": 1.0, "sun": 0.0, "lamp": 1.0, "cloud": 0.5, "rain": 0.25, "fill": 3.0},
+	"rain": {"zen": Color(0.06, 0.08, 0.14), "hor": Color(0.17, 0.20, 0.28), "sea": Color(0.05, 0.08, 0.12), "shine": Color(0.5, 0.55, 0.68), "moon": 0.5, "sun": 0.0, "lamp": 1.0, "cloud": 0.85, "rain": 0.6, "fill": 3.0},
+	"storm": {"zen": Color(0.05, 0.06, 0.09), "hor": Color(0.14, 0.16, 0.20), "sea": Color(0.04, 0.06, 0.08), "shine": Color(0.4, 0.44, 0.5), "moon": 0.0, "sun": 0.0, "lamp": 1.0, "cloud": 1.0, "rain": 1.0, "fill": 2.8},
 	"time_dawn": {"zen": Color(0.36, 0.42, 0.58), "hor": Color(0.88, 0.70, 0.64), "sea": Color(0.28, 0.36, 0.46), "shine": Color(1.0, 0.82, 0.7), "moon": 0.0, "sun": 0.5, "lamp": 0.6, "cloud": 0.5, "rain": 0.15, "fill": 0.8},
 	"time_day": {"zen": Color(0.42, 0.58, 0.76), "hor": Color(0.76, 0.83, 0.88), "sea": Color(0.24, 0.40, 0.50), "shine": Color(1.0, 0.98, 0.9), "moon": 0.0, "sun": 0.0, "lamp": 0.0, "cloud": 0.7, "rain": 0.15, "fill": 0.42},
 	"time_gold": {"zen": Color(0.42, 0.38, 0.58), "hor": Color(1.0, 0.70, 0.42), "sea": Color(0.36, 0.32, 0.42), "shine": Color(1.0, 0.75, 0.45), "moon": 0.0, "sun": 1.0, "lamp": 0.5, "cloud": 0.45, "rain": 0.1, "fill": 0.75},
 }
 const PANES := ["n223", "n239", "n338"]                      # the two tall windows and the fanlight
 const PAINTED := ["n224", "n225", "n240", "n241", "n339", "n340", "n341", "n494"]   # the web's flat boards; n494: a second runner in the first one's place
-const WOODS := {"panel": 2.3, "door": 1.9, "oak": 1.5, "slate": 1.6}
 const SAVE := "user://entrance_hall.cfg"
 const MUMBLE := "One of the founders shifts in the frame and mumbles something about tea."
 
@@ -318,16 +317,6 @@ func _room() -> void:
 	# the lantern's own cage does not black out the floor under it
 	for m in room.nodes.n352.find_children("*", "MeshInstance3D", true, false) + [room.nodes.n360, room.nodes.n361]:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# the hall's dark oak and slate, lifted so their grain reads by firelight
-	for n in room.nodes.values():
-		if n is MeshInstance3D and n.mesh != null:
-			for i in n.mesh.get_surface_count():
-				var m: Material = n.mesh.surface_get_material(i)
-				if m is StandardMaterial3D and not m.has_meta("lifted"):
-					for k in WOODS:
-						if m.resource_name.begins_with("hall_" + k):
-							m.set_meta("lifted", true)
-							m.albedo_color = Color(m.albedo_color.r * WOODS[k], m.albedo_color.g * WOODS[k], m.albedo_color.b * WOODS[k], m.albedo_color.a)
 	room.lights.n363.light_size = 0.12
 	room.lights.n363.shadow_blur = 1.6
 
