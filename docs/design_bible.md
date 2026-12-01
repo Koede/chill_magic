@@ -2517,6 +2517,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 60 | Castle play choices: the old "to the other rooms" menu stays for fast travel until every room is walkable, then goes; Herbology, Observatory and Baths are open for now (this sets aside row 15's closed start in the Godot port); the hallway gets a window seat and companions who remark on the library; seven student beds; no new 3D residents this week (belongings, notes and talk text); tiny rooms let you pick the companion at the door, Elenwë by default; common-room cards are a short moment; scriptorium letters are written, kept and shown; spell practice offers only the gentle spells; frame-rate target 60 fps at 1280x800 Medium, never under 45; the castle decorates by 7-day game seasons with no season setting | Creator accepted the recommended option on each, 30 November 2026 | Creator |
 | 61 | The Bindery, the Deep Stacks and the Scriptorium start just dusty (open to walk into, not closed) and are restored by spell, as restoring works elsewhere | Creator's answer, 30 November 2026 | Creator |
 | 62 | Where the castle layout in the code (data/castle.json) and the plan document differ in heights or positions, the code's layout wins and the document is corrected | Creator's answer, 30 November 2026 | Creator |
+| 63 | Elenwë's swimsuit keeps the higher leg line along the leg crease (the seat stays fully covered), as the creator chose | Creator's answer, 30 November 2026 | Creator |
 
 ### Open questions for the creator
 
