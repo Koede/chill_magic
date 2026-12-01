@@ -6,6 +6,7 @@ extends Node3D
 ## mesh, its patch is put back as it was. -- --noshadowmerge leaves it out, for a before picture.
 
 const PATCH := 1.6           # metres: how big a patch is
+const GRAIN := 0.008         # metres: finer than this a shadow does not show (a lamp's shadow pixel is about a centimetre)
 const CHECKS := 150          # gathered pieces looked at again each frame
 
 var room
@@ -92,12 +93,34 @@ func _gather(mi: MeshInstance3D) -> void:
 		var idx = arr[Mesh.ARRAY_INDEX]
 		if idx == null or idx.is_empty():
 			idx = PackedInt32Array(range(v.size()))
+		else:
+			idx = _coarser(mi.mesh, s, idx, v.size(), mi.global_basis.get_scale())
 		var moved := PackedInt32Array()
 		moved.resize(idx.size())
 		for i in idx.size():
 			moved[i] = idx[i] + from
 		heap.i.append_array(moved)
 	heap.of.append(mi)
+
+# the importer's own simpler version of a piece, when it strays from the real one by less than a shadow's grain
+func _coarser(mesh: Mesh, s: int, idx: PackedInt32Array, count: int, size: Vector3) -> PackedInt32Array:
+	if not mesh is ArrayMesh:
+		return idx
+	var best := idx
+	for lod in RenderingServer.mesh_get_surface(mesh.get_rid(), s).get("lods", []):
+		if float(lod.edge_length) * maxf(size.x, maxf(size.y, size.z)) > GRAIN:
+			continue
+		var raw: PackedByteArray = lod.index_data
+		var out := PackedInt32Array()
+		if count <= 65536:
+			out.resize(raw.size() / 2)
+			for i in out.size():
+				out[i] = raw.decode_u16(i * 2)
+		else:
+			out = raw.to_int32_array()
+		if out.size() > 0 and out.size() < best.size():
+			best = out
+	return best
 
 func _build() -> void:
 	var tris := 0
