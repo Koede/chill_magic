@@ -320,7 +320,7 @@ static func box_of(n: Node3D) -> AABB:
 ## the armchairs are a few hard-edged boxes: give them soft, upholstered edges
 static func _observatory(room: Node3D) -> void:
 	soften(room, "Sit in the velvet armchair", 0.06)
-	_shared_stone(room)
+	_shared_stone(room, 3.3, 8.0)
 	for t in room.data.ix:           # the door's corner rubbed its stone arch
 		if str(t.label).begins_with("Oak door"):
 			for s in t.steps:
@@ -439,24 +439,41 @@ static func _still(room: Node3D) -> void:
 const STONE := "res://model/wings/tower_stone.jpg"
 ## the basalt with its mortar toned down: the pale mortar shone brighter than the stones (potion lab, greenhouse)
 const BASALT := "res://model/wings/basalt_quiet.jpg"
-static func _shared_stone(room: Node3D) -> void:
+## The inner wall is the narrowest piece of that height in a tower; returns its material, now the pale stone.
+static func _shared_stone(room: Node3D, height: float, least: float) -> StandardMaterial3D:
 	var wall: MeshInstance3D = null
 	for n in room.nodes.values():
 		if n is MeshInstance3D and n.mesh != null:
 			var b: AABB = n.global_transform * n.mesh.get_aabb()
-			if absf(b.size.y - 3.3) < 0.05 and b.size.x > 8.0 and b.size.x < 9.6 and (wall == null or b.size.x < (wall.global_transform * wall.mesh.get_aabb()).size.x):
+			if absf(b.size.y - height) < 0.05 and b.size.x > least and b.size.x < 9.6 and (wall == null or b.size.x < (wall.global_transform * wall.mesh.get_aabb()).size.x):
 				wall = n
 	if wall == null:
-		return
+		return null
 	var m := wall.mesh.surface_get_material(0) as StandardMaterial3D
 	if m == null:
-		return
+		return null
 	if ResourceLoader.exists(STONE):
 		m.albedo_texture = load(STONE)
 		m.albedo_color = Color(1.0, 0.97, 0.92)
 	else:
 		m.albedo_color = m.albedo_color.lightened(0.45)
 	m.normal_scale = 0.8
+	return m
+
+## The greenhouse's low wall in the observatory's pale stone: in the dark basalt it stood near black under the glass.
+## The jambs and reveals share the wall's material; the round coping on top is given it too, its ring's own map (once
+## round, once about) laid out to the wall's 2 m repeat.
+static func _low_wall(room: Node3D) -> void:
+	var stone := _shared_stone(room, 1.05, 6.0)
+	if stone == null:
+		return
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.global_transform * n.mesh.get_aabb()
+			if b.size.x > 9.6 and b.size.y < 0.25 and absf(b.get_center().y - 1.05) < 0.05:
+				var coping: StandardMaterial3D = stone.duplicate()
+				coping.uv1_scale = Vector3(16.0, 0.3, 1.0)
+				n.set_surface_override_material(0, coping)
 
 static func _quiet_mortar(room: Node3D) -> void:
 	if not ResourceLoader.exists(BASALT):
@@ -561,6 +578,7 @@ static func _library(room: Node3D) -> void:
 							key[4] = -key[4]
 							key[6] = -key[6]
 	_lamps(room)
+	_window_light(room)
 	_bench_cushion(room)
 	# the nook's favourite books stood sunk through their shelf, half of each below it
 	for id in room.nodes:
@@ -594,6 +612,33 @@ static func _lamps(room: Node3D) -> void:
 	for l in room.data.lights:
 		if absf(float(l.intensity) - LAMP) < 0.01:
 			room.set_light(l.n, {"intensity": LAMP})
+
+## A hard white light the same in every weather came level from the forest side (it rode in with a loaded model): it
+## bleached the sides of the bookcases and, with no shadow, lit the insides of walls. The creator's choice (FWI-268):
+## keep it as soft, cool window light, a third as strong, blue-grey, with a shadow so that it stops at walls. The window
+## panes cast none, so it comes in through them. One shadow map over the whole room, not four, and only pieces a metre
+## long or more cast into it (it is drawn afresh every frame): walls, floors, cases and tables, not each small thing.
+const CASTS := 1 << 19      # the visual layer of the pieces that cast it
+const WINDOW_LIGHT := "n1390"
+const WINDOW_LOOK := {"color": [0.56, 0.68, 0.9], "intensity": 1.0, "shadow": true}
+static func _window_light(room: Node3D) -> void:
+	if not room.lights.has(WINDOW_LIGHT):
+		return
+	var all: Array = [room.data.lights.filter(func(l): return l.n == WINDOW_LIGHT)[0]]
+	for m in room.data.moods:
+		if m.lights.has(WINDOW_LIGHT):
+			all.append(m.lights[WINDOW_LIGHT])
+	for l in all:
+		l.merge(WINDOW_LOOK, true)
+	room.set_light(WINDOW_LIGHT, WINDOW_LOOK)
+	var sun: DirectionalLight3D = room.lights[WINDOW_LIGHT]
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 26.0      # corner to corner of the library
+	sun.shadow_blur = 2.0
+	sun.shadow_caster_mask = CASTS
+	for n in room.find_children("*", "GeometryInstance3D", true, false):
+		if (n.global_transform * n.get_aabb()).get_longest_axis_size() >= 1.0:
+			n.layers |= CASTS
 
 ## The secret bookcase swung straight round its hinge, out through the gallery's rail and through the cases either side.
 ## It comes straight out first, then turns aside, its near end sliding back into the doorway so its far end clears the rail.
@@ -678,6 +723,7 @@ static func _bench_cushion(room: Node3D) -> void:
 
 static func _greenhouse(room: Node3D) -> void:
 	_quiet_mortar(room)
+	_low_wall(room)
 	# you came in with a plant's leaves against your face: the same trapdoor's edge, turned to the open middle
 	room.data.spawn = {"x": -0.5, "z": -2.0, "yaw": 2.75, "pitch": 0.04}
 	# the dome crank's rim turned and its spokes and handle did not; and the two roof panels lay in the ribs they lift off
