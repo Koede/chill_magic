@@ -20,6 +20,8 @@ func _initialize() -> void:
 	root.name = "Root"
 	get_root().add_child(root)
 	var inst: Node3D = load(model).instantiate()
+	if OS.get_cmdline_user_args().has("--lower"):
+		print("VIEW lower arms: ", load("res://scripts/residents.gd").lower_arms(inst))
 	root.add_child(inst)
 	var meshes := inst.find_children("*", "MeshInstance3D", true, false)
 	for m in meshes:   # the vertex paint is the colour: an unlit-free albedo from COLOR_0
@@ -70,7 +72,7 @@ func _process(_delta: float) -> bool:
 	var aabb: AABB = get_meta("aabb")
 	var cam: Camera3D = get_meta("cam")
 	var c := aabb.get_center()
-	var r := maxf(aabb.get_longest_axis_size(), 0.1) * 1.8
+	var r := maxf(aabb.get_longest_axis_size(), 0.1) * 1.1   # tight framing: the figure fills the picture
 	var yaw := float(shots) * PI / 2.0
 	cam.position = c + Vector3(sin(yaw), 0.25, cos(yaw)) * r
 	cam.look_at(c, Vector3.UP)
