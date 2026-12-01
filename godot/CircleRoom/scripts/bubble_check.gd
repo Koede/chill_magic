@@ -201,7 +201,7 @@ func _walk(title: String, points: Array) -> void:
 			highest = maxf(highest, me.floor_y)
 			left -= 1
 			if drop_key and left == 570:      # what the engine does to held keys when another window takes the focus
-				Input.release_pressed_events()
+				press(KEY_W, false)
 		if left == 0:
 			var was_down: bool = Slot.down(me, KEY_W)
 			press(KEY_W, false)
