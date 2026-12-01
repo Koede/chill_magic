@@ -39,8 +39,12 @@ func _ready() -> void:
 			ok("%s: spot inside the room" % id, from_centre <= 2.25, "%.2f m from centre" % from_centre)
 		else:
 			print("SKIP %s: no spot in the circle room yet" % id)
+		var has_model := ResourceLoader.exists(rec.model)
 		if res.people.has(id):
 			ok("%s: figure placed" % id, true, res.people[id].position)
+			ok("%s: can be spoken to" % id, res.talk_wired, "E-talk is not wired to residents yet")
+		elif has_model:
+			ok("%s: figure placed" % id, false, "model exists but nothing placed it in this room")
 		else:
 			print("SKIP %s: no model yet (%s)" % [id, rec.model])
 	Slot.finish(self, bad)
