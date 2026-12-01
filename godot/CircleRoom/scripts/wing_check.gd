@@ -316,8 +316,30 @@ func _ready() -> void:
 		await shot("mood_" + str(room.data.moods[room.mood].id))
 	if room.extra != null and room.extra.has_method("check"):
 		await room.extra.check(self)
+	# a controller: the right stick turns your head, the left one walks
+	var was_yaw: float = me.yaw
+	me._step_clear()
+	for axis in [[JOY_AXIS_RIGHT_X, 1.0], [JOY_AXIS_RIGHT_X, 0.0]]:
+		var e := InputEventJoypadMotion.new()
+		e.axis = axis[0]
+		e.axis_value = axis[1]
+		Slot.send(self, e)
+		await wait(0.3)
+	ok("the controller's right stick looks round", absf(wrapf(me.yaw - was_yaw, -PI, PI)) > 0.1, me.yaw - was_yaw)
+	var from: Vector2 = me.pos
+	var moved := 0.0
+	for k in 4:
+		for v in [-1.0, 0.0]:
+			var e := InputEventJoypadMotion.new()
+			e.axis = JOY_AXIS_LEFT_Y
+			e.axis_value = v
+			Slot.send(self, e)
+			await wait(0.3)
+		moved = maxf(moved, me.pos.distance_to(from))
+		me.yaw += PI / 2.0
+	ok("the controller's left stick walks", moved > 0.2, moved)
 	# Esc: a page first, then the settings screen
-	var menu = room.get_node("Extras").get_child(0)
+	var menu = room.get_node("Extras").get_child(1)
 	room.read(["a page"])
 	await tap(KEY_ESCAPE)
 	ok("Esc closes a page and no more", not room.panel.visible and not menu.open)
@@ -623,6 +645,9 @@ func clips() -> void:
 		Slot.finish(self, 0)
 		return
 	for a in Slot.args(self):
+		if a.begins_with("--dark="):       # with these lights out: --dark=n1390,...
+			for n in a.trim_prefix("--dark=").split(","):
+				room.lights[n].visible = false
 		if a.begins_with("--use="):        # work these things first, one after another: --use=81,91
 			for i in a.trim_prefix("--use=").split_floats(","):
 				room.use(int(i))
