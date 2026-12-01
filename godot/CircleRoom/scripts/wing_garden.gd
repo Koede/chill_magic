@@ -209,7 +209,7 @@ static func dress(room: Node3D) -> void:
 		for s in new_mesh.get_surface_count():
 			if new_mesh.surface_get_material(s) == null:
 				new_mesh.surface_set_material(s, _vmat(old))
-		mmi.multimesh.mesh = new_mesh
+		mmi.multimesh.mesh = _right_way_round(new_mesh)
 		if count != 276:      # flowers, herbs and lilies are too small to throw a shadow worth its cost; the firs keep theirs
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -269,7 +269,7 @@ static func _cedars(room: Node3D) -> void:
 			var m := _skirt(box.get_center(), box.size.x / 2.0, box.size.y)
 			var mat := _vmat(old)
 			m.surface_set_material(0, mat)
-			c.mesh = m
+			c.mesh = _right_way_round(m)
 			c.position.y += 1.0 / s        # (in the group's scale) the lowest skirt hung at eye height
 	return
 
@@ -355,6 +355,30 @@ static func _vmat(base: Material) -> StandardMaterial3D:
 		m.albedo_color = base.albedo_color
 	return m
 
+## A piece wound against its own normals is lit from its far side (these are drawn both ways round), and comes out dark.
+## Turn every such triangle; what was right stays as it was.
+static func _right_way_round(mesh: Mesh) -> Mesh:
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var a: Array = mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var nn = a[Mesh.ARRAY_NORMAL]
+		var idx := PackedInt32Array()
+		if a[Mesh.ARRAY_INDEX] != null and not a[Mesh.ARRAY_INDEX].is_empty():
+			idx = a[Mesh.ARRAY_INDEX]
+		else:
+			idx = PackedInt32Array(range(v.size()))
+		for i in range(0, idx.size() - 2, 3):
+			var f := (v[idx[i + 1]] - v[idx[i]]).cross(v[idx[i + 2]] - v[idx[i]])
+			if nn != null and f.dot(nn[idx[i]] + nn[idx[i + 1]] + nn[idx[i + 2]]) > 0.0:
+				var k := idx[i + 1]
+				idx[i + 1] = idx[i + 2]
+				idx[i + 2] = k
+		a[Mesh.ARRAY_INDEX] = idx
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	return out
+
 static func _fill(a: Array, c: Color) -> Array:
 	var cols := PackedColorArray()
 	cols.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
@@ -371,7 +395,8 @@ static func _pad() -> Mesh:
 	for i in n:
 		var a0 := notch + (TAU - notch) * i / n
 		var a1 := notch + (TAU - notch) * (i + 1) / n
-		for p in [Vector3.ZERO, Vector3(cos(a0) * 0.2, sin(a0) * 0.2, -0.006), Vector3(cos(a1) * 0.2, sin(a1) * 0.2, -0.006)]:
+		# clockwise from above: the other way round, the light fell on the underside and the pads came out black
+		for p in [Vector3.ZERO, Vector3(cos(a1) * 0.2, sin(a1) * 0.2, -0.006), Vector3(cos(a0) * 0.2, sin(a0) * 0.2, -0.006)]:
 			st.set_color(Color(1, 1, 1) if p == Vector3.ZERO else Color(0.8, 0.88, 0.76))
 			st.set_normal(Vector3(0, 0, 1))
 			st.add_vertex(p)
@@ -479,7 +504,7 @@ static func _foxglove(mmi: MultiMeshInstance3D) -> Mesh:
 	leaf_mesh.surface_set_material(0, lm)
 	var plain := MultiMesh.new()
 	plain.transform_format = MultiMesh.TRANSFORM_3D
-	plain.mesh = leaf_mesh
+	plain.mesh = _right_way_round(leaf_mesh)
 	plain.instance_count = mmi.multimesh.instance_count
 	for i in plain.instance_count:
 		plain.set_instance_transform(i, mmi.multimesh.get_instance_transform(i))
