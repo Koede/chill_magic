@@ -1,4 +1,5 @@
 extends Node3D
+const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class name is unknown until the project is imported again
 ## The Lantern Bath (web/bathhouse) in Godot: model, lights, glows and the same floor and walls the web room uses.
 ## Walk with W A S D, look with the mouse, Esc opens the settings, Backspace goes back to the circle room.
 
@@ -39,7 +40,7 @@ func _ready() -> void:
 	_lights()
 	_glows()
 	_hide_stray_figures(room)
-	BathCloth.dress_room(room)      # terry towels and the settee throw
+	Cloth.dress_room(room)      # terry towels and the settee throw
 	_people()
 	water = BathWater.new()
 	add_child(water)
