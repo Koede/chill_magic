@@ -1,0 +1,86 @@
+{
+ "about": "The castle's one layout (Linear: Castle and school plan v3; design bible rows 55-57). Every room is entered and left through the doors here; scripts/castle.gd reads it. Metres. A room's size and its doors are in the room's own coordinates (x, y up, z). 'at' is where its origin sits on the castle plan: x east, z south, y the floor's height above the ground floor. The built library is a mirror image of the plan's compass (its hearth, called west, lies east of a north-facing library), so 'at' is a map position, not something walked: rooms change behind the loading screen. Rooms walked without a loading screen are placed by 'run' below.",
+ "door_keys": "to: 'room/door' you arrive at. thing: words in the label of the web room's own thing that now takes you there. closed: what you are told (nothing beyond yet). build: [x, y, z, facing degrees] where a door and its sign are built (0 faces +z, 90 faces +x). arrive: [x, z, yaw radians, level] where you stand after coming in by this door (yaw 0 looks to -z).",
+
+ "run": {
+  "about": "The library's top floor as a hallway (FWI-194): loaded into Wren Tower's own scene beyond the blue door, no loading screen. The creator chose the great-doors wall (30 November 2026): your room at the hearth-side corner, the library below on your left walking to it.",
+  "in": "circle",
+  "wall": "great_doors",
+  "walls": {
+   "great_doors": {"from": [-9.0, 9.6, -1.4], "forward": [1, 0, 0], "inward": [0, 0, 1], "length": 17.6}
+  },
+  "width": 1.9,
+  "height": 2.7,
+  "bays": [
+   {"type": "rail", "to": 0.36},
+   {"type": "arch", "to": 0.57},
+   {"type": "window", "to": 0.74},
+   {"type": "plain", "to": 1.0}
+  ],
+  "doors": {
+   "far": {"end": true, "to": "entrance-hall/gallery", "sign": "The stair head", "note": "one stair head: the Entrance Hall now, the west-wing upper rooms when they are built (row 59)"},
+   "down": {"at": 0.86, "side": "library", "to": "library/top", "sign": "Down to the Library"},
+   "charms": {"at": 0.86, "side": "wall", "closed": "Charms and Divination, half a flight up. Locked for tonight.", "sign": "Charms"}
+  }
+ },
+
+ "rooms": {
+  "circle": {"title": "Wren Tower", "scene": "res://main.tscn", "at": [-3.0, 9.6, 1.5], "size": [4.5, 6.0, 4.5], "doors": {
+   "run_far": {"run": true},
+   "run_down": {"run": true}
+  }},
+  "bath": {"title": "The Lantern Bath", "scene": "res://scenes/bath.tscn", "at": [-30.0, 7.2, 8.0], "size": [9, 3.5, 7], "doors": {}},
+
+  "entrance-hall": {"title": "The Entrance Hall", "scene": "res://scenes/wings/entrance-hall.tscn", "at": [0.0, 0.0, 0.0], "size": [10, 8.5, 8], "doors": {
+   "library": {"thing": "walk through to the Library", "to": "library/great", "build": [5.0, 0.0, 0.03, 0], "wide": 2.2, "high": 3.0, "sign": "The Library", "arrive": [5.0, 1.0, 3.1416, 0]},
+   "dining": {"thing": "Dining Hall", "closed": "The dining hall door is barred from the other side. Somebody is still laying the long table.", "build": [0.03, 0.0, 3.9, 90], "wide": 1.8, "high": 3.1, "sign": "The Grand Dining Hall", "arrive": [1.0, 3.9, -1.5708, 0]},
+   "cloister": {"thing": "go east to the cloister", "to": "cloister-walk/hall", "build": [9.97, 0.0, 5.5, -90], "wide": 1.8, "high": 3.1, "sign": "The Cloister Walk", "arrive": [9.0, 5.5, 1.5708, 0]},
+   "gallery": {"thing": "try the gallery door", "to": "circle/run_far", "label": "go up to the library's top floor", "arrive": [1.3, 0.75, -1.5708, 1]},
+   "stair_down": {"thing": "go down the hidden stair", "closed": "The stair is dark and the door at its foot is stuck fast. The Fountain Court waits.", "arrive": [1.9, 1.0, 3.1416, 0]}
+  }},
+  "library": {"title": "The Library", "scene": "res://scenes/wings/library.tscn", "at": [5.0, 0.0, -2.0], "size": [18, 14, 12.7], "doors": {
+   "great": {"thing": "try the great doors", "to": "entrance-hall/library", "label": "go through to the Entrance Hall", "sign_at": [0.0, 3.25, -1.28, 0], "sign": "The Entrance Hall", "arrive": [0.0, -0.1, 3.1416, 0]},
+   "west": {"thing": "open the west door", "to": "west-corridor/library", "label": "go out to the west corridor", "sign_at": [-8.88, 2.55, 0.0, 90], "sign": "The West Corridor", "arrive": [-7.7, 0.0, -1.5708, 0]},
+   "top": {"thing": "climb up to the top balcony", "to": "circle/run_down", "label": "go up to the top balcony", "arrive": [5.0, 0.8, 0.0, 1]},
+   "court": {"thing": "look out at the Fountain Court", "sign_at": [8.88, 2.7, 5.5, -90], "sign": "The Fountain Court"},
+   "study": {"thing": "open the Study door", "closed": "The Study door sticks. Another night.", "sign_at": [-2.2, 7.15, -1.28, 0], "sign": "The Study"},
+   "elenwe": {"thing": "knock at Elenw", "closed": "No answer. Her door is latched.", "sign_at": [-7.3, 7.15, 11.18, 180], "sign": "Elenwë"},
+   "charms": {"thing": "try the Charms door", "sign_at": [-8.88, 7.15, 6.2, 90], "sign": "Charms and Divination"}
+  }},
+  "observatory": {"title": "The Observatory", "scene": "res://scenes/wings/observatory.tscn", "at": [30.0, 9.6, -14.0], "size": [9, 6, 9], "doors": {
+   "stair": {"thing": "Oak door", "to": "cloister-walk/star"}
+  }},
+  "potion-lab": {"title": "The Potion Lab", "scene": "res://scenes/wings/potion-lab.tscn", "at": [-42.0, 0.0, 3.0], "size": [8, 4.5, 8], "doors": {
+   "corridor": {"thing": "Door to the corridor", "to": "west-corridor/glass"},
+   "up": {"thing": "Climb the spiral stair", "to": "greenhouse/down"},
+   "from_greenhouse": {}
+  }},
+  "greenhouse": {"title": "The Greenhouse", "scene": "res://scenes/wings/greenhouse.tscn", "at": [-42.0, 4.8, 3.0], "size": [10, 6, 10], "doors": {
+   "down": {"thing": "Spiral stair down", "to": "potion-lab/from_greenhouse"},
+   "baths": {"thing": "Crawl through to the Baths", "closed": "The crawlway is warm and steamy and, for now, too tight."}
+  }},
+  "garden": {"title": "The Overgrown Garden", "scene": "res://scenes/wings/garden.tscn", "at": [29.0, 0.0, -9.0], "size": [26, 6, 18], "doors": {
+   "court": {"thing": "Tree Court", "to": "cloister-walk/garden", "label": "go back by the moonlit door"}
+  }},
+
+  "cloister-walk": {"title": "The Cloister Walk", "kind": "hall", "scene": "res://scenes/wings/cloister-walk.tscn", "at": [10.6, 0.0, 4.5], "size": [18, 3.8, 2.6],
+   "view": "court", "sound": "rain/rain_window_steady", "steps": "foley/footstep_stone_%d",
+   "windows": {"north": [3.0, 5.6, 11.0, 13.6], "south": [2.2, 8.4, 14.6]}, "doors": {
+   "hall": {"wall": "west", "at": 0.0, "to": "entrance-hall/cloister", "sign": "The Entrance Hall"},
+   "fountain": {"wall": "north", "at": 8.4, "closed": "The cloister door to the Fountain Court is swollen shut with the rain.", "sign": "The Fountain Court"},
+   "common": {"wall": "south", "at": 5.4, "closed": "Warm light under the door, and nobody answers. Not yet.", "sign": "The Common Room"},
+   "garden": {"wall": "south", "at": 11.6, "to": "garden/court", "sign": "The Garden Door", "moon": true},
+   "star": {"wall": "east", "at": 0.0, "to": "observatory/stair", "sign": "The Star Tower"}
+  }},
+  "west-corridor": {"title": "The West Corridor", "kind": "hall", "scene": "res://scenes/wings/west-corridor.tscn", "at": [-38.0, 0.0, 8.6], "size": [22, 3.6, 2.4],
+   "view": "sea", "sound": "rain/rain_window_steady", "steps": "foley/footstep_stone_%d",
+   "windows": {"south": [2.4, 5.4, 8.4, 11.4, 14.4, 17.4, 19.8]}, "doors": {
+   "glass": {"wall": "west", "at": 0.0, "to": "potion-lab/corridor", "sign": "The Glass Tower"},
+   "herbology": {"wall": "north", "at": 3.4, "closed": "Herbology is locked. It smells of earth and drying leaves.", "sign": "Herbology"},
+   "kitchen": {"wall": "north", "at": 8.6, "closed": "The kitchen door is latched. Mother Hesketh does not care to be walked in on.", "sign": "The Kitchen"},
+   "dining": {"wall": "north", "at": 14.0, "closed": "The dining hall is shut for the night.", "sign": "The Grand Dining Hall"},
+   "tower": {"wall": "north", "at": 19.2, "closed": "The tower stair is shut for now. Your room is at the top of the library: the hallway leads there.", "sign": "Wren Tower"},
+   "library": {"wall": "east", "at": 0.0, "to": "library/west", "sign": "The Library"}
+  }}
+ }
+}

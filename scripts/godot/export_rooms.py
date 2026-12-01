@@ -2,7 +2,7 @@
 
     python scripts/godot/export_rooms.py [port]        (default 8793)
     open http://127.0.0.1:8793/web/observatory/index.html?export&w=1&nostart
-    ... and the same for potion-lab, greenhouse, garden, library
+    ... and the same for potion-lab, greenhouse, garden, library, entrance-hall (add &lq for the hall)
 
 Wait for the tab's title to say "export: done". The page writes godot/CircleRoom/model/wings/<room>.glb and .json,
 then this server shrinks the textures (slim_glb.py), moves them to model/wings/tex where rooms share them, and
@@ -22,13 +22,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
 OUT = GAME / "model" / "wings"
-ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library"]
+ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall"]
 ALLOWED = {f"{r}.{e}" for r in ROOMS for e in ("glb", "json")}
 INJECT = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_rooms_page.js";document.body.appendChild(s)})</script>'
 
 # the web code keeps its clock and a few things to itself: these let the exporter step the room by hand and reach them.
 # Each change must find its text exactly once, so a change to the web room that breaks the export is noticed.
 PATCHES = {
+    "/web/halls/common.js": [
+        ("  requestAnimationFrame(frame);\n  const dt = Math.min(.05, (now - last) / 1000 || .016);",
+         "  if (!window.__manual) requestAnimationFrame(frame);\n  const dt = window.__manual || Math.min(.05, (now - last) / 1000 || .016);"),
+        ("H.bakeProbe = function () {", "H.__frame = () => frame(last + (window.__manual || .016) * 1000);\nH.bakeProbe = function () {"),
+    ],
     "/web/towers/kit.js": [
         ("const dt = Math.min(clock.getDelta(), .05); elapsed", "const dt = window.__manual || Math.min(clock.getDelta(), .05); elapsed"),
         ("    requestAnimationFrame(frame);\n  }\n  function resolve", "    if (!window.__manual) requestAnimationFrame(frame);\n  }\n  function resolve"),
