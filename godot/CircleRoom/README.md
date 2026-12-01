@@ -76,7 +76,7 @@ Clips and traps: `... -- --wingcliptest --room=<room>` walks every cell you can 
 **Body and mirror.** Your own body (`scripts/bath_body.gd`, `model/folk/player-body.glb` from `extract_folk.py player`) shows in the tub and while you wipe the mirror, never on the settee or while you smoke. It always wears a solid linen wrap from the neck to just above the knees (`Folk.wear_swimsuit` with `wrap`, drawn by `shaders/swimsuit.gdshader`).
 The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog (low at the edge of your view), and the cleared glass shows the room from a mirrored eye (a small SubViewport that leaves your own headless body out); under the fog the room shows faintly; the fog creeps back. With the recorded wash, the tub body is the recording's own.
 
-Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only). `scripts/bath_pipe.gd` is an earlier, plainer pipe that is no longer wired in.
+Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
 
 **Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
 
