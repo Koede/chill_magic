@@ -35,6 +35,8 @@ const ARCH := {                           # bearing in the bubble: half width, s
 	"win": [135.0, 0.8, 0.42, 1.86, 1.98, 0.5], "wash": [175.0, 0.42, 0.0, 1.5, 1.8, 0.36],
 	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4],
 	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 2.02, 2.02, 0.23]}      # the two bookcases sit in recesses
+const WINDOW := [0.2, 1.48, 1.63]          # the window over the hearth: half width, sill, where its round head springs (over the mantel's books)
+const WINDOW_SHARE := 0.35                # its sun, against the bay's
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -47,6 +49,8 @@ var split := 0
 var mats := {}
 var book_xf := []
 var stove_light: Light3D      # its shadow only while the stove burns (FWI-153)
+var day: SpotLight3D          # the daylight through the bay (scripts/sky.gd sets it)
+var window_sun: SpotLight3D   # and its share through the window over the hearth
 var book_ink := []
 var jar_xf := []
 var jar_ink := []
@@ -110,6 +114,7 @@ func setup(r) -> void:
 	_shelve()
 	if room.player.hands.fire.fire_lamp != null:
 		stove_light = room.player.hands.fire.fire_lamp[0]
+	_roof_sounds()
 	print("bubble: moved %d pieces, split %d, middle %s, radius %.2f, seam %.1f" % [moved, split, mid(), R2, seam()])
 
 # FWI-153: a cold stove gives no light, so its shadow (six views of everything within 12 m, the whole main room through
@@ -117,6 +122,47 @@ func setup(r) -> void:
 func _process(_dt: float) -> void:
 	if stove_light != null:
 		stove_light.shadow_enabled = room.player.hands.fire.level > 0.02
+	var sky = room.get_node_or_null("Sky")
+	if sky != null:
+		for s in rains:
+			s[0].volume_db = s[1] - 7.0 * clampf((0.6 - sky.rain_level) / 0.35, 0.0, 1.0)
+	creak_in -= _dt
+	if creak_in <= 0.0 and not creaks.is_empty():      # the kitchen's own rafters, now and then
+		creak_in = randf_range(40.0, 110.0)
+		rafter.stream = creaks.pick_random()
+		rafter.pitch_scale = randf_range(0.92, 1.05)
+		rafter.position = mid() + dir(randf() * 360.0) * 1.4 + Vector3(0, CEIL, 0)
+		rafter.play()
+	if day != null and window_sun != null:
+		window_sun.light_color = day.light_color
+		window_sun.light_energy = day.light_energy * WINDOW_SHARE
+
+# FWI-239: the rain on the kitchen's own low roof, over your head, and a creak from its rafters
+var creaks := []
+var rafter: AudioStreamPlayer3D
+var creak_in := 25.0
+var roof_rain: AudioStreamPlayer3D
+var rains := []      # [player, its volume in steady rain]: softer in a drizzle, as sky.gd does with the room's own
+func _roof_sounds() -> void:
+	for n in ["beam_creak_1", "beam_creak_2"]:
+		creaks.append(load("res://audio/%s.ogg" % n))
+	rafter = _speaker(null, -14.0, mid() + Vector3(0, CEIL, 0), 7.0)
+	var rain: AudioStreamOggVorbis = load("res://audio/rain_roof_slate_steady.ogg").duplicate()      # its own copy, so the two never drum in step
+	rain.loop = true
+	roof_rain = _speaker(rain, -11.0, mid() + Vector3(0, TOP - 0.3, 0), 6.5)
+	roof_rain.play(fmod(7.3, rain.get_length()))
+	rains.append([roof_rain, roof_rain.volume_db])
+
+func _speaker(stream: AudioStream, db: float, at: Vector3, reach: float) -> AudioStreamPlayer3D:
+	var p := AudioStreamPlayer3D.new()
+	p.stream = stream
+	p.volume_db = db
+	p.unit_size = 2.0
+	p.max_db = 0.0
+	p.max_distance = reach
+	add_child(p)
+	p.global_position = at
+	return p
 
 # ---------------------------------------------------------------- moving what exists
 func _move() -> void:
@@ -419,7 +465,7 @@ static func bearing(v: Vector3) -> float:
 	return rad_to_deg(atan2(v.x, -v.z))
 
 # a plain vaulted recess (for the wash stand and the small fireplace)
-func _niche(t: Transform3D, w: Array, r: float, base: float, back: float) -> void:
+func _niche(t: Transform3D, w: Array, r: float, base: float, back: float, hole := []) -> void:
 	var q := Quads.new()
 	var prof := [[-w[1], base]]
 	for k in 23:
@@ -433,8 +479,30 @@ func _niche(t: Transform3D, w: Array, r: float, base: float, back: float) -> voi
 		var za := sqrt(r * r - a[0] * a[0]) - 0.004
 		var zb := sqrt(r * r - b[0] * b[0]) - 0.004
 		q.quad([[t * Vector3(a[0], a[1], za), Vector2(a[1], za)], [t * Vector3(b[0], b[1], zb), Vector2(b[1], zb)], [t * Vector3(b[0], b[1], back), Vector2(b[1], back)], [t * Vector3(a[0], a[1], back), Vector2(a[1], back)]], heart - t * Vector3(a[0], a[1], back))
-		q.quad([[t * Vector3(a[0], a[1], back), Vector2(a[0], a[1])], [t * Vector3(b[0], b[1], back), Vector2(b[0], b[1])], [t * Vector3(b[0], base, back), Vector2(b[0], base)], [t * Vector3(a[0], base, back), Vector2(a[0], base)]], -t.basis.z)
+		if hole.is_empty():
+			q.quad([[t * Vector3(a[0], a[1], back), Vector2(a[0], a[1])], [t * Vector3(b[0], b[1], back), Vector2(b[0], b[1])], [t * Vector3(b[0], base, back), Vector2(b[0], base)], [t * Vector3(a[0], base, back), Vector2(a[0], base)]], -t.basis.z)
+	if not hole.is_empty():
+		_back_with_hole(q, t, w, base, back, hole)
 	q.done(self, mats.plaster, "Niche")
+
+# the back of a niche in narrow upright strips, leaving out a round-topped hole: [half width, sill, where its arch springs]
+func _back_with_hole(q: Quads, t: Transform3D, w: Array, base: float, back: float, hole: Array) -> void:
+	var n := 80
+	for i in n:
+		var u0: float = lerpf(-w[1], w[1], float(i) / n)
+		var u1: float = lerpf(-w[1], w[1], float(i + 1) / n)
+		var top0: float = base + arch_top(u0, w[1], w[3], w[4])
+		var top1: float = base + arch_top(u1, w[1], w[3], w[4])
+		var um := (u0 + u1) * 0.5
+		var spans := [[base, base, top0, top1]]
+		if absf(um) < hole[0]:
+			var low: float = hole[1]
+			var high: float = hole[2] + sqrt(maxf(0.0, hole[0] * hole[0] - um * um))
+			spans = [[base, base, low, low], [high, high, top0, top1]]
+		for sp in spans:
+			if sp[2] - sp[0] < 0.001:
+				continue
+			q.quad([[t * Vector3(u0, sp[0], back), Vector2(u0, sp[0])], [t * Vector3(u1, sp[1], back), Vector2(u1, sp[1])], [t * Vector3(u1, sp[3], back), Vector2(u1, sp[3])], [t * Vector3(u0, sp[2], back), Vector2(u0, sp[2])]], -t.basis.z)
 
 func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
 	var file := ProjectSettings.globalize_path("res://").path_join(path).simplify_path()
@@ -865,14 +933,14 @@ func _downstairs() -> void:
 	# the small fireplace, raised on the old bay's sill: stone round Poly Haven's stone_fire_pit (CC0, see web/assets/architecture)
 	var t := frame(135, C)
 	var sill := 0.42
-	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72)
+	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72, WINDOW)
 	var s := flat(Color(0.42, 0.39, 0.35))
 	var sooty := flat(Color(0.05, 0.04, 0.035))
 	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.62, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
 			[Vector3(1.6, 0.02, 0.5), Vector3(0, sill + 0.01, 2.47), mats.slate],
 			[Vector3(0.22, 0.6, 0.26), Vector3(-0.4, sill + 0.3, 2.5), s], [Vector3(0.22, 0.6, 0.26), Vector3(0.4, sill + 0.3, 2.5), s],
 			[Vector3(1.04, 0.14, 0.28), Vector3(0, sill + 0.67, 2.5), s], [Vector3(1.12, 0.05, 0.36), Vector3(0, sill + 0.765, 2.46), mats.oak],
-			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty], [Vector3(1.4, 0.03, 0.2), Vector3(0, sill + 1.12, 2.6), mats.oak]]:
+			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty]]:
 		box(b[0], b[2], t * Transform3D(Basis(), b[1]))
 	_model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
 	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + 0.24, 2.54)))
@@ -881,8 +949,84 @@ func _downstairs() -> void:
 	flame.mesh = quad
 	flame.material_override = room._shader("fire")
 	_books(t, 0.4, sill + 0.79, 2.48, 4)
-	_books(t, 1.2, sill + 1.135, 2.6, 9)
 	_lamp(t * Vector3(0, sill + 0.35, 2.3), Color(1.0, 0.54, 0.23), 1.4, 5.0)
+	_hearth_window(t, 2.72)
+
+# FWI-146: a small arched window over the hearth gives the main room its daylight back. The glass is one of the room's own
+# panes (scripts/sky.gd draws the headland, the weather and the hour on it); a second sun comes through it, following the
+# first one's colour and strength, scaled to the size of the window.
+func _hearth_window(t: Transform3D, back: float) -> void:
+	var hw: float = WINDOW[0]
+	var low: float = WINDOW[1]
+	var spring: float = WINDOW[2]
+	var glass := SurfaceTool.new()
+	glass.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rim := [Vector2(-hw, low), Vector2(hw, low)]
+	for k in 25:
+		var a := k * PI / 24.0
+		rim.append(Vector2(hw * cos(a), spring + hw * sin(a)))
+	var middle := Vector2(0, (low + spring) * 0.5)
+	for k in rim.size():
+		var a2: Vector2 = rim[k]
+		var b2: Vector2 = rim[(k + 1) % rim.size()]
+		for v in [middle, a2, b2]:
+			glass.set_normal(-t.basis.z)
+			glass.set_uv(Vector2(v.x / (2.0 * hw) + 0.5, 1.0 - (v.y - low) / (spring + hw - low)))
+			glass.add_vertex(t * Vector3(v.x, v.y, back - 0.004))
+	var pane := MeshInstance3D.new()
+	pane.name = "HearthWindow"
+	pane.mesh = glass.commit()
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m: ShaderMaterial = room._shader("window")
+	pane.material_override = m
+	add_child(pane)
+	var sky = room.get_node_or_null("Sky")
+	if sky != null:
+		m.set_shader_parameter("ext_tex", sky.outside.get_texture())
+		m.set_shader_parameter("film_exposure", sky.env.tonemap_exposure)
+		sky.panes.append([pane, m])
+		day = sky.daylight
+	# its oak frame: a sill, the two jambs, the round head in short pieces, a mullion and a transom
+	var oak: Material = mats.oak
+	box(Vector3(hw * 2.0 + 0.1, 0.03, 0.1), oak, t * Transform3D(Basis(), Vector3(0, low - 0.015, back - 0.04)))
+	for sd in [-1.0, 1.0]:
+		box(Vector3(0.035, spring - low, 0.05), oak, t * Transform3D(Basis(), Vector3(sd * (hw + 0.0175), (low + spring) * 0.5, back - 0.02)))
+	for k in 12:
+		var a0 := k * PI / 12.0
+		var a1 := (k + 1) * PI / 12.0
+		var p0 := Vector3((hw + 0.0175) * cos(a0), spring + (hw + 0.0175) * sin(a0), back - 0.02)
+		var p1 := Vector3((hw + 0.0175) * cos(a1), spring + (hw + 0.0175) * sin(a1), back - 0.02)
+		var along := p1 - p0
+		box(Vector3(0.035, 0.05, along.length() + 0.01), oak, t * Transform3D(Basis.looking_at(along.normalized(), Vector3(0, 0, -1)), (p0 + p1) * 0.5))
+	box(Vector3(0.02, spring + hw - low, 0.02), oak, t * Transform3D(Basis(), Vector3(0, (low + spring + hw) * 0.5, back - 0.012)))
+	box(Vector3(hw * 2.0, 0.02, 0.02), oak, t * Transform3D(Basis(), Vector3(0, spring, back - 0.012)))
+	# the second sun, from outside and above, through the glass and down onto the main floor
+	window_sun = SpotLight3D.new()
+	window_sun.name = "HearthWindowSun"
+	add_child(window_sun)
+	window_sun.global_position = t * Vector3(0, 3.55, 5.5)
+	window_sun.look_at(t * Vector3(0, 0, 0.3), Vector3.UP)
+	window_sun.spot_range = 9.0
+	window_sun.spot_angle = 11.0
+	window_sun.spot_attenuation = 1.2
+	window_sun.shadow_enabled = true
+	window_sun.shadow_bias = 0.03
+	window_sun.shadow_blur = 2.0
+	window_sun.light_specular = 0.4
+	# and the rain on its glass, as at the other windows
+	if sky != null:
+		var rain := AudioStreamPlayer3D.new()
+		var stream: AudioStreamOggVorbis = load("res://audio/rain_window_steady.ogg")
+		stream.loop = true
+		rain.stream = stream
+		rain.volume_db = -10.0
+		rain.unit_size = 1.5
+		rain.max_db = 0.0
+		rain.max_distance = 5.0
+		add_child(rain)
+		rain.global_position = t * Vector3(0, spring, back)
+		rain.play()
+		rains.append([rain, rain.volume_db])
 
 # ---------------------------------------------------------------- light to judge it by (FWI-138): the room's own lantern and candles, no bare bulbs
 func _lights() -> void:
