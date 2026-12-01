@@ -99,7 +99,7 @@ static func dress(parent: Node3D, id: String) -> void:
 
 # ---------------------------------------------------------------- the painted families in place of the web's photographs
 
-## material name -> [painted picture ("" for flat colour), palette colour, roughness, metallic] (design bible section 13, 'Art identity')
+## material name -> [its painted picture, put there by export_rooms.py, palette colour, roughness, metallic] (design bible section 13, 'Art identity')
 const PAINT := {
 	"hall_plaster": ["plaster", Color("efdfc0"), 0.92, 0.0], "hall_slate": ["slate", Color("62676c"), 0.72, 0.0], "hall_stone": ["stone", Color("a89c88"), 0.9, 0.0],
 	"hall_panel": ["panel", Color("7a4b2e"), 0.7, 0.0], "hall_door": ["boards", Color("7a4b2e"), 0.72, 0.0], "hall_leather": ["weave", Color("5a2f2a"), 0.8, 0.0],
@@ -117,14 +117,9 @@ static func painted(m: Material) -> void:
 		return
 	var p: Array = PAINT[key]
 	m.set_meta("painted", true)
-	m.albedo_texture = load("res://model/wings/tex/paint_%s.jpg" % p[0]) if p[0] != "" else null
 	m.albedo_color = Color(p[1].r, p[1].g, p[1].b, m.albedo_color.a)
 	m.roughness = p[2]
 	m.metallic = p[3]
-	m.roughness_texture = null
-	m.metallic_texture = null
-	m.normal_enabled = false
-	m.normal_texture = null
 
 ## every material of a room exported from the Halls kit
 static func paint(n: Node) -> void:
