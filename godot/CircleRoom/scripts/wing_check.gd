@@ -336,14 +336,17 @@ func _ready() -> void:
 			ok("door offers itself: " + str(room.labels[door]), me.target == door)
 			await shot("door")
 		reparent(tree.root)
+		var there := func(path: String) -> bool: return tree.current_scene != null and tree.current_scene.scene_file_path == path
 		await tap(KEY_E if door >= 0 else KEY_BACKSPACE)
+		await Loading.wait_for(there.bind(want))
 		await wait(4.0)
 		var now: String = tree.current_scene.scene_file_path if tree.current_scene != null else ""
 		ok("the door leads on" if door >= 0 else "Backspace returns to the circle room", now == want, now)
 		if want != "res://main.tscn":
 			await tap(KEY_BACKSPACE)
+			await Loading.wait_for(there.bind("res://main.tscn"))
 			await wait(4.0)
-			ok("Backspace returns to the circle room", tree.current_scene.scene_file_path == "res://main.tscn")
+			ok("Backspace returns to the circle room", there.call("res://main.tscn"))
 	print("CHECK DONE %s: %d passed, %d failed" % [id_, good_count, bad])
 	Slot.finish(self, bad)
 
