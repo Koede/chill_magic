@@ -9,7 +9,7 @@ const MODELS := {
 	"bath": ["LanternBath", "LBTake", "PipeSet"],
 }
 const NAMES := {"main": "the circle room", "bath": "the Lantern Bath", "observatory": "the observatory", "potion-lab": "the potion lab",
-	"greenhouse": "the greenhouse", "garden": "the garden", "library": "the library"}
+	"greenhouse": "the greenhouse", "garden": "the garden", "library": "the library", "entrance-hall": "the Entrance Hall"}
 
 const TIPS := ["The stove likes a match, and the kettle likes the stove.", "Press T to turn the hour, and R to change the rain.",
 	"Hold Esc to leave a long moment.", "Candles can be lit from a match while it still burns.", "Some books are worth tipping."]
