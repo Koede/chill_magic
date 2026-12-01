@@ -2518,6 +2518,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 61 | The Bindery, the Deep Stacks and the Scriptorium start just dusty (open to walk into, not closed) and are restored by spell, as restoring works elsewhere | Creator's answer, 30 November 2026 | Creator |
 | 62 | Where the castle layout in the code (data/castle.json) and the plan document differ in heights or positions, the code's layout wins and the document is corrected | Creator's answer, 30 November 2026 | Creator |
 | 63 | Elenwë's swimsuit keeps the higher leg line along the leg crease (the seat stays fully covered), as the creator chose | Creator's answer, 30 November 2026 | Creator |
+| 64 | The six student residents (Ashworth, Ross, Crane, Moreau, Park, Sandoval) are adults aged 18 in the data; the creator chose to age them up, 1 Dec 2026 | Creator's decision | Creator |
 
 ### Open questions for the creator
 
