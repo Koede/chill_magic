@@ -13,6 +13,7 @@ const TUBE := 12
 const BOOK := 13
 const GLASS := 14
 const RIDES := [16, 17]      # the exporter's filmed stair: here you walk it
+const BOOTS := Vector2(6.55, 7.5)     # the muddy boots stand by the wall, out of your way (the web leaves them underfoot)
 const SWING := 1.45          # the portrait stops short of the console table (the web swings it through)
 const GY := 3.4              # the gallery floor
 const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
@@ -86,7 +87,7 @@ func _stair() -> void:
 		for r in [[0.2, 1.05, 0.6, 2.75], [0.2, 5.39, 0.66, 7.31], [7.76, 1.4, 7.92, 5.1]]:
 			if p.distance_to(Vector2(clampf(p.x, r[0], r[2]), clampf(p.y, r[1], r[3]))) < 0.19:
 				return not (p.x >= STAIR[0] - 0.01 and p.y < 5.05)
-		return p.distance_to(Vector2(7.87, 5.06)) < 0.34 or p.distance_to(Vector2(2.4, 7.4)) < 0.62 or (p.y > 7.7 and p.y < 8.75 and absf(p.x - 5.0) > 0.85))
+		return p.distance_to(Vector2(7.87, 5.06)) < 0.34 or p.distance_to(Vector2(2.4, 7.4)) < 0.62 or p.distance_to(BOOTS) < 0.3 or (p.y > 7.7 and p.y < 8.75 and absf(p.x - 5.0) > 0.85))
 	var heights := []
 	for j in int(ceil(g.nz / 2.0)):
 		for i in int(ceil(g.nx / 2.0)):
@@ -94,7 +95,7 @@ func _stair() -> void:
 			var z: float = j * g.cell * 2.0
 			var on: bool = x > 7.9 and x < 9.8 and z > 1.5 and z < 5.2
 			# 18 steps, walked as a slope through the middle of their treads
-			heights.append(GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.4) / 18.0, 0.0, 1.0) if on and z < 5.05 else 0.0)
+			heights.append(GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.3) / 18.0, 0.0, 1.0) if on and z < 5.05 else 0.0)
 	g.heights = heights
 	for i in RIDES:
 		room.enabled[i] = false
@@ -386,6 +387,13 @@ func _hinges() -> void:
 						k[5] = sin(a / 2.0)
 						k[7] = cos(a / 2.0)
 						k[8] = 0.95
+	room.nodes.n409.position = Vector3(BOOTS.x, 0, BOOTS.y)
+	for s in room.data.ix[DOORS].steps:
+		for tr in s.tracks:
+			if tr.n == "n409":
+				for k in tr.k:
+					k[1] = BOOTS.x
+					k[3] = BOOTS.y
 	for s in room.data.ix[7].steps:
 		for tr in s.tracks.duplicate():
 			if tr.n == "n360":
