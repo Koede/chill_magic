@@ -22,6 +22,15 @@ func _initialize() -> void:
 	var inst: Node3D = load(model).instantiate()
 	root.add_child(inst)
 	var meshes := inst.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:   # the vertex paint is the colour: an unlit-free albedo from COLOR_0
+		var mi0 := m as MeshInstance3D
+		for s in mi0.mesh.get_surface_count():
+			var src = mi0.mesh.surface_get_material(s)
+			var mat := StandardMaterial3D.new()
+			if src is StandardMaterial3D:
+				mat = (src as StandardMaterial3D).duplicate()
+			mat.vertex_color_use_as_albedo = true
+			mi0.set_surface_override_material(s, mat)
 	var tris := 0
 	var verts := 0
 	for m in meshes:
