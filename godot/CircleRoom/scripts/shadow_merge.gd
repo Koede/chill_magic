@@ -137,12 +137,10 @@ func _build() -> void:
 		var m := StandardMaterial3D.new()
 		m.cull_mode = heap.cull
 		mesh.surface_set_material(0, m)
-		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		add_child(mi)
-		mi.global_transform = Transform3D.IDENTITY
-		patches[k] = {"mesh": mi, "of": heap.of}
+		# straight to the renderer, not a node: whatever looks through the room's meshes never meets a second copy of it
+		var shape := RenderingServer.instance_create2(mesh.get_rid(), get_world_3d().scenario)
+		RenderingServer.instance_geometry_set_cast_shadows_setting(shape, RenderingServer.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		patches[k] = {"mesh": mesh, "shape": shape, "of": heap.of}
 		for p in heap.of:
 			p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			watched.append([p, p.global_transform, p.mesh, k])
@@ -154,7 +152,7 @@ func _build() -> void:
 func _put_back(k: String) -> void:
 	var p: Dictionary = patches[k]
 	patches.erase(k)
-	p.mesh.queue_free()
+	RenderingServer.free_rid(p.shape)
 	for mi in p.of:
 		if is_instance_valid(mi):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -165,10 +163,15 @@ func _put_back(k: String) -> void:
 	else:
 		next = next % watched.size()
 
+func _exit_tree() -> void:
+	for k in patches:
+		RenderingServer.free_rid(patches[k].shape)
+	patches.clear()
+
 # everything as it was, or gathered again (for the checks' before and after)
 func show_merged(on: bool) -> void:
 	for k in patches:
-		patches[k].mesh.visible = on
+		RenderingServer.instance_set_visible(patches[k].shape, on)
 		for mi in patches[k].of:
 			if is_instance_valid(mi):
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
