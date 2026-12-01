@@ -473,11 +473,9 @@ func _omni(at: Vector3, c: Color, energy: float, reach: float, flicker := -1.0, 
 
 func _light() -> void:
 	_omni(Vector3(-7.0, 1.8, 5.0), Color(1.0, 0.54, 0.23), 5.5, 13.0, 3.0)
-	_omni(Vector3(2.4, 2.4, 3.4), Color(1.0, 0.78, 0.48), 2.8, 7.5)
-	_omni(Vector3(2.4, 2.4, 7.4), Color(1.0, 0.78, 0.48), 2.8, 7.5)
+	_omni(Vector3(2.4, 2.8, 5.4), Color(1.0, 0.78, 0.48), 4.2, 9.5)      # the two tables' lamps
 	_omni(Vector3(0.0, 9.0, 5.2), Color(1.0, 0.68, 0.38), 4.2, 12.0, 17.0)
-	_omni(Vector3(-5.0, 6.8, 3.0), Color(1.0, 0.66, 0.36), 2.2, 9.0)
-	_omni(Vector3(5.0, 6.8, 8.0), Color(1.0, 0.66, 0.36), 2.2, 9.0)
+	_omni(Vector3(1.0, 6.8, 7.6), Color(1.0, 0.66, 0.36), 3.0, 12.0)      # the lamps along the galleries
 	_omni(Vector3(0.0, 8.0, 9.6), Color(0.55, 0.66, 0.85), 2.4, 12.0, -1.0, "day")
 
 ## the hour and the weather, as the tower's windows show them; `along`: how far down the hallway you are
