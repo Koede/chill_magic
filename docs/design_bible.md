@@ -1313,7 +1313,7 @@ Four quiet residents and a handful of creatures keep Wrenhaven company. They are
 
 | Creature | Type | Where | Behavior |
 | --- | --- | --- | --- |
-| **Pip** | A plump gray tabby cat, Elenwë's familiar | Everywhere; favorite spots are the kitchen range and your bed | Leads you to secrets (the servants' stair), sleeps on whoever's napping, demands attention, knocks things off desks |
+| **Pip** | A plump black cat, Elenwë's familiar | Everywhere; favorite spots are the kitchen range and your bed | Leads you to secrets (the servants' stair), sleeps on whoever's napping, demands attention, knocks things off desks |
 | **Bartleby** | A barn owl, the headmaster's familiar | Headmaster's office perch; observatory at night | Delivers notes between residents, hoots at the right constellation, sleepy by day |
 | **Moth sprites** | Small glowing moth-winged spirits, thumb-sized | Gather around candles; the wine cellar; the garden at dusk | Hover near hidden things, multiply around lit candles, flee from loud noise, return when you hum |
 | **Hearth sprite** | A tiny fire spirit living in the library hearth | The library fireplace | Brightens when you compliment it, sulks into embers if ignored, appears as a little face in the flames |
@@ -2429,7 +2429,7 @@ One row per line or line fragment.
 | Mother Hesketh | The cook |
 | Tobiah Reed | The gardener |
 | Wynn | The gentle ghost archivist |
-| Pip | Elenwë's gray tabby cat familiar |
+| Pip | Elenwë's black cat familiar |
 | Bartleby | The headmaster's barn owl |
 | Gerald | The grumpy carnivorous plant in the greenhouse |
 | Dorothea | The cellar spider |
@@ -2516,6 +2516,12 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 59 | Castle layout choices: Charms and Baths sit half a flight up (7.2 m) and the Study over the cloister walk; the hallway's far stair serves both the library gallery and the west-wing upper rooms from one stair head; your blue door opens by itself as you near it; the stair from the library's ground door to your room stays shut for now; the servants' stair is a hidden stair with a short covered transition; the moonlit garden east of the Fountain Court stays; the Cloister Bridge runs from the Lantern Nook to the north range's upper floor; the Lantern Nook follows the library page's layout; the Attic Loft is its own space through the hatch, open from the start with Elenwë's line the first time; underground layout and new room sizes are as the plan assumes until the v3 blueprint is supplied | Creator accepted the recommended option on each, 30 November 2026 | Creator |
 | 60 | Castle play choices: the old "to the other rooms" menu stays for fast travel until every room is walkable, then goes; Herbology, Observatory and Baths are open for now (this sets aside row 15's closed start in the Godot port); the hallway gets a window seat and companions who remark on the library; seven student beds; no new 3D residents this week (belongings, notes and talk text); tiny rooms let you pick the companion at the door, Elenwë by default; common-room cards are a short moment; scriptorium letters are written, kept and shown; spell practice offers only the gentle spells; frame-rate target 60 fps at 1280x800 Medium, never under 45; the castle decorates by 7-day game seasons with no season setting | Creator accepted the recommended option on each, 30 November 2026 | Creator |
 | 61 | The Bindery, the Deep Stacks and the Scriptorium start just dusty (open to walk into, not closed) and are restored by spell, as restoring works elsewhere | Creator's answer, 30 November 2026 | Creator |
+| 62 | Where the castle layout in the code (data/castle.json) and the plan document differ in heights or positions, the code's layout wins and the document is corrected | Creator's answer, 30 November 2026 | Creator |
+| 63 | Elenwë's swimsuit keeps the higher leg line along the leg crease (the seat stays fully covered), as the creator chose | Creator's answer, 30 November 2026 | Creator |
+| 64 | The six student residents (Ashworth, Ross, Crane, Moreau, Park, Sandoval) are adults aged 18 in the data; the creator chose to age them up, 1 Dec 2026 | Creator's decision | Creator |
+| 65 | Every resident is fully animated, Pip the cat and Bartleby the owl included: rigged figures that breathe, look, move, sit, walk and gesture. No static or statue-like residents. A figure without a skeleton and animations is not finished | Creator: "these things are going to be like fully animated. The cat too. They're not just like these static little things" (2026-11-30) | Creator |
+| 66 | Pip is a black cat. His figure is to be the CC-BY "Toon Cat FREE" by omabuarts (Sketchfab), recoloured black and credited, replacing the statue-based grey tabby once it is rigged, animated and checked | Creator liked that model and chose: "Orange. Or no, make him a black cat" (2026-11-30) | Creator |
+| 67 | Bartleby's figure is, for now only, the animated "Barn owl" by Joacooficial (Sketchfab, marked CC-BY 4.0), credited. It is a stand-in: its origin is unconfirmed (its structure suggests it may come from a commercial game), so it is replaced before the game is sold or shared unless the origin checks out | Creator chose the stand-in (2026-11-30) | Creator and Claude |
 
 ### Open questions for the creator
 
