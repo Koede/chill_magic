@@ -1094,7 +1094,7 @@ func _process(dt: float) -> void:
 			near.append([d, l[0]])
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	for i in near.size():
-		near[i][1].shadow_enabled = in_hall and i < 1
+		near[i][1].shadow_enabled = in_hall and i < 1 and you.x > 3.6      # near your door the tower is in view through it: its own lights are shadow enough
 	var sky = room.get_node("Sky")
 	below.weather(sky, you.x if in_hall else 0.0, dt)
 	_sea(sky)
