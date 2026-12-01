@@ -153,7 +153,9 @@ func _ready() -> void:
 	stand(c, c + Vector2(0, 3))
 	await wait(2.0)
 	var steams = room.get_children().filter(func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("steam.gd"))
-	ok("steam is there", steams.size() == 1 and steams[0].get_child_count() == 5)
+	# the five wisps are under it: the kitchen gathers them into its own groups there, with what they rise from
+	var wisps: Array = [] if steams.is_empty() else steams[0].find_children("*", "GPUParticles3D", true, false)
+	ok("steam is there", steams.size() == 1 and wisps.size() == 5, "%d wisps" % wisps.size())
 	if not room.parts.tea.on:
 		await tap(KEY_2)
 		await wait(3.2)
@@ -201,10 +203,23 @@ func _ready() -> void:
 		await wait(0.3)
 		ok(who + " goes home and settles", f.mode == "home" and f.node.global_position.distance_to(home) < 0.05, [f.mode, f.node.global_position.distance_to(home)])
 		await shot("come_%s_home" % who)
-	var j: Vector3 = room.folk.figures.juniper.node.global_position
+	# She kneels on one of the floor cushions: it travels with the tea table and she goes with it. Her own figure goes
+	# less far than the cushion does (she kneels a little back on it, and it turns her about as it goes), so the cushion
+	# is what must travel, and she must be on it at both ends.
+	var jn: Node3D = room.folk.figures.juniper.node
+	var off := func(n: Node3D) -> float: return Vector2(n.global_position.x - jn.global_position.x, n.global_position.z - jn.global_position.z).length()
+	var seats: Array = room.folk.cushions()
+	seats.sort_custom(func(a, b): return off.call(a) < off.call(b))
+	var seat: Node3D = seats[0]
+	var was: Vector3 = seat.global_position
+	var near: float = off.call(seat)
+	var up: float = jn.global_position.y - was.y
 	await tap(KEY_2)
 	await wait(3.2)
-	ok("Juniper rides the tea cushion", room.folk.figures.juniper.node.global_position.distance_to(j) > 0.3, [j, room.folk.figures.juniper.node.global_position])
+	var rode: float = seat.global_position.distance_to(was)
+	var rose: float = jn.global_position.y - seat.global_position.y
+	ok("Juniper rides the tea cushion", rode > 0.3 and near < 0.15 and off.call(seat) < 0.15 and absf(rose - up) < 0.02,
+		"%s went %.2f m; she is %.2f then %.2f m from its middle; her height against it %.3f then %.3f" % [seat.name, rode, near, off.call(seat), up, rose])
 	await tap(KEY_2)
 	await wait(6.0)
 	stand(Vector2(c.x - 0.1, c.y + 0.2), Vector2(c.x - 0.1, c.y + 2.7))

@@ -1,5 +1,6 @@
 // The sea, sky and lighthouse past the castle halls' windows and doors, by where you look (so it moves as you do), painted
 // flat and soft like the rooms. With `glass` it is a window pane: the same view, bent by rain running down the glass.
+// With `court` it is the Tree Court north of the Dining Hall: the cloister across it, the old maple and the fountain.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 uniform vec3 zen : source_color = vec3(0.07, 0.09, 0.17);
@@ -13,12 +14,91 @@ uniform float cloud = 0.7;
 uniform float rain = 0.6;
 uniform float glass = 0.0;
 uniform float bright = 1.0;
+uniform float court = 0.0;
 varying vec3 world;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+vec3 across(vec3 d) {
+	float az = atan(d.x, -d.z), y = d.y;
+	float day = clamp(dot(hor, vec3(0.3, 0.55, 0.15)) * 1.4, 0.07, 1.0);
+	vec3 c = mix(hor, zen, pow(clamp(y * 1.4, 0.0, 1.0), 0.55));
+	float cl = fbm(vec2(az * 3.0 + TIME * 0.004, y * 7.0));
+	c = mix(c, c * 0.62 + hor * 0.14, cloud * smoothstep(0.35, 0.75, cl));
+	vec2 md = vec2(az + 0.2, y - 0.42);
+	c += shine * moon * (smoothstep(0.034, 0.030, length(md)) * 0.9 + exp(-length(md) * 9.0) * 0.18) * (1.0 - cloud * 0.5 * cl);
+	// the far range: slate roofs and a corner turret over a stone arcade, a lamp lit in some of its bays
+	float roof = 0.175 + 0.11 * smoothstep(0.075, 0.062, abs(az + 0.62)) + max(0.0, 0.09 - abs(az + 0.62) * 1.5);
+	if (y < roof) {
+		c = vec3(0.075, 0.092, 0.125) * (0.35 + day) * (0.9 + 0.2 * step(0.5, fract(y * 70.0)));
+	}
+	if (y < 0.105) {
+		vec3 stone = vec3(0.30, 0.255, 0.20) * (0.16 + day * 0.85) * (0.92 + 0.16 * vnoise(vec2(az * 40.0, y * 80.0)));
+		c = stone;
+		float bay = az / 0.19;
+		float u = fract(bay) - 0.5;
+		float seed = h21(vec2(floor(bay), 3.0));
+		float arch = 0.015 + sqrt(max(0.0, 0.115 - u * u)) * 0.17;
+		float open = step(abs(u), 0.34) * step(y, arch) * step(-0.095, y);
+		vec3 dark = stone * 0.30;
+		dark += vec3(1.0, 0.55, 0.2) * lamp * step(0.55, seed) * exp(-length(vec2(u * 0.19, (y + 0.025) * 1.3)) * 34.0) * 0.8;
+		c = mix(c, dark, open);
+		c = mix(c, stone * 1.18, step(abs(u), 0.40) * step(arch, y) * step(y, arch + 0.01));
+		float pane = step(abs(u - 0.02), 0.09) * step(0.07, y) * step(y, 0.09);
+		c = mix(c, mix(dark, vec3(0.9, 0.58, 0.26), lamp * step(0.7, h21(vec2(floor(bay), 9.0)))), pane);
+		c = mix(c, stone * 1.2, step(abs(y - 0.103), 0.0025));
+	}
+	// the lawn, its gravel walk and what the maple has dropped
+	if (y < -0.095) {
+		vec2 g = vec2(d.x, d.z) / max(0.05, -y) * 1.3;
+		vec3 lawn = vec3(0.075, 0.135, 0.050) * (0.2 + day) * (0.8 + 0.45 * fbm(g * 2.0));
+		lawn = mix(lawn, vec3(0.22, 0.19, 0.15) * (0.2 + day), smoothstep(0.5, 0.35, abs(g.y + 9.0 + sin(g.x * 0.4))));
+		vec3 fallen = mix(vec3(0.45, 0.12, 0.02), vec3(0.65, 0.36, 0.04), h21(floor(g * 6.0))) * (0.18 + day * 0.8);
+		float under = exp(-length(vec2((az - 0.1) * 2.2, (y + 0.17) * 6.0)));
+		c = mix(lawn, fallen, step(0.93 - 0.5 * under, vnoise(g * 6.0)));
+	}
+	// the fountain
+	vec2 f = vec2(az + 0.30, y);
+	vec3 wet = vec3(0.26, 0.26, 0.25) * (0.2 + day);
+	c = mix(c, wet, smoothstep(1.06, 0.98, length((f - vec2(0.0, -0.135)) / vec2(0.105, 0.030))));
+	c = mix(c, wet * 0.45 + hor * 0.35, smoothstep(1.06, 0.96, length((f - vec2(0.0, -0.124)) / vec2(0.088, 0.017))));
+	c = mix(c, wet * 1.1, step(abs(f.x), 0.011) * step(-0.125, f.y) * step(f.y, -0.045));
+	c = mix(c, wet * 1.25, smoothstep(1.08, 0.95, length((f - vec2(0.0, -0.045)) / vec2(0.04, 0.011))));
+	float jet = exp(-abs(abs(f.x) - 0.022 * sqrt(max(0.0, -f.y - 0.03) * 20.0)) * 420.0) * step(-0.11, f.y) * step(f.y, -0.03);
+	c += hor * jet * (0.35 + 0.25 * vnoise(vec2(f.x * 300.0, f.y * 90.0 + TIME * 5.0)));
+	// the old maple in its autumn colours
+	float lean = az - 0.12 + y * 0.12;
+	float trunk = step(abs(lean + 0.01 * sin(y * 30.0)), 0.017 + max(0.0, -0.13 - y) * 0.35) * step(-0.185, y) * step(y, 0.12);
+	trunk = max(trunk, step(abs(lean - (y - 0.0) * 0.9), 0.006) * step(0.0, y) * step(y, 0.13));
+	trunk = max(trunk, step(abs(lean + (y + 0.02) * 0.8), 0.006) * step(-0.02, y) * step(y, 0.12));
+	c = mix(c, vec3(0.075, 0.045, 0.028) * (0.35 + day), trunk);
+	float crown = 9.0;
+	vec3 clumps[7] = vec3[](vec3(0.12, 0.23, 0.13), vec3(-0.03, 0.17, 0.095), vec3(0.27, 0.17, 0.105), vec3(0.10, 0.34, 0.085), vec3(-0.08, 0.27, 0.075), vec3(0.28, 0.28, 0.08), vec3(0.13, 0.12, 0.08));
+	for (int i = 0; i < 7; i++) {
+		crown = min(crown, length(vec2(az - clumps[i].x, (y - clumps[i].y) * 1.15)) - clumps[i].z);
+	}
+	float sway = sin(TIME * (0.5 + 1.5 * rain) + y * 20.0) * 0.004 * (0.3 + rain);
+	vec2 q = vec2(az + sway, y) * 34.0;
+	float leaves = vnoise(q) * 0.6 + vnoise(q * 2.6) * 0.4;
+	float cover = smoothstep(0.012, -0.008, crown + (leaves - 0.5) * 0.085);
+	vec3 leaf = mix(vec3(0.28, 0.035, 0.015), vec3(0.58, 0.16, 0.012), smoothstep(0.32, 0.62, fbm(q * 0.33)));
+	leaf = mix(leaf, vec3(0.76, 0.40, 0.025), smoothstep(0.58, 0.78, fbm(q * 0.27 + 5.0)));
+	leaf *= (0.17 + day * 0.85) * (0.65 + 0.7 * leaves) * (0.85 + 1.2 * clamp(y - 0.16, -0.12, 0.2));
+	c = mix(c, leaf, cover);
+	// leaves on their way down
+	vec2 fall = vec2(az * 26.0 + sin(TIME * 0.7 + y * 14.0) * 0.5, y * 26.0 + TIME * 0.8);
+	vec2 cell = floor(fall);
+	float drop = step(0.93, h21(cell)) * smoothstep(0.16, 0.08, length(fract(fall) - 0.5)) * step(abs(az - 0.1), 0.38) * step(-0.1, y) * step(y, 0.12);
+	c = mix(c, vec3(0.68, 0.24, 0.02) * (0.2 + day), drop);
+	// rain across the court
+	vec2 r = vec2((az + y * 0.12) * 150.0, y * 11.0 + TIME * (7.0 + 4.0 * rain));
+	float streak = step(0.9 - 0.3 * rain, h21(vec2(floor(r.x), floor(r.y + h21(vec2(floor(r.x), 1.0)))))) * smoothstep(0.35, 0.05, abs(fract(r.x) - 0.5));
+	c += hor * streak * 0.28 * rain;
+	return c;
+}
 vec3 view(vec3 d) {
+	if (court > 0.5) { return across(d); }
 	float az = atan(d.x, d.z), y = d.y;
 	vec3 c = mix(hor, zen, pow(clamp(y * 1.5, 0.0, 1.0), 0.55));
 	float cl = fbm(vec2(az * 3.0 + TIME * 0.004, y * 8.0));
