@@ -316,6 +316,24 @@ func _ready() -> void:
 		await shot("mood_" + str(room.data.moods[room.mood].id))
 	if room.extra != null and room.extra.has_method("check"):
 		await room.extra.check(self)
+	# Esc: a page first, then the settings screen
+	var menu = room.get_node("Extras").get_child(0)
+	room.read(["a page"])
+	await tap(KEY_ESCAPE)
+	ok("Esc closes a page and no more", not room.panel.visible and not menu.open)
+	await tap(KEY_ESCAPE)
+	ok("Esc opens the settings screen", menu.open)
+	var stood: Vector2 = me.pos
+	press(KEY_W, true)
+	await wait(0.3)
+	press(KEY_W, false)
+	ok("the room hears no keys meanwhile", me.pos == stood)
+	await tap(KEY_ESCAPE)
+	ok("Esc closes it again", not menu.open)
+	await tap(KEY_M)
+	ok("M turns the sound off", Settings.values.mute)
+	await tap(KEY_M)
+	ok("M turns it on again", not Settings.values.mute)
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	# a door out of the room (or Backspace) takes you where it says
 	var tree := get_tree()
@@ -589,7 +607,8 @@ func clips() -> void:
 	await wait(1.5)
 	for a in Slot.args(self):
 		if a.begins_with("--mood="):
-			room.set_mood(int(a.trim_prefix("--mood=")), true)
+			for i in a.trim_prefix("--mood=").split_floats(","):      # an hour, then a weather
+				room.set_mood(int(i), true)
 			await wait(0.5)
 	if Slot.has(self, "--perf") or Slot.has(self, "--perf=split"):
 		await perf()

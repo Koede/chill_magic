@@ -112,7 +112,10 @@ func _unhandled_input(e: InputEvent) -> void:
 				room.turn(1)
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
+		var mine: bool = room.panel.visible or held or not seat.is_empty()
 		_key(e.physical_keycode)
+		if mine and e.physical_keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()      # else the settings screen would open on it too
 
 func _key(k: Key) -> void:
 	if k == KEY_F11:
@@ -135,13 +138,9 @@ func _key(k: Key) -> void:
 		room.leave()
 	elif k == KEY_J:
 		room.open_journal()
-	elif k == KEY_M and not Slot.grid(self):      # sound off and on, as in the circle room and the bath
-		Settings.put("mute", not Settings.values.mute)
 	elif k == KEY_ESCAPE:
 		if not seat.is_empty():
 			stand()
-		else:
-			Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 	elif k == KEY_E or k == KEY_ENTER:
 		if not seat.is_empty():
 			if not (room.extra != null and room.extra.has_method("seated_use") and room.extra.seated_use()):
@@ -160,6 +159,8 @@ func _mood_key(k: Key) -> void:
 	if same.is_empty():
 		return
 	var at: int = same.find(room.mood)
+	if at < 0 and room.extra != null and room.extra.get("hour") != null:      # the next hour, though rain was chosen since
+		at = same.find_custom(func(i): return room.data.moods[i].id == room.extra.hour)
 	room.set_mood(same[(at + 1) % same.size()])
 
 # --- using things
