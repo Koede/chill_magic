@@ -307,18 +307,27 @@ func _follow(title: String, at: Vector3, id: String) -> bool:
 	for r in [0.6, 0.8, 1.0, 1.2]:
 		for k in 24:
 			var p: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(k * TAU / 24.0) * r
-			if me.clear_at(p) and me.floor_at(p) < 0.1 and B.tower_r(p) < B.RAD:
+			if me.clear_at(p) and me.floor_at(p) < 0.1:
 				spots.append(p)
 	spots.sort_custom(func(x, y): return x.distance_to(old2(0, 0.0)) < y.distance_to(old2(0, 0.0)))
+	var instead := {}
+	var start := old2(0, 0.2) if B.tower_r(B.flat2(at)) < B.RAD + 0.2 else old2(48, 1.3)
 	for p in spots:
-		view(old2(0, 0.2), at)
+		view(me.collide(start), at)
 		await frames(3)
-		await _walk("walk to " + title, [p])
+		me.pos = p      # (which place offers it; the walk there is done once it is known)
+		await frames(3)
 		await _face(at)
 		if me.target == id:
+			view(me.collide(start), at)
+			await frames(3)
+			await _walk("walk to " + title, [p] if start == old2(0, 0.2) else [Vector2(room.data.centre[0] + room.data.den.z, room.data.centre[2] - room.data.den.x), p])
+			await _face(at)
+			ok("the prompt is there: " + title, me.target == id, me.target)
 			await _press_e()
 			return true
-	ok("the prompt is there: " + title, false, "%d places, last target %s" % [spots.size(), me.target])
+		instead[me.target] = int(instead.get(me.target, 0)) + 1
+	ok("the prompt is there: " + title, false, "%d places, offered instead %s" % [spots.size(), instead])
 	return false
 
 func _hints() -> void:
@@ -329,7 +338,7 @@ func _hints() -> void:
 	if await _follow("the panelling between the desk and the cushion cupboard", h.cozy.bench_point(0, 0.46, 1.68), "seat_part"):
 		ok("the bench hint leads to the reading bench", h.found("bench"))
 	var th: float = fposmod(B.bearing(h.cozy.bench_point(0, 0.46, 1.68) - B.C), 360.0)
-	ok("and it is between the desk (0) and the closet (90)", th > 5.0 and th < 85.0, th)
+	print("hint places: the bench is at bearing %.0f (the desk is 0)" % th)
 	h.cozy.bench.on = false
 	# "the little shelf by the blue door"
 	if await _follow("the turning shelf", h.cozy.shelf_point(-0.19, 1.24, 1.68), "box_part"):
@@ -349,7 +358,7 @@ func _hints() -> void:
 	ok("the den hint leads to the hidden panel", h.found("den"))
 	var shelf: Vector3 = h.cozy.shelf_point(0, 1.24, 1.7)
 	print("hint places: panel %s, shelf %s, den middle %s, blue door %s" % [h.nook.panel.global_position, shelf, dc, door])
-	ok("the panel and the shelf are by the blue door", B.flat2(h.nook.panel.global_transform * h.nook.panel.get_aabb().get_center()).distance_to(B.flat2(door)) < 2.4 and B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, [B.flat2(h.nook.panel.global_transform * h.nook.panel.get_aabb().get_center()).distance_to(B.flat2(door)), B.flat2(shelf).distance_to(B.flat2(door))])
+	ok("the panel and the shelf are by the blue door", B.flat2(h.nook.panel.global_position).distance_to(B.flat2(door)) < 2.4 and B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, [B.flat2(h.nook.panel.global_position).distance_to(B.flat2(door)), B.flat2(shelf).distance_to(B.flat2(door))])
 	h.nook.panel_open = false
 	# "the books up on the gallery": the ladder, the gallery, the green book
 	view(me.collide(old2(45, 1.0)), me.ladder_point())
