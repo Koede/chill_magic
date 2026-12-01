@@ -36,7 +36,8 @@ const ARCH := {                           # bearing in the bubble: half width, s
 	"stove": [215.0, 0.65, 0.0, 1.3, 1.9, 0.95], "nook": [275.0, 0.72, 0.0, 1.42, 1.98, 1.4],
 	"shelf": [88.0, 0.5, 0.0, 2.02, 2.02, 0.23], "books": [318.0, 0.5, 0.0, 2.02, 2.02, 0.23]}      # the two bookcases sit in recesses
 const WINDOW := [0.2, 1.48, 1.63]          # the window over the hearth: half width, sill, where its round head springs (over the mantel's books)
-const WINDOW_SHARE := 0.35                # its sun, against the bay's
+const WINDOW_SHARE := 1.0                 # its sun, against the bay's
+const WINDOW_FILL := 0.12                 # and the soft daylight it spreads round it, which makes no shadows
 const LEFT_ALONE := ["n1835", "n1614", "n1630", "n1646", "n1718"]
 const INKS := ["8c3b3b", "3f5f8a", "c79a3e", "4f7a4f", "7a4a7a", "b5653a", "2f4a5a", "d8c39a"]
 
@@ -50,6 +51,7 @@ var mats := {}
 var book_xf := []
 var stove_light: Light3D      # its shadow only while the stove burns (FWI-153)
 var day: SpotLight3D          # the daylight through the bay (scripts/sky.gd sets it)
+var window_fill: OmniLight3D
 var window_sun: SpotLight3D   # and its share through the window over the hearth
 var book_ink := []
 var jar_xf := []
@@ -136,6 +138,8 @@ func _process(_dt: float) -> void:
 	if day != null and window_sun != null:
 		window_sun.light_color = day.light_color
 		window_sun.light_energy = day.light_energy * WINDOW_SHARE
+		window_fill.light_color = day.light_color
+		window_fill.light_energy = day.light_energy * WINDOW_FILL
 
 # FWI-239: the rain on the kitchen's own low roof, over your head, and a creak from its rafters
 var creaks := []
@@ -1025,6 +1029,9 @@ func _hearth_window(t: Transform3D, back: float) -> void:
 	window_sun.shadow_bias = 0.03
 	window_sun.shadow_blur = 2.0
 	window_sun.light_specular = 0.4
+	window_fill = _lamp(t * Vector3(0, 1.75, 2.0), Color.WHITE, 0.0, 5.5)
+	window_fill.light_specular = 0.0
+	window_fill.reparent(window_sun, true)
 	# and the rain on its glass, as at the other windows
 	if sky != null:
 		var rain := AudioStreamPlayer3D.new()
