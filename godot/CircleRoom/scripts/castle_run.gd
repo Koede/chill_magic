@@ -754,7 +754,7 @@ func _stair_head() -> void:
 	arch.rotation.y = -PI / 2.0
 	var lamp := Castle.lantern(hall, Vector3(far + 1.1, 0.75, mid), -90.0)
 	lamp.light_energy = 0.9
-	lamps.append([lamp, 0.9, L + 1.5, 7.0, 0.0])
+	lamps.append([lamp, 0.9, L + 1.5, 6.0, 0.0])
 
 # ---------------------------------------------------------------- books, balusters and the rest drawn together
 func _gather() -> void:
@@ -789,11 +789,9 @@ func _lamp(at: Vector3, energy: float, reach: float, u_reach: float, c := AMBER,
 
 func _lamps() -> void:
 	var step: float = (bay[0] - 0.2) / 3.0
-	_lamp(Vector3(step + 0.18, 1.95, 0.55), 0.55, 3.4, 8.0)
-	_lamp(Vector3(3.5, 1.5, W - 0.45), 0.35, 2.8, 7.0)
+	_lamp(Vector3(step + 0.18, 1.95, 0.55), 0.55, 3.4, 5.0)
 	# the glow of the room below on your boards and posts: the gallery never drops to black
-	_lamp(Vector3(2.0, 2.45, W - 0.25), 0.4, 3.6, 7.0, Color("ffc890"))
-	_lamp(Vector3(5.2, 2.45, W - 0.25), 0.4, 3.6, 7.0, Color("ffc890"))
+	_lamp(Vector3(3.5, 2.4, W - 0.3), 0.6, 4.6, 5.0, Color("ffc890"))
 	var seat: float = run.seat
 	for l in [[Vector3((bay[0] + bay[1]) / 2.0, 1.95, W - 0.12), 180.0, 0.75], [Vector3((bay[1] + bay[2]) / 2.0 + 0.1, 1.95, 0.0), 0.0, 0.8],
 			[Vector3(seat - 0.9, 2.0, 0.0), 0.0, 0.8], [Vector3(seat + 0.05, 2.28, 0.0), 0.0, 0.6], [Vector3(run.doors.charms.at * L - 0.75, 1.98, W - 0.12), 180.0, 0.7],
@@ -804,7 +802,7 @@ func _lamps() -> void:
 		light.light_energy = l[2]
 		light.omni_range = 3.8
 		light.light_specular = 0.3
-		lamps.append([light, l[2], at.x, 6.5, randf() * 40.0])
+		lamps.append([light, l[2], at.x, 4.6, randf() * 40.0])      # eight lamps of the whole walk lit at once, or so
 		flames.append(Castle.glow(hall, Vector2(0.045, 0.085), Vector3(1.0, 0.65, 0.25), 3.0, 1.4, at + Basis(Vector3.UP, deg_to_rad(l[1])) * Vector3(0, -0.04, 0.19), "flame"))
 
 # ---------------------------------------------------------------- sound: the library carried up, fading as the way closes

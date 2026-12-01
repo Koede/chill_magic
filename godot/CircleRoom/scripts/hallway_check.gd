@@ -121,6 +121,7 @@ func _ready() -> void:
 	await the_way(tower)
 	await edges()
 	await clear()
+	await lit()
 	await uses()
 	await arrivals()
 	await company()
@@ -336,6 +337,22 @@ func aim(at: Vector3) -> void:
 	var d := at - from
 	me.yaw = atan2(-d.x, -d.z)
 	me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
+
+## the lamps alight, wherever you are: two with shadows at most, and few without
+func lit() -> void:
+	var worst := [0, 0, 0.0]
+	var u := 0.6
+	while u < run.L - 0.3:
+		put(u, 1.0)
+		await frames(3)
+		var on: Array = run.find_children("*", "OmniLight3D", true, false).filter(func(l): return l.is_visible_in_tree() and l.light_energy > 0.01)
+		var shaded := on.filter(func(l): return l.shadow_enabled).size()
+		if on.size() > worst[0]:
+			worst = [on.size(), maxi(shaded, worst[1]), u]
+		else:
+			worst[1] = maxi(shaded, worst[1])
+		u += 0.8
+	ok("at most 2 lamps with shadows and 10 alight in all, anywhere along it", worst[0] <= 10 and worst[0] >= 3 and worst[1] <= 2, "most %d alight at u %.1f, %d with shadows" % [worst[0], worst[2], worst[1]])
 
 func uses() -> void:
 	var stands := {"run:rail": [2.2, 1.4], "run:far": [run.L - 0.9, 1.0], "run:down": [run.run.doors.down.at * run.L, 0.8],
