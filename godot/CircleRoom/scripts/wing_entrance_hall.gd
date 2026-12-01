@@ -57,6 +57,7 @@ var asked := false
 var needle := 0.4
 var needle_to := 0.4
 var glass := 0
+var lantern_lit := true      # the hanging lantern, until you snuff it
 var signing := false
 var signed := []
 var storm := 0.0
@@ -171,6 +172,8 @@ func used(i: int, step: Dictionary) -> void:
 	for c in candelabra:
 		if c.thing == i:
 			c.lit = str(step.label).begins_with("light")
+	if i == FLAME:
+		lantern_lit = str(step.label).begins_with("light")
 	if i == ROSE:
 		needle_to = -1.15 if needle_to > 0.0 else 0.4
 	elif i == BOOK:
@@ -698,6 +701,12 @@ func mood(id: String) -> void:
 	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
 		room.env.ambient_light_color = c.lerp(Color(0.42, 0.33, 0.27), 0.45)
 		room.lights.n363.light_color = Color(1.0, 0.72, 0.44)
+	# every hour's own lights include the lantern's: snuffed, it stays out
+	if not lantern_lit:
+		for s in room.data.ix[FLAME].steps:
+			if str(s.label).begins_with("snuff"):
+				for l in s.lights:
+					room.set_light(l.n, {"intensity": l.intensity})
 
 # --- the rain past the great doors
 
@@ -810,6 +819,7 @@ func check(c: Node) -> void:
 	_check_middle(c)
 	_check_tags(c)
 	await _check_candelabra(c)
+	await _check_lantern(c)
 	# the stair, walked up and down
 	me.level = 0
 	me.pos = Vector2(8.8, 5.6)
@@ -937,6 +947,45 @@ func _check_candelabra(c: Node) -> void:
 		await c.wait(1.0)
 		heard = room.log_events.slice(before).map(func(e): return str(e.get("name", "")))
 		c.ok("lit again, with the wick's sound", candelabra[k].level == 1.0 and flames_[k * 6].visible and candle_light[k].light_energy > 0.0 and "candle/wick_catch" in heard and room.hint.text == "E   snuff the candelabrum", [candelabra[k], heard, room.hint.text])
+
+## the hanging lantern snuffed and lit with real key presses, through every hour and weather
+func _check_lantern(c: Node) -> void:
+	var mood_was: int = room.mood
+	var light: Light3D = room.lights.n363
+	var flames: Array = [room.nodes.n362, room.nodes.n364]
+	# one use from a place that offers it; true if E was taken
+	var use := func() -> bool:
+		me.level = 0
+		if not c.find_spot(FLAME):
+			return false
+		await c.frames(4)
+		var before: int = room.cursor[FLAME]
+		await c.tap(KEY_E)
+		var took: bool = room.cursor[FLAME] != before
+		await c.settle()
+		return took
+	if str(room.labels[FLAME]).begins_with("light"):
+		await use.call()
+	var took: bool = await use.call()
+	c.ok("snuffed: the lantern's light and flames are out", took and not light.visible and flames.all(func(f): return not f.visible) and room.labels[FLAME] == "light the lantern", [took, light.light_energy, room.labels[FLAME]])
+	var relit := []
+	for i in room.data.moods.size():
+		room.set_mood(i, true)
+		await c.frames(3)
+		if light.visible or flames.any(func(f): return f.visible):
+			relit.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
+	c.ok("no hour or weather relights it", relit.is_empty() and room.labels[FLAME] == "light the lantern", [relit, room.labels[FLAME]])
+	room.set_mood(mood_was, true)
+	took = await use.call()
+	var dark := []
+	for i in room.data.moods.size():
+		room.set_mood(i, true)
+		await c.frames(3)
+		if not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible):
+			dark.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
+	c.ok("lit again, it burns through every hour and weather", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
+	room.set_mood(mood_was, true)
+	await c.frames(3)
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
