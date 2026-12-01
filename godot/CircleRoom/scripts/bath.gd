@@ -171,7 +171,7 @@ func _people() -> void:
 func pour(on: bool) -> void:
 	water.pour(on)
 	sound.pour(on)
-func hair_pour(on: bool) -> void:      # the jug over your hair, seen falling in front of you
+func hair_pour(on: bool) -> void:      # a jug over you (hair wash, rinse), seen falling in front of you
 	water.hair_pour(on)
 func steam(level: float) -> void:
 	water.steam(level)
