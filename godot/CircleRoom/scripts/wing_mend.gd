@@ -272,6 +272,30 @@ static func box_of(n: Node3D) -> AABB:
 ## the armchairs are a few hard-edged boxes: give them soft, upholstered edges
 static func _observatory(room: Node3D) -> void:
 	soften(room, "Sit in the velvet armchair", 0.06)
+	_shared_stone(room)
+
+## The observatory's inner wall, now that it shows (see _inside_out), is dark basalt in big blocks. Give it the circle
+## room's own stone picture, the speckled grey of its stone bands (web/bedroom/playable.html M.stone), keeping the basalt's
+## relief map so the coursing still reads in the light: one stone for the castle. The jambs and the new reveals share it.
+const STONE := "res://model/CircleRoom_54.jpg"     # extracted from CircleRoom.glb on import; check it after a new export
+static func _shared_stone(room: Node3D) -> void:
+	var wall: MeshInstance3D = null
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.global_transform * n.mesh.get_aabb()
+			if absf(b.size.y - 3.3) < 0.05 and b.size.x > 8.0 and b.size.x < 9.6 and (wall == null or b.size.x < (wall.global_transform * wall.mesh.get_aabb()).size.x):
+				wall = n
+	if wall == null:
+		return
+	var m := wall.mesh.surface_get_material(0) as StandardMaterial3D
+	if m == null:
+		return
+	if ResourceLoader.exists(STONE):
+		m.albedo_texture = load(STONE)
+		m.albedo_color = Color(1.0, 0.97, 0.92)
+	else:
+		m.albedo_color = m.albedo_color.lightened(0.45)
+	m.normal_scale = 1.4
 
 static func _potion_lab(room: Node3D) -> void:
 	soften(room, "Sit in the armchair", 0.06)
