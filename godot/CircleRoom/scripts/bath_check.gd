@@ -109,8 +109,13 @@ func yourself(name_: String) -> void:
 
 # what your own eyes are turned to all through the wash: how far off the middle of the view each of their bodies is, and how near
 var ahead_of_you := {}
+var seated_for := 0.0      # seconds of the recorded wash sat in the tub, and of those, with her body in your picture
+var her_seen := 0.0
 func _your_view() -> void:
-	if not (b.wash is BathTake) or not b.wash.playing or not b.cam.current:
+	if not (b.wash is BathTake) or not b.cam.current:
+		return
+	_her_body()
+	if not b.wash.playing:
 		return
 	var eye: Vector3 = b.cam.global_position
 	var look: Vector3 = -b.cam.global_basis.z
@@ -131,6 +136,19 @@ func _your_view() -> void:
 			if off < 20.0 and eye.distance_to(p) < 0.6:
 				was[3] += get_process_delta_time()
 			ahead_of_you[key] = was
+
+# seated in the tub, is Elenwë's body (hips to upper chest) anywhere in your picture on a 16:9 screen? (row 68)
+func _her_body() -> void:
+	if not b.wash.on or b.eye > 0.6 or b.pos.distance_to(BathTake.SEAT) > 0.15:
+		return
+	seated_for += get_process_delta_time()
+	var skel := Folk._find_skel(b.folk["elenwe"])
+	var tall := tan(deg_to_rad(b.cam.fov / 2.0))
+	for n in ["Hips", "Spine", "Chest", "UpperChest"]:
+		var p: Vector3 = b.cam.global_transform.affine_inverse() * (skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_" + n)).origin)
+		if p.z < 0.0 and absf(p.x / p.z) < tall * 16.0 / 9.0 and absf(p.y / p.z) < tall:
+			her_seen += get_process_delta_time()
+			return
 
 func play(name_: String) -> void:
 	peak = -200.0
@@ -580,12 +598,87 @@ func wash_words() -> void:
 	for key in ahead_of_you:
 		var v: Array = ahead_of_you[key]
 		print("your view, %s: nearest the middle of it %.0f degrees at %.2f m; nearest at all %.2f m; filling it %.1f s" % [key, v[0], v[1], v[2], v[3]])
+	ok("seated in the tub, Elenwë's body stays out of your picture (row 68)", seated_for > 20.0 and her_seen < 0.01, "in it %.1f s of %.1f s seated" % [her_seen, seated_for])
 	ok("a finished wash is a finished wash", w.washed)
 	await wait(1.0)
 	ok("and it ends on her finish lines", w.lines.elenwe.finish.any(func(l): return b.use.note.text.ends_with(BathUse.clean(l))), b.use.note.text)
 	while w.busy:
 		await wait(0.1)
 	ok("you can walk again after it", not b.use.locked and not w.on)
+
+# What your own eyes see of the two of them through the wash (design bible row 68): your view at 16:9, a picture every
+# couple of seconds of each part, with how much of it each of them takes up, and of its left and right fifths (their
+# bubbles are not counted, and the room in front of them is not taken off a figure). Pictures go to shots/myview/.
+#   grid_run.py --path <here> --scene res://scenes/bath.tscn -- --bathtest --myview [--second=maren]
+const SEEN := Vector2i(960, 540)
+var looks := []            # [viewport, camera]: your view, then one outline each for the two of them
+
+func my_view() -> void:
+	DirAccess.make_dir_recursive_absolute("res://shots/myview")
+	var whos: Array = b.folk.keys()
+	for k in 1 + whos.size():
+		var vp := SubViewport.new()
+		vp.size = SEEN if k == 0 else SEEN / 4
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		var cam := Camera3D.new()
+		if k > 0:
+			var bare := Environment.new()
+			bare.background_mode = Environment.BG_COLOR
+			bare.background_color = Color(1, 0, 1)
+			cam.environment = bare
+			cam.cull_mask = 1 << (11 + k)
+		vp.add_child(cam)
+		add_child(vp)
+		cam.current = true
+		looks.append([vp, cam])
+	view(Vector2(1.6, 3.3), Vector2(3.2, 1.6))
+	b.wash.enter()
+	await _watch_part("sit", whos)
+	var steps: int = b.wash.data.steps.size() if b.wash is BathTake else BathWash.PRESSES.size()
+	for i in steps:
+		b.wash.press()
+		await _watch_part("step%d" % i, whos)
+
+func _watch_part(part: String, whos: Array) -> void:
+	var clock := 0.0
+	var due := 0.0
+	var last := false
+	while not last:
+		await get_tree().process_frame
+		last = not b.wash.busy
+		clock = b.wash.t if b.wash is BathTake else clock + get_process_delta_time()
+		for k in looks.size():
+			var cam: Camera3D = looks[k][1]
+			cam.global_transform = b.cam.global_transform
+			cam.fov = b.cam.fov
+			cam.near = b.cam.near
+		if clock < due and not last:
+			continue
+		due = clock + 1.5
+		for k in whos.size():
+			for m: MeshInstance3D in b.folk[whos[k]].find_children("*", "MeshInstance3D", true, false):      # their bubbles and mist are not them
+				m.layers |= 1 << (12 + k)
+		await RenderingServer.frame_post_draw
+		var said := []
+		for k in whos.size():
+			var img: Image = looks[k + 1][0].get_texture().get_image()
+			var all := 0
+			var left := 0
+			var right := 0
+			var fifth := img.get_width() / 5
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.r > 0.9 and c.b > 0.9 and c.g < 0.1:
+						continue
+					all += 1
+					left += int(x < fifth)
+					right += int(x >= img.get_width() - fifth)
+			var edge := 100.0 / (fifth * img.get_height())
+			said.append("%s %.1f%% of the view, left fifth %.1f%%, right fifth %.1f%%" % [whos[k], 100.0 * all / (img.get_width() * img.get_height()), left * edge, right * edge])
+		var name_ := "%s_%s_%04.1f" % [b.second_name, part, clock]
+		looks[0][0].get_texture().get_image().save_png("res://shots/myview/%s.png" % name_)
+		print("MYVIEW %s yaw %.3f pitch %.3f | %s" % [name_, b.yaw, b.pitch, " | ".join(said)])
 
 func _ready() -> void:
 	if Slot.has(self, "--bathcliptest"):
@@ -599,6 +692,11 @@ func _ready() -> void:
 		return
 	if Slot.has(self, "--bathspeed"):
 		await speed()
+		return
+	if Slot.has(self, "--myview"):
+		await my_view()
+		print("BATH CHECK DONE, failures: ", bad)
+		Slot.finish(self, bad)
 		return
 	if Slot.has(self, "--lines"):
 		await wash_words()

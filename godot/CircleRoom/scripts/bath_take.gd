@@ -6,6 +6,9 @@ extends BathWash
 ## Maren has no recording, so with her the plain version in bath_wash.gd runs instead.
 
 const BASINS := [2.85, 4.15]
+# where the recording seats you in the tub, and how far your eyes rest away from Elenwë, who sits on your left there
+const SEAT := Vector2(3.20, 1.54)
+const AWAY := 0.14
 const IDS := {"elenwe": "elenwe", "wynn": "second"}
 
 var data: Dictionary
@@ -271,7 +274,8 @@ func _play(n: String) -> void:
 	for who in b.folk:
 		if b.actors != null:
 			b.actors.driven[who] = false
-	var e: Array = take.frames[0].eye
+	var e: Array = take.frames[0].eye.duplicate()
+	e[3] = _from_her(e[3], Vector2(e[0], e[2]))
 	b.yaw = e[3]
 	b.pitch = e[4]
 	last_eye = e
@@ -499,11 +503,19 @@ func _pose(dt: float) -> void:
 		b.eye = lerpf(e0[1], e1[1], k)
 		if take_name == "step2" and b.pos.x > 1.9:      # the recorded climb ducks you under the water (FWI-160)
 			b.eye = maxf(b.eye, e0[1] if i < 2 else 0.38)
-		var yaw_now := lerp_angle(e0[3], e1[3], k)
+		var yaw_now := _from_her(lerp_angle(e0[3], e1[3], k), b.pos)
 		var pitch_now := lerpf(e0[4], e1[4], k)
 		b.yaw += angle_difference(last_eye[3], yaw_now)
 		b.pitch = clampf(b.pitch + pitch_now - last_eye[4], -1.4, 1.4)
 		last_eye = [0, 0, 0, yaw_now, pitch_now]
+
+# Your view is turned a little further from Elenwë than the recording's (design bible rows 42 and 68): seated in the tub
+# it never turns round her way and rests a little to the other side, so it stays on hands, water, foam and the room. Away
+# from the seat it is the recording's own again, and the two pass into each other as you sit down and climb out.
+func _from_her(yaw: float, at: Vector2) -> float:
+	var left := angle_difference(PI, yaw)      # the tub is faced at PI; her side is the positive one
+	var seated := 1.0 - smoothstep(0.15, 0.6, at.distance_to(SEAT))
+	return yaw + seated * (minf(left, 0.0) - AWAY - left)
 
 # The recording walks the second attendant straight through Elenwë on the way to the towels. She steps round her
 # instead: whenever the two would come closer than ROUND, she is moved aside (to the side she is already on, away from
