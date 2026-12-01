@@ -494,6 +494,7 @@ func _tree_models() -> Array:
 								continue
 							if not done.has(tex):
 								var small := PortableCompressedTexture2D.new()
+								small.keep_compressed_buffer = true      # or it has nothing left to save
 								small.create_from_image(tex.get_image(), PortableCompressedTexture2D.COMPRESSION_MODE_LOSSLESS)
 								done[tex] = small
 							m.set_texture(slot_, done[tex])
