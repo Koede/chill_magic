@@ -93,8 +93,8 @@ func _stair() -> void:
 			var x: float = i * g.cell * 2.0
 			var z: float = j * g.cell * 2.0
 			var on: bool = x > 7.9 and x < 9.8 and z > 1.5 and z < 5.2
-			# 18 steps: you stand on the top of the one under your feet, and the walker eases from step to step
-			heights.append(GY * clampf(ceilf((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0) / 18.0, 0.0, 1.0) if on else 0.0)
+			# 18 steps, walked as a slope through the middle of their treads
+			heights.append(GY * clampf(((STAIR[2] - z) / (STAIR[2] - STAIR[3]) * 18.0 + 0.4) / 18.0, 0.0, 1.0) if on and z < 5.05 else 0.0)
 	g.heights = heights
 	for i in RIDES:
 		room.enabled[i] = false
@@ -122,12 +122,12 @@ func _patched(cells: String, g: Dictionary, r: Array) -> String:
 func _floors() -> void:
 	if me.pos.x > STAIR[0] - 0.1 and me.ride.is_empty():
 		var to: int = me.level
-		if me.level == 0 and me.pos.y < 1.515 and me.pos.y > 1.3:
+		if me.level == 0 and me.pos.y < 1.535 and me.pos.y > 1.3:
 			to = 1
-			me.pos.y = 1.46
-		elif me.level == 1 and me.pos.y > 1.465:
+			me.pos.y = 1.43
+		elif me.level == 1 and me.pos.y > 1.44:
 			to = 0
-			me.pos.y = 1.525
+			me.pos.y = 1.55
 		if to != me.level:
 			me.level = to
 			me.floor_y = was_floor
