@@ -791,6 +791,9 @@ func _lamps() -> void:
 	var step: float = (bay[0] - 0.2) / 3.0
 	_lamp(Vector3(step + 0.18, 1.95, 0.55), 0.55, 3.4, 8.0)
 	_lamp(Vector3(3.5, 1.5, W - 0.45), 0.35, 2.8, 7.0)
+	# the glow of the room below on your boards and posts: the gallery never drops to black
+	_lamp(Vector3(2.0, 2.45, W - 0.25), 0.4, 3.6, 7.0, Color("ffc890"))
+	_lamp(Vector3(5.2, 2.45, W - 0.25), 0.4, 3.6, 7.0, Color("ffc890"))
 	var seat: float = run.seat
 	for l in [[Vector3((bay[0] + bay[1]) / 2.0, 1.95, W - 0.12), 180.0, 0.75], [Vector3((bay[1] + bay[2]) / 2.0 + 0.1, 1.95, 0.0), 0.0, 0.8],
 			[Vector3(seat - 0.9, 2.0, 0.0), 0.0, 0.8], [Vector3(seat + 0.05, 2.28, 0.0), 0.0, 0.6], [Vector3(run.doors.charms.at * L - 0.75, 1.98, W - 0.12), 180.0, 0.7],
