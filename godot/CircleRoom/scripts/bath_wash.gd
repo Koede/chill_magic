@@ -81,11 +81,23 @@ func say(who: String, key: String) -> void:
 	var list: Array = tab.get(key, [])
 	if list.is_empty() or not b.folk.has(who):
 		return
-	var t: String = list[randi() % list.size()]
+	var t := draw(who, key, list)
 	var nm: String = "Elenwë" if who == "elenwe" else b.second_name.capitalize()
 	b.use._note("%s: %s" % [nm, t], 6.0)
 	if b.actors != null:
 		b.actors.talk(who)
+
+# one of a list at random, none again until the list is used up, and not the same one twice running (FWI-177)
+var said := {}
+func draw(who: String, key: String, list: Array) -> String:
+	var k := who + "/" + key
+	var used: Array = said.get(k, [])
+	if used.size() >= list.size():
+		used = [used[-1]] if list.size() > 1 else []
+	var left := range(list.size()).filter(func(i): return not used.has(i))
+	var i: int = left[randi() % left.size()]
+	said[k] = used + [i]
+	return list[i]
 
 func place(who: String, spot: String, _secs := 1.6) -> void:
 	if b.actors != null:
