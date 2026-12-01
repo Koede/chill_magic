@@ -4,10 +4,11 @@ extends Node3D
 ## each thing you use shows, sounds like and moves; this plays it back. Room-only moving parts are in wing_<id>.gd.
 
 const Mend := preload("res://scripts/wing_mend.gd")
-const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library"]
+const Castle := preload("res://scripts/castle.gd")
+const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall"]
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
-	"garden": ["tree-court"], "library": ["entrance-hall"]}
+	"garden": ["tree-court"], "library": ["entrance-hall"], "entrance-hall": ["circle"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
 	"observatory": {"": [["fire/fire_small", -18.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -8.0]]},
@@ -18,13 +19,15 @@ const AMBIENT := {
 	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -8.0]],
 		"rain_steady": [["rain/rain_ambient_steady", -8.0]], "rain_storm": [["rain/rain_ambient_storm", -6.0]]},
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
+	"entrance-hall": {"drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]],
+		"time_dawn": [["rain/rain_window_drizzle", -12.0]], "time_day": [["rain/rain_window_drizzle", -12.0]], "time_gold": [["rain/rain_window_drizzle", -12.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
 ## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
 const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
-	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4]}
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
-	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
+	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
 static var checking := false
 
@@ -129,8 +132,9 @@ func _ready() -> void:
 		for i in data.moods.size():
 			if data.moods[i].id == "time_golden":
 				start = i
-	elif id == "library":
+	elif id in ["library", "entrance-hall"]:
 		start = 1
+	Castle.enter(self)
 	if not data.moods.is_empty():
 		set_mood(start, true)
 	if data.intro != "":
@@ -725,6 +729,8 @@ func open_journal() -> void:
 	read([text])
 
 func go(to: String) -> void:
+	if Castle.go(self, to):
+		return
 	if to in ROOMS:
 		Slot.change_scene(self, "res://scenes/wings/%s.tscn" % to)
 	elif to in EXITS.get(id, []):
