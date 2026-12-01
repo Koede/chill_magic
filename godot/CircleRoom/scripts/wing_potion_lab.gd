@@ -21,6 +21,9 @@ var dish: MeshInstance3D
 var liquid: StandardMaterial3D
 var settle_at := 0.0
 var clock := 0.0
+var ladder_thing := -1
+var drawers := {}       # thing -> its root node, for the drawers on the curved wall
+var rolling := false    # the ladder is moving out of a drawer's way
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -35,6 +38,10 @@ func setup(r: Node3D) -> void:
 			pot_thing = i
 		elif label == "Read the recipe book":
 			book_thing = i
+		elif label.begins_with("Roll the ladder"):
+			ladder_thing = i
+		elif label == "Open a drawer" and room.data.ix[i].has("root"):
+			drawers[i] = room.nodes.get(room.data.ix[i].root)
 	# what was brewed on earlier visits (not during a self-check)
 	if not Slot.testing(room) and FileAccess.file_exists("user://potion_book.json"):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string("user://potion_book.json"))
@@ -56,7 +63,24 @@ func _table() -> Node3D:
 	return room.nodes.get(room.data.ix[table_thing].get("root", "")) if table_thing >= 0 else null
 
 func owns(i: int) -> bool:
-	return jars.has(i) or i == table_thing or i == pot_thing
+	return jars.has(i) or i == table_thing or i == pot_thing or (drawers.has(i) and not rolling and _behind_ladder(i))
+
+## The rolling ladder leans on the drawer wall, and the web lets a drawer behind it slide out through its rungs.
+## Here the ladder rolls along its rail out of the way first, then the drawer opens.
+func _behind_ladder(i: int) -> bool:
+	if ladder_thing < 0 or drawers[i] == null or room.busy(ladder_thing):
+		return false
+	var lad: Node3D = room.nodes.get(room.data.ix[ladder_thing].get("root", ""))
+	if lad == null:
+		return false
+	var box := AABB()
+	var first := true
+	for m in lad.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = m.global_transform * m.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var d: Vector3 = drawers[i].global_position - box.get_center()
+	return Vector2(d.x, d.z).length() < 0.5
 
 func _labels() -> void:
 	for i in jars:
@@ -80,7 +104,21 @@ func _labels() -> void:
 					text += "[b][color=%s]%s[/color][/b]\nGives %s. [i]Written in automatically.[/i]\n\n" % [b.col, b.name, b.fx]
 				e.pages = [text]
 
+## for the clip check: what gets out of the way before thing i moves
+func steps_aside(i: int) -> Array:
+	if not drawers.has(i) or ladder_thing < 0:
+		return []
+	var lad: Node3D = room.nodes.get(room.data.ix[ladder_thing].get("root", ""))
+	return [] if lad == null else [lad] + lad.find_children("*", "", true, false)
+
 func take(i: int) -> void:
+	if drawers.has(i):
+		rolling = true
+		room.use(ladder_thing)
+		await get_tree().create_timer(1.7).timeout
+		room.use(i)
+		rolling = false
+		return
 	if jars.has(i):
 		var h: Array = jars[i]
 		if mix.size() >= 3:
