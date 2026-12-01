@@ -9,9 +9,12 @@ machine is short of memory.
 The check's output is printed when it ends, and the exit code is the game's. Engine pictures work as in a normal window.
 """
 import argparse
+import contextlib
 import ctypes
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +28,8 @@ SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
 COLUMNS = 3
 WINDOWS = 9              # never more game windows than this at once, across every worktree
 NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
+USERDATA = Path(r"E:\Games\magicchill\_worktrees\.userdata")      # a user:// folder per cell, never the player's own
+SAVES = ("settings.cfg", "room.cfg", "together.json", "potion_book.json")
 
 
 class Memory(ctypes.Structure):
@@ -80,11 +85,76 @@ def take_slot(label: str) -> Path:
 UNIFIED = "claude/godot-anim"
 
 
-def play(command: list, timeout: int) -> tuple:
+def own_saves(cell: int) -> dict:
+    """The environment for a run in this cell: Godot finds user:// under APPDATA, so each cell gets its own, emptied of
+    saves before every run. A debug run can then neither change the player's saves nor another running check's."""
+    home = USERDATA / f"cell{cell}"
+    home.mkdir(parents=True, exist_ok=True)
+    for name in SAVES:
+        for old in home.glob(f"Godot/app_userdata/*/{name}"):
+            old.unlink(missing_ok=True)
+    return {**os.environ, "APPDATA": str(home)}
+
+
+def unknown_classes(game: Path) -> list:
+    """The class_name scripts Godot has not been told about. It learns them only at an import, so after a merge brings a
+    new one, every script that uses it fails to compile."""
+    try:
+        known = (game / ".godot" / "global_script_class_cache.cfg").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        known = ""
+    names = []
+    for script in game.rglob("*.gd"):
+        if ".godot" in script.relative_to(game).parts:
+            continue
+        found = re.search(r"^(?:@\w+\s+)*class_name\s+(\w+)", script.read_text(encoding="utf-8-sig", errors="replace"), re.M)
+        if found and f'&"{found[1]}"' not in known:
+            names.append(found[1])
+    return sorted(names)
+
+
+def import_if_needed(game: Path, env: dict) -> None:
+    """Runs a headless import first when a class is unknown. One import at a time per project: others wait for it."""
+    lock = game / ".godot" / "grid_import.lock"
+    while unknown_classes(game):
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with open(lock, "x") as f:
+                f.write(str(os.getpid()))
+        except FileExistsError:
+            try:
+                holder = int(lock.read_text())
+            except (OSError, ValueError):
+                holder = 0
+            # an unreadable lock is one being written this instant, unless it has stayed so
+            if holder and not alive(holder) or not holder and lock.exists() and time.time() - lock.stat().st_mtime > 10:
+                lock.unlink(missing_ok=True)
+            time.sleep(2)
+            continue
+        try:
+            names = unknown_classes(game)
+            if names:
+                print(f"grid: importing first, new class names: {', '.join(names)}", flush=True)
+            for attempt in (1, 2):
+                if not unknown_classes(game):
+                    break
+                if attempt == 2:      # an import can crash on a stale editor cache
+                    shutil.rmtree(game / ".godot" / "editor", ignore_errors=True)
+                with contextlib.suppress(subprocess.TimeoutExpired):
+                    subprocess.run([str(GODOT), "--headless", "--path", str(game), "--import"], capture_output=True, timeout=600, env=env)
+            left = unknown_classes(game)
+            if left:
+                print(f"grid: still unknown after importing: {', '.join(left)}", flush=True)
+        finally:
+            lock.unlink(missing_ok=True)
+        return
+
+
+def play(command: list, timeout: int, env: dict) -> tuple:
     """Runs the game and never leaves a window doing nothing: it is closed 20 s after its check says it is done, a
     minute after a script error with nothing printed since, or at the time limit."""
     fd, log = tempfile.mkstemp(suffix=".log")
-    game = subprocess.Popen(command, stdout=fd, stderr=subprocess.STDOUT)
+    game = subprocess.Popen(command, stdout=fd, stderr=subprocess.STDOUT, env=env)
     os.close(fd)
     start = changed = time.time()
     size, done, code, why = 0, 0.0, None, ""
@@ -136,6 +206,9 @@ def main() -> int:
         print(f"grid: not run, this copy is behind {UNIFIED}. Commit, run `git merge {UNIFIED}`, then launch (--stale-ok only for a before picture)")
         return 4
     user = argv[cut + 1:]
+    if not args.script and not any(a.endswith("test") for a in user):      # a plain game would sit there doing nothing
+        print("grid: not run, no check named (a flag ending in 'test', or --script)")
+        return 2
     label = f"{Path(args.path).parent.parent.name}: {' '.join(user) or args.script or 'run'}"
     who = Path(args.path).resolve().parent.parent.name
     check = " ".join(a for a in user if not a.startswith(("--photos", "--out"))) or ""
@@ -167,7 +240,9 @@ def main() -> int:
         if user:
             command += ["--", *user]
         print(f"{'no window' if args.headless else f'grid cell {n + 1}'}: {label}", flush=True)
-        code, text = play(command, args.timeout)
+        env = own_saves(n)
+        import_if_needed(Path(args.path).resolve(), env)
+        code, text = play(command, args.timeout, env)
         sys.stdout.buffer.write(text)
         sys.stdout.flush()
         lines = text.decode("utf-8", "replace").splitlines()

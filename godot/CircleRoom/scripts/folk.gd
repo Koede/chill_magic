@@ -135,6 +135,74 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 		mi.set_surface_override_material(d[1], gone)
 	return true
 
+## Under a dress her body is drawn in to lie a little way beneath the cloth, as if it had been fitted to her: no skin
+## can come out through it when she moves. Nothing outside the dress is touched.
+static func tuck_under_dress(root: Node3D, gap := 0.014) -> void:
+	for c in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = c
+		var skin_s := -1
+		var cloth := PackedVector3Array()
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s)
+			if m != null and "Body_00_SKIN" in m.resource_name:
+				skin_s = s
+			elif m != null and "Tops" in m.resource_name:
+				var ca := mi.mesh.surface_get_arrays(s)
+				for i in ca[Mesh.ARRAY_INDEX]:
+					cloth.append(ca[Mesh.ARRAY_VERTEX][i])
+		if skin_s < 0 or cloth.is_empty() or mi.skin == null:
+			continue
+		var tri := TriangleMesh.new()
+		tri.create_from_faces(cloth)
+		var skel: Skeleton3D = mi.get_node(mi.skeleton)
+		var all := []
+		for s in mi.mesh.get_surface_count():
+			all.append(mi.mesh.surface_get_arrays(s))
+		var a: Array = all[skin_s]
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+		var per := bones.size() / v.size()
+		for i in v.size():
+			var best := 0
+			for k in per:
+				if weights[i * per + k] > weights[i * per + best]:
+					best = k
+			var bind := bones[i * per + best]
+			var n := String(mi.skin.get_bind_name(bind))
+			var bone := skel.find_bone(n) if n != "" else mi.skin.get_bind_bone(bind)
+			while bone >= 0 and not skel.get_bone_name(bone).begins_with("J_Bip"):
+				bone = skel.get_bone_parent(bone)
+			if bone < 0:
+				continue
+			var core := skel.get_bone_global_rest(bone).origin
+			for k in skel.get_bone_children(bone):
+				if skel.get_bone_name(k).begins_with("J_Bip"):
+					var q := Geometry3D.get_closest_point_to_segment(v[i], skel.get_bone_global_rest(bone).origin, skel.get_bone_global_rest(k).origin)
+					if q.distance_squared_to(v[i]) < core.distance_squared_to(v[i]):
+						core = q
+			var out := v[i] - core
+			var r := out.length()
+			if r < 0.005:
+				continue
+			out /= r
+			# where the cloth lies on the way out from the bone: the skin stops short of it
+			var hit := tri.intersect_segment(core + out * r * 0.35, v[i] + out * gap)
+			if not hit.is_empty():
+				v[i] = core + out * clampf(core.distance_to(hit.position) - gap, r * 0.45, r)
+		a[Mesh.ARRAY_VERTEX] = v
+		var mesh := ArrayMesh.new()
+		for s in all.size():
+			var eight: bool = all[s][Mesh.ARRAY_BONES].size() == all[s][Mesh.ARRAY_VERTEX].size() * 8
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all[s], [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if eight else 0)
+			mesh.surface_set_material(s, mi.mesh.surface_get_material(s))
+		var worn := []
+		for s in mi.mesh.get_surface_count():
+			worn.append(mi.get_surface_override_material(s))
+		mi.mesh = mesh
+		for s in worn.size():
+			mi.set_surface_override_material(s, worn[s])
+
 static func _find_skel(n: Node) -> Skeleton3D:
 	if n is Skeleton3D:
 		return n

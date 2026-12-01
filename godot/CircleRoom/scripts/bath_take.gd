@@ -92,14 +92,39 @@ func _body() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.extra_cull_margin = 4.0
 	# the linen tied round you in the web bath (waist, lap, skirt) is dyed to match the wrap, so they read as one
-	var linen := StandardMaterial3D.new()
-	linen.albedo_color = Folk.YOUR_LINEN
-	linen.roughness = 1.0
-	linen.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var linen := Cloth.linen(Folk.YOUR_LINEN)
 	for k in mini(3, cloth.size()):
 		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
 			if c is MeshInstance3D:
 				c.material_override = linen
+	# the towel she wraps round you and the one Wynn lays over your shoulders: thick terry with rolled edges, not a
+	# single sheet that shows as a pale slab from the side
+	for k in range(3, cloth.size()):
+		for c in cloth[k].find_children("*", "MeshInstance3D", true, false) + [cloth[k]]:
+			if c is MeshInstance3D and c.mesh != null:
+				c.mesh = Cloth.thick_from(c.mesh, 0.012)
+				c.material_override = Cloth.terry(Cloth.CREAM if k == 3 else Cloth.ROSE, Cloth.SAGE)
+	_carried_towels()
+
+# The recording carries the towels by their transform only (its towels were cloth sheets with nothing to export). The two
+# folded towels on the rail in the room are those towels: they go where the recording takes them, and away when it parks them.
+var rail := {}           # prop index -> [MeshInstance3D, its transform at rest, the prop's transform at rest]
+func _carried_towels() -> void:
+	var first: Dictionary = data.takes.sit.frames[0]
+	for i in cloth_info:
+		var e: Dictionary = first.props[i]
+		if not _placed(e):
+			continue
+		var home := _xf(e.x, e.x, 0.0)
+		var best: MeshInstance3D = null
+		var near := 0.35
+		for mi: MeshInstance3D in b.room_node.find_children("*", "MeshInstance3D", true, false):
+			var at: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+			if at.distance_to(home.origin) < near and mi.get_aabb().size.length() < 0.9 and not rail.values().any(func(r): return r[0] == mi):
+				near = at.distance_to(home.origin)
+				best = mi
+		if best != null:
+			rail[i] = [best, best.global_transform, home]
 
 func _show_you(on: bool) -> void:
 	if you != null:
@@ -244,6 +269,11 @@ func _set_bone(skel: Skeleton3D, name_: String, index: int, q: Quaternion) -> vo
 func _quat(a: Array, at := 0) -> Quaternion:
 	return Quaternion(a[at], a[at + 1], a[at + 2], a[at + 3]).normalized()
 
+# a towel parked out of sight has no transform in the recording (null, or a row of nulls)
+func _placed(e: Dictionary) -> bool:
+	var x = e.get("x")
+	return x is Array and x.size() >= 10 and not x.has(null)
+
 # a recorded transform: position, rotation, scale
 func _xf(a: Array, c: Array, k: float) -> Transform3D:
 	var p := Vector3(a[0], a[1], a[2]).lerp(Vector3(c[0], c[1], c[2]), k)
@@ -254,6 +284,13 @@ func _xf(a: Array, c: Array, k: float) -> Transform3D:
 func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
 	var n: Node3D = props[i]
 	if n == null:
+		return
+	if rail.has(i):
+		var r: Array = rail[i]
+		r[0].visible = e0.show and _placed(e0)
+		if not r[0].visible:
+			return
+		r[0].global_transform = _xf(e0.x, e1.x if _placed(e1) else e0.x, k) * (r[2] as Transform3D).affine_inverse() * (r[1] as Transform3D)
 		return
 	if cloth_info.has(i):
 		# a towel is drawn from its recorded shape rather than moved as a solid thing
@@ -266,6 +303,29 @@ func _prop(i: int, e0: Dictionary, e1: Dictionary, k: float) -> void:
 		return
 	n.visible = e0.show
 	n.global_transform = _xf(e0.x, e1.x, k)
+
+# a jug or ewer held in a lap sits against her, not inside her: the recording's own people are a little slimmer
+const TORSO := 0.13
+func _clear_of_bodies(i: int) -> void:
+	var n: Node3D = props[i]
+	if n == null or not n.visible or cloth_info.has(i):
+		return
+	var r := 0.0
+	var mid := n.global_position
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		mid = box.get_center()
+		r = maxf(r, box.size.length() * 0.3)
+	for who in b.folk:
+		var skel := Folk._find_skel(b.folk[who])
+		var lo: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+		var hi: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_UpperChest")).origin
+		var on := Geometry3D.get_closest_point_to_segment(mid, lo, hi)
+		var away := mid - on
+		away.y = 0.0
+		var need := TORSO + r - away.length()
+		if need > 0.0 and away.length() > 0.01:
+			n.global_position += away.normalized() * need
 
 func _towel_shape(i: int, e: Dictionary) -> void:
 	var info: Dictionary = cloth_info[i]
@@ -336,6 +396,7 @@ func _pose(dt: float) -> void:
 		_steady(who, skel, dt)
 		if who == "second":
 			b.actors.drape(who)
+		b.actors.clear_arms(b.actors.folk_ids[who], dt)      # her hands never hang inside her skirt
 		if playing:
 			var fig: Dictionary = b.actors.folk_ids[who]
 			for s in data.face.size():
@@ -363,6 +424,7 @@ func _pose(dt: float) -> void:
 			you_skel.set_bone_pose_scale(neck, Vector3.ONE * 0.001)
 	for p in props.size():
 		_prop(p, f0.props[p], f1.props[p], k)
+		_clear_of_bodies(p)
 	for c in cloth.size():
 		cloth[c].visible = f0.cloth[c].show
 		cloth[c].global_transform = _xf(f0.cloth[c].x, f1.cloth[c].x, k)
