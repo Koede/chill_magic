@@ -354,6 +354,8 @@ func _follow_seat(t: Dictionary, g: Transform3D) -> void:
 	var me = room.player
 	var old_pos: Callable = t.pos
 	t.pos = func(): return g * old_pos.call()
+	if t.id.begins_with("tea"):      # low cushions: at the web's 1.6 m you had to stand on one before it was offered
+		t.range = maxf(t.range, 1.75)
 	var old_label: Callable = t.label
 	t.label = func():
 		if not hands.cozy._free(g * old_pos.call()):      # not where Juniper now kneels
