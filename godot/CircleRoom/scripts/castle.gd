@@ -53,6 +53,11 @@ static func enter(r: Node3D) -> void:
 	for e in doors(r):
 		var d: Dictionary = e[1]
 		var leads: String = d.get("to", "").get_slice("/", 0)
+		if d.has("build"):
+			var w: Array = d.build
+			var half := Vector3(d.get("wide", 1.4) / 2.0, d.get("high", 2.6) / 2.0, 0.06)
+			r.data.ix[e[0]].box = [Vector3(w[0], half.y, w[2]), half if int(w[3]) % 180 == 0 else Vector3(half.z, half.y, half.x)]
+			r.data.ix[e[0]].range = maxf(r.data.ix[e[0]].range, 3.0)
 		var open := leads != "" and ResourceLoader.exists(room(leads).get("scene", ""))
 		var events := [{"t": 0.0, "type": "sfx", "name": "foley/door_creak_open" if open else "castle/beam_creak_1", "db": -8.0, "rate": 1.0}]
 		events.append({"t": 0.1, "type": "go", "to": leads} if open else {"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
@@ -78,6 +83,33 @@ static func enter(r: Node3D) -> void:
 	if Slot.has(r, "--castletest") and not vp.has_meta("castle_check"):
 		vp.set_meta("castle_check", true)
 		vp.get_tree().root.add_child.call_deferred(load("res://scripts/castle_check.gd").new())
+
+## What you are looking at in a hall: of the things near enough, the one nearest the middle of your view. A thing may have
+## a "box" ([middle, half its size]): a door counts as looked at anywhere on its leaves.
+static func pick(r: Node3D, me: Camera3D) -> int:
+	var best := -1
+	var least := 1e9
+	var ahead := -me.global_basis.z
+	for i in r.data.ix.size():
+		var t: Dictionary = r.data.ix[i]
+		if not me.usable(i) or int(t.level) != me.level:
+			continue
+		var b: Array = t.get("box", [me.thing_pos(i), Vector3(0.08, 0.08, 0.08)])
+		var p: Vector3 = b[0]
+		for k in 3:      # the point of it nearest your line of sight
+			p = me.position + ahead * maxf(0.1, ahead.dot(p - me.position))
+			p = p.clamp(b[0] - b[1], b[0] + b[1])
+		var d := me.position.distance_to(p)
+		if me.position.distance_to(me.position.clamp(b[0] - b[1], b[0] + b[1])) > float(t.range) or d < 0.001:
+			continue
+		var facing := ahead.dot((p - me.position) / d)
+		if facing < float(t.get("cone", 0.62)):
+			continue
+		var score := acos(clampf(facing, -1.0, 1.0)) + d * 0.004     # two on the same line: the nearer
+		if score < least:
+			least = score
+			best = i
+	return best
 
 ## through the live door of this room that leads to room `to`
 static func go(r: Node3D, to: String) -> bool:
