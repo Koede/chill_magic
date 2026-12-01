@@ -203,7 +203,7 @@ func _den(dt: float) -> void:
 		panel_open = true
 		panel_time = 0.0
 		lap = 0.0
-		hands.sound("door_creak_open.ogg", -6.0, panel.global_position)
+		hands.sound("door_creak_open.ogg", Settings.DOOR_DB + 3.0, panel.global_position)
 		hands.noticed("room.trapdoor")
 	if panel_open:
 		panel_time += dt
