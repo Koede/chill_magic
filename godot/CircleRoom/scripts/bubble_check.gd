@@ -112,6 +112,8 @@ func _ready() -> void:
 		await _seats()
 	if only in ["", "cracks"] and on:
 		await _cracks()
+	if only == "traps" and on:
+		await _traps()
 	if only == "desk" and on:
 		await _desk()
 	if only in ["", "speed"]:
@@ -269,6 +271,32 @@ func _desk() -> void:
 			press(KEY_W, false)
 			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
 	desk.on = was_on
+
+# nowhere on either floor or the stair may hold you: from every clear spot some direction of a small step must move you
+func _traps() -> void:
+	var p0 := Vector2(1.535654, 1.688786)
+	var d0 := (old2(90, 0.6) - p0).normalized()
+	for size in [0.005, 0.01, 0.026, 0.05, 0.1, 0.16]:
+		print("probe step %.3f from the stuck place: %s" % [size, me.collide(p0 + d0 * size)])
+	print("probe tower_ok %s in_bubble %s clear %s occupied %s holding %s up %s key %s" % [me._tower_ok(p0), me.in_bubble(p0), me.clear_at(p0), me.occupied(), me.hands.holding(), me.up, Slot.down(self, KEY_W)])
+	var held := []
+	var slow := []
+	for ix in 150:
+		for iz in 190:
+			var from := Vector2(-2.3 + ix * 0.037, -1.1 + iz * 0.045)
+			if not me.clear_at(from):
+				continue
+			for size in [0.01, 0.05, 0.16]:
+				var free := 0
+				for a in 16:
+					if me.collide(from + Vector2.RIGHT.rotated(a * PI / 8.0) * size).distance_to(from) > size * 0.5:
+						free += 1
+				if free == 0:
+					held.append([from, size])
+				elif free < 4:
+					slow.append([from, size, free])
+	ok("nowhere holds you", held.is_empty(), "%d places %s" % [held.size(), held.slice(0, 6)])
+	print("tight places: %d %s" % [slow.size(), slow.slice(0, 6)])
 
 # FWI-143: every seat up here is offered when you look at it, E sits you down on it at the right height looking in, and E
 # stands you up on the kitchen floor again
