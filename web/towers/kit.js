@@ -353,7 +353,8 @@ function curved(r, a0, a1, y0, y1, o) {
       uv.push((a * D2R * r) * uS * (inward ? 1 : 1), y * vS);
     }
   }
-  for (let i = 0; i < n; i++) { const b = i * 2; if (inward) idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); else idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+  // wound so the front face is the side the normals point to (it had them the other way round: inner walls were culled)
+  for (let i = 0; i < n; i++) { const b = i * 2; if (inward) idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); else idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); return g;
