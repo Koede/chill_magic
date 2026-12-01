@@ -126,6 +126,7 @@ func _pictures() -> void:
 		["10_alcove_wash_stand", new2(150, 1.3), new3(175, 2.7, 0.8)],
 		["11_juniper_up_there", new2(60, 1.7), new3(215, 0.75, 0.6)],
 		["12_downstairs_fireplace", old2(315, 1.1), old3(135, 2.4, 0.9)],
+		["19_hearth_window", old2(315, 0.8), old3(135, 2.5, 1.45)],
 		["13_main_floor_arch_from_the_side", old2(90, 1.2), old3(215, 2.2, 1.3)],
 		["14_threshold_looking_out", new2(20, 1.25), old3(20, 1.0, 0.6)],
 		["16_looking_down_from_the_ledge", new2(345, 1.95), old3(20, 1.4, 0.4)],
@@ -145,21 +146,29 @@ func _hours() -> void:
 	for i in 3:
 		hour(i)
 		view(old2(0, 1.0), old3(160, 2.2, 1.0))
-		await frames(30)
-		var tag: String = ("after_" if on else "before_") + ["night", "dawn", "golden"][i]
-		await shot("main_" + tag)
-		var img := get_viewport().get_texture().get_image()
-		img.resize(64, 36, Image.INTERPOLATE_LANCZOS)
-		var sum := 0.0
-		for y in 36:
-			for x in 64:
-				sum += img.get_pixel(x, y).get_luminance()
-		print("brightness %s %.4f" % [tag, sum / (64 * 36)])
+		var kitchen = room.get_node_or_null("BubbleKitchen")
+		var parts := [] if kitchen == null else [kitchen.window_sun, kitchen.get_node_or_null("HearthWindow")].filter(func(x): return x != null)
+		for with_window in ([false, true] if not parts.is_empty() else [true]):
+			for x in parts:      # FWI-146: the same view without the hearth window and its sun, then with them
+				x.visible = with_window
+			await frames(30)
+			var tag: String = ("after_" if on else "before_") + ("" if with_window or parts.is_empty() else "nowindow_") + ["night", "dawn", "golden"][i]
+			await shot("main_" + tag)
+			print("brightness %s %.4f" % [tag, _brightness()])
 		if on:
 			view(new2(100, 1.6), new3(250, 2.0, 0.8))
 			await shot("new_" + tag)
 
 # hold W and steer through the points
+func _brightness() -> float:
+	var img := get_viewport().get_texture().get_image()
+	img.resize(64, 36, Image.INTERPOLATE_LANCZOS)
+	var sum := 0.0
+	for y in 36:
+		for x in 64:
+			sum += img.get_pixel(x, y).get_luminance()
+	return sum / (64 * 36)
+
 func _walk(title: String, points: Array) -> void:
 	press(KEY_W, true)
 	var highest := 0.0
