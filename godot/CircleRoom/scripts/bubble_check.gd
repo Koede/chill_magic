@@ -38,6 +38,8 @@ func press(k: Key, down: bool) -> void:
 	Slot.send(self, e)
 
 func shot(title: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return      # nothing is ever drawn there, so the wait below would never end
 	await frames(5)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, title])
@@ -145,6 +147,9 @@ func TH_() -> float:
 	return B.TH
 
 func _hours() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("NOT RUN hours: brightness is read from the picture, so it needs a window")
+		return
 	for i in 3:
 		hour(i)
 		view(old2(0, 1.0), old3(160, 2.2, 1.0))
