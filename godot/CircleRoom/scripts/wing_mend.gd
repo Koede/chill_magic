@@ -320,7 +320,7 @@ static func box_of(n: Node3D) -> AABB:
 ## the armchairs are a few hard-edged boxes: give them soft, upholstered edges
 static func _observatory(room: Node3D) -> void:
 	soften(room, "Sit in the velvet armchair", 0.06)
-	_shared_stone(room)
+	_shared_stone(room, 3.3, 8.0)
 	for t in room.data.ix:           # the door's corner rubbed its stone arch
 		if str(t.label).begins_with("Oak door"):
 			for s in t.steps:
@@ -439,24 +439,41 @@ static func _still(room: Node3D) -> void:
 const STONE := "res://model/wings/tower_stone.jpg"
 ## the basalt with its mortar toned down: the pale mortar shone brighter than the stones (potion lab, greenhouse)
 const BASALT := "res://model/wings/basalt_quiet.jpg"
-static func _shared_stone(room: Node3D) -> void:
+## The inner wall is the narrowest piece of that height in a tower; returns its material, now the pale stone.
+static func _shared_stone(room: Node3D, height: float, least: float) -> StandardMaterial3D:
 	var wall: MeshInstance3D = null
 	for n in room.nodes.values():
 		if n is MeshInstance3D and n.mesh != null:
 			var b: AABB = n.global_transform * n.mesh.get_aabb()
-			if absf(b.size.y - 3.3) < 0.05 and b.size.x > 8.0 and b.size.x < 9.6 and (wall == null or b.size.x < (wall.global_transform * wall.mesh.get_aabb()).size.x):
+			if absf(b.size.y - height) < 0.05 and b.size.x > least and b.size.x < 9.6 and (wall == null or b.size.x < (wall.global_transform * wall.mesh.get_aabb()).size.x):
 				wall = n
 	if wall == null:
-		return
+		return null
 	var m := wall.mesh.surface_get_material(0) as StandardMaterial3D
 	if m == null:
-		return
+		return null
 	if ResourceLoader.exists(STONE):
 		m.albedo_texture = load(STONE)
 		m.albedo_color = Color(1.0, 0.97, 0.92)
 	else:
 		m.albedo_color = m.albedo_color.lightened(0.45)
 	m.normal_scale = 0.8
+	return m
+
+## The greenhouse's low wall in the observatory's pale stone: in the dark basalt it stood near black under the glass.
+## The jambs and reveals share the wall's material; the round coping on top is given it too, its ring's own map (once
+## round, once about) laid out to the wall's 2 m repeat.
+static func _low_wall(room: Node3D) -> void:
+	var stone := _shared_stone(room, 1.05, 6.0)
+	if stone == null:
+		return
+	for n in room.nodes.values():
+		if n is MeshInstance3D and n.mesh != null:
+			var b: AABB = n.global_transform * n.mesh.get_aabb()
+			if b.size.x > 9.6 and b.size.y < 0.25 and absf(b.get_center().y - 1.05) < 0.05:
+				var coping: StandardMaterial3D = stone.duplicate()
+				coping.uv1_scale = Vector3(16.0, 0.3, 1.0)
+				n.set_surface_override_material(0, coping)
 
 static func _quiet_mortar(room: Node3D) -> void:
 	if not ResourceLoader.exists(BASALT):
@@ -706,6 +723,7 @@ static func _bench_cushion(room: Node3D) -> void:
 
 static func _greenhouse(room: Node3D) -> void:
 	_quiet_mortar(room)
+	_low_wall(room)
 	# you came in with a plant's leaves against your face: the same trapdoor's edge, turned to the open middle
 	room.data.spawn = {"x": -0.5, "z": -2.0, "yaw": 2.75, "pitch": 0.04}
 	# the dome crank's rim turned and its spokes and handle did not; and the two roof panels lay in the ribs they lift off
