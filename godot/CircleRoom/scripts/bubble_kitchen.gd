@@ -521,6 +521,15 @@ func _back_with_hole(q: Quads, t: Transform3D, w: Array, base: float, back: floa
 			q.quad([[t * Vector3(u0, sp[0], back), Vector2(u0, sp[0])], [t * Vector3(u1, sp[1], back), Vector2(u1, sp[1])], [t * Vector3(u1, sp[3], back), Vector2(u1, sp[3])], [t * Vector3(u0, sp[2], back), Vector2(u0, sp[2])]], -t.basis.z)
 
 func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
+	# FWI-271: the models lie outside the project, where an exported game has nothing. What the kitchen needs of them, the
+	# shapes in their flat colours, is kept in model/kitchen (made by -- --bakekitchen); the originals are only for making it
+	var kept := "res://model/kitchen/%s.scn" % path.get_file().get_basename()
+	if ResourceLoader.exists(kept) and not Slot.has(self, "--bakekitchen"):
+		var ready_made: Node3D = load(kept).instantiate()
+		add_child(ready_made)
+		ready_made.global_transform = at * Transform3D(Basis.from_scale(size), Vector3.ZERO)
+		loaded.append(kept)
+		return ready_made
 	var file := ProjectSettings.globalize_path("res://").path_join(path).simplify_path()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -533,7 +542,26 @@ func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		for k in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(k, _tint(mi.mesh.surface_get_material(k)))
+	if Slot.has(self, "--bakekitchen"):
+		_keep(n, kept)
 	return n
+
+var loaded := []
+func _keep(n: Node3D, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute("res://model/kitchen")
+	var copy: Node3D = n.duplicate()
+	copy.transform = Transform3D.IDENTITY
+	for mi in copy.find_children("*", "MeshInstance3D", true, false) + ([copy] if copy is MeshInstance3D else []):
+		var mesh: ArrayMesh = mi.mesh.duplicate()
+		for k in mesh.get_surface_count():
+			mesh.surface_set_material(k, null)      # the scanned pictures stay behind
+		mi.mesh = mesh
+	for c in copy.find_children("*", "", true, false):
+		c.owner = copy
+	var scene := PackedScene.new()
+	scene.pack(copy)
+	print("bake %s: %s" % [to, error_string(ResourceSaver.save(scene, to, ResourceSaver.FLAG_COMPRESS))])
+	copy.free()
 
 # the room's own surfaces are flat colours with a little roughness, not scanned detail: borrowed models are made to match
 func _tint(m: Material) -> Material:
