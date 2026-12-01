@@ -811,7 +811,7 @@ func _shell() -> void:
 			continue
 		var rows := []
 		for a in [a0, a1]:
-			var lid := minf(R2 + 0.01, ray_circle(o, dir(a), SOFFIT) + 0.02)
+			var lid := minf(R2 + 0.05, ray_circle(o, dir(a), SOFFIT) + 0.08)
 			var ground := minf(R2 + 0.01, ray_circle(o, dir(a), RAD))
 			if absf(wrapf(a - TH - 180.0, -180, 180)) < PHI:
 				ground = minf(ground, R_TOP)
@@ -863,6 +863,14 @@ func _stair() -> void:
 			sides.quad([p.call(r, top), p.call(r1, top), p.call(r1, -0.01), p.call(r, -0.01)], across(a) * s)
 			r = r1
 	tops.done(self, mats.oak, "StairTreads")
+	# the last bit of main floor, between the lowest riser and where the tower's own boards end
+	var apron := Quads.new()
+	for i in 24:
+		var a0 := back - PHI - 1.0 + (2.0 * PHI + 2.0) * i / 24
+		var a1 := a0 + (2.0 * PHI + 2.0) / 24
+		var p := func(a: float, r: float): return [o + dir(a) * r + Vector3(0, -0.006, 0), Vector2(o.x + dir(a).x * r, o.z + dir(a).z * r) * 0.5]
+		apron.quad([p.call(a0, R_FOOT - 0.08), p.call(a1, R_FOOT - 0.08), p.call(a1, ray_circle(o, dir(a1), RAD) + 0.1), p.call(a0, ray_circle(o, dir(a0), RAD) + 0.1)], Vector3.UP)
+	apron.done(self, mats.planks, "StairApron")
 	sides.done(self, mats.dark, "StairRisers")
 
 # ---------------------------------------------------------------- dressing the walls (FWI-139): Poly Haven shelves already in web/assets
@@ -1057,7 +1065,7 @@ func _hearth_window(t: Transform3D, back: float) -> void:
 	window_sun.shadow_bias = 0.03
 	window_sun.shadow_blur = 2.0
 	window_sun.light_specular = 0.4
-	window_fill = _lamp(t * Vector3(0, 1.75, 2.0), Color.WHITE, 0.0, 5.5)
+	window_fill = _lamp(t * Vector3(0, 1.8, 1.3), Color.WHITE, 0.0, 5.5)
 	window_fill.light_specular = 0.0
 	window_fill.reparent(window_sun, true)
 	# and the rain on its glass, as at the other windows
