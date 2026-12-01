@@ -279,7 +279,7 @@ func _play(n: String) -> void:
 		if b.actors != null:
 			b.actors.driven[who] = false
 	var e: Array = take.frames[0].eye.duplicate()
-	e[3] = _from_her(e[3], Vector2(e[0], e[2]))
+	e[3] = _from_her(e[3], Vector2(e[0], e[2])) + off_her      # as turned from her as the part before left you
 	b.yaw = e[3]
 	b.pitch = e[4]
 	last_eye = e
@@ -509,6 +509,7 @@ func _pose(dt: float) -> void:
 		if take_name == "step2" and b.pos.x > 1.9:      # the recorded climb ducks you under the water (FWI-160)
 			b.eye = maxf(b.eye, e0[1] if i < 2 else 0.38)
 		var yaw_now := _from_her(lerp_angle(e0[3], e1[3], k), b.pos)
+		yaw_now = _off_her(yaw_now, dt)
 		var pitch_now := lerpf(e0[4], e1[4], k)
 		b.yaw += angle_difference(last_eye[3], yaw_now)
 		b.pitch = clampf(b.pitch + pitch_now - last_eye[4], -1.4, 1.4)
@@ -521,6 +522,18 @@ func _from_her(yaw: float, at: Vector2) -> float:
 	var left := angle_difference(PI, yaw)      # the tub is faced at PI; her side is the positive one
 	var seated := 1.0 - smoothstep(0.15, 0.6, at.distance_to(SEAT))
 	return yaw + seated * (minf(left, 0.0) - AWAY - left)
+
+# And at the towel and the tea, where she stands or sits a step from you, your view is turned from her as far as keeps her
+# out of the picture (turn_off in bath_wash.gd), easing in and out as she walks up and settles.
+var off_her := 0.0
+func _off_her(yaw: float, dt: float) -> float:
+	var want := 0.0
+	if TURN_FROM_HER.has(take_name) and b.folk.has("elenwe"):
+		var skel := Folk._find_skel(b.folk["elenwe"])
+		var her: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Hips")).origin
+		want = turn_off(yaw, b.pos, Vector2(her.x, her.z), TURN_FROM_HER[take_name])
+	off_her = move_toward(off_her, want, dt * 3.0)
+	return yaw + off_her
 
 # The recording walks the second attendant straight through Elenwë on the way to the towels. She steps round her
 # instead: whenever the two would come closer than ROUND, she is moved aside (to the side she is already on, away from
@@ -711,6 +724,7 @@ func _process(dt: float) -> void:
 
 func _done(send := true) -> void:
 	on = false
+	off_her = 0.0
 	take = {}
 	b.use.locked = false
 	b.use.seat = null

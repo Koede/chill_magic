@@ -58,7 +58,9 @@ func inspect(who: String, name_: String, back := false, away := 1.6, height := 1
 	cam.queue_free()
 	b.cam.current = true
 
+var _looking := false      # this check is looking about (down at you, round them), not your view as played: not watched
 func clothing(name_: String) -> void:
+	_looking = true
 	var shown: bool = b.water.visible
 	b.water.visible = false
 	var bubbles: GPUParticles3D = b.water.wynn_bubbles
@@ -70,9 +72,11 @@ func clothing(name_: String) -> void:
 	b.water.visible = shown
 	if bubbles != null:
 		bubbles.visible = true
+	_looking = false
 
 # your own body: your own look down, then from all round, with the water and without
 func yourself(name_: String) -> void:
+	_looking = true
 	var was: float = b.pitch
 	for p in [-0.75, -1.35]:
 		b.pitch = p
@@ -108,6 +112,7 @@ func yourself(name_: String) -> void:
 			m[0].layers = m[1]
 	cam.queue_free()
 	b.cam.current = true
+	_looking = false
 
 # what your own eyes are turned to all through the wash: how far off the middle of the view each of their bodies is, and how near
 var ahead_of_you := {}
@@ -289,13 +294,16 @@ func no_still_figures() -> void:
 # than STEEP degrees above your eyes); or she fills your picture.
 const STEEP := 15.0
 const MOST := 0.5
+const NEAR := 0.10      # and Elenwe, stood or sat at her place a step from you at the towel and the tea, takes up this much at most
+const STILL := 0.3      # (she is at her place when her hips move less than this, metres a second)
 const FIGURE := ["C_Hips", "C_Chest", "C_Head", "L_UpperLeg", "R_UpperLeg", "L_LowerLeg", "R_LowerLeg", "L_Foot", "R_Foot",
 	"L_ToeBase", "R_ToeBase", "L_Hand", "R_Hand", "L_UpperArm", "R_UpperArm"]
-var framed := {}             # "part who" -> {"aloft": s, "below": s, "steepest": degrees, "fill": largest share of the picture}
+var framed := {}             # "part who" -> {"aloft": s, "below": s, "steepest": degrees, "fill": largest share of the picture, "still": the same while she stands or sits}
+var _hips_was := {}
 var _framed_tail := 0.0
 var _framed_part := ""
 func _framing_watch(dt: float) -> void:
-	if b.wash == null or not b.cam.current:
+	if b.wash == null or not b.cam.current or _looking:
 		return
 	var w = b.wash
 	if w.on:
@@ -339,34 +347,43 @@ func _framing_watch(dt: float) -> void:
 			v = v.clamp(-Vector2.ONE, Vector2.ONE)
 			lo = lo.min(v)
 			hi = hi.max(v)
-		var r: Dictionary = framed.get_or_add("%s %s" % [_framed_part, who], {"aloft": 0.0, "below": 0.0, "steepest": -90.0, "fill": 0.0})
+		var r: Dictionary = framed.get_or_add("%s %s" % [_framed_part, who], {"aloft": 0.0, "below": 0.0, "steepest": -90.0, "fill": 0.0, "still": 0.0})
+		var slow: bool = dt > 0.0 and _hips_was.has(who) and hips.distance_to(_hips_was[who]) / dt < STILL
+		_hips_was[who] = hips
 		if b._floor(Vector2(hips.x, hips.z)) < b.water.WATER_Y and lowest > b.water.WATER_Y + 0.08:
 			r.aloft += dt
 		r.steepest = maxf(r.steepest, steepest)
 		if steepest > STEEP:
 			r.below += dt
 		if seen:
-			r.fill = maxf(r.fill, maxf(0.0, hi.x - lo.x) * maxf(0.0, hi.y - lo.y) / 4.0)
+			var share := maxf(0.0, hi.x - lo.x) * maxf(0.0, hi.y - lo.y) / 4.0
+			r.fill = maxf(r.fill, share)
+			if slow:
+				r.still = maxf(r.still, share)
 
 func framing_checks() -> void:
 	var bad_aloft := []
 	var bad_below := []
 	var bad_fill := []
+	var bad_near := []
 	var parts := {}
 	for key in framed:
 		var r: Dictionary = framed[key]
 		parts[key.get_slice(" ", 0)] = true
-		print("FRAMING %s: aloft %.1f s, from below %.1f s (steepest %.0f degrees), most of the picture %.0f%%" % [key, r.aloft, r.below, r.steepest, r.fill * 100.0])
+		print("FRAMING %s: aloft %.1f s, from below %.1f s (steepest %.0f degrees), most of the picture %.0f%%, %.0f%% while she is still" % [key, r.aloft, r.below, r.steepest, r.fill * 100.0, r.still * 100.0])
 		if r.aloft > 0.0:
 			bad_aloft.append("%s %.1f s" % [key, r.aloft])
 		if r.below > 0.0:
 			bad_below.append("%s %.1f s" % [key, r.below])
 		if r.fill > MOST:
 			bad_fill.append("%s %.0f%%" % [key, r.fill * 100.0])
+		if key in ["step2 elenwe", "step3 elenwe"] and r.still > NEAR:
+			bad_near.append("%s %.0f%%" % [key, r.still * 100.0])
 	var every := ["sit", "step0", "step1", "step2", "step3"].all(func(p): return parts.has(p))      # no pass for a part never watched
 	ok("all through the wash neither attendant hangs in the air over the bath (row 69)", every and bad_aloft.is_empty(), bad_aloft)
 	ok("neither is ever looked up at from underneath", every and bad_below.is_empty(), bad_below)
 	ok("neither ever fills your picture", every and bad_fill.is_empty(), bad_fill)
+	ok("stood or sat at her place at the towel and the tea Elenwë takes up no more than %d%% of your picture" % roundi(NEAR * 100.0), framed.has("step2 elenwe") and framed.has("step3 elenwe") and bad_near.is_empty(), bad_near)
 
 # Every step of a wash and a goodbye, then one left early in the rinse, watched only for the above:
 #   grid_run.py --path <here> --scene res://scenes/bath.tscn --headless -- --bathtest --framing [--second=maren]
