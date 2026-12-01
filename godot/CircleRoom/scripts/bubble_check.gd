@@ -287,12 +287,10 @@ func _seats() -> void:
 			print("seat %s is Juniper's just now" % id)
 			continue
 		var offered := false
-		for a in 36:      # some place round it from which looking at it offers it
-			var from: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(a * PI / 18.0) * 0.75
+		for k in 108:      # some place round it, near or a step back, from which looking at it offers it
+			var from: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(k * PI / 18.0) * [0.45, 0.75, 1.1][k / 36]
 			if not me.clear_at(from) or absf(me.floor_at(from) - B.FLOOR) > 0.02:
-				from = me.collide(B.flat2(at) + Vector2.RIGHT.rotated(a * PI / 18.0) * 1.1)
-				if absf(me.floor_at(from) - B.FLOOR) > 0.02:
-					continue
+				continue
 			view(from, at)
 			await frames(3)
 			if me.target == id:
