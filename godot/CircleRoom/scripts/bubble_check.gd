@@ -113,6 +113,8 @@ func _ready() -> void:
 		await _seats()
 	if only in ["", "cracks"] and on:
 		await _cracks()
+	if only == "hints" and on:
+		await _hints()
 	if only in ["", "stair"] and on:
 		await _stair()
 	if only == "traps" and on:
@@ -285,6 +287,104 @@ func _desk() -> void:
 			press(KEY_W, false)
 			ok("walking by the desk keeps you there (%d to %d at %.2f, desk %s)" % [path[0], path[1], path[2], "down" if open_ else "up"], far < 0.45 and high < 0.05, "longest step %.2f m, highest floor %.2f, at %s" % [far, high, me.pos])
 	desk.on = was_on
+
+# FWI-178: each hint followed on foot to the thing it hints at, by the keys and E only
+func _face(at: Vector3) -> void:
+	var d: Vector3 = at - me.position
+	me.yaw = atan2(-d.x, -d.z)
+	me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
+	await frames(4)
+
+func _press_e() -> void:
+	press(KEY_E, true)
+	await frames(2)
+	press(KEY_E, false)
+	await frames(2)
+
+# walk to the nearest place from which looking at it offers it, then press E
+func _follow(title: String, at: Vector3, id: String) -> bool:
+	var spots := []
+	for r in [0.6, 0.8, 1.0, 1.2]:
+		for k in 24:
+			var p: Vector2 = B.flat2(at) + Vector2.RIGHT.rotated(k * TAU / 24.0) * r
+			if me.clear_at(p) and me.floor_at(p) < 0.1 and B.tower_r(p) < B.RAD:
+				spots.append(p)
+	spots.sort_custom(func(x, y): return x.distance_to(old2(0, 0.0)) < y.distance_to(old2(0, 0.0)))
+	for p in spots:
+		view(old2(0, 0.2), at)
+		await frames(3)
+		await _walk("walk to " + title, [p])
+		await _face(at)
+		if me.target == id:
+			await _press_e()
+			return true
+	ok("the prompt is there: " + title, false, "%d places, last target %s" % [spots.size(), me.target])
+	return false
+
+func _hints() -> void:
+	var h = me.hands
+	var door: Vector3 = room.nodes["n1522"].global_transform * room.nodes["n1522"].get_aabb().get_center()
+	print("hints: ", h.SECRETS.map(func(x): return x.id))
+	# "between the desk and the cushion cupboard"
+	if await _follow("the panelling between the desk and the cushion cupboard", h.cozy.bench_point(0, 0.46, 1.68), "seat_part"):
+		ok("the bench hint leads to the reading bench", h.found("bench"))
+	var th: float = fposmod(B.bearing(h.cozy.bench_point(0, 0.46, 1.68) - B.C), 360.0)
+	ok("and it is between the desk (0) and the closet (90)", th > 5.0 and th < 85.0, th)
+	h.cozy.bench.on = false
+	# "the little shelf by the blue door"
+	if await _follow("the turning shelf", h.cozy.shelf_point(-0.19, 1.24, 1.68), "box_part"):
+		ok("the music box hint leads to the turning shelf", h.found("box"))
+	# "the curved wall by the blue door": round and round the den
+	var den: Dictionary = room.data.den
+	var dc := Vector2(B.C.x + den.z, B.C.z - den.x)
+	view(old2(0, 0.2), old3(48, 2.0, 0.5))
+	await frames(3)
+	var towards := (dc - B.flat2(B.C)).normalized()
+	await _walk("walk down into the den", [B.flat2(B.C) + towards * 1.3, dc - towards * 0.65])
+	var laps := []
+	var a0 := (-towards).angle()
+	for k in 42:
+		laps.append(dc + Vector2.from_angle(a0 + (k + 1) * TAU / 12.0) * 0.62)
+	await _walk("walk round and round the den", laps)
+	ok("the den hint leads to the hidden panel", h.found("den"))
+	var shelf: Vector3 = h.cozy.shelf_point(0, 1.24, 1.7)
+	print("hint places: panel %s, shelf %s, den middle %s, blue door %s" % [h.nook.panel.global_position, shelf, dc, door])
+	ok("the panel and the shelf are by the blue door", B.flat2(h.nook.panel.global_transform * h.nook.panel.get_aabb().get_center()).distance_to(B.flat2(door)) < 2.4 and B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, [B.flat2(h.nook.panel.global_transform * h.nook.panel.get_aabb().get_center()).distance_to(B.flat2(door)), B.flat2(shelf).distance_to(B.flat2(door))])
+	h.nook.panel_open = false
+	# "the books up on the gallery": the ladder, the gallery, the green book
+	view(me.collide(old2(45, 1.0)), me.ladder_point())
+	await frames(4)
+	for i in 2:      # roll it out, climb it
+		if me.up:
+			break
+		me.yaw = atan2(-(me.ladder_point().x - me.pos.x), -(me.ladder_point().z - me.pos.y))
+		me.pitch = 0.0
+		await frames(4)
+		await _press_e()
+		await get_tree().create_timer(3.0).timeout
+		me.pos = me.collide(me.pos)
+	ok("E climbs the ladder to the gallery", me.up)
+	if me.up:
+		await frames(60)
+		var book: Vector3 = h.nook.lever_point()
+		var th_book: float = B.bearing(book - B.C)
+		press(KEY_W, true)
+		for i in 900:
+			var now: float = B.bearing(Vector3(me.pos.x, 0, me.pos.y) - B.C)
+			var left := wrapf(th_book - now, -180.0, 180.0)
+			if absf(left) < 6.0:
+				break
+			var next := old2(now + signf(left) * 12.0, 1.8)
+			me.yaw = atan2(-(next.x - me.pos.x), -(next.y - me.pos.y))
+			if not Slot.down(me, KEY_W):
+				press(KEY_W, true)
+			await get_tree().process_frame
+		press(KEY_W, false)
+		await frames(20)
+		await _face(book)
+		ok("the gallery hint leads to the green book", me.target == "green_book", me.target)
+		await _press_e()
+		ok("and it opens", h.found("gallery"))
 
 # the stair, up and down, in five lanes across it, walking and running, coming at it from either side of the arch
 func _stair() -> void:
