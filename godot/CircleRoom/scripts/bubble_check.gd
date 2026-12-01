@@ -282,3 +282,32 @@ func _speed() -> void:
 		await frames(200)
 		var ms := (Time.get_ticks_usec() - from) / 200000.0
 		print("speed %s, %s: %.1f ms (%.0f fps), %d draws" % ["with" if on else "without", s, ms, 1000.0 / ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	if on:      # FWI-153: what the view back through the arch costs, piece by piece (each put back after)
+		view(new2(200, 1.6), new3(20, 2.4, 0.9))
+		var fire = me.hands.fire
+		var day: SpotLight3D = null
+		for l in room.find_children("*", "SpotLight3D", true, false):
+			if l.shadow_enabled:
+				day = l
+		var fix: Node3D = room.get_node_or_null("MeshFix")
+		await _draws("as built (stove cold, its shadow off)")
+		fire.target = 1.0
+		fire.level = 1.0
+		await _draws("stove burning (its shadow on)")
+		fire.target = 0.0
+		fire.level = 0.0
+		if day != null:
+			day.shadow_enabled = false
+			await _draws("bay daylight's shadow off too")
+			day.shadow_enabled = true
+		if fix != null:
+			fix.visible = false
+			await _draws("mesh_fix's own added pieces hidden (%d meshes)" % fix.find_children("*", "GeometryInstance3D", true, false).size())
+			fix.visible = true
+
+func _draws(what: String) -> void:
+	await frames(20)
+	var from := Time.get_ticks_usec()
+	await frames(100)
+	var ms := (Time.get_ticks_usec() - from) / 100000.0
+	print("arch view, %s: %d draws, %.1f ms" % [what, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), ms])
