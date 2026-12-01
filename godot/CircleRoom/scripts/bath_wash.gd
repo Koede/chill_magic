@@ -110,12 +110,17 @@ func place(who: String, spot: String, _secs := 1.6) -> void:
 func _move_player(path: Array, secs: float, to: Dictionary) -> void:
 	var tw := create_tween()
 	var per := secs / maxf(1.0, path.size())
+	if float(to.y) + float(to.eye) > b.floor_y + b.eye:      # climbing out: you are up as you leave the water, not
+		var up := create_tween()                              # crouched along the deck until the far end, under them
+		up.tween_property(b, "floor_y", float(to.y), secs * 0.5)
+		up.parallel().tween_property(b, "eye", float(to.eye), secs * 0.5)
 	for p in path:
 		tw.tween_property(b, "pos", p, per)
 	tw.tween_property(b, "pos", Vector2(to.x, to.z), 0.6)
 	tw.parallel().tween_property(b, "floor_y", float(to.y), 0.6)
 	tw.parallel().tween_property(b, "eye", float(to.eye), 0.6)
-	tw.parallel().tween_property(b, "yaw", fposmod(float(to.yaw) + PI, TAU) - PI, 0.6)
+	# the short way round: the long way swept your eyes past whoever stands behind you (rows 42, 69)
+	tw.parallel().tween_property(b, "yaw", b.yaw + angle_difference(b.yaw, float(to.yaw)), 0.6)
 	tw.parallel().tween_property(b, "pitch", 0.0, 0.6)
 
 func _fx(method: String, args := []) -> void:
@@ -139,6 +144,7 @@ func enter() -> void:
 	_towel_reset()
 	b.use.locked = true
 	_move_player(PLAYER_IN, 3.4, TUB)
+	place("second", "rim", 2.0)       # at once: she is round the back of the bath before you are down in it (rows 42, 69)
 	var g := gen
 	if not await _wait(1.2): return
 	_fx("splash", [3.2, 1.6])
@@ -148,7 +154,6 @@ func enter() -> void:
 	place("elenwe", "rim", 2.0)
 	if not await _wait(0.6): return
 	say("elenwe", "sit")
-	place("second", "rim", 2.0)
 	if not await _wait(2.0): return
 	say("second", "sit")
 	if not await _wait(1.0): return
@@ -185,7 +190,7 @@ func press() -> void:
 			say("second", "back")
 			if not await _wait(3.5): return
 			place("elenwe", "rim", 0.8)
-			place("second", "feet", 0.8)
+			place("second", "rim", 0.8)      # beside you for the rinse: sent to your feet she walked and knelt on the air, over you
 			say("elenwe", "rinse")
 			if not await _wait(RINSE_AT): return
 			_hair_pour(true)
