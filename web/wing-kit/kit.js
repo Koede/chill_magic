@@ -622,6 +622,11 @@ function start(cfg, $, base) {
     b.blur();
   });
   E.go = function (url, stuck) {
+    const no = () => E.note(stuck || 'The door will not budge. That part of the castle is not built yet.');
+    if (window.Wrenhaven && Wrenhaven.embedded) {   // inside the game shell the shell swaps areas; a door it does not know is stuck
+      if (!Wrenhaven.can(url)) return no();
+      $('fade').classList.add('on'); setTimeout(() => { if (!Wrenhaven.go(url)) { $('fade').classList.remove('on'); no(); } }, 700); return;
+    }
     fetch(url, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; $('fade').classList.add('on'); setTimeout(() => { location.href = url; }, 700); })
       .catch(() => E.note(stuck || 'The door will not budge. That part of the castle is not built yet.'));
   };
