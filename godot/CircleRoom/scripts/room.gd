@@ -82,7 +82,6 @@ func _ready() -> void:
 	hands.setup(self)
 	player.hands = hands
 	together.music.bus = &"Music"
-	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
 	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up
@@ -106,6 +105,8 @@ func _ready() -> void:
 	hallway.name = "Run"
 	add_child(hallway)
 	hallway.setup(self)
+	# only now that the room is whole: the save puts back the sky's hour, and where you stood may be up in the kitchen
+	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	if not Slot.has(self, "--noshadowmerge"):
 		var shadows = load("res://scripts/shadow_merge.gd").new()      # the still pieces cast their shadows together
 		add_child(shadows)
