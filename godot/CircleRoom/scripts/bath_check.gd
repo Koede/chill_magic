@@ -204,7 +204,7 @@ func _water_left() -> bool:
 
 # the leg wash (row 73): while your legs are right out, how far your heels are from the rail, and how near a hand of
 # theirs comes to your shins and feet
-var rail := {"seen": 0, "gap": [9.0, -9.0], "rests": 9.0, "hand": 9.0, "by": "", "late": 0.0, "down": true}
+var rail := {"seen": 0, "gap": [9.0, -9.0], "rests": 9.0, "hand": 9.0, "by": "", "late": 0.0, "down": true, "mine": 0.0, "loose": false}
 func _rail_watch(dt: float) -> void:
 	if not b.wash.on:
 		return
@@ -221,6 +221,11 @@ func _rail_watch(dt: float) -> void:
 	for foot in feet_on_rail(sk):
 		rail.gap = [minf(rail.gap[0], foot[0]), maxf(rail.gap[1], foot[0])]
 		rail.rests = minf(rail.rests, foot[2])
+	for sd in ["L", "R"]:
+		var at := func(n: String): return sk.global_transform * sk.get_bone_global_pose(sk.find_bone("J_Bip_%s_%s" % [sd, n])).origin
+		var h: Vector3 = at.call("Hand")
+		rail.mine = maxf(rail.mine, h.distance_to(Geometry3D.get_closest_point_to_segment(h, at.call("UpperLeg"), at.call("LowerLeg"))))
+	rail.loose = rail.loose or b.wash is BathTake and b.wash.cloth[1].visible
 	var legs := skin_points(sk, ["J_Bip_L_LowerLeg", "J_Bip_L_Foot", "J_Bip_L_ToeBase", "J_Bip_R_LowerLeg", "J_Bip_R_Foot", "J_Bip_R_ToeBase"])
 	for who in b.folk:
 		var o := Folk._find_skel(b.folk[who])
@@ -236,6 +241,8 @@ func rail_checks() -> void:
 	ok("your heels lie on the rail: neither sunk in it nor above it, to 6 mm", rail.seen > 5 and rail.gap[0] > -0.006 and rail.gap[1] < 0.006, rail.gap)
 	ok("on top of it, not against its side from below", rail.rests > 0.0, rail.rests)
 	ok("no hand of theirs goes into your shins or feet", rail.hand > 0.018, [rail.hand, rail.by])
+	ok("your hands go up with your thighs and stay on them", rail.seen > 5 and rail.mine < 0.22, rail.mine)
+	ok("no loose linen lies over your lap: your wrap, part of you, is what covers it", rail.seen > 5 and not rail.loose, rail.loose)
 	ok("and your legs are down again by the tea", rail.down, rail.down)
 
 func hair_checks() -> void:
