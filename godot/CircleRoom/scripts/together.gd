@@ -8,6 +8,9 @@ const NAMES := {"elenwe": "Elenwë", "juniper": "Juniper"}
 const SAVE := "user://together.json"
 const SAFETY_MIN := 5.0       # seconds the real-world safety message stays before it can be closed at all
 const LEAVE_HOLD := 0.8       # seconds Esc is held to leave a long moment
+const HEART_SECS := 1.6       # a floating heart lasts so long,
+const HEART_RISE := 90.0      # rises so far,
+const HEART_EDGE := 24.0      # and keeps so far inside the screen
 const DANCE_R := 0.36         # half the distance between you as you turn
 const KISS_LIDS := 0.5        # how far your eyes close in a kiss: her closed eyes still read
 const WORDS := [["\\b(love|adore)\\b", {"elenwe": ["Oh. ...You can't just say that and stand there. Come here.", "And I, you. I've had a long time to learn what that word weighs. I mean it."], "juniper": ["You WHAT. Say it again. Slowly. I'm going to faint into the kettle.", "I love you too! There, I said it first. Second. I said it second. It still counts."]}, 4],
@@ -61,6 +64,7 @@ var safety_ui: Control
 var safety_note: Label
 var safety_button: Button
 signal safety_closed
+var floating := []               # hearts still rising: {label, from, age}
 var spins := 0                   # waltzes finished with a spin (the checks count them)
 var lights_before := {}          # lamps and candles as they were before you were tucked in
 var leaving := false             # you held Esc: the moment hurries to its own ending
@@ -221,20 +225,53 @@ func fond(who: String, n: int) -> void:
 	if _level(who) > before and data.upline.has(who):
 		await line(who, data.upline[who][_level(who) - 1])
 
+# a heart over her head: always on your screen (at her side of it if she is above or behind you), beside any heart
+# still rising, and clear of the spoken lines
 func _float_heart(who: String) -> void:
 	var at: Vector3 = head_of(who) + Vector3.UP * 0.18
-	if me.is_position_behind(at):
-		return
+	var screen: Vector2 = get_viewport().get_visible_rect().size
 	var h := Label.new()
 	h.text = "♥"
 	h.add_theme_font_size_override("font_size", 38)
 	h.add_theme_color_override("font_color", Color(1.0, 0.5, 0.62))
-	h.position = me.unproject_position(at)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(h)
-	var t := create_tween().set_parallel(true)
-	t.tween_property(h, "position:y", h.position.y - 90.0, 1.6)
-	t.tween_property(h, "modulate:a", 0.0, 1.6)
-	t.chain().tween_callback(h.queue_free)
+	var size := h.get_combined_minimum_size()
+	var p: Vector2
+	if me.is_position_behind(at):
+		p = Vector2(screen.x * (0.85 if (me.global_transform.affine_inverse() * at).x > 0.0 else 0.15), screen.y * 0.45)
+	else:
+		p = me.unproject_position(at) - size * 0.5
+	p.x = clampf(p.x, HEART_EDGE, screen.x - size.x - HEART_EDGE)
+	p.y = clampf(p.y, HEART_EDGE + HEART_RISE, screen.y - size.y - HEART_EDGE)
+	var x := p.x
+	for step in [0, 1, -1, 2, -2, 3, -3, 4, -4]:
+		var q := clampf(p.x + step * size.x * 1.25, HEART_EDGE, screen.x - size.x - HEART_EDGE)
+		if floating.all(func(o): return absf(o.from.x - q) >= size.x * 1.1):
+			x = q
+			break
+	floating.append({"label": h, "from": Vector2(x, p.y), "age": 0.0})
+	_rise_hearts(0.0)
+
+func _rise_hearts(dt: float) -> void:
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	for o: Dictionary in floating.duplicate():
+		o.age += dt
+		var h: Label = o.label
+		var k: float = o.age / HEART_SECS
+		if k >= 1.0:
+			floating.erase(o)
+			h.queue_free()
+			continue
+		var r := Rect2(o.from - Vector2(0, HEART_RISE * k), h.get_combined_minimum_size())
+		# off a line: above it when it is low on the screen, under it when it is up top
+		for again in 3:
+			for l: Label in [say_label, you_label, room.speech]:
+				var line_at := l.get_global_rect()
+				if l.text != "" and l.is_visible_in_tree() and line_at.grow(4.0).intersects(r):
+					r.position.y = line_at.position.y - r.size.y - 5.0 if line_at.get_center().y > screen.y * 0.5 else line_at.end.y + 5.0
+		h.position = r.position
+		h.modulate.a = 1.0 - k
 
 # ---------------------------------------------------------------- words
 func pick(list: Array, key: String):
@@ -550,7 +587,7 @@ func spot_near(who: String, dist: float) -> Vector2:
 	var base: float = (Vector2(from.x, from.z) - me.pos).angle()
 	for turn in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3, PI]:
 		var p: Vector2 = me.pos + Vector2.from_angle(base + turn) * dist
-		if me.collide(p).distance_to(p) < 0.02 and folk.open_at(p):
+		if me.collide(p).distance_to(p) < 0.02 and folk.open_at(p) and not folk.taken(p, [who]):
 			return p
 	return me.collide(me.pos + Vector2.from_angle(base) * dist)
 
@@ -1237,6 +1274,7 @@ func bed_murmur() -> void:
 
 # ---------------------------------------------------------------- every frame
 func _process(dt: float) -> void:
+	_rise_hearts(dt)
 	var k := dt * quick
 	lids = lerpf(lids, lids_to, 1.0 - exp(-2.4 * k))
 	glow = lerpf(glow, glow_to, 1.0 - exp(-2.2 * k))

@@ -3,7 +3,7 @@ extends Node
 ##   python scripts/godot/grid_run.py --path <...>/godot/CircleRoom -- --cliptest --clip=<section>[:<only this>]
 ## Sections (SECTIONS below), separated by commas; none means all. Pictures and shots/clip/<section>.md.
 
-const SECTIONS := ["home", "walk", "hug", "kiss", "pat", "dance", "greet", "tea", "stars", "read", "bottle", "bed", "seats", "camera", "parts"]
+const SECTIONS := ["home", "walk", "hug", "kiss", "pat", "dance", "greet", "tea", "stars", "read", "bottle", "bed", "seats", "camera", "parts", "manners", "heads", "hearts"]
 const PARTS := ["desk", "tea", "lamps", "sky", "shut", "ladder"]
 
 # what is allowed of each kind of hit, in metres, and how many may break it: none (see _judge)
@@ -59,6 +59,13 @@ func _ready() -> void:
 		await _settle()
 	print("CLIP CHECK DONE, failures: ", bad)
 	Slot.finish(self, bad)
+
+func ok(what: String, good: bool, note = "") -> void:
+	what = "%s: %s" % [section, what]
+	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
+	if not good:
+		bad += 1
 
 # what must be so: they never pass through each other, and nothing comes through your eyes
 func _judge() -> void:
@@ -245,6 +252,209 @@ func do_walk() -> void:
 		if f.mode != "home":
 			place(c + Vector2(-1.0, -0.9), c)
 			await wait(8.0)
+
+# how they carry themselves: no stroll during a moment, the arrival hug waits for the other's walk, and neither routes
+# through the other or stops in her place
+func do_manners() -> void:
+	var c := centre()
+	var e: Dictionary = folk.figures.elenwe
+	var j: Dictionary = folk.figures.juniper
+	place(c, c + Vector2(0, -1))
+	t._begin()
+	for f in [e, j]:
+		f.stroll = 0.0
+	await wait(3.0)
+	ok("no stroll starts during a moment", e.mode == "home" and j.mode == "home", [e.mode, j.mode])
+	t._end()
+	await wait(0.5)
+	ok("and she sets off once it is over", e.mode == "strolling" and j.mode == "strolling", [e.mode, j.mode])
+	for f in [e, j]:
+		f.stroll = 1e9
+	for who in folk.figures:
+		folk.go_home(who)
+	await _settle()
+	# Elenwe is asked over from close by while Juniper sets out across the whole room
+	var at: Vector3 = room.person_pos("elenwe")
+	var by: Vector2 = Vector2(at.x, at.z)
+	place(by + (c - by).normalized() * 1.1, by)
+	var far: Vector2 = folk.home_point(j)
+	for q in [c + Vector2(-1.2, -0.9), c + Vector2(1.3, -0.9), c + Vector2(-1.2, 0.9), c + Vector2(2.6, 1.8)]:
+		if room.player.clear_at(q) and q.distance_to(folk.home_point(j)) > far.distance_to(folk.home_point(j)):
+			far = q
+	if room.player.bubble != null:
+		var B = room.player.bubble
+		far = B.flat2(B.mid() + B.dir(200.0) * 1.5)
+	folk.call_over("elenwe")
+	folk._set_off(j, folk.home_point(j), far, "going")      # a walk that takes a while and ends in nothing
+	var there: Array = folk._route(folk.home_point(j), far, room.player.pos, 0.6, "juniper")
+	var back := there.duplicate()
+	back.reverse()
+	print("juniper's walk: ", there.size(), " steps each way, to ", far)
+	j.path = there + back + there + back      # long enough that Elenwe arrives first
+	var waited := false
+	var cut_in := false
+	var hugged := false
+	var clock := 0.0
+	while clock < 40.0 and not hugged:
+		await get_tree().process_frame
+		clock += get_process_delta_time()
+		if e.mode == "with_you" and j.mode == "going":
+			waited = true
+		if t.busy:
+			hugged = true
+			cut_in = j.mode == "going"
+	ok("the arrival hug waits while the other is walking", waited and not cut_in, [waited, cut_in])
+	ok("and comes once she has finished", hugged, [e.mode, j.mode, clock])
+	await _settle()
+	# routes go round the other one wherever she stands, past the old 64 cells too
+	folk._build_grid()
+	var free := []
+	for x in folk.wide:
+		for y in folk.deep:
+			if (x >= folk.SIZE or y >= folk.SIZE) and not folk.grid.is_point_solid(Vector2i(x, y)):
+				free.append(folk.origin + Vector2(x, y) * folk.CELL)
+	var tried := 0
+	var nearest := 10.0
+	for i in range(0, free.size(), maxi(1, free.size() / 40)):
+		var a: Vector2 = free[i]
+		var b: Vector2 = free[free.size() - 1 - i]
+		if a.distance_to(b) < 1.4:
+			continue
+		e.mode = "home"
+		var straight: Array = folk._route(a, b, null, 0.7, "juniper")
+		if straight.size() < 8 or straight[-1].distance_to(b) > 0.2:
+			continue
+		var mid: Vector2 = straight[straight.size() / 2]
+		if mid.distance_to(a) < 0.7 or mid.distance_to(b) < 0.7:
+			continue
+		e.mode = "with_you"
+		e.at = mid
+		e.path = []
+		var round_: Array = folk._route(a, b, null, 0.7, "juniper")
+		e.mode = "home"
+		if round_.is_empty() or (mid.x - folk.origin.x < folk.SIZE * folk.CELL and mid.y - folk.origin.y < folk.SIZE * folk.CELL):
+			continue
+		tried += 1
+		for p in round_:
+			nearest = minf(nearest, p.distance_to(mid))
+	if folk.wide > folk.SIZE or folk.deep > folk.SIZE:
+		ok("a route goes round her beyond the old grid too", tried > 0 and nearest >= folk.ROOM_FOR_HER - 0.001, [tried, nearest])
+	folk.scene_home("elenwe")
+	# asked over to where the other one already stands, she stops beside that place
+	place(c, c + Vector2(0, -1))
+	var stand: Vector2 = c + Vector2(0, -0.75)
+	folk.scene_take("elenwe")
+	folk.scene_pose("elenwe", "stand", stand, 0.0, 0.0)
+	folk._set_off(j, folk.home_point(j), stand, "coming")
+	var end: Vector2 = j.path[-1]
+	ok("asked to where she stands, the other stops beside it", end.distance_to(stand) >= folk.BESIDE - folk.CELL, end.distance_to(stand))
+	var spot: Vector2 = t.spot_near("juniper", 0.75)
+	var spots: Dictionary = t.hug_spots(["juniper"])
+	ok("and no hug or visit is given her place", spot.distance_to(stand) >= folk.BESIDE and spots.juniper.distance_to(stand) >= folk.BESIDE, [spot.distance_to(stand), spots.juniper.distance_to(stand)])
+	folk.scene_home("elenwe")
+	folk.scene_home("juniper")
+
+# FWI-105: her head never comes to your eyes, though you stand in her way or walk at her
+func _head_gap(who: String) -> float:
+	return t.head_of(who).distance_to(room.player.global_position)
+
+func do_heads() -> void:
+	var c := centre()
+	for who in whom():
+		var f: Dictionary = folk.figures[who]
+		var walking := 10.0
+		var tried := 0
+		for far in [c + Vector2(0.9, -0.9), c + Vector2(-1.0, -0.9), c + Vector2(1.4, 0.9), c + Vector2(-1.0, 1.0)]:
+			for when in ["from the start", "stepping in"]:
+				folk.scene_home(who)
+				place(c, c + Vector2(0, -1))
+				far = room.player.collide(far)
+				folk._build_grid()
+				var way: Array = folk._route(far, folk.home_point(f), null, 0.7, who)
+				if way.size() < 8:
+					continue
+				var mid: Vector2 = way[way.size() / 2]
+				if when == "from the start":      # you are standing in the middle of her way
+					place(mid, far)
+				folk.scene_take(who)
+				folk.scene_pose(who, "stand", far, 0.0, 0.0)
+				await wait(0.3)
+				folk.scene_release(who)
+				if when == "stepping in":      # you step into it when she is already on her way
+					await wait(0.6)
+					if f.path.size() > 8:
+						place(f.path[6], f.at)
+				tried += 1
+				var left := 18.0
+				while f.mode == "going" and left > 0.0:
+					await get_tree().process_frame
+					left -= get_process_delta_time()
+					walking = minf(walking, _head_gap(who))
+		ok("%s walking never brings her head to your eyes" % who, tried >= 4 and walking > 0.45, [tried, walking])
+		var into := 10.0
+		for turn in 4:
+			folk.scene_home(who)
+			var stand: Vector2 = c + Vector2(0, -0.4)
+			folk.scene_take(who)
+			folk.scene_pose(who, "stand", stand, turn * PI * 0.5, 0.0)
+			place(stand + Vector2.from_angle(turn * PI * 0.5 + 0.4) * 1.1, stand)
+			room.player.pitch = 0.0
+			await wait(0.3)
+			var held := {"yes": true}
+			var push := func():
+				await press(KEY_W, 1.6)
+				held.yes = false
+			push.call()
+			while held.yes:
+				await get_tree().process_frame
+				into = minf(into, _head_gap(who))
+		ok("walking into %s never takes your eyes inside her head" % who, into > 0.25, into)
+		folk.scene_home(who)
+
+# floating hearts: on the screen, not on one another, not over a line, wherever you are looking
+func do_hearts() -> void:
+	var c := centre()
+	for how in ["close", "turned away", "head above the view", "in bed"]:
+		if how == "in bed":
+			await t.get_into_bed()
+			await wait(1.0)
+		else:
+			face("elenwe", 0.6)
+			if how == "turned away":
+				room.player.yaw += PI
+			if how == "head above the view":
+				room.player.pitch = -1.3
+		await wait(0.3)
+		t.say_label.text = "Elenwë:  The kettle has only just boiled, and the rain is not going anywhere. Stay here by me a while longer."
+		t.you_label.text = "you:  I was hoping you would say that."
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var before: int = t.floating.size()
+		for who in ["elenwe", "elenwe", "juniper", "elenwe", "juniper"]:
+			t._float_heart(who)
+		var made: int = t.floating.size() - before
+		var off := 0
+		var stacked := 0
+		var over := 0
+		var frames := 0
+		while not t.floating.is_empty() and frames < 600:
+			await get_tree().process_frame
+			frames += 1
+			var screen: Rect2 = get_viewport().get_visible_rect()
+			var rects: Array = t.floating.map(func(o): return o.label.get_rect())
+			for i in rects.size():
+				if not screen.encloses(rects[i]):
+					off += 1
+				for k in range(i + 1, rects.size()):
+					if rects[i].grow(-3.0).intersects(rects[k].grow(-3.0)):
+						stacked += 1
+				for l: Label in [t.say_label, t.you_label]:
+					if l.text != "" and l.is_visible_in_tree() and l.get_global_rect().grow(-4.0).intersects(rects[i]):
+						over += 1
+		ok("hearts %s: all seen, on screen, apart and off the lines" % how, made == 5 and frames > 5 and off == 0 and stacked == 0 and over == 0, {"made": made, "frames": frames, "off": off, "stacked": stacked, "over": over})
+		t.say_label.text = ""
+		t.you_label.text = ""
+	await t.get_up()
 
 func _each(what: String) -> void:
 	_watch(3)
