@@ -261,10 +261,16 @@ func part(k: String) -> void:
 			found = true
 			break
 	ok("its prompt shows when you stand at it", found, me.target)
-	for state in [true, false]:
+	var p: Dictionary = s.parts[k]
+	var started: bool = p.on      # some furniture starts out, some folded away
+	for state in [not started, started]:
+		var before: Array = p.moves.map(func(m): return [m.n.transform, m.n.visible])
 		key(KEY_E)
 		await wait(3.0)
-		ok("E %s it" % ("works" if state else "puts back"), s.parts[k].on == state, [s.parts[k].on, s.parts[k].t])
+		var word := "works" if state != started else "puts back"
+		ok("E %s it" % word, p.on == state, [p.on, p.t])
+		var moved := range(before.size()).any(func(i): return p.moves[i].n.transform != before[i][0] or p.moves[i].n.visible != before[i][1])
+		ok("it moves as E %s it" % word, moved, [p.on, p.t])
 
 func key(k: Key) -> void:
 	for down in [true, false]:
