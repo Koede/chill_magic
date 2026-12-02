@@ -75,7 +75,7 @@ func _ready() -> void:
 	step.volume_db = -17.0
 	step.bus = &"Effects"
 	add_child(step)
-	water.volume_db = -22.0
+	water.volume_db = -17.0
 	water.bus = &"Effects"
 	add_child(water)
 	for s in {"garden": ["gravel", "grass", "moss"], "observatory": ["metal"], "greenhouse": ["splash"], "bath": ["splash"]}.get(id, []):
