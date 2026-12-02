@@ -163,10 +163,11 @@ static func legs_to_rail(sk: Skeleton3D, w: float, aside := 0.0) -> void:
 			var now := (sk.global_transform * sk.get_bone_global_pose(bones[1]).origin - hip).normalized()
 			now.x = along.x      # up with it, not out to the side: that folded the arm into itself
 			var turn := Quaternion(along, now.normalized())
-			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)))
+			# half way up the hand is close under the shoulder: the elbow goes back and down then, out of her skirt beside you
+			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)), 0.35 * sin(PI * w))
 
 # an arm carried to a new place for its hand, the elbow staying on the side it was
-static func _hand_to(sk: Skeleton3D, arm: Array, to: Transform3D) -> void:
+static func _hand_to(sk: Skeleton3D, arm: Array, to: Transform3D, drop := 0.0) -> void:
 	var s: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[0]).origin
 	var e: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[1]).origin
 	var h: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[2]).origin
@@ -176,7 +177,8 @@ static func _hand_to(sk: Skeleton3D, arm: Array, to: Transform3D) -> void:
 	var d := clampf(reach.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.002)
 	var dir := reach.normalized()
 	var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-	var out := (e - s) - dir * (e - s).dot(dir)
+	var side := e - s + Vector3(0.0, -1.0, -1.0) * drop
+	var out := side - dir * side.dot(dir)
 	var elbow := s + dir * a + out.normalized() * sqrt(maxf(0.0, l1 * l1 - a * a))
 	_point(sk, arm[0], arm[1], elbow - s)
 	_point(sk, arm[1], arm[2], s + dir * d - elbow)
