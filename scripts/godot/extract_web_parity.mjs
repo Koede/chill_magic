@@ -53,7 +53,7 @@ const furniture = OPEN.map(o => ({ id: o.id, th: o.th, back: o.back, pos: W3(RAD
 const parts = Function('return ' + need(/for \(const k of (\['trap'[^\]]*\])\) PART\[k\]/, 'the moving parts')[1])();
 
 // ---- the candles: [alcove, x, y, z] in that alcove's frame
-const candles = Function('return ' + need(/^(\[\['win', -\.2.*\])$/m, 'the candles')[1])().map(([rec, x, y, z, , lit]) => ({ rec, lit, pos: recW(rec, x, y, z).map(num) }));
+const candles = Function('return ' + need(/^(\[\['win', -\.2.*\])$/m, 'the candles')[1])().map(([rec, x, y, z, h, lit]) => ({ rec, lit, pos: recW(rec, x, y + h + .035, z).map(num) }));      // where the flame is
 
 // ---- the line pools: SAY.<who>.<group>, each a list of strings or a list of lists
 const sayText = src.slice(src.indexOf('\nconst SAY = {') + 1);
