@@ -6,6 +6,7 @@ extends "res://scripts/room_folk.gd"
 
 const Gait := preload("res://scripts/simple_walk.gd")
 const CELL := 0.12
+const GET_UP := 9.0             # radians a second, the fastest a bone unfolds as she gets up to walk in a moment
 const ARM_TURN := 14.0          # radians a second, the fastest an arm bone turns while a hand is led somewhere
 const SPEED := 0.85
 const SIZE := 64
@@ -585,7 +586,12 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 			moving = step > 0.0
 		var stand: Dictionary = _named_pose(f, f.pose_data.stand.bones)
 		for i in stand:
-			f.clean[i] = f.clean[i].slerp(stand[i], 1.0 - exp(-8.0 * dt * quick))
+			var from: Quaternion = f.clean[i]
+			var apart: float = from.angle_to(stand[i])
+			var k: float = 1.0 - exp(-8.0 * dt * quick)
+			if apart * k > GET_UP * dt * quick:      # from kneeling her shins are half a turn out
+				k = GET_UP * dt * quick / apart
+			f.clean[i] = from.slerp(stand[i], k)
 			skel.set_bone_pose_rotation(i, f.clean[i])
 		f.gait = lerpf(f.gait, 1.0 if moving else 0.0, 1.0 - exp(-7.0 * dt * quick))
 		var size: Vector3 = f.stand_in.global_basis.get_scale()
