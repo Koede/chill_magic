@@ -11,7 +11,8 @@
 Names: a flag without its dashes ("bedtest", "walktest@bath" in the bath, "a+b" for two flags), "feat:<feature>",
 "wing:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "audio", "web" (the data read out of
 the web game is up to date) and "paritylist" (the feature list of data/parity.json is complete). Every check ends in one line, "passed" or "FAILED", and the exit code is 1 if any failed.
-SKIP lines are not failures.
+SKIP lines are not failures; a check
+the grid refused to launch because the copy is behind the shared branch makes the exit code 2.
 
 Each check takes a cell on screen (scripts/godot/grid_run.py), at most nine at once. Runs that pass are
 recorded in shots/passed.md; failures go into shots/ledger.md with their test number. Nothing is run twice for
@@ -111,7 +112,7 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
         return name, -1, []
     if result.returncode == 4 and not direct:          # the shared branch moved on while this waited its turn: not run, so not failed
         print(f"  not run  {name}: " + (out.strip().splitlines() or [""])[-1], flush=True)
-        return name, -1, []
+        return name, -2, []
     errors = len(re.findall(r"^SCRIPT ERROR", out, re.M))
     if result.returncode != 0 and not failed:
         failed.append((passed + 1, "stopped without finishing (timeout)" if result.returncode == 124 else f"exit code {result.returncode}"))
@@ -188,6 +189,7 @@ def main() -> int:
     clock = time.time()
     total_pass = total_fail = 0
     failing: dict[str, list] = {}
+    not_run: list = []
     round_ = 2 if "--rerun-failed" in sys.argv else 1
     tested = version()
     print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
@@ -196,6 +198,8 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         for done in as_completed([pool.submit(run, name, round_) for name in todo]):
             name, passed, failed = done.result()
+            if passed == -2:
+                not_run.append(name)
             if passed < 0:
                 continue
             total_pass += passed
@@ -213,7 +217,9 @@ def main() -> int:
                 open_file.write_text(json.dumps({"version": tested, "checks": list(failing)}))
     open_file.write_text(json.dumps({"version": tested, "checks": list(failing)}))
     print(f"DONE in {time.time() - clock:.0f} s: {total_pass} passed, {total_fail} failed; to fix, merge, then --rerun-failed: {', '.join(failing) or 'none'}")
-    return 1 if failing else 0
+    if not_run:                  # a check that was never launched has not passed
+        print(f"NOT RUN ({len(not_run)}): {', '.join(not_run)}")
+    return 1 if failing else 2 if not_run else 0
 
 
 if __name__ == "__main__":
