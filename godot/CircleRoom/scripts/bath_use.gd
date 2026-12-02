@@ -30,6 +30,7 @@ func setup(b: Node3D) -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	label = _mk_label(layer, 0.86, 22)
+	back_prompt(label, 0.86)
 	note = _mk_label(layer, 0.74, 18)
 	for r in RSEATS:
 		_add(r.box, r.label, func(): _sit(r), 2.4, func(): return seat == null)
@@ -53,6 +54,32 @@ func _mk_label(layer: CanvasLayer, y: float, size: int) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layer.add_child(l)
 	return l
+
+## The card behind a prompt, as the wing rooms have it (wing.gd): dark, rounded, hugging the words, centred, its top at
+## this share of the screen's height; without it a prompt is lost over a pale dress or the tea table (FWI-125). The label
+## shows only while it has words, so no empty card is left on screen.
+static func back_prompt(l: Label, top: float) -> void:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.1, 0.07, 0.04, 0.86)
+	s.border_color = Color(0.94, 0.84, 0.63, 0.3)
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(12)
+	s.set_content_margin_all(18)
+	s.content_margin_top = 5
+	s.content_margin_bottom = 5
+	l.add_theme_stylebox_override("normal", s)
+	l.anchor_left = 0.5
+	l.anchor_right = 0.5
+	l.anchor_top = top
+	l.anchor_bottom = top
+	l.offset_left = 0.0
+	l.offset_right = 0.0
+	l.offset_top = 0.0
+	l.offset_bottom = 0.0
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.visible = l.text != ""
 
 func _add(box: Array, text: String, fn: Callable, rng: float, enabled: Callable) -> void:
 	items.append({"box": AABB(Vector3(box[3] - box[0] / 2, box[4] - box[1] / 2, box[5] - box[2] / 2), Vector3(box[0], box[1], box[2])), "label": text, "fn": fn, "range": rng, "enabled": enabled})
@@ -129,6 +156,7 @@ func _process(dt: float) -> void:
 	var pr = prompt.call() if prompt.is_valid() else null
 	if locked:
 		label.text = ("[E] " + pr[0]) if pr != null else ""
+		label.visible = label.text != ""
 		_tick_note(dt)
 		return
 	for i in items.size():
@@ -150,6 +178,7 @@ func _process(dt: float) -> void:
 		label.text = "[E] " + items[current].label
 	else:
 		label.text = ""
+	label.visible = label.text != ""
 	_tick_note(dt)
 
 func _tick_note(dt: float) -> void:
