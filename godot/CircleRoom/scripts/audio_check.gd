@@ -396,9 +396,10 @@ func _wing(id: String) -> void:
 	for i in room.data.moods.size():
 		room.set_mood(i, true)
 		await frames(2)
-		pieces[room.data.moods[i].id] = music.piece
-	var rainy: Array = pieces.keys().filter(func(m): return m in music.RAINY)
-	ok(id + ": \"Rain on Slate\" when it rains, and only then", pieces.keys().all(func(m): return (pieces[m] == "rain") == (m in rainy and id != "library") or (id == "garden" and room.extra.weather in music.RAINY)), pieces)
+		var m: String = room.data.moods[i].id
+		var raining: bool = room.extra.weather in music.RAINY if id == "garden" else m in music.RAINY and id != "library"
+		pieces[m] = [music.piece, raining]
+	ok(id + ": \"Rain on Slate\" when it rains, and only then", pieces.values().all(func(p): return (p[0] == "rain") == p[1]), pieces)
 	if id == "library":
 		var me = room.player
 		var was_at := [me.pos, me.level]
