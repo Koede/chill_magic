@@ -79,12 +79,39 @@ func _circle(room: Node3D) -> void:
 	_books(room)
 	_bulbs(room)
 	_under_vault(room)
+	_clear_globes(room)
 
 # the two bookcases in the desk alcove stood square into its arch, their outer tops cut off by the vault in a ragged line
 # (FWI-199): their sides, backs and top boards are cut again to the curve, and a moulding follows it over the corner
 const VAULT := Vector3(0.748, 1.35, 0.624)      # the alcove's arch, a hair inside: half width, spring, rise
 const CASES := ["n106", "n107", "n108", "n68", "n70", "n71"]
 const CASE_TOPS := ["n107", "n70"]
+
+# A lantern's globe, a finger's breadth from its own light, threw a shadow over the whole wall, with hard pale triangles
+# where the light slipped between its faces (FWI-126): the glass casts none, and nor does the brass round it, whose handle
+# would otherwise draw a great arc across the plaster. All its light getting out would then wash the room, so the lamp is
+# turned down to keep the walls near what they were.
+const GLOBE_LAMP := 0.3
+func _clear_globes(room: Node3D) -> void:
+	var sky = room.get_node_or_null("Sky")
+	var dimmed := []
+	for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		var m: Material = mi.get_active_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null
+		if m == null or not m.resource_name.begins_with("Lantern_01"):
+			continue
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not m.resource_name.ends_with("_glass"):
+			continue
+		var middle: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+		for l in room.lamps:
+			if l in dimmed or not l[0].shadow_enabled or l[0].global_position.distance_to(middle) > 0.15:
+				continue
+			dimmed.append(l)
+			l[1] *= GLOBE_LAMP
+			l[0].light_energy = l[1]
+			for e in (sky.night_lamps if sky != null else []):      # the hour sets it again from what it noted at the start
+				if is_same(e[0], l):
+					e[1] *= GLOBE_LAMP
 
 func _arch(lower: float) -> PackedVector2Array:
 	var out := PackedVector2Array([Vector2(-VAULT.x + lower, -0.1)])
