@@ -39,7 +39,7 @@ const PIECES := {
 		["Dm9", "F5:2 E5:1 D5:1"], ["Dm9", "C5:2 A4:2"], ["Am", "C5:1 B4:1 A4:2"], ["Am", "E4:4"],
 		["Fmaj7", "A4:1 C5:1 E5:2"], ["Fmaj7", "D5:2 C5:2"], ["E7sus4", "B4:4"], ["E7", "G#4:3 r:1"]]},
 	# lo-fi felt piano, a soft brushed beat and an old record's crackle; its tune is a short motif made anew each time round
-	"rain": {"bpm": 70.0, "meter": 4, "trim": 0.75, "repeats": 4, "swing": 0.08, "bars": [
+	"rain": {"bpm": 70.0, "meter": 4, "trim": 0.62, "repeats": 4, "swing": 0.08, "bars": [
 		["Fmaj9", ""], ["Em7", ""], ["Dm9", ""], ["Cmaj9", ""], ["Bbmaj7", ""], ["Am7", ""], ["Dm9", ""], ["G13", ""]]},
 }
 
