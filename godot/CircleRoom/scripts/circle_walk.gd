@@ -325,7 +325,8 @@ func _stopped(who: String, f: Dictionary, next: Vector2, dt: float) -> bool:
 	var there := []      # [where, how far she keeps from it]
 	if f.mode in ["coming", "going", "strolling"] and not room.player.up:
 		there.append([room.player.pos, ROOM_FOR_HER])
-	var beside: float = BESIDE if f.stuck < SQUEEZE else ROOM_FOR_HER
+	# in a moment they are placed side by side on purpose; the wider berth is for their own walks
+	var beside: float = BESIDE if f.mode != "scene_walk" and f.stuck < SQUEEZE else ROOM_FOR_HER
 	for o in figures:
 		var g: Dictionary = figures[o]
 		if o == who or g.mode in ["home", "scene_lie"] or (g.mode == "settling" and g.up < 0.5):
@@ -343,7 +344,7 @@ func _stopped(who: String, f: Dictionary, next: Vector2, dt: float) -> bool:
 				f.held = 0.0
 				var goal: Vector2 = f.path[-1]
 				var mine = room.player.pos if f.mode in ["coming", "going", "strolling"] and not room.player.up else null      # still round you
-				var round_ := _route(f.at, goal, mine, ROOM_FOR_HER + 0.06, who)
+				var round_: Array = _way(f.at, goal, mine, ROOM_FOR_HER + 0.06, who, ROOM_FOR_HER) if f.mode == "scene_walk" else _route(f.at, goal, mine, ROOM_FOR_HER + 0.06, who)
 				# only a way that really gets there: a part of one would have her sit down, or stop, where it gives out
 				if not round_.is_empty() and round_[-1].distance_to(goal) < CELL * 2.0:
 					f.path = round_
@@ -498,7 +499,7 @@ func scene_walk(who: String, to: Vector2, keep_clear: Vector2, berth := 0.34) ->
 		f.wait = 0.45 if f.walker.weight < 0.5 else 0.0
 	f.pose_name = "stand"
 	f.ground = room.player.floor_at(f.at)
-	f.path = _route(f.at, to, keep_clear, berth, who)
+	f.path = _way(f.at, to, keep_clear, berth, who, ROOM_FOR_HER)
 	f.path.append(to)
 	f.mode = "scene_walk"
 
