@@ -1,5 +1,5 @@
 // The Tree Court (design bible section 6, blueprint "tree"): an 18 x 11 m wild court around a 600-year-old bigleaf maple.
-// x runs east, z south, y up. The maple's trunk is at (7.2, 5.2). The west wing door is in the south wall (x = 8); the garden gate is in the west wall (z = 4.5).
+// x runs east, z south, y up. The maple's trunk is at (7.2, 5.2). The west wing door is in the south wall (x = 8); the garden gate is in the west wall (z = 4.5); the arch to the Fountain Court is in the east wall (z = 3).
 (function () {
 'use strict';
 const K = CourtKit, T = K.T, P = K.props, rnd = K.rnd, rr = K.rr, clamp = K.clamp, lerp = K.lerp;
@@ -11,7 +11,7 @@ const W = K.create({
   intro: ['Inside the west wing, where the Dining Hall windows look out: a wilder court, ferns and moss, and one very old bigleaf maple that has outlived everything built around it.',
           'There is a swing for two on its lowest limb, a bench round its trunk, and a roof of leaves thick enough to sit under in the rain.'],
   enter: 'Step outside',
-  start: K.query.get('from') === 'garden' ? { x: 1.7, z: 4.5, yaw: -Math.PI / 2, pitch: .05 } : { x: 8.55, z: 10.2, yaw: .05, pitch: .12 }, center: [9, 5.5], shadow: { size: 14, far: 70 },
+  start: K.query.get('from') === 'garden' ? { x: 1.7, z: 4.5, yaw: -Math.PI / 2, pitch: .05 } : K.query.get('from') === 'fountain' ? { x: 16.6, z: 3, yaw: Math.PI / 2, pitch: .05 } : { x: 8.55, z: 10.2, yaw: .05, pitch: .12 }, center: [9, 5.5], shadow: { size: 14, far: 70 },
   time: 'golden', rain: 'off',
   circShelter: { x: TX, z: TZ, r: 4.0, h: 9.5 },
   sound: { roof: 'none', windows: 0, fire: 'none', walls: 'thin', sea: .12 }
@@ -107,6 +107,10 @@ P.ivy(scene, 3.0, 11, 'N', 5, .2, 6.2, 340); P.ivy(scene, 14, 11, 'N', 6, .2, 6.
 }
 W.addInteract({ pos: new T.Vector3(8.55, 1.3, 10.9), radius: 2.0, cone: .4, label: 'Try the west wing door', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../herbology/index.html?from=tree-court', 'The west wing door is stuck. The corridor beyond is still being laid out.') : W.say('The west wing door is stuck.', 'The corridor beyond is still being laid out.') });
 W.addInteract({ pos: new T.Vector3(.3, 1.3, 4.5), radius: 1.9, cone: .4, label: 'Go through the garden gate', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../garden/index.html?from=tree-court', 'The garden gate is stuck. Roots have grown through the hinges.') : W.say('The garden gate is stuck.', 'Roots have grown through the hinges.') });
+
+// the arch back to the Fountain Court (east)
+P.arch(W, scene, 17.98, 3, Math.PI / 2, rustic, 'fountain');
+W.addInteract({ pos: new T.Vector3(17.6, 1.3, 3), radius: 2.0, cone: .4, label: 'Walk through the arch to the Fountain Court', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../fountain-court/index.html?from=tree-court', 'The arch is choked with ivy tonight. The Fountain Court will have to wait.') : W.say('The arch is choked with ivy tonight.', 'The Fountain Court will have to wait.') });
 
 // ------------------------------------------------------------------ the ancient maple
 const barkTex = (() => {
