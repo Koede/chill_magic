@@ -425,7 +425,19 @@ func _wing(id: String) -> void:
 	elif id == "observatory":
 		var g = load("res://scripts/room_air.gd")
 		ok("observatory: boards, the rug under the cushions and the brass in the floor", g.ground(id, Vector2(-3, 0.3)) == "" and g.ground(id, Vector2(-1, 1.5)) == "rug" and g.ground(id, Vector2(0, -2.33)) == "metal" and g.ground(id, Vector2(0, -3.0)) == "metal")
-		await _walk_on(room, Vector2(-1.4, 1.5), -PI / 2, ["rug"])
+		var me = room.player      # the cushions fill the middle of the rug: an open spot of it, with room to take a step
+		var spot := Vector2.INF
+		var facing := 0.0
+		for i in 400:
+			var at: Vector2 = g.NEST + Vector2.from_angle(i * 0.7) * (0.4 + 1.4 * i / 400.0)
+			for turn in 8:
+				var ahead := Vector2(-sin(turn * PI / 4), -cos(turn * PI / 4))
+				if spot == Vector2.INF and [0.0, 0.1, 0.2, 0.3, 0.4].all(func(d): var q: Vector2 = at + ahead * d; return me.cell(q.x, q.y, 0) and g.ground(id, q) == "rug"):
+					spot = at
+					facing = turn * PI / 4
+		ok("observatory: there is open rug to walk on", spot != Vector2.INF, spot)
+		if spot != Vector2.INF:
+			await _walk_on(room, spot, facing, ["rug"])
 		await _walk_on(room, Vector2(-3, 0.3), 0.0, ["", "metal"])
 	else:
 		ok(id + ": its steps are left to wing.gd and the room", load("res://scripts/room_air.gd").ground(id, Vector2(1, 1)) == "")
