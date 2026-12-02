@@ -163,8 +163,8 @@ static func legs_to_rail(sk: Skeleton3D, w: float, aside := 0.0) -> void:
 			var now := (sk.global_transform * sk.get_bone_global_pose(bones[1]).origin - hip).normalized()
 			now.x = along.x      # up with it, not out to the side: that folded the arm into itself
 			var turn := Quaternion(along, now.normalized())
-			# half way up the hand is close under the shoulder: the elbow goes back and down then, out of her skirt beside you
-			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)), 0.35 * sin(PI * w))
+			# half way up the hand is close under the shoulder: your right elbow goes back and down then, out of Wynn's skirt
+			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)), 0.35 * sin(PI * w) if sd == "R" else 0.0)
 
 # an arm carried to a new place for its hand, the elbow staying on the side it was
 static func _hand_to(sk: Skeleton3D, arm: Array, to: Transform3D, drop := 0.0) -> void:
