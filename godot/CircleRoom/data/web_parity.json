@@ -1,0 +1,1040 @@
+{
+ "source": "web/bedroom/playable.html",
+ "made_by": "node scripts/godot/extract_web_parity.mjs",
+ "centre": [
+  1.36,
+  0,
+  1.2
+ ],
+ "gallery": 2.34,
+ "prompts": [
+  {
+   "text": "touch the flame to the wick",
+   "line": 1765,
+   "pos": null
+  },
+  {
+   "text": "strike a match",
+   "line": 1765,
+   "pos": [
+    1.36,
+    0.4,
+    3.5
+   ]
+  },
+  {
+   "text": "light the stove",
+   "line": 1767,
+   "pos": [
+    1.36,
+    0.4,
+    3.5
+   ]
+  },
+  {
+   "text": "fold the desk down",
+   "line": 1771,
+   "pos": [
+    1.36,
+    1.56,
+    -1.13
+   ]
+  },
+  {
+   "text": "fold the desk up",
+   "line": 1771,
+   "pos": [
+    1.36,
+    1.56,
+    -1.13
+   ]
+  },
+  {
+   "text": "call up the tea table",
+   "line": 1775,
+   "pos": [
+    1.36,
+    0.12,
+    2.1
+   ]
+  },
+  {
+   "text": "send the tea table down",
+   "line": 1775,
+   "pos": [
+    1.36,
+    0.12,
+    2.1
+   ]
+  },
+  {
+   "text": "let the lanterns down",
+   "line": 1776,
+   "pos": [
+    1.36,
+    2.5,
+    2.1
+   ]
+  },
+  {
+   "text": "haul the lanterns up",
+   "line": 1776,
+   "pos": [
+    1.36,
+    2.5,
+    2.1
+   ]
+  },
+  {
+   "text": "open the seashell",
+   "line": 1783,
+   "pos": null
+  },
+  {
+   "text": "climb the ladder to the gallery",
+   "line": 1794,
+   "pos": null
+  },
+  {
+   "text": "climb down the ladder",
+   "line": 1797,
+   "pos": null
+  },
+  {
+   "text": "climb up through the hatch to the attic",
+   "line": 1801,
+   "pos": [
+    5.06,
+    1.25,
+    1
+   ]
+  },
+  {
+   "text": "push the green book back",
+   "line": 1874,
+   "pos": null
+  },
+  {
+   "text": "tip the green book",
+   "line": 1874,
+   "pos": null
+  },
+  {
+   "text": "step through",
+   "line": 1877,
+   "pos": null
+  },
+  {
+   "text": "go back out to the gallery",
+   "line": 1878,
+   "pos": null
+  },
+  {
+   "text": "read the folded note",
+   "line": 1879,
+   "pos": null
+  },
+  {
+   "text": "close the tin",
+   "line": 1880,
+   "pos": null
+  },
+  {
+   "text": "open the little tin",
+   "line": 1880,
+   "pos": null
+  },
+  {
+   "text": "wind the music box",
+   "line": 1881,
+   "pos": null
+  },
+  {
+   "text": "go out through the blue door to the library balcony",
+   "line": 1903,
+   "pos": null
+  },
+  {
+   "text": "wind the roof open and let the sky in",
+   "line": 1904,
+   "pos": null
+  },
+  {
+   "text": "wind the roof shut",
+   "line": 1904,
+   "pos": null
+  },
+  {
+   "text": "draw the curtains",
+   "line": 1906,
+   "pos": [
+    3.269,
+    1.3,
+    2.331
+   ]
+  },
+  {
+   "text": "open the curtains",
+   "line": 1906,
+   "pos": [
+    3.269,
+    1.3,
+    2.331
+   ]
+  },
+  {
+   "text": "read the letter",
+   "line": 1907,
+   "pos": [
+    1.55,
+    0.8,
+    -1.33
+   ]
+  },
+  {
+   "text": "open the journal",
+   "line": 1908,
+   "pos": [
+    1.22,
+    0.8,
+    -1.33
+   ]
+  },
+  {
+   "text": "get into bed",
+   "line": 1909,
+   "pos": null
+  },
+  {
+   "text": "roll the bed out",
+   "line": 1909,
+   "pos": null
+  },
+  {
+   "text": "put it down",
+   "line": 1914,
+   "pos": null
+  },
+  {
+   "text": "turn to them",
+   "line": 1920,
+   "pos": null
+  },
+  {
+   "text": "talk to ",
+   "line": 2354,
+   "pos": null
+  },
+  {
+   "text": "pick up the hairpin",
+   "line": 2576,
+   "pos": null
+  },
+  {
+   "text": "pick a violet from the jar",
+   "line": 2577,
+   "pos": null
+  },
+  {
+   "text": "spin the bottle",
+   "line": 2795,
+   "pos": null
+  },
+  {
+   "text": "get up",
+   "line": 3103,
+   "pos": null
+  },
+  {
+   "text": "sit on the bench",
+   "line": 3103,
+   "pos": null
+  },
+  {
+   "text": "turn the shelf round",
+   "line": 3136,
+   "pos": null
+  },
+  {
+   "text": "turn the shelf back",
+   "line": 3136,
+   "pos": null
+  },
+  {
+   "text": "fold the bedside tray away",
+   "line": 3156,
+   "pos": null
+  },
+  {
+   "text": "swing the bedside tray up",
+   "line": 3156,
+   "pos": null
+  },
+  {
+   "text": "the tea is steeping…",
+   "line": 3935,
+   "pos": [
+    1.36,
+    0.42,
+    2.1
+   ]
+  },
+  {
+   "text": "sit down on the cushion",
+   "line": 3948,
+   "pos": null
+  },
+  {
+   "text": "sit on the stool",
+   "line": 3975,
+   "pos": null
+  },
+  {
+   "text": "sit in the window seat",
+   "line": 3977,
+   "pos": [
+    2.859,
+    0.52,
+    2.699
+   ]
+  },
+  {
+   "text": "sit in the reading chair",
+   "line": 3986,
+   "pos": null
+  },
+  {
+   "text": "rinse your hands in the basin",
+   "line": 3995,
+   "pos": null
+  },
+  {
+   "text": "dry your hands on the towel",
+   "line": 3995,
+   "pos": null
+  },
+  {
+   "text": "roll the ladder back",
+   "line": 0,
+   "pos": null
+  },
+  {
+   "text": "roll the ladder out and climb up",
+   "line": 0,
+   "pos": null
+  },
+  {
+   "text": "make a fresh pot of tea",
+   "line": 0,
+   "pos": [
+    1.36,
+    0.42,
+    2.1
+   ]
+  },
+  {
+   "text": "pour hot water into the pot",
+   "line": 0,
+   "pos": [
+    1.36,
+    0.42,
+    2.1
+   ]
+  },
+  {
+   "text": "add a pinch of leaves",
+   "line": 0,
+   "pos": [
+    1.36,
+    0.42,
+    2.1
+   ]
+  },
+  {
+   "text": "pour the tea",
+   "line": 0,
+   "pos": [
+    1.36,
+    0.42,
+    2.1
+   ]
+  },
+  {
+   "text": "take a sip",
+   "line": 0,
+   "pos": [
+    1.36,
+    0.42,
+    2.1
+   ]
+  }
+ ],
+ "furniture": [
+  {
+   "id": "bed",
+   "th": -90,
+   "back": 4.4,
+   "pos": [
+    -0.89,
+    0.5,
+    1.2
+   ]
+  },
+  {
+   "id": "desk",
+   "th": 0,
+   "back": 3,
+   "pos": [
+    1.36,
+    0.675,
+    -1.05
+   ]
+  },
+  {
+   "id": "fire",
+   "th": 180,
+   "back": 3.2,
+   "pos": [
+    1.36,
+    0.65,
+    3.45
+   ]
+  },
+  {
+   "id": "cup",
+   "th": 90,
+   "back": 3.85,
+   "pos": [
+    3.61,
+    0.81,
+    1.2
+   ]
+  },
+  {
+   "id": "win",
+   "th": 135,
+   "back": 2.75,
+   "pos": [
+    2.951,
+    1.14,
+    2.791
+   ]
+  },
+  {
+   "id": "nook",
+   "th": 219,
+   "back": 3.65,
+   "pos": [
+    -0.056,
+    0.71,
+    2.949
+   ]
+  },
+  {
+   "id": "win2",
+   "th": -40,
+   "back": 2.6,
+   "pos": [
+    -0.086,
+    1.255,
+    -0.524
+   ]
+  },
+  {
+   "id": "winU",
+   "th": 135,
+   "back": 2.55,
+   "pos": [
+    2.951,
+    3.11,
+    2.791
+   ]
+  }
+ ],
+ "parts": [
+  "trap",
+  "bed",
+  "desk",
+  "ladder",
+  "tea",
+  "lamps",
+  "sky",
+  "shut"
+ ],
+ "say": {
+  "elenwe": {
+   "first": [
+    "There you are. I was beginning to think the stairs had kept you.",
+    "Oh! You came up after all. Come in out of the stairwell, you're letting the warm out."
+   ],
+   "back": [
+    "You came back. I counted the steps on the stair and hoped they were yours.",
+    "There you are, {you}. The room has been too quiet without you in it.",
+    "Welcome home, {pet}. Let me look at you."
+   ],
+   "after": [
+    "Now. Sit, get warm, and tell me everything or nothing. I'm content either way.",
+    "You feel cold. That won't do. Stay near the stove a while.",
+    "I'll be by my window with my book, pretending not to watch you."
+   ],
+   "hello": [
+    "Mm? Oh, it's you. I like it when it's you.",
+    "Did you want something, {pet}, or only to look at me? Both are permitted.",
+    "You're hovering. Come closer, then.",
+    "I've read this page four times. You are very distracting."
+   ],
+   "stare": [
+    "If you keep looking at me like that I shall forget how to read.",
+    "You're staring. I don't mind. I only thought you should know I noticed.",
+    "My ears are going pink, aren't they. Stop that."
+   ],
+   "idle": [
+    "Listen to that rain. I've loved this sound for a hundred years and I love it better with you here.",
+    "This book has a tower in it. Not as nice as ours.",
+    "Hm hm hmm... oh. Was I humming? I was humming.",
+    "You've gone quiet. Good quiet or heavy quiet? You can tell me either.",
+    "Have you eaten today, {pet}? Properly, I mean. Tea doesn't count, whatever Juniper says.",
+    "Come and sit by me when you're ready. No hurry. I have decades.",
+    "I do like watching you potter about the room.",
+    "If you get into that bed before me I shall be cross. Briefly."
+   ],
+   "candle": [
+    "Oh, that's lovely. One more little light.",
+    "You have a steady hand with a match. I noticed."
+   ],
+   "stove": [
+    "There. Now it's a proper evening.",
+    "You lit it first try. Juniper takes three."
+   ],
+   "sky": [
+    "Stars. Come and stand under them with me sometime.",
+    "Careful, the rain will come in. No... it never does, here. I forget."
+   ],
+   "skyShut": [
+    "Snug again."
+   ],
+   "shut": [
+    "Shutters closed. Now nobody can see me looking at you."
+   ],
+   "shutOpen": [
+    "Let the evening in, then."
+   ],
+   "storm": [
+    "It's only thunder, dear. Stay close anyway.",
+    "A proper storm. Good. Nobody will expect anything of us tonight."
+   ],
+   "thunder": [
+    "That one was close. Come here, would you?",
+    "Oh! ...I wasn't startled. Elves aren't startled."
+   ],
+   "dawn": [
+    "Morning already. You look soft in this light."
+   ],
+   "gold": [
+    "Golden hour. The whole room turns to honey. So do you, rather."
+   ],
+   "night": [
+    "Night again. My favourite. Fewer people, more candles."
+   ],
+   "letter": [
+    "Writing to someone? Good. Tell them the maid is very elegant.",
+    "Whoever M. is, I hope they write back to you."
+   ],
+   "journal": [
+    "Is that the journal where you write about me? I'd never peek. Much."
+   ],
+   "tea": [
+    "Tea! Juniper will be unbearable now. Pour me one?"
+   ],
+   "bed": [
+    "There. Now I'm tucked in, and you're tucked in, and the rain can do as it likes.",
+    "Listen to the rain on the roof. We'll be asleep in a minute.",
+    "Oh, that's warm. You've been hoarding the warmth, haven't you.",
+    "Five more minutes. You're too comfortable.",
+    "Stay? I'll stay. Just until you're asleep. Probably.",
+    "Hush now. Nothing wants you until morning.",
+    "You're warm as a bread oven. I'm keeping you.",
+    "Close your eyes, dear. I'll mind the candle.",
+    "Your heart's slowing down. Good. I can feel it under my hand.",
+    "I like this. My hand, your chest, the rain. That's the whole world tonight.",
+    "Up and down, slow as the tide. There you go.",
+    "You did enough today, {pet}. Whatever you did, it was enough."
+   ],
+   "lamps": [
+    "Lower lamps. Softer faces."
+   ],
+   "trap": [
+    "Mind the trapdoor, {pet}. I'd rather not fish you out of the stairwell."
+   ],
+   "chat": [
+    "How was your day, {you}? Not the polite answer. The true one.",
+    "Good, actually",
+    "Then I want every detail. I've been in a tower all day; lend me your good day.",
+    "Long",
+    "Then it's over now, and nothing more is asked of you tonight. Come, let it drop off your shoulders.",
+    "Lonely",
+    "Oh, {pet}. I know that one well. A hundred and twenty years of candles teaches it. You're not alone this evening, and tomorrow, would you say hello to one person out there for me? I'd like to hear how it went.",
+    "I'd rather not say",
+    "Then we won't say. We'll just sit. I'm very good at sitting.",
+    "I've kept Wrenhaven's candles lit for a hundred and twenty years. I thought I knew every sound the castle made. Then you came up the stair, and now I listen for a new one.",
+    "My sister Ithil says I fuss. She's right. I intend to fuss over you for a very long time.",
+    "Fuss away",
+    "Then drink some water, sit up straight, and let me fix your collar. There. Fussed.",
+    "I can look after myself",
+    "I know you can. That's what makes it a pleasure and not a duty.",
+    "Do you know what I like best about this room? Everything folds away. The bed, the desk, the table. Nothing in here insists on itself. It makes space for whoever comes in.",
+    "I should like to be like that for you.",
+    "Tell me one good thing from outside the tower. Small is fine. A dog you passed. A kind word. Something you ate.",
+    "I talked to someone today",
+    "You did? Oh, well done. Truly. Who was it? No, tell me later, in bed, I want to hear it slowly.",
+    "I went outside",
+    "Even in this weather? Brave. The world's better for having you walking about in it.",
+    "Nothing comes to mind",
+    "Then tomorrow we'll go looking for one. One good thing. I'll ask again, I warn you.",
+    "I was reading about a knight who crosses a whole kingdom for one kiss. Ridiculous. It's only twelve steps from the trapdoor to my stool.",
+    "When I'm flustered my ears go pink before my cheeks do. I'm telling you so that you can use it. I shouldn't, but I am.",
+    "Juniper says the leaves told her you'd stay. I don't hold with tea leaves. I asked her to check twice.",
+    "I worry when you skip meals and I worry when you skip sleep. Mostly I worry quietly. Tonight I'm worrying out loud: are you looking after yourself?",
+    "Trying to",
+    "Trying is the whole of it. I'm proud of you, for what an old elf's pride is worth.",
+    "Not really",
+    "Thank you for telling me straight. One thing, then. One small kind thing for yourself tomorrow. And if it's heavier than that, tell someone out there who can sit beside you in daylight. I'll be here in the evening.",
+    "You've a way of standing in doorways as if you're not sure you're allowed in. You are. Here, always.",
+    "I practise little spells when nobody's looking. Yesterday I made your pillow smell of rain on warm stone. You're welcome.",
+    "People think elves don't get lonely. We just have longer to practise hiding it. I don't hide it from you."
+   ],
+   "flirt": [
+    "Is that a new dress, or do you just look like that?",
+    "I have worn this nightdress every evening for a week, and you know it. ...Say it again, though.",
+    "I think you're the prettiest thing in this tower.",
+    "Prettier than the star ceiling? Careful. It can hear you. ...Thank you, {pet}.",
+    "You're blushing.",
+    "I am not. It's the stove. Elves reflect firelight. Everyone knows this.",
+    "Were you waiting up for me?",
+    "I was reading. Near the trapdoor. Facing it. For hours. Coincidence.",
+    "Come here.",
+    "You come here. ...Oh, very well. I'm coming. Don't look so pleased.",
+    "I can't stop looking at you.",
+    "Then don't stop. I've been looked at by portraits for a century. I much prefer you.",
+    "What would you do if I kissed you?",
+    "Kiss you back, I should think. Then scold you for taking so long to ask.",
+    "You're so tall.",
+    "Six foot of maid, and all of it yours to fetch things from high shelves. And to rest your head on.",
+    "Read to me in that voice.",
+    "This voice? The low one? You'll never hear the end of the chapter, you know. You'll be asleep on my shoulder by page two.",
+    "I missed you.",
+    "You were gone a day. ...I missed you by the first hour. Don't tell Juniper I said so.",
+    "Your lips look soft.",
+    "They're there to be found out about, {pet}. I'm only saying.",
+    "You make this place feel like home.",
+    "Oh. ...Give me a moment. You can't just say things like that to a person holding a book."
+   ],
+   "hugBefore": [
+    "Come here, then. All the way.",
+    "Arms. Yes. That's what they're for.",
+    "You needn't ask. But I love that you do."
+   ],
+   "hug": [
+    "There. I have you. I have you.",
+    "You fit here. I checked.",
+    "Breathe out, {pet}. I'm not letting go first.",
+    "Mm. Stay as long as you like. I've nowhere to be for a century."
+   ],
+   "kissFirst": [
+    "A hundred and twenty years in this castle, and I find I'm nervous. Come closer, {pet}. Slowly."
+   ],
+   "kissFirstAfter": [
+    "Oh. ...Oh, I see. That's what all the books were on about.",
+    "Well. I shall be thinking about that for the next decade."
+   ],
+   "kissBefore": [
+    "Again? Good.",
+    "Come here, you.",
+    "You have that look. I like that look.",
+    "Mind my book. No... never mind the book.",
+    "Tilt your chin up. There."
+   ],
+   "kissAfter": [
+    "Mm. You taste of rain.",
+    "My ears are on fire. Worth it.",
+    "I'd say you're getting better at that, but you were never bad.",
+    "Now how am I meant to go back to reading?",
+    "Thank you, {pet}. That's mine now. I'm keeping it."
+   ],
+   "kissAside": [
+    "Don't mind me. I'll be over here, not jealous in the least. ...My turn after."
+   ],
+   "pat": [
+    "Oh. That's... yes. A little to the left.",
+    "Nobody has patted my head in ninety years. Don't stop.",
+    "I am a dignified elf of two hundred and forty-three. ...Keep going.",
+    "Mm. My ears like that too. Gently."
+   ],
+   "danceBefore": [
+    "A dance? I know every step from three centuries. For you, I'll pretend I don't, so you can lead."
+   ],
+   "dance": [
+    "One, two, three. See? Your feet know.",
+    "You may look at me instead of your feet, {pet}.",
+    "I could do this until the candles gutter."
+   ],
+   "danceAfter": [
+    "Thank you for the dance. I'm keeping the next one too."
+   ],
+   "danceWatch": [
+    "Look at the two of you. Mind the tea table!"
+   ],
+   "followYes": [
+    "Stay close? I was going to anyway. Now I have permission."
+   ],
+   "followNo": [
+    "Back to my window, then. Call me and I'll come."
+   ],
+   "bye": [
+    "Go on, then. I'll be here.",
+    "Mm. Come back and bother me soon."
+   ],
+   "bedKiss": [
+    "Goodnight kiss. I'm owed one a night, it's in my contract.",
+    "Sorry. You were just there, and I couldn't not.",
+    "Mm. Now sleep."
+   ],
+   "tuck": [
+    "Up to your chin. There. Nobody tucks like a maid of a hundred and twenty years.",
+    "Lamps down. Eyes down. I'll hum."
+   ],
+   "morning": [
+    "Good morning, {pet}. You slept right through. I watched the light come up on your face.",
+    "Morning. You hogged the quilt. I let you."
+   ],
+   "chest": [
+    "Like this? Up... and down. I can do this all night."
+   ],
+   "tummy": [
+    "Round and round. My mother did this for me when the storms came in."
+   ],
+   "rest": [
+    "Just my hand, then. Right over your heart. I'll keep it there."
+   ]
+  },
+  "juniper": {
+   "first": [
+    "Oh! It's YOU! You're here, you're actually here!",
+    "There you are! The leaves said tonight and I didn't believe them!"
+   ],
+   "back": [
+    "You're back! You're back, you're back!",
+    "{you}! I knew it! I put the kettle on a whole hour ago because I KNEW it!",
+    "There you are, {pet}! Get over here!"
+   ],
+   "after": [
+    "Okay. Okay. I'm calm. I'm a calm professional tea mage. ...I missed you.",
+    "You're cold! Stove. Now. I'll put the kettle on.",
+    "Don't go anywhere. I mean it. I'm watching the trapdoor."
+   ],
+   "hello": [
+    "Hi, {pet}. Hi. Hello. I'm being normal.",
+    "You came over! Sit, sit. Well, kneel. There's cushions.",
+    "Mm? Want something? Tea? A fortune? Me?",
+    "Careful, the kettle's hot. So am I. That was a joke. Mostly."
+   ],
+   "stare": [
+    "What? Have I got ash on my nose? ...Oh. You're just looking. Okay. Look, then.",
+    "Stop it, I'll spill the tea.",
+    "You're doing the eyes. I'm not strong enough for the eyes."
+   ],
+   "idle": [
+    "Psst. {you}. Come sit by the stove with me.",
+    "I read your leaves this morning. I'm not telling. Okay, I'll tell a little: it was good.",
+    "This kettle sings in C when it's happy. It's been in C all evening.",
+    "Elenwë's been on the same page for an hour. She keeps looking at you over the top.",
+    "Did you drink any water today? Tea counts. I've decided tea counts.",
+    "Hey. You okay over there? You went somewhere in your head. Come back, it's nice here.",
+    "I love when it rains. Nobody can make us go anywhere.",
+    "If you're cold I know a trick. It's me. I'm the trick. I'm very warm."
+   ],
+   "candle": [
+    "Ooh, pretty. Do another!",
+    "Nice. I'd have used my finger, but matches are good too."
+   ],
+   "stove": [
+    "YES. Fire. Come on, sit, sit, sit!",
+    "Ohh, that's better. My hands were getting sad."
+   ],
+   "sky": [
+    "Stars! Hello, stars! They know me.",
+    "Open sky. Make a wish. I already did mine."
+   ],
+   "skyShut": [
+    "Bye, stars."
+   ],
+   "shut": [
+    "Cozy mode. I approve."
+   ],
+   "shutOpen": [
+    "Hello, sea!"
+   ],
+   "storm": [
+    "Storm! Okay. I'm fine. I love storms. From very close to you.",
+    "Ooh, it's properly coming down now."
+   ],
+   "thunder": [
+    "EEP. ...That was the kettle. That noise was the kettle.",
+    "Nope. Nope. Coming over there."
+   ],
+   "dawn": [
+    "Morning! We made it to morning!"
+   ],
+   "gold": [
+    "Golden hour! Everything looks like honey. You look like honey."
+   ],
+   "night": [
+    "Night time. Best time. Kettle time."
+   ],
+   "letter": [
+    "Who's M.? Are they nice? Do they like tea? Write that I say hi!"
+   ],
+   "journal": [
+    "Am I in there? Am I? Don't tell me. Tell me."
+   ],
+   "tea": [
+    "Tea table! My moment! Everybody kneel!"
+   ],
+   "bed": [
+    "Your leaves said a quiet night. I may have helped them say it.",
+    "Breathe in for four. Out like you're cooling a cup.",
+    "You're steeping nicely. Two more minutes.",
+    "I read it in the cup this morning: rain, a quilt, and you.",
+    "Shh. Let the kettle do the worrying. That's its job.",
+    "Don't tell Elenwë, but you're my favourite part of the day.",
+    "Mm. Stay just like this.",
+    "I can feel you breathing. It's my new favourite sound, after the kettle. Okay, before the kettle.",
+    "My hand's going up and down like a little boat. You're the sea.",
+    "You're safe. That's the fortune. That's the whole fortune.",
+    "Tomorrow can wait outside in the rain."
+   ],
+   "lamps": [
+    "Mood lighting! Ooh."
+   ],
+   "trap": [
+    "Careful by the hole, {pet}. I like you un-fallen."
+   ],
+   "chat": [
+    "So? Day report. Give me the leaves version: one word.",
+    "Good",
+    "GOOD! Good is my favourite. Tell me all of it later, I want the long version with voices.",
+    "Long",
+    "Ugh. Long days. Okay: you're done. Tea, quilt, us. That's the whole plan.",
+    "Lonely",
+    "Hey. Hey. Come here. I get that one too, even with a whole castle. You've got me and Elenwë tonight. And tomorrow, find one person and say one thing to them? Even just \"nice weather\" in the rain. Then come tell me. I'll be so proud I'll be unbearable.",
+    "Pass",
+    "Pass accepted. We can just listen to the kettle.",
+    "I'm a tea mage. It's a real thing. I can tell what kind of day you had from how you hold a cup.",
+    "You hold yours like someone might take it away. Nobody's taking it, {pet}. It's yours.",
+    "I keep the stove because I'm always cold. Then I met you, and now I mostly keep it for the excuse to sit near it with you.",
+    "Want to know a secret? When the tea table comes up through the rug, I still clap. Every single time.",
+    "What's one thing you did today that wasn't for anybody else? Just for you.",
+    "I rested",
+    "Resting is doing something! Resting is my best spell.",
+    "I made something",
+    "You MADE something? Show me sometime. I'll put it on the shelf with the good cups.",
+    "Nothing, really",
+    "Then tomorrow you owe yourself one thing. Tiny. A good snack counts. I'll check.",
+    "Elenwë acts all calm, but when your foot hits the bottom stair her ears go straight up. Like a cat. Don't tell her I told you.",
+    "I grew up in a tea shop with eleven cousins. I've never had a quiet room before this one. I didn't know I'd like it. I like it with you in it.",
+    "The leaves don't really tell the future. They tell you what you're hoping for. Yours keep making the same shape.",
+    "I'm not saying what shape. It's a heart. I said it.",
+    "Do you have people out there? Outside the tower? I want you to have people. I'm not sharing the left side of the bed, but I'll share you with nice people.",
+    "A few",
+    "Good! Keep them. Water them. People are like mint, they come back if you check on them.",
+    "Not really",
+    "Okay. Then that's a thing we work on, slowly, like a long steep. One hello at a time. And you've got us in the evenings, no matter what.",
+    "I can do a trick with steam. Watch the kettle sometime when it's boiling. If you see a little wren in it, that's me showing off.",
+    "You know what I like about you? You're gentle with things. You lit that candle like it might be shy."
+   ],
+   "flirt": [
+    "Is it warm in here or is it you?",
+    "It's me! I'm literally sitting by a stove! ...Oh, you meant it the flirty way. Say it again, I wasn't ready.",
+    "You're cute when you concentrate.",
+    "I'm cute ALL the time. But thank you for noticing the concentrating one, it's my best.",
+    "Read my fortune.",
+    "Mm, let me see your hand. Ooh. Says here a short tea mage is about to hold it for no reason.",
+    "I like your laugh.",
+    "Stop, now I can't do it normally. Ha. Ha ha. See? You broke it.",
+    "Come sit closer.",
+    "Any closer and I'm in your lap. ...Is that an offer?",
+    "You've got something on your cheek.",
+    "Where? Here? ...There's nothing there, is there. You just wanted to touch my face. Go on, then.",
+    "What do the leaves say about us?",
+    "They say \"obviously\". Just that. In big leafy letters.",
+    "You're my favourite.",
+    "Don't let Elenwë hear! ...Say it louder.",
+    "I'd cross a storm for your tea.",
+    "Just the tea? Rude. Correct, but rude.",
+    "Can I keep you?",
+    "I come with a kettle and a lot of opinions. No returns.",
+    "Your lips look sweet.",
+    "It's the honey. I put honey in everything. Want to check?",
+    "I thought about you all day.",
+    "ALL day? Even at lunch? Okay, I'm going to need a minute. And a hug. Mostly the hug."
+   ],
+   "hugBefore": [
+    "Hug! Incoming!",
+    "Yes. Yes yes yes. Arms.",
+    "I thought you'd never ask. I was about to just do it."
+   ],
+   "hug": [
+    "Mmmf. You're so warm. Don't move.",
+    "I'm not letting go. This is my life now.",
+    "You smell like rain and matches. It's my favourite.",
+    "Squeeze. Harder. I won't break, I'm sturdy."
+   ],
+   "kissFirst": [
+    "Wait, really? Okay. Okay! I've practised on a teacup. Don't laugh. Come here."
+   ],
+   "kissFirstAfter": [
+    "...Oh. Okay. The leaves did NOT cover that. Again sometime? Soon? Now?",
+    "I forgot the whole alphabet for a second there."
+   ],
+   "kissBefore": [
+    "C'mere.",
+    "I have to go up on my toes, hold on.",
+    "Quick, before the kettle boils.",
+    "You have to lean down. I'm travel-sized.",
+    "Yes please."
+   ],
+   "kissAfter": [
+    "Hee. Honey?",
+    "My knees went. Hold me up.",
+    "One more. For luck. Okay, later, but I'm owed one.",
+    "I'm going to think about that every time I pour tea.",
+    "You're really good at that. Who taught you? No, don't tell me."
+   ],
+   "kissAside": [
+    "OOOOH. I saw that! I saw! Me next, me next!"
+   ],
+   "pat": [
+    "Hehe. Pat pat. I'm a good tea mage.",
+    "Ohh, that's nice. My whole brain just went quiet.",
+    "Again. Again. I'll make you tea forever.",
+    "You found the spot. That's the spot."
+   ],
+   "danceBefore": [
+    "Dance?! I only know one and it's mostly spinning. Let's go!"
+   ],
+   "dance": [
+    "I'm dancing! We're dancing! Don't let go!",
+    "Spin me at the end. Promise?",
+    "One two three, one two three. I'm counting out loud, sorry."
+   ],
+   "danceAfter": [
+    "Again tomorrow! I'll practise!"
+   ],
+   "danceWatch": [
+    "Go on, Elenwë! Dip! Dip!"
+   ],
+   "followYes": [
+    "I get to follow you around? Best job."
+   ],
+   "followNo": [
+    "Back to my kettle. Yell if you need me. Or whisper. I'll hear."
+   ],
+   "bye": [
+    "Okay! Don't go far!",
+    "Come back soon or I'll come find you."
+   ],
+   "bedKiss": [
+    "Mwah. Sorry. Not sorry.",
+    "Goodnight kiss! I only do one. ...Per hour.",
+    "Shh, you didn't see anything. Sleep."
+   ],
+   "tuck": [
+    "Tucking! Left side, done. Corners, done. You're a parcel.",
+    "Mm-hm-hmm. I only know the one lullaby. It's a good one."
+   ],
+   "morning": [
+    "Morning, {pet}! You snore a tiny bit. It's cute. Tea?",
+    "You're awake! I've been awake for ages. I watched you. That's normal."
+   ],
+   "chest": [
+    "Up and down, up and down. Like smoothing a tablecloth. A very nice tablecloth."
+   ],
+   "tummy": [
+    "Slow circles. That's how you settle a pot, and a person."
+   ],
+   "rest": [
+    "Okay. Just holding. I'm good at just holding."
+   ]
+  }
+ },
+ "saves": {
+  "memory": [
+   "day",
+   "days",
+   "elenwe",
+   "facts",
+   "flags",
+   "juniper",
+   "kisses",
+   "last",
+   "met",
+   "miles",
+   "mood",
+   "name",
+   "nights",
+   "opt",
+   "said",
+   "seen",
+   "streak",
+   "today",
+   "visits"
+  ],
+  "flags": [
+   "bottle",
+   "day",
+   "did",
+   "didAt",
+   "kept",
+   "leaf",
+   "memTold",
+   "pin",
+   "slept"
+  ],
+  "storage": [
+   "wrenhaven.look",
+   "wrenhaven.tower"
+  ]
+ },
+ "rooms": [
+  "attic",
+  "bathhouse",
+  "baths",
+  "bedroom",
+  "catacomb",
+  "charms",
+  "dining-hall",
+  "dungeon-archive",
+  "elenwes-room",
+  "entrance-hall",
+  "fountain-court",
+  "game",
+  "garden",
+  "greenhouse",
+  "headmaster",
+  "herbology",
+  "kitchen",
+  "lantern-nook",
+  "library",
+  "library-balcony",
+  "library-restricted",
+  "observatory",
+  "potion-lab",
+  "rain-room",
+  "study",
+  "tower",
+  "towers",
+  "tree-court",
+  "wine-cellar",
+  "wing-kit"
+ ]
+}

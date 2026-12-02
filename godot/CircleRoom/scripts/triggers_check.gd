@@ -282,11 +282,14 @@ func _ready() -> void:
 	await talk("elenwe")
 	await wait(1.0)
 	var spent := 0.0
-	while t.busy and spent < 90.0:
+	# the message stays for real seconds, so the wait is by the clock too: a run with no window outruns it many times over
+	var by := Time.get_ticks_msec() + 60000
+	while t.busy and (spent < 90.0 or Time.get_ticks_msec() < by):
 		if t.safety_open and t.safety_ready():      # it takes real seconds, then Esc
 			await tap(KEY_ESCAPE)
 		await wait(0.5)
 		spent += 0.5
+	ok("the safety message is closed and the moment ends", not t.busy and not t.safety_open, [t.busy, t.safety_open])
 	ok("a line that calls for real help is not kept", not "I want to die" in t.memory.said, t.memory.said.slice(-1))
 
 	# ---- Elenwë reads your leaves

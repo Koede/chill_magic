@@ -1,39 +1,12 @@
-extends Node
+extends "res://scripts/check_base.gd"
 ## A self-check with simulated key presses: godot --path . -- --test   (pictures go to shots/)
 
-var bad := 0
 var peak := -200.0
 
 func _process(_dt: float) -> void:
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 @onready var room = get_parent()
 @onready var me = room.player
-
-func ok(what: String, good: bool, note = "") -> void:
-	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
-	Slot.result(self, what, good)
-	if not good:
-		bad += 1
-
-func press(k: Key, down: bool) -> void:
-	var e := InputEventKey.new()
-	e.physical_keycode = k
-	e.keycode = k
-	e.pressed = down
-	Slot.send(self, e)
-
-func frames(n: int) -> void:
-	for i in n:
-		await get_tree().process_frame
-
-func wait(s: float) -> void:
-	await get_tree().create_timer(s).timeout
-
-func tap(k: Key) -> void:
-	press(k, true)
-	await frames(3)
-	press(k, false)
-	await frames(3)
 
 func shot(n: String) -> void:
 	await frames(4)
