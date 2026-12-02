@@ -96,6 +96,7 @@ One at a time: `python scripts/godot/grid_run.py --headless --path godot/CircleR
 | Name | What follows | What it covers |
 |---|---|---|
 | `web` | (`node scripts/godot/extract_web_parity.mjs --check`) | `data/web_parity.json` matches the web game |
+| `paritylist` | (`python scripts/godot/parity_list.py --check`) | the feature list `data/parity.json` is complete and `docs/godot_parity.md` is made from it |
 | `parity:load` | `--script res://scripts/parity.gd -- --load-test` | scenes, scripts and models load clean, nothing missing |
 | `parity:lines` | `... -- --lines-test` | every web line, word for word, and it fits the screen |
 | `parity:objects` | `... -- --objects-test` | circle room furniture and objects where the web room has them |

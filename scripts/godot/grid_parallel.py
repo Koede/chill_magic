@@ -9,8 +9,8 @@
     python scripts/godot/grid_parallel.py --list [checks]         what would be run, and the command for each
 
 Names: a flag without its dashes ("bedtest", "walktest@bath" in the bath, "a+b" for two flags), "feat:<feature>",
-"wing:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "audio" and "web" (the data read out of
-the web game is up to date). Every check ends in one line, "passed" or "FAILED", and the exit code is 1 if any failed.
+"wing:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "audio", "web" (the data read out of
+the web game is up to date) and "paritylist" (the feature list of data/parity.json is complete). Every check ends in one line, "passed" or "FAILED", and the exit code is 1 if any failed.
 SKIP lines are not failures.
 
 Each check takes a cell on screen (scripts/godot/grid_run.py), at most nine at once. Runs that pass are
@@ -41,8 +41,8 @@ PARITY = ["load", "lines", "objects", "interact", "save", "anim", "sit", "passab
 FEATURES = ["talk", "hug", "kiss", "pat", "dance", "walk", "bed", "tea", "stars", "bottle", "gifts", "greet", "desk", "tea_table",
             "lanterns", "roof", "curtains", "safety", "menu", "kissframe", "leave", "waltz", "wash", "mirror", "pipe", "tub"]
 WINGS = sorted(f.stem for f in (GAME / "scenes" / "wings").glob("*.tscn"))
-CHECKS = (["web"] + [f"parity:{p}" for p in PARITY]
-          + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
+CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
+          + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
              "triggerstest", "hallwaytest", "castle", "audio"]
@@ -76,6 +76,8 @@ def what_to_run(name: str) -> tuple[str, str, list]:
 def command_for(name: str) -> list:
     if name == "web":
         return ["node", "scripts/godot/extract_web_parity.mjs", "--check"]
+    if name == "paritylist":      # data/parity.json is complete and docs/godot_parity.md is made from it
+        return [sys.executable, "scripts/godot/parity_list.py", "--check"]
     script, scene, flags = what_to_run(name)
     # no film of every tenth of a second per process (they would overwrite each other): each check takes its own pictures
     flags = [*flags, "--photos=0"]
@@ -94,7 +96,7 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
     direct = "--direct" in sys.argv
     try:
         result = subprocess.run(command_for(name), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                timeout=900 if direct or name == "web" else None)      # in the grid, grid_run keeps the time
+                                timeout=900 if direct or name in ("web", "paritylist") else None)      # in the grid, grid_run keeps the time
     except subprocess.TimeoutExpired:
         return name, 0, [(1, "stopped without finishing (timeout)")]
     out = result.stdout + ("\n" + result.stderr if direct else "")      # the engine's own errors come on the other stream
@@ -154,7 +156,7 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
     unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in OPTIONS and not re.fullmatch(r"--jobs=[1-9]", a)]
-    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:")) or a in ("web", "audio", "castle")
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:")) or a in ("web", "paritylist", "audio", "castle")
                                         or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")
