@@ -25,14 +25,14 @@ Linear issue
 
 | Step | What happens | What it produces | It moves on when |
 |---|---|---|---|
-| 1. Linear | Read the issue and its comments; check the design bible for decisions | The task and what "done" means | The task is clear, or a question has gone to you |
+| 1. Linear | Read the issue and its comments; check the design bible for decisions; write one "done when" line on the issue | The task and its "done when" line | The line is written before any worker starts |
 | 2. Duplicate check | `who_is_doing.py --fetch`, `debug_board.py show`, running workers, branches, done issues | Confirmation nobody else has it | It is unclaimed and not already done |
 | 3. Claim and assign | Mark it on the debug board; give one worker the files | A worker with its own copy and branch | The files have one owner |
 | 4. Build | Change existing files; follow the art, content and budget rules | Commits on the worker's branch | The change is committed |
 | 5. Test | Logic checks with no window: `grid_run.py --headless` on that area only | Pass and fail counts, key moments | Nothing fails; no check was loosened |
-| 6. Visual check | Only where a look or motion is judged: up to 9 windows in a 3x3 grid, one problem each | Pictures, read one by one; before-and-after sheets for you | The picture shows the fault is gone; own debug pictures are deleted |
+| 6. Visual check | Only where a look or motion is judged: up to 9 windows in a 3x3 grid, one problem each | A before-and-after sheet for every visual fix | I close the clearly fixed ones and send you only the doubtful ones; own debug pictures are deleted |
 | 7. Stage | Merge the branch into `claude/p-function` | One combined version | It merges cleanly |
-| 8. Combined check | Lint, bug, render, collisions, animations, over every room and routine | Results, and a list of what no check reaches | Every check ran and passed |
+| 8. Combined check | Runs as soon as two or three branches are ready: lint, bug, render, collisions, animations, over every room and routine | Results, and a list of what no check reaches | Every check ran and passed |
 | 9. Merge | Into `claude/godot-anim` | The version you launch | After step 8 only |
 | 10. Linear | Close finished issues; comment on partly finished ones; add new ones worth having | An accurate issue list | New ones wait for your go-ahead |
 | 11. Report | Fixed, merged, not verified, questions | A short message, sheets where useful | You have answered anything that needs you |
@@ -42,6 +42,15 @@ When a step fails:
 - **Combined check fails:** nothing merges; the fault goes back to the owner of those files.
 - **A pass cannot be judged by a check** (sound, feel, taste): it is sent to you, and the issue stays open.
 - **A design decision is needed:** the question comes to you; other work carries on.
+
+## Limits and order
+
+- **Batches:** merge as soon as two or three branches are ready; don't wait for the slowest worker.
+- **Workers:** at most 3 that run Godot, plus 2 that don't (web, documents).
+- **Reports:** a worker reports after about 45 minutes with whatever is finished.
+- **Order:** what you would notice in play. First release blockers (the stand-in owl 260, things an export would lose 271), then rooms you already use, then new castle rooms.
+- **Routines:** once `docs/routines/` exists, each routine's file is its checklist for the bug, collision and animation passes.
+- **Questions:** collected and asked once per batch, unless one blocks work.
 
 ## How I work
 
@@ -90,9 +99,9 @@ Five passes, each over the whole building and every routine. Anything a pass can
 
 ## Next waves
 
-1. Castle porting and exporter: 189, 190, 191, 209, 211, 250, 252, 253, 122.
-2. Model size and finish: 135, 136, 157, 182, 184.
-3. Performance and remaining items: 53, 248, 123, 133, 181.
+1. Release blockers: 260 (needs your choice of owl), the rest of 271.
+2. Rooms you already use: model size and finish (135, 136, 157, 182, 184), performance and the rest (53, 123, 133, 181, 248).
+3. Castle porting and exporter: 189, 190, 191, 209, 211, 250, 252, 253, 122.
 4. Unbuilt castle phases (about 20 issues), room by room.
 
 ## Waiting on you, or parked
