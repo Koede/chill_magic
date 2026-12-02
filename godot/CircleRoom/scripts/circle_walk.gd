@@ -6,6 +6,7 @@ extends "res://scripts/room_folk.gd"
 
 const Gait := preload("res://scripts/simple_walk.gd")
 const CELL := 0.12
+const GET_UP := 9.0             # radians a second, the fastest a bone unfolds as she gets up to walk in a moment
 const ARM_TURN := 14.0          # radians a second, the fastest an arm bone turns while a hand is led somewhere
 const SPEED := 0.85
 const SIZE := 64
@@ -279,6 +280,16 @@ func taken(p: Vector2, whos: Array) -> bool:
 		elif g.at.distance_to(p) < BESIDE or (not g.path.is_empty() and g.path[-1].distance_to(p) < BESIDE):
 			return true
 	return false
+
+# how far it is to walk from one point to another, round you and the furniture
+func walk_length(from: Vector2, to: Vector2, keep_clear: Vector2) -> float:
+	var way := _way(from, to, keep_clear, ROOM_FOR_HER + 0.06, "", ROOM_FOR_HER)
+	if way.is_empty():
+		return 1e6
+	var far: float = way[-1].distance_to(to)      # a seat is no cell of its own: the walk ends beside it
+	for i in range(1, way.size()):
+		far += way[i - 1].distance_to(way[i])
+	return far
 
 # somewhere to stop near `to` that is not the other one's place
 func _apart(who: String, to: Vector2) -> Vector2:
@@ -585,7 +596,12 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 			moving = step > 0.0
 		var stand: Dictionary = _named_pose(f, f.pose_data.stand.bones)
 		for i in stand:
-			f.clean[i] = f.clean[i].slerp(stand[i], 1.0 - exp(-8.0 * dt * quick))
+			var from: Quaternion = f.clean[i]
+			var apart: float = from.angle_to(stand[i])
+			var k: float = 1.0 - exp(-8.0 * dt * quick)
+			if apart * k > GET_UP * dt * quick:      # from kneeling her shins are half a turn out
+				k = GET_UP * dt * quick / apart
+			f.clean[i] = from.slerp(stand[i], k)
 			skel.set_bone_pose_rotation(i, f.clean[i])
 		f.gait = lerpf(f.gait, 1.0 if moving else 0.0, 1.0 - exp(-7.0 * dt * quick))
 		var size: Vector3 = f.stand_in.global_basis.get_scale()

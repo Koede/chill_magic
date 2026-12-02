@@ -80,6 +80,14 @@ func _judge() -> void:
 				worst = k
 		var good: bool = deep <= LIMITS[kind]
 		var what: String = "%s: %s" % [section, "nothing comes nearer than your eyes' own glass" if kind == "camera" else "they never pass through each other"]
+		if m.looks == 0:      # this section never looked: neither passed nor failed
+			print("SKIP " + what + "  not measured: this section takes no looks")
+			continue
+		if m.blind():      # a look without a renderer sees nothing of them, so it may not pass
+			print("FAIL " + what + "  not measured: no renderer to bake their meshes (run it in a window)")
+			Slot.result(self, what, false)
+			bad += 1
+			continue
 		print(("PASS " if good else "FAIL ") + what + "  %.1f cm %s" % [deep * 100.0, worst])
 		Slot.result(self, what, good)
 		if not good:
@@ -414,7 +422,7 @@ func do_heads() -> void:
 # floating hearts: on the screen, not on one another, not over a line, wherever you are looking
 func do_hearts() -> void:
 	var c := centre()
-	for how in ["close", "turned away", "head above the view", "in bed"]:
+	for how in ["close", "turned away", "head high in the view", "head above the view", "in bed"]:
 		if how == "in bed":
 			await t.get_into_bed()
 			await wait(1.0)
@@ -422,6 +430,8 @@ func do_hearts() -> void:
 			face("elenwe", 0.6)
 			if how == "turned away":
 				room.player.yaw += PI
+			if how == "head high in the view":
+				room.player.pitch = -0.7
 			if how == "head above the view":
 				room.player.pitch = -1.3
 		await wait(0.3)
@@ -436,6 +446,7 @@ func do_hearts() -> void:
 		var off := 0
 		var stacked := 0
 		var over := 0
+		var on_face := 0
 		var frames := 0
 		while not t.floating.is_empty() and frames < 600:
 			await get_tree().process_frame
@@ -448,10 +459,14 @@ func do_hearts() -> void:
 				for k in range(i + 1, rects.size()):
 					if rects[i].grow(-3.0).intersects(rects[k].grow(-3.0)):
 						stacked += 1
+				for who in ["elenwe", "juniper"]:
+					var shown: Rect2 = t.face_on_screen(who)
+					if shown.has_area() and shown.grow(-4.0).intersects(rects[i]):
+						on_face += 1
 				for l: Label in [t.say_label, t.you_label]:
 					if l.text != "" and l.is_visible_in_tree() and l.get_global_rect().grow(-4.0).intersects(rects[i]):
 						over += 1
-		ok("hearts %s: all seen, on screen, apart and off the lines" % how, made == 5 and frames > 5 and off == 0 and stacked == 0 and over == 0, {"made": made, "frames": frames, "off": off, "stacked": stacked, "over": over})
+		ok("hearts %s: all seen, on screen, apart, off the lines and off every face" % how, made == 5 and frames > 5 and off == 0 and stacked == 0 and over == 0 and on_face == 0, {"made": made, "frames": frames, "off": off, "stacked": stacked, "over": over, "on a face": on_face})
 		t.say_label.text = ""
 		t.you_label.text = ""
 	await t.get_up()
