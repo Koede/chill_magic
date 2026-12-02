@@ -191,8 +191,7 @@ static func dress_room(room: Node3D) -> int:
 
 # ---------------------------------------------------------------- the slab-built furniture
 ## Where the settee, the vanity and the two bath caddies stand, in the room.
-const SOFTENED := [AABB(Vector3(2.62, -0.02, 5.28), Vector3(1.16, 1.0, 1.08)), AABB(Vector3(-0.08, -0.02, 2.14), Vector3(0.78, 1.24, 2.72)),
-		AABB(Vector3(4.12, 0.0, 1.36), Vector3(0.24, 0.22, 0.48)), AABB(Vector3(2.04, 0.0, 1.36), Vector3(0.24, 0.22, 0.48))]
+const SOFTENED := [AABB(Vector3(2.62, -0.02, 5.28), Vector3(1.16, 1.0, 1.08)), AABB(Vector3(-0.08, -0.02, 2.14), Vector3(0.78, 1.24, 2.72))]
 const ROUND := 0.018        ## the radius an edge is rounded to, less on thin boards
 
 ## Every plain box of that furniture gets rounded edges, keeping its size, material and picture. Returns how many.
