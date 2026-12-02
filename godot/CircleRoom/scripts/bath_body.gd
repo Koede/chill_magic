@@ -119,9 +119,10 @@ const RAIL := Vector2(-0.02, 2.30)       # the middle of the rail: y, z
 const RAIL_R := 0.022
 static var rail_ankle := Vector2(0.05, 2.21)       # where the ankle joint goes: y, z
 static var rail_tip := 1.2                         # how far the toes come up from walking flat, radians
+static var rail_over := Vector2(0.12, 2.08)        # y, z: on the way up your heels come back and over the rail, never through it
 
 # w 0 leaves the legs as they are, 1 has the heels on the rail
-static func legs_to_rail(sk: Skeleton3D, w: float) -> void:
+static func legs_to_rail(sk: Skeleton3D, w: float, aside := 0.0) -> void:
 	if w <= 0.0:
 		return
 	for sd in ["L", "R"]:
@@ -142,7 +143,10 @@ static func legs_to_rail(sk: Skeleton3D, w: float) -> void:
 		var rests := not arm.has(-1) and hand.origin.distance_to(Geometry3D.get_closest_point_to_segment(hand.origin, hip, knee)) < 0.2
 		var l1 := hip.distance_to(knee)
 		var l2 := knee.distance_to(foot)
-		var to := Vector3(hip.x, rail_ankle.x, rail_ankle.y) - hip
+		var heel := Vector3(hip.x + aside, rail_ankle.x - 0.02 * aside, rail_ankle.y)      # angled legs reach a touch less far down
+		var over := Vector3(lerpf(foot.x, heel.x, 0.5), rail_over.x, rail_over.y)
+		var goal := foot.lerp(over, w).lerp(over.lerp(heel, w), w)
+		var to := goal - hip
 		var d := clampf(to.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.002)
 		var dir := to.normalized()
 		var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
@@ -154,9 +158,11 @@ static func legs_to_rail(sk: Skeleton3D, w: float) -> void:
 		_turn(sk, bones[2], Basis(Vector3.RIGHT, -rail_tip) * flat)
 		sk.set_bone_pose_rotation(bones[3], sk.get_bone_rest(bones[3]).basis.get_rotation_quaternion())
 		for k in 4:
-			sk.set_bone_pose_rotation(bones[k], (was[k] as Quaternion).slerp(sk.get_bone_pose_rotation(bones[k]), w))
+			sk.set_bone_pose_rotation(bones[k], (was[k] as Quaternion).slerp(sk.get_bone_pose_rotation(bones[k]), smoothstep(0.0, 0.25 if k < 2 else 1.0, w)))
 		if rests:      # a hand lying on your thigh goes up with it
-			var turn := Quaternion(along, (sk.global_transform * sk.get_bone_global_pose(bones[1]).origin - hip).normalized())
+			var now := (sk.global_transform * sk.get_bone_global_pose(bones[1]).origin - hip).normalized()
+			now.x = along.x      # up with it, not out to the side: that folded the arm into itself
+			var turn := Quaternion(along, now.normalized())
 			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)))
 
 # an arm carried to a new place for its hand, the elbow staying on the side it was

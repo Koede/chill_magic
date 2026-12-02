@@ -480,7 +480,7 @@ func _pose(dt: float) -> void:
 		if root >= 0:
 			you_skel.set_bone_pose_position(root, Vector3(f0.you.p[0], f0.you.p[1], f0.you.p[2]))
 		legs_up = _legs_up()
-		BathBody.legs_to_rail(you_skel, legs_up)
+		BathBody.legs_to_rail(you_skel, legs_up, MAKE_ROOM)
 		# no head in this model: fold the neck away so looking down never shows into it
 		var neck := you_skel.find_bone("J_Bip_C_Neck")
 		if neck >= 0:
@@ -588,9 +588,9 @@ func _legs_up() -> float:
 const COME_ROUND := {"sit": [24, 73]}                          # leaves her place by the basins, is at the tub's edge
 const KNEEL_IN := {"step1": [150, 166, 196, 212, 0.1]}         # starts down, is down, starts up, is up, how far
 # in the goodbye Elenwe's way cuts across the corner of the water: she goes by on the deck
-# in the rinse your feet are on the rail (row 73): she comes to them a little higher and further off than the recording, and
-# leaves them further to the side, so her hands pass your shins. [starts, is there, starts back, is back, how far]
-const BY_YOUR_FEET := {"step1": [[150, 157, 166, 176, Vector3(0.0, 0.07, 0.1)], [184, 195, 207, 222, Vector3(-0.28, 0.0, 0.0)]]}
+# in the rinse your feet are on the rail (row 73), a little to the far side of her, so she kneels by them and not through
+# them.
+const MAKE_ROOM := 0.19
 const PAST_CORNER := {"finish": [20, 32, 40, 52, 0.16]}       # starts aside, is aside, starts back, is back, how far (x)
 func _out_of_your_view(who: String, node: Node3D) -> void:
 	var f := t * float(data.fps)
@@ -599,12 +599,6 @@ func _out_of_your_view(who: String, node: Node3D) -> void:
 			var c: Array = PAST_CORNER[take_name]
 			node.global_position.x += c[4] * smoothstep(c[0], c[1], f) * (1.0 - smoothstep(c[2], c[3], f))
 		return
-	if BY_YOUR_FEET.has(take_name):      # round your feet on the rail, not through them; what she carries comes too
-		for d in BY_YOUR_FEET[take_name]:
-			var by: Vector3 = d[4] * smoothstep(d[0], d[1], f) * (1.0 - smoothstep(d[2], d[3], f))
-			node.global_position += by
-			at_second = node.global_position
-			drawn += by
 	if KNEEL_IN.has(take_name):
 		var d: Array = KNEEL_IN[take_name]
 		node.global_position.y -= d[4] * smoothstep(d[0], d[1], f) * (1.0 - smoothstep(d[2], d[3], f))
@@ -678,8 +672,7 @@ func _carry_along(i: int, placed: bool) -> void:
 		if n == null or not n.visible:
 			continue
 		var at: Vector3 = n.global_transform * n.get_aabb().get_center() if n is MeshInstance3D else n.global_position
-		var by_feet: bool = BY_YOUR_FEET.has(take_name) and at.y > -0.05 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5
-		if at.y > 0.4 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5 and at.x < 1.9 or by_feet:
+		if at.y > 0.4 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5 and at.x < 1.9:
 			n.global_position += drawn
 
 func _cue(kind: String, a: Array) -> void:
