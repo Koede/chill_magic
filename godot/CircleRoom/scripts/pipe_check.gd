@@ -224,6 +224,10 @@ func _ready() -> void:
 			await until(func(): return p.guest.get("phase", "") == "hold")
 			await shot(who + "_enjoying")
 			faces_are_clear(who + " draws")
+			var skel := Folk._find_skel(b.folk[p.WHO[who]])
+			var knuckle := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_Middle1" % ("R" if who == "wynn" else "L"))).origin
+			var gap: float = knuckle.distance_to(p.pipe.global_position)
+			ok(who + " has the pipe in her fingers, not beside her hand (FWI-255, item 163)", gap < 0.06, gap)
 			await face(who, who + "_face_draw")
 			if coughing:
 				await until(func(): return p.acting.doing(who) == "cough")
