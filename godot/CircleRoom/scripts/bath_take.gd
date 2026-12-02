@@ -471,12 +471,18 @@ func _pose(dt: float) -> void:
 	if you != null and f0.you != null:
 		you.visible = f0.you.show
 		you_skel.global_transform = _xf(f0.you.x, f1.you.x, k)
+		for s in take.pack.you.still:      # back first, every frame, so reaching for the rail never builds on itself
+			_set_bone(you_skel, "you", int(s), _quat(take.pack.you.still[s]))
 		var moving: Array = take.pack.you.moving
 		for m in moving.size():
 			_set_bone(you_skel, "you", int(moving[m]), _quat(f0.you.q[m]).slerp(_quat(f1.you.q[m]), k))
 		var root: int = you_bones[0]
 		if root >= 0:
 			you_skel.set_bone_pose_position(root, Vector3(f0.you.p[0], f0.you.p[1], f0.you.p[2]))
+		var thigh := _thigh()
+		legs_up = _legs_up()
+		BathBody.legs_to_rail(you_skel, legs_up)
+		lap_turn = thigh.signed_angle_to(_thigh(), Vector3.RIGHT)      # the linen over your lap goes up with your legs
 		# no head in this model: fold the neck away so looking down never shows into it
 		var neck := you_skel.find_bone("J_Bip_C_Neck")
 		if neck >= 0:
@@ -489,6 +495,10 @@ func _pose(dt: float) -> void:
 	for c in cloth.size():
 		cloth[c].visible = f0.cloth[c].show
 		cloth[c].global_transform = _xf(f0.cloth[c].x, f1.cloth[c].x, k)
+		if c == 1 and absf(lap_turn) > 0.001:
+			var hip: Vector3 = you_skel.global_transform * you_skel.get_bone_global_pose(you_skel.find_bone("J_Bip_L_UpperLeg")).origin
+			hip.x = cloth[c].global_position.x
+			cloth[c].global_transform = Transform3D(Basis(), hip) * Transform3D(Basis(Vector3.RIGHT, lap_turn)) * Transform3D(Basis(), -hip) * cloth[c].global_transform
 	# water running from whatever is tipped
 	for s in streams.size():
 		var on_: bool = s < f0.lips.size()
@@ -563,12 +573,35 @@ func _step_round(node: Node3D, dt: float) -> void:
 	node.global_position += aside
 	drawn += aside
 
+# The leg wash (design bible row 73): in the rinse, as she comes to your feet with the brush, your legs reach out and your
+# heels lie on the rail, and stay there until you climb out. [frames: they start, they are there] and in the climb the same back.
+const LEGS_OUT := {"step1": [112, 146]}
+const LEGS_IN := {"step2": [0, 20]}
+var legs_up := 0.0
+var lap_turn := 0.0
+func _legs_up() -> float:
+	var f := t * float(data.fps)
+	if LEGS_OUT.has(take_name):
+		return smoothstep(LEGS_OUT[take_name][0], LEGS_OUT[take_name][1], f)
+	if LEGS_IN.has(take_name):
+		return 1.0 - smoothstep(LEGS_IN[take_name][0], LEGS_IN[take_name][1], f)
+	return 0.0
+
+func _thigh() -> Vector3:
+	var a := you_skel.get_bone_global_pose(you_skel.find_bone("J_Bip_L_UpperLeg")).origin
+	var c := you_skel.get_bone_global_pose(you_skel.find_bone("J_Bip_L_LowerLeg")).origin
+	var d := you_skel.global_basis * (c - a)
+	return Vector3(0.0, d.y, d.z).normalized()
+
 # The recorded way to her place in the sit goes straight over the water in front of you, looked up at as you go down, and
 # at your feet she hangs just above it. Instead she comes round behind the bath along the deck, over the same frames, and
 # at your feet she kneels down into the water (design bible rows 42 and 69). Frames are the recording's.
 const COME_ROUND := {"sit": [24, 73]}                          # leaves her place by the basins, is at the tub's edge
 const KNEEL_IN := {"step1": [150, 166, 196, 212, 0.1]}         # starts down, is down, starts up, is up, how far
 # in the goodbye Elenwe's way cuts across the corner of the water: she goes by on the deck
+# in the rinse your feet are on the rail (row 73): she comes to them a little higher and further off than the recording, and
+# leaves them further to the side, so her hands pass your shins. [starts, is there, starts back, is back, how far]
+const BY_YOUR_FEET := {"step1": [[150, 157, 166, 176, Vector3(0.0, 0.07, 0.1)], [184, 195, 207, 222, Vector3(-0.28, 0.0, 0.0)]]}
 const PAST_CORNER := {"finish": [20, 32, 40, 52, 0.16]}       # starts aside, is aside, starts back, is back, how far (x)
 func _out_of_your_view(who: String, node: Node3D) -> void:
 	var f := t * float(data.fps)
@@ -577,6 +610,12 @@ func _out_of_your_view(who: String, node: Node3D) -> void:
 			var c: Array = PAST_CORNER[take_name]
 			node.global_position.x += c[4] * smoothstep(c[0], c[1], f) * (1.0 - smoothstep(c[2], c[3], f))
 		return
+	if BY_YOUR_FEET.has(take_name):      # round your feet on the rail, not through them; what she carries comes too
+		for d in BY_YOUR_FEET[take_name]:
+			var by: Vector3 = d[4] * smoothstep(d[0], d[1], f) * (1.0 - smoothstep(d[2], d[3], f))
+			node.global_position += by
+			at_second = node.global_position
+			drawn += by
 	if KNEEL_IN.has(take_name):
 		var d: Array = KNEEL_IN[take_name]
 		node.global_position.y -= d[4] * smoothstep(d[0], d[1], f) * (1.0 - smoothstep(d[2], d[3], f))
@@ -650,7 +689,8 @@ func _carry_along(i: int, placed: bool) -> void:
 		if n == null or not n.visible:
 			continue
 		var at: Vector3 = n.global_transform * n.get_aabb().get_center() if n is MeshInstance3D else n.global_position
-		if at.y > 0.4 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5 and at.x < 1.9:
+		var by_feet: bool = BY_YOUR_FEET.has(take_name) and at.y > -0.05 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5
+		if at.y > 0.4 and Vector2(at.x - at_second.x, at.z - at_second.z).length() < 0.5 and at.x < 1.9 or by_feet:
 			n.global_position += drawn
 
 func _cue(kind: String, a: Array) -> void:
