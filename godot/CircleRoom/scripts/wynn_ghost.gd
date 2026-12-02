@@ -64,6 +64,7 @@ var _talk := 0.0
 var _take := ""
 var _take_t := 0.0
 var _calm := 1.0
+var ribbon := 0                  # corners of the bow at her waist, drawn pale (the check reads it)
 var spent := 0                   # microseconds of her own script work, and the frames it covered (the check reads them)
 var frames := 0
 
@@ -194,6 +195,43 @@ func _measure_dress() -> void:
 			m.set_shader_parameter("yoke", chest - 0.055)
 			m.set_shader_parameter("cloth", Folk.WRAP_COLOUR)
 
+# The little bow at the front of her waist: loose strips of a few triangles each, which in the dress's own blue read as
+# dark slits in it. Found as the dress's small loose pieces there, and drawn in its pale trim, as a bow (FWI-151, 255).
+func _ribbon(v: PackedVector3Array, index: PackedInt32Array) -> Array:
+	var weld := {}
+	var same := PackedInt32Array()
+	for p in v:
+		var key := Vector3i((p * 4000.0).round())
+		if not weld.has(key):
+			weld[key] = weld.size()
+		same.append(weld[key])
+	var group := range(weld.size())
+	var top := func(x: int) -> int:
+		while group[x] != x:
+			group[x] = group[group[x]]
+			x = group[x]
+		return x
+	for t in range(0, index.size(), 3):
+		var one: int = top.call(same[index[t]])
+		group[top.call(same[index[t + 1]])] = one
+		group[top.call(same[index[t + 2]])] = one
+	var pieces := {}      # piece -> [its vertices, its box]
+	for i in index:
+		var piece: int = top.call(same[i])
+		if not pieces.has(piece):
+			pieces[piece] = [[], AABB(v[i], Vector3.ZERO)]
+		pieces[piece][0].append(i)
+		pieces[piece][1] = (pieces[piece][1] as AABB).expand(v[i])
+	var waist := skel.get_bone_global_rest(skel.find_bone("J_Bip_C_Spine")).origin.y
+	var out := {}
+	for p in pieces.values():
+		var box: AABB = p[1]
+		var middle := box.get_center()
+		if p[0].size() <= 40 * 3 and box.get_longest_axis_size() < 0.14 and absf(middle.x) < 0.1 and middle.z < 0.0 and absf(middle.y - waist) < 0.12:
+			for i in p[0]:
+				out[i] = true
+	return out.keys()
+
 # the mist is measured on her as she was modelled, so each vertex carries its rest place. The old pearl surfaces are
 # invisible in the bath (folk.gd), tens of thousands of triangles drawn for nothing: they are left out.
 func _rest_heights(mi: MeshInstance3D, kinds: Array) -> void:
@@ -211,6 +249,10 @@ func _rest_heights(mi: MeshInstance3D, kinds: Array) -> void:
 			custom[i * 4] = v[i].x
 			custom[i * 4 + 1] = v[i].y
 			custom[i * 4 + 2] = v[i].z
+		if kinds[s] == "cloth":
+			for i in _ribbon(v, a[Mesh.ARRAY_INDEX]):
+				custom[i * 4 + 3] = 1.0
+				ribbon += 1
 		a[Mesh.ARRAY_CUSTOM0] = custom
 		var flags := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		if a[Mesh.ARRAY_BONES].size() == v.size() * 8:
@@ -338,7 +380,7 @@ func _find_lap() -> void:
 		var shin := skel.find_bone("J_Bip_%s_LowerLeg" % side)
 		var out := signf(skel.get_bone_global_rest(leg).origin.x)
 		# [panel, [how far along the thigh, how far above it, how far outward] for its middle joint and its end]
-		for panel in [["Front", [[0.55, 0.118, 0.008], [1.04, 0.088, 0.012]]], ["Side", [[0.48, 0.0, 0.124], [0.94, -0.055, 0.112]]]]:
+		for panel in [["Front", [[0.55, 0.118, 0.008], [1.04, 0.088, 0.012]]], ["Side", [[0.48, 0.004, 0.106], [0.94, -0.085, 0.08]]]]:
 			var bones := []
 			for n in ["0", "1", "2", "2_end"]:
 				bones.append(skel.find_bone("J_Sec_%s_Skirt%s%s" % [side, panel[0], n]))
