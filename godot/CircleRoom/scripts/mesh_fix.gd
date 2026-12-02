@@ -79,12 +79,21 @@ func _circle(room: Node3D) -> void:
 	_books(room)
 	_bulbs(room)
 	_under_vault(room)
+	_clear_globes(room)
 
 # the two bookcases in the desk alcove stood square into its arch, their outer tops cut off by the vault in a ragged line
 # (FWI-199): their sides, backs and top boards are cut again to the curve, and a moulding follows it over the corner
 const VAULT := Vector3(0.748, 1.35, 0.624)      # the alcove's arch, a hair inside: half width, spring, rise
 const CASES := ["n106", "n107", "n108", "n68", "n70", "n71"]
 const CASE_TOPS := ["n107", "n70"]
+
+# A lantern's globe, a finger's breadth from its own light, threw a shadow over the whole wall, with hard pale triangles
+# where the light slipped between its faces (FWI-126): the glass casts none
+func _clear_globes(room: Node3D) -> void:
+	for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		var m: Material = mi.get_active_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null
+		if m != null and m.resource_name == "Lantern_01_glass":
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _arch(lower: float) -> PackedVector2Array:
 	var out := PackedVector2Array([Vector2(-VAULT.x + lower, -0.1)])
@@ -726,9 +735,7 @@ func _lantern_glass() -> void:
 			if not flame:
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 				m.albedo_color.a = 0.6
-			# neither casts a shadow: a globe a finger's breadth from its own light threw one over the whole wall, with hard pale
-			# triangles where the light slipped between its faces (FWI-126)
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flame else mi.cast_shadow
 
 # the stove was a black box: its glowing grate sat inside the plate meant to frame it, and it had no door to speak of
 func _stove() -> void:
