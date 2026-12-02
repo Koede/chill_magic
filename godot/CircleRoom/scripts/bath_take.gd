@@ -477,6 +477,10 @@ func _pose(dt: float) -> void:
 		var root: int = you_bones[0]
 		if root >= 0:
 			you_skel.set_bone_pose_position(root, Vector3(f0.you.p[0], f0.you.p[1], f0.you.p[2]))
+		var thigh := _thigh()
+		legs_up = _legs_up()
+		BathBody.legs_to_rail(you_skel, legs_up)
+		lap_turn = thigh.signed_angle_to(_thigh(), Vector3.RIGHT)      # the linen over your lap goes up with your legs
 		# no head in this model: fold the neck away so looking down never shows into it
 		var neck := you_skel.find_bone("J_Bip_C_Neck")
 		if neck >= 0:
@@ -489,6 +493,10 @@ func _pose(dt: float) -> void:
 	for c in cloth.size():
 		cloth[c].visible = f0.cloth[c].show
 		cloth[c].global_transform = _xf(f0.cloth[c].x, f1.cloth[c].x, k)
+		if c == 1 and absf(lap_turn) > 0.001:
+			var hip: Vector3 = you_skel.global_transform * you_skel.get_bone_global_pose(you_skel.find_bone("J_Bip_L_UpperLeg")).origin
+			hip.x = cloth[c].global_position.x
+			cloth[c].global_transform = Transform3D(Basis(), hip) * Transform3D(Basis(Vector3.RIGHT, lap_turn)) * Transform3D(Basis(), -hip) * cloth[c].global_transform
 	# water running from whatever is tipped
 	for s in streams.size():
 		var on_: bool = s < f0.lips.size()
@@ -562,6 +570,26 @@ func _step_round(node: Node3D, dt: float) -> void:
 	aside = aside.move_toward(want, dt * 2.0)
 	node.global_position += aside
 	drawn += aside
+
+# The leg wash (design bible row 73): in the rinse, as she comes to your feet with the brush, your legs reach out and your
+# heels lie on the rail, and stay there until you climb out. [frames: they start, they are there] and in the climb the same back.
+const LEGS_OUT := {"step1": [112, 146]}
+const LEGS_IN := {"step2": [0, 20]}
+var legs_up := 0.0
+var lap_turn := 0.0
+func _legs_up() -> float:
+	var f := t * float(data.fps)
+	if LEGS_OUT.has(take_name):
+		return smoothstep(LEGS_OUT[take_name][0], LEGS_OUT[take_name][1], f)
+	if LEGS_IN.has(take_name):
+		return 1.0 - smoothstep(LEGS_IN[take_name][0], LEGS_IN[take_name][1], f)
+	return 0.0
+
+func _thigh() -> Vector3:
+	var a := you_skel.get_bone_global_pose(you_skel.find_bone("J_Bip_L_UpperLeg")).origin
+	var c := you_skel.get_bone_global_pose(you_skel.find_bone("J_Bip_L_LowerLeg")).origin
+	var d := you_skel.global_basis * (c - a)
+	return Vector3(0.0, d.y, d.z).normalized()
 
 # The recorded way to her place in the sit goes straight over the water in front of you, looked up at as you go down, and
 # at your feet she hangs just above it. Instead she comes round behind the bath along the deck, over the same frames, and

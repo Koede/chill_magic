@@ -28,6 +28,7 @@ var busy := false
 var step := -1
 var washed := false
 var gen := 0      # bumped on every stand-up so stale timers stop
+var legs_wash := false      # your heels are up on the rail for it (design bible row 73)
 
 func setup(bath: Node3D) -> void:
 	b = bath
@@ -209,6 +210,7 @@ func press() -> void:
 			if not await _wait(3.5): return
 			place("elenwe", "rim", 0.8)
 			place("second", "rim", 0.8)      # beside you for the rinse: sent to your feet she walked and knelt on the air, over you
+			legs_wash = true
 			say("elenwe", "rinse")
 			if not await _wait(RINSE_AT): return
 			_hair_pour(true)
@@ -219,6 +221,7 @@ func press() -> void:
 			if not await _wait(1.5): return
 			_fx("foam", [0.0])
 		2:
+			legs_wash = false
 			say("elenwe", "towel")
 			_carry_towel(TOWEL_HELD, 2.5)
 			place("elenwe", "towel", 2.5)
