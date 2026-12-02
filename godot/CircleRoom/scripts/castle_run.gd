@@ -38,6 +38,8 @@ var opening := false
 var blocks := []                      # [u0, u1, z0, z1] you walk round
 var things := []
 var lamps := []                       # [light, energy, u, reach along the hall, flicker]
+var door_lamp: OmniLight3D            # by your door: it hands over to the daylight
+var rail_light: OmniLight3D           # what comes up over the rail from the library: its fire at night, its windows by day
 var flames := []
 var followers := {}                   # who -> {"path": places, "phase": "in" | "with" | "out" | "home"}
 var said := {}                        # remark number -> already said this visit
@@ -789,9 +791,9 @@ func _lamp(at: Vector3, energy: float, reach: float, u_reach: float, c := AMBER,
 
 func _lamps() -> void:
 	var step: float = (bay[0] - 0.2) / 3.0
-	_lamp(Vector3(step + 0.18, 1.95, 0.55), 0.55, 3.4, 5.0)
+	door_lamp = _lamp(Vector3(step + 0.18, 1.95, 0.55), 0.55, 3.4, 5.0)
 	# the glow of the room below on your boards and posts: the gallery never drops to black
-	_lamp(Vector3(3.5, 2.4, W - 0.3), 0.6, 4.6, 5.0, Color("ffc890"))
+	rail_light = _lamp(Vector3(3.5, 2.4, W - 0.3), 0.6, 4.6, 5.0, Color("ffc890"))
 	var seat: float = run.seat
 	for l in [[Vector3((bay[0] + bay[1]) / 2.0, 1.95, W - 0.12), 180.0, 0.75], [Vector3((bay[1] + bay[2]) / 2.0 + 0.1, 1.95, 0.0), 0.0, 0.8],
 			[Vector3(seat, 2.28, 0.0), 0.0, 0.8], [Vector3(run.doors.charms.at * L - 0.75, 1.98, W - 0.12), 180.0, 0.7],
@@ -1096,8 +1098,20 @@ func _process(dt: float) -> void:
 	for i in near.size():
 		near[i][1].shadow_enabled = in_hall and i < 1 and you.x > 3.6      # near your door the tower is in view through it: its own lights are shadow enough
 	var sky = room.get_node("Sky")
+	_by_day(sky)
 	below.weather(sky, you.x if in_hall else 0.0, dt)
 	_sea(sky)
+
+# By day the rail bay is lit by the library's windows, cool and from over the rail, and the lamp by your door burns low;
+# further in the lanterns take over. A storm greys it; at night it is the warm glow of the room below. No lamp is added.
+func _by_day(sky) -> void:
+	var day: float = below.daylight(sky)
+	door_lamp.light_energy *= 1.0 - 0.6 * day
+	var k: float = rail_light.light_energy / 0.6      # how near you are, as the loop above left it
+	rail_light.light_energy = k * (lerpf(0.6, 3.8, day) + sky.flash * 2.5)
+	rail_light.light_color = Color("ffc890").lerp(below.sky_colour(sky), clampf(day * 1.5, 0.0, 1.0))
+	rail_light.position = Vector3(3.5, 2.4, W - 0.3).lerp(Vector3(2.6, 2.7, W + 0.55), day)
+	rail_light.omni_range = lerpf(5.0, 7.0, day)
 
 func _sea(sky) -> void:
 	var g: float = maxf(sky.gold, sky.dawn)

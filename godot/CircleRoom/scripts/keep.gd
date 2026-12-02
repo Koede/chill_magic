@@ -23,7 +23,7 @@ static func elsewhere(n: Node) -> bool:
 		return false
 	# the candles and the stove: room_fire.gd looks for them here while it builds
 	var hearth = f.get_value("circle", "hearth", {})
-	if hearth is Dictionary and hearth.get("candles", []).size() == preload("res://scripts/room_fire.gd").CANDLES.size():
+	if hearth is Dictionary and hearth.get("candles") is Array and hearth.candles.size() == preload("res://scripts/room_fire.gd").CANDLES.size():
 		Engine.set_meta("hearth", hearth)
 	if f.get_value("game", "scene", ROOM) != BATH:
 		return false
@@ -78,23 +78,32 @@ func snapshot(f: ConfigFile) -> void:
 	f.set_value("sky", "rain", sky.rain)
 	f.set_value("sky", "run", sky.run)
 
+# A saved value of the wrong kind (a hand-edited or damaged file) counts as not saved. Numbers and switches pass for
+# one another.
+static func _like(f: ConfigFile, section: String, key: String, fallback: Variant) -> Variant:
+	var v: Variant = f.get_value(section, key, fallback)
+	var plain := [TYPE_BOOL, TYPE_INT, TYPE_FLOAT]
+	if typeof(v) == typeof(fallback) or (typeof(v) in plain and typeof(fallback) in plain):
+		return v
+	return fallback
+
 func restore(f: ConfigFile, place: bool) -> void:
 	var section := "bath" if is_bath() else "circle"
 	if not is_bath():
 		for k in room.parts:
 			var p: Dictionary = room.parts[k]
-			p.on = bool(f.get_value("parts", k, p.on))
+			p.on = bool(_like(f, "parts", k, p.on))
 			p.t = 1.0 if p.on else 0.0
 			room._pose(p)
-		room.together.violet = bool(f.get_value("circle", "violet", false))
+		room.together.violet = bool(_like(f, "circle", "violet", false))
 		var cozy = room.player.hands.cozy      # these two roll out again as you arrive
-		cozy.bench.on = bool(f.get_value("circle", "bench", cozy.bench.on))
-		cozy.box.on = bool(f.get_value("circle", "box", cozy.box.on))
-		room.get_node("Sky").recall(float(f.get_value("sky", "hour", 22.0)), int(f.get_value("sky", "rain", 1)), bool(f.get_value("sky", "run", true)))
-	if not place or not f.has_section_key(section, "pos"):
+		cozy.bench.on = bool(_like(f, "circle", "bench", cozy.bench.on))
+		cozy.box.on = bool(_like(f, "circle", "box", cozy.box.on))
+		room.get_node("Sky").recall(float(_like(f, "sky", "hour", 22.0)), int(_like(f, "sky", "rain", 1)), bool(_like(f, "sky", "run", true)))
+	if not place or not f.get_value(section, "pos", false) is Vector2:
 		return
 	var pos: Vector2 = f.get_value(section, "pos")
-	var view: Vector2 = f.get_value(section, "view", Vector2())
+	var view: Vector2 = _like(f, section, "view", Vector2())
 	if is_bath():
 		room.pos = room._collide(pos)
 		room.floor_y = room._floor(room.pos)
@@ -102,7 +111,7 @@ func restore(f: ConfigFile, place: bool) -> void:
 		room.pitch = view.y
 		return
 	var me = room.player
-	me.up = bool(f.get_value("circle", "up", false)) and room.parts.ladder.on
+	me.up = bool(_like(f, "circle", "up", false)) and room.parts.ladder.on
 	me.rolled = room.parts.ladder.on
 	me.pos = me.collide(pos)
 	me.floor_y = me.GALLERY if me.up else me.floor_at(me.pos)

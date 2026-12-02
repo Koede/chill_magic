@@ -32,7 +32,8 @@ var dawn := 0.0
 var gold_t := 0.0
 var dawn_t := 0.0
 var flash := 0.0
-var ext_k := 0.0      # how far the 3D world has faded in behind the glass
+var ext_k := 0.0      # whether the 3D world shows behind the glass: from the first frame it is drawn
+var met := false      # the world outside has been put straight to this hour and weather
 
 var room: Node3D
 var outside: SubViewport
@@ -189,6 +190,7 @@ func recall(at: float, weather: int, flows: bool) -> void:
 	rain_level = RAIN[rain]
 	_said_tod = tod
 	_said_rain = rain
+	met = false
 
 # jump straight to the weather and hour asked for (the checks use this)
 func snap() -> void:
@@ -422,8 +424,6 @@ func _outside(dt: float) -> void:
 	# the world outside is only drawn while there is glass in view or the roof is off
 	var live := open > 0.01 or t < 3.0 or _sees_glass(cam)
 	outside.render_target_update_mode = SubViewport.UPDATE_ALWAYS if live else SubViewport.UPDATE_DISABLED
-	if t > 2.5:
-		ext_k = minf(1.0, ext_k + dt * 0.8)
 	var view := get_viewport().get_visible_rect().size
 	var k := minf(1.0, 720.0 / maxf(view.x, view.y))
 	var want := Vector2i((view * k).round())
@@ -431,6 +431,10 @@ func _outside(dt: float) -> void:
 		outside.size = want
 	outside.set_mood(mood())
 	outside.flash = flash
+	if not met:      # at once: eased there from its first mood, or faded in, the windows began pale and grey (FWI-129)
+		met = true
+		outside._ease(1000.0)
+		ext_k = 1.0
 	# where you stand, measured from the big bay, moves the outside eye a little: that is the parallax
 	var bay := Vector3(room.data.centre[0] + 2.3 * sin(PI / 4), 1.3, room.data.centre[2] + 2.3 * cos(PI / 4))
 	bay += load("res://scripts/bubble_kitchen.gd").bay_shift() if load("res://scripts/bubble_kitchen.gd").on(self) else Vector3.ZERO
