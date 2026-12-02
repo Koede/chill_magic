@@ -161,9 +161,8 @@ static func folded(size := Vector3(0.5, 0.05, 0.22)) -> ArrayMesh:
 	return thick(v, swapped, info, size.y)
 
 ## The room's own towels and throw: the towel look in place of their photo texture, and the slab's edges read as rolled.
-static func dress_room(room: Node3D, glb := "res://model/LanternBath.glb") -> int:
+static func dress_room(room: Node3D) -> int:
 	var count := 0
-	var named := _material_names(glb)
 	var looks := {"curly_teddy_natural": [CREAM, SAGE], "wool_boucle": [Color(0.86, 0.8, 0.72), Color(0.66, 0.42, 0.4)]}
 	for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null:
@@ -172,11 +171,11 @@ static func dress_room(room: Node3D, glb := "res://model/LanternBath.glb") -> in
 			var m := mi.mesh.surface_get_material(s)
 			if m == null:
 				continue
-			var found := ""
-			for k in looks:
-				if k == named.get(m.resource_name, ""):
-					found = k
-			if found == "":
+			# the web exporter's own name for the material ("curly_teddy_natural"), which the import keeps with it as its
+			# extras; Godot's own names are only material_<n>. Never read from the .glb file: an export carries no such file (FWI-271)
+			var extras = m.get_meta("extras", {})
+			var found := str(extras.get("name", "")) if extras is Dictionary else ""
+			if not looks.has(found):
 				continue
 			var tint: Color = (m as BaseMaterial3D).albedo_color if m is BaseMaterial3D else Color.WHITE
 			var look: Array = looks[found]
@@ -189,19 +188,3 @@ static func dress_room(room: Node3D, glb := "res://model/LanternBath.glb") -> in
 			mi.set_surface_override_material(s, t)
 			count += 1
 	return count
-
-# the exporter names each material in the model's extras ("curly_teddy_natural"); Godot calls them material_<n>
-static func _material_names(glb: String) -> Dictionary:
-	var f := FileAccess.open(glb, FileAccess.READ)
-	if f == null:
-		return {}
-	f.seek(12)
-	var size := f.get_32()
-	f.get_32()
-	var j = JSON.parse_string(f.get_buffer(size).get_string_from_utf8())
-	var out := {}
-	if j is Dictionary:
-		var mats: Array = j.get("materials", [])
-		for i in mats.size():
-			out["material_%d" % i] = str(mats[i].get("extras", {}).get("name", ""))
-	return out
