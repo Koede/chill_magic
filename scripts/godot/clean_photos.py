@@ -8,9 +8,10 @@ shots/improvements.md on a line that is still open. A line is finished once it s
 cell of its own (the ledger's "reviewed" column), and its pictures then go. Everything else under shots/ that is a
 picture is removed; the tables themselves stay.
 Run it after the reviewers have finished looking, never while the grid or a reviewer is still reading the pictures.
+Any other option, --help included, deletes nothing: --help prints this and an unknown one stops with an error.
 """
+import argparse
 import re
-import sys
 from pathlib import Path
 
 SHOTS = (Path(__file__).resolve().parents[2] / "godot" / "CircleRoom" / "shots").resolve()
@@ -37,7 +38,9 @@ def kept() -> list[Path]:
 
 
 def main() -> None:
-    dry = "--dry-run" in sys.argv
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
+    ap.add_argument("--dry-run", action="store_true", help="only say what would go")
+    dry = ap.parse_args().dry_run
     if not SHOTS.exists():
         return
     keep = kept()
