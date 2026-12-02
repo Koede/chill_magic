@@ -11,7 +11,7 @@ const CHECKS := {
 	"--objects-test": ["objects_check", "res://main.tscn"],
 	"--interact-test": ["interact_check", "res://main.tscn"],
 	"--save-test": ["save_check", ""],
-	"--anim-test": ["anim_check", "res://main.tscn"],
+	"--anim-test": ["anim_check", ""],
 	"--sit-test": ["sit_check", "res://main.tscn"],
 	"--passable-test": ["passable_check", "res://main.tscn"],
 }
