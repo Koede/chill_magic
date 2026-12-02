@@ -1793,3 +1793,53 @@ class Clip:
 				since = EVERY
 				await get_tree().process_frame
 		cam_only = false
+
+# Your feet on the rail (design bible row 73), measured on the skin as it is posed. For each foot [gap, over]: gap is the
+# nearest any point of the foot or shin comes to the rail's face (below zero it is sunk into it), over is how high above the
+# rail's middle the toes end.
+static func feet_on_rail(sk: Skeleton3D) -> Array:
+	var out := []
+	for sd in ["L", "R"]:
+		var pts := skin_points(sk, ["J_Bip_%s_Foot" % sd, "J_Bip_%s_ToeBase" % sd, "J_Bip_%s_LowerLeg" % sd])
+		var gap := 9.0
+		var over := -9.0
+		for p in pts:
+			if p.x > 2.82 and p.x < 3.58:
+				gap = minf(gap, Vector2(p.y - BathBody.RAIL.x, p.z - BathBody.RAIL.y).length() - BathBody.RAIL_R)
+			over = maxf(over, p.y - BathBody.RAIL.x)
+		out.append([gap, over])
+	return out
+
+# the posed world places of the skin that follows these bones more than any other
+static func skin_points(sk: Skeleton3D, bones: Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for mi: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin == null or not mi.visible:
+			continue
+		var to := []
+		var names := []
+		for i in mi.skin.get_bind_count():
+			var n := String(mi.skin.get_bind_name(i))
+			var bone := sk.find_bone(n) if n != "" else mi.skin.get_bind_bone(i)
+			names.append(sk.get_bone_name(bone))
+			to.append(sk.global_transform * sk.get_bone_global_pose(bone) * mi.skin.get_bind_pose(i))
+		for s in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bi: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var per := bi.size() / maxi(1, v.size())
+			for k in v.size():
+				var top := 0
+				for j in per:
+					if w[k * per + j] > w[k * per + top]:
+						top = j
+				if not bones.has(names[bi[k * per + top]]):
+					continue
+				var q := Vector3.ZERO
+				var sum := 0.0
+				for j in per:
+					q += (to[bi[k * per + j]] as Transform3D) * v[k] * w[k * per + j]
+					sum += w[k * per + j]
+				out.append(q / sum)
+	return out
