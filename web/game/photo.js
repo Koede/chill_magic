@@ -75,13 +75,27 @@
   }
   function applyFov() { if (st && st.cam) { st.cam.fov = st.fov; st.cam.updateProjectionMatrix(); } }
 
+  /* Getting the picture to the player. On the published page (a claude.ai artifact) a page may not start a download itself:
+   * it has to ask the viewer's `downloads` capability, which the publish step declares (docs/publishing.md). Anywhere else
+   * there is no such thing and an ordinary download link does it. */
+  var host = window.claude && window.claude.use ? window.claude.use('downloads').catch(function () { return null; }) : null;
+  function link(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  function tell(text) { var t = root.querySelector('.tip'); if (t) t.textContent = text; }
+  function save(url, name) {
+    if (!host) return link(url, name);
+    host.then(function (d) {
+      if (!d) return link(url, name);
+      var raw = atob(url.slice(url.indexOf(',') + 1)), bytes = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return d.save({ filename: name, data: new Blob([bytes], { type: 'image/png' }) });
+    }).catch(function (e) { console.warn('[photo] save', e && e.code, e && e.message); tell(e && e.code === 'declined' ? 'The picture was not saved.' : 'The picture could not be saved just now. Try again in a moment.'); });
+  }
+
   function shoot() {
     if (!st || !st.canvas) return; var s = st, c = s.canvas;
     s.w.requestAnimationFrame(function () {                         // after the room has drawn this frame, while its picture is still on the canvas
       var url; try { url = c.toDataURL('image/png'); } catch (e) { console.warn('[photo] capture', e); return; }
-      var a = document.createElement('a'), d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
-      a.href = url; a.download = 'wrenhaven-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.png';
-      document.body.appendChild(a); a.click(); a.remove(); s.shot++;
+      var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; };
+      save(url, 'wrenhaven-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.png'); s.shot++;
       var f = el('div', { class: 'flash' }); root.appendChild(f); setTimeout(function () { f.remove(); }, 400);
       document.dispatchEvent(new CustomEvent('wrenhaven:photo', { detail: { n: s.shot } }));
     });

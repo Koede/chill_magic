@@ -52,7 +52,7 @@ K.start({
     ctx.collide(0, -3.95, .72);
 
     // ---------- the dome: dwarf wall, glass wall with mullions, glass dome with iron ribs ----------
-    scene.add(K.roundWall(R, DWARF, THICK, [{ a: 205, w: .8, sill: 0, head: 2.2 }, { a: 52, w: .85, sill: 0, head: .72 }], mat('basalt_wall', { repeat: [1, 1], rough: .95, color: '#c9c4b6' }), mat('castle_wall_slates', { rough: .95 }), .5));
+    scene.add(K.roundWall(R, DWARF, THICK, [{ a: 219, w: .8, sill: 0, head: 2.2 }, { a: 52, w: .85, sill: 0, head: .72 }], mat('basalt_wall', { repeat: [1, 1], rough: .95, color: '#c9c4b6' }), mat('castle_wall_slates', { rough: .95 }), .5));
     const wallGlass = new T.Mesh(K.curved(R + .04, 0, 359.9, DWARF, EAVE, { facing: 'in', step: 5 }), glassM); scene.add(wallGlass);
     const eaveRing = new T.Mesh(new T.TorusGeometry(R + .04, .06, 6, 80), ironM); eaveRing.rotation.x = Math.PI / 2; eaveRing.position.y = EAVE; scene.add(eaveRing);
     const transom = eaveRing.clone(); transom.position.y = DWARF + (EAVE - DWARF) * .55; transom.scale.set(1, 1, .5); scene.add(transom);
@@ -97,6 +97,27 @@ K.start({
       ctx.crank = crank;
       ctx.interact(crank, { label: () => S.vents ? 'Crank the dome panels shut' : 'Crank the dome panels open', fn: c => { S.vents = !S.vents; const from = S.ventK, to = S.vents ? 1 : 0; c.sfx('foley/door_creak_open', { volume: .35, rate: .5 });
         c.anim(2.4, k => { S.ventK = c.lerp(from, to, c.ease(k)); setVents(S.ventK); crank.userData.spin = k * 6; }); c.toast(S.vents ? 'Overhead, two panes lift on their hinges. Fresh air pours in.' + (S.stormy ? ' So does some rain.' : '') : 'The panes settle shut with a chime of glass.'); } }); }
+
+    // ---------- the magic door back to the pantry: short, arched, deep blue-green, a brass wren knocker; it stands in the gap in the dwarf wall ----------
+    { const a = 219, [x, z] = polar(a, R - .02), g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = -a * D2R; scene.add(g);
+      const arched = (w, h) => { const s = new T.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, 0); return s; };
+      const slab = (shape, d, m) => { const o = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 28 }), m); o.castShadow = o.receiveShadow = true; return o; };
+      const frame = arched(1.1, 2.12); frame.holes.push(arched(.82, 1.97)); const fr = slab(frame, .2, stoneM); fr.position.z = -.1; g.add(fr);
+      const glow = new T.Mesh(new T.ShapeGeometry(arched(.82, 1.97), 28), new T.MeshBasicMaterial({ color: '#e8b27a' })); glow.position.z = -.08; g.add(glow);   // the pantry's lamplight, seen as it opens
+      const hinge = new T.Group(); hinge.position.set(-.4, 0, .02); g.add(hinge);
+      const leaf = slab(arched(.8, 1.95), .07, flat('#1f5c57', { rough: .45 })); leaf.position.x = .4; hinge.add(leaf);
+      [.4, 1.35].forEach(y => { const band = new T.Mesh(new T.BoxGeometry(.7, .06, .015), ironM); band.position.set(.36, y, .077); hinge.add(band); });
+      const bird = new T.Group(); bird.position.set(.4, 1.12, .09); hinge.add(bird);   // the wren knocker
+      const body = new T.Mesh(new T.SphereGeometry(.045, 24, 16), brassM); body.scale.set(1.25, 1, .6); bird.add(body);
+      const head = new T.Mesh(new T.SphereGeometry(.027, 24, 16), brassM); head.position.set(.052, .035, 0); bird.add(head);
+      const beak = new T.Mesh(new T.ConeGeometry(.008, .035, 12), brassM); beak.rotation.z = -Math.PI / 2; beak.position.set(.09, .035, 0); bird.add(beak);
+      const tail = new T.Mesh(new T.ConeGeometry(.014, .07, 12), brassM); tail.rotation.z = .75; tail.position.set(-.065, .042, 0); bird.add(tail);
+      const ring = new T.Mesh(new T.TorusGeometry(.055, .008, 10, 28), brassM); ring.position.set(0, -.085, 0); bird.add(ring);
+      const knob = new T.Mesh(new T.SphereGeometry(.025, 20, 14), brassM); knob.position.set(.68, .98, .095); hinge.add(knob);
+      let busy = false;
+      ctx.interact(g, { label: 'Open the blue-green magic door to the kitchen', range: 3.4, fn: c => { if (busy) return; busy = true; c.sfx('foley/door_creak_open', { volume: .4 });
+        c.anim(.9, k => { hinge.rotation.y = -c.ease(k) * 1.2; }); c.go('../kitchen/index.html?from=greenhouse');
+        setTimeout(() => c.anim(.9, k => { hinge.rotation.y = -(1 - c.ease(k)) * 1.2; }, () => { busy = false; }), 3200); } }); }
 
     // ---------- plants ----------
     function leafMesh(len, wid, color) { const m = new T.Mesh(new T.SphereGeometry(1, 8, 6), flat(color || LEAF[(rnd() * LEAF.length) | 0], { rough: .7 })); m.scale.set(wid, .02 + wid * .06, len); m.castShadow = true; return m; }
@@ -152,7 +173,7 @@ K.start({
       const bud = new T.Mesh(new T.SphereGeometry(.1, 10, 8), flat('#c070ff', { emissive: '#8a3ae0', ei: 1.2 })); bud.position.y = .55; inside.add(bud); ter.userData.bud = bud; ter.userData.inside = inside; ter.add(inside);
       const pl = new T.PointLight('#a050ff', .5, 2.5, 2); pl.position.y = 1.4; ter.add(pl); ter.userData.pl = pl;
       const lab = K.sign('ABSOLUTELY\nNOT', { w: .5, px: 256, py: 128, font: 'bold 34px Georgia', lh: 40, bg: '#f2e8c8', fg: '#a02020' }); lab.position.set(0, .45, .36); ter.add(lab); }
-    { const a = 211, [x, z] = polar(a, 3.75); ter.position.set(x, 0, z); ter.rotation.y = -a * D2R; scene.add(ter); ctx.ter = ter; ctx.collide(x, z, .6); }
+    { const a = 197, [x, z] = polar(a, 3.75); ter.position.set(x, 0, z); ter.rotation.y = -a * D2R; scene.add(ter); ctx.ter = ter; ctx.collide(x, z, .6); }
     ctx.interact(ter, { label: 'Look at the terrarium marked ABSOLUTELY NOT', fn: c => { ter.userData.shake = 1.4; c.sfx('foley/wardrobe_door', { volume: .4, rate: 2 });
       c.toast(['The lid rattles. Something inside waves a small purple tendril at you, hopefully.', 'A note on the glass, in Juniper’s hand: “It is not a pet. Stop asking.”', 'The bud blinks. You are fairly sure plants shouldn’t be able to do that.'][(Math.random() * 3) | 0]); } });
 

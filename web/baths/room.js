@@ -322,8 +322,9 @@ Wing.boot({
     // ---------- small details: etched initials, the mosaic wren, the copper rain chain
     const winHit = E.box(1.0, 0.35, 0.1, E.flat(0), 0.15, 2.2, 3.55); winHit.material = new T.MeshBasicMaterial({ visible: false });
     E.use1(winHit, 'look at the etched corner', () => E.note('In one corner of the glass, scratched small: "M.T. was here, wet". The rest of the window is still raining.', 'a student, a long time ago'));
-    const wrenHit = E.box(1.6, 0.4, 1.0, E.flat(0), 2.2, 0.0, 2.3); wrenHit.material = new T.MeshBasicMaterial({ visible: false });
-    E.use1(wrenHit, 'look down at the mosaic', () => E.note('A wren, in blue and cream tile, on the bottom of the pool. Wrenhaven\'s one proper crest, where only the bathers will ever see it.', 'object history'), { range: 3 });
+    // with the cover rolled back, the wren's pick box sits just proud of the cover's own, which would swallow every look at the pool
+    const wrenHit = E.box(1.6, 0.3, 1.0, E.flat(0), 2.2, 0.22, 2.3); wrenHit.material = new T.MeshBasicMaterial({ visible: false });
+    E.use1(wrenHit, 'look down at the mosaic', () => E.note('A wren, in blue and cream tile, on the bottom of the pool. Wrenhaven\'s one proper crest, where only the bathers will ever see it.', 'object history'), { range: 3, enabled: () => coverOpen });
     // copper rain chain outside the middle window
     const chain = E.group(-0.4, 0, 3.3, outside); for (let i = 0; i < 18; i++) E.mesh(new T.TorusGeometry(0.05, 0.012, 6, 10), copper, 0, 4.0 - i * 0.11, 0).rotation.y = i % 2 ? 1.57 : 0;
 
