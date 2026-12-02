@@ -80,7 +80,7 @@ The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a f
 
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
 
-**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are in `model/kitchen/` with the kitchen's shelves and fire pit (credits in `model/kitchen/CREDITS.md`), so an exported game has them; `web/assets/forest/` is the fallback, then plain cones. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
 
 ## Checks
 

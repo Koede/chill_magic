@@ -5,6 +5,7 @@ extends Node
 ## rain on the window, the stove fire, the tea pour. Hooks: pour(on), splash(), drip(), tea_pour(). Volumes are guesses.
 
 const RATE := 22050
+const NEAR_DB := 6.0       # how much louder than written a looping sound may get right beside your ear
 var pour_player: AudioStreamPlayer3D
 var over_player: AudioStreamPlayer3D
 var lap_player: AudioStreamPlayer3D
@@ -69,6 +70,7 @@ func setup(parent: Node3D) -> void:
 	tea = AudioStreamPlayer3D.new()
 	tea.stream = load("res://audio/tea_pour.ogg")
 	tea.volume_db = -6.0
+	tea.max_db = tea.volume_db
 	tea.position = Vector3(4.38, 0.55, 6.27)
 	parent.add_child(tea)
 	# one-shots
@@ -88,6 +90,7 @@ func _player3d(parent: Node3D, at: Vector3, stream: AudioStream, db: float, dist
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.volume_db = db
+	p.max_db = db + NEAR_DB
 	p.max_distance = dist
 	p.unit_size = 2.0
 	p.position = at
@@ -121,6 +124,8 @@ func _one(stream: AudioStream, at: Vector3, db: float) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
 	p.volume_db = db
+	p.max_db = db          # never louder than written: seated, your ear is on top of them and they all piled up past full scale (FWI-266)
+	p.unit_size = 2.0
 	p.position = at
 	p.finished.connect(p.queue_free)
 	add_child(p)
