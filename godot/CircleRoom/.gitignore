@@ -12,3 +12,8 @@ model/LanternBath_[0-9]*.*
 model/**/*.TMP
 *.TMP
 model/wings/*_[0-9]*.*
+model/LBTake_[0-9]*.*
+model/folk/*_*.png
+model/folk/*_*.png.import
+model/folk/*_*.jpg
+model/folk/*_*.jpg.import
