@@ -726,7 +726,9 @@ func _lantern_glass() -> void:
 			if not flame:
 				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 				m.albedo_color.a = 0.6
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if flame else mi.cast_shadow
+			# neither casts a shadow: a globe a finger's breadth from its own light threw one over the whole wall, with hard pale
+			# triangles where the light slipped between its faces (FWI-126)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 # the stove was a black box: its glowing grate sat inside the plate meant to frame it, and it had no door to speak of
 func _stove() -> void:
