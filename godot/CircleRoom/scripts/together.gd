@@ -98,13 +98,13 @@ func setup(r) -> void:
 	if FileAccess.file_exists(SAVE) and not Slot.testing(self):
 		var kept = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
 		if kept is Dictionary:
-			take(kept)
+			take_saved(kept)
 	_ui()
 	_bed_things()
 	_hud()
 
 # what was saved, taken in value by value: one of the wrong kind (a damaged or very old save) is left aside
-func take(kept: Dictionary) -> void:
+func take_saved(kept: Dictionary) -> void:
 	for k in kept:
 		var v = kept[k]
 		if NAMES.has(k):
