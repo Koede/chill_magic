@@ -52,6 +52,9 @@ add('talk to ', 0, null);
 const furniture = OPEN.map(o => ({ id: o.id, th: o.th, back: o.back, pos: W3(RAD * Math.cos(o.th * DEG), (o.y0 + o.ys) / 2, RAD * Math.sin(o.th * DEG)).map(num) }));
 const parts = Function('return ' + need(/for \(const k of (\['trap'[^\]]*\])\) PART\[k\]/, 'the moving parts')[1])();
 
+// ---- the candles: [alcove, x, y, z] in that alcove's frame
+const candles = Function('return ' + need(/^(\[\['win', -\.2.*\])$/m, 'the candles')[1])().map(([rec, x, y, z, , lit]) => ({ rec, lit, pos: recW(rec, x, y, z).map(num) }));
+
 // ---- the line pools: SAY.<who>.<group>, each a list of strings or a list of lists
 const sayText = src.slice(src.indexOf('\nconst SAY = {') + 1);
 let depth = 0, end = 0, quote = '';
@@ -77,7 +80,7 @@ const keys = new Set([...src.matchAll(/localStorage\.setItem\('([\w.]+)'/g)].map
 const rooms = fs.readdirSync('web', { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(`web/${d.name}/index.html`)).map(d => d.name).sort();
 
 const out = JSON.stringify({ source: PAGE, made_by: 'node scripts/godot/extract_web_parity.mjs', centre: [CX, 0, CZ], gallery: GY,
-  prompts: [...prompts.values()], furniture, parts, say, saves: { memory: [...mem].sort(), flags: [...flags].sort(), storage: [...keys].sort() }, rooms }, null, 1) + '\n';
+  prompts: [...prompts.values()], furniture, candles, parts, say, saves: { memory: [...mem].sort(), flags: [...flags].sort(), storage: [...keys].sort() }, rooms }, null, 1) + '\n';
 if (process.argv.includes('--check')) {
   const have = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').replace(/\r/g, '') : '';
   if (have !== out) { console.log(`FAIL ${OUT} is out of date with the web game: run node scripts/godot/extract_web_parity.mjs`); process.exit(1); }
