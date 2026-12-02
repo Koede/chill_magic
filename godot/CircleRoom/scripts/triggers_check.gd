@@ -106,6 +106,7 @@ func _ready() -> void:
 	var c := Vector2(room.data.centre[0], room.data.centre[2])
 	stand(c, c + Vector2(0, 3))
 	await frames(5)
+	me.debug_keys = true      # 2, 3 and 5 below work the tea table, lanterns and curtains from where you stand
 
 	# ---- weather and the hour, by their keys
 	await tap(KEY_H)      # the clock is held, so only your keys change the sky
@@ -310,10 +311,16 @@ func _ready() -> void:
 				return i
 		if labels[0].contains("Spin again"):
 			game.round += 1
-			if game.taken > 0 and game.round > game.taken:
+			# not left until the bottle has also picked you: the hand-holding dare can come up on the very first spin
+			if game.taken > 0 and game.round > game.taken and game.you:
 				return 2
-			t.bottle_next = "juniper" if game.taken > 0 else ("elenwe" if game.you else "you")
-			game.you = true
+			if game.taken > 0 and game.round == game.taken:      # the round her hand is still in yours
+				t.bottle_next = "juniper"
+			elif not game.you:
+				t.bottle_next = "you"
+				game.you = true
+			else:
+				t.bottle_next = "juniper" if game.taken > 0 else "elenwe"
 			return 0
 		for i in labels.size():
 			if labels[i].contains("Hold my hand for a round") and game.taken == 0:
