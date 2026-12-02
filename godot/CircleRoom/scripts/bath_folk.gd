@@ -191,6 +191,7 @@ func take_over(who: String) -> void:
 	f.from = {}
 	for i in f.poses.stand:
 		f.from[i] = skel.get_bone_pose_rotation(i)
+	f.lift = 0.0
 	f.goal = f.poses.stand
 	f.pose = "stand"
 	f.blend = 0.0
@@ -327,6 +328,7 @@ func _process(dt: float) -> void:
 		var f: Dictionary = folk_ids[who]
 		var node: Node3D = f.node
 		var skel: Skeleton3D = f.skel
+		node.position.y -= f.get("lift", 0.0)      # last frame's footing comes off before she moves on
 		_walk(f, dt)
 		if f.move.is_empty() and not f.end.is_empty():
 			var k_move := 1.0 - exp(-4.0 * dt)
@@ -345,6 +347,7 @@ func _process(dt: float) -> void:
 		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
 		if not f.ghost:
 			step_legs(f, dt)
+			_footing(f, dt)
 		if f.gait > 0.004:
 			var sw: float = sin(TAU * f.walker.phase) * f.gait
 			_swing(skel, "J_Bip_L_UpperArm", -0.28 * sw, true)
@@ -453,6 +456,23 @@ func clear_arms(f: Dictionary, dt: float) -> void:
 func step_legs(f: Dictionary, dt: float) -> void:
 	var node: Node3D = f.node
 	f.walker.apply(node, dt)
+
+# Walking, her lower ankle stays near what is under it (FWI-81): at the tub's edge her height follows the floor a moment
+# late, and a wide stride lifts both straight legs, so she is raised or let down by the difference, quickly up and gently down.
+const ANKLE := [-0.04, 0.18]
+func _footing(f: Dictionary, dt: float) -> void:
+	var node: Node3D = f.node
+	var want := 0.0
+	if not f.move.is_empty() and f.wait <= 0.0:
+		var sk: Skeleton3D = f.skel
+		var low := 1e9
+		for side in ["L", "R"]:
+			var p := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("J_Bip_%s_Foot" % side)).origin
+			low = minf(low, p.y - _ground(Vector2(p.x, p.z)))
+		want = clampf(low, ANKLE[0], ANKLE[1]) - low
+	var lift: float = f.get("lift", 0.0)
+	f.lift = move_toward(lift, want, dt * (3.0 if want > lift else 1.0))
+	node.position.y += f.lift
 
 func _swing(skel: Skeleton3D, bone: String, angle: float, before: bool) -> void:
 	var i := skel.find_bone(bone)

@@ -134,6 +134,12 @@ static func legs_to_rail(sk: Skeleton3D, w: float) -> void:
 		var hip: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[0]).origin
 		var knee: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[1]).origin
 		var foot: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[2]).origin
+		var arm := []
+		for n in ["UpperArm", "LowerArm", "Hand"]:
+			arm.append(sk.find_bone("J_Bip_%s_%s" % [sd, n]))
+		var hand: Transform3D = sk.global_transform * sk.get_bone_global_pose(arm[2]) if not arm.has(-1) else Transform3D()
+		var along := (knee - hip).normalized()
+		var rests := not arm.has(-1) and hand.origin.distance_to(Geometry3D.get_closest_point_to_segment(hand.origin, hip, knee)) < 0.2
 		var l1 := hip.distance_to(knee)
 		var l2 := knee.distance_to(foot)
 		var to := Vector3(hip.x, rail_ankle.x, rail_ankle.y) - hip
@@ -149,6 +155,26 @@ static func legs_to_rail(sk: Skeleton3D, w: float) -> void:
 		sk.set_bone_pose_rotation(bones[3], sk.get_bone_rest(bones[3]).basis.get_rotation_quaternion())
 		for k in 4:
 			sk.set_bone_pose_rotation(bones[k], (was[k] as Quaternion).slerp(sk.get_bone_pose_rotation(bones[k]), w))
+		if rests:      # a hand lying on your thigh goes up with it
+			var turn := Quaternion(along, (sk.global_transform * sk.get_bone_global_pose(bones[1]).origin - hip).normalized())
+			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)))
+
+# an arm carried to a new place for its hand, the elbow staying on the side it was
+static func _hand_to(sk: Skeleton3D, arm: Array, to: Transform3D) -> void:
+	var s: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[0]).origin
+	var e: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[1]).origin
+	var h: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[2]).origin
+	var l1 := s.distance_to(e)
+	var l2 := e.distance_to(h)
+	var reach := to.origin - s
+	var d := clampf(reach.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.002)
+	var dir := reach.normalized()
+	var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var out := (e - s) - dir * (e - s).dot(dir)
+	var elbow := s + dir * a + out.normalized() * sqrt(maxf(0.0, l1 * l1 - a * a))
+	_point(sk, arm[0], arm[1], elbow - s)
+	_point(sk, arm[1], arm[2], s + dir * d - elbow)
+	_turn(sk, arm[2], to.basis)
 
 # turn a bone to a world basis, and swing it so its child lies along a world direction
 static func _turn(sk: Skeleton3D, i: int, world: Basis) -> void:
