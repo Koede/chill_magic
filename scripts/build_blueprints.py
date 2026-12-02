@@ -284,7 +284,11 @@ def main():
     legend = "".join(f"<li><b>{t}</b>: {d}</li>" for t, d in LEGEND)
     hero = f'<section class="hero"><figure><figcaption><b>01. {main_plan["title"]}</b><br><small>{main_plan["note"]}</small></figcaption>{draw(main_plan)}</figure><div class="legend"><h2>Legend</h2><ol>{legend}</ol><p class="key"><span class="sw bedk"></span> bed &nbsp; <span class="sw furk"></span> furniture &nbsp; <span class="sw doork"></span> door or window &nbsp; <span class="sw personk"></span> person &nbsp; dashed blue: skylight or gallery overhead</p></div></section>'
     cards = "".join(f'<figure><figcaption><b>{i:02d}. {c["title"]}</b><br><small>{c["note"]}</small></figcaption>{draw(c)}</figure>' for i, c in enumerate(VARIANTS[1:], 2))
-    annex = "".join(f'<figure><figcaption><b>A{i}. {a[0]}{' (SECRET)' if a[0] in SECRET else ''}</b><br><small>{a[1]}{' <em>Secret: ' + SECRET[a[0]] + '</em>' if a[0] in SECRET else ''}</small></figcaption>{draw_annex(a)}</figure>' for i, a in enumerate(ANNEX, 1))
+    def annex_card(i, a):
+        mark = ' (SECRET)' if a[0] in SECRET else ''
+        why = ' <em>Secret: ' + SECRET[a[0]] + '</em>' if a[0] in SECRET else ''
+        return f'<figure><figcaption><b>A{i}. {a[0]}{mark}</b><br><small>{a[1]}{why}</small></figcaption>{draw_annex(a)}</figure>'
+    annex = "".join(annex_card(i, a) for i, a in enumerate(ANNEX, 1))
     html = f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bedroom blueprints</title><style>
 :root{{--bg:#0d2a4a;--ink:#cfe6ff;--line:#6fa8dc;--fill:#143a63;--hi:#ffd479}}
