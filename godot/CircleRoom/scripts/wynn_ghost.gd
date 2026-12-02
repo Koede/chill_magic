@@ -380,7 +380,7 @@ func _find_lap() -> void:
 		var shin := skel.find_bone("J_Bip_%s_LowerLeg" % side)
 		var out := signf(skel.get_bone_global_rest(leg).origin.x)
 		# [panel, [how far along the thigh, how far above it, how far outward] for its middle joint and its end]
-		for panel in [["Front", [[0.55, 0.118, 0.008], [1.04, 0.088, 0.012]]], ["Side", [[0.48, 0.004, 0.106], [0.94, -0.085, 0.08]]]]:
+		for panel in [["Front", [[0.55, 0.118, 0.008], [1.04, 0.088, 0.012]]], ["Side", [[0.48, 0.0, 0.124], [0.94, -0.085, 0.08]]]]:
 			var bones := []
 			for n in ["0", "1", "2", "2_end"]:
 				bones.append(skel.find_bone("J_Sec_%s_Skirt%s%s" % [side, panel[0], n]))
