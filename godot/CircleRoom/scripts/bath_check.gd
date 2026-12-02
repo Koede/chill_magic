@@ -979,6 +979,12 @@ func _ready() -> void:
 		Slot.finish(self, bad)
 		return
 	no_still_figures()
+	var terry_ := 0
+	for mi: MeshInstance3D in b.room_node.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.get_surface_override_material_count():
+			var over := mi.get_surface_override_material(s)
+			terry_ += int(over is ShaderMaterial and (over as ShaderMaterial).shader.resource_path.ends_with("terry.gdshader"))
+	ok("the room's towels and throw have the terry look, from the imported model alone (FWI-271)", terry_ >= 6 and not "FileAccess" in FileAccess.get_file_as_string("res://scripts/bath_cloth.gd"), terry_)
 	# Maren has no recording: with her the plain wash runs (FWI-244)
 	ok("recorded wash is in use" if b.second_name == "wynn" else "Maren's plain wash is in use", b.wash is BathTake if b.second_name == "wynn" else (b.wash is BathWash and not b.wash is BathTake))
 	if not b.wash is BathTake:
