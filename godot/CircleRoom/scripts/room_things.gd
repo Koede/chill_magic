@@ -33,6 +33,7 @@ const WORDS := {
 const SWORD_LINE := "Her sword, hung level above the little window. The leather is worn pale just where a hand would take it down."
 const SWORD_WALL := -40.0       # the flat stretch of wall by the desk, by bearing
 const SWORD_HIGH := 2.055
+const SWORD_LOOK := 0.1          # how far up you must be looking (about six degrees)
 var sword_at := Vector3()
 
 # vague nudges toward what has not been found yet, only after a long quiet spell (the web room's SECRETS)
@@ -113,7 +114,8 @@ func _sword() -> void:
 		m.mesh = peg
 		room.add_child(m)
 		m.global_transform = Transform3D(Basis(right, -out, right.cross(-out)), wall + right * (held.x - 0.43) - out * 0.031 + Vector3.DOWN * held.y)
-	add("sword", at(sword_at), 1.9, func(): return "look at her sword", func(): _read_sword())
+	# it hangs over your head: offered only with your eyes lifted to it, so it never takes E from what sits below (Pip)
+	add("sword", at(sword_at), 1.9, func(): return "look at her sword" if -me.global_basis.z.y > SWORD_LOOK else "", func(): _read_sword())
 
 func _read_sword() -> void:
 	sound("cloth_blanket_1.ogg", -16.0)
