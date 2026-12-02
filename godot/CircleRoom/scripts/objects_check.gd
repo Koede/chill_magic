@@ -104,6 +104,9 @@ func _ready() -> void:
 		var at: Vector3 = t.pos.call()
 		if t.id.begins_with("tea") and room.parts.tea.t < 0.95:
 			continue
+		if t.id in ["den0", "den1", "den2"]:      # their cushions stay out (FWI-36): the prompt promises none
+			ok("seat %s offers a seat without naming a cushion" % t.id, t.label.call() == "sit down", t.label.call())
+			continue
 		var under := []
 		for m in meshes:
 			var box: AABB = m[1]
