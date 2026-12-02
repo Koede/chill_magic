@@ -242,7 +242,7 @@ func _glows() -> void:
 # web room climbed it (FWI-206, design bible row 58). Foot and lean are distances out from the middle.
 const LADDER_PARK := 27.0      # bearing, parked
 const LADDER_OUT := 62.0       # bearing, rolled out
-const LADDER_FOOT := 1.14      # the foot's distance when parked (0.8 leaning out)
+const LADDER_FOOT := 1.115     # the foot's distance when parked (0.8 leaning out); its rails clear the gallery's edge
 const LADDER_LEAN := 0.18      # how far the parked ladder's top is beyond its foot (0.6 leaning out)
 const LADDER_LONG := 2.9027
 
@@ -268,7 +268,7 @@ func _park_ladder() -> void:
 		elif k in ["n1456", "n1458"]:
 			at.x += LADDER_FOOT - 0.8
 		else:
-			at.x = 1.37
+			at.x = 1.36
 		parts.ladder.moves.append({"n": n, "a": {"p": _a(at), "q": _q(turn), "s": _a(size), "v": true}, "b": out})
 	# the exported room's one fixed block for its foot: the walker now keeps off the ladder wherever it is (FWI-273)
 	data.solids = data.solids.filter(func(b): return Vector2((b.x0 + b.x1) * 0.5, (b.z0 + b.z1) * 0.5).distance_to(Vector2(1.736, 0.494)) > 0.05)
