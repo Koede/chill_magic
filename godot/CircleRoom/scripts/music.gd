@@ -58,6 +58,7 @@ var sounding := []            # held notes: {id, start, end, db, attack, release
 var notes := 0                # how many have been played (for the check)
 var played := {}              # instrument -> how many of them (for the check)
 var motif := []               # "Rain on Slate"'s tune just now: [beat, which note of the chord, beats]
+var unmade := []              # its samples still to be made, one a frame in the pause before it starts: [instrument, octave]
 
 func _ready() -> void:
 	if room == null:
@@ -119,6 +120,8 @@ func play(name_: String) -> void:
 	bar = 0
 	cycle = 0
 	motif = _motif()
+	if name_ == "rain":
+		unmade = [["piano", 4], ["piano", 5], ["piano", 6], ["piano", 7], ["kick", 0], ["brush", 0], ["hat", 0], ["crackle", 0]]
 	waiting.clear()
 	for v in sounding:
 		v.end = minf(v.end, clock)
@@ -128,6 +131,9 @@ func _process(dt: float) -> void:
 	clock += dt
 	if mood() != piece:
 		play(mood())
+	if not unmade.is_empty():
+		var want: Array = unmade.pop_back()
+		sample(want[0], want[1])
 	player.volume_db = move_toward(player.volume_db, DUCKED if tune_of_the_room() else LEVEL, dt * 20.0)
 	if clock >= next_bar:
 		_bar(maxf(next_bar, clock - 0.1))      # after a stall, carry on from now
