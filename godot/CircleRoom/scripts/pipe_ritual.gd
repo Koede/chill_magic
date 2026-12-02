@@ -209,6 +209,7 @@ func _ui() -> void:
 	hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 6)
 	ui.add_child(hint)
+	BathUse.back_prompt(hint, 0.83)
 	list.anchor_left = 0.74      # up in the corner, above their heads and clear of the matches
 	list.anchor_right = 0.98
 	list.anchor_top = 0.02
@@ -814,6 +815,7 @@ func holding() -> bool:
 	return fake_hold or Slot.down(self, KEY_E) or Slot.down(self, KEY_SPACE)
 
 func _process(dt: float) -> void:
+	hint.visible = hint.text != ""
 	var k := minf(dt, DebugFilm.max_step) * quick
 	time += k
 	if shapes.size() or smoke.live or glint.live or active:
