@@ -350,7 +350,7 @@ func _seats() -> void:
 	for i in DEN_CUSHIONS.size():
 		var a := deg_to_rad(DEN_CUSHIONS[i])
 		var p: Vector3 = hands.plan(2.04 + cos(a) * 0.92, -0.33, 2.27 + sin(a) * 0.92)
-		_seat("den%d" % i, "sit down on the cushion", at(p), 0.58, at(Vector3(1.36, 0.95, 1.2)), always)
+		_seat("den%d" % i, "sit down", at(p), 0.58, at(Vector3(1.36, 0.95, 1.2)), always)
 	# the stool, only while the desk is folded down, and never outranking the desk's own prompt
 	_seat("stool", "sit on the stool", at(hands.plan(1.68, 0.43, -0.3)), 0.62, at(hands.plan(2.15, 0.78, 0)), func(): return room.parts.desk.t > 0.5, {"pri": -0.4})
 	_seat("bay", "sit in the window seat", at(hands.recess(135, 0, 0.52, 2.12)), 0.6, at(hands.recess(135, 0, 1.25, 2.9)), always)
