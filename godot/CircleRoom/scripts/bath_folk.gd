@@ -347,7 +347,7 @@ func _process(dt: float) -> void:
 		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
 		if not f.ghost:
 			step_legs(f, dt)
-			_footing(f, dt)
+			_footing(f, dt, who == "second")
 		if f.gait > 0.004:
 			var sw: float = sin(TAU * f.walker.phase) * f.gait
 			_swing(skel, "J_Bip_L_UpperArm", -0.28 * sw, true)
@@ -459,8 +459,9 @@ func step_legs(f: Dictionary, dt: float) -> void:
 
 # Walking, her lower ankle stays near what is under it (FWI-81): at the tub's edge her height follows the floor a moment
 # late, and a wide stride lifts both straight legs, so she is raised or let down by the difference, quickly up and gently down.
+# That is Maren. Elenwe only ever needs letting down a touch; more put her feet into a step on her way into the water.
 const ANKLE := [-0.04, 0.18]
-func _footing(f: Dictionary, dt: float) -> void:
+func _footing(f: Dictionary, dt: float, freely: bool) -> void:
 	var node: Node3D = f.node
 	var want := 0.0
 	if not f.move.is_empty() and f.wait <= 0.0:
@@ -470,6 +471,8 @@ func _footing(f: Dictionary, dt: float) -> void:
 			var p := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("J_Bip_%s_Foot" % side)).origin
 			low = minf(low, p.y - _ground(Vector2(p.x, p.z)))
 		want = clampf(low, ANKLE[0], ANKLE[1]) - low
+		if not freely:
+			want = clampf(want, -0.015, 0.0)
 	var lift: float = f.get("lift", 0.0)
 	f.lift = move_toward(lift, want, dt * (3.0 if want > lift else 1.0))
 	node.position.y += f.lift
