@@ -778,9 +778,9 @@ func stargaze() -> void:
 	var yaw0: float = me.yaw
 	var ahead := Vector2(-sin(yaw0), -cos(yaw0))
 	var side := Vector2(-ahead.y, ahead.x)
-	# each takes the side nearer her own place, so that neither has to cross the other, coming or going home
+	# each takes the side with the shorter walk home from it (furniture and all), so that neither has to cross the other
 	var spot := func(sg: float) -> Vector2: return me.collide(me.pos + side * 0.48 * sg + ahead * 0.35)
-	var way := func(n: String, sg: float) -> float: return folk.home_point(folk.figures[n]).distance_to(spot.call(sg))
+	var way := func(n: String, sg: float) -> float: return folk.walk_length(spot.call(sg), folk.home_point(folk.figures[n]), me.pos)
 	var left_one: float = -1.0 if way.call("elenwe", -1.0) + way.call("juniper", 1.0) <= way.call("elenwe", 1.0) + way.call("juniper", -1.0) else 1.0
 	var sides := {"elenwe": left_one, "juniper": -left_one}
 	for n in NAMES:

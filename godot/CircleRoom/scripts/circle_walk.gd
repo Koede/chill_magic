@@ -281,6 +281,16 @@ func taken(p: Vector2, whos: Array) -> bool:
 			return true
 	return false
 
+# how far it is to walk from one point to another, round you and the furniture
+func walk_length(from: Vector2, to: Vector2, keep_clear: Vector2) -> float:
+	var way := _way(from, to, keep_clear, ROOM_FOR_HER + 0.06, "", ROOM_FOR_HER)
+	if way.is_empty():
+		return 1e6
+	var far: float = way[-1].distance_to(to)      # a seat is no cell of its own: the walk ends beside it
+	for i in range(1, way.size()):
+		far += way[i - 1].distance_to(way[i])
+	return far
+
 # somewhere to stop near `to` that is not the other one's place
 func _apart(who: String, to: Vector2) -> Vector2:
 	if not taken(to, [who]):
