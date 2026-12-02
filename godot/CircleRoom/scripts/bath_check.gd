@@ -795,6 +795,18 @@ func plain_wash() -> void:
 # grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
 func wash_words() -> void:
 	var w = b.wash
+	var wrong := []      # FWI-79 (in FWI-255): the table itself, for all three of them, whoever is second today
+	for who in ["elenwe", "wynn", "maren"]:
+		for place in ["basin", "sit", "warm", "hair", "arms", "back", "feet", "rinse", "towel", "mirror", "tea", "finish", "early", "chat"] + (["warmWashed", "armsSolo"] if who == "elenwe" else []):
+			if (w.lines.get(who, {}).get(place, []) as Array).is_empty():
+				wrong.append([who, place, "missing"])
+		for place in w.lines.get(who, {}):
+			var seen := {}
+			for l: String in w.lines[who][place]:
+				if l.strip_edges() == "" or seen.has(l) or "{" in l or "}" in l or "%s" in l or "${" in l or "undefined" in l:
+					wrong.append([who, place, l])
+				seen[l] = true
+	ok("every wash place has its lines for all three attendants, none empty, doubled or half-filled (FWI-79)", wrong.is_empty(), wrong)
 	var said := []
 	for round_ in 2:
 		var now := []
