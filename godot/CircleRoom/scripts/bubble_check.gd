@@ -1,7 +1,7 @@
 extends Node
 ## The kitchen room's own check. start() builds the room (always, unless -- --nobubble); with -- --bubbletest it also
 ## takes pictures and walks the stair, or with --nobubble shows the room as it was. --out=<folder>, --only=pictures,
-## hours, walks or speed.
+## hours, walks, welcome or speed.
 
 const B := preload("res://scripts/bubble_kitchen.gd")
 
@@ -121,6 +121,8 @@ func _ready() -> void:
 		await _traps()
 	if only == "desk" and on:
 		await _desk()
+	if only == "welcome" and on:
+		await _welcome()
 	if only in ["", "speed"]:
 		await _speed()
 	print("bubble check: %d failed" % bad)
@@ -252,6 +254,62 @@ func _walks() -> void:
 
 # FWI-256: walking by the desk threw you up into the kitchen. One step of your feet moves you one step, never across the
 # room: from all over the main floor in every direction, and with the keys along the desk, folded up and down.
+# FWI-179: climbing to Juniper in her kitchen draws her welcome and looking into the downstairs fire a word from Elenwë,
+# once each in a visit
+func _welcome() -> void:
+	var t = room.together
+	var folk = room.folk
+	var b = room.get_children().filter(func(c): return c.get_script() == B)[0]
+	var f: Dictionary = folk.figures.juniper
+	var below := func(): view(old2(90, 0.9), old3(90, 2.0, 1.2))
+	var up := func(): view(new2(150, 1.0), new3(330, 2.0, 1.2))
+	below.call()
+	t.ambient = false
+	folk.told = new2(120, 1.6)
+	folk._set_off(f, folk.home_point(f) if f.mode == "home" else f.at, folk.told, "strolling")
+	for i in 2400:
+		await get_tree().process_frame
+		if f.mode != "strolling":
+			break
+	ok("Juniper is in her kitchen", b.in_kitchen(f.at), f.at)
+	t.ambient = true
+	var said := func(words: String) -> bool:
+		t.murmured = ""
+		for i in 40:
+			t.idle_in = 999.0
+			t.react_in = 999.0
+			await get_tree().create_timer(0.1).timeout
+			if t.murmured.containsn(words):
+				return true
+		return false
+	var hushed := func():
+		for i in 200:
+			if t.talking <= 0.0 and not t.busy:
+				return
+			await get_tree().create_timer(0.1).timeout
+	await hushed.call()
+	ok("nothing of it is said while you are downstairs", not await said.call(B.WELCOME_WORDS), t.murmured)
+	await hushed.call()
+	up.call()
+	ok("coming up to her, Juniper bids you sit by the stove", await said.call(B.WELCOME_WORDS), t.murmured)
+	await hushed.call()
+	below.call()
+	await frames(10)
+	up.call()
+	ok("and does not say it again at the next climb", not await said.call(B.WELCOME_WORDS), t.murmured)
+	await hushed.call()
+	var fire: Vector3 = B.frame(135, B.C) * Vector3(0, 0.7, 2.5)
+	var from: Vector2 = B.flat2(fire).move_toward(B.flat2(B.C), 1.3)
+	view(from, fire)
+	ok("looking into the downstairs fire draws Elenwë's line", await said.call(B.FIRE_WORDS), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
+	await hushed.call()
+	below.call()
+	await frames(10)
+	view(from, fire)
+	ok("and only the once", not await said.call(B.FIRE_WORDS), t.murmured)
+	folk.told = null
+	t.ambient = false
+
 func _desk() -> void:
 	var desk: Dictionary = room.parts.desk
 	var was_on: bool = desk.on

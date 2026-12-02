@@ -62,6 +62,55 @@ func use_thing(id: String, from: Vector2, words := "") -> void:
 	if me.target == id:
 		await tap(KEY_E)
 
+# ---- the parked ladder (FWI-206, FWI-273), her sword (FWI-207), the closet's glass (FWI-198), the prompts' card (FWI-125)
+func _fixtures() -> void:
+	var middle := Vector2(1.36, 1.2)
+	var ladder: Dictionary = room.parts.ladder
+	var bearing := func() -> float:
+		var d: Vector3 = me.ladder_point()
+		return rad_to_deg(atan2(d.x - middle.x, middle.y - d.z))
+	ladder.on = false
+	me.rolled = false
+	await wait(3.0)
+	ok("the ladder waits parked by the den", absf(bearing.call() - room.LADDER_PARK) < 0.5, bearing.call())
+	var inside := Vector2(me.ladder_point().x, me.ladder_point().z)
+	ok("you cannot put your eyes inside it", me.collide(inside).distance_to(inside) > me.BODY, [inside, me.collide(inside)])
+	await aim(middle, me.ladder_point())
+	prompt("ladder", "roll the ladder out")
+	ok("the prompt sits on its card", me.hint.visible and me.hint.get_theme_stylebox("normal") is StyleBoxFlat and me.hint.get_theme_stylebox("normal").bg_color.a > 0.5, me.hint.text)
+	await tap(KEY_E)
+	await wait(3.0)
+	ok("E rolls it out", ladder.on and absf(bearing.call() - room.LADDER_OUT) < 0.5, [ladder.on, bearing.call()])
+	inside = Vector2(me.ladder_point().x, me.ladder_point().z)
+	ok("and it is solid there too", me.collide(inside).distance_to(inside) > me.BODY, [inside, me.collide(inside)])
+	await aim(middle, me.ladder_point())
+	await tap(KEY_E)
+	await wait(2.0)
+	await wait(8.0)
+	ok("up on the gallery it waits for you", me.up and ladder.on, [me.up, ladder.on])
+	await aim(Vector2(me.ladder_point().x, me.ladder_point().z), Vector3(middle.x, 3.2, middle.y))
+	await tap(KEY_E)
+	await wait(5.0)
+	ok("once you are down it rolls back", not me.up and not ladder.on, [me.up, ladder.on])
+	await aim(middle, me.ladder_point())
+	await tap(KEY_E)
+	await wait(1.0)
+	me.pos = Vector2(-0.4, 1.6)
+	me.floor_y = me.floor_at(me.pos)
+	await wait(11.0)
+	ok("rolled out and left, it takes itself back", not ladder.on, [ladder.on, me.pos])
+	await use_thing("sword", Vector2(0.7, 0.5), "look at her sword")
+	await wait(0.3)
+	ok("her sword can be read", room.speech.text == h.SWORD_LINE, room.speech.text)
+	var cozy = h.cozy
+	var z: Vector3 = cozy.glass.global_position
+	await aim(Vector2(z.x, z.z + 1.1), z)
+	await wait(0.5)
+	ok("the closet's glass shows you standing before it", cozy.glass.visible and cozy.reflected.visible and cozy.glass_drawn >= 3, [cozy.glass.visible, cozy.reflected.visible, me.pos])
+	me.pos = middle
+	await wait(0.5)
+	ok("and nobody there once you leave", not cozy.reflected.visible or me.position.distance_to(z) < 2.6, me.position.distance_to(z))
+
 func _ready() -> void:
 	DirAccess.make_dir_absolute("res://shots")
 	if not Slot.grid(self):      # four copies share one mixer, and their loudness is not judged
@@ -283,6 +332,7 @@ func _ready() -> void:
 	ok("back on the gallery", not nook.inside and me.up and me.position.y > 3.8 and me.position.x < 10.0, me.position)
 	me.up = false
 	me.pos = Vector2(1.36, 1.2)
+	await _fixtures()
 	# ---- the den's hidden panel: three rounds of the den
 	var den := Vector2(1.36 + 2.27, 1.2 - 2.04)
 	for i in 100:
