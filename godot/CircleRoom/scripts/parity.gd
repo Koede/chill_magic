@@ -13,7 +13,7 @@ const CHECKS := {
 	"--save-test": ["save_check", ""],
 	"--anim-test": ["anim_check", ""],
 	"--sit-test": ["sit_check", ""],
-	"--passable-test": ["passable_check", "res://main.tscn"],
+	"--passable-test": ["passable_check", ""],
 }
 
 func _initialize() -> void:
