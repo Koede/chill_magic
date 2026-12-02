@@ -19,6 +19,8 @@ const HUM_DB := -34.0
 const WORD_GAP := 0.36           # seconds between two chimes of one line, at the least
 const LETTERS := 36.0            # a second, as the web page writes a line: she speaks as long as that takes
 const SCALE := [4, 6, 8, 11, 13, 16]      # semitones above the sample: a soft pentatonic
+const LAP_RATE := 12.0            # radians a second at the most, for a joint of the skirt on her lap
+const LAP_REACH := 2.2            # and never further than this from the way it was modelled
 const HOVER := 0.1                # how far her own float holds her model above where the room stands her
 
 var bath
@@ -341,7 +343,7 @@ func _find_lap() -> void:
 			for n in ["0", "1", "2", "2_end"]:
 				bones.append(skel.find_bone("J_Sec_%s_Skirt%s%s" % [side, panel[0], n]))
 			if not -1 in bones:
-				lap.append({"leg": leg, "shin": shin, "out": out, "bones": bones, "at": panel[1]})
+				lap.append({"leg": leg, "shin": shin, "out": out, "bones": bones, "at": panel[1], "last": {}})
 
 # take last frame's lap off again before anything else of hers moves the same bones
 func _lift_lap() -> void:
@@ -362,6 +364,7 @@ func _lay_lap() -> void:
 		var k := smoothstep(0.4, 1.0, dir.angle_to(Vector3.DOWN))
 		lap_k = maxf(lap_k, k)
 		if k <= 0.0:
+			c.last.clear()
 			continue
 		# which way her thigh's front and outer side face now
 		var turned: Basis = leg.basis.orthonormalized() * skel.get_bone_global_rest(c.leg).basis.orthonormalized().inverse()
@@ -388,6 +391,18 @@ func _lay_lap() -> void:
 				var frame := above.basis.orthonormalized()
 				want = (frame.inverse() * swing * frame).get_rotation_quaternion() * want
 			var set_to := now.slerp(want.normalized(), k).normalized()
+			# a recording can swing her thigh right past upright in a few frames, and the aim above then turns over in one:
+			# the cloth follows it, never flicks, and never winds further than a skirt could (FWI-73, FWI-116)
+			var rest := skel.get_bone_rest(i).basis.get_rotation_quaternion()
+			var far := rest.angle_to(set_to)
+			if far > LAP_REACH:
+				set_to = rest.slerp(set_to, LAP_REACH / far).normalized()
+			var was: Quaternion = c.last.get(j, now)
+			var turn := was.angle_to(set_to)
+			var most := LAP_RATE * get_process_delta_time()
+			if turn > most:
+				set_to = was.slerp(set_to, most / turn).normalized()
+			c.last[j] = set_to
 			skel.set_bone_pose_rotation(i, set_to)
 			_lap_set.append({"bone": i, "base": now, "out": skel.get_bone_pose_rotation(i)})
 			above = above * skel.get_bone_pose(i)
