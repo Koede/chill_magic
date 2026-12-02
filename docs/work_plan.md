@@ -83,7 +83,7 @@ When a step fails:
 | Checks and parity | 74-78, 80, 81, 83-87, 110, 186, 187, 212, 265, 272 | Waiting on its own runs |
 | Web game | 19, 46, 47 (look only), 120, 121 | Running |
 | Sound | 49, 243, 261, 264 | Running |
-| Routine write-ups (separate session) | `docs/routines/`, one folder per routine | Running |
+| Routine write-ups (separate session) | `docs/routines/`, one folder per routine (41) | Done, committed |
 
 ## At the merge
 
