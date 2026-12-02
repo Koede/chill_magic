@@ -29,6 +29,12 @@ const WORDS := {
 	"nookTin": "[i]A round tin, half full, a card tucked under the lid.[/i]\n\n[b]Fog and ginger.[/b] Black tea, dried ginger, a few lavender buds, one curl of orange peel.\n\nBrew on the third wet afternoon of the week. Steep until the window fogs, then a little longer.",
 }
 
+# what you read in her sword
+const SWORD_LINE := "Her sword, hung level above the little window. The leather is worn pale just where a hand would take it down."
+const SWORD_WALL := -40.0       # the flat stretch of wall by the desk, by bearing
+const SWORD_HIGH := 2.055
+var sword_at := Vector3()
+
 # vague nudges toward what has not been found yet, only after a long quiet spell (the web room's SECRETS)
 const SECRETS := [
 	{"id": "gallery", "elenwe": ["The books up on the gallery lean as they please. One of them seems to lean on purpose.", "Some shelves are only shelves. Up on the gallery, I am less certain."], "juniper": ["The gallery feels like it's holding its breath. Does it feel like that to you?", "Have you been all the way up the ladder yet? I'd look at the books. Just look."]},
@@ -64,6 +70,56 @@ func setup(r) -> void:
 		var which: String = t[0]
 		var words: String = t[2]
 		add(which, at(t[1]), 1.6, func(): return words if room.parts.desk.t > 0.9 else "", func(): read(which))
+	_sword()
+
+# Elenwë's sword leant by her stool, where it read as a black pole. It hangs level on two pegs over the little window by
+# the desk now, hilt toward her (FWI-207, design bible row 58).
+func _sword() -> void:
+	var sword := room.nodes.get("n1982") as Node3D
+	if sword == null:
+		push_error("circle room: her sword is not in the model")
+		return
+	var th := deg_to_rad(SWORD_WALL)
+	var out := Vector3(sin(th), 0, -cos(th))
+	var right := Vector3(cos(th), 0, sin(th))
+	var wall: Vector3 = room.v3(room.data.centre) + out * 2.25 + Vector3.UP * SWORD_HIGH
+	sword_at = wall - out * 0.036
+	# its own axes: up the blade to the pommel, across the guard, and the flat of the scabbard
+	sword.global_transform = Transform3D(Basis(right.cross(-out), right, -out), sword_at - right * 0.43)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.36, 0.22, 0.12)
+	wood.roughness = 0.8
+	for part in sword.find_children("*", "MeshInstance3D", true, false):      # its metals drew black, with nothing to mirror
+		var own := part.get_active_material(0) as BaseMaterial3D
+		if own == null:
+			continue
+		own = own.duplicate()
+		if own.metallic > 0.5:
+			own.metallic = 0.35
+			own.roughness = 0.42
+		else:      # the leather's own picture is dark enough without the model's shading painted over it
+			own.vertex_color_use_as_albedo = false
+			own.albedo_color = Color(1.15, 1.1, 1.05)
+		part.set_surface_override_material(0, own)
+	for held in [Vector2(0.12, 0.037), Vector2(0.6, 0.042)]:      # along the sword, and how far under its middle
+		var peg := CylinderMesh.new()
+		peg.top_radius = 0.011
+		peg.bottom_radius = 0.013
+		peg.height = 0.062
+		peg.radial_segments = 24
+		peg.material = wood
+		var m := MeshInstance3D.new()
+		m.name = "SwordPeg"
+		m.mesh = peg
+		room.add_child(m)
+		m.global_transform = Transform3D(Basis(right, -out, right.cross(-out)), wall + right * (held.x - 0.43) - out * 0.031 + Vector3.DOWN * held.y)
+	add("sword", at(sword_at), 1.9, func(): return "look at her sword", func(): _read_sword())
+
+func _read_sword() -> void:
+	sound("cloth_blanket_1.ogg", -16.0)
+	room.speech.text = SWORD_LINE
+	room.speech.modulate.a = 1.0
+	room.speech_t = 8.0
 
 static func at(p: Vector3) -> Callable:
 	return func(): return p

@@ -103,6 +103,7 @@ func restore(f: ConfigFile, place: bool) -> void:
 		return
 	var me = room.player
 	me.up = bool(f.get_value("circle", "up", false)) and room.parts.ladder.on
+	me.rolled = room.parts.ladder.on
 	me.pos = me.collide(pos)
 	me.floor_y = me.GALLERY if me.up else me.floor_at(me.pos)
 	me.yaw = view.x

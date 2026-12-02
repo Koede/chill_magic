@@ -65,6 +65,7 @@ func setup(h) -> void:
 	_seats()
 	_tea_things()
 	_towel_things()
+	_mirror()
 
 func bench_point(x: float, y: float, z: float) -> Vector3:
 	return bench_frame.to_global(Vector3(x, y, z))
@@ -194,6 +195,111 @@ func _pose_shelf() -> void:
 	var bird: Node3D = shelf_nodes.bird
 	_put(bird, rest[bird].origin + Vector3(0, 0.002 * sin(turn * 2.0) if tune_left > 0.0 else 0.0, 0), Basis(Vector3.UP, turn))
 	_put(shelf_nodes.crank, rest[shelf_nodes.crank].origin, Basis(Vector3.RIGHT, turn * 0.8))
+
+# ---------------------------------------------------------------- the closet mirror (FWI-198)
+# The closet's glass drew black: a polished surface with nothing to show. Like the bath's (scripts/bath_mirror.gd) it
+# shows the real room from an eye behind the glass, in a small picture of its own, and you in it: your own body, dressed
+# (scripts/own_body.gd), drawn for that eye only. The glass ends below your chin, as a plain wall mirror that low does.
+const OwnBody := preload("res://scripts/own_body.gd")
+const ONLY_IN_GLASS := 1 << 9
+var glass: MeshInstance3D
+var glass_view: SubViewport
+var glass_eye: Camera3D
+var glass_box := AABB()
+var reflected: Node3D       # you
+var glass_wait := 0.0
+var glass_drawn := 0
+
+func _mirror() -> void:
+	var old := room.nodes.get("n2175") as MeshInstance3D
+	if old == null:
+		push_warning("circle room: the closet mirror is not in the model")
+		return
+	glass_box = old.global_transform * old.get_aabb()
+	glass_view = SubViewport.new()
+	glass_view.size = Vector2i(270, int(270.0 * glass_box.size.y / glass_box.size.x))
+	glass_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	glass_view.world_3d = room.get_viewport().find_world_3d()
+	add_child(glass_view)
+	glass_eye = Camera3D.new()
+	var env: Environment = glass_view.world_3d.environment
+	if env != null:      # plain light for the eye behind the glass: the room tonemaps the picture once more
+		env = env.duplicate()
+		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		env.tonemap_exposure = 1.0
+		env.glow_enabled = false
+		env.ssao_enabled = false
+		glass_eye.environment = env
+	glass_view.add_child(glass_eye)
+	var shader := Shader.new()
+	shader.code = """shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear, repeat_disable;
+void fragment() {
+	ALBEDO = texture(tex, vec2(1.0 - UV.x, UV.y)).rgb * vec3(1.15, 1.18, 1.2) + vec3(0.004, 0.005, 0.006);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter("tex", glass_view.get_texture())
+	var q := QuadMesh.new()
+	q.size = Vector2(glass_box.size.x, glass_box.size.y)
+	glass = MeshInstance3D.new()
+	glass.name = "ClosetGlass"
+	glass.mesh = q
+	glass.material_override = m
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glass.visible = false
+	room.add_child(glass)
+	glass.global_position = Vector3(glass_box.get_center().x, glass_box.get_center().y, glass_box.end.z + 0.0015)
+	reflected = OwnBody.new()
+	room.add_child(reflected)
+	reflected.setup(room)
+	if reflected.body.ready_ok:
+		for mi in reflected.body.root.find_children("*", "MeshInstance3D", true, false):
+			mi.layers = ONLY_IN_GLASS
+		hands.me.cull_mask &= ~ONLY_IN_GLASS
+
+func _look_in_glass(dt: float) -> void:
+	if glass == null:
+		return
+	if glass_drawn == 3:      # until its picture has been drawn, what shows is whatever was left in the card's memory
+		glass.visible = true
+	var me = hands.me
+	var eye: Vector3 = me.position
+	var face := glass.global_position
+	var far := eye.distance_to(face)
+	var before: bool = eye.z > face.z + 0.05 and far < 5.5
+	var standing: bool = before and far < 2.6 and not me.up and hands.seat.is_empty() and not me.occupied()
+	if reflected.body.ready_ok:
+		reflected.visible = standing
+		reflected.body.visible = standing
+		if standing:
+			var back := Vector2(sin(me.yaw), cos(me.yaw)) * 0.12
+			reflected.body._reset()
+			reflected.body._pose_stand()
+			reflected.body.global_transform = Transform3D(Basis(Vector3.UP, me.yaw), Vector3(me.pos.x + back.x, me.floor_y, me.pos.y + back.y))
+	glass_wait += dt
+	# drawn every frame while you stand near it, now and then from across the room
+	if glass_drawn >= 3 and (not before or (far > 2.6 and glass_wait < 0.3)):
+		return
+	glass_wait = 0.0
+	glass_drawn += 1
+	if not before:
+		eye = face + Vector3(0, 0.1, 1.2)
+	# a window seen from behind: the eye as far behind the glass as yours is before it, the glass itself as its frame
+	var behind := Vector3(eye.x, eye.y, 2.0 * face.z - eye.z)
+	var deep := face.z - behind.z
+	var near := deep + 0.01
+	var grow := near / deep
+	glass_eye.global_transform = Transform3D(Basis(Vector3.UP, PI), behind)
+	glass_eye.cull_mask = 0xFFFFF
+	glass_eye.set_frustum(glass_box.size.y * grow, Vector2(eye.x - face.x, face.y - eye.y) * grow, near, 30.0)
+	var env: Environment = glass_view.world_3d.environment
+	if env != null and glass_eye.environment != null:      # the hour changes the room's own light
+		glass_eye.environment.ambient_light_color = env.ambient_light_color
+		glass_eye.environment.ambient_light_energy = env.ambient_light_energy
+	glass_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 # what the bench takes of the floor while it is out
 func solids() -> Array:
@@ -357,6 +463,7 @@ func _process(dt: float) -> void:
 		if tune_left <= 0.0:
 			player.stop()
 	_pose_shelf()
+	_look_in_glass(dt)
 	# furniture that arrives where you are standing eases you aside
 	if bench.t > 0.0 and bench.t < 1.0 and not me.occupied() and hands.seat.is_empty():
 		me.pos = me.collide(me.pos)

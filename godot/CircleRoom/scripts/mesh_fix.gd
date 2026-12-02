@@ -78,6 +78,65 @@ func _circle(room: Node3D) -> void:
 		_log("n%d" % i, i)
 	_books(room)
 	_bulbs(room)
+	_under_vault(room)
+
+# the two bookcases in the desk alcove stood square into its arch, their outer tops cut off by the vault in a ragged line
+# (FWI-199): their sides, backs and top boards are cut again to the curve, and a moulding follows it over the corner
+const VAULT := Vector3(0.748, 1.35, 0.624)      # the alcove's arch, a hair inside: half width, spring, rise
+const CASES := ["n106", "n107", "n108", "n68", "n70", "n71"]
+const CASE_TOPS := ["n107", "n70"]
+
+func _arch(lower: float) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(-VAULT.x + lower, -0.1)])
+	for i in 97:
+		var a := PI - PI * i / 96.0
+		out.append(Vector2((VAULT.x - lower) * cos(a), VAULT.y + (VAULT.z - lower) * sin(a)))
+	out.append(Vector2(VAULT.x - lower, -0.1))
+	return out
+
+func _under_vault(room: Node3D) -> void:
+	var middle: float = room.data.centre[0]
+	var quads: GDScript = load("res://scripts/bubble_kitchen.gd")
+	for k in CASES:
+		var mi := nodes.get(k) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			push_warning("mesh fix: no bookcase piece " + k)
+			continue
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		var square := PackedVector2Array()
+		for c in [[box.position.x, box.position.y], [box.end.x, box.position.y], [box.end.x, box.end.y], [box.position.x, box.end.y]]:
+			square.append(Vector2(c[0] - middle, c[1]))
+		var shapes: Array = Geometry2D.intersect_polygons(square, _arch(0.0))
+		if k in CASE_TOPS:      # the moulding, from the top board's end down onto the side
+			var s := signf(box.get_center().x - middle)
+			var corner := PackedVector2Array([Vector2(s * 0.655, 1.42), Vector2(s * 0.745, 1.42), Vector2(s * 0.745, box.end.y), Vector2(s * 0.655, box.end.y)])
+			for under in Geometry2D.intersect_polygons(corner, _arch(0.0)):
+				shapes.append_array(Geometry2D.clip_polygons(under, _arch(0.03)))
+		var q = quads.Quads.new()
+		var back := mi.global_transform.affine_inverse()
+		var at := func(p: Vector2, z: float) -> Array:
+			return [back * Vector3(middle + p.x, p.y, z), Vector2(p.x + z, p.y)]
+		for shape: PackedVector2Array in shapes:
+			var tris := Geometry2D.triangulate_polygon(shape)
+			for z in [box.position.z, box.end.z]:
+				var out: Vector3 = back.basis * Vector3(0, 0, -1.0 if z == box.position.z else 1.0)
+				for i in range(0, tris.size(), 3):
+					q.quad([at.call(shape[tris[i]], z), at.call(shape[tris[i + 1]], z), at.call(shape[tris[i + 2]], z), at.call(shape[tris[i + 2]], z)], out)
+			var turn := -1.0 if Geometry2D.is_polygon_clockwise(shape) else 1.0
+			for i in shape.size():
+				var a := shape[i]
+				var b := shape[(i + 1) % shape.size()]
+				var n := Vector2(b.y - a.y, a.x - b.x) * turn
+				q.quad([at.call(a, box.position.z), at.call(b, box.position.z), at.call(b, box.end.z), at.call(a, box.end.z)], back.basis * Vector3(n.x, n.y, 0))
+		if not q.used:
+			continue
+		var wood := mi.get_active_material(0)
+		q.st.generate_tangents()
+		var cut: ArrayMesh = q.st.commit()
+		cut.surface_set_material(0, wood)
+		mi.set_surface_override_material(0, null)
+		mi.mesh = cut
+		done[cut] = true
 
 func _right_side_out(k: String) -> void:
 	if not nodes.has(k) or not (nodes[k] is MeshInstance3D):
