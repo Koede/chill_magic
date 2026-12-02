@@ -6,6 +6,43 @@ As of 2 December 2026. Godot port (`godot/CircleRoom`), shared branch `claude/go
 
 Finish the existing Linear issues (team Fwink, project Magic Castle Game). 104 were open at the last count, down from 153.
 
+## The whole loop, from Linear to done
+
+```
+Linear issue
+   -> duplicate check
+   -> claim and assign (one worker, its own files)
+   -> build
+   -> test (headless checks)
+   -> visual check (windows and picture sheets)
+   -> stage
+   -> combined check (lint, bug, render, collisions, animations)
+   -> merge
+   -> close in Linear, or comment what remains
+   -> report to you
+   -> next issue
+```
+
+| Step | What happens | What it produces | It moves on when |
+|---|---|---|---|
+| 1. Linear | Read the issue and its comments; check the design bible for decisions | The task and what "done" means | The task is clear, or a question has gone to you |
+| 2. Duplicate check | `who_is_doing.py --fetch`, `debug_board.py show`, running workers, branches, done issues | Confirmation nobody else has it | It is unclaimed and not already done |
+| 3. Claim and assign | Mark it on the debug board; give one worker the files | A worker with its own copy and branch | The files have one owner |
+| 4. Build | Change existing files; follow the art, content and budget rules | Commits on the worker's branch | The change is committed |
+| 5. Test | Logic checks with no window: `grid_run.py --headless` on that area only | Pass and fail counts, key moments | Nothing fails; no check was loosened |
+| 6. Visual check | Only where a look or motion is judged: up to 9 windows in a 3x3 grid, one problem each | Pictures, read one by one; before-and-after sheets for you | The picture shows the fault is gone; own debug pictures are deleted |
+| 7. Stage | Merge the branch into `claude/p-function` | One combined version | It merges cleanly |
+| 8. Combined check | Lint, bug, render, collisions, animations, over every room and routine | Results, and a list of what no check reaches | Every check ran and passed |
+| 9. Merge | Into `claude/godot-anim` | The version you launch | After step 8 only |
+| 10. Linear | Close finished issues; comment on partly finished ones; add new ones worth having | An accurate issue list | New ones wait for your go-ahead |
+| 11. Report | Fixed, merged, not verified, questions | A short message, sheets where useful | You have answered anything that needs you |
+
+When a step fails:
+- **Test or visual check fails:** back to build, with the same worker.
+- **Combined check fails:** nothing merges; the fault goes back to the owner of those files.
+- **A pass cannot be judged by a check** (sound, feel, taste): it is sent to you, and the issue stays open.
+- **A design decision is needed:** the question comes to you; other work carries on.
+
 ## How I work
 
 1. **Check for duplicates.** Look at claims (`who_is_doing.py`, `debug_board.py`), running workers, branches and Linear before assigning anything.
