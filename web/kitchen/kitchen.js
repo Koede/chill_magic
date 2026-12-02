@@ -291,6 +291,7 @@ A.sep(); A.addControl('sound', () => A.toggleSound(), () => A.soundOn);
 setTargets(); Object.assign(look, { dir: tgt.dir, hemi: tgt.hemi, exp: tgt.exp, fire: tgt.fire, range: tgt.range }); look.fog.copy(tgt.fog);
 if (QS.get('mode') === 'night') { S.mode = 'night'; S.lamp = true; setTargets(); Object.assign(look, { dir: tgt.dir, hemi: tgt.hemi, exp: tgt.exp, fire: tgt.fire, range: tgt.range }); look.fog.copy(tgt.fog); lampL.intensity = 1.8; }
 if (QS.get('from') === 'stair') { A.teleport(5.95, 6.4, 0, 0); S.dresser = true; dresserPivot.rotation.y = -1.15; dSol.on = false; stairLamp.intensity = 1; }
+if (QS.get('from') === 'greenhouse') A.teleport(.6, 5.3, 0, 0);   // out of the magic door, looking up the pantry (the cellar hole is in front of the door)
 A.start();
 window.__room = { A, S };
 })();
