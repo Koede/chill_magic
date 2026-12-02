@@ -612,6 +612,9 @@ func ghost() -> void:
 				clothes.append(name_)
 				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
 	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
+	ok("the bow at her waist is drawn pale, not as dark slits (FWI-151)", g.ribbon >= 20, g.ribbon)
+	var cloud: Variant = (b.water.wynn_bubbles.draw_pass_1 as SphereMesh).material.get_shader_parameter("her")
+	ok("her bubble cloud thins out in front of her, so she is seen (FWI-151)", cloud is Vector4 and cloud.w > 0.15 and Vector2(cloud.x - her.global_position.x, cloud.z - her.global_position.z).length() < 0.05, cloud)
 	ok("the mist starts only below her knees", not misted.is_empty() and misted.all(func(t): return t < knee), [misted, knee])
 	if Slot.has(self, "--voice"):
 		await ghost_voice(g, skel)

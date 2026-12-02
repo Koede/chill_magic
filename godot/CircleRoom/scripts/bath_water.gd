@@ -6,6 +6,7 @@ extends Node3D
 ## and hair_pour(on) while a jug is poured over you.
 
 const WATER_Y := -0.12
+const CLEAR := 0.24                   # how wide of her middle her own bubbles thin out, so she is seen through her cloud
 const TUB_MIN := Vector3(2.0, WATER_Y, 1.3)
 const TUB_MAX := Vector3(4.4, WATER_Y, 4.5)
 const LMOUTH := Vector3(3.20, 0.28, 4.38)
@@ -54,6 +55,12 @@ func setup(room: Node3D) -> void:
 	steam_p = _cloud()
 	foam_p = _foam()
 	bubbles_p = _bubbles_tub()
+
+# her cloud knows where she is, so it can thin out in front of her
+func _process(_dt: float) -> void:
+	if wynn_bubbles != null:
+		var at: Vector3 = (wynn_bubbles.get_parent() as Node3D).global_position
+		(wynn_bubbles.draw_pass_1 as SphereMesh).material.set_shader_parameter("her", Vector4(at.x, at.y, at.z, CLEAR))
 
 func _quad_mat(col: Color) -> StandardMaterial3D:
 	return Soft.material(col)
@@ -220,6 +227,7 @@ func attach_wynn(root: Node3D, height: float) -> void:
 	p.visibility_aabb = AABB(Vector3(-1, -0.5, -1), Vector3(2, 3, 2))
 	root.add_child(p)
 	wynn_bubbles = p
+	(p.draw_pass_1 as SphereMesh).material.set_shader_parameter("her", Vector4(root.global_position.x, root.global_position.y, root.global_position.z, CLEAR))
 
 func pour(on: bool) -> void:
 	stream_on = on
