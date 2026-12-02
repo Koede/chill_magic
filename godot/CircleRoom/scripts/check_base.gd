@@ -50,3 +50,37 @@ func tap(k: Key) -> void:
 func done(area: String) -> void:
 	print("%s CHECK DONE, failures: %d" % [area, bad])
 	Slot.finish(self, bad)
+
+# ---------------------------------------------------------------- the room's real triangles
+var cut := {}      # mesh -> its TriangleMesh
+
+# every mesh in sight under a node, nobody's skin or hair: [mesh, its box in the world]
+func solids(under_: Node) -> Array:
+	var out := []
+	for mi: MeshInstance3D in under_.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh != null and not mi.mesh is QuadMesh and mi.skin == null and mi.is_visible_in_tree() and mi.get_world_3d() == under_.get_world_3d():      # not the view outside
+			out.append([mi, mi.global_transform * mi.get_aabb()])
+	return out
+
+# where the line from a to b first meets one of them: {} for nowhere, else {at, name}
+func crossed(list: Array, a: Vector3, b: Vector3) -> Dictionary:
+	var best := {}
+	for p in list:
+		var mi: MeshInstance3D = p[0]
+		if not is_instance_valid(mi) or not mi.is_visible_in_tree() or not (p[1] as AABB).grow(0.005).intersects_segment(a, b):
+			continue
+		var xf := mi.global_transform
+		if absf(xf.basis.determinant()) < 1e-12:
+			continue
+		if not cut.has(mi.mesh):
+			cut[mi.mesh] = mi.mesh.generate_triangle_mesh()
+		var tri: TriangleMesh = cut[mi.mesh]
+		if tri == null:
+			continue
+		var inv := xf.affine_inverse()
+		var got := tri.intersect_segment(inv * a, inv * b)
+		if not got.is_empty():
+			var at: Vector3 = xf * (got.position as Vector3)
+			if best.is_empty() or a.distance_to(at) < a.distance_to(best.at):
+				best = {"at": at, "name": str(mi.name)}
+	return best
