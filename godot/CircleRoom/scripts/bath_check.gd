@@ -23,6 +23,7 @@ func _process(_dt: float) -> void:
 	_your_view()
 	_hair_watch(_dt)
 	_framing_watch(_dt)
+	_rail_watch(_dt)
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
@@ -200,6 +201,42 @@ func _ropes_in_picture() -> int:
 func _water_left() -> bool:
 	var o = b.water.over
 	return o.drops.emitting or o.foam.emitting or o.splash.emitting or o.ropes.any(func(r): return r.visible)
+
+# the leg wash (row 73): while your legs are right out, how far your heels are from the rail, and how near a hand of
+# theirs comes to your shins and feet
+var rail := {"seen": 0, "gap": [9.0, -9.0], "rests": 9.0, "hand": 9.0, "by": "", "late": 0.0, "down": true}
+func _rail_watch(dt: float) -> void:
+	if not b.wash.on:
+		return
+	var part: String = b.wash.take_name if b.wash is BathTake else "step%d" % b.wash.step
+	var sk: Skeleton3D = b.wash.you_skel if b.wash is BathTake else b.body.skel
+	var up: float = b.wash.legs_up if b.wash is BathTake else b.body.legs_up
+	if part == "step3" and up > 0.0:
+		rail.down = false
+	rail.late -= dt
+	if part != "step1" or up < 0.999 or rail.late > 0.0:
+		return
+	rail.late = 0.25
+	rail.seen += 1
+	for foot in feet_on_rail(sk):
+		rail.gap = [minf(rail.gap[0], foot[0]), maxf(rail.gap[1], foot[0])]
+		rail.rests = minf(rail.rests, foot[2])
+	var legs := skin_points(sk, ["J_Bip_L_LowerLeg", "J_Bip_L_Foot", "J_Bip_L_ToeBase", "J_Bip_R_LowerLeg", "J_Bip_R_Foot", "J_Bip_R_ToeBase"])
+	for who in b.folk:
+		var o := Folk._find_skel(b.folk[who])
+		for n in ["L_Hand", "L_Middle1", "L_Middle3", "R_Hand", "R_Middle1", "R_Middle3"]:
+			var h: Vector3 = o.global_transform * o.get_bone_global_pose(o.find_bone("J_Bip_" + n)).origin
+			for q in legs:
+				if h.distance_to(q) < rail.hand:
+					rail.hand = h.distance_to(q)
+					rail.by = "%s %s at %.1f s" % [who, n, b.wash.t if b.wash is BathTake else 0.0]
+
+func rail_checks() -> void:
+	ok("in the leg wash your legs reach right out to the rail (row 73)", rail.seen > 5, rail.seen)
+	ok("your heels lie on the rail: neither sunk in it nor above it, to 6 mm", rail.seen > 5 and rail.gap[0] > -0.006 and rail.gap[1] < 0.006, rail.gap)
+	ok("on top of it, not against its side from below", rail.rests > 0.0, rail.rests)
+	ok("no hand of theirs goes into your shins or feet", rail.hand > 0.018, [rail.hand, rail.by])
+	ok("and your legs are down again by the tea", rail.down, rail.down)
 
 func hair_checks() -> void:
 	var runs: Array = hair.runs
@@ -789,6 +826,7 @@ func plain_wash() -> void:
 	ok("you can walk again", not b.use.locked and not b.wash.on)
 	ok("no stage cue was printed", cued.is_empty(), cued)
 	hair_checks()
+	rail_checks()
 	framing_checks()
 
 # FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
@@ -1050,6 +1088,7 @@ func _ready() -> void:
 	ok("no stage cue was printed", cued.is_empty(), cued)
 	await shot("after")
 	hair_checks()
+	rail_checks()
 	await hair_left_early()
 	framing_checks()      # every wash above, the ones left early among them
 	print("FPS ", Engine.get_frames_per_second())
@@ -1794,20 +1833,24 @@ class Clip:
 				await get_tree().process_frame
 		cam_only = false
 
-# Your feet on the rail (design bible row 73), measured on the skin as it is posed. For each foot [gap, over]: gap is the
-# nearest any point of the foot or shin comes to the rail's face (below zero it is sunk into it), over is how high above the
-# rail's middle the toes end.
+# Your feet on the rail (design bible row 73), measured on the skin as it is posed. For each foot [gap, over, rests]: gap
+# is the nearest any point of the foot or shin comes to the rail's face (below zero it is sunk into it), over is how high
+# above the rail's middle the toes end, rests how high above it that nearest point is (above zero: it lies on the rail).
 static func feet_on_rail(sk: Skeleton3D) -> Array:
 	var out := []
 	for sd in ["L", "R"]:
 		var pts := skin_points(sk, ["J_Bip_%s_Foot" % sd, "J_Bip_%s_ToeBase" % sd, "J_Bip_%s_LowerLeg" % sd])
 		var gap := 9.0
 		var over := -9.0
+		var rests := -9.0
 		for p in pts:
 			if p.x > 2.82 and p.x < 3.58:
-				gap = minf(gap, Vector2(p.y - BathBody.RAIL.x, p.z - BathBody.RAIL.y).length() - BathBody.RAIL_R)
+				var g := Vector2(p.y - BathBody.RAIL.x, p.z - BathBody.RAIL.y).length() - BathBody.RAIL_R
+				if g < gap:
+					gap = g
+					rests = p.y - BathBody.RAIL.x
 			over = maxf(over, p.y - BathBody.RAIL.x)
-		out.append([gap, over])
+		out.append([gap, over, rests])
 	return out
 
 # the posed world places of the skin that follows these bones more than any other

@@ -117,8 +117,8 @@ func _pose_tub() -> void:
 # across the tub. The rail runs along x at this height and z; the ankles go just short of it, toes up, soles to the far side.
 const RAIL := Vector2(-0.02, 2.30)       # the middle of the rail: y, z
 const RAIL_R := 0.022
-static var rail_ankle := Vector2(0.03, 2.20)       # where the ankle joint goes: y, z
-static var rail_tip := 1.45                        # how far the toes come up from walking flat, radians
+static var rail_ankle := Vector2(0.05, 2.21)       # where the ankle joint goes: y, z
+static var rail_tip := 1.2                         # how far the toes come up from walking flat, radians
 
 # w 0 leaves the legs as they are, 1 has the heels on the rail
 static func legs_to_rail(sk: Skeleton3D, w: float) -> void:
