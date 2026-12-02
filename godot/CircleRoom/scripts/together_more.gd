@@ -474,7 +474,7 @@ func hug_spots(whos: Array) -> Dictionary:
 		for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8, PI]:
 			var dir := ahead.rotated(turn)
 			var spots: Array = spread.map(func(a): return me.pos + dir.rotated(a) * dist)
-			if not spots.all(func(s): return me.clear_at(s) and folk.open_at(s) and me.clear_at(me.pos.lerp(s, 0.5))):
+			if not spots.all(func(s): return me.clear_at(s) and folk.open_at(s) and not folk.taken(s, whos) and me.clear_at(me.pos.lerp(s, 0.5))):
 				continue
 			if whos.size() == 1:
 				return {whos[0]: spots[0]}
@@ -536,6 +536,8 @@ func end_hug(spots: Dictionary) -> void:
 		f.tilt_to = 0.0
 		f.hands = null
 		var s: Vector2 = me.collide(me.pos + (spots[n] - me.pos).normalized() * 0.92)
+		if folk.taken(s, spots.keys()):      # the one who did not hug is standing there
+			s = spot_near(n, 0.92)
 		folk.scene_pose(n, "stand", s, yaw_to_you(s), 0.6)
 	await wait(0.65)
 
