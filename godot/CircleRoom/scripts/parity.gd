@@ -6,6 +6,7 @@ extends SceneTree
 
 ## flag -> [the check, the scene it starts in ("" for one that opens its own)]
 const CHECKS := {
+	"--bathsteps-test": ["bath_steps_check", "res://scenes/bath.tscn"],
 	"--load-test": ["load_check", ""],
 	"--lines-test": ["lines_check", "res://main.tscn"],
 	"--objects-test": ["objects_check", "res://main.tscn"],
