@@ -144,7 +144,8 @@ static func legs_to_rail(sk: Skeleton3D, w: float, aside := 0.0) -> void:
 		var l1 := hip.distance_to(knee)
 		var l2 := knee.distance_to(foot)
 		var heel := Vector3(hip.x + aside, rail_ankle.x - 0.02 * aside, rail_ankle.y)      # angled legs reach a touch less far down
-		var over := Vector3(lerpf(foot.x, heel.x, 0.5), rail_over.x, rail_over.y)
+		# in the plain wash, straight ahead, the way goes a little nearer you, or the toes catch the rail coming down
+		var over := Vector3(lerpf(foot.x, heel.x, 0.5), rail_over.x, rail_over.y - (0.06 if aside == 0.0 else 0.0))
 		var goal := foot.lerp(over, w).lerp(over.lerp(heel, w), w)
 		var to := goal - hip
 		var d := clampf(to.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.002)
