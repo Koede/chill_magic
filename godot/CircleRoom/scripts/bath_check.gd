@@ -427,6 +427,7 @@ func play(name_: String) -> void:
 			break
 	ok(name_ + " finishes", not b.wash.busy, "%.1f s, they moved %.1f m" % [clock, travelled])
 	ok(name_ + " is heard", peak > -50.0, "loudest %.1f dB" % peak)
+	ok(name_ + " stays under full scale", peak < 0.0, "loudest %.1f dB" % peak)
 
 # every line the bath can say, from its data files
 func spoken(v, out: Array) -> void:
