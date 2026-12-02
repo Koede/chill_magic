@@ -56,11 +56,21 @@ func setup(room: Node3D) -> void:
 	foam_p = _foam()
 	bubbles_p = _bubbles_tub()
 
-# her cloud knows where she is, so it can thin out in front of her
-func _process(_dt: float) -> void:
-	if wynn_bubbles != null:
-		var at: Vector3 = (wynn_bubbles.get_parent() as Node3D).global_position
-		(wynn_bubbles.draw_pass_1 as SphereMesh).material.set_shader_parameter("her", Vector4(at.x, at.y, at.z, CLEAR))
+# her cloud knows where she is, so it can thin out in front of her; and it keeps out of your face. In the wash, where she
+# comes close, it is smaller and stands well back from your eyes, so it never billows across your seated view (FWI-132)
+var washing := 0.0                    # 0 about the room, 1 while you are being washed
+
+func _process(dt: float) -> void:
+	if wynn_bubbles == null:
+		return
+	var wash: Variant = get_parent().get("wash")
+	washing = move_toward(washing, 1.0 if wash != null and wash.on else 0.0, dt / 1.2)
+	var at: Vector3 = (wynn_bubbles.get_parent() as Node3D).global_position
+	var m: ShaderMaterial = (wynn_bubbles.draw_pass_1 as SphereMesh).material
+	m.set_shader_parameter("her", Vector4(at.x, at.y, at.z, CLEAR))
+	m.set_shader_parameter("near", Vector2(lerpf(0.35, 1.05, washing), lerpf(0.9, 2.1, washing)))
+	m.set_shader_parameter("strength", lerpf(1.0, 0.7, washing))
+	wynn_bubbles.amount_ratio = lerpf(1.0, 0.4, washing)
 
 func _quad_mat(col: Color) -> StandardMaterial3D:
 	return Soft.material(col)
@@ -446,7 +456,10 @@ class Rafts:
 	const Y := -0.12                          # the water
 	const LO := Vector2(2.06, 1.36)           # the open water, a little in from the tub's walls (x, z)
 	const HI := Vector2(4.34, 4.44)
-	const FOAM := 420
+	const FOAM := 330                         # froth patches, each a few bubbles of mixed sizes stuck together
+	# one patch, in widths of its biggest bubble: [across, along, size]
+	const PATCH := [[0.0, 0.0, 1.0], [1.28, 0.2, 0.6], [-1.02, 0.74, 0.54], [-0.34, -1.2, 0.68], [0.9, -0.92, 0.4], [0.42, 1.24, 0.36],
+		[-1.5, -0.36, 0.28]]
 	const BUBBLES := 70
 	const KEEP_CLEAR := 0.22                  # no bubble this near a face or the pipe
 
@@ -476,24 +489,26 @@ class Rafts:
 		rng.seed = 21
 		# clusters: most along the walls, some out in the open, each a few big blobs with many small ones round them
 		var centres := []
-		for i in 34:
+		for i in 24:
 			var c := Vector2(rng.randf_range(LO.x, HI.x), rng.randf_range(LO.y, HI.y))
-			if i < 24:
+			var spread := Vector2(0.05, 0.05)
+			if i < 17:                      # a raft against a wall lies long along it
 				match i % 4:
-					0: c.x = LO.x + 0.05
-					1: c.x = HI.x - 0.05
-					2: c.y = LO.y + 0.05
-					3: c.y = HI.y - 0.05
-			centres.append(c)
+					0: c.x = LO.x + 0.03
+					1: c.x = HI.x - 0.03
+					2: c.y = LO.y + 0.03
+					3: c.y = HI.y - 0.03
+				spread = Vector2(0.022, 0.12) if i % 4 < 2 else Vector2(0.12, 0.022)
+			centres.append([c, spread])
 		for i in FOAM:
-			var c: Vector2 = centres[i % centres.size()]
-			var r := 0.006 + 0.028 * pow(rng.randf(), 3.0)            # many small, a few large
-			var at := c + Vector2(rng.randfn(0.0, 0.07), rng.randfn(0.0, 0.07)) * (1.0 + r * 20.0)
+			var c: Array = centres[i % centres.size()]
+			var r := 0.008 + 0.018 * pow(rng.randf(), 2.5)            # many small, a few large
+			var at: Vector2 = c[0] + Vector2(rng.randfn(0.0, c[1].x), rng.randfn(0.0, c[1].y))
 			fp.append(_inside(at))
 			home.append(fp[-1])
 			fv.append(Vector2.ZERO)
 			fr.append(r)
-		foam = _pool(FOAM, _dome(), "foam")
+		foam = _pool(FOAM, _froth(), "foam")
 		air = _pool(BUBBLES, _ball(), "bubble")
 		for i in BUBBLES:
 			bp.append(Vector3.ZERO)
@@ -521,18 +536,22 @@ class Rafts:
 		m.custom_aabb = AABB(Vector3(LO.x - 0.3, Y - 0.2, LO.y - 0.3), Vector3(HI.x - LO.x + 0.6, 1.6, HI.y - LO.y + 0.6))
 		return m
 
-	# a flattened dome of foam: soft white with a faint film of colour where it turns away from you
-	func _dome() -> Mesh:
-		var s := SphereMesh.new()
-		s.radius = 1.0
-		s.height = 1.0
-		s.is_hemisphere = true
-		s.radial_segments = 24
-		s.rings = 6
+	# a patch of froth: domes of mixed sizes crowded together, soft white with a soap film of colour
+	func _froth() -> Mesh:
+		var st := SurfaceTool.new()
+		for b in PATCH:
+			var s := SphereMesh.new()
+			s.radius = 1.0
+			s.height = 1.0
+			s.is_hemisphere = true
+			s.radial_segments = 24 if b[2] > 0.9 else 12
+			s.rings = 4 if b[2] > 0.9 else 2
+			st.append_from(s, 0, Transform3D(Basis.from_scale(Vector3.ONE * b[2]), Vector3(b[0], 0.0, b[1])))
+		var mesh := st.commit()
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/foam.gdshader")
-		s.material = m
-		return s
+		mesh.surface_set_material(0, m)
+		return mesh
 
 	func _ball() -> Mesh:
 		var s := SphereMesh.new()
@@ -542,8 +561,9 @@ class Rafts:
 		s.rings = 12
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/bubble.gdshader")
-		m.set_shader_parameter("base_alpha", 0.03)
-		m.set_shader_parameter("rim_alpha", 0.6)
+		m.set_shader_parameter("base_alpha", 0.07)
+		m.set_shader_parameter("rim_alpha", 0.95)
+		m.set_shader_parameter("rim_power", 1.7)
 		s.material = m
 		return s
 
@@ -608,18 +628,20 @@ class Rafts:
 				var reach := 0.16 + 0.12 * minf(1.0, body[1].length() * 2.0)
 				if d.length() < reach and d.length() > 0.0001:
 					v += d.normalized() * (reach - d.length()) * (0.4 + body[1].length()) * dt * 6.0
+				elif d.length() < reach + 0.3 and body[1].length() < 0.15:
+					v -= d.normalized() * 0.014 * dt                  # it gathers round whoever sits still
 			v *= exp(-1.6 * dt)
 			p = _inside(p + v * dt)
 			fp[i] = p
 			fv[i] = v
 			var r := fr[i]
 			var bob := 0.002 * sin(t * 1.3 + i)
-			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r, r * 0.75, r)), Vector3(p.x, Y + bob, p.y)))
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, i * 2.4) * Basis.from_scale(Vector3(r, r * 0.8, r)), Vector3(p.x, Y + bob, p.y)))
 			mm.set_instance_color(i, Color(1, 1, 1, float(i % 7) / 7.0))
 		# now and then the foam breathes out a bubble
-		if n > 0 and randf() < dt * (0.6 + 2.0 * shown):
+		if n > 0 and randf() < dt * (1.2 + 3.5 * shown):
 			var j := randi() % n
-			_spawn(Vector3(fp[j].x, Y + fr[j] * 0.6, fp[j].y), randf_range(0.006, 0.026))
+			_spawn(Vector3(fp[j].x, Y + fr[j] * 0.8, fp[j].y), 0.014 + 0.028 * pow(randf(), 2.0))
 		_bubbles(dt)
 
 	func _alive() -> int:

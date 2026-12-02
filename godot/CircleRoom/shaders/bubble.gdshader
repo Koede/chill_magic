@@ -9,6 +9,10 @@ uniform float base_alpha = 0.04;
 // metres; 0 for bubbles that are nobody's). A bubble between you and her is only a faint ring: the cloud stays thick round
 // her and no longer hides her (FWI-151).
 uniform vec4 her = vec4(0.0);
+// A bubble nearer your eyes than near.x is not seen, and it is whole from near.y (metres; zero for none), so a cloud never
+// billows into your face (FWI-132). strength fades all of them.
+uniform vec2 near = vec2(0.0);
+uniform float strength = 1.0;
 varying float hue_seed;
 varying vec3 world;
 void vertex() {
@@ -19,7 +23,11 @@ void fragment() {
 	float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power);
 	vec3 film = 0.5 + 0.5 * cos(6.28318 * (f * 1.4 + hue_seed + TIME * 0.05 + vec3(0.0, 0.33, 0.67)));
 	ALBEDO = mix(vec3(1.0), film, f);
-	ALPHA = clamp(base_alpha + f * rim_alpha, 0.0, 1.0);
+	// the window's light caught on the film: one bright point, and a fainter one low on the far side
+	vec3 n = normalize(NORMAL);
+	float glint = pow(max(dot(n, vec3(-0.42, 0.55, 0.72)), 0.0), 90.0) + 0.45 * pow(max(dot(n, vec3(0.45, -0.58, 0.68)), 0.0), 60.0);
+	ALBEDO = mix(ALBEDO, vec3(1.0), clamp(glint, 0.0, 1.0));
+	ALPHA = clamp(base_alpha + f * rim_alpha + glint * 0.75, 0.0, 1.0) * strength;
 	if (her.w > 0.0) {
 		vec3 eye = INV_VIEW_MATRIX[3].xyz;
 		vec2 to_her = her.xz - eye.xz;
@@ -31,5 +39,8 @@ void fragment() {
 		float up = eye.y + (world.y - eye.y) * far / along - her.y;
 		float over = (1.0 - smoothstep(her.w * 0.7, her.w * 1.25, aside)) * step(along, far + 0.05) * (1.0 - smoothstep(1.75, 1.9, up));
 		ALPHA *= 1.0 - 0.8 * over;
+	}
+	if (near.y > 0.0) {
+		ALPHA *= smoothstep(near.x, near.y, distance(INV_VIEW_MATRIX[3].xyz, world));
 	}
 }
