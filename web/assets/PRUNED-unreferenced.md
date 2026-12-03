@@ -1,22 +1,18 @@
 # Pruned unreferenced assets (FWI-20)
 
-These 520 media files (about 887 MB) were not referenced by any page, tool or test, by file name or by name built in code. They are removed from the served tree but stay in git history (`git log --diff-filter=D -- web/assets`) and can be rebuilt with the fetch and build scripts under `scripts/` (see `docs/assets.md`). The CATALOGUE and LICENSES files still describe the full packs. To bring one back: `git checkout <commit-before-prune> -- <path>`.
+These 460 media files (about 857 MB; 521 were pruned and 61 put back, see the end) were not referenced by any page, tool or test, by file name or by name built in code. They are removed from the served tree but stay in git history (`git log --diff-filter=D -- web/assets`) and can be rebuilt with the fetch and build scripts under `scripts/` (see `docs/assets.md`). The CATALOGUE and LICENSES files still describe the full packs. To bring one back: `git checkout <commit-before-prune> -- <path>`.
 
 ```
 architecture/barrel_stove.glb
 architecture/large_castle_door.glb
 architecture/large_iron_gate.glb
 architecture/modular_fort_01.glb
-architecture/stone_fire_pit.glb
 architecture/textures/beam_wall_01/beam_wall_01_arm_1k.jpg
 architecture/textures/beam_wall_01/beam_wall_01_diff_1k.jpg
 architecture/textures/beam_wall_01/beam_wall_01_nor_gl_1k.jpg
 architecture/textures/brown_planks_03/brown_planks_03_arm_1k.jpg
 architecture/textures/brown_planks_03/brown_planks_03_diff_1k.jpg
 architecture/textures/brown_planks_03/brown_planks_03_nor_gl_1k.jpg
-architecture/textures/castle_wall_varriation/castle_wall_varriation_arm_1k.jpg
-architecture/textures/castle_wall_varriation/castle_wall_varriation_diff_1k.jpg
-architecture/textures/castle_wall_varriation/castle_wall_varriation_nor_gl_1k.jpg
 architecture/wooden_ladder.glb
 architecture/wooden_ladder_02.glb
 bulk-arms/ph-antique-estoc.glb
@@ -74,7 +70,6 @@ bulk-decor/decor-and-art/ceramic_vase_01.glb
 bulk-decor/decor-and-art/ceramic_vase_02.glb
 bulk-decor/decor-and-art/ceramic_vase_03.glb
 bulk-decor/decor-and-art/ceramic_vase_04.glb
-bulk-decor/decor-and-art/concrete_cat_statue.glb
 bulk-decor/decor-and-art/fancy_picture_frame_02.glb
 bulk-decor/decor-and-art/garden_gnome.glb
 bulk-decor/decor-and-art/gothic_statue.glb
@@ -340,59 +335,7 @@ bulk-sounds/rain/rain-on-window-loop.ogg
 bulk-sounds/storm/storm-ambience.ogg
 bulk-sounds/wind/wind-ambience.ogg
 bulk-sounds/wind/wind-park.ogg
-bulk-textures/bark/acg-bark-bark002/ao.jpg
-bulk-textures/bark/acg-bark-bark003/ao.jpg
-bulk-textures/bark/acg-bark-bark004/ao.jpg
-bulk-textures/brick-plaster/acg-bricks-4-bricks073b/ao.jpg
-bulk-textures/brick-plaster/acg-bricks-4-bricks073c/ao.jpg
-bulk-textures/brick-plaster/acg-bricks-5-bricks091/ao.jpg
-bulk-textures/brick-plaster/acg-bricks-5-bricks092/ao.jpg
-bulk-textures/cobble-paving/acg-paving-stones-2-pavingstones025/ao.jpg
-bulk-textures/cobble-paving/acg-paving-stones-2-pavingstones026/ao.jpg
-bulk-textures/cobble-paving/acg-paving-stones-5-pavingstones094/ao.jpg
-bulk-textures/cobble-paving/acg-paving-stones-5-pavingstones095/ao.jpg
-bulk-textures/cobble-paving/acg-paving-stones-pavingstones002/ao.jpg
-bulk-textures/fabric/acg-fabric-2-fabric030/ao.jpg
-bulk-textures/fabric/acg-fabric-3-fabric051/ao.jpg
-bulk-textures/fabric/acg-fabric-3-fabric052/ao.jpg
-bulk-textures/grass/acg-grass-grass001/ao.jpg
-bulk-textures/grass/acg-grass-grass002/ao.jpg
-bulk-textures/grass/acg-grass-grass003/ao.jpg
-bulk-textures/ground/acg-gravel-gravel003/ao.jpg
-bulk-textures/ground/acg-ground-2-ground023/ao.jpg
-bulk-textures/ground/acg-ground-2-ground024/ao.jpg
-bulk-textures/ground/acg-ground-3-ground044/ao.jpg
-bulk-textures/ground/acg-ground-5-ground082l/ao.jpg
-bulk-textures/ground/acg-ground-5-ground082s/ao.jpg
-bulk-textures/metal/acg-rust-rust001/ao.jpg
-bulk-textures/paper/ph-paper-and-card-decrepit-wallpaper/ao.jpg
-bulk-textures/roof-tiles/acg-tiles-3-tiles070/ao.jpg
-bulk-textures/roof-tiles/acg-tiles-4-tiles098/ao.jpg
-bulk-textures/roof-tiles/acg-tiles-4-tiles099/ao.jpg
-bulk-textures/stone/acg-rock-2-rock027/ao.jpg
-bulk-textures/stone/acg-rock-2-rock028/ao.jpg
-bulk-textures/stone/acg-rock-rock002/ao.jpg
-bulk-textures/stone/acg-rock-rock003/ao.jpg
-bulk-textures/stone/acg-rocks-rocks001/ao.jpg
-bulk-textures/stone/acg-rocks-rocks002/ao.jpg
-bulk-textures/stone/ph-stone-2-granite-tile-03/ao.jpg
-bulk-textures/stone/ph-stone-aerial-grass-rock/ao.jpg
-bulk-textures/wicker/acg-wicker-wicker001/ao.jpg
-bulk-textures/wicker/acg-wicker-wicker002/ao.jpg
-bulk-textures/wood/acg-planks-2-planks024a/ao.jpg
-bulk-textures/wood/acg-planks-2-planks024b/ao.jpg
-bulk-textures/wood/acg-wood-floor-2-woodfloor035/ao.jpg
-bulk-textures/wood/acg-wood-floor-2-woodfloor036/ao.jpg
-bulk-textures/wood/acg-wood-floor-2-woodfloor037/ao.jpg
-bulk-textures/wood/acg-wood-floor-woodfloor003/ao.jpg
-clothing-closet/bench-painted-wood.glb
-clothing-closet/boots-rubber.glb
-clothing-closet/chest-treasure.glb
 clothing-closet/contact-sheet.png
-clothing-closet/gloves-garden.glb
-clothing-closet/hat-fishermans.glb
-clothing-closet/rack-worn-metal.glb
-clothing-closet/shoe-variants.glb
 furniture/bar-cart/coffeecart_01.glb
 furniture/bench/painted_wooden_bench.glb
 furniture/chest/treasure_chest.glb
@@ -409,12 +352,9 @@ furniture/stool/painted_wooden_stool.glb
 furniture/stool/wooden_stool_01.glb
 furniture/stool/wooden_stool_02.glb
 furniture/tea-table/chinese_tea_table.glb
-furniture/wall-shelf/shelf_01.glb
-furniture/wall-shelf/wooden_display_shelves_01.glb
 g1-furniture-arch-textiles/armchair_carved_bergere_01.glb
 g1-furniture-arch-textiles/cabinet_gothic_wardrobe_01.glb
 g1-furniture-arch-textiles/contact-sheet.png
-g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb
 g2-study-magic-light-tavern/barrel_industrial_01.glb
 g2-study-magic-light-tavern/cheese_box.glb
 g2-study-magic-light-tavern/enamel_pot_cauldron.glb
@@ -467,7 +407,6 @@ plants-instruments/trowel_01.glb
 plants-instruments/ukulele_01.glb
 plants-instruments/watering_can_metal_01.glb
 plants-instruments/weed_plant_02.glb
-plants-instruments/wicker_basket_01.glb
 plants-instruments/wicker_basket_02.glb
 plants-instruments/wild_rooibos_bush.glb
 study-magic/CONTACT-SHEET.png
@@ -527,15 +466,58 @@ textiles-wash/stool_folding.glb```
 
 ## Put back on 3 Dec 2026
 
-These were pruned but are loaded by code (the Godot bubble kitchen, the Lantern Bath's tile AO maps, tool scripts and the clothing-closet viewer), so they were restored when the prune was merged:
+The prune removed 521 files (about 887 MB). 61 of them are loaded by code, so they were put back. 18 went back in the first round (the Godot bubble kitchen, the Lantern Bath tile AO maps, tool scripts and the clothing-closet viewer). The other 43 are `ao.jpg` maps: `web/shared/render-kit.js` (unless a set says `hasAO: false`), `web/underground/ug-kit.js` and `web/wing-kit/kit.js` build `<texture folder>/ao.jpg` at run time, so a search by file name cannot see them. Every `ao.jpg` that existed before the prune is present again. These 61 files are therefore not in the list above:
 
 - `web/assets/architecture/stone_fire_pit.glb`
 - `web/assets/architecture/textures/castle_wall_varriation/castle_wall_varriation_arm_1k.jpg`
 - `web/assets/architecture/textures/castle_wall_varriation/castle_wall_varriation_diff_1k.jpg`
 - `web/assets/architecture/textures/castle_wall_varriation/castle_wall_varriation_nor_gl_1k.jpg`
 - `web/assets/bulk-decor/decor-and-art/concrete_cat_statue.glb`
+- `web/assets/bulk-textures/bark/acg-bark-bark002/ao.jpg`
+- `web/assets/bulk-textures/bark/acg-bark-bark003/ao.jpg`
+- `web/assets/bulk-textures/bark/acg-bark-bark004/ao.jpg`
+- `web/assets/bulk-textures/brick-plaster/acg-bricks-4-bricks073b/ao.jpg`
+- `web/assets/bulk-textures/brick-plaster/acg-bricks-4-bricks073c/ao.jpg`
+- `web/assets/bulk-textures/brick-plaster/acg-bricks-5-bricks091/ao.jpg`
+- `web/assets/bulk-textures/brick-plaster/acg-bricks-5-bricks092/ao.jpg`
+- `web/assets/bulk-textures/cobble-paving/acg-paving-stones-2-pavingstones025/ao.jpg`
+- `web/assets/bulk-textures/cobble-paving/acg-paving-stones-2-pavingstones026/ao.jpg`
+- `web/assets/bulk-textures/cobble-paving/acg-paving-stones-5-pavingstones094/ao.jpg`
+- `web/assets/bulk-textures/cobble-paving/acg-paving-stones-5-pavingstones095/ao.jpg`
+- `web/assets/bulk-textures/cobble-paving/acg-paving-stones-pavingstones002/ao.jpg`
+- `web/assets/bulk-textures/fabric/acg-fabric-2-fabric030/ao.jpg`
+- `web/assets/bulk-textures/fabric/acg-fabric-3-fabric051/ao.jpg`
+- `web/assets/bulk-textures/fabric/acg-fabric-3-fabric052/ao.jpg`
+- `web/assets/bulk-textures/grass/acg-grass-grass001/ao.jpg`
+- `web/assets/bulk-textures/grass/acg-grass-grass002/ao.jpg`
+- `web/assets/bulk-textures/grass/acg-grass-grass003/ao.jpg`
+- `web/assets/bulk-textures/ground/acg-gravel-gravel003/ao.jpg`
+- `web/assets/bulk-textures/ground/acg-ground-2-ground023/ao.jpg`
+- `web/assets/bulk-textures/ground/acg-ground-2-ground024/ao.jpg`
+- `web/assets/bulk-textures/ground/acg-ground-3-ground044/ao.jpg`
+- `web/assets/bulk-textures/ground/acg-ground-5-ground082l/ao.jpg`
+- `web/assets/bulk-textures/ground/acg-ground-5-ground082s/ao.jpg`
+- `web/assets/bulk-textures/metal/acg-rust-rust001/ao.jpg`
+- `web/assets/bulk-textures/paper/ph-paper-and-card-decrepit-wallpaper/ao.jpg`
 - `web/assets/bulk-textures/roof-tiles/acg-tiles-3-tiles070/ao.jpg`
+- `web/assets/bulk-textures/roof-tiles/acg-tiles-4-tiles098/ao.jpg`
 - `web/assets/bulk-textures/roof-tiles/acg-tiles-4-tiles099/ao.jpg`
+- `web/assets/bulk-textures/stone/acg-rock-2-rock027/ao.jpg`
+- `web/assets/bulk-textures/stone/acg-rock-2-rock028/ao.jpg`
+- `web/assets/bulk-textures/stone/acg-rock-rock002/ao.jpg`
+- `web/assets/bulk-textures/stone/acg-rock-rock003/ao.jpg`
+- `web/assets/bulk-textures/stone/acg-rocks-rocks001/ao.jpg`
+- `web/assets/bulk-textures/stone/acg-rocks-rocks002/ao.jpg`
+- `web/assets/bulk-textures/stone/ph-stone-2-granite-tile-03/ao.jpg`
+- `web/assets/bulk-textures/stone/ph-stone-aerial-grass-rock/ao.jpg`
+- `web/assets/bulk-textures/wicker/acg-wicker-wicker001/ao.jpg`
+- `web/assets/bulk-textures/wicker/acg-wicker-wicker002/ao.jpg`
+- `web/assets/bulk-textures/wood/acg-planks-2-planks024a/ao.jpg`
+- `web/assets/bulk-textures/wood/acg-planks-2-planks024b/ao.jpg`
+- `web/assets/bulk-textures/wood/acg-wood-floor-2-woodfloor035/ao.jpg`
+- `web/assets/bulk-textures/wood/acg-wood-floor-2-woodfloor036/ao.jpg`
+- `web/assets/bulk-textures/wood/acg-wood-floor-2-woodfloor037/ao.jpg`
+- `web/assets/bulk-textures/wood/acg-wood-floor-woodfloor003/ao.jpg`
 - `web/assets/clothing-closet/bench-painted-wood.glb`
 - `web/assets/clothing-closet/boots-rubber.glb`
 - `web/assets/clothing-closet/chest-treasure.glb`
