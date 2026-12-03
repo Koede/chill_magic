@@ -185,8 +185,8 @@ func _wall_material(room: Node3D, a: Vector3, b: Vector3) -> BaseMaterial3D:
 				return n.get_active_material(i) as BaseMaterial3D
 	return null
 
-# The hidden panel in the den was cut a hair inside the wall, and the dark behind it drew a line down either edge. Set flush,
-# nothing marks it, which is what the web room means by it. (Plan: den middle 2.04, 2.27, radius 1.2; panel from 286 degrees.)
+# The web room's hidden panel in the den, plain wall here, was cut a hair inside the wall, and the dark behind it drew a line
+# down either edge. Set flush, nothing marks it. (Plan: den middle 2.04, 2.27, radius 1.2; panel from 286 degrees.)
 func _flush_panel(room: Node3D) -> void:
 	var middle := Vector3(centre.x + 2.27, 0, centre.z - 2.04)
 	var a := deg_to_rad(286.0)

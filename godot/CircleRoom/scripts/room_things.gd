@@ -2,7 +2,7 @@ extends Node
 ## The circle room's look-at-and-press-E things beyond the folding furniture: the registry, the sounds, the pages you read,
 ## sitting down, and the quiet hints. Ported from `things`, findThing(), read() and LIFE in web/bedroom/playable.html.
 ## The things themselves are in room_fire.gd (matches, candles, stove, kettle), room_cozy.gd (bench, turning shelf, shell,
-## seats, tea, wash stand) and room_nook.gd (the green book, the pocket room, the hidden panel in the den).
+## seats, tea, wash stand) and room_nook.gd (the green book, the pocket room).
 
 const CENTRE := Vector2(1.36, 1.2)    # the middle of the tower, in the world
 
@@ -39,7 +39,6 @@ var sword_at := Vector3()
 # vague nudges toward what has not been found yet, only after a long quiet spell (the web room's SECRETS)
 const SECRETS := [
 	{"id": "gallery", "elenwe": ["The books up on the gallery lean as they please. One of them seems to lean on purpose.", "Some shelves are only shelves. Up on the gallery, I am less certain."], "juniper": ["The gallery feels like it's holding its breath. Does it feel like that to you?", "Have you been all the way up the ladder yet? I'd look at the books. Just look."]},
-	{"id": "den", "elenwe": ["The curved wall by the blue door sounds different from the others. Walls like to be asked politely.", "Rooms keep a little more of themselves than they show."], "juniper": ["Knock on the round wall sometime! Walls like attention. I knocked once and it knocked back. ...I think it was the pipes.", "There is a place by the blue door where the wall is shyer than the rest."]},
 	{"id": "bench", "elenwe": ["There is a stretch of panelling near the desk that looks far too pleased with itself.", "I have long suspected that panelling of having something to say."], "juniper": ["The wall between the desk and the cushion cupboard looks like it has a drawer's worth of secrets.", "Press on things! Gently! Between the desk and the cushions, maybe."]},
 	{"id": "box", "elenwe": ["The little shelf by the blue door hums sometimes when nobody is near it.", "Tunes tend to wait where they were last put away."], "juniper": ["Sometimes I hear a tune in here and nobody is playing anything. It's a very shy tune.", "The turning shelf by the blue door has a middle that likes to go round."]},
 ]
@@ -350,7 +349,6 @@ func sound(file: String, db := 0.0, at_pos = null) -> void:
 func found(id: String) -> bool:
 	match id:
 		"gallery": return nook.open or nook.inside
-		"den": return nook.panel_open or nook.panel_found
 		"bench": return cozy.bench.on
 		"box": return cozy.box.on
 	return false

@@ -476,23 +476,8 @@ func _hints() -> void:
 	# "the little shelf by the blue door"
 	if await _follow("the turning shelf", h.cozy.shelf_point(-0.19, 1.24, 1.68), "box_part"):
 		ok("the music box hint leads to the turning shelf", h.found("box"))
-	# "the curved wall by the blue door": round and round the den
-	var den: Dictionary = room.data.den
-	var dc := Vector2(B.C.x + den.z, B.C.z - den.x)
-	view(old2(0, 0.2), old3(48, 2.0, 0.5))
-	await frames(3)
-	var towards := (dc - B.flat2(B.C)).normalized()
-	await _walk("walk down into the den", [B.flat2(B.C) + towards * 1.3, dc - towards * 0.65])
-	var laps := []
-	var a0 := (-towards).angle()
-	for k in 42:
-		laps.append(dc + Vector2.from_angle(a0 + (k + 1) * TAU / 12.0) * 0.62)
-	await _walk("walk round and round the den", laps)
-	ok("the den hint leads to the hidden panel", h.found("den"))
 	var shelf: Vector3 = h.cozy.shelf_point(0, 1.24, 1.7)
-	print("hint places: panel %s, shelf %s, den middle %s, blue door %s" % [h.nook.panel.global_position, shelf, dc, door])
-	ok("the panel and the shelf are by the blue door", B.flat2(h.nook.panel.global_position).distance_to(B.flat2(door)) < 2.4 and B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, [B.flat2(h.nook.panel.global_position).distance_to(B.flat2(door)), B.flat2(shelf).distance_to(B.flat2(door))])
-	h.nook.panel_open = false
+	ok("the shelf is by the blue door", B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, B.flat2(shelf).distance_to(B.flat2(door)))
 	# "the books up on the gallery": the ladder, the gallery, the green book
 	view(me.collide(old2(45, 1.0)), me.ladder_point())
 	await frames(4)
