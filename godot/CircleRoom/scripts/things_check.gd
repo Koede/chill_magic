@@ -97,7 +97,12 @@ func _fixtures() -> void:
 	await wait(1.0)
 	me.pos = Vector2(-0.4, 1.6)
 	me.floor_y = me.floor_at(me.pos)
-	await wait(11.0)
+	# the walker's step is capped per frame (DebugFilm.max_step), so on a slow, shared machine 8 game seconds take longer
+	# than 11 real ones: wait until it has gone back, for up to a minute
+	var waited := 0.0
+	while ladder.on and waited < 60.0:
+		await wait(1.0)
+		waited += 1.0
 	ok("rolled out and left, it takes itself back", not ladder.on, [ladder.on, me.pos])
 	await use_thing("sword", Vector2(0.7, 0.5), "look at her sword")
 	await wait(0.3)
