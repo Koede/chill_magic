@@ -1,5 +1,5 @@
 extends Node
-## The Entrance Hall's own moving parts (web/entrance-hall/room.js): the oak stair you walk up, the founders' portrait
+## The Entrance Hall (14 x 11 m since 3 Dec 2026) and its own moving parts (web/entrance-hall/room.js): the oak stair you walk up, the founders' portrait
 ## that wants their names and swings aside, the winched lantern, the compass needle, the guest book you sign, the rain
 ## at the great doors, and the rug, trunks and candelabra that furnish its middle (design bible row 68). Everything else
 ## plays back from the export.
@@ -15,21 +15,21 @@ const TUBE := 12
 const BOOK := 13
 const GLASS := 14
 const RIDES := [16, 17]      # the exporter's filmed stair: here you walk it
-const BOOTS := Vector2(6.55, 7.5)     # the muddy boots stand by the wall, out of your way (the web leaves them underfoot)
+const BOOTS := Vector2(8.6, 10.5)     # the muddy boots stand by the wall, out of your way (the web leaves them underfoot)
 const SWING := 1.45          # the portrait stops short of the console table (the web swings it through)
 ## the middle of the floor (row 68): a rug from the great doors' side up to the compass rose, travellers' trunks either
 ## side of it, and a candelabrum each side of the way to the stair's foot
-const RUG := Rect2(4.1, 5.2, 1.8, 2.0)       # x, z, wide, deep; its fringes reach 6 cm past each end
-const CANDELABRA := [Vector2(7.5, 4.3), Vector2(7.5, 6.22)]
+const RUG := Rect2(6.0, 7.14, 2.0, 2.86)       # x, z, wide, deep; its fringes reach 6 cm past each end
+const CANDELABRA := [Vector2(10.6, 4.3), Vector2(10.6, 6.22)]
 ## [middle, yaw, size, leather, off the floor, its label's two lines, where the label is: 1 or -1 hung at that end, 0 on the lid]
 ## The places are ones already in the castle's words (the library's globe knows the Salt Isles).
-const TRUNKS := [[Vector2(3.22, 6.1), -0.22, Vector3(0.94, 0.44, 0.52), "oxblood", 0.0, ["WREN’S POINT", "keep dry"], 1],
-	[Vector2(3.17, 6.08), 0.1, Vector3(0.62, 0.28, 0.38), "cedar", 0.44, ["THE SALT ISLES", "carry level"], 0],
-	[Vector2(6.55, 6.4), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0, ["THE LIBRARY", "books, heavy"], -1]]
+const TRUNKS := [[Vector2(5.1, 8.3), -0.22, Vector3(0.94, 0.44, 0.52), "oxblood", 0.0, ["WREN’S POINT", "keep dry"], 1],
+	[Vector2(5.05, 8.28), 0.1, Vector3(0.62, 0.28, 0.38), "cedar", 0.44, ["THE SALT ISLES", "carry level"], 0],
+	[Vector2(8.9, 8.6), 0.34, Vector3(0.78, 0.4, 0.46), "moss", 0.0, ["THE LIBRARY", "books, heavy"], -1]]
 const TAG := Vector2(0.33, 0.165)     # a luggage label, big enough to read from a step away
-const HATBOX := [Vector2(6.47, 6.37), 0.17, 0.2, 0.4]        # middle, radius, height, off the floor
+const HATBOX := [Vector2(8.82, 8.57), 0.17, 0.2, 0.4]        # middle, radius, height, off the floor
 const GY := 3.4              # the gallery floor
-const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
+const STAIR := [12.15, 13.45, 5.0, 1.5]     # x from and to, foot z, head z
 const ROWS := [[0, 1.52, 5.04], [1, 1.1, 1.44]]   # the stair's part of each floor: level, z from, z to
 ## what is outside, and how much of the room's own bounced light to keep, by mood (the web's numbers are for another renderer)
 const OUTSIDE := {
@@ -40,8 +40,8 @@ const OUTSIDE := {
 	"time_day": {"zen": Color(0.42, 0.58, 0.76), "hor": Color(0.76, 0.83, 0.88), "sea": Color(0.24, 0.40, 0.50), "shine": Color(1.0, 0.98, 0.9), "moon": 0.0, "sun": 0.0, "lamp": 0.0, "cloud": 0.7, "rain": 0.15, "fill": 1.05},
 	"time_gold": {"zen": Color(0.42, 0.38, 0.58), "hor": Color(1.0, 0.70, 0.42), "sea": Color(0.36, 0.32, 0.42), "shine": Color(1.0, 0.75, 0.45), "moon": 0.0, "sun": 1.0, "lamp": 0.5, "cloud": 0.45, "rain": 0.1, "fill": 1.0},
 }
-const PANES := ["n223", "n239", "n338"]                      # the two tall windows and the fanlight
-const PAINTED := ["n224", "n225", "n240", "n241", "n339", "n340", "n341", "n494"]   # the web's flat boards; n494: a second runner in the first one's place
+const PANES := ["n276", "n293", "n393"]                      # the two tall windows and the fanlight
+const PAINTED := ["n277", "n278", "n294", "n295", "n394", "n395", "n396", "n549"]   # the web's flat boards; n494: a second runner in the first one's place
 const SAVE := "user://entrance_hall.cfg"
 const MUMBLE := "One of the founders shifts in the frame and mumbles something about tea."
 
@@ -77,9 +77,9 @@ func setup(r: Node3D) -> void:
 	_outside()
 	_room()
 	Dress.dress(self)
-	room.data.ix[DOORS].box = [Vector3(5, 1.55, 7.9), Vector3(1.15, 1.55, 0.06)]
-	room.data.ix[FOUNDERS].box = [Vector3(1.9, 1.65, 0.06), Vector3(1.0, 1.35, 0.06)]
-	room.data.ix[PASSAGE].box = [Vector3(1.9, 1.3, -0.2), Vector3(0.85, 1.2, 0.2)]
+	room.data.ix[DOORS].box = [Vector3(7, 1.55, 10.9), Vector3(1.15, 1.55, 0.06)]
+	room.data.ix[FOUNDERS].box = [Vector3(4.0, 1.65, 0.06), Vector3(1.0, 1.35, 0.06)]
+	room.data.ix[PASSAGE].box = [Vector3(4.0, 1.3, -0.2), Vector3(0.85, 1.2, 0.2)]
 	room.data.ix[3].box = [Vector3(0.05, GY + 1.05, 0.8), Vector3(0.05, 1.05, 0.45)]
 	# the web's cones are wide (0.5 to 0.65, up to 60 degrees off): prompts showed for the great doors while you faced the
 	# coat rack, the oilskin on the windows. Every thing here is aimed at by its nearest point, so a narrower cone is fair
@@ -88,7 +88,7 @@ func setup(r: Node3D) -> void:
 			t.cone = maxf(float(t.get("cone", 0.62)), 0.86)
 	_ask()
 	# what moves with the lantern or sways in the web room was saved as swaying: it is worked out here instead
-	for n in ["n352", "n362", "n363", "n364", "n365"]:
+	for n in ["n407", "n417", "n418", "n419", "n420"]:
 		room.sways.erase(n)
 	room.spins = room.spins.filter(func(s): return s.id != "n3")
 	var f := ConfigFile.new()
@@ -109,16 +109,16 @@ func _stair() -> void:
 					s.grid[r[0]] = _patched(s.grid[r[0]], g, r)
 	# the web lets you brush closer than a body can: a hand's breadth more off the furniture, the rail and the door posts
 	Castle.set_floor(room, 0, false, func(p: Vector2) -> bool:
-		for r in [[0.2, 1.05, 0.6, 2.75], [0.2, 5.39, 0.66, 7.31], [7.76, 1.4, 7.92, 5.1]]:
+		for r in [[0.2, 1.05, 0.6, 2.75], [0.2, 8.39, 0.66, 10.31], [11.76, 1.4, 11.92, 5.1]]:
 			if p.distance_to(Vector2(clampf(p.x, r[0], r[2]), clampf(p.y, r[1], r[3]))) < 0.19:
 				return not (p.x >= STAIR[0] - 0.01 and p.y < 5.05)
-		return p.distance_to(Vector2(7.87, 5.06)) < 0.34 or p.distance_to(Vector2(2.4, 7.4)) < 0.62 or p.distance_to(BOOTS) < 0.3 or (p.y > 7.7 and p.y < 8.75 and absf(p.x - 5.0) > 0.85))
+		return p.distance_to(Vector2(11.87, 5.06)) < 0.34 or p.distance_to(Vector2(2.2, 10.4)) < 0.62 or p.distance_to(BOOTS) < 0.3 or (p.y > 10.7 and p.y < 11.75 and absf(p.x - 7.0) > 0.85))
 	var heights := []
 	for j in int(ceil(g.nz / 2.0)):
 		for i in int(ceil(g.nx / 2.0)):
 			var x: float = i * g.cell * 2.0
 			var z: float = j * g.cell * 2.0
-			var on: bool = x > 7.9 and x < 9.8 and z > 1.5 and z < 5.2
+			var on: bool = x > 11.9 and x < 13.8 and z > 1.5 and z < 5.2
 			# 18 steps, walked as a slope, kept to the treads this sample stands for
 			var h := 0.0
 			if on:
@@ -420,7 +420,7 @@ func _candlelight(dt: float) -> void:
 		var k := 1.0 + 0.09 * sin(t * 9.0 + wick * 1.7) + 0.06 * sin(t * 17.3 + wick * 4.1)
 		flames_[i].scale = Vector3(2.0 - k, k, 1.0) * maxf(level, 0.001)
 		flames_[i].visible = level > 0.01
-	var like: Light3D = room.lights.n459      # the sconce by the library arch
+	var like: Light3D = room.lights.n514      # the sconce by the library arch
 	for i in candle_light.size():
 		var level: float = candelabra[i].level
 		candle_light[i].light_energy = like.light_energy * level * (0.85 + 0.05 * sin(t * 7.0 + i * 2.3) + 0.03 * sin(t * 13.1 + i))
@@ -488,7 +488,7 @@ func speak(text: String) -> void:
 		# the portrait stands out from the wall now: that is where it is looked at
 		var tip := Vector3(cos(SWING), 0, sin(SWING))
 		room.data.ix[FOUNDERS].pos = [0.9 + tip.x, 1.6, 0.06 + tip.z]
-		room.data.ix[FOUNDERS].box = [Vector3(0.9, 1.65, 0.06) + tip, Vector3(0.14, 1.35, 1.0)]
+		room.data.ix[FOUNDERS].box = [Vector3(3.0, 1.65, 0.06) + tip, Vector3(0.14, 1.35, 1.0)]
 		_face(1, 0.0)
 		room.labels[FOUNDERS] = "look at the founders"
 		room.sfx("foley/rocking_chair_creak_1", 0, -4.0, 1.0)
@@ -501,7 +501,7 @@ func speak(text: String) -> void:
 
 # the swung portrait is in your way
 func _block() -> void:
-	var a := Vector2(0.9, 0.06)
+	var a := Vector2(3.0, 0.06)
 	var b := a + Vector2(cos(SWING), sin(SWING)) * 2.1
 	Castle.set_floor(room, 0, false, func(p: Vector2) -> bool: return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) < 0.24)
 	if me.level == 0:
@@ -509,13 +509,13 @@ func _block() -> void:
 
 # the portrait asleep, with its eyes open and yawning (scripts/godot/paint_textures.py), in place of the web's plain figures
 func _faces() -> void:
-	canvas = room.nodes.get("n479")
+	canvas = room.nodes.get("n534")
 	if canvas == null:
 		return
 	var m: BaseMaterial3D = canvas.mesh.surface_get_material(0).duplicate()
 	canvas.set_surface_override_material(0, m)
 	m.albedo_color = Color(1.2, 1.18, 1.15)      # old varnish, but the faces read across the hall
-	room.nodes.n484.visible = false             # the web's pane of gloss over it
+	room.nodes.n539.visible = false             # the web's pane of gloss over it
 	m.roughness = 0.6
 	m.metallic = 0.0
 	for state in 3:
@@ -555,7 +555,7 @@ func _outside() -> void:
 			i.mesh = ball
 			i.material_override = m
 			i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			i.position = Vector3(5, 0, 4)
+			i.position = Vector3(7, 0, 5.5)
 			room.add_child(i)
 		else:
 			m.set_shader_parameter("glass", 1.0)
@@ -563,13 +563,8 @@ func _outside() -> void:
 			room.nodes[n].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _room() -> void:
-	# the first roof truss stands at head height over the gallery and the stair's head: its rafters and collar go back
-	# against the gable, and the beams you would walk through are not there
-	for k in range(47, 62):
-		room.nodes["n%d" % k].position.z -= 1.04
-		room.nodes["n%d" % k].visible = k in [47, 53, 59]
 	# the lantern's own cage does not black out the floor under it
-	for m in room.nodes.n352.find_children("*", "MeshInstance3D", true, false) + [room.nodes.n360, room.nodes.n361]:
+	for m in room.nodes.n407.find_children("*", "MeshInstance3D", true, false) + [room.nodes.n415, room.nodes.n416]:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_passage()
 	for m in room.nodes.values():
@@ -579,15 +574,15 @@ func _room() -> void:
 			if absf(size.x - 0.32) < 0.01 and absf(size.y - 0.16) < 0.01 and absf(size.z - 0.32) < 0.02:
 				m.rotation = Vector3.ZERO
 				m.position.y = 0.165
-			elif m.get_parent() == room.nodes.n316 and absf(size.x - 0.6) < 0.02 and size.y > 0.5:
+			elif m.get_parent() == room.nodes.n371 and absf(size.x - 0.6) < 0.02 and size.y > 0.5:
 				_dent(m)
 	# the web leaves a gap between the stair's head and the gallery
-	Castle.box(room, Vector3(7.9, 3.1, 1.38), Vector3(9.7, 3.4, 1.51), room.nodes.n196.mesh.surface_get_material(0))
+	Castle.box(room, Vector3(11.9, 3.1, 1.38), Vector3(13.7, 3.4, 1.51), room.nodes.n249.mesh.surface_get_material(0))
 	_hinges()
-	for n in ["n388", "n389", "n390"]:
+	for n in ["n443", "n444", "n445"]:
 		_coat(room.nodes[n])
-	room.lights.n363.light_size = 0.12
-	room.lights.n363.shadow_blur = 1.6
+	room.lights.n418.light_size = 0.12
+	room.lights.n418.shadow_blur = 1.6
 
 # the dent a log left in the door: a hollow in the boards (the web's is a black disc)
 func _dent(m: MeshInstance3D) -> void:
@@ -606,13 +601,13 @@ func _dent(m: MeshInstance3D) -> void:
 
 ## the great doors turn clear of their posts and the terrace step, and the lantern rides its chain, in what is played back
 func _hinges() -> void:
-	for d in [["n255", 1.0], ["n316", -1.0]]:
-		var at := Vector3(5.0 - 1.14 * d[1], 0.012, 7.9)
+	for d in [["n310", 1.0], ["n371", -1.0]]:
+		var at := Vector3(7.0 - 1.14 * d[1], 0.012, 10.9)
 		var leaf: Node3D = room.nodes[d[0]]
 		leaf.position = at
 		leaf.scale = Vector3(0.95, 1, 1)
-		var out: float = 5.0 - 1.29 * d[1]      # its post, so no daylight shows past the hinge
-		Castle.box(room, Vector3(minf(at.x + 0.01 * d[1], out), 0, 7.955), Vector3(maxf(at.x + 0.01 * d[1], out), 3.14, 8.12), Castle.mat("dark"))
+		var out: float = 7.0 - 1.29 * d[1]      # its post, so no daylight shows past the hinge
+		Castle.box(room, Vector3(minf(at.x + 0.01 * d[1], out), 0, 10.955), Vector3(maxf(at.x + 0.01 * d[1], out), 3.14, 11.12), Castle.mat("dark"))
 		for s in room.data.ix[DOORS].steps:
 			for tr in s.tracks:
 				if tr.n == d[0]:
@@ -624,20 +619,20 @@ func _hinges() -> void:
 						k[5] = sin(a / 2.0)
 						k[7] = cos(a / 2.0)
 						k[8] = 0.95
-	room.nodes.n409.position = Vector3(BOOTS.x, 0, BOOTS.y)
+	room.nodes.n464.position = Vector3(BOOTS.x, 0, BOOTS.y)
 	for s in room.data.ix[DOORS].steps:
 		for tr in s.tracks:
-			if tr.n == "n409":
+			if tr.n == "n464":
 				for k in tr.k:
 					k[1] = BOOTS.x
 					k[3] = BOOTS.y
 	for s in room.data.ix[7].steps:
 		for tr in s.tracks.duplicate():
-			if tr.n == "n360":
+			if tr.n == "n415":
 				var keys := []
 				for k in tr.k:
-					keys.append([k[0], 5.0, k[2] * 2.0 - 7.6, 4.0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0])
-				s.tracks.append({"n": "n352", "k": keys})
+					keys.append([k[0], 7.0, k[2] * 2.0 - 9.2, 5.5, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0])
+				s.tracks.append({"n": "n407", "k": keys})
 
 ## behind the portrait the web room has only a black board: here the north wall is opened and a stone stair goes down
 func _passage() -> void:
@@ -645,25 +640,25 @@ func _passage() -> void:
 		if n is MeshInstance3D and n.mesh != null:
 			var b: AABB = n.transform * n.mesh.get_aabb()
 			var c := b.get_center()
-			if absf(c.x - 1.9) < 0.02 and absf(c.z + 0.28) < 0.04 and b.size.y > 2.0:
+			if absf(c.x - 4.0) < 0.02 and absf(c.z + 0.28) < 0.04 and b.size.y > 2.0:
 				n.visible = false
 	room.nodes.n8.visible = false
 	var stone: Material = Castle.mat("stone")
-	var wall := Castle.part(room, Castle.wall(11.2, 5.8, [{"x": 2.5, "w": 1.7, "sill": 0.2, "top": 2.75, "arch": false}, {"x": 5.6, "w": 2.2, "sill": 0.0, "top": 3.0, "arch": true}], 0.6), Castle.mat("plaster"), Vector3(-0.6, 0, 0))
+	var wall := Castle.part(room, Castle.wall(15.2, 7.2, [{"x": 4.6, "w": 1.7, "sill": 0.2, "top": 2.75, "arch": false}, {"x": 7.6, "w": 2.2, "sill": 0.0, "top": 3.0, "arch": true}], 0.6), Castle.mat("plaster"), Vector3(-0.6, 0, 0))
 	wall.name = "north wall"
-	Castle.box(room, Vector3(0.8, 0, 0), Vector3(3.0, 0.2, 0.05), Castle.mat("dark"))
+	Castle.box(room, Vector3(2.9, 0, 0), Vector3(5.1, 0.2, 0.05), Castle.mat("dark"))
 	for k in 9:
-		Castle.box(room, Vector3(1.0, -2.4, -0.55 - 0.3 * k), Vector3(2.8, 0.2 - 0.18 * k, -0.85 - 0.3 * k), stone)
-	for x in [[0.75, 1.05], [2.75, 3.05]]:
+		Castle.box(room, Vector3(3.1, -2.4, -0.55 - 0.3 * k), Vector3(4.9, 0.2 - 0.18 * k, -0.85 - 0.3 * k), stone)
+	for x in [[2.85, 3.15], [4.85, 5.15]]:
 		Castle.box(room, Vector3(x[0], -2.4, -3.7), Vector3(x[1], 2.9, -0.5), stone)
-	var roof := Castle.box(room, Vector3(0.75, 2.6, -3.9), Vector3(3.05, 2.9, -0.4), stone)
+	var roof := Castle.box(room, Vector3(2.85, 2.6, -3.9), Vector3(5.15, 2.9, -0.4), stone)
 	roof.rotation.x = -0.42
 	roof.position.y = 2.1
-	Castle.box(room, Vector3(0.75, -2.4, -3.8), Vector3(3.05, 2.9, -3.5), stone)
-	Castle.box(room, Vector3(1.0, -2.4, -3.5), Vector3(2.8, -1.4, -3.2), stone)
-	Castle.door_at(room, Vector3(1.9, -1.4, -3.48), 0.0, 1.1, 1.9)
-	room.lights.n493.omni_range = 5.0
-	room.nodes.n493.position = Vector3(1.9, 0.9, -2.2)
+	Castle.box(room, Vector3(2.85, -2.4, -3.8), Vector3(5.15, 2.9, -3.5), stone)
+	Castle.box(room, Vector3(3.1, -2.4, -3.5), Vector3(4.9, -1.4, -3.2), stone)
+	Castle.door_at(room, Vector3(4.0, -1.4, -3.48), 0.0, 1.1, 1.9)
+	room.lights.n548.omni_range = 5.0
+	room.nodes.n548.position = Vector3(4.0, 0.9, -2.2)
 
 ## an oilskin hanging from its hook, in place of the web's plain cone: shoulders, folds that deepen to the hem, two sleeves
 func _coat(at: MeshInstance3D) -> void:
@@ -706,13 +701,13 @@ const MOON := Color(0.45, 0.56, 0.85)
 
 func light_scale(n: String) -> float:
 	var id: String = "" if room.mood < 0 else room.data.moods[room.mood].id
-	if n in ["n351", "n363", "n459", "n468", "n477"]:
-		return LAMPS.get(id, LANTERN_AT_NIGHT if n == "n363" else 1.0)
+	if n in ["n406", "n418", "n514", "n523", "n532"]:
+		return LAMPS.get(id, LANTERN_AT_NIGHT if n == "n418" else 1.0)
 	return 1.0
 
 func mood(id: String) -> void:
 	var o: Dictionary = OUTSIDE.get(id, OUTSIDE.rain)
-	room.lights.n497.light_color = SUN.get(id, MOON)
+	room.lights.n552.light_color = SUN.get(id, MOON)
 	for n in PAINTED:      # each hour's looks show the web's painted rain boards again: the panes paint their own rain
 		room.nodes[n].visible = false
 	room.env.ssil_enabled = true
@@ -726,7 +721,7 @@ func mood(id: String) -> void:
 	room.env.ambient_light_energy = o.fill
 	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
 		room.env.ambient_light_color = c.lerp(Color(0.42, 0.33, 0.27), 0.45)
-		room.lights.n363.light_color = Color(1.0, 0.72, 0.44)
+		room.lights.n418.light_color = Color(1.0, 0.72, 0.44)
 	# every hour's own lights include the lantern's: snuffed, it stays out
 	if not lantern_lit:
 		for s in room.data.ix[FLAME].steps:
@@ -737,7 +732,7 @@ func mood(id: String) -> void:
 # --- the rain past the great doors
 
 func _rain() -> void:
-	var node = room.nodes.get("n346")
+	var node = room.nodes.get("n401")
 	if node == null or room.data.lines.is_empty():
 		return
 	for c in node.get_children():
@@ -774,9 +769,9 @@ func _process(dt: float) -> void:
 	_candlelight(dt)
 	# the portrait
 	open += ((1.0 if opening else 0.0) - open) * minf(1.0, dt * 1.6)
-	room.nodes.n478.rotation.y = -smoothstep(0.0, 1.0, open) * SWING
-	room.lights.n493.light_energy = open * 4.0 / PI * room.tune.light
-	room.lights.n493.visible = open > 0.02
+	room.nodes.n533.rotation.y = -smoothstep(0.0, 1.0, open) * SWING
+	room.lights.n548.light_energy = open * 4.0 / PI * room.tune.light
+	room.lights.n548.visible = open > 0.02
 	room.enabled[PASSAGE] = open > 0.8
 	if face_t > 0.0:
 		face_t -= dt
@@ -788,15 +783,15 @@ func _process(dt: float) -> void:
 		if not opening and face_t <= 0.0:
 			_face(1, 0.9)
 			# heard only near the portrait, on the hall floor, and not for long
-			if randf() < 0.3 and room.toast_t <= 0.0 and me.level == 0 and me.pos.distance_to(Vector2(1.9, 0.1)) < 4.5:
+			if randf() < 0.3 and room.toast_t <= 0.0 and me.level == 0 and me.pos.distance_to(Vector2(4.0, 0.1)) < 4.5:
 				room.say(MUMBLE, 2.4)
 	# the lantern hangs on its chain, and its flames and light with it
-	var y: float = room.nodes.n360.position.y * 2.0 - 7.6
-	room.nodes.n352.position.y = y + sin(room.clock * 0.6) * 0.006
-	room.nodes.n352.rotation = Vector3(cos(room.clock * 0.5) * 0.008, 0, sin(room.clock * 0.7) * 0.012 * (1.0 if y > 3.0 else 0.3))
-	room.nodes.n362.position.y = y - 0.12
-	room.nodes.n364.position.y = y - 0.11
-	for n in ["n363", "n365"]:
+	var y: float = room.nodes.n415.position.y * 2.0 - 9.2
+	room.nodes.n407.position.y = y + sin(room.clock * 0.6) * 0.006
+	room.nodes.n407.rotation = Vector3(cos(room.clock * 0.5) * 0.008, 0, sin(room.clock * 0.7) * 0.012 * (1.0 if y > 3.0 else 0.3))
+	room.nodes.n417.position.y = y - 0.12
+	room.nodes.n419.position.y = y - 0.11
+	for n in ["n418", "n420"]:
 		room.nodes[n].position.y = y - 0.1
 	needle += (needle_to - needle) * minf(1.0, dt * 1.1)
 	room.nodes.n3.rotation.y = needle + sin(room.clock * 0.8) * 0.01
@@ -812,13 +807,13 @@ func _process(dt: float) -> void:
 			f.set_value("book", "signed", signed)
 			f.save(SAVE)
 	# the rain outside, and the storm at the doors
-	var ajar: float = absf(room.nodes.n255.rotation.y)
-	room.nodes.n346.visible = ajar > 0.04
+	var ajar: float = absf(room.nodes.n310.rotation.y)
+	room.nodes.n401.visible = ajar > 0.04
 	if room.mood >= 0 and room.data.moods[room.mood].id == "storm" and not room.busy(DOORS) and ajar < 0.02:
 		storm += dt
 		var k := sin(storm * 29.0) * sin(storm * 3.1) * maxf(0.0, sin(storm * 0.4)) * 0.004
-		room.nodes.n255.rotation.y = k
-		room.nodes.n316.rotation.y = -k
+		room.nodes.n310.rotation.y = k
+		room.nodes.n371.rotation.y = -k
 
 # --- the room's own check, run by wing_check.gd
 
@@ -839,7 +834,7 @@ func check(c: Node) -> void:
 	line.text_submitted.emit("Ansel, Ingrid and Corin")
 	await c.wait(3.0)
 	c.ok("all three names swing the portrait aside", open > 0.8 and room.enabled[PASSAGE], open)
-	c.ok("the swung portrait is solid", not me.cell(1.05, 1.2, 0) and me.cell(1.9, 1.0, 0))
+	c.ok("the swung portrait is solid", not me.cell(3.15, 1.2, 0) and me.cell(4.0, 1.0, 0))
 	c.ok("the passage can be looked at", c.find_spot(PASSAGE))
 	await c.shot("passage")
 	await _prompts(c)
@@ -849,7 +844,7 @@ func check(c: Node) -> void:
 	await _check_lantern(c)
 	# the stair, walked up and down
 	me.level = 0
-	me.pos = Vector2(8.8, 5.6)
+	me.pos = Vector2(12.8, 5.6)
 	me._stand_height()
 	me.yaw = 0.0
 	me.pitch = 0.1
@@ -879,14 +874,14 @@ func check(c: Node) -> void:
 	await c.frames(2)
 	c.ok("and down again", me.level == 0 and absf(me.floor_y) < 0.05, [me.pos, me.level, me.floor_y])
 	me.yaw = PI / 2.0
-	me.pos = Vector2(8.8, 0.8)
+	me.pos = Vector2(12.8, 0.8)
 	me.level = 1
 	me._stand_height()
 	c.press(KEY_W, true)
-	await c.wait(7.0)
+	await c.wait(9.5)
 	c.press(KEY_W, false)
 	c.ok("the gallery can be walked to its door", me.pos.x < 1.0 and me.level == 1, me.pos)
-	c.ok("oak underfoot on the stair and the gallery, stone in the hall", step_sound(Vector2(8.8, 3.0), 0) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(5, 0.8), 1) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(5, 4), 0).is_empty() and step_sound(Vector2(9.2, 5.6), 0).is_empty())
+	c.ok("oak underfoot on the stair and the gallery, stone in the hall", step_sound(Vector2(12.8, 3.0), 0) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(7, 0.8), 1) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(7, 5.5), 0).is_empty() and step_sound(Vector2(13.2, 5.6), 0).is_empty())
 	c.ok("the guest book was signed", not signed.is_empty(), signed)
 	me.level = 0
 
@@ -899,16 +894,16 @@ func _check_middle(c: Node) -> void:
 		triangles += m.mesh.get_faces().size() / 3
 	c.ok("the furnishings are merged, and within the budget", drawn.size() <= 12 and triangles > 3000 and triangles < 30000, "%d meshes, %d triangles" % [drawn.size(), triangles])
 	c.ok("a flame on each of six candles, and two lights", flames_.size() == 12 and candle_light.size() == 2 and candle_light.all(func(l): return l.light_energy > 0.0), candle_light.map(func(l): return l.light_energy))
-	c.ok("the rug reaches the compass rose and stops at it", RUG.position.y - 0.06 > 5.1 and RUG.position.y - 0.06 < 5.2 and me.cell(5.0, 5.5, 0) and me.cell(5.0, 6.9, 0))
-	c.ok("wool underfoot on the rug", step_sound(Vector2(5, 6), 0) == ["../footstep_rug_%d", 4] and step_sound(Vector2(3.5, 4), 0).is_empty() and step_sound(Vector2(5, 6), 1) != step_sound(Vector2(5, 6), 0))
+	c.ok("the rug reaches the compass rose and stops at it", RUG.position.y - 0.06 > 7.0 and RUG.position.y - 0.06 < 7.1 and me.cell(7.0, 7.5, 0) and me.cell(7.0, 9.6, 0))
+	c.ok("wool underfoot on the rug", step_sound(Vector2(7, 8.5), 0) == ["../footstep_rug_%d", 4] and step_sound(Vector2(4.5, 5), 0).is_empty() and step_sound(Vector2(7, 8.5), 1) != step_sound(Vector2(7, 8.5), 0))
 	var solid := CANDELABRA.all(func(at): return not me.cell(at.x, at.y, 0))
 	for t in TRUNKS:
 		solid = solid and not me.cell(t[0].x, t[0].y, 0)
 	c.ok("you walk round the trunks and candelabra", solid)
 	# 0.7 m clear along each way through: the middle of it and 35 cm to either side, less the body the floor already allows for
-	for way in [["library to great doors", [Vector2(5, 1.7), Vector2(5, 7.4)]], ["dining arch to cloister", [Vector2(1.2, 3.9), Vector2(5, 4.8), Vector2(7.4, 5.66), Vector2(8.0, 5.66), Vector2(8.9, 5.56)]],
-			["rose to the stair's foot", [Vector2(5.5, 5.0), Vector2(7.4, 5.66), Vector2(8.0, 5.66), Vector2(8.8, 5.55)]], ["rose to the settle", [Vector2(4.3, 5.0), Vector2(1.7, 5.3), Vector2(1.35, 6.2)]],
-			["rose to the umbrella stand", [Vector2(5.6, 5.4), Vector2(5.6, 6.95), Vector2(6.0, 7.2)]]]:
+	for way in [["library to great doors", [Vector2(7, 1.7), Vector2(7, 10.4)]], ["dining arch to cloister", [Vector2(1.2, 5.5), Vector2(6.0, 6.9), Vector2(9.0, 7.2), Vector2(11.0, 7.4), Vector2(13.3, 7.5)]],
+			["rose to the stair's foot", [Vector2(8.5, 5.5), Vector2(11.4, 5.66), Vector2(12.0, 5.66), Vector2(12.8, 5.55)]], ["rose to the settle", [Vector2(6.3, 6.5), Vector2(1.7, 8.3), Vector2(1.35, 9.2)]],
+			["rose to the umbrella stand", [Vector2(7.6, 7.0), Vector2(7.6, 9.95), Vector2(8.0, 10.2)]]]:
 		var shut := []
 		var line_: Array = way[1]
 		for k in line_.size() - 1:
@@ -978,8 +973,8 @@ func _check_candelabra(c: Node) -> void:
 ## the hanging lantern snuffed and lit with real key presses, through every hour and weather
 func _check_lantern(c: Node) -> void:
 	var mood_was: int = room.mood
-	var light: Light3D = room.lights.n363
-	var flames: Array = [room.nodes.n362, room.nodes.n364]
+	var light: Light3D = room.lights.n418
+	var flames: Array = [room.nodes.n417, room.nodes.n419]
 	# one use from a place that offers it; true if E was taken
 	var use := func() -> bool:
 		me.level = 0
@@ -1016,9 +1011,9 @@ func _check_lantern(c: Node) -> void:
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
-	for p in [["the cloister door past the newel", 6, Vector2(7.2, 5.6), Vector3(9.9, 1.5, 5.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(7.2, 5.6), Vector3(7.87, 1.42, 5.06), "foley/cloth_blanket_1"],
-			["the wren, seen with the door behind it", 10, Vector2(7.2, 4.75), Vector3(7.87, 1.42, 5.06), "foley/cloth_blanket_1"], ["the hidden stair past the open portrait", PASSAGE, Vector2(2.3, 1.3), Vector3(1.9, 1.0, 0.0), "Fountain Court"],
-			["the founders, swung open", FOUNDERS, Vector2(2.3, 1.3), Vector3(1.05, 1.6, 1.2), "Ingrid"]]:
+	for p in [["the cloister door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
+			["the wren, seen with the door behind it", 10, Vector2(11.4, 3.9), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"], ["the hidden stair past the open portrait", PASSAGE, Vector2(4.4, 1.3), Vector3(4.0, 1.0, 0.0), "Fountain Court"],
+			["the founders, swung open", FOUNDERS, Vector2(4.4, 1.3), Vector3(3.15, 1.6, 1.2), "Ingrid"]]:
 		room.toast.text = ""
 		me.level = 0
 		me.pos = p[2]

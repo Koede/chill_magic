@@ -110,8 +110,12 @@ func _scan(lv: int, out: Dictionary) -> void:
 		while z < z1:
 			if walk.call(x, z, lv):
 				_wall_from(Vector3(x, y, z), lv, out)
-				# the floor's edge: a basket or a stack of books against whatever stops you
-				if not walk.call(x + step * 2, z, lv) or not walk.call(x - step * 2, z, lv) or not walk.call(x, z + step * 2, lv) or not walk.call(x, z - step * 2, lv):
+				# the floor's edge: a basket or a stack of books against whatever stops you, where the floor runs on at least
+				# 1.2 m the other way (on a strip as narrow as a gallery's walk it would stand in your way)
+				var edge := false
+				for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+					edge = edge or (not walk.call(x + d.x * step * 2, z + d.y * step * 2, lv) and walk.call(x - d.x * 1.2, z - d.y * 1.2, lv) and walk.call(x - d.x * 0.6, z - d.y * 0.6, lv))
+				if edge:
 					var h := _ray(Vector3(x, y + 0.5, z), Vector3(x, y - 0.3, z))
 					if not h.is_empty() and absf(h.position.y - y) < 0.12 and _ray(Vector3(x, y + 0.03, z), Vector3(x, y + 0.6, z)).is_empty():
 						out.floor.append([x, h.position.y, z, 0.0, lv])

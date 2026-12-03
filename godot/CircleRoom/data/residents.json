@@ -1913,7 +1913,7 @@
    "room": "entrance-hall",
    "fallback": "",
    "spot": [
-    2.7,
+    4.8,
     0,
     1.4
    ],
@@ -1921,7 +1921,7 @@
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    1.9,
+    4.0,
     0.3
    ],
    "look": {
@@ -2986,16 +2986,16 @@
    "room": "entrance-hall",
    "fallback": "",
    "spot": [
-    6.4,
+    8.6,
     0,
-    3.4
+    4.6
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    5.0,
-    4.0
+    7.0,
+    5.5
    ],
    "look": {
     "base": "man",
@@ -3853,16 +3853,16 @@
    "room": "entrance-hall",
    "fallback": "",
    "spot": [
-    3.2,
+    3.4,
     0,
-    6.8
+    9.4
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    5.0,
-    4.0
+    7.0,
+    5.5
    ],
    "look": {
     "base": "man",
@@ -4070,7 +4070,7 @@
    "room": "entrance-hall",
    "fallback": "",
    "spot": [
-    8.2,
+    10.8,
     0,
     3.0
    ],
@@ -4078,8 +4078,8 @@
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    5.0,
-    4.0
+    7.0,
+    5.5
    ],
    "look": {
     "base": "woman",
