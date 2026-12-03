@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrenhaven</title>
+<style>
+  :root { --bg: #0b0d12; --fg: #f3ead6; --accent: #e8b86a; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f6efe0; --fg: #2a2118; --accent: #8a4b12; } }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); }
+  body { display: grid; place-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; font: italic 18px Georgia, serif; text-align: center; }
+  a { color: var(--accent); }
+</style>
+<script>location.replace('web/game/index.html' + location.search + location.hash);</script>
+</head>
+<body>
+<p>Opening Wrenhaven. If nothing happens, <a href="web/game/index.html">step inside</a>.</p>
+</body>
+</html>
