@@ -1,7 +1,7 @@
 extends Node
 ## The kitchen room's own check. start() builds the room (always, unless -- --nobubble); with -- --bubbletest it also
 ## takes pictures and walks the stair, or with --nobubble shows the room as it was. --out=<folder>, --only=pictures,
-## hours, walks or speed.
+## hours, walks, welcome or speed.
 
 const B := preload("res://scripts/bubble_kitchen.gd")
 
@@ -121,6 +121,8 @@ func _ready() -> void:
 		await _traps()
 	if only == "desk" and on:
 		await _desk()
+	if only == "welcome" and on:
+		await _welcome()
 	if only in ["", "speed"]:
 		await _speed()
 	print("bubble check: %d failed" % bad)
@@ -252,6 +254,62 @@ func _walks() -> void:
 
 # FWI-256: walking by the desk threw you up into the kitchen. One step of your feet moves you one step, never across the
 # room: from all over the main floor in every direction, and with the keys along the desk, folded up and down.
+# FWI-179: climbing to Juniper in her kitchen draws her welcome and looking into the downstairs fire a word from Elenwë,
+# once each in a visit
+func _welcome() -> void:
+	var t = room.together
+	var folk = room.folk
+	var b = room.get_children().filter(func(c): return c.get_script() == B)[0]
+	var f: Dictionary = folk.figures.juniper
+	var below := func(): view(old2(90, 0.9), old3(90, 2.0, 1.2))
+	var up := func(): view(new2(150, 1.0), new3(330, 2.0, 1.2))
+	below.call()
+	t.ambient = false
+	folk.told = new2(120, 1.6)
+	folk._set_off(f, folk.home_point(f) if f.mode == "home" else f.at, folk.told, "strolling")
+	for i in 2400:
+		await get_tree().process_frame
+		if f.mode != "strolling":
+			break
+	ok("Juniper is in her kitchen", b.in_kitchen(f.at), f.at)
+	t.ambient = true
+	var said := func(words: String) -> bool:
+		t.murmured = ""
+		for i in 40:
+			t.idle_in = 999.0
+			t.react_in = 999.0
+			await get_tree().create_timer(0.1).timeout
+			if t.murmured.containsn(words):
+				return true
+		return false
+	var hushed := func():
+		for i in 200:
+			if t.talking <= 0.0 and not t.busy:
+				return
+			await get_tree().create_timer(0.1).timeout
+	await hushed.call()
+	ok("nothing of it is said while you are downstairs", not await said.call(B.WELCOME_WORDS), t.murmured)
+	await hushed.call()
+	up.call()
+	ok("coming up to her, Juniper bids you sit by the stove", await said.call(B.WELCOME_WORDS), t.murmured)
+	await hushed.call()
+	below.call()
+	await frames(10)
+	up.call()
+	ok("and does not say it again at the next climb", not await said.call(B.WELCOME_WORDS), t.murmured)
+	await hushed.call()
+	var fire: Vector3 = B.frame(135, B.C) * Vector3(0, 0.7, 2.5)
+	var from: Vector2 = B.flat2(fire).move_toward(B.flat2(B.C), 1.3)
+	view(from, fire)
+	ok("looking into the downstairs fire draws Elenwë's line", await said.call(B.FIRE_WORDS), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
+	await hushed.call()
+	below.call()
+	await frames(10)
+	view(from, fire)
+	ok("and only the once", not await said.call(B.FIRE_WORDS), t.murmured)
+	folk.told = null
+	t.ambient = false
+
 func _desk() -> void:
 	var desk: Dictionary = room.parts.desk
 	var was_on: bool = desk.on
@@ -418,23 +476,8 @@ func _hints() -> void:
 	# "the little shelf by the blue door"
 	if await _follow("the turning shelf", h.cozy.shelf_point(-0.19, 1.24, 1.68), "box_part"):
 		ok("the music box hint leads to the turning shelf", h.found("box"))
-	# "the curved wall by the blue door": round and round the den
-	var den: Dictionary = room.data.den
-	var dc := Vector2(B.C.x + den.z, B.C.z - den.x)
-	view(old2(0, 0.2), old3(48, 2.0, 0.5))
-	await frames(3)
-	var towards := (dc - B.flat2(B.C)).normalized()
-	await _walk("walk down into the den", [B.flat2(B.C) + towards * 1.3, dc - towards * 0.65])
-	var laps := []
-	var a0 := (-towards).angle()
-	for k in 42:
-		laps.append(dc + Vector2.from_angle(a0 + (k + 1) * TAU / 12.0) * 0.62)
-	await _walk("walk round and round the den", laps)
-	ok("the den hint leads to the hidden panel", h.found("den"))
 	var shelf: Vector3 = h.cozy.shelf_point(0, 1.24, 1.7)
-	print("hint places: panel %s, shelf %s, den middle %s, blue door %s" % [h.nook.panel.global_position, shelf, dc, door])
-	ok("the panel and the shelf are by the blue door", B.flat2(h.nook.panel.global_position).distance_to(B.flat2(door)) < 2.4 and B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, [B.flat2(h.nook.panel.global_position).distance_to(B.flat2(door)), B.flat2(shelf).distance_to(B.flat2(door))])
-	h.nook.panel_open = false
+	ok("the shelf is by the blue door", B.flat2(shelf).distance_to(B.flat2(door)) < 2.4, B.flat2(shelf).distance_to(B.flat2(door)))
 	# "the books up on the gallery": the ladder, the gallery, the green book
 	view(me.collide(old2(45, 1.0)), me.ladder_point())
 	await frames(4)

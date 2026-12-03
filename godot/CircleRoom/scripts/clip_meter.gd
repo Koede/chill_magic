@@ -181,8 +181,12 @@ func _process(_dt: float) -> void:
 	if watch_camera:
 		look_camera()
 
+# without a renderer a skinned mesh cannot be baked, so nothing of theirs can be measured (clip_check.gd fails it)
+func blind() -> bool:
+	return DisplayServer.get_name() == "headless"
+
 func _baked(m: MeshInstance3D, who: String) -> ArrayMesh:
-	if not m.is_visible_in_tree():
+	if blind() or not m.is_visible_in_tree():
 		return null
 	bodies[who].skel.force_update_all_bone_transforms()
 	return m.bake_mesh_from_current_skeleton_pose()

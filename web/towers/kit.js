@@ -74,7 +74,7 @@ function start(cfg) {
   dom(`<div class="hud" id="title"><b>${cfg.title}</b><span>${cfg.where || ''}</span></div>`);
   const foundEl = dom('<div class="hud" id="found"></div>');
   const nav = dom('<div class="hud" id="nav"></div>');
-  (cfg.nav || []).forEach(n => { const a = document.createElement('a'); a.className = 'btn'; a.href = n.href; a.textContent = n.label; nav.appendChild(a); });
+  (window.Wrenhaven && Wrenhaven.embedded ? [] : cfg.nav || []).forEach(n => { const a = document.createElement('a'); a.className = 'btn'; a.href = n.href; a.textContent = n.label; nav.appendChild(a); });
   const moodBar = dom('<div class="hud" id="moods"></div>');
   const cross = dom('<div class="hud" id="cross"></div>');
   const promptEl = dom('<div class="hud" id="prompt"></div>');
@@ -241,7 +241,7 @@ function start(cfg) {
   useBtn.addEventListener('pointerdown', e => { e.stopPropagation(); useTarget(); });
 
   // ---- picking
-  const ray = new T.Raycaster(); ray.far = 8;
+  const ray = new T.Raycaster(); ray.far = 8; ray.params.Line.threshold = .02;   // three.js picks a line from a whole metre away: the terrarium's glass edges answered for everything near it
   function pickAt(nx, ny) {
     ray.setFromCamera({ x: nx, y: ny }, camera);
     const objs = ctx.ix.filter(r => r.obj.visible !== false && !r.off).map(r => r.obj);

@@ -48,6 +48,22 @@ func settle() -> void:
 		await wait(0.3)
 		waited += 0.3
 
+# how far over the screen (0 to 1 each way) the outlines of the smoke shapes have reached, where they are being drawn to
+var reach := Rect2()
+func _process(_dt: float) -> void:
+	if p == null or not p.active:
+		return
+	var screen: Vector2 = b.cam.get_viewport().get_visible_rect().size
+	for sh in p.shapes:
+		if sh.kind == "ring" or sh.t < 0.2:
+			continue
+		for it in sh.items:
+			var pool: PipePool = it[0]
+			if pool.gen[it[1]] != it[2] or b.cam.is_position_behind(pool.target[it[1]]):
+				continue
+			var at: Vector2 = b.cam.unproject_position(pool.target[it[1]]) / screen
+			reach = Rect2(at, Vector2.ZERO) if reach.size == Vector2.ZERO and reach.position == Vector2.ZERO else reach.expand(at)
+
 # a picture of one of them from close by, then the view goes back
 func face(who: String, name_: String) -> void:
 	var f = p.acting._figure(who)
@@ -208,6 +224,10 @@ func _ready() -> void:
 			await until(func(): return p.guest.get("phase", "") == "hold")
 			await shot(who + "_enjoying")
 			faces_are_clear(who + " draws")
+			var skel := Folk._find_skel(b.folk[p.WHO[who]])
+			var knuckle := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_Middle1" % ("R" if who == "wynn" else "L"))).origin
+			var gap: float = knuckle.distance_to(p.pipe.global_position)
+			ok(who + " has the pipe in her fingers, not beside her hand (FWI-255, item 163)", gap < 0.06, gap)
 			await face(who, who + "_face_draw")
 			if coughing:
 				await until(func(): return p.acting.doing(who) == "cough")
@@ -236,10 +256,15 @@ func _ready() -> void:
 		await wait(1.0)
 		await bowl(plant, false)
 		await wait(1.0)
-		await draw_for(2.2 * float(p.herb_of(plant).lung))
+		b.pitch = 0.42      # lying back, looking where the ritual leaves you
+		reach = Rect2()
+		await draw_for(2.35 * float(p.herb_of(plant).lung))      # as full a breath as goes without a cough
 		await wait(4.0)
 		await shot(plant + "_smoke")
 		ok(plant + ": its shape appears", p.shapes_made.get(p.herb_of(plant).shape, 0) >= 1, p.shapes_made)
+		await until(func(): return p.shapes.is_empty())
+		await shot(plant + "_gone")
+		ok(plant + ": its shape stays whole in the view for as long as it lasts (FWI-104)", reach.size != Vector2.ZERO and reach.position.x > 0.02 and reach.position.y > 0.03 and reach.end.x < 0.98 and reach.end.y < 0.97, reach)
 		p.stop()
 		await wait(0.5)
 	print("FPS ", Engine.get_frames_per_second())
