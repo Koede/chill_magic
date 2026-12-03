@@ -10,12 +10,12 @@
  "prompts": [
   {
    "text": "touch the flame to the wick",
-   "line": 1765,
+   "line": 1803,
    "pos": null
   },
   {
    "text": "strike a match",
-   "line": 1765,
+   "line": 1803,
    "pos": [
     1.36,
     0.4,
@@ -24,7 +24,7 @@
   },
   {
    "text": "light the stove",
-   "line": 1767,
+   "line": 1805,
    "pos": [
     1.36,
     0.4,
@@ -33,7 +33,7 @@
   },
   {
    "text": "fold the desk down",
-   "line": 1771,
+   "line": 1809,
    "pos": [
     1.36,
     1.56,
@@ -42,7 +42,7 @@
   },
   {
    "text": "fold the desk up",
-   "line": 1771,
+   "line": 1809,
    "pos": [
     1.36,
     1.56,
@@ -51,7 +51,7 @@
   },
   {
    "text": "call up the tea table",
-   "line": 1775,
+   "line": 1813,
    "pos": [
     1.36,
     0.12,
@@ -60,7 +60,7 @@
   },
   {
    "text": "send the tea table down",
-   "line": 1775,
+   "line": 1813,
    "pos": [
     1.36,
     0.12,
@@ -69,7 +69,7 @@
   },
   {
    "text": "let the lanterns down",
-   "line": 1776,
+   "line": 1814,
    "pos": [
     1.36,
     2.5,
@@ -78,7 +78,7 @@
   },
   {
    "text": "haul the lanterns up",
-   "line": 1776,
+   "line": 1814,
    "pos": [
     1.36,
     2.5,
@@ -87,22 +87,22 @@
   },
   {
    "text": "open the seashell",
-   "line": 1783,
+   "line": 1821,
    "pos": null
   },
   {
    "text": "climb the ladder to the gallery",
-   "line": 1794,
+   "line": 1832,
    "pos": null
   },
   {
    "text": "climb down the ladder",
-   "line": 1797,
+   "line": 1835,
    "pos": null
   },
   {
    "text": "climb up through the hatch to the attic",
-   "line": 1801,
+   "line": 1839,
    "pos": [
     5.06,
     1.25,
@@ -111,62 +111,62 @@
   },
   {
    "text": "push the green book back",
-   "line": 1874,
+   "line": 1912,
    "pos": null
   },
   {
    "text": "tip the green book",
-   "line": 1874,
+   "line": 1912,
    "pos": null
   },
   {
    "text": "step through",
-   "line": 1877,
+   "line": 1915,
    "pos": null
   },
   {
    "text": "go back out to the gallery",
-   "line": 1878,
+   "line": 1916,
    "pos": null
   },
   {
    "text": "read the folded note",
-   "line": 1879,
+   "line": 1917,
    "pos": null
   },
   {
    "text": "close the tin",
-   "line": 1880,
+   "line": 1918,
    "pos": null
   },
   {
    "text": "open the little tin",
-   "line": 1880,
+   "line": 1918,
    "pos": null
   },
   {
    "text": "wind the music box",
-   "line": 1881,
+   "line": 1919,
    "pos": null
   },
   {
    "text": "go out through the blue door to the library balcony",
-   "line": 1903,
+   "line": 1941,
    "pos": null
   },
   {
    "text": "wind the roof open and let the sky in",
-   "line": 1904,
+   "line": 1942,
    "pos": null
   },
   {
    "text": "wind the roof shut",
-   "line": 1904,
+   "line": 1942,
    "pos": null
   },
   {
    "text": "draw the curtains",
-   "line": 1906,
+   "line": 1944,
    "pos": [
     3.269,
     1.3,
@@ -175,7 +175,7 @@
   },
   {
    "text": "open the curtains",
-   "line": 1906,
+   "line": 1944,
    "pos": [
     3.269,
     1.3,
@@ -184,7 +184,7 @@
   },
   {
    "text": "read the letter",
-   "line": 1907,
+   "line": 1945,
    "pos": [
     1.55,
     0.8,
@@ -193,7 +193,7 @@
   },
   {
    "text": "open the journal",
-   "line": 1908,
+   "line": 1946,
    "pos": [
     1.22,
     0.8,
@@ -202,77 +202,77 @@
   },
   {
    "text": "get into bed",
-   "line": 1909,
+   "line": 1947,
    "pos": null
   },
   {
    "text": "roll the bed out",
-   "line": 1909,
+   "line": 1947,
    "pos": null
   },
   {
    "text": "put it down",
-   "line": 1914,
+   "line": 1952,
    "pos": null
   },
   {
    "text": "turn to them",
-   "line": 1920,
+   "line": 1958,
    "pos": null
   },
   {
    "text": "talk to ",
-   "line": 2354,
+   "line": 2392,
    "pos": null
   },
   {
    "text": "pick up the hairpin",
-   "line": 2576,
+   "line": 2614,
    "pos": null
   },
   {
    "text": "pick a violet from the jar",
-   "line": 2577,
+   "line": 2615,
    "pos": null
   },
   {
    "text": "spin the bottle",
-   "line": 2795,
+   "line": 2833,
    "pos": null
   },
   {
    "text": "get up",
-   "line": 3103,
+   "line": 3141,
    "pos": null
   },
   {
    "text": "sit on the bench",
-   "line": 3103,
+   "line": 3141,
    "pos": null
   },
   {
    "text": "turn the shelf round",
-   "line": 3136,
+   "line": 3174,
    "pos": null
   },
   {
    "text": "turn the shelf back",
-   "line": 3136,
+   "line": 3174,
    "pos": null
   },
   {
    "text": "fold the bedside tray away",
-   "line": 3156,
+   "line": 3194,
    "pos": null
   },
   {
    "text": "swing the bedside tray up",
-   "line": 3156,
+   "line": 3194,
    "pos": null
   },
   {
    "text": "the tea is steeping…",
-   "line": 3935,
+   "line": 3973,
    "pos": [
     1.36,
     0.42,
@@ -281,17 +281,17 @@
   },
   {
    "text": "sit down on the cushion",
-   "line": 3948,
+   "line": 3986,
    "pos": null
   },
   {
    "text": "sit on the stool",
-   "line": 3975,
+   "line": 4013,
    "pos": null
   },
   {
    "text": "sit in the window seat",
-   "line": 3977,
+   "line": 4015,
    "pos": [
     2.859,
     0.52,
@@ -300,17 +300,17 @@
   },
   {
    "text": "sit in the reading chair",
-   "line": 3986,
+   "line": 4024,
    "pos": null
   },
   {
    "text": "rinse your hands in the basin",
-   "line": 3995,
+   "line": 4033,
    "pos": null
   },
   {
    "text": "dry your hands on the towel",
-   "line": 3995,
+   "line": 4033,
    "pos": null
   },
   {
