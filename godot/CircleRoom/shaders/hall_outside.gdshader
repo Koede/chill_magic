@@ -126,18 +126,31 @@ vec3 view(vec3 d) {
 	c += vec3(1.0, 0.85, 0.55) * lamp * sweep * exp(-length(lp - vec2(0.0, 0.08)) * 9.0) * 0.18;
 	return c;
 }
+// running drops: each column of cells holds at most a few, at its own speed and wobble, so no regular columns of dashes
 vec3 drops(vec2 uv, float sc) {
 	vec2 g = uv * vec2(sc, sc * 0.2);
 	float r = h21(vec2(floor(g.x), 7.0));
-	g.y += TIME * (0.10 + 0.4 * r) + r * 17.0;
+	g.y += TIME * (0.05 + 0.25 * r) * (0.5 + rain) + r * 17.0;
 	vec2 id = floor(g), f = fract(g) - 0.5;
 	float n = h21(id + sc);
-	if (n > 0.22 + 0.4 * rain) { return vec3(0.0); }
-	float x = f.x - (n - 0.5) * 0.5 - sin(uv.y * 9.0 + n * 6.28) * 0.1;
-	float up = f.y + 0.2;
-	float head = smoothstep(0.16, 0.05, length(vec2(x, up / 0.3)));
-	float trail = smoothstep(0.07, 0.0, abs(x)) * smoothstep(0.0, 0.05, up) * smoothstep(0.65, 0.0, up) * 0.6;
+	if (n > 0.03 + 0.12 * rain) { return vec3(0.0); }
+	float x = f.x - (h21(id + 3.1) - 0.5) * 0.7 - sin(uv.y * 7.0 + n * 40.0) * 0.06;
+	float up = f.y + 0.25 * (h21(id + 9.7) - 0.5);
+	float head = smoothstep(0.13, 0.04, length(vec2(x, up / 0.32)));
+	float trail = smoothstep(0.04, 0.0, abs(x)) * smoothstep(0.0, 0.06, up) * smoothstep(0.3, 0.0, up) * 0.25;
 	return vec3(x * 6.0 * head, up * head, max(head, trail));
+}
+// beads that cling to the pane: round, scattered, a little lit at their lower edge
+vec3 beads(vec2 uv, float sc) {
+	vec2 g = uv * sc;
+	vec2 id = floor(g), f = fract(g);
+	float n = h21(id * 1.7 + sc);
+	if (n > 0.10 + 0.45 * rain) { return vec3(0.0); }
+	vec2 at = vec2(h21(id + 1.3), h21(id + 5.9)) * 0.6 + 0.2;
+	float size = 0.08 + 0.16 * h21(id + 2.2);
+	vec2 d = f - at;
+	float b = smoothstep(size, size * 0.55, length(d));
+	return vec3(d * 5.0 * b, b);
 }
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -145,10 +158,13 @@ void fragment() {
 	vec3 c;
 	if (glass > 0.5) {
 		vec2 uv = world.xy + world.zz;
-		vec3 a = drops(uv, 11.0) + drops(uv * 1.3 + 4.0, 23.0);
-		c = view(normalize(d + vec3(a.xy * 0.22, 0.0)));
+		vec3 a = drops(uv, 9.0);
+		vec3 bd = beads(uv, 34.0) + beads(uv * 1.7 + 2.0, 61.0);
+		c = view(normalize(d + vec3((a.xy + bd.xy) * 0.18, 0.0)));
 		c = mix(c, hor * 0.8, 0.10 + 0.10 * rain);       // a little mist on the pane
-		c += hor * a.z * 0.30;
+		c += (hor + shine * 0.25) * a.z * 0.18;
+		c *= 1.0 - 0.28 * bd.z * smoothstep(-0.2, 0.3, bd.y);      // a bead darkens where it bends the view, lit at its foot
+		c += shine * 0.14 * bd.z * smoothstep(0.1, -0.4, bd.y);
 	} else { c = view(d); }
 	ALBEDO = c * bright;
 }
