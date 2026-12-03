@@ -16,6 +16,10 @@ uniform bool shorts = false;              // the shell that is her shorts: only 
 // line that writes alpha). As written here nothing is ever see-through.
 uniform float mist_top = -10.0;           // rest height where the mist begins; far below the floor means none
 uniform float mist_bottom = -11.0;
+// 0 standing or seated with her shins hanging, 1 kneeling with them folded back under her (wynn_ghost.gd, FWI-166):
+// then the knee itself, the end that faces you under her hem, thins away at once with no pale rim, so it never reads
+// as a cut-off leg
+uniform float fold = 0.0;
 uniform bool garment = false;             // this surface is her dress
 // where she is dressed, in her rest pose: x wrist (out from the middle), y collar, z waist, w hem. The skin there is
 // drawn as cloth too, so no skin can ever show through the dress, at any seam, in any pose.
@@ -58,13 +62,14 @@ void fragment() {
 	}
 	float edge = 0.0;
 	float mist_alpha = 1.0;
-	if (rest.y < mist_top) {
+	float top = mist_top + 0.04 * fold;
+	if (rest.y < top) {
 		// from the knee down she thins smoothly into vapour, with slow soft curls rising through it
-		float keep = smoothstep(mist_bottom, mist_top, rest.y);
+		float keep = smoothstep(mix(mist_bottom, mist_top - 0.1, fold), top, rest.y);
 		vec3 p = vec3(rest.x * 17.0, rest.y * 9.0 - TIME * 0.45, rest.z * 17.0);
 		float n = noise(p) * 0.7 + noise(p * 2.1) * 0.3;
 		mist_alpha = clamp(keep + (n - 0.5) * 1.3 * keep * (1.0 - keep), 0.0, 1.0);
-		edge = (1.0 - keep) * 0.75;
+		edge = (1.0 - keep) * 0.75 * (1.0 - fold);
 	}
 	float ax = abs(rest.x);
 	float aa = max(fwidth(rest.y), 0.0006);      // a pixel, in her rest pose: the bands and stitches are drawn smooth
@@ -106,6 +111,14 @@ void fragment() {
 		if (garment && arm > 0.5) {
 			base = trim * 0.9;      // the bow at her waist
 		}
+	}
+	if (fold > 0.0 && !garment && ax < 0.25 && rest.y < 0.66 && rest.y > 0.3) {
+		// kneeling, her knee ends face you under the hem: drawn as the skirt's own shadowed cloth with no pale band,
+		// so they read as dress folded over her knees and never as cut-off legs (FWI-166)
+		float k = fold * smoothstep(0.66, 0.6, rest.y);
+		base = mix(base, cloth * 0.62, k);
+		light = mix(light, vec3(0.3, 0.44, 0.64), k);
+		edge_light *= 1.0 - 0.8 * k;
 	}
 	float inside = FRONT_FACING ? 1.0 : 0.0;
 	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);

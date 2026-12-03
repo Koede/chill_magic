@@ -79,12 +79,15 @@ func extra(who: String, kind: String):
 	return null if list.is_empty() else pick(list, who + "x" + kind)
 
 # one of them remarks on something that has just happened
-func noticed(what: String) -> void:
+## Returns true when a line was said, so a caller can try again later if it was not.
+func noticed(what: String) -> bool:
 	if not ambient or react_in > 0.0 or busy or menu_open or in_bed:
-		return
+		return false
 	var who: String = BOTH[randi() % 2]
 	if what in ["tea", "stove", "thunder"]:
 		who = "juniper" if randf() < 0.7 else "elenwe"
+	if what == "room.kitchen":
+		who = "juniper"      # her kitchen: she does the welcome
 	var list = data.say[who].get(what)
 	if what == "lampsOff":
 		list = data.extra[who].room.get("lampOff")
@@ -93,12 +96,15 @@ func noticed(what: String) -> void:
 	elif what.begins_with("room."):
 		list = data.extra[who].room.get(what.trim_prefix("room."))
 	if not (list is Array) or list.is_empty():
-		return
+		return false
 	react_in = 7.0
 	idle_in = maxf(idle_in, 12.0)
 	if what in ["storm", "thunder"]:
 		flash(who, "wide", 0.9)
 	murmur(who, pick(list, who + what))
+	if what == "room.kitchen":
+		_did(what)      # the duets for the kitchen ("kitchen") look for this
+	return true
 
 # you laid a hand on something of hers: she answers, whatever was said a moment ago
 func touched(who: String, what: String) -> void:
@@ -142,6 +148,7 @@ func apt(when: String, bed: bool) -> bool:
 		"bed": return bed
 		"sleepy": return bed and (tucked or day_part() == "late" or bed_clock > 240.0)
 		"afterKiss": return _recent("afterKiss")
+		"kitchen": return not bed and _recent("room.kitchen", 600.0)
 		"afterHug", "afterGift", "afterBottle": return not bed and _recent(when)
 		_: return not bed
 

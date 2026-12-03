@@ -192,8 +192,18 @@ func _bubbles_tub() -> GPUParticles3D:
 	pm.initial_velocity_min = 0.03
 	pm.initial_velocity_max = 0.09
 	pm.gravity = Vector3.ZERO
-	pm.scale_min = 0.5
-	pm.scale_max = 1.6
+	pm.scale_min = 0.3
+	pm.scale_max = 2.0
+	# rising, they swell a touch at the very end of their life and pop (FWI-132)
+	var pop := Curve.new()
+	pop.add_point(Vector2(0.0, 0.2))
+	pop.add_point(Vector2(0.08, 1.0))
+	pop.add_point(Vector2(0.93, 1.0))
+	pop.add_point(Vector2(0.97, 1.18))
+	pop.add_point(Vector2(1.0, 0.0))
+	var pop_tex := CurveTexture.new()
+	pop_tex.curve = pop
+	pm.scale_curve = pop_tex
 	pm.turbulence_enabled = true
 	pm.turbulence_noise_strength = 0.15
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
