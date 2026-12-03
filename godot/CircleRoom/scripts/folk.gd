@@ -37,7 +37,7 @@ static func load_folk(name: String, height: float, ghost := 0.0, towel := false)
 			mi.owner = null         # before the add, so the engine does not warn that the owner is inconsistent
 			sk.add_child(mi)
 			mi.skeleton = NodePath("..")
-	head.queue_free()
+	head.free()          # it is in no tree: freed now, so nothing is left for a scene that closes at once to trip over
 	var root := Node3D.new()
 	root.name = name
 	root.add_child(body)

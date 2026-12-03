@@ -2338,19 +2338,19 @@
    "role": "Student, Astronomy",
    "age": "18",
    "model": "res://model/folk/moreau.glb",
-   "room": "observatory",
+   "room": "dining-hall",
    "fallback": "",
    "spot": [
-    1.6,
+    6.0,
     0,
-    -1.2
+    5.4
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    0.0,
-    0.0
+    6.0,
+    3.6
    ],
    "look": {
     "base": "man",
@@ -2364,7 +2364,7 @@
    },
    "wander": 2.0,
    "ready": true,
-   "note": "The Observatory, on clear nights.",
+   "note": "The Observatory on clear nights; at supper he is at the Dining Hall table with his star chart.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
    "lines": [
     {
@@ -4067,19 +4067,19 @@
    "role": "Former student, returns each autumn",
    "age": "seventies",
    "model": "res://model/folk/thorne.glb",
-   "room": "observatory",
+   "room": "entrance-hall",
    "fallback": "",
    "spot": [
-    -2.0,
+    8.2,
     0,
-    1.4
+    3.0
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    0.0,
-    0.0
+    5.0,
+    4.0
    ],
    "look": {
     "base": "woman",
@@ -4090,7 +4090,7 @@
    },
    "wander": 1.2,
    "ready": true,
-   "note": "Observatory, autumn evenings; she sits up late with the telescope.",
+   "note": "The observatory stair, autumn evenings; until then she waits in the Entrance Hall by the oak stair.",
    "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
    "lines": [
     {

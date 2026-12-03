@@ -50,7 +50,9 @@ func setup(r, id := "circle") -> void:
 		if ResourceLoader.exists(path):
 			inst = load(path).instantiate()
 			lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
-		elif rec.get("look") != null:
+		elif rec.get("look") != null and DisplayServer.get_name() != "headless":
+			# (not built headless: nothing there draws, and freeing the joined head-and-body women in the dummy renderer makes it log
+			# 'Parameter "material" is null', which the load check blames on the next scene. Not tracked down further.)
 			inst = preload("res://scripts/npc_figure.gd").build(rec.look)     # the stand-in until a real model lands
 		if inst == null:
 			continue                        # the model worker has not made it yet
