@@ -276,8 +276,8 @@ func _route(from: Vector2, to: Vector2, keep_clear = null, berth := 0.7, who := 
 			if o == who or g.mode in ["home", "scene_lie"]:
 				continue
 			for at in [g.at] + ([g.path[-1]] if not g.path.is_empty() else []):
-				for x in SIZE:
-					for y in SIZE:
+				for x in wide:
+					for y in deep:
 						if (origin + Vector2(x, y) * CELL).distance_to(at) < ROOM_FOR_HER:
 							grid.set_point_solid(Vector2i(x, y), true)
 	return Array(grid.get_point_path(_free_cell(from), _free_cell(to), true))
@@ -676,9 +676,14 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		_expression(f, dt)
 		return
 	f.wait = maxf(0.0, f.wait - dt)
+	if f.get("greet_pending", false) and not _other_walking(who) and (room.together == null or not room.together.busy):
+		f.greet_pending = false
+		_greet(who)
 	var moving := false
 	match f.mode:
 		"home":
+			if room.together != null and (room.together.busy or room.together.in_bed):
+				f.stroll = maxf(f.stroll, 5.0)      # no stroll while a moment runs or you are in bed
 			f.stroll -= dt
 			if f.stroll <= 0.0:
 				f.stroll = 90.0 + randf() * 90.0
@@ -759,8 +764,18 @@ func _arrive(who: String, f: Dictionary) -> void:
 		_:
 			f.mode = "settling"
 
-# she has arrived: up she comes for a hug (scripts/together_more.gd)
+# is the other companion mid-walk? (a greeting must never cut into it)
+func _other_walking(who: String) -> bool:
+	for o in figures:
+		if o != who and figures[o].mode in ["coming", "going", "strolling"]:
+			return true
+	return false
+
+# she has arrived: up she comes for a hug (scripts/together_more.gd); if the other is mid-walk she waits her turn
 func _greet(who: String) -> void:
+	if _other_walking(who):
+		figures[who].greet_pending = true
+		return
 	if room.together != null:
 		room.together.hug_greet.call_deferred([who], "arrive")
 
