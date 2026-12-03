@@ -49,10 +49,11 @@ func _colliders(n: Node) -> void:
 				see_through = true
 			elif m is ShaderMaterial:
 				see_through = true
-		if not see_through:
+		if true:      # curtains and glass too: nothing should hide behind a curtain or sit inside a window
 			var shape = n.mesh.create_trimesh_shape()
 			if shape != null:
 				var body := StaticBody3D.new()
+				body.set_meta("glass", see_through)
 				var cs := CollisionShape3D.new()
 				cs.shape = shape
 				body.add_child(cs)
@@ -124,7 +125,7 @@ func _scan(lv: int, out: Dictionary) -> void:
 ## a flat top at table or shelf height that you can reach from the floor at w
 func _top(p: Vector3, w: Vector2, lv: int, out: Dictionary) -> void:
 	var h := _ray(Vector3(p.x, p.y + 1.7, p.z), Vector3(p.x, p.y + 0.35, p.z))
-	if h.is_empty() or h.normal.y < 0.92:
+	if h.is_empty() or h.normal.y < 0.92 or h.collider.get_meta("glass", false):
 		return
 	var top: float = h.position.y
 	if top < p.y + 0.38 or top > p.y + 1.6:
@@ -146,7 +147,7 @@ func _wall_from(p: Vector3, lv: int, out: Dictionary) -> void:
 		var d := Vector3(sin(a), 0, cos(a))
 		var eye := p + Vector3(0, 1.45, 0)
 		var h := _ray(eye, eye + d * 0.8)
-		if h.is_empty() or absf(h.normal.y) > 0.15:
+		if h.is_empty() or absf(h.normal.y) > 0.15 or h.collider.get_meta("glass", false):
 			continue
 		var n: Vector3 = h.normal
 		var side := n.cross(Vector3.UP).normalized()

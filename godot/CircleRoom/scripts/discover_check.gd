@@ -15,9 +15,18 @@ func _ready() -> void:
 			out = a.trim_prefix("--out=")
 		if a.begins_with("--shots="):
 			shots = int(a.trim_prefix("--shots="))
+	var only := []
+	for a in Slot.args(self):
+		if a.begins_with("--only="):
+			only = Array(a.trim_prefix("--only=").split(","))
 	if out != "":
 		DirAccess.make_dir_recursive_absolute(out)
-		await _photos(out, shots)
+		if Slot.has(self, "--opened"):
+			await _open_all()
+		await _photos(out, shots, only)
+		if Slot.has(self, "--opened"):
+			get_tree().quit(0)
+			return
 	var bad := 0
 	# every plain thing
 	for en in d.entries.duplicate():
@@ -83,9 +92,24 @@ func _ready() -> void:
 	get_tree().quit(1 if bad > 0 else 0)
 
 ## stand a step back from a thing and look at it
-func _photos(out: String, n: int) -> void:
+func _open_all() -> void:
+	for sid in d.secrets:
+		var it: Dictionary = d.secrets[sid].item
+		d.memory.steps[sid] = it.steps.size()
+		if it.has("dials"):
+			var dl := []
+			for c in it.code:
+				dl.append(int(c))
+			d.memory.dials[sid] = dl
+			d._dial_faces(sid, d.secrets[sid].mech)
+		d._open(sid, false)
+	await get_tree().create_timer(2.5).timeout
+
+func _photos(out: String, n: int, only := []) -> void:
 	var w = d.room.player
-	var list: Array = d.entries.filter(func(e): return not str(e.id).begins_with("dial_") and not str(e.id).begins_with("take_"))
+	var list: Array = d.entries.filter(func(e): return not str(e.id).begins_with("dial_") and (only.is_empty() or str(e.id).begins_with("take_")) == (not only.is_empty() and "take_" in only) or only.any(func(o): return str(e.id).begins_with(o)))
+	if not only.is_empty():
+		list = d.entries.filter(func(e): return only.any(func(o): return str(e.id).begins_with(o)))
 	var step: int = maxi(1, list.size() / n)
 	var taken := 0
 	var i := 0
@@ -101,8 +125,16 @@ func _photos(out: String, n: int) -> void:
 		var to := at - eye
 		w.yaw = atan2(-to.x, -to.z)
 		w.pitch = clampf(atan2(to.y, Vector2(to.x, to.z).length()), -1.2, 1.2)
+		if Slot.has(self, "--use") and str(en.id).begins_with("magic_"):
+			for f in 6:
+				await get_tree().process_frame
+			en.act.call()
+			for f in 30:
+				await get_tree().process_frame
 		for f in 20:
 			await get_tree().process_frame
+		if d.room.get("toast_box") != null:
+			d.room.toast_box.visible = d.room.toast_t > 0.0
 		var img := get_viewport().get_texture().get_image()
 		img.save_png("%s/%s-%02d-%s.png" % [out, d.room_id, taken, str(en.id).left(28)])
 		taken += 1
