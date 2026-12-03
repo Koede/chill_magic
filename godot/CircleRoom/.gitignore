@@ -9,6 +9,8 @@ model/CircleRoom_[0-9]*.*
 model/Elenwe_[0-9]*.*
 model/Juniper_[0-9]*.*
 model/LanternBath_[0-9]*.*
+model/LBTake_[0-9]*.*
+model/folk/*_[FM]00_*
 model/**/*.TMP
 *.TMP
 model/wings/*_[0-9]*.*
