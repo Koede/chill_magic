@@ -163,6 +163,9 @@ func _ready() -> void:
 	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--wingsweeptest") and not checking:      # the 3 x 3 room sweep (scripts/wing_sweep.gd)
+		checking = true
+		add_child(load("res://scripts/wing_sweep.gd").new())
 
 func _index(n: Node) -> void:
 	if n is Node3D:
