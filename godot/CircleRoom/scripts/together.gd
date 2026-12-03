@@ -676,14 +676,19 @@ func shoulders(who: String, back := 0.0, drop := 0.0) -> Callable:
 
 # her hands to you but never past your eyes: `reach` metres in front of them and a little below. side -1 or 1 keeps
 # both to that side of you, 0 spreads them
-func front_hands(who: String, side: float, reach: float) -> Callable:
+# `toward` (flat, from you): the way to the two of them when both hold you, so each keeps to her own half wherever your
+# view turns; none, the way you look (FWI-232)
+func front_hands(who: String, side: float, reach: float, toward := Vector2.ZERO) -> Callable:
 	return func(_t: float) -> Dictionary:
 		var ahead := Vector3(-sin(me.yaw), 0, -cos(me.yaw))
-		var right := Vector3(cos(me.yaw), 0, -sin(me.yaw))
+		if toward != Vector2.ZERO:
+			ahead = Vector3(toward.x, 0, toward.y)
+		var right := Vector3(-ahead.z, 0, ahead.x)
 		var c: Vector3 = me.global_position + ahead * reach + Vector3.DOWN * (0.34 if who == "juniper" else 0.3)
-		var half := 0.24 if side == 0.0 else 0.13
-		var a := c + right * (side * 0.3 + half)
-		var b := c + right * (side * 0.3 - half)
+		var half := 0.24 if side == 0.0 else 0.1
+		var out := 0.36      # two of them: the inner hands a hand's breadth apart, never in each other's sleeves (FWI-232)
+		var a := c + right * (side * out + half)
+		var b := c + right * (side * out - half)
 		# she faces you, so the one on your right is on her left
 		return {"L": a, "R": b, "pole": Vector3.DOWN}
 

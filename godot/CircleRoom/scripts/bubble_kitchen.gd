@@ -109,6 +109,7 @@ func setup(r) -> void:
 	_close_tower()
 	_threshold()
 	_shell()
+	_exterior()
 	_stair()
 	_dress()
 	_downstairs()
@@ -902,6 +903,64 @@ func _shell() -> void:
 		_collar(frame(ARCH[k][0], o + up), R2, ARCH[k][1], ARCH[k][2], ARCH[k][3], ARCH[k][4])
 	for k in ["wash", "shelf", "books"]:
 		_niche(frame(ARCH[k][0], o), ARCH[k], R2, FLOOR, R2 + ARCH[k][5])
+
+# FWI-144: the bubble seen from outside: a plastered wall a little out from its inner one, a box round each deep alcove (the
+# Sea Bay, the wash stand, the stove and the nook), and a slate cone of roof over its ceiling. Nothing of it inside the
+# tower's circle, so the main room never sees it, and it casts no shadow, so the daylight through the bay and the hearth
+# window still comes in. The window panes draw the headland themselves; this is what a free eye outside or a gap sees.
+const OUT_R := R2 + 0.3
+const OUT_BOX := {"win": [1.15, 3.65, 2.3], "wash": [0.5, 3.0, 2.0], "stove": [0.85, 3.7, 2.25], "nook": [1.0, 4.1, 2.25]}      # half width, out to, top above the floor
+const OUT_FOOT := -0.3
+var outside_node: Node3D
+
+func _exterior() -> void:
+	var o := mid()
+	outside_node = Node3D.new()
+	outside_node.name = "BubbleOutside"
+	add_child(outside_node)
+	var tower := func(pts: Array) -> bool:      # any corner inside the tower's wall
+		return pts.any(func(p): return Vector2(p[0].x - C.x, p[0].z - C.z).length() < RAD + 0.02)
+	var walls := Quads.new()
+	var roof := Quads.new()
+	var put := func(q: Quads, pts: Array, to: Vector3):
+		if not tower.call(pts):
+			q.quad(pts, to)
+	var low := func(a: float) -> float:      # where the round wall starts: over an alcove's box, above its flat top
+		for k in OUT_BOX:
+			var b: Array = OUT_BOX[k]
+			var off := deg_to_rad(wrapf(a - ARCH[k][0], -180.0, 180.0))
+			if cos(off) > 0.0 and absf(sin(off)) * OUT_R < b[0]:
+				return FLOOR + b[2]
+		return OUT_FOOT
+	var eave := CEIL + 0.1
+	for i in 360:
+		var a0 := i * 1.0
+		var a1 := a0 + 1.0
+		var p := func(a: float, y: float): return [o + dir(a) * OUT_R + Vector3(0, y, 0), Vector2(deg_to_rad(a) * OUT_R, y)]
+		var lo := maxf(low.call(a0), low.call(a1))
+		put.call(walls, [p.call(a0, lo), p.call(a1, lo), p.call(a1, eave), p.call(a0, eave)], dir(a0 + 0.5))
+		# the roof, from a little past the wall up to a point over the middle, everywhere above the ceiling inside
+		for k in 8:
+			var r0 := (OUT_R + 0.25) * k / 8.0
+			var r1 := (OUT_R + 0.25) * (k + 1) / 8.0
+			var rp := func(a: float, r: float): return [o + dir(a) * r + Vector3(0, lerpf(TOP + 0.45, eave, r / (OUT_R + 0.25)), 0), Vector2(o.x + dir(a).x * r, o.z + dir(a).z * r)]
+			put.call(roof, [rp.call(a0, r0), rp.call(a1, r0), rp.call(a1, r1), rp.call(a0, r1)], Vector3.UP)
+	for k in OUT_BOX:
+		var b: Array = OUT_BOX[k]
+		var t := frame(ARCH[k][0], o)
+		var hw: float = b[0]
+		var z0 := sqrt(OUT_R * OUT_R - hw * hw) - 0.05
+		var z1: float = b[1]
+		var top: float = FLOOR + b[2]
+		var bp := func(x: float, y: float, z: float): return [t * Vector3(x, y, z), Vector2(x + z, y)]
+		for s in [-1.0, 1.0]:
+			put.call(walls, [bp.call(s * hw, OUT_FOOT, z0), bp.call(s * hw, OUT_FOOT, z1), bp.call(s * hw, top, z1), bp.call(s * hw, top, z0)], t.basis.x * s)
+		put.call(walls, [bp.call(-hw, OUT_FOOT, z1), bp.call(hw, OUT_FOOT, z1), bp.call(hw, top, z1), bp.call(-hw, top, z1)], t.basis.z)
+		put.call(roof, [bp.call(-hw - 0.05, top, z0), bp.call(hw + 0.05, top, z0), bp.call(hw + 0.05, top, z1 + 0.08), bp.call(-hw - 0.05, top, z1 + 0.08)], Vector3.UP)
+	walls.done(outside_node, mats.plaster, "OutsideWall")
+	roof.done(outside_node, mats.slate, "OutsideRoof")
+	for mi in outside_node.get_children():
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 # a thin band of plaster just behind a round wall, all along the edge of an arch in it: the moved alcoves were curved for
 # the tower, so a hairline stayed open between their mouths and this wall (FWI-145)

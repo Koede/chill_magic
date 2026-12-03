@@ -242,6 +242,10 @@ func _ready() -> void:
 	# no cracks: a marker colour behind everything must never show
 	sky.env.background_color = Color(1, 0, 1)
 	sky.env.glow_enabled = false
+	var kitchen = room.get_node_or_null("BubbleKitchen")
+	var shell = kitchen.outside_node if kitchen != null else null
+	if shell != null:      # FWI-144: the kitchen's outside walls would hide a crack behind them
+		shell.visible = false
 	var worst := 0
 	var where := ""
 	for spot in [Vector3(-0.9, 1.62, -1.65), Vector3(-0.9, 1.62, -0.9), Vector3(-0.15, 1.62, -0.9), Vector3(0.6, 1.62, 0.6), Vector3(-0.7, 3.96, -1.6), Vector3(1.75, 3.96, 0.0), Vector3(-1.75, 3.96, 0.0)]:
@@ -256,6 +260,8 @@ func _ready() -> void:
 				get_viewport().get_texture().get_image().save_png("res://shots/outside_crack.png")
 	ok("no see-through cracks", worst <= 4, [worst, where])
 	sky.env.glow_enabled = true
+	if shell != null:
+		shell.visible = true
 
 	look(eye, glass)
 	await wait(2.0)
