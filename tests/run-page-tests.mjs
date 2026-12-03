@@ -8,7 +8,7 @@
 //   - console errors            (console.error and uncaught exceptions logged to the console)
 //   - page errors               (uncaught exceptions / unhandled rejections)
 //   - missing assets            (local request 4xx/5xx or failed, broken <img>)
-//   - frozen frame loop         (canvas page whose requestAnimationFrame counter stops for 5s)
+//   - frozen frame loop         (page with a visible canvas whose requestAnimationFrame counter stops for 5s)
 //   - unresponsive main thread  (page.evaluate cannot run for 8s)
 //   - load failure              (navigation error)
 // Warnings (do not fail the run): external URLs that could not be fetched
@@ -244,7 +244,9 @@ async function runPage(browser, { base, webDir, rel, vpName, opts, screenshotDir
       if (p.kind === 'nav') { tracker.lastChange = Date.now(); tracker.lastFrames = undefined; continue; }
       if (p.frames === null) continue;
       if (p.frames !== tracker.lastFrames) { tracker.lastFrames = p.frames; tracker.lastChange = Date.now(); }
-      else if (canvas && !tracker.frozen && Date.now() - tracker.lastChange > FROZEN_MS) {
+      else if (canvas && !tracker.frozen && Date.now() - tracker.lastChange > FROZEN_MS
+        // a canvas hidden on this page (the title picture behind the open map) has nothing to freeze
+        && await page.evaluate(() => [...document.querySelectorAll('canvas')].some((c) => c.checkVisibility({ visibilityProperty: true }))).catch(() => false)) {
         tracker.frozen = true;
         add(issues, 'frozen-loop', `requestAnimationFrame stopped for ${FROZEN_MS / 1000}+ s at ${current}`);
       }
@@ -413,7 +415,7 @@ function writeReport(opts, groups, startedAt, finishedAt) {
 
   L.push('## Limits of this harness', '',
     '- The walk is a fixed path (W, D, S, A with E at every step and a turn every third step). It presses E where the path happens to pass, not at each object. Objects off that path are not exercised.',
-    '- "Frozen" means the requestAnimationFrame counter stopped for 5 s on a page with a canvas. A stuck image on a running loop is not detected.',
+    '- "Frozen" means the requestAnimationFrame counter stopped for 5 s on a page showing a canvas. A stuck image on a running loop is not detected.',
     '- Pages that do not expose `window.__harness` (they always get the init script; only the rAF counter is read) are still checked for console and asset errors.',
     '- External URLs are reported as warnings unless `--strict-external` is set, because CDNs can be blocked in sandboxes.',
     '');

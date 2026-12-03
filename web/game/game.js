@@ -12,7 +12,7 @@
     'bathhouse': {},  // the Lantern Bath: self-contained, unloaded with its frame (LB.dispose on pagehide)
     'greenhouse': {},   // the pantry's magic door, both ways
     'dining-hall': {}, 'entrance-hall': {}, 'headmaster': {}, 'observatory': {},   // kitchen arch -> halls -> office -> Star Tower stair
-    'tree-court': {}, 'garden': {}   // dining hall north door -> tree court -> garden gate
+    'fountain-court': {}, 'tree-court': {}, 'garden': {}   // entrance hall -> Fountain Court -> arch -> Tree Court -> garden; also dining hall north door -> Tree Court
   };
   var $ = function (id) { return document.getElementById(id); };
   var home = $('home'), visit = $('visit'), fade = $('fade'), say = $('say');
@@ -24,7 +24,7 @@
   /* Loading screen. A frame cannot tell us how many bytes are left, so progress is honest stages (document found,
    * parsed, loaded, room settled) with a slow creep between them, and it never goes backwards. */
   var TIPS = ['Rain on the roof first, then everything else.', 'The kettle is always nearly ready.', 'Nothing here is a quest. Wander.', 'Press P any time to pause.', 'Doors remember who opened them.', 'Elenwë says mind the third stair.'];
-  var NAMES = { bedroom: 'Your room', attic: 'The attic', library: 'The library', 'library-balcony': 'The top balcony', 'library-restricted': 'The restricted section', bathhouse: 'The Lantern Bath', kitchen: 'The kitchen', study: 'The study', 'elenwes-room': 'Elenwë’s room', greenhouse: 'The greenhouse', 'dining-hall': 'The dining hall', 'entrance-hall': 'The entrance hall', headmaster: 'The headmaster’s office', observatory: 'The observatory', 'tree-court': 'The tree court', garden: 'The overgrown garden' };
+  var NAMES = { bedroom: 'Your room', attic: 'The attic', library: 'The library', 'library-balcony': 'The top balcony', 'library-restricted': 'The restricted section', bathhouse: 'The Lantern Bath', kitchen: 'The kitchen', study: 'The study', 'elenwes-room': 'Elenwë’s room', greenhouse: 'The greenhouse', 'dining-hall': 'The dining hall', 'entrance-hall': 'The entrance hall', headmaster: 'The headmaster’s office', observatory: 'The observatory', 'fountain-court': 'The fountain court', 'tree-court': 'The tree court', garden: 'The overgrown garden' };
   var ld = $('loading'), ldBar = ld.querySelector('i'), tipN = 0, ldT = 0, ldP = 0;
   function ldSet(p) { ldP = Math.max(ldP, Math.min(1, p)); ldBar.style.width = (ldP * 100).toFixed(0) + '%'; ld.setAttribute('aria-valuenow', (ldP * 100).toFixed(0)); }
   function ldStart(frame, area) {

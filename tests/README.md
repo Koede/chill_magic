@@ -47,7 +47,7 @@ If Playwright is installed somewhere else, set `PLAYWRIGHT_MODULE` to its module
 | Console error | yes | `console.error` messages, uncaught exceptions logged to the console |
 | Page error | yes | Uncaught exceptions and unhandled promise rejections |
 | Missing asset | yes | A local (same-server) request that returns 4xx/5xx or fails, or an `<img>` that did not load |
-| Frozen frame loop | yes | On a page with a `<canvas>`, the `requestAnimationFrame` counter does not change for 5 seconds |
+| Frozen frame loop | yes | On a page with a visible `<canvas>`, the `requestAnimationFrame` counter does not change for 5 seconds |
 | Unresponsive page | yes | The page cannot run a small script within 8 seconds |
 | Load failure | yes | Navigation error or timeout (30 seconds by default) |
 | External URL unreachable | no (warning) | A CDN or other non-local URL failed. Shown in the report |

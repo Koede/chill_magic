@@ -3,7 +3,8 @@ extends Node
 const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class name is unknown until the project is imported again
 ## The wash ritual: four presses of E (warm + hair, back + rinse, towel, tea), ported from web/bathhouse/lb-scene.js STEPS on main.
 ## Timings and spots are the web's (LB.spots / LB.paths in lb-shell.js); lines come from data/bath_lines.json
-## (scripts/godot/extract_bath_lines.js). The attendants' poses and walking are in bath_folk.gd. No arm IK yet.
+## (scripts/godot/extract_bath_lines.js). The attendants' poses and walking are in bath_folk.gd; their arm reaches (hair, shoulders, back, rinse jug, towel,
+## cup) in bath_reach.gd (from PR #175). Only this plain version reaches: the recorded wash (bath_take.gd) has its own.
 ## Hooks for the water piece: bath.pour(on), bath.steam(amount), bath.splash(x, z). Missing methods are skipped.
 
 const PRESSES := [
@@ -15,6 +16,15 @@ const PRESSES := [
 const PLAYER_IN := [Vector2(1.60, 3.30), Vector2(2.15, 3.25), Vector2(2.45, 3.20), Vector2(2.75, 3.10), Vector2(3.10, 2.85), Vector2(3.20, 2.10)]
 const PLAYER_OUT := [Vector2(3.20, 2.05), Vector2(3.10, 2.85), Vector2(2.75, 3.10), Vector2(2.45, 3.20), Vector2(2.15, 3.25), Vector2(1.55, 3.30)]
 const TUB := {"x": 3.20, "z": 1.70, "y": -0.46, "yaw": PI, "eye": 0.84}      # far enough from the wall that your back is not in it
+# where the attendants' hands go (bath coordinates): your crown, shoulders and back as you sit in the tub, the rinse jug,
+# the cup. From PR #175, moved with the tub seat (z 1.54 -> 1.70). No reach goes out over the water in front of you (rows 42, 69).
+const HEAD := Vector3(3.20, 0.47, 1.72)
+const SHOULDER_W := Vector3(3.00, 0.16, 1.70)
+const BACK_E := Vector3(3.36, 0.14, 1.58)
+const BACK_W := Vector3(3.04, 0.14, 1.58)
+const JUG := Vector3(2.80, 0.62, 1.80)
+const CUP := Vector3(4.15, 0.78, 6.20)
+const CUP_TO_YOU := Vector3(3.55, 0.85, 6.15)
 const SETTEE := {"x": 3.20, "z": 5.95, "y": 0.0, "yaw": PI, "eye": 1.24}
 const POUR_AT := 3.4      # seconds into the hair wash that the jug is tipped over your hair, as in the recorded wash,
 const POUR_FOR := 2.0     # and how long it pours
@@ -105,8 +115,14 @@ func draw(who: String, key: String, list: Array) -> String:
 	return list[i]
 
 func place(who: String, spot: String, _secs := 1.6) -> void:
+	_reach(who, null, "near", 0.4)      # never walk off with an arm still out
 	if b.actors != null:
 		b.actors.go(who, spot)
+
+# a hand to a point (null lets go); the nearer hand takes it
+func _reach(who: String, to, hand := "near", secs := 0.7, wob := 0.0) -> void:
+	if b.get("reach") != null:
+		b.reach.reach(who, to, hand, secs, wob)
 
 # At the towel and at the tea Elenwë stands and sits a step from you, and her face and shoulders would fill your picture.
 # Your view is turned off her, to the side given for the step (left at the towel, so you look into the room; right at the
@@ -197,15 +213,22 @@ func press() -> void:
 			_hair_pour(false)
 			if not await _wait(3.8 + 3.5 - POUR_AT - POUR_FOR): return
 			_fx("foam", [0.7])
+			_reach("elenwe", HEAD, "near", 0.7, 0.03)
 			say("elenwe", "hair")
 			if not await _wait(5.5): return
+			_reach("elenwe", null)
+			_reach("second", SHOULDER_W, "near", 0.7, 0.03)
 			say("second", "hair")
 			if not await _wait(2.2): return
+			_reach("second", null)
 		1:
 			place("elenwe", "rimBack", 0.8)
 			place("second", "rimBack", 0.8)
+			if not await _wait(0.9): return      # sat down at her new place before the hand goes out
+			_reach("elenwe", BACK_E, "near", 0.8, 0.05)
 			say("elenwe", "back")
-			if not await _wait(4.0): return
+			if not await _wait(3.1): return
+			_reach("second", BACK_W, "near", 0.8, 0.05)
 			say("second", "back")
 			if not await _wait(3.5): return
 			place("elenwe", "rim", 0.8)
@@ -217,8 +240,10 @@ func press() -> void:
 			if not await _wait(RINSE_FOR): return
 			_hair_pour(false)
 			if not await _wait(3.0 - RINSE_AT - RINSE_FOR): return
+			_reach("second", JUG, "near", 0.8)
 			say("second", "rinse")
 			if not await _wait(1.5): return
+			_reach("second", null)
 			_fx("foam", [0.0])
 		2:
 			legs_wash = false
@@ -226,9 +251,11 @@ func press() -> void:
 			_carry_towel(TOWEL_HELD, 2.5)
 			place("elenwe", "towel", 2.5)
 			place("second", "towel", 2.5)
-			if not await _wait(2.0): return
+			if not await _wait(2.0): return      # at her spot with the towel: both hands hold it out to you
+			_reach("elenwe", TOWEL_HELD, "both", 1.2)
 			_move_player(PLAYER_OUT, 3.4, {"x": 1.55, "z": 3.30, "y": 0.0, "eye": 1.62, "yaw": PI / 2}, "towel")
 			if not await _wait(3.5): return
+			_reach("elenwe", null)
 			say("second", "towel")
 			if not await _wait(2.5): return
 		3:
@@ -239,8 +266,12 @@ func press() -> void:
 			place("second", "pouf", 4.0)
 			if not await _wait(5.0): return
 			_fx("tea_pour")
+			_reach("elenwe", CUP, "near", 0.8)
 			say("elenwe", "tea")
-			if not await _wait(3.5): return
+			if not await _wait(2.0): return
+			_reach("elenwe", CUP_TO_YOU, "near", 0.8)
+			if not await _wait(1.5): return
+			_reach("elenwe", null, "near", 0.8)
 			say("second", "tea")
 			if not await _wait(1.0): return
 			b.use.locked = false
@@ -253,6 +284,8 @@ func leave() -> void:
 		return
 	var tea_done := step >= PRESSES.size() - 1
 	gen += 1
+	if b.get("reach") != null:
+		b.reach.let_go_all()
 	on = false
 	busy = false
 	if tea_done:
