@@ -62,6 +62,8 @@ func setup(r, id := "circle") -> void:
 		var spot := Vector3(rec.spot[0], rec.spot[1], rec.spot[2])
 		if rec.pose == "perch":
 			spot.y = PERCH_Y
+		elif rec.pose == "sit" and rec.get("look") != null:
+			pass                            # on a seat: the spot is where the seat is, not floor
 		else:
 			spot = _on_floor(spot)
 		inst.position = spot
@@ -71,12 +73,14 @@ func setup(r, id := "circle") -> void:
 			if d.length() > 0.01:
 				inst.rotation.y = atan2(-d.x, -d.y)      # the figures face -Z (VRM)
 		inst.set_meta("resident", rec)
+		if rec.pose == "sit" and rec.get("look") != null:
+			_sit(inst, spot.y)
 		people[rec.id] = inst
 		if rec.get("look") != null or ResourceLoader.exists(path):
 			var idle := Node.new()
 			idle.set_script(preload("res://scripts/npc_idle.gd"))
 			inst.add_child(idle)
-			if rec.get("wander") != null:
+			if rec.get("wander") != null and rec.pose != "sit":
 				if _astar == null:
 					_build_astar()
 				idle.host = self
@@ -103,6 +107,25 @@ static func lower_arms(inst: Node3D) -> bool:
 		skel.set_bone_pose_rotation(i, Quaternion(Vector3(0, 0, 1), deg_to_rad(pair[1])))   # a delta on the rest pose
 		done = true
 	return done
+
+## Sitting: the thighs forward, the shins down, and the whole figure lowered until the hips are on the seat (spot.y is the seat top).
+func _sit(inst: Node3D, seat_y: float) -> void:
+	var sk: Skeleton3D = null
+	for n in inst.find_children("*", "Skeleton3D", true, false):
+		sk = n
+		break
+	if sk == null:
+		return
+	for side in ["L", "R"]:
+		var up := sk.find_bone("J_Bip_%s_UpperLeg" % side)
+		var lo := sk.find_bone("J_Bip_%s_LowerLeg" % side)
+		if up >= 0:
+			sk.set_bone_pose_rotation(up, sk.get_bone_rest(up).basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0, 0), deg_to_rad(86)))
+		if lo >= 0:
+			sk.set_bone_pose_rotation(lo, sk.get_bone_rest(lo).basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0, 0), deg_to_rad(-80)))
+	var hips := sk.find_bone("J_Bip_C_Hips")
+	var hip_y: float = ((sk.global_transform * sk.get_bone_global_pose(hips)).origin - inst.global_transform.origin).y if inst.is_inside_tree() else (sk.get_bone_global_pose(hips).origin * sk.global_transform.basis.get_scale()).y
+	inst.position.y = seat_y + 0.1 - hip_y
 
 ## Routes. The wing's walkable cells, grown by 0.3 m so nobody brushes a shelf, as an A* grid; a figure asks for a route to a spot.
 var _astar: AStarGrid2D

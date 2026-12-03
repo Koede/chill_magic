@@ -130,7 +130,8 @@ func _ready() -> void:
 	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
 	residents.name = "Residents"
 	add_child(residents)
-	residents.setup(self, id)
+	if not Slot.has(self, "--noresidents"):      # (to tell a check's failure that is the residents' from one that is not)
+		residents.setup(self, id)
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():

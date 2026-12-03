@@ -56,7 +56,7 @@ for s in STUDENTS:
 STAGE = {
     "fenwright": ("library", [-6.0, 0, 4.8], [-8.0, 5.0], "reserved", "Library afternoons, in front of the fire he is half-asleep beside.",
         {"base": "man", "height": 1.86, "girth": 0.86, "clothes": "#8c7a62", "trousers": "#4a4540", "hair": "#e4e4e4", "hairstyle": "wispy", "glasses": 1, "coat_len": 0.55}),
-    "park": ("library", [3.9, 0, 10.0], [3.9, 5.0], "reserved", "The library window seats, writing on the back of notes.",
+    "park": ("library", [4.6, 0.5, 10.55], [4.6, 5.0], "reserved", "The library window seats, writing on the back of notes.",
         {"base": "woman", "height": 1.62, "girth": 0.92, "hair": "#2a2018", "clothes": "#2c2c34"}),
     "quist": ("library", [2.4, 0, 5.3], [2.9, 7.4], "affectionate", "The bindery in the old wing is not built; the library tables are where she works.",
         {"base": "woman", "height": 1.64, "girth": 1.0, "hair": "#3a2a22", "clothes": "#8a6a4a", "apron": 1}),
@@ -84,15 +84,16 @@ STAGE = {
         {"base": "man", "height": 1.76, "girth": 0.96, "clothes": "#6a7a4a", "trousers": "#4a4a50", "hair": "#b89a68"}),
     "sandoval": ("library", [-3.2, 0, 9.0], [-3.6, 9.3], "reserved", "Charms, and the library's globe and chart table between lessons.",
         {"base": "woman", "height": 1.6, "girth": 0.98, "hair": "#2a1e1a", "clothes": "#7a5a6a"}),
-    "crane": ("library", [-6.8, 0, 8.6], [-7.3, 10.1], "reserved", "The gallery corridor with her diary; the library door to Elenwë's is close.",
+    "crane": ("library", [-4.6, 0.5, 10.55], [-4.6, 5.0], "reserved", "The gallery corridor with her diary; the library door to Elenwë's is close.",
         {"base": "woman", "height": 1.58, "girth": 0.92, "hair": "#d8d0b0", "clothes": "#4a7a52"}),
     "ambrose": ("library", [-1.8, 0, 0.6], [-2.4, -0.6], "affectionate", "The bell tower is not built; she checks the library clock instead.",
         {"base": "woman", "height": 1.64, "girth": 1.0, "hair": "#b8743a", "clothes": "#7a6a3a"}),
 }
 # Strolls: how far from home each one wanders, in metres, after standing a while (npc_idle.gd; routes from residents.gd).
+SEATED = ["park", "crane"]          # sit on the library window seats (the y of the spot is the seat top)
 PATROL = {"pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane": 1.5, "ambrose": 1.2, "tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
 for id_, (room, spot, face, tone, note, look) in STAGE.items():
-    PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "stand", "tone": tone, "note": note, "fallback": "", "look": look, "patrol": PATROL.get(id_)}
+    PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "sit" if id_ in SEATED else "stand", "tone": tone, "note": note, "fallback": "", "look": look, "patrol": PATROL.get(id_)}
 
 
 def main():

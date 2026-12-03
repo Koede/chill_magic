@@ -2127,16 +2127,16 @@
    "room": "library",
    "fallback": "",
    "spot": [
-    -6.8,
-    0,
-    8.6
+    -4.6,
+    0.5,
+    10.55
    ],
    "yaw": 0,
-   "pose": "stand",
+   "pose": "sit",
    "tone": "reserved",
    "face": [
-    -7.3,
-    10.1
+    -4.6,
+    5.0
    ],
    "look": {
     "base": "woman",
@@ -2558,15 +2558,15 @@
    "room": "library",
    "fallback": "",
    "spot": [
-    3.9,
-    0,
-    10.0
+    4.6,
+    0.5,
+    10.55
    ],
    "yaw": 0,
-   "pose": "stand",
+   "pose": "sit",
    "tone": "reserved",
    "face": [
-    3.9,
+    4.6,
     5.0
    ],
    "look": {
