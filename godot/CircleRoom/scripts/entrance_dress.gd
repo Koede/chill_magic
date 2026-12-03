@@ -17,6 +17,7 @@ const RUN := 0.1941
 const BLOCK := 0.19
 const X0 := 7.89
 const X1 := 9.71
+const NOSE := 0.028     # how far a tread stands proud of its riser
 
 static func dress(eh: Node) -> void:
 	var room: Node3D = eh.room
@@ -86,13 +87,13 @@ static func _stair(room: Node3D) -> void:
 		var top := _top(i)
 		var front := _front(i)
 		var back := front - BLOCK
-		# the tread, with a nosing over the riser below it
-		list.append(Castle.box(parts, Vector3(X0, top - 0.04, back - 0.006), Vector3(X1, top, front + 0.028), tread))
+		# the tread, its nosing standing proud of the riser (set back under it, so nothing reaches past the web's block)
+		list.append(Castle.box(parts, Vector3(X0, top - 0.04, back - 0.006), Vector3(X1, top, front), tread))
 		# the riser, from the tread below up under this one
 		var low := 0.0 if i == 0 else _top(i - 1)
-		list.append(Castle.box(parts, Vector3(X0, low, front - 0.022), Vector3(X1, top - 0.04, front), riser))
+		list.append(Castle.box(parts, Vector3(X0, low, front - NOSE - 0.022), Vector3(X1, top - 0.04, front - NOSE), riser))
 		# the riser's back fill, so no gap shows between this tread and the next riser
-		list.append(Castle.box(parts, Vector3(X0, low, back - 0.006), Vector3(X1, top - 0.04, front - 0.022), riser))
+		list.append(Castle.box(parts, Vector3(X0, low, back - 0.006), Vector3(X1, top - 0.04, front - NOSE - 0.022), riser))
 	for m in Castle.merge(parts, list):
 		m.name = "stair boards"
 	# the soffit: plastered, as a hall stair's underside is
@@ -113,6 +114,7 @@ static func _stair(room: Node3D) -> void:
 	pm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	pm.albedo_color = Color("e4d3b2")
 	soffit.material_override = pm
+	soffit.set_meta("soft", "dressing")      # under the treads, out of reach: not floor, not a body (the clip check)
 	parts.add_child(soffit)
 	_runner(parts)
 
@@ -128,9 +130,9 @@ static func _runner(parts: Node3D) -> void:
 		var top := _top(i) + 0.005
 		var front := _front(i)
 		var low := 0.004 if i == 0 else _top(i - 1) + 0.005
-		path.append([Vector3(0, low, front + 0.004), Vector3(0, top - 0.035, front + 0.004), Vector3.BACK])
-		path.append([Vector3(0, top - 0.035, front + 0.033), Vector3(0, top, front + 0.033), Vector3.BACK])
-		path.append([Vector3(0, top, front + 0.033), Vector3(0, top, front - BLOCK + 0.01), Vector3.UP])
+		path.append([Vector3(0, low, front - NOSE + 0.004), Vector3(0, top - 0.035, front - NOSE + 0.004), Vector3.BACK])
+		path.append([Vector3(0, top - 0.035, front + 0.005), Vector3(0, top, front + 0.005), Vector3.BACK])
+		path.append([Vector3(0, top, front + 0.005), Vector3(0, top, front - BLOCK + 0.01), Vector3.UP])
 	for p in path:
 		var len_: float = p[0].distance_to(p[1])
 		var c := [Vector3(w0, p[0].y, p[0].z), Vector3(w1, p[0].y, p[0].z), Vector3(w1, p[1].y, p[1].z), Vector3(w0, p[1].y, p[1].z)]
@@ -147,11 +149,12 @@ static func _runner(parts: Node3D) -> void:
 	var runner := Castle.part(parts, st.commit(), m)
 	runner.name = "stair runner"
 	runner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	runner.set_meta("soft", "dressing")      # a skin of wool on the treads: the treads are the floor
 	var rods := []
 	var brass := Castle.mat("brass")
 	for i in range(1, 18):
 		var y := _top(i - 1) + 0.016
-		var z := _front(i) + 0.012
+		var z := _front(i) - NOSE + 0.012
 		rods.append(Castle.rod(parts, Vector3(w0 - 0.04, y, z), Vector3(w1 + 0.04, y, z), 0.008, brass, 8))
 	for r in Castle.merge(parts, rods):
 		r.name = "stair rods"
