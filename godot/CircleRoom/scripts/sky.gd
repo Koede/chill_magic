@@ -423,6 +423,11 @@ func _outside(dt: float) -> void:
 	var open: float = smoothstep(0.0, 1.0, room.parts.sky.t)
 	# the world outside is only drawn while there is glass in view or the roof is off
 	var live := open > 0.01 or t < 3.0 or _sees_glass(cam)
+	# FWI-153: glass only far off (seen back through the kitchen's arch, say) is small on the screen; its world is drawn
+	# every other frame then, at half the cost, the picture between kept as it was
+	if live and open <= 0.01 and t >= 3.0 and glass_near > far_glass:
+		skip_far = not skip_far
+		live = not skip_far
 	outside.render_target_update_mode = SubViewport.UPDATE_ALWAYS if live else SubViewport.UPDATE_DISABLED
 	var view := get_viewport().get_visible_rect().size
 	var k := minf(1.0, 720.0 / maxf(view.x, view.y))
@@ -483,8 +488,14 @@ func _fire() -> float:
 		lit += c.level
 	return clampf(lit * 0.22 + fire.level * 0.5 + 0.25, 0.0, 1.4)
 
+var far_glass := 4.5      # metres to the nearest glass in view, beyond which the world outside is drawn at half rate
+var glass_near := 0.0
+var skip_far := false
+
 func _sees_glass(cam: Camera3D) -> bool:
 	var planes := cam.get_frustum()
+	var seen := false
+	glass_near = INF
 	for p in panes:
 		var mi: MeshInstance3D = p[0]
 		if not mi.is_visible_in_tree():
@@ -499,5 +510,6 @@ func _sees_glass(cam: Camera3D) -> bool:
 				inside = false
 				break
 		if inside:
-			return true
-	return false
+			seen = true
+			glass_near = minf(glass_near, maxf(0.0, cam.global_position.distance_to(box.get_center()) - box.size.length() * 0.5))
+	return seen
