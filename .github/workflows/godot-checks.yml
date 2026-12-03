@@ -1,0 +1,94 @@
+name: godot-checks
+
+# FWI-85. Headless Godot checks for pull requests that touch the game, the web pages or the data.
+
+on:
+  pull_request:
+    paths:
+      - "godot/**"
+      - "web/**"
+      - "data/**"
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2"
+  # SHA-512 of Godot_v4.7.2-stable_linux.x86_64.zip, from the release's SHA512-SUMS.txt
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+
+jobs:
+  godot-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore Godot cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/godot-4.7.2
+          key: godot-4.7.2-linux-x86_64
+
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$HOME/.cache/godot-${GODOT_VERSION}"
+          if [ ! -x "$dir/godot" ]; then
+            mkdir -p "$dir"
+            curl -fsSL -o "$dir/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            echo "${GODOT_SHA512}  $dir/godot.zip" | sha512sum -c -
+            unzip -q -o "$dir/godot.zip" -d "$dir"
+            mv "$dir/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$dir/godot"
+            rm "$dir/godot.zip"
+            chmod +x "$dir/godot"
+          fi
+          echo "GODOT=$dir/godot" >> "$GITHUB_ENV"
+          "$dir/godot" --version
+
+      - name: Import project
+        shell: bash
+        working-directory: godot/CircleRoom
+        run: |
+          "$GODOT" --headless --path . --import
+
+      - name: Run checks
+        id: checks
+        shell: bash
+        working-directory: godot/CircleRoom
+        run: |
+          out="$RUNNER_TEMP/godot-checks"
+          mkdir -p "$out"
+          : > "$out/summary.txt"
+          status=0
+          # The repo's grid runner (scripts/godot/grid_run.py) is Windows-only, so these are the two
+          # checks the README documents as headless. Each run is cut off after 5 minutes.
+          run_check() {
+            name=$1; shift
+            log="$out/$name.log"
+            rc=0
+            timeout --kill-after=30 300 "$GODOT" --headless --path . "$@" > "$log" 2>&1 || rc=$?
+            {
+              echo "== $name (exit $rc)"
+              grep -E '^(PASS|FAIL|SKIP) |DONE|SCRIPT ERROR' "$log" || true
+            } >> "$out/summary.txt"
+            # FAIL lines, script errors, a crash or a run that never finished all fail the job; SKIP does not
+            if [ "$rc" -ne 0 ] || ! grep -q 'DONE' "$log" || grep -qE '^FAIL |SCRIPT ERROR' "$log"; then
+              status=1
+            fi
+          }
+          run_check bath-test res://scenes/bath.tscn -- --bath-test
+          run_check reach-test res://scenes/bath.tscn -- --test-reach
+          cat "$out/summary.txt"
+          cat "$out/summary.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-checks-summary
+          path: ${{ runner.temp }}/godot-checks/
+          if-no-files-found: warn
+          retention-days: 14
