@@ -62,6 +62,10 @@ func setup_bath(b) -> void:
 		f.move = []
 		f.speed = 1.25
 		f.wait = 0.0
+		f.held = false
+		f.round = 0.0
+		f.turned = false
+		f.you_at = Vector2.INF
 		f.gait = 0.0
 		f.walker = Gait.new(skel)
 		f.drape_last = {}
@@ -306,9 +310,17 @@ func _walk(f: Dictionary, dt: float) -> void:
 	var step: float = f.speed * dt
 	if d <= step:
 		at = target
-		f.move.remove_at(0)
 	else:
 		at += to / d * step
+	f.held = false
+	if not bath.use.locked:      # in the wash, the pipe and the basin you are placed, and their ways are set
+		at = _round_you(f, Vector2(node.position.x, node.position.z), at, step)
+		if f.held:
+			return
+		to = at - Vector2(node.position.x, node.position.z)
+	if at == target:
+		f.move.remove_at(0)
+	else:
 		# the models face -Z
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt))
 	node.position.x = at.x
@@ -317,6 +329,53 @@ func _walk(f: Dictionary, dt: float) -> void:
 	node.position.y = move_toward(node.position.y, level, dt * 1.2)
 	if f.move.is_empty():
 		_set_pose(f, f.end.pose, 0.8)
+
+# Walking, she goes round you and never through you (FWI-105): along a ring a little wider than the one that stops you,
+# on the side nearer her way, or the other where furniture or the drop into the water is. With no way round, or with you
+# standing where she is going, she waits.
+const ROUND_YOU := 0.62
+func _by_you(p: Vector2) -> bool:
+	return p.distance_to(bath.pos) < ROUND_YOU
+
+func _round_you(f: Dictionary, was: Vector2, to: Vector2, step: float) -> Vector2:
+	var you: Vector2 = bath.pos
+	if not _by_you(to) or you.distance_to(f.you_at) > 0.1:      # clear of you, or you have moved: choose a side afresh
+		f.round = 0.0
+		f.turned = false
+		f.you_at = you
+	if not _by_you(to):
+		return to
+	if to.distance_to(you) >= was.distance_to(you):      # already going away from you
+		return to
+	while f.move.size() > 1 and _by_you(f.move[0]):      # a corner of her way you are standing on
+		f.move.remove_at(0)
+	var goal: Vector2 = f.move[0]
+	if not _by_you(goal):
+		var out := was - you
+		if out.length() < 0.01:
+			out = Vector2(0.01, 0.0)
+		var side: float = f.round if f.round != 0.0 else (1.0 if out.angle_to(goal - you) >= 0.0 else -1.0)
+		var far := move_toward(out.length(), ROUND_YOU, step)
+		for s in ([side] if f.turned else [side, -side]):      # turned back once already: she waits, not to and fro
+			var p: Vector2 = you + out.normalized().rotated(s * step / ROUND_YOU) * far
+			if _clear_step(was, p) and not _at_the_other(f, was, p):
+				f.turned = f.turned or (f.round != 0.0 and s != side)
+				f.round = s
+				return p
+	f.held = true
+	return was
+
+# would this step round you take her into the other attendant?
+func _at_the_other(f: Dictionary, was: Vector2, p: Vector2) -> bool:
+	for o in folk_ids.values():
+		var at := Vector2(o.node.position.x, o.node.position.z)
+		if o.id != f.id and p.distance_to(at) < 0.5 and p.distance_to(at) < was.distance_to(at):
+			return true
+	return false
+
+# no deeper into the furniture than she is, and not over the edge into the water
+func _clear_step(was: Vector2, p: Vector2) -> bool:
+	return bath._collide(p).distance_to(p) <= bath._collide(was).distance_to(was) + 0.005 and _ground(p) > _ground(was) - 0.06
 
 func _process(dt: float) -> void:
 	if bath == null or bath.cam == null:
@@ -344,7 +403,7 @@ func _process(dt: float) -> void:
 		for i in f.goal:
 			skel.set_bone_pose_rotation(i, f.goal[i] if f.blend >= 1.0 else f.from[i].slerp(f.goal[i], k))
 		# 2. walking: the web's simple leg swing, her arms go the other way. Wynn floats instead.
-		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
+		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.held and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
 		if not f.ghost:
 			step_legs(f, dt)
 			_footing(f, dt, who == "second")

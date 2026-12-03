@@ -33,7 +33,7 @@ func setup(b: Node3D) -> void:
 	back_prompt(label, 0.86)
 	note = _mk_label(layer, 0.74, 18)
 	for r in RSEATS:
-		_add(r.box, r.label, func(): _sit(r), 2.4, func(): return seat == null)
+		_add(r.box, r.label, func(): _sit(r), 2.4, func(): return seat == null and not _taken(r))
 	_add([0.5, 0.25, 0.5, 0.36, 1.0, 2.85], "wash your hands and face at the basin", func(): _note("Warm and a little scented. Hands and face, done."), 2.0, func(): return seat == null)
 	_add([0.5, 0.25, 0.5, 0.36, 1.0, 4.15], "turn the tap", _tap, 2.0, func(): return seat == null)
 	_add([0.06, 1.0, 1.0, 0.07, 1.98, 3.5], "wipe the mirror", func(): owner_bath.mirror.start_wipe(), 2.2, func(): return seat == null)
@@ -119,6 +119,10 @@ func _hatch() -> void:
 func _duck() -> void:
 	duck_in = true
 	_note("The duck floats. It has clearly done this before.")
+
+# one of them is on it or only just getting up from it (FWI-105)
+func _taken(r: Dictionary) -> bool:
+	return owner_bath.folk.values().any(func(n): return Vector2(n.position.x - r.x, n.position.z - r.z).length() < 0.55)
 
 func _sit(r: Dictionary) -> void:
 	seat = r

@@ -91,7 +91,29 @@ func _stand_height() -> void:
 	floor_y = height(pos)
 
 ## one step, sliding along whatever is in the way
+## People of the castle are not walked through: a step that brings you within 0.5 m of one, closer than you were, is not taken
+## (you slide round them with the other axis, as along a wall).
+func _person_in_the_way(to: Vector2) -> bool:
+	var res = room.get_node_or_null("Residents")
+	if res == null:
+		return false
+	for id in res.people:
+		var p: Vector3 = res.people[id].global_position
+		var now := Vector2(p.x, p.z).distance_to(pos)
+		var then := Vector2(p.x, p.z).distance_to(to)
+		if then < 0.5 and then < now:
+			return true
+	return false
+
 func walk_to(to: Vector2) -> void:
+	if _person_in_the_way(to):
+		var a := Vector2(to.x, pos.y)
+		var b := Vector2(pos.x, to.y)
+		if cell(a.x, a.y, level) and not _person_in_the_way(a):
+			pos = a
+		elif cell(b.x, b.y, level) and not _person_in_the_way(b):
+			pos = b
+		return
 	if cell(to.x, to.y, level):
 		pos = to
 	elif cell(to.x, pos.y, level):
