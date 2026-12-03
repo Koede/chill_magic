@@ -262,9 +262,10 @@ func press() -> void:
 			towel.visible = false
 			_fx("pour", [false])
 			_move_player([Vector2(1.30, 4.95), Vector2(2.45, 5.95)], 3.4, SETTEE, "pouf")
-			place("elenwe", "pouf", 4.0)
 			place("second", "pouf", 4.0)
-			if not await _wait(5.0): return
+			if not await _wait(0.8): return      # her way crosses yours: she lets you by first (FWI-105)
+			place("elenwe", "pouf", 4.0)
+			if not await _wait(4.2): return
 			_fx("tea_pour")
 			_reach("elenwe", CUP, "near", 0.8)
 			say("elenwe", "tea")
