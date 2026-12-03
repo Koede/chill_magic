@@ -57,11 +57,19 @@ func _mk_label(layer: CanvasLayer, y: float, size: int) -> Label:
 func _add(box: Array, text: String, fn: Callable, rng: float, enabled: Callable) -> void:
 	items.append({"box": AABB(Vector3(box[3] - box[0] / 2, box[4] - box[1] / 2, box[5] - box[2] / 2), Vector3(box[0], box[1], box[2])), "label": text, "fn": fn, "range": rng, "enabled": enabled})
 
+func add_item(box: Array, text: String, fn: Callable, rng: float, enabled: Callable) -> void:
+	_add(box, text, fn, rng, enabled)
+
 func add_person(who: String, name_: String, fn: Callable) -> void:
 	items.append({"who": who, "label": "talk to " + name_, "fn": fn, "range": 2.6, "enabled": func(): return seat == null, "box": AABB()})
 
+## Every spoken line is cleaned here before it is shown: stage cues such as [giggles] are directions, not words.
+static func clean(line: String) -> String:
+	var bare := RegEx.create_from_string("\\[[^\\]]*\\]").sub(line, "", true)
+	return RegEx.create_from_string(" {2,}").sub(bare, " ", true).replace(": ,", ":").strip_edges()
+
 func _note(t: String, secs := 5.0) -> void:
-	note.text = t
+	note.text = clean(t)
 	note_t = secs
 
 func _tap() -> void:
@@ -79,7 +87,7 @@ func _hatch() -> void:
 		add_child(p)
 		p.play()
 	await get_tree().create_timer(0.7).timeout
-	get_tree().change_scene_to_file("res://main.tscn")
+	Slot.change_scene(self, "res://main.tscn")
 
 func _duck() -> void:
 	duck_in = true
@@ -110,7 +118,7 @@ func _target_box(it: Dictionary) -> AABB:
 func _process(dt: float) -> void:
 	if seat != null and not locked:
 		for k in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
-			if Input.is_physical_key_pressed(k):
+			if Slot.down(self, k):
 				stand()
 				break
 	var cam: Camera3D = owner_bath.cam

@@ -27,7 +27,9 @@ var lamps := []
 var glow_cache := {}
 var clock := 0.0
 var player: Camera3D
+var together
 var folk
+var wings              # scripts/wing_door.gd: the way to the other rooms
 var lines: Dictionary
 var said := {}
 var speech := Label.new()
@@ -42,6 +44,8 @@ func colour(a: Array) -> Color:
 	return Color(a[0], a[1], a[2]).linear_to_srgb()
 
 func _ready() -> void:
+	if preload("res://scripts/keep.gd").elsewhere(self):
+		return      # you left from the bath, so that is where this visit starts
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/CircleRoom.json"))
 	var room: Node3D = load("res://model/CircleRoom.glb").instantiate()
 	add_child(room)
@@ -58,17 +62,73 @@ func _ready() -> void:
 	_lights()
 	_glows()
 	_parts()
-	_shell()
 	_sounds()
 	_motes()
 	player = preload("res://scripts/walker.gd").new()
 	player.room = self
 	add_child(player)
-	folk = preload("res://scripts/room_folk.gd").new()
+	folk = load("res://scripts/circle_walk.gd").new()
 	add_child(folk)
 	folk.setup(self)
+	var steam = preload("res://scripts/steam.gd").new()
+	add_child(steam)
+	steam.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
-	if "--test" in OS.get_cmdline_user_args():
+	together = load("res://scripts/together_chatter.gd").new()
+	add_child(together)
+	together.setup(self)
+	var hands = load("res://scripts/room_things.gd").new()
+	add_child(hands)
+	hands.setup(self)
+	player.hands = hands
+	together.music.bus = &"Music"
+	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
+	if Slot.has(self, "--thingstest"):
+		add_child(load("res://scripts/things_check.gd").new())
+	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up
+	sky.name = "Sky"
+	add_child(sky)
+	sky.setup(self)
+	if Slot.has(self, "--outsidetest"):
+		add_child(load("res://scripts/outside_check.gd").new())
+	wings = load("res://scripts/wing_door.gd").new()
+	add_child(wings)
+	wings.setup(self)
+	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "room")      # rounded edges, cushions, books, reflections
+	var residents = load("res://scripts/residents.gd").new()   # castle residents placed here (data/residents.json)
+	residents.name = "Residents"
+	add_child(residents)
+	residents.setup(self)
+	if Slot.has(self, "--residentstest"):
+		add_child(load("res://scripts/residents_check.gd").new())
+	load("res://scripts/bubble_check.gd").start(self)      # the kitchen (scripts/bubble_kitchen.gd); -- --nobubble leaves it out
+	var hallway = load("res://scripts/castle_run.gd").new()      # the library's top floor, beyond the blue door
+	hallway.name = "Run"
+	add_child(hallway)
+	hallway.setup(self)
+	if not Slot.has(self, "--noshadowmerge"):
+		var shadows = load("res://scripts/shadow_merge.gd").new()      # the still pieces cast their shadows together
+		add_child(shadows)
+		shadows.setup(self)
+	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
+		add_child(load("res://scripts/extra_check.gd").new())
+	if Slot.has(self, "--featuretest"):
+		add_child(load("res://scripts/feature_check.gd").new())
+	if Slot.has(self, "--tourtest"):
+		add_child(load("res://scripts/tour_check.gd").new())
+	if Slot.has(self, "--triggerstest"):
+		add_child(load("res://scripts/triggers_check.gd").new())
+	if Slot.has(self, "--dialoguetest"):
+		add_child(load("res://scripts/dialogue_check.gd").new())
+	if Slot.has(self, "--moretest"):
+		add_child(load("res://scripts/more_check.gd").new())
+	if Slot.has(self, "--bedtest"):
+		add_child(load("res://scripts/bed_check.gd").new())
+	if Slot.has(self, "--cliptest"):
+		add_child(load("res://scripts/clip_check.gd").new())
+	if Slot.has(self, "--spintest"):
+		add_child(load("res://scripts/spin_check.gd").new())
+	if Slot.has(self, "--test"):
 		add_child(load("res://scripts/check.gd").new())
 
 func _index(n: Node) -> void:
@@ -213,16 +273,13 @@ func _pose(p: Dictionary) -> void:
 
 func flip(k: String) -> void:
 	parts[k].on = not parts[k].on
-	# whoever is nearer to the thing you moved remarks on it
-	if parts[k].on and parts[k].pos != null and player != null:
-		var who := nearer(parts[k].pos)
-		if lines[who].has(k):
-			say(who, k)
+	if together != null:
+		together.part_moved(k, parts[k].on)      # one of them may remark on it
 
 # --- talk: lines come from web/bedroom/playable.html (scripts/godot/extract_circle_lines.js)
 func person_pos(who: String) -> Vector3:
-	if folk != null and folk.figures.has(who):
-		return folk.figures[who].node.global_position   # she may have walked off her seat
+	if folk != null and folk.away(who):
+		return folk.position_of(who)
 	for p in data.people:
 		if p.name == who and nodes.has(p.node):
 			return nodes[p.node].global_position
@@ -230,6 +287,11 @@ func person_pos(who: String) -> Vector3:
 
 func nearer(at: Vector3) -> String:
 	return "elenwe" if person_pos("elenwe").distance_to(at) <= person_pos("juniper").distance_to(at) else "juniper"
+
+func speak_line(who: String, text: String) -> void:   # a resident's line, in the room's own subtitle (residents.gd)
+	speech.text = "%s   %s" % [who, text]
+	speech.modulate.a = 1.0
+	speech_t = 6.0
 
 func say(who: String, kind: String) -> void:
 	var list: Array = lines[who].get(kind, [])
@@ -278,7 +340,7 @@ func _process(dt: float) -> void:
 	for l in lamps:
 		l[0].light_energy = l[1] * (1.0 + 0.05 * sin(clock * 7.1 + l[2]) + 0.04 * sin(clock * 13.7 + l[2] * 2.0))
 
-func _loop(file: String, db: float, at = null, reach := 5.0) -> void:
+func _loop(file: String, db: float, at = null, reach := 5.0) -> Node:
 	var s: AudioStreamOggVorbis = load("res://audio/" + file)
 	s.loop = true
 	var p: Node
@@ -288,22 +350,27 @@ func _loop(file: String, db: float, at = null, reach := 5.0) -> void:
 		p = AudioStreamPlayer3D.new()
 		p.position = at
 		p.unit_size = 1.5
+		p.max_db = 0.0      # close by, it must not swell past its own level and clip
 		p.max_distance = reach
 	p.stream = s
 	p.volume_db = db
 	add_child(p)
-	p.play()
+	p.play(Settings.clock_at(s))
+	return p
 
+# (sky.gd turns the rain loops up and down with the weather)
 func _sounds() -> void:
 	_loop("rain_roof_slate_steady.ogg", -8.0)
 	for l in data.lights:
 		if l.type == "point" and l.shadow:
-			_loop("fire_small.ogg", -4.0, v3(l.pos))
+			_loop("fire_small.ogg", -9.0, v3(l.pos))
 		if l.type == "spot":
 			var c := v3(data.centre)
 			var d := v3(l.pos) - c
 			d.y = 0
-			_loop("rain_window_steady.ogg", -6.0, c + d.normalized() * data.radius + Vector3.UP * 1.4)
+			_loop("rain_window_steady.ogg", -6.0, c + d.normalized() * data.radius + Vector3.UP * 1.4).set_meta("bay", true)      # the curtains draw across it
+	# the small window by the desk patters too, more softly: the main floor keeps its rain when the bay is up in the kitchen
+	_loop("rain_window_steady.ogg", -9.0, preload("res://scripts/room_things.gd").recess(-40, 0.0, 1.39, 2.4), 4.5)
 	_loop("clock_tick.ogg", -14.0, v3(data.centre) + Vector3.UP * 1.6, 4.0)
 
 func _motes() -> void:
@@ -325,55 +392,6 @@ func _motes() -> void:
 	p.position = v3(data.centre) + Vector3.UP * 1.6
 	add_child(p)
 
-# --- the way to the Lantern Bath: the seashell on the bubble den's turning shelf (web/bedroom/playable.html, SHELL and cabW(0, 1.08, 1.7)).
-# Its position is that frame worked out by hand: bearing 95 degrees on the den's wall. The turning shelf itself is not in this room yet,
-# so the shell just sits there. Open it with E (walker.gd) and it opens onto the bath.
-const SHELL_AT := Vector3(4.626, 0.94, -0.753)
-var shell_hinge: Node3D
-var shell_busy := false
-
-func _shell() -> void:
-	var pearl := StandardMaterial3D.new()
-	pearl.albedo_color = Color(0.965, 0.90, 0.86)
-	pearl.roughness = 0.35
-	pearl.emission_enabled = true
-	pearl.emission = Color(1.0, 0.72, 0.78)
-	pearl.emission_energy_multiplier = 0.12
-	var g := Node3D.new()
-	g.position = SHELL_AT
-	g.scale = Vector3.ONE * 0.3
-	add_child(g)
-	var base := _shell_half(pearl)
-	base.rotation.x = PI
-	g.add_child(base)
-	shell_hinge = Node3D.new()
-	shell_hinge.position = Vector3(0, 0.01, -0.1)
-	g.add_child(shell_hinge)
-	var lid := _shell_half(pearl)
-	lid.position = Vector3(0, 0, 0.1)
-	shell_hinge.add_child(lid)
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.75, 0.82)
-	glow.light_energy = 0.4
-	glow.omni_range = 0.7
-	glow.position = Vector3(0, 0.2, 0)
-	g.add_child(glow)
-
-func _shell_half(m: Material) -> MeshInstance3D:
-	var s := SphereMesh.new()
-	s.radius = 0.15
-	s.height = 0.3
-	var mi := MeshInstance3D.new()
-	mi.mesh = s
-	mi.material_override = m
-	mi.scale = Vector3(1, 0.55, 0.8)
-	return mi
-
+# the way to the Lantern Bath is the seashell on the turning shelf (room_cozy.gd)
 func open_shell() -> void:
-	if shell_busy:
-		return
-	shell_busy = true
-	var tw := create_tween()
-	tw.tween_property(shell_hinge, "rotation:x", -1.1, 0.6)
-	await get_tree().create_timer(0.9).timeout
-	get_tree().change_scene_to_file("res://scenes/bath.tscn")
+	player.hands.cozy.open_shell()

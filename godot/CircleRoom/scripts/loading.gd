@@ -1,0 +1,164 @@
+extends CanvasLayer
+## The screen you see while a room loads (autoload "Loading"), instead of black. Slot.change_scene goes through here.
+## The room's file and its big models load on another thread first, so the little flame keeps moving; the last part,
+## when the room puts itself together, holds still for a moment. The very first launch shows art/loading.png, which is
+## a still of this same card.
+
+const MODELS := {
+	"main": ["CircleRoom", "Elenwe", "Juniper", "BedLinen"],
+	"bath": ["LanternBath", "LBTake", "PipeSet"],
+}
+const NAMES := {"main": "the circle room", "bath": "the Lantern Bath", "observatory": "the observatory", "potion-lab": "the potion lab",
+	"greenhouse": "the greenhouse", "garden": "the garden", "library": "the library", "entrance-hall": "the Entrance Hall",
+	"dining-hall": "the Grand Dining Hall"}
+
+const TIPS := ["The stove likes a match, and the kettle likes the stove.", "Press T to turn the hour, and R to change the rain.",
+	"Hold Esc to leave a long moment.", "Candles can be lit from a match while it still burns.", "Some books are worth tipping."]
+
+var showing := false
+var shown_for := ""          # the last room it covered (the self-check reads it)
+var back := ColorRect.new()
+var flame := ColorRect.new()      # the 2D candle flame (shaders/loading_flame.gdshader)
+var candle := Control.new()
+var name_ := Label.new()
+var words := Label.new()
+var tip := Label.new()
+var line := Control.new()         # how far the loading has got
+var progress := 0.0
+var _shown := 0.0
+var _t := 0.0
+var _kept := []              # holds the loaded models until the room has taken them
+
+func _ready() -> void:
+	layer = 120
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	back.color = Color(0.075, 0.052, 0.04)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	_place(candle, -40, 40, -22, 96)
+	candle.draw.connect(_draw_candle)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/loading_flame.gdshader")
+	flame.material = m
+	_place(flame, -150, 150, -245, 55)      # the wick sits 0.74 of the way down: the top of the candle
+	_words(name_, "Wrenhaven", 44, Color(0.97, 0.89, 0.72), 136, "res://art/fonts/IMFellEnglish-Regular.ttf")
+	_words(words, "", 22, Color(0.88, 0.80, 0.66), 186, "res://art/fonts/EBGaramond-Italic-Variable.ttf")
+	_place(line, -150, 150, 230, 234)
+	line.draw.connect(func():
+		line.draw_rect(Rect2(0, 1, line.size.x, 1), Color(0.6, 0.45, 0.25, 0.35))
+		line.draw_rect(Rect2(line.size.x * 0.5 * (1.0 - _shown), 0.5, line.size.x * _shown, 2), Color(1.0, 0.76, 0.42, 0.95)))
+	_words(tip, "", 19, Color(0.74, 0.66, 0.53), 270, "res://art/fonts/EBGaramond-Variable.ttf")
+	visible = false
+
+# somewhere on the card, measured from the middle of the screen
+func _place(c: Control, left: float, right: float, top: float, bottom: float) -> void:
+	c.set_anchors_preset(Control.PRESET_CENTER)
+	c.offset_left = left
+	c.offset_right = right
+	c.offset_top = top
+	c.offset_bottom = bottom
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.add_child(c)
+
+func _words(l: Label, text: String, size: int, colour: Color, top: float, font: String) -> void:
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	if ResourceLoader.exists(font):
+		l.add_theme_font_override("font", load(font))
+	_place(l, -480, 480, top - size, top + size)
+
+# a stub of wax with a pool on top and a run down one side, in a brass dish
+func _draw_candle() -> void:
+	var wax := Color(0.86, 0.76, 0.56)
+	var dark := Color(0.42, 0.30, 0.20)
+	for i in 48:      # shaded from side to side, lit from above
+		var x := 16.0 + i
+		var k := sin(PI * (i + 0.5) / 48.0)
+		candle.draw_rect(Rect2(x, 26, 1.5, 62), dark.lerp(wax, k * 0.9))
+		candle.draw_rect(Rect2(x, 26, 1.5, 14), Color(1.0, 0.66, 0.32, 0.30 * k))
+	candle.draw_set_transform(Vector2(40, 26), 0.0, Vector2(1.0, 0.24))
+	candle.draw_circle(Vector2.ZERO, 24.0, wax.lightened(0.12))
+	candle.draw_circle(Vector2.ZERO, 17.0, Color(1.0, 0.82, 0.50))
+	candle.draw_set_transform(Vector2.ZERO)
+	candle.draw_rect(Rect2(24, 27, 7, 22), wax.lightened(0.06))
+	candle.draw_circle(Vector2(27.5, 50), 4.5, wax.lightened(0.06))
+	candle.draw_set_transform(Vector2(40, 90), 0.0, Vector2(1.0, 0.22))
+	candle.draw_circle(Vector2.ZERO, 40.0, Color(0.46, 0.32, 0.13))
+	candle.draw_circle(Vector2(0, -8), 32.0, Color(0.66, 0.49, 0.21))
+	candle.draw_set_transform(Vector2.ZERO)
+
+func _process(dt: float) -> void:
+	if not visible:
+		return
+	_t += dt
+	var m := flame.material as ShaderMaterial
+	var flick := 0.93 + 0.05 * sin(_t * 11.0) + 0.04 * sin(_t * 23.7 + 1.3) + 0.03 * sin(_t * 4.1)
+	m.set_shader_parameter("t", _t)
+	m.set_shader_parameter("flicker", clampf(flick, 0.8, 1.05))
+	candle.modulate = Color(1, 1, 1).darkened((1.0 - flick) * 0.6)
+	_shown = move_toward(_shown, progress, dt * 1.6)
+	line.queue_redraw()
+
+# For self-checks. Loading takes real time and a check's clock runs far faster, so they wait by the wall clock: until
+# `arrived` says so and the card has gone, for at most `limit` real seconds.
+func wait_for(arrived: Callable, limit := 90.0) -> bool:
+	var tree := get_tree()
+	var until := Time.get_ticks_msec() + int(limit * 1000.0)
+	while showing or not arrived.call():
+		if Time.get_ticks_msec() > until:
+			return false
+		await tree.process_frame
+	return true
+
+func go(path: String) -> void:
+	if showing:
+		return
+	showing = true
+	var id := path.get_file().get_basename()
+	shown_for = id
+	words.text = "On the way to %s..." % NAMES.get(id, "the next room")
+	back.modulate.a = 1.0
+	progress = 0.0
+	_shown = 0.0
+	tip.text = TIPS.pick_random()
+	visible = true
+	var tree := get_tree()
+	await tree.process_frame
+	await tree.process_frame      # it is on screen now
+	if tree.current_scene != null:
+		Settings.leaving(tree.current_scene)
+	tree.paused = true            # nothing can be touched in the room you are leaving
+	var wanted := [path]
+	for m in MODELS.get(id, [id] if path.contains("/wings/") else []):
+		var file := "res://model/%s%s.glb" % ["wings/" if path.contains("/wings/") else "", m]
+		if ResourceLoader.exists(file):
+			wanted.append(file)
+	for w in wanted:
+		ResourceLoader.load_threaded_request(w)
+	for i in wanted.size():
+		var w: String = wanted[i]
+		var part := []
+		while ResourceLoader.load_threaded_get_status(w, part) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			progress = maxf(progress, 0.9 * (i + float(part[0] if not part.is_empty() else 0.0)) / wanted.size())
+			await tree.process_frame
+		progress = maxf(progress, 0.9 * (i + 1.0) / wanted.size())
+		_kept.append(ResourceLoader.load_threaded_get(w))
+	await Settings.hush_music()
+	tree.paused = false
+	var scene: PackedScene = _kept[0]
+	if scene == null:
+		push_error("loading: could not load " + path)
+	else:
+		tree.change_scene_to_packed(scene)
+		for i in 4:
+			await tree.process_frame
+	progress = 1.0
+	_kept.clear()
+	Settings.arrived()
+	var fade := create_tween()
+	fade.tween_property(back, "modulate:a", 0.0, 0.35)
+	await fade.finished
+	visible = false
+	showing = false

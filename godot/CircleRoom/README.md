@@ -5,31 +5,115 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | | |
 |---|---|
 | Walk | W A S D or arrows, Shift to hurry |
-| Look | Mouse (Esc lets go of it, click takes it back) |
-| Use | E, when a line shows at the bottom (desk, tea table, lanterns, ladder to the gallery) |
-| Anything, anywhere | 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder |
+| Look | Mouse |
+| Use | E, when a line shows at the bottom |
+| Debug | with `-- --debugkeys`: 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder, from anywhere |
+| Sound off and on | M, or in the settings |
+| Settings | Esc: volume, look speed, picture quality, full screen and every key |
+| Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
 | Full screen | F11 |
 
-Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. Seen only in a software-rendered screenshot so far, not played on a real GPU. The chest turns toward you and she leans in a little while speaking (unseen on a real GPU). Every 25 to 60 seconds each of them also stands up, walks to a free spot in the room, lingers, walks back and sits (Juniper kneels) again; the walk is aimed from the skeleton in code, not played from clips, and the two stop for you and for a word. Checked headless (feet near the floor, back on the seat); the look of the stand-up, the foot sliding and the chair clearance are unseen on a real GPU. No arm gestures yet.
+A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings. Typing (say something, whisper, your name) needs a keyboard, and says so.
 
-Talk (E on them) works, with lines from the web room. Not ported: hearts, the bed, matches, weather and hour settings, the 3D headland. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
+Elenwë and Juniper keep their VRoid skeletons (`model/Elenwe.glb`, `model/Juniper.glb`, made by `node scripts/godot/export_folk.mjs <dir with node_modules/three@0.128.0>`; needs `playwright`; takes about 4 minutes). `scripts/room_folk.gd` lays small movements over the pose they hold when the room opens: breathing, head and eyes that follow you within 4.5 m, blinking, and a nod with a moving mouth when they speak. If the two files are missing the old still figures stay. The chest turns toward you and she leans in a little while speaking.
+
+Talk (E on them) works, with lines from the web room. `EXPOSURE` and `BOUNCE` in `scripts/room.gd` set the brightness.
 
 The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. Then run `python3 scripts/godot/slim_glb.py godot/CircleRoom/model/CircleRoom.glb` (downscales textures over 1024 px, re-encodes JPEGs at q80, turns fully opaque PNGs into JPEGs; keeps the file under GitHub's 50 MB advice). Godot extracts the textures next to each `.glb` when it imports them; those `*_N.jpg/png` files are git-ignored and come back with `godot --headless --import`. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
 
+## Things in the room
+
+Look and press E, as in the web room. `scripts/room_things.gd` holds the list, the pages, sitting and the quiet hints.
+
+- **Matches** (`scripts/room_fire.gd`): strike one, then touch it to an unlit candle or the laid stove (it burns 9 s). The room starts as the web room does: stove cold, four candles lit, three waiting. A lit stove brings the kettle to the boil: a whistle, steam, now and then a steam wren.
+- **Reading bench, turning shelf** (`scripts/room_cozy.gd`): pull the bench out and sit; turn the shelf by the blue door to wind the music box, and open the seashell on it for the Lantern Bath.
+- **Seats** (cushions, desk stool, window seat; a step or E gets you up), **tea** (brewed in five steps from a cushion) and the **wash stand**.
+- **Desk**: the letter and the journal. **Hidden** (`scripts/room_nook.gd`): the green book on the gallery opens a pocket room; three rounds of the den open a panel to the bath.
+
+These move the exported model's own nodes by name (`n1747` and so on): after a new export of the model, update the names at the top of `room_cozy.gd`, `room_fire.gd` and `room_nook.gd`. Check: `--thingstest`.
+
+Longer reach than the web's, where its own cannot be met: the second sill candle, the candle behind the bed and the cushion against the hearth. The shell's pink light is dimmer.
+
+Not ported: the keys for rain (1 to 3) and time of day (T), the exits to the attic hatch and the library balcony (those rooms are not in Godot), the room's room-wide draught, paper mobile, moth, beam creaks and owl, the companion coming to sit beside you on the bench, and the bedside tray (it never swings up in the web room either).
+
 ## The Lantern Bath
 
-Open the seashell (E, on the den's wall at the east side of the room) to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
+Open the seashell to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
 In the bath: look and press E for the seats, basins, mirror, duck, shell, House Rules and Elenwë and Wynn; look at the tub steps to sit in. Four presses of E run the wash
-(warm + hair, back + rinse, towel, tea); Q stands you up early. `-- --second=maren` swaps Maren in for Wynn.
+(warm + hair, back + rinse, towel, tea); Q stands you up early. While the hair and rinse parts play, one extra E is offered (blow the foam off your nose; splash her, gently). Talk, the basin, the duck and the shell are in `scripts/bath_play.gd` (check: `res://scenes/bath.tscn -- --bathplaytest`). `-- --second=maren` swaps Maren in for Wynn.
 
 People come from `scripts/godot/extract_folk.py`, their lines from `scripts/godot/extract_bath_lines.js`. Code: `scripts/bath.gd` (room), `folk.gd`, `bath_use.gd` (things you use),
-`bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`.
+`bath_wash.gd` (the ritual), `bath_water.gd` (water, lion, steam, foam, bubbles), `bath_sound.gd`. Every line shown goes through `BathUse.clean`, which drops stage cues such as [giggles].
 
-Your own body (`scripts/bath_body.gd`, `model/folk/player-body.glb` from `extract_folk.py player`) shows in the tub and while you wipe the mirror, never on the settee or while you smoke.
-The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog, and the cleared glass shows the room from a mirrored eye (a small SubViewport); the fog creeps back.
-The pipe (`scripts/bath_pipe.gd`): after the tea, E asks for the pipe. A D choose a plant, E take it (a second one blends), Space or the second pick closes the grinder, hold E to grind, E E for pinches, E E E to press, E to take a match and E to strike, hold E to light, then hold E to draw and let go to breathe out
-(deep breath: the plant's shape; quick: a ring; far too long: a cough). T passes it to Elenwë, who coughs every time (not on cloudmint). Q or Backspace sets it down. Built in code, no sound or scans yet.
+## The other rooms
+
+The observatory, potion lab, greenhouse, overgrown garden and library, ported from the web pages. Climb to the gallery and use the small door (E, then a number), or start in one: `godot --path . -- --room=observatory` (`potion-lab`, `greenhouse`, `garden`, `library`). Walk, look and E as usual; number keys (T and G where the room has them) change the weather or hour; arrows turn pages; J opens your journal; Esc gets up; Backspace or the room's own way out comes back.
+
+One pipeline serves them all. `python scripts/godot/export_rooms.py` serves the web game on port 8793; opening `/web/<room>/index.html?export&w=1&nostart` makes the page step itself by hand, use every interactable, and save what it said, played and moved, with the model, to `model/wings/<room>.glb` and `.json` (pictures go to `model/wings/tex`, named by content, so rooms share them). The library takes about ten minutes. Export only the room whose web page changed.
+
+`scripts/wing.gd` (room), `wing_walk.gd` (you) and `wing_door.gd` (the door) play it. What a room works out afresh each time is ported by hand in `wing_<room>.gd`: the telescope and drizzle; brewing and the recipe book; herb beds, watering can, mister, Gerald and the storm flower; rain and the moonkoi crumb; the match and candles, globe, carving, clock, rune and floating books. Everything else replays in the order recorded, with the random lines drawn during the export. Not carried over: web sound beds (a few loops stand in), library recordings that live only in `library-sounds.js` (the nearest recording in `assets/audio` is used), saved secrets between visits (only the recipe book is saved), and the rooms behind other doors (those say the way is stuck).
+
+Check one room (a few minutes): `python scripts/godot/grid_run.py --path godot/CircleRoom --scene res://scenes/wings/<room>.tscn -- --wingtest --room=<room>`; the door: the same with only `-- --doortest`.
+
+Mends made when a room loads (`scripts/wing_mend.gd`, the garden's planting in `wing_garden.gd`): the tower kit's walls are turned the right way round (they were wound inside out, so you saw the outer wall 60 cm away) and every opening gets a sill and head; the armchairs get rounded edges; the library clock shows its whole dial; the greenhouse's glove sign faces the room and its hanging ring stops above the plants; the garden's cone trees, ball bushes and primitive flowers are rebuilt as rounded medium-poly shapes in the web's colours; in the potion lab the ladder rolls aside before a drawer behind it opens. `model/wings/<room>_keep.json` lists the floor cells where you would stand in something; they are taken off the web room's floor, and after any ride, getting up or floor change you are put back on the floor.
+
+Clips and traps: `... -- --wingcliptest --room=<room>` walks every cell you can reach and sits on every seat against the room's real triangles (eye into things, body through furniture, floor under your feet, moving parts through still ones, getting up and walking away), photographing each kind of hit; `--out=<folder>`, `--survey` (pictures from everywhere), `--look=x,y,z,tx,ty,tz;...`, `--perf` (frame cost from fixed places). After a new export, run it once with `--bake` to rewrite the room's `_keep.json`.
+
+**The tower hallway** (`scripts/castle_run.gd`, the library below it `scripts/castle_run_library.gd`; `data/castle.json` "run"). The blue door in the den opens by itself as you make for it, onto the library's top floor: an open rail over a light stand-in of the library, then arches, narrow windows, a lantern-lit end with a window seat, and the stair head down to the Entrance Hall (the library's "climb up to the top balcony" arrives there too). A companion you have asked over (F) walks it with you and remarks on the library. Check: `grid_run.py --headless --path godot/CircleRoom -- --hallwaytest`; with a window, `-- --hallwaytest --look[=u,y,z,tu,ty,tz;...] --out=<folder> [--sky=hour,rain]` for pictures and `--hallwaytest --perf` for the frame. Its sound: `audio_check.gd --audiotest --only=hallway`; its doors: the castle walk (`--castletest`).
+
+## Movement, steam and bubbles
+
+**Circle room.** The companions breathe, blink, watch you and fidget. Look at one and press **F** to ask her over (F again sends her home); **G** brings both running to hug you (so does one you asked over, when she arrives); lines in `data/hug_lines.json` (`python scripts/godot/make_hug_lines.py`). Now and then one takes a turn about the room. `scripts/circle_walk.gd` (Godot's AStarGrid2D over the floor plan; standing poses in `data/circle_poses.json`). Steam rises from the kettle, teapot and cups (`scripts/steam.gd`).
+
+**Being with them.** Look at a companion and press **E** for her menu: talk, flirt, hold, kiss, pat her head, dance, a story, stay close, or say something of your own (number keys, W/S and E, or the mouse; Esc closes; E hurries a line). Look at the bed and press **E** to get in; E again for the bed menu: goodnight kisses, a hand on the quilt, tucking in, a story, whispering, sleep, get up. Affectionate and never sexual, with the web room's lines (`scripts/together.gd`, `data/together.json`, `model/BedLinen.glb`; made by `export_anim.py` with `?together`, then `node scripts/godot/extract_together_lines.mjs`). Hearts are kept in `user://together.json`. Check: `godot --path . -- --bedtest`. Their cheeks warm when something lands.
+
+**Between visits** (`scripts/together_more.gd`). One of them greets you at the door and picks up what you told them last time; "do you remember" shows what they keep and lets you ask them to forget. Cups at the tea table leave leaves to read; you can watch the stars, find a hairpin and a violet to give, and spin the bottle. Check: `godot --path . -- --moretest`.
+
+**What they say** (`scripts/together_words.gd`, `scripts/together_chatter.gd`; lines from `web/shared/companions`, merged into `data/together.json` by `node scripts/godot/extract_together_lines.mjs`). Hearts take points with a daily cap and never fall; pet names grow with them; they ask your name once, mark milestones, ask after what you told them and forget when asked. Left alone they notice you and what you move, chatter, and talk to each other; there is bed talk, bedtime, a goodbye at the seashell, Juniper's stories and the pack's dares. The room sets the rest off: the weather and hour keys (night and storm talk follow the sky), the bench, the shelf, both music boxes, the green book, the tea tin, the kettle, a finger by a new flame, the den's hidden hatch, getting into bed, holding hands, and a reading from Elenwë. There is no fog, clear sky, snow or wind in this room, so those lines stay unsaid. The last eight lines you type are kept (forgotten when you ask), their voices are small notes (`scripts/voice.gd`), and the hand-holding dare lasts into the next round. Checks: `--dialoguetest`, `--triggerstest`.
+
+**Lantern Bath.** The wash is a recording of the web bath played back (`scripts/bath_take.gd`, `data/bath_take.json`, `model/LBTake.glb`): walking, arm reaches, pouring and scrubbing, the towel, your own body and linen, where your eyes go, lines and sound cues. Elenwe wears the web bath's swimsuit (`shaders/swimsuit.gdshader`). Wynn is a ghost (`scripts/wynn_ghost.gd`, `shaders/wynn_ghost.gdshader`): one solid shell with a rim light and pulse, a weighted float, trailing hair, mist below the knees only, wisps and her own small light that answer her talking and the pipe. She is never see-through: the dress and shorts are opaque, and the skin under the dress is drawn as cloth too (design bible section 20, rows 42 and 49). Check her alone: `grid_run.py ... --scene res://scenes/bath.tscn -- --bathtest --ghost`. With `-- --second=maren` there is no recording, and the plainer wash in `bath_wash.gd` runs.
+
+**The pipe** (`scripts/pipe_ritual.gd`). Look at the herb tray by the settee and press E, or press E after the tea to ask for your pipe. Pick one of six magical plants (or two), hold E to grind, press E for each pinch and press, strike a match and hold E until the ember catches. Lying back: hold E to draw and let go to breathe out (a quick puff makes a ring, a deep breath the plant's shape, far too long a cough); F pops a shape you look at; the choices work like the companion menu (`scripts/pipe_menu.gd`: pointer, W S, E or Enter, numbers); Esc goes back one step and asks before ending; hold the right mouse button to look about. The herb is fictional and everyone is an adult. Plants, lines and shapes come from `data/pipe.json` and `model/PipeSet.glb` (made by `export_anim.py`, then opening `web/shared/pipe-ritual-demo.html?export` on its server). The tray stays set out all the time; Wynn's bubble cloud rests while the pipe is out. Check: `godot --path . res://scenes/bath.tscn -- --pipetest`.
+
+**Body and mirror.** Your own body (`scripts/bath_body.gd`, `model/folk/player-body.glb` from `extract_folk.py player`) shows in the tub and while you wipe the mirror, never on the settee or while you smoke. It always wears a solid linen wrap from the neck to just above the knees (`Folk.wear_swimsuit` with `wrap`, drawn by `shaders/swimsuit.gdshader`).
+The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a figure eight through the fog (low at the edge of your view), and the cleared glass shows the room from a mirrored eye (a small SubViewport that leaves your own headless body out); under the fog the room shows faintly; the fog creeps back. With the recorded wash, the tub body is the recording's own.
+
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
 
-Not done: poses and arm IK for the attendants (they walk and stand, face you, and speak), the towel and teapot props moving, the basin splash and tea-cup poses for your body, the turning shelf in the circle room, the pipe's sound and Poly Haven plant scans.
-Seen only headless so far (no GPU here): the body's pose and scale, the mirror reflection, the smoke look, and the pipe tray position all need an eye on a real GPU. None of the bath has been seen running: check facing (`FACE_FLIP` in `bath.gd`), the hair joining the skeleton, water, bubbles and sound levels.
+**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+
+## Settings, controller, saving, sound
+
+`scripts/extras.gd` adds these to both rooms.
+
+- **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
+- **Subtitles** (`scripts/subtitles.gd`): every spoken line in both rooms has one style, a soft backing and the speaker's colour; "Subtitle size" in the settings; the lines move to the top of the screen when they would cross a face.
+- **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
+- **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf, the hour, the weather, whether the clock runs, and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.
+- **Sound** (`scripts/room_air.gd`: sea, rafters, foghorn and a night-time owl, the downstairs fire, footsteps, rain in the bath; `scripts/sky.gd`: the weather, with drizzle, steady and storm recordings of the roof and both windows, the open-air rain under an open roof, drawn curtains softening the bay, storm wind, rattling windows and thunder 3 to 10 s after the lightning; `music.gd`: three of the web game's pieces, played live, with rests between them, "Wrenhaven, Quietly" in the circle room outside bed). The weather and thunder sit under the music. Recordings are copies from `assets/audio/`. The other rooms: their loops are `AMBIENT` in `wing.gd`, what is heard there now and then is `EVENTS` in `room_air.gd`, and the same music, chosen by hour and weather. Going through a door (`settings.gd`, called from `loading.gd`): what you hear goes with you, a looping recording is at the same place in every room, and the two rooms' air cross-fade; a music piece both rooms share goes on. M turns the sound off in every room. The whole of it is checked by `grid_run.py --headless --path <this folder> --script res://scripts/audio_check.gd -- --audiotest`, which cannot judge how it sounds.
+
+Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene res://scenes/bath.tscn -- --bathsettingstest`.
+
+**Debug grid.** Check the game only this way: `godot --fixed-fps 30 --path . res://scenes/grid.tscn`, four copies in a 2 x 2 window. Fifteen checks (room walk, bed, memory, greeting, room tour, bath, body and mirror, pipe, bath tour, random key mashing in both rooms, bone watching in both, clothing, round trips) are dealt between the four windows twice each (`-- --rounds=`), with live counts, a total bar and `shots/tally.md`. Runs that pass are recorded in `shots/passed.md`. Failed checks are run again only after their fix is merged (`-- --rerun-failed`; `scripts/godot/grid_parallel.py --rerun-failed` refuses while a fix is unmerged or nothing changed). It always runs flat out. Animations, walks and waits play twice as fast in debug (`-- --speed=`); every game step is the same 1/15 s however fast the machine gets through them; the views are drawn only for the snapshots (every 0.1 game-seconds, `shots/film/run/`). Each failure goes into `shots/ledger.md` as it happens, with the number of the test and the film around it, to be confirmed afterwards. Once the pictures have been looked at, `python scripts/godot/clean_photos.py` deletes every one that was never used or whose ledger line is marked fixed or dismissed. A second grid, `-- --scan --rounds=1`, plays through tours, key mashing and the activities to look for weak design, keeping its files in `shots/scan/`. To test one feature on its own, where it is: `--grid=feat:kiss,feat:roof,feat:pipe` (or `grid_run.py ... -- --featuretest --feature=kiss:juniper`; names in `scripts/feature_check.gd`). With `-- --stay` each window can be driven on its own: `python scripts/godot/grid_cmd.py "all status" "8 run room" "8 tap E" "all photo look"` (verbs in `scripts/grid.gd`). After a run, `python scripts/godot/ledger.py` adds its failures and script errors, with timestamps, to `shots/ledger.md` for review before they go to Linear. Checks run by `grid_run.py` and `grid_parallel.py` also run flat out; add `--watch` to either to hold them to twice real speed so you can follow them. A wait for a room to load counts real seconds (`Loading.wait_for`), never game seconds. Scripts ask `scripts/slot.gd` for keys, flags, scene changes and quitting; new code should do the same.
+
+**At most nine game windows** run at once, in the grid or through `grid_run.py`.
+
+**Unified version only.** `grid_run.py` will not launch a copy that is behind `claude/godot-anim`: commit, merge it, then launch.
+
+**Key moments.** Every checking run keeps its own pictures of key moments with an index (`shots/moments/<check>_<process>/index.tsv`: when, why, camera, words on screen), so a problem can be diagnosed from the run that showed it instead of running it again. `-- --moments=0` turns it off.
+
+**Key moments.** Every checking run keeps its own pictures of key moments with an index (`shots/moments/<check>_<process>/index.tsv`: when, why, camera, words on screen), so a problem can be diagnosed from the run that showed it instead of running it again. `-- --moments=0` turns it off.
+
+**Key moments.** Every checking run keeps its own pictures of key moments with an index (`shots/moments/<check>_<process>/index.tsv`: when, why, camera, words on screen), so a problem can be diagnosed from the run that showed it instead of running it again. `-- --moments=0` turns it off.
+
+**Key moments.** Every checking run keeps its own pictures of key moments with an index (`shots/moments/<check>_<process>/index.tsv`: when, why, camera, words on screen), so a problem can be diagnosed from the run that showed it instead of running it again. `-- --moments=0` turns it off.
+
+**Debug board.** `scripts/godot/debug_board.py` is shared by every worktree: `grid_run.py` records each run there (`_worktrees/DEBUG_BOARD.md`) and refuses one that is already running, passed or failed on the same code; `claim` a problem before fixing it, mark it `fixed` and `merged`.
+
+**Companion checks** (through `scripts/godot/grid_run.py`). `-- --spintest` (no bone or figure spins, in either room), and `-- --featuretest --feature=greet|safety|menu|kissframe|leave|waltz|bottle`. Legs are the web's simple swing, `scripts/simple_walk.gd`; your body at spin the bottle is `scripts/own_body.gd`; holding Esc leaves a long moment.
+
+**Making the data again:** `python scripts/godot/export_anim.py` (instructions at the top of the file), then `python scripts/godot/extract_folk.py wynn maren elenwe player`.
+
+**Checks:** `godot --path . -- --test` and `godot --path . res://scenes/bath.tscn -- --bathtest`. Both save pictures to `shots/` and measure that sound is playing.
+
+`data/circle_poses.json` was saved from the browser by hand.

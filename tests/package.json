@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node run-page-tests.mjs",
+    "arrivals": "node check-arrivals.mjs",
     "shots": "node screenshots/run.mjs",
     "shots:update": "node screenshots/run.mjs --update"
   },

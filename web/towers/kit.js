@@ -174,7 +174,12 @@ function start(cfg) {
   ctx.tween = (obj, prop, to, dur, done) => { const from = obj[prop]; ctx.anim(dur, k => { obj[prop] = lerp(from, to, ease(k)); }, done); };
 
   // ---- interactables: ctx.interact(object3D, {label, fn, range})
-  ctx.interact = (obj, o) => { const rec = Object.assign({ obj, range: 3.2 }, o); obj.traverse(c => { c.userData.ixRec = rec; }); ctx.ix.push(rec); return rec; };
+  // A part with its own interaction keeps it when the thing it sits on is registered too (the herb jars on the brewing table).
+  ctx.interact = (obj, o) => {
+    const rec = Object.assign({ obj, range: 3.2 }, o); obj.userData.ixRoot = true;
+    (function mark(c) { if (c !== obj && c.userData.ixRoot) return; c.userData.ixRec = rec; c.children.forEach(mark); })(obj);
+    ctx.ix.push(rec); return rec;
+  };
   ctx.collide = (x, z, r) => { const c = { x, z, r }; ctx.colliders.push(c); return c; };
 
   // ---- moods
@@ -348,7 +353,8 @@ function curved(r, a0, a1, y0, y1, o) {
       uv.push((a * D2R * r) * uS * (inward ? 1 : 1), y * vS);
     }
   }
-  for (let i = 0; i < n; i++) { const b = i * 2; if (inward) idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); else idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+  // wound so the front face is the side the normals point to (it had them the other way round: inner walls were culled)
+  for (let i = 0; i < n; i++) { const b = i * 2; if (inward) idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); else idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); return g;
