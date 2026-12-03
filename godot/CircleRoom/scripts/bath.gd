@@ -280,6 +280,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	if use == null or (use.seat == null and not use.locked):
+		var was := pos
 		var fwd := Vector2(-sin(yaw), -cos(yaw))
 		var side := Vector2(cos(yaw), -sin(yaw))
 		var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
@@ -288,7 +289,7 @@ func _process(dt: float) -> void:
 		if dir.length() > 0.001:
 			var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
 			pos += dir.normalized() * step
-		pos = _collide(pos)
+		pos = _collide(_round_them(was, pos, dt))
 		floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
 	cam.position = Vector3(pos.x, eye + floor_y, pos.y)
 	_dry(dt)
@@ -308,6 +309,25 @@ func _dry(dt: float) -> void:
 	damp = 1.0 if in_water else maxf(0.0, damp - dt / 90.0)
 	for m in _wraps:
 		m.set_shader_parameter("damp", damp * 0.8)
+
+# You walk round the two of them, never through (FWI-105): the web's 0.25 m ring and your own width, Wynn too. Only where
+# her head is about as high as your eyes: one seated is low enough, and her seat is in your way already. Found inside the
+# ring (she has just stood up beside you), you never get nearer and are eased out of it.
+const ROOM_FOR_HER := 0.25 + BODY
+func _round_them(was: Vector2, to: Vector2, dt: float) -> Vector2:
+	if actors == null:
+		return to
+	for who in actors.folk_ids:
+		var f: Dictionary = actors.folk_ids[who]
+		var head: Vector3 = f.skel.global_transform * f.skel.get_bone_global_pose(f.skel.find_bone("J_Bip_C_Head")).origin
+		if not f.node.is_visible_in_tree() or absf(head.y - eye - floor_y) > 0.45:
+			continue
+		var her := Vector2(head.x, head.z)
+		var off := to - her
+		var least := minf(ROOM_FOR_HER, was.distance_to(her) + dt)
+		if off.length() < least:
+			to = her + (off if off.length() > 0.01 else was - her + Vector2(0.001, 0.0)).normalized() * least
+	return to
 
 func _key(a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
