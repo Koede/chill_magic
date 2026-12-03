@@ -1,4 +1,4 @@
-/* The Entrance Hall (design bible 5.6, blueprint "Entrance Hall", 10 x 8 m). x runs west to east (0..10), z north to south (0..8).
+/* The Entrance Hall (design bible 5.6, 14 x 11 m since 3 Dec 2026; it was 10 x 8). x runs west to east (0..W), z north to south (0..D).
  * North: arch to the Library, with the founders' portrait beside it. West: arch to the Dining Hall. East: arch to the cloister.
  * South: the great doors and two tall windows onto the sea terrace. The oak stair climbs the east side to the gallery. */
 (function () {
@@ -8,7 +8,8 @@ H.fontFaces();
 H.loadModels(['lantern']).then(build);
 function build() {
 const R = H.room, Q = H.Q;
-const WH = 5.8, GY = 3.4, TH = .6;     // wall height, gallery floor height, wall thickness
+const W = 14, D = 11, CX = W / 2, CZ = D / 2;   // the hall's width (x) and depth (z), and its middle
+const WH = 7.2, GY = 3.4, TH = .6;     // wall height, gallery floor height, wall thickness
 const S = H.S;
 
 // ---------------------------------------------------------------- materials
@@ -29,9 +30,9 @@ const M = {
 H.bakeEnv(0x3a3128);
 
 // ---------------------------------------------------------------- floor with the brass compass rose
-const floorMain = H.plane(10, 8, M.floor, 5, 0, 4, 0, R, -Math.PI / 2); floorMain.receiveShadow = true;
+const floorMain = H.plane(W, D, M.floor, CX, 0, CZ, 0, R, -Math.PI / 2); floorMain.receiveShadow = true;
 // floor mat UVs: PlaneGeometry uv 0..1; scale it to metres
-(function () { const uv = floorMain.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 10, uv.getY(i) * 8); uv.needsUpdate = true; })();
+(function () { const uv = floorMain.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * W, uv.getY(i) * D); uv.needsUpdate = true; })();
 const roseTex = H.canvasTex(1024, 1024, (g, w, h) => {
   g.clearRect(0, 0, w, h); const c = w / 2; g.translate(c, c);
   const ring = (r, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); };
@@ -45,22 +46,24 @@ const roseTex = H.canvasTex(1024, 1024, (g, w, h) => {
   g.fillText('N', 0, -410); g.save(); g.fillStyle = '#4a381a'; g.fillText('S', 0, 410); g.fillText('E', 410, 0); g.fillText('W', -410, 0); g.restore();
   g.fillStyle = '#e8d49a'; g.beginPath(); g.moveTo(0, -500); g.lineTo(16, -440); g.lineTo(-16, -440); g.fill();
 }, true);
-const rose = new T.Mesh(new T.CircleGeometry(1.1, 64), new T.MeshStandardMaterial({ map: roseTex, transparent: true, metalness: .75, roughness: .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-rose.rotation.x = -Math.PI / 2; rose.position.set(5, .006, 4); rose.receiveShadow = true; R.add(rose);
+const rose = new T.Mesh(new T.CircleGeometry(1.5, 64), new T.MeshStandardMaterial({ map: roseTex, transparent: true, metalness: .75, roughness: .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+rose.rotation.x = -Math.PI / 2; rose.position.set(CX, .006, CZ); rose.receiveShadow = true; R.add(rose);
 // the needle: set so that it points to where the founders landed
-const needle = new T.Group(); needle.position.set(5, .03, 4); R.add(needle);
+const needle = new T.Group(); needle.position.set(CX, .03, CZ); needle.scale.setScalar(1.35); R.add(needle);
 const nd = new T.Mesh(new T.ConeGeometry(.045, .9, 4), M.brass); nd.rotation.x = Math.PI / 2; nd.position.z = -.35; needle.add(nd);
 const nd2 = new T.Mesh(new T.ConeGeometry(.045, .6, 4), M.iron); nd2.rotation.x = -Math.PI / 2; nd2.position.z = .25; needle.add(nd2);
-const needleHub = cyl(.07, .07, .03, 16, M.brass, 5, .03, 4);
+const needleHub = cyl(.09, .09, .03, 16, M.brass, CX, .03, CZ);
 let needleTarget = .4, needleAng = .4;
 
 // ---------------------------------------------------------------- walls
-const winH = [{ at: 1.2, w: 1.2 }, { at: 7.6, w: 1.2 }];
-const sO = [{ at: 3.8 + TH, w: 2.4, h1: 3.7, arch: true }].concat(winH.map(w => ({ at: w.at + TH, w: w.w, h0: 1.05, h1: 4.3, arch: true })));
-H.wall('x', -TH, 10 + TH, 8, TH, WH, M.wall, sO.sort((a, b) => a.at - b.at));          // south
-H.wall('x', -TH, 10 + TH, 0, -TH, WH, M.wall, [{ at: 3.9 + TH, w: 2.2, h1: 3.0, arch: true }]); // north (library arch)
-H.wall('z', 0, 8, 0, -TH, WH, M.wall, [{ at: 3.0, w: 1.8, h1: 3.1, arch: true }, { at: .35, w: .9, h0: GY, h1: GY + 2.1 }]);   // west (dining arch, gallery door)
-H.wall('z', 0, 8, 10, TH, WH, M.wall, [{ at: 4.6, w: 1.8, h1: 3.1, arch: true }]);       // east (cloister arch)
+const winH = [{ at: 3.2, w: 1.4 }, { at: 9.4, w: 1.4 }], WINH = 3.95;   // the two tall windows; their glass is WINH high
+const sO = [{ at: CX - 1.2 + TH, w: 2.4, h1: 3.7, arch: true }].concat(winH.map(w => ({ at: w.at + TH, w: w.w, h0: 1.05, h1: 1.05 + WINH, arch: true })));
+H.wall('x', -TH, W + TH, D, TH, WH, M.wall, sO.sort((a, b) => a.at - b.at));          // south
+H.wall('x', -TH, W + TH, 0, -TH, WH, M.wall, [{ at: CX - 1.1 + TH, w: 2.2, h1: 3.0, arch: true }]); // north (library arch)
+H.wall('z', 0, D, 0, -TH, WH, M.wall, [{ at: CZ - .9, w: 1.8, h1: 3.1, arch: true }, { at: .35, w: .9, h0: GY, h1: GY + 2.1 }]);   // west (dining arch, gallery door)
+const EZ = 7.5;   // the cloister arch's middle, south of the stair's foot
+H.wall('z', 0, D, W, TH, WH, M.wall, [{ at: EZ - .9, w: 1.8, h1: 3.1, arch: true }]);       // east (cloister arch)
+const PX = 4.0, PW = 2.0, PH = 2.7, PY = .3;   // the founders' portrait, west of the library arch
 // gable ends are the same plaster; stone plinth and wainscot
 const wainRail = (x0, x1, y, z0, z1) => box(x0, x1, y, y + .07, z0, z1, M.dark);
 function wainscot(axis, a, b, fixed, dir, gaps) {   // oak panelling 1.25 m high on the inside face; dir +1 means the room is on the + side of `fixed`
@@ -70,10 +73,10 @@ function wainscot(axis, a, b, fixed, dir, gaps) {   // oak panelling 1.25 m high
     else { const x0 = dir > 0 ? fixed : fixed - .06; box(x0, x0 + .06, 0, 1.25, s0, s1, M.panel); box(dir > 0 ? fixed : fixed - .09, dir > 0 ? fixed + .09 : fixed, 1.25, 1.31, s0, s1, M.dark); box(dir > 0 ? fixed : fixed - .08, dir > 0 ? fixed + .08 : fixed, 0, .12, s0, s1, M.dark); }
   });
 }
-wainscot('x', 0, 10, 0, 1, [[3.9, 6.1], [.8, 3.0]]);            // north (the portrait hangs in the gap)
-wainscot('x', 0, 10, 8, -1, [[3.8, 6.2], [1.2, 2.4], [7.6, 8.8]]);
-wainscot('z', 0, 8, 0, 1, [[3.0, 4.8], [5.2, 7.5]]);           // west (the settle stands where the gap is; panelling sits behind it)
-wainscot('z', 0, 8, 10, -1, [[4.6, 6.4], [.0, 4.9]]);
+wainscot('x', 0, W, 0, 1, [[CX - 1.1, CX + 1.1], [PX - PW / 2 - .1, PX + PW / 2 + .1]]);            // north (the portrait hangs in the gap)
+wainscot('x', 0, W, D, -1, [[CX - 1.2, CX + 1.2]].concat(winH.map(w => [w.at, w.at + w.w])));
+wainscot('z', 0, D, 0, 1, [[CZ - .9, CZ + .9], [D - 2.8, D - .5]]);           // west (the settle stands where the gap is; panelling sits behind it)
+wainscot('z', 0, D, W, -1, [[EZ - .9, EZ + .9], [.0, 4.9]]);
 // stone door surrounds for the arches
 function archSurround(axis, fixed, dir, at, w, h1, mat_) {
   const r = w / 2, sp = h1 - r, depth = .12;
@@ -82,47 +85,50 @@ function archSurround(axis, fixed, dir, at, w, h1, mat_) {
   if (axis === 'x') { m.position.set(at + r, 0, fixed + (dir > 0 ? 0 : -depth)); } else { m.rotation.y = -Math.PI / 2; m.position.set(fixed + (dir > 0 ? depth : 0), 0, at + r); }
   R.add(m);
 }
-archSurround('x', 0, 1, 3.9, 2.2, 3.0); archSurround('z', 0, 1, 3.0, 1.8, 3.1); archSurround('z', 10, -1, 4.6, 1.8, 3.1);
+archSurround('x', 0, 1, CX - 1.1, 2.2, 3.0); archSurround('z', 0, 1, CZ - .9, 1.8, 3.1); archSurround('z', W, -1, EZ - .9, 1.8, 3.1);
 
 // ---------------------------------------------------------------- hammerbeam roof (from a single giant cedar)
 (function () {
   const v = (x, y, z) => new T.Vector3(x, y, z); const bm = (a, b, w, d) => H.beam(a, b, w, d, M.cedar);
-  const RIDGE = 8.5;
-  [1.2, 4.0, 6.8].forEach(z => {
+  const RIDGE = 10.6, HB = WH - .45, HX = 3.5, TOP = 8.95;   // ridge, hammer beam height, hammer post x, collar height
+  [1.4, 4.2, 6.9, 9.6].forEach(z => {
     const half = (s, x0) => {   // s = +1 left side, -1 right side (mirrored)
-      const X = x => s > 0 ? x : 10 - x;
-      bm(v(X(0), WH, z), v(X(5), RIDGE, z), .3, .3);                     // principal rafter
-      bm(v(X(0), 4.95, z), v(X(2.5), 4.95, z), .32, .3);                 // hammer beam
-      bm(v(X(2.5), 4.95, z), v(X(2.5), 7.25, z), .24, .26);              // hammer post
-      bm(v(X(0), 3.9, z), v(X(2.3), 4.9, z), .22, .24);                  // wall brace
-      bm(v(X(2.5), 4.95, z), v(X(4.3), 7.1, z), .2, .22);                // arch brace to the collar
-      H.put(new T.SphereGeometry(.15, 12, 8), M.cedar, X(2.5), 4.82, z);   // carved pendant
+      const X = x => s > 0 ? x : W - x;
+      bm(v(X(0), WH, z), v(X(CX), RIDGE, z), .34, .34);                  // principal rafter
+      bm(v(X(0), HB, z), v(X(HX), HB, z), .36, .32);                     // hammer beam
+      bm(v(X(HX), HB, z), v(X(HX), TOP, z), .28, .28);                   // hammer post
+      bm(v(X(0), HB - 1.05, z), v(X(HX - .2), HB - .05, z), .24, .26);   // wall brace
+      bm(v(X(HX), HB, z), v(X(CX - 1.0), TOP - .15, z), .22, .24);       // arch brace to the collar
+      H.put(new T.SphereGeometry(.18, 12, 8), M.cedar, X(HX), HB - .15, z);   // carved pendant
     };
-    half(1); half(-1); bm(v(2.5, 7.25, z), v(7.5, 7.25, z), .26, .28);    // collar
-    box(-.1, .5, 3.7, 4.0, z - .15, z + .15, M.stone);  box(9.5, 10.1, 3.7, 4.0, z - .15, z + .15, M.stone);   // corbels
+    half(1); half(-1); bm(v(HX, TOP, z), v(W - HX, TOP, z), .3, .3);    // collar
+    box(-.1, .5, HB - 1.3, HB - 1.0, z - .15, z + .15, M.stone);  box(W - .5, W + .1, HB - 1.3, HB - 1.0, z - .15, z + .15, M.stone);   // corbels
   });
   // purlins, ridge, and the deck boards between
-  [.35, .66].forEach(k => { const xx = 5 * k, yy = WH + (RIDGE - WH) * k; box(xx - .09, xx + .09, yy - .1, yy + .1, .1, 7.9, M.cedar); box(10 - xx - .09, 10 - xx + .09, yy - .1, yy + .1, .1, 7.9, M.cedar); });
-  box(4.9, 5.1, RIDGE - .22, RIDGE, .1, 7.9, M.cedar);
-  const deckLen = Math.hypot(5, RIDGE - WH), ang = Math.atan2(RIDGE - WH, 5);
-  [1, -1].forEach(s => { const g = H.worldUV(new T.BoxGeometry(deckLen, .08, 8)); const m = new T.Mesh(g, M.cedar); m.position.set(s > 0 ? 2.5 : 7.5, (WH + RIDGE) / 2 + .1, 4); m.rotation.z = s > 0 ? ang : -ang; m.receiveShadow = true; m.castShadow = false; R.add(m); });
-  box(-TH, .05, WH, WH + .32, -TH, 8 + TH, M.wall); box(9.95, 10 + TH, WH, WH + .32, -TH, 8 + TH, M.wall); box(-TH, 10 + TH, WH, WH + .32, -TH, 0.05, M.wall); box(-TH, 10 + TH, WH, WH + .32, 7.95, 8 + TH, M.wall);
+  [.35, .66].forEach(k => { const xx = CX * k, yy = WH + (RIDGE - WH) * k; box(xx - .09, xx + .09, yy - .1, yy + .1, .1, D - .1, M.cedar); box(W - xx - .09, W - xx + .09, yy - .1, yy + .1, .1, D - .1, M.cedar); });
+  box(CX - .1, CX + .1, RIDGE - .22, RIDGE, .1, D - .1, M.cedar);
+  box(CX - .1, CX + .1, TOP - .1, TOP + .12, 4.2, 6.9, M.cedar);   // the beam between two collars that the lantern's pulley hangs from
+  const deckLen = Math.hypot(CX, RIDGE - WH), ang = Math.atan2(RIDGE - WH, CX);
+  [1, -1].forEach(s => { const g = H.worldUV(new T.BoxGeometry(deckLen, .08, D)); const m = new T.Mesh(g, M.cedar); m.position.set(s > 0 ? CX / 2 : W - CX / 2, (WH + RIDGE) / 2 + .1, CZ); m.rotation.z = s > 0 ? ang : -ang; m.receiveShadow = true; m.castShadow = false; R.add(m); });
+  // the wall plates overlap the walls' tops and the gables' feet, so no crack of sky shows along the seam
+  box(-TH, .18, WH - .12, WH + .32, -TH, D + TH, M.cedar); box(W - .18, W + TH, WH - .12, WH + .32, -TH, D + TH, M.cedar); box(-TH, W + TH, WH - .12, WH + .32, -TH, .18, M.cedar); box(-TH, W + TH, WH - .12, WH + .32, D - .18, D + TH, M.cedar);   // cedar wall plates the trusses sit on
   // gable infill above the wall plate (the long walls already reach WH; fill the triangles at the ends with plaster)
-  [-TH, 8].forEach(zz => { const s = new T.Shape(); s.moveTo(-TH, WH); s.lineTo(10 + TH, WH); s.lineTo(5, RIDGE + .1); s.lineTo(-TH, WH); const gg = new T.ExtrudeGeometry(s, { depth: TH, bevelEnabled: false }); const m = new T.Mesh(gg, M.wall); m.position.set(0, 0, zz); m.castShadow = m.receiveShadow = true; R.add(m); });
-  // the long walls need a triangle of roof boards over them too (deck planes already cover x 0..10), so the hall is closed.
+  [-TH, D].forEach(zz => { const s = new T.Shape(); s.moveTo(-TH, WH - .1); s.lineTo(W + TH, WH - .1); s.lineTo(W + TH, WH); s.lineTo(CX, RIDGE + .1); s.lineTo(-TH, WH); s.lineTo(-TH, WH - .1); const gg = new T.ExtrudeGeometry(s, { depth: TH, bevelEnabled: false }); const m = new T.Mesh(gg, M.wall); m.position.set(0, 0, zz); m.castShadow = m.receiveShadow = true; R.add(m); });
+  // the long walls need a triangle of roof boards over them too (deck planes already cover x 0..W), so the hall is closed.
 })();
 
 // ---------------------------------------------------------------- gallery along the north wall + the oak stair
 const GALW = 1.4;
-box(0, 10, GY - .28, GY, 0, GALW, M.dark);                                         // gallery floor slab
-const galFloor = H.plane(10, GALW, mat('oak', 1.2, { color: 0x9a7a54, rough: .5 }), 5, GY + .002, GALW / 2, 0, R, -Math.PI / 2);
-for (let i = 0; i < 8; i++) box(.6 + i * 1.3, .8 + i * 1.3, GY - .6, GY - .28, .05, .3, M.dark);   // corbels
+box(0, W, GY - .28, GY, 0, GALW, M.dark);                                         // gallery floor slab
+const galFloor = H.plane(W, GALW, mat('oak', 1.2, { color: 0x9a7a54, rough: .5 }), CX, GY + .002, GALW / 2, 0, R, -Math.PI / 2);
+for (let i = 0; i < 11; i++) box(.6 + i * 1.3, .8 + i * 1.3, GY - .6, GY - .28, .05, .3, M.dark);   // corbels
 // balustrade with turned balusters
 function railRun(x0, x1, z, y) { box(x0, x1, y + .95, y + 1.02, z - .07, z + .07, M.dark); box(x0, x1, y + .08, y + .14, z - .05, z + .05, M.dark);
   const n = Math.round((x1 - x0) / .13); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; cyl(.022, .026, .84, 8, M.dark, x, y + .53, z); } }
-railRun(0, 7.78, GALW, GY); [0.05, 7.78].forEach(x => box(x - .06, x + .06, GY, GY + 1.02, GALW - .06, GALW + .06, M.dark));
-// the stair: bottom at z=5.0, top at z=GALW, x 7.9..9.7
-const SX0 = 7.9, SX1 = 9.7, SZB = 5.0, SZT = GALW + .1;
+// the stair: bottom at z=5.0, top at z=GALW, along the east wall
+const SX0 = W - 2.1, SX1 = W - .3, SZB = 5.0, SZT = GALW + .1;
+railRun(0, SX0 - .12, GALW, GY); [0.05, SX0 - .12].forEach(x => box(x - .06, x + .06, GY, GY + 1.02, GALW - .06, GALW + .06, M.dark));
+
 (function () {
   const n = 18, run = (SZB - SZT) / n, rise = GY / n;
   for (let i = 0; i < n; i++) { const zf = SZB - i * run; box(SX0, SX1, i * rise, (i + 1) * rise, zf - run, zf, i % 1 ? M.oak : mat('oak', 1.2, { color: 0xa07f58, rough: .55 })); }
@@ -145,7 +151,7 @@ const wh = new T.Mesh(new T.SphereGeometry(.045, 12, 8), wrenM); wh.position.set
 const wt = new T.Mesh(new T.ConeGeometry(.03, .1, 6), wrenM); wt.rotation.z = -Math.PI / 2 - .6; wt.position.set(-.12, .06, 0); wren.add(wt);
 const wbk = new T.Mesh(new T.ConeGeometry(.012, .04, 5), plain(0x2a1a0c)); wbk.rotation.z = -Math.PI / 2; wbk.position.set(.15, .045, 0); wren.add(wbk);
 wren.rotation.y = -.4;
-H.blob(8.9, 4.0, 2.3, 4.4, .0, 0);
+H.blob(SX0 + 1.0, 4.0, 2.3, 4.4, .0, 0);
 
 // ---------------------------------------------------------------- windows (south) and the sea behind them
 function paintSea(g, w, h, sky) {
@@ -169,19 +175,19 @@ function paintSea(g, w, h, sky) {
 }
 const rnd = H.rnd;
 winH.forEach(wd => {
-  const cx = wd.at + wd.w / 2, y0 = 1.05, hh = 3.25;
-  H.windowView(wd.w, hh + .6, cx, y0 + (hh + .6) / 2 - .3 + .3, 8.5, Math.PI, paintSea, { px: 110 });
+  const cx = wd.at + wd.w / 2, y0 = 1.05, hh = WINH;
+  H.windowView(wd.w, hh + .6, cx, y0 + (hh + .6) / 2, D + .5, Math.PI, paintSea, { px: 110 });
   // frame, mullions and transom
-  box(wd.at - .05, wd.at + wd.w + .05, y0 - .06, y0 + .06, 7.9, 8.6, M.stone); box(wd.at, wd.at + wd.w, y0 + 1.8, y0 + 1.86, 8.2, 8.3, M.iron);
-  box(cx - .025, cx + .025, y0 + .08, y0 + 3.5, 8.2, 8.3, M.iron);
-  [.6, 1.2, 2.4, 3.0].forEach(dy => box(wd.at, wd.at + wd.w, y0 + dy, y0 + dy + .025, 8.22, 8.28, M.iron));
-  box(wd.at - .03, wd.at + .03, y0, y0 + 3.4, 8.2, 8.3, M.iron); box(wd.at + wd.w - .03, wd.at + wd.w + .03, y0, y0 + 3.4, 8.2, 8.3, M.iron);
+  box(wd.at - .05, wd.at + wd.w + .05, y0 - .06, y0 + .06, D - .1, D + .6, M.stone); box(wd.at, wd.at + wd.w, y0 + 1.8, y0 + 1.86, D + .2, D + .3, M.iron);
+  box(cx - .025, cx + .025, y0 + .08, y0 + hh + .25, D + .2, D + .3, M.iron);
+  [.6, 1.2, 2.4, 3.0, 3.6].forEach(dy => box(wd.at, wd.at + wd.w, y0 + dy, y0 + dy + .025, D + .22, D + .28, M.iron));
+  box(wd.at - .03, wd.at + .03, y0, y0 + hh + .15, D + .2, D + .3, M.iron); box(wd.at + wd.w - .03, wd.at + wd.w + .03, y0, y0 + hh + .15, D + .2, D + .3, M.iron);
   // sill with a candle stub
-  H.candle(cx - .25, y0 + .06, 8.1, .07, { lit: false, color: 0xcfc2a6, flame: .045 });
+  H.candle(cx - .25, y0 + .06, D + .1, .07, { lit: false, color: 0xcfc2a6, flame: .045 });
 });
 
 // ---------------------------------------------------------------- the great doors (doors to the sea terrace)
-const doorL = new T.Group(), doorR = new T.Group(); doorL.position.set(3.8, 0, 8.04); doorR.position.set(6.2, 0, 8.04); R.add(doorL, doorR);
+const doorL = new T.Group(), doorR = new T.Group(); doorL.position.set(CX - 1.2, 0, D + .04); doorR.position.set(CX + 1.2, 0, D + .04); R.add(doorL, doorR);
 function leaf(g, dir) {
   const w = 1.2, h = 3.1; const body = new T.Mesh(H.worldUV(new T.BoxGeometry(w, h, .1)), M.door); body.position.set(dir * w / 2, h / 2, 0); body.castShadow = body.receiveShadow = true; g.add(body);
   [.55, 1.55, 2.55].forEach(y => { const st = new T.Mesh(new T.BoxGeometry(w * .86, .09, .03), M.iron); st.position.set(dir * w * .46, y, .065); g.add(st); const st2 = st.clone(); st2.position.z = -.065; g.add(st2); [.14, .5, .8].forEach(rv => { const rb = new T.Mesh(new T.SphereGeometry(.02, 6, 6), M.iron); rb.position.set(dir * w * (rv + .1), y, .085); g.add(rb); }); });
@@ -201,18 +207,18 @@ const pin = new T.Mesh(new T.SphereGeometry(.012, 8, 8), plain(0xa02a2a, .4)); p
   for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .2; const hop = new T.Mesh(new T.ConeGeometry(.03, .08, 6), plain(0xb7b36a, .8)); hop.position.set(Math.cos(a) * .24, Math.sin(a) * .24, .03); hop.rotation.z = a + 1.57; w.add(hop); }
   const rb = new T.Mesh(new T.TorusGeometry(.24, .01, 6, 24), plain(0x6a4a2a)); w.add(rb); })();
 // the fanlight above the doors and the sea terrace beyond
-H.windowView(2.4, 1.0, 5, 3.52, 8.32, Math.PI, paintSea, { px: 90 });
-const terrace = H.windowView(7, 5, 5, 2.4, 12.5, Math.PI, paintSea, { px: 70, bare: true });
+H.windowView(2.4, 1.0, CX, 3.52, D + .32, Math.PI, paintSea, { px: 90 });
+const terrace = H.windowView(9, 6, CX, 2.4, D + 4.5, Math.PI, paintSea, { px: 70, bare: true });
 const porchMat = mat('stone', 1.4, { color: 0x888078 });
-box(2.6, 7.4, -.02, .01, 8.0, 10.6, porchMat);   // the sea terrace stone, one step out
-box(2.6, 2.75, 0, 1.05, 8.1, 10.6, porchMat); box(7.25, 7.4, 0, 1.05, 8.1, 10.6, porchMat); box(2.6, 7.4, 0, 1.05, 10.45, 10.6, porchMat);
+box(CX - 2.4, CX + 2.4, -.02, .01, D, D + 2.6, porchMat);   // the sea terrace stone, one step out
+box(CX - 2.4, CX - 2.25, 0, 1.05, D + .1, D + 2.6, porchMat); box(CX + 2.25, CX + 2.4, 0, 1.05, D + .1, D + 2.6, porchMat); box(CX - 2.4, CX + 2.4, 0, 1.05, D + 2.45, D + 2.6, porchMat);
 // beyond the threshold: rain falling on the terrace
-const rainGeo = new T.BufferGeometry(); const RN = 420; const rp = new Float32Array(RN * 6); const rv = []; for (let i = 0; i < RN; i++) { const x = rnd() * 5 + 2.5, z = 8.1 + rnd() * 2.6, y = rnd() * 5; rp.set([x, y, z, x, y - .5, z + .04], i * 6); rv.push(6 + rnd() * 4); }
+const rainGeo = new T.BufferGeometry(); const RN = 420; const rp = new Float32Array(RN * 6); const rv = []; for (let i = 0; i < RN; i++) { const x = rnd() * 5 + CX - 2.5, z = D + .1 + rnd() * 2.6, y = rnd() * 5; rp.set([x, y, z, x, y - .5, z + .04], i * 6); rv.push(6 + rnd() * 4); }
 rainGeo.setAttribute('position', new T.BufferAttribute(rp, 3)); const rainFx = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: 0xaec0d4, transparent: true, opacity: .45, depthWrite: false })); rainFx.frustumCulled = false; R.add(rainFx);
 // puddle blowing in under the doors in storms
-const puddle = new T.Mesh(new T.CircleGeometry(1.4, 32), new T.MeshStandardMaterial({ color: 0x0a0c10, roughness: .04, metalness: .3, transparent: true, opacity: 0, depthWrite: false })); puddle.rotation.x = -Math.PI / 2; puddle.scale.set(1.6, .5, 1); puddle.position.set(5, .012, 7.55); R.add(puddle);
+const puddle = new T.Mesh(new T.CircleGeometry(1.4, 32), new T.MeshStandardMaterial({ color: 0x0a0c10, roughness: .04, metalness: .3, transparent: true, opacity: 0, depthWrite: false })); puddle.rotation.x = -Math.PI / 2; puddle.scale.set(1.6, .5, 1); puddle.position.set(CX, .012, D - .45); R.add(puddle);
 let doorOpen = 0, doorTarget = 0;
-const doorsThing = { pos: new T.Vector3(5, 1.4, 7.9), r: 2.6, cone: .55, label: () => doorTarget ? 'close the great doors' : 'open the great doors', act: () => {
+const doorsThing = { pos: new T.Vector3(CX, 1.4, D - .1), r: 2.6, cone: .55, label: () => doorTarget ? 'close the great doors' : 'open the great doors', act: () => {
   doorTarget = doorTarget ? 0 : 1; H.sfx('door', .6); setTimeout(() => H.sfx('creak', .4), 400);
   H.note(doorTarget ? (S.rain === 3 ? 'The wind takes the doors and bangs them back. Rain blows in across the flags.' : 'The doors swing out onto the terrace, the sea and the cold salt air.') : 'You lean on the doors until the latch drops.', 4200);
   if (doorTarget) { H.found('doors', 'A dent in the left door, a hand deep, the size of a log.', 'Great doors: a dent from a storm-driven log, a century ago.'); setTimeout(showBoots, 1400); }
@@ -223,19 +229,20 @@ function archView(axis, x, z, w, h, col, glow) {
   const m = new T.Mesh(new T.PlaneGeometry(w + .1, h), new T.MeshBasicMaterial({ color: col })); R.add(m);
   if (axis === 'x') { m.position.set(x, h / 2, z); } else { m.position.set(x, h / 2, z); m.rotation.y = Math.PI / 2; } return m;
 }
-archView('x', 5, -TH + .05, 2.4, 3.0, 0x070504);   // library: dim
-archView('z', -TH + .05, 3.9, 2, 3.1, 0x070504);   // dining
-archView('z', 10 + TH - .05, 5.5, 2, 3.1, 0x050807); // cloister
+archView('x', CX, -TH + .05, 2.4, 3.0, 0x070504);   // library: dim
+archView('z', -TH + .05, CZ, 2, 3.1, 0x070504);   // dining
+archView('z', W + TH - .05, EZ, 2, 3.1, 0x050807); // cloister
 // a warm glow spilling from the library arch and the dining arch (they are lit rooms, with fires)
-const archLight = new T.PointLight(0xffa458, 0, 9, 2); archLight.position.set(5, 1.5, 1.2); R.add(archLight);
+const archLight = new T.PointLight(0xffa458, 0, 9, 2); archLight.position.set(CX, 1.5, 1.2); R.add(archLight);
 
+const TOP_ = 8.95;   // the collar beams' height (the roof's TOP)
 // ---------------------------------------------------------------- the lantern, winched on its chain
-const LANTY = { up: 4.85, down: 1.75 }; let lanY = LANTY.up, lanTarget = LANTY.up;
-const lan = new T.Group(); lan.position.set(5, lanY, 4); R.add(lan);
-const lanModel = H.model('lantern', 0, 0, 0, { size: .8, lift: -.4, cast: false, parent: lan });
-const chain = cyl(.012, .012, 1, 6, M.iron, 5, 5.5, 4); const pulley = cyl(.09, .09, .05, 16, M.iron, 5, 7.25, 4); pulley.rotation.x = Math.PI / 2;
-const lanFlame = H.flame(5, lanY - .15, 4, .26, { light: true, li: 30, dist: 16, shadow: true });
-const lanFlame2 = H.flame(5, lanY - .12, 4.05, .18, {});
+const LANTY = { up: 4.85, down: 1.75 }, CTOP = TOP_ - .15; let lanY = LANTY.up, lanTarget = LANTY.up;
+const lan = new T.Group(); lan.position.set(CX, lanY, CZ); R.add(lan);
+const lanModel = H.model('lantern', 0, 0, 0, { size: 1.0, lift: -.5, cast: false, parent: lan });
+const chain = cyl(.014, .014, 1, 6, M.iron, CX, 6.5, CZ); const pulley = cyl(.11, .11, .06, 16, M.iron, CX, CTOP, CZ); pulley.rotation.x = Math.PI / 2;
+const lanFlame = H.flame(CX, lanY - .15, CZ, .26, { light: true, li: 30, dist: 16, shadow: true });
+const lanFlame2 = H.flame(CX, lanY - .12, CZ + .05, .18, {});
 const lanGlow = new T.PointLight(0xffc27a, 0, 7, 2); R.add(lanGlow);
 let lanLit = true; const lanBeam = new T.Mesh(new T.SphereGeometry(.12, 12, 8), new T.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .0 })); lan.add(lanBeam);
 if (!lanModel) { const lbody = new T.Mesh(new T.CylinderGeometry(.14, .12, .4, 6), M.iron); lan.add(lbody); }
@@ -244,32 +251,33 @@ H.things.push(); // (populated below)
 // ---------------------------------------------------------------- furniture
 // oak settle with iron strapwork (west wall, south end) where generations waited for the supply boat
 (function () {
-  const g = new T.Group(); g.position.set(.42, 0, 6.35); R.add(g);
+  const g = new T.Group(); g.position.set(.42, 0, D - 1.65); R.add(g);
   box(-.2, .22, .42, .5, -.95, .95, M.oak, g); box(-.2, -.12, .5, 1.15, -.95, .95, M.oak, g);
   [-.92, .92].forEach(z => { box(-.2, .22, .12, 1.0, z - .04, z + .04, M.oak, g); }); box(-.2, .2, .12, .42, -.9, .9, M.dark, g);
   [-.5, 0, .5].forEach(z => box(-.13, -.1, .55, 1.1, z - .025, z + .025, M.iron, g));
   [.62, .85].forEach(y => box(-.13, -.1, y, y + .03, -.9, .9, M.iron, g));
   const cush = H.rbox(.4, .07, 1.7, .03, plain(0x5a2a26, .95), .02, .535, 0, g);
-  H.blob(.55, 6.35, .9, 2.1, .5);
+  H.blob(.55, D - 1.65, .9, 2.1, .5);
 })();
 // hall stand of bentwood ash with oilskin coats and wool scarves
-const coats = new T.Group(); coats.position.set(2.4, 0, 7.4); R.add(coats);
+const coats = new T.Group(); coats.position.set(2.2, 0, D - .6); R.add(coats);
 cyl(.035, .05, 2.1, 10, M.dark, 0, 1.05, 0, coats); cyl(.2, .22, .06, 18, M.dark, 0, .03, 0, coats);
 for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; const h = new T.Mesh(new T.CylinderGeometry(.012, .012, .24, 6), M.brass); h.position.set(Math.cos(a) * .12, 1.8 + (i % 2) * .1, Math.sin(a) * .12); h.rotation.set(Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0); coats.add(h); }
 const coatCols = [0xb8902a, 0x3f5a3a, 0x2f3b4d];
 const coatMeshes = coatCols.map((c, i) => { const a = i / 3 * 6.283 + .4; const m = new T.Mesh(new T.ConeGeometry(.28, 1.15, 12, 1, true), new T.MeshStandardMaterial({ color: c, roughness: .55, metalness: 0, side: T.DoubleSide })); m.position.set(Math.cos(a) * .22, 1.15, Math.sin(a) * .22); m.castShadow = true; m.rotation.y = -a; m.scale.set(.55, 1, 1); coats.add(m); return m; });
 const scarf = new T.Mesh(new T.TorusGeometry(.12, .035, 8, 16), plain(0x8a2f2a, 1)); scarf.position.set(.1, 1.72, -.1); scarf.rotation.x = 1.2; coats.add(scarf);
-H.blob(2.4, 7.4, .9, .9, .5);
+H.blob(2.2, D - .6, .9, .9, .5);
+const UX = CX + 1.95;   // the umbrella stand's x, right of the doors
 // brass umbrella stand made from a salvaged ship's speaking tube, with umbrellas
-const ums = new T.Group(); ums.position.set(6.9, 0, 7.4); R.add(ums);
+const ums = new T.Group(); ums.position.set(UX, 0, D - .6); R.add(ums);
 cyl(.15, .17, .75, 20, M.brass, 0, .375, 0, ums); const flare = cyl(.1, .15, .12, 20, M.brass, 0, .78, 0, ums);
 [-.05, .04, 0].forEach((o, i) => { const u = new T.Group(); u.position.set(o * 2, .78, i * .05 - .03); u.rotation.set(i * .12 - .1, 0, o * 1.4); ums.add(u); cyl(.012, .012, .95, 6, M.dark, 0, .4, 0, u); const furl = new T.Mesh(new T.CylinderGeometry(.015, .05, .7, 8), plain([0x1f2a38, 0x3a1f26, 0x2c3a2a][i], .8)); furl.position.y = .55; u.add(furl); const hk = new T.Mesh(new T.TorusGeometry(.04, .012, 6, 12, Math.PI), M.dark); hk.position.set(.04, .9, 0); u.add(hk); });
-H.blob(6.9, 7.4, .6, .6, .5);
+H.blob(UX, D - .6, .6, .6, .5);
 // boots and a dropped glove by the door, when someone comes in
-const boots = new T.Group(); boots.position.set(6.1, 0, 6.5); boots.visible = false; R.add(boots);
+const boots = new T.Group(); boots.position.set(CX + 1.1, 0, D - 1.5); boots.visible = false; R.add(boots);
 [[-.1, 0], [.12, .22]].forEach(([x, z], i) => { const b = new T.Group(); b.position.set(x, 0, z); b.rotation.y = .4 + i * .4; boots.add(b); const mt = plain(0x1d2a1d, .5); const foot = new T.Mesh(new T.CapsuleGeometry(.07, .22, 4, 8), mt); foot.rotation.x = Math.PI / 2; foot.position.set(0, .08, .05); foot.castShadow = true; b.add(foot); const leg = new T.Mesh(new T.CylinderGeometry(.065, .075, .32, 10), mt); leg.position.set(0, .2, -.06); leg.castShadow = true; b.add(leg); const mud = new T.Mesh(new T.CylinderGeometry(.078, .078, .02, 10), plain(0x4a3822, 1)); mud.position.set(0, .06, .05); mud.scale.set(1.1, 1, 2.6); b.add(mud); });
-const glove = new T.Mesh(new T.CapsuleGeometry(.03, .1, 4, 8), plain(0x7a4f2a, .95)); glove.rotation.set(Math.PI / 2, 0, .6); glove.position.set(5.6, .04, 6.7); glove.castShadow = true; glove.visible = false; R.add(glove);
-const wetT = H.blob(6.1, 6.6, 1.4, 1, 0, 0);
+const glove = new T.Mesh(new T.CapsuleGeometry(.03, .1, 4, 8), plain(0x7a4f2a, .95)); glove.rotation.set(Math.PI / 2, 0, .6); glove.position.set(CX + .6, .04, D - 1.3); glove.castShadow = true; glove.visible = false; R.add(glove);
+const wetT = H.blob(CX + 1.1, D - 1.4, 1.4, 1, 0, 0);
 let bootsShown = false; function showBoots() { if (bootsShown) return; bootsShown = true; boots.visible = true; glove.visible = true; wetT.material.opacity = .45; H.sfx('cloth', .3); H.note('Muddy boots and a dropped glove turn up by the door: someone has come in.', 4000); }
 // guest book on a long oak console, with the sea-glass bowl (west wall, north end)
 const cons = new T.Group(); cons.position.set(.38, 0, 1.9); R.add(cons);
@@ -285,10 +293,9 @@ H.blob(.4, 1.9, .7, 1.9, .4);
 // sconces beside the arches
 function sconce(x, y, z, ry) { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; R.add(g); const arm = new T.Mesh(new T.BoxGeometry(.04, .04, .22), M.iron); arm.position.z = .1; g.add(arm); const cup = new T.Mesh(new T.CylinderGeometry(.05, .035, .04, 12), M.brass); cup.position.set(0, 0, .2); g.add(cup); const plate = new T.Mesh(new T.CylinderGeometry(.07, .07, .015, 14), M.brass); plate.rotation.x = Math.PI / 2; g.add(plate);
   const wx = x + Math.sin(ry) * .2, wz = z + Math.cos(ry) * .2; return H.candle(wx, y + .02, wz, .16, { light: true, li: 2.6, dist: 6, flame: .08 }); }
-const sconces = [sconce(3.6, 2.2, .04, 0), sconce(6.4, 2.2, .04, 0), sconce(.04, 2.0, 2.4, Math.PI / 2)];
+const sconces = [sconce(CX - 1.6, 2.2, .04, 0), sconce(CX + 1.6, 2.2, .04, 0), sconce(.04, 2.0, 2.4, Math.PI / 2)];
 
 // ---------------------------------------------------------------- the founders' portrait (sleepy), and the passage behind it
-const PX = 1.9, PW = 2.0, PH = 2.7, PY = .3;
 function paintFounders(g, w, h, st) {   // st: 0 asleep, 1 eyes open, 2 yawning
   const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2c2a26'); bg.addColorStop(1, '#14100c'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
   const win = g.createLinearGradient(0, 0, w, 0); win.addColorStop(0, 'rgba(120,150,170,.0)'); win.addColorStop(.8, 'rgba(120,150,170,.35)'); win.addColorStop(1, 'rgba(120,150,170,.1)'); g.fillStyle = win; g.fillRect(0, 0, w, h * .55);
@@ -346,25 +353,25 @@ const passThing = { pos: new T.Vector3(PX, .5, .0), r: 2.2, cone: .6, label: 'go
 // ---------------------------------------------------------------- the first-floor gallery: a doorway to the wings (stuck for now)
 const galDoor = { pos: new T.Vector3(.5, GY + 1.3, .8), r: 2.4, cone: .5, label: 'try the gallery door', on: () => H.player.y > 2, act: () => H.leaveTo('../headmaster/index.html?from=hall', 'The gallery door is stuck fast, swollen with damp. Try again in a moment.') };
 // a few things on the gallery: a runner and an old bench
-H.plane(1.0, 9.0, plain(0x5b2e2a, .95), 5, GY + .006, .75, 0, R, -Math.PI / 2).rotation.z = Math.PI / 2;
-H.plane(9.0, .9, plain(0x5b2e2a, .95), 5, GY + .006, .7, 0, R, -Math.PI / 2);
+H.plane(1.0, W - 1, plain(0x5b2e2a, .95), CX, GY + .006, .75, 0, R, -Math.PI / 2).rotation.z = Math.PI / 2;
+H.plane(W - 1, .9, plain(0x5b2e2a, .95), CX, GY + .006, .7, 0, R, -Math.PI / 2);
 { const gd = box(0, .06, GY, GY + 2.1, .35, 1.25, M.door); gd.position.x = .03; }
 
 // ---------------------------------------------------------------- doors between rooms
 const things = [
   doorsThing, portraitThing, passThing, galDoor,
-  { pos: new T.Vector3(5, 1.2, .1), r: 2.4, cone: .62, label: 'walk through to the Library', on: () => H.player.y < 2, act: () => H.leaveTo('../library/index.html' + H.carry('&from=hall'), 'The library doors are stuck: they hold fast against you. (The library isn’t linked yet.)') },
-  { pos: new T.Vector3(.1, 1.2, 3.9), r: 2.4, cone: .62, label: 'go west to the Dining Hall', on: () => H.player.y < 2, act: () => H.leaveTo('../dining-hall/index.html' + H.carry('&from=hall'), 'The dining hall door is stuck. (Not built yet.)') },
-  { pos: new T.Vector3(9.9, 1.2, 5.5), r: 2.4, cone: .62, label: 'go east to the cloister', on: () => H.player.y < 2, act: () => H.leaveTo('../fountain-court/index.html' + H.carry('&from=hall'), 'The cloister door is stuck, swollen with damp. Try again in a moment.') },
+  { pos: new T.Vector3(CX, 1.2, .1), r: 2.4, cone: .62, label: 'walk through to the Library', on: () => H.player.y < 2, act: () => H.leaveTo('../library/index.html' + H.carry('&from=hall'), 'The library doors are stuck: they hold fast against you. (The library isn’t linked yet.)') },
+  { pos: new T.Vector3(.1, 1.2, CZ), r: 2.4, cone: .62, label: 'go west to the Dining Hall', on: () => H.player.y < 2, act: () => H.leaveTo('../dining-hall/index.html' + H.carry('&from=hall'), 'The dining hall door is stuck. (Not built yet.)') },
+  { pos: new T.Vector3(W - .1, 1.2, EZ), r: 2.4, cone: .62, label: 'go east to the cloister', on: () => H.player.y < 2, act: () => H.leaveTo('../fountain-court/index.html' + H.carry('&from=hall'), 'The cloister door is stuck, swollen with damp. Try again in a moment.') },
   { pos: () => lan.position.clone().add(new T.Vector3(0, -.1, 0)), r: 3.4, cone: .55, label: () => lanTarget === LANTY.up ? 'lower the lantern on its chain' : 'raise the lantern', on: () => H.player.y < 2, act: () => { lanTarget = lanTarget === LANTY.up ? LANTY.down : LANTY.up; H.sfx('creak', .5, 1.4); H.found('lantern', 'The great hall lantern winches down on its chain, so it can be lit by hand.', 'The great lantern: it winches down on its chain. Candle stubs lie in the bottom of it, all of them the same height. It is never allowed to go out.'); } },
-  { pos: () => new T.Vector3(5, LANTY.down - .1, 4), r: 2.2, cone: .5, label: () => lanLit ? 'snuff the lantern' : 'light the lantern', on: () => lanTarget === LANTY.down && Math.abs(lanY - LANTY.down) < .1, act: () => { lanLit = !lanLit; H.setFlame(lanFlame, lanLit); H.setFlame(lanFlame2, lanLit); H.sfx(lanLit ? 'wick' : 'blow', .6); if (!lanLit) H.note('The hall goes dim. (Someone will be cross if it stays dark.)', 3600); } },
-  { pos: new T.Vector3(5, .1, 4), r: 1.6, cone: .0, label: 'stand on the compass rose', on: () => H.player.y < 2, act: () => { needleTarget = needleTarget > 0 ? -1.15 : .4; H.sfx('clink', .4, .7); H.found('rose', 'The brass needle swings round and settles: it points where the founders first landed.', 'The compass rose: set so its needle points to where the founders landed. It swings, whichever way you stand.'); } },
+  { pos: () => new T.Vector3(CX, LANTY.down - .1, CZ), r: 2.2, cone: .5, label: () => lanLit ? 'snuff the lantern' : 'light the lantern', on: () => lanTarget === LANTY.down && Math.abs(lanY - LANTY.down) < .1, act: () => { lanLit = !lanLit; H.setFlame(lanFlame, lanLit); H.setFlame(lanFlame2, lanLit); H.sfx(lanLit ? 'wick' : 'blow', .6); if (!lanLit) H.note('The hall goes dim. (Someone will be cross if it stays dark.)', 3600); } },
+  { pos: new T.Vector3(CX, .1, CZ), r: 2.0, cone: .0, label: 'stand on the compass rose', on: () => H.player.y < 2, act: () => { needleTarget = needleTarget > 0 ? -1.15 : .4; H.sfx('clink', .4, .7); H.found('rose', 'The brass needle swings round and settles: it points where the founders first landed.', 'The compass rose: set so its needle points to where the founders landed. It swings, whichever way you stand.'); } },
   { pos: new T.Vector3(SX0 - .03, 1.42, SZB + .06), r: 1.7, cone: .65, label: 'rub the wren’s head for luck', on: () => H.player.y < 2, act: () => { wrenM.emissiveIntensity = .6; H.sfx('cloth', .3, 1.5); H.found('wren', 'The wren’s head is worn smooth and shiny: generations of students have rubbed it for luck.', 'The newel wren: students have rubbed its head for luck until it shone.'); } },
-  { pos: new T.Vector3(2.4, 1.3, 7.2), r: 2.0, cone: .6, label: () => S.coat ? 'hang the oilskin back up' : 'put on an oilskin', on: () => H.player.y < 2, act: () => { S.coat = !S.coat; coatMeshes[0].visible = !S.coat; H.sfx('cloth', .5); H.note(S.coat ? 'You shrug on the heavy yellow oilskin. It smells of salt and rope. Ready for the terrace.' : 'You hang the oilskin back on its hook, still dripping a little.', 4000); } },
-  { pos: new T.Vector3(6.9, .85, 7.3), r: 1.9, cone: .6, label: 'look at the umbrella stand', on: () => H.player.y < 2, act: () => { H.sfx('clink', .4, .6); H.found('speaking-tube', 'The umbrella stand is a brass ship’s speaking tube. Salvaged from a wreck. If you put your ear to the flare, you can hear the sea.', 'The umbrella stand: a ship’s speaking tube salvaged from a wreck.'); } },
+  { pos: new T.Vector3(2.2, 1.3, D - .8), r: 2.0, cone: .6, label: () => S.coat ? 'hang the oilskin back up' : 'put on an oilskin', on: () => H.player.y < 2, act: () => { S.coat = !S.coat; coatMeshes[0].visible = !S.coat; H.sfx('cloth', .5); H.note(S.coat ? 'You shrug on the heavy yellow oilskin. It smells of salt and rope. Ready for the terrace.' : 'You hang the oilskin back on its hook, still dripping a little.', 4000); } },
+  { pos: new T.Vector3(UX, .85, D - .7), r: 1.9, cone: .6, label: 'look at the umbrella stand', on: () => H.player.y < 2, act: () => { H.sfx('clink', .4, .6); H.found('speaking-tube', 'The umbrella stand is a brass ship’s speaking tube. Salvaged from a wreck. If you put your ear to the flare, you can hear the sea.', 'The umbrella stand: a ship’s speaking tube salvaged from a wreck.'); } },
   { pos: () => cons.position.clone().add(new T.Vector3(0, .95, -.35)), r: 1.9, cone: .6, label: 'open the guest book', on: () => H.player.y < 2, act: () => { openGuestBook(); } },
   { pos: () => cons.position.clone().add(new T.Vector3(0, .95, .4)), r: 1.9, cone: .6, label: 'take a piece of sea glass', on: () => H.player.y < 2, act: () => { S.glass = (S.glass || 0) + 1; H.sfx('clink', .35, 1.8); H.note(S.glass < 3 ? 'You pick out a piece of green sea glass, as smooth as a river stone. The bowl looks exactly as full as before.' : 'The bowl is still exactly as full. It never empties.', 4400); H.found('glass', 'The sea-glass bowl never empties, however many pieces you take.', 'The sea-glass bowl: it never empties.'); } },
-  { pos: new T.Vector3(.7, .8, 6.3), r: 1.9, cone: .6, label: 'sit a moment on the settle', on: () => H.player.y < 2, act: () => { H.note('You sit where generations waited for the supply boat. The oak is worn to the shape of waiting.', 4400); H.found('settle', 'The settle, where generations waited for the supply boat.', 'The oak settle: the seat is worn to the shape of waiting.'); } },
+  { pos: new T.Vector3(.7, .8, D - 1.7), r: 1.9, cone: .6, label: 'sit a moment on the settle', on: () => H.player.y < 2, act: () => { H.note('You sit where generations waited for the supply boat. The oak is worn to the shape of waiting.', 4400); H.found('settle', 'The settle, where generations waited for the supply boat.', 'The oak settle: the seat is worn to the shape of waiting.'); } },
 ];
 function openGuestBook() {
   let signed = []; try { signed = JSON.parse(localStorage.getItem('wrenhaven.guestbook') || '[]'); } catch (e) {}
@@ -379,23 +386,23 @@ function openGuestBook() {
 }
 
 // ---------------------------------------------------------------- lights, sun and per-frame
-H.setSun(new T.Vector3(-.55, .36, 1), 5, 4, 8.5, 2);
+H.setSun(new T.Vector3(-.55, .36, 1), CX, CZ, 11, 2);
 const lanLightBase = lanFlame.light;
 H.cfg = null;
 let idle = 3 + Math.random() * 4, yawnT = 0, shafts = [];
 function frame(dt, t) {
   // door
   doorOpen = H.ease(doorOpen, doorTarget, 2.2, dt); const ang = H.smooth(doorOpen) * 1.75;
-  doorL.rotation.y = ang; doorR.rotation.y = -ang; doorL.position.z = doorR.position.z = 8.04;
-  rainFx.visible = S.rain > 0 && (doorOpen > .02 || H.player.z > 7.2); rainFx.material.opacity = .25 + S.rain * .1;
+  doorL.rotation.y = ang; doorR.rotation.y = -ang; doorL.position.z = doorR.position.z = D + .04;
+  rainFx.visible = S.rain > 0 && (doorOpen > .02 || H.player.z > D - .8); rainFx.material.opacity = .25 + S.rain * .1;
   { const p = rainFx.geometry.attributes.position; for (let i = 0; i < RN; i++) { const k = i * 6, d = rv[i] * dt * (.7 + S.rain * .35); p.array[k + 1] -= d; p.array[k + 4] -= d; if (p.array[k + 1] < 0) { p.array[k + 1] += 5; p.array[k + 4] += 5; } } p.needsUpdate = true; }
   puddle.material.opacity = H.H_p = H.ease(puddle.material.opacity, (doorOpen > .6 && S.rain === 3) || bootsShown ? .55 : 0, 1, dt);
   // winch
   lanY = H.ease(lanY, lanTarget, 1.4, dt); lan.position.y = lanY + Math.sin(t * .6) * .006; lan.rotation.z = Math.sin(t * .7) * .012 * (lanY > 3 ? 1 : .3); lan.rotation.x = Math.cos(t * .5) * .008;
-  const ctop = 7.2; chain.scale.y = Math.max(.01, ctop - lanY - .4); chain.position.y = lanY + .4 + (ctop - lanY - .4) / 2; chain.position.x = 5; chain.position.z = 4;
-  [lanFlame, lanFlame2].forEach((f, i) => { f.sp.position.set(5 + lan.position.x * 0, lan.position.y - .12 + i * .01, 4 + (i ? .03 : 0)); });
-  lanFlame.light.position.set(5, lan.position.y - .1, 4);
-  lanGlow.position.set(5, lan.position.y - .1, 4); lanGlow.intensity = 0; lanBeam.material.opacity = 0;
+  const ctop = CTOP; chain.scale.y = Math.max(.01, ctop - lanY - .4); chain.position.y = lanY + .4 + (ctop - lanY - .4) / 2; chain.position.x = CX; chain.position.z = CZ;
+  [lanFlame, lanFlame2].forEach((f, i) => { f.sp.position.set(CX, lan.position.y - .12 + i * .01, CZ + (i ? .03 : 0)); });
+  lanFlame.light.position.set(CX, lan.position.y - .1, CZ);
+  lanGlow.position.set(CX, lan.position.y - .1, CZ); lanGlow.intensity = 0; lanBeam.material.opacity = 0;
   // storm rattles
   if (S.rain === 3 && doorOpen < .1) { const r = Math.sin(t * 29) * Math.sin(t * 3.1) * Math.max(0, Math.sin(t * .4)); doorL.rotation.y = r * .004; doorR.rotation.y = -r * .004; }
   // fan the portrait: blink / doze
@@ -410,21 +417,21 @@ function frame(dt, t) {
   const sh = H.clamp(c.sun / 4, 0, 1) * (H.S.tod === 'night' ? 0 : 1); shafts.forEach(m => { m.visible = sh > .05; m.material.uniforms.intensity.value = .22 * sh * (1 - S.rain * .12); });
   H.dim = 1;   // lamps keep their strength in the day; the room just reads brighter
 }
-function where() { const p = H.player; return p.y > 2 ? 'the gallery' : (Math.hypot(p.x - 5, p.z - 4) < 1.3 ? 'on the compass rose' : p.z > 8 ? 'the sea terrace' : 'the Entrance Hall'); }
+function where() { const p = H.player; return p.y > 2 ? 'the gallery' : (Math.hypot(p.x - CX, p.z - CZ) < 1.6 ? 'on the compass rose' : p.z > D ? 'the sea terrace' : 'the Entrance Hall'); }
 function walkable(x, z) {
   const p = H.player;
   const inS = (xx, zz) => xx > SX0 - .08 && xx < SX1 + .08 && zz > SZT && zz < SZB + .45;
-  if (p.y > 1.7) return (x > .3 && x < 9.7 && z > .25 && z < GALW - .22) || (x > SX0 && x < SX1 && z >= GALW - .3 && z < SZB + .3);
+  if (p.y > 1.7) return (x > .3 && x < W - .3 && z > .25 && z < GALW - .22) || (x > SX0 && x < SX1 && z >= GALW - .3 && z < SZB + .3);
   if (inS(x, z)) { const was = inS(p.x, p.z); if (!was && z < SZB - .1) return false; return x > SX0 && x < SX1; }
-  if (x < .35 || x > 9.65 || z < .3) return false;
-  if (z > 7.75) { const open = doorOpen > .6 && x > 3.9 && x < 6.1; if (!open) return false; return z < 10.1 && x > 3.0 && x < 7.0; }
-  if (x < 1.05 && z > 5.3 && z < 7.4) return false;           // the settle
+  if (x < .35 || x > W - .35 || z < .3) return false;
+  if (z > D - .25) { const open = doorOpen > .6 && x > CX - 1.1 && x < CX + 1.1; if (!open) return false; return z < D + 2.1 && x > CX - 2.0 && x < CX + 2.0; }
+  if (x < 1.05 && z > D - 2.7 && z < D - .6) return false;           // the settle
   if (x < .85 && z > 1.0 && z < 2.8) return false;            // console
-  if (Math.hypot(x - 2.4, z - 7.4) < .3) return false;        // hall stand
-  if (Math.hypot(x - 6.9, z - 7.4) < .28) return false;
+  if (Math.hypot(x - 2.2, z - (D - .6)) < .3) return false;        // hall stand
+  if (Math.hypot(x - UX, z - (D - .6)) < .28) return false;
   if (Math.hypot(x - SX0, z - (SZB + .06)) < .16) return false;
   if (x > SX0 - .08 && z > 1.0 && z < 1.4 + .0) return false;    // under the stair's top landing
-  if (x > 7.78 && z < GALW) return false;
+  if (x > SX0 - .12 && z < GALW) return false;
   if (x < .25 && z < 2) return false;
   return true;
 }
@@ -434,11 +441,11 @@ function floorY(x, z) {
   return p.y > 1.7 && z < GALW ? GY : 0;
 }
 H.run({
-  spawn: { x: 5, z: 6.6, yaw: 0, pitch: .02 }, walkable, floorY, frame, where, things,
+  spawn: { x: CX, z: D - 1.4, yaw: 0, pitch: .02 }, walkable, floorY, frame, where, things,
   journalIntro: '<p>Entrance Hall.</p>',
-  room: 'entrance', probeAt: [5, 2.4, 4.2],
-  audioFrame(A, dt) { A.window(Math.max(.3, 8 - H.player.z)); },
-  onKit(kit) { shafts = [[1.8, [4.6, .1, 3.2]], [8.2, [9.4, .2, 3.6]]].map(([wx, to]) => kit.addShaft({ from: new T.Vector3(wx, 2.7, 8.2), to: new T.Vector3(...to), size: [1.1, 2.4], intensity: 0 })); shafts.forEach(m => { m.visible = false; }); kit.addDust({ box: new T.Box3(new T.Vector3(.5, .2, .5), new T.Vector3(9.5, 4.5, 7.5)), count: 260, axis: { from: new T.Vector3(1.8, 2.7, 8.2), to: new T.Vector3(4.6, .1, 3.2), radius: 1.4 } }); },
+  room: 'entrance', probeAt: [CX, 2.4, CZ + .2],
+  audioFrame(A, dt) { A.window(Math.max(.3, D - H.player.z)); },
+  onKit(kit) { shafts = [[3.9, [6.7, .1, 6.2]], [10.1, [13.3, .2, 6.6]]].map(([wx, to]) => kit.addShaft({ from: new T.Vector3(wx, 3.2, D + .2), to: new T.Vector3(...to), size: [1.1, 2.4], intensity: 0 })); shafts.forEach(m => { m.visible = false; }); kit.addDust({ box: new T.Box3(new T.Vector3(.5, .2, .5), new T.Vector3(W - .5, 5.5, D - .5)), count: 380, axis: { from: new T.Vector3(3.9, 3.2, D + .2), to: new T.Vector3(6.7, .1, 6.2), radius: 1.4 } }); },
   onBegin() { H.note('The doors are barred, the lantern is lit, and rain is on all the windows.', 4800); }
 });
 }

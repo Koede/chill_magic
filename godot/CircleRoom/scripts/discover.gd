@@ -136,9 +136,17 @@ func _at(it: Dictionary, holder: Node3D, kind: String) -> Node3D:
 	n.position = Vector3(p[0], p[1], p[2])
 	n.rotation.y = p[3]
 	n.set_meta("on", s[0])
+	if s[0] == "floor":
+		_keep_clear(Vector2(p[0], p[2]), int(p[4]) if p.size() > 4 else 0)
 	if s[0] != "wall":
 		n.rotation.y += rng.randf_range(-0.35, 0.35)     # nothing lies square
 	return n
+
+## something stood on the floor (a broom sweeps round it) is walked round, not through, in a wing room's grid
+func _keep_clear(c: Vector2, level: int) -> void:
+	if not ("data" in room) or not (room.data is Dictionary) or not room.data.has("grid") or level >= room.data.grid.levels.size():
+		return
+	load("res://scripts/castle.gd").set_floor(room, level, false, func(q: Vector2) -> bool: return q.distance_to(c) < 0.45)
 
 func _place(it: Dictionary, holder: Node3D) -> void:
 	if it.kind == "shelf":

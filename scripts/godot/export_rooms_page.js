@@ -57,9 +57,9 @@
   // web/halls/common.js: the Entrance Hall. Its stair is walked on the web; here it is a thing you use, filmed like the library's spiral.
   async function halls() {
     await until(() => window.Halls && window.Halls.__frame && document.body.dataset.ready === '1');
-    const H = window.Halls, S = H.S, P = H.player, cam = H.camera, SX = 8.8, SZB = 5.0, SZT = 1.5;
+    const H = window.Halls, S = H.S, P = H.player, cam = H.camera, SX = 12.8, SZB = 5.0, SZT = 1.5;   // the Entrance Hall's stair (14 x 11 m since 3 Dec 2026)
     // what differs from hall to hall: up (a place on its upper floor), mid (a place on its ground floor), the stair's film, the floor's edges
-    const HALL = { 'entrance-hall': { title: 'The Entrance Hall', intro: 'The doors are barred, the lantern is lit, and rain is on all the windows.', GY: 3.4, up: [5, .8], mid: [5, 4], stair: true, bounds: { x0: 0, z0: 0, x1: 10, z1: 10.6 }, near: p => [H.clamp(p.x, 1.4, 7.4), H.clamp(p.z, 1.0, 7.4)], nearUp: p => [H.clamp(p.x + .8, .6, 7.4), .8], upper: (x, z) => z < 1.2 },
+    const HALL = { 'entrance-hall': { title: 'The Entrance Hall', intro: 'The doors are barred, the lantern is lit, and rain is on all the windows.', GY: 3.4, up: [7, .8], mid: [7, 5.5], stair: true, bounds: { x0: 0, z0: 0, x1: 14, z1: 13.6 }, near: p => [H.clamp(p.x, 1.4, 11.4), H.clamp(p.z, 1.0, 10.4)], nearUp: p => [H.clamp(p.x + .8, .6, 11.4), .8], upper: (x, z) => z < 1.2 },
       'dining-hall': { title: 'The Grand Dining Hall', intro: 'Candles hang in the dark under the beams, and the hearth is lit. Nobody is eating.', GY: 3.3, up: [15, 4], mid: [13, 4], bounds: { x0: 0, z0: -4.2, x1: 16, z1: 8 }, near: p => p.z < -.5 ? [1.7, -1.25] : p.x > 4 && p.x < 12 && p.z > 2 && p.z < 6 ? [p.x, p.z > 4.2 ? 5.9 : 1.9] : [H.clamp(p.x, .9, 15.2), H.clamp(p.z, .8, 6.6)], nearUp: p => [15, H.clamp(p.z, .6, 7.2)], upper: (x, z) => x > 14.2 } }[ID], GY = HALL.GY;
     window.__manual = DT; H.kit = null;
     const SOUNDS = { creak: 'foley/rocking_chair_creak_1', door: 'foley/door_creak_open', cloth: 'foley/cloth_blanket_1', page: 'paper/page_turn_1', drawer: 'foley/drawer_open', match: 'candle/match_strike', wick: 'candle/wick_catch', clock: 'castle/clock_tick' };
@@ -87,7 +87,7 @@
     const things = H.things.map(t => { const lv = upstairs(t); return { rec: t, kind: 'point', range: t.r || 1.8, cone: t.cone != null ? t.cone : .72, level: lv, wide: false,
       pos: () => typeof t.pos === 'function' ? t.pos() : t.pos, label: () => typeof t.label === 'function' ? t.label() : t.label, enabled: () => on(t, lv), use: () => t.act(t) }; });
     const stair = (label, pos, up) => ({ rec: {}, kind: 'point', range: 2.2, cone: .5, level: up ? 0 : 1, wide: true, pos: () => new T.Vector3(...pos), label: () => label, enabled: () => true, use: () => ride(up) });
-    if (HALL.stair) things.push(stair('climb the oak stair', [SX, 1.0, 5.2], true), stair('go down the oak stair', [7.7, GY + 1.0, .8], false));
+    if (HALL.stair) things.push(stair('climb the oak stair', [SX, 1.0, 5.2], true), stair('go down the oak stair', [11.7, GY + 1.0, .8], false));
     return {
       kit: 'halls', title: HALL.title, where: '', intro: HALL.intro, named: () => H.named ? H.named() : {}, spawn, eye: 1.6, walk: 1.7, run: 3.1, fov: 70, physical: true,
       scene: H.scene, camera: cam, renderer: H.renderer, step: () => H.__frame(), ctx: H, busy: () => S.busy,

@@ -120,7 +120,7 @@ func stand_at(i: int) -> bool:
 	if lv != me.level:
 		# the hall's stair joins its floors; the library's first gallery is where its top stair arrives; elsewhere a floor's
 		# own way up has put you there
-		floor_ = reach(me, lv, Vector2(8.8, 1.2)) if r.id == "entrance-hall" and (Vector2i(110, 20) in floor_) else {}
+		floor_ = reach(me, lv, Vector2(12.8, 1.2)) if r.id == "entrance-hall" and (Vector2i(160, 20) in floor_) else {}
 		var up: Array = Castle.door("library/top").get("arrive", [])
 		if r.id == "library" and lv == int(up[3]):
 			floor_ = reach(me, lv, Vector2(up[0], up[1]))
