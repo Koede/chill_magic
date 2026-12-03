@@ -78,6 +78,9 @@ func _ready() -> void:
 	actors = preload("res://scripts/bath_folk.gd").new()
 	add_child(actors)
 	actors.setup_bath(self)
+	reach = preload("res://scripts/bath_reach.gd").new()
+	add_child(reach)
+	reach.setup(self)
 	wash = BathTake.new() if BathTake.available(self) else BathWash.new()
 	add_child(wash)
 	wash.setup(self)
@@ -115,6 +118,7 @@ func _ready() -> void:
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
 var folk := {}
 var actors
+var reach         # scripts/bath_reach.gd: the attendants' arm reaches in the plain wash
 var pipe_ritual
 
 # A fresh export holds the web page's own figures, frozen: two attendants (with a swimsuit shell that does not survive
