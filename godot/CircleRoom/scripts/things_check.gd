@@ -1,7 +1,7 @@
 extends "res://scripts/check.gd"
 ## A self-check of the room's other things, with simulated key presses: godot --path . -- --thingstest
 ## Matches, candles, stove and kettle, the desk's pages, the bench, the turning shelf and seashell, every seat, tea,
-## the wash stand, the gallery's pocket room and the den's hidden panel. Pictures go to shots/things_*.png.
+## the wash stand, the gallery's pocket room and the den. Pictures go to shots/things_*.png.
 
 var h
 var due := -1.0      # when the clock should reach this frame, in ms; below 0 the check runs flat out
@@ -61,6 +61,55 @@ func use_thing(id: String, from: Vector2, words := "") -> void:
 	prompt(id, words)
 	if me.target == id:
 		await tap(KEY_E)
+
+# ---- the parked ladder (FWI-206, FWI-273), her sword (FWI-207), the closet's glass (FWI-198), the prompts' card (FWI-125)
+func _fixtures() -> void:
+	var middle := Vector2(1.36, 1.2)
+	var ladder: Dictionary = room.parts.ladder
+	var bearing := func() -> float:
+		var d: Vector3 = me.ladder_point()
+		return rad_to_deg(atan2(d.x - middle.x, middle.y - d.z))
+	ladder.on = false
+	me.rolled = false
+	await wait(3.0)
+	ok("the ladder waits parked by the den", absf(bearing.call() - room.LADDER_PARK) < 0.5, bearing.call())
+	var inside := Vector2(me.ladder_point().x, me.ladder_point().z)
+	ok("you cannot put your eyes inside it", me.collide(inside).distance_to(inside) > me.BODY, [inside, me.collide(inside)])
+	await aim(middle, me.ladder_point())
+	prompt("ladder", "roll the ladder out")
+	ok("the prompt sits on its card", me.hint.visible and me.hint.get_theme_stylebox("normal") is StyleBoxFlat and me.hint.get_theme_stylebox("normal").bg_color.a > 0.5, me.hint.text)
+	await tap(KEY_E)
+	await wait(3.0)
+	ok("E rolls it out", ladder.on and absf(bearing.call() - room.LADDER_OUT) < 0.5, [ladder.on, bearing.call()])
+	inside = Vector2(me.ladder_point().x, me.ladder_point().z)
+	ok("and it is solid there too", me.collide(inside).distance_to(inside) > me.BODY, [inside, me.collide(inside)])
+	await aim(middle, me.ladder_point())
+	await tap(KEY_E)
+	await wait(2.0)
+	await wait(8.0)
+	ok("up on the gallery it waits for you", me.up and ladder.on, [me.up, ladder.on])
+	await aim(Vector2(me.ladder_point().x, me.ladder_point().z), Vector3(middle.x, 3.2, middle.y))
+	await tap(KEY_E)
+	await wait(5.0)
+	ok("once you are down it rolls back", not me.up and not ladder.on, [me.up, ladder.on])
+	await aim(middle, me.ladder_point())
+	await tap(KEY_E)
+	await wait(1.0)
+	me.pos = Vector2(-0.4, 1.6)
+	me.floor_y = me.floor_at(me.pos)
+	await wait(11.0)
+	ok("rolled out and left, it takes itself back", not ladder.on, [ladder.on, me.pos])
+	await use_thing("sword", Vector2(0.7, 0.5), "look at her sword")
+	await wait(0.3)
+	ok("her sword can be read", room.speech.text == h.SWORD_LINE, room.speech.text)
+	var cozy = h.cozy
+	var z: Vector3 = cozy.glass.global_position
+	await aim(Vector2(z.x, z.z + 1.1), z)
+	await wait(0.5)
+	ok("the closet's glass shows you standing before it", cozy.glass.visible and cozy.reflected.visible and cozy.glass_drawn >= 3, [cozy.glass.visible, cozy.reflected.visible, me.pos])
+	me.pos = middle
+	await wait(0.5)
+	ok("and nobody there once you leave", not cozy.reflected.visible or me.position.distance_to(z) < 2.6, me.position.distance_to(z))
 
 func _ready() -> void:
 	DirAccess.make_dir_absolute("res://shots")
@@ -283,18 +332,20 @@ func _ready() -> void:
 	ok("back on the gallery", not nook.inside and me.up and me.position.y > 3.8 and me.position.x < 10.0, me.position)
 	me.up = false
 	me.pos = Vector2(1.36, 1.2)
-	# ---- the den's hidden panel: three rounds of the den
+	await _fixtures()
+	# ---- the den: its wall panel and leaning cushions are gone, and three rounds of it do nothing
 	var den := Vector2(1.36 + 2.27, 1.2 - 2.04)
+	var wall: Node3D = room.nodes["n1498"]
+	var shut := wall.global_transform
 	for i in 100:
 		var a := i * TAU / 30.0
 		me.pos = den + Vector2(sin(a), -cos(a)) * 0.6
 		await frames(1)
 	await wait(1.6)
-	ok("three rounds of the den and the wall gives", nook.panel_open and nook.panel_swing > 0.7, [nook.lap, nook.panel_swing])
-	var hinge: Vector3 = nook.panel.global_position
-	await aim(den, hinge + Vector3(-0.25, 0.2, 0.0))
-	await snap("den_panel")
-	nook.panel_open = false
+	ok("three rounds of the den leave its wall as it is", wall.global_transform.is_equal_approx(shut), wall.global_transform)
+	ok("the two cushions that leaned on the den's wall are gone", not room.nodes["n1515"].is_visible_in_tree() and not room.nodes["n1516"].is_visible_in_tree())
+	await aim(den, wall.global_position + Vector3(-0.25, 0.2, 0.0))
+	await snap("den_wall")
 	# ---- last: the seashell opens (the scene change itself is left to the end of the run)
 	await aim(Vector2(shell.global_position.x - 0.75, shell.global_position.z), shell.global_position + Vector3(0, 0.03, 0))
 	prompt("shell", "open the seashell")

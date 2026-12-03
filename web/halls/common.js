@@ -447,8 +447,11 @@ H.leaveTo = function (url, stuck, onStuck) {
   if (H.S.busy) return; H.S.busy = true;
   const go = () => { location.href = url; };
   const back = () => { $('fade').classList.remove('on'); H.S.busy = false; H.note(stuck, 4400); if (onStuck) onStuck(); };
+  const sh = window.Wrenhaven && Wrenhaven.embedded;   // inside the game shell the shell swaps areas; a door it does not know is stuck
+  if (sh && !Wrenhaven.can(url)) { H.S.busy = false; H.note(stuck, 4400); if (onStuck) onStuck(); return; }
   $('fade').classList.add('on');
   setTimeout(() => {
+    if (sh) { if (!Wrenhaven.go(url)) back(); return; }
     if (location.protocol === 'file:') { go(); return; }
     fetch(url, { method: 'HEAD' }).then(r => r.ok ? go() : back()).catch(back);
   }, 600);

@@ -103,6 +103,9 @@ void fragment() {
 			// her shorts, and the thighs under them: the same blue cloth as the dress, with its pale band at the leg
 			base = mix(cloth * 0.82, trim * 0.85, 1.0 - smoothstep(0.58 - aa, 0.58 + aa, rest.y));
 		}
+		if (garment && arm > 0.5) {
+			base = trim * 0.9;      // the bow at her waist
+		}
 	}
 	float inside = FRONT_FACING ? 1.0 : 0.0;
 	float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);

@@ -3,6 +3,7 @@ extends Camera3D
 
 const BODY := 0.26
 const EYE := 1.62
+const Subtitles := preload("res://scripts/subtitles.gd")
 const THEM := 0.4          # how near you can walk to one of them
 const GALLERY := 2.34
 const KEYS := {KEY_1: "desk", KEY_2: "tea", KEY_3: "lamps", KEY_4: "sky", KEY_5: "shut", KEY_6: "ladder"}
@@ -41,8 +42,8 @@ func _ready() -> void:
 	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	hint.offset_bottom = -70
 	hint.add_theme_font_size_override("font_size", 22)
-	hint.add_theme_color_override("font_shadow_color", Color.BLACK)
 	hint.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
+	Subtitles.prompt(hint)
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 
 func occupied() -> bool:
@@ -70,6 +71,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif k == KEY_G and together != null and not in_hall():
 			together.hug_greet(["elenwe", "juniper"])
 		elif debug_keys and KEYS.has(k):
+			if KEYS[k] == "ladder":
+				rolled = false      # worked from afar, it stays as you left it
 			room.flip(KEYS[k])
 
 func _turn(relative: Vector2) -> void:
@@ -82,6 +85,7 @@ func key(a: Key, b: Key) -> float:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
+	_ladder_home(dt)
 	if occupied():
 		if hands != null and together.in_bed:
 			hands.stand(true)
@@ -90,7 +94,7 @@ func _process(dt: float) -> void:
 	if hands != null and hands.holding():      # a page, a seat or a fade holds you where you are
 		hands.hold(dt)
 		target = "" if hands.reading != "" or hands.nook.fading else look()
-		hint.text = "" if target == "" else "E   " + words(target)
+		Subtitles.say_prompt(hint, "" if target == "" else "E   " + words(target))
 		return
 	var f := key(KEY_W, KEY_UP) - key(KEY_S, KEY_DOWN)
 	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
@@ -104,9 +108,10 @@ func _process(dt: float) -> void:
 	position = Vector3(pos.x, EYE + floor_y + sin(bob * 2.0) * 0.012, pos.y)
 	rotation = Vector3(pitch, yaw, 0)
 	target = look()
-	hint.text = "" if target == "" else "E   " + words(target)
+	var say := "" if target == "" else "E   " + words(target)
 	if room.NAMES.has(target) and room.folk != null and room.folk.figures.has(target):
-		hint.text += "      F   " + ("send her back" if room.folk.figures[target].mode in ["coming", "with_you"] else "ask her over")
+		say += "      F   " + ("send her back" if room.folk.figures[target].mode in ["coming", "with_you"] else "ask her over")
+	Subtitles.say_prompt(hint, say)
 
 # during a moment, or in bed, the scene says where your head is and what you look at
 func _directed(dt: float) -> void:
@@ -124,13 +129,62 @@ func _directed(dt: float) -> void:
 			pitch = lerpf(pitch, atan2(to.y, Vector2(to.x, to.z).length()), k)
 	rotation = Vector3(pitch, yaw, together.roll)
 	target = ""
-	hint.text = "E   " if together.in_bed and not together.busy else ""
-	if hint.text != "":
-		hint.text = "E   be with them"
+	Subtitles.say_prompt(hint, "E   be with them" if together.in_bed and not together.busy else "")
 
 func ladder_point() -> Vector3:
-	var a := deg_to_rad(lerpf(28, 62, smoothstep(0.0, 1.0, room.parts.ladder.t)))
-	return Vector3(room.data.centre[0] + sin(a), 1.25, room.data.centre[2] - cos(a))
+	var t := smoothstep(0.0, 1.0, room.parts.ladder.t)
+	var a := deg_to_rad(lerpf(room.LADDER_PARK, room.LADDER_OUT, t))
+	var r := lerpf(room.LADDER_FOOT + 0.06, 1.0, t)
+	return Vector3(room.data.centre[0] + sin(a) * r, 1.25, room.data.centre[2] - cos(a) * r)
+
+# the ladder is solid wherever it stands, its foot and its rails up to the top of your head, or your eyes go inside it
+# (FWI-273)
+func _off_ladder(p: Vector2) -> Vector2:
+	var t := smoothstep(0.0, 1.0, room.parts.ladder.t)
+	var a := deg_to_rad(lerpf(room.LADDER_PARK, room.LADDER_OUT, t))
+	var c := Vector2(room.data.centre[0], room.data.centre[2])
+	var out := Vector2(sin(a), -cos(a))
+	var side := Vector2(-out.y, out.x)
+	var q := Vector2((p - c).dot(out), (p - c).dot(side))
+	var low := Vector2(lerpf(room.LADDER_FOOT, 0.8, t) - 0.05, -0.215)
+	var high := Vector2(lerpf(room.LADDER_FOOT + 0.14, 1.2, t), 0.215)
+	var edge := q.clamp(low, high)
+	var v := q - edge
+	if v.length() >= BODY:
+		return p
+	if v.length() > 0.0001:
+		q = edge + v.normalized() * BODY
+	else:      # inside it: out by the nearest side
+		var gaps := [q.x - low.x, high.x - q.x, q.y - low.y, high.y - q.y]
+		match gaps.find(gaps.min()):
+			0: q.x = low.x - BODY
+			1: q.x = high.x + BODY
+			2: q.y = low.y - BODY
+			3: q.y = high.y + BODY
+	return c + out * q.x + side * q.y
+
+# once you have climbed down, or rolled it out and walked off, it rolls back to its place; while you are up on the gallery
+# it waits for you where you climb
+var rolled := false       # you (or a saved visit) rolled it out, so it will take itself back
+var climbed := false      # you have been up and come down since
+var ladder_wait := 0.0
+
+func _ladder_home(dt: float) -> void:
+	var p: Dictionary = room.parts.ladder
+	if up or (hands != null and hands.nook.inside):
+		p.on = true
+		rolled = true
+		ladder_wait = 0.0
+		return
+	var l := ladder_point()
+	if not (rolled and p.on) or not (climbed or Vector2(l.x - pos.x, l.z - pos.y).length() > 1.9):
+		ladder_wait = 0.0
+		return
+	ladder_wait += dt
+	if ladder_wait > (1.5 if climbed else 8.0):
+		p.on = false      # quietly: nobody remarks on a ladder putting itself away
+		rolled = false
+		climbed = false
 
 ## beyond the blue door
 func in_hall() -> bool:
@@ -232,10 +286,14 @@ func use() -> void:
 		room.flip(target)
 	elif up:
 		up = false
+		climbed = true
 		pos = collide(pos)
 	elif room.parts.ladder.on:
 		up = true
+		climbed = false
 	else:
+		rolled = true
+		climbed = false
 		room.flip("ladder")
 
 func collide(p: Vector2) -> Vector2:
@@ -365,7 +423,7 @@ func _tower_collide(p: Vector2) -> Vector2:
 				p.y = b.z0 - BODY
 			else:
 				p.y = b.z1 + BODY
-	return p
+	return _off_ladder(p)
 
 # you go round them, never through: at home their seats are solid, up and about they are too
 func _round_them(p: Vector2) -> Vector2:

@@ -14,6 +14,7 @@ var root: Node3D
 var pose := "hidden"
 var hand_target := {}             # "L"/"R" -> Vector3 in world space while a hand reaches out
 var ready_ok := false
+var legs_up := 0.0                # your legs on their way out to the rail, 0 to 1
 var plain := false                # set before setup to leave the bath's linen off (own_body.gd dresses you itself)
 var _hip_y := 0.96
 var _bi := {}
@@ -112,6 +113,89 @@ func _pose_tub() -> void:
 		_aim(sd + "_LowerLeg", sd + "_Foot", Vector3(x * 0.06, -0.55, -0.85))
 		_arm_rest(sd, x)
 
+# The leg wash (design bible row 73): you stay in your seat and your legs reach out until your heels lie on the brass rail
+# across the tub. The rail runs along x at this height and z; the ankles go just short of it, toes up, soles to the far side.
+const RAIL := Vector2(-0.02, 2.30)       # the middle of the rail: y, z
+const RAIL_R := 0.022
+static var rail_ankle := Vector2(0.05, 2.21)       # where the ankle joint goes: y, z
+static var rail_tip := 1.2                         # how far the toes come up from walking flat, radians
+static var rail_over := Vector2(0.12, 2.08)        # y, z: on the way up your heels come back and over the rail, never through it
+
+# w 0 leaves the legs as they are, 1 has the heels on the rail
+static func legs_to_rail(sk: Skeleton3D, w: float, aside := 0.0) -> void:
+	if w <= 0.0:
+		return
+	for sd in ["L", "R"]:
+		var bones := []
+		for n in ["UpperLeg", "LowerLeg", "Foot", "ToeBase"]:
+			bones.append(sk.find_bone("J_Bip_%s_%s" % [sd, n]))
+		if bones.has(-1):
+			continue
+		var was := bones.map(func(i): return sk.get_bone_pose_rotation(i))
+		var hip: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[0]).origin
+		var knee: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[1]).origin
+		var foot: Vector3 = sk.global_transform * sk.get_bone_global_pose(bones[2]).origin
+		var arm := []
+		for n in ["UpperArm", "LowerArm", "Hand"]:
+			arm.append(sk.find_bone("J_Bip_%s_%s" % [sd, n]))
+		var hand: Transform3D = sk.global_transform * sk.get_bone_global_pose(arm[2]) if not arm.has(-1) else Transform3D()
+		var along := (knee - hip).normalized()
+		var rests := not arm.has(-1) and hand.origin.distance_to(Geometry3D.get_closest_point_to_segment(hand.origin, hip, knee)) < 0.2
+		var l1 := hip.distance_to(knee)
+		var l2 := knee.distance_to(foot)
+		var heel := Vector3(hip.x + aside, rail_ankle.x - 0.02 * aside, rail_ankle.y)      # angled legs reach a touch less far down
+		# in the plain wash, straight ahead, the way goes a little nearer you, or the toes catch the rail coming down
+		var over := Vector3(lerpf(foot.x, heel.x, 0.5), rail_over.x, rail_over.y - (0.06 if aside == 0.0 else 0.0))
+		var goal := foot.lerp(over, w).lerp(over.lerp(heel, w), w)
+		var to := goal - hip
+		var d := clampf(to.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.002)
+		var dir := to.normalized()
+		var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+		var up := (Vector3.UP - dir * dir.y).normalized()          # the knee gives upward
+		var at := hip + dir * a + up * sqrt(maxf(0.0, l1 * l1 - a * a))
+		_point(sk, bones[0], bones[1], at - hip)
+		_point(sk, bones[1], bones[2], hip + dir * d - at)
+		var flat := (sk.global_basis * sk.get_bone_global_rest(bones[2]).basis).orthonormalized()
+		_turn(sk, bones[2], Basis(Vector3.RIGHT, -rail_tip) * flat)
+		sk.set_bone_pose_rotation(bones[3], sk.get_bone_rest(bones[3]).basis.get_rotation_quaternion())
+		for k in 4:
+			sk.set_bone_pose_rotation(bones[k], (was[k] as Quaternion).slerp(sk.get_bone_pose_rotation(bones[k]), smoothstep(0.0, 0.25 if k < 2 else 1.0, w)))
+		if rests:      # a hand lying on your thigh goes up with it
+			var now := (sk.global_transform * sk.get_bone_global_pose(bones[1]).origin - hip).normalized()
+			now.x = along.x      # up with it, not out to the side: that folded the arm into itself
+			var turn := Quaternion(along, now.normalized())
+			# half way up the hand is close under the shoulder: your right elbow goes back and down then, out of Wynn's skirt
+			_hand_to(sk, arm, Transform3D(Basis(turn) * hand.basis.orthonormalized(), hip + turn * (hand.origin - hip)), 0.35 * sin(PI * w) if sd == "R" else 0.0)
+
+# an arm carried to a new place for its hand, the elbow staying on the side it was
+static func _hand_to(sk: Skeleton3D, arm: Array, to: Transform3D, drop := 0.0) -> void:
+	var s: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[0]).origin
+	var e: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[1]).origin
+	var h: Vector3 = sk.global_transform * sk.get_bone_global_pose(arm[2]).origin
+	var l1 := s.distance_to(e)
+	var l2 := e.distance_to(h)
+	var reach := to.origin - s
+	var d := clampf(reach.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.002)
+	var dir := reach.normalized()
+	var a := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var side := e - s + Vector3(0.0, -1.0, -1.0) * drop
+	var out := side - dir * side.dot(dir)
+	var elbow := s + dir * a + out.normalized() * sqrt(maxf(0.0, l1 * l1 - a * a))
+	_point(sk, arm[0], arm[1], elbow - s)
+	_point(sk, arm[1], arm[2], s + dir * d - elbow)
+	_turn(sk, arm[2], to.basis)
+
+# turn a bone to a world basis, and swing it so its child lies along a world direction
+static func _turn(sk: Skeleton3D, i: int, world: Basis) -> void:
+	var p := sk.get_bone_parent(i)
+	var pg := sk.global_basis * (sk.get_bone_global_pose(p).basis if p >= 0 else Basis())
+	sk.set_bone_pose_rotation(i, (pg.orthonormalized().inverse() * world).orthonormalized().get_rotation_quaternion())
+
+static func _point(sk: Skeleton3D, i: int, child: int, dir: Vector3) -> void:
+	var g := sk.global_transform * sk.get_bone_global_pose(i)
+	var cur: Vector3 = (sk.global_transform * sk.get_bone_global_pose(child).origin - g.origin).normalized()
+	_turn(sk, i, Basis(Quaternion(cur, dir.normalized())) * g.basis.orthonormalized())
+
 func _pose_stand() -> void:
 	for sd in ["L", "R"]:
 		var x := signf(skel.get_bone_global_rest(_bone(sd + "_UpperArm")).origin.x)
@@ -144,6 +228,8 @@ func _process(_dt: float) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), Vector3(eye_pos.x, hip_y - _hip_y, eye_pos.y))
 	if pose == "tub":
 		_pose_tub()
+		legs_up = move_toward(legs_up, 1.0 if b.wash != null and b.wash.on and b.wash.legs_wash else 0.0, _dt / 1.6)
+		legs_to_rail(skel, smoothstep(0.0, 1.0, legs_up))
 	else:
 		_pose_stand()
 	for sd in hand_target:

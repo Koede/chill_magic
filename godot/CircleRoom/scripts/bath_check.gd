@@ -23,6 +23,7 @@ func _process(_dt: float) -> void:
 	_your_view()
 	_hair_watch(_dt)
 	_framing_watch(_dt)
+	_rail_watch(_dt)
 	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 
 func shot(n: String) -> void:
@@ -200,6 +201,49 @@ func _ropes_in_picture() -> int:
 func _water_left() -> bool:
 	var o = b.water.over
 	return o.drops.emitting or o.foam.emitting or o.splash.emitting or o.ropes.any(func(r): return r.visible)
+
+# the leg wash (row 73): while your legs are right out, how far your heels are from the rail, and how near a hand of
+# theirs comes to your shins and feet
+var rail := {"seen": 0, "gap": [9.0, -9.0], "rests": 9.0, "hand": 9.0, "by": "", "late": 0.0, "down": true, "mine": 0.0, "loose": false}
+func _rail_watch(dt: float) -> void:
+	if not b.wash.on:
+		return
+	var part: String = b.wash.take_name if b.wash is BathTake else "step%d" % b.wash.step
+	var sk: Skeleton3D = b.wash.you_skel if b.wash is BathTake else b.body.skel
+	var up: float = b.wash.legs_up if b.wash is BathTake else b.body.legs_up
+	if part == "step3" and up > 0.0:
+		rail.down = false
+	rail.late -= dt
+	if part != "step1" or up < 0.999 or rail.late > 0.0:
+		return
+	rail.late = 0.25
+	rail.seen += 1
+	for foot in feet_on_rail(sk):
+		rail.gap = [minf(rail.gap[0], foot[0]), maxf(rail.gap[1], foot[0])]
+		rail.rests = minf(rail.rests, foot[2])
+	for sd in ["L", "R"]:
+		var at := func(n: String): return sk.global_transform * sk.get_bone_global_pose(sk.find_bone("J_Bip_%s_%s" % [sd, n])).origin
+		var h: Vector3 = at.call("Hand")
+		rail.mine = maxf(rail.mine, h.distance_to(Geometry3D.get_closest_point_to_segment(h, at.call("UpperLeg"), at.call("LowerLeg"))))
+	rail.loose = rail.loose or b.wash is BathTake and b.wash.cloth[1].visible
+	var legs := skin_points(sk, ["J_Bip_L_LowerLeg", "J_Bip_L_Foot", "J_Bip_L_ToeBase", "J_Bip_R_LowerLeg", "J_Bip_R_Foot", "J_Bip_R_ToeBase"])
+	for who in b.folk:
+		var o := Folk._find_skel(b.folk[who])
+		for n in ["L_Hand", "L_Middle1", "L_Middle3", "R_Hand", "R_Middle1", "R_Middle3"]:
+			var h: Vector3 = o.global_transform * o.get_bone_global_pose(o.find_bone("J_Bip_" + n)).origin
+			for q in legs:
+				if h.distance_to(q) < rail.hand:
+					rail.hand = h.distance_to(q)
+					rail.by = "%s %s at %.1f s" % [who, n, b.wash.t if b.wash is BathTake else 0.0]
+
+func rail_checks() -> void:
+	ok("in the leg wash your legs reach right out to the rail (row 73)", rail.seen > 5, rail.seen)
+	ok("your heels lie on the rail: neither sunk in it nor above it, to 6 mm", rail.seen > 5 and rail.gap[0] > -0.006 and rail.gap[1] < 0.006, rail.gap)
+	ok("on top of it, not against its side from below", rail.rests > 0.0, rail.rests)
+	ok("no hand of theirs goes into your shins or feet", rail.hand > 0.018, [rail.hand, rail.by])
+	ok("your hands go up with your thighs and stay on them", rail.seen > 5 and rail.mine < 0.22, rail.mine)
+	ok("no loose linen lies over your lap: your wrap, part of you, is what covers it", rail.seen > 5 and not rail.loose, rail.loose)
+	ok("and your legs are down again by the tea", rail.down, rail.down)
 
 func hair_checks() -> void:
 	var runs: Array = hair.runs
@@ -427,6 +471,7 @@ func play(name_: String) -> void:
 			break
 	ok(name_ + " finishes", not b.wash.busy, "%.1f s, they moved %.1f m" % [clock, travelled])
 	ok(name_ + " is heard", peak > -50.0, "loudest %.1f dB" % peak)
+	ok(name_ + " stays under full scale", peak < 0.0, "loudest %.1f dB" % peak)
 
 # every line the bath can say, from its data files
 func spoken(v, out: Array) -> void:
@@ -611,6 +656,9 @@ func ghost() -> void:
 				clothes.append(name_)
 				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
 	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
+	ok("the bow at her waist is drawn pale, not as dark slits (FWI-151)", g.ribbon >= 20, g.ribbon)
+	var cloud: Variant = (b.water.wynn_bubbles.draw_pass_1 as SphereMesh).material.get_shader_parameter("her")
+	ok("her bubble cloud thins out in front of her, so she is seen (FWI-151)", cloud is Vector4 and cloud.w > 0.15 and Vector2(cloud.x - her.global_position.x, cloud.z - her.global_position.z).length() < 0.05, cloud)
 	ok("the mist starts only below her knees", not misted.is_empty() and misted.all(func(t): return t < knee), [misted, knee])
 	if Slot.has(self, "--voice"):
 		await ghost_voice(g, skel)
@@ -785,12 +833,25 @@ func plain_wash() -> void:
 	ok("you can walk again", not b.use.locked and not b.wash.on)
 	ok("no stage cue was printed", cued.is_empty(), cued)
 	hair_checks()
+	rail_checks()
 	framing_checks()
 
 # FWI-177: what is said in two washes running, how an early and a finished one end, and the way out of the tub (FWI-160).
 # grid_run.py --headless --scene res://scenes/bath.tscn -- --bathtest --lines
 func wash_words() -> void:
 	var w = b.wash
+	var wrong := []      # FWI-79 (in FWI-255): the table itself, for all three of them, whoever is second today
+	for who in ["elenwe", "wynn", "maren"]:
+		for place in ["basin", "sit", "warm", "hair", "arms", "back", "feet", "rinse", "towel", "mirror", "tea", "finish", "early", "chat"] + (["warmWashed", "armsSolo"] if who == "elenwe" else []):
+			if (w.lines.get(who, {}).get(place, []) as Array).is_empty():
+				wrong.append([who, place, "missing"])
+		for place in w.lines.get(who, {}):
+			var seen := {}
+			for l: String in w.lines[who][place]:
+				if l.strip_edges() == "" or seen.has(l) or "{" in l or "}" in l or "%s" in l or "${" in l or "undefined" in l:
+					wrong.append([who, place, l])
+				seen[l] = true
+	ok("every wash place has its lines for all three attendants, none empty, doubled or half-filled (FWI-79)", wrong.is_empty(), wrong)
 	var said := []
 	for round_ in 2:
 		var now := []
@@ -978,6 +1039,12 @@ func _ready() -> void:
 		Slot.finish(self, bad)
 		return
 	no_still_figures()
+	var terry_ := 0
+	for mi: MeshInstance3D in b.room_node.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.get_surface_override_material_count():
+			var over := mi.get_surface_override_material(s)
+			terry_ += int(over is ShaderMaterial and (over as ShaderMaterial).shader.resource_path.ends_with("terry.gdshader"))
+	ok("the room's towels and throw have the terry look, from the imported model alone (FWI-271)", terry_ >= 6 and not "FileAccess" in FileAccess.get_file_as_string("res://scripts/bath_cloth.gd"), terry_)
 	# Maren has no recording: with her the plain wash runs (FWI-244)
 	ok("recorded wash is in use" if b.second_name == "wynn" else "Maren's plain wash is in use", b.wash is BathTake if b.second_name == "wynn" else (b.wash is BathWash and not b.wash is BathTake))
 	if not b.wash is BathTake:
@@ -1028,6 +1095,7 @@ func _ready() -> void:
 	ok("no stage cue was printed", cued.is_empty(), cued)
 	await shot("after")
 	hair_checks()
+	rail_checks()
 	await hair_left_early()
 	framing_checks()      # every wash above, the ones left early among them
 	print("FPS ", Engine.get_frames_per_second())
@@ -1771,3 +1839,57 @@ class Clip:
 				since = EVERY
 				await get_tree().process_frame
 		cam_only = false
+
+# Your feet on the rail (design bible row 73), measured on the skin as it is posed. For each foot [gap, over, rests]: gap
+# is the nearest any point of the foot or shin comes to the rail's face (below zero it is sunk into it), over is how high
+# above the rail's middle the toes end, rests how high above it that nearest point is (above zero: it lies on the rail).
+static func feet_on_rail(sk: Skeleton3D) -> Array:
+	var out := []
+	for sd in ["L", "R"]:
+		var pts := skin_points(sk, ["J_Bip_%s_Foot" % sd, "J_Bip_%s_ToeBase" % sd, "J_Bip_%s_LowerLeg" % sd])
+		var gap := 9.0
+		var over := -9.0
+		var rests := -9.0
+		for p in pts:
+			if p.x > 2.82 and p.x < 3.58:
+				var g := Vector2(p.y - BathBody.RAIL.x, p.z - BathBody.RAIL.y).length() - BathBody.RAIL_R
+				if g < gap:
+					gap = g
+					rests = p.y - BathBody.RAIL.x
+			over = maxf(over, p.y - BathBody.RAIL.x)
+		out.append([gap, over, rests])
+	return out
+
+# the posed world places of the skin that follows these bones more than any other
+static func skin_points(sk: Skeleton3D, bones: Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for mi: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin == null or not mi.visible:
+			continue
+		var to := []
+		var names := []
+		for i in mi.skin.get_bind_count():
+			var n := String(mi.skin.get_bind_name(i))
+			var bone := sk.find_bone(n) if n != "" else mi.skin.get_bind_bone(i)
+			names.append(sk.get_bone_name(bone))
+			to.append(sk.global_transform * sk.get_bone_global_pose(bone) * mi.skin.get_bind_pose(i))
+		for s in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bi: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var per := bi.size() / maxi(1, v.size())
+			for k in v.size():
+				var top := 0
+				for j in per:
+					if w[k * per + j] > w[k * per + top]:
+						top = j
+				if not bones.has(names[bi[k * per + top]]):
+					continue
+				var q := Vector3.ZERO
+				var sum := 0.0
+				for j in per:
+					q += (to[bi[k * per + j]] as Transform3D) * v[k] * w[k * per + j]
+					sum += w[k * per + j]
+				out.append(q / sum)
+	return out
