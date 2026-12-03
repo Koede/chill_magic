@@ -1,7 +1,7 @@
 extends "res://scripts/check.gd"
 ## A self-check of the room's other things, with simulated key presses: godot --path . -- --thingstest
 ## Matches, candles, stove and kettle, the desk's pages, the bench, the turning shelf and seashell, every seat, tea,
-## the wash stand, the gallery's pocket room and the den's hidden panel. Pictures go to shots/things_*.png.
+## the wash stand, the gallery's pocket room and the den. Pictures go to shots/things_*.png.
 
 var h
 var due := -1.0      # when the clock should reach this frame, in ms; below 0 the check runs flat out
@@ -333,18 +333,19 @@ func _ready() -> void:
 	me.up = false
 	me.pos = Vector2(1.36, 1.2)
 	await _fixtures()
-	# ---- the den's hidden panel: three rounds of the den
+	# ---- the den: its wall panel and leaning cushions are gone, and three rounds of it do nothing
 	var den := Vector2(1.36 + 2.27, 1.2 - 2.04)
+	var wall: Node3D = room.nodes["n1498"]
+	var shut := wall.global_transform
 	for i in 100:
 		var a := i * TAU / 30.0
 		me.pos = den + Vector2(sin(a), -cos(a)) * 0.6
 		await frames(1)
 	await wait(1.6)
-	ok("three rounds of the den and the wall gives", nook.panel_open and nook.panel_swing > 0.7, [nook.lap, nook.panel_swing])
-	var hinge: Vector3 = nook.panel.global_position
-	await aim(den, hinge + Vector3(-0.25, 0.2, 0.0))
-	await snap("den_panel")
-	nook.panel_open = false
+	ok("three rounds of the den leave its wall as it is", wall.global_transform.is_equal_approx(shut), wall.global_transform)
+	ok("the two cushions that leaned on the den's wall are gone", not room.nodes["n1515"].is_visible_in_tree() and not room.nodes["n1516"].is_visible_in_tree())
+	await aim(den, wall.global_position + Vector3(-0.25, 0.2, 0.0))
+	await snap("den_wall")
 	# ---- last: the seashell opens (the scene change itself is left to the end of the run)
 	await aim(Vector2(shell.global_position.x - 0.75, shell.global_position.z), shell.global_position + Vector3(0, 0.03, 0))
 	prompt("shell", "open the seashell")

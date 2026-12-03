@@ -12,7 +12,6 @@ const INSIDE_OUT := ["n2001", "n2009", "n265", "n260", "n255", "n1970", "n1942",
 	"n2132", "n234", "n232", "n257", "n1871", "n1877", "n2016", "n166", "n230", "n224", "n227", "n266", "n2454", "n2474", "n2450",
 	"n2462", "n2470", "n2458", "n2466", "n1988"]
 const FLOOR_CUSHIONS := ["n1608", "n1609", "n1610", "n1611", "n1612", "n1613", "n1512", "n1513", "n1514", "n2905", "n2906"]
-const BACK_PILLOWS := ["n1515", "n1516"]
 const BAY_PILLOWS := ["n305", "n306", "n307"]      # the Sea Bay's three pillows (squashed balls)
 const LEANING := ["n2440", "n2443", "n2446"]      # bed pillows that hung flat in the air above the others
 # the eleven rim candles of the bath (lb-furnish.js candleSpots), 0.13 m tall
@@ -63,8 +62,6 @@ func _circle(room: Node3D) -> void:
 	_scale("n1504", Vector3(2.44, 2.44, 1))
 	for k in FLOOR_CUSHIONS:
 		_floor_cushion(k)
-	for k in BACK_PILLOWS:
-		_back_pillow(k)
 	for k in BAY_PILLOWS:
 		_pillow(k)
 	for k in ["n303", "n304"]:
@@ -308,36 +305,6 @@ func _floor_cushion(k: String) -> void:
 	_skin(st, rows, uvs)
 	st.generate_normals()
 	_swap(mi, st, m)
-
-# the room's own pillow (the bed's), fitted in place of a block or an egg of the same size
-func _back_pillow(k: String) -> void:
-	if not nodes.has(k) or not nodes.has("n2432") or not nodes[k].is_visible_in_tree():
-		return
-	var mi: MeshInstance3D = nodes[k]
-	var m := _cloth(k)
-	var from: MeshInstance3D = nodes["n2432"]
-	var want := mi.mesh.get_aabb()
-	var have := from.mesh.get_aabb()
-	var ws := _size(mi)
-	var order := [0, 1, 2]      # its own axes, longest first, in metres
-	order.sort_custom(func(a, b): return ws[a] > ws[b])
-	var ho := [0, 1, 2]
-	ho.sort_custom(func(a, b): return have.size[a] > have.size[b])
-	var cols := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
-	for i in 3:
-		var to := Vector3.ZERO
-		to[order[i]] = want.size[order[i]] / have.size[ho[i]] * (1.0 if i < 2 else 1.15)
-		cols[ho[i]] = to
-	var basis := Basis(cols[0], cols[1], cols[2])
-	if basis.determinant() < 0.0:
-		basis.x = -basis.x
-	var fit := Transform3D(basis, want.get_center() - basis * have.get_center())
-	var st := SurfaceTool.new()
-	st.append_from(from.mesh, 0, fit)
-	var mesh := st.commit()
-	made.tris += mesh.surface_get_array_index_len(0) / 3
-	mi.mesh = mesh
-	mi.set_surface_override_material(0, m)
 
 # a pillow: square-cornered, full in the middle and pinched to a seam at the edges, in the ball's own box, so it keeps its
 # thickness, its tilt and its cover

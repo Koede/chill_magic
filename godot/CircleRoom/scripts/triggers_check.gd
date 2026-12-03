@@ -256,17 +256,6 @@ func _ready() -> void:
 	me.floor_y = 0.0
 	me.pos = c
 
-	# ---- three rounds of the den: the hidden way down
-	hush_all()
-	var den := Vector2(1.36 + 2.27, 1.2 - 2.04)
-	for i in 100:
-		var a := i * TAU / 30.0
-		me.pos = den + Vector2(sin(a), -cos(a)) * 0.6
-		await frames(1)
-	await expect("the hidden hatch opens", extras("room", "trapdoor"))
-	nook.panel_open = false
-	me.pos = c
-
 	# ---- typed lines: the last eight, from the menu
 	await wait(1.0)
 	hush_all()

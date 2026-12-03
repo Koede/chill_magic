@@ -28,7 +28,7 @@ Look and press E, as in the web room. `scripts/room_things.gd` holds the list, t
 - **Matches** (`scripts/room_fire.gd`): strike one, then touch it to an unlit candle or the laid stove (it burns 9 s). The room starts as the web room does: stove cold, four candles lit, three waiting. A lit stove brings the kettle to the boil: a whistle, steam, now and then a steam wren.
 - **Reading bench, turning shelf** (`scripts/room_cozy.gd`): pull the bench out and sit; turn the shelf by the blue door to wind the music box, and open the seashell on it for the Lantern Bath.
 - **Seats** (cushions, desk stool, window seat; a step or E gets you up), **tea** (brewed in five steps from a cushion) and the **wash stand**.
-- **Desk**: the letter and the journal. **Hidden** (`scripts/room_nook.gd`): the green book on the gallery opens a pocket room; three rounds of the den open a panel to the bath.
+- **Desk**: the letter and the journal. **Hidden** (`scripts/room_nook.gd`): the green book on the gallery opens a pocket room. The way to the bath is the seashell on the turning shelf.
 
 These move the exported model's own nodes by name (`n1747` and so on): after a new export of the model, update the names at the top of `room_cozy.gd`, `room_fire.gd` and `room_nook.gd`. Check: `--thingstest`.
 
