@@ -78,7 +78,9 @@
   /* Getting the picture to the player. On the published page (a claude.ai artifact) a page may not start a download itself:
    * it has to ask the viewer's `downloads` capability, which the publish step declares (docs/publishing.md). Anywhere else
    * there is no such thing and an ordinary download link does it. */
-  var host = window.claude && window.claude.use ? window.claude.use('downloads').catch(function () { return null; }) : null;
+  // The game may sit in a frame of the published page (publish/index.html), so look up the same-origin frame chain for it.
+  var cl = (function () { var w = window; for (var i = 0; i < 4 && w; i++) { try { if (w.claude && w.claude.use) return w.claude; } catch (e) { return null; } if (w === w.parent) break; w = w.parent; } return null; })();
+  var host = cl ? cl.use('downloads').catch(function () { return null; }) : null;
   function link(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   function tell(text) { var t = root.querySelector('.tip'); if (t) t.textContent = text; }
   function save(url, name) {
