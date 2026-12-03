@@ -821,9 +821,14 @@ func _ease(dt: float) -> void:
 	env.fog_density = .89
 	rain_m.set_shader_parameter("amount", now.rain)
 
+var held := 0.0      # time not drawn, up to a moment: a world drawn every other frame keeps its pace (FWI-153)
+
 func _process(dt: float) -> void:
 	if render_target_update_mode == SubViewport.UPDATE_DISABLED:
+		held = minf(held + dt, 0.1)
 		return
+	dt += held
+	held = 0.0
 	t += dt
 	_ease(dt)
 	lake.set_shader_parameter("u_t", t)
