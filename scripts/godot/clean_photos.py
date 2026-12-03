@@ -9,8 +9,8 @@ cell of its own (the ledger's "reviewed" column), and its pictures then go. Ever
 picture is removed; the tables themselves stay.
 Run it after the reviewers have finished looking, never while the grid or a reviewer is still reading the pictures.
 """
+import argparse
 import re
-import sys
 from pathlib import Path
 
 SHOTS = (Path(__file__).resolve().parents[2] / "godot" / "CircleRoom" / "shots").resolve()
@@ -37,7 +37,9 @@ def kept() -> list[Path]:
 
 
 def main() -> None:
-    dry = "--dry-run" in sys.argv
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog="Anything not listed here stops the script without deleting.")
+    parser.add_argument("--dry-run", action="store_true", help="only say what would go")
+    dry = parser.parse_args().dry_run
     if not SHOTS.exists():
         return
     keep = kept()
