@@ -10,12 +10,12 @@
  "prompts": [
   {
    "text": "touch the flame to the wick",
-   "line": 1803,
+   "line": 1804,
    "pos": null
   },
   {
    "text": "strike a match",
-   "line": 1803,
+   "line": 1804,
    "pos": [
     1.36,
     0.4,
@@ -24,7 +24,7 @@
   },
   {
    "text": "light the stove",
-   "line": 1805,
+   "line": 1806,
    "pos": [
     1.36,
     0.4,
@@ -33,7 +33,7 @@
   },
   {
    "text": "fold the desk down",
-   "line": 1809,
+   "line": 1810,
    "pos": [
     1.36,
     1.56,
@@ -42,7 +42,7 @@
   },
   {
    "text": "fold the desk up",
-   "line": 1809,
+   "line": 1810,
    "pos": [
     1.36,
     1.56,
@@ -51,7 +51,7 @@
   },
   {
    "text": "call up the tea table",
-   "line": 1813,
+   "line": 1814,
    "pos": [
     1.36,
     0.12,
@@ -60,7 +60,7 @@
   },
   {
    "text": "send the tea table down",
-   "line": 1813,
+   "line": 1814,
    "pos": [
     1.36,
     0.12,
@@ -69,7 +69,7 @@
   },
   {
    "text": "let the lanterns down",
-   "line": 1814,
+   "line": 1815,
    "pos": [
     1.36,
     2.5,
@@ -78,7 +78,7 @@
   },
   {
    "text": "haul the lanterns up",
-   "line": 1814,
+   "line": 1815,
    "pos": [
     1.36,
     2.5,
@@ -87,22 +87,22 @@
   },
   {
    "text": "open the seashell",
-   "line": 1821,
+   "line": 1822,
    "pos": null
   },
   {
    "text": "climb the ladder to the gallery",
-   "line": 1832,
+   "line": 1833,
    "pos": null
   },
   {
    "text": "climb down the ladder",
-   "line": 1835,
+   "line": 1836,
    "pos": null
   },
   {
    "text": "climb up through the hatch to the attic",
-   "line": 1839,
+   "line": 1840,
    "pos": [
     5.06,
     1.25,
@@ -111,62 +111,62 @@
   },
   {
    "text": "push the green book back",
-   "line": 1912,
+   "line": 1913,
    "pos": null
   },
   {
    "text": "tip the green book",
-   "line": 1912,
+   "line": 1913,
    "pos": null
   },
   {
    "text": "step through",
-   "line": 1915,
-   "pos": null
-  },
-  {
-   "text": "go back out to the gallery",
    "line": 1916,
    "pos": null
   },
   {
-   "text": "read the folded note",
+   "text": "go back out to the gallery",
    "line": 1917,
    "pos": null
   },
   {
+   "text": "read the folded note",
+   "line": 1918,
+   "pos": null
+  },
+  {
    "text": "close the tin",
-   "line": 1918,
-   "pos": null
-  },
-  {
-   "text": "open the little tin",
-   "line": 1918,
-   "pos": null
-  },
-  {
-   "text": "wind the music box",
    "line": 1919,
    "pos": null
   },
   {
+   "text": "open the little tin",
+   "line": 1919,
+   "pos": null
+  },
+  {
+   "text": "wind the music box",
+   "line": 1920,
+   "pos": null
+  },
+  {
    "text": "go out through the blue door to the library balcony",
-   "line": 1941,
+   "line": 1942,
    "pos": null
   },
   {
    "text": "wind the roof open and let the sky in",
-   "line": 1942,
+   "line": 1943,
    "pos": null
   },
   {
    "text": "wind the roof shut",
-   "line": 1942,
+   "line": 1943,
    "pos": null
   },
   {
    "text": "draw the curtains",
-   "line": 1944,
+   "line": 1945,
    "pos": [
     3.269,
     1.3,
@@ -175,7 +175,7 @@
   },
   {
    "text": "open the curtains",
-   "line": 1944,
+   "line": 1945,
    "pos": [
     3.269,
     1.3,
@@ -184,7 +184,7 @@
   },
   {
    "text": "read the letter",
-   "line": 1945,
+   "line": 1946,
    "pos": [
     1.55,
     0.8,
@@ -193,7 +193,7 @@
   },
   {
    "text": "open the journal",
-   "line": 1946,
+   "line": 1947,
    "pos": [
     1.22,
     0.8,
@@ -202,77 +202,77 @@
   },
   {
    "text": "get into bed",
-   "line": 1947,
+   "line": 1948,
    "pos": null
   },
   {
    "text": "roll the bed out",
-   "line": 1947,
+   "line": 1948,
    "pos": null
   },
   {
    "text": "put it down",
-   "line": 1952,
+   "line": 1953,
    "pos": null
   },
   {
    "text": "turn to them",
-   "line": 1958,
+   "line": 1959,
    "pos": null
   },
   {
    "text": "talk to ",
-   "line": 2392,
+   "line": 2394,
    "pos": null
   },
   {
    "text": "pick up the hairpin",
-   "line": 2614,
+   "line": 2616,
    "pos": null
   },
   {
    "text": "pick a violet from the jar",
-   "line": 2615,
+   "line": 2617,
    "pos": null
   },
   {
    "text": "spin the bottle",
-   "line": 2833,
+   "line": 2835,
    "pos": null
   },
   {
    "text": "get up",
-   "line": 3141,
+   "line": 3143,
    "pos": null
   },
   {
    "text": "sit on the bench",
-   "line": 3141,
+   "line": 3143,
    "pos": null
   },
   {
    "text": "turn the shelf round",
-   "line": 3174,
+   "line": 3176,
    "pos": null
   },
   {
    "text": "turn the shelf back",
-   "line": 3174,
+   "line": 3176,
    "pos": null
   },
   {
    "text": "fold the bedside tray away",
-   "line": 3194,
+   "line": 3196,
    "pos": null
   },
   {
    "text": "swing the bedside tray up",
-   "line": 3194,
+   "line": 3196,
    "pos": null
   },
   {
    "text": "the tea is steeping…",
-   "line": 3973,
+   "line": 3975,
    "pos": [
     1.36,
     0.42,
@@ -281,17 +281,17 @@
   },
   {
    "text": "sit down on the cushion",
-   "line": 3986,
+   "line": 3988,
    "pos": null
   },
   {
    "text": "sit on the stool",
-   "line": 4013,
+   "line": 4015,
    "pos": null
   },
   {
    "text": "sit in the window seat",
-   "line": 4015,
+   "line": 4017,
    "pos": [
     2.859,
     0.52,
@@ -300,17 +300,17 @@
   },
   {
    "text": "sit in the reading chair",
-   "line": 4024,
+   "line": 4026,
    "pos": null
   },
   {
    "text": "rinse your hands in the basin",
-   "line": 4033,
+   "line": 4035,
    "pos": null
   },
   {
    "text": "dry your hands on the towel",
-   "line": 4033,
+   "line": 4035,
    "pos": null
   },
   {
@@ -628,9 +628,6 @@
    "lamps": [
     "Lower lamps. Softer faces."
    ],
-   "trap": [
-    "Mind the trapdoor, {pet}. I'd rather not fish you out of the stairwell."
-   ],
    "chat": [
     "How was your day, {you}? Not the polite answer. The true one.",
     "Good, actually",
@@ -880,9 +877,6 @@
    ],
    "lamps": [
     "Mood lighting! Ooh."
-   ],
-   "trap": [
-    "Careful by the hole, {pet}. I like you un-fallen."
    ],
    "chat": [
     "So? Day report. Give me the leaves version: one word.",
