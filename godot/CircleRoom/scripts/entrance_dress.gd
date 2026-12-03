@@ -11,12 +11,12 @@ const Castle := preload("res://scripts/castle.gd")
 const TEX := "res://model/wings/tex/"
 const GY := 3.4
 ## the stair's 18 blocks (n180 to n197): the first's middle, the step between them, a block's size
-const STEP0 := Vector3(8.8, 0.09, 4.90)
+const STEP0 := Vector3(12.8, 0.09, 4.90)
 const RISE := 0.1894
 const RUN := 0.1941
 const BLOCK := 0.19
-const X0 := 7.89
-const X1 := 9.71
+const X0 := 11.89
+const X1 := 13.71
 const NOSE := 0.028     # how far a tread stands proud of its riser
 
 static func dress(eh: Node) -> void:
@@ -75,7 +75,7 @@ static func _front(i: int) -> float:
 	return STEP0.z - RUN * i + BLOCK / 2.0
 
 static func _stair(room: Node3D) -> void:
-	for k in range(180, 198):
+	for k in range(233, 251):      # the web's stair blocks
 		room.nodes["n%d" % k].visible = false
 	var tread := grain(Color("a98857"), Vector3.RIGHT, 0.55)
 	var riser := grain(Color("7a4b2e"), Vector3.RIGHT, 0.7)
@@ -120,8 +120,8 @@ static func _stair(room: Node3D) -> void:
 
 ## an oxblood runner up the middle, over each nosing and down each riser, held by a brass rod at every step
 static func _runner(parts: Node3D) -> void:
-	var w0 := 8.33
-	var w1 := 9.27
+	var w0 := 12.33
+	var w1 := 13.27
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var v := 0.0
@@ -208,11 +208,11 @@ static func cloth(parent: Node3D, tex: Texture2D, w: float, h: float, top: Vecto
 
 static func _banners(room: Node3D) -> void:
 	var tex: Texture2D = load(TEX + "hall_banner.png")
-	for z in [2.6, 5.4]:
-		cloth(room, tex, 0.9, 2.25, Vector3(0.07, 5.35, z), PI / 2.0, 3, 0.02).name = "wren banner"
+	for z in [2.9, 8.1]:
+		cloth(room, tex, 0.9, 2.25, Vector3(0.07, 5.95, z), PI / 2.0, 3, 0.02).name = "wren banner"
 
 static func _hanging(room: Node3D) -> void:
-	cloth(room, load(TEX + "hall_hanging.jpg"), 1.8, 2.4, Vector3(5.0, 7.55, 7.93), PI, 5, 0.03).name = "academy hanging"
+	cloth(room, load(TEX + "hall_hanging.jpg"), 1.8, 2.4, Vector3(7.0, 6.95, 10.93), PI, 5, 0.03).name = "academy hanging"
 
 # ---------------------------------------------------------------- three small paintings up the stair wall
 
@@ -225,7 +225,7 @@ static func _paintings(room: Node3D) -> void:
 		var y := GY * (5.0 - z) / 3.5 + 1.75
 		var g := Node3D.new()
 		g.name = "painting %d" % k
-		g.position = Vector3(9.97, y, z)
+		g.position = Vector3(13.97, y, z)
 		g.rotation.y = -PI / 2.0
 		room.add_child(g)
 		var w := 0.64
@@ -250,7 +250,7 @@ static func _paintings(room: Node3D) -> void:
 
 static func _oculus(eh: Node) -> void:
 	var room: Node3D = eh.room
-	var at := Vector3(5.0, 6.45, 0.02)
+	var at := Vector3(7.0, 8.3, 0.02)
 	var r := 0.5
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/hall_outside.gdshader")
@@ -287,12 +287,19 @@ static func _oculus(eh: Node) -> void:
 # ---------------------------------------------------------------- the gallery: its own light, and a frame for its door
 
 static func _gallery(room: Node3D) -> void:
-	for x in [3.2, 6.8]:
+	for x in [2.8, 7.0, 11.0]:
 		var l := Castle.lantern(room, Vector3(x, GY + 1.95, 0.0), 0.0)
 		l.light_energy = 0.5
 		l.omni_range = 4.0
 		l.shadow_enabled = false
 		l.get_parent().name = "gallery lantern"
+	# the hall is 14 m long now: a lantern on each long wall, under the west banner and south of the cloister arch
+	for w in [[Vector3(0.0, 2.45, 8.1), 90.0], [Vector3(14.0, 2.45, 9.6), -90.0]]:
+		var l := Castle.lantern(room, w[0], w[1])
+		l.light_energy = 0.55
+		l.omni_range = 4.5
+		l.shadow_enabled = false
+		l.get_parent().name = "wall lantern"
 	# the little door at the gallery's west end (n496): an oak architrave
 	var oak := grain(Color("5c3f2b"), Vector3.UP, 0.65)
 	var z0 := 0.8 - 0.45
