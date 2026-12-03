@@ -7,7 +7,7 @@ extends Node
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
 const DATA := "res://data/residents.json"
-const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden"]   # rooms built in Godot today
+const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall"]   # rooms built in Godot today
 const PERCH_Y := 1.4
 
 var room
@@ -43,21 +43,36 @@ func setup(r, id := "circle") -> void:
 			print("HELD %s: not placed until its look check passes" % rec.id)
 			continue
 		var path: String = rec.model
-		if not ResourceLoader.exists(path):
-			continue                    # the model worker has not made it yet
+		var inst: Node3D = null
+		if ResourceLoader.exists(path):
+			inst = load(path).instantiate()
+			lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
+		elif rec.get("look") != null:
+			inst = preload("res://scripts/npc_figure.gd").build(rec.look)     # the stand-in until a real model lands
+		if inst == null:
+			continue                        # the model worker has not made it yet
 		if rec.spot == null:
 			print("NOSPOT %s: no spot in this room yet" % rec.id)
+			inst.free()
 			continue
-		var inst: Node3D = load(path).instantiate()
-		lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
 		room.add_child(inst)
 		var spot := Vector3(rec.spot[0], rec.spot[1], rec.spot[2])
 		if rec.pose == "perch":
 			spot.y = PERCH_Y
+		else:
+			spot = _on_floor(spot)
 		inst.position = spot
 		inst.rotation.y = deg_to_rad(float(rec.yaw))
+		if rec.get("face") != null:
+			var d := Vector2(rec.face[0] - spot.x, rec.face[1] - spot.z)
+			if d.length() > 0.01:
+				inst.rotation.y = atan2(-d.x, -d.y)      # the figures face -Z (VRM)
 		inst.set_meta("resident", rec)
 		people[rec.id] = inst
+		if rec.get("look") != null or ResourceLoader.exists(path):
+			var idle := Node.new()
+			idle.set_script(preload("res://scripts/npc_idle.gd"))
+			inst.add_child(idle)
 	_register_talk()
 
 ## The VRoid figures are made in a T pose (arms out along the shoulders). Lower each upper arm to hang at the side:
@@ -79,6 +94,44 @@ static func lower_arms(inst: Node3D) -> bool:
 		skel.set_bone_pose_rotation(i, Quaternion(Vector3(0, 0, 1), deg_to_rad(pair[1])))   # a delta on the rest pose
 		done = true
 	return done
+
+## A wing's walkable cells (model/wings/<room>.json "grid"): a spot that is not one is moved to the nearest that is.
+func _on_floor(spot: Vector3) -> Vector3:
+	var data = room.get("data")
+	if data == null or not (data is Dictionary) or not data.has("grid") or data.grid.levels.is_empty():
+		return spot
+	var g = data.grid
+	var cells: String = g.levels[0].cells
+	var best := spot
+	var best_d := 1e9
+	var c: float = g.cell
+	var r := 0.0
+	for ring in range(0, 40):               # out to about 3 m
+		r = ring * c
+		for dx in range(-ring, ring + 1):
+			for dz in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dz)) != ring:
+					continue
+				var ix := int((spot.x - g.x0) / c) + dx
+				var iz := int((spot.z - g.z0) / c) + dz
+				if ix < 6 or iz < 6 or ix >= g.nx - 6 or iz >= g.nz - 6:
+					continue
+				# the whole 0.4 m round must be walkable, so nobody stands in a shelf
+				var ok := true
+				for ax in [-5, 0, 5]:
+					for az in [-5, 0, 5]:
+						if cells[(iz + az) * g.nx + ix + ax] != "1":
+							ok = false
+				if ok:
+					var d := Vector2(dx, dz).length()
+					if d < best_d:
+						best_d = d
+						best = Vector3(g.x0 + ix * c, spot.y, g.z0 + iz * c)
+		if best_d < 1e8:
+			break
+	if best_d < 1e8 and best.distance_to(spot) > 0.05:
+		print("MOVED %s spot %s -> %s (not walkable)" % [room_id, str(spot), str(best)])
+	return best
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:

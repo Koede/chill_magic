@@ -50,6 +50,36 @@ for s in STUDENTS:
     PLACE[s] = {"room": "student", "spot": None, "yaw": 0, "pose": "stand", "tone": "reserved",
                 "note": "Student; dormitories and classrooms are not built in Godot yet.", "fallback": "circle"}
 
+# Who stands where in the rooms Godot has built (FWI-257 stand-ins; the looks are built by scripts/npc_figure.gd).
+# spot is [x, y, z] in the room's own metres; "face" is the [x, z] point they look at; residents.gd moves a spot
+# that is not on a walkable cell to the nearest one. A real model/folk/<id>.glb replaces the stand-in.
+STAGE = {
+    "fenwright": ("library", [-6.0, 0, 4.8], [-8.0, 5.0], "reserved", "Library afternoons, in front of the fire he is half-asleep beside.",
+        {"base": "man", "height": 1.86, "girth": 0.86, "clothes": "#8c7a62", "trousers": "#4a4540", "hair": "#e4e4e4", "hairstyle": "wispy", "glasses": 1, "coat_len": 0.55}),
+    "park": ("library", [3.9, 0, 10.0], [3.9, 5.0], "reserved", "The library window seats, writing on the back of notes.",
+        {"base": "woman", "height": 1.62, "girth": 0.92, "hair": "#2a2018", "clothes": "#2c2c34"}),
+    "quist": ("library", [2.4, 0, 5.3], [2.9, 7.4], "affectionate", "The bindery in the old wing is not built; the library tables are where she works.",
+        {"base": "woman", "height": 1.64, "girth": 1.0, "hair": "#3a2a22", "clothes": "#8a6a4a", "apron": 1}),
+    "tolliver": ("entrance-hall", [6.4, 0, 3.4], [5.0, 4.0], "reserved", "Everywhere that needs fixing; the Entrance Hall lantern chain is his today.",
+        {"base": "man", "height": 1.9, "girth": 1.14, "clothes": "#4e5560", "trousers": "#3a3328", "hair": "#b4b4b4", "beard": "#b4b4b4", "hat": "#6a2a2a", "apron": "#7a5a35"}),
+    "ross": ("entrance-hall", [2.7, 0, 1.4], [1.9, 0.3], "reserved", "Wherever she has been told not to be: by the hidden stair.",
+        {"base": "woman", "height": 1.52, "girth": 0.92, "hair": "#6a2a7a", "clothes": "#2a2a3a"}),
+    "hesketh": ("dining-hall", [1.2, 0, 5.0], [4.0, 4.5], "affectionate", "The kitchen is behind the serving hatch; she waits at it with the plates.",
+        {"base": "woman", "height": 1.56, "girth": 1.22, "hair": "#c8c8c8", "clothes": "#b8433a"}),
+    "moreau": ("observatory", [1.6, 0, -1.2], [0.0, 0.0], "reserved", "The Observatory, on clear nights.",
+        {"base": "man", "height": 1.88, "girth": 0.82, "clothes": "#3a4a5a", "trousers": "#2a2a30", "hair": "#2a1e18", "glasses": 1, "scarf": "#3a9a4a"}),
+    "brandt": ("potion-lab", [-1.0, 0, -0.2], [-0.3, 0.2], "reserved", "Potion Lab, bench six.",
+        {"base": "man", "height": 1.84, "girth": 1.16, "clothes": "#7a5a3a", "trousers": "#3a3020", "hair": "#2a1a10", "apron": "#6a4a2a"}),
+    "reed": ("greenhouse", [-2.6, 0, -0.9], [-3.3, -1.1], "reserved", "Greenhouse and garden all day.",
+        {"base": "man", "height": 1.92, "girth": 0.84, "clothes": "#6a7a52", "trousers": "#4a4030", "hair": "#4a3a28", "hat": "#5a4a30", "hatstyle": "wide"}),
+    "osei": ("greenhouse", [2.0, 0, -1.5], [3.0, -1.5], "reserved", "The greenhouse glass, with a tool roll.",
+        {"base": "man", "height": 1.8, "girth": 1.0, "clothes": "#a0a8b8", "trousers": "#3a3a40", "hair": "#2a2018", "apron": "#6a4a2a"}),
+    "vale": ("garden", [22.5, 0, 9.0], [23.5, 9.0], "reserved", "The herb garden, sitting very still among the thyme (standing for now).",
+        {"base": "man", "height": 1.9, "girth": 0.84, "clothes": "#8a8a5a", "trousers": "#5a5a40", "hair": "#6a4a2a", "glasses": 1}),
+}
+for id_, (room, spot, face, tone, note, look) in STAGE.items():
+    PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "stand", "tone": tone, "note": note, "fallback": "", "look": look}
+
 
 def main():
     out = {"schema_version": 1, "residents": []}
@@ -69,6 +99,8 @@ def main():
             "yaw": p["yaw"],
             "pose": p["pose"],
             "tone": p["tone"],
+            "face": p.get("face"),
+            "look": p.get("look"),
             "ready": p.get("ready", True),   # false holds the figure back from the room until it passes its look check
             "note": p["note"],
             "personality": src.get("personality", ""),
