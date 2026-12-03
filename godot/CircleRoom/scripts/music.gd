@@ -1,20 +1,27 @@
 extends Node
-## Soft music: three of the web game's own pieces (web/shared/music.js, written for this game), played live. Chords and
+## Soft music: the web game's own four pieces (web/shared/music.js, written for this game), played live. Chords and
 ## melodies are copied from there; the small instruments are made here as short samples and played, pitched, through
 ## Godot's AudioStreamPolyphonic. "Wrenhaven, Quietly" keeps the circle room, "Golden Hour" the bath, and "Lantern
-## Light" comes in when you are in bed. A piece plays twice, rests a while, and returns (design bible section 14),
+## Light" comes in when you are in bed. A piece plays through, rests a while, and returns (design bible section 14),
 ## and the music dips while the room plays a tune of its own. In the other rooms the hour and the weather choose
-## between them. A piece the next room shares goes on there from where it was (it plays on while the room loads).
+## between them, "Rain on Slate" when it rains. A piece the next room shares goes on there from where it was (it plays
+## on while the room loads).
 
 const RATE := 22050
 const LEVEL := -7.0           # the whole soundtrack
 const DUCKED := -26.0
 const NOTE := {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 const QUALITY := {"": [0, 4, 7], "m": [0, 3, 7], "maj7": [0, 4, 7, 11], "m7": [0, 3, 7, 10], "7": [0, 4, 7, 10],
-	"m9": [0, 3, 7, 10, 14], "9": [0, 4, 7, 10, 14], "sus4": [0, 5, 7], "7sus4": [0, 5, 7, 10], "6": [0, 4, 7, 9]}
+	"m9": [0, 3, 7, 10, 14], "9": [0, 4, 7, 10, 14], "sus4": [0, 5, 7], "7sus4": [0, 5, 7, 10], "6": [0, 4, 7, 9],
+	"maj9": [0, 4, 7, 11, 14], "13": [0, 4, 10, 14, 21]}
 # instrument: [loudness, attack s, release s (0: it rings by itself)]
 const VOICES := {"celesta": [0.22, 0.0, 0.0], "musicbox": [0.2, 0.0, 0.0], "harp": [0.3, 0.0, 0.0],
-	"flute": [0.12, 0.09, 0.3], "strings": [0.045, 1.1, 1.2], "bass": [0.14, 0.04, 0.4]}
+	"flute": [0.12, 0.09, 0.3], "strings": [0.045, 1.1, 1.2], "bass": [0.14, 0.04, 0.4],
+	"piano": [0.22, 0.0, 0.35], "kick": [0.3, 0.0, 0.0], "brush": [0.06, 0.0, 0.0], "hat": [0.016, 0.0, 0.0]}
+const LOOPED := ["flute", "strings", "bass"]      # their sample goes round for as long as the note is held
+const DRUMS := ["kick", "brush", "hat"]           # no pitch of their own
+const RAINY := ["drizzle", "rain", "storm", "rain_drizzle", "rain_steady", "rain_storm"]
+const WOW := 7.0              # "Rain on Slate"'s piano wavers like an old tape, so many cents
 const PIECES := {
 	"wrenhaven": {"bpm": 66.0, "meter": 4, "trim": 0.75, "first": ["celesta", 12, 0.9], "second": ["flute", 0, 0.8], "bars": [
 		["F", "C5:1.5 A4:0.5 F4:1 A4:1"], ["C/E", "G4:2 E4:1 G4:1"], ["Dm", "F4:1.5 E4:0.5 D4:1 A4:1"], ["Bb", "F4:3 r:1"],
@@ -31,6 +38,9 @@ const PIECES := {
 		["Cmaj7", "B4:2 C5:1 D5:1"], ["Cmaj7", "E5:4"], ["G6", "D5:1.5 B4:0.5 G4:2"], ["G6", "r:4"],
 		["Dm9", "F5:2 E5:1 D5:1"], ["Dm9", "C5:2 A4:2"], ["Am", "C5:1 B4:1 A4:2"], ["Am", "E4:4"],
 		["Fmaj7", "A4:1 C5:1 E5:2"], ["Fmaj7", "D5:2 C5:2"], ["E7sus4", "B4:4"], ["E7", "G#4:3 r:1"]]},
+	# lo-fi felt piano, a soft brushed beat and an old record's crackle; its tune is a short motif made anew each time round
+	"rain": {"bpm": 70.0, "meter": 4, "trim": 0.62, "repeats": 4, "swing": 0.08, "bars": [
+		["Fmaj9", ""], ["Em7", ""], ["Dm9", ""], ["Cmaj9", ""], ["Bbmaj7", ""], ["Am7", ""], ["Dm9", ""], ["G13", ""]]},
 }
 
 static var kept := {}         # the piece, and where it had got to, as you left the last room
@@ -46,6 +56,9 @@ var next_bar := 2.0
 var waiting := []             # notes still to come: [time, instrument, midi, seconds, strength]
 var sounding := []            # held notes: {id, start, end, db, attack, release}
 var notes := 0                # how many have been played (for the check)
+var played := {}              # instrument -> how many of them (for the check)
+var motif := []               # "Rain on Slate"'s tune just now: [beat, which note of the chord, beats]
+var unmade := []              # its samples still to be made, one a frame in the pause before it starts: [instrument, octave]
 
 func _ready() -> void:
 	if room == null:
@@ -74,14 +87,19 @@ func mood() -> String:
 		return _wing_mood()
 	return "night" if room.together.in_bed else "wrenhaven"
 
-# roomPiece in web/shared/rooms.js, with "Lantern Light" for the rain until "Rain on Slate" is here
+# roomPiece in web/shared/rooms.js: the library keeps the main theme, the nook behind it "Lantern Light"
 func _wing_mood() -> String:
-	if room.mood < 0 or room.id == "library":
+	if room.id == "library":
+		var extra = room.get("extra")
+		return "night" if extra != null and extra.get("nook") == true else "wrenhaven"
+	if room.mood < 0:
 		return "wrenhaven"
 	var m: String = room.data.moods[room.mood].id
 	if room.id == "garden":
 		m = room.extra.weather if room.extra.weather in ["rain_drizzle", "rain_steady", "rain_storm"] else room.extra.hour
-	if m in ["night", "time_night", "time_moon", "drizzle", "rain", "storm", "rain_drizzle", "rain_steady", "rain_storm"]:
+	if m in RAINY:
+		return "rain"
+	if m in ["night", "time_night", "time_moon"]:
 		return "night"
 	return "golden" if m in ["gold", "time_golden"] else "wrenhaven"
 
@@ -101,6 +119,9 @@ func play(name_: String) -> void:
 	piece = name_
 	bar = 0
 	cycle = 0
+	motif = _motif()
+	if name_ == "rain":
+		unmade = [["piano", 4], ["piano", 5], ["piano", 6], ["piano", 7], ["kick", 0], ["brush", 0], ["hat", 0], ["crackle", 0]]
 	waiting.clear()
 	for v in sounding:
 		v.end = minf(v.end, clock)
@@ -110,6 +131,9 @@ func _process(dt: float) -> void:
 	clock += dt
 	if mood() != piece:
 		play(mood())
+	if not unmade.is_empty():
+		var want: Array = unmade.pop_back()
+		sample(want[0], want[1])
 	player.volume_db = move_toward(player.volume_db, DUCKED if tune_of_the_room() else LEVEL, dt * 20.0)
 	if clock >= next_bar:
 		_bar(maxf(next_bar, clock - 0.1))      # after a stall, carry on from now
@@ -125,25 +149,37 @@ func _process(dt: float) -> void:
 			i += 1
 	for k in range(sounding.size() - 1, -1, -1):
 		var v: Dictionary = sounding[k]
-		var rise: float = clampf((clock - v.start) / v.attack, 0.0, 1.0)
+		var rise: float = clampf((clock - v.start) / v.attack, 0.0, 1.0) if v.attack > 0.0 else 1.0
 		var fall: float = 1.0 - clampf((clock - v.end) / v.release, 0.0, 1.0)
 		if fall <= 0.0:
 			out.stop_stream(v.id)
 			sounding.remove_at(k)
 		else:
 			out.set_stream_volume(v.id, v.db + linear_to_db(maxf(rise * fall, 0.001)))
+			if v.has("wow"):
+				out.set_stream_pitch_scale(v.id, v.wow * pow(2.0, WOW * sin(TAU * 0.45 * clock) / 1200.0))
 
 func _note(out: AudioStreamPlaybackPolyphonic, n: Array) -> void:
+	if n[1] == "crackle":      # the old record under the rain: it comes up with the piece and goes when it rests
+		var hiss := out.play_stream(sample("crackle", 0), 0.0, -60.0)
+		if hiss != AudioStreamPlaybackPolyphonic.INVALID_ID:
+			sounding.append({"id": hiss, "start": clock, "end": INF, "db": linear_to_db(0.5), "attack": 2.0, "release": 2.0, "crackle": true})
+		return
 	var voice: Array = VOICES[n[1]]
-	var octave := roundi(n[2] / 12.0)
+	var drum: bool = n[1] in DRUMS
+	var octave := 0 if drum else roundi(n[2] / 12.0)
 	var db: float = linear_to_db(voice[0] * n[4] * PIECES[piece].trim)
-	var held: bool = voice[2] > 0.0
-	var id := out.play_stream(sample(n[1], octave), 0.0, db - (60.0 if held else 0.0), pow(2.0, (n[2] - octave * 12) / 12.0))
+	var pitch := 1.0 if drum else pow(2.0, (n[2] - octave * 12) / 12.0)
+	var id := out.play_stream(sample(n[1], octave), 0.0, db - (60.0 if n[1] in LOOPED else 0.0), pitch)
 	if id == AudioStreamPlaybackPolyphonic.INVALID_ID:
 		return
 	notes += 1
-	if held:
-		sounding.append({"id": id, "start": clock, "end": clock + n[3], "db": db, "attack": voice[1], "release": voice[2]})
+	played[n[1]] = played.get(n[1], 0) + 1
+	if voice[2] > 0.0:      # damped when its time is up
+		var v := {"id": id, "start": clock, "end": clock + n[3], "db": db, "attack": voice[1], "release": voice[2]}
+		if n[1] == "piano":
+			v.wow = pitch
+		sounding.append(v)
 
 # ---------------------------------------------------------------- the score
 # "F#5" -> its MIDI number
@@ -181,16 +217,24 @@ func _bar(at: float) -> void:
 	var p: Dictionary = PIECES[piece]
 	var beat: float = 60.0 / p.bpm
 	var add := func(inst: String, b: float, m: int, beats: float, vel: float):
-		waiting.append([at + b * beat, inst, m, beats * beat, vel])
+		var t := at + b * beat
+		if p.has("swing"):      # the off-beats lag, and no hand is quite on time or quite even
+			if absf(fmod(b, 1.0) - 0.5) < 0.001:
+				t += p.swing * beat
+			t += randf_range(-0.006, 0.006)
+			vel = minf(1.0, vel * randf_range(0.92, 1.08))
+		waiting.append([t, inst, m, beats * beat, vel])
+	if piece == "rain" and not sounding.any(func(v): return v.has("crackle") and v.end > clock) and not waiting.any(func(w): return w[1] == "crackle"):
+		waiting.append([at, "crackle", 0, 0.0, 1.0])
 	var start := 0.0
 	for token in p.bars[bar][0].split(" "):
 		var parts: PackedStringArray = token.split(":")
 		var beats: float = float(parts[1]) if parts.size() > 1 else p.meter - start
 		_accompany(add, chord(parts[0]), start, beats)
 		start += beats
-	var line: Array = p.first if cycle == 0 else p.second
+	var line: Array = p.get("first" if cycle == 0 else "second", [])
 	var b := 0.0
-	for token in p.bars[bar][1].split(" "):
+	for token in p.bars[bar][1].split(" ", false):
 		var parts: PackedStringArray = token.split(":")
 		if parts[0] != "r":
 			add.call(line[0], b, midi(parts[0]) + line[1], float(parts[1]) * 0.95, line[2])
@@ -200,11 +244,49 @@ func _bar(at: float) -> void:
 	if bar >= p.bars.size():
 		bar = 0
 		cycle += 1
-		if cycle >= 2:
+		motif = _motif()
+		if cycle >= p.get("repeats", 2):
 			cycle = 0
+			for v in sounding:
+				if v.has("crackle"):
+					v.end = minf(v.end, next_bar + 4.0)
 			next_bar += randf_range(35.0, 80.0)      # silence between pieces
 
+# a new two-bar rhythm each time round
+static func _motif() -> Array:
+	var out := []
+	var b := 0.5 if randf() < 0.5 else 1.0
+	while b < 3.6:
+		var d: float = [0.5, 0.5, 1.0, 1.5].pick_random()
+		out.append([b, randi() % 5, d])
+		b += d + (0.5 if randf() < 0.3 else 0.0)
+	return out
+
+# "Rain on Slate": the chord on one and again just before three, a beat from the second time through, and the motif
+func _slate(add: Callable, c: Dictionary, beat: float, beats: float) -> void:
+	for n in voicing(c, 53):
+		add.call("piano", beat, n, 1.5, 0.45)
+		add.call("piano", beat + 2.5, n, 1.2, 0.32)
+	add.call("bass", beat, low(c, 36), 2.3, 0.6)
+	add.call("bass", beat + 2.5, low(c, 36) + (7 if randf() < 0.3 else 0), 1.3, 0.45)
+	if cycle >= 1:
+		add.call("kick", beat, 0, 0.0, 0.9)
+		add.call("kick", beat + 2.5, 0, 0.0, 0.6)
+		if randf() < 0.3:
+			add.call("kick", beat + 1.75, 0, 0.0, 0.35)
+		add.call("brush", beat + 1, 0, 0.0, 0.8)
+		add.call("brush", beat + 3, 0, 0.0, 0.8)
+		for i in int(beats * 2):
+			add.call("hat", beat + i * 0.5, 0, 0.0, 0.5 if i % 2 else 0.8)
+	if bar % 2 == 0 or randf() < 0.35:      # the right hand rests every other bar or so
+		var pool: Array = (voicing(c, 72) + voicing(c, 84)).filter(func(n): return n <= 88)
+		for m in motif:
+			add.call("piano", beat + m[0], pool[mini(pool.size() - 1, m[1])], m[2], randf_range(0.4, 0.55))
+
 func _accompany(add: Callable, c: Dictionary, beat: float, beats: float) -> void:
+	if piece == "rain":
+		_slate(add, c, beat, beats)
+		return
 	if piece == "night":
 		# the drone and pad change only every two bars, with the chord
 		if bar % 2 == 0:
@@ -240,8 +322,11 @@ static func sample(inst: String, octave: int) -> AudioStreamWAV:
 	var key := [inst, octave]
 	if samples.has(key):
 		return samples[key]
+	if inst in ["crackle", "piano"] or inst in DRUMS:
+		samples[key] = _lofi(inst, octave)
+		return samples[key]
 	var f := 440.0 * pow(2.0, (octave * 12 - 69) / 12.0)
-	var held: bool = VOICES[inst][2] > 0.0
+	var held: bool = inst in LOOPED
 	var out := PackedFloat32Array()
 	out.resize(RATE if held else RATE * 5 / 2)
 	if inst == "harp":
@@ -287,4 +372,73 @@ static func sample(inst: String, octave: int) -> AudioStreamWAV:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_end = out.size()
 	samples[key] = w
+	return w
+
+# "Rain on Slate"'s own instruments, after web/shared/music.js: a felt piano, kick, brush, hat and a record's crackle
+static func _lofi(inst: String, octave: int) -> AudioStreamWAV:
+	var secs: float = {"piano": 2.5, "kick": 0.4, "brush": 0.3, "hat": 0.1, "crackle": 7.0}[inst]
+	var out := PackedFloat32Array()
+	out.resize(int(secs * RATE))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(inst) + octave
+	var phase := 0.0
+	var y := 0.0
+	if inst == "crackle":
+		for i in out.size():
+			y += 0.3 * (rng.randf_range(-1.0, 1.0) - y)
+			out[i] = y * 0.012
+		for k in 90:      # the pops and ticks
+			var at := rng.randi_range(0, out.size() - 200)
+			var a := (0.35 if rng.randf() < 0.15 else 0.1) * (-1.0 if rng.randf() < 0.5 else 1.0)
+			for j in 40:
+				out[at + j] += a * exp(-j / 6.0) * (-0.6 if j % 2 else 1.0)
+	elif inst == "kick":
+		for i in out.size():
+			var t := float(i) / RATE
+			phase += TAU * 105.0 * pow(0.4, minf(1.0, t / 0.12)) / RATE
+			out[i] = sin(phase) * minf(1.0, t / 0.003) * exp(-maxf(0.0, t - 0.003) / 0.09)
+	elif inst == "brush" or inst == "hat":
+		var x := PackedFloat32Array()
+		x.resize(out.size())
+		for i in x.size():
+			x[i] = rng.randf_range(-0.5, 0.5)
+		var brush := inst == "brush"
+		var air = load("res://scripts/room_air.gd")
+		x = air.filtered(x, "bandpass" if brush else "highpass", 2200.0 if brush else 7000.0, 0.5 if brush else 0.7)
+		var rise := 0.006 if brush else 0.001
+		for i in out.size():
+			var t := float(i) / RATE
+			out[i] = x[i] * minf(1.0, t / rise) * exp(-maxf(0.0, t - rise) / (0.05 if brush else 0.012))
+	else:      # two soft triangles a hair apart and two partials, darkening as it dies, and the felt hammer
+		var f := 440.0 * pow(2.0, (octave * 12 - 69) / 12.0)
+		var tau := maxf(0.5, 1.6 - (octave * 12 - 48) * 0.035)
+		var low := 0.0
+		var hammer := 0.0
+		for i in out.size():
+			var t := float(i) / RATE
+			var tone := asin(sin(TAU * f * t)) * 2.0 / PI + 0.6 * asin(sin(TAU * f * 1.00231 * t)) * 2.0 / PI
+			tone += 0.25 * sin(TAU * f * 2.0 * t) + (0.08 * sin(TAU * f * 3.0 * t) if f * 3.0 < RATE * 0.45 else 0.0)
+			var cut := 600.0 + f * 0.8 + (1540.0 - f * 0.8) * exp(-t / 0.4)
+			var k := 1.0 - exp(-TAU * minf(cut, RATE * 0.45) / RATE)
+			y += k * (tone - y)
+			low += k * (y - low)
+			hammer += 0.23 * (rng.randf_range(-1.0, 1.0) - hammer)
+			out[i] = low * minf(1.0, t / 0.004) * exp(-t / tau) + 0.35 * hammer * exp(-t / 0.012) * minf(1.0, t / 0.002)
+	var peak := 0.001
+	for v in out:
+		peak = maxf(peak, absf(v))
+	var bytes := PackedByteArray()
+	bytes.resize(out.size() * 2)
+	for i in out.size():
+		if inst == "crackle":      # at its own level: the pops are meant to be faint
+			bytes.encode_s16(i * 2, int(clampf(out[i], -1.0, 1.0) * 32000.0))
+		else:
+			bytes.encode_s16(i * 2, int(out[i] / peak * minf(1.0, float(out.size() - i) / (RATE * 0.02)) * 26000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = bytes
+	if inst == "crackle":
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_end = out.size()
 	return w

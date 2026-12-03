@@ -91,6 +91,10 @@ void fragment() {
 		EMISSION = cloth * 0.1 * (1.0 - wet);
 	}
 	ALBEDO = cloth * mix(1.0, 0.62, wet);
+	if (wrap && cover >= 0.0) {
+		// seen through the water a dark wet linen would fade into it and leave your knees on their own: it keeps its colour
+		EMISSION += cloth * 1.1 * smoothstep(water_line, water_line - 0.08, world.y);
+	}
 	ROUGHNESS = mix(rough, 0.32, wet);
 	SPECULAR = mix(0.4, 0.65, wet);
 	NORMAL_MAP_DEPTH = strength * mix(1.0, 0.55, wet);

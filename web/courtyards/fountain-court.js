@@ -10,7 +10,7 @@ const W = K.create({
   intro: ['East of the Entrance Hall, a square of flagstones and moss ringed by a cloister of basalt columns and cedar beams. A bronze heron has stood in the middle of the fountain for longer than anyone has kept count.',
           'Four old students keep an eye on the court. They never seem to stand quite the way you left them.'],
   enter: 'Step outside',
-  start: { x: 1.5, z: 5.75, yaw: -1.35, pitch: -.04 }, center: [7, 7], shadow: { size: 15, far: 70 },
+  start: K.query.get('from') === 'tree-court' ? { x: 8.25, z: 12.7, yaw: 0, pitch: .04 } : { x: 1.5, z: 5.75, yaw: -1.35, pitch: -.04 }, center: [7, 7], shadow: { size: 15, far: 70 },
   time: 'golden', rain: 'off',
   ringShelter: { outer: [0, 0, 14, 14], inner: [2.1, 2.1, 11.9, 11.9], h: 5.0 },
   sound: { roof: 'none', windows: 0, fire: 'none', walls: 'thin', sea: .28 }
@@ -142,6 +142,9 @@ for (const [x, z] of [[1.6, .25], [12.4, .25], [.25, 12.4], [13.7, 2.0]]) P.lant
   const ring = new T.Mesh(new T.TorusBufferGeometry(.09, .016, 8, 18), ironM); ring.rotation.y = Math.PI / 2; ring.position.set(.21, 1.15, .11); arch.add(ring);
   scene.add(arch);
 }
+// the arch through to the Tree Court, in the south wall between two columns
+P.arch(W, scene, 8.25, 13.98, 0, basalt, 'tree');
+W.addInteract({ pos: new T.Vector3(8.25, 1.3, 13.6), radius: 2.0, cone: .4, label: 'Walk through the arch to the Tree Court', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../tree-court/index.html?from=fountain', 'The arch is choked with ivy tonight. The Tree Court will have to wait.') : W.say('The arch is choked with ivy tonight.', 'The Tree Court will have to wait.') });
 // benches under the west and east walks (Elenwe's cushions come out when the weather is kind)
 const cushions = [];
 function bench(cx, cz, along, depth, facingYaw) {

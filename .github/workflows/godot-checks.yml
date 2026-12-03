@@ -1,0 +1,63 @@
+# The Godot checks on every pull request that touches the game or what it is made from (FWI-85).
+# One list and one runner for here and for the creator's PC: tools/run_godot_checks.sh. Any FAIL, script error or
+# timeout fails the job; SKIP lines do not. Window-only checks (pictures) are not run here.
+name: Godot checks
+
+on:
+  pull_request:
+    paths: ["godot/**", "web/**", "data/**", "scripts/godot/**", "tools/**", ".github/workflows/godot-checks.yml"]
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+jobs:
+  data:
+    name: data (no engine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: GODOT=godot tools/run_godot_checks.sh web paritylist
+
+  scenes:
+    name: ${{ matrix.group.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        group:
+          - name: parity, loading and logic
+            checks: "parity:load parity:lines parity:objects parity:interact parity:save"
+          - name: parity, bodies and walking
+            checks: "parity:anim parity:sit parity:passable parity:bathsteps"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+      - if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o ~/godot/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q ~/godot/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+          rm ~/godot/godot.zip
+      - name: Run the checks
+        run: |
+          # user:// in a folder of its own; the save check only reads and writes for real when it can tell that it is
+          export XDG_DATA_HOME="$RUNNER_TEMP/.userdata" APPDATA="$RUNNER_TEMP/.userdata"
+          set -o pipefail
+          GODOT="$HOME/godot/godot" tools/run_godot_checks.sh ${{ matrix.group.checks }} | tee summary.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary-${{ strategy.job-index }}
+          path: |
+            summary.txt
+            godot/CircleRoom/shots/logs/*.log

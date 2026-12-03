@@ -6,10 +6,14 @@ extends "res://scripts/room_folk.gd"
 
 const Gait := preload("res://scripts/simple_walk.gd")
 const CELL := 0.12
+const GET_UP := 9.0             # radians a second, the fastest a bone unfolds as she gets up to walk in a moment
 const ARM_TURN := 14.0          # radians a second, the fastest an arm bone turns while a hand is led somewhere
 const SPEED := 0.85
 const SIZE := 64
-const ROOM_FOR_HER := 0.42      # metres she keeps from you and from the other one as she walks
+const ROOM_FOR_HER := 0.42      # metres she keeps from you as she walks
+const BESIDE := 0.6             # and from the other one: Elenwe's skirt is wide, and arms swing
+const SEATED := 0.5             # round her where she sits at home (Juniper's seat in the kitchen is on open floor)
+const SQUEEZE := 4.0            # seconds held up by the other before she will pass as close as ROOM_FOR_HER
 const CUSHION := 0.25           # a floor cushion's radius
 const FOOT := 0.13              # and how far from its edge her feet keep
 const CALF := 0.05              # half as thick as her calf: so much above what she kneels on
@@ -84,6 +88,8 @@ func setup(r) -> void:
 		f.scene_xf_from = Transform3D()
 		f.pace = 1.0
 		f.look_point = null
+		f.greet = false         # arrived, and still to hug you
+		f.stuck = 0.0           # and how long she has been held up lately, all told
 		f.held = 0.0            # how long she has stood waiting for someone to get out of her way
 		f.cheeks = _cheeks(f)
 		_props_of(f)
@@ -262,7 +268,48 @@ func _free_cell(p: Vector2) -> Vector2i:
 				best = Vector2i(x, y)
 	return best
 
+# is `p` where somebody not among `whos` stands, or is on her way to?
+func taken(p: Vector2, whos: Array) -> bool:
+	for o in figures:
+		var g: Dictionary = figures[o]
+		if o in whos or g.mode == "scene_lie":
+			continue
+		if g.mode == "home":
+			if home_point(g).distance_to(p) < SEATED:
+				return true
+		elif g.at.distance_to(p) < BESIDE or (not g.path.is_empty() and g.path[-1].distance_to(p) < BESIDE):
+			return true
+	return false
+
+# how far it is to walk from one point to another, round you and the furniture
+func walk_length(from: Vector2, to: Vector2, keep_clear: Vector2) -> float:
+	var way := _way(from, to, keep_clear, ROOM_FOR_HER + 0.06, "", ROOM_FOR_HER)
+	if way.is_empty():
+		return 1e6
+	var far: float = way[-1].distance_to(to)      # a seat is no cell of its own: the walk ends beside it
+	for i in range(1, way.size()):
+		far += way[i - 1].distance_to(way[i])
+	return far
+
+# somewhere to stop near `to` that is not the other one's place
+func _apart(who: String, to: Vector2) -> Vector2:
+	if not taken(to, [who]):
+		return to
+	for r in [BESIDE + 0.06, BESIDE + 0.28]:
+		for turn in 12:
+			var p := to + Vector2.from_angle(turn * TAU / 12.0) * float(r)
+			if not taken(p, [who]) and room.player.clear_at(p) and open_at(p) and p.distance_to(room.player.pos) > 0.65:
+				return p
+	return to
+
+# the way there; for `who`, wide of the other one if the room allows it, closer if that is the only way through
 func _route(from: Vector2, to: Vector2, keep_clear = null, berth := 0.7, who := "") -> Array:
+	var way := _way(from, to, keep_clear, berth, who, BESIDE)
+	if who != "" and (way.is_empty() or way[-1].distance_to(to) > CELL * 2.0):
+		way = _way(from, to, keep_clear, berth, who, ROOM_FOR_HER)
+	return way
+
+func _way(from: Vector2, to: Vector2, keep_clear, berth: float, who: String, around: float) -> Array:
 	_build_grid()
 	if keep_clear != null:
 		# she goes round you, never through where your eyes are
@@ -273,40 +320,48 @@ func _route(from: Vector2, to: Vector2, keep_clear = null, berth := 0.7, who := 
 	if who != "":      # and round the other one, where she stands or where she is going
 		for o in figures:
 			var g: Dictionary = figures[o]
-			if o == who or g.mode in ["home", "scene_lie"]:
+			if o == who or g.mode == "scene_lie" or (g.mode == "home" and around < BESIDE):      # squeezing, she brushes past a seat
 				continue
-			for at in [g.at] + ([g.path[-1]] if not g.path.is_empty() else []):
-				for x in SIZE:
-					for y in SIZE:
-						if (origin + Vector2(x, y) * CELL).distance_to(at) < ROOM_FOR_HER:
+			var theirs: Array = [home_point(g)] if g.mode == "home" else [g.at] + ([g.path[-1]] if not g.path.is_empty() else [])
+			for at in theirs:
+				for x in wide:
+					for y in deep:
+						if (origin + Vector2(x, y) * CELL).distance_to(at) < (SEATED if g.mode == "home" else around):
 							grid.set_point_solid(Vector2i(x, y), true)
 	return Array(grid.get_point_path(_free_cell(from), _free_cell(to), true))
 
 # someone is in her way: she waits for them, and after a moment finds a way round
 func _stopped(who: String, f: Dictionary, next: Vector2, dt: float) -> bool:
 	var ahead: Vector2 = f.at + (next - f.at).limit_length(0.12)
-	var there := []
+	var there := []      # [where, how far she keeps from it]
 	if f.mode in ["coming", "going", "strolling"] and not room.player.up:
-		there.append(room.player.pos)
+		there.append([room.player.pos, ROOM_FOR_HER])
+	# in a moment they are placed side by side on purpose; the wider berth is for their own walks
+	var beside: float = BESIDE if f.mode != "scene_walk" and f.stuck < SQUEEZE else ROOM_FOR_HER
 	for o in figures:
 		var g: Dictionary = figures[o]
 		if o == who or g.mode in ["home", "scene_lie"] or (g.mode == "settling" and g.up < 0.5):
 			continue
 		# of two walking, Juniper lets Elenwe by
-		if who == "elenwe" and not g.path.is_empty() and g.held <= 0.0 and g.at.distance_to(f.at) > ROOM_FOR_HER * 0.8:
+		if who == "elenwe" and not g.path.is_empty() and g.wait <= 0.0 and g.held <= 0.0 and g.at.distance_to(f.at) > beside * 0.95:
 			continue
-		there.append(g.at)
-	for p in there:
-		if ahead.distance_to(p) < ROOM_FOR_HER and ahead.distance_to(p) < f.at.distance_to(p):
+		there.append([g.at, beside])
+	for pair in there:
+		var p: Vector2 = pair[0]
+		if ahead.distance_to(p) < pair[1] and ahead.distance_to(p) < f.at.distance_to(p):
 			f.held += dt
+			f.stuck += dt
 			if f.held > 0.6:
 				f.held = 0.0
-				var was: Array = f.path
-				f.path = _route(f.at, was[-1], room.player.pos if p == room.player.pos else null, ROOM_FOR_HER + 0.06, who)
-				if f.path.is_empty():
-					f.path = was
+				var goal: Vector2 = f.path[-1]
+				var mine = room.player.pos if f.mode in ["coming", "going", "strolling"] and not room.player.up else null      # still round you
+				var round_: Array = _way(f.at, goal, mine, ROOM_FOR_HER + 0.06, who, ROOM_FOR_HER) if f.mode == "scene_walk" else _route(f.at, goal, mine, ROOM_FOR_HER + 0.06, who)
+				# only a way that really gets there: a part of one would have her sit down, or stop, where it gives out
+				if not round_.is_empty() and round_[-1].distance_to(goal) < CELL * 2.0:
+					f.path = round_
 			return true
 	f.held = 0.0
+	f.stuck = maxf(0.0, f.stuck - dt)
 	return false
 
 func home_point(f: Dictionary) -> Vector2:
@@ -353,8 +408,12 @@ func _set_off(f: Dictionary, from: Vector2, to: Vector2, mode: String) -> void:
 		f.wait = 0.8          # time to stand up
 	if f.mode.begins_with("scene"):
 		_fade_out_of_scene(f)
+	if mode != "going":      # home is her own; anywhere else must not be where the other one is
+		to = _apart(f.id, to)
 	f.path = _route(from, to, room.player.pos, 0.7 if mode == "coming" else ROOM_FOR_HER + 0.06, f.id)
 	f.mode = mode
+	f.greet = false
+	f.stuck = 0.0
 
 func _process(dt: float) -> void:
 	if room == null or room.player == null or stand_in_missing():
@@ -362,6 +421,28 @@ func _process(dt: float) -> void:
 	var eye: Vector3 = room.player.global_position
 	for who in figures:
 		_live(who, figures[who], dt, eye)
+	_greetings()
+
+# a moment, or bed: nobody wanders off in the middle of it
+func _in_moment() -> bool:
+	return room.together != null and (room.together.busy or room.together.in_bed)
+
+# is anybody but `who` on her feet and on her way somewhere?
+func _others_walking(who: String) -> bool:
+	return figures.keys().any(func(o): return o != who and figures[o].mode in ["coming", "going", "strolling"])
+
+# the hug on arriving waits for a running moment to end, and for the other one to finish her walk
+func _greetings() -> void:
+	for who in figures:
+		var f: Dictionary = figures[who]
+		if not f.greet:
+			continue
+		if not f.mode in ["with_you", "looking"] or (f.mode == "looking" and f.at.distance_to(room.player.pos) >= 2.2):
+			f.greet = false      # she has gone, or you have
+		elif not _in_moment() and not _others_walking(who):
+			f.greet = false
+			_greet(who)
+			return      # the moment has begun: one at a time
 
 func stand_in_missing() -> bool:
 	return figures.is_empty() or not figures.values()[0].has("home_pose")
@@ -377,6 +458,7 @@ func scene_take(who: String) -> void:
 		var face: Vector3 = f.node.global_basis * Vector3(0, 0, -1)
 		f.yaw = atan2(-face.x, -face.z)
 	f.mode = "scene"
+	f.greet = false
 	f.path = []
 	f.fade = 1.0
 	f.pose_name = ""
@@ -428,7 +510,7 @@ func scene_walk(who: String, to: Vector2, keep_clear: Vector2, berth := 0.34) ->
 		f.wait = 0.45 if f.walker.weight < 0.5 else 0.0
 	f.pose_name = "stand"
 	f.ground = room.player.floor_at(f.at)
-	f.path = _route(f.at, to, keep_clear, berth, who)
+	f.path = _way(f.at, to, keep_clear, berth, who, ROOM_FOR_HER)
 	f.path.append(to)
 	f.mode = "scene_walk"
 
@@ -480,6 +562,7 @@ func scene_stay(who: String, secs: float) -> void:
 	_fade_out_of_scene(f)
 	f.path = []
 	f.mode = "with_you"
+	f.greet = false
 	f.stay = secs
 
 # from wherever a moment left her (kneeling, say) she eases up onto her feet before walking
@@ -513,7 +596,12 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 			moving = step > 0.0
 		var stand: Dictionary = _named_pose(f, f.pose_data.stand.bones)
 		for i in stand:
-			f.clean[i] = f.clean[i].slerp(stand[i], 1.0 - exp(-8.0 * dt * quick))
+			var from: Quaternion = f.clean[i]
+			var apart: float = from.angle_to(stand[i])
+			var k: float = 1.0 - exp(-8.0 * dt * quick)
+			if apart * k > GET_UP * dt * quick:      # from kneeling her shins are half a turn out
+				k = GET_UP * dt * quick / apart
+			f.clean[i] = from.slerp(stand[i], k)
 			skel.set_bone_pose_rotation(i, f.clean[i])
 		f.gait = lerpf(f.gait, 1.0 if moving else 0.0, 1.0 - exp(-7.0 * dt * quick))
 		var size: Vector3 = f.stand_in.global_basis.get_scale()
@@ -679,8 +767,9 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 	var moving := false
 	match f.mode:
 		"home":
-			f.stroll -= dt
-			if f.stroll <= 0.0:
+			if not _in_moment():
+				f.stroll -= dt
+			if f.stroll <= 0.0 and not _in_moment():
 				f.stroll = 90.0 + randf() * 90.0
 				var c := Vector2(room.data.centre[0], room.data.centre[2])
 				_set_off(f, home_point(f), c + Vector2.from_angle(randf() * TAU) * 0.9, "strolling")
@@ -703,7 +792,8 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		"with_you", "looking":
 			var to: Vector2 = room.player.pos - f.at
 			f.yaw = lerp_angle(f.yaw, atan2(-to.x, -to.y), 1.0 - exp(-4.0 * dt))
-			f.stay -= dt
+			if not (f.greet and _others_walking(who)):      # waiting to hug you, she does not give up
+				f.stay -= dt
 			if f.stay <= 0.0:
 				go_home(who)
 		"settling":
@@ -750,19 +840,18 @@ func _arrive(who: String, f: Dictionary) -> void:
 		"coming":
 			f.mode = "with_you"
 			f.stay = 20.0
-			_greet(who)
+			f.greet = true
 		"strolling":
 			f.mode = "looking"
 			f.stay = 6.0
-			if f.at.distance_to(room.player.pos) < 2.2:
-				_greet(who)
+			f.greet = f.at.distance_to(room.player.pos) < 2.2
 		_:
 			f.mode = "settling"
 
 # she has arrived: up she comes for a hug (scripts/together_more.gd)
 func _greet(who: String) -> void:
 	if room.together != null:
-		room.together.hug_greet.call_deferred([who], "arrive")
+		room.together.hug_greet([who], "arrive")
 
 # the web's simple stride
 func _legs(f: Dictionary, dt: float) -> void:

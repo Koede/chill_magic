@@ -123,7 +123,8 @@
     } else n = new T.Group();
     n.name = 'n' + serial++; names.set(o, n.name);
     if (!o.visible && !moving.has(index.get(o))) hidden.push(n.name);
-    if (denCush.has(o)) godotHidden.push(n.name);   // the bubble den's floor cushions: Godot only (Unity keeps them)
+    const p = o.geometry && o.geometry.parameters, leaning = !!p && p.width === .42 && p.height === .34 && p.depth === .12;
+    if (denCush.has(o) || leaning) godotHidden.push(n.name);   // the bubble den's cushions, floor and wall: Godot only (Unity keeps them)
     if (o.matrixAutoUpdate) { n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); }
     else o.matrix.decompose(n.position, n.quaternion, n.scale);
     if (moving.has(index.get(o))) { n.position.copy(o.position); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); }

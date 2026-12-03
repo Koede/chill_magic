@@ -122,6 +122,7 @@ func setup(r) -> void:
 # FWI-153: a cold stove gives no light, so its shadow (six views of everything within 12 m, the whole main room through
 # the arch) is drawn only while it burns. The look is the same.
 func _process(_dt: float) -> void:
+	_remarks()
 	if stove_light != null:
 		stove_light.shadow_enabled = room.player.hands.fire.level > 0.02
 	var sky = room.get_node_or_null("Sky")
@@ -140,6 +141,45 @@ func _process(_dt: float) -> void:
 		window_sun.light_energy = day.light_energy * WINDOW_SHARE
 		window_fill.light_color = day.light_color
 		window_fill.light_energy = day.light_energy * WINDOW_FILL
+
+# FWI-179: once a visit each. The first time you are up in her kitchen with her, Juniper asks you to the stove; the first
+# time you stop to look at the small fire downstairs, Elenwë has a word for it. Both are lines they already have.
+var welcomed := false
+var fire_seen := false
+var fire_watch := 0.0
+const FIRE_WORDS := "A good fire makes a room"
+const WELCOME_WORDS := "sit by the stove"
+
+# on the kitchen's own floor, judged across it (a figure's height is measured from its own root)
+func in_kitchen(at: Vector2) -> bool:
+	return at.distance_to(flat2(mid())) < R2
+
+func _remarks() -> void:
+	var t = room.together
+	var me = room.player
+	if t == null or me == null or (welcomed and fire_seen):
+		return
+	if not t.ambient or t.busy or t.menu_open or t.in_bed or t.duet_on or t.talking > 0.0 or me.up:
+		fire_watch = 0.0
+		return
+	if not welcomed and me.floor_y > FLOOR - 0.05 and in_kitchen(me.pos):
+		var her: Vector3 = room.folk.position_of("juniper")
+		if in_kitchen(Vector2(her.x, her.z)):
+			welcomed = _say("juniper", t.data.say.juniper.idle, WELCOME_WORDS)
+	var to: Vector3 = frame(135, C) * Vector3(0, 0.7, 2.5) - me.position
+	var looking: bool = not fire_seen and me.floor_y < 0.2 and to.length() < 2.0 and (-me.global_basis.z).dot(to.normalized()) > 0.9
+	fire_watch = fire_watch + get_process_delta_time() if looking else 0.0
+	if fire_watch > 1.2:
+		fire_seen = _say("elenwe", t.data.say.elenwe.stove, FIRE_WORDS)
+
+func _say(who: String, list: Array, words: String) -> bool:
+	var found: Array = list.filter(func(x): return x is String and x.containsn(words))
+	if found.is_empty():
+		push_warning("bubble: no line with '%s' for %s" % [words, who])
+	else:
+		room.together.idle_in = maxf(room.together.idle_in, 12.0)
+		room.together.murmur(who, found[0])
+	return true
 
 # FWI-239: the rain on the kitchen's own low roof, over your head, and a creak from its rafters
 var creaks := []

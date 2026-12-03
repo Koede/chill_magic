@@ -7,7 +7,7 @@ UG.boot({
   id: 'lantern-nook', title: 'The Lantern Nook', where: 'Lantern Nook, behind the library',
   intro: 'Behind the bookcase there is a room the size of a large cupboard, and every inch of its ceiling is lanterns. A cushioned bench, a shelf of favourite books, a tea tray that is somehow always warm, and a small round window that looks out onto the library but cannot be seen from it.',
   aria: 'A tiny golden room full of hanging lanterns',
-  start: { x: 1.35, z: 2.0, yaw: 0.0, pitch: 0.02 }, eye: 1.5, room: 'cellar', rain: 'drizzle', exposure: 1.0, lights: 6, shadows: 1, speed: 0.7,
+  start: { x: 1.35, z: 1.92, yaw: 0.0, pitch: 0.02 }, eye: 1.5, room: 'cellar', rain: 'drizzle', exposure: 1.0, lights: 6, shadows: 1, speed: 0.7,
   fog: { color: 0x120c06, density: 0.05 }, hemiSky: 0x7a5a30, hemiGround: 0x24180c, hemi: 0.4, envColor: 0x24180c, envWall: 0x5a4020, envLights: [[1.5, 1.4, 1.2], [0.5, 1.6, 1], [2.5, 1.6, 1]],
   built: ['lantern-nook'], stepRate: 0.9, stepVol: 0.25,
   build,
@@ -82,7 +82,7 @@ function build(UG) {
       if (i === 24) { if (!waitingLit) { UG.note('The wick is dry and the glass is clean. It is waiting for something, perhaps for two people to be in the room at once.', 5600); } return; }
       L.set(!L.on); if (L.on) { litCount++; if (litCount % 8 === 0) UG.synth.chime([523, 659], 0.04, 2.5); } else litCount--; } });
     if (i === ribbonOn) { const rb = UG.box(0.02, 0.2, 0.01, UG.flat(0x3a6ad8, 0.6), p[0] + 0.05, Math.min(h, crown - 0.2) + 0.38, p[1], { cast: false }); rb.rotation.z = 0.2;
-      UG.act({ id: 'ribbon', pos: [p[0] + 0.05, Math.min(h, crown - 0.2) + 0.38, p[1]], label: 'Look at the blue ribbon', reach: 2.2, cone: 0.8, fn: () => { UG.found('ribbon', 'A blue hair ribbon is tied round one lantern cord, knotted in a neat bow. Somebody was here before you, and wanted to come back.'); UG.note('A blue ribbon, neatly bowed. She has been here before. She never mentioned it.', 6000); } }); } });
+      UG.act({ id: 'ribbon', pos: [p[0] + 0.05, Math.min(h, crown - 0.2) + 0.38, p[1]], label: 'Look at the blue ribbon', reach: 2.2, cone: 0.992, weight: 2, fn: () => { UG.found('ribbon', 'A blue hair ribbon is tied round one lantern cord, knotted in a neat bow. Somebody was here before you, and wanted to come back.'); UG.note('A blue ribbon, neatly bowed. She has been here before. She never mentioned it.', 6000); } }); } });
   // the waiting lantern lights itself after you have sat a while (or when ?guest=1 says someone is with you)
   const guest = UG.q.get('guest') === '1';
   UG.tick(dt => { if (UG.sitting) { sat += dt; if ((sat > 22 || guest) && !waitingLit) { waitingLit = true; lanterns[24].set(true); UG.found('waiting', 'The lantern that would not light has caught by itself, gently. Perhaps, for a moment, it felt like there were two of you.'); UG.synth.chime([392, 494, 587, 740], 0.07, 4); UG.note('It lights as if someone has just sat down beside you. The cushion is warm. Perhaps next time, bring someone.', 8000); } } });

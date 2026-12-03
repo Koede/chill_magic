@@ -4,6 +4,15 @@
     python scripts/godot/grid_parallel.py test bedtest feat:kiss  just these
     python scripts/godot/grid_parallel.py --rerun-failed          only what failed last time
     python scripts/godot/grid_parallel.py test --watch            held to twice real speed, to watch; otherwise flat out
+    python scripts/godot/grid_parallel.py --headless --jobs=2     no windows, two at a time (tools/run_godot_checks.sh)
+    python scripts/godot/grid_parallel.py --direct parity:load    no grid and no debug board: $GODOT headless (for CI)
+    python scripts/godot/grid_parallel.py --list [checks]         what would be run, and the command for each
+
+Names: a flag without its dashes ("bedtest", "walktest@bath" in the bath, "a+b" for two flags), "feat:<feature>",
+"wing:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "audio", "web" (the data read out of
+the web game is up to date) and "paritylist" (the feature list of data/parity.json is complete). Every check ends in one line, "passed" or "FAILED", and the exit code is 1 if any failed.
+SKIP lines are not failures; a check
+the grid refused to launch because the copy is behind the shared branch makes the exit code 2.
 
 Each check takes a cell on screen (scripts/godot/grid_run.py), at most nine at once. Runs that pass are
 recorded in shots/passed.md; failures go into shots/ledger.md with their test number. Nothing is run twice for
@@ -12,6 +21,7 @@ nothing: finished fixes are merged first (a run is refused while one marked fixe
 """
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,50 +37,83 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
 SHOTS = GAME / "shots"
 RUNNER = Path(__file__).with_name("grid_run.py")
-CHECKS = ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bath-test", "pipetest", "bathtourtest",
-          "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "bathplaytest", "settingstest", "bathsettingstest", "feat:walk", "spintest", "spintest@bath", "outsidetest", "doortest", "triggerstest",
-          "wing:observatory", "wing:potion-lab", "wing:greenhouse", "wing:garden", "wing:library"]
+PARITY = ["load", "lines", "objects", "interact", "save", "anim", "sit", "passable", "bathsteps"]      # FWI-74 to FWI-87
+# every feature of scripts/feature_check.gd; none is retired
+FEATURES = ["talk", "hug", "kiss", "pat", "dance", "walk", "bed", "tea", "stars", "bottle", "gifts", "greet", "desk", "tea_table",
+            "lanterns", "roof", "curtains", "safety", "menu", "kissframe", "leave", "waltz", "wash", "mirror", "pipe", "tub"]
+WINGS = sorted(f.stem for f in (GAME / "scenes" / "wings").glob("*.tscn"))
+CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
+          + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
+             "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
+             "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
+             "triggerstest", "hallwaytest", "castle", "audio"]
+          + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS])
 IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
+OPTIONS = ("--rerun-failed", "--anyway", "--watch", "--headless", "--direct", "--list")
 LOCK = threading.Lock()
 
 
-def run(name: str, round_: int) -> tuple[str, int, list]:
-    scene = ""
+def what_to_run(name: str) -> tuple[str, str, list]:
+    """The script, the scene and the flags that make a check of this name."""
+    if name.startswith("parity:"):
+        return "res://scripts/parity.gd", "", [f"--{name[7:]}-test"]
+    if name == "audio":
+        return "res://scripts/audio_check.gd", "", ["--audiotest"]
+    if name == "castle":
+        return "", "res://scenes/wings/entrance-hall.tscn", ["--castletest"]
     if name.startswith("wing:"):      # one of the other rooms, walked and used by its own check
-        flags = ["--wingtest", f"--room={name[5:]}"]
-        bath, scene = False, f"res://scenes/wings/{name[5:]}.tscn"
-    elif name.startswith("feat:"):
+        return "", f"res://scenes/wings/{name[5:]}.tscn", ["--wingtest", f"--room={name[5:]}"]
+    if name.startswith("feat:"):
         feature = name[5:]
         flags = ["--featuretest", f"--feature={feature}"]
         bath = feature.split(":")[0] in BATH_FEATURES
     else:                      # "walktest@bath": the same check, run in the bath
         flags = [f"--{p}" for p in name.removesuffix("@bath").split("+")]
         bath = name.endswith("@bath") or name.split("+")[0] in IN_BATH
+    return "", "res://scenes/bath.tscn" if bath else "", flags
+
+
+def command_for(name: str) -> list:
+    if name == "web":
+        return ["node", "scripts/godot/extract_web_parity.mjs", "--check"]
+    if name == "paritylist":      # data/parity.json is complete and docs/godot_parity.md is made from it
+        return [sys.executable, "scripts/godot/parity_list.py", "--check"]
+    script, scene, flags = what_to_run(name)
+    # no film of every tenth of a second per process (they would overwrite each other): each check takes its own pictures
+    flags = [*flags, "--photos=0"]
+    if "--direct" in sys.argv:      # without the grid: no window, no debug board
+        command = [os.environ.get("GODOT", "godot"), "--headless", "--fixed-fps", "30", "--path", str(GAME)]
+        return command + (["-s", script] if script else []) + ([scene] if scene else []) + ["--", *flags]
     command = [sys.executable, str(RUNNER), "--path", str(GAME), "--timeout", "600"]
+    command += [a for a in ("--watch", "--headless") if a in sys.argv]
     if "--anyway" in sys.argv:
         command.append("--force")
-    if "--watch" in sys.argv:
-        command.append("--watch")
-    if bath:
-        command += ["--scene", "res://scenes/bath.tscn"]
-    elif scene:
-        command += ["--scene", scene]
-    # no film of every tenth of a second per process (they would overwrite each other): each check takes its own pictures
-    result = subprocess.run(command + ["--", *flags, "--photos=0"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    command += (["--script", script] if script else []) + (["--scene", scene] if scene else [])
+    return command + ["--", *flags]
+
+
+def run(name: str, round_: int) -> tuple[str, int, list]:
+    direct = "--direct" in sys.argv
+    try:
+        result = subprocess.run(command_for(name), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                timeout=900 if direct or name in ("web", "paritylist") else None)      # in the grid, grid_run keeps the time
+    except subprocess.TimeoutExpired:
+        return name, 0, [(1, "stopped without finishing (timeout)")]
+    out = result.stdout + ("\n" + result.stderr if direct else "")      # the engine's own errors come on the other stream
     passed, failed = 0, []
-    for line in result.stdout.splitlines():
+    for line in out.splitlines():
         if line.startswith("PASS "):
             passed += 1
         elif line.startswith("FAIL "):
             failed.append((passed + len(failed) + 1, line[5:].split("  ")[0]))
-    if result.returncode == 3:          # the debug board: it would only repeat someone's run
-        print("  skipped  " + (result.stdout.strip().splitlines() or [name])[-1], flush=True)
+    if result.returncode == 3 and not direct:          # the debug board: it would only repeat someone's run
+        print("  skipped  " + (out.strip().splitlines() or [name])[-1], flush=True)
         return name, -1, []
-    if result.returncode == 4:          # the shared branch moved on while this waited its turn: not run, so not failed
-        print(f"  not run  {name}: " + (result.stdout.strip().splitlines() or [""])[-1], flush=True)
-        return name, -1, []
-    errors =len(re.findall(r"^SCRIPT ERROR", result.stdout, re.M))
+    if result.returncode == 4 and not direct:          # the shared branch moved on while this waited its turn: not run, so not failed
+        print(f"  not run  {name}: " + (out.strip().splitlines() or [""])[-1], flush=True)
+        return name, -2, []
+    errors = len(re.findall(r"^SCRIPT ERROR", out, re.M))
     if result.returncode != 0 and not failed:
         failed.append((passed + 1, "stopped without finishing (timeout)" if result.returncode == 124 else f"exit code {result.returncode}"))
     if errors and not any("script errors" in w for _, w in failed):
@@ -113,13 +156,20 @@ def main() -> int:
         return 0
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
-    unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--rerun-failed", "--anyway", "--watch")]
-    unknown += [a for a in args if not (a.startswith(("wing:", "feat:")) or a.removesuffix("@bath").split("+")[0].endswith("test"))]
+    unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in OPTIONS and not re.fullmatch(r"--jobs=[1-9]", a)]
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:")) or a in ("web", "paritylist", "audio", "castle")
+                                        or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")
         return 2
+    if "--list" in sys.argv:
+        for name in args or CHECKS:
+            print(f"{name}: {' '.join(command_for(name))}")
+        return 0
+    direct = "--direct" in sys.argv
+    jobs = next((int(a[7:]) for a in sys.argv if a.startswith("--jobs=")), 9)
     open_file = SHOTS / "failed.json"
-    waiting = unmerged()
+    waiting = [] if direct else unmerged()
     if waiting and "--anyway" not in sys.argv:
         print("merge these fixes first, so the run tests them:", ", ".join(waiting))
         return 2
@@ -139,12 +189,17 @@ def main() -> int:
     clock = time.time()
     total_pass = total_fail = 0
     failing: dict[str, list] = {}
+    not_run: list = []
     round_ = 2 if "--rerun-failed" in sys.argv else 1
     tested = version()
     print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
-    with ThreadPoolExecutor(max_workers=9) as pool:
+    if direct and any(name not in ("web", "paritylist") for name in todo):      # the data checks need no engine
+        subprocess.run([os.environ.get("GODOT", "godot"), "--headless", "--path", str(GAME), "--import"], capture_output=True, timeout=900)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
         for done in as_completed([pool.submit(run, name, round_) for name in todo]):
             name, passed, failed = done.result()
+            if passed == -2:
+                not_run.append(name)
             if passed < 0:
                 continue
             total_pass += passed
@@ -162,7 +217,9 @@ def main() -> int:
                 open_file.write_text(json.dumps({"version": tested, "checks": list(failing)}))
     open_file.write_text(json.dumps({"version": tested, "checks": list(failing)}))
     print(f"DONE in {time.time() - clock:.0f} s: {total_pass} passed, {total_fail} failed; to fix, merge, then --rerun-failed: {', '.join(failing) or 'none'}")
-    return 1 if failing else 0
+    if not_run:                  # a check that was never launched has not passed
+        print(f"NOT RUN ({len(not_run)}): {', '.join(not_run)}")
+    return 1 if failing else 2 if not_run else 0
 
 
 if __name__ == "__main__":
