@@ -131,6 +131,7 @@ func _ready() -> void:
 	residents.name = "Residents"
 	add_child(residents)
 	residents.setup(self, id)
+	_discoveries()
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
@@ -163,6 +164,13 @@ func _ready() -> void:
 	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+
+## the small things to find, read and try in this room (scripts/discover.gd), or the one-off search for where they go
+func _discoveries() -> void:
+	var d: Node = load("res://scripts/discover_bake.gd" if Slot.has(self, "--discoverbake") else "res://scripts/discover.gd").new()
+	d.name = "Discoveries"
+	add_child(d)
+	d.setup(self, id)
 
 func _index(n: Node) -> void:
 	if n is Node3D:
