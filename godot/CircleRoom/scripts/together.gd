@@ -106,6 +106,8 @@ func setup(r) -> void:
 # what was saved, taken in value by value: one of the wrong kind (a damaged or very old save) is left aside
 func take_saved(kept: Dictionary) -> void:
 	for k in kept:
+		if k == "version":      # of the file, not something they remember
+			continue
 		var v = kept[k]
 		if NAMES.has(k):
 			if v is Dictionary:
@@ -230,7 +232,7 @@ func save() -> void:
 		return
 	var f := FileAccess.open(SAVE, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify(memory))
+		f.store_string(JSON.stringify(memory.merged({"version": preload("res://scripts/keep.gd").VERSION}, true)))
 
 func fond(who: String, n: int) -> void:
 	var before := _level(who)
