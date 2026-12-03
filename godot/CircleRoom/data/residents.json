@@ -2338,19 +2338,19 @@
    "role": "Student, Astronomy",
    "age": "18",
    "model": "res://model/folk/moreau.glb",
-   "room": "dining-hall",
+   "room": "observatory",
    "fallback": "",
    "spot": [
-    6.0,
+    1.6,
     0,
-    5.4
+    -1.2
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    6.0,
-    3.6
+    0.0,
+    0.0
    ],
    "look": {
     "base": "man",
@@ -2364,7 +2364,7 @@
    },
    "wander": 2.0,
    "ready": true,
-   "note": "The Observatory on clear nights; at supper he is at the Dining Hall table with his star chart.",
+   "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
    "lines": [
     {

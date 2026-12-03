@@ -66,7 +66,7 @@ STAGE = {
         {"base": "woman", "height": 1.52, "girth": 0.92, "hair": "#6a2a7a", "clothes": "#2a2a3a"}),
     "hesketh": ("dining-hall", [1.2, 0, 5.0], [4.0, 4.5], "affectionate", "The kitchen is behind the serving hatch; she waits at it with the plates.",
         {"base": "woman", "height": 1.56, "girth": 1.22, "hair": "#c8c8c8", "clothes": "#b8433a"}),
-    "moreau": ("dining-hall", [6.0, 0, 5.4], [6.0, 3.6], "reserved", "The Observatory on clear nights; at supper he is at the Dining Hall table with his star chart.",
+    "moreau": ("observatory", [1.6, 0, -1.2], [0.0, 0.0], "reserved", "The Observatory, on clear nights.",
         {"base": "man", "height": 1.88, "girth": 0.82, "clothes": "#3a4a5a", "trousers": "#2a2a30", "hair": "#2a1e18", "glasses": 1, "scarf": "#3a9a4a"}),
     "brandt": ("potion-lab", [-1.0, 0, -0.2], [-0.3, 0.2], "reserved", "Potion Lab, bench six.",
         {"base": "man", "height": 1.84, "girth": 1.16, "clothes": "#7a5a3a", "trousers": "#3a3020", "hair": "#2a1a10", "apron": "#6a4a2a"}),
