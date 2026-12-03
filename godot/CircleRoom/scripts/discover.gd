@@ -43,6 +43,8 @@ func setup(r, id: String) -> void:
 	room_id = id
 	circle = id == "circle"
 	rng.seed = hash(id + "discover")
+	if Slot.has(self, "--nodiscover"):
+		return          # the room as it was, for comparing a check with and without
 	_recall()
 	var all = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
 	if all == null or not all.rooms.has(id):
@@ -165,7 +167,7 @@ func _entry(id: String, n: Node3D, off: Vector3, label: Callable, act: Callable)
 	if circle:
 		var hands = room.player.hands
 		hands.add("disc_" + id, func(): return n.to_global(off) if is_instance_valid(n) else Vector3(0, -99, 0), REACH,
-			func(): return label.call() if is_instance_valid(n) and n.is_visible_in_tree() else "", act, {"pri": -0.05})
+			func(): return label.call() if is_instance_valid(n) and n.is_visible_in_tree() else "", act, {"pri": -0.5})   # the room's own things always come first
 
 # ------------------------------------------------------------------ using things
 
@@ -1226,6 +1228,8 @@ func _secret(it: Dictionary, holder: Node3D) -> void:
 	s.mech = m
 	s["kind"] = mech_kind
 	_mech(m, mech_kind, it)
+	if m.get_node_or_null("Ledge") != null:
+		m.get_node("Ledge").visible = false
 	var steps: Array = it.steps
 	for i in steps.size():
 		var st: Dictionary = steps[i]
@@ -1257,7 +1261,7 @@ func _secret(it: Dictionary, holder: Node3D) -> void:
 	var r := Node3D.new()
 	r.name = "Keepsake"
 	m.add_child(r)
-	r.position = Vector3(0, 0.03, 0) if not s.kind in ["panel", "stone"] else Vector3(0, -0.05, -0.05)
+	r.position = Vector3(0, 0.03, 0) if not s.kind in ["panel", "stone"] else Vector3(0, -0.07, 0.04)
 	if m.get_meta("on") == "wall" and s.kind in ["box", "drawer", "puzzlebox", "riddlebox"]:
 		r.position = Vector3(0, -0.19, 0.1)
 	r.set_meta("on", "surface")
@@ -1274,6 +1278,7 @@ func _secret(it: Dictionary, holder: Node3D) -> void:
 func _mech(m: Node3D, kind: String, it: Dictionary) -> void:
 	match kind:
 		"panel":
+			_box(m, Vector3(0.3, 0.015, 0.09), _mat(Color(0.3, 0.19, 0.1), 0.6), Vector3(0, -0.08, 0.045)).name = "Ledge"    # the little shelf inside, swung out when it opens
 			var hinge := Node3D.new()
 			hinge.name = "Door"
 			hinge.position = Vector3(-0.2, 0, 0.012)
@@ -1283,6 +1288,7 @@ func _mech(m: Node3D, kind: String, it: Dictionary) -> void:
 			_box(hinge, Vector3(0.34, 0.44, 0.006), _mat(Color(0.35, 0.23, 0.13), 0.55), Vector3(0.2, 0, 0.012))
 			_box(hinge, Vector3(0.38, 0.03, 0.03), _mat(Color(0.32, 0.2, 0.11), 0.55), Vector3(0.2, 0.235, 0.004))
 		"stone":
+			_box(m, Vector3(0.22, 0.012, 0.08), _mat(Color(0.45, 0.43, 0.4), 0.9), Vector3(0, -0.08, 0.04)).name = "Ledge"
 			var b := Node3D.new()
 			b.name = "Door"
 			m.add_child(b)
@@ -1448,6 +1454,9 @@ func _open(sid: String, quiet: bool) -> void:
 		s.reward.position = Vector3(0, 0.075, 0.05)
 		s.reward.reparent(door, false)
 	s.reward.visible = not is_found(sid)
+	var ledge: Node3D = m.get_node_or_null("Ledge")
+	if ledge != null:
+		ledge.visible = true
 	if not quiet:
 		var snd: String = {"panel": "door_creak_open.ogg", "stone": "door_stone.ogg", "drawer": "drawer_open.ogg"}.get(s.kind, "wings/foley/drawer_open.ogg")
 		_sound(m, snd, -6.0)

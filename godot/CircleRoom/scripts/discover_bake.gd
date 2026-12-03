@@ -170,6 +170,16 @@ func _avoid() -> Array:
 		for t in room.data.ix:
 			if t.has("pos"):
 				out.append(Vector3(t.pos[0], t.pos[1], t.pos[2]))
+	# the circle room: everything on the walker's list (candles, seats, the stove, the shelf ...) and the folding furniture
+	var hands = room.player.get("hands") if room.get("player") != null else null
+	if hands != null:
+		for t in hands.list:
+			var p = t.pos.call()
+			if p is Vector3 and p.y > -50.0 and not str(t.id).begins_with("disc_"):
+				out.append(p)
+	if room.get("data") != null and room.data.has("prompts"):
+		for t in room.data.prompts:
+			out.append(Vector3(t.pos[0], t.pos[1], t.pos[2]))
 	return out
 
 func _thin(list: Array, gap: float, avoid: Array) -> Array:
@@ -187,7 +197,7 @@ func _thin(list: Array, gap: float, avoid: Array) -> Array:
 		var p := Vector3(s[0], s[1], s[2])
 		var ok := true
 		for a in avoid:
-			if p.distance_to(a) < 0.45:
+			if p.distance_to(a) < (0.75 if id == "circle" else 0.45):
 				ok = false
 				break
 		if ok:
