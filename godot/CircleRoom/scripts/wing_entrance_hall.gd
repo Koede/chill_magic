@@ -5,6 +5,7 @@ extends Node
 ## plays back from the export.
 
 const Castle := preload("res://scripts/castle.gd")
+const Dress := preload("res://scripts/entrance_dress.gd")
 const DOORS := 0
 const FOUNDERS := 1
 const PASSAGE := 2
@@ -32,12 +33,12 @@ const STAIR := [8.15, 9.45, 5.0, 1.5]     # x from and to, foot z, head z
 const ROWS := [[0, 1.52, 5.04], [1, 1.1, 1.44]]   # the stair's part of each floor: level, z from, z to
 ## what is outside, and how much of the room's own bounced light to keep, by mood (the web's numbers are for another renderer)
 const OUTSIDE := {
-	"drizzle": {"zen": Color(0.05, 0.07, 0.15), "hor": Color(0.17, 0.21, 0.32), "sea": Color(0.05, 0.08, 0.13), "shine": Color(0.62, 0.68, 0.85), "moon": 1.0, "sun": 0.0, "lamp": 1.0, "cloud": 0.5, "rain": 0.25, "fill": 3.0},
-	"rain": {"zen": Color(0.06, 0.08, 0.14), "hor": Color(0.17, 0.20, 0.28), "sea": Color(0.05, 0.08, 0.12), "shine": Color(0.5, 0.55, 0.68), "moon": 0.5, "sun": 0.0, "lamp": 1.0, "cloud": 0.85, "rain": 0.6, "fill": 3.0},
-	"storm": {"zen": Color(0.05, 0.06, 0.09), "hor": Color(0.14, 0.16, 0.20), "sea": Color(0.04, 0.06, 0.08), "shine": Color(0.4, 0.44, 0.5), "moon": 0.0, "sun": 0.0, "lamp": 1.0, "cloud": 1.0, "rain": 1.0, "fill": 2.8},
-	"time_dawn": {"zen": Color(0.36, 0.42, 0.58), "hor": Color(0.88, 0.70, 0.64), "sea": Color(0.28, 0.36, 0.46), "shine": Color(1.0, 0.82, 0.7), "moon": 0.0, "sun": 0.5, "lamp": 0.6, "cloud": 0.5, "rain": 0.15, "fill": 0.8},
-	"time_day": {"zen": Color(0.42, 0.58, 0.76), "hor": Color(0.76, 0.83, 0.88), "sea": Color(0.24, 0.40, 0.50), "shine": Color(1.0, 0.98, 0.9), "moon": 0.0, "sun": 0.0, "lamp": 0.0, "cloud": 0.7, "rain": 0.15, "fill": 0.42},
-	"time_gold": {"zen": Color(0.42, 0.38, 0.58), "hor": Color(1.0, 0.70, 0.42), "sea": Color(0.36, 0.32, 0.42), "shine": Color(1.0, 0.75, 0.45), "moon": 0.0, "sun": 1.0, "lamp": 0.5, "cloud": 0.45, "rain": 0.1, "fill": 0.75},
+	"drizzle": {"zen": Color(0.05, 0.07, 0.15), "hor": Color(0.17, 0.21, 0.32), "sea": Color(0.05, 0.08, 0.13), "shine": Color(0.62, 0.68, 0.85), "moon": 1.0, "sun": 0.0, "lamp": 1.0, "cloud": 0.5, "rain": 0.25, "fill": 1.3},
+	"rain": {"zen": Color(0.06, 0.08, 0.14), "hor": Color(0.17, 0.20, 0.28), "sea": Color(0.05, 0.08, 0.12), "shine": Color(0.5, 0.55, 0.68), "moon": 0.5, "sun": 0.0, "lamp": 1.0, "cloud": 0.85, "rain": 0.6, "fill": 1.25},
+	"storm": {"zen": Color(0.05, 0.06, 0.09), "hor": Color(0.14, 0.16, 0.20), "sea": Color(0.04, 0.06, 0.08), "shine": Color(0.4, 0.44, 0.5), "moon": 0.0, "sun": 0.0, "lamp": 1.0, "cloud": 1.0, "rain": 1.0, "fill": 1.15},
+	"time_dawn": {"zen": Color(0.36, 0.42, 0.58), "hor": Color(0.88, 0.70, 0.64), "sea": Color(0.28, 0.36, 0.46), "shine": Color(1.0, 0.82, 0.7), "moon": 0.0, "sun": 0.5, "lamp": 0.6, "cloud": 0.5, "rain": 0.15, "fill": 1.0},
+	"time_day": {"zen": Color(0.42, 0.58, 0.76), "hor": Color(0.76, 0.83, 0.88), "sea": Color(0.24, 0.40, 0.50), "shine": Color(1.0, 0.98, 0.9), "moon": 0.0, "sun": 0.0, "lamp": 0.0, "cloud": 0.7, "rain": 0.15, "fill": 1.05},
+	"time_gold": {"zen": Color(0.42, 0.38, 0.58), "hor": Color(1.0, 0.70, 0.42), "sea": Color(0.36, 0.32, 0.42), "shine": Color(1.0, 0.75, 0.45), "moon": 0.0, "sun": 1.0, "lamp": 0.5, "cloud": 0.45, "rain": 0.1, "fill": 1.0},
 }
 const PANES := ["n223", "n239", "n338"]                      # the two tall windows and the fanlight
 const PAINTED := ["n224", "n225", "n240", "n241", "n339", "n340", "n341", "n494"]   # the web's flat boards; n494: a second runner in the first one's place
@@ -75,10 +76,16 @@ func setup(r: Node3D) -> void:
 	_rain()
 	_outside()
 	_room()
+	Dress.dress(self)
 	room.data.ix[DOORS].box = [Vector3(5, 1.55, 7.9), Vector3(1.15, 1.55, 0.06)]
 	room.data.ix[FOUNDERS].box = [Vector3(1.9, 1.65, 0.06), Vector3(1.0, 1.35, 0.06)]
 	room.data.ix[PASSAGE].box = [Vector3(1.9, 1.3, -0.2), Vector3(0.85, 1.2, 0.2)]
 	room.data.ix[3].box = [Vector3(0.05, GY + 1.05, 0.8), Vector3(0.05, 1.05, 0.45)]
+	# the web's cones are wide (0.5 to 0.65, up to 60 degrees off): prompts showed for the great doors while you faced the
+	# coat rack, the oilskin on the windows. Every thing here is aimed at by its nearest point, so a narrower cone is fair
+	for t in room.data.ix:
+		if float(t.get("cone", 0.62)) > 0.0:
+			t.cone = maxf(float(t.get("cone", 0.62)), 0.86)
 	_ask()
 	# what moves with the lantern or sways in the web room was saved as swaying: it is worked out here instead
 	for n in ["n352", "n362", "n363", "n364", "n365"]:
@@ -690,8 +697,27 @@ func _hang(mesh: ArrayMesh, sides: int, profile: Array, folds: int, depth: float
 	st.generate_normals()
 	return st.commit(mesh)
 
+## lamp light by hour, and the sun's colour (the web keeps every lamp at full strength all day and lights the golden hour
+## with the moon's blue): lamps dim in daylight, the big lantern no longer floods the hall white at night
+const LAMPS := {"time_day": 0.35, "time_dawn": 0.6, "time_gold": 0.55}
+const LANTERN_AT_NIGHT := 0.45
+const SUN := {"time_day": Color(1.0, 0.95, 0.86), "time_dawn": Color(1.0, 0.78, 0.68), "time_gold": Color(1.0, 0.66, 0.36)}
+const MOON := Color(0.45, 0.56, 0.85)
+
+func light_scale(n: String) -> float:
+	var id: String = "" if room.mood < 0 else room.data.moods[room.mood].id
+	if n in ["n351", "n363", "n459", "n468", "n477"]:
+		return LAMPS.get(id, LANTERN_AT_NIGHT if n == "n363" else 1.0)
+	return 1.0
+
 func mood(id: String) -> void:
 	var o: Dictionary = OUTSIDE.get(id, OUTSIDE.rain)
+	room.lights.n497.light_color = SUN.get(id, MOON)
+	for n in PAINTED:      # each hour's looks show the web's painted rain boards again: the panes paint their own rain
+		room.nodes[n].visible = false
+	room.env.ssil_enabled = true
+	room.env.ssil_intensity = 1.2
+	room.env.ssao_intensity = 2.4
 	for m in views:
 		for k in o:
 			if k != "fill":
@@ -761,8 +787,9 @@ func _process(dt: float) -> void:
 		idle = randf_range(7.0, 19.0)
 		if not opening and face_t <= 0.0:
 			_face(1, 0.9)
-			if randf() < 0.3 and room.toast_t <= 0.0:
-				room.say(MUMBLE, 3.0)
+			# heard only near the portrait, on the hall floor, and not for long
+			if randf() < 0.3 and room.toast_t <= 0.0 and me.level == 0 and me.pos.distance_to(Vector2(1.9, 0.1)) < 4.5:
+				room.say(MUMBLE, 2.4)
 	# the lantern hangs on its chain, and its flames and light with it
 	var y: float = room.nodes.n360.position.y * 2.0 - 7.6
 	room.nodes.n352.position.y = y + sin(room.clock * 0.6) * 0.006

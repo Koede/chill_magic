@@ -471,6 +471,8 @@ func photo(n: String, from: Vector3, at: Vector3) -> void:
 func solid(m: Material) -> bool:
 	if m is BaseMaterial3D:
 		return m.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and not m.resource_name.begins_with("fx_")
+	if m is ShaderMaterial and m.shader != null and m.shader.resource_path.ends_with("grain.gdshader"):
+		return true      # painted timber laid in the world (the Entrance Hall's stair): solid wood
 	return m == null
 
 func _bodies(n: Node) -> void:

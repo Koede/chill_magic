@@ -296,6 +296,8 @@ func set_light(n: String, l: Dictionary) -> void:
 		var energy: float = l.intensity * tune.light
 		if data.physical:
 			energy /= PI
+		if extra != null and extra.has_method("light_scale"):      # a room's own balance by hour (the Entrance Hall's)
+			energy *= extra.light_scale(n)
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)
