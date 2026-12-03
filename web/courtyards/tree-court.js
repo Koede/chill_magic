@@ -1,5 +1,5 @@
 // The Tree Court (design bible section 6, blueprint "tree"): an 18 x 11 m wild court around a 600-year-old bigleaf maple.
-// x runs east, z south, y up. The maple's trunk is at (7.2, 5.2). The west wing door is in the south wall (x = 8); the garden gate is in the west wall (z = 4.5).
+// x runs east, z south, y up. The maple's trunk is at (7.2, 5.2). The west wing door (to the Dining Hall) is in the south wall (x = 8); the garden gate is in the west wall (z = 4.5).
 (function () {
 'use strict';
 const K = CourtKit, T = K.T, P = K.props, rnd = K.rnd, rr = K.rr, clamp = K.clamp, lerp = K.lerp;
@@ -105,7 +105,7 @@ P.ivy(scene, 3.0, 11, 'N', 5, .2, 6.2, 340); P.ivy(scene, 14, 11, 'N', 6, .2, 6.
   box(.1, 2.4, 1.6, oak, .12, 1.2, 0, gate, 1.2); const lun2 = new T.Mesh(new T.CircleBufferGeometry(.8, 20, 0, Math.PI), oak); lun2.rotation.y = Math.PI / 2; lun2.position.set(.18, 2.4, 0); gate.add(lun2);
   P.lantern(W, scene, 8.55 + 1.3, 2.4, 10.85, { power: 36, light: true }); P.lantern(W, scene, .75, 2.4, 4.5 + 1.3, { power: 36, light: true });
 }
-W.addInteract({ pos: new T.Vector3(8.55, 1.3, 10.9), radius: 2.0, cone: .4, label: 'Try the west wing door', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../herbology/index.html?from=tree-court', 'The west wing door is stuck. The corridor beyond is still being laid out.') : W.say('The west wing door is stuck.', 'The corridor beyond is still being laid out.') });
+W.addInteract({ pos: new T.Vector3(8.55, 1.3, 10.9), radius: 2.0, cone: .4, label: 'Go in by the west wing door', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../dining-hall/index.html?from=tree-court', 'The west wing door is stuck. Damp has swollen it into its frame.') : W.say('The west wing door is stuck.', 'Damp has swollen it into its frame.') });
 W.addInteract({ pos: new T.Vector3(.3, 1.3, 4.5), radius: 1.9, cone: .4, label: 'Go through the garden gate', use: () => window.Wrenhaven && Wrenhaven.polish ? Wrenhaven.polish.go('../garden/index.html?from=tree-court', 'The garden gate is stuck. Roots have grown through the hinges.') : W.say('The garden gate is stuck.', 'Roots have grown through the hinges.') });
 
 // ------------------------------------------------------------------ the ancient maple

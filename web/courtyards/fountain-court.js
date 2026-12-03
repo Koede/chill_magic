@@ -444,7 +444,8 @@ W.onTime = name => { if (name === 'dawn' && pending > 0) { placeGlass(pending); 
 // coin flight
 const coinMat = K.std(0xc07a3a, { roughness: .35, metalness: .9 });
 let coinFly = null, coinSrcT = 0;
-W.addInteract({ pos: new T.Vector3(FX, 1.1, FZ), radius: 3.3, cone: .55, enabled: () => !coinFly, label: 'Toss a coin into the fountain',
+// looking up at the heron (pitch over .3) hands the prompt to the heron
+W.addInteract({ pos: new T.Vector3(FX, 1.1, FZ), radius: 3.3, cone: .55, enabled: () => !coinFly && W.player.pitch < .3, label: 'Toss a coin into the fountain',
   use: () => {
     const c = new T.Mesh(new T.CylinderBufferGeometry(.016, .016, .003, 14), coinMat); c.rotation.x = Math.PI / 2; scene.add(c);
     const a = Math.random() * 6.283, r = Math.random() * .9;

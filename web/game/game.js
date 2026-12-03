@@ -12,7 +12,7 @@
     'bathhouse': {},  // the Lantern Bath: self-contained, unloaded with its frame (LB.dispose on pagehide)
     'greenhouse': {},   // the pantry's magic door, both ways
     'dining-hall': {}, 'entrance-hall': {}, 'headmaster': {}, 'observatory': {},   // kitchen arch -> halls -> office -> Star Tower stair
-    'tree-court': {}, 'garden': {}   // joined to each other; no room in the shell has a door to either yet
+    'tree-court': {}, 'garden': {}   // dining hall north door -> tree court -> garden gate
   };
   var $ = function (id) { return document.getElementById(id); };
   var home = $('home'), visit = $('visit'), fade = $('fade'), say = $('say');

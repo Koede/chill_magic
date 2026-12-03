@@ -34,7 +34,8 @@ Arriving with `?from=attic` or `?from=balcony` puts you in front of that exit in
 | Entrance Hall | east arch (cloister) | Fountain Court |
 | Entrance Hall | upstairs gallery door | Headmaster's Office |
 | Fountain Court | hall door | Entrance Hall |
-| Tree Court | west wing door | Herbology |
+| Tree Court | west wing door | Dining Hall |
+| Dining Hall | north oak door (between alcove arch and first window) | Tree Court |
 | Headmaster | west door / east door | Entrance Hall / Observatory |
 | Observatory | oak door | Headmaster |
 | Herbology | corridor door | Entrance Hall |

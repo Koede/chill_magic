@@ -626,7 +626,7 @@ things.push({ pos: new T.Vector3(CH.x, 1.0, CH.z + .9), range: 1.6, chairOnly: t
 // the ladder
 things.push({ pos: new T.Vector3(0, 1.5, BZ0 + .62), range: 1.8, walkOnly: true, follow: 'ladder', label: () => 'roll the ladder along the rail', act: () => {
   S.ladderT = S.ladderT === LAD_STOPS[0] ? LAD_STOPS[1] : LAD_STOPS[0]; sfx.roll(); } });
-things.push({ pos: new T.Vector3(0, .25, BZ0 + .95), range: 1.8, walkOnly: true, follow: 'ladder', label: () => Math.abs(S.ladderX - S.ladderT) < .05 ? 'climb the ladder' : null, act: () => settle('ladder') });
+things.push({ pos: new T.Vector3(0, .8, BZ0 + .95), range: 1.8, walkOnly: true, follow: 'ladder', label: () => Math.abs(S.ladderX - S.ladderT) < .05 ? 'climb the ladder' : null, act: () => settle('ladder') });
 things.push({ pos: lostBook.position, range: 1.3, ladderOnly: true, label: () => S.hasVol || S.volBack ? null : 'take the green book lying up here', act: () => {
   S.hasVol = true; lostBook.visible = false; sfx.paper(); found('ladder', 'Volume II of a green set, lying on top of the bookcases where no one could see it.'); } });
 things.push({ pos: new T.Vector3(SET.x, SET.y + .15, BZ0 + .15), range: 1.5, label: () => S.volBack ? (S.drawerT ? null : null) : (S.hasVol ? 'put volume II back between I and III' : 'look at the green set (II is missing)'), act: () => {

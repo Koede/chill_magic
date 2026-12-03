@@ -2574,7 +2574,7 @@ async function together(g) { const n = g.name, F = MEM.flags, opts = [];
   opts.push(['Look at the stars together', 'stars'], ['Spin the bottle, all three of us', 'bottle']); if (EXTRA.mem) opts.push(['What you remember about me\u2026', 'mem']); opts.push(['Never mind', null]);
   const c = await choose('Together', opts); if (c === 'bottle') { await spinBottle(g); return c; } if (c && EXTRA[c]) await EXTRA[c](g); }
 things.push({ get pos() { return V(bedRig.position.x - 2.71, .8, 1.365); }, range: 2.6, walkOnly: true, label: () => !MEM.flags.pin && true ? 'pick up the hairpin' : null, act: takeHairpin });
-things.push({ get pos() { return this.p || (this.p = recW('bed', .45, 1.4, 4.31)); }, range: 3.3, wide: true, walkOnly: true, label: () => CO.violet ? null : 'pick a violet from the jar', act: takeViolet });
+things.push({ get pos() { return this.p || (this.p = recW('bed', .45, 1.4, 4.31)); }, range: 3.3, wide: true, pri: .3, walkOnly: true, label: () => CO.violet ? null : 'pick a violet from the jar', act: takeViolet });
 
 // ---------- spin the bottle ----------
 // HOOKS: (paste this file directly after the company section; it needs nothing else added to run)

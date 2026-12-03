@@ -288,6 +288,12 @@ let gather = 0, gatherTarget = 0, beckoned = null;
 function fcLit() { return H.S.tod === 'night' || H.S.tod === 'dawn' || S.candlesOn; }
 
 // ---------------------------------------------------------------- things to do
+// the garden door in the north wall, between the alcove arch and the first window: an oak door out to the Tree Court
+(function () {
+  box(3.3, 4.3, 0, 2.3, .0, .1, M.dark, R); box(3.4, 4.2, 0, 2.2, .02, .14, M.oak, R);
+  [.5, 1.1, 1.7].forEach(y => box(3.4, 4.2, y - .03, y + .03, .13, .16, M.iron, R));
+  box(4.05, 4.1, 1.0, 1.2, .15, .2, M.brass, R);
+})();
 const spawnHall = new T.Vector3(15.3, 0, 4);
 function nearestChair() { const p = H.player; let best = null, d = 1e9; chairs.forEach(c => { const dd = Math.hypot(c.x - p.x, c.z - p.z); if (dd < d) { d = dd; best = c; } }); return best; }
 function readChart() { H.readPage('<p class="date">Midwinter Feast, seating (unfinished)</p><ul><li>Mother Hesketh, at the head, near the kitchen door</li><li>Tobiah, beside her “so he stops sulking”</li><li>Wren? (crossed out, then written again, then crossed out)</li><li>Elenwë: “as far from the soup as I can arrange it”</li><li>Pip: “beside the fire, not beside the soup”</li><li>and a gap, where the pen was put down, and a ring from a cup</li></ul>'); H.found('chart', 'The half-finished seating chart is from a feast long past, and the ink is still wet at the bottom, somehow.', 'The seating chart: half-finished, from a feast long past. Pip is not to sit beside the soup.'); }
@@ -312,6 +318,7 @@ const things = [
   // west: kitchen, east: hall
   { pos: new T.Vector3(.1, 1.2, 3.0), r: 2.4, cone: .62, label: 'go west to the Kitchen', on: () => H.player.y < 2, act: () => H.leaveTo('../kitchen/index.html' + H.carry('&from=dining'), 'The kitchen door is stuck: swollen with damp, or locked by someone with flour on their hands. (Not built yet.)') },
   { pos: new T.Vector3(15.9, 1.2, 4.0), r: 2.4, cone: .62, label: 'go east to the Entrance Hall', on: () => H.player.y < 2, act: () => H.leaveTo('../entrance-hall/index.html' + H.carry('&from=dining'), 'The door to the hall is stuck. (The Entrance Hall isn’t linked here.)') },
+  { pos: new T.Vector3(3.85, 1.2, .2), r: 2.4, cone: .62, label: 'go out to the Tree Court', on: () => H.player.y < 2 && H.player.z > .1, act: () => H.leaveTo('../tree-court/index.html?from=dining', 'The garden door is stuck: damp has swollen it into its frame. Try again in a moment.') },
   { pos: new T.Vector3(.1, 1.5, 5.2), r: 2.3, cone: .6, label: () => hatchTarget ? 'slide the serving hatch shut' : 'slide the serving hatch up', on: () => H.player.y < 2, act: () => { hatchTarget = hatchTarget ? 0 : 1; H.sfx('drawer', .5, .9); if (hatchTarget) H.note('The hatch slides up on a smell of bread and woodsmoke, and a clatter of pans. “Not YET!” calls someone, kindly.', 5000); H.found('hatch', 'The serving hatch slides up onto the kitchen: warm light, and a voice telling you supper is not yet.', 'The serving hatch: it opens onto the kitchen, where supper is never quite ready.'); } },
   { pos: () => { const c = nearestChair(); return new T.Vector3(c.x, .8, c.z); }, r: 1.7, cone: .55, label: () => { const c = nearestChair(); return c.g.userData.heart ? 'sit in the chair with the carved heart' : 'sit at the table'; }, on: () => H.player.y < 2 && !H.S.seat, act: () => { const c = nearestChair(); sitAt(c); if (c.g.userData.heart) H.found('heart', 'Someone carved a small heart into the back of this chair, long ago.', 'The ladder-back chair with a carved heart.'); } },
   { pos: new T.Vector3(8.0, 1.2, 4.0), r: 3.4, cone: .3, label: () => S.food ? 'take another piece of bread' : 'take a piece of bread', on: () => H.player.y < 2, act: () => { S.food = (S.food || 0) + 1; H.sfx('cloth', .3, 1.2); H.note(S.food === 1 ? 'The bread is still warm, which is impossible, since no one is here. You eat it anyway.' : 'It’s very good bread.', 4000); } },
@@ -391,6 +398,6 @@ H.run({
   onKit(kit) { shafts = [[2.4, [4.2, .1, 6.0]], [5.4, [7.4, .1, 6.2]], [8.4, [10.4, .1, 6.2]]].map(([dx, to]) => kit.addShaft({ from: new T.Vector3(dx + 3.4, 2.8, -.2), to: new T.Vector3(to[0] + 3.4, to[1], to[2]), size: [1.1, 2.6], intensity: 0 })); shafts.forEach(m => { m.visible = false; }); kit.addDust({ box: new T.Box3(new T.Vector3(3, .3, .3), new T.Vector3(14, 4.2, 7)), count: 320, axis: { from: new T.Vector3(8, 2.8, -.2), to: new T.Vector3(10.4, .1, 6.2), radius: 3.5 } }); },
   onBegin() { H.note(fcLit() ? 'Candles hang in the dark under the beams, and the hearth is lit. Nobody is eating.' : 'The hall is quiet. After sunset the candles would wake.', 4800); }
 });
-function Q_spawn() { const q = H.Q.get('at'); if (q === 'alcove') { return { x: 1.7, z: -.2, yaw: Math.PI, pitch: .0 }; } if (q === 'gallery') { return { x: 14.8, z: 4, yaw: Math.PI / 2, pitch: -.1 }; } if (H.Q.get('from') === 'kitchen') return { x: .9, z: 3.0, yaw: -Math.PI / 2, pitch: 0 }; return { x: 15.1, z: 4, yaw: Math.PI / 2, pitch: -.02 }; }
+function Q_spawn() { const q = H.Q.get('at'); if (q === 'alcove') { return { x: 1.7, z: -.2, yaw: Math.PI, pitch: .0 }; } if (q === 'gallery') { return { x: 14.8, z: 4, yaw: Math.PI / 2, pitch: -.1 }; } if (H.Q.get('from') === 'tree-court') return { x: 3.85, z: 1.0, yaw: Math.PI, pitch: 0 }; if (H.Q.get('from') === 'kitchen') return { x: .9, z: 3.0, yaw: -Math.PI / 2, pitch: 0 }; return { x: 15.1, z: 4, yaw: Math.PI / 2, pitch: -.02 }; }
 }
 })();
