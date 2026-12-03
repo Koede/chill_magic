@@ -504,8 +504,8 @@ function quad(a, b, c, d, mat, uvScale) {
   const m = new T.Mesh(g, mat); m.receiveShadow = true; room.add(m); return m;
 }
 
-// ---------- windows: one shader paints the weather, the sea and the drops ----------
-const EXT = { mats: [], k: 0, frame: null, tex: null, cam: null };      // the 3D world outside, seen through the seaward windows
+// ---------- windows: one shader paints the weather, the forest canopy and the drops ----------
+const EXT = { mats: [], k: 0, frame: null, tex: null, cam: null };      // the 3D world outside, seen through the seaward windows (only with ?ext: the forest canopy is painted by default)
 const winU = { uExt: { value: null }, uTime: { value: 0 }, uRain: { value: .6 }, uFlash: { value: 0 }, uGold: { value: 0 }, uDawn: { value: 0 }, uWarm: { value: 0 }, uLens: LENSU };
 const WIN_VS = `varying vec3 vW; varying vec2 vUv; varying vec4 vClip; uniform vec2 uSize;
 void main(){ vUv = uv*uSize; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; vClip = gl_Position; }`;
@@ -546,6 +546,14 @@ vec3 runs(vec2 uv, float t, float sc, float dens){
   float m = max(head, trail*.6);
   return vec3(dp/rad*head + vec2(x/rad,0.)*trail*.6, m);
 }
+vec2 crownH(vec2 gp){      // x: height of the crowns (0 in the seams), y: leaf texture
+  vec2 q = (gp+(vec2(fbm(gp*.02),fbm(gp*.02+5.))-.5)*40.)/22.;
+  vec2 iq = floor(q), fq = fract(q); float m1 = 9., m2 = 9.;
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g = vec2(float(i),float(j)); vec2 o = vec2(h21(iq+g+2.1), h21(iq+g+9.3)); float dd2 = length(g+o*.9+.05-fq); if(dd2 < m1){ m2 = m1; m1 = dd2; } else if(dd2 < m2) m2 = dd2; }
+  float dome = clamp(1.-m1*1.1,0.,1.), gap = ss(.0,.4,m2-m1+(fbm(gp*.3)-.5)*.3);
+  float leaf = fbm(gp*.5)*.7+fbm(gp*2.2)*.6;
+  return vec2((dome*.85+.15*fbm(gp*.2))*(.4+.6*gap)+.12*leaf, leaf);
+}
 vec3 sky(vec3 d){
   float y = d.y; float az = atan(d.x, d.z);
   vec3 zen = mix(mix(vec3(.060,.092,.14), vec3(.20,.20,.25), uGold), vec3(.46,.44,.56), uDawn);
@@ -558,33 +566,63 @@ vec3 sky(vec3 d){
   col += uGold*(vec3(1.,.5,.18)*pow(sdot,6.)*1.1 + vec3(1.,.8,.5)*pow(sdot,90.)*1.6);
   col += uFlash*vec3(.75,.85,1.)*(.35+cl);
   vec3 fog = mix(hor, zen, .35)*1.1 + uFlash*.3;
-  if(y < 0.){
-    float k = clamp(-y*5.,0.,1.);
-    vec3 sea = mix(hor*.5, vec3(.012,.026,.03)+zen*.25, pow(k,.4));
-    float wv = vnoise(vec2(az*60., 3./(-y+.03)+uTime*.6));
-    sea *= .8+.4*wv;
-    sea += uGold*vec3(1.,.55,.2)*pow(max(1.-abs(az-atan(sd.x,sd.z))*3.,0.),3.)*wv*(1.-k)*.9;
-    col = sea + uFlash*vec3(.2,.25,.3)*wv;
+  // a forest of giant trees: we sit among the crowns, and the canopy rolls away below
+  vec3 leafLit = mix(mix(vec3(.17,.30,.12), vec3(.62,.46,.16), uGold), vec3(.38,.42,.30), uDawn);
+  vec3 leafDark = mix(vec3(.018,.050,.040), vec3(.06,.07,.04), uGold);
+  vec3 sunC = mix(vec3(.20,.24,.30), mix(vec3(1.,.62,.28), vec3(1.,.72,.62), uDawn), clamp(uGold+uDawn,0.,1.));
+  float lightK = .30+.7*clamp(uGold*1.3+uDawn*.9+.15,0.,1.);
+  if(y < .02){
+    float ky = max(-y,.012);
+    vec2 gp = d.xz*(170./ky);
+    vec2 h0 = crownH(gp), h1 = crownH(gp+vec2(3.5,2.))*1.0;            // height of the crowns here, and a step toward the light
+    float slope = clamp((h0.x-h1.x)*3.2+.5,0.,1.);                     // faces turned to the light are bright, the far side dark
+    float lum = (.10+.9*h0.x)*(.35+1.0*h0.y)*(.35+.9*slope);
+    vec3 can = mix(leafDark, leafLit*(.65+.7*h0.y), clamp(lum*lightK*1.9,0.,1.));
+    can += sunC*pow(slope,3.)*h0.x*.16*lightK;
+    float idc = h0.y, leaf = h0.y;
+    float sway = .5+.5*vnoise(gp*.08+vec2(uTime*.05,0.));
+    can *= .9+.2*sway;
+    float dist = clamp(ky*16.,0.,1.);               // near the horizon the forest hazes out
+    vec3 mist = mix(hor, zen, .25)*1.05 + uFlash*.3;
+    col = mix(mist*.95, can, ss(0.,1.,dist)*.9+.1);
+    col += uFlash*vec3(.2,.25,.3)*leaf;
   }
-  // sea stacks and the far headland
-  float st = 0.;
-  st = max(st, .085*(1.-pow(abs((az+.30)/.045),2.2)));
-  st = max(st, .050*(1.-pow(abs((az+.18)/.030),2.0)));
-  st = max(st, .120*(1.-pow(abs((az-.42)/.060),2.6)));
-  st = max(st, .028*(1.-pow(abs((az-.05)/.020),2.0)));
-  st += (vnoise(vec2(az*90.,1.))-.5)*.012*step(.001,st);
-  float head = .035*ss(.62,.95,az) + .02*ss(-.7,-1.2,az);
-  float land = max(st, head);
-  if(y > -.035 && y < land-.02) col = mix(vec3(.010,.012,.016)+hor*.05, col, .0);
-  // north side: the dark line of the firs
-  float firs = .09+.05*vnoise(vec2(az*40.,3.));
-  if(abs(az) > 2.0 && y < firs) col = vec3(.008,.014,.012)+hor*.03;
-  // lighthouse on the headland
-  vec3 ld = normalize(vec3(sin(.86), .048, cos(.86)));
-  float la = acos(clamp(dot(d,ld),-1.,1.));
-  float sweep = pow(.5+.5*cos(uTime*.55), 24.);
-  col += vec3(1.,.9,.7)*(exp(-la*220.)*(.35+2.2*sweep) + exp(-la*14.)*sweep*.22)*(1.-.75*uGold)*(1.-.85*uDawn);
-  col = mix(col, fog, exp(-abs(y)*9.)*(.25+.45*uRain));
+  // banks of crowns, one behind another, each paler and bumpier than the one in front: giant trees seen from high up
+  for(int L=0;L<5;L++){
+    float fl = float(L), nr = fl/4.;
+    float ridge = .52 - .15*fl + .12*fbm(vec2(az*(2.2+.9*fl)+fl*9., fl*3.3)) + .035*vnoise(vec2(az*(26.+9.*fl), fl))*(1.-.4*nr);
+    if(y < ridge){
+      float depth = ridge - y;
+      float tex = fbm(vec2(az*(70.+30.*fl), y*(60.+25.*fl)+fl*4.));
+      float top = ss(.10, .0, depth*(1.+.7*fl));          // sunlit upper surfaces of the crowns
+      float lite = (.35+.9*tex)*(.40+.9*top)*lightK;
+      vec3 c = mix(leafDark*(1.+2.*nr), leafLit*(.55+.5*tex), clamp(lite*(.8+.5*nr),0.,1.));
+      vec3 hz2 = mix(hor, zen, .2)*(.9+uFlash);
+      float far = clamp(1.-.2*fl*(1.+.3*uRain), .0, 1.);
+      col = mix(hz2*.9, c, clamp(.30+.72*nr+.0*far,0.,1.));
+    }
+  }
+  // the great trunks: huge pillars that climb out of the canopy and spread their own crowns far above
+  for(int L=0;L<3;L++){
+    float fl = float(L);
+    float sc = 3.2+fl*2.3, cell = floor(az*sc+fl*7.), fx = fract(az*sc+fl*7.);
+    float rnd = h21(vec2(cell, fl+11.));
+    if(rnd > .75-.1*fl) continue;
+    float cx = .25+.5*h21(vec2(cell, fl+3.)), wd = (.05+.05*h21(vec2(cell,fl+5.)))*(1.+.4*fl);
+    float topY = .30+.5*h21(vec2(cell,fl+8.)) + fl*.05;
+    float dx = abs(fx-cx)/sc;
+    float trunkW = wd*.55*(1.+(.35-clamp(y,-.1,.6))*.5);
+    float bark = vnoise(vec2(az*340.+fl*13., y*9.));
+    float inTrunk = step(dx, trunkW)*step(y, topY)*step(-.18,y);
+    float cr = length(vec2(dx*1.1, (y-topY)*.55)) ;
+    float crown = ss(.20+.07*fl, .02, cr + (fbm(vec2(az*90.+fl*5., y*40.))-.5)*.05);
+    float hz = clamp(.12+fl*.28, 0., .8);
+    vec3 trunkC = mix(vec3(.070,.050,.038)*(.8+.5*bark), hor*.6, hz);
+    vec3 crownC = mix(mix(leafDark*1.2, leafLit*.55, crown*.7), hor*.7, hz);
+    col = mix(col, trunkC, inTrunk);
+    col = mix(col, crownC, crown*step(-.02,y)*.9);
+  }
+  col = mix(col, fog, exp(-abs(y)*7.)*(.22+.4*uRain));
   // rain falling outside
   float fall = vnoise(vec2(az*240.+y*12., y*9.+uTime*7.));
   col += pow(fall,9.)*uRain*.06*(1.+2.*uGold+3.*uFlash);
@@ -1753,7 +1791,7 @@ const WORDS = {
 <p>The stove is laid but not lit. Matches in my pocket, two candles already going on the sills.</p>
 <p>Found on my pillow: one hairpin, silver, a small wren on the end of it. I have not asked whose.</p>
 <p>The room keeps its furniture in the walls. The bed rolls out of one, the desk folds out of another, and the tea table comes up through the rug when it is asked nicely.</p>
-<p>From the big window: four sea stacks, one lighthouse, no horizon at all.</p>`,
+<p>From the big window: the crowns of trees as tall as towers, rolling away in every direction, and no ground at all.</p>`,
   letter: `<p>Dear M.,</p>
 <p>You asked what it is like here. It rains. I mean that as praise.</p>
 <p>My room is the top of a tower, round as a teacup, with a ring of books above my head and a ladder that rolls along it. At night the ceiling shows stars whatever the weather is doing above it.</p>
@@ -3878,10 +3916,10 @@ function tick(raw, dt) {
 }
 // --- the world outside the windows. The 3D headland (web/tower/exterior.html) runs in a small hidden frame as a backdrop; every frame it is told where you
 // stand and which way you look, turned so the Sea Bay faces out the way its own big window does, and what it draws is laid behind the seaward glass (the Sea Bay, the round window over it, the small window, both skylights and the open roof; looking up, the backdrop's camera rises above the tower's own roof so the sky is what you see).
-// So looking out is always looking at that one world, from inside the room, with real parallax as you move. ?noext keeps the painted sky instead.
+// With ?ext, looking out is looking at that one world, from inside the room, with real parallax as you move. By default the painted forest canopy shows instead.
 { const BAY = recW('win', 0, 1.3, 2.3), bo = W3(Math.cos(135 * DEG), 0, Math.sin(135 * DEG)).sub(W3(0, 0, 0)), D = 100 * DEG - Math.atan2(bo.z, bo.x), cD = Math.cos(D), sD = Math.sin(D), fw = new T.Vector3();
   const size = () => { if (!EXT.frame) return; const k = Math.min(1, 720 / Math.max(innerWidth, innerHeight)); EXT.frame.style.width = Math.round(innerWidth * k) + 'px'; EXT.frame.style.height = Math.round(innerHeight * k) + 'px'; };
-  if (!DEBUG.has('noext') && location.protocol !== 'file:') {
+  if (DEBUG.has('ext') && location.protocol !== 'file:') {      // the forest canopy (Dec 2) is painted in the window shader; the 3D headland outside is sea, so it only comes in with ?ext
     const f = EXT.frame = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = '';
     f.style.cssText = 'position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1';
     f.src = new URL('../tower/exterior.html?embed=1&nopolish=1&backdrop=1&view=window' + (DEBUG.has('shot') ? '&shot=1' : ''), location.href).href; size(); addEventListener('resize', size);
