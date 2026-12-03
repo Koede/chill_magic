@@ -210,6 +210,26 @@
   },
 
   "room": {
+    "upstairs": [
+      "Ooh, you came up! Mind the arch. It's shorter than it looks. I should know.",
+      "Welcome up! This is my kitchen. Well, mine, and Elenwë's cushion, and a kettle that's always in a mood.",
+      "[delighted] Up the stair! Nobody comes up the stair! Okay, Elenwë does, but she counts.",
+      "This bubble's the best room in the tower. Round, warm, and it smells of toast. Just a bit.",
+      "Stay a while, sweetpea. The kettle's going on anyway, so you may as well."
+    ],
+    "kitchen": [
+      "Come in, come in! My kitchen. Sit by the stove, it's the warmest spot and I've claimed it for you.",
+      "Shoes off? No, no. Nobody takes shoes off here. Take the good cushion and don't fall asleep in it.",
+      "The kettle's already on. It's always on. That's how I know I'm home.",
+      "Sit by the stove, sweetpea. You look like you've walked up a very long stair in the rain.",
+      "The good biscuits are in this tin, and the very good biscuits are in the other one. Help yourself to the middle."
+    ],
+    "smallFire": [
+      "Ooh, the little fire! With books all round it! Like a fireplace that reads. Lovely!",
+      "Don't put a book in the fire, that's Juniper's Rule Number Four. Look at them, though. Look at them looking warm.",
+      "[happy] That's the cosiest corner in the whole tower. I put the books there so you'd notice. Did you notice?",
+      "Fire and books, two of my favourite things, and you found them both. Good instincts, sweetpea."
+    ],
     "tea": [
       "Tea table's out! My favourite setup! I love you. I mean, I love it. I love the table.",
       "Okay, sit, sit, sit. Cushion. Cup. Saucer. Biscuit. In that order. It's a ceremony.",

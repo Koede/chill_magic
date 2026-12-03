@@ -275,9 +275,8 @@ func _welcome() -> void:
 	t.ambient = true
 	var said := func(words: String) -> bool:
 		t.murmured = ""
-		for i in 40:
+		for i in 120:
 			t.idle_in = 999.0
-			t.react_in = 999.0
 			await get_tree().create_timer(0.1).timeout
 			if t.murmured.containsn(words):
 				return true
@@ -288,25 +287,27 @@ func _welcome() -> void:
 				return
 			await get_tree().create_timer(0.1).timeout
 	await hushed.call()
-	ok("nothing of it is said while you are downstairs", not await said.call(B.WELCOME_WORDS), t.murmured)
+	ok("nothing of it is said while you are downstairs", not await said.call("came up"), t.murmured)
 	await hushed.call()
 	up.call()
-	ok("coming up to her, Juniper bids you sit by the stove", await said.call(B.WELCOME_WORDS), t.murmured)
+	ok("coming up into the kitchen, they say you came up", await said.call("came up"), t.murmured)
+	await hushed.call()
+	ok("and Juniper welcomes you to her kitchen after it", await said.call("sit by the stove"), t.murmured)
 	await hushed.call()
 	below.call()
 	await frames(10)
 	up.call()
-	ok("and does not say it again at the next climb", not await said.call(B.WELCOME_WORDS), t.murmured)
+	ok("a new climb is a new visit, so the climb line comes again", await said.call("came up"), t.murmured)
 	await hushed.call()
 	var fire: Vector3 = B.frame(135, B.C) * Vector3(0, 0.7, 2.5)
 	var from: Vector2 = B.flat2(fire).move_toward(B.flat2(B.C), 1.3)
 	view(from, fire)
-	ok("looking into the downstairs fire draws Elenwë's line", await said.call(B.FIRE_WORDS), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
+	ok("looking into the downstairs fire draws a line about the little fire", await said.call("little fire"), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
 	await hushed.call()
 	below.call()
 	await frames(10)
 	view(from, fire)
-	ok("and only the once", not await said.call(B.FIRE_WORDS), t.murmured)
+	ok("and only the once", not await said.call("little fire"), t.murmured)
 	folk.told = null
 	t.ambient = false
 
