@@ -100,6 +100,8 @@ Elenwë came to Wrenhaven about 120 years ago, during its fading. She stayed whe
 
 ## 4. The castle: master layout
 
+> **Castle plan v3 (approved 30 November 2026):** the creator approved all of it, which raises the room count beyond 20 and moves Elenwë's Room; see section 20, rows 55 and 56. Where this section disagrees, those rows and the plan win.
+
 Wrenhaven has **20 rooms**: 16 ordinary rooms and 4 secret or pocket rooms, across three floors, two towers and two levels below ground. Corridors, stairs and passages connect them but don't count as rooms. The castle is built of gray basalt and silver-weathered cedar, with slate roofs green with moss.
 
 ### Shape
@@ -1311,7 +1313,7 @@ Four quiet residents and a handful of creatures keep Wrenhaven company. They are
 
 | Creature | Type | Where | Behavior |
 | --- | --- | --- | --- |
-| **Pip** | A plump gray tabby cat, Elenwë's familiar | Everywhere; favorite spots are the kitchen range and your bed | Leads you to secrets (the servants' stair), sleeps on whoever's napping, demands attention, knocks things off desks |
+| **Pip** | A plump black cat, Elenwë's familiar | Everywhere; favorite spots are the kitchen range and your bed | Leads you to secrets (the servants' stair), sleeps on whoever's napping, demands attention, knocks things off desks |
 | **Bartleby** | A barn owl, the headmaster's familiar | Headmaster's office perch; observatory at night | Delivers notes between residents, hoots at the right constellation, sleepy by day |
 | **Moth sprites** | Small glowing moth-winged spirits, thumb-sized | Gather around candles; the wine cellar; the garden at dusk | Hover near hidden things, multiply around lit candles, flee from loud noise, return when you hum |
 | **Hearth sprite** | A tiny fire spirit living in the library hearth | The library fireplace | Brightens when you compliment it, sulks into embers if ignored, appears as a little face in the flames |
@@ -1694,6 +1696,8 @@ Wrenhaven's magic is quiet and atmospheric. The layout is stable and learnable: 
 
 ## 13. Art direction
 
+> **Godot port (30 November 2026):** the look is now stylised and medium-high poly, not photoreal; see section 20, rows 45 and 52, and 'Art identity' at the end of this section. The mood, principles and palettes below still apply.
+
 The target is **photoreal**, filtered through dark academia, Ghibli-like warmth and cottagecore. The world should look like a real place photographed on the best rainy day of your life.
 
 ### Visual principles
@@ -1729,6 +1733,92 @@ The target is **photoreal**, filtered through dark academia, Ghibli-like warmth 
 ### Touchstones (described in words)
 
 The candlelit libraries of old universities; misty Pacific Northwest coastal mornings; the warm, cluttered kitchens of animated films by Studio Ghibli; cottagecore photography of quilts and teacups in window light; rainy-day lo-fi aesthetics.
+
+### Art identity: one look for every room (Godot port)
+
+This guide applies rows 45, 51, 52 and 54 of section 20. The numbers are row 54's; change them there first. Where the photoreal text below disagrees, this guide wins for the Godot port. The palette, material and interface choices were written by the design route (Claude) and stand until the creator changes them.
+
+**In one line:** a hand-made storybook room in warm light. Stylised painted colour, soft rounded shapes, smooth silhouettes, nothing photographic, nothing blocky.
+
+#### Model budget (row 54)
+
+Size class is the object's longest side.
+
+| Class | Longest side | Triangles | Vertices (about) | Picture |
+| --- | --- | --- | --- | --- |
+| Tiny | under 15 cm | 100 to 600 | 250 | 256 px |
+| Small | 15 to 50 cm | 300 to 2,500 | 800 | 512 px |
+| Medium | 0.5 to 1.5 m | 500 to 6,000 | 2,000 | 512 to 1024 px |
+| Large | over 1.5 m | up to 12,000 | 4,000 | 1024 px |
+| Person | whole figure | 30,000 to 60,000 | at most 90,000 | 1024 px per part |
+
+- Vertices at most 1.5 times triangles on props. About 512 picture pixels per metre (1024 for faces and hand-held things). No picture over 1024 px.
+- Rounded things have 24 to 32 sides. Spend triangles on the silhouette first, never on flat faces.
+
+#### Shape language
+
+1. **Soft, hand-made, solid.** Every edge a hand could touch is bevelled: 1 to 3 cm on furniture, 3 to 5 mm on small things. Knife edges only on blades and paper.
+2. **Curves before boxes.** Arches, turned legs, bulging cushions, a lean or a sag where weight sits. A piece of furniture is more than its bounding box: it has a base or feet, a top lip and one inset or moulding.
+3. **Thickness.** Cloth, leaves and paper that you can see edge-on have body and folds. No single flat sheet standing in for a garment, towel or curtain. Rods and cords in view are at least 8 mm thick.
+4. **Everything is held by something.** Feet on the floor, backs on the wall, lamps on a chain that reaches a hook, shelves on brackets, sides of a niche touching the piece in it.
+5. **Reads in one glance.** From 2 m a player can name it. If it needs a label, it needs a better shape.
+6. **Scale** (player eye 1.62 m, Elenwë 1.83 m): seat 0.42 to 0.48 m, floor cushion 0.12 to 0.18 m, table 0.72 to 0.78 m, low tea table 0.35 to 0.42 m, counter 0.85 to 0.90 m, door about 0.85 by 2.0 m, step rise 0.13 to 0.18 m, hand rail 0.90 to 1.0 m. Walkways at least 0.7 m.
+7. **Repeats vary.** A row of books, jars or plants varies in height, lean, gap and shape; at least three shapes for any set seen together.
+
+#### Picture (texture) identity
+
+- Base colour pictures only, painted-stylised: flat colour, a soft gradient, a few drawn details (grain, weave, stitch, chip). No photographic sets, no normal or roughness map sets, no reflection probes.
+- Roughness 0.70 to 0.95; polished wood and glaze 0.45 to 0.60; brass and copper 0.35 to 0.50 with metallic 0.6 to 1.0.
+- One grain and weave scale per material; grain follows the length of the part; no stretching, banding or mirrored seams.
+- Third-party scanned models are repainted into these families (or replaced) before they go in a room.
+
+#### Palette (picture colours, before light)
+
+| Family | Hex | Used for |
+| --- | --- | --- |
+| Cream plaster | `#EFDFC0` | walls, niches, ceilings |
+| Dark walnut | `#4A3222` | floor boards, deepest timber |
+| Cedar red-brown | `#7A4B2E` | gallery, beams, doors, rails |
+| Honey oak | `#A98857` | furniture, shelves, ladder |
+| Warm stone | `#8C8272` | arches, sills, hearth |
+| Slate | `#3B4046` | stone floors, roofs |
+| Iron | `#17181A` | stove, hinges, brackets (small areas only) |
+| Brass | `#C9A455` | handles, lamps, taps |
+| Copper | `#B8683A` | kettles, pans |
+| Linen cream | `#E9E1CF` | sheets, towels, paper, china `#F2EFE8` |
+| Moss green | `#4F6238` | cushions, velvet, plants |
+| Oxblood | `#5A2F2A` | curtains, leather `#4A1F1A` |
+| Dusty rose | `#B86A6E` | accent textiles |
+| Mustard | `#B98A3C` | wool, accent textiles |
+| Wren teal | `#2F6470` | magic doors and one accent per room |
+| Candle amber | `#FFB65C` | flames and lamp light |
+| Night indigo | `#141A3A` | sky, window glass at night |
+| Book cloths | `#8C3B3B #3F5F8A #C79A3E #4F7A4F #7A4A7A #B5653A #2F4A5A #D8C39A #5A2F2A #3D5A48` | every book in every room |
+
+- A room uses plaster, two timbers, one stone, two textiles and one accent. Pastels are not a family: books, jars and furniture use the saturated, muted values above.
+- Large surfaces stay within the neutral families; saturation belongs to small things.
+
+#### Material families
+
+Plaster (matte, hand-trowelled mottling), timber (painted grain, soft highlight), stone (blocks with drawn joints, slight colour change per block), metal (dark iron or warm brass, never grey plastic), textile (matte, drawn weave or patchwork, soft folds), ceramic and glass (smooth, one highlight), foliage (leaf cards or solid leaves with two greens, never faceted blobs), paper and wax (cream, matte).
+
+#### Light
+
+- Warm inside, cool outside. Every nook has one visible source (candle, lamp, fire, window) and its light comes from that source.
+- Nothing burns to flat white; the floor and gallery never drop to black. The eye should find the room's focus first (fire, bed, table, window).
+- Flames have shape and movement; a lamp's glass glows, its body does not.
+
+#### Interface
+
+- Nearly invisible and diegetic (section 11). No floating text or labels in the world: a sign is a painted or carved object with its words on it.
+- Type: **IM Fell English** for titles, **EB Garamond** for everything else (both in `godot/CircleRoom/art/fonts`). Laid out at 1280 by 800 and checked at 1920 by 1080 and 2560 by 1440. Sizes at that layout: title 26, reading and subtitles 20 to 22, prompts 19, nothing under 16.
+- Colours: card `#120C08` at 86 percent, corner radius 12; text `#F2E8CF`; gold accent `#FFDB99`; muted text `#BCA987`.
+- Speakers: Elenwë `#CCEDB8`, Juniper `#FFC2C9`, Wynn `#BDDBFF`, Maren `#E6CCFF`, you `#E0E3EB`, narration `#FFEDCC`.
+- One card style for prompts, subtitles, menus, journal and settings.
+
+#### Check before a model goes in
+
+Should it be here? Does it read from 2 m? Within budget for its size? 24 to 32 sides on rounded parts, no facets? Palette family and picture rules? Touching what holds it, clear of walkways, sight lines and other things? Seen from below, behind and the gallery? If you can use it, does using it do what its shape promises (design and function issues linked)?
 
 ## 14. Audio and music direction
 
@@ -2339,7 +2429,7 @@ One row per line or line fragment.
 | Mother Hesketh | The cook |
 | Tobiah Reed | The gardener |
 | Wynn | The gentle ghost archivist |
-| Pip | Elenwë's gray tabby cat familiar |
+| Pip | Elenwë's black cat familiar |
 | Bartleby | The headmaster's barn owl |
 | Gerald | The grumpy carnivorous plant in the greenhouse |
 | Dorothea | The cellar spider |
@@ -2400,14 +2490,42 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 33 | Four looks, chosen by a button and remembered: film, clear, light, plain. Film is the default on a desktop, clear on a phone. Plain is the room drawn without the film stage, and the page drops to it by itself if the film cannot be drawn | Photoreal must not cost anyone the room on a weak machine | Claude |
 | 34 | Lamplight falls off by the square of distance; daylight through glass glares less than a flame in the dark | Light that behaves as it really does is most of what reads as real | Claude |
 | 35 | The two figures stay stylised sample models under the realistic light | Photoreal people need new, licensed models; not something to swap in overnight | Claude |
-| 36 | The bedroom uses the shared sound kit for the room's own air, echo and small sounds by the hour, and leaves the kit's soundtrack off | The room has its own music box and the companions hum; two kinds of music at once would fight | Claude |
+| 36 | The bedroom uses the shared sound kit for the room's own air, echo and small sounds by the hour, and leaves the kit's soundtrack off. Godot port, 30 November 2026: the circle room plays "Wrenhaven, Quietly" outside bed, by the creator's choice | The room has its own music box and the companions hum; two kinds of music at once would fight | Claude |
 | 37 | The bedroom is dressed as a room three people live in: pictures, a clock on the visitor's own time, coats and boots by the trapdoor, each companion's things on her own side, odds and ends on the gallery. Clutter keeps to walls, sills, shelves, corners and the gallery; the walking floor stays clear | A 1.9 m round room has no floor to spare, and the figures must still be able to walk it | Claude |
 | 38 | The prototype has a secret bathhouse, the Lantern Bath, behind the Baths (a brass fish in the wainscot opens it): an ornate old-castle bath in stone and marble with a marble tub sunk into the floor (broad steps down, an underwater seat ledge, a stone lion who pours), copper basins under a large steam-fogged mirror, and a rain window. Elenwë (in an opaque, sage-green, full-coverage bikini: full cups, wide band and straps, high-waisted bottoms with full seat coverage) and Wynn, the castle's gentle ghost (in her own clothes), wash you step by step from the rim and the steps: hands and face at the basin, warm water, soap in your hair, a scrub for arms, shoulders and back, and feet, a rinse, a towel, a wipe of the mirror, tea, and your pipe on request. It works with Elenwë alone. You see your own arms and legs in a linen bathing wrap. Bubbles pop on their own; the two of them giggle. Row 29's line holds: nobody is undressed from any angle, bubbles are never clothing, the mirror stays fogged and soft, and the scene looks at hands, water and foam | Creator request; the limits keep section 7's hard boundary | Creator and Claude |
 | 39 | The prototype's pipe is a full step-by-step ritual (`web/shared/pipe-ritual.js`): six plants in pots stand in for the tins (moth orchid, hearthroot, cloudmint, firefly fern, duskrose, starthistle, each giving its bible blend's smoke colour, shape and mood); two pinches then three presses; one helper may take one prep step per bowl; lying back, a helper holds the pipe and your arms are not drawn. Fogbloom and seafoam blends wait for their plants | Creator's spec for the bathhouse ritual; the plant models are the realistic scans already in the repo | Claude |
-| 40 | The Lantern Bath's second attendant can be Maren Ashby (`?second=maren`), the 41-year-old bath-keeper (`data/npcs/maren.json`), instead of Wynn. She wears the same cut and coverage as Elenwë's opaque, full-coverage swimsuit, in deep blue, drawn on her body by the same code, with a cloud of drifting bubbles around her as decoration only. This widens row 38's rule for adults: any attendant who is clearly an adult may wear an opaque, full-coverage swimsuit with clean edges. Everything else in row 38 holds: nobody is undressed from any angle, nothing is sexual, the camera stays neutral. Foam and bubbles may float around or sit on a figure as decoration, but never as what covers her: with every bubble removed she must still be fully covered by the suit | Creator request for a swimsuit-wearing adult attendant; the limits keep section 7's hard boundary | Creator and Claude |
+| 40 | The Lantern Bath's second attendant can be Maren Ashby (`?second=maren`), the 41-year-old bath-keeper (`data/npcs/maren.json`), instead of Wynn. She wears the same cut and coverage as Elenwë's opaque, full-coverage swimsuit, in deep blue, drawn on her body by the same code, with a cloud of drifting bubbles around her as decoration only. This widens row 38's rule for adults: any attendant who is clearly an adult may wear an opaque, full-coverage swimsuit with clean edges. Everything else in row 38 holds: nobody is undressed from any angle, nothing is sexual, the camera stays neutral. Foam and bubbles may float around or sit on a figure as decoration, but never as what covers her: with every bubble removed she must still be fully covered by the suit. Changed 1 Dec 2026 (row 68): Maren keeps her long-sleeved dress in the bath; the swimsuit is not used, and the rest of this row stands | Creator request for a swimsuit-wearing adult attendant; the limits keep section 7's hard boundary | Creator and Claude |
 | 41 | Wynn's look in the prototype: HairSample Female's own white dress studded all over with glossy pearl bubbles that sit on the dress surface (none on her legs), with a thick cloud of drifting bubbles around her. The bubbles are decoration; the dress covers her on its own | Creator request for a pop-star bubble dress; the limits keep row 40's rule | Creator and Claude |
 | 42 | The bath rules in one place (rows 38, 40 and 41): everyone in the Lantern Bath wears solid, opaque clothing; nothing is sexual; the camera stays neutral on hands, water, foam and the room; bubbles and foam are decoration only and never what covers anyone | Section 7's hard boundary, restated so later bath work has one checklist | Claude |
 | 43 | The prototype bedroom is now circle-room layout 11: the Wren Tower round room plus the bubble den, a smaller round room overlapping the tower toward the blue door, its floor 0.4 m lower with three curved steps down, a low ceiling with its own skylight, a den table, cushions and a lamp. The blue door sits in the den's outer wall. The two hearth-side chairs are floor cushions. The painted constellations on the roof are solid when it is closed; opening the roof shows the weather outside (falling rain over cloud, stars only in a light drizzle). The den also has a hidden way into the Lantern Bath, deliberately left unmarked and undocumented here | Creator picked the layout; the hidden way is kept a surprise | Creator and Claude |
+| 44 | The game's engine port is Godot 4.7 (`godot/CircleRoom`): the circle room, the Lantern Bath and five further rooms, translated from the web game rather than reinvented | Godot is free and licence-free, and the Unity install failed | Creator |
+| 45 | The Godot port's look is stylised and medium-high poly, meshes and textures alike, as in the web game: smooth silhouettes (rounded things about 24-32 sides), no visible facets, no photoreal texture sets, restored roughness maps or reflection probes. This replaces the photoreal target of section 13 for the port | Creator's call after seeing it, 30 Nov 2026 | Creator |
+| 46 | The kitchen things move upstairs into a bubble room half a level above the circle room, reached by a curved stair through one wide stone arch, roomy and itself like an alcove: the Sea Bay (moved up, not copied), stove and kettle, tavern nook, tea table and cushions with spin the bottle, and wash stand. It is Juniper's favourite place. A small fireplace with books takes the freed space downstairs. The layout as built (2.5 m radius) is locked in and improved from there; moving every interaction up with it is still being finished | Creator's request | Creator |
+| 47 | One loading screen everywhere, at launch and between rooms: a 2D animated flickering candle flame, the name Wrenhaven, where you are going, a progress line and a tip | A professional, unified look instead of black | Creator |
+| 48 | Companions walk with the web game's simple leg swing; there is no custom foot-planting gait | The custom gait cost more than it gave | Creator |
+| 49 | Wynn is a dynamic ghost: soft glow, a drifting float with follow-through, mist below the knees and wisps that react to her. Her voice notes chime in time with her glow. Her clothing stays solid and opaque (rows 38, 41, 42). In progress | Creator's request | Creator |
+| 50 | A companion's touch never passes into your body or the bedding: fingers move, curl to the shape they rest on and give softly. Affectionate and over cloth, never sexual (row 42). In progress | Creator's request | Creator |
+| 51 | The finish to aim for is that of an $80 game: detail in every nook and cranny, and nothing clipping | Creator's quality bar | Creator |
+| 52 | One art identity across every room: a shared texture identity and model identity (palette, material families, shape language, poly budget). The style guide is in section 13, 'Art identity' | So that everything reads as one game | Creator |
+| 53 | Design counts as much as function. Work runs in paired routes (function and design on the same object), beside performance and stability, sound and atmosphere, and characters and writing | Creator's direction | Creator |
+| 54 | One model and picture budget for every room (Godot port), by an object's longest side. Tiny (under 15 cm): 100-600 triangles, about 250 vertices, 256 px picture. Small (15-50 cm): 300-2,500 triangles, about 800 vertices, 512 px. Medium (0.5-1.5 m): 500-6,000 triangles, about 2,000 vertices, 512-1024 px. Large (over 1.5 m): up to 12,000 triangles, about 4,000 vertices, 1024 px. A person: 30,000-60,000 triangles for the whole figure, at most 90,000 vertices, 1024 px per part. Vertices at most 1.5 times triangles on props; rounded things 24-32 sides; about 512 picture pixels per metre (1024 for faces and hand-held things); no picture over 1024 px; the interface is laid out at 1280x800 and must read at 1920x1080 and 2560x1440 | The creator asked for one standard; the numbers come from measuring the models on 30 Nov 2026 and may be tuned | Creator (numbers: Claude) |
+| 55 | The castle follows the "Castle and school plan (v3)" (Linear): built rooms at their true sizes, joined as their pages say. Elenwë's Room (4.2 x 4.4 m, north window onto the cedars) moves to the north range over the Fountain Court, with the Headmaster's octagonal bay and the Star Tower; nothing is built north of the library, whose windows face the forest, or east of the Fountain Court. Library as built: 18 x 12.7 x 14 m, galleries at 4.8 and 9.6 m | Creator approved all of v3 | Creator |
+| 56 | New spaces are added, raising the 20-room cap of row 2: Rainy Common Room, Lecture Hall, Spell Practice Gallery, Scriptorium, student dormitories (everyone 18 or over), Deep Stacks under the library, the Bindery and Lost Books under the Entrance Hall, a Tide Cistern under the court, so the underground is one loop, and the Cloister Bridge from the far side of the Lantern Nook. Winding-hall rules: two ways into every area, every dead end rewards, about 40 m at most between main rooms, lanterns light the way, different windows along each hall | Creator approved all of v3 | Creator |
+| 57 | The library's top floor is also a hallway. You walk from your room along a gallery with the library below (on your left when walking toward your room), and further on the open side gradually closes until it is an ordinary hallway leading to the rest of the castle: one continuous walk with no loading screen, no seam and no stopping door. The run follows the great-doors wall (plan v3's south), with your room at the hearth-side corner | Creator's description, 30 November 2026 | Creator |
+| 58 | Godot port choices of 30 November: the fireplace stays in the Sea Bay's old place with a small window over it for the main room's daylight; the bath keeps its painted rainy-sea window; the observatory stone is lightened and the web kit's inside-out walls are fixed; Wynn goes around Elenwë at the towel step; the rolling ladder parks by the blue door; Elenwë's sword hangs on the wall with something to read; the season setting and the pipe and cocoa steam (not in the web room) are dropped | The creator accepted the recommended option on each | Creator |
+| 59 | Castle layout choices: Charms and Baths sit half a flight up (7.2 m) and the Study over the cloister walk; the hallway's far stair serves both the library gallery and the west-wing upper rooms from one stair head; your blue door opens by itself as you near it; the stair from the library's ground door to your room stays shut for now; the servants' stair is a hidden stair with a short covered transition; the moonlit garden east of the Fountain Court stays; the Cloister Bridge runs from the Lantern Nook to the north range's upper floor; the Lantern Nook follows the library page's layout; the Attic Loft is its own space through the hatch, open from the start with Elenwë's line the first time; underground layout and new room sizes are as the plan assumes until the v3 blueprint is supplied | Creator accepted the recommended option on each, 30 November 2026 | Creator |
+| 60 | Castle play choices: the old "to the other rooms" menu stays for fast travel until every room is walkable, then goes; Herbology, Observatory and Baths are open for now (this sets aside row 15's closed start in the Godot port); the hallway gets a window seat and companions who remark on the library; seven student beds; no new 3D residents this week (belongings, notes and talk text); tiny rooms let you pick the companion at the door, Elenwë by default; common-room cards are a short moment; scriptorium letters are written, kept and shown; spell practice offers only the gentle spells; frame-rate target 60 fps at 1280x800 Medium, never under 45; the castle decorates by 7-day game seasons with no season setting | Creator accepted the recommended option on each, 30 November 2026 | Creator |
+| 61 | The Bindery, the Deep Stacks and the Scriptorium start just dusty (open to walk into, not closed) and are restored by spell, as restoring works elsewhere | Creator's answer, 30 November 2026 | Creator |
+| 62 | Where the castle layout in the code (data/castle.json) and the plan document differ in heights or positions, the code's layout wins and the document is corrected | Creator's answer, 30 November 2026 | Creator |
+| 63 | Elenwë's swimsuit keeps the higher leg line along the leg crease (the seat stays fully covered), as the creator chose | Creator's answer, 30 November 2026 | Creator |
+| 64 | The six student residents (Ashworth, Ross, Crane, Moreau, Park, Sandoval) are adults aged 18 in the data; the creator chose to age them up, 1 Dec 2026 | Creator's decision | Creator |
+| 65 | Every resident is fully animated, Pip the cat and Bartleby the owl included: rigged figures that breathe, look, move, sit, walk and gesture. No static or statue-like residents. A figure without a skeleton and animations is not finished | Creator: "these things are going to be like fully animated. The cat too. They're not just like these static little things" (2026-11-30) | Creator |
+| 66 | Pip is a black cat. His figure is to be the CC-BY "Toon Cat FREE" by omabuarts (Sketchfab), recoloured black and credited, replacing the statue-based grey tabby once it is rigged, animated and checked | Creator liked that model and chose: "Orange. Or no, make him a black cat" (2026-11-30) | Creator |
+| 67 | Bartleby's figure is, for now only, the animated "Barn owl" by Joacooficial (Sketchfab, marked CC-BY 4.0), credited. It is a stand-in: its origin is unconfirmed (its structure suggests it may come from a commercial game), so it is replaced before the game is sold or shared unless the origin checks out | Creator chose the stand-in (2026-11-30) | Creator and Claude |
+| 68 | Room decisions, 1 Dec 2026. Kitchen: the stair stays visible from the main floor; the main room stays dim at night. Lantern Bath: Maren keeps her long-sleeved dress; during the wash your view is turned a little further from Elenwë; the room's model file may be made smaller. Library: the stray white light becomes a soft blue-grey window light about a third as strong, with a shadow; the drawn forest stays; the climb to the top balcony waits for the hallway. Greenhouse: the low wall takes the observatory's pale stone. Potion lab: the dark basalt stays. Entrance Hall: the empty middle gets a rug, travellers' trunks and candelabra at the stair foot. Tower hallway (when built): a light stand-in of the library shows below its rail. Pip's talk prompt sits below the furniture's, so he never blocks it. The Dining Hall is the next castle room | The creator accepted the recommended option on each open question | Creator |
+| 69 | Approved to build, 1 Dec 2026: the tower gallery hallway (rows 57, 59, 60 and 68); small shaded picture lamps on the library bookcases; Entrance Hall candelabra you can light and snuff, with readable luggage labels; a visible hair pour in the bath and the two rinse pours after it (water and foam falling in front of you, with your view turned away from Elenwë); rounder small objects in the Dining Hall and a calmer alcove cloth; removing the always-hidden figures from the bath's model file | The creator picked these from the suggested improvements | Creator and Claude |
+| 70 | Tower gallery hallway: only a companion you have asked over follows you through the blue door and remarks on the library. Juniper gets three library lines of her own, approved by the creator on 1 Dec. The stair head's west-wing way (Charms, the Lantern Bath) is shut for now and says so; the bath is still reached by the den's hidden panel | Creator's answers, 1 Dec 2026 | Creator |
+| 71 | Room decisions, 1 Dec (second batch): the Dining Hall has one way in for now (the Entrance Hall arch); the West Corridor's dining door stays shut and says the side door is bolted, and the Kitchen port gives the second way later. The alcove cloth keeps its dusty rose. The Godot Lantern Bath keeps its current Elenwë lines (the warm line about waking the lion, and the back-writing guessing game) rather than the web's newer ones. New findings stay on the debug board and as Linear comments (Linear cannot archive by hand) | Creator's answers, 1 Dec 2026 ("yes to all") | Creator |
 
 ### Open questions for the creator
 

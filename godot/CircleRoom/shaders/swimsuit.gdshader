@@ -1,0 +1,97 @@
+// Bath clothes drawn on a body, so they follow it through every pose (design bible section 20, rows 38, 41, 42):
+// - Elenwë's opaque, full-coverage sage swimsuit, ported from SUIT_GLSL in web/bathhouse/lb-figures.js: an athletic top
+//   with full cups, a wide under-band and straps, and high-waisted full-seat bottoms. A shell 4 mm out from her body;
+//   the outline is worked out per pixel in her rest pose.
+// - with `shorts`, Wynn's plain shorts under her skirt, from the same shell.
+// - with `wrap`, your own linen bathing wrap from the neck to just above the knees: drawn in place of your body, skin
+//   and cloth in one surface, so no skin can ever show through it.
+// Every one is drawn in the game's stylised look: flat colour, bound and rolled edges that catch the light and a little
+// shadow where they lie, no photo texture, and goes darker and glossier where it is wet: under the water, and for a
+// while after (`damp`). Wet or dry it stays fully opaque: there is no ALPHA in this shader.
+shader_type spatial;
+render_mode cull_disabled;
+uniform vec3 colour : source_color = vec3(0.357, 0.541, 0.447);
+uniform bool shorts = false;      // plain shorts from the waist to above the knee, worn under a skirt
+uniform bool wrap = false;        // your linen wrap: the whole torso and the thighs, only the arms and lower legs free
+uniform sampler2D skin : source_color, filter_linear_mipmap;      // your arms and shins, with the wrap
+uniform vec3 trim : source_color = vec3(0.89, 0.81, 0.64);
+uniform float water_line = -0.12; // the bath's surface, in the world
+uniform float damp = 0.0;         // 0 dry, 1 just out of the water: the whole garment, slowly drying
+varying vec3 rest;
+varying float arm;
+varying vec3 world;
+varying vec3 rest_n;
+
+void vertex() {
+	rest = CUSTOM0.xyz;
+	arm = CUSTOM0.w;
+	rest_n = NORMAL;
+	VERTEX += NORMAL * (wrap ? 0.0 : 0.004);
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float suit(vec3 p, float a) {
+	float ax = abs(p.x), y = p.y, bk = smoothstep(-0.03, 0.05, p.z);
+	float neck = mix(1.262, 1.302, smoothstep(0.0, 0.045, ax));
+	float edge = mix(mix(neck, 1.236, smoothstep(0.100, 0.128, ax)), 1.214, bk);
+	float strap = 0.0175 - abs(ax - 0.0825);
+	float top = min(y - 1.100, max(edge - y, strap));
+	float waist = mix(0.990, 1.002, bk);
+	// the leg openings, cut high along the crease where her legs join (measured on her model: the skin hands over to the
+	// thigh bones about here), so seated or kneeling the bottoms stay on her hips and never reach down her thighs. A
+	// covered gusset between, and the full seat behind, a little higher at the outside than before.
+	float front = mix(0.795, 0.905, smoothstep(0.03, 0.09, ax)) + 0.025 * smoothstep(0.10, 0.16, ax);
+	float behind = mix(0.79, 0.87, smoothstep(0.04, 0.16, ax));
+	float opening = y - mix(front, behind, bk);
+	float bottom = min(min(waist - y, opening), y - 0.74);
+	float arm_cut = (0.5 - a) * 0.06 + step(1.24, y) * step(ax, 0.104);
+	return min(max(top, bottom), arm_cut);
+}
+
+void fragment() {
+	float cover = shorts ? min(min(1.03 - rest.y, rest.y - 0.56), (0.5 - arm) * 0.06) : suit(rest, arm);
+	if (wrap) {
+		cover = min(rest.y - 0.66, (0.6 - arm) * 0.1);
+	}
+	// wet: below the water, with a soft wicking line a little above it, or still damp from the bath
+	float wet = max(smoothstep(water_line + 0.035, water_line - 0.005, world.y), damp);
+	vec3 cloth;
+	float rough;
+	float strength = 0.6;
+	if (!wrap) {
+		if (cover < 0.0) {
+			discard;
+		}
+		// the under-band of the top and the waistband: double-layered, a shade deeper
+		float band = (1.0 - smoothstep(0.026, 0.032, rest.y - 1.112)) * step(1.06, rest.y);
+		float waist_band = (1.0 - smoothstep(0.014, 0.019, mix(0.990, 1.002, smoothstep(-0.03, 0.05, rest.z)) - rest.y)) * step(rest.y, 1.05);
+		// every edge is bound: a rolled 5 mm hem that is lighter on its crown and shadowed just inside
+		float hem = 1.0 - smoothstep(0.0, 0.006, cover);
+		float lip = smoothstep(0.004, 0.008, cover) * (1.0 - smoothstep(0.008, 0.013, cover));
+		cloth = shorts ? colour : colour * mix(1.0, 0.8, band) * mix(1.0, 0.86, waist_band);
+		cloth *= mix(1.0, 1.12, hem) * mix(1.0, 0.82, lip);
+		rough = 0.78;
+	} else if (cover < 0.0) {
+		// your arms and shins: skin, a little glossy when wet
+		cloth = texture(skin, UV).rgb * mix(1.0, 1.36, wet);
+		rough = 0.7;
+	} else {
+		// linen: a stripe in the weave, a sash tied at the waist, a rolled and tucked top edge, soft folds in the skirt, a bound hem
+		float weave_k = 0.92 + 0.08 * step(0.5, fract(rest.y * 55.0)) + 0.04 * step(0.5, fract(rest.x * 55.0));
+		float sash = step(abs(rest.y - 1.04), 0.024);
+		float knot = step(abs(rest.y - 1.04), 0.04) * step(length(rest.xz - vec2(0.09, 0.09)), 0.035);
+		float roll = smoothstep(1.375, 1.39, rest.y) * (1.0 - smoothstep(1.405, 1.42, rest.y));        // the tuck under your arms
+		float above = smoothstep(1.405, 1.42, rest.y);
+		float hem = 1.0 - step(0.022, cover);
+		float fold = rest.y < 1.0 ? sin(atan(rest.x, rest.z) * 9.0 + rest.y * 4.0) * smoothstep(1.0, 0.72, rest.y) : 0.0;
+		cloth = mix(colour * weave_k, trim * weave_k, max(max(sash, knot), hem));
+		cloth *= 1.0 + 0.16 * roll - 0.06 * above + 0.07 * fold;
+		rough = 1.0;
+		NORMAL_MAP = vec3(0.5 + 0.06 * fold + 0.12 * roll, 0.5, 1.0);
+		EMISSION = cloth * 0.1 * (1.0 - wet);
+	}
+	ALBEDO = cloth * mix(1.0, 0.62, wet);
+	ROUGHNESS = mix(rough, 0.32, wet);
+	SPECULAR = mix(0.4, 0.65, wet);
+	NORMAL_MAP_DEPTH = strength * mix(1.0, 0.55, wet);
+}

@@ -2,11 +2,16 @@ extends Node
 ## A self-check with simulated key presses: godot --path . -- --test   (pictures go to shots/)
 
 var bad := 0
+var peak := -200.0
+
+func _process(_dt: float) -> void:
+	peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(0, 0))
 @onready var room = get_parent()
 @onready var me = room.player
 
 func ok(what: String, good: bool, note = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(note))
+	Slot.result(self, what, good)
 	if not good:
 		bad += 1
 
@@ -15,7 +20,7 @@ func press(k: Key, down: bool) -> void:
 	e.physical_keycode = k
 	e.keycode = k
 	e.pressed = down
-	Input.parse_input_event(e)
+	Slot.send(self, e)
 
 func frames(n: int) -> void:
 	for i in n:
@@ -35,7 +40,7 @@ func shot(n: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return   # no renderer to take a picture from
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/%s.png" % n)
+	DebugFilm.photo(get_viewport(), "res://shots/%s.png" % n)
 
 func stand(p: Vector2, look: Vector2) -> void:
 	me.pos = p
@@ -77,6 +82,10 @@ func _ready() -> void:
 	ok("the steps go down into the den", me.floor_y < -0.3, [me.floor_y, me.pos])
 	await shot("den")
 	stand(c, c + Vector2(0, 3))
+	var desk: bool = room.parts.desk.on
+	await tap(KEY_1)
+	ok("number keys leave the furniture alone", room.parts.desk.on == desk)
+	me.debug_keys = true
 	var names := {KEY_1: "desk", KEY_2: "tea", KEY_3: "lamps", KEY_4: "sky", KEY_5: "shut", KEY_6: "ladder"}
 	for k in names:
 		var p: Dictionary = room.parts[names[k]]
@@ -129,39 +138,96 @@ func _ready() -> void:
 		me.pitch = 0.0
 		await frames(3)
 		ok("talk prompt: " + who, me.target == who, [me.target, me.pos, q])
-		room.speech.text = ""
 		await tap(KEY_E)
-		ok("talk line: " + who, room.speech.text.begins_with(room.NAMES[who]), room.speech.text)
+		await wait(0.8)
+		ok("E opens her menu: " + who, room.together.menu_open or room.together.say_label.text.begins_with(room.NAMES[who]), room.together.say_label.text)
+		var waited := 0.0
+		while not room.together.menu_open and waited < 12.0:
+			await tap(KEY_E)
+			await wait(0.5)
+			waited += 0.5
 		await shot("talk_" + who)
-	# walking: each of them stands, walks off her seat with feet near the floor, and sits back down
-	for who in room.NAMES:
-		var fg: Dictionary = room.folk.figures.get(who, {})
-		if fg.is_empty():
-			continue   # no skeleton model, so no walking either
-		stand(c + Vector2(0, 1.5), c + Vector2(0, 5))
-		var home: Vector2 = fg.home2
-		ok("walk starts: " + who, room.folk.go(who, 1.0))
-		var far := 0.0
-		var low := 9.0
-		var high := -9.0
-		var t := 0.0
-		while room.folk.mode(who) != "seat" and t < 60.0:
-			await wait(0.25)
-			t += 0.25
-			far = maxf(far, fg.pos.distance_to(home))
-			if fg.mode == "walk":
-				var sk: Skeleton3D = fg.skel
-				for b in ["J_Bip_L_Foot", "J_Bip_R_Foot"]:
-					var fy: float = (sk.global_transform * sk.get_bone_global_pose(fg.bones[b]).origin).y - room.player.floor_at(fg.pos)
-					low = minf(low, fy)
-					high = maxf(high, fy)
-		print("  walk ", who, ": ", snappedf(t, 0.1), " s, furthest ", snappedf(far, 0.01), " m, ankle height ", snappedf(low, 0.01), " to ", snappedf(high, 0.01))
-		ok("walks away: " + who, far > 0.8, far)
-		ok("feet near the floor: " + who, low > 0.0 and high < 0.3, [low, high])
-		ok("sits back down: " + who, fg.mode == "seat" and fg.pos.distance_to(home) < 0.1 and fg.k == 0.0, [fg.mode, fg.pos, fg.k])
-		ok("talk prompt follows her: " + who, room.person_pos(who).distance_to(fg.node.global_position) < 0.01)
+		await tap(KEY_ESCAPE)
+		await wait(1.0)
+		ok("Esc ends the moment: " + who, not room.together.busy and not room.together.menu_open)
 	stand(c, c + Vector2(0, 3))
 	await wait(2.0)
+	var steams = room.get_children().filter(func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("steam.gd"))
+	# the five wisps are under it: the kitchen gathers them into its own groups there, with what they rise from
+	var wisps: Array = [] if steams.is_empty() else steams[0].find_children("*", "GPUParticles3D", true, false)
+	ok("steam is there", steams.size() == 1 and wisps.size() == 5, "%d wisps" % wisps.size())
+	if not room.parts.tea.on:
+		await tap(KEY_2)
+		await wait(3.2)
+	for who in room.NAMES:
+		ok("live figure: " + who, room.folk.figures.has(who))
+	# ask each of them over, then send her home
+	for who in room.NAMES:
+		var f: Dictionary = room.folk.figures[who]
+		var home: Vector3 = f.node.global_position
+		var q: Vector3 = room.person_pos(who)
+		stand(Vector2(q.x, q.z) + (c - Vector2(q.x, q.z)).normalized() * 1.3, Vector2(q.x, q.z))
+		await frames(3)
+		stand(c, Vector2(q.x, q.z))
+		room.folk.call_over(who)
+		await wait(1.4)
+		await shot("come_%s_walking" % who)
+		var waited := 1.4
+		while f.mode == "coming" and waited < 14.0:
+			await wait(0.5)
+			waited += 0.5
+		await wait(0.2)
+		ok(who + " runs up to hug you", room.together.busy and f.mode.begins_with("scene"), f.mode)
+		var close := 10.0
+		var hugged := false
+		while room.together.busy and waited < 30.0:
+			await wait(0.1)
+			waited += 0.1
+			close = minf(close, Vector2(room.together.head_of(who).x - me.position.x, room.together.head_of(who).z - me.position.z).length())
+			if not hugged and f.hands != null and f.walker.speed < 0.05:
+				hugged = true
+				await wait(0.6)
+				await shot("come_%s_hug" % who)
+		ok(who + " hugs from a comfortable distance", hugged and close > 0.45, close)
+		await wait(0.8)
+		var gap: float = f.at.distance_to(me.pos)
+		ok(who + " comes over", f.mode == "with_you" and gap > 0.6 and gap < 1.5, [f.mode, gap, waited])
+		stand(me.pos, f.at)
+		await wait(1.2)
+		await shot("come_%s_beside" % who)
+		room.folk.call_over(who)
+		waited = 0.0
+		while f.mode != "home" and waited < 18.0:
+			await wait(0.5)
+			waited += 0.5
+		await wait(0.3)
+		ok(who + " goes home and settles", f.mode == "home" and f.node.global_position.distance_to(home) < 0.05, [f.mode, f.node.global_position.distance_to(home)])
+		await shot("come_%s_home" % who)
+	# She kneels on one of the floor cushions: it travels with the tea table and she goes with it. Her own figure goes
+	# less far than the cushion does (she kneels a little back on it, and it turns her about as it goes), so the cushion
+	# is what must travel, and she must be on it at both ends.
+	var jn: Node3D = room.folk.figures.juniper.node
+	var off := func(n: Node3D) -> float: return Vector2(n.global_position.x - jn.global_position.x, n.global_position.z - jn.global_position.z).length()
+	var seats: Array = room.folk.cushions()
+	seats.sort_custom(func(a, b): return off.call(a) < off.call(b))
+	var seat: Node3D = seats[0]
+	var was: Vector3 = seat.global_position
+	var near: float = off.call(seat)
+	var up: float = jn.global_position.y - was.y
+	await tap(KEY_2)
+	await wait(3.2)
+	var rode: float = seat.global_position.distance_to(was)
+	var rose: float = jn.global_position.y - seat.global_position.y
+	ok("Juniper rides the tea cushion", rode > 0.3 and near < 0.15 and off.call(seat) < 0.15 and absf(rose - up) < 0.02,
+		"%s went %.2f m; she is %.2f then %.2f m from its middle; her height against it %.3f then %.3f" % [seat.name, rode, near, off.call(seat), up, rose])
+	await tap(KEY_2)
+	await wait(6.0)
+	stand(Vector2(c.x - 0.1, c.y + 0.2), Vector2(c.x - 0.1, c.y + 2.7))
+	await shot("steam_stove")
+	stand(Vector2(c.x + 0.1, c.y + 0.1), Vector2(c.x, c.y + 1.0))
+	me.pitch = -0.7
+	await shot("steam_tea")
 	print("FPS ", Engine.get_frames_per_second(), "  draw calls ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	ok("the room is heard without clipping", peak > -50.0 and (peak < 0.5 or Slot.grid(self)), "loudest %.1f dB" % peak)   # four copies share one mixer
 	print("CHECK DONE, failures: ", bad)
-	get_tree().quit(1 if bad else 0)
+	Slot.finish(self, bad)

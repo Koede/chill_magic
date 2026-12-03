@@ -1,10 +1,15 @@
 extends Node3D
+const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class name is unknown until the project is imported again
 ## The Lantern Bath (web/bathhouse) in Godot: model, lights, glows and the same floor and walls the web room uses.
-## Walk with W A S D, look with the mouse, Esc frees the mouse, Backspace goes back to the circle room.
+## Walk with W A S D, look with the mouse, Esc opens the settings, Backspace goes back to the circle room.
 
 const EYE := 1.62
 const BODY := 0.28
 const LAMP := 1.0
+const EXPOSURE := 0.64       # times the web bath's own exposure
+const AMBIENT := 1.45        # stands in for the web room's sky-and-floor light, which Godot has no lamp for
+# soft warm light where the corners went black: [where, strength, reach] by the settee and poufs, the basins and the hatch
+const FILLS := [[Vector3(3.2, 1.7, 5.7), 0.32, 3.0], [Vector3(5.2, 1.6, 5.6), 0.2, 2.6], [Vector3(1.25, 1.9, 3.5), 0.22, 2.8], [Vector3(1.5, 1.7, 0.9), 0.3, 2.8]]
 
 var data: Dictionary
 var yaw := 0.0
@@ -19,7 +24,7 @@ var water: BathWater
 var sound: BathSound
 var body: BathBody
 var mirror: BathMirror
-var pipe: BathPipe
+var play            # scripts/bath_play.gd: the splash offers, the basin, talk, the duck and the shell
 var room_node: Node3D
 
 func _ready() -> void:
@@ -34,6 +39,8 @@ func _ready() -> void:
 	_environment()
 	_lights()
 	_glows()
+	_hide_stray_figures(room)
+	Cloth.dress_room(room)      # terry towels and the settee throw
 	_people()
 	water = BathWater.new()
 	add_child(water)
@@ -43,18 +50,18 @@ func _ready() -> void:
 	sound.setup(self)
 	if folk.has("second") and second_name == "wynn":
 		water.attach_wynn(folk["second"], 1.72)
+		folk["second"].add_child(load("res://scripts/wynn_ghost.gd").new(self, folk["second"]))      # by path: a new class name is unknown until the project is imported again
 	cam = Camera3D.new()
 	cam.fov = 68
 	cam.near = 0.03
 	cam.far = 80
 	add_child(cam)
 	cam.current = true
+	water.use_rafts(self)
+	water.use_hair_pour(cam)
 	use = BathUse.new()
 	add_child(use)
 	use.setup(self)
-	wash = BathWash.new()
-	add_child(wash)
-	wash.setup(self)
 	use.add_person("elenwe", "Elenwë", func(): use._note("Elenwë: The lanterns have been lit an hour. I was beginning to think you preferred being dusty."))
 	if folk.has("second"):
 		use.add_person("second", "Wynn" if second_name == "wynn" else "Maren", func(): use._note("..."))
@@ -64,23 +71,80 @@ func _ready() -> void:
 	mirror = BathMirror.new()
 	add_child(mirror)
 	mirror.setup(self)
-	pipe = BathPipe.new()
-	add_child(pipe)
-	pipe.setup(self)
-	if "--bath-test" in OS.get_cmdline_user_args():
-		add_child(load("res://scripts/bath_check.gd").new())
+	if Slot.has(self, "--bath-test"):
+		add_child(load("res://scripts/bath_body_check.gd").new())
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	actors = preload("res://scripts/bath_folk.gd").new()
+	add_child(actors)
+	actors.setup_bath(self)
+	wash = BathTake.new() if BathTake.available(self) else BathWash.new()
+	add_child(wash)
+	wash.setup(self)
+	pipe_ritual = load("res://scripts/pipe_ritual.gd").new()
+	add_child(pipe_ritual)
+	pipe_ritual.setup(self)
+	use.add_item([1.0, 0.4, 0.6, 3.2, 0.55, 6.71], "sit down to the herb tray", pipe_ritual.start, 2.4,
+		func(): return use.seat == null and not wash.on and not pipe_ritual.active)
+	play = load("res://scripts/bath_play.gd").new()
+	add_child(play)
+	play.setup(self)
+	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "bath")      # rounded edges, window, candles, stove, reflections
+	if Slot.has(self, "--bathplaytest"):
+		add_child(load("res://scripts/bath_play_check.gd").new())
+	if Slot.has(self, "--pipetest"):
+		add_child(load("res://scripts/pipe_check.gd").new())
+	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
+	for flag in ["--bathfuzztest", "--bathbonestest", "--dresstest", "--triptest"]:
+		if Slot.has(self, flag):
+			add_child(load("res://scripts/extra_check.gd").new())
+			break
+	if Slot.has(self, "--featuretest"):
+		add_child(load("res://scripts/feature_check.gd").new())
+	if Slot.has(self, "--bathcliptest"):
+		add_child(load("res://scripts/bath_check.gd").new())
+	if Slot.has(self, "--bathtourtest"):
+		add_child(load("res://scripts/tour_check.gd").new())
+	if Slot.has(self, "--bathtest"):
+		add_child(load("res://scripts/bath_check.gd").new())
+	if Slot.has(self, "--spintest"):
+		add_child(load("res://scripts/spin_check.gd").new())
 
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
 var folk := {}
+var actors
+var pipe_ritual
+
+# A fresh export holds the web page's own figures, frozen: two attendants (with a swimsuit shell that does not survive
+# the export) and your own headless body. slim_glb.py --drop-figures takes them out of the model (row 69); this still
+# hides them wherever they are left, as in a copy not imported again since, or an export that was not slimmed.
+func _hide_stray_figures(room: Node3D) -> void:
+	for c in room.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = c
+		for s in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(s)
+			if m == null:
+				continue
+			var n := m.resource_name
+			if not (n.begins_with("F00_") or n.begins_with("M00_")):
+				continue
+			var chain: Array = [mi]
+			while chain[0].get_parent() != room:
+				chain.push_front(chain[0].get_parent())
+			# chain runs from the room's child down to the mesh; groups are named n<number>
+			var first := 0
+			while first < chain.size() - 1 and not str(chain[first].name).begins_with("n"):
+				first += 1
+			# your body is one group under the room; each attendant is a holder one level further down
+			var depth := 0 if n.begins_with("M00_") else 1
+			chain[mini(first + depth, chain.size() - 1)].visible = false
 var second_name := "wynn"
 
 func _people() -> void:
 	var second := second_name
-	for a in OS.get_cmdline_user_args():
+	for a in Slot.args(self):
 		if a.begins_with("--second="):
 			second = a.substr(9)
 	second_name = second
@@ -95,12 +159,20 @@ func _people() -> void:
 		add_child(f)
 		f.position = s[3]
 		f.rotation.y = s[4] + FACE_FLIP
+		if s[0] == "elenwe":
+			Folk.wear_swimsuit(f)
+		else:
+			Folk.tuck_under_dress(f)
+		if s[0] == "wynn":
+			Folk.wear_swimsuit(f, true, Color(0.11, 0.18, 0.38))
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 
 # hooks the wash scene calls
 func pour(on: bool) -> void:
 	water.pour(on)
 	sound.pour(on)
+func hair_pour(on: bool) -> void:      # a jug over you (hair wash, rinse), seen falling in front of you
+	water.hair_pour(on)
 func steam(level: float) -> void:
 	water.steam(level)
 func tea_pour() -> void:
@@ -118,9 +190,19 @@ func _environment() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.45, 0.42, 0.4)
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = float(data.exposure) * 0.5
+	e.ambient_light_energy = AMBIENT
+	e.tonemap_exposure = float(data.exposure) * EXPOSURE
 	e.ssao_enabled = true
 	e.glow_enabled = true
+	# brass and copper need something warm to shine back, or they come out black; the sky is only ever seen in them
+	var glowing := ProceduralSkyMaterial.new()
+	glowing.sky_top_color = Color(0.62, 0.48, 0.33)
+	glowing.sky_horizon_color = Color(0.5, 0.36, 0.23)
+	glowing.ground_horizon_color = Color(0.36, 0.26, 0.18)
+	glowing.ground_bottom_color = Color(0.2, 0.15, 0.11)
+	e.sky = Sky.new()
+	e.sky.sky_material = glowing
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	var w := WorldEnvironment.new()
 	w.environment = e
 	add_child(w)
@@ -152,6 +234,15 @@ func _lights() -> void:
 		light.light_color = Color(c[0], c[1], c[2]).linear_to_srgb()
 		light.light_energy = float(l.intensity) / PI * LAMP
 		light.shadow_enabled = l.shadow and l.type != "point"
+	for f in FILLS:
+		var fill := OmniLight3D.new()
+		fill.position = f[0]
+		fill.light_color = Color(1.0, 0.74, 0.48)
+		fill.light_energy = f[1]
+		fill.omni_range = f[2]
+		fill.omni_attenuation = 1.4
+		fill.light_specular = 0.2
+		add_child(fill)
 
 func _glows() -> void:
 	for g in data.glows:
@@ -171,18 +262,18 @@ func _glows() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= e.relative.x * 0.0025
-		pitch = clampf(pitch - e.relative.y * 0.0025, -1.4, 1.4)
+		var by: Vector2 = Settings.look(e.relative)
+		yaw -= by.x
+		pitch = clampf(pitch - by.y, -1.4, 1.4)
 	elif e is InputEventMouseButton and e.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif e.physical_keycode == KEY_BACKSPACE:
-			get_tree().change_scene_to_file("res://main.tscn")
+		# not in the middle of the wash, the pipe or the basin
+		if e.physical_keycode == KEY_BACKSPACE and not (wash.on or pipe_ritual.active or use.locked):
+			Slot.change_scene(self, "res://main.tscn")
 
 func _process(dt: float) -> void:
-	dt = minf(dt, 0.05)
+	dt = minf(dt, DebugFilm.max_step)
 	if use == null or (use.seat == null and not use.locked):
 		var fwd := Vector2(-sin(yaw), -cos(yaw))
 		var side := Vector2(cos(yaw), -sin(yaw))
@@ -190,15 +281,31 @@ func _process(dt: float) -> void:
 		# W/S move along fwd, A/D along side
 		var dir := side * move.x - fwd * move.y
 		if dir.length() > 0.001:
-			var step := (2.6 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.55) * dt
+			var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
 			pos += dir.normalized() * step
 		pos = _collide(pos)
 		floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
 	cam.position = Vector3(pos.x, eye + floor_y, pos.y)
+	_dry(dt)
 	cam.rotation = Vector3(pitch, yaw, 0)
 
+# your wrap is soaked while you are down in the water and dries over a minute or two once you are out
+var damp := 0.0
+var _wraps := []
+func _dry(dt: float) -> void:
+	if _wraps.is_empty():
+		for r in [body.root if body != null else null, wash.get("you") if wash != null else null]:
+			if r != null:
+				var w: Node = r.find_child("Wrap", true, false)
+				if w != null:
+					_wraps.append(w.material_override)
+	var in_water := wash != null and wash.on and eye + floor_y < 0.95      # sitting down in the tub
+	damp = 1.0 if in_water else maxf(0.0, damp - dt / 90.0)
+	for m in _wraps:
+		m.set_shader_parameter("damp", damp * 0.8)
+
 func _key(a: Key, b: Key) -> float:
-	return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
 
 func _collide(p: Vector2) -> Vector2:
 	var b: Dictionary = data.bounds

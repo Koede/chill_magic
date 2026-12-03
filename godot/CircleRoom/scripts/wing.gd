@@ -1,0 +1,981 @@
+extends Node3D
+## One of the castle's other rooms (observatory, potion lab, greenhouse, garden, library), put together from what
+## scripts/godot/export_rooms.py saved out of the web room: model/wings/<id>.glb and .json. The web room itself said what
+## each thing you use shows, sounds like and moves; this plays it back. Room-only moving parts are in wing_<id>.gd.
+
+const Mend := preload("res://scripts/wing_mend.gd")
+const Castle := preload("res://scripts/castle.gd")
+const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall"]
+## web doors that lead out of the ported rooms: these bring you back to the circle room
+const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
+	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"]}
+## loops under each room ("" always, otherwise only in that mood)
+const AMBIENT := {
+	"observatory": {"": [["fire/fire_small", -14.0], ["../sea_surf_distant", -22.0], ["../wind_storm", -30.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -14.0]]},
+	"potion-lab": {"": [["rain/rain_window_steady", -9.0]], "brewing": [["fire/fire_small", -11.0]], "cooling": [["fire/fire_small", -18.0]]},
+	"greenhouse": {"day": [["rain/rain_greenhouse_glass", -18.0]], "rain": [["rain/rain_greenhouse_glass", -7.0], ["rain/rain_ambient_steady", -18.0]],
+		"storm": [["rain/rain_greenhouse_glass", -4.0], ["rain/rain_ambient_storm", -14.0], ["../wind_storm", -20.0]]},
+	# the garden is never silent: the sea below the cliff (garden.js: sound sea .35) under every hour and weather
+	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]],
+		"rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
+	"entrance-hall": {"drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]],
+		"time_dawn": [["rain/rain_window_drizzle", -12.0]], "time_day": [["rain/rain_window_drizzle", -12.0]], "time_gold": [["rain/rain_window_drizzle", -12.0]]},
+	# the side hearth and the rain on the alcove's window are heard from where they are (wing_dining_hall.gd)
+	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
+		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
+}
+## brightness by web engine: how much of its exposure, light and bounced light to keep
+## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
+const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4]}
+const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
+	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
+
+static var checking := false
+
+@export var id := ""
+
+var data: Dictionary
+var tune: Dictionary
+var nodes := {}
+var player: Camera3D
+var extra: Node
+var env: Environment
+var sky_mat: ShaderMaterial
+var lights := {}       # node name -> Light3D
+var ambient_lights := {}   # node name -> info, hemisphere and ambient lights
+var looks := {}        # node name -> {a, e} as last set
+var base := {}         # node name -> [{mat, alpha, energy, color}]
+var cursor := []
+var labels := []
+var enabled := []
+var plays := []
+var sways := {}
+var spins := []
+var puffs := []
+var windows := []      # the library's rain-streaked panes
+var mood := -1
+var clock := 0.0
+var secrets := {}
+var journal := []       # what has been written in your journal
+var log_events := []   # for the self-check
+
+# on screen
+var ui := CanvasLayer.new()
+var hint := Label.new()
+var dot := ColorRect.new()
+var toast_box := PanelContainer.new()
+var toast := RichTextLabel.new()
+var toast_t := 0.0
+var found := Label.new()
+var title_label := Label.new()
+var panel := ColorRect.new()
+var page := RichTextLabel.new()
+var page_foot := Label.new()
+var pages := []
+var page_i := 0
+var air: Node
+
+func v3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func colour(a: Array) -> Color:
+	return Color(a[0], a[1], a[2]).linear_to_srgb()
+
+func _ready() -> void:
+	load("res://scripts/wing_door.gd").jumped = true   # you are in a room now: --room has done its work
+	if id == "":
+		for a in Slot.args(self):
+			if a.begins_with("--room="):
+				id = a.trim_prefix("--room=").to_lower()
+	if not id in ROOMS or not FileAccess.file_exists("res://model/wings/%s.json" % id):
+		id = "observatory"
+	data = JSON.parse_string(FileAccess.get_file_as_string("res://model/wings/%s.json" % id))
+	tune = TUNE[data.kit]
+	var model: Node3D = load("res://model/wings/%s.glb" % id).instantiate()
+	add_child(model)
+	_index(model)
+	for n in data.hidden:
+		if nodes.has(n):
+			nodes[n].visible = false
+	_environment()
+	_lights()
+	_shaders()
+	_glows()
+	_points()
+	_instances()
+	Mend.model(self)     # after the copies are made: some mends swap their meshes
+	for s in data.spins:
+		if nodes.has(s.n):
+			spins.append({"n": nodes[s.n], "id": s.n, "axis": v3(s.axis).normalized(), "rate": float(s.rate)})
+	for s in data.sways:
+		if nodes.has(s.n):
+			sways[s.n] = s
+	Mend.floor_(self)
+	labels = data.labels.duplicate()
+	enabled = data.enabled.duplicate()
+	cursor.resize(data.ix.size())
+	cursor.fill(0)
+	_ui()
+	var script := "res://scripts/wing_%s.gd" % id.replace("-", "_")
+	if ResourceLoader.exists(script):
+		extra = load(script).new()
+	player = preload("res://scripts/wing_walk.gd").new()
+	player.room = self
+	add_child(player)
+	if extra != null:
+		add_child(extra)
+		extra.setup(self)
+	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
+	residents.name = "Residents"
+	add_child(residents)
+	residents.setup(self, id)
+	var start := 0
+	if data.kit == "court":
+		for i in data.moods.size():
+			if data.moods[i].id == "time_golden":
+				start = i
+	elif id in ["library", "entrance-hall", "dining-hall"]:
+		start = 1
+	Castle.enter(self)
+	if not data.moods.is_empty():
+		set_mood(start, true)
+	_recall()
+	# The settings screen, as in the circle room and the bath. It sits first, so that Esc comes to it last: a page, the
+	# telescope and a seat have it before.
+	var extras := Node.new()
+	extras.name = "Extras"
+	add_child(extras)
+	move_child(extras, 0)
+	var pad: Node = load("res://scripts/pad.gd").new()      # a controller speaks to the rooms as the keyboard does
+	pad.body = player
+	extras.add_child(pad)
+	pad.menu = load("res://scripts/settings_menu.gd").new()
+	extras.add_child(pad.menu)
+	if data.intro != "":
+		say(data.intro, 7.0)
+	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
+	# only the room the check starts in: a door it goes through must not start a second one
+	if Slot.has(self, "--wingtest") and not checking:
+		checking = true
+		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--wingcliptest") and not checking:
+		checking = true
+		add_child(load("res://scripts/wing_check.gd").new())
+
+func _index(n: Node) -> void:
+	if n is Node3D:
+		nodes[str(n.name)] = n
+	if n is MeshInstance3D and n.mesh:
+		for i in n.mesh.get_surface_count():
+			var m: Material = n.mesh.surface_get_material(i)
+			if m is BaseMaterial3D:
+				if n.mesh is ArrayMesh and n.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
+					m.vertex_color_use_as_albedo = true
+				if m.resource_name.begins_with("fx_add_"):
+					m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+					m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+					m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_index(c)
+
+# --- light and air
+
+func _environment() -> void:
+	env = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_white = 6.0
+	env.ssao_enabled = true
+	env.ssao_radius = 0.5
+	env.glow_enabled = true
+	env.glow_intensity = 0.4
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	var sky := Sky.new()
+	if data.start.has("sky"):
+		sky_mat = ShaderMaterial.new()
+		sky_mat.shader = load("res://shaders/wing_sky.gdshader")
+		sky.sky_material = sky_mat
+		env.background_mode = Environment.BG_SKY
+	elif data.env != null:
+		# the web room's own warm surroundings, for brass, copper and glass to reflect
+		var g := ProceduralSkyMaterial.new()
+		var c: Array = data.env
+		g.sky_top_color = Color(c[0]).lightened(0.15)
+		g.sky_horizon_color = Color(c[1]).lightened(0.15)
+		g.ground_horizon_color = Color(c[1]).darkened(0.2)
+		g.ground_bottom_color = Color(c[c.size() - 1])
+		sky.sky_material = g
+	else:
+		sky = null
+	if sky != null:
+		env.sky = sky
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	var w := WorldEnvironment.new()
+	w.environment = env
+	add_child(w)
+
+func _apply_env(e: Dictionary) -> void:
+	env.tonemap_exposure = e.get("exposure", 1.0) * tune.exposure
+	if e.has("bg"):
+		# the web page shows its plain sky just as the numbers are, but here the tone mapper dims it: brighten to match
+		env.background_color = Color(e.bg[0], e.bg[1], e.bg[2])
+		# dim colours need lifting more than bright ones
+		env.background_energy_multiplier = lerpf(1.5, 0.85, clampf(maxf(e.bg[0], maxf(e.bg[1], e.bg[2])), 0.0, 1.0))
+	if sky_mat != null and e.has("sky"):
+		for k in e.sky:
+			var v = e.sky[k]
+			if v is Array:
+				if v.size() == 3:
+					sky_mat.set_shader_parameter(k, v3(v))
+			else:
+				sky_mat.set_shader_parameter(k, v)
+	if e.has("fog"):
+		env.fog_enabled = true
+		env.fog_light_color = colour(e.fog.color)
+		env.fog_sky_affect = 0.0
+		if e.fog.density > 0:
+			# three.js thickens this fog with the square of the distance: matched to Godot's at about 30 m
+			env.fog_density = e.fog.density * e.fog.density * 30.0
+		else:
+			env.fog_mode = Environment.FOG_MODE_DEPTH
+			env.fog_depth_begin = e.fog.near
+			env.fog_depth_end = e.fog.far
+			env.fog_density = 0.9
+
+func _lights() -> void:
+	for l in data.lights:
+		if not nodes.has(l.n):
+			continue
+		if l.type in ["hemisphere", "ambient"]:
+			ambient_lights[l.n] = l.duplicate()
+			continue
+		var light: Light3D
+		if l.type == "point":
+			light = OmniLight3D.new()
+		elif l.type == "spot":
+			light = SpotLight3D.new()
+		else:
+			light = DirectionalLight3D.new()
+			light.directional_shadow_max_distance = 40.0
+		light.shadow_bias = 0.04
+		nodes[l.n].add_child(light)
+		lights[l.n] = light
+		set_light(l.n, l)
+	_ambient()
+
+## three.js fades a light as (1 - d/range)^decay; the library also falls off with the square, as Godot does
+func set_light(n: String, l: Dictionary) -> void:
+	if ambient_lights.has(n):
+		ambient_lights[n].merge(l, true)
+		return
+	if not lights.has(n):
+		return
+	var light: Light3D = lights[n]
+	if l.has("color"):
+		light.light_color = colour(l.color)
+	if l.has("intensity"):
+		var energy: float = l.intensity * tune.light
+		if data.physical:
+			energy /= PI
+		light.light_energy = energy
+		light.visible = energy > 0.001
+		light.set_meta("energy", energy)
+	if l.has("range"):
+		var far: float = l.range if l.range > 0 else 14.0
+		if light is OmniLight3D:
+			light.omni_range = far
+			light.omni_attenuation = 2.0 if data.physical else 0.8
+		elif light is SpotLight3D:
+			light.spot_range = far
+			light.spot_attenuation = 2.0 if data.physical else 0.8
+			light.spot_angle = l.angle / 2.0
+	if l.has("shadow"):
+		light.shadow_enabled = l.shadow or (light is OmniLight3D and l.get("intensity", 0.0) > (8.0 if data.physical else 1.2))
+	if l.has("dir") and (light is DirectionalLight3D or light is SpotLight3D):
+		var d := v3(l.dir)
+		if d.length() > 0.1:
+			light.top_level = false
+			light.global_basis = Basis.looking_at(d.normalized(), Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.RIGHT)
+	light.light_specular = 0.4
+
+func _ambient() -> void:
+	var sum := Vector3.ZERO     # linear
+	for n in ambient_lights:
+		var l: Dictionary = ambient_lights[n]
+		var c := v3(l.color)
+		if l.type == "hemisphere":
+			c = (c + v3(l.ground)) * 0.5
+		sum += c * float(l.intensity) / (PI if data.physical else 1.0)
+	if data.env != null:
+		var m := Color(data.env[1]).srgb_to_linear()
+		var dim := 1.0 if mood < 0 or data.moods[mood].env.get("exposure", 1.0) < 1.1 else 0.5
+		sum += Vector3(m.r, m.g, m.b) * 0.22 * dim
+	sum *= tune.ambient
+	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
+	env.ambient_light_energy = 1.0
+
+func set_mood(i: int, quiet := false) -> void:
+	if i < 0 or i >= data.moods.size():
+		return
+	mood = i
+	var m: Dictionary = data.moods[i]
+	if extra != null and extra.has_method("both"):      # the garden's hour and weather are two choices
+		m = extra.both(m)
+	_apply_env(m.env)
+	for n in m.lights:
+		set_light(n, m.lights[n])
+	_ambient()
+	for n in m.looks:
+		var l: Dictionary = m.looks[n]
+		if nodes.has(n):
+			nodes[n].visible = l.v > 0.5
+			_look(n, l.a, l.e, l.c)
+	for p in puffs:
+		if m.looks.has(p.id):
+			p.mat.set_shader_parameter("opacity", m.looks[p.id].a)
+	for w in windows:
+		w.set_shader_parameter("uRain", {"drizzle": 0.3, "rain": 0.6, "storm": 1.0}.get(m.id, 0.2))
+		w.set_shader_parameter("uGold", 1.0 if m.id == "gold" else 0.0)
+		w.set_shader_parameter("uWarm", 0.0 if m.id == "gold" else 0.55)
+	if extra != null and extra.has_method("mood"):
+		extra.mood(m.id)
+	if not quiet and m.toast != "":
+		say(m.toast, 3.6)
+	elif not quiet:
+		say(m.label, 2.0)
+	_ambient_sound(m.id)
+
+## fade, glow and tint of one object, without disturbing others that share its material
+func _look(n: String, alpha: float, energy: float, tint = null) -> void:
+	var node = nodes.get(n)
+	if node == null:
+		return
+	for c in node.get_children():
+		if c.has_meta("soft") and c.get_meta("soft") == "line":
+			var lm: StandardMaterial3D = c.material_override
+			lm.albedo_color.a = alpha
+		elif c.has_meta("soft"):
+			var sm: ShaderMaterial = c.material_override
+			if c.get_meta("soft") == "glow":
+				var plain: bool = tint == null or (tint[0] > 0.98 and tint[1] > 0.98 and tint[2] > 0.98)
+				sm.set_shader_parameter("strength", alpha * (0.45 if c.get_meta("plain", false) else 1.3))
+				if tint != null and not plain:
+					sm.set_shader_parameter("tint", v3(tint))
+			else:
+				sm.set_shader_parameter("opacity", alpha)
+	if not node is MeshInstance3D or node.mesh == null:
+		return
+	if not base.has(n):
+		var list := []
+		for i in node.mesh.get_surface_count():
+			var src: Material = node.mesh.surface_get_material(i)
+			if src is BaseMaterial3D and not src.resource_name.begins_with("fx_shader"):    # those have their own stand-ins
+				var m: BaseMaterial3D = src.duplicate()
+				node.set_surface_override_material(i, m)
+				list.append({"m": m, "energy": m.emission_energy_multiplier, "e0": 0.0, "mode": m.transparency})
+		base[n] = {"list": list, "e0": looks.get(n, {}).get("e0", energy)}
+	for s in base[n].list:
+		var m: BaseMaterial3D = s.m
+		if alpha >= 0.0:
+			m.albedo_color.a = alpha
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if alpha < 0.995 else s.mode
+		if tint != null:
+			var c := colour(tint)
+			m.albedo_color = Color(c.r, c.g, c.b, m.albedo_color.a)
+		if m.emission_enabled and base[n].e0 > 0.001:
+			m.emission_energy_multiplier = s.energy * energy / base[n].e0
+
+func _shaders() -> void:
+	var by_name := {}
+	for s in data.shaders:
+		by_name[s.name] = s
+	if by_name.is_empty():
+		return
+	var made := {}
+	for n in nodes:
+		var node = nodes[n]
+		if not node is MeshInstance3D or node.mesh == null:
+			continue
+		for i in node.mesh.get_surface_count():
+			var m: Material = node.mesh.surface_get_material(i)
+			if m == null or not by_name.has(m.resource_name):
+				continue
+			var s: Dictionary = by_name[m.resource_name]
+			if not made.has(s.name):
+				made[s.name] = _fx(s)
+			var look: Material = made[s.name]
+			if s.kind == "window" and id == "library":
+				look = _window(node)
+			node.set_surface_override_material(i, look)
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _fx(s: Dictionary) -> Material:
+	if s.kind == "fire":
+		var f := ShaderMaterial.new()
+		f.shader = load("res://shaders/fire.gdshader")
+		return f
+	if s.kind == "water":
+		var w := StandardMaterial3D.new()
+		var c := colour(s.deep)
+		w.albedo_color = Color(c.r, c.g, c.b, 0.86)
+		w.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		w.roughness = 0.04
+		w.metallic_specular = 0.9
+		return w
+	if s.kind == "window":
+		var g := StandardMaterial3D.new()
+		g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		g.cull_mode = BaseMaterial3D.CULL_DISABLED
+		g.albedo_color = Color(0.07, 0.12, 0.17)
+		return g
+	# light beams and other web-only effects: left clear
+	var none := StandardMaterial3D.new()
+	none.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	none.albedo_color = Color(0, 0, 0, 0)
+	return none
+
+func _window(node: MeshInstance3D) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/wing_window.gdshader")
+	var box := node.mesh.get_aabb()
+	m.set_shader_parameter("uSize", Vector2(maxf(box.size.x, box.size.z), box.size.y))
+	m.set_shader_parameter("uT", node.global_basis.x.normalized())
+	windows.append(m)
+	return m
+
+func _soft(kind: String, n: String, mat: ShaderMaterial, mesh: Mesh) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.set_meta("soft", kind)
+	m.extra_cull_margin = 2.0
+	nodes[n].add_child(m)
+	return m
+
+func _glows() -> void:
+	for g in data.glows:
+		if not nodes.has(g.n):
+			continue
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/glow.gdshader")
+		var plain: bool = g.color[0] > 0.98 and g.color[1] > 0.98 and g.color[2] > 0.98
+		m.set_shader_parameter("tint", Vector3(1.0, 0.42, 0.1) if plain else v3(g.color))
+		m.set_shader_parameter("strength", g.alpha * (0.45 if plain else 1.3))
+		m.set_shader_parameter("sharpness", 2.2)
+		var q := QuadMesh.new()
+		q.center_offset = Vector3(0.5 - g.center[0], 0.5 - g.center[1], 0)
+		_soft("glow", g.n, m, q).set_meta("plain", plain)
+	for s in data.sprites:
+		if not nodes.has(s.n) or s.image == "":
+			continue
+		var img := Image.new()
+		img.load_png_from_buffer(Marshalls.base64_to_raw(s.image))
+		img.generate_mipmaps()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/wing_sprite.gdshader")
+		m.set_shader_parameter("picture", ImageTexture.create_from_image(img))
+		m.set_shader_parameter("tint", v3(s.color))
+		m.set_shader_parameter("opacity", s.alpha)
+		_soft("sprite", s.n, m, QuadMesh.new())
+
+func floats(b: String) -> PackedFloat32Array:
+	return Marshalls.base64_to_raw(b).to_float32_array()
+
+func point_material(size: float, attenuate: bool, tint: Vector3, opacity: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/wing_point.gdshader")
+	m.set_shader_parameter("size", size)
+	m.set_shader_parameter("attenuate", attenuate)
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("opacity", opacity)
+	return m
+
+func dots(count: int, mat: ShaderMaterial) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE
+	mm.mesh = q
+	mm.instance_count = count
+	var i := MultiMeshInstance3D.new()
+	i.multimesh = mm
+	i.material_override = mat
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	i.custom_aabb = AABB(Vector3(-80, -80, -80), Vector3(160, 160, 160))
+	return i
+
+func _points() -> void:
+	for p in data.points:
+		if not nodes.has(p.n):
+			continue
+		var t := colour(p.get("color", [1, 1, 1]))
+		var tint := Vector3(t.r, t.g, t.b)
+		var size: float = p.get("size", 0.06)    # points drawn by a web shader keep their size to themselves
+		if p.has("puff"):
+			var u: Dictionary = p.puff
+			var mat := point_material(size, true, tint, p.opacity)
+			var d := dots(u.count, mat)
+			for i in u.count:
+				d.multimesh.set_instance_color(i, Color.WHITE)
+			d.set_meta("soft", "point")
+			nodes[p.n].add_child(d)
+			puffs.append({"id": p.n, "u": u, "d": d, "mat": mat})
+			continue
+		var pos := floats(p.pos)
+		var col := floats(p.col) if p.col != "" else PackedFloat32Array()
+		var count := pos.size() / 3
+		var mat := point_material(size, p.attenuate, tint, p.get("opacity", 1.0))
+		if not p.attenuate:
+			# specks a few pixels wide fade away without a little help
+			mat.set_shader_parameter("size", size * 1.4)
+			mat.set_shader_parameter("glow", 1.8)
+		var d := dots(count, mat)
+		for i in count:
+			d.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])))
+			var c := Color.WHITE
+			if not col.is_empty():
+				c = Color(col[i * 3], col[i * 3 + 1], col[i * 3 + 2])
+			d.multimesh.set_instance_color(i, c)
+		d.set_meta("soft", "point")
+		nodes[p.n].add_child(d)
+	for l in data.lines:
+		if not nodes.has(l.n):
+			continue
+		var pos := floats(l.pos)
+		var pts := PackedVector3Array()
+		for i in pos.size() / 3:
+			pts.append(Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))
+		if pts.size() < 2:
+			continue
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = pts
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES if l.segments else Mesh.PRIMITIVE_LINE_STRIP, arrays)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var c := colour(l.color)
+		m.albedo_color = Color(c.r, c.g, c.b, l.opacity)
+		var i := MeshInstance3D.new()
+		i.mesh = mesh
+		i.material_override = m
+		i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		i.set_meta("soft", "line")
+		nodes[l.n].add_child(i)
+
+func _instances() -> void:
+	for e in data.instances:
+		var src = nodes.get(e.n + "_src")
+		if src == null or not src is MeshInstance3D:
+			continue
+		var a := floats(e.matrices)
+		var c := floats(e.colors)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		var mesh: Mesh = src.mesh.duplicate()
+		for i in mesh.get_surface_count():
+			var m: Material = mesh.surface_get_material(i)
+			if m is BaseMaterial3D:
+				var own: BaseMaterial3D = m.duplicate()
+				own.vertex_color_use_as_albedo = true
+				mesh.surface_set_material(i, own)
+		mm.mesh = mesh
+		mm.instance_count = e.count
+		for i in e.count:
+			var o: int = i * 16
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3(a[o], a[o + 1], a[o + 2]), Vector3(a[o + 4], a[o + 5], a[o + 6]),
+				Vector3(a[o + 8], a[o + 9], a[o + 10])), Vector3(a[o + 12], a[o + 13], a[o + 14])))
+			mm.set_instance_color(i, Color(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]))     # linear, as vertex colours are read
+		var inst := MultiMeshInstance3D.new()
+		inst.multimesh = mm
+		nodes[e.n].add_child(inst)
+		src.visible = false
+
+# --- using things
+
+func busy(i: int) -> bool:
+	return plays.any(func(p): return p.i == i)
+
+## Use thing number i: play what the web room did the next time round.
+func use(i: int) -> void:
+	var t: Dictionary = data.ix[i]
+	if t.steps.is_empty() or busy(i):
+		return
+	# some things a room's own code works out afresh each time (brewing, herb beds)
+	if extra != null and extra.has_method("owns") and extra.owns(i):
+		extra.take(i)
+		return
+	var k: int = cursor[i]
+	if k >= t.steps.size():
+		k = clampi(int(t.loop), 0, t.steps.size() - 1)
+	# play the time that starts from what the thing says now
+	if str(t.steps[k].label) != str(labels[i]):
+		for j in range(t.steps.size() - 1, -1, -1):
+			if str(t.steps[j].label) == str(labels[i]):
+				k = j
+				break
+	cursor[i] = k + 1
+	var step: Dictionary = t.steps[k]
+	var play := {"i": i, "k": k, "step": step, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}}
+	for l in step.lights:
+		if lights.has(l.n):
+			play.lights[l.n] = lights[l.n].get_meta("energy", 0.0)
+	plays.append(play)
+	if extra != null and extra.has_method("used"):
+		extra.used(i, step)
+	player.follow(i, step, play)
+
+## only the movements of one recorded use, without its words
+func mime(i: int, k: int) -> void:
+	var step: Dictionary = data.ix[i].steps[k].duplicate()
+	step.merge({"events": [], "labels": {}, "enabled": {}, "lights": []}, true)
+	step.erase("grid")
+	plays.append({"i": -1, "k": k, "step": step, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}})
+
+func _step_play(p: Dictionary, dt: float) -> bool:
+	p.t += dt
+	var step: Dictionary = p.step
+	var events: Array = step.events
+	while p.e < events.size() and events[p.e].t <= p.t:
+		_event(events[p.e])
+		p.e += 1
+	for tr in step.tracks:
+		_track(tr, p.t)
+	var end: bool = p.t >= step.dur
+	for l in step.lights:
+		if lights.has(l.n):
+			var w := clampf(p.t / maxf(step.dur, 0.1), 0.0, 1.0)
+			var goal: float = l.intensity * tune.light / (PI if data.physical else 1.0)
+			var light: Light3D = lights[l.n]
+			light.light_color = colour(l.color)
+			light.light_energy = lerpf(p.lights[l.n], goal, w)
+			light.visible = light.light_energy > 0.001
+			if end:
+				light.set_meta("energy", goal)
+	if not end:
+		return false
+	while p.e < events.size():
+		_event(events[p.e])
+		p.e += 1
+	for key in step.labels:
+		p.was_labels[int(key)] = labels[int(key)]
+		labels[int(key)] = step.labels[key]
+	for key in step.enabled:
+		p.was_enabled[int(key)] = enabled[int(key)]
+		enabled[int(key)] = step.enabled[key]
+	if step.has("grid"):
+		for i in ([step.only] if step.has("only") else range(step.grid.size())):
+			data.grid.levels[i].cells = step.grid[i]
+		if player.seat.is_empty() and player.ride.is_empty():
+			player._step_clear()
+	return true
+
+func _track(tr: Dictionary, t: float) -> void:
+	var node = nodes.get(tr.n)
+	if node == null:
+		return
+	var keys: Array = tr.k
+	var i := 0
+	while i < keys.size() - 1 and keys[i + 1][0] <= t:
+		i += 1
+	var a: Array = keys[i]
+	var b: Array = keys[mini(i + 1, keys.size() - 1)]
+	var w := clampf((t - a[0]) / (b[0] - a[0]), 0.0, 1.0) if b[0] > a[0] else 0.0
+	var q := Quaternion(a[4], a[5], a[6], a[7]).normalized().slerp(Quaternion(b[4], b[5], b[6], b[7]).normalized(), w)
+	var s := Vector3(a[8], a[9], a[10]).lerp(Vector3(b[8], b[9], b[10]), w)
+	for j in 3:
+		if absf(s[j]) < 0.00001:
+			s[j] = 0.00001
+	var pos := Vector3(a[1], a[2], a[3]).lerp(Vector3(b[1], b[2], b[3]), w)
+	var moving := false
+	var fading := false
+	for key in keys:
+		for j in range(1, 11):
+			if absf(key[j] - keys[0][j]) > 0.0005:
+				moving = true
+		if absf(key[12] - keys[0][12]) > 0.01 or absf(key[13] - keys[0][13]) > 0.01:
+			fading = true
+	if moving:
+		node.transform = Transform3D(Basis(q) * Basis.from_scale(s), pos)
+	node.visible = (a if w < 1.0 else b)[11] > 0.5
+	if fading:
+		if not looks.has(tr.n):
+			looks[tr.n] = {"e0": keys[0][13]}
+		_look(tr.n, lerpf(a[12], b[12], w), lerpf(a[13], b[13], w))
+
+func _event(e: Dictionary) -> void:
+	log_events.append(e)
+	if e.type == "toast":
+		if "journal" in e.text:
+			keep(e.text.split("\n")[0])
+		say(e.text, 4.5)
+	elif e.type == "secret":
+		secrets[e.text] = true
+		keep(e.get("journal", e.text))
+		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
+		say(e.text, 6.0)
+		if extra != null and extra.has_method("secret"):
+			extra.secret(e.text)
+	elif e.type == "read":
+		read(e.pages)
+	elif e.type == "sfx":
+		sfx(e.name, e.get("variants", 0), e.get("db", 0.0), e.get("rate", 1.0))
+	elif e.type == "go":
+		go(e.to)
+
+func keep(line: String) -> void:
+	if not line in journal:
+		journal.append(line)
+		if extra != null and extra.has_method("kept"):
+			extra.kept(line)
+		else:
+			_remember()
+
+## The other rooms' secrets and journal lines, kept while the game runs and in user://wings.json, as the web pages keep
+## them in the browser: room -> {"journal", "secrets"}. A self-check starts with none and leaves the file alone.
+const FOUND := "user://wings.json"
+static var memory := {}
+
+func _recall() -> void:
+	if memory.is_empty() and not Slot.testing(self) and FileAccess.file_exists(FOUND):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(FOUND))
+		if saved is Dictionary:
+			memory = saved
+	if (extra != null and extra.has_method("kept")) or not memory.get(id) is Dictionary:
+		return
+	journal = memory[id].get("journal", []).duplicate()
+	for s in memory[id].get("secrets", []):
+		secrets[s] = true
+	if not secrets.is_empty():
+		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
+	if extra != null and extra.has_method("recalled"):
+		extra.recalled()
+
+func _remember() -> void:
+	memory[id] = {"journal": journal.duplicate(), "secrets": secrets.keys()}
+	if Slot.testing(self):
+		return
+	var f := FileAccess.open(FOUND, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(memory))
+
+## J: what you have found here
+func open_journal() -> void:
+	var text := "[font_size=26]Your journal, %s[/font_size]\n\n" % data.title.to_lower().trim_prefix("the ")
+	if journal.is_empty():
+		text += "Nothing written down yet. The place is quiet and has plenty to say if you wait."
+	for line in journal:
+		text += "• %s\n\n" % line
+	if extra != null and extra.has_method("journal_foot"):
+		text += extra.journal_foot()
+	read([text])
+
+func go(to: String) -> void:
+	if Castle.go(self, to):
+		return
+	if to in ROOMS:
+		Slot.change_scene(self, "res://scenes/wings/%s.tscn" % to)
+	elif to in EXITS.get(id, []):
+		leave()
+	else:
+		say("The way is stuck. Not that way, not yet.", 3.6)
+
+func leave() -> void:
+	Slot.change_scene(self, "res://main.tscn")
+
+# --- sound
+
+## "../name" is one of the circle room's own recordings in audio/, shared rather than copied
+static func wing_sound(file: String) -> String:
+	return "res://audio/%s.ogg" % file.trim_prefix("../") if file.begins_with("../") else "res://audio/wings/%s.ogg" % file
+
+func sfx(file: String, variants: int, db: float, rate: float) -> void:
+	if variants > 0:
+		file = file.left(-1) + str(randi() % variants + 1)
+	var path := wing_sound(file)
+	if not ResourceLoader.exists(path):
+		return
+	var s := AudioStreamPlayer.new()
+	s.stream = load(path)
+	s.volume_db = db - 4.0
+	s.pitch_scale = clampf(rate, 0.1, 4.0)
+	add_child(s)
+	s.finished.connect(s.queue_free)
+	s.play()
+
+# the beds, what is heard now and then, and the music (room_air.gd, music.gd)
+func _ambient_sound(mood_id: String) -> void:
+	if air == null:
+		air = load("res://scripts/room_air.gd").new()
+		air.room = self
+		add_child(air)
+		var music: Node = load("res://scripts/music.gd").new()
+		music.room = self
+		add_child(music)
+	var table: Dictionary = AMBIENT.get(id, {})
+	air.bed((table.get("", []) + table.get(mood_id, [])).map(func(e): return [wing_sound(e[0]), e[1]]))
+
+# --- words on screen
+
+func _label(l: Label, size: int) -> void:
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_shadow_color", Color.BLACK)
+	l.add_theme_color_override("font_color", Color(0.95, 0.91, 0.81))
+
+func _card(border: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.1, 0.07, 0.04, 0.86)
+	s.border_color = border
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(12)
+	s.set_content_margin_all(18)
+	return s
+
+func _ui() -> void:
+	add_child(ui)
+	var title := title_label
+	title.text = data.title + ("\n" + data.where if data.where != "" else "")
+	title.position = Vector2(16, 12)
+	_label(title, 17)
+	ui.add_child(title)
+	found.position = Vector2(16, 62)
+	_label(found, 14)
+	ui.add_child(found)
+	dot.color = Color(1.0, 0.94, 0.82, 0.7)
+	dot.size = Vector2(5, 5)
+	ui.add_child(dot)
+	dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	ui.add_child(hint)
+	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hint.offset_bottom = -70
+	_label(hint, 22)
+	# the same backing as the spoken lines, or it cannot be read over pale things (FWI-125)
+	var back := _card(Color(0.94, 0.84, 0.63, 0.3))
+	back.content_margin_top = 5
+	back.content_margin_bottom = 5
+	hint.add_theme_stylebox_override("normal", back)
+	for l in [title, found]:
+		l.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.85))
+		l.add_theme_constant_override("outline_size", 5)
+	toast_box.add_theme_stylebox_override("panel", _card(Color(0.94, 0.84, 0.63, 0.4)))
+	toast.bbcode_enabled = true
+	toast.fit_content = true
+	toast.custom_minimum_size = Vector2(600, 0)
+	toast.add_theme_font_size_override("normal_font_size", 19)
+	toast.add_theme_font_size_override("italics_font_size", 19)
+	toast.add_theme_color_override("default_color", Color(0.95, 0.91, 0.81))
+	toast_box.add_child(toast)
+	ui.add_child(toast_box)
+	toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	toast_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	toast_box.offset_top = 110
+	toast_box.visible = false
+	panel.color = Color(0.02, 0.01, 0.0, 0.55)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.visible = false
+	var middle := CenterContainer.new()
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(middle)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _card(Color(0.85, 0.72, 0.47)))
+	middle.add_child(card)
+	var rows := VBoxContainer.new()
+	card.add_child(rows)
+	page.bbcode_enabled = true
+	page.custom_minimum_size = Vector2(620, 520)
+	page.add_theme_font_size_override("normal_font_size", 20)
+	page.add_theme_font_size_override("italics_font_size", 20)
+	page.add_theme_font_size_override("bold_font_size", 20)
+	page.add_theme_color_override("default_color", Color(0.95, 0.91, 0.81))
+	rows.add_child(page)
+	_label(page_foot, 15)
+	page_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(page_foot)
+	ui.add_child(panel)
+
+func speak_line(who: String, text: String) -> void:   # a resident's line, in the wing's subtitle (residents.gd)
+	say("%s   %s" % [who, text], 6.0)
+
+func say(text: String, seconds: float) -> void:
+	toast.text = "[center]%s[/center]" % text
+	toast_box.visible = true
+	toast_box.reset_size()
+	toast_t = seconds
+
+func read(what: Array) -> void:
+	pages = what
+	page_i = 0
+	_page()
+	panel.visible = true
+
+func _page() -> void:
+	page.text = pages[page_i]
+	page.scroll_to_line(0)
+	page_foot.text = "E or Esc to close" if pages.size() < 2 else "← →  page %d of %d  ·  E or Esc to close" % [page_i + 1, pages.size()]
+
+func turn(d: int) -> void:
+	if page_i + d >= pages.size():
+		close_page()
+	elif page_i + d >= 0:
+		page_i += d
+		_page()
+
+func close_page() -> void:
+	panel.visible = false
+
+# --- every frame
+
+func _process(dt: float) -> void:
+	dt = minf(dt, maxf(0.1, DebugFilm.max_step))
+	clock += dt
+	toast_t = maxf(0.0, toast_t - dt)
+	toast_box.modulate.a = clampf(toast_t * 2.0, 0.0, 1.0)
+	toast_box.visible = toast_t > 0.0
+	var moving := {}
+	for p in plays:
+		for tr in p.step.tracks:
+			moving[tr.n] = true
+	for s in spins:
+		if not moving.has(s.id):
+			s.n.quaternion = (Quaternion(s.axis, s.rate * dt) * s.n.quaternion).normalized()
+	for n in sways:
+		if moving.has(n):
+			continue
+		var s: Dictionary = sways[n]
+		var count: int = s.k.size()
+		var f := pingpong(clock / s.dt, count - 1.001)
+		var a: Array = s.k[int(f)]
+		var b: Array = s.k[int(f) + 1]
+		var w := f - int(f)
+		var q := Quaternion(a[3], a[4], a[5], a[6]).normalized().slerp(Quaternion(b[3], b[4], b[5], b[6]).normalized(), w)
+		nodes[n].transform = Transform3D(Basis(q) * Basis.from_scale(Vector3(a[7], a[8], a[9])), Vector3(a[0], a[1], a[2]).lerp(Vector3(b[0], b[1], b[2]), w))
+	for p in plays.duplicate():
+		if _step_play(p, dt):
+			plays.erase(p)
+	for p in puffs:
+		_puff(p)
+
+# K.puffs in web/towers/kit.js
+func _puff(p: Dictionary) -> void:
+	var u: Dictionary = p.u
+	var d: MultiMeshInstance3D = p.d
+	for i in u.count:
+		var seed_: float = u.seed[i]
+		var ph := fmod(clock * u.speed + seed_, 1.0)
+		var a := seed_ * 43.7
+		var at := Vector3(u.base[0] + sin(a + clock * 0.6) * u.spread * ph * 1.4 + cos(a * 2.1) * u.spread * 0.5,
+			u.base[1] + ph * u.rise,
+			u.base[2] + cos(a + clock * 0.5) * u.spread * ph * 1.4 + sin(a * 1.7) * u.spread * 0.5)
+		d.multimesh.set_instance_transform(i, Transform3D(Basis(), at))

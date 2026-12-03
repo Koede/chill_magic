@@ -10,7 +10,7 @@ const W = K.create({
   intro: ['East of the Entrance Hall, a square of flagstones and moss ringed by a cloister of basalt columns and cedar beams. A bronze heron has stood in the middle of the fountain for longer than anyone has kept count.',
           'Four old students keep an eye on the court. They never seem to stand quite the way you left them.'],
   enter: 'Step outside',
-  start: { x: 1.1, z: 5.75, yaw: -1.35, pitch: -.04 }, center: [7, 7], shadow: { size: 15, far: 70 },
+  start: { x: 1.5, z: 5.75, yaw: -1.35, pitch: -.04 }, center: [7, 7], shadow: { size: 15, far: 70 },
   time: 'golden', rain: 'off',
   ringShelter: { outer: [0, 0, 14, 14], inner: [2.1, 2.1, 11.9, 11.9], h: 5.0 },
   sound: { roof: 'none', windows: 0, fire: 'none', walls: 'thin', sea: .28 }

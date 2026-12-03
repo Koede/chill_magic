@@ -1,0 +1,100 @@
+class_name Slot
+## One running copy of the game. Normally that is the whole program. In the debug grid (scenes/grid.tscn) there are four,
+## each in its own SubViewport with its own flags, keys and scene, so the self-checks can run side by side.
+## Scripts ask here instead of Input, OS or the scene tree for anything the four copies must not share.
+
+static func _vp(n: Node) -> Viewport:
+	return n.get_viewport()
+
+static func grid(n: Node) -> bool:
+	return _vp(n).has_meta("slot")
+
+static func args(n: Node) -> PackedStringArray:
+	var vp := _vp(n)
+	return vp.get_meta("args") if vp.has_meta("args") else OS.get_cmdline_user_args()
+
+static func has(n: Node, flag: String) -> bool:
+	return flag in args(n)
+
+# true while any self-check is running here: your saved memory is then left alone
+static func testing(n: Node) -> bool:
+	for a in OS.get_cmdline_args():
+		if a.ends_with("grid.tscn"):
+			return true
+	for a in args(n):
+		if a.ends_with("test"):
+			return true
+	return grid(n)
+
+static func down(n: Node, key: Key) -> bool:
+	var vp := _vp(n)
+	if vp.has_meta("menu"):
+		return false
+	if vp.has_meta("slot"):
+		return vp.get_meta("keys").has(key)
+	return Input.is_physical_key_pressed(key)
+
+# the settings screen is up: the room hears no held keys
+static func hold(n: Node, on: bool) -> void:
+	if on:
+		_vp(n).set_meta("menu", true)
+	else:
+		_vp(n).remove_meta("menu")
+
+# a key pressed by a self-check or the controller, or a controller event from a self-check
+static func send(n: Node, e: InputEvent) -> void:
+	var vp := _vp(n)
+	if not vp.has_meta("slot"):
+		Input.parse_input_event(e)
+		return
+	if e is InputEventKey:
+		var keys: Dictionary = vp.get_meta("keys")
+		if e.pressed:
+			keys[e.physical_keycode] = true
+		else:
+			keys.erase(e.physical_keycode)
+	vp.push_input(e)
+
+static func mouse(n: Node, mode: Input.MouseMode) -> void:
+	if not testing(n):      # a test never takes your cursor
+		Input.mouse_mode = mode
+
+static func change_scene(n: Node, path: String) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").swap.call_deferred(vp, path)
+	else:
+		Loading.go(path)
+
+# leave the game from inside it
+static func quit(n: Node) -> void:
+	if grid(n):
+		finish(n, 0)
+	else:
+		n.get_tree().quit()
+
+# a self-check found something wrong: photograph it (the whole grid, when there is one)
+static func issue(n: Node, what: String) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").issue(vp, what)
+	else:
+		DirAccess.make_dir_recursive_absolute("res://shots/issues")
+		DebugFilm.photo(vp, "res://shots/issues/%s.png" % what.validate_filename().left(60).replace(" ", "_"))
+
+# one assertion of a self-check: counted in the grid's tallies, photographed if it failed
+static func result(n: Node, what: String, good: bool) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").result(vp, what, good)
+	elif not good:
+		DebugFilm.moment("FAIL " + what)
+		issue(n, what)
+
+# a self-check is done
+static func finish(n: Node, failures: int) -> void:
+	var vp := _vp(n)
+	if vp.has_meta("slot"):
+		vp.get_meta("host").done(vp, failures)
+	else:
+		n.get_tree().quit(1 if failures else 0)
