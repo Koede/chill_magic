@@ -76,9 +76,21 @@ STAGE = {
         {"base": "man", "height": 1.8, "girth": 1.0, "clothes": "#a0a8b8", "trousers": "#3a3a40", "hair": "#2a2018", "apron": "#6a4a2a"}),
     "vale": ("garden", [22.5, 0, 9.0], [23.5, 9.0], "reserved", "The herb garden, sitting very still among the thyme (standing for now).",
         {"base": "man", "height": 1.9, "girth": 0.84, "clothes": "#8a8a5a", "trousers": "#5a5a40", "hair": "#6a4a2a", "glasses": 1}),
+    "pike": ("entrance-hall", [3.2, 0, 6.8], [5.0, 4.0], "reserved", "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
+        {"base": "man", "height": 1.84, "girth": 0.8, "clothes": "#5a5e66", "trousers": "#3a3a3e", "hair": "#d0d0d0", "hairstyle": "wispy", "coat_len": 1.0}),
+    "thorne": ("observatory", [-2.0, 0, 1.4], [0.0, 0.0], "reserved", "Observatory, autumn evenings; she sits up late with the telescope.",
+        {"base": "woman", "height": 1.55, "girth": 1.05, "hair": "#d4d8e0", "clothes": "#3a5a8a"}),
+    "ashworth": ("greenhouse", [0.3, 0, 1.6], [0.0, 0.0], "reserved", "The herbology benches and the terrarium with the glowing fern.",
+        {"base": "man", "height": 1.76, "girth": 0.96, "clothes": "#6a7a4a", "trousers": "#4a4a50", "hair": "#b89a68"}),
+    "sandoval": ("library", [-3.2, 0, 9.0], [-3.6, 9.3], "reserved", "Charms, and the library's globe and chart table between lessons.",
+        {"base": "woman", "height": 1.6, "girth": 0.98, "hair": "#2a1e1a", "clothes": "#7a5a6a"}),
+    "crane": ("library", [-6.8, 0, 8.6], [-7.3, 10.1], "reserved", "The gallery corridor with her diary; the library door to Elenwë's is close.",
+        {"base": "woman", "height": 1.58, "girth": 0.92, "hair": "#d8d0b0", "clothes": "#4a7a52"}),
+    "ambrose": ("library", [-1.8, 0, 0.6], [-2.4, -0.6], "affectionate", "The bell tower is not built; she checks the library clock instead.",
+        {"base": "woman", "height": 1.64, "girth": 1.0, "hair": "#b8743a", "clothes": "#7a6a3a"}),
 }
 # Strolls: how far from home each one wanders, in metres, after standing a while (npc_idle.gd; routes from residents.gd).
-PATROL = {"tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
+PATROL = {"pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane": 1.5, "ambrose": 1.2, "tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
 for id_, (room, spot, face, tone, note, look) in STAGE.items():
     PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "stand", "tone": tone, "note": note, "fallback": "", "look": look, "patrol": PATROL.get(id_)}
 

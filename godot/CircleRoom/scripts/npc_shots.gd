@@ -1,5 +1,5 @@
 extends Node
-## Pictures of the residents in a room: godot --path . res://scenes/wings/<room>.tscn -- --npcshots="x,y,z,tx,ty,tz;..." [--out=<folder>] [--mood=<n>]
+## Pictures of the residents in a room: godot --path . res://scenes/wings/<room>.tscn -- --shotlist="x,y,z,tx,ty,tz;..." [--out=<folder>] [--mood=<n>]
 ## Each picture is from (x,y,z) towards (tx,ty,tz); with no list it looks at every resident here from 2.6 m away, at the eye height of the room.
 @onready var room = get_parent()
 
@@ -9,8 +9,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
-		if a.begins_with("--npcshots="):
-			list = a.trim_prefix("--npcshots=")
+		if a.begins_with("--shotlist="):
+			list = a.trim_prefix("--shotlist=")
 	DirAccess.make_dir_recursive_absolute(out)
 	await get_tree().create_timer(2.0).timeout
 	var shots := []

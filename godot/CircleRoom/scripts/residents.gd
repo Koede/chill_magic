@@ -17,6 +17,9 @@ var records := []                       # the residents this room places, for th
 var talk_wired := false                 # true once E-to-talk reaches a figure here; the check fails a model that cannot be spoken to
 var own_key := false                    # no walker things here (the wings): this script takes E itself
 const REACH := 2.4                      # metres; you can talk to someone this close and in front of you
+var talked := {}                        # id -> how many times you have talked to them this visit
+var last_talked := ""                   # who you spoke to last: they say goodbye when you walk off
+var _bye_armed := false
 var said := {}                          # id -> lines already said, so they do not repeat until all are used
 
 # Place names a line can use. A line that names a place other than this room's is never said here
@@ -274,6 +277,52 @@ func _fits_here(text: String) -> bool:
 				return false
 	return true
 
+## First a greeting for the hour; then, each time you come back to them, gossip, the weather (or the rain, when it rains), a hint
+## about the castle, and so on round.
+func _next_situation(id: String) -> String:
+	var n := int(talked.get(id, 0))
+	if n == 0:
+		return "greeting"
+	var raining := false
+	var m = room.get("mood")
+	var md = room.get("data")
+	if m != null and int(m) >= 0 and md is Dictionary and md.has("moods"):
+		var mid := str(md.moods[int(m)].id)
+		raining = mid.contains("rain") or mid.contains("storm") or mid.contains("drizzle")
+	var cycle := ["gossip", "rainy_night" if raining else "weather", "hint_secret"]
+	return cycle[(n - 1) % cycle.size()]
+
+func _greeting_for_hour() -> String:
+	var h := int(Time.get_datetime_dict_from_system().hour)
+	if h >= 5 and h < 12:
+		return "greeting_morning"
+	if h >= 12 and h < 17:
+		return "greeting_afternoon"
+	if h >= 17 and h < 21:
+		return "greeting_evening"
+	return "greeting_night"
+
+## walking away from someone you talked to: a farewell line, once
+func _process(_d: float) -> void:
+	if last_talked == "" or not people.has(last_talked):
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var dist := cam.global_position.distance_to(people[last_talked].global_position + Vector3(0, 1.4, 0))
+	if dist < 3.2:
+		_bye_armed = true
+	elif dist > 5.0 and _bye_armed:
+		var lines := lines_for(last_talked, "farewell")
+		var fit := []
+		for l in lines:
+			if _fits_here(l):
+				fit.append(l)
+		if not fit.is_empty() and room.has_method("speak_line"):
+			room.speak_line(people[last_talked].get_meta("resident").name, fit[randi() % fit.size()])
+		last_talked = ""
+		_bye_armed = false
+
 func talk(id: String) -> String:
 	var rec: Dictionary = people[id].get_meta("resident") if people.has(id) else {}
 	if rec.is_empty():
@@ -284,14 +333,22 @@ func talk(id: String) -> String:
 		if _fits_here(l.text):
 			fit.append(l)
 		any.append(l)
-	var greet := []
+	var situation := _next_situation(id)
+	var pool := []
 	for l in fit:
-		if str(l.situation).begins_with("greeting_"):
-			greet.append(l)
-	var pool: Array = greet if not greet.is_empty() else fit
+		if str(l.situation) == situation or (situation == "greeting" and str(l.situation) == _greeting_for_hour()):
+			pool.append(l)
+	if pool.is_empty():
+		for l in fit:
+			if str(l.situation).begins_with("greeting_"):
+				pool.append(l)
+	if pool.is_empty():
+		pool = fit
 	if pool.is_empty():
 		print("TALK %s: no line fits this room" % id)
 		return ""
+	talked[id] = int(talked.get(id, 0)) + 1
+	last_talked = id
 	var used: Array = said.get(id, [])
 	if used.size() >= pool.size():
 		used = []

@@ -103,9 +103,9 @@ static func _man(look: Dictionary) -> Node3D:
 	var tr := CylinderMesh.new()
 	tr.top_radius = rt * 1.06
 	tr.bottom_radius = rt * 0.96
-	tr.height = up.y - hp.y + 0.1
+	tr.height = up.y - hp.y + 0.2
 	tr.radial_segments = 20
-	_attach(sk, "J_Bip_C_Spine", tr, coat, Transform3D(Basis.IDENTITY, Vector3(hp.x, (hp.y + up.y) * 0.5 + 0.03, hp.z)))
+	_attach(sk, "J_Bip_C_Spine", tr, coat, Transform3D(Basis.IDENTITY, Vector3(hp.x, (hp.y + up.y) * 0.5 + 0.08, hp.z)))
 	for side in ["L", "R"]:
 		_attach(sk, "J_Bip_%s_UpperArm" % side, _sphere(0.066 / s), coat, Transform3D(Basis.IDENTITY, _bp(sk, "J_Bip_%s_UpperArm" % side)))
 	_tube(sk, "J_Bip_L_UpperArm", "J_Bip_L_LowerArm", coat, 0.0, 0.058 / s * 1.0, 0.0, 0.0)
@@ -202,14 +202,20 @@ static func _extras(sk: Skeleton3D, look: Dictionary, s: float) -> void:
 	if man:
 		var hair := _col(look, "hair", Color(0.25, 0.18, 0.12))
 		var style: String = look.get("hairstyle", "short")
-		# a small face, so no one is a blank mannequin: eyes, brows, nose
+		# the player body has no head (it is your own, seen from inside): a rounded one with a jaw and ears goes on
+		var sc := _col(look, "skin", Color(0.96, 0.82, 0.72))
+		_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.93, 1.14), sc, Transform3D(Basis.IDENTITY, hc0))
+		_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.62, 1.0), sc, Transform3D(Basis.IDENTITY, hc0 + Vector3(0, -hr * 0.62, -hr * 0.22)))
+		for sx2 in [-1, 1]:
+			_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.2, 1.3), sc.darkened(0.04), Transform3D(Basis.IDENTITY, hc0 + Vector3(sx2 * hr * 0.92, -hr * 0.05, hr * 0.05)))
+		# eyes, brows, nose: so no one is a blank mannequin
 		for sx in [-1, 1]:
-			_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.1), Color(0.08, 0.06, 0.06), Transform3D(Basis.IDENTITY, hc0 + Vector3(sx * hr * 0.36, hr * 0.12, -hr * 1.0)))
+			_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.085), Color(0.08, 0.06, 0.06), Transform3D(Basis.IDENTITY, hc0 + Vector3(sx * hr * 0.36, hr * 0.12, -hr * 1.0)))
 			var br := CapsuleMesh.new()
 			br.radius = hr * 0.045
 			br.height = hr * 0.5
-			_attach(sk, "J_Bip_C_Head", br, hair.darkened(0.15), Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(90 + sx * 8)), hc0 + Vector3(sx * hr * 0.36, hr * 0.38, -hr * 0.98)))
-		_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.14, 1.2), _col(look, "skin", Color(0.93, 0.78, 0.68)).darkened(0.05), Transform3D(Basis.IDENTITY, hc0 + Vector3(0, -hr * 0.1, -hr * 1.08)))
+			_attach(sk, "J_Bip_C_Head", br, hair.darkened(0.15), Transform3D(Basis(Vector3(0, 0, 1), deg_to_rad(90 - sx * 9)), hc0 + Vector3(sx * hr * 0.36, hr * 0.38, -hr * 0.98)))
+		_attach(sk, "J_Bip_C_Head", _sphere(hr * 0.14, 1.2), sc.darkened(0.05), Transform3D(Basis.IDENTITY, hc0 + Vector3(0, -hr * 0.1, -hr * 1.08)))
 		if style != "bald":
 			_attach(sk, "J_Bip_C_Head", _sphere(hr * 1.02, 0.78), hair, Transform3D(Basis.IDENTITY, hc0 + Vector3(0, hr * 0.52, hr * 0.42)))
 		if style == "long" or style == "wispy":
@@ -236,8 +242,8 @@ static func _extras(sk: Skeleton3D, look: Dictionary, s: float) -> void:
 	if look.has("glasses"):
 		for sx in [-1, 1]:
 			var ring := TorusMesh.new()
-			ring.inner_radius = hr * 0.17
-			ring.outer_radius = hr * 0.22
+			ring.inner_radius = hr * 0.27
+			ring.outer_radius = hr * 0.31
 			ring.rings = 16
 			ring.ring_segments = 8
 			var xf := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90)), hc0 + Vector3(sx * hr * 0.36, hr * 0.12, -hr * 1.06))
@@ -248,7 +254,7 @@ static func _extras(sk: Skeleton3D, look: Dictionary, s: float) -> void:
 		tor.outer_radius = 0.085 / s
 		tor.rings = 20
 		tor.ring_segments = 10
-		_attach(sk, "J_Bip_C_Neck", tor, _col(look, "scarf", Color.WHITE), Transform3D(Basis.IDENTITY, neck + Vector3(0, 0.0, 0.0)))
+		_attach(sk, "J_Bip_C_Neck", tor, _col(look, "scarf", Color.WHITE), Transform3D(Basis.IDENTITY, neck + Vector3(0, 0.045, 0.0)))
 	if look.has("apron"):
 		var ap := CylinderMesh.new()
 		ap.top_radius = 0.14 / s * 0.95

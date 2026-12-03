@@ -1065,17 +1065,30 @@
    "role": "Bell-keeper and clock-winder",
    "age": "twenties",
    "model": "res://model/folk/ambrose.glb",
-   "room": "bell-tower",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -1.8,
+    0,
+    0.6
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "affectionate",
-   "face": null,
-   "look": null,
-   "wander": null,
+   "face": [
+    -2.4,
+    -0.6
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.64,
+    "girth": 1.0,
+    "hair": "#b8743a",
+    "clothes": "#7a6a3a"
+   },
+   "wander": 1.2,
    "ready": true,
-   "note": "Bell tower is not built in Godot; placed in the circle room until it is.",
+   "note": "The bell tower is not built; she checks the library clock instead.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
    "lines": [
     {
@@ -1682,17 +1695,31 @@
    "role": "Student, Herbology and Alchemy",
    "age": "18",
    "model": "res://model/folk/ashworth.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "greenhouse",
+   "fallback": "",
+   "spot": [
+    0.3,
+    0,
+    1.6
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
-   "face": null,
-   "look": null,
-   "wander": null,
+   "face": [
+    0.0,
+    0.0
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.76,
+    "girth": 0.96,
+    "clothes": "#6a7a4a",
+    "trousers": "#4a4a50",
+    "hair": "#b89a68"
+   },
+   "wander": 1.5,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "The herbology benches and the terrarium with the glowing fern.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
    "lines": [
     {
@@ -2097,17 +2124,30 @@
    "role": "Student, stayed for the winter term",
    "age": "18",
    "model": "res://model/folk/crane.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -6.8,
+    0,
+    8.6
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
-   "face": null,
-   "look": null,
-   "wander": null,
+   "face": [
+    -7.3,
+    10.1
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.58,
+    "girth": 0.92,
+    "hair": "#d8d0b0",
+    "clothes": "#4a7a52"
+   },
+   "wander": 1.5,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
    "lines": [
     {
@@ -2729,17 +2769,30 @@
    "role": "Student, Charms and Divination",
    "age": "18",
    "model": "res://model/folk/sandoval.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -3.2,
+    0,
+    9.0
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
-   "face": null,
-   "look": null,
-   "wander": null,
+   "face": [
+    -3.6,
+    9.3
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.6,
+    "girth": 0.98,
+    "hair": "#2a1e1a",
+    "clothes": "#7a5a6a"
+   },
+   "wander": 1.2,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "Charms, and the library's globe and chart table between lessons.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
    "lines": [
     {
@@ -3788,6 +3841,437 @@
      "id": "vale_rainy_night_05",
      "situation": "rainy_night",
      "text": "Hold still, hold still, and let the rain go on. We've got nowhere to be tonight, and the sprites seem very content about it."
+    }
+   ]
+  },
+  {
+   "id": "pike",
+   "name": "Oswin Pike",
+   "role": "Night porter and lamplighter",
+   "age": "seventies",
+   "model": "res://model/folk/pike.glb",
+   "room": "entrance-hall",
+   "fallback": "",
+   "spot": [
+    3.2,
+    0,
+    6.8
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    5.0,
+    4.0
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.84,
+    "girth": 0.8,
+    "clothes": "#5a5e66",
+    "trousers": "#3a3a3e",
+    "hair": "#d0d0d0",
+    "hairstyle": "wispy",
+    "coat_len": 1.0
+   },
+   "wander": 2.0,
+   "ready": true,
+   "note": "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
+   "personality": "Quiet, poetic and patient. Talks to the foghorn as if it were an old friend, and sometimes it answers.",
+   "lines": [
+    {
+     "id": "pike_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Morning. I've put out the lamps. They're tired, same as me, and they've earned their rest."
+    },
+    {
+     "id": "pike_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Early riser, eh. The night shift says goodnight to you, and I say good morning, and the sun takes the rest."
+    },
+    {
+     "id": "pike_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. The lanterns are cleaned and waiting. Nobody thanks a lantern. I'm glad to have you here instead."
+    },
+    {
+     "id": "pike_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello. You came up the cliff path in the grey, and you didn't fall in the ditch. I'm pleased. The ditch is disappointed."
+    },
+    {
+     "id": "pike_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. I'm lighting the lamps now. One, two, three, all the way to the gate. The lamps know the way."
+    },
+    {
+     "id": "pike_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Ah, the dusk is coming in soft. Walk with me along the path, if you like. I'll light the way and you'll keep me company."
+    },
+    {
+     "id": "pike_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Late. The night gate is shut, but I'll open it for you. The foghorn's been asking after you."
+    },
+    {
+     "id": "pike_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "Still awake? Good. The stars are out, and the sea's speaking low. Listen, it's saying your name."
+    },
+    {
+     "id": "pike_weather_01",
+     "situation": "weather",
+     "text": "Rain on the lantern glass. Every drop makes a little light. The whole path is full of tiny lamps tonight."
+    },
+    {
+     "id": "pike_weather_02",
+     "situation": "weather",
+     "text": "Fog's come in thick. The lamps are the only things I can see, and they're the only things I need to see."
+    },
+    {
+     "id": "pike_weather_03",
+     "situation": "weather",
+     "text": "Wind on the cliff. It blows out the lamps one by one, and I light them one by one. We're not winning, and we don't mind."
+    },
+    {
+     "id": "pike_weather_04",
+     "situation": "weather",
+     "text": "A clear night. Stars so thick over the sea you'd think someone spilled them. Go out and look. I'll hold the gate."
+    },
+    {
+     "id": "pike_weather_05",
+     "situation": "weather",
+     "text": "Snow on the lantern tops, like icing on a cake that's too old to eat. Lovely, though. Lovely."
+    },
+    {
+     "id": "pike_gossip_01",
+     "situation": "gossip",
+     "text": "Somebody's been walking the cliff path before dawn. I see footprints in the dew and no feet to match them. I've started leaving them a lamp."
+    },
+    {
+     "id": "pike_gossip_02",
+     "situation": "gossip",
+     "text": "The lamp by the old gate is always lit when I come round. I don't light it. Someone else does, and they don't tell me who."
+    },
+    {
+     "id": "pike_gossip_03",
+     "situation": "gossip",
+     "text": "The foghorn has changed its tune. Two long, one short, is a warning. Now it's two long, two short. I think it's happy."
+    },
+    {
+     "id": "pike_gossip_04",
+     "situation": "gossip",
+     "text": "The bell-keeper and the caretaker have been arguing over the north gutter. I've said nothing. Good arguments are rare up here."
+    },
+    {
+     "id": "pike_gossip_05",
+     "situation": "gossip",
+     "text": "Someone left a teacup on the bench by the gate. Still warm. I didn't ask whose. Tea is a private business."
+    },
+    {
+     "id": "pike_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "There's a lamp at the cliff steps that doesn't need oil. Light it at dusk with a match and say 'home' under your breath. It'll show you the way down."
+    },
+    {
+     "id": "pike_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "Count the lanterns from the gate to the foghorn. There's always one more than there should be. I've never found where it hangs."
+    },
+    {
+     "id": "pike_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The stairs down by the foghorn go further than the light does. Take a lamp with you. I'd take two."
+    },
+    {
+     "id": "pike_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "If you ever see the stars come down to the water, follow them. They'll lead to the hidden garden, where the moon-flowers grow."
+    },
+    {
+     "id": "pike_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "There's an old bench by the gate with a loose plank. Under it there's a little tin of matches. Someone left them for the next lamplighter."
+    },
+    {
+     "id": "pike_gift_01",
+     "situation": "gift",
+     "text": "A lantern wick? For me? Thank you. The old ones are burnt to the knuckle, and so am I."
+    },
+    {
+     "id": "pike_gift_02",
+     "situation": "gift",
+     "text": "Matches! You're a good soul, you are. I'll put them in my coat, next to my heart, where I keep the important things."
+    },
+    {
+     "id": "pike_gift_03",
+     "situation": "gift",
+     "text": "Flowers for the lamps? They'll be jealous, but they'll be happy. I'll put them on the gate, where the moths can see."
+    },
+    {
+     "id": "pike_gift_04",
+     "situation": "gift",
+     "text": "Tea in a flask. You know I'll drink it on the wall, looking at the sea. That's the best company I know."
+    },
+    {
+     "id": "pike_farewell_01",
+     "situation": "farewell",
+     "text": "Go gently. The lamps will walk with you as far as the gate."
+    },
+    {
+     "id": "pike_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. The night gate will be open for you whenever you come back. It always is."
+    },
+    {
+     "id": "pike_farewell_03",
+     "situation": "farewell",
+     "text": "Mind the step at the bottom. The lamp there is shy, and it doesn't like to be stared at."
+    },
+    {
+     "id": "pike_farewell_04",
+     "situation": "farewell",
+     "text": "Until the next lighting. Keep your coat buttoned. The sea gets in where it's least wanted."
+    },
+    {
+     "id": "pike_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on the gate, the lamps hissing, the foghorn sighing. That's the sound of the whole coast going to sleep."
+    },
+    {
+     "id": "pike_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "I've walked this path on wet nights for forty years. Not once have I been lonely. The lamps keep me company, and the rain does the rest."
+    },
+    {
+     "id": "pike_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "Come into the lamp room. It's warm, and the glass is fogged up, and you can't see the sea. That's rather the point."
+    },
+    {
+     "id": "pike_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "Listen to the drip off the gate. It's keeping the old time, the time before clocks, when the rain set the hours."
+    },
+    {
+     "id": "pike_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "When the rain's this heavy, the castle gets very quiet, like it's holding its breath. I like to hold mine with it."
+    }
+   ]
+  },
+  {
+   "id": "thorne",
+   "name": "Mabel Thorne",
+   "role": "Former student, returns each autumn",
+   "age": "seventies",
+   "model": "res://model/folk/thorne.glb",
+   "room": "observatory",
+   "fallback": "",
+   "spot": [
+    -2.0,
+    0,
+    1.4
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    0.0,
+    0.0
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.55,
+    "girth": 1.05,
+    "hair": "#d4d8e0",
+    "clothes": "#3a5a8a"
+   },
+   "wander": 1.2,
+   "ready": true,
+   "note": "Observatory, autumn evenings; she sits up late with the telescope.",
+   "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
+   "lines": [
+    {
+     "id": "thorne_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Good morning, dear. I don't sleep much now. The morning is my favourite time to sit and watch the light come up over the sea."
+    },
+    {
+     "id": "thorne_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Morning! You're up with the gulls, like I used to be. We'd come up the stairs before breakfast and wait for the sun to get on the dome."
+    },
+    {
+     "id": "thorne_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. Sit by me, if you like. I'm only looking at the sea, and the sea has been looking back at me for seventy years."
+    },
+    {
+     "id": "thorne_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello, there. I came up the cliff on the boat, and Iver was grumpy, which is how I like him. Sit, and let's both be grumpy together."
+    },
+    {
+     "id": "thorne_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. The first star's out, and I always look for the one my husband named after me. It's a little dim, but it's there."
+    },
+    {
+     "id": "thorne_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Good evening. Come up the stair, and sit on the top step with me. We'll wait for the stars, and we'll not say much. Just looking."
+    },
+    {
+     "id": "thorne_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Late, my dear. You're up with the owls. I was just thinking about my first winter here. The cold was dreadful, and I loved every minute."
+    },
+    {
+     "id": "thorne_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "You're awake. Good. Come and sit on the step and listen to the sea. It's the only lullaby I've ever really trusted."
+    },
+    {
+     "id": "thorne_weather_01",
+     "situation": "weather",
+     "text": "Rain again. In the old days we'd have said it was 'good reading weather.' We did a great deal of reading, I'm afraid, and very little studying."
+    },
+    {
+     "id": "thorne_weather_02",
+     "situation": "weather",
+     "text": "Fog on the water. It was just like this the night I first saw the sea-stacks properly. I was sixteen and I thought I'd found the end of the world."
+    },
+    {
+     "id": "thorne_weather_03",
+     "situation": "weather",
+     "text": "Wind on the dome, and the shutters rattling. It sounds exactly as it did when I was a girl. The old place keeps its tune."
+    },
+    {
+     "id": "thorne_weather_04",
+     "situation": "weather",
+     "text": "A clear day, and the sea's so blue. We used to bathe off the rocks in weather like this. Terribly cold, and terribly good."
+    },
+    {
+     "id": "thorne_weather_05",
+     "situation": "weather",
+     "text": "Snow! I haven't seen it up here for years. It makes the whole castle look like a card somebody forgot to send."
+    },
+    {
+     "id": "thorne_gossip_01",
+     "situation": "gossip",
+     "text": "Felix is a good sort. He's counting stars the way I used to count the days until the summer term. Tell him he's doing well. He won't believe you, but he'll be glad."
+    },
+    {
+     "id": "thorne_gossip_02",
+     "situation": "gossip",
+     "text": "Vane walked me up the observatory stair last autumn, very slowly, and she didn't say a word the whole way. I liked her for it straight away."
+    },
+    {
+     "id": "thorne_gossip_03",
+     "situation": "gossip",
+     "text": "The bell-keeper tells me the clock's been losing a minute on Thursdays. I told her that's what happens when a clock is in love with the sea. She didn't laugh. I think she's in love with the sea too."
+    },
+    {
+     "id": "thorne_gossip_04",
+     "situation": "gossip",
+     "text": "Elenwë still keeps the candles lit for the old students. She's very firm about it. When I was here, she sat on the stairs in the evenings and listened to our arguments, and pretended not to."
+    },
+    {
+     "id": "thorne_gossip_05",
+     "situation": "gossip",
+     "text": "The old founders' portrait used to wink at every student who came into the hall. He's gone quiet now. I think he's waiting for someone to ask him something properly."
+    },
+    {
+     "id": "thorne_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "When I was a girl, we used to find a little room in the observatory with a window that looked at the stars and not the sea. It's still there, if you look at the floor, not the wall."
+    },
+    {
+     "id": "thorne_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "The dome has a hidden cushion, under the chart table, stuffed with feathers. My friend and I hid notes in it. If you find one, it's still ours. Please give it back."
+    },
+    {
+     "id": "thorne_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The living constellations come out on the clearest nights. If you whisper a name to the fox, the sea will carry your message to the stacks. I did it once, and I still wonder if it arrived."
+    },
+    {
+     "id": "thorne_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "The founders built a stair under the dome that goes down to the cliff. The rope is still there, rotten now, but the stone is perfect. I wouldn't use the rope. I'd use the stone."
+    },
+    {
+     "id": "thorne_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "On the thirteenth chime of the autumn fair, look for a door at the top of the stair. It's only there for a minute. My husband found it. He never told me what was behind it."
+    },
+    {
+     "id": "thorne_gift_01",
+     "situation": "gift",
+     "text": "Oh, a star chart! How lovely. I'll put it on the step, where the stars can see it. They'll be flattered, I expect."
+    },
+    {
+     "id": "thorne_gift_02",
+     "situation": "gift",
+     "text": "A thermos of tea. You're a very thoughtful young person. I'll drink it on the step and tell you stories about the busy years."
+    },
+    {
+     "id": "thorne_gift_03",
+     "situation": "gift",
+     "text": "Flowers. From the garden? You know I'd rather have a good conversation, but I'll take the flowers too. They're pretty."
+    },
+    {
+     "id": "thorne_gift_04",
+     "situation": "gift",
+     "text": "A woollen scarf! Blue, like the sea on a good day. My husband always said I looked best in blue. I'll wear it up the stair."
+    },
+    {
+     "id": "thorne_farewell_01",
+     "situation": "farewell",
+     "text": "Off you go, dear. Mind the stairs. I'll be here tomorrow, on the top step, if you want to come and look at the sea again."
+    },
+    {
+     "id": "thorne_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. Sleep well, and dream of something you've never seen. That's what I did, every night, for fifty years."
+    },
+    {
+     "id": "thorne_farewell_03",
+     "situation": "farewell",
+     "text": "Cheerio. Don't let the sea get you. It tries, but it's mostly bark, and very little bite. Not like Iver."
+    },
+    {
+     "id": "thorne_farewell_04",
+     "situation": "farewell",
+     "text": "See you soon, I hope. Come back in the autumn, when the leaves turn. The castle always looks its best then, and so do I."
+    },
+    {
+     "id": "thorne_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on the dome. It's the sound of every autumn I've ever had here. Happy ones, mostly. I'm glad to hear it again."
+    },
+    {
+     "id": "thorne_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "Sit with me in the window seat in the library, and we'll let the rain do the talking. We used to read aloud on nights like this, badly."
+    },
+    {
+     "id": "thorne_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "When my husband was at sea, I used to sit up on the dome in the rain and count the lights along the coast. Every one was a boat, I told myself. Every one came home."
+    },
+    {
+     "id": "thorne_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "Rain's not sad, dear. It's the sky keeping the ground company, the way a good friend does when you can't sleep."
+    },
+    {
+     "id": "thorne_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "Come and sit, and we'll wait for the clouds to clear. They always do, eventually. Wrap up warm if you're cold. I won't tell anyone you were soft about it."
     }
    ]
   }

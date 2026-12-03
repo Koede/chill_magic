@@ -7,6 +7,12 @@ func _ready() -> void:
 		if a.begins_with("--secs="):
 			secs = int(a.trim_prefix("--secs="))
 	var res = room.get_node_or_null("Residents")
+	if Slot.has(self, "--talklog"):
+		for id in res.people:
+			for k in 5:
+				print("TALKLOG %s #%d: %s" % [id, k + 1, res.talk(id)])
+		get_tree().quit()
+		return
 	for i in range(secs / 5):
 		await get_tree().create_timer(5.0).timeout
 		var line := ""
