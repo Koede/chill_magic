@@ -19,6 +19,7 @@
    "tone": "reserved",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": true,
    "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
@@ -223,6 +224,7 @@
    "tone": "reserved",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": false,
    "note": "Observatory perch; the library rafters are a second perch.",
    "personality": "Dignified, sleepy by day and sharp by night. Carries notes between residents and takes the job very seriously. Hoots at the right constellation.",
@@ -440,6 +442,7 @@
     "glasses": 1,
     "coat_len": 0.55
    },
+   "wander": 2.0,
    "ready": true,
    "note": "Library afternoons, in front of the fire he is half-asleep beside.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
@@ -655,6 +658,7 @@
     "hair": "#2a1a10",
     "apron": "#6a4a2a"
    },
+   "wander": 1.2,
    "ready": true,
    "note": "Potion Lab, bench six.",
    "personality": "Competent and steady with flames. Stammers when excited, and is a bit proud of being the careful one in a school of show-offs.",
@@ -868,6 +872,7 @@
     "hair": "#c8c8c8",
     "clothes": "#b8433a"
    },
+   "wander": 2.5,
    "ready": true,
    "note": "The kitchen is behind the serving hatch; she waits at it with the plates.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
@@ -1068,6 +1073,7 @@
    "tone": "affectionate",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": true,
    "note": "Bell tower is not built in Godot; placed in the circle room until it is.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
@@ -1282,6 +1288,7 @@
     "clothes": "#8a6a4a",
     "apron": 1
    },
+   "wander": 1.2,
    "ready": true,
    "note": "The bindery in the old wing is not built; the library tables are where she works.",
    "personality": "Patient, warm and precise. Loves a good spine and a bad binding even more. Calm company, and a bit of a gossip about books.",
@@ -1482,6 +1489,7 @@
    "tone": "tsundere",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": true,
    "note": "Laundry is not built in Godot yet; placed in the circle room until it is.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
@@ -1682,6 +1690,7 @@
    "tone": "reserved",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
@@ -1895,6 +1904,7 @@
     "hair": "#6a2a7a",
     "clothes": "#2a2a3a"
    },
+   "wander": 3.5,
    "ready": true,
    "note": "Wherever she has been told not to be: by the hidden stair.",
    "personality": "Sharp-tongued, honest and loyal to her friends. Pranks are harmless, and she has a strict personal code about never upsetting anyone who doesn't deserve it.",
@@ -2095,6 +2105,7 @@
    "tone": "reserved",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
@@ -2311,6 +2322,7 @@
     "glasses": 1,
     "scarf": "#3a9a4a"
    },
+   "wander": 2.0,
    "ready": true,
    "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
@@ -2524,6 +2536,7 @@
     "hair": "#2a2018",
     "clothes": "#2c2c34"
    },
+   "wander": 1.0,
    "ready": true,
    "note": "The library window seats, writing on the back of notes.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
@@ -2724,6 +2737,7 @@
    "tone": "reserved",
    "face": null,
    "look": null,
+   "wander": null,
    "ready": true,
    "note": "Student; dormitories and classrooms are not built in Godot yet.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
@@ -2941,6 +2955,7 @@
     "hat": "#6a2a2a",
     "apron": "#7a5a35"
    },
+   "wander": 3.0,
    "ready": true,
    "note": "Everywhere that needs fixing; the Entrance Hall lantern chain is his today.",
    "personality": "Gentle giant. Fixes everything, names his tools, and is sure the pipes have moods.",
@@ -3157,6 +3172,7 @@
     "hat": "#5a4a30",
     "hatstyle": "wide"
    },
+   "wander": 2.5,
    "ready": true,
    "note": "Greenhouse and garden all day.",
    "personality": "Shy, dry-humored and deeply gentle. Speaks to plants more than to people.",
@@ -3372,6 +3388,7 @@
     "hair": "#2a2018",
     "apron": "#6a4a2a"
    },
+   "wander": 2.0,
    "ready": true,
    "note": "The greenhouse glass, with a tool roll.",
    "personality": "Precise, quiet and quietly funny. Patches what's broken and tells you exactly how long it will last. Enjoys the rain on glass more than anyone.",
@@ -3587,6 +3604,7 @@
     "hair": "#6a4a2a",
     "glasses": 1
    },
+   "wander": 1.5,
    "ready": true,
    "note": "The herb garden, sitting very still among the thyme (standing for now).",
    "personality": "Enthusiastic, slightly pedantic and endlessly curious. Talks about moths as if they were old friends. Forgets lunch, never forgets a name.",

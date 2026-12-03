@@ -96,8 +96,18 @@ static func _man(look: Dictionary) -> Node3D:
 	var trou := _col(look, "trousers", coat.darkened(0.25))
 	var hem := float(look.get("coat_len", 0.0))        # 0 = jacket to the hips, 1 = to the knees
 	# trunk and arms as tubes along the bones; the sleeves are a little wider than the arms so the body never shows through
-	var rt := 0.165 / s * 0.9
-	_tube(sk, "J_Bip_C_Hips", "J_Bip_C_Neck", coat, 0.0, rt * 1.0, 0.0, 0.0)
+	var rt := 0.145 / s
+	# the trunk is a cylinder, wider at the shoulders than the waist, with rounded shoulders: not a bullet
+	var hp := _bp(sk, "J_Bip_C_Hips")
+	var up := _bp(sk, "J_Bip_C_UpperChest")
+	var tr := CylinderMesh.new()
+	tr.top_radius = rt * 1.06
+	tr.bottom_radius = rt * 0.96
+	tr.height = up.y - hp.y + 0.1
+	tr.radial_segments = 20
+	_attach(sk, "J_Bip_C_Spine", tr, coat, Transform3D(Basis.IDENTITY, Vector3(hp.x, (hp.y + up.y) * 0.5 + 0.03, hp.z)))
+	for side in ["L", "R"]:
+		_attach(sk, "J_Bip_%s_UpperArm" % side, _sphere(0.066 / s), coat, Transform3D(Basis.IDENTITY, _bp(sk, "J_Bip_%s_UpperArm" % side)))
 	_tube(sk, "J_Bip_L_UpperArm", "J_Bip_L_LowerArm", coat, 0.0, 0.058 / s * 1.0, 0.0, 0.0)
 	_tube(sk, "J_Bip_L_LowerArm", "J_Bip_L_Hand", coat, 0.0, 0.05 / s, 0.0, 0.0)
 	_tube(sk, "J_Bip_R_UpperArm", "J_Bip_R_LowerArm", coat, 0.0, 0.058 / s, 0.0, 0.0)

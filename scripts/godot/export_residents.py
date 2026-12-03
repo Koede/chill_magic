@@ -77,8 +77,10 @@ STAGE = {
     "vale": ("garden", [22.5, 0, 9.0], [23.5, 9.0], "reserved", "The herb garden, sitting very still among the thyme (standing for now).",
         {"base": "man", "height": 1.9, "girth": 0.84, "clothes": "#8a8a5a", "trousers": "#5a5a40", "hair": "#6a4a2a", "glasses": 1}),
 }
+# Strolls: how far from home each one wanders, in metres, after standing a while (npc_idle.gd; routes from residents.gd).
+PATROL = {"tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
 for id_, (room, spot, face, tone, note, look) in STAGE.items():
-    PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "stand", "tone": tone, "note": note, "fallback": "", "look": look}
+    PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "stand", "tone": tone, "note": note, "fallback": "", "look": look, "patrol": PATROL.get(id_)}
 
 
 def main():
@@ -101,6 +103,7 @@ def main():
             "tone": p["tone"],
             "face": p.get("face"),
             "look": p.get("look"),
+            "wander": p.get("patrol"),
             "ready": p.get("ready", True),   # false holds the figure back from the room until it passes its look check
             "note": p["note"],
             "personality": src.get("personality", ""),

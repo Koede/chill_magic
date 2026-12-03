@@ -73,6 +73,12 @@ func setup(r, id := "circle") -> void:
 			var idle := Node.new()
 			idle.set_script(preload("res://scripts/npc_idle.gd"))
 			inst.add_child(idle)
+			if rec.get("wander") != null:
+				if _astar == null:
+					_build_astar()
+				idle.host = self
+				idle.home = inst.position
+				idle.wander = float(rec.wander)
 	_register_talk()
 
 ## The VRoid figures are made in a T pose (arms out along the shoulders). Lower each upper arm to hang at the side:
@@ -94,6 +100,66 @@ static func lower_arms(inst: Node3D) -> bool:
 		skel.set_bone_pose_rotation(i, Quaternion(Vector3(0, 0, 1), deg_to_rad(pair[1])))   # a delta on the rest pose
 		done = true
 	return done
+
+## Routes. The wing's walkable cells, grown by 0.3 m so nobody brushes a shelf, as an A* grid; a figure asks for a route to a spot.
+var _astar: AStarGrid2D
+var _g
+
+func _build_astar() -> void:
+	var data = room.get("data")
+	if data == null or not (data is Dictionary) or not data.has("grid"):
+		return
+	_g = data.grid
+	var cells: String = _g.levels[0].cells
+	var nx: int = _g.nx
+	var nz: int = _g.nz
+	var m := PackedByteArray()
+	m.resize(nx * nz)
+	for i in nx * nz:
+		m[i] = 1 if cells[i] == "1" else 0
+	var step := 2                                # a route cell is 2 grid cells (0.16 m); 4 route cells (0.64 m) of clearance would be too much: use 2
+	var w := nx / step
+	var h := nz / step
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, w, h)
+	_astar.cell_size = Vector2(1, 1)
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
+	var clear := 2                               # route cells: 0.32 m
+	for z in h:
+		for x in w:
+			var ok := true
+			for dz in range(-clear, clear + 1):
+				for dx in range(-clear, clear + 1):
+					var gx := (x + dx) * step
+					var gz := (z + dz) * step
+					if gx < 0 or gz < 0 or gx >= nx or gz >= nz or m[gz * nx + gx] == 0:
+						ok = false
+						break
+				if not ok:
+					break
+			_astar.set_point_solid(Vector2i(x, z), not ok)
+
+func _cell(p: Vector3) -> Vector2i:
+	var c: float = _g.cell * 2.0
+	return Vector2i(int((p.x - _g.x0) / c), int((p.z - _g.z0) / c))
+
+## A list of world points from a to b, or [] when there is no way (or no grid: the circle room has none)
+func route(a: Vector3, b: Vector3) -> Array:
+	if _astar == null:
+		return []
+	var ca := _cell(a)
+	var cb := _cell(b)
+	if not _astar.region.has_point(ca) or not _astar.region.has_point(cb) or _astar.is_point_solid(cb):
+		return []
+	if _astar.is_point_solid(ca):
+		return []
+	var ids := _astar.get_id_path(ca, cb)
+	var out := []
+	var c: float = _g.cell * 2.0
+	for p in ids:
+		out.append(Vector3(_g.x0 + (p.x + 0.5) * c, a.y, _g.z0 + (p.y + 0.5) * c))
+	return out
 
 ## A wing's walkable cells (model/wings/<room>.json "grid"): a spot that is not one is moved to the nearest that is.
 func _on_floor(spot: Vector3) -> Vector3:

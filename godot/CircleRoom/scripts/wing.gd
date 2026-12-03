@@ -156,6 +156,8 @@ func _ready() -> void:
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
+	if Slot.has(self, "--npcwalklog"):
+		add_child(load("res://scripts/npc_walk_log.gd").new())
 	if Slot.has(self, "--npcshots"):
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
 	# only the room the check starts in: a door it goes through must not start a second one
