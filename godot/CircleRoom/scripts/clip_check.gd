@@ -422,10 +422,16 @@ func do_heads() -> void:
 # floating hearts: on the screen, not on one another, not over a line, wherever you are looking
 func do_hearts() -> void:
 	var c := centre()
-	for how in ["close", "turned away", "head high in the view", "head above the view", "in bed"]:
+	for how in ["close", "in a hug", "in a kiss", "turned away", "head high in the view", "head above the view", "in bed"]:
 		if how == "in bed":
 			await t.get_into_bed()
 			await wait(1.0)
+		elif how.begins_with("in a "):      # FWI-237: hearts float up in the middle of the moment itself
+			face("elenwe", 0.9)
+			await wait(0.5)
+			var what: String = how.trim_prefix("in a ")
+			play("hearts " + how, func(): await t.call(what, "elenwe"))
+			await wait(2.5)
 		else:
 			face("elenwe", 0.6)
 			if how == "turned away":
@@ -440,6 +446,9 @@ func do_hearts() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var before: int = t.floating.size()
+		# a slow software renderer draws a 1.6 s heart in only a few frames: time runs slow while they rise, so every
+		# part of the rise is looked at
+		Engine.time_scale = 0.15
 		for who in ["elenwe", "elenwe", "juniper", "elenwe", "juniper"]:
 			t._float_heart(who)
 		var made: int = t.floating.size() - before
@@ -451,6 +460,8 @@ func do_hearts() -> void:
 		while not t.floating.is_empty() and frames < 600:
 			await get_tree().process_frame
 			frames += 1
+			if frames == 6 and DisplayServer.get_name() != "headless":      # a picture of them rising, for the eye
+				get_viewport().get_texture().get_image().save_jpg("res://shots/clip/hearts_%s.jpg" % how.replace(" ", "_"))
 			var screen: Rect2 = get_viewport().get_visible_rect()
 			var rects: Array = t.floating.map(func(o): return o.label.get_rect())
 			for i in rects.size():
@@ -466,9 +477,16 @@ func do_hearts() -> void:
 				for l: Label in [t.say_label, t.you_label]:
 					if l.text != "" and l.is_visible_in_tree() and l.get_global_rect().grow(-4.0).intersects(rects[i]):
 						over += 1
+		Engine.time_scale = 1.0
 		ok("hearts %s: all seen, on screen, apart, off the lines and off every face" % how, made == 5 and frames > 5 and off == 0 and stacked == 0 and over == 0 and on_face == 0, {"made": made, "frames": frames, "off": off, "stacked": stacked, "over": over, "on a face": on_face})
 		t.say_label.text = ""
 		t.you_label.text = ""
+		if how.begins_with("in a "):
+			var left := 60.0
+			while t.busy and left > 0.0:
+				await wait(0.5)
+				left -= 0.5
+			await _home()
 	await t.get_up()
 
 func _each(what: String) -> void:
