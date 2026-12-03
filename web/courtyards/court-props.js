@@ -82,6 +82,46 @@ P.ferns = function (parent, spots, o) {
   im.count = k; im.instanceMatrix.needsUpdate = true; parent.add(im); return im;
 };
 
+// ---------------------------------------------------------------- an open arch in a wall: jambs, a rounded head, and a painted view through
+// (x,z) is the wall face, ry turns the arch's front (local -z) away from the wall; view = 'tree' or 'fountain', the court beyond
+function paintView(c, w, h, view) {
+  const fill = (col, pts) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h)); c.closePath(); c.fill(); };
+  const dot = (col, x, y, rx, ry) => { c.fillStyle = col; c.beginPath(); c.ellipse(x * w, y * h, rx * w, (ry || rx / 2) * h, 0, 0, 7); c.fill(); };
+  const sky = c.createLinearGradient(0, 0, 0, h * .5); sky.addColorStop(0, '#9fb6c4'); sky.addColorStop(1, '#e4d9bd'); c.fillStyle = sky; c.fillRect(0, 0, w, h);
+  fill('#8b8478', [[0, .4], [1, .4], [1, .7], [0, .7]]);                                            // the far wall
+  for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(40,34,28,${.05 + rnd() * .12})`; c.fillRect(rnd() * w, h * (.4 + rnd() * .28), w * .12, h * .022); }
+  if (view === 'tree') {
+    fill('#4f6b34', [[0, .68], [1, .68], [1, 1], [0, 1]]); fill('#9a9080', [[.42, .69], [.54, .69], [.82, 1], [.2, 1]]);
+    fill('#4b3628', [[.52, .72], [.56, .5], [.5, .32], [.68, .36], [.72, .52], [.8, .73], [.66, .71]]);
+    for (let i = 0; i < 170; i++) dot(['#a8512a', '#c9792f', '#7d3f27', '#6f7a34', '#d39a3c'][i % 5], .08 + rnd() * .92, .1 + Math.pow(rnd(), 1.4) * .3, .035 + rnd() * .05);
+    for (let i = 0; i < 90; i++) dot(i % 3 ? '#3f5a2a' : '#71883f', rnd(), .69 + rnd() * .07, .03 + rnd() * .05);
+  } else {
+    fill('#8f8676', [[0, .68], [1, .68], [1, 1], [0, 1]]);
+    for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(60,52,44,.35)'; c.fillRect(0, h * (.7 + i * i * .0042), w, 1.5); }
+    fill('#5c5f66', [[0, .36], [1, .36], [1, .43], [0, .43]]);
+    for (const x of [.1, .34, .72, .94]) { fill('#4a4d55', [[x - .028, .43], [x + .028, .43], [x + .034, .7], [x - .034, .7]]); dot('#3c3f47', x, .43, .05, .012); }
+    dot('#44474f', .53, .73, .27, .045); dot('#6fa9a2', .53, .72, .22, .028); fill('#4a4d55', [[.5, .6], [.56, .6], [.57, .72], [.49, .72]]); dot('#4a4d55', .53, .6, .14, .016); dot('#8cc2ba', .53, .596, .11, .009);
+    c.strokeStyle = '#2f4a40'; c.lineWidth = w * .016; c.beginPath(); c.moveTo(w * .53, h * .59); c.lineTo(w * .53, h * .52); c.stroke(); dot('#2f4a40', .545, .505, .06, .018);
+    c.beginPath(); c.moveTo(w * .57, h * .5); c.quadraticCurveTo(w * .62, h * .47, w * .57, h * .45); c.lineTo(w * .67, h * .456); c.stroke();
+  }
+  const v = c.createRadialGradient(w / 2, h * .56, w * .3, w / 2, h * .56, h * .62); v.addColorStop(0, 'rgba(20,14,10,0)'); v.addColorStop(1, 'rgba(20,14,10,.72)'); c.fillStyle = v; c.fillRect(0, 0, w, h);
+}
+P.arch = function (W, parent, x, z, ry, stone, view) {
+  const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
+  for (const s of [-1, 1]) { const j = new T.Mesh(K.worldUV(new T.BoxBufferGeometry(.42, 2.4, .46), 1), stone); j.position.set(s * 1.0, 1.2, -.2); j.castShadow = j.receiveShadow = true; g.add(j);
+    const cap = new T.Mesh(K.worldUV(new T.BoxBufferGeometry(.52, .14, .54), 1), stone); cap.position.set(s * 1.0, 2.4, -.22); cap.castShadow = true; g.add(cap); }
+  const head = new T.Mesh(new T.TorusBufferGeometry(1.0, .21, 10, 28, Math.PI), stone); head.position.set(0, 2.4, -.2); head.castShadow = true; g.add(head);
+  const step = new T.Mesh(K.worldUV(new T.BoxBufferGeometry(1.7, .07, .5), 1), stone); step.position.set(0, .035, -.25); step.receiveShadow = true; g.add(step);
+  const mat = new T.MeshBasicMaterial({ map: K.canvasTex(512, 1024, (c, w, h) => paintView(c, w, h, view)) });
+  const shape = new T.Shape(); shape.moveTo(-.82, 0); shape.lineTo(.82, 0); shape.lineTo(.82, 2.4); shape.absarc(0, 2.4, .82, 0, Math.PI, false); shape.lineTo(-.82, 0);
+  const geo = new T.ShapeBufferGeometry(shape, 28), p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.64 + .5, p.getY(i) / 3.22);
+  const through = new T.Mesh(geo, mat); through.position.set(0, 0, -.04); through.rotation.y = Math.PI; g.add(through);
+  const light = { day: .9, golden: .74, dawn: .6, night: .16, moon: .26 };
+  W.onFrame(() => { mat.color.setScalar(light[W.state.time] || .6); });
+  return g;
+};
+
 // ---------------------------------------------------------------- ivy over a wall face
 // face: 'N','S','E','W' says which way the leaves face; (x,z) is the wall point, y0..y1 the vertical extent, len along the wall
 P.ivy = function (parent, x, z, face, len, y0, y1, count) {

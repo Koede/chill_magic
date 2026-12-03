@@ -7,7 +7,7 @@ UG.boot({
   id: 'lantern-nook', title: 'The Lantern Nook', where: 'Lantern Nook, behind the library',
   intro: 'Behind the bookcase there is a room the size of a large cupboard, and every inch of its ceiling is lanterns. A cushioned bench, a shelf of favourite books, a tea tray that is somehow always warm, and a small round window that looks out onto the library but cannot be seen from it.',
   aria: 'A tiny golden room full of hanging lanterns',
-  start: { x: 1.35, z: 2.0, yaw: 0.0, pitch: 0.02 }, eye: 1.5, room: 'cellar', rain: 'drizzle', exposure: 1.0, lights: 6, shadows: 1, speed: 0.7,
+  start: { x: 1.35, z: 1.92, yaw: 0.0, pitch: 0.02 }, eye: 1.5, room: 'cellar', rain: 'drizzle', exposure: 1.0, lights: 6, shadows: 1, speed: 0.7,
   fog: { color: 0x120c06, density: 0.05 }, hemiSky: 0x7a5a30, hemiGround: 0x24180c, hemi: 0.4, envColor: 0x24180c, envWall: 0x5a4020, envLights: [[1.5, 1.4, 1.2], [0.5, 1.6, 1], [2.5, 1.6, 1]],
   built: ['lantern-nook'], stepRate: 0.9, stepVol: 0.25,
   build,

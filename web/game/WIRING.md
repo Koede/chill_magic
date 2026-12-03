@@ -10,6 +10,6 @@
 4. Doors to rooms not in `AREAS` stay "stuck" with their own message; add the area and they open, nothing else to change.
 5. Each visitor frame is unloaded on leaving, so keep rooms self-contained (no globals shared across rooms).
 
-Wired so far: bedroom (home), attic, library, library-balcony, library-restricted, bathhouse, kitchen, study, elenwes-room, greenhouse, dining-hall, entrance-hall, headmaster, observatory, tree-court, garden.
+Wired so far: bedroom (home), attic, library, library-balcony, library-restricted, bathhouse, kitchen, study, elenwes-room, greenhouse, dining-hall, entrance-hall, headmaster, observatory, fountain-court, tree-court, garden.
 Routes: library 2nd gallery -> Study / Elenwë's room; Elenwë's wardrobe stair <-> kitchen; pantry magic door <-> greenhouse; kitchen arch <-> dining hall <-> entrance hall <-> headmaster's office <-> observatory; tree court <-> garden.
-Not joined yet: no room reachable from the bedroom has a door into the tree court or the garden. The greenhouse's potion lab stair and baths crawlway still show their stuck line.
+The tree court and garden are reached from the entrance hall: east to the Fountain Court, then the arch in its south wall. The greenhouse's potion lab stair and baths crawlway still show their stuck line.

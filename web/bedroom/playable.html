@@ -197,7 +197,8 @@ body:not(.in) #hearts { visibility: hidden; }
 // The four character models (about 7 MB packed) no longer hold the page up: they download in parallel from the start, the room is built and shown
 // without waiting, and Elenwe and Juniper are built the moment their files are in (see window.__folkReady below). The big props pack is asked for now too, not later.
 window.__folkReady = Promise.all(['elenwe-head', 'elenwe-body', 'juniper-head', 'juniper-body'].map(n => new Promise(res => { const sc = document.createElement('script'); sc.src = n + '.glb.js'; sc.onload = sc.onerror = () => res(); document.head.appendChild(sc); })));
-try { const m = document.querySelector('meta[name="wrenhaven-props"]'); if (m && location.protocol !== 'file:' && !/[?&]plain/.test(location.search)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = m.content; document.head.appendChild(l); } } catch (e) {}
+window.__noPack = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]pack/.test(location.search);      // the props pack is only built for publishing; a local server has the model files themselves
+try { const m = document.querySelector('meta[name="wrenhaven-props"]'); if (m && !window.__noPack && location.protocol !== 'file:' && !/[?&]plain/.test(location.search)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = m.content; document.head.appendChild(l); } } catch (e) {}
 </script>
 <script src="companions.js"></script>
 <script src="../shared/view-stream.js"></script>
@@ -1669,7 +1670,7 @@ if (ASSET) {
   if (T.GLTFLoader) { const GL = new T.GLTFLoader();
     // prop(file, parent, [x, y, z], turn, what it replaces, { scale, pick, then }): the models are in metres and stand on y = 0
     // where model files can't be served as they are, they come packed in one script instead (window.ROOMPROPS: file name to base64)
-    const packed = metaOf('wrenhaven-props'), pack = packed && new Promise(res => { const sc = document.createElement('script'); sc.src = packed; sc.onload = () => res(window.ROOMPROPS || {}); sc.onerror = () => res({}); document.head.appendChild(sc); });
+    const packed = !window.__noPack && metaOf('wrenhaven-props'), pack = packed && new Promise(res => { const sc = document.createElement('script'); sc.src = packed; sc.onload = () => res(window.ROOMPROPS || {}); sc.onerror = () => res({}); document.head.appendChild(sc); });
     const glb = (file, ok) => { if (!pack) return GL.load(ASSET + 'props/' + file, ok, undefined, () => {});
       pack.then(P => { if (!P[file]) return GL.load(ASSET + 'props/' + file, ok, undefined, () => {}); const bin = atob(P[file]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); GL.parse(u.buffer, '', ok, () => {}); }); };
     const prop = (file, parent, at, ry, hide, o) => { o = o || {}; glb(file, g => { let m = g.scene; if (o.pick) { m = m.getObjectByName(o.pick) || m; m.position.set(0, 0, 0); }
@@ -2199,7 +2200,7 @@ const shoulders = (g, back, drop) => t => { const rx = Math.cos(yaw), rz = -Math
 async function moment(fn) { if (CO.busy) return; CO.busy = true; try { await fn(); } catch (e) { console.warn(e); }
   CO.cam = null; CO.glowT = 0; CO.lidsT = 0; CO.rollT = 0; CO.dance = null; for (const g of FOLK) { g.hands = null; g.tiltT = g.nodT = g.tipT = g.riseT = 0; g.eye = null; const f = g.face.to; f.kiss = f.shut = f.wink = f.pout = f.wide = 0; }
   for (const g of FOLK) CO.hello[g.name + 'c'] = Math.max(CO.hello[g.name + 'c'] || 0, 30);      // and no "you're staring" the moment it ends
-  if (S.mode === 'walk') collide(pos); CO.busy = false; CO.idle = Math.max(CO.idle, rr(20, 34)); }
+  if (S.mode === 'walk') collide(pos); CO.busy = CO.loose = false; CO.idle = Math.max(CO.idle, rr(20, 34)); }
 const toward = (g, dist, side) => { const dx = g.st.pos.x - pos.x, dz = g.st.pos.z - pos.z, d = Math.hypot(dx, dz) || 1; return onFloor(pos.x + dx / d * dist + dz / d * (side || 0), pos.z + dz / d * dist - dx / d * (side || 0), .34); };      // a spot on the line from you to her
 const stepBack = async g => { const s = toward(g, .62, 0); g.hands = null; g.setState('stand', { x: s.x, z: s.z, yaw: faceYou(s) }, .55); await wait(.6); g.mind.face = true; g.mind.linger = 9; };
 // --- what they remember: the hour you came at, how long you were away, what you told them last time, and how far the two of you have come
@@ -2261,6 +2262,7 @@ async function greet() { const E = who('elenwe'), J = who('juniper'), back = MEM
   E.hands = shoulders(E, .12); J.hands = shoulders(J, .1, .12); E.face.to.shut = J.face.to.shut = 1; E.face.to.blush = J.face.to.blush = .7; E.tiltT = -.16 * sd; J.tiltT = .2 * sd; J.tipT = .05; CO.glowT = .5; thump();
   await line(E, pick(back ? SAY.elenwe.back : SAY.elenwe.first, 'eg'), { soft: true }); fond(E, 2); fond(J, 2); await wait(.9); CO.glowT = 0; E.face.to.shut = J.face.to.shut = 0; E.tiltT = J.tiltT = J.tipT = 0;
   const a2 = spotNearYou(.72, -.34 * sd), b2 = spotNearYou(.72, .34 * sd, a2); E.hands = J.hands = null; E.setState('stand', { x: a2.x, z: a2.z, yaw: faceYou(a2) }, .6); J.setState('stand', { x: b2.x, z: b2.z, yaw: faceYou(b2) }, .6); await wait(.65); E.mind.face = J.mind.face = true;
+  CO.cam = null; CO.loose = true;      // the first hug is over: you may walk again while they finish what they have to say
   if (back && gap) { const g1 = Math.random() < .5 ? E : J, g2 = other(g1); await line(g1, pick(GAPS[g1.name][gap], g1.name + 'gap').replace('{n}', String(Math.max(2, days)))); await keepsake(g2);
     const F = gap !== 'soon' && was && AFTER[was]; if (F) { const g = who(F.g); CO.asked = 1; delete MEM.flags.day; remember(); await line(g, F.q); const r = await choose('', F.a.map(o => [o[0], o])); if (r) { await you(r[0]); await line(g, r[1]); fond(g, r[2]); if (r[3] === true) MEM.flags.kept = (MEM.flags.kept || 0) + 1; else if (r[3]) MEM.flags.day = r[3]; remember(); } } }
   else { await line(J, pick(SAY.juniper.after, 'ja')); await line(E, back ? pick(SAY.elenwe.after, 'ea') : pick(WHEN.elenwe[DAYPART], 'ewhen')); keepDay(); remember(); }
@@ -3750,7 +3752,7 @@ function stepSound(metres, running) {
   if (!FOOT.loading && A.ctx && SHARED) { FOOT.loading = true; import(new URL(SHARED + 'footsteps.js', location.href).href).then(m => { FOOT.w = new m.Walker(A.ctx, A.master); }).catch(() => {}); }
 }
 function move(dt) {
-  if (S.mode !== 'walk' || S.reading || S.busy || CO.busy || CO.menu) return;
+  if (S.mode !== 'walk' || S.reading || S.busy || (CO.busy && !CO.loose) || CO.menu) return;
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - touch.mz;
   let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.mx;
   const l = Math.hypot(f, s); if (l < .05) { if (PART.bed.t > 0 && PART.bed.t < 1) collide(pos); return; } if (l > 1) { f /= l; s /= l; }

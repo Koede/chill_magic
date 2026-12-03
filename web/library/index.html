@@ -268,7 +268,7 @@ M.glass = new T.MeshStandardMaterial({ color: 0xcfe0e0, roughness: .08, transpar
 M.dark = new T.MeshBasicMaterial({ color: 0x0b0704 });
 M.door = amat('oak', [1, 1], { roughness: .55, tint: 0x8a6040 });
 M.blueDoor = std({ color: 0x1b4753, roughness: .5, emissive: 0x0a2a30, emissiveIntensity: .15 });
-M.shade = std({ color: 0x2c6a3a, roughness: .4, emissive: 0x0a3a14, emissiveIntensity: .45, side: T.DoubleSide });
+M.shade = std({ color: 0x2c6a3a, roughness: .4, emissive: 0x0a3a14, emissiveIntensity: .95, side: T.DoubleSide });
 // the big wool rug by the hearth, woven in blues and rust
 M.rug = std({ roughness: 1, map: canvasTex(1024, 672, (g, w, h) => {
   g.fillStyle = '#7a3420'; g.fillRect(0, 0, w, h);
@@ -757,7 +757,9 @@ for (const tb of TABLES) { const { x, z } = tb;
     put(new T.CylinderGeometry(.06, .16, .14, 16, 1, true), M.shade, lx, 1.2, z);
     const chain = put(new T.CylinderGeometry(.003, .003, .12, 4), M.brass, lx + .1, 1.08, z);
     const glow = put(new T.SphereGeometry(.03, 10, 8), new T.MeshBasicMaterial({ color: 0xffe3a8 }), lx, 1.14, z);
-    const l = new T.PointLight(0xffc67a, 12, 6, 1.6); l.position.set(lx, 1.1, z); room.add(l); if (!SMALL) shadowFrom(l, 512);
+    // under a banker's shade the light goes down: one wide downward shadow, which compiles far faster than an all-round one (FWI-120)
+    const l = SMALL ? new T.PointLight(0xffc67a, 12, 6, 1.6) : new T.SpotLight(0xffc67a, 12, 6, 1.45, .12, 1.6); l.position.set(lx, 1.1, z); room.add(l);
+    if (!SMALL) { l.target.position.set(lx, 0, z); room.add(l.target); shadowFrom(l, 512); }
     lamps.push({ pos: new T.Vector3(lx, 1.15, z), light: l, glow, chain, on: 1, k: 1 }); } }
 
 // ---------- by the fire: the rug, two oxblood chaises, the rose loveseat, floor cushions ----------
