@@ -34,9 +34,9 @@ static func load_folk(name: String, height: float, ghost := 0.0, towel := false)
 		if m is MeshInstance3D:
 			var mi: MeshInstance3D = m
 			hsk.remove_child(mi)
+			mi.owner = null         # before the add, so the engine does not warn that the owner is inconsistent
 			sk.add_child(mi)
 			mi.skeleton = NodePath("..")
-			mi.owner = null
 	head.queue_free()
 	var root := Node3D.new()
 	root.name = name
