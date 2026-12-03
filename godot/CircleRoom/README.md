@@ -123,6 +123,22 @@ One at a time: `python scripts/godot/grid_run.py --headless --path godot/CircleR
 
 By hand, with their own options: `--cliptest`, `--bathcliptest`, `--wingcliptest` (what passes through what), `--bubbletest` (the kitchen's pictures), `--residentstest` (shelved, FWI-257). A new parity check extends `scripts/check_base.gd` and is listed in `scripts/parity.gd`.
 
+## Things to find
+
+Every room is scattered with small things to find, read and try (`scripts/discover.gd`). Nothing is marked or listed:
+look and press E. In each room you may find:
+
+- **Things to read**: notes and letters, recipe cards, field notes on the castle's creatures, the written books in `books/` (arrows turn the pages), single books from the 300-title catalogue, tea tins and potion jars with their labels, pressed plants, star charts, signs and brass plaques, and old carvings and chalk by past students. Signs, plaques, carvings and labels are readable in the room itself.
+- **Working magic**: a wind chime that plays by itself, a quill that writes a line on the page under it, a cup that fills itself with a named tea, a snow globe of the castle, an orrery, a lamp whose flame changes colour, a paper bird that flies a loop round you, an hourglass whose sand runs up, a fern that leans toward you, a music box, a tiny bell, floating candles, a broom that sweeps a circle, an inkwell whose ink climbs out as a wren, a compass that points to Wren Tower, a jar of glow motes, a lost rain cloud in a jar, sleepy portraits that wake with a line, and a floating key that drifts toward the nearest secret you have not found.
+- **A Finding Charm** (a little scroll in every room): read it and unfound things nearby glint for a few seconds.
+- **Tarot**: a deck in your room and the observatory deals a three-card reading.
+- **Secrets**: two or three things to do in order (a clue on a pinned note or a carving, a carved wren or brass knob to press, then the hiding place itself), after which a wall panel swings open, a loose stone slides out, a drawer opens or a puzzle box lifts its lid. Some need the right weather or hour. Riddle boxes open on the answer's word. Six puzzle boxes have their code in another room (the moon box in the observatory, the bread tin in the dining hall, the lantern-keeper's box in the library, the seed box in the garden, the star-salt box in the potion lab, and a box in your own room from Elenwë and Juniper).
+- **The curio shelf** by your desk holds the keepsakes you take from opened secrets; look at one to read it again.
+
+What you find goes in the room's journal (J), and is kept in `user://discoveries.json`.
+
+How it is made: `python scripts/godot/make_discoveries.py` writes `data/discoveries.json` from the repository's content packs (`data/secrets.json`, `data/text/`, `books/`, the recipes, herbarium, bestiary, star atlas and tarot) and `scripts/godot/discover_extra.json` (room-specific notes, carvings, plaques, curios and 36 small secrets). Where things sit comes from `data/discover_spots/<room>.json`, found by `godot --headless --path . <room scene> -- --discoverbake` (flat tops at table and shelf height beside the floor you walk on, flat walls at eye height, the floor's edge). Re-run the bake after a room's export changes, then the generator. Check a room: `godot --headless --path . res://scenes/wings/<room>.tscn -- --discovertest` (uses every thing and opens every secret); with a window, `--out=<folder> --shots=<n>` also photographs them.
+
 ## Settings, controller, saving, sound
 
 `scripts/extras.gd` adds these to both rooms.

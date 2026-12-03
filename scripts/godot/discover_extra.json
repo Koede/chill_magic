@@ -1,0 +1,339 @@
+{
+ "rooms": {
+  "circle": {
+   "notes": [
+    {"from": "Elenwë", "to": "you", "lines": ["Tea is in the blue tin, not the green one.", "The green tin is for Pip, and he knows it.", "I have moved your slippers to the stove. Do not argue.", "— E."]},
+    {"from": "Juniper Wren", "to": "you", "lines": ["The stove draws better if you open the flue a crack.", "Mind the kettle. It sulks if left empty.", "Leaves in the cracked pot are for reading, not drinking.", "— J."]},
+    {"from": "Elenwë", "to": "you", "lines": ["You fell asleep with the lamp on again.", "I put it out and did not wake you. You were smiling at something.", "Sleep well, dear."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "whoever is up the tower", "lines": ["Dear occupant,", "I believe I left my spectacles on the window ledge in the spring.", "If you find them, do keep them. I have three pairs already."]},
+    {"from": "Wynn", "to": "the bed", "lines": ["I slept in this room when it was a box for coal.", "The window was smaller then, and I could see the boats.", "Do not let the rain in. It was always the rain that got in."]},
+    {"from": "Elenwë", "to": "you", "lines": ["Your letters came. Four of them, all from the same aunt.", "I read them so you do not have to. She is well and wants to know about the weather.", "Tell her it is raining. She will be pleased."]},
+    {"from": "Pell Garrow", "to": "the next tenant", "lines": ["The ladder creaks on the seventh rung. Step over it.", "The book gallery is worth the climb. Bring a candle.", "The window faces the sea, and the sea does not care about you, which is restful."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I have made you a list. It has three items.", "Hot water. Your good scarf. A kind word for someone who does not expect one.", "You may skip the third. I will not tell."]}
+   ],
+   "graffiti": [
+    "Wren Tower is cold in March. Bring two blankets and a friend.",
+    "Stove smoked me out in 1999. Worth it.",
+    "E. was here first. E. is always here first.",
+    "Ladder rung seven is a liar. Do not trust it.",
+    "Whoever left the pen dry, I curse you lovingly.",
+    "The sea is a better listener than any tutor I ever had."
+   ],
+   "plaques": [
+    "Wren Tower. Built to watch the weather, not to be watched.",
+    "Please do not feed the stove anything it has not agreed to burn.",
+    "In memory of a kettle that gave its all, 1880 to 1931."
+   ],
+   "curios": [
+    {"name": "a brass thimble", "label": "pick up the thimble", "text": "It is warm from years in someone's pocket. Inside is a folded note reading 'for the bad days', and one dried rose petal."},
+    {"name": "a chipped sugar bowl", "label": "pick up the sugar bowl", "text": "Empty except for one sugar cube that has gone the colour of amber. It smells faintly of cardamom and rain."},
+    {"name": "a pair of knitting needles", "label": "pick up the needles", "text": "They click softly when lifted, though nobody has knitted with them in years. One has a tiny E scratched near the handle."},
+    {"name": "a conker on a string", "label": "pick up the conker", "text": "Polished smooth by a thumb. The string is tied in the loose, fussy knot Elenwë uses on parcels."},
+    {"name": "a folded map", "label": "pick up the map", "text": "It shows the headland with one X on the garden wall, drawn in pencil as if the cartographer was not sure."},
+    {"name": "a glass snow dome", "label": "pick up the snow dome", "text": "Inside is a tiny woman holding a teacup. When you shake it, the snow falls in a slow sideways spiral, as if the wind is in the glass."}
+   ]
+  },
+  "bath": {
+   "notes": [
+    {"from": "Elenwë", "to": "you", "lines": ["The copper tub on the left has a crack. Use the right one.", "And do not stand up quickly. The steam is very proud of itself.", "— E."]},
+    {"from": "Mother Hesketh", "to": "the bath staff", "lines": ["Somebody has been using my good soap to wash the lanterns.", "Stop it. Lanterns do not need lavender."]},
+    {"from": "Tobiah Reed", "to": "whoever trims the lanterns", "lines": ["The third lantern gutters if the wick is cut too short.", "Leave it an inch. I cut them all for thirty years and I know."]},
+    {"from": "Wynn", "to": "the next bather", "lines": ["I bathed here every evening for forty years.", "The steam is kind to ghosts and to the old, so you are in good company."]},
+    {"from": "Pell Garrow", "to": "the girl in tub four", "lines": ["I am sorry about the frog. It was an accident.", "The frog is fine. It has moved to the greenhouse and is very rude about it."]},
+    {"from": "Juniper Wren", "to": "bathers", "lines": ["A sprig of rosemary in the water helps you remember things.", "Mint helps you forget a bad morning. Choose with care. — J."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I left a towel warming on the rail. You will be cold otherwise.", "Do not tell Hesketh I was the one who put it there."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "bathers", "lines": ["Notice: the hot tap is marked hot in my own hand.", "It must therefore be hot. Do not argue with an old man's handwriting."]}
+   ],
+   "graffiti": [
+    "Tub four is haunted by a very polite duck.",
+    "Sing in here and the lanterns sing back. Badly.",
+    "Bath night is Thursday. Bring the good soap, not the lavender.",
+    "Lantern three is my favourite and I will fight anyone for it.",
+    "Took a bath, fell asleep, woke in the dining hall. Best nap of my life.",
+    "The steam writes poems if you watch it long enough. Mostly about lunch."
+   ],
+   "plaques": [
+    "The Lantern Bath. Please leave the ducks as you found them.",
+    "Hot water is a privilege, not a right. Also a wonderful one.",
+    "Gift of the Hartleigh family, who never once took a bath here."
+   ],
+   "curios": [
+    {"name": "a cake of lavender soap", "label": "pick up the soap", "text": "Pressed with a pattern of wrens and so strongly of summer that the steam seems to lean closer. Someone has bitten one corner."},
+    {"name": "a rubber duck", "label": "pick up the duck", "text": "Its beak is painted a little crooked, and a note tied to its foot reads 'tub four, do not ask'. It bobs in your hands as if it is breathing."},
+    {"name": "a silver hairpin", "label": "pick up the hairpin", "text": "Long and sharp, set with a small blue stone. It was left by someone who meant to come back for it, and it is still faintly warm."},
+    {"name": "a soft sponge", "label": "pick up the sponge", "text": "It has gone hard and grey at one edge from years of use. When squeezed, it releases a single drop of warm water that tastes of salt."},
+    {"name": "a brass bath key", "label": "pick up the key", "text": "It opens nothing in this room. The tag says 'the second cupboard, if the first is locked', and the first is always locked."},
+    {"name": "a tiny sand timer", "label": "pick up the timer", "text": "It measures exactly one soak. Someone has painted a face on the glass, and the face looks bored."}
+   ]
+  },
+  "entrance-hall": {
+   "notes": [
+    {"from": "Headmaster Aldous Fenwright", "to": "the porter", "lines": ["The great doors are to open at dusk and close at dawn.", "If anyone asks why, say the weather insisted."]},
+    {"from": "Elenwë", "to": "you", "lines": ["The portrait on the third step is asleep again.", "Do not wake her. She is still cross about the Tuesday of 1893.", "— E."]},
+    {"from": "Wynn", "to": "new arrivals", "lines": ["I greet everyone at the door. Most of them flinch.", "I am sorry about the draught. It is only me."]},
+    {"from": "Tobiah Reed", "to": "anyone with wet boots", "lines": ["The mosaic has a loose tile by the lantern hook.", "Mind it on wet days. It has taken a dozen boots and one hat."]},
+    {"from": "Marigold Vane", "to": "the first years", "lines": ["I was late for my first lesson because I got lost on the portrait stair.", "The portraits gave me wrong directions, all of them, on purpose."]},
+    {"from": "Juniper Wren", "to": "whoever feels the draught", "lines": ["That draught is not a draught. It is the sea coming to visit.", "Leave it a cup of tea on the sill and it will be polite. — J."]},
+    {"from": "Mother Hesketh", "to": "the staff", "lines": ["Someone left a pie on the hall bench.", "It was not me, and I will know who it was, and they will wash the dishes."]},
+    {"from": "Elenwë", "to": "you", "lines": ["Welcome home, dear.", "I have hung the lantern you like, the one that burns blue. The others can wait for summer."]}
+   ],
+   "graffiti": [
+    "The third step still owes me a ha'penny.",
+    "Lady Maudlin snores. Do not ask about her husband.",
+    "Greetings from the year the lanterns went out for a week.",
+    "Whoever hid the umbrella stand, I will find you. Kindly.",
+    "Pip is a cat. Pip is in charge. Bow when you pass him.",
+    "The doors are heavier on Mondays. Believe me, I have tried."
+   ],
+   "plaques": [
+    "Wrenhaven Academy of the Arcane Arts. Est. 1647. Mostly.",
+    "Visitors are asked to wipe their boots and their opinions.",
+    "Donated by the Gorse family in memory of a very good umbrella."
+   ],
+   "curios": [
+    {"name": "a dented umbrella", "label": "pick up the umbrella", "text": "Its spokes are bent like someone who was caught in a storm trying to stay dignified. The handle has a carved wren, and the canvas smells of salt."},
+    {"name": "a brass door knocker", "label": "pick up the knocker", "text": "Shaped like a wren's head, it rings faintly when lifted, though no door is near. The engraving says it answers to whoever was last sorry."},
+    {"name": "a letter with no stamp", "label": "pick up the letter", "text": "Addressed to 'the one who came in out of the rain', it is damp at one corner and full of pressed clover. The seal is an unlit candle."},
+    {"name": "a sticky wooden spoon", "label": "pick up the spoon", "text": "It was used to stir something sweet. A tag tied to it reads 'for the door, it likes honey'."},
+    {"name": "a folded parasol", "label": "pick up the parasol", "text": "Lace-edged and faded to lilac. When opened, a small shower of warm rain falls just inside the hall and pats the flagstones."},
+    {"name": "a pocket watch", "label": "pick up the watch", "text": "Stopped at twenty past four, which Wynn says is when the doors were last properly shut. The back is engraved 'for patience'."}
+   ]
+  },
+  "dining-hall": {
+   "notes": [
+    {"from": "Mother Hesketh", "to": "Tobiah", "lines": ["Stop putting the rhubarb on the long table.", "It is for the pudding, not for the candles to look at."]},
+    {"from": "Elenwë", "to": "you", "lines": ["The alcove has the good chairs. Sit there when it is quiet.", "I will bring you the odd heel of bread from the kitchen."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "all diners", "lines": ["The Michaelmas feast is cancelled, because the goose has seen the forecast.", "We remain hopeful for the goose."]},
+    {"from": "Wynn", "to": "whoever sits at the far end", "lines": ["I used to set a place for my brother at the far end.", "He never came. The chair is still there, and still warm, which I think is a kindness."]},
+    {"from": "Ned Harrow", "to": "Thaddeus", "lines": ["We know it was you moving the salt, Thaddeus.", "Put it back by the candles and we will say nothing more."]},
+    {"from": "Juniper Wren", "to": "the hearth", "lines": ["The hearth draws best when the cook stops arguing with it.", "Bring it a loaf and a kind word. — J."]},
+    {"from": "Elenwë", "to": "you", "lines": ["Eat something green tonight. Yes, you.", "I can see you looking at the cake."]},
+    {"from": "Tobiah Reed", "to": "anyone who keeps secrets", "lines": ["The candles on the north table burn blue when a secret is kept nearby.", "Do not ask me how I know."]}
+   ],
+   "graffiti": [
+    "Ate the last pie in the dining hall in 1978. No regrets.",
+    "The long table has a secret drawer. The drawer has a secret too.",
+    "The goose returns every Michaelmas. Be kind to it.",
+    "Thaddeus owes me one spoon and a full apology.",
+    "Candles smell better when you do not blow them out. Trust me.",
+    "If the soup talks to you, politely decline the invitation."
+   ],
+   "plaques": [
+    "The Long Table. Seats sixty. Feeds forty. Leave room for seconds.",
+    "Carving the table is discouraged. Carving the pie is encouraged.",
+    "Gift of the Pardew sisters, who argued about its length for years."
+   ],
+   "curios": [
+    {"name": "a pewter spoon", "label": "pick up the spoon", "text": "Dented on one side by someone who was stirring a pudding with great enthusiasm. The handle says 'from Hesketh, with love and a warning'."},
+    {"name": "a linen napkin", "label": "pick up the napkin", "text": "Folded into a swan and stained with blackcurrant. The poem tucked inside is about a goose who learns to fly. It is not very good, and it is charming."},
+    {"name": "a salt cellar", "label": "pick up the salt", "text": "Always full, even when shaken empty. Its base is worn smooth, and it seems to want to be carried back to the far end of the table."},
+    {"name": "a silver candle snuffer", "label": "pick up the snuffer", "text": "Shaped like a tiny hand with one finger to its lips. When lifted, a faint shushing sound seems to come from nowhere."},
+    {"name": "a honey pot", "label": "pick up the honey pot", "text": "Sealed with a wax disc printed with a bee. The honey tastes faintly of summer, which means someone in the kitchen was very organised."},
+    {"name": "a cracked red goblet", "label": "pick up the goblet", "text": "It rings faintly, as if someone is tapping it from the far side of the room. Someone has filled it with cold rainwater."}
+   ]
+  },
+  "library": {
+   "notes": [
+    {"from": "Elenwë", "to": "you", "lines": ["The restricted section is restricted for your own good.", "You may look at the spines. You may not read the one that hums.", "— E."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "finder of spectacles", "lines": ["I have lost my reading glasses in the library for the fourth time.", "If found, return them to the top shelf of the third floor, where I am certain I left them."]},
+    {"from": "Ottoline Brisk", "to": "new readers", "lines": ["A book on the second floor bit me. Politely.", "Look for the one with the bent corner. It will apologise if you ask."]},
+    {"from": "Juniper Wren", "to": "the reading lamp", "lines": ["The lamp by the fire needs a pinch of salt in its oil.", "Do not ask why. It burns better that way. — J."]},
+    {"from": "Wynn", "to": "whoever is reading", "lines": ["I have read the same book here for sixty years.", "I still have not reached the end. The author keeps adding chapters."]},
+    {"from": "Tobiah Reed", "to": "the library", "lines": ["The rolling ladder on the east shelf is stuck.", "Do not use it until I have oiled it. I am still oiling it."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I shelved the poetry by mood, as you asked.", "Sad poems on the left, happy ones on the right, and the ones that are both are under the stairs."]},
+    {"from": "Elenwë", "to": "whoever is sitting on the atlas", "lines": ["Pip has been sleeping on the atlas again.", "Please move him. He will not move for anyone but me."]}
+   ],
+   "graffiti": [
+    "Library closes when the fire goes out, not when the clock says so.",
+    "The librarian is not a ghost. Wynn is not the librarian. Ask the books.",
+    "Three floors, one ladder, zero regrets.",
+    "Read the spine, not the cover, you philistine.",
+    "The restricted section whispers. Only answer if it asks twice.",
+    "Someone has eaten the index. Please report this to Elenwë."
+   ],
+   "plaques": [
+    "The Library. Three storeys. One of them is a rumour.",
+    "Silence is requested. Whispering is tolerated. Singing is not.",
+    "Restricted section. Authorised readers only, and only on Thursdays."
+   ],
+   "curios": [
+    {"name": "a fern bookmark", "label": "pick up the bookmark", "text": "Thin and brittle, from a plant nobody in the greenhouse can name. A pencilled note on the back says 'page 212, do not skip the footnote'."},
+    {"name": "a tin of shortbread", "label": "pick up the biscuits", "text": "Half empty, and the lid is dented from being sat on. Each biscuit has a tiny pressed flower on top, and they are still crisp."},
+    {"name": "a brass reading glass", "label": "pick up the glass", "text": "The handle is worn from many hands. Looking through it makes the nearby page swim with tiny gold letters that fade when you blink."},
+    {"name": "a goose quill", "label": "pick up the quill", "text": "Slightly chewed. The nib is still wet with ink that smells of oranges, and someone has drawn a small owl in the margin of the nearest book."},
+    {"name": "a small iron key", "label": "pick up the key", "text": "The tag says 'restricted, third floor, ask nicely'. The teeth are worn smooth, as though it has been turned many times with a grin."},
+    {"name": "a chewed pencil", "label": "pick up the pencil", "text": "Sharpened at both ends, which is odd for a pencil. The wood carries a grocery list: 'eggs, honey, a sensible hat'."}
+   ]
+  },
+  "observatory": {
+   "notes": [
+    {"from": "Headmaster Aldous Fenwright", "to": "the astronomer on duty", "lines": ["The telescope is not to be pointed at the sun.", "I did so in 1952 and am still waiting for my eyebrows to return."]},
+    {"from": "Elenwë", "to": "you", "lines": ["The orrery is missing its moon again.", "I have not hidden it in the teapot. Do not look in the teapot. — E."]},
+    {"from": "Wynn", "to": "the stargazer", "lines": ["On clear nights the stars here are close enough to hear.", "I used to sing to them. They sang back, very slightly, in a key nobody can name."]},
+    {"from": "Juniper Wren", "to": "cocoa drinkers", "lines": ["Cocoa does not belong near the star charts.", "It belongs on the windowsill, where the stars can see it. — J."]},
+    {"from": "Caspian Hollow", "to": "the examiners", "lines": ["I charted the comet of 1971.", "It was a seagull with a lamp. Please do not tell the examiners."]},
+    {"from": "Tobiah Reed", "to": "anyone with the shutter", "lines": ["The dome shutter sticks in damp weather.", "Give it a firm word, then a gentle push. It respects a confident voice."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I left a blanket on the chaise longue.", "It is for stargazing, not for napping, and yet I suspect you will nap."]},
+    {"from": "Bartleby", "to": "the next astronomer", "lines": ["Hoo. Hoo.", "(Translated by E.: the owl would like the telescope cleaned. He has been studying his reflection.)"]}
+   ],
+   "graffiti": [
+    "Mars is red because it is embarrassed, not because of rust.",
+    "The dome opens after midnight, if you ask it kindly.",
+    "Hold the star charts upright or they fall in love with the floor.",
+    "Saturn's ring is a hula hoop. Do not tell the Headmaster.",
+    "The orrery sulks on Tuesdays. Feed it a little dust.",
+    "I saw my future in the lens. It was thirty years away and wanted tea."
+   ],
+   "plaques": [
+    "The Observatory. Look up. Then look up again.",
+    "Telescope on loan from the Brisk family, due back in some decades.",
+    "The dome was raised in 1788 by a very patient astronomer."
+   ],
+   "curios": [
+    {"name": "a silver star chart", "label": "pick up the chart", "text": "Folded into eighths, with constellations picked out in tiny brass pins. One pin is missing from Lyra, and a note says it fell into the sea."},
+    {"name": "a brass compass", "label": "pick up the compass", "text": "The needle turns toward the telescope rather than north, as if the telescope is the more interesting direction. The lid says 'for the next lost sailor'."},
+    {"name": "a glass marble", "label": "pick up the marble", "text": "Full of tiny swirling stars that drift when you tilt it. It was once a moon in the orrery, and it still remembers its orbit."},
+    {"name": "a slim notebook", "label": "pick up the notebook", "text": "Pages of sky sketches, each dated with a single line of weather. The last page says 'clear, and I am not alone'."},
+    {"name": "a little brass sundial", "label": "pick up the sundial", "text": "There is no sun to tell time by under the dome. Its shadow still points toward the chaise longue, as if it knows where you like to sit."},
+    {"name": "a cocoa mug", "label": "pick up the mug", "text": "Still warm, with a skin of cocoa on top and a tiny star stuck to the side. The bottom says 'stir three times and wish'."}
+   ]
+  },
+  "potion-lab": {
+   "notes": [
+    {"from": "Juniper Wren", "to": "brewers", "lines": ["Never brew with the cauldron lid on.", "It will sulk, then sing, then sulk again. — J."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I have put the foxglove in the drawer marked do not.", "The label is an old joke. I am sure you will read it anyway. — E."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "junior brewers", "lines": ["Potion Notes, volume four: a tincture is a kind of promise.", "Make it only when you are ready to keep it."]},
+    {"from": "Mother Hesketh", "to": "the lab", "lines": ["I was asked to lend a pinch of salt. I did not lend it.", "The salt belongs to the lab, and so does the pinch."]},
+    {"from": "Brigid Ashe", "to": "whoever stirs the blue", "lines": ["Do not stir the bubbling blue thing with a spoon.", "Use the brass rod. The spoon will remember."]},
+    {"from": "Tobiah Reed", "to": "anyone with the rosemary", "lines": ["The rosemary drawer sticks.", "Give it a little lift before you pull. It is not broken, only stubborn, like the rosemary."]},
+    {"from": "Wynn", "to": "the next apprentice", "lines": ["I was a potion-maker once, a poor one.", "My best brew made a small sunrise in the cellar. I think of it fondly."]},
+    {"from": "Elenwë", "to": "you", "lines": ["The recipe book is missing its last page.", "I asked the book. It only said ask the one who finishes the tea. Ask Juniper, dear."]}
+   ],
+   "graffiti": [
+    "Dragon's tongue tastes of lemons. Nobody asks why.",
+    "Do not light the wrong candle under the jar. You will know which.",
+    "Recipe for a bad day: one cup, one blanket, one friend.",
+    "The cauldron answers to honey. Try it, I dare you.",
+    "Blue foam is good. Green foam is a teacher in disguise.",
+    "Brewed a sleeping draught by mistake. Napped three days. Ten out of ten."
+   ],
+   "plaques": [
+    "Potion Lab. Patience, precision and a fire extinguisher.",
+    "Brewing is a conversation. Speak clearly and do not interrupt.",
+    "Bench gifted in 1902 by an alchemist who never once used it."
+   ],
+   "curios": [
+    {"name": "a stoppered glass vial", "label": "pick up the vial", "text": "It holds a single drop of gold that moves when tilted, like a bead of honey that is thinking. The label says sunrise, but only a little."},
+    {"name": "a copper scoop", "label": "pick up the scoop", "text": "Worn bright at the handle, with a dent from someone who scooped too eagerly. Fine green crystals still cling to the bowl."},
+    {"name": "a sprig of rosemary", "label": "pick up the rosemary", "text": "Tied with blue thread and still sharp and clean. The tag reads 'for remembering the way home'."},
+    {"name": "a tiny hourglass", "label": "pick up the hourglass", "text": "It measures exactly one simmer. The sand is black and grey, and it falls more slowly when you are not watching."},
+    {"name": "a pewter ladle", "label": "pick up the ladle", "text": "It drips warm syrup whenever it is lifted, which makes the bench sticky. A brass plate on the handle says do not lick."},
+    {"name": "a leather recipe pouch", "label": "pick up the pouch", "text": "Inside are three strips of paper, each with a potion name. One says cocoa and courage and has a tiny heart drawn beside it."}
+   ]
+  },
+  "greenhouse": {
+   "notes": [
+    {"from": "Gerald", "to": "anyone with a watering can", "lines": ["Water me. Not too much. Not too little. I am watching you.", "The aphids are not my fault. Ask the ivy."]},
+    {"from": "Tobiah Reed", "to": "whoever runs the misting", "lines": ["The misting only comes on at the hour we hope.", "Give the pipe a bang with your heel and it will consider its options."]},
+    {"from": "Mother Hesketh", "to": "thieves", "lines": ["Lettuce is not a hobby. It is dinner.", "Leave the tomatoes alone until they go red, you rogues."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I have planted something for you in the corner bed.", "It is not a secret. It is a surprise, which is different. — E."]},
+    {"from": "Juniper Wren", "to": "the sad", "lines": ["Chamomile by the door keeps the wasps off and the mood up.", "Pinch a leaf when you are low. — J."]},
+    {"from": "Wynn", "to": "the bench under the vine", "lines": ["This is the quietest place on the headland.", "I used to read the seed packets aloud, just to hear someone answer."]},
+    {"from": "Hester Lind", "to": "the next gardener", "lines": ["Gerald bit me in 1984.", "He did apologise, eventually, in the form of a fresh bud."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "the gardener", "lines": ["I have sent away for a tree from the south.", "It has not arrived. I suspect it is waiting for better weather."]}
+   ],
+   "graffiti": [
+    "Gerald hates you, but only a little. Bring him a slug.",
+    "Do not sit on the marrow. It is not a cushion.",
+    "Water at dusk. Water with love. Water with the big can.",
+    "Sunflowers are the gossips of the greenhouse. Listen to them.",
+    "Sowed a radish in March. Saw a radish in June. Ate it. Triumph.",
+    "The vines are twelve feet long and nobody knows whose idea that was."
+   ],
+   "plaques": [
+    "The Greenhouse. Keep the door shut or Gerald will sulk.",
+    "Herb beds restored 1946 by the Pardew sisters and their dog.",
+    "Please speak kindly to the plants. They can tell."
+   ],
+   "curios": [
+    {"name": "a clay seed pot", "label": "pick up the pot", "text": "Cracked, with a faded label reading lavender, for sleep. Something small and green has sprouted in the soil and leans toward your hand."},
+    {"name": "a pair of gardening gloves", "label": "pick up the gloves", "text": "Too large, with an embroidered wren on each cuff. One thumb is darned in blue wool, and a sprig of mint is still tucked inside."},
+    {"name": "a brass trowel", "label": "pick up the trowel", "text": "The blade is bright from use and warm from the glass. A crumb of rich soil clings to it, and smells of rain and bread."},
+    {"name": "an empty seed packet", "label": "pick up the packet", "text": "It says moonflower, plant at midnight, and do not forget the cup. The inside is dusted with silver and smells of night air."},
+    {"name": "a pocket spritzer", "label": "pick up the spritzer", "text": "A glass bulb with a rubber squeeze. The mist smells of lemon and crushed leaves, and Gerald turns toward it approvingly."},
+    {"name": "a cup of cold tea", "label": "pick up the teacup", "text": "Left by a gardener who went to find a better hat. It is still sweet, with a sprig of basil floating in it like a tiny boat."}
+   ]
+  },
+  "garden": {
+   "notes": [
+    {"from": "Tobiah Reed", "to": "the pruners", "lines": ["Do not trim the hedge on the cliff side.", "It keeps the wind off the bench. It has waited thirty years for someone sensible."]},
+    {"from": "Elenwë", "to": "you", "lines": ["I walked up to watch the sea and found the bench already warm.", "I think someone has been reading you, dear. — E."]},
+    {"from": "Wynn", "to": "the boats", "lines": ["This wall is where I used to say goodbye to the boats.", "They never waved back, but the gulls did, in their way."]},
+    {"from": "Caspian Lowe", "to": "anyone who hears singing", "lines": ["If you hear singing in the hedges, it is the wind.", "Or a very shy blackbird. Do not chase it."]},
+    {"from": "Headmaster Aldous Fenwright", "to": "the walker", "lines": ["The sundial in the centre is correct once a year.", "That is on the first Thursday after rain. Adjust your watch accordingly."]},
+    {"from": "Juniper Wren", "to": "the bench sitters", "lines": ["A cup of tea left on the far bench will be warm when you return.", "The sea is an excellent warmer. — J."]},
+    {"from": "Mother Hesketh", "to": "the blackberry thieves", "lines": ["Blackberries are not to be eaten off the wall unless I say so.", "I have not said so, and the wall is sour anyway."]},
+    {"from": "Elenwë", "to": "you", "lines": ["Watch the sunset from the cliff bench, not the window.", "The sky is better when you are cold and holding a cup of cocoa."]}
+   ],
+   "graffiti": [
+    "The cliff bench has the best view and the worst draught.",
+    "Beware the hedge that whispers. It knows your middle name.",
+    "Blackberries taste of summer, fear, and a bit of stolen soap.",
+    "Stood here in the fog for an hour. The fog won.",
+    "Bench number three remembers everyone who sat on it.",
+    "The wall is older than the castle. The wall is smug about it."
+   ],
+   "plaques": [
+    "The Walled Garden. Mind the edges. The edges mind you.",
+    "Hedges restored by Tobiah Reed. Please do not let them win.",
+    "Bench gifted in memory of a dog who loved the view."
+   ],
+   "curios": [
+    {"name": "a grey gull feather", "label": "pick up the feather", "text": "Long and streaked with silver, from a gull that lost its nerve in a gust. A scrap tied to the quill reads 'give it to the sea'."},
+    {"name": "a stone with a hole", "label": "pick up the stone", "text": "Smooth and pale, with a hole worn clean through its middle. Looking through it makes the sea seem closer, and the gulls seem to tilt their heads."},
+    {"name": "a tin whistle", "label": "pick up the whistle", "text": "It makes a soft, uncertain note when lifted, like a question from a sleepy bird. The mouthpiece says play it facing the sea."},
+    {"name": "a bundle of sage", "label": "pick up the sage", "text": "Tied with grey string and smelling of salt and warm bread. The label reads for keeping bad weather politely outside."},
+    {"name": "a child's wooden boat", "label": "pick up the boat", "text": "Painted red and cracked at one oar. Its sail is a folded napkin with a wren drawn on it in ink."},
+    {"name": "a lost leather glove", "label": "pick up the glove", "text": "Stiff with fog, with a brass button shaped like a star. It is the match of the one Caspian wore to the cliff last winter."}
+   ]
+  }
+ },
+ "secrets": [
+  {"room": "circle", "title": "A drawer that sticks", "clue": "The desk drawer sticks for a reason. Pull it the way you would coax a sleepy cat.", "clue_prop": "note", "steps": [{"label": "tug the sticking drawer", "say": "The drawer gives with a soft sigh, revealing a shallow compartment lined with blue felt."}, {"label": "lift the blue felt", "say": "Beneath it lies a folded recipe for a rain tea, in Juniper's handwriting."}], "mechanism": "drawer", "reward": {"name": "a rain tea recipe", "text": "The card lists dried lemon balm, a pinch of salt and one drop of something labelled do not ask. Juniper has written in the margin that it is best drunk while the window is loud."}},
+  {"room": "circle", "title": "The carved acorn", "clue": "Acorns fall where the oak once stood, and this oak was cut to make a door.", "clue_prop": "carving", "steps": [{"label": "press the carved acorn", "say": "A stone in the wall clicks and slides back into the thickness of the tower."}, {"label": "reach into the hollow", "say": "Your fingers find a small tin with a wax seal."}], "mechanism": "stone", "reward": {"name": "a wax-sealed tin", "text": "Inside are three lemon drops and a birthday card from Elenwë to someone whose name has been scratched out. It says only sorry about the cake."}},
+  {"room": "circle", "title": "Under the bed", "clue": "Dust does not hide under the bed. Something else does, and it is tied with ribbon.", "clue_prop": "chalk", "steps": [{"label": "push the loose panel", "say": "The panel swings up on a hinge so quiet it could have gone unnoticed for years."}, {"label": "take the bundle", "say": "A bundle of old letters, tied in faded ribbon, waits in the dark."}], "mechanism": "panel", "reward": {"name": "letters tied in ribbon", "text": "They are from Ithil, Elenwë's sister, written in careful silver ink. Each one ends by asking whether the sea is still grey, and whether the tower is still warm."}},
+  {"room": "circle", "title": "The tea caddy label", "clue": "The caddy says for the one who stays late, but it has been empty for years. Look at the lid, not the tea.", "clue_prop": "note", "steps": [{"label": "open the tea caddy", "say": "The lid lifts, and a faint smell of bergamot drifts out."}, {"label": "unfold the paper inside", "say": "A small pencil drawing of the bay is tucked inside, with a boat marked in the corner."}], "mechanism": "box", "reward": {"name": "a drawing of the bay", "text": "A pencil sketch of the bay at dusk, signed with a tiny wren. On the back someone has written that the boat is coming home and the kettle should be on."}},
+  {"room": "bath", "title": "The third lantern", "clue": "The third lantern is the only one that does not shine on the tiles. It is shy and wants a gentle hand.", "clue_prop": "carving", "steps": [{"label": "turn the third lantern", "say": "The lantern rotates with a soft click, and a panel behind the tiles slides away."}, {"label": "reach behind the tile", "say": "A cool stone shelf holds a glass jar of pearl-coloured bath salts."}], "mechanism": "panel", "reward": {"name": "a jar of pearl salts", "text": "Tiny flakes that shimmer like the inside of a shell. Tobiah says they make a warm bath feel like a long, slow hug, and that the headmaster once used them to cheer up a very sad kettle."}},
+  {"room": "bath", "title": "The drowned spoon", "clue": "A spoon went into the water years ago and never came back out. Fish it out, and ask nothing.", "clue_prop": "note", "steps": [{"label": "fish out the spoon", "say": "The spoon rises from the bottom of the copper tub, attached to a fine chain."}, {"label": "open the small iron box", "say": "The chain leads to a box of old keys, each labelled in a different hand."}], "mechanism": "box", "reward": {"name": "a box of old keys", "text": "Each key belongs to a room in the castle that has been locked for good reasons: a broken stair, a sleepy portrait, a cupboard full of seagull eggs. Hesketh keeps them for sentiment rather than use."}},
+  {"room": "bath", "title": "Ducks in the cupboard", "clue": "Tub four's duck has friends, but they keep to the cupboard behind the towels.", "clue_prop": "chalk", "steps": [{"label": "slide open the towel drawer", "say": "The drawer rolls out, stiff with old linen and the smell of cedar."}, {"label": "lift out the tin of ducks", "say": "Inside, a tin of tiny painted ducks rests on felt, each one with a different expression."}], "mechanism": "drawer", "reward": {"name": "a tin of painted ducks", "text": "Eleven wooden ducks, each signed by a student who once lived here. The smallest is named Gerald, after a plant, which is the kind of joke the bath has always enjoyed."}},
+  {"room": "bath", "title": "The steamed-out letter", "clue": "The steam writes poems, but only the ones you are not ready to read. Wipe the mirror and see what it says.", "clue_prop": "note", "steps": [{"label": "wipe the steamed mirror", "say": "A line of writing appears in the condensation, then fades as you watch."}, {"label": "press the loose tile below", "say": "The tile lifts, revealing a folded letter tucked into the wall."}], "mechanism": "stone", "reward": {"name": "a steamed-out letter", "text": "A letter from a student who never dared to send it, written in blue ink. It speaks of lanterns and hands, and ends with a question the reader must answer for themselves."}},
+  {"room": "entrance-hall", "title": "The portrait's cushion", "clue": "Lady Maudlin keeps her secrets where she keeps her cushions, and she wakes for no one.", "clue_prop": "carving", "steps": [{"label": "wake the portrait gently", "say": "Lady Maudlin stirs, mutters an apology, and lifts her cushion to reveal a small hollow."}, {"label": "take the box from the hollow", "say": "A dusty tin sits beneath, with a letter tucked under the lid."}], "mechanism": "box", "reward": {"name": "a tin of humbugs", "text": "The humbugs have been there since the year of the flood and taste exactly as warm as you would want. The letter is an apology from her husband for a dance he missed in 1861."}},
+  {"room": "entrance-hall", "title": "Under the third step", "clue": "The third step is older than the others, and an old coin on it never quite stays put.", "clue_prop": "note", "steps": [{"label": "press the loose stone", "say": "The third step tilts up, revealing a narrow dry niche."}, {"label": "pull out the paper roll", "say": "A roll of paper tied with string is tucked inside, dusted with fine sand."}], "mechanism": "stone", "reward": {"name": "a hand-drawn sea chart", "text": "A chart of the coves around the headland, with tiny notes beside the reefs. Wynn has added one line: the safe path is the one the gulls take."}},
+  {"room": "entrance-hall", "title": "Behind the umbrella stand", "clue": "The umbrella stand has been shuffled to the wall, but the wall has a hinge if you are gentle.", "clue_prop": "chalk", "steps": [{"label": "slide the umbrella stand", "say": "The stand scrapes aside, showing a panel of old oak in the wall."}, {"label": "open the oak panel", "say": "Behind it a coat hook holds a warm cloak, folded neatly with a sprig of lavender."}], "mechanism": "panel", "reward": {"name": "a grey wool cloak", "text": "It fits any pair of shoulders and smells of cedar and rain. Tucked into the lining is a note from Elenwë: for when you forget your coat, which is always."}},
+  {"room": "entrance-hall", "title": "Pip's blue dish", "clue": "Pip eats only from the blue dish, and only when someone is watching the hall.", "clue_prop": "note", "steps": [{"label": "lift the blue dish", "say": "The dish comes away from a shelf that has a hidden drawer beneath it."}, {"label": "open the small drawer", "say": "Inside lie three bells, a cat collar, and a tiny silver mouse with ruby eyes."}], "mechanism": "drawer", "reward": {"name": "a silver mouse", "text": "A toy Pip has never played with, because it was a gift from the old headmaster, who thought it looked like Bartleby. Pip regards it with deep suspicion and sometimes moves it into the sun."}},
+  {"room": "dining-hall", "title": "The long table's drawer", "clue": "The long table has more drawers than it should, and one is kept for cutlery nobody uses.", "clue_prop": "carving", "steps": [{"label": "pull the hidden drawer", "say": "A narrow drawer slides out from under the table's edge, stiff with age."}, {"label": "take the bundled recipes", "say": "A bundle of handwritten recipe cards, tied with string, lies inside."}], "mechanism": "drawer", "reward": {"name": "a bundle of recipe cards", "text": "They include a rhubarb crumble, a soup that is only partly edible, and a honey cake Hesketh has marked do not share. One card has for Elenwë, who asked nicely written on the back."}},
+  {"room": "dining-hall", "title": "The blue candle's warmth", "clue": "A blue flame means a secret, and a secret needs a little warmth before it will show itself.", "clue_prop": "note", "steps": [{"label": "light the blue candle", "say": "The candle catches with a soft blue flame, and the wall behind it warms."}, {"label": "press the warm stone", "say": "A stone in the hearth surround clicks and slides aside, revealing a small cavity."}], "mechanism": "stone", "reward": {"name": "a blue wax seal", "text": "A stamp showing a teacup and a wren, the mark of the old hearth-keeping guild. A note inside says use only for letters that mean it, and the seal is still warm."}},
+  {"room": "dining-hall", "title": "The linen box", "clue": "The napkins have a second fold, and so does the sideboard.", "clue_prop": "chalk", "steps": [{"label": "open the linen box", "say": "Under a stack of napkins, a small wooden box with brass corners waits."}, {"label": "lift the box lid", "say": "A pair of oven gloves embroidered with tiny wrens lies folded inside."}], "mechanism": "box", "reward": {"name": "embroidered oven gloves", "text": "Quilted and stitched by one of the Pardew sisters, who hated cooking and loved wrens. They are still perfectly good, and Hesketh has been looking for them for years."}},
+  {"room": "dining-hall", "title": "The warm far chair", "clue": "The far chair is always warm, though nobody has sat in it since spring. Look at its carved back.", "clue_prop": "note", "steps": [{"label": "press the chair's carved back", "say": "The carved back lifts on a hidden catch, revealing a small compartment."}, {"label": "read the folded letter", "say": "Inside lies a letter from Wynn's brother, promising to come home for the feast."}], "mechanism": "panel", "reward": {"name": "a letter from the brother", "text": "A short, cheerful note about a boat, a sister, and a goose that refused to be eaten. He never came home for the feast, but he promised he would sit here one day, and the chair has remembered it."}},
+  {"room": "library", "title": "The bent-cornered book", "clue": "One book in the reading room is always a little askew. It wants to be opened to the end.", "clue_prop": "note", "steps": [{"label": "tip the bent book", "say": "The book swings out on a hinge, revealing a narrow slot behind the shelf."}, {"label": "take the folded map", "say": "A folded map of the headland, with the old lighthouse path marked, slides out."}], "mechanism": "panel", "reward": {"name": "a map of the headland", "text": "It shows the lighthouse path, three coves, and a small bench marked with a heart. In the corner a note says best seen at sunset, bring a flask of tea."}},
+  {"room": "library", "title": "The ladder's brass knob", "clue": "The rolling ladder has a brass knob that only turns once it has been asked nicely.", "clue_prop": "carving", "steps": [{"label": "turn the brass knob", "say": "The ladder shudders and rolls aside, uncovering a stone plinth on the floor."}, {"label": "press the plinth", "say": "The stone sinks, and a small shelf of cool air opens in the floor."}], "mechanism": "stone", "reward": {"name": "a jar of old ink", "text": "Blue-black ink sealed with wax. Ottoline's notebook says it writes only true sentences, and she never once managed to write a false one with it."}},
+  {"room": "library", "title": "The chewed index", "clue": "The index has been eaten by something with good taste. Ask the owl for the page it chose.", "clue_prop": "chalk", "steps": [{"label": "ask Bartleby for the page", "say": "Bartleby hoots and turns his head, then nudges a small wooden box off the shelf toward you."}, {"label": "open the wooden box", "say": "Inside is a neat card index, each card holding a line or two of verse."}], "mechanism": "box", "reward": {"name": "a card index of verse", "text": "Each card holds a short poem collected from students over the years. The owl has a favourite, on the last card, about a candle that waited for someone to come home."}},
+  {"room": "library", "title": "The salted lamp", "clue": "The lamp by the fire is salted for a reason, and the reason is hidden in its base.", "clue_prop": "note", "steps": [{"label": "twist the lamp base", "say": "The base unscrews, revealing a tiny drawer full of pressed rose petals."}, {"label": "take the rose petals", "say": "Tucked among the petals is a small silver thimble engraved with a wren."}], "mechanism": "drawer", "reward": {"name": "a silver thimble", "text": "Engraved with a tiny E. Elenwë once sewed a button on Juniper's coat with it, and the two of them still argue about who lost it."}},
+  {"room": "observatory", "title": "The painted star", "clue": "One star on the dome floor does not stay still. It is the only one that wants to be pressed.", "clue_prop": "chalk", "steps": [{"label": "press the painted star", "say": "The tile sinks with a quiet click, and a small hatch opens in the floor."}, {"label": "reach into the hatch", "say": "A velvet pouch holds a carved wooden moon on a cord."}], "mechanism": "stone", "reward": {"name": "a wooden moon", "text": "A small moon carved from pale driftwood and polished by many thumbs. Wynn says the first student to find it was looking for a way to say goodnight to someone far away, and it worked."}},
+  {"room": "observatory", "title": "The orrery's moon", "clue": "The orrery is missing a moon, and it is not in the teapot. Look beneath the planets.", "clue_prop": "note", "steps": [{"label": "lift the orrery's lid", "say": "The orrery base has a small drawer that rolls out with a whirr."}, {"label": "take the missing moon", "say": "Inside, a tiny silver moon rests, etched with a wren on its surface."}], "mechanism": "drawer", "reward": {"name": "a silver moon", "text": "It fits the orrery exactly and catches the lamplight. Elenwë hid it as a joke, forgot where she put the joke, and found it again on a rainy Tuesday."}},
+  {"room": "observatory", "title": "The sealed star chart", "clue": "Some charts are hidden where the stars cannot see them, which is inside the frame of the chart itself.", "clue_prop": "carving", "steps": [{"label": "press the frame corner", "say": "The corner of the frame clicks, letting the glass slide free."}, {"label": "take the folded paper", "say": "Behind the glass is a hand-drawn chart of a star no one has named yet."}], "mechanism": "panel", "reward": {"name": "an unnamed star chart", "text": "A careful drawing of a faint star near the Pleiades, with a blank space for its name. The student who drew it wrote name it for whoever stayed up with me, and the space is still empty."}},
+  {"room": "observatory", "title": "Bartleby's double hoot", "clue": "Bartleby hoots twice before the dome opens. He does not do this for nothing.", "clue_prop": "note", "steps": [{"label": "hoot twice at the shutter", "say": "Bartleby answers, and a small wooden box rattles loose from a rafter."}, {"label": "open the wooden box", "say": "Inside, folded with great care, is a blue silk scarf."}], "mechanism": "box", "reward": {"name": "a blue silk scarf", "text": "Soft, and smelling of cold air and cedar. Bartleby has kept it for a long time, and he seems pleased whenever someone wears it while looking up at the stars."}},
+  {"room": "potion-lab", "title": "The rosemary drawer", "clue": "The rosemary drawer sticks because it has been asked to keep something safe.", "clue_prop": "note", "steps": [{"label": "lift and pull the drawer", "say": "The drawer comes free with a little lift, revealing a hidden false bottom."}, {"label": "lift the false bottom", "say": "Under it lies a folded envelope marked for the one who is brave enough."}], "mechanism": "drawer", "reward": {"name": "a brave-one envelope", "text": "Inside is a card with a recipe for courage: two spoons of honey, one of salt, and a kindness stirred clockwise until warm. The handwriting is Brigid's, and she has underlined warm twice."}},
+  {"room": "potion-lab", "title": "The singing cauldron", "clue": "Something is written along the cauldron's rim, but it only shows when the cauldron is singing.", "clue_prop": "chalk", "steps": [{"label": "tap the rim in a tune", "say": "The cauldron hums a low chord, and a stone beneath the bench slides open."}, {"label": "reach into the cool hollow", "say": "A small green glass jar of dried thyme sits in the hollow, sealed with a wren stamp."}], "mechanism": "stone", "reward": {"name": "a jar of thyme", "text": "Thyme from the greenhouse's oldest bed. Mother Hesketh says it is the best thing for a dry soup, and Wynn says it smells exactly like summer on the headland."}},
+  {"room": "potion-lab", "title": "The second cupboard", "clue": "A recipe is only as good as the cupboard it is kept in. The second cupboard is the one with the lock that never quite shuts.", "clue_prop": "carving", "steps": [{"label": "turn the sticking lock", "say": "The lock gives, and the small cupboard opens with a soft sigh."}, {"label": "take the recipe card", "say": "A brittle card written in five different hands lists a potion called a good afternoon."}], "mechanism": "box", "reward": {"name": "a good afternoon recipe", "text": "Lemon balm, a strip of orange peel, and a pinch of quiet. Each hand adds a line of advice, from let it steep to take the afternoon off first, and the last line says simply worth it."}},
+  {"room": "potion-lab", "title": "The teapot's slip", "clue": "The recipe book's last page is missing, but the teapot remembers where it went.", "clue_prop": "note", "steps": [{"label": "lift the teapot lid", "say": "The lid rattles, and a small slip of paper drops into your palm."}, {"label": "open the drawer under the bench", "say": "The drawer holds a folded page that fits neatly back into the book's spine."}], "mechanism": "drawer", "reward": {"name": "the missing last page", "text": "A short recipe for a tea that only tastes right when someone else is drinking it. At the bottom Juniper has written for E., whenever she asks nicely."}},
+  {"room": "greenhouse", "title": "Under Gerald's pot", "clue": "Gerald does not like to be moved, but he will shift if you ask in the right way.", "clue_prop": "carving", "steps": [{"label": "ask Gerald to shift", "say": "Gerald grumbles and rolls his pot a few inches, revealing a flat stone set in the bench."}, {"label": "lift the flat stone", "say": "Beneath it is a dry chamber holding a bundle of seed packets tied with red ribbon."}], "mechanism": "stone", "reward": {"name": "a bundle of seed packets", "text": "Each packet is written in a different hand, for a flower never grown on the headland. The last one is marked for the next person who needs a bright thing to look at."}},
+  {"room": "greenhouse", "title": "The misting pipe's valve", "clue": "The misting pipe has a second valve, and it only opens for someone who knocks first.", "clue_prop": "note", "steps": [{"label": "knock on the misting pipe", "say": "The pipe answers with a hollow tap, and a small panel by the door swings open."}, {"label": "open the panel", "say": "Behind it hangs a tin lantern with a single seed glowing softly inside."}], "mechanism": "panel", "reward": {"name": "a glowing seed lantern", "text": "The seed gives off a slow, pale green light that lasts all night. Tobiah says it was grown from the first plant the headmaster ever tried to kill, and it has been stubbornly alive since."}},
+  {"room": "greenhouse", "title": "Hester's bench drawer", "clue": "Hester sat on the bench by the vine and carved what she could not say out loud.", "clue_prop": "chalk", "steps": [{"label": "slide out the bench drawer", "say": "The drawer under the bench is stiff with dust but rolls out when coaxed."}, {"label": "take the carved heart", "say": "A small wooden heart, carved with a tiny spiral, sits in a nest of straw."}], "mechanism": "drawer", "reward": {"name": "a carved wooden heart", "text": "It fits the palm and is smooth from being turned over and over. Hester left it for someone who would sit on the bench and not be in a hurry."}},
+  {"room": "greenhouse", "title": "The moonflower's cup", "clue": "The moonflower opens only at midnight, and it will show you a cup if you wait quietly beside it.", "clue_prop": "note", "steps": [{"label": "wait by the moonflower", "say": "At midnight a pale bloom opens, and a small wooden box rolls out from its roots."}, {"label": "open the wooden box", "say": "Inside, a silver spoon wrapped in cloth lies beside a card reading stir, sip, and smile."}], "mechanism": "box", "reward": {"name": "a silver spoon", "text": "Its handle is shaped like a moonflower petal. Elenwë used it to stir her first cup of tea with Juniper, and the story goes that the tea never quite cooled after that."}},
+  {"room": "garden", "title": "The sundial's shadow", "clue": "The sundial is only correct once a year, and its shadow knows which day it is.", "clue_prop": "carving", "steps": [{"label": "turn the sundial's face", "say": "The face rotates with a grind, lining its shadow up with a hidden notch in the plinth."}, {"label": "lift the plinth's cap", "say": "A lid rises from the plinth to show a small bronze box lined with moss."}], "mechanism": "stone", "reward": {"name": "a bronze moss box", "text": "Inside are a dozen old pennies, each scratched with a tiny date. The last is dated the day of the first rain this year, and it is still warm from the sun."}},
+  {"room": "garden", "title": "The hedge gap", "clue": "The cliff hedge has a gap, but only the wind knows how to open it.", "clue_prop": "note", "steps": [{"label": "push through the hedge gap", "say": "A narrow panel of hedge swings inward on rusted hinges, revealing a hidden alcove."}, {"label": "take the tin of sweets", "say": "Inside the alcove sits a tin of ginger sweets with a pressed rose on its lid."}], "mechanism": "panel", "reward": {"name": "a tin of ginger sweets", "text": "Sharp, sticky, and wrapped in waxed paper. They were left for whoever sits on the cliff bench alone, and a note says to share one with the sea, since it likes the bite."}},
+  {"room": "garden", "title": "The wall's loose cap", "clue": "The old wall has a stone cap that rocks, and something is kept in the hollow beneath it.", "clue_prop": "chalk", "steps": [{"label": "rock the loose stone cap", "say": "The stone cap lifts and rests aside, revealing a small hollow in the masonry."}, {"label": "open the wooden box inside", "say": "A small wooden box holds a pair of brass bells meant for hanging on a gate."}], "mechanism": "box", "reward": {"name": "a pair of brass bells", "text": "They ring with the sweetest chime in the wind. Wynn kept them to call the boats home, and says they never rang for the boats, but they rang for him on his first evening here, and he stayed."}},
+  {"room": "garden", "title": "Bench three's drawer", "clue": "Bench three remembers everyone who sat on it, and it is only fair that you should sit too.", "clue_prop": "note", "steps": [{"label": "sit on bench three", "say": "The seat sinks slightly, and a shallow drawer unlatches beneath it."}, {"label": "open the drawer beneath", "say": "Inside is a folded blanket woven in dark blue, with a small embroidered gull."}], "mechanism": "drawer", "reward": {"name": "a blue wool blanket", "text": "Heavy and warm, smelling of pine smoke and salt. Elenwë left it for whoever might be sitting on the cliff bench at sunset, and said it should be shared with someone who does not mind the wind."}}
+ ]
+}
