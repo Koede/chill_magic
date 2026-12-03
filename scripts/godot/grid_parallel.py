@@ -193,7 +193,7 @@ def main() -> int:
     round_ = 2 if "--rerun-failed" in sys.argv else 1
     tested = version()
     print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
-    if direct:
+    if direct and any(name not in ("web", "paritylist") for name in todo):      # the data checks need no engine
         subprocess.run([os.environ.get("GODOT", "godot"), "--headless", "--path", str(GAME), "--import"], capture_output=True, timeout=900)
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         for done in as_completed([pool.submit(run, name, round_) for name in todo]):
