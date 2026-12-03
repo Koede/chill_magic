@@ -21,13 +21,20 @@ void vertex() {
 }
 void fragment() {
 	float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), rim_power);
-	vec3 film = 0.5 + 0.5 * cos(6.28318 * (f * 1.4 + hue_seed + TIME * 0.05 + vec3(0.0, 0.33, 0.67)));
-	ALBEDO = mix(vec3(1.0), film, f);
+	// thin-film colour (FWI-132): the soap film is thicker at the bottom, where it drains, and swirls slowly across the
+	// bubble, so bands of magenta, gold and green wander over it instead of one even fringe
+	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	float swirl = sin(wn.x * 5.0 + TIME * 0.7 + hue_seed * 6.28) * 0.5 + sin(wn.z * 4.0 - wn.y * 3.0 - TIME * 0.45) * 0.5;
+	float thick = 0.55 - 0.35 * wn.y + 0.18 * swirl + hue_seed * 0.3 + f * 0.9;
+	vec3 film = 0.5 + 0.5 * cos(6.28318 * (thick * 1.6 + vec3(0.0, 0.33, 0.67)));
+	film = mix(vec3(dot(film, vec3(0.333))), film, 1.35);      // a little richer than plain
+	float band = 0.35 + 0.65 * f;
+	ALBEDO = mix(vec3(1.0), clamp(film, 0.0, 1.0), band);
 	// the window's light caught on the film: one bright point, and a fainter one low on the far side
 	vec3 n = normalize(NORMAL);
 	float glint = pow(max(dot(n, vec3(-0.42, 0.55, 0.72)), 0.0), 90.0) + 0.45 * pow(max(dot(n, vec3(0.45, -0.58, 0.68)), 0.0), 60.0);
 	ALBEDO = mix(ALBEDO, vec3(1.0), clamp(glint, 0.0, 1.0));
-	ALPHA = clamp(base_alpha + f * rim_alpha + glint * 0.75, 0.0, 1.0) * strength;
+	ALPHA = clamp(base_alpha + f * rim_alpha + glint * 0.75 + 0.05 * (0.5 + 0.5 * swirl), 0.0, 1.0) * strength;
 	if (her.w > 0.0) {
 		vec3 eye = INV_VIEW_MATRIX[3].xyz;
 		vec2 to_her = her.xz - eye.xz;
