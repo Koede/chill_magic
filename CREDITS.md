@@ -7,6 +7,7 @@ This is the entry point for who made what, and under which licence. Per-folder d
 | Assets under `assets/` (fonts, sounds, props and more) | [`assets/CREDITS.md`](assets/CREDITS.md) |
 | Bulk decor and nature models | [`LICENSES-bulk-decor.md`](LICENSES-bulk-decor.md), [`LICENSES-bulk-nature.md`](LICENSES-bulk-nature.md), and the matching `CATALOGUE-*.json` files |
 | Each `web/assets/` folder | The `LICENSES*.md` file and `CATALOGUE*.json` or `catalog.json` in that folder |
+| Models kept inside the Godot project for exports (`godot/CircleRoom/model/kitchen/`) | CC0 Poly Haven models (`shelf_01`, `wooden_display_shelves_01`, `hanging_wall_shelf_painted_01`, `stone_fire_pit`, `redwood_lods`), baked from `web/assets/`; their licence entries are in the folders they came from |
 
 ## Checks made for this file
 

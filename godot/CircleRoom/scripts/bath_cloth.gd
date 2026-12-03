@@ -190,8 +190,15 @@ static func dress_room(room: Node3D, glb := "res://model/LanternBath.glb") -> in
 			count += 1
 	return count
 
-# the exporter names each material in the model's extras ("curly_teddy_natural"); Godot calls them material_<n>
+# the exporter names each material in the model's extras ("curly_teddy_natural"); Godot calls them material_<n>.
+# FWI-271: the raw .glb is not in an exported game, only its imported scene, so the names are kept in a small file beside it
+# (made by scripts/godot/extract_bath_materials.py); the .glb is read only if that file is missing, and none found means {}
 static func _material_names(glb: String) -> Dictionary:
+	var kept := glb.get_basename() + "_materials.json"
+	if FileAccess.file_exists(kept):
+		var made = JSON.parse_string(FileAccess.get_file_as_string(kept))
+		if made is Dictionary:
+			return made
 	var f := FileAccess.open(glb, FileAccess.READ)
 	if f == null:
 		return {}

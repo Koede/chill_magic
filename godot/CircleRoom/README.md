@@ -80,7 +80,7 @@ The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a f
 
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
 
-**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are kept inside the project (`model/kitchen/redwood_lods.scn`, baked from `web/assets/forest/` by `-- --bakekitchen`, so an export has them), with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
 
 ## Settings, controller, saving, sound
 
@@ -117,3 +117,5 @@ Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene re
 **Checks:** `godot --path . -- --test` and `godot --path . res://scenes/bath.tscn -- --bathtest`. Both save pictures to `shots/` and measure that sound is playing.
 
 `data/circle_poses.json` was saved from the browser by hand.
+
+**Exports (FWI-271).** An exported game has only what is inside the project. The kitchen's shelves and fire pit and the redwoods are kept as scenes in `model/kitchen/` (CC0, Poly Haven; credits in the root `CREDITS.md`). The Lantern Bath's material names, which `scripts/bath_cloth.gd` needs to find its towels, are kept in `model/LanternBath_materials.json` (made by `python3 scripts/godot/extract_bath_materials.py`; run it again after a new export of `LanternBath.glb`). If a kept file is missing the room falls back to the old behaviour (read the original, or plain cones, or no terry look). The export filter must include `*.json`.
