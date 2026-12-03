@@ -67,7 +67,10 @@ for (let i = sayText.indexOf('{'); i < sayText.length; i++) {
 const SAY = Function('return ' + sayText.slice(sayText.indexOf('{'), end))();
 const flat = v => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(flat) : v && typeof v === 'object' ? Object.values(v).flatMap(flat) : [];
 const say = {};
-for (const who of ['elenwe', 'juniper']) say[who] = Object.fromEntries(Object.entries(SAY[who]).map(([g, v]) => [g, flat(v)]));
+// the trapdoor's remarks are said as its lid opens. Layout 11 has no trapdoor and nothing on the page can open it, so they can never be said; they come back here by themselves if a part, a flip or a scene opens it again
+const opens = k => [`part('${k}'`, `flip('${k}'`, `PART.${k}.on = true`, `PART.${k}.on = !`].some(way => src.includes(way)) || need(/^const MODES = .*$/m, 'the scenes')[0].includes(`'${k}'`);
+const unsaid = ['trap'].filter(k => !opens(k));
+for (const who of ['elenwe', 'juniper']) say[who] = Object.fromEntries(Object.entries(SAY[who]).filter(([g]) => !unsaid.includes(g)).map(([g, v]) => [g, flat(v)]));
 
 // ---- what the page keeps between visits
 const mem = new Set([...src.matchAll(/\bMEM\.([a-zA-Z]+)/g)].map(m => m[1]));
