@@ -36,6 +36,14 @@ Longer reach than the web's, where its own cannot be met: the second sill candle
 
 Not ported: the keys for rain (1 to 3) and time of day (T), the exits to the attic hatch and the library balcony (those rooms are not in Godot), the room's room-wide draught, paper mobile, moth, beam creaks and owl, the companion coming to sit beside you on the bench, and the bedside tray (it never swings up in the web room either).
 
+## Castle residents
+
+Who stands where is `scripts/godot/export_residents.py` (STAGE, SEATED, PATROL; re-run it to write `data/residents.json`). `scripts/residents.gd` places them when a room opens: a real `model/folk/<id>.glb` if there is one, else a stand-in built by `scripts/npc_figure.gd` from the `look` colours (women: the Maren body and head re-coloured and re-proportioned; men: the neutral player body, which has no head, dressed in tubes laid along its bones, with a made head, hair, beard, hat, glasses). A spot that is not on a walkable cell moves to the nearest that is; seated ones (`SEATED`) sit on the library window seats.
+
+`scripts/npc_idle.gd` is their life: breathing and sway, head and body turning to you within 4.5 m, and strolls (PATROL is how far from home, in metres) along A* routes that keep 0.3 m clear of the furniture, with a walk cycle; they stop and look at you when you come near. You cannot walk through them (`wing_walk.gd`). Talk (E) goes greeting for the hour, then gossip, weather (rain lines in the rain), hints, round again, and they say goodbye when you walk off.
+
+Dev tools, from a wing scene: `-- --npcshots [--shotlist="x,y,z,tx,ty,tz;..."] [--out=<folder>]` (pictures of the residents, or from given places), `-- --npcwalklog [--secs=60]` (where they are every 5 s) and `-- --npcwalklog --talklog` (five talks each), `-- --noresidents` (leave them out, to tell whose failure a check is).
+
 ## The Lantern Bath
 
 Open the seashell to go to the bath; the pine hatch in the bath goes back, and Backspace does too.

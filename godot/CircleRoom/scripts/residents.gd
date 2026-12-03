@@ -7,7 +7,7 @@ extends Node
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
 const DATA := "res://data/residents.json"
-const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden"]   # rooms built in Godot today
+const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall"]   # rooms built in Godot today
 const PERCH_Y := 1.4
 
 var room
@@ -17,6 +17,9 @@ var records := []                       # the residents this room places, for th
 var talk_wired := false                 # true once E-to-talk reaches a figure here; the check fails a model that cannot be spoken to
 var own_key := false                    # no walker things here (the wings): this script takes E itself
 const REACH := 2.4                      # metres; you can talk to someone this close and in front of you
+var talked := {}                        # id -> how many times you have talked to them this visit
+var last_talked := ""                   # who you spoke to last: they say goodbye when you walk off
+var _bye_armed := false
 var said := {}                          # id -> lines already said, so they do not repeat until all are used
 
 # Place names a line can use. A line that names a place other than this room's is never said here
@@ -43,21 +46,48 @@ func setup(r, id := "circle") -> void:
 			print("HELD %s: not placed until its look check passes" % rec.id)
 			continue
 		var path: String = rec.model
-		if not ResourceLoader.exists(path):
-			continue                    # the model worker has not made it yet
+		var inst: Node3D = null
+		if ResourceLoader.exists(path):
+			inst = load(path).instantiate()
+			lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
+		elif rec.get("look") != null and DisplayServer.get_name() != "headless":
+			# (not built headless: nothing there draws, and freeing the joined head-and-body women in the dummy renderer makes it log
+			# 'Parameter "material" is null', which the load check blames on the next scene. Not tracked down further.)
+			inst = preload("res://scripts/npc_figure.gd").build(rec.look)     # the stand-in until a real model lands
+		if inst == null:
+			continue                        # the model worker has not made it yet
 		if rec.spot == null:
 			print("NOSPOT %s: no spot in this room yet" % rec.id)
+			inst.free()
 			continue
-		var inst: Node3D = load(path).instantiate()
-		lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
 		room.add_child(inst)
 		var spot := Vector3(rec.spot[0], rec.spot[1], rec.spot[2])
 		if rec.pose == "perch":
 			spot.y = PERCH_Y
+		elif rec.pose == "sit" and rec.get("look") != null:
+			pass                            # on a seat: the spot is where the seat is, not floor
+		else:
+			spot = _on_floor(spot)
 		inst.position = spot
 		inst.rotation.y = deg_to_rad(float(rec.yaw))
+		if rec.get("face") != null:
+			var d := Vector2(rec.face[0] - spot.x, rec.face[1] - spot.z)
+			if d.length() > 0.01:
+				inst.rotation.y = atan2(-d.x, -d.y)      # the figures face -Z (VRM)
 		inst.set_meta("resident", rec)
+		if rec.pose == "sit" and rec.get("look") != null:
+			_sit(inst, spot.y)
 		people[rec.id] = inst
+		if rec.get("look") != null or ResourceLoader.exists(path):
+			var idle := Node.new()
+			idle.set_script(preload("res://scripts/npc_idle.gd"))
+			inst.add_child(idle)
+			if rec.get("wander") != null and rec.pose != "sit":
+				if _astar == null:
+					_build_astar()
+				idle.host = self
+				idle.home = inst.position
+				idle.wander = float(rec.wander)
 	_register_talk()
 
 ## The VRoid figures are made in a T pose (arms out along the shoulders). Lower each upper arm to hang at the side:
@@ -79,6 +109,123 @@ static func lower_arms(inst: Node3D) -> bool:
 		skel.set_bone_pose_rotation(i, Quaternion(Vector3(0, 0, 1), deg_to_rad(pair[1])))   # a delta on the rest pose
 		done = true
 	return done
+
+## Sitting: the thighs forward, the shins down, and the whole figure lowered until the hips are on the seat (spot.y is the seat top).
+func _sit(inst: Node3D, seat_y: float) -> void:
+	var sk: Skeleton3D = null
+	for n in inst.find_children("*", "Skeleton3D", true, false):
+		sk = n
+		break
+	if sk == null:
+		return
+	for side in ["L", "R"]:
+		var up := sk.find_bone("J_Bip_%s_UpperLeg" % side)
+		var lo := sk.find_bone("J_Bip_%s_LowerLeg" % side)
+		if up >= 0:
+			sk.set_bone_pose_rotation(up, sk.get_bone_rest(up).basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0, 0), deg_to_rad(86)))
+		if lo >= 0:
+			sk.set_bone_pose_rotation(lo, sk.get_bone_rest(lo).basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0, 0), deg_to_rad(-80)))
+	var hips := sk.find_bone("J_Bip_C_Hips")
+	var hip_y: float = ((sk.global_transform * sk.get_bone_global_pose(hips)).origin - inst.global_transform.origin).y if inst.is_inside_tree() else (sk.get_bone_global_pose(hips).origin * sk.global_transform.basis.get_scale()).y
+	inst.position.y = seat_y + 0.1 - hip_y
+
+## Routes. The wing's walkable cells, grown by 0.3 m so nobody brushes a shelf, as an A* grid; a figure asks for a route to a spot.
+var _astar: AStarGrid2D
+var _g
+
+func _build_astar() -> void:
+	var data = room.get("data")
+	if data == null or not (data is Dictionary) or not data.has("grid"):
+		return
+	_g = data.grid
+	var cells: String = _g.levels[0].cells
+	var nx: int = _g.nx
+	var nz: int = _g.nz
+	var m := PackedByteArray()
+	m.resize(nx * nz)
+	for i in nx * nz:
+		m[i] = 1 if cells[i] == "1" else 0
+	var step := 2                                # a route cell is 2 grid cells (0.16 m); 4 route cells (0.64 m) of clearance would be too much: use 2
+	var w := nx / step
+	var h := nz / step
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, w, h)
+	_astar.cell_size = Vector2(1, 1)
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
+	var clear := 2                               # route cells: 0.32 m
+	for z in h:
+		for x in w:
+			var ok := true
+			for dz in range(-clear, clear + 1):
+				for dx in range(-clear, clear + 1):
+					var gx := (x + dx) * step
+					var gz := (z + dz) * step
+					if gx < 0 or gz < 0 or gx >= nx or gz >= nz or m[gz * nx + gx] == 0:
+						ok = false
+						break
+				if not ok:
+					break
+			_astar.set_point_solid(Vector2i(x, z), not ok)
+
+func _cell(p: Vector3) -> Vector2i:
+	var c: float = _g.cell * 2.0
+	return Vector2i(int((p.x - _g.x0) / c), int((p.z - _g.z0) / c))
+
+## A list of world points from a to b, or [] when there is no way (or no grid: the circle room has none)
+func route(a: Vector3, b: Vector3) -> Array:
+	if _astar == null:
+		return []
+	var ca := _cell(a)
+	var cb := _cell(b)
+	if not _astar.region.has_point(ca) or not _astar.region.has_point(cb) or _astar.is_point_solid(cb):
+		return []
+	if _astar.is_point_solid(ca):
+		return []
+	var ids := _astar.get_id_path(ca, cb)
+	var out := []
+	var c: float = _g.cell * 2.0
+	for p in ids:
+		out.append(Vector3(_g.x0 + (p.x + 0.5) * c, a.y, _g.z0 + (p.y + 0.5) * c))
+	return out
+
+## A wing's walkable cells (model/wings/<room>.json "grid"): a spot that is not one is moved to the nearest that is.
+func _on_floor(spot: Vector3) -> Vector3:
+	var data = room.get("data")
+	if data == null or not (data is Dictionary) or not data.has("grid") or data.grid.levels.is_empty():
+		return spot
+	var g = data.grid
+	var cells: String = g.levels[0].cells
+	var best := spot
+	var best_d := 1e9
+	var c: float = g.cell
+	var r := 0.0
+	for ring in range(0, 40):               # out to about 3 m
+		r = ring * c
+		for dx in range(-ring, ring + 1):
+			for dz in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dz)) != ring:
+					continue
+				var ix := int((spot.x - g.x0) / c) + dx
+				var iz := int((spot.z - g.z0) / c) + dz
+				if ix < 6 or iz < 6 or ix >= g.nx - 6 or iz >= g.nz - 6:
+					continue
+				# the whole 0.4 m round must be walkable, so nobody stands in a shelf
+				var ok := true
+				for ax in [-5, 0, 5]:
+					for az in [-5, 0, 5]:
+						if cells[(iz + az) * g.nx + ix + ax] != "1":
+							ok = false
+				if ok:
+					var d := Vector2(dx, dz).length()
+					if d < best_d:
+						best_d = d
+						best = Vector3(g.x0 + ix * c, spot.y, g.z0 + iz * c)
+		if best_d < 1e8:
+			break
+	if best_d < 1e8 and best.distance_to(spot) > 0.05:
+		print("MOVED %s spot %s -> %s (not walkable)" % [room_id, str(spot), str(best)])
+	return best
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:
@@ -155,6 +302,52 @@ func _fits_here(text: String) -> bool:
 				return false
 	return true
 
+## First a greeting for the hour; then, each time you come back to them, gossip, the weather (or the rain, when it rains), a hint
+## about the castle, and so on round.
+func _next_situation(id: String) -> String:
+	var n := int(talked.get(id, 0))
+	if n == 0:
+		return "greeting"
+	var raining := false
+	var m = room.get("mood")
+	var md = room.get("data")
+	if m != null and int(m) >= 0 and md is Dictionary and md.has("moods"):
+		var mid := str(md.moods[int(m)].id)
+		raining = mid.contains("rain") or mid.contains("storm") or mid.contains("drizzle")
+	var cycle := ["gossip", "rainy_night" if raining else "weather", "hint_secret"]
+	return cycle[(n - 1) % cycle.size()]
+
+func _greeting_for_hour() -> String:
+	var h := int(Time.get_datetime_dict_from_system().hour)
+	if h >= 5 and h < 12:
+		return "greeting_morning"
+	if h >= 12 and h < 17:
+		return "greeting_afternoon"
+	if h >= 17 and h < 21:
+		return "greeting_evening"
+	return "greeting_night"
+
+## walking away from someone you talked to: a farewell line, once
+func _process(_d: float) -> void:
+	if last_talked == "" or not people.has(last_talked):
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var dist := cam.global_position.distance_to(people[last_talked].global_position + Vector3(0, 1.4, 0))
+	if dist < 3.2:
+		_bye_armed = true
+	elif dist > 5.0 and _bye_armed:
+		var lines := lines_for(last_talked, "farewell")
+		var fit := []
+		for l in lines:
+			if _fits_here(l):
+				fit.append(l)
+		if not fit.is_empty() and room.has_method("speak_line"):
+			room.speak_line(people[last_talked].get_meta("resident").name, fit[randi() % fit.size()])
+		last_talked = ""
+		_bye_armed = false
+
 func talk(id: String) -> String:
 	var rec: Dictionary = people[id].get_meta("resident") if people.has(id) else {}
 	if rec.is_empty():
@@ -165,14 +358,22 @@ func talk(id: String) -> String:
 		if _fits_here(l.text):
 			fit.append(l)
 		any.append(l)
-	var greet := []
+	var situation := _next_situation(id)
+	var pool := []
 	for l in fit:
-		if str(l.situation).begins_with("greeting_"):
-			greet.append(l)
-	var pool: Array = greet if not greet.is_empty() else fit
+		if str(l.situation) == situation or (situation == "greeting" and str(l.situation) == _greeting_for_hour()):
+			pool.append(l)
+	if pool.is_empty():
+		for l in fit:
+			if str(l.situation).begins_with("greeting_"):
+				pool.append(l)
+	if pool.is_empty():
+		pool = fit
 	if pool.is_empty():
 		print("TALK %s: no line fits this room" % id)
 		return ""
+	talked[id] = int(talked.get(id, 0)) + 1
+	last_talked = id
 	var used: Array = said.get(id, [])
 	if used.size() >= pool.size():
 		used = []
