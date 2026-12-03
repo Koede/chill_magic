@@ -4,7 +4,7 @@ The published game is the `web/` tree served as an artifact. Three.js comes from
 
 ## The props pack
 
-`web/bedroom/playable.html` has `<meta name="wrenhaven-props" content="room-props.glb.js">`. On a published page it loads that script, which sets `window.ROOMPROPS` (model path under `assets/props/` to base64 `.glb`). A model that is not in the pack is requested as a normal file, so a missing or stale pack costs speed, not correctness.
+`web/bedroom/playable.html` has `<meta name="wrenhaven-props" content="room-props.glb.js">`. On a published page it loads that script, which sets `window.ROOMPROPS` (model path under `assets/props/` to base64 `.glb`). A model that is not in the pack is requested as a normal file, so a missing or stale pack costs speed, not correctness. On a local server (localhost, 127.0.0.1) the page does not ask for the pack; add `?pack=1` to try a built one there.
 
 `scripts/build_props_pack.py` builds it. It packs every `.glb` named in `playable.html` that exists under `assets/props/` (including `polyhaven/` and `found/`). Output is deterministic, so the same inputs give the same bytes.
 

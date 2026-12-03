@@ -8,7 +8,7 @@ const A = Cozy.create({
   title: 'Elenwë’s Room',
   intro: 'Her small sage-green room in the cedars. Everything folds: the bureau opens into a desk, a tea tray swings out of the window seat, the stool slides from the vanity, and something is hiding behind the wardrobe. She has stepped out. The tea is still warm.',
   where: 'Elenwë’s Room · second floor, north',
-  start: { x: .85, z: 4.0, yaw: -.75 }, bounds: [0, 0, 4.2, 4.4], soundRoom: 'elenwe', ambienceRoom: 'study', rainVol: .3,
+  start: { x: .95, z: 4.0, yaw: -.75 }, bounds: [0, 0, 4.2, 4.4], soundRoom: 'elenwe', ambienceRoom: 'study', rainVol: .3,
 });
 if (!A) return;
 Cozy.props(A);

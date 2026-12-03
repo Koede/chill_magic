@@ -284,7 +284,7 @@ function start(cfg, $, base) {
   document.addEventListener('pointerlockchange', () => { P.locked = document.pointerLockElement === canvas; });
   canvas.addEventListener('mousedown', ev => { if (!entered || overlayOpen) return; mouseDown = { x: ev.clientX, y: ev.clientY }; dragged = false; });
   window.addEventListener('mouseup', () => {
-    if (mouseDown && !dragged && !P.locked && canvas.requestPointerLock && matchMedia('(pointer:fine)').matches) { try { canvas.requestPointerLock(); } catch (e) {} }
+    if (mouseDown && !dragged && !P.locked && canvas.requestPointerLock && matchMedia('(pointer:fine)').matches) { try { const lk = canvas.requestPointerLock(); if (lk && lk.catch) lk.catch(() => {}); } catch (e) {} }      // a refused lock (a sandboxed frame, a page not in focus) rejects its promise
     mouseDown = null;
   });
   window.addEventListener('mousemove', ev => {
