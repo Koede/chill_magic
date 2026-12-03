@@ -478,6 +478,15 @@ func _light() -> void:
 	_omni(Vector3(1.0, 6.8, 7.6), Color(1.0, 0.66, 0.36), 3.0, 12.0)      # the lamps along the galleries
 	_omni(Vector3(0.0, 8.0, 9.6), Color(0.55, 0.66, 0.85), 2.4, 12.0, -1.0, "day")
 
+## how much daylight comes in at the great windows, 0 at night to 1 under a thin sky
+func daylight(sky) -> float:
+	return maxf(sky.gold, sky.dawn) * (1.0 - 0.55 * clampf((sky.rain_level - 0.25) / 0.75, 0.0, 1.0))
+
+## and its colour: cool, rosy at dawn, grey in a storm
+func sky_colour(sky) -> Color:
+	var c := Color(0.74, 0.83, 1.0).lerp(Color(1.0, 0.8, 0.66), 0.6 * sky.dawn)
+	return c.lerp(Color(0.6, 0.68, 0.8), clampf((sky.rain_level - 0.6) / 0.4, 0.0, 1.0))
+
 ## the hour and the weather, as the tower's windows show them; `along`: how far down the hallway you are
 func weather(sky, along: float, dt: float) -> void:
 	clock += dt
@@ -495,8 +504,11 @@ func weather(sky, along: float, dt: float) -> void:
 		if l[2] >= 0.0:
 			k = 1.0 + 0.07 * sin(clock * 7.7 + l[2]) + 0.05 * sin(clock * 13.3 + l[2] * 2.0)
 		if l[3] == "day":
-			k = 0.7 + 1.6 * gold - 0.25 * sky.rain_level + sky.flash * 3.0
-			l[0].light_color = Color(0.55, 0.66, 0.85).lerp(Color(1.0, 0.74, 0.5), gold)
+			k = 0.45 + 5.0 * daylight(sky) + sky.flash * 3.0
+			l[0].omni_range = lerpf(12.0, 17.0, daylight(sky))
+			l[0].light_color = Color(0.55, 0.66, 0.85).lerp(sky_colour(sky), daylight(sky))
+		elif l[1] < 3.5:      # the gallery lamps are turned down while the windows do the work
+			k *= 1.0 - 0.45 * daylight(sky)
 		l[0].light_energy = l[1] * maxf(k, 0.0)
 	for f in floaters:
 		var a: float = clock * f.sp + f.ph

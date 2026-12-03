@@ -1,7 +1,7 @@
 extends Node
-## The room's two hidden places, from web/bedroom/playable.html. On the gallery a green book tips and a case swings aside
-## onto a small pocket room (a folded note, a tin, a music box, somewhere to sit); a fade carries you in and out. In the
-## bubble den, three times round the same way and one stretch of wall gives: walk into it and you are at the Lantern Bath.
+## The room's hidden place, from web/bedroom/playable.html. On the gallery a green book tips and a case swings aside onto a
+## small pocket room (a folded note, a tin, a music box, somewhere to sit); a fade carries you in and out. (The web room's
+## second one, a panel in the bubble den that gave after three rounds, is gone here: the seashell is the way to the bath.)
 
 const AT := Vector3(70.0, 0.0, 70.0)     # the pocket room is built far from the tower
 const GY := 2.34
@@ -9,9 +9,6 @@ const GD := GY + 0.14
 const RAD := 2.25
 const DOOR_BEARING := 215.0
 const LEVER_BEARING := 168.0
-const DEN := Vector2(2.04, 2.27)        # the den's middle, in plan
-const DEN_R := 1.2
-const PANEL := [286.0, 316.0]           # the hidden panel's bearings round the den
 const NOOK_BOX := [79, 83, 79, 76]
 const BOX_NOTES := [88, 91, 95, 93, 91, 88, 91, 86, 88, 91, 95, 98, 95, 91, 93, 88]      # the web's list, an octave up
 
@@ -28,18 +25,10 @@ var lever: Node3D
 var door_case: Node3D
 var box_lid: Node3D
 var tin_lid: Node3D
-var panel: Node3D
 var rest := {}
 var glow: MeshInstance3D
 var lamp: OmniLight3D
 var music: AudioStreamPlayer
-# the den panel
-var lap := 0.0
-var last_angle = null
-var panel_open := false
-var panel_found := false
-var panel_time := 0.0
-var panel_swing := 0.0
 
 func setup(h) -> void:
 	hands = h
@@ -49,8 +38,7 @@ func setup(h) -> void:
 	door_case = room.nodes["n1652"]
 	box_lid = room.nodes["n2936"]
 	tin_lid = room.nodes["n2942"]
-	panel = room.nodes["n1498"]
-	for n in [lever, door_case, box_lid, tin_lid, panel]:
+	for n in [lever, door_case, box_lid, tin_lid]:
 		rest[n] = n.transform
 	# warm light spills round the case when it stands open
 	glow = MeshInstance3D.new()
@@ -185,49 +173,6 @@ func step_back() -> void:
 func collide(p: Vector2) -> Vector2:
 	return Vector2(clampf(p.x, AT.x - 1.0, AT.x + 1.0), clampf(p.y, AT.z - 0.55, AT.z + 0.85))
 
-# Round and round the den, three times the same way without leaving it, and the wall gives a little. It does not say so.
-func _den(dt: float) -> void:
-	var px: float = room.data.centre[2] - me.pos.y
-	var pz: float = me.pos.x - room.data.centre[0]
-	var d := Vector2(px - DEN.x, pz - DEN.y)
-	var de := d.length()
-	if not me.up and not inside and de < 0.98 and de > 0.3:
-		var a := d.angle()
-		if last_angle != null:
-			lap += angle_difference(last_angle, a)
-		last_angle = a
-	elif de >= 0.98:
-		lap = 0.0
-		last_angle = null
-	if not panel_open and absf(lap) > PI * 6.0:
-		panel_open = true
-		panel_time = 0.0
-		lap = 0.0
-		hands.sound("door_creak_open.ogg", Settings.DOOR_DB + 3.0, panel.global_position)
-		hands.noticed("room.trapdoor")
-	if panel_open:
-		panel_time += dt
-		if panel_time > 50.0:
-			panel_open = false
-	panel_swing = lerpf(panel_swing, 1.0 if panel_open else 0.0, minf(1.0, dt * 1.4))
-	panel.transform = Transform3D(Basis(Vector3.UP, -1.15 * panel_swing), rest[panel].origin)
-	if panel_open and panel_swing > 0.6 and not panel_found and not hands.cozy.leaving:
-		var b := fposmod(rad_to_deg(d.angle()) - PANEL[0], 360.0)
-		if de > 0.86 and b > 5.0 and b < PANEL[1] - PANEL[0] - 5.0:
-			panel_found = true
-			hands.cozy.leaving = true
-			_to_bath()
-
-func _to_bath() -> void:
-	fading = true
-	var tw := create_tween()
-	tw.tween_property(hands.veil, "color:a", 1.0, 0.7)
-	await tw.finished
-	if room.together != null and room.together.has_method("goodbye"):
-		hands.veil.color.a = 0.0      # they see you to the door
-		await room.together.goodbye()
-	Slot.change_scene(self, "res://scenes/bath.tscn")
-
 func _process(dt: float) -> void:
 	if room == null:
 		return
@@ -243,4 +188,3 @@ func _process(dt: float) -> void:
 	lamp.visible = inside
 	if inside:
 		lamp.light_energy = (2.6 + sin(room.clock * 7.1) * 0.12 + sin(room.clock * 13.7) * 0.07) / PI
-	_den(dt)

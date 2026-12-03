@@ -70,6 +70,8 @@ func setup(h) -> void:
 		for l in room.lamps:
 			if l[0].global_position.distance_to(spec.pos + Vector3(0, 0.025, 0)) < 0.02:
 				c.lamp = [l, l[1]]
+				if spec.id == "little":
+					_ease_off(c)
 		candles.append(c)
 		_candle(c)
 		hands.add("candle_" + c.id, hands.at(c.pos), spec.get("reach", 1.5), _candle_words.bind(c), light_candle.bind(c))
@@ -144,6 +146,16 @@ func light_stove() -> void:
 func _keep() -> void:
 	if not Slot.testing(self):
 		Engine.set_meta("hearth", {"candles": candles.map(func(c): return c.target > 0.0), "stove": target})
+
+# the little window's candle stands deep in its recess, a hand from the plaster: at its full strength, from there, the
+# reveal beside it burned out to white (FWI-128). Its light is gentler and stands a little forward of the flame.
+func _ease_off(c: Dictionary) -> void:
+	var light: Node3D = c.lamp[0][0]
+	var middle: Vector3 = room.v3(room.data.centre)
+	var inward := Vector3(middle.x - light.global_position.x, 0, middle.z - light.global_position.z).normalized()
+	light.global_position += inward * 0.07 + Vector3(0, 0.03, 0)
+	c.lamp[1] *= 0.45
+	c.lamp[0][1] = c.lamp[1]
 
 func _candle(c: Dictionary) -> void:
 	for q in c.glows:

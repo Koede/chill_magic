@@ -336,7 +336,7 @@ const ropes = ham.children.filter(c => c.userData.rope);
 function ropeFit() { ropes.forEach(r => { const hookY = H - .38, endY = 2.4 - .0; const len = hookY - endY - .08; r.scale.y = len; r.position.y = endY + len / 2 + .08; const s = r.userData.rope[0]; r.position.x = s * 1.18; r.rotation.z = 0; }); }
 ropeFit();
 ham.scale.set(.06, .06, .06); ham.position.y = 1.65; ham.visible = false; const hamSol = A.solid(1.0, 1.1, 3.4, 1.9); hamSol.on = false;
-const hamUse = A.use({ id: 'hammock', obj: [hamMesh], label: () => S.hammock ? 'unsling the hammock' : 'sling the hammock', act() { toggleHammock(); } });
+const hamUse = A.use({ id: 'hammock', obj: [hamMesh], hidden: () => !S.hammock, label: () => S.hammock ? 'unsling the hammock' : 'sling the hammock', act() { toggleHammock(); } });
 // when stowed we show a rolled bundle under the beam to click on
 const roll = A.grp(2.2, 0, 1.5); const bundle = A.cyl(.07, .07, 2.3, A.mat('linen', { tile: .3, color: 0x9ab0c8 }), 0, H - .52, 0, 10, roll); bundle.rotation.z = Math.PI / 2;
 const hamBundleUse = A.use({ id: 'hammock-bundle', obj: bundle, label: 'unhook the hammock', dist: 3.4, act() { toggleHammock(); } });
@@ -344,7 +344,6 @@ function toggleHammock() {
   S.hammock = !S.hammock; A.sfx('foley/cloth_blanket_2', .35);
   if (S.hammock) { ham.visible = true; bundle.visible = false; A.to(ham.scale, { x: 1, y: 1, z: 1 }, 1.2, () => { hamSol.on = true; }); A.to(ham.position, { y: 0 }, 1.2, null); A.note('The hammock unhooks from the beams and slings low over the rug.', 'Found at last: the hooks in the beams were not for decoration.'); }
   else { hamSol.on = false; A.to(ham.scale, { x: .06, y: .06, z: .06 }, 1.0, () => { ham.visible = false; bundle.visible = true; }); A.to(ham.position, { y: 1.65 }, 1.0, null); A.note('You hook the hammock up out of the way.'); } }
-A.use({ id: 'beams', obj: [roll.children[0]], label: 'unhook the hammock', dist: 3.4, hidden: () => true, act() {} });
 
 /* ---------- the Rain Room door (only in the rain) ---------- */
 const rainDoor = door({ ax: 'z', hx: -.15, hz: 4.35, w: .75, h: 2.1, sign: -1, mat: A.mat(0x2e6e6a, { rough: .45 }), trim: 0x174744 });

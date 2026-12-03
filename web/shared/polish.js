@@ -155,6 +155,7 @@
     f.style.opacity = 1;
     var back = function () { f.style.opacity = 0; goBusy = false; say(stuck || 'The door sticks. Not tonight.', '', 5200); };
     setTimeout(function () {
+      if (window.Wrenhaven.embedded) { if (!window.Wrenhaven.go(url)) back(); else goBusy = false; return; }   // inside the game shell the shell swaps areas
       if (location.protocol === 'file:') { location.href = url; return; }
       fetch(url.split('?')[0], { method: 'HEAD' }).then(function (r) { r.ok ? (location.href = url) : back(); }).catch(back);
     }, 650);

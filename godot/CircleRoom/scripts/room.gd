@@ -53,7 +53,7 @@ func _ready() -> void:
 	for n in data.hidden:
 		if nodes.has(n):
 			nodes[n].visible = false
-	for n in data.get("godotHidden", []):   # the bubble den's cushions: taken out in Godot only
+	for n in data.get("godotHidden", []):   # the bubble den's cushions, the two on its wall too: taken out in Godot only
 		if nodes.has(n):
 			nodes[n].visible = false
 	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/lines.json"))
@@ -82,7 +82,6 @@ func _ready() -> void:
 	hands.setup(self)
 	player.hands = hands
 	together.music.bus = &"Music"
-	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
 	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up
@@ -106,6 +105,8 @@ func _ready() -> void:
 	hallway.name = "Run"
 	add_child(hallway)
 	hallway.setup(self)
+	# only now that the room is whole: the save puts back the sky's hour, and where you stood may be up in the kitchen
+	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
 	if not Slot.has(self, "--noshadowmerge"):
 		var shadows = load("res://scripts/shadow_merge.gd").new()      # the still pieces cast their shadows together
 		add_child(shadows)
@@ -237,6 +238,48 @@ func _glows() -> void:
 		m.scale = Vector3(g.size[0], g.size[1], 1)
 		_ride(m, g.parent)
 
+# The rolling ladder (n1442 turns about the tower's middle) is kept parked beside the den and its blue door, stood almost
+# upright against the gallery's edge and out of the way of the room; using it rolls it round and leans it out to where the
+# web room climbed it (FWI-206, design bible row 58). Foot and lean are distances out from the middle.
+const LADDER_PARK := 27.0      # bearing, parked
+const LADDER_OUT := 62.0       # bearing, rolled out
+const LADDER_FOOT := 1.115     # the foot's distance when parked (0.8 leaning out); its rails clear the gallery's edge
+const LADDER_LEAN := 0.18      # how far the parked ladder's top is beyond its foot (0.6 leaning out)
+const LADDER_LONG := 2.9027
+
+func _park_ladder() -> void:
+	if not nodes.has("n1442") or not nodes.has("n1443"):
+		push_error("circle room: the rolling ladder is not in the model")
+		return
+	var rig: Dictionary = parts.ladder.moves[0]
+	rig.a = {"p": rig.a.p, "q": _q(Quaternion(Vector3.UP, deg_to_rad(-LADDER_PARK))), "s": rig.a.s, "v": true}
+	# its poles and rungs lean in a group of their own; the two wheels go with the foot, and the hooks reach over the rail
+	var lean := Quaternion(Vector3.BACK, atan2(sqrt(LADDER_LONG * LADDER_LONG - LADDER_LEAN * LADDER_LEAN), LADDER_LEAN))
+	for k in ["n1443", "n1456", "n1458", "n1457", "n1459"]:
+		if not nodes.has(k):
+			continue
+		var n: Node3D = nodes[k]
+		var turn := n.transform.basis.get_rotation_quaternion()
+		var size := n.transform.basis.get_scale()
+		var at := n.position
+		var out := {"p": _a(at), "q": _q(turn), "s": _a(size), "v": true}
+		if k == "n1443":
+			at.x = LADDER_FOOT
+			turn = lean
+		elif k in ["n1456", "n1458"]:
+			at.x += LADDER_FOOT - 0.8
+		else:
+			at.x = 1.36
+		parts.ladder.moves.append({"n": n, "a": {"p": _a(at), "q": _q(turn), "s": _a(size), "v": true}, "b": out})
+	# the exported room's one fixed block for its foot: the walker now keeps off the ladder wherever it is (FWI-273)
+	data.solids = data.solids.filter(func(b): return Vector2((b.x0 + b.x1) * 0.5, (b.z0 + b.z1) * 0.5).distance_to(Vector2(1.736, 0.494)) > 0.05)
+
+func _a(v: Vector3) -> Array:
+	return [v.x, v.y, v.z]
+
+func _q(q: Quaternion) -> Array:
+	return [q.x, q.y, q.z, q.w]
+
 func _parts() -> void:
 	for p in data.parts:
 		var moves := []
@@ -253,6 +296,7 @@ func _parts() -> void:
 		if parts.has(k) and parts[k].pos == null:
 			parts[k].pos = EXTRA_PROMPTS[k].pos
 			parts[k].range = EXTRA_PROMPTS[k].range
+	_park_ladder()
 	for k in parts:
 		_pose(parts[k])
 

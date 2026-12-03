@@ -471,12 +471,16 @@ func _pose(dt: float) -> void:
 	if you != null and f0.you != null:
 		you.visible = f0.you.show
 		you_skel.global_transform = _xf(f0.you.x, f1.you.x, k)
+		for s in take.pack.you.still:      # back first, every frame, so reaching for the rail never builds on itself
+			_set_bone(you_skel, "you", int(s), _quat(take.pack.you.still[s]))
 		var moving: Array = take.pack.you.moving
 		for m in moving.size():
 			_set_bone(you_skel, "you", int(moving[m]), _quat(f0.you.q[m]).slerp(_quat(f1.you.q[m]), k))
 		var root: int = you_bones[0]
 		if root >= 0:
 			you_skel.set_bone_pose_position(root, Vector3(f0.you.p[0], f0.you.p[1], f0.you.p[2]))
+		legs_up = _legs_up()
+		BathBody.legs_to_rail(you_skel, legs_up, MAKE_ROOM)
 		# no head in this model: fold the neck away so looking down never shows into it
 		var neck := you_skel.find_bone("J_Bip_C_Neck")
 		if neck >= 0:
@@ -489,6 +493,8 @@ func _pose(dt: float) -> void:
 	for c in cloth.size():
 		cloth[c].visible = f0.cloth[c].show
 		cloth[c].global_transform = _xf(f0.cloth[c].x, f1.cloth[c].x, k)
+		if c == 1 and legs_up > 0.04:      # the loose linen over your lap is laid aside: your wrap, which is you, goes with your legs
+			cloth[c].visible = false
 	# water running from whatever is tipped
 	for s in streams.size():
 		var on_: bool = s < f0.lips.size()
@@ -563,12 +569,28 @@ func _step_round(node: Node3D, dt: float) -> void:
 	node.global_position += aside
 	drawn += aside
 
+# The leg wash (design bible row 73): in the rinse, as she comes to your feet with the brush, your legs reach out and your
+# heels lie on the rail, and stay there until you climb out. [frames: they start, they are there] and in the climb the same back.
+const LEGS_OUT := {"step1": [112, 146]}
+const LEGS_IN := {"step2": [0, 20]}
+var legs_up := 0.0
+func _legs_up() -> float:
+	var f := t * float(data.fps)
+	if LEGS_OUT.has(take_name):
+		return smoothstep(LEGS_OUT[take_name][0], LEGS_OUT[take_name][1], f)
+	if LEGS_IN.has(take_name):
+		return 1.0 - smoothstep(LEGS_IN[take_name][0], LEGS_IN[take_name][1], f)
+	return 0.0
+
 # The recorded way to her place in the sit goes straight over the water in front of you, looked up at as you go down, and
 # at your feet she hangs just above it. Instead she comes round behind the bath along the deck, over the same frames, and
 # at your feet she kneels down into the water (design bible rows 42 and 69). Frames are the recording's.
 const COME_ROUND := {"sit": [24, 73]}                          # leaves her place by the basins, is at the tub's edge
 const KNEEL_IN := {"step1": [150, 166, 196, 212, 0.1]}         # starts down, is down, starts up, is up, how far
 # in the goodbye Elenwe's way cuts across the corner of the water: she goes by on the deck
+# in the rinse your feet are on the rail (row 73), a little to the far side of her, so she kneels by them and not through
+# them.
+const MAKE_ROOM := 0.19
 const PAST_CORNER := {"finish": [20, 32, 40, 52, 0.16]}       # starts aside, is aside, starts back, is back, how far (x)
 func _out_of_your_view(who: String, node: Node3D) -> void:
 	var f := t * float(data.fps)

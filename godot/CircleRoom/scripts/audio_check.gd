@@ -1,7 +1,8 @@
 extends SceneTree
 ## The sound of every room (FWI-82, FWI-254): each recording named in the scripts and the rooms' data is there and not
 ## empty, every player is on a bus that exists and answers to the settings, every room in every mood has its bed and
-## does not clip, footsteps fall, and a door neither cuts a sound off nor starts one over.
+## does not clip, footsteps fall on the floor that is under you, each room has its echo, the four pieces of music play,
+## and a door neither cuts a sound off nor starts one over.
 ##   grid_run.py --headless --path <godot/CircleRoom> --script res://scripts/audio_check.gd -- --audiotest [--only=greenhouse,doors]
 ## Headless: it checks what plays, where and how loud on the buses. It cannot judge how anything sounds.
 
@@ -11,8 +12,7 @@ const WEB := {"rain on the window": "rain_window_steady.ogg", "rain on the roof"
 	"thunder": "wings/weather/thunder_mid.ogg", "storm wind": "wind_storm.ogg", "fire": "fire_small.ogg", "clock tick": "clock_tick.ogg", "door": "door_creak_open.ogg",
 	"tea pour": "tea_pour.ogg", "kettle": "kettle_boil_whistle.ogg", "pipe": "pipe_puff.ogg", "match": "match_strike.ogg", "page turn": "wings/paper/page_turn_1.ogg",
 	"sea": "sea_surf_distant.ogg", "owl": "owl_hoot_distant.ogg", "foghorn": "foghorn_distant.ogg", "cloth": "cloth_blanket_1.ogg"}
-const WEB_MISSING := {"Rain on Slate (the rain music)": "only three of the four pieces are ported", "gravel, moss and metal footsteps": "no recordings; rug and fir stand in",
-	"voice clips": "companions have small notes instead"}
+const WEB_MISSING := {"voice clips": "companions have small notes instead", "murmur of voices, leaves, simmer and water beds": "the recordings and the calls stand alone"}
 
 var bad := 0
 var only := PackedStringArray()
@@ -138,12 +138,35 @@ func _files() -> void:
 		ok("web sound: " + what, ResourceLoader.exists("res://audio/" + WEB[what]))
 	for what in WEB_MISSING:
 		print("SKIP web sound: %s  %s (FWI-49)" % [what, WEB_MISSING[what]])
-	for kind in ["bubble", "drip", "bird", "frog", "chime", "gust", "splash"]:
+	for kind in ["bubble", "drip", "bird", "frog", "chime", "gust", "splash", "thud", "scrape", "candle", "hum82", "hum196"]:
 		var s: AudioStreamWAV = air.stream(kind)
 		var top := 0
 		for i in s.data.size() / 2:
 			top = maxi(top, absi(s.data.decode_s16(i * 2)))
 		ok("made sound %s is heard and does not clip" % kind, top > 1500 and top < 32000, [top, s.get_length()])
+	for surface in air.SURFACES.keys() + ["splash"]:
+		var levels := []
+		var good := true
+		for k in 4:
+			var w: AudioStreamWAV = air.footstep(surface, k)
+			var top := 0
+			var loud := 0.0      # the loudest tenth of a second
+			var sum := 0.0
+			var n := w.data.size() / 2
+			for i in n:
+				var v := w.data.decode_s16(i * 2) / 32768.0
+				top = maxi(top, absi(w.data.decode_s16(i * 2)))
+				sum += v * v
+				if i >= 2205:
+					var out := w.data.decode_s16((i - 2205) * 2) / 32768.0
+					sum -= out * out
+				loud = maxf(loud, sum / 2205.0)
+			var tail := 0
+			for i in range(n - 20, n):
+				tail = maxi(tail, absi(w.data.decode_s16(i * 2)))
+			levels.append([snappedf(linear_to_db(top / 32768.0), 0.1), snappedf(linear_to_db(sqrt(loud)), 0.1)])
+			good = good and top > 5000 and top < 32000 and tail < 4000
+		ok("made step on %s: four of them, none clips or ends in a click" % surface, good, "peak, loudest 100 ms (dB): %s" % [levels])
 
 func _sfx(named: Dictionary, file: String, variants: int, where: String) -> void:
 	var wing = load("res://scripts/wing.gd")
@@ -228,6 +251,7 @@ func _main() -> void:
 	sky.snap()
 	await frames(3)
 	var rain: Array = players().filter(func(p): return name_of(p).begins_with("rain_") and p.playing and not p.stream_paused)
+	_echoed("circle room", "snug")
 	ok("a storm sounds like a storm at every window and roof, the kitchen's too", rain.size() >= 3 and rain.all(func(p): return name_of(p).ends_with("storm.ogg") and p.bus == &"Ambience"), rain.map(func(p): return "%s %.0f" % [name_of(p), p.volume_db]))
 	var bay: Array = players().filter(func(p): return p.stream is AudioStreamOggVorbis and p.stream.loop and p.playing and not p.stream_paused and p.bus != &"Ambience")
 	ok("no loop of the room's air is on another bus", bay.is_empty(), bay.map(name_of))
@@ -283,6 +307,7 @@ func _hallway() -> void:
 			await real(1.0)
 			await _level("tower hallway %s, %s" % ["at the rail" if u < 10.0 else "by the window seat", sky.RAIN_NAMES[rain]])
 	_routed("tower hallway")
+	_echoed("tower hallway", "stone")
 	await _steps(room.player, find_script(room, "room_air.gd"), "tower hallway")
 	var air := find_script(room, "room_air.gd")
 	ok("tower hallway: the steps are boards", name_of(air.step).begins_with("footstep_fir"), name_of(air.step))
@@ -297,6 +322,8 @@ func _bath() -> void:
 	var air := find_script(b, "room_air.gd")
 	await _steps(b, air, "bath")
 	ok("bath: the steps are stone", name_of(air.step).begins_with("footstep_stone"), name_of(air.step))
+	ok("bath: and wet, with the water over them", air.under == "wetstone" and air.water.stream != null and air.water.bus == &"Effects", air.under)
+	_echoed("bath", "room")
 	var sound = b.sound
 	sound.cue("giggle", "elenwe")
 	await real(0.3)
@@ -324,6 +351,7 @@ func _wing(id: String) -> void:
 	await open("res://scenes/wings/%s.tscn" % id)
 	var room = current_scene
 	_routed(id)
+	_echoed(id, load("res://scripts/room_air.gd").ECHO_OF[id])
 	var slates: bool = room.AMBIENT.get(id, {}).values().any(func(l): return l.any(func(e): return e[0].contains("rain_roof")))
 	ok(id + ": rain on a roof only where there is one overhead", slates == (id == "observatory"))
 	ok(id + ": it has the sounds of its own floor", room.STEPS.has(id))
@@ -355,12 +383,160 @@ func _wing(id: String) -> void:
 		var had: int = air.heard.get("bird", 0)
 		air.due[0] = 0.0
 		await frames(3)
-		ok("garden: no bird sings in a storm, and the music is the rain's", air.heard.get("bird", 0) == had and find_script(room, "music.gd").piece == "night" and room.air.beds.any(func(b): return b[1].ends_with("rain_ambient_storm.ogg")), find_script(room, "music.gd").piece)
+		ok("garden: no bird sings in a storm, and the music is the rain's", air.heard.get("bird", 0) == had and find_script(room, "music.gd").piece == "rain" and room.air.beds.any(func(b): return b[1].ends_with("rain_ambient_storm.ogg")), find_script(room, "music.gd").piece)
 		room.set_mood(range(room.data.moods.size()).filter(func(i): return room.data.moods[i].id == "time_night")[0], true)
 		await real(0.2)
 		ok("garden: choosing an hour keeps the storm's sound", room.air.beds.any(func(b): return b[1].ends_with("rain_ambient_storm.ogg")))
 	var kinds: Array = air.EVENTS.get(id, []).map(func(e): return e[0])
 	ok(id + ": each of its now-and-then sounds is heard", kinds.all(func(k): return air.heard.get(k, 0) > 0), air.heard)
+	for e in air.MORE.get(id, []):
+		ok(id + ": its own loop plays, " + e[0].get_file(), air.beds.any(func(b): return b[1] == e[0] and b[0].playing and b[0].bus == &"Ambience"), air.beds.map(func(b): return b[1].get_file()))
+	var music := find_script(room, "music.gd")
+	var pieces := {}
+	for i in room.data.moods.size():
+		room.set_mood(i, true)
+		await frames(2)
+		var m: String = room.data.moods[i].id
+		var raining: bool = room.extra.weather in music.RAINY if id == "garden" else m in music.RAINY and id != "library"
+		pieces[m] = [music.piece, raining]
+	ok(id + ": \"Rain on Slate\" when it rains, and only then", pieces.values().all(func(p): return (p[0] == "rain") == p[1]), pieces)
+	if id == "library":
+		var me = room.player
+		var was_at := [me.pos, me.level]
+		me.level = 1
+		me.pos = Vector2(10.5, 6.8)
+		me.floor_y = me.height(me.pos)
+		me._place()
+		await real(0.3)
+		ok("library: \"Lantern Light\" in the lantern nook", music.piece == "night", [music.piece, me.position])
+		me.level = was_at[1]
+		me.pos = was_at[0]
+		me.floor_y = me.height(me.pos)
+		me._place()
+		await real(0.3)
+		ok("library: and the main theme again outside it", music.piece == "wrenhaven", music.piece)
+	if id == "garden":
+		_floors(room)
+		await _walk_on(room, Vector2(24.7, 9), PI / 2, ["gravel"])
+		await _walk_on(room, Vector2(18, 5), PI / 2, ["grass"])
+		await _walk_on(room, Vector2(9.75, 10.9), 2.84, ["moss"])
+	elif id == "greenhouse":
+		await _walk_on(room, Vector2(room.data.spawn.x, room.data.spawn.z), room.data.spawn.yaw, ["wetstone"])
+	elif id == "observatory":
+		var g = load("res://scripts/room_air.gd")
+		ok("observatory: boards, the rug under the cushions and the brass in the floor", g.ground(id, Vector2(-3, 0.3)) == "" and g.ground(id, Vector2(-1, 1.5)) == "rug" and g.ground(id, Vector2(0, -2.33)) == "metal" and g.ground(id, Vector2(0, -3.0)) == "metal")
+		var me = room.player      # the cushions fill the middle of the rug: an open spot of it, with room to take a step
+		var spot := Vector2.INF
+		var facing := 0.0
+		for i in 400:
+			var at: Vector2 = g.NEST + Vector2.from_angle(i * 0.7) * (0.4 + 1.4 * i / 400.0)
+			for turn in 8:
+				var ahead := Vector2(-sin(turn * PI / 4), -cos(turn * PI / 4))
+				if spot == Vector2.INF and [0.0, 0.1, 0.2, 0.3, 0.4].all(func(d): var q: Vector2 = at + ahead * d; return me.cell(q.x, q.y, 0) and g.ground(id, q) == "rug"):
+					spot = at
+					facing = turn * PI / 4
+		ok("observatory: there is open rug to walk on", spot != Vector2.INF, spot)
+		if spot != Vector2.INF:
+			await _walk_on(room, spot, facing, ["rug"])
+		await _walk_on(room, Vector2(-3, 0.3), 0.0, ["", "metal"])
+	else:
+		ok(id + ": its steps are left to wing.gd and the room", load("res://scripts/room_air.gd").ground(id, Vector2(1, 1)) == "")
+
+func _echoed(room: String, kind: String) -> void:
+	var bus := AudioServer.get_bus_index("Effects")
+	var found := []
+	for k in AudioServer.get_bus_effect_count(bus):
+		var e := AudioServer.get_bus_effect(bus, k)
+		if e is AudioEffectReverb:
+			found.append(e)
+	var want: Array = load("res://scripts/room_air.gd").ECHOES[kind]
+	ok(room + ": one echo on your steps, the " + kind + " one", found.size() == 1 and absf(found[0].room_size - want[0]) < 0.001 and absf(found[0].wet - want[2]) < 0.001, found.map(func(e): return [e.room_size, e.wet]))
+
+# walk a little way from a spot and see what the steps fell on
+func _walk_on(room: Node, at: Vector2, yaw: float, floors: Array) -> void:
+	var me = room.player
+	var air = room.air
+	me.level = 0
+	me.pos = at
+	me.yaw = yaw
+	me.floor_y = me.height(at)
+	me.stride = 0.6
+	me._place()
+	air.under = ""
+	var before: int = air.steps
+	var made_before := room.get_children().filter(func(c): return c is AudioStreamPlayer).size()
+	var down := InputEventKey.new()
+	down.physical_keycode = KEY_W
+	down.keycode = KEY_W
+	down.pressed = true
+	Input.parse_input_event(down)
+	for i in 400:
+		await process_frame
+		if air.steps > before or me.pos.distance_to(at) > 0.8:
+			break
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await frames(2)
+	if floors == ["", "metal"]:      # boards are wing.gd's own sound
+		ok("%s: walking the boards at %s sounds the room's own step" % [room.id, at], air.under in floors and room.get_children().filter(func(c): return c is AudioStreamPlayer).size() >= made_before and me.pos.distance_to(at) > 0.5, [air.under, me.pos])
+	else:
+		ok("%s: walking at %s, the step is %s" % [room.id, at, floors[0]], air.steps > before and air.under in floors and air.step.playing, [air.under, me.pos, name_of(air.step)])
+
+# the garden's paths as exported: the middle of every triangle of a gravel or moss ribbon is that underfoot
+func _floors(room: Node) -> void:
+	var g = load("res://scripts/room_air.gd")
+	for r in [["gravel", ["n8", "n9", "n10", "n11", "n12"]], ["moss", ["n13"]]]:
+		var all := 0
+		var good := 0
+		for name_ in r[1]:
+			var m: MeshInstance3D = room.nodes[name_]
+			var faces := m.mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				var p: Vector3 = m.global_transform * ((faces[i] + faces[i + 1] + faces[i + 2]) / 3.0)
+				var at := Vector2(p.x, p.z)
+				if at.distance_to(g.POND) <= 3.45 or at.distance_to(g.GAZEBO) <= 2.4:
+					continue
+				all += 1
+				var under: String = g.ground("garden", at)
+				if under == r[0] or (r[0] == "moss" and under == "gravel"):      # where it leaves the gravel
+					good += 1
+		ok("garden: the %s you see is the %s you hear" % [r[0], r[0]], all > 20 and good >= all * 0.95, "%d of %d" % [good, all])
+
+# the four pieces, each a few bars into its second time round, measured on the music bus
+func _music() -> void:
+	await open("res://scenes/wings/observatory.tscn")
+	var room = current_scene
+	var music := find_script(room, "music.gd")
+	var levels := {}
+	for p in [["day", "wrenhaven"], ["night", "night"], ["drizzle", "rain"], ["gold", "golden"]]:
+		if p[1] == "golden":
+			await open(ROOMS.bath)
+			room = current_scene
+			music = find_script(room, "music.gd")
+		else:
+			room.set_mood(range(room.data.moods.size()).filter(func(i): return room.data.moods[i].id == p[0])[0], true)
+			await frames(2)
+		music.cycle = 1
+		music.bar = 0
+		music.waiting.clear()
+		music.played.clear()
+		music.next_bar = music.clock + 0.05
+		await real(1.5)
+		var got := await listen(9.0)
+		levels[p[1]] = got.Music
+		print("LEVEL music %s: rms/peak %s, notes %s" % [p[1], got.Music, music.played])
+		ok("music %s plays and does not clip" % p[1], music.piece == p[1] and got.Music[0] > -50.0 and got.Music[1] < -3.0, [music.piece, got.Music])
+		if p[1] == "rain":
+			ok("\"Rain on Slate\": piano, bass, kick, brush, hat and the record's crackle", ["piano", "bass", "kick", "brush", "hat"].all(func(i): return music.played.get(i, 0) > 0) and music.sounding.any(func(v): return v.has("crackle")), music.played)
+			music.bar = 7
+			music.cycle = 3
+			music.waiting.clear()
+			var at: float = music.clock + 0.05
+			music.next_bar = at
+			await real(0.4)
+			ok("\"Rain on Slate\" goes round four times and then rests, the crackle going with it", music.cycle == 0 and music.next_bar - at > 35.0 and music.sounding.filter(func(v): return v.has("crackle")).all(func(v): return v.end < music.next_bar), [music.cycle, music.next_bar - at])
+	ok("\"Rain on Slate\" sits with the other pieces (within 6 dB of their mean)", absf(levels.rain[0] - (levels.wrenhaven[0] + levels.night[0] + levels.golden[0]) / 3.0) < 6.0, levels)
 
 # ---------------------------------------------------------------- through the doors
 func _door(to: String) -> void:
@@ -396,6 +572,7 @@ func _doors() -> void:
 	await open("res://scenes/wings/observatory.tscn")
 	for to in ["res://scenes/wings/potion-lab.tscn", ROOMS.main, ROOMS.bath]:
 		await _door(to)
+		_echoed("after the door to " + to.get_file(), {"potion-lab.tscn": "stone", "main.tscn": "snug", "bath.tscn": "room"}[to.get_file()])
 
 func _run() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -420,6 +597,8 @@ func _run() -> void:
 	for id in load("res://scripts/wing.gd").ROOMS:
 		if wants(id):
 			await _wing(id)
+	if wants("music"):
+		await _music()
 	if wants("doors"):
 		await _doors()
 	print("AUDIO CHECK DONE, failures: ", bad)
