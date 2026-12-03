@@ -60,9 +60,6 @@ func _ready() -> void:
 		skip("save and load", "only run through grid_run.py --headless, where user:// is a cell's own and no window or cursor is taken")
 		done("SAVE")
 		return
-	known_missing = {
-		"a save carries a version": "FWI-83: neither room.cfg nor together.json has a version field, so an old save cannot be told from a new one",
-	}
 	OS.add_logger(catch)
 	get_tree().root.set_meta("args", PackedStringArray())      # from here the game takes this for ordinary play
 	wipe()
@@ -145,7 +142,8 @@ func _circle() -> void:
 	var f := ConfigFile.new()
 	f.load(FILES[0])
 	var together = JSON.parse_string(FileAccess.get_file_as_string(FILES[1]))
-	known("a save carries a version", f.has_section_key("game", "version") or together is Dictionary and together.has("version"))
+	ok("both saves carry the version", f.get_value("game", "version", 0) == 1 and together is Dictionary and together.get("version") == 1.0, [f.get_value("game", "version", 0), together.get("version") if together is Dictionary else null])
+	ok("the version is the file's, not a memory of theirs", not room().together.memory.has("version"))
 
 func _bath() -> void:
 	await leave()

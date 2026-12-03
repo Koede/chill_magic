@@ -8,6 +8,7 @@ const PATH := "user://room.cfg"
 const ROOM := "res://main.tscn"
 const BATH := "res://scenes/bath.tscn"
 const EVERY := 10.0
+const VERSION := 1      # of both save files; one without it is from before 2026-12-03 and loads the same way. Raise it when a saved value changes its meaning
 
 var room: Node            # room.gd or bath.gd
 var left := EVERY
@@ -124,6 +125,7 @@ func save() -> void:
 	var f := ConfigFile.new()
 	f.load(PATH)      # keeps the other room's lines; a first save starts empty
 	snapshot(f)
+	f.set_value("game", "version", VERSION)
 	f.save(PATH)
 
 func _process(dt: float) -> void:
