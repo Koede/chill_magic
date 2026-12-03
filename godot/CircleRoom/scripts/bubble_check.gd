@@ -273,13 +273,22 @@ func _welcome() -> void:
 			break
 	ok("Juniper is in her kitchen", b.in_kitchen(f.at), f.at)
 	t.ambient = true
-	var said := func(words: String) -> bool:
+	# a line from one of the room's lists (both companions), matched on its last words, as cues like [giggles] are dropped
+	var tail := func(key: String) -> Array:
+		var out := []
+		for who in ["elenwe", "juniper"]:
+			for l in t.data.extra[who].room.get(key, []):
+				out.append(String(l).right(18))
+		return out
+	var said := func(key: String) -> bool:
 		t.murmured = ""
+		var ends: Array = tail.call(key)
 		for i in 120:
 			t.idle_in = 999.0
 			await get_tree().create_timer(0.1).timeout
-			if t.murmured.containsn(words):
-				return true
+			for e in ends:
+				if t.murmured.containsn(e):
+					return true
 		return false
 	var hushed := func():
 		for i in 200:
@@ -287,27 +296,27 @@ func _welcome() -> void:
 				return
 			await get_tree().create_timer(0.1).timeout
 	await hushed.call()
-	ok("nothing of it is said while you are downstairs", not await said.call("came up"), t.murmured)
+	ok("nothing of it is said while you are downstairs", not await said.call("upstairs"), t.murmured)
 	await hushed.call()
 	up.call()
-	ok("coming up into the kitchen, they say you came up", await said.call("came up"), t.murmured)
+	ok("coming up into the kitchen, one of them remarks on it", await said.call("upstairs"), t.murmured)
 	await hushed.call()
-	ok("and Juniper welcomes you to her kitchen after it", await said.call("sit by the stove"), t.murmured)
+	ok("and Juniper welcomes you to her kitchen after it", await said.call("kitchen"), t.murmured)
 	await hushed.call()
 	below.call()
 	await frames(10)
 	up.call()
-	ok("a new climb is a new visit, so the climb line comes again", await said.call("came up"), t.murmured)
+	ok("and neither is said again at the next climb", not await said.call("upstairs") and not await said.call("kitchen"), t.murmured)
 	await hushed.call()
 	var fire: Vector3 = B.frame(135, B.C) * Vector3(0, 0.7, 2.5)
 	var from: Vector2 = B.flat2(fire).move_toward(B.flat2(B.C), 1.3)
 	view(from, fire)
-	ok("looking into the downstairs fire draws a line about the little fire", await said.call("little fire"), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
+	ok("looking into the downstairs fire draws a line about the little fire", await said.call("smallFire"), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
 	await hushed.call()
 	below.call()
 	await frames(10)
 	view(from, fire)
-	ok("and only the once", not await said.call("little fire"), t.murmured)
+	ok("and only the once", not await said.call("smallFire"), t.murmured)
 	folk.told = null
 	t.ambient = false
 

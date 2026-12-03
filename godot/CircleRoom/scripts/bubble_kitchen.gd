@@ -143,8 +143,8 @@ func _process(_dt: float) -> void:
 		window_fill.light_energy = day.light_energy * WINDOW_FILL
 
 # FWI-179: the lines are in web/shared/companions (room.upstairs, room.kitchen, room.smallFire), said through the
-# together hook noticed(). Once per visit: a line as you come up into the kitchen, Juniper's welcome after it (retried
-# until it can be said, while you are still up there), and once, when you first stop to look at the small fire downstairs.
+# together hook noticed(). Once per visit (a run of the game): a line the first time you come up into the kitchen,
+# Juniper's welcome after it (retried until it can be said, while you are up there), and once, when you first stop to look at the small fire downstairs.
 var up_visit := false
 var welcomed := false
 var fire_seen := false
@@ -159,10 +159,7 @@ func _remarks() -> void:
 	var me = room.player
 	if t == null or me == null:
 		return
-	var up: bool = me.floor_y > FLOOR - 0.05 and in_kitchen(me.pos)
-	if not up:
-		up_visit = false        # back down: the next time up is a new visit
-		welcomed = false
+	var up: bool = me.floor_y > FLOOR - 0.05 and in_kitchen(me.pos)      # once a visit: not again at every climb
 	if not t.ambient or t.busy or t.menu_open or t.in_bed or t.duet_on or t.talking > 0.0 or me.up:
 		fire_watch = 0.0
 		return
