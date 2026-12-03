@@ -5,6 +5,7 @@ extends RefCounted
 ## Straight after the model is in: shapes and surfaces.
 static func model(room: Node3D) -> void:
 	_inside_out(room)
+	_packed_metal(room)
 	if room.data.kit == "tower":
 		_reveals(room)
 	match room.id:
@@ -18,6 +19,43 @@ static func model(room: Node3D) -> void:
 			_greenhouse(room)
 
 	_quiet(room)
+
+## FWI-223 (L2, L4): the hearth armchair, the ottoman, the commode and the chests drew flat black. Their roughness/metal
+## picture is packed metal-in-red, roughness-in-green, occlusion-in-blue, but the glTF importer reads metal from blue,
+## and there it is a solid 253: fully metal everywhere, so nothing to reflect and black. Where a picture is that way
+## round, read the metal from red.
+static func _packed_metal(room: Node3D) -> void:
+	var done := {}
+	for mi in room.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null:
+			continue
+		for i in m3.mesh.get_surface_count():
+			var mat: Material = m3.get_surface_override_material(i)
+			if mat == null:
+				mat = m3.mesh.surface_get_material(i)
+			if not mat is StandardMaterial3D or done.has(mat):
+				continue
+			done[mat] = true
+			var sm := mat as StandardMaterial3D
+			if sm.metallic_texture == null or sm.metallic_texture_channel != BaseMaterial3D.TEXTURE_CHANNEL_BLUE:
+				continue
+			var img: Image = sm.metallic_texture.get_image()
+			if img == null:
+				continue
+			if img.is_compressed():
+				if img.decompress() != OK:
+					continue
+			img.resize(16, 16)
+			var r := 0.0
+			var b := 0.0
+			for y in 16:
+				for x in 16:
+					var c := img.get_pixel(x, y)
+					r += c.r
+					b += c.b
+			if b / 256.0 > 0.9 and r / 256.0 < 0.2:
+				sm.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 
 ## The web rooms draw their lamps' shadows once and keep them. Here a lamp draws its shadow again, all six ways, in every
 ## frame that anything casting one moves in its reach: the library's floating books and its clock's pendulum did that to
