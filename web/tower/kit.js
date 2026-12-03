@@ -361,7 +361,7 @@ function start(cfg) {
     else { player.yaw += dx * .004; player.pitch = clamp(player.pitch - dy * .004, -1.3, 1.3); }
   });
   canvas.addEventListener('pointerup', e => {
-    if (drag && drag.moved < 8 && !drag.walk) { if (focus) use(); else if (!orbit && e.pointerType === 'mouse' && canvas.requestPointerLock) canvas.requestPointerLock(); }
+    if (drag && drag.moved < 8 && !drag.walk) { if (focus) use(); else if (!orbit && e.pointerType === 'mouse' && canvas.requestPointerLock) { try { const lk = canvas.requestPointerLock(); if (lk && lk.catch) lk.catch(() => {}); } catch (e) {} } }
     drag = null;
   });
   canvas.addEventListener('wheel', e => { if (orbit) { orbit.dist = clamp(orbit.dist * (1 + e.deltaY * .001), orbit.min, orbit.max); e.preventDefault(); } }, { passive: false });
