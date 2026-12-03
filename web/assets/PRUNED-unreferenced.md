@@ -524,3 +524,26 @@ textiles-wash/side_table.glb
 textiles-wash/spinning_wheel.glb
 textiles-wash/stool_chinese.glb
 textiles-wash/stool_folding.glb```
+
+## Put back on 3 Dec 2026
+
+These were pruned but are loaded by code (the Godot bubble kitchen, the Lantern Bath's tile AO maps, tool scripts and the clothing-closet viewer), so they were restored when the prune was merged:
+
+- `web/assets/architecture/stone_fire_pit.glb`
+- `web/assets/architecture/textures/castle_wall_varriation/castle_wall_varriation_arm_1k.jpg`
+- `web/assets/architecture/textures/castle_wall_varriation/castle_wall_varriation_diff_1k.jpg`
+- `web/assets/architecture/textures/castle_wall_varriation/castle_wall_varriation_nor_gl_1k.jpg`
+- `web/assets/bulk-decor/decor-and-art/concrete_cat_statue.glb`
+- `web/assets/bulk-textures/roof-tiles/acg-tiles-3-tiles070/ao.jpg`
+- `web/assets/bulk-textures/roof-tiles/acg-tiles-4-tiles099/ao.jpg`
+- `web/assets/clothing-closet/bench-painted-wood.glb`
+- `web/assets/clothing-closet/boots-rubber.glb`
+- `web/assets/clothing-closet/chest-treasure.glb`
+- `web/assets/clothing-closet/gloves-garden.glb`
+- `web/assets/clothing-closet/hat-fishermans.glb`
+- `web/assets/clothing-closet/rack-worn-metal.glb`
+- `web/assets/clothing-closet/shoe-variants.glb`
+- `web/assets/furniture/wall-shelf/shelf_01.glb`
+- `web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb`
+- `web/assets/g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb`
+- `web/assets/plants-instruments/wicker_basket_01.glb`
