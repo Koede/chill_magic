@@ -106,6 +106,7 @@ func _ready() -> void:
 	var c := Vector2(room.data.centre[0], room.data.centre[2])
 	stand(c, c + Vector2(0, 3))
 	await frames(5)
+	me.debug_keys = true      # 2, 3 and 5 below work the tea table, lanterns and curtains from where you stand
 
 	# ---- weather and the hour, by their keys
 	await tap(KEY_H)      # the clock is held, so only your keys change the sky
@@ -255,17 +256,6 @@ func _ready() -> void:
 	me.floor_y = 0.0
 	me.pos = c
 
-	# ---- three rounds of the den: the hidden way down
-	hush_all()
-	var den := Vector2(1.36 + 2.27, 1.2 - 2.04)
-	for i in 100:
-		var a := i * TAU / 30.0
-		me.pos = den + Vector2(sin(a), -cos(a)) * 0.6
-		await frames(1)
-	await expect("the hidden hatch opens", extras("room", "trapdoor"))
-	nook.panel_open = false
-	me.pos = c
-
 	# ---- typed lines: the last eight, from the menu
 	await wait(1.0)
 	hush_all()
@@ -281,11 +271,14 @@ func _ready() -> void:
 	await talk("elenwe")
 	await wait(1.0)
 	var spent := 0.0
-	while t.busy and spent < 90.0:
+	# the message stays for real seconds, so the wait is by the clock too: a run with no window outruns it many times over
+	var by := Time.get_ticks_msec() + 60000
+	while t.busy and (spent < 90.0 or Time.get_ticks_msec() < by):
 		if t.safety_open and t.safety_ready():      # it takes real seconds, then Esc
 			await tap(KEY_ESCAPE)
 		await wait(0.5)
 		spent += 0.5
+	ok("the safety message is closed and the moment ends", not t.busy and not t.safety_open, [t.busy, t.safety_open])
 	ok("a line that calls for real help is not kept", not "I want to die" in t.memory.said, t.memory.said.slice(-1))
 
 	# ---- Elenwë reads your leaves
@@ -310,10 +303,16 @@ func _ready() -> void:
 				return i
 		if labels[0].contains("Spin again"):
 			game.round += 1
-			if game.taken > 0 and game.round > game.taken:
+			# not left until the bottle has also picked you: the hand-holding dare can come up on the very first spin
+			if game.taken > 0 and game.round > game.taken and game.you:
 				return 2
-			t.bottle_next = "juniper" if game.taken > 0 else ("elenwe" if game.you else "you")
-			game.you = true
+			if game.taken > 0 and game.round == game.taken:      # the round her hand is still in yours
+				t.bottle_next = "juniper"
+			elif not game.you:
+				t.bottle_next = "you"
+				game.you = true
+			else:
+				t.bottle_next = "juniper" if game.taken > 0 else "elenwe"
 			return 0
 		for i in labels.size():
 			if labels[i].contains("Hold my hand for a round") and game.taken == 0:

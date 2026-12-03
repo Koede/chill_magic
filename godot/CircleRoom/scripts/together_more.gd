@@ -474,7 +474,7 @@ func hug_spots(whos: Array) -> Dictionary:
 		for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8, PI]:
 			var dir := ahead.rotated(turn)
 			var spots: Array = spread.map(func(a): return me.pos + dir.rotated(a) * dist)
-			if not spots.all(func(s): return me.clear_at(s) and folk.open_at(s) and me.clear_at(me.pos.lerp(s, 0.5))):
+			if not spots.all(func(s): return me.clear_at(s) and folk.open_at(s) and not folk.taken(s, whos) and me.clear_at(me.pos.lerp(s, 0.5))):
 				continue
 			if whos.size() == 1:
 				return {whos[0]: spots[0]}
@@ -536,6 +536,8 @@ func end_hug(spots: Dictionary) -> void:
 		f.tilt_to = 0.0
 		f.hands = null
 		var s: Vector2 = me.collide(me.pos + (spots[n] - me.pos).normalized() * 0.92)
+		if folk.taken(s, spots.keys()):      # the one who did not hug is standing there
+			s = spot_near(n, 0.92)
 		folk.scene_pose(n, "stand", s, yaw_to_you(s), 0.6)
 	await wait(0.65)
 
@@ -776,8 +778,13 @@ func stargaze() -> void:
 	var yaw0: float = me.yaw
 	var ahead := Vector2(-sin(yaw0), -cos(yaw0))
 	var side := Vector2(-ahead.y, ahead.x)
+	# each takes the side with the shorter walk home from it (furniture and all), so that neither has to cross the other
+	var spot := func(sg: float) -> Vector2: return me.collide(me.pos + side * 0.48 * sg + ahead * 0.35)
+	var way := func(n: String, sg: float) -> float: return folk.walk_length(spot.call(sg), folk.home_point(folk.figures[n]), me.pos)
+	var left_one: float = -1.0 if way.call("elenwe", -1.0) + way.call("juniper", 1.0) <= way.call("elenwe", 1.0) + way.call("juniper", -1.0) else 1.0
+	var sides := {"elenwe": left_one, "juniper": -left_one}
 	for n in NAMES:
-		var s: Vector2 = me.collide(me.pos + side * (-0.48 if n == "elenwe" else 0.48) + ahead * 0.35)
+		var s: Vector2 = spot.call(sides[n])
 		folk.scene_take(n)
 		folk.scene_walk(n, s, me.pos)
 	var left := 10.0
@@ -789,7 +796,7 @@ func stargaze() -> void:
 	for n in NAMES:
 		var f: Dictionary = folk.figures[n]
 		var s: Vector2 = f.at
-		folk.scene_pose(n, "stand", s, yaw0 + (-0.5 if n == "elenwe" else 0.5), 0.4)
+		folk.scene_pose(n, "stand", s, yaw0 + 0.5 * sides[n], 0.4)
 		f.nod_to = -0.3
 		_look_up(n, base)
 	cam = {"look": func(): return sky.at, "k": 1.3}
@@ -809,7 +816,7 @@ func stargaze() -> void:
 			var s: Vector2 = me.pos + (f.at - me.pos).normalized() * 0.34
 			folk.scene_pose(lean, "stand", s, f.yaw, 0.55)
 			await wait(0.6)
-			f.tilt_to = 0.24 if lean == "elenwe" else -0.24
+			f.tilt_to = -0.24 * sides[lean]      # toward you
 			f.nod_to = 0.0
 			f.look_point = null
 			face(lean, "blush", 0.8)

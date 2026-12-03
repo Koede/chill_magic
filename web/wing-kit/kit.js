@@ -284,7 +284,7 @@ function start(cfg, $, base) {
   document.addEventListener('pointerlockchange', () => { P.locked = document.pointerLockElement === canvas; });
   canvas.addEventListener('mousedown', ev => { if (!entered || overlayOpen) return; mouseDown = { x: ev.clientX, y: ev.clientY }; dragged = false; });
   window.addEventListener('mouseup', () => {
-    if (mouseDown && !dragged && !P.locked && canvas.requestPointerLock && matchMedia('(pointer:fine)').matches) { try { canvas.requestPointerLock(); } catch (e) {} }
+    if (mouseDown && !dragged && !P.locked && canvas.requestPointerLock && matchMedia('(pointer:fine)').matches) { try { const lk = canvas.requestPointerLock(); if (lk && lk.catch) lk.catch(() => {}); } catch (e) {} }      // a refused lock (a sandboxed frame, a page not in focus) rejects its promise
     mouseDown = null;
   });
   window.addEventListener('mousemove', ev => {
@@ -622,6 +622,11 @@ function start(cfg, $, base) {
     b.blur();
   });
   E.go = function (url, stuck) {
+    const no = () => E.note(stuck || 'The door will not budge. That part of the castle is not built yet.');
+    if (window.Wrenhaven && Wrenhaven.embedded) {   // inside the game shell the shell swaps areas; a door it does not know is stuck
+      if (!Wrenhaven.can(url)) return no();
+      $('fade').classList.add('on'); setTimeout(() => { if (!Wrenhaven.go(url)) { $('fade').classList.remove('on'); no(); } }, 700); return;
+    }
     fetch(url, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; $('fade').classList.add('on'); setTimeout(() => { location.href = url; }, 700); })
       .catch(() => E.note(stuck || 'The door will not budge. That part of the castle is not built yet.'));
   };

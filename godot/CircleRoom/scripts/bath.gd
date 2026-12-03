@@ -41,6 +41,7 @@ func _ready() -> void:
 	_glows()
 	_hide_stray_figures(room)
 	Cloth.dress_room(room)      # terry towels and the settee throw
+	Cloth.soften_furniture(room)      # the settee, vanity and caddies lose their knife edges
 	_people()
 	water = BathWater.new()
 	add_child(water)

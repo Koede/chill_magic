@@ -8,7 +8,7 @@ const A = Cozy.create({
   title: 'Elenwë’s Room',
   intro: 'Her small sage-green room in the cedars. Everything folds: the bureau opens into a desk, a tea tray swings out of the window seat, the stool slides from the vanity, and something is hiding behind the wardrobe. She has stepped out. The tea is still warm.',
   where: 'Elenwë’s Room · second floor, north',
-  start: { x: .85, z: 4.0, yaw: -.75 }, bounds: [0, 0, 4.2, 4.4], soundRoom: 'elenwe', ambienceRoom: 'study', rainVol: .3,
+  start: { x: .95, z: 4.0, yaw: -.75 }, bounds: [0, 0, 4.2, 4.4], soundRoom: 'elenwe', ambienceRoom: 'study', rainVol: .3,
 });
 if (!A) return;
 Cozy.props(A);
@@ -79,7 +79,8 @@ A.use({ id: 'tray', obj: [trayArm], label: () => S.tray ? 'slide the tea tray ba
   S.tray = !S.tray; A.sfx(S.tray ? 'tea/cup_clink_1' : 'foley/drawer_open', .5);
   A.to(trayArm.scale, { x: S.tray ? 1 : .2, y: S.tray ? 1 : .2, z: S.tray ? 1 : .2 }, .9, null); A.to(trayArm.position, { z: S.tray ? .22 : -.12, y: S.tray ? .52 : .3 }, .9, null);
   if (S.tray) A.note('A tea tray swings out from under the window seat, a pot and one cup still warm.', 'She leaves it out when she is expecting you.'); } });
-A.use({ id: 'windowseat', obj: [A.proxy(1.6, .3, .55, 2.1, .6, .28)], label: 'look at the window seat', dist: 2.4, act() { A.note('Her window seat, with pillows and a little dent where she reads.', 'She reads aloud here, and sometimes falls asleep with the book on her face.'); } });
+// the seat's pick box stops short of the embroidery hoop at its left end, with a strip under it along the front
+A.use({ id: 'windowseat', obj: [A.proxy(1.05, .3, .55, 2.375, .6, .28), A.proxy(.55, .12, .55, 1.575, .38, .28)], label: 'look at the window seat', dist: 2.4, act() { A.note('Her window seat, with pillows and a little dent where she reads.', 'She reads aloud here, and sometimes falls asleep with the book on her face.'); } });
 // embroidery hoop (castle), jay feather quill, shells and candle stubs on the sill
 const hoop = A.grp(1.65, .53, .42); const hr = new T.Mesh(new T.TorusGeometry(.09, .008, 6, 24), A.mat(0xb08a58, { rough: .6 })); hr.rotation.x = -Math.PI / 2 + .3; hr.position.y = .05; hoop.add(hr);
 const hc = A.plane(.17, .17, new T.MeshBasicMaterial({ map: A.canvasTex(128, 128, (g) => { g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#7a8a6a'; g.fillRect(24, 70, 80, 36); g.fillStyle = '#8a7a6a'; g.fillRect(34, 40, 18, 34); g.fillRect(76, 34, 18, 40); g.fillStyle = '#b89a6a'; g.fillRect(52, 54, 24, 22); g.strokeStyle = '#d06a6a'; g.beginPath(); g.moveTo(64, 20); g.lineTo(64, 34); g.stroke(); }) }), 0, .05, 0, 0, hoop); hc.rotation.x = -Math.PI / 2 + .3;

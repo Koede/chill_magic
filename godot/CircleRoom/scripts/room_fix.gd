@@ -4,7 +4,8 @@ extends Node3D
 ## nothing joining them; the hair-thin gaps under the dressed stones of the arches, where the curve of the recess and
 ## the curve of the stones are cut into different numbers of pieces; the corners of floor missed at those two ends; the
 ## edges of the den's hidden panel and the rim of its skylight; the slits in the roof either side of each rafter; and the
-## hairlines where one piece of plaster meets another.
+## hairlines where one piece of plaster meets another. It also hangs small pictures on the stretches of plaster that were
+## bare (FWI-130): the hallway's own little paintings and brass frames (scripts/castle_run.gd).
 
 # the plaster shell: the tower's wall, the arched recesses and their backs, and the den
 const PLASTER := ["n2", "n5", "n6", "n64", "n65", "n185", "n186", "n242", "n243", "n268", "n336", "n337", "n1495", "n1496",
@@ -33,6 +34,7 @@ func setup(room: Node3D) -> void:
 	_flush_panel(room)
 	_rafter_backs()
 	_lips.call_deferred(room)      # once the kitchen has cut its arch out of the wall (bubble_kitchen.gd)
+	_pictures()
 
 # The shell's pieces meet edge to edge, but some are cut where their neighbour is not, and the import rounds each piece's
 # corners on its own. Here and there one of a pixel's two samples fell between two triangles and showed what is behind
@@ -183,8 +185,8 @@ func _wall_material(room: Node3D, a: Vector3, b: Vector3) -> BaseMaterial3D:
 				return n.get_active_material(i) as BaseMaterial3D
 	return null
 
-# The hidden panel in the den was cut a hair inside the wall, and the dark behind it drew a line down either edge. Set flush,
-# nothing marks it, which is what the web room means by it. (Plan: den middle 2.04, 2.27, radius 1.2; panel from 286 degrees.)
+# The web room's hidden panel in the den, plain wall here, was cut a hair inside the wall, and the dark behind it drew a line
+# down either edge. Set flush, nothing marks it. (Plan: den middle 2.04, 2.27, radius 1.2; panel from 286 degrees.)
 func _flush_panel(room: Node3D) -> void:
 	var middle := Vector3(centre.x + 2.27, 0, centre.z - 2.04)
 	var a := deg_to_rad(286.0)
@@ -242,6 +244,57 @@ func _rafter_backs() -> void:
 				st.set_normal(n)
 				st.add_vertex(v)
 	_add(st.commit(), m, "RafterBacks")
+
+# ---------------------------------------------------------------- pictures on the bare plaster
+const Castle := preload("res://scripts/castle.gd")
+const DEN_MIDDLE := Vector2(2.27, -2.04)      # from the tower's middle
+const DEN_RAIL := 1.56                        # the den's picture rail, from the main floor
+# in the den, by bearing round its middle: which painting, its width and height, and how high its middle hangs
+const DEN_PICTURES := [[-24.0, 1, 0.21, 0.28, 1.14], [-2.0, 2, 0.27, 0.36, 1.1], [20.0, 0, 0.18, 0.24, 1.2], [84.0, 1, 0.15, 0.2, 1.31]]
+const DEN_RAILS := [[-36.0, 28.0], [76.0, 92.0]]
+
+var pictures: Array[Node3D] = []
+
+func _pictures() -> void:
+	var paintings: GDScript = load("res://scripts/castle_run.gd")
+	var den := Vector3(centre.x + DEN_MIDDLE.x, 0, centre.z + DEN_MIDDLE.y)
+	for r in DEN_RAILS:
+		var run := PackedVector3Array()
+		for i in 25:
+			var a := deg_to_rad(lerpf(r[0], r[1], i / 24.0))
+			run.append(den + Vector3(sin(a) * 1.184, DEN_RAIL, -cos(a) * 1.184))
+		Castle.part(self, Castle.tube(run, 0.011, 8), Castle.mat("oak"))
+	for p in DEN_PICTURES:
+		var a := deg_to_rad(p[0])
+		var g := _frame(paintings, den + Vector3(sin(a) * 1.18, p[4], -cos(a) * 1.18), -a, p[1], p[2], p[3])
+		var top: float = p[3] * 0.5 + 0.04
+		for x in [-0.3, 0.3]:      # two cords up to the rail
+			Castle.rod(g, Vector3(x * p[2], top, 0.012), Vector3(0, DEN_RAIL - p[4], 0.008), 0.0022, Castle.mat("iron"), 6)
+	# left of the little window's curtain, on the flat stretch
+	var th := deg_to_rad(FLAT_TH)
+	_frame(paintings, at(th, RAD - 0.002, 1.5) + Vector3(cos(th), 0, sin(th)) * -0.565, -th, 0, 0.14, 0.187)
+	# high on the pier between the kitchen's arch and the bed's
+	var a := deg_to_rad(245.4)
+	_frame(paintings, at(a, RAD - 0.006, 1.8), -a, 2, 0.12, 0.16)
+
+# a small painting in a brass frame, its back to the wall at `where`, facing `turn` round
+func _frame(paintings: GDScript, where: Vector3, turn: float, which: int, w: float, h: float) -> Node3D:
+	var g := Node3D.new()
+	g.name = "Picture%d" % pictures.size()
+	add_child(g)
+	g.position = where
+	g.rotation.y = turn
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = paintings._painting(which)
+	paint.roughness = 0.8
+	var q := QuadMesh.new()
+	q.size = Vector2(w, h)
+	Castle.part(g, q, paint, Vector3(0, 0, 0.014))
+	var edge := 0.026
+	Castle.part(g, Castle.surround(w, h, edge, 0.022, false), Castle.mat("brass"), Vector3(0, -h * 0.5, 0.0))
+	Castle.box(g, Vector3(-w * 0.5 - edge, -h * 0.5 - edge, 0.0), Vector3(w * 0.5 + edge, -h * 0.5, 0.022), Castle.mat("brass"))
+	pictures.append(g)
+	return g
 
 func _add(mesh: Mesh, m: Material, title: String) -> void:
 	var mi := MeshInstance3D.new()

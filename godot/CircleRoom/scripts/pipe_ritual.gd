@@ -57,6 +57,8 @@ var draws := 0
 var level := 0.0
 var holder := "elenwe"
 var guest := {}
+var gripped := ""            # whose hand is closed round the pipe, and how her fingers lay before
+var loose := {}
 var shapes := []
 var time := 0.0
 var busy := 0.0
@@ -209,6 +211,7 @@ func _ui() -> void:
 	hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint.add_theme_constant_override("outline_size", 6)
 	ui.add_child(hint)
+	BathUse.back_prompt(hint, 0.83)
 	list.anchor_left = 0.74      # up in the corner, above their heads and clear of the matches
 	list.anchor_right = 0.98
 	list.anchor_top = 0.02
@@ -272,6 +275,7 @@ func _reset() -> void:
 	exhale = 0.0
 	draws = 0
 	guest = {}
+	_let_go()
 	busy = 0.0
 	pipe.global_transform = pipe_home
 	for n in [ground, fill, ember, thumb]:
@@ -782,6 +786,78 @@ func _reach(who: String, goal_world: Vector3, arm := "") -> void:
 	_aim(skel, up_, low, elbow - a)
 	_aim(skel, low, hand, a + d * length - skel.get_bone_global_pose(low).origin)
 
+# her pipe hand, palm up under the bowl with the fingers closed round it. It comes from her own side (aside), so it never
+# covers her face
+func _grip(who: String, aside: Vector3) -> void:
+	if not b.folk.has(WHO[who]):
+		return
+	if gripped != "" and gripped != who:
+		_let_go()
+	var skel := Folk._find_skel(b.folk[WHO[who]])
+	var sd := "R" if who == "wynn" else "L"
+	var hand := skel.find_bone("J_Bip_%s_Hand" % sd)
+	var base := skel.find_bone("J_Bip_%s_Middle1" % sd)
+	if hand < 0 or base < 0:
+		_reach(who, pipe.global_position - Vector3(0, 0.11, 0) + aside * 0.05)
+		return
+	var shoulder := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_UpperArm" % sd)).origin
+	var along := -aside * 0.8 if aside != Vector3.ZERO else (pipe.global_position - shoulder) * Vector3(1, 0, 1)
+	along = (along.normalized() + Vector3.UP * 0.2).normalized()
+	var palm := (Vector3.UP - along * along.y).normalized()
+	var low := skel.find_bone("J_Bip_%s_LowerArm" % sd)
+	if gripped == "":
+		gripped = who
+		for finger in ["LowerArm", "Hand", "Thumb1", "Thumb2", "Thumb3", "Index1", "Index2", "Index3", "Middle1", "Middle2", "Middle3",
+				"Ring1", "Ring2", "Ring3", "Little1", "Little2", "Little3"]:
+			var i := skel.find_bone("J_Bip_%s_%s" % [sd, finger])
+			if i >= 0:
+				loose[i] = skel.get_bone_pose_rotation(i)
+	skel.set_bone_pose_rotation(low, skel.get_bone_rest(low).basis.get_rotation_quaternion())     # so no twist builds up
+	_reach(who, pipe.global_position - along * 0.075 - palm * 0.026)
+	var into := skel.global_basis.orthonormalized().inverse()
+	var f := into * along
+	var n := into * palm
+	var fr := (skel.get_bone_global_rest(base).origin - skel.get_bone_global_rest(hand).origin).normalized()
+	var nr := into * Vector3.DOWN                                   # her model rests with the palms down
+	nr = (nr - fr * nr.dot(fr)).normalized()
+	var turn := Basis(f, n, f.cross(n)) * Basis(fr, nr, fr.cross(nr)).transposed()
+	var want := (turn * skel.get_bone_global_rest(hand).basis.orthonormalized()).orthonormalized()
+	# the forearm takes half of the turn about its own length, so the wrist is not wrung
+	var fore := skel.get_bone_global_pose(low).basis.orthonormalized()
+	var axis := (skel.get_bone_global_pose(hand).origin - skel.get_bone_global_pose(low).origin).normalized()
+	var off := (want * (fore * skel.get_bone_rest(hand).basis.orthonormalized()).inverse()).get_rotation_quaternion()
+	var part := axis * axis.dot(Vector3(off.x, off.y, off.z))
+	var twist := Quaternion(part.x, part.y, part.z, off.w)
+	if twist.length_squared() > 0.0001:
+		twist = twist.normalized()
+		if twist.w < 0.0:
+			twist = -twist
+		fore = Basis(Quaternion.IDENTITY.slerp(twist, 0.5)) * fore
+		var elbow := skel.get_bone_global_pose(skel.get_bone_parent(low)).basis.orthonormalized()
+		skel.set_bone_pose_rotation(low, (elbow.inverse() * fore).get_rotation_quaternion())
+	skel.set_bone_pose_rotation(hand, (fore.inverse() * want).get_rotation_quaternion())
+	for finger in ["Index", "Middle", "Ring", "Little", "Thumb"]:
+		var bends: Array = [f * 0.5 + n * 0.8, f * 0.2 + n, n] if finger == "Thumb" else [f + n * 0.25, f * 0.6 + n * 0.8, n - f * 0.2]
+		var chain: Array[int] = []
+		for k in [1, 2, 3]:
+			var i := skel.find_bone("J_Bip_%s_%s%d" % [sd, finger, k])
+			if i >= 0:
+				skel.set_bone_pose_rotation(i, skel.get_bone_rest(i).basis.get_rotation_quaternion())
+				chain.append(i)
+		for k in chain.size():
+			var tips := skel.get_bone_children(chain[k])
+			if not tips.is_empty():
+				_aim(skel, chain[k], tips[0], (bends[k] as Vector3).normalized())
+
+# her fingers go back to how they lay before she took the pipe
+func _let_go() -> void:
+	if gripped != "" and b.folk.has(WHO[gripped]):
+		var skel := Folk._find_skel(b.folk[WHO[gripped]])
+		for i in loose:
+			skel.set_bone_pose_rotation(i, loose[i])
+	gripped = ""
+	loose = {}
+
 func _aim(skel: Skeleton3D, i: int, j: int, dir: Vector3) -> void:
 	var a := skel.get_bone_global_pose(i).origin
 	var now := (skel.get_bone_global_pose(j).origin - a).normalized()
@@ -814,6 +890,7 @@ func holding() -> bool:
 	return fake_hold or Slot.down(self, KEY_E) or Slot.down(self, KEY_SPACE)
 
 func _process(dt: float) -> void:
+	hint.visible = hint.text != ""
 	var k := minf(dt, DebugFilm.max_step) * quick
 	time += k
 	if shapes.size() or smoke.live or glint.live or active:
@@ -912,7 +989,9 @@ func _process(dt: float) -> void:
 		pipe.global_transform = pipe.global_transform.interpolate_with(want, 1.0 - exp(-4.0 * k))
 		var hand_to := guest.get("who", holder) as String
 		if hand_to != "":
-			_reach(hand_to, pipe.global_position - Vector3(0, 0.11, 0) + aside * 0.05)      # the wrist sits under the bowl, clear of her face
+			_grip(hand_to, aside)
+		if gripped != "" and gripped != hand_to:
+			_let_go()
 		acting.step(k)
 	flame.visible = lit
 	flame_light.light_energy = 0.5 * (0.9 + 0.1 * sin(time * 23.0)) if lit else 0.0

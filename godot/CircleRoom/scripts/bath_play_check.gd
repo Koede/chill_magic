@@ -32,6 +32,9 @@ func face_to(from: Vector2, label: String) -> bool:
 	await wait(0.3)
 	var good: bool = b.use.label.text == "[E] " + label
 	ok("prompt: " + label, good, b.use.label.text)
+	var card: Rect2 = b.use.label.get_global_rect()
+	var wide: float = b.use.label.get_viewport_rect().size.x
+	ok("on a dark card that hugs the words: " + label, b.use.label.is_visible_in_tree() and b.use.label.has_theme_stylebox_override("normal") and card.size.x < wide * 0.75 and absf(card.get_center().x - wide * 0.5) < 2.0 and card.position.x > 0.0, card)
 	return good
 
 func _ready() -> void:
