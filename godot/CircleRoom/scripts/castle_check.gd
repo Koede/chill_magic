@@ -10,6 +10,7 @@ const Castle := preload("res://scripts/castle.gd")
 var bad := 0
 var good_count := 0
 var leads := {}      # room id -> rooms its doors were seen to reach
+var walks := {}      # room id -> lines: how far it is on foot from one of its doors to another
 
 func ok(what: String, good: bool, about = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(about))
@@ -54,6 +55,42 @@ func shot(n: String) -> void:
 	await frames(4)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://shots/castle_%s.png" % n)
+
+# metres on foot between two spots of this room on one floor, by its walking grid; below 0 for no way
+func walk_length(me, a: Vector2, b: Vector2, lv: int) -> float:
+	var g: Dictionary = here().data.grid
+	var cell_of := func(p: Vector2) -> Vector2i: return Vector2i(roundi((p.x - g.x0) / g.cell), roundi((p.y - g.z0) / g.cell))
+	var start: Vector2i = cell_of.call(a)
+	var goal: Vector2i = cell_of.call(b)
+	var far := {start: 0.0}
+	var todo: Array[Vector2i] = [start]
+	var i := 0
+	while i < todo.size():
+		var c := todo[i]
+		i += 1
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+			var n: Vector2i = c + d
+			var long: float = far[c] + Vector2(d).length()
+			if long < far.get(n, 1e18) - 0.001 and me.cell(g.x0 + n.x * g.cell, g.z0 + n.y * g.cell, lv):
+				far[n] = long
+				todo.append(n)
+	return far[goal] * g.cell if far.has(goal) else -1.0
+
+# every pair of this room's live doors
+func measure(id: String, doors: Dictionary) -> void:
+	var names: Array = doors.keys().filter(func(n): return Castle.live(id, doors[n]) and doors[n].has("arrive"))
+	var lines := []
+	for i in names.size():
+		for j in range(i + 1, names.size()):
+			var a: Array = doors[names[i]].arrive
+			var b: Array = doors[names[j]].arrive
+			var pair := "%s: door '%s' to door '%s'" % [id, names[i], names[j]]
+			if int(a[3]) != int(b[3]):
+				lines.append(pair + ": on different floors (by its stair)")
+				continue
+			var m := walk_length(here().player, Vector2(a[0], a[1]), Vector2(b[0], b[1]), int(a[3]))
+			lines.append(pair + (": %.1f m" % m if m >= 0.0 else ": no way on foot on that floor"))
+	walks[id] = lines
 
 # floor you can walk to from where you stand, on this floor
 func reach(me, lv: int, from: Vector2) -> Dictionary:
@@ -151,6 +188,8 @@ func _ready() -> void:
 				continue
 			await frames(20)
 			var r = here()
+			if not walks.has(id):
+				measure(id, rooms[id].doors)
 			var i := -1
 			for e in Castle.doors(r):
 				if is_same(e[1], d):
@@ -211,5 +250,12 @@ func _ready() -> void:
 					seen[n] = true
 					todo.append(n)
 		ok("from %s the tower can be walked to" % id, seen.has("circle"), seen.keys())
+	var count := 0
+	print("walk lengths, door to door inside each built room:")
+	for id in walks:
+		for line in walks[id]:
+			print("WALK " + line)
+			count += 1
+	ok("walk lengths between the doors of the built rooms are reported", count > 0, count)
 	print("CASTLE CHECK DONE: %d passed, %d failed" % [good_count, bad])
 	Slot.finish(self, bad)

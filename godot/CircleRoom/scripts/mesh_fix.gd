@@ -12,7 +12,6 @@ const INSIDE_OUT := ["n2001", "n2009", "n265", "n260", "n255", "n1970", "n1942",
 	"n2132", "n234", "n232", "n257", "n1871", "n1877", "n2016", "n166", "n230", "n224", "n227", "n266", "n2454", "n2474", "n2450",
 	"n2462", "n2470", "n2458", "n2466", "n1988"]
 const FLOOR_CUSHIONS := ["n1608", "n1609", "n1610", "n1611", "n1612", "n1613", "n1512", "n1513", "n1514", "n2905", "n2906"]
-const BACK_PILLOWS := ["n1515", "n1516"]
 const BAY_PILLOWS := ["n305", "n306", "n307"]      # the Sea Bay's three pillows (squashed balls)
 const LEANING := ["n2440", "n2443", "n2446"]      # bed pillows that hung flat in the air above the others
 # the eleven rim candles of the bath (lb-furnish.js candleSpots), 0.13 m tall
@@ -63,8 +62,6 @@ func _circle(room: Node3D) -> void:
 	_scale("n1504", Vector3(2.44, 2.44, 1))
 	for k in FLOOR_CUSHIONS:
 		_floor_cushion(k)
-	for k in BACK_PILLOWS:
-		_back_pillow(k)
 	for k in BAY_PILLOWS:
 		_pillow(k)
 	for k in ["n303", "n304"]:
@@ -78,6 +75,92 @@ func _circle(room: Node3D) -> void:
 		_log("n%d" % i, i)
 	_books(room)
 	_bulbs(room)
+	_under_vault(room)
+	_clear_globes(room)
+
+# the two bookcases in the desk alcove stood square into its arch, their outer tops cut off by the vault in a ragged line
+# (FWI-199): their sides, backs and top boards are cut again to the curve, and a moulding follows it over the corner
+const VAULT := Vector3(0.748, 1.35, 0.624)      # the alcove's arch, a hair inside: half width, spring, rise
+const CASES := ["n106", "n107", "n108", "n68", "n70", "n71"]
+const CASE_TOPS := ["n107", "n70"]
+
+# A lantern's globe, a finger's breadth from its own light, threw a shadow over the whole wall, with hard pale triangles
+# where the light slipped between its faces (FWI-126): the glass casts none, and nor does the brass round it, whose handle
+# would otherwise draw a great arc across the plaster. All its light getting out would then wash the room, so the lamp is
+# turned down to keep the walls near what they were.
+const GLOBE_LAMP := 0.3
+func _clear_globes(room: Node3D) -> void:
+	var sky = room.get_node_or_null("Sky")
+	var dimmed := []
+	for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		var m: Material = mi.get_active_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null
+		if m == null or not m.resource_name.begins_with("Lantern_01"):
+			continue
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not m.resource_name.ends_with("_glass"):
+			continue
+		var middle: Vector3 = mi.global_transform * mi.get_aabb().get_center()
+		for l in room.lamps:
+			if l in dimmed or not l[0].shadow_enabled or l[0].global_position.distance_to(middle) > 0.15:
+				continue
+			dimmed.append(l)
+			l[1] *= GLOBE_LAMP
+			l[0].light_energy = l[1]
+			for e in (sky.night_lamps if sky != null else []):      # the hour sets it again from what it noted at the start
+				if is_same(e[0], l):
+					e[1] *= GLOBE_LAMP
+
+func _arch(lower: float) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(-VAULT.x + lower, -0.1)])
+	for i in 97:
+		var a := PI - PI * i / 96.0
+		out.append(Vector2((VAULT.x - lower) * cos(a), VAULT.y + (VAULT.z - lower) * sin(a)))
+	out.append(Vector2(VAULT.x - lower, -0.1))
+	return out
+
+func _under_vault(room: Node3D) -> void:
+	var middle: float = room.data.centre[0]
+	var quads: GDScript = load("res://scripts/bubble_kitchen.gd")
+	for k in CASES:
+		var mi := nodes.get(k) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			push_warning("mesh fix: no bookcase piece " + k)
+			continue
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		var square := PackedVector2Array()
+		for c in [[box.position.x, box.position.y], [box.end.x, box.position.y], [box.end.x, box.end.y], [box.position.x, box.end.y]]:
+			square.append(Vector2(c[0] - middle, c[1]))
+		var shapes: Array = Geometry2D.intersect_polygons(square, _arch(0.0))
+		if k in CASE_TOPS:      # the moulding, from the top board's end down onto the side
+			var s := signf(box.get_center().x - middle)
+			var corner := PackedVector2Array([Vector2(s * 0.655, 1.42), Vector2(s * 0.745, 1.42), Vector2(s * 0.745, box.end.y), Vector2(s * 0.655, box.end.y)])
+			for under in Geometry2D.intersect_polygons(corner, _arch(0.0)):
+				shapes.append_array(Geometry2D.clip_polygons(under, _arch(0.03)))
+		var q = quads.Quads.new()
+		var back := mi.global_transform.affine_inverse()
+		var at := func(p: Vector2, z: float) -> Array:
+			return [back * Vector3(middle + p.x, p.y, z), Vector2(p.x + z, p.y)]
+		for shape: PackedVector2Array in shapes:
+			var tris := Geometry2D.triangulate_polygon(shape)
+			for z in [box.position.z, box.end.z]:
+				var out: Vector3 = back.basis * Vector3(0, 0, -1.0 if z == box.position.z else 1.0)
+				for i in range(0, tris.size(), 3):
+					q.quad([at.call(shape[tris[i]], z), at.call(shape[tris[i + 1]], z), at.call(shape[tris[i + 2]], z), at.call(shape[tris[i + 2]], z)], out)
+			var turn := -1.0 if Geometry2D.is_polygon_clockwise(shape) else 1.0
+			for i in shape.size():
+				var a := shape[i]
+				var b := shape[(i + 1) % shape.size()]
+				var n := Vector2(b.y - a.y, a.x - b.x) * turn
+				q.quad([at.call(a, box.position.z), at.call(b, box.position.z), at.call(b, box.end.z), at.call(a, box.end.z)], back.basis * Vector3(n.x, n.y, 0))
+		if not q.used:
+			continue
+		var wood := mi.get_active_material(0)
+		q.st.generate_tangents()
+		var cut: ArrayMesh = q.st.commit()
+		cut.surface_set_material(0, wood)
+		mi.set_surface_override_material(0, null)
+		mi.mesh = cut
+		done[cut] = true
 
 func _right_side_out(k: String) -> void:
 	if not nodes.has(k) or not (nodes[k] is MeshInstance3D):
@@ -222,36 +305,6 @@ func _floor_cushion(k: String) -> void:
 	_skin(st, rows, uvs)
 	st.generate_normals()
 	_swap(mi, st, m)
-
-# the room's own pillow (the bed's), fitted in place of a block or an egg of the same size
-func _back_pillow(k: String) -> void:
-	if not nodes.has(k) or not nodes.has("n2432") or not nodes[k].is_visible_in_tree():
-		return
-	var mi: MeshInstance3D = nodes[k]
-	var m := _cloth(k)
-	var from: MeshInstance3D = nodes["n2432"]
-	var want := mi.mesh.get_aabb()
-	var have := from.mesh.get_aabb()
-	var ws := _size(mi)
-	var order := [0, 1, 2]      # its own axes, longest first, in metres
-	order.sort_custom(func(a, b): return ws[a] > ws[b])
-	var ho := [0, 1, 2]
-	ho.sort_custom(func(a, b): return have.size[a] > have.size[b])
-	var cols := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
-	for i in 3:
-		var to := Vector3.ZERO
-		to[order[i]] = want.size[order[i]] / have.size[ho[i]] * (1.0 if i < 2 else 1.15)
-		cols[ho[i]] = to
-	var basis := Basis(cols[0], cols[1], cols[2])
-	if basis.determinant() < 0.0:
-		basis.x = -basis.x
-	var fit := Transform3D(basis, want.get_center() - basis * have.get_center())
-	var st := SurfaceTool.new()
-	st.append_from(from.mesh, 0, fit)
-	var mesh := st.commit()
-	made.tris += mesh.surface_get_array_index_len(0) / 3
-	mi.mesh = mesh
-	mi.set_surface_override_material(0, m)
 
 # a pillow: square-cornered, full in the middle and pinched to a seam at the edges, in the ball's own box, so it keeps its
 # thickness, its tilt and its cover

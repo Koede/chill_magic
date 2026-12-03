@@ -1,9 +1,11 @@
 extends Node
 ## The air of each room, from the recordings in assets/audio: the sea under the tower and now and then a rafter, the
 ## foghorn or (at night) an owl in the circle room, the crackle of its small downstairs fire, a soft wash of rain over the
-## bath, each other room's beds (wing.gd AMBIENT) and what is heard there now and then (web/shared/rooms.js), and your
-## footsteps in the circle room and the bath. (The other rooms' steps are in wing_walk.gd. Rain on the roof and windows,
-## the stove and the clock are the rooms' own, in room.gd and bath_sound.gd; how the weather sounds is in sky.gd.)
+## bath, each other room's beds (wing.gd AMBIENT, and MORE here) and what is heard there now and then
+## (web/shared/rooms.js), each room's echo, your footsteps in the circle room and the bath, and in the other rooms the
+## floors chosen by what is under your feet, with gravel, grass, moss, wet stone and brass made here as the web kit makes
+## them. (The other steps there are in wing_walk.gd. Rain on the roof and windows, the stove and the clock are the rooms'
+## own, in room.gd and bath_sound.gd; how the weather sounds is in sky.gd.)
 
 const STRIDE := 0.72
 const RUN_STRIDE := 1.1
@@ -17,8 +19,31 @@ const EVENTS := {
 	"garden": [["bird", 3.0, 9.0, -32.0, ["time_dawn", "time_day", "time_golden"]], ["frog", 3.0, 10.0, -32.0, ["time_night", "time_moon"]],
 		["chime", 12.0, 30.0, -32.0, ["time_night", "time_moon"]], ["owl", 30.0, 80.0, -24.0, ["time_night", "time_moon"]]],
 	"bath": [["bubble", 4.0, 10.0, -32.0, []], ["splash", 25.0, 60.0, -28.0, []]],
+	"entrance-hall": [["steps", 12.0, 35.0, -30.0, []], ["thud", 40.0, 100.0, -26.0, []], ["gust", 15.0, 35.0, -24.0, ["storm"]]],
+	"dining-hall": [["candle", 3.0, 9.0, -28.0, ["drizzle", "rain", "storm"]], ["clink", 4.0, 12.0, -32.0, ["time_day", "time_gold"]],
+		["scrape", 25.0, 60.0, -30.0, ["time_day", "time_gold"]], ["creak", 60.0, 140.0, -30.0, []]],
 }
 const FILES := {"creak": "res://audio/beam_creak_1.ogg", "owl": "res://audio/owl_hoot_distant.ogg", "clink": "res://audio/cup_clink_1.ogg"}
+## loops a room has besides its recordings in wing.gd: the orrery's clockwork, the hall's long-case clock, the lab's hum
+const MORE := {"observatory": [["res://audio/wings/castle/clock_tick.ogg", -26.0]], "entrance-hall": [["res://audio/wings/castle/clock_tick.ogg", -24.0]],
+	"potion-lab": [["made:hum82", -34.0]]}
+## web/shared/rooms.js REVERBS, put on your steps and the small sounds (the Effects bus): [room size, damping, wet, predelay ms]
+const ECHOES := {"snug": [0.25, 0.6, 0.05, 12.0], "room": [0.4, 0.55, 0.07, 18.0], "stone": [0.55, 0.5, 0.1, 22.0], "hall": [0.75, 0.5, 0.13, 35.0],
+	"atrium": [0.82, 0.58, 0.13, 45.0], "glass": [0.5, 0.2, 0.09, 18.0], "outdoors": [0.15, 0.5, 0.025, 25.0]}
+const ECHO_OF := {"circle": "snug", "hallway": "stone", "bath": "room", "observatory": "stone", "potion-lab": "stone", "greenhouse": "glass",
+	"garden": "outdoors", "library": "atrium", "entrance-hall": "hall", "dining-hall": "hall"}
+## web/shared/sfx-synth.js SURFACES without a recording: [thump Hz, body filter, Hz, Q, body decay, how loud it is played]
+const SURFACES := {"gravel": [85.0, "bandpass", 1800.0, 0.6, 0.08, -15.0], "grass": [70.0, "lowpass", 600.0, 0.7, 0.08, -18.0],
+	"moss": [65.0, "lowpass", 700.0, 0.7, 0.12, -18.0], "metal": [110.0, "bandpass", 2500.0, 0.8, 0.03, -18.0]}
+## the garden's paths (web/courtyards/garden.js): [width, points]; the pond's middle and the gazebo's
+const GRAVEL := [[1.7, [Vector2(26.4, 9), Vector2(23, 9.1), Vector2(20.6, 9.1), Vector2(19.1, 9)]],
+	[1.5, [Vector2(10.9, 9), Vector2(8.6, 8.7), Vector2(6, 8.1), Vector2(3, 7.7), Vector2(0.5, 7.5)]],
+	[1.2, [Vector2(13.4, 3.5), Vector2(12, 6.2), Vector2(10.8, 8.2)]], [1.3, [Vector2(20.2, 9.1), Vector2(20.8, 11), Vector2(21, 12.6)]],
+	[1.1, [Vector2(21, 6.4), Vector2(20.6, 8), Vector2(20.2, 9.1)]]]
+const MOSS := [[0.6, [Vector2(10.2, 9.6), Vector2(9.6, 11.3), Vector2(8.9, 12.6), Vector2(8.4, 14)]]]
+const POND := Vector2(15, 9)
+const GAZEBO := Vector2(4.6, 14.2)
+const NEST := Vector2(-1.0, 1.5)           # the observatory's round rug under the cushions (web/towers/observatory.js)
 
 static var made := {}      # sound -> AudioStreamWAV, kept between rooms
 
@@ -33,6 +58,11 @@ var id := ""
 var due := []              # seconds to each of the room's EVENTS
 var heard := {}            # sound -> how often (for the check)
 var hearth: AudioStreamPlayer3D      # the downstairs fire's crackle (only with the kitchen upstairs)
+var under := ""                      # the floor your last step fell on, where it was chosen here
+var water := AudioStreamPlayer.new() # what goes over a step on wet stone
+var moss: AudioStreamPlayer          # the garden's humming moss, by night
+var echo := AudioEffectReverb.new()
+var echo_name := ""
 
 func _ready() -> void:
 	var wing := room != null
@@ -42,16 +72,60 @@ func _ready() -> void:
 	id = room.id if wing else ("bath" if bath else "circle")
 	for e in EVENTS.get(id, []):
 		due.append(randf_range(e[1], e[2]))
+	step.volume_db = -17.0
+	step.bus = &"Effects"
+	add_child(step)
+	water.volume_db = -17.0
+	water.bus = &"Effects"
+	add_child(water)
+	for s in {"garden": ["gravel", "grass", "moss"], "observatory": ["metal"], "greenhouse": ["splash"], "bath": ["splash"]}.get(id, []):
+		for k in 4:      # made as the room loads, not at your first step
+			footstep(s, k)
+	_echo(ECHO_OF.get(id, "room"))
+	if id == "garden":
+		moss = AudioStreamPlayer.new()
+		moss.stream = stream("hum196")
+		moss.volume_db = -60.0
+		moss.bus = &"Ambience"
+		add_child(moss)
+		moss.play(Settings.clock_at(moss.stream))
 	if not wing:
 		bed([["res://audio/%s.ogg" % ("rain_ambient_drizzle" if bath else "sea_surf_distant"), -22.0 if bath else -20.0]], 0.0)
-		step.volume_db = -17.0
-		step.bus = &"Effects"
-		add_child(step)
 		last = room.pos if bath else room.player.pos
 	if id != "circle":
 		return
 	next = randf_range(25.0, 60.0)
 	_hearth.call_deferred()      # once the room is built: made sooner, it would be carried upstairs with the old bay
+
+# one echo on your steps and the small sounds, that of where you are; it goes when the room does
+func _echo(kind: String) -> void:
+	if kind == echo_name:
+		return
+	echo_name = kind
+	var e: Array = ECHOES[kind]
+	echo.room_size = e[0]
+	echo.damping = e[1]
+	echo.wet = e[2]
+	echo.dry = 1.0 - e[2]
+	echo.predelay_msec = e[3]
+	echo.hipass = 0.1
+	if echo.resource_name != "":
+		return
+	echo.resource_name = "room echo"
+	var bus := AudioServer.get_bus_index(&"Effects")
+	_no_echo(bus)
+	AudioServer.add_bus_effect(bus, echo)
+
+func _no_echo(bus: int) -> void:
+	for k in range(AudioServer.get_bus_effect_count(bus) - 1, -1, -1):
+		if AudioServer.get_bus_effect(bus, k).resource_name == "room echo":
+			AudioServer.remove_bus_effect(bus, k)
+
+func _exit_tree() -> void:
+	var bus := AudioServer.get_bus_index(&"Effects")
+	for k in range(AudioServer.get_bus_effect_count(bus) - 1, -1, -1):
+		if AudioServer.get_bus_effect(bus, k) == echo:      # the next room's may be there already
+			AudioServer.remove_bus_effect(bus, k)
 
 # the small fireplace raised on the old bay's sill (bubble_kitchen.gd _downstairs): quieter than the stove
 func _hearth() -> void:
@@ -72,6 +146,7 @@ func _hearth() -> void:
 
 # the loops that should be heard now: [path, dB] each. One already playing goes on, at its new level; the rest fade.
 func bed(want: Array, secs := FADE) -> void:
+	want = want + MORE.get(id, [])
 	var keep := []
 	for b in beds:
 		var w: Array = want.filter(func(e): return e[0] == b[1])
@@ -84,11 +159,15 @@ func bed(want: Array, secs := FADE) -> void:
 			keep.append(b)
 	beds = keep
 	for e in want:
-		if beds.any(func(b): return b[1] == e[0]) or not ResourceLoader.exists(e[0]):
+		var own: bool = e[0].begins_with("made:")
+		if beds.any(func(b): return b[1] == e[0]) or not (own or ResourceLoader.exists(e[0])):
 			continue
-		var s: AudioStreamOggVorbis = load(e[0])
-		s.loop = true
+		var s: AudioStream = stream(e[0].trim_prefix("made:")) if own else load(e[0])
 		var p := AudioStreamPlayer.new()
+		if own:
+			p.bus = &"Ambience"      # there is no file name for the settings to go by
+		else:
+			s.loop = true
 		p.stream = s
 		p.volume_db = -50.0 if secs > 0.0 else e[1]
 		add_child(p)
@@ -114,22 +193,30 @@ func once(s: AudioStream, db: float) -> void:
 # one of a room's now-and-then sounds
 func sound(kind: String, db: float) -> void:
 	heard[kind] = heard.get(kind, 0) + 1
+	if kind == "steps":      # someone crossing a floor far off
+		var t := create_tween()
+		for i in randi_range(4, 9):
+			t.tween_callback(once.bind(load("res://audio/wings/foley/footstep_stone_%d.ogg" % randi_range(1, 5)), db + randf_range(-3.0, 0.0)))
+			t.tween_interval(randf_range(0.48, 0.6))
+		return
 	once(load(FILES[kind]) if FILES.has(kind) else stream(kind), db)
 
 func _process(dt: float) -> void:
 	var now: Array = EVENTS.get(id, [])
 	var mood: String = room.data.moods[room.mood].id if not now.is_empty() and id != "bath" else ""
-	var wet := ""
+	var rain := ""
 	if id == "garden":      # the hour and the weather are two choices there
 		mood = room.extra.hour
-		wet = room.extra.weather
+		rain = room.extra.weather
+		moss.volume_db = move_toward(moss.volume_db, -34.0 if mood in ["time_night", "time_moon"] else -60.0, dt * 20.0)
 	for i in now.size():
 		due[i] -= dt
 		if due[i] <= 0.0:
 			due[i] = randf_range(now[i][1], now[i][2])
-			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] == "bird" and wet in ["rain_steady", "rain_storm"]):
+			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] == "bird" and rain in ["rain_steady", "rain_storm"]):
 				sound(now[i][0], now[i][3])
 	if id == "circle":
+		_echo(ECHO_OF["hallway" if room.player.in_hall() else "circle"])
 		next -= dt
 		if next <= 0.0:
 			next = randf_range(35.0, 90.0)
@@ -149,18 +236,173 @@ func _walk() -> void:
 	if gone < (RUN_STRIDE if Slot.down(self, KEY_SHIFT) else STRIDE):
 		return
 	gone = 0.0
-	steps += 1
-	if bath:      # wet stone: the stone steps, a little lower
-		step.stream = load("res://audio/wings/foley/footstep_stone_%d.ogg" % randi_range(1, 5))
-		step.volume_db = -14.0
-		step.pitch_scale = randf_range(0.84, 0.94)
-		step.play()
+	if bath:
+		lay("wetstone")
 		return
+	steps += 1
 	# the sunken den is laid with rugs, the rest is fir boards, and so is the hallway beyond the blue door
 	var boards: bool = room.player.floor_y >= -0.1 or room.player.in_hall()
 	step.stream = load("res://audio/footstep_%s_%d.ogg" % ["fir" if boards else "rug", randi_range(1, 4)])
 	step.pitch_scale = randf_range(0.94, 1.06)
 	step.play()
+
+# ---------------------------------------------------------------- footsteps by what is under your feet
+static func _near(p: Vector2, paths: Array) -> bool:
+	for path in paths:
+		for i in path[1].size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, path[1][i], path[1][i + 1]).distance_to(p) <= path[0] / 2.0:
+				return true
+	return false
+
+## the floor at p in a room, where it is chosen here; "" where wing.gd and the room's own script say
+static func ground(room_id: String, p: Vector2) -> String:
+	match room_id:
+		"bath", "greenhouse":
+			return "wetstone"
+		"garden":
+			if p.distance_to(GAZEBO) <= 2.4:
+				return "fir"
+			var r := p.distance_to(POND)
+			if r >= 2.45 and r <= 3.45:      # the pond's flagged rim
+				return "flagstone"
+			return "gravel" if _near(p, GRAVEL) else ("moss" if _near(p, MOSS) else "grass")
+		"observatory":
+			if p.distance_to(NEST) <= 1.9:
+				return "rug"
+			# the brass set in the boards: two rings and the meridian
+			if absf(p.length() - 2.33) < 0.09 or absf(p.length() - 0.915) < 0.08 or (absf(p.x) < 0.07 and absf(p.y) < 4.3):
+				return "metal"
+	return ""
+
+## a step at p, if the floor there is chosen here; wing_walk.gd plays the room's own otherwise
+func footfall(p: Vector2) -> bool:
+	var surface := ground(id, p)
+	if surface == "":
+		return false
+	lay(surface)
+	return true
+
+func lay(surface: String) -> void:
+	under = surface
+	steps += 1
+	step.pitch_scale = randf_range(0.94, 1.06)
+	match surface:
+		"rug", "fir":
+			step.stream = load("res://audio/footstep_%s_%d.ogg" % [surface, randi_range(1, 4)])
+			step.volume_db = -17.0
+		"flagstone":
+			step.stream = load("res://audio/wings/foley/footstep_stone_%d.ogg" % randi_range(1, 5))
+			step.volume_db = -13.0
+		"wetstone":      # the stone step a little lower, and the water over it
+			step.stream = load("res://audio/wings/foley/footstep_stone_%d.ogg" % randi_range(1, 5))
+			step.volume_db = -14.0
+			step.pitch_scale = randf_range(0.84, 0.94)
+			water.stream = footstep("splash", randi() % 4)
+			water.play()
+		_:
+			step.stream = footstep(surface, randi() % 4)
+			step.volume_db = SURFACES[surface][5]
+	step.play()
+
+# one of the WebAudio filters the web kit uses (for its low and high pass the Q is in dB), run over a buffer
+static func filtered(x: PackedFloat32Array, type: String, f: float, q: float) -> PackedFloat32Array:
+	var w := TAU * minf(f, 22050.0 * 0.45) / 22050.0
+	var a := sin(w) / (2.0 * (q if type == "bandpass" else pow(10.0, q / 20.0)))
+	var c := cos(w)
+	var b: Array = {"bandpass": [a, 0.0, -a], "lowpass": [(1.0 - c) / 2.0, 1.0 - c, (1.0 - c) / 2.0], "highpass": [(1.0 + c) / 2.0, -1.0 - c, (1.0 + c) / 2.0]}[type]
+	var out := PackedFloat32Array()
+	out.resize(x.size())
+	var x1 := 0.0
+	var x2 := 0.0
+	var y1 := 0.0
+	var y2 := 0.0
+	for i in x.size():
+		var y: float = (b[0] * x[i] + b[1] * x1 + b[2] * x2 + 2.0 * c * y1 - (1.0 - a) * y2) / (1.0 + a)
+		x2 = x1
+		x1 = x[i]
+		y2 = y1
+		y1 = y
+		out[i] = y
+	return out
+
+# a burst of filtered noise added into out at `at` seconds: a straight rise, then it dies away (burst() in sfx-synth.js)
+static func _burst(out: PackedFloat32Array, rng: RandomNumberGenerator, at: float, type: String, f: float, q: float, peak: float, d: float, rise := 0.002, pink := false) -> void:
+	var x := PackedFloat32Array()
+	x.resize(int((rise + d * 1.6 + 0.02) * 22050.0))
+	var b0 := 0.0
+	var b1 := 0.0
+	var b2 := 0.0
+	for i in x.size():
+		var n := rng.randf_range(-1.0, 1.0)
+		if pink:
+			b0 = 0.99765 * b0 + n * 0.099046
+			b1 = 0.963 * b1 + n * 0.2965164
+			b2 = 0.57 * b2 + n * 1.0526913
+			x[i] = (b0 + b1 + b2 + n * 0.1848) * 0.12
+		else:
+			x[i] = n * 0.5
+	x = filtered(x, type, f, q)
+	var from := int(at * 22050.0)
+	for i in mini(x.size(), out.size() - from):
+		var t := i / 22050.0
+		out[from + i] += x[i] * peak * (t / rise if t < rise else exp(-(t - rise) * 4.0 / d))
+
+# a sine gliding from f0 to f1 over `glide` seconds, rising to peak and dying away
+static func _tone(out: PackedFloat32Array, at: float, f0: float, f1: float, glide: float, peak: float, d: float, rise := 0.002) -> void:
+	var from := int(at * 22050.0)
+	var phase := 0.0
+	for i in mini(int((rise + d * 1.8) * 22050.0), out.size() - from):
+		var t := i / 22050.0
+		phase += TAU * f0 * pow(f1 / f0, minf(1.0, t / glide)) / 22050.0
+		out[from + i] += sin(phase) * peak * (t / rise if t < rise else exp(-(t - rise) * 4.0 / d))
+
+## one footstep on a floor with no recording, heel then toe with the floor's own texture (footstep() in sfx-synth.js);
+## "splash" is only the water that goes over a recorded step on wet stone
+static func footstep(surface: String, k: int) -> AudioStreamWAV:
+	var key := "step %s %d" % [surface, k]
+	if made.has(key):
+		return made[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var out := PackedFloat32Array()
+	out.resize(int((0.55 if surface == "metal" else 0.35) * 22050.0))
+	var toe := rng.randf_range(0.035, 0.07)
+	if surface == "splash":
+		_burst(out, rng, 0.015, "bandpass", 1100.0, 0.8, 0.18, 0.1, 0.008, true)
+		var pitch := rng.randf_range(600.0, 1400.0)
+		var at := rng.randf_range(0.025, 0.15)
+		_tone(out, at, pitch * 0.7, pitch * 1.5, 0.045, 0.06, 0.05)
+		_burst(out, rng, at, "bandpass", 5000.0, 1.0, 0.01, 0.006)
+	else:
+		var s: Array = SURFACES[surface]
+		var soft: bool = surface in ["grass", "moss"]
+		for h in [[0.005, 1.0], [0.005 + toe, 0.55]]:
+			var f: float = s[0] * rng.randf_range(0.9, 1.1)
+			_tone(out, h[0], f, f * 0.5, 0.06, 0.8 * h[1], 0.05)
+			_burst(out, rng, h[0], s[1], s[2] * rng.randf_range(0.85, 1.15), s[3], (0.5 if soft else 0.7) * h[1], s[4], 0.01 if soft else 0.001, soft)
+		match surface:
+			"gravel":
+				for i in 18:
+					_burst(out, rng, 0.005 + rng.randf() * 0.14, "bandpass", rng.randf_range(1500.0, 5000.0), 1.5, rng.randf_range(0.15, 0.45), rng.randf_range(0.002, 0.008))
+			"grass":
+				_burst(out, rng, 0.005, "highpass", 2500.0, 0.7, 0.2, 0.15, 0.03)
+			"moss":
+				_burst(out, rng, 0.025, "bandpass", 450.0, 2.0, 0.18, 0.08, 0.02, true)
+			"metal":
+				for i in 3:
+					_burst(out, rng, 0.005 + rng.randf() * (toe + 0.03), "bandpass", rng.randf_range(4000.0, 8000.0), 2.0, 0.1 * rng.randf_range(0.2, 0.5), 0.003)
+				var ring := 310.0 * rng.randf_range(0.98, 1.02)
+				for p in [[1.0, 1.0], [2.4, 0.5], [3.9, 0.3]]:
+					_tone(out, 0.005, ring * p[0], ring * p[0], 1.0, 0.12 * 0.6 * p[1], 0.25, 0.001)
+	var peak := 0.001
+	for v in out:
+		peak = maxf(peak, absf(v))
+	var level: float = 0.3 if surface == "splash" else 0.8
+	var fade := 0.01 * 22050.0
+	for i in out.size():
+		out[i] *= level / peak * minf(1.0, (out.size() - i) / fade)
+	made[key] = BathSound._wav(out, false)
+	return made[key]
 
 # ---------------------------------------------------------------- small sounds made here, as the web kit makes them
 static func stream(kind: String) -> AudioStreamWAV:
@@ -169,7 +411,8 @@ static func stream(kind: String) -> AudioStreamWAV:
 	if made.has(kind):
 		return made[kind]
 	const RATE := 22050
-	var secs: float = {"bubble": 0.14, "drip": 0.12, "bird": 0.6, "frog": 0.5, "gust": 4.0, "splash": 0.6}[kind]
+	var secs: float = {"bubble": 0.14, "drip": 0.12, "bird": 0.6, "frog": 0.5, "gust": 4.0, "splash": 0.6, "thud": 0.5, "scrape": 1.3,
+		"candle": 0.12, "hum82": 4.0, "hum196": 4.0}[kind]
 	var out := PackedFloat32Array()
 	out.resize(int(secs * RATE))
 	var phase := 0.0
@@ -199,5 +442,19 @@ static func stream(kind: String) -> AudioStreamWAV:
 			"splash":
 				low += (randf_range(-1.0, 1.0) - low) * 0.3
 				out[i] = low * pow(1.0 - u, 2.2) * minf(1.0, t / 0.01)
-	made[kind] = BathSound._wav(out, false)
+			"thud":        # a door shutting somewhere far off
+				phase += TAU * 80.0 * pow(0.5, minf(1.0, t / 0.2)) / RATE
+				low += (randf_range(-1.0, 1.0) - low) * 0.1
+				out[i] = (sin(phase) * 0.7 * exp(-t * 27.0) + low * 0.8 * exp(-t * 40.0)) * minf(1.0, t / 0.003)
+			"scrape":      # a bench pushed back: rough noise that judders as it goes
+				low += (randf_range(-1.0, 1.0) - low) * 0.18
+				k += (randf_range(-1.0, 1.0) - k) * 0.004
+				out[i] = low * clampf(0.5 + k * 14.0, 0.0, 1.0) * sin(PI * u) * 0.9
+			"candle":      # a wick's crackle
+				low += (randf_range(-1.0, 1.0) - low) * 0.45
+				out[i] = low * (exp(-t * 600.0) + 0.5 * exp(-absf(t - 0.04) * 1300.0))
+			"hum82", "hum196":      # every part a whole number of turns in the loop
+				var f := 82.0 if kind == "hum82" else 196.0
+				out[i] = (sin(TAU * f * t) + 0.7 * sin(TAU * (f + 0.5) * t) + 0.25 * sin(TAU * f * 2.0 * t) + 0.1 * sin(TAU * f * 3.0 * t)) * 0.24
+	made[kind] = BathSound._wav(out, kind.begins_with("hum"))
 	return made[kind]

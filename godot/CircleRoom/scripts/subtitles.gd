@@ -19,17 +19,36 @@ var box := StyleBoxFlat.new()
 var skels: Array = []                 # the people's skeletons, looked for now and then
 var looked := 0.0
 
+# the soft dark card the words sit on
+static func backing(into: StyleBoxFlat) -> StyleBoxFlat:
+	into.bg_color = Color(0.05, 0.04, 0.06, 0.66)
+	into.set_corner_radius_all(12)
+	into.content_margin_left = 16
+	into.content_margin_right = 16
+	into.content_margin_top = 6
+	into.content_margin_bottom = 8
+	into.shadow_color = Color(0, 0, 0, 0.25)
+	into.shadow_size = 6
+	return into
+
+# the same backing for an E prompt, so it can be read over a pale dress or the tea table (FWI-125). A room calls this once
+# on its prompt's label, then say_prompt() instead of setting the text: with nothing to say there is no empty card.
+static func prompt(l: Label) -> void:
+	l.add_theme_stylebox_override("normal", backing(StyleBoxFlat.new()))
+	l.add_theme_constant_override("outline_size", 3)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.visible = l.text != ""
+
+static func say_prompt(l: Label, text: String) -> void:
+	l.text = text
+	l.visible = text != ""
+
 func _ready() -> void:
 	room = get_node("../..")
 	process_priority = 200             # after the cameras have moved
-	box.bg_color = Color(0.05, 0.04, 0.06, 0.66)
-	box.set_corner_radius_all(12)
-	box.content_margin_left = 16
-	box.content_margin_right = 16
-	box.content_margin_top = 6
-	box.content_margin_bottom = 8
-	box.shadow_color = Color(0, 0, 0, 0.25)
-	box.shadow_size = 6
+	backing(box)
 	if room.get("use") != null:
 		lines = [room.use.note]
 	else:

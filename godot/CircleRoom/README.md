@@ -28,7 +28,7 @@ Look and press E, as in the web room. `scripts/room_things.gd` holds the list, t
 - **Matches** (`scripts/room_fire.gd`): strike one, then touch it to an unlit candle or the laid stove (it burns 9 s). The room starts as the web room does: stove cold, four candles lit, three waiting. A lit stove brings the kettle to the boil: a whistle, steam, now and then a steam wren.
 - **Reading bench, turning shelf** (`scripts/room_cozy.gd`): pull the bench out and sit; turn the shelf by the blue door to wind the music box, and open the seashell on it for the Lantern Bath.
 - **Seats** (cushions, desk stool, window seat; a step or E gets you up), **tea** (brewed in five steps from a cushion) and the **wash stand**.
-- **Desk**: the letter and the journal. **Hidden** (`scripts/room_nook.gd`): the green book on the gallery opens a pocket room; three rounds of the den open a panel to the bath.
+- **Desk**: the letter and the journal. **Hidden** (`scripts/room_nook.gd`): the green book on the gallery opens a pocket room. The way to the bath is the seashell on the turning shelf.
 
 These move the exported model's own nodes by name (`n1747` and so on): after a new export of the model, update the names at the top of `room_cozy.gd`, `room_fire.gd` and `room_nook.gd`. Check: `--thingstest`.
 
@@ -80,7 +80,40 @@ The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a f
 
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
 
-**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are read from `web/assets/forest/`, with plain cones if they are missing. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+**Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are in `model/kitchen/` with the kitchen's shelves and fire pit (credits in `model/kitchen/CREDITS.md`), so an exported game has them; `web/assets/forest/` is the fallback, then plain cones. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+
+## Checks
+
+All of them, headless, one line per check, exit 1 if any failed (from the repository root):
+
+    tools/run_godot_checks.sh                          every check, two at a time, through the debug grid
+    tools/run_godot_checks.sh parity:load test         just these
+    GODOT=/path/to/godot tools/run_godot_checks.sh     without the grid (another machine, continuous integration)
+    python scripts/godot/grid_parallel.py --list       every check name and the exact command it runs
+
+One at a time: `python scripts/godot/grid_run.py --headless --path godot/CircleRoom ...` with what follows.
+
+| Name | What follows | What it covers |
+|---|---|---|
+| `web` | (`node scripts/godot/extract_web_parity.mjs --check`) | `data/web_parity.json` matches the web game |
+| `paritylist` | (`python scripts/godot/parity_list.py --check`) | the feature list `data/parity.json` is complete and `docs/godot_parity.md` is made from it |
+| `parity:load` | `--script res://scripts/parity.gd -- --load-test` | scenes, scripts and models load clean, nothing missing |
+| `parity:lines` | `... -- --lines-test` | every web line, word for word, and it fits the screen |
+| `parity:objects` | `... -- --objects-test` | circle room furniture and objects where the web room has them |
+| `parity:interact` | `... -- --interact-test` | every web prompt, and the thing in view when it shows |
+| `parity:save` | `... -- --save-test` | save and load round trip (headless in a grid cell only) |
+| `parity:anim` | `... -- --anim-test` | bones, breathing, looking, walking, the attendants' poses |
+| `parity:sit` | `... -- --sit-test` | every seat, yours and the attendants' |
+| `parity:passable` | `... -- --passable-test` | every area and prompt can be walked to, both doors |
+| `parity:bathsteps` | `... -- --bathsteps-test` | mirror, House Rules, Backspace |
+| `test`, `bedtest`, `moretest`, `tourtest`, `thingstest`, `dialoguetest`, `triggerstest`, `settingstest`, `spintest`, `outsidetest`, `doortest`, `hallwaytest`, `fuzztest`, `bonestest`, `dresstest`, `triptest` | `-- --<name>` | the circle room and what is reached from it |
+| `bathtest`, `bath-test`, `pipetest`, `bathplaytest`, `bathtourtest`, `bathsettingstest`, `bathfuzztest`, `bathbonestest` | `--scene res://scenes/bath.tscn -- --<name>` | the bath |
+| `feat:<feature>` | `-- --featuretest --feature=<feature>` (the bath scene for wash, mirror, pipe, tub) | one feature: talk hug kiss pat dance walk bed tea stars bottle gifts greet desk tea_table lanterns roof curtains safety menu kissframe leave waltz wash mirror pipe tub |
+| `wing:<room>` | `--scene res://scenes/wings/<room>.tscn -- --wingtest --room=<room>` | one of the other rooms |
+| `castle` | `--scene res://scenes/wings/entrance-hall.tscn -- --castletest` | every castle door, both ways, and walk lengths |
+| `audio` | `--script res://scripts/audio_check.gd -- --audiotest` | sound |
+
+By hand, with their own options: `--cliptest`, `--bathcliptest`, `--wingcliptest` (what passes through what), `--bubbletest` (the kitchen's pictures), `--residentstest` (shelved, FWI-257). A new parity check extends `scripts/check_base.gd` and is listed in `scripts/parity.gd`.
 
 ## Settings, controller, saving, sound
 
