@@ -564,15 +564,30 @@ func look(list: String) -> void:
 	canvas.msaa_3d = Viewport.MSAA_4X
 	canvas.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(canvas)
-	for i in views.size():
-		frame_from(views[i])
-		await wait(1.6)
-		await frames(3)
-		if DisplayServer.get_name() == "headless":
-			continue
-		await RenderingServer.frame_post_draw
-		canvas.get_texture().get_image().save_png("%s/hall_%02d.png" % [out, i])
-		print("LOOK hall_%02d from %s" % [i, views[i]])
+	# --skies=hour,rain;hour,rain... takes the same views for each sky in one start (day, night, storm): hall_<sky>_NN.png
+	var skies := []
+	for a in Slot.args(self):
+		if a.begins_with("--skies="):
+			skies = Array(a.trim_prefix("--skies=").split(";", false)).map(func(p): return p.split_floats(","))
+	for sk in (skies if not skies.is_empty() else [[]]):
+		var tag := ""
+		if not sk.is_empty():
+			var sky = room.get_node("Sky")
+			sky.run = false
+			sky.hour = sk[0]
+			sky.set_rain(int(sk[1]))
+			sky._hour_targets()
+			sky.snap()
+			tag = "%d_%d_" % [int(sk[0]), int(sk[1])]
+		for i in views.size():
+			frame_from(views[i])
+			await wait(1.6)
+			await frames(3)
+			if DisplayServer.get_name() == "headless":
+				continue
+			await RenderingServer.frame_post_draw
+			canvas.get_texture().get_image().save_png("%s/hall_%s%02d.png" % [out, tag, i])
+			print("LOOK hall_%s%02d from %s" % [tag, i, views[i]])
 
 func perf() -> void:
 	DebugFilm.interval = 0.0
