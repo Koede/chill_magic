@@ -142,13 +142,13 @@ func _process(_dt: float) -> void:
 		window_fill.light_color = day.light_color
 		window_fill.light_energy = day.light_energy * WINDOW_FILL
 
-# FWI-179: once a visit each. The first time you are up in her kitchen with her, Juniper asks you to the stove; the first
-# time you stop to look at the small fire downstairs, Elenwë has a word for it. Both are lines they already have.
+# FWI-179: the lines are in web/shared/companions (room.upstairs, room.kitchen, room.smallFire), said through the
+# together hook noticed(). Once per visit: a line as you come up into the kitchen, Juniper's welcome after it (retried
+# until it can be said, while you are still up there), and once, when you first stop to look at the small fire downstairs.
+var up_visit := false
 var welcomed := false
 var fire_seen := false
 var fire_watch := 0.0
-const FIRE_WORDS := "A good fire makes a room"
-const WELCOME_WORDS := "sit by the stove"
 
 # on the kitchen's own floor, judged across it (a figure's height is measured from its own root)
 func in_kitchen(at: Vector2) -> bool:
@@ -157,29 +157,29 @@ func in_kitchen(at: Vector2) -> bool:
 func _remarks() -> void:
 	var t = room.together
 	var me = room.player
-	if t == null or me == null or (welcomed and fire_seen):
+	if t == null or me == null:
 		return
+	var up: bool = me.floor_y > FLOOR - 0.05 and in_kitchen(me.pos)
+	if not up:
+		up_visit = false        # back down: the next time up is a new visit
+		welcomed = false
 	if not t.ambient or t.busy or t.menu_open or t.in_bed or t.duet_on or t.talking > 0.0 or me.up:
 		fire_watch = 0.0
 		return
-	if not welcomed and me.floor_y > FLOOR - 0.05 and in_kitchen(me.pos):
+	if up and not up_visit:
+		up_visit = t.noticed("room.upstairs")
+	elif up and not welcomed:
 		var her: Vector3 = room.folk.position_of("juniper")
 		if in_kitchen(Vector2(her.x, her.z)):
-			welcomed = _say("juniper", t.data.say.juniper.idle, WELCOME_WORDS)
-	var to: Vector3 = frame(135, C) * Vector3(0, 0.7, 2.5) - me.position
-	var looking: bool = not fire_seen and me.floor_y < 0.2 and to.length() < 2.0 and (-me.global_basis.z).dot(to.normalized()) > 0.9
-	fire_watch = fire_watch + get_process_delta_time() if looking else 0.0
-	if fire_watch > 1.2:
-		fire_seen = _say("elenwe", t.data.say.elenwe.stove, FIRE_WORDS)
-
-func _say(who: String, list: Array, words: String) -> bool:
-	var found: Array = list.filter(func(x): return x is String and x.containsn(words))
-	if found.is_empty():
-		push_warning("bubble: no line with '%s' for %s" % [words, who])
+			welcomed = t.noticed("room.kitchen")
+	if not fire_seen:
+		var to: Vector3 = frame(135, C) * Vector3(0, 0.7, 2.5) - me.position
+		var looking: bool = me.floor_y < 0.2 and to.length() < 2.0 and (-me.global_basis.z).dot(to.normalized()) > 0.9
+		fire_watch = fire_watch + get_process_delta_time() if looking else 0.0
+		if fire_watch > 1.2:
+			fire_seen = t.noticed("room.smallFire")
 	else:
-		room.together.idle_in = maxf(room.together.idle_in, 12.0)
-		room.together.murmur(who, found[0])
-	return true
+		fire_watch = 0.0
 
 # FWI-239: the rain on the kitchen's own low roof, over your head, and a creak from its rafters
 var creaks := []

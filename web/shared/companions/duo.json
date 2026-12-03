@@ -21,6 +21,8 @@
     "placeholders": "{you}, {pet}: each speaker's own pet name for the player (use elenwe.petNames when she speaks, juniper.petNames when Juniper does). {said}: a fact text from memory.json."
   },
   "banter": [
+    {"id": "kitchen-stair", "when": "kitchen", "minHearts": 0, "beats": [["juniper", "Up in my kitchen! Elenwë, you came up the stair!", "", "other"], ["elenwe", "I did. I'm told there are biscuits involved.", "", "other"], ["juniper", "Biscuits, and a kettle that loves you. Sit.", "", "other"], ["elenwe", "[soft laugh] Sitting. See? I'm sitting.", "", "other"]]},
+    {"id": "kitchen-kettle", "when": "kitchen", "minHearts": 0, "beats": [["elenwe", "The kettle has been singing since you came up. I find that rude and charming.", "", "other"], ["juniper", "It's a warm kettle! It can't help it.", "", "other"], ["elenwe", "Don't teach it to sing for company. It'll be insufferable.", "", "other"], ["juniper", "Too late. It already sings for you.", "", "other"]]},
     {
       "id": "ladder",
       "when": "idle",
