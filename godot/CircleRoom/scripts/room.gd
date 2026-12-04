@@ -76,7 +76,7 @@ func _ready() -> void:
 	add_child(steam)
 	steam.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
-	together = load("res://scripts/together_chatter.gd").new()
+	together = load("res://scripts/evening.gd").new()      # the companions, and their evening rituals
 	add_child(together)
 	together.setup(self)
 	var hands = load("res://scripts/room_things.gd").new()
@@ -138,6 +138,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/triggers_check.gd").new())
 	if Slot.has(self, "--dialoguetest"):
 		add_child(load("res://scripts/dialogue_check.gd").new())
+	if Slot.has(self, "--eveningtest"):
+		add_child(load("res://scripts/evening_check.gd").new())
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):

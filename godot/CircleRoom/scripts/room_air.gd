@@ -13,20 +13,23 @@ const NOW_AND_THEN := ["beam_creak_1", "beam_creak_2", "owl_hoot_distant", "fogh
 const FADE := 1.0
 ## room -> [sound, at least and at most so many seconds apart, dB, the moods it is for (none: any)]
 const EVENTS := {
-	"observatory": [["creak", 25.0, 60.0, -24.0, []], ["gust", 10.0, 30.0, -28.0, []], ["owl", 60.0, 120.0, -26.0, ["night"]]],
-	"potion-lab": [["bubble", 0.4, 1.6, -30.0, ["brewing"]], ["bubble", 3.0, 8.0, -34.0, ["cooling"]], ["clink", 8.0, 22.0, -30.0, []], ["drip", 3.0, 7.0, -30.0, []]],
+	"observatory": [["creak", 25.0, 60.0, -24.0, []], ["gust", 10.0, 30.0, -28.0, []], ["owl", 60.0, 120.0, -26.0, ["night"]], ["foghorn", 70.0, 160.0, -32.0, []]],
+	"potion-lab": [["creak", 40.0, 100.0, -30.0, []], ["bubble", 0.4, 1.6, -30.0, ["brewing"]], ["bubble", 3.0, 8.0, -34.0, ["cooling"]], ["clink", 8.0, 22.0, -30.0, []], ["drip", 3.0, 7.0, -30.0, []]],
 	"greenhouse": [["drip", 3.0, 9.0, -28.0, []], ["chime", 20.0, 50.0, -32.0, []], ["bird", 30.0, 80.0, -34.0, ["day"]]],
 	"garden": [["bird", 3.0, 9.0, -32.0, ["time_dawn", "time_day", "time_golden"]], ["frog", 3.0, 10.0, -32.0, ["time_night", "time_moon"]],
-		["chime", 12.0, 30.0, -32.0, ["time_night", "time_moon"]], ["owl", 30.0, 80.0, -24.0, ["time_night", "time_moon"]]],
-	"bath": [["bubble", 4.0, 10.0, -32.0, []], ["splash", 25.0, 60.0, -28.0, []]],
+		["chime", 12.0, 30.0, -32.0, ["time_night", "time_moon"]], ["owl", 30.0, 80.0, -24.0, ["time_night", "time_moon"]], ["foghorn", 90.0, 200.0, -34.0, []]],
+	"bath": [["bubble", 4.0, 10.0, -32.0, []], ["splash", 25.0, 60.0, -28.0, []], ["creak", 50.0, 120.0, -32.0, []]],
 	"entrance-hall": [["steps", 12.0, 35.0, -30.0, []], ["thud", 40.0, 100.0, -26.0, []], ["gust", 15.0, 35.0, -24.0, ["storm"]]],
 	"dining-hall": [["candle", 3.0, 9.0, -28.0, ["drizzle", "rain", "storm"]], ["clink", 4.0, 12.0, -32.0, ["time_day", "time_gold"]],
 		["scrape", 25.0, 60.0, -30.0, ["time_day", "time_gold"]], ["creak", 60.0, 140.0, -30.0, []]],
 }
-const FILES := {"creak": "res://audio/beam_creak_1.ogg", "owl": "res://audio/owl_hoot_distant.ogg", "clink": "res://audio/cup_clink_1.ogg"}
+const FILES := {"creak": "res://audio/beam_creak_1.ogg", "foghorn": "res://audio/foghorn_distant.ogg", "owl": "res://audio/owl_hoot_distant.ogg", "clink": "res://audio/cup_clink_1.ogg"}
 ## loops a room has besides its recordings in wing.gd: the orrery's clockwork, the hall's long-case clock, the lab's hum
 const MORE := {"observatory": [["res://audio/wings/castle/clock_tick.ogg", -26.0]], "entrance-hall": [["res://audio/wings/castle/clock_tick.ogg", -24.0]],
 	"potion-lab": [["made:hum82", -34.0]]}
+## where a room's fire burns (web coordinates: the observatory's stove stands at polar(36, 3.5), the lab's furnace at .1, .15):
+## its crackle swells as you walk up to it and thins as you cross the room, as the library's does (wing_library.gd)
+const FIRE_AT := {"observatory": Vector2(2.057, -2.832), "potion-lab": Vector2(0.1, 0.15)}
 ## web/shared/rooms.js REVERBS, put on your steps and the small sounds (the Effects bus): [room size, damping, wet, predelay ms]
 const ECHOES := {"snug": [0.25, 0.6, 0.05, 12.0], "room": [0.4, 0.55, 0.07, 18.0], "stone": [0.55, 0.5, 0.1, 22.0], "hall": [0.75, 0.5, 0.13, 35.0],
 	"atrium": [0.82, 0.58, 0.13, 45.0], "glass": [0.5, 0.2, 0.09, 18.0], "outdoors": [0.15, 0.5, 0.025, 25.0]}
@@ -57,6 +60,7 @@ var next := 0.0
 var id := ""
 var due := []              # seconds to each of the room's EVENTS
 var heard := {}            # sound -> how often (for the check)
+var fire_db := {}                    # a fire bed's player -> its level at two metres, which the fire's distance works from
 var hearth: AudioStreamPlayer3D      # the downstairs fire's crackle (only with the kitchen upstairs)
 var under := ""                      # the floor your last step fell on, where it was chosen here
 var water := AudioStreamPlayer.new() # what goes over a step on wet stone
@@ -154,8 +158,12 @@ func bed(want: Array, secs := FADE) -> void:
 		if w.is_empty():
 			t.tween_property(b[0], "volume_db", -60.0, secs)
 			t.tween_callback(b[0].queue_free)
+			fire_db.erase(b[0])
 		else:
-			t.tween_property(b[0], "volume_db", w[0][1], secs)
+			if fire_db.has(b[0]):
+				fire_db[b[0]] = w[0][1]      # the fire's level follows you in _process, from this
+			else:
+				t.tween_property(b[0], "volume_db", w[0][1], secs)
 			keep.append(b)
 	beds = keep
 	for e in want:
@@ -169,10 +177,13 @@ func bed(want: Array, secs := FADE) -> void:
 		else:
 			s.loop = true
 		p.stream = s
-		p.volume_db = -50.0 if secs > 0.0 else e[1]
+		var by_distance: bool = FIRE_AT.has(id) and not own and (e[0] as String).get_file().begins_with("fire")
+		if by_distance:
+			fire_db[p] = e[1]      # _process brings it up to the level for where you stand
+		p.volume_db = -50.0 if secs > 0.0 or by_distance else e[1]
 		add_child(p)
 		p.play(Settings.clock_at(s))
-		if secs > 0.0:
+		if secs > 0.0 and not by_distance:
 			p.create_tween().tween_property(p, "volume_db", e[1], secs)
 		beds.append([p, e[0]])
 
@@ -213,8 +224,10 @@ func _process(dt: float) -> void:
 		due[i] -= dt
 		if due[i] <= 0.0:
 			due[i] = randf_range(now[i][1], now[i][2])
-			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] == "bird" and rain in ["rain_steady", "rain_storm"]):
+			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] in ["bird", "chime"] and rain in ["rain_drizzle", "rain_steady", "rain_storm"]):
 				sound(now[i][0], now[i][3])
+	if FIRE_AT.has(id):
+		_fire(dt)
 	if id == "circle":
 		_echo(ECHO_OF["hallway" if room.player.in_hall() else "circle"])
 		next -= dt
@@ -223,6 +236,20 @@ func _process(dt: float) -> void:
 			once(load("res://audio/%s.ogg" % calls().pick_random()), -18.0)
 	if id == "circle" or id == "bath":
 		_walk()
+
+## how loud a fire at distance d metres is, against its level at two metres (1.0 there): about twice as loud
+## at the grate, and down some 6 dB across the far side of the room
+static func fire_gain(d: float) -> float:
+	return clampf(2.6 / (1.0 + d * 0.7), 0.1, 2.0)
+
+func _fire(dt: float) -> void:
+	var me = room.player
+	if me == null:
+		return
+	var d: float = me.pos.distance_to(FIRE_AT[id])
+	for p in fire_db:
+		if is_instance_valid(p):
+			p.volume_db = lerpf(p.volume_db, fire_db[p] + linear_to_db(fire_gain(d)), minf(1.0, dt * 3.0))
 
 func _walk() -> void:
 	var bath := id == "bath"
