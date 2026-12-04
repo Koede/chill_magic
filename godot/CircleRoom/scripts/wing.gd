@@ -3,6 +3,7 @@ extends Node3D
 ## scripts/godot/export_rooms.py saved out of the web room: model/wings/<id>.glb and .json. The web room itself said what
 ## each thing you use shows, sounds like and moves; this plays it back. Room-only moving parts are in wing_<id>.gd.
 
+const RainyDay := preload("res://scripts/rainy_day.gd")
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
@@ -131,12 +132,6 @@ func _ready() -> void:
 	if extra != null:
 		add_child(extra)
 		extra.setup(self)
-	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
-	residents.name = "Residents"
-	add_child(residents)
-	if not Slot.has(self, "--noresidents"):      # (to tell a check's failure that is the residents' from one that is not)
-		residents.setup(self, id)
-	_discoveries()
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
@@ -144,6 +139,16 @@ func _ready() -> void:
 				start = i
 	elif id in ["library", "entrance-hall", "dining-hall"]:
 		start = 1
+	if not data.moods.is_empty():
+		start = RainyDay.start_mood(data.moods, start)      # the castle's weather goes through the door with you
+	if not data.moods.is_empty():
+		RainyDay.set_raining(RainyDay.is_rain(str(data.moods[start].id)))      # who is here depends on the weather the room opens in
+	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
+	residents.name = "Residents"
+	add_child(residents)
+	if not Slot.has(self, "--noresidents"):      # (to tell a check's failure that is the residents' from one that is not)
+		residents.setup(self, id)
+	_discoveries()
 	Castle.enter(self)
 	weather = load("res://scripts/weather_room.gd").new()      # the castle's one sky, here (scripts/weather.gd)
 	add_child(weather)
@@ -170,6 +175,8 @@ func _ready() -> void:
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
 	if Slot.has(self, "--npcwalklog"):
 		add_child(load("res://scripts/npc_walk_log.gd").new())
+	if Slot.has(self, "--rainytest"):
+		add_child(load("res://scripts/rainy_check.gd").new())      # who is here when it rains (rainy_day.gd)
 	if Slot.has(self, "--npcshots"):
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
 	# only the room the check starts in: a door it goes through must not start a second one
@@ -405,6 +412,10 @@ func _set_mood(i: int, quiet: bool) -> void:
 	elif not quiet:
 		say(m.label, 2.0)
 	_ambient_sound(m.id)
+	RainyDay.set_raining(RainyDay.is_rain(str(m.id)))
+	var folk = get_node_or_null("Residents")      # people come in out of the rain, or go back out
+	if folk != null and folk.has_method("weather"):
+		folk.weather(RainyDay.raining())
 
 ## fade, glow and tint of one object, without disturbing others that share its material
 func _look(n: String, alpha: float, energy: float, tint = null) -> void:

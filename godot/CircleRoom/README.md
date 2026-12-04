@@ -46,6 +46,10 @@ Who stands where is `scripts/godot/export_residents.py` (STAGE, SEATED, PATROL; 
 
 Dev tools, from a wing scene: `-- --npcshots [--shotlist="x,y,z,tx,ty,tz;..."] [--out=<folder>]` (pictures of the residents, or from given places), `-- --npcwalklog [--secs=60]` (where they are every 5 s) and `-- --npcwalklog --talklog` (five talks each), `-- --noresidents` (leave them out, to tell whose failure a check is).
 
+## Rainy days
+
+One switch for the whole castle (`scripts/rainy_day.gd`, Engine meta `castle_rain`, set from the mood you choose in any room by `wing.gd set_mood`; a room opens in the weather the castle already has). When it rains people come indoors: `scripts/godot/export_residents.py` (`RAIN`, `RAIN_STAY`) gives each mover a rainy-day room, spot, facing and first line, written into `data/residents.json` as `rain`. Library: +Moreau, Thorne, Ross (nine in all). Dining hall: +Pike, Osei. Greenhouse: +Vale. Entrance Hall: only Tolliver stays (four on a dry day), the garden is empty and the observatory shut. `residents.gd weather()` moves them; each move waits until you are not looking at the spot (25 s at most). The garden turns misty in rain (`wing_garden.gd _misty`) and drops its birds and chimes (`room_air.gd`). Another weather system only needs to call `RainyDay.set_raining(bool)` and `Residents.weather(bool)`. Check, once per wing, headless: `godot --headless --path . res://scenes/wings/<room>.tscn -- --rainytest`. Pictures: `... -- --npcshots --weather=rain|dry --shotlist="x,y,z,tx,ty,tz;..."`.
+
 ## The castle's day and night
 
 One clock for the whole castle (`scripts/castle_time.gd`, the autoload `CastleTime`): the hour you leave one room at is the hour in the next, and it is saved in `user://clock.cfg`. An hour still takes 75 s; in the circle room T sets it and H holds it. `--hour=H` starts at an hour and `--holdclock` holds it. While a self-check runs, rooms without their own sky hold the hour they were given (`--clockruns` lets it run).

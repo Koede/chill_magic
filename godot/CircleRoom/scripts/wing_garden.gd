@@ -59,6 +59,21 @@ static func _dull(c: Array, t: float) -> Array:
 	return [lerpf(c[0], 0.40 * lum * 1.6 + 0.02, t), lerpf(c[1], 0.42 * lum * 1.6 + 0.02, t), lerpf(c[2], 0.46 * lum * 1.6 + 0.03, t)]
 
 func both(m: Dictionary) -> Dictionary:
+	return _misty(_both(m))
+
+## In the rain the courtyard goes quiet and misty: the fog thickens and the mist shader shows, more the harder it rains
+## (nobody is out in it either: residents.gd, RainyDay). Dry weather and the recorded fog day are left as they are.
+func _misty(o: Dictionary) -> Dictionary:
+	var r: float = HEAVY.get(weather, 0.0)
+	if r <= 0.0 or not o.has("env") or not o.env.has("fog"):
+		return o
+	var out: Dictionary = o.duplicate(true)
+	out.env.fog.density *= 1.0 + 1.6 * r
+	if out.env.has("sky") and out.env.sky.has("uMist"):
+		out.env.sky.uMist = maxf(float(out.env.sky.uMist), 0.3 + 0.35 * r)
+	return out
+
+func _both(m: Dictionary) -> Dictionary:
 	if str(m.id).begins_with("time_"):
 		hour = m.id
 	else:
