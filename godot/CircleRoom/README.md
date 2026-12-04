@@ -240,3 +240,4 @@ Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene re
 **Checks:** `godot --path . -- --test` and `godot --path . res://scenes/bath.tscn -- --bathtest`. Both save pictures to `shots/` and measure that sound is playing.
 
 `data/circle_poses.json` was saved from the browser by hand.
+
