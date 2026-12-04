@@ -30,6 +30,8 @@ var player: Camera3D
 var together
 var folk
 var wings              # scripts/wing_door.gd: the way to the other rooms
+var album              # scripts/album.gd: the pictures you have taken, and the book on the desk
+var photo              # scripts/photo_mode.gd: P
 var lines: Dictionary
 var said := {}
 var speech := Label.new()
@@ -74,14 +76,25 @@ func _ready() -> void:
 	add_child(steam)
 	steam.setup(self)
 	print("circle room: %d nodes, %d lamps, %d glows" % [nodes.size(), lamps.size(), data.glows.size()])
-	together = load("res://scripts/together_chatter.gd").new()
+	together = load("res://scripts/evening.gd").new()      # the companions, and their evening rituals
 	add_child(together)
 	together.setup(self)
 	var hands = load("res://scripts/room_things.gd").new()
 	add_child(hands)
 	hands.setup(self)
 	player.hands = hands
+	album = load("res://scripts/album.gd").new()      # the book on the desk, and the pictures in it
+	album.name = "Album"
+	add_child(album)
+	album.setup(self)
+	album.attach(hands)
+	photo = load("res://scripts/photo_mode.gd").new()      # P: the camera
+	photo.name = "Photo"
+	add_child(photo)
+	photo.setup(self, album)
 	together.music.bus = &"Music"
+	if Slot.has(self, "--phototest"):
+		add_child(load("res://scripts/photo_check.gd").new())
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
 	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up
@@ -125,6 +138,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/triggers_check.gd").new())
 	if Slot.has(self, "--dialoguetest"):
 		add_child(load("res://scripts/dialogue_check.gd").new())
+	if Slot.has(self, "--eveningtest"):
+		add_child(load("res://scripts/evening_check.gd").new())
 	if Slot.has(self, "--moretest"):
 		add_child(load("res://scripts/more_check.gd").new())
 	if Slot.has(self, "--bedtest"):

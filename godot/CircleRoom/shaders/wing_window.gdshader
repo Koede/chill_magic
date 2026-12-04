@@ -8,6 +8,8 @@ uniform float uFlash = 0.0;
 uniform float uWarm = 0.55;
 uniform float uSea = 0.0;
 uniform float uGold = 0.0;
+uniform float uSnow = 0.0;      // snow lying on the forest in winter (scripts/weather_room.gd)
+uniform float uFlakes = 0.0;    // and falling
 // from the world into the room's own measures: the library's windows seen from the tower hallway (castle_run_library.gd)
 uniform mat4 to_room = mat4(1.0);
 varying vec3 world;
@@ -114,6 +116,7 @@ vec3 forest(vec3 col, vec3 from, vec3 d) {
     }
     vec3 bark = mix(vec3(.010,.022,.016), vec3(.085,.075,.030), uGold) * (.55+1.3*shade);
     bark += uFlash*vec3(.16,.19,.24)*(.4+shade);
+    bark = mix(bark, hor*.55 + vec3(.05,.06,.08), uSnow*ss(.45,.8,shade + vnoise(vec2(p.x*9., p.y*3.))*.35)*.8);
     vec3 mist = hor*mix(.34, .42, uGold);
     float haze = clamp(.10 + far*.17 + uRain*.05*far, 0., .85);
     col = mix(col, mix(bark, mist, haze), cover*.97);
@@ -137,6 +140,15 @@ void fragment() {
   vec3 col = forest(sky(dd), at, dd);
   vec3 d2 = normalize(dir+uT*.04);
   col = mix(col, forest(sky(d2), at, d2), (.12+.2*uRain)*(1.-m));
+  if(uFlakes > .01) {
+    float az = atan(dd.x, abs(dd.z));
+    for(int i = 0; i < 3; i++) {
+      float sc = 26. + float(i)*22.;
+      vec2 g = vec2(az*sc + sin(t*(.4+.2*float(i)) + dd.y*6.)*.8, dd.y*sc + t*(1.1+.6*float(i)));
+      float f = step(.9, h21(floor(g)+float(i)*13.)) * ss(.3, .08, length(fract(g)-.5));
+      col = mix(col, vec3(.72,.75,.82)*(.35+.65*uGold) + vec3(.06), f*uFlakes*(.85-.2*float(i)));
+    }
+  }
   col *= 1.-.25*m*ss(.2,1.,length(off));
   col += vec3(1.,.62,.28)*uWarm*m*(.05+.22*max(off.y,0.));
   col += (h21(FRAGCOORD.xy+t)-.5)*.012;
