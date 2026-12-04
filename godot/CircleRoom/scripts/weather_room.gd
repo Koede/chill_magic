@@ -258,7 +258,7 @@ static func _takes_snow(g: GeometryInstance3D) -> bool:
 	if g.material_override != null and not g.material_override is BaseMaterial3D:
 		return false
 	var mesh: Mesh = g.mesh if g is MeshInstance3D else (g.multimesh.mesh if g.multimesh != null else null)
-	if mesh == null or mesh.get_aabb().size.length() > 300.0:
+	if mesh == null or mesh.get_aabb().size.length() > 1000.0:
 		return false
 	for i in mesh.get_surface_count():
 		var m: Material = g.get_active_material(i) if g is MeshInstance3D else mesh.surface_get_material(i)

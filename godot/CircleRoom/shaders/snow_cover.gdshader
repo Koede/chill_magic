@@ -2,7 +2,7 @@
 // garden's cedars, walls and paths and the headland outside the circle room's windows whiten in winter (scripts/weather.gd).
 // cover 0 is none; at 1 everything that faces up is white, steep faces keep a dusting in their hollows.
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_back, diffuse_lambert, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert, specular_schlick_ggx;
 
 uniform float cover : hint_range(0.0, 1.0) = 0.5;
 uniform float lift = 0.006;          // metres off the surface it lies on, so the two never fight
