@@ -370,7 +370,7 @@ func nudge() -> bool:
 	return true
 
 func _process(dt: float) -> void:
-	if room == null or Slot.has(self, "--nohints") or reading != "" or not seat.is_empty() or me.occupied():
+	if room == null or Slot.has(self, "--nohints") or Settings.cozy() or reading != "" or not seat.is_empty() or me.occupied():
 		return
 	hint_t += dt
 	if hint_t > hint_next:

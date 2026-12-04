@@ -1,4 +1,5 @@
 extends "res://scripts/check.gd"
+const Subtitles := preload("res://scripts/subtitles.gd")
 ## A self-check of the room's other things, with simulated key presses: godot --path . -- --thingstest
 ## Matches, candles, stove and kettle, the desk's pages, the bench, the turning shelf and seashell, every seat, tea,
 ## the wash stand, the gallery's pocket room and the den. Pictures go to shots/things_*.png.
@@ -77,6 +78,12 @@ func _fixtures() -> void:
 	ok("you cannot put your eyes inside it", me.collide(inside).distance_to(inside) > me.BODY, [inside, me.collide(inside)])
 	await aim(middle, me.ladder_point())
 	prompt("ladder", "roll the ladder out")
+	Settings.values.cozy_mode = true      # cozy mode: no keys on the prompt, a softer card
+	Subtitles.say_prompt(me.hint, "E   light the stove      F   ask her over")
+	ok("cozy prompt has no keys", me.hint.text == "·  light the stove  ·" and me.hint.modulate.a < 0.9, me.hint.text)
+	Settings.values.cozy_mode = false
+	Subtitles.say_prompt(me.hint, "E   light the stove")
+	ok("normal prompt keeps its keys", me.hint.text == "E   light the stove" and me.hint.modulate.a == 1.0, me.hint.text)
 	ok("the prompt sits on its card", me.hint.visible and me.hint.get_theme_stylebox("normal") is StyleBoxFlat and me.hint.get_theme_stylebox("normal").bg_color.a > 0.5, me.hint.text)
 	await tap(KEY_E)
 	await wait(3.0)

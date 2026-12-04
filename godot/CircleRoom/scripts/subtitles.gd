@@ -42,8 +42,21 @@ static func prompt(l: Label) -> void:
 	l.visible = l.text != ""
 
 static func say_prompt(l: Label, text: String) -> void:
+	if text != "" and Settings.cozy():
+		text = cozy_words(text)
+		l.modulate.a = 0.62
+	else:
+		l.modulate.a = 1.0
 	l.text = text
 	l.visible = text != ""
+
+# Cozy mode names what you are looking at and leaves out the keys: "E   light the stove      F   ask her over" is just
+# "light the stove". E and F still do what they did (the settings say so).
+static func cozy_words(text: String) -> String:
+	var first := text.split("      ")[0]
+	if first.length() > 3 and first[1] == " " and first.substr(1, 3) == "   ":
+		first = first.substr(4)
+	return "·  " + first.strip_edges() + "  ·"
 
 func _ready() -> void:
 	room = get_node("../..")

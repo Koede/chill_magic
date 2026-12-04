@@ -1,4 +1,5 @@
 extends Node
+const Subtitles := preload("res://scripts/subtitles.gd")
 ## The small things to find in a room: notes, letters and books you can read, signs and old carvings, jars and tins with
 ## their labels, odd little curios, the castle's small working magic (chimes, a quill that writes, a cup that fills itself,
 ## a paper bird, a lost cloud in a jar ...), and secrets: two or three things to do in order, after which a panel, a loose
@@ -354,7 +355,7 @@ func _process(dt: float) -> void:
 	if not circle and not entries.is_empty():
 		target = _pick()
 		if target >= 0:
-			room.hint.text = "E   " + str(entries[target].label.call()).capitalize().left(1) + str(entries[target].label.call()).substr(1)
+			Subtitles.say_prompt(room.hint, "E   " + str(entries[target].label.call()).capitalize().left(1) + str(entries[target].label.call()).substr(1))
 			room.hint.visible = not room.panel.visible
 			room.dot.color = Color(1.0, 0.82, 0.48)
 	for l in live:

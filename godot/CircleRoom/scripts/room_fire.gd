@@ -262,7 +262,7 @@ func _process(dt: float) -> void:
 			c.level = c.target
 			_candle(c)
 	if match_left > 0.0:
-		match_left -= dt
+		match_left -= dt * (0.1 if Settings.cozy() else 1.0)      # cozy mode: a match lasts about a minute and a half
 		var k := clampf(match_left / 0.6, 0.0, 1.0) * (0.9 + 0.1 * sin(t * 30.0))
 		match_flame.scale = Vector3(0.022, 0.05, 1.0) * maxf(k, 0.001)
 		match_light.light_energy = 1.6 / PI * k

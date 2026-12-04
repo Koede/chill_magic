@@ -13,6 +13,7 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
 | Season | Y moves it on (spring, summer, autumn, winter); the settings keep one, or follow the calendar |
 | Full screen | F11 |
+| Cozy mode | Settings (Esc), "Cozy mode": no key prompts (what you look at is only named, softly), no secret nudges, matches burn about ten times longer. Nothing is timed. Off by default. |
 
 A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings. Typing (say something, whisper, your name) needs a keyboard, and says so.
 
