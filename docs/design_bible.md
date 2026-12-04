@@ -247,6 +247,8 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 **Things to discover:** the restricted section's key; a missing volume of a three-book set; a letter from a long-gone student tucked in a poetry book; the hollow globe.
 
+**The restricted section (Godot build, 4 Dec 2026):** a small secret room on the second gallery, behind the east bookcases, opened by three brass founders' lamps. A chained book (the key from the Lantern Nook opens its clasp) and a torn-out page left by the great fire say how. See discovery rows 31 to 33.
+
 ### 5.2 The Study (main room, personalizable)
 
 **Location and connections:** second floor, south side, off the library gallery. Magic door to the Rain Room appears beside the bookshelf when it rains.
@@ -1644,7 +1646,7 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 - Rewards are things that deepen comfort: a room, a blend, a spell, a recipe, a candle, a book, a relationship moment.
 - Nothing is missable or timed (except naturally occurring weather and seasonal events, which recur).
 
-### Discovery catalogue (30)
+### Discovery catalogue (33)
 
 | # | Discovery | What you might notice | What you do | Reward |
 | --- | --- | --- | --- | --- |
@@ -1680,6 +1682,9 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 | 28 | The "for when she says yes" bottle | A dusty labeled bottle in the cellar | Reach stage 4, then open it together | A special toast moment |
 | 29 | Elenwë's unsent letters | A stack of letters on her desk | Ask about them, gently, at stage 3+ | Help her finally send one to her sister |
 | 30 | The record of her singing | An unlabeled record in the study | Play it | Elenwë's flustered reaction; she sings for you later |
+| 31 | The forbidden book | A grey book chained to the second gallery's east wall, its clasp a small brass wren | Open the clasp with the little brass key from the Lantern Nook; read it | *The Quiet Index*: the founders' list of the books they kept off the open shelves, with its third leaf torn out |
+| 32 | The missing page | The Index's stub says the leaf was taken to dry by the great fire | Find the scorched leaf on the mantel; read it; slip it back into the book | The way in to the Quiet Shelf, and a whole book |
+| 33 | The Quiet Shelf | Three brass lamps (A.W., I.M., C.S.) on the same wall | Light them in the order the founders came to the headland (I.M., A.W., C.S.), not the order carved over the hearth | The restricted section: a secret reading room with banned books, the readers' book and a reader's card |
 
 ### Restoring rooms
 
@@ -2548,6 +2553,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 77 | Rainy days (Godot build, 4 Dec 2026): the castle has one rainy-day switch. When it rains people come indoors: the library gets busier (Moreau, Thorne and Ross join the six who are always there), the dining hall gets Pike and Osei at the long table, the greenhouse takes Vale in, and the Entrance Hall keeps only Tolliver, minding the drips, so it never crowds. The garden empties, goes quieter (no birds, no night chimes) and turns misty; the observatory is shut. Weather carries through doors; people only arrive or leave while you are not looking at their spot. Each mover has one first line about the rain. Decided without asking the creator | Creator's idea (rainy-day rooms, hidden shortcuts), details by Claude | Claude |
 | 78 | Godot circle room, 4 Dec 2026: photo mode (P) and an album. The camera clears all interface, zooms, tilts, has five looks and an optional soft background, and can ask both companions to stand in front of you; whoever is in the shot is named in its caption and says a line (affectionate, never sexual). Pictures are kept as JPEGs in `user://album/` and lie in a leather book on the bedroom desk (E on it with the desk down), with the latest print beside it | Creator approved "a photo mode with the girls, kept in an album on the bedroom desk" on 4 Dec; the album is a local file folder, nothing is sent anywhere | Creator |
 | 79 | Rooftops, 4 Dec 2026: the night walk is a Godot scene of its own (not a circle-room wing). Cosy, no danger, no falls; hour and weather are the player's to change; Elenwë leaves a note, nothing more (§5.21). |
+| 80 | Library discoveries (4 Dec 2026): a forbidden book, a missing page and the restricted section (the Quiet Shelf), built in the Godot library as three linked discoveries (rows 31 to 33 of the catalogue), not as quests: no log, no marker, no failing. The restricted section is a small secret room on the second gallery behind the east bookcases, opened by three founders' lamps lit in the order the founders arrived (I.M., A.W., C.S.). The founders keep their voices from the Joint Journal (Wren loud and napping, Marrow right, Sallow late). Forest asked for library quests on 4 Dec; the discovery rule of row 7 is kept | Creator's request, 4 Dec 2026; the shape and the texts are Claude's | Creator and Claude |
 
 ### Open questions for the creator
 

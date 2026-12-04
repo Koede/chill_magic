@@ -72,6 +72,9 @@ func setup(r, id: String) -> void:
 		var s = JSON.parse_string(FileAccess.get_file_as_string(SPOTS % id))
 		if s is Dictionary:
 			spots = s
+	if id == "library":
+		# the second gallery's east wall, from the lamps to the chained book, is the Quiet Shelf's (library_quests.gd): no notes pinned there
+		spots["wall"] = (spots.get("wall", []) as Array).filter(func(s): return not (s[0] > 8.9 and s[1] > 5.0 and s[2] > 0.1 and s[2] < 4.7))
 	for k in spots:
 		used[k] = 0
 	var holder := Node3D.new()
@@ -82,6 +85,11 @@ func setup(r, id: String) -> void:
 	if circle:
 		_shelf(holder)
 	_trail(holder)
+	if id == "library":
+		var quests = load("res://scripts/library_quests.gd").new()
+		quests.name = "LibraryQuests"
+		add_child(quests)
+		quests.setup(self)
 	print("DISCOVER %s: %d things, %d secrets, %d spots left" % [id, entries.size(), secrets.size(), _left()])
 	if Slot.has(self, "--discovertest"):
 		add_child(load("res://scripts/discover_check.gd").new())
@@ -819,7 +827,10 @@ func _book(n: Node3D, c: Color, at: Vector3, yaw: float, t := 0.04) -> void:
 func _curio(n: Node3D, it: Dictionary) -> void:
 	var name_: String = str(it.get("name", it.get("label", ""))).to_lower()
 	var brass := _mat(BRASS, 0.3, 0.85)
-	if "feather" in name_:
+	if "card" in name_:
+		_box(n, Vector3(0.09, 0.003, 0.058), _mat(Color(0.93, 0.9, 0.8), 0.9), Vector3(0, 0.0015, 0), Vector3(0, 0.25, 0))
+		_box(n, Vector3(0.09, 0.0032, 0.01), _mat(_tint(it, Color(0.35, 0.5, 0.75)), 0.8), Vector3(0, 0.002, 0.018), Vector3(0, 0.25, 0))
+	elif "feather" in name_:
 		_ball(n, 0.04, _mat(_tint(it, Color(0.35, 0.3, 0.25)), 0.8), Vector3(0, 0.004, 0), Vector3(0.25, 0.04, 1.5)).rotation.y = 0.4
 	elif "shell" in name_:
 		_ball(n, 0.03, _mat(Color(0.95, 0.85, 0.8), 0.5), Vector3(0, 0.012, 0), Vector3(1, 0.45, 0.8))
