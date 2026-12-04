@@ -14,6 +14,7 @@ const KEYS := [
 	["The hour: night, dawn, golden", "T", ""],
 	["The rain: drizzle, steady, storm", "R", ""],
 	["Hold the clock or let it run", "H", ""],
+	["The season: spring, summer, autumn, winter", "Y", ""],
 	["Move in a menu", "W S or arrows", "Stick or D-pad"],
 	["Numbered choices", "1 to 9", "D-pad, then A"],
 	["Stand up early in the bath", "Q", "LB"],
@@ -85,6 +86,12 @@ func _ready() -> void:
 	quality.selected = Settings.values.quality
 	quality.item_selected.connect(func(i): set_quality(i))
 	_row(grid, "quality", "Picture quality", quality)
+	var season := OptionButton.new()
+	for w in Settings.SEASON:
+		season.add_item(w)
+	season.selected = clampi(int(Settings.values.season), 0, Settings.SEASON.size() - 1)
+	season.item_selected.connect(func(i): set_season(i))
+	_row(grid, "season", "Season", season)
 	var full := CheckBox.new()
 	full.button_pressed = Settings.values.fullscreen
 	_switch(full, "fullscreen")
@@ -141,6 +148,21 @@ func _switch(box: CheckBox, key: String) -> void:
 	box.toggled.connect(func(on):
 		box.text = "On" if on else "Off"
 		Settings.put(key, on))
+
+## the season the castle keeps: as the calendar has it, or one you like best (Y changes it for one game only)
+func set_season(i: int) -> void:
+	Settings.put("season", i)
+	var room := get_node("../..")
+	if i > 0:
+		preload("res://scripts/weather.gd").set_season(room, preload("res://scripts/weather.gd").SEASONS[i - 1])
+	else:
+		preload("res://scripts/weather.gd").set_season(room, "")
+
+func _option(f: OptionButton, n: int) -> void:
+	if f == rows.get("season"):
+		set_season(n)
+	else:
+		set_quality(n)
 
 func set_quality(i: int) -> void:
 	Settings.put("quality", i)
@@ -240,7 +262,7 @@ func move(dir: Vector2i) -> void:
 	elif f is OptionButton:
 		var n := clampi(f.selected + dir.x, 0, f.item_count - 1)
 		f.selected = n
-		set_quality(n)
+		_option(f, n)
 	elif f is Button and not f is CheckBox:
 		order[posmod(i + dir.x, order.size())].grab_focus()
 
@@ -250,7 +272,7 @@ func press(f: Control) -> void:
 	elif f is OptionButton:
 		var n: int = (f.selected + 1) % f.item_count
 		f.selected = n
-		set_quality(n)
+		_option(f, n)
 	elif f is Button:
 		f.pressed.emit()
 
