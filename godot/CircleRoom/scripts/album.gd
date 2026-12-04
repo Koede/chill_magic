@@ -79,9 +79,10 @@ func setup(r) -> void:
 func attach(things) -> void:
 	hands = things
 	_prop()
-	things.add("album", func(): return BOOK_AT + Vector3(0, 0.05, 0), 1.6,
+	things.add("album", func(): return BOOK_AT + Vector3(0, 0.05, 0), 1.0,
 		func(): return ("look through the album" if not photos.is_empty() else "open the album") if room.parts.desk.t > 0.9 and not open else "",
-		func(): show_book())
+		func(): show_book(), {"pri": 0.0})      # reach kept short, so it does not take the stool's prompt from beside the desk
+# the stool's own prompt (it sits right by the desk)
 
 # ---------------------------------------------------------------- keeping them
 func _read() -> void:

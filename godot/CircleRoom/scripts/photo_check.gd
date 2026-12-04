@@ -41,7 +41,7 @@ func _ready() -> void:
 	room.parts.desk.on = true
 	room._pose(room.parts.desk)
 	var book: Vector3 = al.BOOK_AT
-	await aim(Vector2(book.x + 0.15, book.z + 0.85), book + Vector3(0, 0.02, 0))
+	await aim(Vector2(book.x + 0.15, book.z + 0.5), book + Vector3(0, 0.02, 0))
 	ok("the book is offered when you look at it", me.target == "album" and me.words("album") == "open the album", [me.target, me.words(me.target) if me.target != "" else ""])
 	await snap("1_book_empty")
 	await tap(KEY_E)
@@ -161,7 +161,7 @@ func _ready() -> void:
 	ok("the look was remembered", al.prefs.has("look"))
 
 	# ---- the album on the desk
-	await aim(Vector2(book.x + 0.15, book.z + 0.85), book + Vector3(0, 0.02, 0))
+	await aim(Vector2(book.x + 0.15, book.z + 0.5), book + Vector3(0, 0.02, 0))
 	ok("the book is fatter and the latest print lies by it", al.prop.get_meta("print_card").visible and al.slips[0].visible)
 	await snap("10_book_with_prints")
 	ok("it is offered", me.target == "album" and me.words("album") == "look through the album", me.words(me.target) if me.target != "" else me.target)
