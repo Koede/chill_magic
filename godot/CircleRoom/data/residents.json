@@ -20,6 +20,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
@@ -226,6 +227,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "rain": null,
    "alt": null,
    "ready": false,
    "note": "Observatory perch; the library rafters are a second perch.",
@@ -445,6 +447,7 @@
     "coat_len": 0.55
    },
    "wander": 2.0,
+   "rain": null,
    "alt": {
     "room": "library",
     "spot": [
@@ -676,6 +679,7 @@
     "apron": "#6a4a2a"
    },
    "wander": 1.2,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "Potion Lab, bench six.",
@@ -891,6 +895,7 @@
     "clothes": "#b8433a"
    },
    "wander": 2.5,
+   "rain": null,
    "alt": {
     "room": "dining-hall",
     "spot": [
@@ -1120,6 +1125,7 @@
     "clothes": "#7a6a3a"
    },
    "wander": 1.2,
+   "rain": null,
    "alt": {
     "room": "library",
     "spot": [
@@ -1350,6 +1356,7 @@
     "apron": 1
    },
    "wander": 1.2,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The bindery in the old wing is not built; the library tables are where she works.",
@@ -1566,6 +1573,7 @@
     "hair": "#b89a68"
    },
    "wander": 1.5,
+   "rain": null,
    "alt": {
     "room": "dining-hall",
     "spot": [
@@ -1795,6 +1803,21 @@
     "clothes": "#2a2a3a"
    },
    "wander": 3.5,
+   "rain": {
+    "room": "library",
+    "spot": [
+     0.2,
+     0,
+     9.8
+    ],
+    "face": [
+     0.2,
+     11.0
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "I like to watch the rain on the long windows. Nobody has told me not to, yet."
+   },
    "alt": null,
    "ready": true,
    "note": "Wherever she has been told not to be: by the hidden stair.",
@@ -2010,6 +2033,7 @@
     "clothes": "#4a7a52"
    },
    "wander": 1.5,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
@@ -2228,6 +2252,21 @@
     "scarf": "#3a9a4a"
    },
    "wander": 2.0,
+   "rain": {
+    "room": "library",
+    "spot": [
+     5.6,
+     0,
+     7.0
+    ],
+    "face": [
+     7.9,
+     7.0
+    ],
+    "pose": "stand",
+    "wander": 0.8,
+    "line": "The dome is shut when it rains, so I have brought my charts down to these shelves. Mind the damp pages."
+   },
    "alt": null,
    "ready": true,
    "note": "The Observatory, on clear nights.",
@@ -2443,6 +2482,7 @@
     "clothes": "#2c2c34"
    },
    "wander": 1.0,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The library window seats, writing on the back of notes.",
@@ -2658,6 +2698,7 @@
     "clothes": "#7a5a6a"
    },
    "wander": 1.2,
+   "rain": null,
    "alt": {
     "room": "dining-hall",
     "spot": [
@@ -2891,6 +2932,9 @@
     "apron": "#7a5a35"
    },
    "wander": 3.0,
+   "rain": {
+    "line": "Somebody has to mind the drip by the front doors. I have put a bucket under it, and I talk to the bucket."
+   },
    "alt": {
     "room": "entrance-hall",
     "spot": [
@@ -3123,6 +3167,7 @@
     "hatstyle": "wide"
    },
    "wander": 2.5,
+   "rain": null,
    "alt": {
     "room": "garden",
     "spot": [
@@ -3354,6 +3399,21 @@
     "apron": "#6a4a2a"
    },
    "wander": 2.0,
+   "rain": {
+    "room": "dining-hall",
+    "spot": [
+     10.0,
+     0,
+     0.8
+    ],
+    "face": [
+     10.0,
+     2.3
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "The glass house is too loud in a downpour. I am drying my tool roll by the long table."
+   },
    "alt": null,
    "ready": true,
    "note": "The greenhouse glass, with a tool roll.",
@@ -3571,6 +3631,21 @@
     "glasses": 1
    },
    "wander": 1.5,
+   "rain": {
+    "room": "greenhouse",
+    "spot": [
+     -1.2,
+     0,
+     2.0
+    ],
+    "face": [
+     0.0,
+     0.0
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "The garden is all mist and puddles today. The herbs can manage without me, but I miss them."
+   },
    "alt": null,
    "ready": true,
    "note": "The herb garden, sitting very still among the thyme (standing for now).",
@@ -3789,6 +3864,21 @@
     "coat_len": 1.0
    },
    "wander": 2.0,
+   "rain": {
+    "room": "dining-hall",
+    "spot": [
+     6.0,
+     0,
+     5.9
+    ],
+    "face": [
+     6.0,
+     4.4
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "No lamps to trim until dusk. Mother Hesketh keeps the pot going on days like this, and I keep her company."
+   },
    "alt": {
     "room": "garden",
     "spot": [
@@ -4018,6 +4108,21 @@
     "clothes": "#3a5a8a"
    },
    "wander": 1.2,
+   "rain": {
+    "room": "library",
+    "spot": [
+     -4.7,
+     0,
+     5.5
+    ],
+    "face": [
+     -8.0,
+     4.8
+    ],
+    "pose": "stand",
+    "wander": 0.8,
+    "line": "A cold hall is no place for old knees on a day like this. The fire here suits me better."
+   },
    "alt": null,
    "ready": true,
    "note": "The observatory stair, autumn evenings: she is back at her old telescope.",
@@ -4234,6 +4339,7 @@
     "apron": 1
    },
    "wander": 1.0,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The laundry, sleeves rolled, scolding the copper.",
@@ -4450,6 +4556,7 @@
     "apron": 1
    },
    "wander": 1.2,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The infirmary, checking the tonics against her list.",
@@ -4666,6 +4773,7 @@
     "hat": "#3a4a6a"
    },
    "wander": 0.6,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "Behind the counter of the post room, sorting the morning's letters.",
@@ -4884,6 +4992,7 @@
     "hat": "#2a3a4a"
    },
    "wander": 1.2,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The boathouse, with the supply boat on the slip.",
@@ -5101,6 +5210,7 @@
     "beard": "#4a3a2a"
    },
    "wander": 0.8,
+   "rain": null,
    "alt": null,
    "ready": true,
    "note": "The cove hut: crab pots, a kettle and a bunk.",

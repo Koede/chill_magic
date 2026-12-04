@@ -1,6 +1,7 @@
 extends Node
-## Pictures of the residents in a room: godot --path . res://scenes/wings/<room>.tscn -- --shotlist="x,y,z,tx,ty,tz;..." [--out=<folder>] [--mood=<n>]
+## Pictures of the residents in a room: godot --path . res://scenes/wings/<room>.tscn -- --shotlist="x,y,z,tx,ty,tz;..." [--out=<folder>] [--weather=dry|rain]
 ## Each picture is from (x,y,z) towards (tx,ty,tz); with no list it looks at every resident here from 2.6 m away, at the eye height of the room.
+const RainyDay := preload("res://scripts/rainy_day.gd")
 @onready var room = get_parent()
 
 func _ready() -> void:
@@ -13,6 +14,15 @@ func _ready() -> void:
 			list = a.trim_prefix("--shotlist=")
 	DirAccess.make_dir_recursive_absolute(out)
 	await get_tree().create_timer(2.0).timeout
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--weather="):      # the room's weather: the people who keep to other rooms in the rain come or go
+			var want := a.trim_prefix("--weather=") == "rain"
+			for k in room.data.moods.size():
+				var id := str(room.data.moods[k].id)
+				if RainyDay.is_rain(id) == want and (id in ["rain", "rain_steady", "gold", "time_golden", "day", "time_day"] or want == RainyDay.is_rain(str(room.data.moods[room.mood].id))):
+					room.set_mood(k, true)
+					break
+			await get_tree().create_timer(1.5).timeout
 	var shots := []
 	if list != "":
 		for p in list.split(";", false):

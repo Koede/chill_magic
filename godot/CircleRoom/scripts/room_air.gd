@@ -224,7 +224,7 @@ func _process(dt: float) -> void:
 		due[i] -= dt
 		if due[i] <= 0.0:
 			due[i] = randf_range(now[i][1], now[i][2])
-			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] == "bird" and rain in ["rain_steady", "rain_storm"]):
+			if (now[i][4].is_empty() or mood in now[i][4]) and not (now[i][0] in ["bird", "chime"] and rain in ["rain_drizzle", "rain_steady", "rain_storm"]):
 				sound(now[i][0], now[i][3])
 	if FIRE_AT.has(id):
 		_fire(dt)
