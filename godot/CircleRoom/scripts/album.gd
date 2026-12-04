@@ -79,10 +79,19 @@ func setup(r) -> void:
 func attach(things) -> void:
 	hands = things
 	_prop()
-	things.add("album", func(): return BOOK_AT + Vector3(0, 0.05, 0), 1.0,
-		func(): return ("look through the album" if not photos.is_empty() else "open the album") if room.parts.desk.t > 0.9 and not open else "",
-		func(): show_book(), {"pri": 0.0})      # reach kept short, so it does not take the stool's prompt from beside the desk
-# the stool's own prompt (it sits right by the desk)
+	things.add("album", func(): return BOOK_AT + Vector3(0, 0.05, 0), 1.5,
+		func(): return ("look through the album" if not photos.is_empty() else "open the album") if _looked_at() else "",
+		func(): show_book())
+
+# offered only when your eyes are on it (within about 13 degrees), so it never takes a prompt from the stool or the
+# journal beside it
+func _looked_at() -> bool:
+	if open or room.parts.desk.t <= 0.9:
+		return false
+	var me: Camera3D = room.player
+	var to: Vector3 = (BOOK_AT + Vector3(0, 0.03, 0)) - me.global_position
+	return to.length() < 1.5 and (-me.global_basis.z).dot(to.normalized()) > 0.975
+
 
 # ---------------------------------------------------------------- keeping them
 func _read() -> void:
