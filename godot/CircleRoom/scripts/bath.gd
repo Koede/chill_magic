@@ -114,6 +114,13 @@ func _ready() -> void:
 		add_child(load("res://scripts/bath_check.gd").new())
 	if Slot.has(self, "--spintest"):
 		add_child(load("res://scripts/spin_check.gd").new())
+	# bath night, chosen as an evening ritual in the circle room (scripts/evening.gd)
+	if Slot.has(self, "--eveningbathtest") and not Engine.has_meta("evening_bath"):
+		Engine.set_meta("evening_bath", {"salts": "rose"})
+	if Engine.has_meta("evening_bath"):
+		var night: Node = load("res://scripts/evening_bath.gd").new()
+		night.name = "EveningBath"
+		add_child.call_deferred(night)
 
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw

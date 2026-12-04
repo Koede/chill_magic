@@ -39,7 +39,8 @@ func _ready() -> void:
 	var awake := folk.filter(func(id): return id in plan.awake)
 	ok("after midnight the people have gone to bed", _people() == awake, [_people(), awake])
 	# you light one yourself in the dark: it stays yours
-	var dark: Array = rhythm.candles.filter(func(e): return float(e.target) < 0.5)
+	# (one of the room's own lights, which you light through the room: the castle's wall lanterns are not yours to light)
+	var dark: Array = rhythm.candles.filter(func(e): return float(e.target) < 0.5 and room.lights.values().has(e.l))
 	if dark.is_empty():
 		skip("a candle you light at night stays lit", "every candle here still burns at this hour")
 	else:
