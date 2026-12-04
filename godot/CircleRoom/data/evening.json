@@ -1,0 +1,1368 @@
+{
+ "about": "Made by scripts/godot/make_evening.py; do not edit by hand.",
+ "books": [
+  {
+   "title": "The Tide and the Teacup",
+   "pages": [
+    {
+     "head": "The Tide and the Teacup",
+     "lines": [
+      "Once, a teacup was left on the beach by a careless picnicker. The tide came in, curious, and filled it to the brim.",
+      "\"I'm full!\" said the teacup, delighted. \"I have never held so much.\"",
+      "The tide went out again, as tides do, and the teacup was empty.",
+      "\"Come back,\" it cried. \"I was happy full.\"",
+      "An old crab, passing, said: \"The tide will come back. It always does. But if you want to be happy, little cup, learn to be happy empty too. You will spend half your life that way.\"",
+      "The teacup thought about this for a long time. By evening, the tide had returned, and the cup was full again, and it was glad. But it was a little less afraid of the morning."
+     ]
+    },
+    {
+     "head": "The Wren Who Wanted to Be a Gull",
+     "lines": [
+      "A wren lived in the ivy on the castle wall. Every day she watched the gulls soaring over the sea, crying and wheeling, and she wished she were one of them.",
+      "\"I am so small,\" she said. \"My song is so small. Nobody hears me over the surf.\"",
+      "So she flew out over the water to join them. The wind tossed her about like a leaf, the spray soaked her feathers, and the gulls didn't notice her at all.",
+      "She came home cold and wet and sat in the ivy, miserable. And then, through the window below her, she heard a child say: \"Listen. The wren is singing again. I love it when she sings.\"",
+      "The wren had not known she was singing. She sang louder."
+     ]
+    },
+    {
+     "head": "The Candle Who Was Afraid of the Dark",
+     "lines": [
+      "There was once a candle who would not be lit, because he was afraid of the dark.",
+      "\"If you light me,\" he said, \"I will see how dark it is. At least now I can pretend.\"",
+      "A match, who was very brave because she knew her life would be short, said: \"Silly. When you are lit, the dark goes away. That is the whole point of you.\"",
+      "The candle did not believe her. But she struck herself anyway, and lit him, and she was right.",
+      "The candle was so astonished at his own light that he forgot to be afraid, and he burned all night, and he was very happy, and the match was proud of him until the end."
+     ]
+    },
+    {
+     "head": "The Fog and the Fox",
+     "lines": [
+      "A fox lived at the edge of the forest, and every morning the fog came up from the sea and covered everything.",
+      "\"I hate the fog,\" said the fox. \"I cannot see my way.\"",
+      "\"You don't need to see your way,\" said the fog. \"You know it already. You have walked it every day of your life.\"",
+      "So the fox closed her eyes and walked, and her paws knew every root and stone, and she arrived at the stream exactly where she meant to.",
+      "\"Well,\" said the fox.",
+      "\"Well,\" said the fog, pleased, and lifted, just a little, so she could see the water shining."
+     ]
+    },
+    {
+     "head": "The Moral, for Those Who Want One",
+     "lines": [
+      "The headmaster who first told these stories always refused to give the morals. \"If you want a moral,\" he would say, \"find it yourself. That's what morals are for.\"",
+      "But the students pestered him, so at last he wrote one on the blackboard, and nobody ever erased it:",
+      "Be glad when the cup is full. Sing even when you are small. Let yourself be lit. Trust your feet in the fog.",
+      "And go to bed. It's late."
+     ]
+    }
+   ],
+   "id": "tide",
+   "reader": "elenwe",
+   "how": "pages"
+  },
+  {
+   "title": "The Lantern-Keeper's Daughter",
+   "pages": [
+    {
+     "head": "Chapter One: The Light on the Point",
+     "lines": [
+      "On the headland of Ardel, where the sea comes in grey and goes out grey, there was a lighthouse, and in the lighthouse there lived a keeper's daughter called Mara Vennick.",
+      "She trimmed the wick each evening. She wound the great clock. She counted the ships that passed, and when there were none, she counted the gulls instead.",
+      "\"Nothing ever happens here,\" she told the lamp. The lamp, being a lamp, said nothing back."
+     ]
+    },
+    {
+     "head": "Chapter Two: The Man in the Surf",
+     "lines": [
+      "The storm came on the second night of autumn. In the morning, Mara found a man on the rocks below the tower, face down, one boot missing.",
+      "He was alive. He was a cartographer named Edric Hale, and his ship had been driven onto the teeth of the reef.",
+      "\"Map,\" he murmured, when she had carried him up the steps. \"I had a map. It was very good.\"",
+      "\"Then you can draw another,\" said Mara. \"Drink this first.\""
+     ]
+    },
+    {
+     "head": "Chapter Three: Ink and Salt",
+     "lines": [
+      "Edric stayed. The winter was long, and the roads were closed by snow, and no one was coming for him.",
+      "He drew the coast from memory. Every morning there was a new sheet pinned to the kitchen wall: the bay, the cove, the spit of shingle where the seals lay like dropped gloves.",
+      "Mara began to look at the sheets before she looked at the sea."
+     ]
+    },
+    {
+     "head": "Chapter Four: The Tide Table",
+     "lines": [
+      "Edric asked how the tides ran in the channel, and Mara took him down to the sea wall with a lantern and a ledger.",
+      "\"Thirteen hours from low to high,\" she said, \"and never the same twice. My mother said the moon was in a mood.\"",
+      "He wrote this down exactly as she said it. Then he wrote, underneath, the moon is in a mood, and she laughed so hard she had to sit on a bollard."
+     ]
+    },
+    {
+     "head": "Chapter Five: Soup in the Evening",
+     "lines": [
+      "They ate together by the stove. Mara made a thick fish soup with barley, because it was what she knew. Edric said it was the best thing he had ever tasted, which she did not believe.",
+      "\"You are being kind,\" she said.",
+      "\"I am being accurate,\" he said. \"I have eaten a great many bad things at sea.\"",
+      "She decided not to argue, and had a second bowl."
+     ]
+    },
+    {
+     "head": "Chapter Six: The Reading Lamp",
+     "lines": [
+      "In the evenings Mara read aloud from her father's old atlases, and Edric corrected the places where the cartographers had been careless.",
+      "\"This island is four miles west of where they say.\"",
+      "\"Then the cartographers were drunk.\"",
+      "\"Probably,\" said Edric. \"Most of them are. It is a very lonely trade.\""
+     ]
+    },
+    {
+     "head": "Chapter Seven: A Question Asked Badly",
+     "lines": [
+      "One night the wind was loud and the lamp was low, and Edric's hand stopped on the page.",
+      "\"Mara,\" he said, \"when the thaw comes, I shall have to go down the coast road to find my ship's company. I will be gone some weeks.\"",
+      "She kept her eyes on the wick. \"Then you had better take the good lantern,\" she said, and her voice did not wobble, not once."
+     ]
+    },
+    {
+     "head": "Chapter Eight: The Thaw",
+     "lines": [
+      "The snow went off the headland all at once, like a sheet pulled from a table. Edric packed his instruments and his three remaining maps.",
+      "He stood at the bottom of the tower steps for a long time.",
+      "\"I will come back and tell you how the coast looks from the road,\" he said.",
+      "\"Do,\" said Mara. \"Someone should check on the moon.\""
+     ]
+    },
+    {
+     "head": "Chapter Nine: The Empty Kitchen",
+     "lines": [
+      "The house was too quiet without him. Mara ate her soup alone and found it had gone flat.",
+      "She climbed to the lamp room and found that she had been counting the gulls again, but there was no one to tell.",
+      "She wrote a letter that night and burned it, because it was too much like a list of weather."
+     ]
+    },
+    {
+     "head": "Chapter Ten: The First Letter",
+     "lines": [
+      "The post came up the headland on a grey cart, and the carter had a bag of letters and a face that suggested he would rather be anywhere else.",
+      "The letter was four pages long and covered with small, careful ink. It described a town with three bridges, a dog that followed him for a whole morning, and the exact shape of the bay at low water.",
+      "At the very bottom, Edric had written: I have started a map of you. It is not finished."
+     ]
+    },
+    {
+     "head": "Chapter Eleven: Reply",
+     "lines": [
+      "Mara wrote back on the back of a tide table, since it was the paper nearest to hand. She described the lamp, the gulls and the way the sea sounded in March.",
+      "She did not mention that she had kept his coat on the hook by the door.",
+      "She signed it Mara, keeper, your roof-leaking friend, then crossed out friend and could not decide what to write instead."
+     ]
+    },
+    {
+     "head": "Chapter Twelve: Spring Gales",
+     "lines": [
+      "The spring gales came in hard. A ship went onto the reef, and Mara took the rowing boat out to bring back two sailors, soaked and shouting for their mothers.",
+      "She was so tired afterwards that she slept sitting up in the kitchen chair, with the lamp still lit.",
+      "When she woke, someone had put a blanket over her shoulders. She did not ask who."
+     ]
+    },
+    {
+     "head": "Chapter Thirteen: Edric Returns",
+     "lines": [
+      "He came up the coast road on a borrowed horse in the middle of a rainstorm, and he looked, Mara thought, like a man who had been rained on personally.",
+      "\"You're early,\" she said from the doorway.",
+      "\"I'm late,\" said Edric. \"I've been late since the autumn.\"",
+      "She did not understand him until he took off his hat and she saw that he had brought her a tide table of his own, bound in leather, with every page left blank except the first."
+     ]
+    },
+    {
+     "head": "Chapter Fourteen: The Blank Pages",
+     "lines": [
+      "\"For the things you count,\" said Edric. \"I thought you should have somewhere to put them besides the gulls.\"",
+      "Mara turned the pages slowly. The first line, written in her own hand, though she did not remember writing it, said: The lamp is lit. I am glad.",
+      "She had written it in the night, after the sailors had gone. She was almost sure she had not meant anyone to see it."
+     ]
+    },
+    {
+     "head": "Chapter Fifteen: The Summer Coast",
+     "lines": [
+      "That summer they walked the coast together with the sheets of map between them. Edric measured, and Mara noted the names the fishermen used for the rocks, which were far better than the ones on any chart.",
+      "\"Gull's Elbow,\" said a boy on the quay. \"That's the one that bites.\"",
+      "\"I shall put it on the map,\" said Edric seriously. \"With a warning.\""
+     ]
+    },
+    {
+     "head": "Chapter Sixteen: The Harbour Feast",
+     "lines": [
+      "The village held a feast for the midsummer boats, with lanterns strung from the masts and fiddles playing badly but with great feeling.",
+      "Edric danced with the baker's wife, and then with her husband, and then with a goat that had got into the square.",
+      "Mara watched from the wall and laughed until her ribs hurt, and when he came back, flushed and triumphant, she took his hand without thinking about it at all."
+     ]
+    },
+    {
+     "head": "Chapter Seventeen: What the Hand Said",
+     "lines": [
+      "Neither of them said anything about the hand. They walked back along the cliff road in the blue dusk, not quite touching, and the sea below them made the sound it always made.",
+      "At the lighthouse gate Edric stopped.",
+      "\"I should ask you something properly,\" he said. \"But I am a cartographer, and we are very bad at the words for things.\"",
+      "\"Then draw it,\" said Mara."
+     ]
+    },
+    {
+     "head": "Chapter Eighteen: The Map of Mara",
+     "lines": [
+      "He had brought a sheet of paper, and on it, in fine ink, was the headland from above: the tower, the cliff path, the little garden with its crooked gate.",
+      "In the middle, in the place where a cartographer marks a harbour that is safe, he had drawn a small light.",
+      "\"Is that me?\" said Mara.",
+      "\"It is the place you keep your lamp,\" said Edric. \"I have never seen anything so easy to find.\""
+     ]
+    },
+    {
+     "head": "Chapter Nineteen: The Long Winter Comes",
+     "lines": [
+      "Autumn came back to Ardel, and then winter, bringing the ice and the early dark. Edric and Mara settled into the lighthouse house as though it had always been theirs.",
+      "He taught her to read sea charts properly. She taught him how to keep a fire alive all night with one log and a great deal of patience.",
+      "They were both very bad at mending nets, and it did not matter in the least."
+     ]
+    },
+    {
+     "head": "Chapter Twenty: The Storm of the Longest Night",
+     "lines": [
+      "On the longest night of the year the wind came in off the sea with a roar, and a ship's bell rang somewhere far below the cliff, wild and urgent.",
+      "Mara was already on the stairs with the lantern. Edric was behind her with the rope.",
+      "They brought every sailor in. Some of them, Mara thought afterwards, would never have made it if the light had not been burning so bright."
+     ]
+    },
+    {
+     "head": "Chapter Twenty-One: Morning After",
+     "lines": [
+      "In the morning the storm had gone out to sea and taken its noise with it. The sky was pale and the water was flat and grey, and Mara sat on the tower steps with a cup of tea that had gone cold without her noticing.",
+      "Edric sat down beside her.",
+      "\"You were magnificent,\" he said.",
+      "\"I was frightened,\" said Mara. \"It's the same thing, only quieter.\""
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Two: The Proposal, Badly Done",
+     "lines": [
+      "It was not a romantic proposal. Edric had a splinter in his thumb, a torn coat, and very wet hair.",
+      "\"I have been drawing this coast for eleven months,\" he said, \"and every map I make has your lamp in it, and none of them are finished, because I keep wanting to put you in the margin, and you do not belong in a margin.\"",
+      "\"Ask me properly,\" said Mara.",
+      "\"Will you stay?\"",
+      "\"Yes,\" said Mara. \"Obviously. Ask me again on a day when you are not bleeding.\""
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Three: Banns and Bells",
+     "lines": [
+      "The village read the banns three Sundays running. The vicar could not pronounce Vennick without a small sigh, and the children in the front pew would not stop giggling.",
+      "Mara's dress was made from a sailcloth that the fishwives had dyed a pale lavender. Edric's collar was too stiff. He kept turning his head and winced every time.",
+      "\"You look like a lighthouse,\" said Mara, delighted.",
+      "\"You look like a harbour,\" said Edric, and nobody in the village thought that a strange thing to say."
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Four: The Wedding Feast",
+     "lines": [
+      "The feast was held on the quay, with the tables pushed together and lanterns hung from every rope. There was smoked fish, black bread, a pie the size of a cartwheel, and a cake that the baker's wife had made with great secrecy.",
+      "Edric gave a speech. It was short, badly structured and wholly sincere, and it made Mara cry into her napkin.",
+      "The goat was not invited. It came anyway."
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Five: The Second Winter",
+     "lines": [
+      "Their first winter as a married couple was cold, long and happy. They kept the lamp lit, the kettle warm and the ledgers in order.",
+      "Edric made a large map of the whole coast, twelve feet long, and pinned it to the kitchen wall so that the table had to be moved to reach the stove.",
+      "\"It is ridiculous,\" said Mara, every morning.",
+      "\"It is my life's work,\" said Edric, every morning, \"and you are using it as a place for teacups.\""
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Six: A Child Who Counts Gulls",
+     "lines": [
+      "Their daughter was born in February, in the middle of a gale, with the lamp burning and the sea shouting outside. She had her mother's grey eyes and her father's terrible sense of direction.",
+      "They called her Wren, after a small brown bird that sang loudly in the hedge behind the house.",
+      "Mara fed her and sang to her, and found, somewhat to her surprise, that the lighthouse had got a great deal quieter. It did not matter. She had something else to listen to."
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Seven: The Years Go Round",
+     "lines": [
+      "The years went round the way the tide does, rising and falling, never quite where you expect. Wren learned to climb the tower steps and to count the gulls, and then to argue with her father about the gulls' numbers.",
+      "Edric grew grey at the temples. Mara's hair was streaked with silver by the time Wren was ten.",
+      "They did not mind. The map had grown, and so had the house, and the lamp had never once gone out."
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Eight: The Last Letter From Edric's Mother",
+     "lines": [
+      "A letter came from far inland, from Edric's mother, who had never once visited the coast.",
+      "You have made a life in a place I thought would kill you, she wrote. I was wrong. I am sorry, and I am glad.",
+      "Edric read it at the kitchen table and then went out to the cliff path, and Mara found him there at sunset with the letter folded in his hand and the wind in his hair, not saying anything at all."
+     ]
+    },
+    {
+     "head": "Chapter Twenty-Nine: Lamp Lit",
+     "lines": [
+      "Mara climbed the tower on a bright autumn evening and trimmed the wick the way she always had. The sun went down behind the headland. The light came on and swept slowly out across the water.",
+      "Edric came up behind her with two cups of tea.",
+      "\"Anything to report?\" he asked.",
+      "\"Nothing ever happens here,\" said Mara, and smiled at him, and he laughed, and the light went out over the sea to all the ships that were coming home."
+     ]
+    },
+    {
+     "head": "Chapter Thirty: The Map, Finished",
+     "lines": [
+      "On the last page of Edric's great map, in the margin where no cartographer should put anything, there was a small sketch of a lighthouse with two people at the window.",
+      "Underneath, in his neat hand, he had written: Here is where I stay.",
+      "And underneath that, in a different hand, a small and impatient hand that had been learning to write for only a short while, Wren had added: and here is me, counting the gulls.",
+      "The End."
+     ]
+    }
+   ],
+   "id": "lantern",
+   "reader": "elenwe",
+   "how": "chapter"
+  },
+  {
+   "title": "The Lighthouse Girl",
+   "pages": [
+    {
+     "head": "The Girl Who Had No Matches",
+     "lines": [
+      "There was once a girl named Ysolde who lived at the top of a cliff, in a grey stone house with a lighthouse beside it.",
+      "Her father had been the keeper, and he had died in the winter, and the lamp had been left unlit for a week because nobody in the village knew how to light it.",
+      "Ysolde went up the tower steps on the seventh night. She had no matches, and no lamp oil, and no idea how a light was made to stay."
+     ]
+    },
+    {
+     "head": "The Empty Lamp",
+     "lines": [
+      "The lamp room was cold. The great glass was dusty, and the wick was black and dry. Ysolde stood in front of it and felt very small.",
+      "\"I am only a girl,\" she said aloud. \"I cannot light a lamp without matches.\"",
+      "Nobody answered her. The wind rattled the shutters, and far below, the sea went on with its noise."
+     ]
+    },
+    {
+     "head": "What Her Father Had Said",
+     "lines": [
+      "Her father had always said that a light needed three things: oil, a wick, and a reason. He had never said where the reason came from, and Ysolde had never asked. She had simply assumed it was his.",
+      "She sat down on the cold floor and thought about the ships that would be out there tonight, with no lamp to find the harbour by.",
+      "She had a reason, she realised. It was lying right in front of her."
+     ]
+    },
+    {
+     "head": "The First Spark",
+     "lines": [
+      "She rubbed her two hands together, very hard, the way her mother had taught her to do with cold fingers.",
+      "She thought of the fishing boats coming home, of the nets full of silver, of the women on the quay with their shawls pulled tight.",
+      "Between her palms there was a tiny warmth. Then a spark, bright as a star. Then a small, steady flame, no bigger than a thumb.",
+      "She did not know how she had done it. She did not care. She put the flame to the wick, and the wick took hold."
+     ]
+    },
+    {
+     "head": "The Lamp Remembers",
+     "lines": [
+      "The lamp caught slowly, and then all at once. The great glass blazed. A beam of gold swept out over the water in a long, clean arc, and the dark sea woke up under it, shining.",
+      "Ysolde stood in the gallery with her hair blown back and her face wet with cold and wonder, and watched the light go out over the rocks."
+     ]
+    },
+    {
+     "head": "The Ship in the Fog",
+     "lines": [
+      "Far out, a small boat was coming in through the fog. Its lantern had gone out, and its crew were rowing blind. Ysolde saw the boat turn, slowly, towards the new light.",
+      "She kept the lamp turning all night. She did not stop once. When the sun came up, the boat was at the harbour mouth, and a man in a red cap was waving his hat from the quay."
+     ]
+    },
+    {
+     "head": "The Village Comes Up the Hill",
+     "lines": [
+      "By morning there were people on the cliff path. An old fisherman, a baker's boy, two women with baskets, and a small girl with a torn coat who had seen the light from her bedroom and had come to find out who had made it.",
+      "\"It was you?\" said the girl.",
+      "\"It was me,\" said Ysolde, and found she was not frightened any more."
+     ]
+    },
+    {
+     "head": "Lessons in Light",
+     "lines": [
+      "The old fisherman taught her to trim the wick properly and to clean the glass without smearing it. The baker's boy brought bread every morning and sat on the step while she worked.",
+      "The small girl, whose name was Marta, asked questions all day long.",
+      "\"How do you know when to stop?\"",
+      "\"You don't,\" said Ysolde. \"You keep going until the ships are home.\""
+     ]
+    },
+    {
+     "head": "The Keeper's Coat",
+     "lines": [
+      "That winter Ysolde found her father's old coat in the cupboard by the stairs. It was too large for her and smelled of paraffin and salt. She wore it anyway, all through the storms, with the sleeves rolled up three times.",
+      "It kept her warm. It also kept her company, which she had not expected of a coat."
+     ]
+    },
+    {
+     "head": "The Matches Turn Up",
+     "lines": [
+      "In spring, a travelling pedlar came up the hill with a tray of trinkets and, at the very bottom of his basket, a box of wooden matches, slightly damp.",
+      "\"Do you need these?\" he asked. \"Nobody on this coast seems to have any.\"",
+      "Ysolde laughed until she had to sit down. \"No,\" she said, \"I don't think I do.\""
+     ]
+    },
+    {
+     "head": "The Light Is Not the Keeper's",
+     "lines": [
+      "The villagers began to say that the lighthouse belonged to Ysolde. She did not agree. \"It belongs to the ships,\" she said. \"I only keep it going.\"",
+      "They did not understand her, which was a shame. She had meant it very much."
+     ]
+    },
+    {
+     "head": "A Letter to the Harbour Master",
+     "lines": [
+      "She wrote, in the autumn, to the harbour master in the city, asking for a new lamp, a proper oil ration and a second keeper, so that someone could sleep while the other watched.",
+      "The reply came back in three weeks. It said: The lamp is already lit. We have heard it from the sea. Please tell the girl that the ships are grateful, and so are we."
+     ]
+    },
+    {
+     "head": "The Second Keeper",
+     "lines": [
+      "Marta, who had been learning the lamp since the spring, became the second keeper that winter. She was not quite nine years old, and she could already climb the tower faster than anyone in the village.",
+      "Ysolde showed her the trick with the reason. \"You need three things,\" she said. \"Oil, a wick, and something you love to look at.\"",
+      "\"What do you love?\" asked Marta.",
+      "\"The ships,\" said Ysolde, \"coming home.\""
+     ]
+    },
+    {
+     "head": "The Light Goes On",
+     "lines": [
+      "The lighthouse still stands on the cliff, and the lamp is still lit every night. Nobody now remembers who first struck the spark. The village tells the story differently each year, and the children argue over the details.",
+      "But when a storm comes in off the sea, and the fishermen look up to the cliffs for the one fixed point they can trust, they all see the same thing: a warm gold light, steady and patient, and a small figure on the gallery, watching them come home.",
+      "The End."
+     ]
+    }
+   ],
+   "id": "lighthouse",
+   "reader": "juniper",
+   "how": "chapter"
+  },
+  {
+   "title": "Nursery Rhymes of the Forest Elves",
+   "pages": [
+    {
+     "head": "A Note From the Translator",
+     "lines": [
+      "I could not keep every word. Some of the rhymes do not work in your language, and some of them are not meant to be understood, only felt, like rain on the roof. I have done my best. Sing them softly.",
+      "They were never meant to be shouted over.",
+      "— E."
+     ]
+    },
+    {
+     "head": "Moon on the Water",
+     "lines": [
+      "Moon on the water, moon in the reed, / sleep now, my little one, the wind is in the seed. / Hush down the river, hush down the hill, / the forest is watching, and the forest is still."
+     ]
+    },
+    {
+     "head": "The Owl Who Keeps the Night",
+     "lines": [
+      "Owl in the oak tree, owl in the grey, / keep the little ones sleeping till the break of day. / Feathers for blankets and moss for a bed, / the owl will keep watch, and the children will be fed."
+     ]
+    },
+    {
+     "head": "Lantern in the Willow",
+     "lines": [
+      "Light in the willow, a lantern so small, / come home, little traveller, come home to us all. / Follow the glow where the branches are low, / and sleep in the warm where the wild things go."
+     ]
+    },
+    {
+     "head": "The Rain Is a Friend",
+     "lines": [
+      "Rain on the leaves, and rain on the stone, / rain on the river that sings on its own. / Let the sky weep a little, let the clouds hum low, / the rain is a friend to the things that grow."
+     ]
+    },
+    {
+     "head": "Goodnight, the Forest",
+     "lines": [
+      "Goodnight to the hedgehog, goodnight to the hare, / goodnight to the fox in his cosy lair. / Goodnight to the stars and the leaves overhead, / and goodnight to the child who is tucked in her bed."
+     ]
+    }
+   ],
+   "id": "rhymes",
+   "reader": "elenwe",
+   "how": "pages"
+  },
+  {
+   "title": "The Book of Small Comforts",
+   "pages": [
+    {
+     "head": "A Note to Whoever Finds This",
+     "lines": [
+      "I am writing this because the great spellbooks are very grand, and every student who opens one feels they must do something important at once.",
+      "Most of the time, what we need is a warm foot, a dry sleeve, a button found under the sofa.",
+      "These are the small spells. They ask for almost nothing. They are the ones I used most.",
+      "— an old headmaster, who will not be named in case the portrait is listening"
+     ]
+    },
+    {
+     "head": "For Warm Feet",
+     "lines": [
+      "Wiggle your toes three times. Say, Calor, small and steady, under the blanket. Imagine a stone that has been in the sun all afternoon, tucked against your heel.",
+      "Do not use this on the bath water. It makes the bath very cross."
+     ]
+    },
+    {
+     "head": "For a Quiet Night",
+     "lines": [
+      "Turn your pillow over, cool side up. Say, Sopor, lightly, lightly, and close your eyes before you finish saying it. The house will settle around you, board by board, like an old dog going to sleep by the fire."
+     ]
+    },
+    {
+     "head": "For Lost Buttons",
+     "lines": [
+      "Hold the empty buttonhole up to the light. Say, Veni, little round friend, and think of the button as you last saw it, shining on the floor.",
+      "It will not always come when called. Some buttons are shy. Some have gone to find other coats. Be patient, and check the cat's basket."
+     ]
+    },
+    {
+     "head": "For a Dry Sleeve",
+     "lines": [
+      "If you have walked through the rain and your sleeve is soaked, hold the cuff near the hearth and say, Siccus, gently, gently. The cloth will lose its weight by degrees, as if the wool were remembering it was dry all along.",
+      "Do not do this to a jumper that is still on a person. You will regret the surprise."
+     ]
+    },
+    {
+     "head": "For a Burnt Tongue",
+     "lines": [
+      "After a cup of tea that is too hot, press your tongue lightly to the cold side of a spoon and say, Mollis, mollis. The sting will soften. It will not be entirely gone, but it will be kind enough to let you finish the tea."
+     ]
+    },
+    {
+     "head": "For a Sleepy Morning",
+     "lines": [
+      "Open the curtains a little. Let in one thin line of light. Say, Lumen, wake softly, and then say good morning to the room, as though it were a friend.",
+      "The room will hum. You will find you are awake, and that the day does not seem so heavy after all."
+     ]
+    },
+    {
+     "head": "For the Stairs in Winter",
+     "lines": [
+      "The third stair from the bottom always squeaks. So does the seventh. Walk on the edge of each one, and say, Silens, very quietly, and no one will hear you on the way to the kitchen.",
+      "This is most useful after midnight, when you are hungry and wish to be a thief of biscuits in peace."
+     ]
+    },
+    {
+     "head": "For a Forgotten Name",
+     "lines": [
+      "When you cannot remember someone's name, look at their face, and say, Memor, kind memory. The name will not always return.",
+      "But often, it will come back in a rush, with a warm feeling attached, which is in some ways better than the name alone."
+     ]
+    },
+    {
+     "head": "For a Lonely Evening",
+     "lines": [
+      "Light a single candle. Set it on the windowsill, facing the sea. Say, Hospes, come in, friend, and wait.",
+      "It is not a spell for finding people, exactly. It is a spell for making the room feel less empty, and it works very well on wet evenings. You will find yourself talking to the candle. That is allowed."
+     ]
+    },
+    {
+     "head": "For a Tired Heart",
+     "lines": [
+      "Take a cup of warm milk. Stir it three times, clockwise, and then once against the clock. Say, Quies, be still. Drink it slowly, looking out at the dark.",
+      "The heart will be quieter for an hour or two. It will not be fixed. Hearts are not for fixing. They are for minding, gently, and this spell helps with the minding."
+     ]
+    },
+    {
+     "head": "A Closing Comfort",
+     "lines": [
+      "These are small things. The world is full of large ones, and it is right that we should worry about them. But do not forget the small comforts.",
+      "A warm foot, a dry sleeve and a button found under the sofa have saved more evenings than any great charm.",
+      "Be kind to yourself. Be kind to the portraits, too. They have been listening for a very long time."
+     ]
+    }
+   ],
+   "id": "comforts",
+   "reader": "juniper",
+   "how": "pages"
+  }
+ ],
+ "story": {
+  "pick": {
+   "elenwe": [
+    "Choose, then. I have read every one of these to someone, and I should like to read one to you.",
+    "Which shall it be tonight? Take your time. The candles are in no hurry."
+   ],
+   "juniper": [
+    "Ooh, story time! Pick a good one. Pick MY one. No pressure.",
+    "Books! In bed! This is the best part of the whole day. Choose!"
+   ]
+  },
+  "intoBed": [
+   [
+    "elenwe",
+    "Into bed first. Stories told standing up never end well."
+   ],
+   [
+    "juniper",
+    "Covers up to your chin! Those are the rules! I just made them!"
+   ]
+  ],
+  "open": {
+   "tide": [
+    [
+     "elenwe",
+     "The Tide and the Teacup. Fables for first-years. I read it to you in a softer voice than they ever got."
+    ]
+   ],
+   "lantern": [
+    [
+     "elenwe",
+     "Mara and her lighthouse. My favourite. I have read it forty times, and I shall be glad of forty-one."
+    ],
+    [
+     "juniper",
+     "She cries at chapter twelve. Every time. I'm just warning you."
+    ]
+   ],
+   "lighthouse": [
+    [
+     "juniper",
+     "The Lighthouse Girl! Somebody hid it under a stone in the window seat. I do the voices. All of them."
+    ],
+    [
+     "elenwe",
+     "She does. The wind has a voice. Brace yourself."
+    ]
+   ],
+   "rhymes": [
+    [
+     "elenwe",
+     "These are the songs I fell asleep to, a long, long time ago. I'll sing them low."
+    ],
+    [
+     "juniper",
+     "Shh. Shh! She sings. Nobody move."
+    ]
+   ],
+   "comforts": [
+    [
+     "juniper",
+     "Small spells! Warm feet, dry socks, quiet nights. We should try one after. Real magic, tiny size."
+    ]
+   ]
+  },
+  "begin": {
+   "chapter": "We had reached {head}.",
+   "first": "From the beginning, then."
+  },
+  "aside": {
+   "elenwe": [
+    "(She tucks the quilt back over your shoulder without missing a word.)",
+    "Mm. I like this part.",
+    "(Her thumb smooths the page flat. She glances at you, and goes on.)",
+    "Are you comfortable? Good. Onward."
+   ],
+   "juniper": [
+    "Oh no. Oh no, I know what happens.",
+    "(Juniper wriggles closer, chin on your shoulder, listening.)",
+    "Wait, wait, read that bit again. ...Okay. Okay, go on.",
+    "I would have punched the sea. Just saying."
+   ]
+  },
+  "turn": [
+   "(A page turns, soft as a breath.)",
+   "(The candle leans; the page turns.)"
+  ],
+  "end": {
+   "elenwe": [
+    "And there I shall mark our place. Tomorrow, the next page.",
+    "That is enough for one night. The rest will keep."
+   ],
+   "juniper": [
+    "Bookmark! Ribbon in, book shut. Cliffhanger! I love cliffhangers. I hate cliffhangers.",
+    "And THAT'S where we stop. Tomorrow you get more. If you're good. You're always good."
+   ]
+  },
+  "ask": [
+   [
+    "Another page, please",
+    "more"
+   ],
+   [
+    "Just listen to them breathe a while",
+    "quiet"
+   ],
+   [
+    "(close your eyes)",
+    "sleep"
+   ]
+  ],
+  "quiet": [
+   [
+    "elenwe",
+    "(She sets the book on the quilt and rests her hand over yours.)"
+   ],
+   [
+    "juniper",
+    "(Juniper hums one note, very low, and stops, pleased with it.)"
+   ]
+  ],
+  "asleep": {
+   "elenwe": [
+    "Sleep, meleth. I'll keep the place.",
+    "Goodnight, dear heart. The book will still be here."
+   ],
+   "juniper": [
+    "Night night. I'm not moving. You're very warm. This is my home now.",
+    "(She whispers) Out like a candle. Goodnight, sleepyhead."
+   ]
+  },
+  "small": [
+   [
+    "juniper",
+    "Okay, we're doing it. Wiggle your toes three times."
+   ],
+   [
+    "elenwe",
+    "Calor, small and steady. Under the blanket, mind."
+   ],
+   [
+    "juniper",
+    "...Is it working? Mine's working. My toes are toasty."
+   ],
+   [
+    "elenwe",
+    "Mine too. Though that may be Juniper's feet."
+   ]
+  ],
+  "done": [
+   "You finished it. All of it. Look at us, a reading society.",
+   "The last page. I always feel a little sorry, and then I start again."
+  ]
+ },
+ "tea": {
+  "blends": [
+   {
+    "id": "moonleaf",
+    "name": "Moonleaf green",
+    "hot": [
+     74,
+     82
+    ],
+    "steep": [
+     2.0,
+     3.0
+    ],
+    "likes": "honey",
+    "about": "Moonleaf. Gentle. Too hot and it sulks and goes bitter. Like a cat, but a leaf."
+   },
+   {
+    "id": "harbour",
+    "name": "Harbour black",
+    "hot": [
+     92,
+     100
+    ],
+    "steep": [
+     3.5,
+     5.0
+    ],
+    "likes": "milk",
+    "about": "Harbour black! Strong enough to stand a spoon in. Fisherfolk drink it before dawn."
+   },
+   {
+    "id": "hush",
+    "name": "Hush (chamomile and lavender)",
+    "hot": [
+     88,
+     98
+    ],
+    "steep": [
+     5.0,
+     7.0
+    ],
+    "likes": "honey",
+    "about": "Hush. My bedtime blend. Long steep, soft flowers. You'll be asleep in a cup and a half."
+   },
+   {
+    "id": "ember",
+    "name": "Ember rooibos (Juniper's own)",
+    "hot": [
+     94,
+     100
+    ],
+    "steep": [
+     5.0,
+     8.0
+    ],
+    "likes": "lemon",
+    "about": "My own! Rooibos, orange peel, one secret thing. It's cinnamon. Don't tell anyone."
+   }
+  ],
+  "start": [
+   [
+    "juniper",
+    "You want to brew? With me? Okay, apron on. Metaphorical apron. Pick the leaves!"
+   ],
+   [
+    "juniper",
+    "Brewing lesson! I'm a very good teacher. I've only flooded the kitchen twice."
+   ]
+  ],
+  "kettle": {
+   "how": "Warm the water. Watch the steam, and press E to lift the kettle off when it's right.",
+   "low": [
+    "Bit cool! The leaves are still asleep in there. Wake up, leaves!",
+    "Shy water. Next time, a little longer."
+   ],
+   "good": [
+    "Ooh. Perfect. You can hear it, right? That little sigh? That's the good sound.",
+    "Right on the nose! You have kettle hands!"
+   ],
+   "high": [
+    "Whoa, it's ROARING. That's fine. The leaves are tough. Mostly.",
+    "Little hot! The leaves are a bit cross now. They'll forgive you."
+   ]
+  },
+  "steep": {
+   "how": "Now steep. The colour deepens. Press E to lift the leaves out.",
+   "low": [
+    "Pale! Like tea that's seen a ghost.",
+    "Quick dip! Very polite. Not much flavour, but very polite."
+   ],
+   "good": [
+    "Look at that colour. That's the colour of a good day.",
+    "Exactly right. I might cry. I'm not crying."
+   ],
+   "high": [
+    "Strong! Hair on its chest. We'll call it bold.",
+    "Long soak! It's practically soup. Brave soup."
+   ]
+  },
+  "add": {
+   "title": "Something in it?",
+   "options": [
+    [
+     "A spoon of honey",
+     "honey"
+    ],
+    [
+     "A splash of milk",
+     "milk"
+    ],
+    [
+     "A slice of lemon",
+     "lemon"
+    ],
+    [
+     "Just as it is",
+     "none"
+    ]
+   ],
+   "right": "Yes! That's exactly what it wanted. How did you KNOW?",
+   "fine": "Ooh, unusual. I respect it. Tea is a free country.",
+   "none": "Plain. Honest. I like a tea that isn't hiding anything."
+  },
+  "verdict": [
+   [
+    "Okay, it's... a learning cup. I'm drinking it anyway, because you made it. Mm! Character!",
+    "Hm. Hmm. It's a tea that's still figuring itself out. Like me at nineteen."
+   ],
+   [
+    "Not bad at all! A respectable cup. Mother Hesketh would nod at it. She doesn't nod at anything.",
+    "Good! Warm, honest, a little wobbly. My favourite kind of everything."
+   ],
+   [
+    "Oh, that's lovely. You've done this before. Have you been brewing behind my back?",
+    "Really good. I'm going to make you do this every night. That's not a threat, it's a promise."
+   ],
+   [
+    "...Oh. Oh, this is perfect. I'm putting your name on the kettle. It lives here now.",
+    "That is the best cup anyone's made me in this tower. Don't tell Elenwë. She'll want lessons."
+   ]
+  ],
+  "card": "Brewed by you, graded by Juniper Wren, tea mage\n\n{blend}\n\n{stars}\n\nWater {hot} °C   ·   steeped {steep} minutes   ·   {add}",
+  "share": [
+   [
+    "elenwe",
+    "(Elenwë drifts over, takes a sip from your cup, and closes her eyes.) Oh. You made this? I'm keeping you."
+   ],
+   [
+    "elenwe",
+    "(She steals a sip.) Mm. It tastes like someone took care. That is the whole secret, you know."
+   ]
+  ],
+  "outside": [
+   [
+    "juniper",
+    "You should make this for someone out there, too. A friend. Tea's better when you hand it to somebody."
+   ],
+   [
+    "juniper",
+    "Next time you're out in the world and someone looks tired, make them a cup. Tell them a tea mage taught you."
+   ]
+  ]
+ },
+ "balcony": {
+  "go": [
+   [
+    "elenwe",
+    "Come up to the balcony with us. The sky is clear, and I have been saving it."
+   ],
+   [
+    "juniper",
+    "Coats! Scarves! Cocoa! We're going UP!"
+   ]
+  ],
+  "climb": "(Up the observatory stair, past the sleeping telescope, out through the little door onto the balcony.)",
+  "arrive": [
+   [
+    "juniper",
+    "Oh, look at it. Look at ALL of it."
+   ],
+   [
+    "elenwe",
+    "There. Every star the castle has a name for. Look around, and tell me which ones you find."
+   ]
+  ],
+  "how": "Look around the sky. When a constellation is in the middle of your view, it lights up. E to hear about it, Q when you have seen enough.",
+  "cons": {
+   "the Heron": [
+    [
+     "elenwe",
+     "The Heron. She stands in the shallows of the sky all year and never once gets bored."
+    ],
+    [
+     "juniper",
+     "She's waiting for a fish. For about a thousand years. Respect the patience."
+    ]
+   ],
+   "the Kettle": [
+    [
+     "juniper",
+     "THE KETTLE. My constellation. The handle, the spout, and that one's the steam!"
+    ],
+    [
+     "elenwe",
+     "Sailors steered by it before anyone thought to call it a kettle. Juniper renamed it."
+    ]
+   ],
+   "the Lantern": [
+    [
+     "elenwe",
+     "The Lantern. Hung for anyone still on the road home. My mother pointed it out to me."
+    ],
+    [
+     "juniper",
+     "Which means you can't really get lost. You just look up."
+    ]
+   ],
+   "the Teacup": [
+    [
+     "juniper",
+     "The Teacup! Tipped over, see? Spilling the Milky Way. Someone was careless."
+    ],
+    [
+     "elenwe",
+     "That someone was you, in the old story you tell."
+    ]
+   ],
+   "the Owl": [
+    [
+     "elenwe",
+     "The Owl. She watches over the ones who cannot sleep. Bartleby thinks she is a relation."
+    ],
+    [
+     "juniper",
+     "She's got two bright eyes and one dim ear. Very dignified."
+    ]
+   ],
+   "the Wren": [
+    [
+     "juniper",
+     "The little Wren, low by the sea! She's the castle's own. Wrenhaven, see?"
+    ],
+    [
+     "elenwe",
+     "Small, and always singing, and very hard to see unless you know to look. Rather like someone I know."
+    ]
+   ]
+  },
+  "found_all": [
+   [
+    "elenwe",
+    "All six. You have a good eye for the sky."
+   ],
+   [
+    "juniper",
+    "Star-spotter! First class! I'll make you a badge. Out of a biscuit."
+   ]
+  ],
+  "shawl": [
+   [
+    "elenwe",
+    "(Elenwë slips her shawl round your shoulders and leaves her arm there.) You were shivering. Don't argue."
+   ]
+  ],
+  "cocoa": [
+   [
+    "juniper",
+    "(Juniper presses a warm mug into your hands.) Cocoa. Marshmallow on the left. That's the lucky side."
+   ]
+  ],
+  "shooting": [
+   [
+    "juniper",
+    "THERE! Did you see it? A shooting star! Wish, wish, quick!"
+   ],
+   [
+    "elenwe",
+    "Quietly. Wishes said aloud get shy."
+   ]
+  ],
+  "wishes": [
+   [
+    "For tomorrow to be kind",
+    "kind"
+   ],
+   [
+    "For someone out there who needs it more",
+    "them"
+   ],
+   [
+    "For more nights like this",
+    "more"
+   ],
+   [
+    "(keep it to yourself)",
+    "secret"
+   ]
+  ],
+  "replies": {
+   "kind": [
+    [
+     "elenwe",
+     "Then I hope it is. And if it isn't, come and tell us, and we'll be kind to you instead."
+    ],
+    [
+     "juniper",
+     "Tomorrow, be nice! That's an order from the balcony."
+    ]
+   ],
+   "them": [
+    [
+     "elenwe",
+     "That is a generous wish. Perhaps tomorrow, write to them. A wish likes a little help."
+    ],
+    [
+     "juniper",
+     "Aw. You gave it away. That's so you. Go on and check on them soon, okay?"
+    ]
+   ],
+   "more": [
+    [
+     "juniper",
+     "Granted! By me! Unofficially! We'll come up whenever you like."
+    ],
+    [
+     "elenwe",
+     "There will be more. The sky is very patient, and so are we."
+    ]
+   ],
+   "secret": [
+    [
+     "juniper",
+     "Ooh, a secret wish. Those work best."
+    ],
+    [
+     "elenwe",
+     "Keep it, then. I hope it comes to find you."
+    ]
+   ]
+  },
+  "day": [
+   [
+    "elenwe",
+    "Tell me something about your day out there. Something small. I like the small things best."
+   ]
+  ],
+  "dayAnswers": [
+   [
+    "It was a good day",
+    "good"
+   ],
+   [
+    "It was a long one",
+    "long"
+   ],
+   [
+    "I'd rather just be here",
+    "here"
+   ]
+  ],
+  "dayReplies": {
+   "good": [
+    [
+     "elenwe",
+     "Then I'm glad. Hold onto it. Good days are worth keeping."
+    ],
+    [
+     "juniper",
+     "Yay! Tell someone else too. Good news grows when you share it."
+    ]
+   ],
+   "long": [
+    [
+     "elenwe",
+     "Then rest. You did enough. You always do more than you think."
+    ],
+    [
+     "juniper",
+     "Long days get a big cocoa. That's the law. And an early night!"
+    ]
+   ],
+   "here": [
+    [
+     "elenwe",
+     "Here is lovely. But don't forget the out-there, dear one. It needs you in it too."
+    ],
+    [
+     "juniper",
+     "We're always here! The world out there's lucky to have you, though. Give it a wave tomorrow."
+    ]
+   ]
+  },
+  "home": [
+   [
+    "juniper",
+    "My nose has gone numb. Bed? Bed. Everyone into bed."
+   ],
+   [
+    "elenwe",
+    "Come. We'll walk you down."
+   ]
+  ],
+  "down": "(Down the stair together, the cold still on your cheeks, back to the warm room.)"
+ },
+ "bath": {
+  "go": [
+   [
+    "elenwe",
+    "Bath night. The lanterns are lit and the water's been warming since supper."
+   ],
+   [
+    "juniper",
+    "I'm bringing tea! And the duck! I'm in charge of the duck!"
+   ]
+  ],
+  "down": "(Down the shell stair, towels over your arm, to the Lantern Bath.)",
+  "salts": {
+   "title": "Elenwë holds out three little jars of bath salts",
+   "options": [
+    [
+     "Lavender (soft violet)",
+     "lavender"
+    ],
+    [
+     "Sea salt and kelp (green-blue)",
+     "sea"
+    ],
+    [
+     "Rose and honey (pink)",
+     "rose"
+    ]
+   ],
+   "lines": {
+    "lavender": [
+     [
+      "elenwe",
+      "Lavender. For sleep that comes easily."
+     ]
+    ],
+    "sea": [
+     [
+      "elenwe",
+      "The sea, then. It's good for aching shoulders and homesick hearts."
+     ]
+    ],
+    "rose": [
+     [
+      "juniper",
+      "Rose! It smells like a grandmother's garden. In the BEST way."
+     ]
+    ]
+   }
+  },
+  "arrive": [
+   [
+    "juniper",
+    "(Juniper sits on the edge of the tub in her cardigan, rolls up her trousers and dangles her feet in.) Ahh. Okay. This is my favourite chair now."
+   ],
+   [
+    "elenwe",
+    "In you get, when you're ready. I'll see to your hair, if you like, and nothing you'd rather I didn't."
+   ]
+  ],
+  "boats": {
+   "title": "Paper boats",
+   "how": "Juniper folds a little paper boat. Write a worry on it, and let it float off.",
+   "options": [
+    [
+     "Work, or school",
+     "work"
+    ],
+    [
+     "Someone I miss",
+     "miss"
+    ],
+    [
+     "Feeling alone lately",
+     "alone"
+    ],
+    [
+     "Just tired",
+     "tired"
+    ],
+    [
+     "Write my own…",
+     "type"
+    ],
+    [
+     "Nothing tonight",
+     "none"
+    ]
+   ],
+   "replies": {
+    "work": [
+     [
+      "juniper",
+      "Off it goes! Bye, work worry! You're not invited to bath night."
+     ],
+     [
+      "elenwe",
+      "It'll be there in the morning, and so will you, rested. That's the better order."
+     ]
+    ],
+    "miss": [
+     [
+      "elenwe",
+      "Then perhaps tomorrow you might tell them so. People like to be missed out loud."
+     ],
+     [
+      "juniper",
+      "A letter! Or a call! Little boats work better with a phone in them."
+     ]
+    ],
+    "alone": [
+     [
+      "elenwe",
+      "We're here, and we're glad of you. But you deserve people out there too, who can hold your hand for real."
+     ],
+     [
+      "juniper",
+      "Find one person tomorrow and say hi. Just one. Tell me how it goes, okay? Promise?"
+     ]
+    ],
+    "tired": [
+     [
+      "elenwe",
+      "Then tonight you rest, and nobody asks anything more of you."
+     ],
+     [
+      "juniper",
+      "Tired gets bubbles. Lots of bubbles. Doctor Juniper's orders."
+     ]
+    ],
+    "type": [
+     [
+      "elenwe",
+      "(She watches it float away.) There. It's lighter already, I think."
+     ],
+     [
+      "juniper",
+      "And if it's still heavy tomorrow, tell a real person too. Worries hate being said out loud."
+     ]
+    ],
+    "none": [
+     [
+      "juniper",
+      "No worries! A clean boat! I'll fold it into a hat instead."
+     ],
+     [
+      "elenwe",
+      "Good. Then just float a while."
+     ]
+    ]
+   },
+   "sink": "(The little boat drifts to the middle of the water, glows for a moment, and melts into light.)"
+  },
+  "duck": [
+   [
+    "juniper",
+    "Duck race! Mine's the yellow one. Yours is also the yellow one. There's only one duck."
+   ],
+   [
+    "elenwe",
+    "(She blows gently and the duck sails toward you.) Your duck wins."
+   ]
+  ],
+  "tea": [
+   [
+    "juniper",
+    "(She hands you a cup of Hush from the tray.) Bath tea. The best kind of tea. Sip, don't spill."
+   ]
+  ],
+  "end": [
+   [
+    "elenwe",
+    "Towels by the fire. Then bed, warm and pink and sleepy."
+   ],
+   [
+    "juniper",
+    "And socks! Warm socks! I'll fetch the fluffy ones!"
+   ]
+  ],
+  "back": "(Wrapped in a towel and then a dressing gown, up the shell stair, back to the tower and the bed.)",
+  "after": [
+   [
+    "elenwe",
+    "Into bed. You smell of the bath and you're half asleep already."
+   ],
+   [
+    "juniper",
+    "Bed's warm! I've been warming it! Well, the hot water bottle has."
+   ]
+  ]
+ },
+ "menu": {
+  "title": "An evening together",
+  "options": [
+   [
+    "A bedtime story, from the library",
+    "story"
+   ],
+   [
+    "Stars from the observatory balcony",
+    "balcony"
+   ],
+   [
+    "Bath night in the Lantern Bath",
+    "bath"
+   ],
+   [
+    "Brew tea with Juniper",
+    "tea"
+   ],
+   [
+    "Not tonight",
+    null
+   ]
+  ],
+  "offer": {
+   "elenwe": [
+    "It's getting dark. Shall we do something, the three of us? A story, the stars, a bath?"
+   ],
+   "juniper": [
+    "Evening plans! I have several! Story, stars, bath, TEA. Pick one. Pick tea."
+   ]
+  },
+  "notTonight": {
+   "elenwe": "Another evening, then. There are a great many of them.",
+   "juniper": "Okay! Tomorrow! I'm writing it on my hand."
+  }
+ }
+}
