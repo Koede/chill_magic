@@ -387,6 +387,15 @@ func call_over(who: String) -> void:
 	var back := (from - me).normalized()
 	_set_off(f, from, me + back * 0.75, "coming")
 
+# photo mode (scripts/photo_mode.gd): she walks to `spot` and stands there facing you for a good while, with no hug on arriving
+func pose_for(who: String, spot: Vector2) -> void:
+	if not figures.has(who) or (room.together != null and room.together.busy):
+		return
+	var f: Dictionary = figures[who]
+	var from: Vector2 = home_point(f) if f.mode == "home" else f.at
+	_set_off(f, from, spot, "coming")
+	f.pose = true
+
 func go_home(who: String) -> void:
 	var f: Dictionary = figures[who]
 	if f.mode == "home":
@@ -839,8 +848,13 @@ func _arrive(who: String, f: Dictionary) -> void:
 	match f.mode:
 		"coming":
 			f.mode = "with_you"
-			f.stay = 20.0
-			f.greet = true
+			if f.get("pose", false):      # she was asked to stand for a photograph: no hug, and she waits
+				f.pose = false
+				f.stay = 90.0
+				f.greet = false
+			else:
+				f.stay = 20.0
+				f.greet = true
 		"strolling":
 			f.mode = "looking"
 			f.stay = 6.0

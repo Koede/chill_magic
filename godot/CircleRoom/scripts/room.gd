@@ -30,6 +30,8 @@ var player: Camera3D
 var together
 var folk
 var wings              # scripts/wing_door.gd: the way to the other rooms
+var album              # scripts/album.gd: the pictures you have taken, and the book on the desk
+var photo              # scripts/photo_mode.gd: P
 var lines: Dictionary
 var said := {}
 var speech := Label.new()
@@ -81,7 +83,18 @@ func _ready() -> void:
 	add_child(hands)
 	hands.setup(self)
 	player.hands = hands
+	album = load("res://scripts/album.gd").new()      # the book on the desk, and the pictures in it
+	album.name = "Album"
+	add_child(album)
+	album.setup(self)
+	album.attach(hands)
+	photo = load("res://scripts/photo_mode.gd").new()      # P: the camera
+	photo.name = "Photo"
+	add_child(photo)
+	photo.setup(self, album)
 	together.music.bus = &"Music"
+	if Slot.has(self, "--phototest"):
+		add_child(load("res://scripts/photo_check.gd").new())
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
 	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up

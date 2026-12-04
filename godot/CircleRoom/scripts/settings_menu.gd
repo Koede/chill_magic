@@ -22,6 +22,11 @@ const KEYS := [
 	["Settings", "Esc", "Start"],
 	["Full screen", "F11", ""],
 	["Sound off and on", "M", ""],
+	["Camera out and away (photo mode)", "P", "Right stick click"],
+	["In photo mode: take it", "E, Space or a click", "A"],
+	["In photo mode: zoom, tilt", "Wheel or Z X; , and .", "RB, LB"],
+	["In photo mode: look, soft focus, stand in", "Tab; V; F", "Back, X"],
+	["Look through the album (at the desk)", "E", "A"],
 ]
 const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5], ["text", "Subtitle size", 0.8, 1.6]]
 
