@@ -31,8 +31,6 @@ var ambience_db := 0.0
 func setup(r) -> void:
 	super.setup(r)
 	ev = JSON.parse_string(FileAccess.get_file_as_string("res://data/evening.json"))
-	if not memory.flags.has("evening"):
-		memory.flags.evening = {"marks": {}, "done": {}, "teaBest": {}}
 	balcony = Balcony.new()
 	balcony.name = "EveningBalcony"
 	room.add_child(balcony)
@@ -48,8 +46,14 @@ func setup(r) -> void:
 		Engine.remove_meta(AFTER_BATH)
 		_after_bath.call_deferred()
 
+# what the rituals keep (bookmarks, best cups, how often each was done), made the first time one is played
+func ev_mem() -> Dictionary:
+	if not memory.flags.has("evening"):
+		memory.flags.evening = {"marks": {}, "done": {}, "teaBest": {}}
+	return memory.flags.evening
+
 func done(what: String) -> void:
-	var d: Dictionary = memory.flags.evening.done
+	var d: Dictionary = ev_mem().done
 	d[what] = int(d.get(what, 0)) + 1
 	noted(what)
 
@@ -163,7 +167,7 @@ func bedtime_story(book_id := "") -> void:
 	var pickers := ["elenwe", "juniper"]
 	var asker: String = pickers[randi() % 2]
 	await line(asker, pick(ev.story.pick[asker], asker + "stp"))
-	var marks: Dictionary = memory.flags.evening.marks
+	var marks: Dictionary = ev_mem().marks
 	var b: Dictionary = {}
 	if book_id == "":
 		var options := []
@@ -238,7 +242,7 @@ func bedtime_story(book_id := "") -> void:
 			await line(reader, pick(ev.story.asleep[reader], reader + "stz"))
 			asleep = true
 		break
-	memory.flags.evening.lastBook = b.id
+	ev_mem().lastBook = b.id
 	await fond(reader, 3 if read > 1 else 2)
 	await fond(listener, 1)
 	done("story")
@@ -439,7 +443,7 @@ func brew_with_juniper() -> void:
 	var blends: Array = ev.tea.blends
 	var options := []
 	for b in blends:
-		var best = memory.flags.evening.teaBest.get(b.id)
+		var best = ev_mem().teaBest.get(b.id)
 		options.append([str(b.name) + ("" if best == null else "   " + "★".repeat(int(best))), b.id])
 	var bid = await choose("Pick the leaves", options)
 	if bid == null:
@@ -496,9 +500,9 @@ func brew_with_juniper() -> void:
 	await choose(card, [["Hand her the card back", 1]])
 	face(who, "blush" if stars >= 2 else "pout", 0.8)
 	await line(who, pick(ev.tea.verdict[stars], "tv%d" % stars))
-	var best := int(memory.flags.evening.teaBest.get(blend.id, -1))
+	var best := int(ev_mem().teaBest.get(blend.id, -1))
 	if stars > best:
-		memory.flags.evening.teaBest[blend.id] = stars
+		ev_mem().teaBest[blend.id] = stars
 	await fond(who, 1 + stars)
 	face(who, "blush", 0.0)
 	f.hands = null

@@ -89,10 +89,10 @@ func _ready() -> void:
 	ok("plays through", done.yes, "%.0f s" % clock)
 	match ritual:
 		"story":
-			ok("a bookmark is kept", int(t.memory.flags.evening.marks.get(book, 0)) >= 1, t.memory.flags.evening.marks)
+			ok("a bookmark is kept", int(t.ev_mem().marks.get(book, 0)) >= 1, t.ev_mem().marks)
 			ok("you are in bed with them", t.in_bed)
 		"tea":
-			ok("a cup was graded", t.memory.flags.evening.teaBest.size() > 0, t.memory.flags.evening.teaBest)
+			ok("a cup was graded", t.ev_mem().teaBest.size() > 0, t.ev_mem().teaBest)
 			ok("the kettle is put away", not t.kettle.visible)
 		"afterbath":
 			ok("you are in bed with them", t.in_bed and t.folk.figures.elenwe.mode == "scene_lie" and t.folk.figures.juniper.mode == "scene_lie")
