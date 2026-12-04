@@ -75,6 +75,10 @@ func _ready() -> void:
 	invert.button_pressed = Settings.values.invert
 	_switch(invert, "invert")
 	_row(grid, "invert", "Look up and down reversed", invert)
+	var cozy := CheckBox.new()
+	cozy.button_pressed = Settings.cozy()
+	_switch(cozy, "cozy_mode")
+	_row(grid, "cozy_mode", "Cozy mode: no prompts, nothing timed", cozy)
 	var quality := OptionButton.new()
 	for q in Settings.QUALITY:
 		quality.add_item(q)
