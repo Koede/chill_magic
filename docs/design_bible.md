@@ -943,6 +943,20 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 **Rain behavior:** perpetual gentle rain on the glass roof directly overhead, the purest rain sound in the game, with rivulets running down the glass.
 
+### 5.21 The Rooftops (night walk)
+
+**Location and connections:** the leads, battlements, bridge, balconies and a lookout tower above the castle. Reached by the "Up to the Leads" door in the tower hallway (circle/run_roof). A tall door on the Top Balcony leads down to the library's top floor.
+
+**Purpose and mood:** a quiet night walk with the sea, the moon and the lit windows below. Nothing chases you. Hours: night (default), dawn, golden hour (T). Weather: clear, drizzle, steady rain, storm (R).
+
+**Route (all on foot):** the ridge of lead roofs, the west stair up to the west battlement, the bell turret (ring the bell), a stone bridge over the moon well, the Top Balcony, the ledge walk, the tower terrace, then the lookout's spiral stair to the open deck. The east stair brings you back down to the ridge. Parapets and rails hold you in; there is no fall.
+
+**Things to do:** lean on the parapet and look down, ring the bell, sit on the bench, light or douse the balcony lantern, use the spyglass, read the star table, make a wish, a note from Elenwë under a tea cup, a chimney, the stair door.
+
+**Life:** a far lighthouse turns its beam, a ferry crosses, an owl, shooting stars, lightning in a storm, sea, wind and rain sounds, a bell.
+
+**Build:** godot/CircleRoom/scenes/rooftops.tscn, scripts/rooftops.gd (runtime), rooftop_build.gd (geometry), rooftop_mesh.gd (mesher), rooftop_check.gd (check: `-- --rooftest`, or `-- --rooftest --out=<dir> --sky=hour,weather` for pictures).
+
 ## 6. The grounds
 
 The grounds are for wandering, sitting and discovering. There is no arena and no sport. They are two courtyards inside the castle's L, and an overgrown magical garden spilling west and north down to the old-growth forest and the cliff path.
@@ -2533,6 +2547,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 76 | The castle's day and night (Godot): one castle clock carries the hour between rooms (75 s an hour, as the circle room always ran). At dusk each room's candles and lanterns light themselves one by one, nearest the door first; late at night they go out one by one, furthest first, leaving one or two by the door burning low until dawn, and the big fires sink to embers. After about half past midnight the residents of the halls have gone to bed (Pip, Bartleby, and Moreau in the observatory stay up) and are back by 6 am. The bedroom's candles stay yours, and any candle you light yourself at night stays lit until the castle's next change. Hours per room in `godot/CircleRoom/data/rhythm.json` (entrance hall 17:45 to midnight, dining hall 18:00 to 23:00, library 18:30 to 1:00, observatory 19:30 to 4:30) | Forest approved the idea (4 Dec 2026); the hours and details were Claude's picks, made without asking per the project's standing rule | Claude |
 | 77 | Rainy days (Godot build, 4 Dec 2026): the castle has one rainy-day switch. When it rains people come indoors: the library gets busier (Moreau, Thorne and Ross join the six who are always there), the dining hall gets Pike and Osei at the long table, the greenhouse takes Vale in, and the Entrance Hall keeps only Tolliver, minding the drips, so it never crowds. The garden empties, goes quieter (no birds, no night chimes) and turns misty; the observatory is shut. Weather carries through doors; people only arrive or leave while you are not looking at their spot. Each mover has one first line about the rain. Decided without asking the creator | Creator's idea (rainy-day rooms, hidden shortcuts), details by Claude | Claude |
 | 78 | Godot circle room, 4 Dec 2026: photo mode (P) and an album. The camera clears all interface, zooms, tilts, has five looks and an optional soft background, and can ask both companions to stand in front of you; whoever is in the shot is named in its caption and says a line (affectionate, never sexual). Pictures are kept as JPEGs in `user://album/` and lie in a leather book on the bedroom desk (E on it with the desk down), with the latest print beside it | Creator approved "a photo mode with the girls, kept in an album on the bedroom desk" on 4 Dec; the album is a local file folder, nothing is sent anywhere | Creator |
+| 79 | Rooftops, 4 Dec 2026: the night walk is a Godot scene of its own (not a circle-room wing). Cosy, no danger, no falls; hour and weather are the player's to change; Elenwë leaves a note, nothing more (§5.21). |
 
 ### Open questions for the creator
 
