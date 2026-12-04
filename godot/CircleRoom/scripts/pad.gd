@@ -9,6 +9,7 @@ const BUTTONS := {
 	"pad_up": [JOY_BUTTON_DPAD_UP, KEY_UP], "pad_down": [JOY_BUTTON_DPAD_DOWN, KEY_DOWN],
 	"pad_left": [JOY_BUTTON_DPAD_LEFT, KEY_LEFT], "pad_right": [JOY_BUTTON_DPAD_RIGHT, KEY_RIGHT],
 	"pad_hurry": [JOY_BUTTON_LEFT_STICK, KEY_SHIFT],
+	"pad_photo": [JOY_BUTTON_RIGHT_STICK, KEY_P], "pad_zoom": [JOY_BUTTON_RIGHT_SHOULDER, KEY_Z],      # photo mode (photo_mode.gd)
 }
 const NEEDS := "  (needs a keyboard)"
 const BOX := "Needs a keyboard, B closes. "
