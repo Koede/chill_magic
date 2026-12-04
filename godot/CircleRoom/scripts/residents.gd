@@ -7,7 +7,7 @@ extends Node
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
 const DATA := "res://data/residents.json"
-const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall"]   # rooms built in Godot today
+const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall", "kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut"]   # rooms built in Godot today
 const PERCH_Y := 1.4
 
 var room
@@ -38,7 +38,8 @@ func setup(r, id := "circle") -> void:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	if data == null:
 		return
-	for rec in data.residents:
+	for rec0 in data.residents:
+		var rec = _by_hour(rec0)
 		if not _belongs_here(rec):
 			continue
 		records.append(rec)
@@ -226,6 +227,28 @@ func _on_floor(spot: Vector3) -> Vector3:
 	if best_d < 1e8 and best.distance_to(spot) > 0.05:
 		print("MOVED %s spot %s -> %s (not walkable)" % [room_id, str(spot), str(best)])
 	return best
+
+## Daily routine: inside the hours of its "alt" a resident stands in that other room instead of at home (data from
+## scripts/godot/export_residents.py ROUTINE). The hour is the castle clock (CastleTime).
+func castle_hour() -> int:
+	return int(CastleTime.at(room).hour)       # the castle's one clock (CastleTime also honours --hour=H)
+
+func _by_hour(rec: Dictionary) -> Dictionary:
+	var alt = rec.get("alt")
+	if alt == null:
+		return rec
+	var h := castle_hour()
+	var a: int = int(alt["from"])
+	var b: int = int(alt["to"])
+	var inside: bool = (h >= a and h < b) if a < b else (h >= a or h < b)
+	if not inside:
+		return rec
+	var moved: Dictionary = rec.duplicate()
+	moved["room"] = alt.room
+	moved["spot"] = alt.spot
+	moved["face"] = alt.face
+	moved["wander"] = rec.get("wander")
+	return moved
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:
