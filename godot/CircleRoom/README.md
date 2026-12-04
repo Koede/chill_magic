@@ -11,6 +11,7 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Sound off and on | M, or in the settings |
 | Settings | Esc: volume, look speed, picture quality, full screen and every key |
 | Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
+| Season | Y moves it on (spring, summer, autumn, winter); the settings keep one, or follow the calendar |
 | Full screen | F11 |
 
 A controller works too: left stick walks (LT or L3 hurries), right stick looks, A is E, B is Esc (back), X is F, Y is G, LB is Q, Back leaves the bath, Start opens the settings. Typing (say something, whisper, your name) needs a keyboard, and says so.
@@ -89,6 +90,8 @@ The mirror (`scripts/bath_mirror.gd`): E on it steps you up, your hand draws a f
 Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bone positions only).
 
 **Outside, weather and the hour** (`scripts/sky.gd`, `scripts/outside.gd`). The windows and the open roof show the web room's headland (`web/tower/exterior.html`) drawn in its own world behind the glass, with parallax as you walk; the redwood models are in `model/kitchen/` with the kitchen's shelves and fire pit (credits in `model/kitchen/CREDITS.md`), so an exported game has them; `web/assets/forest/` is the fallback, then plain cones. An hour takes 75 s, as in the web room. `scripts/room_fix.gd` closes the see-through cracks in the exported model. Check: `-- --outsidetest`.
+
+**One sky for the whole castle** (`scripts/weather.gd`, `scripts/weather_room.gd`). The hour, the weather (clear, drizzle, rain, storm, fog, snow) and the season are the castle's, not each room's: the first room sets them, every other room starts in them and keeps following them, and choosing a look in a room (its number keys, T, R) sets them everywhere. The hour comes from the castle clock (`CastleTime`) where it is there. What the rooms make of it: the library's sky panel shows the real sky (`shaders/sky_panel.gdshader`); rain and storms get into the Entrance Hall (a drip from the lintel into Wynn's copper pail, wet flagstones spreading from under the great doors, `shaders/puddle.gdshader`, and gusts that knock the doors and lean the candle flames); in winter snow lies on the garden and on the headland outside the circle room's windows (`shaders/snow_cover.gdshader`), builds while it snows (6 in the garden) and slowly goes in rain; the Tree Court maple through the Dining Hall windows is green in spring and summer, red in autumn and bare and white in winter. `--weather=storm,22[,winter]` starts a room in that sky; `--season=winter` sets the season. Checks: `weather` and `weather:hall`.
 
 ## Checks
 
