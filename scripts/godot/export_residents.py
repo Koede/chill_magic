@@ -41,9 +41,7 @@ PLACE = {
     "quist":     {"room": "library", "spot": None, "yaw": 0, "pose": "sit", "tone": "affectionate",
                   "note": "Library (wing_library.gd) is built in Godot; a bookbinder's bench there is the intended spot.",
                   "fallback": "circle"},
-    "lindqvist": {"room": "laundry", "spot": None, "yaw": 0, "pose": "stand", "tone": "tsundere",
-                  "note": "Laundry is not built in Godot yet; placed in the circle room until it is.",
-                  "fallback": "circle"},
+
 }
 STUDENTS = ["ashworth", "ross", "crane", "moreau", "park", "sandoval"]
 for s in STUDENTS:
@@ -54,7 +52,7 @@ for s in STUDENTS:
 # spot is [x, y, z] in the room's own metres; "face" is the [x, z] point they look at; residents.gd moves a spot
 # that is not on a walkable cell to the nearest one. A real model/folk/<id>.glb replaces the stand-in.
 STAGE = {
-    "fenwright": ("library", [-6.0, 0, 4.8], [-8.0, 5.0], "reserved", "Library afternoons, in front of the fire he is half-asleep beside.",
+    "fenwright": ("headmaster-office", [3.2, 0, 2.7], [3.2, 1.5], "reserved", "His office in the morning; library afternoons (12 to 6), in front of the fire he is half-asleep beside.",
         {"base": "man", "height": 1.86, "girth": 0.86, "clothes": "#8c7a62", "trousers": "#4a4540", "hair": "#e4e4e4", "hairstyle": "wispy", "glasses": 1, "coat_len": 0.55}),
     "park": ("library", [4.6, 0.5, 10.55], [4.6, 5.0], "reserved", "The library window seats, writing on the back of notes.",
         {"base": "woman", "height": 1.62, "girth": 0.92, "hair": "#2a2018", "clothes": "#2c2c34"}),
@@ -64,7 +62,7 @@ STAGE = {
         {"base": "man", "height": 1.9, "girth": 1.14, "clothes": "#4e5560", "trousers": "#3a3328", "hair": "#b4b4b4", "beard": "#b4b4b4", "hat": "#6a2a2a", "apron": "#7a5a35"}),
     "ross": ("entrance-hall", [4.8, 0, 1.4], [4.0, 0.3], "reserved", "Wherever she has been told not to be: by the hidden stair.",
         {"base": "woman", "height": 1.52, "girth": 0.92, "hair": "#6a2a7a", "clothes": "#2a2a3a"}),
-    "hesketh": ("dining-hall", [1.2, 0, 5.0], [4.0, 4.5], "affectionate", "The kitchen is behind the serving hatch; she waits at it with the plates.",
+    "hesketh": ("kitchen", [3.5, 0, 1.95], [3.5, 0.7], "affectionate", "The kitchen range is hers; at lunch (11 to 2) she is at the Dining Hall serving hatch with the plates.",
         {"base": "woman", "height": 1.56, "girth": 1.22, "hair": "#c8c8c8", "clothes": "#b8433a"}),
     "moreau": ("observatory", [1.6, 0, -1.2], [0.0, 0.0], "reserved", "The Observatory, on clear nights.",
         {"base": "man", "height": 1.88, "girth": 0.82, "clothes": "#3a4a5a", "trousers": "#2a2a30", "hair": "#2a1e18", "glasses": 1, "scarf": "#3a9a4a"}),
@@ -86,19 +84,32 @@ STAGE = {
         {"base": "woman", "height": 1.6, "girth": 0.98, "hair": "#2a1e1a", "clothes": "#7a5a6a"}),
     "crane": ("library", [-4.6, 0.5, 10.55], [-4.6, 5.0], "reserved", "The gallery corridor with her diary; the library door to Elenwë's is close.",
         {"base": "woman", "height": 1.58, "girth": 0.92, "hair": "#d8d0b0", "clothes": "#4a7a52"}),
-    "ambrose": ("observatory", [-1.4, 0, 1.6], [0.0, 0.0], "affectionate", "The bell tower is not built; she winds the observatory clock, and checks the library clock 9 to 11.",
+    "ambrose": ("bell-tower", [3.3, 0, 1.6], [2.25, 2.25], "affectionate", "The bell tower, winding the clockwork; she checks the library clock 9 to 11.",
         {"base": "woman", "height": 1.64, "girth": 1.0, "hair": "#b8743a", "clothes": "#7a6a3a"}),
 }
 # Strolls: how far from home each one wanders, in metres, after standing a while (npc_idle.gd; routes from residents.gd).
 SEATED = ["park", "crane"]          # sit on the library window seats (the y of the spot is the seat top)
-PATROL = {"pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane": 1.5, "ambrose": 1.2, "tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
+STAGE.update({
+    "lindqvist": ("laundry", [3.0, 0, 2.3], [3.0, 1.0], "tsundere", "The laundry, sleeves rolled, scolding the copper.",
+        {"base": "woman", "height": 1.6, "girth": 1.1, "hair": "#7a6a5a", "clothes": "#8a9aa8", "apron": 1}),
+    "vane": ("infirmary", [4.0, 0, 2.6], [4.0, 1.2], "reserved", "The infirmary, checking the tonics against her list.",
+        {"base": "woman", "height": 1.66, "girth": 1.0, "hair": "#b8b8b8", "clothes": "#e0e0e4", "apron": 1}),
+    "abernathy": ("post-room", [2.25, 0, 1.1], [2.25, 2.9], "reserved", "Behind the counter of the post room, sorting the morning's letters.",
+        {"base": "woman", "height": 1.58, "girth": 1.0, "hair": "#5a3a2a", "clothes": "#3a4a6a", "hat": "#3a4a6a"}),
+    "holm": ("boathouse", [2.5, 0, 3.4], [3.5, 1.6], "reserved", "The boathouse, with the supply boat on the slip.",
+        {"base": "man", "height": 1.82, "girth": 1.1, "clothes": "#4a5a6a", "trousers": "#3a3a30", "hair": "#8a8a8a", "beard": "#8a8a8a", "hat": "#2a3a4a"}),
+    "penhallow": ("cove-hut", [2.2, 0, 1.7], [2.2, 2.8], "reserved", "The cove hut: crab pots, a kettle and a bunk.",
+        {"base": "man", "height": 1.74, "girth": 1.05, "clothes": "#6a5a3a", "trousers": "#3a4a52", "hair": "#4a3a2a", "beard": "#4a3a2a"}),
+})
+PATROL = {"lindqvist": 1.0, "vane": 1.2, "abernathy": 0.6, "holm": 1.2, "penhallow": 0.8, "pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane": 1.5, "ambrose": 1.2, "tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
 # Daily routines: from the hour [a, b) (castle time = the player's clock) a resident is in another built room instead of home.
 # Cheap by design: no walking between rooms, just who you find where when you come in. The Entrance Hall never has more than two
 # (Ross, who is always in the way, and one of the porter Pike by night or the caretaker Tolliver at the morning doors).
 ROUTINE = {
+    "hesketh":   {"room": "dining-hall", "spot": [1.2, 0, 5.0], "face": [4.0, 4.5], "from": 11, "to": 14, "note": "Serving lunch at the hatch."},
     "pike":      {"room": "garden", "spot": [20.0, 0, 6.5], "face": [21.5, 6.5], "from": 8, "to": 16, "note": "Day off the door: trims the garden lamps."},
     "tolliver":  {"room": "entrance-hall", "spot": [8.6, 0, 4.6], "face": [7.0, 5.5], "from": 8, "to": 10, "note": "Morning rounds: the hall doors and the lantern chain."},
-    "fenwright": {"room": "dining-hall", "spot": [9.0, 0, -1.5], "face": [9.0, 1.0], "from": 7, "to": 10, "note": "Breakfast."},
+    "fenwright": {"room": "library", "spot": [-6.0, 0, 4.8], "face": [-8.0, 5.0], "from": 12, "to": 18, "note": "Library afternoons by the fire."},
     "reed":      {"room": "garden", "spot": [18.5, 0, 9.5], "face": [20.0, 9.5], "from": 13, "to": 17, "note": "Afternoons in the garden beds."},
     "sandoval":  {"room": "dining-hall", "spot": [5.5, 0, 5.6], "face": [6.0, 3.5], "from": 11, "to": 14, "note": "Lunch."},
     "ashworth":  {"room": "dining-hall", "spot": [7.5, 0, 5.6], "face": [7.0, 3.5], "from": 17, "to": 20, "note": "Supper."},
