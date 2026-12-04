@@ -20,6 +20,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "alt": null,
    "ready": true,
    "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
@@ -225,6 +226,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "alt": null,
    "ready": false,
    "note": "Observatory perch; the library rafters are a second perch.",
    "personality": "Dignified, sleepy by day and sharp by night. Carries notes between residents and takes the job very seriously. Hoots at the right constellation.",
@@ -443,6 +445,21 @@
     "coat_len": 0.55
    },
    "wander": 2.0,
+   "alt": {
+    "room": "dining-hall",
+    "spot": [
+     9.0,
+     0,
+     -1.5
+    ],
+    "face": [
+     9.0,
+     1.0
+    ],
+    "from": 7,
+    "to": 10,
+    "note": "Breakfast."
+   },
    "ready": true,
    "note": "Library afternoons, in front of the fire he is half-asleep beside.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
@@ -659,6 +676,7 @@
     "apron": "#6a4a2a"
    },
    "wander": 1.2,
+   "alt": null,
    "ready": true,
    "note": "Potion Lab, bench six.",
    "personality": "Competent and steady with flames. Stammers when excited, and is a bit proud of being the careful one in a school of show-offs.",
@@ -873,6 +891,7 @@
     "clothes": "#b8433a"
    },
    "wander": 2.5,
+   "alt": null,
    "ready": true,
    "note": "The kitchen is behind the serving hatch; she waits at it with the plates.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
@@ -1065,19 +1084,19 @@
    "role": "Bell-keeper and clock-winder",
    "age": "twenties",
    "model": "res://model/folk/ambrose.glb",
-   "room": "library",
+   "room": "observatory",
    "fallback": "",
    "spot": [
-    -1.8,
+    -1.4,
     0,
-    0.6
+    1.6
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "affectionate",
    "face": [
-    -2.4,
-    -0.6
+    0.0,
+    0.0
    ],
    "look": {
     "base": "woman",
@@ -1087,8 +1106,23 @@
     "clothes": "#7a6a3a"
    },
    "wander": 1.2,
+   "alt": {
+    "room": "library",
+    "spot": [
+     -1.8,
+     0,
+     0.6
+    ],
+    "face": [
+     -2.4,
+     -0.6
+    ],
+    "from": 9,
+    "to": 11,
+    "note": "Checks the library clock."
+   },
    "ready": true,
-   "note": "The bell tower is not built; she checks the library clock instead.",
+   "note": "The bell tower is not built; she winds the observatory clock, and checks the library clock 9 to 11.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
    "lines": [
     {
@@ -1302,6 +1336,7 @@
     "apron": 1
    },
    "wander": 1.2,
+   "alt": null,
    "ready": true,
    "note": "The bindery in the old wing is not built; the library tables are where she works.",
    "personality": "Patient, warm and precise. Loves a good spine and a bad binding even more. Calm company, and a bit of a gossip about books.",
@@ -1503,6 +1538,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "alt": null,
    "ready": true,
    "note": "Laundry is not built in Godot yet; placed in the circle room until it is.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
@@ -1695,19 +1731,19 @@
    "role": "Student, Herbology and Alchemy",
    "age": "18",
    "model": "res://model/folk/ashworth.glb",
-   "room": "greenhouse",
+   "room": "potion-lab",
    "fallback": "",
    "spot": [
-    0.3,
+    1.6,
     0,
-    1.6
+    0.8
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    0.0,
-    0.0
+    0.5,
+    0.5
    ],
    "look": {
     "base": "man",
@@ -1718,8 +1754,23 @@
     "hair": "#b89a68"
    },
    "wander": 1.5,
+   "alt": {
+    "room": "dining-hall",
+    "spot": [
+     7.5,
+     0,
+     5.6
+    ],
+    "face": [
+     7.0,
+     3.5
+    ],
+    "from": 17,
+    "to": 20,
+    "note": "Supper."
+   },
    "ready": true,
-   "note": "The herbology benches and the terrarium with the glowing fern.",
+   "note": "Alchemy practice at the potion lab bench; at supper (5 to 8 pm) in the Dining Hall.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
    "lines": [
     {
@@ -1932,6 +1983,7 @@
     "clothes": "#2a2a3a"
    },
    "wander": 3.5,
+   "alt": null,
    "ready": true,
    "note": "Wherever she has been told not to be: by the hidden stair.",
    "personality": "Sharp-tongued, honest and loyal to her friends. Pranks are harmless, and she has a strict personal code about never upsetting anyone who doesn't deserve it.",
@@ -2146,6 +2198,7 @@
     "clothes": "#4a7a52"
    },
    "wander": 1.5,
+   "alt": null,
    "ready": true,
    "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
@@ -2363,6 +2416,7 @@
     "scarf": "#3a9a4a"
    },
    "wander": 2.0,
+   "alt": null,
    "ready": true,
    "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
@@ -2577,6 +2631,7 @@
     "clothes": "#2c2c34"
    },
    "wander": 1.0,
+   "alt": null,
    "ready": true,
    "note": "The library window seats, writing on the back of notes.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
@@ -2791,8 +2846,23 @@
     "clothes": "#7a5a6a"
    },
    "wander": 1.2,
+   "alt": {
+    "room": "dining-hall",
+    "spot": [
+     5.5,
+     0,
+     5.6
+    ],
+    "face": [
+     6.0,
+     3.5
+    ],
+    "from": 11,
+    "to": 14,
+    "note": "Lunch."
+   },
    "ready": true,
-   "note": "Charms, and the library's globe and chart table between lessons.",
+   "note": "Charms, and the library's globe and chart table between lessons; at lunch (11 to 2) in the Dining Hall.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
    "lines": [
     {
@@ -2983,19 +3053,19 @@
    "role": "Caretaker",
    "age": "fifties",
    "model": "res://model/folk/tolliver.glb",
-   "room": "entrance-hall",
+   "room": "garden",
    "fallback": "",
    "spot": [
-    8.6,
+    20.0,
     0,
-    4.6
+    10.5
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    7.0,
-    5.5
+    22.5,
+    9.0
    ],
    "look": {
     "base": "man",
@@ -3009,8 +3079,23 @@
     "apron": "#7a5a35"
    },
    "wander": 3.0,
+   "alt": {
+    "room": "entrance-hall",
+    "spot": [
+     8.6,
+     0,
+     4.6
+    ],
+    "face": [
+     7.0,
+     5.5
+    ],
+    "from": 8,
+    "to": 10,
+    "note": "Morning rounds: the hall doors and the lantern chain."
+   },
    "ready": true,
-   "note": "Everywhere that needs fixing; the Entrance Hall lantern chain is his today.",
+   "note": "Everywhere that needs fixing; in the garden he has the tool shed and the gate, and does the Entrance Hall doors at 8 to 10.",
    "personality": "Gentle giant. Fixes everything, names his tools, and is sure the pipes have moods.",
    "lines": [
     {
@@ -3226,6 +3311,21 @@
     "hatstyle": "wide"
    },
    "wander": 2.5,
+   "alt": {
+    "room": "garden",
+    "spot": [
+     18.5,
+     0,
+     9.5
+    ],
+    "face": [
+     20.0,
+     9.5
+    ],
+    "from": 13,
+    "to": 17,
+    "note": "Afternoons in the garden beds."
+   },
    "ready": true,
    "note": "Greenhouse and garden all day.",
    "personality": "Shy, dry-humored and deeply gentle. Speaks to plants more than to people.",
@@ -3442,6 +3542,7 @@
     "apron": "#6a4a2a"
    },
    "wander": 2.0,
+   "alt": null,
    "ready": true,
    "note": "The greenhouse glass, with a tool roll.",
    "personality": "Precise, quiet and quietly funny. Patches what's broken and tells you exactly how long it will last. Enjoys the rain on glass more than anyone.",
@@ -3658,6 +3759,7 @@
     "glasses": 1
    },
    "wander": 1.5,
+   "alt": null,
    "ready": true,
    "note": "The herb garden, sitting very still among the thyme (standing for now).",
    "personality": "Enthusiastic, slightly pedantic and endlessly curious. Talks about moths as if they were old friends. Forgets lunch, never forgets a name.",
@@ -3875,6 +3977,21 @@
     "coat_len": 1.0
    },
    "wander": 2.0,
+   "alt": {
+    "room": "garden",
+    "spot": [
+     20.0,
+     0,
+     6.5
+    ],
+    "face": [
+     21.5,
+     6.5
+    ],
+    "from": 8,
+    "to": 16,
+    "note": "Day off the door: trims the garden lamps."
+   },
    "ready": true,
    "note": "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
    "personality": "Quiet, poetic and patient. Talks to the foghorn as if it were an old friend, and sometimes it answers.",
@@ -4067,19 +4184,19 @@
    "role": "Former student, returns each autumn",
    "age": "seventies",
    "model": "res://model/folk/thorne.glb",
-   "room": "entrance-hall",
+   "room": "observatory",
    "fallback": "",
    "spot": [
-    10.8,
+    2.6,
     0,
-    3.0
+    1.6
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    7.0,
-    5.5
+    0.0,
+    0.0
    ],
    "look": {
     "base": "woman",
@@ -4089,8 +4206,9 @@
     "clothes": "#3a5a8a"
    },
    "wander": 1.2,
+   "alt": null,
    "ready": true,
-   "note": "The observatory stair, autumn evenings; until then she waits in the Entrance Hall by the oak stair.",
+   "note": "The observatory stair, autumn evenings: she is back at her old telescope.",
    "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
    "lines": [
     {

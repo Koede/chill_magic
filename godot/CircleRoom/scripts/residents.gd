@@ -38,7 +38,8 @@ func setup(r, id := "circle") -> void:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	if data == null:
 		return
-	for rec in data.residents:
+	for rec0 in data.residents:
+		var rec = _by_hour(rec0)
 		if not _belongs_here(rec):
 			continue
 		records.append(rec)
@@ -226,6 +227,31 @@ func _on_floor(spot: Vector3) -> Vector3:
 	if best_d < 1e8 and best.distance_to(spot) > 0.05:
 		print("MOVED %s spot %s -> %s (not walkable)" % [room_id, str(spot), str(best)])
 	return best
+
+## Daily routine: inside the hours of its "alt" a resident stands in that other room instead of at home (data from
+## scripts/godot/export_residents.py ROUTINE). The hour is the player's clock, like the greetings; --hour=<h> overrides it.
+static func castle_hour() -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hour="):
+			return int(a.trim_prefix("--hour="))
+	return int(Time.get_datetime_dict_from_system().hour)
+
+func _by_hour(rec: Dictionary) -> Dictionary:
+	var alt = rec.get("alt")
+	if alt == null:
+		return rec
+	var h := castle_hour()
+	var a: int = int(alt["from"])
+	var b: int = int(alt["to"])
+	var inside: bool = (h >= a and h < b) if a < b else (h >= a or h < b)
+	if not inside:
+		return rec
+	var moved: Dictionary = rec.duplicate()
+	moved["room"] = alt.room
+	moved["spot"] = alt.spot
+	moved["face"] = alt.face
+	moved["wander"] = rec.get("wander")
+	return moved
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:
