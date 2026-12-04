@@ -229,12 +229,9 @@ func _on_floor(spot: Vector3) -> Vector3:
 	return best
 
 ## Daily routine: inside the hours of its "alt" a resident stands in that other room instead of at home (data from
-## scripts/godot/export_residents.py ROUTINE). The hour is the player's clock, like the greetings; --hour=<h> overrides it.
-static func castle_hour() -> int:
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--hour="):
-			return int(a.trim_prefix("--hour="))
-	return int(Time.get_datetime_dict_from_system().hour)
+## scripts/godot/export_residents.py ROUTINE). The hour is the castle clock (CastleTime).
+func castle_hour() -> int:
+	return int(CastleTime.at(room).hour)       # the castle's one clock (CastleTime also honours --hour=H)
 
 func _by_hour(rec: Dictionary) -> Dictionary:
 	var alt = rec.get("alt")
