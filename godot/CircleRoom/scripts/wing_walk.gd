@@ -1,4 +1,5 @@
 extends Camera3D
+const Subtitles := preload("res://scripts/subtitles.gd")
 ## You in one of the wing rooms: first-person walking on the web room's own floor (a grid saved from its collision),
 ## its way of choosing what you are looking at, sitting down, and the moments when the room moves your eyes.
 
@@ -295,12 +296,12 @@ func _process(dt: float) -> void:
 				room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if steps[0].contains("stone") else -13.0, randf_range(0.92, 1.08))
 		_place(dt)
 	target = look() if seat.is_empty() and ride.is_empty() and not room.panel.visible else -1
+	var say := ""
 	if target >= 0:
-		room.hint.text = "E   " + str(room.labels[target])
+		say = "E   " + str(room.labels[target])
 	elif not seat.is_empty():
-		room.hint.text = "E   get up"
-	else:
-		room.hint.text = ""
+		say = "E   get up"
+	Subtitles.say_prompt(room.hint, say)      # cozy mode drops the key and softens the card
 	room.hint.visible = room.hint.text != "" and not room.panel.visible
 	room.dot.visible = not room.panel.visible
 	room.dot.color = Color(1.0, 0.82, 0.48) if target >= 0 else Color(1.0, 0.94, 0.82, 0.55)
