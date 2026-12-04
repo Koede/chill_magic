@@ -1,8 +1,13 @@
 extends Node
+const Subtitles := preload("res://scripts/subtitles.gd")
 ## The small things to find in a room: notes, letters and books you can read, signs and old carvings, jars and tins with
 ## their labels, odd little curios, the castle's small working magic (chimes, a quill that writes, a cup that fills itself,
 ## a paper bird, a lost cloud in a jar ...), and secrets: two or three things to do in order, after which a panel, a loose
 ## stone, a drawer or a puzzle box opens on a keepsake. Keepsakes go to the curio shelf in your own room.
+##
+## A quiet trail runs through them: when you take a keepsake, a small wren carving appears beside the place, its beak
+## turned toward the nearest secret you have not found; a wren on the shelf at home starts the trail, and one near the way
+## in picks it up in the next room. Nothing says what is there. Your keepsake shelf fills as you go, with a ledger on top.
 ##
 ## Nothing is marked and nothing is listed: you find what you find. data/discoveries.json (made by
 ## scripts/godot/make_discoveries.py) says what each room holds; data/discover_spots/<room>.json (made by
@@ -35,6 +40,18 @@ var shimmer_t := 0.0           # the finding charm: unfound things glint for a w
 var built := {}                # item id -> its root node
 var secrets := {}              # secret id -> {item, steps: [nodes], mech, reward}
 var log_lines: Array = []      # for the self-check
+var world := {}                # every room's things, from the data file
+var wrens := {}                # secret id -> the carved wren beside its opened place
+var shelf_node: Node3D         # the keepsake shelf at home
+var shelf_wren: Node3D
+var shelf_count := 0           # keepsakes standing on it
+var shelf_cap := 0
+var arrival_wren: Node3D
+
+const TRAIL := ["circle", "entrance-hall", "dining-hall", "library", "observatory", "potion-lab", "greenhouse", "garden"]
+const PLACE := {"circle": "your own room", "entrance-hall": "the Entrance Hall", "dining-hall": "the Dining Hall", "library": "the Library",
+	"observatory": "the Observatory", "potion-lab": "the Glass Tower", "greenhouse": "the Greenhouse", "garden": "the Garden"}
+const SLOTS := 7
 
 # ------------------------------------------------------------------ start
 
@@ -49,11 +66,15 @@ func setup(r, id: String) -> void:
 	var all = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
 	if all == null or not all.rooms.has(id):
 		return
+	world = all.rooms
 	items = all.rooms[id]
 	if FileAccess.file_exists(SPOTS % id):
 		var s = JSON.parse_string(FileAccess.get_file_as_string(SPOTS % id))
 		if s is Dictionary:
 			spots = s
+	if id == "library":
+		# the second gallery's east wall, from the lamps to the chained book, is the Quiet Shelf's (library_quests.gd): no notes pinned there
+		spots["wall"] = (spots.get("wall", []) as Array).filter(func(s): return not (s[0] > 8.9 and s[1] > 5.0 and s[2] > 0.1 and s[2] < 4.7))
 	for k in spots:
 		used[k] = 0
 	var holder := Node3D.new()
@@ -63,6 +84,12 @@ func setup(r, id: String) -> void:
 		_place(it, holder)
 	if circle:
 		_shelf(holder)
+	_trail(holder)
+	if id == "library":
+		var quests = load("res://scripts/library_quests.gd").new()
+		quests.name = "LibraryQuests"
+		add_child(quests)
+		quests.setup(self)
 	print("DISCOVER %s: %d things, %d secrets, %d spots left" % [id, entries.size(), secrets.size(), _left()])
 	if Slot.has(self, "--discovertest"):
 		add_child(load("res://scripts/discover_check.gd").new())
@@ -88,6 +115,8 @@ func _recall() -> void:
 			memory[k] = {}
 	if not memory.get("keepsakes") is Array:
 		memory["keepsakes"] = []
+	if not memory.get("trail_done") is Dictionary:
+		memory["trail_done"] = {}
 
 func _remember() -> void:
 	if Slot.testing(self):
@@ -334,7 +363,7 @@ func _process(dt: float) -> void:
 	if not circle and not entries.is_empty():
 		target = _pick()
 		if target >= 0:
-			room.hint.text = "E   " + str(entries[target].label.call()).capitalize().left(1) + str(entries[target].label.call()).substr(1)
+			Subtitles.say_prompt(room.hint, "E   " + str(entries[target].label.call()).capitalize().left(1) + str(entries[target].label.call()).substr(1))
 			room.hint.visible = not room.panel.visible
 			room.dot.color = Color(1.0, 0.82, 0.48)
 	for l in live:
@@ -798,7 +827,10 @@ func _book(n: Node3D, c: Color, at: Vector3, yaw: float, t := 0.04) -> void:
 func _curio(n: Node3D, it: Dictionary) -> void:
 	var name_: String = str(it.get("name", it.get("label", ""))).to_lower()
 	var brass := _mat(BRASS, 0.3, 0.85)
-	if "feather" in name_:
+	if "card" in name_:
+		_box(n, Vector3(0.09, 0.003, 0.058), _mat(Color(0.93, 0.9, 0.8), 0.9), Vector3(0, 0.0015, 0), Vector3(0, 0.25, 0))
+		_box(n, Vector3(0.09, 0.0032, 0.01), _mat(_tint(it, Color(0.35, 0.5, 0.75)), 0.8), Vector3(0, 0.002, 0.018), Vector3(0, 0.25, 0))
+	elif "feather" in name_:
 		_ball(n, 0.04, _mat(_tint(it, Color(0.35, 0.3, 0.25)), 0.8), Vector3(0, 0.004, 0), Vector3(0.25, 0.04, 1.5)).rotation.y = 0.4
 	elif "shell" in name_:
 		_ball(n, 0.03, _mat(Color(0.95, 0.85, 0.8), 0.5), Vector3(0, 0.012, 0), Vector3(1, 0.45, 0.8))
@@ -1485,6 +1517,7 @@ func _take(sid: String) -> void:
 	_found(s.item)
 	_sound(s.mech, "wings/chime.ogg", -8.0, 1.25)
 	log_lines.append("take " + sid)
+	_after_take(sid)
 	var p: Array = s.item.reward.get("pages", [])
 	if not p.is_empty():
 		_read(p)
@@ -1501,25 +1534,229 @@ func _shelf(holder: Node3D) -> void:
 	if at.is_empty():
 		return
 	var n := Node3D.new()
+	n.name = "KeepsakeShelf"
 	n.position = Vector3(at[0], at[1], at[2])
 	n.rotation.y = at[3]
 	holder.add_child(n)
-	var wood := _mat(Color(0.4, 0.25, 0.14), 0.55)
-	for i in 3:
-		_box(n, Vector3(0.62, 0.018, 0.16), wood, Vector3(0, i * 0.24, 0.08))
-	_box(n, Vector3(0.018, 0.5, 0.16), wood, Vector3(-0.31, 0.24, 0.08))
-	_box(n, Vector3(0.018, 0.5, 0.16), wood, Vector3(0.31, 0.24, 0.08))
-	_text(n, "found things", 0.0004, Color(0.95, 0.85, 0.6), Vector3(0, -0.03, 0.161))
+	shelf_node = n
 	var ks: Array = memory.keepsakes
-	for i in mini(ks.size(), 15):
-		var k: Dictionary = ks[i]
-		var s := Node3D.new()
-		s.position = Vector3(-0.24 + (i % 5) * 0.12, 0.01 + (i / 5) * 0.24, 0.08)
-		s.set_meta("on", "surface")
-		n.add_child(s)
-		_curio(s, {"id": k.id, "name": k.name, "tint": k.get("tint", [])} if not (k.get("tint", []) as Array).is_empty() else {"id": k.id, "name": k.name})
-		var txt: String = "[b]%s[/b]\n\n%s" % [str(k.name).capitalize(), k.get("text", "")]
-		_entry("shelf_" + str(k.id), s, Vector3(0, 0.04, 0), func(): return "look at the %s" % k.name, func(): _read([txt]))
+	# one spare row always, so what you bring home tonight has somewhere to stand; the ledger covers any beyond the shelf
+	var rows := clampi(ceili((ks.size() + 3) / float(SLOTS)), 2, 6)
+	shelf_cap = rows * SLOTS
+	var wood := _mat(Color(0.4, 0.25, 0.14), 0.55)
+	for i in rows + 1:
+		_box(n, Vector3(0.7, 0.018, 0.16), wood, Vector3(0, i * 0.24, 0.08))
+	_box(n, Vector3(0.018, rows * 0.24 + 0.02, 0.16), wood, Vector3(-0.35, rows * 0.12, 0.08))
+	_box(n, Vector3(0.018, rows * 0.24 + 0.02, 0.16), wood, Vector3(0.35, rows * 0.12, 0.08))
+	_text(n, "found things", 0.0004, Color(0.95, 0.85, 0.6), Vector3(0, -0.03, 0.161))
+	for i in mini(ks.size(), shelf_cap):
+		_shelf_put(ks[i], i)
+	_entry("shelf_empty", n, Vector3(0, 0.25, 0.1), func(): return "look at the empty shelf" if memory.keepsakes.is_empty() else "",
+		func(): _say("An empty shelf, dusted and waiting. Whatever you find about the castle and keep, it will sit here."))
+	# on the top plank: the ledger, and the wren that starts the trail
+	var top := Node3D.new()
+	top.position = Vector3(-0.22, rows * 0.24 + 0.01, 0.08)
+	top.set_meta("on", "surface")
+	n.add_child(top)
+	_box(top, Vector3(0.1, 0.022, 0.075), _mat(Color(0.32, 0.12, 0.14), 0.8), Vector3(0, 0.011, 0), Vector3(0, 0.2, 0))
+	_box(top, Vector3(0.094, 0.016, 0.07), _mat(PAPER, 0.9), Vector3(0.002, 0.011, 0.001), Vector3(0, 0.2, 0))
+	_entry("shelf_ledger", top, Vector3(0, 0.03, 0), func(): return "open the ledger of keepsakes", func(): _ledger())
+	shelf_wren = _wren_build(n, false)
+	shelf_wren.position = Vector3(0.18, rows * 0.24 + 0.01, 0.08)
+	shelf_wren.set_meta("sid", "")
+	_aim(shelf_wren)
+	_entry("wren_home", shelf_wren, Vector3(0, 0.04, 0), func(): return "look at the little wren", func(): _say(_wren_line(shelf_wren)))
+
+func _shelf_put(k: Dictionary, i: int) -> void:
+	var s := Node3D.new()
+	s.position = Vector3(-0.255 + (i % SLOTS) * 0.085, 0.01 + (i / SLOTS) * 0.24, 0.08)
+	s.set_meta("on", "surface")
+	shelf_node.add_child(s)
+	_curio(s, {"id": k.id, "name": k.name, "tint": k.get("tint", [])} if not (k.get("tint", []) as Array).is_empty() else {"id": k.id, "name": k.name})
+	var txt: String = "[b]%s[/b]\n\n%s" % [str(k.name).capitalize(), k.get("text", "")]
+	_entry("shelf_" + str(k.id), s, Vector3(0, 0.04, 0), func(): return "look at the %s" % k.name, func(): _read([txt]))
+	shelf_count = maxi(shelf_count, i + 1)
+
+## every keepsake you have brought home, by room, however many the shelf holds
+func _ledger() -> void:
+	var ks: Array = memory.keepsakes
 	if ks.is_empty():
-		_entry("shelf_empty", n, Vector3(0, 0.25, 0.1), func(): return "look at the empty shelf",
-			func(): _say("An empty shelf, dusted and waiting. Whatever you find about the castle and keep, it will sit here."))
+		_say("The ledger is blank, ruled in faint pencil. Its first line is waiting for the first thing you bring home.")
+		return
+	var by := {}
+	for k in ks:
+		var r: String = str(k.get("room", ""))
+		if not by.has(r):
+			by[r] = []
+		by[r].append(str(k.name))
+	var out: Array = []
+	var page := "[b]Ledger of keepsakes[/b]\n\n%d brought home so far.\n" % ks.size()
+	for r in TRAIL:
+		if not by.has(r):
+			continue
+		var line := "\n[b]%s[/b]\n%s\n" % [str(PLACE[r]).capitalize().left(1) + str(PLACE[r]).substr(1), ", ".join(by[r])]
+		if page.length() + line.length() > 560:
+			out.append(page)
+			page = ""
+		page += line
+	out.append(page)
+	_read(out)
+
+# ================================================================== the wren trail
+
+## a carved wren, nose along +x, its tail cocked as wrens do. Flat on a wall it is a small relief; on a plank it stands.
+func _wren_build(parent: Node3D, wall: bool) -> Node3D:
+	var w := Node3D.new()
+	w.name = "Wren"
+	parent.add_child(w)
+	w.set_meta("wall", wall)
+	var b := Node3D.new()
+	b.scale = Vector3.ONE * 1.5
+	b.position = Vector3(0, -0.05, 0.03) if wall else Vector3.ZERO
+	w.add_child(b)
+	var wood := _mat(Color(0.74, 0.5, 0.27), 0.45)
+	var dark := _mat(Color(0.34, 0.21, 0.11), 0.55)
+	_ball(b, 0.026, wood, Vector3(0, 0.034, 0), Vector3(1.35, 0.95, 0.8))
+	_ball(b, 0.017, wood, Vector3(0.036, 0.058, 0))
+	_box(b, Vector3(0.036, 0.007, 0.007), _mat(BRASS, 0.3, 0.85), Vector3(0.07, 0.056, 0), Vector3(0, 0, -0.12))
+	_box(b, Vector3(0.042, 0.008, 0.022), dark, Vector3(-0.048, 0.06, 0), Vector3(0, 0, 0.9))
+	for z in [-1.0, 1.0]:
+		_ball(b, 0.013, dark, Vector3(-0.008, 0.038, z * 0.017), Vector3(1.7, 0.6, 0.5))
+		_ball(b, 0.0035, _mat(Color(1.0, 0.85, 0.5), 0.3, 0.0, 1.6), Vector3(0.044, 0.064, z * 0.013))
+	_cyl(b, 0.0025, 0.0025, 0.012, dark, Vector3(0.0, 0.006, 0.0))
+	return w
+
+## where the wren should look from where it is: the nearest secret not yet found in this room, else up
+func _next_target(from: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var bd := INF
+	for sid in secrets:
+		var s: Dictionary = secrets[sid]
+		if is_found(sid) or s.steps.is_empty() or not is_instance_valid(s.steps[0]):
+			continue
+		var node: Node3D = s.steps[0]
+		var p: Vector3 = node.to_global(Vector3(0, 0.1, 0) if node == s.mech else _pick_point(node))
+		var d := p.distance_to(from)
+		if d < bd:
+			bd = d
+			best = p
+	return best
+
+func _aim(w: Node3D) -> void:
+	var par: Node3D = w.get_parent()
+	var wall: bool = w.get_meta("wall", false)
+	var t := _next_target(w.global_position)
+	if t == Vector3.INF:
+		w.rotation = Vector3(0, 0, PI * 0.5) if wall else Vector3(0, w.rotation.y, 0.8)     # nothing left here: it looks up
+		return
+	var d: Vector3 = par.to_local(t) - w.position
+	w.rotation = Vector3(0, 0, atan2(d.y, d.x)) if wall else Vector3(0, atan2(-d.z, d.x), 0)
+
+func _aim_all() -> void:
+	for w in wrens.values():
+		if is_instance_valid(w):
+			_aim(w)
+	if shelf_wren != null:
+		_aim(shelf_wren)
+	if arrival_wren != null:
+		_aim(arrival_wren)
+
+func _next_room_with_secrets() -> String:
+	var at := TRAIL.find(room_id)
+	for i in range(at + 1, TRAIL.size()):
+		var r: String = TRAIL[i]
+		if not world.has(r):
+			continue
+		for it in world[r]:
+			if it.kind == "secret" and not is_found(it.id) and not memory.trail_done.has(r):
+				return r
+	return ""
+
+func _wren_line(w: Node3D) -> String:
+	var t := _next_target(w.global_position)
+	if t != Vector3.INF:
+		var lines := ["A little wren, no longer than your thumb, carved into the old wood. Its beak points across the room, as if there were more to be found that way.",
+			"A wren, carved small and quiet. Someone, or something, wanted you to know which way to look.",
+			"The carved wren has its head turned, and one bright eye on you. Follow its beak.",
+			"A wren carving, still smelling faintly of fresh shavings. It is looking at something."]
+		return lines[hash(str(w.get_meta("sid", "")) + room_id) % lines.size()]
+	var nr := _next_room_with_secrets()
+	if nr == "":
+		return "The wren looks pleased with itself, and a little sleepy. There is nothing more it wants to show you. Not today."
+	return "The wren has its beak lifted toward the ceiling and the door, as if the next thing waits elsewhere: perhaps in %s." % PLACE[nr]
+
+func _wren_entry(id: String, w: Node3D) -> void:
+	_entry("wren_" + id, w, Vector3(0, 0.04, 0.02), func(): return "look at the little carved wren", func(): _say(_wren_line(w)))
+
+## a wren beside the place of a secret you have found
+func _wren_at(sid: String, fresh: bool) -> void:
+	if wrens.has(sid) or not secrets.has(sid):
+		return
+	var m: Node3D = secrets[sid].mech
+	var wall: bool = m.get_meta("on", "surface") == "wall"
+	var w := _wren_build(m, wall)
+	w.position = Vector3(0.26, 0.0, 0.0) if wall else Vector3(0.19, 0.0, 0.05)
+	w.set_meta("sid", sid)
+	wrens[sid] = w
+	_aim(w)
+	_wren_entry(sid, w)
+	if fresh:
+		w.scale = Vector3.ONE * 0.01
+		create_tween().tween_property(w, "scale", Vector3.ONE, 1.0).set_trans(Tween.TRANS_BACK).set_delay(1.6)
+		get_tree().create_timer(1.6).timeout.connect(func(): _sound(w, "wings/chime.ogg", -16.0, 1.9))
+
+func _after_take(sid: String) -> void:
+	_wren_at(sid, true)
+	_aim_all()
+	var left := false
+	for k in secrets:
+		if not is_found(k):
+			left = true
+	if not left:
+		memory.trail_done[room_id] = true
+		_remember()
+	if circle and shelf_node != null:
+		var i: int = memory.keepsakes.size() - 1
+		if i < shelf_cap:
+			_shelf_put(memory.keepsakes[i], i)
+
+## on entering a room: wrens beside what you found before, and, if you are on the trail, one by the way in
+func _trail(holder: Node3D) -> void:
+	for sid in secrets:
+		if is_found(sid):
+			_wren_at(sid, false)
+	_aim_all()
+	if circle or secrets.is_empty() or memory.keepsakes.is_empty():
+		return
+	for sid in secrets:
+		if is_found(sid):
+			return
+	var door := Vector2(INF, INF)
+	var cd = JSON.parse_string(FileAccess.get_file_as_string("res://data/castle.json"))
+	if cd is Dictionary and cd.rooms.has(room_id):
+		for dk in cd.rooms[room_id].doors:
+			var dd: Dictionary = cd.rooms[room_id].doors[dk]
+			if dd.has("arrive") and (door.x == INF or str(dd.get("to", "")).begins_with(str(TRAIL[maxi(0, TRAIL.find(room_id) - 1)]))):
+				door = Vector2(dd.arrive[0], dd.arrive[1])
+	var list: Array = spots.get("wall", [])
+	var best := -1
+	var bd := INF
+	for i in range(used.get("wall", 0), list.size()):
+		var cand: Array = list[i]
+		var d := 0.0 if door.x == INF else Vector2(cand[0], cand[2]).distance_to(door)
+		if d < bd:
+			bd = d
+			best = i
+	if best < 0:
+		return
+	var sp: Array = list[best]
+	list.remove_at(best)
+	var n := Node3D.new()
+	n.position = Vector3(sp[0], sp[1], sp[2])
+	n.rotation.y = sp[3]
+	n.set_meta("on", "wall")
+	holder.add_child(n)
+	arrival_wren = _wren_build(n, true)
+	arrival_wren.set_meta("sid", "")
+	_aim(arrival_wren)
+	_wren_entry("arrival", arrival_wren)

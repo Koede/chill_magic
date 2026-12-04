@@ -9,7 +9,7 @@
     python scripts/godot/grid_parallel.py --list [checks]         what would be run, and the command for each
 
 Names: a flag without its dashes ("bedtest", "walktest@bath" in the bath, "a+b" for two flags), "feat:<feature>",
-"wing:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "audio", "web" (the data read out of
+"wing:<room>", "rhythm:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "audio", "web" (the data read out of
 the web game is up to date) and "paritylist" (the feature list of data/parity.json is complete). Every check ends in one line, "passed" or "FAILED", and the exit code is 1 if any failed.
 SKIP lines are not failures; a check
 the grid refused to launch because the copy is behind the shared branch makes the exit code 2.
@@ -42,13 +42,15 @@ PARITY = ["load", "lines", "objects", "interact", "save", "anim", "sit", "passab
 FEATURES = ["talk", "hug", "kiss", "pat", "dance", "walk", "bed", "tea", "stars", "bottle", "gifts", "greet", "desk", "tea_table",
             "lanterns", "roof", "curtains", "safety", "menu", "kissframe", "leave", "waltz", "wash", "mirror", "pipe", "tub"]
 WINGS = sorted(f.stem for f in (GAME / "scenes" / "wings").glob("*.tscn"))
+RHYTHM = ["entrance-hall", "dining-hall", "library"]      # the castle's day and night (scripts/rhythm_check.gd)
 CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
-             "triggerstest", "hallwaytest", "castle", "audio"]
-          + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS])
-IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
+             "triggerstest", "hallwaytest", "castle", "rooftops", "audio", "weather", "weather:hall",
+             "eveningtest+ritual=story", "eveningtest+ritual=tea", "eveningtest+ritual=balcony", "eveningtest+ritual=afterbath", "eveningbathtest"]
+          + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS] + [f"rhythm:{w}" for w in RHYTHM])
+IN_BATH = {"eveningbathtest", "bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
 OPTIONS = ("--rerun-failed", "--anyway", "--watch", "--headless", "--direct", "--list")
 LOCK = threading.Lock()
@@ -60,8 +62,16 @@ def what_to_run(name: str) -> tuple[str, str, list]:
         return "res://scripts/parity.gd", "", [f"--{name[7:]}-test"]
     if name == "audio":
         return "res://scripts/audio_check.gd", "", ["--audiotest"]
+    if name == "rooftops":
+        return "", "res://scenes/rooftops.tscn", ["--rooftest"]
     if name == "castle":
         return "", "res://scenes/wings/entrance-hall.tscn", ["--castletest"]
+    if name.startswith("rhythm:"):      # a day and a night in one room: candles, lights out, the people in bed
+        return "", f"res://scenes/wings/{name[7:]}.tscn", ["--rhythmtest", f"--room={name[7:]}"]
+    if name == "weather":      # the castle's one sky, the library's sky panel, seasons and snow (weather_check.gd)
+        return "", "res://scenes/wings/library.tscn", ["--weathertest"]
+    if name == "weather:hall":      # the Entrance Hall's leak and gusts in a storm
+        return "", "res://scenes/wings/entrance-hall.tscn", ["--weathertest", "--weather=storm,22"]
     if name.startswith("wing:"):      # one of the other rooms, walked and used by its own check
         return "", f"res://scenes/wings/{name[5:]}.tscn", ["--wingtest", f"--room={name[5:]}"]
     if name.startswith("feat:"):
@@ -157,7 +167,7 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
     unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in OPTIONS and not re.fullmatch(r"--jobs=[1-9]", a)]
-    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:")) or a in ("web", "paritylist", "audio", "castle")
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:")) or a in ("web", "paritylist", "audio", "castle", "rooftops", "weather", "weather:hall")
                                         or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")

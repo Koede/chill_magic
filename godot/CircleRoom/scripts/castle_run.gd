@@ -92,6 +92,11 @@ func setup(r_: Node3D) -> void:
 	_lamps()
 	_sounds()
 	_things()
+	# the castle's day and night along the walk (rhythm.gd): lanterns at dusk, out late but the one by the door; the glow
+	# coming up from the library below is the library's, not the walk's
+	var rhythm: Node = load("res://scripts/rhythm.gd").new()
+	add_child(rhythm)
+	rhythm.setup(hall, "hallway", lamps.map(func(l): return l[0]).filter(func(l): return l != rail_light), door_lamp.global_position)
 	hall.visible = false
 	me.run = self
 	_arrive()
@@ -642,11 +647,14 @@ func _plain_bay() -> void:
 	var down: float = run.doors.down.at * L
 	var charms: float = run.doors.charms.at * L
 	var west: float = run.doors.west.at * L
+	var roof: float = run.doors.roof.at * L
 	Castle.door_at(hall, Vector3(down, 0.0, W - 0.155), 180.0, 0.9, 2.08, run.doors.down.sign)
+	Castle.door_at(hall, Vector3(roof, 0.0, W - 0.155), 180.0, 0.8, 2.08, run.doors.roof.sign)
 	Castle.door_at(hall, Vector3(charms, 0.0, 0.035), 0.0, 0.88, 2.08, run.doors.charms.sign)
 	Castle.door_at(hall, Vector3(west, 0.0, 0.035), 0.0, 0.8, 2.08, run.doors.west.sign)
 	_wainscot(a + 0.1, down - 0.64, W - 0.12, -1.0)
-	_wainscot(down + 0.64, L - 0.05, W - 0.12, -1.0)
+	_wainscot(down + 0.64, roof - 0.56, W - 0.12, -1.0)
+	_wainscot(roof + 0.56, L - 0.05, W - 0.12, -1.0)
 	_wainscot(a + 0.1, seat - 0.72, 0.0, 1.0)
 	_seat(seat)
 	# a rope across the west wing's door, hung from two brass posts against its surround
@@ -841,6 +849,7 @@ func _things() -> void:
 	things = [
 		{"id": "run:far", "at": Vector3(L, 1.0, 1.0), "range": 1.6, "words": "go down the stair to the Entrance Hall", "half": Vector3(0.05, 0.9, 0.5)},
 		{"id": "run:down", "at": Vector3(down, 1.1, W - 0.16), "range": 1.5, "words": "go down to the Library", "half": Vector3(0.4, 0.9, 0.04)},
+		{"id": "run:roof", "at": Vector3(run.doors.roof.at * L, 1.1, W - 0.16), "range": 1.5, "words": "go up to the roofs", "half": Vector3(0.36, 0.9, 0.04)},
 		{"id": "run:charms", "at": Vector3(run.doors.charms.at * L, 1.1, 0.06), "range": 1.5, "words": "try the Charms door", "half": Vector3(0.38, 0.9, 0.04)},
 		{"id": "run:west", "at": Vector3(run.doors.west.at * L, 1.1, 0.06), "range": 1.5, "words": "try the West Wing door", "half": Vector3(0.34, 0.9, 0.04)},
 		{"id": "run:seat", "at": Vector3(seat, 0.55, -0.05), "range": 1.7, "words": "sit in the window seat", "half": Vector3(0.55, 0.2, 0.18)},
@@ -895,9 +904,9 @@ func use(id: String) -> void:
 		_remark(id.get_slice(":", 2))
 		return
 	match id:
-		"run:far", "run:down":
+		"run:far", "run:down", "run:roof":
 			var d: Dictionary = run.doors[id.get_slice(":", 1)]
-			if id == "run:down":
+			if id != "run:far":
 				me.hands.sound("door_creak_open.ogg", -8.0)
 			Castle.travel(room, d.to)
 		"run:charms", "run:west":

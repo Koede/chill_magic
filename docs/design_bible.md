@@ -247,6 +247,8 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 **Things to discover:** the restricted section's key; a missing volume of a three-book set; a letter from a long-gone student tucked in a poetry book; the hollow globe.
 
+**The restricted section (Godot build, 4 Dec 2026):** a small secret room on the second gallery, behind the east bookcases, opened by three brass founders' lamps. A chained book (the key from the Lantern Nook opens its clasp) and a torn-out page left by the great fire say how. See discovery rows 31 to 33.
+
 ### 5.2 The Study (main room, personalizable)
 
 **Location and connections:** second floor, south side, off the library gallery. Magic door to the Rain Room appears beside the bookshelf when it rains.
@@ -943,6 +945,20 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 **Rain behavior:** perpetual gentle rain on the glass roof directly overhead, the purest rain sound in the game, with rivulets running down the glass.
 
+### 5.21 The Rooftops (night walk)
+
+**Location and connections:** the leads, battlements, bridge, balconies and a lookout tower above the castle. Reached by the "Up to the Leads" door in the tower hallway (circle/run_roof). A tall door on the Top Balcony leads down to the library's top floor.
+
+**Purpose and mood:** a quiet night walk with the sea, the moon and the lit windows below. Nothing chases you. Hours: night (default), dawn, golden hour (T). Weather: clear, drizzle, steady rain, storm (R).
+
+**Route (all on foot):** the ridge of lead roofs, the west stair up to the west battlement, the bell turret (ring the bell), a stone bridge over the moon well, the Top Balcony, the ledge walk, the tower terrace, then the lookout's spiral stair to the open deck. The east stair brings you back down to the ridge. Parapets and rails hold you in; there is no fall.
+
+**Things to do:** lean on the parapet and look down, ring the bell, sit on the bench, light or douse the balcony lantern, use the spyglass, read the star table, make a wish, a note from Elenwë under a tea cup, a chimney, the stair door.
+
+**Life:** a far lighthouse turns its beam, a ferry crosses, an owl, shooting stars, lightning in a storm, sea, wind and rain sounds, a bell.
+
+**Build:** godot/CircleRoom/scenes/rooftops.tscn, scripts/rooftops.gd (runtime), rooftop_build.gd (geometry), rooftop_mesh.gd (mesher), rooftop_check.gd (check: `-- --rooftest`, or `-- --rooftest --out=<dir> --sky=hour,weather` for pictures).
+
 ## 6. The grounds
 
 The grounds are for wandering, sitting and discovering. There is no arena and no sport. They are two courtyards inside the castle's L, and an overgrown magical garden spilling west and north down to the old-growth forest and the cliff path.
@@ -1630,7 +1646,7 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 - Rewards are things that deepen comfort: a room, a blend, a spell, a recipe, a candle, a book, a relationship moment.
 - Nothing is missable or timed (except naturally occurring weather and seasonal events, which recur).
 
-### Discovery catalogue (30)
+### Discovery catalogue (33)
 
 | # | Discovery | What you might notice | What you do | Reward |
 | --- | --- | --- | --- | --- |
@@ -1666,6 +1682,9 @@ There are no quests to accept, no quest log, no markers and no overarching myste
 | 28 | The "for when she says yes" bottle | A dusty labeled bottle in the cellar | Reach stage 4, then open it together | A special toast moment |
 | 29 | Elenwë's unsent letters | A stack of letters on her desk | Ask about them, gently, at stage 3+ | Help her finally send one to her sister |
 | 30 | The record of her singing | An unlabeled record in the study | Play it | Elenwë's flustered reaction; she sings for you later |
+| 31 | The forbidden book | A grey book chained to the second gallery's east wall, its clasp a small brass wren | Open the clasp with the little brass key from the Lantern Nook; read it | *The Quiet Index*: the founders' list of the books they kept off the open shelves, with its third leaf torn out |
+| 32 | The missing page | The Index's stub says the leaf was taken to dry by the great fire | Find the scorched leaf on the mantel; read it; slip it back into the book | The way in to the Quiet Shelf, and a whole book |
+| 33 | The Quiet Shelf | Three brass lamps (A.W., I.M., C.S.) on the same wall | Light them in the order the founders came to the headland (I.M., A.W., C.S.), not the order carved over the hearth | The restricted section: a secret reading room with banned books, the readers' book and a reader's card |
 
 ### Restoring rooms
 
@@ -2529,7 +2548,13 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 72 | Room decisions, 2 Dec: the rolling ladder parks almost upright from the gallery edge beside the den and rolls out when used (judge again after play). Elenwë's sword hangs over the little window with the approved line "Her sword, hung level above the little window. The leather is worn pale just where a hand would take it down." The kitchen and fireplace keep one existing remark each, no new two-voice exchange. The kitchen's outside shell is not built, since no view shows it | Creator's answers, 2 Dec 2026 ("yes to all") | Creator |
 | 73 | Lantern Bath leg wash: you stay seated and your legs extend out so your feet rest on the tub's rail while they are washed | Creator's request, 2 Dec 2026 | Creator |
 | 74 | Web game, 2 Dec: an open arch joins the Fountain Court (south wall) to the Tree Court (east wall); each library reading lamp casts one downward shadow instead of an all-round one; in the long bedroom greeting you can walk again after the first hug while the lines carry on | Creator accepted the worker's recommendations (FWI-46, FWI-120, FWI-121), 2 Dec 2026 | Creator |
-| 75 | Hidden ways between far rooms, 4 Dec 2026 (Godot): servants' passage Dining Hall to Library (bookcase door), dumbwaiter Dining Hall to Greenhouse, gardener's hoist Garden to Observatory, the Long Way Round Potion Lab to Garden. They are found from one side, open for good once used, and go behind the loading screen; the castle is subtly sentient, so a way may be longer than the castle is wide. The bible's kitchen-dresser servants' stair and archive door wait for those rooms | Claude's choice (creator approved the idea: servant passages and a dumbwaiter so the castle loops back on itself) | Claude |
+| 75 | Evening rituals with Elenwë and Juniper (Godot circle room, 4 Dec 2026), from "Do something together…" → "An evening together…": a bedtime story read from five library books with a bookmark per book (Elenwë reads The Tide and the Teacup, The Lantern-Keeper's Daughter and her elvish nursery rhymes; Juniper reads The Lighthouse Girl and The Book of Small Comforts, and they try the warm-feet spell); stargazing on an observatory balcony (a set built beyond the circle room, no loading screen) where you find Wrenhaven's six constellations by looking, then a shawl, cocoa, a shooting star, a wish and "how was your day out there"; bath night in the Lantern Bath (salts colour the water, floating candles, Juniper kneels clothed by the tub with tea, a paper boat carries off a worry and they nudge you toward real people), then straight to bed in the tower; and a tea-brewing game with Juniper (four blends, warm the water and steep to the right mark, choose honey, milk or lemon, three stars, best cup kept). Details chosen by Claude without asking, as the creator asked. | Creator approved the idea, 4 Dec 2026; details Claude | Claude |
+| 76 | The castle's day and night (Godot): one castle clock carries the hour between rooms (75 s an hour, as the circle room always ran). At dusk each room's candles and lanterns light themselves one by one, nearest the door first; late at night they go out one by one, furthest first, leaving one or two by the door burning low until dawn, and the big fires sink to embers. After about half past midnight the residents of the halls have gone to bed (Pip, Bartleby, and Moreau in the observatory stay up) and are back by 6 am. The bedroom's candles stay yours, and any candle you light yourself at night stays lit until the castle's next change. Hours per room in `godot/CircleRoom/data/rhythm.json` (entrance hall 17:45 to midnight, dining hall 18:00 to 23:00, library 18:30 to 1:00, observatory 19:30 to 4:30) | Forest approved the idea (4 Dec 2026); the hours and details were Claude's picks, made without asking per the project's standing rule | Claude |
+| 77 | Rainy days (Godot build, 4 Dec 2026): the castle has one rainy-day switch. When it rains people come indoors: the library gets busier (Moreau, Thorne and Ross join the six who are always there), the dining hall gets Pike and Osei at the long table, the greenhouse takes Vale in, and the Entrance Hall keeps only Tolliver, minding the drips, so it never crowds. The garden empties, goes quieter (no birds, no night chimes) and turns misty; the observatory is shut. Weather carries through doors; people only arrive or leave while you are not looking at their spot. Each mover has one first line about the rain. Decided without asking the creator | Creator's idea (rainy-day rooms, hidden shortcuts), details by Claude | Claude |
+| 78 | Godot circle room, 4 Dec 2026: photo mode (P) and an album. The camera clears all interface, zooms, tilts, has five looks and an optional soft background, and can ask both companions to stand in front of you; whoever is in the shot is named in its caption and says a line (affectionate, never sexual). Pictures are kept as JPEGs in `user://album/` and lie in a leather book on the bedroom desk (E on it with the desk down), with the latest print beside it | Creator approved "a photo mode with the girls, kept in an album on the bedroom desk" on 4 Dec; the album is a local file folder, nothing is sent anywhere | Creator |
+| 79 | Rooftops, 4 Dec 2026: the night walk is a Godot scene of its own (not a circle-room wing). Cosy, no danger, no falls; hour and weather are the player's to change; Elenwë leaves a note, nothing more (§5.21). |
+| 80 | Library discoveries (4 Dec 2026): a forbidden book, a missing page and the restricted section (the Quiet Shelf), built in the Godot library as three linked discoveries (rows 31 to 33 of the catalogue), not as quests: no log, no marker, no failing. The restricted section is a small secret room on the second gallery behind the east bookcases, opened by three founders' lamps lit in the order the founders arrived (I.M., A.W., C.S.). The founders keep their voices from the Joint Journal (Wren loud and napping, Marrow right, Sallow late). Forest asked for library quests on 4 Dec; the discovery rule of row 7 is kept | Creator's request, 4 Dec 2026; the shape and the texts are Claude's | Creator and Claude |
+| 81 | Hidden ways between far rooms, 4 Dec 2026 (Godot): servants' passage Dining Hall to Library (bookcase door), dumbwaiter Dining Hall to Greenhouse, gardener's hoist Garden to Observatory, the Long Way Round Potion Lab to Garden. They are found from one side, open for good once used, and go behind the loading screen; the castle is subtly sentient, so a way may be longer than the castle is wide. The bible's kitchen-dresser servants' stair and archive door wait for those rooms | Claude's choice (creator approved the idea: servant passages and a dumbwaiter so the castle loops back on itself) | Claude |
 
 ### Open questions for the creator
 
