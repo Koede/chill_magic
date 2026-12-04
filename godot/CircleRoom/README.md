@@ -36,6 +36,28 @@ Longer reach than the web's, where its own cannot be met: the second sill candle
 
 Not ported: the keys for rain (1 to 3) and time of day (T), the exits to the attic hatch and the library balcony (those rooms are not in Godot), the room's room-wide draught, paper mobile, moth, beam creaks and owl, the companion coming to sit beside you on the bench, and the bedside tray (it never swings up in the web room either).
 
+## Photo mode and the album
+
+**P** (or a click of the right stick) takes every bit of interface off the screen and leaves a viewfinder: corner marks, thirds, a small line of what the lens is doing. Mouse and W A S D still move you, and T, R and H still change the hour and the rain, so you can wait for golden hour. `scripts/photo_mode.gd`.
+
+| | Keys | Controller |
+|---|---|---|
+| Take the picture | E, Space, Enter or a click | A |
+| Zoom | wheel, or Z and X | RB and LB |
+| Tilt, and level again | comma and full stop; slash | |
+| The look: natural, warm, faded film, black and white, cool dusk | Tab | Back |
+| Soft background, focused on whoever is near the middle of the view (else what the cross-hair meets) | V | |
+| Ask them to stand in front of you, one each side | F | X |
+| Put the camera away | P or Esc | B or the stick again |
+
+The look is a screen shader (`shaders/photo_look.gdshader`) over the finished picture, so it is in the photograph. The shutter is made in code, and the picture just taken slides into the corner as a print. Whoever is in the shot (head or chest on screen, 7.5 m or nearer, with nothing solid between) goes a little pink and says something; with both of them there are short exchanges (`REACT`, `BOTH` in `photo_mode.gd`). The camera works from bed, where the two of them lie beside you. It stays in the bag while you read or a moment is playing, and goes away by itself if one starts.
+
+**The album** (`scripts/album.gd`) is a leather book on the desk, with the desk folded down (the desk is the part the letter and the journal lie on). It gets thicker as it fills, prints stick out of it, and the latest picture lies beside it. Look at it and press E: left and right (or A and D, or the D-pad) turn, Tab changes the frame (polaroid, dark mat, bare), Delete twice takes a picture out, O opens the folder, E or Esc puts it down. A caption is made from the hour, the weather, who was there and where you were ("A stormy night. With Elenwë and Juniper, in bed.").
+
+Pictures are JPEGs in `user://album/` (on Windows `%APPDATA%\Godot\app_userdata\Circle Room\album`) with `album.json` beside them: when, hour, weather, who, look, caption, frame. Nothing leaves your machine. A self-check never touches it: it uses `user://album_test/`.
+
+Check: `godot --path . -- --phototest` (needs a window, since it takes real pictures). Stills go to `shots/photo_*.png`, the photographs themselves to `shots/photo/`.
+
 ## Castle residents
 
 Who stands where is `scripts/godot/export_residents.py` (STAGE, SEATED, PATROL; re-run it to write `data/residents.json`). `scripts/residents.gd` places them when a room opens: a real `model/folk/<id>.glb` if there is one, else a stand-in built by `scripts/npc_figure.gd` from the `look` colours (women: the Maren body and head re-coloured and re-proportioned; men: the neutral player body, which has no head, dressed in tubes laid along its bones, with a made head, hair, beard, hat, glasses). A spot that is not on a walkable cell moves to the nearest that is; seated ones (`SEATED`) sit on the library window seats.
