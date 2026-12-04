@@ -134,6 +134,10 @@ Check: `godot --headless --path . scenes/bath.tscn -- --bath-test` (state and bo
 
 **One sky for the whole castle** (`scripts/weather.gd`, `scripts/weather_room.gd`). The hour, the weather (clear, drizzle, rain, storm, fog, snow) and the season are the castle's, not each room's: the first room sets them, every other room starts in them and keeps following them, and choosing a look in a room (its number keys, T, R) sets them everywhere. The hour comes from the castle clock (`CastleTime`) where it is there. What the rooms make of it: the library's sky panel shows the real sky (`shaders/sky_panel.gdshader`); rain and storms get into the Entrance Hall (a drip from the lintel into Wynn's copper pail, wet flagstones spreading from under the great doors, `shaders/puddle.gdshader`, and gusts that knock the doors and lean the candle flames); in winter snow lies on the garden and on the headland outside the circle room's windows (`shaders/snow_cover.gdshader`), builds while it snows (6 in the garden) and slowly goes in rain; the Tree Court maple through the Dining Hall windows is green in spring and summer, red in autumn and bare and white in winter. `--weather=storm,22[,winter]` starts a room in that sky; `--season=winter` sets the season. Checks: `weather` and `weather:hall`.
 
+## The rooftops
+
+A night walk over the leads, battlements, bridge, balconies and the lookout tower: `scenes/rooftops.tscn`, reached from the tower hallway ("Up to the Leads") or by the Top Balcony door. E uses, T changes the hour (night, dawn, golden hour), R the weather, Backspace goes back inside. Check: `godot --headless --path godot/CircleRoom res://scenes/rooftops.tscn -- --rooftest`; pictures: add `--out=<dir> --sky=hour,weather` with a window.
+
 ## Checks
 
 All of them, headless, one line per check, exit 1 if any failed (from the repository root):

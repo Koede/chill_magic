@@ -174,7 +174,7 @@ func _ready() -> void:
 	await wait(1.0)
 	var rooms := Castle.layout().rooms as Dictionary
 	for id in rooms:
-		if not ResourceLoader.exists(rooms[id].scene) or not rooms[id].doors.values().any(func(d): return Castle.live(id, d)):
+		if not ResourceLoader.exists(rooms[id].scene) or not rooms[id].doors.values().any(func(d): return Castle.live(id, d) and d.has("thing")):
 			continue
 		leads[id] = []
 		for name_ in rooms[id].doors:

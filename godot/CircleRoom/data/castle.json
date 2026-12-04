@@ -20,6 +20,7 @@
   "doors": {
    "far": {"end": true, "to": "entrance-hall/gallery", "sign": "The Stair Head", "arrive": [16.5, 1.0, -1], "note": "one stair head: the Entrance Hall now, the west-wing upper rooms when they are built (row 59)"},
    "down": {"at": 0.86, "side": "library", "to": "library/top", "sign": "Down to the Library", "arrive": [14.6, 1.05, -1]},
+   "roof": {"at": 0.945, "side": "library", "to": "rooftops/door", "sign": "Up to the Leads", "arrive": [16.2, 1.05, -1], "note": "the night walk over the roofs, battlements and balconies (design bible 5.21); its stair-turret door comes out here"},
    "charms": {"at": 0.86, "side": "wall", "closed": "Charms and Divination, half a flight up. Locked for tonight.", "sign": "Charms"},
    "west": {"at": 0.952, "side": "wall", "closed": "The west wing stair is roped off: Charms and the Baths are shut this way for tonight.", "sign": "West Wing"}
   },
@@ -38,7 +39,12 @@
  "rooms": {
   "circle": {"title": "Wren Tower", "scene": "res://main.tscn", "at": [-3.0, 9.6, 1.5], "size": [4.5, 6.0, 4.5], "doors": {
    "run_far": {"run": "far"},
-   "run_down": {"run": "down"}
+   "run_down": {"run": "down"},
+   "run_roof": {"run": "roof"}
+  }},
+  "rooftops": {"title": "The Rooftops", "live": true, "scene": "res://scenes/rooftops.tscn", "at": [0.0, 12.0, -6.0], "size": [30, 20, 40], "doors": {
+   "door": {"to": "circle/run_roof", "arrive": [1.0, 0.45, 1.5708, 0], "sign": "The stair-turret door on the leads"},
+   "balcony": {"to": "library/top", "arrive": [1.2, -21.0, 1.5708, 1], "sign": "The Top Balcony"}
   }},
   "bath": {"title": "The Lantern Bath", "scene": "res://scenes/bath.tscn", "at": [-30.0, 7.2, 8.0], "size": [9, 3.5, 7], "doors": {}},
 
