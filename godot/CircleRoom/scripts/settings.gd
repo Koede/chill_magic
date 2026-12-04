@@ -4,7 +4,7 @@ extends Node
 ## While a self-check runs (Slot.testing) nothing is read from or written to your files: everything is at its default.
 
 const PATH := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false, "text": 1.0, "season": 0}
+const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false, "text": 1.0, "cozy_mode": false, "season": 0}
 const BUSES := {"master": "Master", "music": "Music", "ambience": "Ambience", "effects": "Effects"}
 const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
 const QUALITY := ["Low", "Medium", "High"]
@@ -77,6 +77,11 @@ func _window() -> void:
 	if Slot.testing(self):      # a test never takes your screen or cursor
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if values.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+# Cozy mode: a calm way to be in the castle. No key prompts (what you look at is only named, softly), no nudges
+# about secrets, the match burns far longer; nothing is timed. It is only ever turned on by you, in the settings.
+func cozy() -> bool:
+	return bool(values.get("cozy_mode", false))
 
 # turning your head: radians for a mouse movement
 func look(relative: Vector2) -> Vector2:
