@@ -1,0 +1,145 @@
+{
+ "about": "Library quests (FWI): a forbidden book, a missing page and a restricted-section puzzle that opens a new secret room, the Quiet Shelf. Texts and names only; scripts/library_quests.gd builds and runs them. Founders: Ansel Wren (A.W.), Ingrid Marrow (I.M.), Corin Sallow (C.S.).",
+ "journal": {
+  "book": "In the library: a grey book the founders kept chained, with its third leaf torn out.",
+  "page": "In the library: a scorched leaf from the chained book. It says how to open the Quiet Shelf.",
+  "whole": "In the library: the torn leaf, slipped back into the book where it belongs.",
+  "room": "In the library: the Quiet Shelf, behind the second gallery's east bookcases, where the founders kept the books too good to leave lying about.",
+  "sign": "In the Quiet Shelf: your mark in the readers' book, under the founders'."
+ },
+ "book": {
+  "name": "The Quiet Index",
+  "label_look": "look at the clasped grey book",
+  "label_unlock": "open the clasp with the little brass key",
+  "label_read": "read The Quiet Index",
+  "label_mend": "slip the scorched leaf back into the book",
+  "look": "A plain grey book, chained to its shelf by a thin brass chain. The clasp is a small wren with its beak open, as if waiting to be fed. A paper slip is tied on with thread:\n\n[i]NOT TO BE REMOVED, LENT, OR READ ALOUD AFTER DARK. I. Marrow.[/i]\n\nAnd under it, in a rounder hand: [i](She means it. C.S.)[/i]",
+  "look_key": "A plain grey book on a brass chain. The clasp is a small wren with its beak open. Your little brass key has a wren on its bow, too.",
+  "unlock": "The brass key fits. The wren's beak closes round it with a soft click, then lets go, and the clasp falls open.",
+  "mend": "The scorched leaf fits the stub exactly, edge to edge, like a held breath let out. You press it flat. The book sighs, very slightly.",
+  "pages": [
+   "[font_size=26]The Quiet Index[/font_size]\n\n[i]Being a list of the books kept off the open shelves of Wrenhaven, and the reasons they are kept.[/i]\n\nCompiled by I. Marrow.\nWith objections by A. Wren.\nAnd unrequested drawings by C. Sallow, who has been asked to stop.",
+   "[b]Why a quiet shelf at all?[/b]\n\nNot because any of these books is dangerous. This is a gentle house, and we have made sure of it.\n\nThey are kept because they are [i]too good to be left lying about[/i]. A book you cannot put down belongs behind a door. The door should be a kind one, and whoever opens it should have to want to.\n\n[i](Margin, A.W.: \"Or we could simply not read them.\" Beneath it, I.M.: \"You have read all of them, Ansel.\")[/i]",
+   "[b]Kept on the Quiet Shelf[/b]\n\n[b]1.[/b] [i]Seventeen Ways to Win an Argument With a Door.[/i] A. Wren. Removed after the pantry door lost three arguments in a week and left its hinges in protest.\n\n[b]2.[/b] [i]A Complete Catalogue of Things Corin Sallow Has Lost, Vol. 4 of 9.[/i] The other eight volumes are on the list.\n\n[b]3.[/b] [i]Biscuits, Hazardous.[/i] Not forbidden. Merely stored at a height. (There is still one in the rafters of the old kitchen.)\n\n[b]4.[/b] [i]Things Ingrid Marrow Was Right About, abridged to fourteen volumes.[/i] Compiled, against my wishes, by C.S."
+  ],
+  "torn": "[b]The way in[/b]\n\n[i]The third leaf has been torn out. Only a narrow stub is left along the spine, and on it, in Marrow's small square hand:[/i]\n\n\"Taken to dry by the great fire after the roof leaked (see: The First Argument). Collected by no one. Whoever finds it, please bring it back to the book. The Shelf will not open without what it says.\"",
+  "last": "[b]The last leaf[/b]\n\nIf you have read this far, you have the two things the Shelf asks of anyone: a key, and a little patience.\n\nGo gently with the books. Leave the lamps as you found them. And if you have a kettle, put it on.\n\n[i]I. Marrow[/i]"
+ },
+ "page": {
+  "name": "scorched leaf",
+  "label": "take the scorched leaf",
+  "label_read": "read the scorched leaf",
+  "look": "A single leaf of thick paper, curled and brown at the edges, propped against the mantel wall as if someone had set it there to dry and walked away for a century.",
+  "text": "[i]a scorched leaf, brown at its edges, in a small square hand[/i]\n\n[b]The way in[/b]\n\nTo open the Quiet Shelf, light the three founders' lamps on the east side of the second gallery, one after another, in the order we came to this headland.\n\nThe first of us came through the fog with a lantern and no plan. (That was me. Do not argue, Ansel.)\n\nThe second came the next week with a hammer, a ladder and no sense of direction.\n\nThe third came last, as ever, having stopped on the way to look at a star.\n\n[i]Do not light them in the order Ansel carved above the hearth. He put his own letters first because he was holding the chisel. It is not the order of anything.[/i]\n\n[i](Margin, in a very large hand: \"The chisel was HEAVY.\" A.W.)[/i]\n[i](And, beside a small star: \"I was only a little late.\" C.S.)[/i]"
+ },
+ "lamps": {
+  "names": [
+   "A.W.",
+   "I.M.",
+   "C.S."
+  ],
+  "order": [
+   1,
+   0,
+   2
+  ],
+  "label_look": "look at the three brass lamps",
+  "label_light": "light the lamp marked %s",
+  "label_snuff": "snuff the lamps and begin again",
+  "look": "Three small brass lamps on a walnut board, each with an enamel plate beneath it: A.W., I.M., C.S. Their wicks are trimmed and their glass is clean, as if somebody expects to light them.",
+  "lit": [
+   "The lamp marked A.W. catches, with a bright, stubborn flame.",
+   "The lamp marked I.M. catches, small and steady.",
+   "The lamp marked C.S. catches slowly, as if it had stopped to look at something."
+  ],
+  "wrong": "The lamps gutter, one after another, with a faint sigh, as if embarrassed for you. Nothing is lost. They simply wait to be asked again.",
+  "carved": "The lamps flicker out, and from somewhere behind the books comes the very faint sound of someone saying \"Ha.\" It is probably the draught.",
+  "right": "The third flame stands up straight. All three lamps lean toward the bookcase beside them, and somewhere inside the wall a latch the size of a wren lets go.",
+  "opens": "The bookcase swings in, with the smell of old paper and a very faint trace of biscuits."
+ },
+ "room": {
+  "title": "The Quiet Shelf",
+  "arrive": "A small room behind the shelves, lamp-lit and warm, as if someone had only just stepped out. [i]The Quiet Shelf.[/i]",
+  "books": [
+   {
+    "name": "Seventeen Ways to Win an Argument With a Door",
+    "label": "read Seventeen Ways to Win an Argument With a Door",
+    "tint": [
+     0.35,
+     0.18,
+     0.14
+    ],
+    "pages": [
+     "[font_size=24]Seventeen Ways to Win an Argument With a Door[/font_size]\n[i]A. Wren, carpenter[/i]\n\n[b]Way the Third.[/b] Do not push. A door that is pushed will push back, and you will be standing in a corridor at two in the morning explaining yourself to oak.\n\n[b]Way the Eleventh.[/b] Oil the hinge. Say nothing. Let it understand that it has been forgiven.\n\n[b]Way the Seventeenth.[/b] Use the other door.\n\n[i](In the margin, struck through: \"Way the Fourteenth. Kick it.\" Beside it, I.M.: \"Struck through for your own good.\")[/i]"
+    ]
+   },
+   {
+    "name": "A Complete Catalogue of Things Corin Sallow Has Lost, Vol. 4",
+    "label": "read A Complete Catalogue of Things Corin Sallow Has Lost",
+    "tint": [
+     0.15,
+     0.22,
+     0.38
+    ],
+    "pages": [
+     "[font_size=24]A Complete Catalogue of Things Corin Sallow Has Lost[/font_size]\n[i]Volume the Fourth: L to M[/i]\n\nA left glove (twice). The east stair, briefly, in fog. The word for the colour of the sea just before rain. Eleven minutes. A map of this room [i](found: see Vol. 7)[/i]. The third Tuesday of March. One star, on loan [i](returned, slightly dimmer)[/i]. My place in this list.\n\n[i](Last line, in another hand: \"Found it, Corin. It was under your hat.\" I.M.)[/i]"
+    ]
+   },
+   {
+    "name": "Biscuits, Hazardous",
+    "label": "read Biscuits, Hazardous",
+    "tint": [
+     0.5,
+     0.36,
+     0.14
+    ],
+    "pages": [
+     "[font_size=24]Biscuits, Hazardous[/font_size]\n[i]Being the Founders' Biscuit, No. 6[/i]\n\nFlour, butter, honey, and a pinch of starlight. [i]A pinch, Corin. Not a spoonful.[/i]\n\nBake until golden, or until they begin to hum, whichever is sooner. If they rise toward the ceiling, do not chase them. They come down again at night, and are very good with tea.\n\n[i](There is still one in the rafters of the old kitchen. It hums when it rains.)[/i]"
+    ]
+   },
+   {
+    "name": "Things Ingrid Marrow Was Right About",
+    "label": "read Things Ingrid Marrow Was Right About",
+    "tint": [
+     0.2,
+     0.34,
+     0.24
+    ],
+    "pages": [
+     "[font_size=24]Things Ingrid Marrow Was Right About[/font_size]\n[i]Abridged. Compiled by C. Sallow, with great reluctance and a slight smile[/i]\n\n[b]Volume the First.[/b] Everything. [i](See following volumes for details.)[/i]\n[b]Volume the Second.[/b] The roof.\n[b]Volume the Third.[/b] The lantern, the fog, and that the three of us should stay.\n[b]Volume the Fourth.[/b] Who ate the bread. It was Ansel. He has never said.\n[b]Volume the Fourteenth.[/b] This list. [i](Marrow has written: \"Obviously.\")[/i]"
+    ]
+   }
+  ],
+  "ledger": {
+   "name": "readers' book",
+   "label": "read the readers' book",
+   "label_sign": "sign the readers' book",
+   "pages": [
+    "[font_size=24]Readers of the Quiet Shelf[/font_size]\n\n[b]I. Marrow.[/b] First day. Nobody will ever find this.\n[b]A. Wren.[/b] Everyone will find this by Tuesday.\n[b]C. Sallow.[/b] I found it first, I think. I have since lost it. Found it again.",
+    "[i]A great many years of other hands, in other inks: initials, a pressed fern, \"Rain again, thank goodness,\" a drawing of a cat, a drawing of a different cat.[/i]\n\n[b]E.[/b] [i](the spring after I came)[/i] Followed a draught and found a door. I shall tell no one. I shall come back often.\n\n[b]E.[/b] [i](a winter, and the lamps were lit)[/i] Someone has been keeping them. I think I know who. I shall not say.",
+    "[i]The last line of the page is blank, and a quill has been left across the gutter, still faintly warm.[/i]"
+   ],
+   "signed": "You sign with a small wren, the way the founders did. The ink dries gold, then ordinary. A card slides out from under the page, as if the book had been waiting to hand it over.",
+   "keepsake": {
+    "name": "reader's card",
+    "text": "A small card with a blue wren stamped on it.\n\n[i]ADMIT ONE READER to the Quiet Shelf, for as long as the library stands and a little longer. Silence is not required, but it is appreciated. I.M.[/i]",
+    "tint": [
+     0.35,
+     0.5,
+     0.75
+    ]
+   }
+  },
+  "note": {
+   "name": "note under the lamp",
+   "label": "read the note under the lamp",
+   "pages": [
+    "[i]To whoever finds the Quiet Shelf,[/i]\n\nIf the lamps are lit, then someone has kept the house. If you are reading this, the house has been quiet a long while, and someone kept it anyway. Thank you.\n\nThat is all the secret ever was: someone stayed, and kept a candle going, and the books waited. Take your time. Put the kettle on. The biscuits are better than they were.\n\n[i]I. Marrow[/i]"
+   ]
+  },
+  "lamp": {
+   "label": "look at the reading lamp",
+   "say": "A green-shaded brass lamp, lit. Somebody has left a teacup beside it, and the tea is still warm."
+  }
+ }
+}
