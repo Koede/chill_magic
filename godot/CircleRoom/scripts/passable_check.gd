@@ -240,7 +240,11 @@ func _circle() -> void:
 func _bath() -> void:
 	var b := await go_to("res://scenes/bath.tscn")
 	var start: Vector2 = b.pos
-	var free := func(p: Vector2) -> bool: return b._collide(p).distance_to(p) < 0.012
+	# The floor is what the bath lets you stand on, the two attendants included (FWI-105): you go round them, never through,
+	# so the cell nearest a thing may be where one of them stands (Wynn by the tap). Asked of the bath's own functions; you
+	# are taken as coming from well outside her ring, because from inside it you are only eased out.
+	var free := func(p: Vector2) -> bool:
+		return b._collide(p).distance_to(p) < 0.012 and b._round_them(p + Vector2(10.0, 0.0), p, 0.0).distance_to(p) < 0.012
 	flood(b._collide(start), free)
 	ok("the bath floor can be walked", from_of.size() > 800, "%d cells" % from_of.size())
 	var eye := func(p: Vector2) -> Vector3: return Vector3(p.x, b._floor(p) + b.EYE, p.y)
@@ -263,6 +267,13 @@ func _bath() -> void:
 			continue
 		var why: String = await walk(b, b._collide(start), path_to(best), func(y): b.yaw = y)
 		ok("bath: you can walk to \"%s\" (%d)" % [it.label, n], why == "", why)
+		# and there, looking at it, its own prompt shows, not that of somebody standing between (FWI-105)
+		var to: Vector3 = box.get_center() - b.cam.global_position
+		b.yaw = atan2(-to.x, -to.z)
+		b.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+		await frames(3)
+		ok("bath: standing there, \"%s\" (%d) has its prompt" % [it.label, n], b.use.current >= 0 and is_same(b.use.items[b.use.current], it),
+			"\"%s\" from %s" % [b.use.label.text, b.pos])
 	# the attendants along their walks: never through the furniture
 	var actors = b.actors
 	for who in actors.folk_ids:

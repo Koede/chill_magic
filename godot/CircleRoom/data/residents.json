@@ -17,6 +17,9 @@
    "yaw": 53.1,
    "pose": "sit",
    "tone": "reserved",
+   "face": null,
+   "look": null,
+   "wander": null,
    "ready": true,
    "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
@@ -219,6 +222,9 @@
    "yaw": 0,
    "pose": "perch",
    "tone": "reserved",
+   "face": null,
+   "look": null,
+   "wander": null,
    "ready": false,
    "note": "Observatory perch; the library rafters are a second perch.",
    "personality": "Dignified, sleepy by day and sharp by night. Carries notes between residents and takes the job very seriously. Hoots at the right constellation.",
@@ -411,14 +417,34 @@
    "role": "Headmaster",
    "age": "91",
    "model": "res://model/folk/fenwright.glb",
-   "room": "headmaster",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -6.0,
+    0,
+    4.8
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "face": [
+    -8.0,
+    5.0
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.86,
+    "girth": 0.86,
+    "clothes": "#8c7a62",
+    "trousers": "#4a4540",
+    "hair": "#e4e4e4",
+    "hairstyle": "wispy",
+    "glasses": 1,
+    "coat_len": 0.55
+   },
+   "wander": 2.0,
    "ready": true,
-   "note": "Headmaster's office is not built in Godot; placed in the circle room's nearest free spot later.",
+   "note": "Library afternoons, in front of the fire he is half-asleep beside.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
    "lines": [
     {
@@ -609,14 +635,32 @@
    "role": "Potions apprentice",
    "age": "19",
    "model": "res://model/folk/brandt.glb",
-   "room": "potions",
-   "fallback": "circle",
-   "spot": null,
+   "room": "potion-lab",
+   "fallback": "",
+   "spot": [
+    -1.0,
+    0,
+    -0.2
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "face": [
+    -0.3,
+    0.2
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.84,
+    "girth": 1.16,
+    "clothes": "#7a5a3a",
+    "trousers": "#3a3020",
+    "hair": "#2a1a10",
+    "apron": "#6a4a2a"
+   },
+   "wander": 1.2,
    "ready": true,
-   "note": "Potion lab (built on the web; placed in the circle room until the Godot lab exists).",
+   "note": "Potion Lab, bench six.",
    "personality": "Competent and steady with flames. Stammers when excited, and is a bit proud of being the careful one in a school of show-offs.",
    "lines": [
     {
@@ -807,14 +851,30 @@
    "role": "Cook",
    "age": "sixties",
    "model": "res://model/folk/hesketh.glb",
-   "room": "kitchen",
-   "fallback": "circle",
-   "spot": null,
+   "room": "dining-hall",
+   "fallback": "",
+   "spot": [
+    1.2,
+    0,
+    5.0
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "affectionate",
+   "face": [
+    4.0,
+    4.5
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.56,
+    "girth": 1.22,
+    "hair": "#c8c8c8",
+    "clothes": "#b8433a"
+   },
+   "wander": 2.5,
    "ready": true,
-   "note": "Kitchen is not built in Godot yet; the bubble kitchen in the circle room is the nearest.",
+   "note": "The kitchen is behind the serving hatch; she waits at it with the plates.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
    "lines": [
     {
@@ -1005,14 +1065,30 @@
    "role": "Bell-keeper and clock-winder",
    "age": "twenties",
    "model": "res://model/folk/ambrose.glb",
-   "room": "bell-tower",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -1.8,
+    0,
+    0.6
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "affectionate",
+   "face": [
+    -2.4,
+    -0.6
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.64,
+    "girth": 1.0,
+    "hair": "#b8743a",
+    "clothes": "#7a6a3a"
+   },
+   "wander": 1.2,
    "ready": true,
-   "note": "Bell tower is not built in Godot; placed in the circle room until it is.",
+   "note": "The bell tower is not built; she checks the library clock instead.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
    "lines": [
     {
@@ -1204,13 +1280,30 @@
    "age": "forties",
    "model": "res://model/folk/quist.glb",
    "room": "library",
-   "fallback": "circle",
-   "spot": null,
+   "fallback": "",
+   "spot": [
+    2.4,
+    0,
+    5.3
+   ],
    "yaw": 0,
-   "pose": "sit",
+   "pose": "stand",
    "tone": "affectionate",
+   "face": [
+    2.9,
+    7.4
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.64,
+    "girth": 1.0,
+    "hair": "#3a2a22",
+    "clothes": "#8a6a4a",
+    "apron": 1
+   },
+   "wander": 1.2,
    "ready": true,
-   "note": "Library (wing_library.gd) is built in Godot; a bookbinder's bench there is the intended spot.",
+   "note": "The bindery in the old wing is not built; the library tables are where she works.",
    "personality": "Patient, warm and precise. Loves a good spine and a bad binding even more. Calm company, and a bit of a gossip about books.",
    "lines": [
     {
@@ -1407,6 +1500,9 @@
    "yaw": 0,
    "pose": "stand",
    "tone": "tsundere",
+   "face": null,
+   "look": null,
+   "wander": null,
    "ready": true,
    "note": "Laundry is not built in Godot yet; placed in the circle room until it is.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
@@ -1599,14 +1695,31 @@
    "role": "Student, Herbology and Alchemy",
    "age": "18",
    "model": "res://model/folk/ashworth.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "greenhouse",
+   "fallback": "",
+   "spot": [
+    0.3,
+    0,
+    1.6
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "face": [
+    0.0,
+    0.0
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.76,
+    "girth": 0.96,
+    "clothes": "#6a7a4a",
+    "trousers": "#4a4a50",
+    "hair": "#b89a68"
+   },
+   "wander": 1.5,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "The herbology benches and the terrarium with the glowing fern.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
    "lines": [
     {
@@ -1797,14 +1910,30 @@
    "role": "Student, prankster",
    "age": "18",
    "model": "res://model/folk/ross.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "entrance-hall",
+   "fallback": "",
+   "spot": [
+    4.8,
+    0,
+    1.4
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "face": [
+    4.0,
+    0.3
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.52,
+    "girth": 0.92,
+    "hair": "#6a2a7a",
+    "clothes": "#2a2a3a"
+   },
+   "wander": 3.5,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "Wherever she has been told not to be: by the hidden stair.",
    "personality": "Sharp-tongued, honest and loyal to her friends. Pranks are harmless, and she has a strict personal code about never upsetting anyone who doesn't deserve it.",
    "lines": [
     {
@@ -1995,14 +2124,30 @@
    "role": "Student, stayed for the winter term",
    "age": "18",
    "model": "res://model/folk/crane.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -4.6,
+    0.5,
+    10.55
+   ],
    "yaw": 0,
-   "pose": "stand",
+   "pose": "sit",
    "tone": "reserved",
+   "face": [
+    -4.6,
+    5.0
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.58,
+    "girth": 0.92,
+    "hair": "#d8d0b0",
+    "clothes": "#4a7a52"
+   },
+   "wander": 1.5,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
    "lines": [
     {
@@ -2193,14 +2338,33 @@
    "role": "Student, Astronomy",
    "age": "18",
    "model": "res://model/folk/moreau.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "observatory",
+   "fallback": "",
+   "spot": [
+    1.6,
+    0,
+    -1.2
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "face": [
+    0.0,
+    0.0
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.88,
+    "girth": 0.82,
+    "clothes": "#3a4a5a",
+    "trousers": "#2a2a30",
+    "hair": "#2a1e18",
+    "glasses": 1,
+    "scarf": "#3a9a4a"
+   },
+   "wander": 2.0,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
    "lines": [
     {
@@ -2391,14 +2555,30 @@
    "role": "Student, poet",
    "age": "18",
    "model": "res://model/folk/park.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    4.6,
+    0.5,
+    10.55
+   ],
    "yaw": 0,
-   "pose": "stand",
+   "pose": "sit",
    "tone": "reserved",
+   "face": [
+    4.6,
+    5.0
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.62,
+    "girth": 0.92,
+    "hair": "#2a2018",
+    "clothes": "#2c2c34"
+   },
+   "wander": 1.0,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "The library window seats, writing on the back of notes.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
    "lines": [
     {
@@ -2589,14 +2769,30 @@
    "role": "Student, Charms and Divination",
    "age": "18",
    "model": "res://model/folk/sandoval.glb",
-   "room": "student",
-   "fallback": "circle",
-   "spot": null,
+   "room": "library",
+   "fallback": "",
+   "spot": [
+    -3.2,
+    0,
+    9.0
+   ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
+   "face": [
+    -3.6,
+    9.3
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.6,
+    "girth": 0.98,
+    "hair": "#2a1e1a",
+    "clothes": "#7a5a6a"
+   },
+   "wander": 1.2,
    "ready": true,
-   "note": "Student; dormitories and classrooms are not built in Godot yet.",
+   "note": "Charms, and the library's globe and chart table between lessons.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
    "lines": [
     {
@@ -2778,6 +2974,1304 @@
      "id": "sandoval_rainy_night_05",
      "situation": "rainy_night",
      "text": "Okay, rain is my favourite thing about this school, and I've never said it out loud until now. So. Rain. That's it."
+    }
+   ]
+  },
+  {
+   "id": "tolliver",
+   "name": "Bram Tolliver",
+   "role": "Caretaker",
+   "age": "fifties",
+   "model": "res://model/folk/tolliver.glb",
+   "room": "entrance-hall",
+   "fallback": "",
+   "spot": [
+    8.6,
+    0,
+    4.6
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    7.0,
+    5.5
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.9,
+    "girth": 1.14,
+    "clothes": "#4e5560",
+    "trousers": "#3a3328",
+    "hair": "#b4b4b4",
+    "beard": "#b4b4b4",
+    "hat": "#6a2a2a",
+    "apron": "#7a5a35"
+   },
+   "wander": 3.0,
+   "ready": true,
+   "note": "Everywhere that needs fixing; the Entrance Hall lantern chain is his today.",
+   "personality": "Gentle giant. Fixes everything, names his tools, and is sure the pipes have moods.",
+   "lines": [
+    {
+     "id": "tolliver_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Morning! I've already fixed the boiler once. It's sulking now, so we'll leave it be."
+    },
+    {
+     "id": "tolliver_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Ah, you're up. Mind the step. It's been wobbly since the great storm of '09, and it's never forgiven me."
+    },
+    {
+     "id": "tolliver_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon! Shipshape, the whole place is. I've tightened every hinge and I've not spilled a drop of oil."
+    },
+    {
+     "id": "tolliver_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello, hello. Hand me that spanner, would you? The big one, with the name. Her name's Doris."
+    },
+    {
+     "id": "tolliver_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. The pipes are quiet tonight, which means they're plotting. I'll keep an eye on them."
+    },
+    {
+     "id": "tolliver_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Good evening! Don't stand under the drip. It's not dangerous, it's just rude."
+    },
+    {
+     "id": "tolliver_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Still awake? Right, I'll walk you back to your door. I'm not having you on the stairs alone in the dark."
+    },
+    {
+     "id": "tolliver_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "Late one. Keep your lamp high, and mind the loose board on the landing. I'll fix it tomorrow. Probably."
+    },
+    {
+     "id": "tolliver_weather_01",
+     "situation": "weather",
+     "text": "Rain's been getting into the north gutter again. Ship's bilge, that gutter. I'll have it sorted by Thursday."
+    },
+    {
+     "id": "tolliver_weather_02",
+     "situation": "weather",
+     "text": "Storm's coming. Feel that in the floor? That's the sea talking, and she's in a temper."
+    },
+    {
+     "id": "tolliver_weather_03",
+     "situation": "weather",
+     "text": "Fog this morning. The foghorn's been stuck on two long, one short. I've oiled it three times. It just likes the sound."
+    },
+    {
+     "id": "tolliver_weather_04",
+     "situation": "weather",
+     "text": "Clear sky! Good, I can climb the roof and check the slates without drowning. Want to hold the ladder?"
+    },
+    {
+     "id": "tolliver_weather_05",
+     "situation": "weather",
+     "text": "Wind's been at the shutters all night. Fair enough. They're old, and they know they're old."
+    },
+    {
+     "id": "tolliver_gossip_01",
+     "situation": "gossip",
+     "text": "Somebody's been moving the spare bulbs. I've started labelling them. I've labelled the labels now."
+    },
+    {
+     "id": "tolliver_gossip_02",
+     "situation": "gossip",
+     "text": "Hesketh says there's a draught in the pantry that whistles a tune. I checked. It's a perfectly good draught with a perfectly bad taste in music."
+    },
+    {
+     "id": "tolliver_gossip_03",
+     "situation": "gossip",
+     "text": "The bell tower's stuck again, and Lark says it's the bell's fault. I told her the bell has no feelings. She didn't believe me."
+    },
+    {
+     "id": "tolliver_gossip_04",
+     "situation": "gossip",
+     "text": "Someone's been sleeping in the north attic. There's a dent in the blanket the exact shape of a sleepy cat."
+    },
+    {
+     "id": "tolliver_gossip_05",
+     "situation": "gossip",
+     "text": "I found a dropped brass key in the cellar stairs, with a tag that says 'for the one who listens.' I'm not going to try it."
+    },
+    {
+     "id": "tolliver_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "The wardrobe in your room has a panel at the back. I put a new hinge on it, and it swings a bit more than a wardrobe should."
+    },
+    {
+     "id": "tolliver_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "There's a gap behind the kitchen dresser, just big enough for a cat and a sensible man. I'm neither, so I've never tried."
+    },
+    {
+     "id": "tolliver_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "In the cellar, the wall is damp in a funny shape, like a door. I've mopped it three times. It keeps coming back."
+    },
+    {
+     "id": "tolliver_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "The old boat in the courtyard isn't empty. There's a hatch under the bench, with a rope that's too new for the rest of it."
+    },
+    {
+     "id": "tolliver_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "Some pipes in this place run further than the plans say. Follow the warm ones, and they'll take you somewhere quiet."
+    },
+    {
+     "id": "tolliver_gift_01",
+     "situation": "gift",
+     "text": "A tin of oil! You know me too well. I'll oil the bell with it, and it'll be good as new."
+    },
+    {
+     "id": "tolliver_gift_02",
+     "situation": "gift",
+     "text": "Sandwiches? For me? I'll eat them on the roof, with the sea below, as a proper sailor should."
+    },
+    {
+     "id": "tolliver_gift_03",
+     "situation": "gift",
+     "text": "A new pencil. The old ones are down to stumps. You're very kind, and I'll write you a list of everything I fixed today."
+    },
+    {
+     "id": "tolliver_gift_04",
+     "situation": "gift",
+     "text": "Oh, this is a good spanner. Doris will be ever so jealous, but she'll come round."
+    },
+    {
+     "id": "tolliver_farewell_01",
+     "situation": "farewell",
+     "text": "Right, off you go. Mind the step. I'm not saying that because it's dangerous, I'm saying it because it's rude not to."
+    },
+    {
+     "id": "tolliver_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. The pipes will stop complaining in an hour or so. They always do, eventually."
+    },
+    {
+     "id": "tolliver_farewell_03",
+     "situation": "farewell",
+     "text": "Cheerio. Keep your lamp high, and watch for the loose board. It's loose on purpose, I'm fairly sure."
+    },
+    {
+     "id": "tolliver_farewell_04",
+     "situation": "farewell",
+     "text": "See you on the morning watch. Bring a biscuit. I'll bring a wrench, and we'll both be happy."
+    },
+    {
+     "id": "tolliver_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on a ship's roof sounds just like this. I learned to sleep through it at sea. I've never quite stopped."
+    },
+    {
+     "id": "tolliver_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "The gutters are singing tonight. Like a choir of drunk gulls, but kindly. Listen."
+    },
+    {
+     "id": "tolliver_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "I like a rainy night with the boiler going. The house hums, and I hum along, badly, and nobody complains."
+    },
+    {
+     "id": "tolliver_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "Storms make the old timbers creak. That's the house saying it's still here. I find that rather comforting."
+    },
+    {
+     "id": "tolliver_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "Come sit by the boiler, if you're cold. It's the only thing in the whole castle that never sulks, and it's mostly warm."
+    }
+   ]
+  },
+  {
+   "id": "reed",
+   "name": "Tobiah Reed",
+   "role": "Gardener",
+   "age": "forties",
+   "model": "res://model/folk/reed.glb",
+   "room": "greenhouse",
+   "fallback": "",
+   "spot": [
+    -2.6,
+    0,
+    -0.9
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    -3.3,
+    -1.1
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.92,
+    "girth": 0.84,
+    "clothes": "#6a7a52",
+    "trousers": "#4a4030",
+    "hair": "#4a3a28",
+    "hat": "#5a4a30",
+    "hatstyle": "wide"
+   },
+   "wander": 2.5,
+   "ready": true,
+   "note": "Greenhouse and garden all day.",
+   "personality": "Shy, dry-humored and deeply gentle. Speaks to plants more than to people.",
+   "lines": [
+    {
+     "id": "reed_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Morning. The fern by the door says hello. It's shy, so it won't say it to you."
+    },
+    {
+     "id": "reed_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "You're early. The dew's still on everything. Good. It's the best time to see things growing."
+    },
+    {
+     "id": "reed_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. Mind the trowel, I left it where I'll step on it."
+    },
+    {
+     "id": "reed_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello. Gerald's in a mood. Don't stand too close to the glass case."
+    },
+    {
+     "id": "reed_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. I've been potting up seedlings. They're asleep now. Keep your voice down."
+    },
+    {
+     "id": "reed_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Good evening. The moonbells are opening. Quietly, if you want to see them properly."
+    },
+    {
+     "id": "reed_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Out late. The greenhouse is warm, if you need it. I'm only sitting with the plants."
+    },
+    {
+     "id": "reed_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "Still up? Good. The night-blooming things are the honest ones. They don't pretend."
+    },
+    {
+     "id": "reed_weather_01",
+     "situation": "weather",
+     "text": "Rain's good for the moss. Bad for my boots. I'll allow it."
+    },
+    {
+     "id": "reed_weather_02",
+     "situation": "weather",
+     "text": "Wind's taken a few leaves off the cedar. The ground's grateful. Less grateful than the slugs."
+    },
+    {
+     "id": "reed_weather_03",
+     "situation": "weather",
+     "text": "Fog this morning. The ferns love it. I'm told that's not an opinion everyone shares."
+    },
+    {
+     "id": "reed_weather_04",
+     "situation": "weather",
+     "text": "Sun! Take your coat off. The thunderbloom's been waiting for a day like this, and so have I."
+    },
+    {
+     "id": "reed_weather_05",
+     "situation": "weather",
+     "text": "Hailstorm last spring cracked the glass. Wendell patched it with a rune. The rune still hums in the rain. It's nice."
+    },
+    {
+     "id": "reed_gossip_01",
+     "situation": "gossip",
+     "text": "Mother Hesketh's been taking cuttings from my basil. She thinks I don't know. The basil knows."
+    },
+    {
+     "id": "reed_gossip_02",
+     "situation": "gossip",
+     "text": "Elenwë asked me to plant something pink by her window. I said sea-pinks. She went quiet. Then she said yes."
+    },
+    {
+     "id": "reed_gossip_03",
+     "situation": "gossip",
+     "text": "Someone's been leaving bread crumbs on the garden wall. Birds, probably. Or a very small, very organised ghost."
+    },
+    {
+     "id": "reed_gossip_04",
+     "situation": "gossip",
+     "text": "The fern in the corner grew an inch overnight. I've decided not to ask it how."
+    },
+    {
+     "id": "reed_gossip_05",
+     "situation": "gossip",
+     "text": "Dr. Vale wants to measure the moth sprites. I said they'd measure him back, and he laughed. He wasn't joking."
+    },
+    {
+     "id": "reed_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "There's a little drawer in the greenhouse with a seed packet no one's planted. The lock is a rhyme. I can't remember the rhyme."
+    },
+    {
+     "id": "reed_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "Gerald has a root that goes somewhere. I've followed it once, and then sensibly stopped."
+    },
+    {
+     "id": "reed_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The tower glass has a bit of old magic in it. If you look up on a clear night, you'll see the glass look back."
+    },
+    {
+     "id": "reed_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "The statues in the courtyard change pose when no one's watching. I've seen the stargazer hold a flower. Don't tell them I told you."
+    },
+    {
+     "id": "reed_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "Some of the moonbells only open if you say something kind to them first. I say good morning. It works, mostly."
+    },
+    {
+     "id": "reed_gift_01",
+     "situation": "gift",
+     "text": "Seeds? For me? Right. Then I'll have to plant them, and they'll need a name. Thank you."
+    },
+    {
+     "id": "reed_gift_02",
+     "situation": "gift",
+     "text": "A flower, for me. It's not bad. Nobody's brought me a flower since the spring fair. Don't tell the beans."
+    },
+    {
+     "id": "reed_gift_03",
+     "situation": "gift",
+     "text": "Gloves. Good ones. Now I'll stop hiding my hands in my coat pockets. Thank you, honestly."
+    },
+    {
+     "id": "reed_gift_04",
+     "situation": "gift",
+     "text": "A jar of honey. The bees will be insufferable about this, and so will I."
+    },
+    {
+     "id": "reed_farewell_01",
+     "situation": "farewell",
+     "text": "Mind the path on the way out. It's slippery and it knows it."
+    },
+    {
+     "id": "reed_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. Water the fern if you pass it. Don't let it sulk."
+    },
+    {
+     "id": "reed_farewell_03",
+     "situation": "farewell",
+     "text": "Off you go, then. Thanks for stopping. The plants liked the company."
+    },
+    {
+     "id": "reed_farewell_04",
+     "situation": "farewell",
+     "text": "See you. Keep your hat on. The wind here is a thief."
+    },
+    {
+     "id": "reed_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on the glass. The ferns are loud tonight. They've been waiting for this all week."
+    },
+    {
+     "id": "reed_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "There's a particular smell when it rains on warm earth. I wouldn't trade it for a palace."
+    },
+    {
+     "id": "reed_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "Sit in the greenhouse with me if you like. The drip off the roof keeps time. It's better than most music."
+    },
+    {
+     "id": "reed_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "I used to be afraid of rain nights. Then I found out the seedlings don't mind. Neither do I, now."
+    },
+    {
+     "id": "reed_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "Listen. The drip, the glass, the moss creaking. Nothing here needs fixing tonight. That's rare."
+    }
+   ]
+  },
+  {
+   "id": "osei",
+   "name": "Wendell Osei",
+   "role": "Glazier",
+   "age": "thirties",
+   "model": "res://model/folk/osei.glb",
+   "room": "greenhouse",
+   "fallback": "",
+   "spot": [
+    2.0,
+    0,
+    -1.5
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    3.0,
+    -1.5
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.8,
+    "girth": 1.0,
+    "clothes": "#a0a8b8",
+    "trousers": "#3a3a40",
+    "hair": "#2a2018",
+    "apron": "#6a4a2a"
+   },
+   "wander": 2.0,
+   "ready": true,
+   "note": "The greenhouse glass, with a tool roll.",
+   "personality": "Precise, quiet and quietly funny. Patches what's broken and tells you exactly how long it will last. Enjoys the rain on glass more than anyone.",
+   "lines": [
+    {
+     "id": "osei_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Morning. I've come up early to look at the greenhouse roof before the sun heats it. Glass is cranky when it's cold, and so am I."
+    },
+    {
+     "id": "osei_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Good morning. The new patch on the west pane has set nicely. It'll hold until spring. I'd bet the cottage on it."
+    },
+    {
+     "id": "osei_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. Mind the ladder, I've just moved it. The glass is in a stack by the door, and it's all sharp, so don't lean."
+    },
+    {
+     "id": "osei_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello. I'm putting the putty on the north frame. It's a slow job, but it gives me time to think about nothing in particular."
+    },
+    {
+     "id": "osei_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. I'm packing up for the day. The glass has been ticking all afternoon, cooling off. It's a good sound. It means the job's done."
+    },
+    {
+     "id": "osei_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Good evening. Come and look at this pane. You can see the lamp through it, and it's the exact shade of honey. I'm rather proud of the colour."
+    },
+    {
+     "id": "osei_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Late. You'll see the greenhouse glass catch the moon from the path. I've left the shutters open so it does. It's worth the cold."
+    },
+    {
+     "id": "osei_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "Still up? Good. Stand by the glass and tap it, very lightly. Listen. A good pane rings, a bad one just rattles."
+    },
+    {
+     "id": "osei_weather_01",
+     "situation": "weather",
+     "text": "Rain on the glass. Lovely. The drops run down in straight lines, which means the frame's true. You can't fake that."
+    },
+    {
+     "id": "osei_weather_02",
+     "situation": "weather",
+     "text": "Fog on the greenhouse panes. It'll make a ghost of you if you press your face close. Don't. It's not good for the putty."
+    },
+    {
+     "id": "osei_weather_03",
+     "situation": "weather",
+     "text": "Wind, and the glass is singing. Every pane has its own note. I wedged the loose one with a wooden peg, so it'll stop complaining."
+    },
+    {
+     "id": "osei_weather_04",
+     "situation": "weather",
+     "text": "Bright sun through the new glass. You can see every seed in the bed. It's the clearest I've ever seen this greenhouse, and I'm not exaggerating."
+    },
+    {
+     "id": "osei_weather_05",
+     "situation": "weather",
+     "text": "Snow on the glass roof. It looks like sugar, and it's cold enough to burn if you touch it bare. Wear gloves, please, for the pane's sake."
+    },
+    {
+     "id": "osei_gossip_01",
+     "situation": "gossip",
+     "text": "Gerald the plant has been trying to get through the glass. I've measured the crack. It's a quarter-inch wider than last month. Tobiah says it's just hungry."
+    },
+    {
+     "id": "osei_gossip_02",
+     "situation": "gossip",
+     "text": "Someone's been painting tiny suns on my spare panes, with gold paint. I'm not cross. They're very good suns, and they make me smile when I'm up the ladder."
+    },
+    {
+     "id": "osei_gossip_03",
+     "situation": "gossip",
+     "text": "Bram tried to fix the top window himself. He used the wrong glue, and now the window's stuck open. I told him it's a feature. He didn't like that."
+    },
+    {
+     "id": "osei_gossip_04",
+     "situation": "gossip",
+     "text": "The tower has a window that doesn't reflect. I've looked at it from every angle with a mirror. There's no sky in it, just a room. Lark says it's the best view in the castle."
+    },
+    {
+     "id": "osei_gossip_05",
+     "situation": "gossip",
+     "text": "Someone asked me to fix a window in the Rain Room. I said which Rain Room? They said the one that isn't on the plans. I said, then I'll need a bigger ladder."
+    },
+    {
+     "id": "osei_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "The greenhouse glass has a rune cut into one pane, very small, in the corner. It's the same rune that patches the cracks. Tap it three times and the glass will show you a different garden."
+    },
+    {
+     "id": "osei_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "Behind the tower window there's a gap in the frame wide enough for a hand. I'd not put my hand in. I'd leave a note, if I were you, and see if it comes back out."
+    },
+    {
+     "id": "osei_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The pane above the dining alcove has a bubble in it, shaped like a door. It's been there since the building was new. I can't fix it. I've decided I don't want to."
+    },
+    {
+     "id": "osei_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "When the rain is loud, the old glass in the observatory gives a little chime. Count the chimes, and you'll hear the number of the room that's hidden under the dome."
+    },
+    {
+     "id": "osei_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "There's a skylight in the attic loft that opens onto nothing but cloud. I've looked through it in a storm. The cloud was warm, and there was a lamp in it, very far away."
+    },
+    {
+     "id": "osei_gift_01",
+     "situation": "gift",
+     "text": "Gloves! Good ones, leather, with a cuff. Now I'll not get cut when I'm handling the old glass, and I'll be able to tap the panes without bleeding. Thank you."
+    },
+    {
+     "id": "osei_gift_02",
+     "situation": "gift",
+     "text": "A tin of putty? It's the best gift a glazier can get. I'll use it on the stuck window and call it a repair. You'll be the first to know if it works."
+    },
+    {
+     "id": "osei_gift_03",
+     "situation": "gift",
+     "text": "Tea, with a lid. You know the glazier's life: cold hands, hot tea. I'll put the cup on the windowsill and watch the steam fog the glass."
+    },
+    {
+     "id": "osei_gift_04",
+     "situation": "gift",
+     "text": "A little glass bird for the greenhouse. I'll hang it in the window and it'll chime when the wind catches it. Thank you, that's a lovely thought."
+    },
+    {
+     "id": "osei_farewell_01",
+     "situation": "farewell",
+     "text": "Off you go. Mind the glass by the door. It's stacked the wrong way round, and I'll have words with myself about it tomorrow."
+    },
+    {
+     "id": "osei_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. Don't lean on the frames. They're held on with prayer and putty, and not much else."
+    },
+    {
+     "id": "osei_farewell_03",
+     "situation": "farewell",
+     "text": "See you. Keep your gloves on and your breath off the panes. I'll be back on Monday, with a better ladder."
+    },
+    {
+     "id": "osei_farewell_04",
+     "situation": "farewell",
+     "text": "Cheerio. Tap the glass on your way out. If it rings, it's happy. If it rattles, tell me, and I'll come and fix it."
+    },
+    {
+     "id": "osei_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on the greenhouse roof is the most beautiful noise I know. It's a whole roof of little drums, and every drop is in tune."
+    },
+    {
+     "id": "osei_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "Come and stand by the glass with me. Watch the drops run down the panes and join up. That's the best thing I've ever done with my evenings."
+    },
+    {
+     "id": "osei_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "Glass in the rain makes everything look like a painting that's still wet. I'm always tempted to touch it, but I know better. It's a bit like life, I suppose."
+    },
+    {
+     "id": "osei_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "The greenhouse is warm, and the rain's cold on the outside, and the difference is what makes a rainy night so fine. Sit inside it with me."
+    },
+    {
+     "id": "osei_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "Nothing's broken tonight, as far as I can hear. Just rain on glass, and a lamp, and a kettle. That's about the best night a glazier can hope for."
+    }
+   ]
+  },
+  {
+   "id": "vale",
+   "name": "Dr. Idris Vale",
+   "role": "Visiting naturalist, moth sprites",
+   "age": "forties",
+   "model": "res://model/folk/vale.glb",
+   "room": "garden",
+   "fallback": "",
+   "spot": [
+    22.5,
+    0,
+    9.0
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    23.5,
+    9.0
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.9,
+    "girth": 0.84,
+    "clothes": "#8a8a5a",
+    "trousers": "#5a5a40",
+    "hair": "#6a4a2a",
+    "glasses": 1
+   },
+   "wander": 1.5,
+   "ready": true,
+   "note": "The herb garden, sitting very still among the thyme (standing for now).",
+   "personality": "Enthusiastic, slightly pedantic and endlessly curious. Talks about moths as if they were old friends. Forgets lunch, never forgets a name.",
+   "lines": [
+    {
+     "id": "vale_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Good morning! Shh. There's a moth sprite on the lavender. Don't breathe near it. It's the smallest one I've ever seen."
+    },
+    {
+     "id": "vale_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Morning! I've been up since before the dew. The sprites are most active at dawn, and I am most active at dawn, so we're very well matched."
+    },
+    {
+     "id": "vale_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. I'm in the thyme, which is a very good spot for sprites and a very poor spot for my knees. Come and look, but kneel gently."
+    },
+    {
+     "id": "vale_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello! Hold still, hold still. Don't wave your hands. There's one just above your left shoulder, and it's counting you."
+    },
+    {
+     "id": "vale_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. The sprites gather round the candles now. Every flame has a little crowd of them, glowing like coins. Come and see the crowd."
+    },
+    {
+     "id": "vale_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Good evening! I've got a notebook full of sprite sightings, and most of them are on my sleeve. Do you mind? I'd like to keep the sleeve."
+    },
+    {
+     "id": "vale_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "At this hour? Marvellous. The sprites come out properly after midnight. I'm sitting in the dark with the candle off, and they're quite brave."
+    },
+    {
+     "id": "vale_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "You're up. Good. Sit very still on the bench, and watch the wall by the candle. If you're patient, the wall will light up."
+    },
+    {
+     "id": "vale_weather_01",
+     "situation": "weather",
+     "text": "Rain! The sprites hate it, poor things. They huddle under the lavender leaves like little umbrellas. I've counted forty-three."
+    },
+    {
+     "id": "vale_weather_02",
+     "situation": "weather",
+     "text": "Fog, which is the sprites' favourite weather. They glow brighter in the damp. It's a bit like a lamp that's been polished."
+    },
+    {
+     "id": "vale_weather_03",
+     "situation": "weather",
+     "text": "Wind! It blows the sprites off the leaves, and they spin about like little stars. I've been chasing them all morning. Mostly I'm just dizzy."
+    },
+    {
+     "id": "vale_weather_04",
+     "situation": "weather",
+     "text": "Sunshine! The sprites go pale in the sun, and sleep under the stones. It's a lovely sight. Quite restful, if you're a moth."
+    },
+    {
+     "id": "vale_weather_05",
+     "situation": "weather",
+     "text": "Snow on the thyme. The sprites are curled up under it like tiny white beds. I'm not going to disturb them. I'm going to sit and watch."
+    },
+    {
+     "id": "vale_gossip_01",
+     "situation": "gossip",
+     "text": "Tam's been trying to breed a moth that eats mushrooms. I've told her the moths would never. She's ignoring me, which is the right thing to do with an enthusiastic student."
+    },
+    {
+     "id": "vale_gossip_02",
+     "situation": "gossip",
+     "text": "The headmaster asked me if the moth sprites bite. I said only if they're offered a slice of ginger cake. He looked very pleased with that answer."
+    },
+    {
+     "id": "vale_gossip_03",
+     "situation": "gossip",
+     "text": "Someone's been feeding the sprites honey in a little dish. I asked around. Nobody will own up, but Tobiah smiled in a very suspicious way."
+    },
+    {
+     "id": "vale_gossip_04",
+     "situation": "gossip",
+     "text": "Mabel Thorne sits in the garden every autumn and tells the sprites old stories. I've been listening. The sprites seem to like the one about the storm."
+    },
+    {
+     "id": "vale_gossip_05",
+     "situation": "gossip",
+     "text": "Ross has been trying to catch a sprite in a jar, with a bit of glitter. I've had to explain that glitter is a serious hazard for the wings. She was very embarrassed."
+    },
+    {
+     "id": "vale_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "The sprites gather on one particular stone in the herb garden, every night. Lift it, and you'll find a tiny door in the moss. The sprites keep the key."
+    },
+    {
+     "id": "vale_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "A moth sprite never lands on a wall unless there's a hidden room behind it. I've tested this forty times. The wall by the herb bench has had the most landings."
+    },
+    {
+     "id": "vale_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The sprites follow the candle that's been lit the longest. If you find a candle that burns with no wax left, follow its light, and the sprites will show you the path."
+    },
+    {
+     "id": "vale_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "There's a special sprite I've only seen once. It glows blue, not gold. It landed on the bench and then vanished through the wall. Wherever it went, there's a room with a lot of light."
+    },
+    {
+     "id": "vale_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "The moth sprites know a particular word, which I can only write as a hum. It's the same hum the library hearth makes on wet nights. I'm sure it opens something."
+    },
+    {
+     "id": "vale_gift_01",
+     "situation": "gift",
+     "text": "A sketchbook? For a naturalist? You have spoiled me. I'll draw the sprites on every page, and then I'll draw you."
+    },
+    {
+     "id": "vale_gift_02",
+     "situation": "gift",
+     "text": "A magnifying glass! A proper one, with a brass ring. Now I can see the sprites' wings properly, and they'll be unbearably proud."
+    },
+    {
+     "id": "vale_gift_03",
+     "situation": "gift",
+     "text": "Ginger cake for the sprites. They'll be thrilled, and I'll be thrilled, and the headmaster will be very envious. Thank you."
+    },
+    {
+     "id": "vale_gift_04",
+     "situation": "gift",
+     "text": "A small glass jar with holes in the lid. Perfect for watching things without frightening them. That's exactly my philosophy. Thank you."
+    },
+    {
+     "id": "vale_farewell_01",
+     "situation": "farewell",
+     "text": "Off you go. Walk slowly, and don't step on the thyme. The sprites will follow you to the gate if you let them. Let them."
+    },
+    {
+     "id": "vale_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight! Keep the candle low, and you'll see one or two of them at the window. They like to say goodnight too."
+    },
+    {
+     "id": "vale_farewell_03",
+     "situation": "farewell",
+     "text": "See you. Next time, bring a bit of sandwich. The sprites like a crumb, and I never remember to eat my own."
+    },
+    {
+     "id": "vale_farewell_04",
+     "situation": "farewell",
+     "text": "Off you pop. Hold still on the path, and let the sprites settle on your sleeve. They're very polite. They'll leave when you move."
+    },
+    {
+     "id": "vale_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain makes the sprites come out to the window glass. They press against it, glowing, like they're trying to get in. I'm sure they'll enjoy the company."
+    },
+    {
+     "id": "vale_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "Come and sit by the candle. The rain will drum on the roof, and the sprites will gather, and we'll have an audience of sorts. Very quiet. Very lovely."
+    },
+    {
+     "id": "vale_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "The sound of rain in the herb beds is like thousands of tiny drums. I've written a paper on it. Nobody's read it, but it's a very good paper."
+    },
+    {
+     "id": "vale_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "Shh. Listen. Under the rain you can hear the sprites flutter. It's the smallest sound in the world, and I've been listening to it my whole life."
+    },
+    {
+     "id": "vale_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "Hold still, hold still, and let the rain go on. We've got nowhere to be tonight, and the sprites seem very content about it."
+    }
+   ]
+  },
+  {
+   "id": "pike",
+   "name": "Oswin Pike",
+   "role": "Night porter and lamplighter",
+   "age": "seventies",
+   "model": "res://model/folk/pike.glb",
+   "room": "entrance-hall",
+   "fallback": "",
+   "spot": [
+    3.4,
+    0,
+    9.4
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    7.0,
+    5.5
+   ],
+   "look": {
+    "base": "man",
+    "height": 1.84,
+    "girth": 0.8,
+    "clothes": "#5a5e66",
+    "trousers": "#3a3a3e",
+    "hair": "#d0d0d0",
+    "hairstyle": "wispy",
+    "coat_len": 1.0
+   },
+   "wander": 2.0,
+   "ready": true,
+   "note": "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
+   "personality": "Quiet, poetic and patient. Talks to the foghorn as if it were an old friend, and sometimes it answers.",
+   "lines": [
+    {
+     "id": "pike_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Morning. I've put out the lamps. They're tired, same as me, and they've earned their rest."
+    },
+    {
+     "id": "pike_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Early riser, eh. The night shift says goodnight to you, and I say good morning, and the sun takes the rest."
+    },
+    {
+     "id": "pike_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. The lanterns are cleaned and waiting. Nobody thanks a lantern. I'm glad to have you here instead."
+    },
+    {
+     "id": "pike_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello. You came up the cliff path in the grey, and you didn't fall in the ditch. I'm pleased. The ditch is disappointed."
+    },
+    {
+     "id": "pike_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. I'm lighting the lamps now. One, two, three, all the way to the gate. The lamps know the way."
+    },
+    {
+     "id": "pike_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Ah, the dusk is coming in soft. Walk with me along the path, if you like. I'll light the way and you'll keep me company."
+    },
+    {
+     "id": "pike_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Late. The night gate is shut, but I'll open it for you. The foghorn's been asking after you."
+    },
+    {
+     "id": "pike_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "Still awake? Good. The stars are out, and the sea's speaking low. Listen, it's saying your name."
+    },
+    {
+     "id": "pike_weather_01",
+     "situation": "weather",
+     "text": "Rain on the lantern glass. Every drop makes a little light. The whole path is full of tiny lamps tonight."
+    },
+    {
+     "id": "pike_weather_02",
+     "situation": "weather",
+     "text": "Fog's come in thick. The lamps are the only things I can see, and they're the only things I need to see."
+    },
+    {
+     "id": "pike_weather_03",
+     "situation": "weather",
+     "text": "Wind on the cliff. It blows out the lamps one by one, and I light them one by one. We're not winning, and we don't mind."
+    },
+    {
+     "id": "pike_weather_04",
+     "situation": "weather",
+     "text": "A clear night. Stars so thick over the sea you'd think someone spilled them. Go out and look. I'll hold the gate."
+    },
+    {
+     "id": "pike_weather_05",
+     "situation": "weather",
+     "text": "Snow on the lantern tops, like icing on a cake that's too old to eat. Lovely, though. Lovely."
+    },
+    {
+     "id": "pike_gossip_01",
+     "situation": "gossip",
+     "text": "Somebody's been walking the cliff path before dawn. I see footprints in the dew and no feet to match them. I've started leaving them a lamp."
+    },
+    {
+     "id": "pike_gossip_02",
+     "situation": "gossip",
+     "text": "The lamp by the old gate is always lit when I come round. I don't light it. Someone else does, and they don't tell me who."
+    },
+    {
+     "id": "pike_gossip_03",
+     "situation": "gossip",
+     "text": "The foghorn has changed its tune. Two long, one short, is a warning. Now it's two long, two short. I think it's happy."
+    },
+    {
+     "id": "pike_gossip_04",
+     "situation": "gossip",
+     "text": "The bell-keeper and the caretaker have been arguing over the north gutter. I've said nothing. Good arguments are rare up here."
+    },
+    {
+     "id": "pike_gossip_05",
+     "situation": "gossip",
+     "text": "Someone left a teacup on the bench by the gate. Still warm. I didn't ask whose. Tea is a private business."
+    },
+    {
+     "id": "pike_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "There's a lamp at the cliff steps that doesn't need oil. Light it at dusk with a match and say 'home' under your breath. It'll show you the way down."
+    },
+    {
+     "id": "pike_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "Count the lanterns from the gate to the foghorn. There's always one more than there should be. I've never found where it hangs."
+    },
+    {
+     "id": "pike_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The stairs down by the foghorn go further than the light does. Take a lamp with you. I'd take two."
+    },
+    {
+     "id": "pike_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "If you ever see the stars come down to the water, follow them. They'll lead to the hidden garden, where the moon-flowers grow."
+    },
+    {
+     "id": "pike_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "There's an old bench by the gate with a loose plank. Under it there's a little tin of matches. Someone left them for the next lamplighter."
+    },
+    {
+     "id": "pike_gift_01",
+     "situation": "gift",
+     "text": "A lantern wick? For me? Thank you. The old ones are burnt to the knuckle, and so am I."
+    },
+    {
+     "id": "pike_gift_02",
+     "situation": "gift",
+     "text": "Matches! You're a good soul, you are. I'll put them in my coat, next to my heart, where I keep the important things."
+    },
+    {
+     "id": "pike_gift_03",
+     "situation": "gift",
+     "text": "Flowers for the lamps? They'll be jealous, but they'll be happy. I'll put them on the gate, where the moths can see."
+    },
+    {
+     "id": "pike_gift_04",
+     "situation": "gift",
+     "text": "Tea in a flask. You know I'll drink it on the wall, looking at the sea. That's the best company I know."
+    },
+    {
+     "id": "pike_farewell_01",
+     "situation": "farewell",
+     "text": "Go gently. The lamps will walk with you as far as the gate."
+    },
+    {
+     "id": "pike_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. The night gate will be open for you whenever you come back. It always is."
+    },
+    {
+     "id": "pike_farewell_03",
+     "situation": "farewell",
+     "text": "Mind the step at the bottom. The lamp there is shy, and it doesn't like to be stared at."
+    },
+    {
+     "id": "pike_farewell_04",
+     "situation": "farewell",
+     "text": "Until the next lighting. Keep your coat buttoned. The sea gets in where it's least wanted."
+    },
+    {
+     "id": "pike_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on the gate, the lamps hissing, the foghorn sighing. That's the sound of the whole coast going to sleep."
+    },
+    {
+     "id": "pike_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "I've walked this path on wet nights for forty years. Not once have I been lonely. The lamps keep me company, and the rain does the rest."
+    },
+    {
+     "id": "pike_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "Come into the lamp room. It's warm, and the glass is fogged up, and you can't see the sea. That's rather the point."
+    },
+    {
+     "id": "pike_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "Listen to the drip off the gate. It's keeping the old time, the time before clocks, when the rain set the hours."
+    },
+    {
+     "id": "pike_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "When the rain's this heavy, the castle gets very quiet, like it's holding its breath. I like to hold mine with it."
+    }
+   ]
+  },
+  {
+   "id": "thorne",
+   "name": "Mabel Thorne",
+   "role": "Former student, returns each autumn",
+   "age": "seventies",
+   "model": "res://model/folk/thorne.glb",
+   "room": "entrance-hall",
+   "fallback": "",
+   "spot": [
+    10.8,
+    0,
+    3.0
+   ],
+   "yaw": 0,
+   "pose": "stand",
+   "tone": "reserved",
+   "face": [
+    7.0,
+    5.5
+   ],
+   "look": {
+    "base": "woman",
+    "height": 1.55,
+    "girth": 1.05,
+    "hair": "#d4d8e0",
+    "clothes": "#3a5a8a"
+   },
+   "wander": 1.2,
+   "ready": true,
+   "note": "The observatory stair, autumn evenings; until then she waits in the Entrance Hall by the oak stair.",
+   "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
+   "lines": [
+    {
+     "id": "thorne_greeting_morning_01",
+     "situation": "greeting_morning",
+     "text": "Good morning, dear. I don't sleep much now. The morning is my favourite time to sit and watch the light come up over the sea."
+    },
+    {
+     "id": "thorne_greeting_morning_02",
+     "situation": "greeting_morning",
+     "text": "Morning! You're up with the gulls, like I used to be. We'd come up the stairs before breakfast and wait for the sun to get on the dome."
+    },
+    {
+     "id": "thorne_greeting_afternoon_01",
+     "situation": "greeting_afternoon",
+     "text": "Afternoon. Sit by me, if you like. I'm only looking at the sea, and the sea has been looking back at me for seventy years."
+    },
+    {
+     "id": "thorne_greeting_afternoon_02",
+     "situation": "greeting_afternoon",
+     "text": "Hello, there. I came up the cliff on the boat, and Iver was grumpy, which is how I like him. Sit, and let's both be grumpy together."
+    },
+    {
+     "id": "thorne_greeting_evening_01",
+     "situation": "greeting_evening",
+     "text": "Evening. The first star's out, and I always look for the one my husband named after me. It's a little dim, but it's there."
+    },
+    {
+     "id": "thorne_greeting_evening_02",
+     "situation": "greeting_evening",
+     "text": "Good evening. Come up the stair, and sit on the top step with me. We'll wait for the stars, and we'll not say much. Just looking."
+    },
+    {
+     "id": "thorne_greeting_night_01",
+     "situation": "greeting_night",
+     "text": "Late, my dear. You're up with the owls. I was just thinking about my first winter here. The cold was dreadful, and I loved every minute."
+    },
+    {
+     "id": "thorne_greeting_night_02",
+     "situation": "greeting_night",
+     "text": "You're awake. Good. Come and sit on the step and listen to the sea. It's the only lullaby I've ever really trusted."
+    },
+    {
+     "id": "thorne_weather_01",
+     "situation": "weather",
+     "text": "Rain again. In the old days we'd have said it was 'good reading weather.' We did a great deal of reading, I'm afraid, and very little studying."
+    },
+    {
+     "id": "thorne_weather_02",
+     "situation": "weather",
+     "text": "Fog on the water. It was just like this the night I first saw the sea-stacks properly. I was sixteen and I thought I'd found the end of the world."
+    },
+    {
+     "id": "thorne_weather_03",
+     "situation": "weather",
+     "text": "Wind on the dome, and the shutters rattling. It sounds exactly as it did when I was a girl. The old place keeps its tune."
+    },
+    {
+     "id": "thorne_weather_04",
+     "situation": "weather",
+     "text": "A clear day, and the sea's so blue. We used to bathe off the rocks in weather like this. Terribly cold, and terribly good."
+    },
+    {
+     "id": "thorne_weather_05",
+     "situation": "weather",
+     "text": "Snow! I haven't seen it up here for years. It makes the whole castle look like a card somebody forgot to send."
+    },
+    {
+     "id": "thorne_gossip_01",
+     "situation": "gossip",
+     "text": "Felix is a good sort. He's counting stars the way I used to count the days until the summer term. Tell him he's doing well. He won't believe you, but he'll be glad."
+    },
+    {
+     "id": "thorne_gossip_02",
+     "situation": "gossip",
+     "text": "Vane walked me up the observatory stair last autumn, very slowly, and she didn't say a word the whole way. I liked her for it straight away."
+    },
+    {
+     "id": "thorne_gossip_03",
+     "situation": "gossip",
+     "text": "The bell-keeper tells me the clock's been losing a minute on Thursdays. I told her that's what happens when a clock is in love with the sea. She didn't laugh. I think she's in love with the sea too."
+    },
+    {
+     "id": "thorne_gossip_04",
+     "situation": "gossip",
+     "text": "Elenwë still keeps the candles lit for the old students. She's very firm about it. When I was here, she sat on the stairs in the evenings and listened to our arguments, and pretended not to."
+    },
+    {
+     "id": "thorne_gossip_05",
+     "situation": "gossip",
+     "text": "The old founders' portrait used to wink at every student who came into the hall. He's gone quiet now. I think he's waiting for someone to ask him something properly."
+    },
+    {
+     "id": "thorne_hint_secret_01",
+     "situation": "hint_secret",
+     "text": "When I was a girl, we used to find a little room in the observatory with a window that looked at the stars and not the sea. It's still there, if you look at the floor, not the wall."
+    },
+    {
+     "id": "thorne_hint_secret_02",
+     "situation": "hint_secret",
+     "text": "The dome has a hidden cushion, under the chart table, stuffed with feathers. My friend and I hid notes in it. If you find one, it's still ours. Please give it back."
+    },
+    {
+     "id": "thorne_hint_secret_03",
+     "situation": "hint_secret",
+     "text": "The living constellations come out on the clearest nights. If you whisper a name to the fox, the sea will carry your message to the stacks. I did it once, and I still wonder if it arrived."
+    },
+    {
+     "id": "thorne_hint_secret_04",
+     "situation": "hint_secret",
+     "text": "The founders built a stair under the dome that goes down to the cliff. The rope is still there, rotten now, but the stone is perfect. I wouldn't use the rope. I'd use the stone."
+    },
+    {
+     "id": "thorne_hint_secret_05",
+     "situation": "hint_secret",
+     "text": "On the thirteenth chime of the autumn fair, look for a door at the top of the stair. It's only there for a minute. My husband found it. He never told me what was behind it."
+    },
+    {
+     "id": "thorne_gift_01",
+     "situation": "gift",
+     "text": "Oh, a star chart! How lovely. I'll put it on the step, where the stars can see it. They'll be flattered, I expect."
+    },
+    {
+     "id": "thorne_gift_02",
+     "situation": "gift",
+     "text": "A thermos of tea. You're a very thoughtful young person. I'll drink it on the step and tell you stories about the busy years."
+    },
+    {
+     "id": "thorne_gift_03",
+     "situation": "gift",
+     "text": "Flowers. From the garden? You know I'd rather have a good conversation, but I'll take the flowers too. They're pretty."
+    },
+    {
+     "id": "thorne_gift_04",
+     "situation": "gift",
+     "text": "A woollen scarf! Blue, like the sea on a good day. My husband always said I looked best in blue. I'll wear it up the stair."
+    },
+    {
+     "id": "thorne_farewell_01",
+     "situation": "farewell",
+     "text": "Off you go, dear. Mind the stairs. I'll be here tomorrow, on the top step, if you want to come and look at the sea again."
+    },
+    {
+     "id": "thorne_farewell_02",
+     "situation": "farewell",
+     "text": "Goodnight. Sleep well, and dream of something you've never seen. That's what I did, every night, for fifty years."
+    },
+    {
+     "id": "thorne_farewell_03",
+     "situation": "farewell",
+     "text": "Cheerio. Don't let the sea get you. It tries, but it's mostly bark, and very little bite. Not like Iver."
+    },
+    {
+     "id": "thorne_farewell_04",
+     "situation": "farewell",
+     "text": "See you soon, I hope. Come back in the autumn, when the leaves turn. The castle always looks its best then, and so do I."
+    },
+    {
+     "id": "thorne_rainy_night_01",
+     "situation": "rainy_night",
+     "text": "Rain on the dome. It's the sound of every autumn I've ever had here. Happy ones, mostly. I'm glad to hear it again."
+    },
+    {
+     "id": "thorne_rainy_night_02",
+     "situation": "rainy_night",
+     "text": "Sit with me in the window seat in the library, and we'll let the rain do the talking. We used to read aloud on nights like this, badly."
+    },
+    {
+     "id": "thorne_rainy_night_03",
+     "situation": "rainy_night",
+     "text": "When my husband was at sea, I used to sit up on the dome in the rain and count the lights along the coast. Every one was a boat, I told myself. Every one came home."
+    },
+    {
+     "id": "thorne_rainy_night_04",
+     "situation": "rainy_night",
+     "text": "Rain's not sad, dear. It's the sky keeping the ground company, the way a good friend does when you can't sleep."
+    },
+    {
+     "id": "thorne_rainy_night_05",
+     "situation": "rainy_night",
+     "text": "Come and sit, and we'll wait for the clouds to clear. They always do, eventually. Wrap up warm if you're cold. I won't tell anyone you were soft about it."
     }
    ]
   }

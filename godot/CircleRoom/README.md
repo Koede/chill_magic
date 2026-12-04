@@ -36,6 +36,14 @@ Longer reach than the web's, where its own cannot be met: the second sill candle
 
 Not ported: the keys for rain (1 to 3) and time of day (T), the exits to the attic hatch and the library balcony (those rooms are not in Godot), the room's room-wide draught, paper mobile, moth, beam creaks and owl, the companion coming to sit beside you on the bench, and the bedside tray (it never swings up in the web room either).
 
+## Castle residents
+
+Who stands where is `scripts/godot/export_residents.py` (STAGE, SEATED, PATROL; re-run it to write `data/residents.json`). `scripts/residents.gd` places them when a room opens: a real `model/folk/<id>.glb` if there is one, else a stand-in built by `scripts/npc_figure.gd` from the `look` colours (women: the Maren body and head re-coloured and re-proportioned; men: the neutral player body, which has no head, dressed in tubes laid along its bones, with a made head, hair, beard, hat, glasses). A spot that is not on a walkable cell moves to the nearest that is; seated ones (`SEATED`) sit on the library window seats.
+
+`scripts/npc_idle.gd` is their life: breathing and sway, head and body turning to you within 4.5 m, and strolls (PATROL is how far from home, in metres) along A* routes that keep 0.3 m clear of the furniture, with a walk cycle; they stop and look at you when you come near. You cannot walk through them (`wing_walk.gd`). Talk (E) goes greeting for the hour, then gossip, weather (rain lines in the rain), hints, round again, and they say goodbye when you walk off.
+
+Dev tools, from a wing scene: `-- --npcshots [--shotlist="x,y,z,tx,ty,tz;..."] [--out=<folder>]` (pictures of the residents, or from given places), `-- --npcwalklog [--secs=60]` (where they are every 5 s) and `-- --npcwalklog --talklog` (five talks each), `-- --noresidents` (leave them out, to tell whose failure a check is).
+
 ## The Lantern Bath
 
 Open the seashell to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
@@ -114,6 +122,22 @@ One at a time: `python scripts/godot/grid_run.py --headless --path godot/CircleR
 | `audio` | `--script res://scripts/audio_check.gd -- --audiotest` | sound |
 
 By hand, with their own options: `--cliptest`, `--bathcliptest`, `--wingcliptest` (what passes through what), `--bubbletest` (the kitchen's pictures), `--residentstest` (shelved, FWI-257). A new parity check extends `scripts/check_base.gd` and is listed in `scripts/parity.gd`.
+
+## Things to find
+
+Every room is scattered with small things to find, read and try (`scripts/discover.gd`). Nothing is marked or listed:
+look and press E. In each room you may find:
+
+- **Things to read**: notes and letters, recipe cards, field notes on the castle's creatures, the written books in `books/` (arrows turn the pages), single books from the 300-title catalogue, tea tins and potion jars with their labels, pressed plants, star charts, signs and brass plaques, and old carvings and chalk by past students. Signs, plaques, carvings and labels are readable in the room itself.
+- **Working magic**: a wind chime that plays by itself, a quill that writes a line on the page under it, a cup that fills itself with a named tea, a snow globe of the castle, an orrery, a lamp whose flame changes colour, a paper bird that flies a loop round you, an hourglass whose sand runs up, a fern that leans toward you, a music box, a tiny bell, floating candles, a broom that sweeps a circle, an inkwell whose ink climbs out as a wren, a compass that points to Wren Tower, a jar of glow motes, a lost rain cloud in a jar, sleepy portraits that wake with a line, and a floating key that drifts toward the nearest secret you have not found.
+- **A Finding Charm** (a little scroll in every room): read it and unfound things nearby glint for a few seconds.
+- **Tarot**: a deck in your room and the observatory deals a three-card reading.
+- **Secrets**: two or three things to do in order (a clue on a pinned note or a carving, a carved wren or brass knob to press, then the hiding place itself), after which a wall panel swings open, a loose stone slides out, a drawer opens or a puzzle box lifts its lid. Some need the right weather or hour. Riddle boxes open on the answer's word. Six puzzle boxes have their code in another room (the moon box in the observatory, the bread tin in the dining hall, the lantern-keeper's box in the library, the seed box in the garden, the star-salt box in the potion lab, and a box in your own room from Elenwë and Juniper).
+- **The curio shelf** by your desk holds the keepsakes you take from opened secrets; look at one to read it again.
+
+What you find goes in the room's journal (J), and is kept in `user://discoveries.json`.
+
+How it is made: `python scripts/godot/make_discoveries.py` writes `data/discoveries.json` from the repository's content packs (`data/secrets.json`, `data/text/`, `books/`, the recipes, herbarium, bestiary, star atlas and tarot) and `scripts/godot/discover_extra.json` (room-specific notes, carvings, plaques, curios and 36 small secrets). Where things sit comes from `data/discover_spots/<room>.json`, found by `godot --headless --path . <room scene> -- --discoverbake` (flat tops at table and shelf height beside the floor you walk on, flat walls at eye height, the floor's edge). Re-run the bake after a room's export changes, then the generator. Check a room: `godot --headless --path . res://scenes/wings/<room>.tscn -- --discovertest` (uses every thing and opens every secret); with a window, `--out=<folder> --shots=<n>` also photographs them.
 
 ## Settings, controller, saving, sound
 

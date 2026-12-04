@@ -513,9 +513,14 @@ func run_hug(whos: Array) -> Dictionary:
 		face(n, "wide", 0.0)
 		folk.scene_pose(n, "hold", spots[n], yaw_to_you(spots[n]), 0.4)
 		var side := 0.0
-		if whos.size() > 1:
-			side = signf((spots[n] - me.pos).dot(Vector2(cos(me.yaw), -sin(me.yaw))))
-		f.hands = hug_hands(n, side)
+		var toward := Vector2.ZERO
+		if whos.size() > 1:      # sides judged from the way to the pair, not the way you happened to look (FWI-232)
+			var mid := Vector2.ZERO
+			for o in whos:
+				mid += spots[o] / whos.size()
+			toward = (mid - me.pos).normalized()
+			side = signf((spots[n] - me.pos).dot(Vector2(-toward.y, toward.x)))
+		f.hands = hug_hands(n, side, toward)
 		face(n, "shut", 1.0)
 		face(n, "blush", 0.7)
 		f.tilt_to = -0.16 if n == "elenwe" else 0.2
@@ -525,8 +530,8 @@ func run_hug(whos: Array) -> Dictionary:
 
 # her arms out to hold you by the arms, just in front of you and below your eyes. With two of you hugging, each keeps
 # to her own side (side -1 your left, 1 your right, 0 she has you to herself)
-func hug_hands(who: String, side: float) -> Callable:
-	return front_hands(who, side, HUG_REACH)
+func hug_hands(who: String, side: float, toward := Vector2.ZERO) -> Callable:
+	return front_hands(who, side, HUG_REACH, toward)
 
 func end_hug(spots: Dictionary) -> void:
 	glow_to = 0.0

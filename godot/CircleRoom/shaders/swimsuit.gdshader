@@ -71,6 +71,24 @@ void fragment() {
 		cloth = shorts ? colour : colour * mix(1.0, 0.8, band) * mix(1.0, 0.86, waist_band);
 		cloth *= mix(1.0, 1.12, hem) * mix(1.0, 0.82, lip);
 		rough = 0.78;
+		if (!shorts) {
+			// a fine knit rib running down the cloth, and soft pull lines where the band and waistband hold it (FWI-131)
+			float rib = sin(rest.x * 980.0 + rest.z * 520.0);
+			float pull = sin(atan(rest.x, rest.z) * 22.0) * (1.0 - smoothstep(0.0, 0.05, abs(rest.y - 1.09))) * step(1.06, rest.y)
+					+ sin(atan(rest.x, rest.z) * 16.0) * (1.0 - smoothstep(0.0, 0.04, abs(rest.y - 0.97))) * step(rest.y, 1.0);
+			cloth *= 1.0 + 0.035 * rib - 0.05 * max(pull, 0.0);
+			NORMAL_MAP = normalize(vec3(0.5 + 0.18 * rib + 0.08 * pull, 0.5, 1.0));
+			strength = 0.35;
+			// a small tied bow at the front of the top, between the cups, in the binding's colour
+			vec2 b = vec2(rest.x, rest.y - 1.128);
+			float front_k = step(-0.02, -rest.z);
+			float wing = step(abs(b.y) * 1.6, 0.012 - abs(abs(b.x) - 0.011) * 0.9) * step(abs(b.x), 0.024);
+			float knot = step(length(b * vec2(1.0, 1.3)), 0.0055);
+			float tails = step(abs(abs(b.x) - 0.004 - (-b.y - 0.004) * 0.35), 0.0028) * step(b.y, -0.004) * step(-0.03, b.y);
+			float bow = max(max(wing, knot), tails) * front_k;
+			cloth = mix(cloth, colour * mix(1.18, 0.95, knot) * (1.0 - 0.18 * smoothstep(0.004, 0.012, abs(b.x)) * wing), bow);
+			NORMAL_MAP = mix(NORMAL_MAP, normalize(vec3(0.5 + sign(b.x) * 0.25 * wing, 0.5 - 0.2 * knot, 1.0)), bow);
+		}
 	} else if (cover < 0.0) {
 		// your arms and shins: skin, a little glossy when wet
 		cloth = texture(skin, UV).rgb * mix(1.0, 1.36, wet);

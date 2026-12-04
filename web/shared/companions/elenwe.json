@@ -208,6 +208,19 @@
   },
 
   "room": {
+    "upstairs": [
+      "Up the stair already? Good. Juniper has been waiting to show off her kitchen.",
+      "Mind your head under the low arch. I've bumped mine twice, and I'm older than the arch.",
+      "[soft laugh] The stair turns like a thought. Take it slowly; it has been turning for a long time.",
+      "You came up. The kettle lives up here, and wherever the kettle is, I'm usually not far.",
+      "The view from the top step is lovely. Don't tell Juniper I said so. She'll want it framed."
+    ],
+    "smallFire": [
+      "Oh, you've found the little fire. Books stacked round it, the way I like them. Warm, and somehow clever.",
+      "That fire is smaller than it looks and twice as cosy. The books keep the draught off, I'm told.",
+      "[soft] A small fire among old books. I could sit by that all evening and not say a word.",
+      "Someone chose those books for the firelight. I suspect you, and I suspect you're rather pleased with yourself."
+    ],
     "tea": [
       "The tea table's out. Juniper's domain. I'm only permitted to admire it.",
       "Tea setup. You can tell, because the room smells of bergamot and somebody's hope.",

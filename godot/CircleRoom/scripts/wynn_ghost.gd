@@ -30,6 +30,7 @@ var skel: Skeleton3D
 var materials := {}              # kind -> ShaderMaterial
 var chains := []                 # {bone, kind, depth, swing, speed, base, out}
 var lap := []                    # her front and side skirt panels, laid over her thighs when they are raised
+var fold := 0.0                  # how far her shins are folded back under her, 0 to 1 (FWI-166)
 var lap_k := 0.0                 # how far the skirt is lying on her lap, 0 to 1
 var _lap_set := []               # {bone, base, out}: what the lap changed last frame
 var limbs := {}                  # bone -> {base, out}
@@ -697,8 +698,16 @@ func _answer(dt: float) -> void:
 	_act = act
 	_calm = lerpf(_calm, want, 1.0 - exp(-8.0 * dt))
 	energy = _calm + _flash      # a note lights her at once, with no smoothing between
+	var folded := 0.0      # shins folded back under her: kneeling, or hovering knelt over the water (FWI-166)
+	for side in ["L", "R"]:
+		var hip := _joint("J_Bip_%s_UpperLeg" % side)
+		var knee_at := _joint("J_Bip_%s_LowerLeg" % side)
+		var ankle := _joint("J_Bip_%s_Foot" % side)
+		folded = maxf(folded, smoothstep(1.85, 2.35, (knee_at - hip).angle_to(ankle - knee_at)))
+	fold = lerpf(fold, folded, 1.0 - exp(-6.0 * dt))
 	for key in materials:
 		materials[key].set_shader_parameter("energy", energy)
+		materials[key].set_shader_parameter("fold", fold)
 	lamp.light_energy = 0.16 * energy
 	lamp.global_position = _joint("J_Bip_C_Chest") - root.global_basis.z.normalized() * 0.25
 	# the mist gathers where her legs come apart; over the bath it lies spread on the water

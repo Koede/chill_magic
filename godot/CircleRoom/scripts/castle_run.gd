@@ -18,6 +18,7 @@ const TOP := 3.05                     # the walls' height: the library's vault s
 const CEIL := 2.7
 const PACE := 1.25                    # how fast one of them keeps up with you
 const AMBER := Color("ffb65c")
+const LANTERN_GAP := 2.7             # the three lanterns of the plain end hang this far apart (FWI-216)
 
 var room: Node3D
 var me
@@ -750,13 +751,14 @@ func _stair_head() -> void:
 			var at := Vector3(L + 0.35, 0.92, z).lerp(Vector3(far + 0.15, -0.5, z), t)
 			Castle.rod(hall, at, at + Vector3(0, 0, 0.075 * (-1.0 if z < mid else 1.0)), 0.007, iron, 8)
 	# the dark way on from the landing: toward the hall below
-	var door_ := Castle.part(hall, Castle.slab(0.86, 1.9, 0.04), Castle.plain(Color(0.045, 0.03, 0.022), 0.95), Vector3(far + 1.085, -1.4, mid))
+	var door_ := Castle.part(hall, Castle.slab(0.86, 1.9, 0.04), Castle.plain(Color(0.14, 0.09, 0.06), 0.95), Vector3(far + 1.085, -1.4, mid))
 	door_.rotation.y = -PI / 2.0
 	var arch := Castle.part(hall, Castle.surround(0.86, 1.9, 0.11, 0.04), m("stone"), Vector3(far + 1.09, -1.4, mid))
 	arch.rotation.y = -PI / 2.0
 	var lamp := Castle.lantern(hall, Vector3(far + 1.1, 0.75, mid), -90.0)
-	lamp.light_energy = 0.9
-	lamps.append([lamp, 0.9, L + 1.5, 6.0, 0.0])
+	lamp.light_energy = 1.5
+	lamp.omni_range = 6.0
+	lamps.append([lamp, 1.5, L + 1.5, 6.0, 0.0])
 
 # ---------------------------------------------------------------- books, balusters and the rest drawn together
 func _gather() -> void:
@@ -795,8 +797,8 @@ func _lamps() -> void:
 	# the glow of the room below on your boards and posts: the gallery never drops to black
 	rail_light = _lamp(Vector3(3.5, 2.4, W - 0.3), 0.6, 4.6, 5.0, Color("ffc890"))
 	var seat: float = run.seat
-	for l in [[Vector3((bay[0] + bay[1]) / 2.0, 1.95, W - 0.12), 180.0, 0.75], [Vector3((bay[1] + bay[2]) / 2.0 + 0.1, 1.95, 0.0), 0.0, 0.8],
-			[Vector3(seat, 2.28, 0.0), 0.0, 0.8], [Vector3(run.doors.charms.at * L - 0.75, 1.98, W - 0.12), 180.0, 0.7],
+	for l in [[Vector3((bay[0] + bay[1]) / 2.0, 1.95, W - 0.12), 180.0, 0.75], [Vector3(L - 0.6 - 2.0 * LANTERN_GAP, 1.95, 0.0), 0.0, 0.8],
+			[Vector3(seat, 2.28, 0.0), 0.0, 0.8], [Vector3(L - 0.6 - LANTERN_GAP, 1.98, W - 0.12), 180.0, 0.7],
 			[Vector3(L - 0.6, 1.95, W - 0.12), 180.0, 0.8]]:
 		var at: Vector3 = l[0]
 		var light := Castle.lantern(hall, at, l[1])
@@ -1108,7 +1110,7 @@ func _by_day(sky) -> void:
 	var day: float = below.daylight(sky)
 	door_lamp.light_energy *= 1.0 - 0.6 * day
 	var k: float = rail_light.light_energy / 0.6      # how near you are, as the loop above left it
-	rail_light.light_energy = k * (lerpf(0.6, 3.8, day) + sky.flash * 2.5)
+	rail_light.light_energy = k * (lerpf(1.5, 3.8, day) + sky.flash * 2.5)
 	rail_light.light_color = Color("ffc890").lerp(below.sky_colour(sky), clampf(day * 1.5, 0.0, 1.0))
 	rail_light.position = Vector3(3.5, 2.4, W - 0.3).lerp(Vector3(2.6, 2.7, W + 0.55), day)
 	rail_light.omni_range = lerpf(5.0, 7.0, day)
