@@ -22,6 +22,8 @@ var together                # scripts/together.gd: the menu, the bed, and where 
 var hands                   # scripts/room_things.gd: matches, the bench and shelf, seats, tea, pages, the hidden places
 var bubble = null           # scripts/bubble_kitchen.gd (its walking numbers), unless -- --nobubble
 var run = null              # scripts/castle_run.gd: the hallway beyond the blue door
+var sight = null            # scripts/sight.gd: the room's solid pieces, for what you can see and how near a wall you stand
+var sight_wait := 6         # frames before it is gathered: the room is whole by then
 
 func _ready() -> void:
 	fov = 68
@@ -85,6 +87,7 @@ func key(a: Key, b: Key) -> float:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
+	_sight_gather()
 	_ladder_home(dt)
 	if occupied():
 		if hands != null and together.in_bed:
@@ -100,9 +103,11 @@ func _process(dt: float) -> void:
 	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
 	var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
 	var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
+	var was := pos
 	pos = collide(pos + wish * step)
 	if wish != Vector2.ZERO:
 		pos = _round_them(pos)
+		pos = _eye_clear(was, pos)
 	bob += wish.length() * step * 3.4
 	floor_y = lerpf(floor_y, GALLERY if up else floor_at(pos), minf(1.0, dt * (5.0 if up or floor_y > 0.05 else 10.0)))
 	position = Vector3(pos.x, EYE + floor_y + sin(bob * 2.0) * 0.012, pos.y)
@@ -194,7 +199,8 @@ func look() -> String:
 	if in_hall():
 		return run.look()
 	var found := _look()
-	return found if hands == null else hands.pick(found)
+	var k: String = found if hands == null else hands.pick(found)
+	return k if _in_view(k) else ""
 
 func _look() -> String:
 	var l := ladder_point()
@@ -462,3 +468,56 @@ func floor_at(p: Vector2) -> float:
 		return den.y
 	var k := floori((den.r - q.length()) / den.step)
 	return den.y if k >= 2 else -(k + 1) * den.rise
+
+
+# ---------------------------------------------------------------- what is in view, and keeping your eye out of walls
+# FWI-77: a prompt is for something on screen with nothing solid in front of it. FWI-273: your eye stays CLEAR from any wall,
+# pier, bookcase or rail, whatever the floor plan says is walkable.
+func _sight_gather() -> void:
+	if sight != null:
+		return
+	sight_wait -= 1
+	if sight_wait > 0:
+		return
+	var skip: Array = []
+	for k in room.parts:
+		for m in room.parts[k].moves:
+			skip.append(m.n)
+	for p in room.data.people:
+		skip.append(room.nodes.get(p.node))
+	skip.append(room.nodes.get("n1520"))      # the blue door swings
+	var roots: Array = [room.get_child(0), room.get_node_or_null("BubbleKitchen")]      # the room's model, and the kitchen built on it
+	sight = load("res://scripts/sight.gd").gather(roots, skip, Vector3(room.data.centre[0], 2.0, room.data.centre[2]), 14.0)
+
+func _eye_clear(was: Vector2, to: Vector2) -> Vector2:
+	if sight == null or up or (run != null and run.holds(to)) or (hands != null and hands.nook.inside):
+		return to
+	var y := EYE + floor_y
+	var r: Vector3 = sight.step(Vector3(was.x, y, was.y), Vector3(to.x, y, to.y))
+	return Vector2(r.x, r.z)
+
+func _point_of(k: String):
+	if k == "" or k == "stand" or k == "wings" or k.begins_with("run:"):
+		return null
+	if k == "bed":
+		return Vector3(-1.9, 0.7, 1.2)
+	if k == "ladder":
+		return ladder_point()
+	if room.NAMES.has(k):
+		return room.person_pos(k) + Vector3(0, 1.0, 0)
+	if hands != null:
+		var t: Dictionary = hands.find(k)
+		if not t.is_empty():
+			return t.pos.call()
+	if room.parts.has(k) and room.parts[k].pos != null:
+		return room.parts[k].pos
+	return null
+
+func _in_view(k: String) -> bool:
+	if sight == null or up or in_hall() or (hands != null and hands.nook.inside):
+		return true
+	var p = _point_of(k)
+	if p == null:
+		return true
+	var own := 0.9 if k in ["bed", "desk", "tea"] or room.NAMES.has(k) else 0.45
+	return sight.sees(self, p, own)

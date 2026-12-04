@@ -138,6 +138,50 @@ func _show_you(on: bool) -> void:
 		for c in cloth:
 			c.visible = false
 
+# Started while she is still on her way about the room, a recording slides her to its first place in EASE seconds, and the
+# straight line there can lead through your head (FWI-105). Then she slides round you: [how far along she is nearest you,
+# the step aside there], nothing at either end. Not if she hardly moves, and never into furniture, the water or the other.
+const EASE := 0.6
+const CLEAR := 0.5
+func _bump(e: float, peak: float) -> float:
+	return smoothstep(0.0, peak, e) if e < peak else 1.0 - smoothstep(peak, 1.0, e)
+
+func _ease_round(who: String) -> Array:
+	var start: Vector3 = ease_from[who].xf.origin
+	var line := []      # [eased, where she would be, you, the other]
+	for n in 25:
+		var f: Dictionary = take.frames[mini(int(n / 24.0 * EASE * float(data.fps)), take.frames.size() - 1)]
+		var e := smoothstep(0.0, 1.0, n / 24.0)
+		var at := {}
+		for name_ in IDS:
+			if ease_from.has(IDS[name_]):
+				var x: Array = f.figs[name_].x
+				var s: Vector3 = ease_from[IDS[name_]].xf.origin
+				at[IDS[name_]] = Vector2(s.x, s.z).lerp(Vector2(x[0], x[2]), e)
+		var other: Array = at.keys().filter(func(w): return w != who)
+		line.append([e, at[who], Vector2(f.eye[0], f.eye[2]), at[other[0]] if other else Vector2.INF])
+	var near: Array = line[0]
+	for l in line:
+		if l[1].distance_to(l[2]) < near[1].distance_to(near[2]):
+			near = l
+	var way: Vector2 = line[-1][1] - Vector2(start.x, start.z)
+	if near[1].distance_to(near[2]) > CLEAR - 0.05 or way.length() < 0.3 or near[0] < 0.05 or near[0] > 0.95:
+		return []
+	var out := way.normalized().orthogonal()
+	if out.dot(near[1] - near[2]) < 0.0:
+		out = -out
+	for apart in [CLEAR, CLEAR - 0.1]:
+		for far in [CLEAR, CLEAR - 0.08, CLEAR - 0.16]:
+			for side in [out, -out]:
+				var off: Vector2 = near[2] + side * far - near[1]
+				if line.all(func(l): return _ease_clear(l, l[1] + off * _bump(l[0], near[0]), apart)):
+					return [near[0], Vector3(off.x, 0.0, off.y)]
+	return []
+
+# no deeper into the furniture or the water there than on the straight line, and as far from the other
+func _ease_clear(l: Array, p: Vector2, apart: float) -> bool:
+	return b._collide(p).distance_to(p) <= b._collide(l[1]).distance_to(l[1]) + 0.12 and b._floor(p) > b._floor(l[1]) - 0.06 and (p.distance_to(l[3]) > apart or p.distance_to(l[3]) >= l[1].distance_to(l[3]))
+
 func _stream() -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
@@ -292,6 +336,8 @@ func _play(n: String) -> void:
 		for i in skel.get_bone_count():
 			q.append(skel.get_bone_pose_rotation(i))
 		ease_from[who] = {"q": q, "xf": b.folk[who].global_transform}
+	for who in ease_from:
+		ease_from[who].round = _ease_round(who)
 	for name_ in take.pack:
 		if IDS.has(name_):
 			continue      # hers go back every frame in _pose(), under her skirt's drape: here they would show for a frame
@@ -414,7 +460,7 @@ func _towel_shape(i: int, e: Dictionary) -> void:
 
 func _pose(dt: float) -> void:
 	var frames: Array = take.frames
-	ease_in = minf(1.0, ease_in + dt / 0.6)
+	ease_in = minf(1.0, ease_in + dt / EASE)
 	var at := clampf(t * float(data.fps), 0.0, frames.size() - 1.0)
 	var i := int(at)
 	var j := mini(i + 1, frames.size() - 1)
@@ -432,6 +478,9 @@ func _pose(dt: float) -> void:
 		var eased := smoothstep(0.0, 1.0, ease_in)
 		if ease_in < 1.0 and ease_from.has(who):
 			node.global_transform = (ease_from[who].xf as Transform3D).interpolate_with(node.global_transform, eased)
+			var off: Array = ease_from[who].round
+			if not off.is_empty():
+				node.global_position += off[1] * _bump(eased, off[0])
 		if who == "second":
 			drawn = _draw_back()
 			at_second = node.global_position
@@ -548,7 +597,8 @@ const ROUND := 0.62
 var aside := Vector3.ZERO
 # and at the towel step she draws back in good time to let Elenwë by, then comes in again: [frames she starts, is there,
 # starts back, is back, how far]. She drifts, as ghosts do; what she carries goes with her.
-const DRAW_BACK := {"step2": [28, 40, 76, 92, Vector3(-0.66, 0, -0.5)]}      # early: she comes up beside your way out
+const DRAW_BACK := {"step2": [28, 40, 76, 92, Vector3(-0.66, 0, -0.5)],      # early: she comes up beside your way out
+	"step3": [0, 6, 20, 34, Vector3(0, 0, -0.35)]}      # and sets off for the tea a moment after you, not through you (FWI-105)
 var drawn := Vector3.ZERO
 func _draw_back() -> Vector3:
 	if not DRAW_BACK.has(take_name):

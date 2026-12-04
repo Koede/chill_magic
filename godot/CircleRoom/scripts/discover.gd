@@ -1,0 +1,1525 @@
+extends Node
+## The small things to find in a room: notes, letters and books you can read, signs and old carvings, jars and tins with
+## their labels, odd little curios, the castle's small working magic (chimes, a quill that writes, a cup that fills itself,
+## a paper bird, a lost cloud in a jar ...), and secrets: two or three things to do in order, after which a panel, a loose
+## stone, a drawer or a puzzle box opens on a keepsake. Keepsakes go to the curio shelf in your own room.
+##
+## Nothing is marked and nothing is listed: you find what you find. data/discoveries.json (made by
+## scripts/godot/make_discoveries.py) says what each room holds; data/discover_spots/<room>.json (made by
+## scripts/discover_bake.gd) says where things can sit. What you have found is kept in user://discoveries.json.
+
+const DATA := "res://data/discoveries.json"
+const SPOTS := "res://data/discover_spots/%s.json"
+const SAVE := "user://discoveries.json"
+const REACH := 1.9
+
+static var memory := {}       # {"found": {id: true}, "steps": {secret id: steps done}, "dials": {id: [..]}, "keepsakes": [{id, name, room}]}
+static var loaded := false
+
+var room
+var room_id := ""
+var circle := false
+var items: Array = []
+var spots := {"surface": [], "wall": [], "floor": []}
+var used := {}                 # spot kind -> how many taken
+var entries: Array = []        # {id, node, at: Vector3, label: Callable, act: Callable}
+var live: Array = []           # things that move by themselves: {node, kind, item, t, ...}
+var mats := {}
+var target := -1
+var reading := false
+var pages: Array = []
+var page_i := 0
+var rng := RandomNumberGenerator.new()
+var clock := 0.0
+var shimmer_t := 0.0           # the finding charm: unfound things glint for a while
+var built := {}                # item id -> its root node
+var secrets := {}              # secret id -> {item, steps: [nodes], mech, reward}
+var log_lines: Array = []      # for the self-check
+
+# ------------------------------------------------------------------ start
+
+func setup(r, id: String) -> void:
+	room = r
+	room_id = id
+	circle = id == "circle"
+	rng.seed = hash(id + "discover")
+	if Slot.has(self, "--nodiscover"):
+		return          # the room as it was, for comparing a check with and without
+	_recall()
+	var all = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+	if all == null or not all.rooms.has(id):
+		return
+	items = all.rooms[id]
+	if FileAccess.file_exists(SPOTS % id):
+		var s = JSON.parse_string(FileAccess.get_file_as_string(SPOTS % id))
+		if s is Dictionary:
+			spots = s
+	for k in spots:
+		used[k] = 0
+	var holder := Node3D.new()
+	holder.name = "DiscoverThings"
+	room.add_child(holder)
+	for it in items:
+		_place(it, holder)
+	if circle:
+		_shelf(holder)
+	print("DISCOVER %s: %d things, %d secrets, %d spots left" % [id, entries.size(), secrets.size(), _left()])
+	if Slot.has(self, "--discovertest"):
+		add_child(load("res://scripts/discover_check.gd").new())
+
+func _left() -> int:
+	var n := 0
+	for k in spots:
+		n += spots[k].size() - used[k]
+	return n
+
+# ------------------------------------------------------------------ memory
+
+func _recall() -> void:
+	if loaded:
+		return
+	loaded = true
+	if not Slot.testing(self) and FileAccess.file_exists(SAVE):
+		var m = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
+		if m is Dictionary:
+			memory = m
+	for k in ["found", "steps", "dials"]:
+		if not memory.get(k) is Dictionary:
+			memory[k] = {}
+	if not memory.get("keepsakes") is Array:
+		memory["keepsakes"] = []
+
+func _remember() -> void:
+	if Slot.testing(self):
+		return
+	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(memory))
+
+func is_found(id: String) -> bool:
+	return memory.found.has(id)
+
+func _found(it: Dictionary) -> void:
+	if is_found(it.id):
+		return
+	memory.found[it.id] = true
+	_remember()
+	var j: String = it.get("journal", "")
+	if j != "" and room.has_method("keep"):
+		room.keep(j)
+
+# ------------------------------------------------------------------ where things go
+
+func _spot(kind: String) -> Array:
+	var order: Array = {"surface": ["surface"], "floor": ["floor"], "wall": ["wall"], "surface_only": ["surface"], "pinned": ["wall", "surface"]}.get(kind, ["surface"])
+	for k in order:
+		if spots.has(k) and used[k] < spots[k].size():
+			var s: Array = spots[k][used[k]]
+			used[k] += 1
+			return [k, s]
+	return []
+
+func _at(it: Dictionary, holder: Node3D, kind: String) -> Node3D:
+	var n := Node3D.new()
+	holder.add_child(n)
+	if it.has("at"):
+		var a: Array = it.at
+		n.position = Vector3(a[0], a[1], a[2])
+		n.rotation.y = a[3] if a.size() > 3 else 0.0
+		n.set_meta("on", it.get("spot", "surface"))
+		return n
+	var s := _spot(kind)
+	if s.is_empty():
+		n.queue_free()
+		return null
+	var p: Array = s[1]
+	n.position = Vector3(p[0], p[1], p[2])
+	n.rotation.y = p[3]
+	n.set_meta("on", s[0])
+	if s[0] == "floor":
+		_keep_clear(Vector2(p[0], p[2]), int(p[4]) if p.size() > 4 else 0)
+	if s[0] != "wall":
+		n.rotation.y += rng.randf_range(-0.35, 0.35)     # nothing lies square
+	return n
+
+## something stood on the floor (a broom sweeps round it) is walked round, not through, in a wing room's grid
+func _keep_clear(c: Vector2, level: int) -> void:
+	if not ("data" in room) or not (room.data is Dictionary) or not room.data.has("grid") or level >= room.data.grid.levels.size():
+		return
+	load("res://scripts/castle.gd").set_floor(room, level, false, func(q: Vector2) -> bool: return q.distance_to(c) < 0.45)
+
+func _place(it: Dictionary, holder: Node3D) -> void:
+	if it.kind == "shelf":
+		return
+	if it.kind == "secret":
+		_secret(it, holder)
+		return
+	var n := _at(it, holder, it.get("spot", "surface"))
+	if n == null:
+		return
+	_prop(n, it.prop, it)
+	built[it.id] = n
+	if it.kind == "magic":
+		live.append({"node": n, "kind": it.prop, "item": it, "t": 0.0, "busy": 0.0})
+	elif it.prop in ["fern", "candles", "compass", "key", "portrait", "orrery", "chime", "cloudjar"]:
+		live.append({"node": n, "kind": it.prop, "item": it, "t": 0.0, "busy": 0.0})
+	var label: String = it.label
+	_entry(it.id, n, _pick_point(n), func(): return label, func(): _use(it, n))
+
+func _pick_point(n: Node3D) -> Vector3:
+	return Vector3(0, 0.06, 0) if n.get_meta("on", "surface") != "wall" else Vector3(0, 0, 0.02)
+
+func _entry(id: String, n: Node3D, off: Vector3, label: Callable, act: Callable) -> void:
+	var e := {"id": id, "node": n, "off": off, "label": label, "act": act}
+	entries.append(e)
+	if circle:
+		var hands = room.player.hands
+		hands.add("disc_" + id, func(): return n.to_global(off) if is_instance_valid(n) else Vector3(0, -99, 0), REACH,
+			func(): return label.call() if is_instance_valid(n) and n.is_visible_in_tree() else "", act, {"pri": -0.5})   # the room's own things always come first
+
+# ------------------------------------------------------------------ using things
+
+func _use(it: Dictionary, n: Node3D) -> void:
+	log_lines.append("use " + it.id)
+	match it.kind:
+		"read":
+			_sound(n, it.get("sound", "wings/paper/paper_handle.ogg"), -8.0)
+			_read(it.pages)
+		"magic":
+			_magic(it, n)
+		"tarot":
+			_tarot(it, n)
+		"charm":
+			_sound(n, "wings/chime.ogg", -6.0, 1.5)
+			shimmer_t = 14.0
+			_say(it.say)
+		_:
+			if it.has("pages") and not it.pages.is_empty():
+				_read(it.pages)
+			elif it.has("say"):
+				_say(it.say)
+	_found(it)
+
+func _read(what: Array) -> void:
+	if what.is_empty():
+		return
+	if not circle:
+		room.read(what.duplicate())
+		_sound(null, "wings/paper/page_turn_%d.ogg" % rng.randi_range(1, 3), -10.0)
+		return
+	pages = what
+	page_i = 0
+	reading = true
+	var h = room.player.hands
+	h.reading = "discover"
+	h.page.visible = true
+	_show_page()
+
+func _show_page() -> void:
+	var h = room.player.hands
+	var foot := "[i]E, or a click, puts it down.[/i]" if pages.size() < 2 else "[i]← → page %d of %d. E puts it down.[/i]" % [page_i + 1, pages.size()]
+	h.page_text.text = str(pages[page_i]) + "\n\n" + foot
+
+func _say(text: String) -> void:
+	if text == "":
+		return
+	if circle:
+		room.speech.text = text
+		room.speech.modulate.a = 1.0
+		room.speech_t = 6.0
+	else:
+		room.say(text, 6.0)
+
+func _sound(n, file: String, db := 0.0, pitch := 1.0) -> void:
+	var path := "res://audio/" + file
+	if not ResourceLoader.exists(path):
+		return
+	var p: Node
+	if n != null and is_instance_valid(n):
+		p = AudioStreamPlayer3D.new()
+		p.unit_size = 2.0
+		n.add_child(p)
+	else:
+		p = AudioStreamPlayer.new()
+		add_child(p)
+	var s: AudioStream = load(path)
+	if s is AudioStreamOggVorbis:
+		s = s.duplicate()
+		s.loop = false
+	p.stream = s
+	p.volume_db = db
+	p.pitch_scale = pitch
+	p.finished.connect(p.queue_free)
+	p.play()
+
+# ------------------------------------------------------------------ picking (wings: the walker has no list to join)
+
+func _input(e: InputEvent) -> void:
+	if reading:
+		if e is InputEventKey and e.pressed and not e.echo:
+			var k: Key = e.physical_keycode
+			if k in [KEY_RIGHT, KEY_D] or (k in [KEY_E, KEY_ENTER] and page_i + 1 < pages.size()):
+				if page_i + 1 < pages.size():
+					page_i += 1
+					_show_page()
+					_sound(null, "wings/paper/page_turn_%d.ogg" % rng.randi_range(1, 3), -12.0)
+				else:
+					_close()
+			elif k in [KEY_LEFT, KEY_A]:
+				page_i = maxi(0, page_i - 1)
+				_show_page()
+			elif k in [KEY_E, KEY_ENTER, KEY_ESCAPE]:
+				_close()
+			get_viewport().set_input_as_handled()
+		elif e is InputEventMouseButton and e.pressed:
+			if page_i + 1 < pages.size():
+				page_i += 1
+				_show_page()
+			else:
+				_close()
+			get_viewport().set_input_as_handled()
+		return
+	if circle or target < 0:
+		return
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_E, KEY_ENTER]:
+		var en: Dictionary = entries[target]
+		en.act.call()
+		get_viewport().set_input_as_handled()
+
+func _close() -> void:
+	reading = false
+	var h = room.player.hands
+	h.reading = ""
+	h.page.visible = false
+	_sound(null, "wings/paper/paper_handle.ogg", -14.0)
+
+func _score(p: Vector3, cam: Camera3D) -> float:
+	var d: Vector3 = p - cam.global_position
+	if d.length() > REACH:
+		return -INF
+	var dot := d.normalized().dot(-cam.global_basis.z)
+	if dot < 0.8:
+		return -INF
+	return dot * 2.0 - d.length() * 0.3
+
+func _pick() -> int:
+	var w = room.player
+	if w == null or w.target >= 0 or not w.seat.is_empty() or not w.ride.is_empty() or w.held or room.panel.visible:
+		return -1
+	var res = room.get_node_or_null("Residents")
+	if res != null and res.own_key and res._near_in_front() != "":
+		return -1
+	var cam: Camera3D = w
+	var best := -INF
+	var out := -1
+	for i in entries.size():
+		var en: Dictionary = entries[i]
+		var n: Node3D = en.node
+		if not is_instance_valid(n) or not n.is_visible_in_tree():
+			continue
+		if str(en.label.call()) == "":
+			continue
+		var s := _score(n.to_global(en.off), cam)
+		if s > best:
+			best = s
+			out = i
+	return out
+
+# ------------------------------------------------------------------ every frame
+
+func _process(dt: float) -> void:
+	if room == null:
+		return
+	clock += dt
+	if not circle and not entries.is_empty():
+		target = _pick()
+		if target >= 0:
+			room.hint.text = "E   " + str(entries[target].label.call()).capitalize().left(1) + str(entries[target].label.call()).substr(1)
+			room.hint.visible = not room.panel.visible
+			room.dot.color = Color(1.0, 0.82, 0.48)
+	for l in live:
+		_animate(l, dt)
+	shimmer_t = maxf(0.0, shimmer_t - dt)
+	_shimmer()
+
+# ================================================================== the props
+
+func _mat(c: Color, rough := 0.7, metal := 0.0, glow := 0.0, alpha := 1.0) -> StandardMaterial3D:
+	var k := "%s|%.2f|%.2f|%.2f|%.2f" % [c.to_html(), rough, metal, glow, alpha]
+	if mats.has(k):
+		return mats[k]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(c.r, c.g, c.b, alpha)
+	m.roughness = rough
+	m.metallic = metal
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = glow
+	if alpha < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mats[k] = m
+	return m
+
+const PAPER := Color(0.9, 0.86, 0.74)
+const INK := Color(0.16, 0.11, 0.08)
+const BRASS := Color(0.78, 0.6, 0.3)
+const WOOD := Color(0.42, 0.27, 0.15)
+const DARKWOOD := Color(0.24, 0.15, 0.09)
+const GLASS := Color(0.75, 0.86, 0.88)
+
+func _box(p: Node3D, size: Vector3, m: Material, at := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = size
+	mi.mesh = b
+	mi.material_override = m
+	mi.position = at
+	mi.rotation = rot
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if size.y < 0.01 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	p.add_child(mi)
+	return mi
+
+func _cyl(p: Node3D, top: float, bottom: float, h: float, m: Material, at := Vector3.ZERO, rot := Vector3.ZERO, sides := 18) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = h
+	c.radial_segments = sides
+	c.rings = 1
+	mi.mesh = c
+	mi.material_override = m
+	mi.position = at
+	mi.rotation = rot
+	p.add_child(mi)
+	return mi
+
+func _ball(p: Node3D, r: float, m: Material, at := Vector3.ZERO, sc := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = 16
+	s.rings = 8
+	mi.mesh = s
+	mi.material_override = m
+	mi.position = at
+	mi.scale = sc
+	p.add_child(mi)
+	return mi
+
+func _ring(p: Node3D, r: float, w: float, m: Material, at := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = r - w
+	t.outer_radius = r
+	t.rings = 24
+	t.ring_segments = 8
+	mi.mesh = t
+	mi.material_override = m
+	mi.position = at
+	mi.rotation = rot
+	p.add_child(mi)
+	return mi
+
+func _text(p: Node3D, s: String, px: float, c: Color, at: Vector3, width := 0.0, rot := Vector3.ZERO) -> Label3D:
+	var l := Label3D.new()
+	l.text = s
+	l.pixel_size = px
+	l.font_size = 48
+	l.outline_size = 0
+	l.modulate = c
+	l.position = at
+	l.rotation = rot
+	l.double_sided = false
+	l.shaded = true
+	l.alpha_cut = Label3D.ALPHA_CUT_DISABLED
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if width > 0.0:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.width = width / px
+	p.add_child(l)
+	return l
+
+func _tint(it: Dictionary, fallback: Color) -> Color:
+	if it.has("tint"):
+		var t: Array = it.tint
+		return Color(t[0], t[1], t[2])
+	return fallback
+
+## A small thing laid at n. Surface things stand on n's origin; wall things hang on it, their front facing +Z.
+func _prop(n: Node3D, kind: String, it: Dictionary) -> void:
+	var on_wall: bool = n.get_meta("on", "surface") == "wall"
+	var words: String = it.get("text3d", "")
+	match kind:
+		"note":
+			if on_wall:
+				_box(n, Vector3(0.15, 0.2, 0.002), _mat(PAPER, 0.95), Vector3(0, 0, 0.001), Vector3(0, 0, rng.randf_range(-0.12, 0.12)))
+				_ball(n, 0.007, _mat(Color(0.55, 0.12, 0.1), 0.4, 0.2), Vector3(0, 0.085, 0.004))
+			else:
+				_box(n, Vector3(0.14, 0.002, 0.19), _mat(PAPER, 0.95), Vector3(0, 0.001, 0))
+				_box(n, Vector3(0.1, 0.0005, 0.004), _mat(INK, 0.9), Vector3(0, 0.0025, -0.05))
+				_box(n, Vector3(0.11, 0.0005, 0.003), _mat(INK, 0.9), Vector3(0, 0.0025, -0.03))
+				_box(n, Vector3(0.08, 0.0005, 0.003), _mat(INK, 0.9), Vector3(-0.01, 0.0025, -0.01))
+		"tent":
+			_box(n, Vector3(0.12, 0.002, 0.07), _mat(PAPER, 0.95), Vector3(0, 0.03, 0.022), Vector3(-1.0, 0, 0))
+			_box(n, Vector3(0.12, 0.002, 0.07), _mat(PAPER, 0.95), Vector3(0, 0.03, -0.022), Vector3(1.0, 0, 0))
+		"letter":
+			if on_wall:
+				_box(n, Vector3(0.16, 0.11, 0.003), _mat(Color(0.86, 0.8, 0.66), 0.95), Vector3(0, 0, 0.0015))
+				_cyl(n, 0.012, 0.012, 0.004, _mat(Color(0.55, 0.1, 0.1), 0.4), Vector3(0, 0, 0.004), Vector3(PI / 2, 0, 0))
+			else:
+				_box(n, Vector3(0.16, 0.003, 0.11), _mat(Color(0.86, 0.8, 0.66), 0.95), Vector3(0, 0.0015, 0))
+				_cyl(n, 0.012, 0.012, 0.004, _mat(_tint(it, Color(0.55, 0.1, 0.1)), 0.4), Vector3(0, 0.004, 0))
+		"book":
+			_book(n, _tint(it, _hue(str(it.get("id", it.get("name", ""))))), Vector3(0, 0, 0), 0.0)
+		"books":
+			var h := 0.0
+			for i in rng.randi_range(2, 4):
+				var t := 0.03 + rng.randf() * 0.02
+				_book(n, _hue(str(it.get("id", "")) + str(i)), Vector3(rng.randf_range(-0.01, 0.01), h, 0), rng.randf_range(-0.25, 0.25), t)
+				h += t
+		"openbook":
+			var c := _tint(it, _hue(str(it.get("id", it.get("name", "")))))
+			_box(n, Vector3(0.15, 0.006, 0.22), _mat(c.darkened(0.2), 0.8), Vector3(-0.075, 0.003, 0), Vector3(0, 0, 0.06))
+			_box(n, Vector3(0.15, 0.006, 0.22), _mat(c.darkened(0.2), 0.8), Vector3(0.075, 0.003, 0), Vector3(0, 0, -0.06))
+			var l := _box(n, Vector3(0.14, 0.012, 0.205), _mat(PAPER, 0.95), Vector3(-0.07, 0.011, 0), Vector3(0, 0, 0.08))
+			var r := _box(n, Vector3(0.14, 0.012, 0.205), _mat(PAPER, 0.95), Vector3(0.07, 0.011, 0), Vector3(0, 0, -0.08))
+			l.name = "PageL"
+			r.name = "PageR"
+		"plaque":
+			_box(n, Vector3(0.36, 0.13, 0.008), _mat(BRASS, 0.35, 0.85), Vector3(0, 0, 0.004))
+			_text(n, words, 0.0006, Color(0.2, 0.13, 0.05), Vector3(0, 0, 0.0085), 0.33)
+		"sign":
+			_box(n, Vector3(0.42, 0.18, 0.02), _mat(WOOD, 0.75), Vector3(0, 0, 0.01))
+			_text(n, words, 0.0007, Color(0.95, 0.88, 0.7), Vector3(0, 0, 0.0205), 0.38)
+		"chalk":
+			_text(n, words, 0.0005, Color(0.92, 0.92, 0.88, 0.8), Vector3(0, 0, 0.003), 0.4, Vector3(0, 0, rng.randf_range(-0.08, 0.08)))
+		"carving":
+			if on_wall:
+				_text(n, words, 0.0005, Color(0.2, 0.13, 0.08, 0.85), Vector3(0, 0, 0.003), 0.36, Vector3(0, 0, rng.randf_range(-0.1, 0.1)))
+			else:
+				_text(n, words, 0.0004, Color(0.2, 0.13, 0.08, 0.85), Vector3(0, 0.003, 0), 0.3, Vector3(-PI / 2, 0, 0))
+		"jar":
+			var c := _tint(it, Color(0.5, 0.2, 0.6))
+			_cyl(n, 0.035, 0.038, 0.11, _mat(GLASS, 0.05, 0.0, 0.0, 0.3), Vector3(0, 0.055, 0))
+			_cyl(n, 0.033, 0.035, 0.07, _mat(c, 0.2, 0.0, 0.4, 0.85), Vector3(0, 0.037, 0))
+			_cyl(n, 0.024, 0.022, 0.025, _mat(Color(0.6, 0.45, 0.3), 0.9), Vector3(0, 0.12, 0))
+			_box(n, Vector3(0.05, 0.035, 0.001), _mat(PAPER, 0.95), Vector3(0, 0.06, 0.0385))
+			if words != "":
+				_text(n, words, 0.00018, INK, Vector3(0, 0.06, 0.04), 0.046)
+		"tin":
+			var c := _tint(it, _hue(str(it.get("id", it.get("name", "")))))
+			_cyl(n, 0.04, 0.04, 0.09, _mat(c, 0.4, 0.6), Vector3(0, 0.045, 0))
+			_cyl(n, 0.042, 0.042, 0.015, _mat(c.darkened(0.3), 0.35, 0.7), Vector3(0, 0.095, 0))
+			_box(n, Vector3(0.06, 0.04, 0.001), _mat(PAPER, 0.95), Vector3(0, 0.045, 0.0405))
+			if words != "":
+				_text(n, words, 0.0002, INK, Vector3(0, 0.045, 0.0415), 0.055)
+		"deck":
+			for i in 6:
+				_box(n, Vector3(0.07, 0.003, 0.115), _mat(Color(0.18, 0.12, 0.3), 0.7), Vector3(rng.randf_range(-0.002, 0.002), 0.002 + i * 0.003, 0), Vector3(0, rng.randf_range(-0.04, 0.04), 0))
+			_ball(n, 0.008, _mat(BRASS, 0.3, 0.9, 0.6), Vector3(0, 0.021, 0), Vector3(1, 0.2, 1))
+			var top := _box(n, Vector3(0.07, 0.003, 0.115), _mat(Color(0.82, 0.74, 0.55), 0.7), Vector3(0.09, 0.0015, 0.02), Vector3(0, 0.3, 0))
+			top.name = "Card"
+		"frame":
+			_box(n, Vector3(0.28, 0.36, 0.02), _mat(DARKWOOD, 0.6), Vector3(0, 0, 0.01))
+			_box(n, Vector3(0.24, 0.32, 0.003), _mat(PAPER, 0.95), Vector3(0, 0, 0.021))
+			var leaf := _tint(it, Color(0.3, 0.45, 0.2))
+			for i in 5:
+				_ball(n, 0.025, _mat(leaf, 0.8), Vector3(0, -0.06 + i * 0.035, 0.024), Vector3(0.6 + 0.1 * (i % 2), 1.0, 0.15)).rotation.z = 0.5 * (1 if i % 2 == 0 else -1)
+			_box(n, Vector3(0.003, 0.2, 0.002), _mat(leaf.darkened(0.3), 0.8), Vector3(0, -0.01, 0.024))
+			if words != "":
+				_text(n, words, 0.00025, INK, Vector3(0, -0.13, 0.0235), 0.2)
+		"chart":
+			_box(n, Vector3(0.42, 0.32, 0.003), _mat(Color(0.08, 0.1, 0.22), 0.9), Vector3(0, 0, 0.0015))
+			for i in 14:
+				_ball(n, 0.0035 + rng.randf() * 0.003, _mat(Color(1.0, 0.95, 0.75), 0.4, 0.0, 2.5), Vector3(rng.randf_range(-0.18, 0.18), rng.randf_range(-0.12, 0.12), 0.004))
+			if words != "":
+				_text(n, words, 0.0003, Color(0.9, 0.82, 0.55), Vector3(0, -0.135, 0.0035), 0.38)
+		"scroll":
+			_cyl(n, 0.018, 0.018, 0.2, _mat(PAPER.darkened(0.05), 0.9), Vector3(0, 0.018, 0), Vector3(0, 0, PI / 2))
+			_cyl(n, 0.019, 0.019, 0.012, _mat(_tint(it, Color(0.6, 0.15, 0.2)), 0.6), Vector3(0, 0.018, 0), Vector3(0, 0, PI / 2))
+		"curio":
+			_curio(n, it)
+		"knob":
+			_cyl(n, 0.03, 0.03, 0.01, _mat(BRASS, 0.35, 0.85), Vector3(0, 0, 0.005), Vector3(PI / 2, 0, 0))
+			_ball(n, 0.018, _mat(BRASS, 0.3, 0.9), Vector3(0, 0, 0.022))
+		"wren":
+			var w := Node3D.new()
+			n.add_child(w)
+			if on_wall:
+				w.position = Vector3(0, 0, 0.03)
+				_box(n, Vector3(0.1, 0.012, 0.05), _mat(DARKWOOD, 0.7), Vector3(0, -0.035, 0.025))
+			var m := _mat(Color(0.48, 0.32, 0.18), 0.75)
+			_ball(w, 0.03, m, Vector3(0, 0.03, 0), Vector3(1.2, 0.9, 0.9))
+			_ball(w, 0.018, m, Vector3(0.03, 0.05, 0))
+			_box(w, Vector3(0.04, 0.008, 0.016), m, Vector3(-0.04, 0.05, 0), Vector3(0, 0, 0.8))
+			_cyl(w, 0.0, 0.004, 0.012, _mat(INK, 0.6), Vector3(0.05, 0.05, 0), Vector3(0, 0, -PI / 2))
+		"bell":
+			_cyl(n, 0.004, 0.004, 0.05, _mat(DARKWOOD, 0.6), Vector3(0, 0.08, 0))
+			var b := Node3D.new()
+			b.name = "Swing"
+			b.position = Vector3(0, 0.08, 0)
+			n.add_child(b)
+			_cyl(b, 0.012, 0.035, 0.05, _mat(BRASS, 0.25, 0.9), Vector3(0, -0.03, 0))
+			_ball(b, 0.007, _mat(BRASS, 0.3, 0.9), Vector3(0, -0.058, 0))
+			_cyl(n, 0.045, 0.05, 0.012, _mat(DARKWOOD, 0.6), Vector3(0, 0.006, 0))
+		"chime":
+			_magic_chime(n, on_wall)
+		"quill":
+			_box(n, Vector3(0.16, 0.002, 0.2), _mat(PAPER, 0.95), Vector3(0, 0.001, 0))
+			_cyl(n, 0.022, 0.025, 0.035, _mat(Color(0.1, 0.1, 0.12), 0.2, 0.3), Vector3(0.1, 0.017, -0.06))
+			var q := Node3D.new()
+			q.name = "Quill"
+			q.position = Vector3(0.02, 0.09, 0.0)
+			n.add_child(q)
+			_cyl(q, 0.002, 0.0015, 0.17, _mat(Color(0.95, 0.93, 0.88), 0.6), Vector3.ZERO, Vector3(0.5, 0, 0.3))
+			_ball(q, 0.02, _mat(Color(0.95, 0.94, 0.9), 0.7), Vector3(0.022, 0.05, -0.022), Vector3(0.4, 2.2, 0.12)).rotation = Vector3(0.5, 0, 0.3)
+			var t := _text(n, "", 0.00022, Color(0.12, 0.1, 0.2), Vector3(0, 0.0025, 0.01), 0.13, Vector3(-PI / 2, 0, 0))
+			t.name = "Writing"
+		"teacup":
+			_cyl(n, 0.07, 0.065, 0.006, _mat(Color(0.93, 0.92, 0.88), 0.25), Vector3(0, 0.003, 0))
+			_cyl(n, 0.045, 0.03, 0.055, _mat(_tint(it, Color(0.88, 0.9, 0.95)), 0.25), Vector3(0, 0.033, 0))
+			_ring(n, 0.017, 0.005, _mat(_tint(it, Color(0.88, 0.9, 0.95)), 0.25), Vector3(0.05, 0.035, 0), Vector3(PI / 2, 0, 0))
+			var tea := _cyl(n, 0.041, 0.041, 0.004, _mat(Color(0.45, 0.25, 0.1), 0.1), Vector3(0, 0.012, 0))
+			tea.name = "Tea"
+		"globe":
+			_cyl(n, 0.05, 0.06, 0.035, _mat(DARKWOOD, 0.5), Vector3(0, 0.0175, 0))
+			_ball(n, 0.055, _mat(GLASS, 0.02, 0.0, 0.0, 0.22), Vector3(0, 0.09, 0))
+			_box(n, Vector3(0.03, 0.03, 0.03), _mat(Color(0.55, 0.52, 0.5), 0.8), Vector3(0, 0.052, 0))
+			_cyl(n, 0.0, 0.02, 0.025, _mat(Color(0.3, 0.25, 0.3), 0.8), Vector3(0, 0.08, 0), Vector3.ZERO, 4)
+			var flakes := Node3D.new()
+			flakes.name = "Flakes"
+			flakes.position = Vector3(0, 0.09, 0)
+			n.add_child(flakes)
+			for i in 30:
+				_ball(flakes, 0.002, _mat(Color(1, 1, 1), 0.5, 0.0, 0.8), Vector3(rng.randf_range(-0.03, 0.03), -0.04 + rng.randf() * 0.01, rng.randf_range(-0.03, 0.03)))
+		"orrery":
+			_cyl(n, 0.04, 0.06, 0.02, _mat(DARKWOOD, 0.5), Vector3(0, 0.01, 0))
+			_cyl(n, 0.004, 0.004, 0.14, _mat(BRASS, 0.3, 0.9), Vector3(0, 0.08, 0))
+			_ball(n, 0.022, _mat(Color(1.0, 0.75, 0.3), 0.3, 0.2, 1.8), Vector3(0, 0.15, 0))
+			var arms := Node3D.new()
+			arms.name = "Spin"
+			arms.position = Vector3(0, 0.15, 0)
+			n.add_child(arms)
+			var cols := [Color(0.5, 0.6, 0.9), Color(0.85, 0.4, 0.3), Color(0.5, 0.8, 0.6), Color(0.9, 0.85, 0.6)]
+			for i in 4:
+				var a := Node3D.new()
+				a.rotation.y = i * 1.7
+				arms.add_child(a)
+				var r := 0.05 + i * 0.03
+				_box(a, Vector3(r, 0.002, 0.002), _mat(BRASS, 0.3, 0.9), Vector3(r / 2.0, -0.01 * i, 0))
+				_ball(a, 0.008 + 0.002 * (i % 2), _mat(cols[i], 0.4, 0.1, 0.3), Vector3(r, -0.01 * i, 0))
+		"lamp":
+			_cyl(n, 0.03, 0.04, 0.015, _mat(BRASS, 0.3, 0.85), Vector3(0, 0.0075, 0))
+			_cyl(n, 0.008, 0.008, 0.06, _mat(BRASS, 0.3, 0.85), Vector3(0, 0.045, 0))
+			_ball(n, 0.035, _mat(GLASS, 0.05, 0.0, 0.0, 0.25), Vector3(0, 0.1, 0), Vector3(1, 1.25, 1))
+			var f := _ball(n, 0.012, _mat(Color(1.0, 0.7, 0.35), 0.5, 0.0, 4.0), Vector3(0, 0.095, 0), Vector3(1, 1.6, 1))
+			f.name = "Flame"
+			var lt := OmniLight3D.new()
+			lt.name = "Light"
+			lt.position = Vector3(0, 0.12, 0)
+			lt.omni_range = 2.2
+			lt.light_energy = 0.0
+			lt.light_color = Color(1.0, 0.7, 0.4)
+			lt.shadow_enabled = false
+			n.add_child(lt)
+			f.visible = false
+		"bird":
+			var b := Node3D.new()
+			b.name = "Bird"
+			n.add_child(b)
+			var m := _mat(Color(0.95, 0.93, 0.86), 0.9)
+			var wl := _box(b, Vector3(0.07, 0.001, 0.05), m, Vector3(0, 0.02, -0.025), Vector3(0.5, 0, 0))
+			var wr := _box(b, Vector3(0.07, 0.001, 0.05), m, Vector3(0, 0.02, 0.025), Vector3(-0.5, 0, 0))
+			wl.name = "WingL"
+			wr.name = "WingR"
+			_cyl(b, 0.0, 0.012, 0.09, m, Vector3(0, 0.012, 0), Vector3(0, 0, -PI / 2), 3)
+		"hourglass":
+			var g := Node3D.new()
+			g.name = "Glass"
+			g.position = Vector3(0, 0.075, 0)
+			n.add_child(g)
+			_cyl(g, 0.04, 0.04, 0.008, _mat(DARKWOOD, 0.5), Vector3(0, 0.07, 0))
+			_cyl(g, 0.04, 0.04, 0.008, _mat(DARKWOOD, 0.5), Vector3(0, -0.07, 0))
+			for k in 3:
+				_cyl(g, 0.003, 0.003, 0.14, _mat(DARKWOOD, 0.5), Vector3(cos(k * TAU / 3) * 0.033, 0, sin(k * TAU / 3) * 0.033))
+			_cyl(g, 0.004, 0.026, 0.065, _mat(GLASS, 0.02, 0.0, 0.0, 0.3), Vector3(0, 0.032, 0))
+			_cyl(g, 0.026, 0.004, 0.065, _mat(GLASS, 0.02, 0.0, 0.0, 0.3), Vector3(0, -0.032, 0))
+			var s := _cyl(g, 0.02, 0.003, 0.03, _mat(Color(0.85, 0.7, 0.45), 0.9), Vector3(0, -0.05, 0))
+			s.name = "Sand"
+		"fern":
+			_cyl(n, 0.05, 0.04, 0.07, _mat(Color(0.6, 0.35, 0.22), 0.85), Vector3(0, 0.035, 0))
+			var f := Node3D.new()
+			f.name = "Fronds"
+			f.position = Vector3(0, 0.07, 0)
+			n.add_child(f)
+			for i in 7:
+				var a := Node3D.new()
+				a.rotation = Vector3(0.6 + rng.randf() * 0.3, i * TAU / 7.0, 0)
+				f.add_child(a)
+				_ball(a, 0.05, _mat(Color(0.25, 0.5, 0.22), 0.8), Vector3(0, 0.06, 0), Vector3(0.25, 1.4, 0.06))
+		"musicbox":
+			_box(n, Vector3(0.12, 0.06, 0.08), _mat(Color(0.45, 0.2, 0.18), 0.4), Vector3(0, 0.03, 0))
+			_box(n, Vector3(0.124, 0.004, 0.084), _mat(BRASS, 0.3, 0.85), Vector3(0, 0.061, 0))
+			var d := Node3D.new()
+			d.name = "Dancer"
+			d.position = Vector3(0, 0.063, 0)
+			n.add_child(d)
+			_cyl(d, 0.0, 0.016, 0.03, _mat(Color(0.9, 0.75, 0.8), 0.6), Vector3(0, 0.015, 0))
+			_ball(d, 0.007, _mat(Color(0.95, 0.85, 0.75), 0.6), Vector3(0, 0.036, 0))
+			_cyl(n, 0.004, 0.004, 0.03, _mat(BRASS, 0.3, 0.85), Vector3(0.07, 0.03, 0), Vector3(0, 0, PI / 2))
+		"key":
+			var k := Node3D.new()
+			k.name = "Key"
+			k.position = Vector3(0, 0.12 if not on_wall else 0.0, 0.0 if not on_wall else 0.12)
+			n.add_child(k)
+			var m := _mat(Color(0.85, 0.7, 0.35), 0.25, 0.9, 0.4)
+			_ring(k, 0.018, 0.005, m, Vector3(0, 0.035, 0), Vector3(0, 0, 0))
+			_cyl(k, 0.0035, 0.0035, 0.07, m)
+			_box(k, Vector3(0.016, 0.006, 0.004), m, Vector3(0.008, -0.03, 0))
+			_box(k, Vector3(0.01, 0.005, 0.004), m, Vector3(0.006, -0.018, 0))
+		"candles":
+			for i in 3:
+				var c := Node3D.new()
+				c.name = "C%d" % i
+				c.position = Vector3((i - 1) * 0.09, 0.22 + 0.04 * (i % 2), 0)
+				n.add_child(c)
+				_cyl(c, 0.011, 0.012, 0.08 + 0.02 * i, _mat(Color(0.95, 0.92, 0.84), 0.6))
+				var f := _ball(c, 0.007, _mat(Color(1.0, 0.75, 0.35), 0.5, 0.0, 5.0), Vector3(0, 0.055 + 0.01 * i, 0), Vector3(1, 1.8, 1))
+				f.name = "Flame"
+				f.visible = false
+			var lt := OmniLight3D.new()
+			lt.name = "Light"
+			lt.position = Vector3(0, 0.3, 0)
+			lt.omni_range = 2.5
+			lt.light_energy = 0.0
+			lt.light_color = Color(1.0, 0.72, 0.42)
+			n.add_child(lt)
+		"broom":
+			var b := Node3D.new()
+			b.name = "Broom"
+			n.add_child(b)
+			b.rotation.z = 0.25
+			_cyl(b, 0.012, 0.012, 1.0, _mat(WOOD, 0.7), Vector3(0, 0.6, 0))
+			_cyl(b, 0.02, 0.075, 0.22, _mat(Color(0.75, 0.6, 0.3), 0.95), Vector3(0, 0.11, 0))
+			_cyl(b, 0.024, 0.024, 0.02, _mat(Color(0.5, 0.15, 0.12), 0.7), Vector3(0, 0.2, 0))
+		"inkwell":
+			_cyl(n, 0.03, 0.035, 0.04, _mat(Color(0.12, 0.14, 0.2), 0.15, 0.1, 0.0, 0.9), Vector3(0, 0.02, 0))
+			_cyl(n, 0.012, 0.014, 0.012, _mat(Color(0.12, 0.14, 0.2), 0.15), Vector3(0, 0.046, 0))
+			var w := Node3D.new()
+			w.name = "InkWren"
+			w.position = Vector3(0, 0.03, 0)
+			w.visible = false
+			n.add_child(w)
+			var m := _mat(Color(0.05, 0.05, 0.12), 0.1, 0.2)
+			_ball(w, 0.014, m, Vector3(0, 0.0, 0), Vector3(1.2, 0.9, 0.9))
+			_ball(w, 0.009, m, Vector3(0.014, 0.01, 0))
+			_box(w, Vector3(0.02, 0.004, 0.008), m, Vector3(-0.02, 0.01, 0), Vector3(0, 0, 0.8))
+		"compass":
+			_cyl(n, 0.04, 0.042, 0.015, _mat(BRASS, 0.3, 0.85), Vector3(0, 0.0075, 0))
+			_cyl(n, 0.035, 0.035, 0.002, _mat(PAPER, 0.8), Vector3(0, 0.0155, 0))
+			_cyl(n, 0.036, 0.036, 0.004, _mat(GLASS, 0.02, 0.0, 0.0, 0.2), Vector3(0, 0.02, 0))
+			var nd := Node3D.new()
+			nd.name = "Needle"
+			nd.position = Vector3(0, 0.017, 0)
+			n.add_child(nd)
+			_box(nd, Vector3(0.004, 0.002, 0.03), _mat(Color(0.7, 0.12, 0.1), 0.4), Vector3(0, 0, -0.015))
+			_box(nd, Vector3(0.004, 0.002, 0.03), _mat(Color(0.2, 0.2, 0.25), 0.4), Vector3(0, 0, 0.015))
+		"motejar":
+			_cyl(n, 0.045, 0.045, 0.13, _mat(GLASS, 0.05, 0.0, 0.0, 0.22), Vector3(0, 0.065, 0))
+			var lid := _cyl(n, 0.047, 0.047, 0.015, _mat(BRASS, 0.35, 0.85), Vector3(0, 0.137, 0))
+			lid.name = "Lid"
+			var ms := Node3D.new()
+			ms.name = "Motes"
+			n.add_child(ms)
+			for i in 12:
+				var m := _ball(ms, 0.006, _mat(Color(0.75, 1.0, 0.55), 0.5, 0.0, 6.0), Vector3(rng.randf_range(-0.025, 0.025), 0.03 + rng.randf() * 0.08, rng.randf_range(-0.025, 0.025)))
+				m.set_meta("home", m.position)
+				m.set_meta("seed", rng.randf() * 100.0)
+		"cloudjar":
+			_cyl(n, 0.055, 0.055, 0.16, _mat(GLASS, 0.05, 0.0, 0.0, 0.2), Vector3(0, 0.08, 0))
+			_cyl(n, 0.05, 0.052, 0.02, _mat(Color(0.6, 0.45, 0.3), 0.9), Vector3(0, 0.17, 0))
+			var cl := Node3D.new()
+			cl.name = "Cloud"
+			cl.position = Vector3(0, 0.12, 0)
+			n.add_child(cl)
+			for i in 5:
+				_ball(cl, 0.018 + rng.randf() * 0.008, _mat(Color(0.75, 0.77, 0.82), 0.9), Vector3(rng.randf_range(-0.025, 0.025), rng.randf_range(-0.005, 0.008), rng.randf_range(-0.02, 0.02)))
+			var rain := Node3D.new()
+			rain.name = "Rain"
+			n.add_child(rain)
+			for i in 10:
+				var d := _box(rain, Vector3(0.0012, 0.012, 0.0012), _mat(Color(0.7, 0.8, 0.95), 0.1, 0.0, 0.5, 0.7), Vector3(rng.randf_range(-0.03, 0.03), 0.1, rng.randf_range(-0.03, 0.03)))
+				d.set_meta("seed", rng.randf())
+			var lt := OmniLight3D.new()
+			lt.name = "Flash"
+			lt.position = Vector3(0, 0.12, 0)
+			lt.omni_range = 1.2
+			lt.light_energy = 0.0
+			lt.light_color = Color(0.8, 0.85, 1.0)
+			n.add_child(lt)
+		"portrait":
+			_box(n, Vector3(0.34, 0.42, 0.03), _mat(Color(0.55, 0.4, 0.15), 0.35, 0.6), Vector3(0, 0, 0.015))
+			_box(n, Vector3(0.28, 0.36, 0.003), _mat(_tint(it, Color(0.2, 0.22, 0.18)), 0.85), Vector3(0, 0, 0.031))
+			var face := _tint(it, Color(0.2, 0.22, 0.18)).lightened(0.55)
+			_ball(n, 0.05, _mat(face, 0.9), Vector3(0, 0.04, 0.032), Vector3(1, 1.25, 0.05))
+			_ball(n, 0.1, _mat(_tint(it, Color(0.2, 0.22, 0.18)).darkened(0.3), 0.9), Vector3(0, -0.12, 0.032), Vector3(1, 0.6, 0.05))
+			_box(n, Vector3(0.12, 0.025, 0.004), _mat(BRASS, 0.3, 0.85), Vector3(0, -0.195, 0.032))
+			if words != "":
+				_text(n, words, 0.00018, Color(0.2, 0.12, 0.04), Vector3(0, -0.195, 0.0345), 0.115)
+			var z := _text(n, "z", 0.001, Color(0.95, 0.92, 0.85, 0.8), Vector3(0.06, 0.1, 0.05))
+			z.name = "Z"
+			z.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		"puzzlebox", "riddlebox", "box":
+			_chest(n, it, kind)
+		"panel", "stone", "drawer":
+			pass        # built by _secret, which knows what it hides
+		"keepsake":
+			_keepsake(n, it)
+		_:
+			_curio(n, it)
+
+func _hue(s: String) -> Color:
+	var h := float(hash(s) % 1000) / 1000.0
+	return Color.from_hsv(h, 0.45, 0.42)
+
+func _book(n: Node3D, c: Color, at: Vector3, yaw: float, t := 0.04) -> void:
+	var b := Node3D.new()
+	b.position = at
+	b.rotation.y = yaw
+	n.add_child(b)
+	_box(b, Vector3(0.16, t, 0.22), _mat(c, 0.75), Vector3(0, t / 2.0, 0))
+	_box(b, Vector3(0.152, t - 0.006, 0.214), _mat(PAPER, 0.95), Vector3(0.006, t / 2.0, 0))
+	_box(b, Vector3(0.004, t + 0.001, 0.222), _mat(c.darkened(0.25), 0.6), Vector3(-0.079, t / 2.0, 0))
+
+func _curio(n: Node3D, it: Dictionary) -> void:
+	var name_: String = str(it.get("name", it.get("label", ""))).to_lower()
+	var brass := _mat(BRASS, 0.3, 0.85)
+	if "feather" in name_:
+		_ball(n, 0.04, _mat(_tint(it, Color(0.35, 0.3, 0.25)), 0.8), Vector3(0, 0.004, 0), Vector3(0.25, 0.04, 1.5)).rotation.y = 0.4
+	elif "shell" in name_:
+		_ball(n, 0.03, _mat(Color(0.95, 0.85, 0.8), 0.5), Vector3(0, 0.012, 0), Vector3(1, 0.45, 0.8))
+	elif "key" in name_:
+		_ring(n, 0.012, 0.004, brass, Vector3(-0.03, 0.004, 0), Vector3(PI / 2, 0, 0))
+		_cyl(n, 0.003, 0.003, 0.05, brass, Vector3(0.0, 0.004, 0), Vector3(0, 0, PI / 2))
+	elif "marble" in name_ or "pearl" in name_ or "bead" in name_:
+		_ball(n, 0.012, _mat(_tint(it, Color(0.4, 0.6, 0.9)), 0.05, 0.0, 0.2, 0.8), Vector3(0, 0.012, 0))
+	elif "ring" in name_:
+		_ring(n, 0.012, 0.003, brass, Vector3(0, 0.003, 0), Vector3(PI / 2, 0, 0))
+	elif "thimble" in name_ or "cup" in name_:
+		_cyl(n, 0.009, 0.011, 0.02, brass, Vector3(0, 0.01, 0))
+	elif "spoon" in name_:
+		_ball(n, 0.015, brass, Vector3(-0.04, 0.005, 0), Vector3(1.4, 0.3, 1))
+		_box(n, Vector3(0.08, 0.003, 0.008), brass, Vector3(0.015, 0.006, 0))
+	elif "acorn" in name_ or "seed" in name_ or "nut" in name_:
+		_ball(n, 0.012, _mat(Color(0.5, 0.33, 0.15), 0.6), Vector3(0, 0.012, 0), Vector3(1, 1.3, 1))
+		_ball(n, 0.012, _mat(Color(0.35, 0.25, 0.12), 0.9), Vector3(0, 0.022, 0), Vector3(1.05, 0.5, 1.05))
+	elif "button" in name_ or "coin" in name_ or "token" in name_ or "medal" in name_:
+		_cyl(n, 0.014, 0.014, 0.004, brass, Vector3(0, 0.002, 0))
+	elif "glove" in name_ or "mitten" in name_ or "sock" in name_ or "ribbon" in name_ or "scarf" in name_ or "handkerchief" in name_:
+		_box(n, Vector3(0.1, 0.008, 0.06), _mat(_tint(it, _hue(str(it.get("id", it.get("name", ""))))), 0.95), Vector3(0, 0.004, 0), Vector3(0, 0.3, 0.05))
+	elif "stone" in name_ or "pebble" in name_ or "rock" in name_ or "crystal" in name_:
+		_ball(n, 0.022, _mat(_tint(it, Color(0.45, 0.45, 0.5)), 0.6 if not "crystal" in name_ else 0.1, 0.0, 0.0 if not "crystal" in name_ else 0.6), Vector3(0, 0.012, 0), Vector3(1.2, 0.7, 0.9))
+	elif "pencil" in name_ or "pen" in name_ or "quill" in name_ or "wand" in name_ or "stick" in name_ or "needle" in name_:
+		_cyl(n, 0.004, 0.004, 0.16, _mat(_tint(it, Color(0.6, 0.45, 0.2)), 0.6), Vector3(0, 0.004, 0), Vector3(0, 0.5, PI / 2))
+	elif "spectacles" in name_ or "glasses" in name_ or "lens" in name_ or "monocle" in name_:
+		_ring(n, 0.018, 0.002, brass, Vector3(-0.022, 0.004, 0), Vector3(PI / 2, 0, 0))
+		_ring(n, 0.018, 0.002, brass, Vector3(0.022, 0.004, 0), Vector3(PI / 2, 0, 0))
+	elif "bottle" in name_ or "vial" in name_ or "flask" in name_:
+		_cyl(n, 0.018, 0.018, 0.07, _mat(_tint(it, Color(0.3, 0.55, 0.4)), 0.05, 0.0, 0.2, 0.6), Vector3(0, 0.035, 0))
+		_cyl(n, 0.006, 0.006, 0.02, _mat(Color(0.6, 0.45, 0.3), 0.9), Vector3(0, 0.078, 0))
+	elif "candle" in name_:
+		_cyl(n, 0.012, 0.013, 0.05, _mat(_tint(it, Color(0.92, 0.88, 0.78)), 0.6), Vector3(0, 0.025, 0))
+	elif "flower" in name_ or "petal" in name_ or "leaf" in name_ or "sprig" in name_ or "blossom" in name_:
+		_ball(n, 0.02, _mat(_tint(it, Color(0.75, 0.45, 0.65)), 0.8), Vector3(0, 0.006, 0), Vector3(1, 0.25, 1))
+		_box(n, Vector3(0.07, 0.003, 0.003), _mat(Color(0.3, 0.45, 0.2), 0.8), Vector3(0.04, 0.003, 0))
+	else:
+		_box(n, Vector3(0.05, 0.03, 0.04), _mat(_tint(it, Color(0.5, 0.32, 0.2)), 0.6), Vector3(0, 0.015, 0))
+		_box(n, Vector3(0.052, 0.004, 0.042), brass, Vector3(0, 0.031, 0))
+
+func _chest(n: Node3D, it: Dictionary, kind: String) -> void:
+	var on_wall: bool = n.get_meta("on", "surface") == "wall"
+	var root := Node3D.new()
+	root.name = "Chest"
+	n.add_child(root)
+	if on_wall:
+		root.position = Vector3(0, -0.22, 0.1)      # a little shelf of its own under it
+		_box(n, Vector3(0.28, 0.02, 0.2), _mat(DARKWOOD, 0.6), Vector3(0, -0.23, 0.1))
+	var wood := _mat(_tint(it, Color(0.38, 0.22, 0.12)), 0.5)
+	_box(root, Vector3(0.2, 0.1, 0.14), wood, Vector3(0, 0.05, 0))
+	_box(root, Vector3(0.18, 0.004, 0.12), _mat(Color(0.25, 0.05, 0.08), 0.95), Vector3(0, 0.099, 0))
+	var lid := Node3D.new()
+	lid.name = "Lid"
+	lid.position = Vector3(0, 0.1, -0.07)
+	root.add_child(lid)
+	_box(lid, Vector3(0.205, 0.03, 0.145), wood, Vector3(0, 0.015, 0.0725))
+	_box(lid, Vector3(0.21, 0.006, 0.02), _mat(BRASS, 0.3, 0.85), Vector3(0, 0.03, 0.0725))
+	if kind == "puzzlebox" or kind == "riddlebox":
+		_box(root, Vector3(0.16, 0.05, 0.004), _mat(BRASS, 0.35, 0.8), Vector3(0, 0.05, 0.071))
+
+func _keepsake(n: Node3D, it: Dictionary) -> void:
+	var g := Node3D.new()
+	g.name = "Glint"
+	n.add_child(g)
+	_curio(g, it)
+	var lt := OmniLight3D.new()
+	lt.position = Vector3(0, 0.1, 0.05)
+	lt.omni_range = 0.6
+	lt.light_energy = 0.4
+	lt.light_color = Color(1.0, 0.85, 0.55)
+	n.add_child(lt)
+
+func _magic_chime(n: Node3D, on_wall: bool) -> void:
+	var top := Node3D.new()
+	top.name = "Chime"
+	top.position = Vector3(0, 0.45, 0.12) if on_wall else Vector3(0, 0.35, 0)
+	n.add_child(top)
+	if on_wall:
+		_box(n, Vector3(0.012, 0.012, 0.14), _mat(DARKWOOD, 0.6), Vector3(0, 0.46, 0.06))
+	else:
+		_cyl(n, 0.05, 0.06, 0.015, _mat(DARKWOOD, 0.6), Vector3(0, 0.0075, 0))
+		_cyl(n, 0.005, 0.005, 0.36, _mat(DARKWOOD, 0.6), Vector3(0, 0.18, 0))
+		_box(n, Vector3(0.1, 0.008, 0.008), _mat(DARKWOOD, 0.6), Vector3(0.05, 0.36, 0))
+		top.position = Vector3(0.1, 0.35, 0)
+	_cyl(top, 0.035, 0.035, 0.008, _mat(BRASS, 0.3, 0.85))
+	for i in 5:
+		var rod := Node3D.new()
+		rod.name = "Rod%d" % i
+		rod.position = Vector3(cos(i * TAU / 5) * 0.025, -0.01, sin(i * TAU / 5) * 0.025)
+		top.add_child(rod)
+		var h := 0.06 + i * 0.015
+		_cyl(rod, 0.0035, 0.0035, h, _mat(Color(0.75, 0.88, 0.95), 0.05, 0.3, 0.3, 0.75), Vector3(0, -h / 2.0, 0))
+
+# ================================================================== the working magic
+
+func _magic(it: Dictionary, n: Node3D) -> void:
+	var l: Dictionary = {}
+	for x in live:
+		if x.node == n:
+			l = x
+	if l.is_empty() or l.busy > 0.0:
+		return
+	var lines: Array = it.get("lines", [])
+	var say: String = lines[l.get("n", 0) % lines.size()] if not lines.is_empty() else it.get("say", "")
+	l["n"] = l.get("n", 0) + 1
+	l.t = 0.0
+	match it.prop:
+		"chime":
+			l.busy = 3.0
+			for i in 3:
+				get_tree().create_timer(i * 0.35).timeout.connect(func(): _sound(n, "wings/chime.ogg", -6.0, [1.0, 1.26, 1.5, 1.12, 1.68][(l.n + i) % 5]))
+		"quill":
+			l.busy = 0.1 + say.length() * 0.06
+			l["write"] = say
+			n.get_node("Writing").text = ""
+			_sound(n, "wings/paper/paper_handle.ogg", -12.0)
+			say = ""
+		"teacup":
+			l.busy = 5.0
+			_sound(n, "cup_clink_1.ogg", -10.0)
+		"globe":
+			l.busy = 6.0
+		"orrery":
+			l.busy = 6.0
+			_sound(n, "wings/chime.ogg", -14.0, 0.8)
+		"lamp":
+			l["colour"] = (l.get("colour", -1) + 1) % 6
+			_sound(n, "wings/candle/wick_catch.ogg", -10.0)
+			_lamp(n, l.colour)
+		"bird":
+			l.busy = 9.0
+			_sound(n, "wings/paper/paper_handle.ogg", -10.0, 1.3)
+		"hourglass":
+			l.busy = 2.0
+			l["flip"] = l.get("flip", 0) + 1
+		"fern":
+			l.busy = 2.5
+		"musicbox":
+			l.busy = 16.0
+			_sound(n, "music_box_lullaby.ogg", -10.0)
+		"bell":
+			l.busy = 1.5
+			_sound(n, "wings/chime.ogg", -4.0, 2.0)
+		"key":
+			l.busy = 7.0
+			l["to"] = _unsolved_near(n)
+		"candles":
+			l["lit"] = not l.get("lit", false)
+			l.busy = 1.2
+			_sound(n, "wings/candle/match_strike.ogg" if l.lit else "wings/candle/candle_blow_out.ogg", -10.0)
+		"broom":
+			l.busy = 7.0
+		"inkwell":
+			l.busy = 4.0
+		"compass":
+			l.busy = 2.0
+		"motejar":
+			l.busy = 12.0
+			_sound(n, "wings/chime.ogg", -16.0, 1.8)
+		"cloudjar":
+			l.busy = 1.2
+			_sound(n, "wings/weather/thunder_distant.ogg", -14.0)
+		"portrait":
+			l.busy = 4.0
+	_say(say)
+
+const LAMP := [Color(1.0, 0.7, 0.4), Color(1.0, 0.55, 0.65), Color(0.5, 0.65, 1.0), Color(0.55, 1.0, 0.6), Color(0.85, 0.6, 1.0)]
+func _lamp(n: Node3D, c: int) -> void:
+	var f: MeshInstance3D = n.get_node("Flame")
+	var lt: OmniLight3D = n.get_node("Light")
+	if c >= LAMP.size():
+		f.visible = false
+		lt.light_energy = 0.0
+		return
+	f.visible = true
+	f.material_override = _mat(LAMP[c], 0.5, 0.0, 4.0)
+	lt.light_color = LAMP[c]
+	lt.light_energy = 0.7
+
+## the nearest secret here not yet found, for the floating key to drift toward
+func _unsolved_near(n: Node3D) -> Vector3:
+	var best := Vector3.INF
+	for sid in secrets:
+		if is_found(sid):
+			continue
+		var s: Dictionary = secrets[sid]
+		var k: int = memory.steps.get(sid, 0)
+		var at: Node3D = s.steps[k] if k < s.steps.size() else s.mech
+		if at == null:
+			continue
+		var p := at.global_position + Vector3(0, 0.15, 0)
+		if best == Vector3.INF or p.distance_to(n.global_position) < best.distance_to(n.global_position):
+			best = p
+	return best
+
+func _animate(l: Dictionary, dt: float) -> void:
+	var n: Node3D = l.node
+	if not is_instance_valid(n):
+		return
+	l.t += dt
+	var busy: float = l.busy
+	l.busy = maxf(0.0, busy - dt)
+	var cam := get_viewport().get_camera_3d()
+	match l.kind:
+		"chime":
+			var top: Node3D = n.get_node("Chime")
+			var amp := 0.06 + (0.5 * busy / 3.0 if busy > 0.0 else 0.0)
+			for i in 5:
+				var rod: Node3D = top.get_node("Rod%d" % i)
+				rod.rotation = Vector3(sin(clock * (1.7 + i * 0.3) + i) * amp, 0, cos(clock * (1.3 + i * 0.2) + i * 2.0) * amp)
+		"quill":
+			var q: Node3D = n.get_node("Quill")
+			if busy > 0.0 and l.has("write"):
+				var s: String = l.write
+				var k := int((l.t) / 0.06)
+				n.get_node("Writing").text = s.substr(0, mini(k, s.length()))
+				q.position = Vector3(-0.05 + fmod(k * 0.004, 0.11), 0.03 + sin(clock * 30.0) * 0.004, 0.03 - (k / 28) * 0.012)
+				q.rotation.z = sin(clock * 25.0) * 0.15
+			else:
+				q.position = q.position.lerp(Vector3(0.02, 0.09 + sin(clock * 1.5) * 0.01, 0.0), minf(1.0, dt * 2.0))
+				q.rotation.z = sin(clock * 0.9) * 0.08
+		"teacup":
+			var tea: Node3D = n.get_node("Tea")
+			var full := 1.0 - busy / 5.0 if busy > 0.0 else (1.0 if l.get("n", 0) > 0 else 0.0)
+			tea.position.y = 0.012 + 0.04 * clampf(full * 1.5, 0.0, 1.0)
+			tea.scale = Vector3.ONE * (0.75 + 0.25 * clampf(full * 1.5, 0.0, 1.0))
+			if busy > 0.0 and fmod(l.t, 0.25) < dt:
+				_wisp(n, Vector3(0, 0.06, 0))
+		"globe":
+			var f: Node3D = n.get_node("Flakes")
+			for c in f.get_children():
+				var p: Vector3 = c.position
+				if busy > 0.0:
+					var a := clock * 2.0 + c.get_index()
+					var r := 0.02 + 0.012 * sin(c.get_index())
+					c.position = p.lerp(Vector3(cos(a) * r, sin(a * 0.7 + c.get_index()) * 0.03, sin(a) * r), minf(1.0, dt * 3.0))
+				else:
+					c.position.y = maxf(-0.038, p.y - dt * 0.01)
+		"orrery":
+			n.get_node("Spin").rotation.y += dt * (0.15 + busy * 0.8)
+			for i in n.get_node("Spin").get_child_count():
+				n.get_node("Spin").get_child(i).rotation.y += dt * (0.3 / (i + 1)) * (1.0 + busy)
+		"bird":
+			var b: Node3D = n.get_node("Bird")
+			var flap := sin(clock * (18.0 if busy > 0.0 else 0.0))
+			b.get_node("WingL").rotation.x = 0.5 + flap * 0.7
+			b.get_node("WingR").rotation.x = -0.5 - flap * 0.7
+			if busy > 0.0:
+				var k := (9.0 - busy) / 9.0
+				var a := k * TAU * 1.5
+				var lift := sin(k * PI) * 0.6
+				b.position = Vector3(sin(a) * 0.7 * sin(k * PI), lift + sin(clock * 3.0) * 0.03, (cos(a) - 1.0) * 0.5 * sin(k * PI))
+				b.rotation.y = -a + PI / 2.0
+			else:
+				b.position = b.position.lerp(Vector3.ZERO, minf(1.0, dt * 3.0))
+				b.rotation.y = lerp_angle(b.rotation.y, 0.0, minf(1.0, dt * 3.0))
+		"hourglass":
+			var g: Node3D = n.get_node("Glass")
+			var want: float = PI * (int(l.get("flip", 0)) % 2)
+			g.rotation.z = lerp_angle(g.rotation.z, want, minf(1.0, dt * 3.0))
+		"fern":
+			var f: Node3D = n.get_node("Fronds")
+			if cam != null and cam.global_position.distance_to(n.global_position) < 2.5:
+				var to := n.to_local(cam.global_position)
+				f.rotation.x = lerpf(f.rotation.x, clampf(-to.z * 0.12, -0.25, 0.25), minf(1.0, dt * 1.5))
+				f.rotation.z = lerpf(f.rotation.z, clampf(to.x * 0.12, -0.25, 0.25), minf(1.0, dt * 1.5))
+			var curl := 1.0 - 0.35 * sin(clampf(busy / 2.5, 0.0, 1.0) * PI)
+			f.scale = Vector3(1.0, curl, 1.0)
+			f.rotation.y += dt * 0.05
+		"musicbox":
+			if busy > 0.0:
+				n.get_node("Dancer").rotation.y += dt * 2.5
+		"bell":
+			n.get_node("Swing").rotation.z = sin(clock * 22.0) * 0.4 * (busy / 1.5)
+		"key":
+			var k: Node3D = n.get_node("Key")
+			k.rotation.y += dt * 0.8
+			var home := Vector3(0, 0.12, 0) if n.get_meta("on", "surface") != "wall" else Vector3(0, 0, 0.12)
+			if busy > 0.0 and l.get("to", Vector3.INF) != Vector3.INF:
+				var there: Vector3 = n.to_local(l.to)
+				var w := sin(clamp((7.0 - busy) / 7.0, 0.0, 1.0) * PI)
+				k.position = home.lerp(there, w) + Vector3(0, sin(clock * 2.0) * 0.02, 0)
+			else:
+				k.position = home + Vector3(0, sin(clock * 1.6) * 0.015, 0)
+		"candles":
+			var lit: bool = l.get("lit", false)
+			for i in 3:
+				var c: Node3D = n.get_node("C%d" % i)
+				c.position.y = 0.22 + 0.04 * (i % 2) + sin(clock * 0.8 + i * 2.0) * 0.012
+				var f: Node3D = c.get_node("Flame")
+				f.visible = lit and (1.2 - busy) > i * 0.35
+				if f.visible:
+					f.scale = Vector3(1, 1.8 + sin(clock * 13.0 + i) * 0.25, 1)
+			var lt: OmniLight3D = n.get_node("Light")
+			lt.light_energy = lerpf(lt.light_energy, 0.8 if lit else 0.0, minf(1.0, dt * 3.0))
+		"broom":
+			var b: Node3D = n.get_node("Broom")
+			if busy > 0.0:
+				var a := (7.0 - busy) * 1.2
+				var w := sin(clampf((7.0 - busy) / 7.0, 0.0, 1.0) * PI)
+				b.position = Vector3(sin(a) * 0.35, 0, (cos(a) - 1.0) * 0.35) * w
+				b.rotation = Vector3(sin(clock * 9.0) * 0.25 * w, -a, 0.25 * (1.0 - w))
+			else:
+				b.position = b.position.lerp(Vector3.ZERO, minf(1.0, dt * 2.0))
+				b.rotation = b.rotation.lerp(Vector3(0, 0, 0.25), minf(1.0, dt * 2.0))
+		"inkwell":
+			var w: Node3D = n.get_node("InkWren")
+			w.visible = busy > 0.0
+			if busy > 0.0:
+				var k := (4.0 - busy) / 4.0
+				w.position = Vector3(sin(k * 9.0) * 0.03 * k, 0.03 + sin(k * PI) * 0.06 + absf(sin(k * 18.0)) * 0.015, cos(k * 9.0) * 0.03 * k)
+				w.rotation.y = k * 9.0
+				w.scale = Vector3.ONE * sin(k * PI)
+		"compass":
+			var nd: Node3D = n.get_node("Needle")
+			var home := _home_dir(n)
+			nd.rotation.y = lerp_angle(nd.rotation.y, home + sin(clock * 2.3) * 0.08 + (sin(clock * 20.0) * 0.6 * busy / 2.0), minf(1.0, dt * 2.0))
+		"motejar":
+			var lid: Node3D = n.get_node("Lid")
+			var open := busy > 1.0
+			lid.position = lid.position.lerp(Vector3(0.06, 0.15, 0.0) if open else Vector3(0, 0.137, 0), minf(1.0, dt * 3.0))
+			for m in n.get_node("Motes").get_children():
+				var s: float = m.get_meta("seed")
+				var home: Vector3 = m.get_meta("home")
+				if busy > 0.0:
+					var k := clampf((12.0 - busy) / 12.0, 0.0, 1.0)
+					var w := sin(k * PI)
+					var out := Vector3(sin(clock * 0.5 + s) * 0.6, 0.25 + sin(clock * 0.7 + s * 2.0) * 0.25, cos(clock * 0.4 + s) * 0.6)
+					m.position = home.lerp(out, w)
+				else:
+					m.position = home + Vector3(sin(clock + s) * 0.006, sin(clock * 1.3 + s) * 0.008, 0)
+		"cloudjar":
+			var cl: Node3D = n.get_node("Cloud")
+			cl.position.x = sin(clock * 0.4) * 0.01
+			for d in n.get_node("Rain").get_children():
+				var s: float = d.get_meta("seed")
+				d.position.y = 0.1 - fmod(clock * 0.25 + s, 1.0) * 0.095
+			var f: OmniLight3D = n.get_node("Flash")
+			f.light_energy = (1.5 if fmod(busy, 0.3) > 0.15 else 0.0) if busy > 0.0 else 0.0
+		"portrait":
+			var z: Label3D = n.get_node("Z")
+			z.visible = busy <= 0.0
+			z.position = Vector3(0.06 + sin(clock) * 0.01, 0.1 + fmod(clock * 0.03, 0.06), 0.05)
+			z.modulate.a = 0.8 - fmod(clock * 0.03, 0.06) * 10.0
+
+func _wisp(n: Node3D, at: Vector3) -> void:
+	var w := _ball(n, 0.012, _mat(Color(1, 1, 1), 1.0, 0.0, 0.0, 0.25), at)
+	var t := create_tween()
+	t.set_parallel(true)
+	t.tween_property(w, "position", at + Vector3(rng.randf_range(-0.02, 0.02), 0.18, rng.randf_range(-0.02, 0.02)), 1.6)
+	t.tween_property(w, "scale", Vector3.ONE * 3.0, 1.6)
+	t.chain().tween_callback(w.queue_free)
+
+## Wren Tower from here, as the compass in each room points: the castle's plan (data/castle.json) has every room's place
+func _home_dir(n: Node3D) -> float:
+	if circle:
+		return clock * 0.05      # at home it turns slowly round, content
+	var c = JSON.parse_string(FileAccess.get_file_as_string("res://data/castle.json"))
+	if c == null or not c.rooms.has(room_id):
+		return 0.0
+	var here: Array = c.rooms[room_id].at
+	var home: Array = c.rooms.circle.at
+	var to := Vector3(home[0] - here[0], 0, home[2] - here[2])
+	var local := n.global_basis.inverse() * to
+	return atan2(-local.x, -local.z)
+
+# ================================================================== the finding charm
+
+var _glints: Array = []
+func _shimmer() -> void:
+	if shimmer_t <= 0.0:
+		if not _glints.is_empty():
+			for g in _glints:
+				if is_instance_valid(g):
+					g.queue_free()
+			_glints.clear()
+		return
+	if _glints.is_empty():
+		for en in entries:
+			var id: String = en.id
+			if is_found(id) or id.begins_with("step_") and false:
+				continue
+			var n: Node3D = en.node
+			if not is_instance_valid(n) or not n.is_visible_in_tree():
+				continue
+			var g := OmniLight3D.new()
+			g.omni_range = 0.5
+			g.light_color = Color(0.75, 0.9, 1.0)
+			g.position = en.off + Vector3(0, 0.08, 0)
+			n.add_child(g)
+			_glints.append(g)
+	for g in _glints:
+		if is_instance_valid(g):
+			g.light_energy = 0.6 * (0.5 + 0.5 * sin(clock * 4.0 + g.get_instance_id() % 7)) * minf(1.0, shimmer_t / 3.0)
+
+# ================================================================== tarot
+
+func _tarot(it: Dictionary, n: Node3D) -> void:
+	var cards: Array = it.cards
+	var spread: Array = it.spreads.pick_random()
+	var drawn := []
+	var pool := range(cards.size())
+	pool.shuffle()
+	var text := "[b]%s[/b]\n[i]%s[/i]\n\n" % [spread[0], spread[1]]
+	var positions: Array = spread[2]
+	for i in positions.size():
+		var c: Array = cards[pool[i]]
+		var up := rng.randf() < 0.7
+		text += "[b]%s:[/b] %s%s\n%s\n\n" % [positions[i], c[0], "" if up else " (reversed)", c[1] if up else c[2]]
+		drawn.append(c[0])
+	text += "[i]%s[/i]" % spread[3]
+	_sound(n, "wings/paper/page_riffle.ogg", -8.0)
+	var card: Node3D = n.get_node_or_null("Card")
+	if card != null:
+		var t := create_tween()
+		t.tween_property(card, "rotation:z", PI, 0.4)
+	_read([text])
+
+# ================================================================== secrets
+
+func _secret(it: Dictionary, holder: Node3D) -> void:
+	var s := {"item": it, "steps": [], "mech": null, "reward": null}
+	secrets[it.id] = s
+	var mech_kind: String = it.mech
+	var mech_spot := "wall" if mech_kind in ["panel", "stone"] else "surface"
+	var m := _at({"id": it.id + "_m"}, holder, mech_spot)
+	if m == null:
+		secrets.erase(it.id)
+		return
+	if m.get_meta("on") == "wall" and mech_kind in ["box", "drawer", "puzzlebox", "riddlebox"]:
+		pass
+	elif m.get_meta("on") != "wall" and mech_kind in ["panel", "stone"]:
+		mech_kind = "box"
+	s.mech = m
+	s["kind"] = mech_kind
+	_mech(m, mech_kind, it)
+	if m.get_node_or_null("Ledge") != null:
+		m.get_node("Ledge").visible = false
+	var steps: Array = it.steps
+	for i in steps.size():
+		var st: Dictionary = steps[i]
+		var n: Node3D
+		if st.get("on_mech", false):
+			n = m
+		else:
+			n = _at(st, holder, st.get("spot", "surface"))
+			if n == null:
+				n = m
+			else:
+				_prop(n, st.prop, st)
+		s.steps.append(n)
+		var k := i
+		var sid: String = it.id
+		_entry("step_%s_%d" % [sid, i], n, _pick_point(n) if n != m else Vector3(0, 0.12, 0.05),
+			func(): return _step_label(sid, k),
+			func(): _step(sid, k))
+	# the dials of a puzzle or riddle box: one press turns one dial
+	if it.has("dials"):
+		var dials: Array = it.dials
+		var sid: String = it.id
+		for d in dials.size():
+			var k := d
+			_entry("dial_%s_%d" % [sid, d], m, Vector3(-0.05 + d * 0.05, 0.05, 0.075) + (Vector3(0, -0.22, 0.1) if m.get_meta("on") == "wall" else Vector3.ZERO),
+				func(): return _dial_label(sid, k),
+				func(): _turn_dial(sid, k))
+	# the keepsake inside, taken once
+	var r := Node3D.new()
+	r.name = "Keepsake"
+	m.add_child(r)
+	r.position = Vector3(0, 0.03, 0) if not s.kind in ["panel", "stone"] else Vector3(0, -0.07, 0.04)
+	if m.get_meta("on") == "wall" and s.kind in ["box", "drawer", "puzzlebox", "riddlebox"]:
+		r.position = Vector3(0, -0.19, 0.1)
+	r.set_meta("on", "surface")
+	_keepsake(r, it.reward)
+	s.reward = r
+	var sid2: String = it.id
+	_entry("take_" + sid2, r, Vector3(0, 0.03, 0), func(): return _take_label(sid2), func(): _take(sid2))
+	if is_found(it.id):
+		_open(sid2, true)
+	r.visible = false
+	if memory.steps.get(it.id, 0) >= steps.size() and not is_found(it.id) and _dials_ok(sid2):
+		_open(sid2, true)
+
+func _mech(m: Node3D, kind: String, it: Dictionary) -> void:
+	match kind:
+		"panel":
+			_box(m, Vector3(0.3, 0.015, 0.09), _mat(Color(0.3, 0.19, 0.1), 0.6), Vector3(0, -0.08, 0.045)).name = "Ledge"    # the little shelf inside, swung out when it opens
+			var hinge := Node3D.new()
+			hinge.name = "Door"
+			hinge.position = Vector3(-0.2, 0, 0.012)
+			m.add_child(hinge)
+			_box(m, Vector3(0.38, 0.48, 0.004), _mat(Color(0.05, 0.04, 0.03), 0.95), Vector3(0, 0, 0.002))
+			_box(hinge, Vector3(0.4, 0.5, 0.022), _mat(Color(0.4, 0.27, 0.15), 0.55), Vector3(0.2, 0, 0))
+			_box(hinge, Vector3(0.34, 0.44, 0.006), _mat(Color(0.35, 0.23, 0.13), 0.55), Vector3(0.2, 0, 0.012))
+			_box(hinge, Vector3(0.38, 0.03, 0.03), _mat(Color(0.32, 0.2, 0.11), 0.55), Vector3(0.2, 0.235, 0.004))
+		"stone":
+			_box(m, Vector3(0.22, 0.012, 0.08), _mat(Color(0.45, 0.43, 0.4), 0.9), Vector3(0, -0.08, 0.04)).name = "Ledge"
+			var b := Node3D.new()
+			b.name = "Door"
+			m.add_child(b)
+			_box(m, Vector3(0.26, 0.17, 0.004), _mat(Color(0.05, 0.04, 0.03), 0.95), Vector3(0, 0, 0.002))
+			_box(b, Vector3(0.26, 0.17, 0.05), _mat(Color(0.52, 0.5, 0.47), 0.9), Vector3(0, 0, 0.0))
+			_box(b, Vector3(0.27, 0.005, 0.052), _mat(Color(0.35, 0.33, 0.3), 0.95), Vector3(0, 0.087, 0.0))
+		"drawer":
+			_box(m, Vector3(0.24, 0.12, 0.18), _mat(Color(0.36, 0.22, 0.12), 0.55), Vector3(0, 0.06, -0.02))
+			var d := Node3D.new()
+			d.name = "Door"
+			m.add_child(d)
+			_box(d, Vector3(0.2, 0.08, 0.16), _mat(Color(0.42, 0.27, 0.15), 0.55), Vector3(0, 0.06, -0.01))
+			_box(d, Vector3(0.21, 0.09, 0.01), _mat(Color(0.42, 0.27, 0.15), 0.5), Vector3(0, 0.06, 0.075))
+			_ball(d, 0.01, _mat(BRASS, 0.3, 0.85), Vector3(0, 0.06, 0.085))
+		_:
+			_chest(m, it, kind)
+	if it.has("dials"):
+		var root: Node3D = m.get_node_or_null("Chest")
+		if root == null:
+			root = m
+		for d in it.dials.size():
+			var dl := Node3D.new()
+			dl.name = "Dial%d" % d
+			dl.position = Vector3(-0.05 + d * 0.05, 0.05, 0.074)
+			root.add_child(dl)
+			_cyl(dl, 0.019, 0.019, 0.008, _mat(BRASS, 0.3, 0.85), Vector3.ZERO, Vector3(PI / 2, 0, 0))
+			var t := _text(dl, "", 0.00022, Color(0.15, 0.08, 0.02), Vector3(0, 0, 0.0045))
+			t.name = "Face"
+		_dial_faces(it.id, m)
+
+func _dial_now(sid: String, d: int) -> int:
+	var all: Array = memory.dials.get(sid, [])
+	return int(all[d]) if d < all.size() else 0
+
+func _dial_faces(sid: String, m: Node3D) -> void:
+	var it: Dictionary = secrets[sid].item
+	var root: Node3D = m.get_node_or_null("Chest")
+	if root == null:
+		root = m
+	for d in it.dials.size():
+		var faces: Array = it.dials[d]
+		(root.get_node("Dial%d/Face" % d) as Label3D).text = str(faces[_dial_now(sid, d)])
+
+func _dial_label(sid: String, d: int) -> String:
+	if is_found(sid) or secrets[sid].get("open", false):
+		return ""
+	var it: Dictionary = secrets[sid].item
+	if memory.steps.get(sid, 0) < it.get("dial_after", 0):
+		return ""
+	var faces: Array = it.dials[d]
+	return "turn the %s dial (%s)" % [["left", "middle", "right", "fourth"][d], faces[_dial_now(sid, d)]] if it.dials.size() > 1 else "turn the dial (%s)" % faces[_dial_now(sid, 0)]
+
+func _turn_dial(sid: String, d: int) -> void:
+	var it: Dictionary = secrets[sid].item
+	var all: Array = memory.dials.get(sid, [])
+	while all.size() < it.dials.size():
+		all.append(0)
+	all[d] = (int(all[d]) + 1) % it.dials[d].size()
+	memory.dials[sid] = all
+	_remember()
+	_dial_faces(sid, secrets[sid].mech)
+	_sound(secrets[sid].mech, "wings/castle/clock_tick.ogg", -6.0, 1.6)
+	var dl = secrets[sid].mech.find_child("Dial%d" % d, true, false)
+	if dl != null:
+		var t := create_tween()
+		t.tween_property(dl, "rotation:z", dl.rotation.z - TAU / it.dials[d].size(), 0.15)
+	if memory.steps.get(sid, 0) >= it.steps.size() and _dials_ok(sid):
+		_open(sid, false)
+
+func _dials_ok(sid: String) -> bool:
+	var it: Dictionary = secrets[sid].item
+	if not it.has("dials"):
+		return true
+	var code: Array = it.code
+	for d in code.size():
+		if _dial_now(sid, d) != int(code[d]):
+			return false
+	return true
+
+func _need_ok(it: Dictionary) -> bool:
+	var need: String = it.get("needs", "")
+	if need == "" or circle:
+		return true
+	var md = room.get("mood")
+	if md == null or md < 0 or room.data.moods.is_empty():
+		return true
+	var now: String = str(room.data.moods[md].id)
+	return now.contains(need)
+
+func _step_label(sid: String, k: int) -> String:
+	if is_found(sid) or secrets[sid].get("open", false):
+		return ""
+	var it: Dictionary = secrets[sid].item
+	var done: int = memory.steps.get(sid, 0)
+	var st: Dictionary = it.steps[k]
+	if k < done:
+		return st.get("again", "") if st.has("again") else ""
+	if k > done:
+		return st.get("idle", "")       # some step things say what they are before their turn comes
+	return st.label
+
+func _step(sid: String, k: int) -> void:
+	var it: Dictionary = secrets[sid].item
+	var done: int = memory.steps.get(sid, 0)
+	var st: Dictionary = it.steps[k]
+	if k < done:
+		if st.has("pages"):
+			_read(st.pages)
+		return
+	if k > done:
+		_say(st.get("early", "Nothing happens. Not yet, anyway."))
+		return
+	if k == it.steps.size() - 1 and not _need_ok(it):
+		_say(it.get("not_now", "Nothing happens. Perhaps another hour, or another weather."))
+		return
+	memory.steps[sid] = done + 1
+	_remember()
+	log_lines.append("step %s %d" % [sid, k])
+	_sound(secrets[sid].steps[k], st.get("sound", "wings/castle/clock_tick.ogg"), -8.0, 0.8)
+	if st.has("pages"):
+		_read(st.pages)
+	_say(st.say)
+	if done + 1 >= it.steps.size() and _dials_ok(sid):
+		get_tree().create_timer(1.2).timeout.connect(func(): _open(sid, false))
+	elif done + 1 >= it.steps.size() and it.has("dials"):
+		pass
+
+func _open(sid: String, quiet: bool) -> void:
+	var s: Dictionary = secrets[sid]
+	if s.get("open", false):
+		return
+	s["open"] = true
+	var m: Node3D = s.mech
+	var door: Node3D = m.get_node_or_null("Door")
+	var lid: Node3D = m.find_child("Lid", true, false)
+	var t := create_tween() if not quiet else null
+	match s.kind:
+		"panel":
+			if quiet:
+				door.rotation.y = -1.9
+			else:
+				t.tween_property(door, "rotation:y", -1.9, 1.6).set_trans(Tween.TRANS_SINE)
+		"stone":
+			if quiet:
+				door.position = Vector3(0, -0.4, 0.3)
+				door.visible = false
+			else:
+				t.tween_property(door, "position:z", 0.18, 1.2)
+				t.tween_property(door, "position", Vector3(0, -0.45, 0.32), 0.5)
+				t.tween_callback(func(): door.visible = false)
+		"drawer":
+			if quiet:
+				door.position.z = 0.14
+			else:
+				t.tween_property(door, "position:z", 0.14, 0.8).set_trans(Tween.TRANS_SINE)
+		_:
+			if lid != null:
+				if quiet:
+					lid.rotation.x = -1.9
+				else:
+					t.tween_property(lid, "rotation:x", -1.9, 1.0).set_trans(Tween.TRANS_BACK)
+	if s.kind == "drawer":
+		s.reward.position = Vector3(0, 0.075, 0.05)
+		s.reward.reparent(door, false)
+	s.reward.visible = not is_found(sid)
+	var ledge: Node3D = m.get_node_or_null("Ledge")
+	if ledge != null:
+		ledge.visible = true
+	if not quiet:
+		var snd: String = {"panel": "door_creak_open.ogg", "stone": "door_stone.ogg", "drawer": "drawer_open.ogg"}.get(s.kind, "wings/foley/drawer_open.ogg")
+		_sound(m, snd, -6.0)
+		get_tree().create_timer(0.6).timeout.connect(func(): _sound(m, "wings/chime.ogg", -12.0, 1.5))
+		_say(s.item.get("opens", "Something clicks, and opens."))
+		log_lines.append("open " + sid)
+
+func _take_label(sid: String) -> String:
+	var s: Dictionary = secrets[sid]
+	if not s.get("open", false) or is_found(sid):
+		return ""
+	return "take the %s" % s.item.reward.name
+
+func _take(sid: String) -> void:
+	var s: Dictionary = secrets[sid]
+	s.reward.visible = false
+	memory.keepsakes.append({"id": sid, "name": s.item.reward.name, "room": room_id, "text": s.item.reward.get("text", ""), "tint": s.item.reward.get("tint", [])})
+	_found(s.item)
+	_sound(s.mech, "wings/chime.ogg", -8.0, 1.25)
+	log_lines.append("take " + sid)
+	var p: Array = s.item.reward.get("pages", [])
+	if not p.is_empty():
+		_read(p)
+	else:
+		_say(s.item.reward.get("text", ""))
+
+# ================================================================== the curio shelf at home
+
+func _shelf(holder: Node3D) -> void:
+	var at: Array = []
+	for it in items:
+		if it.get("shelf", false):
+			at = it.at
+	if at.is_empty():
+		return
+	var n := Node3D.new()
+	n.position = Vector3(at[0], at[1], at[2])
+	n.rotation.y = at[3]
+	holder.add_child(n)
+	var wood := _mat(Color(0.4, 0.25, 0.14), 0.55)
+	for i in 3:
+		_box(n, Vector3(0.62, 0.018, 0.16), wood, Vector3(0, i * 0.24, 0.08))
+	_box(n, Vector3(0.018, 0.5, 0.16), wood, Vector3(-0.31, 0.24, 0.08))
+	_box(n, Vector3(0.018, 0.5, 0.16), wood, Vector3(0.31, 0.24, 0.08))
+	_text(n, "found things", 0.0004, Color(0.95, 0.85, 0.6), Vector3(0, -0.03, 0.161))
+	var ks: Array = memory.keepsakes
+	for i in mini(ks.size(), 15):
+		var k: Dictionary = ks[i]
+		var s := Node3D.new()
+		s.position = Vector3(-0.24 + (i % 5) * 0.12, 0.01 + (i / 5) * 0.24, 0.08)
+		s.set_meta("on", "surface")
+		n.add_child(s)
+		_curio(s, {"id": k.id, "name": k.name, "tint": k.get("tint", [])} if not (k.get("tint", []) as Array).is_empty() else {"id": k.id, "name": k.name})
+		var txt: String = "[b]%s[/b]\n\n%s" % [str(k.name).capitalize(), k.get("text", "")]
+		_entry("shelf_" + str(k.id), s, Vector3(0, 0.04, 0), func(): return "look at the %s" % k.name, func(): _read([txt]))
+	if ks.is_empty():
+		_entry("shelf_empty", n, Vector3(0, 0.25, 0.1), func(): return "look at the empty shelf",
+			func(): _say("An empty shelf, dusted and waiting. Whatever you find about the castle and keep, it will sit here."))

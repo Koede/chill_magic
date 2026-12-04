@@ -229,9 +229,10 @@ def dent():
     r = np.hypot(x * (1 + 0.12 * np.sin(5 * np.arctan2(y, x))), y * (1 + 0.1 * np.sin(3 * np.arctan2(y, x) + 1)))
     hollow = np.clip(1 - r, 0, 1) ** 0.6
     shade = np.clip(-y, -1, 1) * np.exp(-((r - 0.62) / 0.24) ** 2)      # the top lip in shade, the bottom lip catching light
-    a = np.clip(0.45 * hollow + 0.55 * np.abs(shade), 0, 1) * (r < 1)
+    # kept faint and close to the door's own brown: a strong pale lip read as an orange blob from across the hall
+    a = np.clip(0.30 * hollow + 0.30 * np.abs(shade), 0, 1) * (r < 1)
     v = np.where(shade < -0.12, 1.0, 0.0)
-    rgb = np.stack([60 + 150 * v, 34 + 92 * v, 20 + 52 * v], -1)
+    rgb = np.stack([52 + 60 * v, 30 + 36 * v, 18 + 22 * v], -1)
     Image.fromarray(np.dstack([rgb, a * 235]).astype(np.uint8), "RGBA").filter(ImageFilter.GaussianBlur(2)).save(OUT / "paint_dent.png")
 
 

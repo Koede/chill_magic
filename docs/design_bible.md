@@ -497,7 +497,7 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 **Purpose and mood:** a welcoming threshold. Stately but softened by coats on hooks, boots by the door and a lantern always lit.
 
-**Architecture:** a double-height hall, 10 × 8 m, with a hammerbeam cedar roof, a basalt flag floor inlaid with a brass compass rose, and a broad oak staircase with a carved newel post (a wren on a branch).
+**Architecture:** a double-height hall, 14 × 11 m (enlarged from 10 × 8 m at Forest's request, 3 Dec 2026), with a hammerbeam cedar roof, a basalt flag floor inlaid with a brass compass rose, and a broad oak staircase with a carved newel post (a wren on a branch).
 
 **Furniture and materials:** an oak settle bench with iron strapwork; a hall stand of bentwood ash with oilskin coats and wool scarves; a brass umbrella stand made from a ship's speaking tube; a long oak console with a guest book and a bowl of sea glass; the large portrait of the three founders.
 

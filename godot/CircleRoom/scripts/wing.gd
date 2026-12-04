@@ -130,7 +130,9 @@ func _ready() -> void:
 	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
 	residents.name = "Residents"
 	add_child(residents)
-	residents.setup(self, id)
+	if not Slot.has(self, "--noresidents"):      # (to tell a check's failure that is the residents' from one that is not)
+		residents.setup(self, id)
+	_discoveries()
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
@@ -156,6 +158,10 @@ func _ready() -> void:
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
+	if Slot.has(self, "--npcwalklog"):
+		add_child(load("res://scripts/npc_walk_log.gd").new())
+	if Slot.has(self, "--npcshots"):
+		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
 	# only the room the check starts in: a door it goes through must not start a second one
 	if Slot.has(self, "--wingtest") and not checking:
 		checking = true
@@ -166,6 +172,13 @@ func _ready() -> void:
 	if Slot.has(self, "--wingsweeptest") and not checking:      # the 3 x 3 room sweep (scripts/wing_sweep.gd)
 		checking = true
 		add_child(load("res://scripts/wing_sweep.gd").new())
+
+## the small things to find, read and try in this room (scripts/discover.gd), or the one-off search for where they go
+func _discoveries() -> void:
+	var d: Node = load("res://scripts/discover_bake.gd" if Slot.has(self, "--discoverbake") else "res://scripts/discover.gd").new()
+	d.name = "Discoveries"
+	add_child(d)
+	d.setup(self, id)
 
 func _index(n: Node) -> void:
 	if n is Node3D:
@@ -286,6 +299,8 @@ func set_light(n: String, l: Dictionary) -> void:
 		var energy: float = l.intensity * tune.light
 		if data.physical:
 			energy /= PI
+		if extra != null and extra.has_method("light_scale"):      # a room's own balance by hour (the Entrance Hall's)
+			energy *= extra.light_scale(n)
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)

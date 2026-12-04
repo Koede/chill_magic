@@ -155,6 +155,9 @@ func _pictures() -> void:
 		await shot(v[0])
 	var m := (B.mid() + B.C) * 0.5
 	await fly("15_from_above", m + Vector3(0, 2.6, 0) + B.dir(B.TH) * 2.2, B.mid() + Vector3(0, 0.5, 0), 100)
+	# FWI-144: the kitchen from outside, its walls, alcove boxes and roof
+	await fly("20_outside_from_the_bay_side", B.mid() + B.dir(120) * 8.0 + Vector3(0, 4.5, 0), B.mid() + Vector3(0, 2.0, 0), 70)
+	await fly("21_outside_from_the_nook_side", B.mid() + B.dir(300) * 8.0 + Vector3(0, 3.0, 0), B.mid() + Vector3(0, 2.0, 0), 70)
 
 func TH_() -> float:
 	return B.TH
@@ -273,14 +276,22 @@ func _welcome() -> void:
 			break
 	ok("Juniper is in her kitchen", b.in_kitchen(f.at), f.at)
 	t.ambient = true
-	var said := func(words: String) -> bool:
+	# a line from one of the room's lists (both companions), matched on its last words, as cues like [giggles] are dropped
+	var tail := func(key: String) -> Array:
+		var out := []
+		for who in ["elenwe", "juniper"]:
+			for l in t.data.extra[who].room.get(key, []):
+				out.append(String(l).right(18))
+		return out
+	var said := func(key: String) -> bool:
 		t.murmured = ""
-		for i in 40:
+		var ends: Array = tail.call(key)
+		for i in 120:
 			t.idle_in = 999.0
-			t.react_in = 999.0
 			await get_tree().create_timer(0.1).timeout
-			if t.murmured.containsn(words):
-				return true
+			for e in ends:
+				if t.murmured.containsn(e):
+					return true
 		return false
 	var hushed := func():
 		for i in 200:
@@ -288,25 +299,27 @@ func _welcome() -> void:
 				return
 			await get_tree().create_timer(0.1).timeout
 	await hushed.call()
-	ok("nothing of it is said while you are downstairs", not await said.call(B.WELCOME_WORDS), t.murmured)
+	ok("nothing of it is said while you are downstairs", not await said.call("upstairs"), t.murmured)
 	await hushed.call()
 	up.call()
-	ok("coming up to her, Juniper bids you sit by the stove", await said.call(B.WELCOME_WORDS), t.murmured)
+	ok("coming up into the kitchen, one of them remarks on it", await said.call("upstairs"), t.murmured)
+	await hushed.call()
+	ok("and Juniper welcomes you to her kitchen after it", await said.call("kitchen"), t.murmured)
 	await hushed.call()
 	below.call()
 	await frames(10)
 	up.call()
-	ok("and does not say it again at the next climb", not await said.call(B.WELCOME_WORDS), t.murmured)
+	ok("and neither is said again at the next climb", not await said.call("upstairs") and not await said.call("kitchen"), t.murmured)
 	await hushed.call()
 	var fire: Vector3 = B.frame(135, B.C) * Vector3(0, 0.7, 2.5)
 	var from: Vector2 = B.flat2(fire).move_toward(B.flat2(B.C), 1.3)
 	view(from, fire)
-	ok("looking into the downstairs fire draws Elenwë's line", await said.call(B.FIRE_WORDS), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
+	ok("looking into the downstairs fire draws a line about the little fire", await said.call("smallFire"), [t.murmured, from, me.floor_y, me.position.distance_to(fire)])
 	await hushed.call()
 	below.call()
 	await frames(10)
 	view(from, fire)
-	ok("and only the once", not await said.call(B.FIRE_WORDS), t.murmured)
+	ok("and only the once", not await said.call("smallFire"), t.murmured)
 	folk.told = null
 	t.ambient = false
 
@@ -613,6 +626,10 @@ func _cracks() -> void:
 	var sky = room.get_node("Sky")
 	var glow: bool = sky.env.glow_enabled
 	var back: Color = sky.env.background_color
+	# FWI-144: the kitchen's outside walls and roof would hide every crack behind them; they are left out while it looks
+	var shell = room.get_node("BubbleKitchen").outside_node
+	if shell != null:
+		shell.visible = false
 	var stops := [new2(20, 1.5), new2(80, 1.7), new2(135, 1.5), new2(200, 1.7), new2(275, 1.7), new2(330, 1.7), old2(20, 1.2), old2(110, 1.3), old2(290, 1.2), old2(200, 1.6)]
 	var found := []
 	var total := 0
@@ -666,6 +683,8 @@ func _cracks() -> void:
 						img.save_png("%s/crack_%s.png" % [out, found[-1][3]])
 	sky.env.background_color = back
 	sky.env.glow_enabled = glow
+	if shell != null:
+		shell.visible = true
 	found.sort_custom(func(a, b): return a[0] > b[0])
 	for f in found.slice(0, 14):
 		print("crack %d pixels from %s toward %s view %s" % f)
@@ -795,6 +814,13 @@ func _speed() -> void:
 				day = l
 		var fix: Node3D = room.get_node_or_null("MeshFix")
 		await _draws("as built (stove cold, its shadow off)")
+		var sky_ = room.get_node_or_null("Sky")
+		if sky_ != null:      # FWI-153: the world outside the far windows drawn every frame again, as before
+			print("arch view: nearest glass in view %.1f m, drawn at half rate beyond %.1f m" % [sky_.glass_near, sky_.far_glass])
+			var far: float = sky_.far_glass
+			sky_.far_glass = INF
+			await _draws("the world outside drawn every frame")
+			sky_.far_glass = far
 		fire.target = 1.0
 		fire.level = 1.0
 		await _draws("stove burning (its shadow on)")

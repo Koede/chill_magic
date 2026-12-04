@@ -98,6 +98,10 @@ func _ready() -> void:
 	residents.name = "Residents"
 	add_child(residents)
 	residents.setup(self)
+	var found: Node = load("res://scripts/discover_bake.gd" if Slot.has(self, "--discoverbake") else "res://scripts/discover.gd").new()
+	found.name = "Discoveries"     # the small things to find, read and try (scripts/discover.gd)
+	add_child(found)
+	found.setup(self, "circle")
 	if Slot.has(self, "--residentstest"):
 		add_child(load("res://scripts/residents_check.gd").new())
 	load("res://scripts/bubble_check.gd").start(self)      # the kitchen (scripts/bubble_kitchen.gd); -- --nobubble leaves it out
@@ -127,6 +131,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/bed_check.gd").new())
 	if Slot.has(self, "--cliptest"):
 		add_child(load("res://scripts/clip_check.gd").new())
+	if Slot.has(self, "--sighttest"):
+		add_child(load("res://scripts/sight_check.gd").new())
 	if Slot.has(self, "--spintest"):
 		add_child(load("res://scripts/spin_check.gd").new())
 	if Slot.has(self, "--test"):

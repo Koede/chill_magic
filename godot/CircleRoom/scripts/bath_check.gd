@@ -534,6 +534,8 @@ func ghost_seated(g, skel: Skeleton3D) -> void:
 				var at: Vector3 = skel.get_bone_global_pose(skel.find_bone("J_Sec_%s_SkirtFront%s" % [side, n])).origin - hip
 				var off: Vector3 = at - along * (at.dot(along) / along.length_squared())
 				over.append([snappedf(off.length(), 0.001), off.y > 0.0 or along.normalized().y < -0.5])
+		var want_fold: bool = spot in ["feet", "kneeling"]
+		ok(spot + ": knees thin into mist only with her shins folded back (FWI-166)", (g.fold > 0.8) == want_fold and (g.fold < 0.2) != want_fold, snappedf(g.fold, 0.01))
 		ok(spot + ": the front of her skirt lies over her thighs", g.lap_k > 0.9 and over.all(func(o): return o[0] > 0.085 and o[0] < 0.19 and o[1]), [g.lap_k, over])
 		for v in [["front", 0.15], ["quarter", 0.85], ["side", 1.55]]:
 			await ghost_view("%s_%s" % [spot, v[0]], 1.25, v[1], 0.45, -0.02)

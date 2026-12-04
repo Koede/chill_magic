@@ -173,6 +173,10 @@ func _letters(l: Label) -> Rect2:
 	var x := (l.size.x - s.x) * (0.5 if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0)
 	return Rect2(l.global_position + Vector2(x, 0), s)
 
+# does this camera draw any of the figure's visible meshes? (a check's own camera may leave them out by layer)
+func _drawn_to(cam: Camera3D, sk: Skeleton3D) -> bool:
+	return cam != null and sk.find_children("*", "MeshInstance3D", true, false).any(func(m): return m.is_visible_in_tree() and m.layers & cam.cull_mask != 0)
+
 func _look_around(dt: float) -> void:
 	_looked += dt
 	var scene := get_tree().current_scene
@@ -184,13 +188,16 @@ func _look_around(dt: float) -> void:
 	var heads := []
 	for sk in scene.find_children("*", "Skeleton3D", true, false):
 		var h: int = sk.find_bone("J_Bip_C_Head")
-		if h >= 0 and sk.is_visible_in_tree() and not str(sk.get_parent().name).begins_with("player"):
-			heads.append([str(sk.get_parent().name), sk.global_transform * sk.get_bone_global_pose(h).origin])
+		if h >= 0 and sk.is_visible_in_tree():
+			# how much of its size the head is drawn at: your own is folded away to a lump under 13 mm across (FWI-105)
+			var size: float = sk.get_bone_global_pose(h).basis.get_scale().x / sk.get_bone_global_rest(h).basis.get_scale().x
+			heads.append([str(sk.get_parent().name), sk.global_transform * sk.get_bone_global_pose(h).origin, size, _drawn_to(cam, sk)])
 	for i in heads.size():
-		if cam != null and heads[i][1].distance_to(cam.global_position) < 0.25:
+		# a whole head: 0.25 m. A folded one: the lump itself and the near plane
+		if cam != null and heads[i][3] and heads[i][1].distance_to(cam.global_position) < (0.25 if heads[i][2] > 0.1 else 0.05):
 			note("%s: the camera goes almost inside %s's head" % [where, heads[i][0]])
 		for j in range(i + 1, heads.size()):
-			if heads[i][1].distance_to(heads[j][1]) < 0.18:
+			if heads[i][2] > 0.1 and heads[j][2] > 0.1 and heads[i][1].distance_to(heads[j][1]) < 0.18:
 				note("%s: %s and %s pass through each other (heads together)" % [where, heads[i][0], heads[j][0]])
 	var screen := get_viewport().get_visible_rect()
 	var words: Array = scene.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.strip_edges().length() > 2 and l.modulate.a > 0.2)
