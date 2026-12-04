@@ -55,6 +55,7 @@ var sways := {}
 var spins := []
 var puffs := []
 var windows := []      # the library's rain-streaked panes
+var weather: Node      # scripts/weather_room.gd: the castle's sky in this room
 var mood := -1
 var clock := 0.0
 var secrets := {}
@@ -141,8 +142,10 @@ func _ready() -> void:
 	elif id in ["library", "entrance-hall", "dining-hall"]:
 		start = 1
 	Castle.enter(self)
-	if not data.moods.is_empty():
-		set_mood(start, true)
+	weather = load("res://scripts/weather_room.gd").new()      # the castle's one sky, here (scripts/weather.gd)
+	add_child(weather)
+	weather.setup(self)
+	weather.start(start)
 	_recall()
 	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
 	var rhythm: Node = load("res://scripts/rhythm.gd").new()
@@ -392,6 +395,8 @@ func _set_mood(i: int, quiet: bool) -> void:
 		w.set_shader_parameter("uWarm", 0.0 if m.id == "gold" else 0.55)
 	if extra != null and extra.has_method("mood"):
 		extra.mood(m.id)
+	if weather != null:
+		weather.chose(data.moods[i].id)
 	if not quiet and m.toast != "":
 		say(m.toast, 3.6)
 	elif not quiet:

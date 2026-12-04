@@ -47,7 +47,7 @@ CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
-             "triggerstest", "hallwaytest", "castle", "audio",
+             "triggerstest", "hallwaytest", "castle", "audio", "weather", "weather:hall",
              "eveningtest+ritual=story", "eveningtest+ritual=tea", "eveningtest+ritual=balcony", "eveningtest+ritual=afterbath", "eveningbathtest"]
           + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS] + [f"rhythm:{w}" for w in RHYTHM])
 IN_BATH = {"eveningbathtest", "bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
@@ -66,6 +66,10 @@ def what_to_run(name: str) -> tuple[str, str, list]:
         return "", "res://scenes/wings/entrance-hall.tscn", ["--castletest"]
     if name.startswith("rhythm:"):      # a day and a night in one room: candles, lights out, the people in bed
         return "", f"res://scenes/wings/{name[7:]}.tscn", ["--rhythmtest", f"--room={name[7:]}"]
+    if name == "weather":      # the castle's one sky, the library's sky panel, seasons and snow (weather_check.gd)
+        return "", "res://scenes/wings/library.tscn", ["--weathertest"]
+    if name == "weather:hall":      # the Entrance Hall's leak and gusts in a storm
+        return "", "res://scenes/wings/entrance-hall.tscn", ["--weathertest", "--weather=storm,22"]
     if name.startswith("wing:"):      # one of the other rooms, walked and used by its own check
         return "", f"res://scenes/wings/{name[5:]}.tscn", ["--wingtest", f"--room={name[5:]}"]
     if name.startswith("feat:"):
@@ -161,7 +165,7 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
     unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in OPTIONS and not re.fullmatch(r"--jobs=[1-9]", a)]
-    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:")) or a in ("web", "paritylist", "audio", "castle")
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:")) or a in ("web", "paritylist", "audio", "castle", "weather", "weather:hall")
                                         or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")

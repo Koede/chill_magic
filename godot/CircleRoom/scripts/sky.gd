@@ -4,6 +4,7 @@ extends Node
 ## painted roof, the sky over the open roof and the 3D world outside (scripts/outside.gd), and how the weather sounds.
 ## T sets the hour, R changes the rain, H holds the clock or lets it run.
 
+const Weather := preload("res://scripts/weather.gd")      # the castle's one sky: this room's rain and hour go with you
 const RAIN := [0.25, 0.6, 1.0]
 const RAIN_NAMES := ["drizzle", "steady rain", "storm"]
 const TOD := ["night", "dawn", "golden hour"]
@@ -93,6 +94,53 @@ func setup(r: Node3D) -> void:
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_shadow_color", Color.BLACK)
 	note.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
+	_from_castle()
+
+## the sky as it is in the rest of the castle, when you come back to the room from it (scripts/weather.gd)
+var _arrived := false     # came in from another room: keep.gd's saved sky gives way to the castle's on the first frame
+func _from_castle() -> void:
+	if not Weather.live(self):
+		return
+	_arrived = true
+	recall(Weather.hour(self), Weather.CIRCLE_RAIN[Weather.kind(self)], Weather.running(self))
+
+## and the other way: this room's hour, rain and clock are the castle's, and snow lies on the headland in winter
+var _season := ""
+var snow_cover: ShaderMaterial
+var flakes: CPUParticles3D
+func _to_castle(dt: float) -> void:
+	if _arrived:
+		_arrived = false
+		recall(Weather.hour(self), Weather.CIRCLE_RAIN[Weather.kind(self)], Weather.running(self))
+		snap()
+	Weather.tick(self, dt)
+	if absf(Weather.hour(self) - hour) > 0.01 or Weather.running(self) != run:
+		Weather.set_hour(self, hour)
+		if Weather.running(self) != run:
+			Weather.set_run(self, run)
+	if Weather.CIRCLE_RAIN[Weather.kind(self)] != rain:
+		Weather.set_kind(self, Weather.FROM_CIRCLE[rain])
+	var season := Weather.season(self)
+	if season != _season:
+		_season = season
+		_winter(season == "winter")
+	if snow_cover != null:
+		snow_cover.set_shader_parameter("cover", Weather.snow(self))
+	if flakes != null:
+		flakes.emitting = Weather.kind(self) == "snow"
+		flakes.global_position = outside.cam.global_position + Vector3(0, 3.0, 0)
+
+func _winter(on: bool) -> void:
+	if snow_cover == null:
+		snow_cover = ShaderMaterial.new()
+		snow_cover.shader = load("res://shaders/snow_cover.gdshader")
+		snow_cover.set_shader_parameter("grain", 0.6)
+		flakes = preload("res://scripts/weather_room.gd")._flakes(14.0, 1600)
+		flakes.scale_amount_max = 2.2
+		outside.add_child(flakes)
+	for g in outside.find_children("*", "GeometryInstance3D", true, false):
+		if (g is MeshInstance3D or g is MultiMeshInstance3D) and preload("res://scripts/weather_room.gd")._takes_snow(g):
+			g.material_overlay = snow_cover if on else null
 
 # the castle's clock (castle_time.gd) is where the hour lives between rooms: this room takes it up as it opens, and from
 # then on keeps it, the T and H keys included
@@ -231,6 +279,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		KEY_H:
 			run = not run
 			says = "time flows" if run else "time held"
+		KEY_Y:
+			says = Weather.next_season(self)
 		_:
 			return
 	note.text = says
@@ -264,6 +314,7 @@ func _process(dt: float) -> void:
 	_room_light()
 	_weather_mix(dt)
 	_outside(dt)
+	_to_castle(dt)
 
 # as in the web room: one of them remarks on a change in the weather or the hour, and a night's sleep ends at dawn in drizzle
 func _company() -> void:
