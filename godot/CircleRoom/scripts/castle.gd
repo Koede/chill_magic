@@ -679,5 +679,6 @@ static func lantern(parent: Node3D, at: Vector3, facing: float) -> OmniLight3D:
 	l.omni_range = 4.2
 	l.light_energy = 0.6
 	l.position = Vector3(0, 0.0, 0.34)
+	l.set_meta("lantern", true)      # the castle lights it at dusk and puts it out at night (rhythm.gd)
 	g.add_child(l)
 	return l

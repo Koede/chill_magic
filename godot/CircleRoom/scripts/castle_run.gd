@@ -92,6 +92,11 @@ func setup(r_: Node3D) -> void:
 	_lamps()
 	_sounds()
 	_things()
+	# the castle's day and night along the walk (rhythm.gd): lanterns at dusk, out late but the one by the door; the glow
+	# coming up from the library below is the library's, not the walk's
+	var rhythm: Node = load("res://scripts/rhythm.gd").new()
+	add_child(rhythm)
+	rhythm.setup(hall, "hallway", lamps.map(func(l): return l[0]).filter(func(l): return l != rail_light), door_lamp.global_position)
 	hall.visible = false
 	me.run = self
 	_arrive()

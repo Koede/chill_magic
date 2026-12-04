@@ -100,7 +100,10 @@ func restore(f: ConfigFile, place: bool) -> void:
 		var cozy = room.player.hands.cozy      # these two roll out again as you arrive
 		cozy.bench.on = bool(_like(f, "circle", "bench", cozy.bench.on))
 		cozy.box.on = bool(_like(f, "circle", "box", cozy.box.on))
-		room.get_node("Sky").recall(float(_like(f, "sky", "hour", 22.0)), int(_like(f, "sky", "rain", 1)), bool(_like(f, "sky", "run", true)))
+		# the castle's clock (castle_time.gd) is newer when you last stood in another room
+		var hour := float(CastleTime.hour) if CastleTime.loaded else float(_like(f, "sky", "hour", 22.0))
+		var flows := bool(CastleTime.run) if CastleTime.loaded else bool(_like(f, "sky", "run", true))
+		room.get_node("Sky").recall(hour, int(_like(f, "sky", "rain", 1)), flows)
 	if not place or not f.get_value(section, "pos", false) is Vector2:
 		return
 	var pos: Vector2 = f.get_value(section, "pos")

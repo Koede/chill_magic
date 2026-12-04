@@ -13,6 +13,7 @@ boot_splash/stretch_mode=0
 Loading="*res://scripts/loading.gd"
 Settings="*res://scripts/settings.gd"
 DebugFilm="*res://scripts/debug_film.gd"
+CastleTime="*res://scripts/castle_time.gd"
 
 [display]
 window/size/viewport_width=1280
