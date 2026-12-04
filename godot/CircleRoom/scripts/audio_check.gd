@@ -391,6 +391,29 @@ func _wing(id: String) -> void:
 	ok(id + ": each of its now-and-then sounds is heard", kinds.all(func(k): return air.heard.get(k, 0) > 0), air.heard)
 	for e in air.MORE.get(id, []):
 		ok(id + ": its own loop plays, " + e[0].get_file(), air.beds.any(func(b): return b[1] == e[0] and b[0].playing and b[0].bus == &"Ambience"), air.beds.map(func(b): return b[1].get_file()))
+	if air.FIRE_AT.has(id):
+		var me = room.player
+		var fire_bed = null
+		for i in room.data.moods.size():      # the lab's fire burns only while something brews or cools
+			if room.data.moods[i].id in ["brewing", "cooling"]:
+				room.set_mood(i, true)
+				break
+		await real(1.2)
+		for b in air.beds:
+			if b[1].get_file().begins_with("fire"):
+				fire_bed = b[0]
+		ok(id + ": its fire is a bed that works by distance", fire_bed != null and air.fire_db.has(fire_bed), air.fire_db.size())
+		if fire_bed != null:
+			var was_pos: Vector2 = me.pos
+			me.pos = air.FIRE_AT[id] + Vector2(0.8, 0.0)
+			await real(1.6)
+			var near_db: float = fire_bed.volume_db
+			me.pos = air.FIRE_AT[id] + Vector2(7.0, 0.0)
+			await real(1.6)
+			var far_db: float = fire_bed.volume_db
+			ok(id + ": the fire crackles louder at the grate than across the room", near_db > far_db + 4.0 and near_db < 0.0, [near_db, far_db])
+			ok(id + ": the fire's gain falls with distance and never runs away", air.fire_gain(0.0) <= 2.0 and air.fire_gain(0.5) > air.fire_gain(3.0) and air.fire_gain(3.0) > air.fire_gain(9.0) and air.fire_gain(99.0) >= 0.1)
+			me.pos = was_pos
 	var music := find_script(room, "music.gd")
 	var pieces := {}
 	for i in room.data.moods.size():
