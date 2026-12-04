@@ -87,6 +87,9 @@ func _both(m: Dictionary) -> Dictionary:
 		return _named(wet, m)
 	var r: float = HEAVY.get(weather, 0.0)
 	var mist := 1.0 if weather == "rain_fog" else 0.0
+	if weather == "rain_snow":      # snow (scripts/weather_room.gd): a low white sky, no rain falling
+		r = 0.5
+		mist = 0.35
 	var w := maxf(r * 0.8, mist * 0.55)
 	var o: Dictionary = p.duplicate(true)
 	var sun: Dictionary = o.lights.n1

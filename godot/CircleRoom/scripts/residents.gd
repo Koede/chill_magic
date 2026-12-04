@@ -8,7 +8,7 @@ extends Node
 
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/residents.json"
-const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall"]   # rooms built in Godot today
+const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall", "kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut"]   # rooms built in Godot today
 const PERCH_Y := 1.4
 
 var room
@@ -58,7 +58,7 @@ func setup(r, id := "circle") -> void:
 ## A resident as they stand in the current weather: on a rainy day whatever "rain" says replaces the room, spot, facing,
 ## pose and stroll (the line is kept as "rain_line"); otherwise the record as written.
 func _placed(rec0: Dictionary) -> Dictionary:
-	var rec: Dictionary = rec0.duplicate()
+	var rec: Dictionary = _by_hour(rec0).duplicate()     # the daily routine first, rain over it
 	var rain = rec0.get("rain")
 	if rainy and rain is Dictionary:
 		for k in ["room", "spot", "face", "pose", "wander"]:
@@ -333,6 +333,28 @@ func _on_floor(spot: Vector3) -> Vector3:
 	if best_d < 1e8 and best.distance_to(spot) > 0.05:
 		print("MOVED %s spot %s -> %s (not walkable)" % [room_id, str(spot), str(best)])
 	return best
+
+## Daily routine: inside the hours of its "alt" a resident stands in that other room instead of at home (data from
+## scripts/godot/export_residents.py ROUTINE). The hour is the castle clock (CastleTime).
+func castle_hour() -> int:
+	return int(CastleTime.at(room).hour)       # the castle's one clock (CastleTime also honours --hour=H)
+
+func _by_hour(rec: Dictionary) -> Dictionary:
+	var alt = rec.get("alt")
+	if alt == null:
+		return rec
+	var h := castle_hour()
+	var a: int = int(alt["from"])
+	var b: int = int(alt["to"])
+	var inside: bool = (h >= a and h < b) if a < b else (h >= a or h < b)
+	if not inside:
+		return rec
+	var moved: Dictionary = rec.duplicate()
+	moved["room"] = alt.room
+	moved["spot"] = alt.spot
+	moved["face"] = alt.face
+	moved["wander"] = rec.get("wander")
+	return moved
 
 func _belongs_here(rec: Dictionary) -> bool:
 	if rec.room in BUILT:

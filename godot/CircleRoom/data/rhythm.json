@@ -1,0 +1,92 @@
+{
+  "about": "The castle's day and night (scripts/rhythm.gd), on the castle clock (scripts/castle_time.gd; an hour is 75 s). Hours are 0-24 and may run past midnight. lit: the candles start lighting themselves, nearest the way in first, over span hours. out: they start going out, furthest first, over span hours, leaving the keep nearest the way in burning at night (of their strength) until dawn. Hearths (the big fires) burn all day and sink to embers (of their strength) from out until morning. quiet: from then until morning the people of the room have gone to bed, except those in awake. Edit this file by hand: it is not generated. hearths and nightlights name lights by the node they hang on (see --rhythmlog).",
+  "default": {
+    "lit": 18.0,
+    "out": 23.5,
+    "span": 0.6,
+    "keep": 1,
+    "night": 0.4,
+    "embers": 0.3,
+    "dawn": 6.5,
+    "morning": 6.0,
+    "quiet": 0.5,
+    "day": 0.0,
+    "awake": [
+      "pip",
+      "bartleby"
+    ]
+  },
+  "rooms": {
+    "entrance-hall": {
+      "lit": 17.75,
+      "out": 0.0,
+      "keep": 1,
+      "night": 0.7,
+      "nightlights": [
+        "n418"
+      ]
+    },
+    "dining-hall": {
+      "lit": 18.0,
+      "out": 23.0,
+      "keep": 1,
+      "night": 0.35,
+      "hearths": [
+        "n765"
+      ]
+    },
+    "library": {
+      "lit": 18.5,
+      "out": 1.0,
+      "keep": 2,
+      "night": 0.5,
+      "hearths": [
+        "n311"
+      ]
+    },
+    "observatory": {
+      "lit": 19.5,
+      "out": 4.5,
+      "keep": 0,
+      "dawn": 5.0,
+      "awake": [
+        "pip",
+        "bartleby",
+        "moreau"
+      ]
+    },
+    "potion-lab": {
+      "lit": 18.25,
+      "out": 22.5,
+      "keep": 0,
+      "hearths": [
+        "n97"
+      ]
+    },
+    "greenhouse": {
+      "lit": 19.0,
+      "out": 23.0,
+      "keep": 1,
+      "night": 0.3
+    },
+    "garden": {
+      "lit": 19.25,
+      "out": 0.5,
+      "keep": 1,
+      "night": 0.45
+    },
+    "hallway": {
+      "lit": 18.0,
+      "out": 0.25,
+      "keep": 1,
+      "night": 0.5
+    }
+  },
+  "say": {
+    "lighting": "The candles are lighting themselves, one by one. The castle knows it is evening.",
+    "going_out": "The castle is putting itself to bed. The candles go out, one by one.",
+    "quiet": "Everyone has gone to bed. The halls are quiet now.",
+    "quiet_dark": "Everyone has gone to bed, and the candles here are out.",
+    "morning": "Morning. The castle is waking up."
+  }
+}
