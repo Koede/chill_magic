@@ -150,6 +150,10 @@ func _ready() -> void:
 		residents.setup(self, id)
 	_discoveries()
 	Castle.enter(self)
+	var ways: Node = load("res://scripts/passages.gd").new()      # the hidden ways in the walls (data/passages.json)
+	ways.name = "Passages"
+	add_child(ways)
+	ways.setup(self, id)
 	weather = load("res://scripts/weather_room.gd").new()      # the castle's one sky, here (scripts/weather.gd)
 	add_child(weather)
 	weather.setup(self)
