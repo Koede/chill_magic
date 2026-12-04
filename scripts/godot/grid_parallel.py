@@ -46,9 +46,10 @@ CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
-             "triggerstest", "hallwaytest", "castle", "audio", "weather", "weather:hall"]
+             "triggerstest", "hallwaytest", "castle", "audio", "weather", "weather:hall",
+             "eveningtest+ritual=story", "eveningtest+ritual=tea", "eveningtest+ritual=balcony", "eveningtest+ritual=afterbath", "eveningbathtest"]
           + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS])
-IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
+IN_BATH = {"eveningbathtest", "bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
 OPTIONS = ("--rerun-failed", "--anyway", "--watch", "--headless", "--direct", "--list")
 LOCK = threading.Lock()
