@@ -1,0 +1,27 @@
+{"about": "Hidden ways between far rooms (scripts/passages.gd). A link joins two rooms; each end is in that room's own coordinates: at [x, z] where it sits in the wall, face the way it looks into the room (degrees, 0 = +z, 90 = +x), kind jib (a flush panel that swings in) or hatch (a lift door that slides up), mat/color what it is made of. You come out a step and a half in front of it unless an end says arrive.",
+ "links": [
+ {"id": "servants", "name": "The Servants' Passage", "journal": "A servants' passage between the Dining Hall and the Library, so that supper never has to cross the Entrance Hall.",
+  "through": "The panel closes behind you. A narrow stair of worn boards, a smell of beeswax and bread, and somewhere a lantern someone keeps lit.",
+  "arrive_say": "You step out of the panelling. Nobody saw. The wall looks entirely innocent.",
+  "ends": {
+   "dining-hall": {"kind": "jib", "at": [0.0, 6.0], "face": 90, "lower": 1.22, "upper": "plaster", "opens": "The rosette turns under your thumb. The panel gives, and a warm draught smelling of beeswax and bread comes out."},
+   "library": {"kind": "jib", "books": true, "at": [8.62, 7.0], "face": -90, "color": [0.33, 0.2, 0.1], "opens": "A book that is not a book tips towards you. The bookcase swings in, and a draught smelling of beeswax and bread comes out."}}},
+ {"id": "dumbwaiter", "name": "The Dumbwaiter", "journal": "A dumbwaiter between the Greenhouse and the Dining Hall, so that herbs reach the kitchen fresh. It will carry one very determined student.",
+  "through": "You fold yourself in with the basil. The rope sings, the car sways, and the shaft smells of bread, then of earth.",
+  "arrive_say": "A little bell rings as the car stops. The hatch slides up on its own, politely.",
+  "ends": {
+   "dining-hall": {"kind": "hatch", "at": [5.0, 7.98], "face": 180, "sill": 0.9, "opens": "The hatch slides up on its cords. A dark shaft, a rope as thick as a wrist, a plank car. It is clearly big enough for you."},
+   "greenhouse": {"kind": "hatch", "at": [2.47, -4.29], "face": -30, "sill": 0.15, "high": 0.75, "color": [0.45, 0.38, 0.28], "opens": "The little hatch slides up. Under the staging, a rope, a plank car and the smell of bread, very far below."}}},
+ {"id": "hoist", "name": "The Gardener's Hoist", "journal": "Tobiah's hoist, from the Overgrown Garden up the Star Tower to the Observatory, for when the star-melons ripen. Do not tell him you rode it.",
+  "through": "Tobiah's rope hoist takes your weight with a sigh. Up and up through the stone, and the air gets thin, and cold, and starry.",
+  "arrive_say": "The hoist bumps to a stop. Somewhere below, a gardener is whistling and does not know you are up here.",
+  "ends": {
+   "garden": {"kind": "hatch", "at": [7.2, 3.05], "face": 0, "sill": 0.3, "color": [0.35, 0.25, 0.17], "opens": "Behind the ivy, a wooden hatch slides up. A rope, a plank, and a smell of cold stone."},
+   "observatory": {"kind": "hatch", "at": [-3.2, 3.2], "face": 135, "sill": 0.3, "color": [0.4, 0.3, 0.2], "opens": "The little hatch slides up. A rope, a plank, and a long way down."}}},
+ {"id": "longway", "name": "The Long Way Round", "journal": "The Long Way Round: a passage from the Potion Lab to the Overgrown Garden that is longer than the castle is wide.",
+  "through": "The passage goes on much longer than the castle is wide. You decide not to think about it. The floor is warm; the walls hum, a little, in approval.",
+  "arrive_say": "You come out through the ivy. You have walked right across the castle, and Pip is already here, looking smug.",
+  "ends": {
+   "potion-lab": {"kind": "jib", "at": [3.76, -1.37], "face": -70, "wide": 0.8, "color": [0.4, 0.36, 0.3], "opens": "A stone in the wall is a rosette in disguise. A door-shaped piece of the wall swings in, and the air beyond is green and cool."},
+   "garden": {"kind": "jib", "at": [11.5, 3.05], "face": 0, "color": [0.32, 0.22, 0.15], "opens": "Under the ivy, a door-shaped piece of wall swings in. The air beyond smells of mint and a faint burning."}}}
+]}

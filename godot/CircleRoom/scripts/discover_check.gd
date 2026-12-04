@@ -31,7 +31,7 @@ func _ready() -> void:
 	# every plain thing
 	for en in d.entries.duplicate():
 		var id: String = en.id
-		if id.begins_with("step_") or id.begins_with("dial_") or id.begins_with("take_") or id.begins_with("shelf"):
+		if id.begins_with("step_") or id.begins_with("dial_") or id.begins_with("take_") or id.begins_with("shelf") or id.begins_with("pass_"):
 			continue
 		var label := str(en.label.call())
 		if label == "":

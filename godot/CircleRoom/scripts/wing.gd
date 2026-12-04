@@ -141,6 +141,10 @@ func _ready() -> void:
 	elif id in ["library", "entrance-hall", "dining-hall"]:
 		start = 1
 	Castle.enter(self)
+	var ways: Node = load("res://scripts/passages.gd").new()      # the hidden ways in the walls (data/passages.json)
+	ways.name = "Passages"
+	add_child(ways)
+	ways.setup(self, id)
 	if not data.moods.is_empty():
 		set_mood(start, true)
 	_recall()
