@@ -208,9 +208,9 @@ func _tend(c: Dictionary, want: float, dt: float, cam: Camera3D) -> void:
 	if dark != c.hid:
 		c.hid = dark
 		for e in c.flames:
-			var mi: MeshInstance3D = e[0]
-			if not is_instance_valid(mi):
+			if not is_instance_valid(e[0]):      # merged away or freed with its room
 				continue
+			var mi: MeshInstance3D = e[0]
 			if dark:
 				e[1] = mi.visible
 				mi.visible = false
@@ -260,8 +260,8 @@ func _bed(night: bool) -> void:
 			who.process_mode = Node.PROCESS_MODE_DISABLED
 	elif not people_away.is_empty():
 		for rid in people_away:
-			var who: Node3D = people_away[rid]
-			if is_instance_valid(who):
+			if is_instance_valid(people_away[rid]):
+				var who: Node3D = people_away[rid]
 				who.visible = true
 				who.process_mode = Node.PROCESS_MODE_INHERIT
 				people[rid] = who
