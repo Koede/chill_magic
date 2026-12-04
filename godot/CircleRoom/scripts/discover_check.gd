@@ -19,6 +19,18 @@ func _ready() -> void:
 	for a in Slot.args(self):
 		if a.begins_with("--only="):
 			only = Array(a.trim_prefix("--only=").split(","))
+	if out != "" and Slot.has(self, "--trail"):
+		# the wrens and the shelf after every secret has been opened and taken
+		DirAccess.make_dir_recursive_absolute(out)
+		await _open_all()
+		for sid in d.secrets:
+			d._take(sid)
+			if d.reading:
+				d._close()
+		await get_tree().create_timer(3.0).timeout
+		await _photos(out, shots, ["wren_", "shelf_ledger", "shelf_" if d.circle else "wren_"])
+		get_tree().quit(0)
+		return
 	if out != "":
 		DirAccess.make_dir_recursive_absolute(out)
 		if Slot.has(self, "--opened"):
@@ -88,6 +100,21 @@ func _ready() -> void:
 			opened += 1
 		if not ok:
 			bad += 1
+	# the trail: a wren beside every place you have been, each with something to say; and the shelf holds what you took
+	for sid in d.secrets:
+		if not d.wrens.has(sid):
+			print("FAIL %s: no wren after its keepsake was taken" % sid)
+			bad += 1
+		elif d._wren_line(d.wrens[sid]) == "":
+			print("FAIL %s: its wren says nothing" % sid)
+			bad += 1
+	if d.circle and d.shelf_node != null and d.shelf_count != d.memory.keepsakes.size():
+		print("FAIL shelf holds %d of %d keepsakes" % [d.shelf_count, d.memory.keepsakes.size()])
+		bad += 1
+	if d.circle:
+		d._ledger()
+		if d.reading:
+			d._close()
 	print("DISCOVERTEST %s: %d things, %d of %d secrets opened, %d failures" % [d.room_id, d.entries.size(), opened, d.secrets.size(), bad])
 	get_tree().quit(1 if bad > 0 else 0)
 
