@@ -44,6 +44,12 @@ Who stands where is `scripts/godot/export_residents.py` (STAGE, SEATED, PATROL; 
 
 Dev tools, from a wing scene: `-- --npcshots [--shotlist="x,y,z,tx,ty,tz;..."] [--out=<folder>]` (pictures of the residents, or from given places), `-- --npcwalklog [--secs=60]` (where they are every 5 s) and `-- --npcwalklog --talklog` (five talks each), `-- --noresidents` (leave them out, to tell whose failure a check is).
 
+## The castle's day and night
+
+One clock for the whole castle (`scripts/castle_time.gd`, the autoload `CastleTime`): the hour you leave one room at is the hour in the next, and it is saved in `user://clock.cfg`. An hour still takes 75 s; in the circle room T sets it and H holds it. `--hour=H` starts at an hour and `--holdclock` holds it. While a self-check runs, rooms without their own sky hold the hour they were given (`--clockruns` lets it run).
+
+`scripts/rhythm.gd` lives in every castle room and the tower hallway. At dusk the candles and lanterns light themselves one by one, nearest the door first, with a small catch of flame; late at night they go out one by one, furthest first, and the night light by the door stays burning low until dawn; the big fires sink to embers. After midnight the people of the hall have gone to bed (Pip, Bartleby and, in the observatory, Moreau stay up) until 6 am, and the room says so when you come in. It scales whatever the room's own hour, weather or flicker gave each light, so it works with them; a candle you light yourself at night stays lit until the castle's next change. The bedroom's candles are yours alone. Hours per room, hearths and night lights: `data/rhythm.json`. Which rooms pick which look for the hour is the weather's code. Check: `godot --path . res://scenes/wings/<room>.tscn -- --room=<room> --rhythmtest [--shots] [--rhythmlog]`.
+
 ## The Lantern Bath
 
 Open the seashell to go to the bath; the pine hatch in the bath goes back, and Backspace does too.
@@ -118,6 +124,7 @@ One at a time: `python scripts/godot/grid_run.py --headless --path godot/CircleR
 | `bathtest`, `bath-test`, `pipetest`, `bathplaytest`, `bathtourtest`, `bathsettingstest`, `bathfuzztest`, `bathbonestest` | `--scene res://scenes/bath.tscn -- --<name>` | the bath |
 | `feat:<feature>` | `-- --featuretest --feature=<feature>` (the bath scene for wash, mirror, pipe, tub) | one feature: talk hug kiss pat dance walk bed tea stars bottle gifts greet desk tea_table lanterns roof curtains safety menu kissframe leave waltz wash mirror pipe tub |
 | `wing:<room>` | `--scene res://scenes/wings/<room>.tscn -- --wingtest --room=<room>` | one of the other rooms |
+| `rhythm:<room>` | `--scene res://scenes/wings/<room>.tscn -- --rhythmtest --room=<room>` | a day and a night there: candles at dusk, lights out, the people in bed (entrance hall, dining hall, library) |
 | `castle` | `--scene res://scenes/wings/entrance-hall.tscn -- --castletest` | every castle door, both ways, and walk lengths |
 | `audio` | `--script res://scripts/audio_check.gd -- --audiotest` | sound |
 

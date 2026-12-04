@@ -84,6 +84,7 @@ func setup(r: Node3D) -> void:
 	_lights()
 	_roof()
 	_weather_sounds()
+	_take_clock()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(note)
@@ -92,6 +93,18 @@ func setup(r: Node3D) -> void:
 	note.add_theme_font_size_override("font_size", 20)
 	note.add_theme_color_override("font_shadow_color", Color.BLACK)
 	note.add_theme_color_override("font_color", Color(0.95, 0.92, 0.84))
+
+# the castle's clock (castle_time.gd) is where the hour lives between rooms: this room takes it up as it opens, and from
+# then on keeps it, the T and H keys included
+func _take_clock() -> void:
+	var c: Dictionary = CastleTime.at(self)
+	hour = c.hour
+	run = c.run
+	_hour_targets()
+	gold = gold_t
+	dawn = dawn_t
+	_said_tod = tod
+	CastleTime.drive(self)
 
 func _dome() -> void:
 	var s := SphereMesh.new()      # a whole ball: Godot closes a half ball with a flat lid, which would lie across the room
@@ -230,6 +243,7 @@ func _process(dt: float) -> void:
 	if run:
 		hour = fmod(hour + dt / HOUR_SECONDS, 24.0)
 		_hour_targets()
+	CastleTime.follow(self, hour, run)
 	rain_level = _ease(rain_level, RAIN[rain], 0.5, dt)
 	gold = _ease(gold, gold_t, 0.45, dt)
 	dawn = _ease(dawn, dawn_t, 0.45, dt)

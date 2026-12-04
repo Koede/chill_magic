@@ -420,10 +420,10 @@ func _candlelight(dt: float) -> void:
 		var k := 1.0 + 0.09 * sin(t * 9.0 + wick * 1.7) + 0.06 * sin(t * 17.3 + wick * 4.1)
 		flames_[i].scale = Vector3(2.0 - k, k, 1.0) * maxf(level, 0.001)
 		flames_[i].visible = level > 0.01
-	var like: Light3D = room.lights.n514      # the sconce by the library arch
+	var like: Light3D = room.lights.n514      # the sconce by the library arch, as the hour sets it: the candelabrum is yours to light and snuff, not the castle's (rhythm.gd)
 	for i in candle_light.size():
 		var level: float = candelabra[i].level
-		candle_light[i].light_energy = like.light_energy * level * (0.85 + 0.05 * sin(t * 7.0 + i * 2.3) + 0.03 * sin(t * 13.1 + i))
+		candle_light[i].light_energy = float(like.get_meta("energy", like.light_energy)) * level * (0.85 + 0.05 * sin(t * 7.0 + i * 2.3) + 0.03 * sin(t * 13.1 + i))
 		candle_light[i].visible = like.visible and level > 0.01
 
 # --- the founders

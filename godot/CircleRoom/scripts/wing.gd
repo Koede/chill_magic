@@ -144,6 +144,10 @@ func _ready() -> void:
 	if not data.moods.is_empty():
 		set_mood(start, true)
 	_recall()
+	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
+	var rhythm: Node = load("res://scripts/rhythm.gd").new()
+	add_child(rhythm)
+	rhythm.setup(self, id, _tended(), player.global_position if player is Node3D else Vector3.ZERO)
 	# The settings screen, as in the circle room and the bath. It sits first, so that Esc comes to it last: a page, the
 	# telescope and a seat have it before.
 	var extras := Node.new()
@@ -166,9 +170,28 @@ func _ready() -> void:
 	if Slot.has(self, "--wingtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--rhythmtest") and not checking:
+		checking = true
+		add_child(load("res://scripts/rhythm_check.gd").new())
 	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+
+## the lights the castle may tend at dusk and at night: those the room's hours ever light. One that is dark in every
+## hour is worked by the room's own code (the storm through the great doors, an instrument's glow) and is left to it
+func _tended() -> Array:
+	var most := {}
+	for l in data.lights:
+		most[l.n] = maxf(most.get(l.n, 0.0), float(l.get("intensity", 0.0)))
+	for m in data.moods:
+		for n in m.lights:
+			most[n] = maxf(most.get(n, 0.0), float(m.lights[n].get("intensity", 0.0)))
+	var out := lights.keys().filter(func(n): return most.get(n, 0.0) > 0.0).map(func(n): return lights[n])
+	# and the castle's own wall lanterns, hung where the web room had none (castle.gd, entrance_dress.gd)
+	for l in find_children("*", "OmniLight3D", true, false):
+		if l.has_meta("lantern") and not l in out:
+			out.append(l)
+	return out
 
 ## the small things to find, read and try in this room (scripts/discover.gd), or the one-off search for where they go
 func _discoveries() -> void:
@@ -301,6 +324,8 @@ func set_light(n: String, l: Dictionary) -> void:
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)
+		if not _setting_mood:
+			light.set_meta("hand", Engine.get_process_frames())      # lit or put out by something you did (rhythm.gd)
 	if l.has("range"):
 		var far: float = l.range if l.range > 0 else 14.0
 		if light is OmniLight3D:
@@ -335,9 +360,16 @@ func _ambient() -> void:
 	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
 	env.ambient_light_energy = 1.0
 
+var _setting_mood := false
+
 func set_mood(i: int, quiet := false) -> void:
 	if i < 0 or i >= data.moods.size():
 		return
+	_setting_mood = true
+	_set_mood(i, quiet)
+	_setting_mood = false
+
+func _set_mood(i: int, quiet: bool) -> void:
 	mood = i
 	var m: Dictionary = data.moods[i]
 	if extra != null and extra.has_method("both"):      # the garden's hour and weather are two choices
