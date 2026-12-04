@@ -75,7 +75,7 @@ static func running(n: Node) -> bool:
 static func set_hour(n: Node, h: float) -> void:
 	var c := _clock(n)
 	if c != null and c.has_method("set_hour"):
-		c.set_hour(fposmod(h, 24.0))
+		c.set_hour(n, fposmod(h, 24.0))      # CastleTime.set_hour(node, hour): this copy's own clock
 	elif c != null and c.get("hour") != null:
 		c.set("hour", fposmod(h, 24.0))
 	var s := _s(n)
@@ -85,7 +85,9 @@ static func set_hour(n: Node, h: float) -> void:
 
 static func set_run(n: Node, on: bool) -> void:
 	var c := _clock(n)
-	if c != null and c.get("run") != null:
+	if c != null and c.has_method("at"):
+		c.at(n).run = on
+	elif c != null and c.get("run") != null:
 		c.set("run", on)
 	var h := hour(n)
 	var s := _s(n)

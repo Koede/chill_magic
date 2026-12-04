@@ -97,14 +97,18 @@ static func ahead(a: float, b: float) -> float:
 static func within(h: float, a: float, b: float) -> bool:
 	return ahead(a, h) < ahead(a, b)
 
+var _seen := [START, true]      # hour and run as last written to the plain fields
+
 func _mirror() -> void:
 	hour = _main.hour
 	run = _main.run
 	day = _main.day
+	_seen = [hour, run]
 
 func _process(dt: float) -> void:
 	# someone outside may have written the plain fields (a check, the weather): take them as the main clock's
-	if not is_equal_approx(hour, _main.hour) or run != _main.run:
+	# (only what changed since this clock last wrote them, so a change made through at() is not undone)
+	if not is_equal_approx(hour, _seen[0]) or run != _seen[1]:
 		_main.hour = fposmod(hour, 24.0)
 		_main.run = run
 	for c in [_main] + _clocks.values():

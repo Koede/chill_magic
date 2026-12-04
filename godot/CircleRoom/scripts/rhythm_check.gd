@@ -65,27 +65,8 @@ func _people() -> Array:
 
 func _at(h: float) -> void:
 	CastleTime.set_hour(self, h, false)
-	_look(fposmod(h, 24.0))
 	await wait(1.6)
 	if Slot.has(self, "--shots"):
 		await frames(4)
 		DirAccess.make_dir_recursive_absolute("res://shots")
 		get_viewport().get_texture().get_image().save_png("res://shots/rhythm_%s_%05.2f.png" % [room.id, fposmod(h, 24.0)])
-
-# the room's own look for the hour, so the pictures read right (the rooms' hour looks are picked by the weather's code)
-var _night_mood := -1
-func _look(h: float) -> void:
-	if _night_mood < 0:
-		_night_mood = room.mood
-	var want := ""
-	if h >= 5.0 and h < 8.5:
-		want = "time_dawn"
-	elif h >= 8.5 and h < 16.5:
-		want = "time_day"
-	elif h >= 16.5 and h < 19.5:
-		want = "time_gold"
-	var i: int = -1
-	for k in room.data.moods.size():
-		if room.data.moods[k].id == want or (want == "time_gold" and room.data.moods[k].id == "gold"):
-			i = k
-	room.set_mood(i if i >= 0 else _night_mood, true)
