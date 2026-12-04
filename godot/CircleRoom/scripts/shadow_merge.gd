@@ -63,7 +63,7 @@ func _process(_dt: float) -> void:
 			print("shadow merge: put back %s: %s" % [w[3], "gone" if not is_instance_valid(n) else "%s seen %s, mesh kept %s, moved %.4f m" % [n.get_path(), n.is_visible_in_tree(), n.mesh == w[2], n.global_position.distance_to(w[1].origin)]])
 			_put_back(w[3])
 
-# a piece that stays where it is and that nothing shines through
+# a piece that stays where it is and that nothing shines through (the discoveries' working magic never does: quills, motes and birds drift)
 func _still(mi: MeshInstance3D) -> bool:
 	if mi.mesh == null or not (mi.mesh is ArrayMesh or mi.mesh is PrimitiveMesh) or mi.skin != null or not mi.is_visible_in_tree():
 		return false
@@ -73,7 +73,7 @@ func _still(mi: MeshInstance3D) -> bool:
 		return false
 	var n: Node = mi
 	while n != null and n != room:
-		if moving.has(n) or n is Skeleton3D or n is Camera3D or n is AnimationPlayer:
+		if moving.has(n) or n.name == &"DiscoverThings" or n is Skeleton3D or n is Camera3D or n is AnimationPlayer:
 			return false
 		n = n.get_parent()
 	for s in mi.mesh.get_surface_count():
