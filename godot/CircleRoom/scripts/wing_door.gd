@@ -3,7 +3,9 @@ extends Node3D
 ## press E and pick a room by number. Also the debug flag: godot --path . -- --room=observatory
 
 const ROOMS := [["observatory", "The Observatory"], ["potion-lab", "The Potion Lab"], ["greenhouse", "The Greenhouse"],
-	["garden", "The Overgrown Garden"], ["library", "The Library"], ["entrance-hall", "The Entrance Hall"], ["dining-hall", "The Grand Dining Hall"]]
+	["garden", "The Overgrown Garden"], ["library", "The Library"], ["entrance-hall", "The Entrance Hall"], ["dining-hall", "The Grand Dining Hall"],
+	["kitchen", "The Kitchen"], ["laundry", "The Laundry"], ["infirmary", "The Infirmary"], ["headmaster-office", "The Headmaster's Office"],
+	["bell-tower", "The Bell Tower"], ["boathouse", "The Boathouse"], ["post-room", "The Post Room"], ["cove-hut", "The Cove Hut"]]
 const BEARING := 245.0   # round the gallery from the north, away from the ladder
 
 static var jumped := false
