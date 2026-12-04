@@ -46,7 +46,7 @@ CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
-             "triggerstest", "hallwaytest", "castle", "audio"]
+             "triggerstest", "hallwaytest", "castle", "rooftops", "audio"]
           + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS])
 IN_BATH = {"bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
 BATH_FEATURES = {"wash", "mirror", "pipe", "tub"}
@@ -60,6 +60,8 @@ def what_to_run(name: str) -> tuple[str, str, list]:
         return "res://scripts/parity.gd", "", [f"--{name[7:]}-test"]
     if name == "audio":
         return "res://scripts/audio_check.gd", "", ["--audiotest"]
+    if name == "rooftops":
+        return "", "res://scenes/rooftops.tscn", ["--rooftest"]
     if name == "castle":
         return "", "res://scenes/wings/entrance-hall.tscn", ["--castletest"]
     if name.startswith("wing:"):      # one of the other rooms, walked and used by its own check

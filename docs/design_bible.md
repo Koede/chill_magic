@@ -943,6 +943,20 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 **Rain behavior:** perpetual gentle rain on the glass roof directly overhead, the purest rain sound in the game, with rivulets running down the glass.
 
+### 5.21 The Rooftops (night walk)
+
+**Location and connections:** the leads, battlements, bridge, balconies and a lookout tower above the castle. Reached by the "Up to the Leads" door in the tower hallway (circle/run_roof). A tall door on the Top Balcony leads down to the library's top floor.
+
+**Purpose and mood:** a quiet night walk with the sea, the moon and the lit windows below. Nothing chases you. Hours: night (default), dawn, golden hour (T). Weather: clear, drizzle, steady rain, storm (R).
+
+**Route (all on foot):** the ridge of lead roofs, the west stair up to the west battlement, the bell turret (ring the bell), a stone bridge over the moon well, the Top Balcony, the ledge walk, the tower terrace, then the lookout's spiral stair to the open deck. The east stair brings you back down to the ridge. Parapets and rails hold you in; there is no fall.
+
+**Things to do:** lean on the parapet and look down, ring the bell, sit on the bench, light or douse the balcony lantern, use the spyglass, read the star table, make a wish, a note from Elenwë under a tea cup, a chimney, the stair door.
+
+**Life:** a far lighthouse turns its beam, a ferry crosses, an owl, shooting stars, lightning in a storm, sea, wind and rain sounds, a bell.
+
+**Build:** godot/CircleRoom/scenes/rooftops.tscn, scripts/rooftops.gd (runtime), rooftop_build.gd (geometry), rooftop_mesh.gd (mesher), rooftop_check.gd (check: `-- --rooftest`, or `-- --rooftest --out=<dir> --sky=hour,weather` for pictures).
+
 ## 6. The grounds
 
 The grounds are for wandering, sitting and discovering. There is no arena and no sport. They are two courtyards inside the castle's L, and an overgrown magical garden spilling west and north down to the old-growth forest and the cliff path.
@@ -2529,6 +2543,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 72 | Room decisions, 2 Dec: the rolling ladder parks almost upright from the gallery edge beside the den and rolls out when used (judge again after play). Elenwë's sword hangs over the little window with the approved line "Her sword, hung level above the little window. The leather is worn pale just where a hand would take it down." The kitchen and fireplace keep one existing remark each, no new two-voice exchange. The kitchen's outside shell is not built, since no view shows it | Creator's answers, 2 Dec 2026 ("yes to all") | Creator |
 | 73 | Lantern Bath leg wash: you stay seated and your legs extend out so your feet rest on the tub's rail while they are washed | Creator's request, 2 Dec 2026 | Creator |
 | 74 | Web game, 2 Dec: an open arch joins the Fountain Court (south wall) to the Tree Court (east wall); each library reading lamp casts one downward shadow instead of an all-round one; in the long bedroom greeting you can walk again after the first hug while the lines carry on | Creator accepted the worker's recommendations (FWI-46, FWI-120, FWI-121), 2 Dec 2026 | Creator |
+| 75 | Rooftops, 4 Dec 2026: the night walk is a Godot scene of its own (not a circle-room wing). Cosy, no danger, no falls; hour and weather are the player's to change; Elenwë leaves a note, nothing more (§5.21). |
 
 ### Open questions for the creator
 
