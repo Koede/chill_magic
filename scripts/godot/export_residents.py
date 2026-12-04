@@ -95,6 +95,40 @@ PATROL = {"pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane":
 for id_, (room, spot, face, tone, note, look) in STAGE.items():
     PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "sit" if id_ in SEATED else "stand", "tone": tone, "note": note, "fallback": "", "look": look, "patrol": PATROL.get(id_)}
 
+# Rainy days (castle-wide weather: godot/CircleRoom/scripts/rainy_day.gd). When it rains people come indoors: the library
+# fills, the dining hall gets its tea table, the Entrance Hall keeps only the one who minds the drips, the garden empties
+# and the observatory is shut. Each entry replaces that person's room, spot, facing and stroll while the rain lasts, and
+# "line" is the first thing they say about it. Nobody shares a spot with anybody (the Entrance Hall must not crowd).
+# Lines name no room other than the one they are said in (residents.gd drops a line that does).
+RAIN = {
+    "moreau": ("library", [5.6, 0, 7.0], [7.9, 7.0], "stand", 0.8,
+        "The dome is shut when it rains, so I have brought my charts down to these shelves. Mind the damp pages."),
+    "thorne": ("library", [-4.7, 0, 5.5], [-8.0, 4.8], "stand", 0.8,
+        "A cold hall is no place for old knees on a day like this. The fire here suits me better."),
+    "ross": ("library", [0.2, 0, 9.8], [0.2, 11.0], "stand", 1.0,
+        "I like to watch the rain on the long windows. Nobody has told me not to, yet."),
+    "pike": ("dining-hall", [6.0, 0, 5.9], [6.0, 4.4], "stand", 1.0,
+        "No lamps to trim until dusk. Mother Hesketh keeps the pot going on days like this, and I keep her company."),
+    "osei": ("dining-hall", [10.0, 0, 0.8], [10.0, 2.3], "stand", 1.0,
+        "The glass house is too loud in a downpour. I am drying my tool roll by the long table."),
+    "vale": ("greenhouse", [-1.2, 0, 2.0], [0.0, 0.0], "stand", 1.0,
+        "The garden is all mist and puddles today. The herbs can manage without me, but I miss them."),
+}
+# They also have something to say when they stay put in the rain.
+RAIN_STAY = {
+    "tolliver": "Somebody has to mind the drip by the front doors. I have put a bucket under it, and I talk to the bucket.",
+}
+
+
+def rain_for(id_):
+    """What changes for this person on a rainy day: null, or the replaced placement (room, spot, face, pose, wander) and the line."""
+    if id_ in RAIN:
+        room, spot, face, pose, wander, line = RAIN[id_]
+        return {"room": room, "spot": spot, "face": face, "pose": pose, "wander": wander, "line": line}
+    if id_ in RAIN_STAY:
+        return {"line": RAIN_STAY[id_]}
+    return None
+
 
 def main():
     out = {"schema_version": 1, "residents": []}
@@ -117,6 +151,7 @@ def main():
             "face": p.get("face"),
             "look": p.get("look"),
             "wander": p.get("patrol"),
+            "rain": rain_for(id_),
             "ready": p.get("ready", True),   # false holds the figure back from the room until it passes its look check
             "note": p["note"],
             "personality": src.get("personality", ""),

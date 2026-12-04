@@ -20,6 +20,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "rain": null,
    "ready": true,
    "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
@@ -225,6 +226,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "rain": null,
    "ready": false,
    "note": "Observatory perch; the library rafters are a second perch.",
    "personality": "Dignified, sleepy by day and sharp by night. Carries notes between residents and takes the job very seriously. Hoots at the right constellation.",
@@ -443,6 +445,7 @@
     "coat_len": 0.55
    },
    "wander": 2.0,
+   "rain": null,
    "ready": true,
    "note": "Library afternoons, in front of the fire he is half-asleep beside.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
@@ -659,6 +662,7 @@
     "apron": "#6a4a2a"
    },
    "wander": 1.2,
+   "rain": null,
    "ready": true,
    "note": "Potion Lab, bench six.",
    "personality": "Competent and steady with flames. Stammers when excited, and is a bit proud of being the careful one in a school of show-offs.",
@@ -873,6 +877,7 @@
     "clothes": "#b8433a"
    },
    "wander": 2.5,
+   "rain": null,
    "ready": true,
    "note": "The kitchen is behind the serving hatch; she waits at it with the plates.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
@@ -1087,6 +1092,7 @@
     "clothes": "#7a6a3a"
    },
    "wander": 1.2,
+   "rain": null,
    "ready": true,
    "note": "The bell tower is not built; she checks the library clock instead.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
@@ -1302,6 +1308,7 @@
     "apron": 1
    },
    "wander": 1.2,
+   "rain": null,
    "ready": true,
    "note": "The bindery in the old wing is not built; the library tables are where she works.",
    "personality": "Patient, warm and precise. Loves a good spine and a bad binding even more. Calm company, and a bit of a gossip about books.",
@@ -1503,6 +1510,7 @@
    "face": null,
    "look": null,
    "wander": null,
+   "rain": null,
    "ready": true,
    "note": "Laundry is not built in Godot yet; placed in the circle room until it is.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
@@ -1718,6 +1726,7 @@
     "hair": "#b89a68"
    },
    "wander": 1.5,
+   "rain": null,
    "ready": true,
    "note": "The herbology benches and the terrarium with the glowing fern.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
@@ -1932,6 +1941,21 @@
     "clothes": "#2a2a3a"
    },
    "wander": 3.5,
+   "rain": {
+    "room": "library",
+    "spot": [
+     0.2,
+     0,
+     9.8
+    ],
+    "face": [
+     0.2,
+     11.0
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "I like to watch the rain on the long windows. Nobody has told me not to, yet."
+   },
    "ready": true,
    "note": "Wherever she has been told not to be: by the hidden stair.",
    "personality": "Sharp-tongued, honest and loyal to her friends. Pranks are harmless, and she has a strict personal code about never upsetting anyone who doesn't deserve it.",
@@ -2146,6 +2170,7 @@
     "clothes": "#4a7a52"
    },
    "wander": 1.5,
+   "rain": null,
    "ready": true,
    "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
@@ -2363,6 +2388,21 @@
     "scarf": "#3a9a4a"
    },
    "wander": 2.0,
+   "rain": {
+    "room": "library",
+    "spot": [
+     5.6,
+     0,
+     7.0
+    ],
+    "face": [
+     7.9,
+     7.0
+    ],
+    "pose": "stand",
+    "wander": 0.8,
+    "line": "The dome is shut when it rains, so I have brought my charts down to these shelves. Mind the damp pages."
+   },
    "ready": true,
    "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
@@ -2577,6 +2617,7 @@
     "clothes": "#2c2c34"
    },
    "wander": 1.0,
+   "rain": null,
    "ready": true,
    "note": "The library window seats, writing on the back of notes.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
@@ -2791,6 +2832,7 @@
     "clothes": "#7a5a6a"
    },
    "wander": 1.2,
+   "rain": null,
    "ready": true,
    "note": "Charms, and the library's globe and chart table between lessons.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
@@ -3009,6 +3051,9 @@
     "apron": "#7a5a35"
    },
    "wander": 3.0,
+   "rain": {
+    "line": "Somebody has to mind the drip by the front doors. I have put a bucket under it, and I talk to the bucket."
+   },
    "ready": true,
    "note": "Everywhere that needs fixing; the Entrance Hall lantern chain is his today.",
    "personality": "Gentle giant. Fixes everything, names his tools, and is sure the pipes have moods.",
@@ -3226,6 +3271,7 @@
     "hatstyle": "wide"
    },
    "wander": 2.5,
+   "rain": null,
    "ready": true,
    "note": "Greenhouse and garden all day.",
    "personality": "Shy, dry-humored and deeply gentle. Speaks to plants more than to people.",
@@ -3442,6 +3488,21 @@
     "apron": "#6a4a2a"
    },
    "wander": 2.0,
+   "rain": {
+    "room": "dining-hall",
+    "spot": [
+     10.0,
+     0,
+     0.8
+    ],
+    "face": [
+     10.0,
+     2.3
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "The glass house is too loud in a downpour. I am drying my tool roll by the long table."
+   },
    "ready": true,
    "note": "The greenhouse glass, with a tool roll.",
    "personality": "Precise, quiet and quietly funny. Patches what's broken and tells you exactly how long it will last. Enjoys the rain on glass more than anyone.",
@@ -3658,6 +3719,21 @@
     "glasses": 1
    },
    "wander": 1.5,
+   "rain": {
+    "room": "greenhouse",
+    "spot": [
+     -1.2,
+     0,
+     2.0
+    ],
+    "face": [
+     0.0,
+     0.0
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "The garden is all mist and puddles today. The herbs can manage without me, but I miss them."
+   },
    "ready": true,
    "note": "The herb garden, sitting very still among the thyme (standing for now).",
    "personality": "Enthusiastic, slightly pedantic and endlessly curious. Talks about moths as if they were old friends. Forgets lunch, never forgets a name.",
@@ -3875,6 +3951,21 @@
     "coat_len": 1.0
    },
    "wander": 2.0,
+   "rain": {
+    "room": "dining-hall",
+    "spot": [
+     6.0,
+     0,
+     5.9
+    ],
+    "face": [
+     6.0,
+     4.4
+    ],
+    "pose": "stand",
+    "wander": 1.0,
+    "line": "No lamps to trim until dusk. Mother Hesketh keeps the pot going on days like this, and I keep her company."
+   },
    "ready": true,
    "note": "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
    "personality": "Quiet, poetic and patient. Talks to the foghorn as if it were an old friend, and sometimes it answers.",
@@ -4089,6 +4180,21 @@
     "clothes": "#3a5a8a"
    },
    "wander": 1.2,
+   "rain": {
+    "room": "library",
+    "spot": [
+     -4.7,
+     0,
+     5.5
+    ],
+    "face": [
+     -8.0,
+     4.8
+    ],
+    "pose": "stand",
+    "wander": 0.8,
+    "line": "A cold hall is no place for old knees on a day like this. The fire here suits me better."
+   },
    "ready": true,
    "note": "The observatory stair, autumn evenings; until then she waits in the Entrance Hall by the oak stair.",
    "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
