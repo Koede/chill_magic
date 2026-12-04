@@ -5,10 +5,13 @@ extends Node3D
 
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
-const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall"]
+const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
+	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut"]    # the last eight: scripts/godot/make_simple_rooms.py
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
-	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"]}
+	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
+	"kitchen": ["circle"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
+	"boathouse": ["circle"], "post-room": ["circle"], "cove-hut": ["circle"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
 	"observatory": {"": [["fire/fire_small", -14.0], ["../sea_surf_distant", -22.0], ["../wind_storm", -30.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -14.0]]},
@@ -55,6 +58,7 @@ var sways := {}
 var spins := []
 var puffs := []
 var windows := []      # the library's rain-streaked panes
+var weather: Node      # scripts/weather_room.gd: the castle's sky in this room
 var mood := -1
 var clock := 0.0
 var secrets := {}
@@ -141,9 +145,15 @@ func _ready() -> void:
 	elif id in ["library", "entrance-hall", "dining-hall"]:
 		start = 1
 	Castle.enter(self)
-	if not data.moods.is_empty():
-		set_mood(start, true)
+	weather = load("res://scripts/weather_room.gd").new()      # the castle's one sky, here (scripts/weather.gd)
+	add_child(weather)
+	weather.setup(self)
+	weather.start(start)
 	_recall()
+	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
+	var rhythm: Node = load("res://scripts/rhythm.gd").new()
+	add_child(rhythm)
+	rhythm.setup(self, id, _tended(), player.global_position if player is Node3D else Vector3.ZERO)
 	# The settings screen, as in the circle room and the bath. It sits first, so that Esc comes to it last: a page, the
 	# telescope and a seat have it before.
 	var extras := Node.new()
@@ -166,9 +176,28 @@ func _ready() -> void:
 	if Slot.has(self, "--wingtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--rhythmtest") and not checking:
+		checking = true
+		add_child(load("res://scripts/rhythm_check.gd").new())
 	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+
+## the lights the castle may tend at dusk and at night: those the room's hours ever light. One that is dark in every
+## hour is worked by the room's own code (the storm through the great doors, an instrument's glow) and is left to it
+func _tended() -> Array:
+	var most := {}
+	for l in data.lights:
+		most[l.n] = maxf(most.get(l.n, 0.0), float(l.get("intensity", 0.0)))
+	for m in data.moods:
+		for n in m.lights:
+			most[n] = maxf(most.get(n, 0.0), float(m.lights[n].get("intensity", 0.0)))
+	var out := lights.keys().filter(func(n): return most.get(n, 0.0) > 0.0).map(func(n): return lights[n])
+	# and the castle's own wall lanterns, hung where the web room had none (castle.gd, entrance_dress.gd)
+	for l in find_children("*", "OmniLight3D", true, false):
+		if l.has_meta("lantern") and not l in out:
+			out.append(l)
+	return out
 
 ## the small things to find, read and try in this room (scripts/discover.gd), or the one-off search for where they go
 func _discoveries() -> void:
@@ -301,6 +330,8 @@ func set_light(n: String, l: Dictionary) -> void:
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)
+		if not _setting_mood:
+			light.set_meta("hand", Engine.get_process_frames())      # lit or put out by something you did (rhythm.gd)
 	if l.has("range"):
 		var far: float = l.range if l.range > 0 else 14.0
 		if light is OmniLight3D:
@@ -335,9 +366,16 @@ func _ambient() -> void:
 	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
 	env.ambient_light_energy = 1.0
 
+var _setting_mood := false
+
 func set_mood(i: int, quiet := false) -> void:
 	if i < 0 or i >= data.moods.size():
 		return
+	_setting_mood = true
+	_set_mood(i, quiet)
+	_setting_mood = false
+
+func _set_mood(i: int, quiet: bool) -> void:
 	mood = i
 	var m: Dictionary = data.moods[i]
 	if extra != null and extra.has_method("both"):      # the garden's hour and weather are two choices
@@ -360,6 +398,8 @@ func set_mood(i: int, quiet := false) -> void:
 		w.set_shader_parameter("uWarm", 0.0 if m.id == "gold" else 0.55)
 	if extra != null and extra.has_method("mood"):
 		extra.mood(m.id)
+	if weather != null:
+		weather.chose(data.moods[i].id)
 	if not quiet and m.toast != "":
 		say(m.toast, 3.6)
 	elif not quiet:
