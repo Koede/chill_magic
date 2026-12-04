@@ -15,6 +15,10 @@ uniform float rain = 0.6;
 uniform float glass = 0.0;
 uniform float bright = 1.0;
 uniform float court = 0.0;
+// the season (scripts/weather_room.gd): 0 spring, 1 summer, 2 autumn, 3 winter; snow lying (0 to 1) and snow falling
+uniform float season = 2.0;
+uniform float snow = 0.0;
+uniform float flakes = 0.0;
 varying vec3 world;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -32,6 +36,7 @@ vec3 across(vec3 d) {
 	float roof = 0.175 + 0.11 * smoothstep(0.075, 0.062, abs(az + 0.62)) + max(0.0, 0.09 - abs(az + 0.62) * 1.5);
 	if (y < roof) {
 		c = vec3(0.075, 0.092, 0.125) * (0.35 + day) * (0.9 + 0.2 * step(0.5, fract(y * 70.0)));
+		c = mix(c, vec3(0.62, 0.66, 0.74) * (0.25 + day), snow * smoothstep(roof - 0.05, roof - 0.01, y) * (0.7 + 0.3 * vnoise(vec2(az * 90.0, y * 40.0))));
 	}
 	if (y < 0.105) {
 		vec3 stone = vec3(0.30, 0.255, 0.20) * (0.16 + day * 0.85) * (0.92 + 0.16 * vnoise(vec2(az * 40.0, y * 80.0)));
@@ -56,7 +61,11 @@ vec3 across(vec3 d) {
 		lawn = mix(lawn, vec3(0.22, 0.19, 0.15) * (0.2 + day), smoothstep(0.5, 0.35, abs(g.y + 9.0 + sin(g.x * 0.4))));
 		vec3 fallen = mix(vec3(0.45, 0.12, 0.02), vec3(0.65, 0.36, 0.04), h21(floor(g * 6.0))) * (0.18 + day * 0.8);
 		float under = exp(-length(vec2((az - 0.1) * 2.2, (y + 0.17) * 6.0)));
-		c = mix(lawn, fallen, step(0.93 - 0.5 * under, vnoise(g * 6.0)));
+		lawn = mix(lawn, vec3(0.10, 0.17, 0.05) * (0.2 + day) * (0.8 + 0.45 * fbm(g * 2.0)), step(season, 1.5));      // spring and summer grass
+		float leaves_down = season > 1.5 && season < 2.5 ? 1.0 : (season > 2.5 ? 0.35 : 0.0);
+		c = mix(lawn, fallen, step(0.93 - 0.5 * under, vnoise(g * 6.0)) * leaves_down);
+		vec3 white = vec3(0.66, 0.70, 0.78) * (0.22 + day * 0.95);
+		c = mix(c, white, smoothstep(0.15, 0.45, snow + (fbm(g * 1.5) - 0.5) * 0.6) * step(0.01, snow));
 	}
 	// the fountain
 	vec2 f = vec2(az + 0.30, y);
@@ -84,21 +93,49 @@ vec3 across(vec3 d) {
 	float cover = smoothstep(0.012, -0.008, crown + (leaves - 0.5) * 0.085);
 	vec3 leaf = mix(vec3(0.28, 0.035, 0.015), vec3(0.58, 0.16, 0.012), smoothstep(0.32, 0.62, fbm(q * 0.33)));
 	leaf = mix(leaf, vec3(0.76, 0.40, 0.025), smoothstep(0.58, 0.78, fbm(q * 0.27 + 5.0)));
+	if (season < 0.5) {          // spring: new leaves, pale green, and blossom
+		leaf = mix(vec3(0.20, 0.36, 0.08), vec3(0.42, 0.58, 0.16), smoothstep(0.32, 0.62, fbm(q * 0.33)));
+		leaf = mix(leaf, vec3(0.92, 0.78, 0.80), step(0.86, vnoise(q * 3.1)));
+		cover *= 0.85;
+	} else if (season < 1.5) {   // summer: the whole crown, dark and full
+		leaf = mix(vec3(0.07, 0.20, 0.04), vec3(0.18, 0.36, 0.07), smoothstep(0.32, 0.62, fbm(q * 0.33)));
+	}
 	leaf *= (0.17 + day * 0.85) * (0.65 + 0.7 * leaves) * (0.85 + 1.2 * clamp(y - 0.16, -0.12, 0.2));
+	if (season > 2.5) {          // winter: the crown is bare twigs, with snow along the tops of the boughs
+		float twig = smoothstep(0.55, 0.62, vnoise(q * 1.7)) * smoothstep(0.66, 0.6, vnoise(q * 1.7 + 0.2));
+		twig = max(twig, smoothstep(0.012, 0.0, abs(vnoise(vec2(az * 14.0, y * 9.0)) - 0.5) * 0.08));
+		float bare = cover * twig;
+		c = mix(c, vec3(0.06, 0.04, 0.03) * (0.35 + day), bare * 0.9);
+		float lying = cover * smoothstep(0.5, 0.75, vnoise(q * 0.9 + vec2(0.0, 0.6))) * smoothstep(0.1, 0.5, snow);
+		c = mix(c, vec3(0.70, 0.74, 0.82) * (0.22 + day * 0.95), lying * 0.85);
+		cover = 0.0;
+	}
 	c = mix(c, leaf, cover);
 	// leaves on their way down
 	vec2 fall = vec2(az * 26.0 + sin(TIME * 0.7 + y * 14.0) * 0.5, y * 26.0 + TIME * 0.8);
 	vec2 cell = floor(fall);
 	float drop = step(0.93, h21(cell)) * smoothstep(0.16, 0.08, length(fract(fall) - 0.5)) * step(abs(az - 0.1), 0.38) * step(-0.1, y) * step(y, 0.12);
-	c = mix(c, vec3(0.68, 0.24, 0.02) * (0.2 + day), drop);
+	c = mix(c, vec3(0.68, 0.24, 0.02) * (0.2 + day), drop * step(1.5, season) * step(season, 2.5));
 	// rain across the court
 	vec2 r = vec2((az + y * 0.12) * 150.0, y * 11.0 + TIME * (7.0 + 4.0 * rain));
 	float streak = step(0.9 - 0.3 * rain, h21(vec2(floor(r.x), floor(r.y + h21(vec2(floor(r.x), 1.0)))))) * smoothstep(0.35, 0.05, abs(fract(r.x) - 0.5));
 	c += hor * streak * 0.28 * rain;
 	return c;
 }
+// snow falling past the window, in three depths
+vec3 falling(vec3 c, vec3 d) {
+	if (flakes < 0.01) { return c; }
+	float az = atan(d.x, -d.z), y = d.y;
+	for (int i = 0; i < 3; i++) {
+		float sc = 30.0 + float(i) * 28.0;
+		vec2 g = vec2(az * sc + sin(TIME * (0.4 + 0.2 * float(i)) + y * 6.0) * 0.8, y * sc + TIME * (1.2 + 0.7 * float(i)));
+		float f = step(0.9, h21(floor(g) + float(i) * 13.0)) * smoothstep(0.3, 0.08, length(fract(g) - 0.5));
+		c = mix(c, vec3(0.80, 0.83, 0.90) * (0.45 + 0.55 * clamp(dot(hor, vec3(0.3, 0.55, 0.15)) * 1.6, 0.0, 1.0)), f * flakes * (0.9 - 0.2 * float(i)));
+	}
+	return c;
+}
 vec3 view(vec3 d) {
-	if (court > 0.5) { return across(d); }
+	if (court > 0.5) { return falling(across(d), d); }
 	float az = atan(d.x, d.z), y = d.y;
 	vec3 c = mix(hor, zen, pow(clamp(y * 1.5, 0.0, 1.0), 0.55));
 	float cl = fbm(vec2(az * 3.0 + TIME * 0.004, y * 8.0));
@@ -110,6 +147,7 @@ vec3 view(vec3 d) {
 	// headlands along the far shore
 	float ridge = 0.018 + 0.030 * fbm(vec2(az * 5.0, 3.0)) * smoothstep(0.02, 0.45, abs(az));
 	c = mix(c, hor * 0.42 + sea * 0.2, smoothstep(0.004, 0.0, y - ridge));
+	c = mix(c, mix(hor, vec3(0.75, 0.78, 0.85), 0.5) * 0.8, snow * 0.6 * smoothstep(0.004, 0.0, y - ridge) * smoothstep(ridge - 0.012, ridge - 0.002, y));
 	if (y < 0.0) {
 		float k = clamp(-y * 3.2, 0.0, 1.0);
 		c = mix(hor * 0.62 + sea * 0.2, sea, pow(k, 0.5));
@@ -124,7 +162,7 @@ vec3 view(vec3 d) {
 	float sweep = pow(0.5 + 0.5 * cos(TIME * 0.55), 24.0);
 	c += vec3(1.0, 0.85, 0.55) * lamp * exp(-length(lp - vec2(0.0, 0.08)) * 90.0) * (0.8 + 2.0 * sweep);
 	c += vec3(1.0, 0.85, 0.55) * lamp * sweep * exp(-length(lp - vec2(0.0, 0.08)) * 9.0) * 0.18;
-	return c;
+	return falling(c, d);
 }
 // running drops: each column of cells holds at most a few, at its own speed and wobble, so no regular columns of dashes
 vec3 drops(vec2 uv, float sc) {
