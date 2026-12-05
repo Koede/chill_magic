@@ -891,6 +891,18 @@ def merge(rooms):
     # the web kitchen's own cellar steps (its pantry, south-west: the hole at 1.55, 5.3, entered from the gap at x 2.1-3.0) go down to the Wine Cellar
     c["rooms"]["kitchen"]["doors"]["cellar"] = {"thing": "go down the cellar steps", "to": "wine-cellar/kitchen", "label": "go down to the Wine Cellar", "live": True,
                                                 "arrive": open_spot(kd["grid"], 2.55, 4.0, 3.1416)}
+    # the study (exported from web/study, 5 x 5.5 m, second floor south of the library gallery): its north door goes out to the gallery,
+    # its blue-green rain door (west wall, opens only in the rain) to the Rain Room
+    sd = json.load(open(OUT / "study.json"))
+    c["rooms"]["study"] = {"title": sd["title"], "live": True, "scene": "res://scenes/wings/study.tscn", "at": c["rooms"].get("study", {}).get("at", [-3.15, 7.6, -6.8]),
+                           "size": [5.0, 3.6, 5.5], "doors": {
+        "library": {"thing": "open the door to the gallery", "to": "library/study", "label": "go out to the Library gallery", "live": True,
+                    "arrive": open_spot(sd["grid"], 0.95, 0.9, 3.1416)},
+        "rain": {"thing": "open the blue-green door", "to": "rain-room/common", "label": "go through to the Rain Room", "live": True,
+                 "arrive": open_spot(sd["grid"], 0.9, 4.7, -1.5708)}}}
+    # the library's own Study door (its plaque stays where the library put it) now opens
+    c["rooms"]["library"]["doors"]["study"].update({"live": True, "to": "study/library", "label": "go in to the Study", "arrive": [-2.2, -0.7, 3.1416, 1]})
+    c["rooms"]["library"]["doors"]["study"].pop("closed", None)
     # Elenwe's room (exported from web/elenwes-room, 4.2 x 4.4 m, north range over the Fountain Court): its own gallery door goes out to the
     # Library, its wardrobe's back panel is the servants' stair down to the Kitchen (the Kitchen's dresser stair comes back up to it)
     ed = json.load(open(OUT / "elenwes-room.json"))
