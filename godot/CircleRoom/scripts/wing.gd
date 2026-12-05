@@ -25,20 +25,48 @@ const AMBIENT := {
 	# the garden is never silent: the sea below the cliff (garden.js: sound sea .35) under every hour and weather
 	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]],
 		"rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
-	"fountain-court": {"": [["../sea_surf_distant", -24.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"fountain-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
 	"entrance-hall": {"drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -12.0]], "time_day": [["rain/rain_window_drizzle", -12.0]], "time_gold": [["rain/rain_window_drizzle", -12.0]]},
 	# the side hearth and the rain on the alcove's window are heard from where they are (wing_dining_hall.gd)
 	# the kitchen: the great hearth always, the rain on the sink window under it (kitchen.js: rainVol .3)
 	"kitchen": {"": [["fire/fire_hearth", -12.0], ["rain/rain_window_steady", -16.0]]},
+	# the seven simple rooms and the labyrinth's covered ways have no moods: their beds start with the room (_ready)
+	"laundry": {"": [["fire/fire_small", -16.0], ["rain/rain_window_drizzle", -14.0]]},
+	"infirmary": {"": [["castle/clock_tick", -20.0], ["rain/rain_window_steady", -14.0]]},
+	"headmaster-office": {"": [["fire/fire_hearth", -13.0], ["castle/clock_tick", -18.0]]},
+	"bell-tower": {"": [["../wind_storm", -20.0], ["castle/clock_tick", -14.0]]},
+	"boathouse": {"": [["../sea_surf_distant", -12.0]]},
+	"post-room": {"": [["castle/clock_tick", -20.0], ["rain/rain_window_drizzle", -14.0]]},
+	"cove-hut": {"": [["../sea_surf_distant", -14.0], ["fire/fire_small", -15.0]]},
+	"cloister-walk": {"": [["../sea_surf_distant", -26.0], ["rain/rain_ambient_drizzle", -24.0]]},
+	"west-corridor": {"": [["castle/clock_tick", -24.0], ["rain/rain_window_drizzle", -18.0]]},
+	"lantern-alcoves": {"": [["fire/fire_small", -22.0], ["../sea_surf_distant", -28.0]]},
+	# the courts: the sea below the walls, louder the nearer the cliff, and the weather on them
+	"tree-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"apiary-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"herb-garth": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"orchard-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"founders-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"washing-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"sea-terrace": {"": [["../sea_surf_distant", -12.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"cliff-garden": {"": [["../sea_surf_distant", -14.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"moonwell-pavilion": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
 ## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
 const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
-	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4]}
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4],
+	"kitchen": ["foley/footstep_stone_%d", 5], "laundry": ["foley/footstep_stone_%d", 5], "infirmary": ["foley/footstep_fir_%d", 4],
+	"headmaster-office": ["foley/footstep_fir_%d", 4], "bell-tower": ["foley/footstep_fir_%d", 4], "boathouse": ["foley/footstep_fir_%d", 4],
+	"post-room": ["foley/footstep_fir_%d", 4], "cove-hut": ["foley/footstep_fir_%d", 4], "fountain-court": ["foley/footstep_stone_%d", 5],
+	"tree-court": ["../footstep_rug_%d", 4], "apiary-court": ["../footstep_rug_%d", 4], "cloister-walk": ["foley/footstep_stone_%d", 5],
+	"west-corridor": ["foley/footstep_stone_%d", 5], "lantern-alcoves": ["foley/footstep_stone_%d", 5], "herb-garth": ["../footstep_rug_%d", 4],
+	"orchard-court": ["../footstep_rug_%d", 4], "founders-court": ["foley/footstep_stone_%d", 5], "washing-court": ["foley/footstep_stone_%d", 5],
+	"sea-terrace": ["foley/footstep_stone_%d", 5], "cliff-garden": ["../footstep_rug_%d", 4], "moonwell-pavilion": ["foley/footstep_stone_%d", 5]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
@@ -164,6 +192,8 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	weather.start(start)
+	if data.moods.is_empty():      # a room with no moods has its beds and music from the start, not from set_mood
+		_ambient_sound("")
 	_recall()
 	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
 	var rhythm: Node = load("res://scripts/rhythm.gd").new()
