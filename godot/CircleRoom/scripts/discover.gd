@@ -48,9 +48,18 @@ var shelf_count := 0           # keepsakes standing on it
 var shelf_cap := 0
 var arrival_wren: Node3D
 
-const TRAIL := ["circle", "entrance-hall", "dining-hall", "library", "observatory", "potion-lab", "greenhouse", "garden"]
+const TRAIL := ["circle", "entrance-hall", "dining-hall", "library", "observatory", "potion-lab", "greenhouse", "garden",
+	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",
+	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth",
+	"orchard-court", "founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]
 const PLACE := {"circle": "your own room", "entrance-hall": "the Entrance Hall", "dining-hall": "the Dining Hall", "library": "the Library",
-	"observatory": "the Observatory", "potion-lab": "the Glass Tower", "greenhouse": "the Greenhouse", "garden": "the Garden"}
+	"observatory": "the Observatory", "potion-lab": "the Glass Tower", "greenhouse": "the Greenhouse", "garden": "the Garden",
+	"kitchen": "the Kitchen", "laundry": "the Laundry", "infirmary": "the Infirmary", "headmaster-office": "the Headmaster's Office",
+	"bell-tower": "the Bell Tower", "boathouse": "the Boathouse", "post-room": "the Post Room", "cove-hut": "the Cove Hut",
+	"fountain-court": "the Fountain Court", "tree-court": "the Tree Court", "apiary-court": "the Apiary Court", "cloister-walk": "the Cloister Walk",
+	"west-corridor": "the West Corridor", "lantern-alcoves": "the Lantern Alcoves", "herb-garth": "the Herb Garth", "orchard-court": "the Orchard Court",
+	"founders-court": "the Founders' Court", "washing-court": "the Washing Court", "sea-terrace": "the Sea Terrace", "cliff-garden": "the Cliff Garden",
+	"moonwell-pavilion": "the Moonwell Pavilion"}
 const SLOTS := 7
 
 # ------------------------------------------------------------------ start
