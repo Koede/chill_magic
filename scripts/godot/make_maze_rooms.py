@@ -778,6 +778,7 @@ import phase_rooms
 ROOMS.update(phase_rooms.ROOMS)
 PATCH.update(phase_rooms.PATCH)
 EXPORTED = {"elenwes-room"}      # exported from the web room (export_rooms.py), not built here: merge() only sets its doors
+ADDED_DOORS.update(phase_rooms.ADDED)
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
