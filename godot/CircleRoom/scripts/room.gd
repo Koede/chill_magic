@@ -152,6 +152,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/spin_check.gd").new())
 	if Slot.has(self, "--test"):
 		add_child(load("res://scripts/check.gd").new())
+	if Slot.has(self, "--sweeptest"):
+		add_child(load("res://scripts/sweep_check.gd").new())
 
 func _index(n: Node) -> void:
 	nodes[str(n.name)] = n

@@ -6,6 +6,7 @@ extends RefCounted
 static func model(room: Node3D) -> void:
 	_inside_out(room)
 	_packed_metal(room)
+	_bare_metal(room)
 	if room.data.kit == "tower":
 		_reveals(room)
 	match room.id:
@@ -56,6 +57,27 @@ static func _packed_metal(room: Node3D) -> void:
 					b += c.b
 			if b / 256.0 > 0.9 and r / 256.0 < 0.2:
 				sm.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+
+## A material that is fully metal with no picture to say where draws flat black in a room with little around it to reflect
+## (the potion lab's rod, the library's sofa feet). Leave a little of its colour showing. The Entrance Hall's own materials
+## ("hall_...", laid and tuned by Castle.mat) are left as they are.
+const METAL_MOST := 0.65
+static func _bare_metal(room: Node3D) -> void:
+	var done := {}
+	for mi in room.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null:
+			continue
+		for i in m3.mesh.get_surface_count():
+			var mat: Material = m3.get_surface_override_material(i)
+			if mat == null:
+				mat = m3.mesh.surface_get_material(i)
+			if not mat is StandardMaterial3D or done.has(mat) or mat.resource_name.begins_with("hall_"):
+				continue
+			done[mat] = true
+			var sm := mat as StandardMaterial3D
+			if sm.metallic > 0.85 and sm.metallic_texture == null:
+				sm.metallic = METAL_MOST
 
 ## The web rooms draw their lamps' shadows once and keep them. Here a lamp draws its shadow again, all six ways, in every
 ## frame that anything casting one moves in its reach: the library's floating books and its clock's pendulum did that to
