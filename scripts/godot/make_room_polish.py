@@ -698,7 +698,9 @@ def post_room():
     r.hide("prop_counter")
     r.box(2.25, 0.08, 2.0, 2.5, 0.88, 0.62, "oak", "#a88058")
     r.box(2.25, 0.0, 2.0, 2.44, 0.08, 0.56, "dark_wood", "#3a2818")
-    r.box(2.25, 0.96, 2.0, 2.7, 0.04, 0.78, "dark_wood", "#5a3e28")
+    r.box(2.25, 0.96, 2.0, 2.7, 0.04, 0.78, "oak", "#9a7048")                  # (a worn oak top, not one huge dark slab)
+    r.box(2.25, 0.955, 2.385, 2.72, 0.05, 0.03, "dark_wood", "#5a3e28")         # its rounded front edge
+    r.box(2.0, 1.0, 1.95, 0.6, 0.006, 0.42, "plain", "#3e5a3a")                 # the green leather writing pad
     for k in range(4):                                                         # the front's raised panels, facing the hall
         r.box(1.2 + k * 0.7, 0.2, 2.315, 0.56, 0.62, 0.02, "oak", "#b89068")
     r.box(2.25, 0.85, 2.4, 2.5, 0.025, 0.025, "brass_aged", "#d8b060")      # the brass rail to lean on
@@ -722,6 +724,9 @@ def post_room():
         r.box(x0 + i * (x1 - x0) / 12, y0, zf, 0.02, y1 - y0, 0.03, "oak", "#8a6a48")
     for j in range(9):
         r.box((x0 + x1) / 2, y0 + j * 0.3, zf, x1 - x0, 0.02, 0.03, "oak", "#8a6a48")
+    for i in range(12):                                  # each hole's shadowed back, so they read as holes, not a flat board
+        for j in range(8):
+            r.box(x0 + (i + 0.5) * (x1 - x0) / 12, j * 0.3 + 0.02, zf - 0.045, (x1 - x0) / 12 - 0.03, 0.27, 0.01, "plain", "#2a1e14")
     rng = random.Random(7)
     for i in range(12):
         for j in range(8):
@@ -748,6 +753,21 @@ def post_room():
     # the post pigeons on top of the pigeonholes, and the mouse that lives in the parcels
     r.life("birds", 2.25, 2.42, 0.3, 1.2, 0.05, 2)
     r.life("mouse", 0.2, 0.0, 3.85, 2.6, 0.0, 3.85)
+    # on the bare walls: the coast map with the post routes, the post clock, the stamp tariff
+    r.box(0.025, 1.35, 3.1, 0.03, 0.85, 1.15, "oak", "#6a4a30")
+    r.box(0.045, 1.4, 3.1, 0.01, 0.75, 1.05, "plain", "#e8dcbc")
+    for k in range(7):                                         # the coast, and the red routes over it
+        r.box(0.052, 1.5 + (k * 37 % 50) / 100, 2.7 + k * 0.12, 0.004, 0.012, 0.16, "plain", "#6a8aa0", 25 + k * 13)
+    for k in range(5):
+        r.box(0.054, 1.62 + k * 0.08, 2.75 + k * 0.15, 0.004, 0.008, 0.22, "plain", "#a83a2a", -20 + k * 17)
+    r.cyl(1.0, 2.25, 4.0 - 0.04, 0.2, 0.2, 0.05, "dark_wood", "", 90)
+    r.cyl(1.0, 2.25, 4.0 - 0.07, 0.17, 0.17, 0.01, "plain", "#f4eedc", 90)
+    r.box(1.0, 2.215, 4.0 - 0.08, 0.012, 0.12, 0.005, "plain", "#2a2622", 0, False, "hand_m")
+    r.life("spin", 0, 0, 0, "hand_m", 0, 0.05)
+    r.box(2.2, 1.5, 4.0 - 0.025, 0.42, 0.56, 0.02, "oak", "#8a6a48")
+    r.box(2.2, 1.54, 4.0 - 0.04, 0.36, 0.48, 0.01, "plain", "#efe6d0")
+    for k in range(7):
+        r.box(2.2, 1.95 - k * 0.06, 4.0 - 0.047, 0.28 - (k % 2) * 0.08, 0.01, 0.005, "plain", "#3a3430")
     r.light(2.25, 2.6, 2.0, "#ffc878", 0.7, 5.0)
     return r
 
