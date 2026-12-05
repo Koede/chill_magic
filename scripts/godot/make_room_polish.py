@@ -648,15 +648,33 @@ def boathouse():
     r.mat("n_ceiling", "cedar_rafter", "")
     r.mat("n_door", "rough_pine_door", "#7a6048")
     r.hide("prop_boat")
-    r.hide("prop_workbench")
+    r.hide("prop_workbench", "prop_bench", "n_wall_s")
     r.mat("prop_oars", "oak", "")
     r.mat("prop_rope", "linen", "#b09868")
     r.mat("prop_lockers", "rough_pine_door", "#8a7a68")
     r.beams(W, D, H, "z", 1.75, "dark_wood")
     # the slip of sea water the boat sits in, with the light on it
-    r.box(3.5, 0.0, 1.6, 4.8, 0.02, 1.9, "water", "#22404c")
+    r.box(3.3, 0.0, 3.75, 3.8, 0.02, 3.5, "water", "#22404c")
+    # the sea opening in the south wall: the slip runs out under a lintel to open water, with a horizon
+    for (x0, x1) in ((-0.2, 1.4), (5.2, W + 0.2)):
+        r.box((x0 + x1) / 2, 0.0, D + 0.1, x1 - x0, H, 0.2, "wooden_panels", "#7a6a52")
+    r.box(3.3, 2.5, D + 0.1, 3.8, H - 2.5, 0.2, "wooden_panels", "#7a6a52")
+    for px in (1.4, 5.2):
+        r.box(px, 0.0, D - 0.02, 0.16, 2.5, 0.16, "dark_wood", "#4a3828")
+    r.box(3.3, 2.46, D - 0.02, 3.96, 0.1, 0.16, "dark_wood", "#4a3828")
+    r.box(4.0, -0.02, D + 7.0, 20.0, 0.04, 14.0, "water", "#2c5266")
+    for px in (1.2, 5.4):
+        r.cyl(px, -0.5, D + 0.7, 0.09, 0.08, 1.4, "dark_wood", "#4a3828")                 # mooring posts
+    r.box(4.0, -0.5, D + 14.5, 40.0, 9.0, 0.1, "glow", "#8ea2ae")
+    r.light(3.3, 1.9, D - 0.6, "#b8ccd8", 0.6, 4.0, 0.0)
+    # the sea bench on the east wall, facing the boat and the water: a real seat
+    r.box(6.65, 0.4, 3.5, 0.5, 0.06, 1.6, "oak", "#a88060")
+    r.box(6.88, 0.46, 3.5, 0.06, 0.5, 1.6, "oak", "#8a6a48")
+    for dz in (-0.7, 0.7):
+        r.box(6.65, 0.0, 3.5 + dz, 0.4, 0.4, 0.06, "dark_wood", "#4a3828")
+    r.box(6.6, 0.46, 3.5, 0.34, 0.05, 1.0, "linen", "#8a4a40")
     # the supply boat, clinker-built: a keel, leaning sides, a pointed bow, a transom, thwarts (all "hull", so it bobs as one)
-    z0 = 1.6
+    z0 = 3.0
     r.box(3.4, 0.08, z0, 3.4, 0.06, 0.55, "oak", "#6a5038", 0, False, "hull_floor")
     for side in (-1, 1):
         for k, (y, c) in enumerate([(0.12, "#3e5e78"), (0.32, "#4a6a82"), (0.52, "#e8e0d0")]):      # painted strakes, a white top
@@ -670,15 +688,15 @@ def boathouse():
     r.box(4.5, 0.12, z0 + 0.1, 0.4, 0.15, 0.3, "wooden_panels", "#9a7a50", 10, False, "hull_crate")
     r.life("bob", 0, 0, 0, "hull", 0.02, 1.0)
     # the workbench: a real bench with a shelf under it, a vice and the tools on a rack over it
-    r.table(5.4, 4.8, 2.0, 0.7, 0.9, "oak", "#b89870", 0.07, 0.09)
-    r.box(5.4, 0.18, 4.8, 1.85, 0.04, 0.55, "oak", "#a08060")
-    r.box(4.55, 0.86, 4.45, 0.18, 0.12, 0.12, "cast_iron", "#5a5a58")
-    r.box(5.4, 1.3, D - 0.04, 1.6, 0.6, 0.03, "wooden_panels", "#8a7050")
+    r.table(5.2, 0.5, 2.0, 0.7, 0.9, "oak", "#b89870", 0.07, 0.09)
+    r.box(5.2, 0.18, 0.5, 1.85, 0.04, 0.55, "oak", "#a08060")
+    r.box(4.35, 0.86, 0.9, 0.18, 0.12, 0.12, "cast_iron", "#5a5a58")
+    r.box(5.2, 1.3, 0.04, 1.6, 0.6, 0.03, "wooden_panels", "#8a7050")
     for i in range(5):
-        r.box(4.8 + i * 0.3, 1.32, D - 0.08, 0.04, 0.42, 0.03, ["dark_wood", "cast_iron"][i % 2], "#6a6a68" if i % 2 else "")
+        r.box(4.6 + i * 0.3, 1.32, 0.08, 0.04, 0.42, 0.03, ["dark_wood", "cast_iron"][i % 2], "#6a6a68" if i % 2 else "")
     for i in range(3):
-        r.cyl(5.9 + i * 0.25, 0.22, 4.8, 0.09, 0.09, 0.18, "oak", "#8a6a48")                   # tins of pitch and paint under it
-    r.life("fish", 1.0, 0.03, 1.6, 0.35, 2)
+        r.cyl(5.7 + i * 0.25, 0.22, 0.5, 0.09, 0.09, 0.18, "oak", "#8a6a48")                   # tins of pitch and paint under it
+    r.life("fish", 1.6, 0.03, 3.0, 0.35, 2)
     # nets and floats on the north wall, a life ring, lobster pots
     net(r, "n", 1.5, 0.8, 2.0, 1.35, W, D, "net_", "#7a7a58")
     r.pendulum(1.5, 2.15, 0.06, "net_", 0.015, 0.6, "x")
@@ -686,22 +704,22 @@ def boathouse():
         r.ball(0.7 + i * 0.4, 2.15, 0.08, 0.06, "plain", ["#c84a30", "#e8d8b0"][i % 2])
     for k in range(16):                                    # the life ring, hung on a peg: a ring of beads, red and white quarters
         a = k * math.pi / 8
-        r.ball(5.4 + math.cos(a) * 0.24, 1.6 + math.sin(a) * 0.24 - 0.07, 0.12, 0.07, "plain", "#c84a30" if (k // 2) % 2 else "#ece6da")
-    r.box(5.4, 1.82, 0.06, 0.04, 0.04, 0.12, "dark_wood")
+        r.ball(3.3 + math.cos(a) * 0.24, 1.6 + math.sin(a) * 0.24 - 0.07, 0.12, 0.07, "plain", "#c84a30" if (k // 2) % 2 else "#ece6da")
+    r.box(3.3, 1.82, 0.06, 0.04, 0.04, 0.12, "dark_wood")
     for i in range(3):
         r.box(0.95, i * 0.42, 3.2, 0.55, 0.4, 0.5, "wooden_panels", "#9a7a50", 8 * i, i == 0)
     # the workbench: a lantern, tide tables, the compass, a mug
-    r.prop("wooden_lantern", 4.7, 4.85, 0.9)
-    r.light(4.7, 1.3, 4.85, "#ffc070", 1.0, 4.0, 0.4)
-    r.life("flame", 4.7, 1.12, 4.85, 0.0)
-    r.prop("letter_half_finished", 5.3, 4.8, 0.9, 80)
-    r.prop("seadogs_compass", 5.8, 4.7, 0.9, 40)
-    r.prop("cocoa_mug", 6.1, 4.9, 0.9)
+    r.prop("wooden_lantern", 4.5, 0.5, 0.9)
+    r.light(4.5, 1.3, 0.7, "#ffc070", 1.0, 4.0, 0.4)
+    r.life("flame", 4.5, 1.12, 0.5, 0.0)
+    r.prop("letter_half_finished", 5.1, 0.5, 0.9, 80)
+    r.prop("seadogs_compass", 5.6, 0.45, 0.9, 40)
+    r.prop("cocoa_mug", 6.0, 0.6, 0.9)
     r.prop("lantern_hanging", 3.5, 3.6, H - 0.75)
     r.light(3.5, H - 0.55, 3.6, "#ffb860", 0.8, 4.0, 0.3)
     r.window("w", 1.6, 1.3, 0.8, 0.9, W, D, "#b8ccd8", sill=False)
     r.life("motes", 1.0, 1.7, 1.6, 0.6, 0.5, 0.5)
-    r.life("birds", 5.6, 0.0, 3.2, 0.4, 0.3, 1)                      # a gull who has walked in
+    r.life("birds", 5.0, 0.0, 1.7, 0.4, 0.3, 1)                      # a gull who has walked in
     r.life("drips", 3.3, 1.2, 1.0)
     return r
 
