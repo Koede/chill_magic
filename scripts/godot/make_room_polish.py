@@ -342,7 +342,19 @@ def laundry():
         r.box(x, 2.38 - hh, 3.2, 0.6, hh, 0.015, "linen", cols[i], 0, False, "sheet%d" % i)
         r.box(x - 0.22, 2.36, 3.2, 0.03, 0.06, 0.03, "oak", "#c8a878")
         r.box(x + 0.22, 2.36, 3.2, 0.03, 0.06, 0.03, "oak", "#c8a878")
-    r.life("sway", 0, 0, 0, "sheet", 0.05, 0.9)
+        r.pendulum(x, 2.38, 3.2, "sheet%d" % i, 0.05, 0.8 + i * 0.07, "x")       # (from the line, in the warm air off the copper)
+    # the airer on its pulley over the tub: two ends, four slats, a shirt and towels over it, the rope to a cleat on the wall
+    for ex in (2.3, 4.1):
+        r.box(ex, 2.5, 1.9, 0.04, 0.08, 0.7, "oak", "#c8a878")
+        r.box(ex, 2.58, 1.9, 0.015, H - 2.58, 0.015, "linen", "#c8b48a")
+    for k in range(4):
+        r.cyl(2.3, 2.52, 1.62 + k * 0.19, 0.016, 0.016, 1.8, "oak", "#d8c0a0", 90, yaw=90)
+    for (zz, c, hh) in [(1.62, "#f2eee6", 0.5), (1.81, "#dce6ee", 0.32), (2.0, "#e8d8c8", 0.6), (2.19, "#f4f0e8", 0.4)]:
+        r.box(3.2, 2.54 - hh, zz, 1.3, hh, 0.012, "linen", c)
+    r.box(W - 0.03, 1.5, 1.9, 0.04, 0.1, 0.04, "brass_aged")
+    r.box(W - 0.06, 1.55, 1.9, 0.015, H - 1.55, 0.015, "linen", "#c8b48a")
+    # the laundry cat, asleep on the warm folded sheets by the copper
+    r.life("cat", 1.25, 0.34, 3.6, 30, "#e8a050")
     r.life("drips", 3.0, 1.75, 3.2)
     # the window (west) with soap on its sill; a shelf of soap, starch and blue by the mangle
     sx, sy, sz = r.window("w", 2.5, 1.2, 1.0, 1.1, W, D, "#d8e4ec")
@@ -1148,6 +1160,9 @@ def apiary_court():
         for y in (0.22, 0.42):                                            # the joins between the boxes of the hive
             r.box(x, y, 2.0, 0.72, 0.015, 0.72, "dark_wood", "#6a5a48")
         r.box(x, 0.0, 2.37, 0.3, 0.06, 0.06, "plain", "#2a2018")         # the hive's door slot
+    WILD = GRASS * 4 + ["#e8d040", "#d070a0", "#f4f0f0", "#a080d0"]          # (mostly clover; a flower in every five or so)
+    for (x, z, rx, rz, n) in [(3.5, 6.8, 2.0, 1.0, 500), (8.5, 6.2, 1.7, 1.0, 420), (5.0, 3.1, 2.6, 0.5, 300)]:
+        grass(r, x - rx, z - rz, x + rx, z + rz, n, 0.0, cols=WILD)
     r.life("bees", 3.5, 0.6, 6.8, 1.4, 4)
     r.life("bees", 8.5, 0.6, 6.2, 1.2, 3)
     r.life("butterflies", 6.0, 0.9, 6.6, 2.2, 4)
@@ -1173,6 +1188,7 @@ def herb_garth():
     for (x, z) in [(2.5, 3.0), (9.5, 3.0), (2.5, 8.0), (9.5, 8.0)]:
         herb_bed(r, x, z)
     r.mat("wellhole", "water", "#1a2a30")
+    grass(r, 4.0, 3.5, 8.0, 7.5, 520, 0.0, lambda x, z: not (1.0 < math.hypot(x - 6.0, z - 5.5) < 1.9))
     ivy(r, m, 7)
     moss_edges(r, m, 12)
     # the kitchen chimney leaning over the east wall, smoking
