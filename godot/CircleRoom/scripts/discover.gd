@@ -261,8 +261,23 @@ func _draw_together(holder: Node3D) -> void:
 				opaque = opaque and look is BaseMaterial3D and look.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
 			if opaque:
 				still.append(m)
+	# each thing was built with its own copy of every look, so the merge (which groups by look) drew them one by one:
+	# one shared look per kind of surface lets them draw together (IC-17)
+	var looks := {}
+	for m: MeshInstance3D in still:
+		for k in m.mesh.get_surface_count():
+			var look: BaseMaterial3D = m.get_active_material(k)
+			var key := [look.albedo_color, look.albedo_texture, look.roughness, look.metallic, look.emission_enabled, look.emission,
+				look.emission_energy_multiplier, look.emission_texture, look.cull_mode, look.shading_mode, look.uv1_scale, look.uv1_offset,
+				look.uv1_triplanar, look.vertex_color_use_as_albedo, look.normal_texture, look.rim_enabled]
+			if not looks.has(key):
+				looks[key] = look
+			if m.material_override != null:
+				m.material_override = looks[key]
+			else:
+				m.set_surface_override_material(k, looks[key])
 	if still.size() > 8:
-		load("res://scripts/castle.gd").merge(holder, still, 4.0)
+		load("res://scripts/castle.gd").merge(holder, still, 8.0)      # wide cells: with dozens of looks, 4 m cells split them into a hundred draws
 
 func _pick_point(n: Node3D) -> Vector3:
 	return Vector3(0, 0.06, 0) if n.get_meta("on", "surface") != "wall" else Vector3(0, 0, 0.02)
