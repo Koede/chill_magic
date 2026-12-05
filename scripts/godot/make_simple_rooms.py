@@ -24,11 +24,45 @@ def hexc(h):
 # prop: (label, x, z, w, d, h, colour, y0)   x,z = centre; solid props block the walk grid
 ROOMS = {
     "kitchen": dict(title="The Kitchen", where="Ground floor, west of the Dining Hall", W=7.0, D=5.5, H=3.2,
-        intro="Warm and busy: a black range, copper pans on hooks, and something always simmering. (A rudimentary room, for now.)",
-        floor="#6a4a34", wall="#a58a66", light="#ffb36b",
+        intro="Warm and busy: a black range with a low fire, copper pans on a rack, herbs drying from the beams, and something always simmering.",
+        floor="#4e3c2e", wall="#8c7a5e", light="#ff9e52", ambient=0.22, lamp=0.8,
+        fires=[(3.5, 0.7, 1.3, "#ff7a2a", 1.4, 4.5)],
         props=[("range", 3.5, 0.7, 2.2, 0.8, 1.0, "#2a2623", 0), ("worktable", 3.5, 3.3, 2.6, 1.0, 0.9, "#8a6a44", 0),
                ("dresser", 0.5, 2.8, 0.5, 2.4, 2.0, "#6d4e30", 0), ("larder", 6.5, 2.0, 0.5, 2.2, 2.0, "#5e4630", 0),
-               ("sink", 6.5, 4.6, 0.6, 1.2, 0.9, "#9a9a92", 0), ("stool", 2.0, 4.2, 0.4, 0.4, 0.5, "#7a5a38", 0)]),
+               ("sink", 6.5, 4.6, 0.6, 1.2, 0.9, "#9a9a92", 0), ("stool", 2.0, 4.2, 0.4, 0.4, 0.5, "#7a5a38", 0),
+               # the fire shows through the range door; a hood and flue carry the smoke up into the ceiling
+               ("range fire", 3.5, 1.12, 0.9, 0.04, 0.3, "#ff6a1a", 0.3, "#ff7a20"), ("range hood", 3.5, 0.5, 2.4, 0.9, 0.5, "#2f2823", 1.9),
+               ("flue", 3.5, 0.35, 0.7, 0.6, 0.8, "#2f2823", 2.4), ("range plate", 3.5, 0.7, 2.3, 0.85, 0.06, "#1c1917", 1.0),
+               ("kettle", 3.0, 0.65, 0.34, 0.34, 0.26, "#7a7a76", 1.06), ("stew pot", 3.9, 0.65, 0.4, 0.4, 0.3, "#b4662f", 1.06),
+               # tiles behind the work, a window each side of the range
+               ("tiles", 3.5, 0.03, 6.8, 0.06, 0.9, "#b0a68e", 1.0),
+               ("window glass w", 1.3, 0.03, 0.9, 0.04, 1.1, "#27364d", 1.4, "#233a5a"), ("window frame w", 1.3, 0.05, 1.0, 0.05, 1.2, "#2a1c12", 1.35),
+               ("window mullion w", 1.3, 0.07, 0.04, 0.03, 1.1, "#2a1c12", 1.4),
+               ("window glass e", 5.4, 0.03, 0.9, 0.04, 1.1, "#27364d", 1.4, "#233a5a"), ("window frame e", 5.4, 0.05, 1.0, 0.05, 1.2, "#2a1c12", 1.35),
+               ("window mullion e", 5.4, 0.07, 0.04, 0.03, 1.1, "#2a1c12", 1.4),
+               # beams, a pot rack with copper hung from it, herbs drying
+               ("beam 1", 3.5, 1.3, 7.0, 0.22, 0.24, "#3a2a1c", 2.96), ("beam 2", 3.5, 2.75, 7.0, 0.22, 0.24, "#3a2a1c", 2.96),
+               ("beam 3", 3.5, 4.2, 7.0, 0.22, 0.24, "#3a2a1c", 2.96), ("beam ridge", 3.5, 2.75, 0.2, 5.5, 0.2, "#33251a", 2.76),
+               ("pot rack", 3.5, 3.3, 2.2, 0.05, 0.05, "#1c1917", 2.35),
+               ("hung pan 1", 2.7, 3.3, 0.3, 0.05, 0.3, "#b4662f", 1.98), ("hung pan 2", 3.2, 3.3, 0.26, 0.05, 0.26, "#a05a2a", 2.02),
+               ("hung pan 3", 3.8, 3.3, 0.34, 0.05, 0.34, "#c27438", 1.94), ("hung ladle", 4.3, 3.3, 0.05, 0.05, 0.4, "#8a8a82", 1.95),
+               ("herbs 1", 1.6, 1.3, 0.2, 0.2, 0.45, "#56773a", 2.5), ("herbs 2", 2.1, 1.3, 0.2, 0.2, 0.5, "#6a7a3a", 2.45),
+               ("herbs 3", 5.0, 2.75, 0.2, 0.2, 0.45, "#7a6a3a", 2.5), ("herbs 4", 5.5, 2.75, 0.2, 0.2, 0.5, "#56773a", 2.45),
+               ("herbs 5", 1.2, 4.2, 0.2, 0.2, 0.45, "#6a7a3a", 2.5),
+               # jars and plates on the dresser, a board and bread on the table
+               ("jar a", 0.8, 2.0, 0.14, 0.14, 0.2, "#a8743a", 1.1), ("jar b", 0.8, 2.4, 0.14, 0.14, 0.24, "#7a8a4a", 1.1),
+               ("jar c", 0.8, 2.9, 0.14, 0.14, 0.2, "#9a3a2a", 1.1), ("jar d", 0.8, 3.4, 0.14, 0.14, 0.24, "#c8b070", 1.1),
+               ("plates", 0.8, 2.6, 0.22, 0.3, 0.22, "#d8d0c0", 1.55), ("jar e", 0.8, 3.3, 0.14, 0.14, 0.2, "#a8743a", 1.55),
+               ("cups", 0.8, 2.0, 0.12, 0.12, 0.12, "#8a9aa8", 1.55), ("tin", 0.8, 3.7, 0.16, 0.2, 0.18, "#7a3a2a", 1.55),
+               ("board", 3.6, 3.2, 0.6, 0.4, 0.03, "#a07a48", 0.9), ("loaf", 3.6, 3.2, 0.3, 0.14, 0.12, "#c89858", 0.93),
+               ("mixing bowl", 2.9, 3.4, 0.34, 0.34, 0.16, "#d8d0c0", 0.9), ("table pot", 4.3, 3.4, 0.3, 0.3, 0.26, "#3a3633", 0.9),
+               ("candle", 4.0, 3.55, 0.06, 0.06, 0.12, "#e8dcc0", 0.9, "#ffb860"),
+               # floor furniture: a rug under the stool, a barrel, sacks, kindling, the stove's wood
+               ("rug", 3.5, 4.7, 2.6, 1.3, 0.02, "#6e2a26", 0.025), ("barrel", 0.9, 4.9, 0.6, 0.6, 0.8, "#6a4a2a", 0),
+               ("sacks", 5.3, 0.6, 0.7, 0.5, 0.5, "#b8a47a", 0), ("woodpile", 1.7, 0.45, 0.9, 0.5, 0.6, "#5a3e26", 0),
+               ("door post w", 5.3, 5.44, 0.12, 0.12, 2.2, "#3a2a1c", 0), ("door post e", 6.5, 5.44, 0.12, 0.12, 2.2, "#3a2a1c", 0),
+               ("door lintel", 5.9, 5.44, 1.4, 0.16, 0.16, "#3a2a1c", 2.1)]
+               + [(f"flag {i}_{j}", 0.5 + i, 0.5 + j, 0.96, 0.96, 0.02, ("#6a5646", "#5a4a3c", "#665240")[(i * 2 + j * 3) % 3], 0) for i in range(7) for j in range(6)]),
     "laundry": dict(title="The Laundry", where="Ground floor, behind the Baths", W=6.0, D=5.0, H=3.0,
         intro="Steam, soap and a long drying line of linen. (A rudimentary room, for now.)",
         floor="#8a8a84", wall="#b8b2a2", light="#ffd9a0",
@@ -77,14 +111,17 @@ class Glb:
         self.nodes, self.meshes, self.mats, self.bufs, self.views, self.accs = [], [], [], bytearray(), [], []
         self.matidx = {}
 
-    def mat(self, rgb):
-        key = tuple(rgb)
+    def mat(self, rgb, glow=None):
+        key = (tuple(rgb), tuple(glow) if glow else None)
         if key not in self.matidx:
             self.matidx[key] = len(self.mats)
-            self.mats.append({"pbrMetallicRoughness": {"baseColorFactor": rgb + [1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}})
+            m = {"pbrMetallicRoughness": {"baseColorFactor": rgb + [1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}
+            if glow:
+                m["emissiveFactor"] = list(glow)
+            self.mats.append(m)
         return self.matidx[key]
 
-    def box(self, name, cx, cy, cz, w, h, d, rgb):
+    def box(self, name, cx, cy, cz, w, h, d, rgb, glow=None):
         hx, hy, hz = w / 2, h / 2, d / 2
         faces = [((1, 0, 0), [(hx, -hy, hz), (hx, -hy, -hz), (hx, hy, -hz), (hx, hy, hz)]),
                  ((-1, 0, 0), [(-hx, -hy, -hz), (-hx, -hy, hz), (-hx, hy, hz), (-hx, hy, -hz)]),
@@ -97,9 +134,9 @@ class Glb:
             b = len(pos)
             pos += vs; nor += [n] * 4
             idx += [b, b + 1, b + 2, b, b + 2, b + 3]
-        self._mesh(name, pos, nor, idx, rgb, (cx, cy, cz))
+        self._mesh(name, pos, nor, idx, rgb, (cx, cy, cz), glow)
 
-    def _mesh(self, name, pos, nor, idx, rgb, t):
+    def _mesh(self, name, pos, nor, idx, rgb, t, glow=None):
         def add(data, target, ctype, count, typ, mn=None, mx=None):
             while len(self.bufs) % 4:
                 self.bufs.append(0)
@@ -113,7 +150,7 @@ class Glb:
                  [min(p[i] for p in pos) for i in range(3)], [max(p[i] for p in pos) for i in range(3)])
         na = add(b"".join(struct.pack("<3f", *p) for p in nor), 34962, 5126, len(nor), "VEC3")
         ia = add(b"".join(struct.pack("<H", i) for i in idx), 34963, 5123, len(idx), "SCALAR")
-        self.meshes.append({"primitives": [{"attributes": {"POSITION": pa, "NORMAL": na}, "indices": ia, "material": self.mat(rgb)}]})
+        self.meshes.append({"primitives": [{"attributes": {"POSITION": pa, "NORMAL": na}, "indices": ia, "material": self.mat(rgb, glow)}]})
         self.nodes.append({"name": name, "mesh": len(self.meshes) - 1, "translation": list(t)})
 
     def empty(self, name, t):
@@ -146,19 +183,23 @@ def build(rid, r):
     door = (W - 1.1, D)
     g.box("n_door", door[0], 1.05, D - 0.04, 1.0, 2.1, 0.08, hexc("#4a3020"))
     solids = []
-    for (label, x, z, w, d, h, col, y0) in r["props"]:
-        g.box("prop_" + label.replace(" ", "_"), x, y0 + h / 2, z, w, h, d, hexc(col))
+    for (label, x, z, w, d, h, col, y0, *glow) in r["props"]:
+        g.box("prop_" + label.replace(" ", "_"), x, y0 + h / 2, z, w, h, d, hexc(col), hexc(glow[0]) if glow else None)
         if y0 < 0.9 and h > 0.3:
             solids.append((x - w / 2, z - d / 2, x + w / 2, z + d / 2))
     # lights: n_hemi (ambient) and a few warm points
     lights = []
     g.empty("n_hemi", (W / 2, H, D / 2))
-    lights.append({"n": "n_hemi", "type": "hemisphere", "color": [1.0, 0.82, 0.6], "ground": [0.25, 0.18, 0.12], "intensity": 0.7})
+    lights.append({"n": "n_hemi", "type": "hemisphere", "color": [1.0, 0.82, 0.6], "ground": [0.25, 0.18, 0.12], "intensity": r.get("ambient", 0.7)})
     lc = [int(r["light"][i:i + 2], 16) / 255 for i in (1, 3, 5)]
     for i, (lx, lz) in enumerate([(W * 0.28, D * 0.35), (W * 0.72, D * 0.35), (W * 0.5, D * 0.75)]):
         g.empty("n_lamp%d" % i, (lx, H - 0.5, lz))
-        lights.append({"n": "n_lamp%d" % i, "type": "point", "color": lc, "intensity": 1.5, "shadow": i == 0,
+        lights.append({"n": "n_lamp%d" % i, "type": "point", "color": lc, "intensity": r.get("lamp", 1.5), "shadow": i == 0,
                        "range": max(W, D) * 1.4, "decay": 2})
+    for j, (fx, fy, fz, fcol, fi, frange) in enumerate(r.get("fires", [])):      # extra warm points (a range's fire)
+        g.empty("n_fire%d" % j, (fx, fy, fz))
+        lights.append({"n": "n_fire%d" % j, "type": "point", "color": [int(fcol[k:k + 2], 16) / 255 for k in (1, 3, 5)], "intensity": fi, "shadow": False,
+                       "range": frange, "decay": 2})
     g.write(OUT / f"{rid}.glb")
 
     nx, nz = int(W / CELL) + 1, int(D / CELL) + 1
