@@ -100,12 +100,18 @@ static func _man(look: Dictionary) -> Node3D:
 	# the trunk is a cylinder, wider at the shoulders than the waist, with rounded shoulders: not a bullet
 	var hp := _bp(sk, "J_Bip_C_Hips")
 	var up := _bp(sk, "J_Bip_C_UpperChest")
+	var wide := Basis.IDENTITY.scaled(Vector3(1.32, 1.0, 0.86))      # a chest is wider than it is deep
 	var tr := CylinderMesh.new()
 	tr.top_radius = rt * 1.06
 	tr.bottom_radius = rt * 0.96
-	tr.height = up.y - hp.y + 0.2
+	tr.height = up.y - hp.y + 0.3
 	tr.radial_segments = 20
-	_attach(sk, "J_Bip_C_Spine", tr, coat, Transform3D(Basis.IDENTITY, Vector3(hp.x, (hp.y + up.y) * 0.5 + 0.08, hp.z)))
+	_attach(sk, "J_Bip_C_Spine", tr, coat, Transform3D(wide, Vector3(hp.x, (hp.y + up.y) * 0.5 + 0.03, hp.z)))
+	# a rounded hem and a rounded yoke, so the coat is not a tin can with torn edges; trousers rise over the pelvis
+	var hem_y := (hp.y + up.y) * 0.5 + 0.03 - tr.height * 0.5
+	_attach(sk, "J_Bip_C_Spine", _sphere(rt * 0.96, 0.3), coat, Transform3D(wide, Vector3(hp.x, hem_y, hp.z)))
+	_attach(sk, "J_Bip_C_Spine", _sphere(rt * 1.04, 0.5), coat, Transform3D(wide, Vector3(hp.x, up.y + 0.17, hp.z)))
+	_attach(sk, "J_Bip_C_Hips", _sphere(0.125 / s, 0.8), trou, Transform3D(Basis.IDENTITY.scaled(Vector3(1.2, 1.0, 0.8)), Vector3(hp.x, hp.y - 0.1, hp.z + 0.01)))
 	for side in ["L", "R"]:
 		_attach(sk, "J_Bip_%s_UpperArm" % side, _sphere(0.066 / s), coat, Transform3D(Basis.IDENTITY, _bp(sk, "J_Bip_%s_UpperArm" % side)))
 	_tube(sk, "J_Bip_L_UpperArm", "J_Bip_L_LowerArm", coat, 0.0, 0.058 / s * 1.0, 0.0, 0.0)
@@ -117,6 +123,17 @@ static func _man(look: Dictionary) -> Node3D:
 		_tube(sk, "J_Bip_%s_LowerLeg" % side, "J_Bip_%s_Foot" % side, trou if hem < 0.5 else coat, 0.0, 0.078 / s, 0.0, 0.0)
 		var kn := _bp(sk, "J_Bip_%s_LowerLeg" % side)      # a round knee, so the join does not show skin
 		_attach(sk, "J_Bip_%s_LowerLeg" % side, _sphere(0.1 / s), trou if hem < 0.5 else coat, Transform3D(Basis.IDENTITY, kn + Vector3(0, 0, 0.005)))
+	for side in ["L", "R"]:      # shoes: a rounded toe-cap and a heel, so nobody stands barefoot in a greenhouse
+		var ft := _bp(sk, "J_Bip_%s_Foot" % side)
+		var toe := _bp(sk, "J_Bip_%s_ToeBase" % side)
+		var shoe := Color(0.2, 0.14, 0.1)
+		var base_y := minf(ft.y, toe.y) if toe != Vector3.ZERO else ft.y
+		var cap := CapsuleMesh.new()
+		cap.radius = 0.062 / s
+		cap.height = 0.27 / s
+		cap.radial_segments = 14
+		cap.rings = 4
+		_attach(sk, "J_Bip_%s_Foot" % side, cap, shoe, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90)), Vector3(ft.x, base_y + 0.012, ft.z - 0.05 / s)))
 	if hem > 0.0:       # a long coat or robe: a flared skirt from the waist down
 		_skirt(sk, coat, hem)
 	_extras(sk, look, s)
@@ -257,13 +274,13 @@ static func _extras(sk: Skeleton3D, look: Dictionary, s: float) -> void:
 		_attach(sk, "J_Bip_C_Neck", tor, _col(look, "scarf", Color.WHITE), Transform3D(Basis.IDENTITY, neck + Vector3(0, 0.045, 0.0)))
 	if look.has("apron"):
 		var ap := CylinderMesh.new()
-		ap.top_radius = 0.14 / s * 0.95
-		ap.bottom_radius = 0.17 / s * 0.95
+		ap.top_radius = 0.14 / s * 1.12
+		ap.bottom_radius = 0.17 / s * 1.08
 		ap.height = 0.42 / s
 		ap.radial_segments = 18
 		ap.cap_top = false
 		ap.cap_bottom = false
 		var hips := _bp(sk, "J_Bip_C_Hips")
-		_attach(sk, "J_Bip_C_Hips", ap, _col(look, "apron", Color(0.7, 0.6, 0.45)), Transform3D(Basis.IDENTITY, hips + Vector3(0, -0.05 / s, 0)))
+		_attach(sk, "J_Bip_C_Hips", ap, _col(look, "apron", Color(0.7, 0.6, 0.45)), Transform3D(Basis.IDENTITY, hips + Vector3(0, -0.075 / s, 0)))
 	if look.has("pocket_col"):
 		pass
