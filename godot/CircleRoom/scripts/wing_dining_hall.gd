@@ -31,6 +31,11 @@ const TABLE_LIGHT := 0.45             # how much of the web's strength they keep
 const HEART := 14                     # which chair has the carved heart (web: the eighth along the north side)
 const PANES := ["n70", "n83", "n96", "n888"]
 const WEB_GLASS := ["n71", "n72", "n84", "n85", "n97", "n98", "n889", "n890"]      # the web's gloss and painted rain
+const LEAD := ["n73", "n86", "n99"]      # the web's leaded diamonds, a 256-pixel picture that drew as black chain-link up close (IC-5)
+## the bare plaster above the panelling (IC-5): the roof's ribs come down the walls as posts, and feast banners hang in
+## the bays across from the windows, in the palette's deep colours. [x, wall z, colour]
+const POSTS := [[2.0, 8.0], [4.0, 8.0], [6.0, 8.0], [10.0, 8.0], [12.0, 8.0], [4.0, 0.0], [8.0, 0.0], [10.0, 0.0], [14.0, 0.0]]
+const BANNERS := [[1.0, 8.0, Color("6e2f34")], [3.0, 8.0, Color("4f5d40")], [5.0, 8.0, Color("3f4f66")], [3.25, 0.0, Color("8a6a2c")]]
 const LEGS := ["n111", "n112", "n113", "n114", "n115", "n116"]
 const WEB_WARE := ["n724", "n725", "n728", "n729", "n730", "n731", "n732", "n733", "n734", "n735", "n736", "n737", "n741", "n742", "n743", "n744"]
 const LUTE_AT := Vector3(15.62, GY, 2.5)      # against the east wall, facing the gallery (the web stands it mid-floor)
@@ -81,6 +86,7 @@ func setup(r: Node3D) -> void:
 	_chairs()
 	_table()
 	_curtain()
+	_walls()
 	_mend()
 	_gallery()
 	_floaters()
@@ -206,6 +212,14 @@ func _windows() -> void:
 		m.set_shader_parameter("court", 1.0)
 		m.set_shader_parameter("glass", 1.0)
 		views.append(m)
+		room.nodes[n].material_override = m
+		room.nodes[n].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var came: Shader = load("res://shaders/lead_came.gdshader")
+	for n in LEAD:
+		var m := ShaderMaterial.new()
+		m.shader = came
+		var box: AABB = room.nodes[n].mesh.get_aabb()
+		m.set_shader_parameter("size", Vector2(box.size.x, box.size.y))
 		room.nodes[n].material_override = m
 		room.nodes[n].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -546,22 +560,28 @@ func _curtain() -> void:
 		var half: MeshInstance3D = room.nodes[["n938", "n939"][k]]
 		var velvet: StandardMaterial3D = half.get_active_material(0).duplicate()
 		velvet.cull_mode = BaseMaterial3D.CULL_BACK
+		velvet.rim_enabled = true      # velvet's pile catches the light where it turns away: without it the fold faces drew as one dark slab
+		velvet.rim = 0.55
+		velvet.rim_tint = 0.6
+		velvet.roughness = 0.9
 		half.mesh = null
-		var cloth := Castle.part(half, _folds(0.85, 2.8, 5 + k), velvet)
+		var cloth := Castle.part(half, _folds(0.85, 2.8, 5 + k, 1.9), velvet)
 		cloth.position.z = 0.065      # clear of the arch's stone and the panelling (the web hangs it through them)
 		drapes.append([cloth, -1.0 if k == 0 else 1.0])
 
 ## a hanging cloth w wide and h high about its middle: folds that deepen to the hem, with two faces and its edges
-func _folds(w: float, h: float, count: int) -> ArrayMesh:
+## (deep_k: how much deeper the folds run; tip: how far the hem drops to a point in its middle, for a banner)
+func _folds(w: float, h: float, count: int, deep_k := 1.0, tip := 0.0, per := 10) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cols := count * 10
+	var cols := count * per
 	var rows := 8
 	var point := func(i: int, j: int, face: float) -> Vector3:
 		var u := float(i) / cols
 		var v := float(j) / rows      # 0 at the rod
-		var deep := 0.022 + 0.016 * v
-		return Vector3((u - 0.5) * w, h * (0.5 - v) + (0.012 * sin(u * TAU * count * 0.5) if j == rows else 0.0), sin(u * TAU * count) * deep + 0.004 * sin(u * TAU * 2.3 + v * 3.0) + face * 0.007)
+		var deep := (0.022 + 0.016 * v) * deep_k
+		var drop := tip * v * (1.0 - absf(2.0 * u - 1.0))
+		return Vector3((u - 0.5) * w, h * (0.5 - v) - drop + (0.012 * sin(u * TAU * count * 0.5) if j == rows else 0.0), sin(u * TAU * count) * deep + 0.004 * sin(u * TAU * 2.3 + v * 3.0) + face * 0.007)
 	var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Vector2) -> void:
 		for p in [a, b, c, a, c, d]:
 			st.set_uv(uv + Vector2(p.x, p.y))
@@ -578,6 +598,54 @@ func _folds(w: float, h: float, count: int) -> ArrayMesh:
 	st.index()
 	st.generate_normals()
 	return st.commit()
+
+# --- the walls above the panelling: posts under the ribs, and the feast banners
+
+func _walls() -> void:
+	var holder := Node3D.new()
+	holder.name = "HallWalls"
+	room.add_child(holder)
+	var dark := Castle.mat("dark")
+	for p in POSTS:
+		var into := -1.0 if p[1] > 4.0 else 1.0
+		Castle.box(holder, Vector3(p[0] - 0.11, 1.26, p[1]), Vector3(p[0] + 0.11, 4.1, p[1] + into * 0.08), dark)
+	var gold := Castle.plain(Color("b8954e"), 0.5)
+	gold.metallic = 0.3
+	var iron := Castle.plain(Color("4a4744"), 0.55)
+	for b in BANNERS:
+		var into := -1.0 if b[1] > 4.0 else 1.0      # from the wall into the hall
+		var turn := PI if into < 0.0 else 0.0
+		var face := Node3D.new()
+		face.position = Vector3(b[0], 0.0, b[1] + into * 0.07)
+		face.rotation.y = turn
+		holder.add_child(face)
+		var cloth := StandardMaterial3D.new()
+		cloth.albedo_color = b[2]
+		cloth.roughness = 0.88
+		cloth.rim_enabled = true
+		cloth.rim = 0.35
+		cloth.rim_tint = 0.5
+		Castle.part(face, _folds(0.86, 2.0, 3, 0.8, 0.32, 6), cloth, Vector3(0, 2.95, 0))
+		Castle.box(face, Vector3(-0.53, 3.95, -0.02), Vector3(0.53, 3.99, 0.02), iron)      # the rod, and its brackets into the wall
+		for x in [-0.5, 0.5]:
+			Castle.box(face, Vector3(x - 0.015, 3.94, -0.07), Vector3(x + 0.015, 3.97, 0.0), iron)
+		Castle.box(face, Vector3(-0.43, 3.72, 0.03), Vector3(0.43, 3.77, 0.045), gold)      # a gold band under the rod
+		var disc := CylinderMesh.new()      # the roundel: the castle's moon on each house colour
+		disc.top_radius = 0.17
+		disc.bottom_radius = 0.17
+		disc.height = 0.012
+		disc.radial_segments = 20
+		disc.rings = 0
+		var r := Castle.part(face, disc, gold, Vector3(0, 2.95, 0.05))
+		r.rotation.x = PI / 2
+		var moon := CylinderMesh.new()
+		moon.top_radius = 0.13
+		moon.bottom_radius = 0.13
+		moon.height = 0.014
+		moon.radial_segments = 20
+		moon.rings = 0
+		var m := Castle.part(face, moon, cloth, Vector3(0.06, 2.98, 0.052))      # a crescent, cut by the cloth's own colour
+		m.rotation.x = PI / 2
 
 # --- the minstrel's gallery: the lute on its stool, and the chest of music
 
