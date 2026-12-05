@@ -953,6 +953,9 @@ func _label(l: Label, size: int) -> void:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_shadow_color", Color.BLACK)
 	l.add_theme_color_override("font_color", Color(0.95, 0.91, 0.81))
+	# an outline as well as the shadow, so the words hold over a bright window or a white sconce (IC-8)
+	l.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.02, 0.85))
+	l.add_theme_constant_override("outline_size", 5)
 
 func _card(border: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -968,10 +971,10 @@ func _ui() -> void:
 	var title := title_label
 	title.text = data.title + ("\n" + data.where if data.where != "" else "")
 	title.position = Vector2(16, 12)
-	_label(title, 17)
+	_label(title, 22)      # design bible 13 'Art identity': reading text 20-22, nothing under 16
 	ui.add_child(title)
-	found.position = Vector2(16, 62)
-	_label(found, 14)
+	found.position = Vector2(16, 80)
+	_label(found, 18)
 	ui.add_child(found)
 	dot.color = Color(1.0, 0.94, 0.82, 0.7)
 	dot.size = Vector2(5, 5)
@@ -1022,7 +1025,7 @@ func _ui() -> void:
 	page.add_theme_font_size_override("bold_font_size", 20)
 	page.add_theme_color_override("default_color", Color(0.95, 0.91, 0.81))
 	rows.add_child(page)
-	_label(page_foot, 15)
+	_label(page_foot, 16)
 	page_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(page_foot)
 	ui.add_child(panel)

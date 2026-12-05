@@ -151,7 +151,7 @@ func _ui() -> void:
 	_full(lid_bottom, Color(0.01, 0.005, 0.01))
 	say_label = _label(0.72, 22, Color(1.0, 0.92, 0.78))
 	you_label = _label(0.64, 18, Color(0.82, 0.86, 0.9))
-	hearts = _label(0.02, 16, Color(1.0, 0.62, 0.69))
+	hearts = _label(0.02, 20, Color(1.0, 0.7, 0.76))      # read at a glance: bible's subtitle size, lighter pink on its outline (IC-8)
 	hearts.anchor_left = 0.015
 	hearts.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var style := StyleBoxFlat.new()
