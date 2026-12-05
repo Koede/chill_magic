@@ -971,7 +971,8 @@ func _ui() -> void:
 	var title := title_label
 	title.text = data.title + ("\n" + data.where if data.where != "" else "")
 	title.position = Vector2(16, 12)
-	_label(title, 22)      # design bible 13 'Art identity': reading text 20-22, nothing under 16
+	_label(title, 24)      # design bible 13 'Art identity': titles in IM Fell English, reading text 20-22, nothing under 16
+	title.add_theme_font_override("font", load("res://art/fonts/IMFellEnglish-Regular.ttf"))
 	ui.add_child(title)
 	found.position = Vector2(16, 80)
 	_label(found, 18)
