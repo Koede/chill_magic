@@ -571,9 +571,15 @@ def bell_tower():
     r.box(W / 2, 3.75, W / 2, W, 0.26, 0.32, "dark_wood")
     r.box(0.25, 0, W / 2, 0.24, 3.75, 0.24, "oak", "#7a5a40")
     r.box(W - 0.25, 0, W / 2, 0.24, 3.75, 0.24, "oak", "#7a5a40")
-    r.cyl(W / 2, 2.85, W / 2, 0.66, 0.36, 0.8, "brass_aged", "#c8a050", 0, "bell")
-    r.ball(W / 2, 3.4, W / 2, 0.36, "brass_aged", "#c8a050", "bellcrown")
-    r.cyl(W / 2, 2.7, W / 2, 0.68, 0.68, 0.12, "brass_aged", "#b89040", 0, "bellrim")
+    # a cast bronze bell: a flared lip, a waist, a round shoulder, the clapper hanging inside (darker than brass)
+    BR = "#9a7840"
+    r.cyl(W / 2, 2.72, W / 2, 0.7, 0.6, 0.1, "brass_aged", "#8a6a36", 0, "bellrim")
+    r.cyl(W / 2, 2.82, W / 2, 0.6, 0.45, 0.3, "brass_aged", BR, 0, "bell")
+    r.cyl(W / 2, 3.12, W / 2, 0.45, 0.38, 0.3, "brass_aged", BR, 0, "bellwaist")
+    r.ball(W / 2, 3.42, W / 2, 0.38, "brass_aged", BR, "bellcrown")
+    r.cyl(W / 2, 3.62, W / 2, 0.1, 0.1, 0.13, "cast_iron", "#3a3632", 0, "bellcanon")
+    r.cyl(W / 2, 2.9, W / 2, 0.018, 0.018, 0.6, "cast_iron", "#2e2c2a", 0, "bellclap")
+    r.ball(W / 2, 2.86, W / 2, 0.075, "cast_iron", "#2e2c2a", "bellclapball")
     r.pendulum(W / 2, 3.75, W / 2, "bell", 0.05, 0.7, "x")
     # the clockwork's wheels, turning
     for i, (x, y, rr, sp) in enumerate([(1.8, 1.0, 0.32, 0.4), (2.5, 1.15, 0.22, -0.6), (2.95, 0.8, 0.16, 0.9), (1.4, 1.35, 0.12, -1.2)]):
@@ -1401,7 +1407,7 @@ def washing_court():
             else:
                 for f in range(4):                        # four soft folds, each turned a little, so the sheet hangs and doesn't sit flat
                     r.box(x - 0.36 + f * 0.24, 1.25 + (f % 2) * 0.02, zl + (0.02 if f % 2 else -0.02), 0.29, 1.1 - (f % 2) * 0.03, 0.015,
-                          "cloth", cols[i], (-9 if f % 2 else 9), False, nm + "a%d" % f)
+                          "cloth", cols[i], (-9 if f % 2 else 9), False, nm + "a%d" % f, (6 if f % 2 else -4))       # (each fold bellies a little in the wind)
                 r.box(x, 2.22, zl + 0.012, 0.95, 0.13, 0.02, "cloth", cols[i], 0, False, nm + "b")     # folded over the line
             r.pendulum(x, 2.35, zl, nm, 0.14, 1.3 + i * 0.07, "x")
     r.life("bubbles", 10.0, 0.75, 7.5, 0.4, 0.05, 0.4)

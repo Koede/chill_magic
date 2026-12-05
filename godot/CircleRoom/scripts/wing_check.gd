@@ -323,6 +323,7 @@ func _ready() -> void:
 		var has: String = room.data.moods[room.mood].key
 		ok("mood key " + OS.get_keycode_string(key), has == OS.get_keycode_string(key), room.data.moods[room.mood].id)
 		await shot("mood_" + str(room.data.moods[room.mood].id))
+	await quick_seats()
 	if room.extra != null and room.extra.has_method("check"):
 		await room.extra.check(self)
 	# a controller: the right stick turns your head, the left one walks
@@ -1078,6 +1079,27 @@ func free_to_walk(what: String) -> void:
 	ok("you can walk away: " + what, far_ > 0.25 and me.seat.is_empty(), "%s moved %.2f" % [from, far_])
 	if far_ <= 0.25:
 		await photo("stuck_" + what.left(24), Vector3(from.x, room.data.eye + 0.6, from.y), Vector3(from.x, 0.4, from.y + 0.01))
+
+## A player sits and gets straight up again with E, seat after seat (found on the slow walk on Forest's PC, 5 Dec 2026:
+## after getting up, the next seats in the Library did nothing for a while). Every seat must answer E at once.
+func quick_seats() -> void:
+	var n := 0
+	for i in room.data.ix.size():
+		var t: Dictionary = room.data.ix[i]
+		if t.steps.is_empty() or t.steps[0].get("mode", "") != "sit" or not room.enabled[i] or n >= 5:
+			continue
+		if not find_spot(i):
+			continue
+		n += 1
+		await frames(2)
+		var aimed: int = me.target
+		await tap(KEY_E)
+		await wait(1.0)
+		ok("E sits you down at once: %s (%d)" % [t.label, i], not me.seat.is_empty(), "aimed at %d, seat %s, plays %d" % [aimed, me.seat.get("i", -1), room.plays.size()])
+		await tap(KEY_E)
+		await wait(0.4)
+		ok("E gets you up again: %s (%d)" % [t.label, i], me.seat.is_empty(), me.seat.get("i", -1))
+		me.stand()      # (if it failed, so the next seat starts standing)
 
 func seats() -> void:
 	var ball := SphereShape3D.new()
