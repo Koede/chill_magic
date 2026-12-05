@@ -75,6 +75,12 @@ func setup(r, id: String) -> void:
 	if id == "library":
 		# the second gallery's east wall, from the lamps to the chained book, is the Quiet Shelf's (library_quests.gd): no notes pinned there
 		spots["wall"] = (spots.get("wall", []) as Array).filter(func(s): return not (s[0] > 8.9 and s[1] > 5.0 and s[2] > 0.1 and s[2] < 4.7))
+		# nor in the galleries' side strips (x beyond 7.8, up on the second floor): they are one body wide, and a thing laid there shuts the
+		# gallery in two, so the nook, the Charms door and the bookcase could not be reached (the library check, 5 Dec)
+		spots["floor"] = (spots.get("floor", []) as Array).filter(func(s): return not (int(s[4] if s.size() > 4 else 0) == 1 and absf(float(s[0])) > 7.8))
+	# nothing is laid on a stair: a thing there shuts the cells round it, and you could not climb (Dining Hall oak stair)
+	if spots.has("floor") and "data" in room and room.data is Dictionary and room.data.has("grid") and room.data.grid.get("heights", []).size() > 0:
+		spots["floor"] = (spots["floor"] as Array).filter(func(s): return int(s[4] if s.size() > 4 else 0) != 0 or not _on_slope(Vector2(s[0], s[2])))
 	for k in spots:
 		used[k] = 0
 	var holder := Node3D.new()
@@ -170,6 +176,19 @@ func _at(it: Dictionary, holder: Node3D, kind: String) -> Node3D:
 	if s[0] != "wall":
 		n.rotation.y += rng.randf_range(-0.35, 0.35)     # nothing lies square
 	return n
+
+## true where the room's floor is raised (a stair's treads), 0.6 m round
+func _on_slope(c: Vector2) -> bool:
+	var g: Dictionary = room.data.grid
+	var per: int = int(ceil(g.nx / 2.0))
+	for dx in [-0.6, 0.0, 0.6]:
+		for dz in [-0.6, 0.0, 0.6]:
+			var i := roundi((c.x + dx - g.x0) / (g.cell * 2.0))
+			var j := roundi((c.y + dz - g.z0) / (g.cell * 2.0))
+			var k := j * per + i
+			if i >= 0 and i < per and k >= 0 and k < g.heights.size() and absf(float(g.heights[k])) > 0.05:
+				return true
+	return false
 
 ## something stood on the floor (a broom sweeps round it) is walked round, not through, in a wing room's grid
 func _keep_clear(c: Vector2, level: int) -> void:

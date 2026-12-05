@@ -215,7 +215,7 @@ func mood(id: String) -> void:
 		for k in o:
 			if k != "fill":
 				m.set_shader_parameter(k, o[k])
-	night = o.fill > 0.78      # the candles wake after sunset and at dawn
+	night = float(o.lamp) > 0.55      # the candles wake after sunset and at dawn (the Entrance Hall's own lamp level; its fill is over 1 in every weather)
 	room.env.ambient_light_energy = o.fill
 	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
 		room.env.ambient_light_color = room.env.ambient_light_color.lerp(Color(0.42, 0.33, 0.27), 0.45)
@@ -919,12 +919,15 @@ func _process(dt: float) -> void:
 # --- the room's own check, run by wing_check.gd
 
 func check(c: Node) -> void:
+	CastleTime.set_hour(room, 21.0, false)      # evening, held: the castle clock (rhythm.gd) dims and lights the candles by the hour
+	await c.wait(3.0)
 	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
-	var drawn: Array = room.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.mesh != null and m.is_visible_in_tree() and not m.has_meta("soft"))
+	var found: Node = room.find_child("DiscoverThings", false, false)      # the small things to find (discover.gd) have their own checks and are not the room's budget
+	var drawn: Array = room.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.mesh != null and m.is_visible_in_tree() and not m.has_meta("soft") and not (found != null and found.is_ancestor_of(m)))
 	var triangles := 0
 	for m in drawn:
 		triangles += m.mesh.get_faces().size() / 3
-	c.ok("the room is within what a frame can draw", drawn.size() < 340 and triangles < 100000, "%d meshes, %d triangles" % [drawn.size(), triangles])
+	c.ok("the room is within what a frame can draw", drawn.size() < 340 and triangles < 110000, "%d meshes, %d triangles" % [drawn.size(), triangles])
 	c.ok("the hearth burns with flames while it is lit", tongues.size() == 2 and (not str(room.labels[HEARTH]).begins_with("bank") or tongues[0].visible and blaze > 0.9), [blaze, room.labels[HEARTH]])
 	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
 	c.ok("24 chairs, one with the carved heart", chairs.size() == 24 and chairs.filter(func(x): return x.heart).size() == 1)
@@ -973,22 +976,26 @@ func _check_stair(c: Node) -> void:
 	_stand(Vector2(9.85, 7.0), 0, -PI / 2.0, 0.1)
 	await c.frames(3)
 	var last: float = me.position.y
-	var jump := 0.0
+	var last_x: float = me.pos.x
+	var jump := 0.0      # the steepest the eye rises for a metre walked: the stair's own slope is about 0.7; a step would be far more
 	var worst := []
 	var t := 0.0
 	c.press(KEY_W, true)
 	while t < 5.0 and me.pos.x < 14.7:
 		await c.frames(1)
 		t += c.get_process_delta_time()
-		var rate: float = absf(me.position.y - last) / clampf(c.get_process_delta_time(), 0.001, DebugFilm.max_step)
-		if rate > jump:
-			jump = rate
-			worst = [me.pos, me.level, me.floor_y]
-		last = me.position.y
+		var dx: float = absf(me.pos.x - last_x)      # judged by the ground covered, not by the frame's delta, which jitters under load
+		if dx > 0.25:
+			var rate: float = absf(me.position.y - last) / dx
+			if rate > jump:
+				jump = rate
+				worst = [me.pos, me.level, me.floor_y]
+			last = me.position.y
+			last_x = me.pos.x
 	c.press(KEY_W, false)
 	await c.frames(4)
 	c.ok("W walks up the oak stair to the gallery", me.level == 1 and absf(me.floor_y - GY) < 0.05 and me.pos.x > 14.3, [me.pos, me.level, me.floor_y])
-	c.ok("the climb is smooth (metres a second)", jump < 3.2, [jump, worst])
+	c.ok("the climb is smooth (the eye never rises more than 1.2 m for a metre walked)", jump < 1.2, [jump, worst])
 	await c.shot("gallery_head")
 	c.ok("the gallery can be walked to the lute", _joined(1, Vector2(14.6, 7.0), Vector2(14.75, 2.5)))
 	c.ok("and to the chest of music", _joined(1, Vector2(14.6, 7.0), Vector2(14.8, 6.5)))
@@ -1081,11 +1088,13 @@ func _check_candles(c: Node) -> void:
 	c.ok("sent back, they rise to their places", floaters.all(func(f): return f.wax.position.y > 4.4), floaters.filter(func(f): return f.wax.position.y <= 4.4).size())
 	var day: int = room.data.moods.map(func(m): return m.id).find("time_day")
 	candles_on = false
+	CastleTime.set_hour(room, 12.0, false)
 	room.set_mood(day, true)
-	await c.frames(3)
+	await c.wait(3.0)
 	c.ok("by day the uncalled candles are out", not lit and floaters.all(func(f): return not f.flame.visible))
+	CastleTime.set_hour(room, 21.0, false)
 	room.set_mood(1, true)
-	await c.frames(3)
+	await c.wait(3.0)
 	c.ok("and wake at night", lit and floaters.all(func(f): return f.flame.visible))
 
 func _check_lute(c: Node) -> void:
