@@ -55,8 +55,8 @@ func setup(r: Node3D, rid: String) -> void:
 		_box(b)
 	for c in spec.get("cyls", []):
 		_cyl(c)
-	if spec.has("leaves"):
-		_leaves(spec.leaves)
+	if spec.has("leaves") or spec.has("crowns"):
+		_leaves(spec.get("leaves", []) + _crown_leaves(spec.get("crowns", [])))
 	for p in spec.get("props", []):
 		_prop(p)
 	for l in spec.get("lights", []):
@@ -138,6 +138,25 @@ func _box(b: Array) -> MeshInstance3D:
 	if b.size() > 9 and b[9]:
 		_block_rect(b[0], b[2], b[3], b[5], mi.rotation.y)
 	return mi
+
+## crowns: [x, y, z, radius, half height, leaves, seed, [colours]]: a tree's crown of single leaves on a ball's skin, made here
+## (thousands of leaves would make the room's file heavy); returns them as leaves
+func _crown_leaves(arr: Array) -> Array:
+	var out := []
+	for c in arr:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(c[6])
+		var n := int(c[5])
+		var cols: Array = c[7]
+		for k in n:
+			var el := asin(2.0 * (k + 0.5) / n - 1.0)
+			var a := k * 2.39996 + rng.randf_range(-0.2, 0.2)
+			var o := 1.0 + rng.randf_range(-0.03, 0.06)
+			var d := Vector3(cos(el) * cos(a), sin(el), cos(el) * sin(a))
+			var sz := rng.randf_range(0.08, 0.14) * (0.8 + 0.2 * float(c[3]))
+			out.append([float(c[0]) + d.x * float(c[3]) * o, float(c[1]) + d.y * float(c[4]) * o - sz * 0.35, float(c[2]) + d.z * float(c[3]) * o,
+				sz, rad_to_deg(-a) + 90.0 + rng.randf_range(-30, 30), rng.randf_range(-50, 50), cols[rng.randi() % cols.size()], d.x, d.y, d.z])
+	return out
 
 ## leaves: [x, y, z, size, yaw deg, tilt deg, colour, outward x, y, z] each; all of a room's leaves are one mesh (one draw, not a thousand)
 func _leaves(arr: Array) -> void:
