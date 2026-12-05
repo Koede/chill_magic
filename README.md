@@ -88,6 +88,7 @@ python3 scripts/make_textures.py    # assets/textures (needs NumPy, Pillow)
 python3 scripts/make_props.py       # assets/props (needs NumPy, Pillow; uses assets/fonts)
 python3 scripts/build_props_pack.py # web/bedroom/room-props.glb.js, the props pack for the published game (not committed; see docs/publishing.md)
 python3 scripts/godot/make_maze_rooms.py  # the 13 labyrinth courts and halls and the Moonwell Pavilion (godot/CircleRoom model/wings, scenes/wings, data/castle.json)
+# the same script also builds the 13 interior rooms of scripts/godot/phase_rooms.py (Headmaster, Elenwë, Common and Rain Rooms, the cellars, Deep Stacks, Bindery, Lecture Hall, Spell Gallery, Scriptorium)
 python3 scripts/godot/maze_check.py       # quick map check of the labyrinth: arrival spots, doors both ways, nobody stranded
 ```
 
