@@ -63,8 +63,11 @@ func say_pool(key: String) -> Array:
 func talk(who: String) -> void:
 	var q: Vector3 = room.person_pos(who)
 	var c := Vector2(room.data.centre[0], room.data.centre[2])
-	stand(Vector2(q.x, q.z) + (c - Vector2(q.x, q.z)).normalized() * 1.0, Vector2(q.x, q.z))
-	me.pitch = 0.0
+	var from := Vector2(q.x, q.z) + (c - Vector2(q.x, q.z)).normalized() * 1.0
+	stand(from, Vector2(q.x, q.z))
+	# look at her as a player would: she may sit low, below your eye (prompts need her on screen, FWI-77)
+	var her: Vector3 = me._point_of(who)
+	me.pitch = atan2(her.y - me.EYE - me.floor_y, from.distance_to(Vector2(q.x, q.z)))
 	await frames(4)
 	ok("talk prompt: " + who, me.target == who, me.target)
 	await tap(KEY_E)
@@ -161,7 +164,15 @@ func _ready() -> void:
 	await tap(KEY_3)
 	await expect("and the other way", say_pool("lamps") + extras("room", "lampOff"))
 	var sill: Dictionary = fire.candles.filter(func(x): return x.id == "sill")[0]
+	# the sill is up in the kitchen bubble: coming up there has remarks of its own ("Mind the arch", then Juniper's welcome,
+	# retried until it can be said), which would take the candle's turn; they are checked in bubble_check.gd
+	var bubble = room.get_node_or_null("BubbleKitchen")
+	if bubble != null and "welcomed" in bubble:
+		bubble.up_visit = true
+		bubble.welcomed = true
 	await find_spot("candle_sill", near(sill.pos, 0.7))
+	await wait(0.5)
+	hush_all()
 	await tap(KEY_E)
 	hush_all()
 	await tap(KEY_E)

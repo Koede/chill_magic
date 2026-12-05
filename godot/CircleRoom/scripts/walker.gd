@@ -231,7 +231,8 @@ func _look() -> String:
 		var at: Vector3 = room.person_pos(who)
 		var to := Vector2(at.x, at.z) - pos
 		var d := ahead.dot(to.normalized())
-		if to.length() < 1.6 and d > score and d > 0.8:
+		# looking right at her wins over the ladder parked just beyond her (it is only picked at under 1.5 m)
+		if to.length() < 1.6 and d > 0.8 and (d > score or (best == "ladder" and d > 0.93)):
 			best = who
 			score = d
 	for k in room.parts:
