@@ -411,7 +411,7 @@ def infirmary():
         r.box(1.5 + dx, 0.64, 4.32, 0.08, 0.02, 0.02, "brass_aged")
     # the tonics cabinet: a cupboard below, open shelves of bottles above, the top for the flowers
     r.cupboard(7.6, 3.4, 0.5, 1.6, 0.9, "w", "dark_wood")
-    r.box(7.83, 0.94, 3.4, 0.04, 0.86, 1.6, "dark_wood", "#4a3424")
+    r.box(7.83, 0.94, 3.4, 0.04, 0.86, 1.6, "oak", "#d8c4a4")          # (a pale painted back: the shelves read, not a black hole)
     for zz in (2.62, 4.18):
         r.box(7.6, 0.94, zz, 0.5, 0.86, 0.04, "dark_wood")
     for yy in (1.32, 1.76):
@@ -474,6 +474,25 @@ def infirmary():
     r.shelf("w", 3.0, 1.6, 1.2, W, D)
     r.books(0.14, 1.64, 3.0, 1.0, "z")
     r.light(4.0, 2.7, 2.8, "#fff0d8", 0.5, 6.0)
+    # the bare ceiling and walls: two pendant lamps down the ward, the ward clock, a botanical chart, a sampler
+    for x in (2.6, 5.4):
+        r.cyl(x, H - 0.6, 2.8, 0.012, 0.012, 0.6, "cast_iron", "#2a2826")
+        r.cyl(x, H - 0.78, 2.8, 0.26, 0.05, 0.18, "plain", "#e8e4d8")
+        r.ball(x, H - 0.84, 2.8, 0.06, "glow", "#ffe8c0")
+    r.cyl(1.8, 2.25, D - 0.09, 0.2, 0.2, 0.05, "dark_wood", "", 90)                # (on the south wall: the north one is windows)
+    r.cyl(1.8, 2.25, D - 0.1, 0.17, 0.17, 0.01, "plain", "#f6f0e0", 90)
+    r.box(1.8, 2.215, D - 0.11, 0.012, 0.12, 0.005, "plain", "#2a2622", 0, False, "hand_m")
+    r.life("spin", 0, 0, 0, "hand_m", 0, 0.05)
+    r.box(4.6, 1.25, D - 0.025, 0.7, 0.95, 0.02, "oak", "#8a6a48")
+    r.box(4.6, 1.3, D - 0.04, 0.62, 0.85, 0.01, "plain", "#f0e8d2")
+    for k in range(5):                                         # the herbs on the chart: a stem and its leaves
+        cx = 4.36 + k * 0.12
+        r.box(cx, 1.42, D - 0.047, 0.008, 0.5, 0.004, "plain", "#4a6a3a")
+        r.box(cx, 1.62 + (k % 2) * 0.1, D - 0.048, 0.07, 0.05, 0.004, "plain", ["#6a8a4a", "#8aa060", "#a85a6a"][k % 3])
+    r.box(3.0, 1.45, D - 0.025, 0.44, 0.36, 0.02, "oak", "#a88058")
+    r.box(3.0, 1.48, D - 0.04, 0.38, 0.3, 0.01, "linen", "#efe6d0")
+    for k in range(3):
+        r.box(3.0, 1.55 + k * 0.08, D - 0.047, 0.26 - k * 0.04, 0.02, 0.004, "plain", ["#a83a3a", "#3a5a8a", "#4a7a3a"][k])
     return r
 
 
