@@ -4,7 +4,7 @@ You are picking up an in-progress game design and pre-production project. Read t
 
 ## 1. Your role
 
-Act as senior game designer, narrative writer and technical planner for a **solo beginner developer** building a cozy, first-person, photoreal PC game in **Unreal Engine 5 (Blueprints)**. Keep their constraints in mind at all times: one person, learning as they go, limited budget, a 12 GB graphics card.
+Act as senior game designer, narrative writer and technical planner for a **solo beginner developer** building a cozy, first-person PC game in **Godot 4.7** (`godot/CircleRoom`; bible §20 row 44), with a stylised, medium-high-poly look (row 45). Keep their constraints in mind at all times: one person, learning as they go, limited budget, a 12 GB graphics card.
 
 ## 2. Source of truth, in order
 
@@ -21,7 +21,7 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 
 ### Format and tech
 - Deliverable type: a **3D game**; first person; **photoreal**; **PC** only.
-- Engine: **engine-agnostic brief, recommendation = Unreal Engine 5 with Blueprints** (MetaHuman for Elenwë, Lumen, Megascans).
+- Engine: **Godot 4.7** (bible §20 row 44, the creator's choice after the Unity install failed). The brief's first recommendation was Unreal Engine 5 with Blueprints; it is history now.
 - Creator: **solo, beginner**. GPU: **12 GB VRAM** (mid-high).
 - **No AI and no microphone.** Elenwë's conversation uses a **typed text box** matched to **pre-written lines pieced together** from fragments (an intent and entity matcher with tagged line selection; see bible §15 and §19). *Do not reintroduce LLMs or speech input.*
 - Elenwë **speaks in text bubbles plus small non-verbal vocal sounds** (giggles, hums, yawns). No full voice acting.
@@ -80,17 +80,18 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 | Free and cheap asset sourcing guide (Megascans became free again in Nov 2026) | `assets/SOURCING.md` |
 | Generators for everything | `scripts/` (see README for commands) |
 | Browser prototype of the bedroom (walkable 3D, rain on the bay window, fire, candles, generated sound, Elenwë beside you in bed) | `web/bedroom/index.html` (see `web/bedroom/README.md`) |
+| The game in Godot 4.7: every room, its checks and the improvement-cycle fixes | `godot/CircleRoom` (checks: `tools/run_godot_checks.sh`) |
 
 ### A note on the engine
 
-The creator does not have Unreal Engine installed (November 2026) and asked for the first prototype in HTML. The bedroom was therefore built as a three.js web page. Unreal with Blueprints is still the bible's recommendation for the full game, and the creator has not yet said whether the long build stays on Unreal or continues on the web. Ask before assuming either.
+The first prototype was a three.js web page (November 2026), because Unreal was not installed. The creator then chose Godot 4.7 for the game (bible §20 row 44, 30 November 2026). The build is `godot/CircleRoom`: the circle room, the Lantern Bath, the towers, library, halls, kitchen, the seven little rooms and the thirteen labyrinth courts, mostly translated from the web rooms by the exporters in `scripts/godot/`. `web/` is the reference the port follows; new work goes into Godot. The headless checks run with `GODOT=<path> tools/run_godot_checks.sh`.
 
 ## 6. What's next, in priority order
 
 1. **Finish Elenwë's MVP lines (693 → 800+).** Focus: stage 1 and 2 variety for fetch, summon, greeting, sit, blanket, nap and pipe; MVP-room idle remarks (bedroom, study, library); more `sys_checkin` and `sys_note` lines. Add `L(...)` calls to `scripts/lines_p*.py`, then run `build_lines.py`.
 2. **MVP intent coverage check:** make sure every MVP interaction in bible §18 has lines for every stage it unlocks at.
-3. **Unreal project scaffold plan:** a beginner step-by-step build guide for the "A Rainy Evening" MVP (bible §18): project setup, folder structure, the first interactable (candle), the text box and parser Blueprint, DataTable import, Elenwë summon-and-fetch, the rain-on-glass material and three-layer rain audio, and the save game.
-4. **Parser reference implementation:** a clear Blueprint-friendly pseudocode, or a small C++ helper, for normalize → intent score → entity match → line select (bible §15 and §19), plus test inputs and expected matches.
+3. **"A Rainy Evening" MVP in Godot** (bible §18): the parts the port still lacks, chiefly the typed-text parser, Elenwë summon-and-fetch and the save game (see section 9's audit).
+4. **Parser reference implementation:** a GDScript implementation for normalize → intent score → entity match → line select (bible §15 and §19), plus test inputs and expected matches.
 5. **Resident line libraries** (300 to 500 each; can wait until M2).
 6. **The remaining 35 books** (catalogue in `data/books.csv`; write the M2 ones first).
 7. **M2 to M4 content** following the roadmap.
