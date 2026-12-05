@@ -648,7 +648,6 @@ ADDED_DOORS = {   # a thing the room did not have: Castle.add_doors puts it in
                                     build=[11.6, 0.0, 10.97, 180], wide=1.6, high=2.9, sign="The Sea Terrace", arrive=[11.6, 9.6, 0.0, 0]),
 }
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
- "kitchen": ("herb-garth/kitchen", [5.9, 4.0, 0.0, 0], ["garth"]),
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
  "boathouse": ("cliff-garden/boathouse", None, []),
@@ -706,11 +705,15 @@ def merge(rooms):
     # the Glass Tower's own spawn is off its walking floor: come in from the corridor onto the nearest open floor
     pl = json.load(open(OUT / "potion-lab.json"))
     c["rooms"]["potion-lab"]["doors"]["corridor"]["arrive"] = open_spot(pl["grid"], -2.3, 0.6, -1.2217)
-    # the kitchen has two ways: out to the Herb Garth, and its old door through to the Dining Hall (put in at load, castle.add_doors)
+    # the kitchen (exported from web/kitchen, 9 x 7 m): its own garden door goes out to the Herb Garth, its arch to the Dining Hall
     kd = json.load(open(OUT / "kitchen.json"))
-    c["rooms"]["kitchen"]["doors"]["dining"] = {"thing": "go through to the Dining Hall", "add": True, "live": True, "to": "dining-hall/kitchen",
-                                                "label": "go through to the Dining Hall", "build": [6.98, 0.0, 2.2, -90], "wide": 1.4, "high": 2.4,
-                                                "sign": "The Dining Hall", "arrive": open_spot(kd["grid"], 5.7, 2.2, 1.5708)}
+    garth = open_spot(kd["grid"], 1.2, 1.4, -1.5708)
+    c["rooms"]["kitchen"] = {"title": kd["title"], "live": True, "scene": "res://scenes/wings/kitchen.tscn", "at": c["rooms"].get("kitchen", {}).get("at", [0, 0, 0]),
+                             "size": [9.0, 3.1, 7.0], "doors": {
+        "garth": {"thing": "open the garden door", "to": "herb-garth/kitchen", "label": "go out to the Herb Garth", "live": True, "arrive": garth},
+        "out": {"arrive": garth},
+        "dining": {"thing": "walk through to the dining hall", "to": "dining-hall/kitchen", "label": "go through to the Dining Hall", "live": True,
+                   "arrive": open_spot(kd["grid"], 7.9, 3.0, 1.5708)}}}
     # the roof: the tall door on the Top Balcony leads to the pavilion, no longer to the library's top floor
     rt = c["rooms"]["rooftops"]["doors"]["balcony"]
     rt["to"] = "moonwell-pavilion/bridge"
