@@ -1151,7 +1151,7 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
     r.mat("seat", "rustic_stone_wall", "#d8ccb8", 0.6)
     r.mat("cushion", "linen", "#8a3a3a")
     r.mat("lampbracket", "cast_iron", "#2a2826")
-    r.mat("win", "glow", "#c4ccd4")                   # daylight through the glass, a shade under white
+    r.mat("win", "glow", "#a4b6c8")                   # daylight through the glass: sky blue-grey (near white read as blown out)
     for (wall, along, wide) in m.get("windows", []):  # leaded lights, as in the courts
         y0, y1 = (1.3, 2.5) if (D <= 2.6 and wall in "ns") else (1.2, 2.6)
         for k in range(1, 4):
@@ -1161,10 +1161,16 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
     # a long runner down the middle, and the vault's ribs over it
     r.box(W / 2, 0.0, D / 2, W - 1.6, 0.012, min(1.0, D - 1.2), "wool_rug", runner)
     x = 1.5
+    gaps = _gaps(r, m)
     while x < W - 1:
         r.box(x, H - 0.3, D / 2, 0.22, 0.3, D, "rustic_stone_wall", "#e0d4c0", 0)
+        for wall in "ns":            # each rib comes down the wall as a shaft onto a carved corbel, so it is carried, not floating
+            if not _free(gaps, wall, x, 0.3):
+                continue
+            z = 0.06 if wall == "n" else D - 0.06
+            r.box(x, H - 1.0, z, 0.2, 1.0, 0.12, "rustic_stone_wall", "#e6dac6")
+            r.box(x, H - 1.18, z + (0.03 if wall == "n" else -0.03), 0.28, 0.2, 0.18, "rustic_stone_wall", "#d8ccb8")
         x += 3.0
-    gaps = _gaps(r, m)
     # pictures on the walls where there is no door or window
     x = 3.2
     k = 0
