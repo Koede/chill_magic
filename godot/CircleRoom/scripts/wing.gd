@@ -9,7 +9,9 @@ const Castle := preload("res://scripts/castle.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",    # these eight: scripts/godot/make_simple_rooms.py
 	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
-	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
+	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion",    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
+	"headmaster", "elenwes-room", "common-room", "rain-room", "wine-cellar", "dungeon-archive", "catacomb", "tide-cistern",
+	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium"]    # these thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
