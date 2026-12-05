@@ -4,6 +4,7 @@ extends Node3D
 ## The web rooms' own numbers are in web/bedroom/playable.html and web/bathhouse/lb-furnish.js.
 ## room.gd and bath.gd call setup(room, "room" or "bath") once everything else is in place.
 
+const CELL := 0.5            # size of the squares the room is sorted into to find a piece's neighbours
 const EDGE := 0.006          # how far a box's edges are rounded off, at most
 
 # pieces whose faces were exported inside out (the wardrobe's coats, the hat, the books and boots, the gallery's paper stars...)
@@ -23,6 +24,7 @@ var nodes := {}
 var done := {}
 var window_m: ShaderMaterial
 var clock := 0.0
+var cells := {}
 var pending := []     # pieces whose edges are still to be rounded, a few each frame
 
 func setup(room: Node3D, which: String) -> void:
@@ -38,6 +40,7 @@ func setup(room: Node3D, which: String) -> void:
 	for n in nodes.values():
 		if n is MeshInstance3D and n.mesh is ArrayMesh and n.skin == null:
 			pending.append(n)
+			_register(n)
 	print("mesh fix: %s in %d ms; %d pieces left to round off" % [made, Time.get_ticks_msec() - t0, pending.size()])
 
 func _index(n: Node) -> void:
@@ -846,7 +849,7 @@ func _smooth(mi: MeshInstance3D) -> void:
 # few millimetres and joined by narrow faces, so the light rolls round. Boxes merged into one mesh are found by which faces
 # touch. 12 triangles become 44.
 func _soften(mi: MeshInstance3D) -> void:
-	if not mi.is_visible_in_tree():
+	if not mi.is_visible_in_tree() or _beside(mi):
 		return
 	var sc := mi.global_transform.basis.get_scale()
 	var key := [mi.mesh, (sc * 200.0).round()]
@@ -917,10 +920,80 @@ func _soften_surface(a: Array, sc: Vector3) -> int:
 			parts[r] = []
 		parts[r].append(i)
 	var n := 0
+	var boxes := {}      # the boxes of this mesh and where each lies, to leave alone those that sit flush against another (FWI-182)
 	for r in parts:
-		if parts[r].size() == 12 and _soften_box(parts[r], v, uv, ix, sc, more):
+		if parts[r].size() == 12:
+			boxes[r] = _bounds(parts[r], v, ix, sc)
+	for r in boxes:
+		if _flush(r, boxes):
+			continue
+		if _soften_box(parts[r], v, uv, ix, sc, more):
 			n += 1
 	return _finish(a, v, uv, ix, more, n)
+
+func _bounds(tris: Array, v: PackedVector3Array, ix: PackedInt32Array, sc: Vector3) -> AABB:
+	var lo := v[ix[tris[0]]] * sc
+	var hi := lo
+	for t in tris:
+		for k in 3:
+			var p: Vector3 = v[ix[t + k]] * sc
+			lo = lo.min(p)
+			hi = hi.max(p)
+	return AABB(lo, hi - lo)
+
+# True when this box lies against another with a face of each in one plane, so the two make one flat surface across the join
+# (a door's rail against its panels): rounding each separately would draw a joint line across it and lose the panels'
+# highlight edges (FWI-182). A leg under a table top does not count: its sides are set in from the top's.
+static func touches_flush(a: AABB, b: AABB, edge: float) -> bool:
+	var touching := 0
+	var overlapping := 0
+	var coplanar := 0
+	for j in 3:
+		var a_hi: float = a.position[j] + a.size[j]
+		var b_hi: float = b.position[j] + b.size[j]
+		var gap := maxf(a.position[j] - b_hi, b.position[j] - a_hi)
+		if absf(gap) < 0.0008:
+			touching += 1
+		elif minf(a_hi, b_hi) - maxf(a.position[j], b.position[j]) > 2.0 * edge:
+			overlapping += 1
+			if absf(a.position[j] - b.position[j]) < 0.0008 or absf(a_hi - b_hi) < 0.0008:
+				coplanar += 1
+	return touching == 1 and overlapping == 2 and coplanar > 0
+
+func _flush(r, boxes: Dictionary) -> bool:
+	for o in boxes:
+		if o != r and touches_flush(boxes[r], boxes[o], EDGE):
+			return true
+	return false
+
+# the pieces of the whole room by where they stand, so a piece can be matched with the ones beside it
+func _register(n: MeshInstance3D) -> void:
+	var box: AABB = n.global_transform * n.get_aabb()
+	box.size = box.size.max(Vector3.ZERO)
+	n.set_meta("fix_box", box)
+	var lo := ((box.position - Vector3.ONE * 0.01) / CELL).floor()
+	var hi := ((box.end + Vector3.ONE * 0.01) / CELL).floor()
+	for x in range(int(lo.x), int(hi.x) + 1):
+		for y in range(int(lo.y), int(hi.y) + 1):
+			for z in range(int(lo.z), int(hi.z) + 1):
+				var k := Vector3i(x, y, z)
+				if not cells.has(k):
+					cells[k] = []
+				cells[k].append(n)
+
+func _beside(mi: MeshInstance3D) -> bool:
+	if not mi.has_meta("fix_box"):
+		return false
+	var box: AABB = mi.get_meta("fix_box")
+	var lo := ((box.position - Vector3.ONE * 0.01) / CELL).floor()
+	var hi := ((box.end + Vector3.ONE * 0.01) / CELL).floor()
+	for x in range(int(lo.x), int(hi.x) + 1):
+		for y in range(int(lo.y), int(hi.y) + 1):
+			for z in range(int(lo.z), int(hi.z) + 1):
+				for o in cells.get(Vector3i(x, y, z), []):
+					if o != mi and is_instance_valid(o) and touches_flush(box, o.get_meta("fix_box"), EDGE):
+						return true
+	return false
 
 func _finish(a: Array, v: PackedVector3Array, uv, ix: PackedInt32Array, more: PackedInt32Array, n: int) -> int:
 	if n > 0:
