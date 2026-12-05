@@ -29,7 +29,8 @@ ROOMS = {
         floor="#8a8a84", wall="#b8b2a2", light="#ffd9a0",
         props=[("copper", 1.2, 1.0, 1.4, 1.4, 1.0, "#a8683a", 0), ("tub", 3.2, 1.0, 1.4, 0.9, 0.8, "#7a6a50", 0),
                ("mangle", 5.0, 1.3, 1.0, 0.8, 1.1, "#5a4630", 0), ("line", 3.0, 3.2, 4.4, 0.04, 0.04, "#d8d0c0", 2.4),
-               ("basket", 1.2, 3.6, 0.9, 0.6, 0.5, "#9a7a48", 0), ("bench", 5.2, 3.8, 1.2, 0.5, 0.45, "#6d4e30", 0)]),
+               ("basket", 1.2, 3.6, 0.9, 0.6, 0.5, "#9a7a48", 0), ("bench", 5.2, 3.8, 1.2, 0.5, 0.45, "#6d4e30", 0)],
+        seats=[("sit on the bench", 5.15, 3.95, 1.1, 0.0, -0.12), ("sit on the stool by the tub", 4.4, 2.3, 1.05, 0.75, -0.15)]),
     "infirmary": dict(title="The Infirmary", where="First floor, east wing", W=8.0, D=5.5, H=3.2,
         intro="Six white beds, a screen, and a shelf of tonics in neat rows.",
         floor="#8a7a62", wall="#d8d4c8", light="#fff0d0",
@@ -190,12 +191,22 @@ def build(rid, r):
                         break
             cells.append("1" if ok else "0")
     label = "go back out"
+    # real seats (mode "sit": E sits you down, any walk key gets you up): (label, x, z, eye y, yaw, pitch)
+    seats_ix = []
+    real_seats = [s_ for s_ in r.get("seats", []) if len(s_) == 6 and isinstance(s_[5], (int, float))]
+    for k, (sl, sx, sz, sy, syaw, spitch) in enumerate(real_seats):
+        up = sl.replace("sit", "get up", 1)
+        seats_ix.append({"label": sl, "enabled": True, "kind": "point", "range": 2.0, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [sx, 0.6, sz],
+            "steps": [{"dur": 1.1, "tracks": [], "lights": [], "events": [], "labels": {str(1 + k): up}, "enabled": {}, "mode": "sit", "level": 0,
+                       "cam": [[0, sx, 1.6, sz, syaw, 0], [0.4, sx, sy, sz, syaw, spitch]],
+                       "view": {"x": sx, "y": sy, "z": sz, "yaw": syaw, "pitch": spitch, "fov": 66}, "label": sl}]})
     ix = [{"label": label, "enabled": True, "kind": "point", "range": 2.4, "loop": 0, "cone": 0.6, "wide": False, "level": 0,
            "pos": [door[0], 1.0, door[1] - 0.2],
            "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [{"t": 0, "type": "go", "to": "circle"}], "labels": {},
                       "enabled": {}, "mode": "walk", "level": 0, "label": label}]}]
-    for seat in r.get("seats", []):      # (label, x, z, seat height, yaw[, what it says])
-        ix.append(sit_ix(*seat))
+    for seat in r.get("seats", []):      # (label, x, z, seat height, yaw[, what it says]); numeric 6th = real seat above
+        if not (len(seat) == 6 and isinstance(seat[5], (int, float))):
+            ix.append(sit_ix(*seat))
     for (tx, ty, tz, tl, text) in r.get("things", []):      # things to do in the room: E reads the line
         ix.append({"label": tl, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [tx, ty, tz],
                    "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": [{"t": 0, "type": "toast", "text": text}], "labels": {},
@@ -205,7 +216,7 @@ def build(rid, r):
             "env": None, "grid": {"cell": CELL, "x0": 0, "z0": 0, "nx": nx, "nz": nz, "levels": [{"y": 0, "cells": "".join(cells)}], "heights": []},
             "named": {}, "start": {"exposure": 1.0, "bg": [0.02, 0.015, 0.012]}, "lights": lights, "glows": [], "sprites": [], "points": [],
             "lines": [], "instances": [], "shaders": [], "spins": [], "sways": [], "hidden": [],
-            "labels": [i["label"] for i in ix], "enabled": [True] * len(ix), "ix": ix, "moods": []}
+            "labels": [i["label"] for i in ix + seats_ix], "enabled": [True] * (len(ix) + len(seats_ix)), "ix": ix + seats_ix, "moods": []}
     (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (OUT.parents[1] / "scenes/wings" / f"{rid}.tscn").write_text(scene)
