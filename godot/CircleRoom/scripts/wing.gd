@@ -13,12 +13,12 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion",    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
 	"headmaster", "elenwes-room", "common-room", "rain-room", "wine-cellar", "dungeon-archive", "catacomb", "tide-cistern",
 	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium",
-	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats"]    # the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
+	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats", "attic"]    # the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
 	"kitchen": ["circle"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
-	"boathouse": ["circle"], "post-room": ["circle"], "cove-hut": ["circle"]}
+	"boathouse": ["circle"], "post-room": ["circle"], "cove-hut": ["circle"], "attic": ["circle"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
 	"observatory": {"": [["fire/fire_small", -14.0], ["../sea_surf_distant", -22.0], ["../wind_storm", -30.0]], "drizzle": [["rain/rain_roof_slate_drizzle", -14.0]]},
@@ -70,6 +70,8 @@ const AMBIENT := {
 	"lecture-hall": {"": [["castle/clock_tick", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	"spell-gallery": {"": [["fire/fire_small", -20.0], ["castle/clock_tick", -24.0]]},
 	"scriptorium": {"": [["fire/fire_small", -18.0], ["rain/rain_window_drizzle", -16.0]]},
+	# the attic: rain on the slates just overhead, louder than anywhere (rooms.js attic: roof slate, sea .2), and the wind round the ridge
+	"attic": {"": [["rain/rain_roof_slate_drizzle", -8.0], ["../wind_storm", -28.0]]},
 	"tower-door": {"": [["rain/rain_window_steady", -12.0], ["../wind_storm", -28.0]]},
 	"tower-kettle": {"": [["fire/fire_small", -14.0], ["rain/rain_window_drizzle", -16.0]]},
 	"tower-greenhouse": {"": [["rain/rain_greenhouse_glass", -10.0]]},
