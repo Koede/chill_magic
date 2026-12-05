@@ -378,7 +378,7 @@ def laundry():
     # an iron, cooling on a trivet, on the mangle's board
     r.box(5.0, 1.1, 1.3, 0.2, 0.08, 0.12, "cast_iron", "#2e2c2a")
     # on the bare walls: the tin bath on its nail, the washday rota, a clock, the peg bag, a mirror for the hair
-    r.cyl(W - 0.12, 1.05, 4.2, 0.42, 0.36, 0.22, "copper_hammered", "#b8b8b0", 90, yaw=90)
+    r.cyl(W - 0.2, 1.05, 4.2, 0.42, 0.34, 0.36, "copper_hammered", "#a8aaa6", 90, yaw=90)     # (deep, so it reads as a bath, not a disc)
     r.box(W - 0.03, 1.9, 4.2, 0.04, 0.04, 0.04, "cast_iron", "#2a2826")
     r.box(3.0, 1.35, D - 0.025, 0.5, 0.65, 0.02, "oak", "#a88058")
     r.box(3.0, 1.4, D - 0.04, 0.42, 0.55, 0.01, "plain", "#f0e8d4")
@@ -491,10 +491,8 @@ def headmaster():
     r.wainscot(W, D, 1.05, "wooden_panels", "#9a7450")
     r.beams(W, D, H, "x", 1.4, "dark_wood")
     # bookshelves all along the west wall, full
-    for z in (1.6, 3.0, 4.3):
-        r.prop("wooden_bookshelf_worn", 0.3, z, 0.0, 90, 1.0)
-        for y in (0.35, 0.82, 1.3, 1.75):
-            r.books(0.32, y, z, 1.15, "z")
+    for z in (1.6, 3.0, 4.3):                  # (dark wood like the desk: the pale worn model read as flat-pack)
+        bookcase(r, 0.22, z, 1.25, 0.38, 2.25, "e", "dark_wood", "#4a3424")
     # the great window over the sea, behind the desk
     r.window("n", 3.2, 1.0, 1.8, 1.8, W, D, "#b8cee2", sill=True, tex="dark_wood")
     r.life("motes", 3.2, 1.9, 0.8, 1.0, 0.8, 0.5)
@@ -518,15 +516,15 @@ def headmaster():
     r.cyl(5.2, 0.7, 1.0, 0.04, 0.09, 0.15, "dark_wood")
     for k in range(19):                                                    # the brass meridian, a half ring round the globe
         a = math.radians(-90 + k * 10)
-        r.ball(5.2 + math.cos(a) * 0.31, 1.13 + math.sin(a) * 0.31 - 0.012, 1.0, 0.012, "brass_aged", "#d8b060")
-    r.ball(5.2, 0.85, 1.0, 0.28, "plain", "#4e7488", "globe")              # an old sea-green globe
+        r.ball(5.2 + math.cos(a) * 0.23, 1.06 + math.sin(a) * 0.23 - 0.012, 1.0, 0.012, "brass_aged", "#d8b060")
+    r.ball(5.2, 0.86, 1.0, 0.2, "plain", "#4e7488", "globe")              # an old sea-green globe
     for k in range(16):                                                    # its lands, a little proud of the seas
         a, el = k * 2.4 + 0.3, math.radians([-40, -10, 15, 35, 50, 0, -25, 20][k % 8])
-        rr, lr = 0.25, 0.05 + (k % 3) * 0.012                                 # (each land a low dome: proud of the sea by 2-3 cm)
-        r.ball(5.2 + math.cos(a) * math.cos(el) * rr, 0.85 + 0.28 + math.sin(el) * rr - lr, 1.0 + math.sin(a) * math.cos(el) * rr,
+        rr, lr = 0.18, 0.036 + (k % 3) * 0.009                                 # (each land a low dome: proud of the sea by 2-3 cm)
+        r.ball(5.2 + math.cos(a) * math.cos(el) * rr, 0.86 + 0.2 + math.sin(el) * rr - lr, 1.0 + math.sin(a) * math.cos(el) * rr,
                lr, "plain", ["#c8b078", "#a8a068", "#b89a60"][k % 3], "globe_l%d" % k)
-    r.cyl(5.2, 0.52, 1.0, 0.008, 0.008, 0.66, "brass_aged", "", 23)          # the axle, leaning
-    r.life("turn", 5.2, 1.13, 1.0, "globe", 0.25)
+    r.cyl(5.2, 0.58, 1.0, 0.008, 0.008, 0.5, "brass_aged", "", 23)          # the axle, leaning
+    r.life("turn", 5.2, 1.06, 1.0, "globe", 0.25)
     # an armchair by the fire-less corner and its little table
     r.prop("armchair_01", 5.2, 4.2, 0.0, 200)
     r.prop("classicnightstand_01", 5.9, 3.3, 0.0, -90, 0.8, 0.3)
@@ -598,11 +596,11 @@ def bell_tower():
                 else:
                     r.box(0.05, yy, W / 2 + k, 0.09, 0.02, 0.22, "dark_wood", "#5a4a3a", 90, False, "", 35)
             if wall == "n":
-                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#9aa8b4")
+                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#5e6872")
             elif wall == "e":
-                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#9aa8b4")
+                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872")
             else:
-                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#9aa8b4")
+                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872")
     r.life("motes", W / 2, 2.2, W / 2, 1.6, 1.2, 1.6)
     # the bell-ringer's bench: lantern, oil can, log book; pigeons that live up here
     r.prop("wooden_lantern", 3.65, 3.7, 0.5)
@@ -1171,7 +1169,7 @@ def fountain_court():
     r = Room("fountain-court")
     m = MAZE.ROOMS[r.id]
     court_base(r, m)
-    r.mat("fount_water", "plain", "#2a5a68")             # (water here mirrored the bright sky white: plain deep green-blue reads as water)
+    r.mat("fount_water", "plain", "#4a8692")             # (water here mirrored the bright sky white: plain deep green-blue reads as water)
     r.mat("fount", "rustic_stone_wall", "#e0d8c8", 0.5)
     ivy(r, m, 9)
     moss_edges(r, m, 12)
@@ -1180,8 +1178,8 @@ def fountain_court():
         r.life("drips", 6.0 + math.cos(k * 2.1) * 0.6, 1.5, 5.5 + math.sin(k * 2.1) * 0.6)
     r.life("sparkle", 6.0, 0.6, 5.5, 1.2, 0.05, 1.2)                # the wishing coins catch the light
     r.prop("lion_head", 6.0, 5.5 - 0.1, 1.62, 180, 0.4)
-    r.cyl(6.0, 1.95, 5.5, 0.025, 0.012, 0.42, "plain", "#d8eaf0", 0, "jet")         # the jet, and the water falling from the bowl's lip
-    r.ball(6.0, 2.3, 5.5, 0.05, "plain", "#e4f0f4", "jet_top")
+    r.cyl(6.0, 1.95, 5.5, 0.035, 0.015, 0.75, "glow", "#e8f2f6", 0, "jet")         # the jet, and the water falling from the bowl's lip
+    r.ball(6.0, 2.68, 5.5, 0.07, "glow", "#eef6f8", "jet_top")
     for k in range(8):                                                              # the bowl's lip spilling all round
         r.life("drips", 6.0 + math.cos(k * 0.785) * 0.85, 1.55, 5.5 + math.sin(k * 0.785) * 0.85)
     r.life("bob", 0, 0, 0, "jet", 0.02, 3.0)
@@ -1387,7 +1385,7 @@ def founders_court():
 def washing_court():
     r = Room("washing-court")
     m = MAZE.ROOMS[r.id]
-    court_base(r, m, "slate_floor", "#efebe4")
+    court_base(r, m, "flagstone_floor", "#e4dccf")
     r.mat("tubwater", "water", "#c8d8e0")
     r.mat("line", "linen", "#e8e0d0")
     r.hide("sheet")
