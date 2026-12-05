@@ -51,6 +51,7 @@ func setup(r: Node3D) -> void:
 	room = r
 	named = room.data.named
 	rng.seed = 11
+	room.ready.connect(_iron, CONNECT_ONE_SHOT)      # once the castle has put its painted looks on (Castle.enter)
 	for i in room.data.ix.size():
 		var label: String = room.data.ix[i].label
 		for k in 4:
@@ -274,6 +275,27 @@ func _notes(i: int) -> void:
 				text = text.left(from) + line + (text.substr(to) if to >= 0 else "")
 			room.sfx("paper/paper_handle", 0, -6.0, 1.0)
 			room.read([text])
+
+## the web's iron (greenhouse.js ironM: #23282b, metal .6) is lit there by its sky; Godot has no reflection probe here
+## (bible row 45), so a metal that dark drew as a black hole: the crank's backplate, the plaques, the ribs (IC-7). Painted
+## wrought iron instead: a little lighter, hardly metal, so the lamps and the grey sky catch its edges
+const IRON := Color(0.40, 0.42, 0.43)
+
+func _iron() -> void:
+	var done := {}
+	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null:
+			continue
+		for s in m.mesh.get_surface_count():
+			var look = m.get_active_material(s)
+			if not look is StandardMaterial3D or done.has(look):
+				continue
+			var c: Color = look.albedo_color
+			if look.metallic > 0.4 and c.r < 0.2 and c.g < 0.2 and c.b < 0.2 and look.albedo_texture == null:
+				done[look] = true
+				look.albedo_color = IRON
+				look.metallic = 0.15
+				look.roughness = 0.6
 
 func _material(node: Node3D) -> StandardMaterial3D:
 	if not node is MeshInstance3D:
