@@ -92,7 +92,7 @@ static func pick(r: Node3D, me: Camera3D) -> int:
 	var ahead := -me.global_basis.z
 	for i in r.data.ix.size():
 		var t: Dictionary = r.data.ix[i]
-		if not me.usable(i) or int(t.level) != me.level:
+		if not me.usable(i) or int(t.level) != me.level or not me.in_sight(i):
 			continue
 		var b: Array = t.get("box", [me.thing_pos(i), Vector3(0.08, 0.08, 0.08)])
 		var p: Vector3 = b[0]

@@ -20,6 +20,8 @@ var held := false:    # a room's own code (the telescope) has the camera
 		held_at = Vector2(yaw, pitch)
 var held_at := Vector2()
 var meshes := {}      # thing -> its MeshInstance3Ds, for aiming at
+var sight = null      # scripts/sight.gd: the room's solid pieces, so a prompt needs its thing in view and your eye stays out of walls
+var sight_wait := 8   # frames before it is gathered: the room (and what its own script adds) is whole by then
 
 func _ready() -> void:
 	fov = room.data.fov
@@ -55,6 +57,111 @@ func _own_meshes() -> void:
 				owner_[m] = i
 	for i in meshes:
 		meshes[i] = meshes[i].filter(func(m): return owner_[m] == i or size[owner_[m]] == size[i])
+
+# --- what is in view, and keeping your eye out of walls (the circle room's FWI-77 and FWI-273, for every wing room)
+
+func _sight_gather() -> void:
+	if sight != null:
+		return
+	sight_wait -= 1
+	if sight_wait > 0:
+		return
+	var skip: Array = []
+	for i in room.data.ix.size():           # what a thing swings or slides far (doors, ladders, lids) is not a wall; a drawer is
+		for st in room.data.ix[i].steps:
+			for tr in st.tracks:
+				if _moves_far(tr.k):
+					skip.append(room.nodes.get(tr.n))
+	for n in room.data.spins:
+		skip.append(room.nodes.get(n.n))
+	for n in room.data.sways:
+		skip.append(room.nodes.get(n.n))
+	var res = room.get_node_or_null("Residents")
+	if res != null:
+		skip.append(res)
+	var roots: Array = []      # the room's model, and whatever its own script built on it (not you, the people, the settings)
+	for c in room.get_children():
+		if c is Node3D and c != self and c.name != "Residents":
+			roots.append(c)
+	sight = load("res://scripts/sight.gd").gather(roots, skip, Vector3(room.data.spawn.x, 2.0, room.data.spawn.z), 80.0)
+	if bob == 0.0 and seat.is_empty() and ride.is_empty():
+		_roomy_start()
+
+const ROOMY := 0.9      # metres of open space round your eye at the way in, or you start nose to a wall or a picture
+const FREE := 3.0       # metres of open view ahead at the way in
+
+func _free_ahead(at: Vector2, yaw_: float) -> float:
+	var eye := Vector3(at.x, float(room.data.eye) + floor_y, at.y)
+	var dir := Vector3(-sin(yaw_), 0.0, -cos(yaw_))
+	var hit: Dictionary = sight.tri.intersect_segment(eye, eye + dir * 12.0)
+	return 12.0 if hit.is_empty() else eye.distance_to(hit.position)
+
+## FWI-77/273 for the way in: where you arrive is somewhere with room round you, looking down the room
+func _roomy_start() -> void:
+	if sight == null or sight.tri == null:
+		return
+	var y0: float = room.data.eye + floor_y
+	var here: float = sight.nearest(Vector3(pos.x, y0, pos.y), ROOMY)[0]
+	var ahead := _free_ahead(pos, yaw)
+	if here >= ROOMY and ahead >= FREE:
+		return
+	var best := pos
+	var best_score := -1e9
+	var keep := pos
+	for ring in range(0, 40):       # out to 3.2 m, a ring every 8 cm
+		for k in (1 if ring == 0 else 16):
+			var p := pos + Vector2.from_angle(k * TAU / 16.0 + ring) * ring * 0.08
+			if not cell(p.x, p.y, level):
+				continue
+			var d: float = sight.nearest(Vector3(p.x, y0, p.y), ROOMY)[0]
+			if d < ROOMY:
+				continue
+			var score := -pos.distance_to(p)
+			if score > best_score:
+				best_score = score
+				best = p
+		if best_score > -1e8:
+			break
+	pos = best
+	# turn toward the longest open view, leaving your first look alone if it is already open
+	if _free_ahead(pos, yaw) < FREE:
+		var far := -1.0
+		var turn := yaw
+		for k in 24:
+			var a := yaw + k * TAU / 24.0
+			var f := _free_ahead(pos, a)
+			if f > far + 0.01:
+				far = f
+				turn = a
+		yaw = turn
+	_place()
+
+## a track's keys are [x, y, z, qx, qy, qz, qw, ...]: does it move a node more than 60 cm, or turn it more than 35 degrees?
+func _moves_far(keys: Array) -> bool:
+	if keys.size() < 2:
+		return false
+	var a: Array = keys[0]
+	for k in keys:
+		if Vector3(k[0] - a[0], k[1] - a[1], k[2] - a[2]).length() > 0.6:
+			return true
+		if absf(Quaternion(a[3], a[4], a[5], a[6]).normalized().dot(Quaternion(k[3], k[4], k[5], k[6]).normalized())) < 0.95:
+			return true
+	return false
+
+## is the thing at `p` on screen with nothing solid in front of it? (small `own`: a wing thing is a point on its piece)
+func in_view(p: Vector3, own := 0.35) -> bool:
+	if sight == null or sight.tri == null:
+		return true
+	return sight.sees(self, p, own)
+
+## where a thing sits for the view check: the middle of its box, else its point
+func thing_view_point(i: int):
+	var t: Dictionary = room.data.ix[i]
+	if t.has("box"):
+		return t.box[0]
+	if t.has("pos"):
+		return room.v3(t.pos)
+	return null
 
 # --- the floor
 
@@ -107,6 +214,14 @@ func _person_in_the_way(to: Vector2) -> bool:
 	return false
 
 func walk_to(to: Vector2) -> void:
+	var was := pos
+	_walk_to(to)
+	if sight != null and sight.tri != null and ride.is_empty() and seat.is_empty() and pos != was:
+		var y: float = room.data.eye + floor_y
+		var r: Vector3 = sight.step(Vector3(was.x, y, was.y), Vector3(pos.x, y, pos.y))
+		pos = Vector2(r.x, r.z)
+
+func _walk_to(to: Vector2) -> void:
 	if _person_in_the_way(to):
 		var a := Vector2(to.x, pos.y)
 		var b := Vector2(pos.x, to.y)
@@ -243,6 +358,7 @@ func _ride_camera() -> void:
 
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
+	_sight_gather()
 	if held:
 		# a controller turns your head, and here your head is the telescope
 		if yaw != held_at.x or pitch != held_at.y:
@@ -319,6 +435,18 @@ func _axis(a: Key, b: Key) -> float:
 func usable(i: int) -> bool:
 	return room.enabled[i] and room.labels[i] != null and not room.data.ix[i].steps.is_empty()
 
+## usable, and on screen with nothing solid in front of it: what a prompt is offered for (FWI-77). The rooms' own checks ask
+## `usable` of a thing they have not yet stood in front of, so the view is a separate question.
+func in_sight(i: int) -> bool:
+	if room.data.kit == "tower":      # (the tower rooms aim with a ray, which is checked where it lands)
+		return true
+	var p = thing_view_point(i)
+	if p == null:
+		return true
+	if room.data.kit == "court":      # things lie on the ground out of doors: look at a point above them, and let the ground and its plants be
+		return in_view(p + Vector3.UP * 0.35, 0.8)
+	return in_view(p)
+
 func thing_pos(i: int) -> Vector3:
 	var t: Dictionary = room.data.ix[i]
 	return room.v3(t.pos) if t.has("pos") else Vector3.ZERO
@@ -356,7 +484,10 @@ func _look_ray() -> int:
 			var hit := tri.intersect_ray(o, d)
 			if hit.is_empty():
 				continue
-			var far_ := from.distance_to(node.global_transform * (hit.position as Vector3))
+			var hit_at: Vector3 = node.global_transform * (hit.position as Vector3)
+			var far_ := from.distance_to(hit_at)
+			if far_ < near_ and sight != null and sight.tri != null and not sight.clear_line(from, hit_at, 0.3):
+				continue
 			if far_ < near_:
 				near_ = far_
 				best = i
@@ -375,7 +506,7 @@ func _look_court() -> int:
 	var best := -1
 	var score := 1e9
 	for i in room.data.ix.size():
-		if not usable(i):
+		if not usable(i) or not in_sight(i):
 			continue
 		var t: Dictionary = room.data.ix[i]
 		var at := thing_pos(i)
@@ -397,7 +528,7 @@ func _look_library() -> int:
 	var best := -1
 	var score := -1e9
 	for i in room.data.ix.size():
-		if not usable(i):
+		if not usable(i) or not in_sight(i):
 			continue
 		var t: Dictionary = room.data.ix[i]
 		if int(t.level) != level:
