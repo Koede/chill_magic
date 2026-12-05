@@ -970,6 +970,8 @@ func _flush(r, boxes: Dictionary) -> bool:
 func _register(n: MeshInstance3D) -> void:
 	var box: AABB = n.global_transform * n.get_aabb()
 	box.size = box.size.max(Vector3.ZERO)
+	if maxf(box.size.x, maxf(box.size.y, box.size.z)) > 1.6:      # walls and floors are never rounded (see _soften_box), and would fill thousands of squares
+		return
 	n.set_meta("fix_box", box)
 	var lo := ((box.position - Vector3.ONE * 0.01) / CELL).floor()
 	var hi := ((box.end + Vector3.ONE * 0.01) / CELL).floor()
