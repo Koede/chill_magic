@@ -55,8 +55,8 @@ func setup(r: Node3D, rid: String) -> void:
 		_box(b)
 	for c in spec.get("cyls", []):
 		_cyl(c)
-	if spec.has("leaves") or spec.has("crowns"):
-		_leaves(spec.get("leaves", []) + _crown_leaves(spec.get("crowns", [])))
+	if spec.has("leaves") or spec.has("crowns") or spec.has("ivies"):
+		_leaves(spec.get("leaves", []) + _crown_leaves(spec.get("crowns", [])) + _ivy_leaves(spec.get("ivies", [])))
 	for p in spec.get("props", []):
 		_prop(p)
 	for l in spec.get("lights", []):
@@ -167,6 +167,26 @@ func _crown_leaves(arr: Array) -> Array:
 			var sz := rng.randf_range(0.08, 0.14) * (0.8 + 0.2 * float(c[3]))
 			out.append([float(c[0]) + d.x * float(c[3]) * o, float(c[1]) + d.y * float(c[4]) * o - sz * 0.35, float(c[2]) + d.z * float(c[3]) * o,
 				sz, rad_to_deg(-a) + 90.0 + rng.randf_range(-30, 30), rng.randf_range(-50, 50), cols[rng.randi() % cols.size()], d.x, d.y, d.z])
+	return out
+
+## ivies: [x, z of the patch's foot on the wall, the wall's outward x, z, height, leaves, seed, [colours]]: ivy climbing a court
+## wall, small leaves pressed nearly flat on the stone, wide at the foot and a few runners up top
+func _ivy_leaves(arr: Array) -> Array:
+	var out := []
+	for v in arr:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(v[6])
+		var nrm := Vector3(float(v[2]), 0, float(v[3]))
+		var along := Vector3(-nrm.z, 0, nrm.x)
+		var yaw := rad_to_deg(atan2(nrm.x, nrm.z))
+		var h := float(v[4])
+		var cols: Array = v[7]
+		for k in int(v[5]):
+			var y := rng.randf_range(0.05, h)
+			var spread := 0.75 * (1.0 - 0.6 * y / h)
+			var p := Vector3(float(v[0]), y, float(v[1])) + along * rng.randfn(0.0, spread / 2.0) + nrm * rng.randf_range(0.008, 0.035)
+			out.append([p.x, p.y, p.z, rng.randf_range(0.05, 0.1), yaw + rng.randf_range(-10, 10), rng.randf_range(-18, 18),
+				cols[rng.randi() % cols.size()], nrm.x, 0.0, nrm.z])
 	return out
 
 ## leaves: [x, y, z, size, yaw deg, tilt deg, colour, outward x, y, z] each; all of a room's leaves are one mesh (one draw, not a thousand)
