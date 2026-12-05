@@ -50,6 +50,10 @@ class Room:
     def cyl(self, x, y, z, rb, rt, h, tex, tint="", tilt=0, name="", solid=False, yaw=0):
         self.d["cyls"].append([r2(x), r2(y), r2(z), r2(rb), r2(rt), r2(h), tex, tint, tilt, name, solid, yaw])
 
+    def rod(self, x, y, z, length, axis, tex, tint="", rad=0.015, name=""):
+        """a round bar lying along x or z, centred on (x, y, z) (a tilted cyl turns about its middle, which sits h/2 up)"""
+        self.cyl(x, y - length / 2, z, rad, rad, length, tex, tint, 90, name, False, 90 if axis == "x" else 0)
+
     def ball(self, x, y, z, r, tex, tint="", name=""):
         self.cyl(x, y, z, r, r, 0, tex, tint, 0, name)
 
@@ -348,7 +352,7 @@ def laundry():
         r.box(ex, 2.5, 1.9, 0.04, 0.08, 0.7, "oak", "#c8a878")
         r.box(ex, 2.58, 1.9, 0.015, H - 2.58, 0.015, "linen", "#c8b48a")
     for k in range(4):
-        r.cyl(2.3, 2.52, 1.62 + k * 0.19, 0.016, 0.016, 1.8, "oak", "#d8c0a0", 90, yaw=90)
+        r.rod(3.2, 2.54, 1.62 + k * 0.19, 1.8, "x", "oak", "#d8c0a0", 0.016)
     for (zz, c, hh) in [(1.62, "#f2eee6", 0.5), (1.81, "#dce6ee", 0.32), (2.0, "#e8d8c8", 0.6), (2.19, "#f4f0e8", 0.4)]:
         r.box(3.2, 2.54 - hh, zz, 1.3, hh, 0.012, "linen", c)
     r.box(W - 0.03, 1.5, 1.9, 0.04, 0.1, 0.04, "brass_aged")
@@ -373,6 +377,21 @@ def laundry():
     r.prop("pillow", 1.3, 3.6, 0.3, 15, 0.6)
     # an iron, cooling on a trivet, on the mangle's board
     r.box(5.0, 1.1, 1.3, 0.2, 0.08, 0.12, "cast_iron", "#2e2c2a")
+    # on the bare walls: the tin bath on its nail, the washday rota, a clock, the peg bag, a mirror for the hair
+    r.cyl(W - 0.12, 1.05, 4.2, 0.42, 0.36, 0.22, "copper_hammered", "#b8b8b0", 90, yaw=90)
+    r.box(W - 0.03, 1.9, 4.2, 0.04, 0.04, 0.04, "cast_iron", "#2a2826")
+    r.box(3.0, 1.35, D - 0.025, 0.5, 0.65, 0.02, "oak", "#a88058")
+    r.box(3.0, 1.4, D - 0.04, 0.42, 0.55, 0.01, "plain", "#f0e8d4")
+    for k in range(6):
+        r.box(3.0, 1.85 - k * 0.08, D - 0.047, 0.32 - (k % 3) * 0.05, 0.012, 0.005, "plain", "#3a3430")
+    r.cyl(4.6, 2.05, D - 0.04, 0.17, 0.17, 0.05, "dark_wood", "", 90)
+    r.cyl(4.6, 2.05, D - 0.07, 0.14, 0.14, 0.01, "plain", "#f4eedc", 90)
+    r.box(4.6, 2.2, D - 0.08, 0.01, 0.1, 0.005, "plain", "#2a2622", 0, False, "hand_m")
+    r.life("spin", 0, 0, 0, "hand_m", 0, 0.05)
+    r.box(2.0, 1.0, D - 0.06, 0.32, 0.4, 0.08, "linen", "#c87a6a")             # the peg bag on its hook, pegs peeping out
+    for k in range(4):
+        r.box(1.9 + k * 0.06, 1.4, D - 0.06, 0.015, 0.07, 0.015, "oak", "#d8c0a0")
+    r.prop("ornate_mirror_01", 0.03, 4.1, 1.3, 90, 0.7)
     r.light(3.0, 2.5, 2.5, "#ffe0b0", 0.6, 5.0)
     return r
 
@@ -413,14 +432,26 @@ def infirmary():
             r.box(4.5 + dx + ex * c, 0.0, 3.2 + (0.06 if k % 2 else 0) - ex * sn, 0.03, 1.62, 0.04, "oak", "#b89870", yaw)
     r.skirting(W, D, "oak", "#c8b090")
     blankets = ["#a8bcd0", "#d8b0b0", "#b4c8a8", "#e0d0a8", "#b8b0d0", "#c8d8d8"]
+    r.hide("prop_bed")
+    iron = "#e6e4dc"
     for i in range(6):
         x = 1.2 + i * 1.2
-        r.box(x, 0, 0.07, 0.96, 1.05, 0.05, "plain", "#ecece6")          # white iron bedheads
-        r.box(x, 0, 1.79, 0.96, 0.75, 0.04, "plain", "#ecece6")
-        r.box(x, 0.55, 1.15, 0.92, 0.05, 1.25, "linen", blankets[i])         # a turned-down blanket
-        r.box(x, 0.6, 0.62, 0.92, 0.02, 0.12, "linen", "#ffffff")
-        r.prop("pillow", x, 0.32, 0.55, 0, 0.85)
-    r.life("cat", 3.6, 0.6, 1.25, 80, "#d8d0c0")                              # a cat asleep on bed three
+        # a white iron bedstead: four posts with knobs, rails and spindles at head and foot, side irons, the mattress
+        for (zz, top) in [(0.1, 1.05), (1.78, 0.78)]:
+            for sx in (-0.45, 0.45):
+                r.cyl(x + sx, 0.0, zz, 0.022, 0.022, top, "cast_iron", iron)
+                r.ball(x + sx, top - 0.01, zz, 0.035, "brass_aged", "#d8b868")
+            for yy in (top - 0.06, 0.42):
+                r.rod(x, yy, zz, 0.9, "x", "cast_iron", iron, 0.014)
+            for k in range(1, 8):
+                r.cyl(x - 0.45 + k * 0.1125, 0.42, zz, 0.008, 0.008, top - 0.48, "cast_iron", iron)
+        for sx in (-0.45, 0.45):
+            r.box(x + sx, 0.3, 0.94, 0.03, 0.05, 1.68, "cast_iron", "#b8b6ae")
+        r.box(x, 0.35, 0.94, 0.88, 0.16, 1.66, "linen", "#f6f4ee")
+        r.box(x, 0.5, 1.15, 0.92, 0.05, 1.25, "linen", blankets[i])         # a turned-down blanket
+        r.box(x, 0.55, 0.62, 0.92, 0.02, 0.12, "linen", "#ffffff")
+        r.prop("pillow", x, 0.32, 0.51, 0, 0.85)
+    r.life("cat", 3.6, 0.55, 1.25, 80, "#d8d0c0")                              # a cat asleep on bed three
     for x in (1.8, 4.2, 6.6):
         r.window("n", x, 1.35, 0.8, 1.2, W, D, "#e2ecf2", sill=False)
     r.life("motes", 4.2, 1.9, 0.6, 2.8, 0.5, 0.4)
@@ -480,8 +511,14 @@ def headmaster():
     r.life("steam", 2.7, 0.87, 1.25)
     r.candle(4.2, 0.8, 1.2, "chamberstick_brass")
     # the globe on its stand, turning very slowly
-    r.cyl(5.2, 0.0, 1.0, 0.22, 0.06, 0.8, "dark_wood")
-    r.cyl(5.2, 0.8, 1.0, 0.34, 0.34, 0.03, "brass_aged", "", 75)
+    r.cyl(5.2, 0.12, 1.0, 0.05, 0.04, 0.6, "dark_wood")
+    for a in range(3):
+        ang = a * 2 * math.pi / 3
+        r.box(5.2 + math.cos(ang) * 0.13, 0.0, 1.0 + math.sin(ang) * 0.13, 0.26, 0.05, 0.04, "dark_wood", "", -math.degrees(ang))
+    r.cyl(5.2, 0.7, 1.0, 0.04, 0.09, 0.15, "dark_wood")
+    for k in range(19):                                                    # the brass meridian, a half ring round the globe
+        a = math.radians(-90 + k * 10)
+        r.ball(5.2 + math.cos(a) * 0.31, 1.13 + math.sin(a) * 0.31 - 0.012, 1.0, 0.012, "brass_aged", "#d8b060")
     r.ball(5.2, 0.85, 1.0, 0.28, "plain", "#4e7488", "globe")              # an old sea-green globe
     for k in range(16):                                                    # its lands, a little proud of the seas
         a, el = k * 2.4 + 0.3, math.radians([-40, -10, 15, 35, 50, 0, -25, 20][k % 8])
@@ -523,10 +560,13 @@ def bell_tower():
     for yy in (0.2, 1.62):
         r.box(2.25, yy, 0.5, 1.66, 0.05, 0.05, "cast_iron", "#3a3632")
         r.box(2.25, yy, 0.76, 1.66, 0.05, 0.05, "cast_iron", "#3a3632")
-    r.box(2.25, 0.25, 0.25, 1.6, 1.37, 0.03, "cast_iron", "#4a4440")
+    r.box(2.25, 0.25, 0.25, 1.6, 1.37, 0.03, "oak", "#7a5a3a")          # (a boarded back, not a black slab)
     for i, xx in enumerate((1.7, 2.25, 2.8)):                                  # the arbors, brass
         r.cyl(xx, 0.6 + i * 0.22, 0.5, 0.02, 0.02, 0.55, "brass_aged", "#d0a858", 90)
-    r.mat("prop_rope", "linen", "#a8946a")
+    r.hide("prop_rope")
+    r.cyl(W / 2 + 0.3, 0.6, W / 2, 0.012, 0.012, 2.2, "linen", "#b8a47a", 0, "bell_rope")      # the rope from the wheel, and its woollen sally
+    r.cyl(W / 2 + 0.3, 1.05, W / 2, 0.035, 0.035, 0.45, "wool_rug", "#a83a2a", 0, "bell_rope_s")
+    r.cyl(W / 2 + 0.3, 0.45, W / 2, 0.01, 0.01, 0.15, "linen", "#b8a47a", 0, "bell_rope_t")
     r.mat("prop_winding", "oak", "")
     r.hide("prop_bell")
     # the bell frame and the bell on its yoke
@@ -549,12 +589,20 @@ def bell_tower():
     # louvred openings: daylight slits on three walls
     for wall in "new":
         for k in (-0.35, 0, 0.35):
+            for j in range(6):                             # the louvre boards, sloping down and out, daylight between them
+                yy = 2.45 + j * 0.19
+                if wall == "n":
+                    r.box(W / 2 + k, yy, 0.05, 0.22, 0.02, 0.09, "dark_wood", "#5a4a3a", 0, False, "", -35)
+                elif wall == "e":
+                    r.box(W - 0.05, yy, W / 2 + k, 0.09, 0.02, 0.22, "dark_wood", "#5a4a3a", 90, False, "", -35)
+                else:
+                    r.box(0.05, yy, W / 2 + k, 0.09, 0.02, 0.22, "dark_wood", "#5a4a3a", 90, False, "", 35)
             if wall == "n":
-                r.box(W / 2 + k, 2.4, 0.03, 0.2, 1.2, 0.04, "glow", "#c8d4e0")
+                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#9aa8b4")
             elif wall == "e":
-                r.box(W - 0.03, 2.4, W / 2 + k, 0.04, 1.2, 0.2, "glow", "#c8d4e0")
+                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#9aa8b4")
             else:
-                r.box(0.03, 2.4, W / 2 + k, 0.04, 1.2, 0.2, "glow", "#c8d4e0")
+                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#9aa8b4")
     r.life("motes", W / 2, 2.2, W / 2, 1.6, 1.2, 1.6)
     # the bell-ringer's bench: lantern, oil can, log book; pigeons that live up here
     r.prop("wooden_lantern", 3.65, 3.7, 0.5)
@@ -609,12 +657,14 @@ def boathouse():
         r.cyl(5.9 + i * 0.25, 0.22, 4.8, 0.09, 0.09, 0.18, "oak", "#8a6a48")                   # tins of pitch and paint under it
     r.life("fish", 1.0, 0.03, 1.6, 0.35, 2)
     # nets and floats on the north wall, a life ring, lobster pots
-    r.box(1.5, 1.2, 0.04, 2.0, 1.4, 0.03, "linen", "#8a8a60", 0, False, "net")
-    r.life("sway", 0, 0, 0, "net", 0.02, 0.6)
+    net(r, "n", 1.5, 0.8, 2.0, 1.35, W, D, "net_", "#7a7a58")
+    r.pendulum(1.5, 2.15, 0.06, "net_", 0.015, 0.6, "x")
     for i in range(5):
         r.ball(0.7 + i * 0.4, 2.15, 0.08, 0.06, "plain", ["#c84a30", "#e8d8b0"][i % 2])
-    r.cyl(5.4, 1.6, 0.05, 0.3, 0.3, 0.08, "plain", "#e8e0d0", 90)
-    r.cyl(5.4, 1.6, 0.06, 0.19, 0.19, 0.09, "plain", "#9a8466", 90)
+    for k in range(16):                                    # the life ring, hung on a peg: a ring of beads, red and white quarters
+        a = k * math.pi / 8
+        r.ball(5.4 + math.cos(a) * 0.24, 1.6 + math.sin(a) * 0.24 - 0.07, 0.12, 0.07, "plain", "#c84a30" if (k // 2) % 2 else "#ece6da")
+    r.box(5.4, 1.82, 0.06, 0.04, 0.04, 0.12, "dark_wood")
     for i in range(3):
         r.box(0.95, i * 0.42, 3.2, 0.55, 0.4, 0.5, "wooden_panels", "#9a7a50", 8 * i, i == 0)
     # the workbench: a lantern, tide tables, the compass, a mug
@@ -716,7 +766,8 @@ def cove_hut():
     r.hide("prop_table")
     r.hide("prop_bunk")
     r.table(2.2, 2.8, 1.4, 0.8, 0.8, "oak", "#c8a880")
-    r.mat("prop_net", "linen", "#9a9060")
+    r.hide("prop_net")
+    net(r, "w", 2.8, 0.75, 2.0, 1.7, W, D, "net_", "#8a8460")
     # the bunk: a plank frame, a straw mattress, the quilt
     r.box(3.9, 0.0, 3.2, 1.2, 0.4, 1.4, "dark_wood", "", 0, False, "bunkframe")
     r.box(3.9, 0.4, 3.2, 1.1, 0.16, 1.3, "linen", "#d8ccb0")
@@ -749,7 +800,7 @@ def cove_hut():
     r.prop("pillow", 3.95, 3.7, 0.62, 0, 0.8)
     r.life("cat", 3.8, 0.66, 3.1, 120, "#3a3634")
     # nets and floats, the window on the sea
-    r.life("sway", 0, 0, 0, "prop_net", 0.02, 0.5)
+    r.pendulum(0.06, 2.45, 2.8, "net_", 0.012, 0.5, "z")
     for i in range(4):
         r.ball(0.12, 2.0, 2.2 + i * 0.4, 0.06, "plain", ["#c84a30", "#e8d8b0"][i % 2])
     r.window("n", 2.3, 1.1, 0.8, 0.8, W, D, "#b8ccd8")
@@ -834,14 +885,20 @@ def pots(r, x, z, kind="fern_02", n=3, solid=True):
 
 
 def tuft(r, x, z, n=14, spread=0.28, stem="#6a7f52", tip="#8a6cb8", h=0.42, tip_h=0.16, mound="#56704a", y=0.0):
-    """a clump of stems with coloured heads (lavender, by default) on a low leafy mound"""
-    r.ball(x, y - 0.1, z, spread * 0.8, "plain", mound)
+    """a clump of stems with coloured heads (lavender, by default) rising out of a low bush of leaves (in the room's one
+    leaf mesh: a ball here read as a green sweet with matchsticks in it)"""
+    for _ in range(int(55 * spread / 0.28) + 10):
+        a, d = r.rng.uniform(0, 2 * math.pi), spread * math.sqrt(r.rng.random())
+        sz = r.rng.uniform(0.05, 0.1)
+        hy = y + r.rng.uniform(0.0, h * 0.45) * (1 - d / spread * 0.6)
+        r.d["leaves"].append([r2(x + math.cos(a) * d), r2(hy), r2(z + math.sin(a) * d), r2(sz), r.rng.randrange(360), r.rng.randrange(-40, 40),
+                              r.rng.choice([mound, stem, mound]), round(math.cos(a), 2), 0.6, round(math.sin(a), 2)])
     for _ in range(n):
         bx, bz = x + r.rng.uniform(-spread, spread) * 0.8, z + r.rng.uniform(-spread, spread) * 0.8
         t, yaw = math.radians(r.rng.uniform(4, 22)), r.rng.uniform(0, 360)
         dx, dy, dz = math.sin(t) * math.sin(math.radians(yaw)), math.cos(t), math.sin(t) * math.cos(math.radians(yaw))
         hh = h * r.rng.uniform(0.8, 1.15)
-        for (cen, ln, rad, col) in [(hh / 2, hh, 0.007, stem), (hh + tip_h / 2, tip_h, 0.02, tip)]:
+        for (cen, ln, rad, col) in [(hh / 2, hh, 0.005, stem), (hh + tip_h / 2, tip_h, 0.012, tip)]:
             cx, cy, cz = bx + dx * cen, y + 0.08 + dy * cen, bz + dz * cen
             r.cyl(cx, cy - ln / 2, cz, rad, rad * 0.7, ln, "plain", col, math.degrees(t), yaw=yaw)
 
@@ -869,7 +926,7 @@ def court_base(r, m, floor="flagstone_floor", floor_tint="#f2ece2", wall="stone_
     r.mat("pil", "plaster_limewash", "#f0e8d8")
     r.mat("winfr", "rustic_stone_wall", "#d8ccb8", 0.6)
     r.mat("winsl", "rustic_stone_wall", "#d8ccb8", 0.6)
-    r.mat("win", "glow", "#caa06a")                     # the lit rooms behind, warm but no longer white
+    r.mat("win", "water", "#2e3a44")                   # glass: dark, with the sky in it (a flat warm glow read as cardboard)
     W, D = m["W"], m["D"]
     for (wall, along, wide) in m.get("windows", []):      # leaded lights: a mullion, a transom and the lead cames
         for k in range(1, 4):
@@ -952,6 +1009,29 @@ def tree_crowns(r, m, core="#4a6c36"):
             for (dx, dz, dy, rr) in [(0, 0, h + 0.4, 2.1 if big else 1.4), (0.9, 0.4, h - 0.3, 1.4 if big else 0.9),
                                      (-0.8, -0.5, h - 0.2, 1.5 if big else 1.0), (0.2, -0.9, h + 0.9, 1.2 if big else 0.8)]:
                 leafy(r, x + dx, dy, z + dz, rr, rr * 0.8)
+
+
+def net(r, wall, along, y0, w, h, W, D, name, col="#8a8060", mesh=0.12):
+    """a fishing net hung on a wall: rows of strings crossing on the diagonal and a float line along the top, all named
+    name (so they sway as one). Not a flat board"""
+    off = 0.06
+    rows = max(1, round(h / 0.45))
+    hr = h / rows
+    ln = hr * math.sqrt(2)
+    for row in range(rows):
+        cy = y0 + hr * (row + 0.5)
+        c = along - w / 2 + hr / 2
+        while c <= along + w / 2 - hr / 2 + 1e-6:
+            for sgn in (1, -1):
+                if wall in "ns":
+                    r.box(c, cy - ln / 2, off if wall == "n" else D - off, 0.007, ln, 0.007, "linen", col, 90, False, name, 45 * sgn)
+                else:
+                    r.box(off if wall == "w" else W - off, cy - ln / 2, c, 0.007, ln, 0.007, "linen", col, 0, False, name, 45 * sgn)
+            c += mesh
+    if wall in "ns":
+        r.box(along, y0 + h, off if wall == "n" else D - off, w, 0.02, 0.02, "linen", "#a89068", 0, False, name)
+    else:
+        r.box(off if wall == "w" else W - off, y0 + h, along, 0.02, 0.02, w, "linen", "#a89068", 0, False, name)
 
 
 def sea_view(r, m, below=40.0, gate=None, cove=False):
@@ -1066,7 +1146,7 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
                 r.box(x, 1.0, z + dz, 0.9, 1.5, 0.02, "wool_rug", c)
                 r.box(x, 1.12, z + dz * 1.4, 0.7, 1.2, 0.01, "wool_rug", "#c8a868")
                 r.box(x, 1.16, z + dz * 1.8, 0.62, 1.12, 0.01, "wool_rug", c)
-                r.cyl(x - 0.52, 2.52, z + dz * 2, 0.015, 0.015, 1.04, "cast_iron", "#2a2826", 90, yaw=90)
+                r.rod(x, 2.52, z + dz * 2, 1.04, "x", "cast_iron", "#2a2826", 0.015)
                 for fx in range(9):
                     r.box(x - 0.4 + fx * 0.1, 0.92, z + dz, 0.02, 0.08, 0.01, "linen", "#c8a868")
         x += 2.7
@@ -1100,6 +1180,11 @@ def fountain_court():
         r.life("drips", 6.0 + math.cos(k * 2.1) * 0.6, 1.5, 5.5 + math.sin(k * 2.1) * 0.6)
     r.life("sparkle", 6.0, 0.6, 5.5, 1.2, 0.05, 1.2)                # the wishing coins catch the light
     r.prop("lion_head", 6.0, 5.5 - 0.1, 1.62, 180, 0.4)
+    r.cyl(6.0, 1.95, 5.5, 0.025, 0.012, 0.42, "plain", "#d8eaf0", 0, "jet")         # the jet, and the water falling from the bowl's lip
+    r.ball(6.0, 2.3, 5.5, 0.05, "plain", "#e4f0f4", "jet_top")
+    for k in range(8):                                                              # the bowl's lip spilling all round
+        r.life("drips", 6.0 + math.cos(k * 0.785) * 0.85, 1.55, 5.5 + math.sin(k * 0.785) * 0.85)
+    r.life("bob", 0, 0, 0, "jet", 0.02, 3.0)
     for (x, z) in [(1.0, 7.6), (11.0, 7.9)]:          # (clear of the side doors: you face into the court when you come in)
         pots(r, x, z, "fern_02", 3)
     r.prop("wooden_lantern", 6.9, 2.1, 0.46, 20)
@@ -1312,12 +1397,14 @@ def washing_court():
             x = 2.0 + 0.9 + i * 1.3
             nm = "lin%d%d" % (int(zl), i)
             if (i + int(zl)) % 4 == 3:            # a shirt, arms out, and a pair of tea towels
-                r.box(x, 1.75, zl, 0.5, 0.6, 0.02, "plain", "#c8d4e0", 0, False, nm + "a")
-                r.box(x, 2.18, zl, 0.9, 0.16, 0.02, "plain", "#c8d4e0", 0, False, nm + "b")
-                r.box(x - 0.42, 1.9, zl, 0.14, 0.3, 0.02, "plain", "#e8c8b0", 0, False, nm + "c")
+                r.box(x, 1.75, zl, 0.5, 0.6, 0.02, "cloth", "#dfe8f0", 0, False, nm + "a")
+                r.box(x, 2.18, zl, 0.9, 0.16, 0.02, "cloth", "#dfe8f0", 0, False, nm + "b")
+                r.box(x - 0.42, 1.9, zl, 0.14, 0.3, 0.02, "cloth", "#f0d8c4", 0, False, nm + "c")
             else:
-                r.box(x, 1.25, zl, 0.95, 1.1, 0.02, "plain", cols[i], 0, False, nm + "a")
-                r.box(x, 2.22, zl + 0.012, 0.95, 0.13, 0.02, "plain", cols[i], 0, False, nm + "b")     # folded over the line
+                for f in range(4):                        # four soft folds, each turned a little, so the sheet hangs and doesn't sit flat
+                    r.box(x - 0.36 + f * 0.24, 1.25 + (f % 2) * 0.02, zl + (0.02 if f % 2 else -0.02), 0.29, 1.1 - (f % 2) * 0.03, 0.015,
+                          "cloth", cols[i], (-9 if f % 2 else 9), False, nm + "a%d" % f)
+                r.box(x, 2.22, zl + 0.012, 0.95, 0.13, 0.02, "cloth", cols[i], 0, False, nm + "b")     # folded over the line
             r.pendulum(x, 2.35, zl, nm, 0.14, 1.3 + i * 0.07, "x")
     r.life("bubbles", 10.0, 0.75, 7.5, 0.4, 0.05, 0.4)
     ivy(r, m, 6)
@@ -2533,7 +2620,7 @@ def main():
         r = f()
         for m in r.d["mats"] + [[0, b[6]] for b in r.d["boxes"]] + [[0, c[6]] for c in r.d["cyls"]]:
             tex = m[1]
-            assert tex in ("glow", "water", "plain") or (TEXS / tex).is_dir(), f"{r.id}: no texture {tex}"
+            assert tex in ("glow", "water", "plain", "cloth") or (TEXS / tex).is_dir(), f"{r.id}: no texture {tex}"
         before, after, bad = check(r)
         out["rooms"][r.id] = r.d
         print(f"{r.id:20s} {len(r.d['props']):3d} props {len(r.d['boxes']):4d} boxes {len(r.d['cyls']):3d} round {len(r.d['lights']):2d} lights "
