@@ -294,6 +294,13 @@ func _ready() -> void:
 					await shot("use%02d_%d" % [i, k])
 				if not me.seat.is_empty():
 					ok("sits: " + name_, me.position.distance_to(Vector3(step.view.x, step.view.y, step.view.z)) < 0.2, me.position)
+					# walking only gets you up once the sitting has begun (half a second of its film, wing_walk.gd); with photos
+					# on, the film's time runs in small fixed steps, so wait for that rather than for the clock (the slow walk
+					# on Forest's PC pressed S too early and every other seat after it seemed dead)
+					var w8 := 0.0
+					while not me.ride.is_empty() and me.ride.play.t <= 0.55 and w8 < 5.0:
+						await frames(1)
+						w8 += 1.0 / 60.0
 					press(KEY_S, true)
 					await frames(3)
 					press(KEY_S, false)
