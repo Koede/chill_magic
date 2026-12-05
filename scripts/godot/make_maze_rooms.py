@@ -722,10 +722,17 @@ def build(rid, r):
         else:
             dj["closed"] = closed
         doors_json[key] = dj
-    for (x, y, z, label, say, secret) in r["things"]:
+    for thing in r["things"]:
+        (x, y, z, label, say, secret), sit = thing[:6], (thing[6] if len(thing) > 6 else None)
         ev = [{"t": 0, "type": "secret", "text": say, "journal": secret}] if secret else [{"t": 0, "type": "toast", "text": say}]
+        step = {"dur": 0.8, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": label}
+        if sit:      # an optional 7th entry (eye x, eye y, eye z, yaw, pitch): E sits you down there, any walk key stands you up
+            vx, vy, vz, vyaw, vpitch = sit
+            step.update({"mode": "sit", "dur": 1.2,
+                         "cam": [[0, vx, vy, vz, vyaw, vpitch], [1.2, vx, vy, vz, vyaw, vpitch]],
+                         "view": {"x": vx, "y": vy, "z": vz, "yaw": vyaw, "pitch": vpitch, "fov": 70}})
         ix.append({"label": label, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [x, y, z],
-                   "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": label}]})
+                   "steps": [step]})
     first = doors_json[r["doors"][0][0]]["arrive"]
     kit = "court" if court else "halls"
     moods = []
