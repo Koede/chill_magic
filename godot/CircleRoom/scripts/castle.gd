@@ -46,10 +46,29 @@ static func doors(r: Node3D) -> Array:
 					out.append([i, d])
 	return out
 
+## a door the room's web page never had (castle.json: "add": true): a new thing in the room, found by its words
+static func add_doors(r: Node3D) -> void:
+	for d in room(r.id).get("doors", {}).values():
+		if not d.get("add", false) or not d.has("build"):
+			continue
+		var found := false
+		for t in r.data.ix:
+			found = found or str(t.label) == d.thing
+		if found:
+			continue
+		var w: Array = d.build
+		var pos := [w[0], 1.2, w[2]]
+		r.data.ix.append({"label": d.thing, "enabled": true, "kind": "point", "range": 3.0, "loop": 0, "cone": 0.6, "wide": false, "level": 0, "pos": pos,
+			"steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [], "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": d.thing}]})
+		r.labels.append(d.thing)
+		r.enabled.append(true)
+		r.cursor.append(0)
+
 ## a castle room has been put together (wing.gd): its doors get their castle places, and you stand where you came in
 static func enter(r: Node3D) -> void:
 	if r.data.kit == "halls":
 		paint(r)
+	add_doors(r)
 	for e in doors(r):
 		var d: Dictionary = e[1]
 		var leads: String = d.get("to", "").get_slice("/", 0)

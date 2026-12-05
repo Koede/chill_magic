@@ -87,6 +87,7 @@ func _sight_gather() -> void:
 	if bob == 0.0 and seat.is_empty() and ride.is_empty():
 		_roomy_start()
 
+var roomy_moved := 0.0   # how far the way in was moved to somewhere roomy (castle_check allows for it)
 const ROOMY := 0.9      # metres of open space round your eye at the way in, or you start nose to a wall or a picture
 const FREE := 3.0       # metres of open view ahead at the way in
 
@@ -122,6 +123,7 @@ func _roomy_start() -> void:
 				best = p
 		if best_score > -1e8:
 			break
+	roomy_moved = pos.distance_to(best)
 	pos = best
 	# turn toward the longest open view, leaving your first look alone if it is already open
 	if _free_ahead(pos, yaw) < FREE:
@@ -449,7 +451,19 @@ func in_sight(i: int) -> bool:
 
 func thing_pos(i: int) -> Vector3:
 	var t: Dictionary = room.data.ix[i]
-	return room.v3(t.pos) if t.has("pos") else Vector3.ZERO
+	if t.has("pos"):
+		return room.v3(t.pos)
+	# the tower rooms' things are their meshes: the middle of what you would look at
+	var box := AABB()
+	var first := true
+	for m in meshes.get(i, []):
+		var node: MeshInstance3D = m
+		if node.mesh == null:
+			continue
+		var b: AABB = node.global_transform * node.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return Vector3.ZERO if first else box.get_center()
 
 func look() -> int:
 	if room.data.kit == "tower":
