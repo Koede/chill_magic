@@ -34,7 +34,11 @@ const FIRE_AT := {"observatory": Vector2(2.057, -2.832), "potion-lab": Vector2(0
 const ECHOES := {"snug": [0.25, 0.6, 0.05, 12.0], "room": [0.4, 0.55, 0.07, 18.0], "stone": [0.55, 0.5, 0.1, 22.0], "hall": [0.75, 0.5, 0.13, 35.0],
 	"atrium": [0.82, 0.58, 0.13, 45.0], "glass": [0.5, 0.2, 0.09, 18.0], "outdoors": [0.15, 0.5, 0.025, 25.0]}
 const ECHO_OF := {"circle": "snug", "hallway": "stone", "bath": "room", "observatory": "stone", "potion-lab": "stone", "greenhouse": "glass",
-	"garden": "outdoors", "library": "atrium", "entrance-hall": "hall", "dining-hall": "hall"}
+	"garden": "outdoors", "library": "atrium", "entrance-hall": "hall", "dining-hall": "hall",
+	"kitchen": "room", "laundry": "stone", "infirmary": "room", "headmaster-office": "room", "bell-tower": "stone", "boathouse": "room", "post-room": "room",
+	"cove-hut": "snug", "cloister-walk": "stone", "west-corridor": "stone", "lantern-alcoves": "stone", "fountain-court": "outdoors", "tree-court": "outdoors",
+	"apiary-court": "outdoors", "herb-garth": "outdoors", "orchard-court": "outdoors", "founders-court": "outdoors", "washing-court": "outdoors",
+	"sea-terrace": "outdoors", "cliff-garden": "outdoors", "moonwell-pavilion": "outdoors"}
 ## web/shared/sfx-synth.js SURFACES without a recording: [thump Hz, body filter, Hz, Q, body decay, how loud it is played]
 const SURFACES := {"gravel": [85.0, "bandpass", 1800.0, 0.6, 0.08, -15.0], "grass": [70.0, "lowpass", 600.0, 0.7, 0.08, -18.0],
 	"moss": [65.0, "lowpass", 700.0, 0.7, 0.12, -18.0], "metal": [110.0, "bandpass", 2500.0, 0.8, 0.03, -18.0]}

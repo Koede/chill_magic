@@ -430,6 +430,8 @@ func _share(p: Node, share: float, db: float) -> void:
 			p.play(Settings.clock_at(p.stream))
 	if p.stream_paused == on:
 		p.stream_paused = not on
+		if on:      # back in step with the castle's clock, as every loop is, not from where it rested
+			p.seek(Settings.clock_at(p.stream))
 
 func _weather_mix(dt: float) -> void:
 	var shares := rain_shares(rain_level)
