@@ -52,7 +52,7 @@
   const runTimers = () => { vnow += DT; for (;;) { const t = timers.filter(t => t.at <= vnow).sort((a, b) => a.at - b.at)[0]; if (!t) break; timers.splice(timers.indexOf(t), 1); try { t.fn(); } catch (e) { console.warn(e); } } };
 
   // ---------------------------------------------------------------- one adapter for each of the three web engines
-  const A = HALLS ? await halls() : ID === 'garden' ? await court() : ID === 'library' ? await library() : ID === 'kitchen' ? await cozy() : await tower();
+  const A = HALLS ? await halls() : ID === 'garden' ? await court() : ID === 'library' ? await library() : (ID === 'kitchen' || ID === 'study') ? await cozy() : await tower();
 
   // web/halls/common.js: the Entrance Hall. Its stair is walked on the web; here it is a thing you use, filmed like the library's spiral.
   async function halls() {

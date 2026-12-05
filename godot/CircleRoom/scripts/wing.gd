@@ -8,6 +8,7 @@ const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
+	"study",    # exported from web/study (the same way)
 	"laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",    # these seven: scripts/godot/make_simple_rooms.py
 	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
 	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion",    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
@@ -34,6 +35,8 @@ const AMBIENT := {
 	# the side hearth and the rain on the alcove's window are heard from where they are (wing_dining_hall.gd)
 	# the kitchen: the great hearth always, the rain on the sink window under it (kitchen.js: rainVol .3)
 	"kitchen": {"": [["fire/fire_hearth", -12.0], ["rain/rain_window_steady", -16.0]]},
+	# the study: the fire always (study.js fire loop), the rain on the sea window by the weather
+	"study": {"": [["fire/fire_hearth", -13.0]], "drizzle": [["rain/rain_window_drizzle", -12.0]], "rain": [["rain/rain_window_steady", -11.0]], "storm": [["rain/rain_window_storm", -9.0]]},
 	# the seven simple rooms and the labyrinth's covered ways have no moods: their beds start with the room (_ready)
 	"laundry": {"": [["fire/fire_small", -16.0], ["rain/rain_window_drizzle", -14.0]]},
 	"infirmary": {"": [["castle/clock_tick", -20.0], ["rain/rain_window_steady", -14.0]]},
@@ -76,7 +79,7 @@ const AMBIENT := {
 ## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
 const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
 	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4],
-	"kitchen": ["foley/footstep_stone_%d", 5], "laundry": ["foley/footstep_stone_%d", 5], "infirmary": ["foley/footstep_fir_%d", 4],
+	"kitchen": ["foley/footstep_stone_%d", 5], "study": ["foley/footstep_fir_%d", 4], "laundry": ["foley/footstep_stone_%d", 5], "infirmary": ["foley/footstep_fir_%d", 4],
 	"headmaster-office": ["foley/footstep_fir_%d", 4], "bell-tower": ["foley/footstep_fir_%d", 4], "boathouse": ["foley/footstep_fir_%d", 4],
 	"post-room": ["foley/footstep_fir_%d", 4], "cove-hut": ["foley/footstep_fir_%d", 4], "fountain-court": ["foley/footstep_stone_%d", 5],
 	"tree-court": ["../footstep_rug_%d", 4], "apiary-court": ["../footstep_rug_%d", 4], "cloister-walk": ["foley/footstep_stone_%d", 5],
