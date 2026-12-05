@@ -106,6 +106,55 @@ class G(M.Glb):
                 idx += [a, a + 1, a + seg + 1, a + 1, a + seg + 2, a + seg + 1]
         self._mesh(name, pos, nor, idx, rgb, (cx, cy, cz), mname, emit, rough)
 
+    def tube(self, name, pts, r, rgb, mname="", emit=None, sides=6, closed=False, rough=0.85):
+        """A round bar of radius r along the points (room metres); closed joins the last point back to the first."""
+        n = len(pts)
+        def sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+        def cross(a, b): return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+        def unit(a):
+            l = math.sqrt(sum(c * c for c in a)) or 1.0
+            return (a[0] / l, a[1] / l, a[2] / l)
+        pos, nor, idx = [], [], []
+        for i in range(n):
+            a = pts[(i - 1) % n] if (closed or i > 0) else pts[i]
+            b = pts[(i + 1) % n] if (closed or i < n - 1) else pts[i]
+            t = unit(sub(b, a))
+            up = (0, 1, 0) if abs(t[1]) < 0.9 else (1, 0, 0)
+            u = unit(cross(t, up))
+            v = cross(u, t)
+            for k in range(sides):
+                ang = 2 * math.pi * k / sides
+                d = (u[0] * math.cos(ang) + v[0] * math.sin(ang), u[1] * math.cos(ang) + v[1] * math.sin(ang), u[2] * math.cos(ang) + v[2] * math.sin(ang))
+                pos.append((pts[i][0] + d[0] * r, pts[i][1] + d[1] * r, pts[i][2] + d[2] * r))
+                nor.append(d)
+        segs = n if closed else n - 1
+        for i in range(segs):
+            j = (i + 1) % n
+            for k in range(sides):
+                a, b = i * sides + k, i * sides + (k + 1) % sides
+                c, d = j * sides + k, j * sides + (k + 1) % sides
+                idx += [a, c, b, b, c, d]
+        self._mesh(name, pos, nor, idx, rgb, (0, 0, 0), mname, emit, rough)
+
+    def annulus(self, name, cx, y0, cz, r_in, r_out, h, rgb, mname="", emit=None, sides=36, rough=0.85):
+        """A ring of stone: outer face, inner face and top (a pool's kerb, a beam on columns)."""
+        pos, nor, idx = [], [], []
+        for k in range(sides + 1):
+            a = 2 * math.pi * k / sides
+            c, s = math.cos(a), math.sin(a)
+            pos += [(r_out * c, 0, r_out * s), (r_out * c, h, r_out * s)]
+            nor += [(c, 0, s)] * 2
+            pos += [(r_in * c, 0, r_in * s), (r_in * c, h, r_in * s)]
+            nor += [(-c, 0, -s)] * 2
+            pos += [(r_out * c, h, r_out * s), (r_in * c, h, r_in * s)]
+            nor += [(0, 1, 0)] * 2
+        for k in range(sides):
+            b, e = 6 * k, 6 * (k + 1)
+            idx += [b, e, b + 1, b + 1, e, e + 1]
+            idx += [b + 2, b + 3, e + 2, b + 3, e + 3, e + 2]
+            idx += [b + 4, e + 4, b + 5, b + 5, e + 4, e + 5]
+        self._mesh(name, pos, nor, idx, rgb, (cx, y0, cz), mname, emit, rough)
+
 
 WARM = [1.0, 0.62, 0.28]
 STONE = "#a89c88"
@@ -273,7 +322,7 @@ ROOMS = {
  "moonwell-pavilion": dict(title="The Moonwell Pavilion", kind="court", W=16, D=12, H=9.0, at=[98, 14, 32], night=True,
   where="The highest roof of the castle, hidden above the north range",
   intro="A hidden sky temple: a ring of pale columns round a still moon pool, under a star-chart dome of glass ribs that seems to hold the real sky.",
-  floor="#b8b6c4", wall="#8f93ad", parapet=1.15,
+  floor="#b8b6c4", wall="#8f93ad", parapet=1.15, door_size=(2.2, 3.6),
   doors=[("bridge", "w", 6.0, "go back over the Moon Bridge", "rooftops/balcony", "go back over the Moon Bridge", "The Moon Bridge"),
          ("sky", "e", 6.0, "try the Skybridge", None, "", "The Skybridge", "The skybridge sways in the wind and its far end is lost in cloud. Not tonight."),
          ("south", "s", 8.0, "look through the south arch", None, "", "The South Arch", "Through the arch, the whole sea, and the little far lights of the ferry. A lovely drop. You decide to admire it from here.")],
@@ -494,46 +543,72 @@ def build(rid, r):
             g.box("rail", x, 1.0, z, w, 0.1, 0.12, stone)
             for i in range(int(w // 1.5) + 1):
                 g.box("baluster%d" % i, x - w / 2 + i * 1.5, 0.5, z, 0.14, 1.0, 0.14, stone)
-        elif kind == "moonpool":
+        elif kind == "moonpool":      # a stepped kerb of pale stone round dark, sky-lit water, with floating moon lilies
             _, x, z, rad = p
-            g.cyl("poolrim", x, 0.0, z, rad + 0.35, 0.3, hexc("#cfcbe0"), sides=36)
-            g.cyl("poolwater", x, 0.26, z, rad, 0.05, hexc("#9db8ee"), "", emit=[0.28, 0.4, 0.8], rough=0.1, sides=36)
-            g.cyl("poolglow", x, 0.3, z, 0.5, 0.02, hexc("#f6f8ff"), "", emit=[0.9, 0.95, 1.0], sides=18)
+            g.annulus("poolstep", x, 0.0, z, rad + 0.3, rad + 0.75, 0.12, hexc("#c4c0d6"), sides=48)
+            g.annulus("poolrim", x, 0.0, z, rad, rad + 0.35, 0.42, hexc("#dcd8ea"), sides=48)
+            g.cyl("poolwater", x, 0.3, z, rad, 0.02, hexc("#5f78b8"), "", emit=[0.12, 0.18, 0.42], rough=0.05, sides=48)
+            for i, (lr, la) in enumerate([(1.1, 0.4), (1.6, 2.3), (0.7, 3.9), (1.8, 5.1)]):
+                lx, lz = x + lr * math.cos(la), z + lr * math.sin(la)
+                g.cyl("lilypad%d" % i, lx, 0.32, lz, 0.22, 0.012, hexc("#3f6a48"), sides=12, rough=0.6)
+                g.cyl("lily%d" % i, lx, 0.33, lz, 0.025, 0.09, hexc("#f4f2ff"), "", emit=[0.5, 0.52, 0.72], sides=8, r_top=0.09)
             solids.append((x - rad - 0.4, z - rad - 0.4, x + rad + 0.4, z + rad + 0.4))
-        elif kind == "ring":      # the ring of columns and the star-chart dome's ribs
+        elif kind == "ring":      # the ring of columns, the beam they carry, and the star-chart dome's glass ribs to the crown
             _, x, z, rad, n = p
             for i in range(n):
                 a = 2 * math.pi * (i + 0.5) / n
                 cx, cz = x + rad * math.cos(a), z + rad * math.sin(a)
-                g.cyl("column%d" % i, cx, 0.0, cz, 0.28, 4.2, hexc("#e6e3f2"), r_top=0.22, sides=14)
-                g.cyl("capital%d" % i, cx, 4.2, cz, 0.36, 0.2, hexc("#dedaf0"), sides=14)
+                g.cyl("base%d" % i, cx, 0.0, cz, 0.38, 0.18, hexc("#d6d2e6"), sides=14)
+                g.cyl("column%d" % i, cx, 0.18, cz, 0.26, 4.02, hexc("#e6e3f2"), r_top=0.21, sides=14)
+                g.cyl("capital%d" % i, cx, 4.2, cz, 0.24, 0.22, hexc("#dedaf0"), r_top=0.4, sides=14)
                 solids.append((cx - 0.4, cz - 0.4, cx + 0.4, cz + 0.4))
-            for i in range(n):          # glass ribs rising from each capital to the crown
+            g.annulus("beam", x, 4.42, z, rad - 0.42, rad + 0.42, 0.34, hexc("#e2def0"), sides=48)
+            ribs = []
+            for i in range(n):
                 a = 2 * math.pi * (i + 0.5) / n
-                for k in range(14):
-                    t0 = k / 14.0
-                    rr = rad * (1 - t0 * 0.92)
-                    yy = 4.4 + 3.4 * math.sin(t0 * math.pi / 2)
-                    g.ball("rib%d_%d" % (i, k), x + rr * math.cos(a), yy, z + rr * math.sin(a), 0.045, hexc("#cfd6f4"), "", emit=[0.25, 0.3, 0.5], seg=5)
-            g.ball("crown", x, 8.3, z, 0.4, hexc("#f4f0ff"), "", emit=[0.9, 0.9, 1.0], seg=8)
-            for i in range(10):
-                a = 2 * math.pi * i / 10 + 0.3
-                g.ball("star%d" % i, x + 3.0 * math.cos(a), 5.2 + 2.6 * ((i * 7) % 5) / 5.0, z + 3.0 * math.sin(a), 0.03, hexc("#fff6c8"), "", emit=[1, 0.95, 0.7], seg=5)
-        elif kind == "moonflowers":
+                pts = []
+                for k in range(17):
+                    t0 = k / 16.0
+                    rr = rad * math.cos(t0 * math.pi / 2) * 0.96 + 0.02
+                    pts.append((x + rr * math.cos(a), 4.76 + 3.2 * math.sin(t0 * math.pi / 2), z + rr * math.sin(a)))
+                ribs.append(pts)
+                g.tube("rib%d" % i, pts, 0.05, hexc("#cfd6f4"), "", emit=[0.2, 0.24, 0.42], rough=0.3)
+            for h, ring_t in [(1, 0.35), (2, 0.65)]:      # two hoops tie the ribs, like the lines of a star chart
+                k = int(16 * ring_t)
+                g.tube("hoop%d" % h, [rb[k] for rb in ribs], 0.035, hexc("#cfd6f4"), "", emit=[0.2, 0.24, 0.42], closed=True, rough=0.3)
+            g.cyl("crownring", x, 7.9, z, 0.36, 0.1, hexc("#e8e4f6"), sides=20)
+            g.ball("crown", x, 8.22, z, 0.24, hexc("#f4f0ff"), "", emit=[0.9, 0.9, 1.0], seg=10)
+            g.cyl("finial", x, 8.42, z, 0.04, 0.4, hexc("#e8e4f6"), r_top=0.0, sides=8)
+            for i, rb in enumerate(ribs):      # the chart's stars: tiny lights threaded on the ribs
+                for k in (4 + i % 3, 9 + (i * 5) % 4, 13):
+                    sx, sy, sz = rb[k]
+                    g.ball("star%d_%d" % (i, k), sx, sy - 0.07, sz, 0.035, hexc("#fff6c8"), "", emit=[1, 0.95, 0.7], seg=5)
+        elif kind == "moonflowers":      # clumps of three: leaves, bending stems and white trumpet blooms turned up to the moon
             _, x, z, rad, n = p
             for i in range(n):
                 a = 2 * math.pi * i / n + 0.15
                 fx, fz = x + rad * math.cos(a), z + rad * math.sin(a)
-                g.cyl("stem%d" % i, fx, 0.0, fz, 0.025, 0.5, hexc("#4a6a3a"), sides=5)
-                g.ball("flower%d" % i, fx, 0.55, fz, 0.16, hexc("#f2f0ff"), "", emit=[0.5, 0.52, 0.7], seg=7, ry=0.1)
-        elif kind == "cushion":
+                for j, (ox, oz, hh) in enumerate([(0.0, 0.0, 0.62), (0.12, 0.08, 0.48), (-0.1, 0.1, 0.4)]):
+                    bx, bz = fx + ox, fz + oz
+                    lean = 0.06 * (1 if j % 2 else -1)
+                    stem = [(bx, 0.0, bz), (bx + lean * 0.3, hh * 0.5, bz), (bx + lean, hh, bz + lean * 0.5)]
+                    g.tube("stem%d_%d" % (i, j), stem, 0.012, hexc("#4a6a3a"), sides=5)
+                    g.cyl("bloom%d_%d" % (i, j), stem[-1][0], hh - 0.02, stem[-1][2], 0.02, 0.13, hexc("#f2f0ff"), "", emit=[0.45, 0.47, 0.66], sides=10, r_top=0.12)
+                g.ball("leaf%d_a" % i, fx + 0.1, 0.08, fz - 0.06, 0.16, hexc("#3f5f34"), seg=6, ry=0.025, rough=0.7)
+                g.ball("leaf%d_b" % i, fx - 0.1, 0.12, fz + 0.04, 0.13, hexc("#47693a"), seg=6, ry=0.025, rough=0.7)
+        elif kind == "cushion":      # a plump floor cushion with a smaller one tossed on it
             _, x, z = p
-            g.cyl("cushion", x, 0.0, z, 0.42, 0.2, hexc("#7a4a7a"), r_top=0.38, sides=14, rough=0.95)
+            g.ball("cushion", x, 0.13, z, 0.44, hexc("#7a4a7a"), seg=12, ry=0.13, rough=0.95)
+            g.ball("cushion_top", x + 0.1, 0.3, z - 0.06, 0.26, hexc("#b08a4a"), seg=10, ry=0.08, rough=0.95)
+            g.ball("cushion_button", x, 0.26, z, 0.03, hexc("#d9c08a"), seg=5)
         elif kind == "teatable":
             _, x, z = p
             g.cyl("teatop", x, 0.45, z, 0.5, 0.05, hexc("#a8885a"), sides=16)
             g.cyl("tealeg", x, 0.0, z, 0.08, 0.45, hexc(TIMBER), sides=8)
-            g.cyl("teapot", x, 0.5, z, 0.12, 0.2, hexc("#c9b8a8"), sides=10)
+            g.ball("teapot", x, 0.6, z, 0.12, hexc("#c9b8a8"), seg=10, ry=0.1)
+            g.ball("teapot_lid", x, 0.72, z, 0.03, hexc("#b8a490"), seg=6)
+            for i, (ox, oz) in enumerate([(0.28, 0.12), (-0.22, -0.2)]):
+                g.cyl("teacup%d" % i, x + ox, 0.5, z + oz, 0.035, 0.06, hexc("#ece6f4"), sides=10, r_top=0.045)
             solids.append((x - 0.55, z - 0.55, x + 0.55, z + 0.55))
         elif kind == "wishstone":
             _, x, z = p
@@ -542,7 +617,10 @@ def build(rid, r):
         elif kind == "floatlamp":
             _, x, z = p
             y = 1.7
-            g.ball("floatlamp_glow%d" % len(lamps), x, y, z, 0.16, hexc("#ffe6b0"), "", emit=[1.0, 0.82, 0.5], seg=8)
+            g.cyl("floatlamp_glow%d" % len(lamps), x, y - 0.17, z, 0.12, 0.34, hexc("#ffe6b0"), "", emit=[1.0, 0.82, 0.5], sides=10, r_top=0.12)      # a paper lantern, drifting
+            g.ball("floatlamp_belly%d" % len(lamps), x, y, z, 0.15, hexc("#ffe6b0"), "", emit=[1.0, 0.82, 0.5], seg=10, ry=0.14)
+            g.cyl("floatlamp_cap%d" % len(lamps), x, y + 0.15, z, 0.08, 0.05, hexc("#7a5a30"), sides=10, rough=0.5)
+            g.cyl("floatlamp_foot%d" % len(lamps), x, y - 0.2, z, 0.08, 0.04, hexc("#7a5a30"), sides=10, rough=0.5)
             lamps.append((x, z, y))
     # lights
     for i, lp in enumerate(lamps):
@@ -596,6 +674,8 @@ def build(rid, r):
                    "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": thing}]})
         dj = {"thing": thing, "build": dp["build"], "wide": 1.6 if (r["D"] > 2.5 or wall in "ns") and not (r["D"] < 2.5 and wall in "we" and False) else 1.6,
               "high": 2.9 if court else 2.7, "sign": sign, "arrive": dp["arrive"]}
+        if "door_size" in r:      # a tall room's gateways, in proportion to it
+            dj["wide"], dj["high"] = r["door_size"]
         if to:
             dj["to"] = to
             if label:
