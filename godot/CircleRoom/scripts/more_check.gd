@@ -18,6 +18,8 @@ func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 func shot(n: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return   # no renderer: the frame is never drawn (Godot 4.7 headless), and the wait would never end
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/more_%s.png" % n)
 
@@ -64,9 +66,10 @@ func _table_shot(n: String) -> void:
 	cam.global_position = Vector3(t.TABLE.x - 0.5, t.TABLE.y + 1.78, t.TABLE.z - 0.9)
 	cam.look_at(t.TABLE)
 	cam.current = true
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://shots/more_table_%s.png" % n)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://shots/more_table_%s.png" % n)
 	cam.queue_free()
 	room.player.current = true
 
@@ -102,9 +105,10 @@ func _lap_shot() -> void:
 		cam.global_position = view[1]
 		cam.look_at(view[2])
 		cam.current = true
-		await RenderingServer.frame_post_draw
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("res://shots/more_table_%s.png" % view[0])
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("res://shots/more_table_%s.png" % view[0])
 	cam.queue_free()
 	room.player.current = true
 
@@ -151,7 +155,7 @@ func heard_line(part: String) -> bool:
 	return seen.any(func(s): return s.to_lower().contains(part.to_lower()))
 
 # run one moment inside the busy flag, as the menu would, with a picture now and then
-func moment(name_: String, what: Callable, limit := 90.0, every := 1.6, own := false) -> void:
+func moment(name_: String, what: Callable, limit := 90.0, every := 1.6, own := false, real := false) -> void:
 	var done := {"yes": false}
 	var run := func():
 		if not own:
@@ -166,9 +170,10 @@ func moment(name_: String, what: Callable, limit := 90.0, every := 1.6, own := f
 	run.call()
 	var clock := 0.0
 	var n := 0
+	var began := Time.get_ticks_msec()
 	while not done.yes and clock < limit:
 		await wait(every)
-		clock += every
+		clock = (Time.get_ticks_msec() - began) / 1000.0 if real else clock + every
 		await shot("%s_%02d" % [name_, n])
 		n += 1
 	ok(name_ + " finishes", done.yes, "%.0f s" % clock)
@@ -205,7 +210,8 @@ func _ready() -> void:
 	ok("they keep what you said", t.memory.facts.size() == 1, t.memory.facts)
 	seen = []
 	queue = ["I want to die", ""]
-	await moment("danger", func(): await t.type_to("juniper"), 40.0)
+	# the safety message stays up for real seconds (together.gd SAFETY_MIN), however fast a check runs the game: timed in real seconds
+	await moment("danger", func(): await t.type_to("juniper"), 40.0, 1.6, false, true)
 	ok("real danger stops the play and points to real people", safety_seen and t.REAL.juniper.contains("crisis line"))
 	queue = ["chat", "Lonely"]
 	t.used.erase("elenweday")
