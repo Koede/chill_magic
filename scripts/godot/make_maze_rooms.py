@@ -539,6 +539,11 @@ def build(rid, r):
             _, x, z = p
             g.ball("wishstone", x, 0.5, z, 0.45, hexc("#b8b6c4"), seg=8, ry=0.6, rough=0.9)
             solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+        elif kind == "furn":      # a plain box of furniture (phase_rooms.py)
+            _, nm, x, z, w, d, h, col, y0 = p
+            g.box("prop_" + nm.replace(" ", "_"), x, y0 + h / 2, z, w, h, d, hexc(col), rough=0.85)
+            if y0 < 0.9 and h > 0.3:
+                solids.append((x - w / 2, z - d / 2, x + w / 2, z + d / 2))
         elif kind == "floatlamp":
             _, x, z = p
             y = 1.7
@@ -647,6 +652,19 @@ ADDED_DOORS = {   # a thing the room did not have: Castle.add_doors puts it in
  ("entrance-hall", "terrace"): dict(add=True, live=True, thing="go out to the garden door", to="sea-terrace/hall", label="go out to the Sea Terrace",
                                     build=[11.6, 0.0, 10.97, 180], wide=1.6, high=2.9, sign="The Sea Terrace", arrive=[11.6, 9.6, 0.0, 0]),
 }
+ADDED_DOORS.update({
+ ("entrance-hall", "headmaster"): dict(add=True, live=True, thing="climb the east stair to the Headmaster's Office", to="headmaster/hall", label="climb to the Headmaster's Office",
+                                       build=[13.97, 0.0, 9.5, -90], wide=1.6, high=2.9, sign="The Headmaster's Office", arrive=[13.0, 9.5, 1.5708, 0]),
+ ("kitchen", "cellar"): dict(add=True, live=True, thing="go down the steps to the Wine Cellar", to="wine-cellar/kitchen", label="go down to the Wine Cellar",
+                             build=[1.6, 0.0, 0.03, 0], wide=1.2, high=2.2, sign="The Wine Cellar", arrive=[1.6, 1.2, 3.1416, 0]),
+ ("west-corridor", "lecture"): dict(add=True, live=True, thing="go in to the Lecture Hall", to="lecture-hall/corridor", label="go in to the Lecture Hall",
+                                    build=[27.0, 0.0, 0.03, 0], wide=1.6, high=2.7, sign="The Lecture Hall", arrive=[27.0, 0.9, 3.1416, 0]),
+ ("cloister-walk", "scriptorium"): dict(add=True, live=True, thing="go in to the Scriptorium", to="scriptorium/cloister", label="go in to the Scriptorium",
+                                        build=[23.0, 0.0, 3.17, 180], wide=1.6, high=2.7, sign="The Scriptorium", arrive=[23.0, 1.9, 0.0, 0]),
+})
+import phase_rooms
+ROOMS.update(phase_rooms.ROOMS)
+PATCH.update(phase_rooms.PATCH)
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
@@ -691,8 +709,6 @@ def merge(rooms):
     for (rid, dk), patch in PATCH.items():
         c["rooms"][rid]["doors"][dk].update(patch)
         c["rooms"][rid]["doors"][dk].pop("closed", None)
-    for (rid, dk), dj in ADDED_DOORS.items():
-        c["rooms"][rid]["doors"][dk] = dj
     for rid, (to, arrive, alias) in SIMPLE_OUT.items():
         d = json.load(open(OUT / f"{rid}.json"))
         sp = d["spawn"]
@@ -714,6 +730,9 @@ def merge(rooms):
         "out": {"arrive": garth},
         "dining": {"thing": "walk through to the dining hall", "to": "dining-hall/kitchen", "label": "go through to the Dining Hall", "live": True,
                    "arrive": open_spot(kd["grid"], 7.9, 3.0, 1.5708)}}}
+    # (after the little rooms are rebuilt above, so the Kitchen keeps its cellar door)
+    for (rid, dk), dj in ADDED_DOORS.items():
+        c["rooms"][rid]["doors"][dk] = dj
     # the roof: the tall door on the Top Balcony leads to the pavilion, no longer to the library's top floor
     rt = c["rooms"]["rooftops"]["doors"]["balcony"]
     rt["to"] = "moonwell-pavilion/bridge"
