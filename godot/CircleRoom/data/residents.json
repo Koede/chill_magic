@@ -448,21 +448,23 @@
    },
    "wander": 2.0,
    "rain": null,
-   "alt": {
-    "room": "library",
-    "spot": [
-     -6.0,
-     0,
-     4.8
-    ],
-    "face": [
-     -8.0,
-     5.0
-    ],
-    "from": 12,
-    "to": 18,
-    "note": "Library afternoons by the fire."
-   },
+   "alt": [
+    {
+     "room": "library",
+     "spot": [
+      -6.0,
+      0,
+      4.8
+     ],
+     "face": [
+      -8.0,
+      5.0
+     ],
+     "from": 12,
+     "to": 18,
+     "note": "Library afternoons by the fire."
+    }
+   ],
    "ready": true,
    "note": "His office in the morning; library afternoons (12 to 6), in front of the fire he is half-asleep beside.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
@@ -896,21 +898,38 @@
    },
    "wander": 2.5,
    "rain": null,
-   "alt": {
-    "room": "dining-hall",
-    "spot": [
-     1.2,
-     0,
-     5.0
-    ],
-    "face": [
-     4.0,
-     4.5
-    ],
-    "from": 11,
-    "to": 14,
-    "note": "Serving lunch at the hatch."
-   },
+   "alt": [
+    {
+     "room": "dining-hall",
+     "spot": [
+      1.2,
+      0,
+      5.0
+     ],
+     "face": [
+      4.0,
+      4.5
+     ],
+     "from": 11,
+     "to": 14,
+     "note": "Serving lunch at the hatch."
+    },
+    {
+     "room": "orchard-court",
+     "spot": [
+      5.0,
+      0,
+      4.2
+     ],
+     "face": [
+      3.5,
+      3.0
+     ],
+     "from": 15,
+     "to": 17,
+     "note": "Picking windfalls for the crumble."
+    }
+   ],
    "ready": true,
    "note": "The kitchen range is hers; at lunch (11 to 2) she is at the Dining Hall serving hatch with the plates.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
@@ -1126,21 +1145,38 @@
    },
    "wander": 1.2,
    "rain": null,
-   "alt": {
-    "room": "library",
-    "spot": [
-     -1.8,
-     0,
-     0.6
-    ],
-    "face": [
-     -2.4,
-     -0.6
-    ],
-    "from": 9,
-    "to": 11,
-    "note": "Checks the library clock."
-   },
+   "alt": [
+    {
+     "room": "library",
+     "spot": [
+      -1.8,
+      0,
+      0.6
+     ],
+     "face": [
+      -2.4,
+      -0.6
+     ],
+     "from": 9,
+     "to": 11,
+     "note": "Checks the library clock."
+    },
+    {
+     "room": "tree-court",
+     "spot": [
+      5.5,
+      0,
+      8.6
+     ],
+     "face": [
+      5.5,
+      5.5
+     ],
+     "from": 16,
+     "to": 18,
+     "note": "Listening to the old tree creak."
+    }
+   ],
    "ready": true,
    "note": "The bell tower, winding the clockwork; she checks the library clock 9 to 11.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
@@ -1574,21 +1610,23 @@
    },
    "wander": 1.5,
    "rain": null,
-   "alt": {
-    "room": "dining-hall",
-    "spot": [
-     7.5,
-     0,
-     5.6
-    ],
-    "face": [
-     7.0,
-     3.5
-    ],
-    "from": 17,
-    "to": 20,
-    "note": "Supper."
-   },
+   "alt": [
+    {
+     "room": "dining-hall",
+     "spot": [
+      7.5,
+      0,
+      5.6
+     ],
+     "face": [
+      7.0,
+      3.5
+     ],
+     "from": 17,
+     "to": 20,
+     "note": "Supper."
+    }
+   ],
    "ready": true,
    "note": "Alchemy practice at the potion lab bench; at supper (5 to 8 pm) in the Dining Hall.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
@@ -2034,7 +2072,23 @@
    },
    "wander": 1.5,
    "rain": null,
-   "alt": null,
+   "alt": [
+    {
+     "room": "lantern-alcoves",
+     "spot": [
+      13.0,
+      0,
+      1.0
+     ],
+     "face": [
+      14.0,
+      0.0
+     ],
+     "from": 19,
+     "to": 22,
+     "note": "Her diary, in the second alcove."
+    }
+   ],
    "ready": true,
    "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
@@ -2267,7 +2321,23 @@
     "wander": 0.8,
     "line": "The dome is shut when it rains, so I have brought my charts down to these shelves. Mind the damp pages."
    },
-   "alt": null,
+   "alt": [
+    {
+     "room": "moonwell-pavilion",
+     "spot": [
+      4.0,
+      0,
+      7.6
+     ],
+     "face": [
+      8.0,
+      6.0
+     ],
+     "from": 21,
+     "to": 1,
+     "note": "The moonwell, before the stars are high enough."
+    }
+   ],
    "ready": true,
    "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
@@ -2483,7 +2553,23 @@
    },
    "wander": 1.0,
    "rain": null,
-   "alt": null,
+   "alt": [
+    {
+     "room": "cloister-walk",
+     "spot": [
+      20.6,
+      0,
+      2.2
+     ],
+     "face": [
+      22.0,
+      3.2
+     ],
+     "from": 14,
+     "to": 17,
+     "note": "The cloister window seat, writing."
+    }
+   ],
    "ready": true,
    "note": "The library window seats, writing on the back of notes.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
@@ -2699,21 +2785,38 @@
    },
    "wander": 1.2,
    "rain": null,
-   "alt": {
-    "room": "dining-hall",
-    "spot": [
-     5.5,
-     0,
-     5.6
-    ],
-    "face": [
-     6.0,
-     3.5
-    ],
-    "from": 11,
-    "to": 14,
-    "note": "Lunch."
-   },
+   "alt": [
+    {
+     "room": "dining-hall",
+     "spot": [
+      5.5,
+      0,
+      5.6
+     ],
+     "face": [
+      6.0,
+      3.5
+     ],
+     "from": 11,
+     "to": 14,
+     "note": "Lunch."
+    },
+    {
+     "room": "founders-court",
+     "spot": [
+      5.4,
+      0,
+      7.2
+     ],
+     "face": [
+      9.5,
+      7.2
+     ],
+     "from": 15,
+     "to": 17,
+     "note": "Reading the sundial against her watch."
+    }
+   ],
    "ready": true,
    "note": "Charms, and the library's globe and chart table between lessons; at lunch (11 to 2) in the Dining Hall.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
@@ -2935,21 +3038,38 @@
    "rain": {
     "line": "Somebody has to mind the drip by the front doors. I have put a bucket under it, and I talk to the bucket."
    },
-   "alt": {
-    "room": "entrance-hall",
-    "spot": [
-     8.6,
-     0,
-     4.6
-    ],
-    "face": [
-     7.0,
-     5.5
-    ],
-    "from": 8,
-    "to": 10,
-    "note": "Morning rounds: the hall doors and the lantern chain."
-   },
+   "alt": [
+    {
+     "room": "entrance-hall",
+     "spot": [
+      8.6,
+      0,
+      4.6
+     ],
+     "face": [
+      7.0,
+      5.5
+     ],
+     "from": 8,
+     "to": 10,
+     "note": "Morning rounds: the hall doors and the lantern chain."
+    },
+    {
+     "room": "fountain-court",
+     "spot": [
+      3.8,
+      0,
+      4.0
+     ],
+     "face": [
+      6.0,
+      5.5
+     ],
+     "from": 14,
+     "to": 16,
+     "note": "Fishing leaves out of the fountain."
+    }
+   ],
    "ready": true,
    "note": "Everywhere that needs fixing; in the garden he has the tool shed and the gate, and does the Entrance Hall doors at 8 to 10.",
    "personality": "Gentle giant. Fixes everything, names his tools, and is sure the pipes have moods.",
@@ -3168,21 +3288,38 @@
    },
    "wander": 2.5,
    "rain": null,
-   "alt": {
-    "room": "garden",
-    "spot": [
-     18.5,
-     0,
-     9.5
-    ],
-    "face": [
-     20.0,
-     9.5
-    ],
-    "from": 13,
-    "to": 17,
-    "note": "Afternoons in the garden beds."
-   },
+   "alt": [
+    {
+     "room": "garden",
+     "spot": [
+      18.5,
+      0,
+      9.5
+     ],
+     "face": [
+      20.0,
+      9.5
+     ],
+     "from": 13,
+     "to": 17,
+     "note": "Afternoons in the garden beds."
+    },
+    {
+     "room": "herb-garth",
+     "spot": [
+      6.0,
+      0,
+      2.6
+     ],
+     "face": [
+      9.5,
+      3.0
+     ],
+     "from": 8,
+     "to": 12,
+     "note": "Mornings in the herb garth, cutting for the kitchen."
+    }
+   ],
    "ready": true,
    "note": "Greenhouse and garden all day.",
    "personality": "Shy, dry-humored and deeply gentle. Speaks to plants more than to people.",
@@ -3414,7 +3551,23 @@
     "wander": 1.0,
     "line": "The glass house is too loud in a downpour. I am drying my tool roll by the long table."
    },
-   "alt": null,
+   "alt": [
+    {
+     "room": "apiary-court",
+     "spot": [
+      5.0,
+      0,
+      3.6
+     ],
+     "face": [
+      5.0,
+      2.0
+     ],
+     "from": 10,
+     "to": 13,
+     "note": "Checking the hives in a borrowed veil."
+    }
+   ],
    "ready": true,
    "note": "The greenhouse glass, with a tool roll.",
    "personality": "Precise, quiet and quietly funny. Patches what's broken and tells you exactly how long it will last. Enjoys the rain on glass more than anyone.",
@@ -3646,7 +3799,23 @@
     "wander": 1.0,
     "line": "The garden is all mist and puddles today. The herbs can manage without me, but I miss them."
    },
-   "alt": null,
+   "alt": [
+    {
+     "room": "herb-garth",
+     "spot": [
+      2.5,
+      0,
+      4.6
+     ],
+     "face": [
+      2.5,
+      3.0
+     ],
+     "from": 14,
+     "to": 18,
+     "note": "Very still among the thyme."
+    }
+   ],
    "ready": true,
    "note": "The herb garden, sitting very still among the thyme (standing for now).",
    "personality": "Enthusiastic, slightly pedantic and endlessly curious. Talks about moths as if they were old friends. Forgets lunch, never forgets a name.",
@@ -3879,21 +4048,23 @@
     "wander": 1.0,
     "line": "No lamps to trim until dusk. Mother Hesketh keeps the pot going on days like this, and I keep her company."
    },
-   "alt": {
-    "room": "garden",
-    "spot": [
-     20.0,
-     0,
-     6.5
-    ],
-    "face": [
-     21.5,
-     6.5
-    ],
-    "from": 8,
-    "to": 16,
-    "note": "Day off the door: trims the garden lamps."
-   },
+   "alt": [
+    {
+     "room": "garden",
+     "spot": [
+      20.0,
+      0,
+      6.5
+     ],
+     "face": [
+      21.5,
+      6.5
+     ],
+     "from": 8,
+     "to": 16,
+     "note": "Day off the door: trims the garden lamps."
+    }
+   ],
    "ready": true,
    "note": "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
    "personality": "Quiet, poetic and patient. Talks to the foghorn as if it were an old friend, and sometimes it answers.",
@@ -4123,7 +4294,23 @@
     "wander": 0.8,
     "line": "A cold hall is no place for old knees on a day like this. The fire here suits me better."
    },
-   "alt": null,
+   "alt": [
+    {
+     "room": "sea-terrace",
+     "spot": [
+      12.0,
+      0,
+      9.8
+     ],
+     "face": [
+      11.0,
+      11.7
+     ],
+     "from": 17,
+     "to": 20,
+     "note": "The terrace telescope at dusk."
+    }
+   ],
    "ready": true,
    "note": "The observatory stair, autumn evenings: she is back at her old telescope.",
    "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
@@ -4340,7 +4527,23 @@
    },
    "wander": 1.0,
    "rain": null,
-   "alt": null,
+   "alt": [
+    {
+     "room": "washing-court",
+     "spot": [
+      4.0,
+      0,
+      4.5
+     ],
+     "face": [
+      4.0,
+      3.0
+     ],
+     "from": 9,
+     "to": 12,
+     "note": "Pegging out, and scolding the wind."
+    }
+   ],
    "ready": true,
    "note": "The laundry, sleeves rolled, scolding the copper.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
@@ -4774,7 +4977,23 @@
    },
    "wander": 0.6,
    "rain": null,
-   "alt": null,
+   "alt": [
+    {
+     "room": "west-corridor",
+     "spot": [
+      20.0,
+      0,
+      1.2
+     ],
+     "face": [
+      20.0,
+      2.4
+     ],
+     "from": 15,
+     "to": 16,
+     "note": "The afternoon post round."
+    }
+   ],
    "ready": true,
    "note": "Behind the counter of the post room, sorting the morning's letters.",
    "personality": "Brisk, bright and always in a hurry. Secretly loves carrying other people's news.",
@@ -4993,7 +5212,23 @@
    },
    "wander": 1.2,
    "rain": null,
-   "alt": null,
+   "alt": [
+    {
+     "room": "cliff-garden",
+     "spot": [
+      8.0,
+      0,
+      6.2
+     ],
+     "face": [
+      8.0,
+      8.7
+     ],
+     "from": 12,
+     "to": 14,
+     "note": "Lunch on the cliff bench, watching the boat."
+    }
+   ],
    "ready": true,
    "note": "The boathouse, with the supply boat on the slip.",
    "personality": "Grumbly but warm. Counts knots and tides, and is stubbornly sure the boat is always late for reasons that are not his fault.",
