@@ -2054,9 +2054,9 @@
      "to": "cliff-garden/boathouse",
      "label": "go back out",
      "arrive": [
-      3.28,
-      4.16,
-      -1.1781,
+      3.04,
+      1.2,
+      -1.5708,
       0
      ]
     }
