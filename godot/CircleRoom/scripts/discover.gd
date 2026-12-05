@@ -82,6 +82,7 @@ func setup(r, id: String) -> void:
 	room.add_child(holder)
 	for it in items:
 		_place(it, holder)
+	_draw_together(holder)
 	if circle:
 		_shelf(holder)
 	_trail(holder)
@@ -158,6 +159,9 @@ func _at(it: Dictionary, holder: Node3D, kind: String) -> Node3D:
 		n.set_meta("on", it.get("spot", "surface"))
 		return n
 	var s := _spot(kind)
+	# a narrow way (the library gallery's side walks) and the floor in front of the room's own things are left free
+	while not s.is_empty() and s[0] == "floor" and (_cuts(Vector2(s[1][0], s[1][2]), int(s[1][4]) if s[1].size() > 4 else 0) or _crowds(s[1])):
+		s = _spot(kind)
 	if s.is_empty():
 		n.queue_free()
 		return null
@@ -177,6 +181,45 @@ func _keep_clear(c: Vector2, level: int) -> void:
 		return
 	load("res://scripts/castle.gd").set_floor(room, level, false, func(q: Vector2) -> bool: return q.distance_to(c) < 0.45)
 
+## is this floor spot where you would stand to use one of the room's own things?
+func _crowds(p: Array) -> bool:
+	if not ("data" in room) or not (room.data is Dictionary) or not room.data.has("ix"):
+		return false
+	var lv := int(p[4]) if p.size() > 4 else 0
+	return (room.data.ix as Array).any(func(t): return t.has("pos") and int(t.get("level", 0)) == lv and Vector2(t.pos[0], t.pos[2]).distance_to(Vector2(p[0], p[2])) < 1.1)
+
+## would keeping clear round c cut that floor in two? The open cells just outside the circle must still reach each other
+## round it, within a few metres
+func _cuts(c: Vector2, level: int) -> bool:
+	if not ("data" in room) or not (room.data is Dictionary) or not room.data.has("grid") or level >= room.data.grid.levels.size():
+		return false
+	var g: Dictionary = room.data.grid
+	var cells: String = g.levels[level].cells
+	var ci := roundi((c.x - g.x0) / g.cell)
+	var cj := roundi((c.y - g.z0) / g.cell)
+	var r := ceili(1.8 / g.cell)
+	var open := func(i: int, j: int) -> bool:
+		if i < 0 or j < 0 or i >= int(g.nx) or j >= int(g.nz) or absi(i - ci) > r or absi(j - cj) > r:
+			return false
+		return cells[j * int(g.nx) + i] == "1" and Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell).distance_to(c) >= 0.45
+	var ring := []
+	for j in range(cj - 9, cj + 10):
+		for i in range(ci - 9, ci + 10):
+			if open.call(i, j) and Vector2(g.x0 + i * g.cell, g.z0 + j * g.cell).distance_to(c) < 0.62:
+				ring.append(Vector2i(i, j))
+	if ring.is_empty():
+		return false
+	var seen := {ring[0]: true}
+	var todo := [ring[0]]
+	while not todo.is_empty():
+		var q: Vector2i = todo.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = q + d
+			if not seen.has(n) and open.call(n.x, n.y):
+				seen[n] = true
+				todo.append(n)
+	return ring.any(func(q): return not seen.has(q))
+
 func _place(it: Dictionary, holder: Node3D) -> void:
 	if it.kind == "shelf":
 		return
@@ -194,6 +237,32 @@ func _place(it: Dictionary, holder: Node3D) -> void:
 		live.append({"node": n, "kind": it.prop, "item": it, "t": 0.0, "busy": 0.0})
 	var label: String = it.label
 	_entry(it.id, n, _pick_point(n), func(): return label, func(): _use(it, n))
+
+## the notes, books and curios that never move are drawn a few at a time, by look and part of the room, not each piece
+## on its own (the Dining Hall had 325 of them): their nodes stay, hidden, for whatever looks for them
+func _draw_together(holder: Node3D) -> void:
+	var moving := {}
+	for l in live:
+		moving[l.node] = true
+	var still := []
+	for id in built:
+		var n: Node3D = built[id]
+		if not is_instance_valid(n) or moving.has(n):
+			continue
+		var it: Dictionary = items[items.find_custom(func(x): return x.get("id", "") == id)]
+		if not it.kind in ["read", "curio", "charm"]:
+			continue
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh == null or not m.is_visible_in_tree() or m.get_child_count() > 0:
+				continue
+			var opaque := true
+			for k in m.mesh.get_surface_count():
+				var look := m.get_active_material(k)
+				opaque = opaque and look is BaseMaterial3D and look.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
+			if opaque:
+				still.append(m)
+	if still.size() > 8:
+		load("res://scripts/castle.gd").merge(holder, still, 4.0)
 
 func _pick_point(n: Node3D) -> Vector3:
 	return Vector3(0, 0.06, 0) if n.get_meta("on", "surface") != "wall" else Vector3(0, 0, 0.02)

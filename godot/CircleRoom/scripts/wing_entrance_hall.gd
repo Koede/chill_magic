@@ -1003,15 +1003,19 @@ func _check_lantern(c: Node) -> void:
 	for i in room.data.moods.size():
 		room.set_mood(i, true)
 		await c.frames(3)
-		if not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible):
+		# the hours belong to the castle's day and night now (rhythm.gd, checked by rhythm:entrance-hall): by day it puts
+		# the lantern out as it does every light, so here only the weathers must leave it burning, and the hall must still
+		# count it lit through every hour
+		var hour: bool = str(room.data.moods[i].id).begins_with("time_")
+		if not lantern_lit or (not hour and (not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible))):
 			dark.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
-	c.ok("lit again, it burns through every hour and weather", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
+	c.ok("lit again, it burns through every weather and stays lit through every hour", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
 	room.set_mood(mood_was, true)
 	await c.frames(3)
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
-	for p in [["the cloister door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
+	for p in [["the cloister door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door", "cloister-walk/"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
 			["the wren, seen with the door behind it", 10, Vector2(11.4, 3.9), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"], ["the hidden stair past the open portrait", PASSAGE, Vector2(4.4, 1.3), Vector3(4.0, 1.0, 0.0), "Fountain Court"],
 			["the founders, swung open", FOUNDERS, Vector2(4.4, 1.3), Vector3(3.15, 1.6, 1.2), "Ingrid"]]:
 		room.toast.text = ""
@@ -1026,6 +1030,10 @@ func _prompts(c: Node) -> void:
 		me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
 		await c.frames(4)
 		c.ok("E is offered for " + p[0], me.target == p[1], room.labels[me.target] if me.target >= 0 else "nothing")
+		var through: Array = Castle.doors(room).filter(func(e): return e[0] == p[1])
+		if not through.is_empty():      # a live door (the labyrinth, data/castle.json): E would take you out of the room, and this check with you
+			c.ok("E takes you through " + p[0], str(through[0][1].get("to", "")).begins_with(p[5] if p.size() > 5 else ""), through[0][1].get("to", ""))
+			continue
 		var before: int = room.log_events.size()
 		await c.tap(KEY_E)
 		await c.wait(1.0)
