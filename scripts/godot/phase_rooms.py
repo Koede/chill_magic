@@ -162,6 +162,21 @@ ROOMS = {
   windows=[("s", 3.0, 1.8), ("s", 6.5, 1.8)],
   things=[(4.5, 1.1, 2.2, "read the half-copied page", "A neat copy of a recipe for lavender biscuits, interrupted mid-word. The copyist's margin joke: 'Do NOT attempt on a Tuesday.'", None),
           (0.4, 1.1, 4.4, "look in the ink cabinet", "Every ink the castle has ever used, labelled in a dozen hands. One is just 'Invisible. Do not shake.'", "The Scriptorium's invisible ink")]),
+ "attic": dict(title="The Attic Loft", kind="halls", W=3.0, D=9.0, H=2.45, at=[-4.5, 12.6, -3.0],
+  where="Above the bedroom, up the ladder behind the fern wardrobe",
+  intro="A secret loft under the roof ridge, 9 by 3 m: a quilt nest under the sea window, a sail-rope hammock, a rocking horse, a dress form in a half-made gown, and rain on the slates louder than anywhere in the castle.",
+  floor="#6a4a34", wall="#8a7458",
+  doors=[("bedroom", "n", 1.6, "climb down the hatch", "circle", "climb down to the bedroom", "The Bedroom")],
+  props=[F("quilt nest", 1.5, 8.225, 2.5, 1.35, 0.16, "#b8a890"), F("hammock", 1.98, 4.3, 0.7, 2.1, 0.06, "#b8a578", 0.6),
+         F("rocking horse", 0.78, 4.3, 0.3, 0.5, 0.75, "#8a6a4a"), F("costume trunk", 2.45, 2.15, 0.52, 0.9, 0.42, "#5a3a2a"),
+         F("dress form", 0.88, 1.95, 0.4, 0.4, 1.35, "#d8cfb8"), F("photograph trunk", 2.52, 6.85, 0.4, 0.56, 0.31, "#4a3020"),
+         F("reading stool", 0.98, 5.65, 0.4, 0.4, 0.48, "#7a5a3a"), F("book stack", 0.45, 5.85, 0.3, 0.3, 0.45, "#7a3a3a"),
+         F("ridge beam", 1.5, 4.5, 0.2, 9.0, 0.2, "#4a3322", 2.2), ("cushion", 1.3, 0.55)] + L((1.5, 4.8)),
+  windows=[("s", 1.5, 0.84), ("n", 1.5, 0.84)],
+  things=[(0.78, 0.9, 4.3, "rock the horse", "It creaks along its rockers, back and forth. Under the saddle something small and brass shifts.", None),
+          (2.52, 0.4, 6.85, "look at the small locked trunk", "A little trunk of photographs, locked. One of them is of Elenwë as a child, asleep up here.", "The attic's trunk of photographs"),
+          (0.88, 1.2, 1.95, "look at the dress form", "A half-made gown pinned in cream silk. It seems, a little, to be listening.", None),
+          (1.5, 0.3, 8.0, "lie in the quilt nest", "The rain finds the slates just above your face. You listen until you lose count of the drops.", None)]),
 }
 
 PATCH = {
