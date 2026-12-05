@@ -186,7 +186,7 @@ ROOMS = {
          ("alcoves", "n", 7.0, "go up into the Lantern Alcoves", "lantern-alcoves/fountain", "go up into the Lantern Alcoves", "The Lantern Alcoves"),
          ("cloister", "s", 7.2, "go down to the Cloister Walk", "cloister-walk/fountain", "go down to the Cloister Walk", "The Cloister Walk")],
   props=[("fountain", 6, 5.5, 1.7), ("bench", 6, 2.1, 2.2, 0), ("bench", 6, 8.9, 2.2, 0), ("bench", 2.3, 5.5, 2.2, 90), ("bench", 9.7, 5.5, 2.2, 90),
-         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 3.4, 3.0), ("lamp", 8.6, 8.0), ("lamp", 8.6, 3.0), ("lamp", 3.4, 8.0)],
+         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 4.2, 2.3), ("lamp", 7.8, 8.7), ("lamp", 7.8, 2.3), ("lamp", 4.2, 8.7)],
   windows=[("w", 2.0, 3.4), ("e", 2.0, 3.4), ("n", 2.5, 3.0), ("s", 2.5, 3.0), ("n", 10.0, 3.0), ("s", 10.5, 3.0)],
   things=[(6, 1.0, 5.5, "trail a hand in the fountain", "Cold, clean water. Under it lie coins as old as the castle, and one that is very new.", "A coin of your own, wished into the Fountain Court"),
           (6, 0.8, 2.1, "sit a moment on the bench", "You sit. The fountain talks to itself, the lit windows look down kindly, and nobody needs you for anything.", None)]),
@@ -209,7 +209,7 @@ ROOMS = {
   doors=[("founders", "w", 5.2, "go through to the Founders' Court", "founders-court/east", "go through to the Founders' Court", "The Founders' Court"),
          ("south", "s", 10.0, "go down the steps", "tree-court/north", "go down the steps", "The Tree Court"),
          ("gate", "e", 5.0, "try the north garden gate", None, "", "The North Garden Gate", "The north garden gate is chained. Tobiah has the key, and Tobiah is somewhere in the garden, humming.")],
-  props=[("hive", 3.0, 2.0), ("hive", 5.0, 2.0), ("hive", 7.0, 2.0), ("lavender", 3.5, 6.8, 5), ("lavender", 8.5, 6.2, 4), ("bench", 6.0, 4.7, 2.0, 0), ("planter", 1.0, 1.0), ("planter", 11.0, 9.0), ("lamp", 2.0, 8.5), ("lamp", 10.0, 2.0)],
+  props=[("hive", 3.0, 2.0), ("hive", 5.0, 2.0), ("hive", 7.0, 2.0), ("hive", 9.5, 2.0), ("lavender", 3.5, 6.8, 5), ("lavender", 8.5, 6.2, 4), ("bench", 6.0, 4.7, 2.0, 0), ("planter", 1.0, 1.0), ("planter", 11.0, 9.0), ("lamp", 2.0, 8.5), ("lamp", 10.0, 2.0)],
   windows=[("n", 6.0, 3.0), ("e", 2.0, 2.4)],
   things=[(6.0, 1.0, 2.0, "listen to the hives", "A deep warm hum, all one note. Somebody has chalked on a hive: 'Do not tell them the news. They get excited.'", "A sleepy hive that hums when you talk to it"),
           (6.0, 0.7, 4.7, "sit on the bench", "Lavender, bees, warm stone. You could stay here until it is dark and nobody would mind.", None)]),
@@ -260,7 +260,7 @@ ROOMS = {
   doors=[("north", "n", 9.0, "go up to the West Corridor", "west-corridor/herb", "go up to the West Corridor", "The West Corridor"),
          ("west", "n", 3.0, "climb the back stair", "lantern-alcoves/west", "climb the back stair", "The Lantern Alcoves"),
          ("kitchen", "e", 5.0, "go in to the Kitchen", "kitchen/garth", "go in to the Kitchen", "The Kitchen")],
-  props=[("well", 6, 5.5, 0.9), ("herbbed", 2.5, 3.0), ("herbbed", 9.5, 3.0), ("herbbed", 2.5, 8.0), ("herbbed", 9.5, 8.0), ("planter", 1.0, 9.0), ("lamp", 4.5, 8.5), ("lamp", 8.0, 1.5), ("lamp", 8.0, 8.5), ("lamp", 4.0, 1.5)],
+  props=[("well", 6, 5.5, 0.9), ("herbbed", 2.5, 3.0), ("herbbed", 9.5, 3.0), ("herbbed", 2.5, 8.0), ("herbbed", 9.5, 8.0), ("planter", 1.0, 9.0), ("lamp", 4.5, 8.5), ("lamp", 6.0, 1.6), ("lamp", 8.0, 8.5), ("lamp", 1.0, 5.2)],
   windows=[("s", 6.0, 2.4), ("w", 6.0, 2.4)],
   things=[(6, 1.0, 4.6, "drop a pebble down the well", "A long wait. Then a very small splash, and from far down, a very faint voice that says 'Thank you.'", "The Herb Garth well says thank you"),
           (9.5, 0.7, 3.0, "smell the herbs", "Mint, thyme, rosemary and something you cannot name that smells like being nine years old.", None)]),
@@ -270,7 +270,7 @@ ROOMS = {
   floor="#7e7d68", wall="#a39a82",
   doors=[("south", "s", 7.5, "go down the long steps", "west-corridor/orchard", "go down the long steps", "The West Corridor"),
          ("founders", "e", 6.0, "go through to the Founders' Court", "founders-court/west", "go through to the Founders' Court", "The Founders' Court")],
-  props=[("tree", 3.5, 3.0, 0.4), ("tree", 10.5, 3.2, 0.4), ("tree", 3.0, 9.0, 0.4), ("tree", 11.0, 9.0, 0.4), ("table", 7.0, 6.0, 5.0), ("lamp", 4.5, 6.0), ("lamp", 9.5, 6.0), ("lamp", 7.0, 2.0), ("lamp", 7.0, 10.0)],
+  props=[("tree", 3.5, 3.0, 0.4), ("tree", 10.5, 3.2, 0.4), ("tree", 3.0, 9.0, 0.4), ("tree", 11.0, 9.0, 0.4), ("table", 7.0, 6.0, 5.0), ("lamp", 4.5, 6.0), ("lamp", 9.5, 6.0), ("lamp", 7.0, 2.0), ("lamp", 5.0, 10.4)],
   windows=[("n", 6.0, 3.0), ("w", 6.0, 3.0)],
   things=[(7.0, 0.9, 6.0, "look at the long table", "Cups, a half-eaten plum tart and a deck of cards with a pencilled note: 'Back in a moment. -A.'", "The orchard supper nobody cleared"),
           (3.5, 1.5, 3.4, "pick an apple", "It is warm from the sun and tastes like autumn. A voice from the branches says 'Oh, you can have that one.'", None)]),
@@ -284,7 +284,7 @@ ROOMS = {
          ("cart", "w", 2.6, "try the Cartographer's door", None, "", "The Cartographer's Room", "Maps unrolling and a muttered argument about north. The Cartographer's door is locked from inside."),
          ("chapel", "e", 11.0, "try the Chapel door", None, "", "The Founders' Chapel", "A candle burns in the little chapel, and the door will not open. It is not a locked door. It is a waiting one."),
          ("gate", "n", 9.5, "try the north gate", None, "", "The Forest Gate", "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north.")],
-  props=[("lawn", 9.5, 7.2, 5.0, 3.6), ("sundial", 9.5, 7.2), ("bench", 4.0, 2.2, 2.4, 0), ("bench", 15.0, 12.2, 2.4, 0), ("planter", 1.0, 1.0), ("planter", 18.0, 13.4), ("lamp", 3.0, 7.2), ("lamp", 16.0, 7.2), ("lamp", 9.5, 2.0), ("lamp", 9.5, 12.4)],
+  props=[("lawn", 9.5, 7.2, 5.0, 3.6), ("sundial", 9.5, 7.2), ("bench", 4.0, 2.2, 2.4, 0), ("bench", 15.0, 12.2, 2.4, 0), ("planter", 1.0, 1.0), ("planter", 18.0, 13.4), ("lamp", 3.0, 7.2), ("lamp", 16.0, 7.2), ("lamp", 11.6, 1.8), ("lamp", 7.4, 12.6)],
   windows=[("n", 3.0, 3.0), ("n", 16.0, 3.0), ("s", 3.0, 3.0), ("s", 16.0, 3.0)],
   things=[(9.5, 1.1, 7.2, "read the sundial", "The gnomon's shadow falls on three names in three hands, and a fourth line, newer: 'Whoever you are, you are welcome here.'", "The Founders' sundial, and its fourth line"),
           (4.0, 0.7, 2.2, "sit on the bench", "A bench worn smooth by three founders and their arguments. You sit; nobody argues.", None)]),
@@ -295,7 +295,7 @@ ROOMS = {
   doors=[("north", "n", 7.0, "go up the laundry stair", "west-corridor/washing", "go up the laundry stair", "The West Corridor"),
          ("laundry", "e", 4.0, "go in to the Laundry", "laundry/out", "go in to the Laundry", "The Laundry"),
          ("infirmary", "w", 5.0, "go in to the Infirmary", "infirmary/out", "go in to the Infirmary", "The Infirmary")],
-  props=[("line", 6.0, 3.0, 8.0), ("line", 6.0, 6.0, 8.0), ("tub", 10.0, 7.5), ("lamp", 2.0, 2.0), ("lamp", 10.0, 2.0), ("lamp", 2.0, 7.8)],
+  props=[("line", 6.0, 3.0, 8.0), ("line", 6.0, 6.0, 8.0), ("tub", 10.0, 7.5), ("lamp", 2.0, 2.0), ("lamp", 11.3, 1.1), ("lamp", 2.0, 7.8)],
   windows=[("s", 6.0, 3.0)],
   things=[(10.0, 0.8, 7.5, "dip a hand in the washtub", "Warm and soapy. A single sock has clearly been here since last Tuesday.", None),
           (6.0, 1.7, 3.0, "walk among the sheets", "Sheets like sails. Somewhere in there is a laugh, quickly stifled, and a very small cat.", "A cat among the sheets in the Washing Court")]),
@@ -316,7 +316,8 @@ ROOMS = {
   doors=[("north", "n", 9.2, "go up the cliff steps", "sea-terrace/cliff", "go up the cliff steps", "The Sea Terrace"),
          ("boathouse", "e", 4.5, "go in to the Boathouse", "boathouse/out", "go in to the Boathouse", "The Boathouse"),
          ("cove", "w", 4.5, "go in to the Cove Hut", "cove-hut/out", "go in to the Cove Hut", "The Cove Hut")],
-  props=[("herbbed", 4.0, 4.0), ("herbbed", 12.0, 4.5), ("bench", 8.0, 7.2, 2.2, 0), ("lamp", 3.0, 7.5), ("lamp", 13.0, 7.5), ("rail", 8.0, 8.7, 15.0)],
+  props=[("herbbed", 4.0, 4.0), ("herbbed", 12.0, 4.5), ("bench", 8.0, 7.2, 2.2, 0), ("lamp", 3.0, 7.5), ("lamp", 13.0, 7.5), ("roperail", 8.0, 8.7, 16.0),
+         ("shrub", 1.3, 1.9), ("shrub", 14.7, 1.9), ("shrub", 1.3, 7.9), ("shrub", 14.7, 7.9), ("shrub", 8.0, 1.2)],
   windows=[],
   things=[(8.0, 1.0, 8.4, "look down at the cove", "The little cove, a boat pulled up on the shingle, a thread of smoke from the hut. Gulls ride the air under your feet.", None)]),
  "moonwell-pavilion": dict(title="The Moonwell Pavilion", kind="court", W=16, D=12, H=9.0, at=[98, 14, 32], night=True,
@@ -533,11 +534,45 @@ def build(rid, r):
             for i in range(5):
                 g.ball("herb%d" % i, x - 1.1 + i * 0.55, 0.5, z + (-0.2 if i % 2 else 0.2), 0.28, hexc(["#6b8f4a", "#7ca058", "#8bab62", "#5c7f40", "#a0b46a"][i]), seg=8, ry=0.22)
             solids.append((x - 1.5, z - 0.8, x + 1.5, z + 0.8))
-        elif kind == "hive":
+        elif kind == "hive":      # a whitewashed hive: stone stand, three stacked supers with a dark bee-entrance, a pyramid roof, a few bees about it
             _, x, z = p
-            g.box("hivebase", x, 0.3, z, 0.7, 0.6, 0.7, hexc("#e8e0cc"))
-            g.box("hivetop", x, 0.7, z, 0.82, 0.18, 0.82, hexc("#cdb88a"))
+            white, wood = hexc("#efe8d6"), hexc("#7a5a38")
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    g.box("hivestand", x + sx * 0.28, 0.17, z + sz * 0.28, 0.14, 0.34, 0.14, stone)
+            g.box("hivefloor", x, 0.36, z, 0.74, 0.05, 0.74, wood)
+            g.box("hiveboard", x, 0.4, z + 0.5, 0.4, 0.03, 0.2, wood)
+            for i in range(3):
+                g.box("hivesuper%d" % i, x, 0.46 + 0.23 * i + 0.115, z, 0.66, 0.22, 0.66, white if i != 1 else hexc("#f6efe0"))
+                g.box("hivelip%d" % i, x, 0.46 + 0.23 * i + 0.23, z, 0.7, 0.03, 0.7, hexc("#cbbf9f"))
+            g.box("hiveslot", x, 0.5, z + 0.332, 0.3, 0.05, 0.02, hexc("#1c1612"))
+            g.cyl("hiveroof", x, 1.17, z, 0.62, 0.34, hexc("#8a5a3c"), r_top=0.07, sides=4)
+            g.ball("hiveknob", x, 1.54, z, 0.05, hexc("#5a3c28"), seg=6)
+            for i, (bx, by, bz) in enumerate([(0.18, 0.62, 0.7), (-0.25, 0.9, 0.8), (0.4, 0.45, 0.62)]):
+                g.ball("bee%d" % i, x + bx, by, z + bz, 0.025, hexc("#e8b830"), seg=5)
             solids.append((x - 0.45, z - 0.45, x + 0.45, z + 0.45))
+        elif kind == "shrub":     # a salt-bent shrub, leaning away from the sea, with a cushion of pink thrift at its foot
+            _, x, z = p
+            for i, (dx, dz, sr, c) in enumerate([(0, 0, 0.5, "#4f6a48"), (0.35, -0.15, 0.38, "#5f7a52"), (-0.3, 0.1, 0.34, "#46603f"), (0.1, 0.3, 0.3, "#6a8458")]):
+                g.ball("shrub%d" % i, x + dx, 0.38 + sr * 0.3, z + dz, sr, hexc(c), seg=9, ry=sr * 0.75)
+            g.cyl("shrubtrunk", x, 0.0, z, 0.06, 0.4, hexc("#4a3826"), sides=6)
+            for i in range(7):
+                a = i * 0.9
+                g.ball("thrift%d" % i, x + 0.7 * math.cos(a), 0.1, z + 0.7 * math.sin(a), 0.1, hexc(["#d68aa6", "#e6a4bc", "#cc7898"][i % 3]), seg=6, ry=0.08)
+            solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+        elif kind == "roperail":  # a cliff-edge handrail: stout timber posts every two metres and a sagging double rope between them
+            _, x, z, w = p
+            n = int(w // 2.0)
+            xs = [x - w / 2 + i * w / n for i in range(n + 1)]
+            for i, px in enumerate(xs):
+                g.cyl("ropepost%d" % i, px, 0.0, z, 0.07, 1.1, hexc("#6a4e30"), sides=8)
+                g.ball("ropeknob%d" % i, px, 1.13, z, 0.08, hexc("#8a6a44"), seg=6)
+            for i in range(n):
+                for k, (top, sag) in enumerate([(1.0, 0.1), (0.62, 0.08)]):
+                    for j in range(4):
+                        t = (j + 0.5) / 4
+                        mx = xs[i] + (xs[i + 1] - xs[i]) * t
+                        g.box("rope%d_%d_%d" % (i, k, j), mx, top - sag * 4 * t * (1 - t), z, (xs[i + 1] - xs[i]) / 4 + 0.02, 0.035, 0.035, hexc("#c9b48a"))
         elif kind == "lavender":
             _, x, z, n = p
             for i in range(n):
@@ -722,10 +757,19 @@ def build(rid, r):
         else:
             dj["closed"] = closed
         doors_json[key] = dj
-    for (x, y, z, label, say, secret) in r["things"]:
+    for thing in r["things"]:
+        (x, y, z, label, say, secret), sit = thing[:6], (thing[6] if len(thing) > 6 else None)
         ev = [{"t": 0, "type": "secret", "text": say, "journal": secret}] if secret else [{"t": 0, "type": "toast", "text": say}]
+        step = {"dur": 0.8, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": label}
+        if sit:      # an optional 7th entry (eye x, eye y, eye z, yaw, pitch): E sits you down there, any walk key stands you up
+            vx, vy, vz, vyaw, vpitch = sit
+            step.update({"mode": "sit", "dur": 1.2,
+                         "cam": [[0, vx, vy, vz, vyaw, vpitch], [1.2, vx, vy, vz, vyaw, vpitch]],
+                         "view": {"x": vx, "y": vy, "z": vz, "yaw": vyaw, "pitch": vpitch, "fov": 70}})
         ix.append({"label": label, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [x, y, z],
-                   "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": label}]})
+                    "steps": [step]})
+    for seat in r.get("seats", []):      # seats you really sit on (make_simple_rooms.sit_ix)
+        ix.append(M.sit_ix(*seat))
     first = doors_json[r["doors"][0][0]]["arrive"]
     kit = "court" if court else "halls"
     moods = []
@@ -777,6 +821,8 @@ ADDED_DOORS.update({
 import phase_rooms
 ROOMS.update(phase_rooms.ROOMS)
 PATCH.update(phase_rooms.PATCH)
+EXPORTED = {"elenwes-room"}      # exported from the web room (export_rooms.py), not built here: merge() only sets its doors
+ADDED_DOORS.update(phase_rooms.ADDED)
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
@@ -845,6 +891,17 @@ def merge(rooms):
     # the web kitchen's own cellar steps (its pantry, south-west: the hole at 1.55, 5.3, entered from the gap at x 2.1-3.0) go down to the Wine Cellar
     c["rooms"]["kitchen"]["doors"]["cellar"] = {"thing": "go down the cellar steps", "to": "wine-cellar/kitchen", "label": "go down to the Wine Cellar", "live": True,
                                                 "arrive": open_spot(kd["grid"], 2.55, 4.0, 3.1416)}
+    # Elenwe's room (exported from web/elenwes-room, 4.2 x 4.4 m, north range over the Fountain Court): its own gallery door goes out to the
+    # Library, its wardrobe's back panel is the servants' stair down to the Kitchen (the Kitchen's dresser stair comes back up to it)
+    ed = json.load(open(OUT / "elenwes-room.json"))
+    c["rooms"]["elenwes-room"] = {"title": ed["title"], "live": True, "maze": True, "scene": "res://scenes/wings/elenwes-room.tscn",
+                                  "at": c["rooms"]["elenwes-room"]["at"], "size": [4.2, 2.7, 4.4], "doors": {
+        "library": {"thing": "open the door to the gallery", "to": "library/elenwe", "label": "go out to the Library gallery", "live": True,
+                    "arrive": open_spot(ed["grid"], 0.8, 3.6, 0.0)},
+        "kitchen": {"thing": "push the back panel", "to": "kitchen/stair", "label": "go down the servants' stair to the Kitchen", "live": True,
+                    "arrive": open_spot(ed["grid"], 0.9, 3.12, -1.67)}}}
+    c["rooms"]["kitchen"]["doors"]["stair"] = {"thing": "pull the dresser out from the wall", "to": "elenwes-room/kitchen", "label": "go up the servants' stair to Elenwe's room",
+                                               "live": True, "arrive": open_spot(kd["grid"], 5.95, 6.0, 0.0)}
     # (after the little rooms are rebuilt above, so the Kitchen keeps its cellar door)
     for (rid, dk), dj in ADDED_DOORS.items():
         c["rooms"][rid]["doors"][dk] = dj
@@ -860,5 +917,6 @@ def merge(rooms):
 if __name__ == "__main__":
     out = {}
     for rid, r in ROOMS.items():
-        out[rid] = build(rid, r)
+        if rid not in EXPORTED:
+            out[rid] = build(rid, r)
     merge(out)

@@ -46,7 +46,7 @@ for rid in mazes:
             ok(f"{rid}/{dk}: you face into the room", all(walkable(d["grid"], x - math.sin(yaw) * k * 0.1, z - math.cos(yaw) * k * 0.1) for k in range(1, 11)), dj["arrive"])
         if dj.get("thing") and not dj.get("add"):      # an added door is put in by Castle.add_doors when the room loads
             ok(f"{rid}/{dk}: a thing in the room to press E at", dj["thing"] in words, dj["thing"])
-        if dj.get("to"):
+        if dj.get("to") and "/" in dj["to"]:      # (a bare name, "circle", is a room that is not in the castle graph)
             there, door = dj["to"].split("/")
             back = castle.get(there, {}).get("doors", {}).get(door, {})
             ok(f"{rid}/{dk}: leads to a door of {there} with an arrival spot", "arrive" in back, dj["to"])
@@ -66,6 +66,8 @@ def reach(start):
     return seen
 from_hall = reach("entrance-hall")
 for rid in mazes:
+    if rid == "attic":      # the hatch in the bedroom ceiling (the circle room, which is not in this graph) is its only way in and out
+        continue
     ok(f"{rid}: reachable from the Entrance Hall on foot", rid in from_hall)
     ok(f"{rid}: and you can get back to the Entrance Hall", "entrance-hall" in reach(rid))
 for rid in ("kitchen", "laundry", "infirmary", "boathouse", "post-room", "cove-hut"):

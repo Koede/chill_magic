@@ -378,7 +378,7 @@ def laundry():
     # an iron, cooling on a trivet, on the mangle's board
     r.box(5.0, 1.1, 1.3, 0.2, 0.08, 0.12, "cast_iron", "#2e2c2a")
     # on the bare walls: the tin bath on its nail, the washday rota, a clock, the peg bag, a mirror for the hair
-    r.cyl(W - 0.12, 1.05, 4.2, 0.42, 0.36, 0.22, "copper_hammered", "#b8b8b0", 90, yaw=90)
+    r.cyl(W - 0.2, 1.05, 4.2, 0.42, 0.34, 0.36, "copper_hammered", "#a8aaa6", 90, yaw=90)     # (deep, so it reads as a bath, not a disc)
     r.box(W - 0.03, 1.9, 4.2, 0.04, 0.04, 0.04, "cast_iron", "#2a2826")
     r.box(3.0, 1.35, D - 0.025, 0.5, 0.65, 0.02, "oak", "#a88058")
     r.box(3.0, 1.4, D - 0.04, 0.42, 0.55, 0.01, "plain", "#f0e8d4")
@@ -393,6 +393,19 @@ def laundry():
         r.box(1.9 + k * 0.06, 1.4, D - 0.06, 0.015, 0.07, 0.015, "oak", "#d8c0a0")
     r.prop("ornate_mirror_01", 0.03, 4.1, 1.3, 90, 0.7)
     r.light(3.0, 2.5, 2.5, "#ffe0b0", 0.6, 5.0)
+    # rain: a second window over the tub, both streaming, and a stool by the tub to sit on
+    nx_, ny_, nz_ = r.window("n", 3.2, 1.45, 1.0, 1.0, W, D, "#c8d6e0")
+    r.life("drips", 3.2, 2.35, 0.14)
+    r.life("drips", 0.12, 2.3, 2.5)
+    r.stool(4.4, 2.3, 0.46)
+    r.box(4.4, 0.46, 2.3, 0.3, 0.04, 0.3, "linen", "#c87a6a")
+    # more lamps: a lantern on the bench, a hanging one over the line, a warm one by the window
+    r.prop("wooden_lantern", 5.3, 3.8, 0.45, 20)
+    r.life("flame", 5.3, 0.62, 3.8, 0.5)
+    r.prop("lantern_hanging", 3.0, 2.2, 2.0)
+    r.light(3.0, 2.0, 2.0, "#ffd890", 0.9, 4.0, 0.2)
+    r.light(5.2, 0.9, 3.6, "#ffcf90", 0.6, 2.4, 0.3)
+    r.light(1.2, 1.9, 4.3, "#ffe0b8", 0.5, 3.0, 0.0)
     return r
 
 
@@ -411,7 +424,7 @@ def infirmary():
         r.box(1.5 + dx, 0.64, 4.32, 0.08, 0.02, 0.02, "brass_aged")
     # the tonics cabinet: a cupboard below, open shelves of bottles above, the top for the flowers
     r.cupboard(7.6, 3.4, 0.5, 1.6, 0.9, "w", "dark_wood")
-    r.box(7.83, 0.94, 3.4, 0.04, 0.86, 1.6, "dark_wood", "#4a3424")
+    r.box(7.83, 0.94, 3.4, 0.04, 0.86, 1.6, "oak", "#d8c4a4")          # (a pale painted back: the shelves read, not a black hole)
     for zz in (2.62, 4.18):
         r.box(7.6, 0.94, zz, 0.5, 0.86, 0.04, "dark_wood")
     for yy in (1.32, 1.76):
@@ -474,6 +487,25 @@ def infirmary():
     r.shelf("w", 3.0, 1.6, 1.2, W, D)
     r.books(0.14, 1.64, 3.0, 1.0, "z")
     r.light(4.0, 2.7, 2.8, "#fff0d8", 0.5, 6.0)
+    # the bare ceiling and walls: two pendant lamps down the ward, the ward clock, a botanical chart, a sampler
+    for x in (2.6, 5.4):
+        r.cyl(x, H - 0.6, 2.8, 0.012, 0.012, 0.6, "cast_iron", "#2a2826")
+        r.cyl(x, H - 0.78, 2.8, 0.26, 0.05, 0.18, "plain", "#e8e4d8")
+        r.ball(x, H - 0.84, 2.8, 0.06, "glow", "#ffe8c0")
+    r.cyl(1.8, 2.25, D - 0.09, 0.2, 0.2, 0.05, "dark_wood", "", 90)                # (on the south wall: the north one is windows)
+    r.cyl(1.8, 2.25, D - 0.1, 0.17, 0.17, 0.01, "plain", "#f6f0e0", 90)
+    r.box(1.8, 2.215, D - 0.11, 0.012, 0.12, 0.005, "plain", "#2a2622", 0, False, "hand_m")
+    r.life("spin", 0, 0, 0, "hand_m", 0, 0.05)
+    r.box(4.6, 1.25, D - 0.025, 0.7, 0.95, 0.02, "oak", "#8a6a48")
+    r.box(4.6, 1.3, D - 0.04, 0.62, 0.85, 0.01, "plain", "#f0e8d2")
+    for k in range(5):                                         # the herbs on the chart: a stem and its leaves
+        cx = 4.36 + k * 0.12
+        r.box(cx, 1.42, D - 0.047, 0.008, 0.5, 0.004, "plain", "#4a6a3a")
+        r.box(cx, 1.62 + (k % 2) * 0.1, D - 0.048, 0.07, 0.05, 0.004, "plain", ["#6a8a4a", "#8aa060", "#a85a6a"][k % 3])
+    r.box(3.0, 1.45, D - 0.025, 0.44, 0.36, 0.02, "oak", "#a88058")
+    r.box(3.0, 1.48, D - 0.04, 0.38, 0.3, 0.01, "linen", "#efe6d0")
+    for k in range(3):
+        r.box(3.0, 1.55 + k * 0.08, D - 0.047, 0.26 - k * 0.04, 0.02, 0.004, "plain", ["#a83a3a", "#3a5a8a", "#4a7a3a"][k])
     return r
 
 
@@ -487,14 +519,12 @@ def headmaster():
     r.mat("prop_desk", "dark_wood", "")
     r.mat("prop_chair", "dark_wood", "")
     r.mat("prop_rug", "wool_rug", "#c89080", 1.5)
-    r.hide("prop_bookcase", "prop_globe", "prop_armchair")
+    r.hide("prop_bookcase", "prop_globe", "prop_armchair", "prop_chair", "prop_hearth")
     r.wainscot(W, D, 1.05, "wooden_panels", "#9a7450")
     r.beams(W, D, H, "x", 1.4, "dark_wood")
     # bookshelves all along the west wall, full
-    for z in (1.6, 3.0, 4.3):
-        r.prop("wooden_bookshelf_worn", 0.3, z, 0.0, 90, 1.0)
-        for y in (0.35, 0.82, 1.3, 1.75):
-            r.books(0.32, y, z, 1.15, "z")
+    for z in (1.6, 3.0, 4.3):                  # (dark wood like the desk: the pale worn model read as flat-pack)
+        bookcase(r, 0.22, z, 1.25, 0.38, 2.25, "e", "dark_wood", "#4a3424")
     # the great window over the sea, behind the desk
     r.window("n", 3.2, 1.0, 1.8, 1.8, W, D, "#b8cee2", sill=True, tex="dark_wood")
     r.life("motes", 3.2, 1.9, 0.8, 1.0, 0.8, 0.5)
@@ -518,17 +548,50 @@ def headmaster():
     r.cyl(5.2, 0.7, 1.0, 0.04, 0.09, 0.15, "dark_wood")
     for k in range(19):                                                    # the brass meridian, a half ring round the globe
         a = math.radians(-90 + k * 10)
-        r.ball(5.2 + math.cos(a) * 0.31, 1.13 + math.sin(a) * 0.31 - 0.012, 1.0, 0.012, "brass_aged", "#d8b060")
-    r.ball(5.2, 0.85, 1.0, 0.28, "plain", "#4e7488", "globe")              # an old sea-green globe
+        r.ball(5.2 + math.cos(a) * 0.23, 1.06 + math.sin(a) * 0.23 - 0.012, 1.0, 0.012, "brass_aged", "#d8b060")
+    r.ball(5.2, 0.86, 1.0, 0.2, "plain", "#4e7488", "globe")              # an old sea-green globe
     for k in range(16):                                                    # its lands, a little proud of the seas
         a, el = k * 2.4 + 0.3, math.radians([-40, -10, 15, 35, 50, 0, -25, 20][k % 8])
-        rr, lr = 0.25, 0.05 + (k % 3) * 0.012                                 # (each land a low dome: proud of the sea by 2-3 cm)
-        r.ball(5.2 + math.cos(a) * math.cos(el) * rr, 0.85 + 0.28 + math.sin(el) * rr - lr, 1.0 + math.sin(a) * math.cos(el) * rr,
+        rr, lr = 0.18, 0.036 + (k % 3) * 0.009                                 # (each land a low dome: proud of the sea by 2-3 cm)
+        r.ball(5.2 + math.cos(a) * math.cos(el) * rr, 0.86 + 0.2 + math.sin(el) * rr - lr, 1.0 + math.sin(a) * math.cos(el) * rr,
                lr, "plain", ["#c8b078", "#a8a068", "#b89a60"][k % 3], "globe_l%d" % k)
     r.cyl(5.2, 0.52, 1.0, 0.008, 0.008, 0.66, "brass_aged", "", 23)          # the axle, leaning
     r.life("turn", 5.2, 1.13, 1.0, "globe", 0.25)
-    # an armchair by the fire-less corner and its little table
-    r.prop("armchair_01", 5.2, 4.2, 0.0, 200)
+    # the desk chair: a high-backed oak chair with a red leather seat, its back to the sea window
+    cx, cz = 3.2, 0.62
+    r.box(cx, 0.4, cz, 0.52, 0.05, 0.48, "dark_wood", "#4a3020", 0, True)
+    r.box(cx, 0.45, cz + 0.02, 0.46, 0.04, 0.42, "plain", "#7a2a24")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            r.box(cx + sx * 0.22, 0.0, cz + sz * 0.2, 0.05, 0.4, 0.05, "dark_wood", "#4a3020")
+        r.box(cx + sx * 0.22, 0.45, cz - 0.22, 0.05, 0.8, 0.05, "dark_wood", "#4a3020")
+    r.box(cx, 0.6, cz - 0.22, 0.4, 0.55, 0.03, "plain", "#7a2a24")
+    r.box(cx, 1.2, cz - 0.22, 0.54, 0.07, 0.06, "dark_wood", "#4a3020")
+    # the hearth on the south wall: a stone chimney breast, a low fire, a mantel of odds and ends
+    hx, hz = 2.2, 5.15
+    r.box(hx, 0, hz + 0.1, 2.2, H, 0.5, "rustic_stone_wall", "#c8b8a0")
+    r.box(hx, 0, hz - 0.2, 1.0, 0.85, 0.12, "plain", "#1e1a18")
+    r.box(hx, 0, hz - 0.45, 1.8, 0.08, 0.5, "rustic_stone_wall", "#b8a890")
+    r.box(hx, 1.2, hz - 0.25, 2.0, 0.08, 0.3, "dark_wood", "#5a3a28")
+    for k, lx in enumerate([-0.22, 0.0, 0.22]):
+        r.cyl(hx + lx, 0.12, hz - 0.2, 0.055, 0.055, 0.55, "dark_wood", "#4a3020", 90, yaw=80 + k * 10)
+    r.life("flame", hx - 0.12, 0.26, hz - 0.24, 1.2)
+    r.life("flame", hx + 0.14, 0.24, hz - 0.22, 1.0)
+    r.life("smoke", hx, 0.85, hz - 0.2)
+    r.light(hx, 0.5, hz - 0.9, "#ff8a40", 1.4, 4.5, 0.8)
+    for k, mm in enumerate(["candle_pillar", "seadogs_compass", "jar_of_violets", "candle_stub_melted_2"]):
+        r.prop(mm, hx - 0.75 + k * 0.5, hz - 0.25, 1.28, 180)
+    r.life("flame", hx - 0.75, 1.28 + 0.124, hz - 0.25, 0.5)
+    r.prop("fancy_picture_frame_01", hx, hz - 0.16, 1.75, 180, 0.9)
+    r.prop("kettle_copper", hx + 0.75, hz - 0.55, 0.08, 30, 0.8)
+    # two armchairs drawn up to the fire, a cushion and a knitted throw
+    for (ax, ay, col) in [(1.4, 160, "#7a3a3a"), (3.3, 200, "#3a5a4a")]:
+        r.box(ax, 0.36, 3.65, 0.5, 0.06, 0.5, "wool_rug", col, 0, True)
+        r.prop("armchair_01", ax, 3.7, 0.0, ay, 1.0)
+        r.prop("pillow", ax, 3.8, 0.5, ay, 0.6)
+    r.box(3.3, 0.5, 3.75, 0.55, 0.03, 0.45, "wool_rug", "#c8a060", 15)
+    r.prop("book_1_rain_poems", 2.35, 4.6, 0.08, 40)
+    r.prop("teacup_saucer", 2.0, 4.65, 0.08)
     r.prop("classicnightstand_01", 5.9, 3.3, 0.0, -90, 0.8, 0.3)
     r.prop("glass_vase_flowers", 5.9, 3.3, 0.56)
     r.prop("cocoa_mug", 5.8, 3.15, 0.56)
@@ -573,9 +636,15 @@ def bell_tower():
     r.box(W / 2, 3.75, W / 2, W, 0.26, 0.32, "dark_wood")
     r.box(0.25, 0, W / 2, 0.24, 3.75, 0.24, "oak", "#7a5a40")
     r.box(W - 0.25, 0, W / 2, 0.24, 3.75, 0.24, "oak", "#7a5a40")
-    r.cyl(W / 2, 2.85, W / 2, 0.66, 0.36, 0.8, "brass_aged", "#c8a050", 0, "bell")
-    r.ball(W / 2, 3.4, W / 2, 0.36, "brass_aged", "#c8a050", "bellcrown")
-    r.cyl(W / 2, 2.7, W / 2, 0.68, 0.68, 0.12, "brass_aged", "#b89040", 0, "bellrim")
+    # a cast bronze bell: a flared lip, a waist, a round shoulder, the clapper hanging inside (darker than brass)
+    BR = "#9a7840"
+    r.cyl(W / 2, 2.72, W / 2, 0.7, 0.6, 0.1, "brass_aged", "#8a6a36", 0, "bellrim")
+    r.cyl(W / 2, 2.82, W / 2, 0.6, 0.45, 0.3, "brass_aged", BR, 0, "bell")
+    r.cyl(W / 2, 3.12, W / 2, 0.45, 0.38, 0.3, "brass_aged", BR, 0, "bellwaist")
+    r.ball(W / 2, 3.42, W / 2, 0.38, "brass_aged", BR, "bellcrown")
+    r.cyl(W / 2, 3.62, W / 2, 0.1, 0.1, 0.13, "cast_iron", "#3a3632", 0, "bellcanon")
+    r.cyl(W / 2, 2.9, W / 2, 0.018, 0.018, 0.6, "cast_iron", "#2e2c2a", 0, "bellclap")
+    r.ball(W / 2, 2.86, W / 2, 0.075, "cast_iron", "#2e2c2a", "bellclapball")
     r.pendulum(W / 2, 3.75, W / 2, "bell", 0.05, 0.7, "x")
     # the clockwork's wheels, turning
     for i, (x, y, rr, sp) in enumerate([(1.8, 1.0, 0.32, 0.4), (2.5, 1.15, 0.22, -0.6), (2.95, 0.8, 0.16, 0.9), (1.4, 1.35, 0.12, -1.2)]):
@@ -598,22 +667,67 @@ def bell_tower():
                 else:
                     r.box(0.05, yy, W / 2 + k, 0.09, 0.02, 0.22, "dark_wood", "#5a4a3a", 90, False, "", 35)
             if wall == "n":
-                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#9aa8b4")
+                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#5e6872")
             elif wall == "e":
-                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#9aa8b4")
+                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872")
             else:
-                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#9aa8b4")
+                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872")
     r.life("motes", W / 2, 2.2, W / 2, 1.6, 1.2, 1.6)
     # the bell-ringer's bench: lantern, oil can, log book; pigeons that live up here
     r.prop("wooden_lantern", 3.65, 3.7, 0.5)
     r.light(3.65, 0.9, 3.7, "#ffc070", 0.9, 3.5, 0.4)
     r.life("flame", 3.65, 0.72, 3.7, 0.0)
     r.prop("journal_ink_stained", 4.1, 3.75, 0.5, 80)
-    r.prop("jug_01", 3.4, 4.2, 0.0, 30, 0.8)
-    r.life("birds", 1.2, 0.0, 3.6, 0.6, 0.4, 3)
+    r.prop("jug_01", 1.45, 4.05, 0.4, 30, 0.8)                                # (the oil jug stands on the crate, out of the doorway)
+    r.life("birds", 1.6, 0.0, 3.2, 0.6, 0.4, 3)
     r.life("moths", 2.25, 2.4, 2.25, 0.8, 2)
     for i, (x, z) in enumerate([(0.5, 0.5), (4.0, 0.5), (0.5, 4.0)]):
         r.box(x, 0.0, z, 0.14, 0.02, 0.1, "plain", "#e8e4dc")      # feathers and droppings, a little
+    # the ringer's corner made comfortable: a worn rug, a cushion and blanket on the bench, a mug, a lantern hung from the bell frame
+    r.box(2.25, 0.01, 3.2, 2.6, 0.015, 1.2, "wool_rug", "#8a4a38")
+    r.box(2.25, 0.015, 3.2, 2.2, 0.01, 0.8, "wool_rug", "#c8a868")
+    r.box(3.9, 0.5, 3.7, 0.7, 0.07, 0.4, "linen", "#7a3a3a")                 # a cushion on the winding bench
+    r.box(3.9, 0.57, 3.55, 0.8, 0.5, 0.06, "oak", "#6a4a30")                  # and a board to lean on
+    r.box(4.15, 0.57, 3.8, 0.5, 0.05, 0.3, "wool_rug", "#4a5a7a", 12)         # a folded blanket
+    r.cyl(3.45, 0.5, 3.85, 0.04, 0.035, 0.09, "plain", "#e8e0d0")
+    r.life("steam", 3.45, 0.62, 3.85)
+    r.prop("lantern_hanging", W / 2 + 0.9, 3.0, 3.45, 0, 0.7)
+    r.light(W / 2 + 0.9, 3.3, 3.0, "#ffc070", 0.8, 3.5, 0.3)
+    r.prop("wooden_lantern", 0.55, 2.2, 0.0, 0, 0.8)                          # a floor lantern by the clockwork wall
+    r.light(0.55, 0.5, 2.2, "#ffb860", 0.5, 2.8, 0.4)
+    r.life("flame", 0.55, 0.3, 2.2, 0.0)
+    # a finished tower room: rafters, two small windows over the firs, the strike train up to the bell, weights, a ladder, stores
+    r.beams(W, D, H, "x", 0.9, "dark_wood", "#5a4030")
+    r.window("e", 1.1, 1.05, 0.7, 1.0, W, D, "#c4ccd4")
+    r.window("w", 1.1, 1.05, 0.7, 1.0, W, D, "#c4ccd4")
+    for wall, x in (("e", W - 0.09), ("w", 0.09)):                            # leaded: one upright, one cross bar
+        r.box(x, 1.05, 1.1, 0.03, 1.0, 0.03, "dark_wood", "#3a3028")
+        r.box(x, 1.6, 1.1, 0.03, 0.03, 0.7, "dark_wood", "#3a3028")
+    r.cyl(1.3, 1.65, 0.5, 0.012, 0.012, 2.03, "cast_iron", "#3a3632")          # the strike rod, its lever under the frame, the hammer by the bell's lip
+    r.box(1.3, 3.66, 1.375, 0.04, 0.04, 1.79, "cast_iron", "#3a3632")
+    r.box(1.3, 2.95, 2.25, 0.04, 0.72, 0.04, "cast_iron", "#3a3632")
+    r.cyl(1.36, 2.92, 2.25, 0.07, 0.07, 0.14, "cast_iron", "#2a2826", 90, yaw=90)
+    r.ball(W / 2, 2.6, W / 2, 0.09, "cast_iron", "#2a2826", "bell_clapper")
+    for i, (x, y, rr, sp) in enumerate([(1.8, 1.0, 0.32, 0.4), (2.5, 1.15, 0.22, -0.6), (2.95, 0.8, 0.16, 0.9), (1.4, 1.35, 0.12, -1.2)]):
+        r.cyl(x, y - 0.025, 0.84, rr * 0.3, rr * 0.3, 0.05, "cast_iron", "#3a3632", 90, "wheel%dhub" % i)
+    for (x, y) in ((0.95, 1.1), (3.55, 1.7)):                                 # the going and striking weights on their lines
+        r.cyl(x, y, 0.3, 0.09, 0.09, 0.38, "cast_iron", "#2e2c2a")
+        r.cyl(x, y + 0.38, 0.3, 0.008, 0.008, H - y - 0.62, "linen", "#b8a47a")
+    for z in (3.0, 3.36):                                                     # the ladder to the bell frame, on the west wall
+        r.box(0.14, 0, z, 0.05, 3.7, 0.05, "oak", "#7a5a40")
+    for k in range(11):
+        r.box(0.14, 0.3 + k * 0.32, 3.18, 0.035, 0.035, 0.36, "oak", "#8a6a48")
+    r.box(1.3, 0, 4.05, 0.6, 0.4, 0.5, "oak", "#8a6a48", 8, True)             # a crate of spares, a coil of rope, a shelf of oil, candles and the tide tables
+    r.box(1.3, 0.4, 4.05, 0.62, 0.02, 0.52, "oak", "#7a5a40", 8)
+    for k in range(3):
+        r.cyl(0.6, k * 0.05, 4.0, 0.2 - k * 0.02, 0.2 - k * 0.02, 0.05, "linen", "#b8a47a")
+    sx, sy, sz = r.shelf("s", 1.5, 1.55, 1.5, W, D, "oak", "#8a6a48")
+    r.books(sx - 0.35, sy, sz, 0.6, "x", tall=0.2)
+    r.cyl(sx + 0.2, sy, sz, 0.05, 0.03, 0.12, "copper_hammered")
+    r.cyl(sx + 0.24, sy + 0.1, sz, 0.008, 0.008, 0.12, "copper_hammered", "", 60)
+    r.candle(sx + 0.5, sy, sz, "chamberstick_brass")
+    r.light(sx + 0.5, sy + 0.3, sz - 0.2, "#ffc070", 0.5, 2.6, 0.4)
+    r.prop("fancy_picture_frame_01", W - 0.04, 3.2, 1.9, -90, 0.7)            # somebody's picture of the tower, over the bench
     return r
 
 
@@ -625,15 +739,33 @@ def boathouse():
     r.mat("n_ceiling", "cedar_rafter", "")
     r.mat("n_door", "rough_pine_door", "#7a6048")
     r.hide("prop_boat")
-    r.hide("prop_workbench")
+    r.hide("prop_workbench", "prop_bench", "n_wall_s")
     r.mat("prop_oars", "oak", "")
     r.mat("prop_rope", "linen", "#b09868")
     r.mat("prop_lockers", "rough_pine_door", "#8a7a68")
     r.beams(W, D, H, "z", 1.75, "dark_wood")
     # the slip of sea water the boat sits in, with the light on it
-    r.box(3.5, 0.0, 1.6, 4.8, 0.02, 1.9, "water", "#22404c")
+    r.box(3.3, 0.0, 3.75, 3.8, 0.02, 3.5, "water", "#22404c")
+    # the sea opening in the south wall: the slip runs out under a lintel to open water, with a horizon
+    for (x0, x1) in ((-0.2, 1.4), (5.2, W + 0.2)):
+        r.box((x0 + x1) / 2, 0.0, D + 0.1, x1 - x0, H, 0.2, "wooden_panels", "#7a6a52")
+    r.box(3.3, 2.5, D + 0.1, 3.8, H - 2.5, 0.2, "wooden_panels", "#7a6a52")
+    for px in (1.4, 5.2):
+        r.box(px, 0.0, D - 0.02, 0.16, 2.5, 0.16, "dark_wood", "#4a3828")
+    r.box(3.3, 2.46, D - 0.02, 3.96, 0.1, 0.16, "dark_wood", "#4a3828")
+    r.box(4.0, -0.02, D + 7.0, 20.0, 0.04, 14.0, "water", "#2c5266")
+    for px in (1.2, 5.4):
+        r.cyl(px, -0.5, D + 0.7, 0.09, 0.08, 1.4, "dark_wood", "#4a3828")                 # mooring posts
+    r.box(4.0, -0.5, D + 14.5, 40.0, 9.0, 0.1, "glow", "#8ea2ae")
+    r.light(3.3, 1.9, D - 0.6, "#b8ccd8", 0.6, 4.0, 0.0)
+    # the sea bench on the east wall, facing the boat and the water: a real seat
+    r.box(6.65, 0.4, 3.5, 0.5, 0.06, 1.6, "oak", "#a88060")
+    r.box(6.88, 0.46, 3.5, 0.06, 0.5, 1.6, "oak", "#8a6a48")
+    for dz in (-0.7, 0.7):
+        r.box(6.65, 0.0, 3.5 + dz, 0.4, 0.4, 0.06, "dark_wood", "#4a3828")
+    r.box(6.6, 0.46, 3.5, 0.34, 0.05, 1.0, "linen", "#8a4a40")
     # the supply boat, clinker-built: a keel, leaning sides, a pointed bow, a transom, thwarts (all "hull", so it bobs as one)
-    z0 = 1.6
+    z0 = 3.0
     r.box(3.4, 0.08, z0, 3.4, 0.06, 0.55, "oak", "#6a5038", 0, False, "hull_floor")
     for side in (-1, 1):
         for k, (y, c) in enumerate([(0.12, "#3e5e78"), (0.32, "#4a6a82"), (0.52, "#e8e0d0")]):      # painted strakes, a white top
@@ -647,15 +779,15 @@ def boathouse():
     r.box(4.5, 0.12, z0 + 0.1, 0.4, 0.15, 0.3, "wooden_panels", "#9a7a50", 10, False, "hull_crate")
     r.life("bob", 0, 0, 0, "hull", 0.02, 1.0)
     # the workbench: a real bench with a shelf under it, a vice and the tools on a rack over it
-    r.table(5.4, 4.8, 2.0, 0.7, 0.9, "oak", "#b89870", 0.07, 0.09)
-    r.box(5.4, 0.18, 4.8, 1.85, 0.04, 0.55, "oak", "#a08060")
-    r.box(4.55, 0.86, 4.45, 0.18, 0.12, 0.12, "cast_iron", "#5a5a58")
-    r.box(5.4, 1.3, D - 0.04, 1.6, 0.6, 0.03, "wooden_panels", "#8a7050")
+    r.table(5.2, 0.5, 2.0, 0.7, 0.9, "oak", "#b89870", 0.07, 0.09)
+    r.box(5.2, 0.18, 0.5, 1.85, 0.04, 0.55, "oak", "#a08060")
+    r.box(4.35, 0.86, 0.9, 0.18, 0.12, 0.12, "cast_iron", "#5a5a58")
+    r.box(5.2, 1.3, 0.04, 1.6, 0.6, 0.03, "wooden_panels", "#8a7050")
     for i in range(5):
-        r.box(4.8 + i * 0.3, 1.32, D - 0.08, 0.04, 0.42, 0.03, ["dark_wood", "cast_iron"][i % 2], "#6a6a68" if i % 2 else "")
+        r.box(4.6 + i * 0.3, 1.32, 0.08, 0.04, 0.42, 0.03, ["dark_wood", "cast_iron"][i % 2], "#6a6a68" if i % 2 else "")
     for i in range(3):
-        r.cyl(5.9 + i * 0.25, 0.22, 4.8, 0.09, 0.09, 0.18, "oak", "#8a6a48")                   # tins of pitch and paint under it
-    r.life("fish", 1.0, 0.03, 1.6, 0.35, 2)
+        r.cyl(5.7 + i * 0.25, 0.22, 0.5, 0.09, 0.09, 0.18, "oak", "#8a6a48")                   # tins of pitch and paint under it
+    r.life("fish", 1.6, 0.03, 3.0, 0.35, 2)
     # nets and floats on the north wall, a life ring, lobster pots
     net(r, "n", 1.5, 0.8, 2.0, 1.35, W, D, "net_", "#7a7a58")
     r.pendulum(1.5, 2.15, 0.06, "net_", 0.015, 0.6, "x")
@@ -663,22 +795,22 @@ def boathouse():
         r.ball(0.7 + i * 0.4, 2.15, 0.08, 0.06, "plain", ["#c84a30", "#e8d8b0"][i % 2])
     for k in range(16):                                    # the life ring, hung on a peg: a ring of beads, red and white quarters
         a = k * math.pi / 8
-        r.ball(5.4 + math.cos(a) * 0.24, 1.6 + math.sin(a) * 0.24 - 0.07, 0.12, 0.07, "plain", "#c84a30" if (k // 2) % 2 else "#ece6da")
-    r.box(5.4, 1.82, 0.06, 0.04, 0.04, 0.12, "dark_wood")
+        r.ball(3.3 + math.cos(a) * 0.24, 1.6 + math.sin(a) * 0.24 - 0.07, 0.12, 0.07, "plain", "#c84a30" if (k // 2) % 2 else "#ece6da")
+    r.box(3.3, 1.82, 0.06, 0.04, 0.04, 0.12, "dark_wood")
     for i in range(3):
         r.box(0.95, i * 0.42, 3.2, 0.55, 0.4, 0.5, "wooden_panels", "#9a7a50", 8 * i, i == 0)
     # the workbench: a lantern, tide tables, the compass, a mug
-    r.prop("wooden_lantern", 4.7, 4.85, 0.9)
-    r.light(4.7, 1.3, 4.85, "#ffc070", 1.0, 4.0, 0.4)
-    r.life("flame", 4.7, 1.12, 4.85, 0.0)
-    r.prop("letter_half_finished", 5.3, 4.8, 0.9, 80)
-    r.prop("seadogs_compass", 5.8, 4.7, 0.9, 40)
-    r.prop("cocoa_mug", 6.1, 4.9, 0.9)
+    r.prop("wooden_lantern", 4.5, 0.5, 0.9)
+    r.light(4.5, 1.3, 0.7, "#ffc070", 1.0, 4.0, 0.4)
+    r.life("flame", 4.5, 1.12, 0.5, 0.0)
+    r.prop("letter_half_finished", 5.1, 0.5, 0.9, 80)
+    r.prop("seadogs_compass", 5.6, 0.45, 0.9, 40)
+    r.prop("cocoa_mug", 6.0, 0.6, 0.9)
     r.prop("lantern_hanging", 3.5, 3.6, H - 0.75)
     r.light(3.5, H - 0.55, 3.6, "#ffb860", 0.8, 4.0, 0.3)
     r.window("w", 1.6, 1.3, 0.8, 0.9, W, D, "#b8ccd8", sill=False)
     r.life("motes", 1.0, 1.7, 1.6, 0.6, 0.5, 0.5)
-    r.life("birds", 5.6, 0.0, 3.2, 0.4, 0.3, 1)                      # a gull who has walked in
+    r.life("birds", 5.0, 0.0, 1.7, 0.4, 0.3, 1)                      # a gull who has walked in
     r.life("drips", 3.3, 1.2, 1.0)
     return r
 
@@ -694,7 +826,9 @@ def post_room():
     r.hide("prop_counter")
     r.box(2.25, 0.08, 2.0, 2.5, 0.88, 0.62, "oak", "#a88058")
     r.box(2.25, 0.0, 2.0, 2.44, 0.08, 0.56, "dark_wood", "#3a2818")
-    r.box(2.25, 0.96, 2.0, 2.7, 0.04, 0.78, "dark_wood", "#5a3e28")
+    r.box(2.25, 0.96, 2.0, 2.7, 0.04, 0.78, "oak", "#9a7048")                  # (a worn oak top, not one huge dark slab)
+    r.box(2.25, 0.955, 2.385, 2.72, 0.05, 0.03, "dark_wood", "#5a3e28")         # its rounded front edge
+    r.box(2.0, 1.0, 1.95, 0.6, 0.006, 0.42, "plain", "#3e5a3a")                 # the green leather writing pad
     for k in range(4):                                                         # the front's raised panels, facing the hall
         r.box(1.2 + k * 0.7, 0.2, 2.315, 0.56, 0.62, 0.02, "oak", "#b89068")
     r.box(2.25, 0.85, 2.4, 2.5, 0.025, 0.025, "brass_aged", "#d8b060")      # the brass rail to lean on
@@ -718,6 +852,9 @@ def post_room():
         r.box(x0 + i * (x1 - x0) / 12, y0, zf, 0.02, y1 - y0, 0.03, "oak", "#8a6a48")
     for j in range(9):
         r.box((x0 + x1) / 2, y0 + j * 0.3, zf, x1 - x0, 0.02, 0.03, "oak", "#8a6a48")
+    for i in range(12):                                  # each hole's shadowed back, so they read as holes, not a flat board
+        for j in range(8):
+            r.box(x0 + (i + 0.5) * (x1 - x0) / 12, j * 0.3 + 0.02, zf - 0.045, (x1 - x0) / 12 - 0.03, 0.27, 0.01, "plain", "#2a1e14")
     rng = random.Random(7)
     for i in range(12):
         for j in range(8):
@@ -744,7 +881,41 @@ def post_room():
     # the post pigeons on top of the pigeonholes, and the mouse that lives in the parcels
     r.life("birds", 2.25, 2.42, 0.3, 1.2, 0.05, 2)
     r.life("mouse", 0.2, 0.0, 3.85, 2.6, 0.0, 3.85)
-    r.light(2.25, 2.6, 2.0, "#ffc878", 0.7, 5.0)
+    # on the bare walls: the coast map with the post routes, the post clock, the stamp tariff
+    r.box(0.025, 1.35, 3.1, 0.03, 0.85, 1.15, "oak", "#6a4a30")
+    r.box(0.045, 1.4, 3.1, 0.01, 0.75, 1.05, "plain", "#e8dcbc")
+    for k in range(7):                                         # the coast, and the red routes over it
+        r.box(0.052, 1.5 + (k * 37 % 50) / 100, 2.7 + k * 0.12, 0.004, 0.012, 0.16, "plain", "#6a8aa0", 25 + k * 13)
+    for k in range(5):
+        r.box(0.054, 1.62 + k * 0.08, 2.75 + k * 0.15, 0.004, 0.008, 0.22, "plain", "#a83a2a", -20 + k * 17)
+    r.cyl(1.0, 2.25, 4.0 - 0.04, 0.2, 0.2, 0.05, "dark_wood", "", 90)
+    r.cyl(1.0, 2.25, 4.0 - 0.07, 0.17, 0.17, 0.01, "plain", "#f4eedc", 90)
+    r.box(1.0, 2.215, 4.0 - 0.08, 0.012, 0.12, 0.005, "plain", "#2a2622", 0, False, "hand_m")
+    r.life("spin", 0, 0, 0, "hand_m", 0, 0.05)
+    r.box(2.2, 1.5, 4.0 - 0.025, 0.42, 0.56, 0.02, "oak", "#8a6a48")
+    r.box(2.2, 1.54, 4.0 - 0.04, 0.36, 0.48, 0.01, "plain", "#efe6d0")
+    for k in range(7):
+        r.box(2.2, 1.95 - k * 0.06, 4.0 - 0.047, 0.28 - (k % 2) * 0.08, 0.01, 0.005, "plain", "#3a3430")
+    r.prop("lantern_hanging", 2.25, 2.0, H - 0.55, 0, 0.6)                     # the lamp over the counter
+    r.light(2.25, 2.25, 2.0, "#ffc878", 0.8, 5.0, 0.15)
+    r.prop("oil_lamp_vintage", 3.55, 2.15, 1.0, 0, 0.5)                          # the clerk's lamp, at the counter's end
+    r.light(3.55, 1.35, 2.15, "#ffc070", 0.6, 3.0, 0.3)
+    for (sx, sz, yaw) in [(0.03, 3.2, 90), (4.47, 3.2, -90)]:                    # a candle sconce on each side wall
+        r.box(sx, 1.55, sz, 0.06 if sx < 1 else 0.06, 0.2, 0.12, "brass_aged", "#c09040")
+        r.box(sx + (0.08 if sx < 1 else -0.08), 1.62, sz, 0.16, 0.02, 0.1, "brass_aged", "#c09040")
+        r.candle(sx + (0.12 if sx < 1 else -0.12), 1.64, sz, "candle_taper")
+        r.light(sx + (0.25 if sx < 1 else -0.25), 1.85, sz, "#ffb060", 0.45, 3.0, 0.4)
+    # the waiting bench under the noticeboard, worn smooth by people waiting for letters
+    r.hide("prop_bench")
+    r.box(2.2, 0.4, 3.78, 0.9, 0.05, 0.38, "oak", "#9a7450", 0, True)
+    for sx in (-1, 1):
+        r.box(2.2 + sx * 0.38, 0.0, 3.78, 0.06, 0.4, 0.32, "oak", "#8a6440")
+    r.box(2.2, 0.75, 3.97, 0.9, 0.12, 0.03, "oak", "#8a6440")
+    r.prop("pillow", 1.95, 3.78, 0.45, 10, 0.5)
+    r.cyl(4.28, 0.0, 3.75, 0.11, 0.12, 0.45, "copper_hammered", "#9a6a40")
+    r.cyl(4.26, 0.1, 3.73, 0.035, 0.012, 0.85, "plain", "#2e3a4a", 8)
+    r.life("drips", 4.28, 0.45, 3.75)
+    r.life("drips", 1.6, 1.2, 0.05)                                              # rain running down the little window
     return r
 
 
@@ -847,18 +1018,11 @@ def ivy(r, m, n=10, top=3.2, open_=""):
             continue
         n -= 1
         h = rng.uniform(1.4, top)
-        for k in range(int(h * 22)):
-            y = rng.uniform(0.05, h) ** 1.0
-            spread = 0.75 * (1.0 - 0.6 * y / h)                    # wide at the foot, a few runners up top
-            a = along + rng.gauss(0, spread / 2)
-            sz = rng.uniform(0.09, 0.17)
-            c = rng.choice(GREENS)
-            off = rng.uniform(0.02, 0.07)                          # leaves stand off the wall at different depths
-            spin = rng.uniform(-40, 40)
-            if wall in "ns":
-                r.box(a, y, off if wall == "n" else D - off, sz, sz * 0.85, 0.012, "plain", c, spin * 0.3, tilt=spin)
-            else:
-                r.box(off if wall == "w" else W - off, y, a, 0.012, sz * 0.85, sz, "plain", c, spin * 0.3, tilt=spin)
+        # small leaves pressed nearly flat on the stone, made in room_polish.gd into the room's one leaf mesh
+        # (boxes standing off the wall read as card): [x, z of the patch's foot on the wall, wall's outward x, z, height, leaves, seed, colours]
+        nx, nz = {"n": (0, 1), "s": (0, -1), "w": (1, 0), "e": (-1, 0)}[wall]
+        x, z = (along, 0.0 if wall == "n" else D) if wall in "ns" else (0.0 if wall == "w" else W, along)
+        r.d.setdefault("ivies", []).append([r2(x), r2(z), nx, nz, r2(h), int(h * 70), rng.randrange(1 << 30), GREENS])
 
 
 def moss_edges(r, m, n=10):
@@ -1115,7 +1279,7 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
     r.mat("seat", "rustic_stone_wall", "#d8ccb8", 0.6)
     r.mat("cushion", "linen", "#8a3a3a")
     r.mat("lampbracket", "cast_iron", "#2a2826")
-    r.mat("win", "glow", "#c4ccd4")                   # daylight through the glass, a shade under white
+    r.mat("win", "glow", "#a4b6c8")                   # daylight through the glass: sky blue-grey (near white read as blown out)
     for (wall, along, wide) in m.get("windows", []):  # leaded lights, as in the courts
         y0, y1 = (1.3, 2.5) if (D <= 2.6 and wall in "ns") else (1.2, 2.6)
         for k in range(1, 4):
@@ -1125,10 +1289,16 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
     # a long runner down the middle, and the vault's ribs over it
     r.box(W / 2, 0.0, D / 2, W - 1.6, 0.012, min(1.0, D - 1.2), "wool_rug", runner)
     x = 1.5
+    gaps = _gaps(r, m)
     while x < W - 1:
         r.box(x, H - 0.3, D / 2, 0.22, 0.3, D, "rustic_stone_wall", "#e0d4c0", 0)
+        for wall in "ns":            # each rib comes down the wall as a shaft onto a carved corbel, so it is carried, not floating
+            if not _free(gaps, wall, x, 0.3):
+                continue
+            z = 0.06 if wall == "n" else D - 0.06
+            r.box(x, H - 1.0, z, 0.2, 1.0, 0.12, "rustic_stone_wall", "#e6dac6")
+            r.box(x, H - 1.18, z + (0.03 if wall == "n" else -0.03), 0.28, 0.2, 0.18, "rustic_stone_wall", "#d8ccb8")
         x += 3.0
-    gaps = _gaps(r, m)
     # pictures on the walls where there is no door or window
     x = 3.2
     k = 0
@@ -1171,7 +1341,7 @@ def fountain_court():
     r = Room("fountain-court")
     m = MAZE.ROOMS[r.id]
     court_base(r, m)
-    r.mat("fount_water", "plain", "#2a5a68")             # (water here mirrored the bright sky white: plain deep green-blue reads as water)
+    r.mat("fount_water", "plain", "#4a8692")             # (water here mirrored the bright sky white: plain deep green-blue reads as water)
     r.mat("fount", "rustic_stone_wall", "#e0d8c8", 0.5)
     ivy(r, m, 9)
     moss_edges(r, m, 12)
@@ -1180,8 +1350,8 @@ def fountain_court():
         r.life("drips", 6.0 + math.cos(k * 2.1) * 0.6, 1.5, 5.5 + math.sin(k * 2.1) * 0.6)
     r.life("sparkle", 6.0, 0.6, 5.5, 1.2, 0.05, 1.2)                # the wishing coins catch the light
     r.prop("lion_head", 6.0, 5.5 - 0.1, 1.62, 180, 0.4)
-    r.cyl(6.0, 1.95, 5.5, 0.025, 0.012, 0.42, "plain", "#d8eaf0", 0, "jet")         # the jet, and the water falling from the bowl's lip
-    r.ball(6.0, 2.3, 5.5, 0.05, "plain", "#e4f0f4", "jet_top")
+    r.cyl(6.0, 1.95, 5.5, 0.035, 0.015, 0.75, "glow", "#e8f2f6", 0, "jet")         # the jet, and the water falling from the bowl's lip
+    r.ball(6.0, 2.68, 5.5, 0.07, "glow", "#eef6f8", "jet_top")
     for k in range(8):                                                              # the bowl's lip spilling all round
         r.life("drips", 6.0 + math.cos(k * 0.785) * 0.85, 1.55, 5.5 + math.sin(k * 0.785) * 0.85)
     r.life("bob", 0, 0, 0, "jet", 0.02, 3.0)
@@ -1209,8 +1379,26 @@ def tree_court():
         x, z = 5.5 + math.cos(a) * 2.0, 5.5 + math.sin(a) * 2.0
         r.prop("lantern_hanging", x, z, 3.4)
         r.light(x, 3.55, z, "#ffc070", 0.8, 4.0, 0.3)
-    r.life("cat", 7.3, 0.42, 5.5, 0, "#6a5a4a")
-    r.prop("teacup_saucer", 5.5, 7.5, 0.42)
+    # the yew's trunk: bark, and roots that grip the flags
+    r.mat("trunk", "dark_wood", "#7a6450", 2.5)
+    for k in range(7):
+        a = k * 2 * math.pi / 7 + 0.3
+        L = 0.9 + (k % 3) * 0.15
+        r.cyl(5.5 + math.cos(a) * 0.78, 0.07 - L / 2, 5.5 + math.sin(a) * 0.78, 0.17, 0.04, L, "dark_wood", "#86705a", 98, "", False,
+              90 - math.degrees(a))
+    # the ring bench: oak slats on iron legs all round the trunk, not a flat disc
+    r.hide("ring$", "ringin$")
+    seg = 24
+    for k in range(seg):
+        a = (k + 0.5) * 2 * math.pi / seg
+        for rr in (1.56, 1.69, 1.82):
+            L = 2 * math.pi * rr / seg * 0.94
+            r.box(5.5 + math.cos(a) * rr, 0.4, 5.5 + math.sin(a) * rr, L, 0.035, 0.1, "oak", "#a88058", -(math.degrees(a) + 90))
+        if k % 2 == 0:
+            for rr in (1.6, 1.8):
+                r.box(5.5 + math.cos(a) * rr, 0.0, 5.5 + math.sin(a) * rr, 0.04, 0.4, 0.04, "cast_iron", "#2e2c2a", 90 - math.degrees(a))
+    r.life("cat", 7.3, 0.44, 5.5, 0, "#6a5a4a")
+    r.prop("teacup_saucer", 5.5, 7.5, 0.44)
     sx, sz = 7.17, 3.38
     r.box((5.5 + sx) / 2 + 0.1, 3.82, (5.5 + sz) / 2 - 0.1, 3.1, 0.2, 0.2, "dark_wood", "#6a5038", 52)       # the bough
     for dx in (-0.27, 0.27):
@@ -1240,11 +1428,25 @@ def apiary_court():
             tuft(r, x - 1.2 + i * 0.6 + r.rng.uniform(-0.1, 0.1), z + (0.2 if i % 2 else -0.2))
     ivy(r, m, 6)
     moss_edges(r, m, 8)
-    for x in (3.0, 5.0, 7.0):
-        r.life("bees", x, 0.9, 2.0, 0.7, 4)
-        for y in (0.22, 0.42):                                            # the joins between the boxes of the hive
-            r.box(x, y, 2.0, 0.72, 0.015, 0.72, "dark_wood", "#6a5a48")
-        r.box(x, 0.0, 2.37, 0.3, 0.06, 0.06, "plain", "#2a2018")         # the hive's door slot
+    r.hide("hivebase", "hivetop")
+    for i, x in enumerate((3.0, 5.0, 7.0)):          # cottage hives: splayed legs, a landing board, flared white lifts, a gabled roof
+        z = 2.0
+        paint = ["#f2eee2", "#eef0e6", "#f4ece0"][i]
+        for dx in (-0.26, 0.26):
+            for dz in (-0.26, 0.26):
+                r.box(x + dx, 0.0, z + dz, 0.05, 0.24, 0.05, "oak", "#8a6a48")
+        r.box(x, 0.24, z, 0.66, 0.04, 0.66, "oak", "#a08060")
+        r.box(x, 0.2, z + 0.4, 0.5, 0.025, 0.22, "oak", "#c8b090", 0, False, "", 18)      # the landing board, sloping down
+        r.box(x, 0.28, z + 0.335, 0.36, 0.035, 0.01, "plain", "#1e1812")                 # the entrance slot
+        for k in range(3):
+            y = 0.28 + k * 0.2
+            r.box(x, y, z, 0.6, 0.2, 0.6, "plain", paint)
+            r.box(x, y, z, 0.68, 0.035, 0.68, "plain", paint)                   # each lift's flared skirt
+        r.box(x, 0.88, z, 0.7, 0.08, 0.7, "plain", paint)                       # the roof's eaves box
+        for sd in (-1, 1):                                                          # two pitches meeting at a ridge (along x)
+            r.box(x, 1.0, z + sd * 0.17, 0.8, 0.03, 0.42, "plain", "#d8d2c4", 0, False, "", 28 * sd)
+        r.box(x, 1.1, z, 0.84, 0.04, 0.05, "dark_wood", "#6a5a48")
+        r.life("bees", x, 0.45, z + 0.5, 0.7, 4)
     WILD = GRASS * 4 + ["#e8d040", "#d070a0", "#f4f0f0", "#a080d0"]          # (mostly clover; a flower in every five or so)
     for (x, z, rx, rz, n) in [(3.5, 6.8, 2.0, 1.0, 500), (8.5, 6.2, 1.7, 1.0, 420), (5.0, 3.1, 2.6, 0.5, 300)]:
         grass(r, x - rx, z - rz, x + rx, z + rz, n, 0.0, cols=WILD)
@@ -1347,20 +1549,30 @@ def founders_court():
     # the covered walk: a slate roof on posts all round, under which you walk
     W, D = m["W"], m["D"]
     for (x, z, w, d) in [(W / 2, 1.0, W, 2.0), (W / 2, D - 1.0, W, 2.0), (1.0, D / 2, 2.0, D - 4.0), (W - 1.0, D / 2, 2.0, D - 4.0)]:
-        r.box(x, 3.0, z, w, 0.12, d, "dark_wood", "#8a6a4a")
+        r.box(x, 3.06, z, w, 0.14, d, "castle_wall_slates", "#8a8a90")                 # the slates on top
+        r.box(x, 2.96, z, w - 0.02, 0.1, d - 0.02, "wooden_panels", "#e0caa8")        # a pale boarded soffit under them (it read as a black wedge)
+    def post(px, pz):
+        """a round stone column: a square plinth, a torus-ish base, the shaft, a moulded capital"""
+        r.box(px, 0.0, pz, 0.34, 0.12, 0.34, "rustic_stone_wall", "#d8ccb8", 0, True)
+        r.cyl(px, 0.12, pz, 0.15, 0.13, 0.08, "rustic_stone_wall", "#e4d8c4")
+        r.cyl(px, 0.2, pz, 0.11, 0.1, 2.56, "rustic_stone_wall", "#ece2d0")
+        r.cyl(px, 2.76, pz, 0.11, 0.16, 0.12, "rustic_stone_wall", "#e4d8c4")
+        r.box(px, 2.88, pz, 0.36, 0.08, 0.36, "rustic_stone_wall", "#d8ccb8")
     x = 2.0
     while x < W - 1:
         for z in (2.0, D - 2.0):
             if abs(x - 9.5) > 1.2:
-                r.box(x, 0.0, z, 0.18, 3.0, 0.18, "rustic_stone_wall", "#e0d4c0", 0, True)
+                post(x, z)
         x += 3.0
     z = 5.0
     while z < D - 3:
         for xx in (2.0, W - 2.0):
             near = [d[2] for d in m["doors"] if d[1] == ("w" if xx < W / 2 else "e")]
             if all(abs(z - a) > 1.4 for a in near):
-                r.box(xx, 0.0, z, 0.18, 3.0, 0.18, "rustic_stone_wall", "#e0d4c0", 0, True)
+                post(xx, z)
         z += 3.0
+    r.light(W / 2, 2.6, 1.0, "#ffd8a0", 0.35, 9.0)          # a little lamplight under the north walk, so its soffit isn't black
+    r.light(W / 2, 2.6, D - 1.0, "#ffd8a0", 0.35, 9.0)
     # daisies and clover in the lawn (it is a little raised: 0.12)
     for k in range(26):
         x, z = 9.5 + r.rng.uniform(-2.3, 2.3), 7.2 + r.rng.uniform(-1.6, 1.6)          # (the lawn is 5 x 3.6)
@@ -1387,7 +1599,7 @@ def founders_court():
 def washing_court():
     r = Room("washing-court")
     m = MAZE.ROOMS[r.id]
-    court_base(r, m, "slate_floor", "#efebe4")
+    court_base(r, m, "flagstone_floor", "#e4dccf")
     r.mat("tubwater", "water", "#c8d8e0")
     r.mat("line", "linen", "#e8e0d0")
     r.hide("sheet")
@@ -1403,7 +1615,7 @@ def washing_court():
             else:
                 for f in range(4):                        # four soft folds, each turned a little, so the sheet hangs and doesn't sit flat
                     r.box(x - 0.36 + f * 0.24, 1.25 + (f % 2) * 0.02, zl + (0.02 if f % 2 else -0.02), 0.29, 1.1 - (f % 2) * 0.03, 0.015,
-                          "cloth", cols[i], (-9 if f % 2 else 9), False, nm + "a%d" % f)
+                          "cloth", cols[i], (-9 if f % 2 else 9), False, nm + "a%d" % f, (6 if f % 2 else -4))       # (each fold bellies a little in the wind)
                 r.box(x, 2.22, zl + 0.012, 0.95, 0.13, 0.02, "cloth", cols[i], 0, False, nm + "b")     # folded over the line
             r.pendulum(x, 2.35, zl, nm, 0.14, 1.3 + i * 0.07, "x")
     r.life("bubbles", 10.0, 0.75, 7.5, 0.4, 0.05, 0.4)
@@ -1735,6 +1947,7 @@ def phase_base(r, m, floor="old_wood_floor", fl_tint="#e0c8a8", wall="plaster_li
     r.mat("winsl", "oak", "#c8a880")
     r.mat("win", "glow", "#c4ccd4")
     r.mat("lampbracket", "cast_iron", "#2a2826")
+    r.mat("glow_p", "glow", "#f2b46a")                  # the wall lamps' glass: warm, not a white blob at arm's length
     for (wall_, along, wide) in m.get("windows", []):
         for k in range(1, 4):
             r._pane_bar(wall_, along - wide / 2 + wide * k / 4, 1.2, 0.04, 1.4, W, D, 0.03 if k != 2 else 0.06)
@@ -1823,7 +2036,13 @@ def sofa(r, x, z, w, d, face, col, tex="linen"):
         return x + lx * c + lz * sn, z - lx * sn + lz * c
     r.box(x, 0.08, z, L, 0.34, Dd, tex, col, yaw)
     px, pz = at(0, -Dd / 2 + 0.1)
-    r.box(px, 0.42, pz, L, 0.42, 0.2, tex, col, yaw)
+    r.box(px, 0.42, pz, L, 0.38, 0.2, tex, col, yaw)
+    r.rod(px, 0.82, pz, L - 0.04, "x" if face in "ns" else "z", tex, col, 0.1)      # a rolled top to the back (it read as a slab from behind)
+    r.box(x, 0.06, z, L + 0.02, 0.05, Dd + 0.02, "dark_wood", "#4a3424", yaw)            # a show-wood plinth all round
+    px, pz = at(0, -Dd / 2 + 0.005)
+    for k in range(5):                                                              # buttoned back: a row of buttons, the cloth puckered
+        bx, bz = at(-L / 2 + L * (k + 0.5) / 5, -Dd / 2 - 0.003)
+        r.ball(bx, 0.6, bz, 0.018, "plain", "#3a2a1a")
     for s in (-1, 1):
         px, pz = at(s * (L / 2 - 0.08), 0)
         r.box(px, 0.42, pz, 0.16, 0.2, Dd, tex, col, yaw)
@@ -2052,7 +2271,7 @@ def common_room():
         r.prop("armchair_01", x, z, 0.0, yaw, 1.0)
         r.prop("pillow", x, z, 0.5, yaw, 0.7)
     x, z, w, d, h, _ = furn(m, "sofa")
-    sofa(r, x, z, w, d, "s", "#6a5a3a")
+    sofa(r, x, z, w, d, "s", "#8a6e4a")
     r.box(x + 0.5, 0.52, z + 0.05, 0.6, 0.03, 0.5, "wool_rug", "#a86a4a", 20)        # a knitted throw
     x, z, w, d, h, _ = furn(m, "low table")
     r.table(x, z, w, d, h, "dark_wood", "#6a4a30")
@@ -2282,6 +2501,22 @@ def tide_cistern():
         r.box(x + s * 0.15, 0.16, z, 1.2, 0.03, 0.06, "oak", "#c8a880", s * 8)
     r.prop("lantern_01", x + 0.4, z, 0.14, 0, 1.2)
     r.light(x + 0.4, 0.5, z, "#ffc070", 0.4, 2.5, 0.4)
+    x, z, w, d, h, _ = furn(m, "stone bench")                # a worn stone bench with a folded blanket, under a lamp
+    r.box(x, 0.0, z, w, h - 0.08, d, "rustic_stone_wall", "#8a948f")
+    r.box(x, h - 0.08, z, w + 0.08, 0.08, d + 0.06, "rustic_stone_wall", "#a4aca8")
+    r.box(x - 0.4, h, z, 0.6, 0.05, 0.4, "linen", "#8a5a4a", 6)
+    r.prop("lantern_01", x + 0.6, z, 0.14, 0, h)
+    r.light(x + 0.6, 0.8, z + 0.2, "#ffc070", 0.5, 3.0, 0.4)
+    for nm in ("barrel", "barrel2"):                         # two salt barrels with iron hoops, and a crate with a coiled rope
+        x, z, w, d, h, _ = furn(m, nm)
+        r.cyl(x, 0, z, 0.3, 0.3, h, "oak", "#5a4028")
+        for hy in (0.15, 0.6):
+            r.cyl(x, hy, z, 0.31, 0.31, 0.03, "cast_iron", "#3a3836")
+    x, z, w, d, h, _ = furn(m, "crate")
+    r.box(x, 0, z, w, h, d, "wooden_panels", "#7a5a38", 8)
+    r.cyl(x, h, z, 0.2, 0.2, 0.08, "linen", "#b8a070")
+    for k in range(5):                                       # damp weed low on the north wall
+        r.box(1.2 + k * 1.8, 0.0, 0.03, 0.5, 0.35, 0.02, "plain", "#2f4a3a")
     r.life("motes", 5.0, 1.6, 2.0, 1.5, 0.5, 0.6)
     return r
 
@@ -2312,6 +2547,18 @@ def deep_stacks():
         r.light(lx, H - 0.9, lz, "#ffc880", 0.7, 4.5, 0.2)
     r.life("motes", 6.0, 1.8, 4.4, 4.0, 0.6, 2.4)
     r.life("moths", 6.0, 2.6, 4.4, 0.6, 2)
+    x, z, w, d, h, _ = furn(m, "reading chair")             # the reading chair at the end of the south aisle, its lamp and its pile
+    r.box(x, 0, z, 1.3, 0.012, 1.2, "wool_rug", "#6a3a32")
+    r.box(x + 0.05, 0.36, z - 0.05, 0.5, 0.06, 0.5, "wool_rug", "#6a3a2a", 0, True)
+    r.prop("armchair_01", x, z, 0.0, 250, 1.0)
+    r.box(x + 0.05, 0.5, z - 0.05, 0.5, 0.03, 0.55, "wool_rug", "#a86a4a", 15)        # a knitted throw
+    r.cyl(x - 0.55, 0.0, z - 0.55, 0.12, 0.12, 0.03, "brass_aged", "#c09040")          # a brass standard lamp with a green shade
+    r.cyl(x - 0.55, 0.03, z - 0.55, 0.015, 0.015, 1.35, "brass_aged", "#c09040")
+    r.cyl(x - 0.55, 1.3, z - 0.55, 0.2, 0.09, 0.2, "plain", "#3a6a4a")
+    r.light(x - 0.55, 1.25, z - 0.55, "#ffd08a", 0.8, 4.0, 0.15)
+    r.prop("book_stack", x - 0.1, z + 0.55, 0.0, 30, 1.0)
+    r.prop("cocoa_mug", x - 0.1, z + 0.55, 0.22)
+    r.life("steam", x - 0.1, 0.32, z + 0.55)
     r.life("cat", 10.8, 0.0, 2.3, 90, "#e0a060")
     return r
 
@@ -2320,7 +2567,7 @@ def bindery():
     r = Room("bindery")
     m = MAZE.ROOMS[r.id]
     W, D, H = m["W"], m["D"], m["H"]
-    phase_base(r, m, "old_wood_floor", "#c0a080", "plaster_limewash", "#ece0c8", "#dccfb4")
+    phase_base(r, m, "old_wood_floor", "#c0a080", "plaster_limewash", "#e0cfae", "#d4c4a4", panel="#8a6a4a")
     x, z, w, d, h, _ = furn(m, "sewing frame")               # the sewing frame: a bed, two screws, the cords, a book on it
     r.box(x, 0.0, z, w, 0.8, d, "oak", "#a88060")
     r.box(x, 0.8, z, w + 0.1, 0.06, d + 0.05, "oak", "#b89070")
@@ -2368,6 +2615,57 @@ def bindery():
     r.light(3.6, 1.4, 3.2, "#ffc880", 0.8, 4.0, 0.3)
     r.life("motes", 3.4, 1.7, 2.4, 1.2, 0.6, 0.8)
     r.life("cat", 1.0, 0.0, 2.6, 60, "#3a3634")
+    # a low room made warm: a rug between the frame and the bench, a hanging lamp, a glue stove, thread and paper on the walls, a chair for the binder
+    r.box(3.8, 0.01, 2.2, 4.0, 0.015, 1.1, "wool_rug", "#7a3a30")
+    r.box(3.8, 0.015, 2.2, 3.6, 0.01, 0.8, "wool_rug", "#c8a060")
+    r.prop("lantern_hanging", 3.8, 2.2, H - 0.7, 0, 0.7)
+    r.light(3.8, H - 0.9, 2.2, "#ffc880", 0.8, 4.5, 0.2)
+    r.box(6.55, 0, 2.3, 0.5, 0.5, 0.5, "cast_iron", "#2e2c2a")               # the glue stove
+    r.cyl(6.55, 0.5, 2.3, 0.15, 0.13, 0.18, "copper_hammered")
+    r.life("steam", 6.55, 0.72, 2.3)
+    r.box(6.55, 0.1, 2.05, 0.2, 0.2, 0.02, "glow", "#ff9a48")
+    r.light(6.55, 0.5, 2.3, "#ff9a58", 0.4, 2.2, 0.5)
+    sx, sy, sz = r.shelf("s", 4.2, 1.6, 1.8, W, D)                          # spools of thread and a ream of paper
+    for k, col in enumerate(["#c84a3a", "#3a6a8a", "#e8d8a8", "#4a7a4a", "#8a3a6a"]):
+        r.cyl(sx - 0.7 + k * 0.16, sy, sz, 0.04, 0.04, 0.09, "linen", col)
+    r.box(sx + 0.5, sy, sz, 0.3, 0.1, 0.22, "plain", "#ece4d0")
+    sx, sy, sz = r.shelf("n", 1.4, 1.5, 1.2, W, D)
+    r.books(sx, sy, sz, 1.0, "x", tall=0.2)
+    chair(r, 5.2, 2.7, "n", "oak", "#a88060", "#3a5a4a")                   # a chair at the sewing frame
+    r.life("motes", 3.5, 1.6, 2.5, 2.5, 0.6, 1.6)
+    # a working bindery: the stove's pipe, a case of finished books, a plan chest of paper, a drying line, a tool board, marbled sheets framed
+    r.cyl(6.78, 0.5, 2.3, 0.06, 0.06, H - 0.5, "cast_iron", "#2e2c2a")
+    r.box(6.8, 0, 0.9, 0.3, 0.02, 1.4, "dark_wood", "#2a1e14", 0, True)
+    bookcase(r, 6.8, 0.9, 1.4, 0.34, 2.3, "w", "dark_wood", "#5a4030")
+    r.box(1.15, 0, 0.45, 1.3, 0.02, 0.66, "dark_wood", "#2a1e14", 0, True)
+    r.cupboard(1.15, 0.45, 1.3, 0.7, 0.9, "s", "oak", "#8a6a48", 3)
+    for k in range(3):
+        r.box(1.0 + k * 0.08, 0.9 + k * 0.03, 0.45, 0.5, 0.03, 0.4, "plain", ["#ece4d0", "#d8c8e0", "#c8dcd0"][k], k * 6)
+    r.prop("oil_lamp_vintage", 1.6, 0.4, 0.9, 0, 0.45)
+    r.light(1.6, 1.3, 0.6, "#ffc880", 0.6, 3.0, 0.3)
+    r.rod(3.9, 2.42, 4.55, 3.4, "x", "linen", "#b8a47a", 0.006)               # the drying line: fresh sheets and marbled endpapers pegged up
+    for k in range(9):
+        col = ["#f2ead8", "#ece2c8", "#c8a8b8", "#f2ead8", "#a8c0c8", "#ece2c8", "#d8c090", "#f2ead8", "#b8c8a0"][k]
+        r.box(2.5 + k * 0.35, 2.08, 4.55, 0.24, 0.33, 0.004, "plain", col, r.rng.uniform(-8, 8))
+        r.box(2.5 + k * 0.35, 2.39, 4.55, 0.02, 0.05, 0.015, "oak", "#c8a880")
+    r.box(2.0, 1.2, D - 0.045, 1.3, 0.75, 0.03, "oak", "#6a4a30")              # the tool board: folders, awls, a saw, shears, a hammer
+    for k in range(4):
+        r.box(1.5 + k * 0.1, 1.5, D - 0.065, 0.03, 0.22, 0.01, "plain", "#ece4d0")
+    for k in range(3):
+        r.box(1.95 + k * 0.09, 1.55, D - 0.065, 0.012, 0.16, 0.012, "cast_iron", "#3a3632")
+        r.cyl(1.95 + k * 0.09, 1.71, D - 0.065, 0.02, 0.02, 0.08, "oak", "#a88060")
+    r.box(2.42, 1.5, D - 0.065, 0.3, 0.1, 0.008, "cast_iron", "#5a5650")
+    r.box(2.52, 1.6, D - 0.065, 0.1, 0.05, 0.02, "oak", "#a88060")
+    r.box(1.7, 1.28, D - 0.065, 0.03, 0.2, 0.02, "oak", "#a88060")
+    r.box(1.7, 1.46, D - 0.065, 0.12, 0.05, 0.04, "cast_iron", "#3a3632")
+    r.box(2.2, 1.28, D - 0.065, 0.04, 0.2, 0.008, "cast_iron", "#5a5650", 0, False, "", 0)
+    for z_, cols in ((0.9, ("#3a5a7a", "#c8a868")), (4.1, ("#7a3a4a", "#d8c8a8"))):
+        r.box(0.045, 1.25, z_, 0.03, 0.72, 0.56, "oak", "#5a3a28")
+        r.box(0.062, 1.3, z_, 0.008, 0.62, 0.46, "plain", cols[0])
+        for k in range(5):
+            r.box(0.068, 1.36 + k * 0.11, z_ + r.rng.uniform(-0.08, 0.08), 0.004, 0.04, r.rng.uniform(0.18, 0.3), "plain", cols[1])
+    r.box(4.6, 0, 4.2, 0.5, 0.36, 0.4, "oak", "#8a6a48", -10, True)           # a crate of offcuts with a basket-warm blanket for the cat
+    r.box(4.6, 0.36, 4.2, 0.46, 0.05, 0.36, "wool_rug", "#4a5a7a", -10)
     return r
 
 
@@ -2475,7 +2773,7 @@ def scriptorium():
     r = Room("scriptorium")
     m = MAZE.ROOMS[r.id]
     W, D, H = m["W"], m["D"], m["H"]
-    phase_base(r, m, "old_wood_floor", "#c8a888", "plaster_limewash", "#efe4cc", "#e0d4b8")
+    phase_base(r, m, "old_wood_floor", "#c8a888", "plaster_limewash", "#e4d4b4", "#d8c8a8", panel="#8a6a4a")
     for k, nm in enumerate(("desk a", "desk b", "desk c")):  # slanted copying desks, each with its work half done
         x, z, w, d, h, _ = furn(m, nm)
         r.box(x, 0, z, w, 0.06, d, "oak", "#a88060")
@@ -2515,6 +2813,55 @@ def scriptorium():
     r.prop("chandelier_02", W / 2, D / 2, H - 0.9, 0, 0.8)
     r.light(W / 2, H - 1.1, D / 2, "#ffd8a0", 0.6, 6.0, 0.1)
     r.life("cat", 8.2, 0.0, 5.3, 200, "#c8b8a0")
+    # window seats under the tall south windows (cushioned, to look out at the rain from), a long rug in the aisle, lamps hung for the grey days
+    for wx in (3.0, 6.5):
+        r.box(wx, 0.0, D - 0.3, 1.8, 0.42, 0.44, "oak", "#a88060")
+        r.box(wx, 0.42, D - 0.3, 1.7, 0.08, 0.4, "linen", "#3a4a6a")
+        r.box(wx - 0.6, 0.5, D - 0.2, 0.36, 0.2, 0.14, "linen", "#c8b890", 0, False, "", 20)
+    r.box(4.5, 0.01, 3.95, 6.4, 0.015, 1.1, "wool_rug", "#5a3a34")
+    r.box(4.5, 0.015, 3.95, 6.0, 0.01, 0.8, "wool_rug", "#b89868")
+    for (lx, lz) in [(2.2, 4.0), (6.8, 3.9)]:
+        r.prop("lantern_hanging", lx, lz, H - 0.7, 0, 0.7)
+        r.light(lx, H - 0.9, lz, "#ffc880", 0.7, 4.5, 0.2)
+    r.prop("candle_pillar", 2.45, D - 0.3, 0.5)                              # a candle and a book on the seat, a mug on the other
+    r.life("flame", 2.45, 0.5 + 0.124, D - 0.3, 0.5)
+    r.prop("book_5_history_of_wrenhaven", 6.9, D - 0.3, 0.5, 30, 0.9)
+    r.life("motes", 4.5, 1.8, 3.0, 3.0, 0.6, 1.8)
+    # the copyists' fire on the west wall (the room's small fire you hear), an armchair by it, book cases by the door, curtains, framed leaves
+    hz = 1.45
+    r.box(0.22, 0, hz, 0.44, H, 1.7, "rustic_stone_wall", "#c8b8a0", 0, True)
+    r.box(0.45, 0.08, hz, 0.03, 0.85, 0.95, "plain", "#1e1a18")
+    r.box(0.47, 0.08, hz, 0.02, 0.3, 0.7, "glow", "#ff8a40")
+    r.box(0.72, 0, hz, 0.56, 0.08, 1.5, "rustic_stone_wall", "#b8a890")
+    r.box(0.52, 1.25, hz, 0.36, 0.08, 1.9, "dark_wood", "#5a3a28")
+    for k, lz in enumerate([-0.2, 0.0, 0.2]):
+        r.cyl(0.6, 0.1 + (k % 2) * 0.1, hz + lz - 0.25, 0.055, 0.055, 0.5, "dark_wood", "#4a3020", 90, yaw=k * 12 - 12)
+    r.life("flame", 0.62, 0.26, hz - 0.15, 1.3)
+    r.life("flame", 0.62, 0.24, hz + 0.15, 1.1)
+    r.life("smoke", 0.6, 0.9, hz)
+    r.light(1.2, 0.5, hz, "#ff8a40", 1.4, 4.5, 0.8)
+    r.candle(0.55, 1.33, hz - 0.7, "candle_taper")
+    r.candle(0.55, 1.33, hz + 0.7, "candle_taper")
+    r.prop("book_stack", 0.52, hz - 0.3, 1.33, 20, 0.8)
+    r.prop("brass_vase_03", 0.52, hz + 0.3, 1.33, 0, 0.9)
+    r.prop("armchair_01", 1.75, 0.8, 0.0, 115, 1.0, 0.42)
+    r.prop("pillow", 1.75, 0.8, 0.5, 115, 0.7)
+    r.box(1.5, 0.008, 1.45, 1.3, 0.012, 1.7, "wool_rug", "#7a3a30")
+    for (bx, bw) in ((3.05, 1.1), (7.0, 2.6)):
+        r.box(bx, 0, 0.2, bw, 0.02, 0.3, "dark_wood", "#2a1e14", 0, True)
+        bookcase(r, bx, 0.2, bw, 0.34, 2.5, "s", "dark_wood", "#5a4030")
+    for wx in (3.0, 6.5):                                                    # green wool curtains drawn back from the tall windows
+        for sgn in (-1, 1):
+            r.box(wx + sgn * 1.04, 0.95, D - 0.08, 0.26, 2.0, 0.06, "wool_rug", "#3a5a4a")
+            r.box(wx + sgn * 1.04, 0.95, D - 0.11, 0.1, 2.0, 0.04, "wool_rug", "#2e4a3c")
+        r.rod(wx, 2.98, D - 0.09, 2.5, "x", "brass_aged", "#d0a858", 0.012)
+    for z_, ini in ((0.9, "#a83a2a"), (4.95, "#2a4a8a")):                   # illuminated leaves framed on the east wall
+        r.box(W - 0.045, 1.35, z_, 0.03, 0.78, 0.6, "oak", "#5a3a28")
+        r.box(W - 0.062, 1.4, z_, 0.008, 0.68, 0.5, "plain", "#f2ead8")
+        r.box(W - 0.068, 1.88, z_ - 0.14, 0.004, 0.14, 0.14, "plain", ini)
+        r.box(W - 0.07, 1.92, z_ - 0.14, 0.004, 0.06, 0.06, "brass_aged", "#e0c060")
+        for k in range(6):
+            r.box(W - 0.068, 1.48 + k * 0.065, z_ + (0.0 if k < 5 else 0.07), 0.004, 0.012, 0.38 if k < 5 else 0.24, "plain", "#3a3028")
     return r
 
 
