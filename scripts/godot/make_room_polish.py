@@ -871,18 +871,11 @@ def ivy(r, m, n=10, top=3.2, open_=""):
             continue
         n -= 1
         h = rng.uniform(1.4, top)
-        for k in range(int(h * 22)):
-            y = rng.uniform(0.05, h) ** 1.0
-            spread = 0.75 * (1.0 - 0.6 * y / h)                    # wide at the foot, a few runners up top
-            a = along + rng.gauss(0, spread / 2)
-            sz = rng.uniform(0.09, 0.17)
-            c = rng.choice(GREENS)
-            off = rng.uniform(0.02, 0.07)                          # leaves stand off the wall at different depths
-            spin = rng.uniform(-40, 40)
-            if wall in "ns":
-                r.box(a, y, off if wall == "n" else D - off, sz, sz * 0.85, 0.012, "plain", c, spin * 0.3, tilt=spin)
-            else:
-                r.box(off if wall == "w" else W - off, y, a, 0.012, sz * 0.85, sz, "plain", c, spin * 0.3, tilt=spin)
+        # small leaves pressed nearly flat on the stone, made in room_polish.gd into the room's one leaf mesh
+        # (boxes standing off the wall read as card): [x, z of the patch's foot on the wall, wall's outward x, z, height, leaves, seed, colours]
+        nx, nz = {"n": (0, 1), "s": (0, -1), "w": (1, 0), "e": (-1, 0)}[wall]
+        x, z = (along, 0.0 if wall == "n" else D) if wall in "ns" else (0.0 if wall == "w" else W, along)
+        r.d.setdefault("ivies", []).append([r2(x), r2(z), nx, nz, r2(h), int(h * 70), rng.randrange(1 << 30), GREENS])
 
 
 def moss_edges(r, m, n=10):
@@ -1233,8 +1226,26 @@ def tree_court():
         x, z = 5.5 + math.cos(a) * 2.0, 5.5 + math.sin(a) * 2.0
         r.prop("lantern_hanging", x, z, 3.4)
         r.light(x, 3.55, z, "#ffc070", 0.8, 4.0, 0.3)
-    r.life("cat", 7.3, 0.42, 5.5, 0, "#6a5a4a")
-    r.prop("teacup_saucer", 5.5, 7.5, 0.42)
+    # the yew's trunk: bark, and roots that grip the flags
+    r.mat("trunk", "dark_wood", "#7a6450", 2.5)
+    for k in range(7):
+        a = k * 2 * math.pi / 7 + 0.3
+        L = 0.9 + (k % 3) * 0.15
+        r.cyl(5.5 + math.cos(a) * 0.78, 0.07 - L / 2, 5.5 + math.sin(a) * 0.78, 0.17, 0.04, L, "dark_wood", "#86705a", 98, "", False,
+              90 - math.degrees(a))
+    # the ring bench: oak slats on iron legs all round the trunk, not a flat disc
+    r.hide("ring$", "ringin$")
+    seg = 24
+    for k in range(seg):
+        a = (k + 0.5) * 2 * math.pi / seg
+        for rr in (1.56, 1.69, 1.82):
+            L = 2 * math.pi * rr / seg * 0.94
+            r.box(5.5 + math.cos(a) * rr, 0.4, 5.5 + math.sin(a) * rr, L, 0.035, 0.1, "oak", "#a88058", -(math.degrees(a) + 90))
+        if k % 2 == 0:
+            for rr in (1.6, 1.8):
+                r.box(5.5 + math.cos(a) * rr, 0.0, 5.5 + math.sin(a) * rr, 0.04, 0.4, 0.04, "cast_iron", "#2e2c2a", 90 - math.degrees(a))
+    r.life("cat", 7.3, 0.44, 5.5, 0, "#6a5a4a")
+    r.prop("teacup_saucer", 5.5, 7.5, 0.44)
     sx, sz = 7.17, 3.38
     r.box((5.5 + sx) / 2 + 0.1, 3.82, (5.5 + sz) / 2 - 0.1, 3.1, 0.2, 0.2, "dark_wood", "#6a5038", 52)       # the bough
     for dx in (-0.27, 0.27):
