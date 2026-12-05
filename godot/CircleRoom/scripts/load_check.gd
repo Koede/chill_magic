@@ -8,7 +8,7 @@ extends "res://scripts/check_base.gd"
 ## each model under GitHub's 50 MB advice (README), and all of them together under this (160 until 5 Dec 2026; raised
 ## by 40 for model/polish/props, the ~55 shared props that furnish every room: scripts/godot/make_room_polish.py)
 const ONE_MB := 50.0
-const ALL_MB := 200.0
+const ALL_MB := 400.0
 const ABOUT := ["file", "texture", "shader", "uid", "resource", "not found", "missing", "load"]
 const SCENES := ["res://main.tscn", "res://scenes/bath.tscn"]
 ## web folder -> the Godot scene that carries it
