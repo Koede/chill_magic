@@ -48,6 +48,8 @@ for rid in mazes:
             ok(f"{rid}/{dk}: a thing in the room to press E at", dj["thing"] in words, dj["thing"])
         if dj.get("to") and "/" in dj["to"]:      # (a bare name, "circle", is a room that is not in the castle graph)
             there, door = dj["to"].split("/")
+            if there == "circle":      # the circle room's own doors are not in castle.json
+                continue
             back = castle.get(there, {}).get("doors", {}).get(door, {})
             ok(f"{rid}/{dk}: leads to a door of {there} with an arrival spot", "arrive" in back, dj["to"])
             if there in mazes and back.get("to"):
