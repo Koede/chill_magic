@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Rudimentary rooms for the residents who had no room yet: Kitchen, Laundry, Infirmary, Headmaster's Office, Bell Tower,
-Boathouse, Post Room and the Cove Hut. Each is a plain box room (floor, four walls, ceiling, a door, a few boxy props, warm
+"""Rudimentary rooms for the residents who had no room yet: Laundry, Infirmary, Headmaster's Office, Bell Tower,
+Boathouse, Post Room and the Cove Hut (the Kitchen was one until Dec 2026; it is now exported from web/kitchen by
+scripts/godot/export_rooms.py). Each is a plain box room (floor, four walls, ceiling, a door, a few boxy props, warm
 lights) written in the same format scripts/godot/export_rooms.py makes for the other wings: model/wings/<id>.glb + .json.
 wing.gd, wing_walk.gd and residents.gd load them exactly as they load the Entrance Hall. They are placeholders to be
 replaced by real builds: the point is that every resident has a place to stand. Edit ROOMS below and re-run:
@@ -23,12 +24,6 @@ def hexc(h):
 # name, title, where, intro, W (x), D (z), H, floor, wall, light colour, props, extra lights
 # prop: (label, x, z, w, d, h, colour, y0)   x,z = centre; solid props block the walk grid
 ROOMS = {
-    "kitchen": dict(title="The Kitchen", where="Ground floor, west of the Dining Hall", W=7.0, D=5.5, H=3.2,
-        intro="Warm and busy: a black range, copper pans on hooks, and something always simmering. (A rudimentary room, for now.)",
-        floor="#6a4a34", wall="#a58a66", light="#ffb36b",
-        props=[("range", 3.5, 0.7, 2.2, 0.8, 1.0, "#2a2623", 0), ("worktable", 3.5, 3.3, 2.6, 1.0, 0.9, "#8a6a44", 0),
-               ("dresser", 0.5, 2.8, 0.5, 2.4, 2.0, "#6d4e30", 0), ("larder", 6.5, 2.0, 0.5, 2.2, 2.0, "#5e4630", 0),
-               ("sink", 6.5, 4.6, 0.6, 1.2, 0.9, "#9a9a92", 0), ("stool", 2.0, 4.2, 0.4, 0.4, 0.5, "#7a5a38", 0)]),
     "laundry": dict(title="The Laundry", where="Ground floor, behind the Baths", W=6.0, D=5.0, H=3.0,
         intro="Steam, soap and a long drying line of linen. (A rudimentary room, for now.)",
         floor="#8a8a84", wall="#b8b2a2", light="#ffd9a0",

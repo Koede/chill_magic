@@ -52,7 +52,7 @@
   const runTimers = () => { vnow += DT; for (;;) { const t = timers.filter(t => t.at <= vnow).sort((a, b) => a.at - b.at)[0]; if (!t) break; timers.splice(timers.indexOf(t), 1); try { t.fn(); } catch (e) { console.warn(e); } } };
 
   // ---------------------------------------------------------------- one adapter for each of the three web engines
-  const A = HALLS ? await halls() : ID === 'garden' ? await court() : ID === 'library' ? await library() : await tower();
+  const A = HALLS ? await halls() : ID === 'garden' ? await court() : ID === 'library' ? await library() : ID === 'kitchen' ? await cozy() : await tower();
 
   // web/halls/common.js: the Entrance Hall. Its stair is walked on the web; here it is a thing you use, filmed like the library's spiral.
   async function halls() {
@@ -140,6 +140,55 @@
           o.bud = E2.flower.userData.bud; o.petals = o.bud.children.filter(c => c.userData.pe).map(c => c.userData.pe); o.petalPivots = o.bud.children.filter(c => c.userData.pe); o.budCore = E2.flower.userData.core; o.budLight = E2.flower.userData.pl;
           o.trail = E2.trail; o.ivy = E2.crawl.userData.ivy; o.reveal = E2.crawl.userData.reveal; o.rain = E2.rain.rain; }
         return o; },
+      start: () => {}
+    };
+  }
+
+  // web/shared/cozy-core.js: the Kitchen. Its things are meshes you aim at, like the tower rooms', so it is written as one ('tower' in Godot).
+  async function cozy() {
+    await until(() => window.__room && window.__room.A && window.__room.A.__frame && document.getElementById('enter'));
+    const C = window.__room.A, P = C.P, cfg = C.cfg;
+    C.soundOn = false; C.sfx = () => null; C.loop = () => {};
+    document.getElementById('enter').click();
+    window.__manual = DT;
+    const db = v => r4(20 * Math.log10(Math.max(.02, v === undefined ? .6 : v)));
+    C.sfx = (name, vol, variants) => { ev({ type: 'sfx', name: name + (variants ? '1' : ''), variants: variants || 0, db: db(vol), rate: 1 }); return null; };
+    C.note = (t, sub) => ev({ type: 'toast', text: bb(t + (sub ? '<small>' + sub + '</small>' : '')) });
+    C.page = html => ev({ type: 'read', pages: [bb(html)] });
+    C.go = (url, msg) => { const to = (url.match(/\.\.\/([^/]+)\//) || [, url])[1]; ev({ type: 'go', to }); };
+    // the steamers (the simmering pot, the kettle) puff a new sprite every few frames, so nothing would ever be still: each is
+    // made one plume of rising dots instead (wing.gd plays it like the tower rooms' puffs), shown while its steamer is on
+    const puff0 = C.puff; C.puff = (...a) => a[7] && a[7].steam ? null : puff0(...a);
+    for (const st of C.__steamers || []) {
+      const n = Math.round(6 + (st.rate || 3) * 3), seed = Array.from({ length: n }, () => Math.random());
+      const pts = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: st.color || 0xffffff, size: (st.size || .1) * 2.6, transparent: true, opacity: .3, depthWrite: false }));
+      pts.userData = { n, seed, base: new T.Vector3(st.x, st.y, st.z), spread: .07, rise: .65, speed: .38 };
+      pts.frustumCulled = false; pts.visible = !!st.on(); C.scene.add(pts);
+      C.tickers.push(() => { pts.visible = !!st.on(); });
+    }
+    const label = u => typeof u.label === 'function' ? u.label() : u.label;
+    const uses = C.__all || Object.values(C.uses);
+    const spawn = { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch };
+    const b = cfg.bounds;
+    // the bar of buttons under the room: its hours and moods (the rain and sound buttons are the castle's own)
+    const RAIN = ['off', 'drizzle', 'rain', 'storm'];
+    const buttons = [...document.querySelectorAll('#ctl button')].filter(x => !RAIN.includes(x.textContent) && x.textContent !== 'sound');
+    const moods = buttons.map((x, i) => ({ id: x.textContent.replace(/\s+/g, '_'), label: x.textContent, key: String(i + 1), apply: () => x.click() }));
+    return {
+      kit: 'tower', title: cfg.title, where: cfg.where || '', intro: cfg.intro || '', spawn, eye: 1.62, walk: 1.7, run: 3.0, fov: 70,
+      env: ['#8aa0b8', '#cdb28a', '#4a3828'], physical: false, scene: C.scene, camera: C.camera, renderer: C.renderer, ctx: C,
+      step: () => { window.__manual = DT; C.__frame(); },
+      busy: () => C.anims.length > 0 || !!C.busy,
+      things: uses.map(u => ({ rec: u, kind: 'ray', range: u.dist, label: () => label(u), enabled: () => !(u.hidden && u.hidden()), obj: u.objs.filter(o => o !== C.scene)[0], objs: u.objs.filter(o => o !== C.scene), owns: o => !o.userData.use || o.userData.use === u, use: () => { if (!C.busy) u.act(); } })),   // a teacup on the dresser is the teacup's, not the dresser's
+      sitting: () => !!C.seat, stand: () => C.standUp(),
+      view: () => ({ x: C.camera.position.x, y: C.camera.position.y, z: C.camera.position.z, yaw: C.camera.rotation.y, pitch: C.camera.rotation.x, fov: C.camera.fov }),
+      mode: () => C.seat ? 'sit' : 'walk', level: () => 0,
+      place: (x, z) => { P.x = x; P.z = z; P.vx = P.vz = 0; },
+      home: () => { if (!C.seat) { P.x = spawn.x; P.z = spawn.z; P.yaw = spawn.yaw; P.pitch = spawn.pitch; } },
+      levels: [{ y: 0 }], bounds: { x0: b[0], z0: b[1], x1: b[2], z1: b[3] },
+      walkable: (x, z) => !C.blocked(x, z), floor: () => 0,
+      moods,      // the room opens as the web page does: the morning bake
+      named: () => ({ spoons: C.uses.spoons ? C.uses.spoons.objs : [] }),     // wing_kitchen.gd lays them down when they rest
       start: () => {}
     };
   }
@@ -358,7 +407,7 @@
     if (A.prepare) A.prepare(i); else A.home();
     if (HALLS) { runTimers(); A.step(); }
     if (t.pos) { entry.pos = arr(t.pos().toArray()); if (!A.prepare) A.place(t.pos().x, t.pos().z + .6); }
-    if (t.obj) { const own = reg.get(t.obj); if (own) entry.root = own.id; const ids = []; t.obj.traverse(o => { const r = reg.get(o); if (r && o.isMesh) ids.push(r.id); }); entry.nodes = ids; }
+    if (t.obj) { const own = reg.get(t.obj); if (own) entry.root = own.id; const ids = []; for (const ob of t.objs || [t.obj]) ob.traverse(o => { const r = reg.get(o); if (r && o.isMesh && !ids.includes(r.id) && (!t.owns || t.owns(o))) ids.push(r.id); }); entry.nodes = ids; }
     for (let k = 0; k < 10; k++) { runTimers(); A.step(); }
     const history = [];
     for (let n = 0; n < 14; n++) {
@@ -378,7 +427,7 @@
 
   // ---------------------------------------------------------------- the model
   say('writing the model');
-  const matCache = new Map(), images = new Map(), rough = new Map(), instances = [], points = [], lines = [], sprites = [], glows = [], shaders = [], lightList = [];
+  const pictures = [], matCache = new Map(), images = new Map(), rough = new Map(), instances = [], points = [], lines = [], sprites = [], glows = [], shaders = [], lightList = [];
   const shareImage = t => { if (!t || !t.image || !t.image.src) return; const first = images.get(t.image.src); if (first) t.image = first; else images.set(t.image.src, t.image); };
   // glTF keeps roughness in green and metalness in blue: a grey roughness picture would dull every metal
   const roughTex = t => { if (!t || !t.image || !t.image.width) return t; const key = t.image; let c = rough.get(key);
@@ -439,7 +488,7 @@
       else if (m && g.attributes.position) { n = new T.Mesh(cleanGeo(g), (() => { const c = cleanMat(m).clone(); c.name = 'fx_add_' + r.id; return c; })()); meshes++; }
     } else if (o.isSprite) { const size = arr(o.getWorldScale(new T.Vector3()).toArray());
       if (m.blending === T.AdditiveBlending) glows.push({ n: r.id, color: lin(m.color), alpha: r4(s.a), center: arr(o.center.toArray()) });
-      else sprites.push({ n: r.id, color: lin(m.color), alpha: r4(s.a), image: texData(m.map), size });
+      else { const im = texData(m.map); let k = pictures.indexOf(im); if (k < 0) { k = pictures.length; pictures.push(im); } sprites.push({ n: r.id, color: lin(m.color), alpha: r4(s.a), pic: k, size }); }   // one copy of each picture, however many sprites wear it
     } else if (o.isPoints) { const g = o.geometry, p = g.attributes.position;
       if (o.userData.seed) points.push({ n: r.id, puff: { count: o.userData.n, base: arr(o.userData.base.toArray()), spread: o.userData.spread, rise: o.userData.rise, speed: o.userData.speed, seed: arr(o.userData.seed) }, size: m.size, color: lin(m.color), opacity: r4(m.opacity), additive: m.blending === T.AdditiveBlending });
       else if (p && p.count) { const c = g.attributes.color; points.push({ n: r.id, pos: b64(new Float32Array(p.array.subarray(0, p.count * 3))), col: c && m.vertexColors ? b64(new Float32Array(c.array.subarray(0, c.count * 3))) : '', size: m.size, attenuate: !!m.sizeAttenuation, color: m.color ? lin(m.color) : [1, 1, 1], opacity: r4(m.opacity === undefined ? 1 : m.opacity), additive: m.blending === T.AdditiveBlending }); }
@@ -466,7 +515,7 @@
     id: ID, kit: A.kit, title: A.title, where: A.where, intro: A.intro, physical: A.physical,
     spawn: { x: r4(A.spawn.x), z: r4(A.spawn.z), yaw: r4(A.spawn.yaw), pitch: r4(A.spawn.pitch) }, eye: A.eye, walk: A.walk, run: A.run, fov: A.fov, env: A.env || null,
     grid: { cell: CELL, x0: B.x0, z0: B.z0, nx, nz, levels: A.levels.map((l, i) => ({ y: l.y, cells: grid0[i] })), heights: anyH ? heights : [] },
-    named, start: environment(), lights: lightList, glows, sprites, points, lines, instances, shaders, spins, sways, hidden, labels: startLabels, enabled: startEnabled, ix, moods
+    named, start: environment(), lights: lightList, glows, sprites, pictures, points, lines, instances, shaders, spins, sways, hidden, labels: startLabels, enabled: startEnabled, ix, moods
   };
   const opts = { binary: true, onlyVisible: false, maxTextureSize: 1024 };
   const buf = await new Promise((res, rej) => { try { if (HALLS) new Exporter().parse(root, res, rej, opts); else new T.GLTFExporter().parse(root, res, opts); } catch (e) { rej(e); } });
