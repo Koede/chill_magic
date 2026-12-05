@@ -50,9 +50,11 @@ ROOMS = {
     "boathouse": dict(title="The Boathouse", where="Down at the cove", W=7.0, D=5.5, H=3.0,
         intro="Tar, rope and the slap of water under the boards.",
         floor="#5a4a3a", wall="#7a6a52", light="#ffd8a0",
-        props=[("boat", 3.5, 1.6, 4.2, 1.3, 0.7, "#2f4f66", 0), ("oars", 6.6, 2.5, 0.1, 2.2, 0.1, "#9a7a48", 1.4),
+        props=[("boat", 3.5, 3.0, 4.2, 1.3, 0.7, "#2f4f66", 0), ("oars", 6.6, 2.5, 0.1, 2.2, 0.1, "#9a7a48", 1.4),
                ("rope coil", 0.9, 4.4, 0.8, 0.8, 0.4, "#a08a5a", 0), ("lockers", 0.4, 2.2, 0.5, 2.2, 1.6, "#5a4630", 0),
-               ("workbench", 5.4, 4.8, 2.0, 0.7, 0.9, "#7a5a38", 0)]),
+               ("workbench", 5.2, 0.5, 2.0, 0.7, 0.9, "#7a5a38", 0),
+               ("bench", 6.65, 3.5, 0.5, 1.6, 0.5, "#a88060", 0)],
+        seats=[(6.65, 3.5, "sit on the sea bench", "Warm planks, the hull ticking as it bobs, and the open slip full of grey sea. Move to get up.")]),
     "post-room": dict(title="The Post Room", where="Beside the Entrance Hall", W=4.5, D=4.0, H=3.0,
         intro="Pigeonholes to the ceiling, a scale, and a stack of parcels tied in string.",
         floor="#6a4a34", wall="#a08a68", light="#ffc878",
@@ -170,6 +172,14 @@ def build(rid, r):
                         break
             cells.append("1" if ok else "0")
     label = "go back out"
+    sits = []
+    for (sx, sz, slabel, stext) in r.get("seats", []):
+        sits.append({"label": slabel, "enabled": True, "kind": "point", "range": 1.8, "loop": 0, "cone": 0.6, "wide": False, "level": 0,
+                     "pos": [sx - 0.5, 0.6, sz],
+                     "steps": [{"dur": 1.0, "tracks": [], "lights": [], "events": [{"t": 0, "type": "toast", "text": stext}], "labels": {},
+                                "enabled": {}, "mode": "sit", "level": 0, "label": slabel,
+                                "cam": [[0, sx - 0.9, 1.6, sz, -1.5708, 0.0], [1, sx - 0.3, 1.0, sz, -1.5708, 0.05]],
+                                "view": {"x": sx - 0.3, "y": 1.0, "z": sz, "yaw": -1.5708, "pitch": 0.05, "fov": 70}}]})
     ix = [{"label": label, "enabled": True, "kind": "point", "range": 2.4, "loop": 0, "cone": 0.6, "wide": False, "level": 0,
            "pos": [door[0], 1.0, door[1] - 0.2],
            "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [{"t": 0, "type": "go", "to": "circle"}], "labels": {},
@@ -179,7 +189,7 @@ def build(rid, r):
             "env": None, "grid": {"cell": CELL, "x0": 0, "z0": 0, "nx": nx, "nz": nz, "levels": [{"y": 0, "cells": "".join(cells)}], "heights": []},
             "named": {}, "start": {"exposure": 1.0, "bg": [0.02, 0.015, 0.012]}, "lights": lights, "glows": [], "sprites": [], "points": [],
             "lines": [], "instances": [], "shaders": [], "spins": [], "sways": [], "hidden": [],
-            "labels": [label], "enabled": [True], "ix": ix, "moods": []}
+            "labels": [label] + [q["label"] for q in sits], "enabled": [True] * (1 + len(sits)), "ix": ix + sits, "moods": []}
     (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (OUT.parents[1] / "scenes/wings" / f"{rid}.tscn").write_text(scene)
