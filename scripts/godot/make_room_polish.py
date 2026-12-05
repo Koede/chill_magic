@@ -393,6 +393,19 @@ def laundry():
         r.box(1.9 + k * 0.06, 1.4, D - 0.06, 0.015, 0.07, 0.015, "oak", "#d8c0a0")
     r.prop("ornate_mirror_01", 0.03, 4.1, 1.3, 90, 0.7)
     r.light(3.0, 2.5, 2.5, "#ffe0b0", 0.6, 5.0)
+    # rain: a second window over the tub, both streaming, and a stool by the tub to sit on
+    nx_, ny_, nz_ = r.window("n", 3.2, 1.45, 1.0, 1.0, W, D, "#c8d6e0")
+    r.life("drips", 3.2, 2.35, 0.14)
+    r.life("drips", 0.12, 2.3, 2.5)
+    r.stool(4.4, 2.3, 0.46)
+    r.box(4.4, 0.46, 2.3, 0.3, 0.04, 0.3, "linen", "#c87a6a")
+    # more lamps: a lantern on the bench, a hanging one over the line, a warm one by the window
+    r.prop("wooden_lantern", 5.3, 3.8, 0.45, 20)
+    r.life("flame", 5.3, 0.62, 3.8, 0.5)
+    r.prop("lantern_hanging", 3.0, 2.2, 2.0)
+    r.light(3.0, 2.0, 2.0, "#ffd890", 0.9, 4.0, 0.2)
+    r.light(5.2, 0.9, 3.6, "#ffcf90", 0.6, 2.4, 0.3)
+    r.light(1.2, 1.9, 4.3, "#ffe0b8", 0.5, 3.0, 0.0)
     return r
 
 
