@@ -115,6 +115,32 @@ ROUTINE = {
     "ashworth":  {"room": "dining-hall", "spot": [7.5, 0, 5.6], "face": [7.0, 3.5], "from": 17, "to": 20, "note": "Supper."},
     "ambrose":   {"room": "library", "spot": [-1.8, 0, 0.6], "face": [-2.4, -0.6], "from": 9, "to": 11, "note": "Checks the library clock."},
 }
+# Visits to the labyrinth's courts and walks (5 Dec 2026, room polish): a second, third... place in a day. Same rule as
+# ROUTINE (no walking between rooms), and no two people in one court at the same hour.
+VISITS = {
+    "reed":      [{"room": "herb-garth", "spot": [6.0, 0, 2.6], "face": [9.5, 3.0], "from": 8, "to": 12, "note": "Mornings in the herb garth, cutting for the kitchen."}],
+    "vale":      [{"room": "herb-garth", "spot": [2.5, 0, 4.6], "face": [2.5, 3.0], "from": 14, "to": 18, "note": "Very still among the thyme."}],
+    "hesketh":   [{"room": "orchard-court", "spot": [5.0, 0, 4.2], "face": [3.5, 3.0], "from": 15, "to": 17, "note": "Picking windfalls for the crumble."}],
+    "lindqvist": [{"room": "washing-court", "spot": [4.0, 0, 4.5], "face": [4.0, 3.0], "from": 9, "to": 12, "note": "Pegging out, and scolding the wind."}],
+    "park":      [{"room": "cloister-walk", "spot": [20.6, 0, 2.2], "face": [22.0, 3.2], "from": 14, "to": 17, "note": "The cloister window seat, writing."}],
+    "crane":     [{"room": "lantern-alcoves", "spot": [13.0, 0, 1.0], "face": [14.0, 0.0], "from": 19, "to": 22, "note": "Her diary, in the second alcove."}],
+    "thorne":    [{"room": "sea-terrace", "spot": [12.0, 0, 9.8], "face": [11.0, 11.7], "from": 17, "to": 20, "note": "The terrace telescope at dusk."}],
+    "holm":      [{"room": "cliff-garden", "spot": [8.0, 0, 6.2], "face": [8.0, 8.7], "from": 12, "to": 14, "note": "Lunch on the cliff bench, watching the boat."}],
+    "abernathy": [{"room": "west-corridor", "spot": [20.0, 0, 1.2], "face": [20.0, 2.4], "from": 15, "to": 16, "note": "The afternoon post round."}],
+    "tolliver":  [{"room": "fountain-court", "spot": [3.8, 0, 4.0], "face": [6.0, 5.5], "from": 14, "to": 16, "note": "Fishing leaves out of the fountain."}],
+    "sandoval":  [{"room": "founders-court", "spot": [5.4, 0, 7.2], "face": [9.5, 7.2], "from": 15, "to": 17, "note": "Reading the sundial against her watch."}],
+    "ambrose":   [{"room": "tree-court", "spot": [5.5, 0, 8.6], "face": [5.5, 5.5], "from": 16, "to": 18, "note": "Listening to the old tree creak."}],
+    "osei":      [{"room": "apiary-court", "spot": [5.0, 0, 3.6], "face": [5.0, 2.0], "from": 10, "to": 13, "note": "Checking the hives in a borrowed veil."}],
+    "moreau":    [{"room": "moonwell-pavilion", "spot": [4.0, 0, 7.6], "face": [8.0, 6.0], "from": 21, "to": 1, "note": "The moonwell, before the stars are high enough."}],
+}
+
+
+def day_of(id_):
+    """every place in a resident's day besides home: [] when none"""
+    out = [ROUTINE[id_]] if id_ in ROUTINE else []
+    return out + VISITS.get(id_, [])
+
+
 for id_, (room, spot, face, tone, note, look) in STAGE.items():
     PLACE[id_] = {"room": room, "spot": spot, "face": face, "yaw": 0, "pose": "sit" if id_ in SEATED else "stand", "tone": tone, "note": note, "fallback": "", "look": look, "patrol": PATROL.get(id_)}
 
@@ -175,7 +201,7 @@ def main():
             "look": p.get("look"),
             "wander": p.get("patrol"),
             "rain": rain_for(id_),
-            "alt": ROUTINE.get(id_),
+            "alt": day_of(id_) or None,
             "ready": p.get("ready", True),   # false holds the figure back from the room until it passes its look check
             "note": p["note"],
             "personality": src.get("personality", ""),

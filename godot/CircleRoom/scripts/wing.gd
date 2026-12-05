@@ -34,11 +34,38 @@ const AMBIENT := {
 	"kitchen": {"": [["fire/fire_hearth", -12.0], ["rain/rain_window_steady", -16.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
+	# the little rooms: their fires, the sea, the wind round the bell (5 Dec 2026)
+	"laundry": {"": [["fire/fire_small", -20.0], ["rain/rain_window_drizzle", -24.0]]},
+	"infirmary": {"": [["../sea_surf_distant", -30.0]]},
+	"headmaster-office": {"": [["../sea_surf_distant", -26.0]]},
+	"bell-tower": {"": [["../wind_storm", -32.0], ["../sea_surf_distant", -28.0]]},
+	"boathouse": {"": [["../sea_surf_distant", -14.0]]},
+	"post-room": {"": [["fire/fire_small", -30.0]]},
+	"cove-hut": {"": [["../sea_surf_distant", -15.0], ["fire/fire_small", -18.0]]},
+	# the labyrinth's courts (5 Dec 2026): the sea is louder the nearer the cliff; rain on the open flags
+	"tree-court": {"": [["../sea_surf_distant", -19.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"apiary-court": {"": [["../sea_surf_distant", -19.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"herb-garth": {"": [["../sea_surf_distant", -17.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"orchard-court": {"": [["../sea_surf_distant", -19.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"founders-court": {"": [["../sea_surf_distant", -18.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"washing-court": {"": [["../sea_surf_distant", -19.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"sea-terrace": {"": [["../sea_surf_distant", -12.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"cliff-garden": {"": [["../sea_surf_distant", -13.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"moonwell-pavilion": {"": [["../sea_surf_distant", -18.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	# its covered walks: rain on the windows, the sea far off
+	"cloister-walk": {"": [["../sea_surf_distant", -30.0], ["rain/rain_window_drizzle", -26.0]]},
+	"west-corridor": {"": [["../sea_surf_distant", -30.0], ["rain/rain_window_drizzle", -26.0]]},
+	"lantern-alcoves": {"": [["../sea_surf_distant", -30.0], ["rain/rain_window_drizzle", -26.0]]},
 }
 ## brightness by web engine: how much of its exposure, light and bounced light to keep
 ## what your feet sound like on each room's floor (rugs only in the library's reading corner, so fir there)
 const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/footstep_fir_%d", 4], "potion-lab": ["foley/footstep_stone_%d", 5],
-	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4]}
+	"greenhouse": ["foley/footstep_stone_%d", 5], "garden": ["../footstep_rug_%d", 4], "entrance-hall": ["foley/footstep_stone_%d", 5], "dining-hall": ["foley/footstep_fir_%d", 4],
+	"kitchen": ["foley/footstep_stone_%d", 5], "laundry": ["foley/footstep_stone_%d", 5], "infirmary": ["foley/footstep_fir_%d", 4],
+	"headmaster-office": ["foley/footstep_fir_%d", 4], "bell-tower": ["foley/footstep_stone_%d", 5], "boathouse": ["foley/footstep_fir_%d", 4],
+	"post-room": ["foley/footstep_fir_%d", 4], "cove-hut": ["foley/footstep_fir_%d", 4],
+	"fountain-court": ["foley/footstep_stone_%d", 5], "tree-court": ["foley/footstep_stone_%d", 5], "apiary-court": ["foley/footstep_stone_%d", 5], "herb-garth": ["foley/footstep_stone_%d", 5], "orchard-court": ["foley/footstep_stone_%d", 5], "founders-court": ["foley/footstep_stone_%d", 5],
+	"washing-court": ["foley/footstep_stone_%d", 5], "sea-terrace": ["foley/footstep_stone_%d", 5], "cliff-garden": ["foley/footstep_stone_%d", 5], "moonwell-pavilion": ["foley/footstep_stone_%d", 5], "cloister-walk": ["foley/footstep_stone_%d", 5], "west-corridor": ["foley/footstep_stone_%d", 5], "lantern-alcoves": ["foley/footstep_fir_%d", 4]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
@@ -124,7 +151,13 @@ func _ready() -> void:
 		if nodes.has(s.n):
 			sways[s.n] = s
 	Mend.floor_(self)
-	labels = data.labels.duplicate()
+	# the lived-in pass: textures, real props, small moving life (scripts/room_polish.gd, data/room_polish.json). Before
+	# you are put in the room, since its furniture takes floor
+	var polish: Node3D = load("res://scripts/room_polish.gd").new()
+	add_child(polish)
+	if not Slot.has(self, "--nopolish"):      # (the room as it was, to compare)
+		polish.setup(self, id)
+	labels =data.labels.duplicate()
 	enabled = data.enabled.duplicate()
 	cursor.resize(data.ix.size())
 	cursor.fill(0)
@@ -164,6 +197,8 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(self)
 	weather.start(start)
+	if data.moods.is_empty():
+		_ambient_sound.call_deferred("")      # a room with no hours of its own (the little rooms) still has its air and sounds
 	_recall()
 	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
 	var rhythm: Node = load("res://scripts/rhythm.gd").new()

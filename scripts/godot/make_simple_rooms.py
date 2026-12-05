@@ -3,8 +3,8 @@
 Boathouse, Post Room and the Cove Hut (the Kitchen was one until Dec 2026; it is now exported from web/kitchen by
 scripts/godot/export_rooms.py). Each is a plain box room (floor, four walls, ceiling, a door, a few boxy props, warm
 lights) written in the same format scripts/godot/export_rooms.py makes for the other wings: model/wings/<id>.glb + .json.
-wing.gd, wing_walk.gd and residents.gd load them exactly as they load the Entrance Hall. They are placeholders to be
-replaced by real builds: the point is that every resident has a place to stand. Edit ROOMS below and re-run:
+wing.gd, wing_walk.gd and residents.gd load them exactly as they load the Entrance Hall. Their textures, furniture
+models, small moving life and lights are laid over them in the game by scripts/room_polish.gd (scripts/godot/make_room_polish.py). Edit ROOMS below and re-run:
 
     python3 scripts/godot/make_simple_rooms.py
 """
@@ -25,41 +25,41 @@ def hexc(h):
 # prop: (label, x, z, w, d, h, colour, y0)   x,z = centre; solid props block the walk grid
 ROOMS = {
     "laundry": dict(title="The Laundry", where="Ground floor, behind the Baths", W=6.0, D=5.0, H=3.0,
-        intro="Steam, soap and a long drying line of linen. (A rudimentary room, for now.)",
+        intro="Steam, soap and a long drying line of linen.",
         floor="#8a8a84", wall="#b8b2a2", light="#ffd9a0",
         props=[("copper", 1.2, 1.0, 1.4, 1.4, 1.0, "#a8683a", 0), ("tub", 3.2, 1.0, 1.4, 0.9, 0.8, "#7a6a50", 0),
                ("mangle", 5.0, 1.3, 1.0, 0.8, 1.1, "#5a4630", 0), ("line", 3.0, 3.2, 4.4, 0.04, 0.04, "#d8d0c0", 2.4),
                ("basket", 1.2, 3.6, 0.9, 0.6, 0.5, "#9a7a48", 0), ("bench", 5.2, 3.8, 1.2, 0.5, 0.45, "#6d4e30", 0)]),
     "infirmary": dict(title="The Infirmary", where="First floor, east wing", W=8.0, D=5.5, H=3.2,
-        intro="Six white beds, a screen, and a shelf of tonics in neat rows. (A rudimentary room, for now.)",
+        intro="Six white beds, a screen, and a shelf of tonics in neat rows.",
         floor="#8a7a62", wall="#d8d4c8", light="#fff0d0",
         props=[(f"bed{i}", 1.2 + i * 1.2, 0.8, 0.9, 2.0, 0.55, "#ece8de", 0) for i in range(6)] +
               [("cabinet", 7.6, 3.4, 0.5, 1.6, 1.8, "#7a5a3a", 0), ("desk", 1.5, 4.7, 1.4, 0.7, 0.8, "#6d4e30", 0),
                ("screen", 4.5, 3.2, 1.6, 0.05, 1.6, "#c8b890", 0)]),
     "headmaster-office": dict(title="The Headmaster's Office", where="Second floor, above the Entrance Hall", W=6.5, D=5.5, H=3.4,
-        intro="A great cluttered desk, a globe, and a window full of sea. (A rudimentary room, for now.)",
+        intro="A great cluttered desk, a globe, and a window full of sea.",
         floor="#5a3a28", wall="#6e5a46", light="#ffbe78",
         props=[("desk", 3.2, 1.5, 2.4, 1.1, 0.8, "#4a3020", 0), ("chair", 3.2, 0.7, 0.6, 0.6, 1.0, "#3a2a20", 0),
                ("bookcase", 0.4, 2.8, 0.4, 3.6, 2.6, "#4a3020", 0), ("globe", 5.2, 1.0, 0.7, 0.7, 1.2, "#7a6a3a", 0),
                ("armchair", 5.2, 4.2, 0.9, 0.9, 0.9, "#6a2a2a", 0), ("rug", 3.2, 3.2, 3.0, 2.0, 0.02, "#7a3030", 0)]),
     "bell-tower": dict(title="The Bell Tower", where="The top of the north tower", W=4.5, D=4.5, H=4.5,
-        intro="The great bell hangs above, and the clockwork ticks beside you. (A rudimentary room, for now.)",
+        intro="The great bell hangs above, and the clockwork ticks beside you.",
         floor="#6a6a68", wall="#8a8a84", light="#ffd090",
         props=[("clockwork", 2.25, 0.5, 1.6, 0.6, 1.6, "#6a5030", 0), ("bell", 2.25, 2.25, 1.2, 1.2, 1.2, "#a07a30", 2.8),
                ("rope", 2.25, 2.25, 0.08, 0.08, 2.8, "#8a7a5a", 0), ("winding bench", 3.9, 3.7, 0.9, 0.5, 0.5, "#6d4e30", 0)]),
     "boathouse": dict(title="The Boathouse", where="Down at the cove", W=7.0, D=5.5, H=3.0,
-        intro="Tar, rope and the slap of water under the boards. (A rudimentary room, for now.)",
+        intro="Tar, rope and the slap of water under the boards.",
         floor="#5a4a3a", wall="#7a6a52", light="#ffd8a0",
         props=[("boat", 3.5, 1.6, 4.2, 1.3, 0.7, "#2f4f66", 0), ("oars", 6.6, 2.5, 0.1, 2.2, 0.1, "#9a7a48", 1.4),
                ("rope coil", 0.9, 4.4, 0.8, 0.8, 0.4, "#a08a5a", 0), ("lockers", 0.4, 2.2, 0.5, 2.2, 1.6, "#5a4630", 0),
                ("workbench", 5.4, 4.8, 2.0, 0.7, 0.9, "#7a5a38", 0)]),
     "post-room": dict(title="The Post Room", where="Beside the Entrance Hall", W=4.5, D=4.0, H=3.0,
-        intro="Pigeonholes to the ceiling, a scale, and a stack of parcels tied in string. (A rudimentary room, for now.)",
+        intro="Pigeonholes to the ceiling, a scale, and a stack of parcels tied in string.",
         floor="#6a4a34", wall="#a08a68", light="#ffc878",
         props=[("pigeonholes", 2.25, 0.3, 3.6, 0.4, 2.4, "#5a4030", 0), ("counter", 2.25, 2.0, 2.6, 0.7, 1.0, "#7a5a38", 0),
                ("parcels", 0.8, 3.3, 1.0, 0.8, 0.7, "#b09468", 0), ("scale", 3.0, 2.0, 0.4, 0.4, 1.2, "#a07a30", 1.0)]),
     "cove-hut": dict(title="The Cove Hut", where="On the shingle, below the cliff path", W=4.5, D=4.0, H=2.8,
-        intro="Crab pots stacked to the rafters and a kettle always on. (A rudimentary room, for now.)",
+        intro="Crab pots stacked to the rafters and a kettle always on.",
         floor="#6a5a46", wall="#7a6a58", light="#ffd090",
         props=[("pots", 0.8, 1.0, 1.2, 1.2, 1.4, "#8a6a38", 0), ("stove", 3.8, 0.7, 0.7, 0.7, 1.0, "#2a2623", 0),
                ("table", 2.2, 2.8, 1.4, 0.8, 0.8, "#7a5a38", 0), ("net", 0.2, 2.8, 0.1, 2.0, 1.8, "#9a9060", 0.4),

@@ -89,6 +89,10 @@ python3 scripts/make_props.py       # assets/props (needs NumPy, Pillow; uses as
 python3 scripts/build_props_pack.py # web/bedroom/room-props.glb.js, the props pack for the published game (not committed; see docs/publishing.md)
 python3 scripts/godot/make_maze_rooms.py  # the 13 labyrinth courts and halls and the Moonwell Pavilion (godot/CircleRoom model/wings, scenes/wings, data/castle.json)
 python3 scripts/godot/maze_check.py       # quick map check of the labyrinth: arrival spots, doors both ways, nobody stranded
+python3 scripts/godot/make_simple_rooms.py  # the 8 little rooms (kitchen, laundry, ...); run before make_maze_rooms.py, which reads them
+python3 scripts/godot/make_room_polish.py   # data/room_polish.json: each room's lived-in layer (textures, furniture, props, lights, small life); checks doors stay clear
+python3 scripts/godot/make_discoveries.py   # data/discoveries.json (after baking a room's spots: godot --headless --path godot/CircleRoom res://scenes/wings/<room>.tscn -- --discoverbake)
+python3 scripts/godot/export_residents.py   # data/residents.json: who is where, their routines and visits to the labyrinth
 ```
 
 Setup: `pip install -r requirements.txt` for the texture script, and install `rsvg-convert` (`librsvg2-bin` on Debian/Ubuntu, `librsvg` on Homebrew) for the rune script. The CSV scripts need only standard Python 3. The UI textures may differ by a few bytes between Pillow versions; that is expected.

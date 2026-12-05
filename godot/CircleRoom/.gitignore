@@ -17,3 +17,9 @@ model/folk/*_*.png
 model/folk/*_*.png.import
 model/folk/*_*.jpg
 model/folk/*_*.jpg.import
+model/polish/props/*.jpg
+model/polish/props/*.jpg.import
+model/polish/props/*.png
+model/polish/props/*.png.import
+model/polish/props/*.webp
+model/polish/props/*.webp.import

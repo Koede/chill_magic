@@ -1,0 +1,2399 @@
+{
+ "rooms": {
+  "kitchen": {
+   "notes": [
+    {
+     "from": "Mother Hesketh",
+     "to": "whoever has been at my scones",
+     "lines": [
+      "Somebody has been at my scones again.",
+      "I know it was not you, because you have manners. It was the mouse, and he has none.",
+      "Leave the top shelf alone. The good jam lives there."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "I banked the range for you, so the toast will be golden and not black.",
+      "Mother Hesketh says the copper pans are not to be polished with the good cloth. I told her you would be careful. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The Assam is in the caddy behind the nutmeg, where nobody looks.",
+      "Hold the kettle by its handle and not its spout, and you will keep your fingers. — J."
+     ]
+    },
+    {
+     "from": "Pike",
+     "to": "the late shift",
+     "lines": [
+      "The range was banked at ten and the back door is latched.",
+      "Please do not come in through the herb window again. Tobiah has written a letter about it."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a wooden spoon with a burnt handle",
+     "label": "pick up the wooden spoon",
+     "text": "Someone has carved BEST FOR CUSTARD on the handle, then crossed it out and carved SOUP beneath. The spoon does not seem to hold a grudge about either."
+    },
+    {
+     "name": "a jar of mismatched buttons",
+     "label": "pick up the jar of buttons",
+     "text": "There are forty-one buttons, none of them a pair, and one that is still warm from the range. Mother Hesketh says that one is waiting for its coat."
+    },
+    {
+     "name": "a dented cocoa tin",
+     "label": "pick up the cocoa tin",
+     "text": "The label says cocoa, but it rattles like a bag of marbles. It is full of pale green sugared almonds that nobody will admit to buying."
+    }
+   ],
+   "plaques": [
+    "Warm hands make good bread. Cold hands are welcome at the range.",
+    "Plates are for eating from, not for admiring. Mind the dresser."
+   ],
+   "graffiti": [
+    "J.M. was here. The scones were better in those days.",
+    "Burnt the first loaf, then the second, then the third. The fourth was fine.",
+    "Ate the lot, sorry. Mother H. has been informed and is furious."
+   ],
+   "secrets": [
+    {
+     "title": "The loose hearth tile",
+     "clue": "Tap the tile nearest the range that rings hollow, then press it down with your heel. The bread will smell warmer when you have it right.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "tap the hollow tile",
+       "say": "The tile gives a dull hollow note and sinks a finger's width with a soft click."
+      },
+      {
+       "label": "lift the tile out",
+       "say": "The tile lifts free, and under it a tea towel wraps a tin box that smells of honey and cloves."
+      }
+     ],
+     "reward": {
+      "name": "a folded tea towel",
+      "text": "Embroidered with a recipe for honey buns in a careful old hand. It still smells of woodsmoke and cloves, even after all these years."
+     }
+    },
+    {
+     "title": "The fourth drawer",
+     "clue": "Someone has chalked a row of little loaves along the dresser edge. Pull the drawer beneath the fourth loaf, then push the back panel.",
+     "clue_prop": "chalk",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "pull the fourth drawer",
+       "say": "It comes out stiffly, the wood swollen with years of steam from the pans."
+      },
+      {
+       "label": "push the back panel",
+       "say": "The panel slides aside and reveals a narrow slot holding a silver teaspoon and a card."
+      }
+     ],
+     "reward": {
+      "name": "a silver teaspoon",
+      "text": "Its handle is worn thin from stirring, and the bowl is polished to a soft mirror. The card beside it reads ‘for the one who tastes first’."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I live in the black range and I am never cold, yet I am the warmest thing in the room. What am I?",
+    "answer": "fire",
+    "hint": "Look where the range door glows.",
+    "decoys": [
+     "kettle",
+     "copper",
+     "bread"
+    ]
+   }
+  },
+  "laundry": {
+   "notes": [
+    {
+     "from": "Mrs Lindqvist",
+     "to": "you",
+     "lines": [
+      "Your socks were found under the copper again. I do not know how they got there and I do not wish to know.",
+      "They are clean now. Do not thank me, it is unseemly."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The blue sheets on the line by the window are yours. I did not fold the rest, as Mrs Lindqvist would only refold them.",
+      "— E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "Soap nuts go in the sack, not the tub.",
+      "Last time you made the water sing, and the bubbles sulked for a whole day. — J."
+     ]
+    },
+    {
+     "from": "Tobiah Reed",
+     "to": "whoever has the window",
+     "lines": [
+      "Please stop putting the soap on my sill.",
+      "The drips keep landing on my lavender, and the slugs are delighted. — T. Reed"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a clothes peg carved as a bird",
+     "label": "pick up the bird peg",
+     "text": "Carved from pale ash, with a tiny song written on its underside in pencil. Only the first line can still be read."
+    },
+    {
+     "name": "a bar of pink soap",
+     "label": "pick up the pink soap",
+     "text": "It smells of lemons and of something older, like a library after rain. When you hold it, the bubbles in the tub turn briefly gold."
+    },
+    {
+     "name": "a brass thimble worn through at the top",
+     "label": "pick up the brass thimble",
+     "text": "It is engraved with the initials C. S. and is far too small for any finger in the castle. Mrs Lindqvist will not say who it was for."
+    }
+   ],
+   "plaques": [
+    "Whites to the copper, colours to the tub, and no exceptions for anyone.",
+    "Hot water is a gift. Be grateful for it, and be quick."
+   ],
+   "graffiti": [
+    "Mrs L. is always right, and never once says so.",
+    "Lost one green stocking here in spring. Found it in autumn, still damp.",
+    "Elenwë folds the pillowcases in thirds. Nobody knows why, and nobody asks."
+   ],
+   "secrets": [
+    {
+     "title": "The seventh rivet",
+     "clue": "Count the rivets round the copper's rim from the fire side. The seventh is not a rivet at all, but a little wooden peg. Press it, then turn it a quarter round.",
+     "clue_prop": "carving",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "press the seventh peg",
+       "say": "The peg sinks with a soft click, and the wooden panel behind the copper gives a little."
+      },
+      {
+       "label": "slide the panel aside",
+       "say": "The panel slides on its runners, showing a tin of starch and a letter tied with lace."
+      }
+     ],
+     "reward": {
+      "name": "a lace bookmark",
+      "text": "Fine and cream-coloured, with a tiny knot at one end. It has waited so long for a book that it seems to have forgotten which one."
+     }
+    },
+    {
+     "title": "The mangle's little drawer",
+     "clue": "Wind the mangle's handle back twice, not forwards, and the drawer beneath the rollers will come out. Mrs Lindqvist has forgotten it is there, and so has everyone else.",
+     "clue_prop": "note",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "wind the mangle back",
+       "say": "The rollers turn backwards with a rumble, and a small catch under the frame gives a click."
+      },
+      {
+       "label": "pull the drawer out",
+       "say": "The drawer slides out to reveal a bundle of old wash-day lists tied with a sprig of dried lavender."
+      }
+     ],
+     "reward": {
+      "name": "a sprig of dried lavender",
+      "text": "Tied with faded thread, it still smells of clean linen and summer. Keep it in a drawer and the drawer will smell better for it."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I hang on the line all day and flap in the wind, and I am folded in thirds before I go to the cupboard. What am I?",
+    "answer": "sheet",
+    "hint": "Look at the line by the window.",
+    "decoys": [
+     "soap",
+     "mangle",
+     "copper"
+    ]
+   }
+  },
+  "infirmary": {
+   "notes": [
+    {
+     "from": "Matron Vane",
+     "to": "you",
+     "lines": [
+      "You have been sleeping badly again. I have left a cup of valerian on the desk.",
+      "Drink it while it is warm, not when you have forgotten it. This is not a suggestion."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "Bed three is taken, so you will have to be patient.",
+      "Pip has claimed it, and the Matron will not move him. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The blue bottle is for coughs, the brown one for nerves.",
+      "The green one is for nothing at all, so do not drink it. — J."
+     ]
+    },
+    {
+     "from": "Wynn",
+     "to": "the new bed",
+     "lines": [
+      "I lay in bed four when it was brand new, and the windows were smaller then.",
+      "The sea came up to the sill, and I could count the boats. Keep the blanket tucked in tight."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a violet glass eye-dropper",
+     "label": "pick up the eye-dropper",
+     "text": "Its label reads ‘for the seasick only’. It is full and unused, and it hums very softly when you hold it near your ear."
+    },
+    {
+     "name": "a lace handkerchief",
+     "label": "pick up the handkerchief",
+     "text": "Monogrammed I. M. in faded blue, it smells of camphor and rosemary. Someone has stitched a tiny silver moon in one corner."
+    },
+    {
+     "name": "a little wooden spatula carved as a swan",
+     "label": "pick up the swan spatula",
+     "text": "Its neck is worn smooth where many thumbs have held it. Matron Vane says it was carved by a boy who wanted to be a sculptor and became a nurse instead, and is very happy about it."
+    }
+   ],
+   "plaques": [
+    "Rest is also a remedy. Rest well, and quietly.",
+    "Six beds, six blankets. Whoever sleeps here is kept warm."
+   ],
+   "graffiti": [
+    "Ate the soup. Felt better. Tell no one.",
+    "Bed four is the warmest. Bed six is the loneliest. Bed one is only cold.",
+    "Matron says no. Matron means yes. — second year"
+   ],
+   "secrets": [
+    {
+     "title": "The tonic cabinet's back wall",
+     "clue": "Count the brown bottles from the left, and the third shelf will hide a panel. Empty that shelf, then press the wood behind it.",
+     "clue_prop": "chalk",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "empty the third shelf",
+       "say": "The brown bottles come away one at a time, clinking softly, and the back of the cabinet shifts."
+      },
+      {
+       "label": "press the wooden panel",
+       "say": "The panel swings back on a hinge, showing a narrow hollow with a leather journal and a pressed violet."
+      }
+     ],
+     "reward": {
+      "name": "a pressed violet",
+      "text": "Pressed between two sheets of waxed paper, it is still faintly sweet. Someone kept it safe in the cabinet for a reason, and it seems to have been a good one."
+     }
+    },
+    {
+     "title": "The loose sill stone",
+     "clue": "The middle window has a sill stone that is not quite set. Rock it gently until it moves, then lift it free.",
+     "clue_prop": "note",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "rock the sill stone",
+       "say": "The stone wobbles in its bed with a grit and a sigh of old mortar."
+      },
+      {
+       "label": "lift the sill stone",
+       "say": "Under it, a small tin box holds a pair of knitted mittens, grey and folded."
+      }
+     ],
+     "reward": {
+      "name": "a pair of knitted mittens",
+      "text": "Small and grey, knitted for a child who grew up and left them here. They have a warm thumb-shaped darn that nobody has had the heart to undo."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I am tall and bright, I come in threes along the east wall, and I let the sea-light in without letting in the rain. What am I?",
+    "answer": "window",
+    "hint": "Look at the three tall things on the far wall.",
+    "decoys": [
+     "bed",
+     "cabinet",
+     "blanket"
+    ]
+   }
+  },
+  "headmaster-office": {
+   "notes": [
+    {
+     "from": "Headmaster Aldous Fenwright",
+     "to": "whoever is in my chair",
+     "lines": [
+      "I have searched for my spectacles all morning. I am told they are on my head.",
+      "Please ignore the letters on the desk. Most are from my sister, who wants me to buy a larger hat."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The globe has stuck again, just past the ocean.",
+      "Give it a gentle turn, and do not shout at it, for it dislikes that. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The Headmaster asks that the chandelier not be swung on, however tempting it looks.",
+      "Last year a moth had to be rescued from the top of it. — J."
+     ]
+    },
+    {
+     "from": "Moreau",
+     "to": "colleague",
+     "lines": [
+      "The silver compass on the desk points true north. Please do not borrow it for the astronomy lesson.",
+      "I am still using it, and I need it back before the stars come out. — Moreau"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a silver pocket compass",
+     "label": "pick up the silver compass",
+     "text": "Its needle wobbles, then points sheepishly at the lion’s head on the wall, which it insists is north."
+    },
+    {
+     "name": "a letter opener shaped like a heron",
+     "label": "pick up the heron opener",
+     "text": "Its beak is sharp enough for envelopes and dull enough for thumbs. The Headmaster uses it on his sister’s letters, and then replies with a sketch."
+    },
+    {
+     "name": "a snuffbox painted with a sleeping moth",
+     "label": "pick up the snuffbox",
+     "text": "Inside is one lavender pastille and a folded ticket to a concert long since over. The pastille is still perfectly good, if you are curious."
+    }
+   ],
+   "plaques": [
+    "Knowledge is kept, not owned. Return what you borrow.",
+    "The sea does not hurry. Neither should you, in this chair."
+   ],
+   "graffiti": [
+    "Asked for a raise. Was given a jar of marmalade. Considered it fair.",
+    "Fenwright is not asleep. He is thinking, very quietly.",
+    "Mind the globe. It was the Headmaster's first and remains his favourite."
+   ],
+   "secrets": [
+    {
+     "title": "Wrenhaven on the globe",
+     "clue": "Turn the globe until the headland faces you, then press the brass lion’s paw on the desk’s edge. The lion has been waiting a long while.",
+     "clue_prop": "note",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "turn the globe to us",
+       "say": "The globe grinds round with a low hum until a tiny pin of light shows the headland."
+      },
+      {
+       "label": "press the lion's paw",
+       "say": "The paw clicks down, and a shallow drawer slides out beneath the desk, lined with green baize."
+      }
+     ],
+     "reward": {
+      "name": "a star chart",
+      "text": "Drawn in faded ink, it shows the headland and the cove, with a single star marked ‘ours’. The date in the corner is smudged beyond reading."
+     }
+    },
+    {
+     "title": "The third oak leaf",
+     "clue": "Look into the mirror and count the oak leaves carved round its frame. Press the third leaf, and the glass will swing aside like a door.",
+     "clue_prop": "carving",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "press the third oak leaf",
+       "say": "The leaf sinks under your thumb, and the mirror’s frame gives a soft tick."
+      },
+      {
+       "label": "swing the mirror open",
+       "say": "The glass swings out on hidden hinges, revealing a shallow cupboard with a brass telescope eyepiece inside."
+      }
+     ],
+     "reward": {
+      "name": "a brass telescope eyepiece",
+      "text": "Small enough to sit in the palm, its lens is clear and cool. Look through it at the window and the sea seems to come a little closer."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I point true when the world is wobbly, and I sleep in a waistcoat pocket. What am I?",
+    "answer": "compass",
+    "hint": "The needle is on the desk, not on the wall.",
+    "decoys": [
+     "globe",
+     "spectacles",
+     "chandelier"
+    ]
+   }
+  },
+  "bell-tower": {
+   "notes": [
+    {
+     "from": "Ambrose",
+     "to": "whoever rang the three o'clock",
+     "lines": [
+      "The bell rang at three last night, which is not the hour I set.",
+      "I have checked the log. You were the only one up there with a rope. Ring at the hours written down, please."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The pigeons want their crumbs. I have left some on the ledge, the left side only.",
+      "The right side is for Bartleby, who will not share and does not need to. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "Please keep your hand off the pendulum.",
+      "It has been patient with other fingers, but it does not wish to be tested. — J."
+     ]
+    },
+    {
+     "from": "Moreau",
+     "to": "whoever has the lantern",
+     "lines": [
+      "From the observatory I can see your lantern swinging on the bench.",
+      "It is poetic, but please stop signalling the fishing boats."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a brass key the size of a thumb",
+     "label": "pick up the brass key",
+     "text": "It fits no door in the castle that anyone has found. It is warm, as if it has been in a pocket all day."
+    },
+    {
+     "name": "a tin of clock oil",
+     "label": "pick up the oil tin",
+     "text": "The label says for the wheels only, not for the bell, the ropes, or the owl. Someone has crossed out the owl and written it again, smaller."
+    },
+    {
+     "name": "a pewter pigeon whistle",
+     "label": "pick up the pigeon whistle",
+     "text": "When blown, it makes a sound like a pigeon saying something rude. Every pigeon on the ledge turns round at once to look at you."
+    }
+   ],
+   "plaques": [
+    "I measure the hours so that no one has to hurry.",
+    "Ring well, wind gently, and be on time for supper."
+   ],
+   "graffiti": [
+    "Listened to the tick for an hour. Felt wiser. Felt hungry.",
+    "Pigeon number four is a menace and a scholar.",
+    "Ambrose is never late. He is merely early for the next hour."
+   ],
+   "secrets": [
+    {
+     "title": "The ringer's tin",
+     "clue": "Where the ringer sits, the bench has a lid as well as a seat. Lift the lid, then open the flat tin hidden beneath the spare rope.",
+     "clue_prop": "carving",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "lift the bench lid",
+       "say": "The lid creaks up on brass hinges, and a smell of old oil and rope drifts out."
+      },
+      {
+       "label": "open the flat tin",
+       "say": "Under the spare rope lies a flat tin, and its catch springs open to show a small brass gear."
+      }
+     ],
+     "reward": {
+      "name": "a brass gear",
+      "text": "Worn smooth and bright, with twelve teeth and a hole for an axle. It is the sort of part that keeps a whole clock honest."
+     }
+    },
+    {
+     "title": "The pigeon stone",
+     "clue": "There is a loose stone on the north louvre ledge, the one with a pigeon chalked on it. Rock it until it moves, then lift it out.",
+     "clue_prop": "chalk",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "rock the ledge stone",
+       "say": "The stone wobbles in its bed with a grit like fine sugar."
+      },
+      {
+       "label": "lift the loose stone",
+       "say": "Beneath it is a shallow hollow holding a silver pocket watch that has stopped at twenty past six."
+      }
+     ],
+     "reward": {
+      "name": "a silver pocket watch",
+      "text": "It stopped at twenty past six, which is a fine time for supper. It will not start again until you ask it to, politely."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "Everyone hears my voice and nobody sees me. I call the whole school to supper, though I never eat. What am I?",
+    "answer": "bell",
+    "hint": "Look up at the largest thing in the tower.",
+    "decoys": [
+     "pendulum",
+     "pigeon",
+     "lantern"
+    ]
+   }
+  },
+  "boathouse": {
+   "notes": [
+    {
+     "from": "Holm",
+     "to": "the one who keeps taking the oars",
+     "lines": [
+      "The oars go back on the rack, not in the boat.",
+      "The boat has formed its own opinion about it, and it is sulking."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "Holm says the tide is out at four and back before supper.",
+      "If you go to the rocks, go with the light and not against it. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The tide tables are not for reading in the bath. They have been ruined twice.",
+      "Please keep the lantern oil on the shelf and away from the nets. — J."
+     ]
+    },
+    {
+     "from": "Old Penhallow",
+     "to": "whoever mended my pots",
+     "lines": [
+      "Thank you for the crab pots in the cove. You did them wrong.",
+      "But they held, and that is what a pot is for."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a red cork float",
+     "label": "pick up the red float",
+     "text": "Cracked along one side and smelling of seaweed and salt. Someone wrote a date on it in pencil once, and the sea has washed it nearly away."
+    },
+    {
+     "name": "a tide table pinned with a fishhook",
+     "label": "pick up the tide table",
+     "text": "The numbers have been crossed out and rewritten so often that the paper has gone soft. The last note reads ‘ask the sea’."
+    },
+    {
+     "name": "a bent tin spoon tied to the rack",
+     "label": "pick up the tin spoon",
+     "text": "It has been bent into a hook and tied on with a loop of green twine. It opens nothing here, but it has clearly been trying very hard."
+    }
+   ],
+   "plaques": [
+    "The sea keeps its own time. Row with it, not against it.",
+    "Nets mended are nets saved. Sit a while and mend one."
+   ],
+   "graffiti": [
+    "Holm was right about the weather. He is always right about the weather.",
+    "Lost a glove here in spring. Found it on the rack in autumn. Still wearing it.",
+    "Carved this with a fish knife. Do not ask me why."
+   ],
+   "secrets": [
+    {
+     "title": "The third board",
+     "clue": "Under the slip the boards are dry, unlike the rest. Lift the third board from the bench end, then slide out the tin beneath it.",
+     "clue_prop": "note",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "lift the third board",
+       "say": "The board comes up with a squeak and a puff of damp, salty air."
+      },
+      {
+       "label": "slide out the tin",
+       "say": "A tin of old buttons slides into view, with a rolled chart tucked underneath."
+      }
+     ],
+     "reward": {
+      "name": "a hand-drawn chart of the rocks",
+      "text": "Inked in careful brown, it marks a hidden cove beyond the north rocks, with a small anchor at the entrance. The anchor looks rather pleased with itself."
+     }
+    },
+    {
+     "title": "The lantern's brass ring",
+     "clue": "The old oil lantern on the top shelf has a box in its base. Turn its brass ring twice, then lift the lid.",
+     "clue_prop": "carving",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "turn the brass ring",
+       "say": "The ring turns with a grate, twice, and a click sounds from inside the lantern base."
+      },
+      {
+       "label": "lift the lantern lid",
+       "say": "The lid lifts to show a small bone whistle lying on a bed of dry seaweed."
+      }
+     ],
+     "reward": {
+      "name": "a bone whistle",
+      "text": "Carved from a gull's wing bone, it makes a thin, sweet note. The nets on the rack seem to lean toward the sound."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I come in pairs and push against the water to move a boat, though I never swim myself. What am I?",
+    "answer": "oars",
+    "hint": "They hang on the rack by the door.",
+    "decoys": [
+     "nets",
+     "floats",
+     "lantern"
+    ]
+   }
+  },
+  "post-room": {
+   "notes": [
+    {
+     "from": "Miss Abernathy",
+     "to": "whoever has been reading the postcards",
+     "lines": [
+      "Postcards are not novels, dear, and they are not for reading aloud at breakfast.",
+      "If you must read them, at least put them back picture side up. — M. A."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "There is a letter for you in the pigeonhole with the sparrow painted on it.",
+      "It is from Tobiah about the seed order. He has underlined the word yes three times. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The sealing wax in the red tin is for the candle, not for your fingers.",
+      "Do not try to seal anything with your thumb. You have been warned. — J."
+     ]
+    },
+    {
+     "from": "Pike",
+     "to": "the night mail",
+     "lines": [
+      "The parcels for the cove go out by the window at eight.",
+      "Holm is waiting, and he is not a patient man when the tide is in."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a brass letter scale",
+     "label": "pick up the letter scale",
+     "text": "Its tray is weighted with a small lead owl. Someone has been weighing letters against feathers to see which is heavier, and the owl keeps winning."
+    },
+    {
+     "name": "a bundle of unopened letters",
+     "label": "pick up the letter bundle",
+     "text": "Each is addressed to ‘the student of the north tower’, with a different stamp and a different year. The stamp on the top one is still a little sticky."
+    },
+    {
+     "name": "a pewter hedgehog pen-wiper",
+     "label": "pick up the hedgehog",
+     "text": "It has a tiny drawer under its belly for old ink stamps. It seems to be snoring, though it is probably only the draught."
+    }
+   ],
+   "plaques": [
+    "Letters arrive as they are sent, and only sometimes when you want them.",
+    "Post comes in rain, sun and fog. Parcels come in by sea-wind only."
+   ],
+   "graffiti": [
+    "M.A. was right about the parcels. Still right.",
+    "Sparrow pigeonhole: do not look, you know who you are.",
+    "Sent a letter to myself once. Still waiting for it."
+   ],
+   "secrets": [
+    {
+     "title": "The pigeonhole with no back",
+     "clue": "Count the pigeonholes from the left. The eleventh has no back, and behind it a small door waits. Push the letters aside, then press the knot in the wood.",
+     "clue_prop": "note",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "push the letters aside",
+       "say": "The stacked letters slide forward, revealing a square of wood with a knot at its centre."
+      },
+      {
+       "label": "press the wooden knot",
+       "say": "The knot sinks, and the panel swings open to reveal an old leather pouch of sealing wax."
+      }
+     ],
+     "reward": {
+      "name": "a pouch of blue sealing wax",
+      "text": "Deep blue and stamped with a tiny moon. The wax is unused and has never been pressed onto any letter, which seems a shame."
+     }
+    },
+    {
+     "title": "The ledger's line",
+     "clue": "Chalk a line under the last entry in the ledger, then pull the brass catch of the counter drawer from the left.",
+     "clue_prop": "chalk",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "chalk a line in the ledger",
+       "say": "The chalk line glows faintly, and the brass drawer catch loosens with a tick."
+      },
+      {
+       "label": "pull the counter drawer",
+       "say": "The drawer slides out, and a pale lilac ribbon coils up from inside, holding a card."
+      }
+     ],
+     "reward": {
+      "name": "a lilac ribbon",
+      "text": "Soft and narrow, it is tied in a neat bow around an unsigned card. It smells faintly of rain and of the candle on the counter."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I am sealed with wax and read by eye. I carry news, bills and love, and I come with a stamp on my back. What am I?",
+    "answer": "letter",
+    "hint": "The pigeonholes are full of them.",
+    "decoys": [
+     "parcel",
+     "ledger",
+     "stamp"
+    ]
+   }
+  },
+  "cove-hut": {
+   "notes": [
+    {
+     "from": "Old Penhallow",
+     "to": "you",
+     "lines": [
+      "Kettle's on, my love, and it stays on. You don't turn it off here.",
+      "Don't touch the blue jug. That's for the crab, not for you."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "Penhallow asks me to tell you crab pots are heavy and must not be lifted with your back.",
+      "He has lifted his since before the stove was built. He is fine, but do not copy him. — E."
+     ]
+    },
+    {
+     "from": "Holm",
+     "to": "whoever is in the hut",
+     "lines": [
+      "The boat goes at first light if the tide is kind.",
+      "I shan't wait past the second bell, and I am not waiting for the sun."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The tea in the cove hut is strong, and it is meant to be.",
+      "Penhallow says the pot can be used twice: once for drinking and once for thinking. — J."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a cracked blue teacup",
+     "label": "pick up the blue teacup",
+     "text": "The crack runs round the rim like a river on a map. Penhallow says it is the best cup in the hut, because it has been mended so often it has a story."
+    },
+    {
+     "name": "a tiny brass crab",
+     "label": "pick up the brass crab",
+     "text": "No bigger than a fingernail, it clicks when set down on the table. It has a tiny key on its back that will not turn."
+    },
+    {
+     "name": "a folded blue sea chart",
+     "label": "pick up the sea chart",
+     "text": "A ring is pencilled round a point of rock. Beneath it, in careful writing, someone has written ‘the bell rings here when the tide is low’."
+    }
+   ],
+   "plaques": [
+    "What the sea takes, the sea gives back, in its own good time.",
+    "Shut the door against the wind, and let the kettle do the rest."
+   ],
+   "graffiti": [
+    "Penhallow's pots are not for the crabs. The crabs will not stay.",
+    "Holm says the kettle is always ready. Penhallow says the same. Neither has checked.",
+    "Drank three cups. Felt the sea was on my side."
+   ],
+   "secrets": [
+    {
+     "title": "The wave-carved board",
+     "clue": "Behind the stove, one board has a carved wave on it. Press the wave's crest until it gives, then slide the board sideways.",
+     "clue_prop": "carving",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "press the carved wave",
+       "say": "The crest sinks under your thumb with a wet little pop, and the board gives a shiver."
+      },
+      {
+       "label": "slide the board sideways",
+       "say": "The board slides aside, showing a warm dry hollow that holds a small green piece of sea glass."
+      }
+     ],
+     "reward": {
+      "name": "a green sea-glass charm",
+      "text": "Worn smooth by the waves into a little lozenge, with a hole drilled through so it can be strung. It catches the lamplight like a tiny lantern."
+     }
+    },
+    {
+     "title": "The tackle box's fish",
+     "clue": "The tackle box under the bunk has a second lid inside. Lift the first lid, then press the brass fish on the second.",
+     "clue_prop": "note",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "lift the tackle box lid",
+       "say": "The top lid rises on a creak, showing hooks, line and a sad little rubber frog."
+      },
+      {
+       "label": "press the brass fish",
+       "say": "The fish's eye clicks in, and a false bottom lifts to show a folded recipe for fish pie."
+      }
+     ],
+     "reward": {
+      "name": "a recipe card for fish pie",
+      "text": "Written in Penhallow's careful hand, with a note at the bottom: add a pinch of something you cannot name. He has never said what it is."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I hold what the sea gives and I never let it out. I am stacked by the door, and every one of me has a little door of its own. What am I?",
+    "answer": "pots",
+    "hint": "They are stacked by the door.",
+    "decoys": [
+     "nets",
+     "floats",
+     "kettle"
+    ]
+   }
+  },
+  "fountain-court": {
+   "notes": [
+    {
+     "from": "Wynn",
+     "to": "whoever threw the coin",
+     "lines": [
+      "I watched someone toss a coin in here last night and make a wish too big for one coin.",
+      "Next time use two. The water is generous, but it has its limits."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "There is a bench by the third lamp that holds the sun the longest.",
+      "Sit there if you are sad, and I will come and find you. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The fountain water is mostly rain, and it is colder than you expect.",
+      "Do not drink from it with your hands. It will not thank you. — J."
+     ]
+    },
+    {
+     "from": "Pike",
+     "to": "the night walker",
+     "lines": [
+      "The lamps in this court stay lit until midnight.",
+      "After that, walk in the dark only if you carry your own lantern."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a copper coin with a hole",
+     "label": "pick up the holed coin",
+     "text": "It was a shilling once, the lettering worn away. Someone has threaded a loop of green cotton through the hole, and it is warm from many hands."
+    },
+    {
+     "name": "a fountain-pen nib bent like a question mark",
+     "label": "pick up the bent nib",
+     "text": "Found among the coins, it still has a thin blue line of ink in its slit. It writes nothing, but it looks as though it is considering something."
+    },
+    {
+     "name": "a glass bead the size of a pea",
+     "label": "pick up the glass bead",
+     "text": "Hold it to the lamp and you will see a tiny fog curled up inside. It drifts when you tilt it, slow and patient."
+    }
+   ],
+   "plaques": [
+    "Wishes made here are paid for in patience.",
+    "Every fountain runs somewhere. Let the water find its way home."
+   ],
+   "graffiti": [
+    "Wished for a bigger wish. Got a bigger wish.",
+    "Sat on the bench for two hours and decided on cake.",
+    "Pike is a gentleman. Do not tell him I said so."
+   ],
+   "secrets": [
+    {
+     "title": "The dolphin's tooth",
+     "clue": "The dolphin on the fountain's rim has a loose stone tooth. Press the tooth gently, then turn the dolphin's head a quarter round.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the loose tooth",
+       "say": "The tooth clicks in, and the water slows for a breath, as though listening."
+      },
+      {
+       "label": "turn the dolphin's head",
+       "say": "The head turns with a grind, and a hollow opens at the base holding a scroll tied with blue thread."
+      }
+     ],
+     "reward": {
+      "name": "a scroll of other wishes",
+      "text": "A list in faded ink of wishes made by people long gone, each one stamped with a tiny star. The last wish is unfinished, as if the writer was called away."
+     }
+    },
+    {
+     "title": "The lamp post's tin door",
+     "clue": "Tap the iron base of the third lamp post three times with a knuckle. A tin panel rings hollow where the lamplighter's ladder hooks on.",
+     "clue_prop": "chalk",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "tap the lamp post base",
+       "say": "Three taps ring out, and a small tin panel swings open at the foot of the post."
+      },
+      {
+       "label": "reach into the post base",
+       "say": "Inside, a spare wick wrapped in oilcloth sits beside a tin of lemon drops."
+      }
+     ],
+     "reward": {
+      "name": "a tin of lemon drops",
+      "text": "Kept for the lamplighter's long nights, they are still sharp and sweet. There are just enough for two, and the tin has been waiting for company."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I am thrown in to be forgotten, though people always remember me. I have no pocket, I live in water, and every wish I hear is spent. What am I?",
+    "answer": "coin",
+    "hint": "Look down into the water.",
+    "decoys": [
+     "lamp",
+     "dolphin",
+     "bench"
+    ]
+   }
+  },
+  "tree-court": {
+   "notes": [
+    {
+     "from": "Tobiah Reed",
+     "to": "whoever sits on the ring bench",
+     "lines": [
+      "The ring bench is for sitting, not for carving your initials.",
+      "The yew does not mind, but I do. — T. Reed"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The yew is older than the chapel and older than the wall.",
+      "Put your hand on the bark and be quiet, and you may hear it humming. — E."
+     ]
+    },
+    {
+     "from": "Wynn",
+     "to": "whoever reads on the bench",
+     "lines": [
+      "I used to read to the yew in the evenings. It liked poems about rain.",
+      "Please do not read it anything about snow. It takes that very personally."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The red berries on the yew are poison. Please do not eat them, even if they look like sweets.",
+      "Mother Hesketh has the kitchen on alert. — J."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a gardener's bone-handled trowel",
+     "label": "pick up the trowel",
+     "text": "Its blade is worn thin, and someone has carved a tiny swallow on the handle. A crumb of rich black soil still clings to one corner."
+    },
+    {
+     "name": "a little brass bell in a moss nest",
+     "label": "pick up the moss bell",
+     "text": "No bigger than a thimble, it gives a sound like rain beginning when you shake it. Tobiah says a robin left it there in the spring."
+    },
+    {
+     "name": "a grey pebble with a hole through it",
+     "label": "pick up the holed pebble",
+     "text": "It was once pushed into the yew’s roots as a wish, the story goes, and the roots have kept it ever since."
+    }
+   ],
+   "plaques": [
+    "The oldest green thing in Wrenhaven. Sit a while and keep it company.",
+    "Sit in the ring, and the ring sits with you."
+   ],
+   "graffiti": [
+    "Read the whole poem aloud and fell asleep halfway. Still a good poem.",
+    "The yew knows all the secrets. It is not telling.",
+    "Carved my name in the bench. The yew forgave me. Sorry, yew."
+   ],
+   "secrets": [
+    {
+     "title": "The knot-hole bench",
+     "clue": "The bench has a knot-hole on its north side, big enough for one finger. Turn the knot anticlockwise until the seat gives, then pull the drawer beneath.",
+     "clue_prop": "carving",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "turn the knot anticlockwise",
+       "say": "The knot turns with a creak, and a catch under the seat ticks softly."
+      },
+      {
+       "label": "pull the bench drawer",
+       "say": "The drawer slides out, holding a small book of pressed flowers, each one labelled with a line of rain poetry."
+      }
+     ],
+     "reward": {
+      "name": "a book of pressed flowers",
+      "text": "Each page holds one flower and one line from a poem about rain. The book smells faintly of hay and thunder, and the flowers have not faded at all."
+     }
+    },
+    {
+     "title": "The yew's root stone",
+     "clue": "A pale stone sits where the great root meets the grass. Tap it three times with the heel of your hand, then lift it gently.",
+     "clue_prop": "chalk",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "tap the root stone thrice",
+       "say": "Each tap answers with a soft hollow knock, as if a door were knocking from underneath."
+      },
+      {
+       "label": "lift the root stone",
+       "say": "It lifts easily, revealing a tiny tin of seed with a scrap of paper that says spring."
+      }
+     ],
+     "reward": {
+      "name": "a tin of foxglove seed",
+      "text": "Saved from last summer's tall spikes, the seed is dry and dark. Tobiah says to plant it in the Herb Garth, and it will come up when the weather agrees."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I am evergreen and older than the wall. I wear a ring of benches round my trunk, and my berries are poison. What am I?",
+    "answer": "yew",
+    "hint": "The tree at the centre of the court.",
+    "decoys": [
+     "oak",
+     "elm",
+     "ash"
+    ]
+   }
+  },
+  "apiary-court": {
+   "notes": [
+    {
+     "from": "Tobiah Reed",
+     "to": "whoever shakes the hives",
+     "lines": [
+      "If you must check the hives, go slowly, and talk to them as you go.",
+      "The bees do not like being surprised, and neither do I. — T. Reed"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The lavender is out, and the honey will be dark this year.",
+      "Juniper wants the golden frame for her pear loaf, so please leave the third one alone. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "Honey on a scone is a good idea.",
+      "Honey on your spoon is a bad one, because the bees will come looking for it. — J."
+     ]
+    },
+    {
+     "from": "Moreau",
+     "to": "whoever wants the sun",
+     "lines": [
+      "I measured the sun across the hives this morning.",
+      "The bees are on time. The clock on the tower is not. — Moreau"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a striped clay pot with a wooden bee lid",
+     "label": "pick up the honey pot",
+     "text": "A small wooden bee serves as the handle. Inside is a spoonful of honey gone white and set, as hard and clean as chalk."
+    },
+    {
+     "name": "a single hexagon of wax",
+     "label": "pick up the wax hexagon",
+     "text": "Pale and still faintly warm, with a tiny flower pressed into it. It smells like a summer afternoon you did not quite notice at the time."
+    },
+    {
+     "name": "a patched leather bellows",
+     "label": "pick up the bellows",
+     "text": "It calms the hives with a little puff of smoke, though it mostly makes its user feel very official. Three different colours of leather have been used to mend it."
+    }
+   ],
+   "plaques": [
+    "The bees do the work. We only hold the spoon.",
+    "Lavender for the hive, and patience for the keeper."
+   ],
+   "graffiti": [
+    "Kept bees for a week. The bees kept me for a day.",
+    "Stung on the wrist. Dock leaf cured it. Do not ask Matron how I got stung.",
+    "Hum to the bees and they hum back. Try it."
+   ],
+   "secrets": [
+    {
+     "title": "The blue-painted stone",
+     "clue": "Lift the flat stone at the foot of the second hive, the one with blue paint. Beneath it is a hollow that has stayed dry since the hives were built.",
+     "clue_prop": "note",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "lift the blue stone",
+       "say": "The stone comes up with a grit and a puff of dry dust."
+      },
+      {
+       "label": "reach into the hollow",
+       "say": "A small waxed box sits inside, tied with lavender string and smelling of honey."
+      }
+     ],
+     "reward": {
+      "name": "a tin of lavender honey drops",
+      "text": "Each one is a tiny gold sphere, dusted with sugar and scented with the hives. Eat one slowly, and the bees will not mind at all."
+     }
+    },
+    {
+     "title": "The fourth frame",
+     "clue": "Lift the lid of the painted hive box with the sun on it and count the frames. The fourth from the wall is not honey. Pull it free and look behind.",
+     "clue_prop": "chalk",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "count out the frames",
+       "say": "The frames slide out one by one, humming indignantly, until the fourth comes loose."
+      },
+      {
+       "label": "look behind the frame",
+       "say": "Pressed between two slats is a folded map of the castle grounds, with a bee drawn at each corner."
+      }
+     ],
+     "reward": {
+      "name": "a map of the grounds with bees",
+      "text": "Drawn by someone who loved the place, it marks the fountain, the tree and the cove. A small X sits beside the apiary, with a bee drawn on top of it."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I make the sweetest thing in the castle, I work in a yellow crowd, and I can sting when I am cross. What am I?",
+    "answer": "bee",
+    "hint": "They hum in the hives.",
+    "decoys": [
+     "hive",
+     "wax",
+     "lavender"
+    ]
+   }
+  },
+  "cloister-walk": {
+   "notes": [
+    {
+     "from": "Pike",
+     "to": "whoever keeps stopping under the third lantern",
+     "lines": [
+      "That lantern has a crack in its glass, and the draught keeps it lit.",
+      "I have told Tolliver. He says the crack is a feature."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "There is a window seat at the far end with a cushion that smells of lavender.",
+      "I have claimed it for afternoons, but you may share, if you bring cocoa. — E."
+     ]
+    },
+    {
+     "from": "Moreau",
+     "to": "colleague",
+     "lines": [
+      "The arches here are spaced one pace apart, which pleases the eye and the arithmetic.",
+      "Please refrain from counting them aloud after dark. — Moreau"
+     ]
+    },
+    {
+     "from": "Headmaster Aldous Fenwright",
+     "to": "whoever is walking",
+     "lines": [
+      "I walk this cloister each evening to think, and mostly I think about biscuits.",
+      "Please do not tell Mother Hesketh. She counts them. — A.F."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a small bronze hand-bell",
+     "label": "pick up the hand-bell",
+     "text": "A servant’s bell for calling someone without shouting. When you set it down, it rings once, very quietly, as if to apologise."
+    },
+    {
+     "name": "a string of smooth stone beads",
+     "label": "pick up the bead string",
+     "text": "Each bead is a different colour from the last, and one is plainly a pebble from the shore. Someone has used them to count their walks."
+    },
+    {
+     "name": "a folding paper lantern",
+     "label": "pick up the paper lantern",
+     "text": "Painted with moths round its rim, it holds a small coal of warm light. The moths on the paper look pleasantly sleepy."
+    }
+   ],
+   "plaques": [
+    "Walk slowly here, for these stones have been walked before you.",
+    "Pale stone keeps the warmth of many footsteps. Add yours gently."
+   ],
+   "graffiti": [
+    "Walked from one end to the other in eleven minutes. Nobody believed me.",
+    "Lantern three is out by morning every time. Lantern three is a liar.",
+    "Lost a glove here. Found a friend instead."
+   ],
+   "secrets": [
+    {
+     "title": "The fourth arch's moon",
+     "clue": "On the fourth arch from the door, a carved crescent moon has a notch at its tip. Press the notch, then turn the moon anticlockwise until it clicks.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the moon's notch",
+       "say": "The notch gives under your finger with a small warm hum."
+      },
+      {
+       "label": "turn the moon anticlockwise",
+       "say": "The stone turns with a rumble, and a panel at the arch's foot slides out holding a bookmark."
+      }
+     ],
+     "reward": {
+      "name": "a silver ribbon bookmark",
+      "text": "Long, plain and silver, with the words pages read aloud engraved along its edge. It seems to mark the place you were in before you opened it."
+     }
+    },
+    {
+     "title": "The second window seat",
+     "clue": "The second window seat lifts at the back. Slide off the cushion, then raise the wooden lid and reach beneath its lip.",
+     "clue_prop": "note",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "slide off the cushion",
+       "say": "The cushion comes away with a sigh of lavender, revealing a shallow wooden lid."
+      },
+      {
+       "label": "raise the wooden lid",
+       "say": "The lid rises to show a tin of boiled sweets and a twist of paper tied with green thread."
+      }
+     ],
+     "reward": {
+      "name": "a twist of lavender sugar",
+      "text": "Tied with green thread, it smells of summer afternoons. It is enough for one pot of tea if you are sharing, and more than enough if you are not."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I stand in a row and carry the roof on my shoulders. I am pale, and I bow over every door. What am I?",
+    "answer": "arch",
+    "hint": "Look up at the vaulted roof.",
+    "decoys": [
+     "lantern",
+     "bench",
+     "cushion"
+    ]
+   }
+  },
+  "west-corridor": {
+   "notes": [
+    {
+     "from": "Tolliver",
+     "to": "whoever is sitting in the alcove",
+     "lines": [
+      "The seat in the crooked window has a loose cushion.",
+      "Please do not sit on it in your boots. The cushion has feelings. — Tolliver"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The sea is loudest from the third alcove, where the wind gets through the gap at the top.",
+      "Take a shawl, dear, and then you may see the whales, if they are about. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The corridor is crooked because the founders built it around an old oak that would not move.",
+      "Please do not try to straighten it. The oak has been very patient. — J."
+     ]
+    },
+    {
+     "from": "Wynn",
+     "to": "whoever is lost",
+     "lines": [
+      "I like this corridor for the way it bends. I walked straight once and got lost in the wrong century.",
+      "Turn left at the window and you will find the sea again. — Wynn"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a fragment of blue tile",
+     "label": "pick up the blue tile",
+     "text": "Painted with a single fish, blue on white, it must once have lined a bath. The rest of the set is nowhere to be seen."
+    },
+    {
+     "name": "a twist of sea salt",
+     "label": "pick up the salt twist",
+     "text": "Left on the sill by someone who wanted to bring the sea indoors. It tastes of nothing but the air."
+    },
+    {
+     "name": "a tin whistle with one hole",
+     "label": "pick up the tin whistle",
+     "text": "It makes only one note, a low one like a foghorn with manners. Whoever left it clearly tried very hard to play a tune."
+    }
+   ],
+   "plaques": [
+    "The way is crooked, but the sea is straight.",
+    "Whoever built this corridor was in no hurry. Neither should you be."
+   ],
+   "graffiti": [
+    "Took the wrong turn here. Ended up at lunch.",
+    "The sea saw me and waved. I waved back.",
+    "Bench is comfy. Do not tell the caretaker."
+   ],
+   "secrets": [
+    {
+     "title": "The crescent tile",
+     "clue": "Stand in the third alcove and look down. One tile by your left boot is painted with a crescent. Press it twice, quickly, then lift the tile beside it.",
+     "clue_prop": "chalk",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the crescent tile",
+       "say": "The tile dips beneath your boot with two hollow knocks, and the alcove wall seems to breathe out."
+      },
+      {
+       "label": "lift the tile beside it",
+       "say": "The tile lifts, and a small niche holds a sea-polished pebble wrapped in a page of an old chart."
+      }
+     ],
+     "reward": {
+      "name": "a sea-polished pebble",
+      "text": "Grey and smooth, it stays cool even in the warmth, and a thin white line runs round it like a tide mark. It fits neatly in the palm."
+     }
+    },
+    {
+     "title": "The alcove seat spring",
+     "clue": "The seat in the far alcove has a spring under its cushion. Press the spring hard and count to three before you let go.",
+     "clue_prop": "note",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "press the seat spring",
+       "say": "The spring sinks beneath your palm with a twang, and the seat tilts gently back."
+      },
+      {
+       "label": "open the seat's hatch",
+       "say": "The hatch swings open to reveal a shallow drawer holding a brass key and a card."
+      }
+     ],
+     "reward": {
+      "name": "a brass key shaped like a wave",
+      "text": "Small and sea-warm, its bow curls like a wave. It fits no lock in the castle yet, which is exactly how keys like to be."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I come in from the sea and whistle through the gaps, and I turn every corner without ever stopping. What am I?",
+    "answer": "wind",
+    "hint": "Feel it through the gaps at the top.",
+    "decoys": [
+     "fog",
+     "tide",
+     "gull"
+    ]
+   }
+  },
+  "lantern-alcoves": {
+   "notes": [
+    {
+     "from": "Pike",
+     "to": "whoever is humming on the stairs",
+     "lines": [
+      "The lantern at the third turn flickers whenever someone hums on the stair.",
+      "I have decided it is a friend. Please keep humming. — Pike"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "Each alcove has its own cushion and its own favourite reader.",
+      "Do not sit on mine, the one with the blue stripe. You may sit on the green one. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The lanterns are fed oil every Thursday, and the oilman has a whistle he uses in the stairwell.",
+      "Expect him on Thursday, and do not be startled. — J."
+     ]
+    },
+    {
+     "from": "Wynn",
+     "to": "whoever is passing through",
+     "lines": [
+      "I used to hide in the ninth alcove when the bell was loud.",
+      "Its lantern was the only one that never went out for me. Be kind to it."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a cracked glass lantern chimney",
+     "label": "pick up the chimney",
+     "text": "It has been mended with a neat seam of solder, and someone has painted a tiny star on the inside that shows when the light is lit."
+    },
+    {
+     "name": "a blue linen cushion cover",
+     "label": "pick up the cushion cover",
+     "text": "Embroidered in one corner with a pair of wrens, not very well. Juniper says it is hers, though she has no memory of sewing it."
+    },
+    {
+     "name": "a stub of pine-scented candle",
+     "label": "pick up the candle stub",
+     "text": "The wick has burned through so many turns that it looks spiralled. When lit, it gives a flame the colour of a clear dawn."
+    }
+   ],
+   "plaques": [
+    "The way is long, but the light is near. Turn again.",
+    "Every turn holds a little light. Find yours."
+   ],
+   "graffiti": [
+    "Got lost at turn seventeen. Found my way out in a month. Worth it.",
+    "Left a sugar lump in alcove four. Someone took it. Thank you, whoever you are.",
+    "Sat in alcove nine and cried a little. Felt better. Then had toast."
+   ],
+   "secrets": [
+    {
+     "title": "The cracked lantern base",
+     "clue": "The lantern in the seventh alcove has a crack in its iron base. Lift the glass a finger’s width, then turn the brass key that waits underneath.",
+     "clue_prop": "carving",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "lift the lantern glass",
+       "say": "The glass rises a finger’s width, and the iron base gives off a faint warm smell of oil."
+      },
+      {
+       "label": "turn the brass key",
+       "say": "The key turns with a click, and the base’s little door swings open to show a stoppered green vial."
+      }
+     ],
+     "reward": {
+      "name": "a vial of glow-oil",
+      "text": "Stoppered in green glass, the oil glows faintly when the room is dark. Juniper says to use it sparingly, or it will want to be lit forever."
+     }
+    },
+    {
+     "title": "The third ledge stone",
+     "clue": "Chalk a ring round the stone of the third window ledge, then rub the ring three times with your thumb.",
+     "clue_prop": "chalk",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "rub the chalk ring",
+       "say": "The ring crumbles into silver dust under your thumb, and the stone gives a shiver."
+      },
+      {
+       "label": "pull the loose stone",
+       "say": "The stone comes away in your hand, and a folded paper sits in the gap behind it."
+      }
+     ],
+     "reward": {
+      "name": "a child's drawing of a lantern",
+      "text": "Done in crayon, with a sun for a face and a bright yellow flame. Someone has written ‘for the dark part’ in the corner, in very large letters."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I burn inside a glass coat, I wait at every turn, and I turn the dark into a little room. What am I?",
+    "answer": "lamp",
+    "hint": "Count the turns in the passage.",
+    "decoys": [
+     "moth",
+     "candle",
+     "cushion"
+    ]
+   }
+  },
+  "herb-garth": {
+   "notes": [
+    {
+     "from": "Mother Hesketh",
+     "to": "whoever is in my garden",
+     "lines": [
+      "Rosemary for the lamb, thyme for the stock, and nothing from the bed by the wall.",
+      "That bed is not food and is not for you. Mind your hands. — M. Hesketh"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The sage has gone to seed by the well, and the bees are making a fuss.",
+      "Take a cutting if you like, but gently, the way Tobiah taught you. — E."
+     ]
+    },
+    {
+     "from": "Tobiah Reed",
+     "to": "whoever has been moving my pots",
+     "lines": [
+      "I have moved the mint into its own pot, because it was trying to take over the chamomile.",
+      "Do not let it fool you. The mint is not nice, whatever it says. — T. Reed"
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The well water is good for infusions but cold enough to make you wince.",
+      "Let it stand an hour before you brew with it. — J."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a worn wooden pestle",
+     "label": "pick up the pestle",
+     "text": "Smooth on one side where the same hand has ground the same seeds for decades. It is still faintly warm, as if someone has just put it down."
+    },
+    {
+     "name": "a corked bottle of green dye",
+     "label": "pick up the dye bottle",
+     "text": "It stains anything it touches the colour of a late spring afternoon. Someone has written on the cork: for the door, not the dog."
+    },
+    {
+     "name": "a dried poppy head",
+     "label": "pick up the poppy head",
+     "text": "It rattles with its seeds when you shake it, like rain beginning on a tent. Tobiah says to leave it in the bed for the goldfinches."
+    }
+   ],
+   "plaques": [
+    "Every herb has a purpose. Find yours, then leave the rest alone.",
+    "Gather in the morning, dry in the shade, and never take the last sprig."
+   ],
+   "graffiti": [
+    "Fell into the well and came up smelling of mint. Would do again.",
+    "Mint has taken the path. The mint has won.",
+    "The gardener says the sage is his. The sage disagrees."
+   ],
+   "secrets": [
+    {
+     "title": "The sprig brick",
+     "clue": "On the well’s rim, the fourth brick from the handle has a sprig carved into it. Press the sprig, then turn the brick a half-turn to the left.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the sprig brick",
+       "say": "The brick sinks with a soft crumb of mortar, and the well gives a faint echoing sigh."
+      },
+      {
+       "label": "turn the brick a half-turn",
+       "say": "The brick turns, and a niche opens in the well wall holding a clay pot sealed with wax and a green card."
+      }
+     ],
+     "reward": {
+      "name": "a clay pot of dried rosemary tea",
+      "text": "Sealed with wax, and still fragrant when cracked open. It makes a tea that tastes faintly of old bells and bright mornings."
+     }
+    },
+    {
+     "title": "The chimney's shadow",
+     "clue": "The chimney leans over the north bed. Chalk a line along its shadow, then dig with the trowel at the line’s end.",
+     "clue_prop": "chalk",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "dig at the chalk line",
+       "say": "The earth is soft and damp, and the trowel strikes something wooden with a dull tock."
+      },
+      {
+       "label": "lift the wooden box",
+       "say": "A small box holds a bundle of old seed packets, one marked for the next keeper."
+      }
+     ],
+     "reward": {
+      "name": "a seed packet for the next keeper",
+      "text": "The packet is dry and very old, with a runner bean drawn on the front. On the back someone has written: plant it where the chimney can keep an eye on you."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "Green and fragrant, I grow in neat rows and flavour the stew without ever being the stew. What am I?",
+    "answer": "herb",
+    "hint": "Look at the beds along the path.",
+    "decoys": [
+     "well",
+     "chimney",
+     "gravel"
+    ]
+   }
+  },
+  "orchard-court": {
+   "notes": [
+    {
+     "from": "Miss Abernathy",
+     "to": "whoever is clearing the table",
+     "lines": [
+      "The apples under the table are for the pie, dear, not for the wasps.",
+      "The wasps have had their share already. — M. A."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "Supper was lovely, and somebody left the table as if the guests had only just stood up.",
+      "I did not wash the cups, because I wanted you to see them first. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The trees here are older than the walls and lean towards the sun, in a sulk.",
+      "Do not climb the crooked one. It creaks when it is thinking. — J."
+     ]
+    },
+    {
+     "from": "Headmaster Aldous Fenwright",
+     "to": "whoever finishes the tea",
+     "lines": [
+      "Please leave the table as you found it. The cups are waiting for their owners.",
+      "They will come back to finish their tea, I am quite sure of it. — A.F."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a pewter cup with a drop of cider",
+     "label": "pick up the pewter cup",
+     "text": "Cool on the outside, with a single bright drop of cider glinting in the bottom. Someone finished the last of it and then went quietly away."
+    },
+    {
+     "name": "a brass apple corer",
+     "label": "pick up the apple corer",
+     "text": "Its wooden handle is worn from years of pies. It is clean and sharp, and it smells faintly of cinnamon."
+    },
+    {
+     "name": "a pewter spoon stamped A. W.",
+     "label": "pick up the pewter spoon",
+     "text": "The bowl is dented, as if someone once tapped a glass with it to call the table to order. The letters A. W. are stamped on the handle."
+    }
+   ],
+   "plaques": [
+    "Supper ends when the last cup is set down, and not one minute before.",
+    "Share the apples, save the seeds, and plant a tree for someone else."
+   ],
+   "graffiti": [
+    "Apple fight in the year of the big frost. Nobody won.",
+    "The table has heard every argument worth having.",
+    "Stole a pie from the sill. Confessed. Ate it anyway."
+   ],
+   "secrets": [
+    {
+     "title": "The loose table leaf",
+     "clue": "Slide the loose leaf at the table’s north end aside. Press the wooden knot underneath to open the slot.",
+     "clue_prop": "note",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "slide the loose leaf",
+       "say": "The leaf slides back with a long wooden sigh, exposing a dark slot under the edge."
+      },
+      {
+       "label": "press the wooden knot",
+       "say": "The knot sinks, and a narrow drawer slides out from under the table holding a pair of silver sugar tongs."
+      }
+     ],
+     "reward": {
+      "name": "a pair of silver sugar tongs",
+      "text": "Small and spidery, meant for lumps of sugar. Someone has engraved a tiny apple on the grip, which seems about right for an orchard."
+     }
+    },
+    {
+     "title": "The heart hollow",
+     "clue": "The crooked tree has a heart-shaped hollow near its root. Reach in and feel for the iron ring, then pull it.",
+     "clue_prop": "carving",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "reach into the hollow",
+       "say": "Your fingers find a cold iron ring fixed to a tin box in the root’s dark."
+      },
+      {
+       "label": "pull the iron ring",
+       "say": "The box slides free with a hollow knock, and inside a bundle of pressed apple leaves is tied with red string."
+      }
+     ],
+     "reward": {
+      "name": "a bundle of pressed apple leaves",
+      "text": "Gold and red, pressed flat between card. Each leaf is labelled with a year in faded ink, and the oldest one says only ‘the frost’."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I grow crooked and old, I drop my fruit in autumn, and I shelter a table full of cups. What am I?",
+    "answer": "apple",
+    "hint": "All the trees here bear the same fruit.",
+    "decoys": [
+     "pear",
+     "plum",
+     "cider"
+    ]
+   }
+  },
+  "founders-court": {
+   "notes": [
+    {
+     "from": "Headmaster Aldous Fenwright",
+     "to": "whoever walks the covered path",
+     "lines": [
+      "I have walked this covered walk so often that the flags have a path worn into them.",
+      "Please keep to the path. It is the only one the founders would recognise. — A.F."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The sundial has been an hour out since the spring.",
+      "Juniper says the founders were not very good at mornings, and I believe her. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The founders' letters are in the Headmaster's cabinet, and they argue about whether the fog is a blessing.",
+      "The answer is yes. Be nice to the fog. — J."
+     ]
+    },
+    {
+     "from": "Moreau",
+     "to": "whoever is measuring",
+     "lines": [
+      "The sundial's gnomon points at the northern star, and I have checked it at night.",
+      "The founders had the good sense to measure carefully. Please do the same. — Moreau"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a goose quill with a dented nib",
+     "label": "pick up the goose quill",
+     "text": "Trimmed in a hurry, the nib has a thumb-sized dent from pressing hard during an argument. It still writes a surprisingly fine line."
+    },
+    {
+     "name": "a grey slate paperweight",
+     "label": "pick up the slate paperweight",
+     "text": "A flat, heavy disc with a tiny shadow etched across its face. When you turn it, the shadow moves a little, as if it has been arguing too."
+    },
+    {
+     "name": "a folded invitation to a debate",
+     "label": "pick up the invitation",
+     "text": "It promises tea, cake and a fair fight, and is dated for a day that never came. The handwriting is shaky, as though it was written while laughing."
+    }
+   ],
+   "plaques": [
+    "Three friends walked here, argued often, and never once agreed.",
+    "The sun is slow to tell the hour. Walk slowly and it will tell you."
+   ],
+   "graffiti": [
+    "I. M. was right. A. W. was not. C. S. was asleep.",
+    "Argued with the sundial about the fog. Lost.",
+    "Trust the founders, except about the weather."
+   ],
+   "secrets": [
+    {
+     "title": "The sundial's C",
+     "clue": "Press the carved letter C beside the sundial’s plinth, then turn the plinth a quarter round. The hollow base faces the sea.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the carved mark",
+       "say": "The letter sinks with a neat click, and the plinth gives a sigh of dust."
+      },
+      {
+       "label": "turn the plinth",
+       "say": "The plinth turns, and a hollow in its base holds a pewter medallion and a note written in three hands."
+      }
+     ],
+     "reward": {
+      "name": "a pewter sundial medallion",
+      "text": "Engraved with the three founders’ initials, it holds a fleck of sand that runs very slowly from one side to the other when tipped."
+     }
+    },
+    {
+     "title": "The second pillar",
+     "clue": "Count four pillars along the covered walk from the gate, then two more. The second of those has a loose capital. Lift it up and back.",
+     "clue_prop": "note",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "lift the loose capital",
+       "say": "The carved top lifts up and back with a soft scrape of old paint."
+      },
+      {
+       "label": "reach into the pillar",
+       "say": "Inside is a flat tin of pressed roses, with a folded page signed by all three founders."
+      }
+     ],
+     "reward": {
+      "name": "a pressed rose",
+      "text": "Brown and papery, pressed between two pages of a founders’ letter. It has been there since before the school had a name."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I tell the hour without a word, I stand on the lawn, and my shadow is my only hand. What am I?",
+    "answer": "sundial",
+    "hint": "It sits in the middle of the lawn.",
+    "decoys": [
+     "lawn",
+     "pillar",
+     "quill"
+    ]
+   }
+  },
+  "washing-court": {
+   "notes": [
+    {
+     "from": "Mrs Lindqvist",
+     "to": "whoever took the sheets in too soon",
+     "lines": [
+      "They were NOT dry. Now they are damp, and they will smell of the wind for a week.",
+      "Hang them out again. I will not say another word about it. Mind the peg with the blue tape. — Mrs L."
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "There is a corner where the sheets smell of cut grass and sea. That is the one I wanted you to have.",
+      "Take the blue one with the little moon stitched on. — E."
+     ]
+    },
+    {
+     "from": "Pike",
+     "to": "whoever is on the flagstones",
+     "lines": [
+      "Keep the buckets off the flagstones after four.",
+      "The wind takes the lighter ones straight to the sea, and Holm will not fish them out. — Pike"
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The pegs in the blue box are for sheets. The red ones are for tea towels.",
+      "Do not argue with the red ones. They have opinions. — J."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a grey wooden clothes prop",
+     "label": "pick up the clothes prop",
+     "text": "Long, grey and worn, it holds the line up in the wind. Its forked end has been carved with a little boat, in case it ever wants to leave."
+    },
+    {
+     "name": "a cracked enamel jug",
+     "label": "pick up the enamel jug",
+     "text": "It holds cold rainwater and two blue pegs that float on the surface. Someone used it to test the wind, and the pegs have not yet come to a conclusion."
+    },
+    {
+     "name": "a bag of wooden pegs",
+     "label": "pick up the bag of pegs",
+     "text": "Each peg has a name burned into its top: Ada, Ruth, Ione, Mabel. Mrs Lindqvist says they are the old laundresses, and she has never explained why."
+    }
+   ],
+   "plaques": [
+    "Sheets learn the weather when they hang in it. Let them.",
+    "Dry in the sea-wind, but take them in before the rain has its say."
+   ],
+   "graffiti": [
+    "Sheet took off over the wall and was last seen above the sea. Still waiting.",
+    "The line sings when the wind is from the east. Listen.",
+    "The blue peg is the best peg. Fight me."
+   ],
+   "secrets": [
+    {
+     "title": "The thumbprint flag",
+     "clue": "Stand by the second wash tub and step once to the left. The flagstone under your foot has a thumbprint scratched into it. Press the thumbprint, then rock the flag free.",
+     "clue_prop": "chalk",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the thumbprint flag",
+       "say": "The flag dips slightly, and a puff of soap-scented air rises from beneath it."
+      },
+      {
+       "label": "rock the flag free",
+       "say": "The flag rocks loose, and underneath, wrapped in oilcloth, is a tin of silver buttons."
+      }
+     ],
+     "reward": {
+      "name": "a tin of silver buttons",
+      "text": "Each one is a different shape: a moon, a fish, a fern, a small key. They are polished bright and clink happily when shaken."
+     }
+    },
+    {
+     "title": "The false lid",
+     "clue": "The blue peg box has a false lid under its pegs. Empty the box, slide the lid to the left twice, then tap the bottom.",
+     "clue_prop": "note",
+     "mechanism": "box",
+     "steps": [
+      {
+       "label": "empty the peg box",
+       "say": "The pegs come out in a rattling heap, and the bottom of the box shows a thin seam."
+      },
+      {
+       "label": "slide the false lid",
+       "say": "The lid slides left twice, and a hollow opens holding a single wooden peg carved with the name Ione."
+      }
+     ],
+     "reward": {
+      "name": "a peg carved Ione",
+      "text": "Its top has a tiny wave carved beside the name. It is still firm, and it still holds a sheet against the wind, as it always did."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I am small and wooden, I hold on tight in the storm, and I have a bite but no teeth. What am I?",
+    "answer": "peg",
+    "hint": "Look at the bag of names.",
+    "decoys": [
+     "line",
+     "tub",
+     "sheet"
+    ]
+   }
+  },
+  "sea-terrace": {
+   "notes": [
+    {
+     "from": "Holm",
+     "to": "whoever leans on the rail",
+     "lines": [
+      "The sea wall is good for one more winter, and Tolliver will tell you so if you ask.",
+      "Do not lean on the rail with your coat open. The wind has no manners. — Holm"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The rosemary by the balustrade is for remembering.",
+      "Pinch a leaf, smell it, and then decide what you are remembering. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The best view is at dusk, when the lights of the boats come on far below.",
+      "Bring a blanket and a flask of something hot. — J."
+     ]
+    },
+    {
+     "from": "Wynn",
+     "to": "whoever counts the ships",
+     "lines": [
+      "I used to stand here with my hands on the stone and count the ships.",
+      "I stopped counting. There are always more ships in the fog. — Wynn"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a brass telescope with a cracked eyepiece",
+     "label": "pick up the telescope",
+     "text": "Its lens has a crack like a spider's thread, but it still shows a sail coming in beyond the rocks. Whoever looked last left it focused on a single gull."
+    },
+    {
+     "name": "a silver salt cellar",
+     "label": "pick up the salt cellar",
+     "text": "Full of sea salt that has dried into little pale crystals. It is the saltiest thing in the castle, and somehow the most cheerful."
+    },
+    {
+     "name": "a small brass ship's bell",
+     "label": "pick up the ship's bell",
+     "text": "Hung on a faded blue ribbon, it rings when the wind comes off the sea. It is far too small to be heard from the house."
+    }
+   ],
+   "plaques": [
+    "Nothing lies beyond this stone but the sea, and that is enough.",
+    "Stand here long enough and the horizon will come to you."
+   ],
+   "graffiti": [
+    "Proposed to the sea. It said yes, in its own way.",
+    "Brought a cake. The gulls brought a second cake.",
+    "The sea is louder on Tuesdays. Nobody knows why."
+   ],
+   "secrets": [
+    {
+     "title": "The sea-horse pillar",
+     "clue": "On the fourth balustrade pillar from the steps, a sea-horse is carved with a hollow mouth. Put your finger in and press the back of it.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press inside the mouth",
+       "say": "A small stone clicks under your finger, and the top of the pillar turns a little."
+      },
+      {
+       "label": "turn the pillar top",
+       "say": "The top turns and a hidden slot slides open, revealing a folded map of the coast and a sea-salt toffee."
+      }
+     ],
+     "reward": {
+      "name": "a sea-salt toffee",
+      "text": "Wrapped in waxed paper and still soft. It tastes of caramel and something bright and salty, like the air after a squall."
+     }
+    },
+    {
+     "title": "The plinth seam",
+     "clue": "Draw a line of chalk along the seam of the plinth under the biggest rosemary pot, then press the seam’s far end.",
+     "clue_prop": "chalk",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "press the seam's end",
+       "say": "The seam gives, and the plinth panel hinges open a crack, with a faint smell of salt."
+      },
+      {
+       "label": "lift the plinth panel",
+       "say": "Inside, a flat tin holds a pressed sea-pink and a note that says still here."
+      }
+     ],
+     "reward": {
+      "name": "a pressed sea-pink",
+      "text": "Paper-thin and still faintly pink, it was picked on a windy morning long ago. The note beside it seems pleased that it survived."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I am green and sharp, I grow in a pot at the edge of the world, and I am for remembering. What am I?",
+    "answer": "rosemary",
+    "hint": "Look at the big pots along the stone.",
+    "decoys": [
+     "thrift",
+     "thyme",
+     "lavender"
+    ]
+   }
+  },
+  "cliff-garden": {
+   "notes": [
+    {
+     "from": "Holm",
+     "to": "whoever is swinging on the rope",
+     "lines": [
+      "The rope on this path is for holding, not for swinging.",
+      "Stop swinging. I can see you from the boat. — Holm"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "The thrift is in flower and wants to be looked at, not picked.",
+      "The salt-bent shrubs will forgive you for looking. — E."
+     ]
+    },
+    {
+     "from": "Old Penhallow",
+     "to": "whoever is on the ledge",
+     "lines": [
+      "Mind your feet at the bend. The shale is loose there.",
+      "Keep to the rope, and keep your shoes on. The boats will not come for you if you shout. — Penhallow"
+     ]
+    },
+    {
+     "from": "Moreau",
+     "to": "colleague",
+     "lines": [
+      "I have plotted the stars from this ledge. Eleven of them are wrong, and I forgive them.",
+      "Please do not tell the planets. They are sensitive. — Moreau"
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a worn leather glove",
+     "label": "pick up the leather glove",
+     "text": "Thin at the palm from a hundred hands on the rope. Someone has sewn a tiny bell to its cuff, which rings if you wave."
+    },
+    {
+     "name": "a bottle of seawater",
+     "label": "pick up the seawater bottle",
+     "text": "Labelled ‘for the sea, which asked for it’. It is the colour of weak tea, and tastes of nothing whatever."
+    },
+    {
+     "name": "a driftwood boat with a vellum sail",
+     "label": "pick up the driftwood boat",
+     "text": "No longer than a finger, its sail is scraped vellum. It is tied to a stone by a long thread, as though it might try to leave."
+    }
+   ],
+   "plaques": [
+    "Hold the rope. Nothing here is in a hurry except the sea.",
+    "Thrift grows where nothing else dares. Be brave, and be gentle."
+   ],
+   "graffiti": [
+    "Dropped my hat at the bend. The gull is wearing it.",
+    "Brought Juniper up here. She sneezed at the view.",
+    "The salt wind is free. Take a breath of it."
+   ],
+   "secrets": [
+    {
+     "title": "The shell step",
+     "clue": "On the highest ledge, under the thrift, one step is carved like a seashell. Press the centre of the shell, then slide it toward the rope.",
+     "clue_prop": "carving",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "press the shell's centre",
+       "say": "The shell sinks a finger's depth with a crumble of pale grit."
+      },
+      {
+       "label": "slide the shell to the rope",
+       "say": "The shell slides along a dry groove, showing a niche with a small clay cup sealed by a cork."
+      }
+     ],
+     "reward": {
+      "name": "a cork-sealed cup of sea-salt honey",
+      "text": "Thick and golden, with a faint salt bite that goes beautifully with bread. Penhallow would approve, though he would never admit it."
+     }
+    },
+    {
+     "title": "The third knot",
+     "clue": "The third knot from the post on the rope is loose. Untie it with a turn to the right, then reach into the hollow post.",
+     "clue_prop": "note",
+     "mechanism": "drawer",
+     "steps": [
+      {
+       "label": "untie the third knot",
+       "say": "The knot loosens with a twist, and the post’s little wooden hatch comes free."
+      },
+      {
+       "label": "reach into the post",
+       "say": "Inside, a small drawer holds a tin cup of pebbles and a scrap of paper with a crude drawing of a boat."
+      }
+     ],
+     "reward": {
+      "name": "a scrap of boat drawing",
+      "text": "Drawn in pencil by someone who had never seen a boat up close. The boat is smiling, and the sea beneath it is drawn in careful waves."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I cling to the cliff with no soil to root in, I bloom pink and grey, and I bow to every wind. What am I?",
+    "answer": "thrift",
+    "hint": "The pale pink cushions by the rope.",
+    "decoys": [
+     "salt",
+     "rope",
+     "shale"
+    ]
+   }
+  },
+  "moonwell-pavilion": {
+   "notes": [
+    {
+     "from": "Wynn",
+     "to": "whoever sits by the pool",
+     "lines": [
+      "The moon pool remembers everyone who looked into it.",
+      "I was in it for a whole season once. Please do not tell the others I cried. — Wynn"
+     ]
+    },
+    {
+     "from": "Elenwë",
+     "to": "you",
+     "lines": [
+      "This is my favourite room, and I am not telling you why.",
+      "Sit by the pool, drink the tea, and make a wish small enough to fit in the cup. — E."
+     ]
+    },
+    {
+     "from": "Juniper Wren",
+     "to": "you",
+     "lines": [
+      "The floating lamps are fed by the moonflowers, and the moonflowers are fed by the sky.",
+      "Keep the tea warm and do not feed them cake. — J."
+     ]
+    },
+    {
+     "from": "Headmaster Aldous Fenwright",
+     "to": "whoever is visiting the stone",
+     "lines": [
+      "The wish stone is for wishes you are willing to keep.",
+      "If you cannot keep one, choose a different stone. — A.F."
+     ]
+    }
+   ],
+   "curios": [
+    {
+     "name": "a glass prism on a silver chain",
+     "label": "pick up the prism",
+     "text": "It throws a rainbow across the pale columns, then slowly folds the rainbow back into the glass, as if putting away a letter."
+    },
+    {
+     "name": "a moonflower petal in amber",
+     "label": "pick up the amber",
+     "text": "A cream-white petal caught in a drop of honey-coloured glass. It is warm to the touch and smells of cool night air."
+    },
+    {
+     "name": "a silver teaspoon with a crescent",
+     "label": "pick up the teaspoon",
+     "text": "Used, the story goes, for stirring the moon pool’s tea. It has left a faint silver ring on the table that seems pleased with itself."
+    }
+   ],
+   "plaques": [
+    "Under this glass the sky keeps its own time, and the moon keeps it company.",
+    "Wishes sink, but not too far. Let the still water hold them."
+   ],
+   "graffiti": [
+    "Saw the whole moon here once. It looked back.",
+    "Tea tastes better under the real sky. Fact.",
+    "Stone is heavier than it looks. Wish carefully."
+   ],
+   "secrets": [
+    {
+     "title": "The moon tile",
+     "clue": "Chalk a crescent on the pale tile beside the tea table, then tap the moon-shaped tile three times with the teaspoon.",
+     "clue_prop": "chalk",
+     "mechanism": "stone",
+     "steps": [
+      {
+       "label": "tap the moon tile",
+       "say": "Each tap rings a little clearer, and the glass above seems to brighten."
+      },
+      {
+       "label": "lift the moon tile",
+       "say": "The tile lifts, and a hollow beneath holds a folded star-map and a tiny silver key."
+      }
+     ],
+     "reward": {
+      "name": "a tiny silver key",
+      "text": "No larger than a moth, its bow is a crescent. It is said to open the pavilion’s lamp cabinet, which nobody has ever found."
+     }
+    },
+    {
+     "title": "The seventh rib",
+     "clue": "Stand under the glass dome and count the ribs from the north door. The seventh holds a hook. Press it, then lift the panel in the column beside you.",
+     "clue_prop": "note",
+     "mechanism": "panel",
+     "steps": [
+      {
+       "label": "press the seventh hook",
+       "say": "The hook gives, and a small brass latch clicks in the column beside you."
+      },
+      {
+       "label": "lift the column panel",
+       "say": "The panel lifts to reveal a shallow box holding a moonflower seed in a glass vial and a folded card."
+      }
+     ],
+     "reward": {
+      "name": "a moonflower seed in a vial",
+      "text": "Round and silver, it will open only under moonlight, or so the card says. It hums very faintly when you hold it to your ear."
+     }
+    }
+   ],
+   "riddle": {
+    "riddle": "I hold the real sky in my glass ribs. I am round and still, and I keep a wish only while I am quiet. What am I?",
+    "answer": "pool",
+    "hint": "A still round water under the dome.",
+    "decoys": [
+     "lamp",
+     "dome",
+     "tea"
+    ]
+   }
+  }
+ }
+}
