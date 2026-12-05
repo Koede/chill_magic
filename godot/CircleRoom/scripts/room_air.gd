@@ -182,16 +182,16 @@ func bed(want: Array, secs := FADE) -> void:
 	var keep := []
 	for b in beds:
 		var w: Array = want.filter(func(e): return e[0] == b[1])
-		var t: Tween = b[0].create_tween()
 		if w.is_empty():
+			var t: Tween = b[0].create_tween()
 			t.tween_property(b[0], "volume_db", -60.0, secs)
 			t.tween_callback(b[0].queue_free)
 			fire_db.erase(b[0])
 		else:
 			if fire_db.has(b[0]):
-				fire_db[b[0]] = w[0][1]      # the fire's level follows you in _process, from this
+				fire_db[b[0]] = w[0][1]      # the fire's level follows you in _process, from this (no tween: an empty one is an error)
 			else:
-				t.tween_property(b[0], "volume_db", w[0][1], secs)
+				b[0].create_tween().tween_property(b[0], "volume_db", w[0][1], secs)
 			keep.append(b)
 	beds = keep
 	for e in want:
