@@ -460,8 +460,8 @@
     "top": {
      "live": true,
      "thing": "climb up to the top balcony",
-     "to": "circle/run_down",
-     "label": "go up to the top balcony",
+     "to": "library-balcony/stair",
+     "label": "climb the stair to the top balcony",
      "arrive": [
       5.0,
       0.8,
@@ -526,7 +526,16 @@
       6.2,
       90
      ],
-     "sign": "Charms and Divination"
+     "sign": "Charms and Divination",
+     "live": true,
+     "to": "charms/library",
+     "label": "go in to Charms and Divination",
+     "arrive": [
+      -7.7,
+      6.2,
+      -1.5708,
+      1
+     ]
     }
    }
   },
@@ -2746,6 +2755,160 @@
      ],
      "to": "cloister-walk/scriptorium",
      "label": "go out to the Cloister Walk"
+    }
+   }
+  },
+  "library-balcony": {
+   "title": "The Top Balcony",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/library-balcony.tscn",
+   "at": [
+    1.0,
+    9.6,
+    1.65
+   ],
+   "size": [
+    12.0,
+    3.0,
+    2.7
+   ],
+   "doors": {
+    "bedroom": {
+     "thing": "go back through the small blue door",
+     "build": [
+      0.03,
+      0.0,
+      1.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bedroom",
+     "arrive": [
+      1.3,
+      1.5,
+      -1.5708,
+      0
+     ],
+     "to": "circle/run_down",
+     "label": "go back through the small blue door"
+    },
+    "stair": {
+     "thing": "go down the spiral stair into the library",
+     "build": [
+      11.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Library",
+     "arrive": [
+      11.0,
+      1.3,
+      1.5708,
+      0
+     ],
+     "to": "library/top",
+     "label": "go down the spiral stair into the library"
+    },
+    "gate": {
+     "thing": "unlock the gate of the restricted section",
+     "build": [
+      11.97,
+      0.0,
+      1.35,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Restricted Section",
+     "arrive": [
+      10.7,
+      1.35,
+      1.5708,
+      0
+     ],
+     "to": "library-restricted/gate",
+     "label": "go in through the iron gate"
+    }
+   }
+  },
+  "library-restricted": {
+   "title": "The Restricted Section",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/library-restricted.tscn",
+   "at": [
+    13.4,
+    9.6,
+    1.65
+   ],
+   "size": [
+    5.4,
+    2.9,
+    3.8
+   ],
+   "doors": {
+    "gate": {
+     "thing": "go back out through the gate",
+     "build": [
+      0.03,
+      0.0,
+      1.9,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Top Balcony",
+     "arrive": [
+      1.3,
+      1.9,
+      3.1416,
+      0
+     ],
+     "to": "library-balcony/gate",
+     "label": "go back out through the gate"
+    }
+   }
+  },
+  "charms": {
+   "title": "Charms and Divination",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/charms.tscn",
+   "at": [
+    -12.0,
+    4.8,
+    3.0
+   ],
+   "size": [
+    10.0,
+    4.0,
+    6.0
+   ],
+   "doors": {
+    "library": {
+     "thing": "go out to the library gallery",
+     "build": [
+      9.97,
+      0.0,
+      2.4,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Library",
+     "arrive": [
+      8.7,
+      2.4,
+      1.5708,
+      0
+     ],
+     "to": "library/charms",
+     "label": "go out to the library gallery"
     }
    }
   }
