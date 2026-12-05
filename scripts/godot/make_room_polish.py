@@ -1856,9 +1856,9 @@ def headmaster_den():
     r.box(x + 0.02, y0, z, 0.04, 0.8, 0.22, "dark_wood", "#6a4430")
     r.cyl(x + 0.05 - 0.01, y0 + 0.2 - 0.01, z, 0.14, 0.14, 0.02, "dark_wood", "#6a4430", 90, yaw=90)
     r.cyl(x + 0.06, y0 + 0.2 - 0.005, z, 0.11, 0.11, 0.01, "plain", "#f2ead8", 90, yaw=90)
-    r.box(x + 0.07, y0 + 0.4, z, 0.03, 0.06, 0.24, "wool_rug", "#b83a3a")
+    r.box(x + 0.06, y0 + 0.42, z, 0.02, 0.04, 0.14, "wool_rug", "#b83a3a")
     # a bookcase each side of the bay, portraits that doze, the sea-glass jar
-    bookcase(r, 0.25, 4.3, 1.4, 0.4, 2.3, "e")
+    bookcase(r, 0.25, 4.55, 0.9, 0.4, 2.3, "e")              # (clear of the barometer at z 3.4)
     r.prop("fancy_picture_frame_01", 1.5, 0.04, 1.75, 0, 1.0)
     r.prop("fancy_picture_frame_01", W - 0.04, 3.9, 1.8, -90, 1.0)
     r.prop("ornate_mirror_01", 3.0, D - 0.04, 1.6, 180, 0.9)
@@ -2220,6 +2220,9 @@ def deep_stacks():
     r.prop("book_5_history_of_wrenhaven", x, z, 0.5, 40, 1.0)
     r.prop("lantern_01", 6.0, 6.6, 0.0, 0, 1.4)
     r.light(6.0, 0.6, 6.6, "#ffc070", 0.6, 4.0, 0.3)
+    for (lx, lz) in [(3.0, 2.4), (8.0, 2.4), (3.0, 4.4), (8.0, 4.4), (5.5, 6.4)]:      # a hanging lamp over each aisle: the cases shut the wall lamps out
+        r.prop("lantern_hanging", lx, lz, H - 0.7, 0, 0.7)
+        r.light(lx, H - 0.9, lz, "#ffc880", 0.7, 4.5, 0.2)
     r.life("motes", 6.0, 1.8, 4.4, 4.0, 0.6, 2.4)
     r.life("moths", 6.0, 2.6, 4.4, 0.6, 2)
     r.life("cat", 10.8, 0.0, 2.3, 90, "#e0a060")
@@ -2291,7 +2294,7 @@ def lecture_hall():
     r.box(x, y0, z + 0.03, w, h, 0.02, "plain", "#2e3e30")
     r.box(x, y0 - 0.08, z + 0.08, w, 0.04, 0.1, "oak", "#8a6a4a")
     for k in range(5):
-        r.box(x - 1.6 + k * 0.1 + r.rng.uniform(0, 0.4), y0 + 1.3 - k * 0.2, z + 0.042, r.rng.uniform(0.9, 2.2), 0.025, 0.002, "plain", "#d8dcd4")
+        r.box(x - 1.6 + k * 0.1 + r.rng.uniform(0, 0.4), y0 + 1.3 - k * 0.2, z + 0.042, r.rng.uniform(0.9, 2.2), 0.012, 0.002, "plain", "#d8dcd4")
     r.cyl(x + 1.7, y0 + 0.35, z + 0.042, 0.22, 0.22, 0.002, "plain", "#d8dcd4", 90)
     r.cyl(x + 1.7, y0 + 0.35, z + 0.044, 0.2, 0.2, 0.002, "plain", "#2e3e30", 90)
     for k in range(3):
