@@ -617,8 +617,8 @@ def build(rid, r):
         elif kind == "floatlamp":
             _, x, z = p
             y = 1.7
-            g.cyl("floatlamp_glow%d" % len(lamps), x, y - 0.17, z, 0.12, 0.34, hexc("#ffe6b0"), "", emit=[1.0, 0.82, 0.5], sides=10, r_top=0.12)      # a paper lantern, drifting
-            g.ball("floatlamp_belly%d" % len(lamps), x, y, z, 0.15, hexc("#ffe6b0"), "", emit=[1.0, 0.82, 0.5], seg=10, ry=0.14)
+            g.cyl("floatlamp_glow%d" % len(lamps), x, y - 0.17, z, 0.12, 0.34, hexc("#f2c890"), "", emit=[0.62, 0.42, 0.2], sides=10, r_top=0.12)      # a paper lantern, drifting (a warm glow, not a white hole)
+            g.ball("floatlamp_belly%d" % len(lamps), x, y, z, 0.15, hexc("#f2c890"), "", emit=[0.62, 0.42, 0.2], seg=10, ry=0.14)
             g.cyl("floatlamp_cap%d" % len(lamps), x, y + 0.15, z, 0.08, 0.05, hexc("#7a5a30"), sides=10, rough=0.5)
             g.cyl("floatlamp_foot%d" % len(lamps), x, y - 0.2, z, 0.08, 0.04, hexc("#7a5a30"), sides=10, rough=0.5)
             lamps.append((x, z, y))
