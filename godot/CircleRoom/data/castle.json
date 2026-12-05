@@ -3008,6 +3008,44 @@
     }
    }
   },
+  "attic": {
+   "title": "The Attic Loft",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/attic.tscn",
+   "at": [
+    -4.5,
+    12.6,
+    -3.0
+   ],
+   "size": [
+    3.0,
+    2.45,
+    9.0
+   ],
+   "doors": {
+    "bedroom": {
+     "thing": "climb down the hatch",
+     "build": [
+      1.6,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bedroom",
+     "arrive": [
+      1.6,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "circle",
+     "label": "climb down to the bedroom"
+    }
+   }
+  },
   "library-balcony": {
    "title": "The Top Balcony",
    "live": true,
