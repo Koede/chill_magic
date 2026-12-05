@@ -1003,7 +1003,7 @@ func _check_lantern(c: Node) -> void:
 	for i in room.data.moods.size():
 		room.set_mood(i, true)
 		await c.frames(3)
-		if not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible):
+		if not light.visible or not flames.all(func(f): return f.visible):      # how bright is the castle clock's (rhythm.gd), so by day it may be dimmed to nothing
 			dark.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
 	c.ok("lit again, it burns through every hour and weather", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
 	room.set_mood(mood_was, true)
@@ -1026,6 +1026,9 @@ func _prompts(c: Node) -> void:
 		me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
 		await c.frames(4)
 		c.ok("E is offered for " + p[0], me.target == p[1], room.labels[me.target] if me.target >= 0 else "nothing")
+		if p[4] == "cloister door":      # the Cloister Walk is built now (#209): E takes you there, which the castle check walks, so it is not pressed here
+			c.ok("the cloister door leads on to the Cloister Walk", str(Castle.door("entrance-hall/cloister").get("to", "")).begins_with("cloister-walk/"))
+			continue
 		var before: int = room.log_events.size()
 		await c.tap(KEY_E)
 		await c.wait(1.0)
