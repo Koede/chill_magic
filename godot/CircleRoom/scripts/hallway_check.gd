@@ -363,7 +363,7 @@ func lit() -> void:
 	ok("at most 2 lamps with shadows and 10 alight in all, anywhere along it", worst[0] <= 10 and worst[0] >= 3 and worst[1] <= 2, "most %d alight at u %.1f, %d with shadows" % [worst[0], worst[2], worst[1]])
 
 func uses() -> void:
-	var stands := {"run:rail": [2.2, 1.4], "run:far": [run.L - 0.9, 1.0], "run:down": [run.run.doors.down.at * run.L, 0.8],
+	var stands := {"run:rail": [2.2, 1.4], "run:far": [run.L - 0.9, 1.0], "run:down": [run.run.doors.down.at * run.L, 0.8], "run:roof": [run.run.doors.roof.at * run.L, 0.8],
 		"run:charms": [run.run.doors.charms.at * run.L, 0.9], "run:west": [run.run.doors.west.at * run.L, 0.9], "run:seat": [run.run.seat, 0.9]}
 	for t in run.things:
 		var s: Array = stands[t.id]
