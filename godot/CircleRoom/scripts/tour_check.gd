@@ -17,6 +17,8 @@ func frames(k := 3) -> void:
 		await get_tree().process_frame
 
 func shot(name_: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return   # no renderer: the frame is never drawn (Godot 4.7 headless), and the wait would never end
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/tour_%s.png" % name_.validate_filename().replace(" ", "_"))
 

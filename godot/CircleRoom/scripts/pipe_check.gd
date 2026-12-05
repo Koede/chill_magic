@@ -24,6 +24,8 @@ func until(done: Callable, limit := 20.0) -> void:
 		waited += 0.2
 
 func shot(name_: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return   # no renderer: the frame is never drawn (Godot 4.7 headless), and the wait would never end
 	await RenderingServer.frame_post_draw
 	DebugFilm.photo(get_viewport(), "res://shots/pipe_%02d_%s.png" % [n, name_])
 	n += 1

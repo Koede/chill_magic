@@ -76,6 +76,7 @@ func setup(r: Node3D) -> void:
 	_rain()
 	_outside()
 	_room()
+	_sconces()
 	Dress.dress(self)
 	room.data.ix[DOORS].box = [Vector3(7, 1.55, 10.9), Vector3(1.15, 1.55, 0.06)]
 	room.data.ix[FOUNDERS].box = [Vector3(4.0, 1.65, 0.06), Vector3(1.0, 1.35, 0.06)]
@@ -456,7 +457,7 @@ func _ask() -> void:
 	rows.add_child(line)
 	var foot := Label.new()
 	foot.text = "Enter to say them, Esc to leave them dozing"
-	room._label(foot, 14)
+	room._label(foot, 16)
 	rows.add_child(foot)
 	ask_box.add_child(rows)
 	room.ui.add_child(ask_box)
@@ -695,15 +696,37 @@ func _hang(mesh: ArrayMesh, sides: int, profile: Array, folds: int, depth: float
 ## lamp light by hour, and the sun's colour (the web keeps every lamp at full strength all day and lights the golden hour
 ## with the moon's blue): lamps dim in daylight, the big lantern no longer floods the hall white at night
 const LAMPS := {"time_day": 0.35, "time_dawn": 0.6, "time_gold": 0.55}
-const LANTERN_AT_NIGHT := 0.45
+const LANTERN_AT_NIGHT := 0.8      # the hanging lantern pools its light on the compass rose (IC-6: the floor read black at 0.45)
 const SUN := {"time_day": Color(1.0, 0.95, 0.86), "time_dawn": Color(1.0, 0.78, 0.68), "time_gold": Color(1.0, 0.66, 0.36)}
 const MOON := Color(0.45, 0.56, 0.85)
 
 func light_scale(n: String) -> float:
 	var id: String = "" if room.mood < 0 else room.data.moods[room.mood].id
 	if n in ["n406", "n418", "n514", "n523", "n532"]:
-		return LAMPS.get(id, LANTERN_AT_NIGHT if n == "n418" else 1.0)
+		return LAMPS.get(id, LANTERN_AT_NIGHT if n == "n418" else 1.0) * (SCONCE if n in SCONCES else 1.0)
 	return 1.0
+
+## the three wall sconces: their flames sat a hand from the plaster, which burned white round each (IC-6). The light
+## stands a little out in the room, as a glass chimney's glow does, and a touch softer
+var night_from := Color.TRANSPARENT
+const FLOOR_LIFT := 1.5      # the slate floor and the corners read as black holes (IC-6): a little more of the room's bounced light
+const SCONCES := ["n514", "n523", "n532"]
+const SCONCE := 0.8
+const SCONCE_OUT := 0.32      # metres out from its wall
+
+func _sconces() -> void:
+	var g: Dictionary = room.data.grid
+	var lo := Vector2(float(g.x0), float(g.z0))
+	var hi: Vector2 = lo + Vector2(float(g.nx), float(g.nz)) * float(g.cell)
+	for n in SCONCES:
+		var l: Light3D = room.lights.get(n)
+		if l == null:
+			continue
+		var p := l.global_position
+		var gaps: Array = [p.x - lo.x, hi.x - p.x, p.z - lo.y, hi.y - p.z]
+		var k: int = gaps.find(gaps.min())
+		var out: Vector3 = [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD][k]
+		l.global_position = p + out * SCONCE_OUT
 
 func mood(id: String) -> void:
 	var o: Dictionary = OUTSIDE.get(id, OUTSIDE.rain)
@@ -717,11 +740,16 @@ func mood(id: String) -> void:
 		for k in o:
 			if k != "fill":
 				m.set_shader_parameter(k, o[k])
-	var c: Color = room.env.ambient_light_color
-	room.env.ambient_light_energy = o.fill
-	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
+	if night_from == Color.TRANSPARENT:
+		night_from = room.env.ambient_light_color      # the hall's own, so that each hour starts from it and nothing creeps
+	var c: Color = night_from
+	room.env.ambient_light_color = c
+	room.env.ambient_light_energy = o.fill * FLOOR_LIFT
+	if o.lamp >= 1.0:      # at night the firelight comes back off the plaster and the boards (was fill > 1.5, which no hour reaches since the fills were set by hour)
 		room.env.ambient_light_color = c.lerp(Color(0.42, 0.33, 0.27), 0.45)
 		room.lights.n418.light_color = Color(1.0, 0.72, 0.44)
+	else:
+		room.lights.n418.light_color = Color(1.0, 0.46, 0.11)      # the web room's own
 	# every hour's own lights include the lantern's: snuffed, it stays out
 	if not lantern_lit:
 		for s in room.data.ix[FLAME].steps:
@@ -1003,15 +1031,19 @@ func _check_lantern(c: Node) -> void:
 	for i in room.data.moods.size():
 		room.set_mood(i, true)
 		await c.frames(3)
-		if not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible):
+		# the hours belong to the castle's day and night now (rhythm.gd, checked by rhythm:entrance-hall): by day it puts
+		# the lantern out as it does every light, so here only the weathers must leave it burning, and the hall must still
+		# count it lit through every hour
+		var hour: bool = str(room.data.moods[i].id).begins_with("time_")
+		if not lantern_lit or (not hour and (not light.visible or light.light_energy < 1.0 or not flames.all(func(f): return f.visible))):
 			dark.append([room.data.moods[i].id, snappedf(light.light_energy, 0.01)])
-	c.ok("lit again, it burns through every hour and weather", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
+	c.ok("lit again, it burns through every weather and stays lit through every hour", took and dark.is_empty() and room.labels[FLAME] == "snuff the lantern", [took, dark, room.labels[FLAME]])
 	room.set_mood(mood_was, true)
 	await c.frames(3)
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
-	for p in [["the cloister door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
+	for p in [["the cloister door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door", "cloister-walk/"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
 			["the wren, seen with the door behind it", 10, Vector2(11.4, 3.9), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"], ["the hidden stair past the open portrait", PASSAGE, Vector2(4.4, 1.3), Vector3(4.0, 1.0, 0.0), "Fountain Court"],
 			["the founders, swung open", FOUNDERS, Vector2(4.4, 1.3), Vector3(3.15, 1.6, 1.2), "Ingrid"]]:
 		room.toast.text = ""
@@ -1026,6 +1058,10 @@ func _prompts(c: Node) -> void:
 		me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
 		await c.frames(4)
 		c.ok("E is offered for " + p[0], me.target == p[1], room.labels[me.target] if me.target >= 0 else "nothing")
+		var through: Array = Castle.doors(room).filter(func(e): return e[0] == p[1])
+		if not through.is_empty():      # a live door (the labyrinth, data/castle.json): E would take you out of the room, and this check with you
+			c.ok("E takes you through " + p[0], str(through[0][1].get("to", "")).begins_with(p[5] if p.size() > 5 else ""), through[0][1].get("to", ""))
+			continue
 		var before: int = room.log_events.size()
 		await c.tap(KEY_E)
 		await c.wait(1.0)
