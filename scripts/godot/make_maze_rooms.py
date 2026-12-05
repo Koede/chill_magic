@@ -656,7 +656,7 @@ ADDED_DOORS.update({
  ("entrance-hall", "headmaster"): dict(add=True, live=True, thing="climb the east stair to the Headmaster's Office", to="headmaster/hall", label="climb to the Headmaster's Office",
                                        build=[13.97, 0.0, 9.5, -90], wide=1.6, high=2.9, sign="The Headmaster's Office", arrive=[13.0, 9.5, 1.5708, 0]),
  ("kitchen", "cellar"): dict(add=True, live=True, thing="go down the steps to the Wine Cellar", to="wine-cellar/kitchen", label="go down to the Wine Cellar",
-                             build=[1.2, 0.0, 0.03, 0], wide=1.2, high=2.2, sign="The Wine Cellar", arrive=[1.2, 1.3, 3.1416, 0]),
+                             build=[1.6, 0.0, 0.03, 0], wide=1.2, high=2.2, sign="The Wine Cellar", arrive=[1.6, 1.2, 3.1416, 0]),
  ("west-corridor", "lecture"): dict(add=True, live=True, thing="go in to the Lecture Hall", to="lecture-hall/corridor", label="go in to the Lecture Hall",
                                     build=[27.0, 0.0, 0.03, 0], wide=1.6, high=2.7, sign="The Lecture Hall", arrive=[27.0, 0.9, 3.1416, 0]),
  ("cloister-walk", "scriptorium"): dict(add=True, live=True, thing="go in to the Scriptorium", to="scriptorium/cloister", label="go in to the Scriptorium",
@@ -666,7 +666,6 @@ import phase_rooms
 ROOMS.update(phase_rooms.ROOMS)
 PATCH.update(phase_rooms.PATCH)
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
- "kitchen": ("herb-garth/kitchen", [5.9, 4.0, 0.0, 0], ["garth"]),
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
  "boathouse": ("cliff-garden/boathouse", None, []),
@@ -722,11 +721,15 @@ def merge(rooms):
     # the Glass Tower's own spawn is off its walking floor: come in from the corridor onto the nearest open floor
     pl = json.load(open(OUT / "potion-lab.json"))
     c["rooms"]["potion-lab"]["doors"]["corridor"]["arrive"] = open_spot(pl["grid"], -2.3, 0.6, -1.2217)
-    # the kitchen has two ways: out to the Herb Garth, and its old door through to the Dining Hall (put in at load, castle.add_doors)
+    # the kitchen (exported from web/kitchen, 9 x 7 m): its own garden door goes out to the Herb Garth, its arch to the Dining Hall
     kd = json.load(open(OUT / "kitchen.json"))
-    c["rooms"]["kitchen"]["doors"]["dining"] = {"thing": "go through to the Dining Hall", "add": True, "live": True, "to": "dining-hall/kitchen",
-                                                "label": "go through to the Dining Hall", "build": [6.98, 0.0, 2.2, -90], "wide": 1.4, "high": 2.4,
-                                                "sign": "The Dining Hall", "arrive": open_spot(kd["grid"], 5.7, 2.2, 1.5708)}
+    garth = open_spot(kd["grid"], 1.2, 1.4, -1.5708)
+    c["rooms"]["kitchen"] = {"title": kd["title"], "live": True, "scene": "res://scenes/wings/kitchen.tscn", "at": c["rooms"].get("kitchen", {}).get("at", [0, 0, 0]),
+                             "size": [9.0, 3.1, 7.0], "doors": {
+        "garth": {"thing": "open the garden door", "to": "herb-garth/kitchen", "label": "go out to the Herb Garth", "live": True, "arrive": garth},
+        "out": {"arrive": garth},
+        "dining": {"thing": "walk through to the dining hall", "to": "dining-hall/kitchen", "label": "go through to the Dining Hall", "live": True,
+                   "arrive": open_spot(kd["grid"], 7.9, 3.0, 1.5708)}}}
     # (after the little rooms are rebuilt above, so the Kitchen keeps its cellar door)
     for (rid, dk), dj in ADDED_DOORS.items():
         c["rooms"][rid]["doors"][dk] = dj

@@ -301,8 +301,8 @@ func circle() -> void:
 	await moment("bed_in", t.get_into_bed, true)
 	label = "bed_idle"
 	await wait(6.0)
-	for choice in ["ke", "kj", "chest", "tummy", "rest", "tuck", "read", "sleep"]:
-		queue = [choice, "a" if choice == "read" else 0]
+	for choice in ["ke", "kj", "chest", "tummy", "rest", "tuck", "story", "sleep"]:
+		queue = [choice, "tale", "a"] if choice == "story" else [choice, 0]      # the bedtime shelf, then one of Elenwë's own tales
 		await moment("bed_" + choice, t.bed_menu, true)
 	queue = ["up"]
 	await moment("bed_up", t.bed_menu, true)
