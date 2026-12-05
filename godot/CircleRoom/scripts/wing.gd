@@ -7,13 +7,14 @@ const RainyDay := preload("res://scripts/rainy_day.gd")
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
-	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",    # these eight: scripts/godot/make_simple_rooms.py
+	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
+	"laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",    # these seven: scripts/godot/make_simple_rooms.py
 	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
 	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
-	"kitchen": ["circle"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
+	"kitchen": ["circle", "elenwes-room"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
 	"boathouse": ["circle"], "post-room": ["circle"], "cove-hut": ["circle"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
@@ -29,10 +30,11 @@ const AMBIENT := {
 	"entrance-hall": {"drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -12.0]], "time_day": [["rain/rain_window_drizzle", -12.0]], "time_gold": [["rain/rain_window_drizzle", -12.0]]},
 	# the side hearth and the rain on the alcove's window are heard from where they are (wing_dining_hall.gd)
+	# the kitchen: the great hearth always, the rain on the sink window under it (kitchen.js: rainVol .3)
+	"kitchen": {"": [["fire/fire_hearth", -12.0], ["rain/rain_window_steady", -16.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 	# the little rooms: their fires, the sea, the wind round the bell (5 Dec 2026)
-	"kitchen": {"": [["fire/fire_small", -16.0]], "rain_drizzle": [["rain/rain_window_drizzle", -16.0]]},
 	"laundry": {"": [["fire/fire_small", -20.0], ["rain/rain_window_drizzle", -24.0]]},
 	"infirmary": {"": [["../sea_surf_distant", -30.0]]},
 	"headmaster-office": {"": [["../sea_surf_distant", -26.0]]},
@@ -591,15 +593,21 @@ func _glows() -> void:
 		var q := QuadMesh.new()
 		q.center_offset = Vector3(0.5 - g.center[0], 0.5 - g.center[1], 0)
 		_soft("glow", g.n, m, q).set_meta("plain", plain)
+	var pictures := {}      # a picture is decoded once, however many sprites wear it (the kitchen's steam: hundreds)
 	for s in data.sprites:
-		if not nodes.has(s.n) or s.image == "":
+		var pic: String = s.get("image", "")
+		if pic == "" and s.has("pic"):
+			pic = data.pictures[int(s.pic)]
+		if not nodes.has(s.n) or pic == "":
 			continue
-		var img := Image.new()
-		img.load_png_from_buffer(Marshalls.base64_to_raw(s.image))
-		img.generate_mipmaps()
+		if not pictures.has(pic):
+			var img := Image.new()
+			img.load_png_from_buffer(Marshalls.base64_to_raw(pic))
+			img.generate_mipmaps()
+			pictures[pic] = ImageTexture.create_from_image(img)
 		var m := ShaderMaterial.new()
 		m.shader = load("res://shaders/wing_sprite.gdshader")
-		m.set_shader_parameter("picture", ImageTexture.create_from_image(img))
+		m.set_shader_parameter("picture", pictures[pic])
 		m.set_shader_parameter("tint", v3(s.color))
 		m.set_shader_parameter("opacity", s.alpha)
 		_soft("sprite", s.n, m, QuadMesh.new())

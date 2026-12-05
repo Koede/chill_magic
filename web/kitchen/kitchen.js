@@ -202,12 +202,12 @@ A.use({ id: 'pip', obj: pip, label: 'stroke Pip', dist: 2.6, act() { S.pet = 4; 
 /* ---------- dresser (secret servants' stair) ---------- */
 const dresserPivot = A.grp(7.4, 0, 6.77);
 const dres = A.grp(-1.1, 0, 0, dresserPivot);
-A.box(2.2, 2.3, .45, pine, 0, 1.15, 0, dres); [-.55, .55].forEach(x => A.box(1.0, .9, .03, A.mat(0x14100c), x, 1.6, .23, dres));
+A.box(2.2, 1.3, .2, pine, 0, 1.65, -.13, dres); [-.55, .55].forEach(x => A.box(1.0, .9, .02, A.mat(0x14100c), x, 1.6, -.02, dres));   // the hutch stands at the back of the cupboard, so what is on the cupboard is in front of it
 A.box(2.2, 1.0, .46, A.mat('white_oak_veneer', { tile: .6, color: 0xa88c60 }), 0, .5, 0, dres);
-for (let i = 0; i < 7; i++) { const g = A.grp(-.9 + i * .3, 1.45 + (i % 2) * .6, .24, dres); const p = new T.Mesh(new T.CircleGeometry(.12, 20), new T.MeshStandardMaterial({ map: A.canvasTex(64, 64, (c) => { c.fillStyle = '#f2f0ea'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#2a4a8a'; c.lineWidth = 3; for (let r = 8; r < 32; r += 8) { c.beginPath(); c.arc(32, 32, r, 0, 7); c.stroke(); } }), roughness: .3 })); g.add(p); }
-const dcups = [0xeee8dc, 0xd8e0d0, 0xe8d0c8, 0xd0d8e8, 0xf0e8c8].map((c, i) => A.cup(-.8 + i * .22, 1.0, .12, c, dres)); dcups.forEach(c => c.position.y = 1.02);
+for (let i = 0; i < 7; i++) { const g = A.grp(-.9 + i * .3, 1.45 + (i % 2) * .6, .01, dres); const p = new T.Mesh(new T.CircleGeometry(.12, 20), new T.MeshStandardMaterial({ map: A.canvasTex(64, 64, (c) => { c.fillStyle = '#f2f0ea'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#2a4a8a'; c.lineWidth = 3; for (let r = 8; r < 32; r += 8) { c.beginPath(); c.arc(32, 32, r, 0, 7); c.stroke(); } }), roughness: .3 })); g.add(p); }
+const dcups = [0xeee8dc, 0xd8e0d0, 0xe8d0c8, 0xd0d8e8, 0xf0e8c8].map((c, i) => A.cup(.05 + i * .2, 1.0, .12, c, dres)); dcups.forEach(c => c.position.y = 1.02);
 const chipped = dcups[2];
-for (let i = 0; i < 3; i++) A.copperPot(.07, .07, -.7 + i * .2, 1.0, .12, dres, false).position.y = 1.02;
+for (let i = 0; i < 3; i++) A.copperPot(.07, .07, -.85 + i * .23, 1.0, .12, dres, false).position.y = 1.02;
 dres.rotation.y = Math.PI; // its face looks north into the room
 const dSol = A.solid(5.2, 6.55, 7.4, 7.0);
 // the doorway behind it: a dark stair going up
@@ -218,7 +218,7 @@ A.use({ id: 'dresser', obj: dres, label: () => S.dresser ? (S.stair ? 'go up the
   if (!S.dresser) { S.dresser = true; A.sfx('castle/beam_creak_1', .5); A.to(dresserPivot.rotation, { y: -1.15 }, 1.6, () => { dSol.on = false; stairLamp.intensity = 1.0; }); A.note('The dresser swings out on a hidden hinge. Behind it: a narrow door and a stair, going up.', 'The servants’ stair, straight to Elenwë’s room. Pip knew all along.'); }
   else { S.stair = true; A.go('../elenwes-room/index.html?from=stair', 'The stair is steep and dark.', 900); } } });
 A.use({ id: 'teacup', obj: chipped, label: 'look at the chipped teacup', dist: 2.4, act() { A.note('The dresser’s chipped teacup. Elenwë’s favourite. She’ll offer it to you when you’re close.', 'There is a tiny chip on the rim, exactly lip-sized.'); } });
-A.use({ id: 'recipe-cards', obj: A.box(.28, .02, .2, A.mat(0xe8dcc0, { rough: 1 }), 6.2, 1.01, 6.82), label: 'read the recipe cards', dist: 2.6, act() { A.sfx('paper/paper_handle', .4); A.page('<h2>Recipe cards</h2><p><b>Rainy-Day Buns.</b> Flour, butter, patience, a pinch of the sea. Three hands have written on it: <i>less sugar · more sugar · MORE.</i></p><p><b>Shopping list (unfinished):</b> eggs, salt, candles, jam jars, something for the cat, —</p><small>Splattered with batter, in three generations of handwriting.</small>'); } });
+A.use({ id: 'recipe-cards', obj: A.box(.28, .02, .2, A.mat(0xe8dcc0, { rough: 1 }), -.17, 1.01, .1, dres), label: 'read the recipe cards', dist: 2.6, act() { A.sfx('paper/paper_handle', .4); A.page('<h2>Recipe cards</h2><p><b>Rainy-Day Buns.</b> Flour, butter, patience, a pinch of the sea. Three hands have written on it: <i>less sugar · more sugar · MORE.</i></p><p><b>Shopping list (unfinished):</b> eggs, salt, candles, jam jars, something for the cat, —</p><small>Splattered with batter, in three generations of handwriting.</small>'); } });
 
 /* ---------- the pantry: walled corner, shelves, cellar steps, the magic door ---------- */
 A.wall({ ax: 'x', at: 4.5, a: 0, b: 2.1, h: 2.6, t: .18, mat: white });
@@ -227,22 +227,23 @@ A.box(3.1, .1, 2.6, oak, 1.55, 2.65, 5.75); // pantry ceiling
 A.box(.12, 2.6, .2, oak, 2.1, 1.3, 4.5); A.box(.12, 2.6, .2, oak, 3.0, 1.3, 4.5);
 const pantryL = A.pt(0xffc890, .8, 5, 1.6, 2.3, 5.5, false); A.flicker(pantryL, .06, 3);
 // shelves along the south wall, jars, sacks
-A.box(2.6, 2.0, .42, pine, 1.55, 1.0, 6.79); [.45, .9, 1.35, 1.8].forEach(y => A.box(2.6, .03, .44, oak, 1.55, y, 6.78));
+A.box(2.6, 2.0, .04, pine, 1.55, 1.0, 6.98); [.27, 2.83].forEach(x => A.box(.04, 2.0, .44, pine, x, 1.0, 6.78));   // open shelving: the jars stand on the shelves [.45, .9, 1.35, 1.8].forEach(y => A.box(2.6, .03, .44, oak, 1.55, y, 6.78));
 const jarCols = [0xb8302a, 0xd8a24a, 0x6a2a50, 0x8a3a2a, 0x3a6a3a, 0xd8c070, 0x9a2a3a];
-for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const j = A.jar(.55 + i * .4 + (r % 2) * .1, [.46, .91, 1.36, 1.81][r], 6.74, .07, .16 + (i % 2) * .04, jarCols[(i + r) % jarCols.length]); if (r === 2 && i === 1) j.userData.honey = true; }
-const honey = A.jar(1.6, 1.36, 6.74, .08, .2, null); A.cyl(.075, .07, .14, A.mat(0xffe08a, { emissive: 0xffc860, eI: .8, rough: .3 }), 1.6, 1.43, 6.74, 12);
-const peas = A.jar(2.05, 1.36, 6.74, .08, .2, 0x7aa850); const saltJar = A.jar(2.5, 1.36, 6.74, .07, .16, 0xe8eef0);
+for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { if (r === 2 && i >= 3) continue;   // the honey, the peas and the salt have those places
+  const j = A.jar(.55 + i * .4 + (r % 2) * .1, [.46, .91, 1.36, 1.81][r], 6.74, .07, .16 + (i % 2) * .04, jarCols[(i + r) % jarCols.length]); if (r === 2 && i === 1) j.userData.honey = true; }
+const honey = A.jar(1.75, 1.36, 6.74, .08, .2, null); A.cyl(.075, .07, .14, A.mat(0xffe08a, { emissive: 0xffc860, eI: .8, rough: .3 }), 1.75, 1.43, 6.74, 12);
+const peas = A.jar(2.15, 1.36, 6.74, .08, .2, 0x7aa850); const saltJar = A.jar(2.55, 1.36, 6.74, .07, .16, 0xe8eef0);
 A.use({ id: 'honey', obj: honey, label: 'look at the moonlit honey', dist: 2.4, act() { A.note('Moonlit honey. It glows faintly, even at noon.', 'Spread it on anything. Eat it when the moon is dark.'); } });
 A.use({ id: 'peas', obj: peas, label: 'listen to the singing peas', dist: 2.4, act() { A.sfx('music/music_box_lullaby', .2); A.note('The peas in the jar are humming. Very softly. Almost in tune.', '"They were only humming," says Elenwë.'); } });
 A.use({ id: 'salt', obj: saltJar, label: 'look at the fog-salt', dist: 2.4, act() { A.note('Fog-salt, grey as a morning and cool to the touch. A pinch puts the day into a soup.'); } });
 [[2.6, 6.3], [2.35, 6.45], [.5, 6.4]].forEach(([x, z], i) => { const f = A.cushion(.4, .2, .3, A.mat('linen', { tile: .3, color: 0xf0e8d8, rough: 1 }), x, .1, z); f.rotation.y = i; });
-A.solid(.25, 6.5, 2.85, 7);
+A.solid(.25, 6.56, 2.85, 7);
 // cellar steps (down to the Wine Cellar): a dark opening in the floor with steps
-const hole = A.box(1.3, .06, 1.5, A.mat(0x0a0806), 1.75, .005, 5.55); hole.userData.block = false;
-const stepsG = A.grp(0, 0, 0); for (let i = 0; i < 6; i++) A.box(1.2, .06, .22, A.mat(0x6a6460), 1.75, -.06 - i * .13, 4.95 + i * .2, stepsG);
-A.box(.04, .9, 1.5, oak, 1.1, .45, 5.55); A.box(1.3, .04, .04, oak, 1.75, .9, 4.8);
+const hole = A.box(1.1, .06, 1.0, A.mat(0x0a0806), 1.55, .005, 5.3);   // with floor round it: the shelves and the magic door are reached past it hole.userData.block = false;
+const stepsG = A.grp(0, 0, 0); for (let i = 0; i < 5; i++) A.box(1.0, .06, .2, A.mat(0x6a6460), 1.55, -.06 - i * .15, 4.9 + i * .2, stepsG);
+A.box(.04, .9, 1.0, oak, 1.0, .45, 5.3); A.box(1.1, .04, .04, oak, 1.55, .9, 4.8);
 A.use({ id: 'cellar', obj: [hole, stepsG], label: 'go down the cellar steps', dist: 2.6, act() { A.go('../wine-cellar/index.html?from=pantry', 'Cool air and the smell of oak and old wine. The steps go on down into dark. The Wine Cellar isn’t finished yet.', 900); } });
-A.solid(1.1, 4.8, 2.4, 6.4);
+A.solid(1.0, 4.8, 2.1, 5.8);
 // the magic door to the greenhouse, west wall of the pantry
 const gh = door({ ax: 'z', hx: -.02, hz: 5.4, w: .8, h: 2.2, rot: -1, mat: A.mat(0x3a7a4a, { rough: .45 }) }); gh.g.rotation.y = -Math.PI / 2; gh.g.position.set(.0, 0, 5.4);
 const ghRing = new T.Mesh(new T.TorusGeometry(.18, .01, 6, 30), new T.MeshBasicMaterial({ color: 0x9aff8a, transparent: true, opacity: .8, fog: false })); ghRing.position.set(.4, 1.4, .05); gh.leaf.add(ghRing);
