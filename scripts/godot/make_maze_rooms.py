@@ -371,6 +371,7 @@ def build(rid, r):
     wl = hexc(r["wall"])
     stone = hexc(STONE)
     lite = hexc("#d8cfb8")
+    pil = hexc("#6f675c")      # court pilasters: a mid warm grey, so the sun does not blow them out to cream
     mn = (lambda k: k) if not court else (lambda k: "")
     T = 0.3
     para = r.get("parapet")          # an open roof: a low balustrade instead of walls, gateways where the doors are
@@ -392,11 +393,15 @@ def build(rid, r):
         k = 0
         for x in [i * 3.0 for i in range(1, int(W // 3))]:
             for z in (0.12, D - 0.12):
-                g.box("pil%d" % k, x, H * 0.5, z, 0.34, H, 0.24, lite)
+                g.box("pil%d" % k, x, H * 0.5, z, 0.34, H, 0.24, pil, mn("hall_stone_b"))
+                g.box("pilbase%d" % k, x, 0.3, z, 0.46, 0.6, 0.34, stone)
+                g.box("pilcap%d" % k, x, H - 0.2, z, 0.46, 0.3, 0.34, stone)
                 k += 1
         for z in [i * 3.0 for i in range(1, int(D // 3))]:
             for x in (0.12, W - 0.12):
-                g.box("pil%d" % k, x, H * 0.5, z, 0.24, H, 0.34, lite)
+                g.box("pil%d" % k, x, H * 0.5, z, 0.24, H, 0.34, pil, mn("hall_stone_b"))
+                g.box("pilbase%d" % k, x, 0.3, z, 0.34, 0.6, 0.46, stone)
+                g.box("pilcap%d" % k, x, H - 0.2, z, 0.34, 0.3, 0.46, stone)
                 k += 1
     solids = []
     lamps = []          # [(x, z)] light posts
@@ -429,6 +434,25 @@ def build(rid, r):
             g.box("win", W - 0.05, y0 + hh / 2, along, 0.06, hh, wide, pane, "", emit=em)
             g.box("winfr", W - 0.1, y1 + 0.08, along, 0.14, 0.16, wide + 0.3, stone)
             g.box("winsl", W - 0.12, y0 - 0.06, along, 0.22, 0.12, wide + 0.3, stone)
+    # window bars: a pair of upright mullions and a transom, so each pane reads as leaded glass
+    if court:
+        for (wall, along, wide) in r.get("windows", []):
+            y0, y1 = 3.0, 4.6
+            nb = max(2, int(wide // 0.9))
+            for i in range(1, nb):
+                o = along - wide / 2 + wide * i / nb
+                if wall in "ns":
+                    zz = 0.09 if wall == "n" else D - 0.09
+                    g.box("mull", o, (y0 + y1) / 2, zz, 0.06, y1 - y0, 0.05, stone)
+                else:
+                    xx = 0.09 if wall == "w" else W - 0.09
+                    g.box("mull", xx, (y0 + y1) / 2, o, 0.05, y1 - y0, 0.06, stone)
+            if wall in "ns":
+                zz = 0.09 if wall == "n" else D - 0.09
+                g.box("transom", along, (y0 + y1) / 2, zz, wide, 0.06, 0.05, stone)
+            else:
+                xx = 0.09 if wall == "w" else W - 0.09
+                g.box("transom", xx, (y0 + y1) / 2, along, 0.05, 0.06, wide, stone)
     # props
     for p in r["props"]:
         kind = p[0]
@@ -472,7 +496,17 @@ def build(rid, r):
         elif kind == "lamp":
             _, x, z = p
             if court:
-                g.cyl("lamppost", x, 0.0, z, 0.06, 2.3, hexc("#2a2623"), sides=8)
+                iron = hexc("#3a342e")
+                g.cyl("lampfoot", x, 0.0, z, 0.2, 0.18, stone, r_top=0.14, sides=10)
+                g.cyl("lampplinth", x, 0.18, z, 0.11, 0.3, iron, sides=8)
+                g.cyl("lamppost", x, 0.0, z, 0.06, 2.3, iron, sides=8)
+                g.cyl("lampcollar", x, 1.4, z, 0.1, 0.07, iron, sides=8)
+                g.cyl("lampcollar2", x, 2.15, z, 0.09, 0.07, iron, sides=8)
+                g.box("lampbase", x, 2.3, z, 0.3, 0.05, 0.3, iron)
+                for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                    g.box("lampbar", x + sx * 0.13, 2.45, z + sz * 0.13, 0.03, 0.3, 0.03, iron)
+                g.cyl("lampcap", x, 2.62, z, 0.24, 0.1, iron, r_top=0.04, sides=4)
+                g.ball("lampfinial", x, 2.76, z, 0.04, iron, seg=6)
                 lampglow(x, 2.45, z, "p%d" % len(lamps))
                 solids.append((x - 0.25, z - 0.25, x + 0.25, z + 0.25))
             else:
