@@ -217,7 +217,7 @@ func _ready() -> void:
 	var doors := []
 	var todo := []
 	for i in room.data.ix.size():
-		var leads: bool = room.data.ix[i].steps.any(func(s): return s.events.any(func(e): return e.type == "go" and (e.to in room.ROOMS or e.to in room.EXITS.get(room.id, []))))
+		var leads: bool = room.data.ix[i].steps.any(func(s): return s.events.any(func(e): return e.type == "go" and (e.to in room.ROOMS or e.to == "rooftops" or e.to in room.EXITS.get(room.id, []))))
 		if leads:
 			doors.append(i)
 		else:
@@ -381,6 +381,8 @@ func _ready() -> void:
 			var go: Array = room.data.ix[i].steps[0].events.filter(func(e): return e.type == "go")
 			if go[0].to in room.ROOMS:
 				want = "res://scenes/wings/%s.tscn" % go[0].to
+			elif go[0].to == "rooftops":      # the Moonwell Pavilion's Moon Bridge
+				want = "res://scenes/rooftops.tscn"
 			break
 		ok("door can be looked at: " + str(room.data.ix[i].label), false)
 	if not Slot.grid(self):

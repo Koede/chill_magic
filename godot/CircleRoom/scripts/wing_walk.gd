@@ -321,7 +321,19 @@ func usable(i: int) -> bool:
 
 func thing_pos(i: int) -> Vector3:
 	var t: Dictionary = room.data.ix[i]
-	return room.v3(t.pos) if t.has("pos") else Vector3.ZERO
+	if t.has("pos"):
+		return room.v3(t.pos)
+	# the tower rooms' things are their meshes: the middle of what you would look at
+	var box := AABB()
+	var first := true
+	for m in meshes.get(i, []):
+		var node: MeshInstance3D = m
+		if node.mesh == null:
+			continue
+		var b: AABB = node.global_transform * node.mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return Vector3.ZERO if first else box.get_center()
 
 func look() -> int:
 	if room.data.kit == "tower":

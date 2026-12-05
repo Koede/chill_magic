@@ -1,0 +1,717 @@
+#!/usr/bin/env python3
+"""The castle's labyrinth rooms (design bible 4, 'The labyrinth'; row 82): open-sky courts, the cloister walk, the west
+corridor, the lantern alcoves and the Moonwell Pavilion on the roof. Each is written in the same format as
+scripts/godot/export_rooms.py and make_simple_rooms.py: model/wings/<id>.glb + .json and scenes/wings/<id>.tscn, and the
+room and its doors are merged into data/castle.json (rooms[id], keys 'maze': true). wing.gd, wing_walk.gd and castle.gd
+load them exactly as they load the Entrance Hall. Edit ROOMS below and re-run:
+
+    python3 scripts/godot/make_maze_rooms.py
+
+Metres. A room's own coordinates: x east, z south, origin at its north-west corner. 'at' is where it sits on the castle plan
+(the blueprint: x east, z south, origin the castle's north-west corner)."""
+import json, math, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import make_simple_rooms as M
+
+GAME = pathlib.Path(__file__).resolve().parents[2] / "godot/CircleRoom"
+OUT = GAME / "model/wings"
+CELL = 0.08
+hexc = M.hexc
+
+
+class G(M.Glb):
+    def mat(self, rgb, name="", emit=None, rough=0.85):
+        key = (tuple(rgb), name, tuple(emit) if emit else None, rough)
+        if key not in self.matidx:
+            self.matidx[key] = len(self.mats)
+            m = {"pbrMetallicRoughness": {"baseColorFactor": list(rgb) + [1.0], "metallicFactor": 0.0, "roughnessFactor": rough}}
+            if name:
+                m["name"] = name
+            if emit:
+                m["emissiveFactor"] = list(emit)
+            self.mats.append(m)
+        return self.matidx[key]
+
+    def _mesh(self, name, pos, nor, idx, rgb, t, mname="", emit=None, rough=0.85):
+        def add(data, target, ctype, count, typ, mn=None, mx=None):
+            while len(self.bufs) % 4:
+                self.bufs.append(0)
+            self.views.append({"buffer": 0, "byteOffset": len(self.bufs), "byteLength": len(data), "target": target})
+            self.bufs += data
+            a = {"bufferView": len(self.views) - 1, "componentType": ctype, "count": count, "type": typ}
+            if mn:
+                a["min"], a["max"] = mn, mx
+            self.accs.append(a)
+            return len(self.accs) - 1
+        import struct
+        pa = add(b"".join(struct.pack("<3f", *p) for p in pos), 34962, 5126, len(pos), "VEC3",
+                 [min(p[i] for p in pos) for i in range(3)], [max(p[i] for p in pos) for i in range(3)])
+        na = add(b"".join(struct.pack("<3f", *p) for p in nor), 34962, 5126, len(nor), "VEC3")
+        ia = add(b"".join(struct.pack("<I", i) for i in idx), 34963, 5125, len(idx), "SCALAR")
+        self.meshes.append({"primitives": [{"attributes": {"POSITION": pa, "NORMAL": na}, "indices": ia,
+                                            "material": self.mat(rgb, mname, emit, rough)}]})
+        self.nodes.append({"name": name, "mesh": len(self.meshes) - 1, "translation": list(t)})
+
+    def box(self, name, cx, cy, cz, w, h, d, rgb, mname="", emit=None, rough=0.85):
+        hx, hy, hz = w / 2, h / 2, d / 2
+        faces = [((1, 0, 0), [(hx, -hy, hz), (hx, -hy, -hz), (hx, hy, -hz), (hx, hy, hz)]),
+                 ((-1, 0, 0), [(-hx, -hy, -hz), (-hx, -hy, hz), (-hx, hy, hz), (-hx, hy, -hz)]),
+                 ((0, 1, 0), [(-hx, hy, hz), (hx, hy, hz), (hx, hy, -hz), (-hx, hy, -hz)]),
+                 ((0, -1, 0), [(-hx, -hy, -hz), (hx, -hy, -hz), (hx, -hy, hz), (-hx, -hy, hz)]),
+                 ((0, 0, 1), [(-hx, -hy, hz), (hx, -hy, hz), (hx, hy, hz), (-hx, hy, hz)]),
+                 ((0, 0, -1), [(hx, -hy, -hz), (-hx, -hy, -hz), (-hx, hy, -hz), (hx, hy, -hz)])]
+        pos, nor, idx = [], [], []
+        for n, vs in faces:
+            b = len(pos)
+            pos += vs
+            nor += [n] * 4
+            idx += [b, b + 1, b + 2, b, b + 2, b + 3]
+        self._mesh(name, pos, nor, idx, rgb, (cx, cy, cz), mname, emit, rough)
+
+    def cyl(self, name, cx, y0, cz, r, h, rgb, mname="", emit=None, sides=20, r_top=None, rough=0.85):
+        rt = r if r_top is None else r_top
+        pos, nor, idx = [], [], []
+        for k in range(sides + 1):
+            a = 2 * math.pi * k / sides
+            c, s = math.cos(a), math.sin(a)
+            pos += [(r * c, 0, r * s), (rt * c, h, rt * s)]
+            nor += [(c, 0, s)] * 2
+        for k in range(sides):
+            b = 2 * k
+            idx += [b, b + 2, b + 1, b + 1, b + 2, b + 3]
+        t0 = len(pos)
+        pos.append((0, h, 0))
+        nor.append((0, 1, 0))
+        for k in range(sides + 1):
+            a = 2 * math.pi * k / sides
+            pos.append((rt * math.cos(a), h, rt * math.sin(a)))
+            nor.append((0, 1, 0))
+        for k in range(sides):
+            idx += [t0, t0 + 2 + k, t0 + 1 + k]
+        self._mesh(name, pos, nor, idx, rgb, (cx, y0, cz), mname, emit, rough)
+
+    def ball(self, name, cx, cy, cz, r, rgb, mname="", emit=None, ry=None, seg=14, rough=0.85):
+        ry = ry or r
+        pos, nor, idx = [], [], []
+        for i in range(seg + 1):
+            v = math.pi * i / seg
+            for k in range(seg + 1):
+                a = 2 * math.pi * k / seg
+                n = (math.sin(v) * math.cos(a), math.cos(v), math.sin(v) * math.sin(a))
+                pos.append((n[0] * r, n[1] * ry, n[2] * r))
+                nor.append(n)
+        for i in range(seg):
+            for k in range(seg):
+                a = i * (seg + 1) + k
+                idx += [a, a + 1, a + seg + 1, a + 1, a + seg + 2, a + seg + 1]
+        self._mesh(name, pos, nor, idx, rgb, (cx, cy, cz), mname, emit, rough)
+
+
+WARM = [1.0, 0.62, 0.28]
+STONE = "#a89c88"
+PALE = "#d8d0bc"
+MOSS = "#5f7a45"
+TIMBER = "#6d4e30"
+# wall -> (x or z of the door's wall plane, facing degrees, yaw to stand in the room looking in)
+def door_place(r, wall, along):
+    W, D = r["W"], r["D"]
+    if wall == "n":
+        return dict(build=[round(along, 2), 0.0, 0.03, 0], arrive=[round(along, 2), 1.3, 3.1416, 0], pos=[along, 1.2, 0.2])
+    if wall == "s":
+        return dict(build=[round(along, 2), 0.0, round(D - 0.03, 2), 180], arrive=[round(along, 2), round(D - 1.3, 2), 0.0, 0], pos=[along, 1.2, D - 0.2])
+    if wall == "w":
+        return dict(build=[0.03, 0.0, round(along, 2), 90], arrive=[1.3, round(along, 2), -1.5708, 0], pos=[0.2, 1.2, along])
+    return dict(build=[round(W - 0.03, 2), 0.0, round(along, 2), -90], arrive=[round(W - 1.3, 2), round(along, 2), 1.5708, 0], pos=[W - 0.2, 1.2, along])
+
+
+# ---------------------------------------------------------------- the rooms
+# door: (key, wall, along, thing words, to 'room/door' or None, label, sign, closed line)
+# prop: (kind, ...) see build()
+ROOMS = {
+ "fountain-court": dict(title="The Fountain Court", kind="court", W=12, D=11, H=7.5, at=[86, 0, 46],
+  where="Inside the castle's L, between the Library and the Cloister Walk",
+  intro="An open court of grey stone under the sky, with an old fountain murmuring in the middle and lit windows all round.",
+  floor="#8d8678", wall="#a89c88",
+  doors=[("library", "w", 4.7, "go in to the Library", "library/court", "go in to the Library", "The Library"),
+         ("tree", "e", 5.2, "go through to the Tree Court", "tree-court/fountain", "go through to the Tree Court", "The Tree Court"),
+         ("alcoves", "n", 7.0, "go up into the Lantern Alcoves", "lantern-alcoves/fountain", "go up into the Lantern Alcoves", "The Lantern Alcoves"),
+         ("cloister", "s", 7.2, "go down to the Cloister Walk", "cloister-walk/fountain", "go down to the Cloister Walk", "The Cloister Walk")],
+  props=[("fountain", 6, 5.5, 1.7), ("bench", 6, 2.1, 2.2, 0), ("bench", 6, 8.9, 2.2, 0), ("bench", 2.3, 5.5, 2.2, 90), ("bench", 9.7, 5.5, 2.2, 90),
+         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 3.4, 3.0), ("lamp", 8.6, 8.0), ("lamp", 8.6, 3.0), ("lamp", 3.4, 8.0)],
+  windows=[("w", 2.0, 3.4), ("e", 2.0, 3.4), ("n", 2.5, 3.0), ("s", 2.5, 3.0), ("n", 10.0, 3.0), ("s", 10.5, 3.0)],
+  things=[(6, 1.0, 5.5, "trail a hand in the fountain", "Cold, clean water. Under it lie coins as old as the castle, and one that is very new.", "A coin of your own, wished into the Fountain Court"),
+          (6, 0.8, 2.1, "sit a moment on the bench", "You sit. The fountain talks to itself, the lit windows look down kindly, and nobody needs you for anything.", None)]),
+ "tree-court": dict(title="The Tree Court", kind="court", W=11, D=11, H=7.0, at=[104, 0, 46],
+  where="East of the Fountain Court, above the Cloister Walk",
+  intro="A small court that is mostly tree: an ancient yew, older than the walls round it, with a bench all the way round its trunk.",
+  floor="#8d8678", wall="#a89c88",
+  doors=[("fountain", "w", 5.2, "go through to the Fountain Court", "fountain-court/tree", "go through to the Fountain Court", "The Fountain Court"),
+         ("cloister", "s", 5.2, "go down to the Cloister Walk", "cloister-walk/tree", "go down to the Cloister Walk", "The Cloister Walk"),
+         ("garden", "e", 5.2, "go out to the Overgrown Garden", "garden/court", "go out to the Overgrown Garden", "The Overgrown Garden"),
+         ("north", "n", 2.2, "go up the north steps", "apiary-court/south", "go up the north steps", "The Apiary Court")],
+  props=[("tree", 5.5, 5.5, 0.7), ("ringbench", 5.5, 5.5, 1.5), ("planter", 1.0, 1.0), ("planter", 10.0, 10.0), ("planter", 10.0, 1.0), ("lamp", 8.4, 3.0), ("lamp", 2.6, 8.0), ("lamp", 8.4, 8.0), ("lamp", 2.6, 3.0)],
+  windows=[("w", 8.0, 3.0), ("e", 8.5, 3.0), ("s", 2.0, 3.0), ("n", 8.5, 3.0)],
+  things=[(5.5, 1.3, 4.7, "put a hand on the old yew", "The bark is warm, which bark should not be. Carved low down, worn almost smooth: three sets of initials. I.M., A.W., C.S.", "The founders' initials, carved low on the Tree Court yew"),
+          (5.5, 0.7, 7.3, "sit on the ring bench", "You sit with your back to the yew. Leaves tick down now and then, and the court is so quiet you can hear the sea.", None)]),
+ "apiary-court": dict(title="The Apiary Court", kind="court", W=12, D=10, H=6.5, at=[96, 0, 14],
+  where="North of the Tree Court, behind the Founders' Chapel",
+  intro="A sheltered court of lavender and white hives, humming quietly in the sun. The bees mind their own business and so should you.",
+  floor="#8d8678", wall="#a89c88",
+  doors=[("founders", "w", 5.2, "go through to the Founders' Court", "founders-court/east", "go through to the Founders' Court", "The Founders' Court"),
+         ("south", "s", 10.0, "go down the steps", "tree-court/north", "go down the steps", "The Tree Court"),
+         ("gate", "e", 5.0, "try the north garden gate", None, "", "The North Garden Gate", "The north garden gate is chained. Tobiah has the key, and Tobiah is somewhere in the garden, humming.")],
+  props=[("hive", 3.0, 2.0), ("hive", 5.0, 2.0), ("hive", 7.0, 2.0), ("lavender", 3.5, 6.8, 5), ("lavender", 8.5, 6.2, 4), ("bench", 6.0, 4.7, 2.0, 0), ("planter", 1.0, 1.0), ("planter", 11.0, 9.0), ("lamp", 2.0, 8.5), ("lamp", 10.0, 2.0)],
+  windows=[("n", 6.0, 3.0), ("e", 2.0, 2.4)],
+  things=[(6.0, 1.0, 2.0, "listen to the hives", "A deep warm hum, all one note. Somebody has chalked on a hive: 'Do not tell them the news. They get excited.'", "A sleepy hive that hums when you talk to it"),
+          (6.0, 0.7, 4.7, "sit on the bench", "Lavender, bees, warm stone. You could stay here until it is dark and nobody would mind.", None)]),
+ "cloister-walk": dict(title="The Cloister Walk", kind="halls", W=30, D=3.2, H=3.8, at=[82, 0, 62],
+  where="Ground floor, east of the Entrance Hall, under the courts",
+  intro="A long vaulted walk of pale stone, lit by lanterns, with deep window seats and doors off it on both sides.",
+  floor="#9a9285", wall="#c9bfa8",
+  doors=[("hall", "w", 1.6, "go through to the Entrance Hall", "entrance-hall/cloister", "go through to the Entrance Hall", "The Entrance Hall"),
+         ("fountain", "n", 11.2, "go up to the Fountain Court", "fountain-court/cloister", "go up to the Fountain Court", "The Fountain Court"),
+         ("tree", "n", 27.2, "go up to the Tree Court", "tree-court/cloister", "go up to the Tree Court", "The Tree Court"),
+         ("star", "e", 1.6, "climb the Star Tower", "observatory/stair", "climb the Star Tower", "The Star Tower"),
+         ("common", "s", 15.0, "knock at the Common Room", None, "", "The Common Room", "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."),
+         ("post", "s", 4.0, "go in to the Post Room", "post-room/out", "go in to the Post Room", "The Post Room")],
+  props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 6, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
+  windows=[("n", 5.0, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],
+  things=[(7.0, 1.0, 2.7, "sit in the window seat", "A deep seat in the thickness of the wall. Through the little window, the courts, and the stars over them.", None),
+          (22.0, 1.0, 2.7, "read what is scratched in the seat", "Scratched into the stone, very small: 'If you are lost, keep the courts on your left.' Underneath, in another hand: 'Or don't. It is nicer lost.'", "A note scratched in a cloister window seat")]),
+ "west-corridor": dict(title="The West Corridor", kind="halls", W=40, D=2.4, H=3.4, at=[14, 0, 50],
+  where="Ground floor, the west wing, from the Library to the Glass Tower",
+  intro="A crooked corridor that jinks round the old wing walls, with alcoves where you can sit and look at the sea.",
+  floor="#7a5a3c", wall="#b8a98a",
+  doors=[("glass", "w", 1.2, "go through to the Glass Tower", "potion-lab/corridor", "go through to the Glass Tower", "The Glass Tower"),
+         ("orchard", "n", 7.5, "go out to the Orchard Court", "orchard-court/south", "go out to the Orchard Court", "The Orchard Court"),
+         ("washing", "s", 14.0, "go down to the Washing Court", "washing-court/north", "go down to the Washing Court", "The Washing Court"),
+         ("herb", "s", 24.0, "go out to the Herb Garth", "herb-garth/north", "go out to the Herb Garth", "The Herb Garth"),
+         ("herbology", "n", 17.0, "try the Herbology door", None, "", "Herbology", "Herbology is locked. It smells of earth and drying leaves."),
+         ("library", "e", 1.2, "go through to the Library", "library/west", "go through to the Library", "The Library")],
+  props=[("seat", 12.0, 2.4, 2.0, 180), ("seat", 31.0, 0.0, 2.0, 0), ("lamp", 5, 1.2), ("lamp", 11, 1.2), ("lamp", 20, 1.2), ("lamp", 29, 1.2), ("lamp", 35, 1.2)],
+  windows=[("s", 6.0, 1.2), ("s", 18.5, 1.2), ("s", 29.0, 1.2), ("s", 35.0, 1.2)],
+  things=[(12.0, 1.0, 1.9, "sit in the sea alcove", "The window is a slit of grey sea and white gulls. The seat is just long enough to curl up on, which is clearly what it is for.", None),
+          (31.0, 1.2, 0.5, "look at the map in the alcove", "An old map of the castle, inked by a student. Most of it is arrows, crossed out, and a note: 'the corridors MOVE. I am sure of it.'", "A student's map: 'the corridors MOVE'")]),
+ "lantern-alcoves": dict(title="The Lantern Alcoves", kind="halls", W=44, D=2.4, H=3.0, at=[49.5, 0, 39],
+  where="Behind the Library's north wall, from the Herb Garth to the Fountain Court",
+  intro="A narrow passage that turns and turns again, with a little arched alcove at every corner: a lantern, a cushioned seat, a window.",
+  floor="#6d4e30", wall="#b0a080",
+  doors=[("west", "w", 1.2, "go down the back stair", "herb-garth/west", "go down the back stair", "The Herb Garth"),
+         ("fountain", "e", 1.2, "go down to the Fountain Court", "fountain-court/alcoves", "go down to the Fountain Court", "The Fountain Court"),
+         ("founders", "n", 22.0, "climb the Founders' stair", "founders-court/south", "climb the Founders' stair", "The Founders' Court")],
+  props=[("seat", 7.0, 2.4, 1.8, 180), ("seat", 14.0, 0.0, 1.8, 0), ("seat", 31.0, 2.4, 1.8, 180), ("seat", 38.0, 0.0, 1.8, 0), ("lamp", 4, 1.2), ("lamp", 10, 1.2), ("lamp", 17, 1.2), ("lamp", 26, 1.2), ("lamp", 34, 1.2), ("lamp", 41, 1.2)],
+  windows=[("s", 7.0, 0.9), ("n", 14.0, 0.9), ("s", 31.0, 0.9), ("n", 38.0, 0.9)],
+  things=[(7.0, 0.9, 1.9, "sit in the first alcove", "A cushion, a lantern, a window the size of a book. Somebody has carved a tiny wren into the sill.", None),
+          (14.0, 0.9, 0.5, "read the note in the alcove", "Tucked behind the cushion: 'Count the alcoves. If you get a different number coming back, do not worry. Everybody does.'", "A note: 'Count the alcoves'"),
+          (31.0, 0.9, 1.9, "look out of the little window", "Through the glass, far below and very small, the library fire. You must be higher than you thought. Or it is lower.", None)]),
+ "herb-garth": dict(title="The Herb Garth", kind="court", W=12, D=10, H=6.0, at=[31, 0, 56],
+  where="Ground floor, the west wing, behind the Kitchen",
+  intro="A small walled garth of herbs in rows, with an old well in the middle and the kitchen's chimney leaning over it.",
+  floor="#8a7e68", wall="#a8987c",
+  doors=[("north", "n", 9.0, "go up to the West Corridor", "west-corridor/herb", "go up to the West Corridor", "The West Corridor"),
+         ("west", "n", 3.0, "climb the back stair", "lantern-alcoves/west", "climb the back stair", "The Lantern Alcoves"),
+         ("kitchen", "e", 5.0, "go in to the Kitchen", "kitchen/garth", "go in to the Kitchen", "The Kitchen")],
+  props=[("well", 6, 5.5, 0.9), ("herbbed", 2.5, 3.0), ("herbbed", 9.5, 3.0), ("herbbed", 2.5, 8.0), ("herbbed", 9.5, 8.0), ("planter", 1.0, 9.0), ("lamp", 4.5, 8.5), ("lamp", 8.0, 1.5), ("lamp", 8.0, 8.5), ("lamp", 4.0, 1.5)],
+  windows=[("s", 6.0, 2.4), ("w", 6.0, 2.4)],
+  things=[(6, 1.0, 4.6, "drop a pebble down the well", "A long wait. Then a very small splash, and from far down, a very faint voice that says 'Thank you.'", "The Herb Garth well says thank you"),
+          (9.5, 0.7, 3.0, "smell the herbs", "Mint, thyme, rosemary and something you cannot name that smells like being nine years old.", None)]),
+ "orchard-court": dict(title="The Orchard Court", kind="court", W=14, D=12, H=6.5, at=[14, 0, 12],
+  where="North-west of the castle, behind the Cartographer's wing",
+  intro="A walled orchard of crooked old trees with a long table set under them, as if a supper had just ended and nobody liked to clear it.",
+  floor="#7e7d68", wall="#a39a82",
+  doors=[("south", "s", 7.5, "go down the long steps", "west-corridor/orchard", "go down the long steps", "The West Corridor"),
+         ("founders", "e", 6.0, "go through to the Founders' Court", "founders-court/west", "go through to the Founders' Court", "The Founders' Court")],
+  props=[("tree", 3.5, 3.0, 0.4), ("tree", 10.5, 3.2, 0.4), ("tree", 3.0, 9.0, 0.4), ("tree", 11.0, 9.0, 0.4), ("table", 7.0, 6.0, 5.0), ("lamp", 4.5, 6.0), ("lamp", 9.5, 6.0), ("lamp", 7.0, 2.0), ("lamp", 7.0, 10.0)],
+  windows=[("n", 6.0, 3.0), ("w", 6.0, 3.0)],
+  things=[(7.0, 0.9, 6.0, "look at the long table", "Cups, a half-eaten plum tart and a deck of cards with a pencilled note: 'Back in a moment. -A.'", "The orchard supper nobody cleared"),
+          (3.5, 1.5, 3.4, "pick an apple", "It is warm from the sun and tastes like autumn. A voice from the branches says 'Oh, you can have that one.'", None)]),
+ "founders-court": dict(title="The Founders' Court", kind="court", W=19, D=14.4, H=7.0, at=[59.6, 0, 11.6],
+  where="The castle's north range, inside the North Cloister",
+  intro="A cloister garth with a lawn and a sundial, where the three founders are said to have walked and argued. A covered walk goes all round.",
+  floor="#8d8678", wall="#a89c88",
+  doors=[("south", "s", 9.5, "go down the Founders' stair", "lantern-alcoves/founders", "go down the Founders' stair", "The Lantern Alcoves"),
+         ("west", "w", 7.2, "go out to the Orchard Court", "orchard-court/founders", "go out to the Orchard Court", "The Orchard Court"),
+         ("east", "e", 7.2, "go through to the Apiary Court", "apiary-court/founders", "go through to the Apiary Court", "The Apiary Court"),
+         ("cart", "w", 2.6, "try the Cartographer's door", None, "", "The Cartographer's Room", "Maps unrolling and a muttered argument about north. The Cartographer's door is locked from inside."),
+         ("chapel", "e", 11.0, "try the Chapel door", None, "", "The Founders' Chapel", "A candle burns in the little chapel, and the door will not open. It is not a locked door. It is a waiting one."),
+         ("gate", "n", 9.5, "try the north gate", None, "", "The Forest Gate", "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north.")],
+  props=[("lawn", 9.5, 7.2, 5.0, 3.6), ("sundial", 9.5, 7.2), ("bench", 4.0, 2.2, 2.4, 0), ("bench", 15.0, 12.2, 2.4, 0), ("planter", 1.0, 1.0), ("planter", 18.0, 13.4), ("lamp", 3.0, 7.2), ("lamp", 16.0, 7.2), ("lamp", 9.5, 2.0), ("lamp", 9.5, 12.4)],
+  windows=[("n", 3.0, 3.0), ("n", 16.0, 3.0), ("s", 3.0, 3.0), ("s", 16.0, 3.0)],
+  things=[(9.5, 1.1, 7.2, "read the sundial", "The gnomon's shadow falls on three names in three hands, and a fourth line, newer: 'Whoever you are, you are welcome here.'", "The Founders' sundial, and its fourth line"),
+          (4.0, 0.7, 2.2, "sit on the bench", "A bench worn smooth by three founders and their arguments. You sit; nobody argues.", None)]),
+ "washing-court": dict(title="The Washing Court", kind="court", W=12, D=9, H=6.0, at=[22, 0, 70],
+  where="South-west of the castle, below the West Corridor",
+  intro="A bright court of washing lines and flagstones, with sheets snapping in the wind off the sea and a smell of soap and rain.",
+  floor="#8a8a84", wall="#a8a090",
+  doors=[("north", "n", 7.0, "go up the laundry stair", "west-corridor/washing", "go up the laundry stair", "The West Corridor"),
+         ("laundry", "e", 4.0, "go in to the Laundry", "laundry/out", "go in to the Laundry", "The Laundry"),
+         ("infirmary", "w", 5.0, "go in to the Infirmary", "infirmary/out", "go in to the Infirmary", "The Infirmary")],
+  props=[("line", 6.0, 3.0, 8.0), ("line", 6.0, 6.0, 8.0), ("tub", 10.0, 7.5), ("lamp", 2.0, 2.0), ("lamp", 10.0, 2.0), ("lamp", 2.0, 7.8)],
+  windows=[("s", 6.0, 3.0)],
+  things=[(10.0, 0.8, 7.5, "dip a hand in the washtub", "Warm and soapy. A single sock has clearly been here since last Tuesday.", None),
+          (6.0, 1.7, 3.0, "walk among the sheets", "Sheets like sails. Somewhere in there is a laugh, quickly stifled, and a very small cat.", "A cat among the sheets in the Washing Court")]),
+ "sea-terrace": dict(title="The Sea Terrace", kind="court", W=22, D=12, H=5.0, at=[60, 0, 67],
+  where="South of the Entrance Hall, above the cliff",
+  intro="A wide stone terrace at the castle's front, with a balustrade, big pots of rosemary and nothing but sea beyond.",
+  floor="#9a9486", wall="#a89c88",
+  doors=[("hall", "n", 15.0, "go in to the Entrance Hall", "entrance-hall/terrace", "go in to the Entrance Hall", "The Entrance Hall"),
+         ("cliff", "s", 9.2, "go down the cliff steps", "cliff-garden/north", "go down the cliff steps", "The Cliff Garden")],
+  props=[("rail", 11.0, 11.7, 21.0), ("planter", 2.0, 11.0), ("planter", 20.0, 11.0), ("planter", 6.0, 11.0), ("planter", 16.0, 11.0), ("bench", 5.0, 6.0, 2.4, 90), ("bench", 17.0, 6.0, 2.4, 90), ("lamp", 4.0, 3.0), ("lamp", 18.0, 3.0), ("lamp", 11.0, 9.0)],
+  windows=[],
+  things=[(11.0, 1.1, 11.2, "lean on the balustrade", "Sea to the edge of the world. A ferry, small as a toy, crawls across it with its lights on.", None),
+          (5.0, 0.7, 6.0, "sit on the bench", "You sit facing the sea. It is a very good bench for it.", None)]),
+ "cliff-garden": dict(title="The Cliff Garden", kind="court", W=16, D=9, H=5.5, at=[60, 0, 88],
+  where="Below the Sea Terrace, on a ledge above the cove",
+  intro="A narrow ledge garden of salt-bent shrubs and thrift, with a rope handrail and the cove's boats far below.",
+  floor="#8a8274", wall="#a39a86",
+  doors=[("north", "n", 9.2, "go up the cliff steps", "sea-terrace/cliff", "go up the cliff steps", "The Sea Terrace"),
+         ("boathouse", "e", 4.5, "go in to the Boathouse", "boathouse/out", "go in to the Boathouse", "The Boathouse"),
+         ("cove", "w", 4.5, "go in to the Cove Hut", "cove-hut/out", "go in to the Cove Hut", "The Cove Hut")],
+  props=[("herbbed", 4.0, 4.0), ("herbbed", 12.0, 4.5), ("bench", 8.0, 7.2, 2.2, 0), ("lamp", 3.0, 7.5), ("lamp", 13.0, 7.5), ("rail", 8.0, 8.7, 15.0)],
+  windows=[],
+  things=[(8.0, 1.0, 8.4, "look down at the cove", "The little cove, a boat pulled up on the shingle, a thread of smoke from the hut. Gulls ride the air under your feet.", None)]),
+ "moonwell-pavilion": dict(title="The Moonwell Pavilion", kind="court", W=16, D=12, H=9.0, at=[98, 14, 32], night=True,
+  where="The highest roof of the castle, hidden above the north range",
+  intro="A hidden sky temple: a ring of pale columns round a still moon pool, under a star-chart dome of glass ribs that seems to hold the real sky.",
+  floor="#b8b6c4", wall="#8f93ad", parapet=1.15,
+  doors=[("bridge", "w", 6.0, "go back over the Moon Bridge", "rooftops/balcony", "go back over the Moon Bridge", "The Moon Bridge"),
+         ("sky", "e", 6.0, "try the Skybridge", None, "", "The Skybridge", "The skybridge sways in the wind and its far end is lost in cloud. Not tonight."),
+         ("south", "s", 8.0, "look through the south arch", None, "", "The South Arch", "Through the arch, the whole sea, and the little far lights of the ferry. A lovely drop. You decide to admire it from here.")],
+  props=[("moonpool", 8, 6, 2.4), ("ring", 8, 6, 5.2, 12), ("cushion", 4.0, 3.6), ("cushion", 4.6, 4.6), ("cushion", 11.6, 8.0), ("cushion", 11.0, 7.0), ("teatable", 12.2, 4.4), ("wishstone", 3.2, 9.2), ("moonflowers", 8, 6, 3.6, 12), ("floatlamp", 5.0, 3.4), ("floatlamp", 11.0, 3.6), ("floatlamp", 8.0, 9.8), ("floatlamp", 3.4, 7.0)],
+  windows=[],
+  things=[(8, 0.35, 7.9, "look into the moon pool", "The pool shows the sky as the moon sees it: the castle small and silver, and a lit window, which is yours, and someone waiting in it.", "The Moonwell Pavilion's pool, which shows your window"),
+          (12.2, 0.8, 4.4, "pour a cup of tea", "Moonflower tea, still warm. The pot refills when you are not looking, which is the best kind of pot.", None),
+          (3.2, 0.9, 9.2, "make a wish at the wishing stone", "You rest a hand on the cool stone and wish. Somewhere under the dome, a star blinks, once, as if it had heard.", None)]),
+}
+
+
+# ---------------------------------------------------------------- building a room
+def rot(x, z, deg):
+    a = math.radians(deg)
+    return x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
+
+
+def clear_arrival(a, wall, cells, nx, nz):
+    """Where you stand coming in by a door: on floor, with a metre of open floor ahead (castle_check: you face into the room).
+    Tries steps in from the door, facing in, then facing along the wall either way; keeps the first that is clear."""
+    def walk(x, z):
+        i, j = round(x / CELL), round(z / CELL)
+        return 0 <= i < nx and 0 <= j < nz and cells[j * nx + i] == "1"
+    x, z, yaw, lv = a
+    inward = {"n": (0, 1), "s": (0, -1), "w": (1, 0), "e": (-1, 0)}[wall]
+    door = (x - inward[0] * 1.3, z - inward[1] * 1.3)
+    yaws = [yaw, yaw + math.pi / 2, yaw - math.pi / 2]
+    for step in (1.3, 1.1, 0.9, 1.6, 1.9, 2.3, 2.8, 3.4):
+        px, pz = door[0] + inward[0] * step, door[1] + inward[1] * step
+        if not walk(px, pz):
+            continue
+        for y in yaws:
+            if all(walk(px - math.sin(y) * k * 0.1, pz - math.cos(y) * k * 0.1) for k in range(1, 12)):
+                y = math.atan2(math.sin(y), math.cos(y))
+                return [round(px, 2), round(pz, 2), round(y, 4), lv]
+    return a
+
+
+def build(rid, r):
+    W, D, H = r["W"], r["D"], r["H"]
+    court = r["kind"] == "court"
+    g = G()
+    fl = hexc(r["floor"])
+    if court and not r.get("night"):
+        fl = tuple(min(1.0, c * 1.45 + 0.06) for c in fl[:3]) + tuple(fl[3:])   # open courts sit in shade: lift the paving
+    wl = hexc(r["wall"])
+    stone = hexc(STONE)
+    lite = hexc("#d8cfb8")
+    mn = (lambda k: k) if not court else (lambda k: "")
+    T = 0.3
+    para = r.get("parapet")          # an open roof: a low balustrade instead of walls, gateways where the doors are
+    if para:
+        H = para
+    g.box("n_floor", W / 2, -0.05, D / 2, W, 0.1, D, fl, mn("hall_floor_a"), rough=0.9)
+    if not court:
+        g.box("n_ceiling", W / 2, H + 0.05, D / 2, W, 0.1, D, hexc("#7a6a54"), "hall_plaster_c")
+    g.box("n_wall_n", W / 2, H / 2, -T / 2, W + 2 * T, H, T, wl, mn("hall_stone_a"))
+    g.box("n_wall_s", W / 2, H / 2, D + T / 2, W + 2 * T, H, T, wl, mn("hall_stone_a"))
+    g.box("n_wall_w", -T / 2, H / 2, D / 2, T, H, D, wl, mn("hall_stone_a"))
+    g.box("n_wall_e", W + T / 2, H / 2, D / 2, T, H, D, wl, mn("hall_stone_a"))
+    # a stone skirting and a cornice all round; pilasters in the open courts
+    for nm, cx, cz, w, d in [("n", W / 2, 0.06, W, 0.12), ("s", W / 2, D - 0.06, W, 0.12), ("w", 0.06, D / 2, 0.12, D), ("e", W - 0.06, D / 2, 0.12, D)]:
+        g.box("skirt_" + nm, cx, 0.2, cz, w, 0.4, d, stone, mn("hall_stone_b"))
+        if not para:
+            g.box("cornice_" + nm, cx, H - 0.14, cz, w if w > 0.2 else 0.26, 0.28, d if d > 0.2 else 0.26, stone, mn("hall_stone_b"))
+    if court and not para:
+        k = 0
+        for x in [i * 3.0 for i in range(1, int(W // 3))]:
+            for z in (0.12, D - 0.12):
+                g.box("pil%d" % k, x, H * 0.5, z, 0.34, H, 0.24, lite)
+                k += 1
+        for z in [i * 3.0 for i in range(1, int(D // 3))]:
+            for x in (0.12, W - 0.12):
+                g.box("pil%d" % k, x, H * 0.5, z, 0.24, H, 0.34, lite)
+                k += 1
+    solids = []
+    lamps = []          # [(x, z)] light posts
+    lights = []
+    moods_names = ["n121", "n297", "n470", "n497"]
+    court_lights = 0
+    def lampglow(x, y, z, name):
+        g.ball("glow_" + name, x, y, z, 0.1, hexc("#ffcf8a"), "glass_" + name, emit=[1.0, 0.72, 0.38], seg=8)
+    # windows
+    for (wall, along, wide) in r.get("windows", []):
+        y0, y1 = (3.0, 4.6) if court else (1.2, 2.6)
+        if r["D"] <= 2.6 and wall in "ns" and not court:
+            y0, y1 = 1.3, 2.5
+        hh = y1 - y0
+        em = [0.9, 0.62, 0.3] if court else [0.55, 0.62, 0.78]
+        pane = hexc("#e8c88a") if court else hexc("#b8c8e0")
+        if wall == "n":
+            g.box("win", along, y0 + hh / 2, 0.05, wide, hh, 0.06, pane, "", emit=em)
+            g.box("winfr", along, y1 + 0.08, 0.1, wide + 0.3, 0.16, 0.14, stone)
+            g.box("winsl", along, y0 - 0.06, 0.12, wide + 0.3, 0.12, 0.22, stone)
+        elif wall == "s":
+            g.box("win", along, y0 + hh / 2, D - 0.05, wide, hh, 0.06, pane, "", emit=em)
+            g.box("winfr", along, y1 + 0.08, D - 0.1, wide + 0.3, 0.16, 0.14, stone)
+            g.box("winsl", along, y0 - 0.06, D - 0.12, wide + 0.3, 0.12, 0.22, stone)
+        elif wall == "w":
+            g.box("win", 0.05, y0 + hh / 2, along, 0.06, hh, wide, pane, "", emit=em)
+            g.box("winfr", 0.1, y1 + 0.08, along, 0.14, 0.16, wide + 0.3, stone)
+            g.box("winsl", 0.12, y0 - 0.06, along, 0.22, 0.12, wide + 0.3, stone)
+        else:
+            g.box("win", W - 0.05, y0 + hh / 2, along, 0.06, hh, wide, pane, "", emit=em)
+            g.box("winfr", W - 0.1, y1 + 0.08, along, 0.14, 0.16, wide + 0.3, stone)
+            g.box("winsl", W - 0.12, y0 - 0.06, along, 0.22, 0.12, wide + 0.3, stone)
+    # props
+    for p in r["props"]:
+        kind = p[0]
+        if kind == "fountain":
+            _, x, z, rad = p
+            g.cyl("fount_basin", x, 0.0, z, rad, 0.5, stone, rough=0.8)
+            g.cyl("fount_water", x, 0.46, z, rad - 0.15, 0.06, hexc("#7fb2d0"), "", emit=[0.05, 0.12, 0.18], rough=0.15)
+            g.cyl("fount_stem", x, 0.5, z, 0.22, 1.1, stone)
+            g.cyl("fount_bowl", x, 1.4, z, 0.7, 0.18, stone, r_top=0.9)
+            g.cyl("fount_water2", x, 1.55, z, 0.62, 0.05, hexc("#8fc0dc"), "", emit=[0.06, 0.14, 0.2], rough=0.15)
+            g.cyl("fount_top", x, 1.5, z, 0.08, 0.45, stone)
+            solids.append((x - rad, z - rad, x + rad, z + rad))
+        elif kind == "bench":
+            _, x, z, w, fac = p
+            bw, bd = (w, 0.5) if fac % 180 == 0 else (0.5, w)
+            g.box("bench", x, 0.42, z, bw, 0.08, bd, hexc(TIMBER))
+            for s in (-1, 1):
+                lx, lz = (x + s * (w / 2 - 0.2), z) if fac % 180 == 0 else (x, z + s * (w / 2 - 0.2))
+                g.box("benchleg", lx, 0.2, lz, 0.1 if fac % 180 == 0 else 0.4, 0.4, 0.4 if fac % 180 == 0 else 0.1, stone)
+            solids.append((x - bw / 2, z - bd / 2, x + bw / 2, z + bd / 2))
+        elif kind == "ringbench":
+            _, x, z, rad = p
+            g.cyl("ring", x, 0.0, z, rad + 0.35, 0.42, hexc(TIMBER), r_top=rad + 0.3, sides=28)
+            g.cyl("ringin", x, 0.4, z, rad + 0.28, 0.04, hexc("#7a5a38"), r_top=rad - 0.05, sides=28)
+            solids.append((x - rad - 0.4, z - rad - 0.4, x + rad + 0.4, z + rad + 0.4))
+        elif kind == "tree":
+            _, x, z, tr = p
+            big = tr > 0.5
+            h = 4.8 if big else 2.6
+            g.cyl("trunk", x, 0.0, z, tr, h, hexc("#5a4630"), r_top=tr * 0.55, sides=14)
+            for k, (dx, dz, dy, rr) in enumerate([(0, 0, h + 0.4, 2.1 if big else 1.4), (0.9, 0.4, h - 0.3, 1.4 if big else 0.9), (-0.8, -0.5, h - 0.2, 1.5 if big else 1.0), (0.2, -0.9, h + 0.9, 1.2 if big else 0.8)]):
+                g.ball("canopy%d" % k, x + dx, dy, z + dz, rr, hexc("#5e7d3f" if k % 2 == 0 else "#6f9248"), "", rough=0.9, ry=rr * 0.8)
+            if not big:
+                g.ball("apple", x + 0.7, h - 0.3, z + 0.3, 0.1, hexc("#b8412e"), seg=6)
+            solids.append((x - tr - 0.2, z - tr - 0.2, x + tr + 0.2, z + tr + 0.2))
+        elif kind == "planter":
+            _, x, z = p
+            g.box("planter", x, 0.3, z, 0.8, 0.6, 0.8, stone)
+            g.ball("shrub", x, 0.8, z, 0.5, hexc(MOSS), ry=0.4, seg=8)
+            solids.append((x - 0.4, z - 0.4, x + 0.4, z + 0.4))
+        elif kind == "lamp":
+            _, x, z = p
+            if court:
+                g.cyl("lamppost", x, 0.0, z, 0.06, 2.3, hexc("#2a2623"), sides=8)
+                lampglow(x, 2.45, z, "p%d" % len(lamps))
+                solids.append((x - 0.25, z - 0.25, x + 0.25, z + 0.25))
+            else:
+                wallz = 0.0 if z < D / 2 else D
+                g.box("lampbracket", x, 2.3, z, 0.1, 0.1, 0.1, hexc("#2a2623"))
+                lampglow(x, 2.3, z, "p%d" % len(lamps))
+            lamps.append((x, z))
+        elif kind == "seat":
+            _, x, z, w, fac = p
+            zz = z - 0.28 if fac == 180 else z + 0.28
+            g.box("seat", x, 0.4, zz, w, 0.12, 0.5, stone)
+            g.box("cushion", x, 0.5, zz, w - 0.3, 0.1, 0.4, hexc("#7a3a3a"), rough=0.95)
+        elif kind == "well":
+            _, x, z, rad = p
+            g.cyl("well", x, 0.0, z, rad, 0.8, stone, sides=18)
+            g.cyl("wellhole", x, 0.78, z, rad - 0.2, 0.04, hexc("#0c1418"), sides=18)
+            g.box("wellpost1", x - rad, 1.4, z, 0.1, 2.0, 0.1, hexc(TIMBER))
+            g.box("wellpost2", x + rad, 1.4, z, 0.1, 2.0, 0.1, hexc(TIMBER))
+            g.box("wellbeam", x, 2.4, z, rad * 2 + 0.3, 0.12, 0.14, hexc(TIMBER))
+            solids.append((x - rad - 0.2, z - rad - 0.2, x + rad + 0.2, z + rad + 0.2))
+        elif kind == "herbbed":
+            _, x, z = p
+            g.box("bed", x, 0.18, z, 3.0, 0.36, 1.6, hexc("#4a3826"))
+            for i in range(5):
+                g.ball("herb%d" % i, x - 1.1 + i * 0.55, 0.5, z + (-0.2 if i % 2 else 0.2), 0.28, hexc(["#6b8f4a", "#7ca058", "#8bab62", "#5c7f40", "#a0b46a"][i]), seg=8, ry=0.22)
+            solids.append((x - 1.5, z - 0.8, x + 1.5, z + 0.8))
+        elif kind == "hive":
+            _, x, z = p
+            g.box("hivebase", x, 0.3, z, 0.7, 0.6, 0.7, hexc("#e8e0cc"))
+            g.box("hivetop", x, 0.7, z, 0.82, 0.18, 0.82, hexc("#cdb88a"))
+            solids.append((x - 0.45, z - 0.45, x + 0.45, z + 0.45))
+        elif kind == "lavender":
+            _, x, z, n = p
+            for i in range(n):
+                g.ball("lav%d" % i, x - 1.2 + i * 0.6, 0.35, z + (0.2 if i % 2 else -0.2), 0.32, hexc("#8a6fb0"), seg=7, ry=0.35)
+        elif kind == "table":
+            _, x, z, w = p
+            g.box("table", x, 0.78, z, w, 0.08, 1.2, hexc("#8a6a44"))
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    g.box("tleg", x + sx * (w / 2 - 0.15), 0.38, z + sz * 0.5, 0.1, 0.76, 0.1, hexc(TIMBER))
+            for i in range(5):
+                g.cyl("cup%d" % i, x - 2.0 + i * 1.0, 0.82, z + (0.2 if i % 2 else -0.2), 0.05, 0.08, hexc("#d9d0bc"), sides=8)
+            solids.append((x - w / 2, z - 0.6, x + w / 2, z + 0.6))
+        elif kind == "lawn":
+            _, x, z, w, d = p
+            g.box("lawn", x, 0.06, z, w, 0.12, d, hexc("#6d8e4c"), rough=0.95)
+            solids.append((x - w / 2, z - d / 2, x + w / 2, z + d / 2))
+        elif kind == "sundial":
+            _, x, z = p
+            g.cyl("dialfoot", x, 0.0, z, 0.35, 0.85, stone)
+            g.cyl("dialtop", x, 0.85, z, 0.55, 0.08, hexc("#b8a068"), sides=24)
+            g.box("gnomon", x, 1.05, z, 0.04, 0.4, 0.5, hexc("#6b5a2a"))
+        elif kind == "line":
+            _, x, z, w = p
+            g.box("linepost1", x - w / 2, 1.2, z, 0.08, 2.4, 0.08, hexc(TIMBER))
+            g.box("linepost2", x + w / 2, 1.2, z, 0.08, 2.4, 0.08, hexc(TIMBER))
+            g.box("line", x, 2.35, z, w, 0.02, 0.02, hexc("#d8d0c0"))
+            for i in range(6):
+                g.box("sheet%d" % i, x - w / 2 + 0.9 + i * 1.3, 1.75, z, 0.9, 1.1, 0.04, hexc(["#f1ebdd", "#e8dcc4", "#d9e3ea", "#f4e6d0", "#ece6f0", "#e4ecd8"][i]), rough=0.95)
+        elif kind == "tub":
+            _, x, z = p
+            g.cyl("tub", x, 0.0, z, 0.6, 0.7, hexc("#8a7048"), r_top=0.55)
+            g.cyl("tubwater", x, 0.62, z, 0.5, 0.05, hexc("#cfe0e8"), "", emit=[0.1, 0.12, 0.14], rough=0.2)
+            solids.append((x - 0.65, z - 0.65, x + 0.65, z + 0.65))
+        elif kind == "rail":
+            _, x, z, w = p
+            g.box("rail", x, 1.0, z, w, 0.1, 0.12, stone)
+            for i in range(int(w // 1.5) + 1):
+                g.box("baluster%d" % i, x - w / 2 + i * 1.5, 0.5, z, 0.14, 1.0, 0.14, stone)
+        elif kind == "moonpool":
+            _, x, z, rad = p
+            g.cyl("poolrim", x, 0.0, z, rad + 0.35, 0.3, hexc("#cfcbe0"), sides=36)
+            g.cyl("poolwater", x, 0.26, z, rad, 0.05, hexc("#9db8ee"), "", emit=[0.28, 0.4, 0.8], rough=0.1, sides=36)
+            g.cyl("poolglow", x, 0.3, z, 0.5, 0.02, hexc("#f6f8ff"), "", emit=[0.9, 0.95, 1.0], sides=18)
+            solids.append((x - rad - 0.4, z - rad - 0.4, x + rad + 0.4, z + rad + 0.4))
+        elif kind == "ring":      # the ring of columns and the star-chart dome's ribs
+            _, x, z, rad, n = p
+            for i in range(n):
+                a = 2 * math.pi * (i + 0.5) / n
+                cx, cz = x + rad * math.cos(a), z + rad * math.sin(a)
+                g.cyl("column%d" % i, cx, 0.0, cz, 0.28, 4.2, hexc("#e6e3f2"), r_top=0.22, sides=14)
+                g.cyl("capital%d" % i, cx, 4.2, cz, 0.36, 0.2, hexc("#dedaf0"), sides=14)
+                solids.append((cx - 0.4, cz - 0.4, cx + 0.4, cz + 0.4))
+            for i in range(n):          # glass ribs rising from each capital to the crown
+                a = 2 * math.pi * (i + 0.5) / n
+                for k in range(14):
+                    t0 = k / 14.0
+                    rr = rad * (1 - t0 * 0.92)
+                    yy = 4.4 + 3.4 * math.sin(t0 * math.pi / 2)
+                    g.ball("rib%d_%d" % (i, k), x + rr * math.cos(a), yy, z + rr * math.sin(a), 0.045, hexc("#cfd6f4"), "", emit=[0.25, 0.3, 0.5], seg=5)
+            g.ball("crown", x, 8.3, z, 0.4, hexc("#f4f0ff"), "", emit=[0.9, 0.9, 1.0], seg=8)
+            for i in range(10):
+                a = 2 * math.pi * i / 10 + 0.3
+                g.ball("star%d" % i, x + 3.0 * math.cos(a), 5.2 + 2.6 * ((i * 7) % 5) / 5.0, z + 3.0 * math.sin(a), 0.03, hexc("#fff6c8"), "", emit=[1, 0.95, 0.7], seg=5)
+        elif kind == "moonflowers":
+            _, x, z, rad, n = p
+            for i in range(n):
+                a = 2 * math.pi * i / n + 0.15
+                fx, fz = x + rad * math.cos(a), z + rad * math.sin(a)
+                g.cyl("stem%d" % i, fx, 0.0, fz, 0.025, 0.5, hexc("#4a6a3a"), sides=5)
+                g.ball("flower%d" % i, fx, 0.55, fz, 0.16, hexc("#f2f0ff"), "", emit=[0.5, 0.52, 0.7], seg=7, ry=0.1)
+        elif kind == "cushion":
+            _, x, z = p
+            g.cyl("cushion", x, 0.0, z, 0.42, 0.2, hexc("#7a4a7a"), r_top=0.38, sides=14, rough=0.95)
+        elif kind == "teatable":
+            _, x, z = p
+            g.cyl("teatop", x, 0.45, z, 0.5, 0.05, hexc("#a8885a"), sides=16)
+            g.cyl("tealeg", x, 0.0, z, 0.08, 0.45, hexc(TIMBER), sides=8)
+            g.cyl("teapot", x, 0.5, z, 0.12, 0.2, hexc("#c9b8a8"), sides=10)
+            solids.append((x - 0.55, z - 0.55, x + 0.55, z + 0.55))
+        elif kind == "wishstone":
+            _, x, z = p
+            g.ball("wishstone", x, 0.5, z, 0.45, hexc("#b8b6c4"), seg=8, ry=0.6, rough=0.9)
+            solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+        elif kind == "floatlamp":
+            _, x, z = p
+            y = 1.7
+            g.ball("floatlamp_glow%d" % len(lamps), x, y, z, 0.16, hexc("#ffe6b0"), "", emit=[1.0, 0.82, 0.5], seg=8)
+            lamps.append((x, z, y))
+    # lights
+    for i, lp in enumerate(lamps):
+        x, z = lp[0], lp[1]
+        y = lp[2] if len(lp) > 2 else 2.4
+        if court:
+            if court_lights < 4:
+                nm = moods_names[court_lights]
+                court_lights += 1
+                g.empty(nm, (x, y, z))
+                lights.append({"n": nm, "type": "point", "color": [1, 0.69, 0.38], "intensity": 11.0, "shadow": False, "range": 9, "decay": 2})
+        else:
+            nm = "n_lamp%d" % i
+            g.empty(nm, (x, y, z))
+            lights.append({"n": nm, "type": "point", "color": [1.0, 0.72, 0.4], "intensity": 4.5, "shadow": False, "range": 6.0, "decay": 2})
+    if court:
+        for nm, pos in (("n1", (W / 2, 14, D / 2)), ("n3", (W / 2, 14, D / 2)), ("n5", (W / 2, 6, D / 2))):
+            g.empty(nm, pos)
+        garden = json.load(open(OUT / "garden.json"))
+        keep = {l["n"]: l for l in garden["lights"] if l["n"] in ("n1", "n3", "n5")}
+        lights = [keep["n1"], keep["n3"], keep["n5"]] + lights
+    else:
+        g.empty("n_hemi", (W / 2, H, D / 2))
+        lights.append({"n": "n_hemi", "type": "hemisphere", "color": [1.0, 0.82, 0.6], "ground": [0.25, 0.18, 0.12], "intensity": 0.32})   # lamplit halls: the lamps make the light, pools between them
+    g.write(OUT / f"{rid}.glb")
+
+    # walking grid
+    nx, nz = int(W / CELL) + 1, int(D / CELL) + 1
+    m = 0.4 if court else 0.3
+    cells = []
+    for iz in range(nz):
+        for ix_ in range(nx):
+            x, z = ix_ * CELL, iz * CELL
+            ok = m <= x <= W - m and m <= z <= D - m
+            if ok:
+                for (x0, z0, x1, z1) in solids:
+                    if x0 - 0.25 < x < x1 + 0.25 and z0 - 0.25 < z < z1 + 0.25:
+                        ok = False
+                        break
+            cells.append("1" if ok else "0")
+    # things you use: the doors, then what is there to do
+    ix = []
+    doors_json = {}
+    for d in r["doors"]:
+        key, wall, along, thing, to, label, sign = d[:7]
+        closed = d[7] if len(d) > 7 else ""
+        dp = door_place(r, wall, along)
+        dp["arrive"] = clear_arrival(dp["arrive"], wall, cells, nx, nz)
+        ev = [{"t": 0, "type": "go", "to": to.split("/")[0]}] if to else [{"t": 0, "type": "toast", "text": closed}]
+        ix.append({"label": thing, "enabled": True, "kind": "point", "range": 3.0, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": dp["pos"],
+                   "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": thing}]})
+        dj = {"thing": thing, "build": dp["build"], "wide": 1.6 if (r["D"] > 2.5 or wall in "ns") and not (r["D"] < 2.5 and wall in "we" and False) else 1.6,
+              "high": 2.9 if court else 2.7, "sign": sign, "arrive": dp["arrive"]}
+        if to:
+            dj["to"] = to
+            if label:
+                dj["label"] = label
+        else:
+            dj["closed"] = closed
+        doors_json[key] = dj
+    for (x, y, z, label, say, secret) in r["things"]:
+        ev = [{"t": 0, "type": "secret", "text": say, "journal": secret}] if secret else [{"t": 0, "type": "toast", "text": say}]
+        ix.append({"label": label, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [x, y, z],
+                   "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": label}]})
+    first = doors_json[r["doors"][0][0]]["arrive"]
+    kit = "court" if court else "halls"
+    moods = []
+    start = {"exposure": 1.0, "bg": [0.03, 0.025, 0.02]}
+    if court:
+        garden = json.load(open(OUT / "garden.json"))
+        names = {l["n"] for l in lights}
+        for mo in garden["moods"]:
+            mo = json.loads(json.dumps(mo))
+            mo["lights"] = {k: v for k, v in mo["lights"].items() if k in names}
+            moods.append(mo)
+        start = garden["start"]
+    data = {"id": rid, "kit": kit, "title": r["title"], "where": r["where"], "intro": r["intro"], "physical": court,
+            "spawn": {"x": first[0], "z": first[1], "yaw": first[2], "pitch": 0.0}, "eye": 1.62, "walk": 1.7, "run": 3.1, "fov": 70,
+            "env": None, "grid": {"cell": CELL, "x0": 0, "z0": 0, "nx": nx, "nz": nz, "levels": [{"y": 0, "cells": "".join(cells)}], "heights": []},
+            "named": {}, "start": start, "lights": lights, "glows": [], "sprites": [], "points": [], "lines": [], "instances": [], "shaders": [],
+            "spins": [], "sways": [], "hidden": [], "labels": [i["label"] for i in ix], "enabled": [True] * len(ix), "ix": ix, "moods": moods}
+    if r.get("night"):
+        data["night"] = True
+    (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+    scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
+    (GAME / "scenes/wings" / f"{rid}.tscn").write_text(scene)
+    print(rid, f"{W}x{D}", len(r["props"]), "props", len(doors_json), "doors", len(r["things"]), "things")
+    return {"title": r["title"], "live": True, "maze": True, "scene": f"res://scenes/wings/{rid}.tscn", "at": r["at"], "size": [W, H, D], "doors": doors_json}
+
+
+# ---------------------------------------------------------------- the rest of the castle
+PATCH = {
+ # existing rooms get their way into the new ones
+ ("library", "court"): dict(live=True, to="fountain-court/library", label="go out to the Fountain Court", arrive=[7.6, 5.5, 1.5708, 0]),
+ ("library", "west"): dict(live=True),
+ ("garden", "court"): dict(to="tree-court/garden", live=True, arrive=[25.0, 9.1, 1.5708, 0], label="go back through the moonlit door"),
+ ("observatory", "stair"): dict(live=True, to="cloister-walk/star", arrive=[-3.0, 0.3, -1.5708, 0], label="go down the spiral stair"),
+ ("potion-lab", "corridor"): dict(live=True, arrive=[-2.3, 0.6, -1.2217, 0]),
+ ("dining-hall", "kitchen"): dict(to="kitchen/dining", live=True, label="go through to the Kitchen", arrive=[1.3, 3.0, -1.5708, 0]),
+}
+ADDED_DOORS = {   # a thing the room did not have: Castle.add_doors puts it in
+ ("entrance-hall", "terrace"): dict(add=True, live=True, thing="go out to the garden door", to="sea-terrace/hall", label="go out to the Sea Terrace",
+                                    build=[11.6, 0.0, 10.97, 180], wide=1.6, high=2.9, sign="The Sea Terrace", arrive=[11.6, 9.6, 0.0, 0]),
+}
+SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
+ "kitchen": ("herb-garth/kitchen", [5.9, 4.0, 0.0, 0], ["garth"]),
+ "laundry": ("washing-court/laundry", None, []),
+ "infirmary": ("washing-court/infirmary", None, []),
+ "boathouse": ("cliff-garden/boathouse", None, []),
+ "cove-hut": ("cliff-garden/cove", None, []),
+ "post-room": ("cloister-walk/post", None, []),
+}
+
+
+def open_spot(g, x, z, yaw):
+    """The nearest floor to (x, z) with a metre of open floor ahead, facing yaw or the nearest turn of it that is clear."""
+    def walk(px, pz):
+        i, j = round((px - g["x0"]) / g["cell"]), round((pz - g["z0"]) / g["cell"])
+        return 0 <= i < g["nx"] and 0 <= j < g["nz"] and g["levels"][0]["cells"][j * g["nx"] + i] == "1"
+    spots = sorted(((g["x0"] + i * g["cell"], g["z0"] + j * g["cell"]) for j in range(g["nz"]) for i in range(g["nx"])),
+                   key=lambda p: (p[0] - x) ** 2 + (p[1] - z) ** 2)
+    for px, pz in spots[:6000]:
+        if not walk(px, pz):
+            continue
+        for turn in (0, 0.5, -0.5, 1.0, -1.0, 1.57, -1.57):
+            y = yaw + turn
+            if all(walk(px - math.sin(y) * k * 0.1, pz - math.cos(y) * k * 0.1) for k in range(1, 12)):
+                return [round(px, 2), round(pz, 2), round(math.atan2(math.sin(y), math.cos(y)), 4), 0]
+    return [x, z, yaw, 0]
+
+
+def merge(rooms):
+    path = GAME / "data/castle.json"
+    c = json.load(open(path))
+    for rid, rj in rooms.items():
+        c["rooms"][rid] = rj
+    for (rid, dk), patch in PATCH.items():
+        c["rooms"][rid]["doors"][dk].update(patch)
+        c["rooms"][rid]["doors"][dk].pop("closed", None)
+    for (rid, dk), dj in ADDED_DOORS.items():
+        c["rooms"][rid]["doors"][dk] = dj
+    for rid, (to, arrive, alias) in SIMPLE_OUT.items():
+        d = json.load(open(OUT / f"{rid}.json"))
+        sp = d["spawn"]
+        a = arrive or open_spot(d["grid"], sp["x"], sp["z"], sp["yaw"])
+        size = [d["grid"]["nx"] * CELL, 3.0, d["grid"]["nz"] * CELL]
+        doors = {"out": {"thing": "go back out", "to": to, "label": "go back out", "arrive": a}}
+        for al in alias:
+            doors[al] = {"arrive": a}
+        c["rooms"][rid] = {"title": d["title"], "live": True, "scene": f"res://scenes/wings/{rid}.tscn", "at": c["rooms"].get(rid, {}).get("at", [0, 0, 0]), "size": size, "doors": doors}
+    # the Glass Tower's own spawn is off its walking floor: come in from the corridor onto the nearest open floor
+    pl = json.load(open(OUT / "potion-lab.json"))
+    c["rooms"]["potion-lab"]["doors"]["corridor"]["arrive"] = open_spot(pl["grid"], -2.3, 0.6, -1.2217)
+    # the kitchen has two ways: out to the Herb Garth, and its old door through to the Dining Hall (put in at load, castle.add_doors)
+    kd = json.load(open(OUT / "kitchen.json"))
+    c["rooms"]["kitchen"]["doors"]["dining"] = {"thing": "go through to the Dining Hall", "add": True, "live": True, "to": "dining-hall/kitchen",
+                                                "label": "go through to the Dining Hall", "build": [6.98, 0.0, 2.2, -90], "wide": 1.4, "high": 2.4,
+                                                "sign": "The Dining Hall", "arrive": open_spot(kd["grid"], 5.7, 2.2, 1.5708)}
+    # the roof: the tall door on the Top Balcony leads to the pavilion, no longer to the library's top floor
+    rt = c["rooms"]["rooftops"]["doors"]["balcony"]
+    rt["to"] = "moonwell-pavilion/bridge"
+    rt["sign"] = "The Moon Bridge"
+    c["door_rooms_about"] = "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82)."
+    json.dump(c, open(path, "w"), indent=1, ensure_ascii=False)
+    print("castle.json:", len(c["rooms"]), "rooms")
+
+
+if __name__ == "__main__":
+    out = {}
+    for rid, r in ROOMS.items():
+        out[rid] = build(rid, r)
+    merge(out)

@@ -1,7 +1,7 @@
 extends Node3D
 ## The rooftop walk (design bible 5.21): a night route over Wrenhaven's leads, battlements, bridge, balcony and a lookout
 ## tower, with the sea, the moon and every lit window below. You come out of the tower hallway by the stair-turret door
-## (scripts/castle_run.gd) and walk it as a loop; the Top Balcony's tall door goes in to the library's top floor.
+## (scripts/castle_run.gd) and walk it as a loop; the Top Balcony's tall door goes over the Moon Bridge to the Moonwell Pavilion.
 ##   W A S D walk, Shift hurries, mouse looks, E uses what the line at the bottom says, T the hour, R the weather,
 ##   Backspace goes back in. The weather and hour feed the sky, the sea, the stone and the sound.
 ## What is built is in scripts/rooftop_build.gd (the castle) and scripts/rooftop_mesh.gd (its solid shapes); this file is

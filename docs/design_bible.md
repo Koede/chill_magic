@@ -153,6 +153,10 @@ Most daily life happens on the second and third floors, a short walk between the
 
 **West Tower.** The Potion Lab sits in its stone base, and the glass Greenhouse crowns it. A spiral stair links them.
 
+### The labyrinth (5 Dec 2026)
+
+The castle's plan was redrawn so that it winds instead of running in a line: courts, cloisters and alcoves spread through the north, west and south as well as the east, every floor has loops, and sixteen stairs tie the floors together. The to-scale blueprint (rooms, sizes, doors, stairs and loops in metres) is the artifact "Wrenhaven: the labyrinth blueprint"; its map positions replace the old "at" values of data/castle.json. Built so far in Godot (13 rooms, made by scripts/godot/make_maze_rooms.py): the Fountain Court, Tree Court, Apiary Court, Founders' Court, Herb Garth, Orchard Court, Washing Court, Sea Terrace and Cliff Garden (open courts with their own hour and weather), the Cloister Walk, the West Corridor, the Lantern Alcoves (halls) and the Moonwell Pavilion on the roof. The Kitchen, Laundry, Infirmary, Post Room, Boathouse and Cove Hut now have their doors out into the castle. Upper floors, cellars and the other towers wait for their rooms.
+
 ### Magic doors
 
 All magic doors are short, arched and painted a deep blue-green, with a brass wren knocker. They lead only to other parts of the castle or to pocket rooms.
@@ -947,7 +951,7 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 
 ### 5.21 The Rooftops (night walk)
 
-**Location and connections:** the leads, battlements, bridge, balconies and a lookout tower above the castle. Reached by the "Up to the Leads" door in the tower hallway (circle/run_roof). A tall door on the Top Balcony leads down to the library's top floor.
+**Location and connections:** the leads, battlements, bridge, balconies and a lookout tower above the castle. Reached by the "Up to the Leads" door in the tower hallway (circle/run_roof). A tall door on the Top Balcony leads over the Moon Bridge to the Moonwell Pavilion (§5.22), no longer to the library's top floor.
 
 **Purpose and mood:** a quiet night walk with the sea, the moon and the lit windows below. Nothing chases you. Hours: night (default), dawn, golden hour (T). Weather: clear, drizzle, steady rain, storm (R).
 
@@ -958,6 +962,16 @@ Every room below uses the same template. Main rooms (library, study, your bedroo
 **Life:** a far lighthouse turns its beam, a ferry crosses, an owl, shooting stars, lightning in a storm, sea, wind and rain sounds, a bell.
 
 **Build:** godot/CircleRoom/scenes/rooftops.tscn, scripts/rooftops.gd (runtime), rooftop_build.gd (geometry), rooftop_mesh.gd (mesher), rooftop_check.gd (check: `-- --rooftest`, or `-- --rooftest --out=<dir> --sky=hour,weather` for pictures).
+
+### 5.22 The Moonwell Pavilion (the roof room)
+
+**Location and connections:** the highest roof of the castle, hidden above the north range (blueprint x 98 to 114, z 32 to 44; 16 × 12 m). Reached from the Rooftops by the tall door on the Top Balcony, over the arched Moon Bridge. Its other two gateways (the Skybridge east to the Star Dome, a south arch over the sea) are shut for now and say so.
+
+**Purpose and mood:** a hidden sky temple for quiet and for being together under the stars. Cosy, never dangerous, affectionate and never sexual.
+
+**What is in it:** ten pale columns round a moon pool 4.8 m across, the pool's water showing the sky as the moon sees it; a star-chart dome of glass ribs and tiny lights rising to a crown; moonflowers that stand round the pool; cushions and a low tea table (the pot refills when you are not looking); a wishing stone; floating lanterns that light themselves at dusk; a low balustrade all round, so the whole night sky and the sea are open. It opens at night; T and R change the hour and weather as in every court.
+
+**Build:** godot/CircleRoom, made by scripts/godot/make_maze_rooms.py (room `moonwell-pavilion`; a court kit room with its own hour and weather).
 
 ## 6. The grounds
 
@@ -2555,6 +2569,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 79 | Rooftops, 4 Dec 2026: the night walk is a Godot scene of its own (not a circle-room wing). Cosy, no danger, no falls; hour and weather are the player's to change; Elenwë leaves a note, nothing more (§5.21). |
 | 80 | Library discoveries (4 Dec 2026): a forbidden book, a missing page and the restricted section (the Quiet Shelf), built in the Godot library as three linked discoveries (rows 31 to 33 of the catalogue), not as quests: no log, no marker, no failing. The restricted section is a small secret room on the second gallery behind the east bookcases, opened by three founders' lamps lit in the order the founders arrived (I.M., A.W., C.S.). The founders keep their voices from the Joint Journal (Wren loud and napping, Marrow right, Sallow late). Forest asked for library quests on 4 Dec; the discovery rule of row 7 is kept | Creator's request, 4 Dec 2026; the shape and the texts are Claude's | Creator and Claude |
 | 81 | Hidden ways between far rooms, 4 Dec 2026 (Godot): servants' passage Dining Hall to Library (bookcase door), dumbwaiter Dining Hall to Greenhouse, gardener's hoist Garden to Observatory, the Long Way Round Potion Lab to Garden. They are found from one side, open for good once used, and go behind the loading screen; the castle is subtly sentient, so a way may be longer than the castle is wide. The bible's kitchen-dresser servants' stair and archive door wait for those rooms | Claude's choice (creator approved the idea: servant passages and a dumbwaiter so the castle loops back on itself) | Claude |
+| 82 | The labyrinth (5 Dec 2026): the roof door no longer leads to the library's top floor but to the Moonwell Pavilion, a hidden sky temple chosen for a more exotic, cosy-fantasy room. The map winds through courts, cloisters and alcoves across the whole castle instead of one line (blueprint artifact). Passages shorter than a few metres are doors, not rooms. Residents, discoveries and the day-night rhythm cover the new rooms as they are built. Bedroom stays in Wren Tower and the girls stay in the bed | Creator's request, 5 Dec 2026; the pavilion and the layout are Claude's choice | Claude |
 
 ### Open questions for the creator
 

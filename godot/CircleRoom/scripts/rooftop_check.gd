@@ -142,7 +142,7 @@ func logic() -> void:
 	# the doors both ways
 	var Castle := preload("res://scripts/castle.gd")
 	ok("the hallway's roof door leads here", Castle.door("circle/run_roof").run == "roof" and Castle.door("rooftops/door").to == "circle/run_roof" and Castle.room("rooftops").scene == "res://scenes/rooftops.tscn")
-	ok("the balcony door leads to the library's top floor", Castle.door("rooftops/balcony").to == "library/top" and Castle.door("library/top").has("arrive"))
+	ok("the tall door leads over the Moon Bridge to the Moonwell Pavilion, not the library's top floor", Castle.door("rooftops/balcony").to == "moonwell-pavilion/bridge" and Castle.door("moonwell-pavilion/bridge").has("arrive") and Castle.door("moonwell-pavilion/bridge").to == "rooftops/balcony")
 	print("rooftop checks: %d, failed %d" % [seen, bad])
 
 func _sample(z: Dictionary, t: float) -> Vector2:
