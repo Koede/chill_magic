@@ -209,7 +209,7 @@ ROOMS = {
   doors=[("founders", "w", 5.2, "go through to the Founders' Court", "founders-court/east", "go through to the Founders' Court", "The Founders' Court"),
          ("south", "s", 10.0, "go down the steps", "tree-court/north", "go down the steps", "The Tree Court"),
          ("gate", "e", 5.0, "try the north garden gate", None, "", "The North Garden Gate", "The north garden gate is chained. Tobiah has the key, and Tobiah is somewhere in the garden, humming.")],
-  props=[("hive", 3.0, 2.0), ("hive", 5.0, 2.0), ("hive", 7.0, 2.0), ("lavender", 3.5, 6.8, 5), ("lavender", 8.5, 6.2, 4), ("bench", 6.0, 4.7, 2.0, 0), ("planter", 1.0, 1.0), ("planter", 11.0, 9.0), ("lamp", 2.0, 8.5), ("lamp", 10.0, 2.0)],
+  props=[("hive", 3.0, 2.0), ("hive", 5.0, 2.0), ("hive", 7.0, 2.0), ("hive", 9.5, 2.0), ("lavender", 3.5, 6.8, 5), ("lavender", 8.5, 6.2, 4), ("bench", 6.0, 4.7, 2.0, 0), ("planter", 1.0, 1.0), ("planter", 11.0, 9.0), ("lamp", 2.0, 8.5), ("lamp", 10.0, 2.0)],
   windows=[("n", 6.0, 3.0), ("e", 2.0, 2.4)],
   things=[(6.0, 1.0, 2.0, "listen to the hives", "A deep warm hum, all one note. Somebody has chalked on a hive: 'Do not tell them the news. They get excited.'", "A sleepy hive that hums when you talk to it"),
           (6.0, 0.7, 4.7, "sit on the bench", "Lavender, bees, warm stone. You could stay here until it is dark and nobody would mind.", None)]),
@@ -316,7 +316,8 @@ ROOMS = {
   doors=[("north", "n", 9.2, "go up the cliff steps", "sea-terrace/cliff", "go up the cliff steps", "The Sea Terrace"),
          ("boathouse", "e", 4.5, "go in to the Boathouse", "boathouse/out", "go in to the Boathouse", "The Boathouse"),
          ("cove", "w", 4.5, "go in to the Cove Hut", "cove-hut/out", "go in to the Cove Hut", "The Cove Hut")],
-  props=[("herbbed", 4.0, 4.0), ("herbbed", 12.0, 4.5), ("bench", 8.0, 7.2, 2.2, 0), ("lamp", 3.0, 7.5), ("lamp", 13.0, 7.5), ("rail", 8.0, 8.7, 15.0)],
+  props=[("herbbed", 4.0, 4.0), ("herbbed", 12.0, 4.5), ("bench", 8.0, 7.2, 2.2, 0), ("lamp", 3.0, 7.5), ("lamp", 13.0, 7.5), ("roperail", 8.0, 8.7, 16.0),
+         ("shrub", 1.3, 1.9), ("shrub", 14.7, 1.9), ("shrub", 1.3, 7.9), ("shrub", 14.7, 7.9), ("shrub", 8.0, 1.2)],
   windows=[],
   things=[(8.0, 1.0, 8.4, "look down at the cove", "The little cove, a boat pulled up on the shingle, a thread of smoke from the hut. Gulls ride the air under your feet.", None)]),
  "moonwell-pavilion": dict(title="The Moonwell Pavilion", kind="court", W=16, D=12, H=9.0, at=[98, 14, 32], night=True,
@@ -533,11 +534,45 @@ def build(rid, r):
             for i in range(5):
                 g.ball("herb%d" % i, x - 1.1 + i * 0.55, 0.5, z + (-0.2 if i % 2 else 0.2), 0.28, hexc(["#6b8f4a", "#7ca058", "#8bab62", "#5c7f40", "#a0b46a"][i]), seg=8, ry=0.22)
             solids.append((x - 1.5, z - 0.8, x + 1.5, z + 0.8))
-        elif kind == "hive":
+        elif kind == "hive":      # a whitewashed hive: stone stand, three stacked supers with a dark bee-entrance, a pyramid roof, a few bees about it
             _, x, z = p
-            g.box("hivebase", x, 0.3, z, 0.7, 0.6, 0.7, hexc("#e8e0cc"))
-            g.box("hivetop", x, 0.7, z, 0.82, 0.18, 0.82, hexc("#cdb88a"))
+            white, wood = hexc("#efe8d6"), hexc("#7a5a38")
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    g.box("hivestand", x + sx * 0.28, 0.17, z + sz * 0.28, 0.14, 0.34, 0.14, stone)
+            g.box("hivefloor", x, 0.36, z, 0.74, 0.05, 0.74, wood)
+            g.box("hiveboard", x, 0.4, z + 0.5, 0.4, 0.03, 0.2, wood)
+            for i in range(3):
+                g.box("hivesuper%d" % i, x, 0.46 + 0.23 * i + 0.115, z, 0.66, 0.22, 0.66, white if i != 1 else hexc("#f6efe0"))
+                g.box("hivelip%d" % i, x, 0.46 + 0.23 * i + 0.23, z, 0.7, 0.03, 0.7, hexc("#cbbf9f"))
+            g.box("hiveslot", x, 0.5, z + 0.332, 0.3, 0.05, 0.02, hexc("#1c1612"))
+            g.cyl("hiveroof", x, 1.17, z, 0.62, 0.34, hexc("#8a5a3c"), r_top=0.07, sides=4)
+            g.ball("hiveknob", x, 1.54, z, 0.05, hexc("#5a3c28"), seg=6)
+            for i, (bx, by, bz) in enumerate([(0.18, 0.62, 0.7), (-0.25, 0.9, 0.8), (0.4, 0.45, 0.62)]):
+                g.ball("bee%d" % i, x + bx, by, z + bz, 0.025, hexc("#e8b830"), seg=5)
             solids.append((x - 0.45, z - 0.45, x + 0.45, z + 0.45))
+        elif kind == "shrub":     # a salt-bent shrub, leaning away from the sea, with a cushion of pink thrift at its foot
+            _, x, z = p
+            for i, (dx, dz, sr, c) in enumerate([(0, 0, 0.5, "#4f6a48"), (0.35, -0.15, 0.38, "#5f7a52"), (-0.3, 0.1, 0.34, "#46603f"), (0.1, 0.3, 0.3, "#6a8458")]):
+                g.ball("shrub%d" % i, x + dx, 0.38 + sr * 0.3, z + dz, sr, hexc(c), seg=9, ry=sr * 0.75)
+            g.cyl("shrubtrunk", x, 0.0, z, 0.06, 0.4, hexc("#4a3826"), sides=6)
+            for i in range(7):
+                a = i * 0.9
+                g.ball("thrift%d" % i, x + 0.7 * math.cos(a), 0.1, z + 0.7 * math.sin(a), 0.1, hexc(["#d68aa6", "#e6a4bc", "#cc7898"][i % 3]), seg=6, ry=0.08)
+            solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+        elif kind == "roperail":  # a cliff-edge handrail: stout timber posts every two metres and a sagging double rope between them
+            _, x, z, w = p
+            n = int(w // 2.0)
+            xs = [x - w / 2 + i * w / n for i in range(n + 1)]
+            for i, px in enumerate(xs):
+                g.cyl("ropepost%d" % i, px, 0.0, z, 0.07, 1.1, hexc("#6a4e30"), sides=8)
+                g.ball("ropeknob%d" % i, px, 1.13, z, 0.08, hexc("#8a6a44"), seg=6)
+            for i in range(n):
+                for k, (top, sag) in enumerate([(1.0, 0.1), (0.62, 0.08)]):
+                    for j in range(4):
+                        t = (j + 0.5) / 4
+                        mx = xs[i] + (xs[i + 1] - xs[i]) * t
+                        g.box("rope%d_%d_%d" % (i, k, j), mx, top - sag * 4 * t * (1 - t), z, (xs[i + 1] - xs[i]) / 4 + 0.02, 0.035, 0.035, hexc("#c9b48a"))
         elif kind == "lavender":
             _, x, z, n = p
             for i in range(n):
