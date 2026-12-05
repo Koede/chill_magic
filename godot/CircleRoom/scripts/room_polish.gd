@@ -46,14 +46,17 @@ func setup(r: Node3D, rid: String) -> void:
 		return
 	hour = float(CastleTime.at(r).hour) if r.is_inside_tree() else 12.0
 	night = hour < 6.5 or hour >= 20.5
-	for h in spec.get("hide", []):
-		for n in room.find_children(h + "*", "MeshInstance3D", true, false):
+	for h in spec.get("hide", []):      # a name ending in $ hides that one mesh only (pil1$ and not pil10)
+		var exact: bool = str(h).ends_with("$")
+		for n in room.find_children(str(h).trim_suffix("$") if exact else h + "*", "MeshInstance3D", true, false):
 			n.visible = false
 	_materials(spec.get("mats", []))
 	for b in spec.get("boxes", []):
 		_box(b)
 	for c in spec.get("cyls", []):
 		_cyl(c)
+	if spec.has("leaves") or spec.has("crowns"):
+		_leaves(spec.get("leaves", []) + _crown_leaves(spec.get("crowns", [])))
 	for p in spec.get("props", []):
 		_prop(p)
 	for l in spec.get("lights", []):
@@ -81,6 +84,17 @@ func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
 		m.roughness = 0.08
 		m.metallic = 0.0
 		m.metallic_specular = 0.6        # (more, and an open court's sky turns the pool white)
+		_mats[k] = m
+		return m
+	if key == "cloth":         # washing on a line: thin, so the sun shows through it, and never a grey card in the shade
+		var c := Color(tint)
+		m.albedo_color = c
+		m.roughness = 1.0
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.backlight_enabled = true
+		m.backlight = c * 0.55
+		m.emission_enabled = true
+		m.emission = c * 0.22
 		_mats[k] = m
 		return m
 	var a: String = TEX % [key, "albedo"]
@@ -135,6 +149,53 @@ func _box(b: Array) -> MeshInstance3D:
 	if b.size() > 9 and b[9]:
 		_block_rect(b[0], b[2], b[3], b[5], mi.rotation.y)
 	return mi
+
+## crowns: [x, y, z, radius, half height, leaves, seed, [colours]]: a tree's crown of single leaves on a ball's skin, made here
+## (thousands of leaves would make the room's file heavy); returns them as leaves
+func _crown_leaves(arr: Array) -> Array:
+	var out := []
+	for c in arr:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(c[6])
+		var n := int(c[5])
+		var cols: Array = c[7]
+		for k in n:
+			var el := asin(2.0 * (k + 0.5) / n - 1.0)
+			var a := k * 2.39996 + rng.randf_range(-0.2, 0.2)
+			var o := 1.0 + rng.randf_range(-0.03, 0.06)
+			var d := Vector3(cos(el) * cos(a), sin(el), cos(el) * sin(a))
+			var sz := rng.randf_range(0.08, 0.14) * (0.8 + 0.2 * float(c[3]))
+			out.append([float(c[0]) + d.x * float(c[3]) * o, float(c[1]) + d.y * float(c[4]) * o - sz * 0.35, float(c[2]) + d.z * float(c[3]) * o,
+				sz, rad_to_deg(-a) + 90.0 + rng.randf_range(-30, 30), rng.randf_range(-50, 50), cols[rng.randi() % cols.size()], d.x, d.y, d.z])
+	return out
+
+## leaves: [x, y, z, size, yaw deg, tilt deg, colour, outward x, y, z] each; all of a room's leaves are one mesh (one draw, not a thousand)
+func _leaves(arr: Array) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for l in arr:
+		var b := Basis(Vector3.UP, deg_to_rad(float(l[4]))) * Basis(Vector3.RIGHT, deg_to_rad(float(l[5])))
+		var o := Vector3(l[0], l[1], l[2])
+		var w: float = float(l[3]) * 0.5
+		var h: float = float(l[3]) * 0.35
+		var c := Color(str(l[6]))
+		var n: Vector3 = (Vector3(l[7], l[8], l[9]) + Vector3.UP * 0.3).normalized() if l.size() > 9 else b * Vector3.BACK      # the crown's own outward: lit as one round crown
+		var q := [o + b * Vector3(-w, -h * 0.6, 0), o + b * Vector3(w, -h * 0.6, 0), o + b * Vector3(w * 0.6, h, 0), o + b * Vector3(-w * 0.6, h, 0)]
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_color(c)
+			st.set_normal(n)
+			st.add_vertex(q[i])
+	var mi := MeshInstance3D.new()
+	mi.name = "leaves"
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.75
+	m.resource_name = "polish_leaves"
+	mi.material_override = m
+	add_child(mi, true)
 
 ## [x, y, z, bottom radius, top radius, h, texture, tint, tilt x deg, name, solid]: y is the bottom; a ball when h is 0
 func _cyl(c: Array) -> void:
@@ -264,6 +325,14 @@ func _life(f: Array) -> void:
 			var together := randf() * 10.0       # what bobs, bobs as one (a boat built of planks); what sways, sways each its own way
 			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
 				_movers.append({"kind": kind, "node": n, "rest": n.transform, "amount": float(f[5]), "rate": float(f[6]), "seed": together if kind == "bob" else randf() * 10.0})
+		"turn":           # [x, y, z: the axle, name, rate]: everything named turns as one round a vertical axle (a globe and its lands)
+			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
+				_movers.append({"kind": kind, "node": n, "rest": n.transform, "rate": float(f[5]), "pivot": at})
+		"pendulum":       # [x, y, z: the pivot, name, amount (radians), rate, axis "x" or "z"]: a swing on its ropes, a bell on its yoke
+			var both := randf() * 10.0
+			var axis := Vector3.RIGHT if str(f[7]) == "x" else Vector3.BACK
+			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
+				_movers.append({"kind": kind, "node": n, "rest": n.transform, "amount": float(f[5]), "rate": float(f[6]), "seed": both, "pivot": at, "axis": axis})
 		"mouse": _mouse(at, Vector3(f[4], f[5], f[6]))
 
 func _unshaded(c: Color, glow := 0.0) -> StandardMaterial3D:
@@ -625,6 +694,12 @@ func _process(dt: float) -> void:
 				n3.rotate_object_local(Vector3.FORWARD, sin(_t * m.rate + m.seed) * m.amount)
 			"spin":
 				m.node.rotate_object_local(Vector3.UP, dt * m.rate)
+			"turn":
+				var bt := Basis(Vector3.UP, _t * m.rate)
+				m.node.transform = Transform3D(bt, m.pivot - bt * m.pivot) * m.rest
+			"pendulum":
+				var b := Basis(m.axis, sin(_t * m.rate + m.seed) * m.amount)
+				m.node.transform = Transform3D(b, m.pivot - b * m.pivot) * m.rest
 			"bob":
 				var n4: Node3D = m.node
 				n4.transform = m.rest
