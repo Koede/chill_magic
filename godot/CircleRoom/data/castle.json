@@ -1932,6 +1932,18 @@
       -1.5708,
       0
      ]
+    },
+    "stair": {
+     "thing": "pull the dresser out from the wall",
+     "to": "elenwes-room/kitchen",
+     "label": "go up the servants' stair to Elenwe's room",
+     "live": true,
+     "arrive": [
+      6.0,
+      5.36,
+      -0.7854,
+      0
+     ]
     }
    }
   },
@@ -2114,7 +2126,7 @@
    }
   },
   "elenwes-room": {
-   "title": "Elenwë's Room",
+   "title": "Elenwë’s Room",
    "live": true,
    "maze": true,
    "scene": "res://scenes/wings/elenwes-room.tscn",
@@ -2124,30 +2136,34 @@
     14
    ],
    "size": [
-    7.0,
-    3.4,
-    6.0
+    4.2,
+    2.7,
+    4.4
    ],
    "doors": {
     "library": {
-     "thing": "go out to the Library gallery",
-     "build": [
-      5.0,
-      0.0,
-      5.97,
-      180
-     ],
-     "wide": 1.6,
-     "high": 2.7,
-     "sign": "The Library",
-     "arrive": [
-      5.0,
-      4.7,
-      1.5708,
-      0
-     ],
+     "thing": "open the door to the gallery",
      "to": "library/elenwe",
-     "label": "go out to the Library gallery"
+     "label": "go out to the Library gallery",
+     "live": true,
+     "arrive": [
+      1.84,
+      3.04,
+      0.3927,
+      0
+     ]
+    },
+    "kitchen": {
+     "thing": "push the back panel",
+     "to": "kitchen/stair",
+     "label": "go down the servants' stair to the Kitchen",
+     "live": true,
+     "arrive": [
+      1.36,
+      3.04,
+      -0.4919,
+      0
+     ]
     }
    }
   },
