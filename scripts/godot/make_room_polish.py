@@ -506,7 +506,7 @@ def headmaster():
     r.mat("prop_desk", "dark_wood", "")
     r.mat("prop_chair", "dark_wood", "")
     r.mat("prop_rug", "wool_rug", "#c89080", 1.5)
-    r.hide("prop_bookcase", "prop_globe", "prop_armchair")
+    r.hide("prop_bookcase", "prop_globe", "prop_armchair", "prop_chair", "prop_hearth")
     r.wainscot(W, D, 1.05, "wooden_panels", "#9a7450")
     r.beams(W, D, H, "x", 1.4, "dark_wood")
     # bookshelves all along the west wall, full
@@ -542,10 +542,43 @@ def headmaster():
         rr, lr = 0.18, 0.036 + (k % 3) * 0.009                                 # (each land a low dome: proud of the sea by 2-3 cm)
         r.ball(5.2 + math.cos(a) * math.cos(el) * rr, 0.86 + 0.2 + math.sin(el) * rr - lr, 1.0 + math.sin(a) * math.cos(el) * rr,
                lr, "plain", ["#c8b078", "#a8a068", "#b89a60"][k % 3], "globe_l%d" % k)
-    r.cyl(5.2, 0.58, 1.0, 0.008, 0.008, 0.5, "brass_aged", "", 23)          # the axle, leaning
-    r.life("turn", 5.2, 1.06, 1.0, "globe", 0.25)
-    # an armchair by the fire-less corner and its little table
-    r.prop("armchair_01", 5.2, 4.2, 0.0, 200)
+    r.cyl(5.2, 0.52, 1.0, 0.008, 0.008, 0.66, "brass_aged", "", 23)          # the axle, leaning
+    r.life("turn", 5.2, 1.13, 1.0, "globe", 0.25)
+    # the desk chair: a high-backed oak chair with a red leather seat, its back to the sea window
+    cx, cz = 3.2, 0.62
+    r.box(cx, 0.4, cz, 0.52, 0.05, 0.48, "dark_wood", "#4a3020", 0, True)
+    r.box(cx, 0.45, cz + 0.02, 0.46, 0.04, 0.42, "plain", "#7a2a24")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            r.box(cx + sx * 0.22, 0.0, cz + sz * 0.2, 0.05, 0.4, 0.05, "dark_wood", "#4a3020")
+        r.box(cx + sx * 0.22, 0.45, cz - 0.22, 0.05, 0.8, 0.05, "dark_wood", "#4a3020")
+    r.box(cx, 0.6, cz - 0.22, 0.4, 0.55, 0.03, "plain", "#7a2a24")
+    r.box(cx, 1.2, cz - 0.22, 0.54, 0.07, 0.06, "dark_wood", "#4a3020")
+    # the hearth on the south wall: a stone chimney breast, a low fire, a mantel of odds and ends
+    hx, hz = 2.2, 5.15
+    r.box(hx, 0, hz + 0.1, 2.2, H, 0.5, "rustic_stone_wall", "#c8b8a0")
+    r.box(hx, 0, hz - 0.2, 1.0, 0.85, 0.12, "plain", "#1e1a18")
+    r.box(hx, 0, hz - 0.45, 1.8, 0.08, 0.5, "rustic_stone_wall", "#b8a890")
+    r.box(hx, 1.2, hz - 0.25, 2.0, 0.08, 0.3, "dark_wood", "#5a3a28")
+    for k, lx in enumerate([-0.22, 0.0, 0.22]):
+        r.cyl(hx + lx, 0.12, hz - 0.2, 0.055, 0.055, 0.55, "dark_wood", "#4a3020", 90, yaw=80 + k * 10)
+    r.life("flame", hx - 0.12, 0.26, hz - 0.24, 1.2)
+    r.life("flame", hx + 0.14, 0.24, hz - 0.22, 1.0)
+    r.life("smoke", hx, 0.85, hz - 0.2)
+    r.light(hx, 0.5, hz - 0.9, "#ff8a40", 1.4, 4.5, 0.8)
+    for k, mm in enumerate(["candle_pillar", "seadogs_compass", "jar_of_violets", "candle_stub_melted_2"]):
+        r.prop(mm, hx - 0.75 + k * 0.5, hz - 0.25, 1.28, 180)
+    r.life("flame", hx - 0.75, 1.28 + 0.124, hz - 0.25, 0.5)
+    r.prop("fancy_picture_frame_01", hx, hz - 0.16, 1.75, 180, 0.9)
+    r.prop("kettle_copper", hx + 0.75, hz - 0.55, 0.08, 30, 0.8)
+    # two armchairs drawn up to the fire, a cushion and a knitted throw
+    for (ax, ay, col) in [(1.4, 160, "#7a3a3a"), (3.3, 200, "#3a5a4a")]:
+        r.box(ax, 0.36, 3.65, 0.5, 0.06, 0.5, "wool_rug", col, 0, True)
+        r.prop("armchair_01", ax, 3.7, 0.0, ay, 1.0)
+        r.prop("pillow", ax, 3.8, 0.5, ay, 0.6)
+    r.box(3.3, 0.5, 3.75, 0.55, 0.03, 0.45, "wool_rug", "#c8a060", 15)
+    r.prop("book_1_rain_poems", 2.35, 4.6, 0.08, 40)
+    r.prop("teacup_saucer", 2.0, 4.65, 0.08)
     r.prop("classicnightstand_01", 5.9, 3.3, 0.0, -90, 0.8, 0.3)
     r.prop("glass_vase_flowers", 5.9, 3.3, 0.56)
     r.prop("cocoa_mug", 5.8, 3.15, 0.56)
@@ -787,7 +820,26 @@ def post_room():
     r.box(2.2, 1.54, 4.0 - 0.04, 0.36, 0.48, 0.01, "plain", "#efe6d0")
     for k in range(7):
         r.box(2.2, 1.95 - k * 0.06, 4.0 - 0.047, 0.28 - (k % 2) * 0.08, 0.01, 0.005, "plain", "#3a3430")
-    r.light(2.25, 2.6, 2.0, "#ffc878", 0.7, 5.0)
+    r.prop("lantern_hanging", 2.25, 2.0, H - 0.55, 0, 0.6)                     # the lamp over the counter
+    r.light(2.25, 2.25, 2.0, "#ffc878", 0.8, 5.0, 0.15)
+    r.prop("oil_lamp_vintage", 3.55, 2.15, 1.0, 0, 0.5)                          # the clerk's lamp, at the counter's end
+    r.light(3.55, 1.35, 2.15, "#ffc070", 0.6, 3.0, 0.3)
+    for (sx, sz, yaw) in [(0.03, 3.2, 90), (4.47, 3.2, -90)]:                    # a candle sconce on each side wall
+        r.box(sx, 1.55, sz, 0.06 if sx < 1 else 0.06, 0.2, 0.12, "brass_aged", "#c09040")
+        r.box(sx + (0.08 if sx < 1 else -0.08), 1.62, sz, 0.16, 0.02, 0.1, "brass_aged", "#c09040")
+        r.candle(sx + (0.12 if sx < 1 else -0.12), 1.64, sz, "candle_taper")
+        r.light(sx + (0.25 if sx < 1 else -0.25), 1.85, sz, "#ffb060", 0.45, 3.0, 0.4)
+    # the waiting bench under the noticeboard, worn smooth by people waiting for letters
+    r.hide("prop_bench")
+    r.box(2.2, 0.4, 3.78, 0.9, 0.05, 0.38, "oak", "#9a7450", 0, True)
+    for sx in (-1, 1):
+        r.box(2.2 + sx * 0.38, 0.0, 3.78, 0.06, 0.4, 0.32, "oak", "#8a6440")
+    r.box(2.2, 0.75, 3.97, 0.9, 0.12, 0.03, "oak", "#8a6440")
+    r.prop("pillow", 1.95, 3.78, 0.45, 10, 0.5)
+    r.cyl(4.28, 0.0, 3.75, 0.11, 0.12, 0.45, "copper_hammered", "#9a6a40")
+    r.cyl(4.26, 0.1, 3.73, 0.035, 0.012, 0.85, "plain", "#2e3a4a", 8)
+    r.life("drips", 4.28, 0.45, 3.75)
+    r.life("drips", 1.6, 1.2, 0.05)                                              # rain running down the little window
     return r
 
 
@@ -2403,6 +2455,18 @@ def deep_stacks():
         r.light(lx, H - 0.9, lz, "#ffc880", 0.7, 4.5, 0.2)
     r.life("motes", 6.0, 1.8, 4.4, 4.0, 0.6, 2.4)
     r.life("moths", 6.0, 2.6, 4.4, 0.6, 2)
+    x, z, w, d, h, _ = furn(m, "reading chair")             # the reading chair at the end of the south aisle, its lamp and its pile
+    r.box(x, 0, z, 1.3, 0.012, 1.2, "wool_rug", "#6a3a32")
+    r.box(x + 0.05, 0.36, z - 0.05, 0.5, 0.06, 0.5, "wool_rug", "#6a3a2a", 0, True)
+    r.prop("armchair_01", x, z, 0.0, 250, 1.0)
+    r.box(x + 0.05, 0.5, z - 0.05, 0.5, 0.03, 0.55, "wool_rug", "#a86a4a", 15)        # a knitted throw
+    r.cyl(x - 0.55, 0.0, z - 0.55, 0.12, 0.12, 0.03, "brass_aged", "#c09040")          # a brass standard lamp with a green shade
+    r.cyl(x - 0.55, 0.03, z - 0.55, 0.015, 0.015, 1.35, "brass_aged", "#c09040")
+    r.cyl(x - 0.55, 1.3, z - 0.55, 0.2, 0.09, 0.2, "plain", "#3a6a4a")
+    r.light(x - 0.55, 1.25, z - 0.55, "#ffd08a", 0.8, 4.0, 0.15)
+    r.prop("book_stack", x - 0.1, z + 0.55, 0.0, 30, 1.0)
+    r.prop("cocoa_mug", x - 0.1, z + 0.55, 0.22)
+    r.life("steam", x - 0.1, 0.32, z + 0.55)
     r.life("cat", 10.8, 0.0, 2.3, 90, "#e0a060")
     return r
 
