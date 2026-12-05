@@ -2470,6 +2470,22 @@ def tide_cistern():
         r.box(x + s * 0.15, 0.16, z, 1.2, 0.03, 0.06, "oak", "#c8a880", s * 8)
     r.prop("lantern_01", x + 0.4, z, 0.14, 0, 1.2)
     r.light(x + 0.4, 0.5, z, "#ffc070", 0.4, 2.5, 0.4)
+    x, z, w, d, h, _ = furn(m, "stone bench")                # a worn stone bench with a folded blanket, under a lamp
+    r.box(x, 0.0, z, w, h - 0.08, d, "rustic_stone_wall", "#8a948f")
+    r.box(x, h - 0.08, z, w + 0.08, 0.08, d + 0.06, "rustic_stone_wall", "#a4aca8")
+    r.box(x - 0.4, h, z, 0.6, 0.05, 0.4, "linen", "#8a5a4a", 6)
+    r.prop("lantern_01", x + 0.6, z, 0.14, 0, h)
+    r.light(x + 0.6, 0.8, z + 0.2, "#ffc070", 0.5, 3.0, 0.4)
+    for nm in ("barrel", "barrel2"):                         # two salt barrels with iron hoops, and a crate with a coiled rope
+        x, z, w, d, h, _ = furn(m, nm)
+        r.cyl(x, 0, z, 0.3, 0.3, h, "oak", "#5a4028")
+        for hy in (0.15, 0.6):
+            r.cyl(x, hy, z, 0.31, 0.31, 0.03, "cast_iron", "#3a3836")
+    x, z, w, d, h, _ = furn(m, "crate")
+    r.box(x, 0, z, w, h, d, "wooden_panels", "#7a5a38", 8)
+    r.cyl(x, h, z, 0.2, 0.2, 0.08, "linen", "#b8a070")
+    for k in range(5):                                       # damp weed low on the north wall
+        r.box(1.2 + k * 1.8, 0.0, 0.03, 0.5, 0.35, 0.02, "plain", "#2f4a3a")
     r.life("motes", 5.0, 1.6, 2.0, 1.5, 0.5, 0.6)
     return r
 
