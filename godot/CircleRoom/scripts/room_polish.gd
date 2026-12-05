@@ -86,6 +86,17 @@ func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
 		m.metallic_specular = 0.6        # (more, and an open court's sky turns the pool white)
 		_mats[k] = m
 		return m
+	if key == "cloth":         # washing on a line: thin, so the sun shows through it, and never a grey card in the shade
+		var c := Color(tint)
+		m.albedo_color = c
+		m.roughness = 1.0
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.backlight_enabled = true
+		m.backlight = c * 0.55
+		m.emission_enabled = true
+		m.emission = c * 0.22
+		_mats[k] = m
+		return m
 	var a: String = TEX % [key, "albedo"]
 	if ResourceLoader.exists(a):
 		m.albedo_texture = load(a)
