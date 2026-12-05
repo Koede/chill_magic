@@ -45,6 +45,8 @@ ROOMS = {
     "bell-tower": dict(title="The Bell Tower", where="The top of the north tower", W=4.5, D=4.5, H=4.5,
         intro="The great bell hangs above, and the clockwork ticks beside you.",
         floor="#6a6a68", wall="#8a8a84", light="#ffd090",
+        things=[(3.9, 0.6, 3.7, "sit on the winding bench", "A cushion, a blanket and a mug gone lukewarm. The clockwork ticks at your shoulder, the bell hums to itself overhead, and the rain cannot find a way in."),
+                (4.4, 1.5, 1.1, "look out of the little window", "Fir tops, far below, and rain going down past you to reach them. A pigeon on the sill looks in, decides you are furniture, and tucks its head away.")],
         props=[("clockwork", 2.25, 0.5, 1.6, 0.6, 1.6, "#6a5030", 0), ("bell", 2.25, 2.25, 1.2, 1.2, 1.2, "#a07a30", 2.8),
                ("rope", 2.25, 2.25, 0.08, 0.08, 2.8, "#8a7a5a", 0), ("winding bench", 3.9, 3.7, 0.9, 0.5, 0.5, "#6d4e30", 0)]),
     "boathouse": dict(title="The Boathouse", where="Down at the cove", W=7.0, D=5.5, H=3.0,
@@ -174,12 +176,16 @@ def build(rid, r):
            "pos": [door[0], 1.0, door[1] - 0.2],
            "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [{"t": 0, "type": "go", "to": "circle"}], "labels": {},
                       "enabled": {}, "mode": "walk", "level": 0, "label": label}]}]
+    for (tx, ty, tz, tl, text) in r.get("things", []):      # things to do in the room: E reads the line
+        ix.append({"label": tl, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [tx, ty, tz],
+                   "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": [{"t": 0, "type": "toast", "text": text}], "labels": {},
+                              "enabled": {}, "mode": "walk", "level": 0, "label": tl}]})
     data = {"id": rid, "kit": "halls", "title": r["title"], "where": r["where"], "intro": r["intro"], "physical": False,
             "spawn": {"x": door[0], "z": D - 1.0, "yaw": 3.14159, "pitch": 0.0}, "eye": 1.6, "walk": 1.7, "run": 3.1, "fov": 70,
             "env": None, "grid": {"cell": CELL, "x0": 0, "z0": 0, "nx": nx, "nz": nz, "levels": [{"y": 0, "cells": "".join(cells)}], "heights": []},
             "named": {}, "start": {"exposure": 1.0, "bg": [0.02, 0.015, 0.012]}, "lights": lights, "glows": [], "sprites": [], "points": [],
             "lines": [], "instances": [], "shaders": [], "spins": [], "sways": [], "hidden": [],
-            "labels": [label], "enabled": [True], "ix": ix, "moods": []}
+            "labels": [i["label"] for i in ix], "enabled": [True] * len(ix), "ix": ix, "moods": []}
     (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (OUT.parents[1] / "scenes/wings" / f"{rid}.tscn").write_text(scene)
