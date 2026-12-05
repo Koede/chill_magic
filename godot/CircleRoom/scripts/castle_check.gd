@@ -235,9 +235,11 @@ func _ready() -> void:
 			else:
 				var spot: Array = Castle.door(d.to).get("arrive", [])
 				var me = back.player
-				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() == 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 and me.level == int(spot[3]) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level])
+				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() == 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 + me.roomy_moved and me.level == int(spot[3]) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level])
 				var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
-				ok("%s/%s: you face into the room" % [id, name_], range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level)))
+				# open floor ahead, or (a little room the way in has moved you round, wing_walk._roomy_start) an open view over what is low
+				var floor_ahead: bool = range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level))
+				ok("%s/%s: you face into the room" % [id, name_], floor_ahead or (me.roomy_moved > 0.0 and me._free_ahead(me.pos, me.yaw) >= 1.5), [me.pos, me.yaw])
 				await shot("%s_to_%s" % [id, to])
 				# and back by the door you came in by
 				var j := -1

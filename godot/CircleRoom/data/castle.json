@@ -547,9 +547,9 @@
      "to": "west-corridor/glass",
      "live": true,
      "arrive": [
+      1.44,
       -1.92,
-      0.56,
-      -0.2217,
+      -2.3998,
       0
      ]
     },
@@ -1848,8 +1848,8 @@
      "high": 2.4,
      "sign": "The Dining Hall",
      "arrive": [
-      5.68,
-      2.16,
+      5.36,
+      2.0,
       1.5708,
       0
      ]
@@ -1876,9 +1876,9 @@
      "to": "washing-court/laundry",
      "label": "go back out",
      "arrive": [
-      4.88,
-      4.32,
-      1.5716,
+      3.92,
+      2.64,
+      1.5708,
       0
      ]
     }
@@ -1904,9 +1904,9 @@
      "to": "washing-court/infirmary",
      "label": "go back out",
      "arrive": [
-      6.88,
-      4.48,
-      2.1416,
+      6.16,
+      4.32,
+      1.5708,
       0
      ]
     }
@@ -1932,9 +1932,9 @@
      "to": "cliff-garden/boathouse",
      "label": "go back out",
      "arrive": [
-      5.92,
+      3.28,
       4.16,
-      1.5716,
+      -1.1781,
       0
      ]
     }
@@ -1960,9 +1960,9 @@
      "to": "cliff-garden/cove",
      "label": "go back out",
      "arrive": [
-      3.04,
       3.52,
-      1.5716,
+      1.84,
+      1.5708,
       0
      ]
     }
@@ -1988,9 +1988,9 @@
      "to": "cloister-walk/post",
      "label": "go back out",
      "arrive": [
-      3.36,
-      2.96,
-      2.1416,
+      4.1,
+      1.25,
+      1.5708,
       0
      ]
     }
