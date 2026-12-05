@@ -154,7 +154,13 @@ func _ready() -> void:
 		if nodes.has(s.n):
 			sways[s.n] = s
 	Mend.floor_(self)
-	labels = data.labels.duplicate()
+	# the lived-in pass: textures, real props, small moving life (scripts/room_polish.gd, data/room_polish.json). Before
+	# you are put in the room, since its furniture takes floor
+	var polish: Node3D = load("res://scripts/room_polish.gd").new()
+	add_child(polish)
+	if not Slot.has(self, "--nopolish"):      # (the room as it was, to compare)
+		polish.setup(self, id)
+	labels =data.labels.duplicate()
 	enabled = data.enabled.duplicate()
 	cursor.resize(data.ix.size())
 	cursor.fill(0)

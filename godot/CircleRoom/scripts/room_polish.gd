@@ -1,0 +1,682 @@
+extends Node3D
+## The lived-in pass (5 December 2026, "polish and improve, full with life, decor and secrets, each room"). One node per
+## room, made by wing.gd before you are put in it, from data/room_polish.json (written by scripts/godot/make_room_polish.py,
+## never by hand). It does four things a plain generated room lacks:
+##   mats   real surfaces: the flat-coloured floor, walls, ceiling and furniture of the generated rooms get full PBR
+##          textures (albedo, normal, roughness; model/polish/tex, CC0 Poly Haven), laid world-aligned so nothing stretches
+##   boxes  joinery the generator never made: shelves, beams, rugs, hooks, window seats, wainscot (textured boxes)
+##   props  real models (model/polish/props: CC0 Poly Haven and the game's own props) on floors, shelves and tables;
+##          a prop with a radius blocks the floor round it, so you walk round it
+##   life   small moving things: candle flames that flicker, dust in the light, steam, smoke, butterflies and bees by day,
+##          fireflies by night, birds that hop and fly off when you come near, a sleeping cat that breathes, fish in
+##          a pond, falling leaves, sparkles of working magic, and things that sway, spin or bob
+## Lights it adds (lamps, candles, a fire glow) are tagged "lantern", so the castle's dusk and lights-out (rhythm.gd) tend
+## them like the rest.
+
+const TEX := "res://model/polish/tex/%s/%s.jpg"
+const PROP := "res://model/polish/props/%s.glb"
+
+var room: Node3D
+var id := ""
+var spec := {}
+var hour := 12.0
+var night := false
+var player_pos := Vector3.ZERO
+var _mats := {}
+var _flames := []      # [{light, mesh, base, seed}]
+var _movers := []      # {kind, node, ...}
+var _t := 0.0
+var placed := 0        # how many props, for the check
+var blocked := 0       # floor cells the props took
+
+static func load_spec(rid: String) -> Dictionary:
+	if not FileAccess.file_exists("res://data/room_polish.json"):
+		return {}
+	var all = JSON.parse_string(FileAccess.get_file_as_string("res://data/room_polish.json"))
+	if all == null:
+		return {}
+	return all.get("rooms", {}).get(rid, {})
+
+func setup(r: Node3D, rid: String) -> void:
+	room = r
+	id = rid
+	name = "Polish"
+	spec = load_spec(rid)
+	if spec.is_empty():
+		return
+	hour = float(CastleTime.at(r).hour) if r.is_inside_tree() else 12.0
+	night = hour < 6.5 or hour >= 20.5
+	for h in spec.get("hide", []):
+		for n in room.find_children(h + "*", "MeshInstance3D", true, false):
+			n.visible = false
+	_materials(spec.get("mats", []))
+	for b in spec.get("boxes", []):
+		_box(b)
+	for c in spec.get("cyls", []):
+		_cyl(c)
+	for p in spec.get("props", []):
+		_prop(p)
+	for l in spec.get("lights", []):
+		_light(l)
+	for f in spec.get("life", []):
+		_life(f)
+	print("polish %s: %d props, %d boxes, %d lights, %d life, %d cells blocked" % [rid, placed, spec.get("boxes", []).size(),
+		spec.get("lights", []).size(), spec.get("life", []).size(), blocked])
+
+# ---------------------------------------------------------------- surfaces
+
+func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
+	var k := "%s|%s|%s" % [key, tint, scale]
+	if _mats.has(k):
+		return _mats[k]
+	var m := StandardMaterial3D.new()
+	m.resource_name = "polish_" + key
+	if key == "glow":          # a window's daylight, a lamp's glass
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(tint)
+		_mats[k] = m
+		return m
+	if key == "water":
+		m.albedo_color = Color(tint)
+		m.roughness = 0.08
+		m.metallic = 0.0
+		m.metallic_specular = 0.6        # (more, and an open court's sky turns the pool white)
+		_mats[k] = m
+		return m
+	var a: String = TEX % [key, "albedo"]
+	if ResourceLoader.exists(a):
+		m.albedo_texture = load(a)
+		m.normal_enabled = true
+		m.normal_texture = load(TEX % [key, "normal"])
+		m.normal_scale = 0.8
+		m.roughness_texture = load(TEX % [key, "rough"])
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.roughness = 1.0
+	if tint != "":
+		m.albedo_color = Color(tint)
+	if key in ["copper_hammered", "brass_aged"]:
+		m.metallic = 0.45        # metal shines a little in the lamplight
+	elif key == "cast_iron":
+		m.metallic = 0.1         # (more and the iron goes black: these rooms have no sky to reflect)
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_triplanar_sharpness = 4.0
+	m.uv1_scale = Vector3.ONE * (0.5 / scale)       # one picture to about 2 m, unless the room says otherwise
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_mats[k] = m
+	return m
+
+## [name prefix, texture, tint, scale]: every mesh of the room whose name starts with the prefix wears it
+func _materials(list: Array) -> void:
+	var meshes := room.find_children("*", "MeshInstance3D", true, false)
+	for e in list:
+		var m := material(e[1], e[2] if e.size() > 2 else "", float(e[3]) if e.size() > 3 else 1.0)
+		for n: MeshInstance3D in meshes:
+			if str(n.name).begins_with(e[0]) and not n.has_meta("polished"):
+				n.material_override = m
+				n.set_meta("polished", true)
+
+# ---------------------------------------------------------------- joinery
+
+## [x, y, z, w, h, d, texture, tint, yaw, solid]: y is the bottom
+func _box(b: Array) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(b[3], b[4], b[5])
+	mi.mesh = bm
+	mi.position = Vector3(b[0], b[1] + b[4] / 2.0, b[2])
+	mi.rotation.y = deg_to_rad(float(b[8])) if b.size() > 8 else 0.0
+	if b.size() > 11:
+		mi.rotation.x = deg_to_rad(float(b[11]))       # leaned over (a boat's sides, a plank against the wall)
+	mi.material_override = material(b[6], b[7] if b.size() > 7 else "", 0.6)
+	if b.size() > 10 and str(b[10]) != "":
+		mi.name = str(b[10])
+	add_child(mi, true)
+	if b.size() > 9 and b[9]:
+		_block_rect(b[0], b[2], b[3], b[5], mi.rotation.y)
+	return mi
+
+## [x, y, z, bottom radius, top radius, h, texture, tint, tilt x deg, name, solid]: y is the bottom; a ball when h is 0
+func _cyl(c: Array) -> void:
+	var mi := MeshInstance3D.new()
+	if float(c[5]) <= 0.0:
+		var s := SphereMesh.new()
+		s.radius = c[3]
+		s.height = c[3] * 2.0
+		mi.mesh = s
+		mi.position = Vector3(c[0], c[1] + c[3], c[2])
+	else:
+		var cm := CylinderMesh.new()
+		cm.bottom_radius = c[3]
+		cm.top_radius = c[4]
+		cm.height = c[5]
+		cm.radial_segments = 24
+		mi.mesh = cm
+		mi.position = Vector3(c[0], c[1] + c[5] / 2.0, c[2])
+	mi.rotation = Vector3(deg_to_rad(float(c[8])) if c.size() > 8 else 0.0, deg_to_rad(float(c[11])) if c.size() > 11 else 0.0, 0.0)
+	mi.material_override = material(c[6], c[7] if c.size() > 7 else "", 0.6)
+	if c.size() > 9 and str(c[9]) != "":
+		mi.name = str(c[9])
+	add_child(mi, true)
+	if c.size() > 10 and c[10]:
+		_block_round(c[0], c[2], maxf(c[3], c[4]) + 0.2)
+
+# ---------------------------------------------------------------- real things
+
+## [model, x, y, z, yaw, scale, radius]: radius > 0 keeps you that far off it
+func _prop(p: Array) -> void:
+	var path: String = PROP % p[0]
+	if not ResourceLoader.exists(path):
+		push_warning("polish: no prop " + path)
+		return
+	var n: Node3D = load(path).instantiate()
+	n.position = Vector3(p[1], p[2], p[3])
+	n.rotation.y = deg_to_rad(float(p[4]))
+	n.scale = Vector3.ONE * float(p[5])
+	add_child(n)
+	placed += 1
+	if p.size() > 6 and float(p[6]) > 0.0:
+		_block_round(p[1], p[3], float(p[6]))
+
+# ---------------------------------------------------------------- the floor
+
+func _block_round(x: float, z: float, r: float) -> void:
+	var g: Dictionary = room.data.grid
+	var cells: String = g.levels[0].cells
+	var c: float = g.cell
+	var arr := cells.to_utf8_buffer()
+	for j in range(maxi(0, int((z - r - g.z0) / c)), mini(int(g.nz), int((z + r - g.z0) / c) + 2)):
+		for i in range(maxi(0, int((x - r - g.x0) / c)), mini(int(g.nx), int((x + r - g.x0) / c) + 2)):
+			var px: float = g.x0 + i * c
+			var pz: float = g.z0 + j * c
+			if Vector2(px - x, pz - z).length() <= r and arr[j * int(g.nx) + i] == 49:
+				arr[j * int(g.nx) + i] = 48
+				blocked += 1
+	g.levels[0].cells = arr.get_string_from_utf8()
+
+func _block_rect(x: float, z: float, w: float, d: float, yaw: float) -> void:
+	var g: Dictionary = room.data.grid
+	var arr: PackedByteArray = str(g.levels[0].cells).to_utf8_buffer()
+	var c: float = g.cell
+	var reach := Vector2(w, d).length() / 2.0 + 0.3
+	for j in range(maxi(0, int((z - reach - g.z0) / c)), mini(int(g.nz), int((z + reach - g.z0) / c) + 2)):
+		for i in range(maxi(0, int((x - reach - g.x0) / c)), mini(int(g.nx), int((x + reach - g.x0) / c) + 2)):
+			var q := Vector2(g.x0 + i * c - x, g.z0 + j * c - z).rotated(yaw)
+			if absf(q.x) <= w / 2.0 + 0.22 and absf(q.y) <= d / 2.0 + 0.22 and arr[j * int(g.nx) + i] == 49:
+				arr[j * int(g.nx) + i] = 48
+				blocked += 1
+	g.levels[0].cells = arr.get_string_from_utf8()
+
+# ---------------------------------------------------------------- light
+
+## [x, y, z, colour, energy, range, flicker 0..1]
+func _light(l: Array) -> void:
+	var o := OmniLight3D.new()
+	o.position = Vector3(l[0], l[1], l[2])
+	o.light_color = Color(l[3])
+	o.light_energy = float(l[4])
+	o.omni_range = float(l[5])
+	o.omni_attenuation = 1.4
+	o.shadow_enabled = false
+	o.set_meta("lantern", true)
+	add_child(o)
+	if l.size() > 6 and float(l[6]) > 0.0:
+		_flames.append({"light": o, "mesh": null, "base": o.light_energy, "amount": float(l[6]), "seed": randf() * 100.0})
+
+# ---------------------------------------------------------------- life
+
+func _life(f: Array) -> void:
+	var kind: String = f[0]
+	var at := Vector3(f[1], f[2], f[3])
+	match kind:
+		"flame": _flame(at, f[4] if f.size() > 4 else 0.6)
+		"motes": _particles(at, Vector3(f[4], f[5], f[6]), "motes")
+		"steam": _particles(at, Vector3(0.12, 0.05, 0.12), "steam")
+		"smoke": _particles(at, Vector3(0.15, 0.05, 0.15), "smoke")
+		"sparkle": _particles(at, Vector3(f[4], f[5], f[6]), "sparkle")
+		"leaves": _particles(at, Vector3(f[4], f[5], f[6]), "leaves")
+		"fireflies":
+			if night or hour >= 19.0:
+				_particles(at, Vector3(f[4], f[5], f[6]), "fireflies")
+		"drips": _particles(at, Vector3(0.05, 0.01, 0.05), "drips")
+		"bubbles": _particles(at, Vector3(f[4], f[5], f[6]), "bubbles")
+		"butterflies":
+			if not night:
+				for k in int(f[5]):
+					_flier(at, float(f[4]), "butterfly", k)
+		"bees":
+			if not night:
+				for k in int(f[5]):
+					_flier(at, float(f[4]), "bee", k)
+		"moths":
+			if night or hour >= 19.0:
+				for k in int(f[5]):
+					_flier(at, float(f[4]), "moth", k)
+		"birds":
+			if not night:
+				for k in int(f[6]):
+					_bird(at, Vector2(f[4], f[5]), k)
+		"cat": _cat(at, float(f[4]), f[5] if f.size() > 5 else "#6a5a4a")
+		"fish":
+			for k in int(f[5]):
+				_fish(at, float(f[4]), k)
+		"sway", "spin", "bob", "swing":
+			var together := randf() * 10.0       # what bobs, bobs as one (a boat built of planks); what sways, sways each its own way
+			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
+				_movers.append({"kind": kind, "node": n, "rest": n.transform, "amount": float(f[5]), "rate": float(f[6]), "seed": together if kind == "bob" else randf() * 10.0})
+		"mouse": _mouse(at, Vector3(f[4], f[5], f[6]))
+
+func _unshaded(c: Color, glow := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	if glow > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = glow
+	return m
+
+func _flame(at: Vector3, strength: float) -> void:
+	var mi := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.014
+	s.height = 0.05
+	s.radial_segments = 8
+	s.rings = 4
+	mi.mesh = s
+	mi.material_override = _unshaded(Color(1.0, 0.78, 0.4), 3.0)
+	mi.position = at + Vector3(0, 0.025, 0)
+	add_child(mi)
+	var o := OmniLight3D.new()
+	o.position = at + Vector3(0, 0.08, 0)
+	o.light_color = Color(1.0, 0.66, 0.34)
+	o.light_energy = float(strength)
+	o.omni_range = 2.6
+	o.omni_attenuation = 1.6
+	o.set_meta("lantern", true)
+	add_child(o)
+	_flames.append({"light": o, "mesh": mi, "base": float(strength), "amount": 0.35, "seed": randf() * 100.0})
+
+## the particle kinds: dust in the light, steam, smoke, sparkles, leaves, fireflies, drips
+func _particles(at: Vector3, box: Vector3, kind: String) -> void:
+	var p := CPUParticles3D.new()
+	p.position = at
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = box
+	var q := QuadMesh.new()
+	var col := Color(1, 0.95, 0.8, 0.5)
+	var glow := 0.0
+	match kind:
+		"motes":
+			q.size = Vector2(0.012, 0.012)
+			p.amount = 60
+			p.lifetime = 9.0
+			p.gravity = Vector3(0, -0.004, 0)
+			p.initial_velocity_min = 0.01
+			p.initial_velocity_max = 0.04
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 180.0
+			col = Color(1.0, 0.93, 0.78, 0.55)
+			glow = 1.2
+		"steam":
+			q.size = Vector2(0.09, 0.09)
+			p.amount = 24
+			p.lifetime = 2.6
+			p.gravity = Vector3(0, 0.12, 0)
+			p.initial_velocity_min = 0.08
+			p.initial_velocity_max = 0.16
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 14.0
+			p.scale_amount_min = 0.6
+			p.scale_amount_max = 2.2
+			col = Color(0.95, 0.95, 0.97, 0.16)
+		"smoke":
+			q.size = Vector2(0.16, 0.16)
+			p.amount = 26
+			p.lifetime = 5.0
+			p.gravity = Vector3(0.03, 0.1, 0)
+			p.initial_velocity_min = 0.1
+			p.initial_velocity_max = 0.2
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 10.0
+			p.scale_amount_min = 0.8
+			p.scale_amount_max = 3.0
+			col = Color(0.55, 0.53, 0.52, 0.18)
+		"sparkle":
+			q.size = Vector2(0.02, 0.02)
+			p.amount = 30
+			p.lifetime = 2.4
+			p.gravity = Vector3(0, 0.03, 0)
+			p.initial_velocity_min = 0.02
+			p.initial_velocity_max = 0.08
+			p.spread = 180.0
+			col = Color(0.75, 0.85, 1.0, 0.9)
+			glow = 4.0
+		"leaves":
+			q.size = Vector2(0.05, 0.035)
+			p.amount = 10
+			p.lifetime = 7.0
+			p.gravity = Vector3(0.05, -0.18, 0.02)
+			p.initial_velocity_min = 0.05
+			p.initial_velocity_max = 0.2
+			p.spread = 60.0
+			p.angular_velocity_min = -90.0
+			p.angular_velocity_max = 90.0
+			col = Color(0.72, 0.5, 0.2, 1.0)
+		"fireflies":
+			q.size = Vector2(0.025, 0.025)
+			p.amount = 26
+			p.lifetime = 6.0
+			p.gravity = Vector3.ZERO
+			p.initial_velocity_min = 0.03
+			p.initial_velocity_max = 0.12
+			p.spread = 180.0
+			col = Color(0.85, 1.0, 0.45, 1.0)
+			glow = 6.0
+		"bubbles":
+			q.size = Vector2(0.035, 0.035)
+			p.amount = 14
+			p.lifetime = 4.0
+			p.gravity = Vector3(0.02, 0.05, 0)
+			p.initial_velocity_min = 0.05
+			p.initial_velocity_max = 0.15
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 40.0
+			p.scale_amount_min = 0.5
+			p.scale_amount_max = 1.6
+			col = Color(0.85, 0.95, 1.0, 0.35)
+			glow = 0.6
+		"drips":
+			q.size = Vector2(0.012, 0.03)
+			p.amount = 2
+			p.lifetime = 1.2
+			p.gravity = Vector3(0, -6.0, 0)
+			col = Color(0.75, 0.85, 0.95, 0.7)
+	var m := _unshaded(col, glow)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = _soft_dot()      # every speck is a soft round dot, never a square
+	q.material = m
+	p.mesh = q
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0))
+	ramp.add_point(0.2, Color(1, 1, 1, 1))
+	ramp.add_point(0.8, Color(1, 1, 1, 1))
+	ramp.set_color(ramp.get_point_count() - 1, Color(1, 1, 1, 0))
+	p.color_ramp = ramp
+	p.preprocess = p.lifetime
+	add_child(p)
+
+var _dot: Texture2D
+func _soft_dot() -> Texture2D:
+	if _dot == null:
+		var g := GradientTexture2D.new()
+		g.fill = GradientTexture2D.FILL_RADIAL
+		g.fill_from = Vector2(0.5, 0.5)
+		g.fill_to = Vector2(0.5, 0.0)
+		var gr := Gradient.new()
+		gr.set_color(0, Color(1, 1, 1, 1))
+		gr.set_color(1, Color(1, 1, 1, 0))
+		g.gradient = gr
+		_dot = g
+	return _dot
+
+## a butterfly (two painted wings that beat), a bee (a striped dot) or a moth, wandering round a point
+func _flier(at: Vector3, r: float, kind: String, k: int) -> void:
+	var body := Node3D.new()
+	add_child(body)
+	var wings := []
+	var cols := {"butterfly": [Color("e8a33a"), Color("f2f0e8"), Color("8ab4e8"), Color("d86a8a")], "bee": [Color("e0b030")], "moth": [Color("d8d0c0")]}
+	var c: Color = cols[kind][k % cols[kind].size()]
+	if kind == "bee":
+		var b := MeshInstance3D.new()
+		var s := SphereMesh.new()
+		s.radius = 0.012
+		s.height = 0.03
+		b.mesh = s
+		b.rotation.x = PI / 2
+		b.material_override = _unshaded(c)
+		body.add_child(b)
+	else:
+		for side in [-1, 1]:
+			var w := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			var size := 0.05 if kind == "butterfly" else 0.035
+			q.size = Vector2(size, size * 0.8)
+			q.center_offset = Vector3(side * size / 2.0, 0, 0)
+			w.mesh = q
+			var m := _unshaded(c, 0.6 if kind == "moth" else 0.0)
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			w.material_override = m
+			w.rotation.x = -PI / 2
+			body.add_child(w)
+			wings.append([w, side])
+	_movers.append({"kind": kind, "node": body, "wings": wings, "home": at, "r": r, "seed": float(k) * 2.3 + randf() * 5.0})
+
+## a small brown bird that hops about a patch of ground and flies off when you come close, then comes back
+func _bird(at: Vector3, area: Vector2, k: int) -> void:
+	var b := Node3D.new()
+	var body := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.045
+	s.height = 0.08
+	body.mesh = s
+	body.scale = Vector3(0.8, 0.8, 1.25)
+	body.position.y = 0.05
+	var col: Color = [Color("6a4a30"), Color("5a5048"), Color("7a5a3a")][k % 3]
+	body.material_override = _shade(col)
+	b.add_child(body)
+	var head := MeshInstance3D.new()
+	var hs := SphereMesh.new()
+	hs.radius = 0.028
+	hs.height = 0.056
+	head.mesh = hs
+	head.position = Vector3(0, 0.1, -0.05)
+	head.material_override = _shade(col.darkened(0.1) if k % 3 else Color("c0542e"))
+	b.add_child(head)
+	var beak := MeshInstance3D.new()
+	var bk := CylinderMesh.new()
+	bk.top_radius = 0.0
+	bk.bottom_radius = 0.008
+	bk.height = 0.025
+	beak.mesh = bk
+	beak.rotation.x = -PI / 2
+	beak.position = Vector3(0, 0.1, -0.085)
+	beak.material_override = _shade(Color("d8a040"))
+	b.add_child(beak)
+	var tail := MeshInstance3D.new()
+	var tb := BoxMesh.new()
+	tb.size = Vector3(0.03, 0.008, 0.06)
+	tail.mesh = tb
+	tail.position = Vector3(0, 0.07, 0.07)
+	tail.rotation.x = 0.4
+	tail.material_override = _shade(col.darkened(0.2))
+	b.add_child(tail)
+	add_child(b)
+	var start := at + Vector3(randf_range(-area.x, area.x), 0, randf_range(-area.y, area.y))
+	b.position = start
+	_movers.append({"kind": "bird", "node": b, "home": at, "area": area, "seed": float(k) * 1.7, "hop": 0.0, "goal": start, "away": 0.0, "head": head})
+
+func _shade(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.9
+	return m
+
+## a cat asleep in a curl, breathing, with now and then a flick of the tail and an ear
+func _cat(at: Vector3, yaw: float, colour: String) -> void:
+	var c := Node3D.new()
+	c.position = at
+	c.rotation.y = deg_to_rad(yaw)
+	add_child(c)
+	var fur := _shade(Color(colour))
+	var body := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.16
+	s.height = 0.2
+	body.mesh = s
+	body.scale = Vector3(1.0, 0.75, 1.25)
+	body.position.y = 0.075
+	body.material_override = fur
+	c.add_child(body)
+	var head := MeshInstance3D.new()
+	var hs := SphereMesh.new()
+	hs.radius = 0.075
+	hs.height = 0.13
+	head.mesh = hs
+	head.position = Vector3(0.1, 0.07, -0.16)
+	head.material_override = fur
+	c.add_child(head)
+	var ears := []
+	for side in [-1, 1]:
+		var e := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.0
+		cm.bottom_radius = 0.025
+		cm.height = 0.05
+		cm.radial_segments = 4
+		e.mesh = cm
+		e.position = Vector3(0.1 + side * 0.035, 0.135, -0.17)
+		e.material_override = fur
+		c.add_child(e)
+		ears.append(e)
+	var tail := MeshInstance3D.new()
+	var tm := CapsuleMesh.new()
+	tm.radius = 0.022
+	tm.height = 0.3
+	tail.mesh = tm
+	tail.rotation = Vector3(PI / 2, 0, 0.9)
+	tail.position = Vector3(-0.12, 0.03, -0.06)
+	tail.material_override = fur
+	c.add_child(tail)
+	_movers.append({"kind": "cat", "node": c, "body": body, "tail": tail, "ears": ears, "seed": randf() * 10.0})
+
+## a fish going round a pond
+func _fish(at: Vector3, r: float, k: int) -> void:
+	var f := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.035
+	s.height = 0.07
+	f.mesh = s
+	f.scale = Vector3(0.6, 0.5, 2.0)
+	f.material_override = _shade([Color("e8743a"), Color("f2efe6"), Color("d8a43a")][k % 3])
+	add_child(f)
+	_movers.append({"kind": "fish", "node": f, "home": at, "r": r * (0.5 + 0.2 * (k % 3)), "seed": float(k) * 2.1, "dir": 1.0 if k % 2 else -1.0})
+
+## a mouse that runs along a wall now and then and is gone
+func _mouse(a: Vector3, b: Vector3) -> void:
+	var m := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.025
+	s.height = 0.04
+	m.mesh = s
+	m.scale = Vector3(0.8, 0.7, 1.6)
+	m.material_override = _shade(Color("6a6058"))
+	m.visible = false
+	add_child(m)
+	_movers.append({"kind": "mouse", "node": m, "a": a, "b": b, "next": randf_range(6.0, 20.0), "run": -1.0})
+
+# ---------------------------------------------------------------- every frame
+
+func _process(dt: float) -> void:
+	_t += dt
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		player_pos = cam.global_position
+	for f in _flames:
+		var n: float = sin(_t * 9.0 + f.seed) * 0.5 + sin(_t * 23.0 + f.seed * 2.0) * 0.3 + sin(_t * 3.1 + f.seed) * 0.2
+		f.light.light_energy = f.base * (1.0 + n * f.amount * 0.4)
+		if f.mesh != null:
+			f.mesh.scale = Vector3(1, 1.0 + n * 0.25, 1)
+	for m in _movers:
+		match m.kind:
+			"butterfly", "bee", "moth":
+				var sp := 0.5 if m.kind == "butterfly" else (1.4 if m.kind == "bee" else 0.8)
+				var t: float = _t * sp + m.seed
+				var r: float = m.r
+				var p: Vector3 = m.home + Vector3(sin(t * 0.9) * r + sin(t * 2.3) * r * 0.2, sin(t * 1.7) * 0.25 + 0.1, cos(t * 0.7) * r + cos(t * 2.9) * r * 0.2)
+				var was: Vector3 = m.node.position
+				m.node.position = p
+				if (p - was).length() > 0.0001:
+					m.node.look_at(p + (p - was).normalized(), Vector3.UP)
+				for w in m.wings:
+					w[0].rotation.z = w[1] * (0.2 + 0.9 * absf(sin(_t * (14.0 if m.kind == "butterfly" else 20.0) + m.seed)))
+			"bird":
+				_bird_step(m, dt)
+			"cat":
+				var br := 1.0 + sin(_t * 1.6 + m.seed) * 0.04
+				m.body.scale = Vector3(1.0, 0.75 * br, 1.25)
+				var flick := fmod(_t + m.seed, 7.0)
+				m.tail.rotation.z = 0.9 + (sin(flick * 6.0) * 0.4 if flick < 1.0 else 0.0)
+				var ear := fmod(_t * 0.7 + m.seed, 11.0)
+				m.ears[0].rotation.z = sin(ear * 20.0) * 0.3 if ear < 0.3 else 0.0
+			"fish":
+				var a: float = _t * 0.45 * m.dir + m.seed
+				var p2: Vector3 = m.home + Vector3(cos(a) * m.r, sin(_t * 1.3 + m.seed) * 0.02, sin(a) * m.r)
+				m.node.look_at_from_position(p2, p2 + Vector3(-sin(a) * m.dir, 0, cos(a) * m.dir), Vector3.UP)
+			"sway":
+				var n2: Node3D = m.node
+				n2.transform = m.rest
+				n2.rotate_object_local(Vector3.RIGHT, sin(_t * m.rate + m.seed) * m.amount)
+			"swing":
+				var n3: Node3D = m.node
+				n3.transform = m.rest
+				n3.rotate_object_local(Vector3.FORWARD, sin(_t * m.rate + m.seed) * m.amount)
+			"spin":
+				m.node.rotate_object_local(Vector3.UP, dt * m.rate)
+			"bob":
+				var n4: Node3D = m.node
+				n4.transform = m.rest
+				n4.position.y += sin(_t * m.rate + m.seed) * m.amount
+				n4.rotate_object_local(Vector3.FORWARD, sin(_t * m.rate * 0.7 + m.seed) * m.amount * 0.6)
+			"mouse":
+				m.next -= dt
+				if m.run < 0.0 and m.next <= 0.0:
+					m.run = 0.0
+					m.node.visible = true
+				if m.run >= 0.0:
+					m.run += dt / 1.8
+					var p3: Vector3 = m.a.lerp(m.b, minf(m.run, 1.0))
+					m.node.position = p3 + Vector3(0, 0.02, 0)
+					if p3.distance_to(m.b) > 0.01:
+						m.node.look_at(m.b + Vector3(0, 0.02, 0), Vector3.UP)
+					if m.run >= 1.0:
+						m.run = -1.0
+						m.node.visible = false
+						m.next = randf_range(25.0, 70.0)
+						var swap: Vector3 = m.a
+						m.a = m.b
+						m.b = swap
+
+func _bird_step(m: Dictionary, dt: float) -> void:
+	var b: Node3D = m.node
+	var near := Vector2(player_pos.x - b.global_position.x, player_pos.z - b.global_position.z).length() < 1.8
+	if near and m.away <= 0.0:
+		m.away = randf_range(8.0, 16.0)
+		m.goal = b.position + Vector3(randf_range(-3, 3), 4.0, randf_range(-3, 3))
+	if m.away > 0.0:
+		m.away -= dt
+		b.position = b.position.move_toward(m.goal, dt * 3.0)
+		b.visible = b.position.y < 3.8
+		if m.away <= 0.0:
+			b.position = m.home + Vector3(randf_range(-m.area.x, m.area.x), 0, randf_range(-m.area.y, m.area.y))
+			b.visible = true
+			m.goal = b.position
+		return
+	m.hop -= dt
+	if m.hop <= 0.0:
+		m.hop = randf_range(0.4, 2.2)
+		if randf() < 0.55:
+			m.goal = m.home + Vector3(randf_range(-m.area.x, m.area.x), 0, randf_range(-m.area.y, m.area.y))
+			var d: Vector3 = m.goal - b.position
+			if d.length() > 0.6:
+				m.goal = b.position + d.normalized() * 0.4
+			if (m.goal - b.position).length() > 0.01:
+				b.look_at(Vector3(m.goal.x, b.position.y, m.goal.z), Vector3.UP)
+		else:
+			m.head.position.y = 0.08 if m.head.position.y > 0.09 else 0.1      # a peck at the ground, or up again
+	var to: Vector3 = m.goal - b.position
+	if to.length() > 0.01:
+		b.position = b.position.move_toward(m.goal, dt * 0.9)
+		b.position.y = m.home.y + absf(sin(to.length() * 12.0)) * 0.03

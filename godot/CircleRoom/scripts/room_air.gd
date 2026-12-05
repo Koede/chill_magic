@@ -22,11 +22,35 @@ const EVENTS := {
 	"entrance-hall": [["steps", 12.0, 35.0, -30.0, []], ["thud", 40.0, 100.0, -26.0, []], ["gust", 15.0, 35.0, -24.0, ["storm"]]],
 	"dining-hall": [["candle", 3.0, 9.0, -28.0, ["drizzle", "rain", "storm"]], ["clink", 4.0, 12.0, -32.0, ["time_day", "time_gold"]],
 		["scrape", 25.0, 60.0, -30.0, ["time_day", "time_gold"]], ["creak", 60.0, 140.0, -30.0, []]],
+	# the little rooms (5 Dec 2026, scripts/room_polish.gd dressed them)
+	"kitchen": [["clink", 5.0, 14.0, -30.0, []], ["bubble", 1.5, 5.0, -32.0, []], ["scrape", 20.0, 50.0, -32.0, []], ["creak", 60.0, 140.0, -32.0, []]],
+	"laundry": [["drip", 2.0, 6.0, -28.0, []], ["bubble", 2.0, 6.0, -30.0, []], ["splash", 30.0, 70.0, -32.0, []]],
+	"infirmary": [["creak", 40.0, 100.0, -32.0, []], ["clink", 20.0, 50.0, -34.0, []], ["bird", 25.0, 60.0, -36.0, []]],
+	"headmaster-office": [["creak", 40.0, 90.0, -30.0, []], ["foghorn", 80.0, 180.0, -34.0, []], ["gust", 25.0, 60.0, -32.0, []]],
+	"bell-tower": [["gust", 8.0, 22.0, -26.0, []], ["creak", 15.0, 40.0, -26.0, []], ["bird", 10.0, 30.0, -32.0, []], ["owl", 60.0, 120.0, -28.0, []]],
+	"boathouse": [["splash", 6.0, 16.0, -28.0, []], ["drip", 3.0, 8.0, -30.0, []], ["creak", 20.0, 50.0, -28.0, []], ["foghorn", 70.0, 160.0, -30.0, []]],
+	"post-room": [["creak", 40.0, 100.0, -32.0, []], ["steps", 30.0, 80.0, -32.0, []], ["bird", 20.0, 50.0, -36.0, []]],
+	"cove-hut": [["splash", 8.0, 20.0, -30.0, []], ["creak", 25.0, 60.0, -30.0, []], ["gust", 20.0, 45.0, -30.0, []], ["foghorn", 70.0, 160.0, -30.0, []]],
+	# the labyrinth (5 Dec 2026)
+	"fountain-court": [["splash", 4.0, 10.0, -30.0, []], ["bubble", 1.0, 3.0, -32.0, []], ["bird", 8.0, 22.0, -30.0, ["time_dawn", "time_day", "time_golden"]], ["owl", 70.0, 160.0, -32.0, ["time_night", "time_moon"]]],
+	"tree-court": [["bird", 5.0, 14.0, -28.0, ["time_dawn", "time_day", "time_golden"]], ["gust", 25.0, 60.0, -32.0, []], ["owl", 60.0, 140.0, -30.0, ["time_night", "time_moon"]], ["creak", 40.0, 90.0, -34.0, []]],
+	"apiary-court": [["bird", 8.0, 20.0, -30.0, ["time_dawn", "time_day", "time_golden"]], ["gust", 30.0, 70.0, -34.0, []], ["chime", 40.0, 90.0, -36.0, []]],
+	"herb-garth": [["bird", 6.0, 16.0, -30.0, ["time_dawn", "time_day", "time_golden"]], ["drip", 8.0, 20.0, -32.0, []], ["clink", 40.0, 100.0, -34.0, []], ["frog", 30.0, 80.0, -34.0, ["time_night", "time_moon"]]],
+	"orchard-court": [["bird", 5.0, 14.0, -28.0, ["time_dawn", "time_day", "time_golden"]], ["clink", 30.0, 70.0, -34.0, []], ["thud", 40.0, 100.0, -34.0, []], ["owl", 70.0, 160.0, -30.0, ["time_night", "time_moon"]]],
+	"founders-court": [["bird", 6.0, 16.0, -30.0, ["time_dawn", "time_day", "time_golden"]], ["steps", 40.0, 100.0, -34.0, []], ["owl", 60.0, 140.0, -30.0, ["time_night", "time_moon"]], ["chime", 60.0, 140.0, -36.0, []]],
+	"washing-court": [["drip", 3.0, 9.0, -30.0, []], ["splash", 20.0, 50.0, -32.0, []], ["bird", 8.0, 22.0, -30.0, ["time_dawn", "time_day", "time_golden"]], ["gust", 20.0, 50.0, -32.0, []]],
+	"sea-terrace": [["bird", 4.0, 12.0, -26.0, ["time_dawn", "time_day", "time_golden"]], ["gust", 10.0, 30.0, -28.0, []], ["foghorn", 60.0, 140.0, -28.0, []], ["chime", 40.0, 100.0, -34.0, []]],
+	"cliff-garden": [["bird", 4.0, 12.0, -26.0, ["time_dawn", "time_day", "time_golden"]], ["gust", 8.0, 24.0, -26.0, []], ["foghorn", 70.0, 160.0, -28.0, []]],
+	"moonwell-pavilion": [["chime", 12.0, 30.0, -32.0, []], ["bubble", 3.0, 9.0, -34.0, []], ["owl", 30.0, 80.0, -30.0, []], ["gust", 25.0, 60.0, -32.0, []]],
+	"cloister-walk": [["steps", 30.0, 80.0, -32.0, []], ["candle", 20.0, 50.0, -34.0, []], ["bird", 20.0, 50.0, -36.0, []]],
+	"west-corridor": [["creak", 30.0, 80.0, -32.0, []], ["steps", 40.0, 100.0, -32.0, []], ["gust", 30.0, 70.0, -34.0, []]],
+	"lantern-alcoves": [["candle", 10.0, 30.0, -32.0, []], ["creak", 40.0, 100.0, -34.0, []], ["scrape", 60.0, 140.0, -36.0, []]],
 }
 const FILES := {"creak": "res://audio/beam_creak_1.ogg", "foghorn": "res://audio/foghorn_distant.ogg", "owl": "res://audio/owl_hoot_distant.ogg", "clink": "res://audio/cup_clink_1.ogg"}
 ## loops a room has besides its recordings in wing.gd: the orrery's clockwork, the hall's long-case clock, the lab's hum
 const MORE := {"observatory": [["res://audio/wings/castle/clock_tick.ogg", -26.0]], "entrance-hall": [["res://audio/wings/castle/clock_tick.ogg", -24.0]],
-	"potion-lab": [["made:hum82", -34.0]]}
+	"potion-lab": [["made:hum82", -34.0]], "bell-tower": [["res://audio/wings/castle/clock_tick.ogg", -18.0]],
+	"headmaster-office": [["res://audio/wings/castle/clock_tick.ogg", -28.0]], "kitchen": [["res://audio/wings/castle/clock_tick.ogg", -30.0]]}
 ## where a room's fire burns (web coordinates: the observatory's stove stands at polar(36, 3.5), the lab's furnace at .1, .15):
 ## its crackle swells as you walk up to it and thins as you cross the room, as the library's does (wing_library.gd)
 const FIRE_AT := {"observatory": Vector2(2.057, -2.832), "potion-lab": Vector2(0.1, 0.15)}
@@ -218,7 +242,7 @@ func sound(kind: String, db: float) -> void:
 
 func _process(dt: float) -> void:
 	var now: Array = EVENTS.get(id, [])
-	var mood: String = room.data.moods[room.mood].id if not now.is_empty() and id != "bath" else ""
+	var mood: String = room.data.moods[room.mood].id if not now.is_empty() and id != "bath" and room.mood >= 0 and room.mood < room.data.moods.size() else ""
 	var rain := ""
 	if id == "garden":      # the hour and the weather are two choices there
 		mood = room.extra.hour

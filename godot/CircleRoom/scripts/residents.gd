@@ -8,7 +8,9 @@ extends Node
 
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/residents.json"
-const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall", "kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut"]   # rooms built in Godot today
+const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall", "kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",
+	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
+	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]   # rooms built in Godot today
 const PERCH_Y := 1.4
 
 var room
@@ -340,14 +342,20 @@ func castle_hour() -> int:
 	return int(CastleTime.at(room).hour)       # the castle's one clock (CastleTime also honours --hour=H)
 
 func _by_hour(rec: Dictionary) -> Dictionary:
-	var alt = rec.get("alt")
-	if alt == null:
+	var alts = rec.get("alt")
+	if alts == null:
 		return rec
+	if alts is Dictionary:
+		alts = [alts]
 	var h := castle_hour()
-	var a: int = int(alt["from"])
-	var b: int = int(alt["to"])
-	var inside: bool = (h >= a and h < b) if a < b else (h >= a or h < b)
-	if not inside:
+	var alt = null
+	for one in alts:                    # a day can hold several places (export_residents.py ROUTINE and VISITS)
+		var a: int = int(one["from"])
+		var b: int = int(one["to"])
+		if (h >= a and h < b) if a < b else (h >= a or h < b):
+			alt = one
+			break
+	if alt == null:
 		return rec
 	var moved: Dictionary = rec.duplicate()
 	moved["room"] = alt.room
