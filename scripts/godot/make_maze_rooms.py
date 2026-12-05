@@ -777,6 +777,7 @@ ADDED_DOORS.update({
 import phase_rooms
 ROOMS.update(phase_rooms.ROOMS)
 PATCH.update(phase_rooms.PATCH)
+EXPORTED = {"elenwes-room"}      # exported from the web room (export_rooms.py), not built here: merge() only sets its doors
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
@@ -845,6 +846,17 @@ def merge(rooms):
     # the web kitchen's own cellar steps (its pantry, south-west: the hole at 1.55, 5.3, entered from the gap at x 2.1-3.0) go down to the Wine Cellar
     c["rooms"]["kitchen"]["doors"]["cellar"] = {"thing": "go down the cellar steps", "to": "wine-cellar/kitchen", "label": "go down to the Wine Cellar", "live": True,
                                                 "arrive": open_spot(kd["grid"], 2.55, 4.0, 3.1416)}
+    # Elenwe's room (exported from web/elenwes-room, 4.2 x 4.4 m, north range over the Fountain Court): its own gallery door goes out to the
+    # Library, its wardrobe's back panel is the servants' stair down to the Kitchen (the Kitchen's dresser stair comes back up to it)
+    ed = json.load(open(OUT / "elenwes-room.json"))
+    c["rooms"]["elenwes-room"] = {"title": ed["title"], "live": True, "maze": True, "scene": "res://scenes/wings/elenwes-room.tscn",
+                                  "at": c["rooms"]["elenwes-room"]["at"], "size": [4.2, 2.7, 4.4], "doors": {
+        "library": {"thing": "open the door to the gallery", "to": "library/elenwe", "label": "go out to the Library gallery", "live": True,
+                    "arrive": open_spot(ed["grid"], 0.8, 3.6, 0.0)},
+        "kitchen": {"thing": "push the back panel", "to": "kitchen/stair", "label": "go down the servants' stair to the Kitchen", "live": True,
+                    "arrive": open_spot(ed["grid"], 0.9, 3.12, -1.67)}}}
+    c["rooms"]["kitchen"]["doors"]["stair"] = {"thing": "pull the dresser out from the wall", "to": "elenwes-room/kitchen", "label": "go up the servants' stair to Elenwe's room",
+                                               "live": True, "arrive": open_spot(kd["grid"], 5.95, 6.0, 0.0)}
     # (after the little rooms are rebuilt above, so the Kitchen keeps its cellar door)
     for (rid, dk), dj in ADDED_DOORS.items():
         c["rooms"][rid]["doors"][dk] = dj
@@ -860,5 +872,6 @@ def merge(rooms):
 if __name__ == "__main__":
     out = {}
     for rid, r in ROOMS.items():
-        out[rid] = build(rid, r)
+        if rid not in EXPORTED:
+            out[rid] = build(rid, r)
     merge(out)

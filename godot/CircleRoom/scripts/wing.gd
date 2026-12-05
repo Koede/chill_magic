@@ -16,7 +16,7 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
-	"kitchen": ["circle", "elenwes-room"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
+	"kitchen": ["circle"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
 	"boathouse": ["circle"], "post-room": ["circle"], "cove-hut": ["circle"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
