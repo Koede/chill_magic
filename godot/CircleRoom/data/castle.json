@@ -1808,49 +1808,40 @@
     0
    ],
    "size": [
-    7.04,
-    3.0,
-    5.5200000000000005
+    9.0,
+    3.1,
+    7.0
    ],
    "doors": {
-    "out": {
-     "thing": "go back out",
+    "garth": {
+     "thing": "open the garden door",
      "to": "herb-garth/kitchen",
-     "label": "go back out",
+     "label": "go out to the Herb Garth",
+     "live": true,
      "arrive": [
-      5.9,
-      4.0,
-      0.0,
+      1.2,
+      1.36,
+      -1.5708,
       0
      ]
     },
-    "garth": {
+    "out": {
      "arrive": [
-      5.9,
-      4.0,
-      0.0,
+      1.2,
+      1.36,
+      -1.5708,
       0
      ]
     },
     "dining": {
-     "thing": "go through to the Dining Hall",
-     "add": true,
-     "live": true,
+     "thing": "walk through to the dining hall",
      "to": "dining-hall/kitchen",
      "label": "go through to the Dining Hall",
-     "build": [
-      6.98,
-      0.0,
-      2.2,
-      -90
-     ],
-     "wide": 1.4,
-     "high": 2.4,
-     "sign": "The Dining Hall",
+     "live": true,
      "arrive": [
-      5.76,
-      2.16,
-      1.5708,
+      7.84,
+      4.0,
+      0.0,
       0
      ]
     }

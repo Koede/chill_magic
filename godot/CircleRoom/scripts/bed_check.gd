@@ -89,7 +89,7 @@ func camera_run() -> void:
 	await watch("cam_in", 15.0, 0.8)
 	await wait(1.5)
 	watch_cam = true
-	for step in [["ke"], ["kj"], ["chest"], ["ke"], ["tuck", 0], ["read", "a"], ["rest"], ["type", "elenwe", "you are lovely", ""], ["kj"], ["tummy"], ["sleep"], ["ke"]]:
+	for step in [["ke"], ["kj"], ["chest"], ["ke"], ["tuck", 0], ["story", "tale", "a"], ["rest"], ["type", "elenwe", "you are lovely", ""], ["kj"], ["tummy"], ["sleep"], ["ke"]]:
 		doing = step[0]
 		# E opens the menu and a number key picks, as you would
 		await tap(KEY_E)
@@ -98,6 +98,7 @@ func camera_run() -> void:
 		for i in t.menu_items.size():
 			if str(t.menu_items[i][1]) == step[0]:
 				index = i
+		ok("the bed menu offers " + doing, index >= 0, t.menu_items.map(func(x): return x[1]))
 		queue = step.slice(1)
 		await tap((KEY_1 + index) as Key if index < 9 else KEY_0)
 		for i in 4:
@@ -195,7 +196,7 @@ func _ready() -> void:
 		queue = [choice, 0]
 		t.bed_menu()
 		await watch("bed_" + choice, 50.0, 1.2)
-	queue = ["read", "a"]
+	queue = ["story", "tale", "a"]      # the bedtime shelf, then one of Elenwë's own tales
 	t.bed_menu()
 	await watch("bed_read", 90.0, 6.0)
 	queue = ["sleep"]

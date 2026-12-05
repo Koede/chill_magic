@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
 OUT = GAME / "model" / "wings"
-ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall"]
+ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall", "kitchen"]
 ALLOWED = {f"{r}.{e}" for r in ROOMS for e in ("glb", "json")}
 INJECT = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_rooms_page.js";document.body.appendChild(s)})</script>'
 
@@ -33,6 +33,17 @@ PATCHES = {
         ("  requestAnimationFrame(frame);\n  const dt = Math.min(.05, (now - last) / 1000 || .016);",
          "  if (!window.__manual) requestAnimationFrame(frame);\n  const dt = window.__manual || Math.min(.05, (now - last) / 1000 || .016);"),
         ("H.bakeProbe = function () {", "H.__frame = () => frame(last + (window.__manual || .016) * 1000);\nH.bakeProbe = function () {"),
+    ],
+    "/web/shared/cozy-core.js": [      # the cozy rooms (kitchen; also the study and Elenwe's room): stepped by hand like the others
+        ("    requestAnimationFrame(frame);\n    const dt = Math.min(.05, (now - last) / 1000) * 1;",
+         "    if (!window.__manual) requestAnimationFrame(frame);\n    const dt = window.__manual || Math.min(.05, (now - last) / 1000) * 1;"),
+        ("  A.start = function () { requestAnimationFrame(frame); };", "  A.start = function () { requestAnimationFrame(frame); };\n  A.__frame = () => frame(performance.now()); A.cfg = cfg;"),
+        ("    o.objs = objs; if (o.id) A.uses[o.id] = o; return o;", "    o.objs = objs; if (o.id) A.uses[o.id] = o; (A.__all = A.__all || []).push(o); return o;"),      # the benches have no id
+    ],
+    "/web/shared/cozy-props.js": [     # a steamer is written down, and its puffs marked, so the export can make it one steady plume
+        ("  A.steamer = function (x, y, z, on, rate, color, size) { let acc = 0;",
+         "  A.steamer = function (x, y, z, on, rate, color, size) { (A.__steamers = A.__steamers || []).push({ x, y, z, on, rate, color, size }); let acc = 0;"),
+        ("color || 0xffffff, size || .1, 2 + rnd(), .22); } }); };", "color || 0xffffff, size || .1, 2 + rnd(), .22, { steam: 1 }); } }); };"),
     ],
     "/web/dining-hall/room.js": [
         ("try { return window.Props ?", "try { return null; return window.Props ?"),      # the plain ladder-back, in the hall's own oak
@@ -232,8 +243,11 @@ def tidy():
         d = glb.read_bytes()
         j = json.loads(d[20:20 + struct.unpack("<I", d[12:16])[0]])
         used.update(i["uri"].split("/")[-1] for i in j.get("images", []) if "uri" in i)
+    # the game's own scripts load some by name (entrance_dress.gd: the halls' plaster, art and runners)
+    code = "\n".join(p.read_text(encoding="utf-8") for p in (GAME / "scripts").glob("*.gd"))
     for f in (OUT / "tex").glob("*"):
-        if f.name.removesuffix(".import") not in used and not f.name.startswith("paint_"):
+        if f.name.removesuffix(".import") not in used and not f.name.startswith("paint_") and f.name.removesuffix(".import") not in code \
+                and re.sub(r"_\d+\.", "_%d.", f.name.removesuffix(".import")) not in code:     # "hall_art_%d.jpg"
             f.unlink()
 
 

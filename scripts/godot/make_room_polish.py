@@ -688,7 +688,8 @@ def cove_hut():
     return r
 
 
-ROOMS = [kitchen, laundry, infirmary, headmaster, bell_tower, boathouse, post_room, cove_hut]
+ROOMS = [laundry,   # (kitchen: no longer a box room since #212, the web kitchen is exported whole; its function stays for reference)
+         infirmary, headmaster, bell_tower, boathouse, post_room, cove_hut]
 
 
 # ======================================================================== the labyrinth (13 courts and halls)
@@ -1485,9 +1486,7 @@ def check(r):
 
 
 def main():
-    out = {"schema": 1, "rooms": {}}
-    if OUT.exists():
-        out = json.load(open(OUT))
+    out = {"schema": 1, "rooms": {}}       # written fresh: a room taken out of ROOMS loses its layer
     failed = False
     for f in ROOMS:
         r = f()
