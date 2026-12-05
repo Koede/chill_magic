@@ -12,7 +12,7 @@ const WHO := {"elenwe": "elenwe", "wynn": "second"}
 # the pouf). The same seats while you make up the bowl and while you lie back; only which way she faces changes.
 const WORK := {"elenwe": Vector3(3.95, 0.42, 6.50), "wynn": Vector3(2.45, 0.42, 6.50)}
 const KNEEL := WORK
-const LIE_EYE := Vector3(3.2, 0.86, 5.67)
+const LIE_EYE := Vector3(3.2, 0.86, 5.42)      # far enough back that both heads sit well inside the view (FWI-89)
 const LIE_FOV := 84.0       # lying back the view opens wider, so both of them are in it
 const SIT_FOV := 68.0
 
