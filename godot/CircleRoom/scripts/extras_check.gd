@@ -232,9 +232,10 @@ func _room_use() -> void:
 	var at: Vector3 = room.parts.shut.pos
 	var spot := Vector2(at.x, at.z)
 	me.pos = spot + (c - spot).normalized() * 0.8
+	me.floor_y = me.floor_at(me.pos)      # the curtains are up in the kitchen bubble: aim from the floor you stand on
 	var d: Vector2 = spot - me.pos
 	me.yaw = atan2(-d.x, -d.y)
-	me.pitch = atan2(at.y - me.EYE, 0.8)
+	me.pitch = atan2(at.y - me.EYE - me.floor_y, 0.8)
 	await frames(4)
 	var on: bool = room.parts.shut.on
 	await click(JOY_BUTTON_A)
