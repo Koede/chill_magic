@@ -132,6 +132,7 @@ ROOMS = {
   props=[F("sewing frame", 3.0, 0.8, 1.6, 0.6, 1.4, W_OAK), F("book press", 5.6, 1.0, 1.0, 0.9, 1.1, "#4a3a2a"), F("bench", 3.6, 3.6, 2.4, 0.8, 0.9, "#7a5a38"), F("lost books", 1.0, 4.2, 1.2, 0.9, 0.6, "#8a6a48"), F("leather rolls", 6.4, 3.8, 0.6, 1.4, 0.9, "#7a4a30")] + L((1.0, 1.0), (6.0, 4.4)),
   windows=[],
   things=[(1.0, 0.7, 4.2, "look at the lost books", "Each has a slip tucked in: 'found in the greenhouse', 'found in the soup', 'found under the Headmaster, who was asleep'. Some slips are signed with a pawprint.", "The Bindery's lost books and their slips"),
+          (2.9, 0.6, 4.35, "sit on the binder's stool", "The seat has taken the shape of one particular binder, who left a thimble in the crack. The lamp hums, the glue pot ticks, and the lost books look on.", None),
           (3.6, 1.0, 3.6, "run a hand over a half-bound book", "Fresh leather, still smelling of the tannery, stamped on the spine with a tiny wren.", None)]),
  "lecture-hall": dict(title="The Lecture Hall", kind="halls", W=12.0, D=9.0, H=4.4, at=[27, 0, 41],
   where="Ground floor, north of the West Corridor",
@@ -161,6 +162,7 @@ ROOMS = {
   props=[F("desk a", 2.2, 2.2, 1.4, 1.0, 1.0, W_OAK), F("desk b", 4.5, 2.2, 1.4, 1.0, 1.0, W_OAK), F("desk c", 6.8, 2.2, 1.4, 1.0, 1.0, W_OAK), F("ink cabinet", 0.4, 4.4, 0.5, 1.6, 1.6, "#4a3a2a"), F("copy stand", 6.6, 4.8, 1.0, 0.8, 1.3, "#6a4a2a"), F("scroll rack", 8.6, 3.0, 0.4, 2.0, 1.8, "#5a4630")] + L((1.0, 5.4), (8.0, 5.4)),
   windows=[("s", 3.0, 1.8), ("s", 6.5, 1.8)],
   things=[(4.5, 1.1, 2.2, "read the half-copied page", "A neat copy of a recipe for lavender biscuits, interrupted mid-word. The copyist's margin joke: 'Do NOT attempt on a Tuesday.'", None),
+          (3.0, 0.7, 5.5, "sit in the window seat", "A cushion, a candle stub and a book left open face down. The tall window runs with rain, and the nib-scratching behind you is the best kind of company.", None),
           (0.4, 1.1, 4.4, "look in the ink cabinet", "Every ink the castle has ever used, labelled in a dozen hands. One is just 'Invisible. Do not shake.'", "The Scriptorium's invisible ink")]),
 }
 

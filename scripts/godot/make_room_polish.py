@@ -614,6 +614,19 @@ def bell_tower():
     r.life("moths", 2.25, 2.4, 2.25, 0.8, 2)
     for i, (x, z) in enumerate([(0.5, 0.5), (4.0, 0.5), (0.5, 4.0)]):
         r.box(x, 0.0, z, 0.14, 0.02, 0.1, "plain", "#e8e4dc")      # feathers and droppings, a little
+    # the ringer's corner made comfortable: a worn rug, a cushion and blanket on the bench, a mug, a lantern hung from the bell frame
+    r.box(2.25, 0.01, 3.2, 2.6, 0.015, 1.2, "wool_rug", "#8a4a38")
+    r.box(2.25, 0.015, 3.2, 2.2, 0.01, 0.8, "wool_rug", "#c8a868")
+    r.box(3.9, 0.5, 3.7, 0.7, 0.07, 0.4, "linen", "#7a3a3a")                 # a cushion on the winding bench
+    r.box(3.9, 0.57, 3.55, 0.8, 0.5, 0.06, "oak", "#6a4a30")                  # and a board to lean on
+    r.box(4.15, 0.57, 3.8, 0.5, 0.05, 0.3, "wool_rug", "#4a5a7a", 12)         # a folded blanket
+    r.cyl(3.45, 0.5, 3.85, 0.04, 0.035, 0.09, "plain", "#e8e0d0")
+    r.life("steam", 3.45, 0.62, 3.85)
+    r.prop("lantern_hanging", W / 2 + 0.9, 3.0, 3.45, 0, 0.7)
+    r.light(W / 2 + 0.9, 3.3, 3.0, "#ffc070", 0.8, 3.5, 0.3)
+    r.prop("wooden_lantern", 0.55, 2.2, 0.0, 0, 0.8)                          # a floor lantern by the clockwork wall
+    r.light(0.55, 0.5, 2.2, "#ffb860", 0.5, 2.8, 0.4)
+    r.life("flame", 0.55, 0.3, 2.2, 0.0)
     return r
 
 
@@ -2368,6 +2381,24 @@ def bindery():
     r.light(3.6, 1.4, 3.2, "#ffc880", 0.8, 4.0, 0.3)
     r.life("motes", 3.4, 1.7, 2.4, 1.2, 0.6, 0.8)
     r.life("cat", 1.0, 0.0, 2.6, 60, "#3a3634")
+    # a low room made warm: a rug between the frame and the bench, a hanging lamp, a glue stove, thread and paper on the walls, a chair for the binder
+    r.box(3.8, 0.01, 2.2, 4.0, 0.015, 1.1, "wool_rug", "#7a3a30")
+    r.box(3.8, 0.015, 2.2, 3.6, 0.01, 0.8, "wool_rug", "#c8a060")
+    r.prop("lantern_hanging", 3.8, 2.2, H - 0.7, 0, 0.7)
+    r.light(3.8, H - 0.9, 2.2, "#ffc880", 0.8, 4.5, 0.2)
+    r.box(6.55, 0, 2.3, 0.5, 0.5, 0.5, "cast_iron", "#2e2c2a")               # the glue stove
+    r.cyl(6.55, 0.5, 2.3, 0.15, 0.13, 0.18, "copper_hammered")
+    r.life("steam", 6.55, 0.72, 2.3)
+    r.box(6.55, 0.1, 2.05, 0.2, 0.2, 0.02, "glow", "#ff9a48")
+    r.light(6.55, 0.5, 2.3, "#ff9a58", 0.4, 2.2, 0.5)
+    sx, sy, sz = r.shelf("s", 4.2, 1.6, 1.8, W, D)                          # spools of thread and a ream of paper
+    for k, col in enumerate(["#c84a3a", "#3a6a8a", "#e8d8a8", "#4a7a4a", "#8a3a6a"]):
+        r.cyl(sx - 0.7 + k * 0.16, sy, sz, 0.04, 0.04, 0.09, "linen", col)
+    r.box(sx + 0.5, sy, sz, 0.3, 0.1, 0.22, "plain", "#ece4d0")
+    sx, sy, sz = r.shelf("n", 1.4, 1.5, 1.2, W, D)
+    r.books(sx, sy, sz, 1.0, "x", tall=0.2)
+    chair(r, 5.2, 2.7, "n", "oak", "#a88060", "#3a5a4a")                   # a chair at the sewing frame
+    r.life("motes", 3.5, 1.6, 2.5, 2.5, 0.6, 1.6)
     return r
 
 
@@ -2515,6 +2546,20 @@ def scriptorium():
     r.prop("chandelier_02", W / 2, D / 2, H - 0.9, 0, 0.8)
     r.light(W / 2, H - 1.1, D / 2, "#ffd8a0", 0.6, 6.0, 0.1)
     r.life("cat", 8.2, 0.0, 5.3, 200, "#c8b8a0")
+    # window seats under the tall south windows (cushioned, to look out at the rain from), a long rug in the aisle, lamps hung for the grey days
+    for wx in (3.0, 6.5):
+        r.box(wx, 0.0, D - 0.3, 1.8, 0.42, 0.44, "oak", "#a88060")
+        r.box(wx, 0.42, D - 0.3, 1.7, 0.08, 0.4, "linen", "#3a4a6a")
+        r.box(wx - 0.6, 0.5, D - 0.2, 0.36, 0.2, 0.14, "linen", "#c8b890", 0, False, "", 20)
+    r.box(4.5, 0.01, 3.95, 6.4, 0.015, 1.1, "wool_rug", "#5a3a34")
+    r.box(4.5, 0.015, 3.95, 6.0, 0.01, 0.8, "wool_rug", "#b89868")
+    for (lx, lz) in [(2.2, 4.0), (6.8, 3.9)]:
+        r.prop("lantern_hanging", lx, lz, H - 0.7, 0, 0.7)
+        r.light(lx, H - 0.9, lz, "#ffc880", 0.7, 4.5, 0.2)
+    r.prop("candle_pillar", 2.45, D - 0.3, 0.5)                              # a candle and a book on the seat, a mug on the other
+    r.life("flame", 2.45, 0.5 + 0.124, D - 0.3, 0.5)
+    r.prop("book_5_history_of_wrenhaven", 6.9, D - 0.3, 0.5, 30, 0.9)
+    r.life("motes", 4.5, 1.8, 3.0, 3.0, 0.6, 1.8)
     return r
 
 
