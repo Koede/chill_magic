@@ -340,6 +340,28 @@
       1.5708,
       0
      ]
+    },
+    "tower": {
+     "add": true,
+     "live": true,
+     "thing": "go in to Wren Tower",
+     "to": "tower-door/out",
+     "label": "go in to Wren Tower",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "Wren Tower",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ]
     }
    }
   },
@@ -1372,7 +1394,7 @@
      "arrive": [
       3.0,
       1.3,
-      1.5708,
+      -1.5708,
       0
      ],
      "to": "lantern-alcoves/west",
@@ -1488,7 +1510,7 @@
      "arrive": [
       9.5,
       13.1,
-      1.5708,
+      0.0,
       0
      ],
      "to": "lantern-alcoves/founders",
@@ -1586,7 +1608,7 @@
      "arrive": [
       9.5,
       1.3,
-      -1.5708,
+      -3.1416,
       0
      ],
      "closed": "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north."
@@ -1941,6 +1963,18 @@
       -1.5708,
       0
      ]
+    },
+    "stair": {
+     "thing": "pull the dresser out from the wall",
+     "to": "elenwes-room/kitchen",
+     "label": "go up the servants' stair to Elenwe's room",
+     "live": true,
+     "arrive": [
+      6.0,
+      5.36,
+      -0.7854,
+      0
+     ]
     }
    }
   },
@@ -2123,7 +2157,7 @@
    }
   },
   "elenwes-room": {
-   "title": "Elenwë's Room",
+   "title": "Elenwë’s Room",
    "live": true,
    "maze": true,
    "scene": "res://scenes/wings/elenwes-room.tscn",
@@ -2133,30 +2167,34 @@
     14
    ],
    "size": [
-    7.0,
-    3.4,
-    6.0
+    4.2,
+    2.7,
+    4.4
    ],
    "doors": {
     "library": {
-     "thing": "go out to the Library gallery",
-     "build": [
-      5.0,
-      0.0,
-      5.97,
-      180
-     ],
-     "wide": 1.6,
-     "high": 2.7,
-     "sign": "The Library",
-     "arrive": [
-      5.0,
-      4.7,
-      1.5708,
-      0
-     ],
+     "thing": "open the door to the gallery",
      "to": "library/elenwe",
-     "label": "go out to the Library gallery"
+     "label": "go out to the Library gallery",
+     "live": true,
+     "arrive": [
+      1.84,
+      3.04,
+      0.3927,
+      0
+     ]
+    },
+    "kitchen": {
+     "thing": "push the back panel",
+     "to": "kitchen/stair",
+     "label": "go down the servants' stair to the Kitchen",
+     "live": true,
+     "arrive": [
+      1.36,
+      3.04,
+      -0.4919,
+      0
+     ]
     }
    }
   },
@@ -2755,6 +2793,218 @@
      ],
      "to": "cloister-walk/scriptorium",
      "label": "go out to the Cloister Walk"
+    }
+   }
+  },
+  "tower-door": {
+   "title": "The Round Door",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/tower-door.tscn",
+   "at": [
+    -3.25,
+    -1.6,
+    1.25
+   ],
+   "size": [
+    5.0,
+    2.7,
+    5.0
+   ],
+   "doors": {
+    "stair": {
+     "thing": "climb the stair to the Kettle Landing",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Kettle Landing",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "tower-kettle/down",
+     "label": "climb to the Kettle Landing"
+    },
+    "out": {
+     "thing": "go out through the round door to the Entrance Hall",
+     "build": [
+      4.97,
+      0.0,
+      3.3,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Entrance Hall",
+     "arrive": [
+      3.7,
+      3.3,
+      1.5708,
+      0
+     ],
+     "to": "entrance-hall/tower",
+     "label": "go out to the Entrance Hall"
+    }
+   }
+  },
+  "tower-kettle": {
+   "title": "The Kettle Landing",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/tower-kettle.tscn",
+   "at": [
+    -3.25,
+    1.2,
+    1.25
+   ],
+   "size": [
+    5.0,
+    2.7,
+    5.0
+   ],
+   "doors": {
+    "down": {
+     "thing": "go down the stair to the front door",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Round Door",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "tower-door/stair",
+     "label": "go down to the Round Door"
+    },
+    "up": {
+     "thing": "climb the stair to the Greenhouse Landing",
+     "build": [
+      4.97,
+      0.0,
+      2.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Greenhouse Landing",
+     "arrive": [
+      3.7,
+      2.5,
+      1.5708,
+      0
+     ],
+     "to": "tower-greenhouse/down",
+     "label": "climb to the Greenhouse Landing"
+    }
+   }
+  },
+  "tower-greenhouse": {
+   "title": "The Greenhouse Landing",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/tower-greenhouse.tscn",
+   "at": [
+    -3.25,
+    4.0,
+    1.25
+   ],
+   "size": [
+    5.0,
+    2.7,
+    5.0
+   ],
+   "doors": {
+    "down": {
+     "thing": "go down the stair to the Kettle Landing",
+     "build": [
+      4.97,
+      0.0,
+      2.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Kettle Landing",
+     "arrive": [
+      2.7,
+      2.5,
+      1.5708,
+      0
+     ],
+     "to": "tower-kettle/up",
+     "label": "go down to the Kettle Landing"
+    },
+    "up": {
+     "thing": "climb the stair to the Coat Landing",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Coat Landing",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "tower-coats/down",
+     "label": "climb to the Coat Landing"
+    }
+   }
+  },
+  "tower-coats": {
+   "title": "The Coat Landing",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/tower-coats.tscn",
+   "at": [
+    -3.25,
+    6.8,
+    1.25
+   ],
+   "size": [
+    5.0,
+    2.7,
+    5.0
+   ],
+   "doors": {
+    "down": {
+     "thing": "go down the stair to the Greenhouse Landing",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Greenhouse Landing",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "tower-greenhouse/up",
+     "label": "go down to the Greenhouse Landing"
     }
    }
   },

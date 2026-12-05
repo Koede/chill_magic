@@ -4956,15 +4956,15 @@
    "room": "post-room",
    "fallback": "",
    "spot": [
-    2.25,
+    1.2,
     0,
-    1.1
+    1.15
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    2.25,
+    1.2,
     2.9
    ],
    "look": {
@@ -4975,7 +4975,7 @@
     "clothes": "#3a4a6a",
     "hat": "#3a4a6a"
    },
-   "wander": 0.6,
+   "wander": 0.5,
    "rain": null,
    "alt": [
     {
@@ -5424,16 +5424,16 @@
    "room": "cove-hut",
    "fallback": "",
    "spot": [
-    2.2,
+    1.7,
     0,
-    1.7
+    1.2
    ],
    "yaw": 0,
    "pose": "stand",
    "tone": "reserved",
    "face": [
-    2.2,
-    2.8
+    2.6,
+    2.6
    ],
    "look": {
     "base": "man",
@@ -5444,7 +5444,7 @@
     "hair": "#4a3a2a",
     "beard": "#4a3a2a"
    },
-   "wander": 0.8,
+   "wander": 0.5,
    "rain": null,
    "alt": null,
    "ready": true,

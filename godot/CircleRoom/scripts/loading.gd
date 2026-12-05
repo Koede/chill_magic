@@ -18,7 +18,8 @@ const NAMES := {"main": "the circle room", "bath": "the Lantern Bath", "observat
 	"headmaster": "the Headmaster's Office", "elenwes-room": "Elenwë's room", "common-room": "the Common Room", "rain-room": "the Rain Room", "wine-cellar": "the Wine Cellar",
 	"dungeon-archive": "the Dungeon Archive", "catacomb": "the Catacomb Chamber", "tide-cistern": "the Tide Cistern", "deep-stacks": "the Deep Stacks", "bindery": "the Bindery",
 	"lecture-hall": "the Lecture Hall", "spell-gallery": "the Spell Practice Gallery", "scriptorium": "the Scriptorium",
-	"library-balcony": "the Top Balcony", "library-restricted": "the Restricted Section", "charms": "Charms and Divination"}
+	"library-balcony": "the Top Balcony", "library-restricted": "the Restricted Section", "charms": "Charms and Divination",
+	"tower-door": "the Round Door", "tower-kettle": "the Kettle Landing", "tower-greenhouse": "the Greenhouse Landing", "tower-coats": "the Coat Landing"}
 
 const TIPS := ["The stove likes a match, and the kettle likes the stove.", "Press T to turn the hour, and R to change the rain.",
 	"Hold Esc to leave a long moment.", "Candles can be lit from a match while it still burns.", "Some books are worth tipping."]
