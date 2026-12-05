@@ -1922,24 +1922,14 @@
      ]
     },
     "cellar": {
-     "add": true,
-     "live": true,
-     "thing": "go down the steps to the Wine Cellar",
+     "thing": "go down the cellar steps",
      "to": "wine-cellar/kitchen",
      "label": "go down to the Wine Cellar",
-     "build": [
-      1.6,
-      0.0,
-      0.03,
-      0
-     ],
-     "wide": 1.2,
-     "high": 2.2,
-     "sign": "The Wine Cellar",
+     "live": true,
      "arrive": [
-      1.6,
-      1.2,
-      3.1416,
+      4.24,
+      5.36,
+      -1.5708,
       0
      ]
     }
