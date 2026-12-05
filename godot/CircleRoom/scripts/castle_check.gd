@@ -43,7 +43,7 @@ func here() -> Node:
 func arrive(path: String, was: int, seconds := 60.0) -> bool:
 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)     # rooms load in real time, however fast the check runs
 	while Time.get_ticks_msec() < until:
-		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and here().get("player") != null and not Loading.showing:
+		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and (here().get("player") != null or path.ends_with("rooftops.tscn")) and not Loading.showing:
 			await frames(8)
 			return true
 		await frames(1)
@@ -139,6 +139,7 @@ func stand_at(i: int) -> bool:
 		me.force_update_transform()
 		if me.look() == i:
 			return true
+	print("STAND %s: thing %d at %s, %d floor cells from %s, nearest looks at %s" % [r.id, i, at, cells.size(), me.pos, me.look()])
 	return false
 
 ## through a door into the tower: you stand in the hallway by that way, facing home, and the way beside you leads back
@@ -173,7 +174,13 @@ func hallway(back: Node, id: String, name_: String, d: Dictionary, scene: String
 func _ready() -> void:
 	await wait(1.0)
 	var rooms := Castle.layout().rooms as Dictionary
+	var only: Array = []      # -- --castletest --only=a,b walks the doors of those rooms alone (the stranded check then reports them only)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7).split(",")
 	for id in rooms:
+		if not only.is_empty() and not id in only:
+			continue
 		if not ResourceLoader.exists(rooms[id].scene) or not rooms[id].doors.values().any(func(d): return Castle.live(id, d) and d.has("thing")):
 			continue
 		leads[id] = []
@@ -221,12 +228,18 @@ func _ready() -> void:
 			ok("%s/%s leads to %s" % [id, name_, to], true)
 			if to == "circle":
 				await hallway(back, id, name_, d, rooms[id].scene)
+			elif to == "rooftops":
+				# the roofs walk on their own (rooftop_check.gd walks their doors back); here it is enough that you get there
+				leads[id].erase(to)
+				leads[id].append("circle")      # the roofs' stair-turret door goes down into Wren Tower
 			else:
 				var spot: Array = Castle.door(d.to).get("arrive", [])
 				var me = back.player
-				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() == 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 and me.level == int(spot[3]) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level])
+				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() == 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 + me.roomy_moved and me.level == int(spot[3]) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level])
 				var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
-				ok("%s/%s: you face into the room" % [id, name_], range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level)))
+				# open floor ahead, or (a little room the way in has moved you round, wing_walk._roomy_start) an open view over what is low
+				var floor_ahead: bool = range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level))
+				ok("%s/%s: you face into the room" % [id, name_], floor_ahead or (me.roomy_moved > 0.0 and me._free_ahead(me.pos, me.yaw) >= 1.5), [me.pos, me.yaw])
 				await shot("%s_to_%s" % [id, to])
 				# and back by the door you came in by
 				var j := -1

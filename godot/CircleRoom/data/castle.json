@@ -1,107 +1,2001 @@
 {
  "about": "The castle's one layout (Linear: Castle and school plan v3; design bible rows 55-57). Every room is entered and left through the doors here; scripts/castle.gd reads it. Metres. A room's size and its doors are in the room's own coordinates (x, y up, z). 'at' is where its origin sits on the castle plan: x east, z south, y the floor's height above the ground floor. The built library is a mirror image of the plan's compass (its hearth, called west, lies east of a north-facing library), so 'at' is a map position, not something walked: rooms change behind the loading screen. Rooms walked without a loading screen are placed by 'run' below.",
  "door_keys": "to: 'room/door' you arrive at. thing: words in the label of the web room's own thing that now takes you there. closed: what you are told (nothing beyond yet). build: [x, y, z, facing degrees] where a door and its sign are built (0 faces +z, 90 faces +x). arrive: [x, z, yaw radians, level] where you stand after coming in by this door (yaw 0 looks to -z).",
-
  "run": {
   "about": "The library's top floor as a hallway (FWI-194): loaded into Wren Tower's own scene beyond the blue door, no loading screen. The creator chose the great-doors wall (30 November 2026): your room at the hearth-side corner, the library below on your left walking to it.",
   "in": "circle",
   "wall": "great_doors",
   "walls": {
-   "great_doors": {"from": [-9.0, 9.6, -1.4], "forward": [1, 0, 0], "inward": [0, 0, 1], "length": 17.6}
+   "great_doors": {
+    "from": [
+     -9.0,
+     9.6,
+     -1.4
+    ],
+    "forward": [
+     1,
+     0,
+     0
+    ],
+    "inward": [
+     0,
+     0,
+     1
+    ],
+    "length": 17.6
+   }
   },
   "width": 1.9,
   "height": 2.7,
   "bays": [
-   {"type": "rail", "to": 0.36},
-   {"type": "arch", "to": 0.57},
-   {"type": "window", "to": 0.74},
-   {"type": "plain", "to": 1.0}
+   {
+    "type": "rail",
+    "to": 0.36
+   },
+   {
+    "type": "arch",
+    "to": 0.57
+   },
+   {
+    "type": "window",
+    "to": 0.74
+   },
+   {
+    "type": "plain",
+    "to": 1.0
+   }
   ],
   "doors": {
-   "far": {"end": true, "to": "entrance-hall/gallery", "sign": "The Stair Head", "arrive": [16.5, 1.0, -1], "note": "one stair head: the Entrance Hall now, the west-wing upper rooms when they are built (row 59)"},
-   "down": {"at": 0.86, "side": "library", "to": "library/top", "sign": "Down to the Library", "arrive": [14.6, 1.05, -1]},
-   "roof": {"at": 0.945, "side": "library", "to": "rooftops/door", "sign": "Up to the Leads", "arrive": [16.2, 1.05, -1], "note": "the night walk over the roofs, battlements and balconies (design bible 5.21); its stair-turret door comes out here"},
-   "charms": {"at": 0.86, "side": "wall", "closed": "Charms and Divination, half a flight up. Locked for tonight.", "sign": "Charms"},
-   "west": {"at": 0.952, "side": "wall", "closed": "The west wing stair is roped off: Charms and the Baths are shut this way for tonight.", "sign": "West Wing"}
+   "far": {
+    "end": true,
+    "to": "entrance-hall/gallery",
+    "sign": "The Stair Head",
+    "arrive": [
+     16.5,
+     1.0,
+     -1
+    ],
+    "note": "one stair head: the Entrance Hall now, the west-wing upper rooms when they are built (row 59)"
+   },
+   "down": {
+    "at": 0.86,
+    "side": "library",
+    "to": "library/top",
+    "sign": "Down to the Library",
+    "arrive": [
+     14.6,
+     1.05,
+     -1
+    ]
+   },
+   "roof": {
+    "at": 0.945,
+    "side": "library",
+    "to": "rooftops/door",
+    "sign": "Up to the Leads",
+    "arrive": [
+     16.2,
+     1.05,
+     -1
+    ],
+    "note": "the night walk over the roofs, battlements and balconies (design bible 5.21); its stair-turret door comes out here"
+   },
+   "charms": {
+    "at": 0.86,
+    "side": "wall",
+    "closed": "Charms and Divination, half a flight up. Locked for tonight.",
+    "sign": "Charms"
+   },
+   "west": {
+    "at": 0.952,
+    "side": "wall",
+    "closed": "The west wing stair is roped off: Charms and the Baths are shut this way for tonight.",
+    "sign": "West Wing"
+   }
   },
   "seat": 13.85,
   "rail": "The library, small and far below: the fire, the lamps, the floating books. Nobody down there can see you.",
   "remarks_about": "Elenwe's own lines about the library (data/lines.csv SYS_IDLE_ANY_FULL_004 and 021, ASK_ABOUT_PLACE_LIBRARY_FULL_001, ASK_ABOUT_CASTLE_ANY_FULL_001; godot data/together.json say.elenwe.idle), said as she walks it with you; from and to are metres along the hallway",
   "remarks": [
-   {"from": 1.2, "to": 4.0, "line": "Floating books, behave. Go back to your shelf."},
-   {"from": 4.0, "to": 6.4, "line": "The fire's making shapes again. That one's a fox."},
-   {"from": 6.4, "to": 10.0, "line": "The library is the heart of the castle. Four hundred years of books, and one hearth for all of them."},
-   {"from": 10.0, "to": 13.0, "line": "One of the floating books in the library bit Tobiah yesterday. He deserved it. He was dog-earing."},
-   {"from": 13.0, "to": 17.6, "line": "Wrenhaven was founded by three scholars four hundred years ago. Their initials are on the library mantel."}
+   {
+    "from": 1.2,
+    "to": 4.0,
+    "line": "Floating books, behave. Go back to your shelf."
+   },
+   {
+    "from": 4.0,
+    "to": 6.4,
+    "line": "The fire's making shapes again. That one's a fox."
+   },
+   {
+    "from": 6.4,
+    "to": 10.0,
+    "line": "The library is the heart of the castle. Four hundred years of books, and one hearth for all of them."
+   },
+   {
+    "from": 10.0,
+    "to": 13.0,
+    "line": "One of the floating books in the library bit Tobiah yesterday. He deserved it. He was dog-earing."
+   },
+   {
+    "from": 13.0,
+    "to": 17.6,
+    "line": "Wrenhaven was founded by three scholars four hundred years ago. Their initials are on the library mantel."
+   }
   ]
  },
-
  "rooms": {
-  "circle": {"title": "Wren Tower", "scene": "res://main.tscn", "at": [-3.0, 9.6, 1.5], "size": [4.5, 6.0, 4.5], "doors": {
-   "run_far": {"run": "far"},
-   "run_down": {"run": "down"},
-   "run_roof": {"run": "roof"}
-  }},
-  "rooftops": {"title": "The Rooftops", "live": true, "scene": "res://scenes/rooftops.tscn", "at": [0.0, 12.0, -6.0], "size": [30, 20, 40], "doors": {
-   "door": {"to": "circle/run_roof", "arrive": [1.0, 0.45, 1.5708, 0], "sign": "The stair-turret door on the leads"},
-   "balcony": {"to": "library/top", "arrive": [1.2, -21.0, 1.5708, 1], "sign": "The Top Balcony"}
-  }},
-  "bath": {"title": "The Lantern Bath", "scene": "res://scenes/bath.tscn", "at": [-30.0, 7.2, 8.0], "size": [9, 3.5, 7], "doors": {}},
-
-  "entrance-hall": {"title": "The Entrance Hall", "live": true, "scene": "res://scenes/wings/entrance-hall.tscn", "at": [0.0, 0.0, 0.0], "size": [14, 10.6, 11], "doors": {
-   "library": {"thing": "walk through to the Library", "to": "library/great", "build": [7.0, 0.0, 0.03, 0], "wide": 2.2, "high": 3.0, "sign": "The Library", "arrive": [7.0, 1.0, 3.1416, 0]},
-   "dining": {"thing": "Dining Hall", "to": "dining-hall/hall", "label": "go through to the Dining Hall", "build": [0.03, 0.0, 5.5, 90], "wide": 1.8, "high": 3.1, "sign": "The Grand Dining Hall", "arrive": [1.0, 5.5, -1.5708, 0]},
-   "cloister": {"thing": "go east to the cloister", "to": "cloister-walk/hall", "closed": "The cloister door is swollen shut with the rain. Another evening.", "build": [13.97, 0.0, 7.5, -90], "wide": 1.8, "high": 3.1, "sign": "The Cloister Walk", "arrive": [13.0, 7.5, 1.5708, 0]},
-   "gallery": {"thing": "try the gallery door", "to": "circle/run_far", "label": "go up to the library's top floor", "arrive": [1.3, 0.75, -1.5708, 1]},
-   "stair_down": {"thing": "go down the hidden stair", "closed": "The stair is dark and the door at its foot is stuck fast. The Fountain Court waits.", "arrive": [4.0, 1.0, 3.1416, 0]}
-  }},
-  "dining-hall": {"title": "The Grand Dining Hall", "live": true, "scene": "res://scenes/wings/dining-hall.tscn", "at": [-16.0, 0.0, 1.5], "size": [16, 7, 12.2], "doors": {
-   "hall": {"thing": "go east to the Entrance Hall", "to": "entrance-hall/dining", "label": "go through to the Entrance Hall", "build": [15.97, 0.0, 4.0, -90], "wide": 1.8, "high": 3.0, "sign_at": [15.9, 1.75, 2.4, -90], "sign": "The Entrance Hall", "arrive": [14.9, 4.0, 1.5708, 0]},
-   "kitchen": {"thing": "go west to the Kitchen", "closed": "The kitchen door is latched. Someone with flour on their hands calls that supper is not yet.", "sign_at": [0.14, 2.45, 3.0, 90], "sign": "The Kitchen"}
-  }},
-  "library": {"title": "The Library", "scene": "res://scenes/wings/library.tscn", "at": [7.0, 0.0, -2.0], "size": [18, 14, 12.7], "doors": {
-   "great": {"live": true, "thing": "try the great doors", "to": "entrance-hall/library", "label": "go through to the Entrance Hall", "sign_at": [0.0, 3.25, -1.28, 0], "sign": "The Entrance Hall", "arrive": [0.0, -0.1, 3.1416, 0]},
-   "west": {"thing": "open the west door", "to": "west-corridor/library", "label": "go out to the west corridor", "sign_at": [-8.88, 2.55, 0.0, 90], "sign": "The West Corridor", "arrive": [-7.7, 0.0, -1.5708, 0]},
-   "top": {"live": true, "thing": "climb up to the top balcony", "to": "circle/run_down", "label": "go up to the top balcony", "arrive": [5.0, 0.8, 0.0, 1]},
-   "court": {"thing": "look out at the Fountain Court", "sign_at": [8.88, 2.7, 5.5, -90], "sign": "The Fountain Court"},
-   "study": {"thing": "open the Study door", "closed": "The Study door sticks. Another night.", "sign_at": [-2.2, 7.15, -1.28, 0], "sign": "The Study"},
-   "elenwe": {"thing": "knock at Elenw", "closed": "No answer. Her door is latched.", "sign_at": [-7.3, 7.15, 11.18, 180], "sign": "Elenwë"},
-   "charms": {"thing": "try the Charms door", "sign_at": [-8.88, 7.15, 6.2, 90], "sign": "Charms and Divination"}
-  }},
-  "observatory": {"title": "The Observatory", "scene": "res://scenes/wings/observatory.tscn", "at": [30.0, 9.6, -14.0], "size": [9, 6, 9], "doors": {
-   "stair": {"thing": "Oak door", "to": "cloister-walk/star"}
-  }},
-  "potion-lab": {"title": "The Potion Lab", "scene": "res://scenes/wings/potion-lab.tscn", "at": [-42.0, 0.0, 3.0], "size": [8, 4.5, 8], "doors": {
-   "corridor": {"thing": "Door to the corridor", "to": "west-corridor/glass"},
-   "up": {"thing": "Climb the spiral stair", "to": "greenhouse/down"},
-   "from_greenhouse": {}
-  }},
-  "greenhouse": {"title": "The Greenhouse", "scene": "res://scenes/wings/greenhouse.tscn", "at": [-42.0, 4.8, 3.0], "size": [10, 6, 10], "doors": {
-   "down": {"thing": "Spiral stair down", "to": "potion-lab/from_greenhouse"},
-   "baths": {"thing": "Crawl through to the Baths", "closed": "The crawlway is warm and steamy and, for now, too tight."}
-  }},
-  "garden": {"title": "The Overgrown Garden", "scene": "res://scenes/wings/garden.tscn", "at": [29.0, 0.0, -9.0], "size": [26, 6, 18], "doors": {
-   "court": {"thing": "Tree Court", "to": "cloister-walk/garden", "label": "go back by the moonlit door"}
-  }},
-
-  "cloister-walk": {"title": "The Cloister Walk", "kind": "hall", "scene": "res://scenes/wings/cloister-walk.tscn", "at": [14.6, 0.0, 6.5], "size": [18, 3.8, 2.6],
-   "view": "court", "sound": "rain/rain_window_steady", "steps": "foley/footstep_stone_%d",
-   "windows": {"north": [3.0, 5.6, 11.0, 13.6], "south": [2.2, 8.4, 14.6]}, "doors": {
-   "hall": {"wall": "west", "at": 0.0, "to": "entrance-hall/cloister", "sign": "The Entrance Hall"},
-   "fountain": {"wall": "north", "at": 8.4, "closed": "The cloister door to the Fountain Court is swollen shut with the rain.", "sign": "The Fountain Court"},
-   "common": {"wall": "south", "at": 5.4, "closed": "Warm light under the door, and nobody answers. Not yet.", "sign": "The Common Room"},
-   "garden": {"wall": "south", "at": 11.6, "to": "garden/court", "sign": "The Garden Door", "moon": true},
-   "star": {"wall": "east", "at": 0.0, "to": "observatory/stair", "sign": "The Star Tower"}
-  }},
-  "west-corridor": {"title": "The West Corridor", "kind": "hall", "scene": "res://scenes/wings/west-corridor.tscn", "at": [-38.0, 0.0, 8.6], "size": [22, 3.6, 2.4],
-   "view": "sea", "sound": "rain/rain_window_steady", "steps": "foley/footstep_stone_%d",
-   "windows": {"south": [2.4, 5.4, 8.4, 11.4, 14.4, 17.4, 19.8]}, "doors": {
-   "glass": {"wall": "west", "at": 0.0, "to": "potion-lab/corridor", "sign": "The Glass Tower"},
-   "herbology": {"wall": "north", "at": 3.4, "closed": "Herbology is locked. It smells of earth and drying leaves.", "sign": "Herbology"},
-   "kitchen": {"wall": "north", "at": 8.6, "closed": "The kitchen door is latched. Mother Hesketh does not care to be walked in on.", "sign": "The Kitchen"},
-   "dining": {"wall": "north", "at": 14.0, "closed": "The dining hall's side door is bolted. The way in is through the Entrance Hall.", "sign": "The Grand Dining Hall"},
-   "tower": {"wall": "north", "at": 19.2, "closed": "The tower stair is shut for now. Your room is at the top of the library: the hallway leads there.", "sign": "Wren Tower"},
-   "library": {"wall": "east", "at": 0.0, "to": "library/west", "sign": "The Library"}
-  }}
- }
+  "circle": {
+   "title": "Wren Tower",
+   "scene": "res://main.tscn",
+   "at": [
+    -3.0,
+    9.6,
+    1.5
+   ],
+   "size": [
+    4.5,
+    6.0,
+    4.5
+   ],
+   "doors": {
+    "run_far": {
+     "run": "far"
+    },
+    "run_down": {
+     "run": "down"
+    },
+    "run_roof": {
+     "run": "roof"
+    }
+   }
+  },
+  "rooftops": {
+   "title": "The Rooftops",
+   "live": true,
+   "scene": "res://scenes/rooftops.tscn",
+   "at": [
+    0.0,
+    12.0,
+    -6.0
+   ],
+   "size": [
+    30,
+    20,
+    40
+   ],
+   "doors": {
+    "door": {
+     "to": "circle/run_roof",
+     "arrive": [
+      1.0,
+      0.45,
+      1.5708,
+      0
+     ],
+     "sign": "The stair-turret door on the leads"
+    },
+    "balcony": {
+     "to": "moonwell-pavilion/bridge",
+     "arrive": [
+      1.2,
+      -21.0,
+      1.5708,
+      1
+     ],
+     "sign": "The Moon Bridge"
+    }
+   }
+  },
+  "bath": {
+   "title": "The Lantern Bath",
+   "scene": "res://scenes/bath.tscn",
+   "at": [
+    -30.0,
+    7.2,
+    8.0
+   ],
+   "size": [
+    9,
+    3.5,
+    7
+   ],
+   "doors": {}
+  },
+  "entrance-hall": {
+   "title": "The Entrance Hall",
+   "live": true,
+   "scene": "res://scenes/wings/entrance-hall.tscn",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    14,
+    10.6,
+    11
+   ],
+   "doors": {
+    "library": {
+     "thing": "walk through to the Library",
+     "to": "library/great",
+     "build": [
+      7.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 2.2,
+     "high": 3.0,
+     "sign": "The Library",
+     "arrive": [
+      7.0,
+      1.0,
+      3.1416,
+      0
+     ]
+    },
+    "dining": {
+     "thing": "Dining Hall",
+     "to": "dining-hall/hall",
+     "label": "go through to the Dining Hall",
+     "build": [
+      0.03,
+      0.0,
+      5.5,
+      90
+     ],
+     "wide": 1.8,
+     "high": 3.1,
+     "sign": "The Grand Dining Hall",
+     "arrive": [
+      1.0,
+      5.5,
+      -1.5708,
+      0
+     ]
+    },
+    "cloister": {
+     "thing": "go east to the cloister",
+     "to": "cloister-walk/hall",
+     "closed": "The cloister door is swollen shut with the rain. Another evening.",
+     "build": [
+      13.97,
+      0.0,
+      7.5,
+      -90
+     ],
+     "wide": 1.8,
+     "high": 3.1,
+     "sign": "The Cloister Walk",
+     "arrive": [
+      13.0,
+      7.5,
+      1.5708,
+      0
+     ]
+    },
+    "gallery": {
+     "thing": "try the gallery door",
+     "to": "circle/run_far",
+     "label": "go up to the library's top floor",
+     "arrive": [
+      1.3,
+      0.75,
+      -1.5708,
+      1
+     ]
+    },
+    "stair_down": {
+     "thing": "go down the hidden stair",
+     "closed": "The stair is dark and the door at its foot is stuck fast. The Fountain Court waits.",
+     "arrive": [
+      4.0,
+      1.0,
+      3.1416,
+      0
+     ]
+    },
+    "terrace": {
+     "add": true,
+     "live": true,
+     "thing": "go out to the garden door",
+     "to": "sea-terrace/hall",
+     "label": "go out to the Sea Terrace",
+     "build": [
+      11.6,
+      0.0,
+      10.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Sea Terrace",
+     "arrive": [
+      11.6,
+      9.6,
+      0.0,
+      0
+     ]
+    }
+   }
+  },
+  "dining-hall": {
+   "title": "The Grand Dining Hall",
+   "live": true,
+   "scene": "res://scenes/wings/dining-hall.tscn",
+   "at": [
+    -16.0,
+    0.0,
+    1.5
+   ],
+   "size": [
+    16,
+    7,
+    12.2
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go east to the Entrance Hall",
+     "to": "entrance-hall/dining",
+     "label": "go through to the Entrance Hall",
+     "build": [
+      15.97,
+      0.0,
+      4.0,
+      -90
+     ],
+     "wide": 1.8,
+     "high": 3.0,
+     "sign_at": [
+      15.9,
+      1.75,
+      2.4,
+      -90
+     ],
+     "sign": "The Entrance Hall",
+     "arrive": [
+      14.9,
+      4.0,
+      1.5708,
+      0
+     ]
+    },
+    "kitchen": {
+     "thing": "go west to the Kitchen",
+     "sign_at": [
+      0.14,
+      2.45,
+      3.0,
+      90
+     ],
+     "sign": "The Kitchen",
+     "to": "kitchen/dining",
+     "live": true,
+     "label": "go through to the Kitchen",
+     "arrive": [
+      1.3,
+      3.0,
+      -1.5708,
+      0
+     ]
+    }
+   }
+  },
+  "library": {
+   "title": "The Library",
+   "scene": "res://scenes/wings/library.tscn",
+   "at": [
+    7.0,
+    0.0,
+    -2.0
+   ],
+   "size": [
+    18,
+    14,
+    12.7
+   ],
+   "doors": {
+    "great": {
+     "live": true,
+     "thing": "try the great doors",
+     "to": "entrance-hall/library",
+     "label": "go through to the Entrance Hall",
+     "sign_at": [
+      0.0,
+      3.25,
+      -1.28,
+      0
+     ],
+     "sign": "The Entrance Hall",
+     "arrive": [
+      0.0,
+      -0.1,
+      3.1416,
+      0
+     ]
+    },
+    "west": {
+     "thing": "open the west door",
+     "to": "west-corridor/library",
+     "label": "go out to the west corridor",
+     "sign_at": [
+      -8.88,
+      2.55,
+      0.0,
+      90
+     ],
+     "sign": "The West Corridor",
+     "arrive": [
+      -7.7,
+      0.0,
+      -1.5708,
+      0
+     ],
+     "live": true
+    },
+    "top": {
+     "live": true,
+     "thing": "climb up to the top balcony",
+     "to": "circle/run_down",
+     "label": "go up to the top balcony",
+     "arrive": [
+      5.0,
+      0.8,
+      0.0,
+      1
+     ]
+    },
+    "court": {
+     "thing": "look out at the Fountain Court",
+     "sign_at": [
+      8.88,
+      2.7,
+      5.5,
+      -90
+     ],
+     "sign": "The Fountain Court",
+     "live": true,
+     "to": "fountain-court/library",
+     "label": "go out to the Fountain Court",
+     "arrive": [
+      7.6,
+      5.5,
+      1.5708,
+      0
+     ]
+    },
+    "study": {
+     "thing": "open the Study door",
+     "closed": "The Study door sticks. Another night.",
+     "sign_at": [
+      -2.2,
+      7.15,
+      -1.28,
+      0
+     ],
+     "sign": "The Study"
+    },
+    "elenwe": {
+     "thing": "knock at Elenw",
+     "closed": "No answer. Her door is latched.",
+     "sign_at": [
+      -7.3,
+      7.15,
+      11.18,
+      180
+     ],
+     "sign": "Elenwë"
+    },
+    "charms": {
+     "thing": "try the Charms door",
+     "sign_at": [
+      -8.88,
+      7.15,
+      6.2,
+      90
+     ],
+     "sign": "Charms and Divination"
+    }
+   }
+  },
+  "observatory": {
+   "title": "The Observatory",
+   "scene": "res://scenes/wings/observatory.tscn",
+   "at": [
+    30.0,
+    9.6,
+    -14.0
+   ],
+   "size": [
+    9,
+    6,
+    9
+   ],
+   "doors": {
+    "stair": {
+     "thing": "Oak door",
+     "to": "cloister-walk/star",
+     "live": true,
+     "arrive": [
+      -3.0,
+      0.3,
+      -1.5708,
+      0
+     ],
+     "label": "go down the spiral stair"
+    }
+   }
+  },
+  "potion-lab": {
+   "title": "The Potion Lab",
+   "scene": "res://scenes/wings/potion-lab.tscn",
+   "at": [
+    -42.0,
+    0.0,
+    3.0
+   ],
+   "size": [
+    8,
+    4.5,
+    8
+   ],
+   "doors": {
+    "corridor": {
+     "thing": "Door to the corridor",
+     "to": "west-corridor/glass",
+     "live": true,
+     "arrive": [
+      1.44,
+      -1.92,
+      -2.3998,
+      0
+     ]
+    },
+    "up": {
+     "thing": "Climb the spiral stair",
+     "to": "greenhouse/down"
+    },
+    "from_greenhouse": {}
+   }
+  },
+  "greenhouse": {
+   "title": "The Greenhouse",
+   "scene": "res://scenes/wings/greenhouse.tscn",
+   "at": [
+    -42.0,
+    4.8,
+    3.0
+   ],
+   "size": [
+    10,
+    6,
+    10
+   ],
+   "doors": {
+    "down": {
+     "thing": "Spiral stair down",
+     "to": "potion-lab/from_greenhouse"
+    },
+    "baths": {
+     "thing": "Crawl through to the Baths",
+     "closed": "The crawlway is warm and steamy and, for now, too tight."
+    }
+   }
+  },
+  "garden": {
+   "title": "The Overgrown Garden",
+   "scene": "res://scenes/wings/garden.tscn",
+   "at": [
+    29.0,
+    0.0,
+    -9.0
+   ],
+   "size": [
+    26,
+    6,
+    18
+   ],
+   "doors": {
+    "court": {
+     "thing": "Tree Court",
+     "to": "tree-court/garden",
+     "label": "go back through the moonlit door",
+     "live": true,
+     "arrive": [
+      25.0,
+      9.1,
+      1.5708,
+      0
+     ]
+    }
+   }
+  },
+  "cloister-walk": {
+   "title": "The Cloister Walk",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/cloister-walk.tscn",
+   "at": [
+    82,
+    0,
+    62
+   ],
+   "size": [
+    30,
+    3.8,
+    3.2
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go through to the Entrance Hall",
+     "build": [
+      0.03,
+      0.0,
+      1.6,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Entrance Hall",
+     "arrive": [
+      1.3,
+      1.6,
+      -1.5708,
+      0
+     ],
+     "to": "entrance-hall/cloister",
+     "label": "go through to the Entrance Hall"
+    },
+    "fountain": {
+     "thing": "go up to the Fountain Court",
+     "build": [
+      11.2,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Fountain Court",
+     "arrive": [
+      11.2,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "fountain-court/cloister",
+     "label": "go up to the Fountain Court"
+    },
+    "tree": {
+     "thing": "go up to the Tree Court",
+     "build": [
+      27.2,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Tree Court",
+     "arrive": [
+      27.2,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "tree-court/cloister",
+     "label": "go up to the Tree Court"
+    },
+    "star": {
+     "thing": "climb the Star Tower",
+     "build": [
+      29.97,
+      0.0,
+      1.6,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Star Tower",
+     "arrive": [
+      28.7,
+      1.6,
+      1.5708,
+      0
+     ],
+     "to": "observatory/stair",
+     "label": "climb the Star Tower"
+    },
+    "common": {
+     "thing": "knock at the Common Room",
+     "build": [
+      15.0,
+      0.0,
+      3.17,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Common Room",
+     "arrive": [
+      15.0,
+      1.9,
+      0.0,
+      0
+     ],
+     "closed": "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."
+    },
+    "post": {
+     "thing": "go in to the Post Room",
+     "build": [
+      4.0,
+      0.0,
+      3.17,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Post Room",
+     "arrive": [
+      4.0,
+      1.9,
+      0.0,
+      0
+     ],
+     "to": "post-room/out",
+     "label": "go in to the Post Room"
+    }
+   }
+  },
+  "west-corridor": {
+   "title": "The West Corridor",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/west-corridor.tscn",
+   "at": [
+    14,
+    0,
+    50
+   ],
+   "size": [
+    40,
+    3.4,
+    2.4
+   ],
+   "doors": {
+    "glass": {
+     "thing": "go through to the Glass Tower",
+     "build": [
+      0.03,
+      0.0,
+      1.2,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Glass Tower",
+     "arrive": [
+      1.3,
+      1.2,
+      -1.5708,
+      0
+     ],
+     "to": "potion-lab/corridor",
+     "label": "go through to the Glass Tower"
+    },
+    "orchard": {
+     "thing": "go out to the Orchard Court",
+     "build": [
+      7.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Orchard Court",
+     "arrive": [
+      7.5,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "orchard-court/south",
+     "label": "go out to the Orchard Court"
+    },
+    "washing": {
+     "thing": "go down to the Washing Court",
+     "build": [
+      14.0,
+      0.0,
+      2.37,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Washing Court",
+     "arrive": [
+      14.0,
+      1.1,
+      1.5708,
+      0
+     ],
+     "to": "washing-court/north",
+     "label": "go down to the Washing Court"
+    },
+    "herb": {
+     "thing": "go out to the Herb Garth",
+     "build": [
+      24.0,
+      0.0,
+      2.37,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Herb Garth",
+     "arrive": [
+      24.0,
+      1.1,
+      1.5708,
+      0
+     ],
+     "to": "herb-garth/north",
+     "label": "go out to the Herb Garth"
+    },
+    "herbology": {
+     "thing": "try the Herbology door",
+     "build": [
+      17.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "Herbology",
+     "arrive": [
+      17.0,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "closed": "Herbology is locked. It smells of earth and drying leaves."
+    },
+    "library": {
+     "thing": "go through to the Library",
+     "build": [
+      39.97,
+      0.0,
+      1.2,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Library",
+     "arrive": [
+      38.7,
+      1.2,
+      1.5708,
+      0
+     ],
+     "to": "library/west",
+     "label": "go through to the Library"
+    }
+   }
+  },
+  "fountain-court": {
+   "title": "The Fountain Court",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/fountain-court.tscn",
+   "at": [
+    86,
+    0,
+    46
+   ],
+   "size": [
+    12,
+    7.5,
+    11
+   ],
+   "doors": {
+    "library": {
+     "thing": "go in to the Library",
+     "build": [
+      0.03,
+      0.0,
+      4.7,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Library",
+     "arrive": [
+      1.3,
+      4.7,
+      -0.0,
+      0
+     ],
+     "to": "library/court",
+     "label": "go in to the Library"
+    },
+    "tree": {
+     "thing": "go through to the Tree Court",
+     "build": [
+      11.97,
+      0.0,
+      5.2,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Tree Court",
+     "arrive": [
+      10.7,
+      5.2,
+      -3.1416,
+      0
+     ],
+     "to": "tree-court/fountain",
+     "label": "go through to the Tree Court"
+    },
+    "alcoves": {
+     "thing": "go up into the Lantern Alcoves",
+     "build": [
+      7.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Lantern Alcoves",
+     "arrive": [
+      7.0,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "lantern-alcoves/fountain",
+     "label": "go up into the Lantern Alcoves"
+    },
+    "cloister": {
+     "thing": "go down to the Cloister Walk",
+     "build": [
+      7.2,
+      0.0,
+      10.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Cloister Walk",
+     "arrive": [
+      7.2,
+      9.7,
+      1.5708,
+      0
+     ],
+     "to": "cloister-walk/fountain",
+     "label": "go down to the Cloister Walk"
+    }
+   }
+  },
+  "tree-court": {
+   "title": "The Tree Court",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/tree-court.tscn",
+   "at": [
+    104,
+    0,
+    46
+   ],
+   "size": [
+    11,
+    7.0,
+    11
+   ],
+   "doors": {
+    "fountain": {
+     "thing": "go through to the Fountain Court",
+     "build": [
+      0.03,
+      0.0,
+      5.2,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Fountain Court",
+     "arrive": [
+      1.3,
+      5.2,
+      -1.5708,
+      0
+     ],
+     "to": "fountain-court/tree",
+     "label": "go through to the Fountain Court"
+    },
+    "cloister": {
+     "thing": "go down to the Cloister Walk",
+     "build": [
+      5.2,
+      0.0,
+      10.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Cloister Walk",
+     "arrive": [
+      5.2,
+      9.7,
+      0.0,
+      0
+     ],
+     "to": "cloister-walk/tree",
+     "label": "go down to the Cloister Walk"
+    },
+    "garden": {
+     "thing": "go out to the Overgrown Garden",
+     "build": [
+      10.97,
+      0.0,
+      5.2,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Overgrown Garden",
+     "arrive": [
+      9.7,
+      5.2,
+      1.5708,
+      0
+     ],
+     "to": "garden/court",
+     "label": "go out to the Overgrown Garden"
+    },
+    "north": {
+     "thing": "go up the north steps",
+     "build": [
+      2.2,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Apiary Court",
+     "arrive": [
+      2.2,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "apiary-court/south",
+     "label": "go up the north steps"
+    }
+   }
+  },
+  "apiary-court": {
+   "title": "The Apiary Court",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/apiary-court.tscn",
+   "at": [
+    96,
+    0,
+    14
+   ],
+   "size": [
+    12,
+    6.5,
+    10
+   ],
+   "doors": {
+    "founders": {
+     "thing": "go through to the Founders' Court",
+     "build": [
+      0.03,
+      0.0,
+      5.2,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Founders' Court",
+     "arrive": [
+      1.3,
+      5.2,
+      -1.5708,
+      0
+     ],
+     "to": "founders-court/east",
+     "label": "go through to the Founders' Court"
+    },
+    "south": {
+     "thing": "go down the steps",
+     "build": [
+      10.0,
+      0.0,
+      9.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Tree Court",
+     "arrive": [
+      10.0,
+      8.7,
+      0.0,
+      0
+     ],
+     "to": "tree-court/north",
+     "label": "go down the steps"
+    },
+    "gate": {
+     "thing": "try the north garden gate",
+     "build": [
+      11.97,
+      0.0,
+      5.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The North Garden Gate",
+     "arrive": [
+      10.7,
+      5.0,
+      1.5708,
+      0
+     ],
+     "closed": "The north garden gate is chained. Tobiah has the key, and Tobiah is somewhere in the garden, humming."
+    }
+   }
+  },
+  "lantern-alcoves": {
+   "title": "The Lantern Alcoves",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/lantern-alcoves.tscn",
+   "at": [
+    49.5,
+    0,
+    39
+   ],
+   "size": [
+    44,
+    3.0,
+    2.4
+   ],
+   "doors": {
+    "west": {
+     "thing": "go down the back stair",
+     "build": [
+      0.03,
+      0.0,
+      1.2,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Herb Garth",
+     "arrive": [
+      1.3,
+      1.2,
+      -1.5708,
+      0
+     ],
+     "to": "herb-garth/west",
+     "label": "go down the back stair"
+    },
+    "fountain": {
+     "thing": "go down to the Fountain Court",
+     "build": [
+      43.97,
+      0.0,
+      1.2,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Fountain Court",
+     "arrive": [
+      42.7,
+      1.2,
+      1.5708,
+      0
+     ],
+     "to": "fountain-court/alcoves",
+     "label": "go down to the Fountain Court"
+    },
+    "founders": {
+     "thing": "climb the Founders' stair",
+     "build": [
+      22.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Founders' Court",
+     "arrive": [
+      22.0,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "founders-court/south",
+     "label": "climb the Founders' stair"
+    }
+   }
+  },
+  "herb-garth": {
+   "title": "The Herb Garth",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/herb-garth.tscn",
+   "at": [
+    31,
+    0,
+    56
+   ],
+   "size": [
+    12,
+    6.0,
+    10
+   ],
+   "doors": {
+    "north": {
+     "thing": "go up to the West Corridor",
+     "build": [
+      9.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The West Corridor",
+     "arrive": [
+      9.0,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "west-corridor/herb",
+     "label": "go up to the West Corridor"
+    },
+    "west": {
+     "thing": "climb the back stair",
+     "build": [
+      3.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Lantern Alcoves",
+     "arrive": [
+      3.0,
+      1.3,
+      1.5708,
+      0
+     ],
+     "to": "lantern-alcoves/west",
+     "label": "climb the back stair"
+    },
+    "kitchen": {
+     "thing": "go in to the Kitchen",
+     "build": [
+      11.97,
+      0.0,
+      5.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Kitchen",
+     "arrive": [
+      10.7,
+      5.0,
+      1.5708,
+      0
+     ],
+     "to": "kitchen/garth",
+     "label": "go in to the Kitchen"
+    }
+   }
+  },
+  "orchard-court": {
+   "title": "The Orchard Court",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/orchard-court.tscn",
+   "at": [
+    14,
+    0,
+    12
+   ],
+   "size": [
+    14,
+    6.5,
+    12
+   ],
+   "doors": {
+    "south": {
+     "thing": "go down the long steps",
+     "build": [
+      7.5,
+      0.0,
+      11.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The West Corridor",
+     "arrive": [
+      7.5,
+      10.7,
+      0.0,
+      0
+     ],
+     "to": "west-corridor/orchard",
+     "label": "go down the long steps"
+    },
+    "founders": {
+     "thing": "go through to the Founders' Court",
+     "build": [
+      13.97,
+      0.0,
+      6.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Founders' Court",
+     "arrive": [
+      12.7,
+      6.0,
+      1.5708,
+      0
+     ],
+     "to": "founders-court/west",
+     "label": "go through to the Founders' Court"
+    }
+   }
+  },
+  "founders-court": {
+   "title": "The Founders' Court",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/founders-court.tscn",
+   "at": [
+    59.6,
+    0,
+    11.6
+   ],
+   "size": [
+    19,
+    7.0,
+    14.4
+   ],
+   "doors": {
+    "south": {
+     "thing": "go down the Founders' stair",
+     "build": [
+      9.5,
+      0.0,
+      14.37,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Lantern Alcoves",
+     "arrive": [
+      9.5,
+      13.1,
+      1.5708,
+      0
+     ],
+     "to": "lantern-alcoves/founders",
+     "label": "go down the Founders' stair"
+    },
+    "west": {
+     "thing": "go out to the Orchard Court",
+     "build": [
+      0.03,
+      0.0,
+      7.2,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Orchard Court",
+     "arrive": [
+      1.3,
+      7.2,
+      -1.5708,
+      0
+     ],
+     "to": "orchard-court/founders",
+     "label": "go out to the Orchard Court"
+    },
+    "east": {
+     "thing": "go through to the Apiary Court",
+     "build": [
+      18.97,
+      0.0,
+      7.2,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Apiary Court",
+     "arrive": [
+      17.7,
+      7.2,
+      1.5708,
+      0
+     ],
+     "to": "apiary-court/founders",
+     "label": "go through to the Apiary Court"
+    },
+    "cart": {
+     "thing": "try the Cartographer's door",
+     "build": [
+      0.03,
+      0.0,
+      2.6,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Cartographer's Room",
+     "arrive": [
+      1.3,
+      2.6,
+      -1.5708,
+      0
+     ],
+     "closed": "Maps unrolling and a muttered argument about north. The Cartographer's door is locked from inside."
+    },
+    "chapel": {
+     "thing": "try the Chapel door",
+     "build": [
+      18.97,
+      0.0,
+      11.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Founders' Chapel",
+     "arrive": [
+      17.7,
+      11.0,
+      1.5708,
+      0
+     ],
+     "closed": "A candle burns in the little chapel, and the door will not open. It is not a locked door. It is a waiting one."
+    },
+    "gate": {
+     "thing": "try the north gate",
+     "build": [
+      9.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Forest Gate",
+     "arrive": [
+      9.5,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "closed": "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north."
+    }
+   }
+  },
+  "washing-court": {
+   "title": "The Washing Court",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/washing-court.tscn",
+   "at": [
+    22,
+    0,
+    70
+   ],
+   "size": [
+    12,
+    6.0,
+    9
+   ],
+   "doors": {
+    "north": {
+     "thing": "go up the laundry stair",
+     "build": [
+      7.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The West Corridor",
+     "arrive": [
+      7.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "west-corridor/washing",
+     "label": "go up the laundry stair"
+    },
+    "laundry": {
+     "thing": "go in to the Laundry",
+     "build": [
+      11.97,
+      0.0,
+      4.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Laundry",
+     "arrive": [
+      10.7,
+      4.0,
+      1.5708,
+      0
+     ],
+     "to": "laundry/out",
+     "label": "go in to the Laundry"
+    },
+    "infirmary": {
+     "thing": "go in to the Infirmary",
+     "build": [
+      0.03,
+      0.0,
+      5.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Infirmary",
+     "arrive": [
+      1.3,
+      5.0,
+      -1.5708,
+      0
+     ],
+     "to": "infirmary/out",
+     "label": "go in to the Infirmary"
+    }
+   }
+  },
+  "sea-terrace": {
+   "title": "The Sea Terrace",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/sea-terrace.tscn",
+   "at": [
+    60,
+    0,
+    67
+   ],
+   "size": [
+    22,
+    5.0,
+    12
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go in to the Entrance Hall",
+     "build": [
+      15.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Entrance Hall",
+     "arrive": [
+      15.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "entrance-hall/terrace",
+     "label": "go in to the Entrance Hall"
+    },
+    "cliff": {
+     "thing": "go down the cliff steps",
+     "build": [
+      9.2,
+      0.0,
+      11.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Cliff Garden",
+     "arrive": [
+      9.2,
+      10.7,
+      0.0,
+      0
+     ],
+     "to": "cliff-garden/north",
+     "label": "go down the cliff steps"
+    }
+   }
+  },
+  "cliff-garden": {
+   "title": "The Cliff Garden",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/cliff-garden.tscn",
+   "at": [
+    60,
+    0,
+    88
+   ],
+   "size": [
+    16,
+    5.5,
+    9
+   ],
+   "doors": {
+    "north": {
+     "thing": "go up the cliff steps",
+     "build": [
+      9.2,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Sea Terrace",
+     "arrive": [
+      9.2,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "sea-terrace/cliff",
+     "label": "go up the cliff steps"
+    },
+    "boathouse": {
+     "thing": "go in to the Boathouse",
+     "build": [
+      15.97,
+      0.0,
+      4.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Boathouse",
+     "arrive": [
+      14.7,
+      4.5,
+      -3.1416,
+      0
+     ],
+     "to": "boathouse/out",
+     "label": "go in to the Boathouse"
+    },
+    "cove": {
+     "thing": "go in to the Cove Hut",
+     "build": [
+      0.03,
+      0.0,
+      4.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Cove Hut",
+     "arrive": [
+      1.3,
+      4.5,
+      -0.0,
+      0
+     ],
+     "to": "cove-hut/out",
+     "label": "go in to the Cove Hut"
+    }
+   }
+  },
+  "moonwell-pavilion": {
+   "title": "The Moonwell Pavilion",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/moonwell-pavilion.tscn",
+   "at": [
+    98,
+    14,
+    32
+   ],
+   "size": [
+    16,
+    1.15,
+    12
+   ],
+   "doors": {
+    "bridge": {
+     "thing": "go back over the Moon Bridge",
+     "build": [
+      0.03,
+      0.0,
+      6.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Moon Bridge",
+     "arrive": [
+      1.3,
+      6.0,
+      -1.5708,
+      0
+     ],
+     "to": "rooftops/balcony",
+     "label": "go back over the Moon Bridge"
+    },
+    "sky": {
+     "thing": "try the Skybridge",
+     "build": [
+      15.97,
+      0.0,
+      6.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Skybridge",
+     "arrive": [
+      14.7,
+      6.0,
+      1.5708,
+      0
+     ],
+     "closed": "The skybridge sways in the wind and its far end is lost in cloud. Not tonight."
+    },
+    "south": {
+     "thing": "look through the south arch",
+     "build": [
+      8.0,
+      0.0,
+      11.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The South Arch",
+     "arrive": [
+      8.0,
+      10.7,
+      0.0,
+      0
+     ],
+     "closed": "Through the arch, the whole sea, and the little far lights of the ferry. A lovely drop. You decide to admire it from here."
+    }
+   }
+  },
+  "kitchen": {
+   "title": "The Kitchen",
+   "live": true,
+   "scene": "res://scenes/wings/kitchen.tscn",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    7.04,
+    3.0,
+    5.5200000000000005
+   ],
+   "doors": {
+    "out": {
+     "thing": "go back out",
+     "to": "herb-garth/kitchen",
+     "label": "go back out",
+     "arrive": [
+      5.9,
+      4.0,
+      0.0,
+      0
+     ]
+    },
+    "garth": {
+     "arrive": [
+      5.9,
+      4.0,
+      0.0,
+      0
+     ]
+    },
+    "dining": {
+     "thing": "go through to the Dining Hall",
+     "add": true,
+     "live": true,
+     "to": "dining-hall/kitchen",
+     "label": "go through to the Dining Hall",
+     "build": [
+      6.98,
+      0.0,
+      2.2,
+      -90
+     ],
+     "wide": 1.4,
+     "high": 2.4,
+     "sign": "The Dining Hall",
+     "arrive": [
+      5.36,
+      2.0,
+      1.5708,
+      0
+     ]
+    }
+   }
+  },
+  "laundry": {
+   "title": "The Laundry",
+   "live": true,
+   "scene": "res://scenes/wings/laundry.tscn",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    6.08,
+    3.0,
+    5.04
+   ],
+   "doors": {
+    "out": {
+     "thing": "go back out",
+     "to": "washing-court/laundry",
+     "label": "go back out",
+     "arrive": [
+      3.92,
+      2.64,
+      1.5708,
+      0
+     ]
+    }
+   }
+  },
+  "infirmary": {
+   "title": "The Infirmary",
+   "live": true,
+   "scene": "res://scenes/wings/infirmary.tscn",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    8.08,
+    3.0,
+    5.5200000000000005
+   ],
+   "doors": {
+    "out": {
+     "thing": "go back out",
+     "to": "washing-court/infirmary",
+     "label": "go back out",
+     "arrive": [
+      6.16,
+      4.32,
+      1.5708,
+      0
+     ]
+    }
+   }
+  },
+  "boathouse": {
+   "title": "The Boathouse",
+   "live": true,
+   "scene": "res://scenes/wings/boathouse.tscn",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    7.04,
+    3.0,
+    5.5200000000000005
+   ],
+   "doors": {
+    "out": {
+     "thing": "go back out",
+     "to": "cliff-garden/boathouse",
+     "label": "go back out",
+     "arrive": [
+      3.28,
+      4.16,
+      -1.1781,
+      0
+     ]
+    }
+   }
+  },
+  "cove-hut": {
+   "title": "The Cove Hut",
+   "live": true,
+   "scene": "res://scenes/wings/cove-hut.tscn",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    4.5600000000000005,
+    3.0,
+    4.08
+   ],
+   "doors": {
+    "out": {
+     "thing": "go back out",
+     "to": "cliff-garden/cove",
+     "label": "go back out",
+     "arrive": [
+      3.52,
+      1.84,
+      1.5708,
+      0
+     ]
+    }
+   }
+  },
+  "post-room": {
+   "title": "The Post Room",
+   "live": true,
+   "scene": "res://scenes/wings/post-room.tscn",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "size": [
+    4.5600000000000005,
+    3.0,
+    4.08
+   ],
+   "doors": {
+    "out": {
+     "thing": "go back out",
+     "to": "cloister-walk/post",
+     "label": "go back out",
+     "arrive": [
+      4.1,
+      1.25,
+      1.5708,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "door_rooms_about": "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82)."
 }

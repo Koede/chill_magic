@@ -5,7 +5,10 @@ extends Node3D
 const ROOMS := [["observatory", "The Observatory"], ["potion-lab", "The Potion Lab"], ["greenhouse", "The Greenhouse"],
 	["garden", "The Overgrown Garden"], ["library", "The Library"], ["entrance-hall", "The Entrance Hall"], ["dining-hall", "The Grand Dining Hall"],
 	["kitchen", "The Kitchen"], ["laundry", "The Laundry"], ["infirmary", "The Infirmary"], ["headmaster-office", "The Headmaster's Office"],
-	["bell-tower", "The Bell Tower"], ["boathouse", "The Boathouse"], ["post-room", "The Post Room"], ["cove-hut", "The Cove Hut"]]
+	["bell-tower", "The Bell Tower"], ["boathouse", "The Boathouse"], ["post-room", "The Post Room"], ["cove-hut", "The Cove Hut"],
+	["fountain-court", "The Fountain Court"], ["tree-court", "The Tree Court"], ["apiary-court", "The Apiary Court"], ["cloister-walk", "The Cloister Walk"], ["west-corridor", "The West Corridor"],
+	["lantern-alcoves", "The Lantern Alcoves"], ["herb-garth", "The Herb Garth"], ["orchard-court", "The Orchard Court"], ["founders-court", "The Founders' Court"], ["washing-court", "The Washing Court"],
+	["sea-terrace", "The Sea Terrace"], ["cliff-garden", "The Cliff Garden"], ["moonwell-pavilion", "The Moonwell Pavilion"]]
 const BEARING := 245.0   # round the gallery from the north, away from the ladder
 
 static var jumped := false

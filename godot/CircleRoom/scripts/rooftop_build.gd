@@ -524,10 +524,10 @@ func _balcony() -> void:
 	m.box("oak", Vector3(2.86, H + 1.55, -21.0), Vector3(0.07, 0.07, 1.55))
 	m.box("oak", Vector3(2.86, H + 1.55, -21.0), Vector3(0.07, 3.1, 0.07))
 	lamp(Vector3(2.2, H + 2.2, -21.0), 1.0, 5.0, Color(1.0, 0.7, 0.38), false, 0.0, false)
-	things.append({"at": Vector3(2.85, H + 1.4, -21.0), "range": 2.4, "half": Vector3(0.3, 1.4, 0.8), "cone": 0.7, "words": "go in through the tall door to the library's top floor",
+	things.append({"at": Vector3(2.85, H + 1.4, -21.0), "range": 2.4, "half": Vector3(0.3, 1.4, 0.8), "cone": 0.7, "words": "cross the Moon Bridge to the Moonwell Pavilion",
 		"act": func():
 			r._once("door_creak_open", -8.0)
-			Castle.travel(r, "library/top")})
+			Castle.travel(r, "moonwell-pavilion/bridge")})
 	# the bench against the wall, a blanket on it, and a little table with tea
 	m.box("oak", Vector3(2.35, H + 0.46, -23.0), Vector3(0.5, 0.07, 1.4))
 	m.box("oak", Vector3(2.62, H + 0.8, -23.0), Vector3(0.07, 0.65, 1.4))
