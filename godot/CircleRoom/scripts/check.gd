@@ -78,7 +78,7 @@ func _ready() -> void:
 		var at: Vector3 = room.parts[k].pos
 		var spot := Vector2(at.x, at.z)
 		stand(spot + (c - spot).normalized() * 0.8, spot)
-		me.pitch = atan2(at.y - me.EYE, 0.8)   # look straight at it, since the roof wheel and the curtains are near each other
+		me.pitch = atan2(at.y - me.EYE - me.floor_y, 0.8)   # look straight at it, since the roof wheel and the curtains are near each other; from the floor you stand on
 		await frames(3)
 		ok(k + " prompt", me.target == k and me.words(k) == room.WORDS[k][0], [me.target, me.pos])
 		await tap(KEY_E)
@@ -108,7 +108,9 @@ func _ready() -> void:
 		var q: Vector3 = room.person_pos(who)
 		var from := Vector2(q.x, q.z) + Vector2(0.9, 0.0)
 		stand(from, Vector2(q.x, q.z))
-		me.pitch = 0.0
+		# look at her as a player would: she may sit low in the den, below your eye (prompts need her on screen, FWI-77)
+		var her: Vector3 = me._point_of(who)
+		me.pitch = atan2(her.y - me.EYE - me.floor_y, from.distance_to(Vector2(q.x, q.z)))
 		await frames(3)
 		ok("talk prompt: " + who, me.target == who, [me.target, me.pos, q])
 		await tap(KEY_E)
