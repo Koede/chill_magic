@@ -256,8 +256,27 @@ func _prop(p: Array) -> void:
 	n.scale = Vector3.ONE * float(p[5])
 	add_child(n)
 	placed += 1
+	if str(p[0]).contains("mirror"):
+		_silver(n)
 	if p.size() > 6 and float(p[6]) > 0.0:
 		_block_round(p[1], p[3], float(p[6]))
+
+## A mirror's glass is fully metallic, and these rooms have no reflection probe: it mirrored nothing and read as a black
+## hole in the wall. Here it is a soft silvered grey that still catches the lamps.
+func _silver(n: Node) -> void:
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m = mi.get_active_material(i)
+			if m is StandardMaterial3D:
+				var c: StandardMaterial3D = m.duplicate()
+				c.metallic_texture = null
+				c.metallic = 0.5
+				c.roughness_texture = null
+				c.roughness = 0.22
+				c.albedo_color = Color(0.62, 0.66, 0.7)
+				c.emission_enabled = true
+				c.emission = Color(0.05, 0.055, 0.065)
+				mi.set_surface_override_material(i, c)
 
 # ---------------------------------------------------------------- the floor
 
