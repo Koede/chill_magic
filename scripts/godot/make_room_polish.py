@@ -1275,11 +1275,25 @@ def apiary_court():
             tuft(r, x - 1.2 + i * 0.6 + r.rng.uniform(-0.1, 0.1), z + (0.2 if i % 2 else -0.2))
     ivy(r, m, 6)
     moss_edges(r, m, 8)
-    for x in (3.0, 5.0, 7.0):
-        r.life("bees", x, 0.9, 2.0, 0.7, 4)
-        for y in (0.22, 0.42):                                            # the joins between the boxes of the hive
-            r.box(x, y, 2.0, 0.72, 0.015, 0.72, "dark_wood", "#6a5a48")
-        r.box(x, 0.0, 2.37, 0.3, 0.06, 0.06, "plain", "#2a2018")         # the hive's door slot
+    r.hide("hivebase", "hivetop")
+    for i, x in enumerate((3.0, 5.0, 7.0)):          # cottage hives: splayed legs, a landing board, flared white lifts, a gabled roof
+        z = 2.0
+        paint = ["#f2eee2", "#eef0e6", "#f4ece0"][i]
+        for dx in (-0.26, 0.26):
+            for dz in (-0.26, 0.26):
+                r.box(x + dx, 0.0, z + dz, 0.05, 0.24, 0.05, "oak", "#8a6a48")
+        r.box(x, 0.24, z, 0.66, 0.04, 0.66, "oak", "#a08060")
+        r.box(x, 0.2, z + 0.4, 0.5, 0.025, 0.22, "oak", "#c8b090", 0, False, "", 18)      # the landing board, sloping down
+        r.box(x, 0.28, z + 0.335, 0.36, 0.035, 0.01, "plain", "#1e1812")                 # the entrance slot
+        for k in range(3):
+            y = 0.28 + k * 0.2
+            r.box(x, y, z, 0.6, 0.2, 0.6, "plain", paint)
+            r.box(x, y, z, 0.68, 0.035, 0.68, "plain", paint)                   # each lift's flared skirt
+        r.box(x, 0.88, z, 0.7, 0.08, 0.7, "plain", paint)                       # the roof's eaves box
+        for sd in (-1, 1):                                                          # two pitches meeting at a ridge (along x)
+            r.box(x, 1.0, z + sd * 0.17, 0.8, 0.03, 0.42, "plain", "#d8d2c4", 0, False, "", 28 * sd)
+        r.box(x, 1.1, z, 0.84, 0.04, 0.05, "dark_wood", "#6a5a48")
+        r.life("bees", x, 0.45, z + 0.5, 0.7, 4)
     WILD = GRASS * 4 + ["#e8d040", "#d070a0", "#f4f0f0", "#a080d0"]          # (mostly clover; a flower in every five or so)
     for (x, z, rx, rz, n) in [(3.5, 6.8, 2.0, 1.0, 500), (8.5, 6.2, 1.7, 1.0, 420), (5.0, 3.1, 2.6, 0.5, 300)]:
         grass(r, x - rx, z - rz, x + rx, z + rz, n, 0.0, cols=WILD)
