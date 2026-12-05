@@ -769,8 +769,6 @@ ADDED_DOORS = {   # a thing the room did not have: Castle.add_doors puts it in
 ADDED_DOORS.update({
  ("entrance-hall", "headmaster"): dict(add=True, live=True, thing="climb the east stair to the Headmaster's Office", to="headmaster/hall", label="climb to the Headmaster's Office",
                                        build=[13.97, 0.0, 9.5, -90], wide=1.6, high=2.9, sign="The Headmaster's Office", arrive=[13.0, 9.5, 1.5708, 0]),
- ("kitchen", "cellar"): dict(add=True, live=True, thing="go down the steps to the Wine Cellar", to="wine-cellar/kitchen", label="go down to the Wine Cellar",
-                             build=[1.6, 0.0, 0.03, 0], wide=1.2, high=2.2, sign="The Wine Cellar", arrive=[1.6, 1.2, 3.1416, 0]),
  ("west-corridor", "lecture"): dict(add=True, live=True, thing="go in to the Lecture Hall", to="lecture-hall/corridor", label="go in to the Lecture Hall",
                                     build=[27.0, 0.0, 0.03, 0], wide=1.6, high=2.7, sign="The Lecture Hall", arrive=[27.0, 0.9, 3.1416, 0]),
  ("cloister-walk", "scriptorium"): dict(add=True, live=True, thing="go in to the Scriptorium", to="scriptorium/cloister", label="go in to the Scriptorium",
@@ -844,6 +842,9 @@ def merge(rooms):
         "out": {"arrive": garth},
         "dining": {"thing": "walk through to the dining hall", "to": "dining-hall/kitchen", "label": "go through to the Dining Hall", "live": True,
                    "arrive": open_spot(kd["grid"], 7.9, 3.0, 1.5708)}}}
+    # the web kitchen's own cellar steps (its pantry, south-west: the hole at 1.55, 5.3, entered from the gap at x 2.1-3.0) go down to the Wine Cellar
+    c["rooms"]["kitchen"]["doors"]["cellar"] = {"thing": "go down the cellar steps", "to": "wine-cellar/kitchen", "label": "go down to the Wine Cellar", "live": True,
+                                                "arrive": open_spot(kd["grid"], 2.55, 4.0, 3.1416)}
     # (after the little rooms are rebuilt above, so the Kitchen keeps its cellar door)
     for (rid, dk), dj in ADDED_DOORS.items():
         c["rooms"][rid]["doors"][dk] = dj
