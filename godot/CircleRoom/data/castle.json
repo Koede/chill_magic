@@ -318,6 +318,28 @@
       0.0,
       0
      ]
+    },
+    "headmaster": {
+     "add": true,
+     "live": true,
+     "thing": "climb the east stair to the Headmaster's Office",
+     "to": "headmaster/hall",
+     "label": "climb to the Headmaster's Office",
+     "build": [
+      13.97,
+      0.0,
+      9.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Headmaster's Office",
+     "arrive": [
+      13.0,
+      9.5,
+      1.5708,
+      0
+     ]
     }
    }
   },
@@ -479,14 +501,22 @@
     },
     "elenwe": {
      "thing": "knock at Elenw",
-     "closed": "No answer. Her door is latched.",
      "sign_at": [
       -7.3,
       7.15,
       11.18,
       180
      ],
-     "sign": "Elenwë"
+     "sign": "Elenwë",
+     "live": true,
+     "to": "elenwes-room/library",
+     "label": "knock and go in to Elenwë's room",
+     "arrive": [
+      -7.3,
+      10.7,
+      -1.5708,
+      1
+     ]
     },
     "charms": {
      "thing": "try the Charms door",
@@ -725,7 +755,9 @@
       0.0,
       0
      ],
-     "closed": "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."
+     "live": true,
+     "to": "common-room/cloister",
+     "label": "go in to the Common Room"
     },
     "post": {
      "thing": "go in to the Post Room",
@@ -746,6 +778,28 @@
      ],
      "to": "post-room/out",
      "label": "go in to the Post Room"
+    },
+    "scriptorium": {
+     "add": true,
+     "live": true,
+     "thing": "go in to the Scriptorium",
+     "to": "scriptorium/cloister",
+     "label": "go in to the Scriptorium",
+     "build": [
+      23.0,
+      0.0,
+      3.17,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Scriptorium",
+     "arrive": [
+      23.0,
+      1.9,
+      0.0,
+      0
+     ]
     }
    }
   },
@@ -883,6 +937,28 @@
      ],
      "to": "library/west",
      "label": "go through to the Library"
+    },
+    "lecture": {
+     "add": true,
+     "live": true,
+     "thing": "go in to the Lecture Hall",
+     "to": "lecture-hall/corridor",
+     "label": "go in to the Lecture Hall",
+     "build": [
+      27.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Lecture Hall",
+     "arrive": [
+      27.0,
+      0.9,
+      3.1416,
+      0
+     ]
     }
    }
   },
@@ -1844,6 +1920,28 @@
       0.0,
       0
      ]
+    },
+    "cellar": {
+     "add": true,
+     "live": true,
+     "thing": "go down the steps to the Wine Cellar",
+     "to": "wine-cellar/kitchen",
+     "label": "go down to the Wine Cellar",
+     "build": [
+      1.6,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.2,
+     "high": 2.2,
+     "sign": "The Wine Cellar",
+     "arrive": [
+      1.6,
+      1.2,
+      3.1416,
+      0
+     ]
     }
    }
   },
@@ -1984,6 +2082,680 @@
       1.5708,
       0
      ]
+    }
+   }
+  },
+  "headmaster": {
+   "title": "The Headmaster's Office",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/headmaster.tscn",
+   "at": [
+    96,
+    7.6,
+    18
+   ],
+   "size": [
+    6.0,
+    3.8,
+    5.2
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go down to the Entrance Hall",
+     "build": [
+      0.03,
+      0.0,
+      2.6,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Entrance Hall",
+     "arrive": [
+      1.3,
+      2.6,
+      -1.5708,
+      0
+     ],
+     "to": "entrance-hall/headmaster",
+     "label": "go down to the Entrance Hall"
+    }
+   }
+  },
+  "elenwes-room": {
+   "title": "Elenwë's Room",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/elenwes-room.tscn",
+   "at": [
+    -2,
+    7.6,
+    14
+   ],
+   "size": [
+    7.0,
+    3.4,
+    6.0
+   ],
+   "doors": {
+    "library": {
+     "thing": "go out to the Library gallery",
+     "build": [
+      5.0,
+      0.0,
+      5.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Library",
+     "arrive": [
+      5.0,
+      4.7,
+      1.5708,
+      0
+     ],
+     "to": "library/elenwe",
+     "label": "go out to the Library gallery"
+    }
+   }
+  },
+  "common-room": {
+   "title": "The Rainy Common Room",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/common-room.tscn",
+   "at": [
+    92,
+    0,
+    65.4
+   ],
+   "size": [
+    10.0,
+    3.6,
+    8.0
+   ],
+   "doors": {
+    "cloister": {
+     "thing": "go out to the Cloister Walk",
+     "build": [
+      5.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Cloister Walk",
+     "arrive": [
+      5.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "cloister-walk/common",
+     "label": "go out to the Cloister Walk"
+    },
+    "rain": {
+     "thing": "go through to the Rain Room",
+     "build": [
+      9.97,
+      0.0,
+      4.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Rain Room",
+     "arrive": [
+      8.7,
+      4.0,
+      1.5708,
+      0
+     ],
+     "to": "rain-room/common",
+     "label": "go through to the Rain Room"
+    }
+   }
+  },
+  "rain-room": {
+   "title": "The Rain Room",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/rain-room.tscn",
+   "at": [
+    103,
+    0,
+    66
+   ],
+   "size": [
+    6.0,
+    3.6,
+    5.0
+   ],
+   "doors": {
+    "common": {
+     "thing": "go back to the Common Room",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Common Room",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "common-room/rain",
+     "label": "go back to the Common Room"
+    }
+   }
+  },
+  "wine-cellar": {
+   "title": "The Wine Cellar",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/wine-cellar.tscn",
+   "at": [
+    0,
+    -3.2,
+    0
+   ],
+   "size": [
+    8.0,
+    2.9,
+    5.0
+   ],
+   "doors": {
+    "kitchen": {
+     "thing": "go up the steps to the Kitchen",
+     "build": [
+      1.2,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Kitchen",
+     "arrive": [
+      1.2,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "kitchen/cellar",
+     "label": "go up the steps to the Kitchen"
+    },
+    "archive": {
+     "thing": "go down the spiral stair",
+     "build": [
+      7.97,
+      0.0,
+      2.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Dungeon Archive",
+     "arrive": [
+      6.7,
+      2.5,
+      1.5708,
+      0
+     ],
+     "to": "dungeon-archive/cellar",
+     "label": "go down the spiral stair"
+    },
+    "cistern": {
+     "thing": "go through the low arch",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Tide Cistern",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "tide-cistern/cellar",
+     "label": "go through the low arch"
+    }
+   }
+  },
+  "dungeon-archive": {
+   "title": "The Dungeon Archive",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/dungeon-archive.tscn",
+   "at": [
+    8,
+    -6.4,
+    0
+   ],
+   "size": [
+    10.0,
+    3.0,
+    7.0
+   ],
+   "doors": {
+    "cellar": {
+     "thing": "go up the spiral stair",
+     "build": [
+      0.03,
+      0.0,
+      3.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Wine Cellar",
+     "arrive": [
+      1.3,
+      3.5,
+      -1.5708,
+      0
+     ],
+     "to": "wine-cellar/archive",
+     "label": "go up the spiral stair"
+    },
+    "catacomb": {
+     "thing": "go down to the Catacomb Chamber",
+     "build": [
+      5.0,
+      0.0,
+      6.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Catacomb Chamber",
+     "arrive": [
+      5.0,
+      5.7,
+      0.0,
+      0
+     ],
+     "to": "catacomb/archive",
+     "label": "go down to the Catacomb Chamber"
+    },
+    "stacks": {
+     "thing": "go through to the Deep Stacks",
+     "build": [
+      9.97,
+      0.0,
+      3.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Deep Stacks",
+     "arrive": [
+      8.7,
+      3.5,
+      1.5708,
+      0
+     ],
+     "to": "deep-stacks/archive",
+     "label": "go through to the Deep Stacks"
+    }
+   }
+  },
+  "catacomb": {
+   "title": "The Catacomb Chamber",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/catacomb.tscn",
+   "at": [
+    8,
+    -9.6,
+    6
+   ],
+   "size": [
+    9.0,
+    3.2,
+    8.0
+   ],
+   "doors": {
+    "archive": {
+     "thing": "go up to the Dungeon Archive",
+     "build": [
+      4.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Dungeon Archive",
+     "arrive": [
+      4.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "dungeon-archive/catacomb",
+     "label": "go up to the Dungeon Archive"
+    },
+    "cistern": {
+     "thing": "go through to the Tide Cistern",
+     "build": [
+      0.03,
+      0.0,
+      4.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Tide Cistern",
+     "arrive": [
+      1.3,
+      4.0,
+      -1.5708,
+      0
+     ],
+     "to": "tide-cistern/catacomb",
+     "label": "go through to the Tide Cistern"
+    }
+   }
+  },
+  "tide-cistern": {
+   "title": "The Tide Cistern",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/tide-cistern.tscn",
+   "at": [
+    -12,
+    -6.4,
+    0
+   ],
+   "size": [
+    10.0,
+    3.4,
+    6.0
+   ],
+   "doors": {
+    "cellar": {
+     "thing": "go up to the Wine Cellar",
+     "build": [
+      3.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Wine Cellar",
+     "arrive": [
+      3.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "wine-cellar/cistern",
+     "label": "go up to the Wine Cellar"
+    },
+    "catacomb": {
+     "thing": "go through to the Catacomb Chamber",
+     "build": [
+      9.97,
+      0.0,
+      3.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Catacomb Chamber",
+     "arrive": [
+      8.7,
+      3.0,
+      1.5708,
+      0
+     ],
+     "to": "catacomb/cistern",
+     "label": "go through to the Catacomb Chamber"
+    }
+   }
+  },
+  "deep-stacks": {
+   "title": "The Deep Stacks",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/deep-stacks.tscn",
+   "at": [
+    20,
+    -6.4,
+    0
+   ],
+   "size": [
+    12.0,
+    3.4,
+    8.0
+   ],
+   "doors": {
+    "archive": {
+     "thing": "go back to the Dungeon Archive",
+     "build": [
+      0.03,
+      0.0,
+      4.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Dungeon Archive",
+     "arrive": [
+      1.3,
+      4.0,
+      -1.5708,
+      0
+     ],
+     "to": "dungeon-archive/stacks",
+     "label": "go back to the Dungeon Archive"
+    },
+    "bindery": {
+     "thing": "go through to the Bindery",
+     "build": [
+      11.97,
+      0.0,
+      4.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bindery",
+     "arrive": [
+      10.7,
+      4.0,
+      1.5708,
+      0
+     ],
+     "to": "bindery/stacks",
+     "label": "go through to the Bindery"
+    }
+   }
+  },
+  "bindery": {
+   "title": "The Bindery",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/bindery.tscn",
+   "at": [
+    34,
+    -6.4,
+    2
+   ],
+   "size": [
+    7.0,
+    3.2,
+    5.0
+   ],
+   "doors": {
+    "stacks": {
+     "thing": "go back to the Deep Stacks",
+     "build": [
+      0.03,
+      0.0,
+      2.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Deep Stacks",
+     "arrive": [
+      1.3,
+      2.5,
+      -1.5708,
+      0
+     ],
+     "to": "deep-stacks/bindery",
+     "label": "go back to the Deep Stacks"
+    }
+   }
+  },
+  "lecture-hall": {
+   "title": "The Lecture Hall",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/lecture-hall.tscn",
+   "at": [
+    27,
+    0,
+    41
+   ],
+   "size": [
+    12.0,
+    4.4,
+    9.0
+   ],
+   "doors": {
+    "corridor": {
+     "thing": "go out to the West Corridor",
+     "build": [
+      6.0,
+      0.0,
+      8.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The West Corridor",
+     "arrive": [
+      6.0,
+      7.7,
+      1.5708,
+      0
+     ],
+     "to": "west-corridor/lecture",
+     "label": "go out to the West Corridor"
+    },
+    "gallery": {
+     "thing": "go through to the Spell Practice Gallery",
+     "build": [
+      11.97,
+      0.0,
+      3.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Spell Practice Gallery",
+     "arrive": [
+      10.7,
+      3.0,
+      -3.1416,
+      0
+     ],
+     "to": "spell-gallery/lecture",
+     "label": "go through to the Spell Practice Gallery"
+    }
+   }
+  },
+  "spell-gallery": {
+   "title": "The Spell Practice Gallery",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/spell-gallery.tscn",
+   "at": [
+    39,
+    0,
+    42
+   ],
+   "size": [
+    14.0,
+    4.0,
+    6.0
+   ],
+   "doors": {
+    "lecture": {
+     "thing": "go back to the Lecture Hall",
+     "build": [
+      0.03,
+      0.0,
+      3.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Lecture Hall",
+     "arrive": [
+      1.3,
+      3.0,
+      -1.5708,
+      0
+     ],
+     "to": "lecture-hall/gallery",
+     "label": "go back to the Lecture Hall"
+    }
+   }
+  },
+  "scriptorium": {
+   "title": "The Scriptorium",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/scriptorium.tscn",
+   "at": [
+    96,
+    0,
+    69
+   ],
+   "size": [
+    9.0,
+    3.6,
+    6.0
+   ],
+   "doors": {
+    "cloister": {
+     "thing": "go out to the Cloister Walk",
+     "build": [
+      4.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Cloister Walk",
+     "arrive": [
+      4.5,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "cloister-walk/scriptorium",
+     "label": "go out to the Cloister Walk"
     }
    }
   }

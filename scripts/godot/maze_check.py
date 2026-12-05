@@ -29,7 +29,7 @@ def walkable(grid, x, z):
 
 
 mazes = [k for k, v in castle.items() if v.get("maze")]
-ok("there are thirteen labyrinth rooms", len(mazes) == 13, len(mazes))
+ok("there are at least thirteen labyrinth rooms (the interior rooms of phase_rooms.py come on top)", len(mazes) >= 13, len(mazes))
 for rid in mazes:
     r = castle[rid]
     scene = GAME / r["scene"].replace("res://", "")
@@ -44,7 +44,7 @@ for rid in mazes:
             ok(f"{rid}/{dk}: its arrival spot is on floor", walkable(d["grid"], x, z), dj["arrive"])
             # as castle_check: the metre ahead of where you arrive is open floor
             ok(f"{rid}/{dk}: you face into the room", all(walkable(d["grid"], x - math.sin(yaw) * k * 0.1, z - math.cos(yaw) * k * 0.1) for k in range(1, 11)), dj["arrive"])
-        if dj.get("thing"):
+        if dj.get("thing") and not dj.get("add"):      # an added door is put in by Castle.add_doors when the room loads
             ok(f"{rid}/{dk}: a thing in the room to press E at", dj["thing"] in words, dj["thing"])
         if dj.get("to"):
             there, door = dj["to"].split("/")
