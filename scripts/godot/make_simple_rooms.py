@@ -227,7 +227,6 @@ def build(rid, r):
             "named": {}, "start": {"exposure": 1.0, "bg": [0.02, 0.015, 0.012]}, "lights": lights, "glows": [], "sprites": [], "points": [],
             "lines": [], "instances": [], "shaders": [], "spins": [], "sways": [], "hidden": [],
             "labels": [i["label"] for i in ix + seats_ix + sits], "enabled": [True] * (len(ix) + len(seats_ix) + len(sits)), "ix": ix + seats_ix + sits, "moods": []}
-            "labels": [label] + [q["label"] for q in sits], "enabled": [True] * (1 + len(sits)), "ix": ix + sits, "moods": []}
     (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (OUT.parents[1] / "scenes/wings" / f"{rid}.tscn").write_text(scene)
