@@ -1415,20 +1415,30 @@ def founders_court():
     # the covered walk: a slate roof on posts all round, under which you walk
     W, D = m["W"], m["D"]
     for (x, z, w, d) in [(W / 2, 1.0, W, 2.0), (W / 2, D - 1.0, W, 2.0), (1.0, D / 2, 2.0, D - 4.0), (W - 1.0, D / 2, 2.0, D - 4.0)]:
-        r.box(x, 3.0, z, w, 0.12, d, "dark_wood", "#8a6a4a")
+        r.box(x, 3.06, z, w, 0.14, d, "castle_wall_slates", "#8a8a90")                 # the slates on top
+        r.box(x, 2.96, z, w - 0.02, 0.1, d - 0.02, "wooden_panels", "#e0caa8")        # a pale boarded soffit under them (it read as a black wedge)
+    def post(px, pz):
+        """a round stone column: a square plinth, a torus-ish base, the shaft, a moulded capital"""
+        r.box(px, 0.0, pz, 0.34, 0.12, 0.34, "rustic_stone_wall", "#d8ccb8", 0, True)
+        r.cyl(px, 0.12, pz, 0.15, 0.13, 0.08, "rustic_stone_wall", "#e4d8c4")
+        r.cyl(px, 0.2, pz, 0.11, 0.1, 2.56, "rustic_stone_wall", "#ece2d0")
+        r.cyl(px, 2.76, pz, 0.11, 0.16, 0.12, "rustic_stone_wall", "#e4d8c4")
+        r.box(px, 2.88, pz, 0.36, 0.08, 0.36, "rustic_stone_wall", "#d8ccb8")
     x = 2.0
     while x < W - 1:
         for z in (2.0, D - 2.0):
             if abs(x - 9.5) > 1.2:
-                r.box(x, 0.0, z, 0.18, 3.0, 0.18, "rustic_stone_wall", "#e0d4c0", 0, True)
+                post(x, z)
         x += 3.0
     z = 5.0
     while z < D - 3:
         for xx in (2.0, W - 2.0):
             near = [d[2] for d in m["doors"] if d[1] == ("w" if xx < W / 2 else "e")]
             if all(abs(z - a) > 1.4 for a in near):
-                r.box(xx, 0.0, z, 0.18, 3.0, 0.18, "rustic_stone_wall", "#e0d4c0", 0, True)
+                post(xx, z)
         z += 3.0
+    r.light(W / 2, 2.6, 1.0, "#ffd8a0", 0.35, 9.0)          # a little lamplight under the north walk, so its soffit isn't black
+    r.light(W / 2, 2.6, D - 1.0, "#ffd8a0", 0.35, 9.0)
     # daisies and clover in the lawn (it is a little raised: 0.12)
     for k in range(26):
         x, z = 9.5 + r.rng.uniform(-2.3, 2.3), 7.2 + r.rng.uniform(-1.6, 1.6)          # (the lawn is 5 x 3.6)
