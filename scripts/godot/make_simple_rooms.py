@@ -193,7 +193,8 @@ def build(rid, r):
     label = "go back out"
     # real seats (mode "sit": E sits you down, any walk key gets you up): (label, x, z, eye y, yaw, pitch)
     seats_ix = []
-    for k, (sl, sx, sz, sy, syaw, spitch) in enumerate(r.get("seats", [])):
+    real_seats = [s_ for s_ in r.get("seats", []) if len(s_) == 6 and isinstance(s_[5], (int, float))]
+    for k, (sl, sx, sz, sy, syaw, spitch) in enumerate(real_seats):
         up = sl.replace("sit", "get up", 1)
         seats_ix.append({"label": sl, "enabled": True, "kind": "point", "range": 2.0, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [sx, 0.6, sz],
             "steps": [{"dur": 1.1, "tracks": [], "lights": [], "events": [], "labels": {str(1 + k): up}, "enabled": {}, "mode": "sit", "level": 0,
@@ -203,6 +204,9 @@ def build(rid, r):
            "pos": [door[0], 1.0, door[1] - 0.2],
            "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [{"t": 0, "type": "go", "to": "circle"}], "labels": {},
                       "enabled": {}, "mode": "walk", "level": 0, "label": label}]}]
+    for seat in r.get("seats", []):      # (label, x, z, seat height, yaw[, what it says]); numeric 6th = real seat above
+        if not (len(seat) == 6 and isinstance(seat[5], (int, float))):
+            ix.append(sit_ix(*seat))
     for (tx, ty, tz, tl, text) in r.get("things", []):      # things to do in the room: E reads the line
         ix.append({"label": tl, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [tx, ty, tz],
                    "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": [{"t": 0, "type": "toast", "text": text}], "labels": {},
@@ -212,7 +216,7 @@ def build(rid, r):
             "env": None, "grid": {"cell": CELL, "x0": 0, "z0": 0, "nx": nx, "nz": nz, "levels": [{"y": 0, "cells": "".join(cells)}], "heights": []},
             "named": {}, "start": {"exposure": 1.0, "bg": [0.02, 0.015, 0.012]}, "lights": lights, "glows": [], "sprites": [], "points": [],
             "lines": [], "instances": [], "shaders": [], "spins": [], "sways": [], "hidden": [],
-            "labels": [label] + [t["label"] for t in seats_ix], "enabled": [True] * (1 + len(seats_ix)), "ix": ix + seats_ix, "moods": []}
+            "labels": [i["label"] for i in ix + seats_ix], "enabled": [True] * (len(ix) + len(seats_ix)), "ix": ix + seats_ix, "moods": []}
     (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (OUT.parents[1] / "scenes/wings" / f"{rid}.tscn").write_text(scene)
