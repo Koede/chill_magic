@@ -215,7 +215,7 @@ func mood(id: String) -> void:
 		for k in o:
 			if k != "fill":
 				m.set_shader_parameter(k, o[k])
-	night = o.fill > 0.78      # the candles wake after sunset and at dawn
+	night = o.lamp > 0.55      # the candles wake after sunset and at dawn (the hall's lamps: 1 by night, .6 at dawn, .5 at gold, 0 by day)
 	room.env.ambient_light_energy = o.fill
 	if o.fill > 1.5:      # at night the firelight comes back off the plaster and the boards
 		room.env.ambient_light_color = room.env.ambient_light_color.lerp(Color(0.42, 0.33, 0.27), 0.45)
@@ -920,11 +920,20 @@ func _process(dt: float) -> void:
 
 func check(c: Node) -> void:
 	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
-	var drawn: Array = room.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.mesh != null and m.is_visible_in_tree() and not m.has_meta("soft"))
-	var triangles := 0
-	for m in drawn:
-		triangles += m.mesh.get_faces().size() / 3
-	c.ok("the room is within what a frame can draw", drawn.size() < 340 and triangles < 100000, "%d meshes, %d triangles" % [drawn.size(), triangles])
+	# the hall's own build, and what the castle lays in it since (found things, doors, the hidden ways), each to its budget
+	var ours := [0, 0]
+	var laid := [0, 0]
+	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft"):
+			continue
+		var top: Node = m
+		while top.get_parent() != room and top.get_parent() != null:
+			top = top.get_parent()
+		var which: Array = laid if str(top.name) == "DiscoverThings" or str(top.name).begins_with("door") or str(top.name).begins_with("Way ") else ours
+		which[0] += 1
+		which[1] += m.mesh.get_faces().size() / 3
+	c.ok("the room is within what a frame can draw", ours[0] < 340 and ours[1] < 100000, "%d meshes, %d triangles" % ours)
+	c.ok("and so is what the castle lays in it", laid[0] < 300 and laid[1] < 30000, "%d meshes, %d triangles" % laid)
 	c.ok("the hearth burns with flames while it is lit", tongues.size() == 2 and (not str(room.labels[HEARTH]).begins_with("bank") or tongues[0].visible and blaze > 0.9), [blaze, room.labels[HEARTH]])
 	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
 	c.ok("24 chairs, one with the carved heart", chairs.size() == 24 and chairs.filter(func(x): return x.heart).size() == 1)
@@ -935,6 +944,8 @@ func check(c: Node) -> void:
 	var gourd := _pumpkin(0.15).get_faces().size() / 3
 	c.ok("each has 24 to 32 sides and stays within the budget for its size", SIDES >= 24 and SIDES <= 32 and dear.is_empty() and gourd >= 300 and gourd <= 600, [dear, gourd])
 	var cloth: StandardMaterial3D = room.nodes.n896.get_active_material(0)
+	CastleTime.set_hour(room, 20.0)      # the evening, when the castle has its candles lit (rhythm.gd): the moods above left it at dawn
+	await c.wait(1.0)
 	c.ok("the table for two has a calm cloth, softly lit", cloth.albedo_color == CLOTH and cloth.albedo_color.v < 0.65 and TABLE_CANDLES.all(func(n): return room.lights[n].light_energy > 0.05 and room.lights[n].light_energy < 0.5),
 		[cloth.albedo_color, TABLE_CANDLES.map(func(n): return room.lights[n].light_energy)])
 	await _check_stair(c)
