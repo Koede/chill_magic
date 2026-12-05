@@ -46,8 +46,9 @@ func setup(r: Node3D, rid: String) -> void:
 		return
 	hour = float(CastleTime.at(r).hour) if r.is_inside_tree() else 12.0
 	night = hour < 6.5 or hour >= 20.5
-	for h in spec.get("hide", []):
-		for n in room.find_children(h + "*", "MeshInstance3D", true, false):
+	for h in spec.get("hide", []):      # a name ending in $ hides that one mesh only (pil1$ and not pil10)
+		var exact: bool = str(h).ends_with("$")
+		for n in room.find_children(str(h).trim_suffix("$") if exact else h + "*", "MeshInstance3D", true, false):
 			n.visible = false
 	_materials(spec.get("mats", []))
 	for b in spec.get("boxes", []):
@@ -264,6 +265,14 @@ func _life(f: Array) -> void:
 			var together := randf() * 10.0       # what bobs, bobs as one (a boat built of planks); what sways, sways each its own way
 			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
 				_movers.append({"kind": kind, "node": n, "rest": n.transform, "amount": float(f[5]), "rate": float(f[6]), "seed": together if kind == "bob" else randf() * 10.0})
+		"turn":           # [x, y, z: the axle, name, rate]: everything named turns as one round a vertical axle (a globe and its lands)
+			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
+				_movers.append({"kind": kind, "node": n, "rest": n.transform, "rate": float(f[5]), "pivot": at})
+		"pendulum":       # [x, y, z: the pivot, name, amount (radians), rate, axis "x" or "z"]: a swing on its ropes, a bell on its yoke
+			var both := randf() * 10.0
+			var axis := Vector3.RIGHT if str(f[7]) == "x" else Vector3.BACK
+			for n in room.find_children(str(f[4]) + "*", "Node3D", true, false):
+				_movers.append({"kind": kind, "node": n, "rest": n.transform, "amount": float(f[5]), "rate": float(f[6]), "seed": both, "pivot": at, "axis": axis})
 		"mouse": _mouse(at, Vector3(f[4], f[5], f[6]))
 
 func _unshaded(c: Color, glow := 0.0) -> StandardMaterial3D:
@@ -625,6 +634,12 @@ func _process(dt: float) -> void:
 				n3.rotate_object_local(Vector3.FORWARD, sin(_t * m.rate + m.seed) * m.amount)
 			"spin":
 				m.node.rotate_object_local(Vector3.UP, dt * m.rate)
+			"turn":
+				var bt := Basis(Vector3.UP, _t * m.rate)
+				m.node.transform = Transform3D(bt, m.pivot - bt * m.pivot) * m.rest
+			"pendulum":
+				var b := Basis(m.axis, sin(_t * m.rate + m.seed) * m.amount)
+				m.node.transform = Transform3D(b, m.pivot - b * m.pivot) * m.rest
 			"bob":
 				var n4: Node3D = m.node
 				n4.transform = m.rest
