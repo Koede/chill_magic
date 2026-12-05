@@ -903,27 +903,33 @@ def court_base(r, m, floor="flagstone_floor", floor_tint="#f2ece2", wall="stone_
             r.prop("fern_02", x, z, 0.6, r.rng.uniform(0, 360), 0.32)
 
 
-LEAVES = ["#3f6230", "#4a6e36", "#56783c", "#5f8442", "#46682f", "#6a8e48", "#355428"]
+LEAVES = ["#3f6230", "#4a6e36", "#56783c", "#5f8442", "#46682f", "#6a8e48", "#355428", "#7a9a50", "#86a85a", "#5a7a3a"]
 
 
-def leafy(r, x, y, z, rad, ry=None, cols=LEAVES, dense=110):
-    """a crown of single leaves over a dark ball, so a tree reads as leaves and not as a green sweet: leaves on the
-    ball's skin at every angle, a few standing proud (x, y, z: the ball's middle; ry: its half height)"""
-    ry = ry or rad
-    n = int(dense * rad * rad) + 12
+def leafy(r, x, y, z, rad, ry=None, cols=LEAVES, dense=600):
+    """a crown of single leaves over a ball, so a tree reads as leaves and not as a green sweet: room_polish.gd lays the
+    leaves on the ball's skin at every angle (x, y, z: the ball's middle; ry: its half height; dense: leaves per square metre-ish)"""
+    r.d.setdefault("crowns", []).append([r2(x), r2(y), r2(z), r2(rad), r2(ry or rad), int(dense * rad * rad) + 12, r.rng.randrange(1 << 30), cols])
+
+
+GRASS = ["#4e7234", "#5a7e3a", "#668a42", "#4a6a30", "#72944a"]
+
+
+def grass(r, x0, z0, x1, z1, n, y=0.0, skip=None, cols=GRASS):
+    """blades of grass standing on a lawn or round a tree's foot (in the room's one leaf mesh)"""
     rng = r.rng
-    for k in range(n):
-        u = (k + 0.5) / n
-        el = math.asin(2 * u - 1)                     # (even over the sphere: a golden-angle spiral)
-        a = k * 2.39996 + rng.uniform(-0.2, 0.2)
-        out = 1.0 + rng.uniform(-0.02, 0.14)
-        px, py, pz = x + math.cos(el) * math.cos(a) * rad * out, y + math.sin(el) * ry * out, z + math.cos(el) * math.sin(a) * rad * out
-        sz = rng.uniform(0.13, 0.22) * (0.8 + 0.2 * rad)
-        r.d["leaves"].append([r2(px), r2(py), r2(pz), r2(sz), round(math.degrees(-a) + 90 + rng.uniform(-30, 30)), round(rng.uniform(-50, 50)),
-                              rng.choice(cols), round(math.cos(el) * math.cos(a), 2), round(math.sin(el), 2), round(math.cos(el) * math.sin(a), 2)])
+    k = 0
+    while k < n:
+        x, z = rng.uniform(x0, x1), rng.uniform(z0, z1)
+        if skip and skip(x, z):
+            n -= 1
+            continue
+        k += 1
+        sz = rng.uniform(0.05, 0.11)
+        r.d["leaves"].append([r2(x), r2(y + sz * 0.2), r2(z), r2(sz), rng.randrange(0, 360), rng.randrange(-25, 25), rng.choice(cols), 0, 1, 0])
 
 
-def tree_crowns(r, m, core="#2f4a24"):
+def tree_crowns(r, m, core="#4a6c36"):
     """leaves over the generated trees' canopy balls (the same balls make_maze_rooms.py builds for kind "tree")"""
     r.mat("canopy", "plain", core)
     for p in m["props"]:
@@ -1096,6 +1102,9 @@ def tree_court():
     m = MAZE.ROOMS[r.id]
     court_base(r, m)
     tree_crowns(r, m)
+    for p in m["props"]:
+        if p[0] == "tree":          # (the ring bench is solid to 1.85 out: grass in the flagstones' cracks just beyond it)
+            grass(r, p[1] - 2.8, p[2] - 2.8, p[1] + 2.8, p[2] + 2.8, 360, 0.0, lambda x, z, p=p: not (1.9 < math.hypot(x - p[1], z - p[2]) < 2.7))
     ivy(r, m, 8)
     moss_edges(r, m, 14)
     r.life("leaves", 5.5, 4.5, 5.5, 2.2, 0.6, 2.2)
@@ -1192,6 +1201,9 @@ def orchard_court():
     court_base(r, m, "monastery_stone_floor", "#e8e2d4")
     r.mat("cup", "plain", "#efe8dc")
     tree_crowns(r, m)
+    for p in m["props"]:
+        if p[0] == "tree":          # long grass and windfalls round each apple tree's foot
+            grass(r, p[1] - 1.2, p[2] - 1.2, p[1] + 1.2, p[2] + 1.2, 420, 0.0, lambda x, z, p=p: not (0.5 < math.hypot(x - p[1], z - p[2]) < 1.2))
     ivy(r, m, 8)
     moss_edges(r, m, 10)
     # the supper nobody cleared: teapot, bowls of apples, a loaf, candles burnt low
@@ -1253,6 +1265,8 @@ def founders_court():
         x, z = 9.5 + r.rng.uniform(-2.3, 2.3), 7.2 + r.rng.uniform(-1.6, 1.6)          # (the lawn is 5 x 3.6)
         if math.hypot(x - 9.5, z - 7.2) > 0.8:
             tuft(r, x, z, 4, 0.1, "#6a8a48", r.rng.choice(["#ffffff", "#ffffff", "#f0e070", "#e8b0d0"]), 0.1, 0.02, "#5e8044", 0.12)
+    r.mat("lawn", "plain", "#4e7036")
+    grass(r, 7.05, 5.45, 11.95, 8.95, 2600, 0.12, lambda x, z: math.hypot(x - 9.5, z - 7.2) < 0.45)
     # the founders' three stones by the lawn
     for k, x in enumerate((7.0, 9.5, 12.0)):
         r.box(x, 0.0, 4.6, 0.5, 0.9, 0.3, "rustic_stone_wall", "#d8d0c0", 0, True)
@@ -1332,8 +1346,8 @@ def sea_terrace():
         r.cyl(x, 0.5, z, 0.4, 0.4, 0.04, "plain", "#4a3828")
         r.cyl(x, 0.5, z, 0.05, 0.035, 1.1, "dark_wood")
         for k, (dx, dy, dz, rr) in enumerate([(0, 1.85, 0, 0.55), (0.3, 1.6, 0.2, 0.4), (-0.3, 1.65, -0.15, 0.42)]):
-            r.ball(x + dx, dy - rr, z + dz, rr * 0.92, "plain", "#2f4a24")
-            leafy(r, x + dx, dy, z + dz, rr, cols=["#3f6a2e", "#4c7836", "#5a8640", "#466e30"], dense=120)
+            r.ball(x + dx, dy - rr, z + dz, rr * 0.92, "plain", "#4a7234")
+            leafy(r, x + dx, dy, z + dz, rr, cols=["#3f6a2e", "#4c7836", "#5a8640", "#466e30", "#6a9a4a", "#7aa856"], dense=700)
         for k in range(7):
             a = k * 0.9 + x
             r.ball(x + math.cos(a) * 0.5, 1.25 + (k % 3) * 0.12, z + math.sin(a) * 0.5, 0.05, "plain", "#e8c830")
