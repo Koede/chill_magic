@@ -94,14 +94,16 @@ STAGE.update({
         {"base": "woman", "height": 1.6, "girth": 1.1, "hair": "#7a6a5a", "clothes": "#8a9aa8", "apron": 1}),
     "vane": ("infirmary", [4.0, 0, 2.6], [4.0, 1.2], "reserved", "The infirmary, checking the tonics against her list.",
         {"base": "woman", "height": 1.66, "girth": 1.0, "hair": "#b8b8b8", "clothes": "#e0e0e4", "apron": 1}),
-    "abernathy": ("post-room", [2.25, 0, 1.1], [2.25, 2.9], "reserved", "Behind the counter of the post room, sorting the morning's letters.",
+    "abernathy": ("post-room", [1.2, 0, 1.15], [1.2, 2.9],     # (a step along the counter: you came in nose to nose with her)
+        "reserved", "Behind the counter of the post room, sorting the morning's letters.",
         {"base": "woman", "height": 1.58, "girth": 1.0, "hair": "#5a3a2a", "clothes": "#3a4a6a", "hat": "#3a4a6a"}),
     "holm": ("boathouse", [2.5, 0, 3.4], [3.5, 1.6], "reserved", "The boathouse, with the supply boat on the slip.",
         {"base": "man", "height": 1.82, "girth": 1.1, "clothes": "#4a5a6a", "trousers": "#3a3a30", "hair": "#8a8a8a", "beard": "#8a8a8a", "hat": "#2a3a4a"}),
-    "penhallow": ("cove-hut", [2.2, 0, 1.7], [2.2, 2.8], "reserved", "The cove hut: crab pots, a kettle and a bunk.",
+    "penhallow": ("cove-hut", [1.7, 0, 1.2], [2.6, 2.6],     # (by the window, not in your face as you come in)
+        "reserved", "The cove hut: crab pots, a kettle and a bunk.",
         {"base": "man", "height": 1.74, "girth": 1.05, "clothes": "#6a5a3a", "trousers": "#3a4a52", "hair": "#4a3a2a", "beard": "#4a3a2a"}),
 })
-PATROL = {"lindqvist": 1.0, "vane": 1.2, "abernathy": 0.6, "holm": 1.2, "penhallow": 0.8, "pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane": 1.5, "ambrose": 1.2, "tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
+PATROL = {"lindqvist": 1.0, "vane": 1.2, "abernathy": 0.5, "holm": 1.2, "penhallow": 0.5, "pike": 2.0, "thorne": 1.2, "ashworth": 1.5, "sandoval": 1.2, "crane": 1.5, "ambrose": 1.2, "tolliver": 3.0, "ross": 3.5, "hesketh": 2.5, "moreau": 2.0, "reed": 2.5, "fenwright": 2.0, "brandt": 1.2, "osei": 2.0, "park": 1.0, "quist": 1.2, "vale": 1.5}
 # Daily routines: from the hour [a, b) (castle time = the player's clock) a resident is in another built room instead of home.
 # Cheap by design: no walking between rooms, just who you find where when you come in. The Entrance Hall never has more than two
 # (Ross, who is always in the way, and one of the porter Pike by night or the caretaker Tolliver at the morning doors).

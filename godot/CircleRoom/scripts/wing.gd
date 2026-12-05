@@ -12,11 +12,12 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
 	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion",    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
 	"headmaster", "elenwes-room", "common-room", "rain-room", "wine-cellar", "dungeon-archive", "catacomb", "tide-cistern",
-	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium"]    # these thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
+	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium",
+	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats"]    # the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
-	"kitchen": ["circle", "elenwes-room"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
+	"kitchen": ["circle"], "laundry": ["circle"], "infirmary": ["circle"], "headmaster-office": ["circle"], "bell-tower": ["circle"],
 	"boathouse": ["circle"], "post-room": ["circle"], "cove-hut": ["circle"]}
 ## loops under each room ("" always, otherwise only in that mood)
 const AMBIENT := {
@@ -69,6 +70,10 @@ const AMBIENT := {
 	"lecture-hall": {"": [["castle/clock_tick", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	"spell-gallery": {"": [["fire/fire_small", -20.0], ["castle/clock_tick", -24.0]]},
 	"scriptorium": {"": [["fire/fire_small", -18.0], ["rain/rain_window_drizzle", -16.0]]},
+	"tower-door": {"": [["rain/rain_window_steady", -12.0], ["../wind_storm", -28.0]]},
+	"tower-kettle": {"": [["fire/fire_small", -14.0], ["rain/rain_window_drizzle", -16.0]]},
+	"tower-greenhouse": {"": [["rain/rain_greenhouse_glass", -10.0]]},
+	"tower-coats": {"": [["rain/rain_window_drizzle", -14.0], ["castle/clock_tick", -26.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
@@ -301,6 +306,9 @@ func _index(n: Node) -> void:
 				if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or str(n.name).begins_with("lampbracket"):
+					# a lamp's own glass and bracket sit right by its light: shadowed, they throw a big black wedge down the wall
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in n.get_children():
 		_index(c)
