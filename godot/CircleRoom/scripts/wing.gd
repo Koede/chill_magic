@@ -13,6 +13,7 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion",    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
 	"headmaster", "elenwes-room", "common-room", "rain-room", "wine-cellar", "dungeon-archive", "catacomb", "tide-cistern",
 	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium",
+	"library-balcony", "library-restricted", "charms",
 	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats"]    # the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
@@ -70,6 +71,9 @@ const AMBIENT := {
 	"lecture-hall": {"": [["castle/clock_tick", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	"spell-gallery": {"": [["fire/fire_small", -20.0], ["castle/clock_tick", -24.0]]},
 	"scriptorium": {"": [["fire/fire_small", -18.0], ["rain/rain_window_drizzle", -16.0]]},
+	"library-balcony": {"": [["rain/rain_roof_slate_drizzle", -14.0], ["castle/clock_tick", -22.0]]},
+	"library-restricted": {"": [["rain/rain_roof_slate_drizzle", -16.0], ["castle/clock_tick", -24.0]]},
+	"charms": {"": [["fire/fire_small", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	"tower-door": {"": [["rain/rain_window_steady", -12.0], ["../wind_storm", -28.0]]},
 	"tower-kettle": {"": [["fire/fire_small", -14.0], ["rain/rain_window_drizzle", -16.0]]},
 	"tower-greenhouse": {"": [["rain/rain_greenhouse_glass", -10.0]]},
