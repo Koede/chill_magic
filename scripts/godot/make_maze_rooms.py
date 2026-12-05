@@ -653,24 +653,34 @@ SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
  "infirmary": ("washing-court/infirmary", None, []),
  "boathouse": ("cliff-garden/boathouse", None, []),
  "cove-hut": ("cliff-garden/cove", None, []),
- "post-room": ("cloister-walk/post", None, []),
+ "post-room": ("cloister-walk/post", [4.1, 1.25, 1.5708, 0], []),   # along the strip of floor by the north wall, the sorting table to your left
 }
 
 
 def open_spot(g, x, z, yaw):
-    """The nearest floor to (x, z) with a metre of open floor ahead, facing yaw or the nearest turn of it that is clear."""
+    """Where you come in to a little room: floor with room round you and a long look ahead (wing_walk._roomy_start moves you
+    anywhere cramped: 0.9 m round your eye, 3 m of view), as near (x, z) as that allows, facing yaw or the nearest clear turn."""
     def walk(px, pz):
         i, j = round((px - g["x0"]) / g["cell"]), round((pz - g["z0"]) / g["cell"])
         return 0 <= i < g["nx"] and 0 <= j < g["nz"] and g["levels"][0]["cells"][j * g["nx"] + i] == "1"
+    def room_round(px, pz, r):
+        return all(walk(px + r * math.cos(a * math.pi / 8), pz + r * math.sin(a * math.pi / 8)) for a in range(16))
+    def ahead(px, pz, y):
+        k = 1
+        while k <= 40 and walk(px - math.sin(y) * k * 0.1, pz - math.cos(y) * k * 0.1):
+            k += 1
+        return (k - 1) * 0.1
     spots = sorted(((g["x0"] + i * g["cell"], g["z0"] + j * g["cell"]) for j in range(g["nz"]) for i in range(g["nx"])),
                    key=lambda p: (p[0] - x) ** 2 + (p[1] - z) ** 2)
-    for px, pz in spots[:6000]:
-        if not walk(px, pz):
-            continue
-        for turn in (0, 0.5, -0.5, 1.0, -1.0, 1.57, -1.57):
-            y = yaw + turn
-            if all(walk(px - math.sin(y) * k * 0.1, pz - math.cos(y) * k * 0.1) for k in range(1, 12)):
-                return [round(px, 2), round(pz, 2), round(math.atan2(math.sin(y), math.cos(y)), 4), 0]
+    turns = [t * math.pi / 8 for t in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8)]
+    for need_round, need_ahead in ((0.85, 3.6), (0.65, 3.0), (0.5, 2.4), (0.4, 1.6), (0.0, 1.1)):
+        for px, pz in spots[:8000]:
+            if not walk(px, pz) or not room_round(px, pz, need_round):
+                continue
+            for t in turns:
+                if ahead(px, pz, yaw + t) >= need_ahead:
+                    y = yaw + t
+                    return [round(px, 2), round(pz, 2), round(math.atan2(math.sin(y), math.cos(y)), 4), 0]
     return [x, z, yaw, 0]
 
 

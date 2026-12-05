@@ -87,6 +87,7 @@ func _sight_gather() -> void:
 	if bob == 0.0 and seat.is_empty() and ride.is_empty():
 		_roomy_start()
 
+var roomy_moved := 0.0   # how far the way in was moved to somewhere roomy (castle_check allows for it)
 const ROOMY := 0.9      # metres of open space round your eye at the way in, or you start nose to a wall or a picture
 const FREE := 3.0       # metres of open view ahead at the way in
 
@@ -122,6 +123,7 @@ func _roomy_start() -> void:
 				best = p
 		if best_score > -1e8:
 			break
+	roomy_moved = pos.distance_to(best)
 	pos = best
 	# turn toward the longest open view, leaving your first look alone if it is already open
 	if _free_ahead(pos, yaw) < FREE:
