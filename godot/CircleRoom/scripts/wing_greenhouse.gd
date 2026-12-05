@@ -280,8 +280,20 @@ func _notes(i: int) -> void:
 ## (bible row 45), so a metal that dark drew as a black hole: the crank's backplate, the plaques, the ribs (IC-7). Painted
 ## wrought iron instead: a little lighter, hardly metal, so the lamps and the grey sky catch its edges
 const IRON := Color(0.40, 0.42, 0.43)
+## the web's rain on the glass: one 256-pixel picture laid only 3 to 7 times round a dome 10 m across, so every drop
+## drew a hand wide, as white blobs and squiggles over the view (IC-20). Laid four times finer and fainter: drops
+## a few centimetres across, the forest still seen through them
+const GLASS_RAIN := ["n1566", "n1567", "n1568"]
+const RAIN_FINER := 4.0
+const RAIN_FAINTER := 0.55
 
 func _iron() -> void:
+	for n in GLASS_RAIN:
+		var g: MeshInstance3D = room.nodes.get(n)
+		var look = g.get_active_material(0) if g != null else null
+		if look is BaseMaterial3D:
+			look.uv1_scale *= Vector3(RAIN_FINER, RAIN_FINER, 1.0)
+			look.albedo_color = look.albedo_color * RAIN_FAINTER
 	var done := {}
 	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null:
