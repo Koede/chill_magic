@@ -84,7 +84,7 @@ func setup(r: Node3D) -> void:
 			flames.append([l, flames.size() * 2.1, l.omni_range > 8.0])
 	var tip := Label.new()      # a gentle mystery, not a quest marker (the web page's unexplained button)
 	tip.text = "♪ H"
-	room._label(tip, 14)
+	room._label(tip, 16)
 	tip.modulate.a = 0.6
 	room.ui.add_child(tip)
 	tip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
