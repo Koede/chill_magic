@@ -1819,6 +1819,7 @@ def phase_base(r, m, floor="old_wood_floor", fl_tint="#e0c8a8", wall="plaster_li
     r.mat("winsl", "oak", "#c8a880")
     r.mat("win", "glow", "#c4ccd4")
     r.mat("lampbracket", "cast_iron", "#2a2826")
+    r.mat("glow_p", "glow", "#f2b46a")                  # the wall lamps' glass: warm, not a white blob at arm's length
     for (wall_, along, wide) in m.get("windows", []):
         for k in range(1, 4):
             r._pane_bar(wall_, along - wide / 2 + wide * k / 4, 1.2, 0.04, 1.4, W, D, 0.03 if k != 2 else 0.06)
@@ -1907,7 +1908,13 @@ def sofa(r, x, z, w, d, face, col, tex="linen"):
         return x + lx * c + lz * sn, z - lx * sn + lz * c
     r.box(x, 0.08, z, L, 0.34, Dd, tex, col, yaw)
     px, pz = at(0, -Dd / 2 + 0.1)
-    r.box(px, 0.42, pz, L, 0.42, 0.2, tex, col, yaw)
+    r.box(px, 0.42, pz, L, 0.38, 0.2, tex, col, yaw)
+    r.rod(px, 0.82, pz, L - 0.04, "x" if face in "ns" else "z", tex, col, 0.1)      # a rolled top to the back (it read as a slab from behind)
+    r.box(x, 0.06, z, L + 0.02, 0.05, Dd + 0.02, "dark_wood", "#4a3424", yaw)            # a show-wood plinth all round
+    px, pz = at(0, -Dd / 2 + 0.005)
+    for k in range(5):                                                              # buttoned back: a row of buttons, the cloth puckered
+        bx, bz = at(-L / 2 + L * (k + 0.5) / 5, -Dd / 2 - 0.003)
+        r.ball(bx, 0.6, bz, 0.018, "plain", "#3a2a1a")
     for s in (-1, 1):
         px, pz = at(s * (L / 2 - 0.08), 0)
         r.box(px, 0.42, pz, 0.16, 0.2, Dd, tex, col, yaw)
@@ -2136,7 +2143,7 @@ def common_room():
         r.prop("armchair_01", x, z, 0.0, yaw, 1.0)
         r.prop("pillow", x, z, 0.5, yaw, 0.7)
     x, z, w, d, h, _ = furn(m, "sofa")
-    sofa(r, x, z, w, d, "s", "#6a5a3a")
+    sofa(r, x, z, w, d, "s", "#8a6e4a")
     r.box(x + 0.5, 0.52, z + 0.05, 0.6, 0.03, 0.5, "wool_rug", "#a86a4a", 20)        # a knitted throw
     x, z, w, d, h, _ = furn(m, "low table")
     r.table(x, z, w, d, h, "dark_wood", "#6a4a30")
