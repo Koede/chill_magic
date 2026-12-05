@@ -87,6 +87,13 @@ func setup(r, id: String) -> void:
 		# nor in the galleries' side strips (x beyond 7.8, up on the second floor): they are one body wide, and a thing laid there shuts the
 		# gallery in two, so the nook, the Charms door and the bookcase could not be reached (the library check, 5 Dec)
 		spots["floor"] = (spots.get("floor", []) as Array).filter(func(s): return not (int(s[4] if s.size() > 4 else 0) == 1 and absf(float(s[0])) > 7.8))
+	# nor within a stride of where a door sets you down: you would arrive facing a thing, or hemmed in (the Kitchen's garden door)
+	if spots.has("floor"):
+		var landings: Array = []
+		for d in load("res://scripts/castle.gd").room(id).get("doors", {}).values():
+			if d is Dictionary and (d.get("arrive", []) as Array).size() == 4:
+				landings.append(d.arrive)
+		spots["floor"] = (spots["floor"] as Array).filter(func(s): return not landings.any(func(a): return int(a[3]) == int(s[4] if s.size() > 4 else 0) and Vector2(s[0], s[2]).distance_to(Vector2(a[0], a[1])) < 1.3))
 	# nothing is laid on a stair: a thing there shuts the cells round it, and you could not climb (Dining Hall oak stair)
 	if spots.has("floor") and "data" in room and room.data is Dictionary and room.data.has("grid") and room.data.grid.get("heights", []).size() > 0:
 		spots["floor"] = (spots["floor"] as Array).filter(func(s): return int(s[4] if s.size() > 4 else 0) != 0 or not _on_slope(Vector2(s[0], s[2])))
