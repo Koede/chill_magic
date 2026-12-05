@@ -163,6 +163,7 @@ ROOMS = {
   windows=[("s", 3.0, 1.8), ("s", 6.5, 1.8)],
   things=[(4.5, 1.1, 2.2, "read the half-copied page", "A neat copy of a recipe for lavender biscuits, interrupted mid-word. The copyist's margin joke: 'Do NOT attempt on a Tuesday.'", None),
           (3.0, 0.7, 5.5, "sit in the window seat", "A cushion, a candle stub and a book left open face down. The tall window runs with rain, and the nib-scratching behind you is the best kind of company.", None),
+          (1.75, 0.7, 0.8, "sit by the copyists' fire", "The armchair has a dip in it the shape of a long afternoon. The fire ticks, a nib scratches, and the rain keeps to its side of the glass.", None),
           (0.4, 1.1, 4.4, "look in the ink cabinet", "Every ink the castle has ever used, labelled in a dozen hands. One is just 'Invisible. Do not shake.'", "The Scriptorium's invisible ink")]),
 }
 
