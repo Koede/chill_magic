@@ -34,7 +34,7 @@ TEXS = GAME / "model/polish/tex"
 class Room:
     def __init__(self, rid):
         self.id = rid
-        self.d = {"mats": [], "hide": [], "boxes": [], "cyls": [], "props": [], "lights": [], "life": []}
+        self.d = {"mats": [], "hide": [], "boxes": [], "cyls": [], "props": [], "lights": [], "life": [], "leaves": []}
         self.rng = random.Random(rid)
 
     def mat(self, prefix, tex, tint="", scale=1.0):
@@ -903,6 +903,39 @@ def court_base(r, m, floor="flagstone_floor", floor_tint="#f2ece2", wall="stone_
             r.prop("fern_02", x, z, 0.6, r.rng.uniform(0, 360), 0.32)
 
 
+LEAVES = ["#3f6230", "#4a6e36", "#56783c", "#5f8442", "#46682f", "#6a8e48", "#355428"]
+
+
+def leafy(r, x, y, z, rad, ry=None, cols=LEAVES, dense=110):
+    """a crown of single leaves over a dark ball, so a tree reads as leaves and not as a green sweet: leaves on the
+    ball's skin at every angle, a few standing proud (x, y, z: the ball's middle; ry: its half height)"""
+    ry = ry or rad
+    n = int(dense * rad * rad) + 12
+    rng = r.rng
+    for k in range(n):
+        u = (k + 0.5) / n
+        el = math.asin(2 * u - 1)                     # (even over the sphere: a golden-angle spiral)
+        a = k * 2.39996 + rng.uniform(-0.2, 0.2)
+        out = 1.0 + rng.uniform(-0.02, 0.14)
+        px, py, pz = x + math.cos(el) * math.cos(a) * rad * out, y + math.sin(el) * ry * out, z + math.cos(el) * math.sin(a) * rad * out
+        sz = rng.uniform(0.13, 0.22) * (0.8 + 0.2 * rad)
+        r.d["leaves"].append([r2(px), r2(py), r2(pz), r2(sz), round(math.degrees(-a) + 90 + rng.uniform(-30, 30)), round(rng.uniform(-50, 50)),
+                              rng.choice(cols), round(math.cos(el) * math.cos(a), 2), round(math.sin(el), 2), round(math.cos(el) * math.sin(a), 2)])
+
+
+def tree_crowns(r, m, core="#2f4a24"):
+    """leaves over the generated trees' canopy balls (the same balls make_maze_rooms.py builds for kind "tree")"""
+    r.mat("canopy", "plain", core)
+    for p in m["props"]:
+        if p[0] == "tree":
+            _, x, z, tr = p
+            big = tr > 0.5
+            h = 4.8 if big else 2.6
+            for (dx, dz, dy, rr) in [(0, 0, h + 0.4, 2.1 if big else 1.4), (0.9, 0.4, h - 0.3, 1.4 if big else 0.9),
+                                     (-0.8, -0.5, h - 0.2, 1.5 if big else 1.0), (0.2, -0.9, h + 0.9, 1.2 if big else 0.8)]:
+                leafy(r, x + dx, dy, z + dz, rr, rr * 0.8)
+
+
 def sea_view(r, m, below=40.0, gate=None, cove=False):
     """open the court's south wall on the sea: the wall, its cornice and pilasters go, the rail stays (you still cannot
     walk off: the floor ends there), and far below, the sea to the horizon, a headland with its lighthouse, boats.
@@ -1003,10 +1036,21 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
     k = 0
     while x < W - 2:
         for wall in "ns":
-            if _free(gaps, wall, x, 0.6) and r.rng.random() < 0.55:
-                z = 0.03 if wall == "n" else D - 0.03
+            if not _free(gaps, wall, x, 0.6):
+                continue
+            z = 0.03 if wall == "n" else D - 0.03
+            if r.rng.random() < 0.55:
                 r.prop("fancy_picture_frame_01" if k % 3 else "ornate_mirror_01", x, z, 1.75 if k % 3 else 1.55, 0 if wall == "n" else 180, 1.0)
                 k += 1
+            elif H >= 3.2:             # a hanging: a wool tapestry on an iron rod, a fringe at the foot
+                c = r.rng.choice(["#6a2a2a", "#2e4a5a", "#4a5a2e", "#5a3a5a", "#7a5a2a"])
+                dz = 0.03 if wall == "n" else -0.03
+                r.box(x, 1.0, z + dz, 0.9, 1.5, 0.02, "wool_rug", c)
+                r.box(x, 1.12, z + dz * 1.4, 0.7, 1.2, 0.01, "wool_rug", "#c8a868")
+                r.box(x, 1.16, z + dz * 1.8, 0.62, 1.12, 0.01, "wool_rug", c)
+                r.cyl(x - 0.52, 2.52, z + dz * 2, 0.015, 0.015, 1.04, "cast_iron", "#2a2826", 90, yaw=90)
+                for fx in range(9):
+                    r.box(x - 0.4 + fx * 0.1, 0.92, z + dz, 0.02, 0.08, 0.01, "linen", "#c8a868")
         x += 2.7
     return gaps
 
@@ -1051,6 +1095,7 @@ def tree_court():
     r = Room("tree-court")
     m = MAZE.ROOMS[r.id]
     court_base(r, m)
+    tree_crowns(r, m)
     ivy(r, m, 8)
     moss_edges(r, m, 14)
     r.life("leaves", 5.5, 4.5, 5.5, 2.2, 0.6, 2.2)
@@ -1146,6 +1191,7 @@ def orchard_court():
     m = MAZE.ROOMS[r.id]
     court_base(r, m, "monastery_stone_floor", "#e8e2d4")
     r.mat("cup", "plain", "#efe8dc")
+    tree_crowns(r, m)
     ivy(r, m, 8)
     moss_edges(r, m, 10)
     # the supper nobody cleared: teapot, bowls of apples, a loaf, candles burnt low
@@ -1286,7 +1332,8 @@ def sea_terrace():
         r.cyl(x, 0.5, z, 0.4, 0.4, 0.04, "plain", "#4a3828")
         r.cyl(x, 0.5, z, 0.05, 0.035, 1.1, "dark_wood")
         for k, (dx, dy, dz, rr) in enumerate([(0, 1.85, 0, 0.55), (0.3, 1.6, 0.2, 0.4), (-0.3, 1.65, -0.15, 0.42)]):
-            r.ball(x + dx, dy - rr, z + dz, rr, "plain", ["#4e6e38", "#5a7c40", "#466432"][k])
+            r.ball(x + dx, dy - rr, z + dz, rr * 0.92, "plain", "#2f4a24")
+            leafy(r, x + dx, dy, z + dz, rr, cols=["#3f6a2e", "#4c7836", "#5a8640", "#466e30"], dense=120)
         for k in range(7):
             a = k * 0.9 + x
             r.ball(x + math.cos(a) * 0.5, 1.25 + (k % 3) * 0.12, z + math.sin(a) * 0.5, 0.05, "plain", "#e8c830")

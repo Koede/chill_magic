@@ -55,6 +55,8 @@ func setup(r: Node3D, rid: String) -> void:
 		_box(b)
 	for c in spec.get("cyls", []):
 		_cyl(c)
+	if spec.has("leaves"):
+		_leaves(spec.leaves)
 	for p in spec.get("props", []):
 		_prop(p)
 	for l in spec.get("lights", []):
@@ -136,6 +138,34 @@ func _box(b: Array) -> MeshInstance3D:
 	if b.size() > 9 and b[9]:
 		_block_rect(b[0], b[2], b[3], b[5], mi.rotation.y)
 	return mi
+
+## leaves: [x, y, z, size, yaw deg, tilt deg, colour, outward x, y, z] each; all of a room's leaves are one mesh (one draw, not a thousand)
+func _leaves(arr: Array) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for l in arr:
+		var b := Basis(Vector3.UP, deg_to_rad(float(l[4]))) * Basis(Vector3.RIGHT, deg_to_rad(float(l[5])))
+		var o := Vector3(l[0], l[1], l[2])
+		var w: float = float(l[3]) * 0.5
+		var h: float = float(l[3]) * 0.35
+		var c := Color(str(l[6]))
+		var n: Vector3 = (Vector3(l[7], l[8], l[9]) + Vector3.UP * 0.3).normalized() if l.size() > 9 else b * Vector3.BACK      # the crown's own outward: lit as one round crown
+		var q := [o + b * Vector3(-w, -h * 0.6, 0), o + b * Vector3(w, -h * 0.6, 0), o + b * Vector3(w * 0.6, h, 0), o + b * Vector3(-w * 0.6, h, 0)]
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_color(c)
+			st.set_normal(n)
+			st.add_vertex(q[i])
+	var mi := MeshInstance3D.new()
+	mi.name = "leaves"
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.75
+	m.resource_name = "polish_leaves"
+	mi.material_override = m
+	add_child(mi, true)
 
 ## [x, y, z, bottom radius, top radius, h, texture, tint, tilt x deg, name, solid]: y is the bottom; a ball when h is 0
 func _cyl(c: Array) -> void:
