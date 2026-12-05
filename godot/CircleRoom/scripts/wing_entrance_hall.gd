@@ -456,7 +456,7 @@ func _ask() -> void:
 	rows.add_child(line)
 	var foot := Label.new()
 	foot.text = "Enter to say them, Esc to leave them dozing"
-	room._label(foot, 14)
+	room._label(foot, 16)
 	rows.add_child(foot)
 	ask_box.add_child(rows)
 	room.ui.add_child(ask_box)
