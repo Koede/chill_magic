@@ -726,6 +726,8 @@ def build(rid, r):
         ev = [{"t": 0, "type": "secret", "text": say, "journal": secret}] if secret else [{"t": 0, "type": "toast", "text": say}]
         ix.append({"label": label, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0, "pos": [x, y, z],
                    "steps": [{"dur": 0.8, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": label}]})
+    for seat in r.get("seats", []):      # seats you really sit on (make_simple_rooms.sit_ix)
+        ix.append(M.sit_ix(*seat))
     first = doors_json[r["doors"][0][0]]["arrive"]
     kit = "court" if court else "halls"
     moods = []

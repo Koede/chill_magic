@@ -41,7 +41,11 @@ ROOMS = {
         floor="#5a3a28", wall="#6e5a46", light="#ffbe78",
         props=[("desk", 3.2, 1.5, 2.4, 1.1, 0.8, "#4a3020", 0), ("chair", 3.2, 0.7, 0.6, 0.6, 1.0, "#3a2a20", 0),
                ("bookcase", 0.4, 2.8, 0.4, 3.6, 2.6, "#4a3020", 0), ("globe", 5.2, 1.0, 0.7, 0.7, 1.2, "#7a6a3a", 0),
-               ("armchair", 5.2, 4.2, 0.9, 0.9, 0.9, "#6a2a2a", 0), ("rug", 3.2, 3.2, 3.0, 2.0, 0.02, "#7a3030", 0)]),
+               ("armchair", 1.4, 3.7, 0.85, 0.85, 0.9, "#6a2a2a", 0), ("armchair2", 3.3, 3.7, 0.85, 0.85, 0.9, "#6a2a2a", 0),
+               ("hearth", 2.2, 5.27, 1.6, 0.45, 1.25, "#8a8070", 0), ("rug", 3.2, 3.2, 3.0, 2.0, 0.02, "#7a3030", 0)],
+        seats=[("sit at the Headmaster's desk", 3.2, 0.62, 0.48, 3.1416, "The chair creaks in the exact key of a man who has said 'come in' ten thousand times. The blotter is covered in tiny drawn fish."),
+               ("sit in the armchair by the fire", 1.4, 3.6, 0.45, -2.8, "It has the shape of someone much larger than you. The fire pops, and the clock ticks a little slower."),
+               ("sit in the other armchair", 3.3, 3.6, 0.45, 2.8, "The cushion sighs. On the arm, a ring of old tea and a pencil stub, sharpened with a knife.")]),
     "bell-tower": dict(title="The Bell Tower", where="The top of the north tower", W=4.5, D=4.5, H=4.5,
         intro="The great bell hangs above, and the clockwork ticks beside you.",
         floor="#6a6a68", wall="#8a8a84", light="#ffd090",
@@ -57,7 +61,9 @@ ROOMS = {
         intro="Pigeonholes to the ceiling, a scale, and a stack of parcels tied in string.",
         floor="#6a4a34", wall="#a08a68", light="#ffc878",
         props=[("pigeonholes", 2.25, 0.3, 3.6, 0.4, 2.4, "#5a4030", 0), ("counter", 2.25, 2.0, 2.6, 0.7, 1.0, "#7a5a38", 0),
-               ("parcels", 0.8, 3.3, 1.0, 0.8, 0.7, "#b09468", 0), ("scale", 3.0, 2.0, 0.4, 0.4, 1.2, "#a07a30", 1.0)]),
+               ("parcels", 0.8, 3.3, 1.0, 0.8, 0.7, "#b09468", 0), ("scale", 3.0, 2.0, 0.4, 0.4, 1.2, "#a07a30", 1.0),
+               ("bench", 2.2, 3.78, 0.9, 0.4, 0.45, "#6d4e30", 0)],
+        seats=[("sit on the waiting bench", 2.2, 3.72, 0.45, 0.0, "The bench is worn smooth by people waiting for letters. Rain ticks on the little window, and a pigeon shuffles along the top of the pigeonholes.")]),
     "cove-hut": dict(title="The Cove Hut", where="On the shingle, below the cliff path", W=4.5, D=4.0, H=2.8,
         intro="Crab pots stacked to the rafters and a kettle always on.",
         floor="#6a5a46", wall="#7a6a58", light="#ffd090",
@@ -65,6 +71,18 @@ ROOMS = {
                ("table", 2.2, 2.8, 1.4, 0.8, 0.8, "#7a5a38", 0), ("net", 0.2, 2.8, 0.1, 2.0, 1.8, "#9a9060", 0.4),
                ("bunk", 3.9, 3.2, 1.2, 1.4, 0.6, "#6a3a30", 0)]),
 }
+
+
+def sit_ix(label, x, z, seat_y, yaw, say=None, secret=None, pitch=-0.12):
+    """A seat you really sit on (mode "sit", as the web kitchen's benches): you are eased down to an eye 0.68 m over the
+    seat at (x, z), facing yaw (0 north, pi south), and any walk key stands you up again. say/secret: what it tells you."""
+    eye = round(seat_y + 0.68, 3)
+    ev = [{"t": 0, "type": "secret", "text": say, "journal": secret}] if secret else ([{"t": 0, "type": "toast", "text": say}] if say else [])
+    return {"label": label, "enabled": True, "kind": "point", "range": 2.6, "loop": 0, "cone": 0.6, "wide": False, "level": 0,
+            "pos": [x, round(seat_y + 0.25, 3), z],
+            "steps": [{"dur": 1.0, "tracks": [], "lights": [], "events": ev, "labels": {}, "enabled": {}, "mode": "sit", "level": 0,
+                       "cam": [[0, x, round(eye + 0.45, 3), z, yaw, 0], [0.5, x, eye, z, yaw, pitch]],
+                       "view": {"x": x, "y": eye, "z": z, "yaw": yaw, "pitch": pitch, "fov": 66}, "label": label}]}
 
 
 class Glb:
@@ -174,12 +192,14 @@ def build(rid, r):
            "pos": [door[0], 1.0, door[1] - 0.2],
            "steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [{"t": 0, "type": "go", "to": "circle"}], "labels": {},
                       "enabled": {}, "mode": "walk", "level": 0, "label": label}]}]
+    for seat in r.get("seats", []):      # (label, x, z, seat height, yaw[, what it says])
+        ix.append(sit_ix(*seat))
     data = {"id": rid, "kit": "halls", "title": r["title"], "where": r["where"], "intro": r["intro"], "physical": False,
             "spawn": {"x": door[0], "z": D - 1.0, "yaw": 3.14159, "pitch": 0.0}, "eye": 1.6, "walk": 1.7, "run": 3.1, "fov": 70,
             "env": None, "grid": {"cell": CELL, "x0": 0, "z0": 0, "nx": nx, "nz": nz, "levels": [{"y": 0, "cells": "".join(cells)}], "heights": []},
             "named": {}, "start": {"exposure": 1.0, "bg": [0.02, 0.015, 0.012]}, "lights": lights, "glows": [], "sprites": [], "points": [],
             "lines": [], "instances": [], "shaders": [], "spins": [], "sways": [], "hidden": [],
-            "labels": [label], "enabled": [True], "ix": ix, "moods": []}
+            "labels": [i["label"] for i in ix], "enabled": [True] * len(ix), "ix": ix, "moods": []}
     (OUT / f"{rid}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (OUT.parents[1] / "scenes/wings" / f"{rid}.tscn").write_text(scene)
