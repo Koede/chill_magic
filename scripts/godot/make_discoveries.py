@@ -217,6 +217,92 @@ CHAINS = [
      "reward": {"name": "pressed violet", "text": "A violet pressed flat in wax paper, with a little card: for the person who makes our tower feel like home. Two signatures, and one small drawn heart that someone has tried to rub out.", "tint": [0.6, 0.45, 0.8]}},
 ]
 
+# ---------------------------------------------------------------- the rooms built later (5 Dec 2026, the lived-in pass)
+# Their own notes, curios, plaques, carvings, two secrets and a riddle each are in scripts/godot/discover_rooms.json; the
+# castle's working magic and a Finding Charm are given here. They are made after everything above, with their own random
+# numbers, so the eight first rooms come out exactly as before.
+NEW_ROOMS = ["kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",
+             "fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth",
+             "orchard-court", "founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]
+NEW_MAGIC = {
+    "kitchen": ["teacup", "broom", "candles", "hourglass"], "laundry": ["broom", "cloudjar", "chime"], "infirmary": ["motejar", "musicbox", "teacup"],
+    "headmaster-office": ["orrery", "quill", "inkwell", "hourglass", "key"], "bell-tower": ["bell", "hourglass", "compass"],
+    "boathouse": ["compass", "lamp", "chime"], "post-room": ["bird", "quill", "inkwell"], "cove-hut": ["teacup", "lamp", "compass"],
+    "fountain-court": ["chime", "globe", "bird"], "tree-court": ["chime", "motejar", "bird"], "apiary-court": ["motejar", "fern", "chime"],
+    "cloister-walk": ["candles", "lamp", "musicbox"], "west-corridor": ["compass", "lamp", "hourglass"], "lantern-alcoves": ["lamp", "candles", "bird"],
+    "herb-garth": ["fern", "cloudjar", "broom"], "orchard-court": ["teacup", "musicbox", "bird"], "founders-court": ["hourglass", "chime", "globe"],
+    "washing-court": ["broom", "cloudjar", "bird"], "sea-terrace": ["compass", "chime", "globe"], "cliff-garden": ["fern", "compass", "chime"],
+    "moonwell-pavilion": ["orrery", "globe", "motejar", "musicbox"],
+}
+NEW_PORTRAITS = {
+    "headmaster-office": [("Headmaster Cornelius Strand", [0.25, 0.18, 0.12], ["Is that the bell? It is never the bell. Go back to sleep.", "The sea has been in that window for four hundred years. It has not once asked to leave.", "Fenwright keeps my chair warm. Badly, but warm."])],
+    "cloister-walk": [("Sister Agathe of the Lamps", [0.2, 0.22, 0.3], ["Walk softly. The stones remember every footstep, and they gossip.", "Third window seat from the end. The warm one. You are welcome.", "In my day we lit these by hand. Now they light themselves and take the credit."])],
+}
+
+
+def new_rooms(rooms, caps):
+    rng2 = random.Random(1205)
+    text = load("scripts/godot/discover_rooms.json")["rooms"]
+    for room in NEW_ROOMS:
+        ex = text.get(room)
+        if ex is None:
+            continue
+        rooms[room] = []
+        f = SPOTS / f"{room}.json"
+        sp = json.loads(f.read_text()) if f.exists() else {"surface": [], "wall": [], "floor": []}
+        caps[room] = {k: len(v) for k, v in sp.items()}
+        add = rooms[room].append
+        for i, sec in enumerate(ex.get("secrets", [])):
+            it = extra_secret(sec, 0)
+            it["id"] = f"N_{room}_{i}"
+            add(it)
+        rd = ex.get("riddle")
+        if rd:
+            words = list(rd["decoys"][:3]) + [rd["answer"]]
+            rng2.shuffle(words)
+            add({"id": f"riddle_{room}", "kind": "secret", "title": "A riddle box", "mech": "riddlebox",
+                 "dials": [words], "code": [words.index(rd["answer"])], "dial_after": 1,
+                 "journal": f"Answered a riddle box: {rd['answer']}.", "opens": "The dial settles on the answer with a satisfied click, and the lid springs.",
+                 "steps": [{"on_mech": True, "label": "read the riddle on the lid", "again": "read the riddle again", "say": "",
+                            "pages": [f"[i]Engraved on the brass lid:[/i]\n\n[b]{esc(rd['riddle'])}[/b]\n\n[i]And scratched underneath, by someone who gave up: {esc(rd['hint'])}[/i]"]}],
+                 "reward": {"name": rng2.choice(["glass marble", "silver button", "brass token", "lucky pebble", "sea-glass bead", "small crystal"]),
+                            "text": f"The answer was {rd['answer']}. Inside the box, on a scrap of velvet, the prize every riddle box in Wrenhaven holds: something small, kept because someone thought you might like it."}})
+        add({"id": f"charm_{room}", "kind": "charm", "prop": "scroll", "spot": "surface", "label": "unroll the little scroll",
+             "say": "A Finding Charm, for the curious. You read it under your breath, and small hidden things nearby glint for a moment, as if caught.",
+             "journal": "Learned the Finding Charm: it makes hidden things glint, briefly."})
+        nice = room.replace("-", " ")
+        for m in NEW_MAGIC.get(room, []):
+            name, label, spot, lines = MAGIC[m]
+            it = {"id": f"magic_{room}_{m}", "kind": "magic", "prop": m, "spot": spot, "label": label, "name": name,
+                  "journal": f"In the {nice}: {name}."}
+            if m == "quill":
+                it["lines"] = rng2.sample(QUILL_LINES, 8)
+            elif m == "teacup":
+                it["lines"] = [f"The cup fills itself with {t['name']}. {t['tasting_note']}" for t in rng2.sample(TEA, 6)]
+            else:
+                it["lines"] = lines
+            if m in ("lamp", "teacup"):
+                it["tint"] = [0.85, 0.88, 0.95]
+            add(it)
+        for name, tint, lines in NEW_PORTRAITS.get(room, []):
+            add({"id": f"portrait_{room}_{name.split()[-1].lower()}", "kind": "magic", "prop": "portrait", "spot": "wall",
+                 "label": "wake the portrait", "text3d": name, "tint": tint, "lines": [f"{name}, yawning: {l}" for l in lines],
+                 "journal": f"Woke the portrait of {name}."})
+        for j, n in enumerate(ex.get("notes", [])):
+            add({"id": f"xnote_{room}_{j}", "kind": "read", "prop": "letter" if j % 3 == 2 else "note", "spot": "surface",
+                 "label": "read the letter" if j % 3 == 2 else "read the note", "pages": [page_note(n)]})
+        for j, c in enumerate(ex.get("curios", [])):
+            add({"id": f"curio_{room}_{j}", "kind": "curio", "prop": "curio", "spot": "surface", "name": c["name"], "label": c["label"].lower(),
+                 "say": c["text"], "journal": f"Found {c['name']}."})
+        for j, pq in enumerate(ex.get("plaques", [])):
+            add({"id": f"plaque_{room}_{j}", "kind": "read", "prop": "plaque" if j % 2 == 0 else "sign", "spot": "wall", "text3d": pq,
+                 "label": "read the plaque" if j % 2 == 0 else "read the sign", "pages": [f"[i]Engraved:[/i]\n\n[b]{esc(pq)}[/b]"]})
+        for j, g in enumerate(ex.get("graffiti", [])):
+            prop = "carving" if j % 2 == 0 else "chalk"
+            add({"id": f"graf_{room}_{j}", "kind": "read", "prop": prop, "spot": "wall", "text3d": g,
+                 "label": "read the carving" if prop == "carving" else "read the chalk", "pages": [f"[i]{'Carved' if prop == 'carving' else 'Chalked'}, a long time ago:[/i]\n\n{esc(g)}"]})
+
+
 # riddle boxes: a riddle on the lid, one dial of words
 RIDDLE_ROOMS = ["circle", "entrance-hall", "dining-hall", "library", "observatory", "potion-lab", "greenhouse", "garden"]
 REWARD_BY_KIND = {"story": ("folded letter", [0.9, 0.85, 0.7]), "view": ("little painted view", [0.5, 0.65, 0.8]),
@@ -473,6 +559,8 @@ def main():
     z = 2.25 - 0.17
     rooms["circle"].insert(0, {"id": "curio_shelf", "kind": "shelf", "shelf": True, "label": "",
                                "at": [round(1.36 + z * math.cos(a), 3), 1.05, round(1.2 - z * math.sin(a), 3), round(math.atan2(-math.cos(a), math.sin(a)), 4)]})
+
+    new_rooms(rooms, caps)
 
     # what makes a room itself comes before the castle's general paper
     def rank(it):

@@ -372,6 +372,9 @@ func _wing(id: String) -> void:
 		await _level("%s, %s" % [id, room.data.moods[i].id])
 	var air = room.air
 	for k in air.due.size():
+		if room.data.moods.is_empty():      # a room with no moods (the little rooms, the labyrinth's walks): once, as it is
+			air.due[k] = 0.0
+			await frames(2)
 		for m in room.data.moods.size():
 			room.set_mood(m, true)
 			air.due[k] = 0.0
