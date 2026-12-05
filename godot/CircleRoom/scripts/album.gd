@@ -382,7 +382,7 @@ func _ui() -> void:
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inside.add_child(caption)
 	date.add_theme_font_override("font", font)
-	date.add_theme_font_size_override("font_size", 15)
+	date.add_theme_font_size_override("font_size", 16)
 	date.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	inside.add_child(date)
 	strip.alignment = BoxContainer.ALIGNMENT_CENTER
