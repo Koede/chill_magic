@@ -9,6 +9,7 @@ var resting := {}      # node id -> its sway, kept aside while the spoons rest
 
 func setup(r: Node3D) -> void:
 	room = r
+	hide_aim_boxes()
 	var i := spoons_thing()
 	if i < 0:
 		return
@@ -24,6 +25,25 @@ func setup(r: Node3D) -> void:
 		aim.set_meta("sight_skip", true)
 		room.nodes[n].add_child(aim)
 		room.player.meshes[i].append(aim)
+
+## The web game aims at plain invisible boxes: one across the arch to the dining hall and one on each bench seat. The
+## export keeps them as white slabs, so they are hidden and kept only for aiming.
+func hide_aim_boxes() -> void:
+	for ix in room.data.ix:
+		var label := str(ix.label)
+		if label != "sit on the bench" and not label.contains("walk through to the dining hall"):
+			continue
+		var root := str(ix.get("root", ""))
+		if not room.nodes.has(root):
+			continue
+		var n: Node = room.nodes[root]
+		var stack: Array = [n]
+		while not stack.is_empty():
+			var c: Node = stack.pop_back()
+			if c is MeshInstance3D:
+				c.visible = false
+				c.set_meta("aim_hidden", true)
+			stack.append_array(c.get_children())
 
 func spoons_thing() -> int:
 	for i in room.data.ix.size():
