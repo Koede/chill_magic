@@ -43,7 +43,7 @@ func here() -> Node:
 func arrive(path: String, was: int, seconds := 60.0) -> bool:
 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)     # rooms load in real time, however fast the check runs
 	while Time.get_ticks_msec() < until:
-		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and here().get("player") != null and not Loading.showing:
+		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and (here().get("player") != null or path.ends_with("rooftops.tscn")) and not Loading.showing:
 			await frames(8)
 			return true
 		await frames(1)
@@ -139,6 +139,7 @@ func stand_at(i: int) -> bool:
 		me.force_update_transform()
 		if me.look() == i:
 			return true
+	print("STAND %s: thing %d at %s, %d floor cells from %s, nearest looks at %s" % [r.id, i, at, cells.size(), me.pos, me.look()])
 	return false
 
 ## through a door into the tower: you stand in the hallway by that way, facing home, and the way beside you leads back
@@ -173,7 +174,13 @@ func hallway(back: Node, id: String, name_: String, d: Dictionary, scene: String
 func _ready() -> void:
 	await wait(1.0)
 	var rooms := Castle.layout().rooms as Dictionary
+	var only: Array = []      # -- --castletest --only=a,b walks the doors of those rooms alone (the stranded check then reports them only)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7).split(",")
 	for id in rooms:
+		if not only.is_empty() and not id in only:
+			continue
 		if not ResourceLoader.exists(rooms[id].scene) or not rooms[id].doors.values().any(func(d): return Castle.live(id, d) and d.has("thing")):
 			continue
 		leads[id] = []
@@ -221,6 +228,10 @@ func _ready() -> void:
 			ok("%s/%s leads to %s" % [id, name_, to], true)
 			if to == "circle":
 				await hallway(back, id, name_, d, rooms[id].scene)
+			elif to == "rooftops":
+				# the roofs walk on their own (rooftop_check.gd walks their doors back); here it is enough that you get there
+				leads[id].erase(to)
+				leads[id].append("circle")      # the roofs' stair-turret door goes down into Wren Tower
 			else:
 				var spot: Array = Castle.door(d.to).get("arrive", [])
 				var me = back.player

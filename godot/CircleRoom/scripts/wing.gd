@@ -7,7 +7,9 @@ const RainyDay := preload("res://scripts/rainy_day.gd")
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
-	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut"]    # the last eight: scripts/godot/make_simple_rooms.py
+	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",    # these eight: scripts/godot/make_simple_rooms.py
+	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
+	"founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]    # these thirteen: scripts/godot/make_maze_rooms.py (the labyrinth)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
@@ -22,6 +24,7 @@ const AMBIENT := {
 	# the garden is never silent: the sea below the cliff (garden.js: sound sea .35) under every hour and weather
 	"garden": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]],
 		"rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"fountain-court": {"": [["../sea_surf_distant", -24.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"library": {"": [["fire/fire_hearth", -12.0], ["castle/clock_tick", -22.0]], "drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]]},
 	"entrance-hall": {"drizzle": [["rain/rain_window_drizzle", -10.0]], "rain": [["rain/rain_window_steady", -9.0]], "storm": [["rain/rain_window_storm", -8.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -12.0]], "time_day": [["rain/rain_window_drizzle", -12.0]], "time_gold": [["rain/rain_window_drizzle", -12.0]]},
@@ -135,7 +138,7 @@ func _ready() -> void:
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
-			if data.moods[i].id == "time_golden":
+			if data.moods[i].id == ("time_moon" if data.get("night", false) else "time_golden"):
 				start = i
 	elif id in ["library", "entrance-hall", "dining-hall"]:
 		start = 1
