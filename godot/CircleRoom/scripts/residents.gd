@@ -24,6 +24,7 @@ var talked := {}                        # id -> how many times you have talked t
 var last_talked := ""                   # who you spoke to last: they say goodbye when you walk off
 var _bye_armed := false
 var said := {}                          # id -> lines already said, so they do not repeat until all are used
+var overheard                           # overheard.gd: their talk with each other
 var rainy := false                      # the castle's weather (rainy_day.gd): people keep to different rooms when it rains
 var all := []                           # every resident in the data, as written (dry-day placement, plus "rain" where it changes)
 var moves := {}                         # id -> "in" or "out": someone waiting to come in out of the rain or go back out, until you are not looking
@@ -56,6 +57,11 @@ func setup(r, id := "circle") -> void:
 		records.append(rec)
 		_place(rec)
 	_register_talk()
+	if not Slot.has(self, "--nooverheard"):      # what they say to each other when you are near (overheard.gd)
+		overheard = load("res://scripts/overheard.gd").new()
+		overheard.name = "Overheard"
+		add_child(overheard)
+		overheard.setup(self)
 
 ## A resident as they stand in the current weather: on a rainy day whatever "rain" says replaces the room, spot, facing,
 ## pose and stroll (the line is kept as "rain_line"); otherwise the record as written.
