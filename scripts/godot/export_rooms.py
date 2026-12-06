@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "godot" / "CircleRoom"
 OUT = GAME / "model" / "wings"
-ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall", "kitchen", "elenwes-room"]
+ROOMS = ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall", "kitchen", "study", "elenwes-room"]
 ALLOWED = {f"{r}.{e}" for r in ROOMS for e in ("glb", "json")}
 INJECT = b'<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="/scripts/godot/export_rooms_page.js";document.body.appendChild(s)})</script>'
 
