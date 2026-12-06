@@ -883,7 +883,7 @@ func _event(e: Dictionary) -> void:
 	elif e.type == "secret":
 		secrets[e.text] = true
 		keep(e.get("journal", e.text))
-		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
+		found.text = "✦"
 		say(e.text, 6.0)
 		if extra != null and extra.has_method("secret"):
 			extra.secret(e.text)
@@ -918,7 +918,7 @@ func _recall() -> void:
 	for s in memory[id].get("secrets", []):
 		secrets[s] = true
 	if not secrets.is_empty():
-		found.text = "✦ %d secret%s found" % [secrets.size(), "s" if secrets.size() > 1 else ""]
+		found.text = "✦"
 	if extra != null and extra.has_method("recalled"):
 		extra.recalled()
 
