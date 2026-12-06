@@ -33,8 +33,23 @@ func _ready() -> void:
 		if res != null:
 			for id in res.people:
 				var fig: Node3D = res.people[id]
+				for idle in fig.get_children():
+					if idle.get("wander") != null:
+						idle.wander = 0.0              # stand still for the picture (a stroller would be caught walking off)
+						idle.queue.clear()
+						idle.walking = false
+				var aim := fig.global_position + Vector3(0, 1.2, 0)
 				var fwd := -fig.global_transform.basis.z
-				shots.append([fig.global_position + fwd * 2.6 + Vector3(0, 1.45, 0), fig.global_position + Vector3(0, 1.2, 0), id])
+				var eye := fig.global_position + fwd * 2.6 + Vector3(0, 1.45, 0)
+				# facing a wall or a window: walk the camera round her until nothing solid is between
+				for k in 8:
+					var dir := fwd.rotated(Vector3.UP, deg_to_rad(40.0 * ((k + 1) / 2) * (1 if k % 2 == 0 else -1)))
+					var at := fig.global_position + dir * 2.6 + Vector3(0, 1.45, 0)
+					var q := PhysicsRayQueryParameters3D.create(aim, at)
+					if room.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+						eye = at
+						break
+				shots.append([eye, aim, id])
 	var i := 0
 	for s in shots:
 		var c := Camera3D.new()

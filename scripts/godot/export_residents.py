@@ -181,6 +181,21 @@ def rain_for(id_):
     return None
 
 
+# The VRoid models (PR #239) under a file name that is not the resident's id.
+MODEL = {"ross": "dagny"}
+
+# Fixes residents.gd makes to a VRoid model when it loads ("fix"): "tint" multiplies the colour of every surface whose
+# material name holds the key (names as `godot ... res://scenes/npc_lineup.tscn -- --mats` prints them), "height" scales
+# the figure to stand that tall. Colours follow docs/npc_vroid_sheets.md.
+FIX = {
+    "brandt":    {"tint": {"Bottoms": "#4a3c2c", "Shoes": "#4a3426"}},    # the export's trousers were pale lilac; the sheet says dark brown, and boots for a lab
+    "fenwright": {"tint": {"Shoes": "#4a3a2e"}},                           # white trainers under a tweed cardigan: brown brogues
+    "reed":      {"tint": {"Bottoms": "#5a5044", "Body_00_SKIN": "#f2d8c2", "Face_00_SKIN": "#f2d8c2"}},   # pale patterned trousers on a gardener: earth brown; outdoors all day
+    "tolliver":  {"tint": {"Body_00_SKIN": "#ecceb4", "Face_00_SKIN": "#ecceb4"}},                    # a weathered old sailor
+    "hesketh":   {"tint": {"Body_00_SKIN": "#fde2d8", "Face_00_SKIN": "#fde2d8"}},                    # broad and rosy
+}
+
+
 def main():
     out = {"schema_version": 1, "residents": []}
     for id_, p in PLACE.items():
@@ -192,7 +207,7 @@ def main():
             "name": src["name"],
             "role": src.get("role", ""),
             "age": age,
-            "model": f"res://model/folk/{id_}.glb",
+            "model": f"res://model/folk/{MODEL.get(id_, id_)}.glb",
             "room": p["room"],
             "fallback": p.get("fallback", ""),
             "spot": p["spot"],
@@ -204,6 +219,7 @@ def main():
             "wander": p.get("patrol"),
             "rain": rain_for(id_),
             "alt": day_of(id_) or None,
+            "fix": FIX.get(id_),
             "ready": p.get("ready", True),   # false holds the figure back from the room until it passes its look check
             "note": p["note"],
             "personality": src.get("personality", ""),
