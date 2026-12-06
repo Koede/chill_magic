@@ -512,14 +512,22 @@
     },
     "study": {
      "thing": "open the Study door",
-     "closed": "The Study door sticks. Another night.",
      "sign_at": [
       -2.2,
       7.15,
       -1.28,
       0
      ],
-     "sign": "The Study"
+     "sign": "The Study",
+     "live": true,
+     "to": "study/library",
+     "label": "go in to the Study",
+     "arrive": [
+      -2.2,
+      -0.7,
+      3.1416,
+      1
+     ]
     },
     "elenwe": {
      "thing": "knock at Elenw",
@@ -3197,6 +3205,47 @@
      ],
      "to": "library/charms",
      "label": "go out to the library gallery"
+    }
+   }
+  },
+  "study": {
+   "title": "The Study",
+   "live": true,
+   "scene": "res://scenes/wings/study.tscn",
+   "at": [
+    -3.15,
+    7.6,
+    -6.8
+   ],
+   "size": [
+    5.0,
+    3.6,
+    5.5
+   ],
+   "doors": {
+    "library": {
+     "thing": "open the door to the gallery",
+     "to": "library/study",
+     "label": "go out to the Library gallery",
+     "live": true,
+     "arrive": [
+      1.2,
+      1.52,
+      -1.9635,
+      0
+     ]
+    },
+    "rain": {
+     "thing": "open the blue-green door",
+     "to": "rain-room/common",
+     "label": "go through to the Rain Room",
+     "live": true,
+     "arrive": [
+      1.2,
+      2.48,
+      -0.7854,
+      0
+     ]
     }
    }
   }
