@@ -22,6 +22,7 @@
    "wander": null,
    "rain": null,
    "alt": null,
+   "fix": null,
    "ready": true,
    "note": "Kitchen range and bed in the castle; in the circle room until the kitchen is built.",
    "personality": "Lazy, nosy and sure of his place. Leads you to secrets by sitting in front of them and waiting. Never hurries, never apologises.",
@@ -229,6 +230,7 @@
    "wander": null,
    "rain": null,
    "alt": null,
+   "fix": null,
    "ready": false,
    "note": "Observatory perch; the library rafters are a second perch.",
    "personality": "Dignified, sleepy by day and sharp by night. Carries notes between residents and takes the job very seriously. Hoots at the right constellation.",
@@ -465,6 +467,11 @@
      "note": "Library afternoons by the fire."
     }
    ],
+   "fix": {
+    "tint": {
+     "Shoes": "#4a3a2e"
+    }
+   },
    "ready": true,
    "note": "His office in the morning; library afternoons (12 to 6), in front of the fire he is half-asleep beside.",
    "personality": "Absent-minded, kindly and full of half-finished stories. Loves puns and tide tables.",
@@ -683,6 +690,12 @@
    "wander": 1.2,
    "rain": null,
    "alt": null,
+   "fix": {
+    "tint": {
+     "Bottoms": "#4a3c2c",
+     "Shoes": "#4a3426"
+    }
+   },
    "ready": true,
    "note": "Potion Lab, bench six.",
    "personality": "Competent and steady with flames. Stammers when excited, and is a bit proud of being the careful one in a school of show-offs.",
@@ -930,6 +943,12 @@
      "note": "Picking windfalls for the crumble."
     }
    ],
+   "fix": {
+    "tint": {
+     "Body_00_SKIN": "#fde2d8",
+     "Face_00_SKIN": "#fde2d8"
+    }
+   },
    "ready": true,
    "note": "The kitchen range is hers; at lunch (11 to 2) she is at the Dining Hall serving hatch with the plates.",
    "personality": "Bustling, warm and bossy about eating. Generous with seconds. Born in a fishing village down the coast.",
@@ -1177,6 +1196,7 @@
      "note": "Listening to the old tree creak."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The bell tower, winding the clockwork; she checks the library clock 9 to 11.",
    "personality": "Cheerful, bright and a little bit daft in a lovely way. Whistles all day and treats the clock like a grumpy relative.",
@@ -1394,6 +1414,7 @@
    "wander": 1.2,
    "rain": null,
    "alt": null,
+   "fix": null,
    "ready": true,
    "note": "The bindery in the old wing is not built; the library tables are where she works.",
    "personality": "Patient, warm and precise. Loves a good spine and a bad binding even more. Calm company, and a bit of a gossip about books.",
@@ -1627,6 +1648,7 @@
      "note": "Supper."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "Alchemy practice at the potion lab bench; at supper (5 to 8 pm) in the Dining Hall.",
    "personality": "Enthusiastic, kind and a little chaotic. Adores mushrooms and plays the spoons badly and loudly. Hopeless with spells, brilliant with plants.",
@@ -1818,7 +1840,7 @@
    "name": "Dagny Ross",
    "role": "Student, prankster",
    "age": "18",
-   "model": "res://model/folk/ross.glb",
+   "model": "res://model/folk/dagny.glb",
    "room": "entrance-hall",
    "fallback": "",
    "spot": [
@@ -1857,6 +1879,7 @@
     "line": "I like to watch the rain on the long windows. Nobody has told me not to, yet."
    },
    "alt": null,
+   "fix": null,
    "ready": true,
    "note": "Wherever she has been told not to be: by the hidden stair.",
    "personality": "Sharp-tongued, honest and loyal to her friends. Pranks are harmless, and she has a strict personal code about never upsetting anyone who doesn't deserve it.",
@@ -2089,6 +2112,7 @@
      "note": "Her diary, in the second alcove."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The gallery corridor with her diary; the library door to Elenwë's is close.",
    "personality": "Homesick, funny and open about it. Writes everything down and reads it aloud at dinner, bravely. Warm to anyone who listens.",
@@ -2338,6 +2362,7 @@
      "note": "The moonwell, before the stars are high enough."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The Observatory, on clear nights.",
    "personality": "Sweet, anxious and very serious about the stars. Counts everything. Worries about exams, then forgets to worry while looking up.",
@@ -2570,6 +2595,7 @@
      "note": "The cloister window seat, writing."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The library window seats, writing on the back of notes.",
    "personality": "Quiet, observant and tender. Writes rain poems, mostly for no one. Notices small things and says them aloud, gently.",
@@ -2817,6 +2843,7 @@
      "note": "Reading the sundial against her watch."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "Charms, and the library's globe and chart table between lessons; at lunch (11 to 2) in the Dining Hall.",
    "personality": "Brilliant, nervous and over-prepared. Talks very fast when she's excited and apologises for it. Loyal to her friends.",
@@ -3070,6 +3097,12 @@
      "note": "Fishing leaves out of the fountain."
     }
    ],
+   "fix": {
+    "tint": {
+     "Body_00_SKIN": "#ecceb4",
+     "Face_00_SKIN": "#ecceb4"
+    }
+   },
    "ready": true,
    "note": "Everywhere that needs fixing; in the garden he has the tool shed and the gate, and does the Entrance Hall doors at 8 to 10.",
    "personality": "Gentle giant. Fixes everything, names his tools, and is sure the pipes have moods.",
@@ -3320,6 +3353,13 @@
      "note": "Mornings in the herb garth, cutting for the kitchen."
     }
    ],
+   "fix": {
+    "tint": {
+     "Bottoms": "#5a5044",
+     "Body_00_SKIN": "#f2d8c2",
+     "Face_00_SKIN": "#f2d8c2"
+    }
+   },
    "ready": true,
    "note": "Greenhouse and garden all day.",
    "personality": "Shy, dry-humored and deeply gentle. Speaks to plants more than to people.",
@@ -3568,6 +3608,7 @@
      "note": "Checking the hives in a borrowed veil."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The greenhouse glass, with a tool roll.",
    "personality": "Precise, quiet and quietly funny. Patches what's broken and tells you exactly how long it will last. Enjoys the rain on glass more than anyone.",
@@ -3816,6 +3857,7 @@
      "note": "Very still among the thyme."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The herb garden, sitting very still among the thyme (standing for now).",
    "personality": "Enthusiastic, slightly pedantic and endlessly curious. Talks about moths as if they were old friends. Forgets lunch, never forgets a name.",
@@ -4065,6 +4107,7 @@
      "note": "Day off the door: trims the garden lamps."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "Night lamps and the cliff path; in the Entrance Hall he checks the lantern.",
    "personality": "Quiet, poetic and patient. Talks to the foghorn as if it were an old friend, and sometimes it answers.",
@@ -4311,6 +4354,7 @@
      "note": "The terrace telescope at dusk."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The observatory stair, autumn evenings: she is back at her old telescope.",
    "personality": "Wistful, dry and very funny. Studied here in the last busy years, before the wings were closed, and has come back every autumn since. Says very little, and then says exactly the right thing.",
@@ -4544,6 +4588,7 @@
      "note": "Pegging out, and scolding the wind."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The laundry, sleeves rolled, scolding the copper.",
    "personality": "Sharp-tongued, funny and fiercely fair. Knows everyone's business and keeps it, mostly.",
@@ -4761,6 +4806,7 @@
    "wander": 1.2,
    "rain": null,
    "alt": null,
+   "fix": null,
    "ready": true,
    "note": "The infirmary, checking the tonics against her list.",
    "personality": "Proper, strict and very organised. Secretly soft-hearted, and fond of anyone who sits still for a cup of tea.",
@@ -4994,6 +5040,7 @@
      "note": "The afternoon post round."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "Behind the counter of the post room, sorting the morning's letters.",
    "personality": "Brisk, bright and always in a hurry. Secretly loves carrying other people's news.",
@@ -5229,6 +5276,7 @@
      "note": "Lunch on the cliff bench, watching the boat."
     }
    ],
+   "fix": null,
    "ready": true,
    "note": "The boathouse, with the supply boat on the slip.",
    "personality": "Grumbly but warm. Counts knots and tides, and is stubbornly sure the boat is always late for reasons that are not his fault.",
@@ -5447,6 +5495,7 @@
    "wander": 0.5,
    "rain": null,
    "alt": null,
+   "fix": null,
    "ready": true,
    "note": "The cove hut: crab pots, a kettle and a bunk.",
    "personality": "Gruff, gentle and weather-wise. Doesn't say much, but everything he says is true. Respects the sea and the castle equally.",

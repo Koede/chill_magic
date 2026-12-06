@@ -82,6 +82,7 @@ func _place(rec: Dictionary) -> Node3D:
 	if ResourceLoader.exists(path):
 		inst = load(path).instantiate()
 		lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
+		dress(inst, rec)                # the data's fixes to the VRoid export (darker trousers and the like)
 	elif rec.get("look") != null and DisplayServer.get_name() != "headless":
 		# (not built headless: nothing there draws, and freeing the joined head-and-body women in the dummy renderer makes it log
 		# 'Parameter "material" is null', which the load check blames on the next scene. Not tracked down further.)
@@ -200,8 +201,12 @@ func _remove(id: String) -> void:
 	talked.erase(id)
 
 ## The VRoid figures are made in a T pose (arms out along the shoulders). Lower each upper arm to hang at the side:
-## the left arm turns +74 degrees about Z, the right -74 degrees, both about the bone's own rest pose.
-const ARM_DROP := 74.0
+## the left arm turns ARM_DROP degrees about Z, the right the other way, both about the bone's own rest pose; then a
+## relaxed standing pose: the upper arms a touch forward, the elbows a little bent, the fingers loosely curled (a T-posed
+## hand held flat reads as a mannequin). The figure faces -Z, its left arm lies along -X in the rest pose.
+const ARM_DROP := 79.0
+const ELBOW := 14.0
+const CURL := [12.0, 20.0, 16.0]        # degrees at the first, second and third finger joints
 
 static func lower_arms(inst: Node3D) -> bool:
 	var skel: Skeleton3D = null
@@ -211,13 +216,120 @@ static func lower_arms(inst: Node3D) -> bool:
 	if skel == null:
 		return false
 	var done := false
-	for pair in [["J_Bip_L_UpperArm", ARM_DROP], ["J_Bip_R_UpperArm", -ARM_DROP]]:
-		var i := skel.find_bone(pair[0])
+	for side in ["L", "R"]:
+		var k := 1.0 if side == "L" else -1.0
+		var i := skel.find_bone("J_Bip_%s_UpperArm" % side)
 		if i < 0:
 			continue
-		skel.set_bone_pose_rotation(i, Quaternion(Vector3(0, 0, 1), deg_to_rad(pair[1])))   # a delta on the rest pose
+		# a delta on the rest pose: down at the side, then 6 degrees forward
+		skel.set_bone_pose_rotation(i, Quaternion(Vector3(1, 0, 0), deg_to_rad(6)) * Quaternion(Vector3(0, 0, 1), deg_to_rad(ARM_DROP * k)))
 		done = true
+		var e := skel.find_bone("J_Bip_%s_LowerArm" % side)
+		if e >= 0:
+			skel.set_bone_pose_rotation(e, Quaternion(Vector3(0, 1, 0), deg_to_rad(-ELBOW * k)))
+		var h := skel.find_bone("J_Bip_%s_Hand" % side)
+		if h >= 0:          # the palm turned in to the thigh
+			skel.set_bone_pose_rotation(h, Quaternion(Vector3(1, 0, 0), deg_to_rad(-8 * k)))
+		for f in ["Index", "Middle", "Ring", "Little"]:
+			for j in 3:
+				var b := skel.find_bone("J_Bip_%s_%s%d" % [side, f, j + 1])
+				if b >= 0:
+					skel.set_bone_pose_rotation(b, Quaternion(Vector3(0, 0, 1), deg_to_rad(CURL[j] * k)))
+		for j in 3:
+			var tb := skel.find_bone("J_Bip_%s_Thumb%d" % [side, j + 1])
+			if tb >= 0 and j > 0:
+				skel.set_bone_pose_rotation(tb, Quaternion(Vector3(0, 1, 0), deg_to_rad(-10 * k)))
 	return done
+
+## VRoid exports its toon materials as unlit (KHR_materials_unlit): imported as is, a resident glows like a lamp in a dark
+## room and ignores candles and dusk. Make every surface lit with a soft wrap-around diffuse and no shine, so the figure
+## takes the room's light like the furniture does, the toon look kept. The eye highlight stays unlit (a catchlight).
+const SKIN_WARM := Color(1.0, 0.93, 0.88)
+
+static func _is_vroid(inst: Node3D) -> bool:
+	for m in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var src = mi.mesh.surface_get_material(0)
+			if src != null and str(src.resource_name).begins_with("N00_"):
+				return true
+	return false
+
+static func light_up(inst: Node3D) -> void:
+	if not _is_vroid(inst):
+		return                          # Pip and Bartleby are made another way and keep their own materials
+	for m in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var src = mi.get_surface_override_material(s)
+			if src == null:
+				src = mi.mesh.surface_get_material(s)
+			if not src is BaseMaterial3D:
+				continue
+			var name_ := str(src.resource_name)
+			if name_.contains("EyeHighlight"):
+				continue
+			var mat: BaseMaterial3D = src.duplicate()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+			mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+			mat.roughness = 1.0
+			mat.metallic = 0.0
+			if name_.contains("_SKIN") and mat.albedo_color.is_equal_approx(Color.WHITE):
+				mat.albedo_color = SKIN_WARM       # VRoid's default skin is paper-white once it is lit: a touch of warmth
+			if name_.contains("_FACE") or name_.contains("_EYE") or name_.contains("Face_00_SKIN"):
+				mat.disable_receive_shadows = true      # no hard nose and fringe shadows across a toon face
+			if name_.contains("MATCAP"):
+				mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+				mat.roughness = 0.35
+				mat.metallic = 0.6 if name_.contains("Frame") else 0.0
+			mi.set_surface_override_material(s, mat)
+
+## Fixes to a VRoid model from the data ("fix" in residents.json, written by export_residents.py), so a colour can be put
+## right without a round trip through VRoid Studio:
+##   tint   {material-name part: "#rrggbb"}  multiplies the texture by the colour on every surface whose material name
+##          holds that part (VRoid names them like N00_002_01_Bottoms_01_CLOTH (Instance)).
+##   height metres: the figure is scaled to stand this tall.
+static func dress(inst: Node3D, rec: Dictionary) -> void:
+	var fix = rec.get("fix")
+	if not fix is Dictionary:
+		light_up(inst)
+		return
+	var tint = fix.get("tint")
+	if tint is Dictionary:
+		for m in inst.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi.mesh == null:
+				continue
+			for s in mi.mesh.get_surface_count():
+				var src = mi.mesh.surface_get_material(s)
+				if src == null:
+					continue
+				for part in tint:
+					if str(src.resource_name).contains(part):
+						var mat: Material = src.duplicate()
+						if mat is BaseMaterial3D:
+							(mat as BaseMaterial3D).albedo_color = Color.html(tint[part])
+						elif mat is ShaderMaterial:
+							for key in ["_Color", "albedo", "_MainColor", "_ShadeColor"]:
+								if (mat as ShaderMaterial).get_shader_parameter(key) != null:
+									var k := Color.html(tint[part])
+									if key == "_ShadeColor":
+										k = k.darkened(0.35)
+									(mat as ShaderMaterial).set_shader_parameter(key, k)
+						mi.set_surface_override_material(s, mat)
+						break
+	if fix.has("height"):
+		var top := 0.0
+		for m in inst.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi.mesh != null:
+				top = maxf(top, (mi.transform * mi.get_aabb()).end.y)
+		if top > 0.5:
+			inst.scale *= float(fix.height) / top
+	light_up(inst)
 
 ## Sitting: the thighs forward, the shins down, and the whole figure lowered until the hips are on the seat (spot.y is the seat top).
 func _sit(inst: Node3D, seat_y: float) -> void:
