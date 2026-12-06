@@ -1,5 +1,7 @@
 extends Node
 const Subtitles := preload("res://scripts/subtitles.gd")
+const Weather := preload("res://scripts/weather.gd")
+const RainyDay := preload("res://scripts/rainy_day.gd")
 ## The small things to find in a room: notes, letters and books you can read, signs and old carvings, jars and tins with
 ## their labels, odd little curios, the castle's small working magic (chimes, a quill that writes, a cup that fills itself,
 ## a paper bird, a lost cloud in a jar ...), and secrets: two or three things to do in order, after which a panel, a loose
@@ -116,6 +118,8 @@ func setup(r, id: String) -> void:
 	print("DISCOVER %s: %d things, %d secrets, %d spots left" % [id, entries.size(), secrets.size(), _left()])
 	if Slot.has(self, "--discovertest"):
 		add_child(load("res://scripts/discover_check.gd").new())
+	if Slot.has(self, "--taletest"):
+		add_child(load("res://scripts/tale_check.gd").new())
 
 func _left() -> int:
 	var n := 0
@@ -335,6 +339,8 @@ func _use(it: Dictionary, n: Node3D) -> void:
 			_read(it.pages)
 		"magic":
 			_magic(it, n)
+		"tale":
+			_tale(it, n)
 		"tarot":
 			_tarot(it, n)
 		"charm":
@@ -368,7 +374,18 @@ func _show_page() -> void:
 	var foot := "[i]E, or a click, puts it down.[/i]" if pages.size() < 2 else "[i]← → page %d of %d. E puts it down.[/i]" % [page_i + 1, pages.size()]
 	h.page_text.text = str(pages[page_i]) + "\n\n" + foot
 
+var last_said := ""
+var keepsake_probe := false
+func _reset_say() -> void:
+	last_said = ""
+
+func _gift_now_for_test(it: Dictionary) -> void:
+	var g = it.get("gift")
+	if g is Dictionary and str(g.when) in _sky_keys():
+		_gift(it, g)
+
 func _say(text: String) -> void:
+	last_said = text
 	if text == "":
 		return
 	if circle:
@@ -921,6 +938,37 @@ func _prop(n: Node3D, kind: String, it: Dictionary) -> void:
 			var z := _text(n, "z", 0.001, Color(0.95, 0.92, 0.85, 0.8), Vector3(0.06, 0.1, 0.05))
 			z.name = "Z"
 			z.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		"saucer":
+			_cyl(n, 0.07, 0.045, 0.014, _mat(Color(0.92, 0.9, 0.84), 0.3), Vector3(0, 0.007, 0))
+			_cyl(n, 0.056, 0.056, 0.002, _mat(Color(0.97, 0.96, 0.9), 0.15, 0.0, 0.25), Vector3(0, 0.0145, 0))
+		"coins":
+			_cyl(n, 0.09, 0.06, 0.025, _mat(BRASS, 0.35, 0.85), Vector3(0, 0.0125, 0))
+			for i in 9:
+				var a := rng.randf() * TAU
+				var r := rng.randf() * 0.045
+				_cyl(n, 0.017, 0.017, 0.003, _mat(Color(0.8, 0.66, 0.32).lerp(Color(0.7, 0.7, 0.72), rng.randf() * 0.5), 0.3, 0.85), Vector3(cos(a) * r, 0.027 + i * 0.0012, sin(a) * r), Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, rng.randf_range(-0.3, 0.3)))
+		"shell":
+			var sm := _mat(Color(0.92, 0.78, 0.7), 0.25, 0.0, 0.1)
+			_ball(n, 0.05, sm, Vector3(0, 0.04, 0), Vector3(1.0, 0.75, 1.35))
+			_ball(n, 0.03, sm, Vector3(0.01, 0.075, -0.02))
+			_ball(n, 0.014, _mat(Color(0.98, 0.9, 0.84), 0.2), Vector3(0.015, 0.1, -0.025))
+		"mousedoor":
+			_box(n, Vector3(0.1, 0.14, 0.01), _mat(Color(0.3, 0.17, 0.09), 0.7), Vector3(0, 0.07, 0.005))
+			_ball(n, 0.05, _mat(Color(0.3, 0.17, 0.09), 0.7), Vector3(0, 0.14, 0.005), Vector3(1, 0.7, 0.2))
+			_box(n, Vector3(0.07, 0.11, 0.004), _mat(Color(0.48, 0.3, 0.16), 0.6), Vector3(0, 0.065, 0.011))
+			_ball(n, 0.006, _mat(BRASS, 0.3, 0.85), Vector3(0.022, 0.065, 0.015))
+			var gl := _box(n, Vector3(0.06, 0.003, 0.002), _mat(Color(1.0, 0.8, 0.45), 0.5, 0.0, 3.0), Vector3(0, 0.004, 0.011))
+			gl.name = "Glow"
+			gl.material_override = gl.material_override.duplicate()          # its own, so a knock lights this door only
+			_box(n, Vector3(0.11, 0.004, 0.05), _mat(Color(0.55, 0.15, 0.15), 0.9), Vector3(0, 0.002, 0.03))
+		"snail":
+			_ball(n, 0.02, _mat(Color(0.58, 0.4, 0.22), 0.45), Vector3(0.0, 0.024, 0), Vector3(1.0, 1.0, 0.8))
+			_ball(n, 0.011, _mat(Color(0.48, 0.3, 0.16), 0.45), Vector3(0.0, 0.026, 0.012), Vector3(1.0, 1.0, 0.5))
+			_ball(n, 0.013, _mat(Color(0.78, 0.7, 0.58), 0.35), Vector3(-0.03, 0.009, 0), Vector3(2.4, 0.55, 0.8))
+			_ball(n, 0.007, _mat(Color(0.78, 0.7, 0.58), 0.35), Vector3(-0.055, 0.016, 0))
+			_cyl(n, 0.001, 0.001, 0.016, _mat(Color(0.7, 0.62, 0.5), 0.4), Vector3(-0.058, 0.026, 0.004), Vector3(0, 0, 0.3))
+			_cyl(n, 0.001, 0.001, 0.016, _mat(Color(0.7, 0.62, 0.5), 0.4), Vector3(-0.058, 0.026, -0.004), Vector3(0, 0, 0.3))
+			_box(n, Vector3(0.14, 0.0004, 0.009), _mat(Color(0.85, 0.9, 0.95), 0.05, 0.0, 0.2, 0.6), Vector3(0.0, 0.0003, 0))
 		"puzzlebox", "riddlebox", "box":
 			_chest(n, it, kind)
 		"panel", "stone", "drawer":
@@ -1043,6 +1091,101 @@ func _magic_chime(n: Node3D, on_wall: bool) -> void:
 		top.add_child(rod)
 		var h := 0.06 + i * 0.015
 		_cyl(rod, 0.0035, 0.0035, h, _mat(Color(0.75, 0.88, 0.95), 0.05, 0.3, 0.3, 0.75), Vector3(0, -h / 2.0, 0))
+
+# ================================================================== small wonders (open wandering)
+
+## the sky's words for a thing that answers to it: fog, snow or storm first, then any wet sky, then the hour's band
+func _sky_keys() -> Array:
+	var out: Array = []
+	var k := Weather.kind(room) if Weather.live(room) else ""
+	if k in ["fog", "snow", "storm"]:
+		out.append(k)
+	if k in ["drizzle", "rain", "storm"] or RainyDay.raining():
+		out.append("rain")
+	out.append(Weather.period(room))
+	out.append("any")
+	return out
+
+var _tale_n := {}
+
+func _tale(it: Dictionary, n: Node3D) -> void:
+	var keys := _sky_keys()
+	var c: int = int(_tale_n.get(it.id, 0))
+	_tale_n[it.id] = c + 1
+	var by: Dictionary = it.get("by", {})
+	var say := ""
+	for k in keys:
+		if by.has(k):
+			var l: Array = by[k]
+			say = str(l[c % l.size()])
+			break
+	match str(it.prop):
+		"shell":
+			_sound(n, "wings/chime.ogg", -20.0, 0.6)
+			var w := _whisper()
+			if w != "":
+				_read([w])
+				return
+		"mousedoor":
+			_sound(n, "wings/chime.ogg", -16.0, 2.2)
+			_knock(n)
+		"coins":
+			_sound(n, "wings/chime.ogg", -14.0, 1.7)
+		"saucer":
+			_sound(n, "cup_clink_1.ogg", -18.0)
+		"snail":
+			_sound(n, "wings/paper/paper_handle.ogg", -22.0, 0.7)
+	_say(say)
+	var g = it.get("gift")
+	if g is Dictionary and str(g.when) in keys and not memory.found.has(str(it.id) + "_gift"):
+		get_tree().create_timer(5.5).timeout.connect(func(): _gift(it, g))
+
+## a keepsake that is simply there the first time you meet the thing in the right light
+func _gift(it: Dictionary, g: Dictionary) -> void:
+	var gid := str(it.id) + "_gift"
+	if memory.found.has(gid):
+		return
+	memory.found[gid] = true
+	memory.keepsakes.append({"id": gid, "name": g.name, "room": room_id, "text": g.text, "tint": g.get("tint", [])})
+	_remember()
+	_sound(null, "wings/chime.ogg", -10.0, 1.4)
+	_say(str(g.say))
+	if circle and shelf_node != null:
+		var i: int = memory.keepsakes.size() - 1
+		if i < shelf_cap:
+			_shelf_put(memory.keepsakes[i], i)
+
+## the tiny door answers: a hair of light under it flares
+func _knock(n: Node3D) -> void:
+	var gl := n.get_node_or_null("Glow") as MeshInstance3D
+	if gl == null or not gl.material_override is StandardMaterial3D:
+		return
+	var m := gl.material_override as StandardMaterial3D
+	var tw := create_tween()
+	tw.tween_property(m, "emission_energy_multiplier", 9.0, 0.2)
+	tw.tween_property(m, "emission_energy_multiplier", 3.0, 1.6)
+
+## a snatch of the castle's talk from a room you are not in: the shell keeps what the walls have heard
+func _whisper() -> String:
+	var f := "res://data/overheard.json"
+	if not FileAccess.file_exists(f):
+		return ""
+	var all = JSON.parse_string(FileAccess.get_file_as_string(f))
+	if not all is Dictionary:
+		return ""
+	var names: Dictionary = all.get("names", {})
+	var far: Array = (all.talks as Array).filter(func(t): return str(t.room) != room_id)
+	if far.is_empty():
+		return ""
+	var t: Dictionary = far[randi() % far.size()]
+	var out := "[i]The sea, first. Then, thin as paper, from some room far off in the castle:[/i]\n"
+	var start := randi() % maxi(1, t.lines.size() - 1)
+	for k in 2:
+		var l: Array = t.lines[mini(start + k, t.lines.size() - 1)]
+		out += "\n[b]%s[/b]  \"%s\"" % [names.get(l[0], str(l[0]).capitalize()), l[1]]
+	out += "\n\n[i]...and the shell goes back to the sea.[/i]"
+	return out
+
 
 # ================================================================== the working magic
 
@@ -1709,7 +1852,7 @@ func _ledger() -> void:
 			by[r] = []
 		by[r].append(str(k.name))
 	var out: Array = []
-	var page := "[b]Ledger of keepsakes[/b]\n\n%d brought home so far.\n" % ks.size()
+	var page := "[b]Ledger of keepsakes[/b]\n\n[i]Whatever you have brought home, in the order the castle gave it.[/i]\n"
 	for r in TRAIL:
 		if not by.has(r):
 			continue
@@ -1802,7 +1945,7 @@ func _wren_line(w: Node3D) -> String:
 	var nr := _next_room_with_secrets()
 	if nr == "":
 		return "The wren looks pleased with itself, and a little sleepy. There is nothing more it wants to show you. Not today."
-	return "The wren has its beak lifted toward the ceiling and the door, as if the next thing waits elsewhere: perhaps in %s." % PLACE[nr]
+	return "The wren has its beak lifted toward the door, as if somewhere else in the castle has a small surprise of its own. There is no hurry."
 
 func _wren_entry(id: String, w: Node3D) -> void:
 	_entry("wren_" + id, w, Vector3(0, 0.04, 0.02), func(): return "look at the little carved wren", func(): _say(_wren_line(w)))
