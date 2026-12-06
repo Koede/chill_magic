@@ -207,10 +207,10 @@ func kept(line: String) -> void:
 
 func _count() -> void:
 	var n: int = recall(self).found.size()
-	room.found.text = "" if n == 0 else "✦ %d secret%s found" % [n, "" if n == 1 else "s"]
+	room.found.text = "" if n == 0 else "✦"
 
 func journal_foot() -> String:
-	return "[color=#b9a98a]%d of %d found here[/color]" % [recall(self).found.size(), SECRETS.size()]
+	return ""
 
 func _save() -> void:
 	var m := recall(self)

@@ -240,6 +240,85 @@ NEW_PORTRAITS = {
 }
 
 
+# ---------------------------------------------------------------- small wonders (6 Dec 2026, open wandering)
+# Things that answer to the hour and the weather, with nothing to finish: a saucer for whoever drinks from it, a dish of
+# wishing coins, a shell that holds the castle's far-off talk, a door for someone very small, a snail on the sill. Some
+# leave a small keepsake the first time you meet them in the right light (the "gift"): no one says so, it just is there.
+# Keys under "by": fog, snow, storm, rain (any wet sky), then the hour's band: dawn, day, golden, night, then any.
+TALES = {
+    "saucer": {"name": "a saucer on the floor", "label": "look at the saucer", "spot": "floor", "journal": "A saucer of milk, set out for someone small.",
+        "by": {"dawn": ["Fresh milk, still faintly warm, and one very small pawprint in the dust beside it. Too small for Pip."],
+               "day": ["A saucer, scrubbed clean and set by the wall. Whoever it is for has not come yet, and is in no hurry."],
+               "golden": ["Someone has set out the evening milk. It smells of honey and, somehow, a little of thunder."],
+               "night": ["The saucer is licked clean, and where the milk was lies a faint curl of mist, like a sigh."],
+               "rain": ["The saucer has been moved in under the shelf, out of the wet. Whoever it is for is sheltering nearby, and too polite to show themselves."]},
+        "gift": {"when": "night", "name": "smooth grey pebble", "tint": [0.6, 0.62, 0.66],
+                 "say": "Something small has left you a pebble beside the saucer. It is still warm.",
+                 "text": "Left in the saucer by whatever drinks from it, warm from being held. A thank-you, in the only coin it has."}},
+    "coins": {"name": "a dish of old coins", "label": "look at the dish of coins", "spot": "surface", "journal": "A dish of wishing coins.",
+        "by": {"any": ["Coins from no country you know, worn smooth as tide-stones. A card in the dish says: one wish each, no returns, nothing cruel."],
+               "dawn": ["A new coin lies on top this morning. Nobody will say whose it is."],
+               "golden": ["The low sun finds the dish and throws a small gold disc across the ceiling. It wobbles, like a smile."],
+               "night": ["The coins hum very quietly, like a held note. You think of something you want, and it feels small and reasonable and entirely possible."],
+               "rain": ["Rain on the glass, coins in the dish. You wish for the rain to last exactly as long as the tea. The coins ring once, in agreement."],
+               "snow": ["The coins are cold as the sky. You wish for something warm, and a draught-stopper of a feeling settles round your ankles."]},
+        "gift": {"when": "night", "name": "wishing coin", "tint": [0.85, 0.7, 0.35],
+                 "say": "One coin has slid to the edge of the dish, as if offered. You take it, and nothing in the room objects.",
+                 "text": "A coin from no country, worn smooth. Holding it, you remember something you were once sure you wanted. It is yours to spend, or not, whenever."}},
+    "shell": {"name": "a whorled shell", "label": "hold the shell to your ear", "spot": "surface", "journal": "A shell that carries the castle's far-off talk.",
+        "by": {"any": ["Only the sea, for a moment. Then, very far off, somebody laughing in a room you have not been to yet."]}},
+    "mousedoor": {"name": "a very small door", "label": "knock on the very small door", "spot": "wall", "journal": "A very small door, and someone behind it.",
+        "by": {"day": ["You knock with one knuckle. Nobody answers, but the tiny doormat straightens itself."],
+               "dawn": ["Something small is just going to bed in there and does not wish to be disturbed. A tiny sign, hand-lettered: back at dusk."],
+               "golden": ["The door opens a crack on a glow like a very small lamp. 'Is it the big one? Put the kettle on, Ferris.' The door closes."],
+               "night": ["Three soft knocks. A light comes on behind the keyhole, and a voice no bigger than a teaspoon says: not tonight, thank you, but kind of you to ask."],
+               "rain": ["The door opens a hand's width on a warm smell of toast, then shuts. Whoever lives there is staying in, and has the right idea."]},
+        "gift": {"when": "golden", "name": "acorn-cap cup", "tint": [0.55, 0.38, 0.2],
+                 "say": "As you turn away, something is set on the floor behind you: a very small cup, still warm.",
+                 "text": "A cup made from an acorn cap, no bigger than your thumbnail, set outside the very small door as you left. It smells of toast."}},
+    "snail": {"name": "a snail on the sill", "label": "look at the snail", "spot": "surface", "journal": "A snail with a route.",
+        "by": {"rain": ["The snail is out, very pleased with the weather. It has a route. It has been following that route since before the third tower was built."],
+               "day": ["A snail, retired into its shell to wait out the sunshine, with a small and perfect do-not-disturb of dried silver."],
+               "golden": ["The snail is just setting out, its silver trail gleaming. It is going somewhere, slowly, and you are welcome to wish it luck."],
+               "night": ["The snail has made it to the very edge of the sill and is looking at the stars, or at whatever snails look at. You decide not to ask."],
+               "dawn": ["A new silver line runs across the sill, from the left edge nearly to the right. The snail sleeps at the end of it, looking accomplished."],
+               "snow": ["No snail today: only a round shell-shaped dent in a drift of frost and, if you hold your breath, a very small snore."],
+               "fog": ["In the fog the snail looks enormous, a hill with a small house on its back. It seems very much at home."]}},
+}
+TALE_ROOMS = {
+    "circle": ["saucer", "coins"], "entrance-hall": ["mousedoor", "coins", "snail"], "dining-hall": ["saucer", "mousedoor", "shell"],
+    "library": ["snail", "shell", "mousedoor"], "observatory": ["coins", "shell"], "potion-lab": ["saucer", "snail"],
+    "greenhouse": ["snail", "shell"], "garden": ["coins", "snail", "mousedoor", "saucer"],
+}
+TALE_ORDER = ["mousedoor", "snail", "coins", "shell", "saucer"]
+
+
+def tale(room, kind):
+    t = TALES[kind]
+    it = {"id": f"tale_{room}_{kind}", "kind": "tale", "prop": kind, "spot": t["spot"], "label": t["label"], "name": t["name"],
+          "by": t["by"], "journal": t["journal"]}
+    if "gift" in t:
+        it["gift"] = t["gift"]
+    return it
+
+
+def add_tales(rooms, caps):
+    walled = lambda r: caps[r].get("wall", 0) >= 5
+    for room, kinds in TALE_ROOMS.items():
+        for k in kinds:
+            if k == "mousedoor" and not walled(room):
+                continue
+            rooms[room].append(tale(room, k))
+    for i, room in enumerate(NEW_ROOMS):
+        if room not in rooms:
+            continue
+        for k in sorted({TALE_ORDER[i % 5], TALE_ORDER[(i + 2) % 5]}):
+            if k == "mousedoor" and not walled(room):
+                k = "snail"
+            if not any(x["id"] == f"tale_{room}_{k}" for x in rooms[room]):
+                rooms[room].append(tale(room, k))
+
+
 def new_rooms(rooms, caps):
     rng2 = random.Random(1205)
     text = load("scripts/godot/discover_rooms.json")["rooms"]
@@ -561,10 +640,11 @@ def main():
                                "at": [round(1.36 + z * math.cos(a), 3), 1.05, round(1.2 - z * math.sin(a), 3), round(math.atan2(-math.cos(a), math.sin(a)), 4)]})
 
     new_rooms(rooms, caps)
+    add_tales(rooms, caps)
 
     # what makes a room itself comes before the castle's general paper
     def rank(it):
-        if it["kind"] in ("secret", "magic", "charm", "tarot", "shelf"):
+        if it["kind"] in ("secret", "magic", "charm", "tarot", "shelf", "tale"):
             return 0
         if it.get("prop") in ("jar", "frame", "chart", "tin", "portrait") or it["id"].startswith(("recipe_", "beast_", "book_")):
             return 1
@@ -578,7 +658,7 @@ def main():
     def circle_rank(it):
         if it["kind"] == "shelf":
             return 0
-        if it["kind"] in ("magic", "tarot"):
+        if it["kind"] in ("magic", "tarot", "tale"):
             return 1
         if it["id"] in ("chain_home", "charm_circle") or it["id"].startswith("riddle_"):
             return 2
