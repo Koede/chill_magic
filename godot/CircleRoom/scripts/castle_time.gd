@@ -44,6 +44,7 @@ func _ready() -> void:
 		_main.run = bool(f.get_value("clock", "run", true))
 		_main.day = int(f.get_value("clock", "day", 0))
 		loaded = true
+	_flags(_main, OS.get_cmdline_user_args())     # --hour= and --holdclock win over the saved clock
 	_mirror()
 	_struck = int(_main.hour)
 
