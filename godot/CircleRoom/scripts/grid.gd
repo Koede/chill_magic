@@ -181,6 +181,8 @@ func run(i: int, name_: String) -> void:
 	var flags := PackedStringArray()
 	if name_.begins_with("feat:"):       # one feature alone, in the place where it is
 		flags = PackedStringArray(["--featuretest", "--feature=" + name_.trim_prefix("feat:")])
+	elif elsewhere(name_):               # the other places, as scripts/godot/grid_parallel.py names them
+		flags = PackedStringArray(elsewhere(name_)[1])
 	elif not name_ in ["room", "bath"]:
 		for part in name_.split("+"):
 			flags.append("--" + part)
@@ -197,7 +199,24 @@ func run(i: int, name_: String) -> void:
 	s.tag.remove_theme_color_override("font_color")
 	s.tag.text = " %d  %s%s " % [i + 1, name_, "" if s.done else "  running"]
 	var in_bath: bool = name_.split("+")[0] in BATH or (name_.begins_with("feat:") and name_.trim_prefix("feat:").get_slice(":", 0) in FEATURES_IN_BATH)
-	swap(vp, "res://scenes/bath.tscn" if in_bath else "res://main.tscn")
+	swap(vp, elsewhere(name_)[0] if elsewhere(name_) else "res://scenes/bath.tscn" if in_bath else "res://main.tscn")
+
+# [scene, flags] of a check that opens somewhere other than the circle room or the bath, so it can be queued here too
+func elsewhere(name_: String) -> Array:
+	var wings := "res://scenes/wings/%s.tscn"
+	var at := name_.get_slice(":", 1)
+	match name_.get_slice(":", 0):
+		"wing":
+			return [wings % at, ["--wingtest", "--room=" + at]]
+		"rhythm":
+			return [wings % at, ["--rhythmtest", "--room=" + at]]
+		"castle":
+			return [wings % "entrance-hall", ["--castletest"]]
+		"rooftops":
+			return ["res://scenes/rooftops.tscn", ["--rooftest"]]
+		"weather":
+			return [wings % "entrance-hall", ["--weathertest", "--weather=storm,22"]] if at == "hall" else [wings % "library", ["--weathertest"]]
+	return []
 
 func swap(vp: SubViewport, path: String) -> void:
 	var s: Dictionary = slots[vp.get_meta("slot")]
@@ -388,7 +407,7 @@ func done(vp: SubViewport, bad: int) -> void:
 		# its queue empty: keep this window busy while the others finish
 		if s.queue.size():
 			run(i, s.queue.pop_front())
-		elif round_ == 1:
+		elif round_ == 1 and not "--once" in OS.get_cmdline_user_args():
 			run(i, chosen[(i + ran) % chosen.size()])
 
 # ---------------------------------------------------------------- commands
@@ -396,7 +415,7 @@ func _process(dt: float) -> void:
 	var due := DebugFilm.due(dt)
 	for o in slots:
 		if not o.done or due:
-			o.vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if due else SubViewport.UPDATE_DISABLED
+			o.vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if due or DebugFilm.interval <= 0.0 else SubViewport.UPDATE_DISABLED      # no film: always drawn, to be watched
 	if Time.get_ticks_msec() - _poll < 200:
 		return
 	_poll = Time.get_ticks_msec()

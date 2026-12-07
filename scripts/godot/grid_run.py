@@ -27,9 +27,9 @@ import debug_board
 
 GODOT = Path(r"E:\Games\magicchill\_worktrees\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe")
 SLOTS = Path(r"E:\Games\magicchill\_worktrees\.grid_slots")
-COLUMNS = 3
-WINDOWS = 9              # never more game windows than this at once, across every worktree
-NEEDED_GB = 0.8          # free memory wanted before another copy starts (the first one always may)
+COLUMNS = 2
+WINDOWS = 4              # never more game windows than this at once, across every worktree
+NEEDED_GB = 2.0          # free memory wanted before another copy starts (the first one always may)
 USERDATA = Path(r"E:\Games\magicchill\_worktrees\.userdata")      # a user:// folder per cell, never the player's own
 SAVES = ("settings.cfg", "room.cfg", "together.json", "potion_book.json")
 
