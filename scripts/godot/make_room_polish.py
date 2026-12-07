@@ -1208,7 +1208,7 @@ def sea_view(r, m, below=40.0, gate=None, cove=False):
     r.hide("n_wall_s$", "cornice_s$")
     k = 0
     for x in range(1, int(W // 3)):
-        r.hide("pil%d$" % (k + 1))            # (the generator's pilasters go north, south, north, south ...)
+        r.hide("pil%d$" % (k + 1), "pilbase%d$" % (k + 1), "pilcap%d$" % (k + 1))   # (the generator's pilasters go north, south, north, south ...; base and cap with them)
         k += 2
     stone, rock = "#e0d6c4", "#b4a892"
     # the cliff face under the terrace's edge, and the sea
@@ -1388,6 +1388,13 @@ def tree_court():
         L = 0.9 + (k % 3) * 0.15
         r.cyl(5.5 + math.cos(a) * 0.78, 0.07 - L / 2, 5.5 + math.sin(a) * 0.78, 0.17, 0.04, L, "dark_wood", "#86705a", 98, "", False,
               90 - math.degrees(a))
+    # low yew boughs with dark needle clumps, so the trunk is clothed from the start view up
+    for k in range(8):
+        a = k * 2 * math.pi / 8 + 0.4
+        yy = 2.3 + (k % 3) * 0.45
+        r.box(5.5 + math.cos(a) * 0.7, yy, 5.5 + math.sin(a) * 0.7, 1.3, 0.14, 0.14, "dark_wood", "#6a5440", -math.degrees(a), False, "", 12)
+        for (rr, sc) in ((1.25, 0.55), (1.7, 0.45)):
+            r.ball(5.5 + math.cos(a) * rr, yy + 0.3, 5.5 + math.sin(a) * rr, sc + (k % 2) * 0.1, "plain", ["#2c4a2c", "#35563a", "#274226"][k % 3])
     # the ring bench: oak slats on iron legs all round the trunk, not a flat disc
     r.hide("ring$", "ringin$")
     seg = 24
