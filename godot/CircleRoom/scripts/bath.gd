@@ -39,6 +39,7 @@ func _ready() -> void:
 	_environment()
 	_lights()
 	_glows()
+	_rules_sign()
 	_hide_stray_figures(room)
 	Cloth.dress_room(room)      # terry towels and the settee throw
 	Cloth.soften_furniture(room)      # the settee, vanity and caddies lose their knife edges
@@ -255,6 +256,25 @@ func _lights() -> void:
 		fill.omni_attenuation = 1.4
 		fill.light_specular = 0.2
 		add_child(fill)
+
+## The painted bath rules board on the north wall beside the hatch (same spot and size as the web room; design bible row 84).
+func _rules_sign() -> void:
+	var bytes := FileAccess.get_file_as_bytes("res://art/bath_rules_sign.png")      # raw bytes: no import step, no "loaded as image file" warning
+	var img := Image.new()
+	if bytes.is_empty() or img.load_png_from_buffer(bytes) != OK:
+		return
+	img.generate_mipmaps()
+	var m := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.96, 0.6, 0.03)
+	m.mesh = box
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.roughness = 0.85
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+	m.position = Vector3(2.65, 1.72, 0.025)
 
 func _glows() -> void:
 	for g in data.glows:
