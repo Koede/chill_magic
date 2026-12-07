@@ -325,8 +325,8 @@ func _walk(f: Dictionary, dt: float) -> void:
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt))
 	node.position.x = at.x
 	node.position.z = at.y
-	f.ground = lerpf(f.ground, _ground(at), 1.0 - exp(-6.0 * dt))
-	node.position.y = move_toward(node.position.y, level, dt * 1.2)
+	f.ground = lerpf(f.ground, _ground(at), 1.0 - exp(-14.0 * dt))      # quick enough to step between the tub's benches and its foot well
+	node.position.y = move_toward(node.position.y, level, dt * 3.0)
 	if f.move.is_empty():
 		_set_pose(f, f.end.pose, 0.8)
 
