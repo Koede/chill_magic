@@ -258,8 +258,24 @@ func _prop(p: Array) -> void:
 	placed += 1
 	if str(p[0]).contains("mirror"):
 		_silver(n)
+	if p[0] == "seashell_spiral":
+		_lay_shells(n)
 	if p.size() > 6 and float(p[6]) > 0.0:
 		_block_round(p[1], p[3], float(p[6]))
+
+## The seashell model is two shells in one mesh, the spiral on its tip and the flat one hanging in the air beside it: each
+## is made its own and laid on the table, the spiral on its side (sizes in the model's own units).
+func _lay_shells(n: Node3D) -> void:
+	var whole: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
+	whole.visible = false
+	for k in [[0, Transform3D(Basis(), Vector3(6.04, 0.178, 1.21))], [1, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(-0.38, 0.543, -0.4))]]:
+		var one := ArrayMesh.new()
+		one.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, (whole.mesh as ArrayMesh).surface_get_arrays(k[0]))
+		one.surface_set_material(0, whole.mesh.surface_get_material(k[0]))
+		var mi := MeshInstance3D.new()
+		mi.mesh = one
+		mi.transform = k[1]
+		n.add_child(mi)
 
 ## A mirror's glass is fully metallic, and these rooms have no reflection probe: it mirrored nothing and read as a black
 ## hole in the wall. Here it is a soft silvered grey that still catches the lamps.
