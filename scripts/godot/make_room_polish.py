@@ -417,7 +417,9 @@ def infirmary():
     r.mat("n_ceiling", "plaster_limewash", "#ece6d8")
     r.mat("n_door", "rough_pine_door", "#c8b090")
     r.mat("prop_bed", "linen", "#f6f4ee")
-    r.hide("prop_cabinet", "prop_desk", "prop_screen")
+    r.hide("prop_cabinet", "prop_desk", "prop_screen", "prop_stool")
+    r.cyl(1.5, 0.0, 4.0, 0.2, 0.18, 0.45, "oak", "#b89878")                     # the nurse's stool
+    r.cyl(1.5, 0.45, 4.0, 0.22, 0.22, 0.05, "linen", "#c8d0c0")
     r.table(1.5, 4.7, 1.4, 0.7, 0.8, "oak", "#b89878")
     for dx in (-0.35, 0.35):                                                    # Matron's two drawers, brass pulls
         r.box(1.5 + dx, 0.6, 4.34, 0.55, 0.1, 0.02, "oak", "#a88868")
@@ -2515,6 +2517,21 @@ def tide_cistern():
     x, z, w, d, h, _ = furn(m, "crate")
     r.box(x, 0, z, w, h, d, "wooden_panels", "#7a5a38", 8)
     r.cyl(x, h, z, 0.2, 0.2, 0.08, "linen", "#b8a070")
+    r.hide("prop_drying", "prop_rope", "prop_oar", "prop_lantern", "prop_pot")
+    net(r, "w", 2.4, 0.5, 2.2, 1.7, W, D, "cnet_", "#7a8460")                # a net hung to dry along the west wall
+    r.pendulum(0.06, 2.2, 2.4, "cnet_", 0.01, 0.4, "z")
+    for k in range(3):                                       # a rope coil, flaked in rings
+        r.cyl(1.0, k * 0.08, 1.4, 0.34 - k * 0.03, 0.34 - k * 0.03, 0.08, "linen", "#b8a070")
+    for k in range(3):                                       # oars racked on the west wall by the boat
+        r.rod(0.14, 1.5, 4.0 + k * 0.2, 1.6, "z", "oak", "#c8a880", 0.035)
+    x, z, w, d, h, y0 = furn(m, "lantern shelf")             # a shelf of lanterns over the north wall
+    r.box(x, y0, z, w, 0.05, 0.25, "oak", "#8a6a48")
+    r.prop("lantern_01", x - 0.4, z, y0 + 0.05, 0, 1.2)
+    r.prop("lantern_01", x + 0.4, z, y0 + 0.05, 0, 1.2)
+    r.light(x, y0 + 0.5, z + 0.2, "#ffc070", 0.5, 3.0, 0.4)
+    x, z, w, d, h, _ = furn(m, "pot stack")                  # lobster pots stacked in the corner
+    for k, (dx, y) in enumerate([(-0.18, 0), (0.2, 0), (0.0, 0.45)]):
+        r.box(x + dx, y, z, 0.5, 0.45, 0.5, "wooden_panels", "#a08048", k * 17, y == 0)
     for k in range(5):                                       # damp weed low on the north wall
         r.box(1.2 + k * 1.8, 0.0, 0.03, 0.5, 0.35, 0.02, "plain", "#2f4a3a")
     r.life("motes", 5.0, 1.6, 2.0, 1.5, 0.5, 0.6)
