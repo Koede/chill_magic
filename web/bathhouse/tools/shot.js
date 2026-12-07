@@ -13,8 +13,8 @@ const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURICom
   for (const s of plan) {
     if (s.url) { await pg.goto('http://localhost:' + PORT + '/web/' + s.url, { waitUntil: 'load', timeout: 150000 }); await pg.waitForTimeout(s.wait || 9000); }
     if (s.eval) { const r = await pg.evaluate(s.eval); if (r !== undefined) console.log('eval:', JSON.stringify(r)); }
-    if (s.until) await pg.waitForFunction(s.until, null, { timeout: 240000, polling: 100 });
-    if (s.idle) await pg.waitForFunction(() => !__bathhouse.sc.busy, null, { timeout: 240000 });
+    if (s.until) await pg.waitForFunction(s.until, null, { timeout: 900000, polling: 100 });
+    if (s.idle) await pg.waitForFunction(() => !__bathhouse.sc.busy, null, { timeout: 900000 });
     if (s.wait && !s.url) await pg.waitForTimeout(s.wait);
     if (s.shot) await pg.screenshot({ path: path.isAbsolute(s.shot) ? s.shot + '.png' : path.join(process.env.OUT || process.cwd(), s.shot + '.png') });
   }

@@ -474,10 +474,11 @@ float suitD(vec3 p, float arm) {
     f.scene.traverse(x => { if (x.isMesh && /^(Top|Trim|Shorts|ShortsTrim)_CLOTH/.test(x.material.name)) x.visible = false; });
     const tm = new T.MeshStandardMaterial({ color: 0xf3ece0, roughness: 1, emissive: 0x203c44, emissiveIntensity: 0.35, transparent: false }); LB.own(tm);
     const head = f.bone.J_Bip_C_Head, grp = new T.Group(); grp.name = 'lb-turban';
-    const dome = new T.Mesh(LB.own(new T.SphereGeometry(0.135, 24, 16)), tm); dome.scale.set(1, 0.8, 1.1); dome.position.set(0, 0.23, -0.005); grp.add(dome);
-    const roll = new T.Mesh(LB.own(new T.TorusGeometry(0.122, 0.026, 10, 28)), tm); roll.rotation.x = PI / 2 - 0.2; roll.position.set(0, 0.17, 0.005); grp.add(roll);
-    const knot = new T.Mesh(LB.own(new T.SphereGeometry(0.06, 14, 10)), tm); knot.scale.set(1.15, 0.8, 1.0); knot.position.set(0.02, 0.35, -0.035); knot.rotation.z = -0.35; grp.add(knot);
-    head.add(grp); grp.traverse(m => { if (m.isMesh) { m.castShadow = false; } });
+    const dome = new T.Mesh(LB.own(new T.SphereGeometry(0.14, 24, 16)), tm); dome.scale.set(1.0, 0.62, 1.12); dome.position.set(0, 0.215, -0.01); grp.add(dome);
+    const roll = new T.Mesh(LB.own(new T.TorusGeometry(0.125, 0.024, 10, 28)), tm); roll.rotation.x = PI / 2 - 0.22; roll.position.set(0, 0.165, 0.005); grp.add(roll);
+    for (const sgn of [-1, 1]) { const w = new T.Mesh(LB.own(new T.TorusGeometry(0.13, 0.016, 8, 24, PI)), tm); w.rotation.set(0.5, 0, sgn * 0.55 + PI / 2); w.position.set(0, 0.2, -0.01); grp.add(w); }   // diagonal wraps
+    const tail = new T.Mesh(LB.own(new T.SphereGeometry(0.06, 14, 10)), tm); tail.scale.set(1.9, 0.75, 1.0); tail.position.set(0.075, 0.3, -0.06); tail.rotation.z = -0.65; grp.add(tail);   // the twisted end, leaning to one side
+    grp.scale.setScalar(0.9); head.add(grp); grp.traverse(m => { if (m.isMesh) { m.castShadow = false; } });
     return suit;
   }
   LB.addAttendant = opts => {
