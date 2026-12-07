@@ -131,6 +131,10 @@ Example, Mother Hesketh (her model files are in `web/shared/folk/`):
 </script>
 ```
 
+## Companions in the water
+
+Elenwë and Wynn wait wading in the foot well (`spots.*.idle`). When you sit, they run up to the steps, take an elbow each, walk you to the bay, then climb out by the piers and kneel at `rim` (`LB.paths.elenweBenchToRim`). Elenwë wears a slate crossed-halter bikini (`style: 'halter'` in `lb-figures.js`); Wynn wears a towel bandeau, wrap skirt and turban (`towelOutfit`). Figures that walk to a spot below 0 wade (`place` auto-sets `wade`).
+
 ## Testing
 
 URL flags: `?go` skips the title, `nopolish=1` drops the castle layer, `dpr=1`, `at=x,z,yaw,pitch`, `mood=lanterns|morning`, `second=maren` (Maren Ashby instead of Wynn), `nowynn=1` (Elenwë alone), `noelenwe=1` (the empty-room fallback: a quiet soak).
