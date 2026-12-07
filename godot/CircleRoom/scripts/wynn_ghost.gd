@@ -132,9 +132,13 @@ static func _mist_shader() -> Shader:
 	return s
 
 func _dress() -> void:
+	# in her bath towel (Folk.wear_towel) the dress is gone: the towel is its own opaque shell, and her skin is just skin
+	var towelled := root.find_child("Towel", true, false) != null
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = OWN_LAYER
+		if str(mi.name) == "Towel" or mi.has_meta("turban"):
+			continue
 		if str(mi.name) == "Shorts":
 			var own := mi.material_override
 			var worn := _material("shorts", own)
@@ -163,11 +167,17 @@ func _dress() -> void:
 			_rest_heights(mi, kinds)      # which also parts the legs below the knee into surfaces of their own
 		for s in mi.mesh.get_surface_count():
 			var from := mi.get_active_material(s)
-			if kinds.size() > s and kinds[s] != "" and kinds[s] != "pearl":
+			if towelled and kinds.size() > s and kinds[s] == "cloth":
+				var gone := StandardMaterial3D.new()
+				gone.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				gone.albedo_color = Color(1, 1, 1, 0)
+				mi.set_surface_override_material(s, gone)
+			elif kinds.size() > s and kinds[s] != "" and kinds[s] != "pearl":
 				mi.set_surface_override_material(s, _material(kinds[s], from))
 			elif from is BaseMaterial3D and ("_EYE" in from.resource_name):
 				from.emission_energy_multiplier = 0.35      # her eyes are a little brighter than the rest of her
-	_measure_dress()
+	if not towelled:
+		_measure_dress()
 
 # where her dress begins and ends, in her rest pose, for the skin beneath it and for its bands
 func _measure_dress() -> void:
