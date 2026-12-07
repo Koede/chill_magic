@@ -52,7 +52,7 @@ static func load_folk(name: String, height: float, ghost := 0.0, towel := false)
 ## With shorts true it adds solid shorts in the given colour and leaves the clothes on.
 ## With wrap true your own body is redrawn with a linen bathing wrap on it, solid from the neck to just above the knees:
 ## cloth and skin are one surface, so no skin can show through it, from any side or down the folded neck.
-static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 0.541, 0.447), wrap := false, style := 0) -> bool:
+static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 0.541, 0.447), wrap := false, style := 0, fit := 1.0) -> bool:
 	var body: MeshInstance3D = null
 	var surface := -1
 	var dress := []
@@ -65,7 +65,7 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 			if "Body_00_SKIN" in m.resource_name:
 				body = mi
 				surface = s
-			elif "Tops" in m.resource_name:
+			elif "Tops" in m.resource_name or (fit != 1.0 and "Bottoms" in m.resource_name):      # Juniper (fit) also has separate bottoms to hide
 				dress.append([mi, s])
 	if body == null or body.skin == null:
 		push_warning("swimsuit: no body mesh; she keeps her dress")
@@ -113,6 +113,7 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	mat.set_shader_parameter("colour", colour)
 	mat.set_shader_parameter("wrap", wrap)
 	mat.set_shader_parameter("style", style)
+	mat.set_shader_parameter("fit", fit)
 	var suit := MeshInstance3D.new()
 	suit.name = "Wrap" if wrap else ("Shorts" if shorts else ("Towel" if style == 2 else "Swimsuit"))
 	suit.mesh = mesh
@@ -137,6 +138,13 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	return true
 
 const HALTER := Color(0.247, 0.361, 0.525)      # Elenwe's slate-blue crossed halter (0x3f5c86 on the web page)
+const JUNIPER_SUIT := Color(0.231, 0.455, 0.431)   # deep teal sport suit: sits against her pink hair and Elenwe's slate and Wynn's white
+const JUNIPER_FIT := 1.05      # her body is about 5% smaller than Elenwe's (1.55 against 1.63 to the crown), so the suit's cut lines scale up
+
+## Juniper's bath outfit (design bible row 87): the full-coverage sport suit (style 0) in teal, over her whole torso and hips.
+static func wear_juniper_suit(root: Node3D) -> bool:
+	return wear_swimsuit(root, false, JUNIPER_SUIT, false, 0, JUNIPER_FIT)
+
 const TOWEL := Color(0.953, 0.925, 0.878)       # terry white (0xf3ece0)
 
 ## Wynn's bath outfit from the web page (wearTowel in lb-figures.js): a white terry bandeau and wrap skirt over her body,
