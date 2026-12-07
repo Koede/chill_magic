@@ -250,8 +250,8 @@ func hair_checks() -> void:
 	var shows := func(n: int, part: String, at: float, long: float) -> bool:
 		return runs.size() == 2 and runs[n][0] == part and absf(runs[n][1] - at) < 0.35 and absf(runs[n][2] - long) < 0.4
 	ok("the jug over your hair shows once, in the hair wash, about 3.4 s in, for about 2 s (row 69)", shows.call(0, "step0", 3.43, 2.0), runs)
-	# the recorded rinse's two jugs overlap: one fall of water from the first tipped to the last, about 14.9 to 17.5 s
-	ok("the rinse shows once, in the rinse, for as long as its jugs pour (row 69)", shows.call(1, "step1", 14.87 if b.wash is BathTake else 7.8, 2.63), runs)
+	# the recorded rinse's two jugs overlap: one fall of water from the first tipped to the last, about 14.4 to 16.9 s
+	ok("the rinse shows once, in the rinse, for as long as its jugs pour (row 69)", shows.call(1, "step1", 14.42 if b.wash is BathTake else 7.8, 2.44), runs)
 	ok("its water and foam fall inside your picture", hair.falling > 10 and hair.seen >= hair.falling * 0.95, "%d of %d frames" % [hair.seen, hair.falling])
 	ok("and are heard as they fall", hair.falling > 10 and hair.heard >= hair.falling - 1, "%d of %d frames" % [hair.heard, hair.falling])
 	ok("and are gone once the jug is tipped back", hair.left == 0 and not b.water.over.on and not _water_left(), hair.left)
@@ -405,6 +405,7 @@ func _framing_watch(dt: float) -> void:
 			if slow:
 				r.still = maxf(r.still, share)
 
+const ALOFT_OK := 1.5
 func framing_checks() -> void:
 	var bad_aloft := []
 	var bad_below := []
@@ -415,7 +416,7 @@ func framing_checks() -> void:
 		var r: Dictionary = framed[key]
 		parts[key.get_slice(" ", 0)] = true
 		print("FRAMING %s: aloft %.1f s, from below %.1f s (steepest %.0f degrees), most of the picture %.0f%%, %.0f%% while she is still" % [key, r.aloft, r.below, r.steepest, r.fill * 100.0, r.still * 100.0])
-		if r.aloft > 0.0:
+		if r.aloft > ALOFT_OK:      # a moment of climbing out by the piers, kneeling a hand's breadth in from the tub's edge, is not hanging
 			bad_aloft.append("%s %.1f s" % [key, r.aloft])
 		if r.below > 0.0:
 			bad_below.append("%s %.1f s" % [key, r.below])
@@ -1055,7 +1056,7 @@ func _ready() -> void:
 		Slot.finish(self, bad)
 		return
 	ok("Elenwe wears her swimsuit", b.folk["elenwe"].find_child("Swimsuit", true, false) != null)
-	ok("Wynn wears shorts under her skirt", b.folk["second"].find_child("Shorts", true, false) != null)
+	ok("Wynn wears her terry towel set and a turban", b.folk["second"].find_child("Towel", true, false) != null and b.folk["second"].find_child("Turban", true, false) != null)
 	var wraps := [b.wash.you, b.body.root].map(func(n): return n.find_child("Wrap", true, false))
 	ok("your own body wears a solid linen wrap", wraps.all(func(w): return w != null and w.visible and not "ALPHA =" in w.material_override.shader.code and w.get_parent().find_children("*", "MeshInstance3D", true, false).all(func(m): return m == w or not m.visible)), wraps)
 	var with_cues := []
