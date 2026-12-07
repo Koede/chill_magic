@@ -51,6 +51,18 @@ func frames(n: int) -> void:
 func wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
+## A mouse button, pressed and let go, as a test sends it (wing_walk.gd answers the press).
+func click(button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = button
+		e.pressed = down
+		Slot.send(self, e)
+		await frames(2)
+
+## The first plain thing (a single step) of a room is used with the mouse alone: a click does what E does (wing_walk.gd).
+var mouse_i := -1
+
 func tap(k: Key) -> void:
 	press(k, true)
 	await frames(2)
@@ -222,6 +234,11 @@ func _ready() -> void:
 			doors.append(i)
 		else:
 			todo.append(i)
+	for i in todo:
+		var ti: Dictionary = room.data.ix[i]
+		if ti.steps.size() == 1 and ti.steps[0].get("mode", "") != "sit" and me.usable(i) and not (room.extra != null and room.extra.has_method("owns") and room.extra.owns(i)):
+			mouse_i = i
+			break
 	var alike := {}     # a wall of drawers: a few are used in full, the rest only looked at
 	for round_ in 2:
 		var later := []
@@ -269,12 +286,17 @@ func _ready() -> void:
 					break
 				var before: int = room.log_events.size()
 				var step_i: int = room.cursor[i]
-				await tap(KEY_E)
+				if i == mouse_i and k == 0:
+					await click()
+				else:
+					await tap(KEY_E)
 				var step: Dictionary = t.steps[clampi(room.cursor[i] - 1, 0, t.steps.size() - 1)]
 				await settle()
 				var fired: int = room.log_events.size() - before
 				var changed: bool = fired > 0 or not step.tracks.is_empty() or step.has("cam")
 				did = did and room.cursor[i] != step_i and changed and fired >= step.events.size()
+				if i == mouse_i and k == 0:
+					ok("a click uses: " + name_, did)
 				if fired > 0:
 					said = str(room.log_events[before].type)
 				if room.panel.visible:

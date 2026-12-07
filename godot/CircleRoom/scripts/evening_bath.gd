@@ -380,6 +380,13 @@ func _highlight(i: int) -> void:
 		menu_items[k][0].modulate = Color(1.0, 0.86, 0.6) if k == i else Color(0.85, 0.85, 0.88)
 
 func _input(e: InputEvent) -> void:
+	if menu.visible and e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			picked.emit(menu_items[menu_index][1])      # a click is E
+		elif e.button_index == MOUSE_BUTTON_RIGHT:
+			picked.emit(null)      # and a right click is Esc
+		get_viewport().set_input_as_handled()
+		return
 	if not menu.visible or not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	var k: int = e.physical_keycode

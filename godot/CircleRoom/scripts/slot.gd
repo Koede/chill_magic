@@ -55,6 +55,10 @@ static func send(n: Node, e: InputEvent) -> void:
 			keys.erase(e.physical_keycode)
 	vp.push_input(e)
 
+## A click that lands while the cursor is already captured (or in a test) is a use; the click that takes the cursor back is not.
+static func click_live(n: Node) -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or testing(n)
+
 static func mouse(n: Node, mode: Input.MouseMode) -> void:
 	if not testing(n):      # a test never takes your cursor
 		Input.mouse_mode = mode

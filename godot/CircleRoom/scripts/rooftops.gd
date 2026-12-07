@@ -542,7 +542,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		yaw -= by.x
 		pitch = clampf(pitch - by.y, -1.4, 1.4)
 	elif e is InputEventMouseButton and e.pressed:
+		var live := Slot.click_live(self)
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+		if live and e.button_index == MOUSE_BUTTON_LEFT:
+			_press_use()      # click to use, as E does
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_E, KEY_ENTER:
