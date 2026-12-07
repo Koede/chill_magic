@@ -10,8 +10,12 @@ const ASK := {
 }
 const ASK_YOU := ["Are you alright??", "Oh! Are you alright?? Sit up a little."]
 const REPLY := {
-	"elenwe": ["Perfectly. [cough] That was entirely deliberate.", "Quite alright. The smoke and I had a difference of opinion.", "Fine, fine. Stop looking so pleased."],
-	"wynn": ["[cough] I am a ghost. I have no idea how that happened.", "Yes. [cough] Do not you dare write that down.", "Alright, yes. I merely forgot how breathing goes."],
+	"elenwe": ["Perfectly. [cough] That was entirely deliberate. [giggle]", "Quite alright. The smoke and I had a difference of opinion. [snort] Ow, my nose.", "Fine, fine. [giggle] Stop looking so pleased."],
+	"wynn": ["[cough] I am a ghost. I have no idea how that happened. [giggle]", "Yes. [cough] Do not you dare write that down. [snort]", "Alright, yes. [giggle] I merely forgot how breathing goes."],
+}
+const GIGGLE := {                      # what the other one says once the afterglow has her giggling too
+	"elenwe": ["[snort] Oh no, I snorted. Nobody saw that.", "[giggle] Stop it, you are making it worse."],
+	"wynn": ["[giggle] I am sorry, I cannot stop. It is the hands. It is always the hands.", "[soft snort] How undignified. I adore it."],
 }
 const SHAPES := ["Fcl_EYE_Close", "Fcl_MTH_U", "Fcl_MTH_O", "Fcl_MTH_A", "Fcl_MTH_Fun", "Fcl_BRW_Fun", "Fcl_BRW_Sorrow", "Fcl_BRW_Surprised"]
 const PULSES := [0.0, 0.34, 0.78]       # the three little jerks of a cough
@@ -54,6 +58,16 @@ func cough(who: String) -> void:
 		_line(who, REPLY[who])
 		act(who, "laugh", 2.6, other)
 		act(other, "laugh", 2.6, who))
+	_later(6.4, func(): afterglow(who, false))
+	_later(7.4, func(): _line(other, GIGGLE[other]))
+
+# the loose, goofy, mellow stretch after a puff: heavy half-lids, slow blinks, a slumped lolling head, giggle fits, and a line
+func afterglow(who: String, say_ := true) -> void:
+	if acts.has(who) and acts[who].name == "cough":
+		return
+	act(who, "giddy", 7.0)
+	if say_:
+		_later(1.6, func(): p.say(who, "buzz"))
 
 # you held it far too long: they both look, and one asks
 func you_coughed() -> void:
@@ -111,6 +125,13 @@ func step(dt: float) -> void:
 		var want := {"eyes": 0.12, "u": 0.0, "o": 0.0, "a": 0.0, "smile": 0.25, "happy": 0.0, "sad": 0.0, "wide": 0.0, "back": 0.0, "tilt": 0.0, "turn": 0.0}
 		var jerk := 0.0
 		var hand := 0.0
+		var loose: float = clampf(p.level * 2.0, 0.0, 1.0)      # the more she has had, the looser she sits
+		var clock: float = Time.get_ticks_msec() / 1000.0 + float(who.hash() % 7)
+		want.eyes += 0.2 * loose + 0.12 * loose * maxf(0.0, sin(clock * 0.8))   # heavy lids, a slow blink now and then
+		want.smile += 0.35 * loose
+		want.tilt += loose * (0.05 + 0.04 * sin(clock * 0.9))
+		want.back -= 0.03 * loose                               # a little slump
+		want.turn += loose * 0.07 * sin(clock * 0.55)
 		if acts.has(who):
 			var s: Dictionary = acts[who]
 			s.t += dt
@@ -136,6 +157,12 @@ func step(dt: float) -> void:
 					hand = smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(1.35, 1.8, t))
 				"worried":
 					want.merge({"eyes": 0.0, "wide": 0.8, "sad": 0.5, "o": 0.15 if t < 0.5 else 0.0, "smile": 0.0, "back": -0.08}, true)
+				"giddy":
+					var k := minf(1.0, t / 0.8) * (1.0 - smoothstep(s.secs - 1.2, s.secs, t))
+					var fit := maxf(0.0, sin(t * 2.3 - 0.6))       # now and then a giggle fit takes her
+					fit = smoothstep(0.55, 0.95, fit)
+					want.merge({"eyes": (0.5 + 0.12 * sin(t * 1.4)) * k, "smile": 1.0, "happy": 0.7 * k, "back": -0.07 * k, "tilt": (0.15 + 0.07 * sin(t * 1.1)) * k + 0.05 * fit * sin(t * 14.0),
+						"a": 0.28 * fit * maxf(0.0, sin(t * 12.0))}, true)
 				"laugh":
 					want.merge({"eyes": 0.65, "smile": 1.0, "happy": 1.0, "a": 0.25 * maxf(0.0, sin(t * 13.0)) if t < 1.2 else 0.0, "tilt": 0.05 * sin(t * 13.0) if t < 1.2 else 0.0}, true)
 			if s.at != "" and _figure(s.at) != null:
