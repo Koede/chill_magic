@@ -191,7 +191,8 @@ func _tick_note(dt: float) -> void:
 		note.text = ""
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E:
+	var clicked: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and Slot.click_live(self)      # a click is E
+	if clicked or (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E):
 		var pr = prompt.call() if prompt.is_valid() else null
 		if pr != null:
 			pr[1].call()
