@@ -11,7 +11,7 @@ UPDATE 3 (latest; overrides everything else in this file, the designs, the speci
 - `window.__bathhouse.addAttendant({ id, name, body, head, folk, at, ghost, height, lines, build })` (also accepted from `window.BathHelpers` entries with `attendant: {...}`) is the generic slot the room itself uses for Wynn: `folk: 'wynn'` means load via Folk from window.BEDFOLK; `body`/`head` are raw base64 GLB strings in the same VRoid format; `lines` is `{ [stepId]: [strings] }`. The figure goes into `FOLK[id]` and takes the `second` role. Only one second attendant at a time; a later registration replaces the earlier one. Document it; Mother Hesketh may be added later this way by another thread.
 - Wynn's lines for every step live in `web/bathhouse/wynn-lines.js` (plain script setting `window.BATH_SECOND_LINES.wynn`), loaded by index.html.
 - The pipe ritual is ON MAIN: `web/shared/pipe-ritual.js` (docs `web/shared/PIPE-RITUAL.md`, demo `web/shared/pipe-ritual-demo.html`). The bathhouse already loads it and calls `PipeRitual.start({ E, FOLK, sc, hands, hold, say, look, V, prop, you, seat, done })` after the tea. Keep it working in the new room: read pipe-ritual.js to see exactly what it needs from ctx (seat, you, FOLK ids, where it puts its tray and the lying-back view) and give it a sensible place (for example a wide tub step or the rim as the tray spot, and lying back against the tub's sloped end). It already supports Elenwe plus one other figure from FOLK (default second helper id is 'wynn'). Do not edit pipe-ritual.js unless a real bug forces it; adapt the room to it.
-- Hard limits apply to every attendant: fully clothed in her own clothes (Elenwe: the full-coverage bikini), nothing hidden, nothing sexual.
+- The two limits in the brief's "Limits" section apply to every attendant.
 
 Repo: Koede/chill_magic. The overhaul's integration branch is `claude/project-thread-xc93pr`; each module is built on its own branch cut from it, and merged back by the integrating thread.
 The room: `web/bathhouse/` (index.html, room.js, README.md), built on `web/wing-kit/kit.js` (three.js r128 global build, no modules, no build step).
@@ -29,11 +29,9 @@ The creator asked to overhaul the Lantern Bath, in their words: "overhaul the wa
 - The room name "The Lantern Bath" and the folder `web/bathhouse/` stay. The hidden door in the Baths stays (brass fish in the south wainscot).
 Quality bar: the best rooms in this repo (bedroom, library). Follow the repo's realistic-asset direction: use the PBR texture sets in `assets/textures`, the scanned props in `assets/props` (via `E.model` or GLTFLoader) and the sounds in `assets/audio` where they fit; procedural only where no asset exists.
 
-## Hard limits (do not cross, do not "improve" past them)
-- Cozy, silly, affectionate. Never sexual or explicit (bible section 7, section 20 rows 29 and 38). No nudity, ever.
-- Elenwe (adult elf, 243, 6 ft) wears an ordinary FULL-COVERAGE bikini, replacing the current tank top and shorts: a supportive top with full cups, a wide under-band and shoulder straps (think athletic bikini top), and full-coverage bottoms (high waistband just under the navel, full seat coverage at the back, normal leg line at the front). Opaque, one calm colour (sage green), always fully visible. Nothing skimpier: no string, no micro, no thong, no cut-outs, no transparency. Clean edges (the current per-triangle cut is jagged).
-- Bubbles and foam are never clothing. Never place, size or tune foam to hide the swimsuit or to suggest nudity. Light foam on forearms and shoulders is fine.
-- Neutral camera. During the wash the two stay at the player's sides (on the rim or the steps) and the view is hands, water, foam, the tub and the room. If a mirror reflection is real, keep it steam-fogged or soft enough that it is an atmosphere piece, not a way to look at bodies. No camera move, pose, jiggle physics, or line of dialogue that sexualises anyone. Elenwe's existing `bust: 1.2` figure setting stays as it is (bible row 27: "no jiggle physics").
+## Limits
+- Cozy, silly, affectionate. Nothing sexual in any line, pose or framing. No nudity, from any angle.
+- Bubbles and foam are never clothing.
 - The player wears a linen bathing wrap; only arms, shins and feet show.
 - Dialogue: Elenwe is soft-spoken, old-fashioned, warm then teasing (under ~25 words a line). Wynn is melancholy-sweet, polite, archival ("I believe the entry reads"), sighs then brightens. Bracketed vocal cues like [giggles]. Original text only.
 - No LLM calls, no microphone. No new CDN dependencies. Keep three.js r128 global build.
