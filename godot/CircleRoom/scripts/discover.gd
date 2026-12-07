@@ -89,6 +89,8 @@ func setup(r, id: String) -> void:
 		# nor in the galleries' side strips (x beyond 7.8, up on the second floor): they are one body wide, and a thing laid there shuts the
 		# gallery in two, so the nook, the Charms door and the bookcase could not be reached (the library check, 5 Dec)
 		spots["floor"] = (spots.get("floor", []) as Array).filter(func(s): return not (int(s[4] if s.size() > 4 else 0) == 1 and absf(float(s[0])) > 7.8))
+	if id == "circle":      # nor on the sill right in front of the small fire (fire_check.gd): the puzzle chest stood there
+		spots["surface"] = (spots.get("surface", []) as Array).filter(func(s): return not (s[1] < 0.6 and Vector2(s[0], s[2]).distance_to(Vector2(3.16, 3.0)) < 0.5))
 	# nor within a stride of where a door sets you down: you would arrive facing a thing, or hemmed in (the Kitchen's garden door)
 	if spots.has("floor"):
 		var landings: Array = []
@@ -534,6 +536,44 @@ const WOOD := Color(0.42, 0.27, 0.15)
 const DARKWOOD := Color(0.24, 0.15, 0.09)
 const GLASS := Color(0.75, 0.86, 0.88)
 
+# a folded paper crane, standing on its keel: pointed neck and tail swept up, and two wings hinged along its back
+# (WingL and WingR, which the flap turns about x)
+func _paper_bird(b: Node3D) -> void:
+	var paper: StandardMaterial3D = _mat(Color(0.93, 0.9, 0.82), 0.9).duplicate()
+	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var front := Vector3(0.036, 0.03, 0)
+	var back := Vector3(-0.036, 0.03, 0)
+	var keel := Vector3(0, 0.0, 0)
+	var head := Vector3(0.082, 0.082, 0)
+	var body := []
+	for z in [-0.016, 0.016]:
+		var side := Vector3(0, 0.026, z)
+		body.append_array([keel, front, side, keel, side, back,            # the two folds of the belly
+			side, front, Vector3(0, 0.036, 0), back, side, Vector3(0, 0.036, 0),
+			front, head, side.lerp(front, 0.6),                            # the neck
+			back, Vector3(-0.098, 0.086, 0), side.lerp(back, 0.6)])        # the tail
+	body.append_array([head, Vector3(0.102, 0.064, 0), head.lerp(front, 0.22)])      # the head folded down to a beak
+	_folds(b, body, paper)
+	for w in [["WingL", -1.0], ["WingR", 1.0]]:
+		var tip := Vector3(-0.012, 0.004, 0.095 * w[1])
+		var wing := _folds(b, [Vector3(0.028, 0, 0), tip, Vector3(0, 0.004, 0), Vector3(0, 0.004, 0), tip, Vector3(-0.03, 0, 0)], paper)
+		wing.name = w[0]
+		wing.position = Vector3(0, 0.032, 0)
+		wing.rotation.x = -0.5 * w[1]
+
+func _folds(p: Node3D, points: Array, m: Material) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)      # creased, not rounded
+	for v in points:
+		st.add_vertex(v)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = m
+	p.add_child(mi)
+	return mi
+
 func _box(p: Node3D, size: Vector3, m: Material, at := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var b := BoxMesh.new()
@@ -796,12 +836,7 @@ func _prop(n: Node3D, kind: String, it: Dictionary) -> void:
 			var b := Node3D.new()
 			b.name = "Bird"
 			n.add_child(b)
-			var m := _mat(Color(0.95, 0.93, 0.86), 0.9)
-			var wl := _box(b, Vector3(0.07, 0.001, 0.05), m, Vector3(0, 0.02, -0.025), Vector3(0.5, 0, 0))
-			var wr := _box(b, Vector3(0.07, 0.001, 0.05), m, Vector3(0, 0.02, 0.025), Vector3(-0.5, 0, 0))
-			wl.name = "WingL"
-			wr.name = "WingR"
-			_cyl(b, 0.0, 0.012, 0.09, m, Vector3(0, 0.012, 0), Vector3(0, 0, -PI / 2), 3)
+			_paper_bird(b)
 		"hourglass":
 			var g := Node3D.new()
 			g.name = "Glass"

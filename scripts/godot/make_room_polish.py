@@ -966,6 +966,8 @@ def cove_hut():
     r.light(2.75, 1.15, 2.65, "#ffc070", 0.9, 3.5, 0.35)
     r.prop("wooden_bowl_02", 1.75, 2.95, 0.8)
     r.prop("book_1_rain_poems", 2.25, 2.55, 0.8, 70)
+    # two shells off the beach (Seashell by Poly by Google, CC-BY 3.0), laid down by room_polish.gd
+    r.prop("seashell_spiral", 1.68, 2.52, 0.8, 0, 0.0265)
     for x in (1.4, 3.0):
         r.box(x, 0, 2.85, 0.32, 0.45, 0.32, "oak", "#8a6a48")
     # the bunk: a pillow, a quilt, a cat

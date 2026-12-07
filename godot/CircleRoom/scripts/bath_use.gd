@@ -38,6 +38,7 @@ func setup(b: Node3D) -> void:
 	_add([0.5, 0.25, 0.5, 0.36, 1.0, 4.15], "turn the tap", _tap, 2.0, func(): return seat == null)
 	_add([0.06, 1.0, 1.0, 0.07, 1.98, 3.5], "wipe the mirror", func(): owner_bath.mirror.start_wipe(), 2.2, func(): return seat == null)
 	_add([0.3, 0.3, 0.3, 4.59, 0.59, 4.69], "put the duck in the water", func(): _duck(), 2.4, func(): return seat == null and not duck_in)
+	_nautilus()
 	_add([0.3, 0.3, 0.3, 1.81, 0.59, 4.69], "hold the shell to your ear", func(): _note("The sea, or the plumbing. Both are older than you."), 2.4, func(): return seat == null)
 	_add([0.4, 0.5, 0.4, 6.37, 1.60, 5.20], "read the House Rules", func(): _note("1 Hands and face first. 2 Down the steps slowly; the second one knows. 3 Bubbles are not optional. 4 Everyone stays decent. 5 Tea afterwards. Always. 6 Kindly leave Bartholomew alone. W."), 2.6, func(): return seat == null)
 	_add([0.9, 1.5, 0.3, 1.2, 0.75, -0.1], "duck back out to the circle room", func(): _hatch(), 2.4, func(): return seat == null)
@@ -198,3 +199,16 @@ func _unhandled_input(e: InputEvent) -> void:
 			pr[1].call()
 		elif not locked and current >= 0:
 			items[current].fn.call()
+
+# the shell you hold to your ear: Forest's pick, the Nautilus shell by Poly by Google (CC-BY 3.0, CREDITS.md), standing
+# on its rim among the candles where the web's little stand-in lay
+func _nautilus() -> void:
+	var old: Node = owner_bath.find_child("n1194", true, false)
+	if old == null:
+		return
+	old.visible = false
+	var shell: Node3D = load("res://model/shells/nautilus.glb").instantiate()
+	owner_bath.add_child(shell)
+	shell.scale = Vector3.ONE * 0.075      # the model is 1.68 long
+	shell.rotation.y = PI / 2.0            # its spiral to the room
+	shell.global_position = Vector3(1.81, 0.59 + 0.816 * 0.075, 4.69)

@@ -8,6 +8,14 @@ This is the entry point for who made what, and under which licence. Per-folder d
 | Bulk decor and nature models | [`LICENSES-bulk-decor.md`](LICENSES-bulk-decor.md), [`LICENSES-bulk-nature.md`](LICENSES-bulk-nature.md), and the matching `CATALOGUE-*.json` files |
 | Each `web/assets/` folder | The `LICENSES*.md` file and `CATALOGUE*.json` or `catalog.json` in that folder |
 
+## Credits that must be shown (CC-BY)
+
+| File | Work and author | Licence |
+| --- | --- | --- |
+| `godot/CircleRoom/model/polish/props/seashell_spiral.glb` | [Seashell](https://poly.pizza/m/5ovn4mnRejL) by Poly by Google, via Poly Pizza | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `godot/CircleRoom/model/shells/clam.glb` | [Clam](https://poly.pizza/m/7UsYZIZ_rhU) by Poly by Google, via Poly Pizza. Parted into two halves in code so it opens. | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `godot/CircleRoom/model/shells/nautilus.glb` | [Nautilus shell](https://poly.pizza/m/bceVxKNzLaJ) by Poly by Google, via Poly Pizza | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
 ## Checks made for this file
 
 - Every `.glb` model in the repository (538) was searched for in the licence and catalogue files. 533 are named in one. The five below are not.
