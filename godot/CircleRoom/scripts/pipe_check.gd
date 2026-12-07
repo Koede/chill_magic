@@ -46,7 +46,7 @@ func draw_for(secs: float) -> void:
 
 func settle() -> void:
 	var waited := 0.0
-	while (p.exhale > 0.0 or not p.guest.is_empty()) and waited < 25.0:
+	while (p.exhale > 0.0 or not p.guest.is_empty() or not p.share.is_empty()) and waited < 25.0:
 		await wait(0.3)
 		waited += 0.3
 
@@ -209,6 +209,25 @@ func _ready() -> void:
 	await draw_for(4.2)
 	await wait(0.5)
 	ok("holding far too long makes you cough", p.coughs >= 1)
+	await settle()
+	# a breath out for them to share: the cloud hangs between them, then both purse their lips and draw it in as wisps
+	p.share_armed = true
+	p.fake_hold = true
+	p.start_inhale()
+	await wait(0.3)
+	p.breath = 0.6      # a good long draw, however slowly the frames come
+	p.fake_hold = false
+	p.end_inhale()
+	await until(func(): return not p.share.is_empty() and not p.share.out)
+	ok("your shared breath gathers into a cloud between them", p.share.get("parts", []).size() > 20, p.share.get("parts", []).size())
+	await until(func(): return p.acting.doing("elenwe") == "sip" and p.acting.doing("wynn") == "sip", 8.0)
+	await wait(1.6)
+	await shot("share_sipping")
+	ok("both purse their lips to it", p.acting.shown["elenwe"].u > 0.7 and p.acting.shown["wynn"].u > 0.7, [p.acting.shown["elenwe"].u, p.acting.shown["wynn"].u])
+	await face("elenwe", "share_elenwe")
+	await face("wynn", "share_wynn")
+	await until(func(): return p.share.is_empty(), 16.0)
+	ok("each of them draws wisps of it in, and the cloud is gone", p.share.is_empty() and p.shared_in.get("elenwe", 0) > 5 and p.shared_in.get("wynn", 0) > 5, p.shared_in)
 	await settle()
 	var puffs := 0
 	for who in ["elenwe", "wynn"]:
