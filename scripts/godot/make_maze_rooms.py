@@ -323,7 +323,7 @@ ROOMS = {
  "moonwell-pavilion": dict(title="The Moonwell Pavilion", kind="court", W=16, D=12, H=9.0, at=[98, 14, 32], night=True,
   where="The highest roof of the castle, hidden above the north range",
   intro="A hidden sky temple: a ring of pale columns round a still moon pool, under a star-chart dome of glass ribs that seems to hold the real sky.",
-  floor="#b8b6c4", wall="#8f93ad", parapet=1.15, door_size=(2.2, 3.6),
+  floor="#8f8da3", wall="#7a7e98", parapet=1.15, door_size=(2.2, 3.6),
   doors=[("bridge", "w", 6.0, "go back over the Moon Bridge", "rooftops/balcony", "go back over the Moon Bridge", "The Moon Bridge"),
          ("sky", "e", 6.0, "try the Skybridge", None, "", "The Skybridge", "The skybridge sways in the wind and its far end is lost in cloud. Not tonight."),
          ("south", "s", 8.0, "look through the south arch", None, "", "The South Arch", "Through the arch, the whole sea, and the little far lights of the ferry. A lovely drop. You decide to admire it from here.")],
@@ -614,8 +614,8 @@ def build(rid, r):
                 g.box("baluster%d" % i, x - w / 2 + i * 1.5, 0.5, z, 0.14, 1.0, 0.14, stone)
         elif kind == "moonpool":      # a stepped kerb of pale stone round dark, sky-lit water, with floating moon lilies
             _, x, z, rad = p
-            g.annulus("poolstep", x, 0.0, z, rad + 0.3, rad + 0.75, 0.12, hexc("#c4c0d6"), sides=48)
-            g.annulus("poolrim", x, 0.0, z, rad, rad + 0.35, 0.42, hexc("#dcd8ea"), sides=48)
+            g.annulus("poolstep", x, 0.0, z, rad + 0.3, rad + 0.75, 0.12, hexc("#9c98b0"), sides=48)
+            g.annulus("poolrim", x, 0.0, z, rad, rad + 0.35, 0.42, hexc("#b4b0c8"), sides=48)
             g.cyl("poolwater", x, 0.3, z, rad, 0.02, hexc("#5f78b8"), "", emit=[0.12, 0.18, 0.42], rough=0.05, sides=48)
             for i, (lr, la) in enumerate([(1.1, 0.4), (1.6, 2.3), (0.7, 3.9), (1.8, 5.1)]):
                 lx, lz = x + lr * math.cos(la), z + lr * math.sin(la)
@@ -627,11 +627,11 @@ def build(rid, r):
             for i in range(n):
                 a = 2 * math.pi * (i + 0.5) / n
                 cx, cz = x + rad * math.cos(a), z + rad * math.sin(a)
-                g.cyl("base%d" % i, cx, 0.0, cz, 0.38, 0.18, hexc("#d6d2e6"), sides=14)
-                g.cyl("column%d" % i, cx, 0.18, cz, 0.26, 4.02, hexc("#e6e3f2"), r_top=0.21, sides=14)
-                g.cyl("capital%d" % i, cx, 4.2, cz, 0.24, 0.22, hexc("#dedaf0"), r_top=0.4, sides=14)
+                g.cyl("base%d" % i, cx, 0.0, cz, 0.38, 0.18, hexc("#a8a6bc"), sides=14)
+                g.cyl("column%d" % i, cx, 0.18, cz, 0.26, 4.02, hexc("#b2b0c8"), r_top=0.21, sides=14)
+                g.cyl("capital%d" % i, cx, 4.2, cz, 0.24, 0.22, hexc("#aeacc6"), r_top=0.4, sides=14)
                 solids.append((cx - 0.4, cz - 0.4, cx + 0.4, cz + 0.4))
-            g.annulus("beam", x, 4.42, z, rad - 0.42, rad + 0.42, 0.34, hexc("#e2def0"), sides=48)
+            g.annulus("beam", x, 4.42, z, rad - 0.42, rad + 0.42, 0.34, hexc("#aeacc6"), sides=48)
             ribs = []
             for i in range(n):
                 a = 2 * math.pi * (i + 0.5) / n
