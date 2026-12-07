@@ -9,7 +9,7 @@ Every part works the same way:
 5. Test with `web/bathhouse/tools/shot.js`: headless Chromium plus a local three@0.128.0 from npm, because the sandbox cannot reach the CDN. Look at the screenshots. Check the hard limits against them.
 6. Commit and push your branch. Do NOT open a PR or merge. Then message the thread "Add secret bathhouse room" with: your branch, what you built, what you verified, what is weak, and any contract changes.
 
-Hard limits that bind every part (full text in the brief): Elenwë wears an opaque full-coverage bikini; Wynn wears her own clothes from her model; Juniper is not in the room; no nudity from any angle; foam and bubbles are never clothing; the camera stays neutral; nothing sexual in any line, pose or framing.
+Limits that bind every part (see the brief): no nudity from any angle, foam and bubbles are never clothing, nothing sexual in any line, pose or framing.
 
 | # | Title | Model | Branch | Owns |
 |---|---|---|---|---|

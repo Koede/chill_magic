@@ -1149,6 +1149,7 @@ func _downstairs() -> void:
 	quad.size = Vector2(0.36, 0.36)
 	flame.mesh = quad
 	flame.material_override = room._shader("fire")
+	flame.rotate_object_local(Vector3.BACK, PI)      # the shader's flames rise from v 0, which on a QuadMesh is the top
 	_books(t, 0.4, sill + 0.79, 2.48, 4)
 	_lamp(t * Vector3(0, sill + 0.35, 2.3), Color(1.0, 0.54, 0.23), 1.4, 5.0)
 	_hearth_window(t, 2.72)
