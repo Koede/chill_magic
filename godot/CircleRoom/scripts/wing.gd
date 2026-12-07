@@ -188,6 +188,7 @@ func _ready() -> void:
 	add_child(polish)
 	if not Slot.has(self, "--nopolish"):      # (the room as it was, to compare)
 		polish.setup(self, id)
+	_hall_windows()      # after the polish, which paints the panes flat
 	labels =data.labels.duplicate()
 	enabled = data.enabled.duplicate()
 	cursor.resize(data.ix.size())
@@ -594,6 +595,23 @@ func _fx(s: Dictionary) -> Material:
 	none.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	none.albedo_color = Color(0, 0, 0, 0)
 	return none
+
+## The halls' and little rooms' windows (make_maze_rooms.py "win" boxes) were flat pale panes: give them the library's glass,
+## rain on it when the castle has rain, the firs beyond.
+func _hall_windows() -> void:
+	if data.kit != "halls":
+		return
+	var wet := 0.6 if RainyDay.raining() else 0.12
+	for n in nodes:
+		var node = nodes[n]
+		if not node is MeshInstance3D or node.mesh == null or not str(n).begins_with("win") or str(n).begins_with("winfr") or str(n).begins_with("winsl"):
+			continue
+		var m := _window(node)
+		var box: AABB = node.mesh.get_aabb()
+		if box.size.x < box.size.z:
+			m.set_shader_parameter("uT", Vector3(0, 0, 1))
+		m.set_shader_parameter("uRain", wet)
+		node.material_override = m
 
 func _window(node: MeshInstance3D) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
