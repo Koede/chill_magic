@@ -32,10 +32,11 @@ void fragment() {
 	float edge = min(min(f.x, 1.0 - f.x) * 0.3, f.y * rows);
 	float tile = smoothstep(0.003, 0.016, edge);
 	float shade = 0.7 + 0.6 * h21(id);
-	vec3 c = vec3(0.16, 0.18, 0.22) * shade;
-	c = mix(c, vec3(0.13, 0.22, 0.15), step(0.93, h21(id + 4.0)) * 0.7);
+	vec3 c = vec3(0.22, 0.25, 0.29) * shade;
+	c = mix(c, vec3(0.13, 0.22, 0.15), step(0.88, h21(id + 4.0)) * 0.75);
+	c = mix(c, vec3(0.30, 0.27, 0.22), step(0.97, h21(id + 9.0)) * 0.6);      // the odd rusty tile
 	c += vec3(0.05, 0.05, 0.06) * smoothstep(0.7, 1.0, f.y) * tile;      // the lit lower lip of each tile
-	c *= mix(0.25, 1.0, tile);
+	c *= mix(0.4, 1.0, tile);
 	c *= 0.8 + 0.4 * vn(u * 1.3);
 	c *= 1.0 - 0.4 * wet;
 	ALBEDO = c;

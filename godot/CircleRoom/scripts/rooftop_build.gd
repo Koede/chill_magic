@@ -403,8 +403,10 @@ func _bell_turret() -> void:
 	var c := Vector2(-12.8, -21.8)
 	m.cyl("stone", Vector3(c.x, G, c.y), 2.5, H - G, 28)
 	m.cyl("stone_dark", Vector3(c.x, H - 0.5, c.y), 2.5, 0.5, 28, 2.7)
-	m.merlons("stone", Vector3(c.x, H, c.y), 2.3, 28, 0.55, 1.0, 0.45)
-	m.merlons("stone", Vector3(c.x, H, c.y), 2.3, 10, 0.8, 1.75, 0.5)
+	# the walk comes in from the south (+z, 90 deg) and the Moon Bridge from the east (0 deg): keep both ways clear
+	var ways := [[90.0, 22.0], [0.0, 22.0]]
+	m.merlons("stone", Vector3(c.x, H, c.y), 2.3, 28, 0.55, 1.0, 0.45, ways)
+	m.merlons("stone", Vector3(c.x, H, c.y), 2.3, 10, 0.8, 1.75, 0.5, ways)
 	for sx in [-0.62, 0.62]:
 		m.box("oak", Vector3(c.x + sx, H + 1.3, c.y), Vector3(0.16, 2.6, 0.16))
 	m.box("oak", Vector3(c.x, H + 2.55, c.y), Vector3(1.6, 0.2, 0.2))
