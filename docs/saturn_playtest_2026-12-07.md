@@ -62,7 +62,6 @@ was rerun after the fixes below.
 - The puzzle chest and a red book stood in front of that fire.
 - Bed pillows floated.
 - The paper bird on the mantel was two flat cards and a spike; it is now a folded crane.
-- The bath seashell was two smooth domes with wire hoops; it is now a ribbed scallop that opens. Two free models
-  were offered instead (CC-BY 3.0, Poly Pizza: a spiral shell `5ovn4mnRejL`, a pink clam `7UsYZIZ_rhU`); until
-  Forest picks one, the scallop stays.
+- The bath seashell was two smooth domes with wire hoops; it is now Forest's pick, a clam that opens, and the shell you
+  hold to your ear in the bath is a nautilus (both Poly by Google, CC-BY 3.0, see `CREDITS.md`).
 - New check `fire` (`scripts/fire_check.gd`): every fire burns upwards and has nothing in front of it.
