@@ -4,7 +4,7 @@
 
 ## Purpose
 
-- A quiet place to rest and chat with Elenwë. It stays calm and non-sexual. Elenwë is never in the water with you.
+- A quiet place to rest and chat with Elenwë.
 - Starts closed and dusty. Restoring it needs the Restore spell and a spring rune under a tile (section 11).
 - Holds the secret crawlway to the Greenhouse.
 
@@ -19,6 +19,7 @@
 
 - Serene, warm and tasteful. Stone, water, candlelight and the view.
 - Rain on the glass makes it feel cozy and private.
+- low moody lighting
 
 ## Lighting by time of day (dawn, day, dusk, night, plus any storm or weather variant in the bible)
 
