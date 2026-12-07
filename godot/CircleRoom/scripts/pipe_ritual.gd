@@ -57,6 +57,13 @@ var draws := 0
 var level := 0.0
 var holder := "elenwe"
 var guest := {}
+var share_armed := false       # your next full breath is for them: they draw the cloud in between them
+var share := {}                # the cloud being shared: {t, centre, parts: [{i, gen, who, at, on}], got: {who: n}, said}
+var shared_in := {}            # who -> how many wisps of your cloud she has drawn in (the self-check reads it)
+const SHARE_LINES := {
+	"elenwe": ["Oh. We are doing this, are we? ...Very well. Do not watch.", "Hold still, then. And do not look so pleased with yourself.", "It would be a waste to let it drift off. That is the only reason."],
+	"wynn": ["Mine! ...I mean. May I?", "Don't watch, it's embarrassing. ...You can watch a little.", "It tickles! It tickles going in!"],
+}
 var gripped := ""            # whose hand is closed round the pipe, and how her fingers lay before
 var loose := {}
 var shapes := []
@@ -263,6 +270,8 @@ func _cloud(on: bool) -> void:
 		b.water.wynn_bubbles.visible = on
 
 func _reset() -> void:
+	share = {}
+	share_armed = false
 	herbs = []
 	helped = ""
 	amount = 0.0
@@ -523,6 +532,12 @@ func _smoke_rows() -> void:
 			rows.append(["Offer %s a puff" % NAMES[who], func(): offer(who)])
 	if holder != "":
 		rows.append(["Hold it yourself", func(): set_holder("")])
+	if b.folk.has(WHO["elenwe"]) or b.folk.has(WHO["wynn"]):
+		rows.append(["Keep the next breath for yourself" if share_armed else "Breathe the next one out for them to share", func():
+			share_armed = not share_armed
+			if share_armed:
+				b.use._note("Take a good long draw, and breathe it out between them.", 4.0)
+			_smoke_rows()])
 	rows.append(["Set the pipe down", stop])
 	_choices(rows)
 
@@ -596,6 +611,61 @@ func _guest_step(dt: float) -> void:
 				guest = {}
 				_smoke_rows()
 
+# Your cloud hangs between them a moment. Then each purses her lips and draws it in: puff by puff the smoke leaves the
+# cloud, thins to a wisp and streams to the nearer mouth, until the cloud is gone. They are a little coy about it.
+func _share_step(dt: float) -> void:
+	share.t += dt
+	var t: float = share.t
+	var folk := ["elenwe", "wynn"].filter(func(w): return b.folk.has(WHO[w]))
+	if folk.is_empty():
+		share = {}
+		return
+	if not share.said:
+		share.said = true
+		var first: String = folk[randi() % folk.size()]
+		for who in folk:
+			acting.act(who, "coy", 1.3)
+		b.use._note("%s: %s" % [NAMES[first], SHARE_LINES[first][randi() % SHARE_LINES[first].size()]], 5.0)
+		for part in share.parts:      # the nearest puffs go first: the cloud unravels from its edges
+			var at: Vector3 = smoke.pos[part.i]
+			part.who = folk[share.parts.find(part) % folk.size()]      # shared out evenly, one wisp to each in turn
+			var best := at.distance_to(_mouth_of(part.who))
+			part.at = 1.5 + best * 3.2 + randf_range(0.0, 1.6)
+	if t > 1.2:
+		for who in folk:
+			if acting.doing(who) != "sip":
+				acting.act(who, "sip", 9.0)
+	var left := 0
+	for part in share.parts:
+		var i: int = part.i
+		if smoke.gen[i] != part.gen or smoke.ttl[i] <= 0.0:
+			continue
+		left += 1
+		if t < part.at:
+			continue
+		var m := _mouth_of(part.who)
+		if not part.on:
+			part.on = true
+			smoke.pinned[i] = 1
+			smoke.s1[i] = 0.035       # a wisp now, not a puff
+			smoke.s0[i] = minf(smoke.s0[i], 0.035)
+			smoke.vel[i] += Vector3(randf_range(-1, 1), randf_range(0.2, 1.0), randf_range(-1, 1)) * 0.12      # it curls on its way
+		smoke.target[i] = m
+		if smoke.pos[i].distance_to(m) < 0.07:
+			smoke.release(i, 0.12)
+			part.gen = -1
+			share.got[part.who] = share.got.get(part.who, 0) + 1
+			shared_in[part.who] = shared_in.get(part.who, 0) + 1
+	if left == 0 or t > 12.0:
+		for part in share.parts:
+			if part.gen >= 0 and smoke.gen[part.i] == part.gen:
+				smoke.release(part.i, 0.6)
+		for who in folk:
+			acting.act(who, "bliss", 2.4)
+			acting._later(2.4, func(): acting.afterglow(who, who == folk[0]))
+		level = minf(1.0, level + 0.08)
+		share = {}
+
 func _mouth_of(who: String) -> Vector3:
 	var node: Node3D = b.folk[WHO[who]]
 	var skel := Folk._find_skel(node)
@@ -623,6 +693,16 @@ func end_inhale() -> void:
 	draws += 1
 	level = minf(1.0, level + 0.1 + breath * 0.14)
 	_sound("pipe_puff", -12.0 + 6.0 * breath)
+	if share_armed and exhale_k >= 0.3 and guest.is_empty() and share.is_empty():
+		share_armed = false
+		var fwd: Vector3 = -b.cam.global_basis.z
+		var mid := _mouth() + fwd * 0.5
+		var n := 0
+		for who in ["elenwe", "wynn"]:
+			if b.folk.has(WHO[who]):
+				mid = mid.lerp(_mouth_of(who), 0.28)
+				n += 1
+		share = {"t": 0.0, "centre": mid, "parts": [], "got": {}, "said": false, "out": true}
 	if exhale_k < 0.3:
 		var f: Vector3 = -b.cam.global_basis.z
 		_shape("ring", herb_of(herbs[draws % herbs.size()]), _mouth() + f * 0.3, f, 0.045, _mouth())
@@ -802,8 +882,16 @@ func _grip(who: String, aside: Vector3) -> void:
 		_reach(who, pipe.global_position - Vector3(0, 0.11, 0) + aside * 0.05)
 		return
 	var shoulder := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_%s_UpperArm" % sd)).origin
-	var along := -aside * 0.8 if aside != Vector3.ZERO else (pipe.global_position - shoulder) * Vector3(1, 0, 1)
-	along = (along.normalized() + Vector3.UP * 0.2).normalized()
+	# the stem leaves the bowl toward her mouth (the pipe's own -x). Fingers that lay along it would have it run through the
+	# palm, so the hand comes in across it from her own side, and the fingers curl up round the bowl from below, the stem
+	# leaving between thumb and forefinger
+	var stem := -pipe.global_basis.x
+	stem.y = 0.0
+	stem = stem.normalized() if stem.length() > 0.01 else Vector3.FORWARD
+	var along := Vector3(-stem.z, 0.0, stem.x)
+	if along.dot(pipe.global_position - shoulder) < 0.0:
+		along = -along
+	along = (along + Vector3.UP * 0.1).normalized()
 	var palm := (Vector3.UP - along * along.y).normalized()
 	var low := skel.find_bone("J_Bip_%s_LowerArm" % sd)
 	if gripped == "":
@@ -814,7 +902,7 @@ func _grip(who: String, aside: Vector3) -> void:
 			if i >= 0:
 				loose[i] = skel.get_bone_pose_rotation(i)
 	skel.set_bone_pose_rotation(low, skel.get_bone_rest(low).basis.get_rotation_quaternion())     # so no twist builds up
-	_reach(who, pipe.global_position - along * 0.075 - palm * 0.026)
+	_reach(who, pipe.global_position - along * 0.07 - palm * 0.03)
 	var into := skel.global_basis.orthonormalized().inverse()
 	var f := into * along
 	var n := into * palm
@@ -939,6 +1027,8 @@ func _process(dt: float) -> void:
 	elif step == "smoke":
 		if not guest.is_empty():
 			_guest_step(k)
+		if not share.is_empty() and not share.out:
+			_share_step(k)
 		var lung: float = herb_of(herbs[0]).lung
 		if inhaling:
 			if holding():
@@ -960,11 +1050,25 @@ func _process(dt: float) -> void:
 			var herb := herb_of(herbs[draws % herbs.size()])
 			var from := _mouth()
 			var f: Vector3 = -b.cam.global_basis.z
-			if exhale_k >= 0.3 and randf() < k * 18.0:
+			if share.get("out", false):
+				# the breath gathers into one soft cloud between them, each puff remembered so it can be drawn in
+				var c := colour_of(herb.color).lerp(Color.WHITE, 0.3)
+				share.left = share.get("left", 0.0) + k * 34.0
+				while share.left >= 1.0:
+					share.left -= 1.0
+					var to: Vector3 = share.centre + Vector3(randf_range(-1, 1), randf_range(-0.6, 0.6), randf_range(-1, 1)) * 0.14
+					var p0 := from + f * 0.2
+					var i := smoke.spawn({"p": p0, "v": (to - p0) * 1.9, "color": c, "ttl": 14.0, "size": 0.03, "grow": randf_range(0.12, 0.2), "alpha": 0.2, "rise": 0.0, "drag": 1.9})
+					share.parts.append({"i": i, "gen": smoke.gen[i], "who": "", "at": 0.0, "on": false})
+			elif exhale_k >= 0.3 and randf() < k * 18.0:
 				_puff(from + f * 0.25 - Vector3.UP * 0.05, (f + Vector3.DOWN * 0.18).normalized(), herb, 1, 1.15, false, 0.28)
 			if herb.get("bubbles", 0) and randf() < k * 5.0:
 				_bubble(from + f * 0.25, f * 0.35)
-			if exhale <= 0.0:
+			if exhale <= 0.0 and share.get("out", false):
+				share.out = false
+				breath = 0.0
+				_smoke_rows()
+			elif exhale <= 0.0:
 				if exhale_k >= 0.7:
 					_shape_for(herb, from, f, (exhale_k - 0.7) / 0.3)
 					if randf() < 0.5:
