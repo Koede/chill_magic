@@ -360,6 +360,11 @@ LB.modules.shell = function (LB) {
       if (ext.tex) ext.tex.dispose(); if (ext.mesh) { E.scene.remove(ext.mesh); ext.mesh.geometry.dispose(); ext.mesh.material.dispose(); } };
   }
 
+  // ------------------------------------------------------------ the bath rules: a painted board screwed to the north wall beside the hatch (docs/design_bible.md row 38)
+  { const tex = new T.TextureLoader().load('../../web/bathhouse/rules_sign.png'); tex.encoding = T.sRGBEncoding; tex.anisotropy = 4;
+    const board = E.mesh(new T.BoxGeometry(0.96, 0.60, 0.03), new T.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0 }), 2.65, 1.72, 0.025, G);
+    board.castShadow = false; board.userData.noPick = true; }
+
   // ------------------------------------------------------------ the hatch back to the Baths
   box(0.9, 1.5, 0.3, dark, 1.2, 0.75, -0.25, 0, 0, 0, { cast: false });
   const hatch = E.mesh(new T.BoxGeometry(0.86, 1.46, 0.05), pine, 1.2, 0.73, -0.06, G);
