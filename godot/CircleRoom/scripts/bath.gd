@@ -259,8 +259,9 @@ func _lights() -> void:
 
 ## The painted bath rules board on the north wall beside the hatch (same spot and size as the web room; design bible row 84).
 func _rules_sign() -> void:
-	var img := Image.load_from_file("res://art/bath_rules_sign.png")
-	if img == null or img.is_empty():
+	var bytes := FileAccess.get_file_as_bytes("res://art/bath_rules_sign.png")      # raw bytes: no import step, no "loaded as image file" warning
+	var img := Image.new()
+	if bytes.is_empty() or img.load_png_from_buffer(bytes) != OK:
 		return
 	img.generate_mipmaps()
 	var m := MeshInstance3D.new()
