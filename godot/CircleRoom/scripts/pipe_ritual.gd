@@ -584,8 +584,9 @@ func _guest_step(dt: float) -> void:
 					_puff(from, dir, herb, 1, 0.38, false, 0.8)
 				if guest.t > 6.0:
 					guest.phase = "after"
-					acting.act(who, "bliss", 3.0)
+					acting.act(who, "bliss", 2.4)
 					say(who, "puff" if who == "wynn" else "hold")
+					acting._later(2.4, func(): acting.afterglow(who))
 					if who == "wynn":
 						_shape("ring", herb, from + dir * 0.12, dir, 0.05, from)
 			elif guest.t > 11.0:
