@@ -1208,7 +1208,7 @@ def sea_view(r, m, below=40.0, gate=None, cove=False):
     r.hide("n_wall_s$", "cornice_s$")
     k = 0
     for x in range(1, int(W // 3)):
-        r.hide("pil%d$" % (k + 1))            # (the generator's pilasters go north, south, north, south ...)
+        r.hide("pil%d$" % (k + 1), "pilbase%d$" % (k + 1), "pilcap%d$" % (k + 1))   # (the generator's pilasters go north, south, north, south ...; base and cap with them)
         k += 2
     stone, rock = "#e0d6c4", "#b4a892"
     # the cliff face under the terrace's edge, and the sea
