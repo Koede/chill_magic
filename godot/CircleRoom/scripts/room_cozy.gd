@@ -60,12 +60,63 @@ func setup(h) -> void:
 	# the little pink light inside the shell: at the web's strength it burns the shelf white here
 	for l in room.lamps:
 		if l[0].global_position.distance_to(shelf_nodes.shell.global_position) < 0.12:
-			l[1] *= 0.15
+			l[1] *= 0.025
+	_seashell()
 	_things()
 	_seats()
 	_tea_things()
 	_towel_things()
 	_mirror()
+
+# The web's shell was two smooth domes with wire hoops round them, which read as a sweet. Forest's pick instead: the
+# Clam by Poly by Google (CC-BY 3.0, CREDITS.md), which came gaping a little with its hinge toward -z. Its outer shell is
+# one piece, so it is parted at the middle: the lower half and the pink inside stay put, the upper is the lid that opens.
+const CLAM_SIZE := 0.0014                    # the model is 200 long
+const CLAM_HINGE := Vector3(0, 0, -101.5)    # in the model
+const CLAM_GAPE := 0.15                      # radians the lid is let down to shut it
+
+func _seashell() -> void:
+	shelf_nodes.shell.position.z += 0.02
+	for n in [shelf_nodes.shell.get_node("n1787"), shelf_nodes.shell_lid.get_node("n1798")]:
+		n.visible = false
+	var model: Node3D = load("res://model/shells/clam.glb").instantiate()
+	var mesh: Mesh = model.find_children("*", "MeshInstance3D", true, false)[0].mesh
+	var low := ArrayMesh.new()
+	var lid := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(i)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var halves := [PackedInt32Array(), PackedInt32Array()]
+		var outer: bool = order.size() > 600      # the shell is 396 triangles, the pink inside 80
+		for t in range(0, order.size(), 3):
+			var middle := (points[order[t]] + points[order[t + 1]] + points[order[t + 2]]) / 3.0
+			halves[1 if outer and middle.y > 0.0 else 0].append_array(order.slice(t, t + 3))
+		var look: StandardMaterial3D = mesh.surface_get_material(i).duplicate()
+		look.cull_mode = BaseMaterial3D.CULL_DISABLED      # open, you see inside it
+		look.emission_enabled = true
+		look.emission = look.albedo_color
+		look.emission_energy_multiplier = 0.05
+		for h in 2:
+			if halves[h].is_empty():
+				continue
+			var part: ArrayMesh = [low, lid][h]
+			arrays[Mesh.ARRAY_INDEX] = halves[h]
+			part.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			part.surface_set_material(part.get_surface_count() - 1, look)
+	model.free()
+	var small := Basis.from_scale(Vector3.ONE * CLAM_SIZE)
+	var under := Vector3(0, -0.01, -0.1)      # the hinge, in the shell's own space
+	_half(shelf_nodes.shell, low, Transform3D(small, under - small * CLAM_HINGE))
+	var shut := Basis(Vector3.RIGHT, CLAM_GAPE) * small
+	var up: Vector3 = under - shelf_nodes.shell_lid.position      # the same hinge, from the lid
+	_half(shelf_nodes.shell_lid, lid, Transform3D(shut, up - shut * CLAM_HINGE))
+
+func _half(on: Node3D, mesh: Mesh, at: Transform3D) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.transform = at
+	on.add_child(mi)
 
 func bench_point(x: float, y: float, z: float) -> Vector3:
 	return bench_frame.to_global(Vector3(x, y, z))
