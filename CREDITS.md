@@ -12,6 +12,7 @@ This is the entry point for who made what, and under which licence. Per-folder d
 
 | File | Work and author | Licence |
 | --- | --- | --- |
+| `godot/CircleRoom/model/polish/props/seashell_spiral.glb` | [Seashell](https://poly.pizza/m/5ovn4mnRejL) by Poly by Google, via Poly Pizza | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `godot/CircleRoom/model/shells/clam.glb` | [Clam](https://poly.pizza/m/7UsYZIZ_rhU) by Poly by Google, via Poly Pizza. Parted into two halves in code so it opens. | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `godot/CircleRoom/model/shells/nautilus.glb` | [Nautilus shell](https://poly.pizza/m/bceVxKNzLaJ) by Poly by Google, via Poly Pizza | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
