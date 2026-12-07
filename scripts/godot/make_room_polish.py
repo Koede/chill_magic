@@ -1104,7 +1104,7 @@ def court_base(r, m, floor="flagstone_floor", floor_tint="#f2ece2", wall="stone_
     r.mat("bench", "oak", "#d0b088")
     r.mat("planter", "rustic_stone_wall", "#d0c4b0", 0.6)
     r.mat("lamppost", "cast_iron", "#3a3836")
-    r.mat("trunk", "dark_wood", "#a08870", 0.5)
+    r.mat("trunk", "dark_wood", "#9a8670", 0.3)       # (a picture to every 0.7 m of bark: at 2.5 it was one stretched smear)
     r.mat("wellpost", "dark_wood", "")
     r.mat("wellbeam", "dark_wood", "")
     r.mat("well", "rustic_stone_wall", "#d0c4b0", 0.6)
@@ -1382,11 +1382,11 @@ def tree_court():
         r.prop("lantern_hanging", x, z, 3.4)
         r.light(x, 3.55, z, "#ffc070", 0.8, 4.0, 0.3)
     # the yew's trunk: bark, and roots that grip the flags
-    r.mat("trunk", "dark_wood", "#7a6450", 2.5)
+    r.mat("trunk", "dark_wood", "#9a8670", 0.3)       # (a picture to every 0.7 m: at 2.5 the bark was one smooth stretched smear)
     for k in range(7):
         a = k * 2 * math.pi / 7 + 0.3
         L = 0.9 + (k % 3) * 0.15
-        r.cyl(5.5 + math.cos(a) * 0.78, 0.07 - L / 2, 5.5 + math.sin(a) * 0.78, 0.17, 0.04, L, "dark_wood", "#86705a", 98, "", False,
+        r.cyl(5.5 + math.cos(a) * 0.78, 0.07 - L / 2, 5.5 + math.sin(a) * 0.78, 0.26, 0.07, L, "dark_wood", "#86705a", 98, "", False,
               90 - math.degrees(a))
     # low yew boughs with dark needle clumps, so the trunk is clothed from the start view up
     for k in range(8):
@@ -1394,7 +1394,7 @@ def tree_court():
         yy = 2.3 + (k % 3) * 0.45
         r.box(5.5 + math.cos(a) * 0.7, yy, 5.5 + math.sin(a) * 0.7, 1.3, 0.14, 0.14, "dark_wood", "#6a5440", -math.degrees(a), False, "", 12)
         for (rr, sc) in ((1.25, 0.55), (1.7, 0.45)):
-            r.ball(5.5 + math.cos(a) * rr, yy + 0.3, 5.5 + math.sin(a) * rr, sc + (k % 2) * 0.1, "plain", ["#2c4a2c", "#35563a", "#274226"][k % 3])
+            r.ball(5.5 + math.cos(a) * rr, yy + 0.3, 5.5 + math.sin(a) * rr, sc + (k % 2) * 0.1, "plain", ["#3a6034", "#456e43", "#33572f"][k % 3])
     # the ring bench: oak slats on iron legs all round the trunk, not a flat disc
     r.hide("ring$", "ringin$")
     seg = 24
