@@ -81,7 +81,7 @@ LB.modules.scene = function (LB) {
   }
 
   // ------------------------------------------------------------ the player: anchors, scripted walks, the #fade overlay
-  let walking = false;
+  let walking = false, walkBias = 0;
   const fadeEl = document.getElementById('fade');
   const fade = (op, hold, mid) => { if (!fadeEl) { if (mid) mid(); return; } fadeEl.style.opacity = op; LB.wait(hold, () => { if (mid) mid(); fadeEl.style.opacity = ''; }); };
   function setSeat(key) { const a = A(key); sc.anchor = key; sc.seat = { x: a.x, z: a.z, yaw: a.yaw }; }
@@ -96,7 +96,7 @@ LB.modules.scene = function (LB) {
       const p0 = all[i], p1 = all[i + 1], f = segs[i] > 1e-5 ? LB.clamp(s / segs[i], 0, 1) : 1;
       P.x = LB.lerp(p0[0], p1[0], f); P.z = LB.lerp(p0[1], p1[1], f); P.vx = P.vz = 0;
       const last = i === segs.length - 1, way = Math.atan2(-(p1[0] - p0[0]), -(p1[1] - p0[1]));
-      const goal = last ? a.yaw : way; P.yaw = LB.lerp(P.yaw, angNear(goal, P.yaw), last ? Math.min(1, f * 1.5) : 0.15);
+      const goal = last ? a.yaw : way + walkBias; P.yaw = LB.lerp(P.yaw, angNear(goal, P.yaw), last ? Math.min(1, f * 1.5) : 0.15);
       const bob = 0.011 * Math.sin(k * L * 9) * Math.sin(PI * k);                 // a small step-bob, fading in and out with the walk
       P.eye = (k > 0.7 ? LB.lerp(eye0, eye1, (k - 0.7) / 0.3) : eye0) + bob;
     }, () => { walking = false; col('rail').on = true; placePlayer(endKey); P.eye = eye1; if (done) done(); }, LB.smooth);
@@ -314,15 +314,17 @@ LB.modules.scene = function (LB) {
     // They are already waiting in the water. They wade up to the foot of the steps, take an elbow each, walk you to the bay and see you sat;
     // then they climb out by the piers and kneel in their places.
     const s0 = S(), sit0 = () => sc.on && sc.step < 0;
+    walkBias = 0; at(2.5, () => { const b0 = walkBias; LB.tween(0.8, k => { walkBias = LB.lerp(b0, -0.75, LB.smooth(k)); }); });   // turn to watch Elenwë take your arm
+    at(4.1, () => { const b0 = walkBias; LB.tween(0.6, k => { walkBias = LB.lerp(b0, 0, LB.smooth(k)); }); });
     LB.splashAt = (id, k) => { const f = FOLK[id]; if (f) { LB.splash(f.holder.position.x, f.holder.position.z, k || 0.5); LB.snd.splash(0.15); } };
     if (FOLK[EL]) { at(0.4, () => { LB.look(EL, 'player'); LB.face(EL, 'smile', 1); say(EL, eLine('sit')); });
       at(1.0, () => { if (!sit0()) return; LB.place(EL, 'meet', { walk: [[3.30, 3.45]], speed: 2.3 }); for (let i = 0; i < 4; i++) at(i * 0.3, () => LB.splashAt(EL, 0.7)); });
-      at(2.7, () => { if (!sit0()) return; LB.hands(EL, null, V(0.30, 0.02, 0.12), 0.1, 0, { tilt: 0.2 }); LB.place(EL, 'bench', { walk: [[3.30, 3.00], [3.55, 2.45]], speed: 0.8 }); });
-      at(5.1, () => { LB.hands(EL, null, null, 0); LB.look(EL, 'player'); });
+      at(2.7, () => { if (!sit0()) return; LB.place(EL, 'bench', { walk: [[3.30, 3.00], [3.55, 2.45]], speed: 0.8 }); });
+      at(5.3, () => { LB.hands(EL, null, null, 0); LB.look(EL, 'player'); });
       at(5.4, () => { if (sit0()) LB.place(EL, 'rim', { walk: path('elenweBenchToRim') }); }); }
     if (s0) { at(1.6, () => { if (!sit0()) return; LB.place(s0, 'meet', { walk: true, speed: 1.6 }); LB.look(s0, 'player'); });
-      at(2.9, () => { if (!sit0()) return; LB.hands(s0, V(-0.30, 0.02, 0.12), null, 0.1, 0, { tilt: 0.2 }); LB.place(s0, 'bench', { walk: true, speed: 0.8 }); });
-      at(5.2, () => { LB.hands(s0, null, null, 0); });
+      at(2.9, () => { if (!sit0()) return; LB.place(s0, 'bench', { walk: true, speed: 0.8 }); });
+      at(5.7, () => { LB.hands(s0, null, null, 0); });
       at(5.9, () => { if (sit0()) LB.place(s0, 'rim', { walk: true }); }); }
     at(3.2, () => say(S(), sLine('sit')));
     at(10.5, () => { sc.busy = false; });
