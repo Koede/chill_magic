@@ -38,7 +38,7 @@ ROOMS = {
               [("cabinet", 7.6, 3.4, 0.5, 1.6, 1.8, "#7a5a3a", 0), ("desk", 1.5, 4.7, 1.4, 0.7, 0.8, "#6d4e30", 0),
                ("screen", 4.5, 3.2, 1.6, 0.05, 1.6, "#c8b890", 0),
                ("stool", 1.5, 4.0, 0.45, 0.45, 0.45, "#6d4e30", 0)],
-        seats=[("sit on the edge of a bed", 4.8, 1.9, 1.1, 3.1416, -0.1), ("sit on the nurse's stool", 1.5, 4.0, 1.0, 3.1416, -0.12)]),
+        seats=[("sit on the end of a bed", 6.0, 2.2, 1.1, 3.1416, -0.1), ("sit on the nurse's stool", 1.5, 4.0, 1.0, 3.1416, -0.12)]),
     "headmaster-office": dict(title="The Headmaster's Office", where="Second floor, above the Entrance Hall", W=6.5, D=5.5, H=3.4,
         intro="A great cluttered desk, a globe, and a window full of sea.",
         floor="#5a3a28", wall="#6e5a46", light="#ffbe78",
