@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform vec3 colour : source_color = vec3(0.357, 0.541, 0.447);
 uniform bool shorts = false;      // plain shorts from the waist to above the knee, worn under a skirt
+uniform int style = 0;            // 0 sage sport suit, 1 slate crossed-halter bikini (Elenwe), 2 terry towel bandeau and wrap skirt (Wynn)
 uniform bool wrap = false;        // your linen wrap: the whole torso and the thighs, only the arms and lower legs free
 uniform sampler2D skin : source_color, filter_linear_mipmap;      // your arms and shins, with the wrap
 uniform vec3 trim : source_color = vec3(0.89, 0.81, 0.64);
@@ -21,6 +22,45 @@ varying vec3 rest;
 varying float arm;
 varying vec3 world;
 varying vec3 rest_n;
+
+float seg(vec2 p, vec2 a, vec2 b) {
+	vec2 pa = p - a;
+	vec2 ba = b - a;
+	return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
+
+// the crossed-halter bikini of web/bathhouse/lb-figures.js (HALTER_GLSL): plunge-cut cups joined by a thin string, straps
+// crossing at the breastbone to the nape, a thin back band and a low high-leg brief
+float halter(vec3 p, float a) {
+	float ax = abs(p.x), y = p.y, bk = smoothstep(-0.03, 0.05, p.z);
+	float inner = 0.012 + (y - 1.105) * 0.55;
+	float hi = 1.20 + 0.04 * smoothstep(0.064, 0.135, ax);
+	float cup = (bk < 0.45) ? min(min(y - 1.105, hi - y), min(ax - inner, 0.14 - ax)) : -1.0;
+	float band = (max(bk, step(0.13, ax)) >= 0.35) ? (0.012 - abs(y - 1.165)) : -1.0;
+	float str = min((0.006 - abs(y - 1.112)), 0.04 - ax);
+	str = (bk < 0.45) ? str : -1.0;
+	float s1 = 0.0065 - seg(p.xy, vec2(0.064, 1.20), vec2(-0.035, 1.31));
+	float s2 = 0.0065 - seg(p.xy, vec2(-0.064, 1.20), vec2(0.035, 1.31));
+	float st = (bk < 0.45) ? max(s1, s2) : -1.0;
+	float ring = (bk + step(0.05, ax) >= 0.3) ? min(0.006 - abs(y - 1.31), 0.06 - ax) : -1.0;
+	float top = max(max(cup, band), max(max(str, st), ring));
+	float wf = 0.955 + 0.02 * smoothstep(0.0, 0.16, ax);
+	float waist = mix(wf, 0.985, bk);
+	float u = smoothstep(0.03, 0.17, ax);
+	float leg = mix(mix(0.80, 0.935, u), mix(0.80, 0.905, u), bk);
+	float bot = min(waist - y, y - leg);
+	float arm_cut = (0.5 - a) * 0.06 + step(1.24, y) * step(ax, 0.104);
+	return min(max(top, bot), arm_cut);
+}
+
+// Wynn's white towel (LB towelOutfit): a bandeau and a short wrap skirt, riding a little higher on her left hip
+float towel(vec3 p, float a) {
+	float ax = abs(p.x), y = p.y, bk = smoothstep(-0.03, 0.05, p.z);
+	float top = min(y - 1.112, (1.222 - 0.014 * smoothstep(0.05, 0.0, ax) * (1.0 - bk)) - y);
+	float hem = mix(0.80 + 0.08 * smoothstep(-0.10, 0.10, p.x), 0.82, bk);
+	float bot = min(0.985 - y, y - hem);
+	return min(max(top, bot), (0.5 - a) * 0.06);
+}
 
 void vertex() {
 	rest = CUSTOM0.xyz;
@@ -49,7 +89,7 @@ float suit(vec3 p, float a) {
 }
 
 void fragment() {
-	float cover = shorts ? min(min(1.03 - rest.y, rest.y - 0.56), (0.5 - arm) * 0.06) : suit(rest, arm);
+	float cover = shorts ? min(min(1.03 - rest.y, rest.y - 0.56), (0.5 - arm) * 0.06) : (style == 1 ? halter(rest, arm) : (style == 2 ? towel(rest, arm) : suit(rest, arm)));
 	if (wrap) {
 		cover = min(rest.y - 0.66, (0.6 - arm) * 0.1);
 	}
@@ -58,7 +98,24 @@ void fragment() {
 	vec3 cloth;
 	float rough;
 	float strength = 0.6;
-	if (!wrap) {
+	if (cover < 0.0 && style != 0 && !wrap) {
+		discard;
+	}
+	if (!wrap && style != 0) {
+		float knit = style == 1
+			? 1.0 - 0.10 * smoothstep(0.098, 0.125, abs(rest.x)) * step(rest.y, 1.25) * step(1.10, rest.y) * step(rest.z, 0.0) * (0.5 + 0.5 * sin(rest.y * 380.0))
+			: (0.93 + 0.07 * sin(rest.x * 40.0 + rest.y * 25.0)) * (1.0 - 0.14 * smoothstep(0.05, 0.0, length(rest.xy - vec2(0.0, 1.17))) * step(rest.z, 0.0));
+		cloth = colour * knit;
+		rough = style == 2 ? 1.0 : 0.85;
+		strength = 0.0;
+		if (style == 2) {
+			EMISSION = vec3(0.125, 0.235, 0.267) * 0.25 * (1.0 - wet);
+		}
+		ALBEDO = cloth * mix(1.0, style == 2 ? 0.8 : 0.62, wet);
+		ROUGHNESS = mix(rough, 0.32, wet);
+		SPECULAR = mix(0.4, 0.65, wet);
+		NORMAL_MAP_DEPTH = 0.0;
+	} else if (!wrap) {
 		if (cover < 0.0) {
 			discard;
 		}

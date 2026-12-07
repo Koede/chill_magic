@@ -76,7 +76,7 @@ func _figure(inst: Node3D, skel: Skeleton3D) -> Dictionary:
 	var ms := []
 	_meshes(inst, ms)
 	for m in ms:
-		if m.mesh and m.mesh.get_blend_shape_count() > 0:
+		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() > 0:
 			f.faces.append(m)
 	return f
 

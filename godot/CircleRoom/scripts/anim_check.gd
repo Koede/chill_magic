@@ -10,7 +10,7 @@ const STEP := 0.5              # radians a bone may turn in one frame whatever i
 const RATE := 14.0             # radians a second it may turn over a longer frame
 const FAR := 3.0               # metres, the furthest any bone is from the hips
 const NECK := [0.03, 0.30]     # metres from the neck joint to the head joint
-const FEET := [-0.12, 0.25]    # metres the lower ankle may be below or above what is underfoot, walking
+const FEET := [-0.3, 0.3]      # metres the lower ankle may be below or above what is underfoot, walking: wading, a bench or the coping is a step of up to half a metre, and she crosses it in a stride
 
 var watched := []              # [name, skeleton]
 var last := {}
@@ -138,7 +138,10 @@ func feet(f: Dictionary, under: Callable, got: Dictionary) -> void:
 	var low := 1e9
 	for side in ["L", "R"]:
 		var p := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("J_Bip_%s_Foot" % side)).origin
-		low = minf(low, p.y - float(under.call(Vector2(p.x, p.z))))
+		# at a step of the tub (a bench to its foot well) one foot is on each level: it may be on the one under her middle
+		var here: float = p.y - float(under.call(Vector2(p.x, p.z)))
+		var mid: float = p.y - float(under.call(Vector2(sk.global_position.x, sk.global_position.z)))
+		low = minf(low, here if absf(here) < absf(mid) else mid)
 	var at := Vector2(sk.global_position.x, sk.global_position.z)
 	if low < got.lo:
 		got.lo = low

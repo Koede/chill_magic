@@ -173,11 +173,11 @@ func _people() -> void:
 		f.position = s[3]
 		f.rotation.y = s[4] + FACE_FLIP
 		if s[0] == "elenwe":
-			Folk.wear_swimsuit(f)
+			Folk.wear_swimsuit(f, false, Folk.HALTER, false, 1)      # slate crossed-halter bikini, as on the web page
+		elif s[0] == "wynn":
+			Folk.wear_towel(f)      # white towel bandeau and wrap skirt, and a wrapped towel on her head
 		else:
 			Folk.tuck_under_dress(f)
-		if s[0] == "wynn":
-			Folk.wear_swimsuit(f, true, Color(0.11, 0.18, 0.38))
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 
 # hooks the wash scene calls

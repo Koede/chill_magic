@@ -52,7 +52,7 @@ static func load_folk(name: String, height: float, ghost := 0.0, towel := false)
 ## With shorts true it adds solid shorts in the given colour and leaves the clothes on.
 ## With wrap true your own body is redrawn with a linen bathing wrap on it, solid from the neck to just above the knees:
 ## cloth and skin are one surface, so no skin can show through it, from any side or down the folded neck.
-static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 0.541, 0.447), wrap := false) -> bool:
+static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 0.541, 0.447), wrap := false, style := 0) -> bool:
 	var body: MeshInstance3D = null
 	var surface := -1
 	var dress := []
@@ -112,8 +112,9 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	mat.set_shader_parameter("shorts", shorts)
 	mat.set_shader_parameter("colour", colour)
 	mat.set_shader_parameter("wrap", wrap)
+	mat.set_shader_parameter("style", style)
 	var suit := MeshInstance3D.new()
-	suit.name = "Wrap" if wrap else ("Shorts" if shorts else "Swimsuit")
+	suit.name = "Wrap" if wrap else ("Shorts" if shorts else ("Towel" if style == 2 else "Swimsuit"))
 	suit.mesh = mesh
 	suit.skin = body.skin
 	suit.material_override = mat
@@ -134,6 +135,79 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 		var mi: MeshInstance3D = d[0]
 		mi.set_surface_override_material(d[1], gone)
 	return true
+
+const HALTER := Color(0.247, 0.361, 0.525)      # Elenwe's slate-blue crossed halter (0x3f5c86 on the web page)
+const TOWEL := Color(0.953, 0.925, 0.878)       # terry white (0xf3ece0)
+
+## Wynn's bath outfit from the web page (wearTowel in lb-figures.js): a white terry bandeau and wrap skirt over her body,
+## and a wrapped towel on her head. Her own top and shorts go.
+static func wear_towel(root: Node3D) -> bool:
+	if not wear_swimsuit(root, false, TOWEL, false, 2):
+		return false
+	for c in root.find_children("Shorts", "MeshInstance3D", true, false):
+		c.visible = false
+	var skel := _find_skel(root)
+	var head := skel.find_bone("J_Bip_C_Head") if skel != null else -1
+	if head < 0:
+		return true
+	var at := BoneAttachment3D.new()
+	at.name = "Turban"
+	skel.add_child(at)
+	at.bone_idx = head
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = TOWEL
+	mat.roughness = 1.0
+	mat.emission_enabled = true
+	mat.emission = Color(0.125, 0.235, 0.267)
+	mat.emission_energy_multiplier = 0.35
+	var grp := Node3D.new()
+	grp.scale = Vector3.ONE * 0.9
+	at.add_child(grp)
+	var part := func(mesh: Mesh, pos: Vector3, rot: Vector3, scl := Vector3.ONE) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = mat
+		mi.position = pos
+		mi.basis = Basis.from_euler(rot, EULER_ORDER_XYZ) * Basis.from_scale(scl)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.set_meta("turban", true)
+		grp.add_child(mi)
+	var dome := SphereMesh.new()
+	dome.radius = 0.14
+	dome.height = 0.28
+	part.call(dome, Vector3(0, 0.215, -0.01), Vector3.ZERO, Vector3(1.0, 0.62, 1.12))
+	part.call(_ring(0.125, 0.024, TAU), Vector3(0, 0.165, 0.005), Vector3(PI / 2 - 0.22, 0, 0))
+	for sgn in [-1.0, 1.0]:
+		part.call(_ring(0.13, 0.016, PI), Vector3(0, 0.2, -0.01), Vector3(0.5, 0, sgn * 0.55 + PI / 2))
+	var tail := SphereMesh.new()
+	tail.radius = 0.06
+	tail.height = 0.12
+	part.call(tail, Vector3(0.075, 0.3, -0.06), Vector3(0, 0, -0.65), Vector3(1.9, 0.75, 1.0))
+	return true
+
+# a torus (or an arc of one) in the XY plane, like three.js's TorusGeometry
+static func _ring(radius: float, tube: float, arc: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rs := 28
+	var ts := 10
+	var pt := func(i: int, j: int) -> Vector3:
+		var u := arc * i / rs
+		var v := TAU * j / ts
+		var c := Vector3(cos(u) * radius, sin(u) * radius, 0.0)
+		var n := Vector3(cos(v) * cos(u), cos(v) * sin(u), sin(v))
+		return c + n * tube
+	for i in rs:
+		for j in ts:
+			var a: Vector3 = pt.call(i, j)
+			var b: Vector3 = pt.call(i + 1, j)
+			var c: Vector3 = pt.call(i + 1, j + 1)
+			var d: Vector3 = pt.call(i, j + 1)
+			for tri in [[a, b, c], [a, c, d]]:
+				for v in tri:
+					st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
 
 ## Under a dress her body is drawn in to lie a little way beneath the cloth, as if it had been fitted to her: no skin
 ## can come out through it when she moves. Nothing outside the dress is touched.
