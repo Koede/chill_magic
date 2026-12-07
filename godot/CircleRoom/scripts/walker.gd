@@ -61,7 +61,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_turn(e.relative)
 	elif e is InputEventMouseButton and e.pressed:
+		var live := Slot.click_live(self)
 		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+		if live and e.button_index == MOUSE_BUTTON_LEFT:
+			use()      # click to use what you are looking at, as E does
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var k: int = e.physical_keycode
 		if k == KEY_E or k == KEY_ENTER:      # Esc and F11 belong to scripts/settings_menu.gd

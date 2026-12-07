@@ -252,10 +252,17 @@ func _unhandled_input(e: InputEvent) -> void:
 		yaw -= by.x
 		pitch = clampf(pitch - by.y, -1.45, 1.45)
 	elif e is InputEventMouseButton and e.pressed:
+		var live := Slot.click_live(self)
+		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 		if room.panel.visible:
 			if e.button_index == MOUSE_BUTTON_LEFT:
 				room.turn(1)
-		Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+			elif e.button_index == MOUSE_BUTTON_RIGHT:
+				room.turn(-1)
+		elif live and e.button_index == MOUSE_BUTTON_LEFT:
+			_key(KEY_E)      # click to use what you are looking at, take a seat or let go of what you hold
+		elif live and e.button_index == MOUSE_BUTTON_RIGHT:
+			_key(KEY_ESCAPE)      # right click: get up, or let go
 	elif e is InputEventKey and e.pressed and not e.echo:
 		var mine: bool = room.panel.visible or held or not seat.is_empty()
 		_key(e.physical_keycode)

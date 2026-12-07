@@ -719,6 +719,12 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and looking and not menu_open and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		me._turn(e.relative)
 		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and (gauge_on or looking) and not menu_open and not safety_open and not entry.visible and Slot.click_live(self):
+		var press := InputEventKey.new()      # a click is E
+		press.physical_keycode = KEY_E
+		press.keycode = KEY_E
+		press.pressed = true
+		e = press
 	if e is InputEventKey and e.pressed and not e.echo and not menu_open and not safety_open and not entry.visible:
 		var k: int = e.physical_keycode
 		if gauge_on and (k == KEY_E or k == KEY_ENTER or k == KEY_SPACE):
