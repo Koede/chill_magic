@@ -74,6 +74,11 @@ func _circle(room: Node3D) -> void:
 			var n: Node3D = nodes[k]
 			var at := n.global_position
 			n.global_transform = Transform3D(Basis(Vector3.BACK, -1.0) * n.global_transform.basis, at + Vector3(-0.01, -0.03, 0))
+	# and they still hung clear of one another: each let down until it sinks into what is under it (the middle one into
+	# the gap between the two below, with the hair pin that lies on it)
+	for k in [["n2431", 0.03], ["n2434", 0.03], ["n2437", 0.11], ["n2427", 0.11], ["n2446", 0.125], ["n2440", 0.075], ["n2443", 0.075]]:
+		if nodes.has(k[0]):
+			nodes[k[0]].global_position.y -= k[1]
 	for i in range(206, 217):
 		_log("n%d" % i, i)
 	_books(room)

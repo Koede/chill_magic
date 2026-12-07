@@ -60,12 +60,66 @@ func setup(h) -> void:
 	# the little pink light inside the shell: at the web's strength it burns the shelf white here
 	for l in room.lamps:
 		if l[0].global_position.distance_to(shelf_nodes.shell.global_position) < 0.12:
-			l[1] *= 0.15
+			l[1] *= 0.08
+	_seashell()
 	_things()
 	_seats()
 	_tea_things()
 	_towel_things()
 	_mirror()
+
+# The web's shell was two smooth domes with wire hoops round them, which read as a sweet, and the hoops stood off it when
+# it opened: a ribbed scallop in the same two halves, so it opens as before.
+func _seashell() -> void:
+	shelf_nodes.shell.position.z += 0.03      # forward on its shelf: open, its lid went into the back board
+	for n in [shelf_nodes.shell.get_node("n1787"), shelf_nodes.shell_lid.get_node("n1798")]:
+		n.visible = false
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 0.4
+	m.emission_enabled = true      # a pearly inside, which the room's lamps never reach once it stands open
+	m.emission = Color(0.9, 0.55, 0.5)
+	m.emission_energy_multiplier = 0.16
+	_valve(shelf_nodes.shell, m, Vector3(0, 0.005, -0.1), -0.07)
+	_valve(shelf_nodes.shell_lid, m, Vector3.ZERO, 0.06)
+
+# one half: a fan of nine ribs from the hinge to a scalloped lip, domed by `deep`, with the two little ears at the hinge.
+# Each triangle is laid twice, once each way round, so the inside is as solid as the outside and lit from its own side.
+func _valve(on: Node3D, m: Material, hinge: Vector3, deep: float) -> void:
+	const OUT := 12
+	const ROUND := 72
+	const SPREAD := 1.02      # radians either side
+	var point := func(i: int, j: int) -> Array:
+		var u := float(i) / OUT
+		var side := float(j) / ROUND * 2.0 - 1.0
+		var rib := cos(side * PI * 9.0)
+		var a := side * SPREAD
+		var r := 0.225 * u * (1.0 + 0.05 * rib * u)
+		var y := deep * sin(PI * pow(u, 0.75)) * (1.0 - 0.92 * side * side) + signf(deep) * 0.011 * rib * sin(PI * 0.5 * u) * (1.0 - 0.5 * u)
+		var colour := Color(0.93, 0.80, 0.70).lerp(Color(0.80, 0.47, 0.40), clampf(0.5 - rib, 0.0, 1.0) * 0.75 * u)
+		colour = colour.darkened(0.12 * maxf(0.0, sin(u * 26.0)) * u)      # rings of growth
+		return [hinge + Vector3(r * sin(a), y, r * cos(a)), colour]
+	var corners := []
+	for i in OUT:
+		for j in ROUND:
+			for c in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
+				corners.append(point.call(c[0], c[1]))
+	for side in [-1.0, 1.0]:
+		for v in [Vector3.ZERO, Vector3(0.085 * side, 0, 0.012), Vector3(0.062 * side, 0, 0.05)]:
+			corners.append([hinge + v, Color(0.86, 0.66, 0.56)])
+	for way in [[0, 1, 2], [0, 2, 1]]:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for k in range(0, corners.size(), 3):
+			for c in way:
+				st.set_color(corners[k + c][1])
+				st.add_vertex(corners[k + c][0])
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = m
+		on.add_child(mi)
 
 func bench_point(x: float, y: float, z: float) -> Vector3:
 	return bench_frame.to_global(Vector3(x, y, z))
