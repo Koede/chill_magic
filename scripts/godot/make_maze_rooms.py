@@ -335,6 +335,9 @@ ROOMS = {
 }
 
 
+FLOAT_SOFT = 0.15      # a floating lantern's light against the garden lamp post's (the Moonwell's lanterns hang at face height)
+
+
 # ---------------------------------------------------------------- building a room
 def rot(x, z, deg):
     a = math.radians(deg)
@@ -697,6 +700,7 @@ def build(rid, r):
             g.cyl("floatlamp_foot%d" % len(lamps), x, y - 0.2, z, 0.08, 0.04, hexc("#7a5a30"), sides=10, rough=0.5)
             lamps.append((x, z, y))
     # lights
+    soft = set()
     for i, lp in enumerate(lamps):
         x, z = lp[0], lp[1]
         y = lp[2] if len(lp) > 2 else 2.4
@@ -705,7 +709,11 @@ def build(rid, r):
                 nm = moods_names[court_lights]
                 court_lights += 1
                 g.empty(nm, (x, y, z))
-                lights.append({"n": nm, "type": "point", "color": [1, 0.69, 0.38], "intensity": 11.0, "shadow": False, "range": 9, "decay": 2})
+                if len(lp) > 2:     # a floating lantern hangs at face height among the columns: soft, or it bleaches faces and column sides white
+                    soft.add(nm)
+                    lights.append({"n": nm, "type": "point", "color": [1, 0.69, 0.38], "intensity": 11.0 * FLOAT_SOFT, "shadow": False, "range": 5.5, "decay": 2})
+                else:
+                    lights.append({"n": nm, "type": "point", "color": [1, 0.69, 0.38], "intensity": 11.0, "shadow": False, "range": 9, "decay": 2})
         else:
             nm = "n_lamp%d" % i
             g.empty(nm, (x, y, z))
@@ -780,6 +788,9 @@ def build(rid, r):
         for mo in garden["moods"]:
             mo = json.loads(json.dumps(mo))
             mo["lights"] = {k: v for k, v in mo["lights"].items() if k in names}
+            for k in soft & set(mo["lights"]):      # the garden's lamp posts, dimmed to a floating lantern's glow
+                mo["lights"][k]["intensity"] = round(mo["lights"][k]["intensity"] * FLOAT_SOFT, 4)
+                mo["lights"][k]["range"] = 5.5
             moods.append(mo)
         start = garden["start"]
     data = {"id": rid, "kit": kit, "title": r["title"], "where": r["where"], "intro": r["intro"], "physical": court,
