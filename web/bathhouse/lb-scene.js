@@ -311,10 +311,21 @@ LB.modules.scene = function (LB) {
     at(1.2, () => { if (LB.valve) LB.valve.turn(1.6, 1.4); LB.snd.tap('creak'); });
     at(2.2, () => { LB.snd.tap('clank'); for (let i = 0; i < 3; i++) at(i * 0.25, () => LB.snd.voice('bubble', { big: true })); });
     at(2.6, () => { LB.pour(true, 'lion'); LB.steam(1.5); });
-    if (FOLK[EL]) LB.place(EL, 'rim', { walk: true });
-    at(1.8, () => { const s = S(); if (s) LB.place(s, 'rim', { walk: true }); });
-    at(0.5, () => say(EL, eLine('sit'))); at(3.4, () => say(S(), sLine('sit')));
-    at(4.4, () => { sc.busy = false; });
+    // They are already waiting in the water. They wade up to the foot of the steps, take an elbow each, walk you to the bay and see you sat;
+    // then they climb out by the piers and kneel in their places.
+    const s0 = S(), sit0 = () => sc.on && sc.step < 0;
+    LB.splashAt = (id, k) => { const f = FOLK[id]; if (f) { LB.splash(f.holder.position.x, f.holder.position.z, k || 0.5); LB.snd.splash(0.15); } };
+    if (FOLK[EL]) { at(0.4, () => { LB.look(EL, 'player'); LB.face(EL, 'smile', 1); say(EL, eLine('sit')); });
+      at(1.0, () => { if (!sit0()) return; LB.place(EL, 'meet', { walk: [[3.30, 3.45]], speed: 2.3 }); for (let i = 0; i < 4; i++) at(i * 0.3, () => LB.splashAt(EL, 0.7)); });
+      at(2.7, () => { if (!sit0()) return; LB.hands(EL, null, V(0.30, 0.02, 0.12), 0.1, 0, { tilt: 0.2 }); LB.place(EL, 'bench', { walk: [[3.30, 3.00], [3.55, 2.45]], speed: 0.8 }); });
+      at(5.1, () => { LB.hands(EL, null, null, 0); LB.look(EL, 'player'); });
+      at(5.4, () => { if (sit0()) LB.place(EL, 'rim', { walk: path('elenweBenchToRim') }); }); }
+    if (s0) { at(1.6, () => { if (!sit0()) return; LB.place(s0, 'meet', { walk: true, speed: 1.6 }); LB.look(s0, 'player'); });
+      at(2.9, () => { if (!sit0()) return; LB.hands(s0, V(-0.30, 0.02, 0.12), null, 0.1, 0, { tilt: 0.2 }); LB.place(s0, 'bench', { walk: true, speed: 0.8 }); });
+      at(5.2, () => { LB.hands(s0, null, null, 0); });
+      at(5.9, () => { if (sit0()) LB.place(s0, 'rim', { walk: true }); }); }
+    at(3.2, () => say(S(), sLine('sit')));
+    at(10.5, () => { sc.busy = false; });
     at(7.5, () => { if (sc.on && sc.step < 0) E.note('You settle onto the warm ledge.', 'look down: those are your own knees, and a wren in the tiles'); });
   }
   function quietSoak() {

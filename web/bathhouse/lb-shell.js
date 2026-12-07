@@ -27,11 +27,13 @@ LB.modules.shell = function (LB) {
   };
   const sp = (x, y, z, yaw, pose) => ({ x, y, z, yaw, pose });
   LB.spots = {
-    elenwe: { idle: sp(4.90, 0, 1.40, 1.42, 'stand'), rim: sp(3.92, 0.04, 1.62, PI - 0.25, 'rimsit'), rimArms: sp(3.92, 0.04, 1.62, PI, 'rimsit'),
-      rimBack: sp(3.92, 0.04, 1.46, PI - 0.35, 'rimsit'), rimStand: sp(3.95, 0.04, 1.40, PI, 'stand'), towel: sp(1.05, 0, 3.40, -PI / 2, 'stand'),
+    elenwe: { idle: sp(3.60, -0.92, 3.55, 1.57, 'stand'), rim: sp(3.92, 0.04, 1.62, PI - 0.25, 'kneel'), rimArms: sp(3.92, 0.04, 1.62, PI, 'kneel'),
+      wait: sp(3.60, -0.92, 3.55, 1.57, 'stand'), meet: sp(3.00, -0.92, 3.50, 1.30, 'stand'), bench: sp(3.75, -0.46, 1.97, 0.95, 'stand'),
+      rimBack: sp(3.92, 0.04, 1.46, PI - 0.35, 'kneel'), rimStand: sp(3.95, 0.04, 1.40, PI, 'stand'), towel: sp(1.05, 0, 3.40, -PI / 2, 'stand'),
       mirror: sp(1.20, 0, 4.15, PI / 2 - 0.25, 'stand'), pouf: sp(3.95, 0.42, 6.50, PI / 2 + 0.35, 'sitpouf') },
-    second: { idle: sp(1.15, 0, 3.95, PI / 2, 'stand'), basin: sp(0.74, 0, 3.24, 0.93, 'stand'), rim: sp(2.48, 0.04, 1.62, -(PI - 0.25), 'rimsit'),
-      rimArms: sp(2.48, 0.04, 1.62, PI, 'rimsit'), rimBack: sp(2.56, 0.04, 1.46, -(PI - 0.35), 'rimsit'), feet: sp(3.05, -0.12, 2.70, 0, 'hoverkneel'),   // integrator: rimBack hip 8 cm toward the bay, feet 18 cm nearer your toes (reach protocol 3.6, step 4)
+    second: { idle: sp(3.55, -0.92, 4.10, 1.57, 'stand'), basin: sp(0.74, 0, 3.24, 0.93, 'stand'), rim: sp(2.48, 0.04, 1.62, -(PI - 0.25), 'kneel'),
+      wait: sp(3.55, -0.92, 4.10, 1.57, 'stand'), meet: sp(2.95, -0.92, 3.00, 1.9, 'stand'), bench: sp(2.55, -0.46, 2.00, -0.95, 'stand'),
+      rimArms: sp(2.48, 0.04, 1.62, PI, 'kneel'), rimBack: sp(2.56, 0.04, 1.46, -(PI - 0.35), 'kneel'), feet: sp(3.05, -0.12, 2.70, 0, 'hoverkneel'),   // integrator: rimBack hip 8 cm toward the bay, feet 18 cm nearer your toes (reach protocol 3.6, step 4)
       towel: sp(1.45, 0, 2.80, -2.94, 'stand'), mirror: sp(1.20, 0, 2.85, PI / 2 + 0.25, 'stand'), pouf: sp(2.45, 0.42, 6.50, -(PI / 2 + 0.35), 'sitpouf') },
   };
   const sl = (x, y, z, yaw) => ({ x, y, z, yaw });
@@ -42,12 +44,13 @@ LB.modules.shell = function (LB) {
     playerOut: [[3.20, 2.05], [3.10, 2.85], [2.75, 3.10], [2.45, 3.20], [2.15, 3.25], [1.55, 3.30]],
     toMirror: [[0.95, 3.50]],
     toSettee: [[1.30, 4.95], [2.45, 5.95]],
-    elenweIdleToRim: [[4.60, 1.05], [3.95, 1.05], [3.95, 1.40]],
+    elenweIdleToRim: [[4.20, 3.00], [4.55, 2.00], [4.60, 1.05], [3.95, 1.05], [3.95, 1.40]],
     // index 0 is the stand-up point on the pier; index 5 (1.62, 1.90) is where she picks the towel off the horse
     elenweRimToTowel: [[3.95, 1.40], [3.95, 1.10], [3.20, 1.14], [2.40, 1.15], [1.85, 1.15], [1.52, 1.90], [1.62, 2.55], [1.05, 3.40]],
     elenweTowelToMirror: [[1.20, 4.15]],
     elenweMirrorToPouf: [[1.40, 5.10], [3.95, 5.10], [3.95, 6.10]],
-    elenwePoufToIdle: [[3.95, 5.10], [4.90, 5.10], [4.90, 1.40]],
+    elenweBenchToRim: [[4.20, 2.00], [4.55, 1.90], [4.60, 1.05], [3.95, 1.05]],
+    elenwePoufToIdle: [[3.95, 5.10], [4.60, 4.90], [4.50, 4.30], [4.10, 3.80]],
   };
   LB.ground = (x, z) => {
     if (x > 2.80 && x < 3.60 && z > 1.30 && z < 1.80) return -0.46;            // seat bay

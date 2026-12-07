@@ -3,7 +3,8 @@
 // round what they hold, tool-tip targeting, pickup / handoff / return of props, gaze (head and eyes), blink, mouth, smile,
 // breathing and hair sway, and Elenwë's swimsuit. See CONTRACT.md section 4.3.
 //
-// Elenwë's swimsuit is an opaque, full-coverage sage bikini (athletic top: full cups, wide under-band, shoulder straps; high-waisted
+// Elenwë's swimsuit is now a slate-blue crossed-halter bikini (style 'halter'; see HALTER_GLSL). The older sage sport suit is below for the others:
+// an opaque, full-coverage sage bikini (athletic top: full cups, wide under-band, shoulder straps; high-waisted
 // full-seat bottoms). It is a skinned shell over her body mesh, pushed out 4 mm along the normal, and its outline is a smooth mask
 // evaluated per pixel in her rest pose (so the edges are clean curves, not the triangle steps of a mesh cut). It is never hidden:
 // if it cannot be built, her own dress stays on instead.
@@ -101,27 +102,77 @@ float suitD(vec3 p, float arm) {
     edge = mix(mix(neck, 1.236, sst(0.100, 0.128, ax)), 1.214, bk), strap = 0.0175 - Math.abs(ax - 0.0825), top = Math.min(y - 1.100, Math.max(edge - y, strap)),
     waist = mix(0.990, 1.002, bk), u = sst(0.02, 0.15, ax), leg = mix(mix(0.785, 0.915, u), mix(0.785, 0.845, u), bk), bot = Math.min(waist - y, y - leg);
     return Math.min(Math.max(top, bot), (0.5 - arm) * 0.06 + (y >= 1.24 && ax <= 0.104 ? 1 : 0)); };
-  function swimsuit(f, color) {
-    let body = null; f.scene.traverse(x => { if (x.isSkinnedMesh && /Body_00_SKIN/.test(x.material.name)) body = x; });
+
+  // Elenwë's crossed-halter bikini (slate blue): plunge-cut ruched cups joined by a thin string, straps crossing at the breastbone to the nape,
+  // a thin back band, and a low high-leg brief. Same rest-space mask idea as above.
+  const HALTER_GLSL = `
+float sdSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+float suitD(vec3 p, float arm) {
+  float ax = abs(p.x), y = p.y, bk = smoothstep(-0.03, 0.05, p.z);
+  float inner = 0.012 + (y - 1.105) * 0.55;
+  float hi = 1.20 + 0.04 * smoothstep(0.064, 0.135, ax);
+  float cup = (bk < 0.45) ? min(min(y - 1.105, hi - y), min(ax - inner, 0.14 - ax)) : -1.0;
+  float band = (max(bk, step(0.13, ax)) >= 0.35) ? (0.012 - abs(y - 1.165)) : -1.0;
+  float str = (0.006 - abs(y - 1.112)) * 1.0; str = min(str, 0.04 - ax); str = (bk < 0.45) ? str : -1.0;
+  float s1 = (0.0065 - sdSeg(p.xy, vec2(0.064, 1.20), vec2(-0.035, 1.31))), s2 = (0.0065 - sdSeg(p.xy, vec2(-0.064, 1.20), vec2(0.035, 1.31)));
+  float st = (bk < 0.45) ? max(s1, s2) : -1.0;
+  float ring = (bk + step(0.05, ax) >= 0.3) ? min(0.006 - abs(y - 1.31), 0.06 - ax) : -1.0;
+  float top = max(max(cup, band), max(max(str, st), ring));
+  float wF = 0.955 + 0.02 * smoothstep(0.0, 0.16, ax), waist = mix(wF, 0.985, bk);
+  float u = smoothstep(0.03, 0.17, ax);
+  float leg = mix(mix(0.80, 0.935, u), mix(0.80, 0.905, u), bk);
+  float bot = min(waist - y, y - leg);
+  float armCut = (0.5 - arm) * 0.06 + step(1.24, y) * step(ax, 0.104);
+  return min(max(top, bot), armCut);
+}
+`;
+  const hsst = sst;
+  const sdSegJs = (px, py, ax_, ay, bx, by) => { const pax = px - ax_, pay = py - ay, bax = bx - ax_, bay = by - ay; const h = Math.max(0, Math.min(1, (pax * bax + pay * bay) / (bax * bax + bay * bay))); return Math.hypot(pax - bax * h, pay - bay * h); };
+  const halterDjs = (x, y, z, arm) => { const ax = Math.abs(x), bk = sst(-0.03, 0.05, z), inner = 0.012 + (y - 1.105) * 0.55, hi = 1.20 + 0.04 * sst(0.064, 0.135, ax);
+    const cup = bk >= 0.45 ? -1 : Math.min(y - 1.105, hi - y, ax - inner, 0.14 - ax) , band = (bk >= 0.35 || ax >= 0.13) ? 0.012 - Math.abs(y - 1.165) : -1;
+    const str = bk < 0.45 ? Math.min(0.006 - Math.abs(y - 1.112), 0.04 - ax) : -1;
+    const st = bk < 0.45 ? Math.max(0.0065 - sdSegJs(x, y, 0.064, 1.20, -0.035, 1.31), 0.0065 - sdSegJs(x, y, -0.064, 1.20, 0.035, 1.31)) : -1;
+    const ring = (bk + (ax >= 0.05 ? 1 : 0)) >= 0.3 ? Math.min(0.006 - Math.abs(y - 1.31), 0.06 - ax) : -1;
+    const top = Math.max(cup, band, str, st, ring), wF = 0.955 + 0.02 * sst(0, 0.16, ax), waist = mix(wF, 0.985, bk), u = sst(0.03, 0.17, ax),
+      leg = mix(mix(0.80, 0.935, u), mix(0.80, 0.905, u), bk), bot = Math.min(waist - y, y - leg);
+    return Math.min(Math.max(top, bot), (0.5 - arm) * 0.06 + (y >= 1.24 && ax <= 0.104 ? 1 : 0)); };
+
+  // A white terry towel worn as a twisted bandeau and a short wrap skirt (Wynn's bath outfit). Same rest-space mask; DY lifts her proportions to Elenwë's.
+  const TOWEL_GLSL = `
+float suitD(vec3 p, float arm) {
+  float ax = abs(p.x), y = p.y, bk = smoothstep(-0.03, 0.05, p.z);
+  float top = min(y - 1.112, (1.222 - 0.014 * smoothstep(0.05, 0.0, ax) * (1.0 - bk)) - y);
+  float hem = mix(0.80 + 0.08 * smoothstep(-0.10, 0.10, p.x), 0.82, bk);
+  float bot = min(0.985 - y, y - hem);
+  float armCut = (0.5 - arm) * 0.06;
+  return min(max(top, bot), armCut);
+}
+`;
+  const towelDjs = (x, y, z, arm) => { const ax = Math.abs(x), bk = sst(-0.03, 0.05, z), top = Math.min(y - 1.112, 1.222 - 0.014 * (1 - sst(0, 0.05, ax)) * (1 - bk) - y),
+    hem = mix(0.80 + 0.08 * sst(-0.10, 0.10, x), 0.82, bk), bot = Math.min(0.985 - y, y - hem); return Math.min(Math.max(top, bot), (0.5 - arm) * 0.06); };
+  function swimsuit(f, color, style, dy) {
+    let body = null; f.scene.traverse(x => { if (x.isSkinnedMesh && /Body_00_SKIN/.test(x.material.name) && x.material.colorWrite !== false) body = x; });
     if (!body) throw new Error('no body mesh');
     const g0 = body.geometry, pos = g0.attributes.position, si = g0.attributes.skinIndex, sw = g0.attributes.skinWeight, ix = g0.index.array, bones = body.skeleton.bones;
     const armBone = bones.map(b => !!b && /UpperArm|LowerArm|Hand|Thumb|Index|Middle|Ring|Little/.test(b.name));
     const n = pos.count, arm = new Float32Array(n), d = new Float32Array(n), GET = ['getX', 'getY', 'getZ', 'getW'];
-    for (let v = 0; v < n; v++) { let a = 0; for (let k = 0; k < 4; k++) if (armBone[si[GET[k]](v)]) a += sw[GET[k]](v); arm[v] = a; d[v] = suitDjs(pos.getX(v), pos.getY(v), pos.getZ(v), a); }
-    const keep = []; for (let t = 0; t < ix.length; t += 3) { const a = ix[t], b = ix[t + 1], c = ix[t + 2]; if (Math.max(d[a], d[b], d[c]) > -0.012) keep.push(a, b, c); }
+    for (let v = 0; v < n; v++) { let a = 0; for (let k = 0; k < 4; k++) if (armBone[si[GET[k]](v)]) a += sw[GET[k]](v); arm[v] = a; d[v] = (style === 'halter' ? halterDjs : style === 'towel' ? towelDjs : suitDjs)(pos.getX(v), pos.getY(v) - (dy || 0), pos.getZ(v), a); }
+    const keep = []; for (let t = 0; t < ix.length; t += 3) { const a = ix[t], b = ix[t + 1], c = ix[t + 2]; if (Math.max(d[a], d[b], d[c]) > -0.02) keep.push(a, b, c); }
     const g = new T.BufferGeometry();
     for (const k of ['position', 'normal', 'uv', 'skinIndex', 'skinWeight']) if (g0.attributes[k]) g.setAttribute(k, g0.attributes[k]);
     g.setAttribute('aArm', new T.BufferAttribute(arm, 1)); g.setIndex(keep);
-    const m = new T.MeshStandardMaterial({ color: color || 0x5b8a72, roughness: 0.85, metalness: 0, skinning: true });
+    const m = new T.MeshStandardMaterial({ color: color || (style === 'halter' ? 0x3f5c86 : 0x5b8a72), roughness: 0.85, metalness: 0, skinning: true });
     m.alphaToCoverage = true; m.extensions = { derivatives: true }; m.name = 'LB_swimsuit';
     m.onBeforeCompile = sh => {
       sh.vertexShader = 'attribute float aArm;\nvarying vec3 vRest;\nvarying float vArm;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\nvRest = position; vArm = aArm; transformed += normal * 0.004;\n');
-      sh.fragmentShader = 'varying vec3 vRest;\nvarying float vArm;\n' + SUIT_GLSL + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+        '#include <begin_vertex>\nvRest = position - vec3(0.0, ' + (dy || 0).toFixed(4) + ', 0.0); vArm = aArm; transformed += normal * 0.004;\n');
+      sh.fragmentShader = 'varying vec3 vRest;\nvarying float vArm;\n' + (style === 'halter' ? HALTER_GLSL : style === 'towel' ? TOWEL_GLSL : SUIT_GLSL) + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
         'float sd = suitD(vRest, vArm); float sw = max(fwidth(sd), 1e-5); float sa = smoothstep(-sw, sw, sd); if (sa < 0.02) discard;\n' +
-        'float band = 1.0 - smoothstep(0.026, 0.032, vRest.y - 1.112); band *= step(1.06, vRest.y);\n' +
-        'float wb = 1.0 - smoothstep(0.014, 0.019, mix(0.990, 1.002, smoothstep(-0.03, 0.05, vRest.z)) - vRest.y); wb *= step(vRest.y, 1.05);\n' +
-        'vec4 diffuseColor = vec4( diffuse * mix(1.0, 0.76, band) * mix(1.0, 0.84, wb), sa );\n');
+        (style === 'towel' ? 'float band = (0.93 + 0.07 * sin(vRest.x * 40.0 + vRest.y * 25.0)) * (1.0 - 0.14 * smoothstep(0.05, 0.0, length(vRest.xy - vec2(0.0, 1.17))) * step(vRest.z, 0.0)); float wb = 1.0;\n'
+          : style === 'halter' ? 'float band = 1.0 - 0.10 * smoothstep(0.098, 0.125, abs(vRest.x)) * step(vRest.y, 1.25) * step(1.10, vRest.y) * step(vRest.z, 0.0) * (0.5 + 0.5 * sin(vRest.y * 380.0)); float wb = 1.0;\n'
+          : 'float band = 1.0 - smoothstep(0.026, 0.032, vRest.y - 1.112); band *= step(1.06, vRest.y);\n' +
+            'float wb = 1.0 - smoothstep(0.014, 0.019, mix(0.990, 1.002, smoothstep(-0.03, 0.05, vRest.z)) - vRest.y); wb *= step(vRest.y, 1.05);\n') +
+        'vec4 diffuseColor = vec4( diffuse * (' + (style === 'halter' || style === 'towel' ? 'band' : 'mix(1.0, 0.76, band)') + ') * mix(1.0, 0.84, wb), sa' + (style === 'towel' ? ' * opacity' : '') + ' );\n');
     };
     const suit = new T.SkinnedMesh(g, m); suit.name = 'lb-swimsuit'; suit.bind(body.skeleton, body.bindMatrix);
     suit.frustumCulled = false; suit.castShadow = false; suit.receiveShadow = false;      // (a 4 mm shell would only collect the body's own shadow-map acne)
@@ -332,8 +383,8 @@ float suitD(vec3 p, float arm) {
       let pts = Array.isArray(opts.walk) ? opts.walk.map(p => [p[0], p[1]]) : (st.ghost ? null : routeFor(st, st.tx, st.tz));
       pts = (pts || []).filter((p, i, a) => i < a.length - 1 || Math.hypot(p[0] - st.tx, p[1] - st.tz) > 0.02).concat([[st.tx, st.tz]]);
       let L = 0, px = st.x, pz = st.z; for (const p of pts) { L += Math.hypot(p[0] - px, p[1] - pz); px = p[0]; pz = p[1]; }
-      const speed = st.ghost ? 0.9 : 1.25, stand = st.goalName !== 'stand' && st.goalName !== 'glide' && !st.ghost ? 0.6 : 0;
-      st.move = { pts, i: 0, speed, wait: stand, pose, pickup: opts.pickup || null, y0: st.y };
+      const speed = opts.speed || (st.ghost ? 0.9 : 1.25), stand = st.goalName !== 'stand' && st.goalName !== 'glide' && !st.ghost ? 0.6 : 0;
+      st.move = { pts, i: 0, speed, wait: stand, pose, pickup: opts.pickup || null, y0: st.y, wade: !!opts.wade || (s.y < 0 && !st.ghost) };
       setPose(st, st.ghost ? 'glide' : 'stand', st.ghost ? 0.6 : 0.6);
       return stand + L / speed + 0.8 + queued(st);
     }
@@ -405,9 +456,9 @@ float suitD(vec3 p, float arm) {
   // Anyone in the suit (Elenwë, or an attendant registered with `suit: true`): the dress stays on until the swimsuit has been drawn once with a working
   // shader; only then is the dress hidden. If the suit is ever missing or hidden later, the dress comes back (checked every frame in poseFig).
   // So nobody is shown without one or the other. Returns { suit, dress }; the caller stores them on the figure's state once it is enrolled.
-  function wearSuit(f, id, label, color) {
+  function wearSuit(f, id, label, color, style) {
     let suit = null;
-    try { suit = swimsuit(f, color); } catch (err) { console.warn('[LB] swimsuit failed; ' + label + ' keeps her dress on', err && err.message); }
+    try { suit = swimsuit(f, color, style); } catch (err) { console.warn('[LB] swimsuit failed; ' + label + ' keeps her dress on', err && err.message); }
     const dress = []; f.scene.traverse(x => { if (x.isMesh && /CLOTH/.test(x.material.name)) dress.push(x); });
     if (suit) suit.onAfterRender = (renderer, scn, cam2, geo2, mat) => { if (mat !== suit.material) return;             // an override pass: wait for its own draw
       suit.onAfterRender = () => {};
@@ -415,6 +466,19 @@ float suitD(vec3 p, float arm) {
       if (ok) { for (const x of dress) x.visible = false; if (ST[id]) ST[id].suitOk = true; }
       else { let log = ''; try { const pr = renderer.properties.get(suit.material).currentProgram; log = pr && pr.program ? renderer.getContext().getProgramInfoLog(pr.program) : 'no program'; } catch (e2) { log = String(e2); } console.warn('[LB] swimsuit shader did not link; ' + label + ' keeps her dress on', log); suit.visible = false; if (suit.parent) suit.parent.remove(suit); } };
     return { suit, dress };
+  }
+
+  // Wynn's towel outfit: terry bandeau and wrap skirt as a shell over her body, a turban on her head; her own top and shorts are hidden once it draws.
+  function wearTowel(f) {
+    const suit = swimsuit(f, 0xf3ece0, 'towel', 0); suit.material.transparent = false; suit.material.opacity = 1; suit.material.emissive = new T.Color(0x203c44); suit.material.emissiveIntensity = 0.25; suit.material.polygonOffset = true; suit.material.polygonOffsetFactor = -2; suit.material.polygonOffsetUnits = -2;
+    f.scene.traverse(x => { if (x.isMesh && /^(Top|Trim|Shorts|ShortsTrim)_CLOTH/.test(x.material.name)) x.visible = false; });
+    const tm = new T.MeshStandardMaterial({ color: 0xf3ece0, roughness: 1, emissive: 0x203c44, emissiveIntensity: 0.35, transparent: false }); LB.own(tm);
+    const head = f.bone.J_Bip_C_Head, grp = new T.Group(); grp.name = 'lb-turban';
+    const dome = new T.Mesh(LB.own(new T.SphereGeometry(0.135, 24, 16)), tm); dome.scale.set(1, 0.8, 1.1); dome.position.set(0, 0.23, -0.005); grp.add(dome);
+    const roll = new T.Mesh(LB.own(new T.TorusGeometry(0.122, 0.026, 10, 28)), tm); roll.rotation.x = PI / 2 - 0.2; roll.position.set(0, 0.17, 0.005); grp.add(roll);
+    const knot = new T.Mesh(LB.own(new T.SphereGeometry(0.06, 14, 10)), tm); knot.scale.set(1.15, 0.8, 1.0); knot.position.set(0.02, 0.35, -0.035); knot.rotation.z = -0.35; grp.add(knot);
+    head.add(grp); grp.traverse(m => { if (m.isMesh) { m.castShadow = false; } });
+    return suit;
   }
   LB.addAttendant = opts => {
     opts = opts || {}; const id = opts.id; if (!id || id === 'elenwe') return Promise.resolve(null);
@@ -430,6 +494,7 @@ float suitD(vec3 p, float arm) {
       LB.names[id] = e.name;
       if (opts.lines) LB.secondLines[id] = opts.lines;
       if (opts.suit) { const w = wearSuit(f, id, opts.name || id, opts.suitColor); ST[id].suit = w.suit; ST[id].dress = w.dress; }      // an adult in the same opaque, full-coverage suit as Elenwë
+      if (opts.towelOutfit) { try { ST[id].suit = wearTowel(f); } catch (err) { console.warn('[LB] towel outfit failed; ' + id + ' keeps her own', err && err.message); } }
       if (opts.at) place(id, opts.at, { snap: true });
       if (opts.build) try { opts.build(e, LB); } catch (err) { console.warn('[LB] attendant build failed', err); }
       return e;
@@ -438,7 +503,7 @@ float suitD(vec3 p, float arm) {
 
   const pE = LB.flags.noelenwe ? Promise.resolve(false) : loadFolk('elenwe', { height: 1.83, bust: 1.2 }).then(f => {
     if (!alive) return false;
-    const worn = wearSuit(f, 'elenwe', 'Elenwë'), suit = worn.suit, dress = worn.dress;
+    const worn = wearSuit(f, 'elenwe', 'Elenwë', null, 'halter'), suit = worn.suit, dress = worn.dress;
     const earM = ears(f); const e = enroll('elenwe', 'Elenwë', 'elenwe', f, false); LB.names.elenwe = 'Elenwë';
     const st = ST.elenwe; f.scene.traverse(x => { if (x.isMesh && /Face_00_SKIN/.test(x.material.name)) st.skin = [x.material, earM]; }); if (!st.skin) st.skin = [earM];
     st.skinBase = st.skin.map(m => [m.emissive.clone(), m.emissiveIntensity]);
@@ -447,7 +512,7 @@ float suitD(vec3 p, float arm) {
   }).catch(err => { console.warn('[LB] Elenwë did not load; the bath is quiet tonight.', err && err.message); return false; });
   const pS = LB.flags.nowynn ? Promise.resolve(null)
     : (LB.flags.second === 'maren' && window.BEDFOLK && window.BEDFOLK['maren-body']) ? LB.addAttendant({ id: 'maren', name: 'Maren', folk: 'maren', height: 1.74, suit: true, suitColor: 0x2f4f7a, bubbles: 260 })      // ?second=maren
-    : (window.BEDFOLK && window.BEDFOLK['wynn-body']) ? LB.addAttendant({ id: 'wynn', name: 'Wynn', folk: 'wynn', ghost: 0.62, height: 1.72 }) : Promise.resolve(null);
+    : (window.BEDFOLK && window.BEDFOLK['wynn-body']) ? LB.addAttendant({ id: 'wynn', name: 'Wynn', folk: 'wynn', ghost: 0.62, height: 1.72, towelOutfit: true }) : Promise.resolve(null);
   LB.figuresReady = Promise.all([pE, pS]).then(([el, s]) => ({ elenwe: !!el, second: s ? s.id : null }));
 
   // ------------------------------------------------------------ per frame
@@ -553,7 +618,7 @@ float suitD(vec3 p, float arm) {
       if (mv.i >= mv.pts.length) { st.move = null; setPose(st, mv.pose, 0.8); const y0 = st.y, a0 = st.yaw, da = wrapA(st.tyaw - a0);
         st.settle = LB.tween(0.8, k => { const s2 = smooth(k); st.y = LB.lerp(y0, st.ty, s2); st.yaw = a0 + da * s2; }, () => { st.settle = null; }); } }
     else { st.x += dx / d * step; st.z += dz / d * step; st.step += step * 2 * PI / 1.25; }
-    if (st.move) { const gy = st.ghost ? LB.lerp(mv.y0, st.ty, Math.min(1, mv.i / Math.max(1, mv.pts.length - 1))) : Math.max(0, LB.ground ? LB.ground(st.x, st.z) : 0); st.y = ease(st.y, gy, 6, dt); }
+    if (st.move) { const gr = LB.ground ? LB.ground(st.x, st.z) : 0, gy = st.ghost ? LB.lerp(mv.y0, st.ty, Math.min(1, mv.i / Math.max(1, mv.pts.length - 1))) : (mv.wade ? gr : Math.max(0, gr)); st.y = ease(st.y, gy, 6, dt); }
   }
   function poseFig(st, dt, t) {
     const e = FOLK[st.id], f = st.f, b = st.bone;
