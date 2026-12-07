@@ -44,6 +44,8 @@ const LINES = {
     cough: ['[cough] It is stronger than it looks. [small laugh] It is always stronger than it looks.', '[cough] Every time. One would think two centuries taught a person something.', '[cough] Do not say a word.'],
     shape: ['Oh, look at that one. Let it stay a moment.', 'That one I should like to keep.'],
     done: ['Spent, and well spent. I shall tap it out.'],
+    buzz: ['Mm. The ceiling has become very interesting. Has it always had that crack? [giggle]', 'I feel like a warm cat. Do not make me move.', '[giggle] Everything is slightly funny. Even the kettle. Especially the kettle.', 'I have quite forgotten what I was going to be dignified about.'],
+    giggle: ['[snort] Oh no, I snorted. Nobody saw that.', '[giggle] Stop it, you are making it worse.'],
   },
   wynn: {                     // the gentle ghost archivist: polite, nostalgic, melancholy-sweet
     grind: ['May I? I ground ink for the archive for forty years. Herbs are kinder to the wrists.', 'Let me turn it. It is pleasant to be useful with one\'s hands again.'],
@@ -53,6 +55,8 @@ const LINES = {
     tease: ['A hundred and twenty years, and not once without coughing.', 'She did precisely that the first time, too. I was there.'],
     shape: ['Oh. How lovely. Let it drift.', 'We had nothing like that in my day.'],
     done: ['All ash now. It was a good bowl.'],
+    buzz: ['Oh. Oh, I am floating. More than usual, I mean. [giggle]', 'My hands are very funny. Look at them. There are two of them.', 'Two hundred years and I have never been this comfortable. Do not tell the archive.', '[giggle] I forgot what I was saying. It was a lovely thing.'],
+    giggle: ['[giggle] I am sorry, I cannot stop. It is the hands. It is always the hands.', '[soft snort] How undignified. I adore it.'],
   },
   juniper: {
     grind: ['Ooh, let me! I grind tea leaves all day, this is nothing!', 'Mine! I love the crunchy part!'],
@@ -62,6 +66,8 @@ const LINES = {
     tease: ['Every single time!', 'She never learns! I love it!'],
     shape: ['Make another! A bigger one!', 'Oh, that\'s the best one yet!'],
     done: ['All gone! That was a good bowl.'],
+    buzz: ['Hee. Everything is soft and my nose is tingly!', 'I could nap on a teapot right now. Do not test me.', '[giggle] Why is the steam so funny?'],
+    giggle: ['[giggle] Stop, my cheeks hurt!'],
   },
 };
 
@@ -452,6 +458,8 @@ function create(T, o) {
         const j = companions.find(x => x !== c && LINES[x.id] && LINES[x.id].tease); if (j) later(2.6, () => S.active && say(j, 'tease')); if (o.onPuff) o.onPuff(c, 'cough', api); }
       else { say(c, 'puff'); puffFrom(from, dir, herb, 10, 0.35, false); spawnShape('ring', herb, from.clone().addScaledVector(dir, 0.12), dir, 0.05, from); bell(herb.notes[1] * 2, 0.08, 1.5); }
       S.level = Math.min(1, S.level + 0.06); if (o.onOffer) o.onOffer(c, herb); });
+    later(5, () => S.active && say(c, 'buzz'));      // the afterglow: goofy and loose, a giggle from the other
+    later(7.6, () => { const j = companions.find(x => x !== c && LINES[x.id] && LINES[x.id].giggle); if (j && S.active) say(j, 'giggle'); });
     later(6, () => { if (S.guest !== g) return; S.guest = null; S.busy = false; if (o.onPuff) o.onPuff(c, 'done', api); smokePills(); });
   }
   function again() { if (S.busy) return; S.bowls++; resetProps(); goView(seat, 1.8); setStep('pick'); }
@@ -752,7 +760,8 @@ function start(ctx) {
       onStep(step) { if (step !== 'busy' && step !== 'smoke') rest(); if (h.ctx.you) h.ctx.you.visible = step !== 'smoke' && !(step === 'busy' && h.r && h.r.state().ember >= 1); },
       onHelp(c, kind, r) { reach(c, r.toWorld(kind === 'grind' ? r.spots.grinder : r.spots.matchbox).add(new T.Vector3(0, 0.05, 0)), 0.45, kind === 'grind' ? 0.5 : 0); },
       onHold(c, p, dp, r) { const puffing = r.state().guest; for (const x of comps) { if (x === c) reach(x, p.clone(), puffing ? 0.05 : 0.32, 0); else hands(x.id, null, null, 0.08); } },
-      onPuff(c, phase) { const LBx = h.ctx.LB; if (!LBx) return; try { if (LBx.face) { LBx.face(c.id, 'shut', phase === 'draw' ? 0.7 : 0); LBx.face(c.id, 'surprise', phase === 'cough' ? 0.8 : 0); if (phase === 'done') LBx.face(c.id, 'smile', 0.6); } if (LBx.talk && (phase === 'out' || phase === 'cough')) LBx.talk(c.id, phase === 'cough' ? 1.2 : 0.6); } catch (e) {} },
+      onPuff(c, phase) { const LBx = h.ctx.LB; if (!LBx) return; try { if (LBx.face) { LBx.face(c.id, 'shut', phase === 'draw' ? 0.7 : 0); LBx.face(c.id, 'surprise', phase === 'cough' ? 0.8 : 0); if (phase === 'done') { LBx.face(c.id, 'smile', 1); LBx.face(c.id, 'shut', 0.4); hands(c.id, null, null, 0.22); if (LBx.talk) { LBx.talk(c.id, 0.9); setTimeout(() => LBx.talk(c.id, 0.7), 1500); }      // afterglow: sleepy-eyed grin, slumped and giggly
+          setTimeout(() => { if (h.r && h.r.state().active) { LBx.face(c.id, 'shut', 0.15); LBx.face(c.id, 'smile', 0.7); } }, 6000); } } if (LBx.talk && (phase === 'out' || phase === 'cough')) LBx.talk(c.id, phase === 'cough' ? 1.2 : 0.6); } catch (e) {} },
       onEnd() { rest(); holder.visible = h.r.live.visible = false; if (h.ctx.you) h.ctx.you.visible = true; if (h.ctx.done) h.ctx.done(); },
     });
     if (root.ViewStream) { const vs = root.ViewStream.attach(T, { camera: E.camera, root: holder }); E.each(dt => vs.tick(dt)); h.vs = vs; }
