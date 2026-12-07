@@ -148,6 +148,15 @@ func step(dt: float) -> void:
 					want.merge({"eyes": 0.75, "o": 0.55, "back": 0.03, "tilt": 0.2, "smile": 0.0}, true)
 				"bliss":
 					want.merge({"eyes": 0.8 if t < s.secs * 0.6 else 0.3, "smile": 1.0, "happy": 0.7, "tilt": 0.08, "back": 0.04}, true)
+				"coy":          # caught out: a glance away, a small smile, shoulders in
+					want.merge({"eyes": 0.3, "smile": 0.75, "happy": 0.3, "turn": (0.35 if who == "wynn" else -0.35), "tilt": 0.14, "back": -0.04, "wide": 0.25}, true)
+				"sip":          # lips pursed to a kiss, leaning to the cloud, eyes half shut and now and then a peek at you
+					var peek := smoothstep(0.75, 0.95, sin(t * 1.3 + (1.0 if who == "wynn" else 2.4)))
+					want.merge({"eyes": lerpf(0.7, 0.15, peek), "u": 1.0, "o": 0.0, "smile": 0.0, "happy": 0.25, "back": -0.1, "tilt": -0.06, "wide": 0.2 * peek}, true)
+					if not p.share.is_empty():
+						var sk: Skeleton3D = f.skel
+						var to_c: Vector3 = sk.global_transform.basis.inverse() * (p.share.centre - _head(f))
+						want.turn = clampf(Vector3(0, 0, -1).signed_angle_to(Vector3(to_c.x, 0, to_c.z).normalized(), Vector3.UP), -0.9, 0.9) * 0.8
 				"cough":
 					for at in PULSES:
 						var u: float = (t - at) / 0.26
