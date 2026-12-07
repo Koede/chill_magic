@@ -1,7 +1,7 @@
 extends Node
 ## Bath night in the Lantern Bath, chosen as an evening ritual in the circle room (scripts/evening.gd sets the Engine
 ## meta "evening_bath" and comes here). On top of the bath as it always is: the water takes the colour of the salts you
-## chose, little candles float on it, and Juniper kneels on a folded towel by the tub in her cardigan, feet tucked
+## chose, little candles float on it, and Juniper kneels on a folded towel by the tub in her teal swimsuit, feet tucked
 ## under her, with the tea tray. Three new things to do: fold a paper boat with her and let a worry float off on it,
 ## take a cup of Hush from her, and towel off and go up to bed with them (which puts you in bed back in the tower).
 ## Everyone stays decent: the bath's own House Rules, rule 4. Check: res://scenes/bath.tscn -- --eveningbathtest
@@ -152,12 +152,13 @@ func _candles() -> void:
 		o.position = at
 		bath.add_child(o)
 
-# Juniper, kneeling on a folded towel with the tea tray, in her own clothes
+# Juniper, kneeling on a folded towel with the tea tray, in her teal swimsuit
 func _juniper() -> void:
 	if not ResourceLoader.exists("res://model/Juniper.glb"):
 		return
 	juniper = load("res://model/Juniper.glb").instantiate()
 	bath.add_child(juniper)
+	Folk.wear_juniper_suit(juniper)      # teal sport suit instead of her cardigan (design bible row 87)
 	skel = _find_skeleton(juniper)
 	if skel == null:
 		return

@@ -13,6 +13,7 @@ render_mode cull_disabled;
 uniform vec3 colour : source_color = vec3(0.357, 0.541, 0.447);
 uniform bool shorts = false;      // plain shorts from the waist to above the knee, worn under a skirt
 uniform int style = 0;            // 0 sage sport suit, 1 slate crossed-halter bikini (Elenwe), 2 terry towel bandeau and wrap skirt (Wynn)
+uniform float fit = 1.0;          // body-size factor for figures not built like Elenwe (Juniper is about 5% smaller)
 uniform bool wrap = false;        // your linen wrap: the whole torso and the thighs, only the arms and lower legs free
 uniform sampler2D skin : source_color, filter_linear_mipmap;      // your arms and shins, with the wrap
 uniform vec3 trim : source_color = vec3(0.89, 0.81, 0.64);
@@ -63,7 +64,7 @@ float towel(vec3 p, float a) {
 }
 
 void vertex() {
-	rest = CUSTOM0.xyz;
+	rest = CUSTOM0.xyz * fit;
 	arm = CUSTOM0.w;
 	rest_n = NORMAL;
 	VERTEX += NORMAL * (wrap ? 0.0 : 0.004);
