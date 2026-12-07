@@ -152,9 +152,16 @@ func stairs(key: String, a: Vector3, b: Vector3, width: float, foot_y: float, n 
 		box(key, Vector3(mid.x, foot_y + h / 2.0, mid.z), Vector3(len + 0.002, h, width), yaw)
 
 ## a ring of crenellations round a circle (merlons with gaps), `facing_out` merlons of the given size
-func merlons(key: String, centre: Vector3, r: float, count: int, w: float, h: float, thick: float) -> void:
+## `open` = [[centre deg, half-width deg], ...]: arcs left clear so the way onto a turret is not walled across
+func merlons(key: String, centre: Vector3, r: float, count: int, w: float, h: float, thick: float, open := []) -> void:
 	for i in count:
 		var a := TAU * (i + 0.5) / count
+		var blocked := false
+		for o in open:
+			if absf(angle_difference(a, deg_to_rad(o[0]))) < deg_to_rad(o[1]) + asin(minf(1.0, w / 2.0 / r)):
+				blocked = true
+		if blocked:
+			continue
 		var p := centre + Vector3(cos(a) * r, h / 2.0, sin(a) * r)
 		box(key, p, Vector3(thick, h, w), -a)
 

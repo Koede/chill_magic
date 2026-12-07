@@ -31,7 +31,7 @@ void fragment() {
 	vec2 f = vec2(fract(x), fract(uv.y / ch));
 	float edge = min(min(f.x, 1.0 - f.x) * len, min(f.y, 1.0 - f.y) * ch);
 	float stone = smoothstep(0.005, 0.02, edge);
-	float shade = 0.82 + 0.3 * h21(id);
+	float shade = 0.78 + 0.4 * h21(id);
 	float weather = fbm(uv * 1.6 + id);
 	vec3 c = tint * shade * (0.8 + 0.4 * weather);
 	if (lead > 0.5) {
@@ -44,7 +44,7 @@ void fragment() {
 	// the wet streaks that run down a wall
 	float streak = smoothstep(0.55, 0.9, vn(vec2(uv.x * 5.0, uv.y * 0.35))) * (top ? 0.0 : 0.35);
 	c *= 1.0 - streak;
-	c *= mix(0.32, 1.0, stone);
+	c *= mix(0.55, 1.0, stone);      // mortar a shade darker, not black
 	c *= 1.0 - 0.45 * wet;
 	ALBEDO = c;
 	ROUGHNESS = mix(0.92, 0.35, wet) * (lead > 0.5 ? 0.6 : 1.0);
