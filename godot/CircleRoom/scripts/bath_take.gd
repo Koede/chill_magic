@@ -635,8 +635,8 @@ func _legs_up() -> float:
 # The recorded way to her place in the sit goes straight over the water in front of you, looked up at as you go down, and
 # at your feet she hangs just above it. Instead she comes round behind the bath along the deck, over the same frames, and
 # at your feet she kneels down into the water (design bible rows 42 and 69). Frames are the recording's.
-const COME_ROUND := {"sit": [24, 73]}                          # leaves her place by the basins, is at the tub's edge
-const KNEEL_IN := {"step1": [150, 166, 196, 212, 0.1]}         # starts down, is down, starts up, is up, how far
+const COME_ROUND := {}                                          # (the old sit walked Wynn over the water; now she wades in it, so nothing to steer round)
+const KNEEL_IN := {}
 # in the goodbye Elenwe's way cuts across the corner of the water: she goes by on the deck
 # in the rinse your feet are on the rail (row 73), a little to the far side of her, so she kneels by them and not through
 # them.
