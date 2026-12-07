@@ -36,7 +36,9 @@ ROOMS = {
         floor="#8a7a62", wall="#d8d4c8", light="#fff0d0",
         props=[(f"bed{i}", 1.2 + i * 1.2, 0.8, 0.9, 2.0, 0.55, "#ece8de", 0) for i in range(6)] +
               [("cabinet", 7.6, 3.4, 0.5, 1.6, 1.8, "#7a5a3a", 0), ("desk", 1.5, 4.7, 1.4, 0.7, 0.8, "#6d4e30", 0),
-               ("screen", 4.5, 3.2, 1.6, 0.05, 1.6, "#c8b890", 0)]),
+               ("screen", 4.5, 3.2, 1.6, 0.05, 1.6, "#c8b890", 0),
+               ("stool", 1.5, 4.0, 0.45, 0.45, 0.45, "#6d4e30", 0)],
+        seats=[("sit on the edge of a bed", 4.8, 1.9, 1.1, 3.1416, -0.1), ("sit on the nurse's stool", 1.5, 4.0, 1.0, 3.1416, -0.12)]),
     "headmaster-office": dict(title="The Headmaster's Office", where="Second floor, above the Entrance Hall", W=6.5, D=5.5, H=3.4,
         intro="A great cluttered desk, a globe, and a window full of sea.",
         floor="#5a3a28", wall="#6e5a46", light="#ffbe78",
@@ -74,7 +76,8 @@ ROOMS = {
         floor="#6a5a46", wall="#7a6a58", light="#ffd090",
         props=[("pots", 0.8, 1.0, 1.2, 1.2, 1.4, "#8a6a38", 0), ("stove", 3.8, 0.7, 0.7, 0.7, 1.0, "#2a2623", 0),
                ("table", 2.2, 2.8, 1.4, 0.8, 0.8, "#7a5a38", 0), ("net", 0.2, 2.8, 0.1, 2.0, 1.8, "#9a9060", 0.4),
-               ("bunk", 3.9, 3.2, 1.2, 1.4, 0.6, "#6a3a30", 0)]),
+               ("bunk", 3.9, 3.2, 1.2, 1.4, 0.6, "#6a3a30", 0)],
+        seats=[("sit on the bunk", 3.9, 3.2, 1.15, 1.5708, -0.1), ("sit on the stool by the table", 3.0, 2.85, 1.0, 1.5708, -0.12)]),
 }
 
 
