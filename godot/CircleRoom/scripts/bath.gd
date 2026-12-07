@@ -126,6 +126,7 @@ func _ready() -> void:
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
 var folk := {}
+var juniper_fig: Node3D
 var actors
 var reach         # scripts/bath_reach.gd: the attendants' arm reaches in the plain wash
 var pipe_ritual
@@ -179,6 +180,31 @@ func _people() -> void:
 		else:
 			Folk.tuck_under_dress(f)
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
+	_juniper()
+
+## Juniper (20, design bible row 87) is in the bath too, in her teal sport suit, standing in the water beside the others
+## (Juniper.glb, posed with the standing pose from bath_anim.json). She is a quiet extra: no wash, no actors.
+func _juniper() -> void:
+	if not ResourceLoader.exists("res://model/Juniper.glb"):
+		return
+	var j: Node3D = load("res://model/Juniper.glb").instantiate()
+	j.name = "juniper"
+	add_child(j)
+	if not Folk.wear_juniper_suit(j):
+		j.queue_free()
+		return
+	var skel := Folk._find_skel(j)
+	var anim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/bath_anim.json"))
+	var fig: Dictionary = anim.figures.elenwe
+	var pose: Array = fig.poses.stand
+	for i in skel.get_bone_count():
+		var at: int = fig.bones.find(skel.get_bone_name(i))
+		if at >= 0:
+			var q: Array = pose[at]
+			skel.set_bone_pose_rotation(i, Quaternion(q[0], q[1], q[2], q[3]).normalized())
+	j.position = Vector3(3.1, -0.92, 4.75)
+	j.rotation.y = 1.57 + FACE_FLIP
+	juniper_fig = j      # kept out of `folk`, which the wash and the actors loop over
 
 # hooks the wash scene calls
 func pour(on: bool) -> void:
