@@ -15,7 +15,8 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"headmaster", "elenwes-room", "common-room", "rain-room", "wine-cellar", "dungeon-archive", "catacomb", "tide-cistern",
 	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium",
 	"library-balcony", "library-restricted", "charms",
-	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats", "attic"]    # the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
+	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats", "attic",
+	"portrait-hall", "candle-alcove", "east-hall", "lamp-alcove", "undercroft"]    # the last five: the halls round the Entrance Hall (hub_rooms.py); before them the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],

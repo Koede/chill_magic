@@ -77,5 +77,22 @@ for rid in ("kitchen", "laundry", "infirmary", "boathouse", "post-room", "cove-h
 ok("the roof's tall door leads to the Moonwell Pavilion", castle["rooftops"]["doors"]["balcony"]["to"] == "moonwell-pavilion/bridge")
 loops = sum(1 for k in mazes if len(live[k]) >= 2)
 ok("every labyrinth room has two ways or more (a labyrinth, not a line)", loops == len(mazes) - sum(1 for k in mazes if len(live[k]) < 2), [k for k in mazes if len(live[k]) < 2])
+# the hub plan (design bible row 88, hub_rooms.py): the Entrance Hall in the middle of the front, ways out every way and on
+# every level, each through halls and alcoves where the ways part; no hall a line of doors
+hall = castle["entrance-hall"]["at"]
+for rid, side in (("dining-hall", "west"), ("herb-garth", "west"), ("cloister-walk", "east"), ("scriptorium", "east"),
+                  ("library", "north"), ("founders-court", "north"), ("sea-terrace", "south")):
+    a = castle[rid]["at"]
+    sz = castle[rid]["size"]      # from middle to middle
+    dx, dz = a[0] + sz[0] / 2 - (hall[0] + 7), a[2] + sz[2] / 2 - (hall[2] + 5.5)
+    ok(f"{rid} lies {side} of the Entrance Hall on the plan", {"west": dx < -8, "east": dx > 8, "north": dz < -8, "south": dz > 8}[side], a)
+ok("the Entrance Hall's ways out go west, east and down through halls and alcoves",
+   castle["entrance-hall"]["doors"]["dining"]["to"] == "portrait-hall/hall" and castle["entrance-hall"]["doors"]["cloister"]["to"] == "east-hall/hall"
+   and castle["east-hall"]["doors"]["down"]["to"] == "undercroft/up")
+for rid in ("candle-alcove", "lamp-alcove"):
+    ok(f"{rid}: four ways part there", len(live[rid]) == 4, sorted(live[rid]))
+ok("rooms on five levels or more", len({castle[k]["at"][1] for k in castle}) >= 5)
+crowded = [k for k, v in castle.items() if v.get("maze") and len(v["doors"]) > 6]
+ok("no hall is a long line of doors (six at most)", not crowded, crowded)
 print("MAZE CHECK DONE: %d failed" % len(bad))
 sys.exit(1 if bad else 0)
