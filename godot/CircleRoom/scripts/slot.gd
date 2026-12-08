@@ -63,6 +63,22 @@ static func mouse(n: Node, mode: Input.MouseMode) -> void:
 	if not testing(n):      # a test never takes your cursor
 		Input.mouse_mode = mode
 
+## Words, dots and cards on the screen must not eat the mouse: a Control under the captured cursor swallows the motion
+## before the room hears it, and the look goes dead. Every plain Control under `n` lets the mouse through.
+static func ignore_mouse(n: Node) -> void:
+	if n is Control and not (n is BaseButton or n is LineEdit or n is Slider or n is OptionButton):
+		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in n.get_children():
+		ignore_mouse(c)
+
+## Plain Controls still in the way of the mouse look under `n`, as paths.
+static func mouse_eaters(n: Node, found: Array = []) -> Array:
+	if n is Control and n.mouse_filter != Control.MOUSE_FILTER_IGNORE and not (n is BaseButton or n is LineEdit or n is Slider or n is OptionButton):
+		found.append(str(n.get_path()))
+	for c in n.get_children():
+		mouse_eaters(c, found)
+	return found
+
 static func change_scene(n: Node, path: String) -> void:
 	var vp := _vp(n)
 	if vp.has_meta("slot"):

@@ -43,6 +43,7 @@ func _ready() -> void:
 	_stand_height()
 	_place()
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+	(func(): Slot.ignore_mouse(room)).call_deferred()      # the room's words and cards never eat the look
 
 ## A piece of a thing that is a thing of its own (a herb jar on the brewing table) answers for itself alone. The web
 ## kit hands such pieces to whichever was named last, which leaves the jars out of reach there.

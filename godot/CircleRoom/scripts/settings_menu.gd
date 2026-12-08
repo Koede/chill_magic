@@ -180,7 +180,7 @@ func show_menu() -> void:
 	dim.visible = true
 	_show_full()
 	Slot.hold(self, true)
-	mouse_was = Input.mouse_mode
+	mouse_was = Input.MOUSE_MODE_CAPTURED      # Esc only opens this when no menu of the room's own wanted it, so closing gives the look back
 	Slot.mouse(self, Input.MOUSE_MODE_VISIBLE)
 	order[0].grab_focus()
 
