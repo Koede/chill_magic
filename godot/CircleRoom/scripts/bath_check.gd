@@ -1234,7 +1234,7 @@ class Clip:
 				var m := mi.mesh.surface_get_material(s)
 				var mn := m.resource_name if m else ""
 				var active := mi.get_active_material(s)
-				if active is BaseMaterial3D and active.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and active.albedo_color.a < 0.05:
+				if (active is BaseMaterial3D and active.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and active.albedo_color.a < 0.05) or (active != null and active.has_meta("gone")):
 					continue
 				var kind := ""
 				if "Body_00_SKIN" in mn or mi.name == "Wrap":

@@ -166,7 +166,7 @@ func dress() -> void:
 					var name_ := base.resource_name if base != null else str(m.name)
 					if "CLOTH" in name_ and not "Bubble" in name_ or str(m.name) in ["Swimsuit", "Shorts"]:
 						var mat: Material = m.get_active_material(i)
-						if mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA and mat.albedo_color.a > 0.99):
+						if mat != null and not mat.has_meta("gone") and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA and mat.albedo_color.a > 0.99)):
 							opaque.append(name_)
 			ok("%s wears opaque clothing (look %d)" % [who, round_], not opaque.is_empty(), opaque)
 			ok("%s is there to be seen (look %d)" % [who, round_], f.is_visible_in_tree() and f.global_transform.is_finite() and f.position.y > -1.2 and f.position.y < 1.5, f.position)
