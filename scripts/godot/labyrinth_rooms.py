@@ -94,9 +94,13 @@ ROOMS = {
   intro="A low loft of straw and sloping rafters where the castle owls live, with one round window and a great many opinions about visitors.",
   floor="#8a7448", wall="#7a6448",
   doors=[("walk", "s", 2.5, "climb down to the Clerestory Walk", "clerestory-walk/owls", "climb down to the Clerestory Walk", "The Clerestory Walk")],
-  props=[F("straw bale a", 0.8, 0.7, 1.2, 0.8, 0.5, "#c8a860"), F("straw bale b", 4.2, 1.0, 1.0, 1.4, 0.5, "#b89850"),
-         F("perch", 2.5, 0.4, 3.0, 0.1, 0.1, "#5a3a24", 1.6), F("round window", 2.5, 0.05, 0.9, 0.04, 0.9, "#b8c8e0", 0.9)] + L((2.5, 1.5)),
-  windows=[],
+  props=[("bale", 0.8, 0.7, 1.2, 0.8, 0.5), ("bale", 4.2, 1.0, 1.0, 1.4, 0.5), ("bale", 0.8, 3.0, 1.0, 0.7, 0.45),
+         ("straw", 2.5, 2.2, 1.1), ("straw", 4.1, 3.0, 0.6),
+         F("perch post w", 1.1, 0.35, 0.1, 0.1, 1.55, "#5a3a24"), F("perch post e", 3.9, 0.35, 0.1, 0.1, 1.55, "#5a3a24"),
+         F("perch", 2.5, 0.35, 2.9, 0.09, 0.09, "#5a3a24", 1.55), F("high perch", 0.35, 2.0, 0.09, 2.4, 0.09, "#5a3a24", 1.95), ("roundwin", "e", 1.55, 1.75, 0.38),
+         ("owl", 1.6, 1.64, 0.35, 0, 1.0, "#8a6a48"), ("owl", 2.2, 1.64, 0.35, 0, 0.8, "#a08060"), ("owl", 2.75, 1.64, 0.35, 0, 1.1, "#7a5a3a"),
+         ("owl", 3.4, 1.64, 0.35, 0, 0.7, "#c0a080"), ("owl", 0.35, 2.04, 2.0, 90, 0.95, "#d8d0c0")] + L((2.5, 1.5)),
+  windows=[], deco=[("ridge", "#4a3020", 1.7)], wallmat="hall_plaster_c",
   things=[(2.5, 1.7, 0.4, "say good evening to the owls", "Five owls turn their heads together. The smallest hoots once, decides you are acceptable, and goes back to sleep on its neighbour.", "The castle owls, who decided you were acceptable"),
           (0.8, 0.6, 0.7, "sit on the straw bale", "Straw, the smell of rain on slate, the owls ruffling. Through the round window, the whole moonlit roof of the castle.", None)]),
  # ---- the bell wing (upstairs east): a whitewashed gallery of bells, and a turret over the sea
@@ -107,11 +111,11 @@ ROOMS = {
   doors=[("office", "w", 2.0, "go through to the Headmaster's Office", "headmaster/bells", "go through to the Headmaster's Office", "The Headmaster's Office"),
          ("down", "s", 10.0, "slide down the bell-rope stair to the East Hall", "east-hall/bells", "go down to the East Hall", "The East Hall"),
          ("turret", "e", 2.0, "climb into the Gull Turret", "gull-turret/gallery", "climb into the Gull Turret", "The Gull Turret")] ,
-  props=[F("bell %d" % i, x, 1.4 + (i % 2) * 1.2, s, s, s, c, 3.4 - s * 0.6) for i, (x, s, c) in enumerate(
-            [(3.0, 0.5, BRASS), (5.5, 0.35, "#b08a40"), (8.0, 0.7, BRASS), (12.0, 0.4, "#c09a50"), (14.5, 0.6, BRASS), (17.0, 0.3, "#b08a40")])] +
-        [F("rope %d" % i, x, 1.4 + (i % 2) * 1.2, 0.04, 0.04, 2.0, "#a04040", 1.0) for i, x in enumerate([3.0, 5.5, 8.0, 12.0, 14.5, 17.0])] +
-        [F("bench", 10.0, 0.4, 2.4, 0.5, 0.45, W_OAK)] + L((4.0, 0.2), (10.0, 3.8), (16.0, 0.2)),
-  windows=[("s", 4.0, 1.4), ("s", 16.0, 1.4), ("n", 7.0, 1.0), ("n", 13.0, 1.0)],
+  props=[("bell", x, 1.4 + (i % 2) * 1.2, yt, s, c) for i, (x, s, yt, c) in enumerate(
+            [(3.0, 0.32, 4.1, "#c09a50"), (5.5, 0.24, 3.9, "#b08a40"), (8.0, 0.48, 4.25, "#b8903c"), (12.0, 0.28, 3.8, "#c09a50"), (14.5, 0.4, 4.15, "#b8903c"), (17.0, 0.2, 3.7, "#b08a40")])] +
+        [F("bell beam", 10.0, 1.4, 19.4, 0.18, 0.2, "#4a3020", 4.5), F("bell beam 2", 10.0, 2.6, 19.4, 0.18, 0.2, "#4a3020", 4.5),
+         ("seat", 10.0, 0.0, 2.4, 0), ("seaview", "s", 4.0, 2.2, 1.2, 3.4), ("seaview", "s", 16.0, 2.2, 1.2, 3.4)] + L((4.0, 0.2), (10.0, 3.8), (16.0, 0.2)),
+  windows=[("n", 7.0, 1.0), ("n", 13.0, 1.0)], wallmat="hall_plaster_c", deco=[("wainscot", 0.6, "#8a9aa8")],
   things=[(8.0, 1.6, 2.6, "ring the great bell, softly", "A deep warm note that goes down through the floor. Far below, the East Hall answers with a hum, and a cat somewhere says 'mrrp'.", "The Bell Gallery's great bell, which the castle answers"),
           (5.5, 1.3, 1.4, "read the bell's name", "Each bell has a name painted on its rope: 'Muffin', 'The Admiral', 'Small Tom'. This one is 'Wren'. It is the newest.", None),
           (10.0, 0.7, 0.4, "sit under the bells", "The wind finds the gallery and the bells murmur, not quite ringing, like a room of people about to laugh.", None)]),
@@ -120,9 +124,13 @@ ROOMS = {
   intro="A little round-shouldered turret room with windows on three sides and nothing but sea and gulls in them; a window seat runs all the way round.",
   floor="#8a7e6c", wall="#e8e0d0",
   doors=[("gallery", "w", 2.2, "go back to the Bell Gallery", "bell-gallery/turret", "go back to the Bell Gallery", "The Bell Gallery")],
-  props=[F("window seat e", 4.1, 2.2, 0.5, 3.6, 0.45, "#7a3a3a"), F("spyglass", 2.2, 0.4, 0.3, 0.3, 1.3, BRASS)] + L((2.2, 2.2)),
-  windows=[("n", 2.2, 1.6), ("e", 2.2, 2.4), ("s", 2.2, 2.4)],
-  things=[(2.2, 1.4, 0.4, "look through the spyglass", "Sea, sea, a ferry, more sea, and then very small on a far headland, someone looking back at you through a spyglass. They wave.", "Someone waving back through the Gull Turret's spyglass"),
+  props=[F("window seat e", 4.1, 2.2, 0.5, 3.6, 0.42, "#e0d8c8"), F("seat cushion e", 4.1, 2.2, 0.42, 3.4, 0.1, "#7a3a3a", 0.42),
+         F("window seat n", 2.2, 0.3, 3.0, 0.5, 0.42, "#e0d8c8"), F("seat cushion n", 2.2, 0.3, 2.8, 0.42, 0.1, "#3a5a7a", 0.42),
+         F("window seat s", 2.7, 4.1, 2.2, 0.5, 0.42, "#e0d8c8"), F("seat cushion s", 2.7, 4.1, 2.0, 0.42, 0.1, "#7a3a3a", 0.42),
+         ("spyglass", 3.0, 1.3, 90), ("seaview", "n", 2.2, 2.0, 1.0, 2.8), ("seaview", "e", 2.2, 2.6, 1.0, 2.8), ("seaview", "s", 2.7, 2.0, 1.0, 2.8),
+         F("map of the coast", 0.08, 3.4, 0.04, 0.9, 0.7, "#d8c8a0", 1.3)] + L((2.2, 2.2)),
+  windows=[], wallmat="hall_plaster_c", deco=[("ribs", "#d8d0bc", 2.6, 0.06), ("cornercols", 0.12, "#e8e0d0")],
+  things=[(3.0, 1.3, 1.3, "look through the spyglass", "Sea, sea, a ferry, more sea, and then very small on a far headland, someone looking back at you through a spyglass. They wave.", "Someone waving back through the Gull Turret's spyglass"),
           (4.0, 0.7, 2.2, "curl up on the window seat", "Gulls hang on the wind at the glass, close enough to see their yellow eyes. Rain comes in grey veils off the sea and goes again.", None)]),
  # ---- the deep: a forest of pillars, a maze inside a room; and a sea-cut squeeze from the cistern to the cliffs
  "pillar-hall": dict(title="The Hall of Pillars", kind="halls", W=16.0, D=12.0, H=3.2, at=[4, -3.2, -2],
