@@ -65,7 +65,7 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 			if "Body_00_SKIN" in m.resource_name:
 				body = mi
 				surface = s
-			elif "Tops" in m.resource_name or (fit != 1.0 and "Bottoms" in m.resource_name):      # Juniper (fit) also has separate bottoms to hide
+			elif ("CLOTH" in m.resource_name and not "Bubble" in m.resource_name) or "Tops" in m.resource_name:      # every piece of her own clothes (the web hides /CLOTH/)
 				dress.append([mi, s])
 	if body == null or body.skin == null:
 		push_warning("swimsuit: no body mesh; she keeps her dress")
@@ -129,12 +129,17 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 		body.visible = false
 	if shorts or wrap:
 		return true
-	var gone := StandardMaterial3D.new()
-	gone.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	gone.albedo_color = Color(1, 1, 1, 0)
+	# her dress goes entirely: not drawn, and no shadow from it either (a see-through material still left a dark dress showing)
+	var gone := ShaderMaterial.new()
+	gone.shader = Shader.new()
+	gone.set_meta("gone", true)
+	gone.shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled;\nvoid fragment() { discard; }\n"
 	for d in dress:
 		var mi: MeshInstance3D = d[0]
 		mi.set_surface_override_material(d[1], gone)
+		if mi.mesh.get_surface_count() == 1:
+			mi.visible = false
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return true
 
 const HALTER := Color(0.247, 0.361, 0.525)      # Elenwe's slate-blue crossed halter (0x3f5c86 on the web page)
