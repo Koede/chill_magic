@@ -129,9 +129,9 @@
    "title": "Wren Tower",
    "scene": "res://main.tscn",
    "at": [
-    -3.0,
+    -6.0,
     9.6,
-    1.5
+    -2.0
    ],
    "size": [
     4.5,
@@ -155,9 +155,9 @@
    "live": true,
    "scene": "res://scenes/rooftops.tscn",
    "at": [
-    0.0,
-    12.0,
-    -6.0
+    -4,
+    12,
+    -20
    ],
    "size": [
     30,
@@ -191,9 +191,9 @@
    "title": "The Lantern Bath",
    "scene": "res://scenes/bath.tscn",
    "at": [
-    -30.0,
+    -30,
     7.2,
-    8.0
+    -6
    ],
    "size": [
     9,
@@ -207,9 +207,9 @@
    "live": true,
    "scene": "res://scenes/wings/entrance-hall.tscn",
    "at": [
-    0.0,
-    0.0,
-    0.0
+    0,
+    0,
+    0
    ],
    "size": [
     14,
@@ -238,8 +238,8 @@
     },
     "dining": {
      "thing": "Dining Hall",
-     "to": "dining-hall/hall",
-     "label": "go through to the Dining Hall",
+     "to": "portrait-hall/hall",
+     "label": "go west to the Portrait Hall",
      "build": [
       0.03,
       0.0,
@@ -248,7 +248,7 @@
      ],
      "wide": 1.8,
      "high": 3.1,
-     "sign": "The Grand Dining Hall",
+     "sign": "The Portrait Hall",
      "arrive": [
       1.0,
       5.5,
@@ -258,8 +258,7 @@
     },
     "cloister": {
      "thing": "go east to the cloister",
-     "to": "cloister-walk/hall",
-     "closed": "The cloister door is swollen shut with the rain. Another evening.",
+     "to": "east-hall/hall",
      "build": [
       13.97,
       0.0,
@@ -268,13 +267,15 @@
      ],
      "wide": 1.8,
      "high": 3.1,
-     "sign": "The Cloister Walk",
+     "sign": "The East Hall",
      "arrive": [
       13.0,
       7.5,
       1.5708,
       0
-     ]
+     ],
+     "label": "go east to the East Hall",
+     "live": true
     },
     "gallery": {
      "thing": "try the gallery door",
@@ -370,9 +371,9 @@
    "live": true,
    "scene": "res://scenes/wings/dining-hall.tscn",
    "at": [
-    -16.0,
-    0.0,
-    1.5
+    -23,
+    0,
+    -10
    ],
    "size": [
     16,
@@ -382,8 +383,8 @@
    "doors": {
     "hall": {
      "thing": "go east to the Entrance Hall",
-     "to": "entrance-hall/dining",
-     "label": "go through to the Entrance Hall",
+     "to": "portrait-hall/dining",
+     "label": "go out to the Portrait Hall",
      "build": [
       15.97,
       0.0,
@@ -398,7 +399,7 @@
       2.4,
       -90
      ],
-     "sign": "The Entrance Hall",
+     "sign": "The Portrait Hall",
      "arrive": [
       14.9,
       4.0,
@@ -431,9 +432,9 @@
    "title": "The Library",
    "scene": "res://scenes/wings/library.tscn",
    "at": [
-    7.0,
-    0.0,
-    -2.0
+    -2,
+    0,
+    -14
    ],
    "size": [
     18,
@@ -573,9 +574,9 @@
    "title": "The Observatory",
    "scene": "res://scenes/wings/observatory.tscn",
    "at": [
-    30.0,
+    47,
     9.6,
-    -14.0
+    -15
    ],
    "size": [
     9,
@@ -601,9 +602,9 @@
    "title": "The Potion Lab",
    "scene": "res://scenes/wings/potion-lab.tscn",
    "at": [
-    -42.0,
-    0.0,
-    3.0
+    -50,
+    0,
+    -20
    ],
    "size": [
     8,
@@ -633,9 +634,9 @@
    "title": "The Greenhouse",
    "scene": "res://scenes/wings/greenhouse.tscn",
    "at": [
-    -42.0,
+    -51,
     4.8,
-    3.0
+    -21
    ],
    "size": [
     10,
@@ -657,9 +658,9 @@
    "title": "The Overgrown Garden",
    "scene": "res://scenes/wings/garden.tscn",
    "at": [
-    29.0,
-    0.0,
-    -9.0
+    43,
+    0,
+    -33
    ],
    "size": [
     26,
@@ -687,9 +688,9 @@
    "maze": true,
    "scene": "res://scenes/wings/cloister-walk.tscn",
    "at": [
-    82,
+    17,
     0,
-    62
+    -14
    ],
    "size": [
     30,
@@ -698,7 +699,7 @@
    ],
    "doors": {
     "hall": {
-     "thing": "go through to the Entrance Hall",
+     "thing": "go down to the Lamp Alcove",
      "build": [
       0.03,
       0.0,
@@ -707,15 +708,15 @@
      ],
      "wide": 1.6,
      "high": 2.7,
-     "sign": "The Entrance Hall",
+     "sign": "The Lamp Alcove",
      "arrive": [
       1.3,
       1.6,
       -1.5708,
       0
      ],
-     "to": "entrance-hall/cloister",
-     "label": "go through to the Entrance Hall"
+     "to": "lamp-alcove/cloister",
+     "label": "go down to the Lamp Alcove"
     },
     "fountain": {
      "thing": "go up to the Fountain Court",
@@ -797,48 +798,6 @@
      "live": true,
      "to": "common-room/cloister",
      "label": "go in to the Common Room"
-    },
-    "post": {
-     "thing": "go in to the Post Room",
-     "build": [
-      4.0,
-      0.0,
-      3.17,
-      180
-     ],
-     "wide": 1.6,
-     "high": 2.7,
-     "sign": "The Post Room",
-     "arrive": [
-      4.0,
-      1.9,
-      0.0,
-      0
-     ],
-     "to": "post-room/out",
-     "label": "go in to the Post Room"
-    },
-    "scriptorium": {
-     "add": true,
-     "live": true,
-     "thing": "go in to the Scriptorium",
-     "to": "scriptorium/cloister",
-     "label": "go in to the Scriptorium",
-     "build": [
-      23.0,
-      0.0,
-      3.17,
-      180
-     ],
-     "wide": 1.6,
-     "high": 2.7,
-     "sign": "The Scriptorium",
-     "arrive": [
-      23.0,
-      1.9,
-      0.0,
-      0
-     ]
     }
    }
   },
@@ -848,9 +807,9 @@
    "maze": true,
    "scene": "res://scenes/wings/west-corridor.tscn",
    "at": [
-    14,
+    -42,
     0,
-    50
+    -17
    ],
    "size": [
     40,
@@ -898,28 +857,8 @@
      "to": "orchard-court/south",
      "label": "go out to the Orchard Court"
     },
-    "washing": {
-     "thing": "go down to the Washing Court",
-     "build": [
-      14.0,
-      0.0,
-      2.37,
-      180
-     ],
-     "wide": 1.6,
-     "high": 2.7,
-     "sign": "The Washing Court",
-     "arrive": [
-      14.0,
-      1.1,
-      1.5708,
-      0
-     ],
-     "to": "washing-court/north",
-     "label": "go down to the Washing Court"
-    },
-    "herb": {
-     "thing": "go out to the Herb Garth",
+    "alcove": {
+     "thing": "go down the back steps to the Candle Alcove",
      "build": [
       24.0,
       0.0,
@@ -928,15 +867,15 @@
      ],
      "wide": 1.6,
      "high": 2.7,
-     "sign": "The Herb Garth",
+     "sign": "The Candle Alcove",
      "arrive": [
       24.0,
       1.1,
       1.5708,
       0
      ],
-     "to": "herb-garth/north",
-     "label": "go out to the Herb Garth"
+     "to": "candle-alcove/corridor",
+     "label": "go down to the Candle Alcove"
     },
     "herbology": {
      "thing": "try the Herbology door",
@@ -1007,9 +946,9 @@
    "maze": true,
    "scene": "res://scenes/wings/fountain-court.tscn",
    "at": [
-    86,
+    16,
     0,
-    46
+    -27
    ],
    "size": [
     12,
@@ -1105,9 +1044,9 @@
    "maze": true,
    "scene": "res://scenes/wings/tree-court.tscn",
    "at": [
-    104,
+    31,
     0,
-    46
+    -27
    ],
    "size": [
     11,
@@ -1203,9 +1142,9 @@
    "maze": true,
    "scene": "res://scenes/wings/apiary-court.tscn",
    "at": [
-    96,
+    28,
     0,
-    14
+    -42
    ],
    "size": [
     12,
@@ -1280,9 +1219,9 @@
    "maze": true,
    "scene": "res://scenes/wings/lantern-alcoves.tscn",
    "at": [
-    49.5,
+    -14,
     0,
-    39
+    -30
    ],
    "size": [
     44,
@@ -1358,9 +1297,9 @@
    "maze": true,
    "scene": "res://scenes/wings/herb-garth.tscn",
    "at": [
-    31,
+    -36,
     0,
-    56
+    0
    ],
    "size": [
     12,
@@ -1369,7 +1308,7 @@
    ],
    "doors": {
     "north": {
-     "thing": "go up to the West Corridor",
+     "thing": "go in to the Candle Alcove",
      "build": [
       9.0,
       0.0,
@@ -1378,15 +1317,15 @@
      ],
      "wide": 1.6,
      "high": 2.9,
-     "sign": "The West Corridor",
+     "sign": "The Candle Alcove",
      "arrive": [
       9.0,
       1.3,
       -1.5708,
       0
      ],
-     "to": "west-corridor/herb",
-     "label": "go up to the West Corridor"
+     "to": "candle-alcove/garth",
+     "label": "go in to the Candle Alcove"
     },
     "west": {
      "thing": "climb the back stair",
@@ -1436,9 +1375,9 @@
    "maze": true,
    "scene": "res://scenes/wings/orchard-court.tscn",
    "at": [
-    14,
+    -48,
     0,
-    12
+    -33
    ],
    "size": [
     14,
@@ -1494,9 +1433,9 @@
    "maze": true,
    "scene": "res://scenes/wings/founders-court.tscn",
    "at": [
-    59.6,
+    -2,
     0,
-    11.6
+    -48
    ],
    "size": [
     19,
@@ -1629,9 +1568,9 @@
    "maze": true,
    "scene": "res://scenes/wings/washing-court.tscn",
    "at": [
-    22,
+    -24,
     0,
-    70
+    10
    ],
    "size": [
     12,
@@ -1649,15 +1588,15 @@
      ],
      "wide": 1.6,
      "high": 2.9,
-     "sign": "The West Corridor",
+     "sign": "The Candle Alcove",
      "arrive": [
       7.0,
       1.3,
       -3.1416,
       0
      ],
-     "to": "west-corridor/washing",
-     "label": "go up the laundry stair"
+     "to": "candle-alcove/washing",
+     "label": "go up to the Candle Alcove"
     },
     "laundry": {
      "thing": "go in to the Laundry",
@@ -1707,9 +1646,9 @@
    "maze": true,
    "scene": "res://scenes/wings/sea-terrace.tscn",
    "at": [
-    60,
+    -4,
     0,
-    67
+    13
    ],
    "size": [
     22,
@@ -1756,6 +1695,26 @@
      ],
      "to": "cliff-garden/north",
      "label": "go down the cliff steps"
+    },
+    "east": {
+     "thing": "go up the steps to the Lamp Alcove",
+     "build": [
+      21.97,
+      0.0,
+      6.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Lamp Alcove",
+     "arrive": [
+      20.7,
+      6.0,
+      1.5708,
+      0
+     ],
+     "to": "lamp-alcove/terrace",
+     "label": "go up to the Lamp Alcove"
     }
    }
   },
@@ -1765,9 +1724,9 @@
    "maze": true,
    "scene": "res://scenes/wings/cliff-garden.tscn",
    "at": [
-    60,
-    0,
-    88
+    -1,
+    -4,
+    27
    ],
    "size": [
     16,
@@ -1843,9 +1802,9 @@
    "maze": true,
    "scene": "res://scenes/wings/moonwell-pavilion.tscn",
    "at": [
-    98,
+    8,
     14,
-    32
+    -44
    ],
    "size": [
     16,
@@ -1918,9 +1877,9 @@
    "live": true,
    "scene": "res://scenes/wings/kitchen.tscn",
    "at": [
+    -32,
     0,
-    0,
-    0
+    -9
    ],
    "size": [
     9.0,
@@ -1991,9 +1950,9 @@
    "live": true,
    "scene": "res://scenes/wings/laundry.tscn",
    "at": [
+    -12,
     0,
-    0,
-    0
+    13
    ],
    "size": [
     6.08,
@@ -2019,9 +1978,9 @@
    "live": true,
    "scene": "res://scenes/wings/infirmary.tscn",
    "at": [
+    -33,
     0,
-    0,
-    0
+    11
    ],
    "size": [
     8.08,
@@ -2047,9 +2006,9 @@
    "live": true,
    "scene": "res://scenes/wings/boathouse.tscn",
    "at": [
-    0,
-    0,
-    0
+    16,
+    -6,
+    30
    ],
    "size": [
     7.04,
@@ -2075,9 +2034,9 @@
    "live": true,
    "scene": "res://scenes/wings/cove-hut.tscn",
    "at": [
-    0,
-    0,
-    0
+    -7,
+    -6,
+    30
    ],
    "size": [
     4.5600000000000005,
@@ -2103,9 +2062,9 @@
    "live": true,
    "scene": "res://scenes/wings/post-room.tscn",
    "at": [
+    19,
     0,
-    0,
-    0
+    9
    ],
    "size": [
     4.5600000000000005,
@@ -2115,7 +2074,7 @@
    "doors": {
     "out": {
      "thing": "go back out",
-     "to": "cloister-walk/post",
+     "to": "east-hall/post",
      "label": "go back out",
      "arrive": [
       4.1,
@@ -2132,9 +2091,9 @@
    "maze": true,
    "scene": "res://scenes/wings/headmaster.tscn",
    "at": [
-    96,
+    8,
     7.6,
-    18
+    2
    ],
    "size": [
     6.0,
@@ -2170,9 +2129,9 @@
    "maze": true,
    "scene": "res://scenes/wings/elenwes-room.tscn",
    "at": [
-    -2,
+    -11,
     7.6,
-    14
+    2
    ],
    "size": [
     4.2,
@@ -2212,9 +2171,9 @@
    "maze": true,
    "scene": "res://scenes/wings/common-room.tscn",
    "at": [
-    92,
+    27,
     0,
-    65.4
+    -10.8
    ],
    "size": [
     10.0,
@@ -2270,9 +2229,9 @@
    "maze": true,
    "scene": "res://scenes/wings/rain-room.tscn",
    "at": [
-    103,
+    37,
     0,
-    66
+    -10
    ],
    "size": [
     6.0,
@@ -2308,9 +2267,9 @@
    "maze": true,
    "scene": "res://scenes/wings/wine-cellar.tscn",
    "at": [
-    0,
+    -24,
     -3.2,
-    0
+    -6
    ],
    "size": [
     8.0,
@@ -2377,6 +2336,26 @@
      ],
      "to": "tide-cistern/cellar",
      "label": "go through the low arch"
+    },
+    "hall": {
+     "thing": "go through to the Undercroft",
+     "build": [
+      7.4,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Undercroft",
+     "arrive": [
+      7.4,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "undercroft/cellar",
+     "label": "go through to the Undercroft"
     }
    }
   },
@@ -2386,9 +2365,9 @@
    "maze": true,
    "scene": "res://scenes/wings/dungeon-archive.tscn",
    "at": [
-    8,
+    -12,
     -6.4,
-    0
+    -8
    ],
    "size": [
     10.0,
@@ -2464,9 +2443,9 @@
    "maze": true,
    "scene": "res://scenes/wings/catacomb.tscn",
    "at": [
-    8,
+    -12,
     -9.6,
-    6
+    -1
    ],
    "size": [
     9.0,
@@ -2522,9 +2501,9 @@
    "maze": true,
    "scene": "res://scenes/wings/tide-cistern.tscn",
    "at": [
-    -12,
+    -24,
     -6.4,
-    0
+    -9
    ],
    "size": [
     10.0,
@@ -2580,9 +2559,9 @@
    "maze": true,
    "scene": "res://scenes/wings/deep-stacks.tscn",
    "at": [
-    20,
+    2,
     -6.4,
-    0
+    -10
    ],
    "size": [
     12.0,
@@ -2629,6 +2608,26 @@
      ],
      "to": "bindery/stacks",
      "label": "go through to the Bindery"
+    },
+    "stair": {
+     "thing": "climb the long stair to the Undercroft",
+     "build": [
+      11.2,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Undercroft",
+     "arrive": [
+      11.2,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "undercroft/stacks",
+     "label": "climb to the Undercroft"
     }
    }
   },
@@ -2638,9 +2637,9 @@
    "maze": true,
    "scene": "res://scenes/wings/bindery.tscn",
    "at": [
-    34,
+    14,
     -6.4,
-    2
+    -9
    ],
    "size": [
     7.0,
@@ -2676,9 +2675,9 @@
    "maze": true,
    "scene": "res://scenes/wings/lecture-hall.tscn",
    "at": [
-    27,
+    -18,
     0,
-    41
+    -26
    ],
    "size": [
     12.0,
@@ -2734,9 +2733,9 @@
    "maze": true,
    "scene": "res://scenes/wings/spell-gallery.tscn",
    "at": [
-    39,
+    -32,
     0,
-    42
+    -24
    ],
    "size": [
     14.0,
@@ -2772,9 +2771,9 @@
    "maze": true,
    "scene": "res://scenes/wings/scriptorium.tscn",
    "at": [
-    96,
+    35,
     0,
-    69
+    4.5
    ],
    "size": [
     9.0,
@@ -2783,7 +2782,7 @@
    ],
    "doors": {
     "cloister": {
-     "thing": "go out to the Cloister Walk",
+     "thing": "go out to the Lamp Alcove",
      "build": [
       4.5,
       0.0,
@@ -2792,15 +2791,15 @@
      ],
      "wide": 1.6,
      "high": 2.7,
-     "sign": "The Cloister Walk",
+     "sign": "The Lamp Alcove",
      "arrive": [
       4.5,
       1.3,
       -1.5708,
       0
      ],
-     "to": "cloister-walk/scriptorium",
-     "label": "go out to the Cloister Walk"
+     "to": "lamp-alcove/scriptorium",
+     "label": "go out to the Lamp Alcove"
     }
    }
   },
@@ -2810,9 +2809,9 @@
    "maze": true,
    "scene": "res://scenes/wings/tower-door.tscn",
    "at": [
-    -3.25,
+    -6.0,
     -1.6,
-    1.25
+    -2.0
    ],
    "size": [
     5.0,
@@ -2868,9 +2867,9 @@
    "maze": true,
    "scene": "res://scenes/wings/tower-kettle.tscn",
    "at": [
-    -3.25,
+    -6.0,
     1.2,
-    1.25
+    -2.0
    ],
    "size": [
     5.0,
@@ -2926,9 +2925,9 @@
    "maze": true,
    "scene": "res://scenes/wings/tower-greenhouse.tscn",
    "at": [
-    -3.25,
+    -6.0,
     4.0,
-    1.25
+    -2.0
    ],
    "size": [
     5.0,
@@ -2984,9 +2983,9 @@
    "maze": true,
    "scene": "res://scenes/wings/tower-coats.tscn",
    "at": [
-    -3.25,
+    -6.0,
     6.8,
-    1.25
+    -2.0
    ],
    "size": [
     5.0,
@@ -3022,9 +3021,9 @@
    "maze": true,
    "scene": "res://scenes/wings/attic.tscn",
    "at": [
-    -4.5,
+    -6.0,
     12.6,
-    -3.0
+    -4.0
    ],
    "size": [
     3.0,
@@ -3060,9 +3059,9 @@
    "maze": true,
    "scene": "res://scenes/wings/library-balcony.tscn",
    "at": [
-    1.0,
+    -1,
     9.6,
-    1.65
+    -13.7
    ],
    "size": [
     12.0,
@@ -3138,9 +3137,9 @@
    "maze": true,
    "scene": "res://scenes/wings/library-restricted.tscn",
    "at": [
-    13.4,
+    11,
     9.6,
-    1.65
+    -13.7
    ],
    "size": [
     5.4,
@@ -3176,9 +3175,9 @@
    "maze": true,
    "scene": "res://scenes/wings/charms.tscn",
    "at": [
-    -12.0,
+    -21,
     4.8,
-    3.0
+    -9
    ],
    "size": [
     10.0,
@@ -3213,9 +3212,9 @@
    "live": true,
    "scene": "res://scenes/wings/study.tscn",
    "at": [
-    -3.15,
+    3,
     7.6,
-    -6.8
+    -1
    ],
    "size": [
     5.0,
@@ -3246,6 +3245,456 @@
       -0.7854,
       0
      ]
+    }
+   }
+  },
+  "portrait-hall": {
+   "title": "The Portrait Hall",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/portrait-hall.tscn",
+   "at": [
+    -17,
+    0,
+    4
+   ],
+   "size": [
+    17.0,
+    3.8,
+    3.0
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go east to the Entrance Hall",
+     "build": [
+      16.97,
+      0.0,
+      1.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Entrance Hall",
+     "arrive": [
+      15.7,
+      1.5,
+      1.5708,
+      0
+     ],
+     "to": "entrance-hall/dining",
+     "label": "go back to the Entrance Hall"
+    },
+    "dining": {
+     "thing": "go in to the Grand Dining Hall",
+     "build": [
+      9.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Grand Dining Hall",
+     "arrive": [
+      9.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "dining-hall/hall",
+     "label": "go in to the Grand Dining Hall"
+    },
+    "alcove": {
+     "thing": "go on to the Candle Alcove",
+     "build": [
+      0.03,
+      0.0,
+      1.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Candle Alcove",
+     "arrive": [
+      1.3,
+      1.5,
+      -1.5708,
+      0
+     ],
+     "to": "candle-alcove/hall",
+     "label": "go on to the Candle Alcove"
+    }
+   }
+  },
+  "candle-alcove": {
+   "title": "The Candle Alcove",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/candle-alcove.tscn",
+   "at": [
+    -23,
+    0,
+    2.5
+   ],
+   "size": [
+    6.0,
+    3.6,
+    6.0
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go back along the Portrait Hall",
+     "build": [
+      5.97,
+      0.0,
+      3.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Portrait Hall",
+     "arrive": [
+      4.7,
+      3.0,
+      1.5708,
+      0
+     ],
+     "to": "portrait-hall/alcove",
+     "label": "go back along the Portrait Hall"
+    },
+    "corridor": {
+     "thing": "climb the back steps to the West Corridor",
+     "build": [
+      3.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The West Corridor",
+     "arrive": [
+      3.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "west-corridor/alcove",
+     "label": "climb to the West Corridor"
+    },
+    "garth": {
+     "thing": "go out to the Herb Garth",
+     "build": [
+      0.03,
+      0.0,
+      3.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Herb Garth",
+     "arrive": [
+      1.3,
+      3.0,
+      -1.5708,
+      0
+     ],
+     "to": "herb-garth/north",
+     "label": "go out to the Herb Garth"
+    },
+    "washing": {
+     "thing": "go down the laundry stair",
+     "build": [
+      3.0,
+      0.0,
+      5.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Washing Court",
+     "arrive": [
+      3.0,
+      4.7,
+      0.0,
+      0
+     ],
+     "to": "washing-court/north",
+     "label": "go down to the Washing Court"
+    }
+   }
+  },
+  "east-hall": {
+   "title": "The East Hall",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/east-hall.tscn",
+   "at": [
+    14,
+    0,
+    6
+   ],
+   "size": [
+    15.0,
+    3.8,
+    3.0
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go west to the Entrance Hall",
+     "build": [
+      0.03,
+      0.0,
+      1.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Entrance Hall",
+     "arrive": [
+      1.3,
+      1.5,
+      -1.5708,
+      0
+     ],
+     "to": "entrance-hall/cloister",
+     "label": "go back to the Entrance Hall"
+    },
+    "post": {
+     "thing": "go in to the Post Room",
+     "build": [
+      5.0,
+      0.0,
+      2.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Post Room",
+     "arrive": [
+      5.0,
+      1.7,
+      0.0,
+      0
+     ],
+     "to": "post-room/out",
+     "label": "go in to the Post Room"
+    },
+    "down": {
+     "thing": "go down the undercroft stair",
+     "build": [
+      9.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Undercroft",
+     "arrive": [
+      9.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "undercroft/up",
+     "label": "go down to the Undercroft"
+    },
+    "alcove": {
+     "thing": "go on to the Lamp Alcove",
+     "build": [
+      14.97,
+      0.0,
+      1.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Lamp Alcove",
+     "arrive": [
+      13.7,
+      1.5,
+      1.5708,
+      0
+     ],
+     "to": "lamp-alcove/hall",
+     "label": "go on to the Lamp Alcove"
+    }
+   }
+  },
+  "lamp-alcove": {
+   "title": "The Lamp Alcove",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/lamp-alcove.tscn",
+   "at": [
+    29,
+    0,
+    4.5
+   ],
+   "size": [
+    6.0,
+    3.6,
+    6.0
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go back along the East Hall",
+     "build": [
+      0.03,
+      0.0,
+      3.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The East Hall",
+     "arrive": [
+      1.3,
+      3.0,
+      -1.5708,
+      0
+     ],
+     "to": "east-hall/alcove",
+     "label": "go back along the East Hall"
+    },
+    "cloister": {
+     "thing": "go up to the Cloister Walk",
+     "build": [
+      3.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Cloister Walk",
+     "arrive": [
+      3.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "cloister-walk/hall",
+     "label": "go up to the Cloister Walk"
+    },
+    "scriptorium": {
+     "thing": "go in to the Scriptorium",
+     "build": [
+      5.97,
+      0.0,
+      3.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Scriptorium",
+     "arrive": [
+      4.7,
+      3.0,
+      1.5708,
+      0
+     ],
+     "to": "scriptorium/cloister",
+     "label": "go in to the Scriptorium"
+    },
+    "terrace": {
+     "thing": "go down the steps to the Sea Terrace",
+     "build": [
+      3.0,
+      0.0,
+      5.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Sea Terrace",
+     "arrive": [
+      3.0,
+      4.7,
+      0.0,
+      0
+     ],
+     "to": "sea-terrace/east",
+     "label": "go down to the Sea Terrace"
+    }
+   }
+  },
+  "undercroft": {
+   "title": "The Undercroft",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/undercroft.tscn",
+   "at": [
+    -2,
+    -3.2,
+    3
+   ],
+   "size": [
+    14.0,
+    3.0,
+    3.0
+   ],
+   "doors": {
+    "up": {
+     "thing": "climb the stair to the East Hall",
+     "build": [
+      11.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The East Hall",
+     "arrive": [
+      11.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "east-hall/down",
+     "label": "climb to the East Hall"
+    },
+    "cellar": {
+     "thing": "go through to the Wine Cellar",
+     "build": [
+      0.03,
+      0.0,
+      1.5,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Wine Cellar",
+     "arrive": [
+      1.3,
+      1.5,
+      -1.5708,
+      0
+     ],
+     "to": "wine-cellar/hall",
+     "label": "go through to the Wine Cellar"
+    },
+    "stacks": {
+     "thing": "go down the long stair to the Deep Stacks",
+     "build": [
+      13.97,
+      0.0,
+      1.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Deep Stacks",
+     "arrive": [
+      12.7,
+      1.5,
+      1.5708,
+      0
+     ],
+     "to": "deep-stacks/stair",
+     "label": "go down to the Deep Stacks"
     }
    }
   }
