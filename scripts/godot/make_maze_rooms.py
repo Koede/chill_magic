@@ -552,8 +552,9 @@ def build(rid, r):
     lights = []
     moods_names = ["n121", "n297", "n470", "n497"]
     court_lights = 0
-    def lampglow(x, y, z, name):
-        g.ball("glow_" + name, x, y, z, 0.1, hexc("#ffcf8a"), "glass_" + name, emit=[1.0, 0.72, 0.38], seg=8)
+    def lampglow(x, y, z, name, soft=False):
+        # an indoor lantern's glass: amber and smaller, so the tone-mapper does not blow it out to a white ball
+        g.ball("glow_" + name, x, y, z, 0.1 if not soft else 0.1, hexc("#ffb860" if soft else "#ffcf8a"), "glass_" + name, emit=[0.8, 0.5, 0.22] if soft else [1.0, 0.72, 0.38], seg=8)
     # windows
     for (wall, along, wide) in r.get("windows", []):
         y0, y1 = (3.0, 4.6) if court else (1.2, 2.6)
@@ -656,9 +657,14 @@ def build(rid, r):
                 lampglow(x, 2.45, z, "p%d" % len(lamps))
                 solids.append((x - 0.25, z - 0.25, x + 0.25, z + 0.25))
             else:
-                wallz = 0.0 if z < D / 2 else D
-                g.box("lampbracket", x, 2.3, z, 0.1, 0.1, 0.1, hexc("#2a2623"))
-                lampglow(x, 2.3, z, "p%d" % len(lamps))
+                # an indoor lamp is a lantern: a chain from the ceiling (when it hangs clear of the walls), brass cap and foot round a glowing
+                # glass. (It was a bare 10 cm black cube, which read as a black block floating in every hall.)
+                brass = hexc("#a07a30")
+                if min(x, W - x, z, D - z) > 0.6:
+                    g.cyl("lampchain", x, 2.4, z, 0.012, H - 2.4, hexc("#3a3430"), sides=5)
+                g.cyl("lampcup", x, 2.38, z, 0.07, 0.09, brass, "", r_top=0.04, sides=10, rough=0.5)
+                g.cyl("lampfoot2", x, 2.12, z, 0.07, 0.05, brass, "", r_top=0.03, sides=10, rough=0.5)
+                lampglow(x, 2.28, z, "p%d" % len(lamps), soft=True)
             lamps.append((x, z))
         elif kind == "seat":
             _, x, z, w, fac = p

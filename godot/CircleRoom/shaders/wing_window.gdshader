@@ -10,6 +10,12 @@ uniform float uSea = 0.0;
 uniform float uGold = 0.0;
 uniform float uSnow = 0.0;      // snow lying on the forest in winter (scripts/weather_room.gd)
 uniform float uFlakes = 0.0;    // and falling
+// the halls' windows (wing.gd _hall_windows): each looks out whichever way its wall faces, so the pane is mirrored onto
+// the +z view the sky and forest are drawn for (uMirror), turned a quarter when the pane is in an east or west wall (uSide),
+// and forest is forced on (uForest) where the wall faces the trees
+uniform float uMirror = 0.0;
+uniform float uSide = 0.0;
+uniform float uForest = 0.0;
 // from the world into the room's own measures: the library's windows seen from the tower hallway (castle_run_library.gd)
 uniform mat4 to_room = mat4(1.0);
 varying vec3 world;
@@ -44,6 +50,10 @@ vec3 runs(vec2 uv, float t, float sc, float dens){
   trail *= .55+.45*sin(up*60.+n*9.);
   float m = max(head, trail*.6);
   return vec3(dp/rad*head + vec2(x/rad,0.)*trail*.6, m);
+}
+vec3 sw(vec3 v){
+  if(uMirror < .5) return v;
+  return uSide > .5 ? vec3(v.z, v.y, abs(v.x)) : vec3(v.x, v.y, abs(v.z));
 }
 vec3 sky(vec3 d){
   float y = d.y; float az = atan(d.x, abs(d.z));
@@ -89,7 +99,7 @@ float spruce(vec2 p, float id, float w, float far) {
   return max(tree, trunk);
 }
 vec3 forest(vec3 col, vec3 from, vec3 d) {
-  if(abs(uT.x) < .5 || d.z < .02) return col;
+  if((abs(uT.x) < .5 && uForest < .5) || d.z < .02) return col;
   vec3 hor = mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold);
   for(int i = 4; i >= 0; i--) {
     float far = float(i);
@@ -137,9 +147,9 @@ void fragment() {
   vec2 off = a.xy*.9 + b.xy*.6 + c.xy + e.xy*.8;
   float m = clamp(a.z + b.z*.7 + c.z + e.z, 0., 1.);
   vec3 dd = normalize(dir - (uT*off.x + vec3(0.,1.,0.)*off.y)*.55);
-  vec3 col = forest(sky(dd), at, dd);
+  vec3 col = forest(sky(sw(dd)), sw(at), sw(dd));
   vec3 d2 = normalize(dir+uT*.04);
-  col = mix(col, forest(sky(d2), at, d2), (.12+.2*uRain)*(1.-m));
+  col = mix(col, forest(sky(sw(d2)), sw(at), sw(d2)), (.12+.2*uRain)*(1.-m));
   if(uFlakes > .01) {
     float az = atan(dd.x, abs(dd.z));
     for(int i = 0; i < 3; i++) {
