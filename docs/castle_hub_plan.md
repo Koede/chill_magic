@@ -50,3 +50,38 @@ Check with `python3 scripts/godot/maze_check.py`.
 - Hall > East Hall > Undercroft > Wine Cellar > Kitchen > Dining Hall > Portrait Hall > hall
 - Undercroft > Deep Stacks > Dungeon Archive > Wine Cellar > Undercroft
 - Lamp Alcove > Cloister Walk > Fountain Court > Library > hall > East Hall > Lamp Alcove
+
+## The labyrinth overhaul (8 Dec 2026)
+
+Forest: "wonderfully labyrinthine and fun to explore; always feel like you find a whole new wing, around every new corner and in every direction."
+Built from the hub above (nothing removed; exteriors and room interiors kept). New rooms live in `scripts/godot/labyrinth_rooms.py`.
+
+**What was missing.** Every hall was 2.4 to 3.2 m wide and 3 to 3.8 m high, so every way looked the same. Most wings were trees (one way in);
+the north-west, the roofs and the upstairs east had nothing to find. Three doors said "locked" and led nowhere.
+
+**Rules for the new rooms.**
+- Widths swing hard: secret squeezes 1.2 to 1.6 m (low ceilings, small doors), ordinary halls 2.4 to 3 m, grand halls 8 to 12 m wide and 9 m high.
+- Each wing has its own look and mood, and a threshold room you see on the way in: brass and ticking (north-west), timber and sky (the rafters),
+  whitewash and bells and sea (upstairs east), wet stone and water (the deep).
+- Every new way makes a loop or a shortcut; the rest are dead ends worth finding (a secret, a seat, a view).
+- Doors in surprising places: behind a portrait, behind a charms tapestry, through a cistern grating, up a bell-rope.
+- Landmarks you can steer by: the great clock (Hall of Hours), the floor map (Cartographer's Room), the bells (Bell Gallery). Every room keeps a way back to the hall and the tower.
+
+| New room | Character | Width x height | Ways | Level |
+|---|---|---|---|---|
+| The Whispering Passage | secret squeeze behind the Portrait Hall's portraits | 1.3 x 2.3 | Portrait Hall, Undercroft | -1.6 |
+| The Hall of Hours | grand clock hall, threshold of the clockwork wing | 9 x 9 | Lantern Alcoves, Orchard Court, Cartographer's Room, Crooked Stair | 0 |
+| The Cartographer's Room | the castle's floor map (the locked door in the Founders' Court opens) | 8 x 5 | Founders' Court, Hall of Hours | 0 |
+| The Crooked Stair | a leaning stair landing | 4.6 x 3.2 | Hall of Hours, Charms (tapestry), Clerestory Walk | 4.8 |
+| The Clerestory Walk | a narrow timber walk under the roof, windows both sides | 1.6 x 2.6 | Crooked Stair, Top Balcony, Owl Loft | 9.6 |
+| The Owl Loft | dead end: owls, straw, a secret | 4 x 2.6 | Clerestory Walk | 9.6 |
+| The Bell Gallery | airy whitewashed gallery hung with bells | 4 x 5 | Headmaster's Office, East Hall (bell-rope stair), Gull Turret | 7.6 |
+| The Gull Turret | dead end: sea on three sides | 4.4 x 3.4 | Bell Gallery | 7.6 |
+| The Hall of Pillars | a low forest of pillars, a maze inside a room | 12 x 3.2 | Undercroft, Deep Stacks, Catacomb | -3.2 |
+| The Drip Passage | sea-cut tunnel, the tightest way in the castle | 1.2 x 2.2 | Tide Cistern, Cliff Garden | -5 |
+
+**New loops.** Portrait Hall > Whispering Passage > Undercroft > East Hall > hall (the hall's two wings joined underneath).
+Lantern Alcoves > Hall of Hours > Orchard Court > Founders' Court > Lantern Alcoves; Founders' Court > Cartographer's Room > Hall of Hours.
+Library > Charms > Crooked Stair > Clerestory Walk > Top Balcony > Library (round the top of the library).
+Hall > Headmaster's stair > Office > Bell Gallery > East Hall > hall. Undercroft > Hall of Pillars > Deep Stacks > Undercroft.
+Tide Cistern > Drip Passage > Cliff Garden > Sea Terrace > hall > East Hall > Undercroft > Wine Cellar > Tide Cistern (from the deep to the sea).
