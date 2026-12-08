@@ -18,7 +18,7 @@ const UP_AGAIN := [
 	"%s: Pfff! You pulled me in!",
 	"Elenwë: We slipped. Entirely on purpose.",
 ]
-const GAP := 0.01           # how near their lips come, metres
+const GAP := 0.0           # how near their lips come, metres
 const APART := 0.44         # where they stand, root to root, before leaning in
 
 var bath
@@ -74,9 +74,42 @@ func _face(f: Dictionary) -> Vector3:
 	var d := _eyes(f) - _head(f)
 	return Vector3(d.x, 0, d.z).normalized()
 
-# her lips: below and a little in front of her eyes
+# her lips, found on her own face: where the mouth-open blend shape moves the mesh most, held as an offset from the head bone
+# (the models differ in size and build, so a fixed guess was off by a centimetre or two on one of them)
+func _lips_off(f: Dictionary) -> Vector3:
+	if f.has("lips_off"):
+		return f.lips_off
+	var skel: Skeleton3D = f.skel
+	var head := skel.find_bone("J_Bip_C_Head")
+	var to_head := skel.get_bone_global_rest(head).affine_inverse()
+	var sum := Vector3.ZERO
+	var wsum := 0.0
+	for m in f.faces:
+		var mesh := m.mesh as ArrayMesh
+		if mesh == null:
+			continue
+		var bi: int = m.find_blend_shape_by_name("Fcl_MTH_A")
+		if bi < 0:
+			continue
+		var xf: Transform3D = skel.global_transform.affine_inverse() * m.global_transform
+		for sidx in mesh.get_surface_count():
+			var arr := mesh.surface_get_arrays(sidx)
+			var bs := mesh.surface_get_blend_shape_arrays(sidx)
+			if bs.size() <= bi or arr[Mesh.ARRAY_VERTEX] == null:
+				continue
+			var base: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var d: PackedVector3Array = bs[bi][Mesh.ARRAY_VERTEX]
+			for k in base.size():
+				var w := d[k].length()
+				if w > 0.004:
+					sum += (to_head * (xf * base[k])) * w
+					wsum += w
+	f.lips_off = sum / wsum if wsum > 0.0 else Vector3(0, -0.05, -0.08)
+	return f.lips_off
+
 func _mouth(f: Dictionary) -> Vector3:
-	return _eyes(f) + _face(f) * 0.015 + Vector3(0, -0.05, 0)
+	var skel: Skeleton3D = f.skel
+	return skel.global_transform * (skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head")) * _lips_off(f))
 
 func _head(f: Dictionary) -> Vector3:
 	var skel: Skeleton3D = f.skel
@@ -131,8 +164,8 @@ func _process(dt: float) -> void:
 		staged = true
 		next_kiss = 1.0
 	# back where we had them: bath_folk eases them toward their waiting places each frame, a long way at a low frame rate
-	a.position = Vector3(base_a.x + shift_a.x, a.position.y, base_a.z + shift_a.z)
-	b.position = Vector3(base_b.x + shift_b.x, b.position.y, base_b.z + shift_b.z)
+	a.position = Vector3(base_a.x + shift_a.x, base_a.y + shift_a.y, base_a.z + shift_a.z)
+	b.position = Vector3(base_b.x + shift_b.x, base_b.y + shift_b.y, base_b.z + shift_b.z)
 	a.rotation.y = yaw[0]
 	b.rotation.y = yaw[1]
 	# the kiss: lean in, hold, part; between, a smile and a look
@@ -178,14 +211,14 @@ func _process(dt: float) -> void:
 	# bring them together until their lips meet, and back apart after: each moves half the way to the other's lips
 	var ma := _mouth(p[0])
 	var mb := _mouth(p[1])
-	var d := Vector3(mb.x - ma.x, 0.0, mb.z - ma.z)
+	var d := mb - ma      # the way from her lips to the other's, up and down too: they differ in height and build
 	if lean > 0.5:
 		var want_d := d * maxf(0.0, 1.0 - GAP / maxf(d.length(), 0.001))
 		var k := minf(1.0, dt * 6.0)
 		shift_a += want_d * 0.5 * k
 		shift_b -= want_d * 0.5 * k
-		shift_a = shift_a.limit_length(0.2)
-		shift_b = shift_b.limit_length(0.2)
+		shift_a = Vector3(shift_a.x, clampf(shift_a.y, -0.1, 0.1), shift_a.z).limit_length(0.25)
+		shift_b = Vector3(shift_b.x, clampf(shift_b.y, -0.1, 0.1), shift_b.z).limit_length(0.25)
 		nearest = minf(nearest, ma.distance_to(mb))
 		if kiss_t > 1.5 and lean > 0.9:
 			lips_sum += ma.distance_to(mb)
@@ -198,8 +231,8 @@ func _process(dt: float) -> void:
 		var back_ := (0.16 - apart) * 0.5 * Vector3(base_b.x - base_a.x, 0.0, base_b.z - base_a.z).normalized()
 		shift_a -= back_
 		shift_b += back_
-	a.position = Vector3(base_a.x + shift_a.x, a.position.y, base_a.z + shift_a.z)
-	b.position = Vector3(base_b.x + shift_b.x, b.position.y, base_b.z + shift_b.z)
+	a.position = Vector3(base_a.x + shift_a.x, base_a.y + shift_a.y, base_a.z + shift_a.z)
+	b.position = Vector3(base_b.x + shift_b.x, base_b.y + shift_b.y, base_b.z + shift_b.z)
 	# stomach to stomach: each squarely faces where the other now stands
 	var ab := Vector3(b.position.x - a.position.x, 0, b.position.z - a.position.z)
 	if ab.length() > 0.05:
