@@ -138,12 +138,12 @@ static func wear_swimsuit(root: Node3D, shorts := false, colour := Color(0.357, 
 	return true
 
 const HALTER := Color(0.247, 0.361, 0.525)      # Elenwe's slate-blue crossed halter (0x3f5c86 on the web page)
-const JUNIPER_SUIT := Color(0.231, 0.455, 0.431)   # deep teal sport suit: sits against her pink hair and Elenwe's slate and Wynn's white
+const JUNIPER_SUIT := Color(0.231, 0.455, 0.431)   # deep teal bikini: sits against her pink hair and Elenwe's slate and Wynn's white
 const JUNIPER_FIT := 1.05      # her body is about 5% smaller than Elenwe's (1.55 against 1.63 to the crown), so the suit's cut lines scale up
 
-## Juniper's bath outfit (design bible row 87): the full-coverage sport suit (style 0) in teal, over her whole torso and hips.
+## Juniper's bath outfit (design bible row 87): a teal crossed-halter bikini (style 1, the cut Elenwe wears), fitted to her smaller body.
 static func wear_juniper_suit(root: Node3D) -> bool:
-	return wear_swimsuit(root, false, JUNIPER_SUIT, false, 0, JUNIPER_FIT)
+	return wear_swimsuit(root, false, JUNIPER_SUIT, false, 1, JUNIPER_FIT)
 
 const TOWEL := Color(0.953, 0.925, 0.878)       # terry white (0xf3ece0)
 

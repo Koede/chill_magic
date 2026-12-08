@@ -182,7 +182,7 @@ func _people() -> void:
 		folk["elenwe" if s[0] == "elenwe" else "second"] = f
 	_juniper()
 
-## Juniper (20, design bible row 87) is in the bath too, in her teal sport suit, standing in the water beside the others
+## Juniper (20, design bible row 87) is in the bath too, in her teal bikini, standing in the water beside the others
 ## (Juniper.glb, posed with the standing pose from bath_anim.json). She is a quiet extra: no wash, no actors.
 func _juniper() -> void:
 	if not ResourceLoader.exists("res://model/Juniper.glb"):
