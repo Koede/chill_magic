@@ -834,6 +834,10 @@ EXPORTED = {"elenwes-room"}      # exported from the web room (export_rooms.py),
 ADDED_DOORS.update(phase_rooms.ADDED)
 import hub_rooms      # the hub plan: the Entrance Hall in the middle of the front, halls and alcoves out from it every way
 ROOMS.update(hub_rooms.ROOMS)
+import labyrinth_rooms      # the labyrinth overhaul: squeezes, grand halls, new wings, loops and dead ends worth finding
+ROOMS.update(labyrinth_rooms.ROOMS)
+labyrinth_rooms.wire(ROOMS)
+hub_rooms.AT.update(labyrinth_rooms.AT)
 PATCH.update({
  ("entrance-hall", "dining"): dict(to="portrait-hall/hall", label="go west to the Portrait Hall", sign="The Portrait Hall"),
  ("entrance-hall", "cloister"): dict(to="east-hall/hall", label="go east to the East Hall", sign="The East Hall", live=True),
