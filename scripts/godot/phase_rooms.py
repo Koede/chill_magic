@@ -258,7 +258,7 @@ ROOMS.update({
          ("out", "e", 3.3, "go out through the round door to the Entrance Hall", "entrance-hall/tower", "go out to the Entrance Hall", "The Entrance Hall")],
   props=[F("mat", 4.1, 3.3, 1.0, 1.1, 0.02, "#6a4a3a"), F("boot scraper", 4.5, 4.3, 0.4, 0.4, 0.25, "#3a3434"), F("post table", 3.9, 1.0, 0.8, 0.5, 0.7, W_OAK),
          F("coat hook board", 2.2, 0.2, 1.2, 0.1, 0.1, BRASS, 1.7)] + L((4.5, 2.1), (4.5, 4.5)),
-  windows=[("n", 2.5, 0.9)],
+  windows=[("n", 2.5, 0.9)], deco=[("tiles", "#4a4440", 0.6), ("ribs", "#8a8278", 1.8, 0.08), ("cornercols", 0.16, "#9a9288")],  # stone: flagged floor, a ribbed vault, the tower's turn
   things=[(4.9, 1.2, 3.3, "look through the round door's window", "Rain on the bluff and the redwoods, and the lake beyond the trees. The door's iron strapwork is cold and wet to the touch.", None),
           (4.5, 1.6, 2.1, "look at the lantern", "A small flame behind horn panes, left burning for whoever is still out in the weather.", None),
           (3.9, 0.8, 1.0, "look at the post on the mat", "A seed catalogue, a postcard of the sea and something addressed to 'whoever lives up the tower'. The postcard says the weather is lovely, which it is not.", "The post on the tower's mat")]),
@@ -271,7 +271,7 @@ ROOMS.update({
   props=[F("stove", 3.1, 0.7, 0.6, 0.6, 0.8, "#2a2626"), F("stovepipe", 3.1, 0.35, 0.16, 0.16, 2.7, "#2a2626"), F("hearth", 3.1, 1.2, 1.4, 1.0, 0.03, "#8a8278"),
          F("pantry dresser", 2.5, 4.7, 1.8, 0.5, 1.9, "#5a3a28"), F("tea table", 1.2, 2.0, 0.6, 0.42, 0.55, W_OAK), F("cat basket", 3.9, 1.6, 0.6, 0.5, 0.2, "#8a6a4a"),
          F("wood basket", 4.3, 0.6, 0.5, 0.5, 0.4, "#6a4a2a")] + L((3.1, 1.5), (2.5, 4.2)),
-  windows=[("s", 1.2, 0.9)],
+  windows=[("s", 1.2, 0.9)], wallmat="hall_plaster_c", deco=[("tiles", "#8a3a2a", 0.4), ("wainscot", 1.1, "#6a3a28"), ("beams", "#4a3020", 1.25)],  # warm: red quarry tiles, panelling, smoky beams
   things=[(3.1, 0.9, 0.7, "put the kettle on", "The kettle ticks as the iron warms, and by the time you have found the cups it has begun to sing.", None),
           (3.9, 0.3, 1.6, "stroke Pip the cat", "Pip opens one eye, decides you are staff, and goes on purring in a way that is mostly stove.", None),
           (2.5, 1.2, 4.7, "look in the pantry dresser", "Tea tins, honey, a loaf in a cloth, and a jar labelled 'emergency biscuits (not for emergencies)'.", None),
@@ -284,7 +284,7 @@ ROOMS.update({
          ("up", "w", 2.5, "climb the stair to the Coat Landing", "tower-coats/down", "climb to the Coat Landing", "The Coat Landing")],
   props=[F("herb ledge", 2.5, 4.6, 3.6, 0.5, 0.8, "#5a4630"), F("lemon tree pot", 3.7, 2.4, 0.7, 0.7, 1.1, "#7a5a3a"), F("moonbell trough", 1.2, 4.4, 0.9, 0.5, 0.5, "#6a4a2a"),
          F("potting bench", 0.5, 1.5, 0.5, 1.4, 0.8, W_OAK)] + L((2.5, 1.6)),
-  windows=[("s", 2.5, 3.2)],
+  windows=[("s", 2.5, 3.2), ("n", 2.5, 3.2)], deco=[("tiles", "#7a8a70", 0.5), ("ribs", "#3a4a3a", 1.4, 0.05)],  # glass: green tiles, iron glazing ribs
   things=[(2.5, 0.9, 4.6, "water the herbs", "Mint, thyme and basil lean toward the can. The room smells of green things and warm rain.", None),
           (3.7, 1.2, 2.4, "smell the lemon tree", "Two small lemons and a hundred flowers. It is not clear who believed it would fruit in this climate, but it has.", "The tower's lemon tree"),
           (1.2, 0.6, 4.4, "look at the moonbells", "Closed buds, patient in the grey. They open once the dark comes, and not before.", None)]),
@@ -295,8 +295,8 @@ ROOMS.update({
   doors=[("down", "w", 2.5, "go down the stair to the Greenhouse Landing", "tower-greenhouse/up", "go down to the Greenhouse Landing", "The Greenhouse Landing")],
   props=[F("coat rail", 3.9, 0.15, 1.5, 0.1, 0.14, "#5a3a28", 1.65), F("boot bench", 2.2, 0.3, 1.1, 0.38, 0.5, W_OAK), F("umbrella stand", 0.35, 2.7, 0.3, 0.3, 0.5, "#8a5a3a"),
          F("boot tray", 0.5, 3.2, 0.6, 0.36, 0.03, "#8a5a3a"), F("ladder", 4.7, 2.3, 0.15, 0.6, 2.6, "#6a4a2a"), F("rug", 2.3, 2.6, 1.7, 1.2, 0.02, "#4a6a5a"),
-         F("mirror", 0.1, 1.7, 0.08, 0.7, 1.2, BRASS, 0.7)] + L((2.5, 2.0)),
-  windows=[("s", 2.5, 0.9)],
+         F("mirror", 0.18, 1.7, 0.06, 0.7, 1.2, BRASS, 0.7)] + L((2.5, 2.0)),
+  windows=[("s", 2.5, 0.9)], wallmat="hall_plaster_c", deco=[("wainscot", 1.6, "#5a3a28"), ("planks", "#6a4a34")],  # timber: tall panelling and a board ceiling under your room
   things=[(3.9, 1.5, 0.15, "look at the cloaks on the pegs", "A green cloak, a rain-dark one, a wide hat and a long scarf with fringe. All of them smell faintly of woodsmoke.", "The tower's coat pegs"),
           (0.1, 1.2, 1.7, "look in the mirror", "A tired, pleased face looks back, with a hat that has slipped to one side.", None),
           (4.7, 1.4, 2.3, "look up the ladder", "It leads to a trapdoor, and a square of warm light comes down from the room above.", None)]),

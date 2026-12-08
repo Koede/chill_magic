@@ -402,6 +402,108 @@ def clear_arrival(a, wall, cells, nx, nz):
     return a
 
 
+def decorate(g, r, court):
+    """Architecture a room can ask for with deco=[...]: vault ribs, ceiling beams, wainscot, a checked or brick floor, corner columns, a plank ceiling, a ridge roof."""
+    W, D, H = r["W"], r["D"], r["H"]
+    stone = hexc(STONE)
+    def runs(wall_len, wall):      # the wall's length, minus a gap at every door in it
+        gaps = sorted((d[2] - 0.95, d[2] + 0.95) for d in r["doors"] if d[1] == wall)
+        out, a = [], 0.0
+        for g0, g1 in gaps:
+            if g0 > a:
+                out.append((a, g0))
+            a = max(a, g1)
+        if a < wall_len:
+            out.append((a, wall_len))
+        return [(x0, x1) for x0, x1 in out if x1 - x0 > 0.05]
+    for dec in r.get("deco", []):
+        kind = dec[0]
+        if kind == "ribs":          # stone or iron ribs: across the room in a long one, crossed corner to corner in a square one
+            _, col, spring, rad = dec
+            c = hexc(col)
+            def arc(a, b, nm):
+                pts = []
+                for k in range(11):
+                    t = k / 10
+                    pts.append((a[0] + (b[0] - a[0]) * t, spring + (H - 0.12 - spring) * math.sin(math.pi * t), a[1] + (b[1] - a[1]) * t))
+                g.tube(nm, pts, rad, c, sides=6, rough=0.8)
+            if W >= 2 * D:
+                n = int(W // 2.5)
+                for i in range(n):
+                    x = W * (i + 0.5) / n
+                    arc((x, 0.0), (x, D), "rib%d" % i)
+                    g.box("ribcorbel_a", x, spring - 0.1, 0.1, rad * 2.4, 0.2, 0.16, c)
+                    g.box("ribcorbel_b", x, spring - 0.1, D - 0.1, rad * 2.4, 0.2, 0.16, c)
+                g.box("ribridge", W / 2, H - 0.1, D / 2, W - 0.4, 0.1, 0.14, c)
+            else:
+                arc((0.0, 0.0), (W, D), "ribx")
+                arc((W, 0.0), (0.0, D), "ribz")
+                arc((0.0, D / 2), (W, D / 2), "ribw")
+                arc((W / 2, 0.0), (W / 2, D), "ribn")
+                g.ball("ribboss", W / 2, H - 0.12, D / 2, rad * 2.2, c, seg=8)
+        elif kind == "beams":        # heavy timber beams across the ceiling, with a pair of corbels at each end
+            _, col, step = dec
+            c = hexc(col)
+            if W >= D:
+                xs = [step * (i + 0.5) for i in range(int(W // step))]
+                for i, x in enumerate(xs):
+                    g.box("beam%d" % i, x, H - 0.17, D / 2, 0.26, 0.3, D, c, "hall_plaster_c" if False else "")
+            else:
+                zs = [step * (i + 0.5) for i in range(int(D // step))]
+                for i, z in enumerate(zs):
+                    g.box("beam%d" % i, W / 2, H - 0.17, z, W, 0.3, 0.26, c)
+        elif kind == "planks":       # a plank ceiling in timber: boards laid across
+            _, col = dec
+            for i in range(int(W // 0.5)):
+                g.box("plank%d" % i, 0.25 + 0.5 * i, H - 0.01, D / 2, 0.46, 0.03, D - 0.1, hexc(col) if i % 2 else hexc(col) , "", rough=0.9)
+        elif kind == "wainscot":     # panelling along the walls up to a rail, skipping the doors
+            _, hh, col = dec
+            c = hexc(col)
+            for wall, ln in (("n", W), ("s", W), ("w", D), ("e", D)):
+                for k, (a, b) in enumerate(runs(ln, wall)):
+                    mid, w = (a + b) / 2, b - a
+                    if wall == "n":
+                        g.box("wain", mid, hh / 2, 0.1, w, hh, 0.06, c, rough=0.8); g.box("wainrail", mid, hh + 0.03, 0.1, w, 0.06, 0.1, c)
+                    elif wall == "s":
+                        g.box("wain", mid, hh / 2, D - 0.1, w, hh, 0.06, c, rough=0.8); g.box("wainrail", mid, hh + 0.03, D - 0.1, w, 0.06, 0.1, c)
+                    elif wall == "w":
+                        g.box("wain", 0.1, hh / 2, mid, 0.06, hh, w, c, rough=0.8); g.box("wainrail", 0.1, hh + 0.03, mid, 0.1, 0.06, w, c)
+                    else:
+                        g.box("wain", W - 0.1, hh / 2, mid, 0.06, hh, w, c, rough=0.8); g.box("wainrail", W - 0.1, hh + 0.03, mid, 0.1, 0.06, w, c)
+        elif kind == "tiles":        # a checked floor: the second colour laid as squares of the given size
+            _, col, sz = dec
+            c = hexc(col)
+            for iz in range(int(D / sz)):
+                for ix_ in range(int(W / sz)):
+                    if (ix_ + iz) % 2:
+                        g.box("tile", (ix_ + 0.5) * sz, 0.006, (iz + 0.5) * sz, sz - 0.012, 0.012, sz - 0.012, c, rough=0.6)
+        elif kind == "cornercols":   # half-columns in the four corners, so a square room reads as turned
+            _, rad, col = dec
+            c = hexc(col)
+            for (x, z) in ((0.2, 0.2), (W - 0.2, 0.2), (0.2, D - 0.2), (W - 0.2, D - 0.2)):
+                g.cyl("ccbase", x, 0.0, z, rad * 1.4, 0.3, stone, sides=12)
+                g.cyl("ccshaft", x, 0.3, z, rad, H - 0.7, c, sides=12)
+                g.cyl("cccap", x, H - 0.4, z, rad * 1.4, 0.3, stone, sides=12, r_top=rad * 1.5)
+        elif kind == "ridge":        # a pitched roof inside: sloping rafters either side of a ridge beam, with tie beams
+            _, col, eave = dec
+            c = hexc(col)
+            n = int(D // 0.9)
+            for i in range(n + 1):
+                z = 0.2 + (D - 0.4) * i / n
+                g.tube("rafterl", [(0.0, eave, z), (W / 2, H - 0.05, z)], 0.06, c, sides=5)
+                g.tube("rafterr", [(W, eave, z), (W / 2, H - 0.05, z)], 0.06, c, sides=5)
+            g.box("ridgebeam", W / 2, H - 0.08, D / 2, 0.14, 0.14, D, c)
+            for z in (0.5, D - 0.5):
+                g.box("tiebeam", W / 2, eave, z, W, 0.12, 0.12, c)
+        elif kind == "banners":      # hung cloth banners: [(wall n/s, x, colour)], bottom y, height
+            _, items, y0, hgt = dec
+            for wall, x, col in items:
+                z = 0.07 if wall == "n" else D - 0.07
+                g.box("banner", x, y0 + hgt / 2, z, 0.5, hgt, 0.03, hexc(col), rough=0.95)
+                g.box("bannerpole", x, y0 + hgt + 0.03, z, 0.64, 0.04, 0.05, hexc("#4a3020"))
+                g.box("bannerhem", x, y0 + 0.04, z + (0.012 if wall == "n" else -0.012), 0.5, 0.08, 0.02, hexc("#c8a050"))
+
+
 def build(rid, r):
     W, D, H = r["W"], r["D"], r["H"]
     court = r["kind"] == "court"
@@ -421,10 +523,11 @@ def build(rid, r):
     g.box("n_floor", W / 2, -0.05, D / 2, W, 0.1, D, fl, mn("hall_floor_a"), rough=0.9)
     if not court:
         g.box("n_ceiling", W / 2, H + 0.05, D / 2, W, 0.1, D, hexc(r.get("ceiling", "#7a6a54")), "hall_plaster_c")
-    g.box("n_wall_n", W / 2, H / 2, -T / 2, W + 2 * T, H, T, wl, mn("hall_stone_a"))
-    g.box("n_wall_s", W / 2, H / 2, D + T / 2, W + 2 * T, H, T, wl, mn("hall_stone_a"))
-    g.box("n_wall_w", -T / 2, H / 2, D / 2, T, H, D, wl, mn("hall_stone_a"))
-    g.box("n_wall_e", W + T / 2, H / 2, D / 2, T, H, D, wl, mn("hall_stone_a"))
+    wm = r.get("wallmat", "hall_stone_a")
+    g.box("n_wall_n", W / 2, H / 2, -T / 2, W + 2 * T, H, T, wl, mn(wm))
+    g.box("n_wall_s", W / 2, H / 2, D + T / 2, W + 2 * T, H, T, wl, mn(wm))
+    g.box("n_wall_w", -T / 2, H / 2, D / 2, T, H, D, wl, mn(wm))
+    g.box("n_wall_e", W + T / 2, H / 2, D / 2, T, H, D, wl, mn(wm))
     # a stone skirting and a cornice all round; pilasters in the open courts
     for nm, cx, cz, w, d in [("n", W / 2, 0.06, W, 0.12), ("s", W / 2, D - 0.06, W, 0.12), ("w", 0.06, D / 2, 0.12, D), ("e", W - 0.06, D / 2, 0.12, D)]:
         g.box("skirt_" + nm, cx, 0.2, cz, w, 0.4, d, stone, mn("hall_stone_b"))
@@ -495,6 +598,8 @@ def build(rid, r):
             else:
                 xx = 0.09 if wall == "w" else W - 0.09
                 g.box("transom", xx, (y0 + y1) / 2, along, 0.05, 0.06, wide, stone)
+    extra_lights = []
+    decorate(g, r, court)
     # props
     for p in r["props"]:
         kind = p[0]
@@ -729,6 +834,119 @@ def build(rid, r):
             _, x, z = p
             g.ball("wishstone", x, 0.5, z, 0.45, hexc("#b8b6c4"), seg=8, ry=0.6, rough=0.9)
             solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+        elif kind == "bell":      # a hung bell: chain, yoke, crown, flared brass body, rim, clapper, painted rope down to a hand
+            _, x, z, yt, rad, col = p
+            br, dk = hexc(col), hexc("#4a3020")
+            g.cyl("bellchain", x, yt, z, 0.02, max(0.05, 4.5 - yt), hexc("#2a2623"), sides=6)
+            g.box("bellyoke", x, yt - 0.02, z, rad * 2.2, 0.09, 0.12, dk)
+            g.cyl("bellcrown", x, yt - 0.14, z, rad * 0.4, 0.12, br, r_top=rad * 0.3, sides=12, rough=0.35)
+            g.cyl("bell", x, yt - 0.14 - rad * 1.5, z, rad, rad * 1.5, br, r_top=rad * 0.42, sides=22, rough=0.3)
+            g.cyl("bellrim", x, yt - 0.18 - rad * 1.5, z, rad * 1.07, 0.07, hexc("#8a6a28"), sides=22, rough=0.4)
+            g.ball("bellclapper", x, yt - 0.2 - rad * 1.5, z, rad * 0.17, dk, seg=8)
+            ry = yt - 0.2 - rad * 1.5
+            g.cyl("bellrope", x, 1.3, z, 0.022, ry - 1.3, hexc("#a04040"), sides=6, rough=0.95)
+            g.ball("belltassel", x, 1.25, z, 0.05, hexc("#e0c070"), seg=6, ry=0.09)
+        elif kind == "owl":       # a roosting owl: plump body, round head, ear tufts, big eyes, a little beak
+            _, x, y, z, yaw, scale, col = p
+            sc, pc = scale, hexc(col)
+            fx, fz = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+            g.ball("owlbody", x, y + 0.2 * sc, z, 0.15 * sc, pc, seg=10, ry=0.21 * sc, rough=0.95)
+            g.ball("owlbreast", x + fx * 0.07 * sc, y + 0.17 * sc, z + fz * 0.07 * sc, 0.11 * sc, hexc("#e8dcc0"), seg=8, ry=0.16 * sc, rough=0.95)
+            g.ball("owlhead", x + fx * 0.02 * sc, y + 0.43 * sc, z + fz * 0.02 * sc, 0.12 * sc, pc, seg=10, ry=0.1 * sc, rough=0.95)
+            for sgn in (-1, 1):
+                ex, ez = x + fx * 0.1 * sc + fz * sgn * 0.05 * sc, z + fz * 0.1 * sc - fx * sgn * 0.05 * sc
+                g.ball("owleye", ex, y + 0.45 * sc, ez, 0.035 * sc, hexc("#f2c850"), emit=[0.5, 0.38, 0.1], seg=6)
+                g.ball("owlpupil", ex + fx * 0.025 * sc, y + 0.45 * sc, ez + fz * 0.025 * sc, 0.016 * sc, hexc("#101010"), seg=5)
+                g.box("owltuft", x - fz * sgn * 0.08 * sc, y + 0.55 * sc, z + fx * sgn * 0.08 * sc, 0.03 * sc, 0.09 * sc, 0.03 * sc, pc)
+            g.box("owlbeak", x + fx * 0.13 * sc, y + 0.42 * sc, z + fz * 0.13 * sc, 0.03 * sc, 0.04 * sc, 0.03 * sc, hexc("#c89a40"))
+        elif kind == "straw":     # loose straw heaped on the floor: flattened tan lumps and a few stray stalks
+            _, x, z, rad = p
+            for i, (ox, oz, rr, hh) in enumerate([(0, 0, 1.0, 0.22), (0.5, 0.3, 0.7, 0.16), (-0.45, 0.35, 0.65, 0.15), (0.2, -0.5, 0.6, 0.14), (-0.35, -0.3, 0.55, 0.12)]):
+                g.ball("strawheap%d" % i, x + ox * rad, hh * 0.6, z + oz * rad, rad * rr * 0.55, hexc(["#c8a860", "#b89850", "#d0b46c"][i % 3]), seg=8, ry=hh, rough=1.0)
+            for i in range(9):
+                a = i * 2.4
+                g.box("stalk%d" % i, x + math.cos(a) * rad * 0.85, 0.02, z + math.sin(a) * rad * 0.85, 0.28, 0.015, 0.012, hexc("#d8bc70"))
+        elif kind == "bale":      # a strapped straw bale: block, two twine bands and ragged straw ends
+            _, x, z, w, d, h = p
+            g.box("bale", x, h / 2, z, w, h, d, hexc("#c8a860"), rough=1.0)
+            for o in (-0.28, 0.28):
+                g.box("baletwine", x + o * w, h / 2, z, 0.03, h + 0.02, d + 0.02, hexc("#6a4a28"))
+            for i in range(4):
+                g.box("balewisp", x + (i - 1.5) * w * 0.22, h + 0.01, z + (i % 2 - 0.5) * d * 0.5, 0.2, 0.02, 0.012, hexc("#dcc27a"))
+            solids.append((x - w / 2, z - d / 2, x + w / 2, z + d / 2))
+        elif kind == "roundwin":  # a round window in a wall: a disc of glass made of strips, a stone ring and a cross of lead
+            _, wall, along, yc, rad = p
+            nstrip = 9
+            for i in range(nstrip):
+                t = -1 + 2 * (i + 0.5) / nstrip
+                hw = math.sqrt(max(0.0, 1 - t * t)) * rad
+                yy = yc + t * rad
+                sh = 2 * rad / nstrip + 0.005
+                if wall in "ns":
+                    zz = 0.05 if wall == "n" else D - 0.05
+                    g.box("roundpane", along, yy, zz, hw * 2, sh, 0.06, hexc("#b8c8e0"), "", emit=[0.55, 0.62, 0.78])
+                else:
+                    xx = 0.05 if wall == "w" else W - 0.05
+                    g.box("roundpane", xx, yy, along, 0.06, sh, hw * 2, hexc("#b8c8e0"), "", emit=[0.55, 0.62, 0.78])
+            pts = []
+            for k in range(16):
+                a = 2 * math.pi * k / 16
+                u, v = math.cos(a) * (rad + 0.05), math.sin(a) * (rad + 0.05)
+                if wall in "ns":
+                    pts.append((along + u, yc + v, 0.1 if wall == "n" else D - 0.1))
+                else:
+                    pts.append((0.1 if wall == "w" else W - 0.1, yc + v, along + u))
+            g.tube("roundring", pts, 0.05, stone, closed=True, sides=6)
+            if wall in "ns":
+                zz = 0.09 if wall == "n" else D - 0.09
+                g.box("roundbar", along, yc, zz, 0.04, rad * 2, 0.04, stone)
+                g.box("roundbar", along, yc, zz, rad * 2, 0.04, 0.04, stone)
+            else:
+                xx = 0.09 if wall == "w" else W - 0.09
+                g.box("roundbar", xx, yc, along, 0.04, rad * 2, 0.04, stone)
+                g.box("roundbar", xx, yc, along, 0.04, 0.04, rad * 2, stone)
+        elif kind == "seaview":   # a broad window onto the sea: pale sky over a grey-blue band of water, a gull or two, stone frame and mullions
+            _, wall, along, wide, y0, y1 = p
+            hh = y1 - y0
+            def put(nm, u, y, w, h, thick, col, emit=None, off=0.05):
+                if wall in "ns":
+                    g.box(nm, u, y, off if wall == "n" else D - off, w, h, thick, hexc(col) if isinstance(col, str) else col, "", emit=emit)
+                else:
+                    g.box(nm, off if wall == "w" else W - off, y, u, thick, h, w, hexc(col) if isinstance(col, str) else col, "", emit=emit)
+            put("seasky", along, y0 + hh * 0.7, wide, hh * 0.6, 0.06, "#c8d6e4", [0.62, 0.7, 0.8])
+            put("seawater", along, y0 + hh * 0.2, wide, hh * 0.4, 0.06, "#5a7a92", [0.22, 0.32, 0.42])
+            put("seahorizon", along, y0 + hh * 0.4, wide, 0.03, 0.065, "#e8eef4", [0.7, 0.75, 0.8])
+            for i, (fu, fy) in enumerate([(-0.27, 0.78), (0.18, 0.64), (0.3, 0.86)]):
+                put("gull", along + fu * wide, y0 + hh * fy, 0.16, 0.025, 0.07, "#ffffff", [0.8, 0.8, 0.8], 0.06)
+            nb = max(2, int(wide // 0.8))
+            for i in range(1, nb):
+                put("seamull", along - wide / 2 + wide * i / nb, (y0 + y1) / 2, 0.06, hh, 0.06, STONE, None, 0.1)
+            put("seatransom", along, y0 + hh * 0.55, wide, 0.06, 0.06, STONE, None, 0.1)
+            put("seafr_top", along, y1 + 0.08, wide + 0.3, 0.16, 0.16, STONE, None, 0.1)
+            put("seafr_sill", along, y0 - 0.06, wide + 0.3, 0.12, 0.26, STONE, None, 0.14)
+            put("seafr_l", along - wide / 2 - 0.08, (y0 + y1) / 2, 0.16, hh, 0.16, STONE, None, 0.1)
+            put("seafr_r", along + wide / 2 + 0.08, (y0 + y1) / 2, 0.16, hh, 0.16, STONE, None, 0.1)
+        elif kind == "lampglass":  # a hanging coloured glass lamp, with a light of that colour
+            _, x, z, y, col, rgb = p
+            iron = hexc("#2a2623")
+            g.cyl("lgchain", x, y + 0.12, z, 0.012, max(0.05, H - y - 0.12), iron, sides=6)
+            g.cyl("lgcap", x, y + 0.1, z, 0.07, 0.06, iron, r_top=0.03, sides=8)
+            g.ball("lgglass", x, y, z, 0.12, hexc(col), "", emit=[v * 0.45 for v in rgb], seg=10, ry=0.15)
+            g.cyl("lgfoot", x, y - 0.17, z, 0.04, 0.05, iron, sides=8)
+            nm = "n_clamp%d" % len(extra_lights)
+            g.empty(nm, (x, y, z))
+            extra_lights.append({"n": nm, "type": "point", "color": rgb, "intensity": 2.6, "shadow": False, "range": 4.0, "decay": 2})
+        elif kind == "spyglass":  # a brass spyglass on a tripod, pointed out to sea
+            _, x, z, yaw = p
+            br, dk = hexc("#c09a50"), hexc("#4a3020")
+            fx, fz = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+            for a in (0, 2.1, 4.2):
+                g.tube("tripodleg", [(x, 1.05, z), (x + math.cos(a) * 0.32, 0.0, z + math.sin(a) * 0.32)], 0.018, dk, sides=5)
+            g.cyl("tripodhead", x, 1.02, z, 0.05, 0.07, br, sides=10)
+            g.tube("spytube", [(x - fx * 0.28, 1.2, z - fz * 0.28), (x + fx * 0.45, 1.34, z + fz * 0.45)], 0.04, br, sides=10, rough=0.3)
+            g.tube("spytube2", [(x + fx * 0.45, 1.34, z + fz * 0.45), (x + fx * 0.62, 1.38, z + fz * 0.62)], 0.055, hexc("#8a6a28"), sides=10, rough=0.35)
+            g.tube("spyeye", [(x - fx * 0.34, 1.19, z - fz * 0.34), (x - fx * 0.28, 1.2, z - fz * 0.28)], 0.025, dk, sides=8)
+            solids.append((x - 0.3, z - 0.3, x + 0.3, z + 0.3))
         elif kind == "grandclock":      # (x, z) a house-high longcase clock standing out from the north wall, dial and pendulum facing the room
             _, x, z = p
             wd = "n"
@@ -922,6 +1140,7 @@ def build(rid, r):
             nm = "n_lamp%d" % i
             g.empty(nm, (x, y, z))
             lights.append({"n": nm, "type": "point", "color": [1.0, 0.72, 0.4], "intensity": 4.5 * r.get("lamp_scale", 1.0), "shadow": False, "range": 6.0, "decay": 2})
+    lights += extra_lights
     if court:
         for nm, pos in (("n1", (W / 2, 14, D / 2)), ("n3", (W / 2, 14, D / 2)), ("n5", (W / 2, 6, D / 2))):
             g.empty(nm, pos)
