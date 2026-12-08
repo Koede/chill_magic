@@ -483,9 +483,11 @@ func _self_check() -> void:
 		while kisses != null and (kisses.tumbles < 1 or kisses.under >= 0.0) and waited < 120.0:
 			await get_tree().create_timer(0.5).timeout
 			waited += 0.5
-		print("ROSE nearest %.3f kisses %d tumbles %d" % [kisses.nearest, kisses.kisses, kisses.tumbles])
+		print("ROSE lips held %.3f nearest %.3f kisses %d tumbles %d body %.1f look %.1f" % [kisses.lips_sum / maxf(1, kisses.lips_n), kisses.nearest, kisses.kisses, kisses.tumbles, kisses.worst_body, kisses.look_sum / maxf(1, kisses.look_n)])
 		ok.call("rose salts: they kiss, again and again", kisses != null and kisses.kisses >= 2)
-		ok.call("rose salts: their lips meet", kisses != null and kisses.nearest < 0.05)
+		ok.call("rose salts: their lips meet", kisses != null and kisses.lips_n > 0 and kisses.lips_sum / kisses.lips_n < 0.025)
+		ok.call("rose salts: stomach to stomach, squarely", kisses != null and kisses.worst_body < 2.0)
+		ok.call("rose salts: they look at each other, not at you", kisses != null and kisses.look_n > 0 and kisses.look_sum / kisses.look_n < 25.0)
 		ok.call("rose salts: over into the water, out of sight, and up again", kisses != null and kisses.tumbles >= 1 and bath.folk.values().all(func(n): return n.visible))
 	print("EVENING BATH CHECK DONE, failures: ", bad.n)
 	Slot.finish(self, bad.n)
