@@ -826,25 +826,25 @@ def post_room():
     r.mat("n_door", "rough_pine_door", "#8a6a48")
     r.mat("prop_pigeonholes", "dark_wood", "")
     r.hide("prop_counter")
-    r.box(2.25, 0.08, 2.0, 2.5, 0.88, 0.62, "oak", "#a88058")
-    r.box(2.25, 0.0, 2.0, 2.44, 0.08, 0.56, "dark_wood", "#3a2818")
-    r.box(2.25, 0.96, 2.0, 2.7, 0.04, 0.78, "oak", "#9a7048")                  # (a worn oak top, not one huge dark slab)
-    r.box(2.25, 0.955, 2.385, 2.72, 0.05, 0.03, "dark_wood", "#5a3e28")         # its rounded front edge
-    r.box(2.0, 1.0, 1.95, 0.6, 0.006, 0.42, "plain", "#3e5a3a")                 # the green leather writing pad
+    r.box(2.25, 0.08, 2.35, 2.5, 0.88, 0.62, "oak", "#a88058")
+    r.box(2.25, 0.0, 2.35, 2.44, 0.08, 0.56, "dark_wood", "#3a2818")
+    r.box(2.25, 0.96, 2.35, 2.7, 0.04, 0.78, "oak", "#9a7048")                  # (a worn oak top, not one huge dark slab)
+    r.box(2.25, 0.955, 2.735, 2.72, 0.05, 0.03, "dark_wood", "#5a3e28")         # its rounded front edge
+    r.box(2.0, 1.0, 2.3, 0.6, 0.006, 0.42, "plain", "#3e5a3a")                 # the green leather writing pad
     for k in range(4):                                                         # the front's raised panels, facing the hall
-        r.box(1.2 + k * 0.7, 0.2, 2.315, 0.56, 0.62, 0.02, "oak", "#b89068")
-    r.box(2.25, 0.85, 2.4, 2.5, 0.025, 0.025, "brass_aged", "#d8b060")      # the brass rail to lean on
+        r.box(1.2 + k * 0.7, 0.2, 2.665, 0.56, 0.62, 0.02, "oak", "#b89068")
+    r.box(2.25, 0.85, 2.75, 2.5, 0.025, 0.025, "brass_aged", "#d8b060")      # the brass rail to lean on
     for x in (1.1, 2.25, 3.4):
-        r.box(x, 0.8, 2.37, 0.025, 0.06, 0.05, "brass_aged", "#d8b060")
+        r.box(x, 0.8, 2.72, 0.025, 0.06, 0.05, "brass_aged", "#d8b060")
     r.hide("prop_scale")
     # the letter scale on the counter's end: a brass beam on a post, two pans, a brass weight
-    r.cyl(3.0, 1.0, 2.0, 0.12, 0.1, 0.03, "dark_wood", "")
-    r.cyl(3.0, 1.03, 2.0, 0.02, 0.02, 0.32, "brass_aged", "#d8b060")
-    r.box(3.0, 1.34, 2.0, 0.44, 0.02, 0.03, "brass_aged", "#d8b060", 0, False, "scalebeam")
+    r.cyl(3.0, 1.0, 2.35, 0.12, 0.1, 0.03, "dark_wood", "")
+    r.cyl(3.0, 1.03, 2.35, 0.02, 0.02, 0.32, "brass_aged", "#d8b060")
+    r.box(3.0, 1.34, 2.35, 0.44, 0.02, 0.03, "brass_aged", "#d8b060", 0, False, "scalebeam")
     for dx in (-0.2, 0.2):
-        r.cyl(3.0 + dx, 1.12, 2.0, 0.08, 0.1, 0.02, "brass_aged", "#d8b060")
-    r.cyl(2.8, 1.14, 2.0, 0.025, 0.03, 0.05, "brass_aged", "#c09040")
-    r.box(3.2, 1.14, 2.0, 0.12, 0.03, 0.09, "linen", "#efe6d2", 8)
+        r.cyl(3.0 + dx, 1.12, 2.35, 0.08, 0.1, 0.02, "brass_aged", "#d8b060")
+    r.cyl(2.8, 1.14, 2.35, 0.025, 0.03, 0.05, "brass_aged", "#c09040")
+    r.box(3.2, 1.14, 2.35, 0.12, 0.03, 0.09, "linen", "#efe6d2", 8)
     r.life("swing", 0, 0, 0, "scalebeam", 0.02, 0.8)
     r.hide("prop_parcels")
     r.skirting(W, D)
@@ -870,12 +870,12 @@ def post_room():
         r.box(x, y, z, w, h, d, "plain", "#b89870", yaw, i == 0)
         r.box(x, y, z, w + 0.005, h + 0.005, 0.012, "plain", "#e8dcc0", yaw)
     # the counter: the day's letters, a candle, the ledger, spectacles
-    r.prop("letter_half_finished", 1.6, 2.0, 1.0, 20)
-    r.prop("journal_ink_stained", 2.3, 2.1, 1.0, 85)
-    r.prop("inkwell_quill", 2.75, 1.85, 1.0)
-    r.prop("round_spectacles", 1.95, 2.2, 1.02, 60)
-    r.candle(1.2, 1.0, 1.85, "chamberstick_brass")
-    r.prop("matchbox", 1.35, 1.95, 1.0, 30)
+    r.prop("letter_half_finished", 1.6, 2.35, 1.0, 20)
+    r.prop("journal_ink_stained", 2.3, 2.45, 1.0, 85)
+    r.prop("inkwell_quill", 2.75, 2.2, 1.0)
+    r.prop("round_spectacles", 1.95, 2.55, 1.02, 60)
+    r.candle(1.2, 1.0, 2.2, "chamberstick_brass")
+    r.prop("matchbox", 1.35, 2.3, 1.0, 30)
     r.prop("postcard_set_01", 4.47, 2.0, 1.3, -90, 0.8)
     r.window("w", 1.6, 1.2, 0.8, 1.0, W, D, "#d6e0ea")
     r.prop("jar_of_violets", 0.12, 1.4, 1.14)
@@ -1271,7 +1271,7 @@ def day_life(r, m, birds=3, butterflies=3, at=None):
     r.life("moths", W * 0.3, 2.3, D * 0.3, 0.4, 2)
 
 
-def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="#8a3a32"):
+def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="#b0463c"):
     W, D, H = m["W"], m["D"], m["H"]
     r.mat("n_floor", floor, "#eee6da", 1.2)
     r.mat("n_wall", "plaster_limewash", wall_tint)
@@ -1291,7 +1291,8 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
         for y in (y0 + (y1 - y0) * 0.35, y0 + (y1 - y0) * 0.7):
             r._pane_bar(wall, along, y, wide, 0.03, W, D, 0.03)
     # a long runner down the middle, and the vault's ribs over it
-    r.box(W / 2, 0.0, D / 2, W - 1.6, 0.012, min(1.0, D - 1.2), "wool_rug", runner)
+    # (linen takes the colour as it is: the dark red wool picture times a tint came out near black on the floor)
+    r.box(W / 2, 0.0, D / 2, W - 1.6, 0.02, min(1.0, D - 1.2), "linen", runner)
     x = 1.5
     gaps = _gaps(r, m)
     while x < W - 1:
@@ -1743,7 +1744,7 @@ def moonwell():
 def cloister_walk():
     r = Room("cloister-walk")
     m = MAZE.ROOMS[r.id]
-    gaps = hall_base(r, m, "monastery_stone_floor", "#f2e8d4", "#7a3a3a")
+    gaps = hall_base(r, m, "monastery_stone_floor", "#f2e8d4", "#b0463c")
     hall_plants(r, m, gaps, 6.0, 3.0)
     for x in (6.2, 21.2):
         r.prop("pillow", x, 2.95, 0.5, 5, 0.8)
@@ -1764,7 +1765,7 @@ def cloister_walk():
 def west_corridor():
     r = Room("west-corridor")
     m = MAZE.ROOMS[r.id]
-    gaps = hall_base(r, m, "flagstone_floor", "#e8dcc4", "#3a4a6a")
+    gaps = hall_base(r, m, "flagstone_floor", "#e8dcc4", "#4a6a9a")
     hall_plants(r, m, gaps, 7.0, 4.0)
     for (x, z, y) in [(11.2, 2.15, 0.5), (31.8, 0.25, 0.5)]:
         r.prop("pillow", x, z, y, 0, 0.8)
@@ -1781,7 +1782,7 @@ def west_corridor():
 def lantern_alcoves():
     r = Room("lantern-alcoves")
     m = MAZE.ROOMS[r.id]
-    gaps = hall_base(r, m, "old_wood_floor", "#f0e0c0", "#6a4a2a")
+    gaps = hall_base(r, m, "old_wood_floor", "#f0e0c0", "#a8743c")
     for (x, z, y, wall) in [(7.0, 2.15, 0.5, "s"), (14.0, 0.25, 0.5, "n"), (31.0, 2.15, 0.5, "s"), (38.0, 0.25, 0.5, "n")]:
         r.prop("pillow", x - 0.4, z, y, 10, 0.75)
         r.prop("wooden_lantern", x + 0.6, z, y, 0, 0.6)
