@@ -214,15 +214,15 @@ ROOMS = {
   things=[(6.0, 1.0, 2.0, "listen to the hives", "A deep warm hum, all one note. Somebody has chalked on a hive: 'Do not tell them the news. They get excited.'", "A sleepy hive that hums when you talk to it"),
           (6.0, 0.7, 4.7, "sit on the bench", "Lavender, bees, warm stone. You could stay here until it is dark and nobody would mind.", None)]),
  "cloister-walk": dict(title="The Cloister Walk", kind="halls", W=30, D=3.2, H=3.8, at=[82, 0, 62],
-  where="Ground floor, east of the Entrance Hall, under the courts",
+  where="Ground floor, the east wing, up from the Lamp Alcove, under the courts",
   intro="A long vaulted walk of pale stone, lit by lanterns, with deep window seats and doors off it on both sides.",
   floor="#9a9285", wall="#c9bfa8",
-  doors=[("hall", "w", 1.6, "go through to the Entrance Hall", "entrance-hall/cloister", "go through to the Entrance Hall", "The Entrance Hall"),
+  doors=[("hall", "w", 1.6, "go down to the Lamp Alcove", "lamp-alcove/cloister", "go down to the Lamp Alcove", "The Lamp Alcove"),
          ("fountain", "n", 11.2, "go up to the Fountain Court", "fountain-court/cloister", "go up to the Fountain Court", "The Fountain Court"),
          ("tree", "n", 27.2, "go up to the Tree Court", "tree-court/cloister", "go up to the Tree Court", "The Tree Court"),
          ("star", "e", 1.6, "climb the Star Tower", "observatory/stair", "climb the Star Tower", "The Star Tower"),
          ("common", "s", 15.0, "knock at the Common Room", None, "", "The Common Room", "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."),
-         ("post", "s", 4.0, "go in to the Post Room", "post-room/out", "go in to the Post Room", "The Post Room")],
+],
   props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 6, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
   windows=[("n", 5.0, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],
   things=[(7.0, 1.0, 2.7, "sit in the window seat", "A deep seat in the thickness of the wall. Through the little window, the courts, and the stars over them.", None),
@@ -233,8 +233,7 @@ ROOMS = {
   floor="#7a5a3c", wall="#b8a98a",
   doors=[("glass", "w", 1.2, "go through to the Glass Tower", "potion-lab/corridor", "go through to the Glass Tower", "The Glass Tower"),
          ("orchard", "n", 7.5, "go out to the Orchard Court", "orchard-court/south", "go out to the Orchard Court", "The Orchard Court"),
-         ("washing", "s", 14.0, "go down to the Washing Court", "washing-court/north", "go down to the Washing Court", "The Washing Court"),
-         ("herb", "s", 24.0, "go out to the Herb Garth", "herb-garth/north", "go out to the Herb Garth", "The Herb Garth"),
+         ("alcove", "s", 24.0, "go down the back steps to the Candle Alcove", "candle-alcove/corridor", "go down to the Candle Alcove", "The Candle Alcove"),
          ("herbology", "n", 17.0, "try the Herbology door", None, "", "Herbology", "Herbology is locked. It smells of earth and drying leaves."),
          ("library", "e", 1.2, "go through to the Library", "library/west", "go through to the Library", "The Library")],
   props=[("seat", 12.0, 2.4, 2.0, 180), ("seat", 31.0, 0.0, 2.0, 0), ("lamp", 5, 1.2), ("lamp", 11, 1.2), ("lamp", 20, 1.2), ("lamp", 29, 1.2), ("lamp", 35, 1.2)],
@@ -257,7 +256,7 @@ ROOMS = {
   where="Ground floor, the west wing, behind the Kitchen",
   intro="A small walled garth of herbs in rows, with an old well in the middle and the kitchen's chimney leaning over it.",
   floor="#8a7e68", wall="#a8987c",
-  doors=[("north", "n", 9.0, "go up to the West Corridor", "west-corridor/herb", "go up to the West Corridor", "The West Corridor"),
+  doors=[("north", "n", 9.0, "go in to the Candle Alcove", "candle-alcove/garth", "go in to the Candle Alcove", "The Candle Alcove"),
          ("west", "n", 3.0, "climb the back stair", "lantern-alcoves/west", "climb the back stair", "The Lantern Alcoves"),
          ("kitchen", "e", 5.0, "go in to the Kitchen", "kitchen/garth", "go in to the Kitchen", "The Kitchen")],
   props=[("well", 6, 5.5, 0.9), ("herbbed", 2.5, 3.0), ("herbbed", 9.5, 3.0), ("herbbed", 2.5, 8.0), ("herbbed", 9.5, 8.0), ("planter", 1.0, 9.0), ("lamp", 4.5, 8.5), ("lamp", 6.0, 1.6), ("lamp", 8.0, 8.5), ("lamp", 1.0, 5.2)],
@@ -289,10 +288,10 @@ ROOMS = {
   things=[(9.5, 1.1, 7.2, "read the sundial", "The gnomon's shadow falls on three names in three hands, and a fourth line, newer: 'Whoever you are, you are welcome here.'", "The Founders' sundial, and its fourth line"),
           (4.0, 0.7, 2.2, "sit on the bench", "A bench worn smooth by three founders and their arguments. You sit; nobody argues.", None)]),
  "washing-court": dict(title="The Washing Court", kind="court", W=12, D=9, H=6.0, at=[22, 0, 70],
-  where="South-west of the castle, below the West Corridor",
+  where="South-west of the castle, below the Candle Alcove",
   intro="A bright court of washing lines and flagstones, with sheets snapping in the wind off the sea and a smell of soap and rain.",
   floor="#8a8a84", wall="#a8a090",
-  doors=[("north", "n", 7.0, "go up the laundry stair", "west-corridor/washing", "go up the laundry stair", "The West Corridor"),
+  doors=[("north", "n", 7.0, "go up the laundry stair", "candle-alcove/washing", "go up to the Candle Alcove", "The Candle Alcove"),
          ("laundry", "e", 4.0, "go in to the Laundry", "laundry/out", "go in to the Laundry", "The Laundry"),
          ("infirmary", "w", 5.0, "go in to the Infirmary", "infirmary/out", "go in to the Infirmary", "The Infirmary")],
   props=[("line", 6.0, 3.0, 8.0), ("line", 6.0, 6.0, 8.0), ("tub", 10.0, 7.5), ("lamp", 2.0, 2.0), ("lamp", 11.3, 1.1), ("lamp", 2.0, 7.8)],
@@ -304,7 +303,8 @@ ROOMS = {
   intro="A wide stone terrace at the castle's front, with a balustrade, big pots of rosemary and nothing but sea beyond.",
   floor="#9a9486", wall="#a89c88",
   doors=[("hall", "n", 15.0, "go in to the Entrance Hall", "entrance-hall/terrace", "go in to the Entrance Hall", "The Entrance Hall"),
-         ("cliff", "s", 9.2, "go down the cliff steps", "cliff-garden/north", "go down the cliff steps", "The Cliff Garden")],
+         ("cliff", "s", 9.2, "go down the cliff steps", "cliff-garden/north", "go down the cliff steps", "The Cliff Garden"),
+         ("east", "e", 6.0, "go up the steps to the Lamp Alcove", "lamp-alcove/terrace", "go up to the Lamp Alcove", "The Lamp Alcove")],
   props=[("rail", 11.0, 11.7, 21.0), ("planter", 2.0, 11.0), ("planter", 20.0, 11.0), ("planter", 6.0, 11.0), ("planter", 16.0, 11.0), ("bench", 5.0, 6.0, 2.4, 90), ("bench", 17.0, 6.0, 2.4, 90), ("lamp", 4.0, 3.0), ("lamp", 18.0, 3.0), ("lamp", 11.0, 9.0)],
   windows=[],
   things=[(11.0, 1.1, 11.2, "lean on the balustrade", "Sea to the edge of the world. A ferry, small as a toy, crawls across it with its lights on.", None),
@@ -826,20 +826,25 @@ ADDED_DOORS.update({
                                        build=[13.97, 0.0, 9.5, -90], wide=1.6, high=2.9, sign="The Headmaster's Office", arrive=[13.0, 9.5, 1.5708, 0]),
  ("west-corridor", "lecture"): dict(add=True, live=True, thing="go in to the Lecture Hall", to="lecture-hall/corridor", label="go in to the Lecture Hall",
                                     build=[27.0, 0.0, 0.03, 0], wide=1.6, high=2.7, sign="The Lecture Hall", arrive=[27.0, 0.9, 3.1416, 0]),
- ("cloister-walk", "scriptorium"): dict(add=True, live=True, thing="go in to the Scriptorium", to="scriptorium/cloister", label="go in to the Scriptorium",
-                                        build=[23.0, 0.0, 3.17, 180], wide=1.6, high=2.7, sign="The Scriptorium", arrive=[23.0, 1.9, 0.0, 0]),
 })
 import phase_rooms
 ROOMS.update(phase_rooms.ROOMS)
 PATCH.update(phase_rooms.PATCH)
 EXPORTED = {"elenwes-room"}      # exported from the web room (export_rooms.py), not built here: merge() only sets its doors
 ADDED_DOORS.update(phase_rooms.ADDED)
+import hub_rooms      # the hub plan: the Entrance Hall in the middle of the front, halls and alcoves out from it every way
+ROOMS.update(hub_rooms.ROOMS)
+PATCH.update({
+ ("entrance-hall", "dining"): dict(to="portrait-hall/hall", label="go west to the Portrait Hall", sign="The Portrait Hall"),
+ ("entrance-hall", "cloister"): dict(to="east-hall/hall", label="go east to the East Hall", sign="The East Hall", live=True),
+ ("dining-hall", "hall"): dict(to="portrait-hall/dining", label="go out to the Portrait Hall", sign="The Portrait Hall"),
+})
 SIMPLE_OUT = {   # the little rooms, each now with its door out into the castle
  "laundry": ("washing-court/laundry", None, []),
  "infirmary": ("washing-court/infirmary", None, []),
  "boathouse": ("cliff-garden/boathouse", None, []),
  "cove-hut": ("cliff-garden/cove", None, []),
- "post-room": ("cloister-walk/post", [4.1, 1.25, 1.5708, 0], []),   # along the strip of floor by the north wall, the sorting table to your left
+ "post-room": ("east-hall/post", [4.1, 1.25, 1.5708, 0], []),   # along the strip of floor by the north wall, the sorting table to your left
 }
 
 
@@ -932,6 +937,13 @@ def merge(rooms):
     rt = c["rooms"]["rooftops"]["doors"]["balcony"]
     rt["to"] = "moonwell-pavilion/bridge"
     rt["sign"] = "The Moon Bridge"
+    # every room's place on the one castle plan, the Entrance Hall in the middle of the front (hub_rooms.py)
+    for rid, at in hub_rooms.AT.items():
+        if rid in c["rooms"]:
+            c["rooms"][rid]["at"] = at
+    missing = sorted(k for k in c["rooms"] if k not in hub_rooms.AT)
+    if missing:
+        print("not on the hub plan yet (keep their old place):", missing)
     c["door_rooms_about"] = "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82)."
     json.dump(c, open(path, "w"), indent=1, ensure_ascii=False)
     print("castle.json:", len(c["rooms"]), "rooms")

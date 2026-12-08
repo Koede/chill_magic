@@ -62,7 +62,8 @@ const ECHO_OF := {"circle": "snug", "hallway": "stone", "bath": "room", "observa
 	"kitchen": "room", "laundry": "stone", "infirmary": "room", "headmaster-office": "room", "bell-tower": "stone", "boathouse": "room", "post-room": "room",
 	"cove-hut": "snug", "cloister-walk": "stone", "west-corridor": "stone", "lantern-alcoves": "stone", "fountain-court": "outdoors", "tree-court": "outdoors",
 	"apiary-court": "outdoors", "herb-garth": "outdoors", "orchard-court": "outdoors", "founders-court": "outdoors", "washing-court": "outdoors",
-	"sea-terrace": "outdoors", "cliff-garden": "outdoors", "moonwell-pavilion": "outdoors"}
+	"sea-terrace": "outdoors", "cliff-garden": "outdoors", "moonwell-pavilion": "outdoors",
+	"portrait-hall": "stone", "candle-alcove": "stone", "east-hall": "stone", "lamp-alcove": "stone", "undercroft": "stone"}
 ## web/shared/sfx-synth.js SURFACES without a recording: [thump Hz, body filter, Hz, Q, body decay, how loud it is played]
 const SURFACES := {"gravel": [85.0, "bandpass", 1800.0, 0.6, 0.08, -15.0], "grass": [70.0, "lowpass", 600.0, 0.7, 0.08, -18.0],
 	"moss": [65.0, "lowpass", 700.0, 0.7, 0.12, -18.0], "metal": [110.0, "bandpass", 2500.0, 0.8, 0.03, -18.0]}

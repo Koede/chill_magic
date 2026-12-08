@@ -1043,7 +1043,7 @@ func _check_lantern(c: Node) -> void:
 
 ## what you face is what E does, where two things are close together: pressed for real
 func _prompts(c: Node) -> void:
-	for p in [["the cloister door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door", "cloister-walk/"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
+	for p in [["the East Hall door past the newel", 6, Vector2(12.0, 6.4), Vector3(13.9, 1.5, 7.5), "cloister door", "east-hall/"], ["the wren on the newel beside it", 10, Vector2(10.9, 5.6), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"],
 			["the wren, seen with the door behind it", 10, Vector2(11.4, 3.9), Vector3(11.87, 1.42, 5.06), "foley/cloth_blanket_1"], ["the hidden stair past the open portrait", PASSAGE, Vector2(4.4, 1.3), Vector3(4.0, 1.0, 0.0), "Fountain Court"],
 			["the founders, swung open", FOUNDERS, Vector2(4.4, 1.3), Vector3(3.15, 1.6, 1.2), "Ingrid"]]:
 		room.toast.text = ""
