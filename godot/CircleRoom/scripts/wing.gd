@@ -319,7 +319,7 @@ func _index(n: Node) -> void:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or str(n.name).begins_with("lampbracket"):
+				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or str(n.name).begins_with("lampbracket") or str(n.name) in ["lampcup", "lampfoot2", "lampchain"]:
 					# a lamp's own glass and bracket sit right by its light: shadowed, they throw a big black wedge down the wall
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in n.get_children():
@@ -603,15 +603,26 @@ func _fx(s: Dictionary) -> Material:
 func _hall_windows() -> void:
 	if data.kit != "halls":
 		return
-	var wet := 0.6 if RainyDay.raining() else 0.12
+	var wet := 0.35 if RainyDay.raining() else 0.12
 	for n in nodes:
 		var node = nodes[n]
 		if not node is MeshInstance3D or node.mesh == null or not str(n).begins_with("win") or str(n).begins_with("winfr") or str(n).begins_with("winsl"):
 			continue
 		var m := _window(node)
 		var box: AABB = node.mesh.get_aabb()
-		if box.size.x < box.size.z:
+		var thin_x: bool = box.size.x < box.size.z
+		if thin_x:
 			m.set_shader_parameter("uT", Vector3(0, 0, 1))
+		# which wall is it in? Sea to the south and east, forest to the north and west (design bible 5.1), the same two views every window
+		# showed as a noisy blue-grey blob before
+		var mid: Vector3 = to_local(node.global_transform * box.get_center())
+		var room_w: float = float(data.grid.nx) * float(data.grid.cell)
+		var room_d: float = float(data.grid.nz) * float(data.grid.cell)
+		var sea: bool = (mid.x > room_w * 0.5) if thin_x else (mid.z > room_d * 0.5)
+		m.set_shader_parameter("uMirror", 1.0)
+		m.set_shader_parameter("uSide", 1.0 if thin_x else 0.0)
+		m.set_shader_parameter("uSea", 1.0 if sea else 0.0)
+		m.set_shader_parameter("uForest", 0.0 if sea else 1.0)
 		m.set_shader_parameter("uRain", wet)
 		node.material_override = m
 
