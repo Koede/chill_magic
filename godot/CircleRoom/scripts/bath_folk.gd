@@ -437,7 +437,7 @@ func _learn_skirt(f: Dictionary) -> void:
 		for s in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(s)
 			var worn := mi.get_active_material(s)
-			if m == null or not "Tops" in m.resource_name or (worn is BaseMaterial3D and worn.albedo_color.a < 0.05):
+			if m == null or not "Tops" in m.resource_name or (worn is BaseMaterial3D and worn.albedo_color.a < 0.05) or (worn != null and worn.has_meta("gone")):
 				continue
 			var a := mi.mesh.surface_get_arrays(s)
 			var bones: PackedInt32Array = a[Mesh.ARRAY_BONES]
