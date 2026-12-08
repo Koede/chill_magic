@@ -156,6 +156,43 @@ class G(M.Glb):
         self._mesh(name, pos, nor, idx, rgb, (cx, y0, cz), mname, emit, rough)
 
 
+def wall_pt(wall, a, W, D):
+    """(u across the wall as the viewer sees it, y, off out from the wall) -> room x, y, z. Viewer stands in the room facing the wall."""
+    def f(u, y, off):
+        if wall == "n": return (a + u, y, off)
+        if wall == "s": return (a - u, y, D - off)
+        if wall == "w": return (off, y, a - u)
+        return (W - off, y, a + u)
+    return f
+
+
+def wbox(g, name, wall, pt, u, y, w, h, off, th, rgb, mname="", emit=None, rough=0.85):
+    x, yy, z = pt(u, y, off)
+    if wall in "ns":
+        g.box(name, x, yy, z, w, h, th, rgb, mname, emit, rough)
+    else:
+        g.box(name, x, yy, z, th, h, w, rgb, mname, emit, rough)
+
+
+def dial(g, wall, pt, u, y, r, off, hour_deg, min_deg, face="#e8dcc0", ink="#2a2018", brass="#b08a38", ticks=True):
+    """A round clock face on a wall: cream dial, brass rim, twelve ticks, hour and minute hands, a boss."""
+    hexc_ = hexc
+    wbox(g, "dial", wall, pt, u, y, 2 * r, 2 * r, off, 0.05, hexc_(face), rough=0.6)
+    ring = [pt(u + r * math.sin(math.radians(a)), y + r * math.cos(math.radians(a)), off + 0.04) for a in range(0, 360, 15)]
+    g.tube("dialrim", ring, max(0.018, r * 0.035), hexc_(brass), closed=True, sides=5, rough=0.4)
+    if ticks:
+        for k in range(12):
+            a = math.radians(k * 30)
+            r0, r1 = r * (0.78 if k % 3 == 0 else 0.84), r * 0.92
+            g.tube("tick", [pt(u + r0 * math.sin(a), y + r0 * math.cos(a), off + 0.04), pt(u + r1 * math.sin(a), y + r1 * math.cos(a), off + 0.04)],
+                   max(0.012, r * 0.022), hexc_(ink), sides=4)
+    for ang, ln, th in ((hour_deg, r * 0.5, r * 0.05), (min_deg, r * 0.78, r * 0.035)):
+        a = math.radians(ang)
+        g.tube("hand", [pt(u, y, off + 0.06), pt(u + ln * math.sin(a), y + ln * math.cos(a), off + 0.06)], max(0.014, th), hexc_(ink), sides=4)
+    bx, by, bz = pt(u, y, off + 0.07)
+    g.ball("dialboss", bx, by, bz, max(0.03, r * 0.07), hexc_(brass), seg=8, rough=0.4)
+
+
 WARM = [1.0, 0.62, 0.28]
 STONE = "#a89c88"
 PALE = "#d8d0bc"
@@ -383,7 +420,7 @@ def build(rid, r):
         H = para
     g.box("n_floor", W / 2, -0.05, D / 2, W, 0.1, D, fl, mn("hall_floor_a"), rough=0.9)
     if not court:
-        g.box("n_ceiling", W / 2, H + 0.05, D / 2, W, 0.1, D, hexc("#7a6a54"), "hall_plaster_c")
+        g.box("n_ceiling", W / 2, H + 0.05, D / 2, W, 0.1, D, hexc(r.get("ceiling", "#7a6a54")), "hall_plaster_c")
     g.box("n_wall_n", W / 2, H / 2, -T / 2, W + 2 * T, H, T, wl, mn("hall_stone_a"))
     g.box("n_wall_s", W / 2, H / 2, D + T / 2, W + 2 * T, H, T, wl, mn("hall_stone_a"))
     g.box("n_wall_w", -T / 2, H / 2, D / 2, T, H, D, wl, mn("hall_stone_a"))
@@ -686,6 +723,167 @@ def build(rid, r):
             _, x, z = p
             g.ball("wishstone", x, 0.5, z, 0.45, hexc("#b8b6c4"), seg=8, ry=0.6, rough=0.9)
             solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+        elif kind == "grandclock":      # (x, z) a house-high longcase clock standing out from the north wall, dial and pendulum facing the room
+            _, x, z = p
+            wd = "n"
+            pt = wall_pt(wd, x, W, D)
+            dk, brn = hexc("#3a2418"), hexc("#5a3a24")
+            g.box("gc_plinth", x, 0.3, z, 2.4, 0.6, 1.8, dk)
+            g.box("gc_body", x, 3.6, z, 1.9, 6.0, 1.4, brn)
+            g.box("gc_waist", x, 1.7, z + 0.72, 1.2, 2.2, 0.06, dk)          # pendulum door frame
+            wbox(g, "gc_glass", wd, pt, 0, 1.7, 0.9, 1.9, z + 0.74, 0.03, hexc("#1c1612"), "", emit=[0.1, 0.07, 0.04])
+            g.tube("gc_rod", [pt(0, 2.5, z + 0.78), pt(0.15, 0.95, z + 0.78)], 0.02, hexc("#b08a38"), sides=5, rough=0.4)
+            bx, by, bz = pt(0.15, 0.95, z + 0.8)
+            g.ball("gc_bob", bx, by, bz, 0.26, hexc("#c89a3a"), "", emit=[0.18, 0.12, 0.03], seg=12, ry=0.26, rough=0.35)
+            g.box("gc_dialbox", x, 5.2, z + 0.72, 2.2, 2.6, 0.1, dk)
+            dial(g, wd, pt, 0, 5.2, 1.0, z + 0.78, 305, 60)
+            g.box("gc_cornice", x, 6.75, z, 2.3, 0.3, 1.7, dk)
+            g.box("gc_hood", x, 7.1, z, 1.9, 0.45, 1.4, brn)
+            g.box("gc_crown", x, 7.5, z, 1.3, 0.35, 1.0, dk)
+            g.ball("gc_finial", x, 7.95, z, 0.18, hexc("#b08a38"), seg=8, rough=0.4)
+            solids.append((x - 1.2, z - 0.9, x + 1.2, z + 0.9))
+        elif kind == "clockcase":      # (x, wall, w, h, colour) a tall case clock against the north or south wall, with a dial
+            _, x, wd, w, h, col = p
+            pt = wall_pt(wd, x, W, D)
+            depth = 0.5
+            wbox(g, "cc_body", wd, pt, 0, h / 2, w, h, depth / 2, depth, hexc(col))
+            wbox(g, "cc_base", wd, pt, 0, 0.15, w + 0.1, 0.3, depth / 2 + 0.03, depth + 0.06, hexc("#2a1c12"))
+            wbox(g, "cc_hood", wd, pt, 0, h + 0.1, w + 0.1, 0.2, depth / 2 + 0.03, depth + 0.06, hexc("#2a1c12"))
+            wbox(g, "cc_glass", wd, pt, 0, h * 0.28, w * 0.5, h * 0.3, depth + 0.01, 0.03, hexc("#1c1612"), "", emit=[0.1, 0.07, 0.04])
+            dial(g, wd, pt, 0, h * 0.72, w * 0.36, depth + 0.02, (x * 37) % 360, (x * 211) % 360)
+            wx, wy, wz = pt(0, h * 0.28, depth + 0.04)
+            g.ball("cc_bob", wx, wy, wz, 0.07, hexc("#b08a38"), seg=8, rough=0.4)
+            a, b = pt(-w / 2, 0, 0), pt(w / 2, 0, depth)
+            solids.append((min(a[0], b[0]), min(a[2], b[2]), max(a[0], b[0]), max(a[2], b[2])))
+        elif kind == "wallclock":      # (x, wall, y, r, hour_deg, min_deg) a round clock hung on a wall
+            _, x, wd, y, rr, hd, md = p
+            pt = wall_pt(wd, x, W, D)
+            dial(g, wd, pt, 0, y, rr, 0.1, hd, md)
+        elif kind == "portrait":      # (x, wall, w, h, y0, seed) a gilt-framed painted portrait; seed picks sitter and colours
+            _, x, wd, w, h, y0, seed = p
+            pt = wall_pt(wd, x, W, D)
+            gilt = hexc("#a88838")
+            cy = y0 + h / 2
+            fr = 0.09
+            wbox(g, "pf_back", wd, pt, 0, cy, w, h, 0.05, 0.06, hexc("#2a1c12"))
+            for nm, uu, yy, ww, hh in (("t", 0, y0 + h - fr / 2, w, fr), ("b", 0, y0 + fr / 2, w, fr), ("l", -w / 2 + fr / 2, cy, fr, h), ("r", w / 2 - fr / 2, cy, fr, h)):
+                wbox(g, "pf_" + nm, wd, pt, uu, yy, ww, hh, 0.09, 0.1, gilt, rough=0.45)
+            bgs = ["#2e3a40", "#3e2a2a", "#2e3a2a", "#40362a", "#2a2e44"]
+            coats = ["#7a2a30", "#2a4a6a", "#3a5a3a", "#6a5a2a", "#5a3a5a"]
+            skin = ["#e0b898", "#c89870", "#e8c4a8", "#d8a880", "#e8d0b8"]
+            hair = ["#d8d4cc", "#2a1c14", "#8a8a8a", "#6a3a1a", "#e8e0d0"]
+            k = int(seed) % 5
+            wbox(g, "pf_canvas", wd, pt, 0, cy, w - 2 * fr, h - 2 * fr, 0.1, 0.03, hexc(bgs[k]), rough=0.9)
+            if seed == 3:      # the old cat, painted asleep
+                fx, fy, fz = pt(0, y0 + h * 0.36, 0.17)
+                g.ball("cat_body", fx, fy, fz, w * 0.3, hexc("#d89850"), seg=10, ry=h * 0.2, rough=0.9)
+                hx, hy, hz = pt(w * 0.14, y0 + h * 0.52, 0.2)
+                g.ball("cat_head", hx, hy, hz, w * 0.14, hexc("#d89850"), seg=10, rough=0.9)
+                for sgn in (-1, 1):
+                    ex, ey, ez = pt(w * (0.14 + sgn * 0.08), y0 + h * 0.64, 0.2)
+                    g.ball("cat_ear", ex, ey, ez, w * 0.045, hexc("#c08040"), seg=6, ry=h * 0.07, rough=0.9)
+                    ex, ey, ez = pt(w * (0.14 + sgn * 0.05), y0 + h * 0.53, 0.35)
+                    g.box("cat_eye", ex, ey, ez, 0.07, 0.015, 0.015, hexc("#2a1c14"))
+            else:
+                bx, by, bz = pt(0, y0 + h * 0.22, 0.17)
+                g.ball("pf_coat", bx, by, bz, w * 0.34, hexc(coats[k]), seg=10, ry=h * 0.24, rough=0.9)
+                hx, hy, hz = pt(0, y0 + h * 0.58, 0.19)
+                g.ball("pf_head", hx, hy, hz, w * 0.17, hexc(skin[k]), seg=10, ry=h * 0.17, rough=0.8)
+                hx, hy, hz = pt(0, y0 + h * 0.66, 0.17)
+                g.ball("pf_hair", hx, hy, hz, w * 0.19, hexc(hair[k]), seg=10, ry=h * 0.1, rough=0.9)
+                for sgn in (-1, 1):
+                    ex, ey, ez = pt(sgn * w * 0.07, y0 + h * 0.6, 0.35)
+                    g.box("pf_eye", ex, ey, ez, 0.05, 0.012, 0.012, hexc("#2a1c14"))
+                mx, my, mz = pt(0, y0 + h * 0.51, 0.35)
+                g.box("pf_mouth", mx, my, mz, 0.08, 0.012, 0.012, hexc("#8a4a40"))
+        elif kind == "mapwall":      # (x, wall, w, h, y0, seed) a framed parchment map: coast, islands, a red route and a compass
+            _, x, wd, w, h, y0, seed = p
+            pt = wall_pt(wd, x, W, D)
+            cy = y0 + h / 2
+            ink, red = hexc("#3a2a1c"), hexc("#a02a28")
+            wbox(g, "mw_frame", wd, pt, 0, cy, w + 0.16, h + 0.16, 0.05, 0.08, hexc("#4a3020"))
+            wbox(g, "mw_sheet", wd, pt, 0, cy, w, h, 0.1, 0.03, hexc("#d8c490"), rough=0.95)
+            sd = int(seed) + 1
+            coast = []
+            for i in range(11):
+                ang = i * 2 * math.pi / 11
+                rad = 0.28 + 0.07 * math.sin(ang * 3 + sd) + 0.04 * math.cos(ang * 5 + sd * 2)
+                coast.append(pt(w * 0.5 * (-0.1 + rad * 1.6 * math.cos(ang)), cy + h * rad * 1.5 * math.sin(ang), 0.13))
+            g.tube("mw_coast", coast, 0.012, ink, closed=True, sides=4)
+            for j in range(3):
+                ix_, iy_, iz_ = pt(w * (0.32 - 0.07 * j * sd % 3), cy + h * (0.3 - 0.22 * j), 0.15)
+                g.ball("mw_isle", ix_, iy_, iz_, 0.05 + 0.02 * j, hexc("#8a7a50"), seg=6, ry=0.015, rough=0.95)
+            g.tube("mw_route", [pt(w * -0.3, cy - h * 0.25, 0.14), pt(-w * 0.05, cy - h * 0.05, 0.14), pt(w * 0.1, cy + h * 0.12, 0.14), pt(w * 0.3, cy + h * 0.28, 0.14)], 0.01, red, sides=4)
+            rx, ry_, rz = pt(w * 0.3, cy + h * 0.28, 0.16)
+            g.ball("mw_x", rx, ry_, rz, 0.035, red, seg=6, rough=0.8)
+            comp = [pt(-w * 0.36 + 0.13 * math.sin(math.radians(a)), y0 + h * 0.18 + 0.13 * math.cos(math.radians(a)), 0.13) for a in range(0, 360, 30)]
+            g.tube("mw_compass", comp, 0.008, ink, closed=True, sides=4)
+            g.tube("mw_needle", [pt(-w * 0.36, y0 + h * 0.18 - 0.17, 0.14), pt(-w * 0.36, y0 + h * 0.18 + 0.17, 0.14)], 0.01, red, sides=4)
+        elif kind == "maptable":      # (x, z, w, d) a big map table: the castle drawn on it in rooms and corridors, a red thread, an inkwell
+            _, x, z, w, d = p
+            g.box("mt_top", x, 0.88, z, w, 0.1, d, hexc("#6a4a2a"))
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    g.box("mt_leg", x + sx * (w / 2 - 0.12), 0.42, z + sz * (d / 2 - 0.12), 0.14, 0.84, 0.14, hexc("#4a3020"))
+            g.box("mt_sheet", x, 0.935, z, w - 0.2, 0.02, d - 0.2, hexc("#d8c490"), rough=0.95)
+            ink = hexc("#4a3a28")
+            for i, (u, v, ww, hh) in enumerate([(-0.3, -0.25, 0.7, 0.45), (0.25, -0.2, 0.5, 0.35), (-0.1, 0.3, 0.9, 0.12), (0.35, 0.3, 0.35, 0.3), (-0.4, 0.05, 0.12, 0.5)]):
+                g.box("mt_room%d" % i, x + u * w * 0.5, 0.95, z + v * d * 0.5, ww * w * 0.4, 0.012, hh * d * 0.4, ink, rough=0.95)
+            g.tube("mt_thread", [(x - 0.45 * w, 0.99, z + 0.3 * d), (x - 0.1 * w, 0.99, z + 0.05 * d), (x + 0.2 * w, 0.99, z - 0.2 * d), (x + 0.38 * w, 0.99, z - 0.28 * d)], 0.008, hexc("#a02a28"), sides=4)
+            g.ball("mt_pin", x + 0.38 * w, 1.0, z - 0.28 * d, 0.03, hexc("#a02a28"), seg=6)
+            g.cyl("mt_inkwell", x + w * 0.38, 0.94, z + d * 0.36, 0.05, 0.08, hexc("#1c1c28"), sides=8)
+            g.tube("mt_quill", [(x + w * 0.38, 1.02, z + d * 0.36), (x + w * 0.38 + 0.12, 1.2, z + d * 0.36 + 0.03)], 0.006, hexc("#e8e0d0"), sides=4)
+            solids.append((x - w / 2, z - d / 2, x + w / 2, z + d / 2))
+        elif kind == "candles":      # (x, z) a tall iron candle stand: tripod foot, post, three tiers of lit candles, a hanging crown
+            _, x, z = p
+            iron = hexc("#2a2623")
+            wax = hexc("#e8dcc0")
+            g.cyl("cs_foot", x, 0.0, z, 0.38, 0.1, iron, r_top=0.26, sides=10)
+            g.cyl("cs_post", x, 0.1, z, 0.045, 1.9, iron, sides=8)
+            g.cyl("cs_knop", x, 0.9, z, 0.09, 0.1, iron, sides=8)
+            n = 0
+            for ti, (yy, rr, cnt) in enumerate(((1.1, 0.5, 8), (1.55, 0.36, 6), (1.95, 0.22, 4))):
+                ring = [(x + rr * math.cos(a * math.pi / 8), yy, z + rr * math.sin(a * math.pi / 8)) for a in range(16)]
+                g.tube("cs_ring%d" % ti, ring, 0.016, iron, closed=True, sides=5)
+                g.tube("cs_arm%d" % ti, [(x, yy - 0.02, z), (x + rr, yy - 0.02, z)], 0.014, iron, sides=4)
+                g.tube("cs_arm%db" % ti, [(x, yy - 0.02, z), (x, yy - 0.02, z + rr)], 0.014, iron, sides=4)
+                g.tube("cs_arm%dc" % ti, [(x, yy - 0.02, z), (x - rr, yy - 0.02, z)], 0.014, iron, sides=4)
+                g.tube("cs_arm%dd" % ti, [(x, yy - 0.02, z), (x, yy - 0.02, z - rr)], 0.014, iron, sides=4)
+                for c in range(cnt):
+                    a = 2 * math.pi * c / cnt + ti * 0.4
+                    cx_, cz_ = x + rr * math.cos(a), z + rr * math.sin(a)
+                    hh = 0.14 + 0.06 * ((c + ti) % 3)
+                    g.cyl("candle%d" % n, cx_, yy, cz_, 0.028, hh, wax, rough=0.7, sides=8)
+                    g.ball("flame%d" % n, cx_, yy + hh + 0.045, cz_, 0.022, hexc("#ffd890"), "", emit=[1.0, 0.72, 0.3], seg=6, ry=0.05)
+                    n += 1
+            g.ball("cs_finial", x, 2.05, z, 0.05, iron, seg=6)
+            solids.append((x - 0.5, z - 0.5, x + 0.5, z + 0.5))
+            lamps.append((x, z, 1.9))
+        elif kind == "pillar":      # (x, z, r, h) a round stone pillar with a plinth and a capital
+            _, x, z, rr, hh = p
+            pc = hexc("#8a7e6c")
+            g.box("pl_plinth", x, 0.14, z, rr * 3.0, 0.28, rr * 3.0, hexc("#6a6054"))
+            g.cyl("pl_base", x, 0.28, z, rr * 1.35, 0.14, pc, sides=12)
+            g.cyl("pl_shaft", x, 0.42, z, rr, hh - 0.9, pc, r_top=rr * 0.88, sides=12)
+            g.cyl("pl_neck", x, hh - 0.48, z, rr * 0.88, 0.1, hexc("#6a6054"), r_top=rr * 1.2, sides=12)
+            g.cyl("pl_cap", x, hh - 0.38, z, rr * 1.2, 0.2, pc, r_top=rr * 1.55, sides=12)
+            g.box("pl_abacus", x, hh - 0.1, z, rr * 3.4, 0.2, rr * 3.4, hexc("#6a6054"))
+            solids.append((x - rr * 1.3, z - rr * 1.3, x + rr * 1.3, z + rr * 1.3))
+        elif kind == "brazier":      # (x, z) a great iron brazier on a stepped dais: the hall's landmark, a steady fire at its heart
+            _, x, z = p
+            iron = hexc("#2a2623")
+            g.cyl("bz_dais", x, 0.0, z, 1.4, 0.12, hexc("#7a7064"), r_top=1.3, sides=20)
+            g.cyl("bz_step", x, 0.12, z, 1.0, 0.1, hexc("#8a7e6c"), r_top=0.95, sides=20)
+            for k in range(3):
+                a = k * 2 * math.pi / 3 + 0.5
+                g.tube("bz_leg%d" % k, [(x + 0.55 * math.cos(a), 0.22, z + 0.55 * math.sin(a)), (x + 0.15 * math.cos(a), 1.0, z + 0.15 * math.sin(a))], 0.035, iron, sides=5)
+            g.cyl("bz_stem", x, 0.9, z, 0.08, 0.5, iron, sides=8)
+            g.cyl("bz_bowl", x, 1.3, z, 0.22, 0.32, iron, r_top=0.5, sides=14)
+            g.cyl("bz_coals", x, 1.6, z, 0.46, 0.04, hexc("#8a3a14"), "", emit=[0.8, 0.28, 0.06], sides=14)
+            for k, (dx, dz, hh, rr) in enumerate(((0, 0, 0.5, 0.2), (0.15, 0.05, 0.34, 0.13), (-0.12, -0.1, 0.38, 0.14))):
+                g.ball("bz_fire%d" % k, x + dx, 1.72 + hh * 0.4, z + dz, rr, hexc("#ffb050"), "", emit=[1.0, 0.55, 0.15], seg=8, ry=hh * 0.6)
+            solids.append((x - 1.2, z - 1.2, x + 1.2, z + 1.2))
+            lamps.append((x, z, 1.9))
         elif kind == "furn":      # a plain box of furniture (phase_rooms.py)
             _, nm, x, z, w, d, h, col, y0 = p
             g.box("prop_" + nm.replace(" ", "_"), x, y0 + h / 2, z, w, h, d, hexc(col), rough=0.85)
@@ -717,7 +915,7 @@ def build(rid, r):
         else:
             nm = "n_lamp%d" % i
             g.empty(nm, (x, y, z))
-            lights.append({"n": nm, "type": "point", "color": [1.0, 0.72, 0.4], "intensity": 4.5, "shadow": False, "range": 6.0, "decay": 2})
+            lights.append({"n": nm, "type": "point", "color": [1.0, 0.72, 0.4], "intensity": 4.5 * r.get("lamp_scale", 1.0), "shadow": False, "range": 6.0, "decay": 2})
     if court:
         for nm, pos in (("n1", (W / 2, 14, D / 2)), ("n3", (W / 2, 14, D / 2)), ("n5", (W / 2, 6, D / 2))):
             g.empty(nm, pos)
