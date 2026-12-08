@@ -2552,9 +2552,9 @@ def deep_stacks():
     r = Room("deep-stacks")
     m = MAZE.ROOMS[r.id]
     W, D, H = m["W"], m["D"], m["H"]
-    phase_base(r, m, "old_wood_floor", "#a88a68", "plaster_limewash", "#c8b494", "#b4a080", beams=True)
+    phase_base(r, m, "old_wood_floor", "#9a7c5c", "plaster_limewash", "#a89478", "#6a5a48", beams=True)      # (a dimmer ceiling: the aisles are below the library)
     for (x, z, w, d, h, _) in shelf_boxes(m):
-        bookcase(r, x, z, w - 0.04, d, h, "s", "dark_wood", "#4a3424", both=True, gap=0.5, full=0.5)      # (a sparser fill: thousands of spines cost frames)
+        bookcase(r, x, z, w - 0.04, d, h, "s", "dark_wood", "#a47c58", both=True, gap=0.5, full=0.5)      # (a sparser fill: thousands of spines cost frames)
     # the faintly glowing 'Lost Things, Vol. 9' on the case nearest the ladder
     r.box(6.4, 2.08, 5.4 + 0.12, 0.04, 0.26, 0.17, "glow", "#ffe0a0")
     r.life("sparkle", 6.4, 2.2, 5.6, 0.15, 0.2, 0.15)
@@ -2571,7 +2571,7 @@ def deep_stacks():
     r.light(6.0, 0.6, 6.6, "#ffc070", 0.6, 4.0, 0.3)
     for (lx, lz) in [(3.0, 2.4), (8.0, 2.4), (3.0, 4.4), (8.0, 4.4), (5.5, 6.4)]:      # a hanging lamp over each aisle: the cases shut the wall lamps out
         r.prop("lantern_hanging", lx, lz, H - 0.7, 0, 0.7)
-        r.light(lx, H - 0.9, lz, "#ffc880", 0.7, 4.5, 0.2)
+        r.light(lx, H - 0.9, lz, "#ffc880", 1.3, 5.0, 0.2)
     r.life("motes", 6.0, 1.8, 4.4, 4.0, 0.6, 2.4)
     r.life("moths", 6.0, 2.6, 4.4, 0.6, 2)
     x, z, w, d, h, _ = furn(m, "reading chair")             # the reading chair at the end of the south aisle, its lamp and its pile
@@ -2892,8 +2892,72 @@ def scriptorium():
     return r
 
 
+def undercroft():
+    r = Room("undercroft")
+    m = MAZE.ROOMS[r.id]
+    W, D, H = m["W"], m["D"], m["H"]
+    phase_base(r, m, "flagstone_floor", "#8a7a68", "rustic_stone_wall", "#9a8a78", "#6a5e50", vault=True)
+    x, z, w, d, h, _ = furn(m, "barrels")                    # a rank of hooped barrels against the south wall, and crates on them
+    for k in range(3):
+        cask(r, x - 0.8 + k * 0.8, z, 0.32, 0.9, "oak", "#a07850")
+    for k, (dx, y) in enumerate([(-0.5, 0), (0.1, 0), (-0.2, 0.5)]):
+        r.box(x + dx - 0.2, y, z - 0.75, 0.55, 0.5, 0.55, "oak", "#c09a68", k * 19, y == 0)
+    x, z, w, d, h, _ = furn(m, "old trunk")                  # the costume trunk: banded, its lid ajar, a paper crown showing
+    r.box(x, 0, z, 0.9, 0.5, 0.55, "oak", "#a07850", 0, True)
+    r.box(x, 0.5, z + 0.04, 0.9, 0.06, 0.55, "oak", "#b08860", 0, False, "", -8)
+    for dx in (-0.3, 0.3):
+        r.box(x + dx, 0, z + 0.28, 0.05, 0.52, 0.02, "cast_iron", "#3a3836")
+    r.box(x + 0.1, 0.52, z, 0.2, 0.14, 0.04, "plain", "#d8b848", 12)
+    for k in range(3):                                       # ribs already stone; a lantern hangs between each pair
+        lx = 3.0 + k * 4.5
+        r.prop("lantern_hanging", lx, 1.5, H - 0.55, 0, 0.6)
+        r.light(lx, H - 0.7, 1.5, "#ffb060", 1.4, 5.0, 0.3)
+    for k in range(5):                                       # damp darkening the foot of the wall
+        r.box(1.5 + k * 2.6, 0.0, D - 0.03, 1.2, 0.5, 0.02, "plain", "#3a342c")
+    r.box(4.0, 0.0, 0.6, 1.0, 0.04, 0.7, "wool_rug", "#5a3a30", 4)         # a worn runner of rug along the way through
+    r.life("motes", 7.0, 1.4, 1.5, 4.0, 0.5, 1.0)
+    r.life("drips", 12.0, H - 0.2, 0.4)
+    r.life("mouse", 1.0, 0.0, 0.8, 3.0, 0.0, 0.8)
+    return r
+
+
+def drip_passage():
+    r = Room("drip-passage")
+    m = MAZE.ROOMS[r.id]
+    W, D, H = m["W"], m["D"], m["H"]
+    phase_base(r, m, "flagstone_floor", "#8a9896", "rustic_stone_wall", "#9aaaa6", "#6a7673", vault=True, beams=False)
+    r.hide("prop_")
+    x, z, w, d, h, _ = furn(m, "rock pool")                  # a pool in a dip of the floor, black water with a green shine
+    r.box(x, -0.04, z, 1.3, 0.05, 0.7, "water", "#1c4a46")
+    for k in range(7):
+        r.box(x - 0.6 + k * 0.2, 0.0, z + (0.34 if k % 2 else -0.34), 0.16, 0.07, 0.08, "rustic_stone_wall", "#7a8a86", k * 23)
+    r.cyl(x + 0.3, 0.0, z + 0.1, 0.06, 0.05, 0.05, "plain", "#c8384a")      # the red anemone
+    r.light(x, 0.3, z, "#4aa89a", 1.0, 4.0, 0.5)
+    x, z, w, d, h, y0 = furn(m, "shell shelf")
+    r.box(x, y0, z, 0.6, 0.04, 0.2, "oak", "#6a5a48")
+    for k in range(6):
+        r.cyl(x - 0.22 + k * 0.09, y0 + 0.04, z, 0.02 + 0.006 * k, 0.012 + 0.004 * k, 0.03 + 0.008 * k, "plain", "#e6dcc8")
+    for k in range(9):                                       # wet-dark stone and lumpy rock along both walls
+        wx = 1.0 + k * 2.0
+        r.box(wx, 0, 0.1, 0.9, 0.5 + 0.35 * (k % 3), 0.2, "rustic_stone_wall", "#7a8a86", k * 31)
+        r.box(wx + 0.9, 0.6 + 0.4 * (k % 2), D - 0.1, 0.7, 0.9, 0.2, "rustic_stone_wall", "#82928e", k * 17)
+        r.box(wx - 0.3, 0.0, D - 0.04, 0.8, 0.4, 0.03, "plain", "#2f4a3a")      # green slime low on the walls
+    for k in range(4):                                       # a few puddles that catch the light
+        r.box(2.5 + k * 4.2, 0.0, 0.5 + 0.2 * (k % 2), 0.9, 0.012, 0.45, "water", "#25524e", k * 40)
+    r.prop("moss_01", 4.0, 1.0, 0.0, 0, 1.0)
+    r.prop("fern_02", 16.6, 0.5, 0.0, 0, 0.9)
+    r.light(17.4, 1.3, 0.6, "#9ad89a", 2.0, 8.0, 0.2)          # the green daylight at the cliff end
+    r.light(1.0, 1.3, 0.6, "#ffb870", 1.5, 6.0, 0.4)           # a lantern's glow at the cistern end
+    for k in range(5):
+        r.life("drips", 2.0 + k * 3.5, H - 0.2, 0.6)
+    r.light(5.5, 1.4, 0.6, "#ffb870", 1.2, 5.0, 0.4)
+    r.light(11.5, 1.4, 0.6, "#a8d8c0", 1.2, 5.0, 0.3)
+    r.life("sparkle", 9.0, 1.3, 0.6, 7.0, 0.3, 0.4)
+    return r
+
+
 ROOMS += [headmaster_den, elenwe_room, common_room, rain_room, wine_cellar, dungeon_archive, catacomb, tide_cistern,
-          deep_stacks, bindery, lecture_hall, spell_gallery, scriptorium]
+          deep_stacks, bindery, lecture_hall, spell_gallery, scriptorium, undercroft, drip_passage]
 
 
 # ======================================================================== checks
