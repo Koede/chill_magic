@@ -38,13 +38,11 @@ ROOMS = {
          ("orchard", "w", 4.5, "go out to the Orchard Court", "orchard-court/hours", "go out to the Orchard Court", "The Orchard Court"),
          ("maps", "n", 5.0, "go in to the Cartographer's Room", "cartographers-room/hours", "go in to the Cartographer's Room", "The Cartographer's Room"),
          ("stair", "n", 19.0, "climb the Crooked Stair", "crooked-stair/hall", "climb the Crooked Stair", "The Crooked Stair")],
-  props=[F("great clock case", 12.0, 0.7, 2.6, 1.2, 6.6, "#4a3020"), F("great clock face", 12.0, 0.08, 2.2, 0.06, 2.2, "#e8dcc0", 6.8),
-         F("great clock hood", 12.0, 0.7, 3.0, 1.4, 0.5, "#3a2418", 6.6), F("pendulum bob", 12.0, 1.32, 0.5, 0.06, 0.5, BRASS, 1.2),
-         F("compass rose", 12.0, 5.0, 4.0, 4.0, 0.02, BRASS), F("bench a", 6.0, 6.6, 2.6, 0.6, 0.45, W_OAK), F("bench b", 18.0, 6.6, 2.6, 0.6, 0.45, W_OAK),
-         F("case clock a", 2.0, 8.6, 0.7, 0.5, 2.3, "#5a3a24"), F("case clock b", 22.0, 8.6, 0.7, 0.5, 2.3, "#5a3a24"), F("case clock c", 9.0, 8.6, 0.7, 0.5, 2.0, "#6a4a2a"),
-         F("case clock d", 15.0, 8.6, 0.7, 0.5, 2.6, "#4a3020")] +
-        [F("wall clock %d" % i, x, 0.06, 0.6, 0.08, 0.6, c, 2.6 + (i % 3) * 0.9) for i, (x, c) in enumerate(
-            [(2.5, "#d8c8a0"), (8.0, "#c8b890"), (9.4, "#e0d0b0"), (15.0, "#d0c0a0"), (16.4, "#c0b090"), (22.0, "#d8c8a0")])] +
+  props=[("grandclock", 12.0, 0.95), F("compass rose", 12.0, 5.0, 4.0, 4.0, 0.02, BRASS), F("bench a", 6.0, 6.6, 2.6, 0.6, 0.45, W_OAK), F("bench b", 18.0, 6.6, 2.6, 0.6, 0.45, W_OAK),
+         ("clockcase", 2.0, "s", 0.7, 2.3, "#5a3a24"), ("clockcase", 22.0, "s", 0.7, 2.3, "#5a3a24"), ("clockcase", 9.0, "s", 0.7, 2.0, "#6a4a2a"),
+         ("clockcase", 15.0, "s", 0.7, 2.6, "#4a3020")] +
+        [("wallclock", x, "n", 2.6 + (i % 3) * 0.9, 0.3, (i * 70) % 360, (i * 130 + 40) % 360) for i, x in enumerate([2.5, 5.5, 8.0, 16.0, 18.5, 22.0])] +
+        [("wallclock", x, "s", 4.2 + (i % 2) * 0.8, 0.34, (i * 95) % 360, (i * 170 + 20) % 360) for i, x in enumerate([5.5, 12.0, 18.5])] +
         L((3.0, 4.5), (8.0, 2.0), (16.0, 2.0), (21.0, 4.5), (8.0, 7.5), (16.0, 7.5)),
   windows=[("s", 4.0, 2.0), ("s", 20.0, 2.0)],
   things=[(12.0, 1.4, 1.4, "wind the great clock", "The key is as long as your arm. Three turns, and the whole hall answers: a hundred clocks strike at once, none of them the same hour, and it sounds like applause.", "The great clock in the Hall of Hours, which every clock answers"),
@@ -57,9 +55,8 @@ ROOMS = {
   floor="#7a6248", wall="#c8b48a",
   doors=[("court", "e", 3.5, "go out to the Founders' Court", "founders-court/cart", "go out to the Founders' Court", "The Founders' Court"),
          ("hours", "s", 4.0, "go through to the Hall of Hours", "hall-of-hours/maps", "go through to the Hall of Hours", "The Hall of Hours")],
-  props=[F("map table", 3.6, 3.0, 3.2, 2.0, 0.9, "#6a4a2a"), F("castle map", 3.6, 3.0, 3.0, 1.8, 0.02, "#d8c8a0", 0.9),
-         F("globe", 6.8, 1.0, 0.7, 0.7, 1.2, "#4a6a7a"), F("plan chest", 0.5, 2.5, 0.8, 2.6, 1.0, W_OAK), F("wall map n", 4.0, 0.06, 3.0, 0.06, 1.6, "#c8b890", 1.2),
-         F("wall map w", 0.06, 5.5, 0.06, 1.6, 1.2, "#b8a880", 1.3), F("stool", 3.6, 4.6, 0.5, 0.5, 0.6, DARK)] + L((1.5, 1.5), (6.5, 5.5), (2.0, 5.8)),
+  props=[("maptable", 3.6, 3.0, 3.2, 2.0), ("mapwall", 4.0, "n", 2.2, 1.4, 1.6, 1), ("mapwall", 5.5, "w", 1.3, 1.1, 1.9, 2), ("mapwall", 2.0, "w", 1.2, 0.9, 1.7, 3), ("mapwall", 4.0, "s", 2.4, 1.2, 1.7, 4),
+         F("globe", 6.8, 1.0, 0.7, 0.7, 1.2, "#4a6a7a"), F("plan chest", 0.5, 2.5, 0.8, 2.6, 1.0, W_OAK), F("stool", 3.6, 4.6, 0.5, 0.5, 0.6, DARK)] + L((1.5, 1.5), (6.5, 5.5), (2.0, 5.8)),
   windows=[("n", 6.5, 1.2)],
   things=[(3.6, 1.0, 3.0, "study the great map", "The whole castle, in five inks and three hands. A red thread runs from 'you are here' all the way to a little round room at the top of a tower, and someone has drawn a heart by it.", "The Cartographer's map of the whole castle"),
           (6.8, 1.3, 1.0, "spin the globe", "It spins, slows, and stops with your finger on a sea nobody has named. The Cartographer has pencilled in 'later'.", None),
@@ -140,10 +137,9 @@ ROOMS = {
   doors=[("undercroft", "w", 6.0, "go back to the Undercroft", "undercroft/pillars", "go back to the Undercroft", "The Undercroft"),
          ("stacks", "e", 6.0, "go through to the Deep Stacks", "deep-stacks/pillars", "go through to the Deep Stacks", "The Deep Stacks"),
          ("catacomb", "s", 8.0, "go down the narrow stair to the Catacomb", "catacomb/pillars", "go down to the Catacomb", "The Catacomb Chamber")],
-  props=[F("pillar %d" % i, x, z, 0.6, 0.6, 3.2, "#7a7064") for i, (x, z) in enumerate(
-            [(x, z) for x in (3.0, 5.0, 7.0, 9.0, 11.0, 13.0) for z in (2.0, 4.0, 8.0, 10.0)] + [(3.0, 6.0), (13.0, 6.0)])] +
-        [F("screen a", 6.0, 3.0, 0.2, 1.4, 2.0, "#6a6056"), F("screen b", 10.0, 9.0, 0.2, 1.4, 2.0, "#6a6056"), F("screen c", 4.0, 9.0, 1.4, 0.2, 2.0, "#6a6056"),
-         F("lamp plinth", 8.0, 6.0, 0.6, 0.6, 1.0, "#5a4a3a")] + L((8.0, 6.0), (1.0, 1.0), (15.0, 11.0)),
+  ceiling="#4a4036", lamp_scale=0.6,
+  props=[("pillar", x, z, 0.3, 3.2) for x, z in [(x, z) for x in (3.0, 5.0, 11.0, 13.0) for z in (2.0, 4.0, 8.0, 10.0)] + [(3.0, 6.0), (13.0, 6.0), (8.0, 2.0), (8.0, 10.0)]] +
+        [("brazier", 8.0, 6.0), F("screen a", 6.0, 3.0, 0.2, 1.4, 2.0, "#6a6056"), F("screen b", 10.0, 9.0, 0.2, 1.4, 2.0, "#6a6056"), F("screen c", 4.0, 9.0, 1.4, 0.2, 2.0, "#6a6056")] + L((1.0, 1.0), (15.0, 11.0)),
   windows=[],
   things=[(8.0, 1.2, 6.0, "trim the lamp in the middle", "The one lamp that is always lit. Somebody trims it every day; nobody has ever met them. Under the plinth: a saucer of milk, still cold.", "The lamp in the Hall of Pillars that somebody always trims"),
           (13.0, 1.4, 10.0, "read what is cut in the pillar", "A tally of marks, then: 'lost here 3 hours 1902. Found the lamp. Followed it. Fine.'", None)]),
