@@ -377,6 +377,9 @@ func _ready() -> void:
 		moved = maxf(moved, me.pos.distance_to(from))
 		me.yaw += PI / 2.0
 	ok("the controller's left stick walks", moved > 0.2, moved)
+	# the mouse look: nothing on screen sits in its way, and the settings screen hands the look back
+	var eaters := Slot.mouse_eaters(room)
+	ok("no words or cards on screen eat the mouse look", eaters.is_empty(), str(eaters))
 	# Esc: a page first, then the settings screen
 	var menu = room.get_node("Extras").get_child(1)
 	room.read(["a page"])
@@ -391,6 +394,7 @@ func _ready() -> void:
 	ok("the room hears no keys meanwhile", me.pos == stood)
 	await tap(KEY_ESCAPE)
 	ok("Esc closes it again", not menu.open)
+	ok("closing it gives the look back to the mouse", menu.mouse_was == Input.MOUSE_MODE_CAPTURED)
 	await tap(KEY_M)
 	ok("M turns the sound off", Settings.values.mute)
 	await tap(KEY_M)
