@@ -416,7 +416,7 @@ func _process(dt: float) -> void:
 			f.base[b] = skel.get_bone_pose_rotation(f.bones[b])
 		for s in f.sway:
 			s[1] = skel.get_bone_pose_rotation(s[0])
-		_animate(f, dt, eye)
+		_animate(f, dt, f.get("gaze", eye))      # rose_kisses.gd sets gaze: they look at each other
 		if not f.skirts.is_empty():
 			drape(who)          # seated, her skirt lies over the seat and the floor rather than through them
 		clear_arms(f, dt)

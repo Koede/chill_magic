@@ -101,7 +101,7 @@ func _turn(f: Dictionary, name: String, q: Quaternion) -> void:
 func _fidget(f: Dictionary, dt: float) -> Dictionary:
 	var out := {"x": [0.0, 0.0, 0.0, 0.0], "z": [0.0, 0.0, 0.0, 0.0], "yaw": 0.0, "pitch": 0.0}
 	# speaking or walking lets a fidget go, gently: dropping it in one frame snapped her head straight
-	var held: bool = f.talk <= 0.0 and f.get("gait", 0.0) <= 0.02
+	var held: bool = f.talk <= 0.0 and f.get("gait", 0.0) <= 0.02 and not f.has("gaze")      # no glances away mid-kiss
 	f.fid_w = move_toward(f.get("fid_w", 1.0), 1.0 if held else 0.0, dt * 2.5)
 	if f.fid_w <= 0.0:
 		f.fidget = ""

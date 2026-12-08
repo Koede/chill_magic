@@ -3,7 +3,8 @@ extends Node
 ## again and again, soft and a little shy, smiling between. Both are adults (design bible: Elenwë 243, Wynn a ghost of an
 ## archivist two centuries gone, Maren 41). Swimwear stays on and it stays kissing (House Rules, rule 4). It pauses while
 ## you are in the wash and starts again once they are back in the water. Now and then, lost in it, they topple over
-## together into the water with a splash, under and out of sight for a few breaths, and come up laughing. Check: bath.tscn -- --eveningbathtest
+## into the water: one tackles the other in with a hug, splash, under and out of sight for a few breaths, and up laughing.
+## Stomach to stomach, they look at each other, not at you, the whole time they are at it. Check: bath.tscn -- --eveningbathtest
 
 const LINES := [
 	"Elenwë: The rose salts. They always do this to me.",
@@ -17,7 +18,7 @@ const UP_AGAIN := [
 	"%s: Pfff! You pulled me in!",
 	"Elenwë: We slipped. Entirely on purpose.",
 ]
-const GAP := 0.02           # how near their lips come, metres
+const GAP := 0.01           # how near their lips come, metres
 const APART := 0.44         # where they stand, root to root, before leaning in
 
 var bath
@@ -37,6 +38,14 @@ var said := 0
 var tumbles := 0
 var under := -1.0          # time into a topple and the time under the water, or below 0
 var stand_y := [0.0, 0.0]
+var yaw := [0.0, 0.0]       # facing each other squarely, held every frame (bath_folk would turn them back)
+var stand_xz := [Vector3.ZERO, Vector3.ZERO]
+var worst_body := 0.0       # the self-check reads these: degrees off square while kissing
+var look_sum := 0.0         # her face off the line to the other, summed over the kiss (mean = look_sum / look_n)
+var look_n := 0
+var lips_sum := 0.0         # lip to lip through the held part of each kiss (mean = lips_sum / lips_n)
+var lips_n := 0
+var turn := [0.0, 0.0]      # extra head turn each needs to face the other squarely, found by looking and correcting
 const TIP := 1.3           # seconds to topple over into the water
 const BELOW := 7.0         # seconds out of sight under it
 const RISE := 1.4
@@ -53,9 +62,25 @@ func _pair() -> Array:
 func _free(p: Array) -> bool:
 	return not bath.wash.on and not bath.use.locked and p.all(func(f): return f.move.is_empty() and f.pose == "stand" and f.node.position.y < -0.3)
 
-func _mouth(f: Dictionary) -> Vector3:
+func _eyes(f: Dictionary) -> Vector3:
 	var skel: Skeleton3D = f.skel
-	return skel.global_transform * (skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head")) * Vector3(0, 0.0, -0.1))
+	var l := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Adj_L_FaceEye")).origin
+	var r := skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Adj_R_FaceEye")).origin
+	return (l + r) * 0.5
+
+# which way her face points, flat: from the middle of her head out between her eyes (the head bone's own axes
+# are not the face's in these models, so this goes by the eyes)
+func _face(f: Dictionary) -> Vector3:
+	var d := _eyes(f) - _head(f)
+	return Vector3(d.x, 0, d.z).normalized()
+
+# her lips: below and a little in front of her eyes
+func _mouth(f: Dictionary) -> Vector3:
+	return _eyes(f) + _face(f) * 0.015 + Vector3(0, -0.05, 0)
+
+func _head(f: Dictionary) -> Vector3:
+	var skel: Skeleton3D = f.skel
+	return skel.global_transform * skel.get_bone_global_pose(skel.find_bone("J_Bip_C_Head")).origin
 
 func _add(f: Dictionary, bone: String, q: Quaternion) -> void:
 	var skel: Skeleton3D = f.skel
@@ -71,6 +96,10 @@ func _process(dt: float) -> void:
 	var p := _pair()
 	if p.is_empty():
 		return
+	if staged or under >= 0.0:
+		for i in 2:
+			p[i].node.rotation.y = yaw[i]
+			p[i]["gaze"] = _head(p[1 - i])      # room_folk looks here instead of at you
 	if under >= 0.0:
 		_topple(p, dt)
 		return
@@ -78,6 +107,8 @@ func _process(dt: float) -> void:
 		staged = false
 		kiss_t = -1.0
 		lean = 0.0
+		for f in p:
+			f.erase("gaze")
 		return
 	var a: Node3D = p[0].node
 	var b: Node3D = p[1].node
@@ -90,12 +121,20 @@ func _process(dt: float) -> void:
 		b.position = Vector3(mid.x, b.position.y, mid.z) + axis * APART * 0.5
 		a.rotation.y = atan2(-axis.x, -axis.z)       # the models face -z
 		b.rotation.y = atan2(axis.x, axis.z)
+		yaw = [a.rotation.y, b.rotation.y]
+		for i in 2:
+			p[i]["gaze"] = _head(p[1 - i])
 		base_a = a.position
 		base_b = b.position
 		shift_a = Vector3.ZERO
 		shift_b = Vector3.ZERO
 		staged = true
 		next_kiss = 1.0
+	# back where we had them: bath_folk eases them toward their waiting places each frame, a long way at a low frame rate
+	a.position = Vector3(base_a.x + shift_a.x, a.position.y, base_a.z + shift_a.z)
+	b.position = Vector3(base_b.x + shift_b.x, b.position.y, base_b.z + shift_b.z)
+	a.rotation.y = yaw[0]
+	b.rotation.y = yaw[1]
 	# the kiss: lean in, hold, part; between, a smile and a look
 	if kiss_t < 0.0:
 		next_kiss -= dt
@@ -115,6 +154,7 @@ func _process(dt: float) -> void:
 			under = 0.0
 			tumbles += 1
 			stand_y = [a.position.y, b.position.y]
+			stand_xz = [a.position, b.position]
 			return
 		if kiss_t > kiss_len:
 			kiss_t = -1.0
@@ -129,7 +169,8 @@ func _process(dt: float) -> void:
 		_add(f, "J_Bip_C_Spine", Quaternion(Vector3.RIGHT, -0.10 * lean))
 		_add(f, "J_Bip_C_UpperChest", Quaternion(Vector3.RIGHT, -0.12 * lean))
 		_add(f, "J_Bip_C_Neck", Quaternion(Vector3.RIGHT, -0.10 * lean) * Quaternion(Vector3.UP, (0.18 if i == 0 else -0.18) * lean))
-		_add(f, "J_Bip_C_Head", Quaternion(Vector3.BACK, (0.22 if i == 0 else -0.22) * lean))      # heads tilt opposite ways
+		_add(f, "J_Bip_C_Head", Quaternion(Vector3.BACK, (0.22 if i == 0 else -0.22) * lean) * Quaternion(Vector3.UP, turn[i] * 0.6))
+		_add(f, "J_Bip_C_Neck", Quaternion(Vector3.UP, turn[i] * 0.4))      # heads tilt opposite ways
 		bath.actors._shape(f, "Fcl_EYE_Close", maxf(lean, 0.25 * (1.0 - lean) * shy))
 		bath.actors._shape(f, "Fcl_MTH_U", 0.75 * lean)
 		bath.actors._shape(f, "Fcl_MTH_Fun", 0.8 * (1.0 - lean))
@@ -143,7 +184,12 @@ func _process(dt: float) -> void:
 		var k := minf(1.0, dt * 6.0)
 		shift_a += want_d * 0.5 * k
 		shift_b -= want_d * 0.5 * k
+		shift_a = shift_a.limit_length(0.2)
+		shift_b = shift_b.limit_length(0.2)
 		nearest = minf(nearest, ma.distance_to(mb))
+		if kiss_t > 1.5 and lean > 0.9:
+			lips_sum += ma.distance_to(mb)
+			lips_n += 1
 	else:
 		shift_a = shift_a.move_toward(Vector3.ZERO, dt * 0.2)
 		shift_b = shift_b.move_toward(Vector3.ZERO, dt * 0.2)
@@ -154,25 +200,58 @@ func _process(dt: float) -> void:
 		shift_b += back_
 	a.position = Vector3(base_a.x + shift_a.x, a.position.y, base_a.z + shift_a.z)
 	b.position = Vector3(base_b.x + shift_b.x, b.position.y, base_b.z + shift_b.z)
+	# stomach to stomach: each squarely faces where the other now stands
+	var ab := Vector3(b.position.x - a.position.x, 0, b.position.z - a.position.z)
+	if ab.length() > 0.05:
+		ab = ab.normalized()
+		yaw = [atan2(-ab.x, -ab.z), atan2(ab.x, ab.z)]
+		a.rotation.y = yaw[0]
+		b.rotation.y = yaw[1]
+	if lean > 0.05:      # steer each face onto the other: turn a little by however far off it is
+		for i in 2:
+			var o: Node3D = p[1 - i].node
+			var to_o := Vector3(o.position.x - p[i].node.position.x, 0, o.position.z - p[i].node.position.z).normalized()
+			var err := _face(p[i]).signed_angle_to(to_o, Vector3.UP)
+			turn[i] = clampf(turn[i] + err * minf(1.0, dt * 8.0) * lean, -0.9, 0.9)
+	else:
+		turn = [turn[0] * (1.0 - minf(1.0, dt * 3.0)), turn[1] * (1.0 - minf(1.0, dt * 3.0))]
+	if lean > 0.5:
+		for i in 2:
+			var me: Node3D = p[i].node
+			var to := Vector3(p[1 - i].node.position.x - me.position.x, 0, p[1 - i].node.position.z - me.position.z).normalized()
+			var fwd := -me.global_basis.z
+			if kiss_t > 1.5:
+				worst_body = maxf(worst_body, rad_to_deg(Vector3(fwd.x, 0, fwd.z).normalized().angle_to(to)))
+			var lk := rad_to_deg(_face(p[i]).angle_to(to))      # her face along the line to the other
+			if kiss_t > 1.5:      # once she has turned from you to her: the kiss's own neck turn is 10 degrees of it
+				look_sum += lk
+				look_n += 1
 
-# over they go, still kissing: a lean, a splash, and they are under the water and out of sight; then up again, laughing
+# one tackles the other in: a lunge and a hug, the other goes over backwards with her on top, a splash, and they are
+# under the water and out of sight; then up again, laughing. They take turns being the one who tackles.
 func _topple(p: Array, dt: float) -> void:
 	under += dt
 	var a: Node3D = p[0].node
 	var b: Node3D = p[1].node
-	var side := Vector3(b.position.x - a.position.x, 0, b.position.z - a.position.z).normalized().cross(Vector3.UP)
+	var who := (tumbles - 1) % 2           # 0: Elenwë tackles, 1: her friend does
+	var tackler: Node3D = p[who].node
+	var tackled: Node3D = p[1 - who].node
+	var push := Vector3(stand_xz[1 - who].x - stand_xz[who].x, 0, stand_xz[1 - who].z - stand_xz[who].z).normalized()
 	if under < TIP:
 		var k := smoothstep(0.0, 1.0, under / TIP)
+		var lunge := smoothstep(0.0, 0.35, under / TIP)
+		tackled.rotation.x = 1.25 * k                    # over backwards
+		tackler.rotation.x = -1.25 * k                   # over forwards, onto her
+		tackled.position = stand_xz[1 - who] + push * 0.7 * k
+		tackler.position = stand_xz[who] + push * (0.25 * lunge + 0.7 * k)
+		tackled.position.y = stand_y[1 - who] - 1.1 * k * k
+		tackler.position.y = stand_y[who] - 1.0 * k * k
 		for i in 2:
-			var n: Node3D = p[i].node
-			n.rotation.z = (1.0 if i == 0 else -1.0) * 1.2 * k      # both over the same way
-			n.position.y = stand_y[i] - 1.1 * k * k
-		for i in 2:
-			_add(p[i], "J_Bip_C_UpperChest", Quaternion(Vector3.RIGHT, -0.2))
-			bath.actors._shape(p[i], "Fcl_EYE_Close", 1.0)
-			bath.actors._shape(p[i], "Fcl_MTH_U", 0.75)
+			_add(p[i], "J_Bip_C_UpperChest", Quaternion(Vector3.RIGHT, -0.2 if i == who else 0.1))
+			bath.actors._shape(p[i], "Fcl_EYE_Close", 1.0 if i == who else 0.3)
+			bath.actors._shape(p[i], "Fcl_MTH_Fun" if i == who else "Fcl_MTH_O", 0.9)
 		if under >= TIP - dt:
-			var mid := (a.position + b.position) * 0.5 + side * 0.3
+			var mid := (a.position + b.position) * 0.5
 			if bath.has_method("splash"):
 				bath.splash(mid.x, mid.z)
 			if bath.get("sound") != null and bath.sound.has_method("splash"):
@@ -185,9 +264,11 @@ func _topple(p: Array, dt: float) -> void:
 		for i in 2:
 			var n: Node3D = p[i].node
 			n.visible = true
-			n.rotation.z = 0.0
+			n.rotation.x = 0.0
+			n.position = stand_xz[i]
 			n.position.y = lerpf(stand_y[i] - 1.1, stand_y[i], k)
 			bath.actors._shape(p[i], "Fcl_MTH_Fun", 1.0)
+			bath.actors._shape(p[i], "Fcl_MTH_O", 0.0)
 			bath.actors._shape(p[i], "Fcl_EYE_Close", 0.6)
 		if under - dt < TIP + BELOW:
 			var line: String = UP_AGAIN[(tumbles - 1) % UP_AGAIN.size()]
@@ -196,8 +277,8 @@ func _topple(p: Array, dt: float) -> void:
 				bath.splash(a.position.x, a.position.z)
 	else:
 		for i in 2:
-			p[i].node.position.y = stand_y[i]
-			p[i].node.rotation.z = 0.0
+			p[i].node.position = Vector3(stand_xz[i].x, stand_y[i], stand_xz[i].z)
+			p[i].node.rotation.x = 0.0
 			p[i].node.visible = true
 		under = -1.0
 		next_kiss = randf_range(3.0, 5.0)
