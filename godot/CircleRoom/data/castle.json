@@ -3557,7 +3557,7 @@
      "arrive": [
       4.7,
       3.0,
-      1.5708,
+      -3.1416,
       0
      ],
      "to": "portrait-hall/alcove",
@@ -3577,7 +3577,7 @@
      "arrive": [
       3.0,
       1.3,
-      -3.1416,
+      -1.5708,
       0
      ],
      "to": "west-corridor/alcove",
@@ -3597,7 +3597,7 @@
      "arrive": [
       1.3,
       3.0,
-      -1.5708,
+      -0.0,
       0
      ],
      "to": "herb-garth/north",
@@ -3617,7 +3617,7 @@
      "arrive": [
       3.0,
       4.7,
-      0.0,
+      1.5708,
       0
      ],
      "to": "washing-court/north",
@@ -4513,7 +4513,7 @@
      "arrive": [
       1.3,
       6.0,
-      -1.5708,
+      -0.0,
       0
      ],
      "to": "undercroft/pillars",
@@ -4533,7 +4533,7 @@
      "arrive": [
       14.7,
       6.0,
-      1.5708,
+      -3.1416,
       0
      ],
      "to": "deep-stacks/pillars",
@@ -4553,7 +4553,7 @@
      "arrive": [
       8.0,
       10.7,
-      0.0,
+      1.5708,
       0
      ],
      "to": "catacomb/pillars",
