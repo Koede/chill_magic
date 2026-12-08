@@ -94,5 +94,32 @@ for rid in ("candle-alcove", "lamp-alcove"):
 ok("rooms on five levels or more", len({castle[k]["at"][1] for k in castle}) >= 5)
 crowded = [k for k, v in castle.items() if v.get("maze") and len(v["doors"]) > 6]
 ok("no hall is a long line of doors (six at most)", not crowded, crowded)
+# the labyrinth overhaul (labyrinth_rooms.py, docs/castle_hub_plan.md): widths that swing from squeezes to grand halls, the new
+# wings joined in loops, dead ends worth finding, and the locked Cartographer's door open
+new = ("whispering-passage", "hall-of-hours", "cartographers-room", "crooked-stair", "clerestory-walk", "owl-loft", "bell-gallery",
+       "gull-turret", "pillar-hall", "drip-passage")
+for rid in new:
+    ok(f"{rid}: built as a labyrinth room", castle.get(rid, {}).get("maze") is True)
+widths = {k: min(castle[k]["size"][0], castle[k]["size"][2]) for k in mazes if castle[k].get("size")}
+ok("squeezes 1.6 m wide or less (three or more)", sum(1 for w in widths.values() if w <= 1.6) >= 3, sorted(k for k, w in widths.items() if w <= 1.6))
+ok("a grand hall 8 m wide and 8 m high", any(castle[k]["size"][1] >= 8 and widths[k] >= 8 and castle[k].get("kind", "halls") != "court" for k in ("hall-of-hours",)))
+def loop_through(a, b):      # a and b still join when the door between them is taken away
+    seen, todo = {a}, [a]
+    while todo:
+        n = todo.pop()
+        for m in live.get(n, ()):
+            if (n, m) in ((a, b), (b, a)) or m in seen or m not in castle:
+                continue
+            seen.add(m)
+            todo.append(m)
+    return b in seen
+for a, b in (("portrait-hall", "whispering-passage"), ("lantern-alcoves", "hall-of-hours"), ("founders-court", "cartographers-room"),
+             ("charms", "crooked-stair"), ("library-balcony", "clerestory-walk"), ("headmaster", "bell-gallery"), ("undercroft", "pillar-hall"),
+             ("tide-cistern", "drip-passage")):
+    ok(f"{a} to {b} is part of a loop (another way round)", loop_through(a, b))
+for rid in ("owl-loft", "gull-turret"):
+    r = json.load(open(GAME / f"model/wings/{rid}.json"))
+    ok(f"{rid}: a dead end worth finding (a secret there)", len(live[rid]) == 1 and any(e["type"] == "secret" for t in r["ix"] for s in t["steps"] for e in s["events"]))
+ok("the Cartographer's door opens", castle["founders-court"]["doors"]["cart"].get("to") == "cartographers-room/court")
 print("MAZE CHECK DONE: %d failed" % len(bad))
 sys.exit(1 if bad else 0)

@@ -1288,6 +1288,26 @@
      ],
      "to": "founders-court/south",
      "label": "climb the Founders' stair"
+    },
+    "hours": {
+     "thing": "go through to the Hall of Hours",
+     "build": [
+      22.0,
+      0.0,
+      2.37,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Hours",
+     "arrive": [
+      22.0,
+      1.1,
+      1.5708,
+      0
+     ],
+     "to": "hall-of-hours/alcoves",
+     "label": "go through to the Hall of Hours"
     }
    }
   },
@@ -1424,6 +1444,26 @@
      ],
      "to": "founders-court/west",
      "label": "go through to the Founders' Court"
+    },
+    "hours": {
+     "thing": "go in to the Hall of Hours",
+     "build": [
+      12.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "The Hall of Hours",
+     "arrive": [
+      12.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "hall-of-hours/orchard",
+     "label": "go in to the Hall of Hours"
     }
    }
   },
@@ -1504,7 +1544,7 @@
      "label": "go through to the Apiary Court"
     },
     "cart": {
-     "thing": "try the Cartographer's door",
+     "thing": "open the Cartographer's door",
      "build": [
       0.03,
       0.0,
@@ -1520,7 +1560,8 @@
       -1.5708,
       0
      ],
-     "closed": "Maps unrolling and a muttered argument about north. The Cartographer's door is locked from inside."
+     "to": "cartographers-room/court",
+     "label": "go in to the Cartographer's Room"
     },
     "chapel": {
      "thing": "try the Chapel door",
@@ -1793,6 +1834,26 @@
      ],
      "to": "cove-hut/out",
      "label": "go in to the Cove Hut"
+    },
+    "cave": {
+     "thing": "part the ferns at the foot of the cliff",
+     "build": [
+      5.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "A crack in the cliff",
+     "arrive": [
+      5.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "drip-passage/cliff",
+     "label": "go into the Drip Passage"
     }
    }
   },
@@ -2120,6 +2181,26 @@
      ],
      "to": "entrance-hall/headmaster",
      "label": "go down to the Entrance Hall"
+    },
+    "bells": {
+     "thing": "go through to the Bell Gallery",
+     "build": [
+      0.9,
+      0.0,
+      5.17,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bell Gallery",
+     "arrive": [
+      0.9,
+      3.9,
+      0.0,
+      0
+     ],
+     "to": "bell-gallery/office",
+     "label": "go through to the Bell Gallery"
     }
    }
   },
@@ -2492,6 +2573,26 @@
      ],
      "to": "tide-cistern/catacomb",
      "label": "go through to the Tide Cistern"
+    },
+    "pillars": {
+     "thing": "climb the narrow stair to the Hall of Pillars",
+     "build": [
+      1.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Pillars",
+     "arrive": [
+      1.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "pillar-hall/catacomb",
+     "label": "climb to the Hall of Pillars"
     }
    }
   },
@@ -2550,6 +2651,26 @@
      ],
      "to": "catacomb/cistern",
      "label": "go through to the Catacomb Chamber"
+    },
+    "drip": {
+     "thing": "lift the grating and squeeze into the crack",
+     "build": [
+      6.2,
+      0.0,
+      5.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Drip Passage",
+     "arrive": [
+      6.2,
+      4.7,
+      0.0,
+      0
+     ],
+     "to": "drip-passage/cistern",
+     "label": "squeeze into the Drip Passage"
     }
    }
   },
@@ -2628,6 +2749,26 @@
      ],
      "to": "undercroft/stacks",
      "label": "climb to the Undercroft"
+    },
+    "pillars": {
+     "thing": "go through to the Hall of Pillars",
+     "build": [
+      2.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Pillars",
+     "arrive": [
+      2.0,
+      0.9,
+      -1.5708,
+      0
+     ],
+     "to": "pillar-hall/stacks",
+     "label": "go through to the Hall of Pillars"
     }
    }
   },
@@ -3128,6 +3269,26 @@
      ],
      "to": "library-restricted/gate",
      "label": "go in through the iron gate"
+    },
+    "clerestory": {
+     "thing": "pull the red book that is not a book",
+     "build": [
+      6.0,
+      0.0,
+      2.67,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A bookcase that is a door",
+     "arrive": [
+      6.0,
+      1.4,
+      1.5708,
+      0
+     ],
+     "to": "clerestory-walk/balcony",
+     "label": "go up through the bookcase"
     }
    }
   },
@@ -3204,6 +3365,26 @@
      ],
      "to": "library/charms",
      "label": "go out to the library gallery"
+    },
+    "stair": {
+     "thing": "slip behind the star tapestry",
+     "build": [
+      0.03,
+      0.0,
+      5.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Crooked Stair",
+     "arrive": [
+      1.3,
+      5.0,
+      -1.5708,
+      0
+     ],
+     "to": "crooked-stair/charms",
+     "label": "slip out to the Crooked Stair"
     }
    }
   },
@@ -3323,6 +3504,26 @@
      ],
      "to": "candle-alcove/hall",
      "label": "go on to the Candle Alcove"
+    },
+    "whisper": {
+     "thing": "press the carved rose in the panelling",
+     "build": [
+      11.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A panel that is not a panel",
+     "arrive": [
+      11.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "whispering-passage/portrait",
+     "label": "slip into the Whispering Passage"
     }
    }
   },
@@ -3519,6 +3720,26 @@
      ],
      "to": "lamp-alcove/hall",
      "label": "go on to the Lamp Alcove"
+    },
+    "bells": {
+     "thing": "climb the bell-rope stair",
+     "build": [
+      4.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bell Gallery",
+     "arrive": [
+      4.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "bell-gallery/down",
+     "label": "climb to the Bell Gallery"
     }
    }
   },
@@ -3695,6 +3916,706 @@
      ],
      "to": "deep-stacks/stair",
      "label": "go down to the Deep Stacks"
+    },
+    "whisper": {
+     "thing": "climb the worn steps into the walls",
+     "build": [
+      11.0,
+      0.0,
+      2.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Whispering Passage",
+     "arrive": [
+      11.0,
+      1.7,
+      0.0,
+      0
+     ],
+     "to": "whispering-passage/undercroft",
+     "label": "climb into the Whispering Passage"
+    },
+    "pillars": {
+     "thing": "go through to the Hall of Pillars",
+     "build": [
+      2.5,
+      0.0,
+      2.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Pillars",
+     "arrive": [
+      2.5,
+      1.7,
+      0.0,
+      0
+     ],
+     "to": "pillar-hall/undercroft",
+     "label": "go through to the Hall of Pillars"
+    }
+   }
+  },
+  "whispering-passage": {
+   "title": "The Whispering Passage",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/whispering-passage.tscn",
+   "at": [
+    -14,
+    -1.6,
+    1
+   ],
+   "size": [
+    13.0,
+    2.3,
+    1.3
+   ],
+   "doors": {
+    "portrait": {
+     "thing": "push the panel back into the Portrait Hall",
+     "build": [
+      0.03,
+      0.0,
+      0.65,
+      90
+     ],
+     "wide": 1.0,
+     "high": 2.05,
+     "sign": "The Portrait Hall",
+     "arrive": [
+      1.3,
+      0.65,
+      -1.5708,
+      0
+     ],
+     "to": "portrait-hall/whisper",
+     "label": "come out behind the portraits"
+    },
+    "undercroft": {
+     "thing": "go down the worn steps to the Undercroft",
+     "build": [
+      12.97,
+      0.0,
+      0.65,
+      -90
+     ],
+     "wide": 1.0,
+     "high": 2.05,
+     "sign": "The Undercroft",
+     "arrive": [
+      11.7,
+      0.65,
+      1.5708,
+      0
+     ],
+     "to": "undercroft/whisper",
+     "label": "go down to the Undercroft"
+    }
+   }
+  },
+  "hall-of-hours": {
+   "title": "The Hall of Hours",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/hall-of-hours.tscn",
+   "at": [
+    -30,
+    0,
+    -40
+   ],
+   "size": [
+    24.0,
+    9.0,
+    9.0
+   ],
+   "doors": {
+    "alcoves": {
+     "thing": "go through to the Lantern Alcoves",
+     "build": [
+      23.97,
+      0.0,
+      4.5,
+      -90
+     ],
+     "wide": 2.4,
+     "high": 4.2,
+     "sign": "The Lantern Alcoves",
+     "arrive": [
+      22.7,
+      4.5,
+      1.5708,
+      0
+     ],
+     "to": "lantern-alcoves/hours",
+     "label": "go through to the Lantern Alcoves"
+    },
+    "orchard": {
+     "thing": "go out to the Orchard Court",
+     "build": [
+      0.03,
+      0.0,
+      4.5,
+      90
+     ],
+     "wide": 2.4,
+     "high": 4.2,
+     "sign": "The Orchard Court",
+     "arrive": [
+      1.3,
+      4.5,
+      -1.5708,
+      0
+     ],
+     "to": "orchard-court/hours",
+     "label": "go out to the Orchard Court"
+    },
+    "maps": {
+     "thing": "go in to the Cartographer's Room",
+     "build": [
+      5.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 2.4,
+     "high": 4.2,
+     "sign": "The Cartographer's Room",
+     "arrive": [
+      5.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "cartographers-room/hours",
+     "label": "go in to the Cartographer's Room"
+    },
+    "stair": {
+     "thing": "climb the Crooked Stair",
+     "build": [
+      19.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 2.4,
+     "high": 4.2,
+     "sign": "The Crooked Stair",
+     "arrive": [
+      19.0,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "crooked-stair/hall",
+     "label": "climb the Crooked Stair"
+    }
+   }
+  },
+  "cartographers-room": {
+   "title": "The Cartographer's Room",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/cartographers-room.tscn",
+   "at": [
+    -24,
+    0,
+    -52
+   ],
+   "size": [
+    8.0,
+    5.0,
+    7.0
+   ],
+   "doors": {
+    "court": {
+     "thing": "go out to the Founders' Court",
+     "build": [
+      7.97,
+      0.0,
+      3.5,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Founders' Court",
+     "arrive": [
+      6.7,
+      3.5,
+      1.5708,
+      0
+     ],
+     "to": "founders-court/cart",
+     "label": "go out to the Founders' Court"
+    },
+    "hours": {
+     "thing": "go through to the Hall of Hours",
+     "build": [
+      4.0,
+      0.0,
+      6.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Hours",
+     "arrive": [
+      4.0,
+      5.7,
+      1.5708,
+      0
+     ],
+     "to": "hall-of-hours/maps",
+     "label": "go through to the Hall of Hours"
+    }
+   }
+  },
+  "crooked-stair": {
+   "title": "The Crooked Stair",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/crooked-stair.tscn",
+   "at": [
+    -24,
+    4.8,
+    -32
+   ],
+   "size": [
+    4.6,
+    3.2,
+    4.6
+   ],
+   "doors": {
+    "hall": {
+     "thing": "go down the Crooked Stair",
+     "build": [
+      0.03,
+      0.0,
+      2.3,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Hours",
+     "arrive": [
+      1.3,
+      2.3,
+      -1.5708,
+      0
+     ],
+     "to": "hall-of-hours/stair",
+     "label": "go down to the Hall of Hours"
+    },
+    "charms": {
+     "thing": "duck through the tapestry",
+     "build": [
+      4.57,
+      0.0,
+      2.3,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "Charms and Divination",
+     "arrive": [
+      3.3,
+      2.3,
+      1.5708,
+      0
+     ],
+     "to": "charms/stair",
+     "label": "duck through to Charms and Divination"
+    },
+    "up": {
+     "thing": "climb on up into the roof",
+     "build": [
+      2.3,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Clerestory Walk",
+     "arrive": [
+      2.3,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "clerestory-walk/stair",
+     "label": "climb up to the Clerestory Walk"
+    }
+   }
+  },
+  "clerestory-walk": {
+   "title": "The Clerestory Walk",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/clerestory-walk.tscn",
+   "at": [
+    -14,
+    9.6,
+    -22
+   ],
+   "size": [
+    26.0,
+    2.6,
+    1.6
+   ],
+   "doors": {
+    "stair": {
+     "thing": "go down the Crooked Stair",
+     "build": [
+      0.03,
+      0.0,
+      0.8,
+      90
+     ],
+     "wide": 1.1,
+     "high": 2.2,
+     "sign": "The Crooked Stair",
+     "arrive": [
+      1.3,
+      0.8,
+      -1.5708,
+      0
+     ],
+     "to": "crooked-stair/up",
+     "label": "go down the Crooked Stair"
+    },
+    "balcony": {
+     "thing": "squeeze through the bookcase to the Top Balcony",
+     "build": [
+      25.97,
+      0.0,
+      0.8,
+      -90
+     ],
+     "wide": 1.1,
+     "high": 2.2,
+     "sign": "The Top Balcony",
+     "arrive": [
+      24.7,
+      0.8,
+      1.5708,
+      0
+     ],
+     "to": "library-balcony/clerestory",
+     "label": "come out through the bookcase"
+    },
+    "owls": {
+     "thing": "climb the ladder to the Owl Loft",
+     "build": [
+      13.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.1,
+     "high": 2.2,
+     "sign": "The Owl Loft",
+     "arrive": [
+      13.0,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "owl-loft/walk",
+     "label": "climb to the Owl Loft"
+    }
+   }
+  },
+  "owl-loft": {
+   "title": "The Owl Loft",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/owl-loft.tscn",
+   "at": [
+    -12,
+    9.6,
+    -26
+   ],
+   "size": [
+    5.0,
+    2.6,
+    4.0
+   ],
+   "doors": {
+    "walk": {
+     "thing": "climb down to the Clerestory Walk",
+     "build": [
+      2.5,
+      0.0,
+      3.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Clerestory Walk",
+     "arrive": [
+      2.5,
+      2.7,
+      0.0,
+      0
+     ],
+     "to": "clerestory-walk/owls",
+     "label": "climb down to the Clerestory Walk"
+    }
+   }
+  },
+  "bell-gallery": {
+   "title": "The Bell Gallery",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/bell-gallery.tscn",
+   "at": [
+    16,
+    7.6,
+    2
+   ],
+   "size": [
+    20.0,
+    5.0,
+    4.0
+   ],
+   "doors": {
+    "office": {
+     "thing": "go through to the Headmaster's Office",
+     "build": [
+      0.03,
+      0.0,
+      2.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Headmaster's Office",
+     "arrive": [
+      1.3,
+      2.0,
+      -1.5708,
+      0
+     ],
+     "to": "headmaster/bells",
+     "label": "go through to the Headmaster's Office"
+    },
+    "down": {
+     "thing": "slide down the bell-rope stair to the East Hall",
+     "build": [
+      10.0,
+      0.0,
+      3.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The East Hall",
+     "arrive": [
+      10.0,
+      2.7,
+      0.0,
+      0
+     ],
+     "to": "east-hall/bells",
+     "label": "go down to the East Hall"
+    },
+    "turret": {
+     "thing": "climb into the Gull Turret",
+     "build": [
+      19.97,
+      0.0,
+      2.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Gull Turret",
+     "arrive": [
+      18.7,
+      2.0,
+      1.5708,
+      0
+     ],
+     "to": "gull-turret/gallery",
+     "label": "climb into the Gull Turret"
+    }
+   }
+  },
+  "gull-turret": {
+   "title": "The Gull Turret",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/gull-turret.tscn",
+   "at": [
+    36,
+    7.6,
+    2
+   ],
+   "size": [
+    4.4,
+    3.4,
+    4.4
+   ],
+   "doors": {
+    "gallery": {
+     "thing": "go back to the Bell Gallery",
+     "build": [
+      0.03,
+      0.0,
+      2.2,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bell Gallery",
+     "arrive": [
+      1.3,
+      2.2,
+      -1.5708,
+      0
+     ],
+     "to": "bell-gallery/turret",
+     "label": "go back to the Bell Gallery"
+    }
+   }
+  },
+  "pillar-hall": {
+   "title": "The Hall of Pillars",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/pillar-hall.tscn",
+   "at": [
+    4,
+    -3.2,
+    -2
+   ],
+   "size": [
+    16.0,
+    3.2,
+    12.0
+   ],
+   "doors": {
+    "undercroft": {
+     "thing": "go back to the Undercroft",
+     "build": [
+      0.03,
+      0.0,
+      6.0,
+      90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Undercroft",
+     "arrive": [
+      1.3,
+      6.0,
+      -1.5708,
+      0
+     ],
+     "to": "undercroft/pillars",
+     "label": "go back to the Undercroft"
+    },
+    "stacks": {
+     "thing": "go through to the Deep Stacks",
+     "build": [
+      15.97,
+      0.0,
+      6.0,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Deep Stacks",
+     "arrive": [
+      14.7,
+      6.0,
+      1.5708,
+      0
+     ],
+     "to": "deep-stacks/pillars",
+     "label": "go through to the Deep Stacks"
+    },
+    "catacomb": {
+     "thing": "go down the narrow stair to the Catacomb",
+     "build": [
+      8.0,
+      0.0,
+      11.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Catacomb Chamber",
+     "arrive": [
+      8.0,
+      10.7,
+      0.0,
+      0
+     ],
+     "to": "catacomb/pillars",
+     "label": "go down to the Catacomb"
+    }
+   }
+  },
+  "drip-passage": {
+   "title": "The Drip Passage",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/drip-passage.tscn",
+   "at": [
+    -14,
+    -5,
+    20
+   ],
+   "size": [
+    18.0,
+    2.2,
+    1.2
+   ],
+   "doors": {
+    "cistern": {
+     "thing": "squeeze back to the Tide Cistern",
+     "build": [
+      0.03,
+      0.0,
+      0.6,
+      90
+     ],
+     "wide": 0.95,
+     "high": 2.0,
+     "sign": "The Tide Cistern",
+     "arrive": [
+      1.3,
+      0.6,
+      -1.5708,
+      0
+     ],
+     "to": "tide-cistern/drip",
+     "label": "squeeze back to the Tide Cistern"
+    },
+    "cliff": {
+     "thing": "push out through the ferns to the Cliff Garden",
+     "build": [
+      17.97,
+      0.0,
+      0.6,
+      -90
+     ],
+     "wide": 0.95,
+     "high": 2.0,
+     "sign": "The Cliff Garden",
+     "arrive": [
+      16.7,
+      0.6,
+      1.5708,
+      0
+     ],
+     "to": "cliff-garden/cave",
+     "label": "come out to the Cliff Garden"
     }
    }
   }
