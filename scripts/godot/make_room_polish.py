@@ -2960,6 +2960,115 @@ ROOMS += [headmaster_den, elenwe_room, common_room, rain_room, wine_cellar, dung
           deep_stacks, bindery, lecture_hall, spell_gallery, scriptorium, undercroft, drip_passage]
 
 
+# ======================================================================== the cozy pass (9 Dec 2026)
+# Forest: "make everything a little more cozy". Every indoor room built here gets one or two little nests against a wall,
+# where nothing stands yet: a rug with floor cushions, a folded blanket and a cluster of lit candles with their own soft
+# glow, and in bigger rooms a second spot with a potted plant, a stack of books and a mug. None of it is solid, so the
+# walk grid is untouched; spots keep clear of doors, the spawn, residents and every discovery.
+OUTDOORS = {"fountain-court", "tree-court", "apiary-court", "herb-garth", "orchard-court", "founders-court", "washing-court",
+            "sea-terrace", "cliff-garden", "moonwell-pavilion"}
+RUGS = ["#9a4a3a", "#7a5a8a", "#a8743a", "#5a6a4a", "#8a3a4a", "#4a5a7a"]
+THROWS = ["#c8885a", "#b05a4a", "#d8b878", "#8a6a9a", "#6a8a6a"]
+
+
+def _cozy_spots(r, n, apart=3.0):
+    j = json.load(open(GAME / f"model/wings/{r.id}.json"))
+    g = j["grid"]
+    cell, nx, nz, x0, z0 = g["cell"], g["nx"], g["nz"], g["x0"], g["z0"]
+    cells = g["levels"][0]["cells"]
+
+    def floor(x, z):
+        i, k = round((x - x0) / cell), round((z - z0) / cell)
+        return 0 <= i < nx and 0 <= k < nz and cells[k * nx + i] == "1"
+    keep = [(j["spawn"]["x"], j["spawn"]["z"], 2.0)]
+    castle = json.load(open(GAME / "data/castle.json"))["rooms"].get(r.id, {})
+    for dd in castle.get("doors", {}).values():
+        if dd.get("arrive"):
+            keep.append((dd["arrive"][0], dd["arrive"][1], 2.0))
+    for rec in json.load(open(GAME / "data/residents.json"))["residents"]:
+        alts = rec.get("alt") or []
+        for a in ([rec] + (alts if isinstance(alts, list) else [alts])):
+            if a.get("room") == r.id and a.get("spot"):
+                keep.append((a["spot"][0], a["spot"][2], 1.6))
+    for dsc in json.load(open(GAME / "data/discoveries.json"))["rooms"].get(r.id, []):
+        if dsc.get("at"):
+            keep.append((dsc["at"][0], dsc["at"][2], 1.0))
+    for (m, x, y, z, *_rest) in r.d["props"]:
+        if y < 0.8:
+            keep.append((x, z, 0.7))
+    for c in r.d["cyls"]:
+        if c[1] < 0.8:
+            keep.append((c[0], c[2], max(c[3], c[4]) + 0.6))
+
+    def under_box(x, z):
+        for b in r.d["boxes"]:
+            if b[1] > 0.8 or b[4] > 2.5 and b[3] > 3 and b[5] > 3:
+                continue      # (high joinery, and whole-room shells)
+            yaw = math.radians(b[8])
+            px, pz = x - b[0], z - b[2]
+            qx = px * math.cos(yaw) - pz * math.sin(yaw)
+            qz = px * math.sin(yaw) + pz * math.cos(yaw)
+            if abs(qx) <= b[3] / 2 + 0.7 and abs(qz) <= b[5] / 2 + 0.6:
+                return True
+        return False
+    rng = random.Random(r.id + "/cozy")
+    found = []
+    order = list(range(nx * nz))
+    rng.shuffle(order)
+    for n_ in order:
+        if len(found) >= n:
+            break
+        i, k = n_ % nx, n_ // nx
+        if cells[n_] != "1" or (i + k) % 3:
+            continue
+        x, z = x0 + i * cell, z0 + k * cell
+        for (dx, dz, yaw) in ((0, -1, 0), (0, 1, 180), (-1, 0, 90), (1, 0, -90)):    # back to a wall on that side
+            if floor(x + dx * 0.55, z + dz * 0.55) or not floor(x + dx * 0.3, z + dz * 0.3):
+                continue
+            # a metre of floor along the wall both ways and in front
+            sx, sz = -dz, dx
+            if not all(floor(x + sx * s + dx * 0.25, z + sz * s + dz * 0.25) for s in (-0.7, 0.7)) or not floor(x - dx * 1.0, z - dz * 1.0):
+                continue
+            if any(math.hypot(x - kx, z - kz) < kr for (kx, kz, kr) in keep) or under_box(x, z):
+                continue
+            if any(math.hypot(x - fx, z - fz) < apart for (fx, fz, *_q) in found):
+                continue
+            found.append((x, z, dx, dz, yaw))
+            break
+    return found
+
+
+def cozy(r):
+    if r.id in OUTDOORS or r.id in LEFT:
+        return 0
+    x0, z0, x1, z1 = extent(r.id)
+    big = (x1 - x0) * (z1 - z0) > 30
+    spots = _cozy_spots(r, 2 if big else 1)
+    for q, (x, z, dx, dz, yaw) in enumerate(spots):
+        sx, sz = -dz, dx                      # along the wall
+        fx, fz = -dx, -dz                     # out into the room
+        along = 0 if dx == 0 else 90
+        rug, throw = RUGS[(sum(map(ord, r.id)) + q) % len(RUGS)], THROWS[(len(r.id) + q) % len(THROWS)]
+        r.box(x + fx * 0.25, 0.0, z + fz * 0.25, 1.3, 0.015, 0.85, "wool_rug", rug, along, False, "cozy_rug")
+        if q == 0:
+            for s in (-0.3, 0.25):           # two floor cushions, a folded throw on one
+                r.prop("pillow", x + sx * s + fx * 0.1, z + sz * s + fz * 0.1, 0.015, yaw + s * 40, 1.1)
+            r.box(x + sx * 0.25 + fx * 0.1, 0.14, z + sz * 0.25 + fz * 0.1, 0.36, 0.06, 0.26, "wool_rug", throw, along + 8, False, "cozy_throw")
+            cx, cz = x + sx * -0.62 + fx * 0.05, z + sz * -0.62 + fz * 0.05     # candles on the floor by the wall
+            r.candle(cx, 0.015, cz, "candle_pillar")
+            r.candle(cx + sx * 0.13 + fx * 0.06, 0.015, cz + sz * 0.13 + fz * 0.06, "candle_stub_melted_2")
+            r.candle(cx - sx * 0.05 + fx * 0.14, 0.015, cz - sz * 0.05 + fz * 0.14, "candle_taper")
+            r.light(cx + fx * 0.2, 0.45, cz + fz * 0.2, "#ffa860", 0.35, 2.6, 0.5)
+            r.prop("book_1_rain_poems", x + sx * -0.1 + fx * 0.35, z + sz * -0.1 + fz * 0.35, 0.015, yaw + 25, 0.9)
+        else:
+            r.prop("planter_pot_clay", x + sx * -0.45, z + sz * -0.45, 0.0, yaw, 1.5)
+            r.prop(["fern_02", "periwinkle_plant"][len(r.id) % 2], x + sx * -0.45, z + sz * -0.45, 0.3, yaw, 0.3)
+            r.prop("book_stack", x + sx * 0.2, z + sz * 0.2, 0.015, yaw + 15, 0.8)
+            r.prop("cocoa_mug", x + sx * 0.5 + fx * 0.1, z + sz * 0.5 + fz * 0.1, 0.015, yaw)
+            r.prop("pillow", x + fx * 0.15, z + fz * 0.15, 0.015, yaw - 10, 1.1)
+    return len(spots)
+
+
 # ======================================================================== checks
 def check(r):
     """furniture must not sit on a way in, and the floor must stay one piece that reaches every door and thing"""
@@ -3056,6 +3165,7 @@ def main():
     failed = False
     for f in ROOMS:
         r = f()
+        cozy(r)
         for m in r.d["mats"] + [[0, b[6]] for b in r.d["boxes"]] + [[0, c[6]] for c in r.d["cyls"]]:
             tex = m[1]
             assert tex in ("glow", "water", "plain", "cloth") or (TEXS / tex).is_dir(), f"{r.id}: no texture {tex}"
