@@ -121,5 +121,21 @@ for rid in ("owl-loft", "gull-turret"):
     r = json.load(open(GAME / f"model/wings/{rid}.json"))
     ok(f"{rid}: a dead end worth finding (a secret there)", len(live[rid]) == 1 and any(e["type"] == "secret" for t in r["ix"] for s in t["steps"] for e in s["events"]))
 ok("the Cartographer's door opens", castle["founders-court"]["doors"]["cart"].get("to") == "cartographers-room/court")
+# the secrets (labyrinth_rooms.py, 9 Dec 2026): five rooms behind doors to wonder about; one of them is a shortcut
+secrets = ("copyists-chute", "trimmers-cell", "cartographers-closet", "ringers-nook", "green-room")
+for rid in secrets:
+    ok(f"{rid}: built as a labyrinth room", castle.get(rid, {}).get("maze") is True)
+    r = json.load(open(GAME / f"model/wings/{rid}.json"))
+    ok(f"{rid}: something to find there (a secret)", any(e["type"] == "secret" for t in r["ix"] for s in t["steps"] for e in s["events"]))
+def hops(a, b):
+    seen, todo, d = {a: 0}, [a], 0
+    for n in todo:
+        for m in live.get(n, ()):
+            if m not in seen and m in castle and m != "copyists-chute":
+                seen[m] = seen[n] + 1
+                todo.append(m)
+    return seen.get(b)
+ok("the Copyists' Chute is a real shortcut: Bindery to Scriptorium both ways, and the long way is five hops or more",
+   "copyists-chute" in live["bindery"] and "scriptorium" in live["copyists-chute"] and "bindery" in live["copyists-chute"] and (hops("bindery", "scriptorium") or 99) >= 5, hops("bindery", "scriptorium"))
 print("MAZE CHECK DONE: %d failed" % len(bad))
 sys.exit(1 if bad else 0)

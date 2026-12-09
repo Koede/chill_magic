@@ -2807,6 +2807,26 @@
      ],
      "to": "deep-stacks/bindery",
      "label": "go back to the Deep Stacks"
+    },
+    "chute": {
+     "thing": "lean on the book press until it swings",
+     "build": [
+      6.97,
+      0.0,
+      2.3,
+      -90
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A book press that is a door",
+     "arrive": [
+      5.7,
+      2.3,
+      1.5708,
+      0
+     ],
+     "to": "copyists-chute/bindery",
+     "label": "squeeze into the Copyists' Chute"
     }
    }
   },
@@ -2941,6 +2961,26 @@
      ],
      "to": "lamp-alcove/scriptorium",
      "label": "go out to the Lamp Alcove"
+    },
+    "chute": {
+     "thing": "press the plaster between the tall windows",
+     "build": [
+      4.75,
+      0.0,
+      5.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A wall that gives",
+     "arrive": [
+      4.75,
+      4.7,
+      0.0,
+      0
+     ],
+     "to": "copyists-chute/scriptorium",
+     "label": "slip into the Copyists' Chute"
     }
    }
   },
@@ -3956,6 +3996,26 @@
      ],
      "to": "pillar-hall/undercroft",
      "label": "go through to the Hall of Pillars"
+    },
+    "green": {
+     "thing": "crawl in behind the old trunk",
+     "build": [
+      6.0,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A gap behind the trunk",
+     "arrive": [
+      6.0,
+      1.3,
+      -1.5708,
+      0
+     ],
+     "to": "green-room/undercroft",
+     "label": "crawl into the Green Room"
     }
    }
   },
@@ -4170,6 +4230,26 @@
      ],
      "to": "hall-of-hours/maps",
      "label": "go through to the Hall of Hours"
+    },
+    "closet": {
+     "thing": "slide aside the drawer marked 'Misc.'",
+     "build": [
+      1.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A drawer marked 'Misc.'",
+     "arrive": [
+      1.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "cartographers-closet/maps",
+     "label": "crawl into the Cartographer's Closet"
     }
    }
   },
@@ -4442,6 +4522,26 @@
      ],
      "to": "gull-turret/gallery",
      "label": "climb into the Gull Turret"
+    },
+    "nook": {
+     "thing": "lift the rope marked 'Small Tom'",
+     "build": [
+      18.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A bell rope that lifts",
+     "arrive": [
+      18.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "ringers-nook/gallery",
+     "label": "climb into the Ringers' Nook"
     }
    }
   },
@@ -4558,6 +4658,26 @@
      ],
      "to": "catacomb/pillars",
      "label": "go down to the Catacomb"
+    },
+    "cell": {
+     "thing": "lay a hand on the one pillar that is warm",
+     "build": [
+      9.5,
+      0.0,
+      0.03,
+      0
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "A pillar that is warm",
+     "arrive": [
+      9.5,
+      1.3,
+      -3.1416,
+      0
+     ],
+     "to": "trimmers-cell/pillars",
+     "label": "step into the Lamp-Trimmer's Cell"
     }
    }
   },
@@ -4616,6 +4736,216 @@
      ],
      "to": "cliff-garden/cave",
      "label": "come out to the Cliff Garden"
+    }
+   }
+  },
+  "copyists-chute": {
+   "title": "The Copyists' Chute",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/copyists-chute.tscn",
+   "at": [
+    16,
+    -3.2,
+    -2
+   ],
+   "size": [
+    22.0,
+    2.4,
+    1.6
+   ],
+   "doors": {
+    "bindery": {
+     "thing": "go down to the Bindery",
+     "build": [
+      0.03,
+      0.0,
+      0.7,
+      90
+     ],
+     "wide": 1.0,
+     "high": 2.05,
+     "sign": "The Bindery",
+     "arrive": [
+      1.3,
+      0.7,
+      -1.5708,
+      0
+     ],
+     "to": "bindery/chute",
+     "label": "come out behind the book press"
+    },
+    "scriptorium": {
+     "thing": "go up to the Scriptorium",
+     "build": [
+      21.97,
+      0.0,
+      0.7,
+      -90
+     ],
+     "wide": 1.0,
+     "high": 2.05,
+     "sign": "The Scriptorium",
+     "arrive": [
+      20.7,
+      0.7,
+      1.5708,
+      0
+     ],
+     "to": "scriptorium/chute",
+     "label": "slip out between the tall windows"
+    }
+   }
+  },
+  "trimmers-cell": {
+   "title": "The Lamp-Trimmer's Cell",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/trimmers-cell.tscn",
+   "at": [
+    10,
+    -3.2,
+    -6
+   ],
+   "size": [
+    3.4,
+    2.5,
+    2.8
+   ],
+   "doors": {
+    "pillars": {
+     "thing": "go back out into the Hall of Pillars",
+     "build": [
+      1.7,
+      0.0,
+      2.77,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Hall of Pillars",
+     "arrive": [
+      1.7,
+      1.7,
+      -1.5708,
+      0
+     ],
+     "to": "pillar-hall/cell",
+     "label": "step through the warm pillar"
+    }
+   }
+  },
+  "cartographers-closet": {
+   "title": "The Cartographer's Closet",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/cartographers-closet.tscn",
+   "at": [
+    -24,
+    0,
+    -55
+   ],
+   "size": [
+    3.0,
+    2.5,
+    2.4
+   ],
+   "doors": {
+    "maps": {
+     "thing": "go back out through the drawer",
+     "build": [
+      1.5,
+      0.0,
+      2.37,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Cartographer's Room",
+     "arrive": [
+      1.5,
+      1.1,
+      1.5708,
+      0
+     ],
+     "to": "cartographers-room/closet",
+     "label": "slide aside the drawer marked 'Misc.'"
+    }
+   }
+  },
+  "ringers-nook": {
+   "title": "The Ringers' Nook",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/ringers-nook.tscn",
+   "at": [
+    32.7,
+    7.6,
+    -1.6
+   ],
+   "size": [
+    3.6,
+    2.6,
+    3.0
+   ],
+   "doors": {
+    "gallery": {
+     "thing": "go back out to the Bell Gallery",
+     "build": [
+      1.8,
+      0.0,
+      2.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Bell Gallery",
+     "arrive": [
+      1.8,
+      1.7,
+      1.5708,
+      0
+     ],
+     "to": "bell-gallery/nook",
+     "label": "lift the rope marked 'Small Tom'"
+    }
+   }
+  },
+  "green-room": {
+   "title": "The Green Room",
+   "live": true,
+   "maze": true,
+   "scene": "res://scenes/wings/green-room.tscn",
+   "at": [
+    1.8,
+    -3.2,
+    0
+   ],
+   "size": [
+    4.4,
+    2.5,
+    3.0
+   ],
+   "doors": {
+    "undercroft": {
+     "thing": "go back out to the Undercroft",
+     "build": [
+      2.2,
+      0.0,
+      2.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.7,
+     "sign": "The Undercroft",
+     "arrive": [
+      2.2,
+      1.7,
+      1.5708,
+      0
+     ],
+     "to": "undercroft/green",
+     "label": "crawl in behind the old trunk"
     }
    }
   }
