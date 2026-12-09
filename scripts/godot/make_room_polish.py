@@ -3052,20 +3052,20 @@ def cozy(r):
         r.box(x + fx * 0.25, 0.0, z + fz * 0.25, 1.3, 0.015, 0.85, "wool_rug", rug, along, False, "cozy_rug")
         if q == 0:
             for s in (-0.3, 0.25):           # two floor cushions, a folded throw on one
-                r.prop("pillow", x + sx * s + fx * 0.1, z + sz * s + fz * 0.1, 0.015, yaw + s * 40, 1.1)
-            r.box(x + sx * 0.25 + fx * 0.1, 0.14, z + sz * 0.25 + fz * 0.1, 0.36, 0.06, 0.26, "wool_rug", throw, along + 8, False, "cozy_throw")
+                r.prop("pillow", x + sx * s + fx * 0.1, z + sz * s + fz * 0.1, 0.015, yaw + s * 40, 0.75)
+            r.box(x + sx * 0.25 + fx * 0.1, 0.09, z + sz * 0.25 + fz * 0.1, 0.32, 0.05, 0.24, "wool_rug", throw, along + 8, False, "cozy_throw")
             cx, cz = x + sx * -0.62 + fx * 0.05, z + sz * -0.62 + fz * 0.05     # candles on the floor by the wall
             r.candle(cx, 0.015, cz, "candle_pillar")
             r.candle(cx + sx * 0.13 + fx * 0.06, 0.015, cz + sz * 0.13 + fz * 0.06, "candle_stub_melted_2")
             r.candle(cx - sx * 0.05 + fx * 0.14, 0.015, cz - sz * 0.05 + fz * 0.14, "candle_taper")
-            r.light(cx + fx * 0.2, 0.45, cz + fz * 0.2, "#ffa860", 0.35, 2.6, 0.5)
+            r.light(cx - sx * 0.15 + fx * 0.25, 0.4, cz - sz * 0.15 + fz * 0.25, "#ffa860", 0.18, 2.4, 0.5)
             r.prop("book_1_rain_poems", x + sx * -0.1 + fx * 0.35, z + sz * -0.1 + fz * 0.35, 0.015, yaw + 25, 0.9)
         else:
             r.prop("planter_pot_clay", x + sx * -0.45, z + sz * -0.45, 0.0, yaw, 1.5)
             r.prop(["fern_02", "periwinkle_plant"][len(r.id) % 2], x + sx * -0.45, z + sz * -0.45, 0.3, yaw, 0.3)
             r.prop("book_stack", x + sx * 0.2, z + sz * 0.2, 0.015, yaw + 15, 0.8)
             r.prop("cocoa_mug", x + sx * 0.5 + fx * 0.1, z + sz * 0.5 + fz * 0.1, 0.015, yaw)
-            r.prop("pillow", x + fx * 0.15, z + fz * 0.15, 0.015, yaw - 10, 1.1)
+            r.prop("pillow", x + fx * 0.15, z + fz * 0.15, 0.015, yaw - 10, 0.75)
     return len(spots)
 
 
