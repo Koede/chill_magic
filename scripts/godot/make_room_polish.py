@@ -2961,12 +2961,8 @@ ROOMS += [headmaster_den, elenwe_room, common_room, rain_room, wine_cellar, dung
 
 
 # ======================================================================== the cozy pass (9 Dec 2026)
-# Forest: "make everything a little more cozy". Every indoor room built here gets one or two little nests against a wall,
-# where nothing stands yet: a rug with floor cushions, a folded blanket and a cluster of lit candles with their own soft
-# glow, and in bigger rooms a second spot with a potted plant, a stack of books and a mug. None of it is solid, so the
-# walk grid is untouched; spots keep clear of doors, the spawn, residents and every discovery.
-OUTDOORS = {"fountain-court", "tree-court", "apiary-court", "herb-garth", "orchard-court", "founders-court", "washing-court",
-            "sea-terrace", "cliff-garden", "moonwell-pavilion"}
+# Forest: "make everything a little more cozy". None of it is solid, so the walk grid is untouched; spots keep clear of
+# doors, the spawn, residents and every discovery.
 RUGS = ["#9a4a3a", "#7a5a8a", "#a8743a", "#5a6a4a", "#8a3a4a", "#4a5a7a"]
 THROWS = ["#c8885a", "#b05a4a", "#d8b878", "#8a6a9a", "#6a8a6a"]
 
@@ -3038,34 +3034,29 @@ def _cozy_spots(r, n, apart=3.0):
     return found
 
 
+# Forest, after seeing it: "don't just litter everything around". So only a few rooms where a nook plainly belongs get
+# one: a rug against the wall, two round floor cushions and a few lit candles. Nothing else.
+NOOKS = {"undercroft", "common-room"}
+CUSHIONS = ["#7a3428", "#8a6a3a"]
+
+
 def cozy(r):
-    if r.id in OUTDOORS or r.id in LEFT:
+    if r.id not in NOOKS:
         return 0
-    x0, z0, x1, z1 = extent(r.id)
-    big = (x1 - x0) * (z1 - z0) > 30
-    spots = _cozy_spots(r, 2 if big else 1)
-    for q, (x, z, dx, dz, yaw) in enumerate(spots):
+    spots = _cozy_spots(r, 1)
+    for (x, z, dx, dz, yaw) in spots:
         sx, sz = -dz, dx                      # along the wall
         fx, fz = -dx, -dz                     # out into the room
         along = 0 if dx == 0 else 90
-        rug, throw = RUGS[(sum(map(ord, r.id)) + q) % len(RUGS)], THROWS[(len(r.id) + q) % len(THROWS)]
-        r.box(x + fx * 0.25, 0.0, z + fz * 0.25, 1.3, 0.015, 0.85, "wool_rug", rug, along, False, "cozy_rug")
-        if q == 0:
-            for s in (-0.3, 0.25):           # two floor cushions, a folded throw on one
-                r.prop("pillow", x + sx * s + fx * 0.1, z + sz * s + fz * 0.1, 0.015, yaw + s * 40, 0.75)
-            r.box(x + sx * 0.25 + fx * 0.1, 0.09, z + sz * 0.25 + fz * 0.1, 0.32, 0.05, 0.24, "wool_rug", throw, along + 8, False, "cozy_throw")
-            cx, cz = x + sx * -0.62 + fx * 0.05, z + sz * -0.62 + fz * 0.05     # candles on the floor by the wall
-            r.candle(cx, 0.015, cz, "candle_pillar")
-            r.candle(cx + sx * 0.13 + fx * 0.06, 0.015, cz + sz * 0.13 + fz * 0.06, "candle_stub_melted_2")
-            r.candle(cx - sx * 0.05 + fx * 0.14, 0.015, cz - sz * 0.05 + fz * 0.14, "candle_taper")
-            r.light(cx - sx * 0.15 + fx * 0.25, 0.4, cz - sz * 0.15 + fz * 0.25, "#ffa860", 0.18, 2.4, 0.5)
-            r.prop("book_1_rain_poems", x + sx * -0.1 + fx * 0.35, z + sz * -0.1 + fz * 0.35, 0.015, yaw + 25, 0.9)
-        else:
-            r.prop("planter_pot_clay", x + sx * -0.45, z + sz * -0.45, 0.0, yaw, 1.5)
-            r.prop(["fern_02", "periwinkle_plant"][len(r.id) % 2], x + sx * -0.45, z + sz * -0.45, 0.3, yaw, 0.3)
-            r.prop("book_stack", x + sx * 0.2, z + sz * 0.2, 0.015, yaw + 15, 0.8)
-            r.prop("cocoa_mug", x + sx * 0.5 + fx * 0.1, z + sz * 0.5 + fz * 0.1, 0.015, yaw)
-            r.prop("pillow", x + fx * 0.15, z + fz * 0.15, 0.015, yaw - 10, 0.75)
+        r.box(x + fx * 0.25, 0.0, z + fz * 0.25, 1.3, 0.015, 0.85, "wool_rug", RUGS[sum(map(ord, r.id)) % len(RUGS)], along, False, "cozy_rug")
+        for k, s in enumerate((-0.28, 0.28)):  # two round floor cushions, soft-edged
+            cx, cz = x + sx * s + fx * 0.1, z + sz * s + fz * 0.1
+            r.cyl(cx, 0.015, cz, 0.24, 0.2, 0.12, "linen", CUSHIONS[k], 0, "cozy_cushion")
+            r.cyl(cx, 0.135, cz, 0.2, 0.12, 0.03, "linen", CUSHIONS[k], 0, "cozy_cushion")
+        cx, cz = x + sx * -0.62 + fx * 0.05, z + sz * -0.62 + fz * 0.05     # candles on the floor by the wall
+        r.candle(cx, 0.015, cz, "candle_pillar")
+        r.candle(cx + sx * 0.13 + fx * 0.06, 0.015, cz + sz * 0.13 + fz * 0.06, "candle_stub_melted_2")
+        r.light(cx + fx * 0.25, 0.4, cz + fz * 0.25, "#ffa860", 0.18, 2.4, 0.5)
     return len(spots)
 
 
