@@ -75,7 +75,7 @@ ROOMS = {
          ("stacks", "e", 1.5, "go down the long stair to the Deep Stacks", "deep-stacks/stair", "go down to the Deep Stacks", "The Deep Stacks")],
   props=[F("barrels", 5.0, 2.6, 2.0, 0.7, 0.9, "#6a4a2a"), F("old trunk", 8.5, 0.4, 1.0, 0.6, 0.6, DARK)] + L((3.0, 1.5), (7.0, 1.5), (11.5, 1.5)),
   windows=[],
-  things=[(8.5, 0.7, 0.4, "look in the old trunk", "Costumes from a school play: a paper crown, a wooden sword, a moth-eaten dragon's head that still looks pleased with itself.", "The Undercroft's trunk of old play costumes"),
+  things=[(8.5, 0.7, 0.4, "look in the old trunk", "Costumes from a school play: a paper crown, a wooden sword, a moth-eaten dragon's head that still looks pleased with itself. A draught comes from the gap behind it, smelling of greasepaint.", "The Undercroft's trunk of old play costumes"),
           (5.0, 1.1, 2.6, "listen to the vault", "Footsteps cross the Entrance Hall right over your head, and the boards above answer them, one by one.", None)]),
 }
 
