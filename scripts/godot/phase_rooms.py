@@ -143,7 +143,7 @@ ROOMS = {
   doors=[("stacks", "w", 2.5, "go back to the Deep Stacks", "deep-stacks/bindery", "go back to the Deep Stacks", "The Deep Stacks")],
   props=[F("sewing frame", 3.0, 0.8, 1.6, 0.6, 1.4, W_OAK), F("book press", 5.6, 1.0, 1.0, 0.9, 1.1, "#4a3a2a"), F("bench", 3.6, 3.6, 2.4, 0.8, 0.9, "#7a5a38"), F("lost books", 1.0, 4.2, 1.2, 0.9, 0.6, "#8a6a48"), F("leather rolls", 6.4, 3.8, 0.6, 1.4, 0.9, "#7a4a30")] + L((1.0, 1.0), (6.0, 4.4)),
   windows=[],
-  things=[(1.0, 0.7, 4.2, "look at the lost books", "Each has a slip tucked in: 'found in the greenhouse', 'found in the soup', 'found under the Headmaster, who was asleep'. Some slips are signed with a pawprint.", "The Bindery's lost books and their slips"),
+  things=[(1.0, 0.7, 4.2, "look at the lost books", "Each has a slip tucked in: 'found in the greenhouse', 'found in the soup', 'found under the Headmaster, who was asleep'. Some slips are signed with a pawprint. One reads 'found in the Scriptorium, twenty minutes the long way round'.", "The Bindery's lost books and their slips"),
           (2.9, 0.6, 4.35, "sit on the binder's stool", "The seat has taken the shape of one particular binder, who left a thimble in the crack. The lamp hums, the glue pot ticks, and the lost books look on.", None),
           (3.6, 1.0, 3.6, "run a hand over a half-bound book", "Fresh leather, still smelling of the tannery, stamped on the spine with a tiny wren.", None)]),
  "lecture-hall": dict(title="The Lecture Hall", kind="halls", W=12.0, D=9.0, H=4.4, at=[27, 0, 41],

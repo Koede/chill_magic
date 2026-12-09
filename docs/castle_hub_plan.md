@@ -85,3 +85,19 @@ Lantern Alcoves > Hall of Hours > Orchard Court > Founders' Court > Lantern Alco
 Library > Charms > Crooked Stair > Clerestory Walk > Top Balcony > Library (round the top of the library).
 Hall > Headmaster's stair > Office > Bell Gallery > East Hall > hall. Undercroft > Hall of Pillars > Deep Stacks > Undercroft.
 Tide Cistern > Drip Passage > Cliff Garden > Sea Terrace > hall > East Hall > Undercroft > Wine Cellar > Tide Cistern (from the deep to the sea).
+
+## The secrets (9 Dec 2026)
+
+Forest: more secret rooms, and one that is simply a shortcut between two other places. Five rooms, all in `labyrinth_rooms.py`, each reached by a door you have to wonder about,
+each sparse (a few props, two things to press E at, one small payoff). No new loose props in the rooms they hang off.
+
+| Secret | Door | Payoff | Hint you can find |
+|---|---|---|---|
+| The Copyists' Chute (shortcut, Bindery to Scriptorium, 22 m x 1.6) | the Bindery's book press, the Scriptorium's wall between the tall windows | skips the long way round (Deep Stacks, Undercroft, East Hall, Lamp Alcove: five rooms) | a Bindery lost-book slip: 'twenty minutes the long way round' |
+| The Lamp-Trimmer's Cell | the one warm pillar in the Hall of Pillars | who keeps the lamp lit (a century of signed entries, warm tea) | the pillar's tally: 'the warm one, north side' |
+| The Cartographer's Closet | the drawer marked 'Misc.' in the Cartographer's Room | the real map, every secret in red thread, one left blank | the great map's four pencilled crosses |
+| The Ringers' Nook | the bell rope 'Small Tom' in the Bell Gallery | a hammock and every bell answering the wind | the bell-name text: the one rope with no dust |
+| The Green Room | the gap behind the old trunk in the Undercroft | the school play's dressing room, a mirror that bows | the trunk's draught that smells of greasepaint |
+
+`maze_check.py` checks each is built, has a secret to find, and that the chute joins the two rooms both ways with a long way round of five hops or more.
+Traversal review: the PR 271 loops already cover the castle (every wing has two ways in or a worthwhile dead end; hall widths swing from 1.2 m squeezes to 9 m halls), so nothing else was changed.
