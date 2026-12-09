@@ -21,7 +21,7 @@ const NAMES := {"main": "the circle room", "bath": "the Lantern Bath", "observat
 	"library-balcony": "the Top Balcony", "library-restricted": "the Restricted Section", "charms": "Charms and Divination",
 	"tower-door": "the Round Door", "tower-kettle": "the Kettle Landing", "tower-greenhouse": "the Greenhouse Landing", "tower-coats": "the Coat Landing",
 	"portrait-hall": "the Portrait Hall", "candle-alcove": "the Candle Alcove", "east-hall": "the East Hall", "lamp-alcove": "the Lamp Alcove", "undercroft": "the Undercroft",
-	"whispering-passage": "the Whispering Passage", "hall-of-hours": "the Hall of Hours", "cartographers-room": "the Cartographer's Room", "crooked-stair": "the Crooked Stair", "clerestory-walk": "the Clerestory Walk", "owl-loft": "the Owl Loft", "bell-gallery": "the Bell Gallery", "gull-turret": "the Gull Turret", "pillar-hall": "the Hall of Pillars", "drip-passage": "the Drip Passage"}
+	"whispering-passage": "the Whispering Passage", "hall-of-hours": "the Hall of Hours", "cartographers-room": "the Cartographer's Room", "crooked-stair": "the Crooked Stair", "clerestory-walk": "the Clerestory Walk", "owl-loft": "the Owl Loft", "bell-gallery": "the Bell Gallery", "gull-turret": "the Gull Turret", "pillar-hall": "the Hall of Pillars", "drip-passage": "the Drip Passage", "copyists-chute": "the Copyists' Chute", "trimmers-cell": "the Lamp-Trimmer's Cell", "cartographers-closet": "the Cartographer's Closet", "ringers-nook": "the Ringers' Nook", "green-room": "the Green Room"}
 
 const TIPS := ["The stove likes a match, and the kettle likes the stove.", "Press T to turn the hour, and R to change the rain.",
 	"Hold Esc to leave a long moment.", "Candles can be lit from a match while it still burns.", "Some books are worth tipping."]
