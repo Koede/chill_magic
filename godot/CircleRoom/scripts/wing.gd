@@ -102,6 +102,8 @@ const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
+const COZY_LAMP := Color(1.0, 0.78, 0.55)
+
 static var checking := false
 
 @export var id := ""
@@ -335,8 +337,18 @@ func _environment() -> void:
 	env.ssao_enabled = true
 	env.ssao_radius = 0.5
 	env.glow_enabled = true
-	env.glow_intensity = 0.4
+	env.glow_intensity = 0.45
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# the cozy grade (9 Dec 2026, Forest: "a little more cozy"): mids and highlights a touch warmer, a touch richer
+	var warm := Gradient.new()
+	warm.set_color(0, Color(0.0, 0.0, 0.0))
+	warm.set_color(1, Color(1.0, 0.965, 0.9))
+	warm.add_point(0.5, Color(0.52, 0.49, 0.445))
+	var lut := GradientTexture1D.new()
+	lut.gradient = warm
+	env.adjustment_enabled = true
+	env.adjustment_color_correction = lut
+	env.adjustment_saturation = 1.05
 	var sky := Sky.new()
 	if data.start.has("sky"):
 		sky_mat = ShaderMaterial.new()
@@ -420,6 +432,8 @@ func set_light(n: String, l: Dictionary) -> void:
 	var light: Light3D = lights[n]
 	if l.has("color"):
 		light.light_color = colour(l.color)
+		if not (light is DirectionalLight3D) and data.kit != "court":
+			light.light_color = light.light_color.lerp(COZY_LAMP, 0.12)      # indoor lamps lean a little towards candlelight
 	if l.has("intensity"):
 		var energy: float = l.intensity * tune.light
 		if data.physical:
@@ -462,6 +476,8 @@ func _ambient() -> void:
 		var dim := 1.0 if mood < 0 or data.moods[mood].env.get("exposure", 1.0) < 1.1 else 0.5
 		sum += Vector3(m.r, m.g, m.b) * 0.22 * dim
 	sum *= tune.ambient
+	if data.kit != "court":
+		sum *= Vector3(1.04, 1.0, 0.92)      # bounced light indoors a shade warmer, off the wood and the lamps
 	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
 	env.ambient_light_energy = 1.0
 
