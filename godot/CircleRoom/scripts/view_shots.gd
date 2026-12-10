@@ -66,7 +66,40 @@ func _ready() -> void:
 		if menu != null:
 			menu.show_menu()
 		print("VIEWSHOT settings menu ", menu)
+	for a in Slot.args(self):      # --find=n12,n40: where these nodes are, in the room's own coordinates (to aim --lookat)
+		if a.begins_with("--find="):
+			for nm in a.trim_prefix("--find=").split(","):
+				var f = room.find_child(nm, true, false)
+				if f is MeshInstance3D:
+					var bb: AABB = f.global_transform * f.get_aabb()
+					print("VIEWFIND ", nm, " centre ", snapped(bb.get_center(), Vector3(0.01, 0.01, 0.01)), " size ", snapped(bb.size, Vector3(0.01, 0.01, 0.01)))
+				elif f is Node3D:
+					print("VIEWFIND ", nm, " at ", f.global_position)
 	var list: Array = [[]]
+	var lookat := ""
+	for a in Slot.args(self):
+		if a.begins_with("--lookat="):
+			lookat = a.trim_prefix("--lookat=")
+	if lookat != "":      # --lookat="ex,ey,ez,tx,ty,tz[,fov];...": free camera from one point at another, for close pictures of one thing
+		var free := Camera3D.new()
+		room.add_child(free)
+		var k := 0
+		for p in lookat.split(";", false):
+			var f := p.split(",")
+			free.global_position = Vector3(float(f[0]), float(f[1]), float(f[2]))
+			free.look_at(Vector3(float(f[3]), float(f[4]), float(f[5])), Vector3.UP)
+			free.fov = float(f[6]) if f.size() > 6 else 50.0
+			free.near = 0.03
+			free.current = true
+			for i in 12:
+				await get_tree().process_frame
+			var im := get_viewport().get_texture().get_image()
+			var fn := "%s/%s_%s%d_look.jpg" % [out, str(room.get("id")), (tag + "_") if tag != "" else "", k]
+			im.save_jpg(fn, 0.9)
+			print("VIEWSHOT ", fn)
+			k += 1
+		get_tree().quit()
+		return
 	if views != "":
 		list = []
 		for p in views.split(";", false):
