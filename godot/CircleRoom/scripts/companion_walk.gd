@@ -60,6 +60,9 @@ func setup(r, id: String) -> void:
 func _forward() -> Vector2:
 	return Vector2(-sin(me.yaw), -cos(me.yaw))
 
+func _right() -> Vector2:
+	return Vector2(cos(me.yaw), -sin(me.yaw))
+
 func _ground(p: Vector2) -> float:
 	return me.height(p) if me.has_method("height") else me.floor_y
 
@@ -105,6 +108,11 @@ func _spawn_behind() -> void:
 			at = p
 			break
 	var arch := _by_arch()
+	if arch:      # she was a step behind you in the room you left: the same step behind, to your side, in this one
+		var rel: Vector2 = WalkWith.state(room).get("rel", Vector2(0.0, -1.1))
+		var p: Vector2 = me.pos + _right() * rel.x + _forward() * rel.y
+		if _walkable(p):
+			at = p
 	fig.position = Vector3(at.x, _ground(at), at.y)
 	fig.rotation.y = me.yaw
 	idle.base_yaw = me.yaw
@@ -119,6 +127,8 @@ func _spawn_behind() -> void:
 
 ## was the way in an arch (or open space) and not a door? (castle.json "kind": the vistas thread)
 func _by_arch() -> bool:
+	if room.get_viewport().has_meta("arch_arrive"):      # the vistas thread's seamless swap (no loading card)
+		return true
 	var ref: String = str(room.get_viewport().get_meta("castle_arrived", ""))
 	if ref == "":
 		return false
@@ -165,6 +175,9 @@ func _process(dt: float) -> void:
 		_stay(dt)
 		return
 	_trail_add()
+	if mode == "follow":      # where she is, in your frame, for a room that is entered by an arch (spawn: _spawn_behind)
+		var d: Vector2 = Vector2(fig.position.x, fig.position.z) - me.pos
+		WalkWith.state(room).rel = Vector2(d.dot(_right()), d.dot(_forward()))
 	if mode == "door":
 		door_t -= dt
 		if door_t <= 0.0:
