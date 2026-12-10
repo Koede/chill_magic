@@ -101,6 +101,7 @@ func _ready() -> void:
 		add_child(load("res://scripts/pipe_check.gd").new())
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
 	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
+	load("res://scripts/style.gd").dress_other(self, "bath")      # its building style's lamp tint, sound bed and echo (FWI-325)
 	for flag in ["--bathfuzztest", "--bathbonestest", "--dresstest", "--triptest"]:
 		if Slot.has(self, flag):
 			add_child(load("res://scripts/extra_check.gd").new())

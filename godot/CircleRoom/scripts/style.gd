@@ -5,9 +5,12 @@ extends Node3D
 ## scripts/styles/<slug>.gd), the colour and behaviour of its light, its sound bed, echo and footsteps, and one thing
 ## about how you move or what you can do there. wing.gd makes one of these per room and asks it at each point:
 ##
-##   make(room)      before the lights: so set_light, _ambient and _ambient_sound can ask it from the start
-##   shape()         after the polish, before you are put in the room: surfaces and geometry (it may take floor)
+##   make(room)      before the lights: so set_light, _ambient and _ambient_sound can ask it from the start (the kit is
+##                   made here too, so its light() colours the lamps from the first)
+##   shape()         after the polish, before you are put in the room: the room's real size, surfaces, the skirting cut
+##                   at the doors, then the kit's geometry (it may take floor); the lamps are coloured again after it
 ##   start()         after the doors and the sound: lamps, echo, walking, the kit's own play rule
+## The circle room and the bath are not wing rooms: dress_other() gives them their style's lamp tint, bed and echo only.
 ##
 ## `-- --nostyle` gives the room as it was, to compare.
 
@@ -77,12 +80,76 @@ static func make(room_: Node3D) -> Node3D:
 	var st: Node3D = load("res://scripts/style.gd").new()
 	st.name = "Style"
 	st.room = room_
+	st.model = room_.get_child(0) if room_.get_child_count() > 0 else null      # (wing.gd later moves other nodes in front of it)
 	st.slug = slug_
 	st.s = spec(slug_)
+	st.hero = room_.id in HERO
+	st.court = str(room_.data.kit) == "court"
+	st.tint = col(st.s.light.tint)
 	room_.add_child(st)
+	# the kit is made now, before the room's lamps, so that it is the kit's light() that colours them from the start
+	var path := "res://scripts/styles/%s.gd" % slug_.replace("-", "_")
+	st.kit = load(path).new() if ResourceLoader.exists(path) else load("res://scripts/style_kit.gd").new()
+	st.kit.name = "Kit"
+	st.kit.st = st
+	st.add_child(st.kit)
 	return st
 
+## A room that is not a wing room (the circle room, the Lantern Bath): its own script, its own walker, no walk grid and
+## no castle.json doors, so its style's kit cannot run there. It gets the smallest safe part of its style: the room's
+## own lamps take the style's tint, the style's sound bed plays under the room's own, and the room's echo becomes the
+## style's while you are in the room itself (the circle room's hallway keeps its own). Call it once the room is whole
+## (after extras.gd, which makes the room's sound). Returns the node that keeps it, or null (no style, or --nostyle).
+static func dress_other(room_: Node3D, id_: String) -> Node:
+	var slug_ := of(id_)
+	if slug_ == "" or Slot.has(room_, "--nostyle"):
+		return null
+	var sp := spec(slug_)
+	var tint_ := col(sp.light.tint)
+	var model_: Node = room_.get_child(0) if room_.get_child_count() > 0 else null
+	for l in room_.find_children("*", "Light3D", true, false):
+		if l is DirectionalLight3D or not (l.get_parent() == room_ or (model_ != null and model_.is_ancestor_of(l))):
+			continue      # the sun, and what other scripts hang (the hallway's lamps, the companions')
+		l.light_color = l.light_color * tint_
+	var keep := Other.new()
+	keep.name = "Style"
+	keep.home = str(load("res://scripts/room_air.gd").ECHO_OF.get(id_, "room"))
+	keep.reverb = sp.sound.reverb
+	for c in room_.get_children():
+		if c.get("air") != null:
+			keep.air = c.air
+	room_.add_child(keep)
+	var bed := str(sp.sound.bed)
+	if bed != "":
+		var p := AudioStreamPlayer.new()
+		p.stream = load("res://scripts/room_air.gd").stream("style_" + bed)
+		p.bus = &"Ambience"
+		p.volume_db = BED_DB.get(bed, -26.0)
+		keep.add_child(p)
+		if p.stream != null:
+			p.play(Settings.clock_at(p.stream))
+	return keep
+
+## (dress_other's node) puts the style's echo back each time the room's own comes back
+class Other extends Node:
+	var air: Node
+	var home := ""
+	var reverb := {}
+	var _on := false
+
+	func _process(_dt: float) -> void:
+		if air == null or not is_instance_valid(air) or not (air.get("echo") is AudioEffectReverb):
+			return
+		var here: bool = str(air.echo_name) == home
+		if here and not _on:
+			air.echo.room_size = float(reverb.room_size)
+			air.echo.damping = float(reverb.damping)
+			air.echo.wet = float(reverb.wet)
+			air.echo.dry = 1.0 - float(reverb.wet)
+		_on = here
+
 var room: Node3D
+var model: Node                 # the room's own model (its first child when the style was made)
 var slug := ""
 var s := {}
 var kit: Node3D                 # scripts/styles/<slug>.gd (style_kit.gd)
@@ -91,12 +158,38 @@ var origin := Vector3.ZERO      # its north-west floor corner in the room's own 
 var hero := false               # a web room: surfaces left alone
 var court := false              # open to the sky
 var mats := {}                  # part -> its ShaderMaterial here
-var eye_offset := 0.0           # metres added to your eye height (a duck under a beam, sitting on a soft floor, a floating step)
 var walk := 1.0                 # x walking speed, on top of the style's own
 var tint := Color.WHITE
+var inner := false              # size and origin are the room's real inner walls (a generated room), not its walk grid
 var _base_walk := 0.0
 var _base_run := 0.0
 var _lit := []                  # materials whose accents wake near you
+
+## metres added to your eye height (a duck under a beam, sitting on a soft floor, a floating step). A kit writes its own
+## part here every frame; what you read back also holds the style's own play.eye (styles.json), which the core eases in,
+## so a kit never adds that itself.
+var eye_offset: float:
+	get:
+		return _kit_eye + _play_eye
+	set(v):
+		_kit_eye = v
+var _kit_eye := 0.0
+var _play_eye := 0.0
+
+var _faces := {}                # "n", "s" -> the inner face's z; "w", "e" -> its x (room space); empty in a web room
+var _doors := []                # doors(), made once
+var _doors_made := false
+var _things := []               # things(), made once: [{i, at: Vector2, y, label, out}]
+var _things_n := -1             # room.data.ix.size() when they were gathered (a door the castle adds is a new thing)
+var _keep := PackedVector3Array()      # what clear() keeps away from: (x, z, reach)
+var _hung := []                 # wall_boxes(), made once
+var _hung_made := false
+var _scaled := {}               # Light3D -> [k, the room's own energy we last saw on it (meta "energy")]
+var _duck := 0.0                # the sound beds' dip, dB (duck_beds()), and how fast it goes there
+var _duck_to := 0.0
+var _duck_rate := 12.0
+var _bed_wrote := {}            # bed player -> [the level it had before the dip, what was written]
+var _prompt := ""               # a key prompt asked for this frame (prompt())
 
 func _ready() -> void:
 	process_priority = 50      # after you have walked this frame
@@ -104,23 +197,14 @@ func _ready() -> void:
 # ------------------------------------------------------------------ the three calls
 
 func shape() -> void:
-	var r: Dictionary = Castle.room(room.id)
-	var g: Dictionary = room.data.grid
-	size = Vector3(float(g.nx) * float(g.cell), 3.0, float(g.nz) * float(g.cell))
-	if r.has("size"):
-		size.y = float(r.size[1])
-	origin = Vector3(float(g.x0), 0.0, float(g.z0))
-	hero = room.id in HERO
-	court = str(room.data.kit) == "court"
-	tint = col(s.light.tint)
+	_measure()
 	if not hero:
 		_shell()
-	var path := "res://scripts/styles/%s.gd" % slug.replace("-", "_")
-	kit = load(path).new() if ResourceLoader.exists(path) else load("res://scripts/style_kit.gd").new()
-	kit.name = "Kit"
-	kit.st = self
-	add_child(kit)
 	kit.shape()
+	# the room's lamps were coloured when it was put together; ask again, now the kit has built what its light() reads
+	for l in room.data.lights:
+		if l is Dictionary and l.has("color") and room.lights.has(l.n) and not (room.lights[l.n] is DirectionalLight3D):
+			room.set_light(l.n, {"color": l.color})
 
 func start() -> void:
 	for l in room.find_children("*", "Light3D", true, false):      # lamps the room's data did not make (the polish, the doors)
@@ -135,6 +219,7 @@ func start() -> void:
 		room.air.echo.dry = 1.0 - float(e.wet)
 	_base_walk = float(room.data.walk)
 	_base_run = float(room.data.run)
+	_play_eye = float(s.play.get("eye", 0.0))      # (eased to from here, should anything change it)
 	kit.start()
 	if Slot.has(room, "--styletest") and not room.checking:
 		room.checking = true
@@ -147,10 +232,15 @@ func _process(dt: float) -> void:
 		var k: float = float(s.play.walk) * walk
 		room.data.walk = _base_walk * k
 		room.data.run = _base_run * k
+	_play_eye = lerpf(_play_eye, float(s.play.get("eye", 0.0)), 1.0 - exp(-dt * 3.0))
 	var at: Vector3 = room.player.global_position
 	for m in _lit:
 		m.set_shader_parameter("near_at", at)
+	_prompt = ""
 	kit.tick(dt)
+	_tend_lamps()
+	_tend_beds(dt)
+	_show_prompt()
 
 # ------------------------------------------------------------------ surfaces
 
@@ -173,7 +263,6 @@ func wake(m: ShaderMaterial, glow: float, near := 1.0, r := 3.0) -> void:
 		_lit.append(m)
 
 func _shell() -> void:
-	var model: Node = room.get_child(0)
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var name_ := str(n.name)
 		for e in SHELL:
@@ -183,11 +272,366 @@ func _shell() -> void:
 				n.material_override = mat(e[1])
 				n.set_meta("style_part", e[1])
 				break
+	_skirts()
+
+## the skirting boards stop at each door's surround: the generated rooms run one board the length of a wall, which
+## showed as a dark board across the foot of every door
+func _skirts() -> void:
+	if _faces.is_empty():
+		return
+	var back := room.global_transform.affine_inverse()
+	for n in model.find_children("skirt*", "MeshInstance3D", true, false):
+		if n.mesh == null:
+			continue
+		var to_room: Transform3D = back * n.global_transform
+		var b: AABB = to_room * n.get_aabb()
+		var wall := ""
+		if b.size.x >= b.size.z:
+			wall = "n" if absf(b.position.z - float(_faces.n)) < absf(b.end.z - float(_faces.s)) else "s"
+		else:
+			wall = "w" if absf(b.position.x - float(_faces.w)) < absf(b.end.x - float(_faces.e)) else "e"
+		var along_x: bool = wall in ["n", "s"]
+		var lo: float = b.position.x if along_x else b.position.z
+		var hi: float = b.end.x if along_x else b.end.z
+		var cuts := []
+		for d in doors():
+			if d.wall != wall or not d.has("at"):
+				continue
+			var u: float = d.at.x if along_x else d.at.y
+			var half: float = d.wide * 0.5 + 0.16      # the stone surround (castle.gd door_at)
+			if u + half > lo and u - half < hi:
+				cuts.append([u - half, u + half])
+		if cuts.is_empty():
+			continue
+		cuts.sort_custom(func(a, c): return a[0] < c[0])
+		var boxes: Array[AABB] = []
+		var from := lo
+		for c in cuts:
+			if c[0] - from > 0.04:
+				boxes.append(_along(b, along_x, from, c[0]))
+			from = maxf(from, c[1])
+		if hi - from > 0.04:
+			boxes.append(_along(b, along_x, from, hi))
+		var look: Material = n.material_override if n.material_override != null else n.get_active_material(0)
+		n.mesh = _box_mesh(boxes, to_room.affine_inverse())
+		if n.material_override == null:
+			n.mesh.surface_set_material(0, look)
+
+static func _along(b: AABB, along_x: bool, a: float, c: float) -> AABB:
+	var out := b
+	if along_x:
+		out.position.x = a
+		out.size.x = c - a
+	else:
+		out.position.z = a
+		out.size.z = c - a
+	return out
+
+## boxes given in one space, as one mesh in another (xf takes the first to the second)
+static func _box_mesh(boxes: Array[AABB], xf: Transform3D) -> ArrayMesh:
+	var t := SurfaceTool.new()
+	t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var turn := xf.basis.inverse().transposed()
+	for b in boxes:
+		var p := b.position
+		var e := b.end
+		var faces := [[Vector3(1, 0, 0), [Vector3(e.x, p.y, p.z), Vector3(e.x, e.y, p.z), Vector3(e.x, e.y, e.z), Vector3(e.x, p.y, e.z)]],
+			[Vector3(-1, 0, 0), [Vector3(p.x, p.y, e.z), Vector3(p.x, e.y, e.z), Vector3(p.x, e.y, p.z), Vector3(p.x, p.y, p.z)]],
+			[Vector3(0, 1, 0), [Vector3(p.x, e.y, p.z), Vector3(p.x, e.y, e.z), Vector3(e.x, e.y, e.z), Vector3(e.x, e.y, p.z)]],
+			[Vector3(0, -1, 0), [Vector3(p.x, p.y, e.z), Vector3(p.x, p.y, p.z), Vector3(e.x, p.y, p.z), Vector3(e.x, p.y, e.z)]],
+			[Vector3(0, 0, 1), [Vector3(e.x, p.y, e.z), Vector3(e.x, e.y, e.z), Vector3(p.x, e.y, e.z), Vector3(p.x, p.y, e.z)]],
+			[Vector3(0, 0, -1), [Vector3(p.x, p.y, p.z), Vector3(p.x, e.y, p.z), Vector3(e.x, e.y, p.z), Vector3(e.x, p.y, p.z)]]]
+		for f in faces:
+			var nrm: Vector3 = (turn * f[0]).normalized()
+			var q: Array = f[1]
+			for k in [0, 2, 1, 0, 3, 2]:
+				t.set_normal(nrm)
+				t.add_vertex(xf * q[k])
+	return t.commit()
+
+# ------------------------------------------------------------------ the room as it is built (style_kit.gd asks these)
+
+## the room's real inner size: a generated room from its walls (n_wall_*) or its floor (n_floor); the walk grid, which
+## runs a cell or so past them, only where neither is there (and always in a web room, whose walls are its own shape)
+func _measure() -> void:
+	var g: Dictionary = room.data.grid
+	var r: Dictionary = Castle.room(room.id)
+	size = Vector3(float(g.nx) * float(g.cell), 3.0, float(g.nz) * float(g.cell))
+	if r.has("size"):
+		size.y = float(r.size[1])
+	origin = Vector3(float(g.x0), 0.0, float(g.z0))
+	if hero or model == null:
+		return
+	var grid := {"n": origin.z, "s": origin.z + size.z, "w": origin.x, "e": origin.x + size.x}
+	var back := room.global_transform.affine_inverse()
+	var long_ := {}
+	for n in model.find_children("n_wall_*", "MeshInstance3D", true, false):
+		var side := str(n.name).substr(7, 1)
+		if not grid.has(side) or n.mesh == null:
+			continue
+		var b: AABB = (back * n.global_transform) * n.get_aabb()
+		var f: float = {"n": b.end.z, "s": b.position.z, "w": b.end.x, "e": b.position.x}[side]
+		var length: float = b.size.x if side in ["n", "s"] else b.size.z
+		if absf(f - float(grid[side])) < 0.6 and length > float(long_.get(side, 0.0)):      # the longest piece of a wall is its face
+			long_[side] = length
+			_faces[side] = f
+	if _faces.size() < 4:
+		for n in model.find_children("n_floor*", "MeshInstance3D", true, false):
+			if n.mesh == null:
+				continue
+			var b: AABB = (back * n.global_transform) * n.get_aabb()
+			var fl := {"n": b.position.z, "s": b.end.z, "w": b.position.x, "e": b.end.x}
+			for side in fl:
+				if not _faces.has(side) and absf(float(fl[side]) - float(grid[side])) < 0.6:
+					_faces[side] = fl[side]
+			break
+	if _faces.size() < 4 and r.get("size") is Array and r.size.size() >= 3:      # castle.json's own size, from the grid's corner
+		var cs := {"n": origin.z, "w": origin.x, "s": origin.z + minf(size.z, float(r.size[2])), "e": origin.x + minf(size.x, float(r.size[0]))}
+		for side in cs:
+			if not _faces.has(side):
+				_faces[side] = cs[side]
+	if _faces.size() < 4 or float(_faces.e) - float(_faces.w) < 0.5 or float(_faces.s) - float(_faces.n) < 0.5:
+		_faces = {}
+		return
+	inner = true
+	origin = Vector3(float(_faces.w), 0.0, float(_faces.n))
+	size.x = float(_faces.e) - float(_faces.w)
+	size.z = float(_faces.s) - float(_faces.n)
+
+## a wall's inner face: z for "n" and "s", x for "w" and "e" (in a web room, the walk grid's edge)
+func wall_face(side: String) -> float:
+	if _faces.has(side):
+		return _faces[side]
+	match side:
+		"n":
+			return origin.z
+		"s":
+			return origin.z + size.z
+		"w":
+			return origin.x
+	return origin.x + size.x
+
+## which wall p (x, z) is on, within tol metres of its face; "" if none (or a web room)
+func wall_of(p: Vector2, tol := 0.4) -> String:
+	if _faces.is_empty():
+		return ""
+	var best := ""
+	var near := tol
+	for side in ["n", "s", "w", "e"]:
+		var d := absf((p.y if side in ["n", "s"] else p.x) - float(_faces[side]))
+		if d <= near:
+			near = d
+			best = side
+	return best
+
+## the room's doors and ways in, made once (style_kit.gd doors() says what is in each)
+func doors() -> Array:
+	if not _doors_made:
+		_doors_made = true
+		for d in Castle.room(room.id).get("doors", {}).values():
+			var e := {"wide": float(d.get("wide", 1.6)), "high": float(d.get("high", 2.4)), "to": str(d.get("to", "")).get_slice("/", 0),
+				"kind": str(d.get("kind", "door")), "built": d.has("build"), "wall": ""}
+			if d.has("build"):
+				e["at"] = Vector2(d.build[0], d.build[2])
+				e["facing"] = float(d.build[3])
+			if d.has("arrive"):
+				e["arrive"] = Vector2(d.arrive[0], d.arrive[1])
+			if not e.has("at") and d.has("thing"):      # a door of the room's own model: where its thing is
+				for t in things():
+					if str(t.label).containsn(str(d.thing)):
+						e["at"] = t.at
+						break
+			if not e.has("at") and e.has("arrive"):      # nothing to go by but where you come in: the wall nearest that
+				e["at"] = e.arrive
+				e["guess"] = true
+			if e.has("at"):
+				e.wall = wall_of(e.at, 0.4 if e.built else (1.6 if e.has("guess") else 1.0))
+				if not e.built and e.wall != "":
+					var f: float = _faces[e.wall]
+					e.at = Vector2(e.at.x, f) if e.wall in ["n", "s"] else Vector2(f, e.at.y)
+					e["facing"] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}[e.wall]
+			_doors.append(e)
+	return _doors
+
+## the things you can use here, gathered once: [{i, at: Vector2 (x, z), y, label, out (it takes you elsewhere)}]. A thing
+## with no "pos" (every thing in a web room) is where its meshes ("nodes", "root") are.
+func things() -> Array:
+	if _things_n == room.data.ix.size():
+		return _things
+	_things_n = room.data.ix.size()
+	_things = []
+	_keep = PackedVector3Array()
+	var back := room.global_transform.affine_inverse()
+	for i in room.data.ix.size():
+		var t = room.data.ix[i]
+		if not (t is Dictionary):
+			continue
+		var at := Vector3.INF
+		if t.get("pos") is Array and t.pos.size() >= 3:
+			at = Vector3(float(t.pos[0]), float(t.pos[1]), float(t.pos[2]))
+		else:
+			var box := AABB()
+			var found := false
+			var names: Array = (t.get("nodes", []) as Array).duplicate() if t.get("nodes") is Array else []
+			names.append(t.get("root", ""))
+			for name_ in names:
+				var mi := room.nodes.get(str(name_)) as MeshInstance3D
+				if mi == null or mi.mesh == null or not mi.is_inside_tree():
+					continue
+				var b: AABB = (back * mi.global_transform) * mi.get_aabb()
+				box = b if not found else box.merge(b)
+				found = true
+			if found:
+				at = box.get_center()
+		if at == Vector3.INF:
+			continue
+		var out := false
+		for step in t.get("steps", []):
+			if step is Dictionary:
+				for ev in step.get("events", []):
+					out = out or (ev is Dictionary and str(ev.get("type", "")) == "go")
+		_things.append({"i": i, "at": Vector2(at.x, at.z), "y": at.y, "label": str(t.get("label", "")), "out": out})
+	return _things
+
+## is p at least r metres from every door, arrival spot, the place you start and every thing you can use?
+func clear(p: Vector2, r: float) -> bool:
+	if _things_n != room.data.ix.size() or _keep.is_empty():
+		things()
+		var sp: Dictionary = room.data.spawn
+		_keep.append(Vector3(float(sp.x), float(sp.z), 0.5))
+		for d in doors():
+			if d.has("at") and not d.has("guess"):
+				_keep.append(Vector3(d.at.x, d.at.y, d.wide * 0.5 + 0.4))
+			if d.has("arrive"):
+				_keep.append(Vector3(d.arrive.x, d.arrive.y, 0.6))
+		for t in _things:
+			_keep.append(Vector3(t.at.x, t.at.y, 0.5))
+	for k in _keep:
+		if (p.x - k.x) * (p.x - k.x) + (p.y - k.y) * (p.y - k.y) < (r + k.z) * (r + k.z):
+			return false
+	return true
+
+## what of the room's own model stands against a wall (windows, pictures, maps, shelves, panelling), gathered once:
+## [{wall, box: AABB (room space), from, to (along the wall, metres from its west or north end), low, high, deep, lining,
+## name, node}]. A lining (thin, along most of the wall: wainscot, a rail) is listed but leaves the wall's runs alone.
+func wall_boxes() -> Array:
+	if _hung_made:
+		return _hung
+	_hung_made = true
+	if _faces.is_empty() or model == null:
+		return _hung
+	var back := room.global_transform.affine_inverse()
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		if n.mesh == null or not n.is_visible_in_tree() or n.has_meta("style_part"):
+			continue
+		var nm := str(n.name)
+		var shell_ := false
+		for pre in ["n_floor", "n_wall", "n_ceil", "skirt", "cornice"]:
+			shell_ = shell_ or nm.begins_with(pre)
+		if shell_:
+			continue
+		var b: AABB = (back * n.global_transform) * n.get_aabb()
+		if b.end.y < 0.06 or (b.size.y < 0.05 and b.position.y < 0.1):      # a rug, a mark on the floor
+			continue
+		var best := ""      # of the walls it stands against, the one it is flattest to (a corner's piece is on one wall only)
+		var best_deep := 99.0
+		for side in ["n", "s", "w", "e"]:
+			var f: float = _faces[side]
+			var gap: float = {"n": b.position.z - f, "s": f - b.end.z, "w": b.position.x - f, "e": f - b.end.x}[side]
+			var deep: float = (b.size.z if side in ["n", "s"] else b.size.x) + minf(gap, 0.0)
+			if gap <= 0.15 and gap >= -0.35 and deep <= 1.2 and deep < best_deep:
+				best = side
+				best_deep = deep
+		if best == "":
+			continue
+		var along_x: bool = best in ["n", "s"]
+		var u0: float = (b.position.x - origin.x) if along_x else (b.position.z - origin.z)
+		var u1: float = (b.end.x - origin.x) if along_x else (b.end.z - origin.z)
+		var length: float = size.x if along_x else size.z
+		# a lining: thin to the wall, and either a low band along it (wainscot, a dado rail) or most of the wall long
+		var lining := best_deep <= 0.12 and (((u1 - u0) >= 0.5 and b.end.y <= 1.3) or (u1 - u0) >= 0.6 * length)
+		_hung.append({"wall": best, "box": b, "from": u0, "to": u1, "low": b.position.y, "high": b.end.y, "deep": best_deep,
+			"lining": lining, "name": nm, "node": n})
+	return _hung
+
+# ------------------------------------------------------------------ lamps, sound beds and the key prompt (style_kit.gd)
+
+## k times the lamp's own energy, kept through the room's hours (set_light) and the castle's day (rhythm.gd)
+func scale_lamp(l: Light3D, k: float) -> void:
+	if not is_instance_valid(l):
+		return
+	k = maxf(k, 0.0001)
+	var was: float = _scaled[l][0] if _scaled.has(l) else 1.0
+	_scaled[l] = [k, l.get_meta("energy", -1.0)]
+	if absf(k - was) < 0.00001:
+		return
+	var rh: Node = room.get_node_or_null("Rhythm")
+	if rh != null:
+		for c in rh.get("candles") + rh.get("hearths"):
+			if c.l == l:      # rhythm.gd's record of it: its base goes with it, so the hour's dimming keeps working over it
+				c.base = float(c.base) * k / was
+				c.wrote = float(c.base) * float(c.f)
+				l.light_energy = c.wrote
+				return
+	l.light_energy *= k / was
+
+func _tend_lamps() -> void:
+	for l in _scaled.keys():
+		if not is_instance_valid(l):
+			_scaled.erase(l)
+			continue
+		var e: Array = _scaled[l]
+		var now: float = l.get_meta("energy", -1.0)
+		if now != float(e[1]):      # the room set it afresh (a new hour, the weather): scale what it set
+			e[1] = now
+			l.light_energy = now * float(e[0])
+
+## the room's sound beds dip by db (0 = as the room has them), over about `secs`
+func duck_beds(db: float, secs := 0.5) -> void:
+	_duck_to = minf(db, 0.0)
+	_duck_rate = absf(_duck_to - _duck) / maxf(0.05, secs) + 0.01
+
+func _tend_beds(dt: float) -> void:
+	if room.air == null or not (room.air.get("beds") is Array):
+		return
+	if _duck == 0.0 and _duck_to == 0.0 and _bed_wrote.is_empty():
+		return
+	_duck = move_toward(_duck, _duck_to, _duck_rate * dt)
+	var seen := {}
+	for b in room.air.beds:
+		if not (b is Array) or b.is_empty() or not is_instance_valid(b[0]):
+			continue
+		var p: AudioStreamPlayer = b[0]
+		seen[p] = true
+		var was: Array = _bed_wrote.get(p, [p.volume_db, INF])
+		if absf(p.volume_db - float(was[1])) > 0.001:      # set afresh (a fade, a new hour): that is its own level now
+			was[0] = p.volume_db
+		was[1] = float(was[0]) + _duck
+		p.volume_db = was[1]
+		_bed_wrote[p] = was
+	for p in _bed_wrote.keys():
+		if not seen.has(p):
+			_bed_wrote.erase(p)
+	if _duck == 0.0 and _duck_to == 0.0:
+		_bed_wrote.clear()
+
+## a key prompt on the room's hint card ("C   sit down"), for this frame, when the room is not already offering one
+func prompt(text: String) -> void:
+	_prompt = text
+
+func _show_prompt() -> void:
+	if _prompt == "" or room.get("hint") == null or room.hint.text != "" or room.panel.visible:
+		return
+	var p = room.player
+	if p.held or not p.seat.is_empty() or not p.ride.is_empty():
+		return
+	load("res://scripts/subtitles.gd").say_prompt(room.hint, _prompt)
+	room.hint.visible = true
 
 ## the shell's meshes of a part ("wall", "floor", "ceil", "trim", "frame")
 func shell(part: String) -> Array:
 	var out := []
-	for n in room.get_child(0).find_children("*", "MeshInstance3D", true, false):
+	for n in model.find_children("*", "MeshInstance3D", true, false):
 		if n.get_meta("style_part", "") == part:
 			out.append(n)
 	return out

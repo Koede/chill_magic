@@ -804,7 +804,7 @@ func tick(dt: float) -> void:
 	if not _walls.is_empty():
 		want = minf(want, minf(0.0, _ceiling(p.pos) - 0.2 - float(room.data.eye)))
 	_eye = lerpf(_eye, want, 1.0 - exp(-dt * (5.0 if _pose > 0 else 7.0)))
-	st.eye_offset = _eye - 0.03 + _sp + 0.014 * _lie * sin(_t * 1.1)
+	st.eye_offset = _eye + _sp + 0.014 * _lie * sin(_t * 1.1)      # (the soft floor's own sink, styles.json play.eye, the core adds)
 	# cushions puff when you walk into them
 	for i in _heaps.size():
 		var h := _heaps[i]

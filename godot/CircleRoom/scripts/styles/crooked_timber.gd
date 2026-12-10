@@ -138,11 +138,7 @@ func shape() -> void:
 		_clock_on_wall()
 		_rag_rug()
 		_loose_boards()
-	_weld()
-	# the room's lamps were coloured before this kit was here to be asked: ask again
-	for l in room.data.lights:
-		if l is Dictionary and l.has("color") and room.lights.has(l.n) and not (room.lights[l.n] is DirectionalLight3D):
-			room.set_light(l.n, {"color": l.color})
+	_weld()      # (the room's lamps are coloured again by the core once this is done: style.gd shape())
 
 func _materials() -> void:
 	var tea := Color(0.2, 0.125, 0.07)

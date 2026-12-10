@@ -21,6 +21,9 @@ uniform float near_r = 3.0;
 uniform float near_glow = 0.0;     // extra accent brightness close to near_at
 uniform float pulse = 0.0;         // set by the style each frame (a clock's tick, the moon's phase)
 uniform vec3 centre = vec3(0.0);   // room centre, for rings and star maps
+uniform float lift = 0.0;          // the surface gives off a little of its own colour (emission = tint * lift): dark walls off black at night
+uniform float inlay_rough = 0.3;   // the star map's and the polished floor's inlay: how rough
+uniform float inlay_metal = 0.7;   // and how metal (the polished floor's is all of it, the star map's a third)
 
 varying vec3 wp;
 varying vec3 wn;
@@ -323,8 +326,8 @@ void fragment() {
 		}
 		col = mix(col, accent * (grain == 19 ? 0.85 : 0.75), inlay);
 		em = inlay * (0.12 + 0.6 * near + pulse);
-		m = mix(metal, 0.7, inlay * (grain == 19 ? 1.0 : 0.3));
-		r = mix(rough, 0.3, inlay);
+		m = mix(metal, inlay_metal, inlay * (grain == 19 ? 1.0 : 0.3));
+		r = mix(rough, inlay_rough, inlay);
 		h = 1.0 - inlay * 0.4;
 	} else if (grain == 20) {    // charmed glass in iron glazing bars, misted
 		vec2 size = vec2(0.55, 0.8);
@@ -371,7 +374,7 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(r, 0.3, wet * 0.35), 0.04, 1.0);
 	METALLIC = m;
-	EMISSION = emc * em * glow;
+	EMISSION = emc * em * glow + tint * lift;
 	// the drawn relief, from the height's own slope on screen (no normal pictures)
 	vec3 px = dFdx(VERTEX);
 	vec3 py = dFdy(VERTEX);
