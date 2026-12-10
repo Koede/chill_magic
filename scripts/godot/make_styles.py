@@ -305,7 +305,7 @@ def arch_profile(slug, w, h, n=24):
         lean = math.tan(math.radians(a.get("lean", 0.0)))
         return [(-hw, 0.0), (-hw + lean * h, h), (hw + lean * h, h), (hw, 0.0)]
     if shape == "moongate":
-        r = min(hw, h * 0.5)
+        r = max(hw, min(h * 0.5, 1.25))      # a moon gate is as wide as it is tall: wider than the door it frames
         cy = r + 0.02
         a0 = math.asin(max(-1.0, min(1.0, (0.14 - cy) / r)))
         return [(math.cos(t) * r, cy + math.sin(t) * r) for t in [(math.pi - a0) + (a0 - (math.pi - a0)) * i / n for i in range(n + 1)]]

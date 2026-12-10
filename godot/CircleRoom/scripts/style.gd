@@ -284,7 +284,7 @@ static func arch_points(slug_: String, w: float, h: float, n := 24) -> PackedVec
 			out.append(Vector2(hw, 0.0))
 			return out
 		"moongate":
-			var r := minf(hw, h * 0.5)
+			var r := maxf(hw, minf(h * 0.5, 1.25))      # a moon gate is as wide as it is tall: wider than the door it frames
 			var cy := r + 0.02
 			var a0 := asin(clampf((0.14 - cy) / r, -1.0, 1.0))      # the sill: a low step over
 			for i in n + 1:
@@ -356,3 +356,124 @@ static func arch_mesh(slug_: String, w: float, h: float, thick := 0.22, deep := 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	for v in [a, c, b, a, d, c]:
 		st.add_vertex(v)
+
+# ------------------------------------------------------------------ where two styles meet (brief step 5)
+
+## the line `out` metres outside an arch's inside line (feet stay on the floor)
+static func _offset(p: PackedVector2Array, out: float) -> PackedVector2Array:
+	var q := PackedVector2Array()
+	for i in p.size():
+		var a := p[maxi(0, i - 1)]
+		var b := p[mini(p.size() - 1, i + 1)]
+		var d := (b - a).normalized()
+		var v := p[i] + Vector2(-d.y, d.x) * out
+		if i == 0 or i == p.size() - 1:
+			v = Vector2(p[i].x + (-out if i == 0 else out), 0.0)
+		q.append(v)
+	return q
+
+## a flat band between two lines (inner, outer) from z0 to z1, with its two edges closed
+static func _band(inner: PackedVector2Array, outer: PackedVector2Array, z0: float, z1: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in inner.size() - 1:
+		var a0 := Vector3(inner[i].x, inner[i].y, 0.0)
+		var a1 := Vector3(inner[i + 1].x, inner[i + 1].y, 0.0)
+		var b0 := Vector3(outer[i].x, outer[i].y, 0.0)
+		var b1 := Vector3(outer[i + 1].x, outer[i + 1].y, 0.0)
+		var f := Vector3(0, 0, z1)
+		var k := Vector3(0, 0, z0)
+		_quad(st, a0 + f, a1 + f, b1 + f, b0 + f)
+		_quad(st, a1 + k, a0 + k, b0 + k, b1 + k)
+		_quad(st, a0 + k, a1 + k, a1 + f, a0 + f)
+		_quad(st, b1 + k, b0 + k, b0 + f, b1 + f)
+	st.generate_normals()
+	return st.commit()
+
+static func _skip(i: MeshInstance3D) -> MeshInstance3D:
+	i.set_meta("sight_skip", true)      # the join is only to look at: nobody snags on it, nor swaps rooms in it
+	i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return i
+
+## The join between an older room and a newer one built onto it, at the arch between them (the vistas thread's arches,
+## FWI-331): the arch keeps the older style's shape, and the newer side shows how it was added. arch_node stands on the
+## floor at the middle of the threshold, its local x across the opening and its local +z pointing into the NEWER room;
+## w and h are the opening. Everything is built on the newer side only (0 <= z <= 0.2), with no collision.
+## Returns the join's own node (a child of arch_node), or null when both sides are the same style.
+static func join(arch_node: Node3D, older_: String, newer_: String, w := 1.6, h := 2.7) -> Node3D:
+	if older_ == newer_ or not data().styles.has(older_) or not data().styles.has(newer_):
+		return null
+	var root := Node3D.new()
+	root.name = "join_%s_%s" % [older_, newer_]
+	arch_node.add_child(root)
+	var ns: Dictionary = spec(newer_)
+	var os: Dictionary = spec(older_)
+	var line := arch_points(older_, w, h)
+	var edge := _offset(line, 0.24)      # the older arch's own frame ends about here
+	var wall: Dictionary = ns.wall
+	var add := func(m: Mesh, mat: Material) -> MeshInstance3D:
+		var i := MeshInstance3D.new()
+		i.mesh = m
+		i.material_override = mat
+		root.add_child(i)
+		return _skip(i)
+	var accent: Color = col(ns.accent) if ns.accent != null else col(ns.trim.rgb)
+	match newer_:
+		"crooked-timber":      # a collar of rough stone cut into the timber wall, the boards stopping short of it
+			add.call(_band(edge, _offset(line, 0.46), 0.0, 0.08), surface({"grain": "stone", "rgb": os.wall.rgb, "rough": 0.95}, {"bump": 1.6}))
+			var beam := surface(ns.trim)
+			for sx in [-1.0, 1.0]:
+				var post := BoxMesh.new()
+				post.size = Vector3(0.16, h + 0.5, 0.14)
+				var p: MeshInstance3D = add.call(post, beam)
+				p.position = Vector3(sx * (w * 0.5 + 0.62), (h + 0.5) * 0.5, 0.1)
+				p.rotation.z = deg_to_rad(sx * 2.5)
+		"patchwork", "wild-magic":      # a seam of light where the two were joined (and, for wild magic, stones still loose)
+			var seam := StandardMaterial3D.new()
+			seam.albedo_color = accent
+			seam.emission_enabled = true
+			seam.emission = accent
+			seam.emission_energy_multiplier = 2.2
+			seam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			add.call(_band(edge, _offset(line, 0.29), 0.0, 0.03), seam)
+			if newer_ == "wild-magic":
+				var stone := surface({"grain": "raw", "rgb": ns.wall.rgb, "rough": 0.6}, {"accent": accent, "glow": 0.8})
+				for k in 5:
+					var t := 0.15 + 0.7 * float(k) / 4.0
+					var at := edge[int(t * (edge.size() - 1))]
+					var b := BoxMesh.new()
+					b.size = Vector3(0.22, 0.16, 0.14)
+					var i: MeshInstance3D = add.call(b, stone)
+					i.position = Vector3(at.x * 1.12, at.y + 0.12, 0.16)
+					i.rotation = Vector3(0.3 * k, 0.5 * k, 0.2 * k)
+		"vine-wall":      # the vines grow over the old frame and round its edge
+			var vine := surface({"grain": "leaf", "rgb": ns.wall.rgb, "rough": 0.85}, {"tint2": col(ns.accent) if ns.accent != null else Color(0.8, 0.9, 0.5), "scale": 0.5})
+			var pts := PackedVector3Array()
+			for k in edge.size():
+				pts.append(Vector3(edge[k].x, edge[k].y, 0.07 + 0.03 * sin(k * 1.7)))
+			add.call(load("res://scripts/castle.gd").tube(pts, 0.07, 10), vine)
+		"star-glass", "greenhouse-glass", "moon-silver":      # a slim new frame bolted into the older stone
+			var metal := StandardMaterial3D.new()
+			metal.albedo_color = col(ns.frame.rgb)
+			metal.roughness = float(ns.frame.rough)
+			metal.metallic = float(ns.frame.get("metal", 0.4))
+			add.call(_band(edge, _offset(line, 0.31), 0.0, 0.05), metal)
+		"clockwork":      # a brass plate and a line of rivets over the old masonry
+			var brass := StandardMaterial3D.new()
+			brass.albedo_color = col(ns.trim.rgb)
+			brass.roughness = 0.38
+			brass.metallic = 0.6
+			var band: MeshInstance3D = add.call(_band(edge, _offset(line, 0.36), 0.0, 0.025), brass)
+			var rivet := SphereMesh.new()
+			rivet.radius = 0.018
+			rivet.height = 0.03
+			rivet.radial_segments = 12
+			rivet.rings = 6
+			var mid := _offset(line, 0.30)
+			for k in range(1, mid.size() - 1, 2):
+				var r: MeshInstance3D = add.call(rivet, brass)
+				r.position = Vector3(mid[k].x, mid[k].y, 0.028)
+		_:      # a stepped reveal: the newer wall is a hand's width thinner, so the older stone shows in section
+			add.call(_band(edge, _offset(line, 0.4), 0.0, 0.1), surface({"grain": os.wall.grain, "rgb": os.wall.rgb, "rough": float(os.wall.rough)}))
+			add.call(_band(_offset(line, 0.4), _offset(line, 0.56), 0.0, 0.04), surface(wall))
+	return root
