@@ -31,7 +31,7 @@ jobs:
       matrix:
         group:
           - name: parity, loading and logic
-            checks: "parity:load parity:lines parity:objects parity:interact parity:save"
+            checks: "parity:load parity:lines parity:objects parity:interact parity:save journal"
           - name: parity, bodies and walking
             checks: "parity:anim parity:sit parity:passable parity:bathsteps"
     steps:

@@ -222,7 +222,7 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func zoom_by(steps: float) -> void:
-	fov_goal = clampf(fov_goal * pow(1.12, steps), FOV_NEAR, FOV_FAR)
+	fov_goal = clampf(fov_goal * pow(1.12, steps), FOV_NEAR, maxf(FOV_HOME, minf(FOV_FAR, Settings.view_fov(FOV_FAR)) if Settings.values.limit_sides else FOV_FAR))      # zooming out stops at the wide-screen limit too
 
 # ---------------------------------------------------------------- coming out, going away
 func enter() -> void:

@@ -60,7 +60,10 @@ func _ready() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 16)
-	all.add_child(grid)
+	var body := HBoxContainer.new()      # the settings on the left, the keys beside them: stacked, they were taller than the screen
+	body.add_theme_constant_override("separation", 36)
+	all.add_child(body)
+	body.add_child(grid)
 	for s in SLIDERS:
 		var bar := HSlider.new()
 		bar.min_value = s[2]
@@ -114,7 +117,7 @@ func _ready() -> void:
 	for k in KEYS:
 		for i in 3:
 			keys.add_child(_text(k[i], 14, Color(0.85, 0.85, 0.88)))
-	all.add_child(keys)
+	body.add_child(keys)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 14)
 	all.add_child(buttons)

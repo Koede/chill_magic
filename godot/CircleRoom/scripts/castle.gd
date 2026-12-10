@@ -91,6 +91,9 @@ static func enter(r: Node3D) -> void:
 	var vp := r.get_viewport()
 	var ref: String = vp.get_meta("castle_arrive", "")
 	vp.remove_meta("castle_arrive")
+	for a in Slot.args(r):      # --arrive=room/door: the way in by that door, for the dev tools (view_shots.gd)
+		if ref == "" and a.begins_with("--arrive="):
+			ref = a.trim_prefix("--arrive=")
 	if ref.get_slice("/", 0) == r.id and door(ref).has("arrive"):
 		var a: Array = door(ref).arrive
 		r.player.pos = Vector2(a[0], a[1])

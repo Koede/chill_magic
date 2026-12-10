@@ -31,6 +31,11 @@ func _ready() -> void:
 		var f := ConfigFile.new()
 		if f.load(PATH) == OK:
 			read(f)
+	for a in OS.get_cmdline_user_args():      # for the camera checks, for this run only (never saved)
+		if a.begins_with("--fov="):
+			values.fov = clampf(a.trim_prefix("--fov=").to_float(), 50.0, 95.0)
+		elif a == "--nolimitsides":
+			values.limit_sides = false
 	for k in BUSES:
 		_volume(k)
 	if values.fullscreen:
