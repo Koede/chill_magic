@@ -181,7 +181,6 @@ func _environment() -> void:
 
 func _camera() -> void:
 	cam = Camera3D.new()
-	cam.fov = 68.0
 	cam.near = 0.03
 	cam.far = 9000.0
 	add_child(cam)
@@ -630,7 +629,7 @@ func _place() -> void:
 	var b := sin(bob) * 0.012 if seated.is_empty() else 0.0
 	cam.position = Vector3(pos.x, eye + floor_y + b, pos.y)
 	cam.rotation = Vector3(pitch, yaw, 0)
-	var want := 18.0 if zooming else 68.0
+	var want := 18.0 if zooming else Settings.view_fov(68.0)
 	cam.fov = lerpf(cam.fov, want, 0.2)
 	sea.position.x = cam.position.x
 	sea.position.z = cam.position.z
