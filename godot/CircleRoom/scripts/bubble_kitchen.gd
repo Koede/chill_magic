@@ -1219,9 +1219,19 @@ func _logs(t: Transform3D, y: float, z: float) -> void:
 		c.radial_segments = 10
 		c.rings = 1
 		mi.mesh = c
-		mi.set_surface_override_material(0, _burnt_m if l[4] else _bark_m)
-		mi.set_surface_override_material(1, _burnt_m if l[4] else _end_m)
-		mi.set_surface_override_material(2, _burnt_m if l[4] else _end_m)
+		mi.material_override = _burnt_m if l[4] else _bark_m
+		for sgn in [-1.0, 1.0]:      # the sawn ends, a thin disc each (a cylinder mesh is one surface, so one material)
+			var disc := MeshInstance3D.new()
+			var dm := CylinderMesh.new()
+			dm.height = 0.002
+			dm.top_radius = l[3] * (0.92 if sgn > 0.0 else 1.0)
+			dm.bottom_radius = dm.top_radius
+			dm.radial_segments = 10
+			dm.rings = 1
+			disc.mesh = dm
+			disc.material_override = _burnt_m if l[4] else _end_m
+			disc.position = Vector3(0, sgn * (l[2] * 0.5 + 0.0008), 0)
+			mi.add_child(disc)
 		add_child(mi)
 		mi.global_transform = base * Transform3D(Basis(Vector3.UP, l[1]) * Basis(Vector3.BACK, PI * 0.5), l[0])
 
