@@ -293,6 +293,53 @@ def older(a, b):
     return a if STYLES[a]["era"] <= STYLES[b]["era"] else b
 
 
+def arch_profile(slug, w, h, n=24):
+    """The inside line of a style's arch, w wide and h high: [(x, y), ...] from the left foot over the top to the right
+    foot (x across the opening from -w/2 to w/2, y up from the floor). The same shapes as style.gd arch_points(), so an
+    arch baked into a room's model and one built at run time agree."""
+    import math
+    a = STYLES[slug]["arch"]
+    shape, sh = a["shape"], h * a.get("spring", 0.62)
+    rise, hw = h - sh, w / 2.0
+    if shape in ("trilithon", "timber"):
+        lean = math.tan(math.radians(a.get("lean", 0.0)))
+        return [(-hw, 0.0), (-hw + lean * h, h), (hw + lean * h, h), (hw, 0.0)]
+    if shape == "moongate":
+        r = min(hw, h * 0.5)
+        cy = r + 0.02
+        a0 = math.asin(max(-1.0, min(1.0, (0.14 - cy) / r)))
+        return [(math.cos(t) * r, cy + math.sin(t) * r) for t in [(math.pi - a0) + (a0 - (math.pi - a0)) * i / n for i in range(n + 1)]]
+    out = [(-hw, 0.0)]
+    for i in range(n + 1):
+        u = -1.0 + 2.0 * i / n
+        if shape in ("lancet", "pointed", "patch"):
+            k = 2.2 if shape == "lancet" else 1.0
+            if shape == "patch" and u < 0.0:
+                y = math.sqrt(max(0.0, 1.0 - u * u))
+            else:
+                rr = 1.0 + k
+                y = math.sqrt(max(0.0, rr * rr - (abs(u) + k) ** 2)) / math.sqrt(rr * rr - k * k)
+        elif shape == "tudor":
+            y = 0.72 * max(0.0, 1.0 - abs(u) ** 2.6) ** 0.5 + 0.28 * (1.0 - abs(u))
+        elif shape == "segmental":
+            y = (math.sqrt(max(0.0, 1.0 - u * u * 0.84)) - 0.4) / 0.6
+        elif shape == "ellipse":
+            y = max(0.0, 1.0 - abs(u) ** 2.8) ** (1.0 / 2.8)
+        elif shape == "cave":
+            y = math.sqrt(max(0.0, 1.0 - u * u)) * (1.0 + 0.07 * math.sin(u * 9.0 + 1.3) + 0.05 * math.sin(u * 23.0))
+        else:
+            y = math.sqrt(max(0.0, 1.0 - u * u))
+        x = u * hw * ((1.0 + 0.04 * math.sin(u * 13.0 + 0.4)) if shape == "cave" else 1.0)
+        out.append((x, sh + y * rise))
+    out.append((hw, 0.0))
+    return out
+
+
+def link_style(a, b, layout=None):
+    """The style of the arch between rooms a and b: the older room's (the newer was built onto it)."""
+    return older(style_of(a, layout), style_of(b, layout))
+
+
 def _json_style(slug):
     s = json.loads(json.dumps(STYLES[slug]))
     s["slug"] = slug
