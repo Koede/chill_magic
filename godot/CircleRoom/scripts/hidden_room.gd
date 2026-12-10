@@ -132,6 +132,8 @@ func found(line: String) -> void:
 	if not Disc.memory.found.has("hidden_" + id):
 		Disc.memory.found["hidden_" + id] = true
 		room.keep(line)
+		if ResourceLoader.exists("res://scripts/journal.gd"):      # the desk journal (camera thread, PR #282): a dated entry for the place
+			load("res://scripts/journal.gd").place(room, id, str(room.data.title))
 		save()
 
 ## a keepsake for the curio shelf in your tower room, once
