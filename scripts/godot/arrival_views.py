@@ -55,7 +55,9 @@ def apply(out, dry):
                     continue
                 if room == "entrance-hall" and k.startswith(STAIR):
                     continue
-                if v["free_now"] < WALL or v["score_best"] - v["score_now"] >= GAIN:
+                if not v.get("floor_best", True):
+                    continue      # no turn on the spot has floor ahead of it: leave it (castle_check.gd, "you face into the room")
+                if v["free_now"] < WALL or not v.get("floor_now", True) or v["score_best"] - v["score_now"] >= GAIN:
                     turn = abs(math.degrees(math.remainder(v["best"] - v["now"], math.tau)))
                     if turn < 1.0 or turn > TURN:
                         continue

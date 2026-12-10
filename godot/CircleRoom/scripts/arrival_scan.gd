@@ -43,7 +43,7 @@ func _ready() -> void:
 			if sc > best_score + 0.001:
 				best_score = sc
 				best = yaw
-		result[k] = {"now": now, "best": best, "free_now": _free(now), "free_best": _free(best), "score_now": _score(now), "score_best": best_score, "spot": [a[0], a[1], a[3]]}
+		result[k] = {"now": now, "best": best, "free_now": _free(now), "free_best": _free(best), "floor_now": _floor_ahead(now), "floor_best": _floor_ahead(best), "score_now": _score(now), "score_best": best_score, "spot": [a[0], a[1], a[3]]}
 		print("ARRIVAL %s/%s now %d° (free %.1f m, score %.1f)  best %d° (free %.1f m, score %.1f)" % [room.id, k, roundi(rad_to_deg(now)), _free(now), _score(now), roundi(rad_to_deg(best)), _free(best), best_score])
 	if out != "":
 		DirAccess.make_dir_recursive_absolute(out.get_base_dir())
@@ -53,6 +53,13 @@ func _ready() -> void:
 
 func _free(yaw: float) -> float:
 	return minf(REACH, me._free_ahead(me.pos, yaw))
+
+func _floor_ahead(yaw: float) -> bool:
+	var ahead := Vector2(-sin(yaw), -cos(yaw))
+	for k in range(1, 13):
+		if not me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level):
+			return false
+	return true
 
 func _score(yaw: float) -> float:
 	var rays := []
@@ -65,6 +72,8 @@ func _score(yaw: float) -> float:
 	for f in rays:
 		mean += f / rays.size()
 	var score := mean + 0.5 * _free(yaw)
+	if not _floor_ahead(yaw):
+		score -= 12.0      # no floor to walk onto: a table, a rail or a wall at your feet (castle_check.gd asks for a metre)
 	if _free(yaw) < 2.0:
 		score -= 8.0      # a wall in your face
 	elif near < 0.9:
