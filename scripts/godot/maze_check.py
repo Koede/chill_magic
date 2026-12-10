@@ -68,8 +68,6 @@ def reach(start):
     return seen
 from_hall = reach("entrance-hall")
 for rid in mazes:
-    if rid == "attic":      # the hatch in the bedroom ceiling (the circle room, which is not in this graph) is its only way in and out
-        continue
     ok(f"{rid}: reachable from the Entrance Hall on foot", rid in from_hall)
     ok(f"{rid}: and you can get back to the Entrance Hall", "entrance-hall" in reach(rid))
 for rid in ("kitchen", "laundry", "infirmary", "boathouse", "post-room", "cove-hut"):
