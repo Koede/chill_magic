@@ -24,8 +24,8 @@ signal band_changed(old: int, now: int)
 const UP := 0.45          # the most you climb in one move onto a floor (a step is 0.17)
 const DOWN := 0.7
 const SEEN := [-14.0, 16.0]   # the bands built into view, below and above your feet
-const MIST_UP := [6.0, 8.0, 10.0, 12.5, 15.0]
-const MIST_DOWN := [-5.0, -7.0, -9.0, -11.5, -14.0]
+const MIST_UP := [5.0, 6.2, 7.4, 8.6, 9.8, 11.0, 12.4, 14.0, 16.0]
+const MIST_DOWN := [-4.5, -5.6, -6.7, -7.8, -9.0, -10.3, -11.8, -13.5]
 const THICK := 0.38       # the stair's stone, tread to soffit
 
 var room: Node3D
@@ -507,6 +507,14 @@ func _hall_arch() -> void:
 	wall.name = "west wall"
 	var sur := Castle.part(room, Castle.surround(float(a.w), float(a.top), 0.2, 0.1), Castle.mat("stone"), Vector3(0, 0, float(a.z)))
 	sur.rotation.y = PI / 2.0
+	# where the stair was cut in beside the older Portrait Hall door: one stone pier between the two, with its plinth and capital,
+	# so they read as two openings of different times leaning on one pier (worked out with the vistas thread)
+	var stone := Castle.mat("stone")
+	var pz0 := float(a.z) + float(a.w) / 2.0 + 0.2
+	var pz1 := 4.42
+	Castle.box(room, Vector3(-0.02, 0.0, pz0), Vector3(0.15, 4.5, pz1), stone)
+	Castle.box(room, Vector3(-0.02, 0.0, pz0 - 0.04), Vector3(0.21, 0.32, pz1 + 0.04), stone)
+	Castle.box(room, Vector3(-0.02, 4.5, pz0 - 0.05), Vector3(0.23, 4.68, pz1 + 0.05), stone)
 	# the passage through the two walls, floored and lined
 	Castle.box(room, Vector3(-1.3, -0.3, z0), Vector3(0.02, 0.0, z1), Castle.mat("stone"))
 	Castle.plaque(room, "The Great Stair", Vector3(0.11, float(a.top) + 0.5, float(a.z)), 90.0)
@@ -586,7 +594,7 @@ func _mist() -> void:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var last := (k == MIST_UP.size() - 1) or (k == MIST_UP.size() + MIST_DOWN.size() - 1)
-		m.albedo_color = Color(0.72, 0.76, 0.82, 0.96 if last else 0.3) if up else Color(0.16, 0.15, 0.17, 0.97 if last else 0.32)
+		m.albedo_color = Color(0.74, 0.77, 0.82, 0.97 if last else 0.13) if up else Color(0.15, 0.14, 0.16, 0.98 if last else 0.15)
 		var i := MeshInstance3D.new()
 		i.mesh = disc
 		i.material_override = m
@@ -724,7 +732,8 @@ func _prop(l: Dictionary, th: Dictionary, at: Vector3) -> void:
 		"kettle":      # a pot-belly stove with the kettle on it
 			var stove := Castle.lathe([Vector2(0, 0), Vector2(0.28, 0), Vector2(0.34, 0.3), Vector2(0.32, 0.75), Vector2(0.22, 0.85), Vector2(0, 0.86)], 18)
 			Castle.part(g, stove, iron)
-			Castle.rod(g, Vector3(0, 0.85, 0), Vector3(0, 3.0, 0), 0.07, iron, 10)
+			Castle.rod(g, Vector3(0, 0.85, 0), Vector3(0, 2.1, 0), 0.07, iron, 10)
+			Castle.rod(g, Vector3(0, 2.1, 0), Vector3(0, 2.1, -0.75), 0.07, iron, 10)      # and into the wall
 			var glow := Castle.plain(Color(1.0, 0.45, 0.15), 0.5, 2.5)
 			Castle.box(g, Vector3(-0.1, 0.25, 0.27), Vector3(0.1, 0.42, 0.33), glow)
 			var kt := Castle.lathe([Vector2(0, 0), Vector2(0.11, 0), Vector2(0.13, 0.08), Vector2(0.1, 0.16), Vector2(0.03, 0.2), Vector2(0, 0.21)], 14)
@@ -823,8 +832,9 @@ func _process(dt: float) -> void:
 	for w in walls:
 		w.node.visible = w.y1 > y + SEEN[0] and w.y0 < y + SEEN[1]
 	# the mist, a few metres above and below you, inside the shaft only
+	var thick := 0.55 if (band >= 0 and str(L[band].id) == "cloud") else 1.0      # in the Cloud the mist comes close
 	for m in mists:
-		var my: float = y + float(m.get_meta("off")) + 1.6
+		var my: float = y + float(m.get_meta("off")) * thick + 1.6
 		m.position.y = my
 		m.visible = my < float(S.top) - 0.5 and my > float(S.bottom) + 0.2
 	# the lanterns: the ones near you lit, brighter ahead (above) than behind; candles at night

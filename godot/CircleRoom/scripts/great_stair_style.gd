@@ -8,6 +8,8 @@ extends RefCounted
 ##        root (the band's Node3D), parts: {tread, riser, soffit, string, rail, wall, floor, ceiling} (their MeshInstance3Ds)}
 
 const Castle := preload("res://scripts/castle.gd")
+const Dress := preload("res://scripts/entrance_dress.gd")
+static var _plaster: Material = null
 
 ## add the band's own look to its root (props, hangings, trims). Called once, after the stonework is built.
 static func dress(_stair: Node3D, _band: Dictionary) -> void:
@@ -18,8 +20,10 @@ static func mat(_band: Dictionary, part: String) -> Material:
 	match part:
 		"rail":
 			return Castle.mat("oak")
-		"wall", "ceiling":
-			return Castle.mat("plaster")
+		"wall", "ceiling":      # the hall's own trowelled plaster, carried on up the shaft
+			if _plaster == null:
+				_plaster = Dress.plaster_mat()
+			return _plaster
 		_:
 			return Castle.mat("stone")
 

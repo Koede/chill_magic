@@ -316,7 +316,6 @@ def stair_table(lands):
         if L.get("crown"):
             b = (mid + 60) % 360
             shots.append(shot("stair_crown", b, 6.0, TOP + 1.62, b, 40.0, TOP - 6.0))
-            shots.append(shot("crown_well", b + 180, 3.4, TOP + 1.62, b + 180, -1.0, TOP - 16.0))
             continue
         shots.append(shot("landing_" + L["id"], mid - 30, R_LINE, L["y"] + 1.62, mid + 25, R_WALL, L["y"] + 1.6))
     shots.append(dict(name="stair_mid", eye=next(s for s in shots if s["name"] == "landing_wren")["eye"], look=[CENTRE[0], 22.0, CENTRE[1]]))

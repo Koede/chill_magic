@@ -70,21 +70,15 @@ static func wall(st: SurfaceTool, c: Vector2, r: float, thick: float, a0: float,
 	for o in holes:
 		if o.top <= y0 or o.sill >= y1:
 			continue
-		var mid: float = o.b
-		while mid < a0 - 180.0:
-			mid += 360.0
-		while mid > a0 + 180.0:
-			mid -= 360.0
-		if mid + o.w / 2.0 * per < a0 or mid - o.w / 2.0 * per > a1:
-			if mid + 360.0 - o.w / 2.0 * per <= a1:
-				mid += 360.0
-			else:
+		for turn in [-360.0, 0.0, 360.0]:      # a hole across north (0) is cut on both sides of it
+			var mid: float = fposmod(float(o.b), 360.0) + turn
+			if mid + o.w / 2.0 * per < a0 or mid - o.w / 2.0 * per > a1:
 				continue
-		var h = o.duplicate()
-		h.mid = mid
-		live.append(h)
-		for k in Castle.SEG + 1:
-			cuts.append(clampf(mid + per * o.w * (-0.5 + 0.5 * (1.0 - cos(PI * k / Castle.SEG))), a0, a1))
+			var h: Dictionary = o.duplicate()
+			h.mid = mid
+			live.append(h)
+			for k in Castle.SEG + 1:
+				cuts.append(clampf(mid + per * o.w * (-0.5 + 0.5 * (1.0 - cos(PI * k / Castle.SEG))), a0, a1))
 	cuts.sort()
 	var curve := func(o: Dictionary, b: float) -> float:
 		if not o.get("arch", true):
