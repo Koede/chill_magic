@@ -1113,6 +1113,9 @@ def build(rid, r):
             g.box("prop_" + nm.replace(" ", "_"), x, y0 + h / 2, z, w, h, d, hexc(col), rough=0.85)
             if y0 < 0.9 and h > 0.3:
                 solids.append((x - w / 2, z - d / 2, x + w / 2, z + d / 2))
+        elif kind == "solid":      # somewhere you cannot walk, with nothing built there (a hidden room's script draws it)
+            _, x0, z0, x1, z1 = p
+            solids.append((x0, z0, x1, z1))
         elif kind == "floatlamp":
             _, x, z = p
             y = 1.7
@@ -1201,7 +1204,7 @@ def build(rid, r):
                     "steps": [step]})
     for seat in r.get("seats", []):      # seats you really sit on (make_simple_rooms.sit_ix)
         ix.append(M.sit_ix(*seat))
-    first = doors_json[r["doors"][0][0]]["arrive"]
+    first = doors_json[r["doors"][0][0]]["arrive"] if r["doors"] else r["spawn"]      # a hidden room has no door: you come in by its hidden way
     kit = "court" if court else "halls"
     moods = []
     start = {"exposure": 1.0, "bg": [0.03, 0.025, 0.02]}
@@ -1227,7 +1230,10 @@ def build(rid, r):
     scene = f'[gd_scene load_steps=2 format=3]\n\n[ext_resource type="Script" path="res://scripts/wing.gd" id="1"]\n\n[node name="{rid}" type="Node3D"]\nscript = ExtResource("1")\nid = "{rid}"\n'
     (GAME / "scenes/wings" / f"{rid}.tscn").write_text(scene)
     print(rid, f"{W}x{D}", len(r["props"]), "props", len(doors_json), "doors", len(r["things"]), "things")
-    return {"title": r["title"], "live": True, "maze": True, "scene": f"res://scenes/wings/{rid}.tscn", "at": r["at"], "size": [W, H, D], "doors": doors_json}
+    out = {"title": r["title"], "live": True, "maze": True, "scene": f"res://scenes/wings/{rid}.tscn", "at": r["at"], "size": [W, H, D], "doors": doors_json}
+    if r.get("hidden"):      # a hidden room (hidden_rooms.py): no doors, reached only by its way in data/passages.json
+        out.update(maze=False, hidden=True)
+    return out
 
 
 # ---------------------------------------------------------------- the rest of the castle
@@ -1261,6 +1267,9 @@ import labyrinth_rooms      # the labyrinth overhaul: squeezes, grand halls, new
 ROOMS.update(labyrinth_rooms.ROOMS)
 labyrinth_rooms.wire(ROOMS)
 hub_rooms.AT.update(labyrinth_rooms.AT)
+import hidden_rooms      # milestone 4: the castle's discoveries as small hidden rooms, each with one working thing (FWI-326)
+ROOMS.update(hidden_rooms.ROOMS)
+hub_rooms.AT.update(hidden_rooms.AT)
 PATCH.update({
  ("entrance-hall", "dining"): dict(to="portrait-hall/hall", label="go west to the Portrait Hall", sign="The Portrait Hall"),
  ("entrance-hall", "cloister"): dict(to="east-hall/hall", label="go east to the East Hall", sign="The East Hall", live=True),
@@ -1382,3 +1391,4 @@ if __name__ == "__main__":
         if rid not in EXPORTED:
             out[rid] = build(rid, r)
     merge(out)
+    hidden_rooms.write_ways()

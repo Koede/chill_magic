@@ -4948,6 +4948,168 @@
      "label": "crawl in behind the old trunk"
     }
    }
+  },
+  "tune-barrel": {
+   "title": "The Tune Barrel",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/tune-barrel.tscn",
+   "at": [
+    32.0,
+    10.4,
+    -4.6
+   ],
+   "size": [
+    6.0,
+    4.2,
+    6.0
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "adjourned-game": {
+   "title": "The Adjourned Game",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/adjourned-game.tscn",
+   "at": [
+    40.4,
+    7.6,
+    2.0
+   ],
+   "size": [
+    2.6,
+    2.6,
+    3.8
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "playhouse": {
+   "title": "The Understairs Playhouse",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/playhouse.tscn",
+   "at": [
+    6.2,
+    -3.2,
+    -4.0
+   ],
+   "size": [
+    6.0,
+    4.5,
+    9.0
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "vine-house": {
+   "title": "The Vine House",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/vine-house.tscn",
+   "at": [
+    43.0,
+    0.0,
+    -36.2
+   ],
+   "size": [
+    9.0,
+    3.4,
+    2.8
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "cove-lamp": {
+   "title": "The Cove Lamp",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/cove-lamp.tscn",
+   "at": [
+    -7.0,
+    -2.6,
+    26.0
+   ],
+   "size": [
+    3.6,
+    3.4,
+    3.6
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "seal-slip": {
+   "title": "The Seal Slip",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/seal-slip.tscn",
+   "at": [
+    16.0,
+    -9.0,
+    30.0
+   ],
+   "size": [
+    7.0,
+    3.0,
+    6.0
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "tube-exchange": {
+   "title": "The Speaking-Tube Exchange",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/tube-exchange.tscn",
+   "at": [
+    17.0,
+    0.0,
+    5.6
+   ],
+   "size": [
+    2.6,
+    3.0,
+    5.0
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "hour-bay": {
+   "title": "The Hour Bay",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/hour-bay.tscn",
+   "at": [
+    -51.0,
+    4.8,
+    -16.6
+   ],
+   "size": [
+    3.0,
+    3.2,
+    3.0
+   ],
+   "doors": {},
+   "hidden": true
+  },
+  "weather-bellows": {
+   "title": "The Weather Bellows",
+   "live": true,
+   "maze": false,
+   "scene": "res://scenes/wings/weather-bellows.tscn",
+   "at": [
+    -17.4,
+    0.0,
+    13.0
+   ],
+   "size": [
+    5.0,
+    3.6,
+    4.0
+   ],
+   "doors": {},
+   "hidden": true
   }
  },
  "door_rooms_about": "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82)."

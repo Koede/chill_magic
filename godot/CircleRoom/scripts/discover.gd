@@ -118,6 +118,9 @@ func setup(r, id: String) -> void:
 		add_child(quests)
 		quests.setup(self)
 	print("DISCOVER %s: %d things, %d secrets, %d spots left" % [id, entries.size(), secrets.size(), _left()])
+	var hours: Node = load("res://scripts/hidden_hours.gd").new()      # the hidden rooms' reach: your tune on the bells, the patchwork sky
+	hours.room = get_parent()
+	add_child(hours)
 	if Slot.has(self, "--discovertest"):
 		add_child(load("res://scripts/discover_check.gd").new())
 	if Slot.has(self, "--taletest"):

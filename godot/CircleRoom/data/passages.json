@@ -1,27 +1,495 @@
-{"about": "Hidden ways between far rooms (scripts/passages.gd). A link joins two rooms; each end is in that room's own coordinates: at [x, z] where it sits in the wall, face the way it looks into the room (degrees, 0 = +z, 90 = +x), kind jib (a flush panel that swings in) or hatch (a lift door that slides up), mat/color what it is made of. You come out a step and a half in front of it unless an end says arrive.",
+{
+ "about": "Hidden ways between far rooms (scripts/passages.gd). A link joins two rooms; each end is in that room's own coordinates: at [x, z] where it sits in the wall, face the way it looks into the room (degrees, 0 = +z, 90 = +x), kind jib (a flush panel that swings in) or hatch (a lift door that slides up), mat/color what it is made of. You come out a step and a half in front of it unless an end says arrive.",
  "links": [
- {"id": "servants", "name": "The Servants' Passage", "journal": "A servants' passage between the Dining Hall and the Library, so that supper never has to cross the Entrance Hall.",
-  "through": "The panel closes behind you. A narrow stair of worn boards, a smell of beeswax and bread, and somewhere a lantern someone keeps lit.",
-  "arrive_say": "You step out of the panelling. Nobody saw. The wall looks entirely innocent.",
-  "ends": {
-   "dining-hall": {"kind": "jib", "at": [0.0, 6.0], "face": 90, "lower": 1.22, "upper": "plaster", "opens": "The rosette turns under your thumb. The panel gives, and a warm draught smelling of beeswax and bread comes out."},
-   "library": {"kind": "jib", "books": true, "at": [8.62, 7.0], "face": -90, "color": [0.33, 0.2, 0.1], "opens": "A book that is not a book tips towards you. The bookcase swings in, and a draught smelling of beeswax and bread comes out."}}},
- {"id": "dumbwaiter", "name": "The Dumbwaiter", "journal": "A dumbwaiter between the Greenhouse and the Dining Hall, so that herbs reach the kitchen fresh. It will carry one very determined student.",
-  "through": "You fold yourself in with the basil. The rope sings, the car sways, and the shaft smells of bread, then of earth.",
-  "arrive_say": "A little bell rings as the car stops. The hatch slides up on its own, politely.",
-  "ends": {
-   "dining-hall": {"kind": "hatch", "at": [5.0, 7.98], "face": 180, "sill": 0.9, "opens": "The hatch slides up on its cords. A dark shaft, a rope as thick as a wrist, a plank car. It is clearly big enough for you."},
-   "greenhouse": {"kind": "hatch", "at": [2.47, -4.29], "face": -30, "sill": 0.15, "high": 0.75, "color": [0.45, 0.38, 0.28], "opens": "The little hatch slides up. Under the staging, a rope, a plank car and the smell of bread, very far below."}}},
- {"id": "hoist", "name": "The Gardener's Hoist", "journal": "Tobiah's hoist, from the Overgrown Garden up the Star Tower to the Observatory, for when the star-melons ripen. Do not tell him you rode it.",
-  "through": "Tobiah's rope hoist takes your weight with a sigh. Up and up through the stone, and the air gets thin, and cold, and starry.",
-  "arrive_say": "The hoist bumps to a stop. Somewhere below, a gardener is whistling and does not know you are up here.",
-  "ends": {
-   "garden": {"kind": "hatch", "at": [7.2, 3.05], "face": 0, "sill": 0.3, "color": [0.35, 0.25, 0.17], "opens": "Behind the ivy, a wooden hatch slides up. A rope, a plank, and a smell of cold stone."},
-   "observatory": {"kind": "hatch", "at": [-3.2, 3.2], "face": 135, "sill": 0.3, "color": [0.4, 0.3, 0.2], "opens": "The little hatch slides up. A rope, a plank, and a long way down."}}},
- {"id": "longway", "name": "The Long Way Round", "journal": "The Long Way Round: a passage from the Potion Lab to the Overgrown Garden that is longer than the castle is wide.",
-  "through": "The passage goes on much longer than the castle is wide. You decide not to think about it. The floor is warm; the walls hum, a little, in approval.",
-  "arrive_say": "You come out through the ivy. You have walked right across the castle, and Pip is already here, looking smug.",
-  "ends": {
-   "potion-lab": {"kind": "jib", "at": [3.76, -1.37], "face": -70, "wide": 0.8, "color": [0.4, 0.36, 0.3], "opens": "A stone in the wall is a rosette in disguise. A door-shaped piece of the wall swings in, and the air beyond is green and cool."},
-   "garden": {"kind": "jib", "at": [11.5, 3.05], "face": 0, "color": [0.32, 0.22, 0.15], "opens": "Under the ivy, a door-shaped piece of wall swings in. The air beyond smells of mint and a faint burning."}}}
-]}
+  {
+   "id": "servants",
+   "name": "The Servants' Passage",
+   "journal": "A servants' passage between the Dining Hall and the Library, so that supper never has to cross the Entrance Hall.",
+   "through": "The panel closes behind you. A narrow stair of worn boards, a smell of beeswax and bread, and somewhere a lantern someone keeps lit.",
+   "arrive_say": "You step out of the panelling. Nobody saw. The wall looks entirely innocent.",
+   "ends": {
+    "dining-hall": {
+     "kind": "jib",
+     "at": [
+      0.0,
+      6.0
+     ],
+     "face": 90,
+     "lower": 1.22,
+     "upper": "plaster",
+     "opens": "The rosette turns under your thumb. The panel gives, and a warm draught smelling of beeswax and bread comes out."
+    },
+    "library": {
+     "kind": "jib",
+     "books": true,
+     "at": [
+      8.62,
+      7.0
+     ],
+     "face": -90,
+     "color": [
+      0.33,
+      0.2,
+      0.1
+     ],
+     "opens": "A book that is not a book tips towards you. The bookcase swings in, and a draught smelling of beeswax and bread comes out."
+    }
+   }
+  },
+  {
+   "id": "dumbwaiter",
+   "name": "The Dumbwaiter",
+   "journal": "A dumbwaiter between the Greenhouse and the Dining Hall, so that herbs reach the kitchen fresh. It will carry one very determined student.",
+   "through": "You fold yourself in with the basil. The rope sings, the car sways, and the shaft smells of bread, then of earth.",
+   "arrive_say": "A little bell rings as the car stops. The hatch slides up on its own, politely.",
+   "ends": {
+    "dining-hall": {
+     "kind": "hatch",
+     "at": [
+      5.0,
+      7.98
+     ],
+     "face": 180,
+     "sill": 0.9,
+     "opens": "The hatch slides up on its cords. A dark shaft, a rope as thick as a wrist, a plank car. It is clearly big enough for you."
+    },
+    "greenhouse": {
+     "kind": "hatch",
+     "at": [
+      2.47,
+      -4.29
+     ],
+     "face": -30,
+     "sill": 0.15,
+     "high": 0.75,
+     "color": [
+      0.45,
+      0.38,
+      0.28
+     ],
+     "opens": "The little hatch slides up. Under the staging, a rope, a plank car and the smell of bread, very far below."
+    }
+   }
+  },
+  {
+   "id": "hoist",
+   "name": "The Gardener's Hoist",
+   "journal": "Tobiah's hoist, from the Overgrown Garden up the Star Tower to the Observatory, for when the star-melons ripen. Do not tell him you rode it.",
+   "through": "Tobiah's rope hoist takes your weight with a sigh. Up and up through the stone, and the air gets thin, and cold, and starry.",
+   "arrive_say": "The hoist bumps to a stop. Somewhere below, a gardener is whistling and does not know you are up here.",
+   "ends": {
+    "garden": {
+     "kind": "hatch",
+     "at": [
+      7.2,
+      3.05
+     ],
+     "face": 0,
+     "sill": 0.3,
+     "color": [
+      0.35,
+      0.25,
+      0.17
+     ],
+     "opens": "Behind the ivy, a wooden hatch slides up. A rope, a plank, and a smell of cold stone."
+    },
+    "observatory": {
+     "kind": "hatch",
+     "at": [
+      -3.2,
+      3.2
+     ],
+     "face": 135,
+     "sill": 0.3,
+     "color": [
+      0.4,
+      0.3,
+      0.2
+     ],
+     "opens": "The little hatch slides up. A rope, a plank, and a long way down."
+    }
+   }
+  },
+  {
+   "id": "longway",
+   "name": "The Long Way Round",
+   "journal": "The Long Way Round: a passage from the Potion Lab to the Overgrown Garden that is longer than the castle is wide.",
+   "through": "The passage goes on much longer than the castle is wide. You decide not to think about it. The floor is warm; the walls hum, a little, in approval.",
+   "arrive_say": "You come out through the ivy. You have walked right across the castle, and Pip is already here, looking smug.",
+   "ends": {
+    "potion-lab": {
+     "kind": "jib",
+     "at": [
+      3.76,
+      -1.37
+     ],
+     "face": -70,
+     "wide": 0.8,
+     "color": [
+      0.4,
+      0.36,
+      0.3
+     ],
+     "opens": "A stone in the wall is a rosette in disguise. A door-shaped piece of the wall swings in, and the air beyond is green and cool."
+    },
+    "garden": {
+     "kind": "jib",
+     "at": [
+      11.5,
+      3.05
+     ],
+     "face": 0,
+     "color": [
+      0.32,
+      0.22,
+      0.15
+     ],
+     "opens": "Under the ivy, a door-shaped piece of wall swings in. The air beyond smells of mint and a faint burning."
+    }
+   }
+  },
+  {
+   "id": "hr_tune-barrel",
+   "name": "The Bell Works Ladder",
+   "journal": "Found the ladder behind the sixth rope in the Ringers' Nook, up into the bell works: the Tune Barrel.",
+   "through": "Rungs worn hollow by ringers' boots, and the bells humming in the dark all round you as you climb.",
+   "arrive_say": "You come up into the bell works. The barrel waits on its spindle, half its holes empty.",
+   "ends": {
+    "ringers-nook": {
+     "kind": "jib",
+     "at": [
+      3.6,
+      2.1
+     ],
+     "face": -90,
+     "wide": 0.8,
+     "high": 1.9,
+     "color": [
+      0.32,
+      0.24,
+      0.16
+     ],
+     "find": "pull the rope that rings nothing",
+     "go": "climb the ladder into the bell works",
+     "opens": "The sixth rope, tied to no bell, pulls a pin somewhere above. A plank door in the panelling swings in on a ladder going up into the dark, and the air smells of oil and old brass."
+    },
+    "tune-barrel": {
+     "kind": "jib",
+     "at": [
+      3.0,
+      6.0
+     ],
+     "face": 180,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_adjourned-game",
+   "name": "The Bay Behind the Oilskins",
+   "journal": "Found the bay behind the oilskin pegs in the Gull Turret, where a game has been adjourned for three hundred years.",
+   "through": "Oilskins brush your face, smelling of salt and tar, and then there is only the sound of the sea in the wall.",
+   "arrive_say": "A stone bay full of sea-light. The marbles are where somebody left them. It is your move.",
+   "ends": {
+    "gull-turret": {
+     "kind": "jib",
+     "at": [
+      1.0,
+      4.4
+     ],
+     "face": 180,
+     "wide": 0.8,
+     "high": 1.8,
+     "color": [
+      0.24,
+      0.26,
+      0.2
+     ],
+     "find": "pull down the one empty oilskin peg",
+     "go": "slip in behind the oilskins",
+     "opens": "The peg nobody hangs a coat on, polished bright by thumbs, pulls down like a lever. The board of pegs swings in with every oilskin on it, and there is a stool behind it, pushed back."
+    },
+    "adjourned-game": {
+     "kind": "jib",
+     "at": [
+      1.3,
+      3.8
+     ],
+     "face": 180,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_playhouse",
+   "name": "The Pass Door",
+   "journal": "Found the pass door through the Green Room's mirror, into the Understairs Playhouse.",
+   "through": "Black curtains, a smell of greasepaint and dust, ropes going up into the dark, and the hush of a house waiting.",
+   "arrive_say": "You step out of the wings. Twelve empty seats look back at you, and the curtain stirs as if it has just noticed.",
+   "ends": {
+    "green-room": {
+     "kind": "jib",
+     "at": [
+      4.4,
+      2.2
+     ],
+     "face": -90,
+     "wide": 0.85,
+     "high": 2.0,
+     "color": [
+      0.5,
+      0.42,
+      0.3
+     ],
+     "find": "knock twice on the mirror (Beginners, please)",
+     "go": "go through the glass to the wings",
+     "opens": "Two knocks. The candle stubs round the mirror light themselves one by one, and the glass swings inward like a door that has been waiting for its cue."
+    },
+    "playhouse": {
+     "kind": "jib",
+     "at": [
+      0.0,
+      3.6
+     ],
+     "face": 90,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_vine-house",
+   "name": "The Ivy Door",
+   "journal": "Found the green door under the too-neat ivy in the Garden: the Vine House, where the Founders' vine lives.",
+   "through": "Warm wet air and the drum of rain on glass.",
+   "arrive_say": "A long glass house against warm brick, and the vine at the far end, waiting to be told where to grow.",
+   "ends": {
+    "garden": {
+     "kind": "jib",
+     "at": [
+      6.0,
+      0.45
+     ],
+     "face": 0,
+     "wide": 0.9,
+     "high": 2.0,
+     "color": [
+      0.2,
+      0.32,
+      0.18
+     ],
+     "find": "lift the ivy where it grows too neatly",
+     "go": "go in to the Vine House",
+     "opens": "The ivy lifts like a curtain. Under it, a green garden door with a latch worn bright, and behind it a breath of warm wet air."
+    },
+    "vine-house": {
+     "kind": "jib",
+     "at": [
+      9.0,
+      1.4
+     ],
+     "face": -90,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_cove-lamp",
+   "name": "The Rock Stair",
+   "journal": "Found the stair behind the crab pots in the Cove Hut, up to the Cove Lamp.",
+   "through": "A ladder stair cut in the rock, cold and dripping, and at the top a ring of light.",
+   "arrive_say": "You climb up into the lamp room. Glass all round you, and the whole cove outside it in bands of soft grey.",
+   "ends": {
+    "cove-hut": {
+     "kind": "jib",
+     "at": [
+      2.4,
+      0.0
+     ],
+     "face": 0,
+     "wide": 0.85,
+     "high": 1.9,
+     "color": [
+      0.24,
+      0.2,
+      0.14
+     ],
+     "find": "shift the stack of crab pots",
+     "go": "climb the ladder up into the rock",
+     "opens": "The crab pots are lashed to a tarred plank door. It swings out, pots and all, on a ladder stair going up inside the rock."
+    },
+    "cove-lamp": {
+     "kind": "jib",
+     "at": [
+      1.8,
+      3.6
+     ],
+     "face": 180,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_seal-slip",
+   "name": "The Seal Slip",
+   "journal": "Found the hatch with the rope ring in the Boathouse, down to the Seal Slip.",
+   "through": "Down a slimy ladder, green light coming up from below, the sea breathing.",
+   "arrive_say": "A sea cave under the boards. Somewhere out in the green, something sleek turns to look at you.",
+   "ends": {
+    "boathouse": {
+     "kind": "hatch",
+     "at": [
+      3.0,
+      0.0
+     ],
+     "face": 0,
+     "wide": 0.8,
+     "high": 0.75,
+     "sill": 0.1,
+     "color": [
+      0.34,
+      0.28,
+      0.2
+     ],
+     "find": "lift the low board with the rope ring",
+     "go": "climb down the ladder to the water",
+     "opens": "The board lifts on its rope ring, and the slap of the water under the boathouse gets louder. A ladder goes down to a ledge."
+    },
+    "seal-slip": {
+     "kind": "jib",
+     "at": [
+      1.0,
+      0.0
+     ],
+     "face": 0,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_tube-exchange",
+   "name": "The Tube Exchange",
+   "journal": "Found the speaking-tube exchange behind the CASTLE, INTERNAL pigeonholes in the Post Room.",
+   "through": "Brass, everywhere, and a faint whispering, as if the walls are full of other people's rooms.",
+   "arrive_say": "You stand in a forest of corked brass tubes. Every one of them is a room somewhere, listening.",
+   "ends": {
+    "post-room": {
+     "kind": "jib",
+     "at": [
+      1.3,
+      0.0
+     ],
+     "face": 0,
+     "wide": 0.7,
+     "high": 1.9,
+     "color": [
+      0.4,
+      0.3,
+      0.2
+     ],
+     "find": "reach into the empty pigeonhole marked CASTLE, INTERNAL",
+     "go": "squeeze in behind the pigeonholes",
+     "opens": "At the back of the pigeonhole that never has any post in it, a brass ring. It pulls, and the whole column of pigeonholes hinges out."
+    },
+    "tube-exchange": {
+     "kind": "jib",
+     "at": [
+      1.3,
+      5.0
+     ],
+     "face": 180,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_hour-bay",
+   "name": "The Brass-Sun Door",
+   "journal": "Found the brass-sun door in the Greenhouse, into the Hour Bay of eight panes.",
+   "through": "Coloured light, all the colours of a day at once.",
+   "arrive_say": "Eight panes of eight hours. The brass star hangs on the one you are living in.",
+   "ends": {
+    "greenhouse": {
+     "kind": "jib",
+     "at": [
+      0.0,
+      3.25
+     ],
+     "face": 180,
+     "wide": 0.7,
+     "high": 1.9,
+     "color": [
+      0.55,
+      0.62,
+      0.5
+     ],
+     "find": "lift the brass-sun latch where the baskets hang",
+     "go": "step into the Hour Bay",
+     "opens": "Behind where the hanging baskets swing, a narrow glazed door in the iron ribs, with a brass sun for a latch. It lifts, and coloured light spills out over your boots."
+    },
+    "hour-bay": {
+     "kind": "jib",
+     "at": [
+      1.5,
+      0.0
+     ],
+     "face": 0,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  },
+  {
+   "id": "hr_weather-bellows",
+   "name": "The Airing Cupboard",
+   "journal": "Found the room behind the airing cupboard in the Laundry: the Weather Bellows.",
+   "through": "Warm linen, lavender, and then the creak of canvas breathing.",
+   "arrive_say": "You are inside the bellows. Seven folded sheets wait on their pegs, and up the flue the sky is whatever it was last told to be.",
+   "ends": {
+    "laundry": {
+     "kind": "jib",
+     "at": [
+      0.0,
+      2.9
+     ],
+     "face": 90,
+     "wide": 0.85,
+     "high": 1.95,
+     "color": [
+      0.6,
+      0.5,
+      0.36
+     ],
+     "find": "open the warm airing cupboard and push its slats",
+     "go": "go through the back of the airing cupboard",
+     "opens": "The airing cupboard is warm right through. Its slatted back gives under your hand, and a long sigh of warm air comes out, as if the whole room behind it has been holding its breath."
+    },
+    "weather-bellows": {
+     "kind": "jib",
+     "at": [
+      5.0,
+      3.0
+     ],
+     "face": -90,
+     "find": "go back the way you came",
+     "go": "go back the way you came",
+     "opens": "It opens again from this side, easily, as if glad to."
+    }
+   }
+  }
+ ]
+}
