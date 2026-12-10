@@ -53,6 +53,11 @@ func _ready() -> void:
 		room.open_journal()
 	elif open == "desk" and room.get("player") != null and room.player.get("hands") != null:
 		room.player.hands.read("journal")
+		for a in Slot.args(self):      # --page=N: that page of the book
+			if a.begins_with("--page="):
+				var d = room.get_node_or_null("Discoveries")
+				d.page_i = clampi(a.trim_prefix("--page=").to_int(), 0, d.pages.size() - 1)
+				d._show_page()
 	elif open == "settings":
 		var menu = null
 		for n in room.find_children("*", "", true, false):

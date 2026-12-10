@@ -82,7 +82,7 @@ func _sight_gather() -> void:
 		skip.append(res)
 	var roots: Array = []      # the room's model, and whatever its own script built on it (not you, the people, the settings)
 	for c in room.get_children():
-		if c is Node3D and c != self and c.name != "Residents":
+		if c is Node3D and c != self and c.name != "Residents" and not c.is_in_group("walk_companion"):
 			roots.append(c)
 	sight = load("res://scripts/sight.gd").gather(roots, skip, Vector3(room.data.spawn.x, 2.0, room.data.spawn.z), 80.0)
 	if bob == 0.0 and seat.is_empty() and ride.is_empty():
@@ -208,8 +208,12 @@ func _person_in_the_way(to: Vector2) -> bool:
 	var res = room.get_node_or_null("Residents")
 	if res == null:
 		return false
-	for id in res.people:
-		var p: Vector3 = res.people[id].global_position
+	var company = room.get_node_or_null("WalkWith")      # Elenwë, when she walks with you (companion_walk.gd): she steps aside, but you do not go through her
+	var who: Array = res.people.values().duplicate()
+	if company != null and company.fig != null and company.fig.visible:
+		who.append(company.fig)
+	for fig in who:
+		var p: Vector3 = fig.global_position
 		var now := Vector2(p.x, p.z).distance_to(pos)
 		var then := Vector2(p.x, p.z).distance_to(to)
 		if then < 0.5 and then < now:
