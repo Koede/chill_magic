@@ -60,6 +60,14 @@ func setup(r, id: String) -> void:
 func _forward() -> Vector2:
 	return Vector2(-sin(me.yaw), -cos(me.yaw))
 
+## the floor under her, picked by where SHE is and not where you are: on a stair the same spot has a floor every turn up
+func _ground_from(p: Vector2, y: float) -> float:
+	var keep: float = me.floor_y
+	me.floor_y = y
+	var h: float = _ground(p)
+	me.floor_y = keep
+	return h
+
 func _right() -> Vector2:
 	return Vector2(cos(me.yaw), -sin(me.yaw))
 
@@ -204,7 +212,7 @@ func _process(dt: float) -> void:
 		idle.speed = clampf(0.85 + gap * 0.45, 0.85, 2.6)      # she hurries to catch up, and does not run
 	if d > 9.0:      # left far behind (a fast stretch, a long door): she is at your heel again, out of sight if she can be
 		fig.position = Vector3(goal.x, goal.y, goal.z)
-	fig.position.y = lerpf(fig.position.y, goal.y if idle.walking else _ground(her), 1.0 - exp(-10.0 * dt))
+	fig.position.y = lerpf(fig.position.y, goal.y if idle.walking else _ground_from(her, fig.position.y), 1.0 - exp(-10.0 * dt))
 	_remarks(dt)
 
 func _stay(dt: float) -> void:

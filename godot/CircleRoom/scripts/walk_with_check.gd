@@ -74,6 +74,48 @@ func _ready() -> void:
 	ww._choose(2)
 	await wait(3.0)
 	ok("asked to come, she follows again", ww.mode == "follow" and _gap() < 4.0 and WalkWith.on(room), [ww.mode, _gap()])
+	# --- the Great Stair: you climb two landings, on foot; she is on the stair behind you, on its treads, never far
+	var stair = room.extra.get("stair") if room.extra != null else null
+	if stair != null and stair.get("S") != null:
+		ww._choose(2)
+		var S: Dictionary = stair.S
+		me.level = 0
+		me.pos = Vector2(2.4, float(S.arch.z))
+		me.floor_y = 0.0
+		me._place(1.0)
+		await wait(1.5)
+		var far_max := 0.0
+		var off_max := 0.0
+		var jammed := false
+		var L: Array = stair.L
+		var line: float = S.r_line
+		var u := 90.0
+		var targets := [Vector2(-0.5, float(S.arch.z)), Vector2(stair.pt(90.0, line, 0.0).x, stair.pt(90.0, line, 0.0).z)]
+		while u < 90.0 + 420.0 and not jammed:
+			if not targets.is_empty():
+				var to: Vector2 = targets[0]
+				if me.pos.distance_to(to) <= 0.03:
+					targets.pop_front()
+				else:
+					var was: Vector2 = me.pos
+					me.walk_to(me.pos + (to - me.pos).limit_length(0.05))
+					me._place(1.0)
+					jammed = me.pos.distance_to(was) < 0.001
+			else:
+				u += 1.0
+				var p: Vector3 = stair.pt(u, line, 0.0)
+				targets.append(Vector2(p.x, p.z))
+			await get_tree().physics_frame
+			if ww.fig != null and ww.fig.visible:
+				far_max = maxf(far_max, _gap())
+				off_max = maxf(off_max, maxf(ww.fig.position.y - me.floor_y - 0.3, me.floor_y - ww.fig.position.y - 2.5))      # behind you on the spiral: level with you or a little below, never above, never a floor away
+		ok("you climbed the stair on foot", not jammed and me.floor_y > 2.0, me.floor_y)
+		await wait(2.0)
+		ok("she is on the stair with you, behind you, within a few metres", _gap() < 5.0 and ww.fig.position.y > 1.0, [_gap(), ww.fig.position.y, me.floor_y])
+		ok("her feet stayed on the treads all the way up (level with you or a little below, never a turn away)", off_max <= 0.0, off_max)
+		ok("she never fell far behind", far_max < 6.5, far_max)
+	else:
+		skip("she walks up the Great Stair behind you", "this room has no stair")
 	# --- what she says
 	ok("her lines are in the file, short, one room's each", ww.words.get("rooms", {}).size() >= 10 and ww.words.get("general", []).size() >= 6)
 	var long := []
