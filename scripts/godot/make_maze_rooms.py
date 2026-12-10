@@ -1270,6 +1270,7 @@ hub_rooms.AT.update(labyrinth_rooms.AT)
 import hidden_rooms      # milestone 4: the castle's discoveries as small hidden rooms, each with one working thing (FWI-326)
 ROOMS.update(hidden_rooms.ROOMS)
 hub_rooms.AT.update(hidden_rooms.AT)
+hidden_rooms.apply_clues(ROOMS)
 PATCH.update({
  ("entrance-hall", "dining"): dict(to="portrait-hall/hall", label="go west to the Portrait Hall", sign="The Portrait Hall"),
  ("entrance-hall", "cloister"): dict(to="east-hall/hall", label="go east to the East Hall", sign="The East Hall", live=True),

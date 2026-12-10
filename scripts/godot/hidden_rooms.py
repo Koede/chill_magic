@@ -181,7 +181,7 @@ WAYS = [
      "Oilskins brush your face, smelling of salt and tar, and then there is only the sound of the sea in the wall.",
      "A stone bay full of sea-light. The marbles are where somebody left them. It is your move."),
  way("playhouse", "green-room",
-     {"kind": "jib", "at": [4.4, 2.2], "face": -90, "wide": 0.85, "high": 2.0, "color": [0.5, 0.42, 0.3],
+     {"kind": "jib", "at": [4.3, 2.65], "face": -90, "wide": 0.85, "high": 2.0, "color": [0.5, 0.42, 0.3],
       "find": "knock twice on the mirror (Beginners, please)", "go": "go through the glass to the wings",
       "opens": "Two knocks. The candle stubs round the mirror light themselves one by one, and the glass swings inward like a door that has been waiting for its cue."},
      back([0.0, 3.6], 90),
@@ -238,6 +238,35 @@ WAYS = [
      "You are inside the bellows. Seven folded sheets wait on their pegs, and up the flue the sky is whatever it was last told to be."),
 ]
 AT = {rid: r["at"] for rid, r in ROOMS.items()}
+
+
+# a line added to something you can already read or look at in another room, pointing at a hidden one: (room, start of the thing's label, the line)
+CLUES = [
+ ("hall-of-hours", "sit on the bench", "On the hour the bells upstairs play the same five notes, a little wearily, as if nobody has pinned them anything new in eighty years. Somebody up by the ringers' hammock could."),
+ ("whispering-passage", "read the chalk marks", "Newest of all, in old chalk: 'ACT ONE BEGINNERS. Wynn, this is your call. Through the glass in the Green Room, not round it. Knock twice.'"),
+ ("gull-turret", "look through the spyglass", "Down in the cove a grey head watches the boathouse piles, as if someone under the boards owes her a fish. And on the rock above the Cove Hut, a little lantern room with its glass gone dull."),
+ ("headmaster", "look at the barometer", "The needle is not connected to anything. A card is tucked behind it: 'For actual weather, apply to the laundry. Back of the airing cupboard. Knock.'"),
+ ("orchard-court", "look at the long table", "Every chair is set a little askew, facing the Glass Tower, where a small bay of eight coloured panes sticks out under the greenhouse. One pane is broad noon. It is dark out."),
+ ("herb-garth", "smell the", "A plant label tied to a cutting: 'From the Founders' vine. Parent lives behind the ivy in the Garden. Knock first, she likes manners. T.R.'"),
+ ("east-hall", "look at", "A brass plate screwed to the wainscot, with a mouthpiece: 'CASTLE, INTERNAL. See Post Room pigeonholes.' Whoever wrote it has underlined INTERNAL twice."),
+ ("common-room", "look at the unfinished game", "A card propped against the board: 'Adjourned. Continued on the sill behind the coats, Gull Turret. It is your move, whoever you are. A.F.'"),
+]
+
+
+def apply_clues(rooms):
+    """add each clue to its thing (the generators' rooms only: the exported ones keep their own text)"""
+    for rid, start, line in CLUES:
+        r = rooms.get(rid)
+        hit = False
+        for k, t in enumerate(r["things"] if r else []):
+            if t[3].startswith(start):
+                t = list(t)
+                t[4] = t[4] + " " + line
+                r["things"][k] = tuple(t)
+                hit = True
+                break
+        if not hit:
+            print("CLUE MISSED:", rid, start)
 
 
 def write_ways():
