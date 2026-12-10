@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: GODOT=godot tools/run_godot_checks.sh web paritylist
+      - run: GODOT=godot tools/run_godot_checks.sh web paritylist layout
 
   scenes:
     name: ${{ matrix.group.name }}

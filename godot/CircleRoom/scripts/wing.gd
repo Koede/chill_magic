@@ -265,6 +265,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
 	if Slot.has(self, "--fpslog"):
 		add_child(load("res://scripts/perf_log.gd").new())        # frame rate from the dearest places (dev tool)
+	if Slot.has(self, "--arrivalscan"):
+		add_child(load("res://scripts/arrival_scan.gd").new())    # which way is the best first look at each way in (dev tool)
 	if Slot.has(self, "--viewshots"):
 		add_child(load("res://scripts/view_shots.gd").new())       # pictures from your own eyes, at the window's size (dev tool)
 	# only the room the check starts in: a door it goes through must not start a second one
