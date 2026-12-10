@@ -127,6 +127,6 @@ func _ready() -> void:
 		var rid := str(room.get("id")) if room.get("id") != null else "room"
 		var file := "%s/%s_%s%d_%dx%d_v%d_h%d.jpg" % [out, rid, (tag + "_") if tag != "" else "", n, img.get_width(), img.get_height(), roundi(cam.fov), roundi(across)]
 		img.save_jpg(file, 0.9)
-		print("VIEWSHOT ", file, "  fov ", snappedf(cam.fov, 0.1), "  across ", snappedf(across, 0.1), "  at ", me.pos, " yaw ", snappedf(rad_to_deg(me.yaw), 0.1))
+		print("VIEWSHOT ", file, "  fov ", snappedf(cam.fov, 0.1), "  across ", snappedf(across, 0.1), "  at ", cam.global_position, " yaw ", snappedf(rad_to_deg(cam.global_rotation.y), 0.1))
 		n += 1
 	get_tree().quit()

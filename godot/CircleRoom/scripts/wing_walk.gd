@@ -133,6 +133,9 @@ func _roomy_start() -> void:
 		for k in 24:
 			var a := yaw + k * TAU / 24.0
 			var f := _free_ahead(pos, a)
+			var dir := Vector2(-sin(a), -cos(a))
+			if not range(1, 11).all(func(m): return cell(pos.x + dir.x * m * 0.1, pos.y + dir.y * m * 0.1, level)):
+				f *= 0.2      # no floor to walk onto: a long view over a table or a rail is not a way into the room
 			if f > far + 0.01:
 				far = f
 				turn = a
