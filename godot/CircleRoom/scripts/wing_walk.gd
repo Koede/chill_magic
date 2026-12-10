@@ -168,7 +168,21 @@ func thing_view_point(i: int):
 
 # --- the floor
 
+## A room may lay a floor of its own over the grid (the Great Stair, scripts/great_stair.gd): an object kept as the room's
+## meta "floor_hook", with open(x, z, level) -> 1 open, 0 shut, -1 not mine; and floor_at(p, level) -> height, or NAN where it
+## is not its floor. It works from floor_y, where you stand now, so a spiral that passes over itself gives the pass you are on.
+var hook = null
+
+func _hook():
+	if hook == null and room.has_meta("floor_hook"):
+		hook = room.get_meta("floor_hook")
+	return hook
+
 func cell(x: float, z: float, lv: int) -> bool:
+	if _hook() != null:
+		var o: int = hook.open(x, z, lv)
+		if o >= 0:
+			return o == 1
 	var g: Dictionary = room.data.grid
 	var i := roundi((x - g.x0) / g.cell)
 	var j := roundi((z - g.z0) / g.cell)
@@ -177,6 +191,10 @@ func cell(x: float, z: float, lv: int) -> bool:
 	return g.levels[lv].cells[j * int(g.nx) + i] == "1"
 
 func height(p: Vector2) -> float:
+	if _hook() != null:
+		var h: float = hook.floor_at(p, level)
+		if not is_nan(h):
+			return h
 	var g: Dictionary = room.data.grid
 	var y: float = g.levels[level].y
 	if g.heights.is_empty():
