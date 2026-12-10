@@ -6,6 +6,7 @@ extends Node
 
 const Castle := preload("res://scripts/castle.gd")
 const Dress := preload("res://scripts/entrance_dress.gd")
+const GreatStair := preload("res://scripts/great_stair.gd")
 const DOORS := 0
 const FOUNDERS := 1
 const PASSAGE := 2
@@ -57,6 +58,7 @@ var idle := 6.0
 var asked := false
 var needle := 0.4
 var needle_to := 0.4
+var stair: Node3D = null
 var glass := 0
 var lantern_lit := true      # the hanging lantern, until you snuff it
 var signing := false
@@ -97,6 +99,9 @@ func setup(r: Node3D) -> void:
 	if not Slot.testing(self) and f.load(SAVE) == OK:
 		signed = f.get_value("book", "signed", [])
 	_book()
+	# the Great Stair (FWI-319), through the arch in the west wall: built here, so the climb has no loading card
+	stair = GreatStair.new()
+	stair.setup(room)
 
 # --- the oak stair: part of the floor, its height a ramp between the hall and the gallery
 
@@ -178,6 +183,8 @@ func secret(text: String) -> void:
 	Castle.told(room, text)
 
 func used(i: int, step: Dictionary) -> void:
+	if stair != null and stair.used(i):
+		return
 	for c in candelabra:
 		if c.thing == i:
 			c.lit = str(step.label).begins_with("light")
@@ -531,6 +538,8 @@ func _face(state: int, seconds: float) -> void:
 
 ## the stair, the gallery and the newel's foot are oak and the rug is wool; the hall's own STEPS are its flags
 func step_sound(at: Vector2, level: int) -> Array:
+	if level == 0 and stair != null and stair.inside(at):
+		return stair.step_sound(at)
 	if level == 0 and RUG.has_point(at):
 		return ["../footstep_rug_%d", 4]
 	return ["foley/footstep_fir_%d", 4] if level == 1 or (at.x > STAIR[0] - 0.1 and at.y < 5.0) else []

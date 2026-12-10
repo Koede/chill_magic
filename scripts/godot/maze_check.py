@@ -68,8 +68,6 @@ def reach(start):
     return seen
 from_hall = reach("entrance-hall")
 for rid in mazes:
-    if rid == "attic":      # the hatch in the bedroom ceiling (the circle room, which is not in this graph) is its only way in and out
-        continue
     ok(f"{rid}: reachable from the Entrance Hall on foot", rid in from_hall)
     ok(f"{rid}: and you can get back to the Entrance Hall", "entrance-hall" in reach(rid))
 for rid in ("kitchen", "laundry", "infirmary", "boathouse", "post-room", "cove-hut"):
@@ -142,7 +140,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import vistas, struct
 kinds = {f"{rid}/{dk}": dj.get("kind") for rid, r in castle.items() for dk, dj in r.get("doors", {}).items()}
 odd = sorted(k for k, v in kinds.items() if v not in vistas.KINDS)
-ok("every door has a kind: door, arch or open", not odd, odd[:8])
+ok("every door has a kind: door, arch, open, low or magic", not odd, odd[:8])
 ok("castle.json says what kind and gap mean (door_keys)", " kind:" in _all.get("door_keys", "") and "gap" in _all["door_keys"])
 for a in vistas.ARCHES:
     ok(f"{a['a']} <-> {a['b']}: is an {a['kind']} on both sides", kinds.get(a["a"]) == kinds.get(a["b"]) == a["kind"], (kinds.get(a["a"]), kinds.get(a["b"])))
@@ -152,8 +150,9 @@ def door_of(ref):
 def glb_nodes(rid):
     b = open(GAME / f"model/wings/{rid}.glb", "rb").read()
     return {n.get("name", "") for n in json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])["nodes"]}
+SEAMLESS = {r for a in vistas.ARCHES for r in (a["a"], a["b"])}      # the pairs walked through with no card; the stair's arches end in a passage
 for ref, kind in sorted(kinds.items()):
-    if kind == "door":
+    if kind == "door" or ref not in SEAMLESS:
         continue
     rid, dk = ref.split("/")
     dj = door_of(ref)

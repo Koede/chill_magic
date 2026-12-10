@@ -63,6 +63,8 @@ func setup(r: Node3D) -> void:
 		if d.get("kind", "door") == "door" or not d.has("build") or d.get("to", "") == "" or not Castle.live(r.id, d):
 			continue
 		var other := Castle.door(d.to)
+		if not d.get("kind") in ["arch", "open"] or other.get("kind", "door") != d.get("kind"):
+			continue      # only a pair that is open on both sides walks through (the stair's arches end in a passage and a door)
 		var there: String = d.to.get_slice("/", 0)
 		var scene: String = Castle.room(there).get("scene", "")
 		if not other.has("build") or not ResourceLoader.exists(scene):

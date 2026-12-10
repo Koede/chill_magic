@@ -1410,6 +1410,11 @@ import labyrinth_rooms      # the labyrinth overhaul: squeezes, grand halls, new
 ROOMS.update(labyrinth_rooms.ROOMS)
 labyrinth_rooms.wire(ROOMS)
 hub_rooms.AT.update(labyrinth_rooms.AT)
+import great_stair_rooms      # the Great Stair (FWI-319): the old Wren Tower landings become landings of one stair, built in the Entrance Hall's scene
+great_stair_rooms.wire(ROOMS)
+for _gone in great_stair_rooms.GONE:
+    hub_rooms.AT.pop(_gone, None)
+ADDED_DOORS.pop(("entrance-hall", "tower"), None)
 PATCH.update({
  ("entrance-hall", "dining"): dict(to="portrait-hall/hall", label="go west to the Portrait Hall", sign="The Portrait Hall"),
  ("entrance-hall", "cloister"): dict(to="east-hall/hall", label="go east to the East Hall", sign="The East Hall", live=True),
@@ -1520,6 +1525,7 @@ def merge(rooms):
     missing = sorted(k for k in c["rooms"] if k not in hub_rooms.AT)
     if missing:
         print("not on the hub plan yet (keep their old place):", missing)
+    great_stair_rooms.merge(c, open_spot, OUT)
     # milestone 2 (vistas.py): the library's great doors get a place in the library's own metres, so the runtime can line the
     # library up with the hall's arch; every door says what it is ('door' unless set); the arches carry their opening on both sides
     c["rooms"]["library"]["doors"]["great"]["build"] = list(vistas.LIBRARY_GREAT_BUILD)

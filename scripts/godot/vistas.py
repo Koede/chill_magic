@@ -21,7 +21,7 @@ ARCHES = [
  dict(a="entrance-hall/cloister", b="east-hall/hall", kind="arch", wide=2.4, high=3.0, gap=GAP),
  dict(a="cloister-walk/fountain", b="fountain-court/cloister", kind="arch", wide=2.4, high=3.0, gap=GAP),
 ]
-KINDS = ("door", "arch", "open")
+KINDS = ("door", "arch", "open", "low", "magic")      # low and magic are the Great Stair's (a stooping door, a shortcut home)
 SECRET_ROOMS = ("trimmers-cell", "cartographers-closet", "ringers-nook", "green-room", "copyists-chute")
 PRIVATE_ROOMS = ("elenwes-room", "headmaster", "library-restricted", "bath")
 

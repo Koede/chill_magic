@@ -62,7 +62,7 @@ static func add_doors(r: Node3D) -> void:
 		if found:
 			continue
 		var w: Array = d.build
-		var pos := [w[0], 1.2, w[2]]
+		var pos := [w[0], float(w[1]) + 1.2, w[2]]      # a door up a stair (the Great Stair's landings) stands at its own height
 		r.data.ix.append({"label": d.thing, "enabled": true, "kind": "point", "range": 3.0, "loop": 0, "cone": 0.6, "wide": false, "level": 0, "pos": pos,
 			"steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [], "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": d.thing}]})
 		r.labels.append(d.thing)
@@ -80,11 +80,19 @@ static func enter(r: Node3D) -> void:
 		if d.has("build"):
 			var w: Array = d.build
 			var half := Vector3(d.get("wide", 1.4) / 2.0, d.get("high", 2.6) / 2.0, 0.06)
-			r.data.ix[e[0]].box = [Vector3(w[0], half.y, w[2]), half if int(w[3]) % 180 == 0 else Vector3(half.z, half.y, half.x)]
+			var turn := deg_to_rad(float(w[3]))      # a door in a round wall faces any way: the box that holds its turned leaves
+			var held := Vector3(absf(cos(turn)) * half.x + absf(sin(turn)) * half.z, half.y, absf(sin(turn)) * half.x + absf(cos(turn)) * half.z)
+			r.data.ix[e[0]].box = [Vector3(w[0], float(w[1]) + half.y, w[2]), held]
 			r.data.ix[e[0]].range = maxf(r.data.ix[e[0]].range, 3.0)
 		var open := leads != "" and ResourceLoader.exists(room(leads).get("scene", ""))
-		var events := [{"t": 0.0, "type": "sfx", "name": "foley/door_creak_open" if open else "castle/beam_creak_1", "db": -8.0, "rate": 1.0}]
-		events.append({"t": 0.1, "type": "go", "to": leads} if open else {"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
+		var kind: String = d.get("kind", "door")
+		var events := [{"t": 0.0, "type": "sfx", "name": ("castle/beam_creak_1" if kind == "arch" else "foley/door_creak_open") if open else "castle/beam_creak_1", "db": -8.0 if kind != "arch" else -20.0, "rate": 1.0}]
+		if kind == "magic":      # a way back down inside the same scene: the room's own code moves you (great_stair.gd), no loading card
+			events = [{"t": 0.0, "type": "sfx", "name": "../chime", "db": -10.0, "rate": 1.0}]
+		elif open:
+			events.append({"t": 0.1, "type": "go", "to": leads})
+		else:
+			events.append({"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
 		for s in r.data.ix[e[0]].steps:
 			s.events = events
 		if open and d.has("label"):
@@ -101,6 +109,8 @@ static func enter(r: Node3D) -> void:
 		r.player.pos = Vector2(a[0], a[1])
 		r.player.yaw = a[2]
 		r.player.level = int(a[3])
+		if a.size() > 4:      # a way in up a stair (the Great Stair's landings): the floor at that height, not the one under it
+			r.player.floor_y = float(a[4])
 		r.player._step_clear()
 		r.player._stand_height()
 		r.player._place()
@@ -148,8 +158,9 @@ static func dress(parent: Node3D, id: String) -> void:
 	for d in room(id).get("doors", {}).values():
 		if d.has("build"):      # its sign over it, unless the layout says where else to hang it
 			var b: Array = d.build
-			if d.get("kind", "door") == "door":
-				door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""))
+			var kind: String = d.get("kind", "door")
+			if kind == "door" or kind == "magic":
+				door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""), kind == "magic")
 			else:      # an arch or an open way: walked through, so no leaf, only its stone and its sign
 				var g := arch_frame(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), arch_style(id, d.get("to", "").get_slice("/", 0)))
 				g.name = "arch " + d.get("sign", "")
