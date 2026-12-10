@@ -851,7 +851,7 @@ func _things() -> void:
 		{"id": "run:down", "at": Vector3(down, 1.1, W - 0.16), "range": 1.5, "words": "go down to the Library", "half": Vector3(0.4, 0.9, 0.04)},
 		{"id": "run:roof", "at": Vector3(run.doors.roof.at * L, 1.1, W - 0.16), "range": 1.5, "words": "go up to the roofs", "half": Vector3(0.36, 0.9, 0.04)},
 		{"id": "run:charms", "at": Vector3(run.doors.charms.at * L, 1.1, 0.06), "range": 1.5, "words": "try the Charms door", "half": Vector3(0.38, 0.9, 0.04)},
-		{"id": "run:west", "at": Vector3(run.doors.west.at * L, 1.1, 0.06), "range": 1.5, "words": "try the West Wing door", "half": Vector3(0.34, 0.9, 0.04)},
+		{"id": "run:west", "at": Vector3(run.doors.west.at * L, 1.1, 0.06), "range": 1.5, "words": "go out to the Great Stair" if run.doors.west.has("to") else "try the West Wing door", "half": Vector3(0.34, 0.9, 0.04)},
 		{"id": "run:seat", "at": Vector3(seat, 0.55, -0.05), "range": 1.7, "words": "sit in the window seat", "half": Vector3(0.55, 0.2, 0.18)},
 		{"id": "run:rail", "at": Vector3(bay[0] / 2.0, 1.02, W - 0.05), "range": 1.35, "words": "look down into the library", "half": Vector3(bay[0] / 2.0 - 0.3, 0.06, 0.07)},
 	]
@@ -910,8 +910,13 @@ func use(id: String) -> void:
 				me.hands.sound("door_creak_open.ogg", -8.0)
 			Castle.travel(room, d.to)
 		"run:charms", "run:west":
-			me.hands.sound("beam_creak_1.ogg", -8.0)
-			note(run.doors[id.get_slice(":", 1)].closed)
+			var d: Dictionary = run.doors[id.get_slice(":", 1)]
+			if d.has("to") and not d.has("closed"):      # the West Wing door is the Great Stair's arch now (FWI-319): out onto its Wren Landing
+				me.hands.sound("door_creak_open.ogg", -8.0)
+				Castle.travel(room, d.to)
+			else:
+				me.hands.sound("beam_creak_1.ogg", -8.0)
+				note(d.closed)
 		"run:rail":
 			note(run.rail)
 		"run:seat":
