@@ -16,7 +16,7 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"headmaster", "elenwes-room", "common-room", "rain-room", "wine-cellar", "dungeon-archive", "catacomb", "tide-cistern",
 	"deep-stacks", "bindery", "lecture-hall", "spell-gallery", "scriptorium",
 	"library-balcony", "library-restricted", "charms",
-	"tower-door", "tower-kettle", "tower-greenhouse", "tower-coats", "attic",
+	"attic",
 	"portrait-hall", "candle-alcove", "east-hall", "lamp-alcove", "undercroft",
 	"whispering-passage", "hall-of-hours", "cartographers-room", "crooked-stair", "clerestory-walk", "owl-loft", "bell-gallery", "gull-turret", "pillar-hall", "drip-passage",
 	"copyists-chute", "trimmers-cell", "cartographers-closet", "ringers-nook", "green-room"]    # the last ten: the labyrinth overhaul (labyrinth_rooms.py); before them five: the halls round the Entrance Hall (hub_rooms.py); before them the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
@@ -83,10 +83,6 @@ const AMBIENT := {
 	"charms": {"": [["fire/fire_small", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	# the attic: rain on the slates just overhead, louder than anywhere (rooms.js attic: roof slate, sea .2), and the wind round the ridge
 	"attic": {"": [["rain/rain_roof_slate_drizzle", -8.0], ["../wind_storm", -28.0]]},
-	"tower-door": {"": [["rain/rain_window_steady", -12.0], ["../wind_storm", -28.0]]},
-	"tower-kettle": {"": [["fire/fire_small", -14.0], ["rain/rain_window_drizzle", -16.0]]},
-	"tower-greenhouse": {"": [["rain/rain_greenhouse_glass", -10.0]]},
-	"tower-coats": {"": [["rain/rain_window_drizzle", -14.0], ["castle/clock_tick", -26.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
