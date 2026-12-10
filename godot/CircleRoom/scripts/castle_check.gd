@@ -111,9 +111,56 @@ func reach(me, lv: int, from: Vector2) -> Dictionary:
 	return seen
 
 ## stand where door i of this room can be used, on floor that is joined to where you are
+## a spot on any floor the room's own floor hook has near the thing, looking at it: the nearest spots first, each on the floor
+## that is nearest the thing's height
+func _stand_on_hook(i: int, r: Node, me: Node) -> bool:
+	var hook = r.get_meta("floor_hook")
+	var at: Vector3 = me.thing_pos(i)
+	var spots := []
+	for x in range(-26, 27):
+		for z in range(-26, 27):
+			var p := Vector2(at.x + x * 0.1, at.z + z * 0.1)
+			var ys: Array = hook.floors(p)
+			for y in ys:      # the floor hook works from the floor you stand on: try each floor here as if you stood on it
+				if absf(float(y) - (at.y - float(r.data.eye))) >= 1.2:
+					continue
+				me.floor_y = float(y)
+				if hook.open(p.x, p.y, 0) == 1:
+					spots.append([p, absf(float(y) - (at.y - float(r.data.eye))), p.distance_to(Vector2(at.x, at.z))])
+					break
+	spots.sort_custom(func(a, b): return a[2] < b[2])
+	me.level = 0
+	for k in range(0, mini(spots.size(), 3000), 3):
+		var p: Vector2 = spots[k][0]
+		var ys: Array = hook.floors(p)
+		var y := INF
+		for f in ys:
+			if absf(float(f) - (at.y - float(r.data.eye))) < absf(y - (at.y - float(r.data.eye))):
+				y = float(f)
+		me.pos = p
+		me.floor_y = y
+		var d: Vector3 = at - Vector3(p.x, r.data.eye + y, p.y)
+		me.yaw = atan2(-d.x, -d.z)
+		me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
+		me._place()
+		me.force_update_transform()
+		if me.look() == i:
+			return true
+	var why := ""
+	if not spots.is_empty():
+		var p0: Vector2 = spots[0][0]
+		me.pos = p0
+		me.floor_y = hook.floors(p0)[0] if not hook.floors(p0).is_empty() else 0.0
+		me._place()
+		why = " usable %s in_sight %s range %.2f" % [me.usable(i), me.in_sight(i), me.position.distance_to(at)]
+	print("STAND %s: thing %d at %s, %d hook spots, nearest looks at %s%s" % [r.id, i, at, spots.size(), me.look(), why])
+	return false
+
 func stand_at(i: int) -> bool:
 	var r = here()
 	var me = r.player
+	if r.has_meta("floor_hook"):      # a room whose floor is worked out (the Great Stair): stand on the floors it has, not the grid's
+		return _stand_on_hook(i, r, me)
 	var g: Dictionary = r.data.grid
 	var lv := int(r.data.ix[i].get("level", 0))
 	var floor_ := reach(me, me.level, me.pos)
