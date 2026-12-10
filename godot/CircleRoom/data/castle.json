@@ -1,6 +1,6 @@
 {
  "about": "The castle's one layout (Linear: Castle and school plan v3; design bible rows 55-57). Every room is entered and left through the doors here; scripts/castle.gd reads it. Metres. A room's size and its doors are in the room's own coordinates (x, y up, z). 'at' is where its origin sits on the castle plan: x east, z south, y the floor's height above the ground floor. The built library is a mirror image of the plan's compass (its hearth, called west, lies east of a north-facing library), so 'at' is a map position, not something walked: rooms change behind the loading screen. Rooms walked without a loading screen are placed by 'run' below.",
- "door_keys": "to: 'room/door' you arrive at. thing: words in the label of the web room's own thing that now takes you there. closed: what you are told (nothing beyond yet). build: [x, y, z, facing degrees] where a door and its sign are built (0 faces +z, 90 faces +x). arrive: [x, z, yaw radians, level] where you stand after coming in by this door (yaw 0 looks to -z). kind: 'door' (a leaf, behind the loading card), 'arch' (an open arch, no leaf) or 'open' (a gap with no head); every door has one, 'door' unless scripts/godot/vistas.py ARCHES says otherwise. An arch or open door also has wide, high (metres, the opening) and gap (metres between the two rooms' inside wall planes; each room's walls stand outside it, -0.3 to 0, so 0.6 is two walls back to back). Both sides of an arch carry the same kind, wide, high and gap. Secrets and private rooms are always doors. The library's build is in its own (mirrored) metres: plan x = at.x + 9 + x, plan z = at.z + 11.3 - z, facing 180 - facing.",
+ "door_keys": "to: 'room/door' you arrive at. thing: words in the label of the web room's own thing that now takes you there. closed: what you are told (nothing beyond yet). build: [x, y, z, facing degrees] where a door and its sign are built (0 faces +z, 90 faces +x). arrive: [x, z, yaw radians, level] where you stand after coming in by this door (yaw 0 looks to -z). kind: 'door' (a leaf, behind the loading card), 'arch' (an open arch, no leaf) or 'open' (a gap with no head); every door has one, 'door' unless scripts/godot/vistas.py ARCHES says otherwise. An arch or open door also has wide, high (metres, the opening) and gap (metres between the two rooms' inside wall planes; each room's walls stand outside it, -0.3 to 0, so 0.6 is two walls back to back). Both sides of an arch carry the same kind, wide, high and gap. Each side of an arch also says what it is: shows (the one thing you see through it from this side), hides (exactly two things it keeps out of sight) and glimpse_hide (node names of this door's own room model to hide when that room is shown as a glimpse through the arch from the other side). Secrets and private rooms are always doors. The library's build is in its own (mirrored) metres: plan x = at.x + 9 + x, plan z = at.z + 11.3 - z, facing 180 - facing.",
  "run": {
   "about": "The library's top floor as a hallway (FWI-194): loaded into Wren Tower's own scene beyond the blue door, no loading screen. The creator chose the great-doors wall (30 November 2026): your room at the hearth-side corner, the library below on your left walking to it.",
   "in": "circle",
@@ -262,7 +262,17 @@
       0
      ],
      "kind": "arch",
-     "gap": 0.6
+     "gap": 0.6,
+     "glimpse_hide": [
+      "n8",
+      "n131",
+      "n403"
+     ],
+     "shows": "the library's hearth and floating books through the open great doors",
+     "hides": [
+      "the spiral stair up to the gallery",
+      "the Quiet Shelf behind the stacks"
+     ]
     },
     "dining": {
      "thing": "Dining Hall",
@@ -306,7 +316,23 @@
      "label": "go east to the East Hall",
      "live": true,
      "kind": "arch",
-     "gap": 0.6
+     "gap": 0.6,
+     "glimpse_hide": [
+      "n10",
+      "n49",
+      "n405",
+      "n41",
+      "n42",
+      "n43",
+      "n44",
+      "n45",
+      "n46"
+     ],
+     "shows": "the East Hall's lamplit run to the Lamp Alcove",
+     "hides": [
+      "the Post Room door",
+      "the stair down to the Undercroft"
+     ]
     },
     "gallery": {
      "thing": "try the gallery door",
@@ -363,15 +389,15 @@
      "build": [
       13.97,
       0.0,
-      9.5,
+      9.95,
       -90
      ],
-     "wide": 1.6,
-     "high": 2.9,
+     "wide": 1.4,
+     "high": 2.7,
      "sign": "The Headmaster's Office",
      "arrive": [
       13.0,
-      9.5,
+      9.95,
       1.5708,
       0
      ],
@@ -1915,7 +1941,23 @@
      "kind": "arch",
      "wide": 2.2,
      "high": 3.0,
-     "gap": 0.6
+     "gap": 0.6,
+     "glimpse_hide": [
+      "n244",
+      "n245",
+      "n246",
+      "n247",
+      "n248",
+      "n249",
+      "n250",
+      "n251",
+      "n25"
+     ],
+     "shows": "the Entrance Hall's great lantern on its chain",
+     "hides": [
+      "the dining wing behind the Portrait door",
+      "the Headmaster's door past the east arch"
+     ]
     },
     "west": {
      "thing": "open the west door",
@@ -2218,7 +2260,13 @@
      "kind": "arch",
      "gap": 0.6,
      "to": "fountain-court/cloister",
-     "label": "go up to the Fountain Court"
+     "label": "go up to the Fountain Court",
+     "glimpse_hide": [],
+     "shows": "the fountain",
+     "hides": [
+      "the Lantern Alcoves door",
+      "the Tree Court through the east door"
+     ]
     },
     "tree": {
      "thing": "go up to the Tree Court",
@@ -2530,7 +2578,13 @@
      "kind": "arch",
      "gap": 0.6,
      "to": "cloister-walk/fountain",
-     "label": "go down to the Cloister Walk"
+     "label": "go down to the Cloister Walk",
+     "glimpse_hide": [],
+     "shows": "the cloister's lamps and benches",
+     "hides": [
+      "the Rainy Common Room door",
+      "the Observatory stair at the walk's far end"
+     ]
     }
    }
   },
@@ -5170,7 +5224,13 @@
      "kind": "arch",
      "gap": 0.6,
      "to": "entrance-hall/cloister",
-     "label": "go back to the Entrance Hall"
+     "label": "go back to the Entrance Hall",
+     "glimpse_hide": [],
+     "shows": "the Entrance Hall's hanging lantern",
+     "hides": [
+      "the library beyond the north arch",
+      "the gallery above the hall"
+     ]
     },
     "post": {
      "thing": "go in to the Post Room",
@@ -6553,7 +6613,7 @@
   }
  },
  "door_rooms_about": "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82).",
- "landmarks_about": "What you steer by from afar (FWI-331: see the landmark, not the route). Written by scripts/godot/vistas.py. x, z: the landmark's middle on the plan (metres, x east, z south, origin the Entrance Hall's north-west corner); r: its rough radius; base, top: its foot and crown heights; glow: [r, g, b] it shows at night; room: whose it is; shows: what you see of it.",
+ "landmarks_about": "What you steer by from afar (FWI-331: see the landmark, not the route). Written by scripts/godot/vistas.py. x, z: the landmark's middle on the plan (metres, x east, z south, origin the Entrance Hall's north-west corner); r: its rough radius; base, top: its foot and crown heights; glow: [r, g, b] it shows at night; room: whose it is; c: [x, z] again, as one centre pair (what landmarks.gd reads); shows: what you see of it.",
  "landmarks": [
   {
    "id": "great-stair",
@@ -6569,7 +6629,11 @@
     0.78,
     0.42
    ],
-   "shows": "the Crown, the lit lantern at the top of the stair"
+   "shows": "the Crown, the lit lantern at the top of the stair",
+   "c": [
+    -5.8,
+    2.85
+   ]
   },
   {
    "id": "observatory",
@@ -6585,7 +6649,11 @@
     0.74,
     1.0
    ],
-   "shows": "the brass-ribbed dome and its slit"
+   "shows": "the brass-ribbed dome and its slit",
+   "c": [
+    51.5,
+    -10.5
+   ]
   },
   {
    "id": "moonwell",
@@ -6601,7 +6669,11 @@
     0.82,
     1.0
    ],
-   "shows": "the glass-ribbed dome on the highest roof, moonlit"
+   "shows": "the glass-ribbed dome on the highest roof, moonlit",
+   "c": [
+    16.0,
+    -38.0
+   ]
   },
   {
    "id": "owl-loft",
@@ -6617,7 +6689,11 @@
     0.66,
     0.3
    ],
-   "shows": "one lantern in a dormer under the north roofs"
+   "shows": "one lantern in a dormer under the north roofs",
+   "c": [
+    -9.5,
+    -24.0
+   ]
   },
   {
    "id": "gull-turret",
@@ -6633,7 +6709,11 @@
     0.72,
     0.4
    ],
-   "shows": "the lit window seat high on the east range"
+   "shows": "the lit window seat high on the east range",
+   "c": [
+    38.2,
+    4.2
+   ]
   },
   {
    "id": "greenhouse",
@@ -6649,7 +6729,11 @@
     0.9,
     0.5
    ],
-   "shows": "green glass glowing at the end of the west wing"
+   "shows": "green glass glowing at the end of the west wing",
+   "c": [
+    -46.0,
+    -16.0
+   ]
   }
  ]
 }

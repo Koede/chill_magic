@@ -20,7 +20,8 @@ const STYLES := "res://data/styles.json"
 const BASE := -6.0          # plan height the bodies start from: always under a court's roofline, and under the cliff garden
 const MARGIN := 0.8         # a room's walls stand 0.3 outside it: keep every landmark clear of them by at least this
 
-## plan metres (x east, z south, y up), until castle.json carries "landmarks". "box" is [x0, z0, x1, z1].
+## plan metres (x east, z south, y up), under what castle.json "landmarks" says (its "c" or "x"/"z", r, base, top and
+## glow are laid over these, _merge). "box" is [x0, z0, x1, z1].
 const FALLBACK := {
 	"great-stair": {"kind": "tower", "c": [-5.8, 2.85], "r": 5.4, "top": 36.0, "mist": 26.0},
 	"observatory": {"kind": "observatory", "c": [51.5, -10.5], "floor": 9.6, "top": 15.6, "r": 4.3},
@@ -83,7 +84,7 @@ func build(room_id: String) -> void:
 			skipped[k] = "no shape for kind %s" % lm.kind
 			continue
 		var m := Shapes.new()
-		var glow := _style_glow(str(lm.get("room", k)), GLOW.get(k, Color(1.0, 0.8, 0.55)))
+		var glow := _style_glow(str(lm.get("room", k)), lm.get("glow", GLOW.get(k, Color(1.0, 0.8, 0.55))))      # an era style, castle.json, this table
 		var holder := Node3D.new()
 		holder.name = k
 		holder.set_meta("sight_skip", true)
@@ -143,6 +144,22 @@ func _merge(lm: Dictionary, d: Dictionary) -> void:
 			if a.size() >= 3 and not d.has("floor"):
 				lm.floor = float(a[1])
 			break
+	if not centred and (d.get("x", null) is float or d.get("x", null) is int) and (d.get("z", null) is float or d.get("z", null) is int):
+		centred = true      # castle.json (vistas.py): its middle as "x" and "z"
+		lm.c = [float(d.x), float(d.z)]
+	if centred and lm.has("box") and not d.has("box") and not d.has("size"):
+		var ob: Array = lm.box      # a building known by its box, given a new middle: the box goes with it (a room moved)
+		var dx: float = float(lm.c[0]) - (ob[0] + ob[2]) / 2.0
+		var dz: float = float(lm.c[1]) - (ob[1] + ob[3]) / 2.0
+		lm.box = [ob[0] + dx, ob[1] + dz, ob[2] + dx, ob[3] + dz]
+	var g = d.get("glow", null)      # its glow at night: [r, g, b] (0-1 or 0-255) or "#hex"
+	if g is Dictionary:
+		g = g.get("rgb", g.get("color", null))
+	if g is String and g.begins_with("#"):
+		lm.glow = Color(g)
+	elif g is Array and g.size() >= 3:
+		var k := 255.0 if maxf(float(g[0]), maxf(float(g[1]), float(g[2]))) > 1.0 else 1.0
+		lm.glow = Color(float(g[0]) / k, float(g[1]) / k, float(g[2]) / k)
 	if d.get("box", null) is Array and d.box.size() == 4:
 		lm.box = [float(d.box[0]), float(d.box[1]), float(d.box[2]), float(d.box[3])]
 	elif d.get("at", null) is Array and d.get("size", null) is Array and d.at.size() >= 3 and d.size.size() >= 3:
@@ -564,8 +581,8 @@ static func _style_glow(room_id: String, fallback: Color) -> Color:
 	if a is String and a.begins_with("#"):
 		return Color(a)
 	if a is Array and a.size() >= 3:
-		var c := Color(float(a[0]), float(a[1]), float(a[2]))
-		return c / 255.0 if maxf(c.r, maxf(c.g, c.b)) > 1.0 else c
+		var k := 255.0 if maxf(float(a[0]), maxf(float(a[1]), float(a[2]))) > 1.0 else 1.0
+		return Color(float(a[0]) / k, float(a[1]) / k, float(a[2]) / k)      # (alpha stays 1)
 	return fallback
 
 static var _shaders := {}

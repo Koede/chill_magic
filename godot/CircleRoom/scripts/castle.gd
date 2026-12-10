@@ -86,7 +86,9 @@ static func enter(r: Node3D) -> void:
 			r.data.ix[e[0]].range = maxf(r.data.ix[e[0]].range, 3.0)
 		var open := leads != "" and ResourceLoader.exists(room(leads).get("scene", ""))
 		var kind: String = d.get("kind", "door")
-		var events := [{"t": 0.0, "type": "sfx", "name": ("castle/beam_creak_1" if kind == "arch" else "foley/door_creak_open") if open else "castle/beam_creak_1", "db": -8.0 if kind != "arch" else -20.0, "rate": 1.0}]
+		var events := [{"t": 0.0, "type": "sfx", "name": "foley/door_creak_open" if open else "castle/beam_creak_1", "db": -8.0, "rate": 1.0}]
+		if kind in ["arch", "open"]:      # an open arch has no door to creak: you only walk on
+			events = []
 		if kind == "magic":      # a way back down inside the same scene: the room's own code moves you (great_stair.gd), no loading card
 			events = [{"t": 0.0, "type": "sfx", "name": "../chime", "db": -10.0, "rate": 1.0}]
 		elif open:

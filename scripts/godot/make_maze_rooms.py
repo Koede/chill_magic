@@ -156,10 +156,13 @@ class G(M.Glb):
             idx += [b + 4, e + 4, b + 5, b + 5, e + 4, e + 5]
         self._mesh(name, pos, nor, idx, rgb, (cx, y0, cz), mname, emit, rough)
 
-    def holed_wall(self, name, wall, W, D, H, T, holes, rgb, mname="", rough=0.85):
+    def holed_wall(self, name, wall, W, D, H, T, holes, rgb, mname="", rough=0.85, sill_rgb=None, sill_mname=""):
         """A wall like the solid box (outside the room, -T to 0; n/s ones W+2T long) with openings cut through it:
         holes [{x (middle, room x on n/s, z on w/e), w, sill, top, arch}]. Both faces, the soffits and jambs between them (the
-        opening reads as deep stone), the ends and the top. A port of castle.gd Castle.wall(); an arch's head is a half round."""
+        opening reads as deep stone), the ends and the top. A port of castle.gd Castle.wall(); an arch's head is a half round.
+        An opening down to the floor (sill 0) gets a worn stone threshold, threshold_<wall> (sill_rgb, else the wall's colour):
+        a slab flush with the floor (top at y 0, as n_floor), jamb to jamb and the wall's whole depth T, so the floor runs on
+        through the opening; two rooms back to back each lay their own T and the gap between them is floored all through."""
         P = {"n": lambda u, y, v: (u, y, -v), "s": lambda u, y, v: (u, y, D + v),
              "w": lambda u, y, v: (-v, y, u), "e": lambda u, y, v: (W + v, y, u)}[wall]
         into = {"n": (0, 0, 1), "s": (0, 0, -1), "w": (1, 0, 0), "e": (-1, 0, 0)}[wall]
@@ -222,6 +225,14 @@ class G(M.Glb):
             quad(P(u, 0, 0), P(u, H, 0), P(u, H, T), P(u, 0, T), tuple(s * c for c in along))
         quad(P(u0, H, 0), P(u1, H, 0), P(u1, H, T), P(u0, H, T), (0, 1, 0))
         self._mesh(name, pos, nor, idx, rgb, (0, 0, 0), mname, rough=rough)
+        k = 0
+        for o in holes:
+            if o["sill"] > 0.001:
+                continue
+            k += 1
+            c = P(o["x"], -0.05, T / 2)
+            w, d = (o["w"], T) if wall in "ns" else (T, o["w"])
+            self.box("threshold_" + wall + ("" if k == 1 else "_%d" % k), c[0], c[1], c[2], w, 0.1, d, sill_rgb or rgb, sill_mname, rough=0.9)
 
 
 ARCH_SEG = 24        # sides to an arch's head, as castle.gd SEG: the art identity's rounded things
@@ -645,7 +656,7 @@ def build(rid, r):
             holes.setdefault(d[1], []).append(dict(x=d[2], w=a["wide"], sill=0.0, top=a["high"], arch=a["kind"] == "arch", other=a["other"].split("/")[0]))
     for nm, cx, cz, w, d in (("n", W / 2, -T / 2, W + 2 * T, T), ("s", W / 2, D + T / 2, W + 2 * T, T), ("w", -T / 2, D / 2, T, D), ("e", W + T / 2, D / 2, T, D)):
         if nm in holes:
-            g.holed_wall("n_wall_" + nm, nm, W, D, H, T, holes[nm], wl, mn(wm))
+            g.holed_wall("n_wall_" + nm, nm, W, D, H, T, holes[nm], wl, mn(wm), sill_rgb=stone, sill_mname=mn("hall_stone_b"))
         else:
             g.box("n_wall_" + nm, cx, H / 2, cz, w, H, d, wl, mn(wm))
     for nm, os in holes.items():
@@ -1395,7 +1406,8 @@ ADDED_DOORS = {   # a thing the room did not have: Castle.add_doors puts it in
 }
 ADDED_DOORS.update({
  ("entrance-hall", "headmaster"): dict(add=True, live=True, thing="climb the east stair to the Headmaster's Office", to="headmaster/hall", label="climb to the Headmaster's Office",
-                                       build=[13.97, 0.0, 9.5, -90], wide=1.6, high=2.9, sign="The Headmaster's Office", arrive=[13.0, 9.5, 1.5708, 0]),
+                                       # z 9.95, 1.4 wide (9.25-10.65): 0.55 m of wall clear of the East Hall arch (6.3-8.7), maze_check
+                                       build=[13.97, 0.0, 9.95, -90], wide=1.4, high=2.7, sign="The Headmaster's Office", arrive=[13.0, 9.95, 1.5708, 0]),
  ("west-corridor", "lecture"): dict(add=True, live=True, thing="go in to the Lecture Hall", to="lecture-hall/corridor", label="go in to the Lecture Hall",
                                     build=[27.0, 0.0, 0.03, 0], wide=1.6, high=2.7, sign="The Lecture Hall", arrive=[27.0, 0.9, 3.1416, 0]),
 })
@@ -1535,7 +1547,9 @@ def merge(rooms):
     for a in vistas.ARCHES:
         for ref in (a["a"], a["b"]):
             rid, dk = ref.split("/")
-            c["rooms"][rid]["doors"][dk].update(kind=a["kind"], wide=a["wide"], high=a["high"], gap=a["gap"])
+            side = vistas.arch(rid, dk)          # this side's glimpse hide list and what the opening shows and hides (rule 5)
+            c["rooms"][rid]["doors"][dk].update(kind=a["kind"], wide=a["wide"], high=a["high"], gap=a["gap"],
+                                                glimpse_hide=side["hide"], shows=side["shows"], hides=side["hides"])
             c["rooms"][rid]["doors"][dk].pop("closed", None)
     c["door_keys"] = vistas.door_keys(c["door_keys"])
     c["landmarks_about"] = vistas.LANDMARKS_ABOUT

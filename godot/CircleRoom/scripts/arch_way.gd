@@ -15,6 +15,9 @@ const NEAR := 0.45          # metres from the arch's plane where stepping out of
 const IN := 0.6             # metres past the next room's plane where you stand after
 const JAMB := 0.2           # metres kept clear of each side of the arch
 const LEAD := 0.06          # each door's build stands 0.03 in from its wall plane (make_maze_rooms door_place)
+## the self-checks that walk a room or bake by walking it: under them the arches are plain doors (no glimpses, no
+## crossing), so a walk through an arch never swaps the room under a check. --archtest is the check of the arches.
+const WALKING_CHECKS := ["--wingtest", "--wingcliptest", "--wingsighttest", "--wingsweeptest", "--discoverbake", "--discovertest", "--castletest"]
 
 var room: Node3D
 var arches := []            # {name, d, to, scene, frame, angle, wide, near, level, glimpse, armed}
@@ -27,9 +30,20 @@ static func add_to(r: Node3D) -> Node:
 	var a: Node = load("res://scripts/arch_way.gd").new()
 	a.name = "ArchWay"
 	r.add_child(a)
-	if not Slot.has(r, "--noarches"):      # (every arch a plain door again, to tell a check's failure that is theirs)
+	if not Slot.has(r, "--noarches") and not stands_down(r):      # (--noarches: every arch a plain door again, to tell a check's failure that is theirs)
 		a.setup(r)
+	else:
+		a.set_process(false)
 	return a
+
+## a walking self-check is running here (and not the arches' own)
+static func stands_down(r: Node) -> bool:
+	if Slot.has(r, "--archtest"):
+		return false
+	for f in WALKING_CHECKS:
+		if Slot.has(r, f):
+			return true
+	return false
 
 ## a door's own frame in its room's metres: at its build, +z looking into the room
 static func frame(d: Dictionary) -> Transform3D:
@@ -71,7 +85,10 @@ func setup(r: Node3D) -> void:
 			continue
 		var g: Node3D = Glimpse.new()
 		r.add_child(g)
+		g.room = r
 		g.opening = Vector2(float(d.get("wide", 1.4)), float(d.get("high", 2.6)))
+		g.gap = float(d.get("gap", 0.6))
+		g.hide_nodes(other.get("glimpse_hide", []))      # what of that room stands in its side of the way through (castle.json)
 		g.setup(there, beyond(d, other), frame(other))
 		Loading.ask(scene)      # the arch is in view from afar: by the time you reach it the room is here
 		keep.append_array(Loading.wanted(scene))
@@ -85,13 +102,15 @@ func setup(r: Node3D) -> void:
 		vp.get_tree().root.add_child.call_deferred(load("res://scripts/arch_check.gd").new())
 	set_process(not arches.is_empty())
 
-# you came through an arch (cross, in the room you left): stand where your step took you
+# you came through an arch (cross, in the room you left): stand where your step took you. Called from wing.gd _ready
+# straight after Castle.enter, so everything the room sets up after it finds you already there. "arch_arrive" stays on
+# the viewport until that _ready is over (whatever else comes in with you reads it there: companion_walk.gd), then goes.
 func _arrive() -> void:
 	var vp := room.get_viewport()
 	if not vp.has_meta("arch_arrive"):
 		return
 	var m: Dictionary = vp.get_meta("arch_arrive")
-	vp.remove_meta("arch_arrive")
+	vp.remove_meta.call_deferred("arch_arrive")
 	if str(m.get("to", "")).get_slice("/", 0) != room.id:
 		return
 	var d := Castle.door(m.to)

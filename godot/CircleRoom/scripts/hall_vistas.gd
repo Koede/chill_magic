@@ -263,3 +263,140 @@ static func leaf(w: float, h: float, long: float, thick: float, arch := true) ->
 			out = -out
 		Castle._quad(st, Vector3(a.x, a.y, thick / 2.0), Vector3(b.x, b.y, thick / 2.0), Vector3(b.x, b.y, -thick / 2.0), Vector3(a.x, a.y, -thick / 2.0), Vector3(out.x, out.y, 0))
 	return st.commit()
+
+# ---------------------------------------------------------------- a way down seen only through its own door
+
+## The hall's stair down behind the portrait (wing_entrance_hall.gd _passage) is built out past the north wall, where
+## the Library now stands beyond its arch. Seen through the arch, its walls would stand in the Library; seen through
+## the open portrait, the Library's floor and furniture would stand in it. So each side is drawn only where it can be
+## seen: the passage (`box` empty) only through its own opening in the wall (`hole`: x0, x1, y0, y1 on the wall's hall
+## face, z = `face`, in the room's metres) or from inside it (the eye in its column, x0 to x1, behind that face); and
+## what of the Library's glimpse stands in the passage (`box`) everywhere but there. Pixels are left out, not meshes,
+## so from the hall both show at once, each through its own way. Each mesh of `nodes` (and below them) keeps its look:
+## the same albedo and map (by the metre, triplanar, or by its UVs), normal map, roughness and metal as its own
+## material. Materials it cannot copy (see-through, glowing) are left as they were.
+static func portal_clip(room: Node3D, nodes: Array, hole: Vector4, face: float, box := AABB()) -> void:
+	var made := {}
+	var to_room := Projection(room.global_transform.affine_inverse())
+	for top in nodes:
+		var all: Array = [top] + top.find_children("*", "MeshInstance3D", true, false)
+		for n in all:
+			if not n is MeshInstance3D or n.mesh == null:
+				continue
+			var over: Material = n.material_override
+			for i in n.mesh.get_surface_count():
+				var src: Material = over if over != null else n.get_active_material(i)
+				if not _copyable(src):
+					continue
+				if not made.has(src):
+					made[src] = _clipped(src, to_room, hole, face, box, n.mesh is ArrayMesh and n.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR != 0)
+				n.set_surface_override_material(i, made[src])
+			if over != null and _copyable(over):
+				n.material_override = null
+			n.set_meta("portal_clip", true)
+
+static func _copyable(m: Material) -> bool:
+	return m is StandardMaterial3D and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not m.emission_enabled \
+		and m.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL
+
+static var _clip_shaders := {}
+
+## StandardMaterial3D's own albedo, map, normal map, roughness and metal, with the portal test first
+static func _clip_code(outside: bool, triplanar: bool, normal: bool, cull: String) -> String:
+	var c := "shader_type spatial;\nrender_mode blend_mix, depth_draw_opaque, cull_%s, diffuse_burley, specular_schlick_ggx;\n" % cull
+	c += """uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform float roughness : hint_range(0.0, 1.0) = 1.0;
+uniform float metallic : hint_range(0.0, 1.0) = 0.0;
+uniform float specular : hint_range(0.0, 1.0) = 0.5;
+uniform vec3 uv1_scale = vec3(1.0);
+uniform vec3 uv1_offset = vec3(0.0);
+uniform float uv1_blend_sharpness = 1.0;
+uniform bool vertex_colour = false;
+uniform mat4 to_room;
+uniform vec4 hole;          // x0, x1, y0, y1 of the way in, on the plane z = face (room metres)
+uniform float face;
+uniform vec3 box_lo;        // what stands in the passage (outside mode)
+uniform vec3 box_hi;
+"""
+	if normal:
+		c += "uniform sampler2D texture_normal : hint_roughness_normal, filter_linear_mipmap, repeat_enable;\nuniform float normal_scale = 1.0;\n"
+	if triplanar:
+		c += """varying vec3 uv1_triplanar_pos;
+varying vec3 uv1_power_normal;
+void vertex() {
+	uv1_power_normal = pow(abs(NORMAL), vec3(uv1_blend_sharpness));
+	uv1_triplanar_pos = VERTEX * uv1_scale + uv1_offset;
+	uv1_power_normal /= dot(uv1_power_normal, vec3(1.0));
+	uv1_triplanar_pos *= vec3(1.0, -1.0, 1.0);
+}
+vec4 triplanar_texture(sampler2D p_sampler, vec3 p_weights, vec3 p_triplanar_pos) {
+	vec4 samp = vec4(0.0);
+	samp += texture(p_sampler, p_triplanar_pos.xy) * p_weights.z;
+	samp += texture(p_sampler, p_triplanar_pos.xz) * p_weights.y;
+	samp += texture(p_sampler, p_triplanar_pos.zy * vec2(-1.0, 1.0)) * p_weights.x;
+	return samp;
+}
+"""
+	else:
+		c += "void vertex() {\n\tUV = UV * uv1_scale.xy + uv1_offset.xy;\n}\n"
+	c += """bool through_hole(vec3 eye, vec3 w) {      // seen through the way in, or from inside the passage
+	if (eye.z > face) {
+		if (w.z >= face) {
+			return false;
+		}
+		vec3 at = mix(eye, w, (eye.z - face) / (eye.z - w.z));
+		return at.x >= hole.x && at.x <= hole.y && at.y >= hole.z && at.y <= hole.w;
+	}
+	return eye.x >= hole.x && eye.x <= hole.y;
+}
+void fragment() {
+	vec3 w = (to_room * (INV_VIEW_MATRIX * vec4(VERTEX, 1.0))).xyz;
+	vec3 eye = (to_room * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz;
+"""
+	if outside:
+		c += "\tif (all(greaterThan(w, box_lo)) && all(lessThan(w, box_hi)) && through_hole(eye, w)) {\n\t\tdiscard;\n\t}\n"
+	else:
+		c += "\tif (w.z < face && !through_hole(eye, w)) {\n\t\tdiscard;\n\t}\n"
+	if triplanar:
+		c += "\tvec4 albedo_tex = triplanar_texture(texture_albedo, uv1_power_normal, uv1_triplanar_pos);\n"
+	else:
+		c += "\tvec4 albedo_tex = texture(texture_albedo, UV);\n"
+	c += "\tif (vertex_colour) {\n\t\talbedo_tex *= COLOR;\n\t}\n"
+	c += "\tALBEDO = albedo.rgb * albedo_tex.rgb;\n\tMETALLIC = metallic;\n\tROUGHNESS = roughness;\n\tSPECULAR = specular;\n"
+	if normal:
+		c += "\tNORMAL_MAP = texture(texture_normal, UV).rgb;\n\tNORMAL_MAP_DEPTH = normal_scale;\n"
+	return c + "}\n"
+
+static func _clipped(src: StandardMaterial3D, to_room: Projection, hole: Vector4, face: float, box: AABB, colours: bool) -> ShaderMaterial:
+	var outside := box.size != Vector3.ZERO
+	var triplanar := src.uv1_triplanar
+	var normal := src.normal_enabled and src.normal_texture != null and not triplanar
+	var cull: String = ["back", "front", "disabled"][src.cull_mode]
+	var key := "%s %s %s %s" % [outside, triplanar, normal, cull]
+	if not _clip_shaders.has(key):
+		var sh := Shader.new()
+		sh.code = _clip_code(outside, triplanar, normal, cull)
+		_clip_shaders[key] = sh
+	var m := ShaderMaterial.new()
+	m.shader = _clip_shaders[key]
+	m.resource_name = src.resource_name
+	m.set_shader_parameter("albedo", src.albedo_color)
+	if src.albedo_texture != null:
+		m.set_shader_parameter("texture_albedo", src.albedo_texture)
+	if normal:
+		m.set_shader_parameter("texture_normal", src.normal_texture)
+		m.set_shader_parameter("normal_scale", src.normal_scale)
+	m.set_shader_parameter("roughness", src.roughness)
+	m.set_shader_parameter("metallic", src.metallic)
+	m.set_shader_parameter("specular", src.metallic_specular)
+	m.set_shader_parameter("uv1_scale", src.uv1_scale)
+	m.set_shader_parameter("uv1_offset", src.uv1_offset)
+	m.set_shader_parameter("uv1_blend_sharpness", src.uv1_triplanar_sharpness)
+	m.set_shader_parameter("vertex_colour", colours and src.vertex_color_use_as_albedo)
+	m.set_shader_parameter("to_room", to_room)
+	m.set_shader_parameter("hole", hole)
+	m.set_shader_parameter("face", face)
+	m.set_shader_parameter("box_lo", box.position)
+	m.set_shader_parameter("box_hi", box.end)
+	return m

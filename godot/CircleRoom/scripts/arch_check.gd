@@ -9,6 +9,7 @@ extends Node
 
 const Castle := preload("res://scripts/castle.gd")
 const ArchWay := preload("res://scripts/arch_way.gd")
+const Glimpse := preload("res://scripts/glimpse.gd")
 ## [room, door, how far across the arch you walk (m, from its middle)]
 const WALKS := [["entrance-hall", "cloister", 0.35], ["east-hall", "hall", -0.3], ["entrance-hall", "library", -0.4], ["library", "great", 0.25],
 	["cloister-walk", "fountain", 0.4], ["fountain-court", "cloister", -0.35]]
@@ -27,6 +28,7 @@ var catch := Catch.new()
 var bad := 0
 var good_count := 0
 var carded := false          # the loading card came up while walking an arch
+var at_ready := {}           # the next room as its _ready ended: was "arch_arrive" still there, and were you already in place
 
 func ok(what: String, good: bool, about = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(about))
@@ -98,7 +100,18 @@ func glimpses(r: Node) -> void:
 				if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 					shadows += 1
 		var lamps := g.find_children("*", "OmniLight3D", false, false)
-		ok("%s/%s: %s is seen beyond the arch (loaded on a thread when there is a screen)" % [r.id, a.name, a.to.get_slice("/", 0)], g.ready_() and g.model != null and other.has("build"), ["put away in its doorway:", g.cleared])
+		ok("%s/%s: %s is seen beyond the arch (loaded on a thread when there is a screen)" % [r.id, a.name, a.to.get_slice("/", 0)], g.ready_() and g.model != null and other.has("build"),
+			["put away in its doorway:", g.cleared, "glimpse_hide:", g.hidden, "left out where the room's own space is seen:", g.clipped])
+		var want: Array = other.get("glimpse_hide", [])
+		ok("%s/%s: what castle.json says to leave out of it is left out" % [r.id, a.name], g.ready_() and want.all(func(n): return n in g.hidden), [want, g.hidden])
+		var off_layer := 0
+		if g.ready_():
+			for m in g.find_children("*", "VisualInstance3D", true, false):
+				if not m is Light3D and m.layers != Glimpse.LAYER and not (str(m.name) == "gap floor" and m.layers & Glimpse.LAYER):
+					off_layer += 1
+		var leaks := r.find_children("*", "Light3D", true, false).filter(func(l): return (not l is DirectionalLight3D or not g.open_sky) and not g.is_ancestor_of(l) and l.light_cull_mask & Glimpse.LAYER != 0 and l.light_cull_mask != Glimpse.LAYER)
+		ok("%s/%s: it is drawn on its own layer, its lamps light only that, and this room's lamps leave it alone" % [r.id, a.name],
+			off_layer == 0 and lamps.all(func(l): return l.light_cull_mask == Glimpse.LAYER) and leaks.is_empty(), [off_layer, leaks.map(func(l): return str(l.get_parent().name) + "/" + str(l.name)).slice(0, 4)])
 		ok("%s/%s: it stands wholly beyond the arch's wall" % [r.id, a.name], deepest < -0.3, snappedf(deepest, 0.01))
 		ok("%s/%s: it throws no shadow, is no wall to the eye, has at most 3 lights of its own and none throwing shadows" % [r.id, a.name],
 			shadows == 0 and g.has_meta("sight_skip") and lamps.size() <= 3 and lamps.all(func(l): return not l.shadow_enabled), [shadows, lamps.size()])
@@ -132,6 +145,11 @@ func through(id: String, door: String, across: float) -> void:
 	var t := 0.0
 	carded = false
 	get_viewport().remove_meta("arch_crossed")
+	at_ready = {}
+	var watch := func(n: Node) -> void:
+		if n.get("id") == to and n.get_parent() == get_tree().root:
+			n.ready.connect(func(): at_ready = {"meta": get_viewport().has_meta("arch_arrive"), "pos": n.player.pos if n.get("player") != null else Vector2.INF}, CONNECT_ONE_SHOT)
+	get_tree().node_added.connect(watch)
 	key(KEY_W, true)
 	while t < 20.0 and is_instance_valid(me) and here() == r and not Loading.slipping:
 		var g: Vector2 = Vector2(goal.x, goal.z) - me.pos
@@ -142,6 +160,7 @@ func through(id: String, door: String, across: float) -> void:
 	key(KEY_W, false)
 	var left := Loading.slipping or here() != r
 	var there := await up(to, was)
+	get_tree().node_added.disconnect(watch)
 	ok("%s/%s: walking into the arch takes you through it" % [id, door], left and there, [left, here().get("id") if here() != null else null, snappedf(t, 0.1)])
 	if not there:
 		if is_instance_valid(me) and here() == r:
@@ -169,6 +188,8 @@ func through(id: String, door: String, across: float) -> void:
 	var yaw_off: float = absf(wrapf(me2.yaw - (c.yaw - turn), -PI, PI))
 	ok("%s/%s: facing the same way (yaw within 0.05 rad), head tilted the same" % [id, door], yaw_off < 0.05 and absf(me2.pitch - c.pitch) < 0.01, [snappedf(yaw_off, 0.001), me2.pitch, c.pitch])
 	ok("%s/%s: nothing moved you after" % [id, door], me2.roomy_moved == 0.0 and me2.has_meta("arch_arrived"), me2.roomy_moved)
+	ok("%s/%s: as the room's _ready ended you were already in place and \"arch_arrive\" was still there to read" % [id, door],
+		at_ready.get("meta", false) and at_ready.get("pos", Vector2.INF).distance_to(me2.pos) < 0.5, [at_ready, me2.pos])
 	ok("%s/%s: no arrival is left waiting" % [id, door], not get_viewport().has_meta("arch_arrive") and not get_viewport().has_meta("castle_arrive"))
 
 ## E on the arch also goes through it, with no card, to its arrival spot

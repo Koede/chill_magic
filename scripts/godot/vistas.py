@@ -17,21 +17,45 @@ GAME = pathlib.Path(__file__).resolve().parents[2] / "godot/CircleRoom"
 GAP = 0.6
 ARCHES = [
  # the Entrance Hall's north wall already has its arched hole, 2.2 x 3.0 at hall x 7.0 (wing_entrance_hall.gd _passage)
- dict(a="entrance-hall/library", b="library/great", kind="arch", wide=2.2, high=3.0, gap=GAP),
- dict(a="entrance-hall/cloister", b="east-hall/hall", kind="arch", wide=2.4, high=3.0, gap=GAP),
- dict(a="cloister-walk/fountain", b="fountain-court/cloister", kind="arch", wide=2.4, high=3.0, gap=GAP),
+ dict(a="entrance-hall/library", b="library/great", kind="arch", wide=2.2, high=3.0, gap=GAP, sides={
+  "entrance-hall/library": dict(hide=["n8", "n131", "n403"],       # the hall's north wall (it z-fights the library's n1), gallery bracket, dark board
+                                shows="the library's hearth and floating books through the open great doors",
+                                hides=["the spiral stair up to the gallery", "the Quiet Shelf behind the stacks"]),
+  "library/great": dict(hide=["n244", "n245", "n246", "n247", "n248", "n249", "n250", "n251", "n25"],   # the painted great doors, the upright behind
+                        shows="the Entrance Hall's great lantern on its chain",
+                        hides=["the dining wing behind the Portrait door", "the Headmaster's door past the east arch"])}),
+ dict(a="entrance-hall/cloister", b="east-hall/hall", kind="arch", wide=2.4, high=3.0, gap=GAP, sides={
+  # the hall's old east wall with its 1.8 m hole, its door surround, the dark board and the wainscot that hall_vistas.gd remakes
+  "entrance-hall/cloister": dict(hide=["n10", "n49", "n405", "n41", "n42", "n43", "n44", "n45", "n46"],
+                                 shows="the East Hall's lamplit run to the Lamp Alcove",
+                                 hides=["the Post Room door", "the stair down to the Undercroft"]),
+  "east-hall/hall": dict(hide=[], shows="the Entrance Hall's hanging lantern",
+                         hides=["the library beyond the north arch", "the gallery above the hall"])}),
+ dict(a="cloister-walk/fountain", b="fountain-court/cloister", kind="arch", wide=2.4, high=3.0, gap=GAP, sides={
+  "cloister-walk/fountain": dict(hide=[], shows="the fountain",
+                                 hides=["the Lantern Alcoves door", "the Tree Court through the east door"]),
+  "fountain-court/cloister": dict(hide=[], shows="the cloister's lamps and benches",
+                                  hides=["the Rainy Common Room door", "the Observatory stair at the walk's far end"])}),
 ]
+# sides: per door of the pair, what the opening is (design rule 5: each opening shows one thing and hides at least two),
+# written onto that door in castle.json:
+#   hide -> glimpse_hide: node names of THAT door's own room model (model/wings/<id>.glb) to hide when the room is shown as
+#           a glimpse through this arch from the other side (whatever of it would stand in, or fight, the other room's opening)
+#   shows -> shows: the one thing you see through the opening from this side; hides -> hides: exactly two things it keeps hidden
 KINDS = ("door", "arch", "open", "low", "magic")      # low and magic are the Great Stair's (a stooping door, a shortcut home)
 SECRET_ROOMS = ("trimmers-cell", "cartographers-closet", "ringers-nook", "green-room", "copyists-chute")
 PRIVATE_ROOMS = ("elenwes-room", "headmaster", "library-restricted", "bath")
 
 
 def arch(rid, key):
-    """The arch a door belongs to, as {kind, wide, high, gap, other: 'room/door'}; None for a plain door."""
+    """The arch a door belongs to, as {kind, wide, high, gap, other: 'room/door', hide, shows, hides (this side's)}; None for a
+    plain door."""
     ref = f"{rid}/{key}"
     for a in ARCHES:
         if ref in (a["a"], a["b"]):
-            return dict(kind=a["kind"], wide=a["wide"], high=a["high"], gap=a["gap"], other=a["b"] if ref == a["a"] else a["a"])
+            side = a.get("sides", {}).get(ref, {})
+            return dict(kind=a["kind"], wide=a["wide"], high=a["high"], gap=a["gap"], other=a["b"] if ref == a["a"] else a["a"],
+                        hide=list(side.get("hide", [])), shows=side.get("shows", ""), hides=list(side.get("hides", [])))
     return None
 
 
@@ -86,6 +110,7 @@ LANDMARKS = [
 LANDMARKS_ABOUT = ("What you steer by from afar (FWI-331: see the landmark, not the route). Written by scripts/godot/vistas.py. "
                    "x, z: the landmark's middle on the plan (metres, x east, z south, origin the Entrance Hall's north-west corner); "
                    "r: its rough radius; base, top: its foot and crown heights; glow: [r, g, b] it shows at night; room: whose it is; "
+                   "c: [x, z] again, as one centre pair (what landmarks.gd reads); "
                    "shows: what you see of it.")
 
 
@@ -105,6 +130,7 @@ def landmarks(rooms):
         if lm["top"] is None:
             lm["top"] = round(at[1] + size[1] + lm.get("rise", 0.0), 2)
         lm.pop("rise", None)
+        lm["c"] = [lm["x"], lm["z"]]
         out.append(lm)
     return out
 
@@ -113,7 +139,9 @@ DOOR_KEYS_KIND = (" kind: 'door' (a leaf, behind the loading card), 'arch' (an o
                   " every door has one, 'door' unless scripts/godot/vistas.py ARCHES says otherwise. An arch or open door also has"
                   " wide, high (metres, the opening) and gap (metres between the two rooms' inside wall planes; each room's walls"
                   " stand outside it, -0.3 to 0, so 0.6 is two walls back to back). Both sides of an arch carry the same kind,"
-                  " wide, high and gap. Secrets and private rooms are always doors. The library's build is in its own (mirrored)"
+                  " wide, high and gap. Each side of an arch also says what it is: shows (the one thing you see through it from"
+                  " this side), hides (exactly two things it keeps out of sight) and glimpse_hide (node names of this door's own"
+                  " room model to hide when that room is shown as a glimpse through the arch from the other side). Secrets and private rooms are always doors. The library's build is in its own (mirrored)"
                   " metres: plan x = at.x + 9 + x, plan z = at.z + 11.3 - z, facing 180 - facing.")
 
 

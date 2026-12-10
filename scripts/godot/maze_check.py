@@ -181,7 +181,53 @@ for ref, kind in sorted(kinds.items()):
         ok(f"{ref}: you can walk right up to the threshold", walkable(d["grid"], bx, bz) and all(walkable(d["grid"], bx + s * (dj["wide"] / 2 - 0.4) * abs(math.cos(math.radians(f))), bz + s * (dj["wide"] / 2 - 0.4) * abs(math.sin(math.radians(f)))) for s in (-1, 1)), dj["build"])
 for rid in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS:
     ok(f"{rid}: keeps real doors (a secret or private room)", all(dj.get("kind", "door") == "door" for dj in castle.get(rid, {}).get("doors", {}).values()))
+# each arch side says what it is (design rule 5: an opening shows one thing and hides two) and what of its own room to hide
+# when that room is a glimpse through it; every node it names is in the room's model
+for a in vistas.ARCHES:
+    for ref in (a["a"], a["b"]):
+        rid, dk = ref.split("/")
+        dj = door_of(ref)
+        ok(f"{ref}: shows one thing and hides exactly two (rule 5)", isinstance(dj.get("shows"), str) and dj["shows"].strip() != ""
+           and isinstance(dj.get("hides"), list) and len(dj["hides"]) == 2 and all(isinstance(h, str) and h.strip() for h in dj["hides"]),
+           (dj.get("shows"), dj.get("hides")))
+        gh = dj.get("glimpse_hide")
+        missing = sorted(set(gh or []) - glb_nodes(rid)) if (GAME / f"model/wings/{rid}.glb").exists() else ["(no model)"]
+        ok(f"{ref}: its glimpse_hide names nodes of {rid}'s model", isinstance(gh, list) and not missing, missing)
+# no two openings crowd each other: on the same wall of a room (same facing, same plane, same floor), doors and arches (build,
+# wide, else castle.gd's 1.4) leave 0.35 m of solid wall or more between their edges. The Great Stair's doors (the landings'
+# doors in the Entrance Hall and the doors that lead to them, great_stair_rooms.py) are another team's: listed, not failed.
+import great_stair_rooms
+LANDING = tuple(L["id"] + "_" for L in great_stair_rooms.LANDINGS)
+LANDING_DOORS = {d[0] for L in great_stair_rooms.LANDINGS for d in L["doors"]}
+def stair_key(k):
+    return k in LANDING_DOORS or k.startswith(LANDING)
+def stair_door(rid, dk, dj):
+    to = dj.get("to", "")
+    return (rid == "entrance-hall" and stair_key(dk)) or (to.startswith("entrance-hall/") and stair_key(to.split("/")[1]))
+MIN_WALL = 0.35
+for rid, r in castle.items():
+    ops = [(dk, dj["build"], dj.get("wide", 1.4), stair_door(rid, dk, dj)) for dk, dj in r.get("doors", {}).items()
+           if isinstance(dj.get("build"), list) and len(dj["build"]) == 4]
+    if rid == "entrance-hall":      # the Great Stair's own arch in the hall's west wall (no door of its own in castle.json)
+        sa = great_stair_rooms.ARCH
+        ops.append(("great stair arch", [0.0, 0.0, sa["z"], 90], sa["w"], True))
+    for i in range(len(ops)):
+        for j in range(i + 1, len(ops)):
+            (ka, ba, wa, sa_), (kb, bb, wb, sb) = ops[i], ops[j]
+            if abs((ba[3] - bb[3] + 180) % 360 - 180) > 1 or abs(ba[1] - bb[1]) > 0.1:
+                continue
+            f = math.radians(ba[3])
+            nx, nz = math.sin(f), math.cos(f)
+            if abs((ba[0] - bb[0]) * nx + (ba[2] - bb[2]) * nz) > 0.2:      # not the same wall plane
+                continue
+            clear = abs((ba[0] - bb[0]) * nz - (ba[2] - bb[2]) * nx) - (wa + wb) / 2
+            what = f"{rid}: {ka} and {kb} leave {MIN_WALL} m of wall between them or more"
+            if clear < MIN_WALL and (sa_ or sb):
+                print(f"SKIP {what}  {clear:.2f} m (a Great Stair door: the stair team's)")
+                continue
+            ok(what, clear >= MIN_WALL, f"{clear:.2f} m")
 lms = _all.get("landmarks", [])
 ok("the landmarks are in castle.json, each with a place, a height and a glow", len(lms) >= 6 and all(isinstance(l.get(k), (int, float)) for l in lms for k in ("x", "z", "base", "top")) and all(len(l.get("glow", [])) == 3 and l["top"] > l["base"] for l in lms), len(lms))
+ok("each landmark's centre is also there as c: [x, z] (what landmarks.gd reads)", all(l.get("c") == [l.get("x"), l.get("z")] for l in lms), [l.get("c") for l in lms])
 print("MAZE CHECK DONE: %d failed" % len(bad))
 sys.exit(1 if bad else 0)
