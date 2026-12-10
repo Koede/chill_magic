@@ -40,7 +40,7 @@ ROOMS = {
   windows=[],
   things=[(3.0, 1.5, 3.0, "light a candle on the stand", "You light one from another. There are always exactly as many lit as there are people in the castle tonight, give or take a cat.", "The Candle Alcove's stand, a candle for everyone in"),
           (0.9, 0.6, 5.1, "rest on the corner bench", "Four ways go off into lamplight. From one comes the smell of soap, from another herbs, from another supper.", None)]),
- "east-hall": dict(title="The East Hall", kind="halls", W=15.0, D=3.0, H=3.8, at=[14, 0, 6],
+ "east-hall": dict(title="The East Hall", kind="halls", W=14.4, D=3.0, H=3.8, at=[14.6, 0, 6],      # (0.6 off the hall: the arch between, vistas.py)
   where="Ground floor, east of the Entrance Hall",
   intro="A broad stone hall with a worn red runner, a long settle against the wall and a stair going down into warm dark halfway along.",
   floor="#8a7e6c", wall="#c2b49a",
@@ -81,10 +81,12 @@ ROOMS = {
 
 # where each room sits on the castle plan (see the top of this file). The tower's landings, your room and its attic are stacked
 # on Wren Tower at the Library's south-west corner; the rooms off the Library keep their places to it.
+# The arches (vistas.py ARCHES) meet on the plan with a 0.6 m wall between: the Library's great-doors wall (its own z -1.4, mirrored)
+# 0.6 north of the hall's, the East Hall 0.6 east of it, the Fountain Court 0.6 north of the Cloister Walk.
 TOWER = [-6.0, -2.0]
 AT = {
  "entrance-hall": [0, 0, 0], "sea-terrace": [-4, 0, 13], "cliff-garden": [-1, -4, 27], "boathouse": [16, -6, 30], "cove-hut": [-7, -6, 30],
- "library": [-2, 0, -14], "library-balcony": [-1, 9.6, -13.7], "library-restricted": [11, 9.6, -13.7], "study": [3, 7.6, -1],
+ "library": [-2, 0, -13.3], "library-balcony": [-1, 9.6, -13.7], "library-restricted": [11, 9.6, -13.7], "study": [3, 7.6, -1],
  "elenwes-room": [-11, 7.6, 2], "charms": [-21, 4.8, -9], "bath": [-30, 7.2, -6],
  "tower-door": [TOWER[0], -1.6, TOWER[1]], "tower-kettle": [TOWER[0], 1.2, TOWER[1]], "tower-greenhouse": [TOWER[0], 4.0, TOWER[1]],
  "tower-coats": [TOWER[0], 6.8, TOWER[1]], "circle": [TOWER[0], 9.6, TOWER[1]], "attic": [TOWER[0], 12.6, TOWER[1] - 2],
@@ -97,8 +99,8 @@ AT = {
  # north
  "lantern-alcoves": [-14, 0, -30], "founders-court": [-2, 0, -48], "apiary-court": [28, 0, -42],
  # east
- "east-hall": [14, 0, 6], "post-room": [19, 0, 9], "lamp-alcove": [29, 0, 4.5], "scriptorium": [35, 0, 4.5],
- "cloister-walk": [17, 0, -14], "fountain-court": [16, 0, -27], "tree-court": [31, 0, -27], "garden": [43, 0, -33],
+ "east-hall": [14.6, 0, 6], "post-room": [19, 0, 9], "lamp-alcove": [29, 0, 4.5], "scriptorium": [35, 0, 4.5],
+ "cloister-walk": [17, 0, -14], "fountain-court": [16, 0, -25.6], "tree-court": [31, 0, -27], "garden": [43, 0, -33],
  "common-room": [27, 0, -10.8], "rain-room": [37, 0, -10], "observatory": [47, 9.6, -15],
  # down
  "undercroft": [-2, -3.2, 3], "wine-cellar": [-24, -3.2, -6], "tide-cistern": [-24, -6.4, -9], "dungeon-archive": [-12, -6.4, -8],

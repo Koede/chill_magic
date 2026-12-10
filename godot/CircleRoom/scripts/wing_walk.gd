@@ -85,7 +85,7 @@ func _sight_gather() -> void:
 		if c is Node3D and c != self and c.name != "Residents":
 			roots.append(c)
 	sight = load("res://scripts/sight.gd").gather(roots, skip, Vector3(room.data.spawn.x, 2.0, room.data.spawn.z), 80.0)
-	if bob == 0.0 and seat.is_empty() and ride.is_empty():
+	if bob == 0.0 and seat.is_empty() and ride.is_empty() and not has_meta("arch_arrived"):      # walked in through an arch: left where you are
 		_roomy_start()
 
 var roomy_moved := 0.0   # how far the way in was moved to somewhere roomy (castle_check allows for it)

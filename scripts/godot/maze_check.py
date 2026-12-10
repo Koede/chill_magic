@@ -137,5 +137,52 @@ def hops(a, b):
     return seen.get(b)
 ok("the Copyists' Chute is a real shortcut: Bindery to Scriptorium both ways, and the long way is five hops or more",
    "copyists-chute" in live["bindery"] and "scriptorium" in live["copyists-chute"] and "bindery" in live["copyists-chute"] and (hops("bindery", "scriptorium") or 99) >= 5, hops("bindery", "scriptorium"))
+# milestone 2, vistas (vistas.py, FWI-331): every door says what it is; the arches are open on both sides, alike, and meet on the plan
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import vistas, struct
+kinds = {f"{rid}/{dk}": dj.get("kind") for rid, r in castle.items() for dk, dj in r.get("doors", {}).items()}
+odd = sorted(k for k, v in kinds.items() if v not in vistas.KINDS)
+ok("every door has a kind: door, arch or open", not odd, odd[:8])
+ok("castle.json says what kind and gap mean (door_keys)", " kind:" in _all.get("door_keys", "") and "gap" in _all["door_keys"])
+for a in vistas.ARCHES:
+    ok(f"{a['a']} <-> {a['b']}: is an {a['kind']} on both sides", kinds.get(a["a"]) == kinds.get(a["b"]) == a["kind"], (kinds.get(a["a"]), kinds.get(a["b"])))
+def door_of(ref):
+    rid, dk = ref.split("/")
+    return castle.get(rid, {}).get("doors", {}).get(dk, {})
+def glb_nodes(rid):
+    b = open(GAME / f"model/wings/{rid}.glb", "rb").read()
+    return {n.get("name", "") for n in json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])["nodes"]}
+for ref, kind in sorted(kinds.items()):
+    if kind == "door":
+        continue
+    rid, dk = ref.split("/")
+    dj = door_of(ref)
+    to = dj.get("to", "")
+    back = door_of(to) if "/" in to else {}
+    ok(f"{ref}: an {kind} leads to a door that leads back", bool(back) and back.get("to") == ref, to)
+    ok(f"{ref}: and that side is the same {kind}, as wide, as high, as far", all(back.get(k) == dj.get(k) for k in ("kind", "wide", "high", "gap")) and dj.get("gap") is not None,
+       {k: (dj.get(k), back.get(k)) for k in ("kind", "wide", "high", "gap")})
+    ok(f"{ref}: an {kind} is never shut (no closed text)", "closed" not in dj)
+    ok(f"{ref}: nobody's secret or private room opens as an {kind}", rid not in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS and to.split("/")[0] not in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS, to)
+    if "build" in dj and "build" in back:
+        # on the plan (the library unmirrored, vistas.plan_point): the two door points line up across the wall and the two inside
+        # wall planes (each 0.03 behind its build) are 'gap' apart, facing each other
+        p, q = [tuple(round(v, 3) for v in vistas.plan_point(r_, castle[r_]["at"], b_)) for r_, b_ in ((rid, dj["build"]), (to.split("/")[0], back["build"]))]
+        n = vistas.inward(p[3])
+        pa, pb = (p[0] - 0.03 * n[0], p[2] - 0.03 * n[1]), (q[0] + 0.03 * n[0], q[2] + 0.03 * n[1])
+        across = (pb[0] - pa[0]) * -n[0] + (pb[1] - pa[1]) * -n[1]
+        side = abs((pb[0] - pa[0]) * n[1] - (pb[1] - pa[1]) * n[0])
+        ok(f"{ref}: meets {to} on the plan ({side:.2f} m aside, walls {across:.2f} m apart, gap {dj.get('gap')})",
+           side <= 0.1 and abs(across - dj.get("gap", 0)) <= 0.1 and (p[3] - q[3]) % 360 == 180 and abs(p[1] - q[1]) < 0.01, (p, q))
+    if castle[rid].get("maze") and "build" in dj:
+        d = json.load(open(GAME / f"model/wings/{rid}.json"))
+        bx, by, bz, f = dj["build"]
+        wall = {0: "n", 180: "s", 90: "w", 270: "e"}[f % 360]
+        ok(f"{rid}: its {wall} wall is cut through for the {kind} (the moulding round it is built)", f"archring_{wall}" in glb_nodes(rid))
+        ok(f"{ref}: you can walk right up to the threshold", walkable(d["grid"], bx, bz) and all(walkable(d["grid"], bx + s * (dj["wide"] / 2 - 0.4) * abs(math.cos(math.radians(f))), bz + s * (dj["wide"] / 2 - 0.4) * abs(math.sin(math.radians(f)))) for s in (-1, 1)), dj["build"])
+for rid in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS:
+    ok(f"{rid}: keeps real doors (a secret or private room)", all(dj.get("kind", "door") == "door" for dj in castle.get(rid, {}).get("doors", {}).values()))
+lms = _all.get("landmarks", [])
+ok("the landmarks are in castle.json, each with a place, a height and a glow", len(lms) >= 6 and all(isinstance(l.get(k), (int, float)) for l in lms for k in ("x", "z", "base", "top")) and all(len(l.get("glow", [])) == 3 and l["top"] > l["base"] for l in lms), len(lms))
 print("MAZE CHECK DONE: %d failed" % len(bad))
 sys.exit(1 if bad else 0)

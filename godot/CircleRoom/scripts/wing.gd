@@ -226,6 +226,7 @@ func _ready() -> void:
 		residents.setup(self, id)
 	_discoveries()
 	Castle.enter(self)
+	load("res://scripts/arch_way.gd").add_to(self)      # open arches: the room beyond seen, and walked into with no card
 	var ways: Node = load("res://scripts/passages.gd").new()      # the hidden ways in the walls (data/passages.json)
 	ways.name = "Passages"
 	add_child(ways)
@@ -233,6 +234,7 @@ func _ready() -> void:
 	weather = load("res://scripts/weather_room.gd").new()      # the castle's one sky, here (scripts/weather.gd)
 	add_child(weather)
 	weather.setup(self)
+	load("res://scripts/landmarks.gd").add_to(self)      # the castle's landmarks above the roofline, seen from an open sky (landmarks.gd)
 	weather.start(start)
 	if data.moods.is_empty():      # a room with no moods has its beds and music from the start, not from set_mood
 		_ambient_sound("")

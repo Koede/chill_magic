@@ -76,6 +76,7 @@ func setup(r: Node3D) -> void:
 	_rain()
 	_outside()
 	_room()
+	preload("res://scripts/hall_vistas.gd").hall(self)      # the arches to the Library and the East Hall stand open
 	_sconces()
 	Dress.dress(self)
 	room.data.ix[DOORS].box = [Vector3(7, 1.55, 10.9), Vector3(1.15, 1.55, 0.06)]
