@@ -1,0 +1,385 @@
+shader_type spatial;
+// The fifteen building styles' painted surfaces (FWI-325; scripts/style.gd). One drawn, stylised grain per surface, laid in
+// world metres so it needs no UVs and no pictures: stone with drawn joints, trowelled plaster, boards, quilting, woven vine,
+// star-glass. Row 45: painted colour, soft shapes, nothing photographic. `grain` picks the drawing (style.gd GRAINS).
+
+uniform int grain = 0;
+uniform vec3 tint : source_color = vec3(0.8);
+uniform vec3 tint2 : source_color = vec3(0.5);     // joints, the second colour of a checker, moss, bars
+uniform vec3 accent : source_color = vec3(1.0, 0.8, 0.5);
+uniform float glow = 0.0;          // how brightly the accent drawing shines (runes, seams, stars, veins)
+uniform float rough = 0.85;
+uniform float metal = 0.0;
+uniform float scale = 1.0;         // bigger = bigger pattern
+uniform float moss = 0.0;          // 0..1 moss in the joints and low on the wall
+uniform float wet = 0.0;           // 0..1 damp sheen
+uniform float bump = 1.0;          // relief of the joints
+uniform float stain = 0.0;         // 0..1 tea stains / age
+uniform float flip = 0.0;          // 1 turns the grain a quarter turn (boards across, not along)
+uniform vec3 near_at = vec3(0.0, -99.0, 0.0);   // where you stand: accents wake near you
+uniform float near_r = 3.0;
+uniform float near_glow = 0.0;     // extra accent brightness close to near_at
+uniform float pulse = 0.0;         // set by the style each frame (a clock's tick, the moon's phase)
+uniform vec3 centre = vec3(0.0);   // room centre, for rings and star maps
+
+varying vec3 wp;
+varying vec3 wn;
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
+}
+
+float h21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+vec2 h22(vec2 p) {
+	float n = h21(p);
+	return vec2(n, h21(p + n * 17.7));
+}
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float a = 0.5;
+	float s = 0.0;
+	for (int i = 0; i < 4; i++) {
+		s += a * vnoise(p);
+		p = p * 2.03 + vec2(17.1, 9.2);
+		a *= 0.5;
+	}
+	return s;
+}
+// x: distance to the nearest cell edge, y: the cell's own random number, z: distance to its centre
+vec3 voro(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float d1 = 9.0;
+	float d2 = 9.0;
+	float id = 0.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			vec2 o = h22(i + g) * 0.8 + 0.1;
+			float d = length(g + o - f);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+				id = h21(i + g + 3.7);
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	return vec3(d2 - d1, id, d1);
+}
+vec3 hue(float h) {
+	return clamp(abs(fract(h + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+}
+// coursed blocks: x = 0 in the joint .. 1 on the face, y = the block's own random number
+vec2 blocks(vec2 uv, vec2 size, float joint) {
+	vec2 p = uv / size;
+	float row = floor(p.y);
+	p.x += 0.5 * mod(row, 2.0) + 0.13 * h21(vec2(row, 3.0));
+	vec2 f = fract(p);
+	vec2 d = min(f, 1.0 - f) * size;
+	float face = smoothstep(0.0, joint, min(d.x, d.y));
+	return vec2(face, h21(floor(p) + 0.5));
+}
+float boards_h(vec2 uv, float wide, float long_, out float id) {
+	float row = floor(uv.y / wide);
+	float x = uv.x + h21(vec2(row, 1.0)) * long_;
+	id = h21(vec2(row, floor(x / long_)));
+	float dy = min(fract(uv.y / wide), 1.0 - fract(uv.y / wide)) * wide;
+	float dx = min(fract(x / long_), 1.0 - fract(x / long_)) * long_;
+	return smoothstep(0.0, 0.012, min(dy, dx));
+}
+float glyph(vec2 uv, float seed) {      // a rune: a stave and two or three strokes off it, in a unit cell
+	vec2 p = uv - 0.5;
+	float m = smoothstep(0.05, 0.02, abs(p.x)) * step(abs(p.y), 0.36);
+	for (int k = 0; k < 3; k++) {
+		float r = h21(vec2(seed, float(k) + 1.0));
+		float y0 = (r - 0.5) * 0.6;
+		float sl = (h21(vec2(seed + 9.0, float(k))) - 0.5) * 1.8;
+		float side = h21(vec2(seed + 4.0, float(k))) > 0.5 ? 1.0 : -1.0;
+		float t = p.x * side;
+		float on = step(0.0, t) * step(t, 0.26);
+		m = max(m, on * smoothstep(0.05, 0.02, abs(p.y - y0 - sl * t)));
+	}
+	return m;
+}
+
+void fragment() {
+	vec3 an = abs(wn);
+	vec2 uv;
+	float face = 0.0;      // 0 wall, 1 floor, 2 ceiling
+	if (an.y > 0.7) {
+		uv = wp.xz;
+		face = wn.y > 0.0 ? 1.0 : 2.0;
+	} else if (an.x > an.z) {
+		uv = vec2(wp.z, wp.y);
+	} else {
+		uv = vec2(wp.x, wp.y);
+	}
+	if (flip > 0.5) {
+		uv = uv.yx;
+	}
+	uv /= scale;
+	float t = TIME;
+	float near = near_glow * smoothstep(near_r, 0.0, distance(wp, near_at));
+	vec3 col = tint;
+	float h = 0.5;       // relief
+	float r = rough;
+	float m = metal;
+	float em = 0.0;      // accent drawing
+	vec3 emc = accent;
+	float mott = fbm(uv * 0.7 + 3.1);
+
+	if (grain == 1) {            // standing stone: mottled granite, speckle, lichen
+		float n = fbm(uv * 1.3);
+		col = tint * (0.8 + 0.4 * n);
+		col *= 1.0 - 0.18 * step(0.82, vnoise(uv * 36.0));
+		float li = smoothstep(0.56, 0.7, fbm(uv * 0.9 + 7.3));
+		col = mix(col, tint2 * (0.85 + 0.3 * vnoise(uv * 9.0)), li * 0.55);
+		h = n + 0.2 * vnoise(uv * 9.0);
+	} else if (grain == 2) {     // flagstones: irregular slabs, dark joints
+		vec3 v = voro(uv * 1.25);
+		float edge = smoothstep(0.0, 0.07, v.x);
+		col = tint * (0.82 + 0.34 * v.y) * (0.9 + 0.2 * mott);
+		col = mix(mix(tint * 0.38, tint2, moss), col, edge);
+		h = edge;
+		r = mix(1.0, rough, edge);
+	} else if (grain == 3) {     // cave rock: strata, damp
+		float n = fbm(vec2(uv.x * 0.6, uv.y * 2.2));
+		float n2 = fbm(uv * 3.0 + 5.0);
+		col = tint * (0.62 + 0.7 * n) * (0.9 + 0.2 * n2);
+		float sheen = wet * smoothstep(0.35, 0.7, fbm(uv * 1.7 + 3.0));
+		r = mix(rough, 0.22, sheen);
+		col *= 1.0 - 0.25 * sheen;
+		h = n + 0.4 * n2;
+	} else if (grain == 4 || grain == 13 || grain == 28) {   // ashlar / fine limestone and sandstone / brick
+		vec2 size = grain == 4 ? vec2(0.62, 0.31) : (grain == 13 ? vec2(0.95, 0.46) : vec2(0.23, 0.075));
+		float jw = grain == 28 ? 0.012 : 0.022;
+		vec2 b = blocks(uv, size, jw);
+		col = tint * (0.86 + 0.26 * b.y) * (0.92 + 0.16 * mott);
+		col *= 0.97 + 0.06 * vnoise(uv * 22.0);
+		vec3 jc = grain == 13 ? tint * 0.72 : tint * 0.5;
+		float low = smoothstep(1.3, 0.0, wp.y) * step(face, 0.5);
+		float mm = clamp(moss * ((1.0 - b.x) * 1.4 + low * smoothstep(0.35, 0.7, fbm(uv * 2.3)) + 0.5 * smoothstep(0.6, 0.8, fbm(uv * 1.1 + 2.0))), 0.0, 1.0);
+		col = mix(jc, col, b.x);
+		col = mix(col, tint2 * (0.8 + 0.4 * vnoise(uv * 14.0)), mm);
+		h = b.x;
+		r = mix(rough, 1.0, mm);
+	} else if (grain == 5) {     // woven living vine
+		vec2 p = vec2(uv.x + uv.y, uv.x - uv.y) * 2.6;
+		vec2 c = floor(p);
+		vec2 f = fract(p);
+		float over = mod(c.x + c.y, 2.0);
+		float a = sin(f.x * 3.14159);
+		float b2 = sin(f.y * 3.14159);
+		float band = mix(a * (0.55 + 0.45 * b2), b2 * (0.55 + 0.45 * a), over);
+		col = mix(tint * 0.42, tint, band);
+		vec3 v = voro(uv * 7.0);
+		float leaf = step(0.62, v.y) * smoothstep(0.42, 0.25, v.z);
+		col = mix(col, tint2 * (0.8 + 0.5 * v.y), leaf);
+		h = band + leaf * 0.6;
+	} else if (grain == 6) {     // trowelled plaster, tea-stained with age
+		col = tint * (0.93 + 0.12 * mott);
+		col *= 0.98 + 0.05 * vnoise(vec2(uv.x * 5.0, uv.y * 1.4));
+		float st = stain * smoothstep(0.5, 0.75, fbm(uv * 0.9 + 11.0) + 0.25 * smoothstep(0.6, 0.0, wp.y));
+		col = mix(col, tint2, st * 0.5);
+		h = 0.5 + 0.2 * mott;
+	} else if (grain == 7 || grain == 26) {   // floorboards / one long timber
+		float id;
+		float gap = grain == 7 ? boards_h(uv, 0.19, 2.6, id) : 1.0;
+		if (grain == 26) {
+			id = 0.5;
+		}
+		float lines = vnoise(vec2(uv.x * 1.4, uv.y * 70.0));
+		col = tint * (0.8 + 0.36 * id) * (0.93 + 0.12 * lines) * (0.95 + 0.1 * mott);
+		col = mix(tint * 0.3, col, gap);
+		col = mix(col, tint2, stain * 0.4 * smoothstep(0.55, 0.8, fbm(uv * 0.8 + 4.0)));
+		h = gap * (0.9 + 0.1 * lines);
+	} else if (grain == 14) {    // oak panelling: raised fields in a frame
+		vec2 size = vec2(0.62, 0.92);
+		vec2 f = fract(uv / size);
+		vec2 d = min(f, 1.0 - f) * size;
+		float edge = min(d.x, d.y);
+		float field = smoothstep(0.05, 0.085, edge);
+		float groove = smoothstep(0.0, 0.012, abs(edge - 0.05));
+		float lines = vnoise(vec2(uv.x * 60.0, uv.y * 1.3));
+		col = tint * (0.9 + 0.16 * h21(floor(uv / size))) * (0.92 + 0.14 * lines);
+		col *= mix(0.55, 1.0, groove) * mix(0.92, 1.06, field);
+		h = field * 0.6 + groove * 0.4;
+	} else if (grain == 8 || grain == 27) {   // square tiles / two-colour checker
+		float s = grain == 8 ? 0.3 : 0.45;
+		vec2 c = floor(uv / s);
+		vec2 f = fract(uv / s);
+		vec2 d = min(f, 1.0 - f) * s;
+		float joint = smoothstep(0.0, 0.012, min(d.x, d.y));
+		vec3 base = grain == 27 ? mix(tint, tint2, mod(c.x + c.y, 2.0)) : tint;
+		col = base * (0.86 + 0.24 * h21(c)) * (0.94 + 0.1 * mott);
+		col = mix(base * 0.45, col, joint);
+		h = joint;
+	} else if (grain == 9) {     // iron grating over the dark
+		vec2 f = fract(uv / 0.09);
+		vec2 d = min(f, 1.0 - f);
+		float bar = smoothstep(0.2, 0.26, 0.5 - min(d.x, d.y));
+		float frame = step(fract(uv.x / 0.9), 0.045) + step(fract(uv.y / 0.9), 0.045);
+		bar = max(bar, clamp(frame, 0.0, 1.0));
+		col = mix(vec3(0.012, 0.01, 0.008), tint * (0.9 + 0.2 * mott), bar);
+		h = bar;
+		m = metal * bar;
+		r = mix(1.0, rough, bar);
+	} else if (grain == 10) {    // quilted cloud-soft
+		vec2 p = vec2(uv.x + uv.y, uv.x - uv.y) / 0.34;
+		vec2 c = floor(p);
+		vec2 f = fract(p) - 0.5;
+		float puff = cos(f.x * 3.14159) * cos(f.y * 3.14159);
+		vec3 base = mix(tint, tint2, 0.5 * step(0.72, h21(c)));
+		col = base * (0.86 + 0.18 * puff);
+		float stitch = smoothstep(0.035, 0.015, 0.5 - max(abs(f.x), abs(f.y))) * step(0.5, fract((f.x + f.y) * 9.0));
+		col *= 1.0 - 0.12 * stitch;
+		h = puff;
+		r = 1.0;
+	} else if (grain == 11) {    // patchwork: mismatched pieces mended with a gold seam
+		vec3 v = voro(uv * 0.55 + 2.7);
+		float k = v.y * 4.0;
+		vec3 pc;
+		float ph;
+		if (k < 1.0) {           // stone
+			vec2 b = blocks(uv, vec2(0.6, 0.3), 0.022);
+			pc = mix(vec3(0.3, 0.3, 0.29), vec3(0.56, 0.55, 0.51) * (0.86 + 0.26 * b.y), b.x);
+			ph = b.x;
+		} else if (k < 2.0) {    // plaster
+			pc = vec3(0.86, 0.8, 0.66) * (0.93 + 0.12 * mott);
+			ph = 0.6;
+		} else if (k < 3.0) {    // boards
+			float id;
+			float gap = boards_h(uv.yx, 0.19, 2.6, id);
+			pc = mix(vec3(0.12, 0.08, 0.05), vec3(0.42, 0.28, 0.17) * (0.8 + 0.36 * id), gap);
+			ph = gap;
+		} else {                 // brick
+			vec2 b = blocks(uv, vec2(0.23, 0.075), 0.012);
+			pc = mix(vec3(0.5, 0.46, 0.4), vec3(0.55, 0.27, 0.2) * (0.82 + 0.3 * b.y), b.x);
+			ph = b.x;
+		}
+		col = mix(pc, pc * tint * 1.6, 0.35);
+		float seam = smoothstep(0.03, 0.006, v.x);
+		float loose = step(0.9, h21(vec2(floor(v.y * 97.0), 2.0)));     // a seam come loose flickers
+		em = seam * (0.5 + 0.5 * near) * mix(1.0, 0.55 + 0.45 * sin(t * 9.0 + v.y * 40.0), loose);
+		col = mix(col, accent * 0.8, seam);
+		h = mix(ph, 1.2, seam);
+		r = mix(rough, 0.35, seam);
+	} else if (grain == 12) {    // raw new stone with drifting pearly veins
+		col = tint * (0.9 + 0.16 * mott) * (0.97 + 0.06 * vnoise(uv * 18.0));
+		float v = abs(fbm(uv * 1.5 + vec2(t * 0.012, 0.0)) - 0.5);
+		float vein = smoothstep(0.035, 0.0, v);
+		emc = mix(accent, hue(fract(uv.x * 0.13 + uv.y * 0.09 + t * 0.03)), 0.6);
+		em = vein * (0.6 + 0.4 * near) * (0.75 + 0.25 * sin(t * 0.8 + uv.x * 2.0));
+		col = mix(col, emc, vein * 0.5);
+		vec2 b = blocks(uv + 0.05 * sin(t * 0.3 + uv.yx * 2.0), vec2(0.85, 0.5), 0.05);
+		col *= mix(0.72, 1.0, b.x);
+		h = b.x;
+	} else if (grain == 15) {    // carved walnut with a band of runes that wakes near you
+		float lines = vnoise(vec2(uv.x * 55.0, uv.y * 1.2));
+		float plank = step(fract(uv.x / 0.42), 0.02);
+		col = tint * (0.88 + 0.2 * h21(vec2(floor(uv.x / 0.42), 1.0))) * (0.9 + 0.16 * lines) * (1.0 - 0.45 * plank);
+		float band = step(face, 0.5) * step(abs(fract(wp.y / 1.25) - 0.5), 0.065 / 1.25 * 1.3);
+		vec2 g = vec2(uv.x / 0.15, (fract(wp.y / 1.25) - 0.5) * 1.25 / 0.15 + 0.5);
+		float ru = band * glyph(vec2(fract(g.x), g.y), floor(g.x) + floor(wp.y / 1.25) * 31.0) * step(0.25, h21(vec2(floor(g.x), 5.0)));
+		col = mix(col, tint * 0.45, band * 0.5);
+		em = ru * (0.22 + near);
+		col = mix(col, accent * 0.6, ru * 0.7);
+		h = (1.0 - plank) * (1.0 - 0.8 * ru);
+	} else if (grain == 16) {    // carpet
+		col = tint * (0.9 + 0.12 * vnoise(uv * 95.0)) * (0.94 + 0.1 * mott);
+		r = 1.0;
+		h = 0.5 + 0.2 * vnoise(uv * 95.0);
+	} else if (grain == 18) {    // a night sky painted (or showing) with stars that twinkle
+		col = tint * (0.85 + 0.3 * fbm(uv * 0.5));
+		vec3 v = voro(uv * 3.2);
+		float star = smoothstep(0.07 + 0.05 * v.y, 0.0, v.z) * step(0.45, v.y);
+		em = star * (0.6 + 0.4 * sin(t * (1.0 + 3.0 * v.y) + v.y * 60.0)) * (0.7 + near + pulse);
+		col += accent * star * 0.6;
+	} else if (grain == 17 || grain == 19) {   // star-map floor of pale stone / polished dark floor with silver inlay
+		vec2 q = (wp.xz - centre.xz) / scale;
+		float rad = length(q);
+		float ring = smoothstep(0.02, 0.008, abs(fract(rad / 0.85) - 0.5) * 0.85);
+		float ang = atan(q.y, q.x) / 6.28318 * 12.0;
+		float spoke = smoothstep(0.02, 0.008, abs(fract(ang) - 0.5) * rad * 0.52) * step(0.42, rad);
+		vec3 v = voro(q * 2.2);
+		float star = smoothstep(0.06, 0.02, v.z) * step(0.55, v.y);
+		float inlay = clamp(max(max(ring, spoke * 0.7), star), 0.0, 1.0);
+		col = tint * (0.93 + 0.12 * mott);
+		if (grain == 17) {
+			vec2 b = blocks(uv, vec2(0.9, 0.9), 0.014);
+			col *= mix(0.72, 1.0, b.x) * (0.94 + 0.1 * b.y);
+		}
+		col = mix(col, accent * (grain == 19 ? 0.85 : 0.75), inlay);
+		em = inlay * (0.12 + 0.6 * near + pulse);
+		m = mix(metal, 0.7, inlay * (grain == 19 ? 1.0 : 0.3));
+		r = mix(rough, 0.3, inlay);
+		h = 1.0 - inlay * 0.4;
+	} else if (grain == 20) {    // charmed glass in iron glazing bars, misted
+		vec2 size = vec2(0.55, 0.8);
+		vec2 f = fract(uv / size);
+		vec2 d = min(f, 1.0 - f) * size;
+		float pane = smoothstep(0.018, 0.03, min(d.x, d.y));
+		float mist = fbm(uv * 1.6 + vec2(0.0, t * 0.01));
+		float drops = smoothstep(0.5, 0.0, f.y) * 0.25;
+		col = mix(tint2, tint * (0.82 + 0.25 * mist + 0.1 * uv.y * 0.2), pane);
+		em = pane * (0.5 + 0.3 * mist - drops);
+		emc = tint;
+		r = mix(0.5, rough + 0.25 * mist, pane);
+		m = (1.0 - pane) * 0.4;
+		h = pane;
+	} else if (grain == 21) {    // moss
+		float n = fbm(uv * 2.0);
+		col = mix(tint, tint2, smoothstep(0.35, 0.65, n)) * (0.82 + 0.34 * vnoise(uv * 15.0));
+		h = n + 0.5 * vnoise(uv * 15.0);
+		r = 1.0;
+	} else if (grain == 22) {    // sand and pebbles
+		col = tint * (0.9 + 0.15 * vnoise(uv * 30.0)) * (0.94 + 0.1 * mott);
+		vec3 v = voro(uv * 9.0);
+		float peb = step(0.58, v.y) * smoothstep(0.02, 0.09, v.x);
+		col = mix(col, tint2 * (0.6 + 0.8 * fract(v.y * 7.0)), peb);
+		h = 0.4 + 0.6 * peb;
+		r = mix(rough, 0.35 + 0.4 * (1.0 - wet), peb);
+	} else if (grain == 23) {    // plaster between dark beams
+		float beam = step(abs(fract(uv.x / 0.95) - 0.5) * 0.95, 0.075);
+		float lines = vnoise(vec2(uv.x * 60.0, uv.y * 1.3));
+		col = mix(tint * (0.93 + 0.12 * mott), tint2 * (0.9 + 0.16 * lines), beam);
+		h = beam;
+	} else if (grain == 24) {    // coffers
+		vec2 f = fract(uv / 1.0);
+		vec2 d = min(f, 1.0 - f);
+		float e = min(d.x, d.y);
+		float frame = 1.0 - smoothstep(0.07, 0.085, e);
+		float step2 = smoothstep(0.085, 0.16, e);
+		col = mix(tint * mix(0.6, 0.86, step2), tint2 * (0.9 + 0.14 * vnoise(vec2(uv.x * 40.0, uv.y * 2.0))), frame);
+		h = frame + 0.3 * (1.0 - step2);
+	} else {                     // plain painted colour
+		col = tint * (0.94 + 0.1 * mott);
+	}
+
+	ALBEDO = col;
+	ROUGHNESS = clamp(mix(r, 0.3, wet * 0.35), 0.04, 1.0);
+	METALLIC = m;
+	EMISSION = emc * em * glow;
+	// the drawn relief, from the height's own slope on screen (no normal pictures)
+	vec3 px = dFdx(VERTEX);
+	vec3 py = dFdy(VERTEX);
+	float hx = dFdx(h);
+	float hy = dFdy(h);
+	vec3 r1 = cross(py, NORMAL);
+	vec3 r2 = cross(NORMAL, px);
+	float det = dot(px, r1);
+	vec3 grad = sign(det) * (hx * r1 + hy * r2);
+	NORMAL = normalize(abs(det) * NORMAL - grad * bump * 0.035);
+}
