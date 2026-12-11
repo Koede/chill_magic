@@ -284,7 +284,7 @@ def landing_doors(lands):
 # Undercroft's steps; the Restricted Section's, behind its iron bars, is cleared in phase_rooms.py)
 DOORS = {
  "charms": [("great_stair", "e", 3.0, "go out to the Great Stair", "entrance-hall/green_charms", "go out to the Great Stair", "The Great Stair")],
- "crooked-stair": [("great_stair", "e", 3.7, "stoop through the low door to the Great Stair", "entrance-hall/green_crooked", "slip out to the Great Stair", "The Great Stair")],
+ "crooked-stair": [("great_stair", "w", 0.85, "stoop through the low door to the Great Stair", "entrance-hall/green_crooked", "slip out to the Great Stair", "The Great Stair")],
  "bell-gallery": [("great_stair", "s", 1.5, "walk through to the Great Stair", "entrance-hall/coat_bells", "walk through to the Great Stair", "The Great Stair")],
  "clerestory-walk": [("great_stair", "n", 23.5, "walk through to the Great Stair", "entrance-hall/wren_clerestory", "walk through to the Great Stair", "The Great Stair")],
  "library-restricted": [("great_stair", "s", 2.7, "go out by the iron door to the Great Stair", "entrance-hall/wren_restricted", "go out to the Great Stair", "The Great Stair")],
