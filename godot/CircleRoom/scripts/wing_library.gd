@@ -147,6 +147,7 @@ func setup(r: Node3D) -> void:
 	thing.key = thing.flower + 1
 	_as_you_left_it()
 	_picture_lamps()
+	_great_doors()
 	_hall()
 	_labels()
 
@@ -427,6 +428,104 @@ func _drop_hall() -> void:
 	var i := AudioServer.get_bus_index(&"Library")
 	if i >= 0:
 		AudioServer.remove_bus(i)
+
+# --- the great doors stand open (milestone 2): the arch to the Entrance Hall (castle.json library/great, kind "arch")
+
+const Vistas := preload("res://scripts/hall_vistas.gd")
+const LEAF_OPEN := 145.0     # degrees from shut each leaf stands: folded back to the cases, the west one clear of the clock
+const LEAF_THICK := 0.07
+const BAY := 1.45            # the doors' bay, between the uprights at x -1.5 and 1.5 ...
+const BAY_TOP := 4.5         # ... up to the gallery's ledge (n49)
+var great_leaves := []       # the two leaves, west then east
+
+## The web room's great doors were painted on the wall behind the cases (n244: frame n245, leaves n246, the bands, seam
+## and rings n247 to n251, and the upright n25 behind them). They are put away; the wall (n1) gets the arch's hole,
+## the bay is filled flush with the cases' fronts round a reveal lined in the hall's stone (hall_vistas.gd), and two
+## leaves of the same oak and iron stand folded back on their hinges. The floor under them is taken out of your way.
+func _great_doors() -> void:
+	var d: Dictionary = Castle.room("library").get("doors", {}).get("great", {})
+	if d.get("kind", "door") == "door" or not d.has("build"):
+		return
+	var w := float(d.get("wide", 2.2))
+	var h := float(d.get("high", 3.0))
+	var arch: bool = d.kind == "arch"
+	var x := float(d.build[0])
+	var plane := float(d.build[2]) - 0.03      # the wall behind the cases: a door's build stands 3 cm in from it
+	var front: float = CASES.south[0]
+	var depth := front - plane
+	var mats := {"wood": Castle.mat("door"), "iron": Castle.mat("iron"), "brass": Castle.mat("brass"), "wall": null}
+	var layers := 1
+	var to_room := room.global_transform.affine_inverse()
+	for n in room.nodes.values():
+		if not n is MeshInstance3D or n.mesh == null:
+			continue
+		var b: AABB = to_room * n.global_transform * n.mesh.get_aabb()
+		if b.size.x > 10.0 and b.size.z < 0.02 and absf(b.position.z - plane) < 0.02 and b.position.y < 0.1:
+			var at: Vector3 = n.global_transform.affine_inverse() * room.global_transform * Vector3(x, 0, plane)
+			mats.wall = n.mesh.surface_get_material(0)
+			n.mesh = Vistas.holed_plane(n, {"x": at.x, "w": w, "top": at.y + h, "arch": arch})
+			layers = n.layers
+		elif b.position.x > x - w / 2.0 - 0.2 and b.end.x < x + w / 2.0 + 0.2 and b.position.z > plane - 0.05 and b.end.z < front + 0.16 and b.position.y < h:
+			n.visible = false
+			var m: Material = n.mesh.surface_get_material(0)
+			if b.size.x > 1.5 and b.size.x < 2.1 and b.size.y > 3.0:      # the leaves, not their frame
+				mats.wood = m
+			elif b.size.x > 1.5 and b.size.y < 0.1:
+				mats.iron = m
+			elif b.size.x < 0.15 and b.size.y < 0.15:
+				mats.brass = m
+	var g := Node3D.new()
+	g.name = "great doors"
+	g.position = Vector3(x, 0, front)
+	room.add_child(g)
+	var stone := Vistas.stone("library", "entrance-hall")
+	var wall: Material = mats.wall
+	if wall is BaseMaterial3D:      # the wall's map laid by the metre on the new faces, which carry none
+		wall = wall.duplicate()
+		wall.uv1_triplanar = true
+		wall.uv1_scale = Vector3.ONE * 0.5
+	var fill := Castle.part(g, Castle.wall(BAY * 2.0, BAY_TOP, [{"x": BAY, "w": w, "sill": 0.0, "top": h, "arch": arch}], depth), wall if wall != null else Castle.mat("plaster"), Vector3(-BAY, 0, 0))
+	fill.name = "great doors bay"
+	Castle.part(g, Castle.surround(w, h, Vistas.RING, Vistas.PROUD, arch), stone).name = "archring_great"
+	Castle.part(g, Vistas.lining(w, h, depth, arch), stone).name = "archlining_great"
+	var oak: Material = mats.wood
+	if oak is BaseMaterial3D:
+		oak = oak.duplicate()
+		oak.uv1_triplanar = true
+		oak.uv1_scale = Vector3.ONE * 0.45
+	var long := w / 2.0 + 0.02
+	var mesh := Vistas.leaf(w, h, long, LEAF_THICK, arch)
+	var spring := h - minf(w / 2.0, h) if arch else h
+	var segs := []
+	for s in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.name = "great door leaf " + ("west" if s < 0.0 else "east")
+		hinge.position = Vector3(s * long, 0, Vistas.PROUD + LEAF_THICK / 2.0 + 0.01)      # hung in front of the ring
+		hinge.rotation.y = -deg_to_rad(LEAF_OPEN) if s < 0.0 else deg_to_rad(LEAF_OPEN) - PI
+		g.add_child(hinge)
+		Castle.part(hinge, mesh, oak)
+		for y in [0.3, spring - 0.32]:      # two iron straps, both faces
+			Castle.box(hinge, Vector3(0.05, y, -LEAF_THICK / 2.0 - 0.008), Vector3(long - 0.05, y + 0.06, LEAF_THICK / 2.0 + 0.008), mats.iron)
+		for f in [-1.0, 1.0]:      # its ring by the meeting edge, both faces
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.045
+			ring.outer_radius = 0.062
+			ring.rings = 20
+			ring.ring_segments = 8
+			Castle.part(hinge, ring, mats.brass, Vector3(long - 0.16, 1.1, f * (LEAF_THICK / 2.0 + 0.012))).rotation.x = PI / 2.0
+		for m in hinge.find_children("*", "MeshInstance3D", true, false):
+			m.layers = layers
+		great_leaves.append(hinge)
+		var foot := Vector2(hinge.global_position.x, hinge.global_position.z)
+		var tip := hinge.global_transform * Vector3(long, 0, 0)
+		segs.append([foot, Vector2(tip.x, tip.z)])
+	fill.layers = layers
+	# you walk round the leaves, not through them
+	Castle.set_floor(room, 0, false, func(p: Vector2) -> bool:
+		for sg in segs:
+			if p.distance_to(Geometry2D.get_closest_point_to_segment(p, sg[0], sg[1])) < 0.24:
+				return true
+		return false)
 
 # --- picture lamps over the bookcases (design bible row 69)
 

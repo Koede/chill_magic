@@ -12,6 +12,7 @@ Metres. A room's own coordinates: x east, z south, origin at its north-west corn
 import json, math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import make_simple_rooms as M
+import vistas      # milestone 2 (FWI-331): the arches, open windows and landmarks
 
 GAME = pathlib.Path(__file__).resolve().parents[2] / "godot/CircleRoom"
 OUT = GAME / "model/wings"
@@ -155,6 +156,87 @@ class G(M.Glb):
             idx += [b + 4, e + 4, b + 5, b + 5, e + 4, e + 5]
         self._mesh(name, pos, nor, idx, rgb, (cx, y0, cz), mname, emit, rough)
 
+    def holed_wall(self, name, wall, W, D, H, T, holes, rgb, mname="", rough=0.85, sill_rgb=None, sill_mname=""):
+        """A wall like the solid box (outside the room, -T to 0; n/s ones W+2T long) with openings cut through it:
+        holes [{x (middle, room x on n/s, z on w/e), w, sill, top, arch}]. Both faces, the soffits and jambs between them (the
+        opening reads as deep stone), the ends and the top. A port of castle.gd Castle.wall(); an arch's head is a half round.
+        An opening down to the floor (sill 0) gets a worn stone threshold, threshold_<wall> (sill_rgb, else the wall's colour):
+        a slab flush with the floor (top at y 0, as n_floor), jamb to jamb and the wall's whole depth T, so the floor runs on
+        through the opening; two rooms back to back each lay their own T and the gap between them is floored all through."""
+        P = {"n": lambda u, y, v: (u, y, -v), "s": lambda u, y, v: (u, y, D + v),
+             "w": lambda u, y, v: (-v, y, u), "e": lambda u, y, v: (W + v, y, u)}[wall]
+        into = {"n": (0, 0, 1), "s": (0, 0, -1), "w": (1, 0, 0), "e": (-1, 0, 0)}[wall]
+        along = (1, 0, 0) if wall in "ns" else (0, 0, 1)
+        u0, u1 = (-T, W + T) if wall in "ns" else (0.0, D)
+        def head(o, u):
+            if not o.get("arch", True):
+                return o["top"]
+            r = min(o["w"] / 2, o["top"] - o["sill"])
+            t = max(-1.0, min(1.0, (u - o["x"]) / (o["w"] / 2)))
+            return o["top"] - r + math.sqrt(max(0.0, 1 - t * t)) * r
+        cuts = {u0, u1}
+        for o in holes:
+            for k in range(ARCH_SEG + 1):
+                cuts.add(min(u1, max(u0, o["x"] - o["w"] / 2 + o["w"] * (0.5 - 0.5 * math.cos(math.pi * k / ARCH_SEG)))))
+        cuts = sorted(cuts)
+        pos, nor, idx = [], [], []
+        def quad(a, b, c, d, n, ns=None):      # ns: a normal for each corner (a smooth soffit), else n flat
+            e1, e2 = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+            cr = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+            k = len(pos)
+            pos.extend([a, b, c, d])
+            nor.extend(ns or [n] * 4)
+            if sum(cr[i] * n[i] for i in range(3)) >= 0:      # glTF faces are counter-clockwise from the front
+                idx.extend([k, k + 1, k + 2, k, k + 2, k + 3])
+            else:
+                idx.extend([k, k + 2, k + 1, k, k + 3, k + 2])
+        out = tuple(-c for c in into)
+        def soffit_n(o, u, y):          # a head's normal points down at the opening's middle, smooth round the curve
+            r = min(o["w"] / 2, o["top"] - o["sill"])
+            if not o.get("arch", True) or y < o["top"] - r - 1e-6:
+                return (0, -1, 0)
+            du, dy = o["x"] - u, (o["top"] - r) - y
+            ln = math.hypot(du, dy) or 1.0
+            return tuple(along[i] * du / ln + (dy / ln if i == 1 else 0) for i in range(3))
+        for a, b in zip(cuts, cuts[1:]):
+            if b - a < 1e-4:
+                continue
+            m = (a + b) / 2
+            hole = next((o for o in holes if o["x"] - o["w"] / 2 < m < o["x"] + o["w"] / 2), None)
+            for v, n in ((0.0, into), (T, out)):
+                if hole is None:
+                    quad(P(a, 0, v), P(b, 0, v), P(b, H, v), P(a, H, v), n)
+                    continue
+                if hole["sill"] > 0.001:
+                    quad(P(a, 0, v), P(b, 0, v), P(b, hole["sill"], v), P(a, hole["sill"], v), n)
+                quad(P(a, head(hole, a), v), P(b, head(hole, b), v), P(b, H, v), P(a, H, v), n)
+            if hole is not None:
+                ya, yb = head(hole, a), head(hole, b)
+                na, nb = soffit_n(hole, a, ya), soffit_n(hole, b, yb)
+                quad(P(a, ya, 0), P(b, yb, 0), P(b, yb, T), P(a, ya, T), tuple(na[i] + nb[i] for i in range(3)), [na, nb, nb, na])
+                if hole["sill"] > 0.001:
+                    quad(P(a, hole["sill"], 0), P(b, hole["sill"], 0), P(b, hole["sill"], T), P(a, hole["sill"], T), (0, 1, 0))
+        for o in holes:          # the jambs, facing into the opening
+            for s in (-1, 1):
+                u = o["x"] + s * o["w"] / 2
+                y = head(o, u)
+                quad(P(u, o["sill"], 0), P(u, y, 0), P(u, y, T), P(u, o["sill"], T), tuple(-s * c for c in along))
+        for u, s in ((u0, -1), (u1, 1)):      # the ends and the top
+            quad(P(u, 0, 0), P(u, H, 0), P(u, H, T), P(u, 0, T), tuple(s * c for c in along))
+        quad(P(u0, H, 0), P(u1, H, 0), P(u1, H, T), P(u0, H, T), (0, 1, 0))
+        self._mesh(name, pos, nor, idx, rgb, (0, 0, 0), mname, rough=rough)
+        k = 0
+        for o in holes:
+            if o["sill"] > 0.001:
+                continue
+            k += 1
+            c = P(o["x"], -0.05, T / 2)
+            w, d = (o["w"], T) if wall in "ns" else (T, o["w"])
+            self.box("threshold_" + wall + ("" if k == 1 else "_%d" % k), c[0], c[1], c[2], w, 0.1, d, sill_rgb or rgb, sill_mname, rough=0.9)
+
+
+ARCH_SEG = 24        # sides to an arch's head, as castle.gd SEG: the art identity's rounded things
+
 
 def wall_pt(wall, a, W, D):
     """(u across the wall as the viewer sees it, y, off out from the wall) -> room x, y, z. Viewer stands in the room facing the wall."""
@@ -255,13 +337,13 @@ ROOMS = {
   intro="A long vaulted walk of pale stone, lit by lanterns, with deep window seats and doors off it on both sides.",
   floor="#9a9285", wall="#c9bfa8",
   doors=[("hall", "w", 1.6, "go down to the Lamp Alcove", "lamp-alcove/cloister", "go down to the Lamp Alcove", "The Lamp Alcove"),
-         ("fountain", "n", 11.2, "go up to the Fountain Court", "fountain-court/cloister", "go up to the Fountain Court", "The Fountain Court"),
+         ("fountain", "n", 6.2, "go up to the Fountain Court", "fountain-court/cloister", "go up to the Fountain Court", "The Fountain Court"),
          ("tree", "n", 27.2, "go up to the Tree Court", "tree-court/cloister", "go up to the Tree Court", "The Tree Court"),
          ("star", "e", 1.6, "climb the Star Tower", "observatory/stair", "climb the Star Tower", "The Star Tower"),
          ("common", "s", 15.0, "knock at the Common Room", None, "", "The Common Room", "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."),
 ],
   props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 6, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
-  windows=[("n", 5.0, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],
+  windows=[("n", 2.8, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],      # (the fountain arch at 6.2 lines up with the court's)
   things=[(7.0, 1.0, 2.7, "sit in the window seat", "A deep seat in the thickness of the wall. Through the little window, the courts, and the stars over them.", None),
           (22.0, 1.0, 2.7, "read what is scratched in the seat", "Scratched into the stone, very small: 'If you are lost, keep the courts on your left.' Underneath, in another hand: 'Or don't. It is nicer lost.'", "A note scratched in a cloister window seat")]),
  "west-corridor": dict(title="The West Corridor", kind="halls", W=40, D=2.4, H=3.4, at=[14, 0, 50],
@@ -402,12 +484,54 @@ def clear_arrival(a, wall, cells, nx, nz):
     return a
 
 
-def decorate(g, r, court):
+def door_half(rid, d):
+    """Half the width a door takes out of a wall's runs (skirting, wainscot): an arch's opening and its moulding, else 0.95."""
+    a = vistas.arch(rid, d[0]) if rid else None
+    return a["wide"] / 2 + 0.2 if a else 0.95
+
+
+def spans(length, cuts):
+    """(start, end) runs along a wall of the given length, minus the (a, b) cuts."""
+    out, a = [], 0.0
+    for c0, c1 in sorted(cuts):
+        if c0 > a:
+            out.append((a, c0))
+        a = max(a, c1)
+    if a < length:
+        out.append((a, length))
+    return [(x0, x1) for x0, x1 in out if x1 - x0 > 0.05]
+
+
+def arch_trim(g, rid, wall, W, D, o):
+    """The dressed stone round an arch, on the room's side: a round moulding up each jamb and over the head, a plinth at each
+    foot and a keystone. Its look is vistas.style(), the one place the era styles plug in."""
+    look = vistas.style(rid, o["other"])
+    c = hexc(look["rgb"])
+    pt = wall_pt(wall, o["x"], W, D)
+    rr = look["ring"]
+    half = o["w"] / 2 + rr
+    r = min(o["w"] / 2, o["top"] - o["sill"])
+    spring = o["top"] - r
+    foot = 0.5 if look["plinth"] else 0.0
+    if o["arch"]:
+        ring = [pt(-half, foot, 0.0), pt(-half, spring, 0.0)]
+        ring += [pt(-math.cos(math.pi * k / ARCH_SEG) * (r + rr), spring + math.sin(math.pi * k / ARCH_SEG) * (r + rr), 0.0) for k in range(1, ARCH_SEG)]
+        ring += [pt(half, spring, 0.0), pt(half, foot, 0.0)]
+    else:       # an open doorway: square-headed
+        ring = [pt(-half, foot, 0.0), pt(-half, o["top"] + rr, 0.0), pt(half, o["top"] + rr, 0.0), pt(half, foot, 0.0)]
+    g.tube("archring_" + wall, ring, rr, c, sides=10, rough=0.75)
+    if look["plinth"]:
+        for s in (-1, 1):
+            wbox(g, "archplinth_" + wall, wall, pt, s * half, foot / 2, 0.24, foot, 0.03, 0.2, c, rough=0.75)
+    wbox(g, "archkey_" + wall, wall, pt, 0.0, o["top"] + rr, 0.22, 0.32, 0.03, 0.16, c, rough=0.75)
+
+
+def decorate(g, r, court, rid=None):
     """Architecture a room can ask for with deco=[...]: vault ribs, ceiling beams, wainscot, a checked or brick floor, corner columns, a plank ceiling, a ridge roof."""
     W, D, H = r["W"], r["D"], r["H"]
     stone = hexc(STONE)
     def runs(wall_len, wall):      # the wall's length, minus a gap at every door in it
-        gaps = sorted((d[2] - 0.95, d[2] + 0.95) for d in r["doors"] if d[1] == wall)
+        gaps = sorted((d[2] - door_half(rid, d), d[2] + door_half(rid, d)) for d in r["doors"] if d[1] == wall)
         out, a = [], 0.0
         for g0, g1 in gaps:
             if g0 > a:
@@ -524,28 +648,50 @@ def build(rid, r):
     if not court:
         g.box("n_ceiling", W / 2, H + 0.05, D / 2, W, 0.1, D, hexc(r.get("ceiling", "#7a6a54")), "hall_plaster_c")
     wm = r.get("wallmat", "hall_stone_a")
-    g.box("n_wall_n", W / 2, H / 2, -T / 2, W + 2 * T, H, T, wl, mn(wm))
-    g.box("n_wall_s", W / 2, H / 2, D + T / 2, W + 2 * T, H, T, wl, mn(wm))
-    g.box("n_wall_w", -T / 2, H / 2, D / 2, T, H, D, wl, mn(wm))
-    g.box("n_wall_e", W + T / 2, H / 2, D / 2, T, H, D, wl, mn(wm))
+    # the openings: a door that vistas.ARCHES makes an arch is cut through its wall (no leaf); every other wall stays a box
+    holes = {}
+    for d in r["doors"]:
+        a = vistas.arch(rid, d[0])
+        if a:
+            holes.setdefault(d[1], []).append(dict(x=d[2], w=a["wide"], sill=0.0, top=a["high"], arch=a["kind"] == "arch", other=a["other"].split("/")[0]))
+    for nm, cx, cz, w, d in (("n", W / 2, -T / 2, W + 2 * T, T), ("s", W / 2, D + T / 2, W + 2 * T, T), ("w", -T / 2, D / 2, T, D), ("e", W + T / 2, D / 2, T, D)):
+        if nm in holes:
+            g.holed_wall("n_wall_" + nm, nm, W, D, H, T, holes[nm], wl, mn(wm), sill_rgb=stone, sill_mname=mn("hall_stone_b"))
+        else:
+            g.box("n_wall_" + nm, cx, H / 2, cz, w, H, d, wl, mn(wm))
+    for nm, os in holes.items():
+        for o in os:
+            arch_trim(g, rid, nm, W, D, o)
+    def cut(nm, y0):        # the runs of a wall's trim at height y0 and up: none across an opening that reaches it
+        return spans(W if nm in "ns" else D, [(o["x"] - o["w"] / 2 - 0.2, o["x"] + o["w"] / 2 + 0.2) for o in holes.get(nm, []) if o["top"] + 0.2 > y0])
     # a stone skirting and a cornice all round; pilasters in the open courts
-    for nm, cx, cz, w, d in [("n", W / 2, 0.06, W, 0.12), ("s", W / 2, D - 0.06, W, 0.12), ("w", 0.06, D / 2, 0.12, D), ("e", W - 0.06, D / 2, 0.12, D)]:
-        g.box("skirt_" + nm, cx, 0.2, cz, w, 0.4, d, stone, mn("hall_stone_b"))
-        if not para:
-            g.box("cornice_" + nm, cx, H - 0.14, cz, w if w > 0.2 else 0.26, 0.28, d if d > 0.2 else 0.26, stone, mn("hall_stone_b"))
+    for nm, at_ in (("n", 0.06), ("s", D - 0.06), ("w", 0.06), ("e", W - 0.06)):
+        for part, y, hh, nm2 in ((cut(nm, 0.0), 0.2, 0.4, "skirt_"), ([] if para else cut(nm, H - 0.28), H - 0.14, 0.28, "cornice_")):
+            for i, (a0, a1) in enumerate(part):
+                name = nm2 + nm + ("" if i == 0 else "_%d" % (i + 1))
+                tk = 0.12 if nm2 == "skirt_" else 0.26
+                m_ = (a0 + a1) / 2
+                if nm in "ns":
+                    g.box(name, m_, y, at_, a1 - a0, hh, tk, stone, mn("hall_stone_b"))
+                else:
+                    g.box(name, at_, y, m_, tk, hh, a1 - a0, stone, mn("hall_stone_b"))
+    def clear_of(nm, along):        # a pilaster stands clear of an opening and its moulding
+        return all(abs(along - o["x"]) > o["w"] / 2 + 0.35 for o in holes.get(nm, []))
     if court and not para:
         k = 0
         for x in [i * 3.0 for i in range(1, int(W // 3))]:
-            for z in (0.12, D - 0.12):
-                g.box("pil%d" % k, x, H * 0.5, z, 0.34, H, 0.24, pil, mn("hall_stone_b"))
-                g.box("pilbase%d" % k, x, 0.3, z, 0.46, 0.6, 0.34, stone)
-                g.box("pilcap%d" % k, x, H - 0.2, z, 0.46, 0.3, 0.34, stone)
+            for z, nm in ((0.12, "n"), (D - 0.12, "s")):
+                if clear_of(nm, x):         # (k counts on regardless: polish hides pilasters by their number)
+                    g.box("pil%d" % k, x, H * 0.5, z, 0.34, H, 0.24, pil, mn("hall_stone_b"))
+                    g.box("pilbase%d" % k, x, 0.3, z, 0.46, 0.6, 0.34, stone)
+                    g.box("pilcap%d" % k, x, H - 0.2, z, 0.46, 0.3, 0.34, stone)
                 k += 1
         for z in [i * 3.0 for i in range(1, int(D // 3))]:
-            for x in (0.12, W - 0.12):
-                g.box("pil%d" % k, x, H * 0.5, z, 0.24, H, 0.34, pil, mn("hall_stone_b"))
-                g.box("pilbase%d" % k, x, 0.3, z, 0.34, 0.6, 0.46, stone)
-                g.box("pilcap%d" % k, x, H - 0.2, z, 0.34, 0.3, 0.46, stone)
+            for x, nm in ((0.12, "w"), (W - 0.12, "e")):
+                if clear_of(nm, z):
+                    g.box("pil%d" % k, x, H * 0.5, z, 0.24, H, 0.34, pil, mn("hall_stone_b"))
+                    g.box("pilbase%d" % k, x, 0.3, z, 0.34, 0.6, 0.46, stone)
+                    g.box("pilcap%d" % k, x, H - 0.2, z, 0.34, 0.3, 0.46, stone)
                 k += 1
     solids = []
     lamps = []          # [(x, z)] light posts
@@ -599,7 +745,7 @@ def build(rid, r):
                 xx = 0.09 if wall == "w" else W - 0.09
                 g.box("transom", xx, (y0 + y1) / 2, along, 0.05, 0.06, wide, stone)
     extra_lights = []
-    decorate(g, r, court)
+    decorate(g, r, court, rid)
     # props
     for p in r["props"]:
         kind = p[0]
@@ -1166,6 +1312,16 @@ def build(rid, r):
                         ok = False
                         break
             cells.append("1" if ok else "0")
+    # through an arch the floor runs on to the threshold (the wall plane), 0.35 m clear of either jamb
+    for wall, os in holes.items():
+        for o in os:
+            lo, hi = o["x"] - o["w"] / 2 + 0.35, o["x"] + o["w"] / 2 - 0.35
+            for iz in range(nz):
+                for ix_ in range(nx):
+                    x, z = ix_ * CELL, iz * CELL
+                    u, depth = (x, z if wall == "n" else D - z) if wall in "ns" else (z, x if wall == "w" else W - x)
+                    if lo <= u <= hi and -1e-6 <= depth < m and not any(x0 - 0.25 < x < x1 + 0.25 and z0 - 0.25 < z < z1 + 0.25 for (x0, z0, x1, z1) in solids):
+                        cells[iz * nx + ix_] = "1"
     # things you use: the doors, then what is there to do
     ix = []
     doors_json = {}
@@ -1181,6 +1337,10 @@ def build(rid, r):
               "high": 2.9 if court else 2.7, "sign": sign, "arrive": dp["arrive"]}
         if "door_size" in r:      # a tall room's gateways, in proportion to it
             dj["wide"], dj["high"] = r["door_size"]
+        a = vistas.arch(rid, key)
+        dj["kind"] = a["kind"] if a else "door"
+        if a:
+            dj.update(wide=a["wide"], high=a["high"], gap=a["gap"])
         if to:
             dj["to"] = to
             if label:
@@ -1246,7 +1406,8 @@ ADDED_DOORS = {   # a thing the room did not have: Castle.add_doors puts it in
 }
 ADDED_DOORS.update({
  ("entrance-hall", "headmaster"): dict(add=True, live=True, thing="climb the east stair to the Headmaster's Office", to="headmaster/hall", label="climb to the Headmaster's Office",
-                                       build=[13.97, 0.0, 9.5, -90], wide=1.6, high=2.9, sign="The Headmaster's Office", arrive=[13.0, 9.5, 1.5708, 0]),
+                                       # z 9.95, 1.4 wide (9.25-10.65): 0.55 m of wall clear of the East Hall arch (6.3-8.7), maze_check
+                                       build=[13.97, 0.0, 9.95, -90], wide=1.4, high=2.7, sign="The Headmaster's Office", arrive=[13.0, 9.95, 1.5708, 0]),
  ("west-corridor", "lecture"): dict(add=True, live=True, thing="go in to the Lecture Hall", to="lecture-hall/corridor", label="go in to the Lecture Hall",
                                     build=[27.0, 0.0, 0.03, 0], wide=1.6, high=2.7, sign="The Lecture Hall", arrive=[27.0, 0.9, 3.1416, 0]),
 })
@@ -1377,6 +1538,22 @@ def merge(rooms):
     if missing:
         print("not on the hub plan yet (keep their old place):", missing)
     great_stair_rooms.merge(c, open_spot, OUT)
+    # milestone 2 (vistas.py): the library's great doors get a place in the library's own metres, so the runtime can line the
+    # library up with the hall's arch; every door says what it is ('door' unless set); the arches carry their opening on both sides
+    c["rooms"]["library"]["doors"]["great"]["build"] = list(vistas.LIBRARY_GREAT_BUILD)
+    for rj in c["rooms"].values():
+        for dj in rj.get("doors", {}).values():
+            dj.setdefault("kind", "door")
+    for a in vistas.ARCHES:
+        for ref in (a["a"], a["b"]):
+            rid, dk = ref.split("/")
+            side = vistas.arch(rid, dk)          # this side's glimpse hide list and what the opening shows and hides (rule 5)
+            c["rooms"][rid]["doors"][dk].update(kind=a["kind"], wide=a["wide"], high=a["high"], gap=a["gap"],
+                                                glimpse_hide=side["hide"], shows=side["shows"], hides=side["hides"])
+            c["rooms"][rid]["doors"][dk].pop("closed", None)
+    c["door_keys"] = vistas.door_keys(c["door_keys"])
+    c["landmarks_about"] = vistas.LANDMARKS_ABOUT
+    c["landmarks"] = vistas.landmarks(c["rooms"])
     c["door_rooms_about"] = "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82)."
     json.dump(c, open(path, "w"), indent=1, ensure_ascii=False)
     print("castle.json:", len(c["rooms"]), "rooms")
