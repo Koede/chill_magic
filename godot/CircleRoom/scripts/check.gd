@@ -152,18 +152,21 @@ func _ready() -> void:
 			await wait(0.5)
 			waited += 0.5
 		await wait(0.2)
-		ok(who + " runs up to hug you", room.together.busy and f.mode.begins_with("scene"), f.mode)
+		ok(who + " comes to say hello", room.together.busy and f.mode.begins_with("scene"), f.mode)
+		# asked over is not asked for a hug (Forest, 11 Dec 2026): a wave and a hello, her hands kept to herself
 		var close := 10.0
-		var hugged := false
+		var hand := 10.0
+		var waved := false
 		while room.together.busy and waited < 30.0:
 			await wait(0.1)
 			waited += 0.1
 			close = minf(close, Vector2(room.together.head_of(who).x - me.position.x, room.together.head_of(who).z - me.position.z).length())
-			if not hugged and f.hands != null and f.walker.speed < 0.05:
-				hugged = true
-				await wait(0.6)
-				await shot("come_%s_hug" % who)
-		ok(who + " hugs from a comfortable distance", hugged and close > 0.45, close)
+			for b in ["J_Bip_L_Hand", "J_Bip_R_Hand"]:
+				hand = minf(hand, (f.skel.global_transform * f.skel.get_bone_global_pose(f.skel.find_bone(b)).origin).distance_to(me.global_position))
+			if not waved and f.hand_w.R > 0.95:
+				waved = true
+				await shot("come_%s_wave" % who)
+		ok(who + " waves hello from a comfortable distance, and does not hug you", waved and close > 0.6 and hand > 0.6, [waved, close, hand])
 		await wait(0.8)
 		var gap: float = f.at.distance_to(me.pos)
 		ok(who + " comes over", f.mode == "with_you" and gap > 0.6 and gap < 1.5, [f.mode, gap, waited])

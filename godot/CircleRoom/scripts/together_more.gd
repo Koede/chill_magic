@@ -11,6 +11,10 @@ var TURN := 0.0                             # and turns it, by this many degrees
 const Stage := preload("res://scripts/bottle_stage.gd")
 const OwnBody := preload("res://scripts/own_body.gd")
 const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
+const HELLO_AT := 1.15        # metres: near enough to say hello, not near enough to hold you (no hug unless you ask)
+# words that would have them reaching for you: kept out of a hello, which has no hug in it. A hug only when you ask for
+# one, with G or "Hold her" (Forest, 11 Dec 2026)
+const HUG_WORDS := ["hug", "hold", "arms", "squeeze", "come here", "closer", "let go", "don't move"]
 const HUG_REACH := 0.44       # her wrists stop this far in front of your eyes, and below them: never past the camera
 const CRISIS := "\\b(kill(ing)? myself|suicid\\w*|end (it all|my life)|take my (own )?life|self[- ]?harm\\w*|cut(ting)? myself|want to die|wanna die|don'?t want to (live|be alive|exist|be here any ?more)|better off (dead|without me)|no reason to live|hurt(ing)? myself on purpose)\\b"
 const REAL := {"elenwe": "I am going to step out of the story for a moment, because this matters more than any game. You matter. Please reach someone you trust tonight, or call a crisis line or your local emergency number now. I am a character in a tower. They are real people, and they can help.",
@@ -463,14 +467,14 @@ func keepsake(who: String) -> void:
 		s = data.keep.kept[who]
 		f.keptSaid = f.kept
 	save()
-	await line(who, s if s != "" else pick(data.when[who][day_part()], who + "when"))
+	await line(who, s if s != "" else pick(unhugged(data.when[who][day_part()]), who + "whenhello"))
 
 # a place for each of them to stand and hug you from: clear of walls and furniture, and in front of your eyes if the
 # room allows it, turning further round you until it does
-func hug_spots(whos: Array) -> Dictionary:
+func hug_spots(whos: Array, at := HUG_AT) -> Dictionary:
 	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
-	var spread: Array = [-0.5, 0.5] if whos.size() > 1 else [0.0]
-	for dist in [HUG_AT, HUG_AT + 0.1, HUG_AT - 0.1]:
+	var spread: Array = ([-0.5, 0.5] if at <= HUG_AT + 0.01 else [-0.42, 0.42]) if whos.size() > 1 else [0.0]
+	for dist in [at, at + 0.1, at - 0.1]:
 		for turn in [0.0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8, PI]:
 			var dir := ahead.rotated(turn)
 			var spots: Array = spread.map(func(a): return me.pos + dir.rotated(a) * dist)
@@ -485,7 +489,7 @@ func hug_spots(whos: Array) -> Dictionary:
 			return {whos[0]: spots[0], whos[1]: spots[1]}
 	var out := {}
 	for n in whos:
-		out[n] = spot_near(n, HUG_AT)
+		out[n] = spot_near(n, at)
 	return out
 
 # they run to you and put their arms round you; returns where each stands
@@ -527,6 +531,53 @@ func run_hug(whos: Array) -> Dictionary:
 	glow_to = 0.5
 	sound("heart")
 	return spots
+
+# they come over to say hello, at a walk, and stand a little way off facing you; returns where each stands. No arms
+# round you: that is a hug, and a hug waits to be asked for
+func come_hello(whos: Array) -> Dictionary:
+	for n in whos:
+		folk.scene_take(n)
+		face(n, "wide", 0.6)
+	var spots := hug_spots(whos, HELLO_AT)
+	for n in whos:
+		folk.scene_walk(n, spots[n], me.pos, 0.9)      # round you with room to spare, never past your nose
+	cam = {"look": func():
+			var at := Vector3.ZERO
+			for n in whos:
+				at += eyes_of(n) / whos.size()
+			return at, "k": 2.2}
+	var left := 12.0
+	while whos.any(func(n): return not folk.figures[n].path.is_empty()) and left > 0.0 and not leaving:
+		await get_tree().process_frame
+		left -= get_process_delta_time() * quick
+	for n in whos:
+		var f: Dictionary = folk.figures[n]
+		f.path = []
+		face(n, "wide", 0.0)
+		face(n, "blush", 0.35)
+		folk.scene_pose(n, "stand", spots[n], yaw_to_you(spots[n]), 0.4)
+		wave(n)
+	return spots
+
+# a little wave hello with her right hand, beside her head, for a moment
+func wave(who: String, secs := 2.4) -> void:
+	var f: Dictionary = folk.figures[who]
+	var started := f.t as float
+	var hand := func(t: float) -> Dictionary:
+		var right_of_her := Vector3(cos(f.yaw), 0, -sin(f.yaw))
+		var ahead := Vector3(-sin(f.yaw), 0, -cos(f.yaw))
+		# the hand up and out beside her face, palm to you, swaying side to side from the elbow
+		var to := head_of(who) + right_of_her * (0.34 + sin((t - started) * 8.0) * 0.08) + ahead * 0.2 + Vector3.UP * 0.06
+		return {"R": to, "pole": (Vector3.DOWN + right_of_her * 1.5).normalized(), "flat": Vector3.UP}
+	f.hands = hand
+	await wait(secs)
+	if f.hands == hand:      # nothing else has taken her hands meanwhile
+		f.hands = null
+
+# a line list with any that reach for you left out (all of them, if every one does)
+func unhugged(list: Array) -> Array:
+	var out := list.filter(func(l): return not HUG_WORDS.any(func(w): return w in JSON.stringify(l).to_lower()))
+	return out if not out.is_empty() else list
 
 # her arms out to hold you by the arms, just in front of you and below your eyes. With two of you hugging, each keeps
 # to her own side (side -1 your left, 1 your right, 0 she has you to herself)
@@ -584,6 +635,26 @@ func hug_greet(whos: Array, cause := "key") -> void:
 			folk.scene_release(n)
 	_end()
 
+# asked over with F, she has come to stand with you: she turns to you, waves, says hello, and stays by you a while. No
+# hug: that is for G, or "Hold her" in her menu (Forest, 11 Dec 2026)
+func hello_come(who: String) -> void:
+	if busy or in_bed or me.in_hall():
+		return
+	_begin()
+	var f: Dictionary = folk.figures[who]
+	folk.scene_take(who)
+	folk.scene_pose(who, "stand", f.at, yaw_to_you(f.at), 0.4)
+	cam = {"look": func(): return eyes_of(who), "k": 2.5}
+	face(who, "blush", 0.35)
+	wave(who, 2.6)
+	await line(who, pick(hugs.come[who], "come" + who))
+	await fond(who, 1)
+	await wait(0.3)
+	face(who, "blush", 0.0)
+	if not follow.get(who, false):
+		folk.scene_stay(who, 20.0)
+	_end()
+
 func greet() -> void:
 	if busy or in_bed or me.in_hall():
 		return
@@ -598,13 +669,13 @@ func greet() -> void:
 	save()
 	await wait(0.45)
 	say_label.text = "Juniper:  %s" % fill("juniper", pick(data.say.juniper["back" if back else "first"], "jg"))
-	var spots := await run_hug(NAMES.keys())
+	await come_hello(NAMES.keys())      # a hello and a wave as you come in; a hug only when you ask (G, or "Hold her")
 	if back and gap == "soon":
-		# you were only just here: a hug, a word, and they leave you to it
-		await exchange(pick(hugs.missed, "missed"))
+		# you were only just here: a hello, a word, and they leave you to it
+		await exchange(pick(hugs.hello, "hello"))
 		await fond("elenwe", 1)
 		await fond("juniper", 1)
-		await end_hug(spots)
+		await wait(0.4)
 		keep_day()
 		save()
 		for n in NAMES:
@@ -613,21 +684,20 @@ func greet() -> void:
 		return
 	await line("elenwe", pick(data.say.elenwe["back" if back else "first"], "eg"))
 	if back:
-		await exchange(pick(hugs.missed, "missed"))
+		await exchange(pick(hugs.hello, "hello"))
 	await fond("elenwe", 2)
 	await fond("juniper", 2)
 	await wait(0.9)
-	await end_hug(spots)
 	# the two of them together, by the hour, or by how long you were away
 	if gap in ["days", "long"]:
-		await exchange(pick(hugs.back, "duoback"))
+		await exchange(pick(unhugged(hugs.back), "duoback"))
 	elif back and randf() < 0.5:
-		await exchange(pick(hugs.pairs, "duopair"))
+		await exchange(pick(unhugged(hugs.pairs), "duopairhello"))
 	else:
 		await exchange(hugs.daypart[day_part()][0])
 	if back and gap != "":
 		var one: String = ["elenwe", "juniper"][randi() % 2]
-		await line(one, str(pick(data.gaps[one][gap], one + "gap")).replace("{n}", str(days)))
+		await line(one, str(pick(unhugged(data.gaps[one][gap]), one + "gaphello")).replace("{n}", str(days)))
 		await keepsake(other(one))
 		if gap != "soon" and was != "" and data.after.has(was):
 			var q: Dictionary = data.after[was]
@@ -651,7 +721,7 @@ func greet() -> void:
 		await recall(gap)
 	else:
 		await line("juniper", pick(data.say.juniper.after, "ja"))
-		await line("elenwe", pick(data.say.elenwe.after, "ea") if back else pick(data.when.elenwe[day_part()], "ewhen"))
+		await line("elenwe", pick(data.say.elenwe.after, "ea") if back else pick(unhugged(data.when.elenwe[day_part()]), "ewhenhello"))
 		keep_day()
 		save()
 	for n in NAMES:
