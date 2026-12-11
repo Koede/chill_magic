@@ -8,7 +8,26 @@ func _ready() -> void:
 		if a.begins_with("--out="):
 			out = a.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(out)
+	var at := ""
+	for a in Slot.args(self):
+		if a.begins_with("--at="):
+			at = a.trim_prefix("--at=")      # x,z,yaw_deg,pitch_deg;... : the player stood there, looking that way
 	await get_tree().create_timer(4.0).timeout
+	if at != "":
+		var n := 0
+		for spot in at.split(";"):
+			var v := spot.split_floats(",")
+			me.pos = Vector2(v[0], v[1])
+			me.yaw = deg_to_rad(v[2])
+			me.pitch = deg_to_rad(v[3])
+			me._place()
+			for i in 10:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png("%s/%s_at%d.png" % [out, room.id, n])
+			n += 1
+		print("TOUR DONE ", room.id)
+		Slot.finish(self, 0)
+		return
 	var y0: float = me.yaw
 	for k in 4:
 		me.yaw = y0 + k * PI / 2

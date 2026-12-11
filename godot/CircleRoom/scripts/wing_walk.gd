@@ -339,7 +339,7 @@ func _mood_key(k: Key) -> void:
 	if same.is_empty():
 		return
 	var at: int = same.find(room.mood)
-	if at < 0 and room.extra != null and room.extra.get("hour") != null:      # the next hour, though rain was chosen since
+	if at < 0 and room.extra != null and room.extra.get("hour") is String:      # (a dress's hour() method is not a chosen hour)
 		at = same.find_custom(func(i): return room.data.moods[i].id == room.extra.hour)
 	room.set_mood(same[(at + 1) % same.size()])
 

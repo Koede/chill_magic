@@ -135,6 +135,34 @@ func logic() -> void:
 		room._apply(1000.0)
 		await frames(2)
 	ok("every hour and weather applies", room.cur.rain > 0.9 and room.cur.stars < 0.01)
+	# the roof keeps the castle's clock and weather (scripts/weather.gd), whatever room set them
+	var W := preload("res://scripts/weather.gd")
+	W.set_hour(room, 12.5)
+	W.set_kind(room, "clear")
+	await frames(3)
+	room._apply(1000.0)
+	ok("noon on the castle clock is day on the roof", room.hour_i == 3 and room.cur.sun_l > 1.8 and room.cur.stars < 0.05 and absf(room.hour_f - 12.5) < 0.2, [room.hour_i, room.cur.sun_l, room.hour_f])
+	W.set_hour(room, 6.6)
+	await frames(3)
+	room._apply(1000.0)
+	ok("dawn on the clock is dawn on the roof", room.hour_i == 1, [room.hour_i, room.hour_f])
+	W.set_hour(room, 7.8)
+	await frames(3)
+	room._apply(1000.0)
+	var between: float = room.cur.sun_l
+	ok("between two looks the sky blends (no jump at the hour)", between > 1.6 and between < 2.6, between)
+	W.set_kind(room, "storm")
+	await frames(3)
+	room._apply(1000.0)
+	ok("the castle's storm is a storm on the roof", room.wx == 3 and room.cur.rain > 0.5, [room.wx])
+	W.set_kind(room, "fog")
+	await frames(3)
+	room._apply(1000.0)
+	ok("the castle's sea fog closes in on the roof", room.fog_k > 0.9 and room.cur.fog_d > 0.02 and not room.rain.emitting, room.cur.fog_d)
+	room.hour_i = 2
+	room.wx = 1
+	room._goal_now()
+	ok("choosing a look on the roof sets the castle clock and weather for every room", absf(W.hour(room) - 17.5) < 0.1 and W.kind(room) == "drizzle", [W.hour(room), W.kind(room)])
 	room.hour_i = 0
 	room.wx = 0
 	room._goal_now()
@@ -173,6 +201,11 @@ const VIEWS := [
 	["lookout-moon", 9.6, -9.0, 7.2, 75.0, 20.0],
 	["lookout-forest", 9.6, -9.0, 7.2, -90.0, -4.0],
 	["lookout-lighthouse", 9.6, -9.0, 7.2, 46.0, 0.0],
+	["stair-door", 1.0, -2.6, 0.0, 180.0, 4.0],
+	["stair-lantern", 1.2, -0.6, 0.0, 150.0, 28.0],
+	["greenhouse-down", -13.4, 1.4, 6.0, 135.0, -38.0],
+	["turret-from-west", -3.5, 0.6, 0.0, -100.0, 12.0],
+	["roofs-east", -12.8, -19.0, 1.8, -110.0, -10.0],
 ]
 
 func pictures(dir: String) -> void:
