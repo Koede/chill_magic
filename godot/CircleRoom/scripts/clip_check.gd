@@ -261,7 +261,7 @@ func do_walk() -> void:
 			place(c + Vector2(-1.0, -0.9), c)
 			await wait(8.0)
 
-# how they carry themselves: no stroll during a moment, the arrival hug waits for the other's walk, and neither routes
+# how they carry themselves: no stroll during a moment, the hello on arriving waits for the other's walk, and neither routes
 # through the other or stops in her place
 func do_manners() -> void:
 	var c := centre()
@@ -311,7 +311,7 @@ func do_manners() -> void:
 		if t.busy:
 			hugged = true
 			cut_in = j.mode == "going"
-	ok("the arrival hug waits while the other is walking", waited and not cut_in, [waited, cut_in])
+	ok("the hello on arriving waits while the other is walking", waited and not cut_in, [waited, cut_in])
 	ok("and comes once she has finished", hugged, [e.mode, j.mode, clock])
 	await _settle()
 	# routes go round the other one wherever she stands, past the old 64 cells too

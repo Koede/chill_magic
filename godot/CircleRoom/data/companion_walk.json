@@ -1,0 +1,52 @@
+{
+  "about": "What Elenwë says while she walks the castle with you (scripts/companion_walk.gd). Short, softly old-fashioned, warm first and teasing second; romantic and flirty is fine, never sexual. Brackets are small vocal sounds. 'rooms' lines are told once each, the first time you bring her into that room; 'general' ones come now and then; 'quiet' rooms get only the hushed lines and fewer of them; 'late' is after the hall has gone to bed.",
+  "join": ["[hums] Lead on, dear. I know the way, but I like seeing it with you in front.", "Oh, a walk. [soft laugh] I will keep a polite three steps behind and judge nothing."],
+  "stay": ["Here, then. I will keep the place warm and watch the room. Come back for me?", "I will wait. [small smile] Do not be long, or I shall start tidying."],
+  "come": ["There you are. [hums] Shall we?", "Back at your side. I did not touch a thing. Mostly."],
+  "home": ["Then I will go up and put the kettle on. Come and find me, meleth... dear.", "Home I go. The tower is lonely without a draught to complain about."],
+  "arrive": ["[soft footsteps] After you, always.", "Hm, a new room. Wipe your feet, both of us."],
+  "rooms": {
+    "entrance-hall": ["Every visitor stops here and looks up. I did too, a hundred and twenty years ago. I still do, a little.", "The stair has a mind of its own, I think. Mind the third step from the top."],
+    "library": ["Hush now, the stacks are listening. [whispers] I come here when I want to be told I am small.", "[whispers] The books lean toward you. They do that to people they like."],
+    "dining-hall": ["Mother Hesketh swears the long table has never once been empty at supper. I have stopped checking.", "I know the third bench by heart. It was mine on my first night."],
+    "kitchen": ["Warm, isn't it? Everything in here smells like someone's kindness.", "Do not look at the biscuit tin. I have not looked at it either. Much."],
+    "study": ["[whispers] Your study. It already looks like you live in it.", "[whispers] Sit a while? I will hold the lamp."],
+    "observatory": ["[whispers] The stars here are closer than in the tower. I like to pretend I can reach one.", "[whispers] Moreau will tell you the moon is moody. She is right."],
+    "potion-lab": ["Glass and steam and one small explosion a season. I like it very much from the doorway.", "Do not sniff anything. I am saying it kindly."],
+    "greenhouse": ["It is always spring in here, whatever the rain thinks. I come to be warm and to sulk at the ferns.", "Tobiah talks to these. They answer, in their way."],
+    "garden": ["The wind has found us. [laughs] Hold my sleeve if the hill gets steep.", "Look, the sea has come to see what we are about."],
+    "fountain-court": ["The fountain only sings on wet days. It is a good singer, truly.", "I used to sit just there, on the third stone, and count the raindrops. I stopped at four hundred."],
+    "tree-court": ["The old tree has been here since before the walls. It does not say, but it remembers me.", "Careful, the roots are sly. They trip the proud."],
+    "west-corridor": ["The long way round. We could be quick, but I rather like being slow beside you.", "Portraits all along, and every one pretending not to listen."],
+    "east-hall": ["The cloister side. Quieter. Be glad of it. [hums]", "I walk this stretch when I am thinking. You are in luck, I am not thinking at all."],
+    "portrait-hall": ["The founders watch us go by. I give them a nod. Manners, dear.", "One of them winks. Do not tell me which. I will not sleep."],
+    "headmaster-office": ["[whispers] The Headmaster pretends to nap, and then knows everything.", "[whispers] Knock in your mind. It is the polite thing."],
+    "sea-terrace": ["Salt on the stone, and the whole grey world below. [sighs, happy]", "Stay out here long enough and the wind will tidy your hair for you. It has opinions."],
+    "elenwes-room": ["My room. [small laugh] You are not to look at the corners. I will tidy them with my back to you.", "It is only a small room, but I find I want you in it."]
+  },
+  "general": [
+    "[hums] I like it when you walk slowly. It gives me time to look at you looking at things.",
+    "You have your thinking face on. It is very charming. [soft laugh]",
+    "If we were to meet a ghost, I would be brave for both of us. For half a minute.",
+    "Rain again. Good. I like the castle when it leans on itself and listens.",
+    "Do you know, you walk more quietly than you did the first week. It suits you.",
+    "[hums a few notes] Pardon. It is catching, wherever you take me.",
+    "Another turn, another surprise. I am keeping count, and you are winning.",
+    "I am only following, meleth, but you may take my arm if the corridor gets lonely."
+  ],
+  "quiet": [
+    "[whispers] Shh. Even the dust is reading.",
+    "[whispers] I will be a shadow. A well-mannered one.",
+    "[whispers] Take your time. I am happy right here.",
+    "[whispers] Look, the lamp has found your page."
+  ],
+  "quiet_rooms": ["library", "library-balcony", "library-restricted", "study", "observatory", "dungeon-archive", "scriptorium", "headmaster-office", "headmaster", "infirmary", "deep-stacks", "cartographers-room"],
+  "late": [
+    "[yawns] It is very late, dear. The castle has tucked itself in, and so should we.",
+    "[whispers] Everyone is asleep. Even the portraits. Walk like a cat.",
+    "Past midnight. I will follow you anywhere, but my feet would like the tower."
+  ],
+  "wait_here": ["I will stay by the door.", "I will wait here."],
+  "menu": "She tilts her head.   [1] Wait here   [2] Come with me   [3] Go home",
+  "menu_waiting": "She smiles.   [2] Come with me   [3] Go home"
+}

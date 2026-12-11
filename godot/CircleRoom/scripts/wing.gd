@@ -7,6 +7,7 @@ const RainyDay := preload("res://scripts/rainy_day.gd")
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Style := preload("res://scripts/style.gd")
+const Journal := preload("res://scripts/journal.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
 	"study",    # exported from web/study (the same way)
@@ -227,6 +228,11 @@ func _ready() -> void:
 		residents.setup(self, id)
 	_discoveries()
 	Castle.enter(self)
+	Journal.place(self, id, data.title)      # the first time in here is the first line of its page in your journal
+	var walker_with: Node = load("res://scripts/companion_walk.gd").new()      # Elenwë, if she is walking the castle with you
+	walker_with.name = "WalkWith"
+	add_child(walker_with)
+	walker_with.setup(self, id)
 	var ways: Node = load("res://scripts/passages.gd").new()      # the hidden ways in the walls (data/passages.json)
 	ways.name = "Passages"
 	add_child(ways)
@@ -264,10 +270,19 @@ func _ready() -> void:
 		add_child(load("res://scripts/rainy_check.gd").new())      # who is here when it rains (rainy_day.gd)
 	if Slot.has(self, "--npcshots"):
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
+	if Slot.has(self, "--fpslog"):
+		add_child(load("res://scripts/perf_log.gd").new())        # frame rate from the dearest places (dev tool)
+	if Slot.has(self, "--arrivalscan"):
+		add_child(load("res://scripts/arrival_scan.gd").new())    # which way is the best first look at each way in (dev tool)
+	if Slot.has(self, "--viewshots"):
+		add_child(load("res://scripts/view_shots.gd").new())       # pictures from your own eyes, at the window's size (dev tool)
 	# only the room the check starts in: a door it goes through must not start a second one
 	if Slot.has(self, "--wingtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--walkwithtest") and not checking:      # Elenwë walks the castle with you (walk_with_check.gd)
+		checking = true
+		add_child(load("res://scripts/walk_with_check.gd").new())
 	if Slot.has(self, "--rhythmtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/rhythm_check.gd").new())
@@ -951,7 +966,9 @@ func _event(e: Dictionary) -> void:
 	elif e.type == "go":
 		go(e.to)
 
-func keep(line: String) -> void:
+func keep(line: String, own_voice := false) -> void:
+	if not own_voice:      # a line the room wrote itself (a web-room secret): into your journal at home as it stands
+		Journal.add(self, id, "w:%d" % line.hash(), line, "secret")
 	if not line in journal:
 		journal.append(line)
 		if extra != null and extra.has_method("kept"):
