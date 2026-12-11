@@ -9,6 +9,7 @@ const VIOLET_AT := Vector3(-2.95, 1.4, 1.65)
 var TABLE := Vector3(1.36, 0.42, 2.1)      # the tea table top; scripts/bubble_kitchen.gd moves it up
 var TURN := 0.0                             # and turns it, by this many degrees
 const Stage := preload("res://scripts/bottle_stage.gd")
+const PairKiss := preload("res://scripts/pair_kiss.gd")
 const OwnBody := preload("res://scripts/own_body.gd")
 const HUG_AT := 0.72          # metres from your eyes to where she stands: near enough to hold you, her face not in yours
 const HELLO_AT := 1.15        # metres: near enough to say hello, not near enough to hold you (no hug unless you ask)
@@ -32,6 +33,7 @@ var hairpin_meshes := []
 var cup: Node3D
 var bottle: Node3D
 var own_body: Node3D        # you, sitting on your cushion for the bottle (scripts/own_body.gd)
+var girls: Node            # scripts/pair_kiss.gd between Elenwë and Juniper, made the first time they kiss each other
 var stage: Node             # moves the tea things out of the bottle game's way (scripts/bottle_stage.gd)
 var hugs: Dictionary        # data/hug_lines.json
 var stars: MultiMeshInstance3D
@@ -1186,6 +1188,108 @@ func cheek_kiss(who: String, silent := false) -> void:
 	if not silent:
 		await line(who, bl(who, "cheekAfter"))
 
+# the two of them kiss each other: they stand up across the tea table from you, face to face, and it is a slow, sweet
+# one (scripts/pair_kiss.gd); then back to their cushions, pink and pleased with themselves
+const KISS_BEFORE := {
+	"juniper": ["Dare accepted! ...Elenwë. Come here. I'm not doing this sitting down.", "Elenwë: Oh. So I am the dare. How flattering.", "Juniper: You're the best dare. Hold still."],
+	"elenwe": ["A dare. I shall treat it with the dignity it deserves. ...Juniper, up you get.", "Juniper: You're doing the eyebrow. Elenwë, you're doing THE eyebrow.", "Elenwë: I am doing nothing of the kind."]}
+const KISS_AFTER := {
+	"juniper": ["Juniper: ...Okay. Okay, that one counted.", "Elenwë: It did. You taste of elderflower.", "Juniper: Cordial! It was always the cordial."],
+	"elenwe": ["Elenwë: ...Well. That is that, then.", "Juniper: You're pink all the way to your ears.", "Elenwë: So are you, and I shall say nothing more."]}
+
+func _kiss_actor(g: String) -> Dictionary:
+	var f: Dictionary = folk.figures[g]
+	return {"node": f.node, "skel": f.skel, "faces": f.faces,
+		"look": func(point): f.look_point = point,
+		"blush": func(v: float): f.face_to.blush = v}
+
+# a clear patch of floor across the table from you where the two can stand a little apart, as far from the cushions as it goes
+func _kiss_spots() -> Array:
+	var from: float = float(seat_deg.you) + 180.0
+	for r in [1.1, 1.2, 1.0, 1.3, 0.95]:
+		for turn in [0.0, 14.0, -14.0, 28.0, -28.0, 45.0, -45.0]:
+			var e := seat(from + turn - 13.0, r)
+			var j := seat(from + turn + 13.0, r)
+			var ok := true
+			for p in [e, j]:
+				ok = ok and me.collide(p).distance_to(p) < 0.02 and folk.open_at(p) and folk.clearance(p) > 0.2
+			if ok:
+				return [e, j]
+	return [seat(from - 13.0, 1.1), seat(from + 13.0, 1.1)]
+
+func girls_kiss(starter: String) -> void:
+	var E := "elenwe"
+	var J := "juniper"
+	var o := other(starter)
+	cam_her(starter)
+	await line(starter, KISS_BEFORE[starter][0])
+	face(starter, "blush", 0.6)
+	cam_her(o)
+	await line(o, str(KISS_BEFORE[starter][1]).split(": ", true, 1)[1])
+	var spots := _kiss_spots()
+	var at := {E: spots[0], J: spots[1]}
+	# they get up and walk round to the far side of the table, to stand face to face
+	for g in [E, J]:
+		folk.scene_take(g)
+		folk.scene_walk(g, at[g], Vector2(my_seat().x, my_seat().z))
+	cam_table(func(): return TABLE.lerp(Vector3(at[E].x, TABLE.y, at[E].y), 0.8), 1.2)
+	var left := 14.0
+	while (not folk.figures[E].path.is_empty() or not folk.figures[J].path.is_empty()) and left > 0.0 and not leaving:
+		await get_tree().process_frame
+		left -= get_process_delta_time() * quick
+	for g in [E, J]:
+		var f: Dictionary = folk.figures[g]
+		f.at = at[g]
+		f.path = []
+		var to: Vector2 = at[other(g)] - at[g]
+		folk.scene_pose(g, "stand", at[g], atan2(-to.x, -to.y), 0.5)
+		f.hands = null
+	await wait(0.7)
+	if girls == null:
+		girls = PairKiss.new()
+		girls.name = "GirlsKiss"
+		add_child(girls)
+		girls.setup(_kiss_actor(E), _kiss_actor(J))
+		girls.quiet = DisplayServer.get_name() == "headless"
+	girls.restage_here()
+	# you watch from your cushion, across the table: first from where you are, then a little nearer
+	var mid := func(): return (girls._mouth(0) + girls._mouth(1)) * 0.5
+	cam_table(mid, 1.6)
+	girls.speed = quick
+	girls.start(PairKiss.LEN if not leaving else 4.0)
+	var closer := false
+	while girls.active and not leaving:
+		await get_tree().process_frame
+		if not closer and girls.t > 2.0:
+			closer = true
+			cam = {"pos": func():
+					var m: Vector3 = mid.call()
+					var d := Vector3(my_seat().x - m.x, 0, my_seat().z - m.z).normalized()
+					var side := Vector3.UP.cross(d)
+					return m + d * 0.95 + side * 0.28 + Vector3(0, 0.03, 0),
+				"look": func(): return mid.call() + Vector3(0, -0.02, 0), "k": 1.4}
+	if girls.active:
+		girls.cancel()
+	var settle := 3.0
+	while not girls.settled() and settle > 0.0:
+		await get_tree().process_frame
+		settle -= get_process_delta_time()
+	girls.unstage()
+	for g in [E, J]:
+		face(g, "blush", 0.9)
+	await fond(E, 6)
+	await fond(J, 6)
+	var after: Array = KISS_AFTER[starter]
+	cam_her(J if str(after[0]).begins_with("Juniper") else E)
+	for l in after:
+		var parts := str(l).split(": ", true, 1)
+		var who := J if parts[0] == "Juniper" else E
+		cam_her(who)
+		await line(who, parts[1])
+	cam_her(starter)
+	await scoot(E, "own", 0.9)
+	await scoot(J, "own", 0.9)
+
 func cuddle(who: String) -> void:
 	var f: Dictionary = folk.figures[who]
 	cam_her(who)
@@ -1255,7 +1359,8 @@ const DARES := [
 	{"id": "cuddle", "cozy": true, "call": "Cuddle {you}. One whole minute.", "label": "Cuddle up for a minute"},
 	{"id": "whisper", "cozy": true, "call": "Whisper something sweet to {you}.", "label": "Whisper me something sweet"},
 	{"id": "hands", "cozy": true, "call": "Hold hands with {you} for a round.", "label": "Hold my hand for a round"},
-	{"id": "brow", "cozy": true, "call": "Forehead to forehead with {you}.", "label": "Forehead to forehead"}]
+	{"id": "brow", "cozy": true, "call": "Forehead to forehead with {you}.", "label": "Forehead to forehead"},
+	{"id": "kissher", "cozy": true, "call": "Kiss {other}. Properly. Take your time.", "label": "Kiss {other}"}]
 
 func run_dare(id: String, who: String) -> void:
 	var o := other(who)
@@ -1323,6 +1428,8 @@ func run_dare(id: String, who: String) -> void:
 				cam_her(o)
 				flash(o, "wide")
 				await line(o, said(o, "kissAside"))
+		"kissher":
+			await girls_kiss(who)
 		"cuddle":
 			await cuddle(who)
 		"whisper":

@@ -122,10 +122,19 @@ func _ready() -> void:
 	# bath night, chosen as an evening ritual in the circle room (scripts/evening.gd)
 	if Slot.has(self, "--eveningbathtest") and not Engine.has_meta("evening_bath"):
 		Engine.set_meta("evening_bath", {"salts": "rose"})
+	var filming := false
+	for a in Slot.args(self):
+		filming = filming or a.begins_with("--kissfilm=")
+	if filming and not Engine.has_meta("evening_bath"):      # scripts/kiss_film.gd: pictures of the rose-salts kiss
+		Engine.set_meta("evening_bath", {"salts": "rose"})
 	if Engine.has_meta("evening_bath"):
 		var night: Node = load("res://scripts/evening_bath.gd").new()
 		night.name = "EveningBath"
 		add_child.call_deferred(night)
+		if filming:
+			var film: Node = load("res://scripts/kiss_film.gd").new()
+			film.name = "KissFilm"
+			add_child.call_deferred(film)
 
 # --- the people. Spots are LB.spots in web/bathhouse/lb-shell.js (same room coordinates). Idle only for now: no walking, poses or talk yet.
 const FACE_FLIP := 0.0  # set to PI if the models turn out to face away from their yaw
