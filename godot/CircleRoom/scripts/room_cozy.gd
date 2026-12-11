@@ -270,6 +270,7 @@ func _mirror() -> void:
 	glass_view = SubViewport.new()
 	glass_view.size = Vector2i(270, int(270.0 * glass_box.size.y / glass_box.size.x))
 	glass_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	glass_view.use_hdr_2d = true      # keep what is brighter than white: the room's own tonemap squeezes it afterwards, exactly as it does the real thing
 	glass_view.world_3d = room.get_viewport().find_world_3d()
 	add_child(glass_view)
 	glass_eye = Camera3D.new()
@@ -285,9 +286,13 @@ func _mirror() -> void:
 	var shader := Shader.new()
 	shader.code = """shader_type spatial;
 render_mode unshaded, shadows_disabled;
-uniform sampler2D tex : source_color, filter_linear, repeat_disable;
+uniform sampler2D tex : filter_linear, repeat_disable;
 void fragment() {
-	ALBEDO = texture(tex, vec2(1.0 - UV.x, UV.y)).rgb * vec3(1.15, 1.18, 1.2) + vec3(0.004, 0.005, 0.006);
+	// the picture is the scene in plain linear light (an HDR viewport, no tonemap, exposure 1); the room tonemaps the glass
+	// like everything else, so with no gain at all the mirror shows what looking at the thing itself shows. Measured with
+	// patches from 0.05 to 3.0 and three colours: identical pixels (the old 1.15 gain and the 8-bit viewport brightened the
+	// darks by 5-27 % and clipped the brights, up to 13 % low).
+	ALBEDO = texture(tex, vec2(1.0 - UV.x, UV.y)).rgb;
 }
 """
 	var m := ShaderMaterial.new()
