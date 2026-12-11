@@ -1,4 +1,5 @@
-"""Writes godot/CircleRoom/data/hug_lines.json: what Elenwë and Juniper say as they run up and hug you.
+"""Writes godot/CircleRoom/data/hug_lines.json: what Elenwë and Juniper say as they run up and hug you, and what they say
+when they only come to say hello (on your way in, or asked over with F: a hug only when you ask for one, Forest 11 Dec).
 The "we missed you" lines are written here; the two-voice greetings by time of day and after time away are copied from
 web/shared/companions/duo.json. Run from anywhere: python scripts/godot/make_hug_lines.py"""
 import json
@@ -45,6 +46,38 @@ ALONE = {
     ],
 }
 
+# both of them, coming up to say hello as you come in: no arms, no holding, a wave and a word each
+HELLO = [
+    [[J, "You're back! Hi! Hello! Hi!"], [E, "She has been at the window all evening. So have I, rather."]],
+    [[E, "There you are, {pet}. We missed you."], [J, "We did! I kept your cushion warm. Mostly by sitting on it."]],
+    [[J, "It's you! I knew the stair was you!"], [E, "It creaks differently for you. I'm sure of it."]],
+    [[E, "Welcome home. The kettle missed you. We missed you more."], [J, "Way more. The kettle barely said anything."]],
+    [[J, "Hi hi! I saved you a biscuit. I ate it. Hello!"], [E, "We both missed you. The biscuit least of all, now."]],
+    [[E, "It was very quiet without you, {pet}."], [J, "It wasn't quiet. I was loud. I was loud about missing you."]],
+    [[J, "There's my favourite person!"], [E, "I'd argue, but she is quite right. Hello, you."]],
+    [[J, "Elenwë kept looking at the door. Hello!"], [E, "She kept looking at it too. Only louder. Hello, {you}."]],
+]
+
+# one of them on her own, asked over with F: she comes and stands with you, and says hello
+COME = {
+    E: [
+        "You called, {pet}? Here I am.",
+        "I walked all that way to stand beside you. Worth every step.",
+        "Hello again. I had been meaning to come over.",
+        "You were too far away. I have fixed it.",
+        "Here I am. Elves come when they are called. Eventually.",
+        "Mm. What is it, {pet}? Or did you only want me near?",
+    ],
+    J: [
+        "Hi! You called? I came! I'm here!",
+        "Reporting for duty! Tea duty, mostly.",
+        "I ran. You saw me run. Hi!",
+        "Hi hi hi. What are we doing? Anything's good.",
+        "I missed you from over there. It's a very long room.",
+        "Here! Hello! Do you need something, or just me?",
+    ],
+}
+
 # when you are up the ladder and they cannot reach you
 LADDER = {
     E: ["Come down to us, {pet}. I cannot hug a person up a ladder.", "Down you come, and mind the rungs. We have arms waiting."],
@@ -59,6 +92,8 @@ def main():
         "missed": MISSED,
         "alone": ALONE,
         "ladder": LADDER,
+        "hello": HELLO,
+        "come": COME,
         "daypart": {part: pairs([lines]) for part, lines in duo["both"].items()},
         "pairs": pairs(duo["pairs"]),
         "back": pairs(duo["returnAfterAwhile"]),

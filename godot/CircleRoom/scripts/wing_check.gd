@@ -77,7 +77,7 @@ func shot(n: String) -> void:
 	get_viewport().get_texture().get_image().save_png("res://shots/%s_%s.png" % [room.id, n])
 
 func aim_at(at: Vector3) -> void:
-	var from := Vector3(me.pos.x, room.data.eye + me.height(me.pos), me.pos.y)
+	var from := Vector3(me.pos.x, room.data.eye + me.height(me.pos) + me._style_eye(), me.pos.y)
 	var d := at - from
 	me.yaw = atan2(-d.x, -d.z)
 	me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
@@ -130,6 +130,24 @@ func find_spot(i: int) -> bool:
 			if me.look() == i:
 				return true
 	return false
+
+## the room's style may move your eye where you now stand (a duck under a beam, a soft floor: style.gd eye_offset),
+## easing over a few frames after find_spot() put you there: once it has settled, aim at thing i again if need be
+func steady(i: int) -> void:
+	if room.style == null or me.target == i:
+		return
+	for k in 6:
+		await frames(8)
+		if me.target == i:
+			return
+		var targets := marks(i)
+		for t in targets.slice(0, 40):
+			aim_at(t)
+			me._place()
+			me.force_update_transform()
+			if me.look() == i:
+				break
+	await frames(2)
 
 var reach := []
 
@@ -267,6 +285,7 @@ func _ready() -> void:
 					ok("can be looked at: " + name_, false)
 				continue
 			await frames(2)
+			await steady(i)
 			alike[t.label] = alike.get(t.label, 0) + 1
 			if alike[t.label] > 4:
 				ok("can be looked at: " + name_, me.target == i)
@@ -281,6 +300,7 @@ func _ready() -> void:
 					if not find_spot(i):
 						break
 					await frames(2)
+					await steady(i)
 				if me.target != i:
 					did = false
 					break
@@ -422,6 +442,7 @@ func _ready() -> void:
 	if not Slot.grid(self):
 		await frames(2)
 		if door >= 0:
+			await steady(door)
 			ok("door offers itself: " + str(room.labels[door]), me.target == door)
 			await shot("door")
 		reparent(tree.root)
@@ -1089,7 +1110,7 @@ func spot_for(i: int) -> bool:
 		me.pos = near_[j]
 		me.floor_y = me.height(me.pos)
 		for at in marks.slice(0, 12):
-			var d: Vector3 = at - Vector3(me.pos.x, room.data.eye + me.height(me.pos), me.pos.y)
+			var d: Vector3 = at - Vector3(me.pos.x, room.data.eye + me.height(me.pos) + me._style_eye(), me.pos.y)
 			me.yaw = atan2(-d.x, -d.z)
 			me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
 			me._place()
@@ -1125,6 +1146,7 @@ func quick_seats() -> void:
 			continue
 		n += 1
 		await frames(2)
+		await steady(i)
 		var aimed: int = me.target
 		await tap(KEY_E)
 		await wait(1.0)

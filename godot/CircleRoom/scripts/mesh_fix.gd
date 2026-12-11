@@ -79,6 +79,11 @@ func _circle(room: Node3D) -> void:
 	for k in [["n2431", 0.03], ["n2434", 0.03], ["n2437", 0.11], ["n2427", 0.11], ["n2446", 0.125], ["n2440", 0.075], ["n2443", 0.075]]:
 		if nodes.has(k[0]):
 			nodes[k[0]].global_position.y -= k[1]
+	# the two candle sconces at the bed alcove hung 15 cm behind the curved wall (playtest 7 Dec, item 3: a small dark
+	# object high on the wall with nothing holding it): each is brought out until its back plate lies against the wall
+	for k in [["n24", -0.14], ["n33", 0.14]]:
+		if nodes.has(k[0]):
+			nodes[k[0]].global_position.z += k[1]
 	for i in range(206, 217):
 		_log("n%d" % i, i)
 	_books(room)
