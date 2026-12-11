@@ -1058,8 +1058,9 @@ func _ready() -> void:
 	ok("Elenwe wears her swimsuit", b.folk["elenwe"].find_child("Swimsuit", true, false) != null)
 	var jf: Node3D = b.juniper_fig
 	var jsuit: Node = jf.find_child("Swimsuit", true, false) if jf != null else null
-	var jdress := jf != null and jf.find_children("*", "MeshInstance3D", true, false).all(func(m): return m == jsuit or m.mesh == null or not m.mesh.get_surface_count() or not (m.mesh.surface_get_material(0) != null and ("Tops" in m.mesh.surface_get_material(0).resource_name or "Bottoms" in m.mesh.surface_get_material(0).resource_name)) or (m.get_surface_override_material(0) != null and m.get_surface_override_material(0).albedo_color.a == 0.0))
+	var jdress := jf != null and jf.find_children("*", "MeshInstance3D", true, false).all(func(m): return m == jsuit or m.mesh == null or not m.mesh.get_surface_count() or not (m.mesh.surface_get_material(0) != null and ("Tops" in m.mesh.surface_get_material(0).resource_name or "Bottoms" in m.mesh.surface_get_material(0).resource_name)) or not m.visible or (m.get_surface_override_material(0) != null and m.get_surface_override_material(0).has_meta("gone")))
 	ok("Juniper (20) is in the bath in her teal bikini, her own clothes hidden", jsuit != null and jdress, [jf != null, jsuit != null])
+	ok("Juniper stands on the tub floor, not inside the stone of the rim", jf != null and absf(jf.position.y - b._floor(Vector2(jf.position.x, jf.position.z))) < 0.05 and b._floor(Vector2(jf.position.x, jf.position.z)) < -0.5, [jf.position if jf != null else null])
 	ok("Wynn wears her terry towel set and a turban", b.folk["second"].find_child("Towel", true, false) != null and b.folk["second"].find_child("Turban", true, false) != null)
 	var wraps := [b.wash.you, b.body.root].map(func(n): return n.find_child("Wrap", true, false))
 	ok("your own body wears a solid linen wrap", wraps.all(func(w): return w != null and w.visible and not "ALPHA =" in w.material_override.shader.code and w.get_parent().find_children("*", "MeshInstance3D", true, false).all(func(m): return m == w or not m.visible)), wraps)
