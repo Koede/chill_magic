@@ -11,7 +11,7 @@ extends Node
 ## hem drag that follows how the head moves, a blush on the cheeks, and a soft kiss sound at the lips.
 ## Their lips are found on their own face meshes (where the mouth blend shape moves the mesh most), so any two models
 ## meet properly. Used by scripts/rose_kisses.gd (rose-salt bath night) and scripts/girls_kiss.gd (Elenwë and Juniper).
-## Check: res://scenes/bath.tscn -- --eveningbathtest   and   godot --path . res://scenes/circle.tscn -- --girlskisstest
+## Check: res://scenes/bath.tscn -- --eveningbathtest   and   godot --path . res://main.tscn -- --girlskisstest
 ##
 ## An actor is a Dictionary: node (Node3D at her feet), skel (Skeleton3D), faces (the MeshInstance3Ds with blend shapes)
 ## and, optionally, look (Callable(point or null): where her head and eyes follow) and blush (Callable(float): cheeks).
