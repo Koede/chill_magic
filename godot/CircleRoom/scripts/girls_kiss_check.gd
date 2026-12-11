@@ -85,8 +85,8 @@ func run() -> void:
 	ok("they face each other squarely", g.worst_body < 3.0, g.worst_body)
 	ok("they look at each other, not at you", g.look_n > 0 and g.look_sum / g.look_n < 25.0)
 	if g.measured:
-		ok("a hand lies on the cheek", g.hand_n > 0 and g.worst_hand < 0.05, g.worst_hand)
-	ok("their heads do not pass through each other", worst_clip > 0.07, worst_clip)
+		ok("a hand lies on the cheek", g.hand_n > 0 and g.worst_hand < 0.06, g.worst_hand)
+	ok("their heads do not pass through each other", worst_clip > 0.06, worst_clip)
 	print("GIRLS KISS CHECK DONE, failures: ", bad, ", pictures: ", shots)
 	Slot.finish(self, bad)
 

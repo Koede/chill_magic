@@ -11,7 +11,7 @@ extends Node
 ## hem drag that follows how the head moves, a blush on the cheeks, and a soft kiss sound at the lips.
 ## Their lips are found on their own face meshes (where the mouth blend shape moves the mesh most), so any two models
 ## meet properly. Used by scripts/rose_kisses.gd (rose-salt bath night) and scripts/girls_kiss.gd (Elenwë and Juniper).
-## Check: res://scenes/bath.tscn -- --eveningbathtest   and   godot --path . res://scenes/circle.tscn -- --girlskisstest
+## Check: res://scenes/bath.tscn -- --eveningbathtest   and   godot --path . -- --girlskisstest (the circle room is the main scene)
 ##
 ## An actor is a Dictionary: node (Node3D at her feet), skel (Skeleton3D), faces (the MeshInstance3Ds with blend shapes)
 ## and, optionally, look (Callable(point or null): where her head and eyes follow) and blush (Callable(float): cheeks).
@@ -526,7 +526,7 @@ func _hands(T: Array) -> void:
 		tuck[o] = {"sign": signf(local_c.x), "w": w_cheek * ramp(x, 2.0, 2.9), "any": ramp(x, 2.0, 3.2) * (1.0 - ramp(x, SECS.ease + 0.6, SECS.done - 0.3))}
 		if w_cheek > 0.001:
 			_reach(i, cheek_side, target, w_cheek, other, (_eyes(other).lerp(_mouth(o), 0.5) - cheek))
-			if w_cheek > 0.95 and slide < 0.01 and x > 3.2:
+			if w_cheek > 0.95 and slide < 0.01 and x > 4.8:      # the held kiss, not the half second of closing in (the lean and the hand are both moving then)
 				worst_hand = maxf(worst_hand, _hand_pos(i, cheek_side).distance_to(cheek))
 				hand_n += 1
 		if w_rest > 0.001:
