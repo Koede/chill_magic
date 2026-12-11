@@ -312,7 +312,7 @@ func stop() -> void:
 	flame_light.light_energy = 0.0
 	b.use.locked = false
 	b.eye = b.EYE
-	create_tween().tween_property(b.cam, "fov", SIT_FOV, 0.4)
+	create_tween().tween_property(b.cam, "fov", Settings.view_fov(SIT_FOV), 0.4)
 	b.pos = Vector2(3.2, 5.1)
 	b.pitch = 0.0
 	for who in WHO.values():
@@ -327,7 +327,7 @@ func _view(eye: Vector3, pitch: float) -> void:
 	b.yaw = PI
 	look_goal = Vector2(PI, pitch)
 	look_left = 0.8
-	var fov := LIE_FOV if eye == LIE_EYE else SIT_FOV
+	var fov := Settings.view_fov(LIE_FOV if eye == LIE_EYE else SIT_FOV)      # your own field of view, and the wide-screen limit, still count
 	create_tween().tween_property(b.cam, "fov", fov, 0.8 / quick)
 
 func say(who: String, key: String) -> void:

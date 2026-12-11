@@ -1143,7 +1143,13 @@ func _downstairs() -> void:
 			[Vector3(1.04, 0.14, 0.28), Vector3(0, sill + 0.67, 2.5), s], [Vector3(1.12, 0.05, 0.36), Vector3(0, sill + 0.765, 2.46), mats.oak],
 			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty]]:
 		box(b[0], b[2], t * Transform3D(Basis(), b[1]))
-	_model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
+	var pit := _model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
+	if pit != null:      # the stones were the colour of cream, so the whole pit read as white lumps: grey, smoked river stones
+		var stone := flat(Color(0.3, 0.28, 0.26))
+		for mi in pit.find_children("*", "MeshInstance3D", true, false):
+			for k in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(k, stone)
+	_logs(t, sill + 0.06, 2.52)
 	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + 0.24, 2.54)))
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.36, 0.36)
@@ -1153,6 +1159,81 @@ func _downstairs() -> void:
 	_books(t, 0.4, sill + 0.79, 2.48, 4)
 	_lamp(t * Vector3(0, sill + 0.35, 2.3), Color(1.0, 0.54, 0.23), 1.4, 5.0)
 	_hearth_window(t, 2.72)
+
+# the wood in the small fireplace: split logs with bark and ringed sawn ends, two laid along, two across, one burnt black,
+# on a bed of embers (before this the pit held only the flame, and its stones read as white lumps)
+var _bark_m: StandardMaterial3D
+var _end_m: StandardMaterial3D
+var _burnt_m: StandardMaterial3D
+
+func _log_materials() -> void:
+	if _bark_m != null:
+		return
+	_bark_m = flat(Color(0.33, 0.22, 0.14))
+	_burnt_m = flat(Color(0.07, 0.05, 0.04))
+	var g := Gradient.new()
+	g.set_color(0, Color(0.55, 0.38, 0.23))
+	g.set_color(1, Color(0.2, 0.13, 0.08))
+	for i in range(1, 8):
+		g.add_point(i / 9.0, Color(0.78, 0.58, 0.38) if i % 2 else Color(0.62, 0.43, 0.27))
+	g.add_point(0.93, Color(0.4, 0.27, 0.17))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	_end_m = StandardMaterial3D.new()
+	_end_m.albedo_texture = tex
+	_end_m.roughness = 0.95
+
+func _logs(t: Transform3D, y: float, z: float) -> void:
+	_log_materials()
+	var base := t * Transform3D(Basis(), Vector3(0, y, z))
+	var ember := StandardMaterial3D.new()
+	ember.albedo_color = Color(0.25, 0.04, 0.02)
+	ember.emission_enabled = true
+	ember.emission = Color(1.0, 0.34, 0.08)
+	ember.emission_energy_multiplier = 1.6
+	ember.roughness = 1.0
+	for e in [Vector3(0, 0.07, 0), Vector3(-0.05, 0.07, 0.03), Vector3(0.06, 0.07, -0.02)]:
+		var bed := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.09
+		sm.height = 0.05
+		sm.radial_segments = 12
+		sm.rings = 4
+		bed.mesh = sm
+		bed.material_override = ember
+		add_child(bed)
+		bed.global_transform = base * Transform3D(Basis(), e)
+	# [where, turned about the upright, length, radius, burnt]
+	for l in [[Vector3(0, 0.115, -0.06), 0.1, 0.27, 0.038, false], [Vector3(0.01, 0.115, 0.07), -0.08, 0.26, 0.04, false],
+			[Vector3(-0.06, 0.19, 0.0), 1.62, 0.25, 0.034, false], [Vector3(0.07, 0.185, 0.01), 1.45, 0.24, 0.036, true]]:
+		var mi := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.height = l[2]
+		c.top_radius = l[3] * 0.92
+		c.bottom_radius = l[3]
+		c.radial_segments = 10
+		c.rings = 1
+		mi.mesh = c
+		mi.material_override = _burnt_m if l[4] else _bark_m
+		for sgn in [-1.0, 1.0]:      # the sawn ends, a thin disc each (a cylinder mesh is one surface, so one material)
+			var disc := MeshInstance3D.new()
+			var dm := CylinderMesh.new()
+			dm.height = 0.002
+			dm.top_radius = l[3] * (0.92 if sgn > 0.0 else 1.0)
+			dm.bottom_radius = dm.top_radius
+			dm.radial_segments = 10
+			dm.rings = 1
+			disc.mesh = dm
+			disc.material_override = _burnt_m if l[4] else _end_m
+			disc.position = Vector3(0, sgn * (l[2] * 0.5 + 0.0008), 0)
+			mi.add_child(disc)
+		add_child(mi)
+		mi.global_transform = base * Transform3D(Basis(Vector3.UP, l[1]) * Basis(Vector3.BACK, PI * 0.5), l[0])
 
 # FWI-146: a small arched window over the hearth gives the main room its daylight back. The glass is one of the room's own
 # panes (scripts/sky.gd draws the headland, the weather and the hour on it); a second sun comes through it, following the

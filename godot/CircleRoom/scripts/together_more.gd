@@ -42,6 +42,68 @@ var bottle_next := ""        # the self-check names where the next spin lands
 var at_table := {}           # who -> "own", "close" or "beside"
 var seat_deg := {"elenwe": 85.0, "juniper": 205.0, "you": 325.0}
 
+# The pin on the middle pillow was a bare thread of a mesh and read as a stray line (playtest 7 Dec, item 4). It lies as it
+# did, but is now a real hairpin: two thin silver prongs and a small silver wren on the head of it, with a catchlight.
+func _make_pin() -> void:
+	if hairpin_meshes.is_empty():
+		return
+	var olds: Array = hairpin_meshes.duplicate()
+	var group: Node3D = olds[olds.size() - 1].get_parent()      # the pin's own group, which moves with the pillow it lies on
+	var dir := Vector3.RIGHT
+	var up := Vector3.UP
+	var side := dir.cross(up).normalized()
+	var silver := StandardMaterial3D.new()
+	silver.albedo_color = Color(0.86, 0.87, 0.9)
+	silver.metallic = 0.85
+	silver.roughness = 0.28
+	silver.emission_enabled = true      # a faint catchlight, so it shows from across the bed
+	silver.emission = Color(0.8, 0.85, 1.0)
+	silver.emission_energy_multiplier = 0.25
+	var holder := Node3D.new()
+	group.add_child(holder)
+	holder.global_transform = Transform3D(Basis(dir, up, side), HAIRPIN_AT + Vector3(0, 0.006, 0))
+	var parts := []
+	for z in [-0.0075, 0.0075]:      # the two prongs, a little apart, lying along the pin
+		var c := CylinderMesh.new()
+		c.height = 0.1
+		c.top_radius = 0.0017
+		c.bottom_radius = 0.0017
+		c.radial_segments = 6
+		c.rings = 1
+		parts.append([c, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(-0.0, 0.0, z))])
+	var body := SphereMesh.new()      # the wren: round body, head, tail up, a short beak
+	body.radius = 0.0105
+	body.height = 0.021
+	body.radial_segments = 10
+	body.rings = 5
+	parts.append([body, Transform3D(Basis().scaled(Vector3(1.35, 0.95, 0.9)), Vector3(0.056, 0.0085, 0.0))])
+	var head := SphereMesh.new()
+	head.radius = 0.0068
+	head.height = 0.0136
+	head.radial_segments = 8
+	head.rings = 4
+	parts.append([head, Transform3D(Basis(), Vector3(0.072, 0.0135, 0.0))])
+	var beak := CylinderMesh.new()
+	beak.height = 0.009
+	beak.top_radius = 0.0
+	beak.bottom_radius = 0.0025
+	beak.radial_segments = 6
+	beak.rings = 1
+	parts.append([beak, Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(0.0805, 0.0135, 0.0))])
+	var tail := BoxMesh.new()
+	tail.size = Vector3(0.014, 0.003, 0.009)
+	parts.append([tail, Transform3D(Basis(Vector3.BACK, 0.7), Vector3(0.04, 0.0135, 0.0))])
+	for p in parts:
+		var mi := MeshInstance3D.new()
+		mi.mesh = p[0]
+		mi.material_override = silver
+		holder.add_child(mi)
+		mi.transform = p[1]
+		hairpin_meshes.append(mi)
+	for o in olds:      # the bare thread of a mesh is out of the list: only the new pin comes and goes
+		o.visible = false
+		hairpin_meshes.erase(o)
+
 func setup(r) -> void:
 	super.setup(r)
 	for k in ["flags", "facts"]:
@@ -54,6 +116,7 @@ func setup(r) -> void:
 		var mi: MeshInstance3D = c
 		if (mi.global_transform * mi.get_aabb().get_center()).distance_to(HAIRPIN_AT) < 0.07 and mi.get_aabb().get_longest_axis_size() < 0.25:
 			hairpin_meshes.append(mi)
+	_make_pin()
 	if memory.flags.has("pin"):
 		for m in hairpin_meshes:
 			m.visible = false

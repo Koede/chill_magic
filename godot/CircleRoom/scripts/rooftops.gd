@@ -134,6 +134,10 @@ func _ready() -> void:
 	Settings.apply_quality(self)
 	if Slot.has(self, "--rooftest"):
 		add_child(load("res://scripts/rooftop_check.gd").new())
+	if Slot.has(self, "--viewshots"):
+		add_child(load("res://scripts/view_shots.gd").new())      # a picture from your own eyes (dev tool)
+	if Slot.has(self, "--fpslog"):
+		add_child(load("res://scripts/perf_log.gd").new())        # frame rate at the way in (dev tool)
 
 # ---------------------------------------------------------------- the sky, the lights, the weather
 func _environment() -> void:

@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: GODOT=godot tools/run_godot_checks.sh web paritylist
+      - run: GODOT=godot tools/run_godot_checks.sh web paritylist layout
 
   scenes:
     name: ${{ matrix.group.name }}
@@ -31,7 +31,7 @@ jobs:
       matrix:
         group:
           - name: parity, loading and logic
-            checks: "parity:load parity:lines parity:objects parity:interact parity:save"
+            checks: "parity:load parity:lines parity:objects parity:interact parity:save journal walkwith"
           - name: parity, bodies and walking
             checks: "parity:anim parity:sit parity:passable parity:bathsteps"
     steps:

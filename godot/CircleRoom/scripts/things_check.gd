@@ -190,9 +190,13 @@ func _ready() -> void:
 	await tap(KEY_E)
 	ok("E puts it down", h.reading == "" and not h.page.visible)
 	await use_thing("journal", Vector2(1.45, -0.55), "open the journal")
-	ok("the journal is open", h.reading == "journal")
-	if h.reading != "":
+	ok("the journal is open", h.reading in ["journal", "discover"] and h.page.visible, h.reading)      # a book of pages now (journal.gd)
+	ok("its first page is the title page, then your rooms", h.page_text.text.contains("My journal"), h.page_text.text.left(60))
+	for i in 40:      # E turns the pages and then puts it down
+		if h.reading == "":
+			break
 		await tap(KEY_E)
+	ok("the journal can be put down", h.reading == "" and not h.page.visible, h.reading)
 	# ---- the reading bench
 	var bench: Vector3 = cozy.bench_point(0, 0.46, 1.68)
 	await use_thing("seat_part", near(bench, 1.0), "pull out the reading bench")
