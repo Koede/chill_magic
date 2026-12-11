@@ -816,12 +816,25 @@ func _paper_lantern(at: Vector3) -> void:
 ## the castle's photographed lead sheet (model/roof/tex/lead) lightened to silver, metallic, with its own scratches
 func _silver_kit() -> void:
 	var st: Variant = room.get("style")
+	if st is Object and st.get("kit") is Object:
+		st = st.get("kit")      # the room's style holds its kit (scripts/styles/moon_silver.gd), which holds the materials
 	if st == null or not (st is Object) or not (st.get("m_silver") is StandardMaterial3D):
 		return
+	# the style's moon writing lies on the floor it found (y 0): lift it onto the new flags and chart (top 0.034)
+	var plaques = st.get("_plaques")
+	if plaques is Array:
+		for n in plaques:
+			if n is Node3D:
+				n.position.y += 0.036
+				if Slot.has(room, "--styledebug"):
+					print("moon writing at ", n.global_position, " shown ", n.is_visible_in_tree())
 	var src := _roofpbr("lead", Color("e4e8ef"), 0.6, 0.42, 0.95)
 	for key in ["m_silver", "m_stone"]:
 		var m: StandardMaterial3D = st.get(key)
 		var from := src if key == "m_silver" else marble
+		# the moonlight it holds (the style's emission) shines through its own grain, not as a flat lilac wash
+		m.emission_texture = from.albedo_texture
+		m.emission = Color(0.42, 0.48, 0.66)
 		m.albedo_texture = from.albedo_texture
 		m.normal_enabled = true
 		m.normal_texture = from.normal_texture
