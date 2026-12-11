@@ -245,7 +245,7 @@ func walk_to(to: Vector2) -> void:
 	var was := pos
 	_walk_to(to)
 	if sight != null and sight.tri != null and ride.is_empty() and seat.is_empty() and pos != was:
-		var y: float = room.data.eye + floor_y
+		var y: float = room.data.eye + floor_y + _style_eye()
 		var r: Vector3 = sight.step(Vector3(was.x, y, was.y), Vector3(pos.x, y, pos.y))
 		pos = Vector2(r.x, r.z)
 
@@ -442,9 +442,14 @@ func _process(dt: float) -> void:
 			stride = 0.0
 			if room.air == null or not room.air.footfall(pos):      # gravel, wet stone, brass: chosen by the floor
 				var steps: Array = room.STEPS.get(room.id, ["foley/footstep_fir_%d", 4])
+				var own := false      # a rug or a hearthstone of the room's own comes before its style's floor
 				if room.extra != null and room.extra.has_method("step_sound") and not room.extra.step_sound(pos, level).is_empty():
 					steps = room.extra.step_sound(pos, level)
-				room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if steps[0].contains("stone") else -13.0, randf_range(0.92, 1.08))
+					own = true
+				if not own and room.style != null and room.style.footstep(pos, level):
+					steps = []
+				if not steps.is_empty():
+					room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if steps[0].contains("stone") else -13.0, randf_range(0.92, 1.08))
 		_place(dt)
 	target = look() if seat.is_empty() and ride.is_empty() and not room.panel.visible else -1
 	var say := ""
@@ -459,8 +464,12 @@ func _process(dt: float) -> void:
 
 func _place(dt := 1.0) -> void:
 	floor_y = lerpf(floor_y, height(pos), minf(1.0, dt * 8.0))
-	position = Vector3(pos.x, room.data.eye + floor_y + sin(bob * 2.0) * 0.012, pos.y)
+	position = Vector3(pos.x, room.data.eye + floor_y + sin(bob * 2.0) * 0.012 + _style_eye(), pos.y)
 	rotation = Vector3(pitch, yaw, 0)
+
+## the room's style may lower or lift your eye: a duck under a low beam, a soft floor, a floating step (scripts/style.gd)
+func _style_eye() -> float:
+	return room.style.eye_offset if room.style != null else 0.0
 
 func _axis(a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0

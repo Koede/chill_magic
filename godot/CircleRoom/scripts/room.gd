@@ -128,6 +128,7 @@ func _ready() -> void:
 	hallway.setup(self)
 	# only now that the room is whole: the save puts back the sky's hour, and where you stood may be up in the kitchen
 	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
+	load("res://scripts/style.gd").dress_other(self, "circle")      # its building style's lamp tint, sound bed and echo (FWI-325)
 	if not Slot.has(self, "--noshadowmerge"):
 		var shadows = load("res://scripts/shadow_merge.gd").new()      # the still pieces cast their shadows together
 		add_child(shadows)
