@@ -305,7 +305,8 @@ ROOMS = {
          ("alcoves", "n", 7.0, "go up into the Lantern Alcoves", "lantern-alcoves/fountain", "go up into the Lantern Alcoves", "The Lantern Alcoves"),
          ("cloister", "s", 7.2, "go down to the Cloister Walk", "cloister-walk/fountain", "go down to the Cloister Walk", "The Cloister Walk")],
   props=[("fountain", 6, 5.5, 1.7), ("bench", 6, 2.1, 2.2, 0), ("bench", 6, 8.9, 2.2, 0), ("bench", 2.3, 5.5, 2.2, 90), ("bench", 9.7, 5.5, 2.2, 90),
-         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 4.2, 2.3), ("lamp", 7.8, 8.7), ("lamp", 7.8, 2.3), ("lamp", 4.2, 8.7)],
+         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 4.2, 2.3), ("lamp", 10.2, 8.7), ("lamp", 7.8, 2.3), ("lamp", 4.2, 8.7)],
+  # (the south-east lamp stood at x 7.8, right in front of the cloister arch at 7.2: moved to 10.2, matching the one at 4.2)
   windows=[("w", 2.0, 3.4), ("e", 2.0, 3.4), ("n", 2.5, 3.0), ("s", 2.5, 3.0), ("n", 10.0, 3.0), ("s", 10.5, 3.0)],
   things=[(6, 1.0, 5.5, "trail a hand in the fountain", "Cold, clean water. Under it lie coins as old as the castle, and one that is very new.", "A coin of your own, wished into the Fountain Court"),
           (6, 0.8, 2.1, "sit a moment on the bench", "You sit. The fountain talks to itself, the lit windows look down kindly, and nobody needs you for anything.", None)]),
