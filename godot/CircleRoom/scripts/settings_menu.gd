@@ -28,7 +28,7 @@ const KEYS := [
 	["In photo mode: look, soft focus, stand in", "Tab; V; F", "Back, X"],
 	["Look through the album (at the desk)", "E", "A"],
 ]
-const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5], ["text", "Subtitle size", 0.8, 1.6]]
+const SLIDERS := [["master", "Volume", 0.0, 1.0], ["music", "Music", 0.0, 1.0], ["ambience", "Rain and rooms", 0.0, 1.0], ["effects", "Little sounds", 0.0, 1.0], ["look", "Look speed", 0.2, 2.5], ["fov", "Field of view", 50.0, 95.0], ["text", "Subtitle size", 0.8, 1.6]]
 
 var open := false
 var rows := {}            # key -> the control that shows it
@@ -68,10 +68,10 @@ func _ready() -> void:
 		bar.step = 0.1
 		bar.custom_minimum_size = Vector2(260, 24)
 		bar.value = Settings.values[s[0]]
-		var amount := _text(_percent(bar.value), 15, Color(0.82, 0.86, 0.9))
+		var amount := _text(_percent(bar.value, s[0]), 15, Color(0.82, 0.86, 0.9))
 		bar.value_changed.connect(func(v):
 			Settings.put(s[0], v)
-			amount.text = _percent(v))
+			amount.text = _percent(v, s[0]))
 		_row(grid, s[0], s[1], bar, amount)
 	var mute := CheckBox.new()
 	mute.button_pressed = Settings.values.mute
@@ -97,6 +97,10 @@ func _ready() -> void:
 	season.selected = clampi(int(Settings.values.season), 0, Settings.SEASON.size() - 1)
 	season.item_selected.connect(func(i): set_season(i))
 	_row(grid, "season", "Season", season)
+	var sides := CheckBox.new()
+	sides.button_pressed = Settings.values.limit_sides
+	_switch(sides, "limit_sides")
+	_row(grid, "limit_sides", "Wide screens: keep the sides from stretching", sides)
 	var full := CheckBox.new()
 	full.button_pressed = Settings.values.fullscreen
 	_switch(full, "fullscreen")
@@ -130,8 +134,8 @@ func _leave() -> void:
 	else:
 		Slot.quit(self)
 
-func _percent(v: float) -> String:
-	return "%d%%" % roundi(v * 100)
+func _percent(v: float, key := "") -> String:
+	return "%d°" % roundi(v) if key == "fov" else "%d%%" % roundi(v * 100)
 
 func _text(t: String, size: int, colour: Color) -> Label:
 	var l := Label.new()

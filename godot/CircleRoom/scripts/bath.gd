@@ -54,10 +54,10 @@ func _ready() -> void:
 		water.attach_wynn(folk["second"], 1.72)
 		folk["second"].add_child(load("res://scripts/wynn_ghost.gd").new(self, folk["second"]))      # by path: a new class name is unknown until the project is imported again
 	cam = Camera3D.new()
-	cam.fov = 68
 	cam.near = 0.03
 	cam.far = 80
 	add_child(cam)
+	Settings.home_view(cam, 68.0)
 	cam.current = true
 	water.use_rafts(self)
 	water.use_hair_pour(cam)

@@ -24,7 +24,7 @@ var sight = null      # scripts/sight.gd: the room's solid pieces, so a prompt n
 var sight_wait := 8   # frames before it is gathered: the room (and what its own script adds) is whole by then
 
 func _ready() -> void:
-	fov = room.data.fov
+	Settings.home_view(self, room.data.fov)
 	near = 0.04
 	far = 200.0
 	current = true
