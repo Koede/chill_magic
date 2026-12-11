@@ -331,8 +331,10 @@ func _look_in_glass(dt: float) -> void:
 			reflected.body._pose_stand()
 			reflected.body.global_transform = Transform3D(Basis(Vector3.UP, me.yaw), Vector3(me.pos.x + back.x, me.floor_y, me.pos.y + back.y))
 	glass_wait += dt
-	# drawn every frame while you stand near it, now and then from across the room
-	if glass_drawn >= 3 and (not before or (far > 2.6 and glass_wait < 0.3)):
+	# drawn less (Forest, 11 Dec 2026: "the mirror to render less"): only while the glass is in your view, about twelve
+	# times a second while you stand near it, once a second from across the room, never from behind it
+	var seen: bool = (face - eye).normalized().dot(-me.global_basis.z) > 0.25
+	if glass_drawn >= 3 and (not before or not seen or glass_wait < (0.08 if far <= 2.6 else 1.0)):
 		return
 	glass_wait = 0.0
 	glass_drawn += 1

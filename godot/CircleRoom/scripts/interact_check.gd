@@ -34,7 +34,6 @@ func _ready() -> void:
 	}
 	var on_purpose := {
 		"go out through the blue door to the library balcony": "the blue door opens by itself into the tower hallway (design bible section 20, row 59)",
-		"climb up through the hatch to the attic": "the attic is not a Godot room yet (README, not ported; castle plan row 55)",
 		"roll the bed out": "the web page never shows it either: its label is always \"get into bed\"",
 		"fold the bedside tray away": "the web page's tray never swings up in play (README, not ported)",
 		"swing the bedside tray up": "the web page's tray never swings up in play (README, not ported)",
@@ -164,6 +163,7 @@ func _ready() -> void:
 	me.up = true
 	said["climb down the ladder"] = me.words("ladder")
 	me.up = false
+	said["climb up through the hatch to the attic"] = h.find("attic_hatch").label.call() if not h.find("attic_hatch").is_empty() else ""      # the closet's hatch (closet_dress.gd)
 	said["turn to them"] = "be with them"
 	said["spin the bottle"] = ""
 	for want in said:

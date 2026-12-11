@@ -1,4 +1,4 @@
-"""Recolour three Poly Haven textures to the colours the design bible asks for, keeping their photographed detail.
+"""Recolour Poly Haven textures to the colours the design bible asks for, keeping their photographed detail.
 Each result is a new folder; the normal, roughness and AO maps are copied unchanged.
 
     python3 scripts/polyhaven/recolour.py
@@ -14,6 +14,9 @@ JOBS = [
     ("floral_jacquard", "rose_damask", ((122, 62, 70), (214, 158, 156)), 2.6),   # worn rose damask loveseat
     ("velour_velvet", "moss_velvet", ((44, 58, 30), (122, 142, 82)), 1.6),       # faded moss-green velvet cushions
     ("clay_plaster", "limewash_plaster", ((196, 182, 156), (240, 230, 210)), 1.5),  # warm cream limewash walls
+    ("sandstone_cracks", "dressed_stone", ((150, 138, 118), (226, 214, 190)), 1.3),  # pale dressed sandstone: chimneypiece, arch stones
+    ("book_pattern", "book_cloth", ((150, 150, 150), (238, 238, 238)), 2.2),  # grey book cloth, each binding tints it
+    ("leather_red_02", "book_leather", ((136, 136, 136), (232, 232, 232)), 2.2),  # grey calf, each binding tints it
 ]
 
 for src, dst, (dark, light), gain in JOBS:

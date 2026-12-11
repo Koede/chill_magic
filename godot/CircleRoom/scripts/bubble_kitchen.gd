@@ -12,6 +12,11 @@ extends Node3D
 static func on(n: Node) -> bool:
 	return not Slot.has(n, "--nobubble")
 
+const Fine := preload("res://scripts/hearth_dress.gd")
+## the hearth, the bookcase and the books made properly (hearth_dress.gd, 11 Dec 2026); -- --nofine for the old ones
+func fine() -> bool:
+	return not Slot.has(self, "--nofine")
+
 const C := Vector3(1.36, 0, 1.2)          # the middle of the tower
 const RAD := 2.25
 const TH := 200.0                         # the bubble's bearing from the tower: the middle of the wide arch
@@ -637,7 +642,7 @@ func _shelve() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = BoxMesh.new()
+	mm.mesh = Fine.book_mesh() if fine() else BoxMesh.new()      # covers, page block, bands and gilt, or the old plain box
 	mm.instance_count = book_xf.size()
 	for i in book_xf.size():
 		mm.set_instance_transform(i, book_xf[i])
@@ -647,7 +652,8 @@ func _shelve() -> void:
 	var n := MultiMeshInstance3D.new()
 	n.name = "Books"
 	n.multimesh = mm
-	n.material_override = m
+	if not fine():
+		n.material_override = m
 	add_child(n)
 	var jm := MultiMesh.new()
 	jm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1030,7 +1036,12 @@ func _dress() -> void:
 	_fill(_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", a * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.shelf[5])), Vector3(0.95, 0.95, 0.95)), a, 3, true)
 	# a dresser of display cubbies between the stove and the nook (wooden_display_shelves_01, James Ray Cock, CC0), every cubby filled
 	var c := frame(244, o)
-	_fill(_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", c * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9)), c, 5, false)
+	if fine():      # a real bookcase in its place (hearth_dress.gd): carcass, cornice, its lamp, and books of every kind
+		var back := sqrt(R2 * R2 - pow(Fine.CASE_W / 2.0, 2.0)) - 0.02
+		var made: Dictionary = Fine.bookcase(self, c, back)
+		Fine.fill(made.node, c, made.shelves, INKS + ["5a3a28", "2a3a2a", "6a2a2a", "3a2a3a", "a08050"], book_xf, book_ink, 5)
+	else:
+		_fill(_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", c * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9)), c, 5, false)
 	# a second open shelf in a recess between the nook and the doorway (shelf_01 again, 182 triangles: design bible row 54)
 	var b := frame(ARCH.books[0], o)
 	_fill(_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.books[5])), Vector3(0.95, 0.95, 0.95)), b, 7, true)
@@ -1135,28 +1146,32 @@ func _downstairs() -> void:
 	var sill := 0.42
 	_niche(t, [135.0, 0.8, 0.0, 1.44, 1.56], RAD, sill, 2.72, WINDOW)
 	_collar(t, RAD, 0.8, sill, sill + 1.44, sill + 1.56)
+	if fine():      # the hearth made properly (hearth_dress.gd): its stone, firebox, irons and the things on the mantel
+		Fine.hearth(self, t)
 	var s := flat(Color(0.42, 0.39, 0.35))
 	var sooty := flat(Color(0.05, 0.04, 0.035))
-	for b in [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.72, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
+	for b in ([] if fine() else [[Vector3(1.6, 0.03, 0.6), Vector3(0, 0.015, 1.98), mats.slate], [Vector3(1.72, sill, 0.1), Vector3(0, sill * 0.5, 2.2), s],
 			[Vector3(1.72, 0.02, 0.56), Vector3(0, sill + 0.01, 2.44), mats.slate],
 			[Vector3(0.22, 0.6, 0.26), Vector3(-0.4, sill + 0.3, 2.5), s], [Vector3(0.22, 0.6, 0.26), Vector3(0.4, sill + 0.3, 2.5), s],
 			[Vector3(1.04, 0.14, 0.28), Vector3(0, sill + 0.67, 2.5), s], [Vector3(1.12, 0.05, 0.36), Vector3(0, sill + 0.765, 2.46), mats.oak],
-			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty]]:
+			[Vector3(0.6, 0.6, 0.02), Vector3(0, sill + 0.3, 2.66), sooty]]):
 		box(b[0], b[2], t * Transform3D(Basis(), b[1]))
-	var pit := _model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
-	if pit != null:      # the stones were the colour of cream, so the whole pit read as white lumps: grey, smoked river stones
-		var stone := flat(Color(0.3, 0.28, 0.26))
-		for mi in pit.find_children("*", "MeshInstance3D", true, false):
-			for k in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(k, stone)
-	_logs(t, sill + 0.06, 2.52)
-	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + 0.24, 2.54)))
+	if not fine():
+		var pit := _model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
+		if pit != null:      # the stones were the colour of cream, so the whole pit read as white lumps: grey, smoked river stones
+			var stone := flat(Color(0.3, 0.28, 0.26))
+			for mi in pit.find_children("*", "MeshInstance3D", true, false):
+				for k in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(k, stone)
+		_logs(t, sill + 0.06, 2.52)
+	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + (0.29 if fine() else 0.24), 2.54)))      # over the fine hearth's logs, not behind them
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.36, 0.36)
 	flame.mesh = quad
 	flame.material_override = room._shader("fire")
 	flame.rotate_object_local(Vector3.BACK, PI)      # the shader's flames rise from v 0, which on a QuadMesh is the top
-	_books(t, 0.4, sill + 0.79, 2.48, 4)
+	if not fine():
+		_books(t, 0.4, sill + 0.79, 2.48, 4)
 	_lamp(t * Vector3(0, sill + 0.35, 2.3), Color(1.0, 0.54, 0.23), 1.4, 5.0)
 	_hearth_window(t, 2.72)
 

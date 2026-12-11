@@ -305,7 +305,8 @@ ROOMS = {
          ("alcoves", "n", 7.0, "go up into the Lantern Alcoves", "lantern-alcoves/fountain", "go up into the Lantern Alcoves", "The Lantern Alcoves"),
          ("cloister", "s", 7.2, "go down to the Cloister Walk", "cloister-walk/fountain", "go down to the Cloister Walk", "The Cloister Walk")],
   props=[("fountain", 6, 5.5, 1.7), ("bench", 6, 2.1, 2.2, 0), ("bench", 6, 8.9, 2.2, 0), ("bench", 2.3, 5.5, 2.2, 90), ("bench", 9.7, 5.5, 2.2, 90),
-         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 4.2, 2.3), ("lamp", 7.8, 8.7), ("lamp", 7.8, 2.3), ("lamp", 4.2, 8.7)],
+         ("planter", 1.0, 1.0), ("planter", 11.0, 1.0), ("planter", 1.0, 10.0), ("planter", 11.0, 10.0), ("lamp", 4.2, 2.3), ("lamp", 10.2, 8.7), ("lamp", 7.8, 2.3), ("lamp", 4.2, 8.7)],
+  # (the south-east lamp stood at x 7.8, right in front of the cloister arch at 7.2: moved to 10.2, matching the one at 4.2)
   windows=[("w", 2.0, 3.4), ("e", 2.0, 3.4), ("n", 2.5, 3.0), ("s", 2.5, 3.0), ("n", 10.0, 3.0), ("s", 10.5, 3.0)],
   things=[(6, 1.0, 5.5, "trail a hand in the fountain", "Cold, clean water. Under it lie coins as old as the castle, and one that is very new.", "A coin of your own, wished into the Fountain Court"),
           (6, 0.8, 2.1, "sit a moment on the bench", "You sit. The fountain talks to itself, the lit windows look down kindly, and nobody needs you for anything.", None)]),
@@ -342,8 +343,9 @@ ROOMS = {
          ("star", "e", 1.6, "climb the Star Tower", "observatory/stair", "climb the Star Tower", "The Star Tower"),
          ("common", "s", 15.0, "knock at the Common Room", None, "", "The Common Room", "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."),
 ],
-  props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 6, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
-  windows=[("n", 2.8, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],      # (the fountain arch at 6.2 lines up with the court's)
+  props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 3.4, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
+  windows=[("n", 2.8, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],      # (the fountain arch at 6.2 lines up with the court's;
+  # its lantern hung at x 6, right in the arch's face, a lit ball cut off by the arch head (Forest, 11 Dec): moved to 3.4)
   things=[(7.0, 1.0, 2.7, "sit in the window seat", "A deep seat in the thickness of the wall. Through the little window, the courts, and the stars over them.", None),
           (22.0, 1.0, 2.7, "read what is scratched in the seat", "Scratched into the stone, very small: 'If you are lost, keep the courts on your left.' Underneath, in another hand: 'Or don't. It is nicer lost.'", "A note scratched in a cloister window seat")]),
  "west-corridor": dict(title="The West Corridor", kind="halls", W=40, D=2.4, H=3.4, at=[14, 0, 50],

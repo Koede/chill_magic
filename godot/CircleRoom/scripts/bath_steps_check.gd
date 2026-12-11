@@ -55,13 +55,14 @@ func _ready() -> void:
 	await frames(5)
 	ok("House Rules: E shows them", b.use.note.text.begins_with("1 Hands and face") and b.use.note_t > 0.0, b.use.note.text)
 	# ---- Backspace goes back to the circle room
-	await tap(KEY_BACKSPACE)
 	var tree := get_tree()
 	var root := tree.root
-	var until := Time.get_ticks_msec() + 90000
-	# this check leaves with the bath: it moves to the root first, to see where you come out
+	# this check would leave with the bath: it moves to the root first, to see where you come out (before Backspace,
+	# since the castle's loader can now swap the scene within the key's own frames)
 	reparent.call_deferred(root)
 	await tree.process_frame
+	await tap(KEY_BACKSPACE)
+	var until := Time.get_ticks_msec() + 90000
 	while Time.get_ticks_msec() < until and (tree.current_scene == null or tree.current_scene.scene_file_path != "res://main.tscn" or not tree.current_scene.is_node_ready()):
 		await tree.process_frame
 	ok("Backspace takes you back to the circle room", tree.current_scene != null and tree.current_scene.scene_file_path == "res://main.tscn", tree.current_scene)

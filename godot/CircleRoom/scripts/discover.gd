@@ -94,6 +94,15 @@ func setup(r, id: String) -> void:
 		spots["floor"] = (spots.get("floor", []) as Array).filter(func(s): return not (int(s[4] if s.size() > 4 else 0) == 1 and absf(float(s[0])) > 7.8))
 	if id == "circle":      # nor on the sill right in front of the small fire (fire_check.gd): the puzzle chest stood there
 		spots["surface"] = (spots.get("surface", []) as Array).filter(func(s): return not (s[1] < 0.6 and Vector2(s[0], s[2]).distance_to(Vector2(3.16, 3.0)) < 0.5))
+		# nor on the mantel shelf, which has its own clock, candlesticks and books now (hearth_dress.gd, 11 Dec 2026)
+		spots["surface"] = (spots.get("surface", []) as Array).filter(func(s): return not (s[1] > 1.1 and s[1] < 1.4 and Vector2(s[0], s[2]).distance_to(Vector2(3.06, 2.9)) < 0.75))
+	# nor on the dressed stone round an open arch (fine_arch.gd): a note pinned there would sit on its quoins
+	if spots.has("wall"):
+		for d in load("res://scripts/castle.gd").room(id).get("doors", {}).values():
+			if d is Dictionary and d.has("gap") and d.has("build") and str(d.get("kind", "door")) in ["arch", "open"]:
+				var b: Array = d.build
+				var reach := float(d.get("wide", 2.4)) / 2.0 + 0.6
+				spots["wall"] = (spots["wall"] as Array).filter(func(s): return Vector2(s[0], s[2]).distance_to(Vector2(b[0], b[2])) > reach or float(s[1]) > float(b[1]) + float(d.get("high", 3.0)) + 0.6)
 	# nor within a stride of where a door sets you down: you would arrive facing a thing, or hemmed in (the Kitchen's garden door)
 	if spots.has("floor"):
 		var landings: Array = []
