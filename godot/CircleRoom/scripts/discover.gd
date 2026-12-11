@@ -52,13 +52,13 @@ var shelf_cap := 0
 var arrival_wren: Node3D
 
 const TRAIL := ["circle", "entrance-hall", "dining-hall", "library", "observatory", "potion-lab", "greenhouse", "garden",
-	"kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",
+	"kitchen", "laundry", "infirmary", "headmaster", "bell-gallery", "boathouse", "post-room", "cove-hut",
 	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth",
 	"orchard-court", "founders-court", "washing-court", "sea-terrace", "cliff-garden", "moonwell-pavilion"]
 const PLACE := {"circle": "your own room", "entrance-hall": "the Entrance Hall", "dining-hall": "the Dining Hall", "library": "the Library",
 	"observatory": "the Observatory", "potion-lab": "the Glass Tower", "greenhouse": "the Greenhouse", "garden": "the Garden",
-	"kitchen": "the Kitchen", "laundry": "the Laundry", "infirmary": "the Infirmary", "headmaster-office": "the Headmaster's Office",
-	"bell-tower": "the Bell Tower", "boathouse": "the Boathouse", "post-room": "the Post Room", "cove-hut": "the Cove Hut",
+	"kitchen": "the Kitchen", "laundry": "the Laundry", "infirmary": "the Infirmary", "headmaster": "the Headmaster's Office",
+	"bell-gallery": "the Bell Gallery", "boathouse": "the Boathouse", "post-room": "the Post Room", "cove-hut": "the Cove Hut",
 	"fountain-court": "the Fountain Court", "tree-court": "the Tree Court", "apiary-court": "the Apiary Court", "cloister-walk": "the Cloister Walk",
 	"west-corridor": "the West Corridor", "lantern-alcoves": "the Lantern Alcoves", "herb-garth": "the Herb Garth", "orchard-court": "the Orchard Court",
 	"founders-court": "the Founders' Court", "washing-court": "the Washing Court", "sea-terrace": "the Sea Terrace", "cliff-garden": "the Cliff Garden",
@@ -130,6 +130,9 @@ func setup(r, id: String) -> void:
 		add_child(quests)
 		quests.setup(self)
 	print("DISCOVER %s: %d things, %d secrets, %d spots left" % [id, entries.size(), secrets.size(), _left()])
+	var hours: Node = load("res://scripts/hidden_hours.gd").new()      # the hidden rooms' reach: your tune on the bells, the patchwork sky
+	hours.room = get_parent()
+	add_child(hours)
 	if Slot.has(self, "--discovertest"):
 		add_child(load("res://scripts/discover_check.gd").new())
 	if Slot.has(self, "--taletest"):
