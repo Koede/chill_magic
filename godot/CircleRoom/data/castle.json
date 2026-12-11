@@ -395,6 +395,11 @@
      "thing": "walk through to the Greenhouse",
      "to": "greenhouse/baths",
      "label": "walk through to the Greenhouse",
+     "shows": "the Greenhouse's glass roof",
+     "hides": [
+      "the potion lab",
+      "the baths"
+     ],
      "build": [
       -9.775,
       4.0,
@@ -473,6 +478,11 @@
      "thing": "walk through to the Study",
      "to": "study/great_stair",
      "label": "walk through to the Study",
+     "shows": "the Study",
+     "hides": [
+      "the Headmaster's stair",
+      "the baths"
+     ],
      "build": [
       -1.196,
       6.8,
@@ -499,6 +509,11 @@
      "thing": "walk through to the Bell Gallery",
      "to": "bell-gallery/great_stair",
      "label": "walk through to the Bell Gallery",
+     "shows": "the Bell Gallery",
+     "hides": [
+      "the Headmaster's Office",
+      "the lantern alcoves"
+     ],
      "build": [
       -2.66,
       6.8,
@@ -551,6 +566,11 @@
      "thing": "walk through to the library's top floor",
      "to": "circle/run_west",
      "label": "walk through onto the library's top floor",
+     "shows": "the library's top floor, looking down",
+     "hides": [
+      "the long gallery",
+      "the Owl Loft"
+     ],
      "build": [
       -5.124,
       9.6,
@@ -577,6 +597,11 @@
      "thing": "walk through to the Clerestory Walk",
      "to": "clerestory-walk/great_stair",
      "label": "walk through to the Clerestory Walk",
+     "shows": "the Clerestory Walk",
+     "hides": [
+      "the Owl Loft",
+      "the copyists' chute"
+     ],
      "build": [
       -8.719,
       9.6,
@@ -655,6 +680,11 @@
      "thing": "walk out onto the leads",
      "to": "rooftops/great_stair",
      "label": "walk out onto the leads",
+     "shows": "the leads over the roofs",
+     "hides": [
+      "the Moon Bridge",
+      "the ridge of the roof"
+     ],
      "build": [
       -4.494,
       12.6,

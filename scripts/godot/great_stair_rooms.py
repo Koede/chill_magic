@@ -233,6 +233,17 @@ def check(lands):
     return worst
 
 
+# the Vistas rule (FWI-331, one shown, two hidden): what each arch on a landing shows through it, and the two things it hides
+ARCH_VIEWS = {
+ "green_greenhouse": ("the Greenhouse's glass roof", ["the potion lab", "the baths"]),
+ "coat_study": ("the Study", ["the Headmaster's stair", "the baths"]),
+ "coat_bells": ("the Bell Gallery", ["the Headmaster's Office", "the lantern alcoves"]),
+ "wren_library": ("the library's top floor, looking down", ["the long gallery", "the Owl Loft"]),
+ "wren_clerestory": ("the Clerestory Walk", ["the Owl Loft", "the copyists' chute"]),
+ "attic_roof": ("the leads over the roofs", ["the Moon Bridge", "the ridge of the roof"]),
+}
+
+
 def landing_doors(lands):
     """the doors of every landing, as Entrance Hall doors (castle.json): each built at its landing's height"""
     doors = {}
@@ -241,7 +252,10 @@ def landing_doors(lands):
             wide, high = {"door": (1.5, 2.6), "arch": (2.2, 3.0), "low": (1.1, 1.9), "magic": (1.2, 2.3)}[kind]
             # an arch's way through is walked: the arrival stands you a little way in from it, looking across the well
             r = R_WALL - 1.25
-            doors[key] = dict(add=True, live=True, kind=kind, landing=L["id"], thing=words, to=to, label=label,
+            views = {}
+            if kind == "arch" and key in ARCH_VIEWS:
+                views = dict(shows=ARCH_VIEWS[key][0], hides=ARCH_VIEWS[key][1])
+            doors[key] = dict(add=True, live=True, kind=kind, landing=L["id"], thing=words, to=to, label=label, **views,
                               build=at(b, R_WALL - 0.04, L["y"])[:1] + [L["y"]] + at(b, R_WALL - 0.04)[2:] + [facing_in(b)],
                               wide=wide, high=high, sign=sign, bearing=b,
                               arrive=[at(b, r)[0], at(b, r)[2], yaw_in(b), 0, L["y"]])
