@@ -33,7 +33,7 @@ func _measure() -> void:
 	for who in ["elenwe", "juniper"]:
 		var f: Dictionary = s.folk.figures[who]
 		head_near = minf(head_near, t.head_of(who).distance_to(me.position))
-		if f.hands == null or f.hand_w.L < 0.5:
+		if f.hands == null or maxf(f.hand_w.L, f.hand_w.R) < 0.5:
 			continue
 		held += 1
 		for b in ["J_Bip_L_Hand", "J_Bip_R_Hand", "J_Bip_L_Middle3_end", "J_Bip_R_Middle3_end"]:
@@ -227,8 +227,9 @@ func room() -> void:
 				measure = true
 				await moment("the greeting at the door, visit %d" % visit, t.greet, 90.0, true)
 				measure = false
-				ok("she stops at a comfortable distance, visit %d" % visit, head_near > 0.5, "%.2f m, nearest head to your eyes" % head_near)
-				ok("her hands never pass the camera, visit %d" % visit, held > 30 and hand_ahead > 0.15 and hand_near > 0.38, "%.2f m ahead at least, %.2f m away, %d frames held" % [hand_ahead, hand_near, held])
+				ok("she stops at a comfortable distance, visit %d" % visit, head_near > 0.8, "%.2f m, nearest head to your eyes" % head_near)
+				# a hello and a wave at the door, no hug: a hug only when you ask (Forest, 11 Dec 2026)
+				ok("no hug at the door, her hands kept to herself, visit %d" % visit, hand_near > 0.7, "%.2f m away at the nearest, %d frames held" % [hand_near, held])
 				var waited := 0.0
 				while waited < 25.0 and s.folk.figures.values().any(func(f): return f.mode != "home"):
 					await wait(0.5)

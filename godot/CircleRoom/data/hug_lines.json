@@ -133,6 +133,106 @@
    "Ladder's cheating! Come down here and get hugged!"
   ]
  },
+ "hello": [
+  [
+   [
+    "juniper",
+    "You're back! Hi! Hello! Hi!"
+   ],
+   [
+    "elenwe",
+    "She has been at the window all evening. So have I, rather."
+   ]
+  ],
+  [
+   [
+    "elenwe",
+    "There you are, {pet}. We missed you."
+   ],
+   [
+    "juniper",
+    "We did! I kept your cushion warm. Mostly by sitting on it."
+   ]
+  ],
+  [
+   [
+    "juniper",
+    "It's you! I knew the stair was you!"
+   ],
+   [
+    "elenwe",
+    "It creaks differently for you. I'm sure of it."
+   ]
+  ],
+  [
+   [
+    "elenwe",
+    "Welcome home. The kettle missed you. We missed you more."
+   ],
+   [
+    "juniper",
+    "Way more. The kettle barely said anything."
+   ]
+  ],
+  [
+   [
+    "juniper",
+    "Hi hi! I saved you a biscuit. I ate it. Hello!"
+   ],
+   [
+    "elenwe",
+    "We both missed you. The biscuit least of all, now."
+   ]
+  ],
+  [
+   [
+    "elenwe",
+    "It was very quiet without you, {pet}."
+   ],
+   [
+    "juniper",
+    "It wasn't quiet. I was loud. I was loud about missing you."
+   ]
+  ],
+  [
+   [
+    "juniper",
+    "There's my favourite person!"
+   ],
+   [
+    "elenwe",
+    "I'd argue, but she is quite right. Hello, you."
+   ]
+  ],
+  [
+   [
+    "juniper",
+    "Elenwë kept looking at the door. Hello!"
+   ],
+   [
+    "elenwe",
+    "She kept looking at it too. Only louder. Hello, {you}."
+   ]
+  ]
+ ],
+ "come": {
+  "elenwe": [
+   "You called, {pet}? Here I am.",
+   "I walked all that way to stand beside you. Worth every step.",
+   "Hello again. I had been meaning to come over.",
+   "You were too far away. I have fixed it.",
+   "Here I am. Elves come when they are called. Eventually.",
+   "Mm. What is it, {pet}? Or did you only want me near?"
+  ],
+  "juniper": [
+   "Hi! You called? I came! I'm here!",
+   "Reporting for duty! Tea duty, mostly.",
+   "I ran. You saw me run. Hi!",
+   "Hi hi hi. What are we doing? Anything's good.",
+   "I missed you from over there. It's a very long room.",
+   "Here! Hello! Do you need something, or just me?"
+  ]
+ },
  "daypart": {
   "morning": [
    [

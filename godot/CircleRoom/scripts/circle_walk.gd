@@ -1,6 +1,7 @@
 extends "res://scripts/room_folk.gd"
-## The companions get up: ask one over (F while looking at her), she walks round the furniture to you and hugs you, then
-## after a while, or on F again, walks home and settles back. G brings both running for a hug. Now and then one takes a
+## The companions get up: ask one over (F while looking at her), she walks round the furniture to you, waves and says
+## hello, then after a while, or on F again, walks home and settles back. G brings both running for a hug: a hug only
+## when you ask for one (G, or "Hold her" in her menu; Forest, 11 Dec 2026). Now and then one takes a
 ## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), her legs are scripts/simple_walk.gd,
 ## and the way round the furniture is found with Godot's AStarGrid2D over the player's own floor plan.
 
@@ -88,7 +89,7 @@ func setup(r) -> void:
 		f.scene_xf_from = Transform3D()
 		f.pace = 1.0
 		f.look_point = null
-		f.greet = false         # arrived, and still to hug you
+		f.greet = false         # arrived, and still to say hello
 		f.stuck = 0.0           # and how long she has been held up lately, all told
 		f.held = 0.0            # how long she has stood waiting for someone to get out of her way
 		f.cheeks = _cheeks(f)
@@ -377,7 +378,7 @@ func position_of(who: String) -> Vector3:
 # F: ask her over, or send her back
 func call_over(who: String) -> void:
 	if not figures.has(who) or (room.together != null and room.together.busy):
-		return      # not in the middle of a moment (a hug on arriving, say)
+		return      # not in the middle of a moment (a hello on arriving, say)
 	var f: Dictionary = figures[who]
 	if f.mode in ["coming", "with_you"]:
 		go_home(who)
@@ -440,7 +441,7 @@ func _in_moment() -> bool:
 func _others_walking(who: String) -> bool:
 	return figures.keys().any(func(o): return o != who and figures[o].mode in ["coming", "going", "strolling"])
 
-# the hug on arriving waits for a running moment to end, and for the other one to finish her walk
+# the hello on arriving waits for a running moment to end, and for the other one to finish her walk
 func _greetings() -> void:
 	for who in figures:
 		var f: Dictionary = figures[who]
@@ -801,7 +802,7 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		"with_you", "looking":
 			var to: Vector2 = room.player.pos - f.at
 			f.yaw = lerp_angle(f.yaw, atan2(-to.x, -to.y), 1.0 - exp(-4.0 * dt))
-			if not (f.greet and _others_walking(who)):      # waiting to hug you, she does not give up
+			if not (f.greet and _others_walking(who)):      # waiting to say hello, she does not give up
 				f.stay -= dt
 			if f.stay <= 0.0:
 				go_home(who)
@@ -856,16 +857,16 @@ func _arrive(who: String, f: Dictionary) -> void:
 				f.stay = 20.0
 				f.greet = true
 		"strolling":
-			f.mode = "looking"
+			f.mode = "looking"      # a stroll that ends near you: she looks your way a moment, and no more
 			f.stay = 6.0
-			f.greet = f.at.distance_to(room.player.pos) < 2.2
+			f.greet = false
 		_:
 			f.mode = "settling"
 
-# she has arrived: up she comes for a hug (scripts/together_more.gd)
+# she has come when called: a wave and a hello (scripts/together_more.gd). No hug unless you ask for one
 func _greet(who: String) -> void:
 	if room.together != null:
-		room.together.hug_greet([who], "arrive")
+		room.together.hello_come(who)
 
 # the web's simple stride
 func _legs(f: Dictionary, dt: float) -> void:
