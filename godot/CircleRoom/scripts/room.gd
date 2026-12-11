@@ -150,6 +150,9 @@ func _ready() -> void:
 		add_child(load("res://scripts/sight_check.gd").new())
 	if Slot.has(self, "--spintest"):
 		add_child(load("res://scripts/spin_check.gd").new())
+	for a in Slot.args(self):
+		if a == "--girlskisstest" or a.begins_with("--girlskisstest="):
+			add_child(load("res://scripts/girls_kiss_check.gd").new())
 	if Slot.has(self, "--test"):
 		add_child(load("res://scripts/check.gd").new())
 	if Slot.has(self, "--sweeptest"):
