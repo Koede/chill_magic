@@ -184,7 +184,7 @@ func _ui() -> void:
 	music = AudioStreamPlayer.new()
 	music.volume_db = -10.0
 	add_child(music)
-	sounds.kiss = _tone([[700.0, 1500.0, 380.0, 0.14]], 0.35)
+	sounds.kiss = load("res://scripts/pair_kiss.gd").make_kiss_sound(false, false)      # a soft kiss made from noise, not a chirp
 	sounds.cloth = load("res://audio/cloth_blanket_1.ogg")
 	sounds.heart = _tone([[70.0, 60.0, 42.0, 0.16], [0.0, 0.0, 0.0, 0.06], [70.0, 60.0, 42.0, 0.16]], 0.6)
 
