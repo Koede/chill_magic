@@ -27,6 +27,9 @@ func _ready() -> void:
 		e.pressed = down
 		Slot.send(self, e)
 		await get_tree().process_frame
+	for n in get_tree().root.find_children("*", "", true, false):   # no name box (a save already had it): Esc opened Settings instead
+		if n.get_script() == preload("res://scripts/settings_menu.gd") and n.open:
+			n.close()
 	var sky = room.get_node_or_null("Sky")
 	if sky != null:
 		sky.run = false

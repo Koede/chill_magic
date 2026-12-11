@@ -82,7 +82,7 @@ static func hearth(parent: Node3D, t: Transform3D) -> Node3D:
 	# the logs: split oak across the firedogs, their cut ends charred, and the embers glowing under them
 	var bark := Kit.pbr("rough_pine_door", Color(0.24, 0.17, 0.13), 0.25, 1.0, 0.0, 1.0)
 	var char_ := Kit.flat(Color(0.05, 0.035, 0.03), 0.95)
-	var logs := [[Vector3(0.0, floor_y + 0.12, 2.47), 0.052, 0.56, 0.08], [Vector3(0.02, floor_y + 0.125, 2.6), 0.058, 0.6, -0.06], [Vector3(-0.03, floor_y + 0.2, 2.54), 0.045, 0.5, 0.15]]
+	var logs := [[Vector3(0.0, floor_y + 0.12, 2.47), 0.052, 0.56, 0.08], [Vector3(0.02, floor_y + 0.125, 2.6), 0.058, 0.6, -0.06], [Vector3(-0.03, floor_y + 0.215, 2.64), 0.045, 0.5, 0.15]]      # the top log rides on the back one, behind the flames
 	for l in logs:
 		var r: float = l[1]
 		var half: float = l[2] / 2.0

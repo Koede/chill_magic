@@ -1158,7 +1158,7 @@ func _downstairs() -> void:
 		box(b[0], b[2], t * Transform3D(Basis(), b[1]))
 	if not fine():
 		_model("../../web/assets/architecture/stone_fire_pit.glb", t * Transform3D(Basis(), Vector3(0, sill + 0.06, 2.52)), Vector3(0.3, 0.4, 0.18))
-	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + 0.24, 2.54)))
+	var flame := box(Vector3.ONE, null, t * Transform3D(Basis(), Vector3(0, sill + (0.29 if fine() else 0.24), 2.54)))      # over the fine hearth's logs, not behind them
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.36, 0.36)
 	flame.mesh = quad
