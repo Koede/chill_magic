@@ -95,7 +95,7 @@ func _go() -> void:
 	Journal.reset()
 	var sample: Dictionary = {}
 	for it in all.get("library", []):
-		if it.kind == "curio":
+		if it.kind in Journal.KINDS:      # any kind the journal keeps (the thinned library has no curios left)
 			sample[it.id] = true
 			break
 	Journal.backfill(null, sample)

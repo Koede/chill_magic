@@ -382,6 +382,137 @@ def new_rooms(rooms, caps):
                  "label": "read the carving" if prop == "carving" else "read the chalk", "pages": [f"[i]{'Carved' if prop == 'carving' else 'Chalked'}, a long time ago:[/i]\n\n{esc(g)}"]})
 
 
+# ---------------------------------------------------------------- fewer, better (milestone 4, FWI-326, 10 Dec 2026)
+# Forest: "Make sure the secrets aren't just randomly placed objects for everything, it's too cluttered." "Fewer, better
+# discoveries, mostly rooms or room features, not random items." So each room keeps a few things that belong to its own
+# story, hidden in its architecture or behind a clue, and the castle's general paper goes. What is always kept: the real
+# books, the clues and boxes of the cross-room chains, the riddle boxes, the Finding Charm, tarot, the keepsake shelf and the
+# sleepy portraits (a confirmed decision). The library's own quests (library_quests.gd) are not in this list and are untouched.
+# Every verdict and its reason goes to REVIEW, which docs/discoveries_m4.md and the review page are written from.
+
+# per room: the secrets that are its architecture (a panel, a loose stone, a stair tread, the room's own furniture), the one
+# working magic that belongs there, and the one small tale that fits (the rest of the room's tales were a shared template)
+CURATE = {
+    "circle": {"secrets": ["S035"], "magic": ["teacup"], "tales": ["saucer", "coins"],
+               "why": "home: the tea that pours itself, the mirror writing, your own box from E. and J., the tarot deck"},
+    "entrance-hall": {"secrets": ["X010", "X011", "S021"], "magic": [], "tales": ["mousedoor"],
+                      "why": "the loose stone under the third step, the panel behind the umbrella stand, the clock's pendulum; the sleepy portraits stay"},
+    "dining-hall": {"secrets": ["X016", "X013", "S013"], "magic": ["candles"], "tales": ["saucer"],
+                    "why": "the warm far chair, the long table's drawer, the goblets that chime; floating candles, because it is the candle hall"},
+    "library": {"secrets": ["S002", "X017", "S051"], "magic": ["quill"], "tales": ["snail"],
+                "why": "the bookends that lean together, the bent-cornered book that is a lever, the poem that answers back in a storm; the quill that writes the weather"},
+    "observatory": {"secrets": ["X023", "S053", "X024"], "magic": [], "tales": ["coins"],
+                    "why": "the sealed star chart, the new moon's silver stars (only at night), Bartleby's double hoot at the shutter"},
+    "potion-lab": {"secrets": ["X026", "X028", "S008"], "magic": ["cloudjar"], "tales": [],
+                   "why": "the singing cauldron, the teapot's slip, the rainbow vials; the rain cloud in a jar, because it is a lab"},
+    "greenhouse": {"secrets": ["X029", "X030", "S052"], "magic": ["fern"], "tales": ["snail"],
+                   "why": "under Gerald's pot, the misting pipe's valve, the fog that writes on the glass; the fern that leans to you"},
+    "garden": {"secrets": ["X034", "X033", "S054"], "magic": ["chime"], "tales": ["snail"],
+               "why": "the hedge gap, the sundial's shadow, the frost lily that only blooms in snow; a wind chime in the old tree"},
+}
+# the newer rooms keep both of their own two secrets (written for each room: the seventh rivet, the mangle's drawer) and
+# their riddle; their template magic goes except where the magic is the room's own trade
+NEW_KEEP_MAGIC = {"laundry": ["broom"], "post-room": ["bird"], "lantern-alcoves": ["lamp"], "boathouse": ["compass"],
+                  "headmaster": ["orrery"], "cove-hut": ["teacup"]}
+NEW_TALES = {"kitchen": "saucer", "post-room": "mousedoor", "cove-hut": "shell", "sea-terrace": "shell", "herb-garth": "snail",
+             "moonwell-pavilion": "coins", "cloister-walk": "mousedoor", "orchard-court": "snail"}
+# the two rooms whose names changed when the castle was rebuilt round the hall (hub_rooms.py): their things move with them
+RENAMED = {"headmaster-office": "headmaster", "bell-tower": "bell-gallery"}
+# a few of the castle's written things that are the room's own: kept, at most this many of each per room
+READ_CAPS = {"recipe_": {"dining-hall": 2}, "star_": {"observatory": 3, "library": 1}, "herb_": {"greenhouse": 3, "garden": 1},
+             "PL": {"potion-lab": 4}, "beast_": {"garden": 1}, "SP": {"entrance-hall": 1, "library": 1, "garden": 1, "greenhouse": 1}}
+REVIEW = []      # {room, id, what, verdict, why}
+
+
+def _what(it):
+    if it["kind"] == "secret":
+        return it.get("title", it["id"])
+    if it["kind"] in ("magic", "curio"):
+        return it.get("name") or it.get("text3d") or it["id"]
+    if it["kind"] == "tale":
+        return it["name"]
+    p = (it.get("pages") or [""])[0]
+    head = re.sub(r"\[/?[a-z_=0-9]+\]", "", p).strip().split("\n")[0][:70]
+    return (it.get("text3d") or head or it["label"])[:70]
+
+
+def _verdict(room, it, keep_n):
+    """(keep?, why) for one thing in one room"""
+    i, k = it["id"], it["kind"]
+    cur = CURATE.get(room)
+    if k == "shelf":
+        return True, "the keepsake shelf at home, where every secret's keepsake goes"
+    if i.startswith("book_"):
+        return True, "a real written book: the game's readable books are a confirmed decision"
+    if i.endswith("_clue"):
+        return True, "the clue to a puzzle box in another room: the chain needs it"
+    if i.startswith("chain_"):
+        return True, "a puzzle box whose code is in another room"
+    if i.startswith("riddle_"):
+        return True, "this room's riddle box, written for it"
+    if k == "charm":
+        return True, "the Finding Charm, which makes hidden things glint"
+    if k == "tarot":
+        return True, "the tarot deck (Elenwë reads it with you)"
+    if it.get("prop") == "portrait":
+        return True, "a sleepy portrait that rarely speaks (a confirmed decision)"
+    if k == "secret":
+        if cur:
+            if i in cur["secrets"]:
+                return True, "hidden in the room's own architecture or furniture, with its clue: " + it.get("title", "")
+            return False, "one of %d secrets here; the %d that are the room's own architecture stay" % (keep_n["secret"], len(cur["secrets"]))
+        return True, "one of this room's two secrets, written for it"
+    if k == "magic":
+        allowed = cur["magic"] if cur else NEW_KEEP_MAGIC.get(room, [])
+        if it.get("prop") in allowed:
+            return True, "working magic that is this room's own"
+        return False, "castle-wide working magic set out the same way in every room; it has no tie to this one"
+    if k == "tale":
+        allowed = cur["tales"] if cur else [NEW_TALES.get(room)]
+        if it.get("prop") in allowed:
+            return True, "a small tale that fits this room"
+        return False, "the same five small tales were dealt out to every room; this one does not belong here"
+    if k == "curio":
+        return False, "a loose object with nothing to do: clutter (the rooms' own props already carry the story)"
+    for pre, caps in READ_CAPS.items():
+        if i.startswith(pre):
+            n = caps.get(room, 0)
+            if keep_n.setdefault(pre, 0) < n:
+                keep_n[pre] += 1
+                return True, "written for this room's trade (kept to %d)" % n
+            return False, "one of many of these; the room keeps %d" % n if n else "belongs to another room's trade"
+    if i.startswith("BT"):
+        return False, "a flavour title with a blurb, not a book you can read: clutter"
+    if i.startswith("TB"):
+        return False, "a tea tin label: the kettles and tea tables already do tea"
+    if i.startswith(("xnote_", "NL")):
+        return False, "a general note or letter from the castle, set in whatever room had space"
+    if i.startswith(("plaque_", "SG", "graf_")) or it.get("prop") in ("plaque", "sign", "carving", "chalk"):
+        return False, "a plaque or a carving set at a free spot on the wall: filler"
+    return False, "filler"
+
+
+def thin(rooms, caps):
+    for old, new in RENAMED.items():
+        if old in rooms:
+            for it in rooms.pop(old):
+                it = json.loads(json.dumps(it).replace(old, new))
+                rooms.setdefault(new, []).append(it)
+            caps.pop(old, None)
+            f = SPOTS / f"{new}.json"      # baked with --discoverbake in the room as it is now
+            caps[new] = {k: len(v) for k, v in json.loads(f.read_text()).items()} if f.exists() else {"surface": 0, "wall": 0, "floor": 0}
+    for room in list(rooms):
+        items = rooms[room]
+        keep_n = {"secret": sum(1 for x in items if x["kind"] == "secret" and not x["id"].startswith(("chain_", "riddle_")))}
+        kept = []
+        for it in items:
+            ok, why = _verdict(room, it, keep_n)
+            REVIEW.append({"room": room, "id": it["id"], "kind": it["kind"], "what": _what(it), "verdict": "keep" if ok else "cut", "why": why})
+            if ok:
+                kept.append(it)
+        rooms[room] = kept
+
+
 # riddle boxes: a riddle on the lid, one dial of words
 RIDDLE_ROOMS = ["circle", "entrance-hall", "dining-hall", "library", "observatory", "potion-lab", "greenhouse", "garden"]
 REWARD_BY_KIND = {"story": ("folded letter", [0.9, 0.85, 0.7]), "view": ("little painted view", [0.5, 0.65, 0.8]),
@@ -641,6 +772,7 @@ def main():
 
     new_rooms(rooms, caps)
     add_tales(rooms, caps)
+    thin(rooms, caps)
 
     # what makes a room itself comes before the castle's general paper
     def rank(it):
@@ -739,6 +871,49 @@ def main():
         print(f"{room}: {len(keep)} of {len(items)} placed {kinds}  places left {cap}")
     OUT.write_text(json.dumps({"rooms": out}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("wrote", OUT.relative_to(ROOT), OUT.stat().st_size // 1024, "KB")
+    write_review(out)
+
+
+def write_review(out):
+    """docs/discoveries_review.json: every thing that was in a room, with its verdict and reason (one line each);
+    docs/discoveries_m4.md: the short version, room by room"""
+    placed = {it["id"] for items in out.values() for it in items}
+    for r in REVIEW:
+        if r["verdict"] == "keep" and r["id"] not in placed:
+            r["verdict"], r["why"] = "cut", "no room for it in this room (" + r["why"] + ")"
+    (ROOT / "docs/discoveries_review.json").write_text(json.dumps(REVIEW, ensure_ascii=False, indent=0), encoding="utf-8")
+    rooms = []
+    for r in REVIEW:
+        if r["room"] not in rooms:
+            rooms.append(r["room"])
+    before = len(REVIEW)
+    after = sum(1 for r in REVIEW if r["verdict"] == "keep")
+    lines = ["# Discoveries, milestone 4: fewer, better (FWI-326)", "",
+             f"Generated by scripts/godot/make_discoveries.py. Every one of the {before} things that were placed, with its verdict and one line of",
+             "reason, is in docs/discoveries_review.json. Here: what each room keeps, and why the rest went.", "",
+             f"**The generator offered {before} things (the rooms had space for 1,022 of them, PR #189). Now {after}.**", "", "| Room | Offered before | Kept |", "|---|---|---|"]
+    for room in rooms:
+        rs = [r for r in REVIEW if r["room"] == room]
+        lines.append(f"| {room} | {len(rs)} | {sum(1 for r in rs if r['verdict'] == 'keep')} |")
+    lines += ["", "## Why things were cut", ""]
+    whys = {}
+    for r in REVIEW:
+        if r["verdict"] == "cut":
+            k = re.sub(r"\d+", "N", r["why"])
+            whys[k] = whys.get(k, 0) + 1
+    for k, n in sorted(whys.items(), key=lambda x: -x[1]):
+        lines.append(f"- {n} x {k}")
+    lines += ["", "## What each room keeps", ""]
+    for room in rooms:
+        lines.append(f"### {room}")
+        if room in CURATE:
+            lines.append(f"_{CURATE[room]['why']}_")
+        for r in REVIEW:
+            if r["room"] == room and r["verdict"] == "keep":
+                lines.append(f"- `{r['id']}` {r['what']}: {r['why']}")
+        lines.append("")
+    (ROOT / "docs/discoveries_m4.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"review: {before} -> {after}")
 
 
 if __name__ == "__main__":

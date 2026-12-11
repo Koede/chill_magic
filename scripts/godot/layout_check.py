@@ -81,6 +81,14 @@ for dn, d in _all.get("run", {}).get("doors", {}).items():
 edges["circle"].add("bath")
 edges["bath"].add("circle")
 
+# the hidden ways (data/passages.json): a panel or hatch is a way on foot too, both ways, so a hidden room that has one is not stranded
+for _link in json.load(open(GAME / "data/passages.json")).get("links", []):
+    _ends = list(_link.get("ends", {}))
+    for _a in _ends:
+        for _b in _ends:
+            if _a != _b:
+                edges.setdefault(_a, set()).add(_b)
+
 # nobody stranded: the hall reaches every room, every room reaches the hall
 hall = "entrance-hall"
 seen, todo = {hall}, deque([hall])

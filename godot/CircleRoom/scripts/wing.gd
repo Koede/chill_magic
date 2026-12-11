@@ -20,7 +20,8 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"attic",
 	"portrait-hall", "candle-alcove", "east-hall", "lamp-alcove", "undercroft",
 	"whispering-passage", "hall-of-hours", "cartographers-room", "crooked-stair", "clerestory-walk", "owl-loft", "bell-gallery", "gull-turret", "pillar-hall", "drip-passage",
-	"copyists-chute", "trimmers-cell", "cartographers-closet", "ringers-nook", "green-room"]    # the last ten: the labyrinth overhaul (labyrinth_rooms.py); before them five: the halls round the Entrance Hall (hub_rooms.py); before them the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
+	"copyists-chute", "trimmers-cell", "cartographers-closet", "ringers-nook", "green-room",
+	"tune-barrel", "adjourned-game", "playhouse", "vine-house", "cove-lamp", "seal-slip", "tube-exchange", "hour-bay", "weather-bellows"]    # the last nine: the hidden rooms, reached only by hidden ways (hidden_rooms.py, milestone 4); the last ten: the labyrinth overhaul (labyrinth_rooms.py); before them five: the halls round the Entrance Hall (hub_rooms.py); before them the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
