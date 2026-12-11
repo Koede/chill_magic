@@ -94,7 +94,7 @@ static func dress(g: Node3D, w: float, h: float, round_: bool, c: Color) -> void
 	var spring := h - r if round_ else h
 	# the mortar bed behind everything, a hair proud of the wall so the joints read dark, never as the plaster behind
 	var bed := PackedVector2Array()
-	var reach := LONG + JOINT
+	var reach := SHORT + JOINT      # (only as far as the short stones: past them the wall shows between the long ones)
 	bed.append(Vector2(-half - reach, 0.0))
 	bed.append(Vector2(-half - reach, spring))
 	if round_:
