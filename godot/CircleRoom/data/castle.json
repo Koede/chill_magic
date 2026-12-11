@@ -4863,7 +4863,7 @@
      "arrive": [
       1.3,
       1.9,
-      3.1416,
+      -1.5708,
       0
      ],
      "kind": "door",
@@ -4884,7 +4884,7 @@
      "arrive": [
       2.7,
       2.5,
-      1.5708,
+      0.0,
       0
      ],
      "kind": "door",
@@ -5681,17 +5681,17 @@
     "stair": {
      "thing": "go through the round door",
      "build": [
-      12.97,
+      11.8,
       0.0,
-      0.65,
-      -90
+      0.03,
+      0
      ],
      "wide": 1.0,
      "high": 2.05,
      "sign": "The Great Stair",
      "arrive": [
-      11.7,
-      0.65,
+      11.8,
+      0.9,
       1.5708,
       0
      ],
@@ -5968,7 +5968,7 @@
      "build": [
       4.57,
       0.0,
-      2.3,
+      3.7,
       -90
      ],
      "wide": 1.6,
@@ -5976,7 +5976,7 @@
      "sign": "The Great Stair",
      "arrive": [
       3.3,
-      2.3,
+      3.7,
       1.5708,
       0
      ],
@@ -6068,18 +6068,18 @@
     "great_stair": {
      "thing": "walk through to the Great Stair",
      "build": [
-      25.97,
+      23.5,
       0.0,
-      0.8,
-      -90
+      0.03,
+      0
      ],
      "wide": 1.1,
      "high": 2.2,
      "sign": "The Great Stair",
      "arrive": [
-      24.7,
-      0.8,
-      1.5708,
+      23.5,
+      1.3,
+      -1.5708,
       0
      ],
      "kind": "door",
@@ -6230,18 +6230,18 @@
     "great_stair": {
      "thing": "walk through to the Great Stair",
      "build": [
-      0.03,
+      1.5,
       0.0,
-      2.0,
-      90
+      3.97,
+      180
      ],
      "wide": 1.6,
      "high": 2.7,
      "sign": "The Great Stair",
      "arrive": [
-      1.3,
-      2.0,
-      -1.5708,
+      1.5,
+      2.7,
+      0.0,
       0
      ],
      "kind": "door",

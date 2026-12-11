@@ -8,6 +8,9 @@ uniform float uFlash = 0.0;
 uniform float uWarm = 0.55;
 uniform float uSea = 0.0;
 uniform float uGold = 0.0;
+// broad daylight (0 night, 1 midday): a blue sky with white cloud, a bright sea and green trees. Rooms with no moods of
+// their own follow the castle's clock with it (scripts/window_sky.gd); uGold is then the sunrise and sunset glow only
+uniform float uDay = 0.0;
 uniform float uSnow = 0.0;      // snow lying on the forest in winter (scripts/weather_room.gd)
 uniform float uFlakes = 0.0;    // and falling
 // the halls' windows (wing.gd _hall_windows): each looks out whichever way its wall faces, so the pane is mirrored onto
@@ -58,23 +61,39 @@ vec3 sw(vec3 v){
 vec3 sky(vec3 d){
   float y = d.y; float az = atan(d.x, abs(d.z));
   vec3 zen = mix(vec3(.05,.075,.12), vec3(.30,.38,.56), uGold), hor = mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold);
+  // by day: a deep blue overhead paling to a hazy white-blue at the horizon; rain greys it
+  vec3 dzen = mix(vec3(.10,.28,.68), vec3(.42,.46,.50), uRain*.8), dhor = mix(vec3(.55,.73,.93), vec3(.62,.64,.66), uRain*.8);
+  float dk = uDay*(1.-.6*uGold);
+  zen = mix(zen, dzen, dk); hor = mix(hor, dhor, dk);
   float cl = fbm(vec2(az*2.6+TIME*.006, y*7.+TIME*.004));
-  vec3 col = mix(hor, zen, pow(clamp(y*1.7+.04,0.,1.),.45)); col *= .6+.7*cl;
+  vec3 col = mix(hor, zen, pow(clamp(y*1.7+.04,0.,1.),.45));
+  // at night and dusk the clouds are shade on the sky; by day they are white, lit on top and grey underneath
+  vec3 dimmed = col*(.6+.7*cl);
+  float puff = ss(.46, .74, cl + .15*uRain);
+  vec3 white = mix(vec3(.78,.80,.84), vec3(.97,.97,.96), ss(.5,.9,cl)) * mix(1., .72, uRain);
+  col = mix(dimmed, mix(col, white, puff*(.85+.15*uRain)), dk);
   col += uFlash*vec3(.75,.85,1.)*(.35+cl);
   { vec3 sd = normalize(vec3(-.35,.07,1.)); float sa = max(dot(normalize(vec3(d.x,d.y,abs(d.z))), sd), 0.);
     col += uGold*(vec3(1.,.78,.45)*pow(sa,90.)*2.2 + vec3(1.,.55,.25)*pow(sa,6.)*.45); }
+  { vec3 sd = normalize(vec3(.25,.75,1.)); float sa = max(dot(normalize(vec3(d.x,d.y,abs(d.z))), sd), 0.);
+    col += dk*(1.-uRain)*(vec3(1.,.97,.9)*pow(sa,40.)*.6 + vec3(.9,.9,.85)*pow(sa,4.)*.12); }      // the high sun's glare, from above the frame
   if(uSea > .5){
     if(y < 0.){ float k = clamp(-y*5.,0.,1.); vec3 sea = mix(hor*.5, vec3(.012,.026,.03)+zen*.25, pow(k,.4));
-      float wv = vnoise(vec2(az*60., 3./(-y+.03)+TIME*.6)); col = sea*(.8+.4*wv) + uFlash*vec3(.2,.25,.3)*wv; }
+      vec3 dsea = mix(hor*.62, mix(vec3(.05,.20,.28), vec3(.16,.20,.22), uRain*.8), pow(k,.35));
+      sea = mix(sea, dsea, dk);
+      float wv = vnoise(vec2(az*60., 3./(-y+.03)+TIME*.6)); col = sea*(.8+.4*wv) + uFlash*vec3(.2,.25,.3)*wv;
+      // the sun on the water: glints that come and go on the wave tops, thickest under the sun
+      float gl = pow(vnoise(vec2(az*420., 14./(-y+.02)+TIME*1.7)), 14.)*(1.-k*.6);
+      col += dk*(1.-uRain)*vec3(1.,.97,.9)*gl*3.0; }
     float st = max(.07*(1.-pow(abs((az+.2)/.05),2.2)), .1*(1.-pow(abs((az-.3)/.06),2.6)));
-    if(y > -.01 && y < st) col = mix(col, vec3(.02,.025,.03)+hor*.08, .9);
+    if(y > -.01 && y < st) col = mix(col, mix(vec3(.02,.025,.03)+hor*.08, hor*.62 + vec3(-.08,-.05,-.03), dk), .9);
     vec3 ld = normalize(vec3(.55,.05,1.)); float la = acos(clamp(dot(vec3(d.x,d.y,abs(d.z)),ld),-1.,1.));
     float sweep = pow(.5+.5*cos(TIME*.55), 24.);
-    col += vec3(1.,.9,.7)*(exp(-la*220.)*(.35+2.2*sweep) + exp(-la*14.)*sweep*.22);
+    col += (1.-dk)*vec3(1.,.9,.7)*(exp(-la*220.)*(.35+2.2*sweep) + exp(-la*14.)*sweep*.22);      // the lighthouse, lit only after dark
   } else {
     float firs = .02 + .16*pow(abs(fract(az*9.+.3)-.5)*2., 1.6)*(.6+.5*vnoise(vec2(az*20.,1.))) + .05*vnoise(vec2(az*70.,2.));
-    if(y < firs) col = mix(vec3(.006,.012,.01)+hor*.04, vec3(.07,.045,.03), uGold) + uFlash*.06;
-    if(y < -.05) col = vec3(.004,.008,.006);
+    if(y < firs) col = mix(mix(vec3(.006,.012,.01)+hor*.04, vec3(.07,.045,.03), uGold), vec3(.07,.11,.07)+hor*.12, dk) + uFlash*.06;
+    if(y < -.05) col = mix(vec3(.004,.008,.006), vec3(.05,.07,.04), dk);
   }
   vec3 fog = mix(hor, zen, .35)*1.1 + uFlash*.3;
   col = mix(col, fog, exp(-abs(y)*9.)*(.25+.45*uRain));
@@ -100,7 +119,7 @@ float spruce(vec2 p, float id, float w, float far) {
 }
 vec3 forest(vec3 col, vec3 from, vec3 d) {
   if((abs(uT.x) < .5 && uForest < .5) || d.z < .02) return col;
-  vec3 hor = mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold);
+  vec3 hor = mix(mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold), mix(vec3(.72,.80,.88), vec3(.62,.64,.66), uRain*.8), uDay*(1.-.6*uGold));
   for(int i = 4; i >= 0; i--) {
     float far = float(i);
     float z = 3.2 + far*far*1.5 + far*1.4;
@@ -124,7 +143,7 @@ vec3 forest(vec3 col, vec3 from, vec3 d) {
       float fern = ss(.05, -.05, p.y-h);
       if(fern > cover) { cover = fern; shade = .35+.5*vnoise(vec2(p.x*14., p.y*14.)); }
     }
-    vec3 bark = mix(vec3(.010,.022,.016), vec3(.085,.075,.030), uGold) * (.55+1.3*shade);
+    vec3 bark = mix(mix(vec3(.010,.022,.016), vec3(.085,.075,.030), uGold), vec3(.045,.085,.050), uDay*(1.-.6*uGold)) * (.55+1.3*shade);
     bark += uFlash*vec3(.16,.19,.24)*(.4+shade);
     bark = mix(bark, hor*.55 + vec3(.05,.06,.08), uSnow*ss(.45,.8,shade + vnoise(vec2(p.x*9., p.y*3.))*.35)*.8);
     vec3 mist = hor*mix(.34, .42, uGold);
@@ -156,7 +175,7 @@ void fragment() {
       float sc = 26. + float(i)*22.;
       vec2 g = vec2(az*sc + sin(t*(.4+.2*float(i)) + dd.y*6.)*.8, dd.y*sc + t*(1.1+.6*float(i)));
       float f = step(.9, h21(floor(g)+float(i)*13.)) * ss(.3, .08, length(fract(g)-.5));
-      col = mix(col, vec3(.72,.75,.82)*(.35+.65*uGold) + vec3(.06), f*uFlakes*(.85-.2*float(i)));
+      col = mix(col, vec3(.72,.75,.82)*(.35+.65*max(uGold,uDay)) + vec3(.06), f*uFlakes*(.85-.2*float(i)));
     }
   }
   col *= 1.-.25*m*ss(.2,1.,length(off));

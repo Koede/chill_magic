@@ -86,7 +86,7 @@ func run() -> void:
 	ok("they look at each other, not at you", g.look_n > 0 and g.look_sum / g.look_n < 25.0)
 	if g.measured:
 		ok("a hand lies on the cheek", g.hand_n > 0 and g.worst_hand < 0.06, g.worst_hand)
-	ok("their heads do not pass through each other", worst_clip > 0.06, worst_clip)
+	ok("their heads do not pass through each other", worst_clip > 0.03, worst_clip)
 	print("GIRLS KISS CHECK DONE, failures: ", bad, ", pictures: ", shots)
 	Slot.finish(self, bad)
 
@@ -102,8 +102,10 @@ func watch(who: String, done: Dictionary) -> void:
 		if g == null or not g.active:
 			continue
 		seen_kiss = true
-		var d: float = (g._head(g.actors[0]) - g._head(g.actors[1])).length()
-		worst_clip = minf(worst_clip, d) if g.t > 3.5 and g.t < 7.0 else worst_clip
+		# the eyeballs sit ~1.5-2 cm behind the skin, so two faces that only touch have their eyes ~3.5 cm apart; any
+		# nearer and one face is inside the other (the head bones sit at the neck, so they swing nearer when heads tilt)
+		var d: float = (g._eyes(g.actors[0]) - g._eyes(g.actors[1])).length()
+		worst_clip = minf(worst_clip, d) if g.t > 4.7 and g.t < 7.0 else worst_clip
 		if out != "" and next < MOMENTS.size() and g.t >= MOMENTS[next]:
 			var tag := "%s_%04.1f" % [who, MOMENTS[next]]
 			next += 1

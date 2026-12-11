@@ -8,6 +8,7 @@ const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Style := preload("res://scripts/style.gd")
 const Journal := preload("res://scripts/journal.gd")
+const WindowSky := preload("res://scripts/window_sky.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
 	"study",    # exported from web/study (the same way)
@@ -540,8 +541,7 @@ func _set_mood(i: int, quiet: bool) -> void:
 			p.mat.set_shader_parameter("opacity", m.looks[p.id].a)
 	for w in windows:
 		w.set_shader_parameter("uRain", {"drizzle": 0.3, "rain": 0.6, "storm": 1.0}.get(m.id, 0.2))
-		w.set_shader_parameter("uGold", 1.0 if m.id == "gold" else 0.0)
-		w.set_shader_parameter("uWarm", 0.0 if m.id == "gold" else 0.55)
+	_mood_sky(str(m.id))
 	if extra != null and extra.has_method("mood"):
 		extra.mood(m.id)
 	if weather != null:
@@ -555,6 +555,35 @@ func _set_mood(i: int, quiet: bool) -> void:
 	var folk = get_node_or_null("Residents")      # people come in out of the rain, or go back out
 	if folk != null and folk.has_method("weather"):
 		folk.weather(RainyDay.raining())
+
+## the windows' sky for a mood that names an hour; any other mood (rain, fog, a room's own) leaves the sky to the castle's
+## clock (_clock_sky), as rooms with no moods have it all the time
+const MOOD_SKY := {"time_dawn": [0.35, 0.8], "time_day": [1.0, 0.0], "day": [1.0, 0.0], "morning": [1.0, 0.0], "morning_bake": [1.0, 0.0],
+	"work": [1.0, 0.0], "time_golden": [0.0, 1.0], "time_gold": [0.0, 1.0], "gold": [0.0, 1.0], "time_night": [0.0, 0.0], "time_moon": [0.0, 0.0],
+	"night": [0.0, 0.0], "night_embers": [0.0, 0.0], "lamplight": [0.0, 0.0], "fireside": [0.0, 0.0]}
+var sky_from_clock := true
+var _sky_wait := 0.0
+
+func _mood_sky(id: String) -> void:
+	sky_from_clock = not MOOD_SKY.has(id)
+	if sky_from_clock:
+		_sky_wait = 0.0
+		_clock_sky(0.0)
+		return
+	for w in windows:
+		w.set_shader_parameter("uDay", MOOD_SKY[id][0])
+		w.set_shader_parameter("uGold", MOOD_SKY[id][1])
+		w.set_shader_parameter("uWarm", 0.55 * (1.0 - MOOD_SKY[id][0]) * (1.0 - MOOD_SKY[id][1]))
+
+## the windows follow the castle's hour (scripts/window_sky.gd): checked twice a second, the sky moves slowly enough
+func _clock_sky(dt: float) -> void:
+	_sky_wait -= dt
+	if _sky_wait > 0.0 or windows.is_empty() or not sky_from_clock:
+		return
+	_sky_wait = 0.5
+	var h := float(CastleTime.at(self).get("hour", 12.0))
+	for w in windows:
+		WindowSky.apply(w, h, RainyDay.raining())
 
 ## fade, glow and tint of one object, without disturbing others that share its material
 func _look(n: String, alpha: float, energy: float, tint = null) -> void:
@@ -1212,6 +1241,7 @@ func _process(dt: float) -> void:
 			plays.erase(p)
 	for p in puffs:
 		_puff(p)
+	_clock_sky(dt)
 
 # K.puffs in web/towers/kit.js
 func _puff(p: Dictionary) -> void:
