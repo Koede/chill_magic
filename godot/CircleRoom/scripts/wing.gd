@@ -300,6 +300,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/wing_dark_check.gd").new())
 	if Slot.has(self, "--winglook"):      # chosen pictures in chosen moods (wing_look.gd)
 		add_child(load("res://scripts/wing_look.gd").new())
+	if Slot.has(self, "--quicktour"):      # four shots round the arrival spot (quick_tour.gd)
+		add_child(load("res://scripts/quick_tour.gd").new())
 	if Slot.has(self, "--wingsweeptest") and not checking:      # the 3 x 3 room sweep (scripts/wing_sweep.gd)
 		checking = true
 		add_child(load("res://scripts/wing_sweep.gd").new())
