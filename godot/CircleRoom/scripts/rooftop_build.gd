@@ -24,6 +24,7 @@ var vane: Node3D
 var flick := []       # [light, base]
 var puffs: Texture2D
 var lantern_mat: StandardMaterial3D
+var glass_mat: StandardMaterial3D
 var lantern_glow: MeshInstance3D
 var lantern_light: OmniLight3D
 var t := 0.0
@@ -64,21 +65,60 @@ func setup(room: Node3D) -> void:
 	_far()
 
 # ---------------------------------------------------------------- materials
-func _stone(tint: Color, course := 0.3, lead := 0.0, moss := 0.35) -> ShaderMaterial:
+## real scanned PBR sets: the game's own wall sets (model/polish/tex) and the roof's (model/roof/tex, CREDITS.md there)
+const WALLS := "res://model/polish/tex/"
+const ROOF := "res://model/roof/tex/"
+
+func _tx(folder: String, part: String) -> Texture2D:
+	return load(folder + "/" + part + ".jpg")
+
+func _stone(wall: String, tint: Color, moss := 0.35, size := 2.4, top := ROOF + "flags", top_tint := Color(0.82, 0.82, 0.8)) -> ShaderMaterial:
 	var s := ShaderMaterial.new()
 	s.shader = load("res://shaders/rooftop_stone.gdshader")
+	for p in [["wall_albedo", wall, "albedo"], ["wall_normal", wall, "normal"], ["wall_rough", wall, "rough"],
+			["top_albedo", top, "albedo"], ["top_normal", top, "normal"], ["top_rough", top, "rough"]]:
+		s.set_shader_parameter(p[0], _tx(p[1], p[2]))
+	s.set_shader_parameter("moss_albedo", _tx(WALLS + "moss", "albedo"))
 	s.set_shader_parameter("tint", tint)
-	s.set_shader_parameter("course", course)
-	s.set_shader_parameter("lead", lead)
+	s.set_shader_parameter("top_tint", top_tint)
 	s.set_shader_parameter("moss", moss)
+	s.set_shader_parameter("wall_size", size)
 	r.stone_mats.append(s)
 	return s
 
-func _plain(c: Color, rough := 0.8, metal := 0.0) -> StandardMaterial3D:
+## a textured material for the smaller things (wood, iron, brass), laid triplanar so the hand-made shapes need no UVs
+func _pbr(folder: String, tint: Color, metal := 0.0, scale := 1.0, rough_k := 1.0) -> StandardMaterial3D:
 	var s := StandardMaterial3D.new()
-	s.albedo_color = c
-	s.roughness = rough
+	s.albedo_texture = _tx(folder, "albedo")
+	s.albedo_color = tint
+	s.normal_enabled = true
+	s.normal_texture = _tx(folder, "normal")
+	s.roughness_texture = _tx(folder, "rough")
+	s.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	s.roughness = rough_k
 	s.metallic = metal
+	s.uv1_triplanar = true
+	s.uv1_world_triplanar = true
+	s.uv1_scale = Vector3.ONE * scale
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return s
+
+func _slate(cone_at := Vector3.INF, down := Vector2.ZERO) -> ShaderMaterial:
+	var s := ShaderMaterial.new()
+	s.shader = load("res://shaders/rooftop_slate.gdshader")
+	var folder := ROOF + ("scales" if cone_at != Vector3.INF else "slates")
+	s.set_shader_parameter("slate_albedo", _tx(folder, "albedo"))
+	s.set_shader_parameter("slate_normal", _tx(folder, "normal"))
+	s.set_shader_parameter("slate_rough", _tx(folder, "rough"))
+	s.set_shader_parameter("moss_albedo", _tx(WALLS + "moss", "albedo"))
+	if cone_at != Vector3.INF:
+		s.set_shader_parameter("cone", 1.0)
+		s.set_shader_parameter("centre", cone_at)
+		s.set_shader_parameter("size", 1.4)
+		s.set_shader_parameter("moss", 0.12)
+	else:
+		s.set_shader_parameter("down", down)
+	r.stone_mats.append(s)
 	return s
 
 func mat(key: String) -> Material:
@@ -86,40 +126,84 @@ func mat(key: String) -> Material:
 		return cache[key]
 	var out: Material
 	if key.begins_with("slate_"):
-		var s := ShaderMaterial.new()
-		s.shader = load("res://shaders/rooftop_slate.gdshader")
 		var dirs := {"px": Vector2(1, 0), "nx": Vector2(-1, 0), "pz": Vector2(0, 1), "nz": Vector2(0, -1)}
-		var d: Vector2 = dirs[key.trim_prefix("slate_")]
-		s.set_shader_parameter("down", d)
-		r.stone_mats.append(s)
-		out = s
+		out = _slate(Vector3.INF, dirs[key.trim_prefix("slate_")])
 	elif key.begins_with("cone_"):
-		var s := ShaderMaterial.new()
-		s.shader = load("res://shaders/rooftop_slate.gdshader")
-		s.set_shader_parameter("cone", 1.0)
-		s.set_shader_parameter("centre", cones[int(key.trim_prefix("cone_"))])
-		r.stone_mats.append(s)
-		out = s
+		out = _slate(cones[int(key.trim_prefix("cone_"))])
 	else:
 		match key:
-			"stone": out = _stone(Color(0.52, 0.49, 0.45))
-			"stone_dark": out = _stone(Color(0.36, 0.35, 0.37), 0.4)
-			"stone_warm": out = _stone(Color(0.62, 0.55, 0.45), 0.34, 0.0, 0.2)
-			"cliff": out = _stone(Color(0.25, 0.25, 0.27), 1.1, 0.0, 0.6)
-			"lead": out = _stone(Color(0.40, 0.43, 0.46), 0.3, 1.0, 0.0)
-			"oak": out = _plain(Color(0.30, 0.19, 0.10), 0.75)
-			"iron": out = _plain(Color(0.07, 0.07, 0.08), 0.5, 0.6)
-			"brass": out = _plain(Color(0.78, 0.55, 0.22), 0.32, 0.9)
-			"copper": out = _plain(Color(0.30, 0.50, 0.42), 0.5, 0.5)
-			"grass": out = _plain(Color(0.05, 0.08, 0.045), 1.0)
-			"plaster": out = _stone(Color(0.62, 0.58, 0.5), 0.55, 0.0, 0.15)
-			_: out = _plain(Color(0.5, 0.5, 0.5))
+			"stone": out = _stone(WALLS + "castle_wall_slates", Color(0.92, 0.9, 0.88))
+			"stone_dark": out = _stone(WALLS + "castle_wall_slates", Color(0.62, 0.62, 0.66), 0.25, 1.6)
+			"stone_warm": out = _stone(WALLS + "rustic_stone_wall", Color(0.86, 0.82, 0.78), 0.2, 2.2)
+			"cliff": out = _stone(ROOF + "rock", Color(0.7, 0.72, 0.74), 0.55, 9.0, ROOF + "rock", Color(0.7, 0.75, 0.7))
+			"lead":
+				# old roof lead: a dull pale-grey patina, not a polished sheet (by day the glossy one read as blue plastic)
+				var s := _stone(ROOF + "lead", Color(0.56, 0.58, 0.58), 0.0, 1.8, ROOF + "lead", Color(0.56, 0.58, 0.58))
+				s.set_shader_parameter("metal", 0.12)
+				s.set_shader_parameter("rough_k", 1.35)
+				s.set_shader_parameter("streaks", 0.3)
+				out = s
+			"candle": out = _pbr(WALLS + "plaster_limewash", Color(0.98, 0.94, 0.84), 0.0, 3.0)
+			"oak": out = _pbr(ROOF + "weathered_oak", Color(0.62, 0.5, 0.42), 0.0, 0.9)
+			"iron": out = _pbr(ROOF + "iron", Color(0.32, 0.31, 0.3), 0.75, 1.6, 0.9)
+			"brass": out = _pbr(WALLS + "brass_aged", Color(1, 1, 1), 1.0, 2.0)
+			"copper": out = _pbr(WALLS + "copper_hammered", Color(0.55, 0.85, 0.72), 0.6, 2.0)      # verdigris
+			"grass": out = _pbr(ROOF + "grass", Color(0.45, 0.5, 0.45), 0.0, 0.25)
+			"plaster": out = _stone(WALLS + "dressed_stone", Color(0.86, 0.84, 0.8), 0.15, 2.6)
+			"ridge": out = _stone(WALLS + "castle_wall_slates", Color(0.36, 0.38, 0.42), 0.15, 0.9, WALLS + "castle_wall_slates", Color(0.36, 0.38, 0.42))      # clay-free slate ridge stones
+			"dressed": out = _stone(WALLS + "dressed_stone", Color(0.8, 0.79, 0.76), 0.1, 1.3, WALLS + "dressed_stone", Color(0.8, 0.79, 0.76))
+			_: out = _pbr(WALLS + "castle_wall_slates", Color(0.6, 0.6, 0.6))
 	cache[key] = out
 	return out
+
+## a flat shape (a closed outline in x/y) cut from plate `depth` thick, standing on z 0..depth. Godot's front faces wind
+## clockwise, so each triangle's cross product points into the solid
+static func plate(outline: PackedVector2Array, depth: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tris := Geometry2D.triangulate_polygon(outline)
+	for side in [0.0, depth]:
+		var n := Vector3(0, 0, 1) if side > 0.0 else Vector3(0, 0, -1)
+		for i in range(0, tris.size(), 3):
+			var q := [outline[tris[i]], outline[tris[i + 1]], outline[tris[i + 2]]]
+			var p := [Vector3(q[0].x, q[0].y, side), Vector3(q[1].x, q[1].y, side), Vector3(q[2].x, q[2].y, side)]
+			var order := [0, 1, 2] if (p[1] - p[0]).cross(p[2] - p[0]).dot(n) < 0.0 else [0, 2, 1]
+			for k in order:
+				st.set_normal(n)
+				st.add_vertex(p[k])
+	var cnt := outline.size()
+	var area := 0.0
+	for i in cnt:
+		area += outline[i].cross(outline[(i + 1) % cnt])
+	for i in cnt:
+		var a := outline[i]
+		var b := outline[(i + 1) % cnt]
+		var out := Vector3(b.y - a.y, a.x - b.x, 0.0).normalized() * (1.0 if area > 0.0 else -1.0)
+		var quad := [Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b.x, b.y, depth), Vector3(a.x, a.y, depth)]
+		for tri in [[0, 1, 2], [0, 2, 3]]:
+			var g: Vector3 = (quad[tri[1]] - quad[tri[0]]).cross(quad[tri[2]] - quad[tri[0]])
+			var order: Array = tri if g.dot(out) < 0.0 else [tri[0], tri[2], tri[1]]
+			for k in order:
+				st.set_normal(out)
+				st.add_vertex(quad[k])
+	return st.commit()
 
 func cone_key(centre: Vector3) -> String:
 	cones.append(centre)
 	return "cone_%d" % (cones.size() - 1)
+
+## a soft round snowflake
+func flake_tex() -> Texture2D:
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 32
+	gt.height = 32
+	var gr := Gradient.new()
+	gr.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.0)])
+	gt.gradient = gr
+	return gt
 
 # ---------------------------------------------------------------- helpers
 func wall(x0: float, x1: float, z0: float, z1: float, top: float, key := "stone", bottom := G) -> void:
@@ -138,12 +222,59 @@ func arc(c: Vector2, r_in: float, r_out: float, a0: float, a1: float, y0: float,
 func block(c: Vector2, rad: float, y := NAN) -> void:
 	r.blocks.append({"c": c, "r": rad, "y": y})
 
-func win(at: Vector3, normal: Vector3, w: float, h: float, lit_p := 0.7, colour := Color(0, 0, 0, -1)) -> void:
+func win(at: Vector3, normal: Vector3, w: float, h: float, lit_p := 0.7, colour := Color(0, 0, 0, -1), dressed := true) -> void:
 	var c := colour
 	if c.a < 0.0:
 		c = WARM[rng.randi() % WARM.size()] * rng.randf_range(0.75, 1.15)
 		c.a = 1.0 if rng.randf() < lit_p else 0.0
 	wins.append([at + normal * 0.03, normal, w, h, c])
+	if dressed:
+		surround(at, normal, w, h)
+
+## the dressed stone round a window, in real pieces: two jambs, a projecting sill on corbels, the arched head of
+## voussoirs with a keystone (the glass is arched over its top 28%), and a stone mullion and transom in the wider ones.
+## The glass stays a little behind the face of the dressings, so every window sits in a reveal.
+func surround(at: Vector3, n: Vector3, w: float, h: float) -> void:
+	var yaw := atan2(n.x, n.z)
+	var along := Vector3(n.z, 0.0, -n.x)
+	var jw := clampf(w * 0.16, 0.08, 0.2)
+	var d := 0.16 if w > 0.5 else 0.1
+	var face := at + n * (d / 2.0)
+	var spring := h * 0.72 - h / 2.0      # the arch springs here, from the window's middle
+	for sx in [-1.0, 1.0]:
+		m.box("dressed", face + along * sx * (w / 2.0 + jw / 2.0) + Vector3(0, (spring - h / 2.0) / 2.0 - 0.02, 0), Vector3(jw, spring + h / 2.0 + 0.04, d), yaw)
+	# the sill, deeper than the dressings, its drip edge out from the wall, on two corbels
+	m.box("dressed", at + n * (d * 0.75) + Vector3(0, -h / 2.0 - 0.05, 0), Vector3(w + jw * 2.6, 0.1, d * 1.5), yaw)
+	if w > 0.5:
+		for sx in [-1.0, 1.0]:
+			m.box("dressed", at + n * (d * 0.45) + along * sx * (w / 2.0) + Vector3(0, -h / 2.0 - 0.16, 0), Vector3(0.12, 0.12, d * 0.9), yaw)
+	# the head: voussoirs round the half-ellipse of the arch, the middle one a keystone
+	var rx := w / 2.0 + jw / 2.0
+	var ry := h * 0.28 + jw / 2.0
+	var count := 7 if w > 0.5 else 5
+	for k in count:
+		var a0 := PI * k / count
+		var a1 := PI * (k + 1) / count
+		var p0 := Vector2(cos(a0) * rx, sin(a0) * ry)
+		var p1 := Vector2(cos(a1) * rx, sin(a1) * ry)
+		var mid := (p0 + p1) / 2.0
+		var key := k == count / 2
+		var len := p0.distance_to(p1) * 1.02
+		var tilt := atan2(p1.y - p0.y, p1.x - p0.x)
+		var c := face + along * mid.x + Vector3(0, spring + mid.y, 0) + n * (0.02 if key else 0.0)
+		var bs := Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, tilt)
+		_rotbox("dressed", c, Vector3(len, jw * (1.35 if key else 1.0), d + (0.04 if key else 0.0)), bs)
+	if w > 0.7:
+		m.box("dressed", face + Vector3(0, -0.04, 0), Vector3(0.075, h - 0.06, d * 0.7), yaw)
+		m.box("dressed", face + Vector3(0, h * 0.42 - h / 2.0, 0), Vector3(w, 0.06, d * 0.7), yaw)
+
+func _rotbox(key: String, at: Vector3, size: Vector3, bs: Basis) -> void:
+	var hs := size / 2.0
+	var p := []
+	for i in 8:
+		p.append(at + bs * Vector3(hs.x if i & 1 else -hs.x, hs.y if i & 2 else -hs.y, hs.z if i & 4 else -hs.z))
+	for f in [[1, 3, 7, 5, Vector3.RIGHT], [0, 4, 6, 2, Vector3.LEFT], [2, 6, 7, 3, Vector3.UP], [0, 1, 5, 4, Vector3.DOWN], [4, 5, 7, 6, Vector3.BACK], [0, 2, 3, 1, Vector3.FORWARD]]:
+		m.quad(key, p[f[0]], p[f[1]], p[f[2]], p[f[3]], bs * f[4])
 
 ## a row of windows along a wall from `from`, stepping `along`, count `n`, at heights `ys`
 func win_rows(from: Vector3, along: Vector3, normal: Vector3, n: int, step: float, ys: Array, w: float, h: float, lit_p := 0.7) -> void:
@@ -184,24 +315,49 @@ func glow(at: Vector3, size: Vector2, strength: float, colour := Color(1.0, 0.6,
 	return q
 
 func lantern(at: Vector3, energy := 1.1, range_ := 6.0) -> OmniLight3D:
-	# a small iron lantern on a post: case, lit glass, cap
-	m.box("iron", at + Vector3(0, -0.17, 0), Vector3(0.2, 0.05, 0.2))
-	m.box("iron", at + Vector3(0, 0.2, 0), Vector3(0.24, 0.05, 0.24))
-	m.box("iron", at + Vector3(0, 0.26, 0), Vector3(0.12, 0.08, 0.12))
+	# a wrought-iron storm lantern: a base tray, four corner posts, a hipped cap with a ring finial, four panes of glass
+	# (seen as glass from every side, below included) and a candle with its flame inside
+	m.box("iron", at + Vector3(0, -0.18, 0), Vector3(0.22, 0.03, 0.22))
+	m.box("iron", at + Vector3(0, -0.205, 0), Vector3(0.16, 0.03, 0.16))
+	m.box("iron", at + Vector3(0, 0.19, 0), Vector3(0.24, 0.025, 0.24))
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			m.box("iron", at + Vector3(sx * 0.1, 0.0, sz * 0.1), Vector3(0.025, 0.36, 0.025))
-	var core := MeshInstance3D.new()
+			m.box("iron", at + Vector3(sx * 0.1, 0.0, sz * 0.1), Vector3(0.03, 0.38, 0.03))
+			m.beam("iron", at + Vector3(sx * 0.12, 0.2, sz * 0.12), at + Vector3(0, 0.33, 0), 0.025, 0.025)
+	m.cyl("iron", at + Vector3(0, 0.32, 0), 0.035, 0.05, 8)
+	m.cyl("iron", at + Vector3(0, 0.37, 0), 0.05, 0.012, 10, 0.05)
+	m.box("iron", at + Vector3(0, -0.02, 0), Vector3(0.2, 0.012, 0.012))
+	m.box("iron", at + Vector3(0, -0.02, 0), Vector3(0.012, 0.012, 0.2))
+	m.cyl("candle", at + Vector3(0, -0.165, 0), 0.028, 0.12, 10)
+	if glass_mat == null:
+		glass_mat = StandardMaterial3D.new()
+		glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass_mat.albedo_color = Color(1.0, 0.9, 0.72, 0.18)
+		glass_mat.emission_enabled = true
+		glass_mat.emission = Color(1.0, 0.62, 0.28)
+		glass_mat.emission_energy_multiplier = 0.6
+		glass_mat.roughness = 0.05
+		glass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var pane := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.15, 0.3, 0.15)
-	core.mesh = bm
+	bm.size = Vector3(0.19, 0.35, 0.19)
+	pane.mesh = bm
+	pane.material_override = glass_mat
+	pane.position = at
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	r.add_child(pane)
+	var flame := MeshInstance3D.new()
+	var fm := SphereMesh.new()
+	fm.radius = 0.016
+	fm.height = 0.06
+	flame.mesh = fm
 	var lm := StandardMaterial3D.new()
 	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	lm.albedo_color = Color(1.0, 0.8, 0.45) * 2.2
-	core.material_override = lm
-	core.position = at
-	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	r.add_child(core)
+	lm.albedo_color = Color(1.0, 0.78, 0.42) * 3.0
+	flame.material_override = lm
+	flame.position = at + Vector3(0, -0.07, 0)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	r.add_child(flame)
 	var l := lamp(at, energy, range_, Color(1.0, 0.68, 0.34), false, 1.3)
 	return l
 
@@ -311,7 +467,7 @@ func _library() -> void:
 			var zc: float = s * 4.4
 			var ys := -4.3 + (7.0 - absf(zc)) * (4.3 / 6.0)
 			m.box("stone_warm", Vector3(x, ys + 0.45, zc), Vector3(1.5, 1.5, 1.4))
-			m.roof(Vector3(x, 0.0, zc), 1.7, 0.95, ys + 1.1, ys + 1.85, 0.0, false)
+			m.roof(Vector3(x, 0.0, zc), 1.7, 0.95, ys + 1.1, ys + 1.85, 0.0, false, true)
 			win(Vector3(x, ys + 0.5, zc + s * 0.72), Vector3(0, 0, s), 0.8, 1.05, 0.7)
 	# the library's own tall windows (it burns lamps and a fire all night), then lower floors
 	for s in [-1.0, 1.0]:
@@ -346,8 +502,15 @@ func _turret() -> void:
 	for y in [0.5, 1.1, 1.7]:
 		m.box("iron", Vector3(c.x, y, zf - 0.08), Vector3(0.9, 0.04, 0.03))
 	m.box("brass", Vector3(c.x + 0.35, 1.05, zf - 0.1), Vector3(0.07, 0.07, 0.04))
-	lantern(Vector3(c.x - 1.15, 2.4, zf - 0.35), 0.9, 6.0)
-	m.beam("iron", Vector3(c.x - 1.15, 2.1, zf - 0.35), Vector3(c.x - 1.15, 2.1, zf + 0.02), 0.05, 0.05)
+	# the lantern hangs from a wrought bracket let into the turret wall beside the door
+	var ld := Vector3(-sin(deg_to_rad(38.0)), 0.0, -cos(deg_to_rad(38.0)))
+	var wall_at := Vector3(c.x, 0.0, c.z) + ld * 1.5
+	var tip := wall_at + ld * 0.55
+	m.beam("iron", wall_at + Vector3(0, 2.75, 0), tip + Vector3(0, 2.75, 0), 0.04, 0.04)
+	m.beam("iron", wall_at + Vector3(0, 2.4, 0), tip * 0.55 + wall_at * 0.45 + Vector3(0, 2.75, 0), 0.025, 0.025)
+	m.box("iron", wall_at + Vector3(0, 2.6, 0) + ld * 0.04, Vector3(0.1, 0.5, 0.1))
+	m.box("iron", tip + Vector3(0, 2.67, 0), Vector3(0.015, 0.16, 0.015))
+	lantern(tip + Vector3(0, 2.2, 0), 0.9, 6.0)
 	block(Vector2(c.x, c.z), 1.55)
 	things.append({"at": Vector3(c.x, 1.1, zf - 0.05), "range": 1.9, "half": Vector3(0.55, 1.0, 0.2), "cone": 0.7, "words": "go back in through the stair door", "act": func(): r._go_in()})
 
@@ -363,7 +526,7 @@ func _wren_tower() -> void:
 		m.box("stone", c + n * 3.0 + Vector3(0, 4.3, 0), Vector3(0.35, 2.5, 2.7 if i == 1 else 1.4), -a)
 	# the bay: a wide lit window with a warm lamp behind it (the circle room), and the small windows of the rooms below
 	var bay := deg_to_rad(-88.0)
-	win(c + Vector3(cos(bay), 0, sin(bay)) * 3.2 + Vector3(0, 4.3, 0), Vector3(cos(bay), 0, sin(bay)), 2.3, 2.3, 1.0, Color(1.0, 0.66, 0.32, 1.0))
+	win(c + Vector3(cos(bay), 0, sin(bay)) * 3.2 + Vector3(0, 4.3, 0), Vector3(cos(bay), 0, sin(bay)), 2.3, 2.3, 1.0, Color(1.0, 0.66, 0.32, 1.0), false)
 	glow(c + Vector3(cos(bay), 0, sin(bay)) * 3.5 + Vector3(0, 4.3, 0), Vector2(5.5, 4.5), 0.35, Color(1.0, 0.6, 0.28))
 	for a in [-130.0, -56.0, -20.0, 20.0]:
 		var n := Vector3(cos(deg_to_rad(a)), 0, sin(deg_to_rad(a)))
@@ -497,8 +660,6 @@ func _hall() -> void:
 	for i in 6:
 		var z := -33.9 + 3.6 * i
 		win(Vector3(2.9, 5.1, z), Vector3(-1, 0, 0), 1.5, 4.2, 0.95, Color(1.0, 0.72, 0.38, 1.0))
-		m.box("stone", Vector3(2.88, 5.1, z - 0.88), Vector3(0.14, 4.3, 0.16))
-		m.box("stone", Vector3(2.88, 5.1, z + 0.88), Vector3(0.14, 4.3, 0.16))
 	win_rows(Vector3(2.9, 0.0, -33.4), Vector3(0, 0, 1), Vector3(-1, 0, 0), 6, 3.6, [-3.0, -9.5, -16.0, -21.0], 0.9, 2.0, 0.55)
 	win_rows(Vector3(13.4, 0.0, -33.4), Vector3(0, 0, 1), Vector3(1, 0, 0), 6, 3.6, [1.5, -6.0, -14.0], 1.0, 2.4, 0.6)
 	chimney(9.0, -31.0, 8.0, 14.0)
@@ -519,7 +680,7 @@ func _balcony() -> void:
 	strip(Vector2(-2.9, cz), Vector2(2.5, cz), 1.85, H)
 	# the door in the hall's wall
 	var door := Vector3(2.88, H + 1.55, -21.0)
-	win(door, Vector3(-1, 0, 0), 1.5, 3.1, 1.0, Color(1.0, 0.7, 0.36, 1.0))
+	win(door, Vector3(-1, 0, 0), 1.5, 3.1, 1.0, Color(1.0, 0.7, 0.36, 1.0), false)
 	m.box("stone", Vector3(2.9, H + 1.6, -21.0 - 0.85), Vector3(0.3, 3.3, 0.22))
 	m.box("stone", Vector3(2.9, H + 1.6, -21.0 + 0.85), Vector3(0.3, 3.3, 0.22))
 	m.box("stone", Vector3(2.9, H + 3.35, -21.0), Vector3(0.3, 0.25, 1.9))
@@ -654,14 +815,29 @@ func _tower() -> void:
 	vane.position = Vector3(tx, DECK + 8.0, tz)
 	r.add_child(vane)
 	var iron := mat("iron")
-	for part in [[Vector3(0.0, 0.0, 0.0), Vector3(0.5, 0.18, 0.08)], [Vector3(0.32, 0.12, 0.0), Vector3(0.2, 0.2, 0.08)], [Vector3(-0.38, 0.14, 0.0), Vector3(0.36, 0.06, 0.06)], [Vector3(0.0, 0.0, 0.0), Vector3(1.8, 0.03, 0.03)]]:
+	# a wren cut from iron plate in profile (cocked tail, round body, a sharp little beak) on the arrow's rod, the arrow's
+	# feathered tail behind it and its point ahead
+	var wren := PackedVector2Array([Vector2(0.42, 0.13), Vector2(0.3, 0.17), Vector2(0.24, 0.22), Vector2(0.17, 0.24), Vector2(0.08, 0.2),
+		Vector2(-0.05, 0.16), Vector2(-0.18, 0.15), Vector2(-0.3, 0.34), Vector2(-0.37, 0.33), Vector2(-0.28, 0.1),
+		Vector2(-0.2, 0.02), Vector2(-0.05, -0.04), Vector2(0.06, -0.03), Vector2(0.05, -0.08), Vector2(0.09, -0.08),
+		Vector2(0.11, -0.02), Vector2(0.22, 0.02), Vector2(0.3, 0.1)])
+	var feather := PackedVector2Array([Vector2(-0.55, 0.0), Vector2(-0.75, 0.13), Vector2(-0.9, 0.13), Vector2(-0.74, 0.0), Vector2(-0.9, -0.13), Vector2(-0.75, -0.13)])
+	var point := PackedVector2Array([Vector2(0.95, 0.0), Vector2(0.78, 0.08), Vector2(0.8, 0.0), Vector2(0.78, -0.08)])
+	for shape in [wren, feather, point]:
 		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = part[1]
-		mi.mesh = bm
-		mi.position = part[0]
+		mi.mesh = plate(shape, 0.012)
+		mi.position = Vector3(0, 0, -0.006)
 		mi.material_override = iron
 		vane.add_child(mi)
+	var rodm := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.012
+	cm.bottom_radius = 0.012
+	cm.height = 1.7
+	rodm.mesh = cm
+	rodm.rotation = Vector3(0, 0, PI / 2.0)
+	rodm.material_override = iron
+	vane.add_child(rodm)
 	# the star table in the middle of the deck, and a brass spyglass
 	m.cyl("stone_warm", Vector3(tx, DECK, tz), 0.55, 0.9, 16, 0.45)
 	m.cyl("brass", Vector3(tx, DECK + 0.9, tz), 0.5, 0.05, 20)
@@ -674,6 +850,7 @@ func _tower() -> void:
 	m.beam("brass", sg + Vector3(-0.55, 1.5, 0.35), sg + Vector3(-0.8, 1.56, 0.5), 0.14, 0.14)
 	block(Vector2(sg.x, sg.z), 0.4, DECK)
 	lantern(Vector3(tx + 3.3, DECK + 2.9, tz - 1.0), 0.9, 7.0)
+	m.box("iron", Vector3(tx + 3.3, DECK + 3.36, tz - 1.0), Vector3(0.015, 0.18, 0.015))      # its hanger, up to the ring beam
 	lamp(Vector3(tx, DECK + 2.8, tz), 0.9, 6.0, Color(1.0, 0.72, 0.4), false, 0.0)
 	things.append({"at": Vector3(sg.x, DECK + 1.3, sg.z), "range": 2.2, "half": Vector3(0.5, 0.3, 0.5), "cone": 0.6, "words": "look through the spyglass",
 		"act": func():
@@ -721,23 +898,53 @@ func _scenery() -> void:
 		win(o + n * 3.42 + Vector3(0, 7.0 + k * 0.4, 0), n, 0.6, 1.6, 0.8)
 		win(o + n * 3.42 + Vector3(0, -3.0, 0), n, 0.7, 1.6, 0.5)
 	# its slit in the dome, lit
-	win(o + Vector3(-1.8, 17.5, 0.2), Vector3(-1, 0, 0), 0.7, 3.2, 1.0, Color(0.7, 0.8, 1.0, 1.0))
-	# the greenhouse, glowing green and gold in the garden
-	var gh := MeshInstance3D.new()
-	var gb := BoxMesh.new()
-	gb.size = Vector3(9.0, 3.2, 4.2)
-	gh.mesh = gb
-	var gm := StandardMaterial3D.new()
-	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gm.albedo_color = Color(0.85, 1.0, 0.55) * 0.75
-	gh.material_override = gm
-	gh.position = Vector3(-22.0, G + 1.6, 10.0)
-	gh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	r.add_child(gh)
-	glow(Vector3(-22.0, G + 3.0, 10.0), Vector2(16.0, 6.0), 0.35, Color(0.8, 1.0, 0.5))
-	m.box("iron", Vector3(-22.0, G + 3.3, 10.0), Vector3(9.3, 0.15, 4.5))
-	for sx in range(-4, 5):
-		m.box("iron", Vector3(-22.0 + sx, G + 1.6, 7.88), Vector3(0.07, 3.2, 0.05))
+	win(o + Vector3(-1.8, 17.5, 0.2), Vector3(-1, 0, 0), 0.7, 3.2, 1.0, Color(0.7, 0.8, 1.0, 1.0), false)
+	# the greenhouse in the garden far below: a low brick plinth, a cast-iron frame of glazing bars and a ridged glass
+	# roof, lit from inside by its warm lamps among the green
+	var gc := Vector3(-22.0, G, 10.0)
+	m.box("stone_warm", gc + Vector3(0, 0.3, 0), Vector3(9.0, 0.6, 4.2))
+	var eave := 2.4
+	var ridge := 3.7
+	for sx in range(-9, 10):
+		var x := gc.x + sx * 0.5
+		for sz in [-1.0, 1.0]:
+			m.box("iron", Vector3(x, G + 0.6 + (eave - 0.6) / 2.0, gc.z + sz * 2.08), Vector3(0.05, eave - 0.6, 0.05))
+			m.beam("iron", Vector3(x, G + eave, gc.z + sz * 2.08), Vector3(x, G + ridge, gc.z), 0.05, 0.05)
+	for sz in [-1.0, 1.0]:
+		m.beam("iron", Vector3(gc.x - 4.5, G + eave, gc.z + sz * 2.08), Vector3(gc.x + 4.5, G + eave, gc.z + sz * 2.08), 0.09, 0.09)
+		m.beam("iron", Vector3(gc.x - 4.5, G + 1.4, gc.z + sz * 2.08), Vector3(gc.x + 4.5, G + 1.4, gc.z + sz * 2.08), 0.05, 0.05)
+	m.beam("iron", Vector3(gc.x - 4.6, G + ridge + 0.06, gc.z), Vector3(gc.x + 4.6, G + ridge + 0.06, gc.z), 0.12, 0.12)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.5, -0.5, 0.5, 1.5]:
+			var top := G + eave + (ridge - eave) * (1.0 - absf(sz) / 2.08)
+			m.box("iron", Vector3(gc.x + sx * 4.5, G + 0.6 + (top - G - 0.6) / 2.0, gc.z + sz), Vector3(0.05, top - G - 0.6, 0.05))
+	# the glass, a thin shell over the frame: walls and both pitches
+	var glass := StandardMaterial3D.new()
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.albedo_color = Color(0.75, 0.86, 0.82, 0.22)
+	glass.roughness = 0.08
+	glass.metallic_specular = 0.9
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var gm := Mesh_.new()
+	for sz in [-1.0, 1.0]:
+		gm.quad("glass", Vector3(gc.x - 4.5, G + 0.6, gc.z + sz * 2.1), Vector3(gc.x + 4.5, G + 0.6, gc.z + sz * 2.1), Vector3(gc.x + 4.5, G + eave, gc.z + sz * 2.1), Vector3(gc.x - 4.5, G + eave, gc.z + sz * 2.1), Vector3(0, 0, sz))
+		gm.quad("glass", Vector3(gc.x - 4.5, G + eave, gc.z + sz * 2.1), Vector3(gc.x + 4.5, G + eave, gc.z + sz * 2.1), Vector3(gc.x + 4.5, G + ridge, gc.z), Vector3(gc.x - 4.5, G + ridge, gc.z), Vector3(0, 1.6, sz).normalized())
+	for sx in [-1.0, 1.0]:
+		gm.quad("glass", Vector3(gc.x + sx * 4.52, G + 0.6, gc.z - 2.1), Vector3(gc.x + sx * 4.52, G + 0.6, gc.z + 2.1), Vector3(gc.x + sx * 4.52, G + eave, gc.z + 2.1), Vector3(gc.x + sx * 4.52, G + eave, gc.z - 2.1), Vector3(sx, 0, 0))
+		gm.tri("glass", Vector3(gc.x + sx * 4.52, G + eave, gc.z - 2.1), Vector3(gc.x + sx * 4.52, G + eave, gc.z + 2.1), Vector3(gc.x + sx * 4.52, G + ridge, gc.z), Vector3(sx, 0, 0))
+	gm.commit(r, func(_k): return glass, false)
+	# inside: benches of potted green and a few young trees, and its lamps
+	for sz in [-1.2, 1.2]:
+		m.box("oak", gc + Vector3(0, 0.95, sz), Vector3(8.0, 0.08, 0.9))
+		for k in 14:
+			m.cyl("grass", gc + Vector3(-3.7 + k * 0.57, 1.0, sz + rng.randf_range(-0.2, 0.2)), rng.randf_range(0.14, 0.26), rng.randf_range(0.25, 0.6), 7, 0.05)
+	for k in 3:
+		var tp := gc + Vector3(-3.0 + k * 3.0, 0.6, 0.0)
+		m.cyl("oak", tp, 0.06, 1.4, 6)
+		m.cyl("grass", tp + Vector3(0, 1.2, 0), 0.7, 1.3, 9, 0.15)
+	for k in 3:
+		lamp(gc + Vector3(-3.0 + k * 3.0, 2.2, 0.0), 1.4, 5.5, Color(1.0, 0.82, 0.5), false, 0.0)
+	glow(gc + Vector3(0, 2.0, 0), Vector2(14.0, 5.0), 0.18, Color(0.85, 1.0, 0.6))
 
 func _windows() -> void:
 	var mm := MultiMesh.new()
@@ -763,22 +970,74 @@ func _windows() -> void:
 	r.add_child(inst)
 
 # ---------------------------------------------------------------- the forest to the east, and far lights
+## a conifer (Sitka spruce and hemlock, as on the headland): a trunk and tiers of drooping, ragged boughs, each tier a
+## skirt whose rim dips and whose edge is notched into separate bough tips, with a shaded underside. `seed` varies it.
+func conifer_mesh(seed: int) -> ArrayMesh:
+	var rr := RandomNumberGenerator.new()
+	rr.seed = seed
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hgt := 12.0
+	# the trunk, showing below the lowest boughs
+	var seg := 7
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var p := [Vector3(cos(a0) * 0.32, 0, sin(a0) * 0.32), Vector3(cos(a1) * 0.32, 0, sin(a1) * 0.32), Vector3(cos(a1) * 0.08, hgt * 0.9, sin(a1) * 0.08), Vector3(cos(a0) * 0.08, hgt * 0.9, sin(a0) * 0.08)]
+		var n0 := Vector3(cos(a0), 0, sin(a0))
+		var n1 := Vector3(cos(a1), 0, sin(a1))
+		for v in [[p[0], n0], [p[2], n1], [p[1], n1], [p[0], n0], [p[3], n0], [p[2], n1]]:
+			st.set_color(Color(0.22, 0.15, 0.1))
+			st.set_normal(v[1])
+			st.add_vertex(v[0])
+	var tiers := 6 + rr.randi() % 3
+	var tips := 9
+	for k in tiers:
+		var f := float(k) / tiers
+		# each tier a short wide skirt whose rim hangs below the next tier's foot, so the tree reads as layered boughs
+		var y_rim := hgt * (0.1 + 0.78 * f)
+		var y_top := y_rim + hgt * (0.2 - 0.06 * f) + (hgt * 0.12 if k == tiers - 1 else 0.0)
+		var rad := (2.7 * pow(1.0 - f, 0.9) + 0.35) * rr.randf_range(0.85, 1.12)
+		var turn := rr.randf_range(0.0, TAU)
+		var shade := 0.62 + 0.38 * f      # the inner, lower boughs darker
+		var rim := []
+		for i in tips * 2:
+			var a := turn + TAU * i / (tips * 2)
+			var tip := i % 2 == 0
+			var rd := rad * (rr.randf_range(0.75, 1.3) if tip else 0.5) 
+			var dip := (rr.randf_range(0.4, 0.9) if tip else 0.1) * rad * 0.45
+			rim.append(Vector3(cos(a) * rd, y_rim - dip + rr.randf_range(-0.1, 0.1), sin(a) * rd))
+		var apex := Vector3(rr.randf_range(-0.15, 0.15), y_top, rr.randf_range(-0.15, 0.15))
+		var under := Vector3(0, y_rim + rad * 0.3, 0)
+		for i in rim.size():
+			var a: Vector3 = rim[i]
+			var b: Vector3 = rim[(i + 1) % rim.size()]
+			var na := (Vector3(a.x, 0, a.z).normalized() * 0.75 + Vector3.UP * 0.66).normalized()
+			var nb := (Vector3(b.x, 0, b.z).normalized() * 0.75 + Vector3.UP * 0.66).normalized()
+			var c := Color(shade, shade, shade)
+			for v in [[apex, Vector3.UP, c], [b, nb, c * 0.92], [a, na, c * 0.92]]:
+				st.set_color(v[2])
+				st.set_normal(v[1])
+				st.add_vertex(v[0])
+			var cu := Color(0.32, 0.32, 0.32)
+			for v in [[under, Vector3.DOWN], [a, (na + Vector3.DOWN).normalized()], [b, (nb + Vector3.DOWN).normalized()]]:
+				st.set_color(cu)
+				st.set_normal(v[1])
+				st.add_vertex(v[0])
+	return st.commit()
+
 func _forest() -> void:
-	var tree := CylinderMesh.new()
-	tree.top_radius = 0.0
-	tree.bottom_radius = 2.4
-	tree.height = 12.0
-	tree.radial_segments = 7
-	tree.rings = 1
-	tree.cap_bottom = false
 	var tm := StandardMaterial3D.new()
-	tm.albedo_color = Color.WHITE
+	tm.albedo_texture = _tx(WALLS + "moss", "albedo")
+	tm.normal_enabled = true
+	tm.normal_texture = _tx(WALLS + "moss", "normal")
+	tm.albedo_color = Color(0.26, 0.4, 0.3)
 	tm.vertex_color_use_as_albedo = true
-	tm.roughness = 1.0
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = tree
+	tm.roughness = 0.95
+	tm.uv1_triplanar = true
+	tm.uv1_world_triplanar = true
+	tm.uv1_scale = Vector3.ONE * 0.6
+	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var spots := []
 	var tries := 0
 	while spots.size() < 900 and tries < 5000:
@@ -792,18 +1051,29 @@ func _forest() -> void:
 		if x < -4.0:
 			continue
 		spots.append(Vector2(x, z))
-	mm.instance_count = spots.size()
+	# three kinds of tree, a third of the forest each
+	var kinds := [[], [], []]
 	for i in spots.size():
-		var s := rng.randf_range(0.8, 1.8)
-		var p: Vector2 = spots[i]
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s * rng.randf_range(0.9, 1.4), s)), Vector3(p.x, G + 6.0 * s, p.y)))
-		var c := Color(0.03, 0.075, 0.05) * rng.randf_range(0.7, 1.4)
-		mm.set_instance_color(i, c)
-	var inst := MultiMeshInstance3D.new()
-	inst.multimesh = mm
-	inst.material_override = tm
-	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	r.add_child(inst)
+		kinds[i % 3].append(spots[i])
+	for kind in 3:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = conifer_mesh(101 + kind * 17)
+		var list: Array = kinds[kind]
+		mm.instance_count = list.size()
+		for i in list.size():
+			var sc := rng.randf_range(0.8, 1.9)
+			var p: Vector2 = list[i]
+			var bs := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3(sc, sc * rng.randf_range(0.95, 1.35), sc))
+			mm.set_instance_transform(i, Transform3D(bs, Vector3(p.x, G - 0.3, p.y)))
+			var g := rng.randf_range(0.7, 1.25)
+			mm.set_instance_color(i, Color(0.78 * g, 0.92 * g, 0.84 * g))
+		var inst := MultiMeshInstance3D.new()
+		inst.multimesh = mm
+		inst.material_override = tm
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		r.add_child(inst)
 	# a few cottage lights between the trees, and one farm lantern
 	for p in [Vector3(70, G + 1.5, 24), Vector3(112, G + 1.5, -40), Vector3(140, G + 1.5, 70), Vector3(52, G + 1.4, -62)]:
 		glow(p, Vector2(3.0, 3.0), 0.8, Color(1.0, 0.7, 0.35))
@@ -860,21 +1130,39 @@ func _far() -> void:
 	r.ferry = Node3D.new()
 	r.ferry.position = Vector3(-190.0, SEA - 0.4, 70.0)
 	r.add_child(r.ferry)
-	var hull := MeshInstance3D.new()
-	var hb := BoxMesh.new()
-	hb.size = Vector3(11.0, 2.6, 3.4)
-	hull.mesh = hb
-	hull.material_override = mat("oak")
-	hull.position = Vector3(0, 0.6, 0)
-	r.ferry.add_child(hull)
-	var mast := MeshInstance3D.new()
-	var mb := BoxMesh.new()
-	mb.size = Vector3(0.2, 11.0, 0.2)
-	mast.mesh = mb
-	mast.material_override = mat("oak")
-	mast.position = Vector3(0.6, 6.4, 0)
-	r.ferry.add_child(mast)
-	for p in [Vector3(0.6, 11.8, 0), Vector3(-4.8, 2.4, 0)]:
+	# the ferry: a planked hull, pointed at the bow and round at the stern, its sides falling in to the keel; a deckhouse,
+	# a black funnel and a mast with its lantern
+	var fm := Mesh_.new()
+	var deck := []      # the deck edge, round from the bow
+	for k in 13:
+		var t := float(k) / 12.0
+		var x := 5.6 - 11.0 * t
+		var w := 1.75 * sqrt(clampf((5.6 - x) / 2.6, 0.0, 1.0)) if x > 3.0 else 1.75 - 0.25 * clampf((-x - 3.5) / 2.0, 0.0, 1.0)
+		deck.append(Vector2(x, w))
+	for k in deck.size() - 1:
+		var a0: Vector2 = deck[k]
+		var a1: Vector2 = deck[k + 1]
+		for sz in [-1.0, 1.0]:
+			var top0 := Vector3(a0.x, 1.9 + 0.25 * clampf((a0.x - 2.0) / 3.6, 0.0, 1.0), sz * a0.y)
+			var top1 := Vector3(a1.x, 1.9 + 0.25 * clampf((a1.x - 2.0) / 3.6, 0.0, 1.0), sz * a1.y)
+			var bot0 := Vector3(a0.x * 0.94, -0.6, sz * a0.y * 0.35)
+			var bot1 := Vector3(a1.x * 0.94, -0.6, sz * a1.y * 0.35)
+			var out: Vector3 = (top1 - top0).cross(bot0 - top0).normalized() * sz
+			if out.z * sz < 0.0:
+				out = -out
+			fm.quad("hull", top0, top1, bot1, bot0, out)
+			fm.quad("deckwood", Vector3(a0.x, 1.85, 0), Vector3(a1.x, 1.85, 0), Vector3(a1.x, 1.85, sz * a1.y * 0.96), Vector3(a0.x, 1.85, sz * a0.y * 0.96), Vector3.UP)
+	var stern: Vector2 = deck[deck.size() - 1]
+	fm.quad("hull", Vector3(stern.x, 1.9, -stern.y), Vector3(stern.x, 1.9, stern.y), Vector3(stern.x * 0.94, -0.6, stern.y * 0.35), Vector3(stern.x * 0.94, -0.6, -stern.y * 0.35), Vector3(-1, 0, 0))
+	fm.box("paint", Vector3(-1.2, 2.75, 0), Vector3(3.6, 1.8, 2.4))
+	fm.box("deckwood", Vector3(-1.2, 3.72, 0), Vector3(3.9, 0.14, 2.7))
+	fm.cyl("funnel", Vector3(-1.6, 3.8, 0), 0.38, 2.2, 14)
+	fm.cyl("deckwood", Vector3(1.6, 1.85, 0), 0.11, 10.2, 8, 0.07)
+	fm.beam("deckwood", Vector3(1.6, 8.0, -1.4), Vector3(1.6, 8.0, 1.4), 0.08, 0.08)
+	var fmats := {"hull": _pbr(ROOF + "weathered_oak", Color(0.3, 0.22, 0.18), 0.0, 0.7), "deckwood": mat("oak"),
+		"paint": _pbr(WALLS + "plaster_limewash", Color(0.9, 0.88, 0.82), 0.0, 1.0), "funnel": _pbr(ROOF + "iron", Color(0.12, 0.12, 0.12), 0.4, 1.0)}
+	fm.commit(r.ferry, func(k): return fmats[k], false)
+	for p in [Vector3(1.6, 12.2, 0), Vector3(-1.2, 2.9, 1.3)]:
 		var g := glow(p, Vector2(6.0, 6.0), 0.9, Color(1.0, 0.76, 0.44))
 		g.get_parent().remove_child(g)
 		r.ferry.add_child(g)
