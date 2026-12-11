@@ -4,7 +4,7 @@ extends Node
 ## While a self-check runs (Slot.testing) nothing is read from or written to your files: everything is at its default.
 
 const PATH := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false, "text": 1.0, "cozy_mode": false, "season": 0}
+const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false, "text": 1.0, "cozy_mode": false, "season": 0, "fov": 68.0, "limit_sides": true}
 const BUSES := {"master": "Master", "music": "Music", "ambience": "Ambience", "effects": "Effects"}
 const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
 const QUALITY := ["Low", "Medium", "High"]
@@ -23,6 +23,7 @@ func _enter_tree() -> void:
 	get_tree().node_added.connect(_route)
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(refresh_view)      # a wider or narrower window changes how far the sides may reach
 	for n in ["Ambience", "Music"]:      # how far each is faded while you go through a door (arrived, hush_music)
 		faders[n] = AudioEffectAmplify.new()
 		AudioServer.add_bus_effect(AudioServer.get_bus_index(n), faders[n])
@@ -59,6 +60,8 @@ func put(k: String, v) -> void:
 		_volume("master")
 	elif k == "fullscreen":
 		_window()
+	elif k == "fov" or k == "limit_sides":
+		refresh_view()
 	save()
 
 func _volume(k: String) -> void:
@@ -87,6 +90,30 @@ func cozy() -> bool:
 func look(relative: Vector2) -> Vector2:
 	var k: float = MOUSE * values.look
 	return Vector2(relative.x * k, relative.y * k * (-1.0 if values.invert else 1.0))
+
+# how wide you see. "fov" is the up-and-down view in degrees (68 is how the rooms were made). Past about 2.2 to 1 (an
+# ultrawide screen) the sides would stretch and bend, so "limit_sides" keeps the side-to-side view within WIDEST degrees.
+const FOV_HOME := 68.0
+const WIDEST := 120.0
+func view_fov(base: float = FOV_HOME) -> float:
+	var v := 2.0 * atan(tan(deg_to_rad(base * 0.5)) * tan(deg_to_rad(values.fov * 0.5)) / tan(deg_to_rad(FOV_HOME * 0.5)))
+	v = rad_to_deg(v)
+	var size := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
+	if values.limit_sides and size.y > 1.0:
+		var cap := rad_to_deg(2.0 * atan(tan(deg_to_rad(WIDEST * 0.5)) / (size.x / size.y)))
+		v = minf(v, maxf(cap, 40.0))
+	return v
+
+# a camera's everyday view (not a zoom, a telescope or a seat): it keeps its base so a change in settings can reach it
+func home_view(cam: Camera3D, base: float = FOV_HOME) -> void:
+	cam.set_meta("fov_base", base)
+	cam.fov = view_fov(base)
+	cam.set_meta("fov_set", cam.fov)
+
+func refresh_view() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.has_meta("fov_base") and absf(cam.fov - float(cam.get_meta("fov_set"))) < 0.01:
+		home_view(cam, float(cam.get_meta("fov_base")))
 
 # the picture quality, for one room and the window it is drawn in (High is the rooms as they are made)
 func apply_quality(room: Node) -> void:
