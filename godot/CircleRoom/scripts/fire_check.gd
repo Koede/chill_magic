@@ -129,12 +129,41 @@ func _look(r: String, k: int, fire: MeshInstance3D, meshes: Array) -> void:
 				sum += one[0] + one[1]
 				body_worst = maxf(body_worst, float(one[0]) / bodies)
 				front_worst = maxf(front_worst, float(one[1]) / points.size())
-		views.append([sum, body_worst, front_worst, what])
-	var view: Array = views[0] if views[0][0] <= views[1][0] else views[1]
+		var eye: Vector3 = at + face * side * 1.3 + Vector3.UP * 0.45
+		views.append([sum, body_worst, front_worst, what, _walled(eye, at, meshes)])
+	# a side whose way to the fire is through a wall (the hearth's back, in the wall) is not a place anyone stands: it only
+	# counts when both are walled
+	var open_views: Array = views.filter(func(q): return not q[4])
+	if open_views.is_empty():      # a plane across the hearth, crossing the front one: its faces look into the jambs, nobody stands there
+		print("note: %s is a plane across the hearth, walled in on both faces; its front plane is the one looked at" % name_)
+		return
+	var view: Array = open_views[0]
+	for q in open_views:
+		if q[0] < view[0]:
+			view = q
 	var body: float = view[1]
 	var front: float = view[2]
 	ok(name_ + " has nothing in front of it", body <= COVERED and front <= COVERED,
 		"%d%% of the flame's body hidden, %d%% crossed by things out in front, at %.2v: %s" % [roundi(body * 100.0), roundi(front * 100.0), at, "; ".join(PackedStringArray(view[3].keys()))])
+
+## does the straight way from the fire out to this eye go through something built (a wall, a chimney breast)?
+func _walled(eye: Vector3, at: Vector3, meshes: Array) -> bool:
+	var end: Vector3 = at.lerp(eye, 0.985)
+	var start: Vector3 = at.lerp(eye, 0.12)      # clear of the fire's own opening
+	for m: MeshInstance3D in meshes:
+		var box: AABB = m.global_transform * m.get_aabb()
+		if box.get_longest_axis_size() < BUILT:
+			continue
+		var inv := m.global_transform.affine_inverse()
+		var a: Vector3 = inv * start
+		var b: Vector3 = inv * end
+		if m.get_aabb().intersects_segment(a, b) == null:
+			continue
+		if not cache.has(m.mesh):
+			cache[m.mesh] = m.mesh.generate_triangle_mesh()
+		if cache[m.mesh] != null and not cache[m.mesh].intersect_segment(a, b).is_empty():
+			return true
+	return false
 
 # adds to `all` what is hidden from this eye, and by what
 func _hidden(eye: Vector3, at: Vector3, face: Vector3, points: Array, meshes: Array, all: Array) -> void:
