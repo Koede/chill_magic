@@ -465,6 +465,8 @@ static func footstep(surface: String, k: int) -> AudioStreamWAV:
 static func stream(kind: String) -> AudioStreamWAV:
 	if kind == "chime":
 		return load("res://scripts/music.gd").sample("celesta", 6)
+	if kind.begins_with("style_"):      # a building style's own bed (scripts/style_sound.gd)
+		return load("res://scripts/style_sound.gd").loop(kind.trim_prefix("style_"))
 	if made.has(kind):
 		return made[kind]
 	const RATE := 22050
