@@ -130,6 +130,8 @@ func _ready() -> void:
 		shadows.setup(self)
 	if Slot.has(self, "--fuzztest") or Slot.has(self, "--bonestest") or Slot.has(self, "--triptest"):
 		add_child(load("res://scripts/extra_check.gd").new())
+	if Slot.has(self, "--finelook"):      # pictures of the hearth and the kitchen bookcase (fine_look.gd)
+		add_child(load("res://scripts/fine_look.gd").new())
 	if Slot.has(self, "--featuretest"):
 		add_child(load("res://scripts/feature_check.gd").new())
 	if Slot.has(self, "--tourtest"):

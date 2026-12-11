@@ -342,8 +342,9 @@ ROOMS = {
          ("star", "e", 1.6, "climb the Star Tower", "observatory/stair", "climb the Star Tower", "The Star Tower"),
          ("common", "s", 15.0, "knock at the Common Room", None, "", "The Common Room", "Warm light under the door, and laughter, and nobody answers. The Common Room keeps its own hours."),
 ],
-  props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 6, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
-  windows=[("n", 2.8, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],      # (the fountain arch at 6.2 lines up with the court's)
+  props=[("seat", 7.0, 3.2, 2.2, 180), ("seat", 22.0, 3.2, 2.2, 180), ("lamp", 3.4, 1.6), ("lamp", 12, 1.6), ("lamp", 18, 1.6), ("lamp", 24, 1.6)],
+  windows=[("n", 2.8, 1.4), ("n", 19.5, 1.4), ("s", 8.0, 1.4), ("s", 24.0, 1.4)],      # (the fountain arch at 6.2 lines up with the court's;
+  # its lantern hung at x 6, right in the arch's face, a lit ball cut off by the arch head (Forest, 11 Dec): moved to 3.4)
   things=[(7.0, 1.0, 2.7, "sit in the window seat", "A deep seat in the thickness of the wall. Through the little window, the courts, and the stars over them.", None),
           (22.0, 1.0, 2.7, "read what is scratched in the seat", "Scratched into the stone, very small: 'If you are lost, keep the courts on your left.' Underneath, in another hand: 'Or don't. It is nicer lost.'", "A note scratched in a cloister window seat")]),
  "west-corridor": dict(title="The West Corridor", kind="halls", W=40, D=2.4, H=3.4, at=[14, 0, 50],

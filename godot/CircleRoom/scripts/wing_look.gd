@@ -34,6 +34,17 @@ func _ready() -> void:
 			me._place()
 			await frames(6)
 			get_viewport().get_texture().get_image().save_png("%s/%s_m%s_v%d.png" % [out, room.id, m, k])
+			if Slot.has(self, "--archpair"):      # the same view with the arches as they were (fine_arch.gd)
+				for p in room.get_meta("fine_arches", []):
+					p[0].visible = false
+					for n in p[1]:
+						n.visible = true
+				await frames(6)
+				get_viewport().get_texture().get_image().save_png("%s/%s_m%s_v%d_plain.png" % [out, room.id, m, k])
+				for p in room.get_meta("fine_arches", []):
+					p[0].visible = true
+					for n in p[1]:
+						n.visible = false
 			k += 1
 	print("WINGLOOK DONE ", room.id)
 	Slot.finish(self, 0)

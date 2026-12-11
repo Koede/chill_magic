@@ -222,6 +222,7 @@ func _ready() -> void:
 		residents.setup(self, id)
 	_discoveries()
 	Castle.enter(self)
+	load("res://scripts/fine_arch.gd").room(self)      # the open arches dressed in cut stone (fine_arch.gd; --plainarches to compare)
 	load("res://scripts/arch_way.gd").add_to(self)      # open arches: the room beyond seen, and walked into with no card
 	var ways: Node = load("res://scripts/passages.gd").new()      # the hidden ways in the walls (data/passages.json)
 	ways.name = "Passages"
