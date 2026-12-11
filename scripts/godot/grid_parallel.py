@@ -45,7 +45,7 @@ WINGS = sorted(f.stem for f in (GAME / "scenes" / "wings").glob("*.tscn"))
 RHYTHM = ["entrance-hall", "dining-hall", "library"]      # the castle's day and night (scripts/rhythm_check.gd)
 CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
-             "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
+             "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "closettest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
              "triggerstest", "hallwaytest", "castle", "arch", "rooftops", "audio", "fire", "weather", "weather:hall",
              "eveningtest+ritual=story", "eveningtest+ritual=tea", "eveningtest+ritual=balcony", "eveningtest+ritual=afterbath", "eveningbathtest"]

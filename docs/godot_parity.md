@@ -2,7 +2,7 @@
 
 Made by `python scripts/godot/parity_list.py` from `godot/CircleRoom/data/parity.json`. Do not edit this page.
 
-46 features: 34 done, 7 partial, 5 missing. A check is run with `tools/run_godot_checks.sh <name>`.
+46 features: 35 done, 7 partial, 4 missing. A check is run with `tools/run_godot_checks.sh <name>`.
 
 ## Circle room
 
@@ -23,7 +23,7 @@ Made by `python scripts/godot/parity_list.py` from `godot/CircleRoom/data/parity
 | Letter and journal | done | `parity:interact` |  | `web/bedroom/playable.html` |  |
 | Bed: getting in, the bed menu, sleep and morning | partial | `bedtest` | FWI-77 | `web/bedroom/playable.html` | in bed the line reads "be with them", the web says "turn to them" |
 | Bedside tray | missing |  | FWI-122 | `web/bedroom/playable.html` | it never swings up in the web room either |
-| Attic hatch | missing |  | FWI-122 | `web/bedroom/playable.html` | the attic is not a Godot room |
+| Attic hatch | done | `closettest` |  | `web/bedroom/playable.html` | the closet's hatch climbs into the Attic Loft, and its hatch brings you back (closet_dress.gd) |
 | Blue door out to the library | done | `hallwaytest` |  | `web/bedroom/playable.html` | opens by itself into the tower hallway (design bible section 20 row 59) |
 | Talking to Elenwë and Juniper | done | `dialoguetest` |  | `web/bedroom/playable.html` |  |
 | Hairpin and violets | done | `parity:interact` |  | `web/bedroom/playable.html` |  |
