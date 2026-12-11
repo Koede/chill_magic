@@ -81,6 +81,7 @@ func setup(r: Node3D) -> void:
 	preload("res://scripts/hall_vistas.gd").hall(self)      # the arches to the Library and the East Hall stand open
 	_sconces()
 	Dress.dress(self)
+	preload("res://scripts/great_doors_dress.gd").dress(room)      # the great doors' ironwork, forged (not flat black bars)
 	room.data.ix[DOORS].box = [Vector3(7, 1.55, 10.9), Vector3(1.15, 1.55, 0.06)]
 	room.data.ix[FOUNDERS].box = [Vector3(4.0, 1.65, 0.06), Vector3(1.0, 1.35, 0.06)]
 	room.data.ix[PASSAGE].box = [Vector3(4.0, 1.3, -0.2), Vector3(0.85, 1.2, 0.2)]

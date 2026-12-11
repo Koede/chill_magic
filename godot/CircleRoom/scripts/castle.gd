@@ -228,7 +228,7 @@ static func set_floor(r: Node3D, level: int, open: bool, where: Callable) -> voi
 const PAINT := {
 	"hall_plaster": ["plaster", Color("efdfc0"), 0.92, 0.0], "hall_slate": ["slate", Color("62676c"), 0.72, 0.0], "hall_stone": ["stone", Color("a89c88"), 0.9, 0.0],
 	"hall_panel": ["panel", Color("7a4b2e"), 0.7, 0.0], "hall_door": ["boards", Color("7a4b2e"), 0.72, 0.0], "hall_leather": ["weave", Color("5a2f2a"), 0.8, 0.0],
-	"hall_linen": ["weave", Color("e9e1cf"), 0.95, 0.0], "hall_iron": ["", Color("26272a"), 0.55, 0.5], "hall_brass": ["", Color("c9a455"), 0.42, 0.8],
+	"hall_linen": ["weave", Color("e9e1cf"), 0.95, 0.0], "hall_iron": ["", Color("d8d4ce"), 0.58, 0.18], "hall_brass": ["", Color("c9a455"), 0.42, 0.8],
 	"hall_floor": ["boards", Color("7a5537"), 0.55, 0.0], "hall_walnut": ["timber", Color("5c3d29"), 0.52, 0.0], "hall_velvet": ["weave", Color("6a2f30"), 0.95, 0.0],
 	"hall_oak_7a5d3f": ["timber", Color("7a4b2e"), 0.74, 0.0],
 	"hall_oak_59412f": ["timber", Color("5c3f2b"), 0.7, 0.0], "hall_oak_806042": ["timber", Color("7a4b2e"), 0.78, 0.0], "hall_oak": ["timber", Color("a98857"), 0.62, 0.0]}
@@ -247,6 +247,16 @@ static func painted(m: Material) -> void:
 	m.albedo_color = Color(p[1].r, p[1].g, p[1].b, m.albedo_color.a)
 	m.roughness = p[2]
 	m.metallic = p[3]
+	if key == "hall_iron":      # forged iron, photographed (model/polish/tex/cast_iron): at metal 0.5 with no sky to
+		# reflect, every strap and stud drew flat black (the great doors' bars, every door's hinges)
+		m.albedo_texture = load("res://model/polish/tex/cast_iron/albedo.jpg")
+		m.normal_enabled = true
+		m.normal_texture = load("res://model/polish/tex/cast_iron/normal.jpg")
+		m.normal_scale = 0.8
+		m.roughness_texture = load("res://model/polish/tex/cast_iron/rough.jpg")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3.ONE * 2.0
 
 ## every material of a room exported from the Halls kit
 static func paint(n: Node) -> void:
