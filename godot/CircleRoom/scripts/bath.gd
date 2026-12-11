@@ -174,7 +174,7 @@ func _people() -> void:
 		f.position = s[3]
 		f.rotation.y = s[4] + FACE_FLIP
 		if s[0] == "elenwe":
-			Folk.wear_swimsuit(f, false, Folk.HALTER, false, 1)      # slate crossed-halter bikini, as on the web page
+			Folk.wear_swimsuit(f, false, Folk.HALTER, false, Folk.STYLE_HALTER_SET)      # her slate halter two-piece, cut to her body by SwimTailor
 		elif s[0] == "wynn":
 			Folk.wear_towel(f)      # white towel bandeau and wrap skirt, and a wrapped towel on her head
 		else:
@@ -202,8 +202,11 @@ func _juniper() -> void:
 		if at >= 0:
 			var q: Array = pose[at]
 			skel.set_bone_pose_rotation(i, Quaternion(q[0], q[1], q[2], q[3]).normalized())
-	j.position = Vector3(3.1, -0.92, 4.75)
-	j.rotation.y = 1.57 + FACE_FLIP
+	# she stands on the tub's floor, in the deep end: the old spot (3.1, 4.75) is on the rim, where the floor is at 0, so she
+	# stood 0.92 m inside the stone and could not be seen at all
+	var at := Vector2(3.35, 2.55)      # the deep end, a metre from where Elenwe and Wynn wait (3.6, 3.55) and (3.55, 4.1)
+	j.position = Vector3(at.x, _floor(at), at.y)
+	j.rotation.y = FACE_FLIP + PI      # facing back along the tub toward the room, so the way you come in meets her, and no rail stands between you
 	juniper_fig = j      # kept out of `folk`, which the wash and the actors loop over
 
 # hooks the wash scene calls
@@ -370,8 +373,10 @@ const ROOM_FOR_HER := 0.25 + BODY
 func _round_them(was: Vector2, to: Vector2, dt: float) -> Vector2:
 	if actors == null:
 		return to
-	for who in actors.folk_ids:
-		var f: Dictionary = actors.folk_ids[who]
+	var figs: Array = actors.folk_ids.values()
+	if juniper_fig != null:
+		figs.append({"node": juniper_fig, "skel": Folk._find_skel(juniper_fig)})      # she is not an actor, but she is no more to be walked through
+	for f in figs:
 		var head: Vector3 = f.skel.global_transform * f.skel.get_bone_global_pose(f.skel.find_bone("J_Bip_C_Head")).origin
 		if not f.node.is_visible_in_tree() or absf(head.y - eye - floor_y) > 0.45:
 			continue
