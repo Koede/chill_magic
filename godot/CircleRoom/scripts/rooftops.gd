@@ -295,6 +295,11 @@ func _hour() -> Dictionary:
 
 ## what the sky, light and sea should be, hour and weather together
 func _look_at(hf: float) -> Dictionary:
+	return look_at_hour(hf)
+
+## the sky's look at an hour of the castle clock, blended between the presets (also used by rooms with real windows
+## onto the sea, wing_gull_turret.gd)
+static func look_at_hour(hf: float) -> Dictionary:
 	for i in DAY_KEYS.size() - 1:
 		var a: Array = DAY_KEYS[i]
 		var b: Array = DAY_KEYS[i + 1]
