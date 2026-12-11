@@ -158,26 +158,7 @@ func _seats() -> void:
 			Transform3D(Basis.IDENTITY, back + Vector3(0, 0.67, 0)))
 
 func _spyglass(foot: Vector3, objective: Vector3) -> void:
-	var head := Vector3(foot.x, 1.04, foot.z)
-	for k in 3:
-		var a := TAU * k / 3.0 + 0.5
-		beam(oak, head + Vector3(0, -0.02, 0), foot + Vector3(cos(a) * 0.3, 0.0, sin(a) * 0.3), 0.032, 0.006, 0.026)
-		turned(brass, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.018, 0.0), Vector2(0.014, 0.03), Vector2(0.0, 0.035)]), foot + Vector3(cos(a) * 0.3, 0.0, sin(a) * 0.3), 10)
-	turned(brass, PackedVector2Array([Vector2(0.0, -0.05), Vector2(0.05, -0.05), Vector2(0.055, -0.02), Vector2(0.03, 0.0), Vector2(0.03, 0.06), Vector2(0.0, 0.08)]), head, 18)
-	# the telescope: draw tubes stepping down to the eyepiece, a dewcap at the objective, brass bands
-	var eye := Vector3(foot.x - 0.32, 1.17, foot.z + 0.03)
-	var axis := (objective - eye).normalized()
-	var bs := Basis(Vector3.UP.cross(axis).normalized(), Vector3.UP.angle_to(axis))
-	var span_ := eye.distance_to(objective)
-	turned(brass, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.014, 0.0), Vector2(0.016, 0.03), Vector2(0.018, 0.08), Vector2(0.024, 0.09),
-		Vector2(0.024, 0.26), Vector2(0.031, 0.27), Vector2(0.031, 0.48), Vector2(0.038, 0.49), Vector2(0.038, span_ - 0.1), Vector2(0.044, span_ - 0.09),
-		Vector2(0.044, span_), Vector2(0.04, span_), Vector2(0.0, span_ - 0.01)]), eye, 24, bs)
-	for v in [0.09, 0.27, 0.49, span_ - 0.25]:
-		turned(walnut_or_oak(), PackedVector2Array([Vector2(0.0, v), Vector2(0.043, v), Vector2(0.043, v + 0.05), Vector2(0.0, v + 0.05)]), eye, 20, bs)
-	rod(brass, head + Vector3(0, 0.06, 0), eye + axis * 0.55, 0.012, 8)
-
-func walnut_or_oak() -> StandardMaterial3D:
-	return oak_dark
+	spyglass(foot, Vector3(foot.x - 0.32, 1.17, foot.z + 0.03), objective)
 
 ## the chart of the coast on the west wall (where the generated room had a flat card): an oak frame round a sheet of real
 ## paper (paper002's relief and roughness) with the coast drawn on it: the land in an ochre wash, the sea in a green-blue

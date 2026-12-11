@@ -18,6 +18,8 @@ const Castle := preload("res://scripts/castle.gd")
 const M := preload("res://scripts/great_stair_mesh.gd")
 const Style := preload("res://scripts/great_stair_style.gd")
 const Dress := preload("res://scripts/entrance_dress.gd")
+const HallDress := preload("res://scripts/hall_dress.gd")
+const Kit := preload("res://scripts/fine_kit.gd")
 
 signal band_changed(old: int, now: int)
 
@@ -47,6 +49,7 @@ var blocks: Array = []     # the furniture on the landings, kept off: [{p: Vecto
 var t := 0.0
 var travelling := false
 var hall_arch := {}
+var hd      # hall_dress.gd's joinery and PBR, for the lanterns, seats and the landing rooms' fittings (freed once built)
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -61,12 +64,18 @@ func setup(r: Node3D) -> void:
 	L = S.landings
 	_ways()
 	_hall_arch()
+	hd = HallDress.new()
+	hd.room = room
+	hd.base_materials()
+	hd.glazing_materials()
 	_build()
 	_passages()
 	_lamps()
 	_mist()
 	_sound()
 	_things()
+	hd.free()
+	hd = null
 	room.set_meta("floor_hook", self)
 	process_priority = 2
 	if CastleTime.has_signal("hour_changed"):
@@ -316,43 +325,90 @@ func _landing_room(bd: Dictionary, l: Dictionary) -> void:
 		for s in [-1.0, 1.0]:
 			Castle.box(g, Vector3(s * w / 2.0 - 0.15, 0.95, -d - 0.3), Vector3(s * w / 2.0 + 0.15, h, -d), stone)
 		Castle.box(g, Vector3(-w / 2.0, h - 0.4, -d - 0.3), Vector3(w / 2.0, h, -d), stone)
-		# the telescope on its tripod
-		var brass := Castle.mat("brass")
-		var foot := Vector3(0, 0, -d + 1.0)
-		for k in 3:
-			var a := TAU * k / 3.0
-			Castle.rod(g, foot + Vector3(cos(a) * 0.35, 0, sin(a) * 0.35), foot + Vector3(0, 1.1, 0), 0.02, Castle.mat("dark"), 6)
-		Castle.rod(g, foot + Vector3(0, 1.1, 0.35), foot + Vector3(0, 1.32, -0.55), 0.06, brass, 14)
+		# the telescope on its oak tripod, looking out over the sill to sea
+		var foot := Vector3(0.0, 0.0, -d + 1.0)
+		hd.spyglass(foot, foot + Vector3(0.0, 1.17, 0.34), foot + Vector3(0.0, 1.36, -0.62), 0.34)
 	else:
 		Castle.box(g, Vector3(-w / 2.0 - 0.3, 0.0, -d - 0.3), Vector3(w / 2.0 + 0.3, h, -d), stone)
 	if rm.kind == "star":      # a glass roof on iron ribs, under the real sky
-		var glass := Castle.plain(Color(0.75, 0.85, 1.0, 0.12), 0.05)
-		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var roof := Castle.box(g, Vector3(-w / 2.0, h, -d), Vector3(w / 2.0, h + 0.02, -float(S.wall_t)), glass)
-		roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# panes in iron glazing bars: T-section ribs across, a bar down the middle, a stone kerb all round
+		hd.box(hd.pane_glass, Vector3(w, 0.008, d - float(S.wall_t)), Vector3(0.0, h + 0.02, -(d + float(S.wall_t)) / 2.0), 0.0)
 		for k in 5:
 			var z := lerpf(-float(S.wall_t), -d, k / 4.0)
-			Castle.box(g, Vector3(-w / 2.0, h, z - 0.03), Vector3(w / 2.0, h + 0.08, z + 0.03), Castle.mat("iron"))
+			hd.box(hd.iron, Vector3(w, 0.012, 0.07), Vector3(0.0, h + 0.03, z), 0.003)
+			hd.box(hd.iron, Vector3(w, 0.07, 0.014), Vector3(0.0, h - 0.01, z), 0.002)
+		hd.box(hd.iron, Vector3(0.05, 0.05, d - float(S.wall_t)), Vector3(0.0, h - 0.005, -(d + float(S.wall_t)) / 2.0), 0.003)
+		for s2 in [-1.0, 1.0]:
+			hd.box(hd.stone, Vector3(0.22, 0.14, d - float(S.wall_t) + 0.3), Vector3(s2 * (w / 2.0 + 0.02), h - 0.04, -(d + float(S.wall_t)) / 2.0 - 0.15), 0.012)
 		for s in [-1.0, 1.0]:      # the brass names of the stars along the walls
 			for k in 4:
 				var at := Vector3(s * (w / 2.0 - 0.01), 1.9, -float(S.wall_t) - 0.6 - k * 0.9)
 				Castle.plaque(g, ["Wren's Lantern", "The Kettle", "The Quiet Swan", "The Long Road", "The Lamplighter", "The Two Sisters", "The Moon's Door", "The Little Harp"][k + (4 if s > 0 else 0)], at, -90.0 * s)
 	else:
-		Castle.box(g, Vector3(-w / 2.0 - 0.3, h, -d - 0.3), Vector3(w / 2.0 + 0.3, h + 0.3, -float(S.wall_t)), Style.mat(bd, "ceiling"))
+		# boarded ceiling on oak joists, a wall plate along each side
+		hd.box(hd.boards, Vector3(w + 0.6, 0.04, d - float(S.wall_t) + 0.3), Vector3(0.0, h - 0.02, -(d + float(S.wall_t)) / 2.0 - 0.15), 0.0)
+		var nj := maxi(2, int((d - float(S.wall_t)) / 0.6))
+		for k in nj + 1:
+			var z := lerpf(-float(S.wall_t) - 0.12, -d + 0.12, float(k) / nj)
+			hd.box(hd.oak_beam, Vector3(w, 0.18, 0.13), Vector3(0.0, h - 0.13, z), 0.008)
+		for s2 in [-1.0, 1.0]:
+			hd.box(hd.oak_beam, Vector3(0.14, 0.16, d - float(S.wall_t)), Vector3(s2 * (w / 2.0 - 0.07), h - 0.12, -(d + float(S.wall_t)) / 2.0), 0.008)
 	if rm.kind == "bell":      # the great bell, hung from a beam
-		Castle.box(g, Vector3(-w / 2.0, h - 0.35, -d * 0.55 - 0.12), Vector3(w / 2.0, h - 0.1, -d * 0.55 + 0.12), Castle.mat("dark"))
-		var bell := Castle.lathe([Vector2(0.0, 0.0), Vector2(0.72, 0.0), Vector2(0.62, 0.15), Vector2(0.5, 0.55), Vector2(0.42, 0.95), Vector2(0.38, 1.15), Vector2(0.2, 1.25), Vector2(0.0, 1.28)], 32)
-		var bi := Castle.part(g, bell, Castle.mat("brass"), Vector3(0, h - 1.65, -d * 0.55))
-		bi.name = "the bell"
-		Castle.rod(g, Vector3(0, h - 0.4, -d * 0.55), Vector3(0, h - 1.6, -d * 0.55), 0.03, Castle.mat("iron"), 8)
-	# a lantern inside
+		_bell(g, w, h, -d * 0.55)
+	# a lantern inside, hung from the ceiling (the glass roof's middle bar in the star gallery), and its light at the candle
+	var lx := 0.0 if rm.kind != "bell" else w / 2.0 - 0.45
+	var lz := -d * 0.5 if rm.kind != "bell" else -float(S.wall_t) - 0.45
+	hd.root = g
+	hd.glass = null
+	hd.lantern(lx, lz, h - 0.55, h - (0.03 if rm.kind == "star" else 0.04), rm.kind != "star")
+	hd.flush()
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.78, 0.5)
 	lamp.light_energy = 0.8
 	lamp.omni_range = maxf(w, d) + 1.5
-	lamp.position = Vector3(0, h - 0.6, -d * 0.5)
+	lamp.position = Vector3(lx, h - 0.75, lz)
 	g.add_child(lamp)
 	ways.append({"kind": "room", "b": float(rm.b), "half": w / 2.0 - 0.3, "r0": float(S.walk[1]) - 0.1, "r1": float(S.r_wall) + d - 0.35, "y": float(l.y)})
+
+## the great bell of the Bell Landing: cast bronze (a hollow shell, its sound bow thick at the lip), its crown's canons
+## through an oak headstock bolted under a beam wall to wall, iron straps, the clapper inside and its rope down to hand
+func _bell(g: Node3D, w: float, h: float, zc: float) -> void:
+	var bronze: StandardMaterial3D = Kit.pbr("brass_aged", Color("8f6a44"), 0.4, 0.7, 0.8, 0.42).duplicate()
+	bronze.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var top := h - 0.62      # the bell's crown
+	var tall := 1.3
+	var o := Vector3(0.0, top - tall, zc)
+	# outside from the crown down to the lip, then inside back up
+	hd.turned(bronze, PackedVector2Array([Vector2(0.0, 1.3), Vector2(0.17, 1.295), Vector2(0.29, 1.255), Vector2(0.35, 1.16), Vector2(0.385, 1.0),
+		Vector2(0.43, 0.74), Vector2(0.5, 0.47), Vector2(0.6, 0.24), Vector2(0.68, 0.1), Vector2(0.725, 0.03), Vector2(0.73, 0.0),
+		Vector2(0.67, 0.0), Vector2(0.63, 0.07), Vector2(0.55, 0.26), Vector2(0.45, 0.5), Vector2(0.38, 0.76), Vector2(0.335, 1.0),
+		Vector2(0.3, 1.14), Vector2(0.2, 1.215), Vector2(0.0, 1.225)]), o, 40)
+	# two raised lines round the waist and the sound bow, as the founder's pattern left them
+	for e in [[0.4, 0.88], [0.62, 0.21]]:
+		hd.ring(bronze, o + Vector3(0, e[1], 0), e[0] + 0.004, 0.008, Basis.IDENTITY, 40)
+	# the canons: loops cast on the crown, through the headstock
+	for k in 4:
+		hd.ring(bronze, o + Vector3(0, tall + 0.07, 0), 0.07, 0.022, Basis(Vector3.UP, PI / 4.0 * k) * Basis(Vector3(1, 0, 0), PI / 2.0), 16)
+	# the headstock, the beam across the room it hangs from, iron straps over the headstock
+	var beam_y := h - 0.25
+	hd.box(hd.oak_beam, Vector3(w + 0.1, 0.28, 0.26), Vector3(0.0, beam_y, zc), 0.012)
+	hd.box(hd.oak_beam, Vector3(0.95, 0.2, 0.3), Vector3(0.0, top + 0.12, zc), 0.012)
+	for sx in [-0.28, 0.28]:
+		hd.box(hd.iron, Vector3(0.05, beam_y - top + 0.14, 0.32), Vector3(sx, (beam_y + top + 0.02) / 2.0, zc), 0.004)
+		for sz in [-1.0, 1.0]:
+			hd.turned(hd.iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.018, 0.0), Vector2(0.018, 0.012), Vector2(0.0, 0.014)]), Vector3(sx, top + 0.12, zc + sz * 0.161), 8, Basis(Vector3(1, 0, 0), sz * PI / 2.0))
+	# the clapper: its iron shank from the crown staple, a ball at the sound bow, a flight below it
+	var staple := o + Vector3(0, tall - 0.1, 0)
+	hd.ring(hd.iron, staple, 0.03, 0.007, Basis(Vector3(1, 0, 0), PI / 2.0), 12)
+	hd.rod(hd.iron, staple - Vector3(0, 0.03, 0), o + Vector3(0, 0.2, 0), 0.016, 8)
+	hd.turned(hd.iron, PackedVector2Array([Vector2(0.0, -0.08), Vector2(0.05, -0.065), Vector2(0.075, -0.02), Vector2(0.075, 0.02), Vector2(0.05, 0.065), Vector2(0.0, 0.08)]), o + Vector3(0, 0.2, 0), 14)
+	hd.turned(hd.iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.0), Vector2(0.02, 0.2), Vector2(0.0, 0.2)]), o + Vector3(0, -0.08, 0), 8)
+	# its rope down to a woollen sally you can reach
+	var rope: StandardMaterial3D = hd.undyed(hd.linen, Color("a8916c"))
+	var sally: StandardMaterial3D = hd.undyed(Kit.pbr("wool_rug", Color.WHITE, 0.3, 0.8, 0.0, 1.0), Color("8c2f2f"))
+	hd.rod(rope, o + Vector3(0, -0.08, 0), o + Vector3(0, -0.55, 0), 0.011, 8)
+	hd.turned(sally, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.028, 0.02), Vector2(0.035, 0.1), Vector2(0.035, 0.32), Vector2(0.026, 0.38), Vector2(0.0, 0.4)]), o + Vector3(0, -0.98, 0), 12)
+	hd.rod(rope, o + Vector3(0, -0.98, 0), o + Vector3(0, -1.2, 0), 0.011, 8)
 
 ## the round wall, in chunks of four metres, each with its own arches and windows
 func _walls() -> void:
@@ -529,7 +585,8 @@ func _hall_arch() -> void:
 # ---------------------------------------------------------------- the lanterns down the well
 
 func _lamps() -> void:
-	var iron := Castle.mat("iron")
+	# iron lanterns (hall_dress.gd's, as in the East Hall and the alcoves): a candle in four panes of glass under a
+	# turned hat, hung on a real chain from the flight above
 	for l in L:
 		if l.id == "round" or l.get("crown", false):
 			continue
@@ -546,36 +603,21 @@ func _lamps() -> void:
 			var at := pt(b, 1.05 + 0.35 * k, y)
 			var g := Node3D.new()
 			g.position = at
+			g.name = "stair_lantern"
 			add_child(g)
-			var chain := Castle.rod(g, Vector3(0, 0.25, 0), Vector3(0, 5.5, 0), 0.012, iron, 6)
-			chain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var cap := CylinderMesh.new()
-			cap.top_radius = 0.05
-			cap.bottom_radius = 0.16
-			cap.height = 0.12
-			cap.radial_segments = 12
-			Castle.part(g, cap, iron, Vector3(0, 0.22, 0))
-			var glass := CylinderMesh.new()
-			glass.top_radius = 0.13
-			glass.bottom_radius = 0.1
-			glass.height = 0.32
-			glass.radial_segments = 12
-			var pane := Castle.plain(Color(1.0, 0.72, 0.38), 0.2, 2.2)
-			var gi := Castle.part(g, glass, pane, Vector3.ZERO)
-			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var foot := CylinderMesh.new()
-			foot.top_radius = 0.12
-			foot.bottom_radius = 0.06
-			foot.height = 0.08
-			foot.radial_segments = 12
-			Castle.part(g, foot, iron, Vector3(0, -0.2, 0))
+			hd.root = g
+			hd.glass = null      # each lantern its own glass, so each flickers on its own
+			var flame: MeshInstance3D = hd.lantern(0.0, 0.0, 0.16, 5.5, false, 0.07)
+			var pane: StandardMaterial3D = hd.glass
+			hd.flush()
 			var light := OmniLight3D.new()
 			light.light_color = Color(1.0, 0.72, 0.42)
 			light.omni_range = 7.5
 			light.omni_attenuation = 1.2
 			light.shadow_enabled = false
+			light.position = Vector3(0, 0.02, 0)
 			g.add_child(light)
-			lamps.append({"node": g, "light": light, "glass": pane, "y": y, "phase": randf() * TAU, "b": b})
+			lamps.append({"node": g, "light": light, "glass": pane, "flame": flame, "y": y, "phase": randf() * TAU, "b": b})
 
 # ---------------------------------------------------------------- the mist that closes above and below
 
@@ -699,13 +741,53 @@ func _things() -> void:
 			g.rotation.y = deg_to_rad(-b)
 			add_child(g)
 			blocks.append({"p": Vector2(seat_at.x, seat_at.z), "r": 0.5, "y": float(l.y)})
-			if l.id == "cloud":      # cushions
-				for k in 4:
-					Castle.soft_box(g, Vector3(-0.9 + k * 0.45, 0.0, -0.3), Vector3(-0.5 + k * 0.45, 0.32 + 0.05 * (k % 2), 0.25), 0.08,
-						Castle.plain([Color("c9b8e0"), Color("e8d9c0"), Color("b9cfd8"), Color("e0c0c8")][k], 0.9))
-			else:      # a stone bench with a cushion on it
-				Castle.box(g, Vector3(-0.8, 0.0, -0.25), Vector3(0.8, 0.42, 0.22), Castle.mat("stone"))
-				Castle.soft_box(g, Vector3(-0.7, 0.42, -0.2), Vector3(0.7, 0.5, 0.18), 0.04, Castle.plain(Color("7a3b3b"), 0.9))
+			_seat(g, str(l.id))
+
+## a landing's seat, at g (x along the wall, -z towards it). The Cloud has a nest of floor cushions on a wool rug; the
+## others a stone bench (end cheeks with a cyma scroll, a moulded slab) with a velvet squab and cushions to lean on
+func _seat(g: Node3D, id: String) -> void:
+	hd.root = g
+	if id == "cloud":
+		var rug: StandardMaterial3D = hd.undyed(Kit.pbr("wool_rug", Color.WHITE, 0.4, 0.9, 0.0, 1.0), Color("d6cdbd"))
+		hd.box(rug, Vector3(2.1, 0.014, 0.95), Vector3(0.0, 0.007, 0.0), 0.004)
+		var dyes := [Color("b7a6cf"), Color("e6d6bb"), Color("a9c2cf"), Color("d9b6bd"), Color("c9c0dc")]
+		var cloth := [hd.velvet, hd.linen, hd.velvet, hd.linen, hd.velvet]
+		var lay := [[-0.72, 0.1, 0.62, 0.6, 0.2, 0.25, 0.0], [-0.1, 0.0, 0.66, 0.62, 0.21, -0.1, 0.0], [0.55, 0.08, 0.6, 0.58, 0.19, 0.18, 0.0],
+			[-0.45, -0.28, 0.46, 0.44, 0.15, -0.3, 1.05], [0.3, -0.3, 0.44, 0.42, 0.14, 0.2, 1.1]]
+		for k in lay.size():
+			var c: Array = lay[k]
+			var m: StandardMaterial3D = hd.undyed(cloth[k], dyes[k])
+			var tilt: float = c[6]      # the two at the back leant up against the wall
+			var y: float = 0.014 + (c[4] * 0.45 if tilt == 0.0 else c[3] * 0.5 * sin(tilt) + 0.02)
+			var bs := Basis(Vector3.UP, c[5]) * Basis(Vector3(1, 0, 0), tilt)
+			hd.add(m, hd.cushion_mesh(c[2], c[3], c[4]), Transform3D(bs, Vector3(c[0], y, c[1])))
+		hd.flush()
+		return
+	var len_ := 1.6
+	var deep := 0.46
+	var open_ := id == "crown"
+	# the end cheeks: a block with its front scrolled in a cyma, the slab resting on them
+	for sx in [-1.0, 1.0]:
+		var out := PackedVector2Array([Vector2(-deep / 2.0, 0.0), Vector2(deep / 2.0 - 0.02, 0.0), Vector2(deep / 2.0 - 0.02, 0.06)])
+		for i in 9:
+			var a := float(i) / 8.0
+			out.append(Vector2(deep / 2.0 - 0.02 - 0.09 * (0.5 - 0.5 * cos(a * PI)), 0.06 + a * 0.28))
+		out.append(Vector2(-deep / 2.0, 0.34))
+		var plate: ArrayMesh = hd._plate(out, 0.16)
+		hd.add(hd.stone, plate, Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(sx * (len_ / 2.0 - 0.12) + 0.08, 0.0, -0.02)))
+	hd.box(hd.stone, Vector3(len_ - 0.4, 0.3, 0.06), Vector3(0.0, 0.17, -deep / 2.0 + 0.02), 0.006)      # the back web between them
+	hd.box(hd.stone, Vector3(len_, 0.07, deep + 0.04), Vector3(0.0, 0.375, -0.02), 0.014)      # the slab, its nosing rounded
+	hd.box(hd.stone, Vector3(len_ - 0.03, 0.025, 0.03), Vector3(0.0, 0.33, deep / 2.0 - 0.01), 0.008)
+	# the squab, piped, and two cushions leant against the wall behind
+	var plush: StandardMaterial3D = hd.velvet
+	hd.add(plush, hd.cushion_mesh(len_ - 0.12, deep - 0.04, 0.1, 0.18), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.445, -0.01)))
+	for sx in [-0.42, 0.4]:
+		var bs := Basis(Vector3.UP, sx * 0.25) * Basis(Vector3(1, 0, 0), 1.2 if not open_ else 1.32)
+		hd.add(hd.undyed(hd.linen, Color("d9cbb0")) if sx > 0.0 else plush, hd.cushion_mesh(0.48, 0.46, 0.15), Transform3D(bs, Vector3(sx, 0.69, -0.31 if not open_ else -0.1)))
+	if open_:      # out on the Crown there is no wall behind: a stone back on the cheeks to lean on, its top rounded
+		hd.box(hd.stone, Vector3(len_, 0.5, 0.09), Vector3(0.0, 0.66, -deep / 2.0 + 0.005), 0.012)
+		hd.box(hd.stone, Vector3(len_ + 0.04, 0.06, 0.13), Vector3(0.0, 0.93, -deep / 2.0 + 0.005), 0.025)
+	hd.flush()
 
 func _add_thing(words: String, at: Vector3, events: Array, reach: float, extra := {}) -> void:
 	var step := {"dur": 0.6, "tracks": [], "lights": [], "events": events, "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": words}
@@ -846,8 +928,11 @@ func _process(dt: float) -> void:
 		var f := clampf(1.0 + dy * 0.07, 0.45, 1.5)
 		var flick := 1.0 + 0.06 * sin(t * 7.3 + lp.phase) + 0.04 * sin(t * 13.1 + lp.phase * 2.0)
 		lp.light.visible = on
+		lp.node.visible = dy > SEEN[0] and dy < SEEN[1]
 		lp.light.light_energy = (1.6 if night else 0.9) * f * flick
-		lp.glass.emission_energy_multiplier = (2.6 if night else 1.6) * f * flick
+		lp.glass.emission_energy_multiplier = (1.1 if night else 0.6) * flick
+		if lp.flame != null:
+			lp.flame.scale = Vector3(1.0, flick * (1.0 + 0.08 * sin(t * 11.0 + lp.phase * 9.0)), 1.0)
 		lp.node.rotation.z = sin(t * 0.7 + lp.phase) * 0.03      # a gentle sway on the chain
 		lp.node.rotation.x = cos(t * 0.53 + lp.phase) * 0.025
 		lit += 1 if on else 0
@@ -959,8 +1044,14 @@ func landing_spots() -> Dictionary:
 func place(name_: String) -> bool:
 	for s in S.shots:
 		if s.name == name_:
-			var eye := Vector3(s.eye[0], s.eye[1], s.eye[2])
-			var look := Vector3(s.look[0], s.look[1], s.look[2])
+			place_eye(Vector3(s.eye[0], s.eye[1], s.eye[2]), Vector3(s.look[0], s.look[1], s.look[2]))
+			return true
+	return false
+
+## stand with your eyes at `eye` looking at `look` (world), on whatever floor is under you
+func place_eye(eye: Vector3, look: Vector3) -> void:
+	if true:
+		if true:
 			me.level = 0
 			me.pos = Vector2(eye.x, eye.z)
 			me.floor_y = eye.y - float(room.data.eye)
@@ -972,5 +1063,3 @@ func place(name_: String) -> bool:
 			me.pitch = atan2(d.y, Vector2(d.x, d.z).length())
 			me._place()
 			_process(0.0)
-			return true
-	return false
