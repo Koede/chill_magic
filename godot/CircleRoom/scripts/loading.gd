@@ -38,6 +38,10 @@ var progress := 0.0
 var _shown := 0.0
 var _t := 0.0
 var _kept := []              # holds the loaded models until the room has taken them
+var slipping := false        # going through an open arch: no card, the last frame held for a moment (slip)
+var _asked := {}             # paths asked for on a thread and not yet taken (ask, got)
+var _spare := []             # what forget let go of, held one room longer
+var _held: CanvasLayer       # the frame held on screen while an arch's room puts itself together
 
 func _ready() -> void:
 	layer = 120
@@ -122,8 +126,69 @@ func wait_for(arrived: Callable, limit := 90.0) -> bool:
 		await tree.process_frame
 	return true
 
+func _exit_tree() -> void:
+	_spare.clear()
+
+# --- loading on a thread, shared by the card (go), an arch (slip) and what is seen through an arch (glimpse.gd)
+
+## start loading `path` on another thread, once, unless it is already asked for. Without a screen (the headless checks)
+## it is loaded here and now: the stand-in renderer there keeps its meshes in a list only one thread may touch, and a
+## room being built while a model loads beside it would tangle them
+func ask(path: String) -> void:
+	if _asked.has(path) or not ResourceLoader.exists(path):
+		return
+	if DisplayServer.get_name() == "headless":
+		_asked[path] = load(path)
+	elif ResourceLoader.load_threaded_request(path) == OK:
+		_asked[path] = true
+
+## has it finished (or failed, or was never asked)? Never waits
+func done(path: String) -> bool:
+	return not _asked.has(path) or not _asked[path] is bool or ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+## what was loaded for `path` (once it is done; a path never asked is loaded here and now)
+func got(path: String) -> Resource:
+	if not _asked.has(path):
+		return load(path) if ResourceLoader.exists(path) else null
+	var was = _asked[path]
+	_asked.erase(path)
+	return ResourceLoader.load_threaded_get(path) if was is bool else was
+
+## let go of what was asked for and is no longer wanted (a room you did not go on to), once its thread is done. Held
+## until the next time: a model just taken from its thread still has its meshes to be made on this one, and dropped at
+## once it would free them half made (and the renderer would hand their places to others)
+func forget(keep: Array) -> void:
+	_spare.clear()
+	for p in _asked.keys():
+		if not p in keep and done(p):
+			_spare.append(got(p))
+
+## a room's scene and its model, in that order
+func wanted(path: String) -> Array:
+	var id := path.get_file().get_basename()
+	var out := [path]
+	for m in MODELS.get(id, [id] if path.contains("/wings/") else []):
+		var file := "res://model/%s%s.glb" % ["wings/" if path.contains("/wings/") else "", m]
+		if ResourceLoader.exists(file):
+			out.append(file)
+	return out
+
+## wait (a frame at a time) for all of them, keeping them in _kept; `progress` follows
+func _fetch(paths: Array) -> void:
+	var tree := get_tree()
+	for w in paths:
+		ask(w)
+	for i in paths.size():
+		var w: String = paths[i]
+		var part := []
+		while _asked.get(w) is bool and ResourceLoader.load_threaded_get_status(w, part) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			progress = maxf(progress, 0.9 * (i + float(part[0] if not part.is_empty() else 0.0)) / paths.size())
+			await tree.process_frame
+		progress = maxf(progress, 0.9 * (i + 1.0) / paths.size())
+		_kept.append(got(w))
+
 func go(path: String) -> void:
-	if showing:
+	if showing or slipping:
 		return
 	showing = true
 	var id := path.get_file().get_basename()
@@ -140,20 +205,18 @@ func go(path: String) -> void:
 	if tree.current_scene != null:
 		Settings.leaving(tree.current_scene)
 	tree.paused = true            # nothing can be touched in the room you are leaving
-	var wanted := [path]
-	for m in MODELS.get(id, [id] if path.contains("/wings/") else []):
-		var file := "res://model/%s%s.glb" % ["wings/" if path.contains("/wings/") else "", m]
-		if ResourceLoader.exists(file):
-			wanted.append(file)
-	for w in wanted:
+	# the card keeps loading on a thread, headless too: loading the next room here and now (ask) left the process
+	# spinning at exit in --bathsteps-test, where Backspace goes back to the circle room
+	var wanted_ := wanted(path)
+	for w in wanted_:
 		ResourceLoader.load_threaded_request(w)
-	for i in wanted.size():
-		var w: String = wanted[i]
+	for i in wanted_.size():
+		var w: String = wanted_[i]
 		var part := []
 		while ResourceLoader.load_threaded_get_status(w, part) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			progress = maxf(progress, 0.9 * (i + float(part[0] if not part.is_empty() else 0.0)) / wanted.size())
+			progress = maxf(progress, 0.9 * (i + float(part[0] if not part.is_empty() else 0.0)) / wanted_.size())
 			await tree.process_frame
-		progress = maxf(progress, 0.9 * (i + 1.0) / wanted.size())
+		progress = maxf(progress, 0.9 * (i + 1.0) / wanted_.size())
 		_kept.append(ResourceLoader.load_threaded_get(w))
 	await Settings.hush_music()
 	tree.paused = false
@@ -172,3 +235,51 @@ func go(path: String) -> void:
 	await fade.finished
 	visible = false
 	showing = false
+
+## Through an open arch (arch_way.gd): no card and no fade. The next room has been loading on a thread since you came into
+## this one, so all that is left is for it to put itself together; for that moment the last frame of this room is held
+## on screen, and then let go. Its sounds go on with you as through a door, without the creak.
+func slip(path: String) -> void:
+	if showing or slipping:
+		return
+	slipping = true
+	_kept.clear()
+	var tree := get_tree()
+	_hold(tree.root)
+	if tree.current_scene != null:
+		var heard := Settings.door_at
+		Settings.door_at = Time.get_ticks_msec()      # an arch has no door to be heard
+		Settings.leaving(tree.current_scene)
+		Settings.door_at = heard
+	tree.paused = true
+	await _fetch(wanted(path))
+	tree.paused = false
+	var scene: PackedScene = _kept[0]
+	if scene == null:
+		push_error("loading: could not load " + path)
+	else:
+		tree.change_scene_to_packed(scene)
+		for i in 3:
+			await tree.process_frame
+	_kept.clear()
+	Settings.arrived()
+	if _held != null:
+		_held.queue_free()
+		_held = null
+	slipping = false
+
+# the frame on screen now, kept there above the rooms (below this card) until let go
+func _hold(vp: Viewport) -> void:
+	var img: Image = vp.get_texture().get_image() if DisplayServer.get_name() != "headless" else null
+	if img == null or img.is_empty():
+		return
+	_held = CanvasLayer.new()
+	_held.layer = 119
+	_held.process_mode = Node.PROCESS_MODE_ALWAYS
+	var still := TextureRect.new()
+	still.texture = ImageTexture.create_from_image(img)
+	still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	still.stretch_mode = TextureRect.STRETCH_SCALE
+	still.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_held.add_child(still)
+	add_child(_held)

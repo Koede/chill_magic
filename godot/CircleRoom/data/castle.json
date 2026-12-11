@@ -1,6 +1,6 @@
 {
  "about": "The castle's one layout (Linear: Castle and school plan v3; design bible rows 55-57). Every room is entered and left through the doors here; scripts/castle.gd reads it. Metres. A room's size and its doors are in the room's own coordinates (x, y up, z). 'at' is where its origin sits on the castle plan: x east, z south, y the floor's height above the ground floor. The built library is a mirror image of the plan's compass (its hearth, called west, lies east of a north-facing library), so 'at' is a map position, not something walked: rooms change behind the loading screen. Rooms walked without a loading screen are placed by 'run' below.",
- "door_keys": "to: 'room/door' you arrive at. thing: words in the label of the web room's own thing that now takes you there. closed: what you are told (nothing beyond yet). build: [x, y, z, facing degrees] where a door and its sign are built (0 faces +z, 90 faces +x). arrive: [x, z, yaw radians, level] where you stand after coming in by this door (yaw 0 looks to -z).",
+ "door_keys": "to: 'room/door' you arrive at. thing: words in the label of the web room's own thing that now takes you there. closed: what you are told (nothing beyond yet). build: [x, y, z, facing degrees] where a door and its sign are built (0 faces +z, 90 faces +x). arrive: [x, z, yaw radians, level] where you stand after coming in by this door (yaw 0 looks to -z). kind: 'door' (a leaf, behind the loading card), 'arch' (an open arch, no leaf) or 'open' (a gap with no head); every door has one, 'door' unless scripts/godot/vistas.py ARCHES says otherwise. An arch or open door also has wide, high (metres, the opening) and gap (metres between the two rooms' inside wall planes; each room's walls stand outside it, -0.3 to 0, so 0.6 is two walls back to back). Both sides of an arch carry the same kind, wide, high and gap. Each side of an arch also says what it is: shows (the one thing you see through it from this side), hides (exactly two things it keeps out of sight) and glimpse_hide (node names of this door's own room model to hide when that room is shown as a glimpse through the arch from the other side). Secrets and private rooms are always doors. The library's build is in its own (mirrored) metres: plan x = at.x + 9 + x, plan z = at.z + 11.3 - z, facing 180 - facing.",
  "run": {
   "about": "The library's top floor as a hallway (FWI-194): loaded into Wren Tower's own scene beyond the blue door, no loading screen. The creator chose the great-doors wall (30 November 2026): your room at the hearth-side corner, the library below on your left walking to it.",
   "in": "circle",
@@ -145,16 +145,20 @@
    ],
    "doors": {
     "run_far": {
-     "run": "far"
+     "run": "far",
+     "kind": "door"
     },
     "run_down": {
-     "run": "down"
+     "run": "down",
+     "kind": "door"
     },
     "run_roof": {
-     "run": "roof"
+     "run": "roof",
+     "kind": "door"
     },
     "run_west": {
-     "run": "west"
+     "run": "west",
+     "kind": "door"
     }
    }
   },
@@ -181,7 +185,8 @@
       1.5708,
       0
      ],
-     "sign": "The stair-turret door on the leads"
+     "sign": "The stair-turret door on the leads",
+     "kind": "door"
     },
     "balcony": {
      "to": "moonwell-pavilion/bridge",
@@ -191,7 +196,8 @@
       1.5708,
       1
      ],
-     "sign": "The Moon Bridge"
+     "sign": "The Moon Bridge",
+     "kind": "door"
     },
     "great_stair": {
      "to": "entrance-hall/attic_roof",
@@ -202,7 +208,8 @@
       0
      ],
      "sign": "The stair-turret door on the leads",
-     "note": "rooftops.gd: come in this way and the turret door takes you back to the stair"
+     "note": "rooftops.gd: come in this way and the turret door takes you back to the stair",
+     "kind": "door"
     }
    }
   },
@@ -253,6 +260,18 @@
       1.0,
       3.1416,
       0
+     ],
+     "kind": "arch",
+     "gap": 0.6,
+     "glimpse_hide": [
+      "n8",
+      "n131",
+      "n403"
+     ],
+     "shows": "the library's hearth and floating books through the open great doors",
+     "hides": [
+      "the spiral stair up to the gallery",
+      "the Quiet Shelf behind the stacks"
      ]
     },
     "dining": {
@@ -273,7 +292,8 @@
       5.5,
       -1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "cloister": {
      "thing": "go east to the cloister",
@@ -284,8 +304,8 @@
       7.5,
       -90
      ],
-     "wide": 1.8,
-     "high": 3.1,
+     "wide": 2.4,
+     "high": 3.0,
      "sign": "The East Hall",
      "arrive": [
       13.0,
@@ -294,7 +314,25 @@
       0
      ],
      "label": "go east to the East Hall",
-     "live": true
+     "live": true,
+     "kind": "arch",
+     "gap": 0.6,
+     "glimpse_hide": [
+      "n10",
+      "n49",
+      "n405",
+      "n41",
+      "n42",
+      "n43",
+      "n44",
+      "n45",
+      "n46"
+     ],
+     "shows": "the East Hall's lamplit run to the Lamp Alcove",
+     "hides": [
+      "the Post Room door",
+      "the stair down to the Undercroft"
+     ]
     },
     "gallery": {
      "thing": "try the gallery door",
@@ -305,7 +343,8 @@
       0.75,
       -1.5708,
       1
-     ]
+     ],
+     "kind": "door"
     },
     "stair_down": {
      "thing": "go down the hidden stair",
@@ -315,7 +354,8 @@
       1.0,
       3.1416,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "terrace": {
      "add": true,
@@ -337,7 +377,8 @@
       9.6,
       0.7854,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "headmaster": {
      "add": true,
@@ -348,18 +389,19 @@
      "build": [
       13.97,
       0.0,
-      9.5,
+      9.95,
       -90
      ],
-     "wide": 1.6,
-     "high": 2.9,
+     "wide": 1.4,
+     "high": 2.7,
      "sign": "The Headmaster's Office",
      "arrive": [
       13.0,
-      9.5,
-      0.9599,
+      9.95,
+      1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "round_door": {
      "add": true,
@@ -841,7 +883,8 @@
       0,
       0.0
      ],
-     "note": "where the wren doors on the landings set you down (great_stair.gd)"
+     "note": "where the wren doors on the landings set you down (great_stair.gd)",
+     "kind": "door"
     },
     "tower_kettle": {
      "arrive": [
@@ -851,7 +894,8 @@
       0,
       1.2
      ],
-     "note": "the old Wren Tower landing, now a landing of the Great Stair"
+     "note": "the old Wren Tower landing, now a landing of the Great Stair",
+     "kind": "door"
     },
     "tower_greenhouse": {
      "arrive": [
@@ -861,7 +905,8 @@
       0,
       4.0
      ],
-     "note": "the old Wren Tower landing, now a landing of the Great Stair"
+     "note": "the old Wren Tower landing, now a landing of the Great Stair",
+     "kind": "door"
     },
     "tower_coats": {
      "arrive": [
@@ -871,7 +916,8 @@
       0,
       6.8
      ],
-     "note": "the old Wren Tower landing, now a landing of the Great Stair"
+     "note": "the old Wren Tower landing, now a landing of the Great Stair",
+     "kind": "door"
     },
     "tower": {
      "arrive": [
@@ -881,7 +927,8 @@
       0,
       0.0
      ],
-     "note": "the old Wren Tower landing, now a landing of the Great Stair"
+     "note": "the old Wren Tower landing, now a landing of the Great Stair",
+     "kind": "door"
     }
    },
    "stair": {
@@ -1858,7 +1905,8 @@
       4.0,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "kitchen": {
      "thing": "go west to the Kitchen",
@@ -1877,7 +1925,8 @@
       3.0,
       -1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -1887,7 +1936,7 @@
    "at": [
     -2,
     0,
-    -14
+    -13.3
    ],
    "size": [
     18,
@@ -1912,6 +1961,32 @@
       -0.1,
       3.1416,
       0
+     ],
+     "build": [
+      0.0,
+      0.0,
+      -1.37,
+      0
+     ],
+     "kind": "arch",
+     "wide": 2.2,
+     "high": 3.0,
+     "gap": 0.6,
+     "glimpse_hide": [
+      "n244",
+      "n245",
+      "n246",
+      "n247",
+      "n248",
+      "n249",
+      "n250",
+      "n251",
+      "n25"
+     ],
+     "shows": "the Entrance Hall's great lantern on its chain",
+     "hides": [
+      "the dining wing behind the Portrait door",
+      "the Headmaster's door past the east arch"
      ]
     },
     "west": {
@@ -1931,7 +2006,8 @@
       -2.4435,
       0
      ],
-     "live": true
+     "live": true,
+     "kind": "door"
     },
     "top": {
      "live": true,
@@ -1943,7 +2019,8 @@
       0.8,
       1.6581,
       1
-     ]
+     ],
+     "kind": "door"
     },
     "court": {
      "thing": "look out at the Fountain Court",
@@ -1962,7 +2039,8 @@
       5.5,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "study": {
      "thing": "open the Study door",
@@ -1981,7 +2059,8 @@
       -0.7,
       3.1416,
       1
-     ]
+     ],
+     "kind": "door"
     },
     "elenwe": {
      "thing": "knock at Elenw",
@@ -2000,7 +2079,8 @@
       10.7,
       -1.5708,
       1
-     ]
+     ],
+     "kind": "door"
     },
     "charms": {
      "thing": "try the Charms door",
@@ -2019,7 +2099,8 @@
       6.2,
       0.0,
       1
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -2047,7 +2128,8 @@
       -1.5708,
       0
      ],
-     "label": "go down the spiral stair"
+     "label": "go down the spiral stair",
+     "kind": "door"
     }
    }
   },
@@ -2074,13 +2156,17 @@
       -1.92,
       -2.3998,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "up": {
      "thing": "Climb the spiral stair",
-     "to": "greenhouse/down"
+     "to": "greenhouse/down",
+     "kind": "door"
     },
-    "from_greenhouse": {}
+    "from_greenhouse": {
+     "kind": "door"
+    }
    }
   },
   "greenhouse": {
@@ -2099,7 +2185,8 @@
    "doors": {
     "down": {
      "thing": "Spiral stair down",
-     "to": "potion-lab/from_greenhouse"
+     "to": "potion-lab/from_greenhouse",
+     "kind": "door"
     },
     "baths": {
      "thing": "Crawl through to the Baths",
@@ -2112,7 +2199,8 @@
       2.6,
       3.1416,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -2140,7 +2228,8 @@
       9.1,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -2177,28 +2266,37 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "lamp-alcove/cloister",
      "label": "go down to the Lamp Alcove"
     },
     "fountain": {
      "thing": "go up to the Fountain Court",
      "build": [
-      11.2,
+      6.2,
       0.0,
       0.03,
       0
      ],
-     "wide": 1.6,
-     "high": 2.7,
+     "wide": 2.4,
+     "high": 3.0,
      "sign": "The Fountain Court",
      "arrive": [
-      11.2,
+      6.2,
       1.3,
       -1.6581,
       0
      ],
+     "kind": "arch",
+     "gap": 0.6,
      "to": "fountain-court/cloister",
-     "label": "go up to the Fountain Court"
+     "label": "go up to the Fountain Court",
+     "glimpse_hide": [],
+     "shows": "the fountain",
+     "hides": [
+      "the Lantern Alcoves door",
+      "the Tree Court through the east door"
+     ]
     },
     "tree": {
      "thing": "go up to the Tree Court",
@@ -2217,6 +2315,7 @@
       1.6581,
       0
      ],
+     "kind": "door",
      "to": "tree-court/cloister",
      "label": "go up to the Tree Court"
     },
@@ -2237,6 +2336,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "observatory/stair",
      "label": "climb the Star Tower"
     },
@@ -2257,6 +2357,7 @@
       -1.4835,
       0
      ],
+     "kind": "door",
      "live": true,
      "to": "common-room/cloister",
      "label": "go in to the Common Room"
@@ -2296,6 +2397,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "potion-lab/corridor",
      "label": "go through to the Glass Tower"
     },
@@ -2316,6 +2418,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "orchard-court/south",
      "label": "go out to the Orchard Court"
     },
@@ -2336,6 +2439,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "candle-alcove/corridor",
      "label": "go down to the Candle Alcove"
     },
@@ -2356,6 +2460,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "closed": "Herbology is locked. It smells of earth and drying leaves."
     },
     "library": {
@@ -2375,6 +2480,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "library/west",
      "label": "go through to the Library"
     },
@@ -2398,7 +2504,8 @@
       0.9,
       -1.4835,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -2410,7 +2517,7 @@
    "at": [
     16,
     0,
-    -27
+    -25.6
    ],
    "size": [
     12,
@@ -2435,6 +2542,7 @@
       -0.6981,
       0
      ],
+     "kind": "door",
      "to": "library/court",
      "label": "go in to the Library"
     },
@@ -2455,6 +2563,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "tree-court/fountain",
      "label": "go through to the Tree Court"
     },
@@ -2475,6 +2584,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "lantern-alcoves/fountain",
      "label": "go up into the Lantern Alcoves"
     },
@@ -2486,8 +2596,8 @@
       10.97,
       180
      ],
-     "wide": 1.6,
-     "high": 2.9,
+     "wide": 2.4,
+     "high": 3.0,
      "sign": "The Cloister Walk",
      "arrive": [
       7.2,
@@ -2495,8 +2605,16 @@
       1.5708,
       0
      ],
+     "kind": "arch",
+     "gap": 0.6,
      "to": "cloister-walk/fountain",
-     "label": "go down to the Cloister Walk"
+     "label": "go down to the Cloister Walk",
+     "glimpse_hide": [],
+     "shows": "the cloister's lamps and benches",
+     "hides": [
+      "the Rainy Common Room door",
+      "the Observatory stair at the walk's far end"
+     ]
     }
    }
   },
@@ -2533,6 +2651,7 @@
       -1.8326,
       0
      ],
+     "kind": "door",
      "to": "fountain-court/tree",
      "label": "go through to the Fountain Court"
     },
@@ -2553,6 +2672,7 @@
       0.0873,
       0
      ],
+     "kind": "door",
      "to": "cloister-walk/tree",
      "label": "go down to the Cloister Walk"
     },
@@ -2573,6 +2693,7 @@
       1.8326,
       0
      ],
+     "kind": "door",
      "to": "garden/court",
      "label": "go out to the Overgrown Garden"
     },
@@ -2593,6 +2714,7 @@
       -2.618,
       0
      ],
+     "kind": "door",
      "to": "apiary-court/south",
      "label": "go up the north steps"
     }
@@ -2631,6 +2753,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "founders-court/east",
      "label": "go through to the Founders' Court"
     },
@@ -2651,6 +2774,7 @@
       1.0472,
       0
      ],
+     "kind": "door",
      "to": "tree-court/north",
      "label": "go down the steps"
     },
@@ -2671,6 +2795,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "closed": "The north garden gate is chained. Tobiah has the key, and Tobiah is somewhere in the garden, humming."
     }
    }
@@ -2708,6 +2833,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "herb-garth/west",
      "label": "go down the back stair"
     },
@@ -2728,6 +2854,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "fountain-court/alcoves",
      "label": "go down to the Fountain Court"
     },
@@ -2748,6 +2875,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "founders-court/south",
      "label": "climb the Founders' stair"
     },
@@ -2768,6 +2896,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "hall-of-hours/alcoves",
      "label": "go through to the Hall of Hours"
     }
@@ -2806,6 +2935,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "candle-alcove/garth",
      "label": "go in to the Candle Alcove"
     },
@@ -2826,6 +2956,7 @@
       -2.0071,
       0
      ],
+     "kind": "door",
      "to": "lantern-alcoves/west",
      "label": "climb the back stair"
     },
@@ -2846,6 +2977,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "kitchen/garth",
      "label": "go in to the Kitchen"
     }
@@ -2884,6 +3016,7 @@
       0.0,
       0
      ],
+     "kind": "door",
      "to": "west-corridor/orchard",
      "label": "go down the long steps"
     },
@@ -2904,6 +3037,7 @@
       1.8326,
       0
      ],
+     "kind": "door",
      "to": "founders-court/west",
      "label": "go through to the Founders' Court"
     },
@@ -2924,6 +3058,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "hall-of-hours/orchard",
      "label": "go in to the Hall of Hours"
     }
@@ -2962,6 +3097,7 @@
       0.0,
       0
      ],
+     "kind": "door",
      "to": "lantern-alcoves/founders",
      "label": "go down the Founders' stair"
     },
@@ -2982,6 +3118,7 @@
       -1.6581,
       0
      ],
+     "kind": "door",
      "to": "orchard-court/founders",
      "label": "go out to the Orchard Court"
     },
@@ -3002,6 +3139,7 @@
       1.309,
       0
      ],
+     "kind": "door",
      "to": "apiary-court/founders",
      "label": "go through to the Apiary Court"
     },
@@ -3022,6 +3160,7 @@
       -2.5307,
       0
      ],
+     "kind": "door",
      "to": "cartographers-room/court",
      "label": "go in to the Cartographer's Room"
     },
@@ -3042,6 +3181,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "closed": "A candle burns in the little chapel, and the door will not open. It is not a locked door. It is a waiting one."
     },
     "gate": {
@@ -3061,6 +3201,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "closed": "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north."
     }
    }
@@ -3098,6 +3239,7 @@
       -2.5307,
       0
      ],
+     "kind": "door",
      "to": "candle-alcove/washing",
      "label": "go up to the Candle Alcove"
     },
@@ -3118,6 +3260,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "laundry/out",
      "label": "go in to the Laundry"
     },
@@ -3138,6 +3281,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "infirmary/out",
      "label": "go in to the Infirmary"
     }
@@ -3176,6 +3320,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/terrace",
      "label": "go in to the Entrance Hall"
     },
@@ -3196,6 +3341,7 @@
       -0.5236,
       0
      ],
+     "kind": "door",
      "to": "cliff-garden/north",
      "label": "go down the cliff steps"
     },
@@ -3216,6 +3362,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "lamp-alcove/terrace",
      "label": "go up to the Lamp Alcove"
     }
@@ -3254,6 +3401,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "sea-terrace/cliff",
      "label": "go up the cliff steps"
     },
@@ -3274,6 +3422,7 @@
       2.2689,
       0
      ],
+     "kind": "door",
      "to": "boathouse/out",
      "label": "go in to the Boathouse"
     },
@@ -3294,6 +3443,7 @@
       -0.0,
       0
      ],
+     "kind": "door",
      "to": "cove-hut/out",
      "label": "go in to the Cove Hut"
     },
@@ -3314,6 +3464,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "drip-passage/cliff",
      "label": "go into the Drip Passage"
     }
@@ -3352,6 +3503,7 @@
       -2.5307,
       0
      ],
+     "kind": "door",
      "to": "rooftops/balcony",
      "label": "go back over the Moon Bridge"
     },
@@ -3372,6 +3524,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "closed": "The skybridge sways in the wind and its far end is lost in cloud. Not tonight."
     },
     "south": {
@@ -3391,6 +3544,7 @@
       0.7854,
       0
      ],
+     "kind": "door",
      "live": true,
      "to": "entrance-hall/attic_moon",
      "label": "go down the south steps to the Great Stair"
@@ -3422,7 +3576,8 @@
       1.36,
       -2.1817,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "out": {
      "arrive": [
@@ -3430,7 +3585,8 @@
       1.36,
       -2.1817,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "dining": {
      "thing": "walk through to the dining hall",
@@ -3442,7 +3598,8 @@
       4.0,
       0.0,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "cellar": {
      "thing": "go down the cellar steps",
@@ -3454,7 +3611,8 @@
       5.36,
       -0.6981,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "stair": {
      "thing": "pull the dresser out from the wall",
@@ -3466,7 +3624,8 @@
       5.36,
       -0.7854,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3494,7 +3653,8 @@
       2.64,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3522,7 +3682,8 @@
       4.32,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3550,7 +3711,8 @@
       1.2,
       -2.4435,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3578,7 +3740,8 @@
       1.84,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3606,7 +3769,8 @@
       1.25,
       1.5708,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3643,6 +3807,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/headmaster",
      "label": "go down to the Entrance Hall"
     },
@@ -3663,6 +3828,7 @@
       -1.0472,
       0
      ],
+     "kind": "door",
      "to": "bell-gallery/office",
      "label": "go through to the Bell Gallery"
     }
@@ -3694,7 +3860,8 @@
       3.04,
       -0.1745,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "kitchen": {
      "thing": "push the back panel",
@@ -3706,7 +3873,8 @@
       3.04,
       -0.3491,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "great_stair": {
      "add": true,
@@ -3728,7 +3896,8 @@
       3.04,
       0.0,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -3765,6 +3934,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "cloister-walk/common",
      "label": "go out to the Cloister Walk"
     },
@@ -3785,6 +3955,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "rain-room/common",
      "label": "go through to the Rain Room"
     }
@@ -3823,6 +3994,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "common-room/rain",
      "label": "go back to the Common Room"
     }
@@ -3861,6 +4033,7 @@
       -2.0944,
       0
      ],
+     "kind": "door",
      "to": "kitchen/cellar",
      "label": "go up the steps to the Kitchen"
     },
@@ -3881,6 +4054,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "dungeon-archive/cellar",
      "label": "go down the spiral stair"
     },
@@ -3901,6 +4075,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "tide-cistern/cellar",
      "label": "go through the low arch"
     },
@@ -3921,6 +4096,7 @@
       2.0071,
       0
      ],
+     "kind": "door",
      "to": "undercroft/cellar",
      "label": "go through to the Undercroft"
     }
@@ -3959,6 +4135,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "wine-cellar/archive",
      "label": "go up the spiral stair"
     },
@@ -3979,6 +4156,7 @@
       0.0,
       0
      ],
+     "kind": "door",
      "to": "catacomb/archive",
      "label": "go down to the Catacomb Chamber"
     },
@@ -3999,6 +4177,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "deep-stacks/archive",
      "label": "go through to the Deep Stacks"
     }
@@ -4037,6 +4216,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "dungeon-archive/catacomb",
      "label": "go up to the Dungeon Archive"
     },
@@ -4057,6 +4237,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "tide-cistern/catacomb",
      "label": "go through to the Tide Cistern"
     },
@@ -4077,6 +4258,7 @@
       -2.1817,
       0
      ],
+     "kind": "door",
      "to": "pillar-hall/catacomb",
      "label": "climb to the Hall of Pillars"
     }
@@ -4115,6 +4297,7 @@
       -2.0944,
       0
      ],
+     "kind": "door",
      "to": "wine-cellar/cistern",
      "label": "go up to the Wine Cellar"
     },
@@ -4135,6 +4318,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "catacomb/cistern",
      "label": "go through to the Catacomb Chamber"
     },
@@ -4155,6 +4339,7 @@
       0.9599,
       0
      ],
+     "kind": "door",
      "to": "drip-passage/cistern",
      "label": "squeeze into the Drip Passage"
     }
@@ -4193,6 +4378,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "dungeon-archive/stacks",
      "label": "go back to the Dungeon Archive"
     },
@@ -4213,6 +4399,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "bindery/stacks",
      "label": "go through to the Bindery"
     },
@@ -4233,6 +4420,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "undercroft/stacks",
      "label": "climb to the Undercroft"
     },
@@ -4253,6 +4441,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "pillar-hall/stacks",
      "label": "go through to the Hall of Pillars"
     }
@@ -4291,6 +4480,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "deep-stacks/bindery",
      "label": "go back to the Deep Stacks"
     },
@@ -4311,6 +4501,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "copyists-chute/bindery",
      "label": "squeeze into the Copyists' Chute"
     }
@@ -4349,6 +4540,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "west-corridor/lecture",
      "label": "go out to the West Corridor"
     },
@@ -4369,6 +4561,7 @@
       1.4835,
       0
      ],
+     "kind": "door",
      "to": "spell-gallery/lecture",
      "label": "go through to the Spell Practice Gallery"
     }
@@ -4407,6 +4600,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "lecture-hall/gallery",
      "label": "go back to the Lecture Hall"
     }
@@ -4445,6 +4639,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "lamp-alcove/scriptorium",
      "label": "go out to the Lamp Alcove"
     },
@@ -4465,6 +4660,7 @@
       0.0,
       0
      ],
+     "kind": "door",
      "to": "copyists-chute/scriptorium",
      "label": "slip into the Copyists' Chute"
     }
@@ -4503,6 +4699,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/attic_loft",
      "label": "climb down to the Attic Landing"
     }
@@ -4541,6 +4738,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "circle/run_down",
      "label": "go back through the small blue door"
     },
@@ -4561,6 +4759,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "library/top",
      "label": "go down the spiral stair into the library"
     },
@@ -4581,6 +4780,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "library-restricted/gate",
      "label": "go in through the iron gate"
     },
@@ -4601,6 +4801,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "clerestory-walk/balcony",
      "label": "go up through the bookcase"
     }
@@ -4639,6 +4840,7 @@
       -2.1817,
       0
      ],
+     "kind": "door",
      "to": "library-balcony/gate",
      "label": "go back out through the gate"
     },
@@ -4659,6 +4861,7 @@
       1.4835,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/wren_restricted",
      "label": "go out to the Great Stair"
     }
@@ -4697,6 +4900,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "library/charms",
      "label": "go out to the library gallery"
     },
@@ -4717,6 +4921,7 @@
       -1.1345,
       0
      ],
+     "kind": "door",
      "to": "crooked-stair/charms",
      "label": "slip out to the Crooked Stair"
     },
@@ -4737,6 +4942,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/green_charms",
      "label": "go out to the Great Stair"
     }
@@ -4767,7 +4973,8 @@
       1.52,
       -2.7925,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "rain": {
      "thing": "open the blue-green door",
@@ -4779,7 +4986,8 @@
       2.48,
       0.0,
       0
-     ]
+     ],
+     "kind": "door"
     },
     "great_stair": {
      "add": true,
@@ -4801,7 +5009,8 @@
       1.68,
       2.3562,
       0
-     ]
+     ],
+     "kind": "door"
     }
    }
   },
@@ -4838,6 +5047,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/dining",
      "label": "go back to the Entrance Hall"
     },
@@ -4858,6 +5068,7 @@
       1.7453,
       0
      ],
+     "kind": "door",
      "to": "dining-hall/hall",
      "label": "go in to the Grand Dining Hall"
     },
@@ -4878,6 +5089,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "candle-alcove/hall",
      "label": "go on to the Candle Alcove"
     },
@@ -4898,6 +5110,7 @@
       1.4835,
       0
      ],
+     "kind": "door",
      "to": "whispering-passage/portrait",
      "label": "slip into the Whispering Passage"
     }
@@ -4936,6 +5149,7 @@
       2.2689,
       0
      ],
+     "kind": "door",
      "to": "portrait-hall/alcove",
      "label": "go back along the Portrait Hall"
     },
@@ -4956,6 +5170,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "west-corridor/alcove",
      "label": "climb to the West Corridor"
     },
@@ -4976,6 +5191,7 @@
       -0.8727,
       0
      ],
+     "kind": "door",
      "to": "herb-garth/north",
      "label": "go out to the Herb Garth"
     },
@@ -4996,6 +5212,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "washing-court/north",
      "label": "go down to the Washing Court"
     }
@@ -5007,12 +5224,12 @@
    "maze": true,
    "scene": "res://scenes/wings/east-hall.tscn",
    "at": [
-    14,
+    14.6,
     0,
     6
    ],
    "size": [
-    15.0,
+    14.4,
     3.8,
     3.0
    ],
@@ -5025,8 +5242,8 @@
       1.5,
       90
      ],
-     "wide": 1.6,
-     "high": 2.7,
+     "wide": 2.4,
+     "high": 3.0,
      "sign": "The Entrance Hall",
      "arrive": [
       1.3,
@@ -5034,8 +5251,16 @@
       -1.5708,
       0
      ],
+     "kind": "arch",
+     "gap": 0.6,
      "to": "entrance-hall/cloister",
-     "label": "go back to the Entrance Hall"
+     "label": "go back to the Entrance Hall",
+     "glimpse_hide": [],
+     "shows": "the Entrance Hall's hanging lantern",
+     "hides": [
+      "the library beyond the north arch",
+      "the gallery above the hall"
+     ]
     },
     "post": {
      "thing": "go in to the Post Room",
@@ -5054,6 +5279,7 @@
       -1.4835,
       0
      ],
+     "kind": "door",
      "to": "post-room/out",
      "label": "go in to the Post Room"
     },
@@ -5074,13 +5300,14 @@
       1.7453,
       0
      ],
+     "kind": "door",
      "to": "undercroft/up",
      "label": "go down to the Undercroft"
     },
     "alcove": {
      "thing": "go on to the Lamp Alcove",
      "build": [
-      14.97,
+      14.37,
       0.0,
       1.5,
       -90
@@ -5089,11 +5316,12 @@
      "high": 2.7,
      "sign": "The Lamp Alcove",
      "arrive": [
-      13.7,
+      13.1,
       1.5,
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "lamp-alcove/hall",
      "label": "go on to the Lamp Alcove"
     },
@@ -5114,6 +5342,7 @@
       -1.6581,
       0
      ],
+     "kind": "door",
      "to": "bell-gallery/down",
      "label": "climb to the Bell Gallery"
     }
@@ -5152,6 +5381,7 @@
       -1.0472,
       0
      ],
+     "kind": "door",
      "to": "east-hall/alcove",
      "label": "go back along the East Hall"
     },
@@ -5172,6 +5402,7 @@
       2.618,
       0
      ],
+     "kind": "door",
      "to": "cloister-walk/hall",
      "label": "go up to the Cloister Walk"
     },
@@ -5192,6 +5423,7 @@
       2.0944,
       0
      ],
+     "kind": "door",
      "to": "scriptorium/cloister",
      "label": "go in to the Scriptorium"
     },
@@ -5212,6 +5444,7 @@
       -0.5236,
       0
      ],
+     "kind": "door",
      "to": "sea-terrace/east",
      "label": "go down to the Sea Terrace"
     }
@@ -5250,6 +5483,7 @@
       1.6581,
       0
      ],
+     "kind": "door",
      "to": "east-hall/down",
      "label": "climb to the East Hall"
     },
@@ -5270,6 +5504,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "wine-cellar/hall",
      "label": "go through to the Wine Cellar"
     },
@@ -5290,6 +5525,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "deep-stacks/stair",
      "label": "go down to the Deep Stacks"
     },
@@ -5310,6 +5546,7 @@
       1.4835,
       0
      ],
+     "kind": "door",
      "to": "whispering-passage/undercroft",
      "label": "climb into the Whispering Passage"
     },
@@ -5330,6 +5567,7 @@
       -1.4835,
       0
      ],
+     "kind": "door",
      "to": "pillar-hall/undercroft",
      "label": "go through to the Hall of Pillars"
     },
@@ -5350,6 +5588,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "green-room/undercroft",
      "label": "crawl into the Green Room"
     }
@@ -5388,6 +5627,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "portrait-hall/whisper",
      "label": "come out behind the portraits"
     },
@@ -5408,6 +5648,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "undercroft/whisper",
      "label": "go down to the Undercroft"
     },
@@ -5428,6 +5669,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/round_door",
      "label": "go through the round door to the Great Stair"
     }
@@ -5466,6 +5708,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "lantern-alcoves/hours",
      "label": "go through to the Lantern Alcoves"
     },
@@ -5486,6 +5729,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "orchard-court/hours",
      "label": "go out to the Orchard Court"
     },
@@ -5506,6 +5750,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "cartographers-room/hours",
      "label": "go in to the Cartographer's Room"
     },
@@ -5526,6 +5771,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "crooked-stair/hall",
      "label": "climb the Crooked Stair"
     }
@@ -5564,6 +5810,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "founders-court/cart",
      "label": "go out to the Founders' Court"
     },
@@ -5584,6 +5831,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "hall-of-hours/maps",
      "label": "go through to the Hall of Hours"
     },
@@ -5604,6 +5852,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "cartographers-closet/maps",
      "label": "crawl into the Cartographer's Closet"
     }
@@ -5642,6 +5891,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "hall-of-hours/stair",
      "label": "go down to the Hall of Hours"
     },
@@ -5662,6 +5912,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "charms/stair",
      "label": "duck through to Charms and Divination"
     },
@@ -5682,6 +5933,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "clerestory-walk/stair",
      "label": "climb up to the Clerestory Walk"
     },
@@ -5702,6 +5954,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/green_crooked",
      "label": "slip out to the Great Stair"
     }
@@ -5740,6 +5993,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "crooked-stair/up",
      "label": "go down the Crooked Stair"
     },
@@ -5760,6 +6014,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "library-balcony/clerestory",
      "label": "come out through the bookcase"
     },
@@ -5780,6 +6035,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "owl-loft/walk",
      "label": "climb to the Owl Loft"
     },
@@ -5800,6 +6056,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/wren_clerestory",
      "label": "walk through to the Great Stair"
     }
@@ -5838,6 +6095,7 @@
       0.7854,
       0
      ],
+     "kind": "door",
      "to": "clerestory-walk/owls",
      "label": "climb down to the Clerestory Walk"
     }
@@ -5876,6 +6134,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "headmaster/bells",
      "label": "go through to the Headmaster's Office"
     },
@@ -5896,6 +6155,7 @@
       1.4835,
       0
      ],
+     "kind": "door",
      "to": "east-hall/bells",
      "label": "go down to the East Hall"
     },
@@ -5916,6 +6176,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "gull-turret/gallery",
      "label": "climb into the Gull Turret"
     },
@@ -5936,6 +6197,7 @@
       1.8326,
       0
      ],
+     "kind": "door",
      "to": "ringers-nook/gallery",
      "label": "climb into the Ringers' Nook"
     },
@@ -5956,6 +6218,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "entrance-hall/coat_bells",
      "label": "walk through to the Great Stair"
     }
@@ -5994,6 +6257,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "bell-gallery/turret",
      "label": "go back to the Bell Gallery"
     }
@@ -6032,6 +6296,7 @@
       -0.0,
       0
      ],
+     "kind": "door",
      "to": "undercroft/pillars",
      "label": "go back to the Undercroft"
     },
@@ -6052,6 +6317,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "deep-stacks/pillars",
      "label": "go through to the Deep Stacks"
     },
@@ -6072,6 +6338,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "catacomb/pillars",
      "label": "go down to the Catacomb"
     },
@@ -6092,6 +6359,7 @@
       -3.1416,
       0
      ],
+     "kind": "door",
      "to": "trimmers-cell/pillars",
      "label": "step into the Lamp-Trimmer's Cell"
     }
@@ -6130,6 +6398,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "tide-cistern/drip",
      "label": "squeeze back to the Tide Cistern"
     },
@@ -6150,6 +6419,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "cliff-garden/cave",
      "label": "come out to the Cliff Garden"
     }
@@ -6188,6 +6458,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "bindery/chute",
      "label": "come out behind the book press"
     },
@@ -6208,6 +6479,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "scriptorium/chute",
      "label": "slip out between the tall windows"
     }
@@ -6246,6 +6518,7 @@
       -1.5708,
       0
      ],
+     "kind": "door",
      "to": "pillar-hall/cell",
      "label": "step through the warm pillar"
     }
@@ -6284,6 +6557,7 @@
       2.2689,
       0
      ],
+     "kind": "door",
      "to": "cartographers-room/closet",
      "label": "slide aside the drawer marked 'Misc.'"
     }
@@ -6322,6 +6596,7 @@
       1.5708,
       0
      ],
+     "kind": "door",
      "to": "bell-gallery/nook",
      "label": "lift the rope marked 'Small Tom'"
     }
@@ -6360,11 +6635,135 @@
       0.9599,
       0
      ],
+     "kind": "door",
      "to": "undercroft/green",
      "label": "crawl in behind the old trunk"
     }
    }
   }
  },
- "door_rooms_about": "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82)."
+ "door_rooms_about": "Rooms with 'maze': true are made by scripts/godot/make_maze_rooms.py (design bible 4, row 82).",
+ "landmarks_about": "What you steer by from afar (FWI-331: see the landmark, not the route). Written by scripts/godot/vistas.py. x, z: the landmark's middle on the plan (metres, x east, z south, origin the Entrance Hall's north-west corner); r: its rough radius; base, top: its foot and crown heights; glow: [r, g, b] it shows at night; room: whose it is; c: [x, z] again, as one centre pair (what landmarks.gd reads); shows: what you see of it.",
+ "landmarks": [
+  {
+   "id": "great-stair",
+   "title": "The Great Stair tower",
+   "room": "entrance-hall",
+   "x": -5.8,
+   "z": 2.85,
+   "r": 5.4,
+   "base": -1.6,
+   "top": 36.0,
+   "glow": [
+    1.0,
+    0.78,
+    0.42
+   ],
+   "shows": "the Crown, the lit lantern at the top of the stair",
+   "c": [
+    -5.8,
+    2.85
+   ]
+  },
+  {
+   "id": "observatory",
+   "title": "The Star Tower dome",
+   "room": "observatory",
+   "x": 51.5,
+   "z": -10.5,
+   "r": 4.5,
+   "base": 9.6,
+   "top": 15.6,
+   "glow": [
+    0.62,
+    0.74,
+    1.0
+   ],
+   "shows": "the brass-ribbed dome and its slit",
+   "c": [
+    51.5,
+    -10.5
+   ]
+  },
+  {
+   "id": "moonwell",
+   "title": "The Moonwell Pavilion",
+   "room": "moonwell-pavilion",
+   "x": 16.0,
+   "z": -38.0,
+   "r": 6.0,
+   "base": 14.0,
+   "top": 22.0,
+   "glow": [
+    0.78,
+    0.82,
+    1.0
+   ],
+   "shows": "the glass-ribbed dome on the highest roof, moonlit",
+   "c": [
+    16.0,
+    -38.0
+   ]
+  },
+  {
+   "id": "owl-loft",
+   "title": "The Owl Loft dormer",
+   "room": "owl-loft",
+   "x": -9.5,
+   "z": -24.0,
+   "r": 1.2,
+   "base": 9.6,
+   "top": 13.2,
+   "glow": [
+    1.0,
+    0.66,
+    0.3
+   ],
+   "shows": "one lantern in a dormer under the north roofs",
+   "c": [
+    -9.5,
+    -24.0
+   ]
+  },
+  {
+   "id": "gull-turret",
+   "title": "The Gull Turret",
+   "room": "gull-turret",
+   "x": 38.2,
+   "z": 4.2,
+   "r": 2.4,
+   "base": 7.6,
+   "top": 12.6,
+   "glow": [
+    1.0,
+    0.72,
+    0.4
+   ],
+   "shows": "the lit window seat high on the east range",
+   "c": [
+    38.2,
+    4.2
+   ]
+  },
+  {
+   "id": "greenhouse",
+   "title": "The Greenhouse",
+   "room": "greenhouse",
+   "x": -46.0,
+   "z": -16.0,
+   "r": 5.0,
+   "base": 4.8,
+   "top": 10.8,
+   "glow": [
+    0.45,
+    0.9,
+    0.5
+   ],
+   "shows": "green glass glowing at the end of the west wing",
+   "c": [
+    -46.0,
+    -16.0
+   ]
+  }
+ ]
 }
