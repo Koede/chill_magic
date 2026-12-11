@@ -9,7 +9,9 @@ extends Node
 ## (shaders/photo_look.gdshader) drawn over the finished picture, so it is in the photograph too.
 
 const Subtitles := preload("res://scripts/subtitles.gd")
-const FOV_HOME := 68.0
+var FOV_HOME: float:      # your own everyday view, so a photo's zoom starts from what you play with
+	get:
+		return Settings.view_fov(68.0)
 const FOV_NEAR := 22.0
 const FOV_FAR := 85.0
 const TILT_MAX := deg_to_rad(20.0)
@@ -220,7 +222,7 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func zoom_by(steps: float) -> void:
-	fov_goal = clampf(fov_goal * pow(1.12, steps), FOV_NEAR, FOV_FAR)
+	fov_goal = clampf(fov_goal * pow(1.12, steps), FOV_NEAR, maxf(FOV_HOME, minf(FOV_FAR, Settings.view_fov(FOV_FAR)) if Settings.values.limit_sides else FOV_FAR))      # zooming out stops at the wide-screen limit too
 
 # ---------------------------------------------------------------- coming out, going away
 func enter() -> void:
@@ -254,7 +256,7 @@ func leave() -> void:
 	hud_layer.visible = false
 	_dof(false)
 	tilt = 0.0
-	me.fov = FOV_HOME
+	Settings.home_view(me, 68.0)
 	if me.rotation.z != 0.0 and not me.occupied():
 		me.rotation.z = 0.0
 	album.save_prefs({"look": look, "soft": soft})

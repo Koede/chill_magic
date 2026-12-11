@@ -24,7 +24,7 @@ var sight = null      # scripts/sight.gd: the room's solid pieces, so a prompt n
 var sight_wait := 8   # frames before it is gathered: the room (and what its own script adds) is whole by then
 
 func _ready() -> void:
-	fov = room.data.fov
+	Settings.home_view(self, room.data.fov)
 	near = 0.04
 	far = 200.0
 	current = true
@@ -82,10 +82,10 @@ func _sight_gather() -> void:
 		skip.append(res)
 	var roots: Array = []      # the room's model, and whatever its own script built on it (not you, the people, the settings)
 	for c in room.get_children():
-		if c is Node3D and c != self and c.name != "Residents":
+		if c is Node3D and c != self and c.name != "Residents" and not c.is_in_group("walk_companion"):
 			roots.append(c)
 	sight = load("res://scripts/sight.gd").gather(roots, skip, Vector3(room.data.spawn.x, 2.0, room.data.spawn.z), 80.0)
-	if bob == 0.0 and seat.is_empty() and ride.is_empty():
+	if bob == 0.0 and seat.is_empty() and ride.is_empty() and not has_meta("arch_arrived"):      # walked in through an arch: left where you are
 		_roomy_start()
 
 var roomy_moved := 0.0   # how far the way in was moved to somewhere roomy (castle_check allows for it)
@@ -133,6 +133,9 @@ func _roomy_start() -> void:
 		for k in 24:
 			var a := yaw + k * TAU / 24.0
 			var f := _free_ahead(pos, a)
+			var dir := Vector2(-sin(a), -cos(a))
+			if not range(1, 11).all(func(m): return cell(pos.x + dir.x * m * 0.1, pos.y + dir.y * m * 0.1, level)):
+				f *= 0.2      # no floor to walk onto: a long view over a table or a rail is not a way into the room
 			if f > far + 0.01:
 				far = f
 				turn = a
@@ -168,7 +171,21 @@ func thing_view_point(i: int):
 
 # --- the floor
 
+## A room may lay a floor of its own over the grid (the Great Stair, scripts/great_stair.gd): an object kept as the room's
+## meta "floor_hook", with open(x, z, level) -> 1 open, 0 shut, -1 not mine; and floor_at(p, level) -> height, or NAN where it
+## is not its floor. It works from floor_y, where you stand now, so a spiral that passes over itself gives the pass you are on.
+var hook = null
+
+func _hook():
+	if hook == null and room.has_meta("floor_hook"):
+		hook = room.get_meta("floor_hook")
+	return hook
+
 func cell(x: float, z: float, lv: int) -> bool:
+	if _hook() != null:
+		var o: int = hook.open(x, z, lv)
+		if o >= 0:
+			return o == 1
 	var g: Dictionary = room.data.grid
 	var i := roundi((x - g.x0) / g.cell)
 	var j := roundi((z - g.z0) / g.cell)
@@ -177,6 +194,10 @@ func cell(x: float, z: float, lv: int) -> bool:
 	return g.levels[lv].cells[j * int(g.nx) + i] == "1"
 
 func height(p: Vector2) -> float:
+	if _hook() != null:
+		var h: float = hook.floor_at(p, level)
+		if not is_nan(h):
+			return h
 	var g: Dictionary = room.data.grid
 	var y: float = g.levels[level].y
 	if g.heights.is_empty():
@@ -208,8 +229,12 @@ func _person_in_the_way(to: Vector2) -> bool:
 	var res = room.get_node_or_null("Residents")
 	if res == null:
 		return false
-	for id in res.people:
-		var p: Vector3 = res.people[id].global_position
+	var company = room.get_node_or_null("WalkWith")      # Elenwë, when she walks with you (companion_walk.gd): she steps aside, but you do not go through her
+	var who: Array = res.people.values().duplicate()
+	if company != null and company.fig != null and company.fig.visible:
+		who.append(company.fig)
+	for fig in who:
+		var p: Vector3 = fig.global_position
 		var now := Vector2(p.x, p.z).distance_to(pos)
 		var then := Vector2(p.x, p.z).distance_to(to)
 		if then < 0.5 and then < now:
@@ -220,7 +245,7 @@ func walk_to(to: Vector2) -> void:
 	var was := pos
 	_walk_to(to)
 	if sight != null and sight.tri != null and ride.is_empty() and seat.is_empty() and pos != was:
-		var y: float = room.data.eye + floor_y
+		var y: float = room.data.eye + floor_y + _style_eye()
 		var r: Vector3 = sight.step(Vector3(was.x, y, was.y), Vector3(pos.x, y, pos.y))
 		pos = Vector2(r.x, r.z)
 
@@ -417,9 +442,14 @@ func _process(dt: float) -> void:
 			stride = 0.0
 			if room.air == null or not room.air.footfall(pos):      # gravel, wet stone, brass: chosen by the floor
 				var steps: Array = room.STEPS.get(room.id, ["foley/footstep_fir_%d", 4])
+				var own := false      # a rug or a hearthstone of the room's own comes before its style's floor
 				if room.extra != null and room.extra.has_method("step_sound") and not room.extra.step_sound(pos, level).is_empty():
 					steps = room.extra.step_sound(pos, level)
-				room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if steps[0].contains("stone") else -13.0, randf_range(0.92, 1.08))
+					own = true
+				if not own and room.style != null and room.style.footstep(pos, level):
+					steps = []
+				if not steps.is_empty():
+					room.sfx(steps[0] % (randi() % steps[1] + 1), 0, -9.0 if steps[0].contains("stone") else -13.0, randf_range(0.92, 1.08))
 		_place(dt)
 	target = look() if seat.is_empty() and ride.is_empty() and not room.panel.visible else -1
 	var say := ""
@@ -434,8 +464,12 @@ func _process(dt: float) -> void:
 
 func _place(dt := 1.0) -> void:
 	floor_y = lerpf(floor_y, height(pos), minf(1.0, dt * 8.0))
-	position = Vector3(pos.x, room.data.eye + floor_y + sin(bob * 2.0) * 0.012, pos.y)
+	position = Vector3(pos.x, room.data.eye + floor_y + sin(bob * 2.0) * 0.012 + _style_eye(), pos.y)
 	rotation = Vector3(pitch, yaw, 0)
+
+## the room's style may lower or lift your eye: a duck under a low beam, a soft floor, a floating step (scripts/style.gd)
+func _style_eye() -> float:
+	return room.style.eye_offset if room.style != null else 0.0
 
 func _axis(a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0

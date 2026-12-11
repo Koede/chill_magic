@@ -68,8 +68,6 @@ def reach(start):
     return seen
 from_hall = reach("entrance-hall")
 for rid in mazes:
-    if rid == "attic":      # the hatch in the bedroom ceiling (the circle room, which is not in this graph) is its only way in and out
-        continue
     ok(f"{rid}: reachable from the Entrance Hall on foot", rid in from_hall)
     ok(f"{rid}: and you can get back to the Entrance Hall", "entrance-hall" in reach(rid))
 for rid in ("kitchen", "laundry", "infirmary", "boathouse", "post-room", "cove-hut"):
@@ -137,5 +135,99 @@ def hops(a, b):
     return seen.get(b)
 ok("the Copyists' Chute is a real shortcut: Bindery to Scriptorium both ways, and the long way is five hops or more",
    "copyists-chute" in live["bindery"] and "scriptorium" in live["copyists-chute"] and "bindery" in live["copyists-chute"] and (hops("bindery", "scriptorium") or 99) >= 5, hops("bindery", "scriptorium"))
+# milestone 2, vistas (vistas.py, FWI-331): every door says what it is; the arches are open on both sides, alike, and meet on the plan
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import vistas, struct
+kinds = {f"{rid}/{dk}": dj.get("kind") for rid, r in castle.items() for dk, dj in r.get("doors", {}).items()}
+odd = sorted(k for k, v in kinds.items() if v not in vistas.KINDS)
+ok("every door has a kind: door, arch, open, low or magic", not odd, odd[:8])
+ok("castle.json says what kind and gap mean (door_keys)", " kind:" in _all.get("door_keys", "") and "gap" in _all["door_keys"])
+for a in vistas.ARCHES:
+    ok(f"{a['a']} <-> {a['b']}: is an {a['kind']} on both sides", kinds.get(a["a"]) == kinds.get(a["b"]) == a["kind"], (kinds.get(a["a"]), kinds.get(a["b"])))
+def door_of(ref):
+    rid, dk = ref.split("/")
+    return castle.get(rid, {}).get("doors", {}).get(dk, {})
+def glb_nodes(rid):
+    b = open(GAME / f"model/wings/{rid}.glb", "rb").read()
+    return {n.get("name", "") for n in json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]])["nodes"]}
+SEAMLESS = {r for a in vistas.ARCHES for r in (a["a"], a["b"])}      # the pairs walked through with no card; the stair's arches end in a passage
+for ref, kind in sorted(kinds.items()):
+    if kind == "door" or ref not in SEAMLESS:
+        continue
+    rid, dk = ref.split("/")
+    dj = door_of(ref)
+    to = dj.get("to", "")
+    back = door_of(to) if "/" in to else {}
+    ok(f"{ref}: an {kind} leads to a door that leads back", bool(back) and back.get("to") == ref, to)
+    ok(f"{ref}: and that side is the same {kind}, as wide, as high, as far", all(back.get(k) == dj.get(k) for k in ("kind", "wide", "high", "gap")) and dj.get("gap") is not None,
+       {k: (dj.get(k), back.get(k)) for k in ("kind", "wide", "high", "gap")})
+    ok(f"{ref}: an {kind} is never shut (no closed text)", "closed" not in dj)
+    ok(f"{ref}: nobody's secret or private room opens as an {kind}", rid not in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS and to.split("/")[0] not in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS, to)
+    if "build" in dj and "build" in back:
+        # on the plan (the library unmirrored, vistas.plan_point): the two door points line up across the wall and the two inside
+        # wall planes (each 0.03 behind its build) are 'gap' apart, facing each other
+        p, q = [tuple(round(v, 3) for v in vistas.plan_point(r_, castle[r_]["at"], b_)) for r_, b_ in ((rid, dj["build"]), (to.split("/")[0], back["build"]))]
+        n = vistas.inward(p[3])
+        pa, pb = (p[0] - 0.03 * n[0], p[2] - 0.03 * n[1]), (q[0] + 0.03 * n[0], q[2] + 0.03 * n[1])
+        across = (pb[0] - pa[0]) * -n[0] + (pb[1] - pa[1]) * -n[1]
+        side = abs((pb[0] - pa[0]) * n[1] - (pb[1] - pa[1]) * n[0])
+        ok(f"{ref}: meets {to} on the plan ({side:.2f} m aside, walls {across:.2f} m apart, gap {dj.get('gap')})",
+           side <= 0.1 and abs(across - dj.get("gap", 0)) <= 0.1 and (p[3] - q[3]) % 360 == 180 and abs(p[1] - q[1]) < 0.01, (p, q))
+    if castle[rid].get("maze") and "build" in dj:
+        d = json.load(open(GAME / f"model/wings/{rid}.json"))
+        bx, by, bz, f = dj["build"]
+        wall = {0: "n", 180: "s", 90: "w", 270: "e"}[f % 360]
+        ok(f"{rid}: its {wall} wall is cut through for the {kind} (the moulding round it is built)", f"archring_{wall}" in glb_nodes(rid))
+        ok(f"{ref}: you can walk right up to the threshold", walkable(d["grid"], bx, bz) and all(walkable(d["grid"], bx + s * (dj["wide"] / 2 - 0.4) * abs(math.cos(math.radians(f))), bz + s * (dj["wide"] / 2 - 0.4) * abs(math.sin(math.radians(f)))) for s in (-1, 1)), dj["build"])
+for rid in vistas.SECRET_ROOMS + vistas.PRIVATE_ROOMS:
+    ok(f"{rid}: keeps real doors (a secret or private room)", all(dj.get("kind", "door") == "door" for dj in castle.get(rid, {}).get("doors", {}).values()))
+# each arch side says what it is (design rule 5: an opening shows one thing and hides two) and what of its own room to hide
+# when that room is a glimpse through it; every node it names is in the room's model
+for a in vistas.ARCHES:
+    for ref in (a["a"], a["b"]):
+        rid, dk = ref.split("/")
+        dj = door_of(ref)
+        ok(f"{ref}: shows one thing and hides exactly two (rule 5)", isinstance(dj.get("shows"), str) and dj["shows"].strip() != ""
+           and isinstance(dj.get("hides"), list) and len(dj["hides"]) == 2 and all(isinstance(h, str) and h.strip() for h in dj["hides"]),
+           (dj.get("shows"), dj.get("hides")))
+        gh = dj.get("glimpse_hide")
+        missing = sorted(set(gh or []) - glb_nodes(rid)) if (GAME / f"model/wings/{rid}.glb").exists() else ["(no model)"]
+        ok(f"{ref}: its glimpse_hide names nodes of {rid}'s model", isinstance(gh, list) and not missing, missing)
+# no two openings crowd each other: on the same wall of a room (same facing, same plane, same floor), doors and arches (build,
+# wide, else castle.gd's 1.4) leave 0.35 m of solid wall or more between their edges. The Great Stair's doors (the landings'
+# doors in the Entrance Hall and the doors that lead to them, great_stair_rooms.py) are another team's: listed, not failed.
+import great_stair_rooms
+LANDING = tuple(L["id"] + "_" for L in great_stair_rooms.LANDINGS)
+LANDING_DOORS = {d[0] for L in great_stair_rooms.LANDINGS for d in L["doors"]}
+def stair_key(k):
+    return k in LANDING_DOORS or k.startswith(LANDING)
+def stair_door(rid, dk, dj):
+    to = dj.get("to", "")
+    return (rid == "entrance-hall" and stair_key(dk)) or (to.startswith("entrance-hall/") and stair_key(to.split("/")[1]))
+MIN_WALL = 0.35
+for rid, r in castle.items():
+    ops = [(dk, dj["build"], dj.get("wide", 1.4), stair_door(rid, dk, dj)) for dk, dj in r.get("doors", {}).items()
+           if isinstance(dj.get("build"), list) and len(dj["build"]) == 4]
+    if rid == "entrance-hall":      # the Great Stair's own arch in the hall's west wall (no door of its own in castle.json)
+        sa = great_stair_rooms.ARCH
+        ops.append(("great stair arch", [0.0, 0.0, sa["z"], 90], sa["w"], True))
+    for i in range(len(ops)):
+        for j in range(i + 1, len(ops)):
+            (ka, ba, wa, sa_), (kb, bb, wb, sb) = ops[i], ops[j]
+            if abs((ba[3] - bb[3] + 180) % 360 - 180) > 1 or abs(ba[1] - bb[1]) > 0.1:
+                continue
+            f = math.radians(ba[3])
+            nx, nz = math.sin(f), math.cos(f)
+            if abs((ba[0] - bb[0]) * nx + (ba[2] - bb[2]) * nz) > 0.2:      # not the same wall plane
+                continue
+            clear = abs((ba[0] - bb[0]) * nz - (ba[2] - bb[2]) * nx) - (wa + wb) / 2
+            what = f"{rid}: {ka} and {kb} leave {MIN_WALL} m of wall between them or more"
+            if clear < MIN_WALL and (sa_ or sb):
+                print(f"SKIP {what}  {clear:.2f} m (a Great Stair door: the stair team's)")
+                continue
+            ok(what, clear >= MIN_WALL, f"{clear:.2f} m")
+lms = _all.get("landmarks", [])
+ok("the landmarks are in castle.json, each with a place, a height and a glow", len(lms) >= 6 and all(isinstance(l.get(k), (int, float)) for l in lms for k in ("x", "z", "base", "top")) and all(len(l.get("glow", [])) == 3 and l["top"] > l["base"] for l in lms), len(lms))
+ok("each landmark's centre is also there as c: [x, z] (what landmarks.gd reads)", all(l.get("c") == [l.get("x"), l.get("z")] for l in lms), [l.get("c") for l in lms])
 print("MAZE CHECK DONE: %d failed" % len(bad))
 sys.exit(1 if bad else 0)

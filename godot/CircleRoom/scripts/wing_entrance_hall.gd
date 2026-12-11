@@ -6,6 +6,7 @@ extends Node
 
 const Castle := preload("res://scripts/castle.gd")
 const Dress := preload("res://scripts/entrance_dress.gd")
+const GreatStair := preload("res://scripts/great_stair.gd")
 const DOORS := 0
 const FOUNDERS := 1
 const PASSAGE := 2
@@ -57,6 +58,7 @@ var idle := 6.0
 var asked := false
 var needle := 0.4
 var needle_to := 0.4
+var stair: Node3D = null
 var glass := 0
 var lantern_lit := true      # the hanging lantern, until you snuff it
 var signing := false
@@ -76,6 +78,7 @@ func setup(r: Node3D) -> void:
 	_rain()
 	_outside()
 	_room()
+	preload("res://scripts/hall_vistas.gd").hall(self)      # the arches to the Library and the East Hall stand open
 	_sconces()
 	Dress.dress(self)
 	room.data.ix[DOORS].box = [Vector3(7, 1.55, 10.9), Vector3(1.15, 1.55, 0.06)]
@@ -96,6 +99,9 @@ func setup(r: Node3D) -> void:
 	if not Slot.testing(self) and f.load(SAVE) == OK:
 		signed = f.get_value("book", "signed", [])
 	_book()
+	# the Great Stair (FWI-319), through the arch in the west wall: built here, so the climb has no loading card
+	stair = GreatStair.new()
+	stair.setup(room)
 
 # --- the oak stair: part of the floor, its height a ramp between the hall and the gallery
 
@@ -177,6 +183,8 @@ func secret(text: String) -> void:
 	Castle.told(room, text)
 
 func used(i: int, step: Dictionary) -> void:
+	if stair != null and stair.used(i):
+		return
 	for c in candelabra:
 		if c.thing == i:
 			c.lit = str(step.label).begins_with("light")
@@ -530,6 +538,8 @@ func _face(state: int, seconds: float) -> void:
 
 ## the stair, the gallery and the newel's foot are oak and the rug is wool; the hall's own STEPS are its flags
 func step_sound(at: Vector2, level: int) -> Array:
+	if level == 0 and stair != null and stair.inside(at):
+		return stair.step_sound(at)
 	if level == 0 and RUG.has_point(at):
 		return ["../footstep_rug_%d", 4]
 	return ["foley/footstep_fir_%d", 4] if level == 1 or (at.x > STAIR[0] - 0.1 and at.y < 5.0) else []
@@ -648,6 +658,7 @@ func _passage() -> void:
 	var wall := Castle.part(room, Castle.wall(15.2, 7.2, [{"x": 4.6, "w": 1.7, "sill": 0.2, "top": 2.75, "arch": false}, {"x": 7.6, "w": 2.2, "sill": 0.0, "top": 3.0, "arch": true}], 0.6), Castle.mat("plaster"), Vector3(-0.6, 0, 0))
 	wall.name = "north wall"
 	Castle.box(room, Vector3(2.9, 0, 0), Vector3(5.1, 0.2, 0.05), Castle.mat("dark"))
+	var before := room.get_children()      # what follows stands beyond the wall, where the Library's glimpse is
 	for k in 9:
 		Castle.box(room, Vector3(3.1, -2.4, -0.55 - 0.3 * k), Vector3(4.9, 0.2 - 0.18 * k, -0.85 - 0.3 * k), stone)
 	for x in [[2.85, 3.15], [4.85, 5.15]]:
@@ -658,6 +669,13 @@ func _passage() -> void:
 	Castle.box(room, Vector3(2.85, -2.4, -3.8), Vector3(5.15, 2.9, -3.5), stone)
 	Castle.box(room, Vector3(3.1, -2.4, -3.5), Vector3(4.9, -1.4, -3.2), stone)
 	Castle.door_at(room, Vector3(4.0, -1.4, -3.48), 0.0, 1.1, 1.9)
+	# seen only through its own way in (x 3.15 to 4.85, sill 0.2 to 2.75 on the wall's face, z 0) or from inside it: never
+	# through the Library's arch, where it would stand as a stone block in the Library; and what of the Library's glimpse
+	# stands in it is seen everywhere but there (hall_vistas.portal_clip, glimpse.gd)
+	var hole := Vector4(3.1, 4.9, 0.15, 2.8)
+	var beyond := room.get_children().filter(func(n): return not n in before)
+	load("res://scripts/hall_vistas.gd").portal_clip(room, beyond, hole, 0.0)
+	room.set_meta("glimpse_clip", {"box": AABB(Vector3(2.8, -2.5, -3.95), Vector3(2.4, 5.5, 3.5)), "hole": hole, "face": 0.0})
 	room.lights.n548.omni_range = 5.0
 	room.nodes.n548.position = Vector3(4.0, 0.9, -2.2)
 

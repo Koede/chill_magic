@@ -15,6 +15,7 @@ const RainyDay := preload("res://scripts/rainy_day.gd")
 ## scripts/godot/make_discoveries.py) says what each room holds; data/discover_spots/<room>.json (made by
 ## scripts/discover_bake.gd) says where things can sit. What you have found is kept in user://discoveries.json.
 
+const Journal := preload("res://scripts/journal.gd")
 const DATA := "res://data/discoveries.json"
 const SPOTS := "res://data/discover_spots/%s.json"
 const SAVE := "user://discoveries.json"
@@ -74,6 +75,8 @@ func setup(r, id: String) -> void:
 	if Slot.has(self, "--nodiscover"):
 		return          # the room as it was, for comparing a check with and without
 	_recall()
+	Journal.enter(room, id)
+	Journal.backfill(room, memory.found)      # what you had found before the journal was kept
 	var all = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
 	if all == null or not all.rooms.has(id):
 		return
@@ -166,8 +169,9 @@ func _found(it: Dictionary) -> void:
 	memory.found[it.id] = true
 	_remember()
 	var j: String = it.get("journal", "")
+	Journal.add(room, room_id, str(it.id), Journal.voice(it, room_id), str(it.get("kind", "")))      # your own journal at the desk, in your own words
 	if j != "" and room.has_method("keep"):
-		room.keep(j)
+		room.keep(j, true)
 
 # ------------------------------------------------------------------ where things go
 

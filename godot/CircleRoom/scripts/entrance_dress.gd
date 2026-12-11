@@ -294,7 +294,7 @@ static func _gallery(room: Node3D) -> void:
 		l.shadow_enabled = false
 		l.get_parent().name = "gallery lantern"
 	# the hall is 14 m long now: a lantern on each long wall, under the west banner and south of the cloister arch
-	for w in [[Vector3(0.0, 2.45, 8.1), 90.0], [Vector3(14.0, 2.45, 9.6), -90.0]]:
+	for w in [[Vector3(0.0, 2.45, 8.1), 90.0], [Vector3(14.0, 2.45, 10.9), -90.0]]:
 		var l := Castle.lantern(room, w[0], w[1])
 		l.light_energy = 0.55
 		l.omni_range = 4.5

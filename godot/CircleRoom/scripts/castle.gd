@@ -10,6 +10,8 @@ const FONT := "res://art/fonts/IMFellEnglish-Regular.ttf"
 
 static var _data := {}
 static var _mats := {}
+static var _styles := {}      # data/styles.json, read once (arch_style)
+const STYLES := "res://data/styles.json"
 
 static func layout() -> Dictionary:
 	if _data.is_empty():
@@ -30,7 +32,10 @@ static func travel(n: Node, ref: String) -> void:
 		push_error("castle: no room for " + ref)
 		return
 	n.get_viewport().set_meta("castle_arrive", ref)
-	Slot.change_scene(n, r.scene)
+	if door(ref).get("kind", "door") != "door" and not Slot.grid(n):      # an open arch: no card (arch_way.gd)
+		Loading.slip(r.scene)
+	else:
+		Slot.change_scene(n, r.scene)
 
 ## a door is live once both its sides are built: until then a room keeps what its web page says there
 static func live(id: String, d: Dictionary) -> bool:
@@ -57,7 +62,7 @@ static func add_doors(r: Node3D) -> void:
 		if found:
 			continue
 		var w: Array = d.build
-		var pos := [w[0], 1.2, w[2]]
+		var pos := [w[0], float(w[1]) + 1.2, w[2]]      # a door up a stair (the Great Stair's landings) stands at its own height
 		r.data.ix.append({"label": d.thing, "enabled": true, "kind": "point", "range": 3.0, "loop": 0, "cone": 0.6, "wide": false, "level": 0, "pos": pos,
 			"steps": [{"dur": 0.6, "tracks": [], "lights": [], "events": [], "labels": {}, "enabled": {}, "mode": "walk", "level": 0, "label": d.thing}]})
 		r.labels.append(d.thing)
@@ -75,11 +80,21 @@ static func enter(r: Node3D) -> void:
 		if d.has("build"):
 			var w: Array = d.build
 			var half := Vector3(d.get("wide", 1.4) / 2.0, d.get("high", 2.6) / 2.0, 0.06)
-			r.data.ix[e[0]].box = [Vector3(w[0], half.y, w[2]), half if int(w[3]) % 180 == 0 else Vector3(half.z, half.y, half.x)]
+			var turn := deg_to_rad(float(w[3]))      # a door in a round wall faces any way: the box that holds its turned leaves
+			var held := Vector3(absf(cos(turn)) * half.x + absf(sin(turn)) * half.z, half.y, absf(sin(turn)) * half.x + absf(cos(turn)) * half.z)
+			r.data.ix[e[0]].box = [Vector3(w[0], float(w[1]) + half.y, w[2]), held]
 			r.data.ix[e[0]].range = maxf(r.data.ix[e[0]].range, 3.0)
 		var open := leads != "" and ResourceLoader.exists(room(leads).get("scene", ""))
+		var kind: String = d.get("kind", "door")
 		var events := [{"t": 0.0, "type": "sfx", "name": "foley/door_creak_open" if open else "castle/beam_creak_1", "db": -8.0, "rate": 1.0}]
-		events.append({"t": 0.1, "type": "go", "to": leads} if open else {"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
+		if kind in ["arch", "open"]:      # an open arch has no door to creak: you only walk on
+			events = []
+		if kind == "magic":      # a way back down inside the same scene: the room's own code moves you (great_stair.gd), no loading card
+			events = [{"t": 0.0, "type": "sfx", "name": "../chime", "db": -10.0, "rate": 1.0}]
+		elif open:
+			events.append({"t": 0.1, "type": "go", "to": leads})
+		else:
+			events.append({"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
 		for s in r.data.ix[e[0]].steps:
 			s.events = events
 		if open and d.has("label"):
@@ -91,11 +106,17 @@ static func enter(r: Node3D) -> void:
 	var vp := r.get_viewport()
 	var ref: String = vp.get_meta("castle_arrive", "")
 	vp.remove_meta("castle_arrive")
+	for a in Slot.args(r):      # --arrive=room/door: the way in by that door, for the dev tools (view_shots.gd)
+		if ref == "" and a.begins_with("--arrive="):
+			ref = a.trim_prefix("--arrive=")
+	vp.set_meta("castle_arrived", ref)      # the way you came in, for whoever follows you in (companion_walk.gd)
 	if ref.get_slice("/", 0) == r.id and door(ref).has("arrive"):
 		var a: Array = door(ref).arrive
 		r.player.pos = Vector2(a[0], a[1])
 		r.player.yaw = a[2]
 		r.player.level = int(a[3])
+		if a.size() > 4:      # a way in up a stair (the Great Stair's landings): the floor at that height, not the one under it
+			r.player.floor_y = float(a[4])
 		r.player._step_clear()
 		r.player._stand_height()
 		r.player._place()
@@ -143,7 +164,14 @@ static func dress(parent: Node3D, id: String) -> void:
 	for d in room(id).get("doors", {}).values():
 		if d.has("build"):      # its sign over it, unless the layout says where else to hang it
 			var b: Array = d.build
-			door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""))
+			var kind: String = d.get("kind", "door")
+			if kind == "door" or kind == "magic":
+				door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""), kind == "magic")
+			else:      # an arch or an open way: walked through, so no leaf, only its stone and its sign
+				var g := arch_frame(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), arch_style(id, d.get("to", "").get_slice("/", 0)))
+				g.name = "arch " + d.get("sign", "")
+				if not d.has("sign_at") and d.get("sign", "") != "":
+					plaque(g, d.sign, Vector3(0, d.get("high", 2.6) + 0.32, 0.1), 0.0)
 		if d.has("sign_at"):
 			var s: Array = d.sign_at
 			plaque(parent, d.sign, Vector3(s[0], s[1], s[2]), s[3])
@@ -668,6 +696,48 @@ static func door_at(parent: Node3D, at: Vector3, facing: float, w: float, h: flo
 		g.add_child(cool)
 	if sign_ != "":
 		plaque(g, sign_, Vector3(0, h + 0.32, 0.1), 0.0)
+	return g
+
+## The look of the arch between rooms `id` and `other`: data/styles.json (scripts/godot/make_styles.py) by the pair, else by
+## the room, else {} for the castle's plain stone. The one place an arch's era is read, so the styles can change under it.
+static func arch_style(id: String, other: String) -> Dictionary:
+	if not _styles.has("ok"):
+		_styles = {"ok": true}
+		if FileAccess.file_exists(STYLES):
+			var all = JSON.parse_string(FileAccess.get_file_as_string(STYLES))
+			if all is Dictionary:
+				_styles.all = all
+	var all: Dictionary = _styles.get("all", {})
+	var links: Dictionary = all.get("links", {})
+	var slug = links.get("%s|%s" % [id, other], links.get("%s|%s" % [other, id], all.get("rooms", {}).get(id, "")))
+	var s = all.get(str(slug), {})
+	return s if s is Dictionary else {}
+
+## The stone round an open arch, `w` by `h`, facing like a door (0 faces +z): the same surround a door has, in the
+## style's stone if it has one. A room whose own model already carries a moulding round this arch (make_maze_rooms.py
+## "archring") gets none, or the two would fight.
+static func arch_frame(parent: Node3D, at: Vector3, facing: float, w: float, h: float, style := {}) -> Node3D:
+	var g := Node3D.new()
+	g.name = "arch"
+	g.position = at
+	g.rotation.y = deg_to_rad(facing)
+	parent.add_child(g)
+	for n in parent.find_children("archring*", "MeshInstance3D", true, false):
+		if str(n.get_path()).contains("Glimpse"):      # the room beyond's own, seen through it
+			continue
+		var box: AABB = parent.global_transform.affine_inverse() * n.global_transform * n.get_aabb()
+		if box.grow(0.4).has_point(at + Vector3(0, h, 0)):
+			return g
+	var stone: Material = mat("stone")
+	var frame: Dictionary = style.get("frame", {})
+	var rgb = frame.get("rgb", null)      # "#rrggbb", or [r, g, b] in 0-1 or 0-255
+	if rgb is String and Color.html_is_valid(rgb):
+		stone = plain(Color.html(rgb), float(frame.get("rough", 0.8)))
+	elif rgb is Array and rgb.size() >= 3:
+		var k := 255.0 if maxf(rgb[0], maxf(rgb[1], rgb[2])) > 1.0 else 1.0
+		stone = plain(Color(rgb[0] / k, rgb[1] / k, rgb[2] / k), float(frame.get("rough", 0.8)))
+	var shape: String = str(style.get("arch", {}).get("shape", "round"))
+	part(g, surround(w, h, 0.16, 0.1, shape != "flat"), stone)
 	return g
 
 ## a wall lantern: bracket, glass, flame and its light. Returns the light, so the way can light itself as you walk
