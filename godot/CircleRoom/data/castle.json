@@ -310,7 +310,7 @@
      "arrive": [
       13.0,
       7.5,
-      1.5708,
+      1.1345,
       0
      ],
      "label": "go east to the East Hall",
@@ -375,7 +375,7 @@
      "arrive": [
       11.6,
       9.6,
-      0.0,
+      0.7854,
       0
      ],
      "kind": "door"
@@ -437,6 +437,11 @@
      "thing": "walk through to the Greenhouse",
      "to": "greenhouse/baths",
      "label": "walk through to the Greenhouse",
+     "shows": "the Greenhouse's glass roof",
+     "hides": [
+      "the potion lab",
+      "the baths"
+     ],
      "build": [
       -9.775,
       4.0,
@@ -515,6 +520,11 @@
      "thing": "walk through to the Study",
      "to": "study/great_stair",
      "label": "walk through to the Study",
+     "shows": "the Study",
+     "hides": [
+      "the Headmaster's stair",
+      "the baths"
+     ],
      "build": [
       -1.196,
       6.8,
@@ -541,6 +551,11 @@
      "thing": "walk through to the Bell Gallery",
      "to": "bell-gallery/great_stair",
      "label": "walk through to the Bell Gallery",
+     "shows": "the Bell Gallery",
+     "hides": [
+      "the Headmaster's Office",
+      "the lantern alcoves"
+     ],
      "build": [
       -2.66,
       6.8,
@@ -593,6 +608,11 @@
      "thing": "walk through to the library's top floor",
      "to": "circle/run_west",
      "label": "walk through onto the library's top floor",
+     "shows": "the library's top floor, looking down",
+     "hides": [
+      "the long gallery",
+      "the Owl Loft"
+     ],
      "build": [
       -5.124,
       9.6,
@@ -619,6 +639,11 @@
      "thing": "walk through to the Clerestory Walk",
      "to": "clerestory-walk/great_stair",
      "label": "walk through to the Clerestory Walk",
+     "shows": "the Clerestory Walk",
+     "hides": [
+      "the Owl Loft",
+      "the copyists' chute"
+     ],
      "build": [
       -8.719,
       9.6,
@@ -697,6 +722,11 @@
      "thing": "walk out onto the leads",
      "to": "rooftops/great_stair",
      "label": "walk out onto the leads",
+     "shows": "the leads over the roofs",
+     "hides": [
+      "the Moon Bridge",
+      "the ridge of the roof"
+     ],
      "build": [
       -4.494,
       12.6,
@@ -1973,7 +2003,7 @@
      "arrive": [
       -7.7,
       0.0,
-      -1.5708,
+      -2.4435,
       0
      ],
      "live": true,
@@ -1987,7 +2017,7 @@
      "arrive": [
       5.0,
       0.8,
-      0.0,
+      1.6581,
       1
      ],
      "kind": "door"
@@ -2065,9 +2095,9 @@
      "to": "charms/library",
      "label": "go in to Charms and Divination",
      "arrive": [
-      -7.7,
+      -8.1,
       6.2,
-      -1.5708,
+      0.0,
       1
      ],
      "kind": "door"
@@ -2254,7 +2284,7 @@
      "arrive": [
       6.2,
       1.3,
-      -3.1416,
+      -1.6581,
       0
      ],
      "kind": "arch",
@@ -2282,7 +2312,7 @@
      "arrive": [
       27.2,
       1.3,
-      -3.1416,
+      1.6581,
       0
      ],
      "kind": "door",
@@ -2324,7 +2354,7 @@
      "arrive": [
       15.0,
       1.9,
-      0.0,
+      -1.4835,
       0
      ],
      "kind": "door",
@@ -2472,7 +2502,7 @@
      "arrive": [
       27.0,
       0.9,
-      3.1416,
+      -1.4835,
       0
      ],
      "kind": "door"
@@ -2509,7 +2539,7 @@
      "arrive": [
       1.3,
       4.7,
-      -0.0,
+      -0.6981,
       0
      ],
      "kind": "door",
@@ -2618,7 +2648,7 @@
      "arrive": [
       1.3,
       5.2,
-      -1.5708,
+      -1.8326,
       0
      ],
      "kind": "door",
@@ -2639,7 +2669,7 @@
      "arrive": [
       5.2,
       9.7,
-      0.0,
+      0.0873,
       0
      ],
      "kind": "door",
@@ -2660,7 +2690,7 @@
      "arrive": [
       9.7,
       5.2,
-      1.5708,
+      1.8326,
       0
      ],
      "kind": "door",
@@ -2681,7 +2711,7 @@
      "arrive": [
       2.2,
       1.3,
-      -3.1416,
+      -2.618,
       0
      ],
      "kind": "door",
@@ -2741,7 +2771,7 @@
      "arrive": [
       10.0,
       8.7,
-      0.0,
+      1.0472,
       0
      ],
      "kind": "door",
@@ -2923,7 +2953,7 @@
      "arrive": [
       3.0,
       1.3,
-      -1.5708,
+      -2.0071,
       0
      ],
      "kind": "door",
@@ -3004,7 +3034,7 @@
      "arrive": [
       12.7,
       6.0,
-      1.5708,
+      1.8326,
       0
      ],
      "kind": "door",
@@ -3085,7 +3115,7 @@
      "arrive": [
       1.3,
       7.2,
-      -1.5708,
+      -1.6581,
       0
      ],
      "kind": "door",
@@ -3106,7 +3136,7 @@
      "arrive": [
       17.7,
       7.2,
-      1.5708,
+      1.309,
       0
      ],
      "kind": "door",
@@ -3127,7 +3157,7 @@
      "arrive": [
       1.3,
       2.6,
-      -1.5708,
+      -2.5307,
       0
      ],
      "kind": "door",
@@ -3206,7 +3236,7 @@
      "arrive": [
       7.0,
       1.3,
-      -3.1416,
+      -2.5307,
       0
      ],
      "kind": "door",
@@ -3308,7 +3338,7 @@
      "arrive": [
       9.2,
       10.7,
-      0.0,
+      -0.5236,
       0
      ],
      "kind": "door",
@@ -3389,7 +3419,7 @@
      "arrive": [
       14.7,
       4.5,
-      -3.1416,
+      2.2689,
       0
      ],
      "kind": "door",
@@ -3470,7 +3500,7 @@
      "arrive": [
       1.3,
       6.0,
-      -1.5708,
+      -2.5307,
       0
      ],
      "kind": "door",
@@ -3511,7 +3541,7 @@
      "arrive": [
       8.0,
       10.7,
-      0.0,
+      0.7854,
       0
      ],
      "kind": "door",
@@ -3544,7 +3574,7 @@
      "arrive": [
       1.2,
       1.36,
-      -1.5708,
+      -2.1817,
       0
      ],
      "kind": "door"
@@ -3553,7 +3583,7 @@
      "arrive": [
       1.2,
       1.36,
-      -1.5708,
+      -2.1817,
       0
      ],
      "kind": "door"
@@ -3579,7 +3609,7 @@
      "arrive": [
       4.24,
       5.36,
-      -1.5708,
+      -0.6981,
       0
      ],
      "kind": "door"
@@ -3679,7 +3709,7 @@
      "arrive": [
       3.04,
       1.2,
-      -1.5708,
+      -2.4435,
       0
      ],
      "kind": "door"
@@ -3795,7 +3825,7 @@
      "arrive": [
       0.9,
       3.9,
-      0.0,
+      -1.0472,
       0
      ],
      "kind": "door",
@@ -3828,7 +3858,7 @@
      "arrive": [
       1.84,
       3.04,
-      0.3927,
+      -0.1745,
       0
      ],
      "kind": "door"
@@ -3841,7 +3871,7 @@
      "arrive": [
       1.36,
       3.04,
-      -0.4919,
+      -0.3491,
       0
      ],
      "kind": "door"
@@ -3864,7 +3894,7 @@
      "arrive": [
       2.64,
       3.04,
-      1.1781,
+      0.0,
       0
      ],
      "kind": "door"
@@ -4000,7 +4030,7 @@
      "arrive": [
       1.2,
       1.3,
-      -3.1416,
+      -2.0944,
       0
      ],
      "kind": "door",
@@ -4063,7 +4093,7 @@
      "arrive": [
       7.4,
       1.3,
-      -3.1416,
+      2.0071,
       0
      ],
      "kind": "door",
@@ -4225,7 +4255,7 @@
      "arrive": [
       1.5,
       1.3,
-      -3.1416,
+      -2.1817,
       0
      ],
      "kind": "door",
@@ -4264,7 +4294,7 @@
      "arrive": [
       3.0,
       1.3,
-      -3.1416,
+      -2.0944,
       0
      ],
      "kind": "door",
@@ -4306,7 +4336,7 @@
      "arrive": [
       6.2,
       4.7,
-      0.0,
+      0.9599,
       0
      ],
      "kind": "door",
@@ -4528,7 +4558,7 @@
      "arrive": [
       10.7,
       3.0,
-      -3.1416,
+      1.4835,
       0
      ],
      "kind": "door",
@@ -4807,7 +4837,7 @@
      "arrive": [
       1.3,
       1.9,
-      3.1416,
+      -2.1817,
       0
      ],
      "kind": "door",
@@ -4828,7 +4858,7 @@
      "arrive": [
       2.7,
       2.5,
-      1.5708,
+      1.4835,
       0
      ],
      "kind": "door",
@@ -4888,7 +4918,7 @@
      "arrive": [
       1.3,
       5.0,
-      -1.5708,
+      -1.1345,
       0
      ],
      "kind": "door",
@@ -4941,7 +4971,7 @@
      "arrive": [
       1.2,
       1.52,
-      -1.9635,
+      -2.7925,
       0
      ],
      "kind": "door"
@@ -4954,7 +4984,7 @@
      "arrive": [
       1.2,
       2.48,
-      -0.7854,
+      0.0,
       0
      ],
      "kind": "door"
@@ -5035,7 +5065,7 @@
      "arrive": [
       9.0,
       1.3,
-      -3.1416,
+      1.7453,
       0
      ],
      "kind": "door",
@@ -5077,7 +5107,7 @@
      "arrive": [
       11.0,
       1.3,
-      -3.1416,
+      1.4835,
       0
      ],
      "kind": "door",
@@ -5116,7 +5146,7 @@
      "arrive": [
       4.7,
       3.0,
-      -3.1416,
+      2.2689,
       0
      ],
      "kind": "door",
@@ -5158,7 +5188,7 @@
      "arrive": [
       1.3,
       3.0,
-      -0.0,
+      -0.8727,
       0
      ],
      "kind": "door",
@@ -5246,7 +5276,7 @@
      "arrive": [
       5.0,
       1.7,
-      0.0,
+      -1.4835,
       0
      ],
      "kind": "door",
@@ -5267,7 +5297,7 @@
      "arrive": [
       9.0,
       1.3,
-      -3.1416,
+      1.7453,
       0
      ],
      "kind": "door",
@@ -5309,7 +5339,7 @@
      "arrive": [
       4.5,
       1.3,
-      -3.1416,
+      -1.6581,
       0
      ],
      "kind": "door",
@@ -5348,7 +5378,7 @@
      "arrive": [
       1.3,
       3.0,
-      -1.5708,
+      -1.0472,
       0
      ],
      "kind": "door",
@@ -5369,7 +5399,7 @@
      "arrive": [
       3.0,
       1.3,
-      -3.1416,
+      2.618,
       0
      ],
      "kind": "door",
@@ -5390,7 +5420,7 @@
      "arrive": [
       4.7,
       3.0,
-      1.5708,
+      2.0944,
       0
      ],
      "kind": "door",
@@ -5411,7 +5441,7 @@
      "arrive": [
       3.0,
       4.7,
-      0.0,
+      -0.5236,
       0
      ],
      "kind": "door",
@@ -5450,7 +5480,7 @@
      "arrive": [
       11.0,
       1.3,
-      -3.1416,
+      1.6581,
       0
      ],
      "kind": "door",
@@ -5513,7 +5543,7 @@
      "arrive": [
       11.0,
       1.7,
-      0.0,
+      1.4835,
       0
      ],
      "kind": "door",
@@ -5534,7 +5564,7 @@
      "arrive": [
       2.5,
       1.7,
-      0.0,
+      -1.4835,
       0
      ],
      "kind": "door",
@@ -6062,7 +6092,7 @@
      "arrive": [
       2.5,
       2.7,
-      0.0,
+      0.7854,
       0
      ],
      "kind": "door",
@@ -6122,7 +6152,7 @@
      "arrive": [
       10.0,
       2.7,
-      0.0,
+      1.4835,
       0
      ],
      "kind": "door",
@@ -6164,7 +6194,7 @@
      "arrive": [
       18.5,
       1.3,
-      -3.1416,
+      1.8326,
       0
      ],
      "kind": "door",
@@ -6524,7 +6554,7 @@
      "arrive": [
       1.5,
       1.1,
-      1.5708,
+      2.2689,
       0
      ],
      "kind": "door",
@@ -6602,7 +6632,7 @@
      "arrive": [
       2.2,
       1.7,
-      1.5708,
+      0.9599,
       0
      ],
      "kind": "door",

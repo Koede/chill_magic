@@ -6,6 +6,8 @@ extends Node3D
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
+const Style := preload("res://scripts/style.gd")
+const Journal := preload("res://scripts/journal.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
 	"study",    # exported from web/study (the same way)
@@ -110,6 +112,7 @@ var tune: Dictionary
 var nodes := {}
 var player: Camera3D
 var extra: Node
+var style: Node3D      # the building style this room was made in (scripts/style.gd; null with --nostyle)
 var env: Environment
 var sky_mat: ShaderMaterial
 var lights := {}       # node name -> Light3D
@@ -165,6 +168,7 @@ func _ready() -> void:
 	tune = TUNE[data.kit]
 	var model: Node3D = load("res://model/wings/%s.glb" % id).instantiate()
 	add_child(model)
+	style = Style.make(self)      # before the lights and the sound, which ask it (FWI-325)
 	_index(model)
 	for n in data.hidden:
 		if nodes.has(n):
@@ -189,6 +193,8 @@ func _ready() -> void:
 	add_child(polish)
 	if not Slot.has(self, "--nopolish"):      # (the room as it was, to compare)
 		polish.setup(self, id)
+	if style != null:
+		style.shape()      # the style's painted surfaces and bones, over the polish (FWI-325)
 	_hall_windows()      # after the polish, which paints the panes flat
 	labels =data.labels.duplicate()
 	enabled = data.enabled.duplicate()
@@ -223,6 +229,11 @@ func _ready() -> void:
 	_discoveries()
 	Castle.enter(self)
 	load("res://scripts/arch_way.gd").add_to(self)      # open arches: the room beyond seen, and walked into with no card
+	Journal.place(self, id, data.title)      # the first time in here is the first line of its page in your journal
+	var walker_with: Node = load("res://scripts/companion_walk.gd").new()      # Elenwë, if she is walking the castle with you
+	walker_with.name = "WalkWith"
+	add_child(walker_with)
+	walker_with.setup(self, id)
 	var ways: Node = load("res://scripts/passages.gd").new()      # the hidden ways in the walls (data/passages.json)
 	ways.name = "Passages"
 	add_child(ways)
@@ -235,6 +246,8 @@ func _ready() -> void:
 	if data.moods.is_empty():      # a room with no moods has its beds and music from the start, not from set_mood
 		_ambient_sound("")
 	_recall()
+	if style != null:
+		style.start()
 	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
 	var rhythm: Node = load("res://scripts/rhythm.gd").new()
 	add_child(rhythm)
@@ -259,10 +272,19 @@ func _ready() -> void:
 		add_child(load("res://scripts/rainy_check.gd").new())      # who is here when it rains (rainy_day.gd)
 	if Slot.has(self, "--npcshots"):
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
+	if Slot.has(self, "--fpslog"):
+		add_child(load("res://scripts/perf_log.gd").new())        # frame rate from the dearest places (dev tool)
+	if Slot.has(self, "--arrivalscan"):
+		add_child(load("res://scripts/arrival_scan.gd").new())    # which way is the best first look at each way in (dev tool)
+	if Slot.has(self, "--viewshots"):
+		add_child(load("res://scripts/view_shots.gd").new())       # pictures from your own eyes, at the window's size (dev tool)
 	# only the room the check starts in: a door it goes through must not start a second one
 	if Slot.has(self, "--wingtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
+	if Slot.has(self, "--walkwithtest") and not checking:      # Elenwë walks the castle with you (walk_with_check.gd)
+		checking = true
+		add_child(load("res://scripts/walk_with_check.gd").new())
 	if Slot.has(self, "--rhythmtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/rhythm_check.gd").new())
@@ -433,12 +455,16 @@ func set_light(n: String, l: Dictionary) -> void:
 		light.light_color = colour(l.color)
 		if not (light is DirectionalLight3D) and data.kit != "court":
 			light.light_color = light.light_color.lerp(COZY_LAMP, 0.12)      # indoor lamps lean a little towards candlelight
+		if style != null and not (light is DirectionalLight3D):
+			light.light_color = style.light(light.light_color)
 	if l.has("intensity"):
 		var energy: float = l.intensity * tune.light
 		if data.physical:
 			energy /= PI
 		if extra != null and extra.has_method("light_scale"):      # a room's own balance by hour (the Entrance Hall's)
 			energy *= extra.light_scale(n)
+		if style != null and not (light is DirectionalLight3D):
+			energy *= style.energy()
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)
@@ -478,6 +504,8 @@ func _ambient() -> void:
 	if data.kit != "court":
 		sum *= Vector3(1.04, 1.0, 0.92)      # bounced light indoors a shade warmer, off the wood and the lamps
 	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
+	if style != null:
+		env.ambient_light_color = style.ambient(env.ambient_light_color)
 	env.ambient_light_energy = 1.0
 
 var _setting_mood := false
@@ -940,7 +968,9 @@ func _event(e: Dictionary) -> void:
 	elif e.type == "go":
 		go(e.to)
 
-func keep(line: String) -> void:
+func keep(line: String, own_voice := false) -> void:
+	if not own_voice:      # a line the room wrote itself (a web-room secret): into your journal at home as it stands
+		Journal.add(self, id, "w:%d" % line.hash(), line, "secret")
 	if not line in journal:
 		journal.append(line)
 		if extra != null and extra.has_method("kept"):
@@ -1030,7 +1060,8 @@ func _ambient_sound(mood_id: String) -> void:
 		music.room = self
 		add_child(music)
 	var table: Dictionary = AMBIENT.get(id, {})
-	air.bed((table.get("", []) + table.get(mood_id, [])).map(func(e): return [wing_sound(e[0]), e[1]]))
+	var list: Array = (table.get("", []) + table.get(mood_id, [])).map(func(e): return [wing_sound(e[0]), e[1]])
+	air.bed(style.beds(list) if style != null else list)
 
 # --- words on screen
 
