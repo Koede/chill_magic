@@ -22,7 +22,16 @@ static func mat(_band: Dictionary, part: String) -> Material:
 			return Castle.mat("oak")
 		"wall", "ceiling":      # the hall's own trowelled plaster, carried on up the shaft
 			if _plaster == null:
-				_plaster = Dress.plaster_mat()
+				# the hall's trowelled plaster, with the limewash scan's relief and roughness under it so the lamps rake
+				# across a real surface up the shaft (the hall's own picture is albedo only)
+				var m: StandardMaterial3D = Dress.plaster_mat()
+				m.normal_enabled = true
+				m.normal_texture = load("res://model/polish/tex/plaster_limewash/normal.jpg")
+				m.normal_scale = 0.7
+				m.roughness_texture = load("res://model/polish/tex/plaster_limewash/rough.jpg")
+				m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+				m.roughness = 1.0
+				_plaster = m
 			return _plaster
 		_:
 			return Castle.mat("stone")
