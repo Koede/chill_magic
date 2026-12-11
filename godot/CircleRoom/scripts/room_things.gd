@@ -4,6 +4,7 @@ extends Node
 ## The things themselves are in room_fire.gd (matches, candles, stove, kettle), room_cozy.gd (bench, turning shelf, shell,
 ## seats, tea, wash stand) and room_nook.gd (the green book, the pocket room).
 
+const Journal := preload("res://scripts/journal.gd")
 const CENTRE := Vector2(1.36, 1.2)    # the middle of the tower, in the world
 
 var room
@@ -296,8 +297,10 @@ func _ui() -> void:
 	paper.set_content_margin_all(32)
 	paper.set_corner_radius_all(4)
 	page.add_theme_stylebox_override("panel", paper)
-	page.anchor_left = 0.27
-	page.anchor_right = 0.73
+	page.anchor_left = 0.5      # a book's width on any screen: a fraction of an ultrawide would be lines far too long to read
+	page.anchor_right = 0.5
+	page.offset_left = -340.0
+	page.offset_right = 340.0
 	page.anchor_top = 0.12
 	page.anchor_bottom = 0.86
 	page.visible = false
@@ -311,6 +314,13 @@ func _ui() -> void:
 	page.add_child(page_text)
 
 func read(which: String) -> void:
+	if which == "journal":      # what you have found, in your own words, by room (journal.gd); the pages turn with the arrows
+		var d = room.get_node_or_null("Discoveries")
+		if d != null:
+			d._read(Journal.pages(room, d.memory.get("found", {})))
+			turn_page()
+			noticed(which)
+			return
 	reading = which
 	page_text.text = WORDS[which] + "\n\n[i]E, or a click, puts it down.[/i]"
 	page.visible = true

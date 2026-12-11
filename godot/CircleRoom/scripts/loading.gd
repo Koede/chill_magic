@@ -205,7 +205,19 @@ func go(path: String) -> void:
 	if tree.current_scene != null:
 		Settings.leaving(tree.current_scene)
 	tree.paused = true            # nothing can be touched in the room you are leaving
-	await _fetch(wanted(path))
+	# the card keeps loading on a thread, headless too: loading the next room here and now (ask) left the process
+	# spinning at exit in --bathsteps-test, where Backspace goes back to the circle room
+	var wanted_ := wanted(path)
+	for w in wanted_:
+		ResourceLoader.load_threaded_request(w)
+	for i in wanted_.size():
+		var w: String = wanted_[i]
+		var part := []
+		while ResourceLoader.load_threaded_get_status(w, part) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			progress = maxf(progress, 0.9 * (i + float(part[0] if not part.is_empty() else 0.0)) / wanted_.size())
+			await tree.process_frame
+		progress = maxf(progress, 0.9 * (i + 1.0) / wanted_.size())
+		_kept.append(ResourceLoader.load_threaded_get(w))
 	await Settings.hush_music()
 	tree.paused = false
 	var scene: PackedScene = _kept[0]

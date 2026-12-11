@@ -93,6 +93,10 @@ func _ready() -> void:
 	add_child(photo)
 	photo.setup(self, album)
 	together.music.bus = &"Music"
+	if Slot.has(self, "--fpslog"):
+		add_child(load("res://scripts/perf_log.gd").new())      # frame rate from the dearest places (dev tool)
+	if Slot.has(self, "--viewshots"):
+		add_child(load("res://scripts/view_shots.gd").new())      # pictures from your own eyes (dev tool)
 	if Slot.has(self, "--phototest"):
 		add_child(load("res://scripts/photo_check.gd").new())
 	if Slot.has(self, "--closettest") and not get_viewport().has_meta("closet_check"):      # the walk-in closet: its clothes, the mirror's drawing and the hatch to the attic
@@ -127,6 +131,7 @@ func _ready() -> void:
 	hallway.setup(self)
 	# only now that the room is whole: the save puts back the sky's hour, and where you stood may be up in the kitchen
 	add_child(load("res://scripts/extras.gd").new())   # saving, sound, controller, settings
+	load("res://scripts/style.gd").dress_other(self, "circle")      # its building style's lamp tint, sound bed and echo (FWI-325)
 	if not Slot.has(self, "--noshadowmerge"):
 		var shadows = load("res://scripts/shadow_merge.gd").new()      # the still pieces cast their shadows together
 		add_child(shadows)
@@ -155,6 +160,9 @@ func _ready() -> void:
 		add_child(load("res://scripts/sight_check.gd").new())
 	if Slot.has(self, "--spintest"):
 		add_child(load("res://scripts/spin_check.gd").new())
+	for a in Slot.args(self):
+		if a == "--girlskisstest" or a.begins_with("--girlskisstest="):
+			add_child(load("res://scripts/girls_kiss_check.gd").new())
 	if Slot.has(self, "--test"):
 		add_child(load("res://scripts/check.gd").new())
 	if Slot.has(self, "--sweeptest"):

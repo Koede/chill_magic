@@ -109,7 +109,7 @@ func _look_through() -> void:
 func release() -> void:
 	var me = room.player
 	me.held = false
-	me.fov = room.data.fov
+	Settings.home_view(me, room.data.fov)
 	mask.visible = false
 	info.visible = false
 	(room.nodes[room.data.named.scope] as Node3D).visible = true
@@ -257,7 +257,7 @@ func check(t: Node) -> void:
 		await t.frames(3)
 		t.ok("the mouse nudges the telescope", before.angle_to(tube.global_basis.z) > 0.02)
 		await t.tap(KEY_E)
-		t.ok("E leaves the eyepiece", not me.held and me.fov == room.data.fov)
+		t.ok("E leaves the eyepiece", not me.held and absf(me.fov - Settings.view_fov(room.data.fov)) < 0.01)
 	room.set_mood(2)
 	me.pitch = 0.9
 	await t.wait(2.0)

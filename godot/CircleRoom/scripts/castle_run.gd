@@ -9,6 +9,7 @@ extends Node3D
 
 const Castle := preload("res://scripts/castle.gd")
 const Below := preload("res://scripts/castle_run_library.gd")
+const WalkWith := preload("res://scripts/walk_with.gd")
 const BODY := 0.26
 const SWING := 105.0                  # how far the blue door swings, into the hallway
 const HINGE := Vector2(-0.04, 0.585)
@@ -908,6 +909,8 @@ func use(id: String) -> void:
 			var d: Dictionary = run.doors[id.get_slice(":", 1)]
 			if id != "run:far":
 				me.hands.sound("door_creak_open.ogg", -8.0)
+			if followers.has("elenwe") and followers.elenwe.phase == "with":      # she walks the rest of the castle with you (companion_walk.gd)
+				WalkWith.begin(room)
 			Castle.travel(room, d.to)
 		"run:charms", "run:west":
 			var d: Dictionary = run.doors[id.get_slice(":", 1)]
@@ -1067,6 +1070,12 @@ func _arrive() -> void:
 	me.floor_y = floor_y
 	hall.visible = true
 	me._process(0.0)
+	if WalkWith.on(room) and room.folk != null and room.folk.figures.has("elenwe"):      # she came with you: at your heel in the hallway too
+		var g: Dictionary = room.folk.figures.elenwe
+		g.mode = "hall"
+		g.path = []
+		g.at = me.pos - Vector2(-sin(me.yaw), -cos(me.yaw)) * 1.2
+		followers["elenwe"] = {"path": [], "phase": "with"}
 
 # ---------------------------------------------------------------- each frame
 func _process(dt: float) -> void:

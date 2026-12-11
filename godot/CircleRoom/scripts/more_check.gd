@@ -112,10 +112,36 @@ func _lap_shot() -> void:
 	cam.queue_free()
 	room.player.current = true
 
+# the greeting at the door has no hug in it (a hug only when you ask, Forest 11 Dec 2026): how near their hands and
+# heads come to your eyes, and whether each waves
+var door := {"on": false, "hand": 10.0, "head": 10.0, "waved": {}}
+func _watch_door() -> void:
+	var eye: Vector3 = room.player.global_position
+	for who in ["elenwe", "juniper"]:
+		var f: Dictionary = room.folk.figures[who]
+		door.head = minf(door.head, t.head_of(who).distance_to(eye))
+		if f.hand_w.R > 0.5 or f.hand_w.L > 0.5:
+			door.waved[who] = true
+		for b in ["J_Bip_L_Hand", "J_Bip_R_Hand"]:
+			var i: int = f.skel.find_bone(b)
+			if i >= 0:
+				door.hand = minf(door.hand, (f.skel.global_transform * f.skel.get_bone_global_pose(i).origin).distance_to(eye))
+
+func door_greet(name_: String) -> void:
+	door = {"on": true, "hand": 10.0, "head": 10.0, "waved": {}}
+	await moment(name_, t.greet, 80.0, 1.6, true)
+	door.on = false
+	ok(name_ + ": they come over to say hello", door.head < 2.0, "%.2f m, nearest head to your eyes" % door.head)
+	ok(name_ + ": no hug, their hands never come to you", door.hand > 0.7, "%.2f m, nearest hand to your eyes" % door.hand)
+	ok(name_ + ": each waves hello", door.waved.size() == 2, door.waved.keys())
+	ok(name_ + ": no talk of hugging", not seen.any(func(l): return t.HUG_WORDS.any(func(w): return w in l.to_lower())), seen)
+
 var answered := 0.0
 func _process(dt: float) -> void:
 	if t == null:
 		return
+	if door.on:
+		_watch_door()
 	if game:
 		_watch_game()
 	if t.safety_open:
@@ -201,7 +227,7 @@ func _ready() -> void:
 	var me = room.player
 	stand()
 	# the first time through the door
-	await moment("greet_first", t.greet, 60.0, 1.6, true)
+	await door_greet("greet_first")
 	ok("first greeting counted", t.memory.visits == 1 and t.memory.elenwe.love > 0, [t.memory.visits, t.memory.elenwe.love])
 	await home()
 	# tell them things
@@ -229,7 +255,7 @@ func _ready() -> void:
 	t.asked = false
 	seen = []
 	stand()
-	await moment("greet_back", t.greet, 80.0, 1.6, true)
+	await door_greet("greet_back")
 	ok("they ask after your day", was != "" and heard_line(str(t.data.after[was].q).left(30)), was)
 	t.asked = false
 	seen = []
