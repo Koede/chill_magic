@@ -690,3 +690,82 @@ func _plate(outline: PackedVector2Array, depth: float) -> ArrayMesh:
 				st.add_vertex(quad[k])
 	return st.commit()
 
+
+# ---- leaded stone windows (the Gull Turret, the Attic Loft)
+
+var dressed_stone: StandardMaterial3D
+var lead_came: StandardMaterial3D
+var pane_glass: StandardMaterial3D
+
+## the glazing's materials: dressed stone for the reveals and mullions (tinted), lead for the cames, and clear glass
+## with no diffuse at all (only its reflection shows: a lit diffuse made a grey veil over the night)
+func glazing_materials(stone_tint := Color("f2efe8")) -> void:
+	dressed_stone = world(Kit.pbr("dressed_stone", stone_tint, 0.9, 0.9, 0.0, 0.85))
+	lead_came = Kit.pbr("cast_iron", Color("6a6e72"), 0.3, 0.5, 0.6, 0.5)
+	pane_glass = StandardMaterial3D.new()
+	pane_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane_glass.albedo_color = Color(0.0, 0.0, 0.0, 0.08)
+	pane_glass.roughness = 0.04
+	pane_glass.metallic_specular = 0.6
+	pane_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	no_shadow[pane_glass] = true
+
+## a stone-mullioned window through a wall's hole u0..u1, sill..head: dressed-stone jambs, head and outer sill, an oak
+## inner sill board, mullions into lights about 0.7 wide and a transom, each light leaded (glazing_materials() first)
+func leaded_window(wall: String, u0: float, u1: float, sill: float, head: float, depth := 0.32, transom := -1.0) -> void:
+	var f := frame(wall)
+	# the reveal: dressed-stone jambs, a stone head and an outer sill that sheds the rain
+	for s in [0, 1]:
+		var u: float = u0 if s == 0 else u1
+		var du := 0.14 if s == 0 else -0.14
+		wspan(dressed_stone, f, Vector3(minf(u, u + du), sill, -depth), Vector3(maxf(u, u + du), head, 0.02), 0.01)
+	wspan(dressed_stone, f, Vector3(u0, head - 0.16, -depth), Vector3(u1, head, 0.02), 0.01)
+	wspan(dressed_stone, f, Vector3(u0 - 0.04, sill - 0.08, -depth - 0.08), Vector3(u1 + 0.04, sill, -0.12), 0.012)
+	wspan(oak, f, Vector3(u0 - 0.06, sill - 0.04, -0.14), Vector3(u1 + 0.06, sill, 0.05), 0.008)      # the inner sill board
+	var a := u0 + 0.14
+	var b := u1 - 0.14
+	# stone mullions into lights about 0.7 wide, and a transom
+	var lights := maxi(1, roundi((b - a) / 0.72))
+	var lw := (b - a) / lights
+	var glass_w := -0.2
+	for k in range(1, lights):
+		var u := a + k * lw
+		wspan(dressed_stone, f, Vector3(u - 0.05, sill, -0.27), Vector3(u + 0.05, head - 0.16, -0.1), 0.008)
+	var tr := transom if transom > 0.0 else sill + (head - sill) * 0.68
+	wspan(dressed_stone, f, Vector3(a, tr - 0.05, -0.27), Vector3(b, tr + 0.05, -0.1), 0.008)
+	for k in lights:
+		var l0 := a + k * lw + (0.05 if k > 0 else 0.0)
+		var l1 := a + (k + 1) * lw - (0.05 if k < lights - 1 else 0.0)
+		for band in [[sill, tr - 0.05], [tr + 0.05, head - 0.16]]:
+			leaded_light(f, l0, l1, band[0], band[1], glass_w)
+
+## one light of leaded glass between u0..u1, v0..v1, in the plane w: the pane, its lead frame, and diamond quarries
+func leaded_light(f: Transform3D, u0: float, u1: float, v0: float, v1: float, w: float) -> void:
+	wspan(pane_glass, f, Vector3(u0, v0, w - 0.003), Vector3(u1, v1, w + 0.003), 0.0)
+	for e in [[Vector3(u0, v0, w), Vector3(u1, v0, w)], [Vector3(u0, v1, w), Vector3(u1, v1, w)], [Vector3(u0, v0, w), Vector3(u0, v1, w)], [Vector3(u1, v0, w), Vector3(u1, v1, w)]]:
+		rod(lead_came, f * e[0], f * e[1], 0.008, 6)
+	# the diamond lattice: two families of lines at about 60 degrees, clipped to the light
+	var step := 0.15
+	var k := 1.7      # rise over run of the lattice lines
+	for dir in [1.0, -1.0]:
+		var c := -10.0
+		while c < 10.0:
+			# line v = v0 + dir * k * (u - (u0 + c)), clipped
+			var pts := []
+			for u in [u0, u1]:
+				var v: float = v0 + dir * k * (u - (u0 + c))
+				if v >= v0 - 0.0001 and v <= v1 + 0.0001:
+					pts.append(Vector2(u, v))
+			for v in [v0, v1]:
+				var u: float = u0 + c + (v - v0) / (dir * k)
+				if u >= u0 - 0.0001 and u <= u1 + 0.0001:
+					pts.append(Vector2(u, v))
+			if pts.size() >= 2:
+				var p0: Vector2 = pts[0]
+				var p1: Vector2 = pts[0]
+				for p in pts:
+					if p.distance_to(p0) > p1.distance_to(p0):
+						p1 = p
+				if p0.distance_to(p1) > 0.02:
+					rod(lead_came, f * Vector3(p0.x, p0.y, w), f * Vector3(p1.x, p1.y, w), 0.0035, 4)
+			c += step
