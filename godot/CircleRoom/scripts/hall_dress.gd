@@ -604,3 +604,89 @@ func south_window(wx: float, half: float, sill: float, head: float, seat := true
 func sky_tick() -> void:
 	if pane_mat != null:
 		WindowSky.apply(pane_mat, hour(), RainyDay.raining())
+
+# ---------------------------------------------------------------- shapes from functions (Moonwell, Gull Turret)
+
+## a surface from f(u, v) -> Vector3 on an nu x nv grid (u closes on itself when wrap), its normals worked out from the
+## surface and turned away from `mid`, every triangle wound to face the same way as its normals
+func surf(f: Callable, nu: int, nv: int, mid: Vector3, wrap := true) -> ArrayMesh:
+	var cols := nu if wrap else nu + 1
+	var P := []
+	for j in nv + 1:
+		for i in cols:
+			P.append(f.call(float(i) / nu, float(j) / nv))
+	var N := []
+	for j in nv + 1:
+		for i in cols:
+			var il := (i + cols - 1) % cols if wrap else maxi(i - 1, 0)
+			var ir := (i + 1) % cols if wrap else mini(i + 1, cols - 1)
+			var du: Vector3 = P[j * cols + ir] - P[j * cols + il]
+			var dv: Vector3 = P[mini(j + 1, nv) * cols + i] - P[maxi(j - 1, 0) * cols + i]
+			var n := du.cross(dv)
+			var p: Vector3 = P[j * cols + i]
+			if n.length_squared() < 1e-12:
+				n = p - mid
+			if n.dot(p - mid) < 0.0:
+				n = -n
+			N.append(n.normalized())
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in nv:
+		for i in nu:
+			var i2 := (i + 1) % cols if wrap else i + 1
+			var a := j * cols + i
+			var b := j * cols + i2
+			var c := (j + 1) * cols + i
+			var d := (j + 1) * cols + i2
+			for tri in [[a, b, d], [a, d, c]]:
+				var p0: Vector3 = P[tri[0]]
+				var p1: Vector3 = P[tri[1]]
+				var p2: Vector3 = P[tri[2]]
+				var g := (p1 - p0).cross(p2 - p0)
+				if g.length_squared() < 1e-14:
+					continue
+				var order: Array = tri
+				if g.dot(N[tri[0]] + N[tri[1]] + N[tri[2]]) > 0.0:      # Godot's front faces wind clockwise: their cross product points in
+					order = [tri[0], tri[2], tri[1]]
+				for k in order:
+					st.set_normal(N[k])
+					st.set_uv(Vector2(float(k % cols) / nu, float(k / cols) / nv))
+					st.add_vertex(P[k])
+	return st.commit()
+
+## a flat shape `outline` (a closed loop in the x/y plane) made solid `depth` deep, standing on z 0..depth
+func _plate(outline: PackedVector2Array, depth: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tris := Geometry2D.triangulate_polygon(outline)
+	for side in [0.0, depth]:
+		for i in range(0, tris.size(), 3):
+			var ids := [tris[i], tris[i + 1], tris[i + 2]]
+			var p0 := outline[ids[0]]
+			var p1 := outline[ids[1]]
+			var p2 := outline[ids[2]]
+			var up := (p1 - p0).cross(p2 - p0) > 0.0
+			var front: bool = side > 0.0
+			var order := [0, 1, 2] if up != front else [0, 2, 1]
+			for o in order:
+				var q := outline[ids[o]]
+				st.set_normal(Vector3(0, 0, 1) if front else Vector3(0, 0, -1))
+				st.add_vertex(Vector3(q.x, q.y, side))
+	var n := outline.size()
+	var ccw := 0.0
+	for i in n:
+		ccw += outline[i].cross(outline[(i + 1) % n])
+	for i in n:
+		var a := outline[i]
+		var b := outline[(i + 1) % n]
+		var out := Vector3(b.y - a.y, a.x - b.x, 0.0).normalized() * (1.0 if ccw > 0.0 else -1.0)
+		var quad := [Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b.x, b.y, depth), Vector3(a.x, a.y, depth)]
+		for tri in [[0, 1, 2], [0, 2, 3]]:
+			var p0: Vector3 = quad[tri[0]]
+			var g: Vector3 = (quad[tri[1]] - p0).cross(quad[tri[2]] - p0)
+			var order: Array = tri if g.dot(out) < 0.0 else [tri[0], tri[2], tri[1]]
+			for k in order:
+				st.set_normal(out)
+				st.add_vertex(quad[k])
+	return st.commit()
+
