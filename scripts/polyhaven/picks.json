@@ -380,6 +380,48 @@
    "long_white_tiles",
    "bathhouse",
    "white glazed wall tiles for the bath dado"
+  ],
+  [
+   "polyhaven-textures-stone-2",
+   "marble_01",
+   "circle room",
+   "the fireplace mantel shelf and hearth slab"
+  ],
+  [
+   "polyhaven-textures-stone-4",
+   "sandstone_cracks",
+   "circle room, arches",
+   "dressed sandstone: the chimneypiece and the arch stones"
+  ],
+  [
+   "polyhaven-textures-brick-and-block-2",
+   "herringbone_brick",
+   "circle room",
+   "the firebox back, laid herringbone"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "caban",
+   "circle room",
+   "the closet's cloaks and coat (a heavy wool coating)"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "poly_wool_herringbone",
+   "circle room",
+   "the closet's jacket and waistcoat"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "crepe_satin",
+   "circle room",
+   "the closet's dress"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "jersey_melange",
+   "circle room",
+   "the closet's jumper, cap, scarf and folded jumpers"
   ]
  ]
 }

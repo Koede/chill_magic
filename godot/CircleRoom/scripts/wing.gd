@@ -228,6 +228,7 @@ func _ready() -> void:
 		residents.setup(self, id)
 	_discoveries()
 	Castle.enter(self)
+	load("res://scripts/fine_arch.gd").room(self)      # the open arches dressed in cut stone (fine_arch.gd; --plainarches to compare)
 	load("res://scripts/arch_way.gd").add_to(self)      # open arches: the room beyond seen, and walked into with no card
 	Journal.place(self, id, data.title)      # the first time in here is the first line of its page in your journal
 	var walker_with: Node = load("res://scripts/companion_walk.gd").new()      # Elenwë, if she is walking the castle with you

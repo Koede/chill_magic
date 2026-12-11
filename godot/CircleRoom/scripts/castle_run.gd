@@ -1058,10 +1058,10 @@ func _arrive() -> void:
 	var ref: String = vp.get_meta("castle_arrive", "")
 	if ref.get_slice("/", 0) != run["in"]:
 		return
-	vp.remove_meta("castle_arrive")
 	var d: Dictionary = Castle.door(ref)
 	if not d.has("run"):
-		return
+		return      # not one of the hallway's doors (the closet's hatch, closet_dress.gd): left for its own
+	vp.remove_meta("castle_arrive")
 	var a: Array = run.doors[d.run].arrive
 	me.up = false
 	me.pos = plan(a[0], a[1])
