@@ -48,6 +48,22 @@ func _ready() -> void:
 		["books", c * Vector3(0.25, 1.4, 1.6), c * Vector3(0, 1.15, 2.4), 55.0],
 		["room", B.C + Vector3(1.1, 1.62, -0.4), t * Vector3(0, 0.9, 2.2), 80.0],
 	]
+	if Slot.has(self, "--closet"):      # the walk-in closet (bearing 90): its rail of clothes, hat shelf, mirror and attic hatch
+		var k := B.frame(90, B.C)
+		views = [
+			["closet", k * Vector3(0.05, 1.55, 1.45), k * Vector3(-0.05, 1.15, 3.5), 75.0],
+			["rail", k * Vector3(0.35, 1.5, 2.35), k * Vector3(-0.6, 1.05, 3.05), 65.0],
+			["hatch", k * Vector3(0.15, 1.45, 2.75), k * Vector3(0.2, 1.15, 3.85), 65.0],
+			["shelf", k * Vector3(-0.3, 1.45, 2.6), k * Vector3(0.7, 1.3, 3.0), 65.0],
+		]
+		var inv := k.affine_inverse()
+		for mi in room.find_children("*", "MeshInstance3D", true, false):
+			if not mi.is_visible_in_tree():
+				continue
+			var bx: AABB = mi.global_transform * mi.get_aabb()
+			var c3: Vector3 = inv * bx.get_center()
+			if c3.z > 2.15 and c3.z < 3.95 and absf(c3.x) < 0.9 and c3.y < 2.3:
+				print("CLOSET %s %s at %.3v size %.3v" % [mi.name, mi.get_path(), c3, bx.size])
 	for v in views:
 		var cam := Camera3D.new()
 		cam.fov = v[3]

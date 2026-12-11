@@ -398,6 +398,30 @@
    "herringbone_brick",
    "circle room",
    "the firebox back, laid herringbone"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "caban",
+   "circle room",
+   "the closet's cloaks and coat (a heavy wool coating)"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "poly_wool_herringbone",
+   "circle room",
+   "the closet's jacket and waistcoat"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather",
+   "crepe_satin",
+   "circle room",
+   "the closet's dress"
+  ],
+  [
+   "polyhaven-textures-textiles-and-leather-2",
+   "jersey_melange",
+   "circle room",
+   "the closet's jumper, cap, scarf and folded jumpers"
   ]
  ]
 }

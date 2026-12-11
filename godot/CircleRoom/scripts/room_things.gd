@@ -65,6 +65,10 @@ func setup(r) -> void:
 	nook = load("res://scripts/room_nook.gd").new()
 	add_child(nook)
 	nook.setup(self)
+	if not Slot.has(room, "--nofine"):      # the walk-in closet made properly: its clothes, hat shelf and the hatch up to the attic
+		var closet = load("res://scripts/closet_dress.gd").new()
+		add_child(closet)
+		closet.setup(self)
 	# the two things on the desk
 	for t in [["letter", recess(0, -0.19, 0.8, 2.53), "read the letter"], ["journal", recess(0, 0.14, 0.8, 2.53), "open the journal"]]:
 		var which: String = t[0]

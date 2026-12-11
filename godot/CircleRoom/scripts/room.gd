@@ -95,6 +95,9 @@ func _ready() -> void:
 	together.music.bus = &"Music"
 	if Slot.has(self, "--phototest"):
 		add_child(load("res://scripts/photo_check.gd").new())
+	if Slot.has(self, "--closettest") and not get_viewport().has_meta("closet_check"):      # the walk-in closet: its clothes, the mirror's drawing and the hatch to the attic
+		get_viewport().set_meta("closet_check", true)      # once: it follows you up the hatch and back down
+		add_child(load("res://scripts/closet_check.gd").new())
 	if Slot.has(self, "--thingstest"):
 		add_child(load("res://scripts/things_check.gd").new())
 	var sky = load("res://scripts/sky.gd").new()      # weather, the hour, the world outside, and the cracks closed up

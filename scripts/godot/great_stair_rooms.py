@@ -285,7 +285,9 @@ def wire(rooms):
         rooms[rid]["doors"] = list(rooms[rid]["doors"]) + [d for d in doors if d[0] not in have]
     # the Attic Loft's hatch led to a bedroom with no hatch: it comes down to the Attic Landing instead
     a = rooms["attic"]
-    a["doors"] = [("bedroom", "n", 1.6, "climb down the ladder", "entrance-hall/attic_loft", "climb down to the Attic Landing", "The Great Stair")]
+    a["doors"] = [("bedroom", "n", 1.6, "climb down the ladder", "entrance-hall/attic_loft", "climb down to the Attic Landing", "The Great Stair"),
+                  # and the hatch over your closet (closet_dress.gd, 11 Dec 2026: Forest wanted it to lead somewhere): down into Wren Tower
+                  ("hatch", "s", 1.5, "lift the hatch over your closet", "circle/hatch", "climb down through the hatch to your room", "Your room")]
     a["where"] = "Off the Great Stair's Attic Landing, under the roof ridge"
 
 
@@ -355,6 +357,8 @@ def merge(c, open_spot=None, out=None):
     w.pop("closed", None)
     w.update(dict(to="entrance-hall/wren_library", sign="The Great Stair", arrive=[16.2, 0.75, -1]))
     rooms["circle"]["doors"]["run_west"] = dict(run="west")
+    rooms["attic"]["doors"]["hatch"].update(wide=0.8, high=1.05)      # a low hatch in the loft's south wall, not a full door
+    rooms["circle"]["doors"]["hatch"] = dict(kind="door", to="attic/hatch", note="the closet's attic hatch (closet_dress.gd): its E goes up, and coming down you land in the closet")
     # the study (exported from web/study): a door it never had, in its east wall, onto the stair's Coat Landing
     rooms["study"]["doors"]["great_stair"] = dict(add=True, live=True, thing="walk through to the Great Stair", to="entrance-hall/coat_study",
                                                   label="walk through to the Great Stair", build=[4.97, 0.0, 3.9, -90], wide=1.5, high=2.6,

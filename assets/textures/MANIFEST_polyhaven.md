@@ -44,3 +44,9 @@ Every folder is a full PBR set for reflections: `albedo.jpg`, `normal.jpg` (Open
 | `marble_01/` | circle room | limestone flags: the hearth slab, the hearthstone and the mantel shelf (Godot, hearth_dress.gd). | Rob Tuytel | [polyhaven.com/a/marble_01](https://polyhaven.com/a/marble_01) |
 | `sandstone_cracks/` | circle room, arches | fine sandstone. Recoloured copy: `dressed_stone/`, the chimneypiece and the dressed arches (fine_arch.gd). | Rob Tuytel | [polyhaven.com/a/sandstone_cracks](https://polyhaven.com/a/sandstone_cracks) |
 | `herringbone_brick/` | circle room | the firebox's sooty herringbone back and cheeks. | Rob Tuytel | [polyhaven.com/a/herringbone_brick](https://polyhaven.com/a/herringbone_brick) |
+| `caban/` | circle room | the closet's cloaks and the long coat (closet_dress.gd). | Poly Haven (author on the asset page) | [polyhaven.com/a/caban](https://polyhaven.com/a/caban) |
+| `poly_wool_herringbone/` | circle room | the closet's jacket and waistcoat. | Poly Haven (author on the asset page) | [polyhaven.com/a/poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) |
+| `rough_linen/` | circle room | the closet's shirt and robe. | Poly Haven (author on the asset page) | [polyhaven.com/a/rough_linen](https://polyhaven.com/a/rough_linen) |
+| `crepe_satin/` | circle room | the closet's dress. | Poly Haven (author on the asset page) | [polyhaven.com/a/crepe_satin](https://polyhaven.com/a/crepe_satin) |
+| `jersey_melange/` | circle room | the closet's jumper, knitted cap, scarf and folded jumpers. | Poly Haven (author on the asset page) | [polyhaven.com/a/jersey_melange](https://polyhaven.com/a/jersey_melange) |
+| `velour_velvet/` | circle room | the closet's bench cushion and the felt hat. | Poly Haven (author on the asset page) | [polyhaven.com/a/velour_velvet](https://polyhaven.com/a/velour_velvet) |
