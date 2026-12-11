@@ -93,6 +93,10 @@ func _ready() -> void:
 	add_child(photo)
 	photo.setup(self, album)
 	together.music.bus = &"Music"
+	if Slot.has(self, "--fpslog"):
+		add_child(load("res://scripts/perf_log.gd").new())      # frame rate from the dearest places (dev tool)
+	if Slot.has(self, "--viewshots"):
+		add_child(load("res://scripts/view_shots.gd").new())      # pictures from your own eyes (dev tool)
 	if Slot.has(self, "--phototest"):
 		add_child(load("res://scripts/photo_check.gd").new())
 	if Slot.has(self, "--thingstest"):

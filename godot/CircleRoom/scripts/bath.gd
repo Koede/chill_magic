@@ -75,6 +75,10 @@ func _ready() -> void:
 	mirror.setup(self)
 	if Slot.has(self, "--bath-test"):
 		add_child(load("res://scripts/bath_body_check.gd").new())
+	if Slot.has(self, "--viewshots"):
+		add_child(load("res://scripts/view_shots.gd").new())      # a picture from your own eyes (dev tool)
+	if Slot.has(self, "--fpslog"):
+		add_child(load("res://scripts/perf_log.gd").new())        # frame rate at the way in (dev tool)
 	pos = Vector2(data.spawn[0], data.spawn[2])
 	yaw = data.yaw
 	actors = preload("res://scripts/bath_folk.gd").new()

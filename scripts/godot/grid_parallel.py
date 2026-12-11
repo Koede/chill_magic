@@ -43,11 +43,11 @@ FEATURES = ["talk", "hug", "kiss", "pat", "dance", "walk", "bed", "tea", "stars"
             "lanterns", "roof", "curtains", "safety", "menu", "kissframe", "leave", "waltz", "wash", "mirror", "pipe", "tub"]
 WINGS = sorted(f.stem for f in (GAME / "scenes" / "wings").glob("*.tscn"))
 RHYTHM = ["entrance-hall", "dining-hall", "library"]      # the castle's day and night (scripts/rhythm_check.gd)
-CHECKS = (["web", "paritylist"] + [f"parity:{p}" for p in PARITY]
+CHECKS = (["web", "paritylist", "layout"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
-             "triggerstest", "hallwaytest", "castle", "rooftops", "audio", "fire", "weather", "weather:hall",
+             "triggerstest", "hallwaytest", "castle", "rooftops", "audio", "journal", "walkwith", "fire", "weather", "weather:hall",
              "eveningtest+ritual=story", "eveningtest+ritual=tea", "eveningtest+ritual=balcony", "eveningtest+ritual=afterbath", "eveningbathtest"]
           + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS] + [f"rhythm:{w}" for w in RHYTHM])
 IN_BATH = {"eveningbathtest", "bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
@@ -64,10 +64,14 @@ def what_to_run(name: str) -> tuple[str, str, list]:
         return "res://scripts/fire_check.gd", "", ["--firetest"]
     if name == "audio":
         return "res://scripts/audio_check.gd", "", ["--audiotest"]
+    if name == "journal":      # the desk journal: filled by what you find, in your voice, by room, blanks for the rest (journal_check.gd)
+        return "res://scripts/journal_check.gd", "", ["--journaltest"]
     if name == "rooftops":
         return "", "res://scenes/rooftops.tscn", ["--rooftest"]
     if name == "castle":
         return "", "res://scenes/wings/entrance-hall.tscn", ["--castletest"]
+    if name == "walkwith":      # Elenwë walking the castle with you: follows, waits, goes home (walk_with_check.gd)
+        return "", "res://scenes/wings/entrance-hall.tscn", ["--walkwithtest", "--walkwith"]
     if name.startswith("rhythm:"):      # a day and a night in one room: candles, lights out, the people in bed
         return "", f"res://scenes/wings/{name[7:]}.tscn", ["--rhythmtest", f"--room={name[7:]}"]
     if name == "weather":      # the castle's one sky, the library's sky panel, seasons and snow (weather_check.gd)
@@ -91,6 +95,8 @@ def command_for(name: str) -> list:
         return ["node", "scripts/godot/extract_web_parity.mjs", "--check"]
     if name == "paritylist":      # data/parity.json is complete and docs/godot_parity.md is made from it
         return [sys.executable, "scripts/godot/parity_list.py", "--check"]
+    if name == "layout":      # the castle's doors, arrivals and ways back (data/castle.json, layout_check.py)
+        return [sys.executable, "scripts/godot/layout_check.py"]
     script, scene, flags = what_to_run(name)
     # no film of every tenth of a second per process (they would overwrite each other): each check takes its own pictures
     flags = [*flags, "--photos=0"]
@@ -109,7 +115,7 @@ def run(name: str, round_: int) -> tuple[str, int, list]:
     direct = "--direct" in sys.argv
     try:
         result = subprocess.run(command_for(name), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                timeout=900 if direct or name in ("web", "paritylist") else None)      # in the grid, grid_run keeps the time
+                                timeout=900 if direct or name in ("web", "paritylist", "layout") else None)      # in the grid, grid_run keeps the time
     except subprocess.TimeoutExpired:
         return name, 0, [(1, "stopped without finishing (timeout)")]
     out = result.stdout + ("\n" + result.stderr if direct else "")      # the engine's own errors come on the other stream
@@ -169,7 +175,7 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
     unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in OPTIONS and not re.fullmatch(r"--jobs=[1-9]", a)]
-    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:")) or a in ("web", "paritylist", "audio", "fire", "castle", "rooftops", "weather", "weather:hall")
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:")) or a in ("web", "paritylist", "layout", "audio", "journal", "walkwith", "fire", "castle", "rooftops", "weather", "weather:hall")
                                         or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")
@@ -205,7 +211,7 @@ def main() -> int:
     round_ = 2 if "--rerun-failed" in sys.argv else 1
     tested = version()
     print(f"{len(todo)} checks: {', '.join(todo)}", flush=True)
-    if direct and any(name not in ("web", "paritylist") for name in todo):      # the data checks need no engine
+    if direct and any(name not in ("web", "paritylist", "layout") for name in todo):      # the data checks need no engine
         subprocess.run([os.environ.get("GODOT", "godot"), "--headless", "--path", str(GAME), "--import"], capture_output=True, timeout=900)
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         for done in as_completed([pool.submit(run, name, round_) for name in todo]):
