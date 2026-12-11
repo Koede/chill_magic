@@ -32,8 +32,8 @@ static func hearth(parent: Node3D, t: Transform3D) -> Node3D:
 	g.name = "Hearth"
 	parent.add_child(g)
 	g.global_transform = t
-	var stone := Kit.pbr("dressed_stone", Color(0.97, 0.94, 0.88), 0.8, 0.7, 0.0, 0.9)
-	var stone_lo := Kit.pbr("dressed_stone", Color(0.86, 0.82, 0.76), 0.8, 0.8, 0.0, 0.95)
+	var stone := Kit.pbr("dressed_stone", Color(0.97, 0.94, 0.88), 0.35, 0.3, 0.0, 0.85)
+	var stone_lo := Kit.pbr("dressed_stone", Color(0.86, 0.82, 0.76), 0.35, 0.4, 0.0, 0.9)
 	var slab := Kit.pbr("marble_01", Color(0.92, 0.9, 0.86), 1.6, 0.6, 0.0, 0.55)
 	var brick := Kit.pbr("herringbone_brick", Color(0.78, 0.66, 0.6), 0.55, 1.0, 0.0, 1.0)
 	var soot := Kit.pbr("herringbone_brick", Color(0.32, 0.27, 0.25), 0.55, 1.0, 0.0, 1.0)
@@ -62,8 +62,7 @@ static func hearth(parent: Node3D, t: Transform3D) -> Node3D:
 		var mid := (a + b) / 2.0
 		var cheek := Kit.put(g, Kit.block(Vector3(0.03, OPEN_TOP - floor_y, a.distance_to(b)), 0.003), brick, Vector3(mid.x + s * 0.015, (OPEN_TOP + floor_y) / 2.0, mid.z), "fire cheek")
 		cheek.rotation.y = atan2(b.x - a.x, b.z - a.z)
-	var throat := Kit.put(g, Kit.block(Vector3(OPEN_HALF * 2.0 + 0.04, 0.02, BACK - FRONT + 0.02), 0.002), Kit.flat(Color(0.03, 0.025, 0.02), 1.0), Vector3(0, OPEN_TOP + 0.02, (FRONT + BACK) / 2.0))
-	throat.rotation.x = -0.35
+	Kit.put(g, Kit.block(Vector3(OPEN_HALF * 2.0, 0.02, BACK - FRONT - 0.06), 0.0), Kit.flat(Color(0.03, 0.025, 0.02), 1.0), Vector3(0, OPEN_TOP + 0.012, (FRONT + 0.06 + BACK) / 2.0), "throat")
 	# the cast iron fireback: an arched plate with a raised border and a sun in the middle
 	var plate := PackedVector2Array([Vector2(-0.2, floor_y + 0.01), Vector2(0.2, floor_y + 0.01)])
 	for k in 13:
@@ -81,7 +80,7 @@ static func hearth(parent: Node3D, t: Transform3D) -> Node3D:
 		Kit.put(g, Kit.lathe(PackedVector2Array([Vector2(0.03, 0), Vector2(0.03, 0.01), Vector2(0.012, 0.03), Vector2(0.012, 0.15), Vector2(0.02, 0.17), Vector2(0.012, 0.19), Vector2(0.0, 0.19)]), 12), iron, Vector3(x, floor_y, 2.39))
 		Kit.put(g, Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.02, 0.006), Vector2(0.024, 0.022), Vector2(0.018, 0.036), Vector2(0.0, 0.042)]), 14), brass, Vector3(x, floor_y + 0.19, 2.39))
 	# the logs: split oak across the firedogs, their cut ends charred, and the embers glowing under them
-	var bark := Kit.pbr("rough_pine_door", Color(0.42, 0.33, 0.27), 0.35, 1.0, 0.0, 1.0)
+	var bark := Kit.pbr("rough_pine_door", Color(0.24, 0.17, 0.13), 0.25, 1.0, 0.0, 1.0)
 	var char_ := Kit.flat(Color(0.05, 0.035, 0.03), 0.95)
 	var logs := [[Vector3(0.0, floor_y + 0.12, 2.47), 0.052, 0.56, 0.08], [Vector3(0.02, floor_y + 0.125, 2.6), 0.058, 0.6, -0.06], [Vector3(-0.03, floor_y + 0.2, 2.54), 0.045, 0.5, 0.15]]
 	for l in logs:
@@ -98,12 +97,12 @@ static func hearth(parent: Node3D, t: Transform3D) -> Node3D:
 			cap.reparent(lg, false)
 			cap.position = Vector3(0, s * (half + 0.001), 0)
 			cap.rotation.x = 0.0 if s > 0 else PI
-	var ember := Kit.flat(Color(1.0, 0.36, 0.08), 0.8, 0.0, 2.6)
+	var ember := Kit.flat(Color(0.75, 0.2, 0.04), 0.9, 0.0, 1.1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 135
 	for i in 18:
 		var e := Kit.put(g, Kit.block(Vector3(rng.randf_range(0.02, 0.045), rng.randf_range(0.012, 0.022), rng.randf_range(0.02, 0.04)), 0.005),
-			ember if i % 3 != 0 else char_, Vector3(rng.randf_range(-0.2, 0.2), floor_y + 0.016, rng.randf_range(2.42, 2.64)), "ember")
+			ember if i % 2 == 0 else char_, Vector3(rng.randf_range(-0.2, 0.2), floor_y + 0.016, rng.randf_range(2.42, 2.64)), "ember")
 		e.rotation.y = rng.randf() * TAU
 		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# the chimneypiece: on each side a base, a pilaster with a sunk panel, and a carved console under the shelf

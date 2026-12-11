@@ -87,8 +87,8 @@ static func _unring(r: Node3D, face: Transform3D, w: float, h: float) -> Array:
 ## The surround of an opening `w` wide and `h` high (a round head if `round`), on a wall face: x across, y up from the
 ## floor, z out into the room. Built under `g`.
 static func dress(g: Node3D, w: float, h: float, round_: bool, c: Color) -> void:
-	var stone := Kit.pbr("dressed_stone", c, 0.9, 0.7, 0.0, 0.92)
-	var dark := Kit.pbr("dressed_stone", c.darkened(0.42), 0.9, 0.5, 0.0, 1.0)     # the mortar behind the joints
+	var stone := Kit.pbr("dressed_stone", c, 0.4, 0.35, 0.0, 0.88)
+	var dark := Kit.pbr("dressed_stone", c.darkened(0.42), 0.4, 0.4, 0.0, 1.0)     # the mortar behind the joints
 	var half := w / 2.0
 	var r := minf(half, h) if round_ else 0.0
 	var spring := h - r if round_ else h
