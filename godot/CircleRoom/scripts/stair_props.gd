@@ -44,7 +44,7 @@ static func painted(c: Color, rough := 0.5, metal := 0.25) -> StandardMaterial3D
 
 ## a pot-bellied stove: three feet, a base plate, the cast belly with its bands, a firebox door with a mica window that
 ## shows the fire, the copper kettle on the top plate, and the stovepipe up and back into the wall
-static func stove(hd, g: Node3D) -> void:
+static func stove(hd, g: Node3D, back := 0.55) -> void:
 	var iron = hd.iron
 	for k in 3:
 		var a := TAU * k / 3.0 + PI / 2.0
@@ -90,8 +90,8 @@ static func stove(hd, g: Node3D) -> void:
 		hd.rod(iron, last, p, pr, 16)
 		hd.turned(iron, PackedVector2Array([Vector2(0.0, -0.01), Vector2(pr + 0.004, -0.01), Vector2(pr + 0.004, 0.01), Vector2(0.0, 0.01)]), p, 16, Basis(Vector3(1, 0, 0), -a))
 		last = p
-	hd.rod(iron, last, Vector3(0.0, last.y, -0.62), pr, 16)
-	hd.turned(iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.12, 0.012), Vector2(0.08, 0.02), Vector2(0.0, 0.02)]), Vector3(0.0, last.y, -0.52), 20, Basis(Vector3(1, 0, 0), PI / 2.0))
+	hd.rod(iron, last, Vector3(0.0, last.y, -back - 0.07), pr, 16)
+	hd.turned(iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.12, 0.012), Vector2(0.08, 0.02), Vector2(0.0, 0.02)]), Vector3(0.0, last.y, -back + 0.03), 20, Basis(Vector3(1, 0, 0), PI / 2.0))
 	var fire := OmniLight3D.new()
 	fire.light_color = Color(1.0, 0.5, 0.2)
 	fire.light_energy = 0.9
