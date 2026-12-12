@@ -20,6 +20,7 @@ const Style := preload("res://scripts/great_stair_style.gd")
 const Dress := preload("res://scripts/entrance_dress.gd")
 const HallDress := preload("res://scripts/hall_dress.gd")
 const Kit := preload("res://scripts/fine_kit.gd")
+const StairProps := preload("res://scripts/stair_props.gd")
 
 signal band_changed(old: int, now: int)
 
@@ -49,6 +50,7 @@ var blocks: Array = []     # the furniture on the landings, kept off: [{p: Vecto
 var t := 0.0
 var travelling := false
 var hall_arch := {}
+var breathers: Array = []      # Pip, asleep on the Kettle Landing
 var hd      # hall_dress.gd's joinery and PBR, for the lanterns, seats and the landing rooms' fittings (freed once built)
 
 func setup(r: Node3D) -> void:
@@ -588,10 +590,10 @@ func _lamps() -> void:
 	# iron lanterns (hall_dress.gd's, as in the East Hall and the alcoves): a candle in four panes of glass under a
 	# turned hat, hung on a real chain from the flight above
 	for l in L:
-		if l.id == "round" or l.get("crown", false):
+		if l.get("crown", false):
 			continue
 		var mid := (float(l.u0) + float(l.u1)) * 0.5
-		for k in 2:      # one over each landing, and one halfway up its flight
+		for k in 2:      # one over each landing, and one halfway up its flight (the Round Door's too, so its mat is not in the dark)
 			var y: float = float(l.y) + 2.3
 			var b := mid
 			if k == 1:
@@ -804,96 +806,14 @@ func _prop(l: Dictionary, th: Dictionary, at: Vector3) -> void:
 	g.position = Vector3(at.x, float(l.y), at.z)
 	g.rotation.y = deg_to_rad(-float(th.bearing))
 	add_child(g)
-	var oak := Castle.mat("oak")
-	var iron := Castle.mat("iron")
 	var keep := {"kettle": 0.5, "dresser": 0.55, "tea": 0.45, "herbs": 0.5, "lemon": 0.4, "cloaks": 0.35, "mirror": 0.25}
+	var back := {"dresser": -0.17, "cloaks": -0.3, "mirror": -0.25}      # how far towards the wall each stands from its spot
 	if keep.has(str(th.id)):
-		var c3: Vector3 = g.position + g.basis.z * (0.15 if str(th.id) in ["dresser", "cloaks", "mirror"] else 0.0)
+		var c3: Vector3 = g.position + g.basis.z * float(back.get(str(th.id), 0.0))
 		blocks.append({"p": Vector2(c3.x, c3.z), "r": keep[str(th.id)], "y": float(l.y)})
-	match str(th.id):
-		"kettle":      # a pot-belly stove with the kettle on it
-			var stove := Castle.lathe([Vector2(0, 0), Vector2(0.28, 0), Vector2(0.34, 0.3), Vector2(0.32, 0.75), Vector2(0.22, 0.85), Vector2(0, 0.86)], 18)
-			Castle.part(g, stove, iron)
-			Castle.rod(g, Vector3(0, 0.85, 0), Vector3(0, 2.1, 0), 0.07, iron, 10)
-			Castle.rod(g, Vector3(0, 2.1, 0), Vector3(0, 2.1, -0.75), 0.07, iron, 10)      # and into the wall
-			var glow := Castle.plain(Color(1.0, 0.45, 0.15), 0.5, 2.5)
-			Castle.box(g, Vector3(-0.1, 0.25, 0.27), Vector3(0.1, 0.42, 0.33), glow)
-			var kt := Castle.lathe([Vector2(0, 0), Vector2(0.11, 0), Vector2(0.13, 0.08), Vector2(0.1, 0.16), Vector2(0.03, 0.2), Vector2(0, 0.21)], 14)
-			Castle.part(g, kt, Castle.mat("brass"), Vector3(0.12, 0.86, 0))
-			var fire := OmniLight3D.new()
-			fire.light_color = Color(1.0, 0.5, 0.2)
-			fire.light_energy = 0.9
-			fire.omni_range = 3.0
-			fire.position = Vector3(0, 0.35, 0.5)
-			g.add_child(fire)
-		"cat":      # Pip, curled on a cushion
-			Castle.soft_box(g, Vector3(-0.3, 0.0, -0.25), Vector3(0.3, 0.1, 0.25), 0.04, Castle.plain(Color("8a4a3a"), 0.9))
-			var body := SphereMesh.new()
-			body.radius = 0.17
-			body.height = 0.2
-			Castle.part(g, body, Castle.plain(Color("3a3330"), 0.9), Vector3(0, 0.18, 0))
-			var head := SphereMesh.new()
-			head.radius = 0.07
-			head.height = 0.13
-			Castle.part(g, head, Castle.plain(Color("3a3330"), 0.9), Vector3(0.15, 0.22, 0.05))
-		"dresser":      # the pantry dresser, its shelves of tins
-			Castle.box(g, Vector3(-0.55, 0.0, -0.05), Vector3(0.55, 0.85, 0.4), oak)
-			Castle.box(g, Vector3(-0.55, 0.85, -0.05), Vector3(0.55, 1.9, 0.05), oak)
-			for k in 3:
-				Castle.box(g, Vector3(-0.5, 1.15 + k * 0.28, 0.05), Vector3(0.5, 1.18 + k * 0.28, 0.25), oak)
-				for j in 4:
-					Castle.box(g, Vector3(-0.42 + j * 0.24, 1.18 + k * 0.28, 0.08), Vector3(-0.3 + j * 0.24, 1.36 + k * 0.28, 0.2),
-						Castle.plain([Color("2f5d73"), Color("b5533c"), Color("d9b45a"), Color("5c7a4a")][(j + k) % 4], 0.6))
-		"tea":      # a little round tea table, its pot and cups
-			Castle.rod(g, Vector3(0, 0, 0), Vector3(0, 0.62, 0), 0.04, oak, 8)
-			var top := CylinderMesh.new()
-			top.top_radius = 0.38
-			top.bottom_radius = 0.38
-			top.height = 0.04
-			Castle.part(g, top, oak, Vector3(0, 0.64, 0))
-			var pot := Castle.lathe([Vector2(0, 0), Vector2(0.08, 0), Vector2(0.1, 0.07), Vector2(0.07, 0.13), Vector2(0, 0.14)], 14)
-			Castle.part(g, pot, Castle.plain(Color("2a4f8a"), 0.3), Vector3(0, 0.66, 0))
-		"herbs":      # pots of herbs along a shelf
-			Castle.box(g, Vector3(-0.7, 0.0, -0.05), Vector3(0.7, 0.8, 0.3), oak)
-			for k in 5:
-				var pot := Castle.lathe([Vector2(0, 0), Vector2(0.08, 0), Vector2(0.11, 0.16), Vector2(0, 0.16)], 12)
-				Castle.part(g, pot, Castle.plain(Color("b5643c"), 0.8), Vector3(-0.56 + k * 0.28, 0.8, 0.12))
-				var leaf := SphereMesh.new()
-				leaf.radius = 0.12
-				leaf.height = 0.2
-				Castle.part(g, leaf, Castle.plain(Color(0.25 + 0.05 * k, 0.5, 0.25), 0.8), Vector3(-0.56 + k * 0.28, 1.02, 0.12))
-		"lemon":      # the lemon tree in its tub
-			var tub := Castle.lathe([Vector2(0, 0), Vector2(0.3, 0), Vector2(0.36, 0.45), Vector2(0, 0.45)], 16)
-			Castle.part(g, tub, oak)
-			Castle.rod(g, Vector3(0, 0.45, 0), Vector3(0, 1.4, 0), 0.04, Castle.mat("dark"), 8)
-			var crown := SphereMesh.new()
-			crown.radius = 0.55
-			crown.height = 0.85
-			Castle.part(g, crown, Castle.plain(Color("3f6b32"), 0.8), Vector3(0, 1.75, 0))
-			for k in 4:
-				var lemon := SphereMesh.new()
-				lemon.radius = 0.05
-				lemon.height = 0.09
-				Castle.part(g, lemon, Castle.plain(Color("f2d33c"), 0.5), Vector3(cos(k * 1.7) * 0.42, 1.55 + 0.1 * (k % 2), sin(k * 1.7) * 0.42))
-		"cloaks":      # a row of pegs and cloaks
-			Castle.box(g, Vector3(-0.9, 1.65, -0.05), Vector3(0.9, 1.75, 0.0), oak)
-			for k in 4:
-				var cl := Castle.lathe([Vector2(0, 0), Vector2(0.24, 0), Vector2(0.18, 0.6), Vector2(0.1, 1.05), Vector2(0, 1.08)], 10)
-				var ci := Castle.part(g, cl, Castle.plain([Color("3d5a3a"), Color("3a3a48"), Color("7a4b2a"), Color("6a2f35")][k], 0.95), Vector3(-0.66 + k * 0.44, 0.62, 0.12))
-				ci.scale = Vector3(1.0, 1.0, 0.45)
-		"mirror":
-			Castle.box(g, Vector3(-0.32, 0.9, -0.04), Vector3(0.32, 1.9, 0.0), Castle.mat("brass"))
-			var glassm := Castle.plain(Color(0.8, 0.85, 0.9), 0.02)
-			glassm.metallic = 1.0
-			Castle.box(g, Vector3(-0.27, 0.95, 0.0), Vector3(0.27, 1.85, 0.01), glassm)
-		"post":      # a mat by the round door, letters on it
-			Castle.box(g, Vector3(-0.5, 0.0, -0.3), Vector3(0.5, 0.02, 0.3), Castle.plain(Color("6d5b3e"), 1.0))
-			for k in 3:
-				var env := Castle.box(g, Vector3(-0.12, 0.02, -0.08), Vector3(0.12, 0.025, 0.08), Castle.plain(Color("eadfc8"), 0.9))
-				env.position += Vector3(-0.2 + k * 0.18, 0.003 * k, 0.05 * (k % 2))
-				env.rotation.y = 0.3 * k - 0.2
-		"gulls", "sill", "well", "bell", "stars", "scope":
-			pass
+	var moving: Dictionary = StairProps.build(hd, str(th.id), g)
+	if moving.has("breathe"):
+		breathers.append(moving.breathe)
 
 # ---------------------------------------------------------------- each frame
 
@@ -936,6 +856,8 @@ func _process(dt: float) -> void:
 		lp.node.rotation.z = sin(t * 0.7 + lp.phase) * 0.03      # a gentle sway on the chain
 		lp.node.rotation.x = cos(t * 0.53 + lp.phase) * 0.025
 		lit += 1 if on else 0
+	for k in breathers.size():      # a slow breath, about one every three seconds
+		breathers[k].scale = Vector3(1.0 + 0.012 * sin(t * 2.1 + k), 1.0 + 0.035 * sin(t * 2.1 + k), 1.0 + 0.012 * sin(t * 2.1 + k))
 	# the sound: wind rises with height, the stair echoes while you are on it
 	var hgt := clampf((y - float(S.bottom)) / (float(S.top) - float(S.bottom)), 0.0, 1.0)
 	var target := lerpf(-34.0, -9.0, hgt) if here else -60.0
