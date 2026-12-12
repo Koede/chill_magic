@@ -12,6 +12,12 @@ func _ready() -> void:
 	for a in Slot.args(self):
 		if a.begins_with("--at="):
 			at = a.trim_prefix("--at=")      # x,z,yaw_deg,pitch_deg;... : the player stood there, looking that way
+	for a in Slot.args(self):
+		if a.begins_with("--mood="):      # the room's own look by id (night, drizzle...), as its mood switch picks it
+			var want := a.trim_prefix("--mood=")
+			for i in room.data.moods.size():
+				if str(room.data.moods[i].id) == want:
+					room.set_mood(i, true)
 	await get_tree().create_timer(4.0).timeout
 	if at != "":
 		var n := 0
