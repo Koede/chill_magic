@@ -28,13 +28,18 @@ const DOORS := [["s", 6.0], ["e", 3.0]]
 const TIERS := [[3.0, 0.2], [4.4, 0.4], [5.8, 0.6]]      # [z where the deck starts, its height]
 const BANK_X0 := 1.8
 const BANK_X1 := 10.2
-const LANTERNS := [[3.2, 3.0], [8.8, 3.0], [6.0, 6.6]]
+const LANTERNS := [[3.0, 3.0], [9.0, 3.0], [6.0, 6.6], [6.0, 3.0], [3.0, 6.6], [9.0, 6.6]]      # between the tie beams
+## the generated three lamps lit a cupboard: a hall 12 m long and 4.4 high wants this much of each, kept through every hour
+const LAMP_SCALE := 6.0
+const LAMP_COLOUR := Color(1.0, 0.86, 0.7)      # a candle behind clear glass, not the generator's orange
 
 var chalk_mat: StandardMaterial3D
 var board_mat: StandardMaterial3D
 var panes: Array = []
 var suns: Array = []
 var flames: Array = []
+var more_lamps: Array = []      # the lanterns past the room's own three: each follows lamp 0 (rhythm.gd dims and puts it out)
+var chalk_font: Font
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -51,10 +56,19 @@ func setup(r: Node3D) -> void:
 	hide_polish()
 	base_materials()
 	# a lecture hall is oak that has been waxed for two hundred years, not black: lift the shared dark oak
-	for m in [oak_dark, upright[oak_dark]]:
-		m.albedo_color = Color("7a6858")
+	# (copies: the shared ones are cached for every room)
+	var od: StandardMaterial3D = oak_dark.duplicate()
+	var up: StandardMaterial3D = upright[oak_dark].duplicate()
+	for m in [od, up]:
+		m.albedo_color = Color("8e7860")
+	upright[od] = up
+	oak_dark = od
+	plaster = plaster.duplicate()
+	plaster_open = plaster_open.duplicate()
+	for m in [plaster, plaster_open]:      # limewash is near white; the shared grey-beige went brown under the lanterns
+		m.albedo_color = Color("d4ccbc")
 	chalk_mat = Kit.flat(Color("e8e4dc"), 0.95)
-	board_mat = Kit.pbr("slate_floor", Color("3a4a42"), 0.5, 0.6, 0.0, 0.85)
+	board_mat = Kit.pbr("slate_floor", Color("4c5c54"), 0.5, 0.6, 0.0, 0.85)      # a used board, chalk-greyed
 	_floor()
 	_walls()
 	_roof()
@@ -65,6 +79,11 @@ func setup(r: Node3D) -> void:
 	_lanterns()
 	flush()
 	_lights()
+	if room.ambient_lights.has("n_hemi"):      # the light the limewash and the floor throw back round a hall this size
+		var hemi: Dictionary = room.ambient_lights["n_hemi"]
+		hemi.intensity = float(hemi.intensity) * 2.2
+		hemi.color = [1.0, 0.92, 0.82]
+		room._ambient()
 	print("lecture hall: dressed, %d cells blocked, %d windows, %d flames" % [blocked, panes.size(), flames.size()])
 
 # ---------------------------------------------------------------- floor
@@ -295,7 +314,7 @@ func _tiers() -> void:
 
 func _board() -> void:
 	var cx := 6.0
-	var bz := 0.05
+	var bz := 0.1      # proud of the panelling cap and rails behind it (they showed through the slate as dashes)
 	block_rect(cx, 0.25, 3.8, 0.5)      # the tray and the frame stand out from the wall
 	# the frame: oak, with a chalk tray along the foot and a moulded top rail
 	span(board_mat, Vector3(cx - 1.65, 1.0, bz - 0.01), Vector3(cx + 1.65, 2.5, bz + 0.012), 0.003)
@@ -312,34 +331,35 @@ func _board() -> void:
 	add(Kit.flat(Color("e8e0d0"), 0.95), block_mesh(Vector3(0.16, 0.01, 0.06), 0.003), Transform3D(Basis(Vector3.UP, 0.1), Vector3(cx + 1.3, 0.99, bz + 0.08)))
 	# the pointer, a long rod leaning on the frame at its right
 	rod(oak, Vector3(cx + 1.88, 0.0, 0.3), Vector3(cx + 1.8, 2.3, 0.08), 0.009, 8)
-	# chalk: the Rule of Three drawn as three rings meeting, and a lesson in the corner, smudged
+	# chalk: the Rule of Three drawn as three rings meeting under the title, and the lesson beside it, in a hand
 	var rb := Basis(Vector3(1, 0, 0), PI / 2.0)
 	for k in 3:
 		var a := TAU * k / 3.0 + PI / 2.0
-		ring(chalk_mat, Vector3(cx - 0.9 + cos(a) * 0.28, 1.75 + sin(a) * 0.28, bz + 0.016), 0.42, 0.0035, rb, 36)
-	box(chalk_mat, Vector3(0.9, 0.006, 0.002), Vector3(cx - 0.9, 1.32, bz + 0.015), 0.0)
-	for k in 5:
-		box(chalk_mat, Vector3(rng.randf_range(0.5, 1.1), 0.005, 0.002), Vector3(cx + 0.75, 2.25 - k * 0.14, bz + 0.015), 0.0, 0.0)
-	var t1 := Label3D.new()
-	t1.text = "THE RULE OF THREE"
-	t1.font_size = 64
-	t1.pixel_size = 0.0016
-	t1.modulate = Color(0.94, 0.92, 0.88, 0.92)
-	t1.outline_size = 0
-	t1.shaded = false
-	t1.position = Vector3(cx - 0.9, 2.3, bz + 0.016)
-	t1.name = "chalk_title"
-	root.add_child(t1)
-	var t2 := Label3D.new()
-	t2.text = "what is asked, what is given,\nand what is owed.\nNo working without all three.\n\nFor Monday: the Hollow Bell."
-	t2.font_size = 36
-	t2.pixel_size = 0.0014
-	t2.modulate = Color(0.92, 0.9, 0.86, 0.85)
-	t2.outline_size = 0
-	t2.shaded = false
-	t2.position = Vector3(cx + 0.8, 1.7, bz + 0.016)
-	t2.name = "chalk_lesson"
-	root.add_child(t2)
+		ring(chalk_mat, Vector3(cx - 0.85 + cos(a) * 0.19, 1.6 + sin(a) * 0.19, bz + 0.016), 0.29, 0.0045, rb, 40)
+	box(chalk_mat, Vector3(0.8, 0.007, 0.002), Vector3(cx - 0.85, 1.12, bz + 0.015), 0.0)
+	chalk_font = load("res://art/fonts/Caveat-Variable.ttf")      # a hand (OFL, assets/fonts)
+	_chalk("chalk_title", "The Rule of Three", 112, 0.0021, Vector3(cx, 2.3, bz + 0.016))
+	_chalk("chalk_lesson", "What is asked,\nwhat is given,\nand what is owed.\nNo working without all three.\n\nFor Monday: the Hollow Bell.", 76, 0.0019, Vector3(cx + 0.78, 1.56, bz + 0.016))
+	for k in 3:      # the words in each ring, smaller
+		var a := TAU * k / 3.0 + PI / 2.0
+		_chalk("chalk_ring%d" % k, ["asked", "given", "owed"][k], 52, 0.0016, Vector3(cx - 0.85 + cos(a) * 0.3, 1.6 + sin(a) * 0.3, bz + 0.016))
+
+## chalk on the board: the Caveat hand, lit by the room like the slate under it (unshaded, it glowed in the dark)
+func _chalk(nm: String, text: String, size: int, px: float, at: Vector3) -> void:
+	var t := Label3D.new()
+	t.text = text
+	t.font = chalk_font
+	t.font_size = size
+	t.pixel_size = px
+	t.modulate = Color(0.97, 0.96, 0.93, 0.93)
+	t.outline_size = 0
+	t.shaded = true
+	t.double_sided = false
+	t.alpha_cut = Label3D.ALPHA_CUT_DISABLED
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.position = at
+	t.name = nm
+	root.add_child(t)
 
 # ---------------------------------------------------------------- lectern
 
@@ -423,9 +443,23 @@ func _lights() -> void:
 			l.omni_attenuation = 1.0
 			l.shadow_enabled = true
 			l.shadow_blur = 1.5
-			var e: float = float(l.get_meta("energy", l.light_energy)) * 4.6      # a hall 12 m long and 4.4 high: the generated three lamps lit a cupboard
+			var e: float = float(l.get_meta("energy", l.light_energy)) * LAMP_SCALE      # set_light keeps this on through light_scale
 			l.set_meta("energy", e)
 			l.light_energy = e
+			l.light_color = LAMP_COLOUR
+	var like: Light3D = room.lights.get("n_lamp0")
+	for i in range(3, LANTERNS.size()):      # the other three lanterns carry lights of their own, matched to lamp 0
+		var o := OmniLight3D.new()
+		o.name = "lantern_light%d" % i
+		root.add_child(o)
+		o.position = Vector3(LANTERNS[i][0], 3.05, LANTERNS[i][1])
+		o.omni_range = 11.0
+		o.omni_attenuation = 1.0
+		o.shadow_enabled = i == 3      # the one over the lectern throws shadows; the far ones are fill
+		o.shadow_blur = 1.5
+		o.light_color = LAMP_COLOUR
+		o.light_energy = like.light_energy if like != null else 1.0
+		more_lamps.append(o)
 	# daylight through the windows: a spotlight outside each of three, from the sky's side, throwing the mullions on the floor
 	for w in [["n", 2.2], ["n", 9.8], ["w", 6.4]]:
 		var f := frame(w[0])
@@ -443,6 +477,9 @@ func _lights() -> void:
 		s.light_energy = 0.0
 		suns.append(s)
 
+func light_scale(n: String) -> float:
+	return LAMP_SCALE if n.begins_with("n_lamp") and not Slot.has(self, "--nolecturedress") else 1.0
+
 func _day(h: float) -> float:
 	if h < 6.0 or h > 19.0:
 		return 0.0
@@ -453,6 +490,12 @@ func _process(delta: float) -> void:
 		return
 	t += delta
 	var h := hour()
+	var like: Light3D = room.lights.get("n_lamp0")
+	if like != null:
+		like.light_color = LAMP_COLOUR      # set_light paints the generator's colour back on each hour
+		for o in more_lamps:
+			o.light_energy = like.light_energy
+			o.visible = like.visible
 	for s in suns:
 		s.light_energy = 5.0 * _day(h) * (0.45 if RainyDay.raining() else 1.0)
 		s.light_color = Color(1.0, 0.86, 0.68).lerp(Color(0.92, 0.95, 1.0), clampf(_day(h) * 1.4 - 0.2, 0.0, 1.0))
