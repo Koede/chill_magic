@@ -101,16 +101,17 @@ static func stove(hd, g: Node3D, back := 0.55) -> void:
 
 ## Pip, a smoke-grey cat asleep in a curl on a cushion: one swept tube from the nape round the flank to the haunch,
 ## the tail wrapped round the outside to the nose, a head tucked on the front paws, ears; she breathes
-static func cat(hd, g: Node3D) -> Dictionary:
-	var cush = hd.undyed(hd.velvet, Color("8a4a3a"))
-	hd.add(cush, hd.cushion_mesh(0.62, 0.52, 0.12, 0.3), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.055, 0.0)))
-	hd.flush()
+static func cat(hd, g: Node3D, coat := Color("5e534b"), cushion := true) -> Dictionary:
+	if cushion:
+		var cush = hd.undyed(hd.velvet, Color("8a4a3a"))
+		hd.add(cush, hd.cushion_mesh(0.62, 0.52, 0.12, 0.3), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.055, 0.0)))
+		hd.flush()
 	var pip := Node3D.new()
 	pip.name = "pip"
-	pip.position = Vector3(0.02, 0.1, 0.0)
+	pip.position = Vector3(0.02, 0.1 if cushion else 0.004, 0.0)
 	g.add_child(pip)
 	hd.root = pip
-	var fur = hd.undyed(Kit.pbr("wool_rug", Color.WHITE, 0.08, 1.0, 0.0, 1.0), Color("5e534b"))
+	var fur = hd.undyed(Kit.pbr("wool_rug", Color.WHITE, 0.08, 1.0, 0.0, 1.0), coat)
 	var R := 0.105
 	var a0 := 0.35
 	var sweep := 1.92 * PI
