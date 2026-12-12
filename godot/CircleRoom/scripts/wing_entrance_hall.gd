@@ -441,6 +441,15 @@ func _candlelight(dt: float) -> void:
 func owns(i: int) -> bool:
 	return i == FOUNDERS
 
+## the Great Stair's own things (its landings, seats, wren doors: everything west of the hall's wall, up and down the well) are
+## walked, looked at and used by great_stair_check.gd (--stairwalk), which knows the spiral's floors; the hall's flood of its own
+## floor cannot stand anywhere to look at them (wing_check.gd skips them)
+func checked_elsewhere(i: int) -> bool:
+	if stair == null or i < 0 or i >= room.data.ix.size():
+		return false
+	var t: Dictionary = room.data.ix[i]
+	return t.has("pos") and float(t.pos[0]) < 0.0
+
 func take(_i: int) -> void:
 	if opening:
 		room.say("“Mind the steps,” murmurs Ingrid, without opening her eyes.", 3.8)

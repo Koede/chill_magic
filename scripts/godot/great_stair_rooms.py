@@ -279,13 +279,16 @@ def landing_doors(lands):
 
 # ---------------------------------------------------------------- the doors back to the stair, in the rooms off its landings
 # (labyrinth rooms: built by make_maze_rooms.py; door tuples as there: key, wall, along, thing words, to, label, sign)
+# (each stands where no other door, window or case of its room is: two doors at one spot cannot both be looked at, and the
+# Great Stair's door used to sit exactly on the Crooked Stair's tapestry, the Top Balcony's bookcase, the Headmaster's door and the
+# Undercroft's steps; the Restricted Section's, behind its iron bars, is cleared in phase_rooms.py)
 DOORS = {
  "charms": [("great_stair", "e", 3.0, "go out to the Great Stair", "entrance-hall/green_charms", "go out to the Great Stair", "The Great Stair")],
- "crooked-stair": [("great_stair", "e", 2.3, "stoop through the low door to the Great Stair", "entrance-hall/green_crooked", "slip out to the Great Stair", "The Great Stair")],
- "bell-gallery": [("great_stair", "w", 2.0, "walk through to the Great Stair", "entrance-hall/coat_bells", "walk through to the Great Stair", "The Great Stair")],
- "clerestory-walk": [("great_stair", "e", 0.8, "walk through to the Great Stair", "entrance-hall/wren_clerestory", "walk through to the Great Stair", "The Great Stair")],
+ "crooked-stair": [("great_stair", "w", 0.85, "stoop through the low door to the Great Stair", "entrance-hall/green_crooked", "slip out to the Great Stair", "The Great Stair")],
+ "bell-gallery": [("great_stair", "s", 1.5, "walk through to the Great Stair", "entrance-hall/coat_bells", "walk through to the Great Stair", "The Great Stair")],
+ "clerestory-walk": [("great_stair", "n", 23.5, "walk through to the Great Stair", "entrance-hall/wren_clerestory", "walk through to the Great Stair", "The Great Stair")],
  "library-restricted": [("great_stair", "s", 2.7, "go out by the iron door to the Great Stair", "entrance-hall/wren_restricted", "go out to the Great Stair", "The Great Stair")],
- "whispering-passage": [("stair", "e", 0.65, "go through the round door", "entrance-hall/round_door", "go through the round door to the Great Stair", "The Great Stair")],
+ "whispering-passage": [("stair", "n", 11.8, "go through the round door", "entrance-hall/round_door", "go through the round door to the Great Stair", "The Great Stair")],
 }
 # the old landing rooms come out of the castle (their things are on the stair's landings now)
 GONE = ["tower-door", "tower-kettle", "tower-greenhouse", "tower-coats"]

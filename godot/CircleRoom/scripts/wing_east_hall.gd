@@ -26,6 +26,7 @@ extends Node
 
 const Kit := preload("res://scripts/fine_kit.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
+const WindowSky := preload("res://scripts/window_sky.gd")
 const L := 14.4
 const W := 3.0
 const H := 3.8
@@ -969,9 +970,8 @@ func _process(delta: float) -> void:
 		sun.visible = sun.light_energy > 0.01
 		bounce.light_energy = BOUNCE_ENERGY * _day(h) * (0.6 if RainyDay.raining() else 1.0)
 		bounce.visible = sun.visible
-		# the shared window shader knows a night sky and a golden one, no midday: by day it shows the golden sky
-		pane_mat.set_shader_parameter("uGold", clampf(_day(h) * 1.2, 0.0, 1.0) * (0.4 if RainyDay.raining() else 1.0))
-		pane_mat.set_shader_parameter("uWarm", 0.55 * (1.0 - _day(h)))
+		# the sky follows the castle's hour: night, a golden dawn, a blue day, the golden hour into dusk (window_sky.gd)
+		WindowSky.apply(pane_mat, h, RainyDay.raining())
 	for b in banners:      # the draught along the hall stirs them, a little more toward the open arch
 		var hang: Node3D = b[0]
 		var xf: Transform3D = b[2]
