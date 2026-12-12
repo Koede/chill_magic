@@ -11,6 +11,7 @@ const DOOR_OPEN := 2.0
 const PANEL_SLIDE := 1.0
 const HINGES := [["n161", 1.0], ["n165", -1.0]]      # the hinge nodes, and which way each leaf swings out into the room
 var panel_proxy: MeshInstance3D
+var dress
 const Kit := preload("res://scripts/fine_kit.gd")
 
 func _box(parent: Node3D, c: Vector3, size: Vector3, m: Material, name_: String) -> MeshInstance3D:
@@ -33,8 +34,8 @@ func _hollow_wardrobe() -> void:
 	var front = room.nodes.get("n160")
 	if ward == null or not carcass is MeshInstance3D or not front is MeshInstance3D:
 		return
-	var pine: Material = carcass.get_active_material(0)
-	var trim: Material = front.get_active_material(0)
+	var pine: Material = carcass.get_active_material(0) if dress == null else dress.painted
+	var trim: Material = front.get_active_material(0) if dress == null else dress.painted_trim
 	carcass.visible = false
 	front.visible = false
 	var t := 0.03
@@ -88,6 +89,12 @@ func _stair_behind() -> void:
 
 func setup(r: Node3D) -> void:
 	room = r
+	if Slot.has(self, "--elendump"):
+		_dump.call_deferred()
+	if not Slot.has(self, "--noelenwedress"):
+		dress = preload("res://scripts/elenwes_dress.gd").new()
+		room.add_child(dress)
+		dress.setup(room)
 	_hollow_wardrobe()
 	_stair_behind()
 	_after_build.call_deferred()
@@ -165,3 +172,12 @@ func _slide(secs: float) -> void:
 		n.position.z = home + PANEL_SLIDE
 	else:
 		room.create_tween().tween_property(n, "position:z", home + PANEL_SLIDE, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _dump() -> void:
+	await room.get_tree().process_frame
+	for k in room.nodes:
+		var n = room.nodes[k]
+		if n is MeshInstance3D and n.mesh != null:
+			var bb: AABB = n.global_transform * n.mesh.get_aabb()
+			var m: Material = n.get_active_material(0)
+			print("EL %s  pos(%.2f %.2f %.2f) size(%.2f %.2f %.2f)  %s" % [k, bb.position.x, bb.position.y, bb.position.z, bb.size.x, bb.size.y, bb.size.z, (m.resource_name if m != null else "")])
