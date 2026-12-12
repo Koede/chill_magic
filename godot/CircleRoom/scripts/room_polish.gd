@@ -14,6 +14,8 @@ extends Node3D
 ## them like the rest.
 
 const Kit := preload("res://scripts/fine_kit.gd")
+const HallDress := preload("res://scripts/hall_dress.gd")
+const StairProps := preload("res://scripts/stair_props.gd")
 const TEX := "res://model/polish/tex/%s/%s.jpg"
 const PROP := "res://model/polish/props/%s.glb"
 
@@ -721,51 +723,17 @@ func _shade(c: Color) -> StandardMaterial3D:
 
 ## a cat asleep in a curl, breathing, with now and then a flick of the tail and an ear
 func _cat(at: Vector3, yaw: float, colour: String) -> void:
+	# asleep in a curl, nose to the tip of its tail: the same cat as the stair's Pip (stair_props.gd), in this one's coat
 	var c := Node3D.new()
+	c.name = "cat"
 	c.position = at
 	c.rotation.y = deg_to_rad(yaw)
 	add_child(c)
-	var fur := _shade(Color(colour))
-	var body := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.16
-	s.height = 0.2
-	body.mesh = s
-	body.scale = Vector3(1.0, 0.75, 1.25)
-	body.position.y = 0.075
-	body.material_override = fur
-	c.add_child(body)
-	var head := MeshInstance3D.new()
-	var hs := SphereMesh.new()
-	hs.radius = 0.075
-	hs.height = 0.13
-	head.mesh = hs
-	head.position = Vector3(0.1, 0.07, -0.16)
-	head.material_override = fur
-	c.add_child(head)
-	var ears := []
-	for side in [-1, 1]:
-		var e := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.0
-		cm.bottom_radius = 0.025
-		cm.height = 0.05
-		cm.radial_segments = 4
-		e.mesh = cm
-		e.position = Vector3(0.1 + side * 0.035, 0.135, -0.17)
-		e.material_override = fur
-		c.add_child(e)
-		ears.append(e)
-	var tail := MeshInstance3D.new()
-	var tm := CapsuleMesh.new()
-	tm.radius = 0.022
-	tm.height = 0.3
-	tail.mesh = tm
-	tail.rotation = Vector3(PI / 2, 0, 0.9)
-	tail.position = Vector3(-0.12, 0.03, -0.06)
-	tail.material_override = fur
-	c.add_child(tail)
-	_movers.append({"kind": "cat", "node": c, "body": body, "tail": tail, "ears": ears, "seed": randf() * 10.0})
+	var hd := HallDress.new()
+	hd.root = c
+	var made: Dictionary = StairProps.cat(hd, c, Color(colour), false)
+	hd.free()
+	_movers.append({"kind": "cat", "node": c, "body": made.breathe, "seed": randf() * 10.0})
 
 ## a fish going round a pond
 func _fish(at: Vector3, r: float, k: int) -> void:
@@ -819,13 +787,9 @@ func _process(dt: float) -> void:
 					w[0].rotation.z = w[1] * (0.2 + 0.9 * absf(sin(_t * (14.0 if m.kind == "butterfly" else 20.0) + m.seed)))
 			"bird":
 				_bird_step(m, dt)
-			"cat":
-				var br := 1.0 + sin(_t * 1.6 + m.seed) * 0.04
-				m.body.scale = Vector3(1.0, 0.75 * br, 1.25)
-				var flick := fmod(_t + m.seed, 7.0)
-				m.tail.rotation.z = 0.9 + (sin(flick * 6.0) * 0.4 if flick < 1.0 else 0.0)
-				var ear := fmod(_t * 0.7 + m.seed, 11.0)
-				m.ears[0].rotation.z = sin(ear * 20.0) * 0.3 if ear < 0.3 else 0.0
+			"cat":      # slow breaths, asleep
+				var br := sin(_t * 1.4 + m.seed) * 0.5 + 0.5
+				m.body.scale = Vector3(1.0 + br * 0.015, 1.0 + br * 0.045, 1.0 + br * 0.015)
 			"fish":
 				var a: float = _t * 0.45 * m.dir + m.seed
 				var p2: Vector3 = m.home + Vector3(cos(a) * m.r, sin(_t * 1.3 + m.seed) * 0.02, sin(a) * m.r)
