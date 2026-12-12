@@ -92,6 +92,9 @@ func _smooth(st: SurfaceTool, a: Array, b: Array, c: Array, facing: Vector3) -> 
 ## a cone (a turret's cap) from its base middle
 func cone(key: String, base: Vector3, r: float, h: float, seg := 20) -> void:
 	cyl(key, base, r, h, seg, 0.0, false)
+	# the eave: a boarded soffit under the overhang and a fascia round it, so from below a cap is a roof, not a lid
+	# hanging in the air with the sky showing through it
+	cyl("oak", base - Vector3(0, 0.14, 0), r * 1.005, 0.14, seg)
 
 ## a pitched roof running along x or z. `along` is the axis the ridge follows. The long sides are slate; the flat top
 ## where you walk is lead; the ends are stone. Heights: eave_y at the edge, top_y along the ridge strip of `top_half`.
@@ -122,6 +125,30 @@ func roof(c: Vector3, length: float, half_width: float, eave_y: float, top_y: fl
 			for p in g:
 				out.append(_turn(p, along_x) + c)
 			quad("stone", out[0], out[1], out[2], out[3], _turn(Vector3(e, 0, 0), along_x))
+			# coping stones up each gable edge, standing proud of the slates, and a kneeler at the foot
+			for s in [-1.0, 1.0]:
+				var lo := _turn(Vector3(e * (length / 2.0 - 0.1), eave_y + 0.1, s * (half_width + 0.12)), along_x) + c
+				var hi := _turn(Vector3(e * (length / 2.0 - 0.1), top_y + 0.1, s * top_half), along_x) + c
+				beam("dressed", lo, hi, 0.36 if along_x else 0.36, 0.22)
+				box("dressed", _turn(Vector3(e * (length / 2.0 - 0.1), eave_y + 0.05, s * (half_width + 0.05)), along_x) + c, Vector3(0.42, 0.34, 0.42))
+	# the eaves: a moulded stone cornice the length of each side, the slates' lowest course resting on it
+	for s in [-1.0, 1.0]:
+		var e0 := _turn(Vector3(-length / 2.0, eave_y - 0.12, s * (half_width + 0.06)), along_x) + c
+		var e1 := _turn(Vector3(length / 2.0, eave_y - 0.12, s * (half_width + 0.06)), along_x) + c
+		beam("dressed", e0, e1, 0.34, 0.24)
+		var f0 := _turn(Vector3(-length / 2.0, eave_y - 0.3, s * (half_width - 0.02)), along_x) + c
+		var f1 := _turn(Vector3(length / 2.0, eave_y - 0.3, s * (half_width - 0.02)), along_x) + c
+		beam("dressed", f0, f1, 0.22, 0.14)
+	# the top: a rounded ridge roll where two pitches meet, or lead rolls dressed over both edges of a flat lead walk
+	if top_half <= 0.001:
+		var a := _turn(Vector3(-length / 2.0, top_y + 0.04, 0.0), along_x) + c
+		var b := _turn(Vector3(length / 2.0, top_y + 0.04, 0.0), along_x) + c
+		beam("ridge", a, b, 0.24, 0.16)
+	else:
+		for s in [-1.0, 1.0]:
+			var a := _turn(Vector3(-length / 2.0, top_y + 0.03, s * top_half), along_x) + c
+			var b := _turn(Vector3(length / 2.0, top_y + 0.03, s * top_half), along_x) + c
+			beam("lead", a, b, 0.09, 0.07)
 
 ## roof frames: x runs along the ridge. For a roof along z the frame is turned a quarter
 func _turn(p: Vector3, along_x: bool) -> Vector3:

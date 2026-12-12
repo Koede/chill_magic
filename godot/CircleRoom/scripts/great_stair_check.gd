@@ -166,4 +166,19 @@ func shots() -> void:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png("%s/%s_%dx%d.png" % [out, s.name, img.get_width(), img.get_height()])
 		print("STAIRSHOT ", s.name)
+	# posed views on a landing: --stairat=name:landing,bearing,r,height,bearing,r,height;... (eye, then what it looks at;
+	# heights above the landing's floor)
+	for v in arg("--stairat=").split(";", false):
+		var nm := v.get_slice(":", 0)
+		var q := v.get_slice(":", 1).split(",")
+		var l: Dictionary = {}
+		for x in stair.L:
+			if x.id == q[0]:
+				l = x
+		var y0: float = l.y
+		stair.place_eye(stair.pt(float(q[1]), float(q[2]), y0 + float(q[3])), stair.pt(float(q[4]), float(q[5]), y0 + float(q[6])))
+		await frames(12)
+		var img := get_viewport().get_texture().get_image()
+		img.save_png("%s/%s_%dx%d.png" % [out, nm, img.get_width(), img.get_height()])
+		print("STAIRSHOT ", nm)
 	print("STAIRSHOTS DONE")
