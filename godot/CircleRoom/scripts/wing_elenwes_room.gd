@@ -11,6 +11,8 @@ const DOOR_OPEN := 2.0
 const PANEL_SLIDE := 1.0
 const HINGES := [["n161", 1.0], ["n165", -1.0]]      # the hinge nodes, and which way each leaf swings out into the room
 var panel_proxy: MeshInstance3D
+var dress
+var furniture      # elenwes_furniture.gd: the bureau, the window seat and its tray, the dressing table, the bed, the bookcase
 const Kit := preload("res://scripts/fine_kit.gd")
 
 func _box(parent: Node3D, c: Vector3, size: Vector3, m: Material, name_: String) -> MeshInstance3D:
@@ -33,8 +35,8 @@ func _hollow_wardrobe() -> void:
 	var front = room.nodes.get("n160")
 	if ward == null or not carcass is MeshInstance3D or not front is MeshInstance3D:
 		return
-	var pine: Material = carcass.get_active_material(0)
-	var trim: Material = front.get_active_material(0)
+	var pine: Material = carcass.get_active_material(0) if dress == null else dress.painted
+	var trim: Material = front.get_active_material(0) if dress == null else dress.painted_trim
 	carcass.visible = false
 	front.visible = false
 	var t := 0.03
@@ -88,6 +90,19 @@ func _stair_behind() -> void:
 
 func setup(r: Node3D) -> void:
 	room = r
+	if Slot.has(self, "--elendump"):
+		_dump.call_deferred()
+	var before: Array = room.data.grid.levels.map(func(l): return str(l.cells))
+	if not Slot.has(self, "--noelenwedress"):
+		dress = preload("res://scripts/elenwes_dress.gd").new()
+		room.add_child(dress)
+		dress.setup(room)
+		if not Slot.has(self, "--noelenwefurniture"):
+			furniture = preload("res://scripts/elenwes_furniture.gd").new()
+			room.add_child(furniture)
+			furniture.setup(room, dress)
+		_carry_blocks(before)
+	_undercut("n33", 0.014)
 	_hollow_wardrobe()
 	_stair_behind()
 	_after_build.call_deferred()
@@ -101,6 +116,21 @@ func setup(r: Node3D) -> void:
 				var m = room.nodes.get(n)
 				if m is MeshInstance3D and m.mesh != null and _is_proxy(m.mesh.get_aabb().size):
 					_aim_only(m)
+
+## a door leaf standing right on the floor scrapes the boards (and the rug) as it swings: like any hung door it is cut a
+## little short at the foot, its top kept where it meets the head of the frame
+func _undercut(nm: String, gap: float) -> void:
+	var leaf = room.nodes.get(nm)
+	if not leaf is MeshInstance3D or leaf.mesh == null:
+		return
+	var box: AABB = leaf.global_transform * leaf.mesh.get_aabb()
+	var h := box.size.y
+	if h <= gap * 4.0:
+		return
+	var top := box.end.y
+	leaf.scale.y *= (h - gap) / h
+	box = leaf.global_transform * leaf.mesh.get_aabb()
+	leaf.global_position.y += top - box.end.y
 
 ## the gift shelf's box is 0.2 x 0.3 x 2.0 m
 func _is_proxy(s: Vector3) -> bool:
@@ -144,6 +174,45 @@ func used(i: int, step: Dictionary) -> void:
 			_swing(false, 0.8)
 		"push the back panel":
 			_slide(1.0)
+	if furniture != null:
+		match str(step.label):
+			"swing out the tea tray", "slide out the tea tray":
+				furniture.tea(true, 1.2)
+			"slide the tea tray back":
+				furniture.tea(false, 1.2)
+			"fold the bureau down into a desk":
+				furniture.bureau(true, 1.5)
+			"fold the bureau closed":
+				furniture.bureau(false, 1.5)
+
+## the export's recorded uses (sliding the stool) each carry a whole copy of the floor as it was exported, which would
+## give back the cells the dress and the furniture took (the fern's stand, the bookcase): take them out of every copy too
+func _carry_blocks(before: Array) -> void:
+	for lv in before.size():
+		var now: String = str(room.data.grid.levels[lv].cells)
+		var taken := []
+		for k in mini(now.length(), before[lv].length()):
+			if before[lv][k] == "1" and now[k] != "1":
+				taken.append(k)
+		if taken.is_empty():
+			continue
+		for t in room.data.ix:
+			for s in t.steps:
+				for key in ["grid", "raw_grid"]:
+					if s.has(key) and lv < s[key].size():
+						var b: PackedByteArray = str(s[key][lv]).to_ascii_buffer()
+						for k in taken:
+							if k < b.size():
+								b[k] = 48
+						s[key][lv] = b.get_string_from_ascii()
+
+## for the room check's second round: the bureau opened, so the letters, the flower and the latch inside it can be reached
+func open_ways(_check) -> void:
+	if furniture != null and not furniture.opened:
+		for k in room.data.ix.size():
+			if str(room.labels[k]) == "fold the bureau down into a desk":
+				room.use(k)
+	await room.get_tree().create_timer(1.8).timeout
 
 func _swing(open: bool, secs: float) -> void:
 	for h in HINGES:
@@ -165,3 +234,12 @@ func _slide(secs: float) -> void:
 		n.position.z = home + PANEL_SLIDE
 	else:
 		room.create_tween().tween_property(n, "position:z", home + PANEL_SLIDE, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _dump() -> void:
+	await room.get_tree().process_frame
+	for k in room.nodes:
+		var n = room.nodes[k]
+		if n is MeshInstance3D and n.mesh != null:
+			var bb: AABB = n.global_transform * n.mesh.get_aabb()
+			var m: Material = n.get_active_material(0)
+			print("EL %s  pos(%.2f %.2f %.2f) size(%.2f %.2f %.2f)  %s" % [k, bb.position.x, bb.position.y, bb.position.z, bb.size.x, bb.size.y, bb.size.z, (m.resource_name if m != null else "")])
