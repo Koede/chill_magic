@@ -115,6 +115,19 @@ func _lap_shot() -> void:
 # the greeting at the door has no hug in it (a hug only when you ask, Forest 11 Dec 2026): how near their hands and
 # heads come to your eyes, and whether each waves
 var door := {"on": false, "hand": 10.0, "head": 10.0, "waved": {}}
+var wave_xs := {}       # who: her right hand's sideways place against her shoulder, every frame while it is up
+var wave_ys := {}       # who: its height against her shoulder
+func _watch_wave(who: String, f: Dictionary) -> void:
+	var up: int = f.skel.find_bone("J_Bip_R_UpperArm")
+	var hd: int = f.skel.find_bone("J_Bip_R_Hand")
+	if up < 0 or hd < 0:
+		return
+	var sh: Vector3 = f.skel.global_transform * f.skel.get_bone_global_pose(up).origin
+	var hp: Vector3 = f.skel.global_transform * f.skel.get_bone_global_pose(hd).origin
+	var right := Vector3(cos(f.yaw), 0, -sin(f.yaw))
+	wave_xs.get_or_add(who, []).append((hp - sh).dot(right))
+	wave_ys.get_or_add(who, []).append(hp.y - sh.y)
+
 func _watch_door() -> void:
 	var eye: Vector3 = room.player.global_position
 	for who in ["elenwe", "juniper"]:
@@ -122,6 +135,8 @@ func _watch_door() -> void:
 		door.head = minf(door.head, t.head_of(who).distance_to(eye))
 		if f.hand_w.R > 0.5 or f.hand_w.L > 0.5:
 			door.waved[who] = true
+		if f.hands != null:
+			_watch_wave(who, f)
 		for b in ["J_Bip_L_Hand", "J_Bip_R_Hand"]:
 			var i: int = f.skel.find_bone(b)
 			if i >= 0:
@@ -129,11 +144,36 @@ func _watch_door() -> void:
 
 func door_greet(name_: String) -> void:
 	door = {"on": true, "hand": 10.0, "head": 10.0, "waved": {}}
+	wave_xs = {}
+	wave_ys = {}
 	await moment(name_, t.greet, 80.0, 1.6, true)
+	await get_tree().create_timer(3.0).timeout       # the wave goes on after the greeting's lines: watch it to its end
 	door.on = false
 	ok(name_ + ": they come over to say hello", door.head < 2.0, "%.2f m, nearest head to your eyes" % door.head)
 	ok(name_ + ": no hug, their hands never come to you", door.hand > 0.7, "%.2f m, nearest hand to your eyes" % door.hand)
 	ok(name_ + ": each waves hello", door.waved.size() == 2, door.waved.keys())
+	for who in wave_xs:
+		# a wave is a hand that comes up past the shoulder's height of the arm, swings side to side a few times, and goes back down
+		var xs: Array = wave_xs[who]
+		var ys: Array = wave_ys[who]
+		var top: float = ys.max()
+		var turns := 0
+		var last := 0.0
+		var peak_x := -9.0
+		var low_x := 9.0
+		for k in range(1, xs.size()):
+			var dx: float = xs[k] - xs[k - 1]
+			if absf(dx) > 0.0008:
+				if last != 0.0 and signf(dx) != signf(last):
+					turns += 1
+				last = dx
+		for k in xs.size():
+			if ys[k] > top - 0.15:       # while the hand is up
+				peak_x = maxf(peak_x, xs[k])
+				low_x = minf(low_x, xs[k])
+		ok(who + "'s wave: the hand comes up above her elbow's height", top > -0.1, "%.2f m against her shoulder" % top)
+		ok(who + "'s wave: it swings from side to side, several times", turns >= 4 and peak_x - low_x > 0.12, "%d turns, %.2f m across" % [turns, peak_x - low_x])
+		ok(who + "'s wave: and the hand goes back down to her side", ys.back() < top - 0.35, "%.2f m low at the end" % (top - ys.back()))
 	ok(name_ + ": no talk of hugging", not seen.any(func(l): return t.HUG_WORDS.any(func(w): return w in l.to_lower())), seen)
 
 var answered := 0.0

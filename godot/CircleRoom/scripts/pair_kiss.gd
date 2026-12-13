@@ -22,6 +22,7 @@ const GAP := 0.0               # how near their lips come, metres
 const LEN := 10.6              # a kiss, seconds, at time scale 1
 const SECS := {"look": 1.4, "reach": 1.6, "in": 4.0, "touch": 4.25, "part": 7.0, "open": 8.2, "ease": 9.0, "done": 10.6}
 const LEG := 0.17              # ankle to the ball of the foot, for rising on her toes
+const DIP_MAX := 0.17          # the most a taller one lowers her hips, metres (knees bent about 40 degrees each)
 const ARM := 0.55              # hips to mouth, to turn a height error into a bow
 const HAIR_BONES := "^HairJoint|J_Sec_[LR]_Skirt|J_Sec_[LR]_(Tip|Lower)Sleeve|J_Sec_C_Hood"
 const CHEEK_OUT := 0.072       # a hand rests this far out from the middle of the face, on the cheek
@@ -39,6 +40,9 @@ var lean: Array = [0.0, 0.0]
 var turn: Array = [0.0, 0.0]   # extra head turn each needs to face the other squarely, found by looking and correcting
 var bow: Array = [0.0, 0.0]    # a taller one bows a little more
 var lift: Array = [0.0, 0.0]   # a shorter one rises on her toes
+var dip: Array = [0.0, 0.0]    # a taller one softens her knees: her hips come down this far (metres) with her feet where they were
+var legs: Array = [[0.42, 0.42], [0.42, 0.42]]    # per actor: thigh and shin lengths, read off her own skeleton
+var saved_pos: Array = [{}, {}]    # per actor: bone index -> its position before this frame's change (the hips)
 var hand_w: Array = []         # per actor: {"L": 0..1, "R": 0..1}
 var hand_role: Array = []      # per actor: {"cheek": "L"|"R", "rest": "waist"|"shoulder"}
 var swap := false
@@ -101,6 +105,7 @@ func setup(a: Dictionary, b: Dictionary) -> void:
 					locks.append([k, signf(lp.x)])
 		hair[i] = {"idx": idx, "v": Vector3.ZERO, "w": Vector3.ZERO, "last": Vector3.ZERO, "have": false, "locks": locks}
 		_cheeks(actors[i])
+		legs[i] = _leg_lengths(actors[i])
 	sound_kiss = make_kiss_sound(false)
 	sound_part = make_kiss_sound(true)
 	if ResourceLoader.exists("res://audio/cloth_blanket_1.ogg"):
@@ -172,6 +177,7 @@ func _clear(i: int) -> void:
 	lean[i] = 0.0
 	bow[i] = 0.0
 	lift[i] = 0.0
+	dip[i] = 0.0
 	hand_w[i] = {"L": 0.0, "R": 0.0}
 	tuck[i] = {"sign": 1.0, "w": 0.0, "any": 0.0}
 	var a: Dictionary = actors[i]
@@ -264,12 +270,59 @@ func _add_idx(i: int, k: int, q: Quaternion) -> void:
 	var above := Basis.IDENTITY if parent < 0 else skel.get_bone_global_pose(parent).basis.orthonormalized()
 	skel.set_bone_pose_rotation(k, (above.inverse() * Basis(q) * above).get_rotation_quaternion() * before)
 
+## thigh and shin lengths of one of them, from her skeleton's rest pose
+func _leg_lengths(a: Dictionary) -> Array:
+	var skel: Skeleton3D = a.skel
+	var up := skel.find_bone("J_Bip_L_UpperLeg")
+	var lo := skel.find_bone("J_Bip_L_LowerLeg")
+	var ft := skel.find_bone("J_Bip_L_Foot")
+	if up < 0 or lo < 0 or ft < 0:
+		return [0.42, 0.42]
+	var k := skel.global_transform.basis.get_scale().y
+	var t: float = skel.get_bone_global_rest(up).origin.distance_to(skel.get_bone_global_rest(lo).origin) * k
+	var s: float = skel.get_bone_global_rest(lo).origin.distance_to(skel.get_bone_global_rest(ft).origin) * k
+	return [maxf(t, 0.2), maxf(s, 0.2)]
+
+## Her knees give: the hips drop by `d` while the feet stay where they stood. The thigh swings forward by a, the shin back
+## by a + c so that it points straight under the knee's forward reach (t sin a = s sin c puts the ankle under the hip), and
+## the foot turns back by c to lie flat again. d is what a and c make of the leg's length: t (1 - cos a) + s (1 - cos c).
+func _knees(i: int, d: float) -> void:
+	if d < 0.002:
+		return
+	var t: float = legs[i][0]
+	var s: float = legs[i][1]
+	var lo := 0.0
+	var hi := 1.2
+	for n in 24:      # the angle that lowers the hips by d (it grows steadily with a)
+		var a := (lo + hi) * 0.5
+		var c := asin(clampf(t * sin(a) / s, -0.99, 0.99))
+		if t * (1.0 - cos(a)) + s * (1.0 - cos(c)) < d:
+			lo = a
+		else:
+			hi = a
+	var a := (lo + hi) * 0.5
+	var c := asin(clampf(t * sin(a) / s, -0.99, 0.99))
+	var skel: Skeleton3D = actors[i].skel
+	var hips := skel.find_bone("J_Bip_C_Hips")
+	if hips >= 0:
+		if not saved_pos[i].has(hips):
+			saved_pos[i][hips] = skel.get_bone_pose_position(hips)
+		var k := skel.global_transform.basis.get_scale().y
+		skel.set_bone_pose_position(hips, skel.get_bone_pose_position(hips) - Vector3(0.0, d / k, 0.0))
+	for side in ["L", "R"]:
+		_add(i, "J_Bip_%s_UpperLeg" % side, Quaternion(Vector3.RIGHT, a))
+		_add(i, "J_Bip_%s_LowerLeg" % side, Quaternion(Vector3.RIGHT, -(a + c)))
+		_add(i, "J_Bip_%s_Foot" % side, Quaternion(Vector3.RIGHT, c))
+
 func restore() -> void:
 	for i in 2:
 		var skel: Skeleton3D = actors[i].skel
 		for k in saved[i]:
 			skel.set_bone_pose_rotation(k, saved[i][k])
 		saved[i].clear()
+		for k in saved_pos[i]:
+			skel.set_bone_pose_position(k, saved_pos[i][k])
+		saved_pos[i].clear()
 
 # ---------------------------------------------------------------- the cheeks go pink
 # a soft rose on the cheeks and the tip of the nose, drawn once and laid on the face's own skin as light it gives off
@@ -330,6 +383,7 @@ func _process(dt: float) -> void:
 		shift[1] = (shift[1] as Vector3).move_toward(Vector3.ZERO, dt * 0.16)
 		lift = [move_toward(lift[0], 0.0, dt * 0.2), move_toward(lift[1], 0.0, dt * 0.2)]
 		bow = [move_toward(bow[0], 0.0, dt * 0.5), move_toward(bow[1], 0.0, dt * 0.5)]
+		dip = [move_toward(dip[0], 0.0, dt * 0.2), move_toward(dip[1], 0.0, dt * 0.2)]
 	a.global_position = base[0] + shift[0] + Vector3(0, lift[0], 0)
 	b.global_position = base[1] + shift[1] + Vector3(0, lift[1], 0)
 	var ab := Vector3(b.global_position.x - a.global_position.x, 0, b.global_position.z - a.global_position.z)
@@ -382,6 +436,8 @@ func _kiss(dt: float) -> void:
 		_add(i, "J_Bip_C_UpperChest", Quaternion(Vector3.RIGHT, -0.08 * l - extra * 0.35) * Quaternion(Vector3.UP, 0.06 * sg * l))
 		_add(i, "J_Bip_C_Neck", Quaternion(Vector3.RIGHT, -0.08 * l) * Quaternion(Vector3.UP, (0.16 * sg + turn[i] * 0.4) * l) * Quaternion(Vector3.BACK, 0.04 * sg * l))
 		_add(i, "J_Bip_C_Head", Quaternion(Vector3.BACK, 0.20 * sg * l) * Quaternion(Vector3.RIGHT, -0.05 * c + pitch[i]) * Quaternion(Vector3.UP, turn[i] * 0.6))
+		# the taller one's knees give, so her mouth comes down without her back bending double
+		_knees(i, dip[i])
 		# on her toes: the foot rolls onto the ball of it
 		if lift[i] > 0.002:
 			var ang := asin(clampf(lift[i] / LEG, 0.0, 0.9))
@@ -404,8 +460,11 @@ func _kiss(dt: float) -> void:
 			var e: float = ymid - ys[i]
 			if e > 0.0:
 				lift[i] = clampf(lift[i] + e * dt * 7.0 * c, 0.0, 0.10)
-			else:
-				bow[i] = clampf(bow[i] - e / ARM * dt * 7.0 * c, 0.0, 0.55)
+			else:      # the taller one: her knees give first (a body does), her back bows for the rest
+				var below := -e * dt * 7.0 * c
+				var knees := 0.0 if Slot.has(self, "--nokneebend") else minf(below * 0.6, maxf(DIP_MAX - dip[i], 0.0))
+				dip[i] += knees
+				bow[i] = clampf(bow[i] + (below - knees) / ARM, 0.0, 0.55)
 		for i in 2:
 			var want: float = clampf(((ys[1 - i] as float) - (ys[i] as float)) * 3.2, -0.35, 0.35) * c
 			pitch[i] = lerpf(pitch[i], want, minf(1.0, dt * 4.0))
@@ -421,6 +480,7 @@ func _kiss(dt: float) -> void:
 			if t > SECS.ease:
 				lift[i] = move_toward(lift[i], 0.0, dt * 0.05)
 				bow[i] = move_toward(bow[i], 0.0, dt * 0.12)
+				dip[i] = move_toward(dip[i], 0.0, dt * 0.05)
 	# the apart distance never closer than bodies allow: the lean does the rest
 	var apart := Vector2((base[1] + shift[1]).x - (base[0] + shift[0]).x, (base[1] + shift[1]).z - (base[0] + shift[0]).z).length()
 	if apart < 0.17:

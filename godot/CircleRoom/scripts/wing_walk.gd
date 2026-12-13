@@ -509,7 +509,10 @@ func thing_pos(i: int) -> Vector3:
 
 func look() -> int:
 	if room.data.kit == "tower":
-		return _look_ray()
+		var seen := _look_ray()
+		# a door the castle built into a web-exported room (Castle.add_doors: the study's and Elenwe's way to the Great Stair) has no
+		# mesh of the room's own for the ray to land on, so it is looked at by its box, as in the halls
+		return seen if seen >= 0 else room.Castle.pick(room, self, true)
 	if room.data.kit == "court":
 		return _look_court()
 	if room.data.kit == "halls":

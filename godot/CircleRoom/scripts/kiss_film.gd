@@ -68,7 +68,13 @@ func run() -> void:
 		axis.y = 0
 		axis = axis.normalized() if axis.length() > 0.01 else Vector3.RIGHT
 		var side := axis.cross(Vector3.UP)
-		for shot in ["side", "other", "q1", "q2"]:
+		if Slot.has(self, "--filmnohair"):       # for looking at the faces themselves: take the hair and caps off the two
+			for act in pair.actors:
+				for m in (act.node as Node).find_children("*", "MeshInstance3D", true, false):
+					var nm := String(m.name).to_lower()
+					if nm.contains("hair") or nm.contains("cap") or nm.contains("hat") or nm.contains("bang"):
+						m.visible = false
+		for shot in (["side", "other", "q1", "q2"] if not Slot.has(self, "--filmwide") else ["wide", "high", "high2", "front"]):
 			var from := mid
 			var at := mid + Vector3(0, -0.03, 0)
 			fov = 30.0
@@ -81,6 +87,15 @@ func run() -> void:
 					from = mid + side * 0.6 + axis * 0.5 + Vector3(0, 0.05, 0)
 				"q2":
 					from = mid - side * 0.6 - axis * 0.5 + Vector3(0, 0.05, 0)
+				"high":      # from above one side: both faces in profile, nothing between
+					from = mid + side * 0.35 + Vector3(0, 0.5, 0)
+					fov = 28.0
+				"high2":
+					from = mid - side * 0.35 + Vector3(0, 0.5, 0)
+					fov = 28.0
+				"front":      # along their line, from beyond the shorter one's shoulder, above
+					from = mid + axis * 0.9 + Vector3(0, 0.25, 0) + side * 0.15
+					fov = 28.0
 				"wide":
 					from = mid + side * 1.7 + axis * 0.5 + Vector3(0, -0.1, 0)
 					at = mid + Vector3(0, -0.3, 0)

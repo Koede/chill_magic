@@ -72,6 +72,42 @@ func _ready() -> void:
 	await face(Vector3(across.x, 0, across.z) + (glass - across).normalized() * 0.0, glass)
 	var far: Array = await draws_over(4.0)
 	ok("from across the room about once a second", far[0] >= 2 and far[0] <= 5, far)
+	# ---- the clothes sway: still until you pass, swinging when you walk by the rail, and settling again
+	var closet = null
+	for c in room.player.hands.get_children():
+		if c.get_script() != null and str(c.get_script().resource_path).ends_with("closet_dress.gd"):
+			closet = c
+	ok("the closet's clothes are hung to swing (nine on hooks)", closet != null and closet.swing.size() == 9, closet.swing.size() if closet != null else -1)
+	if closet != null:
+		await face(k * Vector3(0.0, 0.0, 2.3), k * Vector3(-0.6, 1.0, 3.4))
+		await wait(1.0)
+		ok("they hang still while nobody is near", closet.swing_now() < 0.001, closet.swing_now())
+		# walk down the closet past the rail, 0.5 m from it, at a walking pace (the way a body moves: frame by frame)
+		var top := 0.0
+		for i in 40:
+			var pz: float = 2.3 + i * 0.03
+			var pw: Vector3 = k * Vector3(-0.1, 0.0, pz)
+			me.pos = Vector2(pw.x, pw.z)
+			me.position = Vector3(pw.x, me.EYE, pw.z)
+			await get_tree().process_frame
+			top = maxf(top, closet.swing_now())
+		ok("walking past the rail sets the clothes swinging", top > 0.04, top)
+		ok("but not wildly", top < 0.5, top)
+		await wait(1.0)
+		var later: float = closet.swing_now()
+		await wait(12.0)
+		ok("the swing dies away", closet.swing_now() < 0.35 * maxf(later, 0.05) and closet.swing_now() < 0.05, [top, later, closet.swing_now()])
+		# standing in the doorway: nothing moves
+		await wait(5.0)
+		ok("and is still again", closet.swing_now() < 0.02, closet.swing_now())
+		var cloak: Node3D = closet.swing[closet.swing.size() - 1].node
+		closet.push(k * Vector3(0.7, 1.5, 2.35), Vector3(-1, 0, 0), 0.6)
+		await wait(0.6)
+		ok("the cloak on its peg swings too, and keeps hanging from the peg", closet.swing_now() > 0.02 and cloak.position.distance_to(Vector3(0.7, 1.53, 2.35)) < 0.001, [closet.swing_now(), cloak.position])
+		# the sconce by the door lights the cloak: the cloak lies inside its range, with nothing of the room's shadow to block it
+		ok("a lit sconce above the pegs", closet.sconce != null and closet.sconce.light_energy > 0.2 and closet.sconce.is_visible_in_tree(), closet.sconce.light_energy if closet.sconce != null else -1)
+		var cd: float = closet.sconce.global_position.distance_to(cloak.global_position + Vector3(0, -0.3, 0))
+		ok("and the cloak is within its light", cd < closet.sconce.omni_range * 0.6, cd)
 	# ---- the hatch, up: E in front of it takes you into the Attic Loft
 	var hatch: Vector3 = k * Vector3(0.2, 1.25, 3.85)
 	await face(k * Vector3(0.2, 0.0, 3.25), hatch)
