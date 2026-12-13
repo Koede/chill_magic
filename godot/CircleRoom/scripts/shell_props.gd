@@ -227,6 +227,7 @@ func _grid_mesh(mat: Material, grid: Array, cols: int, rows: int) -> void:
 					st.add_vertex(tri[k])
 	st.index()
 	st.generate_normals()
+	st.generate_tangents()
 	add(mat, st.commit(), Transform3D.IDENTITY)
 
 # ---------------------------------------------------------------- seats and tables

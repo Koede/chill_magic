@@ -338,6 +338,7 @@ func cloth(mat: Material, a: Vector3, b: Vector3, drop: float, folds := 3.0, amp
 					st.set_uv(tri[3 + k])
 					st.add_vertex(tri[k])
 	st.generate_normals()
+	st.generate_tangents()
 	add(mat, st.commit(), Transform3D.IDENTITY)
 
 ## the room's lamps as cfg.lamp_scale has them, kept through every hour and weather (wing.gd set_light asks this; scaling

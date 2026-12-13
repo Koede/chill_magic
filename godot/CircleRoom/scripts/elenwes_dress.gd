@@ -128,7 +128,8 @@ func _ceiling() -> void:
 
 ## the wardrobe gets a plinth and a cornice so it stands in the room instead of being a box against the wall
 func _wardrobe_trim() -> void:
-	span(painted_trim, Vector3(0.0, 0.0, 2.45), Vector3(0.66, 0.1, 3.78), 0.008)
+	# (the plinth stops flush with the wardrobe's south end, where the gallery door swings back against it)
+	span(painted_trim, Vector3(0.0, 0.0, 2.45), Vector3(0.66, 0.1, 3.742), 0.008)
 	span(painted_trim, Vector3(0.0, 2.1, 2.45), Vector3(0.7, 2.18, 3.78), 0.01)
 	span(painted_trim, Vector3(0.0, 2.18, 2.48), Vector3(0.6, 2.24, 3.75), 0.012)
 
@@ -303,6 +304,7 @@ func _curtain_mesh(open: float) -> void:
 				for k in tri:
 					st.add_index(k)
 		st.generate_normals()
+		st.generate_tangents()
 		mi.mesh = st.commit()
 		var rings: Array = c[3]
 		for k in rings.size():      # a ring at the top of every fold, round the rod
