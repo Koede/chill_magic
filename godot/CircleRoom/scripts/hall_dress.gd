@@ -270,7 +270,7 @@ func flush() -> void:
 var glass: StandardMaterial3D
 
 ## an iron lantern hanging from the vault at (x, z), its hat at height y
-func lantern(x: float, z: float, y: float, top: float) -> MeshInstance3D:
+func lantern(x: float, z: float, y: float, top: float, rose := true, link := 0.045) -> MeshInstance3D:
 	if glass == null:
 		glass = StandardMaterial3D.new()
 		glass.albedo_color = Color(1.0, 0.82, 0.5, 0.22)
@@ -281,8 +281,9 @@ func lantern(x: float, z: float, y: float, top: float) -> MeshInstance3D:
 		glass.emission_energy_multiplier = 0.6
 		no_shadow[glass] = true
 	# the rose where the chain meets the plaster, the chain, the ring and the hat
-	turned(iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.05, 0.015), Vector2(0.02, 0.035), Vector2(0.0, 0.04)]), Vector3(x, top - 0.04, z), 12, Basis(Vector3(1, 0, 0), PI))
-	chain(iron, Vector3(x, top - 0.04, z), Vector3(x, y + 0.17, z), 0.045, 0.0045)
+	if rose:
+		turned(iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.0), Vector2(0.05, 0.015), Vector2(0.02, 0.035), Vector2(0.0, 0.04)]), Vector3(x, top - 0.04, z), 12, Basis(Vector3(1, 0, 0), PI))
+	chain(iron, Vector3(x, top - 0.04, z), Vector3(x, y + 0.17, z), link, link * 0.1)
 	ring(iron, Vector3(x, y + 0.16, z), 0.03, 0.006, Basis(Vector3(1, 0, 0), PI / 2.0), 14)
 	turned(iron, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.16, 0.0), Vector2(0.17, 0.012), Vector2(0.13, 0.03), Vector2(0.07, 0.085), Vector2(0.03, 0.12), Vector2(0.015, 0.16), Vector2(0.0, 0.16)]), Vector3(x, y, z), 20)
 	var r := 0.085
@@ -604,3 +605,215 @@ func south_window(wx: float, half: float, sill: float, head: float, seat := true
 func sky_tick() -> void:
 	if pane_mat != null:
 		WindowSky.apply(pane_mat, hour(), RainyDay.raining())
+
+# ---------------------------------------------------------------- shapes from functions (Moonwell, Gull Turret)
+
+## a surface from f(u, v) -> Vector3 on an nu x nv grid (u closes on itself when wrap), its normals worked out from the
+## surface and turned away from `mid`, every triangle wound to face the same way as its normals
+func surf(f: Callable, nu: int, nv: int, mid: Vector3, wrap := true) -> ArrayMesh:
+	var cols := nu if wrap else nu + 1
+	var P := []
+	for j in nv + 1:
+		for i in cols:
+			P.append(f.call(float(i) / nu, float(j) / nv))
+	var N := []
+	for j in nv + 1:
+		for i in cols:
+			var il := (i + cols - 1) % cols if wrap else maxi(i - 1, 0)
+			var ir := (i + 1) % cols if wrap else mini(i + 1, cols - 1)
+			var du: Vector3 = P[j * cols + ir] - P[j * cols + il]
+			var dv: Vector3 = P[mini(j + 1, nv) * cols + i] - P[maxi(j - 1, 0) * cols + i]
+			var n := du.cross(dv)
+			var p: Vector3 = P[j * cols + i]
+			if n.length_squared() < 1e-12:
+				n = p - mid
+			if n.dot(p - mid) < 0.0:
+				n = -n
+			N.append(n.normalized())
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in nv:
+		for i in nu:
+			var i2 := (i + 1) % cols if wrap else i + 1
+			var a := j * cols + i
+			var b := j * cols + i2
+			var c := (j + 1) * cols + i
+			var d := (j + 1) * cols + i2
+			for tri in [[a, b, d], [a, d, c]]:
+				var p0: Vector3 = P[tri[0]]
+				var p1: Vector3 = P[tri[1]]
+				var p2: Vector3 = P[tri[2]]
+				var g := (p1 - p0).cross(p2 - p0)
+				if g.length_squared() < 1e-14:
+					continue
+				var order: Array = tri
+				if g.dot(N[tri[0]] + N[tri[1]] + N[tri[2]]) > 0.0:      # Godot's front faces wind clockwise: their cross product points in
+					order = [tri[0], tri[2], tri[1]]
+				for k in order:
+					st.set_normal(N[k])
+					st.set_uv(Vector2(float(k % cols) / nu, float(k / cols) / nv))
+					st.add_vertex(P[k])
+	return st.commit()
+
+## a flat shape `outline` (a closed loop in the x/y plane) made solid `depth` deep, standing on z 0..depth
+func _plate(outline: PackedVector2Array, depth: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tris := Geometry2D.triangulate_polygon(outline)
+	for side in [0.0, depth]:
+		for i in range(0, tris.size(), 3):
+			var ids := [tris[i], tris[i + 1], tris[i + 2]]
+			var p0 := outline[ids[0]]
+			var p1 := outline[ids[1]]
+			var p2 := outline[ids[2]]
+			var up := (p1 - p0).cross(p2 - p0) > 0.0
+			var front: bool = side > 0.0
+			var order := [0, 1, 2] if up != front else [0, 2, 1]
+			for o in order:
+				var q := outline[ids[o]]
+				st.set_normal(Vector3(0, 0, 1) if front else Vector3(0, 0, -1))
+				st.add_vertex(Vector3(q.x, q.y, side))
+	var n := outline.size()
+	var ccw := 0.0
+	for i in n:
+		ccw += outline[i].cross(outline[(i + 1) % n])
+	for i in n:
+		var a := outline[i]
+		var b := outline[(i + 1) % n]
+		var out := Vector3(b.y - a.y, a.x - b.x, 0.0).normalized() * (1.0 if ccw > 0.0 else -1.0)
+		var quad := [Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b.x, b.y, depth), Vector3(a.x, a.y, depth)]
+		for tri in [[0, 1, 2], [0, 2, 3]]:
+			var p0: Vector3 = quad[tri[0]]
+			var g: Vector3 = (quad[tri[1]] - p0).cross(quad[tri[2]] - p0)
+			var order: Array = tri if g.dot(out) < 0.0 else [tri[0], tri[2], tri[1]]
+			for k in order:
+				st.set_normal(out)
+				st.add_vertex(quad[k])
+	return st.commit()
+
+
+# ---- leaded stone windows (the Gull Turret, the Attic Loft)
+
+var dressed_stone: StandardMaterial3D
+var lead_came: StandardMaterial3D
+var pane_glass: StandardMaterial3D
+
+## the glazing's materials: dressed stone for the reveals and mullions (tinted), lead for the cames, and clear glass
+## with no diffuse at all (only its reflection shows: a lit diffuse made a grey veil over the night)
+func glazing_materials(stone_tint := Color("f2efe8")) -> void:
+	dressed_stone = world(Kit.pbr("dressed_stone", stone_tint, 0.9, 0.9, 0.0, 0.85))
+	lead_came = Kit.pbr("cast_iron", Color("6a6e72"), 0.3, 0.5, 0.6, 0.5)
+	pane_glass = StandardMaterial3D.new()
+	pane_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane_glass.albedo_color = Color(0.0, 0.0, 0.0, 0.08)
+	pane_glass.roughness = 0.04
+	pane_glass.metallic_specular = 0.6
+	pane_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	no_shadow[pane_glass] = true
+
+## a stone-mullioned window through a wall's hole u0..u1, sill..head: dressed-stone jambs, head and outer sill, an oak
+## inner sill board, mullions into lights about 0.7 wide and a transom, each light leaded (glazing_materials() first)
+func leaded_window(wall: String, u0: float, u1: float, sill: float, head: float, depth := 0.32, transom := -1.0) -> void:
+	var f := frame(wall)
+	# the reveal: dressed-stone jambs, a stone head and an outer sill that sheds the rain
+	for s in [0, 1]:
+		var u: float = u0 if s == 0 else u1
+		var du := 0.14 if s == 0 else -0.14
+		wspan(dressed_stone, f, Vector3(minf(u, u + du), sill, -depth), Vector3(maxf(u, u + du), head, 0.02), 0.01)
+	wspan(dressed_stone, f, Vector3(u0, head - 0.16, -depth), Vector3(u1, head, 0.02), 0.01)
+	wspan(dressed_stone, f, Vector3(u0 - 0.04, sill - 0.08, -depth - 0.08), Vector3(u1 + 0.04, sill, -0.12), 0.012)
+	wspan(oak, f, Vector3(u0 - 0.06, sill - 0.04, -0.14), Vector3(u1 + 0.06, sill, 0.05), 0.008)      # the inner sill board
+	var a := u0 + 0.14
+	var b := u1 - 0.14
+	# stone mullions into lights about 0.7 wide, and a transom
+	var lights := maxi(1, roundi((b - a) / 0.72))
+	var lw := (b - a) / lights
+	var glass_w := -0.2
+	for k in range(1, lights):
+		var u := a + k * lw
+		wspan(dressed_stone, f, Vector3(u - 0.05, sill, -0.27), Vector3(u + 0.05, head - 0.16, -0.1), 0.008)
+	var tr := transom if transom > 0.0 else sill + (head - sill) * 0.68
+	wspan(dressed_stone, f, Vector3(a, tr - 0.05, -0.27), Vector3(b, tr + 0.05, -0.1), 0.008)
+	for k in lights:
+		var l0 := a + k * lw + (0.05 if k > 0 else 0.0)
+		var l1 := a + (k + 1) * lw - (0.05 if k < lights - 1 else 0.0)
+		for band in [[sill, tr - 0.05], [tr + 0.05, head - 0.16]]:
+			leaded_light(f, l0, l1, band[0], band[1], glass_w)
+
+## one light of leaded glass between u0..u1, v0..v1, in the plane w: the pane, its lead frame, and diamond quarries
+func leaded_light(f: Transform3D, u0: float, u1: float, v0: float, v1: float, w: float) -> void:
+	wspan(pane_glass, f, Vector3(u0, v0, w - 0.003), Vector3(u1, v1, w + 0.003), 0.0)
+	for e in [[Vector3(u0, v0, w), Vector3(u1, v0, w)], [Vector3(u0, v1, w), Vector3(u1, v1, w)], [Vector3(u0, v0, w), Vector3(u0, v1, w)], [Vector3(u1, v0, w), Vector3(u1, v1, w)]]:
+		rod(lead_came, f * e[0], f * e[1], 0.008, 6)
+	# the diamond lattice: two families of lines at about 60 degrees, clipped to the light
+	var step := 0.15
+	var k := 1.7      # rise over run of the lattice lines
+	for dir in [1.0, -1.0]:
+		var c := -10.0
+		while c < 10.0:
+			# line v = v0 + dir * k * (u - (u0 + c)), clipped
+			var pts := []
+			for u in [u0, u1]:
+				var v: float = v0 + dir * k * (u - (u0 + c))
+				if v >= v0 - 0.0001 and v <= v1 + 0.0001:
+					pts.append(Vector2(u, v))
+			for v in [v0, v1]:
+				var u: float = u0 + c + (v - v0) / (dir * k)
+				if u >= u0 - 0.0001 and u <= u1 + 0.0001:
+					pts.append(Vector2(u, v))
+			if pts.size() >= 2:
+				var p0: Vector2 = pts[0]
+				var p1: Vector2 = pts[0]
+				for p in pts:
+					if p.distance_to(p0) > p1.distance_to(p0):
+						p1 = p
+				if p0.distance_to(p1) > 0.02:
+					rod(lead_came, f * Vector3(p0.x, p0.y, w), f * Vector3(p1.x, p1.y, w), 0.0035, 4)
+			c += step
+
+# ---------------------------------------------------------------- soft things and instruments (Great Stair, Gull Turret)
+
+## a photographed cloth's relief and sheen with a flat dye of its own (the photographs' own colours, the linen's blue and
+## the satin's orange, would show through any tint)
+func undyed(m: StandardMaterial3D, c: Color) -> StandardMaterial3D:
+	var d: StandardMaterial3D = m.duplicate()
+	d.albedo_texture = null
+	d.albedo_color = c
+	return d
+
+## a stuffed cushion w x d, h thick at its middle: square-ish in plan, its faces domed, thin at the seam and pinched in at
+## the corners where the cover is sewn (a superellipse in plan, a full curve in section)
+func cushion_mesh(w: float, d: float, h: float, square := 0.35) -> ArrayMesh:
+	var k := "cushion|%.3f|%.3f|%.3f|%.2f" % [w, d, h, square]
+	if not _blocks.has(k):
+		var sp := func(a: float, e: float) -> float: return signf(a) * pow(absf(a), e)
+		_blocks[k] = surf(func(u: float, v: float) -> Vector3:
+			var th := u * TAU
+			var ph := -PI / 2.0 + v * PI
+			var cx: float = sp.call(cos(th), square)
+			var sz: float = sp.call(sin(th), square)
+			var r := pow(maxf(cos(ph), 0.0), 0.55)
+			var corner := absf(cx * sz)
+			var y := sin(ph) * h * 0.5 * (1.0 - 0.5 * corner * corner) * (1.0 - 0.18 * r)
+			return Vector3(w * 0.5 * cx * r, y, d * 0.5 * sz * r), 40, 14, Vector3.ZERO)
+	return _blocks[k]
+
+## a brass spyglass on an oak tripod: three legs from round `foot` (on the floor) to a turned head 1.04 m up, the draw
+## tubes stepping down from the objective to the eyepiece `eye`, wooden grips, a brace from the head
+func spyglass(foot: Vector3, eye: Vector3, objective: Vector3, spread := 0.3) -> void:
+	var head := foot + Vector3(0, 1.04, 0)
+	for k in 3:
+		var a := TAU * k / 3.0 + 0.5
+		var toe := foot + Vector3(cos(a) * spread, 0.0, sin(a) * spread)
+		beam(oak, head + Vector3(0, -0.02, 0), toe, 0.032, 0.006, 0.026)
+		turned(brass, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.018, 0.0), Vector2(0.014, 0.03), Vector2(0.0, 0.035)]), toe, 10)
+	turned(brass, PackedVector2Array([Vector2(0.0, -0.05), Vector2(0.05, -0.05), Vector2(0.055, -0.02), Vector2(0.03, 0.0), Vector2(0.03, 0.06), Vector2(0.0, 0.08)]), head, 18)
+	var axis := (objective - eye).normalized()
+	var bs := Basis(Vector3.UP.cross(axis).normalized(), Vector3.UP.angle_to(axis))
+	var span_ := eye.distance_to(objective)
+	turned(brass, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.014, 0.0), Vector2(0.016, 0.03), Vector2(0.018, 0.08), Vector2(0.024, 0.09),
+		Vector2(0.024, 0.26), Vector2(0.031, 0.27), Vector2(0.031, 0.48), Vector2(0.038, 0.49), Vector2(0.038, span_ - 0.1), Vector2(0.044, span_ - 0.09),
+		Vector2(0.044, span_), Vector2(0.04, span_), Vector2(0.0, span_ - 0.01)]), eye, 24, bs)
+	for v in [0.09, 0.27, 0.49, span_ - 0.25]:
+		turned(oak_dark, PackedVector2Array([Vector2(0.0, v), Vector2(0.043, v), Vector2(0.043, v + 0.05), Vector2(0.0, v + 0.05)]), eye, 20, bs)
+	rod(brass, head + Vector3(0, 0.06, 0), eye + axis * 0.55, 0.012, 8)

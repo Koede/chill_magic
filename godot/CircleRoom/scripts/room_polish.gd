@@ -13,6 +13,9 @@ extends Node3D
 ## Lights it adds (lamps, candles, a fire glow) are tagged "lantern", so the castle's dusk and lights-out (rhythm.gd) tend
 ## them like the rest.
 
+const Kit := preload("res://scripts/fine_kit.gd")
+const HallDress := preload("res://scripts/hall_dress.gd")
+const StairProps := preload("res://scripts/stair_props.gd")
 const TEX := "res://model/polish/tex/%s/%s.jpg"
 const PROP := "res://model/polish/props/%s.glb"
 
@@ -55,6 +58,8 @@ func setup(r: Node3D, rid: String) -> void:
 		_box(b)
 	for c in spec.get("cyls", []):
 		_cyl(c)
+	for b in spec.get("bottles", []):
+		_bottle(b)
 	if spec.has("leaves") or spec.has("crowns") or spec.has("ivies"):
 		_leaves(spec.get("leaves", []) + _crown_leaves(spec.get("crowns", [])) + _ivy_leaves(spec.get("ivies", [])))
 	for p in spec.get("props", []):
@@ -241,6 +246,94 @@ func _cyl(c: Array) -> void:
 	add_child(mi, true)
 	if c.size() > 10 and c[10]:
 		_block_round(c[0], c[2], maxf(c[3], c[4]) + 0.2)
+
+## bottles [x, y0, z, r, h, colour, kind, tilt, yaw]: blown glass turned on the lathe (a body, a shoulder, a neck and its lip;
+## kind tonic, wine, ink or jar), the liquid inside it to a fill line, and a cork or a waxed lid; tilt and yaw as cyls'
+const BOTTLE_SHAPES := {
+	# [r, y] in parts of the bottle's own radius and height: up the outside from the middle of the punt to the lip
+	"tonic": [[0.0, 0.03], [0.8, 0.0], [0.97, 0.03], [1.0, 0.1], [1.0, 0.6], [0.94, 0.68], [0.6, 0.76], [0.38, 0.8], [0.36, 0.92], [0.44, 0.94], [0.44, 0.98], [0.36, 1.0]],
+	"wine": [[0.0, 0.06], [0.86, 0.0], [0.98, 0.02], [1.0, 0.08], [1.0, 0.58], [0.9, 0.67], [0.5, 0.75], [0.33, 0.8], [0.3, 0.93], [0.36, 0.94], [0.36, 0.99], [0.3, 1.0]],
+	"ink": [[0.0, 0.02], [0.9, 0.0], [1.0, 0.06], [1.0, 0.62], [0.92, 0.72], [0.5, 0.78], [0.42, 0.82], [0.42, 0.92], [0.5, 0.94], [0.5, 0.99], [0.42, 1.0]],
+	"jar": [[0.0, 0.02], [0.9, 0.0], [1.0, 0.05], [1.0, 0.82], [0.9, 0.88], [0.86, 0.9], [0.9, 0.92], [0.9, 0.98], [0.86, 1.0]],
+}
+var _bottle_meshes := {}
+
+func _bottle(b: Array) -> void:
+	var r: float = b[3]
+	var h: float = b[4]
+	var col := Color(b[5])
+	var kind: String = str(b[6]) if b.size() > 6 else "tonic"
+	var shape: Array = BOTTLE_SHAPES.get(kind, BOTTLE_SHAPES.tonic)
+	var g := Node3D.new()
+	g.position = Vector3(b[0], b[1] + h / 2.0, b[2])
+	g.rotation = Vector3(deg_to_rad(float(b[7])) if b.size() > 7 else 0.0, deg_to_rad(float(b[8])) if b.size() > 8 else 0.0, 0.0)
+	add_child(g)
+	var k := "%s|%.3f|%.3f" % [kind, r, h]
+	if not _bottle_meshes.has(k):
+		var outer := PackedVector2Array()
+		for q in shape:
+			outer.append(Vector2(q[0] * r, q[1] * h - h / 2.0))
+		var neck: float = shape[shape.size() - 1][0] * r
+		var lip_y: float = shape[shape.size() - 1][1] * h - h / 2.0
+		var fill := 0.5 if kind != "jar" else 0.74
+		var wall := maxf(0.0025, r * 0.07)
+		var inner := PackedVector2Array([Vector2(0.0, -h / 2.0 + wall * 1.6), Vector2(r - wall * 1.4, -h / 2.0 + wall * 2.2),
+			Vector2(r - wall, -h / 2.0 + h * fill * 0.9), Vector2(0.0, -h / 2.0 + h * fill)])
+		var stopper: PackedVector2Array
+		if kind == "jar":      # a waxed cloth lid tied over the mouth
+			stopper = PackedVector2Array([Vector2(0.0, lip_y - 0.004), Vector2(neck * 1.12, lip_y - 0.02), Vector2(neck * 1.1, lip_y + 0.004), Vector2(neck * 0.6, lip_y + 0.012), Vector2(0.0, lip_y + 0.014)])
+		else:                   # a cork, pushed in and standing proud
+			stopper = PackedVector2Array([Vector2(0.0, lip_y - 0.012), Vector2(neck * 0.82, lip_y - 0.012), Vector2(neck * 0.9, lip_y + h * 0.06), Vector2(neck * 0.84, lip_y + h * 0.075), Vector2(0.0, lip_y + h * 0.078)])
+		_bottle_meshes[k] = [Kit.lathe(outer, 20), Kit.lathe(inner, 16), Kit.lathe(stopper, 12)]
+	var ms: Array = _bottle_meshes[k]
+	var glass := _glass(col, kind)
+	var liquid := _liquid(col, kind)
+	var stop := material("linen", "#d8c8a0", 0.3) if kind == "jar" else _cork()
+	for pair in [[ms[1], liquid], [ms[0], glass], [ms[2], stop]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = pair[0]
+		mi.material_override = pair[1]
+		g.add_child(mi)
+
+## the glass: thin and clear, tinted its colour, with a hard highlight (dark wine glass lets less through)
+func _glass(c: Color, kind: String) -> StandardMaterial3D:
+	var k := "glass|%s|%s" % [c.to_html(), kind]
+	if not _mats.has(k):
+		var m := StandardMaterial3D.new()
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS if kind == "wine" else BaseMaterial3D.TRANSPARENCY_ALPHA
+		var t := c.lightened(0.35) if kind == "tonic" else c
+		t.a = 0.82 if kind == "wine" else 0.3
+		m.albedo_color = t
+		m.roughness = 0.06
+		m.metallic_specular = 0.9
+		m.rim_enabled = true
+		m.rim = 0.25
+		m.rim_tint = 0.4
+		_mats[k] = m
+	return _mats[k]
+
+func _liquid(c: Color, kind: String) -> StandardMaterial3D:
+	var k := "liquid|%s|%s" % [c.to_html(), kind]
+	if not _mats.has(k):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c.darkened(0.15) if kind != "jar" else c
+		m.roughness = 0.12 if kind != "jar" else 0.35
+		m.metallic_specular = 0.7
+		if kind == "jar":      # honey and jam glow where the light comes through
+			m.subsurf_scatter_enabled = true
+			m.subsurf_scatter_strength = 0.6
+		_mats[k] = m
+	return _mats[k]
+
+func _cork() -> StandardMaterial3D:
+	if not _mats.has("cork"):
+		var m: StandardMaterial3D = material("wool_rug", "", 0.15).duplicate()      # cork's crumb, from the rug's fibre relief
+		m.albedo_texture = null
+		m.albedo_color = Color("b08a5e")
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = false
+		_mats["cork"] = m
+	return _mats["cork"]
 
 # ---------------------------------------------------------------- real things
 
@@ -630,51 +723,17 @@ func _shade(c: Color) -> StandardMaterial3D:
 
 ## a cat asleep in a curl, breathing, with now and then a flick of the tail and an ear
 func _cat(at: Vector3, yaw: float, colour: String) -> void:
+	# asleep in a curl, nose to the tip of its tail: the same cat as the stair's Pip (stair_props.gd), in this one's coat
 	var c := Node3D.new()
+	c.name = "cat"
 	c.position = at
 	c.rotation.y = deg_to_rad(yaw)
 	add_child(c)
-	var fur := _shade(Color(colour))
-	var body := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.16
-	s.height = 0.2
-	body.mesh = s
-	body.scale = Vector3(1.0, 0.75, 1.25)
-	body.position.y = 0.075
-	body.material_override = fur
-	c.add_child(body)
-	var head := MeshInstance3D.new()
-	var hs := SphereMesh.new()
-	hs.radius = 0.075
-	hs.height = 0.13
-	head.mesh = hs
-	head.position = Vector3(0.1, 0.07, -0.16)
-	head.material_override = fur
-	c.add_child(head)
-	var ears := []
-	for side in [-1, 1]:
-		var e := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.0
-		cm.bottom_radius = 0.025
-		cm.height = 0.05
-		cm.radial_segments = 4
-		e.mesh = cm
-		e.position = Vector3(0.1 + side * 0.035, 0.135, -0.17)
-		e.material_override = fur
-		c.add_child(e)
-		ears.append(e)
-	var tail := MeshInstance3D.new()
-	var tm := CapsuleMesh.new()
-	tm.radius = 0.022
-	tm.height = 0.3
-	tail.mesh = tm
-	tail.rotation = Vector3(PI / 2, 0, 0.9)
-	tail.position = Vector3(-0.12, 0.03, -0.06)
-	tail.material_override = fur
-	c.add_child(tail)
-	_movers.append({"kind": "cat", "node": c, "body": body, "tail": tail, "ears": ears, "seed": randf() * 10.0})
+	var hd := HallDress.new()
+	hd.root = c
+	var made: Dictionary = StairProps.cat(hd, c, Color(colour), false)
+	hd.free()
+	_movers.append({"kind": "cat", "node": c, "body": made.breathe, "seed": randf() * 10.0})
 
 ## a fish going round a pond
 func _fish(at: Vector3, r: float, k: int) -> void:
@@ -728,13 +787,9 @@ func _process(dt: float) -> void:
 					w[0].rotation.z = w[1] * (0.2 + 0.9 * absf(sin(_t * (14.0 if m.kind == "butterfly" else 20.0) + m.seed)))
 			"bird":
 				_bird_step(m, dt)
-			"cat":
-				var br := 1.0 + sin(_t * 1.6 + m.seed) * 0.04
-				m.body.scale = Vector3(1.0, 0.75 * br, 1.25)
-				var flick := fmod(_t + m.seed, 7.0)
-				m.tail.rotation.z = 0.9 + (sin(flick * 6.0) * 0.4 if flick < 1.0 else 0.0)
-				var ear := fmod(_t * 0.7 + m.seed, 11.0)
-				m.ears[0].rotation.z = sin(ear * 20.0) * 0.3 if ear < 0.3 else 0.0
+			"cat":      # slow breaths, asleep
+				var br := sin(_t * 1.4 + m.seed) * 0.5 + 0.5
+				m.body.scale = Vector3(1.0 + br * 0.015, 1.0 + br * 0.045, 1.0 + br * 0.015)
 			"fish":
 				var a: float = _t * 0.45 * m.dir + m.seed
 				var p2: Vector3 = m.home + Vector3(cos(a) * m.r, sin(_t * 1.3 + m.seed) * 0.02, sin(a) * m.r)

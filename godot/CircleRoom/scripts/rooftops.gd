@@ -26,7 +26,16 @@ const HOURS := [
 		"moon": 0.22, "sun": 1.0, "stars": 0.12, "cloud": 0.34, "fog_d": 0.0021, "amb_e": 0.8, "moon_l": 0.0, "sun_l": 1.6, "sun_dir": Vector3(0.9, 0.1, -0.2), "win": 0.5, "lamp": 0.55, "exposure": 0.95},
 	{"name": "golden hour", "zen": "3d4f8f", "hor": "ffb26e", "under": "4a3b42", "cloud_col": "e08f68", "fog": "e6a070", "amb": "c89b80", "sun_col": "ffc283",
 		"moon": 0.0, "sun": 1.0, "stars": 0.0, "cloud": 0.42, "fog_d": 0.0017, "amb_e": 0.8, "moon_l": 0.0, "sun_l": 1.9, "sun_dir": Vector3(-0.86, 0.11, 0.38), "win": 0.4, "lamp": 0.4, "exposure": 0.95},
+	{"name": "day", "zen": "3c6db3", "hor": "b6cde3", "under": "52606e", "cloud_col": "e9edf3", "fog": "b4c4d6", "amb": "9fb2cc", "sun_col": "fff0d8",
+		"moon": 0.0, "sun": 1.0, "stars": 0.0, "cloud": 0.4, "fog_d": 0.0011, "amb_e": 1.0, "moon_l": 0.0, "sun_l": 2.6, "sun_dir": Vector3(0.25, 0.86, 0.45), "win": 0.12, "lamp": 0.0, "exposure": 0.85},
 ]
+## the castle clock's hours each look is at (scripts/castle_time.gd); between them the sky blends, so it is never a
+## different hour on the roof from the one inside
+const AT_HOUR := [23.0, 6.5, 17.5, 12.0]
+## [hour, look]: the day's keyframes, night round to night
+const DAY_KEYS := [[0.0, 0], [4.6, 0], [6.5, 1], [9.0, 3], [15.4, 3], [17.5, 2], [19.2, 2], [21.0, 0], [24.0, 0]]
+const KIND_WX := {"clear": 0, "drizzle": 1, "rain": 2, "storm": 3, "fog": 0, "snow": 0}
+const Weather := preload("res://scripts/weather.gd")
 const WEATHERS := [
 	{"name": "clear", "w": 0.0, "rain": 0.0},
 	{"name": "drizzle", "w": 0.45, "rain": 0.3},
@@ -41,6 +50,10 @@ var data := {"moods": [{"id": "night"}]}      # the music (scripts/music.gd) rea
 
 var hour_i := 0
 var wx := 0
+var hour_f := 23.0     # the castle clock's hour, which the sky follows
+var fog_k := 0.0       # the castle's fog, and its snow (falling, and lying on the tops)
+var snow_fall := 0.0
+var snow_lie := 0.0
 var cur := {}
 var cam: Camera3D
 var env := Environment.new()
@@ -83,6 +96,7 @@ var leaving := false
 
 var rain: GPUParticles3D
 var rain_m: ParticleProcessMaterial
+var snowfall: GPUParticles3D
 var wind: AudioStreamPlayer
 var rain_snd := []
 var seas: AudioStreamPlayer
@@ -240,13 +254,77 @@ func _weather_nodes() -> void:
 	rain.position = Vector3(0, 9, 0)
 	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cam.add_child(rain)
+	# snow: soft flakes that drift and wander down, in winter's snow
+	snowfall = GPUParticles3D.new()
+	var sp := ParticleProcessMaterial.new()
+	sp.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	sp.emission_box_extents = Vector3(14, 0.5, 14)
+	sp.direction = Vector3(0.15, -1, 0.05)
+	sp.spread = 12.0
+	sp.initial_velocity_min = 0.6
+	sp.initial_velocity_max = 1.2
+	sp.gravity = Vector3(0.12, -0.5, 0.0)
+	sp.turbulence_enabled = true
+	sp.turbulence_noise_strength = 0.6
+	sp.turbulence_noise_scale = 3.0
+	sp.scale_min = 0.6
+	sp.scale_max = 1.3
+	var flake := QuadMesh.new()
+	flake.size = Vector2(0.045, 0.045)
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.albedo_texture = Build.new().flake_tex()
+	fm.albedo_color = Color(0.95, 0.97, 1.0, 0.9)
+	flake.material = fm
+	snowfall.process_material = sp
+	snowfall.draw_pass_1 = flake
+	snowfall.amount = 2600
+	snowfall.lifetime = 9.0
+	snowfall.preprocess = 9.0
+	snowfall.local_coords = false
+	snowfall.visibility_aabb = AABB(Vector3(-20, -14, -20), Vector3(40, 28, 40))
+	snowfall.emitting = false
+	snowfall.position = Vector3(0, 6, 0)
+	snowfall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cam.add_child(snowfall)
 
 func _hour() -> Dictionary:
 	return HOURS[hour_i]
 
 ## what the sky, light and sea should be, hour and weather together
+func _look_at(hf: float) -> Dictionary:
+	return look_at_hour(hf)
+
+## the sky's look at an hour of the castle clock, blended between the presets (also used by rooms with real windows
+## onto the sea, wing_gull_turret.gd)
+static func look_at_hour(hf: float) -> Dictionary:
+	for i in DAY_KEYS.size() - 1:
+		var a: Array = DAY_KEYS[i]
+		var b: Array = DAY_KEYS[i + 1]
+		if hf >= a[0] and hf <= b[0]:
+			var t: float = (hf - a[0]) / maxf(b[0] - a[0], 0.001)
+			t = t * t * (3.0 - 2.0 * t)
+			var A: Dictionary = HOURS[a[1]]
+			var B: Dictionary = HOURS[b[1]]
+			var out := {}
+			for key in A:
+				var va = A[key]
+				var vb = B[key]
+				if va is String and key != "name":
+					out[key] = Color(va).lerp(Color(vb), t).to_html(false)
+				elif va is float or va is int:
+					out[key] = lerpf(va, vb, t)
+				elif va is Vector3:
+					out[key] = (va as Vector3).slerp(vb, t) if (va as Vector3).normalized().dot((vb as Vector3).normalized()) > -0.95 else (va as Vector3).lerp(vb, t)
+				else:
+					out[key] = va if t < 0.5 else vb
+			return out
+	return HOURS[0]
+
 func _goal() -> Dictionary:
-	var h: Dictionary = HOURS[hour_i]
+	var h: Dictionary = _look_at(hour_f)
 	var w: Dictionary = WEATHERS[wx]
 	var k: float = w.w
 	var g := {}
@@ -255,12 +333,16 @@ func _goal() -> Dictionary:
 		if STORM_GREY.has(key):
 			var grey := Color(STORM_GREY[key])
 			c = c.lerp(grey, k * (0.85 if hour_i == 0 else 0.7))
+		if fog_k > 0.0 and key in ["hor", "zen", "fog", "cloud_col", "amb"]:
+			c = c.lerp(Color(h.fog).lerp(Color(0.6, 0.64, 0.68) * (0.25 + 0.75 * h.amb_e * (1.0 - h.stars * 0.8)), 0.5), fog_k * (0.75 if key != "zen" else 0.45))
 		g[key] = c
 	g.moon = h.moon * (1.0 - 0.8 * k)
 	g.sun = h.sun * (1.0 - 0.75 * k)
 	g.stars = h.stars * (1.0 - k)
 	g.cloud = maxf(h.cloud, 0.3 + 0.7 * k)
-	g.fog_d = h.fog_d + 0.0042 * k
+	g.fog_d = h.fog_d + 0.0042 * k + 0.028 * fog_k
+	g.stars *= 1.0 - 0.9 * fog_k
+	g.moon *= 1.0 - 0.6 * fog_k
 	g.amb_e = h.amb_e * (1.0 - 0.2 * k)
 	g.moon_l = h.moon_l * (1.0 - 0.8 * k)
 	g.sun_l = h.sun_l * (1.0 - 0.78 * k)
@@ -268,14 +350,51 @@ func _goal() -> Dictionary:
 	g.lamp = h.lamp * (1.0 + 0.25 * k)
 	g.exposure = h.exposure
 	g.rain = w.rain
-	g.wet = k
+	g.snow = snow_fall
+	g.lie = snow_lie
+	g.wet = maxf(k, 0.35 * fog_k)
 	g.sun_dir = h.sun_dir
 	g.rough = 0.25 + 0.6 * k
 	return g
 
 func _goal_now() -> void:
+	hour_f = AT_HOUR[hour_i]
+	Weather.set_hour(self, hour_f)
+	var k := Weather.kind(self) if is_inside_tree() else "clear"
+	if KIND_WX.get(k, 0) != wx:
+		Weather.set_kind(self, ["clear", "drizzle", "rain", "storm"][wx])
+	_sky_kind()
 	cur = _goal()
-	data.moods[0].id = ["night", "dawn", "gold"][hour_i] if wx == 0 else ["rain", "rain", "storm"][wx - 1]
+	_name_mood()
+
+func _name_mood() -> void:
+	data.moods[0].id = ["night", "dawn", "gold", "day"][hour_i] if wx == 0 else ["rain", "rain", "storm"][wx - 1]
+
+## the fog and the snow of the castle's weather, which have no step of their own on the roof's four
+func _sky_kind() -> void:
+	var k := Weather.kind(self)
+	fog_k = 1.0 if k == "fog" else 0.0
+	snow_fall = 1.0 if k == "snow" else 0.0
+	snow_lie = Weather.snow(self)
+
+## once a frame: the roof keeps the castle's hour and weather, whatever room set them
+func _follow_castle() -> void:
+	Weather.tick(self, get_process_delta_time())
+	hour_f = Weather.hour(self)
+	var best := 0
+	var bd := 99.0
+	for i in AT_HOUR.size():
+		var d := absf(angle_difference(hour_f / 24.0 * TAU, AT_HOUR[i] / 24.0 * TAU))
+		if d < bd:
+			bd = d
+			best = i
+	hour_i = best
+	var was := wx
+	wx = KIND_WX.get(Weather.kind(self), 0)
+	if wx == 3 and was != 3:
+		next_flash = 3.0
+	_sky_kind()
+	_name_mood()
 
 func _ease_to(goal: Dictionary, dt: float) -> void:
 	var f := 1.0 - exp(-1.6 * dt)
@@ -320,9 +439,10 @@ func _apply(dt: float) -> void:
 	sun_light.visible = cur.sun_l > 0.02
 	sun_light.global_transform = Transform3D(Basis.looking_at(-(cur.sun_dir as Vector3).normalized(), Vector3.UP), Vector3.ZERO)
 	win_mat.set_shader_parameter("glow", 1.7 * cur.win)
-	win_mat.set_shader_parameter("sky", (cur.hor as Color).darkened(0.2))
+	win_mat.set_shader_parameter("sky", (cur.hor as Color).darkened(0.62))      # dark glass holds a dim sky, never a hole
 	for m in stone_mats:
 		m.set_shader_parameter("wet", cur.wet)
+		m.set_shader_parameter("snow", cur.lie)
 	for l in lamps:
 		l[0].light_energy = l[1] * cur.lamp * (1.0 if l[0].visible else 0.0)
 	for g in glows:
@@ -331,6 +451,8 @@ func _apply(dt: float) -> void:
 	rain.amount_ratio = clampf(cur.rain, 0.05, 1.0)
 	if rain.emitting:
 		rain_m.gravity = Vector3(0, -4, 0)
+	snowfall.emitting = cur.snow > 0.05
+	snowfall.amount_ratio = clampf(cur.snow, 0.05, 1.0)
 	_mix_sound()
 
 # ---------------------------------------------------------------- sound
@@ -554,15 +676,21 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_E, KEY_ENTER:
 				_press_use()
 			KEY_T:
-				hour_i = (hour_i + 1) % HOURS.size()
-				_goal_now()
+				# on round the day: night, dawn, day, golden hour (the castle clock moves for every room)
+				var order := [0, 1, 3, 2]
+				hour_i = order[(order.find(hour_i) + 1) % order.size()]
+				hour_f = AT_HOUR[hour_i]
+				Weather.set_hour(self, hour_f)
 				_say("%s" % HOURS[hour_i].name, 2.5)
 			KEY_R:
-				wx = (wx + 1) % WEATHERS.size()
-				_goal_now()
-				_say(WEATHERS[wx].name, 2.5)
-				if wx == 3:
-					next_flash = 3.0
+				var kinds := ["clear", "drizzle", "rain", "storm", "fog"]
+				if Weather.season(self) == "winter":
+					kinds.append("snow")
+				var now := Weather.kind(self)
+				var nk: String = kinds[(kinds.find(now) + 1) % kinds.size()]
+				Weather.set_kind(self, nk)
+				_follow_castle()
+				_say({"clear": "clear", "drizzle": "drizzle", "rain": "steady rain", "storm": "storm", "fog": "sea fog", "snow": "snow"}[nk], 2.5)
 			KEY_BACKSPACE:
 				if seated.is_empty() and not zooming:
 					_go_in()
@@ -621,6 +749,8 @@ func _process(dt: float) -> void:
 		if Slot.down(self, KEY_W) or Slot.down(self, KEY_S) or Slot.down(self, KEY_A) or Slot.down(self, KEY_D):
 			_stand()
 	_place()
+	if not frozen_sky:
+		_follow_castle()
 	_apply(dt)
 	_alive(dt)
 	_prompt()
@@ -704,3 +834,4 @@ func _alive(dt: float) -> void:
 	build.tick(dt)
 
 var last_star := -100.0
+var frozen_sky := false      # a check or a picture holds the sky where it set it
