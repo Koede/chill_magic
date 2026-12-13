@@ -110,6 +110,23 @@ func reach(me, lv: int, from: Vector2) -> Dictionary:
 				todo.append(n)
 	return seen
 
+## a door the room's own play keeps shut until something is done (Elenwe's back panel, shown by opening her wardrobe): do that
+## thing first, as a visitor would, by standing in front of it and using it
+func ungate(r, i: int) -> void:
+	if r.enabled[i]:
+		return
+	for j in r.data.ix.size():
+		if j != i and r.data.ix[j].steps.any(func(st): return st.get("enabled", {}).get(str(i), false) == true):
+			if stand_at(j):
+				await frames(3)
+				r.use(j)
+				var left := 8.0
+				while not r.enabled[i] and left > 0.0:      # the step ends, and the way shows
+					await wait(0.25)
+					left -= 0.25
+				await wait(0.5)
+			return
+
 ## stand where door i of this room can be used, on floor that is joined to where you are
 func stand_at(i: int) -> bool:
 	var r = here()
@@ -125,6 +142,8 @@ func stand_at(i: int) -> bool:
 		if r.id == "library" and lv == int(up[3]):
 			floor_ = reach(me, lv, Vector2(up[0], up[1]))
 	var at: Vector3 = me.thing_pos(i)
+	if r.extra != null and r.extra.has_method("checked_elsewhere") and r.extra.checked_elsewhere(i):
+		return stand_on_stair(r, me, i, at)
 	var cells := floor_.keys()
 	cells.sort_custom(func(a, b): return Vector2(g.x0 + a.x * g.cell - at.x, g.z0 + a.y * g.cell - at.z).length_squared() < Vector2(g.x0 + b.x * g.cell - at.x, g.z0 + b.y * g.cell - at.z).length_squared())
 	me.level = lv
@@ -140,6 +159,30 @@ func stand_at(i: int) -> bool:
 		if me.look() == i:
 			return true
 	print("STAND %s: thing %d at %s, %d floor cells from %s, nearest looks at %s" % [r.id, i, at, cells.size(), me.pos, me.look()])
+	return false
+
+## a door on the Great Stair's landing (the hall's own flood of its floor does not reach the spiral: its floors are the stair's,
+## worked out from where you stand, floor_hook): stand on the landing in front of it, as a visitor would, and look
+func stand_on_stair(r, me, i: int, at: Vector3) -> bool:
+	me.level = 0
+	for ring in [1.2, 1.5, 0.9, 1.9, 2.3]:
+		for drop in [1.2, 0.9, 1.5]:
+			for k in 24:
+				var p: Vector2 = Vector2(at.x, at.z) + Vector2.from_angle(k * TAU / 24.0) * ring
+				me.floor_y = at.y - drop
+				if not me.cell(p.x, p.y, 0):
+					continue
+				me.pos = p
+				me.floor_y = at.y - drop
+				me._stand_height()
+				var d: Vector3 = at - Vector3(me.pos.x, r.data.eye + me.floor_y, me.pos.y)
+				me.yaw = atan2(-d.x, -d.z)
+				me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
+				me._place()
+				me.force_update_transform()
+				if me.look() == i:
+					return true
+	print("STAND (stair) %s: thing %d at %s, nearest looks at %s" % [r.id, i, at, me.look()])
 	return false
 
 ## through a door into the tower: you stand in the hallway by that way, facing home, and the way beside you leads back
@@ -175,9 +218,12 @@ func _ready() -> void:
 	await wait(1.0)
 	var rooms := Castle.layout().rooms as Dictionary
 	var only: Array = []      # -- --castletest --only=a,b walks the doors of those rooms alone (the stranded check then reports them only)
+	var door_only := ""   # --door=round_door walks that one door of the rooms chosen (and its way back)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.substr(7).split(",")
+		elif a.begins_with("--door="):
+			door_only = a.substr(7)
 	for id in rooms:
 		if not only.is_empty() and not id in only:
 			continue
@@ -186,7 +232,7 @@ func _ready() -> void:
 		leads[id] = []
 		for name_ in rooms[id].doors:
 			var d: Dictionary = rooms[id].doors[name_]
-			if not Castle.live(id, d) or not d.has("thing"):
+			if not Castle.live(id, d) or not d.has("thing") or (door_only != "" and name_ != door_only):
 				continue
 			var was := here().get_instance_id()
 			Slot.change_scene(here(), rooms[id].scene)
@@ -207,6 +253,7 @@ func _ready() -> void:
 			if r.extra != null and r.id == "entrance-hall" and name_ == "stair_down":
 				r.extra.speak("Ansel Ingrid Corin")
 				await wait(3.0)
+			await ungate(r, i)
 			if not stand_at(i):
 				ok("%s/%s can be walked to and looked at" % [id, name_], false)
 				continue
@@ -220,13 +267,25 @@ func _ready() -> void:
 				await wait(1.5)
 				ok("%s/%s is shut and says so" % [id, name_], here() == r and r.log_events.size() > before and r.toast.text.length() > 20, r.toast.text)
 				continue
+			if to == id:
+				# a magic door inside the room itself (the Wren/Bell/Cloud/Crown landings step down to the hall's floor): the visitor is
+				# carried across the same room, no scene change, so the proof is that you are somewhere else when it ends
+				var from_pos: Vector3 = Vector3(r.player.pos.x, r.player.floor_y, r.player.pos.y)
+				await wait(3.0)
+				var now: Vector3 = Vector3(r.player.pos.x, r.player.floor_y, r.player.pos.y)
+				ok("%s/%s carries you across the room (%s, floor %.1f -> %.1f)" % [id, name_, to, from_pos.y, now.y], from_pos.distance_to(now) > 2.0 and here() == r, [from_pos, now])
+				continue
 			if not await arrive(target, was):
 				ok("%s/%s leads to %s" % [id, name_, to], false, here().scene_file_path if here() != null else "")
 				continue
 			leads[id].append(to)
 			var back := here()
 			ok("%s/%s leads to %s" % [id, name_, to], true)
-			if to == "circle":
+			if to == "circle" and d.to == "circle/hatch":
+				# the attic's hatch comes down into the closet, in front of its bench (closet_dress.gd; --closettest walks it too)
+				ok("%s/%s: you come down into the closet, in front of the bench" % [id, name_], back.player.pos.distance_to(Vector2(4.41, 1.06)) < 0.7, back.player.pos)
+				leads.get_or_add("circle", []).append(id)
+			elif to == "circle":
 				await hallway(back, id, name_, d, rooms[id].scene)
 			elif to == "rooftops":
 				# the roofs walk on their own (rooftop_check.gd walks their doors back); here it is enough that you get there
@@ -235,7 +294,7 @@ func _ready() -> void:
 			else:
 				var spot: Array = Castle.door(d.to).get("arrive", [])
 				var me = back.player
-				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() == 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 + me.roomy_moved and me.level == int(spot[3]) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level])
+				ok("%s/%s: you stand at its door, on the floor" % [id, name_], spot.size() >= 4 and me.pos.distance_to(Vector2(spot[0], spot[1])) < 0.6 + me.roomy_moved and me.level == int(spot[3]) and (spot.size() < 5 or absf(me.floor_y - float(spot[4])) < 0.3) and me.cell(me.pos.x, me.pos.y, me.level), [me.pos, me.level, me.floor_y])
 				var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
 				# open floor ahead, or (a little room the way in has moved you round, wing_walk._roomy_start) an open view over what is low
 				var floor_ahead: bool = range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level))
@@ -245,9 +304,13 @@ func _ready() -> void:
 				var j := -1
 				for e in Castle.doors(back):
 					if e[1].get("to", "").get_slice("/", 0) == id:
+						# the Entrance Hall's stair has landing doors to the same rooms: the way back is the hall's own door
+						if j >= 0 and back.extra != null and back.extra.has_method("checked_elsewhere") and back.extra.checked_elsewhere(e[0]):
+							continue
 						j = e[0]
 				ok("%s/%s: its other side is a door too" % [id, name_], j >= 0)
 				if j >= 0:
+					await ungate(back, j)
 					ok("%s/%s: the way back can be walked to" % [id, name_], stand_at(j))
 					await frames(3)
 					was = back.get_instance_id()

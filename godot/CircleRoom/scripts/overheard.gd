@@ -133,6 +133,10 @@ func candidates(p: Vector3) -> Array:
 func _process(dt: float) -> void:
 	if talks.is_empty():
 		return
+	# a room's self-check does not want a talk starting over its toasts (the Entrance Hall's dawn put Pike and Ross on top of the
+	# founders' answer): only --overheardtest, which stands the listener somewhere, lets them speak
+	if Slot.testing(self) and test_at == Vector3.INF and playing.is_empty():
+		return
 	for id in last:
 		last[id] = float(last[id]) + dt
 	if not playing.is_empty():

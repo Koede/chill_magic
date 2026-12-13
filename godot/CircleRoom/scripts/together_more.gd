@@ -624,18 +624,59 @@ func come_hello(whos: Array) -> Dictionary:
 		wave(n)
 	return spots
 
-# a little wave hello with her right hand, beside her head, for a moment
+# A wave hello, done as people do it (Forest, 11 Dec 2026: "a plain arm swing" was not good enough). Her right arm comes up
+# from her side out and round, the elbow kept low and out from her ribs, until the forearm stands up beside her shoulder; then
+# the forearm swings from the elbow, side to side across your way (about four swings, quickening in and settling out), the
+# hand following the forearm (fingers along it, the wrist loose), her upper arm barely moving; then it comes down the way it
+# went up. Her head tips a touch and her shoulder lifts with the raised arm. All of it is one hand target a frame, found from
+# her own shoulder and the lengths of her own arm, so the elbow is where an elbow is whoever she is.
+const WAVE_UP := 0.62            # seconds to raise the arm
+const WAVE_DOWN := 0.55          # and to bring it down
+const WAVE_HZ := 1.9             # swings a second, at their quickest
+const WAVE_SWING := 0.55         # radians each way the forearm swings from upright
+
 func wave(who: String, secs := 2.4) -> void:
 	var f: Dictionary = folk.figures[who]
+	var skel: Skeleton3D = f.skel
+	var up_i := skel.find_bone("J_Bip_R_UpperArm")
+	var lo_i := skel.find_bone("J_Bip_R_LowerArm")
+	var hd_i := skel.find_bone("J_Bip_R_Hand")
+	if up_i < 0 or lo_i < 0 or hd_i < 0:
+		return
+	var rest_pose := func(i: int) -> Vector3: return skel.get_bone_global_rest(i).origin
+	var scale_k: float = skel.global_transform.basis.get_scale().y
+	var l1: float = (rest_pose.call(up_i) as Vector3).distance_to(rest_pose.call(lo_i)) * scale_k
+	var l2: float = (rest_pose.call(lo_i) as Vector3).distance_to(rest_pose.call(hd_i)) * scale_k
 	var started := f.t as float
+	var total := maxf(secs, WAVE_UP + WAVE_DOWN + 0.9)
 	var hand := func(t: float) -> Dictionary:
+		var tt: float = t - started
 		var right_of_her := Vector3(cos(f.yaw), 0, -sin(f.yaw))
 		var ahead := Vector3(-sin(f.yaw), 0, -cos(f.yaw))
-		# the hand up and out beside her face, palm to you, swaying side to side from the elbow
-		var to := head_of(who) + right_of_her * (0.34 + sin((t - started) * 8.0) * 0.08) + ahead * 0.2 + Vector3.UP * 0.06
-		return {"R": to, "pole": (Vector3.DOWN + right_of_her * 1.5).normalized(), "flat": Vector3.UP}
+		var shoulder: Vector3 = skel.global_transform * skel.get_bone_global_pose(up_i).origin
+		# how far up: 0 at her side, 1 at the wave; eased at both ends
+		var rise := smoothstep(0.0, WAVE_UP, tt)
+		var fall := smoothstep(total - WAVE_DOWN, total, tt)
+		var k: float = rise * (1.0 - fall)
+		# the swing: it begins once the arm is up, builds, and eases off before the arm comes down
+		var env: float = smoothstep(WAVE_UP * 0.7, WAVE_UP + 0.35, tt) * (1.0 - smoothstep(total - WAVE_DOWN - 0.5, total - WAVE_DOWN + 0.05, tt))
+		var phase := (tt - WAVE_UP * 0.7) * TAU * WAVE_HZ * (0.85 + 0.15 * env)
+		var swing: float = env * WAVE_SWING * sin(phase)
+		# the elbow: out from her ribs and a little below the shoulder, a little forward
+		var elbow: Vector3 = shoulder + (right_of_her * 0.86 + Vector3.DOWN * 0.42 + ahead * 0.28).normalized() * l1
+		# the forearm stands up from it, tipped out by the swing (across her front, not toward you) and a little toward you
+		var fore: Vector3 = (Vector3.UP * cos(swing) + right_of_her * sin(swing) + ahead * 0.16).normalized()
+		var raised: Vector3 = elbow + fore * l2
+		# at her side, hand by her hip, then up and out round the way an arm goes (a bulge outward half way)
+		var rest: Vector3 = shoulder + right_of_her * 0.1 + Vector3.DOWN * (l1 + l2) * 0.93 + ahead * 0.04
+		var to: Vector3 = rest.lerp(raised, k) + right_of_her * 0.14 * sin(PI * k)
+		# the elbow's side: out and down, as the arm is held
+		var pole: Vector3 = (right_of_her * 0.9 + Vector3.DOWN * 0.55 - ahead * 0.1).normalized()
+		return {"R": to, "pole": pole, "flat": (fore * k + Vector3.DOWN * (1.0 - k)).normalized()}
 	f.hands = hand
-	await wait(secs)
+	# her own clock, not the scene's wait(): the checks run the scene quicker, and the wave must still be seen to its end
+	while f.hands == hand and (f.t as float) - started < total and not leaving:
+		await get_tree().process_frame
 	if f.hands == hand:      # nothing else has taken her hands meanwhile
 		f.hands = null
 

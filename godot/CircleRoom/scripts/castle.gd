@@ -126,14 +126,18 @@ static func enter(r: Node3D) -> void:
 
 ## What you are looking at in a hall: of the things near enough, the one nearest the middle of your view. A thing may have
 ## a "box" ([middle, half its size]): a door counts as looked at anywhere on its leaves.
-static func pick(r: Node3D, me: Camera3D) -> int:
+static func pick(r: Node3D, me: Camera3D, boxed_only := false) -> int:
 	var best := -1
 	var least := 1e9
 	var ahead := -me.global_basis.z
 	for i in r.data.ix.size():
 		var t: Dictionary = r.data.ix[i]
+		if boxed_only and (not t.has("box") or me.meshes.has(i)):      # only the doors the castle drew itself (a tower room's own things are met by its ray)
+			continue
 		if not me.usable(i) or int(t.level) != me.level or not me.in_sight(i):
 			continue
+		if boxed_only and me.sight != null and me.sight.tri != null and not me.sight.clear_line(me.global_position, t.box[0], 0.35):
+			continue      # (a tower room's in_sight takes no view of the wall: not through a bookcase)
 		var b: Array = t.get("box", [me.thing_pos(i), Vector3(0.08, 0.08, 0.08)])
 		var p: Vector3 = b[0]
 		for k in 3:      # the point of it nearest your line of sight

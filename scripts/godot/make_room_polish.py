@@ -2893,28 +2893,12 @@ def scriptorium():
 
 
 def undercroft():
+    # the geometry is built in code now (scripts/wing_undercroft.gd: ashlar, arches, joists, casks, trunk, lanterns, 11 Dec 2026);
+    # the polish keeps the life: dust in the lantern light, drips, a mouse
     r = Room("undercroft")
     m = MAZE.ROOMS[r.id]
     W, D, H = m["W"], m["D"], m["H"]
-    phase_base(r, m, "flagstone_floor", "#8a7a68", "rustic_stone_wall", "#9a8a78", "#6a5e50", vault=True)
-    x, z, w, d, h, _ = furn(m, "barrels")                    # a rank of hooped barrels against the south wall, and crates on them
-    for k in range(3):
-        cask(r, x - 0.8 + k * 0.8, z, 0.32, 0.9, "oak", "#a07850")
-    for k, (dx, y) in enumerate([(-0.5, 0), (0.1, 0), (-0.2, 0.5)]):
-        r.box(x + dx - 0.2, y, z - 0.75, 0.55, 0.5, 0.55, "oak", "#c09a68", k * 19, y == 0)
-    x, z, w, d, h, _ = furn(m, "old trunk")                  # the costume trunk: banded, its lid ajar, a paper crown showing
-    r.box(x, 0, z, 0.9, 0.5, 0.55, "oak", "#a07850", 0, True)
-    r.box(x, 0.5, z + 0.04, 0.9, 0.06, 0.55, "oak", "#b08860", 0, False, "", -8)
-    for dx in (-0.3, 0.3):
-        r.box(x + dx, 0, z + 0.28, 0.05, 0.52, 0.02, "cast_iron", "#3a3836")
-    r.box(x + 0.1, 0.52, z, 0.2, 0.14, 0.04, "plain", "#d8b848", 12)
-    for k in range(3):                                       # ribs already stone; a lantern hangs between each pair
-        lx = 3.0 + k * 4.5
-        r.prop("lantern_hanging", lx, 1.5, H - 0.55, 0, 0.6)
-        r.light(lx, H - 0.7, 1.5, "#ffb060", 1.4, 5.0, 0.3)
-    for k in range(5):                                       # damp darkening the foot of the wall
-        r.box(1.5 + k * 2.6, 0.0, D - 0.03, 1.2, 0.5, 0.02, "plain", "#3a342c")
-    r.box(4.0, 0.0, 0.6, 1.0, 0.04, 0.7, "wool_rug", "#5a3a30", 4)         # a worn runner of rug along the way through
+    r.hide("prop_")
     r.life("motes", 7.0, 1.4, 1.5, 4.0, 0.5, 1.0)
     r.life("drips", 12.0, H - 0.2, 0.4)
     r.life("mouse", 1.0, 0.0, 0.8, 3.0, 0.0, 0.8)

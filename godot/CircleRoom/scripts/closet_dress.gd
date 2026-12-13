@@ -23,6 +23,15 @@ var me
 var k: Transform3D
 var g: Node3D
 
+## Everything that hangs swings: each garment (and the cloak on its peg) is a pendulum about its hook, pushed by you
+## walking past (your speed, and how close you pass) and by the garment next to it, and it settles on its own. See _process.
+var swing: Array = []        # {node, yaw, ax, az, vx, vz, len, hook: Vector2 (x, z in the closet's frame)}
+var _was := Vector3.INF      # where you stood last frame, in the closet's frame
+var _walk := Vector3.ZERO    # your velocity there, smoothed
+const REACH := 0.7           # how far from a hanging garment your passing moves it
+const GRAV := 9.8
+const SWAY_MAX := 0.55       # rad: the most a garment swings out
+
 func setup(h) -> void:
 	hands = h
 	room = h.room
@@ -38,6 +47,7 @@ func setup(h) -> void:
 	_rail()
 	_shelf()
 	_hatch()
+	_light_the_pegs()
 	_arrive.call_deferred()
 
 # ---------------------------------------------------------------- the model's own clothes, hidden
@@ -317,6 +327,7 @@ func garment(kind: String, col: Color, len_: float, at: Vector3, yaw: float, see
 	h.position = at
 	h.rotation.y = yaw
 	g.add_child(h)
+	swing.append({"node": h, "yaw": yaw, "ax": 0.0, "az": 0.0, "vx": 0.0, "vz": 0.0, "len": len_, "hook": Vector2(at.x, at.z), "cloth": 1.0 if hanger else 0.7})
 	var wood := Kit.pbr("oak", Color(0.72, 0.6, 0.48), 0.3, 0.6, 0.0, 0.6)
 	var brass := Kit.pbr("brass_aged", Color.WHITE, 0.2, 0.5, 0.9, 0.4)
 	if not hanger:      # hung by its loop from a peg
@@ -561,3 +572,136 @@ func _arrive() -> void:
 	me.yaw = atan2(-ahead.x, -ahead.z)
 	me.pitch = -0.03
 	me._process(0.0)
+
+
+# ---------------------------------------------------------------- swaying
+## A garment hangs from its hook as a pendulum (its weight is about 0.6 of its length down), so it swings with a period of a
+## second and a half and the longer ones slowly. You set it going by passing: your speed through the closet, weighted by how
+## close you go (within REACH of the hook, squared), plus a shove away if you actually brush it. The next garment on the rail
+## is dragged along by a little, so a push runs down the rail. Damping is a cloth's, a swing dies in about six seconds.
+## ax is the angle it hangs toward +x of the closet's frame, az toward +z (about the rail, and along it).
+func _process(dt: float) -> void:
+	if swing.is_empty() or dt <= 0.0 or room == null or me == null:
+		return
+	dt = minf(dt, 0.05)
+	if sconce != null:      # the candle breathes
+		_t += dt
+		sconce.light_energy = 0.28 * (0.93 + 0.05 * sin(_t * 7.3) + 0.03 * sin(_t * 12.9 + 1.0))
+		sconce_flame.scale = Vector3(1.0, 1.0 + 0.12 * sin(_t * 9.1), 1.0)
+	var here: Vector3 = g.to_local(me.global_position)
+	here.y = 0.0
+	if _was == Vector3.INF:
+		_was = here
+	var vel := (here - _was) / dt
+	if vel.length() > 6.0:      # a jump of place (a door, the hatch, a test putting you down): no push
+		vel = Vector3.ZERO
+	_was = here
+	_walk = _walk.lerp(vel, minf(1.0, dt * 12.0))
+	if me.has_method("occupied") and me.occupied():
+		_walk = Vector3.ZERO
+	var n := swing.size()
+	for i in n:
+		var s: Dictionary = swing[i]
+		var hook: Vector2 = s.hook
+		var off := Vector2(here.x, here.z) - hook
+		var d := off.length()
+		if d < REACH:
+			var near := pow(1.0 - d / REACH, 2.0)
+			# moved by the air and the sleeve of whoever walks by: along their way, a bit more across a close pass
+			s.vx += _walk.x * near * 1.5 * s.cloth / maxf(0.5, s.len)
+			s.vz += _walk.z * near * 1.5 * s.cloth / maxf(0.5, s.len)
+			if d < 0.32:      # brushed: shoved away from you
+				var away := -off.normalized() if d > 0.01 else Vector2.RIGHT
+				s.vx += away.x * (0.32 - d) * 14.0 * dt
+				s.vz += away.y * (0.32 - d) * 14.0 * dt
+	for i in n:
+		var s: Dictionary = swing[i]
+		var wn := sqrt(GRAV / (0.6 * maxf(0.3, float(s.len))))      # the pendulum's own rate
+		var zeta := 0.11
+		var ax_f := -wn * wn * float(s.ax) - 2.0 * zeta * wn * float(s.vx)
+		var az_f := -wn * wn * float(s.az) - 2.0 * zeta * wn * float(s.vz)
+		# the neighbours on the rail drag a garment along (and are dragged back)
+		for j in [i - 1, i + 1]:
+			if j >= 0 and j < n and absf(float(swing[j].hook.x) - float(s.hook.x)) < 0.05 and absf(float(swing[j].hook.y) - float(s.hook.y)) < 0.3:
+				ax_f += 6.0 * (float(swing[j].ax) - float(s.ax))
+				az_f += 6.0 * (float(swing[j].az) - float(s.az))
+		s.vx += ax_f * dt
+		s.vz += az_f * dt
+		s.ax = clampf(float(s.ax) + float(s.vx) * dt, -SWAY_MAX, SWAY_MAX)
+		s.az = clampf(float(s.az) + float(s.vz) * dt, -SWAY_MAX, SWAY_MAX)
+		if absf(float(s.ax)) + absf(float(s.az)) + absf(float(s.vx)) + absf(float(s.vz)) < 0.0004:
+			s.ax = 0.0
+			s.az = 0.0
+			s.vx = 0.0
+			s.vz = 0.0
+		var node: Node3D = s.node
+		# toward +x is a turn about +z, toward +z a turn about -x (in the closet's frame, after the garment's own yaw)
+		node.basis = Basis(Vector3(0, 0, 1), float(s.ax)) * Basis(Vector3(1, 0, 0), -float(s.az)) * Basis(Vector3.UP, float(s.yaw))
+
+## the most any garment is swung out now (for the check)
+func swing_now() -> float:
+	var m := 0.0
+	for s in swing:
+		m = maxf(m, maxf(absf(float(s.ax)), absf(float(s.az))))
+	return m
+
+## put the garment nearest `at` (the closet's frame) swinging, as a push of `speed` m/s along `dir` would (for the check)
+func push(at: Vector3, dir: Vector3, speed: float) -> void:
+	var best := -1
+	var bd := 1e9
+	for i in swing.size():
+		var d := Vector2(at.x, at.z).distance_to(swing[i].hook)
+		if d < bd:
+			bd = d
+			best = i
+	if best >= 0:
+		swing[best].vx += dir.x * speed
+		swing[best].vz += dir.z * speed
+
+# ---------------------------------------------------------------- the light by the door
+## The cloak on its peg hung in the dark: the closet's one lamp is by the hatch at the far end, and the shelf over the pegs
+## shades the cloak from the room's lights. A brass wall candle-sconce above the pegs, flame and all, lights it (the little
+## warm light has no shadows: the shelf, wall and cloak all stand in its way, and it only has to reach the cloak and the
+## door's end of the closet).
+func _light_the_pegs() -> void:
+	var brass := Kit.pbr("brass_aged", Color.WHITE, 0.2, 0.5, 0.9, 0.4)
+	var wax := Kit.flat(Color(0.93, 0.88, 0.74), 0.7)
+	var at := Vector3(0.79, 1.93, 2.3)      # the sconce's back plate, on the wall above the pegs' end nearest the door
+	Kit.put(g, Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.045, 0.0), Vector2(0.05, 0.006), Vector2(0.03, 0.014), Vector2(0.0, 0.016)]), 16), brass, at).rotation.z = PI / 2
+	var arm := PackedVector3Array()      # a scrolled arm out from the plate, curling up to a cup
+	for i in 11:
+		var t := float(i) / 10.0
+		arm.append(at + Vector3(-0.02 - 0.12 * t, -0.015 * sin(t * PI) + 0.01 * t * t, 0.0))
+	Kit.put(g, Castle.tube(arm, 0.006, 8), brass, Vector3.ZERO)
+	var cup := at + Vector3(-0.14, 0.012, 0.0)
+	Kit.put(g, Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.03, 0.0), Vector2(0.034, 0.012), Vector2(0.02, 0.016), Vector2(0.0, 0.016)]), 16), brass, cup, "sconce cup")
+	Kit.put(g, Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.011, 0.0), Vector2(0.011, 0.085), Vector2(0.0, 0.085)]), 12), wax, cup + Vector3(0, 0.016, 0), "sconce candle")
+	var flame := MeshInstance3D.new()
+	var fm := SphereMesh.new()
+	fm.radius = 0.0075
+	fm.height = 0.03
+	flame.mesh = fm
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_color = Color.BLACK
+	fmat.emission_enabled = true
+	fmat.emission = Color(1.0, 0.66, 0.28)
+	fmat.emission_energy_multiplier = 7.0
+	flame.material_override = fmat
+	flame.position = cup + Vector3(0, 0.016 + 0.085 + 0.015, 0)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.add_child(flame)
+	var lamp := OmniLight3D.new()
+	lamp.name = "SconceLight"
+	lamp.light_color = Color(1.0, 0.7, 0.4)
+	lamp.light_energy = 0.28
+	lamp.omni_range = 2.2
+	lamp.omni_attenuation = 1.4
+	lamp.shadow_enabled = false
+	lamp.position = flame.position
+	g.add_child(lamp)
+	sconce = lamp
+	sconce_flame = flame
+
+var sconce: OmniLight3D
+var sconce_flame: MeshInstance3D
+var _t := 0.0

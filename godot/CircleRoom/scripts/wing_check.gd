@@ -273,6 +273,8 @@ func _ready() -> void:
 			var t: Dictionary = room.data.ix[i]
 			if t.steps.is_empty() or (room.extra != null and room.extra.has_method("owns") and room.extra.owns(i)):
 				continue    # the room's own check tries those
+			if room.extra != null and room.extra.has_method("checked_elsewhere") and room.extra.checked_elsewhere(i):
+				continue    # a stair's landings: its own check walks them
 			var name_ := "%02d %s" % [i, str(room.labels[i] if room.labels[i] != null else t.label)]
 			if not me.usable(i):
 				later.append(i)
