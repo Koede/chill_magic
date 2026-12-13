@@ -19,6 +19,7 @@ uniform float uFlakes = 0.0;    // and falling
 uniform float uMirror = 0.0;
 uniform float uSide = 0.0;
 uniform float uForest = 0.0;
+uniform float uNoForest = 0.0;   // a pane with open sea beyond it however it faces (the boathouse's sea doors)
 // from the world into the room's own measures: the library's windows seen from the tower hallway (castle_run_library.gd)
 uniform mat4 to_room = mat4(1.0);
 varying vec3 world;
@@ -118,7 +119,7 @@ float spruce(vec2 p, float id, float w, float far) {
   return max(tree, trunk);
 }
 vec3 forest(vec3 col, vec3 from, vec3 d) {
-  if((abs(uT.x) < .5 && uForest < .5) || d.z < .02) return col;
+  if(uNoForest > .5 || (abs(uT.x) < .5 && uForest < .5) || d.z < .02) return col;
   vec3 hor = mix(mix(vec3(.19,.25,.30), vec3(1.05,.64,.34), uGold), mix(vec3(.72,.80,.88), vec3(.62,.64,.66), uRain*.8), uDay*(1.-.6*uGold));
   for(int i = 4; i >= 0; i--) {
     float far = float(i);
