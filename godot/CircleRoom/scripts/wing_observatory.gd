@@ -16,7 +16,10 @@ const CONS := [
 	["the Owl", 70, 60, [[-3, 3], [3, 3], [0, 0], [-2, -3], [2, -3], [0, 6]]],
 	["the Wren", 305, 28, [[-5, 0], [-2, 2], [1, 1], [4, 3], [3, -2], [0, -3]]]]
 
+const ObsDress := preload("res://scripts/observatory_dress.gd")
+
 var room: Node3D
+var dress: Node      # observatory_dress.gd, the room's real materials, glass and outside
 var dome: Node3D
 var tube: Node3D
 var sky: Node3D
@@ -51,6 +54,34 @@ func setup(r: Node3D) -> void:
 			lever = i
 		if label.begins_with("Look through"):
 			scope_thing = i
+	if not Slot.has(room, "--noobsdress"):
+		dress = ObsDress.new()
+		room.add_child(dress)
+		dress.setup(room)
+	if Slot.has(room, "--obsdump"):
+		for k in room.nodes:
+			var nd = room.nodes[k]
+			if nd is MeshInstance3D and nd.mesh != null:
+				var bb: AABB = nd.global_transform * nd.mesh.get_aabb()
+				var mt = nd.get_active_material(0)
+				var desc := ""
+				if mt is BaseMaterial3D:
+					desc = "%s %s tex=%s" % [mt.resource_name, mt.albedo_color.to_html(false), mt.albedo_texture.resource_path.get_file() if mt.albedo_texture != null else "-"]
+				if mt is BaseMaterial3D:
+					desc += " cull=%d tr=%d vis=%s ovr=%s" % [mt.cull_mode, mt.transparency, nd.is_visible_in_tree(), nd.material_override != null]
+				print("OBS %s par=%s c=%s s=%s %s" % [k, nd.get_parent().name, bb.get_center().snapped(Vector3.ONE * 0.01), bb.size.snapped(Vector3.ONE * 0.01), desc])
+	if Slot.has(room, "--obsdump"):
+		var known := {}
+		for k in room.nodes:
+			known[room.nodes[k]] = true
+		var stack: Array = [room]
+		while not stack.is_empty():
+			var q: Node = stack.pop_back()
+			stack.append_array(q.get_children())
+			if q is MeshInstance3D and not known.has(q) and (q as MeshInstance3D).mesh != null:
+				var bb2: AABB = q.global_transform * q.mesh.get_aabb()
+				var mt2 = q.get_active_material(0)
+				print("XTRA %s c=%s s=%s %s" % [q.get_path(), bb2.get_center().snapped(Vector3.ONE * 0.01), bb2.size.snapped(Vector3.ONE * 0.01), mt2.albedo_color.to_html(false) if mt2 is BaseMaterial3D else str(mt2)])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	for i in 220:
@@ -82,7 +113,8 @@ void fragment() { float r = distance(UV * size, size * 0.5) / min(size.x, size.y
 func mood(id: String) -> void:
 	night = id != "day"
 	drizzle = id == "drizzle"
-	room.Mend.outside(room, id)
+	if dress == null:      # dressed, the windows look on the rooftops' real sky and sea, on the castle clock
+		room.Mend.outside(room, id)
 
 func used(i: int, step: Dictionary) -> void:
 	if i == lever:

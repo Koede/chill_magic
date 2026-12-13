@@ -6,6 +6,7 @@ each room"). Writes godot/CircleRoom/data/room_polish.json, which scripts/room_p
   hide   [mesh-name prefix]                              generated boxes a better piece replaces
   boxes  [x, y0, z, w, h, d, texture, tint, yaw, solid, name]   joinery: shelves, beams, rugs, sheets, crates
   cyls   [x, y0, z, r_bottom, r_top, h, texture, tint, tilt, name, solid]   round things; h 0 makes a ball
+  bottles [x, y0, z, r, h, colour, kind, tilt, yaw]      blown glass (tonic, wine, ink, jar) with its liquid and cork
   props  [model, x, y, z, yaw, scale, radius]            real models from model/polish/props (radius > 0 blocks the floor)
   lights [x, y, z, colour, energy, range, flicker]
   life   [kind, x, y, z, ...]                             see room_polish.gd _life
@@ -34,7 +35,7 @@ TEXS = GAME / "model/polish/tex"
 class Room:
     def __init__(self, rid):
         self.id = rid
-        self.d = {"mats": [], "hide": [], "boxes": [], "cyls": [], "props": [], "lights": [], "life": [], "leaves": []}
+        self.d = {"mats": [], "hide": [], "boxes": [], "cyls": [], "bottles": [], "props": [], "lights": [], "life": [], "leaves": []}
         self.rng = random.Random(rid)
 
     def mat(self, prefix, tex, tint="", scale=1.0):
@@ -49,6 +50,10 @@ class Room:
 
     def cyl(self, x, y, z, rb, rt, h, tex, tint="", tilt=0, name="", solid=False, yaw=0):
         self.d["cyls"].append([r2(x), r2(y), r2(z), r2(rb), r2(rt), r2(h), tex, tint, tilt, name, solid, yaw])
+
+    def bottle(self, x, y, z, rad, h, colour, kind="tonic", tilt=0, yaw=0):
+        """a glass bottle standing at (x, y, z), cork and all (a tilted one turns about its middle, as a cyl does)"""
+        self.d["bottles"].append([r2(x), r2(y), r2(z), r2(rad), r2(h), colour, kind, tilt, yaw])
 
     def rod(self, x, y, z, length, axis, tex, tint="", rad=0.015, name=""):
         """a round bar lying along x or z, centred on (x, y, z) (a tilted cyl turns about its middle, which sits h/2 up)"""
@@ -435,10 +440,9 @@ def infirmary():
     for i in range(9):
         zz = 2.75 + i * 0.165
         hh = 0.14 + (i * 7 % 5) * 0.025
-        r.cyl(7.65, 0.94, zz, 0.045, 0.04, hh, "plain", tonic[i % 6])
-        r.cyl(7.65, 0.94 + hh, zz, 0.015, 0.015, 0.04, "oak", "#c8a880")       # the corks
+        r.bottle(7.65, 0.94, zz, 0.045, hh + 0.03, tonic[i % 6])
         if i % 3 != 1:
-            r.cyl(7.62, 1.36, zz + 0.05, 0.035, 0.03, 0.1 + (i % 2) * 0.05, "plain", tonic[(i + 2) % 6])
+            r.bottle(7.62, 1.36, zz + 0.05, 0.035, 0.11 + (i % 2) * 0.05, tonic[(i + 2) % 6])
     # the folding screen: three linen panels in oak frames, zigzag
     for k, (dx, yaw) in enumerate([(-0.52, 18), (0.0, -18), (0.52, 18)]):
         r.box(4.5 + dx, 0.06, 3.2 + (0.06 if k % 2 else 0), 0.5, 1.5, 0.02, "linen", "#ece2c8", yaw)
@@ -1471,7 +1475,7 @@ def apiary_court():
     r.cyl(6.4, 0.46, 4.7, 0.06, 0.06, 0.2, "copper_hammered", "")
     r.life("smoke", 6.4, 0.68, 4.7)
     for i in range(3):
-        r.cyl(6.75 + i * 0.13, 0.46, 4.65, 0.05, 0.05, 0.11, "plain", "#e0a030")
+        r.bottle(6.75 + i * 0.13, 0.46, 4.65, 0.05, 0.11, "#e0a030", "jar")
     r.prop("wicker_basket_01", 4.4, 4.75, 0.46, 15)
     pots(r, 1.0, 5.0, "flower_ursinia", 3)
     r.life("birds", 9.5, 0.0, 4.5, 1.0, 1.0, 2)
@@ -2384,8 +2388,7 @@ def wine_cellar():
             r.box(x, 0.05 + j * 0.36, z, w, 0.03, d, "dark_wood", "#4a3424")
             for i in range(12):
                 bx = x - w / 2 + 0.12 + i * (w - 0.24) / 11
-                r.cyl(bx, 0.24 + j * 0.36 - 0.0, z + d / 2 - 0.14, 0.035, 0.035, 0.28, "plain", r.rng.choice(["#2a3a22", "#3a2a22", "#2a2e2a"]), 90)
-                r.cyl(bx, 0.24 + j * 0.36 - 0.0, z + d / 2 + 0.0, 0.012, 0.012, 0.06, "plain", "#6a2a24", 90)
+                r.bottle(bx, 0.24 + j * 0.36 - 0.15, z + d / 2 - 0.13, 0.037, 0.3, r.rng.choice(["#2a3a22", "#3a2a22", "#2a2e2a"]), "wine", 90)
     for nm in ("cask a", "cask b", "cask c"):                # hooped casks on cradles; the polite one knocks back
         x, z, w, d, h, _ = furn(m, nm)
         cask(r, x, z, 0.42, 0.95, "oak", "#8a6440", True, 0)
@@ -2822,8 +2825,7 @@ def scriptorium():
     inks = ["#1e1a2a", "#3a1e1e", "#1e3a2a", "#2a2e5a", "#6a3a1e", "#f2f2f2"]
     for j, y in enumerate((0.94, 1.28, 1.58)):
         for i in range(8):
-            r.cyl(x + 0.05, y, z - 0.65 + i * 0.18, 0.04, 0.035, 0.1, "plain", inks[(i + j) % 6])
-            r.cyl(x + 0.05, y + 0.1, z - 0.65 + i * 0.18, 0.015, 0.015, 0.03, "oak", "#c8a880")
+            r.bottle(x + 0.05, y, z - 0.65 + i * 0.18, 0.04, 0.11, inks[(i + j) % 6], "ink")
     x, z, w, d, h, _ = furn(m, "copy stand")
     r.box(x, 0, z, w, 0.06, d, "oak", "#8a6a4a")
     r.box(x, 0.06, z, 0.08, 1.0, 0.08, "oak", "#8a6a4a")
@@ -2979,6 +2981,9 @@ def _cozy_spots(r, n, apart=3.0):
     for c in r.d["cyls"]:
         if c[1] < 0.8:
             keep.append((c[0], c[2], max(c[3], c[4]) + 0.6))
+    for b in r.d["bottles"]:
+        if b[1] < 0.8:
+            keep.append((b[0], b[2], b[3] + 0.6))
 
     def under_box(x, z):
         for b in r.d["boxes"]:
