@@ -84,7 +84,7 @@ STAGE = {
         {"base": "woman", "height": 1.6, "girth": 0.98, "hair": "#2a1e1a", "clothes": "#7a5a6a"}),
     "crane": ("library", [-4.6, 0.5, 10.55], [-4.6, 5.0], "reserved", "The gallery corridor with her diary; the library door to Elenwë's is close.",
         {"base": "woman", "height": 1.58, "girth": 0.92, "hair": "#d8d0b0", "clothes": "#4a7a52"}),
-    "ambrose": ("bell-tower", [3.3, 0, 1.6], [2.25, 2.25], "affectionate", "The bell tower, winding the clockwork; she checks the library clock 9 to 11.",
+    "ambrose": ("bell-tower", [3.8, 0, 1.75], [2.25, 2.25], "affectionate", "The bell tower, winding the clockwork; she checks the library clock 9 to 11.",
         {"base": "woman", "height": 1.64, "girth": 1.0, "hair": "#b8743a", "clothes": "#7a6a3a"}),
 }
 # Strolls: how far from home each one wanders, in metres, after standing a while (npc_idle.gd; routes from residents.gd).
