@@ -275,7 +275,24 @@ func _below() -> void:
 	below.room = room
 	# its "door" (where its lamps nearest light it) is the middle of its south gallery, looking north into it
 	below.setup("library", Transform3D(Basis.IDENTITY, LIB_AT), Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 9.6, 10.0)))
+	_below_lights()
 	set_process(true)
+
+## the library's own fill sits at the gallery level (glimpse.gd FILL), 9.6 m above its floor and out of its range, so from
+## here its floor and lower galleries stood black. Three warm lights over the floor, on the glimpse's layer alone, light them.
+func _below_lights() -> void:
+	for x in [-5.5, 0.0, 5.5]:
+		var o := OmniLight3D.new()
+		o.name = "below_fill"
+		o.light_color = Color(1.0, 0.76, 0.5)
+		o.light_energy = 2.4
+		o.omni_range = 15.0
+		o.omni_attenuation = 1.0
+		o.shadow_enabled = false
+		o.light_specular = 0.2
+		o.light_cull_mask = Glimpse.LAYER
+		o.position = Vector3(x, 4.2, 0.0)
+		below.add_child(o)
 
 ## what of the library stands where this gallery is (its own top gallery along the south wall, the wall itself) is
 ## put away: anything that starts behind our rail and reaches up to our floor
