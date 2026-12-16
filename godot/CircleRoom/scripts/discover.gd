@@ -103,6 +103,8 @@ func setup(r, id: String) -> void:
 				var b: Array = d.build
 				var reach := float(d.get("wide", 2.4)) / 2.0 + 0.6
 				spots["wall"] = (spots["wall"] as Array).filter(func(s): return Vector2(s[0], s[2]).distance_to(Vector2(b[0], b[2])) > reach or float(s[1]) > float(b[1]) + float(d.get("high", 3.0)) + 0.6)
+	if spots.has("wall"):
+		spots["wall"] = _off_doors(spots["wall"])
 	# nor within a stride of where a door sets you down: you would arrive facing a thing, or hemmed in (the Kitchen's garden door)
 	if spots.has("floor"):
 		var landings: Array = []
@@ -183,6 +185,45 @@ func _found(it: Dictionary) -> void:
 		room.keep(j, true)
 
 # ------------------------------------------------------------------ where things go
+
+## nothing is pinned to a shut door (a loose stone there read as a blank card): spots on a door's leaf are dropped. A room
+## with too few other walls (the Moonwell Pavilion, all doorways) has them moved along the wall to just past the frame.
+func _off_doors(walls: Array) -> Array:
+	var doors: Array = []      # [middle (x, z), half the width to keep clear, top]
+	for d in load("res://scripts/castle.gd").room(room_id).get("doors", {}).values():
+		if not d is Dictionary or str(d.get("kind", "door")) != "door":
+			continue
+		if d.has("build"):
+			var b: Array = d.build
+			doors.append([Vector2(b[0], b[2]), float(d.get("wide", 1.2)) / 2.0 + 0.15, float(b[1]) + float(d.get("high", 2.4))])
+		elif "data" in room and room.data is Dictionary:
+			for t in room.data.get("ix", []):
+				if t.has("pos") and str(t.get("label", "")) == str(d.get("thing", "")):
+					doors.append([Vector2(t.pos[0], t.pos[2]), 0.75, float(t.pos[1]) + 1.4])
+	# the Moonwell's doors stand in gateway piers that come 0.4 m into the room: a thing moved off a door goes on a pier's face
+	var out := 0.0
+	if room_id == "moonwell-pavilion":
+		var gate: float = load("res://scripts/wing_moonwell_pavilion.gd").GATE_HALF
+		for d in doors:
+			d[1] = gate - 0.05
+		out = 0.42
+	var clear: Array = []
+	var moved: Array = []
+	for s in walls:
+		var at := Vector2(s[0], s[2])
+		var hit := doors.filter(func(d): return at.distance_to(d[0]) < maxf(d[1], 0.9) and float(s[1]) < d[2])
+		if hit.is_empty():
+			clear.append(s)
+			continue
+		var along := Vector2(cos(float(s[3])), -sin(float(s[3])))
+		var side := 1.0 if (at - hit[0][0]).dot(along) >= 0.0 else -1.0
+		var to: Vector2 = hit[0][0] + along * side * float(hit[0][1]) + Vector2(sin(float(s[3])), cos(float(s[3]))) * out
+		var n: Array = s.duplicate()
+		n[0] = to.x
+		n[2] = to.y
+		if not moved.any(func(m): return Vector2(m[0], m[2]).distance_to(to) < 0.3):
+			moved.append(n)
+	return clear if clear.size() >= 8 else clear + moved
 
 func _spot(kind: String) -> Array:
 	var order: Array = {"surface": ["surface"], "floor": ["floor"], "wall": ["wall"], "surface_only": ["surface"], "pinned": ["wall", "surface"]}.get(kind, ["surface"])
