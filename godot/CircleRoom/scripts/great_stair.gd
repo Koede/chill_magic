@@ -638,7 +638,7 @@ func _mist() -> void:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var last := (k == MIST_UP.size() - 1) or (k == MIST_UP.size() + MIST_DOWN.size() - 1)
-		m.albedo_color = Color(0.74, 0.77, 0.82, 0.97 if last else 0.13) if up else Color(0.15, 0.14, 0.16, 0.98 if last else 0.15)
+		m.albedo_color = Color(0.5, 0.4, 0.32, 0.97 if last else 0.09) if up else Color(0.15, 0.14, 0.16, 0.98 if last else 0.15)
 		var i := MeshInstance3D.new()
 		i.mesh = disc
 		i.material_override = m
