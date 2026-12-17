@@ -66,7 +66,7 @@ const ROUTES := {
 		["turn", 35.0, -30.0, 1.6, "look round the west side of the head"],
 		["walk", "W", 1.0, "push into the head's west rail"],
 		["turn", -60.0, -20.0, 1.4, "turn to the first tread"],
-		["spiral", 10.9, -1.1, 0.55, 9.0, "walk down the spiral stair"],
+		["spiral", 10.9, -1.1, 0.55, 12.0, "walk down the spiral stair"],
 	],
 }
 
