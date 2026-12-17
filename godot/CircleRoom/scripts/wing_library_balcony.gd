@@ -31,7 +31,8 @@ extends "res://scripts/hall_dress.gd"
 ## Now the library is mirrored into place (its gallery is this one: what of it stands here is put away, its stair with
 ## it), a new walnut and iron spiral stair goes down from the east end all 9.6 m to the library floor, the bookcase
 ## door is a bookcase with its red book, and the floor you walk is worked out here from the real pieces (floor_hook,
-## as the Great Stair does): open(), floor_at(). You walk down the stair's first seven treads; past them, the library.
+## as the Great Stair does): open(), floor_at(). You walk down the stair's first 24 treads (4.8 m, two turns) to the library's second gallery,
+## where its own stair is; there the library takes you in (its door "top"). The treads below it are seen, not walked.
 
 const Fine := preload("res://scripts/hearth_dress.gd")
 const Glimpse := preload("res://scripts/glimpse.gd")
@@ -52,7 +53,7 @@ const B0 := 35.0
 const TREADS := 48
 const B_LAND := -25.0       # the landing is the sector from here round to B0, and a strip along the gallery's edge
 const STRIP := -0.32        # the strip's outer edge (z)
-const WALK := 7             # treads you walk down; below them, you go on into the library
+const WALK := 24            # treads you walk down: 4.8 m, to the library's second gallery, where its own stair lets you off
 const BODY := 0.2           # how near you come to a rail, a wall or a piece of furniture (your eye's middle)
 const CASE_FRONT := 2.34
 const INKS := ["5a2a24", "2a3a52", "3a4a2a", "6a4a2a", "2a2a2a", "7a5a3a", "4a2a3a", "1e3a3a", "8a6a3a", "3a2418"]
@@ -114,8 +115,9 @@ func _process(_dt: float) -> void:
 		_below_done = true
 		_clear_below()
 	var me = room.player
-	if me != null and not gone_down and me.floor_y < -RISE * (WALK - 1.5):
-		gone_down = true      # on down the stair: the library (its door "top", where this stair comes out)
+	if me != null and not gone_down and me.floor_y < -RISE * (WALK - 0.6):
+		gone_down = true      # off the stair onto the library's second gallery, by its own stair (its door "top")
+		print("library balcony: down the stair, into the library")
 		room.go("library")
 
 ## the castle's doors are hung after this dress (Castle.enter): the two that this room shows as something else are put
@@ -651,40 +653,52 @@ func _guards() -> void:
 
 func _bearing(p: Vector2) -> float:
 	var d := p - C
-	return fposmod(rad_to_deg(atan2(d.x, d.y)) - B0, 360.0) + B0      # B0 .. B0 + 360
-
-func _on_treads(p: Vector2) -> bool:
-	var b := _bearing(p)
-	return p.distance_to(C) <= R_OUT and b > B0 and b <= B0 + STEP * WALK
+	return fposmod(rad_to_deg(atan2(d.x, d.y)) - B0, 360.0) + B0      # B0 .. B0 + 360: the first pass
 
 func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var ab := b - a
 	var t_ := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
 	return p.distance_to(a + ab * t_)
 
-## where your eye's middle may be: on the gallery, the landing or the first treads, a body's width from every rail,
-## wall, bookcase front, the stair's newel and string, and the furniture
-func walkable(p: Vector2) -> bool:
-	var on := false
-	if p.x >= 0.0 and p.x <= L and p.y >= 0.0 and p.y <= W:
-		on = true
-	elif Geometry2D.is_point_in_polygon(p, landing):
-		on = true
-	elif _on_treads(p):
-		on = p.distance_to(C) <= R_OUT - 0.2
-	if not on:
-		return false
-	if p.distance_to(C) < R_COL + BODY:
-		return false
+## Every floor you may stand on at p: the gallery's or the landing's (0), and the stair's, once for every pass it makes
+## over p (a spiral passes over itself, 2.4 m apart). Where you stand picks which: the nearest to your floor now
+## (floor_height). The rails, walls, cases and furniture of the gallery's level keep you a body's width off (and the
+## stair's first two treads, beside the landing's rail); the stair itself keeps you off its newel and inside its string.
+func floors_at(p: Vector2) -> Array:
+	var cands := []
+	if (p.x >= 0.0 and p.x <= L and p.y >= 0.0 and p.y <= W) or Geometry2D.is_point_in_polygon(p, landing):
+		cands.append(0.0)
+	var d := p.distance_to(C)
+	if d <= R_OUT - 0.2:
+		var b0 := _bearing(p)
+		var n := 0
+		while b0 + 360.0 * n <= B0 + STEP * WALK + 0.001:
+			var bt := b0 + 360.0 * n
+			if bt > B0:
+				cands.append(-RISE * maxf(0.0, ceilf((bt - B0 - 3.0) / STEP)))      # each tread's nosing runs 3 degrees over the next
+			n += 1
+	var out := []
+	for h: float in cands:
+		if d < R_COL + BODY:
+			continue
+		if h > -0.45 and _blocked_up_here(p):
+			continue
+		out.append(h)
+	return out
+
+func _blocked_up_here(p: Vector2) -> bool:
 	for g in guards:      # a rail's or a wall's line: its handrail stands 7 cm either side
 		if _seg_dist(p, g[0], g[1]) < BODY + 0.07:
-			return false
+			return true
 	for s in solids:
 		var d: Vector2 = (p - s[0]).rotated(s[2])
 		var h: Vector2 = s[1]
 		if absf(d.x) < h.x + BODY - 0.02 and absf(d.y) < h.y + BODY - 0.02:
-			return false
-	return true
+			return true
+	return false
+
+func walkable(p: Vector2) -> bool:
+	return not floors_at(p).is_empty()
 
 ## the room's saved walk grid is made to agree with this floor where it reaches (the gallery itself), for what reads the grid
 ## and not the hook: the castle's people, the things to find, the room checks
@@ -699,9 +713,15 @@ func _bake_grid() -> void:
 	g.levels[0].cells = cells.get_string_from_utf8()
 
 func floor_height(p: Vector2) -> float:
-	if not _on_treads(p):
-		return 0.0
-	return -RISE * maxf(0.0, ceilf((_bearing(p) - B0 - 3.0) / STEP))      # each tread's nosing runs 3 degrees over the next one
+	var me = room.player
+	var now: float = me.floor_y if me != null else 0.0
+	var best := 0.0
+	var gap := INF
+	for h: float in floors_at(p):
+		if absf(h - now) < gap:
+			gap = absf(h - now)
+			best = h
+	return best
 
 func open(x: float, z: float, lv: int) -> int:
 	if lv != 0:

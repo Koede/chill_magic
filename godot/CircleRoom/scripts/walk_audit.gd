@@ -95,15 +95,22 @@ func _ready() -> void:
 			var x: float = box.position.x + i * g.cell
 			var z: float = box.position.y + j * g.cell
 			var open: bool = me.cell(x, z, lv)
-			var y: float = me.height(Vector2(x, z))      # the room's floor there (a hook's stair, past where you may walk too)
-			# on a stair the step above stands at your shins: there the body is tested from the knee up
-			var foot := 0.12
-			for d in [Vector2(0.25, 0), Vector2(-0.25, 0), Vector2(0, 0.25), Vector2(0, -0.25)]:
-				if open and absf(me.height(Vector2(x, z) + d) - y) > 0.05:
-					foot = 0.45
-			cap.height = 1.67 - foot
-			q.transform = Transform3D(Basis.IDENTITY, Vector3(x, y + foot + cap.height / 2.0, z))
-			var res: Array = space.intersect_shape(q, 8)
+			# a floor that passes over itself (a spiral stair) has several floors at one spot: every one is tested
+			var ys: Array = [me.height(Vector2(x, z))]      # the room's floor there (a hook's stair, past where you may walk too)
+			var hook = room.get_meta("floor_hook") if room.has_meta("floor_hook") else null
+			if open and hook != null and hook.has_method("floors_at"):
+				ys = hook.floors_at(Vector2(x, z))
+			var res: Array = []
+			var y: float = ys[0]
+			for yy: float in ys:
+				# on a stair the step above stands at your shins: there the body is tested from the knee up
+				var foot := 0.12 if absf(yy - float(g.levels[lv].y)) < 0.01 else 0.45
+				cap.height = 1.67 - foot
+				q.transform = Transform3D(Basis.IDENTITY, Vector3(x, yy + foot + cap.height / 2.0, z))
+				res = space.intersect_shape(q, 8)
+				if not res.is_empty():
+					y = yy
+					break
 			if open:
 				if res.is_empty():
 					row += "."
