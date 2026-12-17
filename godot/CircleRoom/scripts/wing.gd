@@ -305,6 +305,10 @@ func _ready() -> void:
 		add_child(load("res://scripts/dev_list_meshes.gd").new())
 	if Slot.has(self, "--quicktour"):      # four shots round the arrival spot (quick_tour.gd)
 		add_child(load("res://scripts/quick_tour.gd").new())
+	if Slot.has(self, "--walkaudit"):      # walkable floor against visible things: walk-throughs and invisible walls (walk_audit.gd)
+		add_child(load("res://scripts/walk_audit.gd").new())
+	if Slot.has(self, "--walkfilm"):      # a filmed walk round the room, pushing into its walls and furniture (walk_film.gd)
+		add_child(load("res://scripts/walk_film.gd").new())
 	if Slot.has(self, "--wingsweeptest") and not checking:      # the 3 x 3 room sweep (scripts/wing_sweep.gd)
 		checking = true
 		add_child(load("res://scripts/wing_sweep.gd").new())
