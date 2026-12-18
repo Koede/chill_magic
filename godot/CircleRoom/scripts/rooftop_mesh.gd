@@ -92,9 +92,26 @@ func _smooth(st: SurfaceTool, a: Array, b: Array, c: Array, facing: Vector3) -> 
 ## a cone (a turret's cap) from its base middle
 func cone(key: String, base: Vector3, r: float, h: float, seg := 20) -> void:
 	cyl(key, base, r, h, seg, 0.0, false)
-	# the eave: a boarded soffit under the overhang and a fascia round it, so from below a cap is a roof, not a lid
-	# hanging in the air with the sky showing through it
-	cyl("oak", base - Vector3(0, 0.14, 0), r * 1.005, 0.14, seg)
+	if not key.begins_with("cone_"):
+		return
+	# a slate cap's eave (18 Dec 2026): a fascia board round the rim, open below, and the underside lined with boards
+	# that follow the pitch up to the apex, so from beneath you look up into a roof, not at a flat brown lid
+	cyl("oak", base - Vector3(0, 0.14, 0), r * 1.005, 0.14, seg, -1.0, false)
+	lining(base - Vector3(0, 0.03, 0), r * 0.995, h - 0.1, seg)
+
+## the boarded underside of a cone: its faces look down and in, the way you see them from under the roof
+func lining(base: Vector3, r: float, h: float, seg := 20) -> void:
+	var st := _s("soffit")
+	var slope := r / maxf(h, 0.001)
+	for i in seg:
+		var a0 := TAU * i / seg
+		var a1 := TAU * (i + 1) / seg
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		var n0 := -(d0 + Vector3.UP * slope).normalized()
+		var n1 := -(d1 + Vector3.UP * slope).normalized()
+		var top := base + Vector3.UP * h
+		_smooth(st, [base + d0 * r, n0], [top, (n0 + n1).normalized()], [base + d1 * r, n1], (n0 + n1).normalized())
 
 ## a pitched roof running along x or z. `along` is the axis the ridge follows. The long sides are slate; the flat top
 ## where you walk is lead; the ends are stone. Heights: eave_y at the edge, top_y along the ridge strip of `top_half`.
