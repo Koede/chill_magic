@@ -47,6 +47,8 @@ The forest is where the game gets a little spooky. This is a change from the coz
 - **Real creatures and traps** live on the path and deeper in the forest.
 - **You fight with elemental spells.** Each creature is weak to certain elements, so learning which spell to trace is the puzzle.
 - **Named creatures:** will-o'-the-wisps, pixies, and a **leshen**, the big one, deeper in the forest.
+- **The leshen is a rare boss.** It fights the way the Witcher's leshen does: it slips behind one tree and reappears from behind another, as if teleporting between trees while hidden from view. Beating it teaches a **rare spell, a short-range teleport**.
+- **The teleport spell works the same way.** You hide behind a tree and reappear behind another nearby tree, as if you moved between trees unseen. It hops between nearby trees or similar cover (rocks, pillars, boulders), not anywhere on the map. It would be the first movement spell in the spell plan, so PR 300 needs a "Movement" entry as well as combat.
 - **Knocked out?** You wake up in the castle infirmary with **no penalty** (no coin loss, no lost items).
 - **Impact on the spell plan:** `docs/spell_plan.md` (PR 300) currently says magic is small, kind, "no harm to people", with no mana and no cooldown. Elemental combat spells and per-creature weaknesses need adding to it. See open questions 11 to 13.
 
@@ -83,7 +85,7 @@ The village follows the castle's existing day/night cycle. The shore's tides are
 11. **Combat feel.** Real-time (cast while the creature moves) or calmer, turn-like? How do traps work, and can you avoid fights by sneaking?
 12. **Elements.** Which elements exist (fire, water, wind, earth, light, moon?), how does a player learn each one, and what is each named creature weak to?
 13. **Spell plan.** Should I update PR 300 to add combat, or keep combat as its own plan? The "no harm to people" rule probably stays, since creatures are not people.
-14. **Leshen.** Is it a boss you must beat, optional, or a rare encounter you can also avoid or befriend?
+14. **Leshen.** Decided: a rare boss, and beating it teaches the tree teleport. Still open: how far can the hop reach, does the spell work in the village or only among trees and cover, and can the leshen be avoided or befriended instead?
 15. **Tides.** How long is a tide cycle in real minutes, and how long does the moon spell hold the tide?
 16. **Selling.** Is anything unsellable (quest items, spells), and is there a cap on a single item type?
 
