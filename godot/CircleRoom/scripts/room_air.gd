@@ -19,11 +19,11 @@ const EVENTS := {
 	"garden": [["bird", 3.0, 9.0, -32.0, ["time_dawn", "time_day", "time_golden"]], ["frog", 3.0, 10.0, -32.0, ["time_night", "time_moon"]],
 		["chime", 12.0, 30.0, -32.0, ["time_night", "time_moon"]], ["owl", 30.0, 80.0, -24.0, ["time_night", "time_moon"]], ["foghorn", 90.0, 200.0, -34.0, []]],
 	"bath": [["bubble", 4.0, 10.0, -32.0, []], ["splash", 25.0, 60.0, -28.0, []], ["creak", 50.0, 120.0, -32.0, []]],
-	"entrance-hall": [["steps", 12.0, 35.0, -30.0, []], ["thud", 40.0, 100.0, -26.0, []], ["gust", 15.0, 35.0, -24.0, ["storm"]]],
-	"dining-hall": [["candle", 3.0, 9.0, -28.0, ["drizzle", "rain", "storm"]], ["clink", 4.0, 12.0, -32.0, ["time_day", "time_gold"]],
+	"entrance-hall": [["chatter", 20.0, 55.0, -30.0, []], ["steps", 12.0, 35.0, -30.0, []], ["thud", 40.0, 100.0, -26.0, []], ["gust", 15.0, 35.0, -24.0, ["storm"]]],
+	"dining-hall": [["chatter", 15.0, 40.0, -28.0, []], ["candle", 3.0, 9.0, -28.0, ["drizzle", "rain", "storm"]], ["clink", 4.0, 12.0, -32.0, ["time_day", "time_gold"]],
 		["scrape", 25.0, 60.0, -30.0, ["time_day", "time_gold"]], ["creak", 60.0, 140.0, -30.0, []]],
 	# the little rooms (5 Dec 2026, scripts/room_polish.gd dressed them)
-	"kitchen": [["clink", 5.0, 14.0, -30.0, []], ["bubble", 1.5, 5.0, -32.0, []], ["scrape", 20.0, 50.0, -32.0, []], ["creak", 60.0, 140.0, -32.0, []]],
+	"kitchen": [["chatter", 25.0, 60.0, -30.0, []], ["clink", 5.0, 14.0, -30.0, []], ["bubble", 1.5, 5.0, -32.0, []], ["scrape", 20.0, 50.0, -32.0, []], ["creak", 60.0, 140.0, -32.0, []]],
 	"laundry": [["drip", 2.0, 6.0, -28.0, []], ["bubble", 2.0, 6.0, -30.0, []], ["splash", 30.0, 70.0, -32.0, []]],
 	"infirmary": [["creak", 40.0, 100.0, -32.0, []], ["clink", 20.0, 50.0, -34.0, []], ["bird", 25.0, 60.0, -36.0, []]],
 	"headmaster-office": [["creak", 40.0, 90.0, -30.0, []], ["foghorn", 80.0, 180.0, -34.0, []], ["gust", 25.0, 60.0, -32.0, []]],
@@ -45,6 +45,38 @@ const EVENTS := {
 	"cloister-walk": [["steps", 30.0, 80.0, -32.0, []], ["candle", 20.0, 50.0, -34.0, []], ["bird", 20.0, 50.0, -36.0, []]],
 	"west-corridor": [["creak", 30.0, 80.0, -32.0, []], ["steps", 40.0, 100.0, -32.0, []], ["gust", 30.0, 70.0, -34.0, []]],
 	"lantern-alcoves": [["candle", 10.0, 30.0, -32.0, []], ["creak", 40.0, 100.0, -34.0, []], ["scrape", 60.0, 140.0, -36.0, []]],
+	# the grand halls and the rooms that had none (19 Dec 2026): who is about, far off; the drip and the draught of the deep ones
+	"library": [["creak", 30.0, 80.0, -32.0, []], ["chatter", 40.0, 100.0, -33.0, []], ["steps", 40.0, 110.0, -32.0, []]],
+	"portrait-hall": [["steps", 15.0, 40.0, -28.0, []], ["chatter", 25.0, 60.0, -30.0, []], ["thud", 50.0, 120.0, -28.0, []], ["creak", 40.0, 90.0, -30.0, []]],
+	"east-hall": [["steps", 15.0, 40.0, -28.0, []], ["chatter", 30.0, 70.0, -30.0, []], ["gust", 20.0, 50.0, -30.0, []], ["thud", 60.0, 140.0, -28.0, []]],
+	"pillar-hall": [["drip", 3.0, 8.0, -26.0, []], ["steps", 20.0, 50.0, -30.0, []], ["creak", 40.0, 90.0, -30.0, []], ["thud", 60.0, 140.0, -28.0, []]],
+	"hall-of-hours": [["chime", 18.0, 40.0, -30.0, []], ["creak", 20.0, 50.0, -30.0, []], ["thud", 45.0, 110.0, -30.0, []]],
+	"candle-alcove": [["candle", 6.0, 16.0, -30.0, []], ["creak", 40.0, 100.0, -34.0, []]],
+	"lamp-alcove": [["candle", 6.0, 16.0, -30.0, []], ["creak", 40.0, 100.0, -34.0, []]],
+	"undercroft": [["drip", 3.0, 9.0, -28.0, []], ["creak", 30.0, 80.0, -32.0, []], ["thud", 60.0, 140.0, -30.0, []]],
+	"whispering-passage": [["creak", 25.0, 60.0, -32.0, []], ["steps", 40.0, 100.0, -34.0, []], ["chatter", 40.0, 90.0, -34.0, []]],
+	"drip-passage": [["drip", 1.5, 5.0, -26.0, []], ["splash", 30.0, 80.0, -32.0, []]],
+	"bell-gallery": [["gust", 8.0, 22.0, -28.0, []], ["creak", 15.0, 40.0, -28.0, []], ["bird", 12.0, 35.0, -32.0, []]],
+	"gull-turret": [["gust", 6.0, 18.0, -26.0, []], ["bird", 6.0, 18.0, -28.0, []], ["foghorn", 70.0, 160.0, -30.0, []]],
+	"owl-loft": [["owl", 25.0, 70.0, -26.0, []], ["gust", 15.0, 40.0, -30.0, []], ["creak", 25.0, 60.0, -30.0, []]],
+	"crooked-stair": [["creak", 10.0, 30.0, -28.0, []], ["steps", 30.0, 80.0, -32.0, []]],
+	"clerestory-walk": [["gust", 10.0, 30.0, -30.0, []], ["bird", 12.0, 35.0, -32.0, []], ["drip", 8.0, 20.0, -32.0, []]],
+	"cartographers-room": [["scrape", 25.0, 60.0, -32.0, []], ["creak", 40.0, 90.0, -32.0, []], ["candle", 15.0, 40.0, -34.0, []]],
+	"common-room": [["chatter", 20.0, 50.0, -29.0, []], ["candle", 6.0, 15.0, -30.0, []], ["clink", 15.0, 40.0, -32.0, []], ["creak", 40.0, 100.0, -32.0, []]],
+	"lecture-hall": [["chatter", 25.0, 60.0, -30.0, []], ["scrape", 30.0, 70.0, -32.0, []], ["steps", 40.0, 100.0, -32.0, []]],
+	"spell-gallery": [["chime", 15.0, 40.0, -30.0, []], ["gust", 20.0, 50.0, -32.0, []], ["creak", 40.0, 100.0, -32.0, []]],
+	"scriptorium": [["scrape", 20.0, 50.0, -32.0, []], ["creak", 40.0, 100.0, -32.0, []], ["candle", 10.0, 30.0, -34.0, []]],
+	"bindery": [["scrape", 15.0, 40.0, -32.0, []], ["creak", 40.0, 100.0, -32.0, []], ["candle", 8.0, 25.0, -34.0, []]],
+	"deep-stacks": [["creak", 25.0, 70.0, -32.0, []], ["steps", 30.0, 80.0, -32.0, []], ["drip", 8.0, 25.0, -34.0, []]],
+	"library-balcony": [["steps", 30.0, 80.0, -32.0, []], ["creak", 30.0, 80.0, -32.0, []], ["gust", 15.0, 40.0, -30.0, []]],
+	"library-restricted": [["creak", 30.0, 80.0, -32.0, []], ["candle", 12.0, 35.0, -34.0, []]],
+	"wine-cellar": [["drip", 3.0, 9.0, -28.0, []], ["creak", 30.0, 80.0, -32.0, []], ["clink", 30.0, 80.0, -34.0, []]],
+	"dungeon-archive": [["drip", 4.0, 12.0, -28.0, []], ["creak", 30.0, 80.0, -32.0, []]],
+	"catacomb": [["drip", 2.0, 7.0, -26.0, []], ["gust", 20.0, 50.0, -30.0, []], ["thud", 60.0, 140.0, -30.0, []]],
+	"tide-cistern": [["drip", 1.5, 5.0, -26.0, []], ["splash", 8.0, 22.0, -28.0, []], ["bubble", 6.0, 16.0, -32.0, []]],
+	"rain-room": [["drip", 2.0, 6.0, -28.0, []], ["gust", 15.0, 40.0, -32.0, []]],
+	"attic": [["creak", 12.0, 35.0, -26.0, []], ["gust", 8.0, 24.0, -28.0, []], ["bird", 30.0, 80.0, -34.0, []]],
+	"headmaster": [["creak", 40.0, 90.0, -30.0, []], ["foghorn", 80.0, 180.0, -34.0, []]],
 }
 const FILES := {"creak": "res://audio/beam_creak_1.ogg", "foghorn": "res://audio/foghorn_distant.ogg", "owl": "res://audio/owl_hoot_distant.ogg", "clink": "res://audio/cup_clink_1.ogg"}
 ## loops a room has besides its recordings in wing.gd: the orrery's clockwork, the hall's long-case clock, the lab's hum
@@ -56,15 +88,22 @@ const MORE := {"observatory": [["res://audio/wings/castle/clock_tick.ogg", -26.0
 const FIRE_AT := {"observatory": Vector2(2.057, -2.832), "potion-lab": Vector2(0.1, 0.15)}
 ## web/shared/rooms.js REVERBS, put on your steps and the small sounds (the Effects bus): [room size, damping, wet, predelay ms]
 const ECHOES := {"snug": [0.25, 0.6, 0.05, 12.0], "room": [0.4, 0.55, 0.07, 18.0], "stone": [0.55, 0.5, 0.1, 22.0], "hall": [0.75, 0.5, 0.13, 35.0],
-	"atrium": [0.82, 0.58, 0.13, 45.0], "glass": [0.5, 0.2, 0.09, 18.0], "outdoors": [0.15, 0.5, 0.025, 25.0]}
+	"atrium": [0.82, 0.58, 0.13, 45.0], "glass": [0.5, 0.2, 0.09, 18.0], "outdoors": [0.15, 0.5, 0.025, 25.0],
+	# the grand halls (portrait, east, pillars, hours): a long tail and a late first answer from the far wall; the cellars: wet stone and long
+	"great": [0.9, 0.42, 0.18, 55.0], "cave": [0.88, 0.3, 0.2, 40.0]}
 const ECHO_OF := {"circle": "snug", "hallway": "stone", "bath": "room", "observatory": "stone", "potion-lab": "stone", "greenhouse": "glass",
 	"garden": "outdoors", "library": "atrium", "entrance-hall": "hall", "dining-hall": "hall",
 	"kitchen": "room", "laundry": "stone", "infirmary": "room", "headmaster-office": "room", "bell-tower": "stone", "boathouse": "room", "post-room": "room",
 	"cove-hut": "snug", "cloister-walk": "stone", "west-corridor": "stone", "lantern-alcoves": "stone", "fountain-court": "outdoors", "tree-court": "outdoors",
 	"apiary-court": "outdoors", "herb-garth": "outdoors", "orchard-court": "outdoors", "founders-court": "outdoors", "washing-court": "outdoors",
 	"sea-terrace": "outdoors", "cliff-garden": "outdoors", "moonwell-pavilion": "outdoors",
-	"portrait-hall": "stone", "candle-alcove": "stone", "east-hall": "stone", "lamp-alcove": "stone", "undercroft": "stone",
-	"whispering-passage": "snug", "hall-of-hours": "atrium", "cartographers-room": "room", "crooked-stair": "stone", "clerestory-walk": "snug", "owl-loft": "snug", "bell-gallery": "hall", "gull-turret": "snug", "pillar-hall": "hall", "drip-passage": "snug", "copyists-chute": "snug", "trimmers-cell": "snug", "cartographers-closet": "snug", "ringers-nook": "snug", "green-room": "snug"}
+	"portrait-hall": "great", "candle-alcove": "stone", "east-hall": "great", "lamp-alcove": "stone", "undercroft": "stone",
+	"whispering-passage": "snug", "hall-of-hours": "great", "cartographers-room": "room", "crooked-stair": "stone", "clerestory-walk": "snug", "owl-loft": "snug", "bell-gallery": "hall", "gull-turret": "snug", "pillar-hall": "great", "drip-passage": "snug", "copyists-chute": "snug", "trimmers-cell": "snug", "cartographers-closet": "snug", "ringers-nook": "snug", "green-room": "snug",
+	"headmaster": "room", "elenwes-room": "room", "common-room": "room", "rain-room": "glass", "wine-cellar": "cave", "dungeon-archive": "stone", "catacomb": "cave",
+	"tide-cistern": "cave", "deep-stacks": "atrium", "bindery": "room", "lecture-hall": "hall", "spell-gallery": "hall", "scriptorium": "room", "library-balcony": "atrium",
+	"library-restricted": "room", "charms": "room", "attic": "snug", "study": "room",
+	"tune-barrel": "snug", "adjourned-game": "room", "playhouse": "room", "vine-house": "glass", "cove-lamp": "snug", "seal-slip": "snug", "tube-exchange": "stone",
+	"hour-bay": "snug", "weather-bellows": "snug"}
 ## web/shared/sfx-synth.js SURFACES without a recording: [thump Hz, body filter, Hz, Q, body decay, how loud it is played]
 const SURFACES := {"gravel": [85.0, "bandpass", 1800.0, 0.6, 0.08, -15.0], "grass": [70.0, "lowpass", 600.0, 0.7, 0.08, -18.0],
 	"moss": [65.0, "lowpass", 700.0, 0.7, 0.12, -18.0], "metal": [110.0, "bandpass", 2500.0, 0.8, 0.03, -18.0]}
@@ -115,7 +154,7 @@ func _ready() -> void:
 	for s in {"garden": ["gravel", "grass", "moss"], "observatory": ["metal"], "greenhouse": ["splash"], "bath": ["splash"]}.get(id, []):
 		for k in 4:      # made as the room loads, not at your first step
 			footstep(s, k)
-	_echo(ECHO_OF.get(id, "room"))
+	_echo(ECHO_OF.get(id, "room"), _size())
 	if id == "garden":
 		moss = AudioStreamPlayer.new()
 		moss.stream = stream("hum196")
@@ -132,11 +171,11 @@ func _ready() -> void:
 	_hearth.call_deferred()      # once the room is built: made sooner, it would be carried upstairs with the old bay
 
 # one echo on your steps and the small sounds, that of where you are; it goes when the room does
-func _echo(kind: String) -> void:
+func _echo(kind: String, size := Vector3.ZERO) -> void:
 	if kind == echo_name:
 		return
 	echo_name = kind
-	var e: Array = ECHOES[kind]
+	var e: Array = sized(ECHOES[kind], size)
 	echo.room_size = e[0]
 	echo.damping = e[1]
 	echo.wet = e[2]
@@ -149,6 +188,21 @@ func _echo(kind: String) -> void:
 	var bus := AudioServer.get_bus_index(&"Effects")
 	_no_echo(bus)
 	AudioServer.add_bus_effect(bus, echo)
+
+## the room's real size in metres (wide, high, deep) from the castle plan; zero for the circle room and the bath, which are not in it
+func _size() -> Vector3:
+	var r: Array = load("res://scripts/castle.gd").room(id).get("size", [])
+	return Vector3(float(r[0]), float(r[1]), float(r[2])) if r.size() == 3 else Vector3.ZERO
+
+## an echo [room size, damping, wet, predelay ms] grown or shrunk for the air in a room of this size: a 22 m hall with a 7 m
+## ceiling rings longer, a little wetter and answers later (the far wall is further) than a 6 m alcove with the same walls.
+## 200 cubic metres (and 14 m from floor to far wall and ceiling) is what the presets were chosen for; no size (zero) leaves the preset as it is.
+static func sized(e: Array, size: Vector3) -> Array:
+	if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
+		return e
+	var k := clampf(pow(size.x * size.y * size.z / 200.0, 0.3), 0.75, 1.5)
+	var far := maxf(size.x, size.z)
+	return [e[0] * k if k < 1.0 else lerpf(e[0], 0.98, clampf((k - 1.0) * 1.2, 0.0, 1.0)), e[1], clampf(e[2] * pow(k, 0.5), 0.0, 0.35), clampf(e[3] * (size.y + far) / 14.0, 8.0, 90.0)]
 
 func _no_echo(bus: int) -> void:
 	for k in range(AudioServer.get_bus_effect_count(bus) - 1, -1, -1):
@@ -240,7 +294,7 @@ func sound(kind: String, db: float) -> void:
 			t.tween_callback(once.bind(load("res://audio/wings/foley/footstep_stone_%d.ogg" % randi_range(1, 5)), db + randf_range(-3.0, 0.0)))
 			t.tween_interval(randf_range(0.48, 0.6))
 		return
-	once(load(FILES[kind]) if FILES.has(kind) else stream(kind), db)
+	once(load(FILES[kind]) if FILES.has(kind) else stream("chatter%d" % randi_range(1, 3) if kind == "chatter" else kind), db)
 
 func _process(dt: float) -> void:
 	var now: Array = EVENTS.get(id, [])
@@ -469,6 +523,9 @@ static func stream(kind: String) -> AudioStreamWAV:
 		return load("res://scripts/style_sound.gd").loop(kind.trim_prefix("style_"))
 	if made.has(kind):
 		return made[kind]
+	if kind.begins_with("chatter"):
+		made[kind] = _chatter(int(kind.trim_prefix("chatter")))
+		return made[kind]
 	const RATE := 22050
 	var secs: float = {"bubble": 0.14, "drip": 0.12, "bird": 0.6, "frog": 0.5, "gust": 4.0, "splash": 0.6, "thud": 0.5, "scrape": 1.3,
 		"candle": 0.12, "hum82": 4.0, "hum196": 4.0}[kind]
@@ -517,3 +574,46 @@ static func stream(kind: String) -> AudioStreamWAV:
 				out[i] = (sin(TAU * f * t) + 0.7 * sin(TAU * (f + 0.5) * t) + 0.25 * sin(TAU * f * 2.0 * t) + 0.1 * sin(TAU * f * 3.0 * t)) * 0.24
 	made[kind] = BathSound._wav(out, kind.begins_with("hum"))
 	return made[kind]
+
+## far-off talk through stone and a door: two voices answering each other, the words never clear. A buzzing source (a
+## saw at the voice's pitch, wavering) is shaped into vowels by two formant bands, run in short syllables with a pause
+## between phrases, and then the highs are taken off, as walls do. k (1 to 3) is which of three conversations.
+static func _chatter(k: int) -> AudioStreamWAV:
+	const RATE := 22050
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7700 + k
+	var secs := 3.4 + 0.4 * k
+	var out := PackedFloat32Array()
+	out.resize(int(secs * RATE))
+	var at := 0.15
+	var who := 0
+	while at < secs - 0.8:
+		var f0 := (118.0 if who == 0 else 205.0) * rng.randf_range(0.93, 1.08)      # a low voice and a higher one
+		var syllables := rng.randi_range(3, 7)
+		for sy in syllables:
+			var d := rng.randf_range(0.11, 0.24)
+			var buzz := PackedFloat32Array()
+			buzz.resize(int((d + 0.04) * RATE))
+			var phase := 0.0
+			for i in buzz.size():
+				var t := float(i) / RATE
+				phase += f0 * (1.0 + 0.12 * (1.0 - float(sy) / syllables) - 0.05 * sin(t * 30.0)) / RATE      # the pitch falls through a phrase
+				buzz[i] = fmod(phase, 1.0) * 2.0 - 1.0
+			var vowel: Array = [[730.0, 1090.0], [530.0, 1840.0], [660.0, 1720.0], [400.0, 800.0], [570.0, 840.0]].pick_random()
+			var a := filtered(buzz, "bandpass", vowel[0] * rng.randf_range(0.9, 1.1), 4.0)
+			var b := filtered(buzz, "bandpass", vowel[1] * rng.randf_range(0.9, 1.1), 5.0)
+			var from := int(at * RATE)
+			for i in mini(buzz.size(), out.size() - from):
+				var u := float(i) / buzz.size()
+				out[from + i] += (a[i] + 0.6 * b[i]) * sin(PI * u) * (0.6 + 0.4 * who)
+			at += d * rng.randf_range(0.9, 1.15)
+		at += rng.randf_range(0.35, 0.9)      # the other one answers
+		who = 1 - who
+	out = filtered(out, "lowpass", 1400.0, 0.0)      # through the wall
+	var peak := 0.001
+	for v in out:
+		peak = maxf(peak, absf(v))
+	var fade := 0.12 * RATE
+	for i in out.size():
+		out[i] *= 0.55 / peak * minf(1.0, minf(i / fade, (out.size() - i) / fade))
+	return BathSound._wav(out, false)
