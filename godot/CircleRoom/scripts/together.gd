@@ -812,6 +812,8 @@ func chat(who: String) -> void:
 			await fond(who, int(r[2]))
 	else:
 		await fond(who, 1)
+	await load("res://scripts/quests.gd").chat(self, self, who, used.has(who + "chatted"))      # she may mention an errand, or tell you one is done (quests.gd)
+	used[who + "chatted"] = true
 
 func flirt(who: String) -> void:
 	var f = said(who, "flirt")

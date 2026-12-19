@@ -138,12 +138,21 @@ func _files() -> void:
 		ok("web sound: " + what, ResourceLoader.exists("res://audio/" + WEB[what]))
 	for what in WEB_MISSING:
 		print("SKIP web sound: %s  %s (FWI-49)" % [what, WEB_MISSING[what]])
-	for kind in ["bubble", "drip", "bird", "frog", "chime", "gust", "splash", "thud", "scrape", "candle", "hum82", "hum196"]:
+	for kind in ["bubble", "drip", "bird", "frog", "chime", "gust", "splash", "thud", "scrape", "candle", "hum82", "hum196", "chatter1", "chatter2", "chatter3"]:
 		var s: AudioStreamWAV = air.stream(kind)
 		var top := 0
 		for i in s.data.size() / 2:
 			top = maxi(top, absi(s.data.decode_s16(i * 2)))
 		ok("made sound %s is heard and does not clip" % kind, top > 1500 and top < 32000, [top, s.get_length()])
+	# the echo grows with the room: the same walls ring longer, wetter and later in a 22 m hall with a 7 m ceiling than in a small alcove
+	for kind in air.ECHOES:
+		var hall: Array = air.sized(air.ECHOES[kind], Vector3(22.1, 7.0, 6.6))
+		var nook: Array = air.sized(air.ECHOES[kind], Vector3(6.0, 3.6, 6.0))
+		ok("echo %s grows with the room" % kind, hall[0] >= nook[0] and hall[2] >= nook[2] and hall[3] > nook[3] and hall[0] <= 0.98 and hall[2] <= 0.4 and hall[3] <= 90.0, [nook, hall])
+	ok("an echo for no known size is the preset as it stands", air.sized(air.ECHOES.hall, Vector3.ZERO) == air.ECHOES.hall)
+	for id in load("res://scripts/wing.gd").ROOMS:
+		var plan: Dictionary = load("res://scripts/castle.gd").room(id)      # (the web rooms with no size in it keep the preset as it stands)
+		ok(id + ": it has an echo, and a real size to scale it by where the plan gives one", air.ECHOES.has(air.ECHO_OF.get(id, "room")) and plan.get("size", [0, 0, 0]).size() == 3)
 	for surface in air.SURFACES.keys() + ["splash"]:
 		var levels := []
 		var good := true
@@ -351,7 +360,7 @@ func _wing(id: String) -> void:
 	await open("res://scenes/wings/%s.tscn" % id)
 	var room = current_scene
 	_routed(id)
-	_echoed(id, load("res://scripts/room_air.gd").ECHO_OF[id])
+	_echoed(id, load("res://scripts/room_air.gd").ECHO_OF[id], id)
 	var slates: bool = room.AMBIENT.get(id, {}).values().any(func(l): return l.any(func(e): return e[0].contains("rain_roof")))
 	ok(id + ": rain on a roof only where there is one overhead", slates == (id == "observatory"))
 	ok(id + ": it has the sounds of its own floor", room.STEPS.has(id))
@@ -468,14 +477,24 @@ func _wing(id: String) -> void:
 	else:
 		ok(id + ": its steps are left to wing.gd and the room", load("res://scripts/room_air.gd").ground(id, Vector2(1, 1)) == "")
 
-func _echoed(room: String, kind: String) -> void:
+## room_id: a wing room, whose echo is its style's (or its kind's) made bigger or smaller for the room's real size
+func _echoed(room: String, kind: String, room_id := "") -> void:
 	var bus := AudioServer.get_bus_index("Effects")
 	var found := []
 	for k in AudioServer.get_bus_effect_count(bus):
 		var e := AudioServer.get_bus_effect(bus, k)
 		if e is AudioEffectReverb:
 			found.append(e)
-	var want: Array = load("res://scripts/room_air.gd").ECHOES[kind]
+	var air = load("res://scripts/room_air.gd")
+	var want: Array = air.ECHOES[kind]
+	if room_id != "":
+		var plan: Array = load("res://scripts/castle.gd").room(room_id).get("size", [])
+		var size := Vector3(float(plan[0]), float(plan[1]), float(plan[2])) if plan.size() == 3 else Vector3.ZERO
+		var slug: String = load("res://scripts/style.gd").of(room_id)
+		if slug != "":
+			var r: Dictionary = load("res://scripts/style.gd").spec(slug).sound.reverb
+			want = [float(r.room_size), float(r.damping), float(r.wet), want[3]]
+		want = air.sized(want, size)
 	ok(room + ": one echo on your steps, the " + kind + " one", found.size() == 1 and absf(found[0].room_size - want[0]) < 0.001 and absf(found[0].wet - want[2]) < 0.001, found.map(func(e): return [e.room_size, e.wet]))
 
 # walk a little way from a spot and see what the steps fell on

@@ -9,8 +9,8 @@ extends CanvasLayer
 ## have been in them. Doors and halls are the lines between rooms; a stair or a way up or down is a small arrow on the room.
 ## Places come from data/castle.json (`at` and `size`: metres on the one castle plan, x east, z south, y the floor's height).
 ##
-## Quests hook: Journal.thread(node, id, title, text, room) pins a thread to a room; the map shows a small ribbon on that
-## room until the thread is done. Nothing here lists the threads (the journal's "On my mind" page does).
+## Errands (quests.gd): a room that holds a goal of an errand you have taken up, and have not met yet, gets a small red ribbon, but
+## only once you have been in that room (the map never says where something is that you have not seen).
 ##
 ## model() is the whole of what is known and drawn, with no window needed (castle_map_check.gd tests it).
 
@@ -49,7 +49,7 @@ static func _room_id(ref: String) -> String:
 
 ## everything the map draws, from what you have visited (a dictionary room -> true) and where you stand. Per level:
 ## {name, rooms: [{id, title, x, z, w, d, state: here|known|glimpsed, ribbon}], links: [{a, b, solid}], marks: [{id, up}]}
-static func model(visited: Dictionary, here_id: String, open_threads: Dictionary = {}) -> Dictionary:
+static func model(visited: Dictionary, here_id: String, ribbon_rooms: Dictionary = {}) -> Dictionary:
 	var rooms: Dictionary = Castle.layout().rooms
 	var known := {"circle": true}      # you start in your own room
 	for k in visited:
@@ -63,10 +63,7 @@ static func model(visited: Dictionary, here_id: String, open_threads: Dictionary
 			var to := _room_id(str(d.get("to", "")))
 			if to != "" and rooms.has(to) and not known.has(to) and not rooms[to].get("hidden", false):
 				glimpsed[to] = true
-	var ribbons := {}
-	for t in open_threads.values():
-		if str(t.get("room", "")) != "" and not t.get("done", false):
-			ribbons[str(t.room)] = true
+	var ribbons := ribbon_rooms
 	var levels := {}
 	for k in rooms:
 		if not known.has(k) and not glimpsed.has(k):
@@ -99,7 +96,24 @@ static func model(visited: Dictionary, here_id: String, open_threads: Dictionary
 	return levels
 
 func _levels() -> Dictionary:
-	return model(Journal.visited, here, Journal.threads)
+	return model(Journal.visited, here, errand_rooms(room))
+
+## rooms (id -> true) that hold a goal of an errand you have taken up and not yet met (the goal keys are discovery ids)
+static func errand_rooms(n: Node) -> Dictionary:
+	var out := {}
+	var Quests = load("res://scripts/quests.gd")
+	Quests._load(n)
+	var where := {}
+	var things: Dictionary = Journal._things()
+	for r in things:
+		for it in things[r]:
+			if it is Dictionary and it.has("id"):
+				where[str(it.id)] = r
+	for id in Quests.active:
+		for g in Quests.quest(id).get("goals", []):
+			if not Quests._met(n, id, g) and where.has(str(g.key)):
+				out[where[str(g.key)]] = true
+	return out
 
 ## floors that have anything on them, lowest first
 static func floors(levels: Dictionary) -> Array:

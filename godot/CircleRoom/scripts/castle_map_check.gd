@@ -1,5 +1,5 @@
 extends Node
-## The castle map (castle_map.gd) and the journal's "on my mind" hook (journal.gd, thread()). Headless, no window:
+## The castle map (castle_map.gd) and its errand ribbons (quests.gd). Headless, no window:
 ##   godot --headless --path . res://scenes/map_check.tscn
 ## (a scene, not -s: the map reads the castle layout, which needs the game's autoloads)
 const Map := preload("res://scripts/castle_map.gd")
@@ -83,31 +83,27 @@ func _go() -> void:
 	ok("every floor has a name", m.keys().all(func(l): return str(m[l].name) != ""), m.keys())
 	ok("floors come out low to high", Map.floors(m) == Map.floors(m).duplicate() and Map.floors(m)[0] < Map.floors(m)[-1])
 	ok("nothing is glimpsed once everything is known", _all(m, "glimpsed").is_empty())
-	# --- the hook: a thread pinned to a room shows as a ribbon, and is kept
-	ok("a thread is new once", Journal.thread(null, "tea", "Tea for two", "Elenwë wants the good leaves from the greenhouse.", "greenhouse"))
-	ok("and writing it again only rewrites it", not Journal.thread(null, "tea", "Tea for two", "The good leaves, still.", "greenhouse"))
-	m = Map.model({"circle": true, "greenhouse": true}, "circle", Journal.threads)
+	# --- errands: a room holding an unmet goal of an errand you took up gets a ribbon, once you have been there
+	var Quests = load("res://scripts/quests.gd")
+	Quests.file = "user://castle_map_check_quests.json"
+	Quests.reset()
+	Quests.loaded = true
+	ok("no errand, no ribbons", Map.errand_rooms(null).is_empty())
+	Quests.active["green_for_the_pot"] = {"met": {}}
+	var er := Map.errand_rooms(null)
+	ok("the fern's errand points at the greenhouse", er.has("greenhouse") and er.size() == 1, er)
+	m = Map.model({"circle": true}, "circle", er)
+	ok("but a room you have not been in shows nothing", _all(m).has("greenhouse") == false or not m.values().any(func(l): return l.rooms.any(func(r): return r.id == "greenhouse" and r.ribbon)))
+	m = Map.model({"circle": true, "greenhouse": true}, "circle", er)
 	var rib := []
 	for l in m:
 		for r in m[l].rooms:
 			if r.ribbon:
 				rib.append(r.id)
-	ok("the room it names carries a ribbon", rib == ["greenhouse"], rib)
-	var pg := "\n".join(PackedStringArray(Journal.pages(null, {}).map(func(p): return str(p))))
-	ok("the journal has an 'On my mind' page for it", pg.contains("On my mind") and pg.contains("Tea for two"))
-	ok("it is listed as open", Journal.open_threads(null) == ["tea"])
-	Journal.thread_done(null, "tea")
-	m = Map.model({"circle": true, "greenhouse": true}, "circle", Journal.threads)
-	rib = []
-	for l in m:
-		for r in m[l].rooms:
-			if r.ribbon:
-				rib.append(r.id)
-	ok("when it is done the ribbon goes, and the line stays struck out", rib.is_empty() and Journal.open_threads(null).is_empty() and "\n".join(PackedStringArray(Journal.pages(null, {}).map(func(p): return str(p)))).contains("[s]Tea for two"), rib)
-	ok("a thread with no title is ignored", not Journal.thread(null, "x", "", "text"))
-	Journal.loaded = false
-	Journal.threads = {}
-	Journal._load(null)      # (a check writes no file, so reload from nothing)
+	ok("once you have been there it carries a ribbon", rib == ["greenhouse"], rib)
+	Quests.active["green_for_the_pot"].met["magic_greenhouse_fern"] = true
+	ok("and the ribbon goes when the goal is met", Map.errand_rooms(null).is_empty(), Map.errand_rooms(null))
+	Quests.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Journal.file))
 	print("maptest: %s" % ("passed" if bad == 0 else "FAILED (%d)" % bad))
 	get_tree().quit(0 if bad == 0 else 1)
