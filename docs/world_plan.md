@@ -10,10 +10,13 @@ Outside the castle there is a small, cozy, walkable world: a winding path from t
 - **Layout:** the castle sits high. From the gates a winding path drops through the forest to the village on the coast. From the village you can walk down to the shoreline.
 - **Scale:** three linked zones only: Path, Village, Shore. Each is a small hand-built area, not an open world.
 
+## Name and lore change
+The coastal village is **Corvain**. It is the lore's Greyhollow brought closer and renamed: Greyhollow (`docs/lore/countryside-map.md`, 90 minutes away) becomes Corvain, on the coast at the foot of the forest path. Follow-up for the lore doc: rename and move the Greyhollow entry and map line, and check mentions in other lore and dialogue (the cook's fishing-village background fits it well).
+
 ## The three zones
 **1. The forest path.** Switchbacks down from the gates, with the sea glimpsed and then lost through the trees. Full of things to discover: hidden nooks, collectibles, forest ingredients to sell, and possibly rare moon or star spells tucked in unlikely places. Mist, ferns, moss, banana slugs (the lore already loves them), a bench or two with a view. The forest is **mysterious and spooky**, and it has real creatures and traps (see Creatures and combat). Reward is for looking and for being brave, never for grinding.
 
-**2. The village.** A real walkable place, not a menu. Planned buildings:
+**2. The village: Corvain.** A real walkable place, not a menu. Planned buildings:
 - Wand shop (the wandmaker)
 - Cloak shop (the tailor)
 - One or more shops where you buy outfits for Elenwë
@@ -71,7 +74,7 @@ The village follows the castle's existing day/night cycle. The shore's tides are
 | Lore | `docs/lore/countryside-map.md` | Already has the cliff path, Hollow Cove, Gull Rock Light, Greyhollow. See open question 1. |
 
 ## Open questions
-1. **Lore fit.** The countryside map has Greyhollow 90 minutes away and Hollow Cove at the foot of the cliff path. Should the coastal village be Greyhollow brought closer, a new village, or a rename? And should the cliff path in the lore become this forest path?
+1. **Lore fit.** Decided: the village is Greyhollow moved to the coast and renamed Corvain. Still open: does the lore's cliff path become this forest path, and how does Hollow Cove relate to Corvain's shoreline?
 2. **Coin source.** How many coins around the castle, and are they hidden pickups, rewards for chores, or both?
 3. **Outfits.** Do bought outfits go on Elenwë only, or also Juniper and Wynn? Can the player change clothes too?
 4. **Wands.** Is a wand purely cosmetic (per the spell plan) or does a better wand change tracing? Do wands cost coins?
