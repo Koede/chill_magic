@@ -54,12 +54,13 @@ Same definition, same verbs, so the path, village and shore need no second syste
 
 ## 5. Build order
 1. `Interact` autoload, schema, prompt style, self check; port the candle and stove as proof (no visible change).
-2. Chairs: pull out, push in, sit (one room, then all rooms with seats).
-3. Fireplaces, stoves and lamps on and off.
-4. Books and shelves, then doors, drawers, windows.
-5. Outside world: path, then village, then shore, as each zone's scene lands.
-6. Event bus and the light resident opinion and patience layer; spell hooks once spell plan step 2 lands.
-7. Per-room coverage passes, one room or zone per thread, data only. Saturn playtest.
+2. Chairs: pull out, push in, sit, first at the dining hall's long table, then all rooms with seats.
+3. Kitchen and dining hall pass: the cook at the pot, stove, cupboards, mealtime gathering.
+4. Fireplaces, stoves and lamps on and off.
+5. Books and shelves, then doors, drawers, windows.
+6. Outside world: path, then village, then shore, as each zone's scene lands.
+7. Event bus and the light resident opinion and patience layer; spell hooks once spell plan step 2 lands.
+8. Per-room coverage passes, one room or zone per thread, data only. Saturn playtest.
 
 ## 6. What to avoid
 - **Clutter.** Forest dislikes scattered props. Make existing furniture work before adding objects; a new prop needs a verb and a reason. About 10 to 15 interactables per room, one clear prompt each.
@@ -70,7 +71,9 @@ Same definition, same verbs, so the path, village and shore need no second syste
 - **Second systems.** Reuse quest flags, `elements.json`, `lines.json`, `journal.gd` and `discoveries.json`.
 - **Rendering spend.** Headless logic checks; at most one or two targeted shots per change.
 
-## Questions for Forest
-- Should a pulled-out chair stay out, or tuck itself in when you leave the room?
-- Is the optional rearranging stretch fine to leave out entirely for now?
-- Which room first: the bedroom, library, or kitchen?
+## Decisions (Forest, voice, 19 Dec)
+- **First rooms: the kitchen and the dining hall**, not the bedroom. Forest spends most time in the bedroom, so the first work draws people out with food and company.
+- **Kitchen:** a resident cook is always there, stirring a pot and humming. Interactables: the pot (stir, taste), stove and oven (on and off), cupboards, drawers, pantry, bread, kettle, windows.
+- **Dining hall:** residents gather at set mealtimes and sit together at one long table. You pull up a chair and join them (pull out, sit, push in). Needs a mealtime schedule per resident (existing `_by_hour` routing in `residents.gd`), a fixed seat list for the long table, and a few meal-time lines. Food on the table is dressing, picked up and looked at only.
+- **Free rearranging stays out** (see the optional stretch above).
+- Still open: should a pulled-out chair stay out or tuck itself in when you leave?
