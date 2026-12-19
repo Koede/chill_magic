@@ -1,55 +1,59 @@
 # Spell plan (draft for Forest's approval)
 
-No game code yet. This plan builds on the bible's "How magic works" (small, kind, no combat; costs only a little warmth) and on four spells the bible and `data/quests.json` already name: *Luma, hearthe*, *Aperi, quietly*, *Renovare (Restore)* and *Pluvia, come (Rain-call)*.
+No game code yet. Builds on the bible's "How magic works" (small, kind, no harm to people) and the spells it and `data/quests.json` already name: *Luma, hearthe*, *Aperi, quietly*, *Renovare* and *Pluvia, come*. Forest's answers (voice, 19 Dec) are folded in below.
 
-## Feel
-- Cozy and optional. No mana bar, no cooldown, no failure state. A cast costs a moment: a soft chill or sleepiness line, Elenwë's breath-fog, nothing more.
-- A **fizzle** is the only "miss" (coloured sparks or a glitter-puff, reuse the pipe smoke shapes). It happens when you cast badly or in the wrong place, and Elenwë and Juniper find it delightful.
-- Casting is a short ritual, not a menu: open your hands, trace a sigil (a few arrow or mouse strokes), say the word. Keep it to about 3 seconds. A **"cast without ritual"** accessibility option takes one key press.
+## Casting
+- **Trace a symbol** with the mouse or a finger. Matching is forgiving: a rough, reasonably close shape counts. Each stroke leaves a glowing trail that fades (reuse the pipe smoke and candle glow shaders).
+- **No mana, no cooldown.** The only limit is how fast you can trace. A bad trace fizzles into harmless coloured sparks, which Elenwë finds delightful.
+- Recognition: normalise the stroke (resample, scale, rotate-tolerant) and compare to each known sigil's template, accepting anything under a loose distance threshold. Only sigils you know are matched, so stray scribbles never cast the wrong thing. Spell targets are what the cast crosses or ends on.
+- Wands and hand-tracing stay cosmetic; the first-person hands follow the stroke.
 
-## Learning (never forced, never announced)
-Spells are found, not unlocked. Each has one or two natural sources:
-- **Books and rune tablets** read in place (Catacomb tablet, Rain Room lowest shelf, portrait spell book, the headmaster's spell book).
-- **People**: Elenwë teaches charms in the Spell Practice Gallery when you linger; Wynn knows the old ones; Juniper is "hopeless with spells" and learns one alongside you.
-- **Places**: a spell is half-known where it was first cast (the study desk drawer, the dome crank).
-- Learning writes one line in the journal (`journal.gd` `magic` kind) in your voice. There is no spell list until you know one.
+## Learning
+- **Book or teacher**: read in place (Catacomb tablet, Rain Room shelf, headmaster's spell book), or taught by Elenwë, Wynn or Juniper when you linger in the Spell Practice Gallery.
+- **Rare spells in hidden places** (map-only): found, not taught, behind secrets (study drawer, scroll-rack rune, sealed rooms). These are the world rewards in quests.
+- Nothing is announced and there is no spell list until you know one. Learning adds a journal line (`journal.gd` `magic` kind).
 
-## Starter spells (8)
-| Spell | Effect | Where it earns its keep |
+## Elements (the core system)
+Four elements, each spell carrying one: **fire, water, wind, earth**. Effects are world state that other spells and objects react to:
+| Meets | Result |
+| --- | --- |
+| water on fire | puts it out, steam |
+| wind on fire | spreads or fans it (relights embers, carries it to dry things) |
+| fire on wet/cold | dries, warms, melts frost |
+| water on earth/plants | grows and blooms |
+| earth | lifts, holds, shapes (levitate props, mend, raise a step) |
+| wind + water | rain and mist; wind scatters light objects |
+Implementation: each prop or zone has tags (`flammable`, `wet`, `lit`, `light`, `plant`, `locked`), and each spell is "element + verb". One small rule table decides the outcome, so new spells and rooms need data, not code. Nothing here harms people or companions.
+
+## Starter spells (tied to rooms and quests)
+| Spell | Element | Use |
 | --- | --- | --- |
-| *Luma, hearthe* | Light candles, lamps, hearths and the pipe bowl | Every room; Spell Gallery candles; pipe ritual |
-| *Lift, small* | Levitate small props (cups, books, a teapot) a short way and set them down | Kitchen, library, bedroom; the self-filling teacup |
-| *Aperi, quietly* | Opens hidden drawers, panels and secret doors you are facing | Study desk, secret bookcases, scroll rack rune |
-| *Renovare* | Mends a cracked or dusty thing, restores a dim room a little | Dome crank, ruined rooms, quest rewards |
-| *Pluvia, come* | Calls or stops rain in the weather system | Rain Room, greenhouse, bedroom window |
-| *Bloom* | Wakes and blooms potted plants | Spell Gallery pots, greenhouse, herb pots |
-| *Warm* | Warms a mug, towel or cold bath water | Kitchen, bathhouse, pipe |
-| *Find, little one* | Rune glow points toward the nearest undiscovered thing, faint and brief | Anywhere; replaces any marker (bible: no markers) |
-
-All eight are physical or atmospheric. None harms, controls minds or fights.
+| *Luma, hearthe* | fire | light candles, lamps, hearths, the pipe bowl |
+| *Pluvia, come* | water | call or stop rain; douse flames; water plants |
+| *Aperi, quietly* | wind | open hidden drawers, secret doors, rune panels |
+| *Lift, small* | earth | move small objects, reach high shelves |
+| *Renovare* | earth | mend and restore (dome crank, dim rooms) |
+| *Bloom* | water + earth | wake pots and gardens |
+| *Gust* | wind | spread flame, clear smoke, scatter leaves, flash effects |
+| *Ember burst* | fire | flashier set pieces: fireworks, lit paths |
+More come from quests; a few stay rare world finds.
 
 ## UI
-- **Hands up** (hold `Q`, or a gamepad shoulder): the view lifts slightly, a faint sigil glow appears, spells you know are named by a small row of runes (no stat text). Trace or tap, then release.
-- **Journal**: one "Magic" page, entries only for spells known, with the word and a sentence. Casting uses the same `K` card, no new screens.
-- Spell targets are what you look at: a soft highlight on things that react (reuse the interaction prompt), nothing is marked until you can cast.
-
-## Effects and sound
-- Sigil trail (additive line particles, colour per spell), a hand glow, and a short fizzle burst, all built from existing pipe smoke and candle shaders.
-- Sound: one chime per spell from the existing soundscape set, plus a whispered syllable layer. Voice lines are optional text first.
+- A **cast mode** (hold a button, or tap a small hand icon on touch) dims the view slightly and takes the trace. Release to cast. No menus.
+- Journal gains one "Magic" page: word, a sketch of the sigil, a sentence. Shown only for spells known.
 
 ## Save state
-- `user://spells.json`: `{known: [ids], seen: {id: first_cast_day}, casts: {id: count}, options: {ritual: bool}}`, written like `journal.json`. Casting is per-room state that resets with the room, except permanent things (opened secrets, mended objects), which reuse `discoveries.json`.
-- A spell data file `data/spells.json` (id, word, sigil path, sources, targets, effect hook, journal line) keeps content out of code.
+- `user://spells.json`: `{known: [ids], seen: {id: first_cast_day}}`, saved like `journal.json`.
+- Permanent results (opened secrets, mended things) reuse `discoveries.json`. Fire, wet and lit states are per-room and reset with the room.
+- `data/spells.json`: id, word, element, sigil path, sources, effect hook, journal line. `data/elements.json`: tags and the interaction table.
 
 ## Build order
-1. **Data and save**: `data/spells.json`, the `user://spells.json` save, a `Spell` autoload with `learn()`, `knows()`, `cast(id, target)` and a self-check. Hook *Luma, hearthe* only.
-2. **Casting UI**: hands-up mode, sigil trace, fizzle, journal page, the "no ritual" option.
-3. **Learning sources**: wire the four quest spells and Elenwë's Gallery lesson, journal lines.
-4. **Effects 1**: *Aperi*, *Warm*, *Bloom* (all local object toggles on existing props).
-5. **Effects 2**: *Lift*, *Renovare*, *Pluvia* (needs weather and mend states).
-6. **Find** and polish (sound pass, Saturn playtest, parity with the web rooms).
+1. Data files, save, a `Spell` autoload (`learn`, `knows`, `cast`) and a self-check.
+2. Trace input, forgiving recognizer, fading trail, fizzle. *Luma, hearthe* only.
+3. Learning sources (books, Elenwë's lesson, hidden finds), journal page.
+4. Element tags and the rule table; fire and water first (douse, relight).
+5. Wind and earth spells (*Aperi*, *Gust*, *Lift*, *Renovare*, *Bloom*).
+6. Flashier effects, sound pass, Saturn playtest, web parity.
 
-## Open questions for you
-1. Is the ritual (trace plus word) right, or would you rather just choose a spell and press cast?
-2. Should Juniper and Wynn also cast with you (a duet effect), or only Elenwë teach and watch?
-3. Fine to keep *Find, little one* as a faint hint, or too close to a marker?
+## Still open
+- Should Juniper and Wynn cast alongside you (a duet effect), or only teach and watch?
