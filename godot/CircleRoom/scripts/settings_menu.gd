@@ -9,6 +9,7 @@ const KEYS := [
 	["Use, talk, sit, choose (hold on the pipe)", "E", "A"],
 	["Close, back one step (at the pipe too)", "Esc", "B"],
 	["Look about at the pipe", "Hold the right mouse button", "Right stick"],
+	["Cast a spell: hold, then draw its sigil", "Hold Q, drag the mouse or a finger", ""],
 	["Ask her over / pop a smoke shape", "F", "X"],
 	["Call them for a run-up hug", "G", "Y"],
 	["The hour: night, dawn, golden", "T", ""],

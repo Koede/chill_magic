@@ -323,6 +323,8 @@ func _ready() -> void:
 	if Slot.has(self, "--wingsighttest") and not checking:      # prompts need their thing in view, eyes stay out of walls (wing_sight_check.gd)
 		checking = true
 		add_child(load("res://scripts/wing_sight_check.gd").new())
+	if Slot.has(self, "--spelltest"):      # casting by tracing: the sigil read, Luma lights a lamp (spell_check.gd)
+		add_child(load("res://scripts/spell_check.gd").new())
 	if Slot.has(self, "--wingdarktest"):      # surfaces that draw flat black (wing_dark_check.gd)
 		add_child(load("res://scripts/wing_dark_check.gd").new())
 	if Slot.has(self, "--winglook"):      # chosen pictures in chosen moods (wing_look.gd)

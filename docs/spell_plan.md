@@ -61,5 +61,8 @@ Moon and star spells are found only in hidden places. More come from quests.
 6. Forest combat (creatures, hit vignette, infirmary wake, motes, leshen), then moon and star spells, flashier effects, sound pass, Saturn playtest, web parity.
 7. Stretch: element interaction rules (tags and `elements.json`).
 
+## Built so far
+Stage 1 (one thing, done well): trace casting with a forgiving recognizer and a fading glowing trail, and one spell, *Luma, hearthe*, which lights the lamp or candle you face (hold Q, or tap the hand on touch). Known from the first day until learning sources exist. Check: `godot --headless --path . res://scenes/wings/candle-alcove.tscn -- --spelltest --room=candle-alcove`.
+
 ## Still open
 - Should Juniper and Wynn cast alongside you (a duet effect), or only teach and watch?
