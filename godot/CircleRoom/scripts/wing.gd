@@ -8,6 +8,7 @@ const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Style := preload("res://scripts/style.gd")
 const Journal := preload("res://scripts/journal.gd")
+const Trinkets := preload("res://scripts/trinkets.gd")
 const WindowSky := preload("res://scripts/window_sky.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
@@ -86,6 +87,24 @@ const AMBIENT := {
 	"charms": {"": [["fire/fire_small", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	# the attic: rain on the slates just overhead, louder than anywhere (rooms.js attic: roof slate, sea .2), and the wind round the ridge
 	"attic": {"": [["rain/rain_roof_slate_drizzle", -8.0], ["../wind_storm", -28.0]]},
+	# the halls round the Entrance Hall and the labyrinth's grand rooms (19 Dec 2026): a far fire, the rain on tall windows, the wind in the high ones.
+	# Each is one bed that starts with the room (they have no moods).
+	"portrait-hall": {"": [["fire/fire_hearth", -22.0], ["rain/rain_window_drizzle", -15.0]]},
+	"east-hall": {"": [["fire/fire_hearth", -24.0], ["rain/rain_window_drizzle", -15.0], ["castle/clock_tick", -28.0]]},
+	"candle-alcove": {"": [["fire/fire_small", -22.0]]},
+	"lamp-alcove": {"": [["fire/fire_small", -24.0], ["../sea_surf_distant", -28.0]]},
+	"undercroft": {"": [["../sea_surf_distant", -26.0], ["../wind_storm", -34.0]]},
+	"whispering-passage": {"": [["../wind_storm", -32.0]]},
+	"hall-of-hours": {"": [["castle/clock_tick", -13.0], ["rain/rain_window_drizzle", -16.0]]},
+	"cartographers-room": {"": [["fire/fire_small", -18.0], ["rain/rain_window_drizzle", -18.0]]},
+	"crooked-stair": {"": [["rain/rain_window_drizzle", -16.0], ["../wind_storm", -30.0]]},
+	"clerestory-walk": {"": [["rain/rain_window_drizzle", -14.0], ["../wind_storm", -30.0]]},
+	"owl-loft": {"": [["../wind_storm", -24.0], ["rain/rain_window_drizzle", -18.0]]},
+	"bell-gallery": {"": [["../wind_storm", -22.0], ["castle/clock_tick", -20.0]]},
+	"gull-turret": {"": [["../wind_storm", -20.0], ["../sea_surf_distant", -20.0]]},
+	"pillar-hall": {"": [["../wind_storm", -34.0], ["castle/clock_tick", -30.0]]},
+	"drip-passage": {"": [["../sea_surf_distant", -30.0]]},
+	"ringers-nook": {"": [["castle/clock_tick", -18.0], ["../wind_storm", -28.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
@@ -229,6 +248,7 @@ func _ready() -> void:
 	if not Slot.has(self, "--noresidents"):      # (to tell a check's failure that is the residents' from one that is not)
 		residents.setup(self, id)
 	_discoveries()
+	_trinkets()
 	Castle.enter(self)
 	load("res://scripts/fine_arch.gd").room(self)      # the open arches dressed in cut stone (fine_arch.gd; --plainarches to compare)
 	load("res://scripts/arch_way.gd").add_to(self)      # open arches: the room beyond seen, and walked into with no card
@@ -266,6 +286,9 @@ func _ready() -> void:
 	extras.add_child(pad)
 	pad.menu = load("res://scripts/settings_menu.gd").new()
 	extras.add_child(pad.menu)
+	var castle_map: Node = load("res://scripts/castle_map.gd").new()      # N: the castle as far as you know it
+	extras.add_child(castle_map)
+	castle_map.setup(self, id)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
@@ -291,6 +314,9 @@ func _ready() -> void:
 	if Slot.has(self, "--rhythmtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/rhythm_check.gd").new())
+	if Slot.has(self, "--windowlighttest") and not checking:
+		checking = true
+		add_child(load("res://scripts/window_light_check.gd").new())
 	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
@@ -337,6 +363,13 @@ func _discoveries() -> void:
 	d.name = "Discoveries"
 	add_child(d)
 	d.setup(self, id)
+
+## the little things to keep, about one a room in fourteen rooms (scripts/trinkets.gd; J lists what you have kept)
+func _trinkets() -> void:
+	var t: Node = load("res://scripts/trinkets.gd").new()
+	t.name = "Trinkets"
+	add_child(t)
+	t.setup(self, id)
 
 func _index(n: Node) -> void:
 	if n is Node3D:
@@ -688,6 +721,7 @@ func _hall_windows() -> void:
 	if data.kit != "halls":
 		return
 	var wet := 0.35 if RainyDay.raining() else 0.12
+	var lit := []      # the daylight and moonlight that comes in at each (window_light.gd)
 	for n in nodes:
 		var node = nodes[n]
 		if not node is MeshInstance3D or node.mesh == null or not str(n).begins_with("win") or str(n).begins_with("winfr") or str(n).begins_with("winsl"):
@@ -709,6 +743,13 @@ func _hall_windows() -> void:
 		m.set_shader_parameter("uForest", 0.0 if sea else 1.0)
 		m.set_shader_parameter("uRain", wet)
 		node.material_override = m
+		var into := (-1.0 if mid.x > room_w * 0.5 else 1.0) if thin_x else (-1.0 if mid.z > room_d * 0.5 else 1.0)
+		lit.append({"at": mid, "dir": Vector3(into, 0, 0) if thin_x else Vector3(0, 0, into),
+			"w": maxf(box.size.x, box.size.z), "h": box.size.y})
+	if not lit.is_empty():
+		var wl: Node = load("res://scripts/window_light.gd").new()
+		add_child(wl)
+		wl.setup(self, lit)
 
 func _window(node: MeshInstance3D) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -1056,7 +1097,9 @@ func open_journal() -> void:
 		text += "• %s\n\n" % line
 	if extra != null and extra.has_method("journal_foot"):
 		text += extra.journal_foot()
-	read([text])
+	var errands: String = load("res://scripts/quests.gd").page(self)
+	var book: Array = [text, errands] if errands != "" else [text]
+	read(book + Trinkets.pages(self))      # then the little things you have kept, if any
 
 func go(to: String) -> void:
 	if Castle.go(self, to):

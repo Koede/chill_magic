@@ -6,6 +6,7 @@ extends Node
 ## Poses are the model's own standing pose for now: "sit" and "stand" place the feet on the floor, "perch" lifts
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
+const Quests := preload("res://scripts/quests.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/residents.json"
 const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall", "kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",
@@ -632,6 +633,15 @@ func talk(id: String) -> String:
 		if room.has_method("speak_line"):
 			room.speak_line(rec.name, str(rec.rain_line))
 		return str(rec.rain_line)
+	var errand: Dictionary = Quests.talk(room, id, int(talked.get(id, 0)))      # an errand to mention, or to hear done (quests.gd)
+	if errand.text != "":
+		talked[id] = int(talked.get(id, 0)) + 1
+		last_talked = id
+		if room.has_method("speak_line"):
+			room.speak_line(rec.name, errand.text)
+		if errand.offer != "":
+			Quests.prompt(room, errand.offer)
+		return errand.text
 	var situation := _next_situation(id)
 	var pool := []
 	for l in fit:
