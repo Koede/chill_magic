@@ -15,7 +15,7 @@ from phase_rooms import F, L, W_OAK, DARK, BRASS
 PAINT = "#6a4a3a"
 
 ROOMS = {
- "portrait-hall": dict(title="The Portrait Hall", kind="halls", W=17.0, D=3.0, H=3.8, at=[-17, 0, 4],
+ "portrait-hall": dict(title="The Portrait Hall", kind="halls", W=17.0, D=3.0, H=3.8, at=[-17, 0, 2.2],
   where="Ground floor, west of the Entrance Hall",
   intro="A long hall of dark panelling hung with sleepy portraits, window seats on the sea side and a lamp in every bay.",
   floor="#6d4e30", wall="#a89478",
@@ -40,7 +40,7 @@ ROOMS = {
   windows=[],
   things=[(3.0, 1.5, 3.0, "light a candle on the stand", "You light one from another. There are always exactly as many lit as there are people in the castle tonight, give or take a cat.", "The Candle Alcove's stand, a candle for everyone in"),
           (0.9, 0.6, 5.1, "rest on the corner bench", "Four ways go off into lamplight. From one comes the smell of soap, from another herbs, from another supper.", None)]),
- "east-hall": dict(title="The East Hall", kind="halls", W=14.4, D=3.0, H=3.8, at=[14.6, 0, 6],      # (0.6 off the hall: the arch between, vistas.py)
+ "east-hall": dict(title="The East Hall", kind="halls", W=14.4, D=3.0, H=3.8, at=[14.6, 0, 4.2],      # (0.6 off the hall: the arch between, vistas.py)
   where="Ground floor, east of the Entrance Hall",
   intro="A broad stone hall with a worn red runner, a long settle against the wall and a stair going down into warm dark halfway along.",
   floor="#8a7e6c", wall="#c2b49a",
@@ -92,14 +92,14 @@ AT = {
  "tower-coats": [TOWER[0], 6.8, TOWER[1]], "circle": [TOWER[0], 9.6, TOWER[1]], "attic": [TOWER[0], 12.6, TOWER[1] - 2],
  "rooftops": [-4, 12, -20], "moonwell-pavilion": [8, 14, -44], "headmaster": [8, 7.6, 2],
  # west
- "portrait-hall": [-17, 0, 4], "dining-hall": [-23, 0, -10], "kitchen": [-32, 0, -9], "candle-alcove": [-23, 0, 2.5],
+ "portrait-hall": [-17, 0, 2.2], "dining-hall": [-23, 0, -10], "kitchen": [-32, 0, -9], "candle-alcove": [-23, 0, 2.5],
  "herb-garth": [-36, 0, 0], "washing-court": [-24, 0, 10], "laundry": [-12, 0, 13], "infirmary": [-33, 0, 11],
  "west-corridor": [-42, 0, -17], "potion-lab": [-50, 0, -20], "greenhouse": [-51, 4.8, -21], "orchard-court": [-48, 0, -33],
  "lecture-hall": [-18, 0, -26], "spell-gallery": [-32, 0, -24],
  # north
  "lantern-alcoves": [-14, 0, -30], "founders-court": [-2, 0, -48], "apiary-court": [28, 0, -42],
  # east
- "east-hall": [14.6, 0, 6], "post-room": [19, 0, 9], "lamp-alcove": [29, 0, 4.5], "scriptorium": [35, 0, 4.5],
+ "east-hall": [14.6, 0, 4.2], "post-room": [19, 0, 9], "lamp-alcove": [29, 0, 4.5], "scriptorium": [35, 0, 4.5],
  "cloister-walk": [17, 0, -14], "fountain-court": [16, 0, -25.6], "tree-court": [31, 0, -27], "garden": [43, 0, -33],
  "common-room": [27, 0, -10.8], "rain-room": [37, 0, -10], "observatory": [47, 9.6, -15],
  # down

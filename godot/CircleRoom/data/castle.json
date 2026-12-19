@@ -5048,28 +5048,28 @@
    "at": [
     -17,
     0,
-    4
+    2.2
    ],
    "size": [
-    17.0,
-    3.8,
-    3.0
+    22.1,
+    7.0,
+    6.6
    ],
    "doors": {
     "hall": {
      "thing": "go east to the Entrance Hall",
      "build": [
-      16.97,
+      22.07,
       0.0,
-      1.5,
+      3.3,
       -90
      ],
      "wide": 1.6,
      "high": 2.7,
      "sign": "The Entrance Hall",
      "arrive": [
-      15.7,
-      1.5,
+      20.8,
+      3.3,
       1.5708,
       0
      ],
@@ -5080,7 +5080,7 @@
     "dining": {
      "thing": "go in to the Grand Dining Hall",
      "build": [
-      9.0,
+      11.7,
       0.0,
       0.03,
       0
@@ -5089,7 +5089,7 @@
      "high": 2.7,
      "sign": "The Grand Dining Hall",
      "arrive": [
-      9.0,
+      11.7,
       1.3,
       -3.1416,
       0
@@ -5103,7 +5103,7 @@
      "build": [
       0.03,
       0.0,
-      1.5,
+      3.3,
       90
      ],
      "wide": 1.6,
@@ -5111,7 +5111,7 @@
      "sign": "The Candle Alcove",
      "arrive": [
       1.3,
-      1.5,
+      3.3,
       -1.5708,
       0
      ],
@@ -5122,7 +5122,7 @@
     "whisper": {
      "thing": "press the carved rose in the panelling",
      "build": [
-      11.0,
+      14.3,
       0.0,
       0.03,
       0
@@ -5131,7 +5131,7 @@
      "high": 2.7,
      "sign": "A panel that is not a panel",
      "arrive": [
-      11.0,
+      14.3,
       1.3,
       -3.1416,
       0
@@ -5252,12 +5252,12 @@
    "at": [
     14.6,
     0,
-    6
+    4.2
    ],
    "size": [
-    14.4,
-    3.8,
-    3.0
+    18.72,
+    7.0,
+    6.6
    ],
    "doors": {
     "hall": {
@@ -5265,7 +5265,7 @@
      "build": [
       0.03,
       0.0,
-      1.5,
+      3.3,
       90
      ],
      "wide": 2.4,
@@ -5273,7 +5273,7 @@
      "sign": "The Entrance Hall",
      "arrive": [
       1.3,
-      1.5,
+      3.3,
       -1.5708,
       0
      ],
@@ -5291,17 +5291,17 @@
     "post": {
      "thing": "go in to the Post Room",
      "build": [
-      5.0,
+      6.5,
       0.0,
-      2.97,
+      6.57,
       180
      ],
      "wide": 1.6,
      "high": 2.7,
      "sign": "The Post Room",
      "arrive": [
-      5.0,
-      1.7,
+      6.5,
+      5.3,
       0.0,
       0
      ],
@@ -5312,7 +5312,7 @@
     "down": {
      "thing": "go down the undercroft stair",
      "build": [
-      9.0,
+      11.7,
       0.0,
       0.03,
       0
@@ -5321,7 +5321,7 @@
      "high": 2.7,
      "sign": "The Undercroft",
      "arrive": [
-      9.0,
+      11.7,
       1.3,
       -3.1416,
       0
@@ -5333,17 +5333,17 @@
     "alcove": {
      "thing": "go on to the Lamp Alcove",
      "build": [
-      14.37,
+      18.69,
       0.0,
-      1.5,
+      3.3,
       -90
      ],
      "wide": 1.6,
      "high": 2.7,
      "sign": "The Lamp Alcove",
      "arrive": [
-      13.1,
-      1.5,
+      17.42,
+      3.3,
       1.5708,
       0
      ],
@@ -5354,7 +5354,7 @@
     "bells": {
      "thing": "climb the bell-rope stair",
      "build": [
-      4.5,
+      5.85,
       0.0,
       0.03,
       0
@@ -5363,7 +5363,7 @@
      "high": 2.7,
      "sign": "The Bell Gallery",
      "arrive": [
-      4.5,
+      5.85,
       1.3,
       -3.1416,
       0
@@ -6300,9 +6300,9 @@
     -2
    ],
    "size": [
-    16.0,
-    3.2,
-    12.0
+    24.0,
+    6.4,
+    18.0
    ],
    "doors": {
     "undercroft": {
@@ -6310,7 +6310,7 @@
      "build": [
       0.03,
       0.0,
-      6.0,
+      9.0,
       90
      ],
      "wide": 1.6,
@@ -6318,8 +6318,8 @@
      "sign": "The Undercroft",
      "arrive": [
       1.3,
-      6.0,
-      -0.0,
+      9.0,
+      -1.5708,
       0
      ],
      "kind": "door",
@@ -6329,18 +6329,18 @@
     "stacks": {
      "thing": "go through to the Deep Stacks",
      "build": [
-      15.97,
+      23.97,
       0.0,
-      6.0,
+      9.0,
       -90
      ],
      "wide": 1.6,
      "high": 2.7,
      "sign": "The Deep Stacks",
      "arrive": [
-      14.7,
-      6.0,
-      -3.1416,
+      22.7,
+      9.0,
+      1.5708,
       0
      ],
      "kind": "door",
@@ -6350,17 +6350,17 @@
     "catacomb": {
      "thing": "go down the narrow stair to the Catacomb",
      "build": [
-      8.0,
+      12.0,
       0.0,
-      11.97,
+      17.97,
       180
      ],
      "wide": 1.6,
      "high": 2.7,
      "sign": "The Catacomb Chamber",
      "arrive": [
-      8.0,
-      10.7,
+      12.0,
+      16.7,
       1.5708,
       0
      ],
@@ -6371,7 +6371,7 @@
     "cell": {
      "thing": "lay a hand on the one pillar that is warm",
      "build": [
-      9.5,
+      14.25,
       0.0,
       0.03,
       0
@@ -6380,7 +6380,7 @@
      "high": 2.7,
      "sign": "A pillar that is warm",
      "arrive": [
-      9.5,
+      14.25,
       1.3,
       -3.1416,
       0

@@ -1429,6 +1429,8 @@ ROOMS.update(hub_rooms.ROOMS)
 import labyrinth_rooms      # the labyrinth overhaul: squeezes, grand halls, new wings, loops and dead ends worth finding
 ROOMS.update(labyrinth_rooms.ROOMS)
 labyrinth_rooms.wire(ROOMS)
+import grand_rooms      # a few halls made grandiose: wider, taller (Forest, 19 Dec)
+grand_rooms.apply(ROOMS)
 hub_rooms.AT.update(labyrinth_rooms.AT)
 import great_stair_rooms      # the Great Stair (FWI-319): the old Wren Tower landings become landings of one stair, built in the Entrance Hall's scene
 great_stair_rooms.wire(ROOMS)
