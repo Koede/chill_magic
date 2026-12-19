@@ -76,6 +76,7 @@ static func add(n: Node, room: String, id: String, text: String, kind := "") -> 
 	entries.append({"room": room, "id": id, "text": text, "kind": kind, "day": int(c.get("day", 0)), "hour": snappedf(float(c.get("hour", 0.0)), 0.1)})
 	visited[room] = true
 	_save(n)
+	load("res://scripts/quests.gd").event(n, id)      # an errand somebody mentioned may have wanted exactly this (quests.gd)
 	return true
 
 ## the first time you set foot in a place: its own line, which a room's page opens with
@@ -223,6 +224,9 @@ static func pages(n: Node, found = null, page_of: Dictionary = {}) -> Array:
 	if found is Dictionary:
 		backfill(n, found)
 	var out := ["[center][font_size=30]My journal[/font_size]\n\n[i]Wrenhaven Academy[/i]\n\n\n[font_size=16]Written as I go.\nThe empty lines are for what I have not found yet.[/font_size][/center]"]
+	var errands: String = load("res://scripts/quests.gd").page(n)      # errands people have mentioned, if any
+	if errands != "":
+		out.append(errands)
 	var order := ["circle"]
 	for r in load("res://scripts/discover.gd").TRAIL:
 		if not r in order:

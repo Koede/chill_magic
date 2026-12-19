@@ -1054,7 +1054,8 @@ func open_journal() -> void:
 		text += "• %s\n\n" % line
 	if extra != null and extra.has_method("journal_foot"):
 		text += extra.journal_foot()
-	read([text])
+	var errands: String = load("res://scripts/quests.gd").page(self)
+	read([text, errands] if errands != "" else [text])
 
 func go(to: String) -> void:
 	if Castle.go(self, to):
