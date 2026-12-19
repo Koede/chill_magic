@@ -21,6 +21,10 @@ func _ready() -> void:
 	_add("subtitles")
 	menu = _add("settings_menu")
 	pad.menu = menu
+	var rid = room.get("id")
+	var castle_map = load("res://scripts/castle_map.gd").new()      # N: the castle as far as you know it (after the menu, so it hears Esc first)
+	add_child(castle_map)
+	castle_map.setup(room, str(rid) if rid != null and str(rid) != "" else "circle")
 	if Slot.has(self, "--settingstest") or Slot.has(self, "--bathsettingstest"):
 		add_child(load("res://scripts/extras_check.gd").new())
 

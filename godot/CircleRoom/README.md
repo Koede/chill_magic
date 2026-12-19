@@ -199,6 +199,12 @@ What you find goes in the room's journal (J), and is kept in `user://discoveries
 
 How it is made: `python scripts/godot/make_discoveries.py` writes `data/discoveries.json` from the repository's content packs (`data/secrets.json`, `data/text/`, `books/`, the recipes, herbarium, bestiary, star atlas and tarot) and `scripts/godot/discover_extra.json` (room-specific notes, carvings, plaques, curios and 36 small secrets). Where things sit comes from `data/discover_spots/<room>.json`, found by `godot --headless --path . <room scene> -- --discoverbake` (flat tops at table and shelf height beside the floor you walk on, flat walls at eye height, the floor's edge). Re-run the bake after a room's export changes, then the generator. Check a room: `godot --headless --path . res://scenes/wings/<room>.tscn -- --discovertest` (uses every thing and opens every secret); with a window, `--out=<folder> --shots=<n>` also photographs them.
 
+## The castle map
+
+**N** opens the castle map from any room (N or Esc puts it away; A and D, the arrows or the wheel turn to another floor). It is optional, it is never on screen unless you ask, and it holds no goals. It draws itself from what you have done (`scripts/castle_map.gd`): a room you have been in is shown with its name (`Journal.visited`, which every room writes on your first visit); a room that a door of one of those leads to, which you have not been in, is a dotted outline with a question mark and no name; the nine hidden rooms are not drawn until you have found them. Halls and doors are lines between rooms (solid once both ends are known, dotted when one is not), and a stair up or down off the floor is a small arrow on the room. Places are `at` and `size` in `data/castle.json` (the hub plan's `AT`, `scripts/godot/hub_rooms.py`, and the other room generators write them), grouped into floors by the height of a room's floor.
+
+Errands (`scripts/quests.gd`) show on the map as a small red ribbon on a room that holds a goal of an errand you have taken up and not yet met, but only once you have been in that room; the map never says where something is that you have not seen. Check (no window): `godot --headless --path . res://scenes/map_check.tscn`.
+
 ## Library discoveries: the forbidden book, the missing page, the Quiet Shelf
 
 Three linked discoveries in the library (`scripts/library_quests.gd`; every word is in `data/library_quests.json`). They are discoveries, not quests: no log, no marker, nothing says they exist, and nothing can fail. Spoilers follow.
