@@ -1,0 +1,15 @@
+{
+  "about": "The spells you can cast by tracing a sigil in the air. `sigil` is one stroke, points in a unit box (x right, y down); `closed` strokes may be started anywhere. `start` spells are known from the first day, until learning sources (books, teachers, hidden places) are built.",
+  "spells": {
+    "luma": {
+      "word": "Luma, hearthe",
+      "name": "Luma",
+      "element": "fire",
+      "start": true,
+      "closed": true,
+      "colour": [1.0, 0.72, 0.34],
+      "sigil": [[0.30, 0.0], [0.36, 0.18], [0.46, 0.34], [0.57, 0.52], [0.60, 0.68], [0.52, 0.88], [0.30, 1.0], [0.08, 0.88], [0.0, 0.68], [0.03, 0.52], [0.14, 0.34], [0.24, 0.18], [0.30, 0.0]],
+      "journal": "Drew a little flame in the air and a candle caught. Luma, hearthe. It cost a breath of warmth and nothing else."
+    }
+  }
+}
