@@ -42,7 +42,7 @@ All eight are physical or atmospheric. None harms, controls minds or fights.
 - A spell data file `data/spells.json` (id, word, sigil path, sources, targets, effect hook, journal line) keeps content out of code.
 
 ## Build order
-1. **Data and save**: `spells.json`, `spells.json` save, a `Spell` autoload with `learn()`, `knows()`, `cast(id, target)` and a self-check. Hook *Luma, hearthe* only.
+1. **Data and save**: `data/spells.json`, the `user://spells.json` save, a `Spell` autoload with `learn()`, `knows()`, `cast(id, target)` and a self-check. Hook *Luma, hearthe* only.
 2. **Casting UI**: hands-up mode, sigil trace, fizzle, journal page, the "no ritual" option.
 3. **Learning sources**: wire the four quest spells and Elenwë's Gallery lesson, journal lines.
 4. **Effects 1**: *Aperi*, *Warm*, *Bloom* (all local object toggles on existing props).
