@@ -291,6 +291,9 @@ func _ready() -> void:
 	if Slot.has(self, "--rhythmtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/rhythm_check.gd").new())
+	if Slot.has(self, "--windowlighttest") and not checking:
+		checking = true
+		add_child(load("res://scripts/window_light_check.gd").new())
 	if Slot.has(self, "--wingcliptest") and not checking:
 		checking = true
 		add_child(load("res://scripts/wing_check.gd").new())
@@ -686,6 +689,7 @@ func _hall_windows() -> void:
 	if data.kit != "halls":
 		return
 	var wet := 0.35 if RainyDay.raining() else 0.12
+	var lit := []      # the daylight and moonlight that comes in at each (window_light.gd)
 	for n in nodes:
 		var node = nodes[n]
 		if not node is MeshInstance3D or node.mesh == null or not str(n).begins_with("win") or str(n).begins_with("winfr") or str(n).begins_with("winsl"):
@@ -707,6 +711,13 @@ func _hall_windows() -> void:
 		m.set_shader_parameter("uForest", 0.0 if sea else 1.0)
 		m.set_shader_parameter("uRain", wet)
 		node.material_override = m
+		var into := (-1.0 if mid.x > room_w * 0.5 else 1.0) if thin_x else (-1.0 if mid.z > room_d * 0.5 else 1.0)
+		lit.append({"at": mid, "dir": Vector3(into, 0, 0) if thin_x else Vector3(0, 0, into),
+			"w": maxf(box.size.x, box.size.z), "h": box.size.y})
+	if not lit.is_empty():
+		var wl: Node = load("res://scripts/window_light.gd").new()
+		add_child(wl)
+		wl.setup(self, lit)
 
 func _window(node: MeshInstance3D) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
