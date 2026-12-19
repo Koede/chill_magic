@@ -1,6 +1,6 @@
 # Interaction plan (draft for Forest's approval)
 
-No game code yet. Goal, in Forest's words: everything should be interactable, and the world very interactable. The point is physical, practical handling of furniture and fixtures: pull a chair out, turn the fireplace on, rearrange things, pull books off shelves. Spell reactions and NPC moods are a small extra on top, not the core. Covers the castle and the outside world (path, village, shore; `docs/world_plan.md`, PR 305). Builds on the spell plan (PR 300), the existing journal, discoveries and quest code.
+No game code yet. Goal, in Forest's words: everything should be interactable, and the world very interactable. The point is simple, fixed, physical handling of furniture and fixtures: pull a chair out, turn the fireplace on, pull books off shelves. Free rearranging was judged too much and is only an optional stretch. Spell reactions and NPC moods are a small extra on top, not the core. Covers the castle and the outside world (path, village, shore; `docs/world_plan.md`, PR 305). Builds on the spell plan (PR 300), the existing journal, discoveries and quest code.
 
 ## What exists today (audit of `godot/CircleRoom`, read-only)
 - **One press-E mechanism, many registries.** Props register with `hands.add(id, position, reach, label_callable, act_callable, {pri})`. A label returning `""` means "nothing to do here". About 22 call sites across 7 scripts: `room_things`, `room_fire` (matches, candles, stove, kettle), `room_cozy` (bench, shelf, music box, shell, tea, wash), `room_nook`, `residents` (talk), `discover` (found things), `closet_dress` (hatch).
@@ -15,8 +15,8 @@ One entry type, loaded by an `Interact` autoload that registers entries through 
 
 ```
 { id, room, kind, anchor (node name, spot file or xyz), reach,
-  tags: [flammable, lit, movable, seat, plant, locked, readable ...],
-  verbs: { pull_out|push_in|open|close|light|snuff|move|take|put|read|sit ... },
+  tags: [flammable, lit, seat, plant, locked, readable ...],
+  verbs: { pull_out|push_in|open|close|light|snuff|take|put|read|sit ... },
   states: [pushed_in, pulled_out], start: pushed_in,
   prompt: { pushed_in: "Pull the chair out", pulled_out: "Push it in" },
   needs: { item, spell, quest_flag, time, weather },
@@ -25,24 +25,25 @@ One entry type, loaded by an `Interact` autoload that registers entries through 
 ```
 - **Prompts:** one short verb phrase, only in reach and in front of the camera, blank when nothing can happen. Existing label callables are reused so unconverted props look the same.
 - **Hooks:** quest flags (`needs.quest_flag`, `effects.quest`), collectibles (`effects.give` through the keepsake path, with a journal line) and spells (a verb can also be fed by a spell: `light` by *Luma, hearthe*, `open` by *Aperi*, `water` by *Pluvia*, `mend` by *Renovare*). Bare hands always work for what a person could do; spells are a second way.
-- **Self check:** one headless check walks every entry: anchor exists, a prompt is non-empty in some state, every effect id resolves, every movable has a valid rest spot.
+- **Self check:** one headless check walks every entry: anchor exists, a prompt is non-empty in some state, every effect id resolves, every state has a valid pose.
 
 ## 2. Direct manipulation, first priority
 1. **Chairs and stools:** pull out (slides back and turns slightly), push in, sit from the pulled-out state. Folds the per-room sit code into one verb and keeps the sit checks.
 2. **Fireplaces, stoves, lamps, candles:** turn on and off, with light, sound and warmth in the room mood. Unifies `room_fire` under the `lit` tag. Lit state resets with the room.
-3. **Rearranging (movable props):** pick up a small prop (cup, book, lamp, vase, cushion), carry it in front of you, drop it on a surface or the floor. Snap to a few valid spots per surface; a tidy, safe grid beats free physics. Larger furniture (chairs, small tables, stools, rugs) slides on the floor in steps or rotates by 90 degrees. Rooms define a `movable` list, so only meant-to-move things move.
-   - **Saved positions:** `user://layout.json` stores `{room: {object id: {pos, rot, surface}}}`, only for objects you moved, restored on room load. A "put things back" option on the journal or settings page resets one room. Collision and walk-path checks (`passable_check`) must still pass, and a move that blocks a door or the only route is refused with a soft nudge.
-4. **Books and shelves:** pull a book, read it, put it back or leave it on a table; a few are secret levers (reuses `discover` and `library_quests`).
-5. **Doors, drawers, cupboards, chests:** open and close, locked ones take a key, quest flag or spell. Doors reuse `wing_door`.
-6. **Windows and shutters:** open, close, look out; rain and sound come in when open (weather state already exists).
-7. **Beds, benches, curtains, rugs, curios, mechanisms** (levers, cranks, music boxes, clocks, plants to water) after the above.
+3. **Books and shelves:** pull a book, read it, put it back or leave it on a table; a few are secret levers (reuses `discover` and `library_quests`).
+4. **Doors, drawers, cupboards, chests:** open and close, locked ones take a key, quest flag or spell. Doors reuse `wing_door`.
+5. **Windows and shutters:** open, close, look out; rain and sound come in when open (weather state already exists).
+6. **Beds, benches, curtains, rugs, curios, mechanisms** (levers, cranks, music boxes, clocks, plants to water) after the above.
+
+## 2b. Optional stretch: rearranging
+Forest thinks free rearranging (dragging furniture and props) may be too much, so it is **not planned**. If wanted later: small props only, a few snapped spots per surface, saved in `user://layout.json` with a reset option, no physics, and never able to block a door. Everything above stays fixed-pose: chairs pull out and push in, fires turn on and off, drawers open and close, books come off shelves and go back.
 
 ## 3. The outside world (very interactable)
 Same definition, same verbs, so the path, village and shore need no second system. Scenes are small, so each can carry its own list.
 - **Path:** benches to sit on with a view, lanterns to light at dusk, gates and latches, stones and logs to move or step on, gatherable ingredients (pick, with a short regrow timer or per-day), fallen branches, signposts to read, hidden nooks and collectibles.
 - **Village:** shop doors that open by opening hours, counters to buy and sell at (fixed prices), inn chairs and tables you can pull out and sit at, the fireplace in the inn, lanterns that light at dusk, a noticeboard, harbour ropes, crates and barrels to move, boats to board or push off, windows and shutters closing at night, the market stalls' goods to pick up and look at.
 - **Shore:** driftwood and shells to pick up, tide pools to look into, rocks to turn over, a fire pit to build and light, cave doors that appear at low tide, buoys, ropes, a rowboat. Tide and weather state decide what is reachable.
-- **Layout save:** moved things outside also save, but only objects in a `movable` list, and shop goods reset daily so the shops stay tidy.
+- **Tidy by default:** moved things outside also save, but only objects in a `movable` list, and shop goods reset daily so the shops stay tidy.
 - **Creatures and traps** from the world plan are separate (spell plan); traps are interactables with verbs `disarm` or `trigger` later.
 
 ## 4. Spell reactions and residents (small extra)
@@ -55,22 +56,21 @@ Same definition, same verbs, so the path, village and shore need no second syste
 1. `Interact` autoload, schema, prompt style, self check; port the candle and stove as proof (no visible change).
 2. Chairs: pull out, push in, sit (one room, then all rooms with seats).
 3. Fireplaces, stoves and lamps on and off.
-4. Movable props with `layout.json` and the reset option, in one room first (the bedroom), then the rest. Biggest piece; do it as its own thread.
-5. Books and shelves, then doors, drawers, windows.
-6. Outside world: path, then village, then shore, as each zone's scene lands.
-7. Event bus and the light resident opinion and patience layer; spell hooks once spell plan step 2 lands.
-8. Per-room coverage passes, one room or zone per thread, data only. Saturn playtest.
+4. Books and shelves, then doors, drawers, windows.
+5. Outside world: path, then village, then shore, as each zone's scene lands.
+6. Event bus and the light resident opinion and patience layer; spell hooks once spell plan step 2 lands.
+7. Per-room coverage passes, one room or zone per thread, data only. Saturn playtest.
 
 ## 6. What to avoid
 - **Clutter.** Forest dislikes scattered props. Make existing furniture work before adding objects; a new prop needs a verb and a reason. About 10 to 15 interactables per room, one clear prompt each.
-- **Physics.** No rigid-body physics on props: snapped spots and stepped sliding only. It stays cheap, predictable and saveable.
+- **Physics.** No rigid-body physics: fixed poses and short animations only. Cheap and predictable.
 - **Prompt noise.** One prompt at a time, nearest and most in front; no sparkle on every hotspot (keep "find what you find").
 - **Performance.** Interactables are lightweight records, not nodes with scripts; proximity checks run on a short timer against the current room's list only; effects reuse existing shaders and pooled particles; state saved on change.
-- **Blocked rooms.** Moves must not trap you or cover a door; layout resets are always available.
+- **Blocked rooms.** A pulled-out chair must never block a door or the only route; poses are checked by `passable_check`.
 - **Second systems.** Reuse quest flags, `elements.json`, `lines.json`, `journal.gd` and `discoveries.json`.
 - **Rendering spend.** Headless logic checks; at most one or two targeted shots per change.
 
 ## Questions for Forest
-- Rearranging: small props only, or furniture too? Free placement or snapped spots?
-- Should moved things stay moved for good, or tidy up overnight (the castle "resets" like a maid came)?
+- Should a pulled-out chair stay out, or tuck itself in when you leave the room?
+- Is the optional rearranging stretch fine to leave out entirely for now?
 - Which room first: the bedroom, library, or kitchen?
