@@ -22,6 +22,8 @@ const KEYS := [
 	["Settings", "Esc", "Start"],
 	["Full screen", "F11", ""],
 	["Sound off and on", "M", ""],
+	["The castle map (only what you have seen); A and D change floor", "N", ""],
+	["Your journal (in the castle's rooms)", "J", ""],
 	["Camera out and away (photo mode)", "P", "Right stick click"],
 	["In photo mode: take it", "E, Space or a click", "A"],
 	["In photo mode: zoom, tilt", "Wheel or Z X; , and .", "RB, LB"],

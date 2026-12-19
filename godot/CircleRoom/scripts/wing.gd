@@ -286,6 +286,9 @@ func _ready() -> void:
 	extras.add_child(pad)
 	pad.menu = load("res://scripts/settings_menu.gd").new()
 	extras.add_child(pad.menu)
+	var castle_map: Node = load("res://scripts/castle_map.gd").new()      # N: the castle as far as you know it
+	extras.add_child(castle_map)
+	castle_map.setup(self, id)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
