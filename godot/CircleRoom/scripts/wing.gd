@@ -8,6 +8,7 @@ const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Style := preload("res://scripts/style.gd")
 const Journal := preload("res://scripts/journal.gd")
+const Trinkets := preload("res://scripts/trinkets.gd")
 const WindowSky := preload("res://scripts/window_sky.gd")
 const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", "entrance-hall", "dining-hall",
 	"kitchen",    # exported from web/kitchen (scripts/godot/export_rooms.py)
@@ -247,6 +248,7 @@ func _ready() -> void:
 	if not Slot.has(self, "--noresidents"):      # (to tell a check's failure that is the residents' from one that is not)
 		residents.setup(self, id)
 	_discoveries()
+	_trinkets()
 	Castle.enter(self)
 	load("res://scripts/fine_arch.gd").room(self)      # the open arches dressed in cut stone (fine_arch.gd; --plainarches to compare)
 	load("res://scripts/arch_way.gd").add_to(self)      # open arches: the room beyond seen, and walked into with no card
@@ -356,6 +358,13 @@ func _discoveries() -> void:
 	d.name = "Discoveries"
 	add_child(d)
 	d.setup(self, id)
+
+## the little things to keep, about one a room in fourteen rooms (scripts/trinkets.gd; J lists what you have kept)
+func _trinkets() -> void:
+	var t: Node = load("res://scripts/trinkets.gd").new()
+	t.name = "Trinkets"
+	add_child(t)
+	t.setup(self, id)
 
 func _index(n: Node) -> void:
 	if n is Node3D:
@@ -1084,7 +1093,8 @@ func open_journal() -> void:
 	if extra != null and extra.has_method("journal_foot"):
 		text += extra.journal_foot()
 	var errands: String = load("res://scripts/quests.gd").page(self)
-	read([text, errands] if errands != "" else [text])
+	var book: Array = [text, errands] if errands != "" else [text]
+	read(book + Trinkets.pages(self))      # then the little things you have kept, if any
 
 func go(to: String) -> void:
 	if Castle.go(self, to):

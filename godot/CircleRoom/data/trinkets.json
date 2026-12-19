@@ -1,0 +1,276 @@
+{
+ "schema_version": 1,
+ "note": "Little collectibles to find and keep, placed on surfaces baked in data/discover_spots/<room>.json. Read by scripts/trinkets.gd. Made by scripts/godot/make_trinkets.py: about one a room, sparingly.",
+ "items": [
+  {
+   "id": "lamp_token",
+   "room": "entrance-hall",
+   "at": [
+    9.8,
+    1.11,
+    11.0,
+    3.142
+   ],
+   "shape": "coin",
+   "color": "#c8a050",
+   "title": "a lamplighter's brass token",
+   "label": "pick up the brass token",
+   "pages": [
+    "A brass token stamped with one small flame.\n\nOswin Pike drops one in the dish by the door for every lantern he lights, and gathers them up again at dawn. This one was missed. Somewhere in the castle, a lantern has been waiting for its turn."
+   ],
+   "journal": "A lamplighter's token from the hall dish. I will give it back to Pike, or I will not.",
+   "where": "the Entrance Hall"
+  },
+  {
+   "id": "wren_spoon",
+   "room": "dining-hall",
+   "at": [
+    11.5,
+    1.359,
+    6.8,
+    0.0
+   ],
+   "shape": "spoon",
+   "color": "#c8c8c0",
+   "title": "a spoon with a wren on the handle",
+   "label": "pick up the little spoon",
+   "pages": [
+    "A small silver spoon, the handle worked into a wren with its head tucked under one wing.\n\nThe founders each had one. They are meant to be used for the first spoonful of the first soup of autumn, and then put away until the next. Nobody remembers who decided the rule. Everybody keeps it."
+   ],
+   "journal": "A spoon with a wren on it, from the dining hall. First soup of autumn, apparently.",
+   "where": "the Dining Hall"
+  },
+  {
+   "id": "rain_poems",
+   "room": "library",
+   "at": [
+    3.4,
+    1.311,
+    -0.9,
+    0.0
+   ],
+   "shape": "book",
+   "color": "#4a5f78",
+   "title": "a slim book of rain poems",
+   "label": "open the slim blue book",
+   "pages": [
+    "[i]Rain Poems, copied out by hand[/i]\n\nThe cover is cloth, soft at the corners from being carried in a coat pocket. On the first page, in pencil: [i]Rowan Park, who has been told it is not a real poem if it rhymes with 'drizzle'.[/i]",
+    "[i]It rained on Tuesday.\nIt rained on the clock and the stair,\nand the cat looked at the window\nas if it had been personally let down.\nI said, it will stop.\nIt did not stop.\nIt was a good afternoon.[/i]"
+   ],
+   "journal": "Rowan's little book of rain poems. It was a good afternoon, apparently.",
+   "where": "the Library"
+  },
+  {
+   "id": "star_log",
+   "room": "observatory",
+   "at": [
+    -2.6,
+    0.95,
+    -2.3,
+    -1.446
+   ],
+   "shape": "book",
+   "color": "#2c3558",
+   "title": "Felix's night log",
+   "label": "open the dark blue notebook",
+   "pages": [
+    "[i]Night log, Felix Moreau[/i]\n\nThe columns are neat for the first month and then become a drawing of a very tired owl. Bartleby does not appear to mind being drawn.",
+    "[i]Clear to the west until eleven. Saw the Wren (the cluster, not the bird; the bird also).\nCloud by midnight. Made tea. The tea was better than the sky.\nNote: do not tell Headmaster Fenwright the telescope has a tea ring on it now.[/i]"
+   ],
+   "journal": "Felix's night log. There is a tea ring on the page and an owl in the margin.",
+   "where": "the Observatory"
+  },
+  {
+   "id": "fog_vial",
+   "room": "potion-lab",
+   "at": [
+    0.1,
+    1.453,
+    -2.4,
+    0.54
+   ],
+   "shape": "vial",
+   "color": "#9fb8c8",
+   "title": "a corked vial of fog",
+   "label": "pick up the little vial",
+   "pages": [
+    "A corked vial, cold in the hand, with something pale and slow turning inside it. The label says [i]Fog, Tuesday, Cove side.[/i]\n\nHollis Brandt bottles a little each season to check that it still keeps secrets as well as it used to. It does. You find you do not want to shake it."
+   ],
+   "journal": "A vial of Tuesday's fog. I have not opened it. It seems rude.",
+   "where": "the Potion Lab"
+  },
+  {
+   "id": "seed_ledger",
+   "room": "greenhouse",
+   "at": [
+    3.1,
+    0.935,
+    2.3,
+    2.356
+   ],
+   "shape": "book",
+   "color": "#5c7040",
+   "title": "Reed's ledger of seeds",
+   "label": "open the green ledger",
+   "pages": [
+    "[i]Seeds, saved & sown[/i]  Tobiah Reed\n\nPage after page of small envelopes, each with a name, a year and a remark. [i]Foxglove. Do not plant by the path. Pip.[/i]  [i]Sweet pea. Planted too early. Planted again.[/i]",
+    "[i]One packet, tied with twine, marked in capitals: DO NOT PLANT (SERIOUSLY).\n\nUnderneath, in a different hand: planted it anyway. Sorry. Lovely though.[/i]"
+   ],
+   "journal": "The greenhouse seed ledger. There is a packet in it nobody is supposed to plant.",
+   "where": "the Greenhouse"
+  },
+  {
+   "id": "receipt_card",
+   "room": "kitchen",
+   "at": [
+    8.5,
+    0.94,
+    1.0,
+    -1.571
+   ],
+   "shape": "book",
+   "color": "#a45a3a",
+   "title": "Mother Hesketh's receipt book",
+   "label": "open the stained recipe book",
+   "pages": [
+    "[i]Receipts[/i]  M. Hesketh\n\nThe book is held shut with an elastic band that is also, plainly, a hair tie. Every page has a thumbprint of flour.",
+    "[i]Rain soup. Take whatever the garden is sorry about and put it in a pot. Add butter until it forgives you. Salt. Wait.\n\nFor a bad day: toast, cut in strips, with the good jam. Not the second-best jam. Everyone will know.[/i]"
+   ],
+   "journal": "Mother Hesketh's receipt book. I am keeping the bad-day recipe somewhere I can find it.",
+   "where": "the Kitchen"
+  },
+  {
+   "id": "odd_mitten",
+   "room": "laundry",
+   "at": [
+    2.7,
+    0.72,
+    1.0,
+    -1.571
+   ],
+   "shape": "mitten",
+   "color": "#b0485a",
+   "title": "a single red mitten",
+   "label": "pick up the red mitten",
+   "pages": [
+    "One red mitten, knitted, with a small darn in the thumb.\n\nGreta Lindqvist has a drawer of these, no two of them from the same pair. She says they come back eventually, or they go somewhere better. The drawer is labelled [i]Waiting.[/i]"
+   ],
+   "journal": "A lone red mitten from the laundry. I have put it on the Waiting list, in my head.",
+   "where": "the Laundry"
+  },
+  {
+   "id": "peppermint_tin",
+   "room": "infirmary",
+   "at": [
+    7.3,
+    0.6,
+    1.3,
+    0.0
+   ],
+   "shape": "tin",
+   "color": "#c8d0cc",
+   "title": "Matron Vane's peppermint tin",
+   "label": "pick up the small tin",
+   "pages": [
+    "A flat tin with a picture of a lighthouse. Inside are four peppermints and a folded note: [i]For the brave ones. Also the ones who are not.[/i]\n\nMatron Perpetua Vane gives them out after any visit, whatever the reason. She has never been seen eating one herself."
+   ],
+   "journal": "A peppermint tin from the infirmary. For the brave ones, and the ones who are not.",
+   "where": "the Infirmary"
+  },
+  {
+   "id": "wren_postmark",
+   "room": "post-room",
+   "at": [
+    3.4,
+    1.0,
+    1.9,
+    1.571
+   ],
+   "shape": "stamp",
+   "color": "#7a5030",
+   "title": "the wren postmark",
+   "label": "pick up the brass stamp",
+   "pages": [
+    "A brass hand-stamp with a wooden knob. Pressed on a scrap beside it, in blue ink: a wren in a circle, and the words [i]WREN'S POINT, DELIVERED BY HAND.[/i]\n\nRuth Abernathy says every letter that leaves the castle gets one, so that anywhere in the world a person can tell it came from somewhere with rain."
+   ],
+   "journal": "The post room's wren stamp. Every letter from here gets one.",
+   "where": "the Post Room"
+  },
+  {
+   "id": "glass_float",
+   "room": "boathouse",
+   "at": [
+    0.9,
+    1.24,
+    3.1,
+    2.897
+   ],
+   "shape": "float",
+   "color": "#58a8a0",
+   "title": "a green glass float",
+   "label": "pick up the glass float",
+   "pages": [
+    "A round glass float the colour of sea-water in the shallows, still bound in a little net. It came loose from somebody's line a long way from here and drifted in.\n\nIver Holm keeps the ones that arrive whole. He says this one has been round the world twice and is mostly just glad to sit still."
+   ],
+   "journal": "A green glass float from the boathouse. It has been round the world and wants to sit.",
+   "where": "the Boathouse"
+  },
+  {
+   "id": "cove_shell",
+   "room": "cove-hut",
+   "at": [
+    3.7,
+    1.0,
+    0.9,
+    0.0
+   ],
+   "shape": "shell",
+   "color": "#e6d4c0",
+   "title": "a tide-polished shell",
+   "label": "pick up the pale shell",
+   "pages": [
+    "A pale shell worn smooth by a great many tides, with a hole in the middle that Jory Penhallow says is for listening to.\n\nHold it up and you hear the sea. Hold it up again and, if the crab-pots are good, you hear Jory humming back."
+   ],
+   "journal": "A tide-polished shell from the cove hut. I held it to my ear. Somebody was humming.",
+   "where": "the Cove Hut"
+  },
+  {
+   "id": "spare_spectacles",
+   "room": "headmaster-office",
+   "at": [
+    5.2,
+    1.41,
+    1.0,
+    0.0
+   ],
+   "shape": "spectacles",
+   "color": "#b88a48",
+   "title": "the headmaster's spare spectacles",
+   "label": "pick up the spectacles",
+   "pages": [
+    "A pair of round spectacles, one arm mended with thread.\n\nHeadmaster Aldous Fenwright keeps spares in every room he visits, and consequently has never once been wearing a pair. They are always on the shelf behind him, thinking of him fondly."
+   ],
+   "journal": "The Headmaster's spare spectacles. He has spares everywhere and never has a pair on.",
+   "where": "the Headmaster's Office"
+  },
+  {
+   "id": "bell_thimble",
+   "room": "bell-gallery",
+   "at": [
+    12.9,
+    1.2,
+    0.1,
+    0.0
+   ],
+   "shape": "bell",
+   "color": "#c89a48",
+   "title": "a bell the size of a thimble",
+   "label": "pick up the tiny bell",
+   "pages": [
+    "A tiny brass bell with a clapper of braided thread. It rings once when you turn it over, and the sound is gone before you can say where from.\n\nLark Ambrose cast it from the leftover metal when the big bell was recast, and hangs it on whoever has had a hard week. It is the only bell in the gallery that is not on a schedule."
+   ],
+   "journal": "A thimble-sized bell from the bell gallery. It is for people who have had a hard week.",
+   "where": "the Bell Gallery"
+  }
+ ]
+}
