@@ -43,6 +43,10 @@ func _ready() -> void:
 	_stand_height()
 	_place()
 	Slot.mouse(self, Input.MOUSE_MODE_CAPTURED)
+	var cast := preload("res://scripts/spell_cast.gd").new()      # hold Q and trace a sigil (Luma, hearthe, so far)
+	cast.name = "SpellCast"
+	room.add_child(cast)
+	cast.setup(room, self)
 	(func(): Slot.ignore_mouse(room)).call_deferred()      # the room's words and cards never eat the look
 
 ## A piece of a thing that is a thing of its own (a herb jar on the brewing table) answers for itself alone. The web

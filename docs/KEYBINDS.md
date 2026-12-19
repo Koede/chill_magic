@@ -9,6 +9,7 @@ Every key the web pages respond to, read from the code in `web/` (as of 29 Novem
 | W A S D or arrow keys | Walk | Bedroom, tower, library, restricted library (WASD); tower and library (arrows) |
 | Shift | Hurry while walking | Bedroom, tower |
 | Mouse drag, or click to hold | Look | Bedroom, tower |
+| Q (hold), then drag | Cast a spell: trace its sigil with the mouse or a finger, then let go (Godot wing rooms; Luma, hearthe so far) | Godot wing rooms |
 | Esc | Back out, close a card or page, let go of the mouse | Most pages |
 | E | Use what you are looking at, talk, move a conversation on | Most pages |
 | Enter | Confirm, advance a line | Most pages |
