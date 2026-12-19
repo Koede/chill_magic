@@ -10,7 +10,25 @@ GRAND = {   # room: (sx, sz, H)
     "portrait-hall": (1.3, 2.2, 7.0),
     "east-hall": (1.3, 2.2, 7.0),
     "pillar-hall": (1.5, 1.5, 6.4),
+    # the working rooms and corridors that were drawn tight (19 Dec, "make sure nothing feels cramped, unless it's meant to"):
+    "lecture-hall": (1.15, 1.2, 5.4),
+    "spell-gallery": (1.2, 1.5, 5.0),
+    "scriptorium": (1.3, 1.4, 4.6),
+    "charms": (1.2, 1.4, 4.6),
+    "deep-stacks": (1.2, 1.3, 4.6),
+    "tide-cistern": (1.2, 1.3, 4.4),
+    "dungeon-archive": (1.2, 1.3, 4.0),
+    "catacomb": (1.15, 1.2, 4.2),
+    "infirmary": (1.3, 1.4, 4.2),
+    "laundry": (1.3, 1.3, 4.0),
+    "boathouse": (1.3, 1.3, 4.0),
+    "headmaster": (1.25, 1.3, 4.4),
+    "bindery": (1.3, 1.3, 4.0),
+    "cloister-walk": (1.0, 1.3, 4.6),
+    "west-corridor": (1.0, 1.35, 4.4),
 }
+# left snug on purpose: the undercroft, common room, the candle and lamp alcoves, post room, cove hut, the study, Elenwe's room,
+# the attic, the closets, nooks and secret squeezes.
 
 
 def _door(d, sx, sz):
