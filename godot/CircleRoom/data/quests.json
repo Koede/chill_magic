@@ -1,0 +1,71 @@
+{
+ "about": "Organic quests (scripts/quests.gd). Nobody hands you one: a person mentions a small errand when you stop to talk to them a second time, and you may take it up or leave it (they will mention it again, gently). No timers, no failing, no fighting, nothing blocks the castle. A goal is satisfied by a journal entry (found/visited: see data/discoveries.json and Journal.place, 'place:<room>') or by talking to someone ('talk:<resident id>'); if you had already found it, it counts at once. Goals can be done in any order; bring the news back to the giver to finish. giver 'elenwe' and 'juniper' speak through the talk menu (together.gd chat), everyone else through residents.gd.",
+ "quests": [
+  {
+   "id": "green_for_the_pot",
+   "title": "Something green for the pot",
+   "giver": "elenwe",
+   "giver_name": "Elenwë",
+   "offer": "Mm. I keep thinking about tea with something green in it. The greenhouse fern leans toward you if you let it. Would you look in on it for me? No rush at all.",
+   "accept": "I'll go and see the fern",
+   "decline": "Another day, maybe",
+   "accepted": "Lovely. Take your time. The greenhouse will keep.",
+   "summary": "Elenwë would like to know how the greenhouse fern is getting on.",
+   "goals": [
+    {"key": "magic_greenhouse_fern", "text": "Visit the fern that leans toward you, in the greenhouse."}
+   ],
+   "done": "You came back smelling of green leaves. Elenwë tucks a sprig behind your ear and says that is the best tea she has ever had, and she has not even made it yet.",
+   "done_log": "Told Elenwë about the fern. She says the tea will be the best she has ever had."
+  },
+  {
+   "id": "rain_window",
+   "title": "The best window for rain",
+   "giver": "juniper",
+   "giver_name": "Juniper",
+   "offer": "Not to make a thing of it, but I have been trying to decide which window in the castle is best for the rain. I have only the one opinion so far. Would you look at the library's and the observatory's and tell me what you think?",
+   "accept": "I'll have a look for you",
+   "decline": "Not just now",
+   "accepted": "Good. Bring me your honest opinion. I will not argue. Much.",
+   "summary": "Juniper wants a second opinion on the rain from the library and the observatory windows.",
+   "goals": [
+    {"key": "place:library", "text": "Look out of a window in the library."},
+    {"key": "place:observatory", "text": "Look out of a window in the observatory."}
+   ],
+   "done": "You tell her about the library's tall glass and the observatory's dome. Juniper listens with her chin on her hand, then decides, very seriously, that it is a tie, and that you are to be thanked in tea.",
+   "done_log": "Gave Juniper my opinion on the rain windows. It was a tie."
+  },
+  {
+   "id": "honey_bun_recipe",
+   "title": "Gran's honey buns",
+   "giver": "hesketh",
+   "giver_name": "Mother Hesketh",
+   "offer": "Do you know, I had my own gran's honey-bun recipe somewhere in this kitchen, and for the life of me I cannot think where. If you ever see an old card tucked in with the stones by the hearth, you will tell me, won't you?",
+   "accept": "I'll keep an eye out",
+   "decline": "I'm no good at finding things",
+   "accepted": "Bless you. Look where the warm is, that is where she kept everything.",
+   "summary": "Mother Hesketh has lost her gran's honey-bun recipe somewhere near the hearth.",
+   "goals": [
+    {"key": "N_kitchen_0", "text": "Find the loose hearth tile in the kitchen."}
+   ],
+   "done": "She reads the embroidered recipe twice, then a third time out loud, and has to sit down for a moment. By evening the whole kitchen smells of honey, and there is a bun on the table with your name on it.",
+   "done_log": "Found Mother Hesketh's gran's honey-bun recipe stitched under the hearth tile. There is a bun for me."
+  },
+  {
+   "id": "good_evening_bell",
+   "title": "Good evening to the bell tower",
+   "giver": "abernathy",
+   "giver_name": "Ruth Abernathy",
+   "offer": "There is a card that comes every month for Lark Ambrose, up the bell tower, and every month I climb all those steps and he is never in. Would you carry my good evening up to him? And then tell me how the stairs are looking?",
+   "accept": "I'll take your good evening up",
+   "decline": "My knees say no, sorry",
+   "accepted": "You are kind. He is the one who winds the clock, and he will not mind the company.",
+   "summary": "Ruth Abernathy asks you to carry her good evening to Lark Ambrose in the bell tower.",
+   "goals": [
+    {"key": "place:bell-tower", "text": "Climb up to the bell tower."},
+    {"key": "talk:ambrose", "text": "Give Lark Ambrose her good evening.", "line": "Ruth sent you? She is the only person who has ever climbed my stairs for the pleasure of it. Tell her the clock is well, and so am I."}
+   ],
+   "done": "You pass on that the clock is well, and Ruth looks pleased and a little relieved. She slides a small paper-wrapped sweet across the counter and says the post room has a very good chair, if you ever need one.",
+   "done_log": "Carried Ruth Abernathy's good evening to Lark Ambrose. The clock is well."
+  }
+ ]
+}
