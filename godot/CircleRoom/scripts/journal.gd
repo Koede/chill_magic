@@ -18,7 +18,6 @@ const KINDS := ["magic", "curio", "tale", "charm", "tarot", "secret", "read", "p
 
 static var entries: Array = []
 static var visited := {}          # room -> true: rooms you have been in (a blank page for them)
-static var threads: Dictionary = {}     # id -> {title, text, room, done}: things on your mind (the hook a dialogue or quest system writes to; see thread())
 static var loaded := false
 static var file := FILE         # journal_check.gd points it somewhere of its own
 static var backfilled := false
@@ -29,7 +28,6 @@ static var _world := {}           # room -> its discoverable things, from the da
 static func reset() -> void:
 	entries = []
 	visited = {}
-	threads = {}
 	loaded = true
 	backfilled = false
 
@@ -44,14 +42,13 @@ static func _load(n: Node) -> void:
 		if m is Dictionary:
 			entries = m.get("entries", []) if m.get("entries") is Array else []
 			visited = m.get("visited", {}) if m.get("visited") is Dictionary else {}
-			threads = m.get("threads", {}) if m.get("threads") is Dictionary else {}
 
 static func _save(n: Node) -> void:
 	if _testing(n):
 		return
 	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"entries": entries, "visited": visited, "threads": threads}))
+		f.store_string(JSON.stringify({"entries": entries, "visited": visited}))
 
 ## a self-check is running in this copy of the game (as Slot.testing says; not named, so a bare check script still compiles this)
 static func _testing(n: Node) -> bool:
@@ -79,6 +76,7 @@ static func add(n: Node, room: String, id: String, text: String, kind := "") -> 
 	entries.append({"room": room, "id": id, "text": text, "kind": kind, "day": int(c.get("day", 0)), "hour": snappedf(float(c.get("hour", 0.0)), 0.1)})
 	visited[room] = true
 	_save(n)
+	load("res://scripts/quests.gd").event(n, id)      # an errand somebody mentioned may have wanted exactly this (quests.gd)
 	return true
 
 ## the first time you set foot in a place: its own line, which a room's page opens with
@@ -95,31 +93,6 @@ static func enter(n: Node, room: String) -> void:
 	if not visited.get(room, false):
 		visited[room] = true
 		_save(n)
-
-## The hook for anything that wants to be remembered ("a quest", though nothing here is ever a task): a short title and a line
-## in your own voice, optionally pinned to a room (the castle map, castle_map.gd, then marks that room with a small ribbon).
-## Calling it again with the same id rewrites it; done=true turns it into a finished line. Nothing fails, nothing is listed
-## unless something wrote it. Returns true when it is new.
-static func thread(n: Node, id: String, title: String, text: String, room := "", done := false) -> bool:
-	_load(n)
-	if id == "" or title.strip_edges() == "":
-		return false
-	var fresh := not threads.has(id)
-	threads[id] = {"title": title, "text": text, "room": room, "done": done or (threads.get(id, {}).get("done", false) and not fresh)}
-	_save(n)
-	return fresh
-
-## the thread is finished (a no-op for one that was never written)
-static func thread_done(n: Node, id: String) -> void:
-	_load(n)
-	if threads.has(id) and not threads[id].get("done", false):
-		threads[id].done = true
-		_save(n)
-
-## ids of the threads still open, oldest first
-static func open_threads(n: Node = null) -> Array:
-	_load(n)
-	return threads.keys().filter(func(k): return not threads[k].get("done", false))
 
 # ------------------------------------------------------------------ your voice
 
@@ -251,18 +224,9 @@ static func pages(n: Node, found = null, page_of: Dictionary = {}) -> Array:
 	if found is Dictionary:
 		backfill(n, found)
 	var out := ["[center][font_size=30]My journal[/font_size]\n\n[i]Wrenhaven Academy[/i]\n\n\n[font_size=16]Written as I go.\nThe empty lines are for what I have not found yet.[/font_size][/center]"]
-	if not threads.is_empty():      # on my mind: a page of its own, open ones first
-		var mind := "[font_size=26]On my mind[/font_size]\n\n"
-		var shown := 0
-		for k in threads:
-			if not threads[k].get("done", false) and shown < PER_PAGE:
-				mind += "• [b]%s[/b]  %s\n\n" % [threads[k].title, threads[k].text]
-				shown += 1
-		for k in threads:
-			if threads[k].get("done", false) and shown < PER_PAGE:
-				mind += "[color=#a89c80]• [s]%s[/s]  %s[/color]\n\n" % [threads[k].title, threads[k].text]
-				shown += 1
-		out.append(mind)
+	var errands: String = load("res://scripts/quests.gd").page(n)      # errands people have mentioned, if any
+	if errands != "":
+		out.append(errands)
 	var order := ["circle"]
 	for r in load("res://scripts/discover.gd").TRAIL:
 		if not r in order:
