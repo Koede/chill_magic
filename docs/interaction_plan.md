@@ -43,7 +43,7 @@ Same definition, same verbs, so the path, village and shore need no second syste
 - **Path:** benches to sit on with a view, lanterns to light at dusk, gates and latches, stones and logs to move or step on, gatherable ingredients (pick, with a short regrow timer or per-day), fallen branches, signposts to read, hidden nooks and collectibles.
 - **Village:** shop doors that open by opening hours, counters to buy and sell at (fixed prices), inn chairs and tables you can pull out and sit at, the fireplace in the inn, lanterns that light at dusk, a noticeboard, harbour ropes, crates and barrels to move, boats to board or push off, windows and shutters closing at night, the market stalls' goods to pick up and look at.
 - **Shore:** driftwood and shells to pick up, tide pools to look into, rocks to turn over, a fire pit to build and light, cave doors that appear at low tide, buoys, ropes, a rowboat. Tide and weather state decide what is reachable.
-- **Tidy by default:** moved things outside also save, but only objects in a `movable` list, and shop goods reset daily so the shops stay tidy.
+- **Tidy by default:** shop goods can be picked up and looked at, and reset when you leave, so shops stay tidy.
 - **Creatures and traps** from the world plan are separate (spell plan); traps are interactables with verbs `disarm` or `trigger` later.
 
 ## 4. Spell reactions and residents (small extra)
