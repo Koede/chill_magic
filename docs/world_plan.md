@@ -1,0 +1,106 @@
+# World plan: the path, the village and the shore
+
+Status: draft for Forest's review. Docs only, no game code. Written 2026-12-19 from Forest's voice answers (recorded as said, lightly tidied; speech recognition may have misheard small words).
+
+## The idea in one paragraph
+Outside the castle there is a small, cozy, walkable world: a winding path from the castle gates down through misty forest, a harbour village on the coast, and the shoreline below it. It is compact on purpose. There is no wide wandering, only the path, the village and the shore. It is a place to wind down, shop, chat, find small treasures and be quietly surprised.
+
+## Setting (Forest's answers)
+- **Look and feel:** Pacific Northwest coast. Misty evergreens, mountains behind, ocean in front.
+- **Layout:** the castle sits high. From the gates a winding path drops through the forest to the village on the coast. From the village you can walk down to the shoreline.
+- **Scale:** three linked zones only: Path, Village, Shore. Each is a small hand-built area, not an open world.
+
+## Name and lore change
+The coastal village is **Corvain**. It is the lore's Greyhollow brought closer and renamed: Greyhollow (`docs/lore/countryside-map.md`, 90 minutes away) becomes Corvain, on the coast at the foot of the forest path. Follow-up for the lore doc: rename and move the Greyhollow entry and map line, and check mentions in other lore and dialogue (the cook's fishing-village background fits it well).
+
+## The three zones
+**1. The forest path.** Switchbacks down from the gates, with the sea glimpsed and then lost through the trees. Full of things to discover: hidden nooks, collectibles, forest ingredients to sell, and possibly rare moon or star spells tucked in unlikely places. Mist, ferns, moss, banana slugs (the lore already loves them), a bench or two with a view. The forest is **mysterious and spooky**, and it has real creatures and traps (see Creatures and combat). The safer main path stays easy to follow; **side trails** branch off it to the leshen's clearing, hidden glades and rare finds. Reward is for looking and for being brave, never for grinding.
+
+**2. The village: Corvain.** A real walkable place, not a menu. Planned buildings:
+- Wand shop (the wandmaker)
+- Cloak shop (the tailor)
+- One or more shops where you buy outfits for Elenwë
+- An inn (the innkeeper)
+- A harbour with boats (the harbour master)
+- Plus a square, lanterns, a few homes and a noticeboard. More shops later if wanted.
+
+**3. The shoreline.** Reached by steps or a ramp down from the village or harbour. Driftwood, tide pools, a cove, fog off the water. Quiet and a little secret; a good place for a late-night stranger.
+- **Tides run on their own clock**, separate from the day/night cycle. Low tide uncovers treasures and caves that are underwater at high tide, so the shore rewards coming back at different times.
+- **A rare moon spell changes the tide temporarily**, then the tide eases back to its own rhythm. Finding that spell is a path discovery.
+- **Three set pieces, gated by the tide:** a sea cave, a shipwreck and a glowing tide pool. The tide decides when each is reachable.
+- Shoreline treasures are one of the three things you can sell in the village.
+
+## Money and trade
+- **Coins** are found around the castle (and on the path) and given as quest rewards.
+- They are spent in the village shops: wands, cloaks, outfits for Elenwë, inn extras.
+- **You can also sell.** The village buys castle collectibles, forest ingredients and shoreline treasures. **Prices are fixed**, no haggling or fluctuation.
+- No grinding economy. Prices are small, and coins are a gentle reason to go exploring and to help people.
+- **Trade is the only link to the castle.** Village stories are mostly self-contained and do not tangle with the castle's plot. Residents never need the castle's main story to make sense.
+
+## Residents
+A cozy cast of regulars, each with organic dialogue-started quests (no quest markers pushed at you; you chat and an errand arises). Starting cast:
+- **Wandmaker** (wand shop): an eccentric old tinkerer.
+- **Tailor** (cloak and outfit shop): a quiet seamstress who notices everything and hands out hints during fittings.
+- **Innkeeper** (inn): a cheerful gossip who drops quest hints.
+- **Harbour master** (harbour and boats): a weathered old salt who knows the shoreline treasures and the tide spell.
+
+A few residents carry **secrets**, for example a stranger who only appears at night. Secrets pay out in story, rare spells or odd collectibles rather than coins.
+
+## Creatures and combat
+The forest is where the game gets a little spooky. This is a change from the cozy no-harm tone elsewhere, so it is kept inside the forest and the infirmary is the safety net.
+- **Real creatures and traps** live on the path and deeper in the forest.
+- **You fight with elemental spells.** Each creature is weak to certain elements, so learning which spell to trace is the puzzle.
+- **Named creatures:** will-o'-the-wisps, pixies, and a **leshen**, the big one, deeper in the forest.
+- **The leshen is a rare boss.** It fights the way the Witcher's leshen does: it slips behind one tree and reappears from behind another, as if teleporting between trees while hidden from view. Beating it teaches a **rare spell, a short-range teleport**.
+- **The teleport spell works the same way.** You hide behind a tree and reappear behind another nearby tree, as if you moved between trees unseen. It hops between nearby trees or similar cover (rocks, pillars, boulders), not anywhere on the map. It would be the first movement spell in the spell plan, so PR 300 needs a "Movement" entry as well as combat.
+- **Defeated creatures dissolve into glowing motes** that you collect as ingredients and sell in Corvain.
+- **Knocked out?** You wake up in the castle infirmary with **no penalty** (no coin loss, no lost items).
+- **Impact on the spell plan:** `docs/spell_plan.md` (PR 300) currently says magic is small, kind, "no harm to people", with no mana and no cooldown. Elemental combat spells and per-creature weaknesses need adding to it. See open questions 11 to 13.
+
+## Day, night and weather
+The village follows the castle's existing day/night cycle. The shore's tides are the exception and keep their own clock.
+- **Day:** shops open, residents at their stalls, boats working.
+- **Dusk:** lanterns light, inn windows glow, residents drift to the inn.
+- **Night:** shops shut, harbour quiet, the stranger appears.
+- **Weather:** Pacific Northwest. Rain, drizzle, fog rolling in off the water. It should reuse the castle's weather state so the rain at the window matches the rain on the path.
+
+## How it connects to work already in flight
+| Area | Where it stands | How the world uses it |
+| --- | --- | --- |
+| Quests / errands | PR 302, organic dialogue-started errands (open) | Village quests reuse this system. Wandmaker, tailor, innkeeper and harbour master are new errand givers. |
+| Spells | PR 300, `docs/spell_plan.md` (open draft) | Rare moon/star spells hidden on the path, including the tide spell; the wandmaker ties into wands. **Needs updating for combat** (elemental spells, creature weaknesses), which the plan does not cover today. |
+| Collectibles and secrets | `docs/secrets-bank.md`, existing discoveries | Path collectibles and village secrets add to the same bank and journal. |
+| Journal and map | Existing journal/map overlay | Needs a new "Outside" map page for path, village and shore, and journal entries for villagers. |
+| Day/night and weather | Existing shared world state | Village reads the same clock and weather; no second clock. |
+| Sound | `shared/rooms.js` soundscape presets (web), Godot ambience | New presets: forest rain, village square, harbour gulls and bells, shore surf and foghorn. |
+| Lore | `docs/lore/countryside-map.md` | Already has the cliff path, Hollow Cove, Gull Rock Light, Greyhollow. See open question 1. |
+
+## Open questions
+1. **Lore fit.** Decided: the village is Greyhollow moved to the coast and renamed Corvain. Still open: does the lore's cliff path become this forest path, and how does Hollow Cove relate to Corvain's shoreline?
+2. **Coin source.** How many coins around the castle, and are they hidden pickups, rewards for chores, or both?
+3. **Outfits.** Do bought outfits go on Elenwë only, or also Juniper and Wynn? Can the player change clothes too?
+4. **Wands.** Is a wand purely cosmetic (per the spell plan) or does a better wand change tracing? Do wands cost coins?
+5. **Boats.** Decoration only, or can you take a short boat ride (for example to Gull Rock Light) later?
+6. **Travel.** Can you walk the path any time, or is it gated by time of day (a night walk) or by a quest?
+7. **Companions.** Do Elenwë, Juniper and Wynn walk with you outside, and do they comment on the village?
+8. **Stranger.** Who is the night stranger, and is there one secret or several?
+9. **Engine.** Godot is the real game. Is each zone a single scene, or streamed pieces?
+10. **Art.** Which free assets for evergreens, buildings and boats, within the 400 MB model limit, and does the village look match the castle's cel shading?
+
+11. **Combat feel.** Real-time (cast while the creature moves) or calmer, turn-like? How do traps work, and can you avoid fights by sneaking?
+12. **Elements.** Which elements exist (fire, water, wind, earth, light, moon?), how does a player learn each one, and what is each named creature weak to?
+13. **Spell plan.** Should I update PR 300 to add combat, or keep combat as its own plan? The "no harm to people" rule probably stays, since creatures are not people.
+14. **Leshen.** Decided: a rare boss, and beating it teaches the tree teleport. Still open: how far can the hop reach, does the spell work in the village or only among trees and cover, and can the leshen be avoided or befriended instead?
+15. **Tides.** How long is a tide cycle in real minutes, and how long does the moon spell hold the tide?
+16. **Selling.** Is anything unsellable (quest items, spells), and is there a cap on a single item type?
+
+## Staged build order
+1. **Greybox path.** Walkable sloped path from the gates to a village square placeholder, with fog and trees as simple shapes. Proves scale and travel time (aim for a few minutes end to end).
+2. **Village blockout.** Buildings as labelled boxes with doors, inn interior, harbour and jetty. Time-of-day lighting and lantern switching.
+3. **Coins and shops.** Coin pickups and a coin counter, then one shop (wandmaker) end to end: enter, browse, buy.
+4. **Residents and errands.** Four regulars with schedules, dialogue, and errands on the PR 302 system.
+5. **Weather and sound.** Rain, fog off the water, ambience presets per zone.
+6. **Path discoveries.** Hidden nooks, collectibles, ingredients, rare spells (after PR 300 settles).
+6b. **Creatures and combat.** Wisps and pixies first with a couple of elements, then the leshen. Infirmary wake-up with no penalty. Needs the spell plan updated first.
+7. **Shoreline, tides and night secrets.** Shore zone, the separate tide clock, low-tide treasures and caves, the moon tide spell, the stranger, one or two secret quests. Selling shop buyback goes in with step 3.
+8. **Dress and polish.** Cloak and outfit shops, final art and assets, map and journal pages.
