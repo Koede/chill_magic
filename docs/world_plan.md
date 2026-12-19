@@ -14,7 +14,7 @@ Outside the castle there is a small, cozy, walkable world: a winding path from t
 The coastal village is **Corvain**. It is the lore's Greyhollow brought closer and renamed: Greyhollow (`docs/lore/countryside-map.md`, 90 minutes away) becomes Corvain, on the coast at the foot of the forest path. Follow-up for the lore doc: rename and move the Greyhollow entry and map line, and check mentions in other lore and dialogue (the cook's fishing-village background fits it well).
 
 ## The three zones
-**1. The forest path.** Switchbacks down from the gates, with the sea glimpsed and then lost through the trees. Full of things to discover: hidden nooks, collectibles, forest ingredients to sell, and possibly rare moon or star spells tucked in unlikely places. Mist, ferns, moss, banana slugs (the lore already loves them), a bench or two with a view. The forest is **mysterious and spooky**, and it has real creatures and traps (see Creatures and combat). Reward is for looking and for being brave, never for grinding.
+**1. The forest path.** Switchbacks down from the gates, with the sea glimpsed and then lost through the trees. Full of things to discover: hidden nooks, collectibles, forest ingredients to sell, and possibly rare moon or star spells tucked in unlikely places. Mist, ferns, moss, banana slugs (the lore already loves them), a bench or two with a view. The forest is **mysterious and spooky**, and it has real creatures and traps (see Creatures and combat). The safer main path stays easy to follow; **side trails** branch off it to the leshen's clearing, hidden glades and rare finds. Reward is for looking and for being brave, never for grinding.
 
 **2. The village: Corvain.** A real walkable place, not a menu. Planned buildings:
 - Wand shop (the wandmaker)
@@ -27,6 +27,7 @@ The coastal village is **Corvain**. It is the lore's Greyhollow brought closer a
 **3. The shoreline.** Reached by steps or a ramp down from the village or harbour. Driftwood, tide pools, a cove, fog off the water. Quiet and a little secret; a good place for a late-night stranger.
 - **Tides run on their own clock**, separate from the day/night cycle. Low tide uncovers treasures and caves that are underwater at high tide, so the shore rewards coming back at different times.
 - **A rare moon spell changes the tide temporarily**, then the tide eases back to its own rhythm. Finding that spell is a path discovery.
+- **Three set pieces, gated by the tide:** a sea cave, a shipwreck and a glowing tide pool. The tide decides when each is reachable.
 - Shoreline treasures are one of the three things you can sell in the village.
 
 ## Money and trade
@@ -38,10 +39,10 @@ The coastal village is **Corvain**. It is the lore's Greyhollow brought closer a
 
 ## Residents
 A cozy cast of regulars, each with organic dialogue-started quests (no quest markers pushed at you; you chat and an errand arises). Starting cast:
-- **Wandmaker** (wand shop)
-- **Tailor** (cloaks and outfits)
-- **Innkeeper** (inn)
-- **Harbour master** (harbour and boats)
+- **Wandmaker** (wand shop): an eccentric old tinkerer.
+- **Tailor** (cloak and outfit shop): a quiet seamstress who notices everything and hands out hints during fittings.
+- **Innkeeper** (inn): a cheerful gossip who drops quest hints.
+- **Harbour master** (harbour and boats): a weathered old salt who knows the shoreline treasures and the tide spell.
 
 A few residents carry **secrets**, for example a stranger who only appears at night. Secrets pay out in story, rare spells or odd collectibles rather than coins.
 
@@ -52,6 +53,7 @@ The forest is where the game gets a little spooky. This is a change from the coz
 - **Named creatures:** will-o'-the-wisps, pixies, and a **leshen**, the big one, deeper in the forest.
 - **The leshen is a rare boss.** It fights the way the Witcher's leshen does: it slips behind one tree and reappears from behind another, as if teleporting between trees while hidden from view. Beating it teaches a **rare spell, a short-range teleport**.
 - **The teleport spell works the same way.** You hide behind a tree and reappear behind another nearby tree, as if you moved between trees unseen. It hops between nearby trees or similar cover (rocks, pillars, boulders), not anywhere on the map. It would be the first movement spell in the spell plan, so PR 300 needs a "Movement" entry as well as combat.
+- **Defeated creatures dissolve into glowing motes** that you collect as ingredients and sell in Corvain.
 - **Knocked out?** You wake up in the castle infirmary with **no penalty** (no coin loss, no lost items).
 - **Impact on the spell plan:** `docs/spell_plan.md` (PR 300) currently says magic is small, kind, "no harm to people", with no mana and no cooldown. Elemental combat spells and per-creature weaknesses need adding to it. See open questions 11 to 13.
 
