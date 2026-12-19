@@ -935,7 +935,7 @@ func _draw_together() -> void:
 		var at: Node = m
 		var stays := true
 		while at != room:
-			stays = stays and not moving.has(str(at.name))
+			stays = stays and not moving.has(str(at.name)) and str(at.name) != "Polish"      # (the polish layer's things are the castle's, counted with what it lays in the hall)
 			at = at.get_parent()
 		for s in m.mesh.get_surface_count():
 			var look: Material = m.get_active_material(s)
@@ -990,7 +990,7 @@ func check(c: Node) -> void:
 	CastleTime.set_hour(room, 21.0, false)      # evening, held: the castle clock (rhythm.gd) dims and lights the candles by the hour
 	await c.wait(3.0)
 	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
-	# the hall's own build, and what the castle lays in it since (found things, doors, the hidden ways), each to its budget
+	# the hall's own build, and what the castle lays in it since (found things, little collectibles, the polish layer's floor things, doors, the hidden ways), each to its budget
 	var ours := [0, 0]
 	var laid := [0, 0]
 	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
@@ -999,7 +999,7 @@ func check(c: Node) -> void:
 		var top: Node = m
 		while top.get_parent() != room and top.get_parent() != null:
 			top = top.get_parent()
-		var which: Array = laid if str(top.name) == "DiscoverThings" or str(top.name).begins_with("door") or str(top.name).begins_with("Way ") else ours
+		var which: Array = laid if str(top.name) in ["DiscoverThings", "Polish", "TrinketThings"] or str(top.name).begins_with("door") or str(top.name).begins_with("Way ") else ours
 		which[0] += 1
 		which[1] += m.mesh.get_faces().size() / 3
 	c.ok("the room is within what a frame can draw", ours[0] < 340 and ours[1] < 100000, "%d meshes, %d triangles" % ours)
