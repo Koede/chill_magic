@@ -36,6 +36,7 @@ var _blocks := {}
 var _mats := {}
 var cat_canvas: MeshInstance3D
 var cat_open := false
+var life: Node
 var cat_mats: Array = []
 var hands: Array = []
 var pendulum: Node3D
@@ -56,6 +57,7 @@ func setup(r: Node3D) -> void:
 	_cornice_and_beams()
 	_windows()
 	_portraits()
+	_life()
 	_lamps()
 	_runner()
 	_furniture()
@@ -420,6 +422,16 @@ func _portraits() -> void:
 	var asleep: Texture2D = load("res://model/wings/tex/portrait_cat.jpg")
 	var awake: Texture2D = load("res://model/wings/tex/portrait_cat_awake.jpg")
 	cat_mats = [asleep, awake]
+
+## the paintings wake a little: portrait_life.gd (they breathe, shift, murmur, and now and then go visiting)
+func _life() -> void:
+	if Slot.has(self, "--noportraitlife"):
+		return
+	life = load("res://scripts/portrait_life.gd").new()
+	root.add_child(life)
+	life.setup(room, root, PORTRAITS, PIC_Y)
+	if Slot.has(self, "--portraitlifetest"):
+		add_child(load("res://scripts/portrait_check.gd").new())
 
 # ---------------------------------------------------------------- lamps
 
