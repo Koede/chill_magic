@@ -86,6 +86,24 @@ const AMBIENT := {
 	"charms": {"": [["fire/fire_small", -20.0], ["rain/rain_window_drizzle", -16.0]]},
 	# the attic: rain on the slates just overhead, louder than anywhere (rooms.js attic: roof slate, sea .2), and the wind round the ridge
 	"attic": {"": [["rain/rain_roof_slate_drizzle", -8.0], ["../wind_storm", -28.0]]},
+	# the halls round the Entrance Hall and the labyrinth's grand rooms (19 Dec 2026): a far fire, the rain on tall windows, the wind in the high ones.
+	# Each is one bed that starts with the room (they have no moods).
+	"portrait-hall": {"": [["fire/fire_hearth", -22.0], ["rain/rain_window_drizzle", -15.0]]},
+	"east-hall": {"": [["fire/fire_hearth", -24.0], ["rain/rain_window_drizzle", -15.0], ["castle/clock_tick", -28.0]]},
+	"candle-alcove": {"": [["fire/fire_small", -22.0]]},
+	"lamp-alcove": {"": [["fire/fire_small", -24.0], ["../sea_surf_distant", -28.0]]},
+	"undercroft": {"": [["../sea_surf_distant", -26.0], ["../wind_storm", -34.0]]},
+	"whispering-passage": {"": [["../wind_storm", -32.0]]},
+	"hall-of-hours": {"": [["castle/clock_tick", -13.0], ["rain/rain_window_drizzle", -16.0]]},
+	"cartographers-room": {"": [["fire/fire_small", -18.0], ["rain/rain_window_drizzle", -18.0]]},
+	"crooked-stair": {"": [["rain/rain_window_drizzle", -16.0], ["../wind_storm", -30.0]]},
+	"clerestory-walk": {"": [["rain/rain_window_drizzle", -14.0], ["../wind_storm", -30.0]]},
+	"owl-loft": {"": [["../wind_storm", -24.0], ["rain/rain_window_drizzle", -18.0]]},
+	"bell-gallery": {"": [["../wind_storm", -22.0], ["castle/clock_tick", -20.0]]},
+	"gull-turret": {"": [["../wind_storm", -20.0], ["../sea_surf_distant", -20.0]]},
+	"pillar-hall": {"": [["../wind_storm", -34.0], ["castle/clock_tick", -30.0]]},
+	"drip-passage": {"": [["../sea_surf_distant", -30.0]]},
+	"ringers-nook": {"": [["castle/clock_tick", -18.0], ["../wind_storm", -28.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
