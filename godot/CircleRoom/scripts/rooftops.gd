@@ -145,6 +145,9 @@ func _ready() -> void:
 	var menu = load("res://scripts/settings_menu.gd").new()
 	extras.add_child(menu)
 	pad.menu = menu
+	var castle_map = load("res://scripts/castle_map.gd").new()      # N: the castle as far as you know it
+	extras.add_child(castle_map)
+	castle_map.setup(self, "rooftops")
 	Settings.apply_quality(self)
 	if Slot.has(self, "--rooftest"):
 		add_child(load("res://scripts/rooftop_check.gd").new())

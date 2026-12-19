@@ -213,10 +213,13 @@ func start() -> void:
 		l.light_color = light(l.light_color)
 	if room.air != null and room.air.get("echo") != null:
 		var e: Dictionary = s.sound.reverb
-		room.air.echo.room_size = float(e.room_size)
-		room.air.echo.damping = float(e.damping)
-		room.air.echo.wet = float(e.wet)
-		room.air.echo.dry = 1.0 - float(e.wet)
+		# the style's own character, made bigger or smaller for how much air there is in the room (its real size)
+		var big: Array = load("res://scripts/room_air.gd").sized([float(e.room_size), float(e.damping), float(e.wet), float(load("res://scripts/room_air.gd").ECHOES[room.air.echo_name][3])], room.air._size())
+		room.air.echo.room_size = big[0]
+		room.air.echo.damping = big[1]
+		room.air.echo.wet = big[2]
+		room.air.echo.dry = 1.0 - big[2]
+		room.air.echo.predelay_msec = big[3]
 	_base_walk = float(room.data.walk)
 	_base_run = float(room.data.run)
 	_play_eye = float(s.play.get("eye", 0.0))      # (eased to from here, should anything change it)

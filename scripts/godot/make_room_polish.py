@@ -1395,13 +1395,16 @@ def tree_court():
         L = 0.9 + (k % 3) * 0.15
         r.cyl(5.5 + math.cos(a) * 0.78, 0.07 - L / 2, 5.5 + math.sin(a) * 0.78, 0.26, 0.07, L, "dark_wood", "#86705a", 98, "", False,
               90 - math.degrees(a))
-    # low yew boughs with dark needle clumps, so the trunk is clothed from the start view up
-    for k in range(8):
-        a = k * 2 * math.pi / 8 + 0.4
-        yy = 2.3 + (k % 3) * 0.45
-        r.box(5.5 + math.cos(a) * 0.7, yy, 5.5 + math.sin(a) * 0.7, 1.3, 0.14, 0.14, "dark_wood", "#6a5440", -math.degrees(a), False, "", 12)
-        for (rr, sc) in ((1.25, 0.55), (1.7, 0.45)):
-            r.ball(5.5 + math.cos(a) * rr, yy + 0.3, 5.5 + math.sin(a) * rr, sc + (k % 2) * 0.1, "plain", ["#3a6034", "#456e43", "#33572f"][k % 3])
+    # the yew clothed from the start view up: leafy clumps (as the crown above) hung low round the trunk, in two rings, so
+    # the trunk is not bare between the roots and the crown
+    for k in range(10):
+        a = k * 2 * math.pi / 10 + 0.3
+        rr = 1.15 + (k % 2) * 0.35
+        yy = 2.45 + (k % 3) * 0.35
+        x, z = 5.5 + math.cos(a) * rr, 5.5 + math.sin(a) * rr
+        r.ball(x, yy, z, 0.62, "plain", "#3f6236")
+        leafy(r, x, yy, z, 0.7, 0.62)
+    r.ball(5.5, 3.3, 5.5, 1.1, "plain", "#3f6236")
     # the ring bench: oak slats on iron legs all round the trunk, not a flat disc
     r.hide("ring$", "ringin$")
     seg = 24
@@ -2381,11 +2384,11 @@ def wine_cellar():
     phase_base(r, m, "flagstone_floor", "#b8a898", "rustic_stone_wall", "#c89080", "#b07868", vault=True)
     for nm in ("rack a", "rack b"):                          # racks of dusty bottles, necks out
         x, z, w, d, h, _ = furn(m, nm)
-        r.box(x, 0, z - d / 2 + 0.02, w, h, 0.04, "dark_wood", "#4a3424")
+        r.box(x, 0, z - d / 2 + 0.02, w, h, 0.04, "dark_wood", "#7a5a3c")
         for k in range(5):
-            r.box(x - w / 2 + k * w / 4, 0, z, 0.05, h, d, "dark_wood", "#4a3424")
+            r.box(x - w / 2 + k * w / 4, 0, z, 0.05, h, d, "dark_wood", "#7a5a3c")
         for j in range(5):
-            r.box(x, 0.05 + j * 0.36, z, w, 0.03, d, "dark_wood", "#4a3424")
+            r.box(x, 0.05 + j * 0.36, z, w, 0.03, d, "dark_wood", "#7a5a3c")
             for i in range(12):
                 bx = x - w / 2 + 0.12 + i * (w - 0.24) / 11
                 r.bottle(bx, 0.24 + j * 0.36 - 0.15, z + d / 2 - 0.13, 0.037, 0.3, r.rng.choice(["#2a3a22", "#3a2a22", "#2a2e2a"]), "wine", 90)
