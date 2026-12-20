@@ -254,3 +254,9 @@ Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene re
 **Checks:** `godot --path . -- --test` and `godot --path . res://scenes/bath.tscn -- --bathtest`. Both save pictures to `shots/` and measure that sound is playing.
 
 `data/circle_poses.json` was saved from the browser by hand.
+
+## Playing it online (GitHub Pages)
+
+The `Deploy web build` workflow (`.github/workflows/deploy-web.yml`) exports the web build and publishes it at `https://koede.github.io/chill_magic/`.
+One-time setup: repo Settings > Pages > Build and deployment > Source = "GitHub Actions". Then run the workflow from the Actions tab, or merge a game change to main.
+The site is ~924 MB (Pages limit 1 GB; the job fails past 980 MB). The first load downloads the whole game once. The export preset has `for_mobile=false` because the project does not enable ETC2/ASTC imports, and the textures are lossless WebP, so phones still work.
