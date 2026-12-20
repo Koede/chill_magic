@@ -105,6 +105,13 @@ const AMBIENT := {
 	"pillar-hall": {"": [["../wind_storm", -34.0], ["castle/clock_tick", -30.0]]},
 	"drip-passage": {"": [["../sea_surf_distant", -30.0]]},
 	"ringers-nook": {"": [["castle/clock_tick", -18.0], ["../wind_storm", -28.0]]},
+	# the hidden rooms' beds: what is on the other side of the wall (the bells, the sea, the tubes), so none is silent
+	"tune-barrel": {"": [["castle/clock_tick", -18.0], ["../wind_storm", -30.0]]},
+	"adjourned-game": {"": [["../sea_surf_distant", -22.0]]},
+	"playhouse": {"": [["castle/clock_tick", -28.0]]},
+	"tube-exchange": {"": [["../wind_storm", -32.0], ["castle/clock_tick", -30.0]]},
+	"hour-bay": {"": [["castle/clock_tick", -22.0], ["../wind_storm", -34.0]]},
+	"weather-bellows": {"": [["../wind_storm", -24.0]]},
 	"dining-hall": {"drizzle": [["rain/rain_window_drizzle", -11.0]], "rain": [["rain/rain_window_steady", -10.0]], "storm": [["rain/rain_window_storm", -9.0]],
 		"time_dawn": [["rain/rain_window_drizzle", -13.0]], "time_day": [["rain/rain_window_drizzle", -13.0]], "time_gold": [["rain/rain_window_drizzle", -13.0]]},
 }
@@ -118,7 +125,24 @@ const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/
 	"tree-court": ["../footstep_rug_%d", 4], "apiary-court": ["../footstep_rug_%d", 4], "cloister-walk": ["foley/footstep_stone_%d", 5],
 	"west-corridor": ["foley/footstep_stone_%d", 5], "lantern-alcoves": ["foley/footstep_stone_%d", 5], "herb-garth": ["../footstep_rug_%d", 4],
 	"orchard-court": ["../footstep_rug_%d", 4], "founders-court": ["foley/footstep_stone_%d", 5], "washing-court": ["foley/footstep_stone_%d", 5],
-	"sea-terrace": ["foley/footstep_stone_%d", 5], "cliff-garden": ["../footstep_rug_%d", 4], "moonwell-pavilion": ["foley/footstep_stone_%d", 5]}
+	"sea-terrace": ["foley/footstep_stone_%d", 5], "cliff-garden": ["../footstep_rug_%d", 4], "moonwell-pavilion": ["foley/footstep_stone_%d", 5],
+	# the rooms added since, by their floors (stone and flags; boards; soft ground and carpet): what a room's style does not make itself
+	"adjourned-game": ["foley/footstep_stone_%d", 5], "bell-gallery": ["foley/footstep_stone_%d", 5], "candle-alcove": ["foley/footstep_stone_%d", 5],
+	"cartographers-closet": ["foley/footstep_stone_%d", 5], "cartographers-room": ["foley/footstep_stone_%d", 5],
+	"catacomb": ["foley/footstep_stone_%d", 5], "charms": ["foley/footstep_stone_%d", 5], "clerestory-walk": ["foley/footstep_stone_%d", 5],
+	"cove-lamp": ["foley/footstep_stone_%d", 5], "drip-passage": ["foley/footstep_stone_%d", 5], "dungeon-archive": ["foley/footstep_stone_%d", 5],
+	"east-hall": ["foley/footstep_stone_%d", 5], "green-room": ["foley/footstep_stone_%d", 5], "gull-turret": ["foley/footstep_stone_%d", 5],
+	"hall-of-hours": ["foley/footstep_stone_%d", 5], "hour-bay": ["foley/footstep_stone_%d", 5], "lamp-alcove": ["foley/footstep_stone_%d", 5],
+	"portrait-hall": ["foley/footstep_stone_%d", 5], "rain-room": ["foley/footstep_stone_%d", 5], "ringers-nook": ["foley/footstep_stone_%d", 5],
+	"seal-slip": ["foley/footstep_stone_%d", 5], "tide-cistern": ["foley/footstep_stone_%d", 5], "trimmers-cell": ["foley/footstep_stone_%d", 5],
+	"undercroft": ["foley/footstep_stone_%d", 5], "whispering-passage": ["foley/footstep_stone_%d", 5], "wine-cellar": ["foley/footstep_stone_%d", 5],
+	"attic": ["foley/footstep_fir_%d", 4], "bindery": ["foley/footstep_fir_%d", 4], "common-room": ["foley/footstep_fir_%d", 4],
+	"crooked-stair": ["foley/footstep_fir_%d", 4], "deep-stacks": ["foley/footstep_fir_%d", 4], "elenwes-room": ["foley/footstep_fir_%d", 4],
+	"headmaster": ["foley/footstep_fir_%d", 4], "lecture-hall": ["foley/footstep_fir_%d", 4], "owl-loft": ["foley/footstep_fir_%d", 4],
+	"playhouse": ["foley/footstep_fir_%d", 4], "scriptorium": ["foley/footstep_fir_%d", 4], "spell-gallery": ["foley/footstep_fir_%d", 4],
+	"tube-exchange": ["foley/footstep_fir_%d", 4], "tune-barrel": ["foley/footstep_fir_%d", 4], "weather-bellows": ["foley/footstep_fir_%d", 4],
+	"copyists-chute": ["../footstep_rug_%d", 4], "library-balcony": ["../footstep_rug_%d", 4], "library-restricted": ["../footstep_rug_%d", 4],
+	"pillar-hall": ["../footstep_rug_%d", 4], "vine-house": ["../footstep_rug_%d", 4]}
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
