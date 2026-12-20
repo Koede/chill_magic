@@ -86,13 +86,14 @@ The village follows the castle's existing day/night cycle. The shore's tides are
 | Lore | `docs/lore/countryside-map.md` | Already has the cliff path, Hollow Cove, Gull Rock Light, Greyhollow. See open question 1. |
 
 ## The graveyard (Forest, 20 Dec)
-A haunted graveyard stands **at the front of the forest**, the first thing you meet on leaving the castle gates, before the trees close in.
+A haunted graveyard is **tucked into the first little clearing inside the forest**, not outside it. You walk a short way under the trees from the castle gates and the clearing opens around it (Forest corrected the placement on 20 Dec).
 - **Look:** crooked stones, iron fence, mist at ankle height, soft blue ghost-light, a ruined chapel or lych-gate. Haunted but gentle: spooky, never cruel.
 - **You can talk to the ghosts.** Several residents, each with a short story and a hint or small quest. Their dialogue follows the same organic, conversation-started rule as the village.
 - **Wynn's grave is here.** Wynn is the castle's gentle ghost archivist (dead two hundred years). **At night she is normally found at the graveyard.** She either goes back to her grave to sleep, or roams among the stones. By day she keeps to the Dungeon Archive as before.
 - **Schedule note:** Wynn's night routine moves from the Archive to the graveyard. This needs a routine entry and a check that the walk from the castle gates is reachable at night.
 - **Delights (optional):** a stone with Wynn's name and an epitaph about books; fresh flowers someone keeps leaving; her ghost-light sleeping as a dim blue glow when she "rests".
-- **Open:** is Wynn in the graveyard only when you are outside, or does she also follow you through the forest? Can you speak to her there about her old life, which ties into the castle's founding legends?
+- **Wynn can follow you into the forest** (Forest's message was cut off after "Wynn can"; I read it as her being free to come along, to be confirmed). Proposed: she joins as an optional ghost companion at night, glows as a soft blue light on the path, and returns to her grave to rest at dawn.
+- **Open:** the sentence Forest started, and can you speak to her there about her old life, which ties into the castle's founding legends?
 
 ## Corvain as a place to poke at (Forest, 20 Dec)
 The model is **Diagon Alley**: a crowded, curious alley where nearly everything reacts when you touch, hover or linger. Nothing is a required tutorial. Forest ruled out a hand-holding shop-tutorial questline; discovery stays optional. Every extra below is "you don't have to, but you could."
