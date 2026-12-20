@@ -1,0 +1,66 @@
+# Builds the Godot web export and publishes it on GitHub Pages, so the real game plays from a link in any browser.
+# One-time setup: repo Settings > Pages > Build and deployment > Source = "GitHub Actions".
+# Run it from the Actions tab ("Deploy web build" > Run workflow), or it runs when the game changes on main.
+# The export is ~930 MB. GitHub Pages allows 1 GB per site, so the job stops with a message if it grows past 980 MB.
+name: Deploy web build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["godot/CircleRoom/**", ".github/workflows/deploy-web.yml"]
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot and the web export template
+        run: |
+          mkdir -p ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          curl -fsSL -o ~/godot/godot.zip "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q ~/godot/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+          curl -fsSL -o ~/godot/templates.tpz "$base/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          t=~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          mkdir -p "$t"
+          unzip -q -j ~/godot/templates.tpz templates/version.txt templates/web_nothreads_release.zip -d "$t"
+          rm ~/godot/templates.tpz ~/godot/godot.zip
+      - name: Import
+        working-directory: godot/CircleRoom
+        run: ~/godot/godot --headless --path . --import
+      - name: Export for the web
+        working-directory: godot/CircleRoom
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          ~/godot/godot --headless --path . --export-release Web "$RUNNER_TEMP/site/index.html"
+          test -s "$RUNNER_TEMP/site/index.pck"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+      - name: Check it fits Pages
+        run: |
+          mb=$(du -sm "$RUNNER_TEMP/site" | cut -f1)
+          echo "Site is ${mb} MB (Pages limit 1024)"
+          if [ "$mb" -gt 980 ]; then echo "::error::Site is ${mb} MB, too close to the 1 GB Pages limit"; exit 1; fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@v4
