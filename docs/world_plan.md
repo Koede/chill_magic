@@ -102,7 +102,7 @@ Each has a recommended default, proposed on 2026-12-20 for Forest to approve or 
 11. **Combat feel.** Real-time (cast while the creature moves) or calmer, turn-like? How do traps work, and can you avoid fights by sneaking?
    - *Recommended default:* Calm and real-time: slow creatures, a forgiving trace, no fail state beyond the infirmary wake-up. Traps are visible and can be dodged or sprung to hurt creatures. Sneaking past is allowed.
 12. **Elements.** Which elements exist (fire, water, wind, earth, light, moon?), how does a player learn each one, and what is each named creature weak to?
-   - *Recommended default:* Start with four: fire, water, wind, light. Moon is reserved for rare spells (tide, teleport). Wisps are weak to water, pixies to wind, the leshen to fire and light.
+   - *Recommended default:* Four elements, decided by Forest on 20 Dec: fire, water, wind and earth. Moon is reserved for rare spells (tide, teleport). Proposed weaknesses: wisps to water, pixies to wind, and the leshen to fire and wind (a guess, to confirm).
 13. **Spell plan.** Should I update PR 300 to add combat, or keep combat as its own plan? The "no harm to people" rule probably stays, since creatures are not people.
    - *Recommended default:* Update PR 300 with a Combat and Movement section, and keep the no-harm-to-people rule. Creatures are not people.
 14. **Leshen.** Decided: a rare boss, and beating it teaches the tree teleport. Still open: how far can the hop reach, does the spell work in the village or only among trees and cover, and can the leshen be avoided or befriended instead?
