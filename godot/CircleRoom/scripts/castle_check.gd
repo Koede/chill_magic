@@ -115,6 +115,13 @@ func reach(me, lv: int, from: Vector2) -> Dictionary:
 func ungate(r, i: int) -> void:
 	if r.enabled[i]:
 		return
+	if r.extra != null and r.extra.has_method("show_way") and r.extra.things.get("crawl", -1) == i:      # a way the room's own weather shows (the greenhouse's)
+		r.extra.show_way()
+		var left := 6.0
+		while not r.enabled[i] and left > 0.0:
+			await wait(0.25)
+			left -= 0.25
+		return
 	for j in r.data.ix.size():
 		if j != i and r.data.ix[j].steps.any(func(st): return st.get("enabled", {}).get(str(i), false) == true):
 			if stand_at(j):
