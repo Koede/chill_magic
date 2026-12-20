@@ -416,7 +416,7 @@ func arrivals() -> void:
 		var open_ahead := range(1, 16).all(func(k): var p: Vector2 = me.pos + ahead * k * 0.1; return me.collide(p).distance_to(p) < 0.01)
 		ok("arriving at %s: on its spot, facing home along open floor" % ref, at.distance_to(Vector2(a[0], a[1])) < 0.2 and open_ahead and ahead.dot(run.f) < -0.9 and run.hall.visible and not room.get_viewport().has_meta("castle_arrive"), [at, open_ahead])
 	var far: Dictionary = load("res://scripts/castle.gd").door("entrance-hall/gallery")
-	ok("the two ways down lead to built rooms that lead back", ResourceLoader.exists("res://scenes/wings/entrance-hall.tscn") and run.run.doors.far.to == "entrance-hall/gallery" and far.to == "circle/run_far" and load("res://scripts/castle.gd").door(run.run.doors.down.to).to == "circle/run_down" and load("res://scripts/castle.gd").door(run.run.doors.down.to).get("live", false))
+	ok("the two ways down lead to built rooms that lead back", ResourceLoader.exists("res://scenes/wings/entrance-hall.tscn") and run.run.doors.far.to == "entrance-hall/gallery" and far.to == "circle/run_far" and load("res://scripts/castle.gd").door(run.run.doors.down.to).get("live", false) and load("res://scripts/castle.gd").door(run.run.doors.down.to).get("to", "").get_slice("/", 0) == "library-balcony" and load("res://scripts/castle.gd").door("library-balcony/bedroom").get("to", "") == "circle/run_down")      # down to the library, up its stair to the balcony, whose blue door comes back here
 
 # ---------------------------------------------------------------- the two of them
 func company() -> void:
