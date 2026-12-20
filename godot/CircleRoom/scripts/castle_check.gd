@@ -298,7 +298,8 @@ func _ready() -> void:
 				var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
 				# open floor ahead, or (a little room the way in has moved you round, wing_walk._roomy_start) an open view over what is low
 				var floor_ahead: bool = range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level))
-				ok("%s/%s: you face into the room" % [id, name_], floor_ahead or (me.roomy_moved > 0.0 and me._free_ahead(me.pos, me.yaw) >= 1.5), [me.pos, me.yaw])
+				# (a way in that was already roomy was left where it is: wing_walk._roomy_start leaves you when there is FREE metres of view ahead)
+				ok("%s/%s: you face into the room" % [id, name_], floor_ahead or me._free_ahead(me.pos, me.yaw) >= (1.5 if me.roomy_moved > 0.0 else me.FREE), [me.pos, me.yaw])
 				await shot("%s_to_%s" % [id, to])
 				# and back by the door you came in by
 				var j := -1
