@@ -1,15 +1,206 @@
 {
-  "about": "The spells you can cast by tracing a sigil in the air. `sigil` is one stroke, points in a unit box (x right, y down); `closed` strokes may be started anywhere. `start` spells are known from the first day, until learning sources (books, teachers, hidden places) are built.",
-  "spells": {
-    "luma": {
-      "word": "Luma, hearthe",
-      "name": "Luma",
-      "element": "fire",
-      "start": true,
-      "closed": true,
-      "colour": [1.0, 0.72, 0.34],
-      "sigil": [[0.30, 0.0], [0.36, 0.18], [0.46, 0.34], [0.57, 0.52], [0.60, 0.68], [0.52, 0.88], [0.30, 1.0], [0.08, 0.88], [0.0, 0.68], [0.03, 0.52], [0.14, 0.34], [0.24, 0.18], [0.30, 0.0]],
-      "journal": "Drew a little flame in the air and a candle caught. Luma, hearthe. It cost a breath of warmth and nothing else."
-    }
+ "about": "The spells you can cast by tracing a sigil in the air. `sigil` is one stroke, points in a unit box (x right, y down); `closed` strokes may be started anywhere. `start` spells are known from the first day, until learning sources (books, teachers, hidden places) are built.",
+ "spells": {
+  "luma": {
+   "word": "Luma, hearthe",
+   "name": "Luma",
+   "element": "fire",
+   "start": true,
+   "closed": true,
+   "colour": [
+    1.0,
+    0.72,
+    0.34
+   ],
+   "sigil": [
+    [
+     0.3,
+     0.0
+    ],
+    [
+     0.36,
+     0.18
+    ],
+    [
+     0.46,
+     0.34
+    ],
+    [
+     0.57,
+     0.52
+    ],
+    [
+     0.6,
+     0.68
+    ],
+    [
+     0.52,
+     0.88
+    ],
+    [
+     0.3,
+     1.0
+    ],
+    [
+     0.08,
+     0.88
+    ],
+    [
+     0.0,
+     0.68
+    ],
+    [
+     0.03,
+     0.52
+    ],
+    [
+     0.14,
+     0.34
+    ],
+    [
+     0.24,
+     0.18
+    ],
+    [
+     0.3,
+     0.0
+    ]
+   ],
+   "journal": "Drew a little flame in the air and a candle caught. Luma, hearthe. It cost a breath of warmth and nothing else."
+  },
+  "aperi": {
+   "word": "Aperi, quietly",
+   "name": "Aperi",
+   "element": "wind",
+   "start": true,
+   "closed": false,
+   "colour": [
+    0.72,
+    1.0,
+    0.88
+   ],
+   "sigil": [
+    [
+     0.0,
+     1
+    ],
+    [
+     0.0,
+     0.55
+    ],
+    [
+     0.049,
+     0.25
+    ],
+    [
+     0.175,
+     0.05
+    ],
+    [
+     0.35,
+     0
+    ],
+    [
+     0.525,
+     0.05
+    ],
+    [
+     0.651,
+     0.25
+    ],
+    [
+     0.7,
+     0.55
+    ],
+    [
+     0.7,
+     1
+    ]
+   ],
+   "journal": "Drew an arch in the air and a thing that was shut came open. Aperi, quietly. It only likes to be asked nicely."
+  },
+  "pluvia": {
+   "word": "Pluvia, come",
+   "name": "Pluvia",
+   "element": "water",
+   "start": true,
+   "closed": false,
+   "colour": [
+    0.5,
+    0.75,
+    1.0
+   ],
+   "sigil": [
+    [
+     0.0,
+     0.275
+    ],
+    [
+     0.0625,
+     0.12221000000000001
+    ],
+    [
+     0.125,
+     0.020955
+    ],
+    [
+     0.1875,
+     0.00528
+    ],
+    [
+     0.25,
+     0.08052000000000001
+    ],
+    [
+     0.3125,
+     0.22137500000000004
+    ],
+    [
+     0.375,
+     0.380215
+    ],
+    [
+     0.4375,
+     0.503635
+    ],
+    [
+     0.5,
+     0.55
+    ],
+    [
+     0.5625,
+     0.503635
+    ],
+    [
+     0.625,
+     0.380215
+    ],
+    [
+     0.6875,
+     0.22137500000000004
+    ],
+    [
+     0.75,
+     0.08052000000000001
+    ],
+    [
+     0.8125,
+     0.00528
+    ],
+    [
+     0.875,
+     0.020955
+    ],
+    [
+     0.9375,
+     0.12221000000000001
+    ],
+    [
+     1.0,
+     0.275
+    ]
+   ],
+   "journal": "Traced three slow waves and the sky listened. Pluvia, come. Somewhere above the castle, the rain changed its mind."
   }
+ }
 }

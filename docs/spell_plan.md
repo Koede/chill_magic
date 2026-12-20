@@ -62,7 +62,7 @@ Moon and star spells are found only in hidden places. More come from quests.
 7. Stretch: element interaction rules (tags and `elements.json`).
 
 ## Built so far
-Stage 1 (one thing, done well): trace casting with a forgiving recognizer and a fading glowing trail, and one spell, *Luma, hearthe*, which lights the lamp or candle you face (hold Q, or tap the hand on touch). Known from the first day until learning sources exist. Check: `godot --headless --path . res://scenes/wings/candle-alcove.tscn -- --spelltest --room=candle-alcove`.
+Stage 1: trace casting with a forgiving recognizer and a fading glowing trail (hold Q, or tap the hand on touch). Spells so far, all known from the first day until learning sources exist: *Luma, hearthe* (flame sigil) lights the lamp or candle you face; *Aperi, quietly* (arch) opens the nearest drawer, hatch, chest or rope in view, never a way out; *Pluvia, come* (three waves) starts or stops the castle's rain. Check: `godot --headless --path . res://scenes/wings/candle-alcove.tscn -- --spelltest --room=candle-alcove`; run it with `dining-hall` too, which has things to open.
 
 ## Still open
 - Should Juniper and Wynn cast alongside you (a duet effect), or only teach and watch?
