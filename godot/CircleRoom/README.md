@@ -23,6 +23,10 @@ Talk (E on them) works, with lines from the web room. `EXPOSURE` and `BOUNCE` in
 
 The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/README.md`); copy `CircleRoom.glb` and `CircleRoom.json` into `model/` afterwards. Then run `python3 scripts/godot/slim_glb.py godot/CircleRoom/model/CircleRoom.glb` (downscales textures over 1024 px, re-encodes JPEGs at q80, turns fully opaque PNGs into JPEGs; keeps the file under GitHub's 50 MB advice). Godot extracts the textures next to each `.glb` when it imports them; those `*_N.jpg/png` files are git-ignored and come back with `godot --headless --import`. To check the room: `godot --path . -- --test` walks about, works the furniture and saves pictures to `shots/`.
 
+## In a browser
+
+`play_web.bat` imports, exports the whole game for the web (`_web_out/`, about 930 MB, git-ignored) and serves it on port 8000; `serve_web.py` alone serves an existing export. Open `http://localhost:8000`, or the "On your network" address it prints on a phone on the same wifi. It needs the Godot 4.7.2 web export templates. It is the full game with nothing cut, and the browser holds all of it in memory (about 2.2 GB), so a phone may run out. The web build uses Godot's Compatibility renderer. Tested only on a desktop Chromium for boot.
+
 ## Things in the room
 
 Look and press E, as in the web room. `scripts/room_things.gd` holds the list, the pages, sitting and the quiet hints.
