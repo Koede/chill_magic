@@ -156,7 +156,7 @@ ROOMS = {
   windows=[("n", 3.0, 2.0), ("w", 4.0, 2.0)],
   things=[(6.0, 1.5, 0.2, "read the blackboard", "'Today: the difference between a spell and a wish. (Hint: patience.)' Underneath, a drawing of a very round cat.", None),
           (6.0, 1.2, 1.6, "stand at the lectern", "The lectern is worn where a hundred years of hands have rested. Facing the empty benches you feel, absurdly, that you should say something wise.", None),
-          (6.0, 1.2, 4.65, "read the bench names", "Initials, hearts, a very small 'help', and a long careful line: 'Whoever sits here, the lecture is shorter than it seems.'", "The Lecture Hall bench inscription"),
+          (10.0, 1.2, 4.65, "read the bench names", "Initials, hearts, a very small 'help', and a long careful line: 'Whoever sits here, the lecture is shorter than it seems.'", "The Lecture Hall bench inscription"),
           (4.5, 1.0, 3.4, "sit on the front bench", "The front bench is the warmest, and the blackboard is close enough to read the cat's whiskers. Chalk dust drifts through the light.", None, (4.5, 1.02, 3.75, 0.0, -0.04)),
           (7.5, 1.2, 4.8, "sit on the middle bench", "A bench with a name scratched in it that is almost yours. The lectern looks small from here, and kind.", None, (7.5, 1.22, 5.15, 0.0, -0.05)),
           (4.5, 1.4, 6.2, "sit on the back bench", "The highest seat. The whole hall lies below you, the window is at your shoulder, and nobody can tell if you are listening.", None, (4.5, 1.42, 6.55, 0.0, -0.06))]),
