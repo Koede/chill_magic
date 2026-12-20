@@ -8,6 +8,8 @@ extends SceneTree
 
 const ROOMS := {"main": "res://main.tscn", "bath": "res://scenes/bath.tscn"}
 ## what the web rooms play -> the recording here ("" made in code), or why it is not here yet
+## the rooms with slates overhead: the observatory, and the third floor under the roof (the attic, the library's top balcony and its restricted section; design bible, the castle)
+const ROOF_OVERHEAD := ["observatory", "attic", "library-balcony", "library-restricted"]
 const WEB := {"rain on the window": "rain_window_steady.ogg", "rain on the roof": "rain_roof_slate_steady.ogg", "rain on glass": "wings/rain/rain_greenhouse_glass.ogg",
 	"thunder": "wings/weather/thunder_mid.ogg", "storm wind": "wind_storm.ogg", "fire": "fire_small.ogg", "clock tick": "clock_tick.ogg", "door": "door_creak_open.ogg",
 	"tea pour": "tea_pour.ogg", "kettle": "kettle_boil_whistle.ogg", "pipe": "pipe_puff.ogg", "match": "match_strike.ogg", "page turn": "wings/paper/page_turn_1.ogg",
@@ -260,7 +262,7 @@ func _main() -> void:
 	sky.snap()
 	await frames(3)
 	var rain: Array = players().filter(func(p): return name_of(p).begins_with("rain_") and p.playing and not p.stream_paused)
-	_echoed("circle room", "snug")
+	_echoed("circle room", "snug", "circle", false)      # (its style, star-glass, sets its echo)
 	ok("a storm sounds like a storm at every window and roof, the kitchen's too", rain.size() >= 3 and rain.all(func(p): return name_of(p).ends_with("storm.ogg") and p.bus == &"Ambience"), rain.map(func(p): return "%s %.0f" % [name_of(p), p.volume_db]))
 	var bay: Array = players().filter(func(p): return p.stream is AudioStreamOggVorbis and p.stream.loop and p.playing and not p.stream_paused and p.bus != &"Ambience")
 	ok("no loop of the room's air is on another bus", bay.is_empty(), bay.map(name_of))
@@ -332,7 +334,7 @@ func _bath() -> void:
 	await _steps(b, air, "bath")
 	ok("bath: the steps are stone", name_of(air.step).begins_with("footstep_stone"), name_of(air.step))
 	ok("bath: and wet, with the water over them", air.under == "wetstone" and air.water.stream != null and air.water.bus == &"Effects", air.under)
-	_echoed("bath", "room")
+	_echoed("bath", "room", "bath", false)      # (crystal-cave)
 	var sound = b.sound
 	sound.cue("giggle", "elenwe")
 	await real(0.3)
@@ -362,7 +364,7 @@ func _wing(id: String) -> void:
 	_routed(id)
 	_echoed(id, load("res://scripts/room_air.gd").ECHO_OF[id], id)
 	var slates: bool = room.AMBIENT.get(id, {}).values().any(func(l): return l.any(func(e): return e[0].contains("rain_roof")))
-	ok(id + ": rain on a roof only where there is one overhead", slates == (id == "observatory"))
+	ok(id + ": rain on a roof only where there is one overhead", slates == (id in ROOF_OVERHEAD))
 	ok(id + ": it has the sounds of its own floor", room.STEPS.has(id))
 	await _tap(KEY_M)
 	var quiet := AudioServer.is_bus_mute(0)
@@ -478,7 +480,8 @@ func _wing(id: String) -> void:
 		ok(id + ": its steps are left to wing.gd and the room", load("res://scripts/room_air.gd").ground(id, Vector2(1, 1)) == "")
 
 ## room_id: a wing room, whose echo is its style's (or its kind's) made bigger or smaller for the room's real size
-func _echoed(room: String, kind: String, room_id := "") -> void:
+## room_id names the style whose echo the room has; a wing's is sized to the room, the circle room's and the bath's (their own scenes) are the style's as it stands
+func _echoed(room: String, kind: String, room_id := "", sized := true) -> void:
 	var bus := AudioServer.get_bus_index("Effects")
 	var found := []
 	for k in AudioServer.get_bus_effect_count(bus):
@@ -494,7 +497,8 @@ func _echoed(room: String, kind: String, room_id := "") -> void:
 		if slug != "":
 			var r: Dictionary = load("res://scripts/style.gd").spec(slug).sound.reverb
 			want = [float(r.room_size), float(r.damping), float(r.wet), want[3]]
-		want = air.sized(want, size)
+		if sized:
+			want = air.sized(want, size)
 	ok(room + ": one echo on your steps, the " + kind + " one", found.size() == 1 and absf(found[0].room_size - want[0]) < 0.001 and absf(found[0].wet - want[2]) < 0.001, found.map(func(e): return [e.room_size, e.wet]))
 
 # walk a little way from a spot and see what the steps fell on
@@ -617,7 +621,8 @@ func _doors() -> void:
 	await open("res://scenes/wings/observatory.tscn")
 	for to in ["res://scenes/wings/potion-lab.tscn", ROOMS.main, ROOMS.bath]:
 		await _door(to)
-		_echoed("after the door to " + to.get_file(), {"potion-lab.tscn": "stone", "main.tscn": "snug", "bath.tscn": "room"}[to.get_file()])
+		var door_to: String = {"potion-lab.tscn": "potion-lab", "main.tscn": "circle", "bath.tscn": "bath"}[to.get_file()]      # (each has its style's echo)
+		_echoed("after the door to " + to.get_file(), {"potion-lab.tscn": "stone", "main.tscn": "snug", "bath.tscn": "room"}[to.get_file()], door_to, to.get_file() == "potion-lab.tscn")
 
 func _run() -> void:
 	for a in OS.get_cmdline_user_args():

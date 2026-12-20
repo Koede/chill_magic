@@ -30,6 +30,8 @@ var rainy := false
 var wet_k := 0.0
 var revealed := 0.0
 var found_flower := false
+var way_shown := false      # the crawlway has been shown to you some other way than the weather (a self-check puts you in the room with no way in: castle_check.gd ungate)
+var came_shown := false      # came in by the crawlway's door: its ivy was drawn back once, on arrival
 var told := false
 var clock := 0.0
 var next_bolt := 6.0
@@ -41,6 +43,10 @@ var streaks := MeshInstance3D.new()
 var streak_mat := StandardMaterial3D.new()
 var rain_seeds := []
 var own_mats := {}
+
+## the way out is shown (the room is entered from the Great Stair, so a visitor always has it; a check that starts in the room asks)
+func show_way() -> void:
+	way_shown = true
 
 ## found on an earlier visit: the crawlway stays shown, and nothing is told twice
 func recalled() -> void:
@@ -424,7 +430,13 @@ func _flower(dt: float, t: float) -> void:
 	if light != null:
 		light.light_energy = bloom * (1.1 + sin(t * 3.0) * 0.2 + flash * 2.0)
 		light.visible = light.light_energy > 0.01
-	revealed += ((1.0 if bloom > 0.6 or found_flower else 0.0) - revealed) * minf(1.0, dt * 1.5)
+	# the crawlway is a secret of the storm flower, but if you came in by it (the Great Stair's arch walks you out of it)
+	# it is the way you came, and stays shown: nobody is shut in a room whose only door hides behind the weather
+	var came_by_it: bool = way_shown or str(room.get_viewport().get_meta("castle_arrived", "")) == "greenhouse/baths"
+	if came_by_it and not came_shown:
+		came_shown = true
+		revealed = 1.0      # already open when you step in: the ivy does not slide back in front of you
+	revealed += ((1.0 if bloom > 0.6 or found_flower or came_by_it else 0.0) - revealed) * minf(1.0, dt * 1.5)
 	for n in named.get("reveal", []):
 		if room.nodes.has(n):
 			room.nodes[n].visible = revealed > 0.5

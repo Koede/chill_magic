@@ -115,6 +115,13 @@ func reach(me, lv: int, from: Vector2) -> Dictionary:
 func ungate(r, i: int) -> void:
 	if r.enabled[i]:
 		return
+	if r.extra != null and r.extra.has_method("show_way") and r.extra.things.get("crawl", -1) == i:      # a way the room's own weather shows (the greenhouse's)
+		r.extra.show_way()
+		var left := 6.0
+		while not r.enabled[i] and left > 0.0:
+			await wait(0.25)
+			left -= 0.25
+		return
 	for j in r.data.ix.size():
 		if j != i and r.data.ix[j].steps.any(func(st): return st.get("enabled", {}).get(str(i), false) == true):
 			if stand_at(j):
@@ -195,7 +202,12 @@ func hallway(back: Node, id: String, name_: String, d: Dictionary, scene: String
 	var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
 	ok("%s/%s: you face along open floor, the way home" % [id, name_], ahead.dot(run.f) < -0.9 and range(1, 16).all(func(k): var p: Vector2 = me.pos + ahead * k * 0.1; return me.collide(p).distance_to(p) < 0.01))
 	await shot("%s_to_hallway" % id)
-	ok("%s/%s: its other side leads back to the same room" % [id, name_], run.run.doors[key].to.get_slice("/", 0) == id, run.run.doors[key].to)
+	# the hallway's own doors lead back to the room you came from; the library's top floor is the exception, where the way down
+	# comes out in the library (library/top) and its one climb (the top door, live) is the balcony you came from (layout_check.py ONE_WAY)
+	var way_back: String = run.run.doors[key].to
+	var back_scene: String = Castle.room(way_back.get_slice("/", 0)).get("scene", scene)
+	var one_climb: bool = way_back.get_slice("/", 0) != id and Castle.door(way_back).get("live", false) and Castle.door(way_back).get("to", "").get_slice("/", 0) == id
+	ok("%s/%s: its other side leads back to the same room" % [id, name_], way_back.get_slice("/", 0) == id or one_climb, way_back)
 	var spot: Vector2 = Vector2(run.L - 0.9, 1.0) if key == "far" else Vector2(run.run.doors[key].at * run.L, 0.8)
 	me.pos = run.plan(spot.x, spot.y)
 	var thing: Array = run.things.filter(func(t): return t.id == "run:" + key)
@@ -209,7 +221,7 @@ func hallway(back: Node, id: String, name_: String, d: Dictionary, scene: String
 	ok("%s/%s: the way back can be walked to" % [id, name_], seen, me.target)
 	var was := back.get_instance_id()
 	await tap(KEY_E)
-	var home := await arrive(scene, was)
+	var home := await arrive(back_scene, was)
 	ok("%s/%s: and leads back" % [id, name_], home)
 	if home:
 		leads.get_or_add("circle", []).append(id)
@@ -298,7 +310,8 @@ func _ready() -> void:
 				var ahead := Vector2(-sin(me.yaw), -cos(me.yaw))
 				# open floor ahead, or (a little room the way in has moved you round, wing_walk._roomy_start) an open view over what is low
 				var floor_ahead: bool = range(1, 11).all(func(k): return me.cell(me.pos.x + ahead.x * k * 0.1, me.pos.y + ahead.y * k * 0.1, me.level))
-				ok("%s/%s: you face into the room" % [id, name_], floor_ahead or (me.roomy_moved > 0.0 and me._free_ahead(me.pos, me.yaw) >= 1.5), [me.pos, me.yaw])
+				# (a way in that was already roomy was left where it is: wing_walk._roomy_start leaves you when there is FREE metres of view ahead)
+				ok("%s/%s: you face into the room" % [id, name_], floor_ahead or me._free_ahead(me.pos, me.yaw) >= (1.5 if me.roomy_moved > 0.0 else me.FREE), [me.pos, me.yaw])
 				await shot("%s_to_%s" % [id, to])
 				# and back by the door you came in by
 				var j := -1

@@ -1895,7 +1895,7 @@ def entrance_hall():
 
 
 def dining_hall():
-    return older("dining-hall", ["pot", "basket", "candles"], 5, "#c8b8a0", mouse=False)      # (the hall's own polish is another piece of work's: as it was)
+    return older("dining-hall", ["pot", "basket", "candles"], 3, "#c8b8a0", mouse=False)      # (the hall's own polish is another piece of work's: as it was)
 
 
 def observatory():

@@ -46,9 +46,18 @@ static func doors(r: Node3D) -> Array:
 	var out := []
 	for d in room(r.id).get("doors", {}).values():
 		if d.has("thing") and live(r.id, d):
+			# the thing whose words are exactly the door's, else those that contain them ("walk through to the Library" is also
+			# inside "walk through to the library's top floor": a door must not take another door's thing)
+			var found := []
 			for i in r.data.ix.size():
-				if str(r.data.ix[i].label).containsn(d.thing):
-					out.append([i, d])
+				if str(r.data.ix[i].label).nocasecmp_to(d.thing) == 0:
+					found.append(i)
+			if found.is_empty():
+				for i in r.data.ix.size():
+					if str(r.data.ix[i].label).containsn(d.thing):
+						found.append(i)
+			for i in found:
+				out.append([i, d])
 	return out
 
 ## a door the room's web page never had (castle.json: "add": true): a new thing in the room, found by its words
@@ -92,7 +101,7 @@ static func enter(r: Node3D) -> void:
 		if kind == "magic":      # a way back down inside the same scene: the room's own code moves you (great_stair.gd), no loading card
 			events = [{"t": 0.0, "type": "sfx", "name": "../chime", "db": -10.0, "rate": 1.0}]
 		elif open:
-			events.append({"t": 0.1, "type": "go", "to": leads})
+			events.append({"t": 0.1, "type": "go", "to": leads, "via": str(d.to)})      # "via": this very door (a room can have several to one other: the hall's stair doors to the Wren Tower's hallways)
 		else:
 			events.append({"t": 0.1, "type": "toast", "text": d.get("closed", "It is shut for tonight.")})
 		for s in r.data.ix[e[0]].steps:

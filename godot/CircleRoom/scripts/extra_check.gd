@@ -77,9 +77,11 @@ func fuzz(in_bath: bool) -> void:
 		ok("round %d: you are still inside the walls" % round_, inside, p)
 		ok("round %d: the camera is sound" % round_, get_viewport().get_camera_3d().global_transform.is_finite(), p)
 		await shot("%s_fuzz_%02d" % ["bath" if in_bath else "room", round_])
-	# whatever the mashing started, Esc and a walk key must give you control back
+	# whatever the mashing started, Esc and a walk key must give you control back (in the bath the guided scenes, the tub's
+	# tea and the washing, are left early with Q (bath_take.gd, bath_wash.gd))
+	var ways := [KEY_ESCAPE, KEY_ESCAPE, KEY_W] + ([KEY_Q] if in_bath else [])
 	for i in 8:
-		for k in [KEY_ESCAPE, KEY_ESCAPE, KEY_W]:
+		for k in ways:
 			key(k, true)
 			await wait(0.5)
 			key(k, false)
@@ -164,7 +166,7 @@ func dress() -> void:
 				for i in m.mesh.get_surface_count():
 					var base: Material = m.mesh.surface_get_material(i)
 					var name_ := base.resource_name if base != null else str(m.name)
-					if "CLOTH" in name_ and not "Bubble" in name_ or str(m.name) in ["Swimsuit", "Shorts"]:
+					if "CLOTH" in name_ and not "Bubble" in name_ or str(m.name) in ["Swimsuit", "Shorts", "Towel"]:
 						var mat: Material = m.get_active_material(i)
 						if mat != null and not mat.has_meta("gone") and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA and mat.albedo_color.a > 0.99)):
 							opaque.append(name_)
