@@ -10,6 +10,16 @@ Outside the castle there is a small, cozy, walkable world: a winding path from t
 - **Layout:** the castle sits high. From the gates a winding path drops through the forest to the village on the coast. From the village you can walk down to the shoreline.
 - **Scale:** three linked zones only: Path, Village, Shore. Each is a small hand-built area, not an open world.
 
+## Corvain's look and layout (Forest, 20 Dec)
+**Look.** Many little tavern-style houses: fish-scale (gingerbread-style) roof tiling, big chunky wooden railings, heavy timber framing, cozy vibes. Not gingerbread houses, just that storybook feel. It should feel big and lived-in, not a handful of buildings.
+
+**Layout.** One long alley of shops that curls down and to the right in a corkscrew. Walking down, shop after shop appears, getting denser the further you go.
+- **Pavilion:** at the bottom of the corkscrew, a small pavilion looking out over the water.
+- **Courtyard:** beside the pavilion. Looking back you see the whole stack of buildings you walked down. Looking forward you see only the ocean and the lighthouse (Gull Rock Light in the lore).
+- **Docks:** turn left from the courtyard. The docks and harbour run further down from there, and the shore steps are reached from them.
+
+**Build note.** The alley is a single spiral route, so travel is simple: gates, forest path, alley, courtyard, docks, shore. The sea view from the courtyard is the payoff shot, so keep the foreground uncluttered.
+
 ## Name and lore change
 The coastal village is **Corvain**. It is the lore's Greyhollow brought closer and renamed: Greyhollow (`docs/lore/countryside-map.md`, 90 minutes away) becomes Corvain, on the coast at the foot of the forest path. Follow-up for the lore doc: rename and move the Greyhollow entry and map line, and check mentions in other lore and dialogue (the cook's fishing-village background fits it well).
 
