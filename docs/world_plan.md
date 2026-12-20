@@ -76,31 +76,57 @@ The village follows the castle's existing day/night cycle. The shore's tides are
 | Lore | `docs/lore/countryside-map.md` | Already has the cliff path, Hollow Cove, Gull Rock Light, Greyhollow. See open question 1. |
 
 ## Open questions
+Each has a recommended default, proposed on 2026-12-20 for Forest to approve or change. None of these are decisions yet.
+
 1. **Lore fit.** Decided: the village is Greyhollow moved to the coast and renamed Corvain. Still open: does the lore's cliff path become this forest path, and how does Hollow Cove relate to Corvain's shoreline?
+   - *Recommended default:* Yes, the cliff path becomes the forest path. Hollow Cove is Corvain's shoreline cove, so one place.
 2. **Coin source.** How many coins around the castle, and are they hidden pickups, rewards for chores, or both?
+   - *Recommended default:* Both: a few hidden pickups per room and small rewards for chores and errands. Roughly 60 to 80 coins around the castle, enough to buy one wand and two outfits early.
 3. **Outfits.** Do bought outfits go on Elenwë only, or also Juniper and Wynn? Can the player change clothes too?
+   - *Recommended default:* Elenwë first, as asked. Juniper, Wynn and the player come later, once the outfit system works for one.
 4. **Wands.** Is a wand purely cosmetic (per the spell plan) or does a better wand change tracing? Do wands cost coins?
+   - *Recommended default:* Cosmetic, per the spell plan, but priced in coins. A wand can add a small trail colour. No effect on casting accuracy.
 5. **Boats.** Decoration only, or can you take a short boat ride (for example to Gull Rock Light) later?
+   - *Recommended default:* Decoration for now. A short boat ride to Gull Rock Light is a later stretch goal.
 6. **Travel.** Can you walk the path any time, or is it gated by time of day (a night walk) or by a quest?
+   - *Recommended default:* Walkable any time. The forest is spookier at night, and the leshen's clearing needs the side trails, not a gate.
 7. **Companions.** Do Elenwë, Juniper and Wynn walk with you outside, and do they comment on the village?
+   - *Recommended default:* Companions stay in the castle at first and comment on the village when you return. Walking with you is a later option.
 8. **Stranger.** Who is the night stranger, and is there one secret or several?
+   - *Recommended default:* One stranger at first, appearing only on the shore or square at night, with a single linked secret quest.
 9. **Engine.** Godot is the real game. Is each zone a single scene, or streamed pieces?
+   - *Recommended default:* One scene per zone (path, Corvain, shore), joined by short loading doors, since the world is compact.
 10. **Art.** Which free assets for evergreens, buildings and boats, within the 400 MB model limit, and does the village look match the castle's cel shading?
+   - *Recommended default:* Match the castle's cel shading, and use only assets the game actually imports, keeping the model total under the 400 MB limit.
 
 11. **Combat feel.** Real-time (cast while the creature moves) or calmer, turn-like? How do traps work, and can you avoid fights by sneaking?
+   - *Recommended default:* Calm and real-time: slow creatures, a forgiving trace, no fail state beyond the infirmary wake-up. Traps are visible and can be dodged or sprung to hurt creatures. Sneaking past is allowed.
 12. **Elements.** Which elements exist (fire, water, wind, earth, light, moon?), how does a player learn each one, and what is each named creature weak to?
+   - *Recommended default:* Four elements, decided by Forest on 20 Dec: fire, water, wind and earth. Moon is reserved for rare spells (tide, teleport). Proposed weaknesses: wisps to water, pixies to wind, and the leshen to fire and wind (a guess, to confirm).
 13. **Spell plan.** Should I update PR 300 to add combat, or keep combat as its own plan? The "no harm to people" rule probably stays, since creatures are not people.
+   - *Recommended default:* Update PR 300 with a Combat and Movement section, and keep the no-harm-to-people rule. Creatures are not people.
 14. **Leshen.** Decided: a rare boss, and beating it teaches the tree teleport. Still open: how far can the hop reach, does the spell work in the village or only among trees and cover, and can the leshen be avoided or befriended instead?
+   - *Recommended default:* The teleport hops to cover within about 10 metres and works only among trees, rocks and pillars. The leshen cannot be befriended, but a sneaking player may avoid it.
 15. **Tides.** How long is a tide cycle in real minutes, and how long does the moon spell hold the tide?
+   - *Recommended default:* A tide cycle of about 20 real minutes. The moon spell holds the tide for about 3 minutes, then it eases back.
 16. **Selling.** Is anything unsellable (quest items, spells), and is there a cap on a single item type?
+   - *Recommended default:* Quest items and spells are unsellable. No cap on other items, since prices are fixed.
 
 ## Staged build order
 1. **Greybox path.** Walkable sloped path from the gates to a village square placeholder, with fog and trees as simple shapes. Proves scale and travel time (aim for a few minutes end to end).
+   - *Recommended default:* Yes, the cliff path becomes the forest path. Hollow Cove is Corvain's shoreline cove, so one place.
 2. **Village blockout.** Buildings as labelled boxes with doors, inn interior, harbour and jetty. Time-of-day lighting and lantern switching.
+   - *Recommended default:* Both: a few hidden pickups per room and small rewards for chores and errands. Roughly 60 to 80 coins around the castle, enough to buy one wand and two outfits early.
 3. **Coins and shops.** Coin pickups and a coin counter, then one shop (wandmaker) end to end: enter, browse, buy.
+   - *Recommended default:* Elenwë first, as asked. Juniper, Wynn and the player come later, once the outfit system works for one.
 4. **Residents and errands.** Four regulars with schedules, dialogue, and errands on the PR 302 system.
+   - *Recommended default:* Cosmetic, per the spell plan, but priced in coins. A wand can add a small trail colour. No effect on casting accuracy.
 5. **Weather and sound.** Rain, fog off the water, ambience presets per zone.
+   - *Recommended default:* Decoration for now. A short boat ride to Gull Rock Light is a later stretch goal.
 6. **Path discoveries.** Hidden nooks, collectibles, ingredients, rare spells (after PR 300 settles).
+   - *Recommended default:* Walkable any time. The forest is spookier at night, and the leshen's clearing needs the side trails, not a gate.
 6b. **Creatures and combat.** Wisps and pixies first with a couple of elements, then the leshen. Infirmary wake-up with no penalty. Needs the spell plan updated first.
 7. **Shoreline, tides and night secrets.** Shore zone, the separate tide clock, low-tide treasures and caves, the moon tide spell, the stranger, one or two secret quests. Selling shop buyback goes in with step 3.
+   - *Recommended default:* Companions stay in the castle at first and comment on the village when you return. Walking with you is a later option.
 8. **Dress and polish.** Cloak and outfit shops, final art and assets, map and journal pages.
+   - *Recommended default:* One stranger at first, appearing only on the shore or square at night, with a single linked secret quest.
