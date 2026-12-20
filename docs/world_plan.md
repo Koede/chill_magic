@@ -94,6 +94,31 @@ A haunted graveyard stands **at the front of the forest**, the first thing you m
 - **Delights (optional):** a stone with Wynn's name and an epitaph about books; fresh flowers someone keeps leaving; her ghost-light sleeping as a dim blue glow when she "rests".
 - **Open:** is Wynn in the graveyard only when you are outside, or does she also follow you through the forest? Can you speak to her there about her old life, which ties into the castle's founding legends?
 
+## Corvain as a place to poke at (Forest, 20 Dec)
+The model is **Diagon Alley**: a crowded, curious alley where nearly everything reacts when you touch, hover or linger. Nothing is a required tutorial. Forest ruled out a hand-holding shop-tutorial questline; discovery stays optional. Every extra below is "you don't have to, but you could."
+
+**Design rules**
+1. **Optional choices, never gates.** Delights from the section below become small decisions: a prompt, two or three options, and a visible result. Skipping is always fine and costs nothing.
+2. **Choices stay.** A choice leaves a mark you can see later: a curled eave, a new sign, a changed window box. Corvain slowly becomes yours.
+3. **Overheard, not assigned.** Villagers talk to each other as you pass. Linger and you hear more. Some overheard talk is a quest seed that fires on the organic errand system (PR 302).
+4. **No wrong answers, no penalties.** Same as the rest of the plan.
+
+**Interactable families (fan-out)**
+- **Roofs and carpentry.** At builders' scaffolds you can add a curl to a railing, pick a roof scale colour, or hang a sign. Choices appear on the house after.
+- **Shop windows.** Every window has something to nudge: a self-stirring cauldron, a dancing cloak, a wand that follows your cursor.
+- **Street life.** Market stalls, a juggling kid, a busker, a flower seller, a fortune-teller with a teacup.
+- **Overheard conversations.** Two or three pairs of villagers per block. Eavesdrop, step in and choose a reply, or walk on.
+- **Sitting and idling.** Benches, steps, the pavilion, the dock edge. Each seat has its own view and small reaction.
+- **Pets and strays.** Cats, gulls, a crab, a seal near the docks. Feed, pet, follow.
+- **Tiny machines.** Pull cords, crank handles, bell ropes, and a lantern you can relight.
+- **Notice boards.** Notes, jokes and rumours, some pointing at the forest and shore.
+- **Weather play.** Stamp in puddles, catch rain, breathe fog.
+
+**Villager generation (tooling note)**
+Corvain needs a big cast, so crowd villagers are generated, not hand-modelled: base them on the project's existing VRoid pipeline (default VRoid models, built headlessly by script with random but seeded hair, outfit and colour). Named residents (wandmaker, seamstress, innkeeper, harbour master, the stranger) stay hand-picked and hand-written. Players can also "take over" a crowd villager's decision when they step into an overheard conversation. Generated villagers get names, a routine and two lines of overheard talk each.
+
+**Build order effect.** This changes step 2 of the build order: the alley blockout should leave socket points for interactables (scaffolds, stalls, benches, windows) from the start, so they can be filled in later without moving buildings.
+
 ## Small delights (unrequested extras, chosen to fit)
 Added on 2026-12-20 when Forest asked for cute, unexpected touches. All are small, optional and cheap. Forest can cut any.
 
