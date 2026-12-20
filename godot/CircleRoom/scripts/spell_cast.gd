@@ -218,9 +218,9 @@ func _draw_trails() -> void:
 			if a <= 0.01:
 				continue
 			var w := 1.0
-			canvas.draw_line(pts[i - 1], pts[i], Color(base.r, base.g, base.b, 0.10 * a * boost), 16.0 * w, true)
-			canvas.draw_line(pts[i - 1], pts[i], Color(base.r, base.g, base.b, 0.26 * a * boost), 8.0 * w, true)
-			canvas.draw_line(pts[i - 1], pts[i], Color(1.0, 0.97, 0.88, 0.85 * a), 2.4 * w, true)
+			canvas.draw_line(pts[i - 1], pts[i], Color(base.r, base.g, base.b, 0.16 * a * boost), 18.0 * w, true)
+			canvas.draw_line(pts[i - 1], pts[i], Color(base.r, base.g, base.b, 0.45 * a * boost), 8.0 * w, true)
+			canvas.draw_line(pts[i - 1], pts[i], Color(1.0, 0.92, 0.7, 0.85 * a), 2.4 * w, true)
 		if tr.live and pts.size() > 0:
 			var tip: Vector2 = pts[pts.size() - 1]
 			canvas.draw_circle(tip, 11.0, Color(base.r, base.g, base.b, 0.18))
