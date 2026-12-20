@@ -79,4 +79,8 @@ static func cast(room: Node3D, cam: Camera3D, id: String) -> Dictionary:
 	match id:
 		"luma":
 			return preload("res://scripts/spell_luma.gd").cast(room, cam)
+		"aperi":
+			return preload("res://scripts/spell_aperi.gd").cast(room, cam)
+		"pluvia":
+			return preload("res://scripts/spell_pluvia.gd").cast(room, cam)
 	return {"hit": null, "found": false}
