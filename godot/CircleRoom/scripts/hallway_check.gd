@@ -372,7 +372,12 @@ func uses() -> void:
 		aim(run.global_transform * (t.at as Vector3))
 		await wait(0.4)
 		ok("%s is seen and offered" % t.id, me.target == t.id and me.hint.text.contains(t.words), [me.target, me.hint.text])
-		if t.id in ["run:rail", "run:charms", "run:west"]:
+		if t.id == "run:west" and not run.run.doors.west.has("closed"):
+			# the West Wing door is the Great Stair's arch now (FWI-319): E takes you out of the hallway, so it is not pressed
+			# here (the scene would go from under this check); it is a way out that leads back
+			var door: Dictionary = load("res://scripts/castle.gd").door(run.run.doors.west.to)
+			ok("run:west goes out to a built room that leads back", ResourceLoader.exists("res://scenes/wings/entrance-hall.tscn") and door.get("to", "") == "circle/run_west" and door.get("live", false), door.get("to", ""))
+		elif t.id in ["run:rail", "run:charms", "run:west"]:
 			room.speech.text = ""
 			await tap(KEY_E)
 			var want: String = run.run.rail if t.id == "run:rail" else run.run.doors[t.id.trim_prefix("run:")].closed

@@ -1072,7 +1072,10 @@ func _event(e: Dictionary) -> void:
 	elif e.type == "sfx":
 		sfx(e.name, e.get("variants", 0), e.get("db", 0.0), e.get("rate", 1.0))
 	elif e.type == "go":
-		go(e.to)
+		if e.has("via"):
+			Castle.travel(self, e.via)
+		else:
+			go(e.to)
 
 func keep(line: String, own_voice := false) -> void:
 	if not own_voice:      # a line the room wrote itself (a web-room secret): into your journal at home as it stands
