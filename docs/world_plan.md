@@ -92,8 +92,8 @@ A haunted graveyard is **tucked into the first little clearing inside the forest
 - **Wynn's grave is here.** Wynn is the castle's gentle ghost archivist (dead two hundred years). **At night she is normally found at the graveyard.** She either goes back to her grave to sleep, or roams among the stones. By day she keeps to the Dungeon Archive as before.
 - **Schedule note:** Wynn's night routine moves from the Archive to the graveyard. This needs a routine entry and a check that the walk from the castle gates is reachable at night.
 - **Delights (optional):** a stone with Wynn's name and an epitaph about books; fresh flowers someone keeps leaving; her ghost-light sleeping as a dim blue glow when she "rests".
-- **Wynn can follow you into the forest** (Forest's message was cut off after "Wynn can"; I read it as her being free to come along, to be confirmed). Proposed: she joins as an optional ghost companion at night, glows as a soft blue light on the path, and returns to her grave to rest at dawn.
-- **Open:** the sentence Forest started, and can you speak to her there about her old life, which ties into the castle's founding legends?
+- **Wynn can walk with you** (Forest, 20 Dec). At night she can join you as a ghost companion through the forest, glowing as a soft blue light on the path, and she returns to her grave to rest at dawn. This also answers open question 7 for her: she is the first companion allowed outside the castle.
+- **Open:** can you speak to her at the grave about her old life, which ties into the castle's founding legends? Does she react differently to the forest creatures, which are ghostly too?
 
 ## Corvain as a place to poke at (Forest, 20 Dec)
 The model is **Diagon Alley**: a crowded, curious alley where nearly everything reacts when you touch, hover or linger. Nothing is a required tutorial. Forest ruled out a hand-holding shop-tutorial questline; discovery stays optional. Every extra below is "you don't have to, but you could."
