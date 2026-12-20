@@ -85,6 +85,37 @@ The village follows the castle's existing day/night cycle. The shore's tides are
 | Sound | `shared/rooms.js` soundscape presets (web), Godot ambience | New presets: forest rain, village square, harbour gulls and bells, shore surf and foghorn. |
 | Lore | `docs/lore/countryside-map.md` | Already has the cliff path, Hollow Cove, Gull Rock Light, Greyhollow. See open question 1. |
 
+## Small delights (unrequested extras, chosen to fit)
+Added on 2026-12-20 when Forest asked for cute, unexpected touches. All are small, optional and cheap. Forest can cut any.
+
+**Corvain**
+- **Lantern lighter.** At dusk a kid with a long pole lights the alley lanterns one by one, walking down the corkscrew ahead of you. At dawn they snuff them.
+- **Shop cats.** Each shop has a cat or gull with a favourite spot that moves through the day. Feed the inn cat and it follows you to the courtyard.
+- **Shop bells and signs.** Every door has its own bell sound and a painted sign with a tiny joke. The wand shop sign reads "Please do not wave anything."
+- **Rain shelter.** In heavy rain, villagers share umbrellas and awnings, and the inn windows steam up.
+- **The pavilion bench.** Sitting there at dusk lets you watch the lighthouse light come on. Elenwë, if she is with you, leans on your shoulder.
+- **Fitting room.** The seamstress lets Elenwë spin in each new outfit, and remembers the one you liked best.
+- **Inn soup.** The inn serves a soup of the day. It heals nothing, because you never lose anything, but it is lovely.
+- **Postcards.** A rack at the inn sells postcards of places you have visited. They go on your bedroom wall.
+
+**Forest**
+- **Wisp lanterns.** A befriended wisp (one you spared) lights a path for you as a tiny lantern. Sparing is allowed, per the calm combat default.
+- **Mushroom rings.** Fairy rings that play a faint chime when you step inside. Stand in one at night and pixies dance.
+- **Trail notes.** Little notes pinned to trees from earlier castle students, with doodles. They hint at hidden spots.
+- **Mossy benches with a view.** Sit to rest. Each has a different glimpse of the sea.
+- **Leshen's gift.** After beating the leshen, antlers on the trail's tree markers bloom, as if it approves. Faint, but you will see it.
+
+**Shore**
+- **Tide marks.** Chalk marks left by the harbour master show when the tide will next turn. A small kindness for impatient players.
+- **Message in a bottle.** One bottle a tide, each holding a short story or a hint. Collect them in the journal.
+- **Footprints.** At low tide you see the stranger's boot prints before you meet them.
+- **Sand sketches.** Draw with a stick in the wet sand. The next tide takes it away.
+
+**Systems**
+- **Coin jar.** A jar in your bedroom shows your coins. It fills visibly.
+- **Corvain stamp.** Each shop stamps a little card, and a full card earns a free outfit accessory from the seamstress.
+- **Weather moods.** Fog gives quiet music, rain gives a warmer inn, and clear nights bring stars and the lighthouse beam.
+
 ## Open questions
 Each has a recommended default, proposed on 2026-12-20 for Forest to approve or change. None of these are decisions yet.
 
