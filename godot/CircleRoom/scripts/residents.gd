@@ -535,10 +535,25 @@ func _talk_label(id: String) -> String:
 func _input(ev: InputEvent) -> void:
 	if not own_key or not (ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_E):
 		return
+	if _wing_busy():
+		return
 	var near := _near_in_front()
 	if near != "":
 		talk(near)
 		get_viewport().set_input_as_handled()
+
+## In a wing the room's own things (a seat, a book, a lamp chain) have the E key first, as they do in the walker (hands
+## before talk): nothing is said to you while one is faced, a seat is taken, a page is open or a film is running, so a
+## resident standing in front of a window seat no longer swallows the E that would sit you down or get you up again.
+func _wing_busy() -> bool:
+	var w = room.get("player")
+	if w == null:
+		return false
+	if int(w.get("target") if w.get("target") != null else -1) >= 0:
+		return true
+	if not w.seat.is_empty() or not w.ride.is_empty() or w.held:
+		return true
+	return room.panel.visible
 
 func _near_in_front() -> String:
 	var cam := get_viewport().get_camera_3d()

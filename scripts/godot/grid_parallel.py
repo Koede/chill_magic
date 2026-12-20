@@ -116,11 +116,15 @@ def command_for(name: str) -> list:
     return command + ["--", *flags]
 
 
+# the walks of the whole castle (every door of every room) and of the hallway take longer than a quarter of an hour on a small machine
+LONG = ("castle", "hallwaytest")
+
+
 def run(name: str, round_: int) -> tuple[str, int, list]:
     direct = "--direct" in sys.argv
     try:
         result = subprocess.run(command_for(name), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                timeout=900 if direct or name in ("web", "paritylist", "layout") else None)      # in the grid, grid_run keeps the time
+                                timeout=(3600 if name in LONG else 900) if direct or name in ("web", "paritylist", "layout") else None)      # in the grid, grid_run keeps the time
     except subprocess.TimeoutExpired:
         return name, 0, [(1, "stopped without finishing (timeout)")]
     out = result.stdout + ("\n" + result.stderr if direct else "")      # the engine's own errors come on the other stream

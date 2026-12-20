@@ -57,11 +57,11 @@ ROOMS = {
           (3.0, 1.6, 0.3, "look down through the louvres",
            "The whole Bell Gallery below you, ropes and all, and the five bells close enough to touch: Tom, Agnes, Little Ned, the Brothers. They hum faintly in the draught, waiting to be told what to play.", None)]),
  # ---- 2. behind the oilskin pegs in the Gull Turret: a game left in the middle three hundred years ago
- "adjourned-game": dict(title="The Adjourned Game", kind="halls", W=2.6, D=3.8, H=2.6, at=[40.4, 7.6, 2.0], hidden=True, spawn=(1.3, 2.7, 0.0),
+ "adjourned-game": dict(title="The Adjourned Game", kind="halls", W=2.6, D=4.4, H=2.6, at=[40.4, 7.6, 2.0], hidden=True, spawn=(1.3, 3.3, 0.0),
   where="Inside the thickness of the Gull Turret's wall, over the sea",
   intro="A bay in the thickness of the oldest wall, ending in a slit window full of sea. A stone ledge with twelve hollows and two bowls worn into it by three centuries of thumbs, sea-glass marbles in the hollows, a chalk tally on the wall, and somebody's stool pushed back as if they will be right back.",
   floor="#4a5040", wall="#6e6c5e", doors=[],
-  props=[F("stone board", 1.3, 1.65, 2.3, 0.55, 0.78, "#6a665c")] + L((0.4, 3.2)),
+  props=[F("stone board", 1.3, 1.65, 2.3, 0.55, 0.78, "#6a665c")] + L((0.4, 3.8)),
   windows=[("n", 1.3, 0.5)],
   things=[(round(0.47 + k * 0.33, 2), 0.82, 1.84, f"hollow {k + 1}: sow its marbles", "", None) for k in range(6)] + [
           (1.3, 0.95, 2.6, "set them up again", "", None),
@@ -176,7 +176,7 @@ WAYS = [
      {"kind": "jib", "at": [1.0, 4.4], "face": 180, "wide": 0.8, "high": 1.8, "color": [0.24, 0.26, 0.2],
       "find": "pull down the one empty oilskin peg", "go": "slip in behind the oilskins",
       "opens": "The peg nobody hangs a coat on, polished bright by thumbs, pulls down like a lever. The board of pegs swings in with every oilskin on it, and there is a stool behind it, pushed back."},
-     back([1.3, 3.8], 180),
+     back([1.3, 4.4], 180),
      "The Bay Behind the Oilskins", "Found the bay behind the oilskin pegs in the Gull Turret, where a game has been adjourned for three hundred years.",
      "Oilskins brush your face, smelling of salt and tar, and then there is only the sound of the sea in the wall.",
      "A stone bay full of sea-light. The marbles are where somebody left them. It is your move."),

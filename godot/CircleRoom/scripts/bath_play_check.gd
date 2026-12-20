@@ -44,7 +44,10 @@ func _ready() -> void:
 	for who in b.folk:
 		var label := "talk to " + ("Elenwë" if who == "elenwe" else "Wynn")
 		var p: Vector3 = b.folk[who].position
-		var from := Vector2(p.x, p.z) + (Vector2(3.2, 3.5) - Vector2(p.x, p.z)).normalized() * 1.3
+		# step back on the side away from the other one: in the tub the two stand barely half a metre apart, and from the
+		# middle of the room the one behind the other is hidden by the one in front
+		var other: Vector3 = b.folk["second" if who == "elenwe" else "elenwe"].position
+		var from := Vector2(p.x, p.z) + (Vector2(p.x - other.x, p.z - other.z)).normalized() * 1.3
 		if await face_to(from, label):
 			await key(KEY_E)
 			var first: String = b.use.note.text

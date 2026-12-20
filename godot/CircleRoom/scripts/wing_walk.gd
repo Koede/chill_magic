@@ -598,7 +598,10 @@ func _look_library() -> int:
 			continue
 		var to := thing_pos(i) - position
 		var d := to.length()
-		if d > t.range:
+		# how far a thing is in reach: from your eye, but a thing lying low (the brass foxes by the hearth, 0.3 m up, range 1.4)
+		# is not made out of reach by your eye being a metre and a half above it: the first metre of height is free, so you can
+		# stand a comfortable arm's length away instead of pressed against the hearth
+		if Vector3(to.x, maxf(absf(to.y) - 1.0, 0.0), to.z).length() > t.range:
 			continue
 		var facing := ahead.dot(to / maxf(d, 0.001))
 		if facing < (0.4 if t.wide else 0.62):

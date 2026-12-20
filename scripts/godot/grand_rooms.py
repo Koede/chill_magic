@@ -22,11 +22,12 @@ GRAND = {   # room: (sx, sz, H)
     "infirmary": (1.3, 1.4, 4.2),
     "laundry": (1.3, 1.3, 4.0),
     "boathouse": (1.3, 1.3, 4.0),
-    "headmaster": (1.25, 1.3, 4.4),
-    "bindery": (1.3, 1.3, 4.0),
     "cloister-walk": (1.0, 1.3, 4.6),
     "west-corridor": (1.0, 1.35, 4.4),
 }
+# not enlarged: the Bindery and the Headmaster's Office, whose shells and furniture are hand-built to their own size
+# (scripts/wing_bindery.gd, wing_headmaster.gd: cfg L/W/H and every piece placed in metres), so a bigger room would leave
+# their walls and floor standing in one corner of it.
 # left snug on purpose: the undercroft, common room, the candle and lamp alcoves, post room, cove hut, the study, Elenwe's room,
 # the attic, the closets, nooks and secret squeezes.
 
