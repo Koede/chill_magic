@@ -23,7 +23,7 @@ const ROOMS := ["observatory", "potion-lab", "greenhouse", "garden", "library", 
 	"portrait-hall", "candle-alcove", "east-hall", "lamp-alcove", "undercroft",
 	"whispering-passage", "hall-of-hours", "cartographers-room", "crooked-stair", "clerestory-walk", "owl-loft", "bell-gallery", "gull-turret", "pillar-hall", "drip-passage",
 	"copyists-chute", "trimmers-cell", "cartographers-closet", "ringers-nook", "green-room",
-	"tune-barrel", "adjourned-game", "playhouse", "vine-house", "cove-lamp", "seal-slip", "tube-exchange", "hour-bay", "weather-bellows"]    # the last nine: the hidden rooms, reached only by hidden ways (hidden_rooms.py, milestone 4); the last ten: the labyrinth overhaul (labyrinth_rooms.py); before them five: the halls round the Entrance Hall (hub_rooms.py); before them the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
+	"tune-barrel", "adjourned-game", "playhouse", "vine-house", "cove-lamp", "seal-slip", "tube-exchange", "hour-bay", "weather-bellows", "corvain"]    # corvain: the village (scripts/godot/make_village.py, built at run time by wing_corvain.gd); before it the last nine: the hidden rooms, reached only by hidden ways (hidden_rooms.py, milestone 4); the last ten: the labyrinth overhaul (labyrinth_rooms.py); before them five: the halls round the Entrance Hall (hub_rooms.py); before them the last four: the tower landings (phase_rooms.py); the first thirteen: scripts/godot/phase_rooms.py (build plan P20 to P34)
 ## web doors that lead out of the ported rooms: these bring you back to the circle room
 const EXITS := {"observatory": ["headmaster"], "potion-lab": ["headmaster", "towers"], "greenhouse": ["headmaster", "towers"],
 	"garden": ["tree-court"], "library": ["entrance-hall", "circle"], "entrance-hall": ["circle"],
@@ -66,6 +66,7 @@ const AMBIENT := {
 	"founders-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"washing-court": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"sea-terrace": {"": [["../sea_surf_distant", -12.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
+	"corvain": {"": [["../sea_surf_distant", -13.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -14.0]], "rain_steady": [["rain/rain_ambient_steady", -10.0]], "rain_storm": [["rain/rain_ambient_storm", -8.0], ["../wind_storm", -15.0]]},
 	"cliff-garden": {"": [["../sea_surf_distant", -14.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	"moonwell-pavilion": {"": [["../sea_surf_distant", -16.0]], "rain_drizzle": [["rain/rain_ambient_drizzle", -15.0]], "rain_steady": [["rain/rain_ambient_steady", -11.0]], "rain_storm": [["rain/rain_ambient_storm", -9.0], ["../wind_storm", -16.0]]},
 	# the thirteen phase rooms (P20-P34): no moods of their own, so one bed each that starts with the room
@@ -125,7 +126,7 @@ const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/
 	"tree-court": ["../footstep_rug_%d", 4], "apiary-court": ["../footstep_rug_%d", 4], "cloister-walk": ["foley/footstep_stone_%d", 5],
 	"west-corridor": ["foley/footstep_stone_%d", 5], "lantern-alcoves": ["foley/footstep_stone_%d", 5], "herb-garth": ["../footstep_rug_%d", 4],
 	"orchard-court": ["../footstep_rug_%d", 4], "founders-court": ["foley/footstep_stone_%d", 5], "washing-court": ["foley/footstep_stone_%d", 5],
-	"sea-terrace": ["foley/footstep_stone_%d", 5], "cliff-garden": ["../footstep_rug_%d", 4], "moonwell-pavilion": ["foley/footstep_stone_%d", 5],
+	"sea-terrace": ["foley/footstep_stone_%d", 5], "corvain": ["foley/footstep_stone_%d", 5], "cliff-garden": ["../footstep_rug_%d", 4], "moonwell-pavilion": ["foley/footstep_stone_%d", 5],
 	# the rooms added since, by their floors (stone and flags; boards; soft ground and carpet): what a room's style does not make itself
 	"adjourned-game": ["foley/footstep_stone_%d", 5], "bell-gallery": ["foley/footstep_stone_%d", 5], "candle-alcove": ["foley/footstep_stone_%d", 5],
 	"cartographers-closet": ["foley/footstep_stone_%d", 5], "cartographers-room": ["foley/footstep_stone_%d", 5],
