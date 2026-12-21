@@ -348,6 +348,10 @@ func _terrain() -> void:
 			var kind := K[a]
 			if kind != 1 and (K[a + 1] == 1 or K[a + nn] == 1 or K[a + nn + 1] == 1):
 				kind = 1         # the paving wins at its edges
+			# a steep cell is always rock: where the street meets the Lantern Well's wall the paving used to leak down in rows of
+			# sawteeth (the known seam on the well's north side)
+			if maxf(maxf(H[a], H[a + 1]), maxf(H[a + nn], H[a + nn + 1])) - minf(minf(H[a], H[a + 1]), minf(H[a + nn], H[a + nn + 1])) > 2.2:
+				kind = 2
 			var q := PackedInt32Array([a, a + 1, a + nn, a + 1, a + nn + 1, a + nn])
 			match kind:
 				0: i0.append_array(q)
