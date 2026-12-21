@@ -32,7 +32,6 @@ const HAIRS := ["#2b1b12", "#4a2e1c", "#6b4226", "#a86b32", "#d6a85c", "#e6d3a3"
 const CLOTHS := ["#2F6470", "#5A2F2A", "#B98A3C", "#7FA39A", "#A98857", "#C8998D", "#C9A86A", "#3B4046", "#8A6A4E", "#4F6238", "#E6DCC6", "#7A4B2E"]   # the art direction palette (2.2): wall, accent and timber families, all muted
 const TROUSERS := ["#2E241D", "#4E3F35", "#2F3134", "#3B4046", "#5A2F2A", "#26372A"]
 const SKINS := [Color(1.0, 0.93, 0.88), Color(0.95, 0.82, 0.7), Color(0.85, 0.68, 0.52), Color(0.68, 0.5, 0.36), Color(0.5, 0.35, 0.26)]
-const PROPS := ["none", "basket", "parcel", "lantern", "umbrella", "wizard_hat", "scarf"]
 const TEMPERS := ["curious", "gossipy", "brisk", "dreamy", "grumpy", "cheerful"]
 ## What each temper says, two lines each (overheard by lingering) and what they offer when you take over.
 const LINES := {
@@ -66,35 +65,135 @@ static var _prop_meshes := {}      # prop -> Array of [Mesh, Transform3D, Materi
 
 ## ---- paper villagers --------------------------------------------------------------------------------------------------
 
-## A villager, rolled from a seed: always the same person for the same seed.
-static func roll(seed_: int) -> Dictionary:
+## Two uniform draws averaged: most results sit mid-range, the extremes still turn up (art direction 8).
+static func _mid(r: RandomNumberGenerator, lo: float, hi: float) -> float:
+	return lo + (hi - lo) * (r.randf() + r.randf()) * 0.5
+
+const DYED := ["#7FA39A", "#C8998D", "#B98A3C", "#2F6470"]          # sea-glass, rose, mustard, teal
+const NATURAL_HAIR := ["#1a1a22", "#2b1b12", "#4a2e1c", "#6b4226", "#7a2a22", "#a86b32", "#d6a85c", "#e6d3a3"]
+const ELDER_HAIR := ["#8a8a8a", "#d8d8d8", "#e8e8e8"]
+const HATS := ["wizard_hat", "cap", "sou_wester"]
+const CARRIES := ["basket", "parcel", "lantern", "umbrella", "bread"]
+const IDLES := ["lean", "sway", "look_around", "peer_at_stalls", "stretch", "fidget", "watch_sky", "tap_foot"]
+const QUIRKS := ["talks to gulls", "reads while walking", "hums", "counts coins"]
+const LAYERS := ["shirt", "vest", "coat", "apron", "shawl", "oilskin"]
+const WILDCARDS := ["very_tall", "twin", "parrot", "giant_loaf"]
+
+## A villager, rolled from a seed: always the same person for the same seed. `avoid` is the neighbours' specs: when two of body, top colour,
+## hair colour, hat or height class match one of them, that value is redrawn (up to 3 tries), so neighbours never share a look.
+static func roll(seed_: int, avoid := []) -> Dictionary:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_
-	var name_ := "%s %s" % [FIRST[r.randi() % FIRST.size()], LAST[r.randi() % LAST.size()]]
+	var spec := _draw(r, seed_)
+	for n in avoid:
+		for attempt in 3:
+			var same := _same(spec, n)
+			if same.size() < 2:
+				break
+			for k in same:
+				_redraw(r, spec, k)
+	_finish(r, spec)
+	return spec
+
+static func _hclass(h: float) -> int:
+	return 0 if h < 1.65 else (1 if h < 1.78 else 2)
+
+static func _same(a: Dictionary, b: Dictionary) -> Array:
+	var out := []
+	for k in ["base", "cloth", "hair", "hat"]:
+		if a[k] == b[k] and str(a[k]) != "":
+			out.append(k)
+	if _hclass(a.height) == _hclass(b.height):
+		out.append("height")
+	return out
+
+static func _redraw(r: RandomNumberGenerator, spec: Dictionary, k: String) -> void:
+	match k:
+		"base": spec.base = BASES[r.randi() % BASES.size()]
+		"cloth": spec.cloth = CLOTHS[r.randi() % CLOTHS.size()]
+		"hair": spec.hair = _hair(r, spec.elder)
+		"hat": spec.hat = HATS[r.randi() % HATS.size()] if spec.hat == "" else ""
+		"height": spec.height = snappedf(_mid(r, 1.52, 1.92), 0.01)
+
+static func _hair(r: RandomNumberGenerator, elder: bool) -> String:
+	if elder:
+		return ELDER_HAIR[r.randi() % ELDER_HAIR.size()]
+	if r.randf() < 0.2:
+		return DYED[r.randi() % DYED.size()]
+	return NATURAL_HAIR[r.randi() % NATURAL_HAIR.size()]
+
+static func _draw(r: RandomNumberGenerator, seed_: int) -> Dictionary:
+	var elder := r.randf() < 0.28                 # at least 1 in 4 visibly older
 	var temper: String = TEMPERS[r.randi() % TEMPERS.size()]
-	var prop: String = PROPS[r.randi() % PROPS.size()]
-	var lines: Array = LINES[temper].duplicate()
+	var layers := LAYERS.duplicate()
+	for i in range(layers.size() - 1, 0, -1):          # seeded shuffle (Array.shuffle uses the global generator)
+		var j := r.randi() % (i + 1)
+		var tmp = layers[i]
+		layers[i] = layers[j]
+		layers[j] = tmp
 	var spec := {
 		"id": "crowd_%d" % seed_,
 		"seed": seed_,
-		"name": name_,
+		"name": "%s %s" % [FIRST[r.randi() % FIRST.size()], LAST[r.randi() % LAST.size()]],
 		"role": "villager of Corvain",
 		"crowd": true,
+		"elder": elder,
 		"base": BASES[r.randi() % BASES.size()],
-		"height": snappedf(r.randf_range(1.5, 1.92), 0.01),
-		"build": snappedf(r.randf_range(0.92, 1.12), 0.01),
-		"hair": HAIRS[r.randi() % HAIRS.size()],
+		"height": snappedf(_mid(r, 1.52, 1.92) - (0.04 if elder else 0.0), 0.01),
+		"build": snappedf(_mid(r, 0.84, 1.22), 0.01),
+		"stoop": 0.0,
 		"cloth": CLOTHS[r.randi() % CLOTHS.size()],
+		"accent": CLOTHS[r.randi() % CLOTHS.size()],
 		"trousers": TROUSERS[r.randi() % TROUSERS.size()],
+		"layers": layers.slice(0, 2 + r.randi() % 3),
 		"skin": r.randi() % SKINS.size(),
-		"prop": prop,
 		"temper": temper,
-		"lines": lines,
-		"made": [],              # the choices you made as this villager: {option, at_hour}
+		"lines": LINES[temper].duplicate(),
+		"speed": snappedf(r.randf_range(0.6, 1.1), 0.01),
+		"idle": IDLES[r.randi() % IDLES.size()],
+		"quirk": QUIRKS[r.randi() % QUIRKS.size()] if r.randf() < 0.1 else "",
+		"wildcard": WILDCARDS[r.randi() % WILDCARDS.size()] if r.randf() < 0.05 else "",
+		"made": [],
 		"partner": "",
 	}
-	spec["schedule"] = _schedule(r, prop)
+	spec["hair"] = _hair(r, elder)
+	spec["hat"] = HATS[r.randi() % HATS.size()] if r.randf() < 0.2 else ""
+	spec["carry"] = CARRIES[r.randi() % CARRIES.size()] if r.randf() < 1.0 / 6.0 else ""
 	return spec
+
+static func _finish(r: RandomNumberGenerator, spec: Dictionary) -> void:
+	if spec.elder:
+		spec.speed = minf(spec.speed, 0.8)
+		spec.stoop = snappedf(r.randf_range(0.05, 0.2), 0.01)
+	match spec.wildcard:
+		"very_tall":
+			spec.height = snappedf(r.randf_range(1.98, 2.08), 0.01)
+			spec.lines = ["Yes, the doorframes and I have an understanding.", "The best view in Corvain is from up here. The worst is of everyone's hair partings."]
+		"parrot":
+			spec.elder = true
+			spec.hair = ELDER_HAIR[r.randi() % ELDER_HAIR.size()]
+			spec.carry = "parrot"
+			spec.lines = ["Say hello, Admiral. He only swears at the harbour master.", "Admiral has opinions about the weather. Loud ones."]
+		"giant_loaf":
+			spec.height = snappedf(r.randf_range(1.2, 1.35), 0.01)      # a child: the one under-eighteen on the street
+			spec.carry = "giant_loaf"
+			spec.hat = ""
+			spec.lines = ["It was this big when they gave it to me. I am going to eat all of it.", "Do not tell the baker. He said it was for the whole street."]
+		"twin":
+			spec["twin_of"] = ""                         # populate() copies the previous villager's look onto this one
+	spec["props"] = _props(spec)
+	spec["prop"] = spec.carry if spec.carry != "" else "none"      # the carried thing, for errands and the prompt
+	spec["schedule"] = _schedule(r, spec.prop)
+
+static func _props(spec: Dictionary) -> Array:
+	var out := []
+	if spec.carry != "":
+		out.append(spec.carry)
+	if spec.hat != "":
+		out.append(spec.hat)
+	if "shawl" in spec.layers or "oilskin" in spec.layers:
+		out.append("scarf")
+	return out
 
 ## Hours -> what they do. Every villager has a morning errand, a midday browse or sit, an afternoon chat and goes home at dusk.
 static func _schedule(r: RandomNumberGenerator, prop: String) -> Array:
@@ -152,9 +251,10 @@ static func _recolour(inst: Node3D, spec: Dictionary) -> void:
 				_mats[key] = mat
 			mi.set_surface_override_material(s, _mats[key])
 
-static func _prop_parts(prop: String) -> Array:
-	if _prop_meshes.has(prop):
-		return _prop_meshes[prop]
+static func _prop_parts(prop: String, accent := Color(0.7, 0.2, 0.25)) -> Array:
+	var ck := prop + accent.to_html()
+	if _prop_meshes.has(ck):
+		return _prop_meshes[ck]
 	var parts := []
 	var mat := func(c: Color) -> StandardMaterial3D:
 		var m := StandardMaterial3D.new()
@@ -214,45 +314,87 @@ static func _prop_parts(prop: String) -> Array:
 			brim.height = 0.015
 			brim.radial_segments = 12
 			brim.rings = 1
-			parts.append([h, Transform3D(Basis(), Vector3(0, 0.2, 0)), mat.call(Color(0.22, 0.2, 0.4))])
-			parts.append([brim, Transform3D(Basis(), Vector3(0, 0.04, 0)), mat.call(Color(0.22, 0.2, 0.4))])
+			parts.append([h, Transform3D(Basis(), Vector3(0, 0.2, 0)), mat.call(accent.darkened(0.3))])
+			parts.append([brim, Transform3D(Basis(), Vector3(0, 0.04, 0)), mat.call(accent.darkened(0.3))])
+		"cap":
+			var cp := SphereMesh.new()
+			cp.radius = 0.1
+			cp.height = 0.12
+			cp.radial_segments = 10
+			cp.rings = 4
+			parts.append([cp, Transform3D(Basis(), Vector3(0, 0.1, 0)), mat.call(accent.darkened(0.15))])
+		"sou_wester":
+			var sw := CylinderMesh.new()
+			sw.top_radius = 0.1
+			sw.bottom_radius = 0.17
+			sw.height = 0.14
+			sw.radial_segments = 10
+			sw.rings = 1
+			parts.append([sw, Transform3D(Basis(), Vector3(0, 0.1, 0.0)), mat.call(Color(0.78, 0.62, 0.2))])
+		"bread":
+			var bl := CapsuleMesh.new()
+			bl.radius = 0.06
+			bl.height = 0.4
+			bl.radial_segments = 8
+			bl.rings = 2
+			parts.append([bl, Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(0, -0.1, -0.1)), mat.call(Color(0.7, 0.5, 0.26))])
+		"giant_loaf":
+			var gl := CapsuleMesh.new()
+			gl.radius = 0.13
+			gl.height = 0.85
+			gl.radial_segments = 10
+			gl.rings = 3
+			parts.append([gl, Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(0, -0.05, -0.15)), mat.call(Color(0.74, 0.52, 0.26))])
+		"parrot":
+			var pb := SphereMesh.new()
+			pb.radius = 0.07
+			pb.height = 0.15
+			pb.radial_segments = 8
+			pb.rings = 4
+			var tl := CylinderMesh.new()
+			tl.top_radius = 0.02
+			tl.bottom_radius = 0.01
+			tl.height = 0.22
+			tl.radial_segments = 5
+			tl.rings = 1
+			parts.append([pb, Transform3D(Basis(), Vector3(0, 0.0, 0)), mat.call(Color(0.7, 0.12, 0.1))])
+			parts.append([tl, Transform3D(Basis(Vector3(1, 0, 0), 2.6), Vector3(0, -0.12, 0.07)), mat.call(Color(0.1, 0.45, 0.5))])
 		"scarf":
 			var t := TorusMesh.new()
 			t.inner_radius = 0.06
 			t.outer_radius = 0.12
 			t.rings = 10
 			t.ring_segments = 6
-			parts.append([t, Transform3D(Basis(), Vector3(0, 0, 0)), mat.call(Color(0.7, 0.2, 0.25))])
-	_prop_meshes[prop] = parts
+			parts.append([t, Transform3D(Basis(), Vector3(0, 0, 0)), mat.call(accent)])
+	_prop_meshes[ck] = parts
 	return parts
 
 ## Props hang on the figure's bones: baskets and lanterns in the right hand, umbrellas too, hats and scarves on the head and neck.
-static func _attach_prop(fig: Node3D, prop: String) -> void:
-	if prop == "none":
-		return
+static func _attach_prop(fig: Node3D, prop: String, accent: Color) -> void:
 	var sk: Skeleton3D = null
-	for s in fig.find_children("*", "Skeleton3D", true, false):
-		sk = s
+	for n in fig.find_children("*", "Skeleton3D", true, false):
+		sk = n
 		break
 	if sk == null:
 		return
 	var bone := "J_Bip_R_Hand"
-	if prop == "wizard_hat":
+	if prop in ["wizard_hat", "cap", "sou_wester"]:
 		bone = "J_Bip_C_Head"
 	elif prop == "scarf":
 		bone = "J_Bip_C_Neck"
+	elif prop == "parrot":
+		bone = "J_Bip_R_Shoulder"
 	if sk.find_bone(bone) < 0:
 		return
 	var att := BoneAttachment3D.new()
 	att.name = "Prop_" + prop
 	att.bone_name = bone
 	sk.add_child(att)
-	for p in _prop_parts(prop):
+	for p in _prop_parts(prop, accent):
 		var mi := MeshInstance3D.new()
 		mi.mesh = p[0]
 		mi.material_override = p[2]
-		var t: Transform3D = p[1]
-		mi.transform = t
+		mi.transform = p[1]
 		if bone == "J_Bip_C_Head":
 			mi.position += Vector3(0, 0.1, 0)
 		att.add_child(mi)
@@ -300,16 +442,29 @@ func spawn(spec: Dictionary, at: Vector3) -> Node3D:
 	fig.set_meta("resident", spec)           # residents.gd reads name/role/lines/tone from this
 	fig.set_meta("crowd", true)
 	spec["tone"] = str(spec.temper)
-	_attach_prop(fig, str(spec.prop))
+	for pr in spec.props:
+		_attach_prop(fig, str(pr), Color.html(spec.accent))
+	if spec.stoop > 0.0:
+		_stoop(fig, float(spec.stoop))
 	var idle := Node.new()
 	idle.set_script(IdleScript)
 	fig.add_child(idle)
 	idle.host = _noroute
 	idle.home = at
+	idle.speed = float(spec.speed)
 	idle.wander = 1.0                        # nonzero switches npc_idle's walker on; _pick() gets no route, so only the crowd sends it
 	parent_node.add_child(fig)
 	villagers.append(fig)
 	return fig
+
+## An older villager leans forward a little: the spine's rest pose is tipped (npc_idle adds its breathing on top of the rest pose).
+static func _stoop(fig: Node3D, amount: float) -> void:
+	for n in fig.find_children("*", "Skeleton3D", true, false):
+		var sk: Skeleton3D = n
+		var i := sk.find_bone("J_Bip_C_Spine")
+		if i >= 0:
+			sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i) * Quaternion(Vector3(1, 0, 0), amount))
+		return
 
 func idle_of(v: Node3D) -> Node:
 	for c in v.get_children():
@@ -318,18 +473,26 @@ func idle_of(v: Node3D) -> Node:
 	return null
 
 ## n villagers from `seed`, chat-partnered in pairs, standing at the first socket for what they do at the current hour.
-func populate(n: int, seed_ := 1) -> Array:
+func populate(n: int, seed_ := 2207) -> Array:
 	_rng.seed = seed_
 	var out := []
+	var specs := []
 	for i in n:
-		var spec := roll(seed_ * 1000 + i)
+		var near := specs.slice(maxi(0, specs.size() - 2))      # the two before it stand next to it in the sockets
+		var spec := roll(seed_ * 1000 + i, near)
+		if spec.wildcard == "twin" and not specs.is_empty():
+			var t: Dictionary = specs[-1].duplicate(true)       # twins dressed alike: same look, own name and seed
+			for k in ["base", "height", "build", "cloth", "accent", "trousers", "hair", "hat", "carry", "props", "skin", "elder", "stoop", "layers"]:
+				spec[k] = t[k]
+			spec["twin_of"] = t.id
+			spec.name = "%s %s" % [FIRST[spec.seed % FIRST.size()], t.name.get_slice(" ", 1)]
 		var v := spawn(spec, _spot_for(act_at(spec, hour), i, spec))
 		if v != null:
 			out.append(v)
-	var chatters := out
-	for i in range(0, chatters.size() - 1, 2):
-		var a: Dictionary = chatters[i].get_meta("resident")
-		var b: Dictionary = chatters[i + 1].get_meta("resident")
+			specs.append(spec)
+	for i in range(0, out.size() - 1, 2):
+		var a: Dictionary = out[i].get_meta("resident")
+		var b: Dictionary = out[i + 1].get_meta("resident")
 		a.partner = b.id
 		b.partner = a.id
 	set_hour(hour)
@@ -460,7 +623,7 @@ func _doing_text(spec: Dictionary) -> String:
 	match str(spec.get("doing", "")):
 		"browse": return "browsing the stalls"
 		"chat": return "chatting"
-		"carry": return "on an errand with a %s" % spec.prop
+		"carry": return "on an errand with a %s" % spec.prop.replace("_", " ")
 		"sit": return "resting on a bench"
 	return "about"
 

@@ -2,7 +2,9 @@
 
 Code: `godot/CircleRoom/scripts/crowd.gd`. Check: `godot --headless --path . res://scenes/crowd_check.tscn` (run once with `--import` first).
 
-**What it does.** Rolls seeded villagers over the 13 VRoid bodies already in `model/folk/` (park, thorne, abernathy, lindqvist, vane, penhallow, pike, holm, sandoval, osei, moreau, crane, vale). No new model files. Each gets a name, height 1.5 to 1.92 m, build 0.92 to 1.12, hair, top and trouser colours (art direction palette, muted), a prop (basket, parcel, lantern, umbrella, wizard hat, scarf or none), a temper, a daily schedule, and two overheard lines.
+**What it does (art direction section 8 applied).** Heights, builds and speeds come from wide mid-biased ranges; at least 1 in 4 is visibly older (grey hair, stoop, slower); 1 in 5 has dyed hair; 1 in 5 wears a hat (wizard hat, cap, sou'wester), 1 in 6 carries something; 1 in 10 has a quirk; 1 in 20 is a gentle wildcard (very tall, twins dressed alike, an old man with a parrot, a child with a giant loaf). Neighbours (the two before in socket order) never share three of body, top colour, hair, hat and height class. Default seed 2207. The 8 idle kinds and quirks are recorded on the spec; npc_idle's generic idle plays for all, so they are data for now.
+
+**Base.** Rolls seeded villagers over the 13 VRoid bodies already in `model/folk/` (park, thorne, abernathy, lindqvist, vane, penhallow, pike, holm, sandoval, osei, moreau, crane, vale). No new model files. Each gets a name, height 1.5 to 1.92 m, build 0.92 to 1.12, hair, top and trouser colours (art direction palette, muted), a prop (basket, parcel, lantern, umbrella, wizard hat, scarf or none), a temper, a daily schedule, and two overheard lines.
 
 **For the alley thread.** Give the crowd sockets: `{"browse": [{pos, face}], "chat": [...], "sit": [...], "carry": [...], "home": [...], "inn": [...], "shelter": [...]}`. After 19:00 walkers use `inn`; with `set_rain(true)` they use `shelter` (awnings). `crowd.no_spawn = [Rect2(x, z, w, d)]` (or a Callable taking a Vector3) keeps sockets out of the courtyard view cone.
 

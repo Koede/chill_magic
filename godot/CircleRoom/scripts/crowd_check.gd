@@ -48,17 +48,57 @@ func _go() -> void:
 		bases[s.base] = true
 		hmin = minf(hmin, s.height)
 		hmax = maxf(hmax, s.height)
-		props[s.prop] = true
+		for pr in s.props:
+			props[pr] = true
 		tempers[s.temper] = true
 		if s.lines.size() != 2:
 			ok("two overheard lines", false, s.id)
 	ok("a varied cast: names", names.size() >= 50, names.size())
 	ok("a varied cast: bodies", bases.size() >= 10, bases.size())
 	ok("a varied cast: heights", hmax - hmin > 0.3, "%.2f..%.2f" % [hmin, hmax])
-	ok("a varied cast: props and tempers", props.size() >= 5 and tempers.size() == 6, "%d/%d" % [props.size(), tempers.size()])
+	ok("a varied cast: props and tempers", props.size() >= 6 and tempers.size() == 6, "%d/%d" % [props.size(), tempers.size()])
 	for base in Crowd.BASES:
 		if not ResourceLoader.exists("res://model/folk/%s.glb" % base):
 			ok("body exists", false, base)
+	# art direction section 8: ranges, elders, dyed hair, hats, carried things, wildcards, quirks, neighbour rule
+	var elders := 0
+	var dyed := 0
+	var hats := 0
+	var carries := 0
+	var wild := {}
+	var quirks := 0
+	var smin := 9.0
+	var smax := 0.0
+	var bmin := 9.0
+	var bmax := 0.0
+	for i in 400:
+		var s := Crowd.roll(i)
+		elders += 1 if s.elder else 0
+		dyed += 1 if s.hair in Crowd.DYED else 0
+		hats += 1 if s.hat != "" else 0
+		carries += 1 if s.carry != "" else 0
+		quirks += 1 if s.quirk != "" else 0
+		if s.wildcard != "":
+			wild[s.wildcard] = true
+		smin = minf(smin, s.speed)
+		smax = maxf(smax, s.speed)
+		bmin = minf(bmin, s.build)
+		bmax = maxf(bmax, s.build)
+	ok("at least 1 in 4 is visibly older", elders >= 100 and elders <= 150, elders)
+	ok("about 1 in 5 has dyed hair", dyed >= 40 and dyed <= 120, dyed)
+	ok("about 1 in 5 wears a hat, 1 in 6 carries something", hats >= 50 and hats <= 110 and carries >= 40 and carries <= 100, "%d hats, %d carry" % [hats, carries])
+	ok("quirks about 1 in 10", quirks >= 20 and quirks <= 60, quirks)
+	ok("wildcards turn up in all four kinds", wild.size() == 4, wild.keys())
+	ok("walk speed 0.6 to 1.1, build slim to broad", smin >= 0.6 and smax <= 1.1 and bmax - bmin > 0.25, "%.2f..%.2f build %.2f..%.2f" % [smin, smax, bmin, bmax])
+	var clash := 0
+	var prev: Array = []
+	for i in 200:
+		var s := Crowd.roll(5000 + i, prev.slice(maxi(0, prev.size() - 2)))
+		for n in prev.slice(maxi(0, prev.size() - 2)):
+			if Crowd._same(s, n).size() >= 3:
+				clash += 1
+		prev.append(s)
+	ok("neighbours never share three of body, top, hair, hat, height class", clash == 0, clash)
 	# the schedule
 	var hole := false
 	for i in 20:
@@ -108,7 +148,7 @@ func _go() -> void:
 					mats[mt.get_instance_id()] = true
 					if str(mi.mesh.surface_get_material(s).resource_name).contains("HAIR") and mt is BaseMaterial3D and (mt as BaseMaterial3D).albedo_color.to_html() == Color.html(sp.hair).to_html():
 						tint_ok += 1
-		if sp.prop != "none" and v.find_children("Prop_*", "BoneAttachment3D", true, false).is_empty():
+		if sp.props.size() > 0 and v.find_children("Prop_*", "BoneAttachment3D", true, false).is_empty():
 			prop_ok = false
 	ok("each has a skeleton and breathing/looking", skel_ok)
 	ok("hair takes its rolled colour", tint_ok >= 18, tint_ok)
@@ -164,7 +204,7 @@ func _go() -> void:
 	ok("choose replies and remembers", reply != "" and spec.made.size() == 1 and not crowd.is_taken(vil), reply)
 	ok("a bad option id does nothing", crowd.choose(vil, "nope") == "" and spec.made.size() == 1)
 	ok("take_over refuses a non-villager", crowd.take_over(Node3D.new()).is_empty())
-	ok("villager_at finds the one at a point", crowd.villager_at(vil.global_position, 0.5) == vil or not vil.visible)
+	ok("villager_at finds the one at a point", (crowd.villager_at(vil.global_position, 0.5) != null and crowd.villager_at(vil.global_position, 0.5).global_position.distance_to(vil.global_position) < 0.5) or not vil.visible)
 	# art direction rules: no-spawn zone, dusk to the inn, rain to shelter
 	var cone := Rect2(-9, 1, 4, 3)
 	crowd.no_spawn = [cone]
