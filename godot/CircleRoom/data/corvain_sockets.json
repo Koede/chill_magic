@@ -1,0 +1,2987 @@
+{
+ "about": "Corvain's socket points (scripts/godot/make_village.py): where interactables, overheard conversations and crowd villagers go. Ids are stable for the same seed; pos is [x, y, z] in the corvain room's metres (y is the ground or the seat); yaw turns +z to face the way the thing faces (0 = facing +z). reachable: whether you can walk up to it (null for things you only look at). The 'nospawn' socket is the courtyard's 100 degree view cone: keep villagers and props out of it. kinds: bench, board, crowd, door, lighter, look, machine, nospawn, overheard, pet, puddle, scaffold, seat, view, washing, window.",
+ "houses": [
+  {
+   "id": "in_00",
+   "name": "",
+   "shop": "The Rising Loaf",
+   "door": [
+    62.59,
+    19.76,
+    39.54
+   ],
+   "side": 1,
+   "quarter": 0,
+   "floors": 2,
+   "wild": "crooked"
+  },
+  {
+   "id": "in_01",
+   "name": "",
+   "shop": "Pettigrew & Fennick, Wands",
+   "door": [
+    57.36,
+    15.65,
+    58.26
+   ],
+   "side": 1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": "mural"
+  },
+  {
+   "id": "in_02",
+   "name": "",
+   "shop": "Dog-Ear Books",
+   "door": [
+    42.11,
+    13.7,
+    59.72
+   ],
+   "side": 1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": null
+  },
+  {
+   "id": "in_03",
+   "name": "",
+   "shop": "Moonpenny Millinery",
+   "door": [
+    30.06,
+    9.8,
+    40.36
+   ],
+   "side": 1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "in_04",
+   "name": "",
+   "shop": "Mortar, Pestle & Pigeon",
+   "door": [
+    43.03,
+    7.57,
+    22.96
+   ],
+   "side": 1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": "turret"
+  },
+  {
+   "id": "in_05",
+   "name": "",
+   "shop": "",
+   "door": [
+    52.8,
+    5.56,
+    21.2
+   ],
+   "side": 1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": "turret"
+  },
+  {
+   "id": "in_06",
+   "name": "Kettle End",
+   "shop": "",
+   "door": [
+    57.78,
+    5.11,
+    21.91
+   ],
+   "side": 1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": "turret"
+  },
+  {
+   "id": "in_07",
+   "name": "",
+   "shop": "",
+   "door": [
+    62.61,
+    4.5,
+    23.84
+   ],
+   "side": 1,
+   "quarter": 3,
+   "floors": 4,
+   "wild": "narrow"
+  },
+  {
+   "id": "in_08",
+   "name": "",
+   "shop": "",
+   "door": [
+    66.45,
+    4.16,
+    26.4
+   ],
+   "side": 1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "in_09",
+   "name": "Driftwood",
+   "shop": "",
+   "door": [
+    69.92,
+    3.7,
+    29.7
+   ],
+   "side": 1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "in_10",
+   "name": "",
+   "shop": "The Drowsy Gull",
+   "door": [
+    74.3,
+    3.19,
+    37.75
+   ],
+   "side": 1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": "crooked"
+  },
+  {
+   "id": "out_00",
+   "name": "Nobody's Home (Come Back Later)",
+   "shop": "",
+   "door": [
+    57.91,
+    21.29,
+    32.36
+   ],
+   "side": -1,
+   "quarter": 0,
+   "floors": 2,
+   "wild": "turret"
+  },
+  {
+   "id": "out_01",
+   "name": "",
+   "shop": "",
+   "door": [
+    61.18,
+    20.56,
+    34.59
+   ],
+   "side": -1,
+   "quarter": 0,
+   "floors": 2,
+   "wild": "crooked"
+  },
+  {
+   "id": "out_02",
+   "name": "",
+   "shop": "Saltwick Sweets",
+   "door": [
+    65.34,
+    19.65,
+    41.61
+   ],
+   "side": -1,
+   "quarter": 0,
+   "floors": 2,
+   "wild": "mural"
+  },
+  {
+   "id": "out_03",
+   "name": "",
+   "shop": "",
+   "door": [
+    66.01,
+    18.72,
+    43.8
+   ],
+   "side": -1,
+   "quarter": 0,
+   "floors": 2,
+   "wild": "turret"
+  },
+  {
+   "id": "out_04",
+   "name": "Lobster Pot House",
+   "shop": "",
+   "door": [
+    66.01,
+    18.32,
+    48.21
+   ],
+   "side": -1,
+   "quarter": 0,
+   "floors": 2,
+   "wild": null
+  },
+  {
+   "id": "out_05",
+   "name": "Puffin Rest",
+   "shop": "",
+   "door": [
+    62.7,
+    16.52,
+    55.01
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": "mural"
+  },
+  {
+   "id": "out_06",
+   "name": "Tansy's",
+   "shop": "",
+   "door": [
+    60.85,
+    16.02,
+    57.43
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_07",
+   "name": "",
+   "shop": "",
+   "door": [
+    56.3,
+    15.37,
+    60.58
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": null
+  },
+  {
+   "id": "out_08",
+   "name": "",
+   "shop": "Thimble & Thread, Cloaks",
+   "door": [
+    52.76,
+    14.77,
+    62.05
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": "turret"
+  },
+  {
+   "id": "out_09",
+   "name": "Mended Nets",
+   "shop": "",
+   "door": [
+    46.3,
+    14.16,
+    62.36
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": "ship"
+  },
+  {
+   "id": "out_10",
+   "name": "No. 3, Please Knock",
+   "shop": "",
+   "door": [
+    40.58,
+    13.53,
+    60.78
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": "stair"
+  },
+  {
+   "id": "out_11",
+   "name": "Rosehip Cottage",
+   "shop": "",
+   "door": [
+    36.13,
+    12.88,
+    58.04
+   ],
+   "side": -1,
+   "quarter": 1,
+   "floors": 2,
+   "wild": "crooked"
+  },
+  {
+   "id": "out_12",
+   "name": "",
+   "shop": "",
+   "door": [
+    33.22,
+    11.46,
+    54.82
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_13",
+   "name": "",
+   "shop": "Fennel & Frock, Outfitters",
+   "door": [
+    31.08,
+    11.02,
+    51.78
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_14",
+   "name": "The Leaning One",
+   "shop": "",
+   "door": [
+    29.14,
+    10.32,
+    45.35
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 2,
+   "wild": "turret"
+  },
+  {
+   "id": "out_15",
+   "name": "Mrs. Finch Is Out",
+   "shop": "",
+   "door": [
+    28.96,
+    9.76,
+    41.13
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 4,
+   "wild": "narrow"
+  },
+  {
+   "id": "out_16",
+   "name": "",
+   "shop": "",
+   "door": [
+    30.06,
+    9.42,
+    35.6
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_17",
+   "name": "Low Tide Lodgings",
+   "shop": "",
+   "door": [
+    31.7,
+    8.9,
+    31.77
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": "turret"
+  },
+  {
+   "id": "out_18",
+   "name": "",
+   "shop": "Madame Tealeaf",
+   "door": [
+    33.45,
+    8.42,
+    28.84
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": "garden"
+  },
+  {
+   "id": "out_19",
+   "name": "",
+   "shop": "",
+   "door": [
+    39.1,
+    7.86,
+    23.92
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 3,
+   "wild": "stair"
+  },
+  {
+   "id": "out_20",
+   "name": "",
+   "shop": "",
+   "door": [
+    43.93,
+    7.4,
+    21.76
+   ],
+   "side": -1,
+   "quarter": 2,
+   "floors": 2,
+   "wild": "stair"
+  },
+  {
+   "id": "out_21",
+   "name": "",
+   "shop": "",
+   "door": [
+    48.37,
+    6.13,
+    20.64
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_22",
+   "name": "",
+   "shop": "",
+   "door": [
+    51.2,
+    5.66,
+    20.25
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": "mural"
+  },
+  {
+   "id": "out_23",
+   "name": "",
+   "shop": "Gull & Gunwale Chandlery",
+   "door": [
+    56.27,
+    5.12,
+    20.63
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": "turret"
+  },
+  {
+   "id": "out_24",
+   "name": "",
+   "shop": "",
+   "door": [
+    63.38,
+    4.66,
+    23.38
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_25",
+   "name": "",
+   "shop": "The Wet Hat",
+   "door": [
+    66.2,
+    4.2,
+    25.01
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_26",
+   "name": "Three Cats",
+   "shop": "",
+   "door": [
+    70.27,
+    3.67,
+    28.8
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "out_27",
+   "name": "Wren's Rest",
+   "shop": "",
+   "door": [
+    74.19,
+    3.27,
+    35.26
+   ],
+   "side": -1,
+   "quarter": 3,
+   "floors": 3,
+   "wild": null
+  },
+  {
+   "id": "hut_39",
+   "name": "Harbour Master's Hut",
+   "shop": "Harbour Master",
+   "door": [
+    112.4,
+    -3.95,
+    49.7
+   ],
+   "side": 0,
+   "quarter": 4,
+   "floors": 1,
+   "wild": null
+  }
+ ],
+ "sockets": [
+  {
+   "id": "pet_00",
+   "kind": "pet",
+   "pos": [
+    62.85,
+    21.72,
+    42.59
+   ],
+   "yaw": 1.806,
+   "animal": "canary",
+   "note": "a canary in a brass cage by a door",
+   "reachable": null
+  },
+  {
+   "id": "seat_00",
+   "kind": "seat",
+   "pos": [
+    62.3,
+    20.14,
+    40.92
+   ],
+   "yaw": 1.806,
+   "note": "a bench against The Rising Loaf's front",
+   "reachable": true
+  },
+  {
+   "id": "pet_01",
+   "kind": "pet",
+   "pos": [
+    55.33,
+    15.78,
+    58.64
+   ],
+   "yaw": 0.433,
+   "animal": "cat",
+   "note": "a cat on a doorstep",
+   "reachable": null
+  },
+  {
+   "id": "seat_01",
+   "kind": "seat",
+   "pos": [
+    58.55,
+    16.06,
+    57.05
+   ],
+   "yaw": 0.433,
+   "note": "a bench against Pettigrew & Fennick, Wands's front",
+   "reachable": true
+  },
+  {
+   "id": "seat_02",
+   "kind": "seat",
+   "pos": [
+    56.32,
+    16.1,
+    58.08
+   ],
+   "yaw": 0.433,
+   "note": "a bench against Pettigrew & Fennick, Wands's front",
+   "reachable": true
+  },
+  {
+   "id": "seat_03",
+   "kind": "seat",
+   "pos": [
+    64.38,
+    4.63,
+    25.34
+   ],
+   "yaw": 2.421,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "seat_04",
+   "kind": "seat",
+   "pos": [
+    65.41,
+    4.63,
+    26.25
+   ],
+   "yaw": 2.421,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "seat_05",
+   "kind": "seat",
+   "pos": [
+    69.95,
+    4.13,
+    30.79
+   ],
+   "yaw": 2.178,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "washing_00",
+   "kind": "washing",
+   "pos": [
+    69.74,
+    9.24,
+    30.0
+   ],
+   "yaw": 2.178,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "washing_01",
+   "kind": "washing",
+   "pos": [
+    73.48,
+    8.23,
+    36.18
+   ],
+   "yaw": 1.872,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "washing_02",
+   "kind": "washing",
+   "pos": [
+    65.08,
+    22.11,
+    38.39
+   ],
+   "yaw": -1.289,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "pet_02",
+   "kind": "pet",
+   "pos": [
+    66.19,
+    27.1,
+    56.66
+   ],
+   "yaw": -2.234,
+   "animal": "cat",
+   "note": "a cat asleep on a roof ridge",
+   "reachable": null
+  },
+  {
+   "id": "seat_06",
+   "kind": "seat",
+   "pos": [
+    49.71,
+    15.24,
+    62.92
+   ],
+   "yaw": -3.045,
+   "note": "a bench against Thimble & Thread, Cloaks's front",
+   "reachable": true
+  },
+  {
+   "id": "pet_03",
+   "kind": "pet",
+   "pos": [
+    44.9,
+    14.32,
+    62.61
+   ],
+   "yaw": 2.96,
+   "animal": "cat",
+   "note": "a cat on a doorstep",
+   "reachable": null
+  },
+  {
+   "id": "washing_03",
+   "kind": "washing",
+   "pos": [
+    41.14,
+    17.28,
+    61.76
+   ],
+   "yaw": 2.689,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "washing_04",
+   "kind": "washing",
+   "pos": [
+    33.09,
+    17.96,
+    54.7
+   ],
+   "yaw": 2.148,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "seat_07",
+   "kind": "seat",
+   "pos": [
+    28.69,
+    10.0,
+    37.86
+   ],
+   "yaw": 1.256,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "seat_08",
+   "kind": "seat",
+   "pos": [
+    28.98,
+    9.95,
+    36.99
+   ],
+   "yaw": 1.256,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "pet_04",
+   "kind": "pet",
+   "pos": [
+    31.18,
+    12.78,
+    31.53
+   ],
+   "yaw": 1.013,
+   "animal": "cat",
+   "note": "a cat on a window sill",
+   "reachable": null
+  },
+  {
+   "id": "washing_05",
+   "kind": "washing",
+   "pos": [
+    34.94,
+    14.98,
+    27.24
+   ],
+   "yaw": 0.779,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "pet_05",
+   "kind": "pet",
+   "pos": [
+    35.46,
+    8.57,
+    26.16
+   ],
+   "yaw": 0.779,
+   "animal": "cat",
+   "note": "a cat on a doorstep",
+   "reachable": null
+  },
+  {
+   "id": "pet_06",
+   "kind": "pet",
+   "pos": [
+    38.25,
+    9.99,
+    23.91
+   ],
+   "yaw": 0.55,
+   "animal": "canary",
+   "note": "a canary in a brass cage by a door",
+   "reachable": null
+  },
+  {
+   "id": "pet_07",
+   "kind": "pet",
+   "pos": [
+    58.72,
+    7.23,
+    21.04
+   ],
+   "yaw": -0.317,
+   "animal": "canary",
+   "note": "a canary in a brass cage by a door",
+   "reachable": null
+  },
+  {
+   "id": "pet_08",
+   "kind": "pet",
+   "pos": [
+    56.98,
+    11.78,
+    20.88
+   ],
+   "yaw": -0.317,
+   "animal": "cat",
+   "note": "a cat on a window sill",
+   "reachable": null
+  },
+  {
+   "id": "seat_09",
+   "kind": "seat",
+   "pos": [
+    61.62,
+    5.01,
+    21.63
+   ],
+   "yaw": -0.539,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "washing_06",
+   "kind": "washing",
+   "pos": [
+    67.43,
+    10.97,
+    25.78
+   ],
+   "yaw": -0.75,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "pet_09",
+   "kind": "pet",
+   "pos": [
+    68.63,
+    4.21,
+    26.59
+   ],
+   "yaw": -0.75,
+   "animal": "cat",
+   "note": "a cat on a doorstep",
+   "reachable": null
+  },
+  {
+   "id": "seat_10",
+   "kind": "seat",
+   "pos": [
+    71.29,
+    4.12,
+    29.23
+   ],
+   "yaw": -0.963,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "washing_07",
+   "kind": "washing",
+   "pos": [
+    71.64,
+    9.36,
+    29.65
+   ],
+   "yaw": -0.963,
+   "note": "a little line of washing between two windows",
+   "reachable": null
+  },
+  {
+   "id": "seat_11",
+   "kind": "seat",
+   "pos": [
+    74.41,
+    3.68,
+    34.22
+   ],
+   "yaw": -1.17,
+   "note": "a bench against a house's front",
+   "reachable": true
+  },
+  {
+   "id": "machine_00",
+   "kind": "machine",
+   "pos": [
+    58.91,
+    17.15,
+    50.01
+   ],
+   "yaw": -2.248,
+   "landing": 1,
+   "note": "the winch over the Lantern Well: wind the bucket up from the dark (what comes up?)",
+   "reachable": true
+  },
+  {
+   "id": "view_00",
+   "kind": "view",
+   "pos": [
+    58.42,
+    17.75,
+    50.78
+   ],
+   "yaw": -2.248,
+   "landing": 1,
+   "note": "a composed view across the Lantern Well: layers of rails, lantern lines and roofs",
+   "reachable": true
+  },
+  {
+   "id": "machine_01",
+   "kind": "machine",
+   "pos": [
+    39.13,
+    11.03,
+    53.17
+   ],
+   "yaw": 2.109,
+   "landing": 2,
+   "door": [
+    41.36,
+    8.63,
+    51.84
+   ],
+   "note": "the stair down to a door in the well wall: knock, and someone answers from much further down than seems possible",
+   "reachable": true
+  },
+  {
+   "id": "view_01",
+   "kind": "view",
+   "pos": [
+    37.6,
+    12.63,
+    51.4
+   ],
+   "yaw": 2.109,
+   "landing": 2,
+   "note": "a composed view across the Lantern Well: layers of rails, lantern lines and roofs",
+   "reachable": true
+  },
+  {
+   "id": "bench_00",
+   "kind": "bench",
+   "pos": [
+    46.92,
+    6.32,
+    26.27
+   ],
+   "yaw": 0.172,
+   "landing": 3,
+   "note": "the bench on the third landing, facing into the well: the lantern lines, the loops above and below, the tide pool booming",
+   "reachable": true
+  },
+  {
+   "id": "board_00",
+   "kind": "board",
+   "pos": [
+    44.57,
+    5.87,
+    26.78
+   ],
+   "yaw": -2.97,
+   "note": "a notice board on the third landing",
+   "reachable": false
+  },
+  {
+   "id": "view_02",
+   "kind": "view",
+   "pos": [
+    46.9,
+    7.47,
+    26.17
+   ],
+   "yaw": 0.172,
+   "landing": 3,
+   "note": "a composed view across the Lantern Well: layers of rails, lantern lines and roofs",
+   "reachable": true
+  },
+  {
+   "id": "board_01",
+   "kind": "board",
+   "pos": [
+    47.2,
+    22.0,
+    26.5
+   ],
+   "yaw": 0.0,
+   "note": "the notice board by the top gate: lost cats, tide times, a warning about pixies",
+   "reachable": true
+  },
+  {
+   "id": "seat_12",
+   "kind": "seat",
+   "pos": [
+    53.6,
+    22.9,
+    28.5
+   ],
+   "yaw": 1.571,
+   "note": "lean on the landing's low wall: the bay and the harbour below (no lighthouse from here)",
+   "reachable": true
+  },
+  {
+   "id": "washing_08",
+   "kind": "washing",
+   "pos": [
+    62.46,
+    23.07,
+    37.69
+   ],
+   "yaw": 0.0,
+   "quarter": 1,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_09",
+   "kind": "washing",
+   "pos": [
+    59.61,
+    18.77,
+    57.4
+   ],
+   "yaw": 0.0,
+   "quarter": 2,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_10",
+   "kind": "washing",
+   "pos": [
+    57.74,
+    18.5,
+    58.84
+   ],
+   "yaw": 0.0,
+   "quarter": 2,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_11",
+   "kind": "washing",
+   "pos": [
+    32.46,
+    14.22,
+    52.7
+   ],
+   "yaw": 0.0,
+   "quarter": 3,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_12",
+   "kind": "washing",
+   "pos": [
+    31.28,
+    11.85,
+    33.88
+   ],
+   "yaw": 0.0,
+   "quarter": 3,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_13",
+   "kind": "washing",
+   "pos": [
+    31.6,
+    12.07,
+    33.18
+   ],
+   "yaw": 0.0,
+   "quarter": 3,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_14",
+   "kind": "washing",
+   "pos": [
+    32.18,
+    11.63,
+    32.06
+   ],
+   "yaw": 0.0,
+   "quarter": 3,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_15",
+   "kind": "washing",
+   "pos": [
+    44.99,
+    9.31,
+    21.75
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_16",
+   "kind": "washing",
+   "pos": [
+    51.43,
+    8.85,
+    20.73
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_17",
+   "kind": "washing",
+   "pos": [
+    52.47,
+    8.81,
+    20.74
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_18",
+   "kind": "washing",
+   "pos": [
+    54.82,
+    8.55,
+    20.93
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_19",
+   "kind": "washing",
+   "pos": [
+    55.97,
+    8.53,
+    21.11
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_20",
+   "kind": "washing",
+   "pos": [
+    58.56,
+    8.35,
+    21.73
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_21",
+   "kind": "washing",
+   "pos": [
+    66.05,
+    7.13,
+    25.52
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "washing_22",
+   "kind": "washing",
+   "pos": [
+    68.52,
+    7.29,
+    27.64
+   ],
+   "yaw": 0.0,
+   "quarter": 4,
+   "note": "a washing line across the alley (sways in the wind)",
+   "reachable": null
+  },
+  {
+   "id": "view_03",
+   "kind": "view",
+   "pos": [
+    76.0,
+    3.6,
+    45.1
+   ],
+   "yaw": 0.0,
+   "note": "the whale-jaw arch: the courtyard reveal, Gull Rock Light under the hull pavilion's keel",
+   "reachable": true
+  },
+  {
+   "id": "seat_13",
+   "kind": "seat",
+   "pos": [
+    76.13,
+    2.6,
+    61.5
+   ],
+   "yaw": 0.0,
+   "note": "the pavilion bench at the bow, facing the sea: at dusk, watch Gull Rock Light come on",
+   "reachable": true
+  },
+  {
+   "id": "seat_14",
+   "kind": "seat",
+   "pos": [
+    75.0,
+    2.6,
+    59.36
+   ],
+   "yaw": 0.0,
+   "note": "the pavilion's west bench: look back at the whole of Corvain stacked up the knoll",
+   "reachable": true
+  },
+  {
+   "id": "machine_02",
+   "kind": "machine",
+   "pos": [
+    75.94,
+    4.6,
+    58.3
+   ],
+   "yaw": 0.0,
+   "note": "the pavilion's wind chimes, hung from a thwart under the hull (pull the cord)",
+   "reachable": true
+  },
+  {
+   "id": "machine_03",
+   "kind": "machine",
+   "pos": [
+    84.6,
+    2.95,
+    62.45
+   ],
+   "yaw": 0.0,
+   "note": "a brass spyglass lying along the sea rail's top (keep it under 1.05 m: it is in the view cone), pointed at Gull Rock Light",
+   "reachable": true
+  },
+  {
+   "id": "nospawn_00",
+   "kind": "nospawn",
+   "pos": [
+    76.0,
+    2.0,
+    45.0
+   ],
+   "yaw": 0.0,
+   "cone": 100,
+   "toward": [
+    0.0,
+    1.0
+   ],
+   "note": "the view cone from the arch toward the sea (100 degrees): no villagers, stalls or interactables taller than the 0.95 m rail",
+   "reachable": null
+  },
+  {
+   "id": "seat_15",
+   "kind": "seat",
+   "pos": [
+    99.5,
+    -3.95,
+    68.0
+   ],
+   "yaw": 0.0,
+   "note": "sit on the end of the pier, feet over the water",
+   "reachable": true
+  },
+  {
+   "id": "seat_16",
+   "kind": "seat",
+   "pos": [
+    106.5,
+    -3.95,
+    71.0
+   ],
+   "yaw": 0.0,
+   "note": "sit on the end of the pier, feet over the water",
+   "reachable": true
+  },
+  {
+   "id": "seat_17",
+   "kind": "seat",
+   "pos": [
+    113.5,
+    -3.95,
+    67.0
+   ],
+   "yaw": 0.0,
+   "note": "sit on the end of the pier, feet over the water",
+   "reachable": true
+  },
+  {
+   "id": "machine_04",
+   "kind": "machine",
+   "pos": [
+    103.5,
+    -2.8,
+    50.4
+   ],
+   "yaw": 0.0,
+   "note": "the net rack: help mend a hole, or untangle a crab",
+   "reachable": true
+  },
+  {
+   "id": "board_02",
+   "kind": "board",
+   "pos": [
+    115.1,
+    -3.95,
+    49.4
+   ],
+   "yaw": 0.0,
+   "note": "the harbour master's tide chalkboard",
+   "reachable": true
+  },
+  {
+   "id": "crowd_00",
+   "kind": "crowd",
+   "pos": [
+    112.7,
+    -3.95,
+    50.0
+   ],
+   "yaw": 0.0,
+   "note": "the harbour master's spot by the hut door (named resident)",
+   "reachable": true
+  },
+  {
+   "id": "door_00",
+   "kind": "door",
+   "pos": [
+    117.9,
+    -4.0,
+    48.6
+   ],
+   "yaw": 1.571,
+   "note": "the shore steps: the way down to the shore zone (built later)",
+   "reachable": true
+  },
+  {
+   "id": "pet_10",
+   "kind": "pet",
+   "pos": [
+    99.5,
+    -4.0,
+    62.6
+   ],
+   "yaw": 0.0,
+   "animal": "gull",
+   "note": "a gull on a pile",
+   "reachable": null
+  },
+  {
+   "id": "pet_11",
+   "kind": "pet",
+   "pos": [
+    106.5,
+    -4.0,
+    64.1
+   ],
+   "yaw": 0.0,
+   "animal": "seal",
+   "note": "a seal that visits the middle pier",
+   "reachable": null
+  },
+  {
+   "id": "pet_12",
+   "kind": "pet",
+   "pos": [
+    113.5,
+    -4.0,
+    62.1
+   ],
+   "yaw": 0.0,
+   "animal": "gull",
+   "note": "a gull on a pile",
+   "reachable": null
+  },
+  {
+   "id": "window_00",
+   "kind": "window",
+   "pos": [
+    62.99,
+    20.97,
+    42.49
+   ],
+   "yaw": 1.806,
+   "house": "in_00",
+   "shop": "The Rising Loaf",
+   "note": "the shop window: something in it reacts when you look or press E (Racks of loaves, a cat asleep on the warm shelf, flour in the air like snow.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_01",
+   "kind": "crowd",
+   "pos": [
+    62.57,
+    19.76,
+    39.49
+   ],
+   "yaw": 1.806,
+   "house": "in_00",
+   "note": "the shopkeeper's doorstep spot (The Rising Loaf)",
+   "reachable": true
+  },
+  {
+   "id": "window_01",
+   "kind": "window",
+   "pos": [
+    61.74,
+    26.12,
+    40.15
+   ],
+   "yaw": 1.806,
+   "house": "in_00",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_02",
+   "kind": "window",
+   "pos": [
+    55.95,
+    17.02,
+    58.58
+   ],
+   "yaw": 0.433,
+   "house": "in_01",
+   "shop": "Pettigrew & Fennick, Wands",
+   "note": "the shop window: something in it reacts when you look or press E (Wands in narrow boxes stacked to the ceiling. One box on the counter is humming to itself.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_02",
+   "kind": "crowd",
+   "pos": [
+    57.95,
+    15.63,
+    57.98
+   ],
+   "yaw": 0.433,
+   "house": "in_01",
+   "note": "the shopkeeper's doorstep spot (Pettigrew & Fennick, Wands)",
+   "reachable": true
+  },
+  {
+   "id": "window_03",
+   "kind": "window",
+   "pos": [
+    56.27,
+    22.15,
+    57.28
+   ],
+   "yaw": 0.433,
+   "house": "in_01",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "look_00",
+   "kind": "look",
+   "pos": [
+    52.93,
+    22.6,
+    56.76
+   ],
+   "yaw": 0.433,
+   "house": "in_01",
+   "note": "a painted gable",
+   "reachable": null
+  },
+  {
+   "id": "window_04",
+   "kind": "window",
+   "pos": [
+    43.72,
+    15.06,
+    60.18
+   ],
+   "yaw": -0.436,
+   "house": "in_02",
+   "shop": "Dog-Ear Books",
+   "note": "the shop window: something in it reacts when you look or press E (Books in towers. One tower leans in to read over another's shoulder.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_03",
+   "kind": "crowd",
+   "pos": [
+    43.92,
+    13.7,
+    60.56
+   ],
+   "yaw": -0.436,
+   "house": "in_02",
+   "note": "the shopkeeper's doorstep spot (Dog-Ear Books)",
+   "reachable": true
+  },
+  {
+   "id": "window_05",
+   "kind": "window",
+   "pos": [
+    44.16,
+    19.87,
+    59.69
+   ],
+   "yaw": -0.436,
+   "house": "in_02",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_06",
+   "kind": "window",
+   "pos": [
+    30.91,
+    11.03,
+    38.15
+   ],
+   "yaw": -1.813,
+   "house": "in_03",
+   "shop": "Moonpenny Millinery",
+   "note": "the shop window: something in it reacts when you look or press E (Hats on stands like a row of mushrooms. One has a feather that keeps turning to face you.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_04",
+   "kind": "crowd",
+   "pos": [
+    30.03,
+    9.8,
+    40.48
+   ],
+   "yaw": -1.813,
+   "house": "in_03",
+   "note": "the shopkeeper's doorstep spot (Moonpenny Millinery)",
+   "reachable": true
+  },
+  {
+   "id": "window_07",
+   "kind": "window",
+   "pos": [
+    31.51,
+    18.93,
+    38.95
+   ],
+   "yaw": -1.813,
+   "house": "in_03",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_08",
+   "kind": "window",
+   "pos": [
+    41.3,
+    8.89,
+    23.95
+   ],
+   "yaw": -2.772,
+   "house": "in_04",
+   "shop": "Mortar, Pestle & Pigeon",
+   "note": "the shop window: something in it reacts when you look or press E (Jars of dried things, a set of brass scales, and a pigeon with an air of authority.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_05",
+   "kind": "crowd",
+   "pos": [
+    40.82,
+    7.53,
+    23.81
+   ],
+   "yaw": -2.772,
+   "house": "in_04",
+   "note": "the shopkeeper's doorstep spot (Mortar, Pestle & Pigeon)",
+   "reachable": true
+  },
+  {
+   "id": "window_09",
+   "kind": "window",
+   "pos": [
+    41.18,
+    16.15,
+    24.81
+   ],
+   "yaw": -2.772,
+   "house": "in_04",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "pet_13",
+   "kind": "pet",
+   "pos": [
+    39.7,
+    19.46,
+    24.49
+   ],
+   "yaw": -2.772,
+   "house": "in_04",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "pet_14",
+   "kind": "pet",
+   "pos": [
+    50.47,
+    17.88,
+    20.81
+   ],
+   "yaw": 3.052,
+   "house": "in_05",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_10",
+   "kind": "window",
+   "pos": [
+    56.54,
+    12.27,
+    21.67
+   ],
+   "yaw": 2.794,
+   "house": "in_06",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "pet_15",
+   "kind": "pet",
+   "pos": [
+    60.63,
+    18.21,
+    23.2
+   ],
+   "yaw": 2.794,
+   "house": "in_06",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_11",
+   "kind": "window",
+   "pos": [
+    65.72,
+    12.52,
+    26.11
+   ],
+   "yaw": 2.421,
+   "house": "in_08",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_12",
+   "kind": "window",
+   "pos": [
+    70.51,
+    10.74,
+    30.89
+   ],
+   "yaw": 2.178,
+   "house": "in_09",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "window_13",
+   "kind": "window",
+   "pos": [
+    73.1,
+    4.4,
+    34.89
+   ],
+   "yaw": 1.872,
+   "house": "in_10",
+   "shop": "The Drowsy Gull",
+   "note": "the shop window: something in it reacts when you look or press E (A long room of low beams, a fire, a cat on every chair, and a pot of soup the size of a bath.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_06",
+   "kind": "crowd",
+   "pos": [
+    73.39,
+    3.05,
+    34.81
+   ],
+   "yaw": 1.872,
+   "house": "in_10",
+   "note": "the shopkeeper's doorstep spot (The Drowsy Gull)",
+   "reachable": true
+  },
+  {
+   "id": "window_14",
+   "kind": "window",
+   "pos": [
+    72.68,
+    11.81,
+    34.81
+   ],
+   "yaw": 1.872,
+   "house": "in_10",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_15",
+   "kind": "window",
+   "pos": [
+    57.35,
+    27.8,
+    30.8
+   ],
+   "yaw": -0.527,
+   "house": "out_00",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "pet_16",
+   "kind": "pet",
+   "pos": [
+    58.54,
+    31.2,
+    31.99
+   ],
+   "yaw": -0.527,
+   "house": "out_00",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_16",
+   "kind": "window",
+   "pos": [
+    62.71,
+    24.45,
+    35.18
+   ],
+   "yaw": -0.845,
+   "house": "out_01",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "scaffold_00",
+   "kind": "scaffold",
+   "pos": [
+    62.87,
+    26.3,
+    35.53
+   ],
+   "yaw": -0.845,
+   "house": "out_01",
+   "note": "a builder's scaffold: add a curl to the railing, pick a roof colour, hang a sign (choices stay)",
+   "reachable": true
+  },
+  {
+   "id": "window_17",
+   "kind": "window",
+   "pos": [
+    65.0,
+    21.0,
+    39.46
+   ],
+   "yaw": -1.289,
+   "house": "out_02",
+   "shop": "Saltwick Sweets",
+   "note": "the shop window: something in it reacts when you look or press E (Jars of humbugs and sea-salt toffee, and a sugar mouse that has definitely moved.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_07",
+   "kind": "crowd",
+   "pos": [
+    65.2,
+    19.65,
+    41.14
+   ],
+   "yaw": -1.289,
+   "house": "out_02",
+   "note": "the shopkeeper's doorstep spot (Saltwick Sweets)",
+   "reachable": true
+  },
+  {
+   "id": "window_18",
+   "kind": "window",
+   "pos": [
+    66.06,
+    25.9,
+    40.74
+   ],
+   "yaw": -1.289,
+   "house": "out_02",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "look_01",
+   "kind": "look",
+   "pos": [
+    66.46,
+    26.17,
+    36.06
+   ],
+   "yaw": -1.289,
+   "house": "out_02",
+   "note": "a painted gable",
+   "reachable": null
+  },
+  {
+   "id": "pet_17",
+   "kind": "pet",
+   "pos": [
+    66.74,
+    28.01,
+    42.74
+   ],
+   "yaw": -1.618,
+   "house": "out_03",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_19",
+   "kind": "window",
+   "pos": [
+    65.64,
+    22.18,
+    51.2
+   ],
+   "yaw": -1.909,
+   "house": "out_04",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "window_20",
+   "kind": "window",
+   "pos": [
+    67.04,
+    24.73,
+    50.23
+   ],
+   "yaw": -1.909,
+   "house": "out_04",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_21",
+   "kind": "window",
+   "pos": [
+    64.37,
+    23.23,
+    55.24
+   ],
+   "yaw": -2.234,
+   "house": "out_05",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "look_02",
+   "kind": "look",
+   "pos": [
+    67.56,
+    24.15,
+    55.1
+   ],
+   "yaw": -2.234,
+   "house": "out_05",
+   "note": "a painted gable",
+   "reachable": null
+  },
+  {
+   "id": "scaffold_01",
+   "kind": "scaffold",
+   "pos": [
+    58.86,
+    23.77,
+    59.17
+   ],
+   "yaw": -2.5,
+   "house": "out_06",
+   "note": "a builder's scaffold: add a curl to the railing, pick a roof colour, hang a sign (choices stay)",
+   "reachable": true
+  },
+  {
+   "id": "window_22",
+   "kind": "window",
+   "pos": [
+    60.62,
+    24.69,
+    59.59
+   ],
+   "yaw": -2.5,
+   "house": "out_06",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_23",
+   "kind": "window",
+   "pos": [
+    57.06,
+    19.36,
+    60.89
+   ],
+   "yaw": -2.769,
+   "house": "out_07",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "window_24",
+   "kind": "window",
+   "pos": [
+    50.89,
+    16.13,
+    62.46
+   ],
+   "yaw": -3.045,
+   "house": "out_08",
+   "shop": "Thimble & Thread, Cloaks",
+   "note": "the shop window: something in it reacts when you look or press E (A dress form in a half-made cloak turns slowly to look at you, then back to the mirror.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_08",
+   "kind": "crowd",
+   "pos": [
+    50.44,
+    14.77,
+    62.27
+   ],
+   "yaw": -3.045,
+   "house": "out_08",
+   "note": "the shopkeeper's doorstep spot (Thimble & Thread, Cloaks)",
+   "reachable": true
+  },
+  {
+   "id": "window_25",
+   "kind": "window",
+   "pos": [
+    50.69,
+    21.39,
+    63.47
+   ],
+   "yaw": -3.045,
+   "house": "out_08",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "pet_18",
+   "kind": "pet",
+   "pos": [
+    54.19,
+    24.67,
+    61.92
+   ],
+   "yaw": -3.045,
+   "house": "out_08",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_26",
+   "kind": "window",
+   "pos": [
+    46.62,
+    20.56,
+    64.02
+   ],
+   "yaw": 2.96,
+   "house": "out_09",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_27",
+   "kind": "window",
+   "pos": [
+    39.8,
+    17.18,
+    61.11
+   ],
+   "yaw": 2.689,
+   "house": "out_10",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "door_01",
+   "kind": "door",
+   "pos": [
+    41.35,
+    16.06,
+    61.6
+   ],
+   "yaw": 2.689,
+   "house": "out_10",
+   "note": "the outside stair's first-floor door",
+   "reachable": true
+  },
+  {
+   "id": "scaffold_02",
+   "kind": "scaffold",
+   "pos": [
+    34.9,
+    18.72,
+    57.11
+   ],
+   "yaw": 2.4,
+   "house": "out_11",
+   "note": "a builder's scaffold: add a curl to the railing, pick a roof colour, hang a sign (choices stay)",
+   "reachable": true
+  },
+  {
+   "id": "window_28",
+   "kind": "window",
+   "pos": [
+    35.85,
+    19.76,
+    59.44
+   ],
+   "yaw": 2.4,
+   "house": "out_11",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_29",
+   "kind": "window",
+   "pos": [
+    32.43,
+    20.39,
+    55.69
+   ],
+   "yaw": 2.148,
+   "house": "out_12",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_30",
+   "kind": "window",
+   "pos": [
+    30.1,
+    12.28,
+    49.82
+   ],
+   "yaw": 1.897,
+   "house": "out_13",
+   "shop": "Fennel & Frock, Outfitters",
+   "note": "the shop window: something in it reacts when you look or press E (Dresses on a rail swaying to music nobody else can hear. A fitting room with a velvet curtain.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_09",
+   "kind": "crowd",
+   "pos": [
+    30.21,
+    10.91,
+    49.23
+   ],
+   "yaw": 1.897,
+   "house": "out_13",
+   "note": "the shopkeeper's doorstep spot (Fennel & Frock, Outfitters)",
+   "reachable": true
+  },
+  {
+   "id": "window_31",
+   "kind": "window",
+   "pos": [
+    28.83,
+    20.28,
+    49.44
+   ],
+   "yaw": 1.897,
+   "house": "out_13",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_32",
+   "kind": "window",
+   "pos": [
+    27.53,
+    16.3,
+    45.2
+   ],
+   "yaw": 1.624,
+   "house": "out_14",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "pet_19",
+   "kind": "pet",
+   "pos": [
+    28.71,
+    19.6,
+    47.59
+   ],
+   "yaw": 1.624,
+   "house": "out_14",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_33",
+   "kind": "window",
+   "pos": [
+    30.01,
+    15.82,
+    35.56
+   ],
+   "yaw": 1.256,
+   "house": "out_16",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "scaffold_03",
+   "kind": "scaffold",
+   "pos": [
+    30.37,
+    17.02,
+    34.79
+   ],
+   "yaw": 1.256,
+   "house": "out_16",
+   "note": "a builder's scaffold: add a curl to the railing, pick a roof colour, hang a sign (choices stay)",
+   "reachable": true
+  },
+  {
+   "id": "window_34",
+   "kind": "window",
+   "pos": [
+    31.06,
+    17.83,
+    30.93
+   ],
+   "yaw": 1.013,
+   "house": "out_17",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "pet_20",
+   "kind": "pet",
+   "pos": [
+    29.98,
+    21.13,
+    34.09
+   ],
+   "yaw": 1.013,
+   "house": "out_17",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_35",
+   "kind": "window",
+   "pos": [
+    34.86,
+    9.81,
+    27.03
+   ],
+   "yaw": 0.779,
+   "house": "out_18",
+   "shop": "Madame Tealeaf",
+   "note": "the shop window: something in it reacts when you look or press E (A round table, a lace cloth, a single cup turned upside down on its saucer, waiting.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_10",
+   "kind": "crowd",
+   "pos": [
+    35.18,
+    8.46,
+    27.14
+   ],
+   "yaw": 0.779,
+   "house": "out_18",
+   "note": "the shopkeeper's doorstep spot (Madame Tealeaf)",
+   "reachable": true
+  },
+  {
+   "id": "window_36",
+   "kind": "window",
+   "pos": [
+    33.21,
+    17.56,
+    27.19
+   ],
+   "yaw": 0.779,
+   "house": "out_18",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "seat_18",
+   "kind": "seat",
+   "pos": [
+    29.45,
+    16.88,
+    24.91
+   ],
+   "yaw": 0.779,
+   "house": "out_18",
+   "note": "the rooftop garden's bench",
+   "reachable": true
+  },
+  {
+   "id": "window_37",
+   "kind": "window",
+   "pos": [
+    38.32,
+    14.25,
+    24.27
+   ],
+   "yaw": 0.55,
+   "house": "out_19",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "window_38",
+   "kind": "window",
+   "pos": [
+    37.61,
+    16.57,
+    23.21
+   ],
+   "yaw": 0.55,
+   "house": "out_19",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "door_02",
+   "kind": "door",
+   "pos": [
+    37.32,
+    10.53,
+    24.54
+   ],
+   "yaw": 0.55,
+   "house": "out_19",
+   "note": "the outside stair's first-floor door",
+   "reachable": true
+  },
+  {
+   "id": "window_39",
+   "kind": "window",
+   "pos": [
+    42.03,
+    13.58,
+    20.58
+   ],
+   "yaw": 0.328,
+   "house": "out_20",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "door_03",
+   "kind": "door",
+   "pos": [
+    42.47,
+    10.04,
+    21.89
+   ],
+   "yaw": 0.328,
+   "house": "out_20",
+   "note": "the outside stair's first-floor door",
+   "reachable": true
+  },
+  {
+   "id": "scaffold_04",
+   "kind": "scaffold",
+   "pos": [
+    48.59,
+    14.45,
+    20.43
+   ],
+   "yaw": 0.116,
+   "house": "out_21",
+   "note": "a builder's scaffold: add a curl to the railing, pick a roof colour, hang a sign (choices stay)",
+   "reachable": true
+  },
+  {
+   "id": "window_40",
+   "kind": "window",
+   "pos": [
+    46.65,
+    15.32,
+    19.62
+   ],
+   "yaw": 0.116,
+   "house": "out_21",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_41",
+   "kind": "window",
+   "pos": [
+    53.12,
+    11.97,
+    20.24
+   ],
+   "yaw": -0.09,
+   "house": "out_22",
+   "note": "a window to nudge: a curtain, a face, a cat, a song",
+   "reachable": null
+  },
+  {
+   "id": "look_03",
+   "kind": "look",
+   "pos": [
+    50.26,
+    15.09,
+    16.7
+   ],
+   "yaw": -0.09,
+   "house": "out_22",
+   "note": "a painted gable",
+   "reachable": null
+  },
+  {
+   "id": "window_42",
+   "kind": "window",
+   "pos": [
+    58.44,
+    6.48,
+    21.08
+   ],
+   "yaw": -0.317,
+   "house": "out_23",
+   "shop": "Gull & Gunwale Chandlery",
+   "note": "the shop window: something in it reacts when you look or press E (Coils of rope, brass lamps, oilskins and a ship in a bottle that is slowly sinking.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_11",
+   "kind": "crowd",
+   "pos": [
+    58.85,
+    5.12,
+    21.47
+   ],
+   "yaw": -0.317,
+   "house": "out_23",
+   "note": "the shopkeeper's doorstep spot (Gull & Gunwale Chandlery)",
+   "reachable": true
+  },
+  {
+   "id": "window_43",
+   "kind": "window",
+   "pos": [
+    58.94,
+    14.24,
+    20.73
+   ],
+   "yaw": -0.317,
+   "house": "out_23",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "pet_21",
+   "kind": "pet",
+   "pos": [
+    59.91,
+    17.54,
+    22.04
+   ],
+   "yaw": -0.317,
+   "house": "out_23",
+   "note": "the turret's finial: a gull lives here",
+   "animal": "gull",
+   "reachable": null
+  },
+  {
+   "id": "window_44",
+   "kind": "window",
+   "pos": [
+    63.1,
+    13.79,
+    21.44
+   ],
+   "yaw": -0.539,
+   "house": "out_24",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_45",
+   "kind": "window",
+   "pos": [
+    68.02,
+    5.48,
+    26.3
+   ],
+   "yaw": -0.75,
+   "house": "out_25",
+   "shop": "The Wet Hat",
+   "note": "the shop window: something in it reacts when you look or press E (Fish laid on ice, a crab in a bucket plotting its escape, a chalkboard of the day's catch.)",
+   "reachable": null
+  },
+  {
+   "id": "crowd_12",
+   "kind": "crowd",
+   "pos": [
+    67.94,
+    4.13,
+    26.64
+   ],
+   "yaw": -0.75,
+   "house": "out_25",
+   "note": "the shopkeeper's doorstep spot (The Wet Hat)",
+   "reachable": true
+  },
+  {
+   "id": "window_46",
+   "kind": "window",
+   "pos": [
+    68.21,
+    13.49,
+    24.89
+   ],
+   "yaw": -0.75,
+   "house": "out_25",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "scaffold_05",
+   "kind": "scaffold",
+   "pos": [
+    72.41,
+    12.52,
+    31.0
+   ],
+   "yaw": -0.963,
+   "house": "out_26",
+   "note": "a builder's scaffold: add a curl to the railing, pick a roof colour, hang a sign (choices stay)",
+   "reachable": true
+  },
+  {
+   "id": "window_47",
+   "kind": "window",
+   "pos": [
+    71.9,
+    13.5,
+    28.76
+   ],
+   "yaw": -0.963,
+   "house": "out_26",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "window_48",
+   "kind": "window",
+   "pos": [
+    114.1,
+    -2.79,
+    48.95
+   ],
+   "yaw": 0.0,
+   "house": "hut_39",
+   "shop": "Harbour Master",
+   "note": "the shop window: something in it reacts when you look or press E ()",
+   "reachable": null
+  },
+  {
+   "id": "crowd_13",
+   "kind": "crowd",
+   "pos": [
+    114.55,
+    -3.95,
+    49.7
+   ],
+   "yaw": 0.0,
+   "house": "hut_39",
+   "note": "the shopkeeper's doorstep spot (Harbour Master)",
+   "reachable": true
+  },
+  {
+   "id": "window_49",
+   "kind": "window",
+   "pos": [
+    113.5,
+    -0.38,
+    48.58
+   ],
+   "yaw": 0.0,
+   "house": "hut_39",
+   "note": "a dormer window high up",
+   "reachable": null
+  },
+  {
+   "id": "overheard_00",
+   "kind": "overheard",
+   "pos": [
+    51.53,
+    21.65,
+    30.49
+   ],
+   "yaw": 1.414,
+   "pair": "talk_00",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "overheard_01",
+   "kind": "overheard",
+   "pos": [
+    52.72,
+    21.65,
+    30.68
+   ],
+   "yaw": -1.728,
+   "pair": "talk_00",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "crowd_14",
+   "kind": "crowd",
+   "pos": [
+    59.95,
+    20.02,
+    35.94
+   ],
+   "yaw": 0.681,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "crowd_15",
+   "kind": "crowd",
+   "pos": [
+    65.54,
+    18.55,
+    43.71
+   ],
+   "yaw": -3.123,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "overheard_02",
+   "kind": "overheard",
+   "pos": [
+    62.67,
+    16.35,
+    51.78
+   ],
+   "yaw": -0.591,
+   "pair": "talk_01",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "overheard_03",
+   "kind": "overheard",
+   "pos": [
+    62.0,
+    16.35,
+    52.78
+   ],
+   "yaw": 2.551,
+   "pair": "talk_01",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "puddle_00",
+   "kind": "puddle",
+   "pos": [
+    63.5,
+    16.38,
+    53.06
+   ],
+   "yaw": 0.0,
+   "note": "a puddle to stamp in when it rains",
+   "reachable": true
+  },
+  {
+   "id": "crowd_16",
+   "kind": "crowd",
+   "pos": [
+    56.99,
+    15.09,
+    60.0
+   ],
+   "yaw": -1.159,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "crowd_17",
+   "kind": "crowd",
+   "pos": [
+    47.91,
+    13.9,
+    61.09
+   ],
+   "yaw": -1.692,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "overheard_04",
+   "kind": "overheard",
+   "pos": [
+    38.92,
+    12.78,
+    60.32
+   ],
+   "yaw": -2.198,
+   "pair": "talk_02",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "overheard_05",
+   "kind": "overheard",
+   "pos": [
+    37.95,
+    12.78,
+    59.62
+   ],
+   "yaw": 0.944,
+   "pair": "talk_02",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "crowd_18",
+   "kind": "crowd",
+   "pos": [
+    32.92,
+    10.86,
+    52.53
+   ],
+   "yaw": 0.463,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "crowd_19",
+   "kind": "crowd",
+   "pos": [
+    29.13,
+    9.84,
+    44.07
+   ],
+   "yaw": -3.138,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "puddle_01",
+   "kind": "puddle",
+   "pos": [
+    30.01,
+    9.87,
+    44.07
+   ],
+   "yaw": 0.0,
+   "note": "a puddle to stamp in when it rains",
+   "reachable": true
+  },
+  {
+   "id": "overheard_06",
+   "kind": "overheard",
+   "pos": [
+    31.29,
+    8.86,
+    35.9
+   ],
+   "yaw": 2.704,
+   "pair": "talk_03",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "overheard_07",
+   "kind": "overheard",
+   "pos": [
+    31.8,
+    8.86,
+    34.81
+   ],
+   "yaw": -0.438,
+   "pair": "talk_03",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "crowd_20",
+   "kind": "crowd",
+   "pos": [
+    35.42,
+    7.91,
+    26.97
+   ],
+   "yaw": -0.863,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "crowd_21",
+   "kind": "crowd",
+   "pos": [
+    43.46,
+    6.15,
+    22.67
+   ],
+   "yaw": -1.273,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "overheard_08",
+   "kind": "overheard",
+   "pos": [
+    51.78,
+    5.27,
+    20.08
+   ],
+   "yaw": 1.472,
+   "pair": "talk_04",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "overheard_09",
+   "kind": "overheard",
+   "pos": [
+    52.97,
+    5.27,
+    20.2
+   ],
+   "yaw": -1.67,
+   "pair": "talk_04",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "crowd_22",
+   "kind": "crowd",
+   "pos": [
+    61.04,
+    4.41,
+    23.02
+   ],
+   "yaw": 1.087,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "puddle_02",
+   "kind": "puddle",
+   "pos": [
+    61.39,
+    4.44,
+    22.35
+   ],
+   "yaw": 0.0,
+   "note": "a puddle to stamp in when it rains",
+   "reachable": true
+  },
+  {
+   "id": "crowd_23",
+   "kind": "crowd",
+   "pos": [
+    68.99,
+    3.58,
+    27.6
+   ],
+   "yaw": -2.429,
+   "note": "a villager walking or standing in the alley (routes run along the alley between crowd spots)",
+   "reachable": true
+  },
+  {
+   "id": "overheard_10",
+   "kind": "overheard",
+   "pos": [
+    73.08,
+    2.77,
+    34.97
+   ],
+   "yaw": 0.349,
+   "pair": "talk_05",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "overheard_11",
+   "kind": "overheard",
+   "pos": [
+    73.49,
+    2.77,
+    36.1
+   ],
+   "yaw": -2.793,
+   "pair": "talk_05",
+   "note": "one of a pair of villagers talking; they face each other",
+   "reachable": true
+  },
+  {
+   "id": "crowd_24",
+   "kind": "crowd",
+   "pos": [
+    73.5,
+    2.0,
+    47.1
+   ],
+   "yaw": 0.0,
+   "note": "a courtyard spot outside the view cone",
+   "reachable": true
+  },
+  {
+   "id": "crowd_25",
+   "kind": "crowd",
+   "pos": [
+    83.0,
+    2.0,
+    46.6
+   ],
+   "yaw": 0.0,
+   "note": "a courtyard spot outside the view cone",
+   "reachable": true
+  },
+  {
+   "id": "crowd_26",
+   "kind": "crowd",
+   "pos": [
+    73.0,
+    2.0,
+    51.6
+   ],
+   "yaw": 0.0,
+   "note": "a courtyard spot outside the view cone",
+   "reachable": true
+  },
+  {
+   "id": "crowd_27",
+   "kind": "crowd",
+   "pos": [
+    99.5,
+    -4.0,
+    49.4
+   ],
+   "yaw": 0.0,
+   "note": "a fisher's spot on the quay",
+   "reachable": true
+  },
+  {
+   "id": "crowd_28",
+   "kind": "crowd",
+   "pos": [
+    105.5,
+    -4.0,
+    49.5
+   ],
+   "yaw": 0.0,
+   "note": "a fisher's spot on the quay",
+   "reachable": true
+  },
+  {
+   "id": "crowd_29",
+   "kind": "crowd",
+   "pos": [
+    111.5,
+    -4.0,
+    49.3
+   ],
+   "yaw": 0.0,
+   "note": "a fisher's spot on the quay",
+   "reachable": true
+  },
+  {
+   "id": "lighter_00",
+   "kind": "lighter",
+   "pos": [
+    50.0,
+    22.0,
+    29.0
+   ],
+   "yaw": 3.142,
+   "note": "the lantern lighter starts here at dusk and walks down the alley tapping the jelly lanterns awake (5.5)",
+   "reachable": true
+  }
+ ]
+}
