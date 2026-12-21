@@ -5,10 +5,10 @@ extends RefCounted
 ## starting point when the sigil is a closed shape. Close enough counts; the limit is `LIMIT`.
 ##   preload("res://scripts/spell_trace.gd").best(points, {id: {sigil, closed}}) -> {id, d}   (id "" when nothing is near)
 
-const N := 40                    # points each stroke is reduced to
-const LIMIT := 0.12              # mean distance (in a unit box) up to which a stroke is that sigil
+const N := 64                    # points each stroke is reduced to
+const LIMIT := 0.11              # mean distance (in a unit box) up to which a stroke is that sigil
 const TURN := deg_to_rad(24.0)   # how far askew it may be drawn
-const TURN_STEP := deg_to_rad(6.0)
+const TURN_STEP := deg_to_rad(4.0)
 const MIN_LENGTH := 0.5          # the stroke's own length, in the units of its own box: less is a tap, not a sigil
 
 static func path_length(p: Array) -> float:

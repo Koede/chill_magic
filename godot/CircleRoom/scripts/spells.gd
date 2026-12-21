@@ -76,11 +76,21 @@ static func colour(id: String) -> Color:
 ## the spell takes hold. `room` is a wing room (scripts/wing.gd), `cam` the player's eye (wing_walk.gd). Returns what
 ## it did, for the hand's flourish: {"hit": Vector3 or null, "found": bool}
 static func cast(room: Node3D, cam: Camera3D, id: String) -> Dictionary:
+	var did := {"hit": null, "found": false}
 	match id:
 		"luma":
-			return preload("res://scripts/spell_luma.gd").cast(room, cam)
+			did = preload("res://scripts/spell_luma.gd").cast(room, cam)
 		"aperi":
-			return preload("res://scripts/spell_aperi.gd").cast(room, cam)
+			did = preload("res://scripts/spell_aperi.gd").cast(room, cam)
 		"pluvia":
-			return preload("res://scripts/spell_pluvia.gd").cast(room, cam)
-	return {"hit": null, "found": false}
+			did = preload("res://scripts/spell_pluvia.gd").cast(room, cam)
+		"lift":
+			did = preload("res://scripts/spell_lift.gd").cast(room, cam)
+		"gust":
+			did = preload("res://scripts/spell_gust.gd").cast(room, cam)
+		"moonlight":
+			did = preload("res://scripts/spell_moon.gd").cast(room, cam)
+		"wishstar":
+			did = preload("res://scripts/spell_star.gd").cast(room, cam)
+	preload("res://scripts/spell_folk.gd").react(room, cam, id)
+	return did
