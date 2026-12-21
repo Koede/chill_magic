@@ -208,7 +208,7 @@ static func when(e: Dictionary) -> String:
 	var hr: float = float(e.get("hour", 0.0))
 	return "day %d, %s" % [int(e.day) + 1, Clock.phase(hr)]
 
-const PLACES := {"circle": "My own room", "entrance-hall": "The Entrance Hall", "dining-hall": "The Dining Hall", "library": "The Library"}
+const PLACES := {"circle": "My own room", "entrance-hall": "The Entrance Hall", "dining-hall": "The Dining Hall", "library": "The Library", "corvain": "Corvain"}
 
 static func title_of(room: String) -> String:
 	if room == "circle":
