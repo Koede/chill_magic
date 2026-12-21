@@ -414,7 +414,7 @@ func _goal() -> Dictionary:
 	g.stars = h.stars * (1.0 - k) * (1.0 - 0.9 * fog_k)
 	g.cloud = maxf(h.cloud, 0.3 + 0.7 * k)
 	g.fog_end = fog_end(hour_f, wx, fog_k)
-	g.amb_e = maxf(h.amb_e * (1.0 - 0.25 * k) * 0.85, 0.12)      # the night's ambient floor: dark, never black
+	g.amb_e = maxf(h.amb_e * (1.0 - 0.25 * k) * 0.85, 0.2)      # the night's ambient floor: dark, never black
 	g.moon_l = h.moon_l * (1.0 - 0.8 * k) * 0.8
 	g.sun_l = h.sun_l * (1.0 - 0.8 * k) * 0.95
 	g.lamp = clampf(h.lamp * (1.0 + 0.3 * k) + 0.4 * fog_k, 0.0, 1.3)
