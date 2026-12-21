@@ -72,7 +72,6 @@
    "word": "Aperi, quietly",
    "name": "Aperi",
    "element": "wind",
-   "start": true,
    "closed": false,
    "colour": [
     0.72,
@@ -123,7 +122,6 @@
    "word": "Pluvia, come",
    "name": "Pluvia",
    "element": "water",
-   "start": true,
    "closed": false,
    "colour": [
     0.5,
@@ -201,6 +199,354 @@
     ]
    ],
    "journal": "Traced three slow waves and the sky listened. Pluvia, come. Somewhere above the castle, the rain changed its mind."
+  },
+  "lift": {
+   "word": "Lift, small",
+   "name": "Lift",
+   "element": "earth",
+   "closed": false,
+   "colour": [
+    0.85,
+    0.78,
+    0.55
+   ],
+   "sigil": [
+    [
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.12,
+     0.38
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.88,
+     0.38
+    ]
+   ],
+   "journal": "Drew an arrow that points up and a small thing rose to meet it. Lift, small. Up, not out, like waking a sleeping cat."
+  },
+  "gust": {
+   "word": "Gust",
+   "name": "Gust",
+   "element": "wind",
+   "closed": false,
+   "colour": [
+    0.8,
+    0.92,
+    1.0
+   ],
+   "sigil": [
+    [
+     0.55,
+     0.5
+    ],
+    [
+     0.5575,
+     0.5212
+    ],
+    [
+     0.5551,
+     0.5471
+    ],
+    [
+     0.5409,
+     0.5731
+    ],
+    [
+     0.5149,
+     0.5938
+    ],
+    [
+     0.4793,
+     0.6042
+    ],
+    [
+     0.4386,
+     0.6002
+    ],
+    [
+     0.3989,
+     0.5797
+    ],
+    [
+     0.3669,
+     0.5433
+    ],
+    [
+     0.3489,
+     0.4941
+    ],
+    [
+     0.3499,
+     0.4378
+    ],
+    [
+     0.3724,
+     0.3821
+    ],
+    [
+     0.416,
+     0.3352
+    ],
+    [
+     0.4769,
+     0.3051
+    ],
+    [
+     0.5484,
+     0.2982
+    ],
+    [
+     0.6215,
+     0.3181
+    ],
+    [
+     0.6861,
+     0.3648
+    ],
+    [
+     0.7322,
+     0.4345
+    ],
+    [
+     0.7517,
+     0.5198
+    ],
+    [
+     0.7395,
+     0.6104
+    ],
+    [
+     0.6945,
+     0.6945
+    ],
+    [
+     0.6198,
+     0.76
+    ],
+    [
+     0.5233,
+     0.7966
+    ],
+    [
+     0.4162,
+     0.7972
+    ],
+    [
+     0.3119,
+     0.7589
+    ],
+    [
+     0.2246,
+     0.684
+    ],
+    [
+     0.167,
+     0.58
+    ],
+    [
+     0.1487,
+     0.4584
+    ],
+    [
+     0.1748,
+     0.3343
+    ],
+    [
+     0.2446,
+     0.2237
+    ],
+    [
+     0.3517,
+     0.142
+    ],
+    [
+     0.4843,
+     0.1016
+    ],
+    [
+     0.6267,
+     0.1101
+    ],
+    [
+     0.7608,
+     0.1692
+    ],
+    [
+     0.8688,
+     0.274
+    ],
+    [
+     0.9352,
+     0.4134
+    ],
+    [
+     0.9494,
+     0.5712
+    ],
+    [
+     0.9068,
+     0.7278
+    ],
+    [
+     0.8101,
+     0.8631
+    ],
+    [
+     0.6692,
+     0.9585
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "journal": "Curled a spiral through the air and the air curled back. Gust. The flames bowed, then stood up again, a little embarrassed."
+  },
+  "moonlight": {
+   "word": "Luna, still",
+   "name": "Moonlight",
+   "element": "moon",
+   "closed": true,
+   "colour": [
+    0.75,
+    0.85,
+    1.0
+   ],
+   "sigil": [
+    [
+     0.4132,
+     0.0076
+    ],
+    [
+     0.302,
+     0.0409
+    ],
+    [
+     0.2014,
+     0.0989
+    ],
+    [
+     0.117,
+     0.1786
+    ],
+    [
+     0.0532,
+     0.2756
+    ],
+    [
+     0.0135,
+     0.3847
+    ],
+    [
+     0.0,
+     0.5
+    ],
+    [
+     0.0135,
+     0.6153
+    ],
+    [
+     0.0532,
+     0.7244
+    ],
+    [
+     0.117,
+     0.8214
+    ],
+    [
+     0.2014,
+     0.9011
+    ],
+    [
+     0.302,
+     0.9591
+    ],
+    [
+     0.4132,
+     0.9924
+    ],
+    [
+     0.4974,
+     0.8693
+    ],
+    [
+     0.5687,
+     0.7462
+    ],
+    [
+     0.6164,
+     0.6231
+    ],
+    [
+     0.6332,
+     0.5
+    ],
+    [
+     0.6164,
+     0.3769
+    ],
+    [
+     0.5687,
+     0.2538
+    ],
+    [
+     0.4974,
+     0.1307
+    ],
+    [
+     0.4132,
+     0.0076
+    ]
+   ],
+   "journal": "Drew a thin moon and the room went silver for a while. Luna, still. It feels like being looked at kindly from a long way off."
+  },
+  "wishstar": {
+   "word": "Stella, go",
+   "name": "Wish-star",
+   "element": "star",
+   "closed": true,
+   "colour": [
+    1.0,
+    0.95,
+    0.7
+   ],
+   "sigil": [
+    [
+     0.5,
+     0.0
+    ],
+    [
+     0.7939,
+     0.9045
+    ],
+    [
+     0.0245,
+     0.3455
+    ],
+    [
+     0.9755,
+     0.3455
+    ],
+    [
+     0.2061,
+     0.9045
+    ],
+    [
+     0.5,
+     0.0
+    ]
+   ],
+   "journal": "Drew a five-pointed star in one stroke and one crossed the ceiling. Stella, go. I did not tell it what to wish, and it went anyway."
   }
  }
 }

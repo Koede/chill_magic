@@ -1,0 +1,43 @@
+{
+ "about": "What teaches a spell: using the thing named (a book, a board, a teacher) in the room given. `when: night` is for the rare ones, taught only by night. Luma has `start` in spells.json.",
+ "sources": [
+  {
+   "room": "lecture-hall",
+   "label": "read the blackboard",
+   "spell": "aperi",
+   "line": "A lesson is still on the blackboard in chalk: a small arch, and under it, 'ask nicely'. You copy it in the air without meaning to."
+  },
+  {
+   "room": "library",
+   "label": "read Rain Poems of the North Coast",
+   "spell": "pluvia",
+   "line": "Between two poems about weather someone has pencilled three slow waves. It reads like a way to ask the sky."
+  },
+  {
+   "room": "spell-gallery",
+   "label": "take a practice wand",
+   "spell": "lift",
+   "line": "Elenw\u00eb: \"Up, not out. Like lifting a sleeping cat.\" She draws an arrow for you, once, slowly."
+  },
+  {
+   "room": "weather-bellows",
+   "label": "tread the bellows",
+   "spell": "gust",
+   "line": "The bellows breathe out and a curl of air goes round the room. You can almost see its shape, a spiral that opens."
+  },
+  {
+   "room": "moonwell-pavilion",
+   "label": "look into the moon pool",
+   "spell": "moonlight",
+   "when": "night",
+   "line": "The moon pool holds a thin white curve, and it will not leave your eyes. You draw it afterwards in the air."
+  },
+  {
+   "room": "observatory",
+   "label": "Read the star map",
+   "spell": "wishstar",
+   "when": "night",
+   "line": "One star on the map is joined to four others by a single unbroken line. Your finger follows it, and the pen has gone before it ends."
+  }
+ ]
+}
