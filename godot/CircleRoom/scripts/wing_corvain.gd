@@ -7,7 +7,7 @@ extends Node3D
 ##             shaders/style_surface.gdshader; the detail groups (frames, sills, flowers, signs) fade out past 70 m
 ##   terrain   the knoll and its Lantern Well, the shore, the sea floor: one height grid, four surfaces (grass, cobble,
 ##             rock, shingle)
-##   sea       shaders/sea_water.gdshader to the horizon, over a dark bed; the tide pool at the bottom of the well is the
+##   sea       shaders/sea_water.gdshader to the horizon, over the dark bed in corvain.glb; the tide pool at the bottom of the well is the
 ##             same water, seen down the shaft
 ##   lamps     jelly lanterns (C4): a slow amber jellyfish of light in each glass bell, drifting, dim and sunk by day; the
 ##             eight real lights (5.6) follow you to the lanterns nearest you
@@ -403,18 +403,6 @@ func _sea() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.name = "sea"
 		root.add_child(mi)
-		var bed := MeshInstance3D.new()
-		var bm := PlaneMesh.new()
-		bm.size = b - a
-		bed.mesh = bm
-		var bmat := StandardMaterial3D.new()
-		bmat.albedo_color = Color("152024")
-		bmat.roughness = 1.0
-		bed.material_override = bmat
-		bed.position = Vector3((a.x + b.x) / 2.0, sea - 7.0, (a.y + b.y) / 2.0)
-		bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		bed.name = "sea_bed"
-		root.add_child(bed)
 
 # ---------------------------------------------------------------- the painted words
 

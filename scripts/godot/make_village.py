@@ -16,7 +16,7 @@ Built to docs/art_direction_forest_corvain.md section 5 and docs/world_plan.md (
 Nothing here is a model file. The whole village is a list of primitives (boxes, cylinders, triangles) grouped by material and
 by quarter, written to data/corvain_village.json; scripts/wing_corvain.gd builds the meshes when the room opens, paints walls, roofs,
 paving and rock with shaders/style_surface.gdshader (plaster, timber, fish-scale, cobble, basalt), lays the sea, lights the
-lamps nearest you, smokes the chimneys and sweeps the lighthouse beam. model/wings/corvain.glb holds only the light anchors
+lamps nearest you, smokes the chimneys and sweeps the lighthouse beam. model/wings/corvain.glb holds the light anchors and the sea bed
 (a few KB), so the village costs next to nothing against the model budget (art direction 5.6: at most 4 MB).
 
 Also written: model/wings/corvain.json (the walking grid and heights, the things to use, lights and moods, as every wing),
@@ -2072,6 +2072,8 @@ def write(V):
                 new[nm_] = l2
         mo["lights"] = new
         moods.append(mo)
+    # the dark sea bed under the whole bay (the water itself is a shader plane built at run time)
+    g.box("sea_bed", 100, SEA - 7.1, 1150, 3000, 0.2, 2500, [0x15 / 255, 0x20 / 255, 0x24 / 255])
     g.write(OUT / f"{RID}.glb")
     spawn = (GATE_LAND[0], GATE_LAND[1] + 1.2)
     grid, seen, ok = walk_grid(V, spawn)
