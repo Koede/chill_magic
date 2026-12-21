@@ -4,6 +4,7 @@ extends "res://scripts/check_base.gd"
 ## every glade, every interactable, the ghosts' hours, Wynn walking with you, the candles, the wisp and Tilly's rabbit.
 ## Logic only: it says nothing about how anything looks.
 
+const Castle := preload("res://scripts/castle.gd")
 const World := preload("res://scripts/forest_world.gd")
 const Journal := preload("res://scripts/journal.gd")
 
@@ -86,6 +87,19 @@ func _walk_main() -> void:
 	ok("walk the whole path: gate, the Throat, the grown gate, the switchbacks, the root plate, the bench, the arch", _walk(from, "main"), host.pos)
 	var e: Vector3 = host.build.spots.corvain
 	ok("the walk ends at Corvain's arch", Vector2(e.x, e.z).distance_to(host.pos) < 6.0, Vector2(e.x, e.z).distance_to(host.pos))
+	# and the arch is a door now: down into Corvain, and back up to just short of it, looking up the path
+	var corv: Dictionary = {}
+	for th in host.things:
+		if th.id == "corvain":
+			corv = th
+	ok("the arch is a thing that goes into Corvain (no 'not open yet')", not corv.is_empty() and corv.act == Callable(host, "_go_corvain"), corv.get("words", ""))
+	ok("the castle map knows both ends of that walk", Castle.door("forest/corvain").get("to", "") == "corvain/gate" and Castle.door("corvain/gate").get("to", "") == "forest/corvain")
+	host._arrive("forest/corvain")
+	var back: Vector3 = host.build.spots.corvain_in
+	ok("coming back up from Corvain you stand just short of the arch", host.pos.distance_to(Vector2(back.x, back.z)) < 0.1 and Vector2(e.x, e.z).distance_to(host.pos) < 8.0 and Vector2(e.x, e.z).distance_to(host.pos) > 2.0, host.pos)
+	var fwd := Vector2(-sin(host.yaw), -cos(host.yaw))
+	var up: Vector2 = host.world.path_dir(host.world.main_len - 6.0)
+	ok("...facing back up the path", fwd.dot(up) < -0.95, fwd.dot(up))
 
 func _walk_trails() -> void:
 	for id in ["leshen", "circle", "cedar", "nook"]:

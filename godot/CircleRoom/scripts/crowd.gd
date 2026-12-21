@@ -592,7 +592,7 @@ func _process(delta: float) -> void:
 			continue
 		if cam != null:
 			idle.set_process(v.visible and cam.global_position.distance_to(v.global_position) < FAR)
-		var face = v.get_meta("face", null)
+		var face = v.get_meta("face") if v.has_meta("face") else null
 		if face != null and not idle.walking and not _taken.has(v.get_meta("resident").id):
 			var d: Vector3 = (face as Vector3) - v.position
 			if Vector2(d.x, d.z).length() > 0.05:
