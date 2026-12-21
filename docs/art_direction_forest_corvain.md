@@ -2,7 +2,7 @@
 
 Status: build-ready design decisions, 20 Dec 2026. Docs only. Written for the four build threads working on the forest, the Corvain alley and buildings, the crowd villagers and the interactables.
 
-Read with: `docs/world_plan.md` (what the places are and who lives there), `docs/design_bible.md` section 13 "Art identity" and section 20 rows 45, 51 to 54 (look, quality bar, budgets), `docs/lighting-presets.md` (the nine presets), `docs/interaction_plan.md` (how things are used). This doc does not change any of Forest's confirmed decisions. Where it picks a number, the number is a decision to build to; tune it in engine and record the change here.
+Read with: `docs/world_plan.md` (what the places are and who lives there), `docs/design_bible.md` section 13 "Art identity" and section 20 rows 45, 51 to 54 (look, quality bar, budgets), `docs/lighting-presets.md` (the nine presets), `docs/interaction_plan.md` (how things are used). This doc does not change any of Forest's confirmed decisions. Where it picks a number, the number is a decision to build to; tune it in engine and record the change here. **Forest, 20 Dec: "don't settle on regular defaults, set the randomizer up a bit."** So every number for a repeated thing (trees, stones, buildings, roofs, villagers, props) is the centre of a seeded random range, and section 8's ranges and wildcards win over any single value elsewhere in this doc.
 
 The forest and Corvain get equal weight. Each has the same seven parts in the same order (composition, sightlines, layers and silhouettes, materials, light, whoa moments, budget and cuts), so a builder for one place can read the other as a mirror.
 
@@ -230,7 +230,79 @@ Short list so audio matches the light, using the presets already named in the wo
 
 ---
 
-## 8. Decisions made here, in one list
+## 8. The randomizer (Forest: "don't settle on regular defaults")
+
+Nothing repeated may look like a default. Every generator for the outside (trees, stones, buildings, roofs, fronts, props, villagers) draws from the ranges below, with a fixed seed per place so the world is the same on every load and a reseed gives a new one. Three layers of variation, applied in this order:
+
+1. **Wide ranges** on every shape and colour value (below). Draw with a bias toward the middle (average of two uniform draws), so most results look sensible and the extremes still turn up.
+2. **Wildcards:** a small chance per object of a strong one-off (tables below). These are what make a place memorable.
+3. **Neighbour rule:** after drawing, compare each object with its two nearest neighbours of the same kind. If two of shell, roof colour, accent, lean direction or height class match, redraw that value (up to 3 tries).
+
+Seeds: `forest = 1931`, `corvain = 2207`, one sub-seed per object from its id. Changing a seed is fine; record it here.
+
+### 8.1 Forest ranges
+| Value | Range |
+| --- | --- |
+| Trunk spacing | 4 to 16 m on the switchbacks (not a grid: Poisson-disc spacing with the minimum 4 m), 2.5 to 6 m in the tunnel |
+| Trunk scale | 0.7x to 1.6x of the mesh; cedars up to 2.0x |
+| Lean | 0 to 6 degrees, any direction; on slopes, bias downhill |
+| Height of first branches | Douglas fir 6 to 14 m; cedar 2 to 8 m; hemlock 0 to 3 m |
+| Bark tint | each trunk shifts hue ±6 degrees and value ±12 percent from its family colour |
+| Moss coverage | 0.2 to 0.9 per trunk, always on the north side first; stones 0.3 to 1.0 |
+| Fern clumps | 3 to 14 fronds, 0.5x to 1.4x scale, leaning toward the nearest light |
+| Graveyard stones | height 0.45 to 1.4 m, width 0.3 to 0.9 m, lean 0 to 18 degrees, sunk 0 to 25 cm, top shape from 5 (round, pointed, broken, cross, slab) |
+| Mushrooms | 1 to 9 per cluster, cap colour from cream, rust, mustard, dusty rose, with 1 in 12 clusters glowing faintly at night |
+
+**Forest wildcards** (chance per object):
+| Wildcard | Chance | What it is |
+| --- | --- | --- |
+| Twin trunk | 1 in 15 trees | two trunks from one base, splitting at 2 to 6 m |
+| Leaning giant | 1 in 25 trees | a cedar leaning 12 to 20 degrees, caught by a neighbour |
+| Hollow base | 1 in 20 cedars | a dark hollow you could crouch into (a natural nook socket) |
+| Root arch | 1 in 30 trees | a tree grown over a stone or old log, roots arching over the ground |
+| Witch's broom | 1 in 20 firs | a dense tangled knot of branches high on the trunk |
+| White snag | 1 in 35 trees | a dead silver trunk, the bright vertical in a dark view |
+| Odd grave | 1 in 8 stones | an obelisk, a tiny stone (a pet's), a bench-grave, or a stone half-swallowed by a root |
+
+### 8.2 Corvain ranges
+| Value | Range |
+| --- | --- |
+| Building shells | 6 shells is the floor, not the target: each shell has width 3.2 to 6.5 m, depth 4 to 8 m and its storey heights drawn 2.4 to 3.1 m, so no two buildings share a size |
+| Storeys | quarter 1: 1.5 to 2.5; quarter 2: 2 to 3; quarter 3: 2.5 to 3.5; quarter 4 and the inn: 3 to 4 (a half storey is a loft with a dormer) |
+| Lean | 0 to 4 degrees, sideways or toward the alley, never two neighbours the same way |
+| Jetty overhang | 0 to 0.8 m per upper floor, growing down the alley |
+| Roof pitch | 45 to 65 degrees; ridge sag 0 to 18 cm; eave flare 0 to 25 cm |
+| Roof colour | weighted pick: slate 45 percent, cedar shingle 30, moss-heavy slate 15, weathered copper-green `#5F8A78` 10 |
+| Scale shape | from 4 (round, pointed, hexagon, square-diamond), one per roof, mixed in rows of two on 1 in 6 roofs |
+| Wall colour | lime-wash, ochre, shell rose, plus pale sea-glass `#B9CFC5` and bare timber; each wall shifts value ±10 percent with patchy repaints |
+| Windows | 1 to 4 per floor, width 0.5 to 1.4 m, round-topped on 1 in 5, leaded diamond panes on 1 in 4 |
+| Chimneys | 0 to 3 per roof, crooked 0 to 8 degrees, each with its own smoke rate |
+| Props per frontage | 2 to 7 (window boxes, barrels, a cat, a bench, a washing line, a birdcage, a ladder, crates of fish) |
+| Signs | shape from 6 (board, oval, cut-out of the trade, hanging fish, kettle, boot), bracket from 4 iron scroll designs |
+
+**Corvain wildcards** (chance per building, at most one each):
+| Wildcard | Chance | What it is |
+| --- | --- | --- |
+| Turret corner | 1 in 6 | a round corner tower with a cone of fish scales |
+| Bridge house | 1 in 10 (quarters 3 and 4 only) | an upper room spanning the alley, which you walk under |
+| Crooked chimney stack | 1 in 8 | a chimney leaning 15 degrees, braced with iron |
+| Ship-timber house | 1 in 12 | built from an old hull: a curved wall, a porthole, a figurehead over the door |
+| Rooftop garden | 1 in 10 | pots, a little glasshouse or a bench on a flat roof section |
+| Painted gable | 1 in 9 | a mural on the gable (a fish, a moon, a wren) in book-cloth colours |
+| Too-narrow house | 1 in 14 | a house 1.8 to 2.4 m wide squeezed between two others |
+| Outside stair | 1 in 5 | a timber stair up the front to a first-floor door |
+
+### 8.3 Villager ranges (crowd thread)
+- Height 1.52 to 1.92 m, build from slim to broad (VRoid body sliders across their full sensible range, not the default), age look from 18 to elderly, with at least 1 in 4 visibly older.
+- Hair: any VRoid preset, colour from natural (black, browns, auburn, grey, white, blond) at 80 percent and dyed (sea-glass, rose, mustard, teal) at 20 percent.
+- Clothes: layer count 2 to 4 (shirt, vest, coat, apron, shawl, oilskin), colours from section 2.2 muted families, one accent each; 1 in 5 wears a hat, 1 in 6 carries something (basket, net, bread, umbrella, a parcel).
+- Walk speed 0.6 to 1.1 m/s, idle from 8 kinds, and 1 in 10 has a quirk (talks to gulls, reads while walking, hums, counts coins).
+- Wildcards: 1 in 20 villagers is odd in a gentle way (a very tall fisherwoman, twins dressed alike, an old man with a parrot, a child with a giant loaf).
+
+### 8.4 What stays fixed (not randomized)
+The things that carry the composition stay exact: the route, the corkscrew's turns and drop, the quarter widths (±0.3 m only), the lych-gate and chapel axis, the sea slots on the switchbacks, the courtyard view cone and the pavilion framing of Gull Rock Light, the 0.95 m rail height, and the model budgets. Randomness decorates the walk; it never moves a reveal.
+
+## 9. Decisions made here, in one list
 1. Rhythm: close, open, close, flicker, warm, tighter, release (section 1).
 2. Fog is the main tool; fog distances per preset as in 2.3.
 3. Outdoor palette of 2.2; amber is the colour of people.
@@ -239,6 +311,7 @@ Short list so audio matches the light, using the presets already named in the wo
 6. Forest read by trunks; five tree kinds; one big-leaf maple at Wynn's grave; four layers; skunk cabbage as the one yellow.
 7. Graveyard: lych-gate on axis to the chapel gable; 18 to 24 stones; ankle mist at dusk and night only.
 8. Corkscrew: clockwise down, 1.25 turns, radius 19 m, 150 m, drop 20 m, narrowing from 4.0 to 2.6 m.
-9. Buildings: fish-scale roofs by shader, tarred timber 20 to 25 cm, one rail kit, one accent per building, six shells.
+9. Buildings: fish-scale roofs by shader, tarred timber 20 to 25 cm, one rail kit, one accent per building, at least six shells with drawn sizes.
 10. Courtyard: a 100 degree no-clutter cone; pavilion posts frame Gull Rock Light; lighthouse lamp lights at dusk.
 11. Budgets: 4 MB of new glb for each place, style shader for big surfaces, MultiMesh trees, about 8 live lights in Corvain.
+12. A seeded randomizer with wide ranges, wildcards and a neighbour rule for every repeated thing (section 8); the composition stays fixed.
