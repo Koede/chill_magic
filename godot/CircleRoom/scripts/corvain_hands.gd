@@ -60,7 +60,15 @@ func pick(eye: Vector3, ahead: Vector3) -> int:
 	return top
 
 func _busy() -> bool:
-	return room != null and room.get("panel") != null and room.panel.visible
+	if room == null:
+		return false
+	var w = room.get("player")
+	# the room's own thing (a shop bell, the pavilion bench) being faced has the E key, as its prompt says
+	if w != null and w.get("seat") != null and not w.seat.is_empty():
+		return true      # sat down: E gets you up
+	if w != null and int(w.get("target") if w.get("target") != null else -1) >= 0:
+		return true
+	return room.get("panel") != null and room.panel.visible
 
 func _process(_dt: float) -> void:
 	best = -1
