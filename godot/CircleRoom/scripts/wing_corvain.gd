@@ -74,6 +74,7 @@ var lamps := PackedVector3Array()
 var night := 0.0
 var night_to := 0.0
 var rain := 0.0
+var sea_m: ShaderMaterial
 var rain_to := 0.0
 var wet := 0.1
 var beam_node: Node3D
@@ -379,7 +380,8 @@ func _terrain() -> void:
 
 func _sea() -> void:
 	var sm := ShaderMaterial.new()
-	sm.shader = load("res://shaders/sea_water.gdshader")
+	sea_m = sm
+	sm.shader = load("res://shaders/corvain_sea.gdshader")
 	for k in ["n1", "n2"]:
 		var nt := NoiseTexture2D.new()
 		var fn := FastNoiseLite.new()
@@ -411,6 +413,18 @@ func _sea() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.name = "sea"
 		root.add_child(mi)
+
+## the sea follows the hour and the weather: dark and steel at night, grey and choppy in rain, white-capped in a storm
+func _sea_mood() -> void:
+	var calm := Color(0.16, 0.33, 0.35)
+	var calm_d := Color(0.03, 0.1, 0.13)
+	var sh := calm.lerp(Color(0.05, 0.1, 0.17), night).lerp(Color(0.2, 0.25, 0.27), rain * 0.8)
+	var dp := calm_d.lerp(Color(0.015, 0.035, 0.07), night).lerp(Color(0.05, 0.08, 0.1), rain * 0.8)
+	sea_m.set_shader_parameter("shallow", sh)
+	sea_m.set_shader_parameter("deep", dp)
+	sea_m.set_shader_parameter("strength", 0.6 + 0.9 * rain)
+	sea_m.set_shader_parameter("haze", Color(0.6, 0.57, 0.52).lerp(Color(0.04, 0.07, 0.13), night).lerp(Color(0.42, 0.44, 0.46), rain * 0.8))
+	sea_m.set_shader_parameter("foam", smoothstep(0.4, 1.0, rain))
 
 # ---------------------------------------------------------------- the painted words
 
@@ -702,12 +716,15 @@ func _process(dt: float) -> void:
 		room.player.far = 2600.0
 	var was := night
 	night = move_toward(night, night_to, dt * 0.25)
+	var rain_was := rain
 	rain = move_toward(rain, rain_to, dt * 0.2)
 	var wet_to := 0.12 + 0.78 * rain if RainyDay.raining() or rain > 0.05 else 0.12
 	var wet_was := wet
 	wet = move_toward(wet, wet_to, dt * 0.1)
 	if absf(was - night) > 0.0001:
 		_glow()
+	if sea_m != null and (absf(was - night) > 0.0001 or absf(rain_was - rain) > 0.0001):
+		_sea_mood()
 	if absf(wet_was - wet) > 0.0001:
 		for m in roof_mats:
 			m.set_shader_parameter("wet", wet)
