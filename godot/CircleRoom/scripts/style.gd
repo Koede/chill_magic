@@ -21,7 +21,7 @@ const SURFACE := preload("res://shaders/style_surface.gdshader")
 const GRAINS := {"none": 0, "stone": 1, "flags": 2, "rock": 3, "ashlar": 4, "leaf": 5, "plaster": 6, "boards": 7, "planks": 7,
 	"tile": 8, "grate": 9, "quilt": 10, "patch": 11, "raw": 12, "limestone": 13, "sandstone": 13, "panel": 14, "carved": 15,
 	"carpet": 16, "starmap": 17, "stars": 18, "dome": 18, "polished": 19, "glass": 20, "moss": 21, "pebble": 22, "beams": 23,
-	"coffer": 24, "timber": 26, "checker": 27, "brick": 28}
+	"coffer": 24, "timber": 26, "checker": 27, "brick": 28, "scales": 29}
 ## a generated room's shell, by the start of a mesh's name -> the style's part (make_maze_rooms.py names them)
 const SHELL := [["n_floor", "floor"], ["n_wall", "wall"], ["n_ceiling", "ceil"], ["skirt", "trim"], ["cornice", "trim"],
 	["winfr", "frame"], ["winsl", "frame"]]

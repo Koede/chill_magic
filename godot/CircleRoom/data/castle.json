@@ -3370,6 +3370,29 @@
      "kind": "door",
      "to": "lamp-alcove/terrace",
      "label": "go up to the Lamp Alcove"
+    },
+    "village": {
+     "add": true,
+     "live": true,
+     "thing": "take the path down to Corvain",
+     "to": "corvain/gate",
+     "label": "take the path down to Corvain",
+     "build": [
+      17.0,
+      0.0,
+      11.97,
+      180
+     ],
+     "wide": 1.6,
+     "high": 2.9,
+     "sign": "Corvain",
+     "arrive": [
+      17.0,
+      10.7,
+      0.0,
+      0
+     ],
+     "kind": "door"
     }
    }
   },
@@ -6855,6 +6878,47 @@
      "sign": "The Forest Gate",
      "kind": "door",
      "note": "forest.gd: the scene places you inside the gate itself; Corvain's arch at the far end is not open yet"
+    }
+   }
+  },
+  "corvain": {
+   "title": "Corvain",
+   "live": true,
+   "maze": true,
+   "outside": true,
+   "scene": "res://scenes/wings/corvain.tscn",
+   "at": [
+    -70.0,
+    -24.0,
+    150.0
+   ],
+   "size": [
+    130.0,
+    18.0,
+    130.0
+   ],
+   "doors": {
+    "gate": {
+     "thing": "go back up the forest path to the castle",
+     "to": "sea-terrace/village",
+     "label": "go back up the forest path to the castle",
+     "build": [
+      50.0,
+      22.0,
+      25.3,
+      0.0
+     ],
+     "wide": 2.6,
+     "high": 3.4,
+     "sign": "The Castle",
+     "kind": "arch",
+     "live": true,
+     "arrive": [
+      50.0,
+      28.7,
+      3.1416,
+      0
+     ]
     }
    }
   }
