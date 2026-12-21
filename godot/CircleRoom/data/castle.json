@@ -3207,7 +3207,7 @@
       0
      ],
      "kind": "door",
-     "closed": "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north."
+     "to": "forest/gate"
     }
    }
   },
@@ -6851,6 +6851,35 @@
    ],
    "doors": {},
    "hidden": true
+  },
+  "forest": {
+   "title": "The Forest Path",
+   "live": true,
+   "scene": "res://scenes/forest.tscn",
+   "at": [
+    7,
+    0,
+    -90
+   ],
+   "size": [
+    44,
+    12,
+    60
+   ],
+   "doors": {
+    "gate": {
+     "to": "founders-court/gate",
+     "arrive": [
+      0.0,
+      1.5,
+      3.1416,
+      0
+     ],
+     "sign": "The Forest Gate",
+     "kind": "door",
+     "note": "forest.gd: the scene places you inside the gate itself; Corvain's arch at the far end is not open yet"
+    }
+   }
   },
   "corvain": {
    "title": "Corvain",

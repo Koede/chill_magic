@@ -14,7 +14,7 @@ Built to docs/art_direction_forest_corvain.md section 5 and docs/world_plan.md (
     a ramp down 6 m to the docks: the quay, three piers, boats, nets, the harbour master's hut, the shore steps at the far end.
 
 Nothing here is a model file. The whole village is a list of primitives (boxes, cylinders, triangles) grouped by material and
-by quarter, written to data/corvain.json; scripts/wing_corvain.gd builds the meshes when the room opens, paints walls, roofs,
+by quarter, written to data/corvain_village.json; scripts/wing_corvain.gd builds the meshes when the room opens, paints walls, roofs,
 paving and rock with shaders/style_surface.gdshader (plaster, timber, fish-scale, cobble, basalt), lays the sea, lights the
 lamps nearest you, smokes the chimneys and sweeps the lighthouse beam. model/wings/corvain.glb holds only the light anchors
 (a few KB), so the village costs next to nothing against the model budget (art direction 5.6: at most 4 MB).
@@ -1913,6 +1913,38 @@ def house_sockets(V):
              note="the lantern lighter starts here at dusk and walks down the alley tapping the jelly lanterns awake (5.5)")
 
 
+def interact_markers(V):
+    """where the interactables thread's sockets (data/corvain.json, docs/corvain_sockets.md) stand in this layout: wing_corvain.gd
+    puts a Marker3D named socket_<id> at each, so corvain_play.gd uses them instead of its stand-ins"""
+    shop = {h["shop"]: h for h in V.houses if h.get("shop")}
+    def front(name, x=0.0, y=1.4, z=0.6):
+        h = shop[name]
+        return h["frame"].p(x, y, z)
+    def at_u(u, lat=0.0, dy=0.0):
+        px, pz = alley_pt(u)
+        n = outward(u)
+        return (px + n[0] * lat, alley_h(u) + dy, pz + n[1] * lat)
+    sk = {s["id"]: s for s in V.sockets}
+    deck = [Frame(cx, cz, alley_h(uc), n) for (uc, cx, cz, n) in DECKS]
+    homes = [h for h in V.houses if not h.get("shop") and h["chimneys"] and 0.25 < h["u"] < 0.5]
+    wand, cloak, inn = shop["Pettigrew & Fennick, Wands"], shop["Thimble & Thread, Cloaks"], shop["The Drowsy Gull"]
+    sign_wand = next(s for s in V.signs if s["text"] == "Pettigrew & Fennick, Wands")
+    m = {
+        "rail_wand": wand["eave"], "roof_cloak": cloak["ridge"], "lamp_upper": min(V.lamps, key=lambda p: math.dist(p[:3], at_u(0.1, 0, 3.0))),
+        "sign_wand": sign_wand["pos"], "window_cauldron": shop["Mortar, Pestle & Pigeon"].get("bay") or front("Mortar, Pestle & Pigeon"),
+        "window_cloak": cloak.get("bay") or front("Thimble & Thread, Cloaks"), "awning_bakery": front("The Rising Loaf", 0, 2.3, 0.7),
+        "box_inn": inn["windows"][-1] if inn["windows"] else front("The Drowsy Gull", 0, 4.0, 0.3), "cat_inn": inn.get("door", front("The Drowsy Gull", 0, 0, 0.9)),
+        "kid_square": deck[0].p(-1.5, 0, 0.2), "busker_corner": deck[1].p(-1.8, 0, 0.0), "tea_table": front("Madame Tealeaf", 0, 0, 1.0),
+        "board_square": sk["board_00"]["pos"] if "board_00" in sk else deck[2].p(2.4, 0, 0.4), "puddle_steps": at_u(0.5 + FLIGHT_U * 1.5, 0.6),
+        "rope_bell": (QUAY[2] - 6.0, DOCK_Y, QUAY[1] + 4.6), "bench_pavilion": next(s["pos"] for s in V.sockets if s["kind"] == "seat" and "bow" in s["note"]),
+        "lamp_landing": deck[0].p(-DECK_ALONG + 0.2, 1.55, -(DECK_JUT + KERB) / 2 - 0.05), "chimney_row": homes[0]["chimneys"][0][:3] if homes else at_u(0.4, 0, 9.0),
+        "talk_gate": (GATE_LAND[0] - 1.5, H_TOP, GATE_LAND[1] + 0.5), "talk_stairs": at_u(0.75 + FLIGHT_U * 2.5, -0.4),
+        "talk_bakery": front("The Rising Loaf", 0.8, 0, 1.6), "talk_inn": front("The Drowsy Gull", 1.2, 0, 1.3),
+        "talk_pier": (PIERS[1][0], DOCK_Y, QUAY[3] + 4.0), "talk_market": (COURT[0] - 4.5, H_FOOT, COURT[1] - 6.5),
+    }
+    return {k: [round(float(c), 2) for c in list(v)[:3]] for k, v in m.items()}
+
+
 # ---- the walking grid ------------------------------------------------------------------------------------------------------
 
 def walk_grid(V, spawn):
@@ -2068,8 +2100,8 @@ def write(V):
             "signs": V.signs, "chimneys": V.chimneys, "lamps": V.lamps, "lines": V.lines,
             "light": [round(c, 2) for c in V.light], "sea": SEA, "pool": [CX, POOL_Y, CZ, R_POOL], "knoll": [CX, CZ],
             "court": [round(COURT[0], 2), H_FOOT, round(COURT[1], 2)], "pavilion": [round(PAV[0], 2), H_FOOT, round(PAV[1], 2)],
-            "spawn": [round(spawn[0], 2), H_TOP, round(spawn[1], 2)]}
-    (GAME / "data/corvain.json").write_text(json.dumps(life, separators=(",", ":")), encoding="utf-8")
+            "spawn": [round(spawn[0], 2), H_TOP, round(spawn[1], 2)], "markers": interact_markers(V)}
+    (GAME / "data/corvain_village.json").write_text(json.dumps(life, separators=(",", ":")), encoding="utf-8")
     for s in V.sockets:
         p = s["pos"]
         s["reachable"] = reach(seen, (p[0], p[2]), 6) if s["kind"] not in ("pet", "nospawn", "look", "window", "washing") else None
@@ -2157,4 +2189,4 @@ if __name__ == "__main__":
     print("lighthouse visible from the alley at u =", seen_from or "nowhere", "; from the gate:",
           sightline(V, (spawn[0], H_TOP + 1.62, spawn[1]), lamp), "; from the arch:", sightline(V, (END[0], H_FOOT + 1.62, END[1] + 2.5), lamp))
     print("files: glb %.0f KB, room json %.1f MB, data %.1f MB, sockets %.0f KB" % ((OUT / f"{RID}.glb").stat().st_size / 1e3,
-          (OUT / f"{RID}.json").stat().st_size / 1e6, (GAME / "data/corvain.json").stat().st_size / 1e6, (GAME / "data/corvain_sockets.json").stat().st_size / 1e3))
+          (OUT / f"{RID}.json").stat().st_size / 1e6, (GAME / "data/corvain_village.json").stat().st_size / 1e6, (GAME / "data/corvain_sockets.json").stat().st_size / 1e3))

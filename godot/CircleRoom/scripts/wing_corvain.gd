@@ -1,8 +1,8 @@
 extends Node3D
 ## Corvain, the coastal village (docs/art_direction_forest_corvain.md, sections 1b, 5 and 8; scripts/godot/make_village.py).
 ## Nothing here is a model file: the generator writes the whole village as primitives (boxes, cylinders, triangles) grouped
-## by quarter and material, a terrain height grid and the life of the place into data/corvain.json, and this builds it when
-## the room opens:
+## by quarter and material, a terrain height grid and the life of the place into data/corvain_village.json, and this builds
+## it when the room opens:
 ##   meshes    one mesh per (group, material); walls, pearl-scale roofs, ship-bone timber, cobbles and rock painted by
 ##             shaders/style_surface.gdshader; the detail groups (frames, sills, flowers, signs) fade out past 70 m
 ##   terrain   the knoll and its Lantern Well, the shore, the sea floor: one height grid, four surfaces (grass, cobble,
@@ -21,7 +21,7 @@ extends Node3D
 
 const Style := preload("res://scripts/style.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
-const DATA := "res://data/corvain.json"
+const DATA := "res://data/corvain_village.json"
 const DETAIL_RANGE := 70.0
 const N_LAMPS := 8
 const LAMP_REACH := 15.0
@@ -108,6 +108,13 @@ func setup(r: Node3D) -> void:
 		_beam()
 	_far()
 	_glow()
+	# the interactables thread's sockets (data/corvain.json, docs/corvain_sockets.md): Marker3D socket_<id> where they stand here
+	for id in d.get("markers", {}):
+		var mk := Marker3D.new()
+		mk.name = "socket_%s" % id
+		var p: Array = d.markers[id]
+		mk.position = Vector3(p[0], p[1], p[2])
+		root.add_child(mk)
 
 # ---------------------------------------------------------------- materials
 

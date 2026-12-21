@@ -403,7 +403,7 @@ ROOMS = {
          ("east", "e", 7.2, "go through to the Apiary Court", "apiary-court/founders", "go through to the Apiary Court", "The Apiary Court"),
          ("cart", "w", 2.6, "try the Cartographer's door", None, "", "The Cartographer's Room", "Maps unrolling and a muttered argument about north. The Cartographer's door is locked from inside."),
          ("chapel", "e", 11.0, "try the Chapel door", None, "", "The Founders' Chapel", "A candle burns in the little chapel, and the door will not open. It is not a locked door. It is a waiting one."),
-         ("gate", "n", 9.5, "try the north gate", None, "", "The Forest Gate", "The Forest Gate Lodge is shut. Beyond it the cedars, and the dark, and the north.")],
+         ("gate", "n", 9.5, "try the north gate", "forest/gate", "", "The Forest Gate", "")],
   props=[("lawn", 9.5, 7.2, 5.0, 3.6), ("sundial", 9.5, 7.2), ("bench", 4.0, 2.2, 2.4, 0), ("bench", 15.0, 12.2, 2.4, 0), ("planter", 1.0, 1.0), ("planter", 18.0, 13.4), ("lamp", 3.0, 7.2), ("lamp", 16.0, 7.2), ("lamp", 11.6, 1.8), ("lamp", 7.4, 12.6)],
   windows=[("n", 3.0, 3.0), ("n", 16.0, 3.0), ("s", 3.0, 3.0), ("s", 16.0, 3.0)],
   things=[(9.5, 1.1, 7.2, "read the sundial", "The gnomon's shadow falls on three names in three hands, and a fourth line, newer: 'Whoever you are, you are welcome here.'", "The Founders' sundial, and its fourth line"),
