@@ -1658,8 +1658,8 @@ func _view_bench() -> void:
 	_bench("view", p, yaw)
 	# the slot is cut between a cedar and a boulder
 	var side := Vector2(-dir.y, dir.x)
-	var cp: Vector2 = Vector2(c[2], c[3]) + dir * 5.5 + side * 3.6
-	plant_tree("cedar", 1, cp.x, cp.y, 1.7, 1.15)
+	var cp: Vector2 = Vector2(c[2], c[3]) + dir * 8.0 + side * 5.2
+	plant_tree("cedar", 1, cp.x, cp.y, 1.3, 1.0)
 	var bp: Vector2 = Vector2(c[2], c[3]) + dir * 5.0 - side * 3.4
 	add_inst("rock0", 1, Vector3(bp.x, world.height(bp.x, bp.y) - 0.3, bp.y), Vector3(1.8, 1.9, 1.6), 1.0)
 	block(bp.x, bp.y, 1.5)
