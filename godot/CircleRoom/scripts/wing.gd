@@ -953,6 +953,7 @@ func use(i: int) -> void:
 	var t: Dictionary = data.ix[i]
 	if t.steps.is_empty() or busy(i):
 		return
+	preload("res://scripts/spell_sources.gd").on_use(self, i)      # a book, a board or a teacher may teach you a spell
 	# some things a room's own code works out afresh each time (brewing, herb beds)
 	if extra != null and extra.has_method("owns") and extra.owns(i):
 		extra.take(i)

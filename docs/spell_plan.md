@@ -62,7 +62,19 @@ Moon and star spells are found only in hidden places. More come from quests.
 7. Stretch: element interaction rules (tags and `elements.json`).
 
 ## Built so far
-Stage 1: trace casting with a forgiving recognizer and a fading glowing trail (hold Q, or tap the hand on touch). Spells so far, all known from the first day until learning sources exist: *Luma, hearthe* (flame sigil) lights the lamp or candle you face; *Aperi, quietly* (arch) opens the nearest drawer, hatch, chest or rope in view, never a way out; *Pluvia, come* (three waves) starts or stops the castle's rain. Check: `godot --headless --path . res://scenes/wings/candle-alcove.tscn -- --spelltest --room=candle-alcove`; run it with `dining-hall` too, which has things to open.
+Trace casting (hold Q, or tap the hand on touch) with a forgiving recognizer and a fading glowing trail. Seven spells, each with a sigil, an effect, a journal line and a headless check:
+| Spell | Sigil | Does | Learned |
+| --- | --- | --- | --- |
+| *Luma, hearthe* | flame | lights the lamp or candle you face | known from the first day |
+| *Aperi, quietly* | arch | opens the nearest drawer, hatch, chest or rope (never a way out) | Lecture Hall blackboard |
+| *Pluvia, come* | three waves | starts or stops the castle's rain | *Rain Poems of the North Coast*, Library |
+| *Lift, small* | arrow up | raises a small thing, turns it, sets it down | Elenwë, taking a practice wand in the Spell Gallery |
+| *Gust* | spiral | every flame bows and stands up again | treading the bellows, Weather Bellows |
+| *Luna, still* (Moonlight) | crescent | the room goes silver for a while | the moon pool, by night only |
+| *Stella, go* (Wish-star) | five-point star | a star crosses the ceiling | the star map, by night only |
+Residents near you react: a glow and a line in their own name; delight for the first two casts at them in a day, mild annoyance from the third, forgiven next day. Sources are `data/spell_sources.json`, reactions `data/spell_reactions.json`.
+Check: `godot --headless --path . res://scenes/wings/<room>.tscn -- --spelltest --room=<room>`. The teaching rooms (lecture-hall, library, spell-gallery, weather-bellows, moonwell-pavilion, observatory) prove their lesson; dining-hall covers Aperi; kitchen, dining-hall and library cover Lift and a resident reacting.
+Not built: combat, element interactions, spells on residents beyond the reaction, an on-screen spell list (by design there is none).
 
 ## Still open
-- Should Juniper and Wynn cast alongside you (a duet effect), or only teach and watch?
+- Should Juniper and Wynn cast alongside you (a duet effect), or only teach and watch? (Until told, only Elenwë teaches; the others react.)

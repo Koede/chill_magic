@@ -1,0 +1,48 @@
+{
+ "about": "What a resident does when a spell is cast near them (spell_folk.gd): a glow and a line. Harmless, never alarmed. The first two casts at one person in a day are delight; from the third they are mildly annoyed (an eye-roll, a 'please, dear'), and forgive by the next day.",
+ "delight": {
+  "elenwe": [
+   "Oh! Do that again. No, wait, do it slower, I want to see how you hold your wrist.",
+   "There. Now you have done it in front of me, I shall have to be impressed.",
+   "[giggle] A little sparkle in my hair. How rude. How lovely."
+  ],
+  "wynn": [
+   "Hm. Hm! In my day that took a decade of study and a great deal of tea. Well done.",
+   "Oh. That was kind. Do not tell the archive I was moved.",
+   "There is glitter on my sleeve. I shall wear it all day."
+  ],
+  "juniper": [
+   "Ooh! Do me again! I want to glow for lunch!",
+   "Tingly! Is it supposed to be tingly? I love it!",
+   "[giggle] You made my nose sparkle!"
+  ],
+  "default": [
+   "Oh! That tickled, in a good way.",
+   "Was that you? It was lovely.",
+   "[laugh] A little sparkle for my afternoon. Thank you."
+  ]
+ },
+ "annoyed": {
+  "elenwe": [
+   "Darling. I adore you. Please stop making me sparkle while I am trying to read.",
+   "Once more and I shall tell Wynn it was you.",
+   "Enough, enough, I am glittered to the elbows."
+  ],
+  "wynn": [
+   "That will do. Please, dear.",
+   "I am an old, dignified ghost and I am wearing quite enough light.",
+   "If you must practise, practise on the furniture."
+  ],
+  "juniper": [
+   "Okay okay okay, now it is a bit much!",
+   "My ears are fizzing. Maybe the teapot wants a turn.",
+   "Hee, stop, stop, I need to be un-sparkly for the tea."
+  ],
+  "default": [
+   "Mm. Could you try that on someone else for a bit?",
+   "Please, dear. That is quite enough.",
+   "I think that is plenty of sparkle for one day."
+  ]
+ },
+ "limit": 2
+}
