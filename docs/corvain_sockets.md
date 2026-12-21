@@ -1,0 +1,14 @@
+# Corvain sockets, interactables and overheard talk
+
+Built on `docs/world_plan.md` ("Corvain as a place to poke at"), `docs/interaction_plan.md` and `docs/art_direction_forest_corvain.md`. Everything is optional: no quest line, no wrong answers, skipping costs nothing. Code: `godot/CircleRoom/scripts/corvain_life.gd` (logic and saves), `corvain_play.gd` (world glue), `corvain_marks.gd` (what a choice looks like). Data: `data/corvain.json`, written by `scripts/godot/make_corvain.py` (edit the script, then re-run it). Check: `godot --headless --path godot/CircleRoom res://scenes/corvain_check.tscn`.
+
+## Contract for the alley builder
+Place a `Node3D` (a `Marker3D` is fine) named `socket_<id>` anywhere under the alley node for each id in the data's `sockets`. If one is missing, `corvain_play.gd` makes a stand-in at the position in the data (a corkscrew of radius 14 m), so the alley can land in any order. Crowd villagers: a `Node3D` named `villager_<id>` (ids in the talks' `who`, e.g. `orla`, `dunn`, `pim`) is used for a talk's speaker; if absent, a capsule stand-in is made at the talk's socket.
+
+Wiring (not yet done: there is no alley scene on main): after the alley is built call
+`Play.new()` as a child, then `setup(alley, hands, speak, ctx, listener)` where `hands` has `add(id, pos, reach, label, act, extra)` (as `room_things.gd`), `speak(who, text)` is the wing's `speak_line`, `ctx()` returns `{hour, wet}` and `listener()` the camera position. Press E on a thing; keys 1 to 3 pick, Esc or walking away skips.
+
+Sockets by kind: scaffold (rail_wand, roof_cloak), lantern (lamp_upper, lamp_landing), sign (sign_wand), window (window_cauldron, window_cloak, box_inn), stall (awning_bakery, tea_table), perch (cat_inn), street (kid_square, busker_corner), notice (board_square), ground (puddle_steps), mechanism (rope_bell), seat (bench_pavilion), roof (chimney_row), talk (talk_gate, talk_stairs, talk_bakery, talk_inn, talk_market, talk_pier). The art direction forbids anything interactable in the courtyard view cone except the pavilion bench, so only `bench_pavilion` is near it; lantern marks should hang on the side walls.
+
+## What is in
+18 interactables: 9 that keep a choice you made (curl on the wand shop's railing, roof tile glaze, wand shop sign wording, window-box planting, jelly lantern kind, bakery awning, landing lantern charm, noticeboard pin, chimney trade smoke) and 9 that only react (cauldron, dancing cloak, juggler, busker, tea leaves, pavilion bench with a dusk view, inn cat, harbour bell, puddle in rain). 6 overheard talks of 4 lines: you catch two from earshot (9 m), all of it within 5.5 m, and within 3.6 m you may step in and answer, or decide for one of the speakers (take over). Choices appear again on later visits (`user://corvain.json`), and some write a journal line on a "Corvain" page. Marks vary by a fixed seed (2207 plus the thing's id) so none looks like a default.
