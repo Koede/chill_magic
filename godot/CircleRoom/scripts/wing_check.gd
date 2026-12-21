@@ -1,4 +1,5 @@
 extends Node
+const CastleS := preload("res://scripts/castle.gd")
 ## A walking-and-using check for a wing room, with simulated key presses:
 ##   godot --path . res://scenes/wings/observatory.tscn -- --wingtest      (pictures go to shots/)
 ## and, with --wingcliptest, the clip and trap check further down.
@@ -247,7 +248,7 @@ func _ready() -> void:
 	var doors := []
 	var todo := []
 	for i in room.data.ix.size():
-		var leads: bool = room.data.ix[i].steps.any(func(s): return s.events.any(func(e): return e.type == "go" and (e.to in room.ROOMS or e.to == "rooftops" or e.to in room.EXITS.get(room.id, []))))
+		var leads: bool = room.data.ix[i].steps.any(func(s): return s.events.any(func(e): return e.type == "go" and (e.to in room.ROOMS or e.to == "rooftops" or CastleS.room(str(e.to)).get("scene", "").begins_with("res://scenes/") and not CastleS.room(str(e.to)).get("scene", "").begins_with("res://scenes/wings/") or e.to in room.EXITS.get(room.id, []))))
 		if leads:
 			doors.append(i)
 		else:
@@ -439,6 +440,8 @@ func _ready() -> void:
 				want = "res://scenes/wings/%s.tscn" % go[0].to
 			elif go[0].to == "rooftops":      # the Moonwell Pavilion's Moon Bridge
 				want = "res://scenes/rooftops.tscn"
+			elif str(CastleS.room(str(go[0].to)).get("scene", "")).begins_with("res://scenes/"):      # a scene room of its own (Corvain's gate to the forest)
+				want = str(CastleS.room(str(go[0].to)).scene)
 			break
 		ok("door can be looked at: " + str(room.data.ix[i].label), false)
 	if not Slot.grid(self):
@@ -454,7 +457,7 @@ func _ready() -> void:
 		await wait(4.0)
 		var now: String = tree.current_scene.scene_file_path if tree.current_scene != null else ""
 		ok("the door leads on" if door >= 0 else "Backspace returns to the circle room", now == want, now)
-		if want != "res://main.tscn":
+		if want != "res://main.tscn" and not want.begins_with("res://scenes/forest"):      # the forest has no Backspace home
 			await tap(KEY_BACKSPACE)
 			await Loading.wait_for(there.bind("res://main.tscn"))
 			await wait(4.0)
