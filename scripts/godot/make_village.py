@@ -2124,13 +2124,15 @@ def merge_castle(spawn):
     c = json.load(open(path))
     c["rooms"][RID] = {"title": "Corvain", "live": True, "maze": True, "outside": True, "scene": f"res://scenes/wings/{RID}.tscn",
                        "at": [-70.0, -24.0, 150.0], "size": [SIZE, 18.0, SIZE], "doors": {
-        "gate": {"thing": GATE_THING, "to": "sea-terrace/village", "label": GATE_THING,
+        "gate": {"thing": GATE_THING, "to": "forest/corvain", "label": GATE_THING,
                  "build": [round(GATE_LAND[0], 2), H_TOP, round(GATE_LAND[1] - 2.2, 2), 0.0],
                  "wide": 2.6, "high": 3.4, "sign": "The Castle", "kind": "arch", "live": True,
                  "arrive": [round(spawn[0], 2), round(spawn[1], 2), round(math.pi, 4), 0]}}}
-    st = c["rooms"]["sea-terrace"]["doors"]
-    st["village"] = {"add": True, "live": True, "thing": "take the path down to Corvain", "to": f"{RID}/gate", "label": "take the path down to Corvain",
-                     "build": [17.0, 0.0, 11.97, 180], "wide": 1.6, "high": 2.9, "sign": "Corvain", "arrive": [17.0, 10.7, 0.0, 0], "kind": "door"}
+    # the way in is the forest path's far end (forest.gd, forest_build.gd _corvain_end): the sea terrace no longer has a village gate
+    c["rooms"]["sea-terrace"]["doors"].pop("village", None)
+    # the forest's end of the walk: the arch, then down into Corvain's top gate. forest.gd places you by the arch (spots.corvain_in); this arrive is only its rough place.
+    c["rooms"]["forest"]["doors"]["corvain"] = {"to": f"{RID}/gate", "arrive": [-12.0, 189.5, 0.21, 0], "sign": "Corvain", "kind": "door",
+                                                "note": "forest.gd: the path's far arch; you arrive at the arch looking back up the path (spots.corvain_in)"}
     json.dump(c, open(path, "w"), indent=1, ensure_ascii=False)
 
 

@@ -1838,6 +1838,10 @@ func _corvain_end() -> void:
 	label.rotation.y = yaw + PI
 	host.add_child(label)
 	spots["corvain"] = e + Vector3(0, 1.4, 0)
+	# coming back up from Corvain you stand just short of the arch, looking up the path the way you came down it
+	var back: Vector3 = world.path_at(world.main_len - 6.0)
+	spots["corvain_in"] = back
+	spots["corvain_in_yaw"] = Vector3(atan2(d.x, d.y), 0, 0)
 	for sx in [-1.0, 1.0]:
 		var q := e + Vector3(sx * 2.2, 0, 0).rotated(Vector3.UP, yaw)
 		block(q.x, q.z, 0.3)
