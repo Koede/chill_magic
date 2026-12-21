@@ -24,6 +24,8 @@ uniform vec3 centre = vec3(0.0);   // room centre, for rings and star maps
 uniform float lift = 0.0;          // the surface gives off a little of its own colour (emission = tint * lift): dark walls off black at night
 uniform float inlay_rough = 0.3;   // the star map's and the polished floor's inlay: how rough
 uniform float inlay_metal = 0.7;   // and how metal (the polished floor's is all of it, the star map's a third)
+uniform int shape = 0;             // fish scales (grain 29): 0 round, 1 pointed, 2 hexagon, 3 square-diamond, 4 two shapes in alternate rows
+uniform vec2 beam_glint = vec2(0.0);     // fish scales: the lighthouse beam's glint ripple up the spiral (strength, phase 0..1), round `centre`
 
 varying vec3 wp;
 varying vec3 wn;
@@ -101,6 +103,13 @@ float boards_h(vec2 uv, float wide, float long_, out float id) {
 	float dy = min(fract(uv.y / wide), 1.0 - fract(uv.y / wide)) * wide;
 	float dx = min(fract(x / long_), 1.0 - fract(x / long_)) * long_;
 	return smoothstep(0.0, 0.012, min(dy, dx));
+}
+float scale_edge(float fx, float sh) {      // how high a scale's lower edge rises above its row's foot, across it (0..1)
+	float x = fx - 0.5;
+	if (sh < 0.5) { return 0.5 - sqrt(max(0.0, 0.25 - x * x)); }
+	if (sh < 1.5) { return pow(abs(x) * 2.0, 0.75) * 0.55; }
+	if (sh < 2.5) { return max(0.0, abs(x) - 0.22) * 1.2; }
+	return abs(x) * 1.05;
 }
 float glyph(vec2 uv, float seed) {      // a rune: a stave and two or three strokes off it, in a unit cell
 	vec2 p = uv - 0.5;
@@ -367,6 +376,48 @@ void fragment() {
 		float step2 = smoothstep(0.085, 0.16, e);
 		col = mix(tint * mix(0.6, 0.86, step2), tint2 * (0.9 + 0.14 * vnoise(vec2(uv.x * 40.0, uv.y * 2.0))), frame);
 		h = frame + 0.3 * (1.0 - step2);
+	} else if (grain == 29) {    // glazed fish-scale shingles (Corvain's pearl roofs): rows of scales, a dark lap line under each
+		vec2 q = uv / vec2(0.24, 0.17);
+		float j = floor(q.y);
+		float sh = float(shape);
+		if (shape == 4) { sh = mod(floor(j * 0.5), 2.0) < 0.5 ? 0.0 : 2.0; }
+		float fx = fract(q.x + 0.5 * mod(j, 2.0));
+		float v = fract(q.y);
+		float e = scale_edge(fx, sh);
+		float dist = v - e;
+		vec2 cell = vec2(floor(q.x + 0.5 * mod(j, 2.0)), j);
+		if (dist < 0.0) {        // under this row's lap: the scale of the row below shows
+			float sh2 = shape == 4 ? (mod(floor((j - 1.0) * 0.5), 2.0) < 0.5 ? 0.0 : 2.0) : float(shape);
+			float fx2 = fract(q.x + 0.5 * mod(j - 1.0, 2.0));
+			dist = v + 1.0 - scale_edge(fx2, sh2);
+			cell = vec2(floor(q.x + 0.5 * mod(j - 1.0, 2.0)), j - 1.0);
+		}
+		float id = h21(cell);
+		float lap = smoothstep(0.0, 0.07, dist);
+		col = tint * (0.8 + 0.3 * id) * mix(0.45, 1.0, lap) * (0.92 + 0.12 * mott);
+		h = smoothstep(0.0, 0.45, dist);
+		// moss: on the north faces first, in the laps, in patches
+		float north = smoothstep(-0.05, -0.55, wn.z);
+		float mm = clamp(moss * (north * 1.2 + 0.25) * smoothstep(0.42, 0.68, fbm(uv * 0.9 + 5.0)) * (1.2 - lap * 0.5), 0.0, 1.0);
+		col = mix(col, vec3(0.30, 0.37, 0.2) * (0.8 + 0.3 * mott), mm);
+		// pearl: a thin-film sheen that wakes in the glaze when it is wet (C1)
+		float ct = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+		vec3 irid = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + ct * 1.7 + id * 0.35));
+		float sheen = wet * (1.0 - mm) * lap;
+		col = mix(col, col * 0.7 + irid * 0.32, sheen * 0.7);
+		r = mix(rough, 0.18, sheen);
+		em = 0.0;
+		emc = irid;
+		// the lighthouse beam's ripple (C7): a band of glints running up the spiral, loop by loop
+		if (beam_glint.x > 0.001) {
+			vec2 dc = wp.xz - centre.xz;
+			float az = fract(atan(dc.x, -dc.y) / 6.2832 + 1.0);
+			float k = az - wp.y / 16.0;
+			float band = exp(-pow((fract(k - beam_glint.y + 0.5) - 0.5) * 22.0, 2.0));
+			float spark = step(0.72, h21(cell + floor(t * 6.0)));
+			em = beam_glint.x * band * spark * (1.0 - mm) * 2.2;
+			emc = mix(vec3(1.0, 0.95, 0.82), irid, 0.4);
+		}
 	} else {                     // plain painted colour
 		col = tint * (0.94 + 0.1 * mott);
 	}
