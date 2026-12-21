@@ -378,8 +378,8 @@ def merge(c, open_spot=None, out=None):
     rooms["circle"]["doors"]["hatch"] = dict(kind="door", to="attic/hatch", note="the closet's attic hatch (closet_dress.gd): its E goes up, and coming down you land in the closet")
     # the study (exported from web/study): a door it never had, in its east wall, onto the stair's Coat Landing
     rooms["study"]["doors"]["great_stair"] = dict(add=True, live=True, thing="walk through to the Great Stair", to="entrance-hall/coat_study",
-                                                  label="walk through to the Great Stair", build=[4.97, 0.0, 3.9, -90], wide=1.5, high=2.6,
-                                                  sign="The Great Stair", arrive=spot("study", 4.2, 3.9, 1.5708))
+                                                  label="walk through to the Great Stair", build=[6.37, 0.0, 4.6, -90], wide=1.5, high=2.6,
+                                                  sign="The Great Stair", arrive=spot("study", 5.3, 4.6, 1.5708))
     # Elenwe's room (exported): the low door from the Coat Landing's west passage (the vistas thread's corridor goes between later)
     rooms["elenwes-room"]["doors"]["great_stair"] = dict(add=True, live=True, thing="go out by the low door", to="entrance-hall/coat_west",
                                                          label="go out to the Great Stair", build=[4.17, 0.0, 3.2, -90], wide=1.1, high=1.9,

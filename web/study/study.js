@@ -1,4 +1,4 @@
-/* The Study (design bible 5.2), built from the blueprint: 5 x 5.5 m, 3.6 m ceiling, second floor south.
+/* The Study (design bible 5.2): 6.4 x 7 m (the bible's 6 x 7), 3.6 m ceiling, second floor south. Rebuilt roomy (21 Dec 2026): the work corner (shelves, desk, cabinet) keeps its place in the north-west; the hearth wall, the sea window and the Rain Room door each got their own room to breathe, with a round compass rug between them.
  * Plan coordinates: x east, z south (the sea window is on the south wall). North is -z.
  */
 (async function () {
@@ -7,7 +7,7 @@ const A = Cozy.create({
   title: 'The Study',
   intro: 'Your sanctum over the sea. Walnut shelves with a rolling ladder, a partners’ desk that opens for two, armchairs that swivel between the fire and the window, and rain on the glass. Everything that looks like it moves, does.',
   where: 'The Study · second floor, south',
-  start: { x: 0.95, z: 0.7, yaw: -2.2 }, bounds: [0, 0, 5, 5.5], soundRoom: 'study', ambienceRoom: 'study',
+  start: { x: 0.95, z: 0.7, yaw: -2.2 }, bounds: [0, 0, 6.4, 7], soundRoom: 'study', ambienceRoom: 'study',
 });
 if (!A) return;
 Cozy.props(A);
@@ -15,13 +15,13 @@ const T = A.T, scene = A.scene, rnd = A.rnd, rr = A.rr, lerp = A.lerp;
 await A.loadModels(['stub1', 'stub2', 'stub3', 'inkwell', 'letter', 'journal', 'piperack', 'tin', 'pipe', 'kettle', 'teapot', 'teacup', 'carafe', 'chamberstick', 'oillamp', 'postcards', 'bookstack']);
 A.makeEnv(0xffa860, 0x8fa6c8);
 
-const W = 5, D = 5.5, H = 3.6;
+const W = 6.4, D = 7, H = 3.6, HX = W - 5, WX = W / 2;   // HX: how far the hearth wall moved east; WX: the sea window's middle
 const S = A.state; // everything that can change
 Object.assign(S, { mode: 'work', fire: .5, fireKick: 0, ladderEnd: 0, desk: false, chair2: false, hammock: false, cart: false, cabinet: false, gramo: false, plays: 0, lamp: true, panel: false, hidden: false, rainDoor: false });
 
 /* ---------- materials ---------- */
 const floorM = A.mat('old_wood_floor', { tile: 1.5, color: 0xd2bba0 });
-const plaster = A.mat('limewash_plaster', { tile: 1.8, color: 0xd6c9ae });
+const plaster = A.mat('limewash_plaster', { tile: 1.8, color: 0x9fb8b0 });   // a bold pick: dusk verdigris limewash, not the usual ivory
 const walnut = A.mat('walnut_veneer', { tile: 1.0, color: 0x8a6a52 });
 const darkwood = A.mat('dark_wood', { tile: 1.0, color: 0x9a7a62 });
 const beamM = A.mat('cedar_rafter', { tile: 1.2, color: 0x4a3426 });
@@ -39,8 +39,8 @@ A.box(W + .6, .12, D + .6, plaster, W / 2, H + .06, D / 2);
 const wallM = plaster;
 // the north door and the window. Everything else is solid.
 A.wall({ ax: 'x', at: -.15, a: -.3, b: W + .3, h: H, t: .3, mat: wallM, ops: [{ at: .5, w: .9, y0: 0, y1: 2.15 }] });
-A.wall({ ax: 'x', at: D + .15, a: -.3, b: W + .3, h: H, t: .3, mat: wallM, ops: [{ at: 1.6, w: 1.8, skip: true }] });
-A.archWindow({ ax: 'x', at: D + .15, a: 1.6, b: 3.4, h: H, t: .3, mat: wallM, pointed: true, hole: { x0: 1.72, x1: 3.28, y0: .5, ySpring: 2.35, yTop: 3.2 } });
+A.wall({ ax: 'x', at: D + .15, a: -.3, b: W + .3, h: H, t: .3, mat: wallM, ops: [{ at: WX - .9, w: 1.8, skip: true }] });
+A.archWindow({ ax: 'x', at: D + .15, a: WX - .9, b: WX + .9, h: H, t: .3, mat: wallM, pointed: true, hole: { x0: WX - .78, x1: WX + .78, y0: .5, ySpring: 2.35, yTop: 3.2 } });
 A.wall({ ax: 'z', at: W + .15, a: -.3, b: D + .3, h: H, t: .3, mat: wallM });
 A.wall({ ax: 'z', at: -.15, a: -.3, b: D + .3, h: H, t: .3, mat: wallM, ops: [{ at: 4.35, w: .75, y0: 0, y1: 2.15 }] });
 // walnut panelling to waist height
@@ -50,11 +50,11 @@ function panel(ax, at, a, b, dir, gaps) {
     else { A.box(.05, 1.1, e - s, walnut, at + dir * .025, .55, (s + e) / 2); A.box(.08, .06, e - s, darkwood, at + dir * .04, 1.13, (s + e) / 2); } } cur = g[1]; });
 }
 panel('x', 0, 0, W, 1, [[.5, 1.4]]);
-panel('x', D, 0, W, -1, [[1.6, 3.4]]);
+panel('x', D, 0, W, -1, [[WX - .9, WX + .9]]);
 panel('z', W, 0, D, -1, [[1.65, 3.3]]);
 panel('z', 0, 0, D, 1, [[4.35, 5.1]]);
 // beams, along z. Brass hooks at x = 1.0 and 3.4 for the hammock.
-[1.0, 2.2, 3.4, 4.6].forEach(x => A.box(.22, .28, D, beamM, x, H - .14, D / 2));
+[1.0, 2.2, 3.4, 4.6, 5.8].forEach(x => A.box(.22, .28, D, beamM, x, H - .14, D / 2));
 [1.0, 3.4].forEach(x => { A.cyl(.02, .02, .08, brass, x, H - .32, 1.5, 8); A.sph(.03, brass, x, H - .38, 1.5); });
 
 /* ---------- doors ---------- */
@@ -99,28 +99,28 @@ A.use({ id: 'ladder', obj: ladder, label: () => S.ladderEnd ? 'roll the ladder b
   A.note('The ladder runs smoothly on its brass rail.', 'Half the shelves are empty on purpose: they are waiting for the books you bring.'); } });
 
 /* ---------- the hearth (east wall) ---------- */
-const fireL = A.pt(0xff8a3c, 1.5, 8, 4.4, .6, 2.45, true);
+const fireL = A.pt(0xff8a3c, 1.5, 8, (4.4 + HX), .6, 2.45, true);
 A.flicker(fireL, .18, 9);
-A.box(.5, .1, 1.5, slate, 4.75, .05, 2.45);                 // hearthstone slab
-A.box(.45, 1.2, .35, slate, 4.775, .6, 1.775);            // left pillar
-A.box(.45, 1.2, .35, slate, 4.775, .6, 3.125);            // right pillar
-A.box(.45, 2.4, 1.4, slate, 4.775, 2.4, 2.45);            // breast over the opening up to the ceiling
-A.box(.05, 1.2, .95, A.mat(0x14100d), 4.97, .6, 2.45);   // soot-dark back
-A.box(.55, .06, 1.7, A.mat('dark_wood', { tile: .8, color: 0xa88868 }), 4.72, 1.24, 2.45); // oak mantel
-A.solid(4.3, 1.6, 5, 3.3);
+A.box(.5, .1, 1.5, slate, (4.75 + HX), .05, 2.45);                 // hearthstone slab
+A.box(.45, 1.2, .35, slate, (4.775 + HX), .6, 1.775);            // left pillar
+A.box(.45, 1.2, .35, slate, (4.775 + HX), .6, 3.125);            // right pillar
+A.box(.45, 2.4, 1.4, slate, (4.775 + HX), 2.4, 2.45);            // breast over the opening up to the ceiling
+A.box(.05, 1.2, .95, A.mat(0x14100d), (4.97 + HX), .6, 2.45);   // soot-dark back
+A.box(.55, .06, 1.7, A.mat('dark_wood', { tile: .8, color: 0xa88868 }), (4.72 + HX), 1.24, 2.45); // oak mantel
+A.solid(4.3 + HX, 1.6, W, 3.3);
 const logM = A.mat(0x3a2a1c, { rough: .95 });
-[[2.3, .22], [2.6, .22], [2.45, .34]].forEach(([z, y], i) => { const l = A.cyl(.06, .065, .8, logM, 4.78, y, z, 8); l.rotation.x = Math.PI / 2; l.rotation.z = (i - 1) * .06; });
-const embers = A.box(.5, .05, .8, A.mat(0xff5a1a, { emissive: 0xff4a10, eI: 1.6, rough: .9 }), 4.78, .1, 2.45);
-const flames = [2.2, 2.45, 2.7].map((z, i) => A.flame(4.8, .18, z, .42 - i % 2 * .06, .6, scene));
-const fireGlow = A.glow(4.7, .45, 2.45, 1.2, 0xff8a3c);
-A.cyl(.012, .012, .5, black, 4.72, 1.0, 2.9, 8).rotation.x = Math.PI / 2; // crane arm for the kettle
-let kettle = A.mdl('kettle', { h: .2 }, 4.62, .72, 2.9, 0);
-if (!kettle) { kettle = A.grp(4.62, .72, 2.9); A.lathe([[0, 0], [.09, 0], [.11, .08], [.07, .17], [0, .17]], A.mat('copper_hammered', { tile: .3, metal: .9, rough: .4 }), 0, 0, 0, 16, kettle); }
-A.cyl(.004, .004, .3, black, 4.62, .9, 2.9, 5);
+[[2.3, .22], [2.6, .22], [2.45, .34]].forEach(([z, y], i) => { const l = A.cyl(.06, .065, .8, logM, (4.78 + HX), y, z, 8); l.rotation.x = Math.PI / 2; l.rotation.z = (i - 1) * .06; });
+const embers = A.box(.5, .05, .8, A.mat(0xff5a1a, { emissive: 0xff4a10, eI: 1.6, rough: .9 }), (4.78 + HX), .1, 2.45);
+const flames = [2.2, 2.45, 2.7].map((z, i) => A.flame((4.8 + HX), .18, z, .42 - i % 2 * .06, .6, scene));
+const fireGlow = A.glow((4.7 + HX), .45, 2.45, 1.2, 0xff8a3c);
+A.cyl(.012, .012, .5, black, (4.72 + HX), 1.0, 2.9, 8).rotation.x = Math.PI / 2; // crane arm for the kettle
+let kettle = A.mdl('kettle', { h: .2 }, (4.62 + HX), .72, 2.9, 0);
+if (!kettle) { kettle = A.grp((4.62 + HX), .72, 2.9); A.lathe([[0, 0], [.09, 0], [.11, .08], [.07, .17], [0, .17]], A.mat('copper_hammered', { tile: .3, metal: .9, rough: .4 }), 0, 0, 0, 16, kettle); }
+A.cyl(.004, .004, .3, black, (4.62 + HX), .9, 2.9, 5);
 // candle stubs on the mantel
-[[4.62, 1.27, 1.95], [4.7, 1.27, 2.2], [4.66, 1.27, 3.0]].forEach(([x, y, z], i) => A.candle(x, y, z, { h: .06 + i * .02 }));
+[[(4.62 + HX), 1.27, 1.95], [(4.7 + HX), 1.27, 2.2], [(4.66 + HX), 1.27, 3.0]].forEach(([x, y, z], i) => A.candle(x, y, z, { h: .06 + i * .02 }));
 // poker and tongs
-A.cyl(.008, .008, .7, black, 4.45, .35, 3.18, 6); A.cyl(.008, .008, .7, black, 4.45, .35, 3.26, 6);
+A.cyl(.008, .008, .7, black, (4.45 + HX), .35, 3.18, 6); A.cyl(.008, .008, .7, black, (4.45 + HX), .35, 3.26, 6);
 A.use({ id: 'fire', obj: [embers, flames[1]], dist: 3, label: () => S.fire > 1 ? 'the fire is roaring' : 'stoke the fire', act() {
   S.fireKick = 6; A.sfx('fire/fire_ignite_whoosh', .5); A.sfx('fire/log_settle', .4);
   A.note('You turn the logs with the poker. Sparks go up the flue.', 'The hearth is smaller than the library’s, but it was built to be sat beside.'); } });
@@ -144,12 +144,11 @@ function wingback(burn) {
   return g;
 }
 const chairA = wingback(true), chairB = wingback(false); scene.add(chairA, chairB);
-const chairAt = { A: { x: 3.75, z: 1.6 }, B: { x: 3.75, z: 3.15 } };
-const solA = A.solidC(3.75, 1.6, .8, .8), solB = A.solidC(3.75, 3.15, .8, .8);
+const solA = A.solidC(4.6, 1.6, .8, .8), solB = A.solidC(4.6, 3.15, .8, .8);   // the chairs sit nearer the hearth now
 function chairPose(mode, instant) {
   const poses = mode === 'fire'
-    ? { A: { x: 3.95, z: 1.6, yaw: Math.PI / 2 }, B: { x: 3.95, z: 3.15, yaw: Math.PI / 2 } }
-    : { A: { x: 3.75, z: 1.6, yaw: -.31 }, B: { x: 3.75, z: 3.15, yaw: -.49 } };
+    ? { A: { x: 5.0, z: 1.6, yaw: Math.PI / 2 }, B: { x: 5.0, z: 3.15, yaw: Math.PI / 2 } }
+    : { A: { x: 4.6, z: 1.6, yaw: -.31 }, B: { x: 4.6, z: 3.15, yaw: -.49 } };
   [['A', chairA, solA], ['B', chairB, solB]].forEach(([k, c, sol]) => { const p = poses[k];
     if (instant) { c.position.set(p.x, 0, p.z); c.rotation.y = p.yaw; sol.x0 = p.x - .4; sol.x1 = p.x + .4; return; }
     A.to(c, { position: { x: p.x, z: p.z }, rotation: { y: p.yaw } }, 1.4, () => { sol.x0 = p.x - .4; sol.x1 = p.x + .4; sol.z0 = p.z - .4; sol.z1 = p.z + .4; }); });
@@ -161,7 +160,8 @@ function swivel() { S.chairs = S.chairs === 'window' ? 'fire' : 'window'; chairP
 A.use({ id: 'chairs', obj: [chairA, chairB], label: () => S.chairs === 'window' ? 'swivel the armchairs to the fire' : 'swivel the armchairs to the window', act: swivel });
 
 /* ---------- brass drinks cart ---------- */
-const cart = A.grp(4.55, 0, 4.7);
+const CART_HOME = { x: 5.6, z: 6.15 };
+const cart = A.grp(CART_HOME.x, 0, CART_HOME.z);
 [-.18, .18].forEach(x => [-.28, .28].forEach(z => { const w = A.cyl(.045, .045, .03, black, x, .045, z, 14, cart); w.rotation.z = Math.PI / 2; }));
 [[-.22, -.3], [.22, -.3], [-.22, .3], [.22, .3]].forEach(([x, z]) => A.cyl(.012, .012, .8, brass, x, .45, z, 8, cart));
 A.box(.5, .02, .7, brass, 0, .14, 0, cart); A.box(.5, .02, .7, brass, 0, .6, 0, cart);
@@ -170,14 +170,14 @@ A.box(.02, .24, .02, brass, -.24, .72, .32, cart); A.box(.02, .24, .02, brass, .
 const dec = [0xc07a2a, 0x8a2a2a, 0x9a8a60].map((c, i) => { const g = A.grp(-.12 + i * .12, .62, -.15, cart);
   A.lathe([[0, 0], [.04, 0], [.045, .05], [.02, .14], [.018, .2], [.024, .21], [0, .21]], new T.MeshStandardMaterial({ color: c, transparent: true, opacity: .55, roughness: .08, metalness: .1 }), 0, 0, 0, 12, g); return g; });
 A.cup(.12, .62, .12, 0xeee6d8, cart); A.cup(.02, .62, .2, 0xe8e0d0, cart);
-const cartKettle = A.grp(-.1, .16, .1, cart); A.lathe([[0, 0], [.06, 0], [.075, .05], [.04, .11], [0, .11]], A.mat('copper_hammered', { tile: .3, metal: .9, rough: .4 }), 0, 0, 0, 14, cartKettle);
-const cartSol = A.solidC(4.55, 4.7, .6, .8);
+const cartKettle = A.grp(-.1, .62, .12, cart); /* on the top shelf, where you can see it to pour */ A.lathe([[0, 0], [.06, 0], [.075, .05], [.04, .11], [0, .11]], A.mat('copper_hammered', { tile: .3, metal: .9, rough: .4 }), 0, 0, 0, 14, cartKettle);
+const cartSol = A.solidC(CART_HOME.x, CART_HOME.z, .6, .8);
 A.use({ id: 'cart', obj: cart, label: () => S.cart ? 'push the cart back to its corner' : 'roll the drinks cart to the fire', act() {
   S.cart = !S.cart; A.sfx('foley/cloth_sheets_1', .12); A.sfx('tea/cup_clink_1', .4);
-  const goal = S.cart ? { x: 3.95, z: 2.45, ry: Math.PI / 2 } : { x: 4.55, z: 4.7, ry: 0 };
+  const goal = S.cart ? { x: 5.0, z: 2.45, ry: Math.PI / 2 } : { x: CART_HOME.x, z: CART_HOME.z, ry: 0 };
   A.to(cart, { position: { x: goal.x, z: goal.z }, rotation: { y: goal.ry } }, 1.8, () => { cartSol.x0 = goal.x - (S.cart ? .4 : .3); cartSol.x1 = goal.x + (S.cart ? .4 : .3); cartSol.z0 = goal.z - (S.cart ? .3 : .4); cartSol.z1 = goal.z + (S.cart ? .3 : .4); });
   A.note(S.cart ? 'The cart rolls out between the armchairs, glasses chiming.' : 'The cart settles back by the window seat.', 'Decanters of something amber, and a spirit-lamp kettle.'); } });
-A.use({ id: 'cart-tea', obj: cartKettle, label: 'pour a cup of tea', dist: 1.6, act() { A.sfx('tea/tea_pour', .6); setTimeout(() => A.sfx('tea/cup_clink_2', .4), 900);
+A.use({ id: 'cart-tea', obj: cartKettle, label: 'pour a cup of tea', dist: 2.6, act() { A.sfx('tea/tea_pour', .6); setTimeout(() => A.sfx('tea/cup_clink_2', .4), 900);
   A.note('You pour a cup of tea, still hot.', 'Elenwë says it is never the cart’s fault when it is cold.'); } });
 
 /* ---------- the partners' desk ---------- */
@@ -213,7 +213,7 @@ const chair1 = A.grp(2.22, 0, 2.88), chair2 = A.grp(2.22, 0, 4.2);
 function deskChair(g) { const wd = A.mat('walnut_veneer', { tile: .5, color: 0x7a5a44 }); A.box(.46, .05, .44, wd, 0, .48, 0, g); A.box(.44, .5, .04, wd, 0, .76, -.2, g);
   [[-.2, -.18], [.2, -.18], [-.2, .18], [.2, .18]].forEach(([x, z]) => A.cyl(.02, .015, .46, wd, x, .23, z, 6, g)); A.cushion(.4, .05, .38, oxblood, 0, .53, 0, g); }
 deskChair(chair1); deskChair(chair2); chair1.rotation.y = 0; chair2.rotation.y = Math.PI; scene.add(chair1, chair2);
-chair2.scale.set(1, .06, .5); chair2.position.z = 4.08; chair2.visible = true;
+chair2.scale.set(1, 1, .16); chair2.position.z = 4.1; chair2.visible = true;   // folded flat against the desk front, standing, so it can be seen
 const sol2 = A.solid(0, 0, 0, 0); sol2.on = false; const sol1 = A.solidC(2.22, 2.88, .5, .5);
 A.use({ id: 'desk', obj: [desk, ...leaves.slice(0, 0)], label: () => S.desk ? 'push the desk leaves in' : 'pull out the desk leaves', act() {
   S.desk = !S.desk; A.sfx('foley/drawer_open', .5);
@@ -222,7 +222,7 @@ A.use({ id: 'desk', obj: [desk, ...leaves.slice(0, 0)], label: () => S.desk ? 'p
   A.note(S.desk ? 'Two leaves slide out. The desk can seat two, facing each other.' : 'The leaves slide back under the top.', 'Two headmasters shared this desk and argued across it for thirty years.'); } });
 A.use({ id: 'chair2', obj: chair2, label: () => S.chair2 ? 'fold the second chair away' : 'unfold the second chair', act() {
   S.chair2 = !S.chair2; A.sfx('foley/cloth_blanket_1', .2);
-  A.to(chair2.scale, { y: S.chair2 ? 1 : .06, z: S.chair2 ? 1 : .5 }, .9, null, null); A.to(chair2.position, { z: S.chair2 ? 4.45 : 4.08 }, .9, () => { sol2.on = S.chair2; if (S.chair2) { sol2.x0 = 1.96; sol2.x1 = 2.48; sol2.z0 = 4.2; sol2.z1 = 4.7; } });
+  A.to(chair2.scale, { y: 1, z: S.chair2 ? 1 : .16 }, .9, null, null); A.to(chair2.position, { z: S.chair2 ? 4.45 : 4.1 }, .9, () => { sol2.on = S.chair2; if (S.chair2) { sol2.x0 = 1.96; sol2.x1 = 2.48; sol2.z0 = 4.2; sol2.z1 = 4.7; } });
   A.note(S.chair2 ? 'A second chair unfolds from the side of the desk.' : 'The chair folds flat against the desk.'); } });
 // a plain drawer that sticks
 const stickyDrawer = A.box(.4, .21, .02, A.mat(0xb89070, { rough: .7 }), 2.2 + .62, .6, 3.675 - .39, scene); stickyDrawer.visible = false;
@@ -249,39 +249,47 @@ A.addControl('whisper', whisper);
 A.onKey = e => { if (e.code === 'KeyT') whisper(); };
 
 /* ---------- the window seat, the chaise and the teal velvet ---------- */
-A.box(2.0, .4, .55, A.mat('walnut_veneer', { tile: .6, color: 0x7a5a44 }), 2.5, .2, 5.225);
-A.cushion(1.94, .1, .5, teal, 2.5, .45, 5.22);
+A.box(2.0, .4, .55, A.mat('walnut_veneer', { tile: .6, color: 0x7a5a44 }), WX, .2, D - .275);
+A.cushion(1.94, .1, .5, teal, WX, .45, D - .28);
 const stitch = A.plane(1.2, .22, new T.MeshBasicMaterial({ transparent: true, map: A.canvasTex(512, 96, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(230,220,190,.85)'; g.lineWidth = 3;
-  for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, 20, 12, Math.PI, 0); g.stroke(); } g.fillStyle = 'rgba(235,225,195,.9)'; g.font = '44px CozyHand, cursive'; g.textAlign = 'center'; g.fillText('stay a while', w / 2, 76); }) }), 2.5, .505, 5.08, 0);
+  for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x + 12, 20, 12, Math.PI, 0); g.stroke(); } g.fillStyle = 'rgba(235,225,195,.9)'; g.font = '44px CozyHand, cursive'; g.textAlign = 'center'; g.fillText('stay a while', w / 2, 76); }) }), WX, .505, D - .42, 0);
 stitch.rotation.x = -Math.PI / 2; stitch.material.depthWrite = false;
-A.solid(1.5, 4.95, 3.5, 5.5);
+A.solid(WX - 1, D - .55, WX + 1, D);
 A.use({ id: 'windowseat', obj: stitch, label: 'look at the cushion', dist: 2.6, act() { A.note('"stay a while", in tiny waves.', 'A student embroidered it long ago. Its cushion was never replaced.'); } });
-const chaise = A.grp(.8, 0, 4.62); A.box(.7, .3, 1.25, teal, 0, .15, 0, chaise); A.cushion(.62, .12, 1.1, teal, 0, .36, .05, chaise); A.cushion(.6, .3, .2, teal, 0, .55, -.6, chaise).rotation.x = .3;
+const chaise = A.grp(.95, 0, 5.95);   // moved south, clear of the Rain Room door A.box(.7, .3, 1.25, teal, 0, .15, 0, chaise); A.cushion(.62, .12, 1.1, teal, 0, .36, .05, chaise); A.cushion(.6, .3, .2, teal, 0, .55, -.6, chaise).rotation.x = .3;
 [[-.3, -.58], [.3, -.58], [-.3, .58], [.3, .58]].forEach(([x, z]) => A.cyl(.025, .02, .12, A.mat(0x4a3424), x, .06, z, 6, chaise));
 const yarn = A.sph(.06, A.mat(0x9a5a68, { rough: 1 }), -.1, .5, .35, chaise, 12, 8); A.cyl(.005, .005, .3, A.mat(0xd8c8a8), -.22, .5, .3, 6, chaise).rotation.z = 1.2; A.cyl(.005, .005, .3, A.mat(0xd8c8a8), -.04, .5, .24, 6, chaise).rotation.z = 1.1;
 A.plane(.22, .16, A.mat('wool_rug', { tile: .25, color: 0xc88a98 }), -.1, .46, .38, 0, chaise).rotation.x = -Math.PI / 2;
-A.solid(.45, 4.0, 1.15, 5.25);
+A.solid(.55, 5.3, 1.35, 6.6);
 A.use({ id: 'knitting', obj: chaise, label: 'look at the knitting on the chaise', dist: 2.4, act() { A.note('Elenwë’s knitting, left mid-row on the chaise. A scarf, perhaps; it has been perhaps a scarf for some time.', 'She sits here knitting while you read.'); } });
 // rug
-A.box(2.5, .02, 2.4, rugM, 2.85, .01, 2.5);
+A.box(2.6, .02, 3.0, rugM, 4.7, .01, 2.4);   // under the chairs and the hearth
+// a bold pick: a round compass-rose rug in the open floor between the desk and the sea window
+const compass = A.plane(3.0, 3.0, new T.MeshStandardMaterial({ roughness: 1, transparent: true, map: A.canvasTex(512, 512, (g, w, h) => {
+  g.clearRect(0, 0, w, h); const c = w / 2; g.fillStyle = '#23424a'; g.beginPath(); g.arc(c, c, c - 4, 0, 7); g.fill();
+  g.strokeStyle = '#d6b36a'; g.lineWidth = 6; [c - 14, c - 44, c - 150].forEach(r => { g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); });
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, long = i % 4 === 0, r = long ? c - 30 : (i % 2 === 0 ? c * .62 : c * .46); g.fillStyle = i % 4 === 0 ? '#d6b36a' : (i % 2 === 0 ? '#9a3a30' : '#c9d6cf');
+    g.beginPath(); g.moveTo(c + Math.cos(a - .09) * 30, c + Math.sin(a - .09) * 30); g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); g.lineTo(c + Math.cos(a + .09) * 30, c + Math.sin(a + .09) * 30); g.closePath(); g.fill(); }
+  g.fillStyle = '#d6b36a'; g.beginPath(); g.arc(c, c, 16, 0, 7); g.fill(); }) }), WX, .012, 5.45, 0);
+compass.rotation.x = -Math.PI / 2; compass.material.depthWrite = false;
 
 /* ---------- gramophone + the loose panel ---------- */
-const gramo = A.grp(4.62, 0, .52);
+const gramo = A.grp(W - .4, 0, .52);
 A.box(.55, .95, .55, A.mat('walnut_veneer', { tile: .6, color: 0x6a4634 }), 0, .475, 0, gramo);
 A.box(.5, .03, .5, A.mat('walnut_veneer', { tile: .5, color: 0x5a3a2c }), 0, .965, 0, gramo);
 for (let i = 0; i < 12; i++) A.box(.3, .26, .012, A.mat(0x14100d), 0, .3, .28 + .001 - i * .001 + 0, gramo).position.x = -.2 + i * .036;
 const platter = A.cyl(.17, .17, .012, black, 0, 1.0, 0, 28, gramo); const label = A.cyl(.05, .05, .014, A.mat(0xb0443a), 0, 1.002, 0, 20, gramo);
 const arm = A.box(.16, .01, .01, brass, .1, 1.04, .02, gramo);
 const horn = A.lathe([[.03, 0], [.05, .12], [.11, .26], [.2, .38], [.26, .44]].map(p => [p[0], p[1]]), brass, 0, 1.08, 0, 24, gramo); horn.rotation.z = Math.PI / 2 + .6; horn.rotation.y = 0; horn.position.set(-.15, 1.25, 0);
-A.solid(4.3, .2, 5, .85);
+A.solid(W - .7, .2, W, .85);
 A.use({ id: 'gramophone', obj: gramo, label: () => S.gramo ? 'lift the needle' : 'wind the gramophone and play a record', act() {
   S.gramo = !S.gramo;
   if (S.gramo) { S.plays++; gramoSound = A.sfx('music/gramophone_crackle', .45); A.note(S.plays < 3 ? 'The record crackles, then something old and slow begins.' : 'Under the crackle, someone is humming. Very softly. It is unmistakably Elenwë.', S.plays < 3 ? 'Forty records on the shelf, and one of them is not what it says on the label.' : 'She will deny it. Ninety years of gramophone, and one record of her singing.'); }
   else { try { gramoSound && gramoSound.pause(); } catch (e) {} A.note('The needle lifts. The silence has rain in it.'); } } });
 let gramoSound = null;
 A.tickers.push(dt => { if (S.gramo) platter.rotation.y += dt * 3.5; });
-const panelDoor = A.grp(4.98, 1.2, .98); const panelBoard = A.box(.02, .5, .4, A.mat('walnut_veneer', { tile: .5, color: 0x84624a }), 0, 0, 0, panelDoor);
-panelBoard.rotation.y = 0; panelDoor.position.set(4.97, 1.2, 1.05); const letters = A.grp(4.95, 1.1, .95); A.box(.1, .06, .15, A.mat(0xe6d8bc), 0, 0, 0, letters); A.box(.11, .012, .15, A.mat(0xb04a4a), 0, 0, 0, letters); letters.visible = false;
+const panelDoor = A.grp(W - .02, 1.2, .98); const panelBoard = A.box(.02, .5, .4, A.mat('walnut_veneer', { tile: .5, color: 0x84624a }), 0, 0, 0, panelDoor);
+panelBoard.rotation.y = 0; panelDoor.position.set(W - .03, 1.2, 1.05); const letters = A.grp(W - .05, 1.1, .95); A.box(.1, .06, .15, A.mat(0xe6d8bc), 0, 0, 0, letters); A.box(.11, .012, .15, A.mat(0xb04a4a), 0, 0, 0, letters); letters.visible = false;
 A.use({ id: 'panel', obj: [panelDoor, letters], label: () => S.panel ? 'read the love letters' : 'press the loose panel', dist: 2.2, act() {
   if (!S.panel) { S.panel = true; A.sfx('foley/wardrobe_door', .4); A.to(panelDoor.rotation, { y: -1.5 }, .6, null); letters.visible = true; A.note('The panel gives under your thumb. Behind it, a bundle of old letters tied with ribbon.'); }
   else A.page('<h2>Letters from the fourth form</h2><p><i>M. —</i> I left a bun under your window seat. Do not tell Mother Hesketh. I kept thinking of the way you laughed in charms and lost the whole spell.</p><p><i>R. —</i> Your bun was terrible. I ate all of it. Meet me by the second lantern after prayers and I will pretend it was wonderful.</p><p><i>M. —</i> Then I shall bring two.</p><small>Dated eleven winters ago. Gentle and a little silly, as first letters are.</small>'); } });
@@ -335,11 +343,10 @@ ham.position.set(2.2, 0, 1.5); ham.rotation.y = -.2; scene.add(ham);
 const ropes = ham.children.filter(c => c.userData.rope);
 function ropeFit() { ropes.forEach(r => { const hookY = H - .38, endY = 2.4 - .0; const len = hookY - endY - .08; r.scale.y = len; r.position.y = endY + len / 2 + .08; const s = r.userData.rope[0]; r.position.x = s * 1.18; r.rotation.z = 0; }); }
 ropeFit();
-ham.scale.set(.06, .06, .06); ham.position.y = 1.65; ham.visible = false; const hamSol = A.solid(1.0, 1.1, 3.4, 1.9); hamSol.on = false;
-const hamUse = A.use({ id: 'hammock', obj: [hamMesh], hidden: () => !S.hammock, label: () => S.hammock ? 'unsling the hammock' : 'sling the hammock', act() { toggleHammock(); } });
+ham.scale.set(.06, .06, .06); ham.position.y = 1.65; ham.visible = false; const hamSol = A.solid(1.2, 1.3, 3.2, 1.7); hamSol.on = false;
 // when stowed we show a rolled bundle under the beam to click on
 const roll = A.grp(2.2, 0, 1.5); const bundle = A.cyl(.07, .07, 2.3, A.mat('linen', { tile: .3, color: 0x9ab0c8 }), 0, H - .52, 0, 10, roll); bundle.rotation.z = Math.PI / 2;
-const hamBundleUse = A.use({ id: 'hammock-bundle', obj: bundle, label: 'unhook the hammock', dist: 3.4, act() { toggleHammock(); } });
+A.use({ id: 'hammock', obj: [bundle, hamMesh], label: () => S.hammock ? 'unsling the hammock' : 'unhook the hammock', dist: 3.4, act() { toggleHammock(); } });   // one thing: the rolled bundle, then the slung hammock
 function toggleHammock() {
   S.hammock = !S.hammock; A.sfx('foley/cloth_blanket_2', .35);
   if (S.hammock) { ham.visible = true; bundle.visible = false; A.to(ham.scale, { x: 1, y: 1, z: 1 }, 1.2, () => { hamSol.on = true; }); A.to(ham.position, { y: 0 }, 1.2, null); A.note('The hammock unhooks from the beams and slings low over the rug.', 'Found at last: the hooks in the beams were not for decoration.'); }
@@ -363,16 +370,16 @@ A.tickers.push((dt, t) => { runeRing.material.opacity = .55 + Math.sin(t * 2) * 
 /* ---------- the window view and the weather beyond it ---------- */
 const viewC = document.createElement('canvas'); viewC.width = 1024; viewC.height = 640; const vg = viewC.getContext('2d');
 const viewTex = new T.CanvasTexture(viewC); viewTex.encoding = T.sRGBEncoding; viewTex.minFilter = T.LinearFilter;
-A.view(2.5, 5, 24, 40, 28, Math.PI, viewTex);
-A.glass(2.5, 1.75, D + .05, 1.56, 2.7, Math.PI, scene);
-A.glass(2.5, 1.75, D + .06, 1.56, 2.7, Math.PI, scene).userData.noPick = true;
+A.view(WX, 5, 26, 40, 28, Math.PI, viewTex);
+A.glass(WX, 1.75, D + .05, 1.56, 2.7, Math.PI, scene);
+A.glass(WX, 1.75, D + .06, 1.56, 2.7, Math.PI, scene).userData.noPick = true;
 // window frame: mullions and a transom, brass catches
 const fr = A.mat('dark_wood', { tile: .5, color: 0x6a4a36 });
-A.box(.05, 2.7, .06, fr, 2.5, 1.85, D - .0); A.box(1.56, .05, .06, fr, 2.5, 1.55, D - .0); A.box(1.56, .05, .06, fr, 2.5, 2.3, D); A.box(1.62, .06, .24, A.mat('stone_wall', { tile: .8, color: 0xb0a8a0 }), 2.5, .5, D - .02);
+A.box(.05, 2.7, .06, fr, WX, 1.85, D - .0); A.box(1.56, .05, .06, fr, WX, 1.55, D - .0); A.box(1.56, .05, .06, fr, WX, 2.3, D); A.box(1.62, .06, .24, A.mat('stone_wall', { tile: .8, color: 0xb0a8a0 }), WX, .5, D - .02);
 const look = { sky: new T.Color(0x9aa7b3), sea: new T.Color(0x56707e), dir: .9, hemi: .5, fire: .6, lamp: .55, exp: .95, fog: new T.Color(0x2a2622) };
 const target = { sky: new T.Color(), sea: new T.Color(), dir: 0, hemi: 0, fire: 0, lamp: 0, exp: 1, fog: new T.Color() };
 const hemi = new T.HemisphereLight(0xaab8c8, 0x4a3322, .8); scene.add(hemi);
-const sun = new T.DirectionalLight(0xdfe8f2, .8); sun.position.set(2.5, 6, 11); sun.target.position.set(2.5, 0, 2.5); scene.add(sun, sun.target);
+const sun = new T.DirectionalLight(0xdfe8f2, .8); sun.position.set(WX, 6, 12.5); sun.target.position.set(WX, 0, 3.5); scene.add(sun, sun.target);
 if (!A.touch && new URLSearchParams(location.search).get('q') !== 'low') { sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const c = sun.shadow.camera; c.left = -4; c.right = 4; c.top = 4; c.bottom = -4; c.near = 2; c.far = 20; sun.shadow.bias = -.0004; }
 function setTargets() {
   const rain = A.rainAmt[A.rain], night = S.mode === 'fire';

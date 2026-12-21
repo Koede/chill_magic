@@ -8,7 +8,7 @@ Your personal room on the second floor. You read, write, smoke your pipe and res
 
 ## Size and shape (metres, ceiling, shape, source of size: bible or blueprint)
 
-- Size: 5 × 5.5 m. Source: blueprint (the bible gives 6 × 7 m).
+- Size: 6.4 × 7 m (rebuilt roomy 21 Dec 2026; the bible gives 6 × 7 m, the old blueprint 5 × 5.5 m). Verdigris limewash walls and a round compass-rose rug in the open floor before the sea window.
 - Ceiling: 3.6 m with dark cedar beams. Source: blueprint (the bible gives 4 m).
 - Shape: rectangular, with one tall gothic arched window facing the sea and a deep window seat.
 
@@ -40,7 +40,7 @@ Masculine-leaning dark academia, softened by cottage warmth. Leather, brass, wal
 | Exit | Leads to | Type | Notes |
 | --- | --- | --- | --- |
 | North door | gallery-corridor | door | Off the library gallery. |
-| Beside the bookshelf | rain-room | magic door | Appears only when it rains. |
+| Beside the bookshelf | rain-room | magic door | Appears only when it rains. The Rain Room has a door back (its east wall). |
 
 ## Secrets
 
