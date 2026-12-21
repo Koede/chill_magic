@@ -177,6 +177,12 @@ func _shots(list: String) -> void:
 	get_tree().quit()
 
 func _arrive(from: String) -> void:
+	if from == "forest/corvain":      # up from Corvain: just short of its arch, looking back up the path
+		var b: Vector3 = build.spots.corvain_in
+		pos = Vector2(b.x, b.z)
+		yaw = build.spots.corvain_in_yaw.x
+		floor_y = world.floor_at(pos.x, pos.y)
+		return
 	# through the Forest Gate (the only way in for now): just inside it, looking down the hemlock tunnel
 	pos = Vector2(0.0, 1.5)
 	yaw = PI
@@ -546,8 +552,7 @@ func add_thing(t: Dictionary) -> void:
 func _things() -> void:
 	var s: Dictionary = build.spots
 	add_thing({"id": "gate", "at": s.gate + Vector3(0, 1.4, 0), "half": Vector3(2.2, 1.4, 0.4), "range": 4.0, "words": "go back through the Forest Gate", "act": _go_in, "travel": true})
-	add_thing({"id": "corvain", "at": s.corvain, "half": Vector3(2.4, 1.6, 0.5), "range": 5.0, "words": "go on toward Corvain", "travel": true,
-		"act": func(): say("The path goes on down through the fog, and somewhere below a gull complains and a bell rings in a harbour. Corvain is not open to visitors yet. Soon.")})
+	add_thing({"id": "corvain", "at": s.corvain, "half": Vector3(2.4, 1.6, 0.5), "range": 5.0, "words": "go on down into Corvain", "travel": true, "act": _go_corvain})
 	# the two benches and the swing
 	for b in ["grave", "view"]:
 		var at: Vector3 = s["bench_" + b]
@@ -771,6 +776,14 @@ func _start_pixies(at: Vector3, r: float) -> void:
 	pixies.set_meta("r", r)
 	pixies.visible = true
 	sound.chime(1.0)
+
+func _go_corvain() -> void:
+	if leaving:
+		return
+	leaving = true
+	ghosts.leaving()
+	sound.once("door_creak_open", -8.0)
+	Castle.travel(self, "corvain/gate")
 
 func _go_in() -> void:
 	if leaving:

@@ -85,6 +85,7 @@ var knoll := Vector2.ZERO
 var lamp_clock := 0.0
 var lamp_mat: StandardMaterial3D
 var plain := false
+var folk: Node
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -115,6 +116,9 @@ func setup(r: Node3D) -> void:
 		var p: Array = d.markers[id]
 		mk.position = Vector3(p[0], p[1], p[2])
 		root.add_child(mk)
+	# the people and the alley's small things (corvain_folk.gd)
+	folk = load("res://scripts/corvain_folk.gd").new()
+	folk.setup(r, root)
 
 # ---------------------------------------------------------------- materials
 
