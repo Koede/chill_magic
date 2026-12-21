@@ -7,7 +7,7 @@ uniform float wet = 0.0;
 uniform float glow_at_night = 0.0;
 uniform float tint_amount = 0.12;     // value ±12 percent per instance (art direction 8.1)
 uniform float hue_amount = 0.105;     // hue ±6 degrees per instance, in radians
-uniform vec3 moss_col : source_color = vec3(0.31, 0.384, 0.22);
+uniform vec3 moss_col = vec3(0.31, 0.384, 0.22);      // sRGB like the vertex paint it mixes with
 varying vec3 vcol;
 varying float vglow;
 

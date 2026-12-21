@@ -20,6 +20,6 @@ void fragment() {
 	float needles = step(0.86, hash(floor(wpos.xz * 9.0))) * 0.10;
 	vec3 c = vcol * (0.82 + n * 0.36) + vec3(needles * 0.8, needles * 0.5, needles * 0.2);
 	c *= 1.0 - 0.38 * wet;
-	ALBEDO = c;
+	ALBEDO = pow(c, vec3(2.2));      // the paint is written as sRGB hex (art direction 2.2); ALBEDO is linear
 	ROUGHNESS = 0.9 - 0.3 * wet;
 }

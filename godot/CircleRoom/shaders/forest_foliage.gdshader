@@ -14,7 +14,7 @@ void vertex() {
 void fragment() {
 	vec3 c = vcol;
 	c *= 1.0 - 0.32 * wet;
-	ALBEDO = c;
+	ALBEDO = pow(c, vec3(2.2));      // vertex paint is sRGB hex (art direction 2.2); ALBEDO is linear
 	ROUGHNESS = 0.7 - 0.25 * wet;
 	EMISSION = vec3(0.31, 0.88, 0.71) * vglow * glow_at_night * 1.6;      // foxfire #4FE0B5 (F5)
 }
