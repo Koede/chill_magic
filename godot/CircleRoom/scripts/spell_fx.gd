@@ -8,7 +8,7 @@ static func hand(cam: Camera3D) -> Vector3:
 	return cam.global_position + (-cam.global_basis.z) * 0.5 + cam.global_basis.x * 0.18 - cam.global_basis.y * 0.2
 
 ## a bead of `col` from `a` to `b` along a lifted curve; `then` (may be empty) is called where it lands
-static func bead(room: Node3D, a: Vector3, b: Vector3, col: Color, then: Callable) -> void:
+static func bead(room: Node3D, a: Vector3, b: Vector3, col: Color, then: Callable, flight := FLIGHT, trail := false) -> void:
 	var bead := MeshInstance3D.new()
 	var m := SphereMesh.new()
 	m.radius = 0.018
@@ -32,15 +32,52 @@ static func bead(room: Node3D, a: Vector3, b: Vector3, col: Color, then: Callabl
 	glow.omni_range = 1.2
 	glow.shadow_enabled = false
 	bead.add_child(glow)
-	var lift := Vector3(0, 0.18 + a.distance_to(b) * 0.08, 0)
+	if trail:
+		bead.add_child(motes(col, 36, 0.9, 0.0))
+	var lift := Vector3(0, 0.18 + a.distance_to(b) * 0.08, 0) if not trail else Vector3.ZERO
 	var tw := room.create_tween()
 	tw.tween_method(func(t: float):
 		if not is_instance_valid(bead):
 			return
 		bead.global_position = a.lerp(b, t) + lift * sin(t * PI)
-		bead.scale = Vector3.ONE * (1.0 + 0.5 * sin(t * PI)), 0.0, 1.0, FLIGHT).set_trans(Tween.TRANS_SINE)
+		bead.scale = Vector3.ONE * (1.0 + 0.5 * sin(t * PI)), 0.0, 1.0, flight).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(func():
 		if is_instance_valid(bead):
 			bead.queue_free()
 		if then.is_valid():
 			then.call())
+
+## a cloud of small bright motes in `col` (world space, so a moving one leaves a trail), one-shot when `burst`
+static func motes(col: Color, amount: int, life: float, spread: float, burst := false) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = life
+	p.local_coords = false
+	p.one_shot = burst
+	p.explosiveness = 0.9 if burst else 0.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = maxf(0.02, spread)
+	p.direction = Vector3.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 0.05
+	p.initial_velocity_max = 0.35 if burst else 0.15
+	p.gravity = Vector3(0, 0.03, 0)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.2
+	var m := QuadMesh.new()
+	m.size = Vector2(0.025, 0.025)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_color = col
+	m.material = mat
+	p.mesh = m
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.9))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	p.color_ramp = g
+	p.emitting = true
+	return p
