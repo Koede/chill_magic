@@ -709,6 +709,17 @@ func _glow() -> void:
 		if m != lamp_mat:
 			m.albedo_color = (far_base[m] as Color) * lerpf(0.85, 0.22, night)
 
+## jump the slow fades to where the mood is heading (the visual check takes its pictures at once)
+func snap() -> void:
+	night = night_to
+	rain = rain_to
+	wet = 0.12 + 0.78 * rain if rain > 0.05 else 0.12
+	_glow()
+	if sea_m != null:
+		_sea_mood()
+	for m in roof_mats:
+		m.set_shader_parameter("wet", wet)
+
 func _process(dt: float) -> void:
 	if room == null or room.player == null:
 		return
