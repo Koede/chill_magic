@@ -323,6 +323,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/rainy_check.gd").new())      # who is here when it rains (rainy_day.gd)
 	if Slot.has(self, "--npcshots"):
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
+	if Slot.has(self, "--visualshots"):
+		add_child(load("res://scripts/visual_shots.gd").new())    # fixed views at set moods for scripts/godot/visual_check.py (dev tool)
 	if Slot.has(self, "--fpslog"):
 		add_child(load("res://scripts/perf_log.gd").new())        # frame rate from the dearest places (dev tool)
 	if Slot.has(self, "--arrivalscan"):
