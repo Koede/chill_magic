@@ -2066,10 +2066,14 @@ def write(V):
         if lamp:
             for nm_ in lamp_names:
                 l2 = dict(lamp)
-                l2["intensity"] = round(float(l2.get("intensity", 0)) * 0.55, 3)
-                l2["range"] = 7
+                night_ = mo["id"] in ("time_night", "time_moon")      # at night the lamps pool on the boards and the boats (visual_findings)
+                l2["intensity"] = round(float(l2.get("intensity", 0)) * (1.1 if night_ else 0.55), 3)
+                l2["range"] = 10 if night_ else 7
                 l2["color"] = [1, 0.66, 0.34]
                 new[nm_] = l2
+        if mo["id"] in ("time_night", "time_moon"):      # a cool moon key and sky fill, so the sea and the roofs read
+            new["n3"] = dict(new["n3"], intensity=2.4 if mo["id"] == "time_night" else 3.0, color=[0.66, 0.76, 1.0])
+            new["n5"] = dict(new["n5"], intensity=1.3 if mo["id"] == "time_night" else 1.7, color=[0.34, 0.44, 0.74])
         mo["lights"] = new
         moods.append(mo)
     # the dark sea bed under the whole bay (the water itself is a shader plane built at run time)
