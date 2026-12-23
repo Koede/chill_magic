@@ -630,6 +630,9 @@ def decorate(g, r, court, rid=None):
                 g.box("bannerhem", x, y0 + 0.04, z + (0.012 if wall == "n" else -0.012), 0.5, 0.08, 0.02, hexc("#c8a050"))
 
 
+MOON_FILL = {"time_night": (2.8, 1.9, [0.34, 0.44, 0.74]), "time_moon": (3.4, 2.3, [0.4, 0.5, 0.8])}      # moon key, sky fill, fill colour
+
+
 def build(rid, r):
     W, D, H = r["W"], r["D"], r["H"]
     court = r["kind"] == "court"
@@ -1300,7 +1303,7 @@ def build(rid, r):
         lights = [keep["n1"], keep["n3"], keep["n5"]] + lights
     else:
         g.empty("n_hemi", (W / 2, H, D / 2))
-        lights.append({"n": "n_hemi", "type": "hemisphere", "color": [1.0, 0.82, 0.6], "ground": [0.25, 0.18, 0.12], "intensity": 0.32})   # lamplit halls: the lamps make the light, pools between them
+        lights.append({"n": "n_hemi", "type": "hemisphere", "color": [1.0, 0.82, 0.6], "ground": [0.25, 0.18, 0.12], "intensity": r.get("hemi", 0.32)})   # lamplit halls: the lamps make the light, pools between them
     g.write(OUT / f"{rid}.glb")
 
     # walking grid
@@ -1379,6 +1382,15 @@ def build(rid, r):
             for k in soft & set(mo["lights"]):      # the garden's lamp posts, dimmed to a floating lantern's glow
                 mo["lights"][k]["intensity"] = round(mo["lights"][k]["intensity"] * FLOAT_SOFT, 4)
                 mo["lights"][k]["range"] = 5.5
+            if mo["id"] in MOON_FILL and not r.get("night"):      # a court at night reads: a cool moon key and a blue sky fill (visual_findings: courts were near black)
+                key, hemi, hc = MOON_FILL[mo["id"]]
+                for k, v in (("n3", key), ("n5", hemi)):
+                    if k in mo["lights"]:
+                        mo["lights"][k]["intensity"] = v
+                if "n3" in mo["lights"]:
+                    mo["lights"]["n3"]["color"] = [0.66, 0.76, 1.0]
+                if "n5" in mo["lights"]:
+                    mo["lights"]["n5"]["color"] = hc
             moods.append(mo)
         start = garden["start"]
     data = {"id": rid, "kit": kit, "title": r["title"], "where": r["where"], "intro": r["intro"], "physical": court,

@@ -723,7 +723,7 @@ func _hang(mesh: ArrayMesh, sides: int, profile: Array, folds: int, depth: float
 
 ## lamp light by hour, and the sun's colour (the web keeps every lamp at full strength all day and lights the golden hour
 ## with the moon's blue): lamps dim in daylight, the big lantern no longer floods the hall white at night
-const LAMPS := {"time_day": 0.35, "time_dawn": 0.6, "time_gold": 0.55}
+const LAMPS := {"time_day": 0.7, "time_dawn": 0.75, "time_gold": 0.7}
 const LANTERN_AT_NIGHT := 0.8      # the hanging lantern pools its light on the compass rose (IC-6: the floor read black at 0.45)
 const SUN := {"time_day": Color(1.0, 0.95, 0.86), "time_dawn": Color(1.0, 0.78, 0.68), "time_gold": Color(1.0, 0.66, 0.36)}
 const MOON := Color(0.45, 0.56, 0.85)
@@ -778,6 +778,11 @@ func mood(id: String) -> void:
 		room.lights.n418.light_color = Color(1.0, 0.72, 0.44)
 	else:
 		room.lights.n418.light_color = Color(1.0, 0.46, 0.11)      # the web room's own
+		# daylight fills the hall: the great doors' and the windows' light bounces warm cream off the plaster and boards
+		# (visual_findings: the day mood read near black, the walls took nothing from the sun)
+		var sun: Color = SUN.get(id, Color(1.0, 0.95, 0.86))
+		room.env.ambient_light_color = c.lerp(Color(sun.r * 0.78, sun.g * 0.72, sun.b * 0.64), 0.85)
+		room.env.ambient_light_energy = maxf(o.fill, 1.0) * 2.2
 	# every hour's own lights include the lantern's: snuffed, it stays out
 	if not lantern_lit:
 		for s in room.data.ix[FLAME].steps:

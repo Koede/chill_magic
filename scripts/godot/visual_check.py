@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROJ = ROOT / "godot" / "CircleRoom"
 MANIFEST = ROOT / "docs" / "visual_manifest.json"
 # flags accepted for now (an open defect that is written up in docs/visual_findings.md): shown as KNOWN, not as a fail
-KNOWN = {"east-hall": ["LOAD"]}
+KNOWN = {}
 DEFAULT_SPEC = ["day:0", "day:180", "night:0", "rain:0"]
 
 # ------------------------------------------------------------------ manifest
@@ -153,6 +153,8 @@ def wing_shots(area, sheetname, spec, out, a):
     d.mkdir(parents=True, exist_ok=True)
     args = [area["scene"], "--resolution", a.res, "--", "--visualshots", f"--spec={';'.join(spec)}", f"--out={d}"]
     stdout, rc = run_godot(args, a.godot, a.novk, a.timeout, d / "godot.log")
+    if stdout is None:      # a launch that hung (software renderer starved of memory or CPU): one retry, so it cannot block the run twice
+        stdout, rc = run_godot(args, a.godot, a.novk, a.timeout, d / "godot.log")
     shots = []
     if stdout is not None:
         for m in re.finditer(r"VISUALSHOT (\S+) kind=(\S+) mood=(\S+) turn=(-?\d+)", stdout):
