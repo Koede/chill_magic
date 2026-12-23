@@ -12,6 +12,8 @@ uniform float scale = 0.9;
 uniform float strength = 0.55;
 uniform float foam = 0.0;      // 0 calm to 1 white-capped
 uniform vec3 haze : source_color = vec3(0.6, 0.57, 0.52);
+uniform float glint = 0.0;      // moonlight on the swell, 0 by day to 1 at night
+uniform float storm = 0.0;      // 0 to 1: a storm heaves the sea higher and darker
 uniform float haze_from = 160.0;
 uniform float haze_to = 2200.0;
 varying vec3 wp;
@@ -31,7 +33,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = strength;
 	float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
 	// white caps ride the crests of the swell and the chop, broken up by the fine ripple
-	float crest = length(swell * 1.2 + chop) - 0.35 + 0.25 * (fine.x + fine.y);
+	float crest = length(swell * 1.2 + chop) - 0.35 + 0.25 * (fine.x + fine.y) + 0.3 * storm;
 	float cap = foam * smoothstep(0.0, 0.3, crest);
 	// the lit and shaded faces of the swell, so the sea has a shape even before it has foam
 	float shade = clamp(0.5 + 0.9 * (swell.x - swell.y) * 0.5, 0.0, 1.0);
@@ -39,6 +41,8 @@ void fragment() {
 	c = mix(c, vec3(0.86, 0.9, 0.9), cap * 0.85);
 	float far_ = smoothstep(haze_from, haze_to, length(wp - CAMERA_POSITION_WORLD));
 	ALBEDO = mix(c, haze, far_ * 0.7);
+	// moonlight: the swell's lit faces glitter silver-blue and a path of sheen runs to the horizon, so the sea is never a flat black band
+	EMISSION = vec3(0.42, 0.52, 0.78) * glint * (0.07 + 0.5 * smoothstep(0.5, 0.95, shade) + 0.5 * cap) * (0.6 + 0.4 * f);
 	ALPHA = clamp(mix(0.62, 0.92, f) + cap * 0.3 + far_ * 0.1, 0.0, 1.0);
 	ROUGHNESS = 0.04;
 	SPECULAR = 0.9;

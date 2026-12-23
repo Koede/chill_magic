@@ -76,6 +76,8 @@ var night_to := 0.0
 var rain := 0.0
 var sea_m: ShaderMaterial
 var rain_to := 0.0
+var storm := 0.0
+var storm_to := 0.0
 var wet := 0.1
 var beam_node: Node3D
 var beam_mat: ShaderMaterial
@@ -418,13 +420,15 @@ func _sea() -> void:
 func _sea_mood() -> void:
 	var calm := Color(0.16, 0.33, 0.35)
 	var calm_d := Color(0.03, 0.1, 0.13)
-	var sh := calm.lerp(Color(0.05, 0.1, 0.17), night).lerp(Color(0.2, 0.25, 0.27), rain * 0.8)
-	var dp := calm_d.lerp(Color(0.015, 0.035, 0.07), night).lerp(Color(0.05, 0.08, 0.1), rain * 0.8)
+	var sh := calm.lerp(Color(0.07, 0.14, 0.24), night).lerp(Color(0.2, 0.25, 0.27), rain * 0.8).lerp(Color(0.16, 0.24, 0.22), storm * 0.7)
+	var dp := calm_d.lerp(Color(0.025, 0.055, 0.11), night).lerp(Color(0.05, 0.08, 0.1), rain * 0.8).lerp(Color(0.03, 0.06, 0.06), storm * 0.7)
 	sea_m.set_shader_parameter("shallow", sh)
 	sea_m.set_shader_parameter("deep", dp)
-	sea_m.set_shader_parameter("strength", 0.6 + 0.9 * rain)
-	sea_m.set_shader_parameter("haze", Color(0.6, 0.57, 0.52).lerp(Color(0.04, 0.07, 0.13), night).lerp(Color(0.42, 0.44, 0.46), rain * 0.8))
-	sea_m.set_shader_parameter("foam", smoothstep(0.4, 1.0, rain))
+	sea_m.set_shader_parameter("strength", 0.6 + 0.6 * rain + 0.9 * storm)
+	sea_m.set_shader_parameter("storm", storm)
+	sea_m.set_shader_parameter("glint", night * (1.0 - 0.6 * rain))
+	sea_m.set_shader_parameter("haze", Color(0.6, 0.57, 0.52).lerp(Color(0.09, 0.14, 0.24), night).lerp(Color(0.42, 0.44, 0.46), rain * 0.8))
+	sea_m.set_shader_parameter("foam", clampf(0.3 * smoothstep(0.4, 1.0, rain) + 0.75 * storm, 0.0, 1.0))
 
 # ---------------------------------------------------------------- the painted words
 
@@ -689,10 +693,11 @@ func mood(id: String) -> void:
 		"time_golden": night_to = 0.6
 		"time_night", "time_moon": night_to = 1.0
 		"rain_off": rain_to = 0.0
-		"rain_drizzle": rain_to = 0.5
-		"rain_steady": rain_to = 0.8
+		"rain_drizzle": rain_to = 0.4
+		"rain_steady": rain_to = 0.6
 		"rain_storm": rain_to = 1.0
 		"rain_fog": rain_to = 0.35
+	storm_to = 1.0 if id == "rain_storm" else 0.0
 
 func _glow() -> void:
 	for m in lamp_mats.get("window", []):
@@ -713,6 +718,7 @@ func _glow() -> void:
 func snap() -> void:
 	night = night_to
 	rain = rain_to
+	storm = storm_to
 	wet = 0.12 + 0.78 * rain if rain > 0.05 else 0.12
 	_glow()
 	if sea_m != null:
@@ -729,12 +735,14 @@ func _process(dt: float) -> void:
 	night = move_toward(night, night_to, dt * 0.25)
 	var rain_was := rain
 	rain = move_toward(rain, rain_to, dt * 0.2)
+	var storm_was := storm
+	storm = move_toward(storm, storm_to, dt * 0.2)
 	var wet_to := 0.12 + 0.78 * rain if RainyDay.raining() or rain > 0.05 else 0.12
 	var wet_was := wet
 	wet = move_toward(wet, wet_to, dt * 0.1)
 	if absf(was - night) > 0.0001:
 		_glow()
-	if sea_m != null and (absf(was - night) > 0.0001 or absf(rain_was - rain) > 0.0001):
+	if sea_m != null and (absf(was - night) > 0.0001 or absf(rain_was - rain) > 0.0001 or absf(storm_was - storm) > 0.0001):
 		_sea_mood()
 	if absf(wet_was - wet) > 0.0001:
 		for m in roof_mats:
