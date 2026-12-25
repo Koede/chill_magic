@@ -52,13 +52,14 @@ rng = random.Random(2207)
 # per weather: fog / horizon, zenith, sun key strength, sky fill strength
 WEATHER = {"rain_drizzle": ([0.58, 0.66, 0.72], [0.34, 0.42, 0.54], 4.5, 1.5),
            "rain_steady": ([0.43, 0.51, 0.59], [0.2, 0.27, 0.38], 2.6, 1.35),
-           "rain_storm": ([0.3, 0.36, 0.44], [0.09, 0.13, 0.21], 1.6, 1.2),
+           "rain_storm": ([0.36, 0.43, 0.52], [0.11, 0.16, 0.25], 2.6, 2.3),
            "rain_fog": ([0.68, 0.73, 0.76], [0.5, 0.57, 0.65], 2.2, 1.6)}
 
 
 def weather(mo):
     fog, top, key, fill = WEATHER[mo["id"]]
     env = mo["env"]
+    env["exposure"] = 1.0            # dim by colour, not by crushing the shadows: the courtyard went black in a storm
     env["fog"]["color"] = fog
     env["sky"].update(uHor=fog, uTop=top, uSunCol=[0.62, 0.68, 0.76], uCloudLit=[min(1.0, c * 1.3) for c in fog],
                       uCloudDark=[c * 0.7 for c in top])
@@ -655,6 +656,43 @@ class SidePlane(Frame):
         return self.F.d(self.sx * x, y, z)
 
 
+def dress_footing(V, F, u, w, d, base, g, gd):
+    """the rock under a tall house is lived in (art 5.2: from the courtyard you look back at the stack): on its back face,
+    cellar rooms with their own windows, a timber gallery here and there, a bay with a little roof, a lantern.
+    Its own dice, so the village above is not reshuffled."""
+    P = V.p
+    q = random.Random(int(u * 100003) + int(w * 1009))
+    back = -d - 0.2
+    y = -q.uniform(2.3, 3.1)
+    while y > -base + 1.4:
+        cols = 2 if w > 3.4 else 1
+        for c in range(cols):
+            if q.random() < 0.3:
+                continue
+            x = (c - (cols - 1) / 2) * w * 0.46 + q.uniform(-0.3, 0.3)
+            if q.random() < 0.22:        # a bay that leans out over the drop on two struts
+                P.box(g, wall_mat(q.choice(["lime", "rose", "ochre", "seaglass"]), q.randrange(5)), F, (x, y, back - 0.35), (1.5, 1.5, 0.7))
+                P.box(g, roof_mat(q.choice(["slate", "mossy", "cedar"]), q.randrange(5)), F, (x, y + 0.92, back - 0.45), (1.8, 0.1, 1.05), rotx(math.radians(-26)))
+                for sx in (-0.6, 0.6):
+                    P.box(gd, "timber", F, (x + sx, y - 1.05, back - 0.28), (0.1, 0.1, 0.95), rotx(math.radians(48)))
+                z = back - 0.72
+            else:
+                z = back - 0.03
+            lit = "window" if q.random() < 0.7 else "window_dark"
+            P.box(g, lit, F, (x, y + 0.05, z), (0.6, 0.8, 0.05))
+            P.box(gd, "timber", F, (x, y + 0.05, z - 0.03), (0.05, 0.8, 0.03))
+            for yy, ww in ((0.5, 0.78), (-0.42, 0.86)):
+                P.box(gd, "timber", F, (x, y + yy, z - 0.05), (ww, 0.09, 0.14))
+        if q.random() < 0.4:             # a gallery along the rock
+            P.box(g, "timber", F, (0, y - 0.72, back - 0.3), (w * q.uniform(0.6, 1.0), 0.12, 0.62))
+            P.box(gd, "oak", F, (0, y - 0.2, back - 0.58), (w * 0.6, 0.07, 0.07))
+            for sx in (-0.28, 0.0, 0.28):
+                P.box(gd, "oak", F, (sx * w, y - 0.45, back - 0.58), (0.06, 0.5, 0.06))
+            if q.random() < 0.6:
+                V.lantern(gd, F, q.uniform(-0.3, 0.3) * w, y + 0.55, back - 0.35, wall=False)
+        y -= q.uniform(2.5, 3.2)
+
+
 def build_house(V, F, u, w, d, opt, r):
     """A tavern-house on frame F (origin at the front's middle, floor height; +z toward the alley; it runs back to z = -d).
     Everything about it was drawn from its own seed (opt): storey height, floors and a loft, jetties, walls, windows, roof pitch,
@@ -671,6 +709,7 @@ def build_house(V, F, u, w, d, opt, r):
     if base > 2.6:           # a tall footing is the knoll's own rock, dressed only where the house meets it
         P.box(g, "basalt", F, (0, -base / 2 - 0.3, -d / 2), (w + 0.5, base - 0.6, d + 0.4))
         P.box(g, "stone", F, (0, -0.35, -d / 2), (w + 0.2, 1.1, d + 0.2))
+        dress_footing(V, F, u, w, d, base, g, gd)
     else:
         P.box(g, "stone", F, (0, -base / 2 + 0.1, -d / 2), (w + 0.2, base + 0.2, d + 0.2))
     y = 0.0
@@ -1535,7 +1574,7 @@ def alley_furniture(V):
     P.box(g, roof_mat("mossy", 4), F, (0, 5.85, 0.6), (wd + 1.8, 0.14, 1.6), rotx(math.radians(55)))
     P.box(g, roof_mat("mossy", 4), F, (0, 5.85, -0.6), (wd + 1.8, 0.14, 1.6), rotx(math.radians(-55)))
     V.lantern(gd, F, 0, 2.5, 0.0, wall=False)
-    whale_jaw(V, ex, ez + 1.6)
+    whale_jaw(V, ex, ez + 3.0)
 
 
 def whale_jaw(V, x, z):
@@ -1543,18 +1582,18 @@ def whale_jaw(V, x, z):
     P = V.p
     F = Frame(x, z, H_FOOT, (0, 1))
     g, gd = "mass_c", "det_c"
-    span = 3.4
+    span = 2.5              # (inside the jetty's piers, so from the alley both jaws show whole, bow and all)
     pts = []
     for k in range(13):
         t = k / 12
-        xx = span / 2 * (1 - t ** 1.6) + 0.18 * math.sin(math.pi * t)       # bowed outward, then in to meet
+        xx = span / 2 * (1 - t ** 2.4) + 0.62 * math.sin(math.pi * t) * (1 - 0.35 * t)      # a jaw's long belly, then in to meet
         yy = 6.0 * math.sin(math.pi / 2 * t) ** 0.9
         pts.append((xx, yy))
     for sx in (-1, 1):
         for k in range(12):
             (x0, y0), (x1, y1) = pts[k], pts[k + 1]
             L = math.hypot(x1 - x0, y1 - y0)
-            th = 0.34 - 0.18 * k / 12
+            th = 0.5 - 0.34 * (k / 12) ** 0.7
             P.box(g, "bone", F, (sx * (x0 + x1) / 2, (y0 + y1) / 2, 0.03 * math.sin(k)), (th, L + 0.06, th * 1.25), rotz(sx * -math.atan2(x1 - x0, y1 - y0)))
         P.box(g, "bone", F, (sx * span / 2, 0.15, 0), (0.6, 0.3, 0.7))
         V.circles.append((x + sx * span / 2, z, 0.45))
