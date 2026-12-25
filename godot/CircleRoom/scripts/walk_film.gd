@@ -74,10 +74,32 @@ var room: Node
 var me: Node
 var cap: Label
 var shown := ""
+var _fps := 30.0
+
+const VisualKinds := preload("res://scripts/visual_shots.gd")
+
+## a room with no route of its own: look round, push out four ways from the arrival, then night and rain
+func _round() -> Array:
+	var y := rad_to_deg(me.yaw)
+	var r: Array = [["wait", 0.7, "arrival"], ["turn", y, 25.0, 0.8, "look up"], ["turn", y, -30.0, 0.8, "look down"]]
+	for q in 4:
+		var a := y + 90.0 * q
+		r.append(["turn", a, -5.0, 1.0, "turn %d" % q])
+		r.append(["walk", "W", 2.0, "push %d" % q])
+		r.append(["turn", a + 60.0, -10.0, 0.8, "glance %d" % q])
+		r.append(["walk", "S", 1.6, "back %d" % q])
+	for kind in ["night", "rain"]:
+		r.append(["mood", kind])
+		for q in 4:
+			r.append(["turn", y + 90.0 * (q + 1), 0.0, 1.2, kind + " %d" % q])
+	return r
 
 func _ready() -> void:
 	room = get_parent()
 	me = room.player
+	for a in Slot.args(self):
+		if a.begins_with("--fps="):      # the engine keeps --fixed-fps to itself, so it is said again here
+			_fps = float(a.trim_prefix("--fps="))
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	add_child(layer)
@@ -116,16 +138,18 @@ func _keys(s: String, on: bool) -> void:
 		_key({"W": KEY_W, "A": KEY_A, "S": KEY_S, "D": KEY_D}[ch], on)
 
 func _frames(secs: float) -> int:
-	return maxi(1, roundi(secs * 30.0))      # filmed with --fixed-fps 30
+	return maxi(1, roundi(secs * _fps))      # the --fixed-fps it is filmed at (30 unless said)
 
 func _run() -> void:
-	for i in 90:      # three seconds at 30: the room settles (sight gathered, the library below cleared, lamps on)
+	for i in _frames(3.0):      # three seconds: the room settles (sight gathered, the library below cleared, lamps on)
 		await get_tree().process_frame
 	var key: String = room.id
 	for a in Slot.args(self):
 		if a.begins_with("--route="):
 			key = room.id + " " + a.trim_prefix("--route=")
 	var route: Array = ROUTES.get(key, [])
+	if route.is_empty():
+		route = _round()
 	for st in route:
 		var kind: String = st[0]
 		var was: Vector2 = me.pos
@@ -156,6 +180,18 @@ func _run() -> void:
 					me.pitch = lerpf(me.pitch, deg_to_rad(-28.0), 0.05)
 					await tree.process_frame
 				_keys("W", false)
+			"mood":
+				shown = "mood " + st[1]
+				for want in VisualKinds.KINDS[st[1]]:
+					var k: int = room.data.moods.map(func(m): return str(m.id)).find(want)
+					if k >= 0:
+						room.set_mood(k, true)
+						if room.extra != null and room.extra.has_method("snap"):
+							room.extra.snap()
+						shown = "mood " + want
+						break
+				for i in _frames(0.5):
+					await get_tree().process_frame
 			"wait":
 				shown = st[2]
 				for i in _frames(st[1]):

@@ -16,19 +16,22 @@ extends "res://scripts/hall_dress.gd"
 ##   lamps      three iron lanterns on chains (hall_dress.gd lantern); the room's own three lamps move into them with more light,
 ##              and daylight comes through the windows as spotlights that follow the castle's clock
 ## `--nolecturedress` shows the old hall. The floor under the tiers is blocked; the side aisles are free.
+## The hall is 13.8 x 10.8 x 5.4 since grand_rooms.py enlarged it (its doors and sit points moved with it): the shell here
+## must match, or the walls stop short of the floor and you look out into black.
 
 const WALL_TOP := 2.2
 const DOOR_HALF := 0.96
 const WIN_HALF := 0.75
 const SILL := 1.5
-const HEAD := 3.7
+const HEAD := 4.4
 ## [wall, along the wall in room coordinates]
-const WINDOWS := [["n", 2.2], ["n", 9.8], ["w", 2.6], ["w", 6.4], ["e", 6.4], ["s", 2.2], ["s", 9.8]]
-const DOORS := [["s", 6.0], ["e", 3.0]]
-const TIERS := [[3.0, 0.2], [4.4, 0.4], [5.8, 0.6]]      # [z where the deck starts, its height]
-const BANK_X0 := 1.8
-const BANK_X1 := 10.2
-const LANTERNS := [[3.0, 3.0], [9.0, 3.0], [6.0, 6.6], [6.0, 3.0], [3.0, 6.6], [9.0, 6.6]]      # between the tie beams
+const WINDOWS := [["n", 2.53], ["n", 11.27], ["w", 3.12], ["w", 7.68], ["e", 7.68], ["s", 2.53], ["s", 11.27]]
+const DOORS := [["s", 6.9], ["e", 3.6]]
+const TIERS := [[3.68, 0.2], [5.36, 0.4], [7.04, 0.6]]      # [z where the deck starts, its height]
+const BANK_X0 := 2.07
+const BANK_X1 := 11.73
+const DECK := 1.68      # a tier front to back
+const LANTERNS := [[3.45, 3.6], [10.35, 3.6], [6.9, 7.9], [6.9, 3.6], [3.45, 7.9], [10.35, 7.9]]      # between the tie beams
 ## the generated three lamps lit a cupboard: a hall 12 m long and 4.4 high wants this much of each, kept through every hour
 const LAMP_SCALE := 6.0
 const LAMP_COLOUR := Color(1.0, 0.86, 0.7)      # a candle behind clear glass, not the generator's orange
@@ -45,9 +48,9 @@ func setup(r: Node3D) -> void:
 	room = r
 	if Slot.has(self, "--nolecturedress"):
 		return
-	L = 12.0
-	W = 9.0
-	H = 4.4
+	L = 13.8
+	W = 10.8
+	H = 5.4
 	rng.seed = 4409
 	root = Node3D.new()
 	root.name = "LectureDress"
@@ -92,9 +95,9 @@ func _floor() -> void:
 	flag_floor(0.0, 0.0, L, W, [0.62, 0.66, 0.6, 0.7, 0.64, 0.62, 0.68, 0.6, 0.66, 0.64, 0.7, 0.6, 0.66, 0.62], 0.5, 1.0)
 	# the rug under the lectern: wool, with a woven border
 	var rug := Kit.pbr("wool_rug", Color("a89888"), 0.9, 0.8, 0.0, 1.0)
-	span(rug, Vector3(4.3, 0.0, 0.5), Vector3(7.7, 0.014, 2.7), 0.004)
-	span(Kit.flat(Color("5a1f28"), 0.9), Vector3(4.3, 0.001, 0.5), Vector3(7.7, 0.016, 0.56), 0.0)
-	span(Kit.flat(Color("5a1f28"), 0.9), Vector3(4.3, 0.001, 2.64), Vector3(7.7, 0.016, 2.7), 0.0)
+	span(rug, Vector3(5.2, 0.0, 0.6), Vector3(8.6, 0.014, 3.0), 0.004)
+	span(Kit.flat(Color("5a1f28"), 0.9), Vector3(5.2, 0.001, 0.6), Vector3(8.6, 0.016, 0.66), 0.0)
+	span(Kit.flat(Color("5a1f28"), 0.9), Vector3(5.2, 0.001, 2.94), Vector3(8.6, 0.016, 3.0), 0.0)
 
 # ---------------------------------------------------------------- walls and windows
 
@@ -212,26 +215,26 @@ func _roof() -> void:
 		span(oak_beam, Vector3(0.0, H - 0.04, z + 0.003), Vector3(L, H, z + w - 0.003), 0.003)
 		z += w
 	for pz in [0.0, W - 0.22]:      # wall plates along both long walls
-		span(oak_dark, Vector3(0.0, 3.82, pz), Vector3(L, 4.08, pz + 0.22), 0.01)
-	for tx in [1.5, 4.5, 7.5, 10.5]:
+		span(oak_dark, Vector3(0.0, H - 0.58, pz), Vector3(L, H - 0.32, pz + 0.22), 0.01)
+	for tx in [1.73, 5.18, 8.63, 12.08]:
 		# the tie beam across the hall, on two wall posts with curved braces up to it
-		span(oak_beam, Vector3(tx - 0.11, 3.84, 0.0), Vector3(tx + 0.11, 4.14, W), 0.012)
+		span(oak_beam, Vector3(tx - 0.11, H - 0.56, 0.0), Vector3(tx + 0.11, H - 0.26, W), 0.012)
 		for s in [0.0, 1.0]:
 			var pz: float = 0.0 if s == 0.0 else W - 0.22
-			span(oak_dark, Vector3(tx - 0.1, 2.3, pz), Vector3(tx + 0.1, 3.84, pz + 0.22), 0.01)
-			span(oak_dark, Vector3(tx - 0.13, 2.2, pz - (0.0 if s == 0.0 else 0.04)), Vector3(tx + 0.13, 2.4, pz + 0.26), 0.01)
+			span(oak_dark, Vector3(tx - 0.1, H - 2.1, pz), Vector3(tx + 0.1, H - 0.56, pz + 0.22), 0.01)
+			span(oak_dark, Vector3(tx - 0.13, H - 2.2, pz - (0.0 if s == 0.0 else 0.04)), Vector3(tx + 0.13, H - 2.0, pz + 0.26), 0.01)
 			var sg: float = 1.0 if s == 0.0 else -1.0
 			var pts := []
 			for k in 9:
 				var a := float(k) / 8.0
-				pts.append(Vector3(tx, 2.55 + 1.3 * pow(a, 1.6), (0.22 if s == 0.0 else W - 0.22) + sg * 1.9 * sin(a * PI / 2.0) * a))
+				pts.append(Vector3(tx, H - 1.85 + 1.3 * pow(a, 1.6), (0.22 if s == 0.0 else W - 0.22) + sg * 1.9 * sin(a * PI / 2.0) * a))
 			rib(oak_dark, pts, 0.14, 0.2, 0.01)
 		# a king post up to the ceiling and two struts, with a turned drop under the beam
-		span(oak_dark, Vector3(tx - 0.09, 4.14, W / 2.0 - 0.09), Vector3(tx + 0.09, H - 0.04, W / 2.0 + 0.09), 0.01)
+		span(oak_dark, Vector3(tx - 0.09, H - 0.26, W / 2.0 - 0.09), Vector3(tx + 0.09, H - 0.04, W / 2.0 + 0.09), 0.01)
 		for sg in [-1.0, 1.0]:
-			beam(oak_dark, Vector3(tx, 4.14, W / 2.0 + sg * 0.08), Vector3(tx, 4.34, W / 2.0 + sg * 1.5), 0.1, 0.008, 0.14)
+			beam(oak_dark, Vector3(tx, H - 0.26, W / 2.0 + sg * 0.08), Vector3(tx, H - 0.06, W / 2.0 + sg * 1.5), 0.1, 0.008, 0.14)
 	# the purlin along the middle of the hall under the ceiling
-	span(oak_dark, Vector3(0.0, 4.14, W / 2.0 - 0.1), Vector3(L, 4.3, W / 2.0 + 0.1), 0.008)
+	span(oak_dark, Vector3(0.0, H - 0.26, W / 2.0 - 0.1), Vector3(L, H - 0.1, W / 2.0 + 0.1), 0.008)
 
 # ---------------------------------------------------------------- the tiers
 
@@ -248,7 +251,7 @@ func _tiers() -> void:
 	for ti in TIERS.size():
 		var z0: float = TIERS[ti][0]
 		var top: float = TIERS[ti][1]
-		var depth := 1.4
+		var depth := DECK
 		# the deck: boards laid along the tier, its riser facing the lectern, a nosing
 		span(oak_dark, Vector3(BANK_X0, 0.0, z0), Vector3(BANK_X1, top - 0.04, z0 + depth), 0.0)
 		var x := BANK_X0
@@ -272,7 +275,7 @@ func _tiers() -> void:
 			span(oak, Vector3(ex - 0.04, dy - 0.02, dz0 - 0.03), Vector3(ex + 0.04, dy + 0.02, dz0 + 0.55), 0.008)      # the cap
 			# a scroll on the end board's top: a turned knob and a roll
 			turned(oak_dark, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.03, 0.0), Vector2(0.034, 0.02), Vector2(0.02, 0.05), Vector2(0.0, 0.055)]), Vector3(ex, dy + 0.02, dz0 + 0.45), 10)
-			ex += 2.1
+			ex += (BANK_X1 - BANK_X0) / 4.0
 		# the seat bench behind it
 		var sy := top + 0.45
 		span(oak, Vector3(BANK_X0, sy - 0.04, dz0 + 0.55), Vector3(BANK_X1, sy, dz0 + 0.95), 0.008)
@@ -308,12 +311,12 @@ func _tiers() -> void:
 		var fl := candle(Vector3(cx, dy + 0.011, dz0 + 0.25), rng.randf_range(0.05, 0.12), 0.0175)
 		if fl != null:
 			flames.append([fl, rng.randf()])
-	block_rect((BANK_X0 + BANK_X1) / 2.0, 5.1, BANK_X1 - BANK_X0 + 0.2, 4.4)
+	block_rect((BANK_X0 + BANK_X1) / 2.0, 6.15, BANK_X1 - BANK_X0 + 0.2, 5.14)
 
 # ---------------------------------------------------------------- blackboard
 
 func _board() -> void:
-	var cx := 6.0
+	var cx := 6.9
 	var bz := 0.1      # proud of the panelling cap and rails behind it (they showed through the slate as dashes)
 	block_rect(cx, 0.25, 3.8, 0.5)      # the tray and the frame stand out from the wall
 	# the frame: oak, with a chalk tray along the foot and a moulded top rail
@@ -364,8 +367,8 @@ func _chalk(nm: String, text: String, size: int, px: float, at: Vector3) -> void
 # ---------------------------------------------------------------- lectern
 
 func _lectern() -> void:
-	var x := 6.0
-	var z := 1.6
+	var x := 6.9
+	var z := 1.92
 	# a turned post on a cross foot, a sloped reading top with a ledge, an open book, a candle, a jug and a bell
 	box(oak_dark, Vector3(0.5, 0.06, 0.16), Vector3(x, 0.03, z), 0.008)
 	box(oak_dark, Vector3(0.16, 0.06, 0.5), Vector3(x, 0.03, z), 0.008)
@@ -402,7 +405,7 @@ func _lectern() -> void:
 
 func _chart() -> void:
 	var f := frame("w")
-	var u := u_of("w", 4.5)
+	var u := u_of("w", 5.4)
 	var paper_m := Kit.pbr("paper002", Color("e0d2b0"), 0.4, 0.5, 0.0, 0.9)
 	var parchment := paper_m.duplicate()
 	parchment.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -429,7 +432,7 @@ func _chart() -> void:
 
 func _lanterns() -> void:
 	for p in LANTERNS:
-		var fl := lantern(p[0], p[1], 3.3, H - 0.02)
+		var fl := lantern(p[0], p[1], 3.9, H - 0.02)
 		if fl != null:
 			flames.append([fl, rng.randf()])
 
@@ -438,8 +441,8 @@ func _lights() -> void:
 	for i in 3:
 		if room.lights.has(names[i]):
 			var l: Light3D = room.lights[names[i]]
-			l.global_position = room.to_global(Vector3(LANTERNS[i][0], 3.05, LANTERNS[i][1]))
-			l.omni_range = 11.0
+			l.global_position = room.to_global(Vector3(LANTERNS[i][0], 3.65, LANTERNS[i][1]))
+			l.omni_range = 13.0
 			l.omni_attenuation = 1.0
 			l.shadow_enabled = true
 			l.shadow_blur = 1.5
@@ -452,8 +455,8 @@ func _lights() -> void:
 		var o := OmniLight3D.new()
 		o.name = "lantern_light%d" % i
 		root.add_child(o)
-		o.position = Vector3(LANTERNS[i][0], 3.05, LANTERNS[i][1])
-		o.omni_range = 11.0
+		o.position = Vector3(LANTERNS[i][0], 3.65, LANTERNS[i][1])
+		o.omni_range = 13.0
 		o.omni_attenuation = 1.0
 		o.shadow_enabled = i == 3      # the one over the lectern throws shadows; the far ones are fill
 		o.shadow_blur = 1.5
@@ -461,15 +464,15 @@ func _lights() -> void:
 		o.light_energy = like.light_energy if like != null else 1.0
 		more_lamps.append(o)
 	# daylight through the windows: a spotlight outside each of three, from the sky's side, throwing the mullions on the floor
-	for w in [["n", 2.2], ["n", 9.8], ["w", 6.4]]:
+	for w in [WINDOWS[0], WINDOWS[1], WINDOWS[3]]:
 		var f := frame(w[0])
 		var u := u_of(w[0], w[1])
 		var s := SpotLight3D.new()
 		s.name = "window_day"
 		root.add_child(s)
-		s.position = f * Vector3(u, 3.9, -1.5)
+		s.position = f * Vector3(u, 4.7, -1.5)
 		s.look_at(room.to_global(f * Vector3(u, 0.0, 4.5)), Vector3.UP)
-		s.spot_range = 12.0
+		s.spot_range = 14.0
 		s.spot_angle = 38.0
 		s.spot_attenuation = 0.6
 		s.shadow_enabled = true
