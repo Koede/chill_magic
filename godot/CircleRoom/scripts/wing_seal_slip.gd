@@ -333,16 +333,9 @@ func _bring() -> void:
 func _sky() -> void:
 	if view == null:
 		return
-	var h := hour()
-	var day := clampf(minf(h - 5.0, 20.5 - h) / 2.5, 0.0, 1.0)
-	var dusk := maxf(0.0, 1.0 - minf(absf(h - 6.3), absf(h - 19.2)) / 1.4)
-	var kind := weather()
-	var rain := 1.0 if kind == "storm" else (0.65 if kind.begins_with("rain") or kind == "drizzle" else 0.0)
-	view.set_shader_parameter("day", day)
-	view.set_shader_parameter("dusk", dusk * (1.0 - rain))
-	view.set_shader_parameter("rain", rain)
-	mouth_light.light_color = Color(0.35, 0.45, 0.75).lerp(Color(0.75, 0.88, 0.92), day).lerp(Color(1.0, 0.6, 0.4), dusk * 0.7)
-	mouth_light.light_energy = 0.5 + day * 0.9
+	var sky := sea_tick(view)
+	mouth_light.light_color = Color(0.35, 0.45, 0.75).lerp(Color(0.75, 0.88, 0.92), sky[0]).lerp(Color(1.0, 0.6, 0.4), sky[1] * 0.7)
+	mouth_light.light_energy = 0.5 + float(sky[0]) * 0.9
 
 func tick(dt: float) -> void:
 	_sky()

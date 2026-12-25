@@ -34,7 +34,47 @@ func _init() -> void:
 	for k in 6:
 		KEYS["hollow %d:" % (k + 1)] = "pit%d" % k
 
+var view: ShaderMaterial
+
+## "a bay in the thickness of the oldest wall, ending in a slit window full of sea": rough stone, a low barrel vault,
+## and the slit splayed deep into the wall with the real sea in it
+func _dress() -> void:
+	shell_light = 0.3
+	var wall := skin("rustic_stone_wall", Color("8c8a7c"), 1.3, 0.95, 1.2)
+	paint(["n_wall_"], wall)
+	paint(["n_floor"], skin("monastery_stone_floor", Color("7c7a6c"), 1.6))
+	put_away(["n_ceiling", "cornice_", "skirt_"])
+	surf(root, wall, 24, 16, func(u: float, v: float) -> Vector3:
+		return Vector3(u * 2.6, 1.95 + 0.62 * sin(u * PI) + 0.012 * sin(u * 37.0 + v * 53.0), v * 4.4))
+	var cut := skin("dressed_stone", Color("c2b8a0"), 0.8)
+	for k in 4:      # voussoir arches across the vault
+		var z := 0.04 + k * 1.44
+		var pts := []
+		for i in 13:
+			var u := i / 12.0
+			pts.append(Vector3(0.03 + u * 2.54, 1.93 + 0.62 * sin(u * PI), z))
+		for i in 12:
+			var mid: Vector3 = (pts[i] + pts[i + 1]) / 2.0
+			var d: Vector3 = pts[i + 1] - pts[i]
+			box(root, Vector3(d.length() - 0.012, 0.11, 0.16), cut, mid, Vector3(0, 0, atan2(d.y, d.x)))
+	view = sea_view(PI)
+	for n in shell("win"):
+		if not str(n.name).begins_with("winfr") and not str(n.name).begins_with("winsl"):
+			n.material_override = view
+		else:
+			n.visible = false
+	# the splay of the slit: two jambs angled in, a deep sill and a head
+	for side in [-1.0, 1.0]:
+		box(root, Vector3(0.09, 1.55, 0.5), cut, Vector3(1.3 + side * 0.4, 1.9, 0.2), Vector3(0, side * 0.55, 0))
+	box(root, Vector3(1.05, 0.09, 0.5), cut, Vector3(1.3, 1.16, 0.22))
+	box(root, Vector3(0.9, 0.13, 0.4), cut, Vector3(1.3, 2.62, 0.18))
+	var lead := mat(Color(0.16, 0.16, 0.17), 0.6, 0.5)
+	box(root, Vector3(0.015, 1.4, 0.02), lead, Vector3(1.3, 1.9, 0.1))
+	for y in [1.55, 2.05]:
+		box(root, Vector3(0.5, 0.015, 0.02), lead, Vector3(1.3, y, 0.1))
+
 func build() -> void:
+	_dress()
 	if not state.get("board") is Array or state.board.size() != 14:
 		_fresh()
 	if not state.get("tally") is Dictionary:
@@ -361,6 +401,7 @@ func _finish() -> void:
 	_show()
 
 func tick(dt: float) -> void:
+	sea_tick(view)
 	presence.position.y = 1.05 + sin(t * 1.3) * 0.03
 	flame.scale.y = 1.6 + sin(t * 9.0) * 0.25
 	if cheat_left > 0.0:
