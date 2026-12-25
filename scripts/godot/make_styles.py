@@ -245,7 +245,7 @@ ROOMS = {
     "tower-kettle": ("crooked-timber", "The Kettle landing, timber-framed around the stair."),
     "greenhouse": ("greenhouse-glass", "Charmed glass so it is summer all year."),
     "rain-room": ("greenhouse-glass", "A glass roof built just to hear the rain."),
-    "herb-garth": ("greenhouse-glass", "Cold frames and glass cloches over the herb beds."),
+    "herb-garth": ("moss-keep", "A walled garth: old mossy stone holds the day's warmth round the herb beds."),
     "tower-greenhouse": ("greenhouse-glass", "The tower's glass landing, green and warm."),
     "bell-gallery": ("clockwork", "The bell works themselves."),
     "ringers-nook": ("clockwork", "The bell ringers' nook inside the gear works."),
