@@ -288,7 +288,11 @@ func _rain() -> void:
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.albedo_color = Color(0.75, 0.82, 0.9, 0.28)
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA      # no fat white bars right in front of your eye
+	sm.distance_fade_min_distance = 0.8
+	sm.distance_fade_max_distance = 3.5
 	streak.material = sm
+	rain_m.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT      # the fallen giant is a roof
 	rain.process_material = rain_m
 	rain.draw_pass_1 = streak
 	rain.amount = 2600
@@ -511,6 +515,8 @@ func _apply(dt: float) -> void:
 	var mist_col: Color = (cur.fog as Color).lightened(0.15)
 	for m in build.mists:
 		m.material_override.set_shader_parameter("tint", mist_col)
+	for p in build.knot_drips:
+		p.emitting = cur.rain > 0.2
 	rain.emitting = cur.rain > 0.02
 	rain.amount_ratio = clampf(cur.rain, 0.05, 1.0)
 	var wisps_out := hour_f > 18.5 or hour_f < 5.0
@@ -520,7 +526,7 @@ func _apply(dt: float) -> void:
 		m.visible = night > 0.25 or hour_f > 18.5
 	build.foxfire_mat.albedo_color = Color("4a2e1e").lerp(Build.FOXFIRE.darkened(0.75), night)      # by day the veins are only wood
 	build.foxfire_mat.emission_energy_multiplier = 1.6 * clampf(night * 1.2 - 0.1, 0.0, 1.0)
-	var sun_in := float(cur.sun_l) > 0.1 and night < 0.3
+	var sun_in := float(cur.sun_l) > 0.1 and night < 0.3 and float(cur.rain) < 0.2
 	for sp in build.sun_spots:
 		sp.visible = sun_in
 		sp.transparency = clampf(1.0 - float(cur.sun_l) * 0.6, 0.2, 0.9)
