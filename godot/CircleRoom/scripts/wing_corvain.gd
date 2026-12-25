@@ -61,6 +61,64 @@ void fragment() {
 }
 """
 
+## Windows: dark sky-catching glass by day, amber at night, and not every house is home: a slow noise over the
+## village leaves some panes dim and some bright, so the lit town reads as a mosaic instead of one white sheet.
+const WINDOW_SHADER := """
+shader_type spatial;
+uniform float lit_amount = 0.0;
+uniform vec3 glow : source_color = vec3(1.0, 0.62, 0.28);
+varying vec3 wp;
+float h(vec3 p) { return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); }
+float vn(vec3 p) {
+	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(h(i), h(i + vec3(1, 0, 0)), f.x), mix(h(i + vec3(0, 1, 0)), h(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(h(i + vec3(0, 0, 1)), h(i + vec3(1, 0, 1)), f.x), mix(h(i + vec3(0, 1, 1)), h(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float home = smoothstep(0.34, 0.62, vn(wp * 0.55));
+	float warm = lit_amount * mix(0.1, 1.0, home);
+	float curtain = 0.82 + 0.18 * vn(wp * vec3(5.0, 1.6, 5.0));
+	vec3 glass = vec3(0.075, 0.115, 0.15) + vec3(0.14, 0.07, 0.01) * home;
+	ALBEDO = mix(glass, glow * 0.55, warm);
+	ROUGHNESS = mix(0.14, 0.6, warm);
+	SPECULAR = 0.7;
+	EMISSION = glow * curtain * (0.015 * home + 0.95 * warm * warm);
+}
+"""
+
+## Washing and pennants on the well's lines: they hang from the line (local y 0) and swing more the lower they hang.
+const CLOTH_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform float wind = 0.3;
+void vertex() {
+	float ph = dot(MODEL_MATRIX[3].xyz, vec3(1.7, 2.3, 1.1));
+	float d = clamp(-VERTEX.y, 0.0, 1.0);
+	VERTEX.z += d * wind * (sin(TIME * (1.6 + wind) + ph) * 0.35 + 0.12 * sin(TIME * 4.3 + ph + VERTEX.x * 5.0));
+}
+void fragment() {
+	ALBEDO = COLOR.rgb * (0.86 + 0.14 * step(0.5, fract(UV.y * 3.0)));
+	ROUGHNESS = 1.0;
+	BACKLIGHT = COLOR.rgb * 0.25;
+}
+"""
+
+## Falling rain round you; nothing falls under the pavilion's upturned boat.
+const RAIN_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+uniform float amount = 0.0;
+uniform vec3 shelter = vec3(0.0);
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	if (distance(wp.xz, shelter.xz) < 3.0 && wp.y < shelter.y + 3.2) discard;
+	ALBEDO = vec3(0.72, 0.8, 0.9);
+	ALPHA = 0.4 * amount * smoothstep(0.8, 3.0, length(VERTEX));      // a drop at your nose is not a white pole
+}
+"""
+
 var room: Node3D
 var d: Dictionary
 var root: Node3D
@@ -87,6 +145,9 @@ var light_pos := Vector3.ZERO
 var knoll := Vector2.ZERO
 var lamp_clock := 0.0
 var lamp_mat: StandardMaterial3D
+var cloth_mat: ShaderMaterial
+var rain_mat: ShaderMaterial
+var rain_fx: CPUParticles3D
 var plain := false
 var folk: Node
 
@@ -110,6 +171,7 @@ func setup(r: Node3D) -> void:
 		_lines()
 		_smoke()
 		_beam()
+	_rainfall()
 	_far()
 	_glow()
 	# the interactables thread's sockets (data/corvain.json, docs/corvain_sockets.md): Marker3D socket_<id> where they stand here
@@ -131,7 +193,11 @@ func _materials() -> void:
 		var rgb := Color(m.rgb[0], m.rgb[1], m.rgb[2])
 		var g := str(m.grain)
 		var mat: Material
-		if m.get("drift", false):
+		if m.get("lamp", "") == "window":
+			var wm := ShaderMaterial.new()
+			wm.shader = _shader(WINDOW_SHADER)
+			mat = wm
+		elif m.get("drift", false):
 			var jm := ShaderMaterial.new()
 			jm.shader = _shader(JELLY_SHADER)
 			var e: Array = m.get("emit", [1.0, 0.62, 0.28])
@@ -416,6 +482,44 @@ func _sea() -> void:
 		mi.name = "sea"
 		root.add_child(mi)
 
+## streaks of rain in a box that goes where you go
+func _rainfall() -> void:
+	rain_mat = ShaderMaterial.new()
+	rain_mat.shader = _shader(RAIN_SHADER)
+	rain_mat.set_shader_parameter("shelter", Vector3(76.0, 2.0, 59.3))
+	var streak := QuadMesh.new()
+	streak.size = Vector2(0.012, 0.55)
+	streak.material = rain_mat
+	rain_fx = CPUParticles3D.new()
+	rain_fx.name = "rainfall"
+	rain_fx.mesh = streak
+	rain_fx.amount = 2800
+	rain_fx.lifetime = 0.9
+	rain_fx.preprocess = 0.9
+	rain_fx.local_coords = false
+	rain_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	rain_fx.emission_box_extents = Vector3(11.0, 0.5, 11.0)
+	rain_fx.direction = Vector3(0.08, -1.0, 0.03)
+	rain_fx.spread = 1.5
+	rain_fx.initial_velocity_min = 11.0
+	rain_fx.initial_velocity_max = 14.0
+	rain_fx.gravity = Vector3.ZERO
+	rain_fx.particle_flag_align_y = true
+	rain_fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rain_fx.emitting = false
+	rain_fx.visible = false
+	root.add_child(rain_fx)
+
+func _rain_move() -> void:
+	var on := rain > 0.05
+	rain_fx.visible = on
+	rain_fx.emitting = on
+	if on:
+		rain_fx.global_position = room.player.global_position + Vector3(0, 7.0, 0)
+		rain_mat.set_shader_parameter("amount", clampf(0.35 + rain * 0.65, 0.0, 1.0))
+	if cloth_mat != null:
+		cloth_mat.set_shader_parameter("wind", 0.22 + 0.25 * rain + 0.6 * storm)
+
 ## the sea follows the hour and the weather: dark and steel at night, grey and choppy in rain, white-capped in a storm
 func _sea_mood() -> void:
 	var calm := Color(0.16, 0.33, 0.35)
@@ -479,12 +583,15 @@ func _signs() -> void:
 func _lines() -> void:
 	var rope := MultiMesh.new()
 	var lant := MultiMesh.new()
-	var cloth := MultiMesh.new()
 	var flags := MultiMesh.new()
 	var rope_x: Array[Transform3D] = []
 	var lant_x: Array[Transform3D] = []
-	var cloth_x: Array[Transform3D] = []
-	var cloth_c: Array[Color] = []
+	var shapes := _washing()
+	var cloth_x: Array = []
+	var cloth_c: Array = []
+	for i in shapes.size():
+		cloth_x.append([] as Array[Transform3D])
+		cloth_c.append([] as Array[Color])
 	var flag_x: Array[Transform3D] = []
 	var flag_c: Array[Color] = []
 	var linen := [Color("e8e0cc"), Color("e8e0cc"), Color("7fa39a"), Color("b98a3c"), Color("c8998d")]
@@ -513,12 +620,13 @@ func _lines() -> void:
 			if kind == "lantern":
 				lant_x.append(Transform3D(Basis(), p - Vector3(0, 0.16, 0)))
 			elif kind == "laundry":
-				if rnd.randf() < 0.35:
+				if rnd.randf() < 0.55:
 					continue
-				var w := rnd.randf_range(0.3, 0.55)
-				var h := rnd.randf_range(0.35, 0.75)
-				cloth_x.append(Transform3D(Basis(Vector3.UP, yaw + PI / 2).rotated(side, rnd.randf_range(-0.06, 0.06)).scaled(Vector3(w, h, 1)), p - Vector3(0, h * 0.5 + 0.02, 0)))
-				cloth_c.append(linen[rnd.randi() % linen.size()])
+				var w := rnd.randf_range(0.42, 0.6)
+				var h := rnd.randf_range(0.5, 0.8)
+				var sh := rnd.randi() % shapes.size()
+				cloth_x[sh].append(Transform3D(Basis(Vector3.UP, yaw + PI / 2).scaled_local(Vector3(w, h, 1)), p - Vector3(0, 0.01, 0)))
+				cloth_c[sh].append(linen[rnd.randi() % linen.size()])
 			else:
 				flag_x.append(Transform3D(Basis(Vector3.UP, yaw + PI / 2), p - Vector3(0, 0.02, 0)))
 				flag_c.append(pen[k % pen.size()])
@@ -537,22 +645,54 @@ func _lines() -> void:
 	jm.rings = 1
 	jm.material = mats.get("jelly")
 	_mm(lant, jm, lant_x, [], "well_lanterns")
-	var q := QuadMesh.new()
-	q.size = Vector2(1, 1)
-	var cm := StandardMaterial3D.new()
-	cm.vertex_color_use_as_albedo = true
-	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	cm.roughness = 1.0
-	q.material = cm
-	_mm(cloth, q, cloth_x, cloth_c, "well_laundry")
+	cloth_mat = ShaderMaterial.new()
+	cloth_mat.shader = _shader(CLOTH_SHADER)
+	for k in shapes.size():
+		shapes[k].surface_set_material(0, cloth_mat)
+		_mm(MultiMesh.new(), shapes[k], cloth_x[k], cloth_c[k], "well_laundry_%d" % k)
 	var tri := ArrayMesh.new()
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.12, 0, 0), Vector3(0.12, 0, 0), Vector3(0, -0.27, 0)])
 	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
 	tri.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	tri.surface_set_material(0, cm)
+	tri.surface_set_material(0, cloth_mat)
 	_mm(flags, tri, flag_x, flag_c, "well_pennants")
+
+## washing that reads as washing from across the well: a shirt, a pair of long socks, a towel with a swinging hem.
+## Unit shapes hanging from y 0.
+static func _washing() -> Array[ArrayMesh]:
+	var outlines := [
+		[[-0.28, 0], [0.28, 0], [0.55, -0.22], [0.42, -0.4], [0.27, -0.3], [0.3, -1], [-0.3, -1], [-0.27, -0.3], [-0.42, -0.4], [-0.55, -0.22]],
+		[[-0.34, 0], [-0.1, 0], [-0.1, -0.72], [0.02, -0.86], [-0.06, -1], [-0.28, -0.9], [-0.34, -0.76]],
+		[[-0.45, 0], [0.45, 0], [0.5, -0.9], [0.25, -1], [0.0, -0.9], [-0.25, -1], [-0.5, -0.9]],
+	]
+	var out: Array[ArrayMesh] = []
+	for k in outlines.size():
+		var parts: Array = [outlines[k]]
+		if k == 1:      # the second sock beside the first
+			parts.append(outlines[k].map(func(p): return [p[0] + 0.5, p[1] * 0.92]))
+		var v := PackedVector3Array()
+		var uv := PackedVector2Array()
+		for part in parts:
+			var poly := PackedVector2Array()
+			for p in part:
+				poly.append(Vector2(p[0], p[1]))
+			for i in Geometry2D.triangulate_polygon(poly):
+				v.append(Vector3(poly[i].x, poly[i].y, 0))
+				uv.append(Vector2(poly[i].x, -poly[i].y))
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		var n := PackedVector3Array()
+		n.resize(v.size())
+		n.fill(Vector3.BACK)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_NORMAL] = n
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.append(m)
+	return out
 
 func _mm(mm: MultiMesh, mesh: Mesh, xs: Array[Transform3D], cs: Array[Color], nm: String) -> void:
 	if xs.is_empty():
@@ -701,14 +841,14 @@ func mood(id: String) -> void:
 
 func _glow() -> void:
 	for m in lamp_mats.get("window", []):
-		(m as StandardMaterial3D).emission_energy_multiplier = lerpf(0.06, 1.7, night)
+		(m as ShaderMaterial).set_shader_parameter("lit_amount", maxf(smoothstep(0.1, 0.9, night), 0.5 * smoothstep(0.3, 1.0, rain)))
 	for m in lamp_mats.get("bell", []):
 		(m as StandardMaterial3D).emission_energy_multiplier = lerpf(0.1, 1.0, night)
 	for m in lamp_mats.get("lantern", []):
 		if m is StandardMaterial3D:
-			m.emission_energy_multiplier = lerpf(0.15, 2.4, night)
+			m.emission_energy_multiplier = lerpf(0.15, 1.7, night)
 	for jm in jelly_mats:
-		jm.set_shader_parameter("energy", lerpf(0.12, 2.6, night))
+		jm.set_shader_parameter("energy", lerpf(0.12, 1.7, night))
 		jm.set_shader_parameter("sink", 1.0 - smoothstep(0.2, 0.6, night))
 	for m in far_mats:
 		if m != lamp_mat:
@@ -721,6 +861,7 @@ func snap() -> void:
 	storm = storm_to
 	wet = 0.12 + 0.78 * rain if rain > 0.05 else 0.12
 	_glow()
+	_rain_move()
 	if sea_m != null:
 		_sea_mood()
 	for m in roof_mats:
@@ -740,8 +881,9 @@ func _process(dt: float) -> void:
 	var wet_to := 0.12 + 0.78 * rain if RainyDay.raining() or rain > 0.05 else 0.12
 	var wet_was := wet
 	wet = move_toward(wet, wet_to, dt * 0.1)
-	if absf(was - night) > 0.0001:
+	if absf(was - night) > 0.0001 or absf(rain_was - rain) > 0.0001:
 		_glow()
+	_rain_move()
 	if sea_m != null and (absf(was - night) > 0.0001 or absf(rain_was - rain) > 0.0001 or absf(storm_was - storm) > 0.0001):
 		_sea_mood()
 	if absf(wet_was - wet) > 0.0001:
@@ -798,4 +940,4 @@ func _lamp_pool() -> void:
 		var n: Node3D = room.nodes.get("vl%d" % i)
 		if n == null:
 			continue
-		n.global_position = (near[i][1] as Vector3) - Vector3(0, 0.15, 0) if i < near.size() else Vector3(0, -400, 0)
+		n.global_position = (near[i][1] as Vector3) - Vector3(0, 0.8, 0) if i < near.size() else Vector3(0, -400, 0)
