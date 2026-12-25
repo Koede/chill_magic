@@ -338,7 +338,12 @@ func _ready() -> void:
 				if k == 0 or k == 3:
 					await shot("use%02d_%d" % [i, k])
 				if not me.seat.is_empty():
-					ok("sits: " + name_, me.position.distance_to(Vector3(step.view.x, step.view.y, step.view.z)) < 0.2, me.position)
+					var seat_at := Vector3(step.view.x, step.view.y, step.view.z)
+					var glide := 0.0      # the eye glides to the seat: from across a big hall that takes a moment
+					while glide < 2.0 and me.position.distance_to(seat_at) >= 0.2:
+						await get_tree().process_frame
+						glide += get_process_delta_time()
+					ok("sits: " + name_, me.position.distance_to(seat_at) < 0.2, me.position)
 					# walking only gets you up once the sitting has begun (half a second of its film, wing_walk.gd); with photos
 					# on, the film's time runs in small fixed steps, so wait for that rather than for the clock (the slow walk
 					# on Forest's PC pressed S too early and every other seat after it seemed dead)
