@@ -16,8 +16,8 @@ extends "res://scripts/shell_props.gd"
 func setup(r: Node3D) -> void:
 	if Slot.has(self, "--noheadmasterdress"):
 		return
-	cfg = {"L": 6.0, "W": 5.2, "H": 3.8, "plaster": Color("e0d4ba"), "ceiling": Color("e2d8c4"), "dado": "panel", "dado_top": 1.0, "dado_tint": Color("8a6c52"),
-		"floor": "boards", "floor_tint": Color("b89c7c"), "beams": [["z", 1.8], ["z", 3.6], ["z", 5.4]], "day": 3.4, "lamp_scale": 1.6, "fill": 1.3,
+	cfg = {"L": 6.0, "W": 5.2, "H": 3.8, "plaster": Color("b6a488"), "ceiling": Color("bcae94"), "dado": "panel", "dado_top": 1.0, "dado_tint": Color("8a6c52"),
+		"floor": "boards", "floor_tint": Color("b89c7c"), "beams": [["z", 1.8], ["z", 3.6], ["z", 5.4]], "day": 1.8, "lamp_scale": 0.85, "fill": 0.7,
 		"lamp_colour": Color(1.0, 0.85, 0.68), "seed": 61, "trim": false, "sea": 1.0, "sill_out": 0.18,
 		"holes": {"w": [[1.64, 3.56, 0.0, 2.86, false]], "s": [[4.16, 5.98, 0.0, 2.86, false], [2.2, 3.8, 1.2, 2.6, true]], "e": [[1.4, 3.8, 1.2, 2.6, true]]},
 		"kill": [[2.35, 0.0, 0.9, 4.85, 0.8, 2.1],      # the desk (not the letter, ink, lamp and the rest on it)
