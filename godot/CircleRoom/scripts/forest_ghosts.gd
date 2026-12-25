@@ -149,18 +149,31 @@ func _ghostify(n: Node) -> void:
 				mi.set_surface_override_material(s, bm)
 
 func _wisps() -> void:
-	var sph := SphereMesh.new()
-	sph.radius = 0.09
-	sph.height = 0.18
-	sph.radial_segments = 8
-	sph.rings = 4
+	# a soft breath of light with a small bright heart, never a hard white ball
+	var sph := QuadMesh.new()
+	sph.size = Vector2(0.55, 0.55)
+	var halo := Gradient.new()
+	halo.offsets = PackedFloat32Array([0.0, 0.14, 0.3, 1.0])
+	halo.colors = PackedColorArray([Color(0.92, 0.98, 1.0, 1.0), Color(0.6, 0.86, 1.0, 0.75), Color(0.4, 0.75, 1.0, 0.2), Color(0.3, 0.6, 1.0, 0.0)])
+	var disc := GradientTexture2D.new()
+	disc.gradient = halo
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(0.5, 0.0)
+	var soft := StandardMaterial3D.new()
+	soft.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	soft.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	soft.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	soft.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	soft.billboard_keep_scale = true
+	soft.albedo_texture = disc
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = sph
 	mm.instance_count = build.wisp_homes.size()
 	wisps = MultiMeshInstance3D.new()
 	wisps.multimesh = mm
-	wisps.material_override = build.ghost_mat
+	wisps.material_override = soft
 	wisps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	host.add_child(wisps)
 	for i in 3:
