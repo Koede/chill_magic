@@ -70,6 +70,27 @@ static func surface(part: Dictionary, more := {}) -> ShaderMaterial:
 	return m
 
 ## the room's style, or null (no style for the room, or --nostyle)
+## rooms the style's colours did not suit, seen on film: paint multiplies the wall, floor and ceiling colours, energy and
+## ambient the style's light; glow adds warm lamps [x, y, z, colour, energy, range] where the room's one lamp left it black
+const ROOM_TONE := {
+	"owl-loft": {"paint": 0.45, "energy": 0.45, "ambient": 0.42},      # cream plaster under soft_even light was a white-out
+	"trimmers-cell": {"paint": 1.2, "energy": 1.15, "ambient": 1.35,
+		"glow": [[1.7, 1.75, 1.3, "#ffbe72", 0.8, 4.0], [2.6, 0.95, 0.7, "#ff9844", 0.45, 1.8]]},
+}
+
+static func toned(spec_: Dictionary, room_id: String) -> Dictionary:
+	if not ROOM_TONE.has(room_id):
+		return spec_
+	var t: Dictionary = ROOM_TONE[room_id]
+	var out := spec_.duplicate(true)
+	for part in ["wall", "floor", "ceil"]:
+		var c: Array = out[part].rgb
+		out[part].rgb = c.map(func(v): return minf(1.0, v * float(t.paint)))
+	out.light.energy = float(out.light.energy) * float(t.energy)
+	var a: Array = out.light.ambient
+	out.light.ambient = a.map(func(v): return minf(1.0, v * float(t.ambient)))
+	return out
+
 static func make(room_: Node3D) -> Node3D:
 	var slug_ := of(room_.id)
 	if slug_ == "" or Slot.has(room_, "--nostyle"):
@@ -82,11 +103,18 @@ static func make(room_: Node3D) -> Node3D:
 	st.room = room_
 	st.model = room_.get_child(0) if room_.get_child_count() > 0 else null      # (wing.gd later moves other nodes in front of it)
 	st.slug = slug_
-	st.s = spec(slug_)
+	st.s = toned(spec(slug_), room_.id)
 	st.hero = room_.id in HERO
 	st.court = str(room_.data.kit) == "court"
 	st.tint = col(st.s.light.tint)
 	room_.add_child(st)
+	for g in ROOM_TONE.get(room_.id, {}).get("glow", []):
+		var l := OmniLight3D.new()
+		l.position = Vector3(g[0], g[1], g[2])
+		l.light_color = Color(g[3])
+		l.light_energy = g[4]
+		l.omni_range = g[5]
+		st.add_child(l)
 	# the kit is made now, before the room's lamps, so that it is the kit's light() that colours them from the start
 	var path := "res://scripts/styles/%s.gd" % slug_.replace("-", "_")
 	st.kit = load(path).new() if ResourceLoader.exists(path) else load("res://scripts/style_kit.gd").new()

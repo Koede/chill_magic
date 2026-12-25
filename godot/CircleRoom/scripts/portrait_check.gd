@@ -25,7 +25,7 @@ func _ready() -> void:
 	var heard := []
 	life.spoke.connect(func(id, t): heard.append([id, t]))
 	life.frames[2].say_t = 0.0
-	room.player.pos.x = 6.6
+	room.player.pos.x = life.frames[2].x
 	await wait(0.6)
 	ok("the astronomer murmurs when you stop at it", heard.size() == 1 and heard[0][0] == "astronomer", heard)
 	ok("the line reaches the screen", room.toast_box.visible and room.toast.text.contains("["), room.toast.text)
