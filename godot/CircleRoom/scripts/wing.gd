@@ -223,6 +223,7 @@ func _ready() -> void:
 	for n in data.hidden:
 		if nodes.has(n):
 			nodes[n].visible = false
+	_hide_proxies()
 	_environment()
 	_lights()
 	_shaders()
@@ -403,6 +404,19 @@ func _trinkets() -> void:
 	t.name = "Trinkets"
 	add_child(t)
 	t.setup(self, id)
+
+## the web rooms' invisible click boxes (A.proxy) came through the export as plain white blocks standing in the room
+## (the Study's ladder had a 3 m one). They are unlit, untextured white boxes: put them away, still there to aim at.
+func _hide_proxies() -> void:
+	for n in nodes.values():
+		if not n is MeshInstance3D or n.mesh == null or n.mesh.get_surface_count() != 1:
+			continue
+		var m = n.get_active_material(0)
+		if m is BaseMaterial3D and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and m.albedo_texture == null \
+				and m.albedo_color == Color.WHITE and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED \
+				and not m.vertex_color_use_as_albedo and n.mesh.surface_get_array_len(0) == 24 and n.get_aabb().get_shortest_axis_size() > 0.05:
+			n.visible = false
+			n.set_meta("aim_hidden", true)
 
 func _index(n: Node) -> void:
 	if n is Node3D:
