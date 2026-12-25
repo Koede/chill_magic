@@ -145,15 +145,27 @@ const MOSS := "4f6238"
 ## the trunk: rings from the ground up, moss on the first metres, the bark pale and grooved higher
 static func _trunk(b: B, height: float, r0: float, r1: float, flare := 0.0, rng: RandomNumberGenerator = null, bark := BARK, sides := 8, sway_from := 6.0) -> Array:
 	var rings := []
-	var steps := 6
+	var fluted := sides >= 10      # cedars and giants: buttresses that run down into the ground, not a smooth cone
+	var steps := 11 if fluted else 6
+	if fluted:
+		sides = 18 if sides < 12 else 22
 	for i in steps + 1:
 		var t := float(i) / steps
+		if fluted:
+			t = pow(t, 1.7)      # most of the rings where the trunk swells
 		var y := height * t
-		var r := lerpf(r0, r1, pow(t, 0.8)) * (1.0 + flare * pow(1.0 - t, 5.0))
+		var swell := flare * pow(1.0 - t, 5.0 if not fluted else 9.0)
+		var r := lerpf(r0, r1, pow(t, 0.8)) * (1.0 + swell)
 		var moss := clampf(1.0 - y / 3.2, 0.0, 1.0) * 0.8
 		var col := _c(bark).lerp(_c(MOSS), moss).lightened(0.08 * sin(t * 9.0))
 		col.a = clampf((y - sway_from) / 8.0, 0.0, 1.0) * 0.5
-		rings.append(b.ring(y, r, col, sides, 0.0, Vector3.ZERO, t * 0.4, 0.05, rng))
+		var radius = r
+		if fluted:
+			radius = []
+			for k in sides:
+				var a := TAU * k / sides + t * 0.4
+				radius.append(r * (1.0 + (0.05 + 0.22 * pow(1.0 - t, 6.0)) * (1.0 if k % 2 == 0 else -0.7) + 0.12 * swell * sin(a * 3.0)))
+		rings.append(b.ring(y, radius, col, sides, 0.0, Vector3.ZERO, t * 0.4, 0.05, rng))
 	for i in steps:
 		b.band(rings[i], rings[i + 1])
 	return rings
@@ -230,7 +242,7 @@ static func cedar(seed_: int, far := false, first := 1.6) -> ArrayMesh:
 		var tr2 := b.ring(6.0, 0.35, _c(BARK_RED), 5)
 		b.band(tr, tr2)
 		return b.mesh()
-	_trunk(b, 12.0, 0.62, 0.2, 1.1, rng, BARK_RED, 10)
+	_trunk(b, 12.0, 0.62, 0.2, 0.7, rng, BARK_RED, 10)
 	var tiers := 7
 	for i in tiers:
 		var t := float(i) / (tiers - 1)
@@ -283,7 +295,7 @@ static func giant(seed_: int, far := false) -> ArrayMesh:
 		var tr2 := b.ring(10.0, 0.7, _c(BARK), 6)
 		b.band(tr, tr2)
 		return b.mesh()
-	_trunk(b, 21.0, 1.35, 0.5, 1.6, rng, BARK_RED, 12)
+	_trunk(b, 21.0, 1.35, 0.5, 0.9, rng, BARK_RED, 12)
 	# buttress roots
 	for k in 5:
 		var a := TAU * k / 5.0 + rng.randf() * 0.5
@@ -345,13 +357,33 @@ static func snag(seed_: int, far := false, pale := false) -> ArrayMesh:
 	_trunk(b, h, 0.4, 0.17, 0.4, rng, bark, 7, 99.0)
 	if far:
 		return b.mesh()
-	for k in 3 + rng.randi() % 5:
+	# limbs that crook at an elbow and end in a twig, a splintered crown, and the dark seams and woodpecker holes of
+	# standing dead wood: a silhouette with a history, not a painted pole
+	for k in 4 + rng.randi() % 5:
 		var a := rng.randf() * TAU
-		var d := Vector3(cos(a), rng.randf_range(0.1, 0.7), sin(a))
-		var y := rng.randf_range(2.5, h - 1.0)
-		b.rod(Vector3(0, y, 0), Vector3(0, y, 0) + d * rng.randf_range(0.6, 2.2), 0.1, 0.03, limb, 4)
-	var a2 := rng.randf() * TAU
-	b.rod(Vector3(0, h - 0.2, 0), Vector3(cos(a2) * 0.5, h + rng.randf_range(0.6, 1.6), sin(a2) * 0.5), 0.15, 0.04, limb, 4)
+		var d := Vector3(cos(a), rng.randf_range(-0.1, 0.5), sin(a))
+		var y := rng.randf_range(2.8, h - 1.0)
+		var elbow := Vector3(0, y, 0) + d * rng.randf_range(0.6, 1.7)
+		var end := elbow + Vector3(d.x * 0.35, rng.randf_range(0.3, 0.9), d.z * 0.35)
+		b.rod(Vector3(0, y - 0.1, 0), elbow, 0.12, 0.06, limb, 5)
+		b.rod(elbow, end, 0.06, 0.015, limb, 4)
+		b.rod(elbow.lerp(end, 0.4), elbow + Vector3(-d.z, 0.25, d.x) * 0.45, 0.03, 0.01, limb, 3)
+	for k in 4:
+		var a := TAU * k / 4.0 + rng.randf()
+		var foot := Vector3(cos(a) * 0.11, h - 0.15, sin(a) * 0.11)
+		b.rod(foot, foot + Vector3(cos(a) * 0.12, rng.randf_range(0.35, 1.5), sin(a) * 0.12), 0.09, 0.008, limb, 4)
+	var dark := _c("3a332c")
+	for k in 6:
+		var a := rng.randf() * TAU
+		var y := rng.randf_range(0.3, h * 0.65)
+		var len := rng.randf_range(0.5, 1.8)
+		var lo := Vector3(cos(a), 0, sin(a)) * (lerpf(0.4, 0.17, pow(y / h, 0.8)) * (1.0 + 0.4 * pow(1.0 - y / h, 5.0)) + 0.004)
+		var hi := Vector3(cos(a + 0.25), 0, sin(a + 0.25)) * (lerpf(0.4, 0.17, pow((y + len) / h, 0.8)) * (1.0 + 0.4 * pow(maxf(0.0, 1.0 - (y + len) / h), 5.0)) + 0.004)
+		b.rod(lo + Vector3(0, y, 0), hi + Vector3(0, y + len, 0), 0.028, 0.006, dark, 3)
+	for k in 3:
+		var a := rng.randf_range(-0.4, 0.4) + seed_
+		var y := rng.randf_range(2.4, 5.0)
+		b.blob(Vector3(cos(a), 0, sin(a)) * (lerpf(0.4, 0.17, pow(y / h, 0.8))) + Vector3(0, y, 0), Vector3(0.07, 0.1, 0.07), dark, dark, rng, 0.0, 0.0, 3, 6)
 	return b.mesh()
 
 ## a witch's broom: a dense tangled knot of twigs and needles, hung high on a fir trunk (art direction 8.1 wildcard)
@@ -517,14 +549,32 @@ static func fern(seed_: int, fronds := 8) -> ArrayMesh:
 			prev_r = r
 	return b.mesh()
 
-## salal / huckleberry: a low glossy mound
+## salal / huckleberry: a low glossy mound, a shaded heart under a shell of single pointed leaves, so it never reads as
+## a green boulder
 static func bush(seed_: int) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var b := B.new()
+	var mounds := []
 	for k in 4:
 		var o := Vector3(rng.randf_range(-0.5, 0.5), rng.randf_range(0.3, 0.55), rng.randf_range(-0.5, 0.5))
-		b.blob(o, Vector3(0.6, 0.45, 0.6) * rng.randf_range(0.8, 1.2), _c("1e4020", 0.5), _c("4a7a34", 0.9), rng, 0.3, 0.6, 4, 7)
+		var size := Vector3(0.6, 0.45, 0.6) * rng.randf_range(0.8, 1.2)
+		mounds.append([o, size])
+		b.blob(o, size * 0.68, _c("14301a", 0.4), _c("2c5228", 0.6), rng, 0.3, 0.6, 3, 6)
+	for m in mounds:
+		for i in 30:
+			var d := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(-0.35, 1.0), rng.randf_range(-1.0, 1.0)).normalized()
+			var at: Vector3 = m[0] + d * (m[1] as Vector3) * rng.randf_range(0.8, 1.08)
+			var out := (d + Vector3(0, rng.randf_range(-0.5, 0.2), 0)).normalized()
+			var side := out.cross(Vector3.UP if absf(out.y) < 0.95 else Vector3.RIGHT).normalized()
+			var length := rng.randf_range(0.16, 0.28)
+			var n := (d * 0.5 + Vector3.UP).normalized()
+			var col := _c("2a5226", 0.8).lerp(_c("6a9a3c", 0.9), rng.randf() * clampf(d.y + 0.4, 0.0, 1.0))
+			var i0 := b.vert(at, n, col.darkened(0.2))
+			var i1 := b.vert(at + out * length * 0.5 + side * length * 0.32, n, col)
+			var i2 := b.vert(at + out * length, n, col.lightened(0.12))
+			var i3 := b.vert(at + out * length * 0.5 - side * length * 0.32, n, col)
+			b.quad(i0, i1, i2, i3)
 	return b.mesh()
 
 ## a cluster of toadstools: n stems. kind 0 cream, 1 rust, 2 mustard, 3 dusty rose (art direction 8.1), 4 the Moon

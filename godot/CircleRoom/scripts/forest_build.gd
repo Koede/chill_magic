@@ -25,6 +25,9 @@ var shaft_mat: ShaderMaterial
 var pane_mat: StandardMaterial3D        # lantern glass: its glow follows the hour
 var flame_mat: StandardMaterial3D
 var ghost_mat: StandardMaterial3D
+var knot_sky_mat: StandardMaterial3D
+var beam_mat: StandardMaterial3D
+var knot_drips := []
 var foxfire_mat: StandardMaterial3D     # the Throat's and the chapel's fungus veins: forest.gd wakes them at night (F5)
 var sun_spot_mat: StandardMaterial3D    # coin-sized daylight through the Throat's knot-holes
 
@@ -127,6 +130,17 @@ func _materials() -> void:
 	foxfire_mat.emission_enabled = true
 	foxfire_mat.emission = FOXFIRE
 	foxfire_mat.emission_energy_multiplier = 0.0
+	knot_sky_mat = StandardMaterial3D.new()
+	knot_sky_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	knot_sky_mat.vertex_color_use_as_albedo = true
+	knot_sky_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_mat = knot_sky_mat.duplicate()
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	beam_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	beam_mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA      # you walk through a beam, not a pane
+	beam_mat.distance_fade_min_distance = 0.8
+	beam_mat.distance_fade_max_distance = 5.0
 	sun_spot_mat = StandardMaterial3D.new()
 	sun_spot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sun_spot_mat.albedo_color = Color(1.0, 0.9, 0.65, 0.55)
@@ -360,7 +374,12 @@ func plant_tree(sp: String, variant: int, x: float, z: float, scale_: float, wid
 	# a world lean to the instance's own tilt: add_inst turns the tilt by the yaw, so undo it here
 	var lx := lean.x * cos(yaw) - lean.y * sin(yaw)
 	var lz := lean.x * sin(yaw) + lean.y * cos(yaw)
-	add_inst(sp, variant, Vector3(x, y - 0.15 + lift, z), Vector3(scale_ * width, scale_, scale_ * width), yaw, Vector2(lz, lx), custom())
+	# beyond the hemlock tunnel, a tree close enough to reach over the path wears the mesh with the highest first boughs,
+	# so they pass above your head (only the look changes: the planting itself draws the same as ever)
+	var look := variant
+	if sp in ["cedar", "hemlock"] and z > World.THROAT_Z1 and world.path_dist(x, z) < 2.6 * scale_ * width + 0.6:
+		look = 2
+	add_inst(sp, look, Vector3(x, y - 0.15 + lift, z), Vector3(scale_ * width, scale_, scale_ * width), yaw, Vector2(lz, lx), custom())
 	trees += 1
 	block(x, z, tree_kind_radius(sp) * scale_ * width * 0.85 + 0.06)
 	var rec := {"p": Vector2(x, z), "sp": sp, "dir": lean.angle(), "hc": _height_class(scale_), "variant": variant, "col": col, "scale": scale_, "lean": lean}
@@ -439,8 +458,6 @@ func _throat() -> void:
 		inner.append(ri)
 	for j in rows - 1:
 		for i in sides:
-			if holes.has(Vector2i(j, i)):
-				continue
 			b.quad(outer[j][i], outer[j + 1][i], outer[j + 1][i + 1], outer[j][i + 1])
 			b.quad(inner[j][i + 1], inner[j + 1][i + 1], inner[j + 1][i], inner[j][i])
 	# the two rims, ragged
@@ -462,6 +479,35 @@ func _throat() -> void:
 		var mi := _node(spot, sun_spot_mat, Vector3(fx, world.height(fx, z) + 0.03, z + rng.randf_range(-0.3, 0.3)), 0.0, false)
 		mi.scale = Vector3(1.0, 1.0, mid(1.2, 2.2))
 		sun_spots.append(mi)
+		# the knot itself, seen from inside: a ragged coin of sky in a dark rim, and a thin beam down to its spot
+		var out := Vector3(cos(a), sin(a), 0)
+		var side := out.cross(Vector3.BACK).normalized()
+		var hub := Vector3(0, world.height(0, z) + r_in * 0.82, z) + out * (r_in * 0.93)
+		var sky_b := Mesh_.B.new()
+		var rim_b := Mesh_.B.new()
+		var beam := Mesh_.B.new()
+		var mid_v := sky_b.vert(hub, -out, Color("cfe3ea"))
+		var edge := []
+		for n in 9:
+			var q := TAU * n / 9.0
+			var ragged := rr * (0.75 + 0.25 * sin(n * 2.6 + h.y))
+			edge.append(hub + (side * cos(q) + Vector3.BACK * sin(q) * 1.3) * ragged)
+		var floor_at := Vector3(fx, world.height(fx, z) + 0.05, mi.position.z)
+		for n in 9:
+			var p0: Vector3 = edge[n]
+			var p1: Vector3 = edge[(n + 1) % 9]
+			sky_b.tri(mid_v, sky_b.vert(p0, -out, Color("9fc0c4")), sky_b.vert(p1, -out, Color("9fc0c4")))
+			rim_b.rod(p0 - out * 0.02, p1 - out * 0.02, 0.045, 0.045, k("2c1a10"), 5)
+			var f0 := floor_at + (p0 - hub) * 1.2
+			var f1 := floor_at + (p1 - hub) * 1.2
+			var lit := Color(1.0, 0.92, 0.7, 0.045)
+			var gone := Color(1.0, 0.92, 0.7, 0.012)
+			beam.quad(beam.vert(p0, out, lit), beam.vert(p1, out, lit), beam.vert(f1, out, gone), beam.vert(f0, out, gone))
+		_node(rim_b.mesh(), foliage, Vector3.ZERO, 0.0, false).name = "KnotRim"
+		for part in [[sky_b, knot_sky_mat], [beam, beam_mat]]:
+			var gi := _node(part[0].mesh(), part[1], Vector3.ZERO, 0.0, false)
+			sun_spots.append(gi)
+	_knot_water(holes, r_in, z0, z1, rows, sides)
 	# foxfire veins: thin branching lines on the inner wall, low down
 	for v in 26:
 		var z := rng.randf_range(z0 + 1.0, z1 - 1.0)
@@ -508,6 +554,45 @@ func _throat() -> void:
 		b = Mesh_.B.new()
 		b.rod(base, base + d * mid(1.0, 2.4) + Vector3(0, 0, -mid(0.2, 1.0)), 0.22, 0.05, k("6e4430").lerp(k("4f6238"), 0.4), 5)
 		_static(b).name = "ThroatRoot%d" % i
+
+## the fallen giant in the rain: its back keeps the drops off you, and water runs in through the knot-holes in strings
+func _knot_water(holes: Dictionary, r_in: float, z0: float, z1: float, rows: int, sides: int) -> void:
+	var z := z0
+	while z < z1:
+		var roof := GPUParticlesCollisionBox3D.new()
+		var span := minf(4.0, z1 - z)
+		roof.size = Vector3((r_in + 0.6) * 2.0, 1.0, span)
+		roof.position = Vector3(0, world.height(0, z + span * 0.5) + r_in * 1.82 + 0.5, z + span * 0.5)
+		host.add_child(roof)
+		z += span
+	var drop := BoxMesh.new()
+	drop.size = Vector3(0.012, 0.22, 0.012)
+	var dm := StandardMaterial3D.new()
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dm.albedo_color = Color(0.7, 0.8, 0.88, 0.3)
+	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	drop.material = dm
+	for h in holes:
+		var zz := lerpf(z0, z1, (h.x + 0.5) / float(rows - 1))
+		var a: float = PI * 1.5 + TAU * (h.y + 0.5) / float(sides)
+		var p := GPUParticles3D.new()
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+		pm.emission_sphere_radius = 0.07
+		pm.direction = Vector3.DOWN
+		pm.spread = 2.0
+		pm.initial_velocity_min = 1.0
+		pm.initial_velocity_max = 2.0
+		pm.gravity = Vector3(0, -9, 0)
+		p.process_material = pm
+		p.draw_pass_1 = drop
+		p.amount = 36
+		p.lifetime = 0.55
+		p.position = Vector3(cos(a) * r_in * 0.9, world.height(0, zz) + r_in * 0.82 + sin(a) * r_in * 0.9, zz)
+		p.emitting = false
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		host.add_child(p)
+		knot_drips.append(p)
 
 ## the columns by Poisson-disc darts: each candidate carries its own spacing, 4 m at the least, so the gaps run from about
 ## 4 to 16 m and thicken and thin with the land (art direction 8.1), then the mid layer of hemlock between them
