@@ -37,6 +37,116 @@ func _init() -> void:
 		"ring for curtain up": "go", "read the reviews": "bill"}
 	SEATS = {"sit in the front row": "front"}
 
+## A jewel box of a theatre: oxblood velvet and gilt, two boxes on each side, a painted midnight vault full of gold
+## stars, a scalloped valance, footlights, and twelve real plush seats where the shell had three red bars.
+func _dress() -> void:
+	shell_light = 0.75
+	var velvet := skin("velour_velvet", Color("8c2832"), 0.9, 0.95, 0.8)
+	var wood := skin("dark_wood", Color("8a5a40"), 1.0, 0.6)
+	var gilt := mat(Color(0.82, 0.62, 0.25), 0.3, 0.8)
+	paint(["n_wall_"], velvet)
+	paint(["n_floor"], skin("old_wood_floor", Color("5a3426"), 1.6, 0.75))
+	paint(["prop_stage"], skin("old_wood_floor", Color("a87c54"), 1.2, 0.6))
+	put_away(["n_ceiling", "cornice_", "skirt_", "prop_row_"])
+	# the painted night overhead
+	var sky := mat(Color(0.1, 0.16, 0.42), 1.0, 0.0, 0.75)
+	surf(root, sky, 32, 2, func(u: float, v: float) -> Vector3:
+		return Vector3(u * 6.0, 3.75 + 0.72 * sin(u * PI), v * 9.0))
+	var star := mat(Color(1.0, 0.82, 0.42), 0.4, 0.6, 1.6)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7213
+	for k in 130:
+		var u := rng.randf_range(0.04, 0.96)
+		var at := Vector3(u * 6.0, 3.74 + 0.72 * sin(u * PI), rng.randf_range(2.6, 8.85))
+		ball(root, rng.randf_range(0.008, 0.022) if k % 17 else 0.045, star, at)
+	for z in [2.55, 5.3, 8.9]:      # gilt ribs
+		var pts := []
+		for i in 17:
+			var u := i / 16.0
+			pts.append(Vector3(0.02 + u * 5.96, 3.72 + 0.72 * sin(u * PI), z))
+		bent(root, pts, 0.03, gilt)
+	# the sides: panelling to the chair rail, gilt pilasters, and a little box above, two to a side
+	for side in [0.0, 6.0]:
+		var into := 1.0 if side == 0.0 else -1.0
+		var x: float = side + into * 0.025
+		for run in ([[2.6, 3.1], [4.1, 9.0]] if side == 0.0 else [[4.6, 9.0]]):      # (the way back is in the west wall)
+			var mid: float = (run[0] + run[1]) / 2.0
+			box(root, Vector3(0.05, 0.85, run[1] - run[0]), wood, Vector3(x, 0.425, mid))
+			rod(root, Vector3(x + into * 0.03, 0.86, run[0]), Vector3(x + into * 0.03, 0.86, run[1]), 0.022, gilt)
+		rod(root, Vector3(x + into * 0.03, 3.72, 0.0), Vector3(x + into * 0.03, 3.72, 9.0), 0.04, gilt)
+		for z in [5.25, 7.65, 8.8]:
+			box(root, Vector3(0.05, 2.85, 0.11), gilt, Vector3(x, 2.28, z))
+		for zc in [4.25, 6.45]:
+			var front := func(a: float, y: float) -> Vector3:
+				return Vector3(side + into * 0.48 * sin(a), y, zc - 0.74 * cos(a))
+			surf(root, wood, 16, 1, func(u: float, v: float) -> Vector3: return front.call(u * PI, 2.42 + v * 0.46))
+			surf(root, wood, 16, 3, func(u: float, v: float) -> Vector3:      # the belly under it
+				var a := u * PI
+				var k := cos(v * PI / 2.0)
+				return Vector3(side + into * 0.48 * sin(a) * k, 2.42 - 0.26 * sin(v * PI / 2.0), zc - 0.74 * cos(a) * k))
+			for y in [2.42, 2.9]:
+				var pts := []
+				for i in 17:
+					pts.append(front.call(i / 16.0 * PI, y))
+				bent(root, pts, 0.03, gilt)
+			for i in range(1, 8):
+				ball(root, 0.045, gilt, front.call(i / 8.0 * PI, 2.66), Vector3(1, 1.6, 1))
+			surf(root, velvet, 40, 1, func(u: float, v: float) -> Vector3:      # its own little swag
+				var a := u * PI
+				var drop := 0.14 + 0.12 * absf(sin(u * PI * 3.0))
+				return Vector3(side + into * (0.3 * sin(a) + 0.02), 3.6 - v * drop, zc - 0.8 * cos(a)))
+			ball(root, 0.035, mat(Color(1.0, 0.75, 0.4), 0.5, 0.0, 3.0), Vector3(side + into * 0.1, 3.05, zc))
+		lamp(root, Vector3(side + into * 0.7, 3.0, 5.35), Color(1.0, 0.72, 0.45), 0.9, 4.0)
+	lamp(root, Vector3(3.0, 3.3, 5.6), Color(1.0, 0.8, 0.6), 0.8, 5.5)
+	# the proscenium: dark wings either side, a lunette over the header, a scalloped valance with a gold fringe
+	for x in [0.14, 5.86]:
+		box(root, Vector3(0.28, 3.75, 0.2), wood, Vector3(x, 1.875, 2.45))
+	surf(root, velvet, 32, 1, func(u: float, v: float) -> Vector3:
+		return Vector3(u * 6.0, lerpf(3.78, maxf(3.78, 3.75 + 0.72 * sin(u * PI)), v), 2.44))
+	var swag := skin("velour_velvet", Color("b8323c"), 0.7, 0.9, 0.8)
+	var hem := func(u: float) -> float:
+		return 3.16 - 0.2 * absf(sin(u * PI * 6.0))
+	surf(root, swag, 96, 3, func(u: float, v: float) -> Vector3:
+		return Vector3(0.62 + u * 4.76, lerpf(3.45, hem.call(u), v), 2.5 + 0.035 * sin(u * 150.0) * v))
+	for i in 97:
+		ball(root, 0.018, gilt, Vector3(0.62 + i / 96.0 * 4.76, hem.call(i / 96.0) - 0.02, 2.5), Vector3(1, 1.8, 1))
+	ball(root, 0.2, gilt, Vector3(3.0, 3.6, 2.62), Vector3(1, 1, 0.3))
+	for k in 16:      # a gilt sunburst
+		var a := k * TAU / 16.0
+		rod(root, Vector3(3.0, 3.6, 2.62), Vector3(3.0 + cos(a) * (0.42 if k % 2 == 0 else 0.3), 3.6 + sin(a) * (0.3 if k % 2 == 0 else 0.22), 2.62), 0.012, gilt)
+	# the stage's lip and its footlights
+	box(root, Vector3(6.0, 0.55, 0.03), wood, Vector3(3.0, 0.3, 2.515))
+	rod(root, Vector3(0.0, 0.6, 2.53), Vector3(6.0, 0.6, 2.53), 0.025, gilt)
+	for k in 9:
+		var x := 0.9 + k * 0.525
+		ball(root, 0.09, gilt, Vector3(x, 0.63, 2.47), Vector3(1, 0.75, 0.5))
+		ball(root, 0.03, mat(Color(1.0, 0.8, 0.45), 0.5, 0.0, 3.5), Vector3(x, 0.66, 2.41))
+	for x in [1.7, 4.3]:
+		lamp(root, Vector3(x, 0.8, 2.75), Color(1.0, 0.75, 0.45), 0.5, 2.6)
+	# twelve plush seats in three rows; C4 has a brass plate and a regular
+	for row in 3:
+		for x in [1.5, 3.0, 3.75, 4.5]:
+			_seat(Vector3(x, 0.0, [5.0, 6.1, 7.2][row]), 0.44 + row * 0.04, velvet, wood, gilt)
+	box(root, Vector3(0.16, 0.07, 0.012), gilt, Vector3(4.5, 0.88, 7.5))
+	text(root, "C4", 0.0011, Color(0.2, 0.12, 0.05), Vector3(4.5, 0.88, 7.508), Vector3.ZERO, true)
+
+func _seat(at: Vector3, h: float, velvet: Material, wood: Material, gilt: Material) -> void:
+	box(root, Vector3(0.58, 0.12, 0.46), velvet, at + Vector3(0, h - 0.06, -0.02))
+	box(root, Vector3(0.6, 0.06, 0.5), wood, at + Vector3(0, h - 0.15, 0))
+	for face in [0.22, 0.285]:      # the back, round-topped, plush in front and behind
+		surf(root, velvet, 12, 1, func(u: float, v: float) -> Vector3:
+			return at + Vector3((u - 0.5) * 0.56, h + v * (0.4 + 0.12 * sqrt(maxf(0.0, 1.0 - pow(2.0 * u - 1.0, 2.0)))), face))
+	var top := []
+	for i in 13:
+		var u := i / 12.0
+		top.append(at + Vector3((u - 0.5) * 0.57, h + 0.4 + 0.12 * sqrt(maxf(0.0, 1.0 - pow(2.0 * u - 1.0, 2.0))), 0.253))
+	bent(root, top, 0.034, wood)
+	for sx in [-0.31, 0.31]:
+		box(root, Vector3(0.06, h + 0.18, 0.06), wood, at + Vector3(sx, (h + 0.18) / 2.0, 0.24))
+		box(root, Vector3(0.07, 0.05, 0.42), wood, at + Vector3(sx, h + 0.16, 0.02))
+		box(root, Vector3(0.05, h + 0.14, 0.05), wood, at + Vector3(sx, (h + 0.14) / 2.0, -0.18))
+		ball(root, 0.035, gilt, at + Vector3(sx, h + 0.2, -0.19))
+
 func build() -> void:
 	for k in ["scene", "player", "ending"]:
 		if not state.has(k):
@@ -59,12 +169,16 @@ func build() -> void:
 	backdrop = box(root, Vector3(5.2, 3.0, 0.05), mat(BACK[state.scene], 0.9), Vector3(3.0, 2.1, 0.25))
 	stage_light = lamp(root, Vector3(3.0, 3.0, 1.6), Color(1.0, 0.85, 0.6), 0.0, 5.0)
 	# the curtain, in two halves that part
+	_dress()
 	curtain_l = Node3D.new()
 	curtain_r = Node3D.new()
 	for c in [curtain_l, curtain_r]:
 		root.add_child(c)
-		for k in 6:      # folds
-			box(c, Vector3(0.44, 2.95, 0.08 + (k % 2) * 0.05), red, Vector3(-1.1 + k * 0.44, 0, 0))
+		var cloth := skin("velour_velvet", Color("a0222e"), 0.8, 0.85, 0.8)
+		cloth.uv1_world_triplanar = false
+		surf(c, cloth, 72, 1, func(u: float, v: float) -> Vector3:
+			return Vector3((u - 0.5) * 2.64, (v - 0.5) * 2.95, 0.075 * sin(u * 62.0)))
+		rod(c, Vector3(-1.32, -1.44, 0.09), Vector3(1.32, -1.44, 0.09), 0.02, gold)
 	curtain_l.position = Vector3(1.75, 2.08, 2.3)
 	curtain_r.position = Vector3(4.25, 2.08, 2.3)
 	_scenes()

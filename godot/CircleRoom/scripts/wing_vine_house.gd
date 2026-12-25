@@ -20,13 +20,56 @@ func _init() -> void:
 	KEYS = {"pump the rain butt": "pump", "prop the roof light": "roof", "turn the shoot": "turn", "tie the shoot in": "tie",
 		"pinch out the tip": "pinch", "pick a grape": "grape", "read Tobiah's pruning ledger": "ledger", "saw the vine back": "saw"}
 
+var view: ShaderMaterial
+
+## "a long glass lean-to against a warm brick wall": old brick behind the vine and at both ends, a herringbone floor,
+## and on the garden side a low brick wall with tall verdigris glazing and the garden itself beyond it, at this hour
+func _dress() -> void:
+	shell_light = 0.6
+	var brick := skin("red_brick", Color("c8aa96"), 1.1, 0.9, 1.2)
+	paint(["n_wall_n", "n_wall_w", "n_wall_e"], brick)
+	paint(["n_floor"], skin("herringbone_brick", Color("e8cdb0"), 1.2, 0.85))
+	view = ShaderMaterial.new()
+	view.shader = load("res://shaders/orchard_view.gdshader")
+	view.set_shader_parameter("table", 0.0)
+	view.set_shader_parameter("bars", 0.0)
+	paint(["n_wall_s", "n_ceiling"], view)
+	put_away(["cornice_", "skirt_", "win"])
+	var stone := skin("dressed_stone", Color("d8ccb0"), 0.7)
+	var green := mat(Color(0.2, 0.42, 0.36), 0.55, 0.4)
+	box(root, Vector3(9.0, 0.88, 0.1), brick, Vector3(4.5, 0.44, 2.76))
+	box(root, Vector3(9.0, 0.07, 0.17), stone, Vector3(4.5, 0.915, 2.73))
+	for k in 13:      # the glazing bars, each pair under a little pointed head
+		var x := k * 0.75
+		box(root, Vector3(0.05, 1.28, 0.05), green, Vector3(x, 1.59, 2.74))
+		if k < 12:
+			bent(root, [Vector3(x, 1.86, 2.74), Vector3(x + 0.19, 2.06, 2.74), Vector3(x + 0.375, 2.14, 2.74), Vector3(x + 0.56, 2.06, 2.74), Vector3(x + 0.75, 1.86, 2.74)], 0.016, green)
+	for y in [1.42, 2.2]:
+		box(root, Vector3(9.0, 0.06, 0.06), green, Vector3(4.5, y, 2.73))
+	# a row of clay pots along the sill, one to every other light
+	var clay := skin("clay_plaster", Color("c0704a"), 0.5)
+	var bloom := mat(Color(0.8, 0.12, 0.14), 0.6, 0.0, 0.25)
+	var frond := mat(Color(0.2, 0.42, 0.16), 0.9)
+	for k in 6:
+		var at := Vector3(0.75 + k * 1.5, 0.95, 2.71)
+		cyl(root, 0.09, 0.062, 0.15, clay, at + Vector3(0, 0.075, 0))
+		cyl(root, 0.102, 0.102, 0.03, clay, at + Vector3(0, 0.15, 0))
+		for j in 7:
+			var a := j * TAU / 7.0 + k
+			ball(root, 0.055, frond, at + Vector3(cos(a) * 0.07, 0.2, sin(a) * 0.04), Vector3(1, 0.5, 1))
+		for j in 3:
+			ball(root, 0.035, bloom, at + Vector3((j - 1) * 0.055, 0.27 + (j % 2) * 0.04, 0.0))
+	for x in [2.4, 6.6]:
+		lamp(root, Vector3(x, 1.9, 1.0), Color(1.0, 0.74, 0.5), 0.6, 3.6)
+
 func build() -> void:
+	_dress()
 	if not state.get("wood") is Array:
 		_bare()
 	var iron := mat(Color(0.18, 0.18, 0.2), 0.5, 0.7)
 	for c in COLS:
 		for r in ROWS:
-			ring(root, 0.035, 0.008, iron, _eye(c, r) + Vector3(0, 0, 0.02), Vector3(PI / 2, 0, 0))
+			ring(root, 0.042, 0.011, mat(Color(0.72, 0.74, 0.76), 0.45, 0.3, 0.2), _eye(c, r) + Vector3(0, 0, 0.02), Vector3(PI / 2, 0, 0))
 	# the glass roof sloping down from the wall, with its ribs, and the roof light on a brass rod
 	var glass := mat(Color(0.7, 0.85, 0.85), 0.05, 0.0, 0.0, 0.18)
 	box(root, Vector3(9.0, 0.03, 3.1), glass, Vector3(4.5, 2.75, 1.4), Vector3(0.42, 0, 0))
@@ -218,6 +261,8 @@ func labels() -> void:
 	label("saw", "saw the vine back to the trunk" if not state.get("sure", false) else "yes: saw it all back")
 
 func tick(_dt: float) -> void:
+	view.set_shader_parameter("hour", hour())
+	view.set_shader_parameter("rain", 1.0 if weather() in ["rain", "storm"] else (0.6 if weather() == "drizzle" else 0.0))
 	tip_glow.light_energy = 0.4 + sin(t * 2.0) * 0.2
 	if rain != null:
 		var wet := {"drizzle": -16.0, "rain": -10.0, "storm": -6.0}
