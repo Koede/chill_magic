@@ -20,6 +20,7 @@ func setup(r: Node3D) -> void:
 		"kill_names": ["net_"]}
 	build_props_only(r)
 	prop_materials()
+	_stone_walls()      # plain cream plaster was all the wall there was
 	cookstove(Vector3(3.8, 0.0, 0.66), 0.62, 0.48, 0.91, 2.8)
 	block_rect(3.8, 0.7, 0.75, 0.7)
 	table(spot(2.2, 2.4), 1.4, 0.8, 0.8, pine_m, 1)
@@ -31,6 +32,15 @@ func setup(r: Node3D) -> void:
 	creel(Vector3(1.2, 0.0, 0.65), 0.55, 0.45, deg_to_rad(-8))
 	creel(Vector3(0.65, 0.0, 1.3), 0.55, 0.45, deg_to_rad(12))
 	creel(Vector3(0.9, 0.45, 0.9), 0.55, 0.45, deg_to_rad(30))
+	for at in [Vector3(0.62, 0.45, 0.62), Vector3(1.18, 0.45, 0.66), Vector3(0.66, 0.9, 0.66), Vector3(0.64, 1.35, 0.64), Vector3(0.68, 1.8, 0.6)]:
+		creel(at, 0.55, 0.45, deg_to_rad(int(at.y * 97.0 + at.x * 41.0) % 24 - 12))      # "stacked to the rafters"
 	var net := own_node("cove_net", func(): hung_net("w", u_of("w", 3.8), u_of("w", 1.8), 2.45, 1.05, 0.06))
 	join_mover(net, "net_")
 	finish_props()
+
+## rough harbour stone, limewashed long ago
+func _stone_walls() -> void:
+	var m := Kit.pbr("rustic_stone_wall", Color("d6d4c6"), 1.2, 1.5, 0.0, 0.95).duplicate() as StandardMaterial3D
+	m.uv1_world_triplanar = true
+	for n in room.find_children("n_wall*", "MeshInstance3D", true, false):
+		(n as MeshInstance3D).material_override = m
