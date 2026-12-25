@@ -56,11 +56,15 @@ WEATHER = {"rain_drizzle": ([0.58, 0.66, 0.72], [0.34, 0.42, 0.54], 4.5, 1.5),
            "rain_fog": ([0.68, 0.73, 0.76], [0.5, 0.57, 0.65], 2.2, 1.6)}
 
 
+WEATHER_FOG = {"rain_drizzle": 0.006, "rain_steady": 0.008, "rain_storm": 0.01, "rain_fog": 0.045}
+
+
 def weather(mo):
     fog, top, key, fill = WEATHER[mo["id"]]
     env = mo["env"]
     env["exposure"] = 1.0            # dim by colour, not by crushing the shadows: the courtyard went black in a storm
     env["fog"]["color"] = fog
+    env["fog"]["density"] = WEATHER_FOG[mo["id"]]      # thinner than the garden's: the stacks off shore must still show
     env["sky"].update(uHor=fog, uTop=top, uSunCol=[0.62, 0.68, 0.76], uCloudLit=[min(1.0, c * 1.3) for c in fog],
                       uCloudDark=[c * 0.7 for c in top])
     mo["lights"]["n1"] = dict(mo["lights"]["n1"], color=[0.7, 0.8, 0.95], intensity=key)
@@ -135,11 +139,37 @@ POOL_Y = SEA - 1.6    # its floor, under the sea level (the sea plane fills it)
 KERB = 0.6            # the stone kerb under the well rail, between the alley and the drop
 
 
+NECK = ((50.0, 30.0), (44.0, -20.0), (36.0, -100.0))      # the only land: from the top gate north to the forest
+
+
+def neck_dist(x, z):
+    """(how far from the neck's middle line, how far north along it 0..1)"""
+    best = np.full(np.shape(x), 1e9)
+    along = np.zeros(np.shape(x))
+    for k in range(len(NECK) - 1):
+        (ax, az), (bx, bz) = NECK[k], NECK[k + 1]
+        t = np.clip(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1)
+        d = np.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))
+        along = np.where(d < best, (k + t) / (len(NECK) - 1), along)
+        best = np.minimum(best, d)
+    return best, along
+
+
+def neck_height(x, z):
+    """the ground outside the village: sea bed, except the neck, which starts level with the top gate and climbs into the
+    forest's hill; its flanks are cliffs, ragged so the shore is not a ruled line"""
+    d, along = neck_dist(x, z)
+    ragged = 2.4 * np.sin(x * 0.23 + z * 0.11) + 1.7 * np.sin(z * 0.31 - x * 0.17)
+    half = 11.0 + 16.0 * along + ragged
+    top = H_TOP + 16.0 * smooth((along - 0.25) / 0.75) + 0.7 * np.sin(x * 0.19) * np.sin(z * 0.14)
+    return (SEA - 3.0) + (top - (SEA - 3.0)) * smooth((half - d) / 7.0 + 0.5)
+
+
 def hill(x, z):
     """The knoll, hollow (art direction C3, the Lantern Well): each loop of the alley sits on a level ledge; the first loop's
     inner side is the rim of the well, a funnel of wet rock dropping to the tide pool at sea level; between the two loops (the
-    last quarter runs outside the first) the ground drops in a rock face; outside the last loop it falls to the shore (land to
-    the north and west, where the forest is, the bay to the south and east)."""
+    last quarter runs outside the first) the ground drops in a rock face; outside the last loop it falls into the sea
+    on every side but the north, where a narrow wooded neck climbs back to the forest (no fields: a village on a headland)."""
     x = np.asarray(x, dtype=float)
     z = np.asarray(z, dtype=float)
     dx, dz = x - CX, z - CZ
@@ -162,9 +192,7 @@ def hill(x, z):
     h_well = np.where(r >= rail0, h0 - 0.12, h_well)
     mid = (out0 + in1) / 2
     h_between = h0 + (h1 - h0) * smooth((r - mid) / 1.2 + 0.5)
-    off = np.abs(((a - 2.4) + np.pi) % (2 * np.pi) - np.pi)
-    sea = smooth((1.75 - off) / 0.6)
-    low = (1 - sea) * 0.5 + sea * (SEA - 3.0)
+    low = neck_height(x, z)
     h_out = h_last + (low - h_last) * smooth((r - out_last) / 6.0)
     on_ledge0 = (r >= rail0) & (r <= np.where(has1, mid, out_last))
     on_ledge1 = has1 & (r > mid) & (r <= out_last)
@@ -384,6 +412,8 @@ mat("net", "none", "#8A7A5A", 0.95)
 mat("canvas", "none", "#D8C8A8", 0.95)
 mat("rope", "none", "#B09868", 0.95)
 mat("far_rock", "none", "#3A4448", 1.0, fogless=True)
+for k_, c_ in enumerate(("#3E5250", "#607579", "#8A9DA8")):      # the mountains across the water: the aerial haze is painted in
+    mat("far_ridge%d" % k_, "none", c_, 1.0, fogless=True)
 mat("far_white", "none", "#E8E4DA", 0.8, fogless=True)
 mat("far_red", "none", "#9A3A32", 0.8, fogless=True)
 mat("far_lamp", "glow", "#FFE6B0", 0.3, emit=[1.0, 0.9, 0.62], fogless=True, lamp="light")
@@ -1896,6 +1926,96 @@ def docks(V):
                  note="a seal that visits the middle pier" if k == 1 else "a gull on a pile")
 
 
+def headland(V):
+    """what you see beyond the village (art 4: the forest behind; 5.2: the sea at the end): dark firs crowding the neck,
+    ragged sea stacks close in, and wooded mountains standing out of the water to the west, north and east, paler the
+    farther off. South is left open for the light."""
+    P = V.p
+    q = random.Random("corvain-%d-headland" % SEED)
+    W = Frame(0.0, 0.0, 0.0, (0, 1))
+
+    def fir(x, y, z, h, grp="land", needle="needle", trunk=True):
+        F = Frame(x, z, y, (0, 1))
+        if trunk:
+            P.cyl(grp, "bark", F, (0, 0, 0), h * 0.035, h * 0.34, sides=5)
+        for at, r, tall in ((0.18, 0.21, 0.36), (0.41, 0.165, 0.34), (0.62, 0.115, 0.38)):
+            P.cyl(grp, needle, F, (0, h * at, 0), h * r, h * tall, sides=6, r_top=h * r * 0.08)
+
+    def crag(grp, m, x, z, base, radius, height, levels, segs, jitter):
+        """a broken rock or mountain: jittered rings (height fraction, radius fraction) closed to an off-centre peak.
+        Returns its faces, so things can stand on them."""
+        turn = q.uniform(0, 6.283)
+        rings = []
+        for hf, rf in levels:
+            ring = []
+            for k in range(segs):
+                a = turn + 6.283 * (k + q.uniform(-0.28, 0.28)) / segs
+                r = radius * rf * (1 + q.uniform(-jitter, jitter))
+                y = base + height * hf * (1 + (q.uniform(-jitter, jitter) * 0.6 if hf else 0))
+                ring.append(np.array((x + r * math.cos(a), y, z + r * math.sin(a))))
+            rings.append(ring)
+        top = np.array((x + q.uniform(-0.12, 0.12) * radius, base + height, z + q.uniform(-0.12, 0.12) * radius))
+        faces = []
+        for lo, hi in zip(rings, rings[1:]):
+            for k in range(segs):
+                n = (k + 1) % segs
+                faces += [(lo[k], lo[n], hi[n]), (lo[k], hi[n], hi[k])]
+        faces += [(rings[-1][k], rings[-1][(k + 1) % segs], top) for k in range(segs)]
+        for a, b, c in faces:
+            out = (a + b + c) / 3 - np.array((x, base, z))
+            if np.dot(-np.cross(b - a, c - a), out) < 0:
+                b, c = c, b
+            P.tri(grp, m, W, [tuple(float(v) for v in p_) for p_ in (a, b, c)], both=False)
+        return faces
+
+    # the neck: a wood, not a lawn
+    trees = []
+    while len(trees) < 260:
+        x, z = q.uniform(5, 85), q.uniform(-99, 34)
+        y = gy(x, z)
+        if y < H_TOP - 3 or math.hypot(x - CX, z - CZ) < 31 or (abs(x - GATE_LAND[0]) < 6 and z > GATE_LAND[1] - 14):
+            continue
+        if any(abs(x - a) < 2.6 and abs(z - b) < 2.6 for a, b in trees):
+            continue
+        trees.append((x, z))
+        fir(x, y - 0.4, z, q.uniform(6.0, 12.0))
+    # sea stacks off the west and north-east shore: a broken pillar, its smaller neighbour, a skerry at the foot
+    for (x, z, r, h) in ((-12, 62, 5.0, 13), (-30, 36, 3.6, 20), (4, 88, 2.4, 7), (-44, 84, 6.0, 17),
+                         (108, 8, 4.4, 15), (126, 26, 2.6, 8), (98, -24, 5.0, 22), (-20, -18, 4.2, 16)):
+        assert gy(x, z) < SEA - 1.0, (x, z)
+        shape = ((0.0, 1.45), (0.2, 1.0), (0.45, 0.82), (0.68, 0.76), (0.86, 0.48))
+        crag("land", "basalt", x, z, SEA - 2.5, r, h + 2.5, shape, 9, 0.24)
+        a = q.uniform(0, 6.283)
+        crag("land", "basalt", x + 1.5 * r * math.cos(a), z + 1.5 * r * math.sin(a), SEA - 2.5, r * 0.5, h * q.uniform(0.35, 0.6) + 2.5,
+             shape, 7, 0.28)
+        crag("land", "basalt", x - 1.9 * r * math.cos(a + 0.7), z - 1.9 * r * math.sin(a + 0.7), SEA - 2.0, r * 0.7, 3.0,
+             ((0.0, 1.2), (0.6, 0.8)), 7, 0.3)
+        for _ in range(1 + int(r > 3.0) * 2):
+            fir(x + q.uniform(-0.3, 0.3) * r, SEA + h * q.uniform(0.74, 0.84), z + q.uniform(-0.3, 0.3) * r, q.uniform(2.8, 5.0))
+    # the mountains: (x, z, radius at the water, height, paleness 0..2)
+    ridges = [(30, -200, 150, 96, 0), (-90, -185, 115, 66, 0), (140, -215, 100, 58, 1),
+              (-300, -90, 150, 90, 1), (-330, 70, 120, 58, 1), (-360, 200, 130, 74, 1), (-520, 40, 230, 165, 2),
+              (-540, 340, 200, 105, 2), (-200, -330, 210, 150, 2),
+              (240, -300, 170, 112, 2), (480, -180, 190, 130, 1), (560, 40, 150, 88, 1), (640, 190, 190, 72, 2),
+              (-190, 420, 90, 34, 1), (470, -20, 80, 36, 0)]
+    slopes = ((0.0, 1.0), (0.07, 0.86), (0.26, 0.66), (0.48, 0.47), (0.72, 0.27), (0.9, 0.11))
+    for (x, z, r, h, pale) in ridges:
+        m = "far_ridge%d" % pale
+        peaks = [(0, 0, r, h)] + [(q.uniform(-0.8, 0.8) * r, q.uniform(-0.55, 0.55) * r, r * q.uniform(0.4, 0.65),
+                                   h * q.uniform(0.4, 0.74)) for _ in range(3)]
+        for (dx, dz, rr, hh) in peaks:
+            faces = crag("far", m, x + dx, z + dz, SEA - 4.0, rr, hh + 4.0, slopes, 15, 0.2)
+            if pale < 2:            # the tree line bristling on the near slopes
+                for _ in range(int(rr * 1.1)):
+                    a, b, c = faces[q.randrange(len(faces))]
+                    u, v = q.random(), q.random()
+                    if u + v > 1:
+                        u, v = 1 - u, 1 - v
+                    at = a + (b - a) * u + (c - a) * v
+                    if at[1] > SEA + 0.5:
+                        fir(float(at[0]), float(at[1]) - 2.0, float(at[2]), q.uniform(7.0, 13.0), grp="far", needle=m, trunk=False)
+
+
 def lighthouse(V):
     """Gull Rock Light, 1.2 km out: a silhouette (it is all you will see of it), its rock, and the Sisters' stacks to its right"""
     P = V.p
@@ -2135,7 +2255,7 @@ def write(V):
             weather(mo)
         moods.append(mo)
     # the dark sea bed under the whole bay (the water itself is a shader plane built at run time)
-    g.box("sea_bed", 100, SEA - 7.1, 1150, 3000, 0.2, 2500, [0x15 / 255, 0x20 / 255, 0x24 / 255])
+    g.box("sea_bed", 100, SEA - 7.1, 500, 3000, 0.2, 3800, [0x15 / 255, 0x20 / 255, 0x24 / 255])
     g.write(OUT / f"{RID}.glb")
     spawn = (GATE_LAND[0], GATE_LAND[1] + 1.2)
     grid, seen, ok = walk_grid(V, spawn)
@@ -2224,6 +2344,7 @@ if __name__ == "__main__":
     alley_furniture(V)
     courtyard(V)
     docks(V)
+    headland(V)
     lighthouse(V)
     house_sockets(V)
     data, seen, spawn = write(V)
