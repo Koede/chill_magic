@@ -518,6 +518,7 @@ func _apply(dt: float) -> void:
 		f.emitting = wisps_out and cur.rain < 0.5
 	for m in build.ankle_mists:
 		m.visible = night > 0.25 or hour_f > 18.5
+	build.foxfire_mat.albedo_color = Color("4a2e1e").lerp(Build.FOXFIRE.darkened(0.75), night)      # by day the veins are only wood
 	build.foxfire_mat.emission_energy_multiplier = 1.6 * clampf(night * 1.2 - 0.1, 0.0, 1.0)
 	var sun_in := float(cur.sun_l) > 0.1 and night < 0.3
 	for sp in build.sun_spots:

@@ -5,6 +5,7 @@ uniform vec3 tint : source_color = vec3(0.7, 0.78, 0.82);
 uniform float density = 0.5;
 uniform vec2 drift = vec2(0.03, 0.012);
 uniform float seed = 0.0;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -17,6 +18,10 @@ void fragment() {
 	float r = length(UV - 0.5) * 2.0;
 	float fall = smoothstep(1.0, 0.25, r);
 	float near = smoothstep(2.5, 9.0, length(VERTEX));
+	// melt into the ground and trunks it crosses, and thin out seen edge-on: no ruled lines across the picture
+	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+	float soft = clamp((VERTEX.z - behind.z / behind.w) / 1.4, 0.0, 1.0);
+	float flatness = smoothstep(0.02, 0.22, abs(dot(normalize(VIEW), NORMAL)));
 	ALBEDO = tint;
-	ALPHA = clamp(smoothstep(0.3, 0.85, n) * fall * near * density, 0.0, 0.7);
+	ALPHA = clamp(smoothstep(0.3, 0.85, n) * fall * near * density * soft * flatness, 0.0, 0.7);
 }

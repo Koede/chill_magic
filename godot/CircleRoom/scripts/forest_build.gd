@@ -25,6 +25,8 @@ var shaft_mat: ShaderMaterial
 var pane_mat: StandardMaterial3D        # lantern glass: its glow follows the hour
 var flame_mat: StandardMaterial3D
 var ghost_mat: StandardMaterial3D
+var knot_sky_mat: StandardMaterial3D
+var beam_mat: StandardMaterial3D
 var foxfire_mat: StandardMaterial3D     # the Throat's and the chapel's fungus veins: forest.gd wakes them at night (F5)
 var sun_spot_mat: StandardMaterial3D    # coin-sized daylight through the Throat's knot-holes
 
@@ -127,6 +129,17 @@ func _materials() -> void:
 	foxfire_mat.emission_enabled = true
 	foxfire_mat.emission = FOXFIRE
 	foxfire_mat.emission_energy_multiplier = 0.0
+	knot_sky_mat = StandardMaterial3D.new()
+	knot_sky_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	knot_sky_mat.vertex_color_use_as_albedo = true
+	knot_sky_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_mat = knot_sky_mat.duplicate()
+	beam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	beam_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	beam_mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA      # you walk through a beam, not a pane
+	beam_mat.distance_fade_min_distance = 0.8
+	beam_mat.distance_fade_max_distance = 5.0
 	sun_spot_mat = StandardMaterial3D.new()
 	sun_spot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sun_spot_mat.albedo_color = Color(1.0, 0.9, 0.65, 0.55)
@@ -360,7 +373,12 @@ func plant_tree(sp: String, variant: int, x: float, z: float, scale_: float, wid
 	# a world lean to the instance's own tilt: add_inst turns the tilt by the yaw, so undo it here
 	var lx := lean.x * cos(yaw) - lean.y * sin(yaw)
 	var lz := lean.x * sin(yaw) + lean.y * cos(yaw)
-	add_inst(sp, variant, Vector3(x, y - 0.15 + lift, z), Vector3(scale_ * width, scale_, scale_ * width), yaw, Vector2(lz, lx), custom())
+	# beyond the hemlock tunnel, a tree close enough to reach over the path wears the mesh with the highest first boughs,
+	# so they pass above your head (only the look changes: the planting itself draws the same as ever)
+	var look := variant
+	if sp in ["cedar", "hemlock"] and z > World.THROAT_Z1 and world.main_dist(x, z) < 2.6 * scale_ * width + 0.6:
+		look = 2
+	add_inst(sp, look, Vector3(x, y - 0.15 + lift, z), Vector3(scale_ * width, scale_, scale_ * width), yaw, Vector2(lz, lx), custom())
 	trees += 1
 	block(x, z, tree_kind_radius(sp) * scale_ * width * 0.85 + 0.06)
 	var rec := {"p": Vector2(x, z), "sp": sp, "dir": lean.angle(), "hc": _height_class(scale_), "variant": variant, "col": col, "scale": scale_, "lean": lean}
@@ -439,8 +457,6 @@ func _throat() -> void:
 		inner.append(ri)
 	for j in rows - 1:
 		for i in sides:
-			if holes.has(Vector2i(j, i)):
-				continue
 			b.quad(outer[j][i], outer[j + 1][i], outer[j + 1][i + 1], outer[j][i + 1])
 			b.quad(inner[j][i + 1], inner[j + 1][i + 1], inner[j + 1][i], inner[j][i])
 	# the two rims, ragged
@@ -462,6 +478,34 @@ func _throat() -> void:
 		var mi := _node(spot, sun_spot_mat, Vector3(fx, world.height(fx, z) + 0.03, z + rng.randf_range(-0.3, 0.3)), 0.0, false)
 		mi.scale = Vector3(1.0, 1.0, mid(1.2, 2.2))
 		sun_spots.append(mi)
+		# the knot itself, seen from inside: a ragged coin of sky in a dark rim, and a thin beam down to its spot
+		var out := Vector3(cos(a), sin(a), 0)
+		var side := out.cross(Vector3.BACK).normalized()
+		var hub := Vector3(0, world.height(0, z) + r_in * 0.82, z) + out * (r_in * 0.93)
+		var sky_b := Mesh_.B.new()
+		var rim_b := Mesh_.B.new()
+		var beam := Mesh_.B.new()
+		var mid_v := sky_b.vert(hub, -out, Color("cfe3ea"))
+		var edge := []
+		for n in 9:
+			var q := TAU * n / 9.0
+			var ragged := rr * (0.75 + 0.25 * sin(n * 2.6 + h.y))
+			edge.append(hub + (side * cos(q) + Vector3.BACK * sin(q) * 1.3) * ragged)
+		var floor_at := Vector3(fx, world.height(fx, z) + 0.05, mi.position.z)
+		for n in 9:
+			var p0: Vector3 = edge[n]
+			var p1: Vector3 = edge[(n + 1) % 9]
+			sky_b.tri(mid_v, sky_b.vert(p0, -out, Color("9fc0c4")), sky_b.vert(p1, -out, Color("9fc0c4")))
+			rim_b.rod(p0 - out * 0.02, p1 - out * 0.02, 0.045, 0.045, k("2c1a10"), 5)
+			var f0 := floor_at + (p0 - hub) * 1.2
+			var f1 := floor_at + (p1 - hub) * 1.2
+			var lit := Color(1.0, 0.92, 0.7, 0.045)
+			var gone := Color(1.0, 0.92, 0.7, 0.012)
+			beam.quad(beam.vert(p0, out, lit), beam.vert(p1, out, lit), beam.vert(f1, out, gone), beam.vert(f0, out, gone))
+		_node(rim_b.mesh(), foliage, Vector3.ZERO, 0.0, false).name = "KnotRim"
+		for part in [[sky_b, knot_sky_mat], [beam, beam_mat]]:
+			var gi := _node(part[0].mesh(), part[1], Vector3.ZERO, 0.0, false)
+			sun_spots.append(gi)
 	# foxfire veins: thin branching lines on the inner wall, low down
 	for v in 26:
 		var z := rng.randf_range(z0 + 1.0, z1 - 1.0)
