@@ -20,8 +20,41 @@ func _init() -> void:
 	for k in 8:
 		KEYS["the %s pane" % NAMES[k]] = "p%d" % k
 
+var now_view: ShaderMaterial
+
+func _view_mat(h: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/orchard_view.gdshader")
+	m.set_shader_parameter("hour", h)
+	return m
+
+## "a glass lantern you stand inside, sticking out over the Orchard Court": the walls and roof are sky and orchard at
+## the hour the castle is in, held in iron glazing bars, and each pane shows the same view at its own hour
+func _dress(brass: Material) -> void:
+	shell_light = 0.35
+	now_view = _view_mat(hour())
+	paint(["n_wall_", "n_ceiling"], now_view)
+	put_away(["cornice_", "skirt_"])
+	var iron := mat(Color(0.14, 0.17, 0.16), 0.5, 0.5)
+	for k in 8:      # posts between the panes, and ribs from them to a brass crown
+		var a := k * TAU / 8.0
+		var foot := C + Vector3(sin(a) * 1.38, 0, cos(a) * 1.38)
+		if k != 4:      # (the way back is behind this one)
+			rod(root, foot, foot + Vector3(0, 2.75, 0), 0.03, iron)
+		var pts := []
+		for i in 7:
+			var u := i / 6.0 * PI / 2.0
+			pts.append(C + Vector3(sin(a) * 1.38 * cos(u), 2.75 + 0.42 * sin(u), cos(a) * 1.38 * cos(u)))
+		bent(root, pts, 0.022, iron)
+		for y in [0.12, 2.75]:
+			var b := a + TAU / 8.0
+			if y > 1.0 or (k != 3 and k != 4):
+				rod(root, C + Vector3(sin(a) * 1.38, y, cos(a) * 1.38), C + Vector3(sin(b) * 1.38, y, cos(b) * 1.38), 0.025, iron)
+	ball(root, 0.09, brass, C + Vector3(0, 3.14, 0))
+
 func build() -> void:
 	var brass := mat(Color(0.8, 0.62, 0.26), 0.3, 0.8)
+	_dress(brass)
 	for k in 8:
 		var a := PI / 8 + k * TAU / 8.0
 		var n := Node3D.new()
@@ -29,12 +62,16 @@ func build() -> void:
 		n.rotation.y = a
 		root.add_child(n)
 		panes.append(n)
-		box(n, Vector3(0.85, 2.6, 0.03), mat(TINT[k], 0.05, 0.0, 0.9, 0.55), Vector3(0, 1.45, 0))
+		box(n, Vector3(0.85, 2.6, 0.03), _view_mat(HOURS[k]), Vector3(0, 1.45, 0))
 		for sx in [-0.45, 0.45]:
 			box(n, Vector3(0.04, 2.7, 0.05), brass, Vector3(sx, 1.45, 0))
 		text(n, ["XII", "III", "VI", "IX", "XII", "III", "VI", "IX"][k], 0.003, Color(0.95, 0.85, 0.55), Vector3(0, 2.55, -0.03), Vector3(0, PI, 0), true)
 		# the pane's colour lying on the floor: a wedge of the wheel
-		box(root, Vector3(0.7, 0.01, 0.9), mat(TINT[k], 0.6, 0.0, 0.5, 0.6), C + Vector3(sin(a) * 0.75, 0.012, cos(a) * 0.75), Vector3(0, a, 0))
+		var from := a - TAU / 16.0 + 0.012
+		surf(root, mat(TINT[k].darkened(0.25), 0.35, 0.0, 0.22), 6, 1, func(u: float, v: float) -> Vector3:
+			var q := from + (1.0 - u) * (TAU / 8.0 - 0.024)
+			return C + Vector3(sin(q), 0, cos(q)) * (0.22 + 1.04 * v) + Vector3(0, 0.014, 0))
+	cyl(root, 0.2, 0.2, 0.014, brass, C + Vector3(0, 0.014, 0), Vector3.ZERO, 32)
 	star = Node3D.new()
 	root.add_child(star)
 	for k in 4:
@@ -123,5 +160,8 @@ func labels() -> void:
 
 func tick(_dt: float) -> void:
 	star.rotation.z = sin(t * 0.8) * 0.3
+	now_view.set_shader_parameter("hour", hour())
+	var wet := weather() in ["drizzle", "rain", "storm"]
+	now_view.set_shader_parameter("rain", 1.0 if wet else 0.0)
 	if int(t * 2.0) % 20 == 0:
 		_now()

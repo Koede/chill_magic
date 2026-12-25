@@ -25,20 +25,92 @@ func _init() -> void:
 	for k in SHEETS.size():
 		KEYS["the %s sheet" % SHEETS[k]] = "s%d" % k
 
+const CLOTH := ["c9b48e", "a4544a", "5f7a86", "c79a45", "7d8a5a", "d8c9ae", "7a5670", "b5714a"]
+
+var pleats := []      # the four walls of canvas, each squeezed by the breath
+
+var cloths := {}
+
+func _cloth(k: int, fold := false) -> StandardMaterial3D:
+	var key := k % CLOTH.size() + (100 if fold else 0)
+	if not cloths.has(key):      # the far face of every pleat is a shade darker, so the folds read
+		var c := Color(CLOTH[k % CLOTH.size()])
+		cloths[key] = skin("rough_linen", c.darkened(0.2) if fold else c.lightened(0.12), 0.45, 1.0, 1.3)
+	return cloths[key]
+
+## "a bellows the size of a room: pleated canvas walls on timber ribs, every pleat patched in a different cloth"
+func _dress() -> void:
+	shell_light = 1.0
+	paint(["n_wall_"], _cloth(0))
+	paint(["n_floor"], skin("old_wood_floor", Color("8a6a4e"), 1.6, 0.85))
+	put_away(["cornice_", "skirt_", "n_ceiling", "win"])      # the hall window hid the round one
+	var wood := skin("oak", Color("9a7450"), 0.8, 0.7)
+	lamp(root, Vector3(1.2, 2.3, 1.4), Color(1.0, 0.82, 0.58), 1.0, 4.5)
+	lamp(root, Vector3(3.9, 2.3, 2.4), Color(1.0, 0.82, 0.58), 1.0, 4.5)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 40317
+	# [origin, along, inward, length, depth, [clear panels as from, to, bottom, top]]
+	for w in [[Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(0, 0, 1), 5.0, 0.055, []],
+			[Vector3(0, 0, 4), Vector3(1, 0, 0), Vector3(0, 0, -1), 5.0, 0.16, [[1.72, 2.68, 1.1, 2.08]]],
+			[Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 0), 4.0, 0.16, []],
+			[Vector3(5, 0, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0), 4.0, 0.16, [[2.4, 3.6, 0.0, 2.05]]]]:
+		var node := Node3D.new()
+		node.basis = Basis(w[1], Vector3.UP, w[2])
+		node.position = w[0]
+		root.add_child(node)
+		var fold := Node3D.new()      # squeezed by itself: scaling a mirrored wall's own node would flip it outside
+		node.add_child(fold)
+		pleats.append(fold)
+		var n := int(float(w[3]) / 0.25)
+		var step: float = float(w[3]) / n
+		for i in n:
+			var z0: float = w[4] if i % 2 else 0.006
+			var z1: float = 0.006 if i % 2 else w[4]
+			var x0: float = i * step
+			var y := 0.0
+			while y < 3.3:
+				var h := rng.randf_range(0.45, 1.15)
+				var top := minf(3.3, y + h)
+				var runs := [[y, top]]
+				for c in w[5]:      # leave the door and the round window clear
+					if x0 + step > c[0] and x0 < c[1]:
+						runs = [[y, minf(top, c[2])], [maxf(y, c[3]), top]]
+				var cloth := _cloth(rng.randi() % CLOTH.size(), i % 2 == 1)
+				for run in runs:
+					var lo: float = run[0]
+					var hi: float = run[1]
+					if hi - lo < 0.02:
+						continue
+					surf(fold, cloth, 1, 1, func(u: float, v: float) -> Vector3:
+						return Vector3(x0 + u * step, lerpf(lo, hi, v), lerpf(z0, z1, u)), true)
+					rod(fold, Vector3(x0, hi, z0 + 0.004), Vector3(x0 + step, hi, z1 + 0.004), 0.006, wood)
+				y = top
+	for k in 6:      # timber ribs up the long walls and on into the ceiling
+		var x := 0.04 + k * 0.984
+		for side in [[0.075, 1.0], [3.83, -1.0]]:
+			var z: float = side[0]
+			if side[1] < 0.0 and x > 1.55 and x < 2.85:
+				continue
+			if side[1] > 0.0:
+				continue      # (the sheets hang along the north wall)
+			bent(root, [Vector3(x, 0, z), Vector3(x, 2.7, z), Vector3(x, 3.1, z - 0.18), Vector3(x, 3.25, z - 0.5)], 0.04, wood)
+	for y in [0.06, 2.95]:
+		for z in [0.1, 3.82]:
+			rod(root, Vector3(0.05, y, z), Vector3(4.95, y, z), 0.035, wood)
+
 func build() -> void:
 	if not state.has("flying"):
 		state.flying = maxi(KIND.find(weather()), 0)
 	var wood := mat(Color(0.42, 0.3, 0.18), 0.8)
-	# pleated canvas walls: patches of different cloth between timber ribs
-	for k in 16:
-		var c := Color.from_hsv(fposmod(0.08 + k * 0.21, 1.0), 0.25, 0.75)
-		box(root, Vector3(0.28, 3.4, 0.05), mat(c, 0.95), Vector3(0.02, 1.7, 0.15 + k * 0.25), Vector3(0, 0.5 if k % 2 == 0 else -0.5, 0))
-	for k in 6:
-		box(root, Vector3(0.08, 3.5, 0.1), wood, Vector3(k * 1.0, 1.75, 0.04))
+	_dress()
 	# the quilted ceiling, which breathes, and the flue with its strip of sky
-	quilt = box(root, Vector3(4.8, 0.12, 3.8), mat(Color(0.75, 0.6, 0.5), 0.95), Vector3(2.5, 3.3, 2.0))
-	for k in 5:
-		box(quilt, Vector3(4.8, 0.02, 0.03), mat(Color(0.5, 0.35, 0.3), 0.9), Vector3(0, -0.07, -1.6 + k * 0.8))
+	quilt = box(root, Vector3(5.0, 0.12, 4.0), _cloth(3), Vector3(2.5, 3.3, 2.0))
+	for i in 6:      # the quilt: thirty puffed squares of thirty cloths
+		for j in 5:
+			var c := Vector3(-2.083 + i * 0.833, -0.065, -1.6 + j * 0.8)
+			surf(quilt, _cloth(i * 3 + j * 5 + j / 3), 8, 8, func(u: float, v: float) -> Vector3:
+				var puff := pow(sin(u * PI) * sin(v * PI), 0.45)
+				return c + Vector3((u - 0.5) * 0.82, -0.14 * puff, (v - 0.5) * 0.79))
 	box(root, Vector3(0.7, 0.3, 0.7), mat(Color(0.7, 0.85, 1.0), 0.5, 0.0, 2.0), Vector3(2.4, 3.55, 1.2))
 	rod(root, Vector3(2.4, 0.9, 1.2), Vector3(2.4, 3.6, 1.2), 0.008, mat(Color(0.8, 0.75, 0.6), 0.9))
 	cyl(root, 0.05, 0.09, 0.3, mat(Color(0.8, 0.62, 0.26), 0.3, 0.8), Vector3(2.4, 0.75, 1.2))
@@ -52,8 +124,21 @@ func build() -> void:
 	flying_sheet.visible = false
 	plank = box(root, Vector3(1.4, 0.06, 0.45), wood, Vector3(2.4, 0.12, 2.3), Vector3(0.12, 0, 0))
 	# the round window on the Washing Court
-	ring(root, 0.36, 0.05, wood, Vector3(2.2, 1.6, 3.97), Vector3(PI / 2, 0, 0))
-	pane = cyl(root, 0.32, 0.32, 0.02, mat(Color(0.7, 0.85, 1.0), 0.1, 0.0, 1.0, 0.6), Vector3(2.2, 1.6, 3.98), Vector3(PI / 2, 0, 0), 20)
+	box(root, Vector3(1.25, 0.98, 0.04), skin("oak", Color("7a5a3e"), 0.8, 0.7), Vector3(2.125, 1.59, 3.95))      # the timber it is let into
+	ring(root, 0.36, 0.05, wood, Vector3(2.2, 1.6, 3.91), Vector3(PI / 2, 0, 0))
+	pane = cyl(root, 0.32, 0.32, 0.02, mat(Color(0.7, 0.85, 1.0), 0.1, 0.0, 1.0, 0.6), Vector3(2.2, 1.6, 3.92), Vector3(PI / 2, 0, 0), 20)
+	var wash := RandomNumberGenerator.new()      # two washing lines, seen small across the court
+	wash.seed = 61
+	for line in [[1.74, 0.25], [1.54, 0.27]]:
+		var ly: float = line[0]
+		rod(root, Vector3(2.2 - line[1], ly, 3.9), Vector3(2.2 + line[1], ly, 3.9), 0.003, wood)
+		var lx: float = 2.2 - line[1] + 0.04
+		while lx < 2.2 + line[1] - 0.07:
+			var sw := wash.randf_range(0.05, 0.1)
+			var sh := wash.randf_range(0.07, 0.14)
+			box(root, Vector3(sw, sh, 0.004), mat(Color(CLOTH[wash.randi() % CLOTH.size()]), 0.9), Vector3(lx + sw * 0.5, ly - sh * 0.5, 3.9))
+			lx += sw + 0.025
+	rod(root, Vector3(2.2, 1.28, 3.89), Vector3(2.2, 1.92, 3.89), 0.012, wood)
 	window_glow = lamp(root, Vector3(2.2, 1.6, 3.6), Color(0.8, 0.9, 1.0), 0.8, 3.0)
 	gust = motes(root, Vector3(2.4, 1.6, 1.2), Color(1, 1, 1), 40, Vector3(0.2, 0.8, 0.2), 3.0, 0.012, 1.2)
 	gust.emitting = false
@@ -162,3 +247,5 @@ func tick(_dt: float) -> void:
 	if not is_instance_valid(quilt):
 		return
 	quilt.scale.y = 1.0 + sin(t * 0.7) * 0.25      # it breathes
+	for p in pleats:
+		p.scale.z = 1.0 + sin(t * 0.7) * 0.3

@@ -29,6 +29,65 @@ func _init() -> void:
 	for k in BEATS:
 		KEYS["beat %d of 12" % (k + 1)] = "beat%d" % k
 
+var bells := []      # [pivot, swing]
+var gears := []      # [node, rate]
+
+## "the bell works": old stone, a timber bell frame over your head with the great bells hung in it, and the going
+## wheels on the walls, turning
+func _dress(oak: Material, iron: Material) -> void:
+	shell_light = 0.9
+	paint(["n_wall_"], skin("dressed_stone", Color("a89a86"), 1.4, 0.95))
+	paint(["n_floor"], skin("old_wood_floor", Color("b89870"), 1.6, 0.8))
+	paint(["n_ceiling"], skin("dark_wood", Color("33261c"), 1.5, 0.9))
+	put_away(["cornice_", "skirt_"])
+	var beam := skin("oak", Color("a07e58"), 1.0, 0.75)
+	lamp(root, Vector3(1.0, 2.7, 4.4), Color(1.0, 0.72, 0.42), 1.0, 4.5)
+	lamp(root, Vector3(5.0, 2.7, 2.6), Color(1.0, 0.72, 0.42), 0.9, 4.0)
+	for z in [0.9, 4.8]:
+		box(root, Vector3(6.0, 0.24, 0.22), beam, Vector3(3.0, 3.86, z))
+	for x in [0.9, 5.1]:
+		box(root, Vector3(0.22, 0.24, 6.0), beam, Vector3(x, 3.66, 3.0))
+		for z in [0.9, 4.8]:      # knee braces down to the walls
+			var wx: float = 0.05 if x < 3.0 else 5.95
+			rod(root, Vector3(wx, 2.85, z), Vector3(x, 3.6, z), 0.07, beam)
+	var bronze := mat(Color(0.56, 0.42, 0.2), 0.38, 0.85)
+	for b in [[Vector2(0.95, 0.95), 0.48], [Vector2(5.05, 0.95), 0.4], [Vector2(5.05, 4.75), 0.55], [Vector2(0.95, 4.75), 0.36], [Vector2(1.0, 2.85), 0.3]]:
+		var at: Vector2 = b[0]
+		var r: float = b[1]
+		var pivot := Node3D.new()
+		pivot.position = Vector3(at.x, 3.62, at.y)
+		root.add_child(pivot)
+		var prof := [[0.0, -0.1], [0.34, -0.12], [0.52, -0.22], [0.6, -0.45], [0.66, -1.0], [0.8, -1.3], [1.0, -1.45], [0.93, -1.5]]
+		surf(pivot, bronze, 24, prof.size() - 1, func(u: float, v: float) -> Vector3:
+			var q: Array = prof[mini(int(round(v * (prof.size() - 1))), prof.size() - 1)]
+			return Vector3(cos(-u * TAU) * q[0] * r, q[1] * r - 0.04, sin(-u * TAU) * q[0] * r))
+		(pivot.get_child(0) as MeshInstance3D).material_override = bronze.duplicate()
+		(pivot.get_child(0).material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+		ring(pivot, r * 1.0, 0.025, bronze, Vector3(0, -1.47 * r - 0.04, 0))
+		box(pivot, Vector3(r * 1.5, 0.14, 0.16), beam, Vector3(0, 0.0, 0))
+		rod(pivot, Vector3(0, -0.3 * r, 0), Vector3(0, -1.5 * r, 0), 0.018, iron)
+		ball(pivot, 0.09 * r, iron, Vector3(0, -1.52 * r, 0))
+		bells.append([pivot, 0.0])
+	for g in [[Vector3(0.09, 2.45, 3.4), 0.66, 0.12], [Vector3(0.11, 1.78, 4.25), 0.34, -0.24], [Vector3(5.91, 2.6, 2.2), 0.8, -0.1], [Vector3(5.89, 1.72, 1.45), 0.3, 0.27]]:
+		var at: Vector3 = g[0]
+		var r: float = g[1]
+		var w := Node3D.new()
+		w.position = at
+		w.rotation.z = PI / 2.0      # its axle runs out of the wall
+		root.add_child(w)
+		var spin := Node3D.new()
+		w.add_child(spin)
+		var steel := mat(Color(0.5, 0.42, 0.28), 0.4, 0.8)
+		ring(spin, r, 0.055, steel)
+		cyl(spin, 0.09, 0.09, 0.1, steel)
+		for i in 6:
+			box(spin, Vector3(r * 2.0 - 0.06, 0.035, 0.04), steel, Vector3.ZERO, Vector3(0, i * PI / 6.0, 0))
+		var teeth := int(r * 34.0)
+		for i in teeth:
+			var a := TAU * i / teeth
+			box(spin, Vector3(0.07, 0.05, 0.05), steel, Vector3(cos(a) * (r + 0.025), 0, sin(a) * (r + 0.025)), Vector3(0, -a, 0))
+		gears.append([spin, g[2]])
+
 func build() -> void:
 	if not state.get("pegs") is Array or state.pegs.size() != BEATS:
 		state.pegs = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
@@ -41,6 +100,7 @@ func build() -> void:
 	var brass := mat(Color(0.78, 0.6, 0.26), 0.3, 0.8)
 	var iron := mat(Color(0.2, 0.2, 0.22), 0.5, 0.6)
 	var wax := mat(Color(0.92, 0.86, 0.66), 0.4)
+	_dress(oak, iron)
 	# the spindle, floor to roof, and the barrel on it
 	rod(root, CENTRE + Vector3(0, 0, 0), CENTRE + Vector3(0, 4.2, 0), 0.06, iron)
 	cyl(root, 0.5, 0.6, 0.35, dark, CENTRE + Vector3(0, 0.17, 0), Vector3.ZERO, 12)
@@ -185,12 +245,19 @@ func _ring(row: int, beat: int) -> void:
 		note(-5.0, -9.0)
 	else:
 		note(SEMI[row] - 5.0, -5.0)
+	if row < bells.size():
+		bells[row][1] = 1.0      # and its bell swings overhead
 	var h: Node3D = hammers[row]
 	var t := tw()
 	t.tween_property(h, "rotation:z", -0.5, 0.06)
 	t.tween_property(h, "rotation:z", 0.0, 0.2)
 
 func tick(dt: float) -> void:
+	for g in gears:
+		(g[0] as Node3D).rotate_y(dt * float(g[1]) * (6.0 if playing >= 0.0 else 1.0))
+	for i in bells.size():
+		bells[i][1] = maxf(0.0, float(bells[i][1]) - dt * 0.25)
+		(bells[i][0] as Node3D).rotation.x = sin(t * 4.2 + i) * 0.3 * float(bells[i][1])
 	if playing < 0.0:
 		return
 	playing += dt

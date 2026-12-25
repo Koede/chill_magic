@@ -18,25 +18,63 @@ func _init() -> void:
 	for k in LINES.size():
 		KEYS["the tube marked %s" % LINES[k]] = "t%d" % k
 
+## "a narrow vaulted slot ribbed with brass tubes like the inside of an organ": dark panelling, a steep vault, and
+## every tube climbing it to the great pipe along the crown
+func _vault(u: float) -> float:
+	return 2.02 + 0.93 * sqrt(maxf(0.0, sin(clampf(u, 0.0, 1.0) * PI)))
+
+func _dress(brass: Material) -> void:
+	shell_light = 0.45
+	paint(["n_wall_"], skin("dark_wood", Color("7a5a44"), 1.2, 0.7))
+	paint(["n_floor"], skin("old_wood_floor", Color("c09a78"), 1.4, 0.75))
+	put_away(["n_ceiling", "cornice_", "skirt_"])
+	var vault := skin("dark_wood", Color("4a3830"), 1.2, 0.75)
+	surf(root, vault, 28, 2, func(u: float, v: float) -> Vector3:
+		return Vector3(u * 2.6, _vault(u), v * 5.0))
+	for k in 9:      # brass ribs following the vault, between the tubes
+		var pts := []
+		for i in 21:
+			var u := i / 20.0
+			pts.append(Vector3(0.02 + u * 2.56, _vault(u) - 0.02, clampf(0.29 + k * 0.62, 0.0, 4.98)))
+		bent(root, pts, 0.016, brass)
+	rod(root, Vector3(1.3, 2.84, 0.0), Vector3(1.3, 2.84, 5.0), 0.1, brass)
+	var red := mat(Color(0.5, 0.12, 0.09), 0.5, 0.3)
+	for k in 4:      # flanges and a red hand-wheel or two on the great pipe
+		ring(root, 0.13, 0.03, brass, Vector3(1.3, 2.84, 0.6 + k * 1.24), Vector3(PI / 2, 0, 0))
+	for z in [1.22, 3.7]:
+		rod(root, Vector3(1.3, 2.74, z), Vector3(1.3, 2.52, z), 0.012, brass)
+		ring(root, 0.11, 0.018, red, Vector3(1.3, 2.52, z))
+		for i in 3:
+			box(root, Vector3(0.2, 0.01, 0.012), red, Vector3(1.3, 2.52, z), Vector3(0, i * PI / 3.0, 0))
+	for z in [1.0, 2.55, 4.1]:
+		ball(root, 0.035, mat(Color(1.0, 0.72, 0.38), 1.0, 0.0, 3.0), Vector3(1.3, 2.34, z))
+		rod(root, Vector3(1.3, 2.74, z), Vector3(1.3, 2.36, z), 0.004, mat(Color(0.08, 0.07, 0.06), 0.8))
+		lamp(root, Vector3(1.3, 2.2, z), Color(1.0, 0.7, 0.4), 0.55, 2.8)
+
 func build() -> void:
 	if not state.get("heard") is Dictionary:
 		state.heard = {}
 	var brass := mat(Color(0.8, 0.62, 0.26), 0.3, 0.8)
 	var cork := mat(Color(0.6, 0.45, 0.3), 0.9)
+	_dress(brass)
 	for k in LINES.size():
 		var west := k < 6
 		var x := 0.12 if west else 2.48
 		var z := 0.6 + (k % 6) * 0.62
 		var dirx := 1.0 if west else -1.0
-		rod(root, Vector3(x, 3.0, z), Vector3(x, 1.6, z), 0.035, brass)
+		rod(root, Vector3(x, 2.15, z), Vector3(x, 1.6, z), 0.035, brass)
+		var up := []      # on up the curve of the vault to the great pipe at the crown
+		for i in 8:
+			var u := (i / 7.0) * 0.43
+			var ux := 0.12 + (u / 0.43) * 1.08
+			up.append(Vector3(ux if west else 2.6 - ux, _vault(ux / 2.6) - 0.07 if i > 0 else 2.15, z))
+		bent(root, up, 0.035, brass)
 		rod(root, Vector3(x, 1.6, z), Vector3(x + dirx * 0.14, 1.55, z), 0.035, brass)
 		cyl(root, 0.06, 0.04, 0.06, brass, Vector3(x + dirx * 0.16, 1.55, z), Vector3(0, 0, PI / 2 * dirx))
 		corks.append(cyl(root, 0.035, 0.03, 0.06, cork, Vector3(x + dirx * 0.2, 1.55, z), Vector3(0, 0, PI / 2)))
 		var plate := Vector3(x + dirx * 0.03, 1.36, z)
 		box(root, Vector3(0.01, 0.07, 0.3), mat(Color(0.95, 0.94, 0.9), 0.3), plate)
 		text(root, LINES[k].to_upper(), 0.0016, Color(0.1, 0.1, 0.3), plate + Vector3(dirx * 0.008, 0, 0), Vector3(0, PI / 2 * dirx, 0))
-	for k in 5:      # ribs over the vault
-		box(root, Vector3(2.6, 0.05, 0.05), brass, Vector3(1.3, 2.95, 0.5 + k * 1.0))
 	box(root, Vector3(0.01, 0.12, 0.3), mat(Color(0.95, 0.94, 0.9), 0.3), Vector3(2.44, 1.2, 2.46))
 	text(root, "NOT AFTER TEN.\nHe snores in B flat.", 0.0012, Color(0.1, 0.1, 0.1), Vector3(2.43, 1.2, 2.46), Vector3(0, -PI / 2, 0))
 	found("Found the Speaking-Tube Exchange behind the Post Room. Every room in the castle has a tube, and they all come out here.")

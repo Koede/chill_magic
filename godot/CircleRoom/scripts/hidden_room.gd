@@ -13,6 +13,7 @@ extends Node
 
 const Disc := preload("res://scripts/discover.gd")
 const Weather := preload("res://scripts/weather.gd")
+const Kit := preload("res://scripts/fine_kit.gd")
 const SAVE := "user://discoveries.json"
 
 var room: Node3D
@@ -214,6 +215,80 @@ func later(secs: float, f: Callable) -> void:
 
 func tw() -> Tween:
 	return create_tween()
+
+# ------------------------------------------------------------------ the generated shell, repainted (25 Dec 2026)
+# The hidden rooms' shells are all the same cream plaster box. These give a room its own walls and roof.
+
+var shell_light := 1.0      # how much of the generated hall lamps and fill the room keeps
+
+func light_scale(n: String) -> float:
+	return shell_light if n.begins_with("n_") else 1.0
+
+## the generated meshes whose names begin with `prefix`
+func shell(prefix: String) -> Array:
+	return room.find_children(prefix + "*", "MeshInstance3D", true, false)
+
+func paint(prefixes: Array, m: Material) -> void:
+	for p in prefixes:
+		for n in shell(p):
+			n.material_override = m
+
+func put_away(prefixes: Array) -> void:
+	for p in prefixes:
+		for n in shell(p):
+			n.visible = false
+			n.set_meta("aim_hidden", true)
+
+## a photographed material laid over the walls by world position
+func skin(key: String, tint: Color, metres := 1.5, rough := 0.9, normal := 0.9) -> StandardMaterial3D:
+	var m := Kit.pbr(key, tint, metres, normal, 0.0, rough).duplicate() as StandardMaterial3D
+	m.uv1_world_triplanar = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+## a surface f(u, v) for u, v in 0..1, smooth unless `facet`
+func surf(p: Node3D, m: Material, nu: int, nv: int, f: Callable, facet := false) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if facet:
+		st.set_smooth_group(-1)
+	for j in nv:
+		for i in nu:
+			for c in [[i, j], [i + 1, j], [i, j + 1], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+				st.add_vertex(f.call(float(c[0]) / nu, float(c[1]) / nv))
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.add_child(mi)
+	return mi
+
+## a rod bent through `pts`
+func bent(p: Node3D, pts: Array, r: float, m: Material) -> void:
+	for i in pts.size() - 1:
+		rod(p, pts[i], pts[i + 1], r, m)
+		if i > 0:
+			ball(p, r, m, pts[i])
+
+## a view out to sea (shaders/cave_view.gdshader), for a window that looks toward `facing` (0 is +z); keep it with sea_tick
+func sea_view(facing: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/cave_view.gdshader")
+	m.set_shader_parameter("facing", facing)
+	return m
+
+## give a view shader the castle's hour and weather; returns [day, dusk, rain]
+func sea_tick(m: ShaderMaterial) -> Array:
+	var h := hour()
+	var day := clampf(minf(h - 5.0, 20.5 - h) / 2.5, 0.0, 1.0)
+	var dusk := maxf(0.0, 1.0 - minf(absf(h - 6.3), absf(h - 19.2)) / 1.4)
+	var kind := weather()
+	var rain := 1.0 if kind == "storm" else (0.65 if kind == "rain" or kind == "drizzle" else 0.0)
+	m.set_shader_parameter("day", day)
+	m.set_shader_parameter("dusk", dusk * (1.0 - rain))
+	m.set_shader_parameter("rain", rain)
+	return [day, dusk, rain]
 
 # ------------------------------------------------------------------ simple shapes
 
