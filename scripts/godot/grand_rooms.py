@@ -60,6 +60,15 @@ def _prop(p, sx, sz, h0, h):
     return tuple(p)
 
 
+def _thing(t, sx, sz):
+    out = [t[0] * sx, t[1], t[2] * sz] + list(t[3:])
+    if len(out) > 6 and out[6]:      # where you sit or stand goes with its seat, keeping its offset from the thing
+        v = list(out[6])
+        v[0], v[2] = round(v[0] + t[0] * (sx - 1), 3), round(v[2] + t[2] * (sz - 1), 3)
+        out[6] = tuple(v)
+    return tuple(out)
+
+
 def apply(rooms):
     for rid, (sx, sz, H) in GRAND.items():
         r = rooms.get(rid)
@@ -70,7 +79,7 @@ def apply(rooms):
         r["doors"] = [_door(d, sx, sz) for d in r["doors"]]
         r["props"] = [_prop(p, sx, sz, h0, H) for p in r["props"]]
         r["windows"] = [(w[0], w[1] * (sx if w[0] in "ns" else sz)) + tuple(w[2:]) for w in r.get("windows", [])]
-        r["things"] = [(t[0] * sx, t[1], t[2] * sz) + tuple(t[3:]) for t in r["things"]]
+        r["things"] = [_thing(t, sx, sz) for t in r["things"]]
         if "deco" in r:
             out = []
             for d in r["deco"]:
