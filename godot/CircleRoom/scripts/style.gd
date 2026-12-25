@@ -73,6 +73,7 @@ static func surface(part: Dictionary, more := {}) -> ShaderMaterial:
 ## rooms the style's colours did not suit, seen on film: paint multiplies the wall, floor and ceiling colours, energy and
 ## ambient the style's light; glow adds warm lamps [x, y, z, colour, energy, range] where the room's one lamp left it black
 const ROOM_TONE := {
+	"whispering-passage": {"paint": 0.68, "energy": 0.6, "ambient": 0.55},      # pale stone flattened it; let the candles work
 	"owl-loft": {"paint": 0.45, "energy": 0.45, "ambient": 0.42},      # cream plaster under soft_even light was a white-out
 	"trimmers-cell": {"paint": 1.2, "energy": 1.15, "ambient": 1.35,
 		"glow": [[1.7, 1.75, 1.3, "#ffbe72", 0.8, 4.0], [2.6, 0.95, 0.7, "#ff9844", 0.45, 1.8]]},
