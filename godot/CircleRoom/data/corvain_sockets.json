@@ -2295,7 +2295,7 @@
    "yaw": 0.779,
    "house": "out_18",
    "note": "the rooftop garden's bench",
-   "reachable": true
+   "reachable": false
   },
   {
    "id": "window_37",

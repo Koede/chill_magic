@@ -119,6 +119,23 @@ void fragment() {
 }
 """
 
+## The mountains across the water stand far past the engine's fog, so they take the weather themselves: they sink into the
+## haze in rain and all but vanish in sea fog, instead of standing sharp behind stacks that have gone grey.
+const RIDGE_SHADER := """
+shader_type spatial;
+render_mode fog_disabled;
+uniform vec3 base : source_color;
+uniform vec3 haze : source_color = vec3(0.6, 0.66, 0.72);
+uniform float dim = 0.85;
+uniform float k = 0.0;
+void fragment() {
+	ALBEDO = base * dim * (1.0 - k);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+	EMISSION = haze * k;
+}
+"""
+
 var room: Node3D
 var d: Dictionary
 var root: Node3D
@@ -147,6 +164,9 @@ var lamp_clock := 0.0
 var lamp_mat: StandardMaterial3D
 var cloth_mat: ShaderMaterial
 var rain_mat: ShaderMaterial
+var ridge_mats := {}      # material -> its paleness 0..2
+var mist := 0.0           # 1 in the sea fog
+var haze := Color(0.6, 0.66, 0.72)
 var rain_fx: CPUParticles3D
 var plain := false
 var folk: Node
@@ -197,6 +217,12 @@ func _materials() -> void:
 			var wm := ShaderMaterial.new()
 			wm.shader = _shader(WINDOW_SHADER)
 			mat = wm
+		elif str(name).begins_with("far_ridge"):
+			var rm := ShaderMaterial.new()
+			rm.shader = _shader(RIDGE_SHADER)
+			rm.set_shader_parameter("base", rgb)
+			ridge_mats[rm] = int(str(name).right(1))
+			mat = rm
 		elif m.get("drift", false):
 			var jm := ShaderMaterial.new()
 			jm.shader = _shader(JELLY_SHADER)
@@ -467,7 +493,7 @@ func _sea() -> void:
 	sm.set_shader_parameter("scale", 1.4)
 	sm.set_shader_parameter("strength", 0.6)
 	var sea := float(d.sea)
-	for part in [[Vector2(-1400, -100), Vector2(1600, 2400)]]:
+	for part in [[Vector2(-1400, -1400), Vector2(1600, 2400)]]:
 		var a: Vector2 = part[0]
 		var b: Vector2 = part[1]
 		var mi := MeshInstance3D.new()
@@ -838,6 +864,13 @@ func mood(id: String) -> void:
 		"rain_storm": rain_to = 1.0
 		"rain_fog": rain_to = 0.35
 	storm_to = 1.0 if id == "rain_storm" else 0.0
+	if id.begins_with("rain_"):
+		mist = 1.0 if id == "rain_fog" else 0.0
+		for md in room.data.moods:
+			if str(md.id) == id:
+				var c: Array = md.env.fog.color
+				haze = Color(c[0], c[1], c[2])
+		_glow()
 
 func _glow() -> void:
 	for m in lamp_mats.get("window", []):
@@ -850,6 +883,12 @@ func _glow() -> void:
 	for jm in jelly_mats:
 		jm.set_shader_parameter("energy", lerpf(0.12, 1.7, night))
 		jm.set_shader_parameter("sink", 1.0 - smoothstep(0.2, 0.6, night))
+	for m in ridge_mats:
+		var far_ := float(ridge_mats[m])
+		var k := clampf(maxf(0.62 * smoothstep(0.1, 1.0, rain), mist * 0.9) + far_ * 0.12 * maxf(rain, mist), 0.0, 0.96)
+		(m as ShaderMaterial).set_shader_parameter("k", k)
+		(m as ShaderMaterial).set_shader_parameter("haze", haze * lerpf(1.45, 0.3, night))      # the engine's fog renders brighter than its colour
+		(m as ShaderMaterial).set_shader_parameter("dim", lerpf(0.85, 0.2, night))
 	for m in far_mats:
 		if m != lamp_mat:
 			m.albedo_color = (far_base[m] as Color) * lerpf(0.85, 0.22, night)
