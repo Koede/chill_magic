@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 uniform float day = 1.0;     // 0 night .. 1 noon
 uniform float dusk = 0.0;
 uniform float rain = 0.0;
+uniform float facing = 0.0;     // which way the opening looks: 0 is +z, PI is -z
 varying vec3 world;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -13,7 +14,7 @@ float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec3 d = normalize(world - CAMERA_POSITION_WORLD);
-	float az = atan(d.x, d.z), y = d.y + 0.03;
+	float az = mod(atan(d.x, d.z) - facing + PI, TAU) - PI, y = d.y + 0.03;
 	vec3 zen = mix(vec3(0.015, 0.025, 0.07), vec3(0.30, 0.46, 0.62), day);
 	vec3 hor = mix(vec3(0.07, 0.10, 0.19), vec3(0.72, 0.80, 0.82), day);
 	hor = mix(hor, vec3(0.86, 0.46, 0.30), dusk);
