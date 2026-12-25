@@ -4,6 +4,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 uniform float hour = 12.0;
 uniform float rain = 0.0;
+uniform float table = 1.0;    // the Orchard Court's long table (the Vine House looks at open grass)
+uniform float bars = 1.0;     // painted-on glazing bars
 varying vec3 world;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -55,13 +57,13 @@ void fragment() {
 		vec2 g = vec2(d.x, d.z) / max(0.05, -y);
 		c = mix(vec3(0.10, 0.19, 0.07), vec3(0.17, 0.28, 0.09), vnoise(g * 2.0) * 0.7 + vnoise(g * 11.0) * 0.3) * light;
 		float across = abs(g.y - 2.6), along = abs(g.x);
-		if (along < 3.0 && across < 0.42) {
+		if (table > 0.5 && along < 3.0 && across < 0.42) {
 			c = vec3(0.92, 0.9, 0.84) * light;
 			float place = step(0.86, vnoise(vec2(g.x * 6.0, g.y * 9.0)));
 			c = mix(c, vec3(0.6, 0.2, 0.14) * light, place);
 			float candle = step(abs(fract(g.x * 1.4) - 0.5), 0.05) * step(abs(g.y - 2.6), 0.05);
 			c += vec3(1.0, 0.7, 0.3) * candle * (1.0 - day) * step(17.0, hour) * 2.5;
-		} else if (along < 3.0 && across < 0.72 && abs(fract(g.x * 1.6) - 0.5) < 0.22) {
+		} else if (table > 0.5 && along < 3.0 && across < 0.72 && abs(fract(g.x * 1.6) - 0.5) < 0.22) {
 			c = vec3(0.28, 0.18, 0.11) * light;
 		}
 	}
@@ -69,7 +71,7 @@ void fragment() {
 	c = mix(c, c * vec3(0.75, 0.9, 1.5), (1.0 - day) * (1.0 - warm));      // moonlight, not black
 	c += vec3(0.008, 0.018, 0.045) * (1.0 - day);
 	// the glazing: fine iron bars
-	float bar = step(0.94, fract(world.y * 1.55 + 0.1));
+	float bar = step(0.94, fract(world.y * 1.55 + 0.1)) * bars;
 	c = mix(c, vec3(0.05, 0.07, 0.06), bar);
 	ALBEDO = c;
 }
