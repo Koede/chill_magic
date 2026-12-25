@@ -17,17 +17,20 @@ extends Node
 ## the furniture are blocked, so you walk round it.
 
 const Kit := preload("res://scripts/fine_kit.gd")
-const L := 17.0
-const W := 3.0
-const H := 3.8
+# the room's own size: scripts/godot/grand_rooms.py makes it 17 x 3 x 3.8 stretched to this
+const L := 22.1
+const W := 6.6
+const H := 7.0
 const WAIN := 1.12            # top of the wainscot
-const NORTH_DOORS := [7.95, 12.05]      # the two arched doors on the north wall (and their stone jambs)
-const WINDOWS := [5.0, 13.0]      # x of the two window bays, 1.4 m of glass each
-const LAMPS := [2.5, 7.5, 11.0, 15.0]
-const BEAMS := [0.9, 5.0, 9.25, 13.0, 16.1]
+const NORTH_DOORS := [10.65, 15.35]      # the two arched doors on the north wall (and their stone jambs)
+const WINDOWS := [6.5, 16.9]      # x of the two window bays, 1.4 m of glass each
+const LAMPS := [3.25, 9.75, 14.3, 19.5]
+const BEAMS := [1.2, 6.5, 12.0, 16.9, 20.9]
 ## [x, outer width, outer height, picture]
-const PORTRAITS := [[2.6, 1.2, 1.5, "headmaster"], [4.65, 1.0, 1.3, "cook"], [6.6, 1.4, 1.7, "astronomer"], [13.0, 0.8, 1.0, "cat"], [15.05, 0.9, 1.2, "apprentice"]]
-const PIC_Y := 2.05
+const PORTRAITS := [[2.4, 1.6, 2.0, "headmaster"], [4.9, 1.25, 1.6, "cook"], [8.0, 1.85, 2.25, "astronomer"], [17.4, 1.15, 1.4, "cat"], [20.0, 1.3, 1.7, "apprentice"]]
+const PIC_Y := 2.45
+## the salon hang: a second, higher tier that fills the tall wall, [x, y, outer width, outer height, picture]
+const UPPER := [[3.6, 4.75, 1.0, 1.3, "apprentice"], [6.4, 5.0, 1.4, 1.1, "cat"], [9.4, 4.7, 1.0, 1.25, "cook"], [16.6, 4.9, 1.3, 1.6, "astronomer"], [19.3, 4.7, 0.95, 1.2, "headmaster"]]
 
 var room: Node3D
 var root: Node3D
@@ -89,7 +92,7 @@ func _hide_old() -> void:
 	# a window pane (win) moves back into the wall's thickness, behind its reveal
 	for m in all:
 		if str(m.name).begins_with("win") and not str(m.name).begins_with("winfr") and not str(m.name).begins_with("winsl"):
-			m.position.z = 3.22
+			m.position.z = W + 0.22
 			# the pane's shader draws the forest wherever its sideways vector is large; these look out to sea (bible 5.1)
 			if m.material_override is ShaderMaterial:
 				m.material_override.set_shader_parameter("uT", Vector3(0.45, 0.0, 0.0))
@@ -195,14 +198,17 @@ func _block_rect(x: float, z: float, w: float, d: float) -> void:
 
 func _floor() -> void:
 	span(stone, Vector3(0, -0.04, 0), Vector3(L, 0.0, W), 0.0)      # the bed the tiles are laid in (grout shows between them)
-	var n := int(L / 0.5)
+	var n := 40
+	var m := 12
+	var tx := L / n
+	var tz := W / m
 	for i in n:
-		for j in 6:
+		for j in m:
 			var dark := (i + j) % 2 == 1
 			var t := 0.012 + 0.002 * ((i * 7 + j * 3) % 3)
-			box(slate if dark else marble, Vector3(0.488, t, 0.488), Vector3(0.25 + i * 0.5, t / 2.0, 0.25 + j * 0.5), 0.0035)
-	span(stone, Vector3(L - 0.2, 0.0, 0.5), Vector3(L, 0.025, 2.5), 0.005)      # worn thresholds at the east and west doors
-	span(stone, Vector3(0.0, 0.0, 0.5), Vector3(0.2, 0.025, 2.5), 0.005)
+			box(slate if dark else marble, Vector3(tx - 0.012, t, tz - 0.012), Vector3((i + 0.5) * tx, t / 2.0, (j + 0.5) * tz), 0.0035)
+	span(stone, Vector3(L - 0.2, 0.0, W / 2.0 - 1.0), Vector3(L, 0.025, W / 2.0 + 1.0), 0.005)      # worn thresholds at the east and west doors
+	span(stone, Vector3(0.0, 0.0, W / 2.0 - 1.0), Vector3(0.2, 0.025, W / 2.0 + 1.0), 0.005)
 
 # ---------------------------------------------------------------- walls
 
@@ -234,9 +240,9 @@ func _panelled(z_face: float, dir: float, x0: float, x1: float) -> void:
 func _walls() -> void:
 	# the north wall (z 0), panelled between and round its two doors; the doors keep their own stone jambs
 	# the walls the generator drew are put away and drawn again as plaster slabs, outside the room's own edges
-	span(plaster_open, Vector3(-0.3, 0.0, -0.3), Vector3(L + 0.3, H, 0.0), 0.0)
-	span(plaster_open, Vector3(-0.3, 0.0, 0.0), Vector3(0.0, H, W), 0.0)
-	span(plaster_open, Vector3(L, 0.0, 0.0), Vector3(L + 0.3, H, W), 0.0)
+	span(plaster_open, Vector3(-0.3, 0.0, -0.3), Vector3(L + 0.3, H, -0.012), 0.0)      # a hair back, or it fights the doors' stone
+	span(plaster_open, Vector3(-0.3, 0.0, -0.012), Vector3(-0.012, H, W), 0.0)
+	span(plaster_open, Vector3(L + 0.012, 0.0, -0.012), Vector3(L + 0.3, H, W), 0.0)
 	_panelled(0.0, 1.0, 0.04, NORTH_DOORS[0] - 0.04)
 	_panelled(0.0, 1.0, NORTH_DOORS[1] + 0.04, L - 0.04)
 	# the south wall (z 3) is built, not painted: plaster in pieces round two real openings
@@ -260,10 +266,12 @@ func _walls() -> void:
 	# the short end walls: skirting and a rail round the doors' own stone, and the north wall above the doors
 	for x in [0.0, L]:
 		var dx: float = 1.0 if x == 0.0 else -1.0
-		span(oak_dark, Vector3(x, 0.0, 0.1), Vector3(x + dx * 0.06, 0.14, 0.5), 0.005)
-		span(oak_dark, Vector3(x, 0.0, 2.5), Vector3(x + dx * 0.06, 0.14, 2.9), 0.005)
+		span(oak_dark, Vector3(x, 0.0, 0.1), Vector3(x + dx * 0.06, 0.14, W / 2.0 - 1.0), 0.005)
+		span(oak_dark, Vector3(x, 0.0, W / 2.0 + 1.0), Vector3(x + dx * 0.06, 0.14, W - 0.1), 0.005)
 
 func _cornice_and_beams() -> void:
+	span(oak_dark, Vector3(0.0, 3.82, 0.0), Vector3(L, 3.9, 0.05), 0.012)      # a picture rail between the two tiers
+	span(oak_dark, Vector3(0.0, 3.82, W - 0.05), Vector3(L, 3.9, W), 0.012)
 	for step in [[0.0, 0.13, 0.07], [0.07, 0.085, 0.07], [0.14, 0.05, 0.06]]:
 		var y: float = H - step[2] - step[0]
 		var dp: float = step[1]
@@ -307,20 +315,20 @@ func _windows() -> void:
 			span(oak_dark, Vector3(wx - 0.7, 1.9 + k * 0.35 - 0.012, gz - 0.02), Vector3(wx + 0.7, 1.9 + k * 0.35 + 0.012, gz + 0.02), 0.003)
 		span(brass, Vector3(wx - 0.03, 1.86, gz - 0.045), Vector3(wx + 0.03, 1.94, gz - 0.03), 0.004)      # the casement catch
 		# the window seat: a stone-topped oak box, a velvet cushion with piped edges and two bolsters
-		span(oak_dark, Vector3(wx - 1.0, 0.0, 2.46), Vector3(wx + 1.0, 0.1, 3.0), 0.006)
-		span(oak, Vector3(wx - 1.0, 0.1, 2.46), Vector3(wx + 1.0, 0.4, 2.5), 0.006)
+		span(oak_dark, Vector3(wx - 1.0, 0.0, W - 0.54), Vector3(wx + 1.0, 0.1, W), 0.006)
+		span(oak, Vector3(wx - 1.0, 0.1, W - 0.54), Vector3(wx + 1.0, 0.4, W - 0.5), 0.006)
 		for k in [-1, 1]:
-			span(oak, Vector3(wx + k * 0.48 - 0.4, 0.14, 2.455), Vector3(wx + k * 0.48 + 0.4, 0.36, 2.485), 0.01)
-		span(oak_dark, Vector3(wx - 1.04, 0.38, 2.44), Vector3(wx + 1.04, 0.43, 3.0), 0.01)      # the seat board
-		box(velvet, Vector3(1.9, 0.09, 0.5), Vector3(wx, 0.43 + 0.045, 2.74), 0.04)
-		span(gold, Vector3(wx - 0.95, 0.43 + 0.09, 2.49), Vector3(wx + 0.95, 0.43 + 0.098, 2.5), 0.002)      # piping
+			span(oak, Vector3(wx + k * 0.48 - 0.4, 0.14, W - 0.545), Vector3(wx + k * 0.48 + 0.4, 0.36, W - 0.515), 0.01)
+		span(oak_dark, Vector3(wx - 1.04, 0.38, W - 0.56), Vector3(wx + 1.04, 0.43, W), 0.01)      # the seat board
+		box(velvet, Vector3(1.9, 0.09, 0.5), Vector3(wx, 0.43 + 0.045, W - 0.26), 0.04)
+		span(gold, Vector3(wx - 0.95, 0.43 + 0.09, W - 0.51), Vector3(wx + 0.95, 0.43 + 0.098, W - 0.5), 0.002)      # piping
 		for s in [-1.0, 1.0]:
 			var bm := Kit.lathe(PackedVector2Array([Vector2(0, -0.2), Vector2(0.05, -0.19), Vector2(0.09, -0.12), Vector2(0.1, 0), Vector2(0.09, 0.12), Vector2(0.05, 0.19), Vector2(0, 0.2)]), 16)
-			var xf := Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0) * Basis(Vector3.UP, 0.0), Vector3(wx + s * 0.8, 0.43 + 0.09 + 0.1, 2.74))
+			var xf := Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0) * Basis(Vector3.UP, 0.0), Vector3(wx + s * 0.8, 0.43 + 0.09 + 0.1, W - 0.26))
 			xf.basis = Basis(Vector3(0, 0, 1), PI / 2.0)
 			add(velvet, bm, xf)
 			add(gold, Kit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.02, 0), Vector2(0.012, 0.03), Vector2(0, 0.034)]), 8),
-				Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0 if s < 0 else -PI / 2.0), Vector3(wx + s * 0.8 + s * 0.2, 0.43 + 0.09 + 0.1, 2.74)))
+				Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0 if s < 0 else -PI / 2.0), Vector3(wx + s * 0.8 + s * 0.2, 0.43 + 0.09 + 0.1, W - 0.26)))
 
 # ---------------------------------------------------------------- portraits
 
@@ -380,23 +388,29 @@ func _canvas_mesh(cw: float, ch: float) -> ArrayMesh:
 
 func _portraits() -> void:
 	var weave: Texture2D = load("res://model/wings/tex/canvas_weave.png")
+	var hung := []
 	for p in PORTRAITS:
+		hung.append([p[0], PIC_Y, p[1], p[2], p[3]])
+	for i in hung.size() + UPPER.size():
+		var p: Array = hung[i] if i < hung.size() else UPPER[i - hung.size()]
 		var x: float = p[0]
-		var w: float = p[1]
-		var h: float = p[2]
+		var y: float = p[1]
+		var w: float = p[2]
+		var h: float = p[3]
+		var low := i < hung.size()
 		var fr := _frame_mesh(w, h)
 		var f := MeshInstance3D.new()
 		f.mesh = fr
 		f.material_override = gold_frame
-		f.position = Vector3(x, PIC_Y, 0.0)
-		f.name = "frame_" + str(p[3])
+		f.position = Vector3(x, y, 0.0)
+		f.name = ("frame_" if low else "upper_frame_") + str(p[4])
 		root.add_child(f)
 		# the canvas, just inside the sight edge
 		var cw := w - 0.265
 		var ch := h - 0.265
 		var q := _canvas_mesh(cw, ch)
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://model/wings/tex/portrait_%s.jpg" % p[3])
+		m.albedo_texture = load("res://model/wings/tex/portrait_%s.jpg" % p[4])
 		m.roughness = 0.5
 		m.metallic_specular = 0.6
 		m.detail_enabled = true      # the canvas weave, three threads-of-the-picture to the centimetre, on the second UV set
@@ -409,14 +423,14 @@ func _portraits() -> void:
 		var c := MeshInstance3D.new()
 		c.mesh = q
 		c.material_override = m
-		c.position = Vector3(x, PIC_Y, 0.018)
-		c.name = "canvas_" + str(p[3])
+		c.position = Vector3(x, y, 0.018)
+		c.name = ("canvas_" if low else "upper_canvas_") + str(p[4])
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(c)
 		# a dark back panel behind it, so no wall shows through the weave's seams, and a small brass nameplate
-		span(oak_dark, Vector3(x - w / 2.0 + 0.1, PIC_Y - h / 2.0 + 0.1, 0.0), Vector3(x + w / 2.0 - 0.1, PIC_Y + h / 2.0 - 0.1, 0.012), 0.0)
-		span(brass, Vector3(x - 0.09, PIC_Y - h / 2.0 - 0.07, 0.0), Vector3(x + 0.09, PIC_Y - h / 2.0 - 0.04, 0.022), 0.004)
-		if p[3] == "cat":
+		span(oak_dark, Vector3(x - w / 2.0 + 0.1, y - h / 2.0 + 0.1, 0.0), Vector3(x + w / 2.0 - 0.1, y + h / 2.0 - 0.1, 0.012), 0.0)
+		span(brass, Vector3(x - 0.09, y - h / 2.0 - 0.07, 0.0), Vector3(x + 0.09, y - h / 2.0 - 0.04, 0.022), 0.004)
+		if low and p[4] == "cat":
 			cat_canvas = c
 	# the cat's two states
 	var asleep: Texture2D = load("res://model/wings/tex/portrait_cat.jpg")
@@ -449,7 +463,7 @@ func _lamps() -> void:
 	var bell := Kit.lathe(PackedVector2Array([Vector2(0, -0.1), Vector2(0.05, -0.095), Vector2(0.075, -0.05), Vector2(0.078, 0.0), Vector2(0.065, 0.055), Vector2(0.04, 0.095), Vector2(0, 0.1)]), 16)
 	for k in LAMPS.size():
 		var x: float = LAMPS[k]
-		var cy := 1.5
+		var cy := W / 2.0
 		# the ceiling rose
 		add(lamp_plaster, Kit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.16, 0), Vector2(0.15, 0.03), Vector2(0.09, 0.05), Vector2(0.05, 0.08), Vector2(0, 0.08)]), 20),
 			Transform3D(Basis(Vector3(1, 0, 0), PI), Vector3(x, H, cy)))
@@ -480,8 +494,8 @@ func _lamps() -> void:
 func _runner() -> void:
 	var x0 := 0.9
 	var x1 := L - 0.9
-	var z0 := 1.0
-	var z1 := 2.0
+	var z0 := W / 2.0 - 0.75
+	var z1 := W / 2.0 + 0.75
 	span(wool, Vector3(x0, 0.014, z0), Vector3(x1, 0.032, z1), 0.006)
 	for s in [0.07, 0.12]:      # two woven bands along each edge
 		span(wool_edge, Vector3(x0 + 0.1, 0.03, z0 + s - 0.012), Vector3(x1 - 0.1, 0.036, z0 + s + 0.012), 0.002)
@@ -489,11 +503,11 @@ func _runner() -> void:
 	for s in [0.07, 0.12]:
 		span(wool_edge, Vector3(x0 + s - 0.012, 0.03, z0 + 0.07), Vector3(x0 + s + 0.012, 0.036, z1 - 0.07), 0.002)
 		span(wool_edge, Vector3(x1 - s - 0.012, 0.03, z0 + 0.07), Vector3(x1 - s + 0.012, 0.036, z1 - 0.07), 0.002)
-	for k in 5:      # a row of diamonds down the middle
-		var cx := x0 + 1.6 + k * (x1 - x0 - 3.2) / 4.0
-		span(wool_edge, Vector3(cx - 0.18, 0.03, 1.5 - 0.012), Vector3(cx + 0.18, 0.036, 1.5 + 0.012), 0.002)
+	for k in 7:      # a row of diamonds down the middle
+		var cx := x0 + 1.6 + k * (x1 - x0 - 3.2) / 6.0
+		span(wool_edge, Vector3(cx - 0.18, 0.03, W / 2.0 - 0.012), Vector3(cx + 0.18, 0.036, W / 2.0 + 0.012), 0.002)
 		for a in [PI / 4.0, -PI / 4.0]:
-			box(wool_edge, Vector3(0.3, 0.006, 0.02), Vector3(cx, 0.035, 1.5), 0.001, a)
+			box(wool_edge, Vector3(0.3, 0.006, 0.02), Vector3(cx, 0.035, W / 2.0), 0.001, a)
 	for s in [-1.0, 1.0]:      # the fringe: fifty strands at each end
 		for i in 50:
 			var z := z0 + 0.03 + i * (z1 - z0 - 0.06) / 49.0
@@ -592,9 +606,9 @@ func _longcase(x: float) -> void:
 	_block_rect(x, z, 0.6, 0.4)
 
 func _furniture() -> void:
-	_console(1.9)
-	_console(16.0)
-	_longcase(9.0)
+	_console(2.5)
+	_console(20.0)
+	_longcase(11.7)
 
 # ---------------------------------------------------------------- life
 
@@ -609,7 +623,7 @@ func _process(delta: float) -> void:
 			p[1].rotation.z = TAU * f
 	if cat_canvas != null and room.get("player") != null:
 		var me = room.player
-		var near: bool = absf(me.pos.x - 13.0) < 2.2
+		var near: bool = absf(me.pos.x - PORTRAITS[3][0]) < 2.4
 		if near != cat_open:
 			cat_open = near
 			(cat_canvas.material_override as StandardMaterial3D).albedo_texture = cat_mats[1 if near else 0]
