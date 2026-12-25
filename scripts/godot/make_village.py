@@ -49,6 +49,23 @@ LIGHT_DIST = 1200.0
 rng = random.Random(2207)
 
 
+# per weather: fog / horizon, zenith, sun key strength, sky fill strength
+WEATHER = {"rain_drizzle": ([0.58, 0.66, 0.72], [0.34, 0.42, 0.54], 4.5, 1.5),
+           "rain_steady": ([0.43, 0.51, 0.59], [0.2, 0.27, 0.38], 2.6, 1.35),
+           "rain_storm": ([0.3, 0.36, 0.44], [0.09, 0.13, 0.21], 1.6, 1.2),
+           "rain_fog": ([0.68, 0.73, 0.76], [0.5, 0.57, 0.65], 2.2, 1.6)}
+
+
+def weather(mo):
+    fog, top, key, fill = WEATHER[mo["id"]]
+    env = mo["env"]
+    env["fog"]["color"] = fog
+    env["sky"].update(uHor=fog, uTop=top, uSunCol=[0.62, 0.68, 0.76], uCloudLit=[min(1.0, c * 1.3) for c in fog],
+                      uCloudDark=[c * 0.7 for c in top])
+    mo["lights"]["n1"] = dict(mo["lights"]["n1"], color=[0.7, 0.8, 0.95], intensity=key)
+    mo["lights"]["n5"] = dict(mo["lights"]["n5"], color=[0.62, 0.72, 0.9], intensity=fill, ground=[0.3, 0.3, 0.34])
+
+
 def smooth(t):
     t = np.clip(t, 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -2066,8 +2083,8 @@ def write(V):
         if lamp:
             for nm_ in lamp_names:
                 l2 = dict(lamp)
-                night_ = mo["id"] in ("time_night", "time_moon")      # at night the lamps pool on the boards and the boats (visual_findings)
-                l2["intensity"] = round(float(l2.get("intensity", 0)) * (1.1 if night_ else 0.55), 3)
+                night_ = mo["id"] in ("time_night", "time_moon")      # the lamps pool softly; more washed the walls beside them to white
+                l2["intensity"] = round(float(l2.get("intensity", 0)) * 0.42, 3)
                 l2["range"] = 10 if night_ else 7
                 l2["color"] = [1, 0.66, 0.34]
                 new[nm_] = l2
@@ -2075,6 +2092,8 @@ def write(V):
             new["n3"] = dict(new["n3"], intensity=2.4 if mo["id"] == "time_night" else 3.0, color=[0.66, 0.76, 1.0])
             new["n5"] = dict(new["n5"], intensity=1.3 if mo["id"] == "time_night" else 1.7, color=[0.34, 0.44, 0.74])
         mo["lights"] = new
+        if mo["id"] in WEATHER:      # the garden's rain is a golden-hour rain; a sea village in weather is slate and pewter
+            weather(mo)
         moods.append(mo)
     # the dark sea bed under the whole bay (the water itself is a shader plane built at run time)
     g.box("sea_bed", 100, SEA - 7.1, 1150, 3000, 0.2, 2500, [0x15 / 255, 0x20 / 255, 0x24 / 255])
