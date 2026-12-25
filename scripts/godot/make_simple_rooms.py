@@ -63,7 +63,7 @@ ROOMS = {
                ("rope coil", 0.9, 4.4, 0.8, 0.8, 0.4, "#a08a5a", 0), ("lockers", 0.4, 2.2, 0.5, 2.2, 1.6, "#5a4630", 0),
                ("workbench", 5.2, 0.5, 2.0, 0.7, 0.9, "#7a5a38", 0),
                ("bench", 6.65, 3.5, 0.5, 1.6, 0.5, "#a88060", 0)],
-        seats=[(6.65, 3.5, "sit on the sea bench", "Warm planks, the hull ticking as it bobs, and the open slip full of grey sea. Move to get up.")]),
+        seats=[("sit on the sea bench", 6.62, 3.5, 0.51, 1.5708, "Warm planks, the hull ticking as it bobs, and the open slip full of grey sea. Move to get up.")]),   # on the cushion, facing west over the slip
     "post-room": dict(title="The Post Room", where="Beside the Entrance Hall", W=4.5, D=4.0, H=3.0,
         intro="Pigeonholes to the ceiling, a scale, and a stack of parcels tied in string.",
         floor="#6a4a34", wall="#a08a68", light="#ffc878",
