@@ -23,3 +23,8 @@ dining-hall, entrance-hall, greenhouse, library (night) and elenwes-room, kitche
 
 ## Not covered yet
 Per-room furniture and seat checks (use `--wingtest`), the bath scene and rooftops (separate scenes), and Corvain interiors. The runner takes 4 fixed views per room; add `sheets` entries to `docs/visual_manifest.json` for a closer look.
+
+## Motion pass, castle rooms A to F (25 Dec 2026)
+`python3 scripts/godot/motion_check.py --rooms <ids>` turns round in a few places of each room and paints flicker (cyan) and depth fighting (magenta) on a contact sheet. Its flags also fire on mortar lines, rain, flames and people moving, so read the sheet.
+- FIXED: attic and bindery washed to flat cream; copyists' chute and dungeon archive nearly black; the cove lamp's glass ring ran straight across eye height; the boathouse sea was a flat teal sheet.
+- Open: rooms with no moods never have their kit's exposure applied (they all render at 1.0). East Hall times out in the software renderer. Walk audit: you can stand a few centimetres into wall seats and rails (bell gallery, cloister walk).
