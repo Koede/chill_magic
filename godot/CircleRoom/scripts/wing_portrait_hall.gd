@@ -65,6 +65,12 @@ func setup(r: Node3D) -> void:
 	_runner()
 	_furniture()
 	_flush()
+	# the lamps hang in open air over the runner: their shadows only ever drew a black disc under each
+	for name in room.nodes:
+		if str(name).begins_with("n_lamp"):
+			for l in room.nodes[name].get_children():
+				if l is OmniLight3D:
+					l.shadow_enabled = false
 	print("portrait hall: dressed, %d cells blocked" % blocked)
 
 # ---------------------------------------------------------------- the old hall, put away
@@ -488,6 +494,7 @@ func _lamps() -> void:
 	for m in all:
 		if str(m.name).begins_with("glow_p"):
 			m.mesh = bell
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # it hangs right under its own light
 
 # ---------------------------------------------------------------- runner
 
