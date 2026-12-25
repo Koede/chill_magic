@@ -29,20 +29,21 @@ func build() -> void:
 		state.have = []
 	state.ground = int(state.get("ground", 0))
 	state.fish = int(state.get("fish", 0))
-	var rock := mat(Color(0.22, 0.25, 0.25), 0.95)
-	water = box(root, Vector3(7.0, 0.05, 2.9), mat(Color(0.1, 0.45, 0.4), 0.05, 0.0, 0.35, 0.72), Vector3(3.5, -0.3, 4.6))
-	box(root, Vector3(7.0, 1.0, 2.9), mat(Color(0.03, 0.1, 0.1), 0.9), Vector3(3.5, -1.0, 4.6))
+	var rock := _shade("cave_rock")
+	_cave(rock)
+	water = box(root, Vector3(7.0, 0.05, 2.9), _shade("cave_water"), Vector3(3.5, -0.3, 4.6))
+	box(root, Vector3(7.0, 1.0, 2.9), mat(Color(0.02, 0.07, 0.07), 0.9), Vector3(3.5, -1.4, 4.6))
 	lamp(root, Vector3(3.5, 0.2, 4.8), Color(0.3, 0.9, 0.7), 1.2, 5.0)      # green light coming up through the water
-	lamp(root, Vector3(3.5, 1.6, 5.8), Color(0.7, 0.85, 0.9), 0.7, 5.0)      # the cave mouth
-	for k in 7:      # an irregular edge
-		ball(root, 0.3 + (k % 3) * 0.1, rock, Vector3(0.4 + k * 1.05, 0.0, 3.25 + (k % 2) * 0.12), Vector3(1.4, 0.6, 1.0))
-	ball(root, 0.55, rock, Vector3(6.3, -0.15, 3.75), Vector3(1.5, 0.6, 1.1))      # the hauling-out rock
+	mouth_light = lamp(root, Vector3(3.5, 1.6, 5.5), Color(0.7, 0.85, 0.9), 1.0, 6.0)      # the cave mouth
+	for k in 7:      # an irregular edge (kept low: the sitter's boots hang over it)
+		_boulder(rock, Vector3(0.4 + k * 1.05, -0.22, 3.2 + (k % 2) * 0.1), Vector3(0.62, 0.22 + (k % 3) * 0.04, 0.36), k)
+	_boulder(rock, Vector3(6.3, -0.15, 3.75), Vector3(0.82, 0.34, 0.6), 11)      # the hauling-out rock
 	# three slates on ropes
 	for k in 3:
 		var len := 0.75 - k * 0.2
 		var x := 2.3 + k * 0.7
 		rod(root, Vector3(x, 3.0, 2.7), Vector3(x, 1.5 + len * 0.5 + k * 0.1, 2.7), 0.008, mat(Color(0.6, 0.5, 0.35), 0.9))
-		stones.append(box(root, Vector3(0.16, len, 0.04), mat(Color(0.3, 0.33, 0.38), 0.6), Vector3(x, 1.5 + k * 0.1, 2.7)))
+		stones.append(box(root, Vector3(0.16, len, 0.04), mat(Color(0.32, 0.38, 0.44), 0.5), Vector3(x, 1.5 + k * 0.1, 2.7)))
 	# eleven left boots, each chalked with a year
 	for k in 11:
 		box(root, Vector3(0.1, 0.22, 0.24), mat(Color.from_hsv(0.08, 0.3, 0.2 + (k % 3) * 0.06), 0.8), Vector3(0.22, 0.11, 0.8 + k * 0.2))
@@ -50,7 +51,7 @@ func build() -> void:
 	shelf = Node3D.new()
 	root.add_child(shelf)
 	for k in 30:
-		box(root, Vector3(0.2, 0.2, 0.02), mat(Color(0.12, 0.13, 0.13), 0.9), _niche(k) + Vector3(0, 0, -0.06))
+		box(root, Vector3(0.2, 0.2, 0.02), mat(Color(0.3, 0.31, 0.29), 0.9), _niche(k) + Vector3(0, 0, -0.06))
 	gift = ball(root, 0.07, mat(Color(0.9, 0.8, 0.5), 0.4, 0.0, 0.8), Vector3(4.6, 0.08, 2.9))
 	gift.visible = state.has("held")
 	seal = _seal(1.0)
@@ -60,6 +61,159 @@ func build() -> void:
 	_shelves()
 	found("Found the Seal Slip under the Boathouse. Something sleek in the water is watching you.")
 	later(1.5, func(): say("High tide. A grey whiskered head comes up out in the green and looks at you, then at the herring bucket, then at you." if _high() else "Low tide. On the flat rock, a seal is asleep, upside down, with every sign of satisfaction.", 5.0))
+
+# ------------------------------------------------------------------ the cave itself (25 Dec 2026)
+# The generated shell was a cream plaster box. Now: craggy wet rock with the water's green light crawling over it, a
+# rock roof over the ledge, the boathouse's own floorboards over the water (lamplight in the cracks) on weedy piles,
+# and the cave mouth open to the cove, with Gull Rock Light out in it.
+
+var view: ShaderMaterial
+var mouth_light: OmniLight3D
+var noise := FastNoiseLite.new()
+
+func _shade(n: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % n)
+	return m
+
+func light_scale(n: String) -> float:
+	return 0.5 if n == "n_hemi" else 1.0
+
+func _cave(rock: ShaderMaterial) -> void:
+	noise.seed = 77
+	noise.frequency = 1.0
+	for m in room.find_children("*", "MeshInstance3D", true, false):
+		var nm := str(m.name)
+		if nm.begins_with("n_wall_") or nm.begins_with("n_floor") or nm.begins_with("n_ceiling") or nm.begins_with("skirt_") or nm.begins_with("cornice_"):
+			m.visible = false
+			m.set_meta("aim_hidden", true)
+		elif nm.begins_with("prop_niche_wall"):
+			m.material_override = rock
+	# north: clear of the hatch you came by and of the niches
+	_sheet(rock, Vector3(0, -0.1, 0), Vector3(7, 0, 0), Vector3(0, 3.1, 0), Vector3(0, 0, 1), 44, 22, func(p: Vector3) -> float:
+		if (p.x < 1.65 and p.x > 0.35 and p.y < 1.3) or (p.x > 3.05 and p.x < 5.75 and p.y > 0.25 and p.y < 1.85):
+			return -0.02
+		return _bump(p, 0.3))
+	# west (the boots stand along it) and east
+	_sheet(rock, Vector3(0, -1.6, 0), Vector3(0, 0, 6), Vector3(0, 4.6, 0), Vector3(1, 0, 0), 38, 32, func(p: Vector3) -> float:
+		return _bump(p, 0.06 if p.y < 0.45 and p.z < 3.1 else 0.36))
+	_sheet(rock, Vector3(7, -1.6, 0), Vector3(0, 0, 6), Vector3(0, 4.6, 0), Vector3(-1, 0, 0), 38, 32, func(p: Vector3) -> float:
+		return _bump(p, 0.45))
+	# south: the mouth, a ragged arch onto the cove
+	_sheet(rock, Vector3(0, -1.6, 6), Vector3(7, 0, 0), Vector3(0, 4.6, 0), Vector3(0, 0, -1), 56, 40, func(p: Vector3) -> float:
+		return _bump(p, 0.5), func(p: Vector3) -> bool:
+		var x := (p.x - 3.45) / 2.35
+		return absf(x) < 1.0 and p.y < 2.45 * sqrt(1.0 - x * x * x * x) - 0.15 + noise.get_noise_2d(p.x * 1.9, p.y * 1.9) * 0.45)
+	view = _shade("cave_view")
+	box(root, Vector3(7.4, 4.4, 0.02), view, Vector3(3.5, 0.4, 6.06)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the ledge and its face down into the water
+	_sheet(rock, Vector3(0, 0, 0), Vector3(7, 0, 0), Vector3(0, 0, 3.15), Vector3(0, 1, 0), 48, 22, func(p: Vector3) -> float:
+		return noise.get_noise_2d(p.x * 2.6, p.z * 2.6) * 0.022 - 0.006)
+	_sheet(rock, Vector3(0, -1.2, 3.12), Vector3(7, 0, 0), Vector3(0, 1.2, 0), Vector3(0, 0, 1), 44, 8, func(p: Vector3) -> float:
+		return _bump(p, 0.2) if p.y < -0.05 else 0.0)
+	# the rock roof over the ledge, hanging low at the corners, smooth where the slates' ropes are made fast
+	_sheet(rock, Vector3(0, 3.0, 0), Vector3(7, 0, 0), Vector3(0, 0, 3.4), Vector3(0, -1, 0), 40, 22, func(p: Vector3) -> float:
+		if p.x > 2.0 and p.x < 4.1 and p.z > 2.3:
+			return 0.0
+		var edge: float = clampf(absf(p.x - 3.5) / 3.5, 0.0, 1.0)
+		return _bump(p, 0.25 + 0.4 * edge * edge))
+	_boathouse_above()
+
+## how far the rock stands proud at p: broad shoulders and small facets
+func _bump(p: Vector3, depth: float) -> float:
+	var n := noise.get_noise_3d(p.x * 1.1, p.y * 1.6, p.z * 1.1) * 0.9 + noise.get_noise_3d(p.x * 3.7 + 9.0, p.y * 3.7, p.z * 3.7) * 0.45
+	return clampf(0.5 + n, 0.04, 1.0) * depth
+
+## a faceted sheet of rock from `o`, spanning `u` and `v`, pushed along `out` by depth(p); `hole(p)` leaves cells out
+func _sheet(m: Material, o: Vector3, u: Vector3, v: Vector3, out: Vector3, nu: int, nv: int, depth: Callable, hole := Callable()) -> void:
+	var pts := []
+	for j in nv + 1:
+		for i in nu + 1:
+			var p: Vector3 = o + u * (float(i) / nu) + v * (float(j) / nv)
+			pts.append(p + out * float(depth.call(p)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)      # flat facets: broken stone, not dough
+	var flip := u.cross(v).dot(out) > 0.0      # Godot's front faces wind clockwise
+	for j in nv:
+		for i in nu:
+			if hole.is_valid() and hole.call(o + u * ((i + 0.5) / nu) + v * ((j + 0.5) / nv)):
+				continue
+			var a := j * (nu + 1) + i
+			var b := a + nu + 1
+			var tris := [a, b, a + 1, a + 1, b, b + 1] if flip else [a, a + 1, b, a + 1, b + 1, b]
+			for k in tris:
+				st.add_vertex(pts[k])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = m
+	root.add_child(mi)
+
+func _boulder(m: Material, at: Vector3, r: Vector3, seed_: int) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	var rings := 6
+	var sides := 10
+	var pt := func(i: int, j: int) -> Vector3:
+		var th := PI * j / rings
+		var ph := TAU * (i % sides) / sides
+		var d := Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph))
+		var k := 1.0 if j == 0 or j == rings else 1.0 + noise.get_noise_3d(d.x * 2.0 + seed_, d.y * 2.0, d.z * 2.0) * 0.55
+		return at + d * r * k
+	for j in rings:
+		for i in sides:
+			for c in [[i, j], [i + 1, j], [i, j + 1], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+				st.add_vertex(pt.call(c[0], c[1]))
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = m
+	root.add_child(mi)
+
+## the boathouse from underneath: boards with lamplight in the cracks, joists, and the piles going down into the green
+func _boathouse_above() -> void:
+	var wood := mat(Color(0.14, 0.1, 0.07), 0.85)
+	var board := mat(Color(0.2, 0.14, 0.09), 0.9)
+	var crack := mat(Color(1.0, 0.68, 0.34), 1.0, 0.0, 1.6)
+	box(root, Vector3(7.0, 0.01, 2.7), crack, Vector3(3.5, 3.06, 4.65)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var z := 3.3
+	var k := 0
+	while z < 6.0:
+		var w := 0.24 + 0.05 * (k % 3)
+		box(root, Vector3(7.0, 0.06, w), board, Vector3(3.5, 3.0 + 0.008 * (k % 2), z + w / 2.0))
+		z += w + 0.022
+		k += 1
+	for x in [0.85, 2.45, 4.45, 6.15]:
+		box(root, Vector3(0.14, 0.2, 2.8), wood, Vector3(x, 2.87, 4.6))
+	box(root, Vector3(7.0, 0.22, 0.18), wood, Vector3(3.5, 2.86, 3.32))
+	var barnacle := mat(Color(0.55, 0.55, 0.5), 0.8)
+	var kelp := mat(Color(0.09, 0.2, 0.1), 0.35)
+	var i := 0
+	for p in [Vector2(0.85, 4.1), Vector2(6.15, 4.4), Vector2(1.45, 5.45), Vector2(5.6, 5.4)]:
+		var top := Vector3(p.x, 2.85, p.y)
+		var lean := Vector3(0.06 if i % 2 == 0 else -0.05, 0.0, 0.03)
+		rod(root, Vector3(p.x, -1.6, p.y) + lean, top, 0.12, wood)
+		for b in 16:
+			var a := b * 2.4
+			var y := -0.42 + (b % 5) * 0.09
+			ball(root, 0.018 + (b % 3) * 0.008, barnacle, Vector3(p.x + lean.x * (2.85 - y) / 4.45 + cos(a) * 0.12, y, p.y + lean.z + sin(a) * 0.12))
+		for b in 5:
+			var a := b * 1.37 + i
+			box(root, Vector3(0.035, 0.3 + (b % 3) * 0.12, 0.008), kelp, Vector3(p.x + lean.x + cos(a) * 0.135, -0.14, p.y + lean.z + sin(a) * 0.135)).rotation.y = -a + PI / 2.0
+		i += 1
+	lamp(root, Vector3(3.5, 2.55, 4.3), Color(1.0, 0.72, 0.42), 0.9, 4.5)
+	# a boat lantern hung over the ledge, so the niches and the bucket can be seen by
+	var iron := mat(Color(0.08, 0.07, 0.06), 0.5, 0.4)
+	var at := Vector3(4.5, 2.15, 1.25)
+	rod(root, Vector3(at.x, 2.95, at.z), at + Vector3(0, 0.16, 0), 0.006, iron)
+	for y in [-0.13, 0.13]:
+		box(root, Vector3(0.2, 0.035, 0.2), iron, at + Vector3(0, y, 0))
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		rod(root, at + Vector3(c.x * 0.08, -0.13, c.y * 0.08), at + Vector3(c.x * 0.08, 0.13, c.y * 0.08), 0.008, iron)
+	ball(root, 0.055, mat(Color(1.0, 0.72, 0.36), 1.0, 0.0, 3.0), at, Vector3(0.8, 1.3, 0.8)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamp(root, at + Vector3(0, -0.22, 0), Color(1.0, 0.68, 0.36), 1.3, 4.5)
 
 func _seal(s: float) -> Node3D:
 	var n := Node3D.new()
@@ -176,7 +330,22 @@ func _bring() -> void:
 	save()
 	labels()
 
+func _sky() -> void:
+	if view == null:
+		return
+	var h := hour()
+	var day := clampf(minf(h - 5.0, 20.5 - h) / 2.5, 0.0, 1.0)
+	var dusk := maxf(0.0, 1.0 - minf(absf(h - 6.3), absf(h - 19.2)) / 1.4)
+	var kind := weather()
+	var rain := 1.0 if kind == "storm" else (0.65 if kind.begins_with("rain") or kind == "drizzle" else 0.0)
+	view.set_shader_parameter("day", day)
+	view.set_shader_parameter("dusk", dusk * (1.0 - rain))
+	view.set_shader_parameter("rain", rain)
+	mouth_light.light_color = Color(0.35, 0.45, 0.75).lerp(Color(0.75, 0.88, 0.92), day).lerp(Color(1.0, 0.6, 0.4), dusk * 0.7)
+	mouth_light.light_energy = 0.5 + day * 0.9
+
 func tick(dt: float) -> void:
+	_sky()
 	var high := _high()
 	water.position.y = lerpf(water.position.y, -0.12 if high else -0.5, 0.01)
 	if dive >= 0.0:
