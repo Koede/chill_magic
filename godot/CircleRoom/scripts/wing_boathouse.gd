@@ -137,7 +137,7 @@ var _water_m: ShaderMaterial
 func _water(a: Vector3, b: Vector3) -> void:
 	if _water_m == null:
 		_water_m = ShaderMaterial.new()
-		_water_m.shader = load("res://shaders/sea_water.gdshader")
+		_water_m.shader = load("res://shaders/corvain_sea.gdshader")      # the long swell, so it is not a flat teal sheet
 		for k in ["n1", "n2"]:
 			var nt := NoiseTexture2D.new()
 			var fn := FastNoiseLite.new()
@@ -153,7 +153,10 @@ func _water(a: Vector3, b: Vector3) -> void:
 		_water_m.set_shader_parameter("shallow", Color(0.17, 0.36, 0.37))
 		_water_m.set_shader_parameter("deep", Color(0.03, 0.11, 0.13))
 		_water_m.set_shader_parameter("scale", 0.7)
-		_water_m.set_shader_parameter("strength", 0.7)
+		_water_m.set_shader_parameter("strength", 0.9)
+		_water_m.set_shader_parameter("foam", 0.12)
+		_water_m.set_shader_parameter("haze_from", 14.0)      # it pales toward the far sky instead of ending on a ruled line
+		_water_m.set_shader_parameter("haze_to", 90.0)
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(b.x - a.x, b.z - a.z)
