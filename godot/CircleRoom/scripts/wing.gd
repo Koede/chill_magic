@@ -147,6 +147,10 @@ const STEPS := {"observatory": ["foley/footstep_fir_%d", 4], "library": ["foley/
 const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 	"court": {"exposure": 0.68, "light": 0.8, "ambient": 0.9}, "library": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}, "halls": {"exposure": 0.8, "light": 1.0, "ambient": 1.4}}
 
+## Rooms that washed to flat cream or sank to black (seen turning round in them, 25 Dec). Only for rooms with no moods: their
+## exposure is otherwise the tone mapper's plain 1.0, since nothing ever applies data.start or the kit's to them.
+const ROOM_EXPOSURE := {"attic": 0.7, "bindery": 0.6, "copyists-chute": 1.9, "dungeon-archive": 1.8}
+
 const COZY_LAMP := Color(1.0, 0.78, 0.55)
 
 static var checking := false
@@ -325,6 +329,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/npc_shots.gd").new())       # pictures of the residents here (dev tool)
 	if Slot.has(self, "--visualshots"):
 		add_child(load("res://scripts/visual_shots.gd").new())    # fixed views at set moods for scripts/godot/visual_check.py (dev tool)
+	if Slot.has(self, "--motion"):
+		add_child(load("res://scripts/motion_shots.gd").new())    # turns in a few places, for flicker and depth fighting (dev tool)
 	if Slot.has(self, "--fpslog"):
 		add_child(load("res://scripts/perf_log.gd").new())        # frame rate from the dearest places (dev tool)
 	if Slot.has(self, "--arrivalscan"):
@@ -428,6 +434,7 @@ func _environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_white = 6.0
+	env.tonemap_exposure = ROOM_EXPOSURE.get(id, 1.0)
 	env.ssao_enabled = true
 	env.ssao_radius = 0.5
 	env.glow_enabled = true

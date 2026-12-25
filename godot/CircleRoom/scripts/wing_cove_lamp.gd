@@ -32,8 +32,8 @@ func build() -> void:
 	lens = Node3D.new()
 	lens.position = C
 	root.add_child(lens)
-	for k in 7:      # the stacked rings of star-glass
-		ring(lens, 1.62, 0.07, glass, Vector3(0, 0.5 + k * 0.38, 0))
+	for k in 7:      # the stacked rings of star-glass, spaced so your eye (1.6 m) looks out between two, not along one
+		ring(lens, 1.62, 0.05, glass, Vector3(0, 0.66 + k * 0.38, 0))
 	for k in 8:
 		var a := k * TAU / 8.0
 		rod(lens, Vector3(sin(a) * 1.6, 0.3, cos(a) * 1.6), Vector3(sin(a) * 1.6, 3.0, cos(a) * 1.6), 0.02, brass)
