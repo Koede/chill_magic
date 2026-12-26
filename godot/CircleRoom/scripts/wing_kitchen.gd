@@ -4,12 +4,16 @@ extends Node
 ## where they are until you charm them again. A spoon is two centimetres wide and never still, so each carries a larger
 ## unseen shape to aim at.
 
+const MOVERS := ["n43", "n76", "n218", "n219", "n305", "n362"]      # what swings, slides and lowers
+
 var room: Node3D
 var resting := {}      # node id -> its sway, kept aside while the spoons rest
 
 func setup(r: Node3D) -> void:
 	room = r
 	hide_aim_boxes()
+	for n in MOVERS:      # before the sight check gathers the room's solids (a few frames in), or their old places stay solid
+		_unsolid(n)
 	var i := spoons_thing()
 	if i < 0:
 		return
@@ -51,7 +55,65 @@ func spoons_thing() -> int:
 			return i
 	return -1
 
+## The things the web kitchen moved in its own code, which the export has no movement for: the hatch, the crane, the table
+## leaves, the herb rack, the dresser over the servants' stair, and Pip.
+func _move(node: String, prop: String, to, secs: float) -> void:
+	var n = room.nodes.get(node)
+	if n == null:
+		return
+	room.create_tween().tween_property(n, prop, to, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _unsolid(node: String) -> void:
+	var n = room.nodes.get(node)
+	if n != null:
+		for m in n.find_children("*", "MeshInstance3D", true, false) + [n]:
+			m.set_meta("sight_skip", true)
+
+func _rack(y: float) -> void:
+	var rack = room.nodes.get("n305")
+	if rack == null:
+		return
+	_move("n305", "position:y", y, 1.6)
+	for c in rack.get_children():      # the two ropes pay out from the pulley rail at 4.05
+		if c is Node3D and absf(absf(c.position.x) - 1.7) < 0.01:
+			var t := room.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			t.tween_property(c, "scale:y", 4.05 - y, 1.6)
+			t.tween_property(c, "position:y", (4.05 - y) / 2.0, 1.6)
+
+func _purr() -> void:
+	var cat = room.nodes.get("n356")
+	if cat == null:
+		return
+	var t := room.create_tween()
+	t.tween_property(cat, "scale", Vector3(1.08, 1.22, 1.08), 0.5).set_trans(Tween.TRANS_SINE)      # a long stretch
+	for k in 14:      # and the purr, which you can see
+		t.tween_property(cat, "scale:y", 1.05 if k % 2 == 0 else 0.97, 0.12)
+	t.tween_property(cat, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_SINE)
+
 func used(i: int, step: Dictionary) -> void:
+	match str(step.label):
+		"slide the serving hatch up":
+			_move("n43", "position:y", 2.45, 1.0)
+		"slide the serving hatch shut":
+			_move("n43", "position:y", 1.45, 1.0)
+		"swing the big pot out of the fire":
+			_move("n76", "rotation:y", -0.95, 1.6)
+		"swing the pot back over the fire":
+			_move("n76", "rotation:y", 0.0, 1.6)
+		"pull out the table leaves for a feast":
+			_move("n218", "position", Vector3(-2.35, 0.76, 0), 1.4)
+			_move("n219", "position", Vector3(2.35, 0.76, 0), 1.4)
+		"push the table leaves in":
+			_move("n218", "position", Vector3(-1.45, 0.72, 0), 1.4)
+			_move("n219", "position", Vector3(1.45, 0.72, 0), 1.4)
+		"lower the herb rack on its pulley":
+			_rack(1.9)
+		"haul the herb rack back up":
+			_rack(3.3)
+		"pull the dresser out from the wall":
+			_move("n362", "rotation:y", -1.15, 1.6)
+		"stroke Pip":
+			_purr()
 	var label := str(room.data.ix[i].label)
 	if not label.contains("spoons"):
 		return

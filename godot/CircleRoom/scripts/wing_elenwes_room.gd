@@ -48,6 +48,10 @@ func _hollow_wardrobe() -> void:
 	_box(ward, Vector3(0.3, 0.025, 0), Vector3(0.04, 0.05, 1.27), trim, "wardrobe frame foot")
 	_box(ward, Vector3(0.3, 1.06, -0.61), Vector3(0.04, 2.12, 0.05), trim, "wardrobe frame west")
 	_box(ward, Vector3(0.3, 1.06, 0.61), Vector3(0.04, 2.12, 0.05), trim, "wardrobe frame east")
+	for c in ["n87", "n89"]:      # nor are the lace curtains, which gather to the ends of their rail
+		var lace = room.nodes.get(c)
+		if lace != null:
+			lace.set_meta("sight_skip", true)
 	# the doors have no movement in the export (the web swings them in code): they are not a wall to the sight check once they swing
 	for h in HINGES:
 		var n = room.nodes.get(h[0])
@@ -174,6 +178,8 @@ func used(i: int, step: Dictionary) -> void:
 			_swing(false, 0.8)
 		"push the back panel":
 			_slide(1.0)
+	if str(step.label).begins_with("draw the lace curtains"):
+		_curtains(str(step.label) == "draw the lace curtains back")
 	if furniture != null:
 		match str(step.label):
 			"swing out the tea tray", "slide out the tea tray":
@@ -213,6 +219,17 @@ func open_ways(_check) -> void:
 			if str(room.labels[k]) == "fold the bureau down into a desk":
 				room.use(k)
 	await room.get_tree().create_timer(1.8).timeout
+
+## the two lace curtains gather to their ends of the rail (web/elenwes-room/room.js), and hang out again
+func _curtains(back: bool) -> void:
+	for pair in [["n87", -1.0], ["n89", 1.0]]:
+		var m = room.nodes.get(pair[0])
+		if m == null:
+			continue
+		var g: Node3D = m.get_parent()
+		var t := room.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		t.tween_property(g, "scale:x", 0.22 if back else 1.0, 0.9)
+		t.tween_property(g, "position:x", 2.1 + float(pair[1]) * (0.86 if back else 0.38), 0.9)
 
 func _swing(open: bool, secs: float) -> void:
 	for h in HINGES:
