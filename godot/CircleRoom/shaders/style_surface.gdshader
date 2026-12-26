@@ -187,19 +187,53 @@ void fragment() {
 		col = mix(col, tint2 * (0.8 + 0.4 * vnoise(uv * 14.0)), mm);
 		h = b.x;
 		r = mix(rough, 1.0, mm);
-	} else if (grain == 5) {     // woven living vine
-		vec2 p = vec2(uv.x + uv.y, uv.x - uv.y) * 2.6;
-		vec2 c = floor(p);
-		vec2 f = fract(p);
-		float over = mod(c.x + c.y, 2.0);
-		float a = sin(f.x * 3.14159);
-		float b2 = sin(f.y * 3.14159);
-		float band = mix(a * (0.55 + 0.45 * b2), b2 * (0.55 + 0.45 * a), over);
-		col = mix(tint * 0.42, tint, band);
-		vec3 v = voro(uv * 7.0);
-		float leaf = step(0.62, v.y) * smoothstep(0.42, 0.25, v.z);
-		col = mix(col, tint2 * (0.8 + 0.5 * v.y), leaf);
-		h = band + leaf * 0.6;
+	} else if (grain == 5) {     // living vine: two layers of almond leaves over twisting woody stems
+		float aa = length(fwidth(uv)) * 9.0;
+		float twist = uv.x * 1.7 + 0.42 * sin(uv.y * 2.3 + uv.x * 0.9) + 0.25 * vnoise(uv * 2.0);
+		float twist2 = uv.x * 1.1 - uv.y * 0.55 + 0.3 * sin(uv.y * 3.7);
+		float stem = max(smoothstep(0.09, 0.03, abs(fract(twist) - 0.5)), smoothstep(0.06, 0.02, abs(fract(twist2) - 0.5)));
+		col = mix(tint * 0.2, vec3(0.16, 0.11, 0.07), stem * 0.85);
+		h = stem * 0.35;
+		for (int layer = 0; layer < 2; layer++) {
+			float fl = float(layer);
+			vec2 p = uv * (8.0 - fl * 1.3) + vec2(fl * 7.3, fl * 3.1);
+			vec2 i = floor(p);
+			vec2 f = fract(p);
+			float top = -1.0;
+			for (int y = -1; y <= 1; y++) {
+				for (int x = -1; x <= 1; x++) {
+					vec2 g = vec2(float(x), float(y));
+					vec2 o = h22(i + g + fl * 19.0);
+					float pri = h21(i + g + 5.1 + fl);
+					if (pri < top || (fl > 0.5 && o.y > 0.78)) { continue; }
+					vec2 d = f - g - (o * 0.7 + 0.15);
+					float an = -1.57 + (h21(i + g + 9.3) - 0.5) * 2.6;      // leaves hang, each a little its own way
+					vec2 q = vec2(cos(an) * d.x + sin(an) * d.y, cos(an) * d.y - sin(an) * d.x);
+					float len = 0.62 + 0.22 * o.x;
+					float u = q.x / len;
+					float wide = 0.36 * (1.0 - u * u) * (1.0 - 0.3 * u);
+					float inside = smoothstep(-aa * 0.5, aa * 0.5 + 0.02, wide - abs(q.y)) * step(abs(u), 1.0);
+					if (inside > 0.5) {
+						top = pri;
+						vec3 lc = mix(tint * 0.8, tint2 * 0.62, step(0.8, o.x) * 0.8 + pri * 0.25);
+						float rib = smoothstep(0.05, 0.015, abs(q.y)) * (1.0 - abs(u));
+						float side = q.y > 0.0 ? 1.08 : 0.84;
+						col = lc * side * (0.62 + 0.38 * fl) * (0.82 + 0.3 * (u * 0.5 + 0.5)) + tint2 * rib * 0.18;
+						h = 0.45 + 0.35 * fl + 0.2 * (1.0 - abs(q.y) / max(wide, 0.01));
+						r = 0.55;
+					}
+				}
+			}
+		}
+		vec3 v = voro(uv * 2.3);      // here and there a little star of blossom
+		if (v.y > 0.8) {
+			vec2 p = uv * 2.3;
+			float bloom = smoothstep(0.11, 0.075, v.z * (1.0 + 0.3 * sin(atan(fract(p.y) - 0.5, fract(p.x) - 0.5) * 5.0)));
+			col = mix(col, accent, bloom);
+			em = bloom * 0.16;
+		}
+		col = mix(col, tint * 0.62, smoothstep(0.6, 1.6, aa));
+		col *= 0.82 + 0.36 * mott;
 	} else if (grain == 6) {     // trowelled plaster, tea-stained with age
 		col = tint * (0.93 + 0.12 * mott);
 		col *= 0.98 + 0.05 * vnoise(vec2(uv.x * 5.0, uv.y * 1.4));
