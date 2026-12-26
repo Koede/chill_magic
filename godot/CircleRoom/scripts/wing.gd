@@ -163,6 +163,7 @@ var nodes := {}
 var player: Camera3D
 var extra: Node
 var seats: Node3D      # sitting down, and who comes to see you (seats.gd)
+var close_look: Node3D    # "look at" and "read" lean you in (close_look.gd)
 var touches: Node3D    # small things that happen where you touch them (touches.gd)
 var style: Node3D      # the building style this room was made in (scripts/style.gd; null with --nostyle)
 var env: Environment
@@ -266,6 +267,9 @@ func _ready() -> void:
 	touches = preload("res://scripts/touches.gd").new()
 	add_child(touches)
 	touches.setup(self)
+	close_look = preload("res://scripts/close_look.gd").new()
+	add_child(close_look)
+	close_look.setup(self)
 	if extra != null:
 		add_child(extra)
 		extra.setup(self)
@@ -987,6 +991,8 @@ func use(i: int) -> void:
 	preload("res://scripts/spell_sources.gd").on_use(self, i)      # a book, a board or a teacher may teach you a spell
 	# some things a room's own code works out afresh each time (brewing, herb beds)
 	if extra != null and extra.has_method("owns") and extra.owns(i):
+		if close_look != null and busy(i) == false:
+			close_look.used(i, {"label": labels[i], "lights": [], "tracks": [], "events": []})
 		extra.take(i)
 		return
 	var k: int = cursor[i]
@@ -1009,6 +1015,8 @@ func use(i: int) -> void:
 	plays.append(play)
 	if touches != null:
 		touches.used(i, step)
+	if close_look != null:
+		close_look.used(i, step)
 	if extra != null and extra.has_method("used"):
 		extra.used(i, step)
 	player.follow(i, step, play)
