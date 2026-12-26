@@ -4,12 +4,16 @@ extends Node
 ## where they are until you charm them again. A spoon is two centimetres wide and never still, so each carries a larger
 ## unseen shape to aim at.
 
+const MOVERS := ["n43", "n76", "n218", "n219", "n305", "n362"]      # what swings, slides and lowers
+
 var room: Node3D
 var resting := {}      # node id -> its sway, kept aside while the spoons rest
 
 func setup(r: Node3D) -> void:
 	room = r
 	hide_aim_boxes()
+	for n in MOVERS:      # before the sight check gathers the room's solids (a few frames in), or their old places stay solid
+		_unsolid(n)
 	var i := spoons_thing()
 	if i < 0:
 		return
@@ -57,9 +61,13 @@ func _move(node: String, prop: String, to, secs: float) -> void:
 	var n = room.nodes.get(node)
 	if n == null:
 		return
-	for m in n.find_children("*", "MeshInstance3D", true, false) + [n]:
-		m.set_meta("sight_skip", true)      # it has left where the sight check remembers it
 	room.create_tween().tween_property(n, prop, to, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+func _unsolid(node: String) -> void:
+	var n = room.nodes.get(node)
+	if n != null:
+		for m in n.find_children("*", "MeshInstance3D", true, false) + [n]:
+			m.set_meta("sight_skip", true)
 
 func _rack(y: float) -> void:
 	var rack = room.nodes.get("n305")
