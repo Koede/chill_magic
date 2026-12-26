@@ -230,7 +230,7 @@ func _give() -> void:
 					sfx_soft("foley/footstep_fir_%d" % (k % 4 + 1), -6.0, 0.7)
 					_sparks(p, Color(0.75, 0.66, 0.52, 0.6), 7, 0.1, 1.4, -0.8, 0.0))
 		"gulls":
-			sfx_soft("foghorn_distant", -16.0, 1.0)
+			sfx_soft("../foghorn_distant", -16.0, 1.0)
 			var white := _mat(Color("f2f4f5"), 0.5)
 			var dir := (at - me.position).normalized()
 			var across := dir.cross(Vector3.UP).normalized()
