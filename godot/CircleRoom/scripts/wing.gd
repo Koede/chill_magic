@@ -162,6 +162,8 @@ var tune: Dictionary
 var nodes := {}
 var player: Camera3D
 var extra: Node
+var seats: Node3D      # sitting down, and who comes to see you (seats.gd)
+var touches: Node3D    # small things that happen where you touch them (touches.gd)
 var style: Node3D      # the building style this room was made in (scripts/style.gd; null with --nostyle)
 var env: Environment
 var sky_mat: ShaderMaterial
@@ -258,6 +260,12 @@ func _ready() -> void:
 	player = preload("res://scripts/wing_walk.gd").new()
 	player.room = self
 	add_child(player)
+	seats = preload("res://scripts/seats.gd").new()
+	add_child(seats)
+	seats.setup(self)
+	touches = preload("res://scripts/touches.gd").new()
+	add_child(touches)
+	touches.setup(self)
 	if extra != null:
 		add_child(extra)
 		extra.setup(self)
@@ -992,11 +1000,15 @@ func use(i: int) -> void:
 				break
 	cursor[i] = k + 1
 	var step: Dictionary = t.steps[k]
+	if seats != null:
+		step = seats.seated_step(i, step)      # "sit on the bench" sits you down (seats.gd)
 	var play := {"i": i, "k": k, "step": step, "t": 0.0, "e": 0, "was_labels": {}, "was_enabled": {}, "lights": {}}
 	for l in step.lights:
 		if lights.has(l.n):
 			play.lights[l.n] = lights[l.n].get_meta("energy", 0.0)
 	plays.append(play)
+	if touches != null:
+		touches.used(i, step)
 	if extra != null and extra.has_method("used"):
 		extra.used(i, step)
 	player.follow(i, step, play)
