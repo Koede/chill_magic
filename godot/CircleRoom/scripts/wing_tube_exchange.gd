@@ -141,6 +141,11 @@ func _shut(k: int) -> void:
 		beds.erase(k)
 	var c: MeshInstance3D = corks[k]
 	c.visible = true
+	if c.has_meta("home"):      # back from wherever it popped to
+		if c.has_meta("pop"):
+			(c.get_meta("pop") as Tween).kill()
+		c.rotation = c.get_meta("turned")
+		tw().tween_property(c, "position", c.get_meta("home"), 0.25).set_trans(Tween.TRANS_SINE)
 
 func press(key: String, _i: int) -> void:
 	if key == "all":
@@ -160,7 +165,17 @@ func press(key: String, _i: int) -> void:
 		_shut(old)
 		sfx("foley/drawer_open", -12.0, 2.2)
 	open.append(k)
-	corks[k].visible = false
+	var cork: MeshInstance3D = corks[k]      # out with a pop, tumbling, to swing on its string below the mouth
+	if not cork.has_meta("home"):
+		cork.set_meta("home", cork.position)
+		cork.set_meta("turned", cork.rotation)
+	var home: Vector3 = cork.get_meta("home")
+	var aisle: float = signf(room.player.position.x - home.x)
+	var t := tw()
+	cork.set_meta("pop", t)
+	t.tween_property(cork, "position", home + Vector3(aisle * 0.22, 0.12, 0), 0.14).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(cork, "rotation:x", TAU * 2.0, 0.6)
+	t.tween_property(cork, "position", home + Vector3(aisle * 0.05, -0.28, 0), 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	var l := _line(k)
 	sfx("tea/cup_clink_2", -8.0, 0.7)      # the pop
 	var c: MeshInstance3D = corks[k]

@@ -68,6 +68,9 @@ var solids := []            # [centre, half size, yaw] of what stands on the flo
 var guards := []            # [a, b] rails and walls as lines on the floor
 var landing := PackedVector2Array()
 var gone_down := false
+var ladder: Node3D
+var _ladder_solid := 0
+var _ladder_at := 0.0      # how far it has been rolled from where it was hung
 var _after_castle := false
 
 func setup(r: Node3D) -> void:
@@ -93,7 +96,11 @@ func setup(r: Node3D) -> void:
 	_ceiling()
 	_rail()
 	_bookcases()
+	flush()
+	ladder = Node3D.new()      # its own piece, so it can roll
+	root.add_child(ladder)
 	_ladder()
+	flush_into(ladder)
 	for p in [Vector3(8.1, 2.3, 1.6), Vector3(5.9, 2.3, 0.9), Vector3(1.9, 2.3, 0.9)]:
 		lantern(p.x, p.z, p.y, H)
 	_runner()
@@ -362,7 +369,18 @@ func _ladder() -> void:
 		var f := (k + 0.7) / (steps + 0.4)
 		var p := foot.lerp(top + Vector3(0, -0.06, -0.03), f) + Vector3(x, 0, 0)
 		box(oak, Vector3(0.44, 0.028, 0.1), p, 0.004)
+	_ladder_solid = solids.size()
 	solids.append([Vector2(x, (foot.z + CASE_FRONT) / 2.0 - 0.02), Vector2(0.27, (CASE_FRONT - foot.z) / 2.0 + 0.03), 0.0])
+
+## "roll the ladder along the rail": off down the cases, and back the next time, rumbling on its brass wheels
+func used(_i: int, step: Dictionary) -> void:
+	if str(step.label) != "roll the ladder along the rail" or ladder == null:
+		return
+	_ladder_at = 1.3 if _ladder_at == 0.0 else 0.0
+	room.create_tween().tween_property(ladder, "position:x", _ladder_at, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	room.sfx("foley/drawer_open", 0, -8.0, 0.5)
+	solids[_ladder_solid][0].x = 3.75 + _ladder_at
+	_bake_grid()
 
 # ---------------------------------------------------------------- the reading nook, the runner
 

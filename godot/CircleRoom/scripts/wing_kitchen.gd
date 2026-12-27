@@ -14,6 +14,7 @@ func setup(r: Node3D) -> void:
 	hide_aim_boxes()
 	for n in MOVERS:      # before the sight check gathers the room's solids (a few frames in), or their old places stay solid
 		_unsolid(n)
+	_stand_open.call_deferred()
 	var i := spoons_thing()
 	if i < 0:
 		return
@@ -48,6 +49,12 @@ func hide_aim_boxes() -> void:
 				c.visible = false
 				c.set_meta("aim_hidden", true)
 			stack.append_array(c.get_children())
+
+## the castle remembers the stair behind the dresser was found, and offers it again: so the dresser stands open too
+func _stand_open() -> void:
+	for i in room.data.ix.size():
+		if str(room.data.ix[i].label) == "pull the dresser out from the wall" and str(room.labels[i]).contains("servants") and room.nodes.has("n362"):
+			room.nodes["n362"].rotation.y = -1.15
 
 func spoons_thing() -> int:
 	for i in room.data.ix.size():

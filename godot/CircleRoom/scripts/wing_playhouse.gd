@@ -304,6 +304,8 @@ func press(key: String, _i: int) -> void:
 		_show_choice()
 		save()
 		sfx("castle/clock_tick", -8.0, 1.4)
+		var wheel: Node3D = wheel_marks[["scene", "player", "ending"].find(key)].get_parent()      # it spins and clunks home
+		tw().tween_property(wheel, "rotation:z", wheel.rotation.z - TAU * (1.0 + 1.0 / n), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var now := {"scene": SCENES[state.scene], "player": PLAYERS[state.player], "ending": ENDINGS[state.ending]}[key] as String
 		var what := {"scene": "The backdrop flat rumbles round in its grooves: %s." % now, "player": "In the wings, %s slides to the edge of its runner, ready." % now,
 			"ending": "The ending wheel clicks to %s." % now.to_upper()}[key] as String
