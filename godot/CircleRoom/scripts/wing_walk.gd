@@ -14,6 +14,7 @@ var stride := 0.0
 var target := -1
 var seat := {}        # while sat down or lying: {i, k, view, play}
 var ride := {}        # while a use is moving your eyes: {play, cam, from, mode}
+var lean: Node = null    # close_look.gd while you lean in to a thing
 var held := false:    # a room's own code (the telescope) has the camera
 	set(v):
 		held = v
@@ -276,7 +277,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or room.panel.visible:
 			return
 		if held:
-			room.extra.nudge(e.relative)
+			_holder().nudge(e.relative)
 			return
 		var by: Vector2 = Settings.look(e.relative)      # your look speed, and up and down reversed if you like
 		yaw -= by.x
@@ -314,8 +315,11 @@ func _key(k: Key) -> void:
 		return
 	if held:
 		if k in [KEY_E, KEY_ENTER, KEY_ESCAPE, KEY_BACKSPACE]:
-			room.extra.release()
-		return
+			_holder().release()
+			return
+		if lean == null:
+			return
+		lean.release()      # any other key: stand back, then do what it does
 	if k == KEY_BACKSPACE:
 		room.leave()
 	elif k == KEY_J:
@@ -333,6 +337,10 @@ func _key(k: Key) -> void:
 		pass
 	else:
 		_mood_key(k)
+
+## whoever has your eyes while they are held
+func _holder() -> Node:
+	return lean if lean != null else room.extra
 
 func _mood_key(k: Key) -> void:
 	var name_ := OS.get_keycode_string(k)
@@ -398,10 +406,12 @@ func _ride_camera() -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	_sight_gather()
+	if lean != null and pos != lean.stood:      # moved from outside (a door, a film): you are not leaning any more
+		lean.release()
 	if held:
 		# a controller turns your head, and here your head is the telescope
 		if yaw != held_at.x or pitch != held_at.y:
-			room.extra.nudge(Vector2(held_at.x - yaw, held_at.y - pitch) / Settings.MOUSE)
+			_holder().nudge(Vector2(held_at.x - yaw, held_at.y - pitch) / Settings.MOUSE)
 			yaw = held_at.x
 			pitch = held_at.y
 		target = -1

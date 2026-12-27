@@ -1,0 +1,552 @@
+{
+"look at the window seat": [
+"near",
+"dust",
+"The dent is still faintly warm."
+],
+"look at the embroidery": [
+"near",
+"glint",
+"The newest stitch is one tiny lit window. The needle is still in it."
+],
+"look at the iron bed": [
+"near",
+"dust",
+"A paperback has been shoved, not very far, under the pillow."
+],
+"look at the gift shelf": [
+"near",
+"glint",
+"She has dusted it this morning. An empty shelf."
+],
+"look at the silver hairbrush": [
+"near",
+"glint",
+"A wren is scratched on the back, very small, by a child."
+],
+"look at the well-read novels": [
+"near",
+"paper",
+"One falls open at its favourite page by itself. You close it quickly."
+],
+"read the sister letters": [
+"near",
+"paper",
+"The bottom line has been crossed out twice. You can still read 'happy'."
+],
+"look at the pressed sea-pink": [
+"near",
+"dust",
+"It still smells very slightly of salt."
+],
+"look at the fern": [
+"near",
+"moth",
+"It leans a little further, pretending it is the draught."
+],
+"read the noticeboard": [
+"near",
+"glint",
+"A new card, the ink still wet: 'Found: one new person. Unclaimed. Tea at four.'"
+],
+"look at the unfinished game": [
+"near",
+"knock",
+"The thimble has moved a square. Nobody touched it."
+],
+"read the cookbook behind the oven": [
+"near",
+"paper",
+"In the margin, floury: 'If it floats away, open the window and apologise.'"
+],
+"look at the apron on the hook": [
+"near",
+"dust",
+"In the pocket: a heel of dough, wrapped up and saved."
+],
+"look at the pie on the ledge": [
+"near",
+"moth",
+"The steam smells of rain on warm slate."
+],
+"look at the chipped teacup": [
+"near",
+"glint",
+"The chip catches the light, just where a lip would go."
+],
+"read the recipe cards": [
+"near",
+"paper",
+"A fourth hand has added, very small: 'more'."
+],
+"look at the moonlit honey": [
+"near",
+"glint",
+"It brightens while you watch, as if pleased to be noticed."
+],
+"listen to the singing peas": [
+"near",
+"notes",
+"They reach the end of the tune, go back, and try the hard bit again."
+],
+"look at the fog-salt": [
+"near",
+"glint",
+"A little mist rolls off the lid and curls round your finger."
+],
+"listen to the hives": [
+"near",
+"bees",
+"The hum drops a note. They would like the news after all."
+],
+"look at the small locked trunk": [
+"near",
+"moth",
+"Something small and pale gets out through the keyhole."
+],
+"look at the dress form": [
+"near",
+"knock",
+"It breathes in. You are nearly sure it breathes in."
+],
+"read the bell's name": [
+"near",
+"notes",
+"The bell hums its own name back, very low."
+],
+"look out of the little window": [
+"far",
+"gulls",
+"Something white comes past at your own height, and does not look in."
+],
+"look at the lost books": [
+"near",
+"paper",
+"One slip is blank, and waiting. It has a pencil tied to it."
+],
+"study the red-thread map": [
+"near",
+"thread",
+"A loose end lifts, feels about, and points somewhere new."
+],
+"study the great map": [
+"near",
+"thread",
+"*The red thread tugs, gently, towards the round room."
+],
+"look over the tarot shelf": [
+"near",
+"stars",
+"A card slides half out: the Star, the right way up."
+],
+"look at the moth-eaten robe": [
+"near",
+"moth",
+"The tenants would like you to stop looking."
+],
+"read the half-finished homework": [
+"near",
+"paper",
+"In red, underneath, from a teacher long ago: 'Lovely. Finish it.'"
+],
+"look down into the library": [
+"down",
+"wink",
+"The top of the head turns a page. Then, without looking up, raises one hand."
+],
+"look out over the courts": [
+"far",
+"gulls",
+"Down in one of them a small lantern is crossing in the rain."
+],
+"read the name carved in the rafter": [
+"near",
+"glint",
+"Under it, newer and much lighter: room for two more initials."
+],
+"look down at the cove": [
+"down",
+"gulls",
+"A gull hangs just below your feet, not working at all."
+],
+"read what is scratched in the seat": [
+"near",
+"paper",
+"A third line, you find with your thumb: 'I stayed.'"
+],
+"read the chalk on the plaster": [
+"near",
+"paper",
+"Underneath, rubbed nearly out: a drawing of a cart, upside down, and a very happy face."
+],
+"look out to sea": [
+"far",
+"gulls",
+"*The Gull Rock beam comes round, though it is not yet dark, and seems to linger on you."
+],
+"read the harbour book": [
+"near",
+"paper",
+"The last page is ruled ready, with today's date already in it."
+],
+"look out of the leaning window": [
+"far",
+"wink",
+"You tilt your head to match, and everything else goes crooked."
+],
+"look at the scorch on the table": [
+"near",
+"knock",
+"Still warm. After all this time."
+],
+"read the seating chart": [
+"near",
+"paper",
+"One more place has been squeezed in at the end, in fresh ink, with no name yet."
+],
+"read the menu card": [
+"near",
+"glint",
+"The ink blot, held close, is shaped like a second helping."
+],
+"look up at the stars": [
+"up",
+"stars",
+"One of them slides a little, to get a better look at you."
+],
+"read the open ledger": [
+"near",
+"paper",
+"The pen beside it is still wet."
+],
+"listen at the undercroft stair": [
+"near",
+"steps",
+"Someone down there clears their throat, politely, and the draught stops."
+],
+"look at the umbrella stand": [
+"near",
+"wave",
+"Under the sea noise, very faint, somebody is whistling."
+],
+"read the sundial": [
+"near",
+"glint",
+"There is no sun at all, and still the shadow moves along to the fourth line."
+],
+"Look at the trowel": [
+"near",
+"dust",
+"The handle is worn to the shape of a big, patient hand."
+],
+"Look at the ruin": [
+"near",
+"moth",
+"Something in the ivy has been watching you the whole time, and is small, and leaves."
+],
+"Look into the birdbath": [
+"near",
+"ripple",
+"It shakes itself, all over you, and looks very pleased."
+],
+"Look through the cliff gate": [
+"far",
+"gulls",
+"The chain swings by itself. The wind, probably."
+],
+"look in the dressing mirror": [
+"near",
+"eye",
+"Your reflection winks first."
+],
+"Read Tobiah’s planting notes": [
+"near",
+"paper",
+"A pressed leaf slips out, labelled 'do not sow indoors. I mean it.'"
+],
+"look through the spyglass": [
+"spyglass",
+"wave",
+""
+],
+"look at the clock that runs backwards": [
+"near",
+"backwards",
+"For a moment you are very slightly earlier than you were."
+],
+"read the half-finished letter": [
+"near",
+"paper",
+"The ink fish has moved to the other corner of the blotter."
+],
+"look at the barometer": [
+"near",
+"glint",
+"The needle swings round to point at you, and settles on 'fair'."
+],
+"look in the jar of sea-glass marbles": [
+"near",
+"ripple",
+"The cloudy white one rolls over, on its own, to face you."
+],
+"read the almanac on its nail": [
+"near",
+"paper",
+"A corner is turned down at next week. Someone is looking forward to it."
+],
+"look at the coloured lamps": [
+"near",
+"lamps",
+"They light in turn, as if asking which way you would like."
+],
+"read the note in the alcove": [
+"near",
+"paper",
+"You count. One more than before."
+],
+"read the blackboard": [
+"near",
+"paper",
+"The chalk cat has opened one eye since you started reading."
+],
+"read the bench names": [
+"near",
+"glint",
+"There is a smooth bare patch at the end of the line, about the width of your initials."
+],
+"look over the rail": [
+"down",
+"wink",
+"A floating book bumps your elbow, waits, and drifts on."
+],
+"read the chained book": [
+"near",
+"knock",
+"The pages turn back one, to the part you skimmed."
+],
+"read the keyholders' ledger": [
+"near",
+"glint",
+"The empty line has been ruled in gold, very recently."
+],
+"look out of the window": [
+"far",
+"gulls",
+"The candle leans toward you, away from the glass."
+],
+"look out at the Fountain Court": [
+"far",
+"gulls",
+"The heron turns its head, just a little, and goes back to being a fountain."
+],
+"look at the other fox": [
+"near",
+"glint",
+"You lean in to his ear. It is warm."
+],
+"look closely at the mantel carving": [
+"near",
+"eye",
+"Right at the fine end, a tiny carved face. It was not smiling before."
+],
+"look at the chart under the glass": [
+"near",
+"ripple",
+"The blot spreads a ring, like something dropped off the point."
+],
+"read the letter under the shell": [
+"near",
+"paper",
+"Held to your ear, the cockle shell is raining too."
+],
+"look at the clock": [
+"near",
+"backwards",
+"It waits for you to look away. You don't. It ticks anyway, a bit shyly."
+],
+"read Rain Poems of the North Coast": [
+"near",
+"paper",
+"A dried drop of rain marks someone's favourite."
+],
+"read The Tide and the Teacup": [
+"near",
+"ripple",
+"A faint tea ring on the last page. It is still damp."
+],
+"read A Lamp for Every Window": [
+"near",
+"glint",
+"A curl of pine shaving has been used as a bookmark."
+],
+"read Recipes for a Wet Week": [
+"near",
+"moth",
+"Flour puffs out when you close it."
+],
+"read A History of Wrenhaven (Abridged, Somewhat)": [
+"near",
+"paper",
+"A footnote to the footnote: 'You are still reading. Good.'"
+],
+"look at the bookcase": [
+"near",
+"knock",
+"The sticking-out book slides back in by itself, and then out again."
+],
+"read the poem on the bench": [
+"near",
+"notes",
+"The rain keeps the metre for a whole line."
+],
+"look out of the round window": [
+"far",
+"wink",
+"Far below, one small light goes out and comes on again."
+],
+"look through the south arch": [
+"far",
+"gulls",
+"The ferry sounds its horn, just the once, and you feel it in the stone."
+],
+"look into the moon pool": [
+"moonpool",
+"wave",
+""
+],
+"Read the star map": [
+"near",
+"stars",
+"The dotted line carries on, off the paper, a finger's length into the air."
+],
+"Read the observing log": [
+"near",
+"stars",
+"The newest entry just says: 'Company. Did not mind.'"
+],
+"Read the chalkboard": [
+"near",
+"dust",
+"A moon drawn in the corner has followed you as you moved."
+],
+"Study the gold-leaf chart": [
+"near",
+"stars",
+"The pencilled star twinkles. Pencil should not do that."
+],
+"look at the long table": [
+"near",
+"bees",
+"A card turns itself face up: it was a good hand."
+],
+"read what is cut in the pillar": [
+"near",
+"paper",
+"Put your palm to the north side. It is warm."
+],
+"read the reviews on the playbill wall": [
+"near",
+"paper",
+"A nub of chalk sits ready underneath, the right height for a small hand."
+],
+"look at the brass plate on seat C4": [
+"near",
+"glint",
+"The seat tips down an inch, as if making room."
+],
+"look at the portraits": [
+"near",
+"eye",
+"The cat has opened the other one."
+],
+"Read the recipe book": [
+"near",
+"paper",
+"A page is stuck fast with something that still smells of courage."
+],
+"Listen to the drip in the bucket": [
+"near",
+"ripple",
+"Plink. Plonk. It is showing off now."
+],
+"look at the ringers' roster": [
+"near",
+"notes",
+"Far above, one small bell sounds once, though nobody rings."
+],
+"read the half-copied page": [
+"near",
+"paper",
+"The last word finishes itself: '...biscuits.'"
+],
+"look in the ink cabinet": [
+"near",
+"ripple",
+"The invisible one shakes itself, to make a point."
+],
+"look at the row of left boots": [
+"near",
+"dust",
+"One of them taps."
+],
+"read the tide gauge": [
+"near",
+"ripple",
+"The water comes up a finger while you read, and goes down again."
+],
+"look in the little boat": [
+"near",
+"ripple",
+"The boat rocks, as if someone has just stepped out of it."
+],
+"read the lamp-trimmer's book": [
+"near",
+"paper",
+"A grey hair is caught in the binding. Cat."
+],
+"read the ringers' pinning book": [
+"near",
+"notes",
+"The pinned barrel would like to hear one. It clicks, hopefully."
+],
+"look down through the louvres": [
+"down",
+"notes",
+"Tom hums first, and the others join underneath."
+],
+"look in the old trunk": [
+"near",
+"moth",
+"The dragon's head snorts dust, delighted to be visited."
+],
+"listen to the vault": [
+"near",
+"steps",
+"The last footstep stops right above you, and taps twice."
+],
+"read Tobiah's pruning ledger": [
+"near",
+"paper",
+"The last line: 'Vine sulking. Told it a story. Better.'"
+],
+"look at the tasting table": [
+"near",
+"glint",
+"The second glass is clean, and turned the right way up, for you."
+],
+"read the tally wall": [
+"near",
+"paper",
+"A fresh chalk stroke appears in your column, on credit."
+],
+"read the slate of rules": [
+"near",
+"paper",
+"Rule nine has been added in a hurry: 'No moving pieces with magic. ELENWË.'"
+],
+"look out of the slit window": [
+"far",
+"gulls",
+"A boat down there dips its flag. They can see the candle."
+]
+}
