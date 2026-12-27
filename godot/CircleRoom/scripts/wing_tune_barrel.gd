@@ -202,7 +202,11 @@ func press(key: String, _i: int) -> void:
 		t.tween_property(weight, "position:y", 0.0, 2.0)
 	elif key == "dial":
 		state.watch = WATCHES[(WATCHES.find(state.watch) + 1) % 3]
+		var was := dial_hand.rotation.x
 		_show()
+		var goal := was - fposmod(was - dial_hand.rotation.x, TAU)      # always round the same way
+		dial_hand.rotation.x = was
+		tw().tween_property(dial_hand, "rotation:x", goal, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		sfx("castle/clock_tick", -8.0)
 		var has: bool = state.tunes.has(state.watch)
 		say("The dial clicks round to %s.%s" % [state.watch.to_upper(), " A tune is locked to it already." if has else " Nothing is locked to it yet."], 2.5)

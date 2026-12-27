@@ -2294,7 +2294,7 @@ def write(V):
                    "face the way the thing faces (0 = facing +z). reachable: whether you can walk up to it (null for things you only look at). "
                    "The 'nospawn' socket is the courtyard's 100 degree view cone: keep villagers and props out of it. kinds: "
                    + ", ".join(sorted({s['kind'] for s in V.sockets})) + ".",
-          "houses": [{"id": h["id"], "name": h.get("name", ""), "shop": h["shop"] or "", "door": [round(c, 2) for c in h.get("door", h["frame"].p(0, 0, 0.9))],
+          "houses": [{"id": h["id"], "name": h.get("name", ""), "shop": h["shop"] or "", "door": [round(c, 2) for c in h.get("door", h["frame"].p(0, 0, 0.9))], "yaw": round(yaw_of(h["front"]), 4),
                       "side": h["side"], "quarter": h["quarter"], "floors": h["floors"], "wild": h.get("wild")} for h in V.houses],
           "sockets": V.sockets}
     (GAME / "data/corvain_sockets.json").write_text(json.dumps(sk, indent=1), encoding="utf-8")
