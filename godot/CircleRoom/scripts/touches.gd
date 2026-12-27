@@ -8,10 +8,15 @@ const EFFECTS := {"pour a cup of tea": "tea", "pour yourself the tea": "tea", "m
 	"greet the owl": "owl", "take a practice wand": "wand", "pull the lamp chain": "lamp", "ring the bell at": "bell"}
 
 var room: Node3D
+var keepers: Node3D      # Corvain's shopkeepers (shopkeepers.gd)
 var off := {}      # lamp chain: thing -> {light: energy} it put out
 
 func setup(r: Node3D) -> void:
 	room = r
+	if room.id == "corvain":
+		keepers = load("res://scripts/shopkeepers.gd").new()
+		add_child(keepers)
+		keepers.setup(room)
 
 func used(i: int, step: Dictionary) -> void:
 	var label := str(step.label)
@@ -150,6 +155,8 @@ func _bell(i: int, at: Vector3) -> void:
 	var note := 1.3 + 0.11 * (i % 7)      # every shop its own bell
 	for k in 2:
 		_after(k * 0.22, func(): room.sfx("chime", 0, -9.0 - k * 5.0, note))
+	if keepers != null and keepers.answer(str(room.data.ix[i].label)):
+		return
 	var me: Vector3 = room.player.position
 	var glow := at.lerp(me, 0.15)
 	_after(1.1, func():
