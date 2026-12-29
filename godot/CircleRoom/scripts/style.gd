@@ -327,7 +327,7 @@ func _skirts() -> void:
 		var hi: float = b.end.x if along_x else b.end.z
 		var cuts := []
 		for d in doors():
-			if d.wall != wall or not d.has("at"):
+			if d.wall != wall or not d.has("at") or d.secret:      # (a secret way is no door to look at: the board runs on)
 				continue
 			var u: float = d.at.x if along_x else d.at.y
 			var half: float = d.wide * 0.5 + 0.16      # the stone surround (castle.gd door_at)
@@ -460,9 +460,11 @@ func wall_of(p: Vector2, tol := 0.4) -> String:
 func doors() -> Array:
 	if not _doors_made:
 		_doors_made = true
-		for d in Castle.room(room.id).get("doors", {}).values():
+		for key in Castle.room(room.id).get("doors", {}):
+			var d: Dictionary = Castle.room(room.id).doors[key]
 			var e := {"wide": float(d.get("wide", 1.6)), "high": float(d.get("high", 2.4)), "to": str(d.get("to", "")).get_slice("/", 0),
-				"kind": str(d.get("kind", "door")), "built": d.has("build"), "wall": ""}
+				"kind": str(d.get("kind", "door")), "built": d.has("build"), "wall": "",
+				"secret": not Slot.has(self, "--plaindoors") and load(Castle.SECRETS).look(room.id, key) != ""}
 			if d.has("build"):
 				e["at"] = Vector2(d.build[0], d.build[2])
 				e["facing"] = float(d.build[3])
