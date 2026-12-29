@@ -1981,15 +1981,16 @@ def phase_base(r, m, floor="old_wood_floor", fl_tint="#e0c8a8", wall="plaster_li
             x += 2.2
     elif beams:
         r.beams(W, D, H, "z" if W >= D else "x", 1.8, "dark_wood", "#6a4e38")
-    # a wall lamp's iron: a back plate, an arm and a little cup under the glass
+    # a wall lamp's iron: a back plate, an arm and a little cup under the glass. (Only a lamp by the wall: one further out
+    # hangs from the ceiling by its own chain, and its plate was left on the wall by itself in the halls that were enlarged.)
     for p in m["props"]:
-        if p[0] == "lamp":
+        if p[0] == "lamp" and min(p[2], D - p[2]) <= 0.6:
             x, z = p[1], p[2]
             nz = z < D / 2
             wz = 0.02 if nz else D - 0.02
             s = 1 if nz else -1
             r.box(x, 2.05, wz, 0.12, 0.3, 0.03, "cast_iron", "#2a2826")
-            r.box(x, 2.18, wz + s * 0.06, 0.03, 0.03, 0.12, "cast_iron", "#2a2826")
+            r.box(x, 2.13, (wz + z) / 2, 0.03, 0.03, abs(z - wz), "cast_iron", "#2a2826")
             r.cyl(x, 2.14, z, 0.07, 0.05, 0.06, "brass_aged")
 
 
@@ -2421,7 +2422,7 @@ def dungeon_archive():
     W, D, H = m["W"], m["D"], m["H"]
     phase_base(r, m, "flagstone_floor", "#b0aca4", "rustic_stone_wall", "#aca89e", "#9a968c", vault=True)
     for (x, z, w, d, h, _) in shelf_boxes(m):             # iron-bound ledger presses along the north wall
-        bookcase(r, x, z, w - 0.04, d, h, "s", "dark_wood", "#3a342c", gap=0.45)
+        bookcase(r, x, z, w - 0.04, d, h, "s", "dark_wood", "#8a7460", gap=0.45)
         r.box(x, h * 0.5, z + d / 2 + 0.01, w - 0.04, 0.03, 0.01, "cast_iron", "#2a2826")
     x, z, w, d, h, _ = furn(m, "reading desk")
     r.table(x, z, w, d, h, "oak", "#8a6a4a")
@@ -2560,22 +2561,27 @@ def deep_stacks():
     W, D, H = m["W"], m["D"], m["H"]
     phase_base(r, m, "old_wood_floor", "#9a7c5c", "plaster_limewash", "#a89478", "#6a5a48", beams=True)      # (a dimmer ceiling: the aisles are below the library)
     for (x, z, w, d, h, _) in shelf_boxes(m):
-        bookcase(r, x, z, w - 0.04, d, h, "s", "dark_wood", "#a47c58", both=True, gap=0.5, full=0.5)      # (a sparser fill: thousands of spines cost frames)
-    # the faintly glowing 'Lost Things, Vol. 9' on the case nearest the ladder
-    r.box(6.4, 2.08, 5.4 + 0.12, 0.04, 0.26, 0.17, "glow", "#ffe0a0")
-    r.life("sparkle", 6.4, 2.2, 5.6, 0.15, 0.2, 0.15)
-    x, z, w, d, h, _ = furn(m, "rail ladder")                # the rolling ladder on its rail
-    r.box(W / 2, 2.6, 7.75, W - 1.0, 0.04, 0.04, "brass_aged")
+        bookcase(r, x, z, w - 0.04, d, h, "s", "oak", "#75624e", both=True, gap=0.42, full=0.92)      # (full: the spines are drawn together, fewer_draws.gd)
+    # the south wall's cases, the brass rail along their tops and the rolling ladder leaning on it
+    for k in range(5):
+        bx, bz = 2.88 + k * 1.92, D - 0.24
+        bookcase(r, bx, bz, 1.6, 0.36, 2.8, "n", "oak", "#75624e", gap=0.42, full=0.92)
+        r.box(bx, 0, bz, 1.6, 0.02, 0.36, "oak", "#75624e", 0, True)
+    x, z, w, d, h, _ = furn(m, "rail ladder")
+    r.box(6.72, 2.56, D - 0.47, 9.5, 0.035, 0.035, "brass_aged")
     for s in (-1, 1):
-        r.box(x + s * 0.22, 0, z, 0.05, 2.7, 0.05, "oak", "#a88060", 0, False, "", -10)
+        r.box(x + s * 0.22, 0, z, 0.05, 2.7, 0.05, "oak", "#a88060", 0, False, "", 10)
     for k in range(8):
-        r.box(x, 0.25 + k * 0.32, z - 0.05 + k * 0.055, 0.44, 0.03, 0.06, "oak", "#a88060")
+        r.box(x, 0.25 + k * 0.32, z + (0.265 + k * 0.32 - 1.35) * math.tan(math.radians(10)), 0.42, 0.03, 0.06, "oak", "#a88060")
+    # the faintly glowing 'Lost Things, Vol. 9' on the case beside the ladder
+    r.box(6.4, 1.8, D - 0.42, 0.045, 0.27, 0.05, "glow", "#ffe0a0")
+    r.life("sparkle", 6.4, 1.95, D - 0.55, 0.15, 0.2, 0.15)
     x, z, w, d, h, _ = furn(m, "reading stool")
     r.stool(x, z, 0.5, "oak")
     r.prop("book_5_history_of_wrenhaven", x, z, 0.5, 40, 1.0)
-    r.prop("lantern_01", 6.0, 6.6, 0.0, 0, 1.4)
-    r.light(6.0, 0.6, 6.6, "#ffc070", 0.6, 4.0, 0.3)
-    for (lx, lz) in [(3.0, 2.4), (8.0, 2.4), (3.0, 4.4), (8.0, 4.4), (5.5, 6.4)]:      # a hanging lamp over each aisle: the cases shut the wall lamps out
+    r.prop("lantern_01", 8.0, 9.4, 0.0, 0, 1.4)
+    r.light(8.0, 0.6, 9.4, "#ffc070", 0.6, 4.0, 0.3)
+    for (lx, lz) in [(3.8, 3.12), (9.6, 3.12), (3.8, 5.72), (9.6, 5.72), (6.0, 8.3)]:      # a hanging lamp over each aisle: the cases shut the wall lamps out
         r.prop("lantern_hanging", lx, lz, H - 0.7, 0, 0.7)
         r.light(lx, H - 0.9, lz, "#ffc880", 1.3, 5.0, 0.2)
     r.life("motes", 6.0, 1.8, 4.4, 4.0, 0.6, 2.4)
