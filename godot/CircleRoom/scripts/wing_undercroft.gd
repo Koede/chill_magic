@@ -19,6 +19,7 @@ extends "res://scripts/hall_dress.gd"
 
 const DOORS := {"n": [[5.04, 6.96], [10.04, 11.96]], "s": [[10.54, 12.46], [2.04, 3.96]], "w": [[0.54, 2.46]], "e": [[0.54, 2.46]]}
 const WALL_TOP := 2.88
+const GAP := [5.43, 6.25, 0.86]      # behind the old trunk, by the way into the Green Room (secret_doors.gd): from, to, how high
 const ARCHES := [4.2, 8.3, 13.3]
 const SPRING := 2.3
 const LAMPS := [3.0, 7.5, 12.0]
@@ -89,6 +90,8 @@ func _floor() -> void:
 func _walls() -> void:
 	for wall in ["n", "s", "w", "e"]:
 		var holes: Array = (DOORS[wall] as Array).duplicate(true)
+		if wall == "n" and not Slot.has(self, "--plaindoors"):
+			holes.remove_at(0)      # no door behind the old trunk: the wall runs on, with a gap in its foot (GAP)
 		for r in runs(wall, holes):
 			_ashlar(wall, r[0], r[1])
 	# the end walls and the corners are all one stone: close the gaps at the corners with quoins
@@ -107,7 +110,13 @@ func _walls() -> void:
 ## stones laid in courses on a mortar bed: heights 22-38 cm, lengths 38-95 cm, depths 4-10 cm, each chamfered
 func _ashlar(wall: String, u0: float, u1: float) -> void:
 	var f := frame(wall)
-	wspan(mortar, f, Vector3(u0, 0.0, 0.0), Vector3(u1, WALL_TOP, 0.03), 0.0)
+	var gap := wall == "n" and u0 < GAP[0] and u1 > GAP[1]
+	if gap:
+		wspan(mortar, f, Vector3(u0, 0.0, 0.0), Vector3(GAP[0], WALL_TOP, 0.03), 0.0)
+		wspan(mortar, f, Vector3(GAP[0], GAP[2], 0.0), Vector3(GAP[1], WALL_TOP, 0.03), 0.0)
+		wspan(mortar, f, Vector3(GAP[1], 0.0, 0.0), Vector3(u1, WALL_TOP, 0.03), 0.0)
+	else:
+		wspan(mortar, f, Vector3(u0, 0.0, 0.0), Vector3(u1, WALL_TOP, 0.03), 0.0)
 	var y := 0.0
 	var course := 0
 	while y < WALL_TOP - 0.02:
@@ -121,6 +130,13 @@ func _ashlar(wall: String, u0: float, u1: float) -> void:
 			var b := minf(u + len_, u1)
 			if u1 - b < 0.22:
 				b = u1
+			if gap and y < GAP[2] - 0.1 and b > GAP[0] and a < GAP[1]:      # stones stop at the gap, and go on after it
+				if a < GAP[0] - 0.05:
+					b = GAP[0]
+				else:
+					a = GAP[1]
+					b = maxf(b, GAP[1] + 0.3)
+					u = b - len_
 			if b - a > 0.05:
 				var depth := rng.randf_range(0.05, 0.1)
 				var mat: StandardMaterial3D = ashlar[rng.randi() % ashlar.size()]

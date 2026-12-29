@@ -13,6 +13,8 @@ static var _mats := {}
 static var _styles := {}      # data/styles.json, read once (arch_style)
 const STYLES := "res://data/styles.json"
 
+const SECRETS := "res://scripts/secret_doors.gd"      # (by name: it is built on this script)
+
 static func layout() -> Dictionary:
 	if _data.is_empty():
 		_data = JSON.parse_string(FileAccess.get_file_as_string(FILE))
@@ -174,9 +176,14 @@ static func go(r: Node3D, to: String) -> bool:
 
 ## the doors and signs the layout says a room still needs
 static func dress(parent: Node3D, id: String) -> void:
-	for d in room(id).get("doors", {}).values():
+	for key in room(id).get("doors", {}):
+		var d: Dictionary = room(id).doors[key]
 		if d.has("build"):      # its sign over it, unless the layout says where else to hang it
 			var b: Array = d.build
+			var secret: String = "" if Slot.has(parent, "--plaindoors") else load(SECRETS).look(id, key)
+			if secret != "":      # a way in that is not a door to look at: no leaf, no sign
+				load(SECRETS).new().hang(parent, secret, Vector3(b[0], b[1], b[2]), b[3])
+				continue
 			var kind: String = d.get("kind", "door")
 			if kind == "door" or kind == "magic":
 				door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""), kind == "magic")

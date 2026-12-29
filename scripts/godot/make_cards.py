@@ -27,7 +27,7 @@ COURTS = ("garden", "tree-court", "apiary-court", "herb-garth", "orchard-court",
           "sea-terrace", "fountain-court", "cliff-garden")
 # the hour each is taken at: the courts in the last sun, the rest with their lamps just lit
 HOUR = {r: 17.4 for r in COURTS}
-HOUR.update({"east-hall": 14.0, "corvain": 18.3, "gull-turret": 17.4, "cove-hut": 17.4, "cove-lamp": 17.4, "boathouse": 16.0, "greenhouse": 17.0, "rooftops": 21.0, "forest": 9.0, "main": 21.0, "observatory": 21.5, "study": 14.0, "tree-court": 13.0, "founders-court": 14.0})
+HOUR.update({"east-hall": 14.0, "corvain": 18.3, "gull-turret": 17.4, "cove-hut": 17.4, "cove-lamp": 17.4, "boathouse": 16.0, "greenhouse": 17.0, "rooftops": 21.0, "forest": 9.0, "main": 21.0, "observatory": 21.5, "study": 14.0, "tree-court": 13.0, "founders-court": 14.0, "scriptorium": 15.0})
 LATE = 19.5
 SCENES = {"main": "", "bath": "res://scenes/bath.tscn", "rooftops": "res://scenes/rooftops.tscn", "forest": "res://scenes/forest.tscn"}
 
@@ -59,7 +59,7 @@ VIEWS = {
     "copyists-chute": "1.30,1.60,0.70,4.30,1.35,0.70,75",
     "cove-hut": "2.98,1.55,3.54,2.23,1.15,1.88,72",
     "cove-lamp": "2.79,1.55,0.45,1.80,1.15,1.94,72",
-    "crooked-stair": "4.08,1.55,0.44,2.28,1.15,1.78,72",
+    "crooked-stair": "1.17,1.55,3.30,4.57,1.20,2.30,75",
     "deep-stacks": "12.44,1.55,9.69,7.37,1.15,5.26,72",
     "dining-hall": "12.92,1.55,0.48,7.82,1.15,3.69,72",
     "drip-passage": "1.30,1.60,0.60,4.30,1.35,0.60,75",
@@ -96,7 +96,7 @@ VIEWS = {
     "potion-lab": "-0.80,1.55,2.62,1.02,1.15,-0.36,72",
     "rain-room": "1.30,1.60,2.50,4.30,1.35,2.50,75",
     "ringers-nook": "0.46,1.55,2.59,2.04,1.15,2.04,72",
-    "scriptorium": "0.75,1.55,7.77,5.76,1.15,4.21,72",
+    "scriptorium": "5.85,1.60,0.70,5.85,1.15,6.0,78",
     "sea-terrace": "16.04,1.55,0.84,11.00,1.15,5.86,72",
     "seal-slip": "1.00,1.60,1.30,1.00,1.35,4.30,75",
     "spell-gallery": "10,1.6,4.5,16.6,1.6,4.5,75",
@@ -106,7 +106,7 @@ VIEWS = {
     "trimmers-cell": "2.93,1.55,2.44,1.67,1.15,1.93,72",
     "tube-exchange": "1.30,1.60,3.80,1.30,1.35,0.80,75",
     "tune-barrel": "0.52,1.55,5.46,2.86,1.15,2.96,72",
-    "undercroft": "1.96,1.55,2.55,7.06,1.15,1.46,72",
+    "undercroft": "12.6,1.55,2.0,5.2,1.0,0.9,72",
     "vine-house": "8.31,1.55,1.73,4.49,1.15,1.37,72",
     "washing-court": "11.07,1.55,0.72,5.90,1.15,4.39,72",
     "weather-bellows": "0.50,1.55,2.88,2.55,1.15,1.95,72",

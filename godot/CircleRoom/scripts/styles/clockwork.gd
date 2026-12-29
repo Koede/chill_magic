@@ -373,6 +373,9 @@ func _gather() -> void:
 	for d in doors():
 		if d.has("at"):
 			var r: float = d.wide * 0.5 + 0.3
+			if d.get("secret", false):      # no door to look at there: the boards run on under it
+				_obs.append(AABB(Vector3(d.at.x - r, 1.05, d.at.y - r), Vector3(r * 2.0, d.high, r * 2.0)))
+				continue
 			_obs.append(AABB(Vector3(d.at.x - r, 0.0, d.at.y - r), Vector3(r * 2.0, d.high + 0.55, r * 2.0)))
 
 ## a point on a wall's real face (the walk grid, which the room's size is read from, can run a few centimetres past it)
