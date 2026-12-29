@@ -27,6 +27,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--whatis="):      # a camera anywhere and the names of what it sees (dev tool)
+			add_child(load("res://scripts/what_is.gd").new())
+			return
+	for a in OS.get_cmdline_user_args():
 		if a.ends_with("test"):
 			start()
 			return
