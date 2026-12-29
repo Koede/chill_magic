@@ -8,6 +8,9 @@
     star_rug      the round rug under the crystal ball: the star-glass dome's constellations
     charm_papers  one sheet of small pictures: tarot backs and faces, homework, a spellbook's open pages, a chart
 
+    chute_chalk   the patch of bare plaster in the Copyists' Chute and what is chalked on it
+    chute_letters the four painted capitals hung along it, W R E N, the copyists' samples
+
     python scripts/godot/make_dress_pictures.py
 """
 import json
@@ -476,11 +479,87 @@ def charm_papers():
     im.save(OUT / "charm_papers.jpg", quality=92)
 
 
+# ------------------------------------------------------------------ the copyists' chute
+
+
+def chute_chalk():
+    W, H = 1280, 720
+    base = np.asarray(paper(W, H, (138, 118, 88), 41, 0.12)).astype(np.float32)
+    cracks = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(cracks)
+    for x, y, a in ((60, 720, -1.2), (1230, 0, 2.0), (1280, 520, 2.8)):
+        for _ in range(26):
+            x2, y2 = x + math.cos(a) * 17, y + math.sin(a) * 17
+            d.line([(x, y), (x2, y2)], fill=170, width=2)
+            x, y, a = x2, y2, a + rnd.uniform(-0.55, 0.55)
+    base *= (1 - 0.45 * np.asarray(cracks).astype(np.float32) / 255.0)[..., None]
+    white, red = Image.new("L", (W, H), 0), Image.new("L", (W, H), 0)
+    dw, dr = ImageDraw.Draw(white), ImageDraw.Draw(red)
+    text(dw, (70, 96), "Books UP, ink DOWN.", font(HAND, 112, 700), 255, "lm")
+    text(dr, (70, 214), "Do not ride the cart.", font(HAND, 104, 700), 255, "lm")
+    text(dw, (120, 306), "(Wynn did, once. It was fine.)", font(HAND, 70, 600), 235, "lm")
+    # the cart, and Wynn in it, going up
+    ink(dw, [(560, 672), (1200, 560)], 235, 7)
+    c = lambda x, y: (900 + x * 0.985 - y * 0.172, 560 + x * -0.172 + y * 0.985)
+    ink(dw, [c(-130, 0), c(-105, 40), c(105, 40), c(130, 0), c(-130, 0)], 255, 8)
+    for x in (-70, 70):
+        p = c(x, 58)
+        dw.ellipse([p[0] - 22, p[1] - 22, p[0] + 22, p[1] + 22], outline=255, width=7)
+    p = c(-10, -92)
+    dw.ellipse([p[0] - 26, p[1] - 26, p[0] + 26, p[1] + 26], outline=255, width=7)
+    dw.arc([p[0] - 13, p[1] - 10, p[0] + 13, p[1] + 14], 10, 170, fill=255, width=5)
+    ink(dw, [c(-10, -64), c(-10, -4)], 255, 7)
+    ink(dw, [c(-66, -92), c(-10, -44), c(50, -100)], 255, 7)
+    for i in range(3):
+        ink(dw, [c(-190 - i * 26, -30 + i * 26), c(-250 - i * 34, -30 + i * 26)], 200, 6)
+    text(dr, (1130, 432), "wheee", font(HAND, 66, 700), 235)
+    for i in range(12):      # the day's loads, in fives
+        x = 84 + (i % 5) * 26 + (i // 5) * 164
+        if i % 5 == 4:
+            ink(dw, [(x - 118, 660), (x - 6, 560)], 235, 7)
+        else:
+            ink(dw, [(x, 560), (x + 3, 656)], 235, 7)
+    text(dw, (76, 508), "today:", font(HAND, 56, 600), 220, "lm")
+    for layer, col in ((white, (250, 250, 244)), (red, (156, 40, 30))):
+        a = chalk(layer, 15)[..., None]
+        base = base * (1 - a) + np.array(col, np.float32) * a
+    Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).save(OUT / "chute_chalk.jpg", quality=88)
+
+
+def chute_letters():
+    w, h = 288, 384
+    im = Image.new("RGB", (w * 4, h))
+    cols = ((58, 74, 130), (150, 46, 40), (52, 104, 74), (124, 70, 120))
+    gold, brown = (206, 160, 72), (70, 44, 28)
+    for i, (ch, word) in enumerate((("W", "is for the wind"), ("R", "is for the rain"), ("E", "is for the ember"), ("N", "is for the nest"))):
+        s = paper(w, h, (236, 222, 190), 60 + i * 5, 0.07)
+        d = ImageDraw.Draw(s)
+        d.rectangle([30, 28, w - 30, h - 96], fill=gold)
+        d.rectangle([38, 36, w - 38, h - 104], fill=cols[i])
+        for k in range(4):      # vines from the corners, with leaves
+            sx, sy = (1 if k % 2 == 0 else -1), (1 if k < 2 else -1)
+            ox, oy = (46 if sx > 0 else w - 46), (44 if sy > 0 else h - 112)
+            pts = [(ox + sx * 62 * math.sin(t * 1.5), oy + sy * 86 * (1 - math.cos(t * 1.5)) * 0.9) for t in np.linspace(0, 1, 14)]
+            d.line(pts, fill=gold, width=4, joint="curve")
+            for j in range(3, 14, 3):
+                x, y = pts[j]
+                d.ellipse([x - 7, y - 5, x + 7, y + 5], fill=(228, 206, 140))
+        f = font(FELL, 218)
+        for ox, oy in ((-3, 0), (3, 0), (0, 3), (0, -3)):
+            text(d, (w / 2 + ox, (h - 68) / 2 + oy), ch, f, brown)
+        text(d, (w / 2, (h - 68) / 2), ch, f, (246, 226, 164))
+        text(d, (w / 2, h - 58), word, font(FELL, 30), brown)
+        im.paste(s, (i * w, 0))
+    im.save(OUT / "chute_letters.jpg", quality=92)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     castle_map()
     charm_board()
     star_rug()
     charm_papers()
+    chute_chalk()
+    chute_letters()
     for p in sorted(OUT.glob("*.jpg")):
         print(p.name, Image.open(p).size, p.stat().st_size // 1024, "KB")
