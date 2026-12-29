@@ -13,6 +13,7 @@ extends "res://scripts/style_kit.gd"
 ##   play    the floor gives under each step; C sits you down anywhere, C again lies you back to look up at the eaves,
 ##           walking gets you up; cushions puff when you walk into them.
 
+const Rhythm := preload("res://scripts/rhythm.gd")
 const SLUG := "cloud-soft"
 const PITCH := 0.625          # the eaves' rise per metre in from the wall (about 32 degrees)
 const SIT := -0.85
@@ -669,7 +670,7 @@ func start() -> void:
 	var by_day := false
 	for l in _lamps:
 		var c: Color = l.light_color
-		if l.light_energy > 0.05 and not (c.r >= 0.85 and c.b <= c.r * 0.8 and c.g >= c.b):
+		if l.light_energy > 0.05 and not Rhythm._warm(c):
 			by_day = true
 	_day_k = 1.0 if by_day else 1.6
 	for kind in [["sit", "whoosh", 150.0], ["lie", "whoosh", 105.0], ["puff", "whoosh", 240.0], ["up", "creak", 190.0]]:

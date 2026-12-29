@@ -681,7 +681,9 @@ def build(rid, r):
                 else:
                     g.box(name, at_, y, m_, tk, hh, a1 - a0, stone, mn("hall_stone_b"))
     def clear_of(nm, along):        # a pilaster stands clear of an opening and its moulding
-        return all(abs(along - o["x"]) > o["w"] / 2 + 0.35 for o in holes.get(nm, []))
+        # (and of a door with a leaf, which cuts no hole: the Sea Terrace's stood half behind one)
+        return all(abs(along - o["x"]) > o["w"] / 2 + 0.35 for o in holes.get(nm, [])) and \
+            all(abs(along - d[2]) > 1.6 / 2 + 0.35 for d in r["doors"] if d[1] == nm)
     if court and not para:
         k = 0
         for x in [i * 3.0 for i in range(1, int(W // 3))]:
@@ -1056,7 +1058,7 @@ def build(rid, r):
                 xx = 0.09 if wall == "w" else W - 0.09
                 g.box("roundbar", xx, yc, along, 0.04, rad * 2, 0.04, stone)
                 g.box("roundbar", xx, yc, along, 0.04, 0.04, rad * 2, stone)
-        elif kind == "seaview":   # a broad window onto the sea: pale sky over a grey-blue band of water, a gull or two, stone frame and mullions
+        elif kind == "seaview":   # a broad window onto the sea, with a stone frame and mullions
             _, wall, along, wide, y0, y1 = p
             hh = y1 - y0
             def put(nm, u, y, w, h, thick, col, emit=None, off=0.05):
@@ -1064,11 +1066,9 @@ def build(rid, r):
                     g.box(nm, u, y, off if wall == "n" else D - off, w, h, thick, hexc(col) if isinstance(col, str) else col, "", emit=emit)
                 else:
                     g.box(nm, off if wall == "w" else W - off, y, u, thick, h, w, hexc(col) if isinstance(col, str) else col, "", emit=emit)
-            put("seasky", along, y0 + hh * 0.7, wide, hh * 0.6, 0.06, "#c8d6e4", [0.62, 0.7, 0.8])
-            put("seawater", along, y0 + hh * 0.2, wide, hh * 0.4, 0.06, "#5a7a92", [0.22, 0.32, 0.42])
-            put("seahorizon", along, y0 + hh * 0.4, wide, 0.03, 0.065, "#e8eef4", [0.7, 0.75, 0.8])
-            for i, (fu, fy) in enumerate([(-0.27, 0.78), (0.18, 0.64), (0.3, 0.86)]):
-                put("gull", along + fu * wide, y0 + hh * fy, 0.16, 0.025, 0.07, "#ffffff", [0.8, 0.8, 0.8], 0.06)
+            # one pane, which wing.gd gives the castle's window (wing_window.gdshader): the sea at this hour and in this weather,
+            # with the moon or the sun coming in. It used to be a painted noon that glowed white all night.
+            put("win_sea", along, y0 + hh / 2, wide, hh, 0.06, "#5a7a92")
             nb = max(2, int(wide // 0.8))
             for i in range(1, nb):
                 put("seamull", along - wide / 2 + wide * i / nb, (y0 + y1) / 2, 0.06, hh, 0.06, STONE, None, 0.1)
