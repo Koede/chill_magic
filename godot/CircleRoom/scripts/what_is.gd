@@ -4,6 +4,7 @@ extends Node
 ##   godot --path . [scene] --resolution 800x450 -- "--whatis=x,y,z,tx,ty,tz[,fov];..." [--out=<folder>] [--tag=name]
 ##         [--wait=3] [--names=0] [--kind=night]    kind: day, night, rain or storm (a castle room's own mood that fits)
 ##         [--lights]                               list every light that is lit
+##         [--boxes=mantel|table]                   list the pieces whose path matches, with their boxes
 ##         [--tries="1,0.8,1;0.5,1.4,0.6"]    each view again with these "lamps", "falloff" and "bounce" (data/rhythm.json)
 ## Each view looks from x,y,z at tx,ty,tz. A grid of rays then names the nearest piece under it: how many rays met it,
 ## its path, where, its size and its material. The last line is draws, triangles and lights.
@@ -51,6 +52,14 @@ func _ready() -> void:
 			if l.is_visible_in_tree() and l.light_energy > 0.001:
 				print("  WHATIS light %s %s at %.1f,%.1f,%.1f energy %.2f %s range %s falloff %s shadow %s" % [l.get_class(), str(room.get_path_to(l)).right(50), l.global_position.x, l.global_position.y, l.global_position.z,
 					l.light_energy, l.light_color.to_html(false), l.get("omni_range") if l is OmniLight3D else l.get("spot_range"), l.get("omni_attenuation") if l is OmniLight3D else l.get("spot_attenuation"), l.shadow_enabled])
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boxes="):
+			var re := RegEx.create_from_string("(?i)" + a.trim_prefix("--boxes="))
+			for g in room.find_children("*", "GeometryInstance3D", true, false):
+				var path := str(room.get_path_to(g))
+				if g.is_visible_in_tree() and re.search(path) != null:
+					var b: AABB = g.global_transform * g.get_aabb()
+					print("  WHATIS box %s  %.2f..%.2f, %.2f..%.2f, %.2f..%.2f" % [path.right(60), b.position.x, b.end.x, b.position.y, b.end.y, b.position.z, b.end.z])
 	var cam := Camera3D.new()
 	cam.near = 0.03
 	cam.far = 400.0

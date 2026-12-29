@@ -114,6 +114,11 @@ func _ready() -> void:
 	add_child(wings)
 	wings.setup(self)
 	add_child(load("res://scripts/mesh_fix.gd").new()); get_child(-1).setup(self, "room")      # rounded edges, cushions, books, reflections
+	if not Slot.has(self, "--noseason"):      # what the castle puts out for the season (data/season_dress.json "main")
+		var decor: Node = load("res://scripts/season_dress.gd").new()
+		decor.name = "SeasonDress"
+		add_child(decor)
+		decor.dress(self, "main")
 	var residents = load("res://scripts/residents.gd").new()   # castle residents placed here (data/residents.json)
 	residents.name = "Residents"
 	add_child(residents)

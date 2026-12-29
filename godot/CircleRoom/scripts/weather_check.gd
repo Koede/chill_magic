@@ -26,6 +26,9 @@ func _ready() -> void:
 	if room.data.kit == "court":
 		await court()
 		return
+	if room.id in ["elenwes-room", "kitchen"]:
+		await by_the_clock()
+		return
 	var me: Node = room.weather
 	ok("the library has the castle's sky in it", me != null and me.follow)
 	ok("the library's sky panel is drawn over the vault", me.panel != null and room.find_child("SkyPanel", true, false) != null)
@@ -114,4 +117,14 @@ func court() -> void:
 		if room.data.moods[i].id == "time_golden":
 			room.set_mood(i)
 	ok("golden hour chosen in the court is golden hour everywhere", Weather.period(room) == "golden", Weather.describe(room))
+	Slot.finish(self, failures)
+
+# Elenwë's room and the kitchen have a morning and a night, and open in the one it is
+func by_the_clock() -> void:
+	var looks := ["morning", "lamplight"] if room.id == "elenwes-room" else ["morning_bake", "night_embers"]
+	ok("at ten at night it is lamplight there", room.data.moods[room.mood].id == looks[1], room.data.moods[room.mood].id)
+	Weather.set_hour(room, 9.0)
+	await wait(1.2)
+	ok("and morning in the morning", room.data.moods[room.mood].id == looks[0], room.data.moods[room.mood].id)
+	ok("the castle's clock was left alone", Weather.period(room) == "day", Weather.describe(room))
 	Slot.finish(self, failures)

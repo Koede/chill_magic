@@ -281,6 +281,12 @@ func _ready() -> void:
 			court_sky.name = "CourtSky"
 			add_child(court_sky)
 			court_sky.setup(self)
+	var decor := preload("res://scripts/season_dress.gd")      # what the castle puts out for the season
+	if decor.has(id) and not Slot.has(self, "--noseason"):
+		var d := decor.new()
+		d.name = "SeasonDress"
+		add_child(d)
+		d.dress(self, id)
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
@@ -371,6 +377,9 @@ func _ready() -> void:
 	if Slot.has(self, "--rhythmtest") and not checking:
 		checking = true
 		add_child(load("res://scripts/rhythm_check.gd").new())
+	if Slot.has(self, "--seasontest") and not checking:      # what the castle puts out for each season (season_check.gd)
+		checking = true
+		add_child(load("res://scripts/season_check.gd").new())
 	if Slot.has(self, "--windowlighttest") and not checking:
 		checking = true
 		add_child(load("res://scripts/window_light_check.gd").new())
