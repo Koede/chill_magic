@@ -15,7 +15,9 @@ const DATA := "res://data/season_dress.json"
 
 static var _plans := {}
 var season := ""
-var _took := []           # [index, was]: the floor the tree stands on, given back when it goes
+var _floors := []      # [what holds it, its key, the cells as they were, the cells with the tree in]: the floor in use first
+var _under: Array[int] = []      # the cells it takes
+var _in_the_way := false
 var _green := {}          # kind -> [[Transform3D, Color], ...]
 var _look := 0.0
 var _place := Transform3D.IDENTITY      # the room's own frame, where the plan is written from somewhere else
@@ -49,6 +51,7 @@ func _dress() -> void:
 	rng.seed = 41
 	root = Node3D.new()
 	root.name = "Season"
+	root.set_meta("sight_skip", true)      # it comes and goes: never a wall to the eye, and the floor keeps you out of the tree
 	room.add_child(root)
 	if stone == null:
 		base_materials()
@@ -66,6 +69,8 @@ func _process(delta: float) -> void:
 		_look = 1.0
 		if room != null and Weather.season(room) != season:
 			_dress()
+	if _in_the_way:
+		_step_aside()
 	super(delta)
 	if _flames != null:
 		_burn()
@@ -78,28 +83,63 @@ func _yaw(deg: float) -> Basis:
 
 # ---------------------------------------------------------------- the floor
 
+## (the floor as it is now, and every floor a door or a ladder of the room would put in its place)
 func _stand(x: float, z: float, r: float) -> void:
 	if not (room.get("data") is Dictionary and room.data.has("grid")):
 		return
 	var g: Dictionary = room.data.grid
-	var arr: PackedByteArray = str(g.levels[0].cells).to_utf8_buffer()
+	var under: Array[int] = []
+	_under = under
 	for j in int(g.nz):
 		for i in int(g.nx):
-			var at := j * int(g.nx) + i
-			if arr[at] == 49 and Vector2(g.x0 + i * g.cell - x, g.z0 + j * g.cell - z).length() < r + 0.2:
-				arr[at] = 48
-				_took.append(at)
-	g.levels[0].cells = arr.get_string_from_utf8()
+			if Vector2(g.x0 + i * g.cell - x, g.z0 + j * g.cell - z).length() < r + 0.2:
+				under.append(j * int(g.nx) + i)
+	var was: String = g.levels[0].cells
+	g.levels[0].cells = _shut(was, under)
+	_floors.append([g.levels[0], "cells", was, g.levels[0].cells])
+	for t in room.data.ix:
+		for step in t.steps:
+			if step.has("grid") and step.grid[0] is String:
+				var its: String = step.grid[0]
+				step.grid[0] = _shut(its, under)
+				_floors.append([step.grid, 0, its, step.grid[0]])
+	_in_the_way = true
+
+func _shut(cells: String, under: Array[int]) -> String:
+	var arr := cells.to_utf8_buffer()
+	for at in under:
+		arr[at] = 48
+	return arr.get_string_from_utf8()
 
 func _give_back() -> void:
-	if _took.is_empty():
+	if _floors.is_empty():
 		return
-	var g: Dictionary = room.data.grid
-	var arr: PackedByteArray = str(g.levels[0].cells).to_utf8_buffer()
-	for at in _took:
-		arr[at] = 49
-	g.levels[0].cells = arr.get_string_from_utf8()
-	_took.clear()
+	var now: Dictionary = room.data.grid.levels[0]
+	var own: Array = _floors[0]
+	for f in _floors:
+		if now.cells == f[3]:      # the floor in use is this one, whichever door put it there
+			own = f
+			break
+	now.cells = _reopened(now.cells, own[2])
+	for f in _floors.slice(1):
+		f[0][f[1]] = _reopened(f[0][f[1]], f[2])
+	_floors.clear()
+
+func _reopened(cells: String, was: String) -> String:
+	var arr := cells.to_utf8_buffer()
+	for at in _under:
+		arr[at] = was.unicode_at(at)
+	return arr.get_string_from_utf8()
+
+## you were standing where the tree is now: it has gently put you beside it
+func _step_aside() -> void:
+	var me = room.get("player")
+	if me == null or not me.seat.is_empty() or not me.ride.is_empty():
+		return
+	_in_the_way = false
+	if me.level == 0 and not me.cell(me.pos.x, me.pos.y, 0):
+		me._step_clear()
+		me._stand_height()
 
 # ---------------------------------------------------------------- leaves
 
