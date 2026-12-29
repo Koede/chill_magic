@@ -80,8 +80,8 @@ func start(own: int) -> void:
 	if (Weather.live(room) or (follow and room.court_sky != null)) and _weathered():
 		_apply(true, true)
 	else:
-		if _hour_only() and follow:
-			own = maxi(_index(Weather.garden_hour(room)), 0)
+		if _hour_look() != "" and follow:
+			own = maxi(_index(_hour_look()), 0)
 		# a room that does not follow the sky leaves it alone: walking into Corvain or the pavilion used to turn the whole
 		# castle's clock to their own hour
 		applying = not _weathered()
@@ -91,9 +91,16 @@ func start(own: int) -> void:
 			Weather.chose(room, room.court_sky.weather)
 	_sig = _signature()
 
-## Corvain opens at the castle's hour and goes with it; its weather is its own
-func _hour_only() -> bool:
-	return room.id == "corvain"
+## the look that fits the hour, in a room that goes by the clock and not by the weather: Corvain; Elenwë's room and the
+## kitchen, which opened on a bright morning at ten at night. "" in any other
+func _hour_look() -> String:
+	var h := Weather.hour(room)
+	var day := h >= 6.0 and h < 17.75
+	match room.id:
+		"corvain": return Weather.garden_hour(room)
+		"elenwes-room": return "morning" if day else "lamplight"
+		"kitchen": return "morning_bake" if day else "night_embers"
+	return ""
 
 func _weathered() -> bool:
 	if room.court_sky != null:      # every courtyard, but the pavilion where it is always a moonlit night
@@ -109,14 +116,14 @@ func chose(mood_id: String) -> void:
 
 func _signature() -> String:
 	var k := Weather.kind(room)
-	var g := Weather.garden_hour(room) if room.court_sky != null or _hour_only() else Weather.period(room)
+	var g := _hour_look() if _hour_look() != "" else (Weather.garden_hour(room) if room.court_sky != null else Weather.period(room))
 	return "%s|%s|%s" % [k, g, Weather.season(room)]
 
 ## put the room's looks to the sky
 func _apply(quiet: bool, first := false) -> void:
-	if _hour_only():
-		var at := _index(Weather.garden_hour(room))
-		if at >= 0 and at != room.mood and str(room.data.moods[maxi(room.mood, 0)].id).begins_with("time_"):
+	if _hour_look() != "":
+		var at := _index(_hour_look())
+		if at >= 0 and at != room.mood and (room.id != "corvain" or str(room.data.moods[maxi(room.mood, 0)].id).begins_with("time_")):
 			applying = true
 			room.set_mood(at, true)
 			applying = false
@@ -159,8 +166,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if room.player.has_method("occupied") and room.player.occupied():
 		return
 	var s := Weather.next_season(room)
-	room.say({"spring": "Spring: green buds and soft rain", "summer": "Summer: long light evenings", "autumn": "Autumn: red leaves and the first storms",
-		"winter": "Winter: snow lies on the garden"}[s], 3.0)
+	room.say({"spring": "Spring: green buds, soft rain and flowers in the jars", "summer": "Summer: long light evenings", "autumn": "Autumn: red leaves, squash on the tables and the first storms",
+		"winter": "Winter: snow on the garden, cedar and candles indoors"}[s], 3.0)
 	_sig = ""
 	get_viewport().set_input_as_handled()
 

@@ -21,6 +21,7 @@
   },
   "rooms": {
     "entrance-hall": {
+      "bounce": 1.0,
       "lit": 17.75,
       "out": 0.0,
       "keep": 1,
@@ -39,6 +40,9 @@
       ]
     },
     "library": {
+      "lamps": 1.25,
+      "falloff": 0.75,
+      "bounce": 2.3,
       "lit": 18.5,
       "out": 1.0,
       "keep": 2,

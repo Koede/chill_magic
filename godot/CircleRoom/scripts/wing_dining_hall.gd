@@ -990,20 +990,20 @@ func check(c: Node) -> void:
 	CastleTime.set_hour(room, 21.0, false)      # evening, held: the castle clock (rhythm.gd) dims and lights the candles by the hour
 	await c.wait(3.0)
 	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
-	# the hall's own build, and what the castle lays in it since (found things, little collectibles, the polish layer's floor things, doors, the hidden ways), each to its budget
+	# the hall's own build, and what the castle lays in it since (found things, little collectibles, the polish layer's floor things, doors, the hidden ways, the season's decorations), each to its budget
 	var ours := [0, 0]
 	var laid := [0, 0]
 	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
-		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft"):
+		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft") or m.layers == 0:      # (on no layer: drawn as part of a joined mesh, fewer_draws.gd)
 			continue
 		var top: Node = m
 		while top.get_parent() != room and top.get_parent() != null:
 			top = top.get_parent()
-		var which: Array = laid if str(top.name) in ["DiscoverThings", "Polish", "TrinketThings"] or str(top.name).begins_with("door") or str(top.name).begins_with("Way ") else ours
+		var which: Array = laid if str(top.name) in ["DiscoverThings", "Polish", "TrinketThings", "FewerDraws", "Season"] or str(top.name).begins_with("door") or str(top.name).begins_with("Way ") else ours
 		which[0] += 1
 		which[1] += m.mesh.get_faces().size() / 3
 	c.ok("the room is within what a frame can draw", ours[0] < 340 and ours[1] < 100000, "%d meshes, %d triangles" % ours)
-	c.ok("and so is what the castle lays in it", laid[0] < 300 and laid[1] < 30000, "%d meshes, %d triangles" % laid)
+	c.ok("and so is what the castle lays in it", laid[0] < 300 and laid[1] < 40000, "%d meshes, %d triangles" % laid)
 	c.ok("the hearth burns with flames while it is lit", tongues.size() == 2 and (not str(room.labels[HEARTH]).begins_with("bank") or tongues[0].visible and blaze > 0.9), [blaze, room.labels[HEARTH]])
 	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
 	c.ok("24 chairs, one with the carved heart", chairs.size() == 24 and chairs.filter(func(x): return x.heart).size() == 1)
