@@ -84,12 +84,12 @@ class Room:
             self.life("flame", x, y + h, z, 0.5)
 
     def window(self, wall, along, y0, w, h, W, D, sky="#d6e2ee", sill=True, tex="oak"):
-        """a lit pane on a wall with a frame and a sill (the pane glows: daylight through glass)"""
+        """a lit pane on a wall with a frame and a sill (the pane follows the castle's clock, wing.gd _hall_windows)"""
         t = 0.04
         if wall in "ns":
             z = 0.03 if wall == "n" else D - 0.03
             inward = 1 if wall == "n" else -1
-            self.box(along, y0, z, w, h, t, "glow", sky)
+            self.box(along, y0, z, w, h, t, "glow", sky, name="win_pane")      # wing.gd puts the hour and the weather in it
             for dx in (-1, 1):
                 self.box(along + dx * (w / 2 + 0.04), y0 - 0.05, z + inward * 0.03, 0.08, h + 0.1, 0.06, tex, "")
             self.box(along, y0 + h, z + inward * 0.03, w + 0.16, 0.08, 0.06, tex, "")
@@ -100,7 +100,7 @@ class Room:
             return (along, y0, z + inward * 0.12)
         x = 0.03 if wall == "w" else W - 0.03
         inward = 1 if wall == "w" else -1
-        self.box(x, y0, along, t, h, w, "glow", sky)
+        self.box(x, y0, along, t, h, w, "glow", sky, name="win_pane")
         for dz in (-1, 1):
             self.box(x + inward * 0.03, y0 - 0.05, along + dz * (w / 2 + 0.04), 0.06, h + 0.1, 0.08, tex, "")
         self.box(x + inward * 0.03, y0 + h, along, 0.06, 0.08, w + 0.16, tex, "")
@@ -673,11 +673,11 @@ def bell_tower():
                 else:
                     r.box(0.05, yy, W / 2 + k, 0.09, 0.02, 0.22, "dark_wood", "#5a4a3a", 90, False, "", 35)
             if wall == "n":
-                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#5e6872")
+                r.box(W / 2 + k, 2.4, 0.015, 0.2, 1.2, 0.02, "glow", "#5e6872", name="win_pane")
             elif wall == "e":
-                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872")
+                r.box(W - 0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872", name="win_pane")
             else:
-                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872")
+                r.box(0.015, 2.4, W / 2 + k, 0.02, 1.2, 0.2, "glow", "#5e6872", name="win_pane")
     r.life("motes", W / 2, 2.2, W / 2, 1.6, 1.2, 1.6)
     # the bell-ringer's bench: lantern, oil can, log book; pigeons that live up here
     r.prop("wooden_lantern", 3.65, 3.7, 0.5)

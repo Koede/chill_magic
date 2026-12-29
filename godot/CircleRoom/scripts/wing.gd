@@ -785,8 +785,13 @@ func _hall_windows() -> void:
 		return
 	var wet := 0.35 if RainyDay.raining() else 0.12
 	var lit := []      # the daylight and moonlight that comes in at each (window_light.gd)
-	for n in nodes:
-		var node = nodes[n]
+	var panes := nodes.duplicate()
+	if has_node("Polish"):      # and the windows the lived-in pass put in (make_room_polish.py window())
+		for c in $Polish.get_children():
+			if str(c.name).begins_with("win_pane"):
+				panes[str(c.name)] = c
+	for n in panes:
+		var node = panes[n]
 		if not node is MeshInstance3D or node.mesh == null or not str(n).begins_with("win") or str(n).begins_with("winfr") or str(n).begins_with("winsl"):
 			continue
 		var m := _window(node)
@@ -800,6 +805,9 @@ func _hall_windows() -> void:
 		var room_w: float = float(data.grid.nx) * float(data.grid.cell)
 		var room_d: float = float(data.grid.nz) * float(data.grid.cell)
 		var sea: bool = (mid.x > room_w * 0.5) if thin_x else (mid.z > room_d * 0.5)
+		if str(n).begins_with("win_sea"):      # a sea window is on the sea whichever wall it is in
+			sea = true
+			m.set_shader_parameter("uNoForest", 1.0)
 		m.set_shader_parameter("uMirror", 1.0)
 		m.set_shader_parameter("uSide", 1.0 if thin_x else 0.0)
 		m.set_shader_parameter("uSea", 1.0 if sea else 0.0)
@@ -807,8 +815,17 @@ func _hall_windows() -> void:
 		m.set_shader_parameter("uRain", wet)
 		node.material_override = m
 		var into := (-1.0 if mid.x > room_w * 0.5 else 1.0) if thin_x else (-1.0 if mid.z > room_d * 0.5 else 1.0)
-		lit.append({"at": mid, "dir": Vector3(into, 0, 0) if thin_x else Vector3(0, 0, into),
-			"w": maxf(box.size.x, box.size.z), "h": box.size.y})
+		var e := {"at": mid, "dir": Vector3(into, 0, 0) if thin_x else Vector3(0, 0, into),
+			"w": maxf(box.size.x, box.size.z), "h": box.size.y}
+		# a pane laid on a wall with no opening behind it: its light throws no shadow (the wall would stop it all), and goes out
+		# with the pane where a room's own script puts a real window in its place
+		if str(n).begins_with("win_pane") or str(n).begins_with("win_sea"):
+			e.pane = node
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# a row of slits (a belfry's louvres) lets in one light between them, not one each
+		if e.w < 0.3 and lit.any(func(o): return o.dir == e.dir and o.w < 0.3 and o.at.distance_to(e.at) < 1.0):
+			continue
+		lit.append(e)
 	if not lit.is_empty():
 		var wl: Node = load("res://scripts/window_light.gd").new()
 		add_child(wl)
