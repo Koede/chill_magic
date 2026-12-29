@@ -205,6 +205,8 @@ func curtain(mat: Material, a: Vector3, b: Vector3, drop: float, tie := 0.0, fol
 	st.generate_tangents()
 	add(mat, st.commit(), Transform3D.IDENTITY)
 
+var glasses := []      # the lit glass of each, for a room to dim with its light
+
 ## a lamp of coloured glass, lit: a brass cap and foot, a ribbed bowl, hung on a chain from `top` (its bowl's middle at p)
 func glass_lamp(p: Vector3, c: Color, top := 0.0, k := 1.0) -> void:
 	var g := StandardMaterial3D.new()
@@ -214,6 +216,7 @@ func glass_lamp(p: Vector3, c: Color, top := 0.0, k := 1.0) -> void:
 	g.emission_enabled = true
 	g.emission = c
 	g.emission_energy_multiplier = 1.5
+	glasses.append(g)
 	no_shadow[g] = true
 	var s := Basis.from_scale(Vector3(k, k, k))
 	turned(g, PackedVector2Array([Vector2(0.022, -0.13), Vector2(0.06, -0.11), Vector2(0.098, -0.05), Vector2(0.105, 0.0), Vector2(0.085, 0.06), Vector2(0.05, 0.1),
