@@ -12,7 +12,7 @@ var lamps := []
 var wait := 1.0
 var scans := 0
 
-static func watch(r: Node, least_ := 0.004) -> void:
+static func watch(r: Node, least_ := 0.004, shelves := []) -> void:
 	if Slot.has(r, "--darklamps=0"):
 		return
 	var n: Node = load("res://scripts/dark_lamps.gd").new()
@@ -20,6 +20,21 @@ static func watch(r: Node, least_ := 0.004) -> void:
 	n.room = r
 	n.least = least_
 	r.add_child(n)
+	if not shelves.is_empty():
+		n.still_shelves(shelves)
+
+## the shelves of a library, spine to spine: a thousand small pieces that shade nothing but each other
+func still_shelves(under: Array, small := 0.1) -> void:
+	var done := 0
+	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			continue
+		var s := m.get_aabb().size * m.global_basis.get_scale()
+		var most := maxf(s.x, maxf(s.y, s.z))
+		if most < small or (most < 0.45 and str(m.get_parent().name) in under):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			done += 1
+	print("dark lamps: %d small pieces throw no shadow" % done)
 
 func _process(dt: float) -> void:
 	wait -= dt
