@@ -660,6 +660,24 @@ func used(_i: int, step: Dictionary) -> void:
 	elif l.begins_with("cast Luma"):
 		luma = 0.0
 
+## (wing_check.gd) the ball shows its teacup and clears, Sir Stuffington bows and stands up again, the lamp wakes and dims
+func check(c: Node) -> void:
+	if ball_m == null:
+		return
+	for l in ["ask the crystal ball", "ask Sir Stuffington to help with practice", "cast Luma on the lectern lamp"]:
+		used(0, {"label": l})
+	var cup := 0.0
+	var low := 0.0
+	var lit := 0.0
+	for i in 400:
+		_process(0.05)
+		cup = maxf(cup, float(ball_m.get_shader_parameter("shown")))
+		low = maxf(low, sir.basis.get_euler().length())
+		lit = maxf(lit, lectern_light.light_energy)
+	c.ok("the crystal ball: a teacup, and it clears", cup > 0.95 and float(ball_m.get_shader_parameter("shown")) < 0.01, cup)
+	c.ok("Sir Stuffington: bows and stands up again", low > 0.5 and sir.basis.is_equal_approx(Basis.IDENTITY), low)
+	c.ok("Luma: the lectern's lamp wakes and dims", lit > 1.2 and lectern_light.light_energy < 0.5, lit)
+
 ## a little straw comes off him as he bows
 func _shed() -> void:
 	var m := cloth_of("rough_linen", Color("e0bc68"), 0.08)
