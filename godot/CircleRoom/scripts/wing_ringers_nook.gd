@@ -32,6 +32,8 @@ func setup(r: Node3D) -> void:
 	_open(1.21, 1.9, 1.6, 2.7)      # where the old cube's edge was
 	_posts()
 	hammock = own_node("nook_hammock", _hammock)
+	for c in hammock.find_children("*", "GeometryInstance3D", true, false):      # it is always stirring: no shadow to draw again each frame
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hammock.position = Vector3(0.0, RING_Y, HAM_Z)
 	for c in hammock.get_children():
 		c.position = -hammock.position

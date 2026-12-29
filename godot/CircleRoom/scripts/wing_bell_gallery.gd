@@ -101,6 +101,8 @@ func _bell(k: int) -> void:
 		rod(iron, Vector3(p.x, lip + 0.06 * r, p.z), Vector3(p.x, lip - 0.09 * r - 0.03, p.z), 0.01, 8)
 	)
 	bell.position = p
+	for c in bell.find_children("*", "GeometryInstance3D", true, false):      # it never hangs quite still, and three lamps would draw their shadows again each frame
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in bell.get_children():
 		c.position = -p
 	var reach := p.y - (lip - 0.09 * r - 0.03)      # from the pins to the clapper's end, where the rope is tied

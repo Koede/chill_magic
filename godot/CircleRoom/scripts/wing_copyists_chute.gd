@@ -237,9 +237,13 @@ func _biscuit() -> void:
 
 # ------------------------------------------------------------------ its run
 
-func used(_i: int, step: Dictionary) -> void:
+var pushed := -1      # the thing you pushed it with
+
+func used(i: int, step: Dictionary) -> void:
 	if str(step.label).begins_with("push the hand-cart") and cart != null and run < 0.0:
 		run = 0.0
+		room.enabled[i] = false      # nothing to push till it is home again
+		pushed = i
 		biscuit.visible = false
 		room.data.grid.levels[0].cells = cells_away      # nothing stands there now
 		room.sfx("../door_stone", 0, -16.0, 1.5)
@@ -268,8 +272,12 @@ func _process(delta: float) -> void:
 		room.sfx("../door_stone", 0, -21.0 - d * 0.9, randf_range(2.2, 2.5))
 	if run >= 2.0 * AWAY + 4.0:
 		run = -1.0
+		if pushed >= 0:
+			room.enabled[pushed] = true
 		cart.position = Vector3(HOME, 0.0, TRACK)
 		room.data.grid.levels[0].cells = cells_home
+		if room.player != null and room.player.seat.is_empty():      # whoever followed it in is put clear of it
+			room.player._step_clear()
 		room.sfx("tea/cup_clink_1", 0, -14.0, 1.2)
 
 ## (wing_check.gd) the cart goes, waits for you if you stand on its track, comes home with the biscuit, and its floor is
@@ -318,4 +326,4 @@ func _in_its_way(here: float, there: float) -> bool:
 	if p.z > TRACK + 0.48:
 		return false
 	var ahead := (p.x - here) * signf(there - here)
-	return ahead > 0.0 and ahead < 1.15
+	return ahead > 0.0 and ahead < 1.15 or (absf(p.x - here) < 0.75 and p.z < TRACK + 0.38)      # (nor does it roll on through you from the side)

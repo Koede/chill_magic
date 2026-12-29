@@ -274,11 +274,12 @@ func _lectern() -> void:
 
 var lamp_glass: StandardMaterial3D
 var twin: OmniLight3D
+var hanging := []      # the glass of the lamps that keep the castle's hours
 var days: Array = []
 
-## the blackboard on its easel, turned to the desks, between the door and the south-east window
+## the blackboard on its easel in the south-east corner, turned to the desks, clear of the Great Stair door
 func _blackboard() -> void:
-	var xf := spot(11.22, 5.42, -PI / 2.0 - 0.16)
+	var xf := spot(10.55, 7.3, -PI * 0.72)
 	var lean := xf * Transform3D(Basis(Vector3(1, 0, 0), -0.11), Vector3(0, 0, 0.02))
 	for sx in [-1.0, 1.0]:
 		obeam(oak, lean, Vector3(sx * 0.56, 0.0, 0.0), Vector3(sx * 0.42, 2.02, 0.0), 0.05, 0.035, 0.006)
@@ -293,7 +294,7 @@ func _blackboard() -> void:
 		orod(Kit.flat([Color("f0eee6"), Color("e8c070"), Color("e0a0a0"), Color("f0eee6")][k], 0.95), lean, Vector3(-0.3 + k * 0.09, 0.962, 0.075), Vector3(-0.24 + k * 0.09, 0.962, 0.08), 0.006, 8)
 	obox(oak_dark, lean, Vector3(0.36, 0.975, 0.075), Vector3(0.13, 0.025, 0.045), 0.006, 0.1)
 	obox(cloth_of("poly_wool_herringbone", Color("c8c4b8"), 0.1), lean, Vector3(0.36, 0.96, 0.075), Vector3(0.125, 0.012, 0.043), 0.004, 0.1)
-	block_rect(11.24, 5.42, 0.36, 1.2)
+	block_rect(10.6, 7.35, 0.8, 0.8)
 
 ## under the four windows: charm books, a chest of practice things, the mending basket for Sir Stuffington, a window seat
 func _under_windows() -> void:
@@ -569,6 +570,7 @@ func _lamps_up() -> void:
 	var q := Vector3(8.4, 2.26, 7.0)
 	var roof: float = kit._roof_y(q.x, q.z) + 0.02 if kit != null and kit.has_method("_roof_y") else H
 	glass_lamp(q, Color("f0b45c"), roof, 1.35)
+	hanging = glasses.duplicate()
 	twin = glow(q + Vector3(0, -0.1, 0), Color(1.0, 0.8, 0.56), 1.5, 6.5)
 	for z in [1.0, W - 1.0]:      # and the day through the tall windows, which had only painted panes
 		days.append(glow(Vector3(8.8, 2.0, z), Color(0.9, 0.95, 1.0), 0.0, 6.0))
@@ -653,12 +655,13 @@ func _sir_body(xf: Transform3D) -> void:
 func used(_i: int, step: Dictionary) -> void:
 	var l := str(step.label)
 	if l.begins_with("ask the crystal ball"):
-		asked = 0.0
+		asked = 0.0 if asked < 0.0 else minf(asked, 2.6)      # (asked again while it shows you something, it goes on showing it)
 	elif l.begins_with("ask Sir Stuffington"):
-		bow = 0.0
-		_shed()
+		if bow < 0.0:
+			bow = 0.0
+			_shed()
 	elif l.begins_with("cast Luma"):
-		luma = 0.0
+		luma = 0.0 if luma < 0.0 else minf(luma, 0.7)      # cast again, it burns on
 
 ## (wing_check.gd) the ball shows its teacup and clears, Sir Stuffington bows and stands up again, the lamp wakes and dims
 func check(c: Node) -> void:
@@ -706,7 +709,10 @@ func _process(delta: float) -> void:
 		return
 	if room.lights.has("n_lamp1"):      # lit and put out with its fellow over the north desks
 		var l: Light3D = room.lights["n_lamp1"]
-		twin.light_energy = 1.5 * clampf(l.light_energy / maxf(float(l.get_meta("energy", 1.0)), 0.01), 0.0, 1.2) if l.visible else 0.0
+		var lit := clampf(l.light_energy / maxf(float(l.get_meta("energy", 1.0)), 0.01), 0.0, 1.2) if l.visible else 0.0
+		twin.light_energy = 1.5 * lit
+		for g in hanging:      # the glass is dark when its lamp is out
+			g.emission_energy_multiplier = 0.06 + 1.44 * minf(lit, 1.0)
 	var h := hour()
 	var day := smoothstep(5.5, 8.0, h) * (1.0 - smoothstep(17.0, 20.0, h)) * (0.6 if RainyDay.raining() else 1.0)
 	for l in days:
