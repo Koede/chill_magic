@@ -12,6 +12,7 @@ extends "res://scripts/small_dress.gd"
 const Folk := preload("res://scripts/folk.gd")
 const Residents := preload("res://scripts/residents.gd")
 const Journal := preload("res://scripts/journal.gd")
+const Disc := preload("res://scripts/discover.gd")
 
 const Weather := preload("res://scripts/weather.gd")
 const DESK := Vector3(6.0, 0.8, 4.68)
@@ -346,6 +347,7 @@ func _things() -> void:
 	add_thing("look in the box of confiscated things", Vector3(10.32, 1.05, 7.0), _mark.bind("box"), 2.2, 0.35)
 	plan_ix = add_thing("lift the corner of the dust sheet", Vector3(0.1, PLAN.y, PLAN.x), _look_plan, 2.6, 0.45)
 	_labels()
+	_recall.call_deferred()
 
 func _labels() -> void:
 	if done:
@@ -358,13 +360,36 @@ func _mark(which: String) -> void:
 	var t: String = {"press": "A little brass tag, green at the edges: '%s'. The ledgers behind it are the oldest in the room, and someone has knitted them a draught excluder.",
 		"scrolls": "A brass tag hangs from the corner of the rack: '%s'. You put your ear to it. It is.",
 		"box": "Squeaking quills. A false nose. Marbles that roll uphill. The label says, in a small upright hand: '%s. To be given back on the last day, if they ask nicely.'"}[which]
-	room.say(t % MARKS[which], 6.0)
-	if not found.has(which):
-		found[which] = true
-		if not done:
-			if found.size() == 3:
-				room.say("That is three shelf marks. The catalogue on the desk had three gaps in it.", 5.0)
-			_labels()
+	t = t % MARKS[which]
+	var fresh := not found.has(which)
+	found[which] = true
+	if fresh and not done:
+		_remember()
+		_labels()
+		if found.size() == 3:
+			t += "\nThat is three shelf marks. The catalogue on the desk had three gaps in it."
+	room.say(t, 9.0 if fresh and found.size() == 3 else 6.0)
+
+## the marks you have read are kept with the rest of what you have discovered (scripts/discover.gd), so a page half done waits for you
+func _recall() -> void:
+	var disc := room.get_node_or_null("Discoveries")
+	if disc == null or Slot.testing(self):
+		return
+	disc._recall()
+	var kept = Disc.memory.get("archive_marks")
+	if kept is Dictionary:
+		for k in kept:
+			if MARKS.has(k):
+				found[k] = true
+		_labels()
+
+func _remember() -> void:
+	var disc := room.get_node_or_null("Discoveries")
+	if disc == null or Slot.testing(self):
+		return
+	disc._recall()
+	Disc.memory["archive_marks"] = found.duplicate()
+	disc._remember()
 
 func _page() -> void:
 	var m := func(k: String) -> String: return "[i]%s[/i]" % MARKS[k] if done or found.has(k) else "[color=#a08868]. . . . . . . .[/color]"
@@ -408,8 +433,9 @@ func _process(delta: float) -> void:
 		return
 	var on := here()
 	wynn.visible = on
-	if talk_ix >= 0:
+	if talk_ix >= 0 and room.enabled[talk_ix] != on:
 		room.enabled[talk_ix] = on
+		_labels()
 	if on:      # she floats, she turns to you when you are near, and to her page when you are not
 		var bob := 0.05 + 0.035 * sin(t * 0.9)
 		wynn.position = HAUNT + Vector3(0.1 * sin(t * 0.23), bob, 0.06 * sin(t * 0.31))

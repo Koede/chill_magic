@@ -647,11 +647,12 @@ func set_mood(i: int, quiet := false) -> void:
 	_set_mood(i, quiet)
 	_setting_mood = false
 
-## does it rain, now that this look is set? A look you chose says so itself; one the room takes to follow the sky, or one that
-## says nothing of the weather (the kitchen's baking morning, the Study's fireside), leaves that to the castle's weather.
+## does it rain, now that this look is set? A look you chose says so itself, if it speaks of the weather at all; one the room
+## takes to follow the sky, or one that names only an hour (the kitchen's baking morning, a hall's daylight), leaves that to
+## the castle's weather.
 ## (Walking through the kitchen or the Study in the rain used to dry the whole castle: everyone went back out.)
 func _wet(look: String, following: bool) -> bool:
-	if Weather.live(self) and (following or not (Weather.MOODS.has(look) or look.begins_with("rain_"))):
+	if Weather.live(self) and (following or Weather.MOODS.get(look, [""])[0] == ""):
 		return Weather.kind(self) in ["drizzle", "rain", "storm"]
 	return RainyDay.is_rain(look)
 
@@ -687,6 +688,16 @@ func _set_mood(i: int, quiet: bool) -> void:
 		say(m.label, 2.0)
 	_ambient_sound(m.id)
 	RainyDay.set_raining(_wet(str(m.id), weather != null and weather.applying))
+	_folk_weather()
+
+## the weather turned while the room kept its look (the kitchen, Elenwë's room and the Study go by the hour): the panes and the people
+func weather_turned() -> void:
+	for w in windows:
+		w.set_shader_parameter("uRain", {"drizzle": 0.3, "rain": 0.6, "storm": 1.0}.get(Weather.kind(self), 0.2))
+	RainyDay.set_raining(Weather.kind(self) in ["drizzle", "rain", "storm"])
+	_folk_weather()
+
+func _folk_weather() -> void:
 	var folk = get_node_or_null("Residents")      # people come in out of the rain, or go back out
 	if folk != null and folk.has_method("weather"):
 		folk.weather(RainyDay.raining())

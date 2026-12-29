@@ -29,11 +29,11 @@ const WASH := 1.0 / 420.0
 ## a room's look, and what choosing it says of the sky: [the weather it is, the part of the day it is]; "" leaves it be
 const MOODS := {
 	"drizzle": ["drizzle", "night"], "rain": ["rain", "night"], "storm": ["storm", ""],
-	"gold": ["", "golden"], "time_dawn": ["", "dawn"], "time_day": ["", "day"], "time_gold": ["", "golden"],
+	"gold": ["clear", "golden"], "time_dawn": ["", "dawn"], "time_day": ["", "day"], "time_gold": ["", "golden"],
 	"time_golden": ["", "golden"], "time_night": ["", "night"], "time_moon": ["clear", "night"],
 	"rain_off": ["clear", ""], "rain_drizzle": ["drizzle", ""], "rain_steady": ["rain", ""], "rain_storm": ["storm", ""],
 	"rain_fog": ["fog", ""], "rain_snow": ["snow", ""],
-	"day": ["", "day"], "night": ["clear", "night"],
+	"day": ["clear", "day"], "night": ["clear", "night"],
 }
 
 static func _s(n: Node) -> Dictionary:

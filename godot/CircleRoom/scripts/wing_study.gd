@@ -36,8 +36,17 @@ func setup(r: Node3D) -> void:
 	flush()
 	wait = 0.0
 	_show_door(_wet(), true)
+	_arrived.call_deferred()
+
+## (the castle writes down how you came in after this is set up)
+func _arrived() -> void:
+	came_by = str(room.get_viewport().get_meta("castle_arrived", "")) == "study/rain"
+	if came_by and not out:
+		_show_door(true, true)
 
 func _wet() -> bool:
+	if not Weather.live(room):      # a game that opens in here: nobody has said yet what the sky does
+		return RainyDay.raining()
 	return Weather.kind(room) in ["drizzle", "rain", "storm"]
 
 # ---------------------------------------------------------------- the window
@@ -82,7 +91,6 @@ func _rain_door() -> void:
 	for i in room.data.ix.size():
 		if str(room.data.ix[i].label) == RAIN_THING or str(room.data.ix[i].get("thing", "")) == RAIN_THING or str(room.labels[i]).contains("Rain Room"):
 			rain_ix = i
-	came_by = str(room.get_viewport().get_meta("castle_arrived", "")).ends_with("/rain")
 
 	casing = own_node("rain_door_casing", func() -> void:
 		var teal: Material = Kit.pbr("oak", Color("2c6f6b"), 0.8, 0.6, 0.0, 0.7).duplicate()
@@ -145,7 +153,21 @@ func check(c) -> void:
 			rain_ix >= 0 and room.enabled[rain_ix] == k[1] and room.nodes["n378"].visible == k[1] and room.nodes["n388"].visible != k[1])
 	var leaf: AABB = room.nodes["n380"].global_transform * room.nodes["n380"].get_aabb()
 	c.ok("and it hangs in its own hole", leaf.position.z > HOLE[0] - 0.02 and leaf.end.z < HOLE[1] + 0.02, leaf)
+	Weather.set_kind(room, "clear")
+	await c.wait(1.4)
+	var vp := room.get_viewport()
+	var ref = vp.get_meta("castle_arrived", "")
+	vp.set_meta("castle_arrived", "study/rain")
+	_arrived()
+	await c.wait(1.2)
+	c.ok("come in by it on a dry day, and it waits for you", out and room.enabled[rain_ix])
+	vp.set_meta("castle_arrived", ref)
+	_arrived()
+	Weather.set_kind(room, "storm")
+	room.weather_turned()
+	c.ok("and when the weather turns, the window streams and people stay in", RainyDay.raining() and float(pane.get_shader_parameter("uRain")) > 0.9)
 	Weather.set_kind(room, was)
+	room.weather_turned()
 
 func _show_door(on: bool, at_once := false) -> void:
 	out = on

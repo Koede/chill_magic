@@ -23,6 +23,7 @@ var room: Node3D
 var follow := true            # off in the self-checks, which choose their looks themselves
 var applying := false         # a look this chose to follow the sky: it does not set the sky back
 var _sig := ""
+var _kind := ""              # the weather it last saw
 var _look_t := 0.0
 var t := 0.0
 # the library
@@ -186,6 +187,10 @@ func _process(dt: float) -> void:
 				_apply(_sig == "")
 			_sig = s
 	var k := Weather.kind(room)
+	if Weather.live(room) and k != _kind:
+		if _kind != "" and _hour_look() != "" and follow:
+			room.weather_turned()
+		_kind = k
 	snow_now = lerpf(snow_now, Weather.snow(room), minf(1.0, dt * 0.8))
 	for m in covers:
 		m.set_shader_parameter("cover", snow_now)
