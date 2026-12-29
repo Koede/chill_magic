@@ -342,7 +342,7 @@ def hanging(k, w, h):
 
 INKS = {"red": (158, 46, 34), "blue": (38, 66, 132), "green": (54, 104, 70), "gold": (212, 166, 62), "brown": (62, 44, 30)}
 LEAVES = [      # initial, its colour, the words, how much is done (1 all of it), what sits in the margin
-    ("L", "blue", "avender biscuits, a dozen. Take of butter as much as two eggs weigh, and of lavender as much as you dare. Rub it with sugar until it smells of a windowsill in July. Add flour. Add a little more. Roll it out no thicker than a coin that you would not miss, cut it into moons, and bake them until the kitchen goes quiet. Do not stand and watch. They know.", 0.74, "cat"),
+    ("L", "blue", "avender biscuits, a dozen. Take of butter as much as two eggs weigh, and of lavender as much as you dare. Rub it with sugar until it smells of a windowsill in July. Add flour. Add a little more. Roll it out no thicker than a coin that you would not miss, cut it into moons, and bake them until the kitchen goes quiet. Do not stand and watch. They know.", 0.763, "tuesday"),
     ("O", "red", "wls do not carry letters because they are told to. They carry them because they like to be thanked by name, and because it is a fine thing to be expected somewhere. Always say the name. If you do not know it, say Madam, and look sorry. Keep a crust in the left pocket and never, in any weather, a mouse in the right.", 1.0, "bird"),
     ("T", "green", "he castle has as many stairs as it wants. Those who count them going up should not count them coming down. If a stair creaks, greet it. If it does not creak, greet it anyway, for it may be shy. No one has ever been lost here. Several people have been elsewhere for a while.", 1.0, "snail"),
     ("W", "red", "hen the rain comes from the sea it comes in at the east window first. Put down the blue bowl, and then the copper one, and then sit. It plays best at dusk. The tune is older than the roof, and it is considered good manners to hum the low part.", 1.0, "bird"),
@@ -414,6 +414,10 @@ def leaf_page(k, w, h):
         line += 1
     if extra == "cat":
         cat(d, x1 - 40 * S, y1 + 34 * S, 40 * S, (70, 58, 48))
+    elif extra == "tuesday":      # the copyist's joke, and who told them
+        note = ImageFont.truetype(str(FONTS / "EBGaramond-Italic-Variable.ttf"), 23 * S)
+        d.text((x0, y1 + 4 * S), "Do NOT attempt on a Tuesday.", font=note, fill=INKS["red"])
+        cat(d, x1 - 26 * S, y1 + 34 * S, 40 * S, (70, 58, 48))
     elif extra == "bird":
         bird(d, x1 - 40 * S, y1 + 16 * S, 13 * S)
     elif extra == "snail":

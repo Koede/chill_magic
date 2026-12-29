@@ -18,9 +18,10 @@ const LONG := 11.7
 const WIDE := 8.4
 const HIGH := 4.6
 const WINDOWS := [3.9, 8.45]
-const DESKS := [[2.86, 3.08, 0], [5.85, 3.08, 1], [8.84, 3.08, 2], [2.5, 5.35, 6], [9.55, 5.35, 7]]      # x, z, which leaf lies on it
+const DESKS := [[2.86, 3.08, 1], [5.85, 3.08, 0], [8.84, 3.08, 2], [2.5, 5.35, 6], [9.55, 5.35, 7]]      # x, z, which leaf lies on it
 const INK_ROW := [Color("1e1a2a"), Color("8a2a22"), Color("24407e"), Color("2c6040"), Color("c89a38"), Color("3a2416")]
 const LINE_Y := 2.86
+const LAMPS := [3.0, 8.7]
 
 var sunbeams: Array[SpotLight3D] = []
 var fill: OmniLight3D
@@ -28,6 +29,7 @@ var clock := 0.0
 var hung := []        # [the pegged leaf, phase]
 var quills := []      # [node, its rest, its desk's frame]
 var candles := []     # [flame, light or null]
+var lamps: Array[OmniLight3D] = []
 var busy := -1
 var busy_t := 0.0
 var next := 14.0
@@ -46,6 +48,7 @@ func setup(r: Node3D) -> void:
 	build_props_only(r)
 	prop_materials()
 	soften_lamps()
+	open_rect(7.7, 6.0, 9.4, 7.5)      # where the copy stand stood
 	var kit = room.style.kit if room.style != null else null
 	if kit != null:      # honey oak, not black
 		for part in ["wall", "ceil", "trim", "dado"]:
@@ -66,9 +69,13 @@ func setup(r: Node3D) -> void:
 	_leaves_and_quills()
 	_daylight_in()
 	scratch = AudioStreamPlayer3D.new()
-	scratch.volume_db = -20.0
-	scratch.max_distance = 9.0
+	scratch.stream = _nib_sound()
+	scratch.bus = &"Effects"
+	scratch.volume_db = -8.0
+	scratch.unit_size = 2.5
+	scratch.max_distance = 14.0
 	root.add_child(scratch)
+	_light_the_lamps.call_deferred()
 
 # ------------------------------------------------------------------ the floor and the light
 
@@ -167,7 +174,7 @@ func _by_the_hour() -> void:
 	fill.visible = day > 0.01
 
 func _hung_lamps() -> void:      # the room's two lamps, over the aisle, on chains
-	for x in [3.0, 8.7]:
+	for x in LAMPS:
 		glass_lamp(Vector3(x, 2.95, 4.3), Color("ffd9a0"), HIGH - 0.35)
 
 # ------------------------------------------------------------------ the desks
@@ -199,10 +206,10 @@ func _desk(i: int) -> void:
 		var c := Vector3(-0.52 + k * 0.115, 1.105, -0.37)
 		oturn(glass_of(Color("cfe0dc")), f, PackedVector2Array([Vector2(0, 0), Vector2(0.034, 0), Vector2(0.036, 0.034), Vector2(0.018, 0.046), Vector2(0.02, 0.056), Vector2(0, 0.056)]), c, 14)
 		oturn(Kit.flat(INK_ROW[k], 0.2), f, PackedVector2Array([Vector2(0, 0.003), Vector2(0.028, 0.003), Vector2(0.03, 0.028 - 0.003 * (k % 3)), Vector2(0, 0.028 - 0.003 * (k % 3))]), c, 12)
-	var st := f * Vector3(0.45, 1.105, -0.37)      # the candle in its pan
+	var st := _candle_at(i)      # the candle in its pan
 	turned(brass, PackedVector2Array([Vector2(0, 0), Vector2(0.058, 0), Vector2(0.066, 0.012), Vector2(0.02, 0.014), Vector2(0.018, 0.034), Vector2(0, 0.034)]), st, 18)
 	var fl := candle(st + Vector3(0, 0.03, 0), 0.09 + 0.02 * (i % 3), 0.013)
-	var li: OmniLight3D = glow(st + Vector3(0, 0.24, 0.05), Color(1.0, 0.72, 0.4), 0.45, 2.4) if i in [0, 2, 3] else null
+	var li: OmniLight3D = glow(st + Vector3(0, 0.24, 0.05), Color(1.0, 0.72, 0.4), 0.45, 2.4) if i == 1 else null      # (the others: _light_the_lamps)
 	candles.append([fl, li])
 	osoft(cloth_of("linen", Color("e6d8c0"), 0.2), sl, Vector3(0.56, -0.2, 0.012), Vector3(0.16, 0.2, 0.02), 0.008, 0.004)      # a pen wiper
 	for k in 2:      # loose sheets pushed to the top of the slope
@@ -210,6 +217,7 @@ func _desk(i: int) -> void:
 	var cushions := [Color("8a4a44"), Color("3f6a5c"), Color("b8783a"), Color("4a5a8a"), Color("7a5a7a")]
 	stool(f * Transform3D(Basis(Vector3.UP, 0.3 * (i - 2)), Vector3(0.05 * (i % 3 - 1), 0.0, 0.72)), 0.6, 0.18, oak, cushions[i])
 	block_rect(DESKS[i][0], DESKS[i][1], 1.36, 0.66)
+	block_rect(DESKS[i][0] - 0.05 * (i % 3 - 1), DESKS[i][1] - 0.72, 0.16, 0.12)      # and its stool
 
 func _leaf_paper() -> StandardMaterial3D:      # (parchment, not bright paper: the sun falls full on it)
 	var m := picture("leaves")
@@ -272,14 +280,18 @@ func _lines() -> void:
 	var pegs := [Color("c9a878"), Color("b89060")]
 	for l in 2:      # wall to wall, east and west of the door that is not one, over the desks and not over the aisle
 		var z: float = [2.35, 5.85][l]
-		var x0: float = [1.0, 0.1][l]
+		var x0 := 0.1
 		var x1 := LONG - 0.1
 		var pts := []
 		for i in 25:
 			var u := i / 24.0
 			pts.append(Vector3(lerpf(x0, x1, u), LINE_Y - 0.16 * sin(PI * u), z))
 		cord(hemp, pts, 0.004, 5)
-		var x := x0 + 0.7
+		for e in [x0, x1]:      # a brass hook at each end of it
+			var w := signf(e - 1.0)
+			rod(brass, Vector3(e + w * 0.1, LINE_Y + 0.02, z), Vector3(e, LINE_Y + 0.02, z), 0.007, 8)
+			ring(brass, Vector3(e, LINE_Y, z), 0.02, 0.005, Basis(Vector3(1, 0, 0), PI / 2.0), 14)
+		var x := x0 + (1.3 if l == 0 else 0.7)
 		var k := l * 3
 		while x < x1 - 0.6:
 			if absf(x - LONG / 2.0) > 0.75 and rng.randf() < 0.82:      # (a clear way in from the door, and to the plaster)
@@ -333,6 +345,11 @@ func _process(delta: float) -> void:
 		c[0].visible = lit and (not late or i == 1)
 		if c[1] != null:
 			c[1].visible = c[0].visible
+	var burn := 0.0
+	for l in lamps:
+		burn = maxf(burn, clampf(l.light_energy / 0.6, 0.0, 1.0) if l.visible else 0.0)
+	for g in glasses:      # the glass is dark when its lamp is out
+		g.emission_energy_multiplier = 0.05 + 1.45 * burn
 	for e in hung:
 		e[0].rotation.x = 0.045 * sin(clock * 0.8 + e[1]) + 0.02 * sin(clock * 2.1 + e[1] * 2.0)
 	_write(delta)
@@ -363,10 +380,62 @@ func _write(delta: float) -> void:
 
 func _nib(i: int) -> void:
 	scratch.position = Vector3(DESKS[i][0], 1.0, DESKS[i][1])
-	var file := "res://audio/foley/quill_scratch.ogg"
-	if ResourceLoader.exists(file):
-		scratch.stream = load(file)
-		scratch.play()
+	scratch.play()
+
+## a nib on parchment: 4.4 seconds of short dry strokes, two words with a breath between them. Drawn, not recorded
+func _nib_sound() -> AudioStreamWAV:
+	const RATE := 22050
+	var r := RandomNumberGenerator.new()
+	r.seed = 1450
+	var n := int(5.2 * RATE)
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	var low := 0.0
+	var lower := 0.0
+	var t0 := 0.72      # (it is up by then)
+	var long := 0.1
+	var hard := 0.6
+	for i in n:
+		var t := float(i) / RATE
+		if t > t0 + long:      # the next stroke
+			t0 = t + r.randf_range(0.02, 0.07)
+			if t > 2.7 and t < 2.8:
+				t0 += 0.5      # and dips its nib
+			long = r.randf_range(0.05, 0.16)
+			hard = r.randf_range(0.35, 1.0)
+		var u := (t - t0) / long
+		var level := hard * sin(PI * clampf(u, 0.0, 1.0)) if t < 5.0 else 0.0
+		var hiss := r.randf_range(-1.0, 1.0)
+		low = lerpf(low, hiss, 0.62)      # between about 1 and 5 kHz
+		lower = lerpf(lower, low, 0.22)
+		data.encode_s16(i * 2, int(clampf((low - lower) * level * (0.75 + 0.25 * sin(t * 1900.0)), -1.0, 1.0) * 22000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = data
+	return w
+
+## the lights of the lanterns and candles that went belong to the new ones now: two to the glass lamps, four to the desks
+func _light_the_lamps() -> void:
+	var to := {Vector2(2.2, 4.0): [0, -1], Vector2(6.8, 3.9): [1, -1], Vector2(2.31, 2.66): [-1, 0], Vector2(8.29, 2.66): [-1, 2],
+		Vector2(5.3, 2.66): [-1, 4], Vector2(2.45, 8.1): [-1, 3]}
+	for l: OmniLight3D in room.find_children("*", "OmniLight3D", true, false):
+		var p: Vector3 = room.to_local(l.global_position)
+		for was in to:
+			if was.distance_to(Vector2(p.x, p.z)) > 0.12 or root.is_ancestor_of(l):
+				continue
+			var lamp: int = to[was][0]
+			var desk: int = to[was][1]
+			if lamp >= 0:
+				l.global_position = room.to_global(Vector3(LAMPS[lamp], 2.72, 4.3))
+				lamps.append(l)
+			else:
+				l.global_position = room.to_global(_candle_at(desk) + Vector3(0, 0.24, 0.05))
+				candles[desk][1] = l
+			break
+
+func _candle_at(i: int) -> Vector3:
+	return _at(i) * Vector3(0.45, 1.105, -0.37)
 
 func check(c) -> void:
 	c.ok("five desks, a leaf and a quill on each", quills.size() == 5)
@@ -386,5 +455,7 @@ func check(c) -> void:
 	c.ok("and lies down again", quills[3][0].transform.is_equal_approx(quills[3][1]))
 	Weather.set_hour(room, 21.0)
 	await c.wait(0.3)
+	c.ok("a nib can be heard", scratch.stream != null and scratch.stream.get_length() > 4.0)
+	c.ok("the lights hang where the lamps do", lamps.size() == 2 and candles.all(func(e): return e[1] != null), [lamps.size(), candles.map(func(e): return e[1] != null)])
 	c.ok("and by night the candles", candles[0][0].visible and not sunbeams[0].visible)
 	Weather.set_hour(room, h)
