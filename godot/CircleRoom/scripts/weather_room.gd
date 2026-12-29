@@ -77,16 +77,28 @@ func setup(r: Node3D) -> void:
 func start(own: int) -> void:
 	if room.data.moods.is_empty():
 		return
-	if Weather.live(room) and _weathered():
+	if (Weather.live(room) or (follow and room.court_sky != null)) and _weathered():
 		_apply(true, true)
 	else:
+		if _hour_only() and follow:
+			own = maxi(_index(Weather.garden_hour(room)), 0)
+		# a room that does not follow the sky leaves it alone: walking into Corvain or the pavilion used to turn the whole
+		# castle's clock to their own hour
+		applying = not _weathered()
 		room.set_mood(own, true)
-		if room.id == "garden" and room.extra != null:
-			Weather.chose(room, room.extra.weather)
+		applying = false
+		if room.court_sky != null:
+			Weather.chose(room, room.court_sky.weather)
 	_sig = _signature()
 
+## Corvain opens at the castle's hour and goes with it; its weather is its own
+func _hour_only() -> bool:
+	return room.id == "corvain"
+
 func _weathered() -> bool:
-	return room.id in ["library", "entrance-hall", "dining-hall", "greenhouse", "observatory", "garden"]
+	if room.court_sky != null:      # every courtyard, but the pavilion where it is always a moonlit night
+		return not room.data.get("night", false)
+	return room.id in ["library", "entrance-hall", "dining-hall", "greenhouse", "observatory"]
 
 ## a look was chosen in the room (wing.gd set_mood)
 func chose(mood_id: String) -> void:
@@ -97,20 +109,27 @@ func chose(mood_id: String) -> void:
 
 func _signature() -> String:
 	var k := Weather.kind(room)
-	var g := Weather.garden_hour(room) if room.id == "garden" else Weather.period(room)
+	var g := Weather.garden_hour(room) if room.court_sky != null or _hour_only() else Weather.period(room)
 	return "%s|%s|%s" % [k, g, Weather.season(room)]
 
 ## put the room's looks to the sky
 func _apply(quiet: bool, first := false) -> void:
+	if _hour_only():
+		var at := _index(Weather.garden_hour(room))
+		if at >= 0 and at != room.mood and str(room.data.moods[maxi(room.mood, 0)].id).begins_with("time_"):
+			applying = true
+			room.set_mood(at, true)
+			applying = false
+		return
 	if not _weathered():
 		return
 	applying = true
-	if room.id == "garden":
+	if room.court_sky != null:
 		var h := _index(Weather.garden_hour(room))
 		var w := _index(Weather.garden_weather(Weather.kind(room)))
-		if h >= 0 and (first or room.extra.hour != room.data.moods[h].id):
+		if h >= 0 and (first or room.court_sky.hour != room.data.moods[h].id):
 			room.set_mood(h, true)
-		if w >= 0 and (first or room.extra.weather != room.data.moods[w].id):
+		if w >= 0 and (first or room.court_sky.weather != room.data.moods[w].id):
 			room.set_mood(w, quiet)
 		elif not quiet and h >= 0:
 			room.say(room.data.moods[h].label, 2.0)
@@ -124,7 +143,7 @@ func _index(id: String) -> int:
 	for i in room.data.moods.size():
 		if room.data.moods[i].id == id:
 			return i
-	if id == "rain_snow" and room.id == "garden":      # the garden's recordings never had snow: drizzle's grey sky, no rain
+	if id == "rain_snow" and room.court_sky != null:      # the courts' recordings never had snow: drizzle's grey sky, no rain
 		var m: Dictionary = room.data.moods[_index("rain_drizzle")].duplicate(true)
 		m.id = "rain_snow"
 		m.key = "6"

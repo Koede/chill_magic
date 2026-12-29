@@ -691,6 +691,7 @@ func _glow(c: Color, size: Vector2, strength: float, sharp: float, at: Vector3) 
 	g.scale = Vector3(size.x, size.y, 1)
 
 # the rim candles' flames were drawn by points the export dropped: each gets a wick, a flame and a halo
+var rim_flames := []
 func _candles(_bath: Node3D) -> void:
 	var wick := CylinderMesh.new()
 	wick.top_radius = 0.0012
@@ -709,6 +710,7 @@ func _candles(_bath: Node3D) -> void:
 		add_child(w)
 		w.global_position = top + Vector3(0, 0.005, 0)
 		_glow(Color(1, 0.48, 0.12), Vector2(0.022, 0.047), 4.0, 1.2, top + Vector3(0, 0.03, 0))
+		rim_flames.append(get_child(-1))      # they lean from Wynn and burn blue as she passes (wynn_ghost.gd)
 		_glow(Color(1, 0.7, 0.42), Vector2(0.1, 0.1), 0.25, 2.5, top + Vector3(0, 0.03, 0))
 
 # lantern glass came out as dark metal: it lets the flame's light through again

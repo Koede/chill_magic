@@ -23,6 +23,9 @@ func _ready() -> void:
 	if room.id == "entrance-hall":
 		await hall()
 		return
+	if room.data.kit == "court":
+		await court()
+		return
 	var me: Node = room.weather
 	ok("the library has the castle's sky in it", me != null and me.follow)
 	ok("the library's sky panel is drawn over the vault", me.panel != null and room.find_child("SkyPanel", true, false) != null)
@@ -89,4 +92,26 @@ func hall() -> void:
 	Weather.set_hour(room, 23.0)
 	await wait(1.5)
 	ok("in drizzle the hall follows and the drip stops", room.data.moods[room.mood].id == "drizzle" and w.DRIP_EVERY.get("drizzle", 0.0) == 0.0)
+	Slot.finish(self, failures)
+
+# a courtyard: it opens at the castle's hour, and going in does not turn the castle's clock (it used to go to golden hour)
+func court() -> void:
+	var sky = room.court_sky
+	if sky == null:      # Corvain: its hour only
+		ok("Corvain opens at the castle's hour", room.data.moods[room.mood].id in ["time_night", "time_moon"] and Weather.period(room) == "night", [room.data.moods[room.mood].id, Weather.describe(room)])
+		Slot.finish(self, failures)
+		return
+	ok("the court opens at the castle's hour, in its weather", sky.hour in ["time_night", "time_moon"] and sky.weather == "rain_steady", [sky.hour, sky.weather])
+	ok("and the castle's clock was left alone", Weather.period(room) == "night" and Weather.kind(room) == "rain", Weather.describe(room))
+	ok("rain falls in it", sky.rain.emitting)
+	var night: float = room.env.ambient_light_color.get_luminance()
+	Weather.set_kind(room, "clear")
+	Weather.set_hour(room, 12.0)
+	await wait(1.2)
+	ok("at noon under a clear sky it is day there", sky.hour == "time_day" and sky.weather == "rain_off" and not sky.rain.emitting, [sky.hour, sky.weather])
+	ok("and lighter than the night", room.env.ambient_light_color.get_luminance() > night, [room.env.ambient_light_color.get_luminance(), night])
+	for i in room.data.moods.size():
+		if room.data.moods[i].id == "time_golden":
+			room.set_mood(i)
+	ok("golden hour chosen in the court is golden hour everywhere", Weather.period(room) == "golden", Weather.describe(room))
 	Slot.finish(self, failures)

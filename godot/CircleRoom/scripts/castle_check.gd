@@ -43,7 +43,7 @@ func here() -> Node:
 func arrive(path: String, was: int, seconds := 60.0) -> bool:
 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)     # rooms load in real time, however fast the check runs
 	while Time.get_ticks_msec() < until:
-		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and (here().get("player") != null or path.ends_with("rooftops.tscn")) and not Loading.showing:
+		if here() != null and here().get_instance_id() != was and here().scene_file_path == path and here().is_node_ready() and (here().get("player") != null or path.ends_with("rooftops.tscn") or path.ends_with("forest.tscn")) and not Loading.showing:
 			await frames(8)
 			return true
 		await frames(1)
@@ -135,6 +135,18 @@ func ungate(r, i: int) -> void:
 			return
 
 ## stand where door i of this room can be used, on floor that is joined to where you are
+## look straight at thing i from where you have settled: a room may lower and tilt your eye once you stand (the Crooked Stair's floor)
+func aim(i: int) -> void:
+	var r = here()
+	var me = r.player
+	if me == null or me.look() == i:
+		return
+	var d: Vector3 = me.thing_pos(i) - me.global_position
+	me.yaw = atan2(-d.x, -d.z)
+	me.pitch = clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.4, 1.4)
+	me._place()
+	me.force_update_transform()
+
 func stand_at(i: int) -> bool:
 	var r = here()
 	var me = r.player
@@ -270,6 +282,7 @@ func _ready() -> void:
 				ok("%s/%s can be walked to and looked at" % [id, name_], false)
 				continue
 			await frames(3)
+			aim(i)
 			var to: String = d.get("to", "").get_slice("/", 0)
 			var target: String = Castle.room(to).get("scene", "") if to != "" else ""
 			var before: int = r.log_events.size()
@@ -299,6 +312,10 @@ func _ready() -> void:
 				leads.get_or_add("circle", []).append(id)
 			elif to == "circle":
 				await hallway(back, id, name_, d, rooms[id].scene)
+			elif to == "forest":
+				# the forest has its own checks; its path comes back to this same gate, so what matters here is that you get there
+				leads[id].erase(to)
+				leads[id].append("founders-court")
 			elif to == "rooftops":
 				# the roofs walk on their own (rooftop_check.gd walks their doors back); here it is enough that you get there
 				leads[id].erase(to)
@@ -326,6 +343,7 @@ func _ready() -> void:
 					await ungate(back, j)
 					ok("%s/%s: the way back can be walked to" % [id, name_], stand_at(j))
 					await frames(3)
+					aim(j)
 					was = back.get_instance_id()
 					await tap(KEY_E)
 					ok("%s/%s: and leads back" % [id, name_], await arrive(rooms[id].scene, was))
