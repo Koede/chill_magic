@@ -939,7 +939,10 @@ func check(c: Node) -> void:
 	me.level = 1
 	me._stand_height()
 	c.press(KEY_W, true)
-	await c.wait(9.5)
+	for i in 30:      # twelve metres: nine and a half seconds, or longer on a busy computer
+		await c.wait(0.5)
+		if me.pos.x < 1.0:
+			break
 	c.press(KEY_W, false)
 	c.ok("the gallery can be walked to its door", me.pos.x < 1.0 and me.level == 1, me.pos)
 	c.ok("oak underfoot on the stair and the gallery, stone in the hall", step_sound(Vector2(12.8, 3.0), 0) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(7, 0.8), 1) == ["foley/footstep_fir_%d", 4] and step_sound(Vector2(7, 5.5), 0).is_empty() and step_sound(Vector2(13.2, 5.6), 0).is_empty())

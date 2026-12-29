@@ -470,7 +470,7 @@ func _index(n: Node) -> void:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or str(n.name).begins_with("lampbracket") or str(n.name) in ["lampcup", "lampfoot2", "lampchain"]:
+				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or ["lampbracket", "lampcup", "lampfoot", "lampchain"].any(func(k): return str(n.name).begins_with(k)):      # (each lamp's: the second is lampcup2)
 					# a lamp's own glass and bracket sit right by its light: shadowed, they throw a big black wedge down the wall
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in n.get_children():
