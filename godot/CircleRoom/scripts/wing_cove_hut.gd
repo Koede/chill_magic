@@ -34,7 +34,7 @@ func setup(r: Node3D) -> void:
 	creel(Vector3(0.9, 0.45, 0.9), 0.55, 0.45, deg_to_rad(30))
 	for at in [Vector3(0.62, 0.45, 0.62), Vector3(1.18, 0.45, 0.66), Vector3(0.66, 0.9, 0.66), Vector3(0.64, 1.35, 0.64), Vector3(0.68, 1.8, 0.6)]:
 		creel(at, 0.55, 0.45, deg_to_rad(int(at.y * 97.0 + at.x * 41.0) % 24 - 12))      # "stacked to the rafters"
-	var net := own_node("cove_net", func(): hung_net("w", u_of("w", 3.8), u_of("w", 1.8), 2.45, 1.05, 0.06))
+	var net := own_node("cove_net", func(): hung_net("w", u_of("w", 3.8), u_of("w", 2.8), 2.45, 1.05, 0.06))
 	join_mover(net, "net_")
 	finish_props()
 
