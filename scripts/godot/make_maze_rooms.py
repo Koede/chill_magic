@@ -681,7 +681,9 @@ def build(rid, r):
                 else:
                     g.box(name, at_, y, m_, tk, hh, a1 - a0, stone, mn("hall_stone_b"))
     def clear_of(nm, along):        # a pilaster stands clear of an opening and its moulding
-        return all(abs(along - o["x"]) > o["w"] / 2 + 0.35 for o in holes.get(nm, []))
+        # (and of a door with a leaf, which cuts no hole: the Sea Terrace's stood half behind one)
+        return all(abs(along - o["x"]) > o["w"] / 2 + 0.35 for o in holes.get(nm, [])) and \
+            all(abs(along - d[2]) > 1.6 / 2 + 0.35 for d in r["doors"] if d[1] == nm)
     if court and not para:
         k = 0
         for x in [i * 3.0 for i in range(1, int(W // 3))]:
