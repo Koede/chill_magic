@@ -24,6 +24,7 @@ func _ready() -> void:
 
 	await _at(13.0)
 	ok("by day the candles are out", rhythm.burning(0.05) == int(float(plan.day) > 0.05) * n, rhythm.burning(0.05))
+	var noon: float = room.env.ambient_light_energy
 	var folk := _people()
 	await _at(float(plan.lit) + float(plan.span) * 0.5)
 	var half: int = rhythm.burning()
@@ -33,6 +34,9 @@ func _ready() -> void:
 	ok("the people are up in the evening", _people() == folk, [_people(), folk])
 	await _at(float(plan.out) + float(plan.span) + 0.1)
 	ok("late at night only the night light is left", rhythm.burning(0.05) == keep and rhythm.burning(0.9) == 0, [rhythm.burning(0.05), keep])
+	if room.sky_from_clock and not room.windows.is_empty() and float(plan.bounce) < 1.0:
+		var fill: float = room.env.ambient_light_energy
+		ok("with the daylight gone the room is dimmer, and not black", fill < noon * 0.7 and fill > 0.1, [fill, noon])
 	for h in rhythm.hearths:
 		ok("the big fire is down to embers", absf(float(h.f) - float(plan.embers)) < 0.05, h.f)
 	await _at(float(plan.quiet) + 0.5)

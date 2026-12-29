@@ -1,5 +1,5 @@
 {
-  "about": "The castle's day and night (scripts/rhythm.gd), on the castle clock (scripts/castle_time.gd; an hour is 75 s). Hours are 0-24 and may run past midnight. lit: the candles start lighting themselves, nearest the way in first, over span hours. out: they start going out, furthest first, over span hours, leaving the keep nearest the way in burning at night (of their strength) until dawn. Hearths (the big fires) burn all day and sink to embers (of their strength) from out until morning. quiet: from then until morning the people of the room have gone to bed, except those in awake. Edit this file by hand: it is not generated. hearths and nightlights name lights by the node they hang on (see --rhythmlog).",
+  "about": "The castle's day and night (scripts/rhythm.gd), on the castle clock (scripts/castle_time.gd; an hour is 75 s). Hours are 0-24 and may run past midnight. lit: the candles start lighting themselves, nearest the way in first, over span hours. out: they start going out, furthest first, over span hours, leaving the keep nearest the way in burning at night (of their strength) until dawn. Hearths (the big fires) burn all day and sink to embers (of their strength) from out until morning. quiet: from then until morning the people of the room have gone to bed, except those in awake. For how bright a room is at night: lamps times the strength of its lamps, falloff (1.3: light in pools round them; without it an even wash) and bounce, how much is left of the light that comes from nowhere in particular once it is dark outside. Edit this file by hand: it is not generated. hearths and nightlights name lights by the node they hang on (see --rhythmlog).",
   "default": {
     "lit": 18.0,
     "out": 23.5,
@@ -11,6 +11,8 @@
     "morning": 6.0,
     "quiet": 0.5,
     "day": 0.0,
+    "bounce": 0.45,
+    "lamps": 1.0,
     "awake": [
       "pip",
       "bartleby"
@@ -80,7 +82,23 @@
       "out": 0.25,
       "keep": 1,
       "night": 0.5
-    }
+    },
+    "attic": {"lamps": 0.5, "falloff": 1.3, "bounce": 0.35},
+    "common-room": {"lamps": 0.4, "falloff": 1.3, "bounce": 0.25},
+    "infirmary": {"lamps": 0.4, "falloff": 1.3, "bounce": 0.3},
+    "clerestory-walk": {"lamps": 0.5, "falloff": 1.3, "bounce": 0.35},
+    "laundry": {"lamps": 0.45, "falloff": 1.3, "bounce": 0.35},
+    "cloister-walk": {"keep": 2, "lamps": 0.5, "falloff": 1.3, "bounce": 0.35},
+    "bindery": {"lamps": 0.5, "falloff": 1.3, "bounce": 0.35},
+    "candle-alcove": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "green-room": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "headmaster-office": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "post-room": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "spell-gallery": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "hour-bay": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "rain-room": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.4},
+    "cartographers-room": {"lamps": 0.6, "falloff": 1.3, "bounce": 0.35},
+    "lecture-hall": {"lamps": 0.12, "falloff": 1.3, "bounce": 0.5, "keep": 3, "night": 0.49}
   },
   "say": {
     "lighting": "The candles are lighting themselves, one by one. The castle knows it is evening.",
