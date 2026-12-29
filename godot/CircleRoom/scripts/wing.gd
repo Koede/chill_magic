@@ -352,6 +352,7 @@ func _ready() -> void:
 	var fewer: Node = load("res://scripts/fewer_draws.gd").new()      # the lived-in pass's hundreds of boxes, drawn as a few big meshes
 	add_child(fewer)
 	fewer.setup(self)
+	load("res://scripts/dark_lamps.gd").watch(self)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
