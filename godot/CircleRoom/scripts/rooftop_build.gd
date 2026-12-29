@@ -11,6 +11,7 @@ const H := 1.8
 const DECK := 7.2
 const TOWER := Vector2(9.6, -9.0)
 const BALCONY := Vector3(0.0, H, -21.8)
+const DOOR_Z := -21.3      # the hall's door onto the balcony, midway between two of its tall windows
 const WARM := [Color(1.0, 0.62, 0.26), Color(1.0, 0.78, 0.45), Color(0.95, 0.5, 0.2), Color(1.0, 0.7, 0.5), Color(0.85, 0.92, 0.7), Color(1.0, 0.85, 0.6)]
 
 var r: Node3D
@@ -29,6 +30,9 @@ var lantern_glow: MeshInstance3D
 var lantern_light: OmniLight3D
 var t := 0.0
 var glow_shader: Shader = preload("res://shaders/glow.gdshader")
+const RoofDress := preload("res://scripts/rooftop_dress.gd")
+## the near things built for real by rooftop_dress.gd (18 Dec 2026); --noroofdress keeps the old block versions to compare
+var dress := not OS.get_cmdline_user_args().has("--noroofdress")
 
 func setup(room: Node3D) -> void:
 	r = room
@@ -60,6 +64,8 @@ func setup(room: Node3D) -> void:
 	_east_stairs()
 	_scenery()
 	m.commit(r, mat)
+	if dress:
+		RoofDress.new().build(r, H, DECK, TOWER, DOOR_Z)
 	_windows()
 	_forest()
 	_far()
@@ -145,6 +151,7 @@ func mat(key: String) -> Material:
 				out = s
 			"candle": out = _pbr(WALLS + "plaster_limewash", Color(0.98, 0.94, 0.84), 0.0, 3.0)
 			"oak": out = _pbr(ROOF + "weathered_oak", Color(0.62, 0.5, 0.42), 0.0, 0.9)
+			"soffit": out = _pbr(WALLS + "old_wood_floor", Color(0.85, 0.74, 0.62), 0.0, 0.7)      # the boards under a cap
 			"iron": out = _pbr(ROOF + "iron", Color(0.32, 0.31, 0.3), 0.75, 1.6, 0.9)
 			"brass": out = _pbr(WALLS + "brass_aged", Color(1, 1, 1), 1.0, 2.0)
 			"copper": out = _pbr(WALLS + "copper_hammered", Color(0.55, 0.85, 0.72), 0.6, 2.0)      # verdigris
@@ -365,6 +372,29 @@ func post_lantern(base: Vector3, height := 1.5, energy := 1.0) -> OmniLight3D:
 	m.box("iron", base + Vector3(0, height / 2.0 - 0.2, 0), Vector3(0.07, height - 0.4, 0.07))
 	return lantern(base + Vector3(0, height, 0), energy)
 
+## the rafters under a cone cap (18 Dec 2026): `n` of them from the eave up to a boss at the apex, just under the
+## boarded lining, so looking up from under the cap shows how it is framed. `plate_r` > 0 also lays a ring of short
+## beams (the wall plate) at that radius where posts carry it
+func rafters(base: Vector3, rad: float, h: float, n: int, w: float, plate_r := 0.0) -> void:
+	var lin := func(rho: float) -> float: return base.y - 0.03 + (h - 0.1) * (1.0 - rho / (rad * 0.995))
+	for k in n:
+		var a := TAU * (k + 0.5) / n
+		var d := Vector3(cos(a), 0, sin(a))
+		var r0 := rad * 0.96
+		var r1 := rad * 0.1
+		var p0 := Vector3(base.x, 0, base.z) + d * r0
+		var p1 := Vector3(base.x, 0, base.z) + d * r1
+		p0.y = lin.call(r0) - w * 0.55
+		p1.y = lin.call(r1) - w * 0.55
+		m.beam("oak", p0, p1, w * 0.8, w)
+	m.cyl("oak", Vector3(base.x, lin.call(rad * 0.1) - w * 1.6, base.z), rad * 0.11, w * 1.6, 12)
+	if plate_r > 0.0:
+		for k in n:
+			var a0 := TAU * k / n
+			var a1 := TAU * (k + 1) / n
+			m.beam("oak", Vector3(base.x + cos(a0) * plate_r, lin.call(plate_r) - w * 1.2, base.z + sin(a0) * plate_r),
+				Vector3(base.x + cos(a1) * plate_r, lin.call(plate_r) - w * 1.2, base.z + sin(a1) * plate_r), w * 0.9, w * 0.9)
+
 func balustrade(a: Vector3, b: Vector3, h := 0.95) -> void:
 	var d := b - a
 	var len := d.length()
@@ -439,14 +469,141 @@ func smoke_at(at: Vector3, k: float) -> void:
 	r.add_child(p)
 
 # ---------------------------------------------------------------- the ground and the headland
+## the land round the castle (18 Dec 2026; it had been one flat green box with a ruler-straight edge over the sea):
+## rolling turf that lies flat only where the castle and the greenhouse stand on it, a headland edge that wanders, and a
+## rock face that falls from it to the sea, all one mesh in the stone shader (grass on whatever faces up, the scanned rock
+## on whatever is steep). The old boxes stay underneath, far off, as the rest of the land.
+const LAND_X := Vector2(-58.0, 96.0)
+const LAND_Z := Vector2(-160.0, 140.0)
+var land_noise := FastNoiseLite.new()
+
+func _n(x: float, z: float, f: float, seed_ := 0) -> float:
+	land_noise.seed = 7 + seed_
+	return land_noise.get_noise_2d(x * f, z * f) * 0.5 + 0.5
+
+## where the headland's edge is, at z: always west of the old box's face (x = -30), so that face stays inside the rock
+func edge_x(z: float) -> float:
+	return -31.5 - 15.0 * pow(_n(0.0, z, 1.2, 3), 1.6) - 3.0 * _n(0.0, z, 5.0, 4)
+
+## how high the ground is at x, z: flat (G) where the castle and the greenhouse stand, a slow roll of up to ~3 m away from
+## them, a lip at the headland's edge, then the fall to the sea
+func ground_y(x: float, z: float) -> float:
+	var out_x := maxf(maxf(-16.0 - x, x - 36.0), 0.0)
+	var out_z := maxf(maxf(-40.0 - z, z - 30.0), 0.0)
+	var castle := smoothstep(0.0, 14.0, Vector2(out_x, out_z).length())
+	var gh := smoothstep(6.5, 13.0, Vector2(x + 22.0, z - 10.0).length())
+	var rim := 1.0 - smoothstep(LAND_X.y - 22.0, LAND_X.y - 2.0, x)
+	rim *= smoothstep(LAND_Z.x + 2.0, LAND_Z.x + 22.0, z) * (1.0 - smoothstep(LAND_Z.y - 22.0, LAND_Z.y - 2.0, z))
+	var roll := 3.2 * pow(_n(x, z, 1.6), 1.4) + 0.5 * _n(x, z, 7.0, 1)
+	var y := G + roll * castle * gh * rim
+	var ex := edge_x(z)
+	if x < ex + 4.0:
+		y += 0.5 * smoothstep(ex + 4.0, ex + 1.0, x) * gh      # the turf humps a little at the lip
+	if x < ex:
+		var d := ex - x
+		y -= d * (3.6 + 1.6 * _n(x, z, 9.0, 2)) + 1.5 * _n(x, z, 4.0, 5) * minf(d, 1.0)
+		y = maxf(y, SEA - 7.0 + 2.0 * _n(x, z, 5.0, 6))
+	return y
+
 func _ground() -> void:
-	m.box("grass", Vector3(180, G - 2.0, -10), Vector3(420, 4, 300))
+	land_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	land_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	land_noise.fractal_octaves = 4
+	land_noise.frequency = 0.01
+	m.box("grass", Vector3(180, G - 2.08, -10), Vector3(420, 4, 300))
 	m.box("cliff", Vector3(180, (G - 4.0 + SEA - 6.0) / 2.0, -10), Vector3(420, G - 4.0 - (SEA - 6.0), 300))
+	var nx := 129
+	var nz := 151
+	var P := []
+	for j in nz:
+		var z := lerpf(LAND_Z.x, LAND_Z.y, float(j) / (nz - 1))
+		for i in nx:
+			# finer columns towards the cliff, where the ground changes fastest
+			var t := float(i) / (nx - 1)
+			var x := lerpf(LAND_X.x, LAND_X.y, pow(t, 1.35))
+			var y := ground_y(x, z)
+			# the rock face is not a ruled surface: push its points about a little, along x, by how far down they are
+			var fall := clampf((G - y) / 8.0, 0.0, 1.0)
+			x += (_n(x, z, 11.0, 8) - 0.5) * 2.4 * fall
+			P.append(Vector3(x, y, z))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var N := []
+	for j in nz:
+		for i in nx:
+			var a: Vector3 = P[j * nx + maxi(i - 1, 0)]
+			var b: Vector3 = P[j * nx + mini(i + 1, nx - 1)]
+			var c: Vector3 = P[maxi(j - 1, 0) * nx + i]
+			var d: Vector3 = P[mini(j + 1, nz - 1) * nx + i]
+			var n := (d - c).cross(b - a).normalized()
+			N.append(n if n.y >= 0.0 else -n)
+	for j in nz - 1:
+		for i in nx - 1:
+			var k := j * nx + i
+			for tri in [[k, k + 1, k + nx + 1], [k, k + nx + 1, k + nx]]:
+				var p0: Vector3 = P[tri[0]]
+				var g: Vector3 = (P[tri[1]] - p0).cross(P[tri[2]] - p0)
+				var order: Array = tri if g.dot(N[tri[0]]) < 0.0 else [tri[0], tri[2], tri[1]]
+				for q in order:
+					st.set_normal(N[q])
+					st.add_vertex(P[q])
+	var land := MeshInstance3D.new()
+	land.name = "Land"
+	land.mesh = st.commit()
+	var lm := _stone(ROOF + "rock", Color(0.72, 0.72, 0.7), 0.25, 7.0, ROOF + "grass", Color(0.5, 0.6, 0.42))
+	lm.set_shader_parameter("top_size", 3.2)
+	lm.set_shader_parameter("streaks", 0.6)
+	land.material_override = lm
+	r.add_child(land)
+	# boulders of the same rock at the headland's lip and on the turf, sunk a third of their height into it
+	var boulders := MeshInstance3D.new()
+	boulders.name = "Boulders"
+	var bst := SurfaceTool.new()
+	bst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sm := SphereMesh.new()
+	sm.radial_segments = 12
+	sm.rings = 7
+	var sa := sm.get_mesh_arrays()
+	var verts: PackedVector3Array = sa[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = sa[Mesh.ARRAY_INDEX]
+	var br := RandomNumberGenerator.new()      # its own dice, so the rest of the roof's (windows, trees) come out as before
+	br.seed = 5
+	for k in 70:
+		var z := br.randf_range(-120.0, 110.0)
+		var x := edge_x(z) + br.randf_range(0.6, 5.0) if k < 50 else br.randf_range(-28.0, 60.0)
+		if k >= 50 and ground_y(x, z) - G < 0.6:
+			continue      # out on the turf only where it rolls, not on the castle's flat
+		var size := Vector3(br.randf_range(0.7, 2.2), br.randf_range(0.5, 1.3), br.randf_range(0.7, 2.0))
+		var yaw := br.randf() * TAU
+		var at := Vector3(x, ground_y(x, z) + size.y * 0.15, z)
+		var pts := PackedVector3Array()
+		for v in verts:
+			var bump := 0.75 + 0.5 * _n(v.x * 60.0 + k * 13.0, v.z * 60.0 + v.y * 40.0, 1.0, 9)
+			pts.append(at + Basis(Vector3.UP, yaw) * (v * 2.0 * bump * size))
+		for i in range(0, idx.size(), 3):
+			var a := pts[idx[i]]
+			var b := pts[idx[i + 1]]
+			var c := pts[idx[i + 2]]
+			var n := (b - a).cross(c - a).normalized()
+			if n.dot((a + b + c) / 3.0 - at) < 0.0:
+				n = -n
+				var t := b
+				b = c
+				c = t
+			# Godot's front faces wind clockwise: the cross product of a front face points in
+			for q in [a, c, b]:
+				bst.set_normal(n)
+				bst.add_vertex(q)
+	boulders.mesh = bst.commit()
+	boulders.material_override = _stone(ROOF + "rock", Color(0.74, 0.74, 0.72), 0.15, 3.5, ROOF + "rock", Color(0.7, 0.72, 0.68))
+	r.add_child(boulders)
 	# the rocks the castle stands on, nearer the sea
 	for i in 14:
 		var a := rng.randf_range(0.0, TAU)
 		var d := rng.randf_range(2.0, 14.0)
-		m.cyl("cliff", Vector3(-27.0 + cos(a) * d - 6.0, SEA - 4.0, -10.0 + sin(a) * 60.0), rng.randf_range(2.0, 5.0), rng.randf_range(9.0, 26.0), 7, rng.randf_range(0.8, 2.2))
+		# out in the water off the headland's (wandering) edge
+		var sz := -10.0 + sin(a) * 60.0
+		m.cyl("cliff", Vector3(minf(-27.0 + cos(a) * d - 6.0, edge_x(sz) - 9.0 - d * 0.5), SEA - 4.0, sz), rng.randf_range(2.0, 5.0), rng.randf_range(9.0, 26.0), 7, rng.randf_range(0.8, 2.2))
 
 # ---------------------------------------------------------------- the library's roof and the ridge walk
 func _library() -> void:
@@ -466,8 +623,9 @@ func _library() -> void:
 		for x in [-8.0, -3.0, 2.5, 7.5]:
 			var zc: float = s * 4.4
 			var ys := -4.3 + (7.0 - absf(zc)) * (4.3 / 6.0)
-			m.box("stone_warm", Vector3(x, ys + 0.45, zc), Vector3(1.5, 1.5, 1.4))
+			m.box("stone_warm", Vector3(x, ys + 0.25, zc), Vector3(1.5, 1.9, 1.4))      # down into the slope, no gap at its foot
 			m.roof(Vector3(x, 0.0, zc), 1.7, 0.95, ys + 1.1, ys + 1.85, 0.0, false, true)
+			win(Vector3(x, ys + 0.45, zc + s * 0.7), Vector3(0, 0, s), 0.6, 0.85, 0.6)
 			win(Vector3(x, ys + 0.5, zc + s * 0.72), Vector3(0, 0, s), 0.8, 1.05, 0.7)
 	# the library's own tall windows (it burns lamps and a fire all night), then lower floors
 	for s in [-1.0, 1.0]:
@@ -571,11 +729,14 @@ func _bell_turret() -> void:
 	m.merlons("stone", Vector3(c.x, H, c.y), 2.3, 28, 0.55, 1.0, 0.45, ways)
 	m.merlons("stone", Vector3(c.x, H, c.y), 2.3, 10, 0.8, 1.75, 0.5, ways)
 	for sx in [-0.62, 0.62]:
-		m.box("oak", Vector3(c.x + sx, H + 1.3, c.y), Vector3(0.16, 2.6, 0.16))
-	m.box("oak", Vector3(c.x, H + 2.55, c.y), Vector3(1.6, 0.2, 0.2))
-	m.cyl("brass", Vector3(c.x, H + 1.35, c.y), 0.36, 0.6, 18, 0.12)
-	m.box("iron", Vector3(c.x, H + 1.1, c.y), Vector3(0.05, 0.3, 0.05))
-	m.cone(cone_key(Vector3(c.x, H + 2.65, c.y)), Vector3(c.x, H + 2.65, c.y), 1.2, 0.9, 12)
+		m.box("oak", Vector3(c.x + sx, H + 1.575, c.y), Vector3(0.16, 3.15, 0.16))      # up to the cap's wall plate
+	if not dress:
+		m.box("oak", Vector3(c.x, H + 2.55, c.y), Vector3(1.6, 0.2, 0.2))
+		m.cyl("brass", Vector3(c.x, H + 1.35, c.y), 0.36, 0.6, 18, 0.12)
+		m.box("iron", Vector3(c.x, H + 1.1, c.y), Vector3(0.05, 0.3, 0.05))
+	# the posts carry a ring of wall plate under the cap, and the cap's rafters bear on it
+	m.cone(cone_key(Vector3(c.x, H + 2.85, c.y)), Vector3(c.x, H + 2.85, c.y), 1.3, 1.0, 16)
+	rafters(Vector3(c.x, H + 2.85, c.y), 1.3, 1.0, 8, 0.08, 0.62)
 	disc(c, 2.3, H)
 	block(c, 0.8)
 	post_lantern(Vector3(c.x + 1.3, H, c.y + 1.3), 1.45, 1.2)
@@ -629,8 +790,11 @@ func _wells() -> void:
 		win_rows(Vector3(x, 0.0, -24.2), Vector3(0, 0, 0), Vector3(0, 0, 1), 1, 0.0, [-2.0, -7.0, -12.5, -18.0, -22.0], 0.8, 1.7, 0.5)
 		win_rows(Vector3(x, 0.0, -19.4), Vector3(0, 0, 0), Vector3(0, 0, -1), 1, 0.0, [-5.0, -10.0, -15.5, -20.5], 0.8, 1.7, 0.5)
 	# the north range's roof dormers, and its windows over the sea
-	for x in [-10.5, -6.5, -3.8]:
-		win(Vector3(x, 4.2, -24.0), Vector3(0, 0, 1), 0.8, 1.3, 0.7)
+	# (18 Dec 2026: these windows had been surrounds standing on the slates with nothing round them; each now has its
+	# dormer, a wall dormer rising from the wall's face with stone cheeks back into the roof and its own slate gable)
+	for x in [-10.5, -6.8, -4.3]:
+		dormer(x, -24.15, 3.0, -24.2, (6.9 - 3.0) / 4.9)
+		win(Vector3(x, 4.2, -24.15), Vector3(0, 0, 1), 0.8, 1.3, 0.7)
 	# the moon well: a fountain and lanterns at the bottom
 	m.cyl("stone", Vector3(-7.0, G, -21.8), 1.5, 0.55, 18)
 	m.cyl("stone_dark", Vector3(-7.0, G, -21.8), 0.28, 1.3, 10, 0.2)
@@ -651,6 +815,35 @@ func _wells() -> void:
 		glow(p, Vector2(2.6, 2.6), 0.7, Color(1.0, 0.7, 0.35))
 	for x in [-9.5, -4.8]:
 		m.cone("grass", Vector3(x, G, -21.8 + (1.0 if x < -7 else -1.0)), 1.1, 3.4, 8)
+
+## a wall dormer on a roof that falls towards +z (its eave at eave_z, eave_y, rising k per metre back): the front wall in
+## the wall's plane at face_z, stone cheeks back to where they meet the slates, a slate gable roof with oak bargeboards
+## and fascias over it
+func dormer(x: float, face_z: float, eave_y: float, eave_z: float, k: float) -> void:
+	var hw := 0.75
+	var wall_top := eave_y + 2.25
+	var ridge := wall_top + 0.72
+	var ov := 0.2      # the roof's overhang, front and sides
+	var slope_z := func(y: float) -> float: return eave_z - (y - eave_y) / k
+	m.box("stone_warm", Vector3(x, (eave_y - 0.4 + wall_top) / 2.0, face_z - 0.15), Vector3(hw * 2.0, wall_top - eave_y + 0.4, 0.3))
+	var zc: float = slope_z.call(wall_top)
+	for s in [-1.0, 1.0]:
+		var cx: float = x + s * hw
+		m.quad("stone_warm", Vector3(cx, eave_y - 0.4, face_z), Vector3(cx, wall_top, face_z), Vector3(cx, wall_top, zc), Vector3(cx, eave_y - 0.4, slope_z.call(eave_y - 0.4)), Vector3(s, 0, 0))
+	# the gable over the front wall
+	m.tri("stone_warm", Vector3(x - hw, wall_top, face_z), Vector3(x + hw, wall_top, face_z), Vector3(x, ridge, face_z), Vector3(0, 0, 1))
+	var zf := face_z + ov
+	var ze: float = slope_z.call(wall_top - 0.05)
+	var zr: float = slope_z.call(ridge)
+	for s in [-1.0, 1.0]:
+		var ex: float = x + s * (hw + ov)
+		var n := Vector3(s * (ridge - wall_top + 0.05), hw + ov, 0).normalized()
+		m.quad("slate_%s" % ("px" if s > 0 else "nx"), Vector3(ex, wall_top - 0.05, zf), Vector3(x, ridge, zf), Vector3(x, ridge, zr), Vector3(ex, wall_top - 0.05, ze), n)
+		# the soffit under the overhang, the fascia along the eave and the bargeboard up the gable
+		m.quad("soffit", Vector3(ex, wall_top - 0.07, zf), Vector3(x + s * hw, wall_top - 0.02, zf), Vector3(x + s * hw, wall_top - 0.02, ze), Vector3(ex, wall_top - 0.07, ze), Vector3(0, -1, 0))
+		m.beam("oak", Vector3(ex, wall_top - 0.1, zf), Vector3(ex, wall_top - 0.1, ze), 0.04, 0.14)
+		m.beam("oak", Vector3(ex, wall_top - 0.12, zf + 0.02), Vector3(x, ridge - 0.06, zf + 0.02), 0.05, 0.18)
+	m.beam("ridge", Vector3(x, ridge + 0.04, zf), Vector3(x, ridge + 0.04, zr), 0.14, 0.1)
 
 # ---------------------------------------------------------------- the library's north hall, with the Top Balcony against it
 func _hall() -> void:
@@ -679,34 +872,37 @@ func _balcony() -> void:
 	balustrade(Vector3(-2.8, H, -21.0), Vector3(-2.8, H, -19.88))
 	strip(Vector2(-2.9, cz), Vector2(2.5, cz), 1.85, H)
 	# the door in the hall's wall
-	var door := Vector3(2.88, H + 1.55, -21.0)
-	win(door, Vector3(-1, 0, 0), 1.5, 3.1, 1.0, Color(1.0, 0.7, 0.36, 1.0), false)
-	m.box("stone", Vector3(2.9, H + 1.6, -21.0 - 0.85), Vector3(0.3, 3.3, 0.22))
-	m.box("stone", Vector3(2.9, H + 1.6, -21.0 + 0.85), Vector3(0.3, 3.3, 0.22))
-	m.box("stone", Vector3(2.9, H + 3.35, -21.0), Vector3(0.3, 0.25, 1.9))
-	m.box("oak", Vector3(2.86, H + 1.55, -21.0), Vector3(0.07, 0.07, 1.55))
-	m.box("oak", Vector3(2.86, H + 1.55, -21.0), Vector3(0.07, 3.1, 0.07))
-	lamp(Vector3(2.2, H + 2.2, -21.0), 1.0, 5.0, Color(1.0, 0.7, 0.38), false, 0.0, false)
-	things.append({"at": Vector3(2.85, H + 1.4, -21.0), "range": 2.4, "half": Vector3(0.3, 1.4, 0.8), "cone": 0.7, "words": "cross the Moon Bridge to the Moonwell Pavilion",
+	if not dress:
+		var door := Vector3(2.88, H + 1.55, -21.0)
+		win(door, Vector3(-1, 0, 0), 1.5, 3.1, 1.0, Color(1.0, 0.7, 0.36, 1.0), false)
+		m.box("stone", Vector3(2.9, H + 1.6, -21.0 - 0.85), Vector3(0.3, 3.3, 0.22))
+		m.box("stone", Vector3(2.9, H + 1.6, -21.0 + 0.85), Vector3(0.3, 3.3, 0.22))
+		m.box("stone", Vector3(2.9, H + 3.35, -21.0), Vector3(0.3, 0.25, 1.9))
+		m.box("oak", Vector3(2.86, H + 1.55, -21.0), Vector3(0.07, 0.07, 1.55))
+		m.box("oak", Vector3(2.86, H + 1.55, -21.0), Vector3(0.07, 3.1, 0.07))
+	lamp(Vector3(2.2, H + 2.2, DOOR_Z), 1.0, 5.0, Color(1.0, 0.7, 0.38), false, 0.0, false)
+	things.append({"at": Vector3(2.85, H + 1.4, DOOR_Z if dress else -21.0), "range": 2.4, "half": Vector3(0.3, 1.4, 0.8), "cone": 0.7, "words": "cross the Moon Bridge to the Moonwell Pavilion",
 		"act": func():
 			r._once("door_creak_open", -8.0)
 			Castle.travel(r, "moonwell-pavilion/bridge")})
 	# the bench against the wall, a blanket on it, and a little table with tea
-	m.box("oak", Vector3(2.35, H + 0.46, -23.0), Vector3(0.5, 0.07, 1.4))
-	m.box("oak", Vector3(2.62, H + 0.8, -23.0), Vector3(0.07, 0.65, 1.4))
-	for dz in [-0.6, 0.6]:
-		m.box("oak", Vector3(2.35, H + 0.22, -23.0 + dz), Vector3(0.45, 0.44, 0.07))
-	m.box("copper", Vector3(2.32, H + 0.52, -23.1), Vector3(0.42, 0.05, 0.9), 0.1)
+	if not dress:
+		m.box("oak", Vector3(2.35, H + 0.46, -23.0), Vector3(0.5, 0.07, 1.4))
+		m.box("oak", Vector3(2.62, H + 0.8, -23.0), Vector3(0.07, 0.65, 1.4))
+		for dz in [-0.6, 0.6]:
+			m.box("oak", Vector3(2.35, H + 0.22, -23.0 + dz), Vector3(0.45, 0.44, 0.07))
+		m.box("copper", Vector3(2.32, H + 0.52, -23.1), Vector3(0.42, 0.05, 0.9), 0.1)
 	block(Vector2(2.3, -22.6), 0.5)
 	block(Vector2(2.3, -23.4), 0.5)
-	m.cyl("oak", Vector3(0.7, H, -23.1), 0.34, 0.72, 16)
-	m.cyl("oak", Vector3(0.7, H, -23.1), 0.07, 0.7, 10)
-	m.cyl("stone_dark", Vector3(0.7, H + 0.72, -23.1), 0.2, 0.02, 12)
-	m.cyl("brass", Vector3(0.7, H + 0.74, -23.1), 0.12, 0.2, 14, 0.07)
-	m.cyl("copper", Vector3(0.52, H + 0.74, -23.2), 0.05, 0.06, 10)
-	m.cyl("copper", Vector3(0.88, H + 0.74, -22.98), 0.05, 0.06, 10)
+	if not dress:
+		m.cyl("oak", Vector3(0.7, H, -23.1), 0.34, 0.72, 16)
+		m.cyl("oak", Vector3(0.7, H, -23.1), 0.07, 0.7, 10)
+		m.cyl("stone_dark", Vector3(0.7, H + 0.72, -23.1), 0.2, 0.02, 12)
+		m.cyl("brass", Vector3(0.7, H + 0.74, -23.1), 0.12, 0.2, 14, 0.07)
+		m.cyl("copper", Vector3(0.52, H + 0.74, -23.2), 0.05, 0.06, 10)
+		m.cyl("copper", Vector3(0.88, H + 0.74, -22.98), 0.05, 0.06, 10)
 	block(Vector2(0.7, -23.1), 0.4)
-	smoke_at(Vector3(0.7, H + 0.95, -23.1), 0.18)
+	smoke_at(Vector3(0.85, H + 0.92, -23.06) if dress else Vector3(0.7, H + 0.95, -23.1), 0.18)
 	things.append({"at": Vector3(0.7, H + 0.8, -23.1), "range": 2.0, "half": Vector3(0.4, 0.2, 0.4), "cone": 0.6, "words": "pick up the cup of tea",
 		"act": func(): r._say("Still warm, and made the way you like it. Under the saucer, a folded note in a looping hand: \"Back before this goes cold. Don't lean on the rail. Mind the moon. — E.\"", 10.0)})
 	things.append({"at": Vector3(2.4, H + 0.6, -23.0), "range": 2.1, "half": Vector3(0.45, 0.35, 0.75), "cone": 0.7,
@@ -727,9 +923,10 @@ func _balcony() -> void:
 			r._once("wings/candle/wick_catch" if r.lit.balcony else "wings/candle/candle_blow_out", -9.0)
 			r._say("The flame catches." if r.lit.balcony else "Dark, all at once, and then the stars come down to meet you.", 4.0)})
 	# the plaque by the door and a brazier-pot of herbs
-	m.cyl("stone", Vector3(-2.2, H, -19.2), 0.3, 0.5, 14, 0.36)
-	for i in 5:
-		m.cone("grass", Vector3(-2.2 + rng.randf_range(-0.12, 0.12), H + 0.5, -19.2 + rng.randf_range(-0.12, 0.12)), 0.1, 0.5, 5)
+	if not dress:
+		m.cyl("stone", Vector3(-2.2, H, -19.2), 0.3, 0.5, 14, 0.36)
+		for i in 5:
+			m.cone("grass", Vector3(-2.2 + rng.randf_range(-0.12, 0.12), H + 0.5, -19.2 + rng.randf_range(-0.12, 0.12)), 0.1, 0.5, 5)
 	block(Vector2(-2.2, -19.2), 0.3)
 
 # ---------------------------------------------------------------- the ledge walk along the library wall, to the tower
@@ -805,9 +1002,10 @@ func _tower() -> void:
 			m.beam("iron", p + Vector3(0, 1.0, 0), Vector3(tx + cos(a2) * 3.72, DECK + 1.0, tz + sin(a2) * 3.72), 0.05, 0.05)
 	for k in 6:
 		var a := deg_to_rad(k * 60.0)
-		m.box("oak", Vector3(tx + cos(a) * 3.35, DECK + 1.7, tz + sin(a) * 3.35), Vector3(0.26, 3.4, 0.26))
+		m.box("oak", Vector3(tx + cos(a) * 3.35, DECK + 1.965, tz + sin(a) * 3.35), Vector3(0.26, 3.93, 0.26))      # up to the wall plate
 		m.beam("oak", Vector3(tx + cos(a) * 3.35, DECK + 3.4, tz + sin(a) * 3.35), Vector3(tx + cos(a + PI / 3.0) * 3.35, DECK + 3.4, tz + sin(a + PI / 3.0) * 3.35), 0.2, 0.22)
 	m.cone(cone_key(Vector3(tx, DECK + 3.5, tz)), Vector3(tx, DECK + 3.5, tz), 4.4, 3.2, 28)
+	rafters(Vector3(tx, DECK + 3.5, tz), 4.4, 3.2, 18, 0.16, 3.35)
 	m.cyl("copper", Vector3(tx, DECK + 6.5, tz), 0.2, 0.5, 8, 0.0)
 	m.box("iron", Vector3(tx, DECK + 7.4, tz), Vector3(0.05, 1.6, 0.05))
 	# the weathervane, a wren
@@ -839,18 +1037,20 @@ func _tower() -> void:
 	rodm.material_override = iron
 	vane.add_child(rodm)
 	# the star table in the middle of the deck, and a brass spyglass
-	m.cyl("stone_warm", Vector3(tx, DECK, tz), 0.55, 0.9, 16, 0.45)
-	m.cyl("brass", Vector3(tx, DECK + 0.9, tz), 0.5, 0.05, 20)
+	if not dress:
+		m.cyl("stone_warm", Vector3(tx, DECK, tz), 0.55, 0.9, 16, 0.45)
+		m.cyl("brass", Vector3(tx, DECK + 0.9, tz), 0.5, 0.05, 20)
 	block(TOWER, 0.65, DECK)
 	var sg := Vector3(tx - 1.7, DECK, tz + 1.3)
-	for k in 3:
-		var a := TAU * k / 3.0 + 0.4
-		m.beam("oak", sg + Vector3(0, 1.1, 0), sg + Vector3(cos(a) * 0.45, 0, sin(a) * 0.45), 0.05, 0.05)
-	m.beam("brass", sg + Vector3(0.45, 1.2, -0.3), sg + Vector3(-0.55, 1.5, 0.35), 0.1, 0.1)
-	m.beam("brass", sg + Vector3(-0.55, 1.5, 0.35), sg + Vector3(-0.8, 1.56, 0.5), 0.14, 0.14)
+	if not dress:
+		for k in 3:
+			var a := TAU * k / 3.0 + 0.4
+			m.beam("oak", sg + Vector3(0, 1.1, 0), sg + Vector3(cos(a) * 0.45, 0, sin(a) * 0.45), 0.05, 0.05)
+		m.beam("brass", sg + Vector3(0.45, 1.2, -0.3), sg + Vector3(-0.55, 1.5, 0.35), 0.1, 0.1)
+		m.beam("brass", sg + Vector3(-0.55, 1.5, 0.35), sg + Vector3(-0.8, 1.56, 0.5), 0.14, 0.14)
 	block(Vector2(sg.x, sg.z), 0.4, DECK)
-	lantern(Vector3(tx + 3.3, DECK + 2.9, tz - 1.0), 0.9, 7.0)
-	m.box("iron", Vector3(tx + 3.3, DECK + 3.36, tz - 1.0), Vector3(0.015, 0.18, 0.015))      # its hanger, up to the ring beam
+	lantern(Vector3(tx + 3.2, DECK + 2.9, tz - 0.95), 0.9, 7.0)
+	m.box("iron", Vector3(tx + 3.2, DECK + 3.61, tz - 0.95), Vector3(0.015, 0.68, 0.015))      # its hanger, up to the wall plate
 	lamp(Vector3(tx, DECK + 2.8, tz), 0.9, 6.0, Color(1.0, 0.72, 0.4), false, 0.0)
 	things.append({"at": Vector3(sg.x, DECK + 1.3, sg.z), "range": 2.2, "half": Vector3(0.5, 0.3, 0.5), "cone": 0.6, "words": "look through the spyglass",
 		"act": func():
@@ -1066,7 +1266,7 @@ func _forest() -> void:
 			var sc := rng.randf_range(0.8, 1.9)
 			var p: Vector2 = list[i]
 			var bs := Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3(sc, sc * rng.randf_range(0.95, 1.35), sc))
-			mm.set_instance_transform(i, Transform3D(bs, Vector3(p.x, G - 0.3, p.y)))
+			mm.set_instance_transform(i, Transform3D(bs, Vector3(p.x, ground_y(p.x, p.y) - 0.3, p.y)))
 			var g := rng.randf_range(0.7, 1.25)
 			mm.set_instance_color(i, Color(0.78 * g, 0.92 * g, 0.84 * g))
 		var inst := MultiMeshInstance3D.new()
@@ -1075,8 +1275,8 @@ func _forest() -> void:
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		r.add_child(inst)
 	# a few cottage lights between the trees, and one farm lantern
-	for p in [Vector3(70, G + 1.5, 24), Vector3(112, G + 1.5, -40), Vector3(140, G + 1.5, 70), Vector3(52, G + 1.4, -62)]:
-		glow(p, Vector2(3.0, 3.0), 0.8, Color(1.0, 0.7, 0.35))
+	for p in [Vector3(70, 1.5, 24), Vector3(112, 1.5, -40), Vector3(140, 1.5, 70), Vector3(52, 1.4, -62)]:
+		glow(p + Vector3(0, ground_y(p.x, p.z), 0), Vector2(3.0, 3.0), 0.8, Color(1.0, 0.7, 0.35))
 
 func _far() -> void:
 	# the lighthouse on its point, far to the north-west: a turning lamp and two beams
