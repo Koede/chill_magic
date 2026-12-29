@@ -12,6 +12,7 @@ extends Node
 const Castle := preload("res://scripts/castle.gd")
 const Disc := preload("res://scripts/discover.gd")
 const DATA := "res://data/passages.json"
+const Faces := preload("res://scripts/passage_faces.gd")      # what each door is disguised as
 
 static var _data := {}
 
@@ -108,7 +109,8 @@ func _jib(g: Node3D, e: Dictionary) -> void:
 	Castle.box(inside, Vector3(-w / 2.0, 0.0, 0.004), Vector3(w / 2.0, h, 0.03), seam)      # the dark opening, laid on the wall so that it is seen
 	Castle.box(inside, Vector3(-w / 2.0 + 0.04, 0.0, 0.03), Vector3(w / 2.0 - 0.04, 0.1, 0.5), Castle.mat("stone"))      # the first step
 	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.72, 0.42)
+	var gc: Array = e.get("glow", [1.0, 0.72, 0.42])
+	glow.light_color = Color(gc[0], gc[1], gc[2])
 	glow.light_energy = 0.9
 	glow.omni_range = 3.2
 	glow.position = Vector3(0.0, 1.5, 0.3)
@@ -122,16 +124,30 @@ func _jib(g: Node3D, e: Dictionary) -> void:
 	hinge.name = "Leaf"
 	hinge.position = Vector3(-w / 2.0, 0.0, 0.02)
 	g.add_child(hinge)
+	if e.has("glazed"):
+		_glazed(hinge, w, h, e.glazed, _wood(e))
+		return
+	if e.has("look"):
+		var f := Faces.new()
+		f.name = "Face"
+		g.add_child(f)
+		f.face(room, hinge, e, w, h)
+		f.beside(room, g, e, w, h)
+		return
 	if e.has("upper"):      # panelling below, plaster above, as the wall is
 		Castle.box(hinge, Vector3(0.0, 0.0, -0.02), Vector3(w, e.lower, 0.02), _wood(e))
 		Castle.box(hinge, Vector3(0.0, e.lower, -0.02), Vector3(w, h, 0.02), Castle.mat(str(e.upper)))
 		Castle.box(hinge, Vector3(0.0, e.lower - 0.006, -0.02), Vector3(w, e.lower + 0.006, 0.022), seam)
 	else:
 		Castle.box(hinge, Vector3(0.0, 0.0, -0.02), Vector3(w, h, 0.02), _wood(e))
-	for x in [0.0, w - 0.012]:
-		Castle.box(hinge, Vector3(x, 0.0, -0.02), Vector3(x + 0.012, h, 0.022), seam)
-	Castle.box(hinge, Vector3(0.0, h - 0.012, -0.02), Vector3(w, h, 0.022), seam)
-	Castle.box(hinge, Vector3(0.0, 0.0, -0.02), Vector3(w, 0.012, 0.022), seam)
+	var gap := 0.012
+	if e.has("upper"):      # on pale plaster a black outline is no secret: a hair's breadth, the colour of its own shadow
+		gap = 0.004
+		seam = Castle.plain(Color(0.42, 0.36, 0.28), 0.95)
+	for x in [0.0, w - gap]:
+		Castle.box(hinge, Vector3(x, 0.0, -0.02), Vector3(x + gap, h, 0.0205), seam)
+	Castle.box(hinge, Vector3(0.0, h - gap, -0.02), Vector3(w, h, 0.0205), seam)
+	Castle.box(hinge, Vector3(0.0, 0.0, -0.02), Vector3(w, gap, 0.0205), seam)
 	if e.get("books", false):          # a bookcase door: shelf boards and a few dozen spines on its face
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 7
@@ -157,6 +173,37 @@ func _jib(g: Node3D, e: Dictionary) -> void:
 	wren.radius = 0.012
 	wren.height = 0.024
 	Castle.part(hinge, wren, Castle.mat("dark"), Vector3(w - 0.14, 1.05, 0.04))
+
+## a door in a glass wall (the Greenhouse): stone below as the low wall is, two panes in a thin iron frame above, and a
+## small brass sun for a latch. `low` is how high the stone comes
+func _glazed(hinge: Node3D, w: float, h: float, low: float, stone: Material) -> void:
+	var rib := Castle.plain(Color(0.2, 0.24, 0.21), 0.6)
+	var pane := StandardMaterial3D.new()
+	pane.albedo_color = Color(0.78, 0.9, 0.84, 0.22)
+	pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pane.roughness = 0.12
+	pane.cull_mode = BaseMaterial3D.CULL_DISABLED
+	Castle.box(hinge, Vector3(0.02, 0.0, -0.02), Vector3(w - 0.02, low, 0.012), stone)
+	Castle.box(hinge, Vector3(0.02, low, -0.004), Vector3(w - 0.02, h, 0.0), pane)
+	for x in [0.0, w - 0.024]:
+		Castle.box(hinge, Vector3(x, 0.0, -0.02), Vector3(x + 0.024, h, 0.02), rib)
+	for y in [0.0, low - 0.012, low + (h - low) * 0.5 - 0.008, h - 0.024]:
+		Castle.box(hinge, Vector3(0.0, y, -0.02), Vector3(w, y + (0.016 if y > low and y < h - 0.1 else 0.024), 0.02), rib)
+	Castle.box(hinge, Vector3(w * 0.5 - 0.008, low, -0.016), Vector3(w * 0.5 + 0.008, h, 0.016), rib)
+	var sun := Node3D.new()
+	sun.name = "Rosette"
+	sun.position = Vector3(w - 0.1, low + 0.07, 0.03)
+	hinge.add_child(sun)
+	var disc_ := CylinderMesh.new()
+	disc_.top_radius = 0.024
+	disc_.bottom_radius = 0.028
+	disc_.height = 0.014
+	disc_.radial_segments = 18
+	Castle.part(sun, disc_, Castle.mat("brass"), Vector3.ZERO).rotation.x = PI / 2.0
+	for k in 12:
+		var a := TAU * k / 12.0
+		var d := Vector3(cos(a), sin(a), 0.0)
+		Castle.rod(sun, d * 0.024, d * (0.05 if k % 2 == 0 else 0.04), 0.0035, Castle.mat("brass"), 6)
 
 ## a lift's little door in a wall, with a brass ring: it slides up on its cords
 func _hatch(g: Node3D, e: Dictionary) -> void:
@@ -237,6 +284,8 @@ func _swing(id: String, quiet: bool) -> void:
 	g.get_node("Inside").visible = true
 	var hatch: bool = s.kind == "hatch"
 	var goal: float = float(s.end.get("high", 0.82)) - 0.04 if hatch else -1.75
+	if g.has_node("Face"):
+		g.get_node("Face").opened(quiet)
 	if quiet:
 		if hatch:
 			leaf.position.y += goal

@@ -2200,9 +2200,9 @@
      "label": "walk through to the Great Stair",
      "sign": "The Great Stair",
      "arrive": [
-      0.0,
-      2.6,
-      3.1416,
+      -0.95,
+      2.45,
+      -0.345,
       0
      ],
      "kind": "door"
