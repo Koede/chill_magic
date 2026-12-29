@@ -219,7 +219,7 @@ func name_of(id: String) -> String:
 func _picture(id: String) -> void:
 	art.visible = false
 	_art_t = -1.0
-	if not ResourceLoader.exists(CARD % id):
+	if DisplayServer.get_name() == "headless" or not ResourceLoader.exists(CARD % id):      # (nobody to see it, and the stand-in renderer is shy of threads: ask)
 		return
 	var t: Texture2D = load(CARD % id)
 	if t == null:
