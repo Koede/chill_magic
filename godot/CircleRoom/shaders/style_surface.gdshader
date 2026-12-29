@@ -394,7 +394,7 @@ void fragment() {
 		col = tint * (0.9 + 0.15 * vnoise(uv * 30.0)) * (0.94 + 0.1 * mott);
 		vec3 v = voro(uv * 9.0);
 		float peb = step(0.58, v.y) * smoothstep(0.02, 0.09, v.x);
-		col = mix(col, tint2 * (0.6 + 0.8 * fract(v.y * 7.0)), peb);
+		col = mix(col * 0.84, mix(tint, tint2, 0.55) * (0.72 + 0.5 * fract(v.y * 7.0)), peb * 0.9);      // stones of the sand's own colour (they were near black on near white, like camouflage)
 		h = 0.4 + 0.6 * peb;
 		r = mix(rough, 0.35 + 0.4 * (1.0 - wet), peb);
 	} else if (grain == 23) {    // plaster between dark beams
