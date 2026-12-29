@@ -62,6 +62,7 @@ func _ready() -> void:
 		Slot.finish(self, bad)
 		return
 	for round in 2:       # twice, to show it goes back and forth
+		load("res://scripts/weather.gd").set_kind(room, "clear")      # (a look that names only an hour leaves the rain be)
 		room.set_mood(dry, true)
 		ok("%s dry (round %d): flag follows the mood" % [here, round + 1], not RainyDay.raining())
 		await get_tree().process_frame
@@ -79,6 +80,7 @@ func _ready() -> void:
 	# a rainy room hands a rainy castle to the next one
 	room.set_mood(wet, true)
 	ok("a room opens in the castle's weather", RainyDay.start_mood(room.data.moods, dry) == wet or not RainyDay.is_rain(str(room.data.moods[wet].id)), "")
+	load("res://scripts/weather.gd").set_kind(room, "clear")
 	room.set_mood(dry, true)
 	ok("...and in a dry one", not RainyDay.is_rain(str(room.data.moods[RainyDay.start_mood(room.data.moods, wet)].id)), "")
 	# nobody shares a spot, in any room, in either weather

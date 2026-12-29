@@ -122,6 +122,10 @@ func ungate(r, i: int) -> void:
 			await wait(0.25)
 			left -= 0.25
 		return
+	if r.extra != null and r.extra.get("rain_ix") == i:      # the Study's door that is only there when it rains
+		load("res://scripts/weather.gd").set_kind(r, "rain")
+		await wait(1.6)
+		return
 	for j in r.data.ix.size():
 		if j != i and r.data.ix[j].steps.any(func(st): return st.get("enabled", {}).get(str(i), false) == true):
 			if stand_at(j):
