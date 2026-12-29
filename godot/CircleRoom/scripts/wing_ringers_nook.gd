@@ -20,6 +20,7 @@ const NAMES := ["Wat Pellow", "Nan Furlong", "Old Jory", "Bess Quill", "Hob Tans
 
 var hammock: Node3D
 var names_up := 0
+var push := 0.0
 
 func setup(r: Node3D) -> void:
 	if Slot.has(self, "--nonookdress"):
@@ -280,10 +281,16 @@ func _boots() -> void:
 		osoft(leather, f, Vector3(0, 0.13, -0.075), Vector3(0.086, 0.22, 0.105), 0.03)
 		oturn(iron_dark(), f, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.033, 0.0), Vector2(0.0, 0.001)]), Vector3(0, 0.2405, -0.075), 14)
 
+## you lay back in it, and it goes on swinging a while after
+func used(i: int, _step) -> void:
+	if str(room.data.ix[i].get("label", "")).begins_with("lie back"):
+		push = 1.0
+
 func _process(delta: float) -> void:
 	super._process(delta)
 	if hammock != null:      # asleep on its rings, stirring when the wind does
-		hammock.rotation.x = 0.03 * sin(t * 1.15) * (0.6 + 0.4 * sin(t * 0.21))
+		push = maxf(0.0, push * (1.0 - 0.25 * delta))
+		hammock.rotation.x = (0.03 * (0.6 + 0.4 * sin(t * 0.21)) + 0.11 * push) * sin(t * 1.6)
 
 ## (wing_check.gd) the hammock hangs where you lie down in it; nine ringers; the cube's floor given back
 func check(c: Node) -> void:
