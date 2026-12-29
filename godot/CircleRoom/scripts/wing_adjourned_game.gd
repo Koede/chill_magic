@@ -79,15 +79,12 @@ func build() -> void:
 		_fresh()
 	if not state.get("tally") is Dictionary:
 		state.tally = {"headmaster": [0, 0], "elenwe": [0, 0], "wynn": [0, 0]}
-	var stone := mat(Color(0.5, 0.49, 0.45), 0.9)
-	var dark := mat(Color(0.2, 0.19, 0.17), 0.9)
+	_ledge()
 	# the hollows and bowls on the ledge (top at 0.78)
 	for i in 14:
 		var p := Node3D.new()
-		p.position = _pos(i)
+		p.position = _pos(i) - Vector3(0, 0.066 if i == MINE or i == THEIRS else 0.052, 0)      # down in the hollow
 		root.add_child(p)
-		var big := i == MINE or i == THEIRS
-		cyl(root, 0.13 if big else 0.11, 0.1 if big else 0.08, 0.02, dark, p.position + Vector3(0, -0.005, 0), Vector3.ZERO, 16)
 		pits.append(p)
 	# two stools, a candle, the far stool's company
 	cyl(root, 0.17, 0.15, 0.45, mat(Color(0.3, 0.38, 0.24), 0.9), Vector3(1.3, 0.22, 2.45))
@@ -115,6 +112,37 @@ func build() -> void:
 	_seat()
 	_show()
 	found("Found the Adjourned Game in the wall of the Gull Turret. It was your move.")
+
+## the ledge: one long slab from wall to wall, its front edge rounded by three centuries of forearms, twelve hollows and
+## two bowls worn into it (they are dished, and the marbles lie in them), on three rough piers with room for your knees
+func _ledge() -> void:
+	put_away(["prop_"])
+	var slab := skin("dressed_stone", Color("b4ab96"), 0.9, 0.7, 0.8)
+	var dips := []
+	for i in 14:
+		var q := _pos(i)
+		var big := i == MINE or i == THEIRS
+		dips.append([Vector2(q.x, q.z), 0.13 if big else 0.105, 0.062 if big else 0.048])
+	var z0 := 1.27
+	var z1 := 2.03
+	surf(root, slab, 208, 66, func(u: float, v: float) -> Vector3:
+		var x := u * 2.6
+		var z := lerpf(z1, z0, v)
+		var y := 0.785 + 0.004 * sin(x * 5.0 + 1.0) * sin(z * 7.0)
+		for d in dips:
+			var k: float = Vector2(x, z).distance_to(d[0]) / d[1]
+			if k < 1.25:
+				y -= d[2] * (1.0 - smoothstep(0.35, 1.0, k)) - 0.003 * smoothstep(0.9, 1.05, k) * (1.0 - smoothstep(1.05, 1.25, k))      # a soft worn rim
+		var edge := minf(z1 - z, z - z0)
+		if edge < 0.06:
+			y -= 0.06 - sqrt(maxf(0.0, 0.0036 - pow(0.06 - edge, 2.0)))
+		return Vector3(x, y, z))
+	var rough := skin("rustic_stone_wall", Color("8c8a7c"), 0.9, 0.95, 1.2)
+	box(root, Vector3(2.6, 0.13, z1 - z0 - 0.012), slab, Vector3(1.3, 0.652, (z0 + z1) / 2.0))
+	for x in [0.2, 1.3, 2.4]:
+		for k in 3:
+			var w: float = [0.46, 0.38, 0.42][k]
+			box(root, Vector3(w, 0.19, [0.6, 0.5, 0.56][k]), rough, Vector3(x + 0.015 * (k - 1), 0.1 + k * 0.198, 1.65), Vector3(0, 0.03 * (k - 1) * (1.0 if x < 1.4 else -1.0), 0))
 
 func _fresh() -> void:
 	state.board = [START, START, START, START, START, START, 0, START, START, START, START, START, START, 0]
