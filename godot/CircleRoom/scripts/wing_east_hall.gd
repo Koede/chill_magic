@@ -6,13 +6,13 @@ extends Node
 ## This script hides those pieces and builds the hall in the castle's own photographed CC0 PBR (model/polish/tex,
 ## scripts/fine_kit.gd for the shapes):
 ##   floor     flagstones of uneven length in five courses, chamfered and laid on a mortar bed, three tints of stone
-##   walls     dark oak panelling to 2.2 m in two tiers: raised panels below, linenfold panels above, a moulded frieze
+##   walls     dark oak panelling to 2.4 m in two tiers: raised panels below, linenfold panels above, a moulded frieze
 ##             rail and a cap; limewash plaster above; every run stops at the doors' stone surrounds and the window
-##   roof      four hammerbeam trusses (wall posts, curved braces, hammer beams with turned pendants, hammer posts,
+##   roof      five hammerbeam trusses (wall posts, curved braces, hammer beams with turned pendants, hammer posts,
 ##             arch braces meeting under a collar), wall plates, purlins, a ridge and a boarded ceiling
-##   window    the sea window is a real opening through the south wall: splayed stone reveal, a mullion and transom,
+##   windows   two tall sea windows are real openings through the south wall: splayed stone reveals, mullions and transoms,
 ##             a hood mould, oak casements, the room's own sea shader set back in the wall, and an oak window seat
-##   candles   thirty floating candles drift and bob along the hall; the ones near you gather overhead and follow,
+##   candles   fifty-four floating candles drift and bob along the hall; the ones near you gather overhead and follow,
 ##             lighting your way (one warm light that goes with them, tended by the castle's dusk and lights-out like
 ##             every other candle, and the flames go with it)
 ##   lamps     the three cup lamps become iron candle wheels on chains (the room's own lights and glow nodes stay, so
@@ -27,26 +27,32 @@ extends Node
 const Kit := preload("res://scripts/fine_kit.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const WindowSky := preload("res://scripts/window_sky.gd")
-const L := 14.4
-const W := 3.0
-const H := 3.8
-const WAIN := 2.2             # top of the panelling's cap
+## (29 Dec 2026) Built to the size the hall has: the castle was made grand on 19 Dec (scripts/godot/grand_rooms.py) and this
+## dressing had stayed 14.4 x 3 x 3.8, a passage standing in the corner of a dark box, with you coming in outside it.
+const L := 18.72
+const W := 6.6
+const H := 7.0
+const MID := W / 2.0          # the hall's middle line, where the runner lies and the wheels hang
+const WAIN := 2.4             # top of the panelling's cap
 ## the doors' stone surrounds (castle.json: 1.6 wide, castle.gd door_at adds 0.16 a side), by wall: centre on the wall
-const NORTH_DOORS := [4.5, 9.0]
-const SOUTH_DOORS := [5.0]
+const NORTH_DOORS := [5.85, 11.7]
+const SOUTH_DOORS := [6.5]
 const DOOR_HALF := 0.96
-const WIN_X := 11.5           # the sea window: 1.6 m of opening, sill and head
-const WIN_HALF := 0.8
+const WINS := [10.9, 14.95]   # the tall sea windows: 2.4 m of opening each, sill and head
+const WIN_HALF := 1.2
 const SILL := 0.92
-const HEAD := 2.5
-const TRUSSES := [1.6, 6.2, 10.2, 13.4]
-const LAMPS := [3.0, 7.0, 12.5]
+const HEAD := 4.6
+const TRUSSES := [1.2, 4.4, 8.5, 12.95, 17.3]
+const HAMMER := 5.0           # the hammer beams' height, and how far they come out from the wall
+const REACH := 1.55
+const LAMPS := [3.9, 9.1, 16.25]
 ## [x, wall ("n"/"s"), colour]
-const BANNERS := [[2.3, "n", "7a3030"], [7.0, "n", "2f5a4a"], [12.0, "n", "7a3030"], [2.6, "s", "2f5a4a"], [8.0, "s", "7a3030"], [13.9, "s", "2f5a4a"]]
-const SETTLE := Vector2(6.75, 0.0)      # its middle against the north wall
-const CHEST_X := 12.0
-const TABLE_X := 8.0
-const N_CANDLES := 30
+const BANNERS := [[2.8, "n", "7a3030"], [6.45, "n", "2f5a4a"], [10.7, "n", "7a3030"], [15.1, "n", "2f5a4a"], [2.8, "s", "2f5a4a"], [6.45, "s", "7a3030"]]
+const SETTLE := Vector2(8.8, 0.0)      # its middle against the north wall
+const SETTLES := [8.8, 2.6]
+const CHEST_X := 15.1
+const TABLE_X := 8.5
+const N_CANDLES := 54
 
 var room: Node3D
 var root: Node3D
@@ -64,7 +70,7 @@ var mm_wax: MultiMesh
 var mm_wick: MultiMesh
 var mm_flame: MultiMesh
 var cloud_light: OmniLight3D
-var cloud_base := 0.9
+var cloud_base := 1.5
 var banners := []      # [node, phase, rest]
 var t := 0.0
 ## the floating candles keep their own hours: lit all day and evening (they are the hall's light, and magic), and after
@@ -72,13 +78,13 @@ var t := 0.0
 var glow := 1.0
 var out_h := 23.5
 var dawn_h := 6.5
-var sun: SpotLight3D      # daylight through the sea window, by the castle's hour
+var suns: Array[SpotLight3D] = []      # daylight through the sea windows, by the castle's hour
 var bounce: OmniLight3D   # and what the sunlit flags throw back up into the hall (no GI here: a soft, shadowless fill)
-var pane_mat: ShaderMaterial
-const SUN_ENERGY := 5.0
-const BOUNCE_ENERGY := 1.1
+var pane_mats: Array[ShaderMaterial] = []
+const SUN_ENERGY := 7.0
+const BOUNCE_ENERGY := 1.8
 ## the wheels' lights: the generated hall gave each 4.5 for a cream box; the oak drinks less, the plaster more
-const LAMP_SCALE := 0.22
+const LAMP_SCALE := 0.75
 
 func light_scale(n: String) -> float:
 	return LAMP_SCALE if n.begins_with("n_lamp") and not Slot.has(self, "--noeastdress") else 1.0
@@ -96,7 +102,8 @@ func setup(r: Node3D) -> void:
 	_floor()
 	_walls()
 	_roof()
-	_window()
+	for x in WINS:
+		_window(x)
 	_chandeliers()
 	_runner()
 	_furniture()
@@ -105,8 +112,9 @@ func setup(r: Node3D) -> void:
 		if str(n).begins_with("n_lamp"):
 			room.lights[n].light_energy *= LAMP_SCALE
 			room.lights[n].light_color = Color(1.0, 0.8, 0.6)      # candlelight, a little less orange than the generator's
-			room.lights[n].omni_range = 4.6      # pools of light under each wheel, dimmer between
-			room.lights[n].omni_attenuation = 1.5
+			room.lights[n].global_position = room.to_global(Vector3(LAMPS[int(str(n).trim_prefix("n_lamp"))], GLOW_Y, MID))
+			room.lights[n].omni_range = 9.5      # pools of light under each wheel, dimmer between
+			room.lights[n].omni_attenuation = 1.1
 	_banners()
 	_floating_candles()
 	_daylight()
@@ -287,7 +295,7 @@ func u_of(wall: String, room_x: float) -> float:
 
 func _floor() -> void:
 	span(mortar, Vector3(-0.05, -0.05, -0.05), Vector3(L + 0.05, 0.004, W + 0.05), 0.0)      # the bed the flags are laid in
-	var courses := [0.55, 0.62, 0.66, 0.62, 0.55]
+	var courses := [0.55, 0.62, 0.66, 0.62, 0.55, 0.6, 0.55, 0.62, 0.66, 0.62, 0.55]
 	var z := 0.0
 	for ci in courses.size():
 		var cw: float = courses[ci]
@@ -306,8 +314,8 @@ func _floor() -> void:
 			x += len_
 		z += cw
 	# worn stone thresholds at the arch and the east door
-	span(stone, Vector3(0.0, 0.0, 0.3), Vector3(0.22, 0.034, 2.7), 0.008)
-	span(stone, Vector3(L - 0.22, 0.0, 0.54), Vector3(L, 0.034, 2.46), 0.008)
+	span(stone, Vector3(0.0, 0.0, MID - 1.2), Vector3(0.22, 0.034, MID + 1.2), 0.008)
+	span(stone, Vector3(L - 0.22, 0.0, MID - DOOR_HALF), Vector3(L, 0.034, MID + DOOR_HALF), 0.008)
 
 # ---------------------------------------------------------------- walls
 
@@ -321,11 +329,12 @@ func _runs(wall: String) -> Array:
 	elif wall == "s":
 		for d in SOUTH_DOORS:
 			holes.append([u_of("s", d) - DOOR_HALF, u_of("s", d) + DOOR_HALF])
-		holes.append([u_of("s", WIN_X) - WIN_HALF - 0.2, u_of("s", WIN_X) + WIN_HALF + 0.2])
+		for x in WINS:
+			holes.append([u_of("s", x) - WIN_HALF - 0.2, u_of("s", x) + WIN_HALF + 0.2])
 	elif wall == "w":
-		holes.append([0.3, 2.7])      # the arch to the Entrance Hall
+		holes.append([MID - 1.36, MID + 1.36])      # the arch to the Entrance Hall
 	else:
-		holes.append([1.5 - DOOR_HALF, 1.5 + DOOR_HALF])
+		holes.append([MID - DOOR_HALF, MID + DOOR_HALF])
 	holes.sort_custom(func(a, b): return a[0] < b[0])
 	var out := []
 	var from := 0.0
@@ -383,10 +392,13 @@ func _walls() -> void:
 	# the south wall is built, not painted: plaster in pieces round the window's opening (the doors sit on it)
 	var z0 := W
 	var z1 := W + 0.3
-	span(plaster, Vector3(-0.3, 0.0, z0), Vector3(WIN_X - WIN_HALF, H, z1), 0.0)
-	span(plaster, Vector3(WIN_X - WIN_HALF, 0.0, z0), Vector3(WIN_X + WIN_HALF, SILL, z1), 0.0)
-	span(plaster, Vector3(WIN_X - WIN_HALF, HEAD, z0), Vector3(WIN_X + WIN_HALF, H, z1), 0.0)
-	span(plaster, Vector3(WIN_X + WIN_HALF, 0.0, z0), Vector3(L + 0.3, H, z1), 0.0)
+	var from := -0.3
+	for x in WINS:
+		span(plaster, Vector3(from, 0.0, z0), Vector3(x - WIN_HALF, H, z1), 0.0)
+		span(plaster, Vector3(x - WIN_HALF, 0.0, z0), Vector3(x + WIN_HALF, SILL, z1), 0.0)
+		span(plaster, Vector3(x - WIN_HALF, HEAD, z0), Vector3(x + WIN_HALF, H, z1), 0.0)
+		from = x + WIN_HALF
+	span(plaster, Vector3(from, 0.0, z0), Vector3(L + 0.3, H, z1), 0.0)
 	for wall in ["n", "s", "w", "e"]:
 		for r in _runs(wall):
 			_panelled(wall, r[0], r[1])
@@ -420,10 +432,10 @@ func _roof() -> void:
 		var s := 1.0 if x == 0.0 else -1.0
 		span(oak_beam, Vector3(x, H - 0.26, 0.0), Vector3(x + s * 0.2, H, W), 0.012)
 	# purlins and a ridge along the hall, and the ceiling's boards between them
-	for z in [0.95, 2.05]:
+	for z in [W * 0.2, W * 0.35, W * 0.65, W * 0.8]:
 		span(oak_beam, Vector3(0.0, H - 0.16, z - 0.07), Vector3(L, H, z + 0.07), 0.01)
-	span(oak_beam, Vector3(0.0, H - 0.2, 1.42), Vector3(L, H, 1.58), 0.012)
-	var nb := 16
+	span(oak_beam, Vector3(0.0, H - 0.2, MID - 0.1), Vector3(L, H, MID + 0.1), 0.012)
+	var nb := 34
 	for i in nb:
 		var z0 := 0.2 + i * (W - 0.4) / nb
 		span(boards, Vector3(0.0, H - 0.02, z0 + 0.003), Vector3(L, H - 0.002, z0 + (W - 0.4) / nb - 0.003), 0.003)
@@ -432,25 +444,25 @@ func _roof() -> void:
 		for side in ["n", "s"]:
 			var f := frame(side)
 			var u: float = u_of(side, x)
-			wspan(oak_beam, f, Vector3(u - 0.08, WAIN, 0.0), Vector3(u + 0.08, 3.05, 0.13), 0.012)      # wall post
-			wspan(oak_dark, f, Vector3(u - 0.1, WAIN - 0.02, 0.0), Vector3(u + 0.1, WAIN + 0.06, 0.16), 0.01)      # its foot on the cap
-			wspan(oak_beam, f, Vector3(u - 0.08, 3.0, 0.0), Vector3(u + 0.08, 3.14, 0.58), 0.014)      # hammer beam
-			wspan(oak_dark, f, Vector3(u - 0.085, 3.14, 0.42), Vector3(u + 0.085, H - 0.26, 0.56), 0.012)      # hammer post
+			wspan(oak_beam, f, Vector3(u - 0.11, WAIN, 0.0), Vector3(u + 0.11, HAMMER, 0.17), 0.014)      # wall post
+			wspan(oak_dark, f, Vector3(u - 0.14, WAIN - 0.02, 0.0), Vector3(u + 0.14, WAIN + 0.08, 0.21), 0.012)      # its foot on the cap
+			wspan(oak_beam, f, Vector3(u - 0.11, HAMMER, 0.0), Vector3(u + 0.11, HAMMER + 0.2, REACH), 0.016)      # hammer beam
+			wspan(oak_dark, f, Vector3(u - 0.1, HAMMER + 0.2, REACH - 0.24), Vector3(u + 0.1, H - 0.26, REACH - 0.05), 0.014)      # hammer post
 			# the curved brace under the hammer beam, from the post to near its end
-			_curved(oak_beam, x, side, 0.5, 2.55, 0.37, 0.45, 0.09, PI / 2.0, PI, 0.12)
+			_curved(oak_beam, x, side, REACH - 0.15, HAMMER - 1.25, REACH - 0.32, 1.25, 0.15, PI / 2.0, PI, 0.16)
 			# the arch brace from the hammer's end up to the middle, under the collar
-			_curved(oak_beam, x, side, 1.5, 3.14, 1.0, 0.44, 0.09, PI, PI / 2.0 + 0.02, 0.12)
+			_curved(oak_beam, x, side, MID, HAMMER + 0.2, MID - REACH + 0.15, H - 0.62 - HAMMER - 0.2, 0.15, PI, PI / 2.0 + 0.02, 0.16)
 			# a turned pendant hanging from the hammer's end, and a carved boss at the post's foot
 			var pend := Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.018, 0.005), Vector2(0.035, 0.04), Vector2(0.028, 0.08), Vector2(0.045, 0.12),
 				Vector2(0.03, 0.17), Vector2(0.05, 0.2), Vector2(0.05, 0.22), Vector2(0.0, 0.22)]), 14)
-			add(oak_dark, pend, Transform3D(Basis.IDENTITY, f * Vector3(u, 2.78, 0.5)))
-		span(oak_beam, Vector3(x - 0.075, H - 0.24, 0.5), Vector3(x + 0.075, H - 0.12, W - 0.5), 0.012)      # the collar
+			add(oak_dark, pend, Transform3D(Basis.from_scale(Vector3.ONE * 1.7), f * Vector3(u, HAMMER - 0.37, REACH - 0.15)))
+		span(oak_beam, Vector3(x - 0.1, H - 0.62, REACH - 0.1), Vector3(x + 0.1, H - 0.42, W - REACH + 0.1), 0.014)      # the collar
 		var boss := Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.05, 0.01), Vector2(0.07, 0.04), Vector2(0.06, 0.07), Vector2(0.0, 0.08)]), 16)
-		add(oak_dark, boss, Transform3D(Basis(Vector3(1, 0, 0), PI), Vector3(x, H - 0.24, 1.5)))
+		add(oak_dark, boss, Transform3D(Basis(Vector3(1, 0, 0), PI).scaled(Vector3.ONE * 1.8), Vector3(x, H - 0.62, MID)))
 
 # ---------------------------------------------------------------- window
 
-func _window() -> void:
+func _window(WIN_X: float) -> void:
 	var x0 := WIN_X - WIN_HALF
 	var x1 := WIN_X + WIN_HALF
 	var z0 := W
@@ -459,9 +471,9 @@ func _window() -> void:
 	# the reveal: splayed stone jambs, a deep sill, a head, and a hood mould over it all, proud of the plaster
 	for s in [-1.0, 1.0]:
 		var xs: float = WIN_X + s * WIN_HALF
-		for k in 4:      # the splay, in four courses of stone
-			var y0 := SILL + k * (HEAD - SILL) / 4.0
-			var y1 := SILL + (k + 1) * (HEAD - SILL) / 4.0
+		for k in 9:      # the splay, in courses of stone
+			var y0 := SILL + k * (HEAD - SILL) / 9.0
+			var y1 := SILL + (k + 1) * (HEAD - SILL) / 9.0
 			span(stone, Vector3(minf(xs, xs - s * 0.07), y0 + 0.002, z0), Vector3(maxf(xs, xs - s * 0.07), y1 - 0.002, gz - 0.02), 0.006)
 		span(stone, Vector3(xs - 0.09 if s < 0 else xs, SILL - 0.02, z0 - 0.03), Vector3(xs if s < 0 else xs + 0.09, HEAD + 0.02, z0 + 0.02), 0.01)      # the jamb's face
 	span(stone, Vector3(x0 - 0.12, SILL - 0.08, z0 - 0.06), Vector3(x1 + 0.12, SILL - 0.02, gz), 0.01)      # the sill, proud
@@ -471,13 +483,17 @@ func _window() -> void:
 	for s in [-1.0, 1.0]:      # and its turned-down ends (labels)
 		var lx: float = WIN_X + s * (WIN_HALF + 0.16)
 		span(stone, Vector3(minf(lx, lx - s * 0.07), HEAD - 0.16, z0 - 0.05), Vector3(maxf(lx, lx - s * 0.07), HEAD + 0.08, z0 + 0.04), 0.012)
-	# the stone mullion and transom, two lights over two
-	span(stone, Vector3(WIN_X - 0.045, SILL, gz - 0.06), Vector3(WIN_X + 0.045, HEAD - 0.06, gz + 0.04), 0.012)
-	var ty := SILL + (HEAD - SILL) * 0.68
-	span(stone, Vector3(x0, ty - 0.04, gz - 0.06), Vector3(x1, ty + 0.04, gz + 0.04), 0.012)
+	# the stone mullions and transoms, three lights over three over three
+	var mull := WIN_HALF / 3.0
+	for s in [-1.0, 1.0]:
+		span(stone, Vector3(WIN_X + s * mull - 0.045, SILL, gz - 0.06), Vector3(WIN_X + s * mull + 0.045, HEAD - 0.06, gz + 0.04), 0.012)
+	var t0 := SILL + (HEAD - SILL) * 0.38
+	var t1 := SILL + (HEAD - SILL) * 0.74
+	for ty in [t0, t1]:
+		span(stone, Vector3(x0, ty - 0.04, gz - 0.06), Vector3(x1, ty + 0.04, gz + 0.04), 0.012)
 	# oak casements in each light: a frame and leaded bars (iron), with a catch
-	for lx in [[x0 + 0.005, WIN_X - 0.045], [WIN_X + 0.045, x1 - 0.005]]:
-		for ly in [[SILL + 0.02, ty - 0.04], [ty + 0.04, HEAD - 0.06]]:
+	for lx in [[x0 + 0.005, WIN_X - mull - 0.045], [WIN_X - mull + 0.045, WIN_X + mull - 0.045], [WIN_X + mull + 0.045, x1 - 0.005]]:
+		for ly in [[SILL + 0.02, t0 - 0.04], [t0 + 0.04, t1 - 0.04], [t1 + 0.04, HEAD - 0.06]]:
 			var a: float = lx[0]
 			var b: float = lx[1]
 			var c: float = ly[0]
@@ -497,7 +513,7 @@ func _window() -> void:
 	var q := QuadMesh.new()
 	q.size = Vector2(WIN_HALF * 2.0, HEAD - SILL)
 	pane.mesh = q
-	pane.name = "win_east_sea"
+	pane.name = "win_east_sea%d" % pane_mats.size()
 	pane.position = Vector3(WIN_X, (SILL + HEAD) / 2.0, gz + 0.01)
 	pane.rotation.y = PI      # facing back into the room
 	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -510,18 +526,18 @@ func _window() -> void:
 	m.set_shader_parameter("uRain", 0.35 if RainyDay.raining() else 0.12)
 	m.set_shader_parameter("uT", Vector3(0.45, 0.0, 0.0))      # (wide sideways vectors draw the forest; this looks out to sea)
 	pane.material_override = m
-	pane_mat = m
+	pane_mats.append(m)
 	# the window seat: an oak box in the bay with a panelled front, a velvet cushion and two bolsters
 	var sz0 := W - 0.5
 	span(oak_dark, Vector3(x0 - 0.05, 0.0, sz0), Vector3(x1 + 0.05, 0.08, W + 0.02), 0.006)
 	span(oak, Vector3(x0 - 0.05, 0.08, sz0), Vector3(x1 + 0.05, 0.4, sz0 + 0.04), 0.006)
-	for k in [-1, 1]:
-		span(oak_dark, Vector3(WIN_X + k * 0.42 - 0.34, 0.13, sz0 - 0.008), Vector3(WIN_X + k * 0.42 + 0.34, 0.36, sz0 + 0.02), 0.01)
+	for k in [-1, 0, 1]:
+		span(oak_dark, Vector3(WIN_X + k * 0.8 - 0.36, 0.13, sz0 - 0.008), Vector3(WIN_X + k * 0.8 + 0.36, 0.36, sz0 + 0.02), 0.01)
 	span(oak_dark, Vector3(x0 - 0.08, 0.4, sz0 - 0.03), Vector3(x1 + 0.08, 0.45, W + 0.02), 0.01)
 	box(velvet, Vector3(WIN_HALF * 2.0 - 0.06, 0.09, 0.46), Vector3(WIN_X, 0.495, sz0 + 0.24), 0.04)
 	for s in [-1.0, 1.0]:
 		var bm := Kit.lathe(PackedVector2Array([Vector2(0, -0.16), Vector2(0.045, -0.15), Vector2(0.08, -0.1), Vector2(0.09, 0), Vector2(0.08, 0.1), Vector2(0.045, 0.15), Vector2(0, 0.16)]), 16)
-		add(velvet, bm, Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0), Vector3(WIN_X + s * 0.6, 0.63, sz0 + 0.28)))
+		add(velvet, bm, Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0), Vector3(WIN_X + s * (WIN_HALF - 0.2), 0.63, sz0 + 0.28)))
 	_block_rect(WIN_X, sz0 + 0.25, WIN_HALF * 2.0 + 0.1, 0.5)
 
 # ---------------------------------------------------------------- candle wheels
@@ -534,8 +550,9 @@ func _torus(r: float, tube: float, rings := 24) -> TorusMesh:
 	tm.ring_segments = 6
 	return tm
 
-const RING_Y := 2.1
-const RING_R := 0.34
+const RING_Y := 3.35
+const RING_R := 0.72
+const GLOW_Y := RING_Y + 0.18      # the wheel's flames, and its light
 
 func _candle_mesh(tall: float) -> ArrayMesh:
 	return Kit.lathe(PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.012, 0.0), Vector2(0.012, tall - 0.012), Vector2(0.0125, tall - 0.004),
@@ -552,36 +569,36 @@ func _chandeliers() -> void:
 	var fl := _flame_mesh()
 	for k in LAMPS.size():
 		var x: float = LAMPS[k]
-		var c := Vector3(x, RING_Y, 1.5)
-		add(lamp_iron, _torus(RING_R, 0.012), Transform3D(Basis.IDENTITY, c))      # the wheel
-		add(lamp_iron, _torus(RING_R - 0.03, 0.006), Transform3D(Basis.IDENTITY, c + Vector3(0, -0.03, 0)))
+		var c := Vector3(x, RING_Y, MID)
+		add(lamp_iron, _torus(RING_R, 0.02, 36), Transform3D(Basis.IDENTITY, c))      # the wheel
+		add(lamp_iron, _torus(RING_R - 0.04, 0.01, 36), Transform3D(Basis.IDENTITY, c + Vector3(0, -0.03, 0)))
 		add(lamp_iron, Kit.lathe(PackedVector2Array([Vector2(0, -0.08), Vector2(0.02, -0.07), Vector2(0.035, -0.03), Vector2(0.03, 0.0), Vector2(0.015, 0.04), Vector2(0.0, 0.05)]), 12),
 			Transform3D(Basis.IDENTITY, c))      # the hub with a drop under it
 		for a in 6:      # spokes
 			var ang := TAU * a / 6.0
-			add(lamp_iron, block_mesh(Vector3(RING_R - 0.03, 0.008, 0.012), 0.002), Transform3D(Basis(Vector3.UP, -ang), c + Vector3(cos(ang), 0, sin(ang)) * (RING_R / 2.0)))
+			add(lamp_iron, block_mesh(Vector3(RING_R - 0.03, 0.014, 0.022), 0.003), Transform3D(Basis(Vector3.UP, -ang), c + Vector3(cos(ang), 0, sin(ang)) * (RING_R / 2.0)))
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var tall := 0.15
-		for a in 8:      # eight cups with drip pans, a candle in each
-			var ang := TAU * (a + 0.5) / 8.0
+		for a in 12:      # twelve cups with drip pans, a candle in each
+			var ang := TAU * (a + 0.5) / 12.0
 			var p := c + Vector3(cos(ang), 0, sin(ang)) * RING_R
 			add(lamp_iron, Kit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0.0), Vector2(0.032, 0.006), Vector2(0.016, 0.012), Vector2(0.016, 0.04), Vector2(0.0, 0.04)]), 12),
 				Transform3D(Basis.IDENTITY, p + Vector3(0, 0.008, 0)))
 			add(wax, _candle_mesh(tall), Transform3D(Basis.IDENTITY, p + Vector3(0, 0.046, 0)))
 			add(wick, block_mesh(Vector3(0.002, 0.012, 0.002), 0.0), Transform3D(Basis.IDENTITY, p + Vector3(0, 0.046 + tall + 0.002, 0)))
-			st.append_from(fl, 0, Transform3D(Basis.IDENTITY.scaled(Vector3(1.2, 1.4, 1.2)), p + Vector3(0, 0.046 + tall + 0.004, 0) - Vector3(x, 2.28, 1.5)))
+			st.append_from(fl, 0, Transform3D(Basis.IDENTITY.scaled(Vector3(1.6, 1.9, 1.6)), p + Vector3(0, 0.046 + tall + 0.004, 0) - Vector3(x, GLOW_Y, MID)))
 		flames[k] = st.commit()
 		# three chains up to a crown, one chain to the ceiling
-		var crown := Vector3(x, 2.75, 1.5)
+		var crown := Vector3(x, RING_Y + 1.1, MID)
 		for a in 3:
 			var ang := TAU * a / 3.0
 			var foot := c + Vector3(cos(ang), 0, sin(ang)) * RING_R
 			_chain(foot, crown, 0.011)
 		add(lamp_iron, _torus(0.03, 0.007, 12), Transform3D(Basis(Vector3(1, 0, 0), PI / 2.0), crown))
-		_chain(crown + Vector3(0, 0.03, 0), Vector3(x, H - 0.03, 1.5), 0.014)
+		_chain(crown + Vector3(0, 0.03, 0), Vector3(x, H - 0.23, MID), 0.018)
 		add(lamp_iron, Kit.lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.09, 0), Vector2(0.07, 0.02), Vector2(0.03, 0.04), Vector2(0, 0.04)]), 16),
-			Transform3D(Basis(Vector3(1, 0, 0), PI), Vector3(x, H - 0.005, 1.5)))      # the ceiling plate
+			Transform3D(Basis(Vector3(1, 0, 0), PI), Vector3(x, H - 0.205, MID)))      # the ceiling plate
 	for m in all:
 		var nm := str(m.name)
 		if nm.begins_with("glow_p"):
@@ -591,7 +608,8 @@ func _chandeliers() -> void:
 				m.mesh = flames[k]
 				if m.material_override == null:
 					m.material_override = glass
-				m.position = Vector3(LAMPS[k], 2.28, 1.5)
+				m.position = Vector3(LAMPS[k], GLOW_Y, MID)
+				m.set_meta("flames", true)      # (a wheel of them: bigger than one candle, and still put out with its light)
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## real links, alternating, from a to b
@@ -611,30 +629,29 @@ func _chain(a: Vector3, b: Vector3, r: float) -> void:
 func _runner() -> void:
 	var x0 := 0.7
 	var x1 := L - 0.7
-	var z0 := 1.02
-	var z1 := 1.98
+	var z0 := MID - 0.75
+	var z1 := MID + 0.75
 	span(wool, Vector3(x0, 0.026, z0), Vector3(x1, 0.042, z1), 0.006)
 	for s in [0.07, 0.12]:      # two woven bands along each edge
 		span(wool_edge, Vector3(x0 + 0.1, 0.04, z0 + s - 0.012), Vector3(x1 - 0.1, 0.0455, z0 + s + 0.012), 0.002)
 		span(wool_edge, Vector3(x0 + 0.1, 0.04, z1 - s - 0.012), Vector3(x1 - 0.1, 0.0455, z1 - s + 0.012), 0.002)
 		span(wool_edge, Vector3(x0 + s - 0.012, 0.04, z0 + 0.07), Vector3(x0 + s + 0.012, 0.0455, z1 - 0.07), 0.002)
 		span(wool_edge, Vector3(x1 - s - 0.012, 0.04, z0 + 0.07), Vector3(x1 - s + 0.012, 0.0455, z1 - 0.07), 0.002)
-	for k in 7:      # lozenges down the middle
-		var cx := x0 + 1.2 + k * (x1 - x0 - 2.4) / 6.0
+	for k in 9:      # lozenges down the middle
+		var cx := x0 + 1.2 + k * (x1 - x0 - 2.4) / 8.0
 		for a in [PI / 4.0, -PI / 4.0]:
 			for o in [-0.1, 0.1]:
-				box(wool_edge, Vector3(0.28, 0.005, 0.02), Vector3(cx + o, 0.044, 1.5), 0.001, a)
-	for s in [-1.0, 1.0]:      # the fringe: forty strands at each end
-		for i in 40:
-			var z := z0 + 0.03 + i * (z1 - z0 - 0.06) / 39.0
+				box(wool_edge, Vector3(0.28, 0.005, 0.02), Vector3(cx + o, 0.044, MID), 0.001, a)
+	for s in [-1.0, 1.0]:      # the fringe: sixty strands at each end
+		for i in 62:
+			var z := z0 + 0.03 + i * (z1 - z0 - 0.06) / 61.0
 			var xs: float = x0 if s < 0 else x1
 			span(wool_edge, Vector3(minf(xs, xs + s * 0.11), 0.028, z - 0.004), Vector3(maxf(xs, xs + s * 0.11), 0.034, z + 0.004), 0.001)
 
 # ---------------------------------------------------------------- furniture
 
 ## the long settle: a high panelled back, shaped ends with arms, a lidded box seat, a long cushion
-func _settle() -> void:
-	var x := SETTLE.x
+func _settle(x: float) -> void:
 	var half := 1.0
 	var z0 := 0.06
 	var z1 := 0.58
@@ -744,7 +761,8 @@ func _hall_table() -> void:
 	root.add_child(lt)
 
 func _furniture() -> void:
-	_settle()
+	for x in SETTLES:
+		_settle(x)
 	_chest()
 	_hall_table()
 	# "sit on the settle" is at the settle now, against the north wall
@@ -785,11 +803,11 @@ func _banners() -> void:
 	for b in BANNERS:
 		var bx: float = b[0]
 		var wall: String = b[1]
-		var bw := 0.9 if bx < 13.5 else 0.78
-		var bh := 1.1
+		var bw := 1.25
+		var bh := 2.3
 		var f := frame(wall)
 		var u: float = u_of(wall, bx)
-		var top := 3.44
+		var top := 6.15
 		var hang := Node3D.new()      # it hangs from its pole, and stirs about it
 		hang.name = "banner_%s_%d" % [wall, int(bx * 10)]
 		hang.transform = Transform3D(f.basis, f * Vector3(u, top, 0.12))
@@ -799,7 +817,7 @@ func _banners() -> void:
 		cm.uv1_triplanar = false
 		cm.uv1_scale = Vector3.ONE
 		var cl := MeshInstance3D.new()
-		cl.mesh = _cloth(bw, bh, 0.2)
+		cl.mesh = _cloth(bw, bh, 0.35)
 		cl.material_override = cm
 		cl.position = Vector3(0, -0.03, 0)
 		hang.add_child(cl)
@@ -811,10 +829,10 @@ func _banners() -> void:
 		var strand := Kit.block(Vector3(0.0035, 0.05, 0.0035), 0.0008)
 		for i in nf:
 			var uu := (float(i) + 0.5) / nf
-			var hh := bh - 0.2 * (1.0 - absf(2.0 * uu - 1.0))
+			var hh := bh - 0.35 * (1.0 - absf(2.0 * uu - 1.0))
 			var zz := (0.012 + 0.03) * sin(uu * TAU * 2.5 + 0.6) + 0.006 * sin(uu * TAU * 7.0)
 			var base := Vector3((uu - 0.5) * bw, -0.03 - hh, zz)
-			var slope := 0.2 * 2.0 / bw * (1.0 if uu < 0.5 else -1.0)      # the band follows the swallowtail's cut
+			var slope := 0.35 * 2.0 / bw * (1.0 if uu < 0.5 else -1.0)      # the band follows the swallowtail's cut
 			gst.append_from(strand, 0, Transform3D(Basis.IDENTITY, base + Vector3(0, -0.024, 0)))
 			gst.append_from(bar, 0, Transform3D(Basis(Vector3(0, 0, 1), atan(slope)), base + Vector3(0, 0.004, 0)))
 		var gm := MeshInstance3D.new()
@@ -827,8 +845,8 @@ func _banners() -> void:
 		wren.name = "wren"
 		wren.texture_albedo = load("res://model/wings/tex/banner_wren.png")
 		wren.texture_normal = load("res://model/wings/tex/banner_wren_n.png")
-		wren.size = Vector3(0.4, 0.3, 0.4)
-		wren.position = Vector3(0.0, -0.52, 0.1)
+		wren.size = Vector3(0.75, 0.3, 0.75)
+		wren.position = Vector3(0.0, -0.95, 0.1)
 		wren.rotation.x = PI / 2.0      # projecting back toward the wall
 		wren.normal_fade = 0.3
 		wren.modulate = Color(1.0, 0.95, 0.85)
@@ -884,13 +902,13 @@ func _floating_candles() -> void:
 	var tries := 0
 	while placed < N_CANDLES and tries < 2000:
 		tries += 1
-		var p := Vector3(rng.randf_range(0.8, L - 0.8), rng.randf_range(2.5, 3.15), rng.randf_range(0.85, W - 0.85))
+		var p := Vector3(rng.randf_range(0.8, L - 0.8), rng.randf_range(2.9, 4.5), rng.randf_range(1.2, W - 1.2))
 		var ok := true
 		for lx in LAMPS:      # clear of the wheels' chains
-			if absf(p.x - lx) < 0.5 and absf(p.z - 1.5) < 0.5:
+			if absf(p.x - lx) < 1.0 and absf(p.z - MID) < 1.0:
 				ok = false
 		for tx in TRUSSES:      # and of the trusses' braces
-			if absf(p.x - tx) < 0.2:
+			if absf(p.x - tx) < 0.25 and minf(p.z, W - p.z) < REACH + 0.2:
 				ok = false
 		for c in candles:
 			if c[0].distance_to(p) < 0.55:
@@ -907,9 +925,9 @@ func _floating_candles() -> void:
 	cloud_light.name = "floating_candles"
 	cloud_light.light_color = Color(1.0, 0.9, 0.76)
 	cloud_light.light_energy = cloud_base
-	cloud_light.omni_range = 3.6
+	cloud_light.omni_range = 7.0
 	cloud_light.shadow_enabled = false
-	cloud_light.position = Vector3(1.3, 2.8, 1.5)
+	cloud_light.position = Vector3(1.3, 3.3, MID)
 	root.add_child(cloud_light)
 	_place_candles(0.0)
 
@@ -917,7 +935,7 @@ func _place_candles(dt: float) -> void:
 	var me = room.get("player")
 	var at := Vector3(-100, 0, 0)
 	if me != null and me.get("pos") != null:
-		at = Vector3(me.pos.x, 2.55, me.pos.y)
+		at = Vector3(me.pos.x, 3.0, me.pos.y)
 	var lit := glow
 	var rise := (1.0 - glow) / 0.75 * 0.32      # asleep, they float up under the boards
 	var sum := Vector3.ZERO
@@ -929,12 +947,12 @@ func _place_candles(dt: float) -> void:
 		var to: Vector3 = at - home
 		var want := Vector3.ZERO
 		var dd := Vector2(to.x, to.z).length()
-		if dd < 3.0:
-			var pull := (1.0 - dd / 3.0) * 0.9
+		if dd < 3.6:
+			var pull := (1.0 - dd / 3.6) * 0.8
 			want = Vector3(to.x, 0.0, to.z) * pull
 			if Vector2(home.x + want.x - at.x, home.z + want.z - at.z).length() < 0.5:
 				want = Vector3(to.x, 0.0, to.z) - Vector3(to.x, 0.0, to.z).normalized() * 0.5
-			want.y = -0.15 * (1.0 - dd / 3.0)
+			want.y = -0.4 * (1.0 - dd / 3.6)
 		drift[i] = drift[i].lerp(want, 1.0 - exp(-dt * 0.9)) if dt > 0.0 else want
 		var bob := Vector3(0.03 * sin(t * 0.37 * c[2] + c[1]), 0.05 * sin(t * c[2] + c[1] * 1.7), 0.03 * cos(t * 0.29 * c[2] + c[1]))
 		var p: Vector3 = home + drift[i] * glow + bob + Vector3(0, rise, 0)
@@ -949,7 +967,7 @@ func _place_candles(dt: float) -> void:
 			sum += p
 			near += 1.0
 	if cloud_light != null:
-		var goal: Vector3 = sum / near if near > 0.0 else Vector3(clampf(at.x, 0.5, L - 0.5), 2.8, 1.5)
+		var goal: Vector3 = sum / near if near > 0.0 else Vector3(clampf(at.x, 0.5, L - 0.5), 3.3, MID)
 		cloud_light.position = cloud_light.position.lerp(goal, 1.0 - exp(-dt * 1.5)) if dt > 0.0 else goal
 
 # ---------------------------------------------------------------- life
@@ -964,14 +982,16 @@ func _process(delta: float) -> void:
 		cloud_light.light_energy = cloud_base * glow
 	if not candles.is_empty():
 		_place_candles(delta)
-	if sun != null:
+	for sun in suns:
 		sun.light_energy = SUN_ENERGY * _day(h) * (0.45 if RainyDay.raining() else 1.0)
 		sun.light_color = Color(1.0, 0.86, 0.68).lerp(Color(0.92, 0.95, 1.0), clampf(_day(h) * 1.4 - 0.2, 0.0, 1.0))
 		sun.visible = sun.light_energy > 0.01
+	if bounce != null:
 		bounce.light_energy = BOUNCE_ENERGY * _day(h) * (0.6 if RainyDay.raining() else 1.0)
-		bounce.visible = sun.visible
+		bounce.visible = _day(h) > 0.0
 		# the sky follows the castle's hour: night, a golden dawn, a blue day, the golden hour into dusk (window_sky.gd)
-		WindowSky.apply(pane_mat, h, RainyDay.raining())
+		for m in pane_mats:
+			WindowSky.apply(m, h, RainyDay.raining())
 	for b in banners:      # the draught along the hall stirs them, a little more toward the open arch
 		var hang: Node3D = b[0]
 		var xf: Transform3D = b[2]
@@ -997,22 +1017,24 @@ func _day(h: float) -> float:
 ## the sea window's daylight: a light outside the glass, so the mullions and the reveal throw their shadows on the
 ## flags and the opposite panelling
 func _daylight() -> void:
-	sun = SpotLight3D.new()
-	sun.name = "window_day"
-	sun.position = Vector3(WIN_X, HEAD + 0.6, W + 1.2)
-	root.add_child(sun)
-	sun.look_at(room.to_global(Vector3(WIN_X - 0.6, 0.2, 0.6)), Vector3.UP)
-	sun.spot_range = 7.0
-	sun.spot_angle = 48.0
-	sun.spot_attenuation = 0.6
-	sun.shadow_enabled = true
-	sun.shadow_blur = 1.5
-	sun.light_energy = 0.0
+	for x in WINS:
+		var sun := SpotLight3D.new()
+		sun.name = "window_day%d" % suns.size()
+		sun.position = Vector3(x + 0.5, HEAD + 1.2, W + 2.2)
+		root.add_child(sun)
+		sun.look_at(room.to_global(Vector3(x - 0.8, 0.0, 2.6)), Vector3.UP)
+		sun.spot_range = 12.0
+		sun.spot_angle = 42.0
+		sun.spot_attenuation = 0.5
+		sun.shadow_enabled = true
+		sun.shadow_blur = 1.5
+		sun.light_energy = 0.0
+		suns.append(sun)
 	bounce = OmniLight3D.new()
 	bounce.name = "window_bounce"
-	bounce.position = Vector3(WIN_X - 0.5, 0.9, 1.4)
+	bounce.position = Vector3(12.0, 1.6, 3.0)
 	bounce.light_color = Color(1.0, 0.93, 0.82)
-	bounce.omni_range = 9.0
+	bounce.omni_range = 14.0
 	bounce.omni_attenuation = 0.8
 	bounce.shadow_enabled = false
 	bounce.light_energy = 0.0

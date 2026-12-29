@@ -22,6 +22,11 @@ const FILL := {"halls": [1.6, 10.0, 2.4, 2.6], "library": [2.6, 13.0, 3.0, 3.2],
 const SKY := {"day": [Color(0.42, 0.58, 0.80), Color(0.80, 0.84, 0.86)], "dawn": [Color(0.46, 0.50, 0.68), Color(0.94, 0.74, 0.62)],
 	"golden": [Color(0.38, 0.44, 0.64), Color(0.98, 0.72, 0.48)], "night": [Color(0.03, 0.04, 0.09), Color(0.10, 0.12, 0.20)]}
 
+## a room its own script builds afresh (wing_east_hall.gd) is seen here in its bare model: that model painted like what you
+## will find when you walk in. name prefix -> [castle.gd's material, tint]
+const PAINT := {"east-hall": {"tile": ["stone", "cdbfa6"], "n_floor": ["stone", "b8ab94"], "prop_runner": ["", "3c1216"], "wain": ["dark", "ffffff"], "skirt": ["dark", "ffffff"],
+	"cornice": ["dark", "ffffff"], "rib": ["dark", "ffffff"], "banner": ["", "5e1c22"], "seat": ["dark", "ffffff"], "cushion": ["", "4a1420"], "n_wall": ["plaster", "d8cbb2"], "n_ceiling": ["dark", "ffffff"]}}
+
 var id := ""
 var model: Node3D = null
 var door := Transform3D()    # its door's frame, in its own metres (+z into it): the lamps nearest this light it
@@ -87,6 +92,7 @@ func _build() -> void:
 			n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		if n is MeshInstance3D and n.mesh != null:
 			_materials(n)
+			_paint(n)
 	for h in data.get("hidden", []):
 		if named.has(h):
 			named[h].visible = false
@@ -146,6 +152,20 @@ func _unlight() -> void:
 		l.light_cull_mask &= ~LAYER
 
 # as wing.gd _index does to the same materials, so they look the same from either side of the arch
+var _tins := {}
+func _paint(n: MeshInstance3D) -> void:
+	var plan: Dictionary = PAINT.get(id, {})
+	for k in plan:
+		if str(n.name).begins_with(k):
+			if not _tins.has(k):
+				var c := Color(plan[k][1])
+				var m: StandardMaterial3D = Castle.plain(c, 0.95) if plan[k][0] == "" else Castle.mat(plan[k][0]).duplicate()
+				if plan[k][0] != "":
+					m.albedo_color *= c
+				_tins[k] = m
+			n.material_override = _tins[k]
+			return
+
 func _materials(n: MeshInstance3D) -> void:
 	for i in n.mesh.get_surface_count():
 		var m: Material = n.mesh.surface_get_material(i)
