@@ -28,7 +28,10 @@ func _ready() -> void:
 	var folk := _people()
 	await _at(float(plan.lit) + float(plan.span) * 0.5)
 	var half: int = rhythm.burning()
-	ok("at dusk they light one by one, nearest the door first", half > 0 and half < n and rhythm.candles[0].f > 0.5 and rhythm.candles[n - 1].f < 0.5, [half, n])
+	if n < 2:
+		skip("at dusk they light one by one, nearest the door first", "one lamp in here")
+	else:
+		ok("at dusk they light one by one, nearest the door first", half > 0 and half < n and rhythm.candles[0].f > 0.5 and rhythm.candles[n - 1].f < 0.5, [half, n])
 	await _at(float(plan.lit) + float(plan.span) + 0.2)
 	ok("in the evening every one burns", rhythm.burning() == n, rhythm.burning())
 	ok("the people are up in the evening", _people() == folk, [_people(), folk])

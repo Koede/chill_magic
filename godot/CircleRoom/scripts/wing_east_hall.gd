@@ -124,7 +124,7 @@ func _walk(n: Node, out: Array) -> void:
 	for c in n.get_children():
 		_walk(c, out)
 
-const HIDE_PREFIX := ["tile", "wain", "banner", "rib", "gull", "sea", "lampchain", "lampcup", "lampfoot", "skirt_", "cornice_", "prop_runner", "cushion"]
+const HIDE_PREFIX := ["tile", "wain", "banner", "rib", "gull", "sea", "win_sea", "lampchain", "lampcup", "lampfoot", "skirt_", "cornice_", "prop_runner", "cushion"]
 
 func _hide_old() -> void:
 	var all := []

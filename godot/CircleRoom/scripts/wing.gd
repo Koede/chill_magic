@@ -817,6 +817,11 @@ func _hall_windows() -> void:
 		var into := (-1.0 if mid.x > room_w * 0.5 else 1.0) if thin_x else (-1.0 if mid.z > room_d * 0.5 else 1.0)
 		var e := {"at": mid, "dir": Vector3(into, 0, 0) if thin_x else Vector3(0, 0, into),
 			"w": maxf(box.size.x, box.size.z), "h": box.size.y}
+		# a pane laid on a wall with no opening behind it: its light throws no shadow (the wall would stop it all), and goes out
+		# with the pane where a room's own script puts a real window in its place
+		if str(n).begins_with("win_pane") or str(n).begins_with("win_sea"):
+			e.pane = node
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# a row of slits (a belfry's louvres) lets in one light between them, not one each
 		if e.w < 0.3 and lit.any(func(o): return o.dir == e.dir and o.w < 0.3 and o.at.distance_to(e.at) < 1.0):
 			continue

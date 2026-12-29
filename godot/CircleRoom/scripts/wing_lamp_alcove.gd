@@ -55,7 +55,7 @@ func setup(r: Node3D) -> void:
 	root = Node3D.new()
 	root.name = "LampDress"
 	room.add_child(root)
-	hide_old(["skirt_", "cornice_", "tile", "rib", "cc", "wain", "prop_", "seat", "cushion", "sea", "gull", "lg", "lampchain", "lampcup", "lampfoot", "glow_p", "n_floor", "n_ceiling", "n_wall_s"], [])
+	hide_old(["skirt_", "cornice_", "tile", "rib", "cc", "wain", "prop_", "seat", "cushion", "sea", "win_sea", "gull", "lg", "lampchain", "lampcup", "lampfoot", "glow_p", "n_floor", "n_ceiling", "n_wall_s"], [])
 	base_materials()
 	plaster_warm = Kit.pbr("plaster_limewash", Color("d2bf94"), 1.6, 0.6, 0.0, 1.0)
 	plaster_warm.cull_mode = BaseMaterial3D.CULL_DISABLED

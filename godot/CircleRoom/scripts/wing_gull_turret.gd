@@ -45,7 +45,7 @@ func setup(r: Node3D) -> void:
 	root = Node3D.new()
 	root.name = "TurretDress"
 	room.add_child(root)
-	hide_old(["n_wall_", "prop_window_seat", "prop_seat_cushion", "tripod", "spy", "sea", "gull", "lampchain",
+	hide_old(["n_wall_", "prop_window_seat", "prop_seat_cushion", "tripod", "spy", "sea", "win_sea", "gull", "lampchain",
 		"lampcup", "lampfoot", "glow_p", "prop_map_of_the_coast"], [])
 	base_materials()
 	# the star-glass style (styles.json) keeps its round limestone corners, its star-map floor and its drum and glass cone:
