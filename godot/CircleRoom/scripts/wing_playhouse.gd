@@ -3,8 +3,8 @@ extends "res://scripts/hidden_room.gd"
 ## painted wheels in the prompt corner: SCENE (the Sea, the Forest, the Kitchen, the Moon), PLAYER (the Knight, who is
 ## a coat-stand in a helmet; the Kettle; the Gull; the Small Ghost) and ENDING (Happily, Stormily, With a Dance). Sit in
 ## the front row or ring for curtain up: the candles sink, the curtain parts, and a short dumb show plays in three
-## beats. The caption board spells the title, and Wynn (who has seat C4 and has never missed a night) chalks his review
-## on the playbill wall. Forty-eight plays; five of them earn five stars, and one makes him come up and take a bow.
+## beats. The caption board spells the title, and Wynn (who has seat C4 and has never missed a night) chalks her review
+## on the playbill wall. Forty-eight plays; five of them earn five stars, and one makes her come up and take a bow.
 
 const SCENES := ["the Sea", "the Forest", "the Kitchen", "the Moon"]
 const PLAYERS := ["the Knight", "the Kettle", "the Gull", "the Small Ghost"]
@@ -391,7 +391,7 @@ func _review() -> void:
 	if state.staged.size() == 48:
 		keepsake("playhouse_programme", "a programme signed W.", "Every one of the forty-eight plays, staged. Wynn signed your programme, in blue chalk.", [0.75, 0.82, 1.0])
 
-## Wynn's glow drifts up on to the stage, takes a bow, and goes back to his seat
+## Wynn's glow drifts up on to the stage, takes a bow, and goes back to her seat
 func _bow() -> void:
 	if keepsake("playhouse_bow", "a blue chalk star", "The night Wynn came up on stage and took a bow. You have never heard a theatre so quiet.", [0.7, 0.8, 1.0]):
 		room.keep("Wynn took a bow on the stage of the Understairs Playhouse.")
@@ -404,7 +404,7 @@ func _bow() -> void:
 
 func _bowed() -> void:
 	note(12.0, -10.0)
-	say("Wynn's glow drifts up on to the stage, and bows. Then, a little embarrassed, he goes back to C4.", 6.0)
+	say("Wynn's glow drifts up on to the stage, and bows. Then, a little embarrassed, she goes back to C4.", 6.0)
 
 func tick(dt: float) -> void:
 	for k in flames.size():

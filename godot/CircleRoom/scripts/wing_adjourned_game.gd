@@ -2,7 +2,7 @@ extends "res://scripts/hidden_room.gd"
 ## The Adjourned Game (behind the oilskins in the Gull Turret): a sowing game worn into a stone ledge, six hollows a
 ## side and a bowl at each end. Who sits on the far stool depends on the castle's hour: by day the Headmaster (a puff
 ## of the pipe, plays safe), in the evening Elenwë (a clink of her cup, plays well, and once a game slides a marble she
-## should not), late at night Wynn (the candle burns blue, he plays kindly). The game really adjourns: leave in the
+## should not), late at night Wynn (the candle burns blue, she plays kindly). The game really adjourns: leave in the
 ## middle and come back at another hour, and someone else has taken the far stool and says so.
 ##
 ## The rules (on the slate): take every marble from one of your hollows and drop them one at a time into the hollows
@@ -161,7 +161,7 @@ func _seat() -> void:
 	else:
 		var hello := {"headmaster": "A puff of pipe smoke over the far stool. The Headmaster, unseen and quite comfortable. 'Your move, I believe.'",
 			"elenwe": "A clink of a cup on the ledge. Elenwë, or the warm shape of her, smiling. 'Shall we?'",
-			"wynn": "The candle burns blue, and the far stool is very slightly colder. Wynn. He nods you to go first."}
+			"wynn": "The candle burns blue, and the far stool is very slightly colder. Wynn. She nods you to go first."}
 		later(1.2, func(): say(hello[who], 5.0))
 	save()
 
@@ -214,7 +214,7 @@ func press(key: String, _i: int) -> void:
 			say("Nothing to raise an eyebrow at. Yet.", 2.0)
 	elif key == "tally":
 		read(["[font_size=24]The Tally Wall[/font_size]\n\n[i]Chalk strokes, centuries of them, in a great many hands[/i]",
-			"Older hands, going back and back: 'Ansel 412, Ingrid 413 (disputed).' Then 'R. Wynn: undefeated, but nobody will play him after dark.' Then a long column of strokes headed 'HESKETH: rematch WHEN?'\n\nAnd under them, newest: your own column, against the Headmaster, Elenwë and Wynn.",
+			"Older hands, going back and back: 'Ansel 412, Ingrid 413 (disputed).' Then 'R. Wynn: undefeated, but nobody will play her after dark.' Then a long column of strokes headed 'HESKETH: rematch WHEN?'\n\nAnd under them, newest: your own column, against the Headmaster, Elenwë and Wynn.",
 			"Scratched small at the bottom: 'Three marbles borrowed from the Headmaster's jar. To be returned when the game is finished. — A.F.' The game has never been finished."])
 	elif key == "rules":
 		read(["[font_size=24]The Rules (as argued)[/font_size]",
@@ -384,7 +384,7 @@ func _finish() -> void:
 		note(7.0, -8.0)
 		var lines := {"headmaster": "The Headmaster knocks his pipe out, a little ruefully. 'Well played. Hm. Very well played.' A chalk stroke goes up under your name.",
 			"elenwe": "Elenwë laughs, properly, and tips her cup to you. 'Again. Tomorrow. I want my revenge with my tea hot.'",
-			"wynn": "The blue candle flares gold for a moment. Wynn is very pleased for you, in his quiet way."}
+			"wynn": "The blue candle flares gold for a moment. Wynn is very pleased for you, in her quiet way."}
 		say("%d to %d. %s" % [me, them, lines[who]], 6.0)
 		var marble := {"headmaster": ["a pipe-brown marble", [0.5, 0.33, 0.2]], "elenwe": ["a sea-pink marble", [0.9, 0.6, 0.65]], "wynn": ["a frost-white marble", [0.85, 0.9, 1.0]]}
 		if keepsake("adjourned_" + who, marble[who][0], "From the Adjourned Game: your first win against %s." % WHO[who], marble[who][1]):
