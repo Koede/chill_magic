@@ -1,5 +1,5 @@
 {
-  "about": "The castle's day and night (scripts/rhythm.gd), on the castle clock (scripts/castle_time.gd; an hour is 75 s). Hours are 0-24 and may run past midnight. lit: the candles start lighting themselves, nearest the way in first, over span hours. out: they start going out, furthest first, over span hours, leaving the keep nearest the way in burning at night (of their strength) until dawn. Hearths (the big fires) burn all day and sink to embers (of their strength) from out until morning. quiet: from then until morning the people of the room have gone to bed, except those in awake. wake: a lamp that is out for the night burns this strongly while you are near it, and sinks again behind you (0: it stays out). For how bright a room is at night: lamps times the strength of its lamps, falloff (1.3: light in pools round them; without it an even wash) and bounce, how much is left of the light that comes from nowhere in particular once it is dark outside. Edit this file by hand: it is not generated. hearths and nightlights name lights by the node they hang on (see --rhythmlog).",
+  "about": "The castle's day and night (scripts/rhythm.gd), on the castle clock (scripts/castle_time.gd; an hour is 75 s). Hours are 0-24 and may run past midnight. lit: the candles start lighting themselves, nearest the way in first, over span hours. out: they start going out, furthest first, over span hours, leaving the keep nearest the way in burning at night (of their strength) until dawn. Hearths (the big fires) burn all day and sink to embers (of their strength) from out until morning. quiet: from then until morning the people of the room have gone to bed, except those in awake. wake: a lamp that is out for the night burns this strongly while you are near it, and sinks again behind you (0: it stays out). For how bright a room is at night: lamps times the strength of its lamps, falloff (1.3: light in pools round them; without it an even wash) and bounce, how much is left of the light that comes from nowhere in particular once it is dark outside. no_daylight: rooms with no window (the cellars, the caves, the little rooms inside the walls), whose lamps burn all day and only go out for the night. Edit this file by hand: it is not generated. hearths and nightlights name lights by the node they hang on (see --rhythmlog).",
   "default": {
     "lit": 18.0,
     "out": 23.5,
@@ -19,6 +19,8 @@
       "bartleby"
     ]
   },
+  "no_daylight": ["undercroft", "pillar-hall", "wine-cellar", "deep-stacks", "bindery", "dungeon-archive", "catacomb", "drip-passage", "tide-cistern",
+    "copyists-chute", "trimmers-cell", "tube-exchange", "seal-slip", "cove-lamp", "whispering-passage", "green-room", "playhouse", "candle-alcove", "cartographers-closet", "ringers-nook"],
   "rooms": {
     "entrance-hall": {
       "bounce": 1.0,
