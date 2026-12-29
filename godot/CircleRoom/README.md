@@ -27,6 +27,12 @@ The model comes from `scripts/unity/export_server.py` (see `unity/CircleRoom/REA
 
 `play_web.bat` imports, exports the whole game for the web (`_web_out/`, about 930 MB, git-ignored) and serves it on port 8000; `serve_web.py` alone serves an existing export. Open `http://localhost:8000`, or the "On your network" address it prints on a phone on the same wifi. It needs the Godot 4.7.2 web export templates. It is the full game with nothing cut, and the browser holds all of it in memory (about 2.2 GB), so a phone may run out. The web build uses Godot's Compatibility renderer. Tested only on a desktop Chromium for boot.
 
+## Where you left off
+
+The game opens in the room you left it from: the circle room, the bath or any castle room, on the spot where you stood and facing the way you looked (`scripts/keep.gd`, `scripts/wing_keep.gd`, `user://room.cfg`). The rooftops, the forest and seats don't count: the last free spot before them does. Check: `parity:save`.
+
+Dev tool, from any scene: `-- "--whatis=x,y,z,tx,ty,tz;..." --out=<folder>` puts a camera anywhere, saves the picture and names the pieces it sees, with the draws and triangles of the view (`scripts/what_is.gd`).
+
 ## Things in the room
 
 Look and press E, as in the web room. `scripts/room_things.gd` holds the list, the pages, sitting and the quiet hints.

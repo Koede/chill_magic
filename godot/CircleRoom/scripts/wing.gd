@@ -331,6 +331,9 @@ func _ready() -> void:
 	var castle_map: Node = load("res://scripts/castle_map.gd").new()      # N: the castle as far as you know it
 	extras.add_child(castle_map)
 	castle_map.setup(self, id)
+	var keep: Node = load("res://scripts/wing_keep.gd").new()      # where you stood, for the next time the game starts
+	extras.add_child(keep)
+	keep.setup(self)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
