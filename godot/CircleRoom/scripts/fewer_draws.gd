@@ -21,6 +21,7 @@ var made := 0              # the big ones
 var _pieces := []          # [node, group key, its transform, material, overlay, layers, [first point, how many]]
 var _groups := {}          # key -> {mesh, members (while joining), spans (each member's [first point, how many])}
 var _look := 0
+var _holders := {}         # what the pieces hang on: node -> [where it was, its pieces]; one that moves takes them all with it at once
 
 func setup(r: Node3D) -> void:
 	room = r
@@ -93,6 +94,11 @@ func _join(first: Dictionary) -> void:
 			var p := [n, k, n.global_transform, _paint(n), n.material_overlay, on[i], _groups[k].spans[i]]
 			_pieces.append(p)
 			n.visibility_changed.connect(_shown_or_hidden.bind(p))
+			var holder := n.get_parent() as Node3D
+			if holder != null and holder != room and holder.get_parent() != room:
+				if not _holders.has(holder):
+					_holders[holder] = [holder.global_transform, []]
+				_holders[holder][1].append(p)
 		_groups[k].members.clear()
 	joined = _pieces.size()
 	made = _groups.size()
@@ -140,13 +146,13 @@ func _make(k: String) -> void:
 
 ## a round piece's own points; a ball or a rod no finer than its size can show (Godot's own default is 4,000 triangles for a
 ## doorknob), since a joined mesh is drawn whole
-static var _round := {}
+var _round := {}
 func _arrays(m: PrimitiveMesh) -> Array:
 	if not (m is SphereMesh or m is CylinderMesh):
 		return m.get_mesh_arrays()
-	var k := m.get_instance_id()
-	if _round.has(k) and is_instance_valid(_round[k][0]):
-		return _round[k][1]
+	var k := [m.radius, m.height, m.radial_segments, m.rings, m.is_hemisphere] if m is SphereMesh else [m.top_radius, m.bottom_radius, m.height, m.radial_segments, m.cap_top, m.cap_bottom]
+	if _round.has(k):
+		return _round[k]
 	var c := m.duplicate() as PrimitiveMesh
 	if c is SphereMesh:
 		c.radial_segments = mini(c.radial_segments, clampi(int(c.radius * 170.0), 10, 48))
@@ -154,10 +160,15 @@ func _arrays(m: PrimitiveMesh) -> Array:
 	else:
 		c.radial_segments = mini(c.radial_segments, clampi(int(maxf(c.top_radius, c.bottom_radius) * 200.0), 8, 48))
 		c.rings = 0
-	_round[k] = [m, c.get_mesh_arrays()]
-	return _round[k][1]
+	_round[k] = c.get_mesh_arrays()
+	return _round[k]
 
 func _process(_dt: float) -> void:
+	for h in _holders.keys():
+		if not is_instance_valid(h) or h.global_transform != _holders[h][0]:
+			for p in _holders[h][1]:
+				_leave(p)
+			_holders.erase(h)
 	for i in mini(PER_FRAME, _pieces.size()):
 		_look = (_look + 1) % _pieces.size()
 		var p: Array = _pieces[_look]
