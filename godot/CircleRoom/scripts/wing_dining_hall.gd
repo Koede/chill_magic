@@ -997,7 +997,7 @@ func check(c: Node) -> void:
 	var ours := [0, 0]
 	var laid := [0, 0]
 	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
-		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft") or m.has_meta("joined_up"):      # (drawn as part of a joined mesh, fewer_draws.gd)
+		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft") or m.has_meta("joined_up") or m.skin != null:      # (drawn as part of a joined mesh, fewer_draws.gd; and who is at table when is the hour's affair)
 			continue
 		var top: Node = m
 		while top.get_parent() != room and top.get_parent() != null:

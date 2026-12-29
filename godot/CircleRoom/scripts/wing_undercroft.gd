@@ -48,6 +48,7 @@ func setup(r: Node3D) -> void:
 	hide_old(["skirt_", "cornice_", "prop_", "lampchain", "lampcup", "lampfoot", "glow_p", "n_floor", "n_ceiling", "n_wall_", "rib"], [])
 	base_materials()
 	moss = Kit.pbr("moss", Color("e8f0d8"), 0.5, 1.0, 0.0, 0.95)
+	no_shadow[moss] = true
 	chalk = Kit.flat(Color("e8e4d6"), 0.9)
 	water = Kit.flat(Color(0.07, 0.12, 0.12), 0.16)
 	water.metallic_specular = 1.0
