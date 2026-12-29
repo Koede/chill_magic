@@ -22,12 +22,18 @@ const NAMES := {"main": "the circle room", "bath": "the Lantern Bath", "observat
 	"portrait-hall": "the Portrait Hall", "candle-alcove": "the Candle Alcove", "east-hall": "the East Hall", "lamp-alcove": "the Lamp Alcove", "undercroft": "the Undercroft",
 	"whispering-passage": "the Whispering Passage", "hall-of-hours": "the Hall of Hours", "cartographers-room": "the Cartographer's Room", "crooked-stair": "the Crooked Stair", "clerestory-walk": "the Clerestory Walk", "owl-loft": "the Owl Loft", "bell-gallery": "the Bell Gallery", "gull-turret": "the Gull Turret", "pillar-hall": "the Hall of Pillars", "drip-passage": "the Drip Passage", "copyists-chute": "the Copyists' Chute", "trimmers-cell": "the Lamp-Trimmer's Cell", "cartographers-closet": "the Cartographer's Closet", "ringers-nook": "the Ringers' Nook", "green-room": "the Green Room"}
 
+## a picture of each room, by lamplight (art/cards/<room>.jpg, made with scripts/godot/make_cards.py from what_is.gd's
+## pictures); a room without one shows the plain card
+const CARD := "res://art/cards/%s.jpg"
+
 const TIPS := ["The stove likes a match, and the kettle likes the stove.", "Press T to turn the hour, and R to change the rain.",
 	"Hold Esc to leave a long moment.", "Candles can be lit from a match while it still burns.", "Some books are worth tipping."]
 
 var showing := false
 var shown_for := ""          # the last room it covered (the self-check reads it)
 var back := ColorRect.new()
+var art := ColorRect.new()        # the picture behind it all (shaders/loading_card.gdshader)
+var _art_t := -1.0                # seconds since its picture was put up, -1 with none
 var flame := ColorRect.new()      # the 2D candle flame (shaders/loading_flame.gdshader)
 var candle := Control.new()
 var name_ := Label.new()
@@ -49,6 +55,13 @@ func _ready() -> void:
 	back.color = Color(0.075, 0.052, 0.04)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
+	var am := ShaderMaterial.new()
+	am.shader = load("res://shaders/loading_card.gdshader")
+	art.material = am
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.visible = false
+	back.add_child(art)
 	_place(candle, -40, 40, -22, 96)
 	candle.draw.connect(_draw_candle)
 	var m := ShaderMaterial.new()
@@ -112,6 +125,12 @@ func _process(dt: float) -> void:
 	m.set_shader_parameter("t", _t)
 	m.set_shader_parameter("flicker", clampf(flick, 0.8, 1.05))
 	candle.modulate = Color(1, 1, 1).darkened((1.0 - flick) * 0.6)
+	if _art_t >= 0.0:      # it comes up over the plain card, so nothing jumps, and drifts while you wait
+		_art_t += minf(dt, 0.05)      # (a held frame must not make it jump either)
+		var am := art.material as ShaderMaterial
+		am.set_shader_parameter("shown", smoothstep(0.0, 0.45, _art_t) * (0.97 + 0.05 * (flick - 0.93)))
+		am.set_shader_parameter("drift", 1.0 - exp(-_art_t / 14.0))
+		am.set_shader_parameter("screen", art.size)
 	_shown = move_toward(_shown, progress, dt * 1.6)
 	line.queue_redraw()
 
@@ -187,13 +206,39 @@ func _fetch(paths: Array) -> void:
 		progress = maxf(progress, 0.9 * (i + 1.0) / paths.size())
 		_kept.append(got(w))
 
+## what the card calls a room: its name in NAMES, else its own title in data/castle.json ("The Study" -> "the Study")
+func name_of(id: String) -> String:
+	if NAMES.has(id):
+		return NAMES[id]
+	var castle = JSON.parse_string(FileAccess.get_file_as_string("res://data/castle.json"))
+	var title := str(castle.rooms.get(id, {}).get("title", "")) if castle is Dictionary and castle.has("rooms") else ""
+	if title == "":
+		return "the next room"
+	return "the " + title.substr(4) if title.begins_with("The ") else title
+
+func _picture(id: String) -> void:
+	art.visible = false
+	_art_t = -1.0
+	if not ResourceLoader.exists(CARD % id):
+		return
+	var t: Texture2D = load(CARD % id)
+	if t == null:
+		return
+	var am := art.material as ShaderMaterial
+	am.set_shader_parameter("pic", t)
+	am.set_shader_parameter("pic_size", t.get_size())
+	am.set_shader_parameter("shown", 0.0)
+	art.visible = true
+	_art_t = 0.0
+
 func go(path: String) -> void:
 	if showing or slipping:
 		return
 	showing = true
 	var id := path.get_file().get_basename()
 	shown_for = id
-	words.text = "On the way to %s..." % NAMES.get(id, "the next room")
+	words.text = "On the way to %s..." % name_of(id)
+	_picture(id)
 	back.modulate.a = 1.0
 	progress = 0.0
 	_shown = 0.0
