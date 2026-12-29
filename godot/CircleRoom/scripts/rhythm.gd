@@ -47,6 +47,8 @@ func setup(r: Node, room_id: String, lights: Array, entry: Vector3) -> void:
 	process_priority = 200      # after the room, its hours and its flicker have set the lights this frame
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	plan = all.default.duplicate()
+	if id in all.get("no_daylight", []):      # no window: noon is as dark as midnight in here, so the lamps burn by day too
+		plan.day = 1.0
 	plan.merge(all.rooms.get(id, {}), true)
 	says = all.say
 	var warm := []
@@ -285,7 +287,7 @@ func _changed(part: String, arriving: bool) -> void:
 		if part == "quiet":
 			var burning := candles.any(func(c): return c.target > 0.01)
 			line = says.quiet if burning or candles.is_empty() else says.quiet_dark
-	elif part in ["lighting", "going_out"] and candles.size() > 0:
+	elif part in ["lighting", "going_out"] and candles.size() > 0 and not (part == "lighting" and float(plan.day) > 0.5):
 		line = says[part]
 	elif part == "day" and _phase == "quiet":
 		line = says.morning

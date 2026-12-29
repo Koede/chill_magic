@@ -348,6 +348,9 @@ func _ready() -> void:
 	var keep: Node = load("res://scripts/wing_keep.gd").new()      # where you stood, for the next time the game starts
 	extras.add_child(keep)
 	keep.setup(self)
+	var fewer: Node = load("res://scripts/fewer_draws.gd").new()      # the lived-in pass's hundreds of boxes, drawn as a few big meshes
+	add_child(fewer)
+	fewer.setup(self)
 	if data.intro != "":
 		say(data.intro, 7.0)
 	print("%s: %d nodes, %d things, %d lights" % [id, nodes.size(), data.ix.size(), lights.size()])
@@ -467,7 +470,7 @@ func _index(n: Node) -> void:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or str(n.name).begins_with("lampbracket") or str(n.name) in ["lampcup", "lampfoot2", "lampchain"]:
+				if (m.emission_enabled and n.mesh.get_surface_count() == 1) or ["lampbracket", "lampcup", "lampfoot", "lampchain"].any(func(k): return str(n.name).begins_with(k)):      # (each lamp's: the second is lampcup2)
 					# a lamp's own glass and bracket sit right by its light: shadowed, they throw a big black wedge down the wall
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in n.get_children():

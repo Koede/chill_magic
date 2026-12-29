@@ -115,6 +115,8 @@ func chose(mood_id: String) -> void:
 	_sig = _signature()
 
 func _signature() -> String:
+	if room.id in ["kitchen", "elenwes-room"]:      # these go by the hour alone: a change of weather or season leaves the look you chose
+		return _hour_look()
 	var k := Weather.kind(room)
 	var g := _hour_look() if _hour_look() != "" else (Weather.garden_hour(room) if room.court_sky != null else Weather.period(room))
 	return "%s|%s|%s" % [k, g, Weather.season(room)]
