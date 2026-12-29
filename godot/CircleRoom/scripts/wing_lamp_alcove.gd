@@ -82,6 +82,7 @@ func _materials() -> void:
 			["red", "b03a2c", 0.3], ["blue", "3a68a8", 0.3], ["brown", "50382c", 0.5], ["white", "e8e0cc", 0.3]]:
 		glaze[e[0]] = Kit.pbr("interior_tiles", Color(e[1]), 0.6, 0.6, 0.0, e[2]).duplicate()
 		(glaze[e[0]] as StandardMaterial3D).uv1_world_triplanar = true
+		no_shadow[glaze[e[0]]] = true      # floor and dado: flat on the wall, nothing behind them to shade
 
 # ---------------------------------------------------------------- floor
 
