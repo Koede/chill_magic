@@ -65,7 +65,7 @@ ROOMS = {
   where="Between floors, the north-west, leaning against the library's west wall",
   intro="A landing on a stair that leans: the steps go up crooked and down crooked, the banister is polished by a thousand hands, and every way off it is a surprise.",
   floor="#6d4e30", wall="#b0a080",
-  doors=[("hall", "w", 2.3, "go down the Crooked Stair", "hall-of-hours/stair", "go down to the Hall of Hours", "The Hall of Hours"),
+  doors=[("hall", "w", 2.95, "go down the Crooked Stair", "hall-of-hours/stair", "go down to the Hall of Hours", "The Hall of Hours"),
          ("charms", "e", 2.3, "duck through the tapestry", "charms/stair", "duck through to Charms and Divination", "Charms and Divination"),
          ("up", "n", 2.3, "climb on up into the roof", "clerestory-walk/stair", "climb up to the Clerestory Walk", "The Clerestory Walk")],
   props=[F("steps", 2.3, 4.0, 3.2, 0.9, 0.5, "#5a3a28"), F("banister", 2.3, 3.45, 3.2, 0.08, 0.95, "#4a3020")] + L((0.6, 0.6), (4.0, 0.6)),

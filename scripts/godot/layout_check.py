@@ -4,6 +4,7 @@
   - every door that goes somewhere names a real door of that room (one that does not lead straight back is a NOTE, and
     the next check, a way back to the hall from every room, is what has to hold)
   - every way in has an arrival spot inside the room, on walkable floor, with a turn that is a number
+  - no two doors of one wall overlap
   - nobody is stranded: from every room there is a way back to the Entrance Hall
   - the Great Stair's landing doors all lead to built rooms
   - every arch or open connection ("kind": "arch" | "open") records what it shows ("shows": one thing) and what it hides
@@ -40,6 +41,19 @@ def target(ref):
     room, _, door = ref.partition("/")
     return room, door, castle.get(room, {}).get("doors", {}).get(door)
 
+
+# two doors in one wall never share it: their frames leave a hand's breadth of wall between them (Charms had two doors a
+# foot apart, one drawn through the other, and only one of them could be looked at)
+for rid, r in castle.items():
+    built = [(n, d) for n, d in r.get("doors", {}).items() if "build" in d and rid != "entrance-hall"]      # (the hall's are on the round stair)
+    for i, (n, d) in enumerate(built):
+        for m, e in built[i + 1:]:
+            a, b = d["build"], e["build"]
+            if abs(a[1] - b[1]) > 2 or a[3] != b[3] or min(abs(a[0] - b[0]), abs(a[2] - b[2])) > 0.3:
+                continue
+            gap = max(abs(a[0] - b[0]), abs(a[2] - b[2])) - (d.get("wide", 1.4) + e.get("wide", 1.4)) / 2
+            if gap < 0.3:
+                ok(f"{rid}: {n} and {m} have wall between them", False, f"{gap:.2f} m")
 
 # every door: where it goes, and that it comes back
 edges = {k: set() for k in castle}
