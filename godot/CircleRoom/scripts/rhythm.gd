@@ -14,6 +14,8 @@ const DATA := "res://data/rhythm.json"
 const CATCH := 5.0          # how fast a flame takes (per second)
 const SNUFF := 3.0          # and dies
 const FLAME_REACH := 0.7    # metres from its light to a flame or lit glass that goes dark with it
+const WindowSky := preload("res://scripts/window_sky.gd")
+const NIGHT_FILL := Color(0.80, 0.86, 1.0)      # what is left between the lamps at night leans to moonlight, so the lamps look warm
 const HEAR := 9.0           # metres: further off, a candle lights or goes out unheard
 
 var room: Node
@@ -24,6 +26,8 @@ var candles := []           # {l: Light3D, at, out, keep, f, target, base, wrote
 var hearths := []           # the same, for the big fires
 var people_away := {}       # resident id -> their figure, while they are in bed
 var quiet := false
+var _by_day := Color.BLACK      # the ambient light's own colour, and what _bounce last made of it
+var _wrote := Color.BLACK
 var _phase := ""
 var _last_sound := 0.0
 var _t := 0.0
@@ -67,6 +71,8 @@ func setup(r: Node, room_id: String, lights: Array, entry: Vector3) -> void:
 		# furthest first; the night lights dim last, as the span ends
 		rec.out = fposmod(float(plan.out) + (float(plan.span) if rec.keep else float(plan.span) * (n - 1 - i) / maxf(1.0, n)), 24.0)
 		rec.flames = _flames(small[i], meshes)
+		if plan.has("falloff") and small[i] is OmniLight3D:      # pools of light round the lamps, not one even wash
+			small[i].omni_attenuation = maxf(small[i].omni_attenuation, float(plan.falloff))
 		candles.append(rec)
 	var h := hour()
 	for c in candles:
@@ -93,7 +99,7 @@ func hour() -> float:
 	return float(CastleTime.at(self).hour)
 
 static func _warm(c: Color) -> bool:
-	return c.r >= 0.85 and c.b <= c.r * 0.8 and c.g >= c.b
+	return c.r >= 0.85 and c.b <= c.r * 0.9 and c.g >= c.b      # (0.9 takes in a milk-glass lamp's near white, #fff3e2)
 
 static func _strength(l: Light3D) -> float:
 	return l.light_energy * (l.omni_range if l is OmniLight3D else (l.spot_range if l is SpotLight3D else 1.0))
@@ -178,6 +184,33 @@ func _process(dt: float) -> void:
 		_phase = part
 		_first = false
 	_bed(part == "quiet")
+	_bounce(h)
+
+## The light that comes from nowhere in particular (the environment's ambient) stands in for daylight thrown round a
+## room, so it goes with the daylight: whole by day, down to the plan's "bounce" once it is dark outside, and a little
+## lower still when the candles are out. Without this a white room was as bright at midnight as at noon. Only rooms whose
+## windows follow the castle's clock: one in a mood that names its hour, and one below ground, keep what they have.
+func _bounce(h: float) -> void:
+	var env = room.get("env")
+	if env == null or not room.get("sky_from_clock") or room.windows.is_empty() or float(plan.bounce) >= 1.0:
+		return
+	var sky := WindowSky.at(h)
+	var least := float(plan.bounce) * (lerpf(0.7, 1.0, _burn()))
+	var light := maxf(sky.day, 0.7 * sky.gold)
+	env.ambient_light_energy = lerpf(least, 1.0, light)
+	if _by_day == Color.BLACK or not env.ambient_light_color.is_equal_approx(_wrote):      # the room's own colour, set afresh
+		_by_day = env.ambient_light_color
+	_wrote = _by_day * NIGHT_FILL.lerp(Color.WHITE, light)
+	env.ambient_light_color = _wrote
+
+# how much of the castle's candlelight is burning here, 0 to 1 (1 with none to tend)
+func _burn() -> float:
+	if candles.is_empty():
+		return 1.0
+	var sum := 0.0
+	for c in candles:
+		sum += float(c.f)
+	return sum / candles.size()
 
 func _tend(c: Dictionary, want: float, dt: float, cam: Camera3D) -> void:
 	var l: Light3D = c.l
@@ -202,7 +235,7 @@ func _tend(c: Dictionary, want: float, dt: float, cam: Camera3D) -> void:
 	else:
 		var k := CATCH if want > c.f else SNUFF
 		c.f = move_toward(float(c.f), want, dt * k)
-	c.wrote = float(c.base) * float(c.f)
+	c.wrote = float(c.base) * float(c.f) * float(plan.lamps)
 	l.light_energy = c.wrote
 	var dark: bool = float(c.f) < 0.05 and not c.own
 	if dark != c.hid:
