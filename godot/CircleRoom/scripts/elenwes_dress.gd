@@ -356,10 +356,29 @@ func _fern() -> void:
 				fr.global_transform = g * Transform3D(b.scaled(Vector3.ONE * size[k]), at + Vector3(0.0, top + 0.24 + 0.01 * k, 0.0))
 			k += 1
 
+## what her small lamps give back off the sage walls and the white bed, from dusk till she sleeps: without it the room was
+## three pools of light and black between them
+var hush: OmniLight3D
+func _evening() -> void:
+	if hush == null:
+		hush = OmniLight3D.new()
+		hush.name = "lamplight_bounce"
+		hush.position = Vector3(2.1, 1.7, 2.3)
+		hush.light_color = Color(1.0, 0.78, 0.54)
+		hush.omni_range = 4.6
+		hush.omni_attenuation = 0.7
+		hush.light_specular = 0.0
+		hush.shadow_enabled = false
+		root.add_child(hush)
+	var h := fposmod(hour() - 12.0, 24.0)      # hours past noon
+	hush.light_energy = 0.62 * smoothstep(4.8, 6.6, h) * lerpf(1.0, 0.45, smoothstep(10.8, 11.8, h)) * (1.0 - smoothstep(18.0, 19.5, h))
+	hush.visible = hush.light_energy > 0.01
+
 func _process(delta: float) -> void:
 	if root == null:
 		return
 	_curtain_tick(delta)
+	_evening()
 	if panes.is_empty():
 		return
 	# the daylight spot follows whatever the window's sky shows (a mood such as morning names its own hour, otherwise the castle's clock)
