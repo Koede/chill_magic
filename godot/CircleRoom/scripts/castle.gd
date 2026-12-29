@@ -719,7 +719,34 @@ static func door_at(parent: Node3D, at: Vector3, facing: float, w: float, h: flo
 		g.add_child(cool)
 	if sign_ != "":
 		plaque(g, sign_, Vector3(0, h + 0.32, 0.1), 0.0)
+	as_one(g)
 	return g
+
+## The still pieces under `g` drawn as one mesh to a material: a door is 28 pieces, and a court has four of them, each drawn
+## again for the sun's shadow and every lamp's.
+static func as_one(g: Node3D) -> void:
+	var by := {}
+	for n: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		if n.material_override == null or n.get_child_count() > 0:
+			continue
+		if not by.has(n.material_override):
+			by[n.material_override] = []
+		by[n.material_override].append(n)
+	for m in by:
+		if by[m].size() < 2:
+			continue
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for n: MeshInstance3D in by[m]:
+			var x := n.transform
+			var up := n.get_parent()
+			while up != g:
+				x = up.transform * x
+				up = up.get_parent()
+			st.append_from(n.mesh, 0, x)
+			n.get_parent().remove_child(n)
+			n.free()
+		part(g, st.commit(), m)
 
 ## The look of the arch between rooms `id` and `other`: data/styles.json (scripts/godot/make_styles.py) by the pair, else by
 ## the room, else {} for the castle's plain stone. The one place an arch's era is read, so the styles can change under it.

@@ -109,7 +109,25 @@ func scatter(mesh: Mesh, at: Array[Transform3D], cols: Array, rough := 0.8) -> v
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = rough
+	if mesh is SphereMesh and mesh.radius < 0.045 and at.size() > 300:
+		mesh = _bead(mesh.radius, mesh.height * 0.5)
 	_multi(mesh, m, at, cols)
+
+## a bud or a bloom a few centimetres across, by the thousand: eight smooth-shaded sides. (The Fountain Court's wisteria was
+## 15 thousand little spheres of 48, drawn again for the sun's shadow: most of nineteen million triangles.)
+func _bead(r: float, half: float) -> ArrayMesh:
+	var p := PackedVector3Array([Vector3(r, 0, 0), Vector3(0, 0, r), Vector3(-r, 0, 0), Vector3(0, 0, -r), Vector3(0, half, 0), Vector3(0, -half, 0)])
+	var n := PackedVector3Array()
+	for v in p:
+		n.append(v.normalized())
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = p
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4, 1, 0, 5, 2, 1, 5, 3, 2, 5, 0, 3, 5])
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return m
 
 ## points that move by themselves. `path` is GLSL that sets `p` (a vec3 offset) from TIME and `s` (0..1, own to each)
 func motes(origins: Array[Vector3], path: String, size: float, hex: String, day: float, at_night: float) -> void:

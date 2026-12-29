@@ -5,6 +5,7 @@ extends Node
 ##         [--wait=3] [--names=0] [--kind=night]    kind: day, night, rain or storm (a castle room's own mood that fits)
 ##         [--lights]                               list every light that is lit
 ##         [--boxes=mantel|table]                   list the pieces whose path matches, with their boxes
+##         [--heavy]                                what the room is made of: pieces and triangles, by where they come from
 ##         [--tries="1,0.8,1;0.5,1.4,0.6"]    each view again with these "lamps", "falloff" and "bounce" (data/rhythm.json)
 ## Each view looks from x,y,z at tx,ty,tz. A grid of rays then names the nearest piece under it: how many rays met it,
 ## its path, where, its size and its material. The last line is draws, triangles and lights.
@@ -60,6 +61,38 @@ func _ready() -> void:
 				if g.is_visible_in_tree() and re.search(path) != null:
 					var b: AABB = g.global_transform * g.get_aabb()
 					print("  WHATIS box %s  %.2f..%.2f, %.2f..%.2f, %.2f..%.2f" % [path.right(60), b.position.x, b.end.x, b.position.y, b.end.y, b.position.z, b.end.z])
+	if "--heavy" in OS.get_cmdline_user_args():
+		var by := {}
+		var big := []
+		var lamps := room.find_children("*", "OmniLight3D", true, false) + room.find_children("*", "SpotLight3D", true, false)
+		print("  WHATIS lamps %s: %d of %d burn, %d windows, sky %s" % [room.name, lamps.filter(func(l): return l.light_energy > 0.02 and l.is_visible_in_tree()).size(), lamps.size(),
+			room.windows.size() if room.get("windows") is Array else -1, room.get("court_sky") != null])
+		for g in room.find_children("*", "GeometryInstance3D", true, false):
+			if not g.is_visible_in_tree() or g.has_meta("joined_up"):
+				continue
+			var mesh: Mesh = g.mesh if g is MeshInstance3D else (g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh != null else null)
+			if mesh == null:
+				continue
+			var tris := 0
+			for s in mesh.get_surface_count():
+				var a := mesh.surface_get_arrays(s)
+				tris += (a[Mesh.ARRAY_INDEX].size() if a[Mesh.ARRAY_INDEX] != null else a[Mesh.ARRAY_VERTEX].size()) / 3
+			if g is MultiMeshInstance3D:
+				tris *= g.multimesh.instance_count
+			var made := " made" if mesh is PrimitiveMesh else (" file" if mesh.resource_path != "" else " built")
+			var top := str(room.get_path_to(g)).get_slice("/", 0) + made + ("/shadow" if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else "/none")
+			if not by.has(top):
+				by[top] = [0, 0]
+			by[top][0] += mesh.get_surface_count()
+			by[top][1] += tris
+			big.append([tris, str(room.get_path_to(g)).right(70), mesh.get_class()])
+		var tops := by.keys()
+		tops.sort_custom(func(a, b): return by[a][0] > by[b][0])
+		for k in tops.slice(0, 14):
+			print("  WHATIS heavy %s: %d pieces, %dk triangles" % [k, by[k][0], by[k][1] / 1000])
+		big.sort_custom(func(a, b): return a[0] > b[0])
+		for b in big.slice(0, 10):
+			print("  WHATIS big %dk %s %s" % [b[0] / 1000, b[1], b[2]])
 	var cam := Camera3D.new()
 	cam.near = 0.03
 	cam.far = 400.0
