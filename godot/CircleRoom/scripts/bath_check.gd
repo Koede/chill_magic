@@ -628,6 +628,30 @@ func ghost_voice(g, skel: Skeleton3D) -> void:
 	var wash_kinds: Array = g.rang.filter(func(r): return r.t >= from).map(func(r): return r.kind)
 	ok("voice: in the recorded wash her giggle and her lines chime", wash_kinds.has("laugh") and wash_kinds.has("line"), wash_kinds)
 
+# she knows when she is looked at, and the rim's candles feel her go by (FWI-165)
+func ghost_notice(g) -> void:
+	var was := get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	b.add_child(cam)
+	var at: Vector3 = g._joint("J_Bip_C_UpperChest")
+	cam.global_position = at + Vector3(0.4, 0.2, 2.2)
+	cam.look_at(at + Vector3(3, 0, 0))
+	cam.make_current()
+	await wait(2.5)
+	var not_seen: float = g.noticed
+	cam.look_at(g._joint("J_Bip_C_UpperChest"))
+	await wait(3.0)
+	var seen: float = g.noticed
+	var drawn: Vector3 = (g.motes.process_material as ParticleProcessMaterial).gravity
+	ok("looked at, she brightens and her motes drift your way", not_seen < 0.1 and seen > 0.8 and drawn.dot(cam.global_position - at) > 0.0, [snappedf(not_seen, 0.01), snappedf(seen, 0.01)])
+	cam.look_at(at + Vector3(3, 0, 0))
+	await wait(4.0)
+	ok("and settles when you look away", g.noticed < 0.15, snappedf(g.noticed, 0.01))
+	ok("the rim's candles are hers to lean", g._flames.size() >= 10 and g._flames.all(func(f): return f.node.global_position.distance_to(f.node.get_parent().to_global(f.at)) < 0.02), g._flames.size())
+	if was != null:
+		was.make_current()
+	cam.queue_free()
+
 func ghost() -> void:
 	var her: Node3D = b.folk["second"]
 	var g = her.get_node_or_null("Ghost")
@@ -658,7 +682,17 @@ func ghost() -> void:
 			if ("CLOTH" in name_ and not "Bubble" in name_) or str(m.name) == "Shorts":
 				clothes.append(name_)
 				solid = solid and (mat is ShaderMaterial or (mat is BaseMaterial3D and mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and mat.albedo_color.a > 0.99))
-	ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
+	# in the bath she wears her towel (folk.gd wear_towel): it is what has to be solid, and her dress is put away beneath it
+	var towel: MeshInstance3D = her.find_child("Towel", true, false)
+	if towel != null:
+		var whole := towel.is_visible_in_tree()
+		for i in towel.mesh.get_surface_count():
+			var worn := towel.get_active_material(i)
+			whole = whole and not (worn is BaseMaterial3D and (worn.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or worn.albedo_color.a < 0.99))
+			whole = whole and not (worn is ShaderMaterial and ("ALPHA" + " =" in worn.shader.code or "blend_" in worn.shader.code))
+		ok("her towel is on and solid, nothing of her is see-through", whole)
+	else:
+		ok("her dress and shorts are solid, nothing of her is see-through", clothes.size() >= 2 and solid, clothes)
 	ok("the bow at her waist is drawn pale, not as dark slits (FWI-151)", g.ribbon >= 20, g.ribbon)
 	var cloud: Variant = (b.water.wynn_bubbles.draw_pass_1 as SphereMesh).material.get_shader_parameter("her")
 	ok("her bubble cloud thins out in front of her, so she is seen (FWI-151)", cloud is Vector4 and cloud.w > 0.15 and Vector2(cloud.x - her.global_position.x, cloud.z - her.global_position.z).length() < 0.05, cloud)
@@ -680,11 +714,13 @@ func ghost() -> void:
 			if mat is ShaderMaterial and "Body_00_SKIN" in mat.resource_name:
 				var d = mat.get_shader_parameter("dressed")
 				dressed = d != null and d.y > 1.2 and d.x > 0.4 and m.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0
-	ok("under her dress her skin is drawn as cloth, so none can show through", dressed)
+	if towel == null:
+		ok("under her dress her skin is drawn as cloth, so none can show through", dressed)
 	# out on the open floor, where nothing stands between her and the camera
 	b.actors.anim.spots.second["look"] = {"x": 1.9, "y": 0.0, "z": 5.5, "yaw": PI / 2, "pose": "stand"}
 	b.actors.go("second", "look", true)
 	await wait(2.0)
+	await ghost_notice(g)
 	for v in [["front", 2.0, 0.0], ["quarter", 2.2, 0.8], ["side", 2.0, 1.57], ["back", 2.0, 3.14]]:
 		await ghost_view("idle_" + v[0], v[1], v[2])
 	await ghost_view("idle_bubbles", 2.0, 0.4, 0.55, 0.35, true)
