@@ -13,6 +13,7 @@ static func on(n: Node) -> bool:
 	return not Slot.has(n, "--nobubble")
 
 const Fine := preload("res://scripts/hearth_dress.gd")
+const Fittings := preload("res://scripts/kitchen_fittings.gd")
 ## the hearth, the bookcase and the books made properly (hearth_dress.gd, 11 Dec 2026); -- --nofine for the old ones
 func fine() -> bool:
 	return not Slot.has(self, "--nofine")
@@ -589,6 +590,16 @@ func _model(path: String, at: Transform3D, size := Vector3.ONE) -> Node3D:
 		_keep(n, kept)
 	return n
 
+# the open shelves: cream paint, not the cold grey their pictures come down to
+func _painted(path: String, at: Transform3D, size: Vector3) -> Node3D:
+	var n := _model(path, at, size)
+	if n != null and not Slot.has(self, "--nofittings"):
+		var cream := flat(Color("e3d3b0"))
+		cream.roughness = 0.7
+		for mi in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+			mi.material_override = cream
+	return n
+
 var loaded := []
 func _keep(n: Node3D, to: String) -> void:
 	DirAccess.make_dir_recursive_absolute("res://model/kitchen")
@@ -1033,7 +1044,7 @@ func _dress() -> void:
 	# a tall open shelf in a recess on the pantry wall between the doorway and the bay (shelf_01, Gabriel Radić, CC0):
 	# its back against the recess, its front a hair proud of the wall
 	var a := frame(ARCH.shelf[0], o)
-	_fill(_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", a * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.shelf[5])), Vector3(0.95, 0.95, 0.95)), a, 3, true)
+	_fill(_painted("../../web/assets/furniture/wall-shelf/shelf_01.glb", a * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.shelf[5])), Vector3(0.95, 0.95, 0.95)), a, 3, true)
 	# a dresser of display cubbies between the stove and the nook (wooden_display_shelves_01, James Ray Cock, CC0), every cubby filled
 	var c := frame(244, o)
 	if fine():      # a real bookcase in its place (hearth_dress.gd): carcass, cornice, its lamp, and books of every kind
@@ -1044,8 +1055,12 @@ func _dress() -> void:
 		_fill(_model("../../web/assets/furniture/wall-shelf/wooden_display_shelves_01.glb", c * Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0, 0, R2 - 0.2)), Vector3(0.9, 0.95, 0.9)), c, 5, false)
 	# a second open shelf in a recess between the nook and the doorway (shelf_01 again, 182 triangles: design bible row 54)
 	var b := frame(ARCH.books[0], o)
-	_fill(_model("../../web/assets/furniture/wall-shelf/shelf_01.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.books[5])), Vector3(0.95, 0.95, 0.95)), b, 7, true)
+	_fill(_painted("../../web/assets/furniture/wall-shelf/shelf_01.glb", b * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, R2 + ARCH.books[5])), Vector3(0.95, 0.95, 0.95)), b, 7, true)
 	# a hanging shelf of the painted kind beside the wash stand (hanging_wall_shelf_painted_01, CC0, see web/assets/g1-furniture-arch-textiles)
+	if not Slot.has(self, "--nofittings"):
+		Fittings.wash_stand(self, frame(ARCH.wash[0], o))
+		if room.nodes.has("n184"):
+			Fittings.iron(room.nodes["n184"])
 	var h := frame(160, o)
 	_fill(_model("../../web/assets/g1-furniture-arch-textiles/hanging_wall_shelf_painted_01.glb", h * Transform3D(Basis(Vector3.UP, PI), Vector3(0, 1.05, R2 - 0.01)), Vector3(0.55, 0.55, 0.55)), h, 11, false)
 
