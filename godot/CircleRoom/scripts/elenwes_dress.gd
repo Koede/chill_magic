@@ -103,6 +103,8 @@ func _walls() -> void:
 			if h[4]:
 				_window(wall, (h[0] + h[1]) / 2.0)
 			else:
+				if wall == "e":      # plaster behind the round head of the low door: its square opening showed black over the arch's shoulders
+					wspan(sage, f, Vector3(h[0], 1.2, -0.06), Vector3(h[1], h[3], -0.012), 0.0)
 				# a lintel board over the opening
 				wspan(wainscot, f, Vector3(h[0] - 0.05, h[3], 0.0), Vector3(h[1] + 0.05, h[3] + 0.09, 0.05), 0.012)
 		# picture rail and cornice

@@ -30,12 +30,33 @@ func setup(r: Node3D) -> void:
 	hide_nodes(["mw_frame", "mw_sheet", "mw_coast", "mw_isle", "mw_isle2", "mw_isle3", "mw_route", "mw_x", "mw_compass", "mw_needle", "prop_stool"])
 	open_rect(2.0, 0.32, 2.6, 1.4)
 	lamp_tints = {"n_lamp0": [Color("ffc88c"), 0.5]}
+	_boards()
 	_map()
 	_thread()
 	_chest()
 	_sea_side()
 	flush()
 	tint_lamps()
+
+## oak boards below the paper and a plain cornice above it: the style's lilac skirting showed there in two bright bands,
+## louder than the map
+func _boards() -> void:
+	hide_nodes(["skirt_n", "skirt_s", "skirt_w", "skirt_e", "cornice_n", "cornice_s", "cornice_w", "cornice_e"])
+	for wall in ["w", "n", "e", "s"]:
+		var w := wall_len(wall)
+		var xf := frame(wall)
+		var top := FOOT + TALL
+		obox(oak_dark, xf, Vector3(w / 2.0, (top + 2.5) / 2.0, 0.012), Vector3(w, 2.5 - top, 0.024), 0.004)
+		obox(oak_dark, xf, Vector3(w / 2.0, 2.45, 0.03), Vector3(w, 0.1, 0.06), 0.012)
+		for span in ([Vector2(0.0, 0.66), Vector2(w - 0.66, w)] if wall == "s" else [Vector2(0.0, w)]):      # (the door is between)
+			var long: float = span.y - span.x
+			var mid: float = (span.x + span.y) / 2.0
+			var n := int(round(long / 0.17))
+			obox(oak_dark, xf, Vector3(mid, FOOT / 2.0, 0.006), Vector3(long, FOOT, 0.012), 0.0)      # behind the gaps
+			for k in n:
+				obox(oak, xf, Vector3(span.x + (k + 0.5) * long / n, FOOT / 2.0 - 0.012, 0.009), Vector3(long / n - 0.005, FOOT - 0.024, 0.018), 0.003)
+			obox(oak_dark, xf, Vector3(mid, FOOT - 0.008, 0.016), Vector3(long, 0.03, 0.032), 0.005)
+			obox(oak_dark, xf, Vector3(mid, 0.05, 0.014), Vector3(long, 0.1, 0.028), 0.005)
 
 func _map() -> void:
 	for wall in ["w", "n", "e"]:

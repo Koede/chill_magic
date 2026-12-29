@@ -9,7 +9,7 @@
     python scripts/godot/grid_parallel.py --list [checks]         what would be run, and the command for each
 
 Names: a flag without its dashes ("bedtest", "walktest@bath" in the bath, "a+b" for two flags), "feat:<feature>",
-"wing:<room>", "rhythm:<room>", "trinkets:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "arch", "audio", "web" (the data read out of
+"wing:<room>", "rhythm:<room>", "trinkets:<room>", "season:<room>", "parity:<area>" (godot/CircleRoom/scripts/parity.gd), "castle", "arch", "audio", "web" (the data read out of
 the web game is up to date) and "paritylist" (the feature list of data/parity.json is complete). Every check ends in one line, "passed" or "FAILED", and the exit code is 1 if any failed.
 SKIP lines are not failures; a check
 the grid refused to launch because the copy is behind the shared branch makes the exit code 2.
@@ -48,7 +48,7 @@ CHECKS = (["web", "paritylist", "layout"] + [f"parity:{p}" for p in PARITY]
           + ["test", "bedtest", "moretest", "moretest+greetonly", "tourtest", "bathtest", "bathtest+second=maren", "bath-test", "pipetest", "bathtourtest",
              "fuzztest", "bathfuzztest", "bonestest", "bathbonestest", "dresstest", "triptest", "dialoguetest", "thingstest", "closettest",
              "bathplaytest", "settingstest", "bathsettingstest", "spintest", "spintest@bath", "outsidetest", "doortest",
-             "triggerstest", "hallwaytest", "castle", "arch", "rooftops", "audio", "journal", "walkwith", "fire", "weather", "weather:hall", "weather:garden", "weather:orchard-court", "weather:corvain",
+             "triggerstest", "hallwaytest", "castle", "arch", "rooftops", "audio", "journal", "walkwith", "fire", "weather", "weather:hall", "weather:garden", "weather:orchard-court", "weather:corvain", "weather:elenwes-room", "weather:kitchen", "season:entrance-hall", "season:library",
              "eveningtest+ritual=story", "eveningtest+ritual=tea", "eveningtest+ritual=balcony", "eveningtest+ritual=afterbath", "eveningbathtest"]
           + [f"feat:{f}" for f in FEATURES] + [f"wing:{w}" for w in WINGS] + [f"rhythm:{w}" for w in RHYTHM] + [f"trinkets:{w}" for w in TRINKET_ROOMS])
 IN_BATH = {"eveningbathtest", "bathtest", "bath-test", "pipetest", "bathtourtest", "bathfuzztest", "bathbonestest", "dresstest", "bathplaytest", "bathsettingstest"}
@@ -83,6 +83,8 @@ def what_to_run(name: str) -> tuple[str, str, list]:
         return "", "res://scenes/wings/library.tscn", ["--weathertest"]
     if name == "weather:hall":      # the Entrance Hall's leak and gusts in a storm
         return "", "res://scenes/wings/entrance-hall.tscn", ["--weathertest", "--weather=storm,22"]
+    if name.startswith("season:"):      # the four seasons' decorations come and go in one room (season_check.gd)
+        return "", f"res://scenes/wings/{name[7:]}.tscn", ["--seasontest", f"--room={name[7:]}"]
     if name.startswith("weather:"):      # a courtyard opens at the castle's hour, in its weather (weather_check.gd court)
         return "", f"res://scenes/wings/{name[8:]}.tscn", ["--weathertest", "--weather=rain,22", f"--room={name[8:]}"]
     if name.startswith("wing:"):      # one of the other rooms, walked and used by its own check
@@ -186,7 +188,7 @@ def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     # anything else would start a plain game that runs no check
     unknown = [a for a in sys.argv[1:] if a.startswith("--") and a not in OPTIONS and not re.fullmatch(r"--jobs=[1-9]", a)]
-    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:", "trinkets:", "weather:")) or a in ("web", "paritylist", "layout", "audio", "journal", "walkwith", "fire", "castle", "arch", "rooftops", "weather", "weather:hall")
+    unknown += [a for a in args if not (a.startswith(("wing:", "feat:", "parity:", "rhythm:", "trinkets:", "weather:", "season:")) or a in ("web", "paritylist", "layout", "audio", "journal", "walkwith", "fire", "castle", "arch", "rooftops", "weather", "weather:hall")
                                         or a.removesuffix("@bath").split("+")[0].endswith("test"))]
     if unknown:
         print("not a check or an option:", ", ".join(unknown), "(see --help)")
