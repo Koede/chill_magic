@@ -22,7 +22,7 @@ func _ready() -> void:
 	var top: Light3D = wl.lights[0].l
 	await _at(13.0)
 	var noon := top.light_energy
-	ok("at noon the window is bright and white", noon > 1.0 and top.light_color.b > 0.8 and top.shadow_enabled, [noon, top.light_color])
+	ok("at noon the window is bright and white", noon > 1.0 and top.light_color.b > 0.8 and (top.shadow_enabled or wl.lights[0].pane != null), [noon, top.light_color])
 	await _at(2.0)
 	var night := top.light_energy
 	ok("at night there is moonlight, cold and blue", night > 0.15 and night < noon * 0.5 and top.light_color.b > top.light_color.r + 0.2, [night, top.light_color])

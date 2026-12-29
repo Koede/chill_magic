@@ -3,6 +3,8 @@ extends Node
 ## sees by name, and what the view costs to draw.
 ##   godot --path . [scene] --resolution 800x450 -- "--whatis=x,y,z,tx,ty,tz[,fov];..." [--out=<folder>] [--tag=name]
 ##         [--wait=3] [--names=0] [--kind=night]    kind: day, night, rain or storm (a castle room's own mood that fits)
+##         [--lights]                               list every light that is lit
+##         [--tries="1,0.8,1;0.5,1.4,0.6"]    each view again with these "lamps", "falloff" and "bounce" (data/rhythm.json)
 ## Each view looks from x,y,z at tx,ty,tz. A grid of rays then names the nearest piece under it: how many rays met it,
 ## its path, where, its size and its material. The last line is draws, triangles and lights.
 const COLS := 16
@@ -15,6 +17,7 @@ func _ready() -> void:
 	var wait := 3.0
 	var names := true
 	var kind := ""
+	var tries := []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--whatis="):
 			views = a.trim_prefix("--whatis=")
@@ -26,6 +29,8 @@ func _ready() -> void:
 			wait = float(a.trim_prefix("--wait="))
 		elif a.begins_with("--kind="):
 			kind = a.trim_prefix("--kind=")
+		elif a.begins_with("--tries="):
+			tries = Array(a.trim_prefix("--tries=").split(";", false))
 		elif a == "--names=0":
 			names = false
 	DirAccess.make_dir_recursive_absolute(out)
@@ -38,6 +43,14 @@ func _ready() -> void:
 		shots.free()
 	for c in room.find_children("*", "CanvasLayer", true, false):
 		c.visible = false
+	if "--lights" in OS.get_cmdline_user_args():      # every light that is lit, and the bounced light
+		var world: Environment = get_viewport().find_world_3d().environment
+		if world != null:
+			print("WHATIS ambient %s x %.2f, exposure %.2f, white %.1f" % [world.ambient_light_color, world.ambient_light_energy, world.tonemap_exposure, world.tonemap_white])
+		for l in room.find_children("*", "Light3D", true, false):
+			if l.is_visible_in_tree() and l.light_energy > 0.001:
+				print("  WHATIS light %s %s at %.1f,%.1f,%.1f energy %.2f %s range %s falloff %s shadow %s" % [l.get_class(), str(room.get_path_to(l)).right(50), l.global_position.x, l.global_position.y, l.global_position.z,
+					l.light_energy, l.light_color.to_html(false), l.get("omni_range") if l is OmniLight3D else l.get("spot_range"), l.get("omni_attenuation") if l is OmniLight3D else l.get("spot_attenuation"), l.shadow_enabled])
 	var cam := Camera3D.new()
 	cam.near = 0.03
 	cam.far = 400.0
@@ -62,9 +75,36 @@ func _ready() -> void:
 			room.find_children("*", "Light3D", true, false).filter(func(l): return l.is_visible_in_tree() and l.light_energy > 0.001).size()])
 		if names:
 			_name(room, cam)
+		for t in tries.size():
+			await _try(room, tries[t].split(","), "%s/%s_%d_try%d.png" % [out, tag, n, t])
 		n += 1
 	print("WHATIS done")
 	get_tree().quit()
+
+# the same view as data/rhythm.json would make it with other "lamps", "falloff" and "bounce" for this room
+func _try(room: Node, t: PackedStringArray, file: String) -> void:
+	var rhythm := room.get_node_or_null("Rhythm")
+	if rhythm == null:
+		print("WHATIS nothing to try: no lamps here follow the clock")
+		return
+	var was: Dictionary = rhythm.plan.duplicate()
+	rhythm.plan.lamps = float(t[0])
+	rhythm.plan.bounce = float(t[2])
+	var fell := []
+	for c in rhythm.candles:
+		if c.l is OmniLight3D:
+			fell.append([c.l, c.l.omni_attenuation])
+			c.l.omni_attenuation = float(t[1])
+	for i in 6:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(file)
+	print("WHATIS try ", ",".join(t), " ", file)
+	for f in fell:
+		f[0].omni_attenuation = f[1]
+	rhythm.plan = was
+	for i in 3:
+		await get_tree().process_frame
 
 func _name(room: Node, cam: Camera3D) -> void:
 	var size := get_viewport().get_visible_rect().size
