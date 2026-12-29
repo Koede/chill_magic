@@ -1834,7 +1834,15 @@ def extent(rid):
     return g["x0"], g["z0"], g["x0"] + g["nx"] * g["cell"], g["z0"] + g["nz"] * g["cell"]
 
 
-def dress_floor(r, spots, kinds, solid=False):
+# (29 Dec 2026) Candles alight on bare boards, a pillow with a book on it and little piles of books in the middle of a floor
+# read as things dropped, and a basket stood in the Entrance Hall's own doorway. In the older rooms those spots stay empty
+# now, but for the candles beside the people who sit on the Observatory's rug: (room, kind or spot) -> kept or not
+LOOSE = {"books", "cushion", "candles"}
+KEPT = {("observatory", (-1.3, 3.3))}
+CLEARED = {("entrance-hall", (6.5, 0.3))}
+
+
+def dress_floor(r, spots, kinds, solid=False, tidy=False):
     """a little arrangement at each floor spot, in turn: kinds name them (pot, books, basket, cushion, candles). Not solid
     by default: in the older rooms a pot at the foot of a stair can shut a whole gallery off, which the floor check
     (one level) cannot see"""
@@ -1842,6 +1850,9 @@ def dress_floor(r, spots, kinds, solid=False):
     for i, p in enumerate(spots):
         x, y, z, yaw = p[0], p[1], p[2], math.degrees(p[3])
         k = kinds[i % len(kinds)]
+        spot = (r.id, (round(x, 1), round(z, 1)))
+        if tidy and ((k in LOOSE and spot not in KEPT) or spot in CLEARED):
+            continue
         if k == "pot":
             r.prop("planter_pot_clay", x, z, y, yaw, 1.5, rad)
             r.prop(["fern_02", "periwinkle_plant", "flower_gazania"][i % 3], x, z, y + 0.3, yaw, 0.3 if i % 3 == 0 else 0.22)
@@ -1865,7 +1876,7 @@ def older(rid, kinds, n, cat=None, extra=None, mouse=True):
     x0, z0, x1, z1 = extent(rid)
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     spots = free_floor(rid, n + 3)
-    dress_floor(r, spots[:n], kinds)
+    dress_floor(r, spots[:n], kinds, tidy=True)
     rest = spots[n:]
     if cat and rest:
         p = rest[0]
