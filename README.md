@@ -93,6 +93,8 @@ python3 scripts/godot/maze_check.py       # quick map check of the labyrinth: ar
 python3 scripts/godot/make_simple_rooms.py  # the 8 little rooms (kitchen, laundry, ...); run before make_maze_rooms.py, which reads them
 python3 scripts/godot/make_village.py  # Corvain, the village (data/corvain_village.json built at run time by scripts/wing_corvain.gd, data/corvain_sockets.json, data/castle.json); seed 2207
 python3 scripts/godot/make_room_polish.py   # data/room_polish.json: each room's lived-in layer (textures, furniture, props, lights, small life); checks doors stay clear
+python3 scripts/godot/make_wall_pictures.py  # model/polish/pictures/oils.jpg, tapestries.jpg: the small paintings and the hangings in the halls
+python3 scripts/godot/make_cards.py            # art/cards/<room>.jpg: the picture of each room behind the loading card (takes them in the game; needs a window)
 python3 scripts/godot/make_discoveries.py   # data/discoveries.json (after baking a room's spots: godot --headless --path godot/CircleRoom res://scenes/wings/<room>.tscn -- --discoverbake)
 python3 scripts/godot/export_residents.py   # data/residents.json: who is where, their routines and visits to the labyrinth
 ```
