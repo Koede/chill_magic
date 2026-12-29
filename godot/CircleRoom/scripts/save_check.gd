@@ -199,7 +199,8 @@ func _wing() -> void:
 	var now := [r.get("id"), me.pos.snapped(Vector2(0.02, 0.02)), snappedf(me.yaw, 0.01), snappedf(me.pitch, 0.01), me.level] if me != null and me.get("level") != null else []
 	ok("comes back: the castle room you left from, and where you stood and looked", str(was) == str(now), "saved %s, loaded %s" % [was, now])
 	await leave()
-	write(FILES[0], "[game]\nscene=\"res://scenes/wings/no-such-room.tscn\"\n[wing]\nroom=\"no-such-room\"\npos=Vector2(0, 0)\n")
+	var gone := "a-room-taken-down"
+	write(FILES[0], "[game]\nscene=\"%s\"\n[wing]\nroom=\"%s\"\npos=Vector2(0, 0)\n" % [WING.replace("library", gone), gone])
 	await start(ROOM)
 	ok("a save from a room that is gone opens the circle room", room() != null and room().get("together") != null)
 
