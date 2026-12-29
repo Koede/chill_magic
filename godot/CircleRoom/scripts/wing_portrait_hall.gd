@@ -17,6 +17,7 @@ extends Node
 ## the furniture are blocked, so you walk round it.
 
 const Kit := preload("res://scripts/fine_kit.gd")
+const RainyDay := preload("res://scripts/rainy_day.gd")
 # the room's own size: scripts/godot/grand_rooms.py makes it 17 x 3 x 3.8 stretched to this
 const L := 22.1
 const W := 6.6
@@ -44,6 +45,7 @@ var cat_mats: Array = []
 var hands: Array = []
 var pendulum: Node3D
 var clock_t := 0.0
+var days: Array = []          # [light, its strength at noon]
 var blocked := 0
 
 func setup(r: Node3D) -> void:
@@ -65,6 +67,7 @@ func setup(r: Node3D) -> void:
 	_runner()
 	_furniture()
 	_flush()
+	_daylight()
 	# the lamps hang in open air over the runner: their shadows only ever drew a black disc under each
 	for name in room.nodes:
 		if str(name).begins_with("n_lamp"):
@@ -619,7 +622,37 @@ func _furniture() -> void:
 
 # ---------------------------------------------------------------- life
 
+## what comes in at the two windows by day, and what the pale walls make of it: with its lamps out the hall was darker at
+## eleven in the morning than at nine in the evening
+func _daylight() -> void:
+	for wx in WINDOWS:
+		_day_lamp(Vector3(wx, 2.3, W - 0.7), 1.5, 8.5)
+		_day_lamp(Vector3(wx, 4.6, W * 0.5), 1.1, 9.0)
+	_day_lamp(Vector3((WINDOWS[0] + WINDOWS[1]) / 2.0, 3.6, W * 0.5), 0.8, 9.0)
+	_by_day()
+
+func _day_lamp(at: Vector3, strength: float, reach: float) -> void:
+	var l := OmniLight3D.new()
+	l.name = "window_day"
+	l.position = at
+	l.light_color = Color(1.0, 0.95, 0.86)
+	l.omni_range = reach
+	l.omni_attenuation = 0.8
+	l.light_specular = 0.0
+	l.shadow_enabled = false
+	l.light_energy = 0.0
+	root.add_child(l)
+	days.append([l, strength])
+
+func _by_day() -> void:
+	var h: float = float(CastleTime.at(room).get("hour", 12.0))
+	var day := smoothstep(6.0, 9.0, h) * (1.0 - smoothstep(16.5, 19.5, h)) * (0.7 if RainyDay.raining() else 1.0)
+	for e in days:
+		e[0].light_energy = e[1] * day
+		e[0].visible = day > 0.01
+
 func _process(delta: float) -> void:
+	_by_day()
 	clock_t += delta
 	if pendulum != null:
 		pendulum.rotation.z = sin(clock_t * PI) * 0.12      # one swing a second

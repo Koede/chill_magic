@@ -21,6 +21,10 @@ var boat_t := -1.0
 var boats := 0
 var boat_thing := -1
 var rest := 0.0
+var bars: ShaderMaterial      # the slanting light, as strong as the day is
+var days: Array = []          # [light, its strength at noon]
+
+const RainyDay := preload("res://scripts/rainy_day.gd")
 
 func setup(r: Node3D) -> void:
 	if not begin(r, 2613):
@@ -80,12 +84,14 @@ func _light_bars() -> void:
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float day = 1.0;
 void fragment() {
 	float side = smoothstep(0.0, 0.25, UV.x) * smoothstep(1.0, 0.75, UV.x);
-	ALBEDO = vec3(1.0, 0.82, 0.55) * 0.11 * side * (1.0 - UV.y * 0.75);
+	ALBEDO = vec3(1.0, 0.82, 0.55) * 0.11 * day * side * (1.0 - UV.y * 0.75);
 }"""
 	var m := ShaderMaterial.new()
 	m.shader = sh
+	bars = m
 	var at: Array[Vector3] = []
 	for x in WINDOWS:
 		var st := SurfaceTool.new()
@@ -98,7 +104,10 @@ void fragment() {
 		airy(_mesh(st.commit(), m))
 		var l := _light(Vector3(x + 1.2, 0.5, 1.0), 2.2)
 		l.light_color = Color("ffcf90")
-		l.light_energy = 0.5
+		days.append([l, 0.5])
+		var fill := _light(Vector3(x, 2.4, 2.4), 7.5)      # (and what the pale stone makes of it: the corridor was darker by day than by night)
+		fill.light_color = Color(1.0, 0.94, 0.84)
+		days.append([fill, 1.5])
 		for n in 30:
 			var u := rng.randf()
 			at.append(Vector3(x + rng.randf_range(-0.4, 0.5) + u * 1.3, 2.4 - u * 2.2, 3.1 - u * 2.4))
@@ -166,7 +175,17 @@ func _read_boat() -> void:
 	if boats == 3:
 		found_one("Under the writing, very small: \"Third boat. You are a sailor of corridors now.\"", "A paper boat out of the West Corridor's wind")
 
+func _by_day() -> void:
+	var h: float = float(CastleTime.at(room).get("hour", 12.0))
+	var day := smoothstep(6.0, 9.0, h) * (1.0 - smoothstep(16.5, 19.5, h)) * (0.65 if RainyDay.raining() else 1.0)
+	for e in days:
+		e[0].light_energy = e[1] * day
+		e[0].visible = day > 0.01
+	if bars != null:
+		bars.set_shader_parameter("day", day * day)
+
 func tick(dt: float) -> void:
+	_by_day()
 	if gust_t >= 0.0:
 		gust_t += dt
 		var front := gust_t * 8.0
