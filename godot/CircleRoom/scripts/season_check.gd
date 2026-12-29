@@ -37,6 +37,31 @@ func reached(me) -> Array:      # the things you can stand near, walking from wh
 				break
 	return out
 
+## the tree comes up where you stand and puts you beside it; every door of the room that changes the floor keeps out of it
+func _the_tree(room, dress: Node, plan: Dictionary) -> void:
+	var me = room.player
+	var stood: Vector2 = me.pos
+	for s in plan:
+		for e in plan[s]:
+			if e[0] != "tree":
+				continue
+			var foot := Vector2(e[1][0], e[1][2])
+			me.pos = foot + Vector2(0.4, 0.2)
+			Weather.set_season(room, s)
+			await wait(1.4)
+			ok("%s: the tree does not come up round you" % s, me.cell(me.pos.x, me.pos.y, 0) and me.pos.distance_to(foot) > 0.7, me.pos.distance_to(foot))
+			var g: Dictionary = room.data.grid
+			var at := roundi((foot.y - g.z0) / g.cell) * int(g.nx) + roundi((foot.x - g.x0) / g.cell)
+			var floors := [g.levels[0].cells]
+			for t in room.data.ix:
+				for st in t.steps:
+					if st.has("grid"):
+						floors.append(st.grid[0])
+			ok("%s: no door opens the floor under the tree" % s, floors.all(func(c): return c[at] == "0"), floors.size())
+	Weather.set_season(room, "summer")
+	await wait(1.3)
+	me.pos = stood
+
 func _ready() -> void:
 	var room = get_parent()
 	await wait(1.0)
@@ -62,5 +87,7 @@ func _ready() -> void:
 			ok("%s: few draws for them" % s, still.size() <= 24, still.size())
 			var now := reached(room.player)
 			ok("%s: everything can still be walked to" % s, before.all(func(i): return i in now), before.filter(func(i): return not i in now).map(func(i): return room.data.ix[i].label))
+	if plan.values().any(func(l): return l.any(func(e): return e[0] == "tree")):
+		await _the_tree(room, dress, plan)
 	ok("the floor is as it was", room.data.grid.levels[0].cells == bare)
 	Slot.finish(self, failures)
