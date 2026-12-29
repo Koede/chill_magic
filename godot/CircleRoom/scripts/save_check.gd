@@ -8,6 +8,7 @@ extends "res://scripts/check_base.gd"
 
 const ROOM := "res://main.tscn"
 const BATH := "res://scenes/bath.tscn"
+const WING := "res://scenes/wings/library.tscn"
 const FILES := ["user://room.cfg", "user://together.json"]
 ## what the web page keeps (data/web_parity.json "saves") -> what Godot keeps it as in together.json
 const MEMORY := {"seen": "last", "opt": "remember", "kisses": "elenwe.kisses"}
@@ -37,7 +38,7 @@ func leave() -> void:
 
 # a new start of the game, in this room
 func start(path: String) -> void:
-	for m in ["launched", "resume_bath", "hearth"]:
+	for m in ["launched", "resume_bath", "resume_wing", "hearth"]:
 		if Engine.has_meta(m):
 			Engine.remove_meta(m)
 	Engine.set_meta("greeted", true)      # nobody comes to the door over what is being compared
@@ -67,6 +68,7 @@ func _ready() -> void:
 	ok("with nothing saved the game starts fresh", room() != null and room().together.memory.elenwe.love == 0 and catch.got.is_empty(), catch.got.slice(0, 3))
 	await _circle()
 	await _bath()
+	await _wing()
 	await _broken()
 	_fields()
 	await leave()
@@ -164,6 +166,42 @@ func _bath() -> void:
 	b = room()
 	var now := [b.pos.snapped(Vector2(0.02, 0.02)), snappedf(b.yaw, 0.01), snappedf(b.pitch, 0.01)]
 	ok("comes back: where you stood and looked in the bath", str(was) == str(now), "saved %s, loaded %s" % [was, now])
+
+# a castle room: leave from the library, start the game, and you are in the library on the same spot (wing_keep.gd)
+func _wing() -> void:
+	await leave()
+	await start(WING)
+	var r := room()
+	var k = r.get_node_or_null("Extras/WingKeep") if r != null else null
+	if k == null:
+		ok("a castle room opens and keeps saves", false)
+		return
+	var me = r.player
+	var from: Vector2 = me.pos
+	for i in 60:      # some way off, on floor you can stand on
+		var p: Vector2 = from + Vector2.from_angle(i * 0.7) * (1.0 + i * 0.05)
+		if me.cell(p.x, p.y, me.level):
+			me.pos = p
+	me.yaw = 0.9
+	me.pitch = -0.1
+	me._stand_height()
+	var was := [r.id, me.pos.snapped(Vector2(0.02, 0.02)), snappedf(me.yaw, 0.01), snappedf(me.pitch, 0.01), me.level]
+	ok("the spot kept is not the one the room opens on", me.pos.distance_to(from) > 0.5, me.pos.distance_to(from))
+	k.save()
+	k.off = true      # (the walk below must not write over it)
+	await leave()
+	await start(ROOM)
+	var until := Time.get_ticks_msec() + 60000
+	while (room() == null or room().get("id") == null or room().get("player") == null or Loading.showing) and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	r = room()
+	me = r.player if r != null else null
+	var now := [r.get("id"), me.pos.snapped(Vector2(0.02, 0.02)), snappedf(me.yaw, 0.01), snappedf(me.pitch, 0.01), me.level] if me != null and me.get("level") != null else []
+	ok("comes back: the castle room you left from, and where you stood and looked", str(was) == str(now), "saved %s, loaded %s" % [was, now])
+	await leave()
+	write(FILES[0], "[game]\nscene=\"res://scenes/wings/no-such-room.tscn\"\n[wing]\nroom=\"no-such-room\"\npos=Vector2(0, 0)\n")
+	await start(ROOM)
+	ok("a save from a room that is gone opens the circle room", room() != null and room().get("together") != null)
 
 func _broken() -> void:
 	var cases := [["empty files", "", ""], ["broken files", "[circle\npos=Vector2(", "{\"elenwe\": {\"love\": "],
