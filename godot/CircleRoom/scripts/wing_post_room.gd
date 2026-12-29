@@ -39,6 +39,10 @@ func setup(r: Node3D) -> void:
 				(m.node as Node3D).position.y += 0.06
 	finish_props()
 
+## is the way behind the pigeonholes here (passages.gd, unless the dev flag takes the hidden ways out)
+static func hinged(n: Node) -> bool:
+	return not Slot.has(n, "--nopassages")
+
 ## oak pigeonholes against the north wall: 12 across, 8 high, each 30 cm, 50 cm deep; letters in most of them
 func _pigeonholes() -> void:
 	var x0 := 0.42
@@ -53,11 +57,19 @@ func _pigeonholes() -> void:
 	var rows := 8
 	var cw := (x1 - x0) / cols
 	var rh := y1 / rows
+	# the third and fourth columns are the ones that hinge out (data/passages.json, passage_faces.gd "pigeonholes"): the
+	# case leaves their place empty
+	var gap0 := x0 + 2.0 * cw if hinged(self) else x1
+	var gap1 := gap0 + 2.0 * cw if gap0 < x1 else x1
 	for j in rows + 1:
 		var y := j * rh
-		ospan(m, Transform3D.IDENTITY, Vector3(x0, maxf(y - 0.01, 0.0), 0.02), Vector3(x1, y + 0.01, z1), 0.003)
+		for e in [[x0, gap0], [gap1, x1]]:
+			if e[1] - e[0] > 0.01:
+				ospan(m, Transform3D.IDENTITY, Vector3(e[0], maxf(y - 0.01, 0.0), 0.02), Vector3(e[1], y + 0.01, z1), 0.003)
 	for i in range(1, cols):
 		var x := x0 + i * cw
+		if x > gap0 + 0.01 and x < gap1 - 0.01:
+			continue
 		ospan(m, Transform3D.IDENTITY, Vector3(x - 0.007, 0.0, 0.02), Vector3(x + 0.007, y1, z1 - 0.01), 0.002)
 	ospan(oak_dark, Transform3D.IDENTITY, Vector3(x0 - 0.04, y1, 0.0), Vector3(x1 + 0.04, y1 + 0.06, z1 + 0.04), 0.01)      # the cornice
 	var rr := RandomNumberGenerator.new()
@@ -68,6 +80,8 @@ func _pigeonholes() -> void:
 		for i in cols:
 			var cx := x0 + (i + 0.5) * cw
 			var y := j * rh + 0.01
+			if cx > gap0 and cx < gap1:
+				continue
 			if j == rows - 1 or i % 3 == 0:      # a brass number plate on the shelf edge
 				obox(brass, Transform3D.IDENTITY, Vector3(cx, y + 0.0, z1 + 0.003), Vector3(0.05, 0.016, 0.003), 0.001)
 			if rr.randf() < 0.3:

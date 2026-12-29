@@ -363,7 +363,7 @@ def merge(c, open_spot=None, out=None):
     # the rooms not built by make_maze_rooms.py: a door of theirs that was shut now opens onto the stair
     gh = rooms["greenhouse"]["doors"]["baths"]
     gh.pop("closed", None)
-    gh.update(dict(live=True, to="entrance-hall/green_greenhouse", label="walk through to the Great Stair", sign="The Great Stair", arrive=[0.0, 2.6, 3.1416, 0]))
+    gh.update(dict(live=True, to="entrance-hall/green_greenhouse", label="walk through to the Great Stair", sign="The Great Stair", arrive=[-0.95, 2.45, -0.345, 0]))
     mw = rooms["moonwell-pavilion"]["doors"]["south"]
     mw.pop("closed", None)
     mw.update(dict(live=True, thing="look through the south arch", to="entrance-hall/attic_moon", label="go down the south steps to the Great Stair", sign="The Great Stair"))

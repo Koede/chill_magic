@@ -545,6 +545,9 @@ func _mend() -> void:
 	cloth.set_surface_override_material(0, weave)
 	# above the mantel the hearth's opening stood as a black square: stone closes it
 	Castle.box(room, Vector3(7.5, 1.575, 7.47), Vector3(8.9, 2.12, 7.96), room.nodes.n750.get_active_material(0)).name = "overmantel"
+	# the panelling stopped short on either side of the serving hatch and left bare plaster below it down to the boards
+	Castle.box(room, Vector3(0.0, 0.0, 4.6), Vector3(0.03, 1.0, 5.8), Castle.mat("panel")).name = "under_hatch"
+	Castle.box(room, Vector3(0.0, 0.0, 4.6), Vector3(0.045, 0.12, 5.8), Castle.mat("dark")).name = "under_hatch_foot"
 	# the serving hatch slid up through the head of its own frame: it runs in front of it
 	room.nodes.n872.position.x = HATCH_X
 	for st in room.data.ix[2].steps:
