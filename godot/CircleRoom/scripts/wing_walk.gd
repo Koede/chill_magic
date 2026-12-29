@@ -240,6 +240,8 @@ func _person_in_the_way(to: Vector2) -> bool:
 		who.append(company.fig)
 	for fig in who:
 		var p: Vector3 = fig.global_position
+		if absf(p.y - floor_y) > 1.6:      # on another floor: the gallery is not blocked by whoever stands in the hall below
+			continue
 		var now := Vector2(p.x, p.z).distance_to(pos)
 		var then := Vector2(p.x, p.z).distance_to(to)
 		if then < 0.5 and then < now:

@@ -938,6 +938,9 @@ func check(c: Node) -> void:
 	me.pos = Vector2(12.8, 0.8)
 	me.level = 1
 	me._stand_height()
+	var folk = room.get_node_or_null("Residents")      # someone in the hall below is not in your way up here
+	if folk != null and not folk.people.is_empty():
+		folk.people.values()[0].global_position = Vector3(6.0, 0.0, 0.8)
 	c.press(KEY_W, true)
 	for i in 30:      # twelve metres: nine and a half seconds, or longer on a busy computer
 		await c.wait(0.5)
