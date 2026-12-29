@@ -9,8 +9,26 @@ const MOVERS := ["n43", "n76", "n218", "n219", "n305", "n362"]      # what swing
 var room: Node3D
 var resting := {}      # node id -> its sway, kept aside while the spoons rest
 
+var yard: Array[StandardMaterial3D] = []      # the yard and the wood through the window, a daytime picture
+
+## the picture through the window goes with the castle's hour (at ten at night it was a green noon out there)
+func _process(_dt: float) -> void:
+	if yard.is_empty():
+		return
+	var h := float(CastleTime.at(room).hour)
+	var day := smoothstep(5.0, 7.5, h) * (1.0 - smoothstep(16.5, 19.5, h))
+	var low := maxf(1.0 - absf(h - 6.6) / 1.4, 1.0 - absf(h - 17.6) / 1.6)      # dawn and dusk, warm
+	var c := Color(0.10, 0.13, 0.22).lerp(Color.WHITE, day).lerp(Color(1.0, 0.72, 0.52), clampf(low, 0.0, 1.0) * 0.55)
+	for v in yard:
+		v.albedo_color = Color(c.r, c.g, c.b, v.albedo_color.a)
+
 func setup(r: Node3D) -> void:
 	room = r
+	for n in ["n348"]:
+		var pane = room.nodes.get(n)
+		if pane is MeshInstance3D and pane.mesh != null and pane.get_active_material(0) is StandardMaterial3D:
+			yard.append(pane.get_active_material(0).duplicate())
+			pane.material_override = yard[-1]
 	hide_aim_boxes()
 	for n in MOVERS:      # before the sight check gathers the room's solids (a few frames in), or their old places stay solid
 		_unsolid(n)

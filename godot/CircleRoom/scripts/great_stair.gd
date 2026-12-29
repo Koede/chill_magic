@@ -534,15 +534,15 @@ func _hall_arch() -> void:
 		var n = room.nodes[nm]
 		if not n is MeshInstance3D or n.mesh == null or not n.visible:
 			continue
+		var num := int(str(nm).trim_prefix("n")) if str(nm).begins_with("n") else 0
+		if num >= 476 and num <= 505:      # the console and what is on it, all of it (one leg used to stay behind, on its own in the corner)
+			n.global_position += Vector3(0, 0, 5.6)
+			moved.append(nm)
+			continue
 		var bx: AABB = n.global_transform * n.mesh.get_aabb()
 		if bx.position.x > -0.75 and bx.end.x < 0.85 and bx.end.z > z0 - 0.1 and bx.position.z < z1 + 0.1 and bx.position.y < 4.6:
-			var num := int(str(nm).trim_prefix("n"))
-			if num >= 476 and num <= 505:
-				n.global_position += Vector3(0, 0, 5.6)
-				moved.append(nm)
-			else:
-				n.visible = false
-				hidden.append(nm)
+			n.visible = false
+			hidden.append(nm)
 	for nm in room.lights:
 		var l: Light3D = room.lights[nm]
 		var p := l.global_position
@@ -574,7 +574,7 @@ func _hall_arch() -> void:
 	Castle.box(room, Vector3(-0.02, 0.0, pz0 - 0.04), Vector3(0.21, 0.32, pz1 + 0.04), stone)
 	Castle.box(room, Vector3(-0.02, 4.5, pz0 - 0.05), Vector3(0.23, 4.68, pz1 + 0.05), stone)
 	# the passage through the two walls, floored and lined
-	Castle.box(room, Vector3(-1.3, -0.3, z0), Vector3(0.02, 0.0, z1), Castle.mat("stone"))
+	Castle.box(room, Vector3(-1.3, -0.3, z0), Vector3(0.02, -0.004, z1), Castle.mat("stone"))      # a hair under the stair's own floor, which it runs beneath: level with it, the two flickered through each other
 	Castle.plaque(room, "The Great Stair", Vector3(0.11, float(a.top) + 0.5, float(a.z)), 90.0)
 	# the hall's floor runs up to the arch
 	var g: Dictionary = room.data.grid
