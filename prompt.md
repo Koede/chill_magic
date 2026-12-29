@@ -81,7 +81,7 @@ You live in **Wrenhaven Academy**, a small, half-forgotten school of magic on a 
 | Generators for everything | `scripts/` (see README for commands) |
 | Browser prototype of the bedroom (walkable 3D, rain on the bay window, fire, candles, generated sound, Elenwë beside you in bed) | `web/bedroom/index.html` (see `web/bedroom/README.md`) |
 | The game in Godot 4.7: every room, its checks and the improvement-cycle fixes | `godot/CircleRoom` (checks: `tools/run_godot_checks.sh`) |
-| The night of 28 to 29 Dec 2026: one clock and sky, night light, fourteen rooms furnished, secret doors disguised, Wynn's Archive, seasons, loading pictures, far fewer draws | bible §20 rows 91 to 101; pull requests 363 onwards |
+| The night of 28 to 29 Dec 2026: one clock and sky, night light, fourteen rooms furnished, secret doors disguised, Wynn's Archive, seasons, loading pictures, far fewer draws | bible §20 rows 91 to 102; pull requests 363 onwards |
 
 ### A note on the engine
 
