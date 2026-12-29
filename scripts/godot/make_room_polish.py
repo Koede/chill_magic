@@ -2758,35 +2758,12 @@ def spell_gallery():
     m = MAZE.ROOMS[r.id]
     W, D, H = m["W"], m["D"], m["H"]
     phase_base(r, m, "old_wood_floor", "#d0b494", "plaster_limewash", "#f2e8d4", "#e8dcc4")
-    x, z, w, d, h, _ = furn(m, "candle shelf")               # candles to wake: a stepped shelf of them, some lit
-    for k in range(3):
-        r.box(x, 0, z, w - k * 0.1, h - k * 0.3, d, "oak", "#a88060")
-    for k in range(12):
-        lit = k % 3 != 0
-        r.candle(x - 0.12 + (k % 3) * 0.1, h - (k % 3) * 0.3, z - 0.6 + (k // 3) * 0.4, "candle_pillar" if k % 2 else "candle_taper", lit)
-    x, z, w, d, h, _ = furn(m, "bloom pots")                 # pots to bloom: some in flower, some still buds
-    r.box(x, 0, z, w, h - 0.1, d, "oak", "#a88060")
-    for k in range(4):
-        pz = z - 0.5 + k * 0.33
-        r.prop("planter_pot_clay", x, pz, h - 0.1, k * 50, 1.0)
-        r.prop(["flower_gazania", "flower_ursinia", "periwinkle_plant", "flower_empodium"][k], x, pz, h + 0.1, k * 70, 0.15)
-    r.life("sparkle", x, h + 0.3, z, 0.2, 0.2, 0.6)
+    # (the candles to wake, the pots to bloom, the wands and the pillows are built by scripts/wing_spell_gallery.gd)
     x, z, w, d, h, _ = furn(m, "lantern stand")
     r.cyl(x, 0, z, 0.18, 0.12, 0.05, "brass_aged")
     r.cyl(x, 0.05, z, 0.025, 0.02, h - 0.1, "brass_aged")
     r.prop("lantern_01", x, z, h - 0.05, 30, 1.6)
     r.light(x, h + 0.2, z, "#ffd090", 0.6, 4.0, 0.3)
-    x, z, w, d, h, _ = furn(m, "wand rack")                  # practice wands worn smooth
-    r.box(x, 0, z, w, 0.08, d, "oak", "#8a6a4a")
-    r.box(x, 0.9, z, w, 0.06, d, "oak", "#8a6a4a")
-    for s in (-1, 1):
-        r.box(x + s * (w / 2 - 0.03), 0, z, 0.06, 1.0, d, "oak", "#8a6a4a")
-    for k in range(9):
-        r.cyl(x - 0.8 + k * 0.2, 0.08, z, 0.012, 0.008, 0.36, "oak", r.rng.choice(["#c8a880", "#8a6a4a", "#e0c8a0", "#5a3a28"]), r.rng.uniform(-8, 8))
-    x, z, w, d, h, _ = furn(m, "pillow stack")
-    for k in range(4):
-        r.box(x + r.rng.uniform(-0.1, 0.1), k * 0.12, z + r.rng.uniform(-0.05, 0.05), w - 0.1 * k, 0.12, d - 0.05 * k, "linen",
-              ["#6a4a6a", "#c8a060", "#4a6a7a", "#a86a5a"][k], r.rng.uniform(-10, 10))
     x, z, w, d, h, _ = furn(m, "charm circle")               # the chalked charm circle, glowing faintly
     rad = w / 2 - 0.1
     for k in range(36):
@@ -2799,10 +2776,12 @@ def spell_gallery():
         ax, az, bx, bz = x + math.cos(a) * (rad - 0.3), z + math.sin(a) * (rad - 0.3), x + math.cos(b) * (rad - 0.3), z + math.sin(b) * (rad - 0.3)
         r.box((ax + bx) / 2, 0.002, (az + bz) / 2, 0.03, 0.003, math.hypot(bx - ax, bz - az), "glow", "#d8ccf0", math.degrees(math.atan2(bx - ax, bz - az)))
     r.life("sparkle", x, 0.4, z, rad * 0.7, 0.3, rad * 0.7)
-    for x in (4.0, 10.0):
-        r.prop("chandelier_02", x, 3.0, H - 1.0, 0, 0.8)
-        r.light(x, H - 1.2, 3.0, "#ffd8a0", 0.7, 6.0, 0.1)
-    r.prop("fancy_picture_frame_01", 9.0, 0.04, 1.8, 0, 1.0)
+    for x in (4.6, 12.4):
+        r.prop("chandelier_02", x, 4.5, H - 1.5, 0, 1.5)
+        r.light(x, H - 1.7, 4.5, "#ffd8a0", 1.9, 9.5, 0.1)
+    for b in r.d["boxes"]:                                   # its beams a lighter oak: "a long bright gallery"
+        if b[6] == "dark_wood" and b[7] == "#6a4e38":
+            b[6], b[7] = "oak", "#c0a07c"
     r.prop("ornate_mirror_01", 1.2, 0.04, 1.6, 0, 1.0)
     r.life("motes", 7.0, 2.0, 4.5, 3.0, 0.6, 0.8)
     return r

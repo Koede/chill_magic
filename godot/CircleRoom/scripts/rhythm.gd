@@ -123,7 +123,7 @@ func _small_meshes() -> Array:
 		if mi.mesh == null or not mi.is_inside_tree():
 			continue
 		var size: float = mi.get_aabb().size.length() * mi.global_basis.get_scale().length() / sqrt(3.0)
-		if size > 0.45:
+		if size > 0.45 and not mi.has_meta("flames"):
 			continue
 		if mi.has_meta("soft") or _glows(mi):
 			out.append(mi)
