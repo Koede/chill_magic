@@ -18,10 +18,36 @@ static func watch(r: Node, least_ := 0.004, shelves := []) -> void:
 	var n: Node = load("res://scripts/dark_lamps.gd").new()
 	n.name = "DarkLamps"
 	n.room = r
+	n.process_priority = 300      # after the hours have dimmed them (rhythm.gd, 200)
 	n.least = least_
 	r.add_child(n)
 	if not shelves.is_empty():
 		n.still_shelves(shelves)
+	else:
+		n.own_cups.call_deferred()      # (before fewer_draws.gd joins the pieces up)
+
+## a lamp on a wall or a chain hides its own bowl from the floor: its flame is as big as the bowl is. Here the flame is a
+## point, and the bowl threw a black disc a metre and a half across under each
+func own_cups() -> void:
+	var up: Array[Vector3] = []
+	for l: OmniLight3D in room.find_children("*", "OmniLight3D", true, false):
+		if l.shadow_enabled and l.global_position.y > 1.7:
+			up.append(l.global_position)
+	var done := 0
+	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or m.skin != null or m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			continue
+		var b: AABB = m.global_transform * m.get_aabb()
+		if maxf(b.size.x, maxf(b.size.y, b.size.z)) > 0.42:
+			continue
+		var at := b.get_center()
+		for l in up:
+			if Vector2(at.x - l.x, at.z - l.z).length() < 0.16 and at.y < l.y and at.y > l.y - 0.5:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				done += 1
+				break
+	if done > 0:
+		print("dark lamps: %d bowls let their own light by" % done)
 
 ## the shelves of a library, spine to spine: a thousand small pieces that shade nothing but each other
 func still_shelves(under: Array, small := 0.1) -> void:
