@@ -31,6 +31,8 @@ func _ready() -> void:
 	var half: int = rhythm.burning()
 	if n < 2:
 		skip("at dusk they light one by one, nearest the door first", "one lamp in here")
+	elif float(plan.day) > 0.05:
+		ok("no daylight reaches in here: the lamps have burned since morning", half == n, [half, n])
 	else:
 		ok("at dusk they light one by one, nearest the door first", half > 0 and half < n and rhythm.candles[0].f > 0.5 and rhythm.candles[n - 1].f < 0.5, [half, n])
 	await _at(float(plan.lit) + float(plan.span) + 0.2)

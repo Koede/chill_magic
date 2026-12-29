@@ -129,7 +129,7 @@ func wool_of() -> StandardMaterial3D:
 
 ## a narrow cabinet of old glass: the Wren's Index on its velvet stand, writing itself, and four small rare books below
 func _cabinet() -> void:
-	var f := spot(5.13, 3.12, -90.0)
+	var f := spot(5.13, 3.12, -PI / 2.0)
 	var w := 0.84
 	var d := 0.44
 	ospan(oak_dark, f, Vector3(-w / 2.0, 0.0, -d / 2.0), Vector3(w / 2.0, 0.1, d / 2.0), 0.008)
