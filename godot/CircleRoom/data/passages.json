@@ -12,7 +12,7 @@
      "kind": "jib",
      "at": [
       0.0,
-      6.0
+      6.45
      ],
      "face": 90,
      "lower": 1.22,
@@ -21,18 +21,13 @@
     },
     "library": {
      "kind": "jib",
-     "books": true,
      "at": [
       8.62,
       7.0
      ],
      "face": -90,
-     "color": [
-      0.33,
-      0.2,
-      0.1
-     ],
-     "opens": "A book that is not a book tips towards you. The bookcase swings in, and a draught smelling of beeswax and bread comes out."
+     "opens": "A book that is not a book tips towards you. The bookcase swings in, and a draught smelling of beeswax and bread comes out.",
+     "look": "bookcase"
     }
    }
   },
@@ -81,8 +76,8 @@
     "garden": {
      "kind": "hatch",
      "at": [
-      7.2,
-      3.05
+      7.8,
+      2.77
      ],
      "face": 0,
      "sill": 0.3,
@@ -96,8 +91,8 @@
     "observatory": {
      "kind": "hatch",
      "at": [
-      -3.2,
-      3.2
+      -3.13,
+      3.13
      ],
      "face": 135,
      "sill": 0.3,
@@ -125,26 +120,21 @@
      ],
      "face": -70,
      "wide": 0.8,
-     "color": [
-      0.4,
-      0.36,
-      0.3
-     ],
-     "opens": "A stone in the wall is a rosette in disguise. A door-shaped piece of the wall swings in, and the air beyond is green and cool."
+     "opens": "A stone in the wall is a rosette in disguise. A door-shaped piece of the wall swings in, and the air beyond is green and cool.",
+     "look": "stone",
+     "tint": "4c4e4a"
     },
     "garden": {
      "kind": "jib",
      "at": [
-      11.5,
-      3.05
+      14.27,
+      0.03
      ],
      "face": 0,
-     "color": [
-      0.32,
-      0.22,
-      0.15
-     ],
-     "opens": "Under the ivy, a door-shaped piece of wall swings in. The air beyond smells of mint and a faint burning."
+     "opens": "Under the ivy, a door-shaped piece of wall swings in. The air beyond smells of mint and a faint burning.",
+     "look": "ivy",
+     "stone": true,
+     "tint": "8a7a66"
     }
    }
   },
@@ -158,17 +148,15 @@
     "ringers-nook": {
      "kind": "jib",
      "at": [
-      3.6,
+      3.45,
       2.1
      ],
      "face": -90,
      "wide": 0.8,
      "high": 1.9,
-     "color": [
-      0.32,
-      0.24,
-      0.16
-     ],
+     "look": "rope",
+     "tint": "8a6442",
+     "rope_top": 2.7,
      "find": "pull the rope that rings nothing",
      "go": "climb the ladder into the bell works",
      "opens": "The sixth rope, tied to no bell, pulls a pin somewhere above. A plank door in the panelling swings in on a ladder going up into the dark, and the air smells of oil and old brass."
@@ -196,17 +184,13 @@
     "gull-turret": {
      "kind": "jib",
      "at": [
-      1.0,
-      4.4
+      0.6,
+      3.8
      ],
-     "face": 180,
-     "wide": 0.8,
-     "high": 1.8,
-     "color": [
-      0.24,
-      0.26,
-      0.2
-     ],
+     "face": 135,
+     "wide": 0.86,
+     "high": 1.9,
+     "look": "pegs",
      "find": "pull down the one empty oilskin peg",
      "go": "slip in behind the oilskins",
      "opens": "The peg nobody hangs a coat on, polished bright by thumbs, pulls down like a lever. The board of pegs swings in with every oilskin on it, and there is a stool behind it, pushed back."
@@ -240,10 +224,12 @@
      "face": -90,
      "wide": 0.85,
      "high": 2.0,
-     "color": [
-      0.5,
-      0.42,
-      0.3
+     "look": "mirror",
+     "arrive": [
+      2.8,
+      2.6,
+      1.5708,
+      0
      ],
      "find": "knock twice on the mirror (Beginners, please)",
      "go": "go through the glass to the wings",
@@ -272,17 +258,14 @@
     "garden": {
      "kind": "jib",
      "at": [
-      6.0,
-      0.45
+      5.4,
+      0.03
      ],
      "face": 0,
      "wide": 0.9,
      "high": 2.0,
-     "color": [
-      0.2,
-      0.32,
-      0.18
-     ],
+     "look": "ivy",
+     "tint": "3f6a3c",
      "find": "lift the ivy where it grows too neatly",
      "go": "go in to the Vine House",
      "opens": "The ivy lifts like a curtain. Under it, a green garden door with a latch worn bright, and behind it a breath of warm wet air."
@@ -310,16 +293,18 @@
     "cove-hut": {
      "kind": "jib",
      "at": [
-      2.4,
-      0.0
+      0.0,
+      2.25
      ],
-     "face": 0,
+     "face": 90,
      "wide": 0.85,
      "high": 1.9,
-     "color": [
-      0.24,
-      0.2,
-      0.14
+     "look": "pots",
+     "arrive": [
+      0.8,
+      2.1,
+      -1.5708,
+      0
      ],
      "find": "shift the stack of crab pots",
      "go": "climb the ladder up into the rock",
@@ -387,17 +372,13 @@
     "post-room": {
      "kind": "jib",
      "at": [
-      1.3,
-      0.0
+      1.335,
+      0.3
      ],
      "face": 0,
-     "wide": 0.7,
-     "high": 1.9,
-     "color": [
-      0.4,
-      0.3,
-      0.2
-     ],
+     "wide": 0.606,
+     "high": 2.41,
+     "look": "pigeonholes",
      "find": "reach into the empty pigeonhole marked CASTLE, INTERNAL",
      "go": "squeeze in behind the pigeonholes",
      "opens": "At the back of the pigeonhole that never has any post in it, a brass ring. It pulls, and the whole column of pigeonholes hinges out."
@@ -425,16 +406,28 @@
     "greenhouse": {
      "kind": "jib",
      "at": [
-      0.0,
-      3.25
+      -3.25,
+      3.71
      ],
-     "face": 180,
+     "face": 138.8,
      "wide": 0.7,
      "high": 1.9,
      "color": [
-      0.55,
-      0.62,
-      0.5
+      0.43,
+      0.38,
+      0.27
+     ],
+     "glazed": 1.04,
+     "glow": [
+      0.75,
+      0.6,
+      1.0
+     ],
+     "arrive": [
+      -2.56,
+      2.44,
+      -0.719,
+      0
      ],
      "find": "lift the brass-sun latch where the baskets hang",
      "go": "step into the Hour Bay",
@@ -464,15 +457,17 @@
      "kind": "jib",
      "at": [
       0.0,
-      2.9
+      3.22
      ],
      "face": 90,
      "wide": 0.85,
      "high": 1.95,
-     "color": [
-      0.6,
-      0.5,
-      0.36
+     "look": "airing",
+     "arrive": [
+      1.2,
+      2.9,
+      -1.5708,
+      0
      ],
      "find": "open the warm airing cupboard and push its slats",
      "go": "go through the back of the airing cupboard",

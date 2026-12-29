@@ -31,13 +31,20 @@ func _ready() -> void:
 		return
 	var bad := 0
 	for id in p.ends:
+		var was := bad
 		var s: Dictionary = p.ends[id]
 		var e: Dictionary = s.end
 		var w = p.room.player
 		var arr: Array = p.arrival(e)
 		var lv := int(arr[3])
 		if not w.cell(arr[0], arr[1], lv):
-			print("FAIL %s: nowhere to stand where it lets out, at %s" % [id, Vector2(arr[0], arr[1])])
+			var free := Vector2.INF
+			for i in range(-12, 13):
+				for j in range(-12, 13):
+					var q := Vector2(arr[0] + i * 0.1, arr[1] + j * 0.1)
+					if w.cell(q.x, q.y, lv) and q.distance_to(Vector2(arr[0], arr[1])) < free.distance_to(Vector2(arr[0], arr[1])):
+						free = q
+			print("FAIL %s: nowhere to stand where it lets out, at %s (the nearest floor is at %s)" % [id, Vector2(arr[0], arr[1]), free])
 			bad += 1
 		# the other room has the other end, and it is a room that can be loaded
 		var l: Dictionary = s.link
@@ -64,6 +71,8 @@ func _ready() -> void:
 		if not s.moving:
 			print("FAIL %s: going through did nothing" % id)
 			bad += 1
+		if bad == was:
+			print("PASS %s: found, opened, and lets out on open floor" % id)
 		s.moving = false
 	print("PASSAGETEST %s: %d ways, %d failures" % [p.room_id, p.ends.size(), bad])
 	get_tree().quit(1 if bad > 0 else 0)
