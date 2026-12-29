@@ -183,7 +183,7 @@ func _words(text: String, xf: Transform3D, size: int, px: float, c: Color, font 
 ## Small Tom: a bell no bigger than a hat on a scrolled bracket by the nook's door, its rope new and a little crooked
 func _small_tom() -> void:
 	var door := _door_x("ringers-nook", 18.5)
-	var x := door - 1.14
+	var x := door      # (nothing else is there any more: its rope is the way in, secret_doors.gd)
 	var f := on_wall("n", x)
 	ospan(iron, f, Vector3(-0.025, 3.0, 0.0), Vector3(0.025, 3.42, 0.014), 0.003)
 	orod(iron, f, Vector3(0, 3.36, 0.01), Vector3(0, 3.36, 0.34), 0.012, 8)
