@@ -64,6 +64,8 @@ func setup(r: Node3D, rid: String) -> void:
 		_leaves(spec.get("leaves", []) + _crown_leaves(spec.get("crowns", [])) + _ivy_leaves(spec.get("ivies", [])))
 	for p in spec.get("props", []):
 		_prop(p)
+	for h in spec.get("hangings", []):
+		_hanging(h)
 	for l in spec.get("lights", []):
 		_light(l)
 	for f in spec.get("life", []):
@@ -351,10 +353,50 @@ func _prop(p: Array) -> void:
 	placed += 1
 	if str(p[0]).contains("mirror"):
 		_silver(n)
+	if p[0] == "fancy_picture_frame_01":
+		_paint(n)
 	if p[0] == "seashell_spiral":
 		_lay_shells(n)
 	if p.size() > 6 and float(p[6]) > 0.0:
 		_block_round(p[1], p[3], float(p[6]))
+
+## A frame's own painting: one of the eight on oils.jpg (make_wall_pictures.py), the next one for each frame along the wall
+## and a different first one in each room (the model holds one landscape, and every frame in the castle showed it).
+const OILS := "res://model/polish/pictures/oils.jpg"
+const TAPESTRIES := "res://model/polish/pictures/tapestries.jpg"
+var _painted := 0
+var _hung := 0
+
+func _paint(n: Node3D) -> void:
+	for c in n.find_children("*canvas*", "MeshInstance3D", true, false):
+		c.visible = false
+	var k := (absi(id.hash()) + _painted * 3) % 8
+	_painted += 1
+	_sheet(n, OILS, Rect2((k % 4) / 4.0, (k / 4) / 2.0, 0.25, 0.5), Vector2(0.545, 0.405), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.011)))
+
+## a tapestry's woven picture, one of four, on its wool backing: [x, the middle's height, z, which way it faces]
+func _hanging(h: Array) -> void:
+	var k := (absi(id.hash()) / 7 + _hung) % 4
+	_hung += 1
+	_sheet(self, TAPESTRIES, Rect2(k / 4.0, 0.0, 0.25, 1.0), Vector2(0.82, 1.45), Transform3D(Basis(Vector3.UP, deg_to_rad(float(h[3]))), Vector3(h[0], h[1], h[2])))
+
+func _sheet(to: Node3D, path: String, part: Rect2, size: Vector2, at: Transform3D) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(path)
+	m.uv1_scale = Vector3(part.size.x, part.size.y, 1.0)
+	m.uv1_offset = Vector3(part.position.x, part.position.y, 0.0)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.roughness = 0.95
+	m.metallic_specular = 0.2
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := MeshInstance3D.new()
+	mi.name = "wall_picture"
+	mi.mesh = q
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = at
+	to.add_child(mi)
 
 ## The seashell model is two shells in one mesh, the spiral on its tip and the flat one hanging in the air beside it: each
 ## is made its own and laid on the table, the spiral on its side (sizes in the model's own units).
