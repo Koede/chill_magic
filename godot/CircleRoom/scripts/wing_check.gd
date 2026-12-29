@@ -10,6 +10,29 @@ var shots := true
 @onready var room = get_parent()
 @onready var me = room.player
 
+## fewer_draws.gd: a joined piece that is hidden or moved is out of its big mesh, and draws itself when it is seen again
+func _drawn_together() -> void:
+	var fewer := room.get_node_or_null("FewerDraws")
+	if fewer == null or fewer._pieces.size() < 2:
+		return
+	var was: int = fewer._pieces.size()
+	var p: Array = fewer._pieces[0]
+	var n: MeshInstance3D = p[0]
+	var mesh: ArrayMesh = fewer._groups[p[1]].mesh
+	var size := mesh.get_faces().size()
+	n.visible = false
+	var gone: bool = fewer._pieces.size() == was - 1 and not n.has_meta("joined_up")
+	n.visible = true
+	var q: Array = fewer._pieces[0]
+	var moved: MeshInstance3D = q[0]
+	var home := moved.position
+	moved.position.y += 0.01
+	for i in fewer._pieces.size() / fewer.PER_FRAME + 2:
+		await get_tree().process_frame
+	ok("a joined piece that changes is drawn by itself again", gone and not n.has_meta("joined_up") and not moved.has_meta("joined_up") and mesh.get_faces().size() == size,
+		[gone, was, fewer._pieces.size()])
+	moved.position = home
+
 func ok(what: String, good: bool, about = "") -> void:
 	print(("PASS " if good else "FAIL ") + what + "  " + str(about))
 	Slot.result(self, what, good)
@@ -241,6 +264,7 @@ func _ready() -> void:
 	press(KEY_SHIFT, false)
 	await frames(3)
 	ok("walls and furniture stop you", me.cell(me.pos.x, me.pos.y, 0), me.pos)
+	await _drawn_together()
 	await shot("00_wall")
 
 	# use everything, as many times as it takes to go once round; what is locked is tried again afterwards
