@@ -7,6 +7,8 @@ Every frame in the castle held the same landscape, and the hangings were a dark 
                      lemons, a wren, the castle in snow, a path in the wood, a boat at its jetty, a cat on a sill
     tapestries.jpg   four woven hangings side by side: the wren and the rowan, the moon and the lighthouse, the apple tree
                      and the hares, two cats and a candle
+    leaves.jpg       eight pages by the castle's copyists, four across and two down, two of them not finished: the
+                     Scriptorium's desks, its drying lines and its frames (wing_scriptorium.gd)
 
 room_polish.gd hangs them (data/room_polish.json "hangings", and any fancy_picture_frame_01), no two alike side by side.
 
@@ -17,9 +19,10 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 OUT = Path(__file__).resolve().parents[2] / "godot" / "CircleRoom" / "model" / "polish" / "pictures"
+FONTS = OUT.parents[2] / "art" / "fonts"
 S = 2      # drawn at twice the size
 rnd = random.Random(12)
 
@@ -335,6 +338,106 @@ def hanging(k, w, h):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
+# ------------------------------------------------------------------ the copyists' leaves (the Scriptorium)
+
+INKS = {"red": (158, 46, 34), "blue": (38, 66, 132), "green": (54, 104, 70), "gold": (212, 166, 62), "brown": (62, 44, 30)}
+LEAVES = [      # initial, its colour, the words, how much is done (1 all of it), what sits in the margin
+    ("L", "blue", "avender biscuits, a dozen. Take of butter as much as two eggs weigh, and of lavender as much as you dare. Rub it with sugar until it smells of a windowsill in July. Add flour. Add a little more. Roll it out no thicker than a coin that you would not miss, cut it into moons, and bake them until the kitchen goes quiet. Do not stand and watch. They know.", 0.763, "tuesday"),
+    ("O", "red", "wls do not carry letters because they are told to. They carry them because they like to be thanked by name, and because it is a fine thing to be expected somewhere. Always say the name. If you do not know it, say Madam, and look sorry. Keep a crust in the left pocket and never, in any weather, a mouse in the right.", 1.0, "bird"),
+    ("T", "green", "he castle has as many stairs as it wants. Those who count them going up should not count them coming down. If a stair creaks, greet it. If it does not creak, greet it anyway, for it may be shy. No one has ever been lost here. Several people have been elsewhere for a while.", 1.0, "snail"),
+    ("W", "red", "hen the rain comes from the sea it comes in at the east window first. Put down the blue bowl, and then the copper one, and then sit. It plays best at dusk. The tune is older than the roof, and it is considered good manners to hum the low part.", 1.0, "bird"),
+    ("A", "blue", "comet was seen over the lighthouse on the ninth night of the goose moon, by three students, a cook, and a gull. The gull was the first to say so. It had a tail like a dropped ribbon. We have drawn it here from the cook's account, which was the longest.", 1.0, "comet"),
+    ("M", "green", "oss for a cough. Mint for a bad letter. Fern seed to be overlooked, but only by aunts. Wild thyme beneath the pillow for a dream with a door in it. Gather them in the morning, ask first, and leave the bee the last one.", 1.0, "sprig"),
+    ("B", "red", "e it known that the third drawer sticks. It has always stuck. It was made to stick by a person who loved you before you were born and wished you to stop, now and then, and pull, and laugh.", 0.42, None),
+    ("S", "blue", "", 0.0, None),
+]
+
+
+def leaf_page(k, w, h):
+    """one page of parchment: ruled lines, a painted initial, the words as far as the copyist has got"""
+    S = 2
+    W, H = w * S, h * S
+    im = Image.new("RGB", (W, H), (236, 222, 190))
+    n = noise(W, H, 90, 400 + k)
+    a = np.asarray(im).astype(float) * (0.93 + 0.12 * n[..., None])
+    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+    d = ImageDraw.Draw(im)
+    r = random.Random(900 + k)
+    ch, col, words, done, extra = LEAVES[k]
+    c = INKS[col]
+    font = ImageFont.truetype(str(FONTS / "EBGaramond-Italic-Variable.ttf"), 27 * S)
+    big = ImageFont.truetype(str(FONTS / "EBGaramond-Italic-Variable.ttf"), 92 * S)
+    x0, y0, x1, y1 = 46 * S, 50 * S, W - 40 * S, H - 60 * S
+    step = 33 * S
+    for y in range(y0 + step, y1 + 1, step):
+        d.line([(x0 - 8 * S, y), (x1 + 8 * S, y)], fill=(206, 184, 150), width=1)
+    for x in (x0 - 6 * S, x1 + 6 * S):
+        d.line([(x, y0 - 14 * S), (x, y1 + 14 * S)], fill=(206, 184, 150), width=1)
+    bw = 92 * S      # the initial's box, three lines deep
+    bh = step * 3 - 6 * S
+    if k != 7:
+        d.rectangle([x0, y0 + 4 * S, x0 + bw, y0 + 4 * S + bh], fill=c, outline=INKS["gold"], width=3 * S)
+        for i in range(26):      # white vine work
+            px, py = x0 + r.randint(8, bw // S - 8) * S, y0 + r.randint(10, bh // S - 6) * S
+            q = r.randint(4, 8) * S
+            d.arc([px - q, py - q, px + q, py + q], r.randint(0, 200), r.randint(210, 380), fill=tuple(min(255, v + 80) for v in c), width=S)
+        bb = d.textbbox((0, 0), ch, font=big)
+        d.text((x0 + (bw - bb[2] - bb[0]) / 2 + S, y0 + 4 * S + (bh - bb[3] - bb[1]) / 2 + S), ch, font=big, fill=(60, 40, 20))
+        d.text((x0 + (bw - bb[2] - bb[0]) / 2, y0 + 4 * S + (bh - bb[3] - bb[1]) / 2), ch, font=big, fill=INKS["gold"])
+    else:      # a page only ruled, its letter drawn in lead
+        d.rectangle([x0, y0 + 4 * S, x0 + bw, y0 + 4 * S + bh], outline=(150, 140, 126), width=S)
+        d.text((x0 + 24 * S, y0 - 2 * S), ch, font=big, fill=(188, 172, 146))
+    if done > 0:      # a vine down the margin from the initial
+        px, py = x0 - 22 * S, y0 + bh
+        for i in range(int(46 * min(1.0, done + 0.1))):
+            qx, qy = x0 - 22 * S + 7 * S * math.sin(i * 0.55), y0 + bh + i * (y1 - y0 - bh) / 46
+            d.line([(px, py), (qx, qy)], fill=INKS["green"], width=2 * S)
+            if i % 4 == 1:
+                s = 1 if i % 8 == 1 else -1
+                d.ellipse([qx + s * 5 * S - 4 * S, qy - 3 * S, qx + s * 5 * S + 4 * S, qy + 3 * S], fill=INKS[r.choice(["red", "blue", "gold", "green"])])
+            px, py = qx, qy
+    y = y0 + 4 * S
+    line = 0
+    text = words[: int(len(words) * done)]
+    toks = text.split(" ")
+    i = 0
+    while i < len(toks) and y + step < y1:
+        x = x0 + (bw + 9 * S if line < 3 else 0)
+        while i < len(toks):
+            wd = d.textlength(toks[i] + " ", font=font)
+            if x + wd > x1 + 6 * S:
+                break
+            d.text((x, y - 1 * S), toks[i], font=font, fill=INKS["brown"] if not (line == 0 and i < 2) else c)
+            x += wd
+            i += 1
+        y += step
+        line += 1
+    if extra == "cat":
+        cat(d, x1 - 40 * S, y1 + 34 * S, 40 * S, (70, 58, 48))
+    elif extra == "tuesday":      # the copyist's joke, and who told them
+        note = ImageFont.truetype(str(FONTS / "EBGaramond-Italic-Variable.ttf"), 23 * S)
+        d.text((x0, y1 + 4 * S), "Do NOT attempt on a Tuesday.", font=note, fill=INKS["red"])
+        cat(d, x1 - 26 * S, y1 + 34 * S, 40 * S, (70, 58, 48))
+    elif extra == "bird":
+        bird(d, x1 - 40 * S, y1 + 16 * S, 13 * S)
+    elif extra == "snail":
+        d.line([(x1 - 76 * S, y1 + 32 * S), (x1 - 26 * S, y1 + 32 * S)], fill=INKS["brown"], width=4 * S)
+        d.ellipse([x1 - 66 * S, y1 + 2 * S, x1 - 36 * S, y1 + 32 * S], fill=INKS["gold"], outline=INKS["brown"], width=S)
+        d.arc([x1 - 60 * S, y1 + 8 * S, x1 - 42 * S, y1 + 26 * S], 0, 300, fill=INKS["brown"], width=2 * S)
+        for s in (0, 7):
+            d.line([(x1 - 27 * S, y1 + 31 * S), (x1 - (22 - s) * S, y1 + 18 * S)], fill=INKS["brown"], width=2 * S)
+    elif extra == "comet":
+        for i in range(7):
+            d.line([(x1 - 30 * S, y1 - 20 * S), (x1 - (150 - 9 * i) * S, y1 + (2 + 7 * i) * S)], fill=INKS["gold"], width=S)
+        d.ellipse([x1 - 40 * S, y1 - 30 * S, x1 - 20 * S, y1 - 10 * S], fill=INKS["red"], outline=INKS["gold"], width=2 * S)
+    elif extra == "sprig":
+        for i in range(5):
+            q = (x1 - 40 * S + 4 * S * math.sin(i), y1 + 38 * S - i * 11 * S)
+            for s in (-1, 1):
+                d.ellipse([q[0] + s * 9 * S - 8 * S, q[1] - 4 * S, q[0] + s * 9 * S + 8 * S, q[1] + 4 * S], fill=INKS["green"])
+    return im.resize((w, h), Image.LANCZOS)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     w, h = 512, 384
@@ -347,7 +450,12 @@ def main():
     for k in range(4):
         im.paste(hanging(k, w * S, h * S).resize((w, h), Image.LANCZOS), (k * w, 0))
     im.save(OUT / "tapestries.jpg", quality=87)
-    for n in ("oils", "tapestries"):
+    w, h = 420, 588
+    im = Image.new("RGB", (w * 4, h * 2))
+    for k in range(8):
+        im.paste(leaf_page(k, w, h), ((k % 4) * w, (k // 4) * h))
+    im.save(OUT / "leaves.jpg", quality=88)
+    for n in ("oils", "tapestries", "leaves"):
         print(n, Image.open(OUT / f"{n}.jpg").size, (OUT / f"{n}.jpg").stat().st_size // 1024, "KB")
 
 
