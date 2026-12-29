@@ -20,7 +20,7 @@
     ]
   },
   "no_daylight": ["undercroft", "pillar-hall", "wine-cellar", "deep-stacks", "bindery", "dungeon-archive", "catacomb", "drip-passage", "tide-cistern",
-    "copyists-chute", "trimmers-cell", "tube-exchange", "seal-slip", "cove-lamp", "whispering-passage", "green-room", "playhouse", "candle-alcove", "cartographers-closet", "ringers-nook"],
+    "copyists-chute", "trimmers-cell", "tube-exchange", "seal-slip", "cove-lamp", "whispering-passage", "green-room", "playhouse", "candle-alcove", "cartographers-closet", "cartographers-room", "ringers-nook"],
   "rooms": {
     "entrance-hall": {
       "bounce": 1.0,
