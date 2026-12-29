@@ -1323,8 +1323,7 @@ def hall_base(r, m, floor="monastery_stone_floor", wall_tint="#efe2c8", runner="
                 c = r.rng.choice(["#6a2a2a", "#2e4a5a", "#4a5a2e", "#5a3a5a", "#7a5a2a"])
                 dz = 0.03 if wall == "n" else -0.03
                 r.box(x, 1.0, z + dz, 0.9, 1.5, 0.02, "wool_rug", c)
-                r.box(x, 1.12, z + dz * 1.4, 0.7, 1.2, 0.01, "wool_rug", "#c8a868")
-                r.box(x, 1.16, z + dz * 1.8, 0.62, 1.12, 0.01, "wool_rug", c)
+                r.d.setdefault("hangings", []).append([round(x, 3), 1.75, round(z + dz * 1.8, 3), 0 if wall == "n" else 180])      # the picture woven in it (room_polish.gd _hanging)
                 r.rod(x, 2.52, z + dz * 2, 1.04, "x", "cast_iron", "#2a2826", 0.015)
                 for fx in range(9):
                     r.box(x - 0.4 + fx * 0.1, 0.92, z + dz, 0.02, 0.08, 0.01, "linen", "#c8a868")
@@ -1789,7 +1788,7 @@ def west_corridor():
 def lantern_alcoves():
     r = Room("lantern-alcoves")
     m = MAZE.ROOMS[r.id]
-    gaps = hall_base(r, m, "old_wood_floor", "#f0e0c0", "#a8743c")
+    gaps = hall_base(r, m, "old_wood_floor", "#f0e0c0", "#4f6a4c")
     for (x, z, y, wall) in [(7.0, 2.15, 0.5, "s"), (14.0, 0.25, 0.5, "n"), (31.0, 2.15, 0.5, "s"), (38.0, 0.25, 0.5, "n")]:
         r.prop("pillow", x - 0.4, z, y, 10, 0.75)
         r.prop("wooden_lantern", x + 0.6, z, y, 0, 0.6)

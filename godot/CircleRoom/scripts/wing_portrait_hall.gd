@@ -133,7 +133,7 @@ func _materials() -> void:
 	plaster_open = _plaster.duplicate()      # for the exported walls, whose inside faces wind the other way
 	plaster_open.cull_mode = BaseMaterial3D.CULL_DISABLED
 	plaster_trim = Kit.pbr("plaster_limewash", Color("cfc4ac"), 1.2, 0.5, 0.0, 1.0)
-	oak = Kit.pbr("dark_wood", Color("8a7464"), 0.7, 0.9, 0.0, 0.7)
+	oak = Kit.pbr("dark_wood", Color("d8b496"), 0.7, 0.9, 0.0, 0.7)
 	oak_dark = Kit.pbr("dark_wood", Color("5e4a3e"), 0.6, 0.9, 0.0, 0.65)
 	marble = _world(Kit.pbr("dressed_stone", Color("d8ccb0"), 0.9, 0.5, 0.0, 0.4).duplicate())
 	slate = _world(Kit.pbr("flagstone_floor", Color("a8a8b0"), 0.8, 0.8, 0.0, 0.45).duplicate())
