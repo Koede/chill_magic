@@ -75,6 +75,9 @@ static func surface(part: Dictionary, more := {}) -> ShaderMaterial:
 const ROOM_TONE := {
 	"whispering-passage": {"paint": 0.68, "energy": 0.6, "ambient": 0.55},      # pale stone flattened it; let the candles work
 	"owl-loft": {"paint": 0.45, "energy": 0.45, "ambient": 0.42},      # cream plaster under soft_even light was a white-out
+	"attic": {"paint": 0.84, "floor": [0.76, 0.67, 0.56], "energy": 0.85, "ambient": 0.9},      # white on white on white by day: the quilts and the beams were lost in it
+	"common-room": {"paint": 0.8, "floor": [0.74, 0.64, 0.53], "energy": 0.85, "ambient": 0.9},
+	"infirmary": {"paint": 0.9, "floor": [0.86, 0.80, 0.72], "energy": 0.9, "ambient": 0.92},
 	"trimmers-cell": {"paint": 1.2, "energy": 1.15, "ambient": 1.35,
 		"glow": [[1.7, 1.75, 1.3, "#ffbe72", 0.8, 4.0], [2.6, 0.95, 0.7, "#ff9844", 0.45, 1.8]]},
 }
@@ -87,6 +90,8 @@ static func toned(spec_: Dictionary, room_id: String) -> Dictionary:
 	for part in ["wall", "floor", "ceil"]:
 		var c: Array = out[part].rgb
 		out[part].rgb = c.map(func(v): return minf(1.0, v * float(t.paint)))
+	if t.has("floor"):
+		out.floor.rgb = t.floor
 	out.light.energy = float(out.light.energy) * float(t.energy)
 	var a: Array = out.light.ambient
 	out.light.ambient = a.map(func(v): return minf(1.0, v * float(t.ambient)))

@@ -85,7 +85,7 @@ func _mat(key: String) -> Material:
 		"wall", "ceil", "floor", "trim":
 			m = Style.surface(sp.get(key, {"rgb": [0.9, 0.88, 0.84], "rough": 0.95, "grain": "plaster"}))
 		"eave":      # the sloping planes a shade deeper than the walls, so the shape reads in even light
-			m = paint("plaster", Color(0.9, 0.862, 0.795), 0.95)
+			m = paint("plaster", Color(0.8, 0.745, 0.655), 0.95)
 		"pine":
 			m = paint("timber", Color(0.84, 0.74, 0.56), 0.75)
 		"pad":       # the padded reveal of a dormer, a padded rail
@@ -655,7 +655,7 @@ func start() -> void:
 	if env != null:      # an overcast day indoors: more of the light is everywhere, less of it is lamps
 		_amb = env.ambient_light_color.lerp(Color(0.82, 0.795, 0.75), 0.85)
 		_amb_warm = _amb.lerp(Color(0.86, 0.7, 0.54), 0.5)
-		_amb_e = 1.2
+		_amb_e = 1.2      # (above 1: in use; the hour sets how much, in _process)
 		env.ambient_light_color = _amb_day
 		env.ambient_light_energy = _amb_e
 		env.adjustment_saturation = minf(env.adjustment_saturation, 0.98)
@@ -734,8 +734,8 @@ func _sky_now() -> void:
 	var day := Color(0.72, 0.76, 0.82) if wet else Color(0.86, 0.9, 0.95)
 	_sky = day.lerp(Color(0.13, 0.17, 0.3), _night)
 	var h := hour()
-	_nook_e = lerpf(0.85 * _day_k * (1.0 if _nook_lamps.size() <= 2 else 0.55), 0.6, _night) * (0.5 if h >= 23.5 or h < 6.0 else 1.0)      # by day it is the window's light; turned down late
-	_day_e = lerpf((0.9 if not wet else 0.75) * _day_k, 0.07, _night)
+	_nook_e = lerpf(0.62 * _day_k * (1.0 if _nook_lamps.size() <= 2 else 0.55), 0.6, _night) * (0.5 if h >= 23.5 or h < 6.0 else 1.0)      # by day it is the window's light; turned down late
+	_day_e = lerpf((0.8 if not wet else 0.6) * _day_k, 0.07, _night)
 	_nook_c = DAYLIGHT.lerp(LAMP_WARM, clampf(_night * 1.6, 0.0, 1.0))
 	if _m.has("globe"):
 		var g: StandardMaterial3D = _m["globe"]
@@ -844,7 +844,7 @@ func tick(dt: float) -> void:
 		_glass.albedo_color = _sky * (1.0 + 0.1 * drift)
 	var env: Environment = room.env if _amb_e > 1.0 else null
 	if env != null:
-		env.ambient_light_energy = lerpf(1.06 if _day_k <= 1.0 else 1.22, 0.78, _night) * (1.0 + 0.055 * drift) * (1.0 - 0.14 * _lie)
+		env.ambient_light_energy = lerpf(0.7 if _day_k <= 1.0 else 0.82, 0.72, _night) * (1.0 + 0.055 * drift) * (1.0 - 0.14 * _lie)
 		env.ambient_light_color = _amb_day.lerp(_amb_warm, maxf(0.75 * _lie, 0.65 * _night))
 	for i in _lamps.size():
 		_scale_lamp(i, 1.0 - 0.25 * _lie)
