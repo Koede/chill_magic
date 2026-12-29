@@ -119,6 +119,7 @@ func _ready() -> void:
 		decor.name = "SeasonDress"
 		add_child(decor)
 		decor.dress(self, "main")
+	load("res://scripts/dark_lamps.gd").watch(self, 0.1)      # (by day its lamps burn on at a thousandth of the sun)
 	var residents = load("res://scripts/residents.gd").new()   # castle residents placed here (data/residents.json)
 	residents.name = "Residents"
 	add_child(residents)

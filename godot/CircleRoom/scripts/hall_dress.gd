@@ -261,7 +261,8 @@ func flush() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = batches[mat].commit()
 		mi.material_override = mat
-		if mat == lamp_iron or no_shadow.has(mat):
+		var b := mi.mesh.get_aabb()
+		if mat == lamp_iron or no_shadow.has(mat) or (b.size.y < 0.06 and b.end.y < 0.08 and b.size.x * b.size.z > 4.0):      # (nothing lies under a floor for it to shade)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.name = "dress_%d" % root.get_child_count()
 		root.add_child(mi)

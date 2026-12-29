@@ -32,6 +32,7 @@ func _ready() -> void:
 	var room: Node3D = load("res://model/LanternBath.glb").instantiate()
 	add_child(room)
 	room_node = room
+	load("res://scripts/dark_lamps.gd").watch(self)
 	for n in data.hidden:
 		var h := room.find_child(n, true, false)
 		if h:
