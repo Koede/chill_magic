@@ -4,6 +4,7 @@ extends Node3D
 ## each thing you use shows, sounds like and moves; this plays it back. Room-only moving parts are in wing_<id>.gd.
 
 const RainyDay := preload("res://scripts/rainy_day.gd")
+const Weather := preload("res://scripts/weather.gd")
 const Mend := preload("res://scripts/wing_mend.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Style := preload("res://scripts/style.gd")
@@ -297,7 +298,7 @@ func _ready() -> void:
 	if not data.moods.is_empty():
 		start = RainyDay.start_mood(data.moods, start)      # the castle's weather goes through the door with you
 	if not data.moods.is_empty():
-		RainyDay.set_raining(RainyDay.is_rain(str(data.moods[start].id)))      # who is here depends on the weather the room opens in
+		RainyDay.set_raining(_wet(str(data.moods[start].id), true))      # who is here depends on the weather the room opens in
 	var residents = load("res://scripts/residents.gd").new()   # the castle's people placed in this wing (data/residents.json)
 	residents.name = "Residents"
 	add_child(residents)
@@ -646,6 +647,14 @@ func set_mood(i: int, quiet := false) -> void:
 	_set_mood(i, quiet)
 	_setting_mood = false
 
+## does it rain, now that this look is set? A look you chose says so itself; one the room takes to follow the sky, or one that
+## says nothing of the weather (the kitchen's baking morning, the Study's fireside), leaves that to the castle's weather.
+## (Walking through the kitchen or the Study in the rain used to dry the whole castle: everyone went back out.)
+func _wet(look: String, following: bool) -> bool:
+	if Weather.live(self) and (following or not (Weather.MOODS.has(look) or look.begins_with("rain_"))):
+		return Weather.kind(self) in ["drizzle", "rain", "storm"]
+	return RainyDay.is_rain(look)
+
 func _set_mood(i: int, quiet: bool) -> void:
 	mood = i
 	var m: Dictionary = data.moods[i]
@@ -664,7 +673,7 @@ func _set_mood(i: int, quiet: bool) -> void:
 		if m.looks.has(p.id):
 			p.mat.set_shader_parameter("opacity", m.looks[p.id].a)
 	for w in windows:
-		w.set_shader_parameter("uRain", {"drizzle": 0.3, "rain": 0.6, "storm": 1.0}.get(m.id, 0.2))
+		w.set_shader_parameter("uRain", {"drizzle": 0.3, "rain": 0.6, "storm": 1.0}.get(m.id if RainyDay.is_rain(str(m.id)) or not Weather.live(self) else Weather.kind(self), 0.2))
 	_mood_sky(str(m.id))
 	if extra != null and extra.has_method("mood"):
 		extra.mood(m.id)
@@ -677,7 +686,7 @@ func _set_mood(i: int, quiet: bool) -> void:
 	elif not quiet:
 		say(m.label, 2.0)
 	_ambient_sound(m.id)
-	RainyDay.set_raining(RainyDay.is_rain(str(m.id)))
+	RainyDay.set_raining(_wet(str(m.id), weather != null and weather.applying))
 	var folk = get_node_or_null("Residents")      # people come in out of the rain, or go back out
 	if folk != null and folk.has_method("weather"):
 		folk.weather(RainyDay.raining())
