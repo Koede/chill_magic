@@ -688,11 +688,74 @@ func _listen(dt: float, talk: float, act: String) -> void:
 func _joint(bone: String) -> Vector3:
 	return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(bone)).origin
 
+# Look at her a moment and she knows it (FWI-165): her light comes up a little, her motes drift your way, and if nobody has
+# spoken for a while, one soft note. Keep looking and she grows used to it, and it settles.
+const NOTICE_AFTER := 0.7        # seconds of being looked at
+const NOTICE_LONG := 7.0         # and how long it holds
+const NOTICE_QUIET := 12.0       # no note this soon after her last sound
+const NOTICE_AGAIN := 30.0       # or after the last such note
+var noticed := 0.0               # 0 to 1
+var _looked := 0.0
+var _noted := -100.0
+func _notice(dt: float) -> float:
+	var cam := get_viewport().get_camera_3d()
+	var want := 0.0
+	var to_you := Vector3.ZERO
+	if cam != null and root.visible and skel != null:
+		var chest := _joint("J_Bip_C_UpperChest")
+		var way := chest - cam.global_position
+		var far := way.length()
+		var straight := -cam.global_basis.z.dot(way / maxf(far, 0.01))
+		if far < 5.0 and straight > cos(clampf(0.34 / maxf(far, 0.5), 0.09, 0.4)):
+			_looked += dt
+		else:
+			_looked = maxf(0.0, _looked - dt * 3.0)
+			if _looked > NOTICE_LONG:
+				_looked = NOTICE_LONG
+		if _looked > NOTICE_AFTER:
+			want = 1.0 - 0.7 * smoothstep(NOTICE_LONG, NOTICE_LONG + 5.0, _looked)
+			if _t - _noted > NOTICE_AGAIN and speaking <= 0.0 and _beats.is_empty() and _t > NOTICE_QUIET and (rang.is_empty() or _t - float(rang[-1].t) > NOTICE_QUIET):
+				_noted = _t
+				_beats.append({"at": 0.0, "kind": "notice", "step": SCALE[1]})
+		to_you = -way / maxf(far, 0.01)
+	noticed = lerpf(noticed, want, 1.0 - exp(-(3.0 if want > noticed else 1.2) * dt))
+	(motes.process_material as ParticleProcessMaterial).gravity = to_you * 0.16 * noticed
+	return noticed
+
+# the little candles on the bath's rim feel her go by: their flames lean from her and turn blue at the heart
+const FLAME := Vector3(1.0, 0.48, 0.12)
+const COLD_FLAME := Vector3(0.34, 0.62, 1.0)
+var _flames := []                # {node, at, k}
+func _candles_feel(dt: float) -> void:
+	if _flames.is_empty():
+		var fix: Node = bath.get("mesh_fix") if bath.get("mesh_fix") is Node else null
+		if fix == null:
+			for c in bath.get_children():
+				if c.get("rim_flames") is Array:
+					fix = c
+		if fix == null or fix.rim_flames.is_empty():
+			return
+		for f in fix.rim_flames:
+			_flames.append({"node": f, "at": f.position, "k": 0.0, "set": 0.0})
+	var her := _joint("J_Bip_C_Hips") if root.visible else Vector3(0, -99, 0)
+	for f in _flames:
+		var n: Node3D = f.node
+		var away: Vector3 = n.global_position - her
+		away.y = 0.0
+		var want := (1.0 - smoothstep(0.45, 1.15, away.length())) if her.y > -50.0 else 0.0
+		f.k = lerpf(f.k, want, 1.0 - exp(-2.5 * dt))
+		if absf(f.k - f.set) < 0.004 and f.k < 0.02:
+			continue
+		f.set = f.k
+		n.position = f.at + away.normalized() * 0.009 * f.k * (0.75 + 0.25 * sin(_t * 9.0 + f.at.x * 31.0)) - Vector3(0, 0.003 * f.k, 0)
+		(n.material_override as ShaderMaterial).set_shader_parameter("tint", FLAME.lerp(COLD_FLAME, 0.85 * f.k))
+
 func _answer(dt: float) -> void:
 	var f = _figure()
 	var talking: float = clampf(speaking * 2.0, 0.0, 1.0)
 	var want := 1.0 + 0.11 * sin(_t * 1.5) + 0.04 * sin(_t * 3.7)      # a slow pulse, like breath
 	want += talking * 0.06
+	want += 0.3 * _notice(dt)
 	var pipe = bath.pipe_ritual
 	var smoking: bool = pipe != null and pipe.active
 	var act: String = pipe.acting.doing("wynn") if smoking and pipe.acting != null else ""
@@ -746,5 +809,6 @@ func _process(dt: float) -> void:
 	_dangle()
 	_lay_lap()
 	_answer(dt)
+	_candles_feel(dt)
 	spent += Time.get_ticks_usec() - from
 	frames += 1
