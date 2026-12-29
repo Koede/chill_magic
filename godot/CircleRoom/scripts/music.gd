@@ -95,8 +95,8 @@ func _wing_mood() -> String:
 	if room.mood < 0:
 		return "wrenhaven"
 	var m: String = room.data.moods[room.mood].id
-	if room.id == "garden":
-		m = room.extra.weather if room.extra.weather in ["rain_drizzle", "rain_steady", "rain_storm"] else room.extra.hour
+	if room.court_sky != null:
+		m = room.court_sky.weather if room.court_sky.weather in ["rain_drizzle", "rain_steady", "rain_storm"] else room.court_sky.hour
 	if m in RAINY:
 		return "rain"
 	if m in ["night", "time_night", "time_moon"]:

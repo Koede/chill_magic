@@ -273,6 +273,14 @@ func _ready() -> void:
 	if extra != null:
 		add_child(extra)
 		extra.setup(self)
+	if data.kit == "court" and id != "corvain":      # the hour and the weather in a courtyard (court_sky.gd; the garden's script is one)
+		if extra != null and extra.has_method("both"):
+			court_sky = extra
+		else:
+			court_sky = load("res://scripts/court_sky.gd").new()
+			court_sky.name = "CourtSky"
+			add_child(court_sky)
+			court_sky.setup(self)
 	var start := 0
 	if data.kit == "court":
 		for i in data.moods.size():
@@ -629,8 +637,8 @@ func set_mood(i: int, quiet := false) -> void:
 func _set_mood(i: int, quiet: bool) -> void:
 	mood = i
 	var m: Dictionary = data.moods[i]
-	if extra != null and extra.has_method("both"):      # the garden's hour and weather are two choices
-		m = extra.both(m)
+	if court_sky != null:      # a courtyard's hour and weather are two choices
+		m = court_sky.both(m)
 	_apply_env(m.env)
 	for n in m.lights:
 		set_light(n, m.lights[n])
@@ -648,6 +656,8 @@ func _set_mood(i: int, quiet: bool) -> void:
 	_mood_sky(str(m.id))
 	if extra != null and extra.has_method("mood"):
 		extra.mood(m.id)
+	if court_sky != null and court_sky != extra:
+		court_sky.mood(m.id)
 	if weather != null:
 		weather.chose(data.moods[i].id)
 	if not quiet and m.toast != "":
@@ -666,6 +676,7 @@ const MOOD_SKY := {"time_dawn": [0.35, 0.8], "time_day": [1.0, 0.0], "day": [1.0
 	"work": [1.0, 0.0], "time_golden": [0.0, 1.0], "time_gold": [0.0, 1.0], "gold": [0.0, 1.0], "time_night": [0.0, 0.0], "time_moon": [0.0, 0.0],
 	"night": [0.0, 0.0], "night_embers": [0.0, 0.0], "lamplight": [0.0, 0.0], "fireside": [0.0, 0.0]}
 var sky_from_clock := true
+var court_sky: Node3D = null      # a courtyard's hour and weather (court_sky.gd): its `hour` and `weather` are the moods chosen
 var _sky_wait := 0.0
 
 func _mood_sky(id: String) -> void:
