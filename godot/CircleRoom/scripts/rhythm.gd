@@ -15,6 +15,8 @@ const CATCH := 5.0          # how fast a flame takes (per second)
 const SNUFF := 3.0          # and dies
 const FLAME_REACH := 0.7    # metres from its light to a flame or lit glass that goes dark with it
 const WindowSky := preload("res://scripts/window_sky.gd")
+const WAKE_NEAR := 3.2       # metres: a lamp that is out for the night wakes as you come this near,
+const WAKE_FAR := 5.8        # beginning from here, and sinks again behind you
 const NIGHT_FILL := Color(0.80, 0.86, 1.0)      # what is left between the lamps at night leans to moonlight, so the lamps look warm
 const HEAR := 9.0           # metres: further off, a candle lights or goes out unheard
 
@@ -31,6 +33,7 @@ var _wrote := Color.BLACK
 var _own_e := 1.0            # and its strength: the room's, that slowly followed, and what _bounce last made of it
 var _slow_e := -1.0
 var _wrote_e := -1.0
+var wakes := true           # (the check turns it off to count what the hour alone leaves burning)
 var _phase := ""
 var _last_sound := 0.0
 var _t := 0.0
@@ -108,7 +111,7 @@ static func _strength(l: Light3D) -> float:
 	return l.light_energy * (l.omni_range if l is OmniLight3D else (l.spot_range if l is SpotLight3D else 1.0))
 
 func _record(l: Light3D) -> Dictionary:
-	return {"l": l, "at": 0.0, "out": 0.0, "keep": false, "f": 1.0, "target": 1.0, "base": l.light_energy, "wrote": l.light_energy,
+	return {"wk": 0.0, "l": l, "at": 0.0, "out": 0.0, "keep": false, "f": 1.0, "target": 1.0, "base": l.light_energy, "wrote": l.light_energy,
 		"own": false, "flames": [], "hid": false, "hand": l.get_meta("hand", -1)}
 
 ## the small glowing things of the room: flames, their glow cards, a lantern's lit glass
@@ -174,7 +177,14 @@ func _process(dt: float) -> void:
 	_t += dt
 	var h := hour()
 	var cam := get_viewport().get_camera_3d()
+	var dark := wakes and CastleTime.within(h, float(plan.out), float(plan.dawn)) and cam != null
 	for c in candles:
+		if is_instance_valid(c.l):      # lanterns that light ahead of you and dim behind, once the castle has gone to bed
+			var near := 0.0
+			if dark:
+				var d: Vector3 = c.l.global_position - cam.global_position
+				near = (1.0 - smoothstep(WAKE_NEAR, WAKE_FAR, Vector2(d.x, d.z).length())) if absf(d.y) < 4.5 else 0.0
+			c.wk = move_toward(float(c.wk), near, dt * (1.5 if near > c.wk else 0.45))
 		_tend(c, _want(c, h), dt, cam)
 	for c in hearths:
 		_tend(c, _want_hearth(h), dt, null)
@@ -217,7 +227,7 @@ func _burn() -> float:
 		return 1.0
 	var sum := 0.0
 	for c in candles:
-		sum += float(c.f)
+		sum += maxf(float(c.f), float(plan.wake) * float(c.wk))
 	return sum / candles.size()
 
 func _tend(c: Dictionary, want: float, dt: float, cam: Camera3D) -> void:
@@ -243,9 +253,10 @@ func _tend(c: Dictionary, want: float, dt: float, cam: Camera3D) -> void:
 	else:
 		var k := CATCH if want > c.f else SNUFF
 		c.f = move_toward(float(c.f), want, dt * k)
-	c.wrote = float(c.base) * float(c.f) * float(plan.lamps)
+	var burns := maxf(float(c.f), float(plan.wake) * float(c.wk))
+	c.wrote = float(c.base) * burns * float(plan.lamps)
 	l.light_energy = c.wrote
-	var dark: bool = float(c.f) < 0.05 and not c.own
+	var dark: bool = burns < 0.05 and not c.own
 	if dark != c.hid:
 		c.hid = dark
 		for e in c.flames:
