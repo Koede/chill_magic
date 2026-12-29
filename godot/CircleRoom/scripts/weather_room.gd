@@ -91,7 +91,7 @@ func start(own: int) -> void:
 			Weather.chose(room, room.court_sky.weather)
 	_sig = _signature()
 
-## the look that fits the hour, in a room that goes by the clock and not by the weather: Corvain; Elenwë's room and the
+## the look that fits the hour, in a room that goes by the clock and not by the weather: Corvain; Elenwë's room, the Study and the
 ## kitchen, which opened on a bright morning at ten at night. "" in any other
 func _hour_look() -> String:
 	var h := Weather.hour(room)
@@ -100,6 +100,7 @@ func _hour_look() -> String:
 		"corvain": return Weather.garden_hour(room)
 		"elenwes-room": return "morning" if day else "lamplight"
 		"kitchen": return "morning_bake" if day else "night_embers"
+		"study": return "work" if day else "fireside"
 	return ""
 
 func _weathered() -> bool:
@@ -115,7 +116,7 @@ func chose(mood_id: String) -> void:
 	_sig = _signature()
 
 func _signature() -> String:
-	if room.id in ["kitchen", "elenwes-room"]:      # these go by the hour alone: a change of weather or season leaves the look you chose
+	if room.id in ["kitchen", "elenwes-room", "study"]:      # these go by the hour alone: a change of weather or season leaves the look you chose
 		return _hour_look()
 	var k := Weather.kind(room)
 	var g := _hour_look() if _hour_look() != "" else (Weather.garden_hour(room) if room.court_sky != null else Weather.period(room))
