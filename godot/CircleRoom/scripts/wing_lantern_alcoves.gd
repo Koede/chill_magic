@@ -32,8 +32,11 @@ func setup(r: Node3D) -> void:
 	flush()
 	odd = own_node("the fifth alcove", _odd)
 	odd_light = glow(Vector3(ODD_X, 1.12, 0.3), Color(1.0, 0.68, 0.36), 0.0, 2.6)
-	var x: float = room.player.pos.x if "pos" in room.player else 1.3
-	_set_odd(x < 22.0)
+	_arrived.call_deferred()
+
+## what it is when you walk in depends on the end you walk in by (the castle puts you there after this is set up)
+func _arrived() -> void:
+	_set_odd(not "pos" in room.player or room.player.pos.x < 22.0)
 
 ## the height of the arch's underside `u` from its middle: a low pointed arch
 func _soffit(u: float, half: float) -> float:
