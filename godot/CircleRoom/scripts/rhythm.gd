@@ -28,6 +28,9 @@ var people_away := {}       # resident id -> their figure, while they are in bed
 var quiet := false
 var _by_day := Color.BLACK      # the ambient light's own colour, and what _bounce last made of it
 var _wrote := Color.BLACK
+var _own_e := 1.0            # and its strength: the room's, that slowly followed, and what _bounce last made of it
+var _slow_e := -1.0
+var _wrote_e := -1.0
 var _phase := ""
 var _last_sound := 0.0
 var _t := 0.0
@@ -184,20 +187,25 @@ func _process(dt: float) -> void:
 		_phase = part
 		_first = false
 	_bed(part == "quiet")
-	_bounce(h)
+	_bounce(h, dt)
 
 ## The light that comes from nowhere in particular (the environment's ambient) stands in for daylight thrown round a
 ## room, so it goes with the daylight: whole by day, down to the plan's "bounce" once it is dark outside, and a little
 ## lower still when the candles are out. Without this a white room was as bright at midnight as at noon. Only rooms whose
 ## windows follow the castle's clock: one in a mood that names its hour, and one below ground, keep what they have.
-func _bounce(h: float) -> void:
+func _bounce(h: float, dt: float) -> void:
 	var env = room.get("env")
 	if env == null or not room.get("sky_from_clock") or room.windows.is_empty() or float(plan.bounce) >= 1.0:
 		return
+	if absf(env.ambient_light_energy - _wrote_e) > 0.0001:      # the room's own, or its style's this frame (scripts/styles)
+		_own_e = env.ambient_light_energy
+		_slow_e = _own_e if _slow_e < 0.0 else lerpf(_slow_e, _own_e, 1.0 - exp(-dt / 6.0))
 	var sky := WindowSky.at(h)
-	var least := float(plan.bounce) * (lerpf(0.7, 1.0, _burn()))
 	var light := maxf(sky.day, 0.7 * sky.gold)
-	env.ambient_light_energy = lerpf(least, 1.0, light)
+	var pulse := clampf(_own_e / maxf(_slow_e, 0.01), 0.8, 1.4)      # a style's own swell (the clockwork's at the hour) shows at night too
+	var least := minf(float(plan.bounce) * lerpf(0.7, 1.0, _burn()) * pulse, _own_e)
+	_wrote_e = lerpf(least, _own_e, light)
+	env.ambient_light_energy = _wrote_e
 	if _by_day == Color.BLACK or not env.ambient_light_color.is_equal_approx(_wrote):      # the room's own colour, set afresh
 		_by_day = env.ambient_light_color
 	_wrote = _by_day * NIGHT_FILL.lerp(Color.WHITE, light)

@@ -15,11 +15,11 @@ const MOON := 0.7             # and at full night, clear sky
 const EASE := 2.5             # per second
 
 var room: Node
-var lights := []              # {l: SpotLight3D, k: 0..1 how much of the full energy this window gets}
+var lights := []              # {l: SpotLight3D, k: 0..1 how much of the full energy this window gets, pane: its light goes out with it, or null}
 var sun := 0.0                # what the hour asks for now (before easing), for the checks
 var moon := 0.0
 
-## list: {at: window centre (room-local), dir: unit vector into the room (room-local), w, h}
+## list: {at: window centre (room-local), dir: unit vector into the room (room-local), w, h, pane: only for a pane with a solid wall behind it}
 func setup(r: Node, list: Array) -> void:
 	room = r
 	name = "WindowLight"
@@ -35,12 +35,12 @@ func setup(r: Node, list: Array) -> void:
 		s.spot_range = 9.0
 		s.spot_angle = clampf(rad_to_deg(atan2(maxf(e.w, e.h) * 0.5 + 0.5, 1.0)) * 1.4, 22.0, 42.0)
 		s.spot_attenuation = 0.7
-		s.shadow_enabled = i < SHADOWED
+		s.shadow_enabled = i < SHADOWED and not e.has("pane")
 		s.shadow_blur = 1.2
 		s.light_energy = 0.0
 		s.visible = false
 		s.light_specular = 0.2
-		lights.append({"l": s, "k": 1.0 if i < SHADOWED else 0.45})
+		lights.append({"l": s, "k": 1.0 if i < SHADOWED and not e.has("pane") else 0.45, "pane": e.get("pane")})
 	set_process(not lights.is_empty())
 	_step(10.0)      # a room opens at the right light
 
@@ -72,4 +72,4 @@ func _step(dt: float) -> void:
 		var l: SpotLight3D = e.l
 		l.light_energy = lerpf(l.light_energy, w.energy * e.k, a)
 		l.light_color = l.light_color.lerp(w.colour, a)
-		l.visible = l.light_energy > 0.01
+		l.visible = l.light_energy > 0.01 and (e.pane == null or (is_instance_valid(e.pane) and e.pane.is_visible_in_tree()))
