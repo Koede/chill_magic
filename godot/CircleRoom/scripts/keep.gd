@@ -7,6 +7,7 @@ extends Node
 const PATH := "user://room.cfg"
 const ROOM := "res://main.tscn"
 const BATH := "res://scenes/bath.tscn"
+const WINGS := "res://scenes/wings/%s.tscn"      # a castle room keeps its own lines in the same file (wing_keep.gd)
 const EVERY := 10.0
 const VERSION := 1      # of both save files; one without it is from before 2026-12-03 and loads the same way. Raise it when a saved value changes its meaning
 
@@ -14,7 +15,7 @@ var room: Node            # room.gd or bath.gd
 var left := EVERY
 var off := false
 
-# The first room since the game was started: if you left from the bath, go straight back there. room.gd asks before it
+# The first room since the game was started: if you left from the bath or a castle room, go straight back there. room.gd asks before it
 # builds anything, so nothing in the circle room (a greeting, say) is cut off halfway.
 static func elsewhere(n: Node) -> bool:
 	if Slot.testing(n) or Engine.has_meta("launched"):
@@ -26,7 +27,14 @@ static func elsewhere(n: Node) -> bool:
 	var hearth = f.get_value("circle", "hearth", {})
 	if hearth is Dictionary and hearth.get("candles") is Array and hearth.candles.size() == preload("res://scripts/room_fire.gd").CANDLES.size():
 		Engine.set_meta("hearth", hearth)
-	if f.get_value("game", "scene", ROOM) != BATH:
+	var last = f.get_value("game", "scene", ROOM)
+	var wing = f.get_value("wing", "room", "")
+	if wing is String and wing != "" and last is String and last == WINGS % wing and ResourceLoader.exists(last):
+		Engine.set_meta("launched", true)
+		Engine.set_meta("resume_wing", wing)
+		Slot.change_scene.call_deferred(n, last)
+		return true
+	if not last is String or last != BATH:
 		return false
 	Engine.set_meta("launched", true)
 	Engine.set_meta("resume_bath", true)
