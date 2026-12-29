@@ -18,6 +18,7 @@ func _ready() -> void:
 		return
 	var c: Dictionary = CastleTime.at(self)
 	c.run = false
+	rhythm.wakes = false
 	var plan: Dictionary = rhythm.plan
 	var n: int = rhythm.candles.size()
 	var keep: int = mini(int(plan.keep), n)
@@ -45,6 +46,26 @@ func _ready() -> void:
 	await _at(float(plan.quiet) + 0.5)
 	var awake := folk.filter(func(id): return id in plan.awake)
 	ok("after midnight the people have gone to bed", _people() == awake, [_people(), awake])
+	# a lamp that is out wakes as you come to it, and sinks again when you have gone
+	var out: Array = rhythm.candles.filter(func(e): return float(e.f) < 0.05 and float(e.base) > 0.05 and absf(e.l.global_position.y - room.player.global_position.y) < 4.0)
+	if out.is_empty() or float(plan.wake) <= 0.05 or not room.player is Node3D:
+		skip("a lamp wakes as you pass", "none is out here at this hour")
+	else:
+		var lamp: Dictionary = out[-1]
+		var was: Vector3 = room.player.global_position
+		rhythm.wakes = true
+		room.player.set_process(false)
+		room.player.set_physics_process(false)
+		room.player.global_position = Vector3(lamp.l.global_position.x, was.y, lamp.l.global_position.z)
+		await wait(1.6)
+		var lit: float = lamp.l.light_energy
+		room.player.global_position += Vector3(60, 0, 0)
+		await wait(3.2)
+		ok("a lamp wakes as you pass, and sinks behind you", lit > 0.3 * float(plan.wake) * float(lamp.base) * float(plan.lamps) and lamp.l.light_energy < 0.1 * lit, [lit, lamp.l.light_energy])
+		rhythm.wakes = false
+		room.player.global_position = was
+		room.player.set_process(true)
+		room.player.set_physics_process(true)
 	# you light one yourself in the dark: it stays yours
 	# (one of the room's own lights, which you light through the room: the castle's wall lanterns are not yours to light)
 	var dark: Array = rhythm.candles.filter(func(e): return float(e.target) < 0.5 and room.lights.values().has(e.l))
