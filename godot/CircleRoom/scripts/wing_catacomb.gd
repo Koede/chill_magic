@@ -128,11 +128,33 @@ func tick(dt: float) -> void:
 		s[2].position = at + Vector3(0, -0.15, 0)
 		all_up = all_up and s[3] >= 1.0
 	if all_up and joined.is_empty():
-		for l in LINES:
+		_join()
+
+## line by line, each with its note; and the still ring of water keeps the same cat, so you see it without looking up
+func _join() -> void:
+	var tw := create_tween()
+	for k in LINES.size():
+		var l: Array = LINES[k]
+		for y in [0.0, 1.0]:
 			var a := _star(l[0])
 			var b := _star(l[1])
-			rod(a, b, 0.008, shine("#a8ccff", 1.6), 4)
-			joined.append(airy(get_child(get_child_count() - 1)))
+			if y == 0.0:
+				a.y = 0.05
+				b.y = 0.05
+			rod(a, b, 0.022, shine("#a8ccff", 1.8 if y > 0.0 else 0.9), 6)
+			var line := airy(get_child(get_child_count() - 1)) as MeshInstance3D
+			line.visible = false
+			joined.append(line)
+			tw.parallel().tween_callback(line.show).set_delay(0.0 if y == 0.0 else 0.001)
+		tw.tween_callback(func(): room.sfx("chime", 0, -20.0, 0.75 + k * 0.07))
+		tw.tween_interval(0.35)
+	for i in STARS.size():
+		for y in [_star(i).y, 0.05]:
+			var p := _star(i)
+			p.y = y
+			var halo := airy(ball(0.2, p, _halo(), 1.0 if y > 1.0 else 0.04, 16)) as MeshInstance3D
+			airy(ball(0.05, p, shine("#e8f2ff", 2.2 if y > 1.0 else 1.3), 1.0 if y > 1.0 else 0.15, 10))
+			joined.append(halo)
 
 func script_of_uses() -> Array:
 	return spots.keys().map(func(i): return [i, 4.0])
