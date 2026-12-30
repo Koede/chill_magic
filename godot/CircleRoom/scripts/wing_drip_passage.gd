@@ -45,10 +45,12 @@ func _teeth() -> void:
 		else:
 			cyl(base, tip, h, Vector3(x, h / 2.0, z), m, 7)
 	# swollen rock along the walls, so the way is never straight
+	var rough := mat("#35453f", 0.85)
 	for k in 70:
 		var s := -1.0 if k % 2 else 1.0
-		var b := ball(rng.randf_range(0.16, 0.38), Vector3(rng.randf_range(0.6, 17.4), rng.randf_range(0.1, 2.1), 0.6 + s * 0.72), stone, rng.randf_range(0.6, 1.3), 7)
+		var b := ball(rng.randf_range(0.16, 0.38), Vector3(rng.randf_range(0.6, 17.4), rng.randf_range(0.1, 2.1), 0.6 + s * 0.72), rough, rng.randf_range(0.6, 1.3), 14)
 		b.scale.z = 0.55
+		b.rotation.x = rng.randf_range(-0.4, 0.4)
 
 func _worms() -> void:
 	var thread := shine("#2a6a62", 0.5)

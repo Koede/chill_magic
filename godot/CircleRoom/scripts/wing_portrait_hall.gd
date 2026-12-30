@@ -62,6 +62,9 @@ func setup(r: Node3D) -> void:
 	_cornice_and_beams()
 	_windows()
 	_portraits()
+	for i in room.labels.size():      # you look at them where the cat hangs, not at the bare panelling the export left it on
+		if str(room.labels[i]) == "look at the portraits":
+			room.data.ix[i].pos = [PORTRAITS[3][0], 1.9, 0.66]
 	_life()
 	_lamps()
 	_runner()

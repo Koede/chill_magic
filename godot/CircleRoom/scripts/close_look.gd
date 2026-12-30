@@ -50,6 +50,8 @@ func used(i: int, step: Dictionary) -> void:
 		return
 	entry = table[label]
 	target = me.thing_pos(i)
+	if entry.size() > 3:      # [x, y, z]: the very spot, where the thing's own is off it
+		target = Vector3(entry[3][0], entry[3][1], entry[3][2])
 	if target == Vector3.ZERO:
 		return
 	home = me.position
@@ -177,6 +179,9 @@ func _give() -> void:
 			sfx_soft("castle/beam_creak_1", -12.0, 1.4)
 			var toward := (me.position - at).normalized()
 			var across := toward.cross(Vector3.UP).normalized() * 0.03
+			if entry.size() > 3:      # a painted eye on a wall that looks +z: the closed one opens over the paint
+				_painted_eye(at)
+				return
 			for s in [-1.0, 1.0]:
 				var eye := _bit(0.011, _mat(Color("ffd86b"), 3.0))
 				eye.position = at + toward * 0.08 + across * s
@@ -251,6 +256,24 @@ func _give() -> void:
 					_fly(_bit(0.015, _mat(Color("fff2b0"), 5.0)), far_, far_, 0.0, 0.35, 0.0, 2.0))
 		"wave":
 			sfx_soft("chime", -14.0, 1.4)
+
+## amber, with a slit: it opens, blinks once, and shuts again
+func _painted_eye(at: Vector3) -> void:
+	var eye := Node3D.new()
+	add_child(eye)
+	eye.position = at
+	var iris := _bit(0.036, _mat(Color("ffb21e"), 1.3), Vector3(1.0, 0.8, 0.12))
+	iris.reparent(eye, false)
+	iris.position = Vector3.ZERO
+	var slit := _bit(0.026, _mat(Color("140a02"), 0.0), Vector3(0.24, 1.0, 0.12))
+	slit.reparent(eye, false)
+	slit.position = Vector3(0, 0, 0.006)
+	eye.scale.y = 0.02
+	var tw := eye.create_tween()
+	for step in [[1.0, 0.5, 1.1], [0.05, 0.1, 0.0], [1.0, 0.12, 1.6], [0.02, 0.6, 0.0]]:
+		tw.tween_property(eye, "scale:y", step[0], step[1])
+		tw.tween_interval(step[2] + 0.001)
+	tw.tween_callback(eye.queue_free)
 
 func _rand(r: float) -> Vector3:
 	return Vector3(randf_range(-r, r), randf_range(-r, r), randf_range(-r, r))
