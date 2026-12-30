@@ -3,7 +3,7 @@ extends "res://scripts/passage_kit.gd"
 ## sea windows lay bars of light across the floor, and a wind cord at each end lets the whole sea wind in: the sails
 ## swing one after another, the harp of brass pipes rings, and a paper boat comes sailing down with something written in it.
 
-const SAILS := ["#27506e", "#a8462e", "#e2d4b0", "#2e6a5a", "#c08a34"]
+const SAILS := ["#3a7a9e", "#a8462e", "#e2d4b0", "#2e6a5a", "#c08a34"]
 const WINDOWS := [6.0, 18.5, 29.0, 35.0]
 const NOTES := [
 	"Written on the boat: \"Low tide at six. Meet me where the corridor bends (it will).\"",
@@ -21,6 +21,8 @@ var boat_t := -1.0
 var boats := 0
 var boat_thing := -1
 var rest := 0.0
+var sea: ShaderMaterial
+var fleet: Array = []      # [boat, how far off it starts, speed, lane, phase, size]
 var bars: ShaderMaterial      # the slanting light, as strong as the day is
 var days: Array = []          # [light, its strength at noon]
 
@@ -34,6 +36,7 @@ func setup(r: Node3D) -> void:
 	_light_bars()
 	_harp()
 	_boat()
+	_sea()
 	for x in [3.6, 36.4]:
 		_cord(x)
 
@@ -44,18 +47,25 @@ render_mode cull_disabled;
 uniform vec3 cloth : source_color;
 uniform float swing = 0.0;
 uniform float own = 0.0;
+uniform float day = 1.0;
 void vertex() {
 	float down = 0.5 - VERTEX.y / 1.7;
-	float w = sin(TIME * 1.1 + own + VERTEX.z * 2.0) * 0.05 + swing * (0.75 + 0.2 * sin(TIME * 7.0 + VERTEX.z * 5.0 + own));
-	VERTEX.x += w * down * down + sin(VERTEX.z * 7.0) * 0.025;
-	VERTEX.y += abs(w) * down * down * 0.4;
-	if (down > 0.99) { VERTEX.y += abs(VERTEX.z) * 0.28; }
+	float below = down * 1.7;                                   // how far under its yard
+	float blown = swing * (1.15 + 0.12 * sin(TIME * 9.0 + VERTEX.z * 5.0 + own));
+	float a = blown * sqrt(down);                               // the hem flies highest
+	float belly = sin(down * 3.14159) * (0.16 + 0.05 * sin(TIME * 1.1 + own)) * (1.0 - 0.6 * UV.x * UV.x);
+	VERTEX.y = 0.85 - below * cos(a);
+	VERTEX.x += below * sin(a) + belly + sin(VERTEX.z * 7.0) * 0.025;
+	if (down > 0.99) { VERTEX.y += abs(VERTEX.z) * 0.3; }
 }
 void fragment() {
 	float stripe = step(0.72, fract(UV.y * 3.0));
-	ALBEDO = mix(cloth, cloth * 0.55 + vec3(0.18), stripe * 0.6);
+	float fold = 0.78 + 0.22 * sin(UV.x * 17.0 + sin(UV.y * 4.0 + own));
+	vec3 c = mix(cloth, cloth * 0.45 + vec3(0.35, 0.3, 0.22), stripe * 0.6) * fold;
+	ALBEDO = c;
 	ROUGHNESS = 0.95;
-	BACKLIGHT = cloth * 0.4;
+	// the sea light comes through the canvas, even on the dark ones
+	EMISSION = (c + vec3(0.04, 0.035, 0.03)) * (0.12 + 0.3 * day + abs(swing) * 0.45) * (0.55 + 0.45 * UV.y);
 }"""
 	var rope := mat("#8a7450", 0.9)
 	var x := 3.0
@@ -64,17 +74,17 @@ void fragment() {
 		var z := 1.64 + (0.62 if k % 2 else -0.62)
 		var q := PlaneMesh.new()
 		q.orientation = PlaneMesh.FACE_X
-		q.size = Vector2(1.45, 1.7)
+		q.size = Vector2(1.25, 1.7)
 		q.subdivide_width = 12
 		q.subdivide_depth = 14
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		m.set_shader_parameter("cloth", Color(SAILS[k % SAILS.size()]))
 		m.set_shader_parameter("own", k * 1.9)
-		airy(_mesh(q, m, Vector3(x, 3.02, z)))
-		rod(Vector3(x, 3.9, z - 0.8), Vector3(x, 3.9, z + 0.8), 0.028, mat("#5a3c22"), 6)
+		airy(_mesh(q, m, Vector3(x, 2.88, z)))
+		rod(Vector3(x, 3.76, z - 0.7), Vector3(x, 3.76, z + 0.7), 0.028, mat("#5a3c22"), 6)
 		for s in [-0.7, 0.7]:
-			rod(Vector3(x, 3.9, z + s), Vector3(x, 4.38, z + s * 0.6), 0.007, rope, 4)
+			rod(Vector3(x, 3.76, z + s * 0.85), Vector3(x, 4.38, z + s * 0.6), 0.007, rope, 4)
 		sails.append([m, x])
 		x += 2.8
 		k += 1
@@ -140,6 +150,7 @@ func _boat() -> void:
 	boat = airy(Node3D.new()) as Node3D
 	add_child(boat)
 	var paper := mat("#f2ead6", 0.9)
+	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bow := Vector3(0.24, 0.12, 0)
@@ -154,6 +165,63 @@ func _boat() -> void:
 	airy(_mesh(st.commit(), paper)).reparent(boat, false)
 	boat.visible = false
 
+## the sea comes in with the wind: water-light runs down the flags and a regatta of paper boats rides it
+func _sea() -> void:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float from_x = 0.0;
+uniform float front = -1.0;
+varying vec3 at;
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float net(vec2 p) {
+	for (int i = 1; i < 4; i++) {
+		p += vec2(sin(p.y * 1.3 + TIME * 1.7 + float(i)), cos(p.x * 1.1 - TIME * 1.3)) * 0.55;
+	}
+	return pow(1.0 - abs(sin(p.x) * sin(p.y)), 7.0);
+}
+void fragment() {
+	float behind = front - abs(at.x - from_x);
+	float wet = step(0.0, behind) * exp(-max(behind - 6.0, 0.0) / 14.0);
+	float crest = exp(-behind * behind * 0.8);                  // the white edge of the wave
+	float banks = smoothstep(0.0, 0.45, UV.y) * smoothstep(1.0, 0.55, UV.y);
+	float l = net(vec2(at.x + (at.x > from_x ? TIME : -TIME) * 1.5, at.z) * 3.2);
+	ALBEDO = (vec3(0.04, 0.2, 0.26) * wet + vec3(0.35, 0.85, 0.8) * l * wet * 0.55 + vec3(0.8, 0.95, 1.0) * crest * 0.6) * (0.35 + 0.65 * banks);
+}"""
+	sea = ShaderMaterial.new()
+	sea.shader = sh
+	var q := PlaneMesh.new()
+	q.size = Vector2(39.0, 2.7)
+	airy(_mesh(q, sea, Vector3(20.0, 0.075, 1.64)))
+	var hull: MeshInstance3D = boat.get_child(0)
+	for k in 18:
+		var b := airy(Node3D.new()) as Node3D
+		add_child(b)
+		var m := MeshInstance3D.new()
+		m.mesh = hull.mesh
+		m.material_override = mat(["#f2ead6", "#f2ead6", "#e8b8a8", "#b8d4e0", "#f0d890"][k % 5], 0.9)
+		m.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.material_override.emission_enabled = true
+		m.material_override.emission = m.material_override.albedo_color * 0.35
+		b.add_child(m)
+		b.visible = false
+		fleet.append([b, 6.0 + k * 1.3, rng.randf_range(2.8, 4.4), rng.randf_range(0.8, 2.45), rng.randf() * TAU, rng.randf_range(1.5, 2.4)])
+
+## each boat rides in from far off, then lifts off the water by your feet and spins away up into the vault
+func _sail_fleet() -> void:
+	var way := 1.0 if gust_from < 20.0 else -1.0
+	sea.set_shader_parameter("from_x", gust_from)
+	sea.set_shader_parameter("front", gust_t * 11.0 if gust_t >= 0.0 else -1.0)
+	for b in fleet:
+		var d: float = b[1] - b[2] * maxf(gust_t - 0.6, 0.0)      # still to come, along the corridor
+		var up := clampf((2.6 - d) / 3.0, 0.0, 1.0)
+		var x: float = gust_from + way * maxf(d, 2.6 - up * 1.2)
+		var n: Node3D = b[0]
+		n.visible = gust_t > 0.6 and up < 1.0 and x > 0.6 and x < 39.4
+		n.position = Vector3(x, 0.08 + absf(sin(gust_t * 3.0 + b[4])) * 0.07 + up * up * 3.4, b[3] + sin(gust_t * 1.6 + b[4]) * 0.18)
+		n.rotation = Vector3(sin(gust_t * 4.0 + b[4]) * 0.2 + up * 5.0, (PI if way > 0.0 else 0.0) + sin(gust_t * 2.0 + b[4]) * 0.3 + up * 7.0, 0.0)
+		n.scale = Vector3.ONE * b[5] * (1.0 - up * 0.7)
+
 func _wind(x: float) -> void:
 	if gust_t >= 0.0:
 		return
@@ -162,7 +230,7 @@ func _wind(x: float) -> void:
 	for p in pipes:
 		p[2] = false
 	room.sfx("../window_rattle_gust", 0, -12.0, 0.9)
-	room.say("The cord gives, and somewhere a shutter opens on the whole sea.", 3.0)
+	room.say("The cord gives, a shutter opens on the whole sea, and the sea comes in to look.", 4.0)
 	# the boat comes from the far end and grounds near you
 	boat_t = 0.0
 	boat.visible = true
@@ -181,17 +249,20 @@ func _by_day() -> void:
 	for e in days:
 		e[0].light_energy = e[1] * day
 		e[0].visible = day > 0.01
+	for e in sails:
+		e[0].set_shader_parameter("day", day)
 	if bars != null:
 		bars.set_shader_parameter("day", day * day)
 
 func tick(dt: float) -> void:
 	_by_day()
+	_sail_fleet()
 	if gust_t >= 0.0:
 		gust_t += dt
 		var front := gust_t * 8.0
 		for s in sails:
 			var since: float = front - absf(s[1] - gust_from)
-			var a := 0.0 if since < 0.0 else exp(-since / 14.0) * clampf(since / 2.0, 0.0, 1.0)
+			var a := 0.0 if since < 0.0 else exp(-since / 36.0) * clampf(since / 1.5, 0.0, 1.0)
 			s[0].set_shader_parameter("swing", a * (1.0 if gust_from < 20.0 else -1.0))
 		for i in pipes.size():
 			var p: Array = pipes[i]

@@ -457,7 +457,12 @@
 "look at the portraits": [
 "near",
 "eye",
-"The cat has opened the other one."
+"The cat has opened the other one.",
+[
+17.31,
+2.568,
+0.02
+]
 ],
 "Read the recipe book": [
 "near",
