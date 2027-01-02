@@ -21,20 +21,20 @@ var sky := [Color(0, 0, 0), Color(0, 0, 0), Color(0, 0, 0)]      # up, side, dow
 var tail := 1.0
 var least := 0.22               # of the room's own fill light, let in wherever there is space for it: no corner is ever pitch black
 var brightest := 12.0
+var peek := 0                   # the self-check's question to the tracer (trace_check.gd)
 var frames := 0                 # traced so far in this room
 var out: Array[Texture2DRD] = []
 
 var _sh := {}
 var _pipe := {}
 var _sbt: RID
-var _ranges := []
+var lands := 0                  # the one stage that runs where a ray lands, as the room's pieces have to name it
 var _size := Vector2i.ZERO
 var _tex := {}
 var _ubo: RID
 var _seen_ubo: RID
 var _near: RID
 var _smooth: RID
-var _white: RID
 var _found: RID
 var _asking := false
 var wants := Vector2i.ZERO      # the size this view is really drawn at
@@ -65,16 +65,12 @@ func _init() -> void:
 		_pipe[k] = rd.compute_pipeline_create(_sh[k])
 	var s := RDPipelineShader.new()
 	s.shader = _sh.trace
-	var solid := RDHitGroup.new()
-	solid.closest_hit_shader = s
-	var cut := RDHitGroup.new()
-	cut.closest_hit_shader = s
-	cut.any_hit_shader = s
-	_pipe.trace = rd.raytracing_pipeline_create([s], [s], [solid, cut], 1)
-	_sbt = rd.hit_sbt_create(_pipe.trace, 8)
-	for i in 2:
-		_ranges.append(rd.hit_sbt_range_alloc(_sbt, 1))
-		rd.hit_sbt_range_update(_sbt, _ranges[i], 0, PackedInt32Array([i]))
+	var land := RDHitGroup.new()
+	land.closest_hit_shader = s
+	_pipe.trace = rd.raytracing_pipeline_create([s], [s], [land], 1)
+	_sbt = rd.hit_sbt_create(_pipe.trace, 1)
+	lands = rd.hit_sbt_range_alloc(_sbt, 1)
+	rd.hit_sbt_range_update(_sbt, lands, 0, PackedInt32Array([0]))
 	_ubo = rd.uniform_buffer_create(240)
 	_seen_ubo = rd.uniform_buffer_create(208)
 	_found = rd.storage_buffer_create(16)
@@ -87,8 +83,6 @@ func _init() -> void:
 	st.repeat_u = RenderingDevice.SAMPLER_REPEAT_MODE_REPEAT
 	st.repeat_v = RenderingDevice.SAMPLER_REPEAT_MODE_REPEAT
 	_smooth = rd.sampler_create(st)
-	_white = _texture(Vector2i(1, 1), RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM)
-	rd.texture_clear(_white, Color.WHITE, 0, 1, 0, 1)
 	for g in 3:
 		out.append(Texture2DRD.new())
 
@@ -107,16 +101,13 @@ func ease() -> bool:
 func works() -> bool:
 	return _sbt.is_valid()
 
-func ranges() -> Array:
-	return _ranges
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and rd != null:
 		for t in out:
 			t.texture_rd_rid = RID()
 		for k in _tex:
 			rd.free_rid(_tex[k])
-		for r in [_sbt, _pipe.get("trace", RID()), _pipe.get("settle", RID()), _pipe.get("smooth", RID()), _pipe.get("fit", RID()), _pipe.get("measure", RID()), _sh.get("trace", RID()), _sh.get("settle", RID()), _sh.get("smooth", RID()), _sh.get("fit", RID()), _sh.get("measure", RID()), _found, _ubo, _seen_ubo, _near, _smooth, _white]:
+		for r in [_sbt, _pipe.get("trace", RID()), _pipe.get("settle", RID()), _pipe.get("smooth", RID()), _pipe.get("fit", RID()), _pipe.get("measure", RID()), _sh.get("trace", RID()), _sh.get("settle", RID()), _sh.get("smooth", RID()), _sh.get("fit", RID()), _sh.get("measure", RID()), _found, _ubo, _seen_ubo, _near, _smooth]:
 			if r.is_valid():
 				rd.free_rid(r)
 
@@ -175,13 +166,9 @@ func _room_set() -> RID:
 		return _set0
 	if rd.uniform_set_is_valid(_set0):
 		rd.free_rid(_set0)
-	var pics := []
-	for i in Scene.TEX:
-		pics.append(_smooth)
-		pics.append(scene.pictures[i] if i < scene.pictures.size() and rd.texture_is_valid(scene.pictures[i]) else _white)
 	var b := RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
 	_set0 = rd.uniform_set_create([_u(RenderingDevice.UNIFORM_TYPE_ACCELERATION_STRUCTURE, 0, [scene.tlas]), _u(b, 1, [scene.insts_buf]), _u(b, 2, [scene.mats_buf]), _u(b, 3, [scene.index_buf]),
-		_u(b, 4, [scene.norm_buf]), _u(b, 5, [scene.uv_buf]), _u(b, 6, [scene.lamp_buf]), _u(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE, 7, pics), _u(RenderingDevice.UNIFORM_TYPE_UNIFORM_BUFFER, 8, [_ubo])], _sh.trace, 0)
+		_u(b, 4, [scene.norm_buf]), _u(b, 5, [scene.uv_buf]), _u(b, 6, [scene.lamp_buf]), _u(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE, 7, [_smooth, scene.stack]), _u(RenderingDevice.UNIFORM_TYPE_UNIFORM_BUFFER, 8, [_ubo])], _sh.trace, 0)
 	_set0_stamp = scene.stamp
 	return _set0
 
@@ -205,8 +192,9 @@ func _render_callback(_kind: int, data: RenderData) -> void:
 	var s := _traced()
 	var far := frames == 0 or cam.origin.distance_to(_was_cam.origin) > 1.5      # put somewhere else: nothing to remember
 	var f := PackedFloat32Array(_mat4(cam) + [lens.x, lens.y, lens.z, lens.w, p.z.z, p.w.z, half, 2.0 * half / (absf(p.y.y) * _size.y),
-		sky[0].r, sky[0].g, sky[0].b, tail, sky[1].r, sky[1].g, sky[1].b, least, sky[2].r, sky[2].g, sky[2].b, 0.0, fill.r, fill.g, fill.b, brightest]).to_byte_array()
+		sky[0].r, sky[0].g, sky[0].b, tail, sky[1].r, sky[1].g, sky[1].b, least, sky[2].r, sky[2].g, sky[2].b, peek, fill.r, fill.g, fill.b, brightest]).to_byte_array()
 	f.append_array(PackedInt32Array([s.x, s.y, _size.x, _size.y, _turn, scene.lamp_count, bounces, 1]).to_byte_array())
+	f.append_array(PackedFloat32Array([1.0 if scene.lace else 0.0]).to_byte_array())
 	f.resize(240)
 	rd.buffer_update(_ubo, 0, f.size(), f)
 	var g := PackedFloat32Array(_mat4(cam) + _mat4(_was_cam.affine_inverse()) + [lens.x, lens.y, lens.z, lens.w, _was_lens.x, _was_lens.y, _was_lens.z, _was_lens.w, p.z.z, p.w.z, 0.0, 0.0]).to_byte_array()

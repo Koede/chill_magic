@@ -1,8 +1,7 @@
 // What the tracer knows of a room (scripts/path_scene.gd fills these) and the sums every stage shares.
-#define TEX 384
 
 struct Inst { uint first_index; uint first_vertex; uint mat; float density; vec4 tint; };          // density: how many times the picture repeats in a metre
-struct Mat { vec4 albedo; vec4 glow /* .a - 1: how many times brighter it is as a light than as a picture (0 = its light is a lamp's already) */; vec4 uv_scale; vec4 uv_offset; ivec4 tex; };                     // albedo.a: cut-out level (0 = solid). uv_scale.w: 1 = three-way mapping from the world. tex: colour, glow
+struct Mat { vec4 albedo; vec4 glow /* .a - 1: how many times brighter it is as a light than as a picture (0 = its light is a lamp's already) */; vec4 uv_scale; vec4 uv_offset; ivec4 tex; };                     // albedo.a: cut-out level (0 = solid). uv_scale.w: 1 = three-way mapping from the world. tex: colour, glow (which sheet of the stack, -1 none)
 struct Lamp { vec4 at_range; vec4 colour_kind; vec4 dir_cone; vec4 fall; };                          // kind 0 round, 1 cone, 2 sun, 3 window (its half sides in dir_cone and fall, its area in at_range.w). fall: decay, cone decay, size, shadow stops this far from it
 
 layout(set = 0, binding = 0) uniform accelerationStructureEXT tlas;
@@ -12,17 +11,18 @@ layout(set = 0, binding = 3, std430) restrict readonly buffer Index { uint index
 layout(set = 0, binding = 4, std430) restrict readonly buffer Norms { float norms[]; };
 layout(set = 0, binding = 5, std430) restrict readonly buffer Uvs { float uvs[]; };
 layout(set = 0, binding = 6, std430) restrict readonly buffer Lamps { Lamp lamps[]; };
-layout(set = 0, binding = 7) uniform sampler2D tex[TEX];
+layout(set = 0, binding = 7) uniform sampler2DArray tex;      // every picture in the room on one stack of sheets, laid there as square roots (stack.glsl): a ray may look at any of them. A list of pictures of their own would need a feature of the card that Godot 4.7 never turns on, and a real card then shows some rays the wrong picture
 layout(set = 0, binding = 8, std140) uniform Frame {
 	mat4 cam;              // camera to world
 	vec4 lens;             // P00, P11, P20, P21
 	vec4 lens_z;           // P22, P32, one traced pixel for how many across, metres one traced pixel covers at 1 m
 	vec4 sky_up;           // what a ray that leaves the room sees: overhead, .w = how much of the room's own fill light ends a path
 	vec4 sky_side;         // .w = how much of it is let in anyway
-	vec4 sky_down;
+	vec4 sky_down;         // .w = the self-check's question, 0 in play
 	vec4 fill;             // the room's fill light (what bounces past the last one traced), .w = brightest a single sample may be
 	ivec4 size;            // traced size, full size
 	ivec4 count;           // frame, lamps, bounces, 1 = lamps without a shadow map are traced too
+	float lace;            // 1 = there are leaves or lace in the room
 } fr;
 
 struct Hit { float t; vec3 n; vec3 albedo; vec3 glow; float spread; };      // spread: in, how wide the ray has grown (radians); out, how many times brighter it is as a light than as a picture

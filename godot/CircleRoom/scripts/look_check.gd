@@ -49,6 +49,8 @@ func _run() -> void:
 			"" if look.reader == null else "   rays ready after %.1f s, longest frame then %.0f ms, %d bounces at 1/%d" % [opened, worst, look.effect.bounces, look.effect.half]])
 		lines.append("        first turn: %d frames over 50 ms, longest %s ms; shaders made ready %s" % [cold.ms.filter(func(x): return x > 50.0).size(), ", ".join(cold.ms.slice(-4).map(func(x): return str(roundi(x)))), cold.made])
 		lines.append("        on the card, ms: " + ", ".join(warm.parts.slice(0, 14).map(func(x): return "%s %.2f" % [x[0], x[1]])))
+	if "--costs" in OS.get_cmdline_user_args():
+		lines.append_array(await _costs())
 	for l in lines:
 		print("LOOK ", l)
 	var f := FileAccess.open("%s/look_%s.txt" % [out, room], FileAccess.WRITE)
@@ -60,6 +62,60 @@ func _frame() -> float:
 	var a := Time.get_ticks_usec()
 	await get_tree().process_frame
 	return (Time.get_ticks_usec() - a) / 1000.0
+
+## which scripts cost the most, at Low: each one's nodes are stopped in turn and the frame measured without them; then all of
+## them, then the animations and bones too, and last with nothing of the room drawn
+func _costs() -> Array:
+	Settings.values.quality = 0
+	Settings.apply_quality(get_tree().current_scene)
+	await get_tree().create_timer(2.0).timeout
+	var base: float = await _middle(90)
+	var by := {}
+	for n in get_tree().root.find_children("*", "", true, false):
+		if n != self and n.get_script() != null and (n.is_processing() or n.is_physics_processing()):
+			by.get_or_add(n.get_script().resource_path.get_file(), []).append(n)
+	var rows := []
+	for k in by:
+		var live: Array = by[k].filter(func(n): return is_instance_valid(n) and n.is_processing())
+		for n in live:
+			n.set_process(false)
+		rows.append([k, base - await _middle(20), live.size()])
+		for n in live:
+			if is_instance_valid(n):
+				n.set_process(true)
+	rows.sort_custom(func(a, b): return a[1] > b[1])
+	var l := ["a frame at Low %.2f ms; without one script it is shorter by: %s" % [base, ", ".join(rows.slice(0, 14).map(func(r): return "%s x%d %.2f" % [r[0], r[2], r[1]]))]]
+	var all := []
+	for k in by:
+		all.append_array(by[k].filter(func(n): return is_instance_valid(n) and n != Settings.look_after))
+	for n in all:
+		n.process_mode = Node.PROCESS_MODE_DISABLED
+	l.append("with no scripts %.2f ms" % await _middle(60))
+	for s in get_tree().root.find_children("*", "SubViewport", true, false):
+		if s.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			l.append("  a view of its own: %s %s" % [s.get_path(), s.size])
+			s.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	l.append("and no views of their own %.2f ms" % await _middle(60))
+	get_tree().current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	l.append("and nothing of the room moving %.2f ms" % await _middle(60))
+	for n in get_tree().root.find_children("*", "Light3D", true, false):
+		n.shadow_enabled = false
+	l.append("and no shadows %.2f ms" % await _middle(60))
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		n.visible = false
+	l.append("and no words on the glass %.2f ms" % await _middle(60))
+	get_viewport().disable_3d = true
+	l.append("and no room %.2f ms" % await _middle(60))
+	return l
+
+func _middle(n: int) -> float:
+	var ms := []
+	for i in 4:
+		await get_tree().process_frame
+	while ms.size() < n:
+		ms.append(await _frame())
+	ms.sort()
+	return ms[n / 2]
 
 ## once round on the spot: every frame's length (shortest first), what the card spent them on, and what was made ready
 func _turn(vp: Viewport) -> Dictionary:

@@ -35,6 +35,7 @@ var _had := {}                  # the room's own corner shading and bounce, to p
 var _on := 0.0
 var _gain := -1.0
 var _slow := 0.0
+var hold := false               # the self-check's: everything on but the traced light itself (trace_check.gd)
 
 func _ready() -> void:
 	name = "RenderLook"
@@ -42,6 +43,8 @@ func _ready() -> void:
 	process_priority = 1100
 	if "--looktest" in OS.get_cmdline_user_args():
 		add_child(load("res://scripts/look_check.gd").new())
+	if "--tracetest" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/trace_check.gd").new())
 
 ## whether this card can follow rays in hardware
 static func traces() -> bool:
@@ -63,6 +66,10 @@ func _process(dt: float) -> void:
 		apply(want)
 	if reader != null:
 		_follow(dt)
+
+## is the room you are in drawn as it will stay? (loading.gd keeps its card up until then)
+func settled() -> bool:
+	return scene == get_tree().current_scene and (reader == null or reader.ready_to_trace and _on >= 1.0)
 
 ## one level of TIERS, on the window and the room in it. From the settings, and by itself in every new room
 func apply(q: int) -> void:
@@ -126,8 +133,8 @@ func _start() -> void:
 	_follow_fill()
 	RenderingServer.global_shader_parameter_set("path_k", Vector4(0.0, 1.0, 1.0, 1.0))
 	reader = load(PATH_SCENE).new()
+	reader.lands = effect.lands
 	scene.add_child(reader)
-	reader.ranges = effect.ranges()
 	reader.setup(scene)
 	effect.scene = reader
 	effect.frames = 0
@@ -194,7 +201,7 @@ func _follow(dt: float) -> void:
 		var g := clampf((c.r * 0.25 + c.g * 0.5 + c.b * 0.25) * 0.9 / maxf(effect.brightness, 1e-4), GAIN[0], GAIN[1])
 		_gain = g if _gain < 0.0 or _on < 0.5 else lerpf(_gain, g, 1.0 - exp(-USED * dt))
 	var k := maxf(_gain, 1.0)
-	RenderingServer.global_shader_parameter_set("path_k", Vector4(_on, k, sqrt(k), maxf(SHOULDER[0], SHOULDER[1] * (effect.fill.r + effect.fill.g * 2.0 + effect.fill.b) * 0.25)))
+	RenderingServer.global_shader_parameter_set("path_k", Vector4(_on if not hold else 0.0, k, sqrt(k), maxf(SHOULDER[0], SHOULDER[1] * (effect.fill.r + effect.fill.g * 2.0 + effect.fill.b) * 0.25)))
 	RenderingServer.global_shader_parameter_set("path_eye", Vector4(cam.global_position.x, cam.global_position.y, cam.global_position.z, 0.6))
 
 func _notification(what: int) -> void:

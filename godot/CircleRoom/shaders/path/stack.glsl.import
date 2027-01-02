@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://2si6bsfa7d7e"
+path="res://.godot/imported/stack.glsl-fec76a15c45bd72cb89d116f72a8f0bc.res"
+
+[deps]
+
+source_file="res://shaders/path/stack.glsl"
+dest_files=["res://.godot/imported/stack.glsl-fec76a15c45bd72cb89d116f72a8f0bc.res"]
+
+[params]
+

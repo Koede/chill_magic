@@ -51,6 +51,7 @@ const Plain := preload("res://scripts/path_plain.gd")
 
 static var _made := {}         # the shader's own text -> [the copy, the plain one]: the same few dozen come up again in every room
 static var _taken := {}        # Material -> [which shader it had: RID or switches, whether it has a copy, the copy, its own]
+static var fresh := 0          # copies made so far: the card needs a moment for each new one (path_scene.gd makes one a frame)
 static var _not_ours := {}     # the shaders a ShaderMaterial brought itself
 static var _new := []          # taken just now: put on once more a moment later, for the engine sets a new material's own shader at the end of the frame
 
@@ -128,6 +129,7 @@ static func _copy(m: Material) -> Array:
 			own = RenderingServer.shader_create()
 			RenderingServer.shader_set_code(own, code)
 	_made[code] = [to, own]
+	fresh += 1 if to.is_valid() else 0
 	return _made[code]
 
 ## a shader's text with Godot's own fill light left out and the traced light put in; "" when it is not one that takes it

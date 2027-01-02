@@ -1,7 +1,11 @@
 #[raygen]
 #version 460
 #extension GL_EXT_ray_tracing : enable
+#include "path_met.glslinc"
 #include "path_common.glslinc"
+// Everything about the room is looked up here, in the stage the rays are sent from, and the one that runs where a ray
+// lands (at the end of this file) says only which triangle it was. Godot 4.7.1 tells the card that the buffers are not
+// for that stage, and a real card (NVIDIA's) then gives it nonsense: coloured blocks and black patches all over the room.
 
 layout(set = 1, binding = 0) uniform sampler2D depth_tex;
 layout(set = 1, binding = 1) uniform sampler2D normal_tex;
@@ -10,7 +14,8 @@ layout(set = 1, binding = 3, rgba16f) uniform restrict writeonly image2D out_b; 
 layout(set = 1, binding = 4, rgba16f) uniform restrict writeonly image2D out_s;       // mirrored light, how far it came
 layout(set = 1, binding = 5, rgba32f) uniform restrict writeonly image2D out_g;       // guide: distance, flat normal (octahedral, packed), roughness, mapped normal (packed)
 
-layout(location = 0) rayPayloadEXT Hit hit;
+Hit hit;
+layout(location = 0) rayPayloadEXT Met met;
 
 const float PI = 3.14159265;
 uint seed;
@@ -22,6 +27,75 @@ bool broken(vec3 c) { return any(equal(floatBitsToUint(c) & 0x7f800000u, uvec3(0
 vec2 oct(vec3 n) { n /= abs(n.x) + abs(n.y) + abs(n.z); vec2 o = n.z >= 0.0 ? n.xy : (1.0 - abs(n.yx)) * mix(vec2(-1.0), vec2(1.0), greaterThanEqual(n.xy, vec2(0.0))); return o; }
 float pack(vec3 n) { vec2 o = round((oct(n) * 0.5 + 0.5) * 4095.0); return o.x * 4096.0 + o.y; }
 mat3 frame_of(vec3 n) { float s = n.z >= 0.0 ? 1.0 : -1.0; float a = -1.0 / (s + n.z); float b = n.x * n.y * a; return mat3(vec3(1.0 + s * n.x * n.x * a, s * b, -s * n.x), vec3(b, s + n.y * n.y * a, -n.y), n); }
+
+const int SHEETS_DEEP = 8;      // of leaves, one behind another, that a ray is followed through
+const uint SHEET = 512u;      // how wide one sheet of the stack is, as in scripts/path_scene.gd
+
+vec4 picture(int t, vec2 uv, float per_m, float wide) {
+	vec4 c = textureLod(tex, vec3(uv, float(t)), log2(max(per_m * float(SHEET) * wide, 1.0)));
+	return vec4(c.rgb * c.rgb, c.a);
+}
+
+uvec3 corners(Inst it, uint prim) {
+	uint i = it.first_index + prim * 3u;
+	return uvec3(index[i], index[i + 1u], index[i + 2u]) + it.first_vertex;
+}
+vec2 uv_at(uvec3 v, vec3 b) { return vec2(uvs[v.x * 2u], uvs[v.x * 2u + 1u]) * b.x + vec2(uvs[v.y * 2u], uvs[v.y * 2u + 1u]) * b.y + vec2(uvs[v.z * 2u], uvs[v.z * 2u + 1u]) * b.z; }
+vec3 norm_at(uint v) { return vec3(norms[v * 3u], norms[v * 3u + 1u], norms[v * 3u + 2u]); }
+
+// Is there anything there at the spot the ray met? Leaves, lace and grilles are whole sheets to a ray: what their picture leaves clear lets it by
+bool clear_there() {
+	Inst it = insts[met.what]; Mat m = mats[it.mat];
+	if (m.albedo.a <= 0.0 || m.tex.x < 0) return false;
+	vec2 uv = uv_at(corners(it, met.prim), vec3(1.0 - met.bary.x - met.bary.y, met.bary));
+	return textureLod(tex, vec3(uv * m.uv_scale.xy + m.uv_offset.xy, float(m.tex.x)), 0.0).a < m.albedo.a;
+}
+
+// send a ray and find what it meets first. The answer is in hit; hit.spread goes in
+void send(vec3 p, vec3 d, float far) {
+	float from = 0.0;
+	for (int k = 0; k < SHEETS_DEEP; k++) {
+		traceRayEXT(tlas, gl_RayFlagsOpaqueEXT, 1u | 4u, 0, 0, 0, p, from, d, far, 0);
+		if (met.t < 0.0) { hit.t = -1.0; return; }
+		if (!clear_there()) break;
+		from = met.t * 1.0001 + 0.0005;
+	}
+	hit.t = met.t;
+	Inst it = insts[met.what];
+	Mat m = mats[it.mat];
+	uvec3 v = corners(it, met.prim);
+	vec3 b = vec3(1.0 - met.bary.x - met.bary.y, met.bary);
+	vec3 n = (norm_at(v.x) * b.x + norm_at(v.y) * b.y + norm_at(v.z) * b.z) * met.turn; float nl = length(n); n = nl > 1e-9 ? n / nl : -d;
+	if (dot(n, d) > 0.0) n = -n;
+	vec3 alb = m.albedo.rgb * it.tint.rgb, glow = m.glow.rgb;
+	if (m.tex.x >= 0 || m.tex.y >= 0) {
+		vec2 uv; float per_m;
+		if (m.uv_scale.w > 0.5) {
+			vec3 a = abs(n), s = (p + d * hit.t) * m.uv_scale.xyz + m.uv_offset.xyz;
+			uv = a.y > a.x && a.y > a.z ? s.xz : (a.x > a.z ? s.zy : s.xy); uv.y = -uv.y; per_m = m.uv_scale.x;
+		} else { uv = uv_at(v, b) * m.uv_scale.xy + m.uv_offset.xy; per_m = it.density * m.uv_scale.x; }
+		float wide = hit.spread * hit.t;
+		if (m.tex.x >= 0) alb *= picture(m.tex.x, uv, per_m, wide).rgb;
+		if (m.tex.y >= 0) glow *= picture(m.tex.y, uv, per_m, wide).rgb;
+	}
+	hit.n = n; hit.albedo = min(alb, vec3(0.92)); hit.glow = glow; hit.spread = m.glow.a > 0.5 ? m.glow.a - 1.0 : 1.0;
+}
+
+// is the way free? mask: 1 whatever stops light, 2 only what no shadow map shows. Leaves and lace have the same two, times four
+bool seen(vec3 p, vec3 to, float far, uint mask) {
+	met.t = 1.0;
+	traceRayEXT(tlas, gl_RayFlagsOpaqueEXT | gl_RayFlagsTerminateOnFirstHitEXT | gl_RayFlagsSkipClosestHitShaderEXT, mask, 0, 0, 0, p, 0.0, to, far, 0);
+	if (met.t > 0.0) return false;
+	if (fr.lace < 0.5) return true;
+	float from = 0.0;
+	for (int k = 0; k < SHEETS_DEEP; k++) {
+		traceRayEXT(tlas, gl_RayFlagsOpaqueEXT, mask << 2u, 0, 0, 0, p, from, to, far, 0);
+		if (met.t < 0.0) return true;
+		if (!clear_there()) return false;
+		from = met.t * 1.0001 + 0.0005;
+	}
+	return false;
+}
 
 vec3 view_at(ivec2 p, out float raw) {
 	raw = texelFetch(depth_tex, p, 0).r;
@@ -51,12 +125,6 @@ vec3 lamp_light(Lamp l, vec3 p, vec3 n, vec3 spot, out vec3 to, out float far) {
 	return l.colour_kind.rgb * a * max(dot(n, to), 0.0);
 }
 
-bool seen(vec3 p, vec3 to, float far, uint mask) {
-	hit.t = 1.0; hit.spread = 0.0;
-	traceRayEXT(tlas, gl_RayFlagsTerminateOnFirstHitEXT | gl_RayFlagsSkipClosestHitShaderEXT, mask, 0, 0, 0, p, 0.0, to, far, 0);
-	return hit.t < 0.0;
-}
-
 // one lamp, picked by how much it would give here, and whether it can be seen. which: 0 every lamp, 1 only those with no shadow map
 vec3 lamps_at(vec3 p, vec3 n, int which, out vec3 to) {
 	float sum = 0.0, far = 0.0; vec3 got = vec3(0.0); float got_w = 1.0; float stop = 0.0; uint mask = 1u; to = n;
@@ -80,7 +148,7 @@ vec3 shade_path(vec3 p, vec3 d, float spread, bool mirror, out float first) {
 	first = 60.0;
 	for (int b = 0; b <= fr.count.z; b++) {
 		hit.spread = spread;
-		traceRayEXT(tlas, gl_RayFlagsNoneEXT, 1, 0, 0, 0, p, 0.0, d, 200.0, 0);
+		send(p, d, 200.0);
 		if (hit.t < 0.0) { sum += carry * sky(d); break; }
 		if (b == 0) { first = hit.t; if (!mirror) sum += fr.fill.rgb * fr.sky_side.w * clamp(first / 2.5, 0.0, 1.0); }      // a little of the room's own fill, as far as it can reach in
 		vec3 n = hit.n, alb = hit.albedo, glow = hit.glow;
@@ -157,68 +225,28 @@ void main() {
 	float sl = luma(s); if (sl > fr.fill.w * 2.0) s *= fr.fill.w * 2.0 / sl;
 	imageStore(out_s, q, vec4(s, sd));
 	imageStore(out_g, q, vec4(dist, pack(n), rough, pack(mn)));
+	if (fr.sky_down.w > 0.5) {      // the self-check (trace_check.gd): what a ray sent straight out through this pixel meets, which ought to be what the picture shows there
+		hit.spread = fr.lens_z.w;
+		send(fr.cam[3].xyz, eye, 400.0);
+		vec3 see = fr.sky_down.w < 1.5 ? vec3(hit.t, length(v), dot(hit.n, n)) : (fr.sky_down.w < 2.5 ? hit.albedo : hit.glow);
+		imageStore(out_a, q, vec4(hit.t < 0.0 ? vec3(0.0) : see, hit.t < 0.0 ? 0.0 : 1.0));
+	}
 }
 
 #[miss]
 #version 460
 #extension GL_EXT_ray_tracing : enable
-#include "path_common.glslinc"
-layout(location = 0) rayPayloadInEXT Hit hit;
-void main() { hit.t = -1.0; }
+#include "path_met.glslinc"
+layout(location = 0) rayPayloadInEXT Met met;
+void main() { met.t = -1.0; }
 
 #[closest_hit]
 #version 460
 #extension GL_EXT_ray_tracing : enable
-#extension GL_EXT_nonuniform_qualifier : enable
-#include "path_common.glslinc"
-layout(location = 0) rayPayloadInEXT Hit hit;
+#include "path_met.glslinc"
+layout(location = 0) rayPayloadInEXT Met met;
 hitAttributeEXT vec2 bary;
-
-vec4 picture(int t, vec2 uv, float per_m) {
-	float texels = per_m * float(textureSize(tex[nonuniformEXT(t)], 0).x);
-	return textureLod(tex[nonuniformEXT(t)], uv, log2(max(texels * hit.spread * gl_HitTEXT, 1.0)));
-}
-
 void main() {
-	Inst it = insts[gl_InstanceCustomIndexEXT];
-	Mat m = mats[it.mat];
-	uint i = it.first_index + uint(gl_PrimitiveID) * 3u;
-	uvec3 v = uvec3(index[i], index[i + 1u], index[i + 2u]) + it.first_vertex;
-	vec3 b = vec3(1.0 - bary.x - bary.y, bary);
-	vec3 n = vec3(norms[v.x * 3u], norms[v.x * 3u + 1u], norms[v.x * 3u + 2u]) * b.x + vec3(norms[v.y * 3u], norms[v.y * 3u + 1u], norms[v.y * 3u + 2u]) * b.y + vec3(norms[v.z * 3u], norms[v.z * 3u + 1u], norms[v.z * 3u + 2u]) * b.z;
-	n = n * mat3(gl_WorldToObjectEXT); float nl = length(n); n = nl > 1e-9 ? n / nl : -gl_WorldRayDirectionEXT;
-	if (dot(n, gl_WorldRayDirectionEXT) > 0.0) n = -n;
-	vec3 alb = m.albedo.rgb * it.tint.rgb, glow = m.glow.rgb;
-	if (m.tex.x >= 0 || m.tex.y >= 0) {
-		vec2 uv; float per_m;
-		if (m.uv_scale.w > 0.5) {
-			vec3 w = gl_WorldRayOriginEXT + gl_WorldRayDirectionEXT * gl_HitTEXT, a = abs(n);
-			vec3 s = w * m.uv_scale.xyz + m.uv_offset.xyz;
-			uv = a.y > a.x && a.y > a.z ? s.xz : (a.x > a.z ? s.zy : s.xy); uv.y = -uv.y; per_m = m.uv_scale.x;
-		} else {
-			uv = vec2(uvs[v.x * 2u], uvs[v.x * 2u + 1u]) * b.x + vec2(uvs[v.y * 2u], uvs[v.y * 2u + 1u]) * b.y + vec2(uvs[v.z * 2u], uvs[v.z * 2u + 1u]) * b.z;
-			uv = uv * m.uv_scale.xy + m.uv_offset.xy; per_m = it.density * m.uv_scale.x;
-		}
-		if (m.tex.x >= 0) alb *= picture(m.tex.x, uv, per_m).rgb;
-		if (m.tex.y >= 0) glow *= picture(m.tex.y, uv, per_m).rgb;
-	}
-	hit.t = gl_HitTEXT; hit.n = n; hit.albedo = min(alb, vec3(0.92)); hit.glow = glow; hit.spread = m.glow.a > 0.5 ? m.glow.a - 1.0 : 1.0;
-}
-
-#[any_hit]
-#version 460
-#extension GL_EXT_ray_tracing : enable
-#extension GL_EXT_nonuniform_qualifier : enable
-#include "path_common.glslinc"
-layout(location = 0) rayPayloadInEXT Hit hit;
-hitAttributeEXT vec2 bary;
-void main() {      // leaves, lace and grilles: what the picture leaves clear lets the ray by
-	Inst it = insts[gl_InstanceCustomIndexEXT];
-	Mat m = mats[it.mat];
-	if (m.tex.x < 0) return;
-	uint i = it.first_index + uint(gl_PrimitiveID) * 3u;
-	uvec3 v = uvec3(index[i], index[i + 1u], index[i + 2u]) + it.first_vertex;
-	vec3 b = vec3(1.0 - bary.x - bary.y, bary);
-	vec2 uv = vec2(uvs[v.x * 2u], uvs[v.x * 2u + 1u]) * b.x + vec2(uvs[v.y * 2u], uvs[v.y * 2u + 1u]) * b.y + vec2(uvs[v.z * 2u], uvs[v.z * 2u + 1u]) * b.z;
-	if (textureLod(tex[nonuniformEXT(m.tex.x)], uv * m.uv_scale.xy + m.uv_offset.xy, 1.0).a < m.albedo.a) ignoreIntersectionEXT;
+	met.t = gl_HitTEXT; met.what = gl_InstanceCustomIndexEXT; met.prim = gl_PrimitiveID; met.bary = bary;
+	met.turn = mat3(gl_WorldToObjectEXT);
 }

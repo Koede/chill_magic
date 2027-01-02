@@ -10,7 +10,8 @@ const Look := preload("res://scripts/light_look.gd")
 const WindowLight := preload("res://scripts/window_light.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 
-const TEX := 384                # as in shaders/path/path_common.glslinc
+const SHEETS := 320             # pictures the rays can look at, each SHEET wide on one stack (1.4 MB of the card's memory apiece)
+const SHEET := 512              # as in shaders/path/trace.glsl
 const MOST := 32768             # pieces at once
 const LAMPS := 64
 const BUDGET := 5000            # microseconds a frame while the room is being read
@@ -30,7 +31,8 @@ var tlas: RID
 var lamp_count := 0
 var people := []                # somebody's meshes, posed here: see _person
 var groups: Array[PackedInt32Array] = [PackedInt32Array([0]), PackedInt32Array([1])]
-var ranges := []                # shader table ranges: solid, cut-out (path_light.gd sets these)
+var lands := 0                  # which stage runs where a ray lands (path_light.gd sets this)
+var lace := false               # are there leaves, lace or grilles in the room
 var stamp := 0                  # goes up when a buffer or the picture list is a new one
 
 var insts_buf: RID
@@ -39,7 +41,7 @@ var index_buf: RID
 var norm_buf: RID
 var uv_buf: RID
 var lamp_buf: RID
-var pictures: Array[RID] = []
+var stack: RID                  # the room's pictures, one to a sheet (shaders/path/stack.glsl)
 
 var _caps := {}                 # buffer name -> bytes it can hold
 var _used := {"index": 0, "norm": 0, "uv": 0}
@@ -88,6 +90,7 @@ func setup(r: Node) -> void:
 	_inst_bytes.resize(MOST * 32)
 	tlas = rd.tlas_create(MOST, RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT)
 	_owned.append(tlas)
+	_widen(32)
 	_material(null)
 	_list(room)
 	get_tree().node_added.connect(_added)
@@ -139,7 +142,10 @@ func _process(dt: float) -> void:
 	while not _queue.is_empty() and Time.get_ticks_usec() < end:
 		var n = _queue.pop_back()
 		if is_instance_valid(n) and n.is_inside_tree():
+			var made := Paint.fresh
 			_read(n)
+			if Paint.fresh != made:      # a new shader is a long breath for the card: one a frame, or the picture stands still for ten seconds
+				break
 	_spent += Time.get_ticks_usec() - from
 	Paint.settle()
 	_watch()
@@ -147,7 +153,7 @@ func _process(dt: float) -> void:
 	_panes(dt)
 	_lamps()
 	_send()
-	if _dirty and not ranges.is_empty() and (ready_to_trace or _queue.is_empty()):
+	if _dirty and (ready_to_trace or _queue.is_empty()):
 		_build()
 		if not ready_to_trace:
 			print("path light: %d pieces, %d shapes, %d surfaces, %d pictures, %d lamps, %d people, read in %d ms of work over %d" % [_pieces.size(), _surfaces.size(), _mats.size(), _pics.size(), lamp_count, people.size(), _spent / 1000, Time.get_ticks_msec() - _began])
@@ -214,12 +220,9 @@ func _piece(n: GeometryInstance3D, i: int, m: Material, s: Dictionary, x: Transf
 	rt.blas = s.blas
 	rt.transform = x
 	rt.id = at
-	rt.mask = _mask(n)
+	rt.mask = _mask(n, s.cut)
 	rt.flags = RenderingDevice.ACCELERATION_STRUCTURE_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT
-	if s.cut and ranges.size() > 1:
-		rt.hit_sbt_range = ranges[1]
-	elif not ranges.is_empty():
-		rt.hit_sbt_range = ranges[0]
+	rt.hit_sbt_range = lands
 	var p := Piece.new()
 	p.node = n
 	p.i = i
@@ -241,8 +244,10 @@ func _piece(n: GeometryInstance3D, i: int, m: Material, s: Dictionary, x: Transf
 	_listed = false
 
 ## 1: what you see and what light bounces off. 2: what throws a shadow
-func _mask(n: GeometryInstance3D) -> int:
-	return (1 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0) | (2 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0)
+## what of it a ray may meet: 1 it stops light, 2 it throws a shadow; the same two times four for leaves and lace, which are looked at closer
+func _mask(n: GeometryInstance3D, cut: bool) -> int:
+	var k := (1 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0) | (2 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0)
+	return k * 4 if cut else k
 
 var _free := []
 var _top := 0
@@ -298,7 +303,8 @@ func _shape(a: Array, cut: bool, moves: bool) -> Dictionary:
 	g.vertex_format = RenderingDevice.DATA_FORMAT_R32G32B32_SFLOAT
 	g.index_buffer = ibuf
 	g.index_count = ix.size()
-	g.flags = 0 if cut else RenderingDevice.ACCELERATION_STRUCTURE_GEOMETRY_OPAQUE_BIT
+	g.flags = RenderingDevice.ACCELERATION_STRUCTURE_GEOMETRY_OPAQUE_BIT
+	lace = lace or cut
 	var blas := rd.blas_create([g], RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_BUILD_BIT if moves else RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT)
 	_owned.append_array([vbuf, ibuf, blas])
 	rd.blas_build(blas)
@@ -363,13 +369,84 @@ func _picture(t: Texture2D) -> int:
 	if _pics.has(t):
 		return _pics[t]
 	_pics[t] = -1
-	if pictures.size() < TEX:
-		var r := RenderingServer.texture_get_rd_texture(t.get_rid(), true)
-		if r.is_valid():
-			_pics[t] = pictures.size()
-			pictures.append(r)
-			stamp += 1
+	var r := RenderingServer.texture_get_rd_texture(t.get_rid(), true)
+	if r.is_valid() and _sheets < SHEETS:
+		_lay(r, _sheets)
+		_pics[t] = _sheets
+		_sheets += 1
 	return _pics[t]
+
+var _sheets := 0
+var _room_for := 0
+var _stack_shader: RID
+var _stack_pipe: RID
+var _soft: RID
+var _sizes: Array[RID] = []      # the stack at each of its sizes, to write to
+
+## one picture onto its sheet, at every size from SHEET down to one dot
+func _lay(r: RID, sheet: int) -> void:
+	if not _stack_shader.is_valid():
+		_stack_shader = rd.shader_create_from_spirv((load("res://shaders/path/stack.glsl") as RDShaderFile).get_spirv())
+		_stack_pipe = rd.compute_pipeline_create(_stack_shader)
+		var st := RDSamplerState.new()
+		st.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
+		st.mag_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
+		st.mip_filter = RenderingDevice.SAMPLER_FILTER_LINEAR
+		st.repeat_u = RenderingDevice.SAMPLER_REPEAT_MODE_REPEAT
+		st.repeat_v = RenderingDevice.SAMPLER_REPEAT_MODE_REPEAT
+		_soft = rd.sampler_create(st)
+		_owned.push_front(_stack_shader)
+		_owned.append_array([_stack_pipe, _soft])
+	if sheet >= _room_for:
+		_widen(mini(_room_for * 2, SHEETS))
+	var from := rd.uniform_set_create([_uniform(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE, [_soft, r])], _stack_shader, 0)
+	if not from.is_valid():
+		return
+	var c := rd.compute_list_begin()
+	rd.compute_list_bind_compute_pipeline(c, _stack_pipe)
+	rd.compute_list_bind_uniform_set(c, from, 0)
+	for i in _sizes.size():
+		var w := SHEET >> i
+		rd.compute_list_bind_uniform_set(c, UniformSetCacheRD.get_cache(_stack_shader, 1, [_uniform(RenderingDevice.UNIFORM_TYPE_IMAGE, [_sizes[i]])]), 1)
+		rd.compute_list_set_push_constant(c, PackedInt32Array([sheet, w, 0, 0]).to_byte_array(), 16)
+		rd.compute_list_dispatch(c, ceili(w / 8.0), ceili(w / 8.0), 1)
+	rd.compute_list_end()
+	rd.free_rid(from)
+
+func _uniform(kind: int, ids: Array) -> RDUniform:
+	var u := RDUniform.new()
+	u.uniform_type = kind
+	for i in ids:
+		u.add_id(i)
+	return u
+
+func _widen(n: int) -> void:
+	var f := RDTextureFormat.new()
+	f.texture_type = RenderingDevice.TEXTURE_TYPE_2D_ARRAY
+	f.width = SHEET
+	f.height = SHEET
+	f.array_layers = n
+	f.mipmaps = 10
+	f.format = RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM
+	f.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT | RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT | RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT
+	var was := stack
+	stack = rd.texture_create(f, RDTextureView.new())
+	for k in _sheets:
+		for i in 10:
+			rd.texture_copy(was, stack, Vector3.ZERO, Vector3.ZERO, Vector3(SHEET >> i, SHEET >> i, 1), i, i, k, k)
+	for v in _sizes:
+		_owned.erase(v)
+		rd.free_rid(v)
+	_sizes.clear()
+	if was.is_valid():
+		_owned.erase(was)
+		rd.free_rid(was)
+	_owned.push_front(stack)
+	for i in 10:
+		_sizes.append(rd.texture_create_shared_from_slice(RDTextureView.new(), stack, 0, i, 1, 3 as RenderingDevice.TextureSliceType))      # (3: every sheet at once, a kind the engine has but gives no name to)
+	_owned.append_array(_sizes)
+	_room_for = n
+	stamp += 1
 
 ## the sky beyond the glass, as light: the same hour and weather as the windows show
 func _sky_now() -> Color:
@@ -507,8 +584,8 @@ func _check(p: Piece) -> bool:
 		_listed = false
 	if not s:
 		return true
-	if p.rt.mask != _mask(n):
-		p.rt.mask = _mask(n)
+	if p.rt.mask != _mask(n, p.cut):
+		p.rt.mask = _mask(n, p.cut)
 		_dirty = true
 	if n.global_transform != p.xf:
 		if p.mm >= 0:

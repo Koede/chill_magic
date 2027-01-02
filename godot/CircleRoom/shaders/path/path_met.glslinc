@@ -1,0 +1,2 @@
+// What a ray brings back from where it landed: how far (-1 nothing there), which piece, which of its triangles and where on that, and how the piece is turned.
+struct Met { float t; uint what; uint prim; vec2 bary; mat3 turn; };
