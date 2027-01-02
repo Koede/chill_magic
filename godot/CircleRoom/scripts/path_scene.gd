@@ -6,6 +6,7 @@ extends Node
 ## People are skinned here on the graphics card (shaders/path/skin.glsl), so they throw shadows and show in mirrors.
 
 const Paint := preload("res://scripts/path_paint.gd")
+const Look := preload("res://scripts/light_look.gd")
 const WindowLight := preload("res://scripts/window_light.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 
@@ -106,7 +107,7 @@ func restore() -> void:
 	Paint.restore()
 	for l in _took:
 		if is_instance_valid(l):
-			l.light_cull_mask = _took[l]
+			Look.reach(l, _took[l])
 	_took.clear()
 	for p in _pieces:
 		if p.at < 0 and is_instance_valid(p.node):
@@ -444,15 +445,17 @@ func _lamps() -> void:
 		if not is_instance_valid(l) or not l.is_inside_tree():
 			continue
 		var mapped: bool = l.shadow_enabled
+		if l.light_cull_mask == 0:
+			continue      # put out for good (the painted suns window_light.gd took the place of)
 		if l is DirectionalLight3D and not mapped:
 			continue      # a fill with no shadow: it has no place in a real room, and Godot goes on adding it
 		if mapped == _took.has(l):      # one with no shadow map is the tracer's: Godot keeps it only for glass, smoke and water
 			if mapped:
-				l.light_cull_mask = _took[l]
+				Look.reach(l, _took[l])
 				_took.erase(l)
 			else:
 				_took[l] = l.light_cull_mask
-				l.light_cull_mask = UNMAPPED
+				Look.reach(l, UNMAPPED)
 		if not l.is_visible_in_tree() or l.light_energy <= 0.001 or l.is_in_group("fake_bounce"):
 			continue
 		var c: Color = l.light_color.srgb_to_linear() * l.light_energy

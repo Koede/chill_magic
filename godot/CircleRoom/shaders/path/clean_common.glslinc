@@ -7,7 +7,7 @@ layout(set = 1, binding = 0, std140) uniform Seen {
 	vec4 was_lens;
 	vec4 lens_z;
 	ivec4 size;            // traced size, full size
-	ivec4 how;             // longest memory in frames, 1 = forget everything
+	ivec4 how;             // longest memory in frames, 1 = forget everything, one traced pixel for how many across (never worked out from the sizes: 1421 / 711 is 1 to a computer)
 } cam;
 
 vec3 unpack(float f) {
@@ -20,3 +20,4 @@ vec3 unpack(float f) {
 vec3 view_from(vec2 uv, float dist, vec4 lens) { vec2 ndc = uv * 2.0 - 1.0; return vec3(dist * (ndc + lens.zw) / lens.xy, -dist); }
 vec3 world_from(vec2 uv, float dist) { return (cam.cam * vec4(view_from(uv, dist, cam.lens), 1.0)).xyz; }
 float luma(vec3 c) { return dot(c, vec3(0.25, 0.5, 0.25)); }
+bool broken(vec4 c) { return any(equal(floatBitsToUint(c) & 0x7f800000u, uvec4(0x7f800000u))); }      // not a number, or endless

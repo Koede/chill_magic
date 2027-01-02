@@ -67,6 +67,18 @@ static func lamp(l: Light3D, size := 0.05) -> void:
 		l.light_size = size
 	l.shadow_blur = 1.0
 
+## what a lamp falls on (its light_cull_mask), or its size, changed while it may be shining. It has to be put out for the
+## change: the engine counts which lamp touches which thing, loses count otherwise, and says so a thousand times over
+static func reach(l: Light3D, mask: int, size := -1.0) -> void:
+	if l.light_cull_mask == mask and (size < 0.0 or l.light_size == size):
+		return
+	RenderingServer.instance_set_visible(l.get_instance(), false)
+	l.light_cull_mask = mask
+	if size >= 0.0:
+		l.light_size = size
+	if l.is_inside_tree():
+		RenderingServer.instance_set_visible(l.get_instance(), l.is_visible_in_tree())
+
 static func watch(r: Node, e: Environment) -> Node:
 	var n: Node = load("res://scripts/light_look.gd").new()
 	n.name = "LightLook"
@@ -106,7 +118,7 @@ func _flames() -> void:
 			continue
 		l.set_meta("look", true)
 		if l.light_size == 0.0:
-			l.light_size = 0.05
+			reach(l, l.light_cull_mask, 0.05)
 		l.light_volumetric_fog_energy = minf(l.light_volumetric_fog_energy, 0.5)
 	for m: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):      # glass lets the light by
 		if m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and m.mesh != null and m.mesh.get_surface_count() == 1:

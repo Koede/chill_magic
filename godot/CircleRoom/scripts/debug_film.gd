@@ -31,7 +31,7 @@ func _ready() -> void:
 			add_child(load("res://scripts/what_is.gd").new())
 			return
 	for a in OS.get_cmdline_user_args():
-		if a.ends_with("test"):
+		if a.ends_with("test") and a != "--looktest":      # (that one times the picture: nothing may be sped up or photographed)
 			start()
 			return
 
