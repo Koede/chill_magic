@@ -269,6 +269,8 @@ func go(path: String) -> void:
 	if scene == null:
 		push_error("loading: could not load " + path)
 	else:
+		# at Ultra the room is first read for the path tracer, and that goes several times quicker while nothing is drawn
+		get_viewport().disable_3d = DisplayServer.get_name() != "headless" and Settings.values.quality >= 3 and Settings.look_after != null and Settings.look_after.traces()
 		tree.change_scene_to_packed(scene)
 		for i in 4:
 			await tree.process_frame
@@ -288,15 +290,20 @@ func _settle() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var look = Settings.look_after
+	var vp := get_viewport()
 	var from := Time.get_ticks_msec()
+	while look != null and look.reader != null and is_instance_valid(look.reader) and not look.reader.ready_to_trace and Time.get_ticks_msec() - from < 20000:
+		look.reader.hurry = true
+		await get_tree().process_frame
+	if look != null and look.reader != null and is_instance_valid(look.reader):
+		look.reader.hurry = false
+	vp.disable_3d = false
+	from = Time.get_ticks_msec()
 	var even := 0
-	while even < 5:
+	while even < 5 and Time.get_ticks_msec() - from < 5000:
 		var a := Time.get_ticks_msec()
 		await get_tree().process_frame
-		var ready: bool = look == null or look.settled()
-		even = even + 1 if Time.get_ticks_msec() - a < 70 and ready else 0
-		if Time.get_ticks_msec() - from > (4000 if ready else 15000):
-			return
+		even = even + 1 if Time.get_ticks_msec() - a < 70 and (look == null or look.settled()) else 0
 
 ## Through an open arch (arch_way.gd): no card and no fade. The next room has been loading on a thread since you came into
 ## this one, so all that is left is for it to put itself together; for that moment the last frame of this room is held

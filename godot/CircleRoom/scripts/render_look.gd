@@ -18,7 +18,8 @@ const TIERS := [
 	{"msaa": Viewport.MSAA_4X, "smaa": true, "scale": 1.0, "atlas": 4096, "sun": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "ssao": true, "glow": true, "ssil": true, "ssr": 48, "fine": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "aniso": Viewport.ANISOTROPY_16X, "lod": 0.75},
 	{"msaa": Viewport.MSAA_4X, "smaa": true, "scale": 1.0, "atlas": 8192, "sun": 8192, "soft": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "ssao": true, "glow": true, "ssil": true, "ssr": 128, "fine": RenderingServer.ENV_SSAO_QUALITY_ULTRA, "aniso": Viewport.ANISOTROPY_16X, "lod": 0.5},
 ]
-const UPSCALE := [1.0, 0.77, 0.67, 0.5]      # Settings.UPSCALE
+const UPSCALE := [0.0, 1.0, 0.77, 0.67, 0.5]      # Settings.UPSCALE; the first works it out:
+const PLENTY := [0.0, 0.0, 2.2, 1.6]      # how many million pixels each level draws at most by itself; a bigger window is filled by FSR 2
 const SLOW := 1.0 / 28.0        # a frame longer than this, for WAIT seconds, and the tracer does a little less
 const WAIT := 5.0
 const GAIN := [1.0, 2.5]        # how far the eye gets used to a room: the traced light is raised toward the brightness the room was lit for
@@ -35,6 +36,7 @@ var _had := {}                  # the room's own corner shading and bounce, to p
 var _on := 0.0
 var _gain := -1.0
 var _slow := 0.0
+var _for := Vector2i.ZERO       # the window the level was last worked out for
 var hold := false               # the self-check's: everything on but the traced light itself (trace_check.gd)
 
 func _ready() -> void:
@@ -62,7 +64,7 @@ func _process(dt: float) -> void:
 	if scene == null or not scene.is_inside_tree():
 		return
 	var want: int = get_parent().values.quality
-	if want != level or env == null or env != get_viewport().find_world_3d().environment:
+	if want != level or env == null or env != get_viewport().find_world_3d().environment or _for != get_viewport().size:
 		apply(want)
 	if reader != null:
 		_follow(dt)
@@ -85,13 +87,18 @@ func apply(q: int) -> void:
 	level = q
 	var t: Dictionary = TIERS[clampi(q, 0, ULTRA)]
 	var traced := q >= ULTRA and traces()
-	var up: int = clampi(Settings.values.upscale, 0, UPSCALE.size() - 1) if q > 0 else 0
 	var full := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var size: float = UPSCALE[clampi(Settings.values.upscale, 0, UPSCALE.size() - 1)] if q > 0 else 1.0
+	_for = vp.size
+	if size == 0.0:
+		size = sqrt(PLENTY[clampi(q, 0, ULTRA)] * 1e6 / maxf(float(_for.x) * _for.y, 1.0)) if full and q >= 2 else 1.0
+		size = clampf(snappedf(size, 0.01), 0.5, 1.0) if size < 0.93 else 1.0
+	var up := size < 1.0
 	# the tracer's own smoothing over time cannot use MSAA's many samples, and FSR 2 does that work anyway
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if full and (traced or up > 0) else Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = t.scale if up == 0 else UPSCALE[up]
-	vp.msaa_3d = Viewport.MSAA_DISABLED if full and (traced or up > 0) else t.msaa
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if t.smaa and full and not traced and up == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if full and (traced or up) else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = size if up else t.scale
+	vp.msaa_3d = Viewport.MSAA_DISABLED if full and (traced or up) else t.msaa
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if t.smaa and full and not traced and not up else Viewport.SCREEN_SPACE_AA_DISABLED
 	vp.positional_shadow_atlas_size = t.atlas
 	vp.anisotropic_filtering_level = t.aniso
 	vp.mesh_lod_threshold = t.lod

@@ -79,6 +79,14 @@ static func reach(l: Light3D, mask: int, size := -1.0) -> void:
 	if l.is_inside_tree():
 		RenderingServer.instance_set_visible(l.get_instance(), l.is_visible_in_tree())
 
+## the same for a thing the lamps light: which layers it is drawn on, without touching the node's own
+static func wear(n: GeometryInstance3D, layers: int) -> void:
+	var i := n.get_instance()
+	RenderingServer.instance_set_visible(i, false)
+	RenderingServer.instance_set_layer_mask(i, layers)
+	if n.is_inside_tree():
+		RenderingServer.instance_set_visible(i, n.is_visible_in_tree())
+
 static func watch(r: Node, e: Environment) -> Node:
 	var n: Node = load("res://scripts/light_look.gd").new()
 	n.name = "LightLook"

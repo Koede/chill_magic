@@ -1,6 +1,6 @@
 extends Node
 ## How fast and how fine each picture quality is, on a real graphics card, in whatever room is open:
-##   godot --path . res://scenes/wings/common-room.tscn --resolution 2560x1440 -- --looktest --out=C:/somewhere [--hour=15] [--levels=2,3]
+##   godot --path . res://scenes/wings/common-room.tscn --resolution 2560x1440 -- --looktest --out=C:/somewhere [--hour=15] [--levels=2,3] [--upscale=1] [--costs]
 ## With Godot's own --gpu-profile before --path it also says what the card spent the time on. For each level: a few seconds to settle, then twice round on the spot while frames are timed; one picture a level; a
 ## table in the log and in <out>/look_<room>.txt. Started by render_look.gd. Saves nothing of yours.
 
@@ -30,6 +30,7 @@ func _run() -> void:
 	await tree.create_timer(6.0).timeout      # the room opens
 	var room: String = tree.current_scene.scene_file_path.get_file().get_basename()
 	var lines := ["%s, %s, %dx%d, rays %s" % [room, RenderingServer.get_video_adapter_name(), vp.size.x, vp.size.y, look.traces()]]
+	Settings.values.upscale = int(_arg("upscale", "0"))      # (Settings.UPSCALE: 0 by itself, 1 full size)
 	for q in Array(_arg("levels", "0,1,2,3").split(",")).map(func(s): return int(s)):
 		Settings.values.quality = q
 		Settings.apply_quality(tree.current_scene)

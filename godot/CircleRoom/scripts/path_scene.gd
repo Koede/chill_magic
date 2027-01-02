@@ -27,6 +27,7 @@ const PANES := ["wing_window.gdshader", "window.gdshader", "hall_outside.gdshade
 var rd: RenderingDevice
 var room: Node
 var ready_to_trace := false
+var hurry := false              # nobody sees the room yet: read it in big bites (loading.gd)
 var tlas: RID
 var lamp_count := 0
 var people := []                # somebody's meshes, posed here: see _person
@@ -114,7 +115,7 @@ func restore() -> void:
 	_took.clear()
 	for p in _pieces:
 		if p.at < 0 and is_instance_valid(p.node):
-			RenderingServer.instance_set_layer_mask(p.node.get_instance(), p.node.layers)
+			Look.wear(p.node, p.node.layers)
 
 # ---------------------------------------------------------------- what there is
 func _list(n: Node) -> void:
@@ -138,7 +139,7 @@ func _note(n: Node) -> void:
 
 func _process(dt: float) -> void:
 	var from := Time.get_ticks_usec()
-	var end := from + maxi(BUDGET * (1 if ready_to_trace else 3), int(dt * 400000.0))      # (a card that is slow anyway reads in bigger bites)
+	var end := from + maxi(120000 if hurry else BUDGET * (1 if ready_to_trace else 3), int(dt * 400000.0))      # (a card that is slow anyway reads in bigger bites)
 	while not _queue.is_empty() and Time.get_ticks_usec() < end:
 		var n = _queue.pop_back()
 		if is_instance_valid(n) and n.is_inside_tree():
@@ -206,7 +207,7 @@ func _paint_on(n: GeometryInstance3D, i: int) -> Material:
 
 ## what the tracer does not light itself (glass, water, smoke) goes on being lit by every lamp as before
 func _keep_lamps(n: GeometryInstance3D) -> void:
-	RenderingServer.instance_set_layer_mask(n.get_instance(), n.layers | UNMAPPED)
+	Look.wear(n, n.layers | UNMAPPED)
 	var p := Piece.new()
 	p.node = n
 	_pieces.append(p)

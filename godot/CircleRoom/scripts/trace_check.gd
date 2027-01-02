@@ -31,11 +31,11 @@ func _run() -> void:
 	await tree.create_timer(6.0).timeout
 	var rd := RenderingServer.get_rendering_device()
 	_say("%s on %s, %s, %s" % [tree.current_scene.scene_file_path.get_file(), RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version(), get_viewport().size])
-	_quality(2, 0)
-	await _picture("high")
 	_quality(2, 1)
+	await _picture("high")
+	_quality(2, 2)
 	await _picture("high_fsr")
-	_quality(3, 0)
+	_quality(3, 1)
 	var from := Time.get_ticks_msec()
 	while look.reader == null or not look.reader.ready_to_trace or look._on < 1.0:
 		await tree.process_frame

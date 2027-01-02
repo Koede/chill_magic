@@ -48,7 +48,7 @@ const ABOUT := {
 	"master": "How loud everything is.", "music": "The music box, the gramophone and the evening music.", "ambience": "The rain, the sea, the fires and each room's own air.",
 	"effects": "Doors, pages, cups, footsteps.", "mute": "Silence, until you turn it back. M does this anywhere.",
 	"captions": "Thunder, a knock, a cat, a door: written small in the corner, with the side it came from.",
-	"quality": "", "upscale": "Draws the room smaller and brings it back to full size with FSR 2. Each step is a good deal faster and a little softer. Most useful with Ultra.",
+	"quality": "", "upscale": "Draws the room smaller and brings it back to full size with FSR 2. Each step is a good deal faster and a little softer. By itself, only a large window at High or Ultra is drawn smaller.",
 	"frames": "A limit keeps the computer cool and quiet. 0 is no limit.", "vsync": "Each picture waits for the screen. Turn it off if the mouse feels late.",
 	"fullscreen": "F11 does this anywhere.", "limit_sides": "On a very wide screen the edges of the view would bend. This keeps them straight by seeing a little less to the sides.",
 	"season": "The castle keeps the calendar's season, or one you like best.",
