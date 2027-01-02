@@ -803,12 +803,12 @@ func _fx(s: Dictionary) -> Material:
 		f.shader = load("res://shaders/fire.gdshader")
 		return f
 	if s.kind == "water":
-		var w := StandardMaterial3D.new()
-		var c := colour(s.deep)
-		w.albedo_color = Color(c.r, c.g, c.b, 0.86)
-		w.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		w.roughness = 0.04
-		w.metallic_specular = 0.9
+		var w := ShaderMaterial.new()
+		w.shader = load("res://shaders/pond.gdshader")
+		w.set_shader_parameter("deep", colour(s.deep))
+		if not has_meta("ponds"):
+			set_meta("ponds", [])
+		get_meta("ponds").append(w)      # the rain rings them (court_sky.gd)
 		return w
 	if s.kind == "window":
 		var g := StandardMaterial3D.new()

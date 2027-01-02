@@ -128,6 +128,18 @@ func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
 	return m
 
 ## [name prefix, texture, tint, scale]: every mesh of the room whose name starts with the prefix wears it
+## a basin's or a trough's water: it moves, holds the sky, and the rain rings it (court_sky.gd keeps the list)
+func _water(tint: String) -> ShaderMaterial:
+	var w := ShaderMaterial.new()
+	w.shader = load("res://shaders/pond.gdshader")
+	w.set_shader_parameter("deep", Color(tint).darkened(0.25))
+	w.set_shader_parameter("solid", 1.0)
+	w.set_shader_parameter("stir", 0.5)
+	if not room.has_meta("ponds"):
+		room.set_meta("ponds", [])
+	room.get_meta("ponds").append(w)
+	return w
+
 func _materials(list: Array) -> void:
 	var meshes := room.find_children("*", "MeshInstance3D", true, false)
 	for e in list:
@@ -149,7 +161,7 @@ func _box(b: Array) -> MeshInstance3D:
 	mi.rotation.y = deg_to_rad(float(b[8])) if b.size() > 8 else 0.0
 	if b.size() > 11:
 		mi.rotation.x = deg_to_rad(float(b[11]))       # leaned over (a boat's sides, a plank against the wall)
-	mi.material_override = material(b[6], b[7] if b.size() > 7 else "", 0.6)
+	mi.material_override = _water(b[7] if b.size() > 7 else "#101c1c") if b[6] == "water" else material(b[6], b[7] if b.size() > 7 else "", 0.6)
 	if b.size() > 10 and str(b[10]) != "":
 		mi.name = str(b[10])
 	add_child(mi, true)
@@ -242,7 +254,7 @@ func _cyl(c: Array) -> void:
 		mi.mesh = cm
 		mi.position = Vector3(c[0], c[1] + c[5] / 2.0, c[2])
 	mi.rotation = Vector3(deg_to_rad(float(c[8])) if c.size() > 8 else 0.0, deg_to_rad(float(c[11])) if c.size() > 11 else 0.0, 0.0)
-	mi.material_override = material(c[6], c[7] if c.size() > 7 else "", 0.6)
+	mi.material_override = _water(c[7] if c.size() > 7 else "#101c1c") if c[6] == "water" else material(c[6], c[7] if c.size() > 7 else "", 0.6)
 	if c.size() > 9 and str(c[9]) != "":
 		mi.name = str(c[9])
 	add_child(mi, true)
