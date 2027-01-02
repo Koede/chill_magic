@@ -219,6 +219,7 @@ func _render_callback(_kind: int, data: RenderData) -> void:
 	rd.raytracing_list_bind_uniform_set(l, view, 1)
 	rd.raytracing_list_trace_rays(l, 0, _sbt, s.x, s.y, 1)
 	rd.raytracing_list_end()
+	scene.looked = true
 
 	var c := rd.compute_list_begin()
 	_run(c, "settle", [_tex_u(0, _tex.ra), _tex_u(1, _tex.rb), _tex_u(2, _tex.rs), _tex_u(3, _tex[gn]), _tex_u(4, _tex["ha%d" % it]), _tex_u(5, _tex["hb%d" % it]), _u(RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE, 6, [_smooth, _tex["hs%d" % it]]),

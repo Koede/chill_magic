@@ -25,7 +25,13 @@ var done := {}
 var window_m: ShaderMaterial
 var clock := 0.0
 var cells := {}
-var pending := []     # pieces whose edges are still to be rounded, a few each frame
+var pending := []     # pieces whose edges are still to be rounded (shadow_merge.gd waits until there are none)
+var jobs := []        # each shape once: {mesh, sc: its size, soft: whether its edges are rounded, a: its surfaces, on: the pieces that are it, n: boxes rounded, smooth: whether its faceting was smoothed}
+var _by := {}         # [mesh, size] -> its job
+var _asked := 0       # pieces whose shape has been read
+var _task := -1
+var _handed := 0      # jobs put back on their pieces
+var _stop := false
 
 func setup(room: Node3D, which: String) -> void:
 	name = "MeshFix"
@@ -664,15 +670,8 @@ func _bath_window() -> void:
 
 func _process(dt: float) -> void:
 	clock += dt
-	if not pending.is_empty():      # the edges take a few seconds in all, so they are done 4 ms a frame
-		var t := Time.get_ticks_usec()
-		while not pending.is_empty() and Time.get_ticks_usec() - t < 4000:
-			var n = pending.pop_back()
-			if is_instance_valid(n):
-				_soften(n)
-				_smooth(n)
-		if pending.is_empty():
-			print("mesh fix: edges done, %s" % made)
+	if not pending.is_empty():
+		_round_off()
 	if window_m != null:
 		window_m.set_shader_parameter("u_time", clock)
 
@@ -806,94 +805,132 @@ func _ferns(bath: Node3D) -> void:
 # ---------------------------------------------------------------- smooth where round
 # Round things exported with a flat normal on every face (cups, pots, posts, lamps...) show each facet as a stripe. Where two
 # faces meet at under 40 degrees the corner gets one shared normal, so they shade round; sharper corners stay sharp.
-func _smooth(mi: MeshInstance3D) -> void:
+# ---------------------------------------------------------------- in three steps
+# Asking for a mesh's corners makes the graphics card stop and finish everything first, so they are all asked for together
+# as the room opens; the sums are done on the processor's other cores; and the finished shapes are handed back a few each
+# frame. (Done one piece at a time, as it used to be, every frame of the first minute waited for the card twice over.)
+func _round_off() -> void:
+	var t := Time.get_ticks_usec()
+	if _asked < pending.size():
+		var bite := 100000 if Loading.showing else 12000
+		while _asked < pending.size() and Time.get_ticks_usec() - t < bite:
+			_ask(pending[_asked])
+			_asked += 1
+		if _asked == pending.size() and not jobs.is_empty() and not OS.has_feature("nothreads"):
+			_task = WorkerThreadPool.add_group_task(_work, jobs.size(), maxi(1, OS.get_processor_count() / 2), false, "rounding edges")
+		return
+	if _task >= 0:
+		if not WorkerThreadPool.is_group_task_completed(_task):
+			return
+		WorkerThreadPool.wait_for_group_task_completion(_task)
+		_task = -2
+	while _handed < jobs.size() and Time.get_ticks_usec() - t < 3000:
+		if _task == -1:
+			_work(_handed)      # (a web build without threads does the sums here)
+		_hand_back(jobs[_handed])
+		_handed += 1
+	if _handed == jobs.size():
+		print("mesh fix: edges done, %s" % made)
+		pending.clear()
+		jobs.clear()
+		_by.clear()
+
+func _exit_tree() -> void:
+	if _task >= 0:
+		_stop = true
+		WorkerThreadPool.wait_for_group_task_completion(_task)
+		_task = -2
+
+func _ask(mi) -> void:      # (no kind: it may be gone by now)
 	if not is_instance_valid(mi) or not mi.is_visible_in_tree() or not (mi.mesh is ArrayMesh):
 		return
-	var key := ["smooth", mi.mesh]
-	if done.has(key):
-		if done[key] != null:          # another piece with the same shape: it wears the smoothed one too
-			_wear(mi, done[key])
-		return
-	done[key] = null
 	var mesh: ArrayMesh = mi.mesh
-	var out := ArrayMesh.new()
-	var changed := false
+	var sc: Vector3 = mi.global_transform.basis.get_scale()
+	var total := 0
 	for s in mesh.get_surface_count():
-		var a: Array = mesh.surface_get_arrays(s)
-		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		if a[Mesh.ARRAY_NORMAL] != null and v.size() > 24 and v.size() < 6000 and mesh.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES:
-			var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-			var spot := {}
-			for i in v.size():
-				var k := (v[i] * 5000.0).round()
-				if spot.has(k):
-					spot[k].append(i)
-				else:
-					spot[k] = [i]
-			var fresh := nn.duplicate()
-			var moved := 0
-			for k in spot:
-				var g: Array = spot[k]
-				if g.size() < 2:
-					continue
-				for i in g:
-					var sum := Vector3.ZERO
-					for j in g:
-						if nn[i].dot(nn[j]) > 0.766:
-							sum += nn[j]
-					var n := sum.normalized()
-					if n.dot(nn[i]) < 0.9995:
-						moved += 1
-					fresh[i] = n
-			if moved > v.size() / 5:      # only where faceting was the rule, not a stray corner
-				a[Mesh.ARRAY_NORMAL] = fresh
-				changed = true
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		total += mesh.surface_get_array_len(s)
+	var soft := total <= 12000 and mesh.get_blend_shape_count() == 0 and not _beside(mi)
+	var key := [mesh, (sc * 200.0).round() if soft else Vector3.ZERO]
+	if _by.has(key):      # another piece of the same shape: it wears the same one
+		_by[key].on.append(mi)
+		return
+	var job := {"mesh": mesh, "sc": sc, "soft": [], "a": [], "on": [mi], "n": 0, "smooth": false}
+	for s in mesh.get_surface_count():
+		var tri := mesh.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES
+		var m: Material = mi.get_active_material(s)
+		job.soft.append(soft and tri and m is BaseMaterial3D and m.transparency == 0 and m.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED)
+		if not tri:
+			return
+		job.a.append(mesh.surface_get_arrays(s))
+	_by[key] = job
+	jobs.append(job)
+
+## (on any thread: nothing here may touch the room)
+func _work(i: int) -> void:
+	if _stop:
+		return
+	var job: Dictionary = jobs[i]
+	for s in job.a.size():
+		if job.a[s][Mesh.ARRAY_NORMAL] == null:
+			continue
+		if job.soft[s]:
+			job.n += _soften_surface(job.a[s], job.sc)
+		if _smooth(job.a[s]):
+			job.smooth = true
+
+func _hand_back(job: Dictionary) -> void:
+	if job.n == 0 and not job.smooth:
+		return
+	var mesh: ArrayMesh = job.mesh
+	var out := ArrayMesh.new()
+	for s in job.a.size():
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, job.a[s])
 		out.surface_set_material(s, mesh.surface_get_material(s))
 		out.surface_set_name(s, mesh.surface_get_name(s))
-	if changed:
-		made.smoothed += 1
-		done[key] = out
-		_wear(mi, out)
+	made.boxes += job.n
+	made.tris += job.n * 32
+	made.smoothed += 1 if job.smooth else 0
+	for mi in job.on:
+		if is_instance_valid(mi) and mi.mesh == mesh:
+			_wear(mi, out)
+
+## a surface whose every corner was given each face's own direction looks faceted: corners on the same spot share one
+func _smooth(a: Array) -> bool:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	if v.size() <= 24 or v.size() >= 6000:
+		return false
+	var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var spot := {}
+	for i in v.size():
+		var k := (v[i] * 5000.0).round()
+		if spot.has(k):
+			spot[k].append(i)
+		else:
+			spot[k] = [i]
+	var fresh := nn.duplicate()
+	var moved := 0
+	for k in spot:
+		var g: Array = spot[k]
+		if g.size() < 2:
+			continue
+		for i in g:
+			var sum := Vector3.ZERO
+			for j in g:
+				if nn[i].dot(nn[j]) > 0.766:
+					sum += nn[j]
+			var n := sum.normalized()
+			if n.dot(nn[i]) < 0.9995:
+				moved += 1
+			fresh[i] = n
+	if moved <= v.size() / 5:      # only where faceting was the rule, not a stray corner
+		return false
+	a[Mesh.ARRAY_NORMAL] = fresh
+	return true
 
 # ---------------------------------------------------------------- soft edges
 # Every box in both rooms came with knife edges. Each one big enough to notice is rounded off: the same corners drawn in a
 # few millimetres and joined by narrow faces, so the light rolls round. Boxes merged into one mesh are found by which faces
 # touch. 12 triangles become 44.
-func _soften(mi: MeshInstance3D) -> void:
-	if not mi.is_visible_in_tree() or _beside(mi):
-		return
-	var sc := mi.global_transform.basis.get_scale()
-	var key := [mi.mesh, (sc * 200.0).round()]
-	if done.has(key):
-		if done[key] != null:
-			_wear(mi, done[key])
-		return
-	done[key] = null
-	var mesh: ArrayMesh = mi.mesh
-	var total := 0
-	for s in mesh.get_surface_count():
-		total += mesh.surface_get_array_len(s)
-	if total > 12000 or mesh.get_blend_shape_count() > 0:
-		return
-	var out := ArrayMesh.new()
-	var n := 0
-	for s in mesh.get_surface_count():
-		var a: Array = mesh.surface_get_arrays(s)
-		var m := mi.get_active_material(s)
-		var clear: bool = m is BaseMaterial3D and (m.transparency != 0 or m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED)
-		if not clear and m is BaseMaterial3D and a[Mesh.ARRAY_NORMAL] != null and mesh.surface_get_primitive_type(s) == Mesh.PRIMITIVE_TRIANGLES:
-			n += _soften_surface(a, sc)
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		out.surface_set_material(s, mesh.surface_get_material(s))
-		out.surface_set_name(s, mesh.surface_get_name(s))
-	if n == 0:
-		return
-	made.boxes += n
-	made.tris += n * 32
-	done[key] = out
-	_wear(mi, out)
-
 func _wear(mi: MeshInstance3D, mesh: ArrayMesh) -> void:
 	var over := []
 	for i in mi.get_surface_override_material_count():

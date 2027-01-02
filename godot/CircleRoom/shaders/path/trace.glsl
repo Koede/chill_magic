@@ -51,10 +51,15 @@ bool clear_there() {
 	return textureLod(tex, vec3(uv * m.uv_scale.xy + m.uv_offset.xy, float(m.tex.x)), 0.0).a < m.albedo.a;
 }
 
+// a ray from nowhere, or with no way to go, can stop the card for good: it is never sent
+bool lost(vec3 p, vec3 d) { return broken(p) || broken(d) || !(dot(d, d) > 0.25) || !(dot(p, p) < 1e12); }
+
 // send a ray and find what it meets first. The answer is in hit; hit.spread goes in
 void send(vec3 p, vec3 d, float far) {
 	float from = 0.0;
+	if (lost(p, d)) { hit.t = -1.0; return; }
 	for (int k = 0; k < SHEETS_DEEP; k++) {
+		if (!(from < far)) { hit.t = -1.0; return; }
 		traceRayEXT(tlas, gl_RayFlagsOpaqueEXT, 1u | 4u, 0, 0, 0, p, from, d, far, 0);
 		if (met.t < 0.0) { hit.t = -1.0; return; }
 		if (!clear_there()) break;
@@ -65,7 +70,7 @@ void send(vec3 p, vec3 d, float far) {
 	Mat m = mats[it.mat];
 	uvec3 v = corners(it, met.prim);
 	vec3 b = vec3(1.0 - met.bary.x - met.bary.y, met.bary);
-	vec3 n = (norm_at(v.x) * b.x + norm_at(v.y) * b.y + norm_at(v.z) * b.z) * met.turn; float nl = length(n); n = nl > 1e-9 ? n / nl : -d;
+	vec3 n = (norm_at(v.x) * b.x + norm_at(v.y) * b.y + norm_at(v.z) * b.z) * met.turn; float nl = length(n); n = nl > 1e-9 && nl < 1e9 ? n / nl : -d;
 	if (dot(n, d) > 0.0) n = -n;
 	vec3 alb = m.albedo.rgb * it.tint.rgb, glow = m.glow.rgb;
 	if (m.tex.x >= 0 || m.tex.y >= 0) {
@@ -83,18 +88,19 @@ void send(vec3 p, vec3 d, float far) {
 
 // is the way free? mask: 1 whatever stops light, 2 only what no shadow map shows. Leaves and lace have the same two, times four
 bool seen(vec3 p, vec3 to, float far, uint mask) {
+	if (lost(p, to) || !(far > 0.0) || broken(vec3(far))) return false;
 	met.t = 1.0;
 	traceRayEXT(tlas, gl_RayFlagsOpaqueEXT | gl_RayFlagsTerminateOnFirstHitEXT | gl_RayFlagsSkipClosestHitShaderEXT, mask, 0, 0, 0, p, 0.0, to, far, 0);
 	if (met.t > 0.0) return false;
 	if (fr.lace < 0.5) return true;
 	float from = 0.0;
-	for (int k = 0; k < SHEETS_DEEP; k++) {
+	for (int k = 0; k < SHEETS_DEEP && from < far; k++) {
 		traceRayEXT(tlas, gl_RayFlagsOpaqueEXT, mask << 2u, 0, 0, 0, p, from, to, far, 0);
 		if (met.t < 0.0) return true;
 		if (!clear_there()) return false;
 		from = met.t * 1.0001 + 0.0005;
 	}
-	return false;
+	return !(from < far);
 }
 
 vec3 view_at(ivec2 p, out float raw) {

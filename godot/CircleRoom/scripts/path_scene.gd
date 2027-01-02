@@ -28,6 +28,7 @@ const PANES := ["wing_window.gdshader", "window.gdshader", "hall_outside.gdshade
 var rd: RenderingDevice
 var room: Node
 var ready_to_trace := false
+var looked := false             # has a ray been sent since the room was last put together (path_light.gd)
 var hurry := false              # nobody sees the room yet: read it in big bites (loading.gd)
 var tlas: RID
 var lamp_count := 0
@@ -80,6 +81,7 @@ class Piece:
 	var mat: Material
 	var rt: RDAccelerationStructureInstance
 	var cut := false
+	var gone := false
 
 func setup(r: Node) -> void:
 	room = r
@@ -152,8 +154,8 @@ func _process(dt: float) -> void:
 	Paint.settle()
 	_watch()
 	_pause -= dt
-	var may := _pause <= 0.0 or not ready_to_trace
-	if may:
+	var may := not ready_to_trace or _pause <= 0.0 and (looked or Engine.get_process_frames() - _built > 4)
+	if may and ready_to_trace:
 		_people()      # (never without putting the room together again in the same frame: the card will not trace half of it)
 	_panes(dt)
 	_lamps()
@@ -203,7 +205,7 @@ func _read(n: GeometryInstance3D) -> void:
 			var least := MANY_SMALL if count > MANY else SMALL
 			for k in count:
 				var x := n.global_transform * mm.get_instance_transform(k)
-				if big * x.basis.x.length() >= least:
+				if big * x.basis.x.length() >= least and _stands_up(x):
 					_piece(n, i, m, s, x, tint * mm.get_instance_color(k) if mm.use_colors and m is BaseMaterial3D and m.vertex_color_use_as_albedo else tint, k)
 
 func _paint_on(n: GeometryInstance3D, i: int) -> Material:
@@ -272,7 +274,11 @@ func _write(at: int, s: Dictionary, mat: int, tint: Color) -> void:
 	_insts_dirty = Vector2i(mini(_insts_dirty.x, o), maxi(_insts_dirty.y, o + 32))
 
 func _shown(n: Node3D) -> bool:
-	return n.is_visible_in_tree() and not n.has_meta("joined_up") and (not n is GeometryInstance3D or n.transparency < 0.6)
+	return n.is_visible_in_tree() and _stands_up(n.global_transform) and not n.has_meta("joined_up") and (not n is GeometryInstance3D or n.transparency < 0.6)
+
+## the ray hardware cannot take a piece squashed flat (things are put away at no size at all), or one that is nowhere
+static func _stands_up(x: Transform3D) -> bool:
+	return x.is_finite() and absf(x.basis.determinant()) > 1e-12
 
 ## one surface of a mesh, as the ray hardware wants it
 func _surface(mesh: Mesh, i: int, cut: bool) -> Dictionary:
@@ -314,7 +320,8 @@ func _shape(a: Array, cut: bool, moves: bool) -> Dictionary:
 	lace = lace or cut
 	var blas := rd.blas_create([g], RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_BUILD_BIT if moves else RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT)
 	_owned.append_array([vbuf, ibuf, blas])
-	rd.blas_build(blas)
+	if not moves:      # (somebody is built once they are posed: _pose)
+		rd.blas_build(blas)
 	var s := {"blas": blas, "vbuf": vbuf, "first_index": _indices, "first_vertex": _verts, "density": _density(v, uv, ix), "cut": cut, "tint": null, "verts": v.size()}
 	_put("index", ib)
 	_put("norm", n.to_byte_array())
@@ -579,6 +586,8 @@ func _watch() -> void:
 
 func _check(p: Piece) -> bool:
 	var n := p.node
+	if p.gone:
+		return false
 	if not is_instance_valid(n) or not n.is_inside_tree():
 		_drop(p)
 		return false
@@ -612,6 +621,7 @@ func _check(p: Piece) -> bool:
 	return true
 
 func _drop(p: Piece) -> void:
+	p.gone = true
 	_pieces.erase(p)
 	_known.erase(p.node)
 	if p.at >= 0:
@@ -619,6 +629,13 @@ func _drop(p: Piece) -> void:
 		_dirty = true
 		_listed = false
 
+# Godot makes the card wait for one building of a structure before it starts on the next only where something has read
+# that structure in between. Nothing reads one that is built again before the room is put together with it, or a room put
+# together twice without a ray sent into it: the second building runs over the first and the driver is lost (seen on an
+# RTX 3060 in every room with people in it, while they were posed anew each frame of the reading). So: nobody is posed
+# again until they stand in the room, and the room is not put together again until a ray has looked at it, or a few frames
+# have gone by, which the card cannot be behind.
+var _built := 0
 var _pause := 0.0
 var _standing: Array[RDAccelerationStructureInstance] = []      # what is in the room now, and whether that list is right
 var _listed := false
@@ -631,6 +648,10 @@ func _build() -> void:
 		_listed = true
 	rd.tlas_build(tlas, _standing)
 	_dirty = false
+	looked = false
+	_built = Engine.get_process_frames()
+	for who in people:
+		who.stands = who.stands or who.pieces.all(func(p): return p.seen)
 
 # ---------------------------------------------------------------- the graphics card's copies
 func _buffer(n: String, bytes: int) -> void:
@@ -679,7 +700,7 @@ func _person(n: MeshInstance3D) -> void:
 		_skin_pipe = rd.compute_pipeline_create(_skin_shader)
 		_owned.push_front(_skin_shader)
 		_owned.append(_skin_pipe)
-	var who := {"node": n, "bones": sk, "which": PackedInt32Array(), "rest": [], "parts": [], "seen": _shown(n), "set_stamp": -1}
+	var who := {"node": n, "bones": sk, "which": PackedInt32Array(), "rest": [], "parts": [], "pieces": [], "stands": false}
 	for i in n.skin.get_bind_count():
 		var b := n.skin.get_bind_bone(i)
 		if b < 0:
@@ -711,6 +732,7 @@ func _person(n: MeshInstance3D) -> void:
 		_owned.append_array([s.rest, s.bones, s.weights])
 		_piece(n, i, m, s, n.global_transform, Color.WHITE, -1)
 		who.parts.append(s)
+		who.pieces.append(_pieces.back())
 	if not who.parts.is_empty():
 		people.append(who)
 		_pose(who)
@@ -719,12 +741,12 @@ func _people() -> void:
 	for k in mini(POSES, people.size()):
 		_next = (_next + 1) % people.size()
 		var who: Dictionary = people[_next]
-		if not is_instance_valid(who.node) or not is_instance_valid(who.bones):
+		if not is_instance_valid(who.node) or not is_instance_valid(who.bones) or not who.pieces.all(_check):
 			people.remove_at(_next)
 			if people.is_empty():
 				break
 			continue
-		if _shown(who.node):
+		if who.stands and who.pieces[0].seen:
 			_pose(who)
 
 func _pose(who: Dictionary) -> void:
