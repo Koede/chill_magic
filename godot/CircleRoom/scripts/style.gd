@@ -73,6 +73,8 @@ static func surface(part: Dictionary, more := {}):
 	m.set_shader_parameter("metal", float(part.get("metal", 0.0)))
 	for k in more:
 		m.set_shader_parameter(k, more[k])
+	if not OS.get_cmdline_user_args().has("--drawn"):
+		Real.under(m, str(part.get("grain", "none")))
 	return m
 
 ## the room's style, or null (no style for the room, or --nostyle)
@@ -307,6 +309,10 @@ func wake(m: Material, glow: float, near := 1.0, r := 3.0) -> void:
 	if not _lit.has(m):
 		_lit.append(m)
 
+## a part's material as this mesh should wear it (real_surface.gd on(): by the mesh's own metre UVs where it has them)
+static func laid(m: Material, mesh: Mesh) -> Material:
+	return m.on(mesh) if m != null and m.has_method("on") else m
+
 func _shell() -> void:
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var name_ := str(n.name)
@@ -314,7 +320,7 @@ func _shell() -> void:
 			if name_.begins_with(e[0]):
 				if n.material_override is ShaderMaterial and n.material_override.shader != SURFACE:
 					break      # a window's glass, a fire: its own look
-				n.material_override = mat(e[1])
+				n.material_override = laid(mat(e[1]), n.mesh)
 				n.set_meta("style_part", e[1])
 				break
 	_skirts()
@@ -359,6 +365,8 @@ func _skirts() -> void:
 			boxes.append(_along(b, along_x, from, hi))
 		var look: Material = n.material_override if n.material_override != null else n.get_active_material(0)
 		n.mesh = _box_mesh(boxes, to_room.affine_inverse())
+		if n.has_meta("style_part"):
+			n.material_override = laid(mat(n.get_meta("style_part")), n.mesh)
 		if n.material_override == null:
 			n.mesh.surface_set_material(0, look)
 

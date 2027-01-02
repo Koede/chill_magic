@@ -31,7 +31,7 @@ SETS = {
     "oak_upright": ("oak_wood_planks", dict(mean=(0.458, 0.268, 0.108), chroma=0.7, turn=True)),
     "cedar_rafter": ("rough_wood", dict(mean=(0.198, 0.053, 0.021), chroma=0.5, turn=True)),
     "dressed_stone": ("rock_surface", dict(mean=(0.501, 0.432, 0.322), chroma=0.8, contrast=1.5)),
-    "plaster_limewash": ("painted_plaster_wall", dict(mean=(0.753, 0.642, 0.465), chroma=0.5, contrast=0.8)),
+    "plaster_limewash": ("painted_plaster_wall", dict(mean=(0.753, 0.642, 0.465), chroma=0.5, contrast=0.8, even=0.9)),
     "flagstone_floor": ("stone_pathway", dict(mean=(0.137, 0.127, 0.112), chroma=0.5)),
     "cast_iron": ("metal_plate_02", dict(mean=(0.036, 0.035, 0.033), chroma=0.4, contrast=0.7)),
     "linen": ("rough_linen", dict(mean=(0.664, 0.619, 0.528), chroma=0.5, tile=2)),
@@ -52,7 +52,7 @@ SETS = {
     "pebbles": ("floor_pebbles_01", dict(mean=(0.45, 0.45, 0.45), chroma=0.9)),
 }
 # the same scans in plain grey, to take any tint; relief and roughness are the first set's own (colour picture only)
-LIKE = {"plaster": ("plaster_limewash", dict(mean=0.72, chroma=0.3, contrast=0.7)), "timber": ("oak", dict(mean=0.5, chroma=0.45, contrast=1.25)),
+LIKE = {"plaster": ("plaster_limewash", dict(mean=0.72, chroma=0.3, contrast=0.7, even=0.9)), "timber": ("oak", dict(mean=0.5, chroma=0.45, contrast=1.25)),
     "timber_turned": ("oak_upright", dict(mean=0.5, chroma=0.45, contrast=1.25, turn=True)), "stone": ("dressed_stone", dict(mean=0.55, chroma=0.5, contrast=1.5)),
     "metal": ("cast_iron", dict(chroma=0.3, contrast=0.6)), "cloth": ("linen", dict(mean=0.7, chroma=0.3, tile=2))}
 # scans that came without their occlusion: their own colour stays, rough.jpg becomes the full set
@@ -89,6 +89,14 @@ def tiled(a, k):
     im = [np.asarray(Image.fromarray((np.clip(a[..., c], 0, 1) * 65535).astype(np.uint16).astype(np.int32), "I").resize((N // k, N // k), Image.BOX),
         dtype=np.float64) / 65535 for c in range(3)]
     return np.tile(np.stack(im, -1), (k, k, 1))
+
+
+def evened(a, k, across=0.02):      # wide clouds taken down by k (0..1), the fine grain kept; still tiles
+    h, w = a.shape[:2]
+    y = a @ np.array([0.2126, 0.7152, 0.0722])
+    fy, fx = np.fft.fftfreq(h)[:, None] * h, np.fft.rfftfreq(w)[None] * w
+    wide = np.fft.irfft2(np.fft.rfft2(y) * np.exp(-2 * (np.pi * across) ** 2 * (fx ** 2 + fy ** 2)), s=(h, w))
+    return a * ((y.mean() / np.clip(wide, 0.01, None)) ** k)[..., None]
 
 
 def toned(a, mean, chroma, contrast):
@@ -195,7 +203,7 @@ def build(cache, only):
             al, no, arm = tiled(al, k), tiled(no, k), tiled(arm, k)
         if o.get("turn"):
             al, no, arm = np.rot90(al), turned_normal(no), np.rot90(arm)
-        save(key, toned(al, o["mean"], o["chroma"], o.get("contrast", 1.0)), no, arm)
+        save(key, toned(evened(al, o.get("even", 0)), o["mean"], o["chroma"], o.get("contrast", 1.0)), no, arm)
         meta[key] = {"metres": o.get("metres") or round(sizes[scan]["dimensions"][0] / 1000 * k, 3), "orm": True, "scan": scan}
     for key, (like, o) in LIKE.items():
         if only and key not in only:
@@ -204,7 +212,7 @@ def build(cache, only):
         al = tiled(al, o["tile"]) if "tile" in o else al
         al = np.rot90(al) if o.get("turn") else al
         (TEX / key).mkdir(exist_ok=True)
-        Image.fromarray((srgb(toned(al, (o.get("mean", 0.35),) * 3, o["chroma"], o.get("contrast", 1.0))) * 255 + 0.5).astype(np.uint8)).save(TEX / key / "albedo.jpg", quality=90)
+        Image.fromarray((srgb(toned(evened(al, o.get("even", 0)), (o.get("mean", 0.35),) * 3, o["chroma"], o.get("contrast", 1.0))) * 255 + 0.5).astype(np.uint8)).save(TEX / key / "albedo.jpg", quality=90)
         meta[key] = {"metres": meta[like]["metres"], "orm": True, "scan": SETS[like][0], "like": like}
     for key in ARM:
         if only and key not in only:
@@ -239,7 +247,7 @@ def made(cache, meta):
     al = toned(weave, GREY, 0.2, 1.0) * (0.72 + 0.28 * puff)[..., None] * np.where(stitch, 0.8, 1.0)[..., None]
     ao = 0.45 + 0.55 * puff
     no = over(normal_of(h, 1.02, 0.9), weave_n)
-    save("quilt", toned(al, (0.66,) * 3, 1.0, 1.0), no * 0.5 + 0.5, np.stack([ao, np.full_like(ao, 0.95), np.zeros_like(ao)], -1))
+    save("quilt", toned(evened(al, o.get("even", 0)), (0.66,) * 3, 1.0, 1.0), no * 0.5 + 0.5, np.stack([ao, np.full_like(ao, 0.95), np.zeros_like(ao)], -1))
     meta["quilt"] = {"metres": 1.02, "orm": True, "scan": "rough_linen"}
     # beams: 1.9 m, two beams 0.15 m wide standing 3 cm proud; mask.jpg is where the beams are
     f = np.abs((x * 2) % 1 - 0.5) * 0.95
@@ -258,6 +266,15 @@ def made(cache, meta):
     save("beams", al, no * 0.5 + 0.5, arm)
     Image.fromarray((beam * 255).astype(np.uint8)).save(TEX / "beams/mask.jpg", quality=92)
     meta["beams"] = {"metres": 1.9, "orm": True, "scan": "painted_plaster_wall, oak_wood_planks", "mask": True}
+    # joinery for the Halls kit: two raised and fielded oak panels in a frame, 1.1 m
+    oak, oak_n, oak_r = part("oak_upright", 1)
+    def field(x0, x1, y0, y1):      # how far in from the panel's edge, in metres (0 outside)
+        return np.clip(np.minimum(np.minimum(x - x0, x1 - x), np.minimum(y - y0, y1 - y)) * 1.1, 0, None)
+    inn = field(0.09, 0.42, 0.09, 0.91) + field(0.58, 0.91, 0.09, 0.91)
+    h = np.where(inn <= 0, 0.012, 0.012 - 0.012 * np.clip(inn / 0.008, 0, 1) + 0.014 * np.clip((inn - 0.02) / 0.03, 0, 1))
+    dark = 1 - 0.5 * np.exp(-((inn - 0.012) / 0.009) ** 2) * (inn > 0)
+    save("panel_oak", oak * dark[..., None], over(normal_of(h, 1.1, 0.8), oak_n) * 0.5 + 0.5, oak_r * np.stack([dark, np.ones_like(h), np.ones_like(h)], -1))
+    meta["panel_oak"] = {"metres": 1.1, "orm": True, "scan": "oak_wood_planks"}
     # where age gathers: a soft patchy mask for moss and stains, laid over any surface
     a = soft(512, 21, 2.6, 1)
     fine = soft(512, 22, 1.4, 6)

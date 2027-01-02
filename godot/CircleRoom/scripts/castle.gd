@@ -253,6 +253,10 @@ const PAINT := {
 	"hall_oak_7a5d3f": ["timber", Color("7a4b2e"), 0.74, 0.0],
 	"hall_oak_59412f": ["timber", Color("5c3f2b"), 0.7, 0.0], "hall_oak_806042": ["timber", Color("7a4b2e"), 0.78, 0.0], "hall_oak": ["timber", Color("a98857"), 0.62, 0.0]}
 
+## the painted picture -> the scan that stands for it now (data/surfaces.json)
+const SCAN := {"plaster": "plaster", "stone": "ashlar", "slate": "limestone", "timber": "timber_turned", "boards": "boards_turned", "weave": "cloth",
+	"panel": "panel_oak"}
+
 static func painted(m: Material) -> void:
 	if not m is StandardMaterial3D or m.has_meta("painted"):
 		return
@@ -267,6 +271,13 @@ static func painted(m: Material) -> void:
 	m.albedo_color = Color(p[1].r, p[1].g, p[1].b, m.albedo_color.a)
 	m.roughness = p[2]
 	m.metallic = p[3]
+	if SCAN.has(p[0]):      # the real thing in the painted picture's place, at its true size (the halls' UVs are in metres)
+		var was: Vector3 = m.uv1_scale.sign()
+		load("res://scripts/real_dress.gd").wear(m, SCAN[p[0]], float(load("res://scripts/real_surface.gd").sets()[SCAN[p[0]]].metres), 1.0, Vector3.ONE, true)
+		if p[0] in ["timber", "boards", "panel"]:      # oak is brown, not red: the grain brings its own warmth
+			var c: Color = m.albedo_color
+			m.albedo_color = Color.from_hsv(c.h + 0.012, c.s * 0.78, c.v, c.a)
+		m.uv1_scale *= Vector3(was.x if was.x != 0.0 else 1.0, was.y if was.y != 0.0 else 1.0, 1.0)
 	if key == "hall_iron":      # forged iron, photographed (model/polish/tex/cast_iron): at metal 0.5 with no sky to
 		# reflect, every strap and stud drew flat black (the great doors' bars, every door's hinges)
 		m.albedo_texture = load("res://model/polish/tex/cast_iron/albedo.jpg")

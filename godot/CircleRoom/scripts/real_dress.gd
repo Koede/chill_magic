@@ -100,14 +100,16 @@ static func _dress(m: StandardMaterial3D, n: MeshInstance3D, kind: String) -> bo
 	var key: String = w[0]
 	if key == "timber" and size.y > maxf(size.x, size.z) * 1.2:      # the grain runs the way the piece is long
 		key = "timber_turned"
-	wear(m, key, float(w[1]), float(w[2]), n.global_basis.get_scale())
+	# (a material a script made may sit on meshes with no UVs too, so only a model's own goes by them)
+	wear(m, key, float(w[1]), float(w[2]), n.global_basis.get_scale(), n.material_override == null and n.mesh.has_meta("uv_metres"))
 	return true
 
 ## put a scan on a plain material, keeping the colour it comes out as
-static func wear(m: StandardMaterial3D, key: String, metres: float, relief := 1.0, scale := Vector3.ONE) -> void:
+## `by_uv`: the mesh has UVs laid by the metre (uv_lay.gd); otherwise the scan is projected from three sides
+static func wear(m: StandardMaterial3D, key: String, metres: float, relief := 1.0, scale := Vector3.ONE, by_uv := false) -> void:
 	var s: Dictionary = Real.sets()[key]
 	var like: String = s.get("like", key)
-	m.albedo_color = Real.over(m.albedo_color, key)
+	m.albedo_color = Color(Real.over(m.albedo_color, key), m.albedo_color.a)
 	m.albedo_texture = load(Real.TEX % [key, "albedo"])
 	m.normal_enabled = true
 	m.normal_texture = load(Real.TEX % [like, "normal"])
@@ -120,8 +122,8 @@ static func wear(m: StandardMaterial3D, key: String, metres: float, relief := 1.
 		m.ao_texture = m.roughness_texture
 		m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		m.ao_light_affect = 0.25
-	m.uv1_triplanar = true
+	m.uv1_triplanar = not by_uv
 	m.uv1_world_triplanar = false
 	m.uv1_triplanar_sharpness = 8.0
-	m.uv1_scale = scale.abs() / metres
+	m.uv1_scale = (Vector3.ONE if by_uv else scale.abs()) / metres
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC

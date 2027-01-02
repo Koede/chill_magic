@@ -13,6 +13,9 @@ const GRAIN := {"stone": "granite", "flags": "flagstone_floor", "rock": "cave_ro
 	"planks": "boards", "tile": "terracotta", "grate": "grate", "quilt": "quilt", "limestone": "limestone", "sandstone": "limestone",
 	"panel": "panelling", "carpet": "cloth", "moss": "moss", "pebble": "pebbles", "beams": "beams", "coffer": "coffer", "timber": "timber",
 	"checker": "checker", "brick": "brick"}
+## the grains that stay drawn (style_surface.gdshader) -> the scan that lies under the drawing, and how much of it shows
+const UNDER := {"leaf": ["moss", 0.5], "patch": ["stone", 0.7], "raw": ["granite", 0.9], "carved": ["timber_turned", 1.0], "starmap": ["stone", 0.7],
+	"stars": ["plaster", 0.9], "dome": ["plaster", 0.9], "polished": ["stone", 0.5], "scales": ["stone", 0.6]}
 const TURNED := {"boards": "boards_turned", "timber": "timber_turned"}
 ## how deep the scan's relief reads, where 1 is not right
 const RELIEF := {"plaster": 1.3, "timber": 1.2, "ashlar": 0.9, "quilt": 0.9, "cloth": 1.0}
@@ -30,6 +33,8 @@ static var _second := {}      # the second colour's small pictures
 @export_storage var wet := 0.0
 @export_storage var bump := 1.0
 @export_storage var lift := 0.0
+var by_uv := false                     # this one goes by the mesh's own metre UVs
+var _twin: StandardMaterial3D          # the same surface for meshes that have them
 
 static func sets() -> Dictionary:
 	if _sets.is_empty():
@@ -48,6 +53,19 @@ static func scan_for(grain: String, tint_: Color, metal: float, rough_: float) -
 		return "timber"
 	return "stone" if rough_ >= 0.8 and tint_.s < 0.35 else "plaster"
 
+## the photographed surface under a drawn one
+static func under(m: ShaderMaterial, grain: String) -> void:
+	if not UNDER.has(grain):
+		return
+	var k: String = UNDER[grain][0]
+	var s: Dictionary = sets()[k]
+	var like: String = s.get("like", k)
+	m.set_shader_parameter("scan_a", load(TEX % [k, "albedo"]))
+	m.set_shader_parameter("scan_n", load(TEX % [like, "normal"]))
+	m.set_shader_parameter("scan_r", load(TEX % [like, "rough"]))
+	m.set_shader_parameter("scan_k", float(UNDER[grain][1]))
+	m.set_shader_parameter("scan_is", Vector3(float(s.metres), 0.2126 * float(s.mean[0]) + 0.7152 * float(s.mean[1]) + 0.0722 * float(s.mean[2]), float(s.rough)))
+
 static func make(key_: String, tint_: Color, rough_ := 0.85, metal := 0.0, more := {}) -> StandardMaterial3D:
 	var m: StandardMaterial3D = load("res://scripts/real_surface.gd").new()
 	m.key = key_
@@ -63,6 +81,19 @@ static func make(key_: String, tint_: Color, rough_ := 0.85, metal := 0.0, more 
 func set_shader_parameter(k: String, v) -> void:
 	take(k, v)
 	lay()
+	if _twin != null:
+		_twin.set_shader_parameter(k, v)
+
+## this surface for a mesh: by its UVs where they are laid by the metre (uv_lay.gd marks it), projected where not. The two
+## look the same and change together; UVs are cheaper to draw and are what path tracing reads.
+func on(mesh: Mesh) -> StandardMaterial3D:
+	if mesh == null or not mesh.has_meta("uv_metres"):
+		return self
+	if _twin == null:
+		_twin = make(key, tint, rough, metallic, {"tint2": tint2, "scale": size, "moss": moss, "stain": stain, "wet": wet, "bump": bump, "lift": lift})
+		_twin.by_uv = true
+		_twin.lay()
+	return _twin
 
 func get_shader_parameter(k: String):
 	match k:
@@ -105,11 +136,11 @@ func lay() -> void:
 		ao_texture = roughness_texture if ao_enabled else null
 		ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		ao_light_affect = 0.25
-		uv1_triplanar = true
 		uv1_world_triplanar = true
 		uv1_triplanar_sharpness = 12.0
 		texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		resource_name = "real_" + key
+	uv1_triplanar = not by_uv
 	albedo_color = over(tint, key)
 	# the scan's own gloss, pulled most of the way to how rough the style says the surface is
 	var r := lerpf(1.0, rough / maxf(float(s.rough), 0.05), 0.75)
