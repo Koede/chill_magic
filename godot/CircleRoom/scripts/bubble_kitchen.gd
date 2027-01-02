@@ -973,7 +973,8 @@ func _exterior() -> void:
 		for s in [-1.0, 1.0]:
 			put.call(walls, [bp.call(s * hw, OUT_FOOT, z0), bp.call(s * hw, OUT_FOOT, z1), bp.call(s * hw, top, z1), bp.call(s * hw, top, z0)], t.basis.x * s)
 		put.call(walls, [bp.call(-hw, OUT_FOOT, z1), bp.call(hw, OUT_FOOT, z1), bp.call(hw, top, z1), bp.call(-hw, top, z1)], t.basis.z)
-		put.call(roof, [bp.call(-hw - 0.05, top, z0), bp.call(hw + 0.05, top, z0), bp.call(hw + 0.05, top, z1 + 0.08), bp.call(-hw - 0.05, top, z1 + 0.08)], Vector3.UP)
+		var flat := func(x: float, z: float): return [t * Vector3(x, top, z), Vector2(x, z)]
+		put.call(roof, [flat.call(-hw - 0.05, z0), flat.call(hw + 0.05, z0), flat.call(hw + 0.05, z1 + 0.08), flat.call(-hw - 0.05, z1 + 0.08)], Vector3.UP)
 	walls.done(outside_node, mats.plaster, "OutsideWall")
 	roof.done(outside_node, mats.slate, "OutsideRoof")
 	for mi in outside_node.get_children():
@@ -1011,7 +1012,7 @@ func _stair() -> void:
 		for i in 20:
 			var a0 := back - PHI + 2.0 * PHI * i / 20
 			var a1 := a0 + 2.0 * PHI / 20
-			var p := func(a: float, r: float, yy: float): return [o + dir(a) * r + Vector3(0, yy, 0), Vector2(deg_to_rad(a) * 2.0, r) * 0.6]
+			var p := func(a: float, r: float, yy: float): return [o + dir(a) * r + Vector3(0, yy, 0), Vector2(deg_to_rad(a) * (r0 + TREAD * 0.5) * 0.5, r - yy) / 1.2]      # the oak's picture goes twice across a unit
 			if k > 0:
 				tops.quad([p.call(a0, r0 - 0.02, y), p.call(a1, r0 - 0.02, y), p.call(a1, r0 + TREAD + 0.02, y), p.call(a0, r0 + TREAD + 0.02, y)], Vector3.UP)
 			tops.quad([p.call(a0, r0 + TREAD - 0.04, y + 0.001), p.call(a1, r0 + TREAD - 0.04, y + 0.001), p.call(a1, r0 + TREAD + 0.02, y + 0.001), p.call(a0, r0 + TREAD + 0.02, y + 0.001)], Vector3.UP)

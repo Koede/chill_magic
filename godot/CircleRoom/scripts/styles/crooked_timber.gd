@@ -1097,14 +1097,12 @@ func _slit_patch(wall: String, mid: float, wide: float, low: float, top: float) 
 	_motes.initial_velocity_min = 0.01
 	_motes.initial_velocity_max = 0.04
 	var dot := QuadMesh.new()
-	dot.size = Vector2(0.012, 0.012)
-	var dm := StandardMaterial3D.new()
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	dm.albedo_color = Color(1.0, 0.9, 0.7, 0.5)
-	dm.vertex_color_use_as_albedo = true
+	dot.size = Vector2(0.02, 0.02)
+	var dm := ShaderMaterial.new()      # soft specks, never squares
+	dm.shader = preload("res://shaders/magic_mote.gdshader")
+	dm.set_shader_parameter("tint", Color(1.0, 0.9, 0.7))
+	dm.set_shader_parameter("power", 0.7)
+	dm.set_shader_parameter("glint", 0.15)
 	dot.material = dm
 	_motes.mesh = dot
 	var fade := Gradient.new()
