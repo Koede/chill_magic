@@ -234,15 +234,17 @@ func _down(p: Vector3) -> Vector3:
 ## both feet under the body at once: it has just been put here
 func plant() -> void:
 	for s in SIDES:
-		feet[s] = {"at": _home(s), "yaw": _yaw() - SX[s] * me.toes, "s": -1.0, "from": Vector3.ZERO, "from_yaw": 0.0, "roll": 0.0, "lift": 0.0, "secs": 0.34}
+		feet[s] = {"at": _home(s), "yaw": _yaw() - SX[s] * me.toes, "s": -1.0, "from": Vector3.ZERO, "from_yaw": 0.0, "roll": 0.0, "lift": 0.0, "secs": 0.34, "down": _home(s).y}
 	_last = fig.global_position
 	walk = 0.0
 
 func step_len() -> float:
 	return clampf(0.415 * height * me.step * pow(maxf(v, 0.25) / 1.35, 0.5), 0.2, 1.05)
 
+var _dt := 0.0
 func _feet(dt: float) -> void:
 	fell = false
+	_dt = dt
 	var here := fig.global_position
 	if _last == Vector3.INF or here.distance_to(_last) > 0.5:
 		plant()
@@ -264,6 +266,10 @@ func _feet(dt: float) -> void:
 				var gap: Vector3 = _home(s) - feet[s].at
 				late = maxf(late, gap.dot(go) - 0.62 * maxf(0.6, step_len()))
 		phase = fposmod(phase + rate * dt * (1.0 + clampf(late * 12.0, 0.0, 2.5)), 1.0)
+		if feet.L.s < 0.0 and feet.R.s < 0.0:      # left right behind, off a ledge or a seat: it steps now, whoever's turn it was
+			for s in SIDES:
+				if (_home(s) - (feet[s].at as Vector3)).dot(go) > 0.85 * maxf(0.6, step_len()):
+					phase = fposmod(duty + 0.001 - (0.0 if s == "L" else 0.5), 1.0)
 		for s in SIDES:
 			var f: Dictionary = feet[s]
 			var u := fposmod(phase + (0.0 if s == "L" else 0.5), 1.0)
@@ -276,11 +282,12 @@ func _feet(dt: float) -> void:
 				_fly(s, f, land, 0.055 + 0.02 * clampf(v - 1.0, 0.0, 1.0), _swing_roll(f.s))
 			else:
 				if f.s >= 0.0:
-					_land(f, land if f.s < 0.5 else f.at)
+					_land(f, Vector3(land.x, f.at.y, land.z) if f.s < 0.5 else f.at)
 				var w := u / duty
 				f.roll = -_strike() * (1.0 - smoothstep(0.0, 0.16, w)) + _push() * pow(smoothstep(0.5, 1.0, w), 1.6)
 				f.lift = 0.0
-				if (f.at as Vector3).distance_to(_home(s)) > 1.3 * maxf(0.6, step_len()):      # the body was carried on without it
+				f.at.y = move_toward(f.at.y, _down(f.at).y, dt * 1.6)
+				if (f.at as Vector3).distance_to(_home(s)) > 1.9 * maxf(0.6, step_len()):      # the body was carried on without it
 					_lift(f)
 					f.s = -1.0
 					f.at = land
@@ -333,9 +340,13 @@ func _swing_roll(s: float) -> float:
 func _lift(f: Dictionary) -> void:
 	f.from = f.at
 	f.from_yaw = f.yaw
+	f.down = f.at.y
 
 func _fly(s: String, f: Dictionary, land: Vector3, high: float, roll: float) -> void:
 	var k := smoothstep(0.0, 1.0, f.s)
+	# where it will land comes up or down with what is under it, and never in one jump as it crosses a step's edge
+	f.down = move_toward(f.down, land.y, _dt * 2.4)
+	land.y = f.down
 	f.at = (f.from as Vector3).lerp(land, k)
 	f.yaw = lerp_angle(f.from_yaw, _yaw() - SX[s] * me.toes * (1.0 - 0.5 * walk), k)
 	f.lift = high * pow(sin(PI * f.s), 1.3) + absf(land.y - (f.from as Vector3).y) * 0.5 * sin(PI * f.s)      # higher over a stair's edge
@@ -391,6 +402,14 @@ func _pose_legs(dt: float) -> void:
 		var u: Vector3 = at + hips_b * ((g["thigh_" + s].origin as Vector3) - hips.origin)
 		var d := p - u
 		var down := -d.dot(up_s)
+		# no foot rides up near the hip, however far the floor has dropped away from the one still on the ledge: the leg
+		# folds as far as it comfortably goes, and then the foot comes down with her
+		var least: float = (len1 + len2) * 0.56
+		if down < least + 0.12:
+			var eased: float = least + 0.12 * exp((down - least - 0.12) / 0.12)
+			p -= up_s * (eased - down)
+			ankle[s] = p
+			down = eased
 		var flat := (d + up_s * down).length()
 		var can := sqrt(maxf(0.01, pow((len1 + len2) * 0.994, 2.0) - flat * flat))
 		if f.s < 0.0:

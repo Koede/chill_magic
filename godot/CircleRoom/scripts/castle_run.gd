@@ -1166,7 +1166,7 @@ func _swing_door(you: Vector2, in_hall: bool, dt: float) -> void:
 	if want != opening:
 		opening = want
 		_door_sound("door_creak_open" if want else "drawer_close", -9.0 if want else -12.0)
-	open = move_toward(open, 1.0 if opening else 0.0, dt / 0.6)
+	open = move_toward(open, 1.0 if opening else 0.0, dt / (0.75 if opening else 1.0))
 	pivot.rotation.y = deg_to_rad(SWING) * smoothstep(0.0, 1.0, open)
 
 func _door_sound(file: String, db: float) -> void:

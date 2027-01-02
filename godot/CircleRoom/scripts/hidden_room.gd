@@ -213,8 +213,9 @@ func bed(file: String, db := -12.0, rate := 1.0) -> AudioStreamPlayer:
 func later(secs: float, f: Callable) -> void:
 	get_tree().create_timer(secs).timeout.connect(f)
 
+## what is moved by hand gathers and settles, unless the one who moves it says otherwise
 func tw() -> Tween:
-	return create_tween()
+	return create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 # ------------------------------------------------------------------ the generated shell, repainted (25 Dec 2026)
 # The hidden rooms' shells are all the same cream plaster box. These give a room its own walls and roof.

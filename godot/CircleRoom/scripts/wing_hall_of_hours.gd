@@ -64,7 +64,7 @@ func _key() -> void:
 		t.tween_callback(func(): room.sfx("castle/clock_tick", 0, -2.0, 0.5))
 		t.tween_property(key, "rotation:z", -TAU * (k + 1), 0.45).set_trans(Tween.TRANS_BACK)
 	t.tween_interval(0.5)
-	t.tween_property(key, "position:z", 3.0, 0.4)
+	t.tween_property(key, "position:z", 3.0, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_callback(key.queue_free)
 
 func _after(secs: float, f: Callable) -> void:
