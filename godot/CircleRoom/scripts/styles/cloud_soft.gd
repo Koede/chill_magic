@@ -66,7 +66,6 @@ var _key := false
 var _eye := 0.0                 # the eased part of the eye's offset (pose and duck)
 var _sp := 0.0                  # the floor's give: a damped spring
 var _sv := 0.0
-var _stride := 0.0
 var _tilt := 0.0                # seconds left of easing your look (up as you lie back, level as you rise)
 var _tilt_to := 0.0
 var _slow := 0.0
@@ -698,8 +697,6 @@ func start() -> void:
 	_fluff.mesh = bit
 	_fluff.material_override = _mat("fluff")
 	add_child(_fluff)
-	if room.player != null:
-		_stride = room.player.stride
 	for a in Slot.args(self):      # (--cloudpose=1 sat, 2 lying: for pictures)
 		if a.begins_with("--cloudpose="):
 			_pose = clampi(int(a.trim_prefix("--cloudpose=")), 0, 2)
@@ -795,9 +792,8 @@ func tick(dt: float) -> void:
 		_tilt -= dt
 		p.pitch = lerpf(p.pitch, _tilt_to, minf(1.0, dt * 2.2))
 	# the floor gives under each step and springs back
-	if p.stride < _stride - 0.2:
+	if p.gait.fell:
 		_sv -= 0.55
-	_stride = p.stride
 	_sv += (-110.0 * _sp - 13.0 * _sv) * dt
 	_sp = clampf(_sp + _sv * dt, -0.08, 0.05)
 	# your eye: ducking under an eave, sat, lying

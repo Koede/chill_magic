@@ -301,10 +301,10 @@ func _process(dt: float) -> void:
 		_next_flash -= dt
 		if _next_flash < 0.0:
 			_next_flash = randf_range(9, 24)
-			flash = 1.0
+			flash = Settings.strike()
 			_clap()
 			_remark("thunder")
-			_flash2 = 0.22 if randf() < 0.6 else 0.0
+			_flash2 = 0.22 if randf() < 0.6 and Settings.values.flashes else 0.0
 	if _flash2 > 0.0:
 		_flash2 -= dt
 		if _flash2 <= 0.0:

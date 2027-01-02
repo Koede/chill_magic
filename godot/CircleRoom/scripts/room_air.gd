@@ -7,8 +7,6 @@ extends Node
 ## them. (The other steps there are in wing_walk.gd. Rain on the roof and windows, the stove and the clock are the rooms'
 ## own, in room.gd and bath_sound.gd; how the weather sounds is in sky.gd.)
 
-const STRIDE := 0.72
-const RUN_STRIDE := 1.1
 const NOW_AND_THEN := ["beam_creak_1", "beam_creak_2", "owl_hoot_distant", "foghorn_distant"]
 const FADE := 1.0
 ## room -> [sound, at least and at most so many seconds apart, dB, the moods it is for (none: any)]
@@ -123,7 +121,7 @@ static var made := {}      # sound -> AudioStreamWAV, kept between rooms
 var room: Node
 var beds := []             # the loops: [player, path]
 var step := AudioStreamPlayer.new()
-var gone := 0.0
+var foot := 0.0
 var last := Vector2()
 var steps := 0
 var next := 0.0
@@ -344,10 +342,10 @@ func _walk() -> void:
 	var held: bool = (room.use.seat != null or room.use.locked or room.wash.on) if bath else room.player.occupied()
 	if held or moved > 0.5:      # a jump, or a scene moving you, is not walking
 		return
-	gone += moved
-	if gone < (RUN_STRIDE if Slot.down(self, KEY_SHIFT) else STRIDE):
+	var gait = room.gait if bath else room.player.gait
+	if floorf(gait.phase) == foot:      # the sound is the foot your head dipped for (gait.gd)
 		return
-	gone = 0.0
+	foot = floorf(gait.phase)
 	if bath:
 		lay("wetstone")
 		return
@@ -356,6 +354,7 @@ func _walk() -> void:
 	var boards: bool = room.player.floor_y >= -0.1 or room.player.in_hall()
 	step.stream = load("res://audio/footstep_%s_%d.ogg" % ["fir" if boards else "rug", randi_range(1, 4)])
 	step.pitch_scale = randf_range(0.94, 1.06)
+	step.volume_db = -17.0 + clampf((gait.v.length() - 1.55) * 3.0, -4.0, 3.5)      # a stroll is soft, a run is not
 	step.play()
 
 # ---------------------------------------------------------------- footsteps by what is under your feet

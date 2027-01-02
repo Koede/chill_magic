@@ -509,7 +509,7 @@ func _walk_on(room: Node, at: Vector2, yaw: float, floors: Array) -> void:
 	me.pos = at
 	me.yaw = yaw
 	me.floor_y = me.height(at)
-	me.stride = 0.6
+	me.gait.phase = 0.95      # a foot about to land
 	me._place()
 	air.under = ""
 	var before: int = air.steps
