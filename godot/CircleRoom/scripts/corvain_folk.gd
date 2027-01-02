@@ -92,6 +92,7 @@ func _talkable(v: Node3D) -> void:
 		func(): return "listen to %s" % spec.name, func():
 			var lines: Array = spec.lines
 			room.speak_line(str(spec.name), str(lines[n[0] % lines.size()]))
+			Crowd.IdleScript.speak_as(v, str(lines[n[0] % lines.size()]))
 			n[0] += 1)
 
 ## the six talks' twelve voices: crowd villagers standing at their talk's socket, either side of it
