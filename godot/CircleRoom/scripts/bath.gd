@@ -1,4 +1,5 @@
 extends Node3D
+const Gait := preload("res://scripts/gait.gd")
 const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class name is unknown until the project is imported again
 ## The Lantern Bath (web/bathhouse) in Godot: model, lights, glows and the same floor and walls the web room uses.
 ## Walk with W A S D, look with the mouse, Esc opens the settings, Backspace goes back to the circle room.
@@ -12,6 +13,7 @@ const AMBIENT := 1.45        # stands in for the web room's sky-and-floor light,
 const FILLS := [[Vector3(3.2, 1.7, 5.7), 0.32, 3.0], [Vector3(5.2, 1.6, 5.6), 0.2, 2.6], [Vector3(1.25, 1.9, 3.5), 0.22, 2.8], [Vector3(1.5, 1.7, 0.9), 0.3, 2.8]]
 
 var data: Dictionary
+var gait := Gait.new()
 var yaw := 0.0
 var pitch := 0.0
 var pos := Vector2()
@@ -352,19 +354,16 @@ func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	if use == null or (use.seat == null and not use.locked):
 		var was := pos
-		var fwd := Vector2(-sin(yaw), -cos(yaw))
-		var side := Vector2(cos(yaw), -sin(yaw))
-		var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
-		# W/S move along fwd, A/D along side
-		var dir := side * move.x - fwd * move.y
-		if dir.length() > 0.001:
-			var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
-			pos += dir.normalized() * step
+		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		pos += gait.move(Gait.wish(self, yaw), 2.6 if hurry else 1.55, dt)
 		pos = _collide(_round_them(was, pos, dt))
+		gait.met(pos - was, dt, 0.95 if hurry else 0.62)
 		floor_y = lerpf(floor_y, _floor(pos), minf(1.0, dt * 8.0))
-	cam.position = Vector3(pos.x, eye + floor_y, pos.y)
+	else:
+		gait.rest()
+	cam.position = Vector3(pos.x, eye + floor_y, pos.y) + gait.head(yaw, dt)
 	_dry(dt)
-	cam.rotation = Vector3(pitch, yaw, 0)
+	cam.rotation = Vector3(pitch + gait.tilt.x, yaw, gait.tilt.y)
 
 # your wrap is soaked while you are down in the water and dries over a minute or two once you are out
 var damp := 0.0
@@ -401,9 +400,6 @@ func _round_them(was: Vector2, to: Vector2, dt: float) -> Vector2:
 		if off.length() < least:
 			to = her + (off if off.length() > 0.01 else was - her + Vector2(0.001, 0.0)).normalized() * least
 	return to
-
-func _key(a: Key, b: Key) -> float:
-	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
 
 func _collide(p: Vector2) -> Vector2:
 	var b: Dictionary = data.bounds

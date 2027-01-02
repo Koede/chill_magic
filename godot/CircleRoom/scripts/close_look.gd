@@ -97,7 +97,7 @@ func release() -> void:
 func _process(dt: float) -> void:
 	if not active:
 		return
-	if me._axis(KEY_W, KEY_UP) + me._axis(KEY_S, KEY_DOWN) + me._axis(KEY_A, KEY_LEFT) + me._axis(KEY_D, KEY_RIGHT) > 0.0:
+	if me.Gait.wish(me, 0.0) != Vector2.ZERO:
 		release()
 		return
 	t += dt

@@ -1,4 +1,5 @@
 extends Camera3D
+const Gait := preload("res://scripts/gait.gd")
 const Subtitles := preload("res://scripts/subtitles.gd")
 ## You in one of the wing rooms: first-person walking on the web room's own floor (a grid saved from its collision),
 ## its way of choosing what you are looking at, sitting down, and the moments when the room moves your eyes.
@@ -10,7 +11,7 @@ var pitch := 0.0
 var level := 0
 var floor_y := 0.0
 var bob := 0.0
-var stride := 0.0
+var gait := Gait.new()
 var target := -1
 var seat := {}        # while sat down or lying: {i, k, view, play}
 var ride := {}        # while a use is moving your eyes: {play, cam, from, mode}
@@ -421,14 +422,11 @@ func _process(dt: float) -> void:
 		room.hint.visible = false
 		room.dot.visible = false
 		return
-	var f := _axis(KEY_W, KEY_UP) - _axis(KEY_S, KEY_DOWN)
-	var s := _axis(KEY_D, KEY_RIGHT) - _axis(KEY_A, KEY_LEFT)
-	if room.panel.visible:
-		f = 0.0
-		s = 0.0
-	if not seat.is_empty() and (f != 0.0 or s != 0.0) and (ride.is_empty() or ride.play.t > 0.5):
+	var wish := Vector2.ZERO if room.panel.visible else Gait.wish(self, yaw)
+	if not seat.is_empty() and wish != Vector2.ZERO and (ride.is_empty() or ride.play.t > 0.5):
 		stand()
 	if not ride.is_empty():
+		gait.rest()
 		_ride_camera()
 		if ride.play.t >= ride.play.step.dur:
 			if ride.mode == "walk":
@@ -441,21 +439,20 @@ func _process(dt: float) -> void:
 		rotation = Vector3(pitch, yaw, 0)
 	elif not seat.is_empty():
 		var v: Dictionary = seat.view
+		gait.rest()
 		position = position.lerp(Vector3(v.x, v.y, v.z), minf(1.0, dt * 4.0))
 		rotation = Vector3(pitch, yaw, 0)
 	else:
-		var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
-		var speed: float = room.data.run if Slot.down(self, KEY_SHIFT) else room.data.walk
-		var step := speed * dt
+		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		var step: Vector2 = gait.move(wish, room.data.run if hurry else room.data.walk, dt)
 		var was := pos
-		var parts := maxi(1, int(ceil(step / 0.04)))
-		for i in parts:
-			walk_to(pos + wish * step / parts)
-		var went := pos.distance_to(was)
-		bob += went * 3.4
-		stride += went
-		if stride > (1.1 if Slot.down(self, KEY_SHIFT) else 0.65):
-			stride = 0.0
+		var parts := maxi(1, int(ceil(step.length() / 0.04)))
+		if step != Vector2.ZERO:
+			for i in parts:
+				walk_to(pos + step / parts)
+		bob += pos.distance_to(was)      # (arch_way.gd: that you walked, and were not put somewhere)
+		gait.met(pos - was, dt, 1.1 if hurry else 0.65)
+		if gait.fell:
 			if room.air == null or not room.air.footfall(pos):      # gravel, wet stone, brass: chosen by the floor
 				var steps: Array = room.STEPS.get(room.id, ["foley/footstep_fir_%d", 4])
 				var own := false      # a rug or a hearthstone of the room's own comes before its style's floor
@@ -480,15 +477,12 @@ func _process(dt: float) -> void:
 
 func _place(dt := 1.0) -> void:
 	floor_y = lerpf(floor_y, height(pos), minf(1.0, dt * 8.0))
-	position = Vector3(pos.x, room.data.eye + floor_y + sin(bob * 2.0) * 0.012 + _style_eye(), pos.y)
-	rotation = Vector3(pitch, yaw, 0)
+	position = Vector3(pos.x, room.data.eye + floor_y + _style_eye(), pos.y) + gait.head(yaw, dt)
+	rotation = Vector3(pitch + gait.tilt.x, yaw, gait.tilt.y)
 
 ## the room's style may lower or lift your eye: a duck under a low beam, a soft floor, a floating step (scripts/style.gd)
 func _style_eye() -> float:
 	return room.style.eye_offset if room.style != null else 0.0
-
-func _axis(a: Key, b: Key) -> float:
-	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
 
 # --- what you are looking at
 

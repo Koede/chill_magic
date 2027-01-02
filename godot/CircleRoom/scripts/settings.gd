@@ -3,8 +3,10 @@ extends Node
 ## Sound goes through the buses in default_bus_layout.tres; every player the rooms make is put on the right one here.
 ## While a self-check runs (Slot.testing) nothing is read from or written to your files: everything is at its default.
 
+const Pad := preload("res://scripts/pad.gd")
 const PATH := "user://settings.cfg"
-const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false, "text": 1.0, "cozy_mode": false, "season": 0, "fov": 68.0, "limit_sides": true}
+const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0, "look": 1.0, "invert": false, "quality": 2, "fullscreen": false, "mute": false, "text": 1.0, "cozy_mode": false, "season": 0, "fov": 68.0, "limit_sides": true,
+	"sway": true, "rumble": true, "flashes": true, "captions": false, "hurry_toggle": false, "frames": 0, "vsync": true, "upscale": 0, "keys": {}}
 const BUSES := {"master": "Master", "music": "Music", "ambience": "Ambience", "effects": "Effects"}
 const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
 const QUALITY := ["Low", "Medium", "High"]
@@ -94,6 +96,10 @@ func _window() -> void:
 func cozy() -> bool:
 	return bool(values.get("cozy_mode", false))
 
+# how bright lightning starts: with flashes turned down it is a slow, single glow
+func strike() -> float:
+	return 1.0 if values.flashes else 0.3
+
 # turning your head: radians for a mouse movement
 func look(relative: Vector2) -> Vector2:
 	var k: float = MOUSE * values.look
@@ -149,8 +155,11 @@ func bus_for(path: String) -> String:
 func _route(n: Node) -> void:
 	if not (n is AudioStreamPlayer or n is AudioStreamPlayer3D):
 		return
-	if n.stream != null and n.stream.resource_path.get_file().begins_with("door_"):
-		door_at = Time.get_ticks_msec()
+	if n.stream != null:
+		var file: String = n.stream.resource_path.get_file()
+		if file.begins_with("door_"):
+			door_at = Time.get_ticks_msec()
+		Pad.felt(file)
 	if n.bus != &"Master":
 		return
 	n.bus = bus_for(n.stream.resource_path if n.stream != null else "")

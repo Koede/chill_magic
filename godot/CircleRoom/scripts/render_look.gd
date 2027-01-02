@@ -54,11 +54,7 @@ func _process(dt: float) -> void:
 		_follow(dt)
 
 func _find_env() -> void:
-	env = null
-	for c in scene.get_children():
-		if c is WorldEnvironment and c.environment != null:
-			env = c.environment
-			return
+	env = get_viewport().find_world_3d().environment
 
 func apply(q: int) -> void:
 	level = q

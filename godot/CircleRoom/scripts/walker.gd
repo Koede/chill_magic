@@ -3,6 +3,7 @@ extends Camera3D
 
 const BODY := 0.26
 const EYE := 1.62
+const Gait := preload("res://scripts/gait.gd")
 const Subtitles := preload("res://scripts/subtitles.gd")
 const THEM := 0.4          # how near you can walk to one of them
 const GALLERY := 2.34
@@ -13,7 +14,7 @@ var pos := Vector2()      # x and z
 var yaw := 0.0
 var pitch := 0.0
 var floor_y := 0.0
-var bob := 0.0
+var gait := Gait.new()
 var up := false
 var hint := Label.new()
 var debug_keys := false       # 1 to 6 work the furniture from anywhere: only with -- --debugkeys, or a check that asks
@@ -85,36 +86,33 @@ func _turn(relative: Vector2) -> void:
 	yaw -= by.x
 	pitch = clampf(pitch - by.y, -1.4, 1.4)
 
-func key(a: Key, b: Key) -> float:
-	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
-
 func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	_sight_gather()
 	_ladder_home(dt)
 	if occupied():
+		gait.rest()
 		if hands != null and together.in_bed:
 			hands.stand(true)
 		_directed(dt)
 		return
 	if hands != null and hands.holding():      # a page, a seat or a fade holds you where you are
+		gait.rest()
 		hands.hold(dt)
 		target = "" if hands.reading != "" or hands.nook.fading else look()
 		Subtitles.say_prompt(hint, "" if target == "" else "E   " + words(target))
 		return
-	var f := key(KEY_W, KEY_UP) - key(KEY_S, KEY_DOWN)
-	var s := key(KEY_D, KEY_RIGHT) - key(KEY_A, KEY_LEFT)
-	var wish := Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
-	var step := (2.6 if Slot.down(self, KEY_SHIFT) else 1.55) * dt
+	var hurry := Slot.down(self, KEY_SHIFT)
+	var step := gait.move(Gait.wish(self, yaw), 2.6 if hurry else 1.55, dt)
 	var was := pos
-	pos = collide(pos + wish * step)
-	if wish != Vector2.ZERO:
+	pos = collide(pos + step)
+	if step != Vector2.ZERO:
 		pos = _round_them(pos)
 		pos = _eye_clear(was, pos)
-	bob += wish.length() * step * 3.4
+	gait.met(pos - was, dt, 0.95 if hurry else 0.62)
 	floor_y = lerpf(floor_y, GALLERY if up else floor_at(pos), minf(1.0, dt * (5.0 if up or floor_y > 0.05 else 10.0)))
-	position = Vector3(pos.x, EYE + floor_y + sin(bob * 2.0) * 0.012, pos.y)
-	rotation = Vector3(pitch, yaw, 0)
+	position = Vector3(pos.x, EYE + floor_y, pos.y) + gait.head(yaw, dt)
+	rotation = Vector3(pitch + gait.tilt.x, yaw, gait.tilt.y)
 	target = look()
 	var say := "" if target == "" else "E   " + words(target)
 	if room.NAMES.has(target) and room.folk != null and room.folk.figures.has(target):

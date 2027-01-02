@@ -235,20 +235,6 @@ func _render_callback(_kind: int, data: RenderData) -> void:
 		rd.compute_list_end()
 		rd.buffer_get_data_async(_found, _told)
 	rd.draw_command_end_label()
-	if OS.get_environment("PATHDBG") != "" and frames == 6:
-		for k in ["ra", "rb", "rs", "ta", "hs0", "f0", "f2", "g0"]:
-			var im := Image.create_from_data(_size.x if k[0] == "f" else s.x, _size.y if k[0] == "f" else s.y, false, Image.FORMAT_RGBAF if k[0] == "g" else Image.FORMAT_RGBAH, rd.texture_get_data(_tex[k], 0))
-			var lo := Color(1e9, 1e9, 1e9, 1e9)
-			var hi := Color(-1e9, -1e9, -1e9, -1e9)
-			var av := Color(0, 0, 0, 0)
-			for y in range(0, im.get_height(), 5):
-				for x in range(0, im.get_width(), 5):
-					var q := im.get_pixel(x, y)
-					av += q
-					for h in 4:
-						lo[h] = minf(lo[h], q[h])
-						hi[h] = maxf(hi[h], q[h])
-			print("DBG ", k, " lo ", lo, " hi ", hi, " mean ", av / (im.get_height() / 5.0) / (im.get_width() / 5.0))
 
 func _told(d: PackedByteArray) -> void:
 	_asking = false

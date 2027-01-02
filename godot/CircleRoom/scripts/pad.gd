@@ -16,13 +16,29 @@ const BOX := "Needs a keyboard, B closes. "
 const MOVE := 0.35       # how far the left stick goes before you walk
 const DEAD := 0.15       # the right stick's dead middle
 const TURN := 2.6        # radians a second at full tilt and look speed 1
+## what you feel in the controller when a sound of this name starts: [the light motor, the heavy one, seconds]
+const SHAKE := {"door_": [0.28, 0.12, 0.2], "thunder_": [0.3, 0.55, 1.1], "bell_": [0.2, 0.25, 0.5], "gate_": [0.3, 0.4, 0.35], "stone_": [0.2, 0.4, 0.4], "cork": [0.3, 0.0, 0.08], "foghorn_": [0.1, 0.3, 1.4]}
 
 var menu                 # scripts/settings_menu.gd
 var body: Node           # whatever has yaw and pitch: the walker, or the bath
 var axes := {}
 var held := {}           # key -> {source: true}, so the trigger and L3 can share Shift
 var was_open := false
-var used := false        # the last thing touched was a controller
+static var used := false      # the last thing touched was a controller
+static var lean := Vector2.ZERO      # the left stick past its dead middle, for how fast and which way you walk (gait.gd)
+
+## a shake of the controller, if one is in use and the settings allow it
+static func shake(light: float, heavy: float, secs: float) -> void:
+	if used and Settings.values.rumble:
+		for d in Input.get_connected_joypads():
+			Input.start_joy_vibration(d, light, heavy, secs)
+
+static func felt(sound: String) -> void:
+	if used:
+		for s in SHAKE:
+			if sound.begins_with(s):
+				shake(SHAKE[s][0], SHAKE[s][1], SHAKE[s][2])
+				return
 
 static func map_actions() -> void:
 	if InputMap.has_action("pad_use"):
@@ -44,6 +60,7 @@ func _connection(_device: int, connected: bool) -> void:
 
 func release() -> void:
 	axes.clear()
+	lean = Vector2.ZERO
 	for k in held.keys():
 		for s in held[k].keys():
 			_key(k, false, s)
@@ -73,6 +90,8 @@ func _input(e: InputEvent) -> void:
 		used = true
 	if e is InputEventJoypadMotion:
 		axes[e.axis] = e.axis_value
+		var l := Vector2(axes.get(JOY_AXIS_LEFT_X, 0.0), axes.get(JOY_AXIS_LEFT_Y, 0.0))
+		lean = l.normalized() * clampf(remap(l.length(), MOVE, 0.92, 0.3, 1.0), 0.3, 1.0) if l.length() > MOVE else Vector2.ZERO
 		if e.axis == JOY_AXIS_LEFT_X:
 			_key(KEY_A, e.axis_value < -MOVE, "stick")
 			_key(KEY_D, e.axis_value > MOVE, "stick")

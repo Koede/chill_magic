@@ -10,11 +10,13 @@ const WindowLight := preload("res://scripts/window_light.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 
 const TEX := 384                # as in shaders/path/path_common.glslinc
-const MOST := 20000             # pieces at once
+const MOST := 32768             # pieces at once
 const LAMPS := 64
 const BUDGET := 5000            # microseconds a frame while the room is being read
 const LOOK := 260               # pieces looked at again each frame
 const SMALL := 0.035            # metres: many-at-once bits smaller than this are left out (dust, petals in the air)
+const MANY := 150               # more of one thing than this (leaves, pebbles, rain) and only those over MANY_SMALL are read
+const MANY_SMALL := 0.16
 const UNMAPPED := 1 << 19       # the render layer that lamps without a shadow map keep for what the tracer does not light
 const SKY := 5.0                # how much brighter the sky is than the picture of it on the glass: what lights a room by day
 const WINDOWS := 14             # panes that light the room as lamps do, the biggest first
@@ -61,6 +63,7 @@ var _took := {}                 # lamps the tracer lights -> the layers they had
 var _owned: Array[RID] = []     # every buffer and structure made here, newest last
 var _pane_wait := 0.0
 var _began := 0
+var _spent := 0                 # microseconds of reading, all told
 
 class Piece:
 	var node: GeometryInstance3D
@@ -130,11 +133,13 @@ func _note(n: Node) -> void:
 		_queue.append(n)
 
 func _process(dt: float) -> void:
-	var end := Time.get_ticks_usec() + maxi(BUDGET * (1 if ready_to_trace else 3), int(dt * 400000.0))      # (a card that is slow anyway reads in bigger bites)
+	var from := Time.get_ticks_usec()
+	var end := from + maxi(BUDGET * (1 if ready_to_trace else 3), int(dt * 400000.0))      # (a card that is slow anyway reads in bigger bites)
 	while not _queue.is_empty() and Time.get_ticks_usec() < end:
 		var n = _queue.pop_back()
 		if is_instance_valid(n) and n.is_inside_tree():
 			_read(n)
+	_spent += Time.get_ticks_usec() - from
 	Paint.settle()
 	_watch()
 	_people()
@@ -144,7 +149,7 @@ func _process(dt: float) -> void:
 	if _dirty and not ranges.is_empty() and (ready_to_trace or _queue.is_empty()):
 		_build()
 		if not ready_to_trace:
-			print("path light: %d pieces, %d shapes, %d surfaces, %d pictures, %d lamps, %d people, read in %d ms" % [_pieces.size(), _surfaces.size(), _mats.size(), _pics.size(), lamp_count, people.size(), Time.get_ticks_msec() - _began])
+			print("path light: %d pieces, %d shapes, %d surfaces, %d pictures, %d lamps, %d people, read in %d ms of work over %d" % [_pieces.size(), _surfaces.size(), _mats.size(), _pics.size(), lamp_count, people.size(), _spent / 1000, Time.get_ticks_msec() - _began])
 		ready_to_trace = true
 
 # ---------------------------------------------------------------- reading one thing
@@ -181,9 +186,10 @@ func _read(n: GeometryInstance3D) -> void:
 			var count := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
 			if mm.transform_format != MultiMesh.TRANSFORM_3D:
 				continue
+			var least := MANY_SMALL if count > MANY else SMALL
 			for k in count:
 				var x := n.global_transform * mm.get_instance_transform(k)
-				if big * x.basis.x.length() >= SMALL:
+				if big * x.basis.x.length() >= least:
 					_piece(n, i, m, s, x, tint * mm.get_instance_color(k) if mm.use_colors and m is BaseMaterial3D and m.vertex_color_use_as_albedo else tint, k)
 
 func _paint_on(n: GeometryInstance3D, i: int) -> Material:
@@ -231,6 +237,7 @@ func _piece(n: GeometryInstance3D, i: int, m: Material, s: Dictionary, x: Transf
 		_mat_bytes.encode_float(_mats[m] * 80 + 28, 1.0 + SKY)      # the view beyond a window: daylight comes from it
 		_mats_dirty = true
 	_dirty = true
+	_listed = false
 
 var _free := []
 var _top := 0
@@ -475,6 +482,7 @@ func _check(p: Piece) -> bool:
 	if s != p.seen:
 		p.seen = s
 		_dirty = true
+		_listed = false
 	if not s:
 		return true
 	if n.global_transform != p.xf:
@@ -500,13 +508,18 @@ func _drop(p: Piece) -> void:
 	if p.at >= 0:
 		_free.append(p.at)
 		_dirty = true
+		_listed = false
 
+var _standing: Array[RDAccelerationStructureInstance] = []      # what is in the room now, and whether that list is right
+var _listed := false
 func _build() -> void:
-	var list: Array[RDAccelerationStructureInstance] = []
-	for p in _pieces:
-		if p.at >= 0 and p.seen:
-			list.append(p.rt)
-	rd.tlas_build(tlas, list)
+	if not _listed:
+		_standing.clear()
+		for p in _pieces:
+			if p.at >= 0 and p.seen:
+				_standing.append(p.rt)
+		_listed = true
+	rd.tlas_build(tlas, _standing)
 	_dirty = false
 
 # ---------------------------------------------------------------- the graphics card's copies

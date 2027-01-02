@@ -470,7 +470,7 @@ func _rain(dt: float, t: float) -> void:
 		next_bolt -= dt
 		if next_bolt < 0.0:
 			next_bolt = 9.0 + randf() * 14.0
-			flash = 0.7 + randf() * 0.3
+			flash = (0.7 + randf() * 0.3) * Settings.strike()
 			var after := randf_range(3.0, 10.0)      # the nearer, the sooner (design bible section 10)
 			get_tree().create_timer(after).timeout.connect(room.sfx.bind("weather/thunder_" + ("near" if after < 5.0 else ("mid" if after < 8.0 else "far")), 0, -8.0, 1.0))
 	if flash > 0.0:

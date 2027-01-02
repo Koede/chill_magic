@@ -10,6 +10,7 @@ extends Node3D
 
 const Build := preload("res://scripts/rooftop_build.gd")
 const Castle := preload("res://scripts/castle.gd")
+const Gait := preload("res://scripts/gait.gd")
 const Subtitles := preload("res://scripts/subtitles.gd")
 
 const EYE := 1.62
@@ -70,7 +71,7 @@ var yaw := 0.0
 var pitch := 0.0
 var floor_y := 0.0
 var eye := EYE
-var bob := 0.0
+var gait := Gait.new()
 var clock := 0.0
 
 var zones := []
@@ -103,7 +104,6 @@ var seas: AudioStreamPlayer
 var flash := 0.0
 var next_flash := 14.0
 var thunder := []
-var stepped := 0.0
 var next_owl := 25.0
 var shoot_t := -1.0
 var next_shoot := 18.0
@@ -661,9 +661,6 @@ func _step(to: Vector2) -> void:
 			pos = cand
 			return
 
-func _key(a: Key, b: Key) -> float:
-	return 1.0 if Slot.down(self, a) or Slot.down(self, b) else 0.0
-
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var by: Vector2 = Settings.look(e.relative) * (0.3 if zooming else 1.0)
@@ -728,30 +725,26 @@ func _process(dt: float) -> void:
 	clock += dt
 	if seated.is_empty():
 		var was := pos
-		var fwd := Vector2(-sin(yaw), -cos(yaw))
-		var side := Vector2(cos(yaw), -sin(yaw))
-		var move := Vector2(_key(KEY_D, KEY_RIGHT) - _key(KEY_A, KEY_LEFT), _key(KEY_S, KEY_DOWN) - _key(KEY_W, KEY_UP))
-		var dir := side * move.x - fwd * move.y
-		if zooming and dir.length() > 0.001:
+		var wish := Gait.wish(self, yaw)
+		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		if zooming and wish != Vector2.ZERO:
 			zooming = false
-		if dir.length() > 0.001:
-			var step_len := (HURRY if Slot.down(self, KEY_SHIFT) else WALK) * dt
-			_step(pos + dir.normalized() * step_len)
+		var go: Vector2 = gait.move(wish, (HURRY if hurry else WALK), dt)
+		if go != Vector2.ZERO:
+			_step(pos + go)
 		var f := _floor(pos, floor_y)
 		if not is_nan(f):
 			floor_y = lerpf(floor_y, f, minf(1.0, dt * 12.0))
-		var moved := was.distance_to(pos)
-		stepped += moved
-		bob += moved * 5.0
-		if stepped > 0.78:
-			stepped = 0.0
+		gait.met(pos - was, dt, 1.05 if hurry else 0.78)
+		if gait.fell:
 			_footstep()
 		eye = lerpf(eye, EYE, minf(1.0, dt * 6.0))
 	else:
+		gait.rest()
 		eye = lerpf(eye, seated.get("eye", 1.05), minf(1.0, dt * 4.0))
 		if Slot.down(self, KEY_W) or Slot.down(self, KEY_S) or Slot.down(self, KEY_A) or Slot.down(self, KEY_D):
 			_stand()
-	_place()
+	_place(dt)
 	if not frozen_sky:
 		_follow_castle()
 	_apply(dt)
@@ -762,10 +755,9 @@ func _footstep() -> void:
 	var n := randi() % 4 + 1
 	_once("footstep_fir_%d" % n, -24.0, Vector3.INF, randf_range(0.74, 0.86))
 
-func _place() -> void:
-	var b := sin(bob) * 0.012 if seated.is_empty() else 0.0
-	cam.position = Vector3(pos.x, eye + floor_y + b, pos.y)
-	cam.rotation = Vector3(pitch, yaw, 0)
+func _place(dt := 0.0) -> void:
+	cam.position = Vector3(pos.x, eye + floor_y, pos.y) + gait.head(yaw, dt)
+	cam.rotation = Vector3(pitch + gait.tilt.x, yaw, gait.tilt.y)
 	var want := 18.0 if zooming else Settings.view_fov(68.0)
 	cam.fov = lerpf(cam.fov, want, 0.2)
 	sea.position.x = cam.position.x
@@ -798,7 +790,7 @@ func _alive(dt: float) -> void:
 		next_flash -= dt
 		if next_flash <= 0.0:
 			next_flash = randf_range(9.0, 24.0)
-			flash = 1.0
+			flash = Settings.strike()
 			thunder.append(randf_range(2.5, 9.0))
 	for k in range(thunder.size() - 1, -1, -1):
 		thunder[k] -= dt
