@@ -52,7 +52,7 @@ func _ready() -> void:
 				me._stand_height()
 		if me.has_method("_place"):
 			me._place()
-		for i in 10:
+		for i in 24:      # long enough for rain to be falling all the way down
 			await get_tree().process_frame
 		var img := get_viewport().get_texture().get_image()
 		var file := "%s/%s_%d.jpg" % [out, str(room.get("id")), n]

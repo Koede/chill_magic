@@ -804,12 +804,12 @@ func _fx(s: Dictionary) -> Material:
 		f.shader = load("res://shaders/fire.gdshader")
 		return f
 	if s.kind == "water":
-		var w := StandardMaterial3D.new()
-		var c := colour(s.deep)
-		w.albedo_color = Color(c.r, c.g, c.b, 0.86)
-		w.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		w.roughness = 0.04
-		w.metallic_specular = 0.9
+		var w := ShaderMaterial.new()
+		w.shader = load("res://shaders/pond.gdshader")
+		w.set_shader_parameter("deep", colour(s.deep))
+		if not has_meta("ponds"):
+			set_meta("ponds", [])
+		get_meta("ponds").append(w)      # the rain rings them (court_sky.gd)
 		return w
 	if s.kind == "window":
 		var g := StandardMaterial3D.new()
@@ -879,6 +879,8 @@ func _hall_windows() -> void:
 func _window(node: MeshInstance3D) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/wing_window.gdshader")
+	if data.kit == "halls":      # a generated pane has no UVs (or a box's, six faces to a picture): the glass reads 0 to 1 across it
+		node.mesh = load("res://scripts/uv_lay.gd").pane(node.mesh)
 	var box := node.mesh.get_aabb()
 	m.set_shader_parameter("uSize", Vector2(maxf(box.size.x, box.size.z), box.size.y))
 	m.set_shader_parameter("uT", node.global_basis.x.normalized())
