@@ -334,6 +334,7 @@ func _ready() -> void:
 	_recall()
 	if style != null:
 		style.start()
+	load("res://scripts/real_dress.gd").room(self)      # last: real material on whatever is still one flat colour
 	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
 	var rhythm: Node = load("res://scripts/rhythm.gd").new()
 	add_child(rhythm)

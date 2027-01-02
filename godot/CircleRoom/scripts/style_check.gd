@@ -37,7 +37,7 @@ func _report() -> void:
 			lights += 1
 	for n in room.find_children("*", "MeshInstance3D", true, false):
 		var m: Material = (n as MeshInstance3D).material_override
-		if m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path.ends_with("style_surface.gdshader"):
+		if (m != null and m.resource_name.begins_with("real_")) or m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path.ends_with("style_surface.gdshader"):
 			mats += 1
 	print("restyled meshes: %d, kit lights: %d" % [mats, lights])
 	_ok(lights <= 6, "at most 6 extra lights")

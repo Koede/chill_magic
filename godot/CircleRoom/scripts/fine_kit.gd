@@ -23,6 +23,11 @@ static func pbr(key: String, tint := Color.WHITE, metres := 1.0, normal := 0.9, 
 		m.normal_scale = normal
 		m.roughness_texture = load(TEX % [key, "rough"])
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		if load("res://scripts/real_surface.gd").sets().get(key, {}).get("orm", false):
+			m.ao_enabled = true
+			m.ao_texture = m.roughness_texture
+			m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+			m.ao_light_affect = 0.25
 	m.roughness = rough
 	m.metallic = metal
 	m.albedo_color = tint

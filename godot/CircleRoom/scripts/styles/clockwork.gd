@@ -32,7 +32,7 @@ var bronze: StandardMaterial3D
 var steel: StandardMaterial3D
 var iron: StandardMaterial3D
 var blue: StandardMaterial3D
-var oak: ShaderMaterial
+var oak: Material
 var enamel: StandardMaterial3D
 var _soft := []            # still pieces your eye may pass, to weld
 var _hard := []            # still pieces it may not
@@ -574,30 +574,30 @@ func _gear(p: Node3D, n: int, mod: float, at: Vector2, z: float, thick: float, d
 # ------------------------------------------------------------------ the floor: oak, with an iron grating walkway let in
 
 func _floor() -> void:
-	var wall := mat("wall")      # the brick a little bigger and flatter than the plain style's, so a long wall is calm
+	var wall = mat("wall")      # the brick a little bigger and flatter than the plain style's, so a long wall is calm
 	wall.set_shader_parameter("scale", 1.3)
 	wall.set_shader_parameter("bump", 0.55)
 	wall.set_shader_parameter("tint", Color(0.42, 0.33, 0.25))      # and a shade lighter: by day, with the lamps out, brick must not go dim
 	wall.set_shader_parameter("tint2", Color(0.25, 0.195, 0.15))
-	var ceil_ := mat("ceil")      # the boards overhead a shade lighter, so a tall room's ceiling never drops to black
+	var ceil_ = mat("ceil")      # the boards overhead a shade lighter, so a tall room's ceiling never drops to black
 	ceil_.set_shader_parameter("tint", Color(0.34, 0.265, 0.2))
 	ceil_.set_shader_parameter("tint2", Color(0.2, 0.15, 0.11))
-	var trim := mat("trim")      # old brass, not new: a cornice next to a lamp must not shout
+	var trim = mat("trim")      # old brass, not new: a cornice next to a lamp must not shout
 	trim.set_shader_parameter("tint", Color(0.56, 0.42, 0.2))
 	trim.set_shader_parameter("metal", 0.4)
 	trim.set_shader_parameter("rough", 0.5)
-	var panel := paint("panel", Color(0.4, 0.27, 0.16), 0.55)      # the room's wainscot, if it has one, in oiled oak
+	var panel = paint("panel", Color(0.4, 0.27, 0.16), 0.55)      # the room's wainscot, if it has one, in oiled oak
 	for nm in room.nodes:
 		if str(nm).begins_with("wain") and room.nodes[nm] is MeshInstance3D:
 			room.nodes[nm].material_override = panel
-	var boards := paint("boards", Color(0.41, 0.285, 0.18), 0.5, {"tint2": Color(0.2, 0.13, 0.08), "stain": 0.3, "flip": 0.0 if W >= D else 1.0})
+	var boards = paint("boards", Color(0.41, 0.285, 0.18), 0.5, {"tint2": Color(0.2, 0.13, 0.08), "stain": 0.3, "flip": 0.0 if W >= D else 1.0})
 	var any := false
 	for n in shell("floor"):
 		n.material_override = boards
 		any = true
 	if not any:
 		return
-	var grate := paint("grate", Color(0.3, 0.3, 0.33), 0.5, {"metal": 0.35})
+	var grate = paint("grate", Color(0.3, 0.3, 0.33), 0.5, {"metal": 0.35})
 	var edge := plain(Color(0.7, 0.52, 0.24), 0.45, 0.4)
 	var x_long := W >= D
 	var short := D if x_long else W
@@ -1248,7 +1248,7 @@ func dress_band(band: Dictionary) -> void:
 	var b_brass := plain(Color(0.86, 0.64, 0.28), 0.36, 0.5)
 	var b_iron := plain(Color(0.2, 0.2, 0.23), 0.62, 0.3)
 	var b_bronze := plain(Color(0.66, 0.43, 0.22), 0.45, 0.45)
-	var b_oak := paint("timber", Color(0.4, 0.26, 0.14), 0.55)
+	var b_oak = paint("timber", Color(0.4, 0.26, 0.14), 0.55)
 	var looks := {
 		"tread": paint("grate", Color(0.3, 0.3, 0.33), 0.5, {"metal": 0.35}),
 		"riser": b_iron,

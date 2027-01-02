@@ -599,7 +599,7 @@ func _retrim() -> void:
 ## the quilted floor drawn softer than the castle's stock quilt: bigger puffs, hardly any checker
 func _soften() -> void:
 	var c: Color = Style.col(s.get("floor", {}).get("rgb", [0.9, 0.87, 0.82]))
-	var m := paint("quilt", c, 1.0, {"tint2": c * 0.9, "scale": 1.25, "bump": 1.7})
+	var m = paint("quilt", c, 1.0, {"tint2": c * 0.9, "scale": 1.25, "bump": 1.7})
 	for n in shell("floor"):
 		if n is MeshInstance3D:
 			n.material_override = m

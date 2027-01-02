@@ -842,10 +842,10 @@ func dress_band(band: Dictionary) -> void:
 	b_inlay.emission_enabled = true
 	b_inlay.emission = acc
 	b_inlay.emission_energy_multiplier = 0.7
-	var b_stone := paint("plaster", Color(0.62, 0.66, 0.74), 0.5, {"metal": 0.12, "tint2": Color(0.36, 0.42, 0.56), "stain": 0.5})
-	var b_navy := Style.surface(sp.get("wall", {}))
-	var b_floor := Style.surface(sp.get("floor", {}), {"centre": Vector3(centre.x, y0, centre.z), "accent": acc, "glow": 1.0, "pulse": 0.3})
-	var b_ceil := Style.surface(sp.get("ceil", {}), {"accent": acc, "glow": 0.8})
+	var b_stone = paint("plaster", Color(0.62, 0.66, 0.74), 0.5, {"metal": 0.12, "tint2": Color(0.36, 0.42, 0.56), "stain": 0.5})
+	var b_navy = Style.surface(sp.get("wall", {}))
+	var b_floor = Style.surface(sp.get("floor", {}), {"centre": Vector3(centre.x, y0, centre.z), "accent": acc, "glow": 1.0, "pulse": 0.3})
+	var b_ceil = Style.surface(sp.get("ceil", {}), {"accent": acc, "glow": 0.8})
 	var looks := {"tread": b_stone, "riser": b_navy, "soffit": b_navy, "string": b_silver, "rail": b_silver, "wall": b_navy,
 		"floor": b_floor, "ceiling": b_ceil}
 	var parts = band.get("parts", {})
