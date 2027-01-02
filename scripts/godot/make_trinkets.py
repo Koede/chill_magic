@@ -58,7 +58,7 @@ add("cove_shell", "cove-hut", [3.7, 1.0, 0.9, 0.0], "shell", "#e6d4c0",
     "a tide-polished shell", "pick up the pale shell",
     ["A pale shell worn smooth by a great many tides, with a hole in the middle that Jory Penhallow says is for listening to.\n\nHold it up and you hear the sea. Hold it up again and, if the crab-pots are good, you hear Jory humming back."],
     "A tide-polished shell from the cove hut. I held it to my ear. Somebody was humming.")
-add("spare_spectacles", "headmaster-office", [5.2, 1.41, 1.0, 0.0], "spectacles", "#b88a48",
+add("spare_spectacles", "headmaster-office", [4.35, 0.82, 1.35, 0.0], "spectacles", "#b88a48",
     "the headmaster's spare spectacles", "pick up the spectacles",
     ["A pair of round spectacles, one arm mended with thread.\n\nHeadmaster Aldous Fenwright keeps spares in every room he visits, and consequently has never once been wearing a pair. They are always on the shelf behind him, thinking of him fondly."],
     "The Headmaster's spare spectacles. He has spares everywhere and never has a pair on.")

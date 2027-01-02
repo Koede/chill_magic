@@ -356,6 +356,9 @@ func _ready() -> void:
 	extras.add_child(keep)
 	keep.setup(self)
 	_daylight()
+	var real: Node = load("res://scripts/real_furniture.gd").new()      # scanned chairs and turned globes in place of the boxes
+	add_child(real)
+	real.setup(self, id)
 	var fewer: Node = load("res://scripts/fewer_draws.gd").new()      # the lived-in pass's hundreds of boxes, drawn as a few big meshes
 	add_child(fewer)
 	fewer.setup(self)

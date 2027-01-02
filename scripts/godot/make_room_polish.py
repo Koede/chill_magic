@@ -557,33 +557,8 @@ def headmaster():
     r.prop("teacup_saucer", 2.7, 1.25, 0.8)
     r.life("steam", 2.7, 0.87, 1.25)
     r.candle(4.2, 0.8, 1.2, "chamberstick_brass")
-    # the globe on its stand, turning very slowly
-    r.cyl(5.2, 0.12, 1.0, 0.05, 0.04, 0.6, "dark_wood")
-    for a in range(3):
-        ang = a * 2 * math.pi / 3
-        r.box(5.2 + math.cos(ang) * 0.13, 0.0, 1.0 + math.sin(ang) * 0.13, 0.26, 0.05, 0.04, "dark_wood", "", -math.degrees(ang))
-    r.cyl(5.2, 0.7, 1.0, 0.04, 0.09, 0.15, "dark_wood")
-    for k in range(19):                                                    # the brass meridian, a half ring round the globe
-        a = math.radians(-90 + k * 10)
-        r.ball(5.2 + math.cos(a) * 0.23, 1.06 + math.sin(a) * 0.23 - 0.012, 1.0, 0.012, "brass_aged", "#d8b060")
-    r.ball(5.2, 0.86, 1.0, 0.2, "plain", "#4e7488", "globe")              # an old sea-green globe
-    for k in range(16):                                                    # its lands, a little proud of the seas
-        a, el = k * 2.4 + 0.3, math.radians([-40, -10, 15, 35, 50, 0, -25, 20][k % 8])
-        rr, lr = 0.18, 0.036 + (k % 3) * 0.009                                 # (each land a low dome: proud of the sea by 2-3 cm)
-        r.ball(5.2 + math.cos(a) * math.cos(el) * rr, 0.86 + 0.2 + math.sin(el) * rr - lr, 1.0 + math.sin(a) * math.cos(el) * rr,
-               lr, "plain", ["#c8b078", "#a8a068", "#b89a60"][k % 3], "globe_l%d" % k)
-    r.cyl(5.2, 0.52, 1.0, 0.008, 0.008, 0.66, "brass_aged", "", 23)          # the axle, leaning
-    r.life("turn", 5.2, 1.13, 1.0, "globe", 0.25)
-    # the desk chair: a high-backed oak chair with a red leather seat, its back to the sea window
-    cx, cz = 3.2, 0.62
-    r.box(cx, 0.4, cz, 0.52, 0.05, 0.48, "dark_wood", "#4a3020", 0, True)
-    r.box(cx, 0.45, cz + 0.02, 0.46, 0.04, 0.42, "plain", "#7a2a24")
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            r.box(cx + sx * 0.22, 0.0, cz + sz * 0.2, 0.05, 0.4, 0.05, "dark_wood", "#4a3020")
-        r.box(cx + sx * 0.22, 0.45, cz - 0.22, 0.05, 0.8, 0.05, "dark_wood", "#4a3020")
-    r.box(cx, 0.6, cz - 0.22, 0.4, 0.55, 0.03, "plain", "#7a2a24")
-    r.box(cx, 1.2, cz - 0.22, 0.54, 0.07, 0.06, "dark_wood", "#4a3020")
+    # the globe and the desk chair are real ones (scripts/real_furniture.gd); this board, inside the chair's seat, keeps its floor
+    r.box(3.2, 0.44, 0.62, 0.3, 0.03, 0.3, "dark_wood", "#4a3020", 0, True)
     # the hearth on the south wall: a stone chimney breast, a low fire, a mantel of odds and ends
     hx, hz = 2.2, 5.15
     r.box(hx, 0, hz + 0.1, 2.2, H, 0.5, "rustic_stone_wall", "#c8b8a0")
