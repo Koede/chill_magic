@@ -4,18 +4,6 @@ extends "res://scripts/wing_tree_court.gd"
 ## lamps swung from crown to crown over the long table. `--noyew` shows the old trees.
 
 const TREES := [Vector2(3.5, 3.0), Vector2(10.5, 3.2), Vector2(3.0, 9.0), Vector2(11.0, 9.0)]
-const LEAF_CARDS := """shader_type spatial;
-render_mode cull_disabled;
-void vertex() {
-	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.x += sin(TIME * 1.1 + w.x * 2.0 + w.z * 1.7) * 0.012;
-}
-void fragment() {
-	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 0.7;
-	BACKLIGHT = COLOR.rgb * 0.7;
-	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-}"""
 
 var bulbs: StandardMaterial3D
 
@@ -33,7 +21,7 @@ func setup(r: Node3D) -> void:
 			for t in TREES:
 				if Vector2(mi.global_position.x, mi.global_position.z).distance_to(t) < 1.6 and mi.global_position.y > 1.5:
 					mi.visible = false
-	var bark := _shaded(BARK)
+	var bark := Bough.bark_material(Color(0.9, 0.86, 0.82))
 	var crowns: Array[Vector3] = []
 	var fruit: Array[Transform3D] = []
 	var gold: Array[Transform3D] = []
@@ -59,22 +47,21 @@ func setup(r: Node3D) -> void:
 			for k in range(3, 8):
 				for j in 62:
 					var d := Vector3(rng.randfn(), rng.randfn() * 0.7, rng.randfn()) * 0.3
-					sprays.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-1.0, 1.0), rng.randf() * TAU, rng.randf_range(-1.0, 1.0))).scaled(Vector3.ONE * rng.randf_range(1.1, 1.8)), limb[k] + d))
+					var leafy := Transform3D(Basis.from_euler(Vector3(rng.randf_range(-1.0, 1.0), rng.randf() * TAU, rng.randf_range(-1.0, 1.0))).scaled(Vector3.ONE * rng.randf_range(1.1, 1.8)), limb[k] + d)
+					if j < 15:      # each is a whole sprig of leaves
+						sprays.append(leafy)
 				for j in 2:
 					var at := Transform3D(Basis(), limb[k] + Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.35, 0.0), rng.randf_range(-0.3, 0.3)))
 					(gold if i % 2 == 1 else fruit).append(at)
 		for j in 7:      # windfalls
 			var a := rng.randf() * TAU
 			(gold if i % 2 == 1 else fruit).append(Transform3D(Basis(), foot + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(0.4, 1.1) + Vector3(0, 0.05, 0)))
-	var leaf := SurfaceTool.new()
-	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
-	leaf.set_normal(Vector3.UP)
-	for v in [Vector3(-0.08, 0, 0), Vector3(0, 0.012, 0.045), Vector3(0.08, 0, 0), Vector3(-0.08, 0, 0), Vector3(0.08, 0, 0), Vector3(0, 0.012, -0.045)]:
-		leaf.add_vertex(v)
+	var leaf := Bough.new()
+	leaf.limb(Vector3(-0.1, 0, 0), Vector3.RIGHT, 0.3, {"cell": 1, "rise": 0.1, "droop": 0.35, "steps": 1, "heart": Vector3(-0.2, -0.4, 0)})
 	var cols: Array = []
 	for i in 23:
-		cols.append(Color("3f6a2c").lerp(Color("9db04a"), pow(rng.randf(), 1.6)).srgb_to_linear())
-	_multi(leaf.commit(), _shaded(LEAF_CARDS), sprays, cols)
+		cols.append(Color(0.72, 0.82, 0.7).lerp(Color(1.1, 1.1, 0.8), pow(rng.randf(), 1.6)))
+	_multi(leaf.onto(ArrayMesh.new(), Bough.spray_material()), Bough.spray_material(), sprays, cols)
 	_fruit(fruit, Color("c8332a"))
 	_fruit(gold, Color("e0a32e"))
 	bulbs = StandardMaterial3D.new()

@@ -13,6 +13,7 @@ extends Node3D
 const FxRain := preload("res://scripts/fx_rain.gd")
 const FxStorm := preload("res://scripts/fx_storm.gd")
 const Build := preload("res://scripts/forest_build.gd")
+const Bough := preload("res://scripts/bough_mesh.gd")
 const World := preload("res://scripts/forest_world.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Subtitles := preload("res://scripts/subtitles.gd")
@@ -170,8 +171,12 @@ func _shots(list: String) -> void:
 		wx = int(f[5]) if f.size() > 5 else 0
 		floor_y = world.floor_at(pos.x, pos.y)
 		cur = {}
+		RenderingServer.render_loop_enabled = false      # the sky and the light settle undrawn, then a few drawn frames
 		for k in 40:
+			if k == 32:
+				RenderingServer.render_loop_enabled = true
 			await get_tree().process_frame
+		print("  triangles %d, draws %d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		var img := get_viewport().get_texture().get_image()
 		img.save_jpg("%s/forest_%d.jpg" % [out, i], 0.88)
 		print("SHOT %s/forest_%d.jpg" % [out, i])
@@ -476,8 +481,12 @@ func _apply(dt: float) -> void:
 	build.pane_mat.emission_energy_multiplier = 3.0 * lamp
 	for l in build.lamps:
 		l[0].light_energy = l[1] * lamp
-	for m in [build.foliage, build.ground]:
+	for m in [build.foliage, build.ground] + Bough.materials():
 		m.set_shader_parameter("wet", cur.wet)
+	for m in Bough.materials():
+		m.set_shader_parameter("glow_at_night", clampf(night * 1.2 + fog_k * 0.4, 0.0, 1.0))
+		m.set_shader_parameter("wind", 0.3 + 0.7 * cur.rain)
+		m.set_shader_parameter("gust", gust)
 	build.foliage.set_shader_parameter("glow_at_night", clampf(night * 1.2 + fog_k * 0.4, 0.0, 1.0))
 	build.foliage.set_shader_parameter("wind", 0.3 + 0.7 * cur.rain)
 	build.foliage.set_shader_parameter("gust", gust)
