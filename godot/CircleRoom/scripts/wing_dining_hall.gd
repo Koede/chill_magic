@@ -585,9 +585,15 @@ func _folds(w: float, h: float, count: int, deep_k := 1.0, tip := 0.0, per := 10
 		var deep := (0.022 + 0.016 * v) * deep_k
 		var drop := tip * v * (1.0 - absf(2.0 * u - 1.0))
 		return Vector3((u - 0.5) * w, h * (0.5 - v) - drop + (0.012 * sin(u * TAU * count * 0.5) if j == rows else 0.0), sin(u * TAU * count) * deep + 0.004 * sin(u * TAU * 2.3 + v * 3.0) + face * 0.007)
+	# the weave follows the cloth in and out of its folds: across it goes by the length of the cloth, not its width
+	var run := PackedFloat32Array([0.0])
+	for i in cols:
+		var a: Vector3 = point.call(i, rows / 2, 0.0)
+		var b: Vector3 = point.call(i + 1, rows / 2, 0.0)
+		run.append(run[i] + Vector2(b.x - a.x, b.z - a.z).length())
 	var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: Vector2) -> void:
 		for p in [a, b, c, a, c, d]:
-			st.set_uv(uv + Vector2(p.x, p.y))
+			st.set_uv(uv + Vector2(run[clampi(roundi((p.x / w + 0.5) * cols), 0, cols)], p.y))
 			st.add_vertex(p)
 	for i in cols:
 		for j in rows:

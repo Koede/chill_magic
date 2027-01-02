@@ -878,6 +878,8 @@ func _hall_windows() -> void:
 func _window(node: MeshInstance3D) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/wing_window.gdshader")
+	if data.kit == "halls":      # a generated pane has no UVs (or a box's, six faces to a picture): the glass reads 0 to 1 across it
+		node.mesh = load("res://scripts/uv_lay.gd").pane(node.mesh)
 	var box := node.mesh.get_aabb()
 	m.set_shader_parameter("uSize", Vector2(maxf(box.size.x, box.size.z), box.size.y))
 	m.set_shader_parameter("uT", node.global_basis.x.normalized())
