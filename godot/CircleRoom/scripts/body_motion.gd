@@ -73,6 +73,10 @@ var height := 1.6
 var steps := 0                  # footfalls so far (a check reads it)
 var fell := false               # a foot came down this frame: where the sound goes
 var _last := Vector3.INF
+var ground := Callable()        # Vector3 (world) -> the height of the floor there, or none: the floor is where the figure stands
+var sunk := 0.0                 # metres the figure is above its floor: up on its toes
+var still := false              # held close: no moving the weight about
+var airs := 1.0                 # how much of the breath shows here
 # trunk
 var lean := 0.0                 # which leg carries the weight: -1 left, 1 right
 var lean_v := 0.0
@@ -216,7 +220,16 @@ func _yaw() -> float:
 ## where a foot stands when nothing is asked of it (world), on the ground the figure stands on
 func _home(s: String) -> Vector3:
 	var y := Basis(Vector3.UP, _yaw())
-	return fig.global_position + y * Vector3(SX[s] * (hipw * unit + me.stance), 0.0, 0.0)
+	var p := fig.global_position + y * Vector3(SX[s] * (hipw * unit + me.stance), 0.0, 0.0)
+	return _down(p)
+
+func _down(p: Vector3) -> Vector3:
+	var y := fig.global_position.y - sunk
+	if ground.is_valid():
+		var h: float = ground.call(p)
+		if absf(h - y) < 0.45:          # the floor under that foot, unless it is another floor altogether
+			y = h
+	return Vector3(p.x, y, p.z)
 
 ## both feet under the body at once: it has just been put here
 func plant() -> void:
@@ -244,16 +257,22 @@ func _feet(dt: float) -> void:
 		phase = duty + maxf(0.0, feet[first].s) * (1.0 - duty) + (0.0 if first == "L" else 0.5)
 	walk = move_toward(walk, 1.0 if moving else 0.0, dt * (3.5 if moving else 3.0))
 	if moving:
-		phase = fposmod(phase + rate * dt, 1.0)
+		# a foot left too far behind (she set off fast, or turned over it) hurries the step that frees it
+		var late := 0.0
+		for s in SIDES:
+			if feet[s].s < 0.0:
+				var gap: Vector3 = _home(s) - feet[s].at
+				late = maxf(late, gap.dot(go) - 0.62 * maxf(0.6, step_len()))
+		phase = fposmod(phase + rate * dt * (1.0 + clampf(late * 12.0, 0.0, 2.5)), 1.0)
 		for s in SIDES:
 			var f: Dictionary = feet[s]
 			var u := fposmod(phase + (0.0 if s == "L" else 0.5), 1.0)
 			var land := _home(s) + go * (v * duty / maxf(rate, 0.01) * 0.5)
 			if u >= duty:
+				land = _down(land + go * (v * (1.0 - u) / maxf(rate, 0.01)))
 				if f.s < 0.0:
 					_lift(f)
 				f.s = (u - duty) / (1.0 - duty)
-				land += go * (v * (1.0 - u) / maxf(rate, 0.01))
 				_fly(s, f, land, 0.055 + 0.02 * clampf(v - 1.0, 0.0, 1.0), _swing_roll(f.s))
 			else:
 				if f.s >= 0.0:
@@ -261,7 +280,7 @@ func _feet(dt: float) -> void:
 				var w := u / duty
 				f.roll = -_strike() * (1.0 - smoothstep(0.0, 0.16, w)) + _push() * pow(smoothstep(0.5, 1.0, w), 1.6)
 				f.lift = 0.0
-				if (f.at as Vector3).distance_to(_home(s)) > 0.95 * maxf(0.6, step_len()):      # the body was carried on without it
+				if (f.at as Vector3).distance_to(_home(s)) > 1.3 * maxf(0.6, step_len()):      # the body was carried on without it
 					_lift(f)
 					f.s = -1.0
 					f.at = land
@@ -290,9 +309,17 @@ func _feet(dt: float) -> void:
 				if f.s >= 1.0:
 					_land(f, f.at)
 			else:
-				f.roll = move_toward(f.roll, 0.0, dt * 2.5)
+				f.roll = move_toward(f.roll, asin(clampf(sunk / (0.125 * unit), 0.0, 0.8)), dt * 2.5)      # up on its toes
 				f.lift = 0.0
-				f.at.y = lerpf(f.at.y, here.y, 1.0 - exp(-8.0 * dt))
+				f.at.y = lerpf(f.at.y, _home(s).y, 1.0 - exp(-8.0 * dt))
+
+	# turned further than a hip will go over a planted foot: it swivels on its ball and comes round with her
+	for s in SIDES:
+		var f: Dictionary = feet[s]
+		var out: float = _yaw() - SX[s] * me.toes
+		var twist: float = wrapf(f.yaw - out, -PI, PI)
+		if absf(twist) > 1.2:
+			f.yaw = out + clampf(twist, -1.2, 1.2)
 
 func _strike() -> float:
 	return 0.3 * clampf(v, 0.0, 1.3) * me.roll
@@ -311,7 +338,7 @@ func _fly(s: String, f: Dictionary, land: Vector3, high: float, roll: float) -> 
 	var k := smoothstep(0.0, 1.0, f.s)
 	f.at = (f.from as Vector3).lerp(land, k)
 	f.yaw = lerp_angle(f.from_yaw, _yaw() - SX[s] * me.toes * (1.0 - 0.5 * walk), k)
-	f.lift = high * pow(sin(PI * f.s), 1.3)
+	f.lift = high * pow(sin(PI * f.s), 1.3) + absf(land.y - (f.from as Vector3).y) * 0.5 * sin(PI * f.s)      # higher over a stair's edge
 	f.roll = roll
 
 func _land(f: Dictionary, at: Vector3) -> void:
@@ -321,10 +348,10 @@ func _land(f: Dictionary, at: Vector3) -> void:
 	steps += 1
 	fell = true
 
-## a frame from a bone's direction and the way its knee points
-static func _frame(d: Vector3, pole: Vector3) -> Basis:
+## a frame from a bone's direction and the axis its knee turns on: the same axis for both bones, so neither can flip over
+static func _frame(d: Vector3, axis: Vector3) -> Basis:
 	var y := d.normalized()
-	var x := y.cross(pole).normalized()
+	var x := (axis - y * axis.dot(y)).normalized()
 	return Basis(x, y, x.cross(y))
 
 ## hips first, then each leg bent to reach its foot
@@ -370,7 +397,7 @@ func _pose_legs(dt: float) -> void:
 			drop = maxf(drop, down - can)
 		elif f.s > 0.5:      # and they start down before it lands, not when it does
 			drop = maxf(drop, (down - can) * smoothstep(0.5, 1.0, f.s))
-	hip_drop = lerpf(hip_drop, drop, 1.0 - exp(-22.0 * dt)) if drop < hip_drop else drop
+	hip_drop = lerpf(hip_drop, drop, 1.0 - exp(-22.0 * dt)) if drop < hip_drop else minf(drop, hip_drop + 1.4 * dt)
 	at -= up_s * minf(hip_drop, 0.3)
 	var hips_g := Transform3D(hips_b * hips.basis, at)
 	var loc := root_g.affine_inverse() * hips_g
@@ -382,7 +409,7 @@ func _pose_legs(dt: float) -> void:
 		var a0: Vector3 = g["foot_" + s].origin
 		var u: Vector3 = at + hips_b * (u0 - hips.origin)
 		var d: Vector3 = ankle[s] - u
-		var l := clampf(d.length(), absf(len1 - len2) + 0.02, (len1 + len2) * 1.2)
+		var l := clampf(d.length(), (len1 + len2) * 0.5, (len1 + len2) * 1.2)
 		# a leg in the air never snaps straight: it runs out of length softly (a knee near straight moves a long way for a little reach)
 		var all := len1 + len2
 		var soft: float = all * (0.003 + 0.07 * sin(PI * clampf(feet[s].s, 0.0, 1.0)))
@@ -395,8 +422,10 @@ func _pose_legs(dt: float) -> void:
 		var pole := (hips_b * fwd_s + (Basis(up_s, wrapf(feet[s].yaw - _yaw(), -PI, PI)) * fwd_s)).normalized()
 		var n := (pole - d * pole.dot(d)).normalized()
 		var knee := u + d * along + n * out
-		var qt := _frame(knee - u, pole) * _frame(k0 - u0, fwd_s).inverse()
-		var qs := _frame(u + d * l - knee, pole) * _frame(a0 - k0, fwd_s).inverse()
+		var axis := d.cross(n)
+		var axis0 := (a0 - u0).normalized().cross(fwd_s).normalized()
+		var qt := _frame(knee - u, axis) * _frame(k0 - u0, axis0).inverse()
+		var qs := _frame(u + d * l - knee, axis) * _frame(a0 - k0, axis0).inverse()
 		var tb: Basis = qt * g["thigh_" + s].basis
 		var sb: Basis = qs * g["shin_" + s].basis
 		var fb: Basis = foot_b[s] * g["foot_" + s].basis
@@ -432,13 +461,13 @@ func _trunk(dt: float) -> void:
 		lean_next = rng.randf_range(5.0, 14.0)
 		var r := rng.randf()
 		lean_to = 0.0 if r < 0.18 else (-signf(lean_to) if lean_to != 0.0 else (1.0 if r < 0.6 else -1.0)) * rng.randf_range(0.6, 1.0)
-	var goal := lean_to if legs and walk < 0.2 and feet.L.s < 0.0 and feet.R.s < 0.0 else 0.0
+	var goal := lean_to if legs and not still and walk < 0.2 and feet.L.s < 0.0 and feet.R.s < 0.0 else 0.0
 	lean_v += ((goal - lean) * 7.0 - lean_v * 4.4) * dt
 	lean += lean_v * dt
 	# breath: in, out a little longer, and a rest; quicker for a while after walking
 	puff = move_toward(puff, clampf(v / 2.0, 0.0, 1.0), dt * 0.15)
 	breath = fposmod(breath + dt * me.breath * (1.0 + 0.7 * puff + 0.25 * talking()), 1.0)
-	var air := smoothstep(0.0, 0.4, breath) * (1.0 - smoothstep(0.45, 0.9, breath)) * (1.0 + 0.5 * puff)
+	var air := smoothstep(0.0, 0.4, breath) * (1.0 - smoothstep(0.45, 0.9, breath)) * (1.0 + 0.5 * puff) * airs
 	# into a start, back from a stop
 	var acc := (v - _v_was) / maxf(dt, 0.001)
 	_v_was = v
@@ -609,6 +638,15 @@ func _arms(dt: float) -> void:
 		_add("arm_" + s, Quaternion(Vector3.RIGHT, fwd) * Quaternion(Vector3.BACK, SX[s] * abd) * Quaternion(Vector3.UP, SX[s] * turn_in))
 		_add("fore_" + s, Quaternion(Vector3.RIGHT, elbow))
 		_add("hand_" + s, Quaternion(Vector3.RIGHT, wrist + 0.04 * sin(t * 0.77 + SX[s] * 2.0)))
+
+## the legs, the hips, the shoulder line over them and the arms' swing: for someone whose head and face are another script's
+func legs_only(dt: float) -> void:
+	dt = minf(dt, 0.1)
+	t += dt
+	_feet(dt)
+	_pose_legs(dt)
+	_trunk(dt)
+	_arms(dt)
 
 func apply(dt: float) -> void:
 	dt = minf(dt, 0.1)

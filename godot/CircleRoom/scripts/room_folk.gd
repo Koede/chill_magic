@@ -200,7 +200,12 @@ func _animate(f: Dictionary, dt: float, eye: Vector3) -> void:
 		want = Quaternion(Vector3.UP, yaw) * Quaternion(flat.cross(Vector3.UP).normalized(), pitch)
 	else:
 		want = Quaternion(Vector3.UP, 0.12 * sin(t * 0.31)) * Quaternion(Vector3.RIGHT, 0.04 * sin(t * 0.23 + 1.0))
-	f.off = f.off.slerp(want, 1.0 - exp(-3.0 * dt))
+	# her eyes get there first and her head comes after them, setting off and arriving gently
+	f.aim = (f.get("aim", f.off) as Quaternion).slerp(want, 1.0 - exp(-7.0 * dt))
+	f.off = f.off.slerp(f.aim, 1.0 - exp(-4.5 * dt))
+	# a fidget cut short lets her head go, it does not drop it
+	f.fid_yaw = lerpf(f.get("fid_yaw", 0.0), fid.yaw, 1.0 - exp(-9.0 * dt))
+	f.fid_pitch = lerpf(f.get("fid_pitch", 0.0), fid.pitch, 1.0 - exp(-9.0 * dt))
 	# a nod while she speaks
 	var nod := Quaternion(Vector3.RIGHT, 0.09 * speaking * maxf(0.0, sin(t * 5.5)) * (1.0 if f.talk > 0.5 else 0.0))
 	# the body follows a little too: the chest turns toward you, and she leans in a touch while she speaks
@@ -210,24 +215,38 @@ func _animate(f: Dictionary, dt: float, eye: Vector3) -> void:
 	var q_neck := Quaternion.IDENTITY.slerp(f.off, 0.3)
 	var q_head := Quaternion.IDENTITY.slerp(f.off, 0.5)
 	_turn(f, "J_Bip_C_Neck", q_neck * Quaternion.from_euler(Vector3(-fid.x[3], 0, fid.z[3])))
-	_turn(f, "J_Bip_C_Head", Quaternion.from_euler(Vector3(fid.pitch, fid.yaw, 0)) * q_head * nod)
-	# eyes: a touch beyond the head
-	var eq := Quaternion.IDENTITY
-	if near:
-		eq = Quaternion.IDENTITY.slerp(f.off, 0.25)
-	f.eye = f.eye.slerp(eq, 1.0 - exp(-8.0 * dt))
+	_turn(f, "J_Bip_C_Head", Quaternion.from_euler(Vector3(f.fid_pitch, f.fid_yaw, 0)) * q_head * nod)
+	# eyes: what her head has not turned yet is theirs, as far as an eye goes; they are never quite still, and now and then they leave you for a moment
+	f.dart_in = f.get("dart_in", 0.0) - dt
+	if f.dart_in <= 0.0:
+		f.dart_in = randf_range(0.35, 1.6)
+		f.dart = Vector2(randf_range(-0.022, 0.022), randf_range(-0.014, 0.014))
+	f.away_in = f.get("away_in", randf_range(3.0, 7.0)) - dt
+	if f.away_in <= 0.0:
+		f.away_in = randf_range(4.0, 9.0)
+		f.away_for = randf_range(0.5, 1.1)
+		f.away = Vector2(randf_range(0.10, 0.16) * (1.0 if randf() < 0.5 else -1.0), randf_range(-0.07, 0.03))
+		if f.blinking < 0.0 and randf() < 0.5:      # people often blink as their eyes move off
+			f.blinking = 0.0
+	f.away_for = f.get("away_for", 0.0) - dt
+	var left: Vector3 = (f.off.slerp(Quaternion.IDENTITY, 0.2).inverse() * want).get_euler()
+	var at := Vector2(clampf(left.y, -0.3, 0.3), clampf(left.x, -0.16, 0.16)) * (0.6 if near else 0.3) + (f.dart as Vector2)
+	if f.away_for > 0.0 and not f.has("gaze"):
+		at += f.away
+	at = Vector2(clampf(at.x, -0.2, 0.2), clampf(at.y, -0.12, 0.12))
+	f.eye = f.eye.slerp(Quaternion.from_euler(Vector3(at.y, at.x, 0.0)), 1.0 - exp(-22.0 * dt))
 	_turn(f, "J_Adj_L_FaceEye", f.eye)
 	_turn(f, "J_Adj_R_FaceEye", f.eye)
 	# blinking and a moving mouth
 	f.blink -= dt
 	if f.blink <= 0.0 and f.blinking < 0.0:
 		f.blinking = 0.0
-		f.blink = 2.5 + randf() * 4.0
+		f.blink = 0.28 if randf() < 0.14 else 1.8 + randf() * 4.4      # now and then two together
 	var lid := 0.0
 	if f.blinking >= 0.0:
 		f.blinking += dt
-		lid = sin(clampf(f.blinking / 0.18, 0.0, 1.0) * PI)
-		if f.blinking > 0.18:
+		lid = smoothstep(0.0, 1.0, minf(f.blinking / 0.06, 1.0)) * (1.0 - smoothstep(0.09, 0.2, f.blinking))      # shut fast, open slower
+		if f.blinking > 0.2:
 			f.blinking = -1.0
 	_shape(f, "Fcl_EYE_Close", lid)
 	_shape(f, "Fcl_MTH_A", 0.35 * speaking * (0.5 + 0.5 * sin(t * 11.0)) if f.talk > 0.0 else 0.0)
