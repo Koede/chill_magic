@@ -23,7 +23,6 @@ var things := []
 var wins := []        # [position, normal, width, height, colour]
 var vane: Node3D
 var flick := []       # [light, base]
-var puffs: Texture2D
 var lantern_mat: StandardMaterial3D
 var glass_mat: StandardMaterial3D
 var lantern_glow: MeshInstance3D
@@ -39,16 +38,6 @@ func setup(room: Node3D) -> void:
 	rng.seed = 11
 	r.win_mat = ShaderMaterial.new()
 	r.win_mat.shader = load("res://shaders/rooftop_window.gdshader")
-	var gt := GradientTexture2D.new()
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5)
-	gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 64
-	gt.height = 64
-	var gr := Gradient.new()
-	gr.colors = PackedColorArray([Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.0)])
-	gt.gradient = gr
-	puffs = gt
 	_ground()
 	_library()
 	_turret()
@@ -446,22 +435,14 @@ func smoke_at(at: Vector3, k: float) -> void:
 	var rt := GradientTexture1D.new()
 	rt.gradient = ramp
 	pm.color_ramp = rt
-	pm.color = Color(0.5, 0.52, 0.6)
 	var q := QuadMesh.new()
 	q.size = Vector2(1, 1)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	sm.vertex_color_use_as_albedo = true
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.albedo_texture = puffs
-	sm.albedo_color = Color(0.55, 0.57, 0.66, 0.8)
-	q.material = sm
+	q.material = Soft.puff(Color(0.62, 0.62, 0.64, 0.75), 0.15, 0.6, 0.015)
 	p.process_material = pm
 	p.draw_pass_1 = q
-	p.amount = 14
-	p.lifetime = 7.0
-	p.preprocess = 7.0
+	p.amount = 26
+	p.lifetime = 8.0
+	p.preprocess = 8.0
 	p.local_coords = false
 	p.visibility_aabb = AABB(Vector3(-6, -1, -6), Vector3(14, 16, 12))
 	p.position = at

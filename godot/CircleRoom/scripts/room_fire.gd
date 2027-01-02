@@ -203,7 +203,7 @@ func _match() -> void:
 	match_node.add_child(s)
 	var f := MeshInstance3D.new()
 	f.mesh = QuadMesh.new()
-	f.material_override = room._glow_material([1.0, 0.55, 0.18], 4.0, 1.2)
+	f.material_override = Soft.flame(Vector3(1.0, 0.58, 0.2), 3.6)
 	f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	match_flame = Node3D.new()
 	match_flame.position = Vector3(0.04, 0.0, 0)

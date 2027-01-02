@@ -45,8 +45,8 @@ func _wisp(w: Dictionary) -> GPUParticles3D:
 	rt.gradient = ramp
 	pm.color_ramp = rt
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * float(w.size)
-	q.material = Soft.material(Color(0.88, 0.9, 0.92, 0.34))
+	q.size = Vector2.ONE * float(w.size) * 1.5
+	q.material = Soft.puff(Color(0.9, 0.92, 0.95, 0.6), 0.9, 0.05, 0.03)
 	var p := GPUParticles3D.new()
 	p.process_material = pm
 	p.draw_pass_1 = q
