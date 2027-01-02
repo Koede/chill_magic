@@ -17,7 +17,7 @@ void main() {
 	if (any(greaterThanEqual(p, cam.size.xy))) return;
 	vec4 g = texelFetch(guide, p, 0), a = texelFetch(in_a, p, 0), b = texelFetch(in_b, p, 0), s = texelFetch(in_s, p, 0), m = texelFetch(memory, p, 0);
 	if (g.x <= 0.0) { imageStore(out_a, p, a); imageStore(out_b, p, b); imageStore(out_s, p, s); return; }
-	vec2 px = vec2(cam.size.zw / cam.size.xy), full = vec2(cam.size.zw);
+	vec2 px = vec2(cam.how.z), full = vec2(cam.size.zw);
 	vec3 n = unpack(g.y), mn = unpack(g.w), at = world_from((vec2(p) * px + 0.5) / full, g.x);
 	// how unsure the light here still is: wide and trusting while new, close and careful once it has settled
 	float var = max(m.y - a.w * a.w, 0.0) / max(m.z, 1.0);

@@ -17,6 +17,8 @@ uint seed;
 uint pcg() { seed = seed * 747796405u + 2891336453u; uint w = ((seed >> ((seed >> 28u) + 4u)) ^ seed) * 277803737u; return (w >> 22u) ^ w; }
 float rnd() { return float(pcg() >> 8) * (1.0 / 16777216.0); }
 float luma(vec3 c) { return dot(c, vec3(0.25, 0.5, 0.25)); }
+// one number that is not a number would spread over the whole picture, through the memory of earlier frames and the glow
+bool broken(vec3 c) { return any(equal(floatBitsToUint(c) & 0x7f800000u, uvec3(0x7f800000u))); }
 vec2 oct(vec3 n) { n /= abs(n.x) + abs(n.y) + abs(n.z); vec2 o = n.z >= 0.0 ? n.xy : (1.0 - abs(n.yx)) * mix(vec2(-1.0), vec2(1.0), greaterThanEqual(n.xy, vec2(0.0))); return o; }
 float pack(vec3 n) { vec2 o = round((oct(n) * 0.5 + 0.5) * 4095.0); return o.x * 4096.0 + o.y; }
 mat3 frame_of(vec3 n) { float s = n.z >= 0.0 ? 1.0 : -1.0; float a = -1.0 / (s + n.z); float b = n.x * n.y * a; return mat3(vec3(1.0 + s * n.x * n.x * a, s * b, -s * n.x), vec3(b, s + n.y * n.y * a, -n.y), n); }
@@ -65,7 +67,7 @@ vec3 lamps_at(vec3 p, vec3 n, int which, out vec3 to) {
 		vec3 t; float f;
 		vec3 c = lamp_light(l, p, n, l.at_range.xyz + (l.colour_kind.w > 2.5 ? l.dir_cone.xyz * r.x + l.fall.xyz * r.y : r * l.fall.z), t, f);
 		float w = luma(c);
-		if (w <= 1e-5) continue;
+		if (!(w > 1e-5 && w < 1e6)) continue;
 		sum += w;
 		if (rnd() * sum < w) { got = c; got_w = w; to = t; far = f; stop = abs(l.fall.w); mask = l.fall.w < 0.0 ? 2u : 1u; }
 	}
@@ -91,20 +93,20 @@ vec3 shade_path(vec3 p, vec3 d, float spread, bool mirror, out float first) {
 		float u = rnd(), a = rnd() * 2.0 * PI, r = sqrt(u);
 		p = at; d = normalize(frame_of(n) * vec3(r * cos(a), r * sin(a), sqrt(1.0 - u))); spread = 0.3; mirror = false;
 	}
+	if (broken(sum)) return vec3(0.0);
 	float l = luma(sum);
 	return l > fr.fill.w ? sum * (fr.fill.w / l) : sum;
 }
 
 void main() {
 	ivec2 q = ivec2(gl_LaunchIDEXT.xy);
-	ivec2 k = fr.size.zw / fr.size.xy;
-	ivec2 p = min(q * k, fr.size.zw - 1);
+	ivec2 p = min(q * int(fr.lens_z.z + 0.5), fr.size.zw - 1);
 	seed = uint(q.x) * 1973u + uint(q.y) * 9277u + uint(fr.count.x) * 26699u | 1u; pcg(); pcg();
 	float raw;
 	vec3 v = view_at(p, raw);
 	if (raw <= 0.0) { imageStore(out_a, q, vec4(0.0)); imageStore(out_b, q, vec4(0.0)); imageStore(out_s, q, vec4(0.0)); imageStore(out_g, q, vec4(0.0)); return; }
 	vec4 nr = texelFetch(normal_tex, p, 0);
-	vec3 m = normalize(nr.xyz * 2.0 - 1.0);
+	vec3 m = nr.xyz * 2.0 - 1.0; float ml = length(m); m = ml > 1e-3 ? m / ml : -normalize(v);
 	float rough = nr.w > 0.5 ? 1.0 - nr.w : nr.w;
 	rough = clamp(rough / (127.0 / 255.0), 0.0, 1.0);
 	// the surface's own flat facing, from its neighbours: the nearer of the two on each side
@@ -134,6 +136,8 @@ void main() {
 			spec_lamp = e / max(dot(n, to), 0.05) * nl * min(PI * dd * gg, 30.0) * 0.4;
 		}
 	}
+	if (broken(la.xyz) || broken(vec3(la.w, c.r, c.b)) || broken(c)) { la = vec4(0.0); c = vec3(0.0); }
+	if (la.w > fr.fill.w * 4.0) { float over = fr.fill.w * 4.0 / la.w; la *= over; c *= over; }
 	imageStore(out_a, q, la);
 	imageStore(out_b, q, vec4(c.r - c.b, c.g - 0.5 * (c.r + c.b), min(first, 60.0), 0.0));
 
@@ -149,7 +153,7 @@ void main() {
 		if (dot(rd, n) < 0.01) rd = normalize(rd + n * (0.02 - dot(rd, n)));
 		s = shade_path(at, rd, 0.001 + al * 0.5, true, sd);
 	}
-	s += spec_lamp;
+	if (!broken(spec_lamp)) s += spec_lamp;
 	float sl = luma(s); if (sl > fr.fill.w * 2.0) s *= fr.fill.w * 2.0 / sl;
 	imageStore(out_s, q, vec4(s, sd));
 	imageStore(out_g, q, vec4(dist, pack(n), rough, pack(mn)));
@@ -182,7 +186,7 @@ void main() {
 	uvec3 v = uvec3(index[i], index[i + 1u], index[i + 2u]) + it.first_vertex;
 	vec3 b = vec3(1.0 - bary.x - bary.y, bary);
 	vec3 n = vec3(norms[v.x * 3u], norms[v.x * 3u + 1u], norms[v.x * 3u + 2u]) * b.x + vec3(norms[v.y * 3u], norms[v.y * 3u + 1u], norms[v.y * 3u + 2u]) * b.y + vec3(norms[v.z * 3u], norms[v.z * 3u + 1u], norms[v.z * 3u + 2u]) * b.z;
-	n = normalize(n * mat3(gl_WorldToObjectEXT));
+	n = n * mat3(gl_WorldToObjectEXT); float nl = length(n); n = nl > 1e-9 ? n / nl : -gl_WorldRayDirectionEXT;
 	if (dot(n, gl_WorldRayDirectionEXT) > 0.0) n = -n;
 	vec3 alb = m.albedo.rgb * it.tint.rgb, glow = m.glow.rgb;
 	if (m.tex.x >= 0 || m.tex.y >= 0) {

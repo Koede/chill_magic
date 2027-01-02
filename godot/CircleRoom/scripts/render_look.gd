@@ -196,3 +196,7 @@ func _follow(dt: float) -> void:
 	var k := maxf(_gain, 1.0)
 	RenderingServer.global_shader_parameter_set("path_k", Vector4(_on, k, sqrt(k), maxf(SHOULDER[0], SHOULDER[1] * (effect.fill.r + effect.fill.g * 2.0 + effect.fill.b) * 0.25)))
 	RenderingServer.global_shader_parameter_set("path_eye", Vector4(cam.global_position.x, cam.global_position.y, cam.global_position.z, 0.6))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and effect != null:
+		load("res://scripts/path_paint.gd").done()

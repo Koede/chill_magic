@@ -29,20 +29,22 @@ void main() {
 	if (any(greaterThanEqual(p, cam.size.xy))) return;
 	vec4 g = texelFetch(now_g, p, 0), a = texelFetch(now_a, p, 0), b = texelFetch(now_b, p, 0), s = texelFetch(now_s, p, 0);
 	if (g.x <= 0.0) { imageStore(out_a, p, vec4(0.0)); imageStore(out_b, p, vec4(0.0)); imageStore(out_s, p, vec4(0.0)); imageStore(out_m, p, vec4(0.0)); return; }
-	vec2 here = (vec2(p * (cam.size.zw / cam.size.xy)) + 0.5) / vec2(cam.size.zw);
+	vec2 here = (vec2(p * cam.how.z) + 0.5) / vec2(cam.size.zw);
 	vec3 n = unpack(g.y), at = world_from(here, g.x);
 	float tol = 0.01 + g.x * 0.012;
 
 	vec4 ha = vec4(0.0), hb = vec4(0.0), hm = vec4(0.0), hs = vec4(0.0); float sum = 0.0;
 	vec2 uv; float dist;
 	if (cam.how.y == 0 && was_here(at, uv, dist)) {
-		vec2 t = uv * vec2(cam.size.xy) - 0.5 * vec2(cam.size.xy) / vec2(cam.size.zw); ivec2 i = ivec2(floor(t)); vec2 f = fract(t);
+		vec2 t = (uv * vec2(cam.size.zw) - 0.5) / float(cam.how.z); ivec2 i = ivec2(floor(t)); vec2 f = fract(t);
 		for (int k = 0; k < 4; k++) {
 			ivec2 o = ivec2(k & 1, k >> 1), q = clamp(i + o, ivec2(0), cam.size.xy - 1);
 			vec4 wg = texelFetch(was_g, q, 0);
 			if (wg.x <= 0.0 || abs(wg.x - dist) > tol * 2.0 || dot(unpack(wg.y), n) < 0.85) continue;
 			float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y) + 1e-3;
-			ha += texelFetch(was_a, q, 0) * w; hb += texelFetch(was_b, q, 0) * w; hm += texelFetch(was_m, q, 0) * w; hs += texelFetch(was_s, q, 0) * w; sum += w;
+			vec4 wa = texelFetch(was_a, q, 0), wb = texelFetch(was_b, q, 0), wm = texelFetch(was_m, q, 0), ws = texelFetch(was_s, q, 0);
+			if (broken(wa) || broken(wb) || broken(wm) || broken(ws)) continue;
+			ha += wa * w; hb += wb * w; hm += wm * w; hs += ws * w; sum += w;
 		}
 	}
 	// the neighbourhood now: what the light here can be, so an old frame that no longer fits is let go
@@ -72,9 +74,9 @@ void main() {
 	if (s.a > 0.0 && g.z < 0.35 && cam.how.y == 0) {
 		vec3 eye = normalize(at - cam.cam[3].xyz);
 		if (was_here(at + eye * s.a * (1.0 - g.z * 2.0), uv, dist)) {
-			ivec2 q = clamp(ivec2(uv * vec2(cam.size.xy)), ivec2(0), cam.size.xy - 1);
+			vec2 t = uv * vec2(cam.size.zw) / float(cam.how.z); ivec2 q = clamp(ivec2(t), ivec2(0), cam.size.xy - 1);
 			vec4 wg = texelFetch(was_g, q, 0);
-			if (wg.x > 0.0 && dot(unpack(wg.y), n) > 0.9) { hs = textureLod(was_s, uv, 0.0); slen = min(texelFetch(was_m, q, 0).w + 1.0, most); }
+			if (wg.x > 0.0 && dot(unpack(wg.y), n) > 0.9) { vec4 h = textureLod(was_s, t / vec2(cam.size.xy), 0.0); if (!broken(h)) { hs = h; slen = min(texelFetch(was_m, q, 0).w + 1.0, most); } }
 		}
 	}
 	if (slen > 1.0) {
@@ -84,5 +86,7 @@ void main() {
 		slen = min(slen, longest);
 		s = mix(hs, s, 1.0 / slen);
 	}
-	imageStore(out_a, p, a); imageStore(out_b, p, b); imageStore(out_s, p, s); imageStore(out_m, p, vec4(quick, sq, len, slen));
+	vec4 m = vec4(quick, sq, len, slen);
+	if (broken(a) || broken(b) || broken(s) || broken(m)) { a = vec4(0.0); b = vec4(0.0); s = vec4(0.0); m = vec4(0.0, 0.0, 1.0, 1.0); }
+	imageStore(out_a, p, a); imageStore(out_b, p, b); imageStore(out_s, p, s); imageStore(out_m, p, m);
 }

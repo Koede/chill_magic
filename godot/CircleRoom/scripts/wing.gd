@@ -921,7 +921,7 @@ func _daylight() -> void:
 	if list.is_empty():
 		return
 	for l in find_children("window_day*", "SpotLight3D", true, false):      # the fixed suns these take the place of
-		l.light_cull_mask = 0
+		load("res://scripts/light_look.gd").reach(l, 0)
 		l.light_volumetric_fog_energy = 0.0
 		l.shadow_enabled = false
 	var wl: Node = load("res://scripts/window_light.gd").new()

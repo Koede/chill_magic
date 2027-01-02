@@ -204,13 +204,13 @@ func _render_callback(_kind: int, data: RenderData) -> void:
 	var lens := Vector4(p.x.x, p.y.y, p.z.x, p.z.y)
 	var s := _traced()
 	var far := frames == 0 or cam.origin.distance_to(_was_cam.origin) > 1.5      # put somewhere else: nothing to remember
-	var f := PackedFloat32Array(_mat4(cam) + [lens.x, lens.y, lens.z, lens.w, p.z.z, p.w.z, 0.0, 2.0 * half / (absf(p.y.y) * _size.y),
+	var f := PackedFloat32Array(_mat4(cam) + [lens.x, lens.y, lens.z, lens.w, p.z.z, p.w.z, half, 2.0 * half / (absf(p.y.y) * _size.y),
 		sky[0].r, sky[0].g, sky[0].b, tail, sky[1].r, sky[1].g, sky[1].b, least, sky[2].r, sky[2].g, sky[2].b, 0.0, fill.r, fill.g, fill.b, brightest]).to_byte_array()
 	f.append_array(PackedInt32Array([s.x, s.y, _size.x, _size.y, _turn, scene.lamp_count, bounces, 1]).to_byte_array())
 	f.resize(240)
 	rd.buffer_update(_ubo, 0, f.size(), f)
 	var g := PackedFloat32Array(_mat4(cam) + _mat4(_was_cam.affine_inverse()) + [lens.x, lens.y, lens.z, lens.w, _was_lens.x, _was_lens.y, _was_lens.z, _was_lens.w, p.z.z, p.w.z, 0.0, 0.0]).to_byte_array()
-	g.append_array(PackedInt32Array([s.x, s.y, _size.x, _size.y, memory, 1 if far else 0, 0, 0]).to_byte_array())
+	g.append_array(PackedInt32Array([s.x, s.y, _size.x, _size.y, memory, 1 if far else 0, half, 0]).to_byte_array())
 	rd.buffer_update(_seen_ubo, 0, g.size(), g)
 	_was_cam = cam
 	_was_lens = lens
