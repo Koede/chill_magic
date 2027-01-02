@@ -32,7 +32,10 @@ static func down(n: Node, key: Key) -> bool:
 		return false
 	if vp.has_meta("slot"):
 		return vp.get_meta("keys").has(key)
-	return Input.is_physical_key_pressed(key)
+	var at: int = Settings.key_at(key)      # the key you have given this one's work to (settings_menu.gd)
+	return Input.is_physical_key_pressed(at) or (at != key and sent.has(key))
+
+static var sent := {}      # keys the controller is holding
 
 # the settings screen is up: the room hears no held keys
 static func hold(n: Node, on: bool) -> void:
@@ -45,6 +48,10 @@ static func hold(n: Node, on: bool) -> void:
 static func send(n: Node, e: InputEvent) -> void:
 	var vp := _vp(n)
 	if not vp.has_meta("slot"):
+		if e is InputEventKey and e.pressed and e.has_meta("pad"):
+			sent[e.physical_keycode] = true
+		elif e is InputEventKey:
+			sent.erase(e.physical_keycode)
 		Input.parse_input_event(e)
 		return
 	if e is InputEventKey:

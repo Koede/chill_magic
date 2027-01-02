@@ -678,7 +678,7 @@ func _air(dt: float) -> void:
 		next_flash -= dt
 		if next_flash < 0.0:
 			next_flash = rng.randf_range(9.0, 24.0)
-			flash = 1.0
+			flash = Settings.strike()
 			var far_ := rng.randf()
 			get_tree().create_timer(1.5 + far_ * 6.0).timeout.connect(_thunder.bind(far_))
 	if flash > 0.0:

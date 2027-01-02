@@ -347,6 +347,9 @@ func _quat(a: Array) -> Quaternion:
 
 func _pose(p: Dictionary) -> void:
 	var e: float = smoothstep(0.0, 1.0, p.t)
+	if p.has("landed"):      # it meets its stop and gives back a little, twice
+		var back: float = 0.014 * exp(-7.0 * p.landed) * absf(sin(p.landed * 15.0))
+		e += back if p.t <= 0.0 else -back
 	for m in p.moves:
 		var basis := Basis(_quat(m.a.q).slerp(_quat(m.b.q), e)) * Basis.from_scale(v3(m.a.s).lerp(v3(m.b.s), e))
 		m.n.transform = Transform3D(basis, v3(m.a.p).lerp(v3(m.b.p), e))
@@ -421,7 +424,15 @@ func _process(dt: float) -> void:
 		var p: Dictionary = parts[k]
 		var goal := 1.0 if p.on else 0.0
 		if p.t != goal:
+			p.erase("landed")
 			p.t = move_toward(p.t, goal, dt / TIMES[k])
+			if p.t == goal and k in ["desk", "tea", "lamps", "ladder"]:
+				p.landed = 0.0
+			_pose(p)
+		elif p.has("landed"):
+			p.landed += dt
+			if p.landed > 0.63:
+				p.erase("landed")
 			_pose(p)
 	for l in lamps:
 		l[0].light_energy = l[1] * (1.0 + 0.05 * sin(clock * 7.1 + l[2]) + 0.04 * sin(clock * 13.7 + l[2] * 2.0))

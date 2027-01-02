@@ -1,0 +1,22 @@
+// The noise filter's shared sums. What one traced frame gives is a few rays a pixel, far too rough to show: it is laid
+// over what the last frames gave (settle), then smoothed along each surface (smooth), then brought up to full size (fit).
+layout(set = 1, binding = 0, std140) uniform Seen {
+	mat4 cam;              // camera to world, now
+	mat4 was;              // world to camera, last frame
+	vec4 lens;             // P00, P11, P20, P21
+	vec4 was_lens;
+	vec4 lens_z;
+	ivec4 size;            // traced size, full size
+	ivec4 how;             // longest memory in frames, 1 = forget everything
+} cam;
+
+vec3 unpack(float f) {
+	vec2 o = vec2(floor(f / 4096.0), mod(f, 4096.0)) / 4095.0 * 2.0 - 1.0;
+	vec3 n = vec3(o, 1.0 - abs(o.x) - abs(o.y));
+	float t = max(-n.z, 0.0);
+	n.x += n.x >= 0.0 ? -t : t; n.y += n.y >= 0.0 ? -t : t;
+	return normalize(n);
+}
+vec3 view_from(vec2 uv, float dist, vec4 lens) { vec2 ndc = uv * 2.0 - 1.0; return vec3(dist * (ndc + lens.zw) / lens.xy, -dist); }
+vec3 world_from(vec2 uv, float dist) { return (cam.cam * vec4(view_from(uv, dist, cam.lens), 1.0)).xyz; }
+float luma(vec3 c) { return dot(c, vec3(0.25, 0.5, 0.25)); }

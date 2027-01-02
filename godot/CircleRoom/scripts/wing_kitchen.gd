@@ -144,8 +144,8 @@ func _rack(y: float) -> void:
 	for c in rack.get_children():      # the two ropes pay out from the pulley rail at 4.05
 		if c is Node3D and absf(absf(c.position.x) - 1.7) < 0.01:
 			var t := room.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			t.tween_property(c, "scale:y", 4.05 - y, 1.6)
-			t.tween_property(c, "position:y", (4.05 - y) / 2.0, 1.6)
+			t.tween_property(c, "scale:y", 4.05 - y, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			t.tween_property(c, "position:y", (4.05 - y) / 2.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _purr() -> void:
 	var cat = room.nodes.get("n356")
@@ -154,7 +154,7 @@ func _purr() -> void:
 	var t := room.create_tween()
 	t.tween_property(cat, "scale", Vector3(1.08, 1.22, 1.08), 0.5).set_trans(Tween.TRANS_SINE)      # a long stretch
 	for k in 14:      # and the purr, which you can see
-		t.tween_property(cat, "scale:y", 1.05 if k % 2 == 0 else 0.97, 0.12)
+		t.tween_property(cat, "scale:y", 1.05 if k % 2 == 0 else 0.97, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(cat, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_SINE)
 
 func used(i: int, step: Dictionary) -> void:

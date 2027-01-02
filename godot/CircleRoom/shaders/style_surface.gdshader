@@ -1,7 +1,8 @@
 shader_type spatial;
 // The fifteen building styles' painted surfaces (FWI-325; scripts/style.gd). One drawn, stylised grain per surface, laid in
 // world metres so it needs no UVs and no pictures: stone with drawn joints, trowelled plaster, boards, quilting, woven vine,
-// star-glass. Row 45: painted colour, soft shapes, nothing photographic. `grain` picks the drawing (style.gd GRAINS).
+// star-glass. `grain` picks the drawing (style.gd GRAINS). The grains still drawn here are the magic ones (runes, star maps,
+// gold seams, scales, leaves); `scan_*` lays a photographed surface under the drawing (real_surface.gd UNDER), row 103.
 
 uniform int grain = 0;
 uniform vec3 tint : source_color = vec3(0.8);
@@ -27,6 +28,11 @@ uniform float inlay_metal = 0.7;   // and how metal (the polished floor's is all
 uniform int shape = 0;             // fish scales (grain 29): 0 round, 1 pointed, 2 hexagon, 3 square-diamond, 4 two shapes in alternate rows
 uniform vec2 beam_glint = vec2(0.0);     // fish scales: the lighthouse beam's glint ripple up the spiral (strength, phase 0..1), round `centre`
 
+uniform sampler2D scan_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scan_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scan_r : filter_linear_mipmap_anisotropic, repeat_enable;      // AO, roughness
+uniform float scan_k = 0.0;          // how much of it shows (0: none, and nothing is read)
+uniform vec3 scan_is = vec3(2.0, 0.5, 0.8);      // metres across, its average light, its average roughness
 varying vec3 wp;
 varying vec3 wn;
 
@@ -456,6 +462,33 @@ void fragment() {
 		col = tint * (0.94 + 0.1 * mott);
 	}
 
+	// the photographed surface under the drawing: its light and dark, its gloss, its relief (the inlays stay clean)
+	vec3 dx = dFdx(wp);
+	vec3 dy = dFdy(wp);
+	vec3 scan_bend = vec3(0.0);
+	if (scan_k > 0.0) {
+		vec3 across = an.y > 0.7 ? vec3(1.0, 0.0, 0.0) : (an.x > an.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
+		vec3 down = an.y > 0.7 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
+		if (flip > 0.5) {
+			vec3 swap = across;
+			across = down;
+			down = swap;
+		}
+		float per = 1.0 / scan_is.x;
+		vec2 su = vec2(dot(wp, across), dot(wp, down)) * per;
+		vec2 sx = vec2(dot(dx, across), dot(dx, down)) * per;      // (by hand: no seam where a wall turns into a floor)
+		vec2 sy = vec2(dot(dy, across), dot(dy, down)) * per;
+		float k = scan_k * (1.0 - 0.8 * clamp(em, 0.0, 1.0));
+		float light = dot(textureGrad(scan_a, su, sx, sy).rgb, vec3(0.2126, 0.7152, 0.0722)) / max(scan_is.y, 0.01);
+		vec3 orm = textureGrad(scan_r, su, sx, sy).rgb;
+		vec2 nn = textureGrad(scan_n, su, sx, sy).rg * 2.0 - 1.0;
+		col *= mix(1.0, light, k);
+		r *= mix(1.0, clamp(orm.g / max(scan_is.z, 0.05), 0.5, 1.5), k);
+		AO = mix(1.0, orm.r, k);
+		AO_LIGHT_AFFECT = 0.25;
+		scan_bend = (VIEW_MATRIX * vec4(across * nn.x - down * nn.y, 0.0)).xyz * k;
+	}
+
 	ALBEDO = col;
 	ROUGHNESS = clamp(mix(r, 0.3, wet * 0.35), 0.04, 1.0);
 	METALLIC = m;
@@ -469,5 +502,6 @@ void fragment() {
 	vec3 r2 = cross(NORMAL, px);
 	float det = dot(px, r1);
 	vec3 grad = sign(det) * (hx * r1 + hy * r2);
-	NORMAL = normalize(abs(det) * NORMAL - grad * bump * 0.035);
+	float calm = 1.0 - smoothstep(0.006, 0.03, max(length(dx), length(dy)) / scale);      // far off a drawn joint is finer than a dot of the screen: its relief only glittered
+	NORMAL = normalize(normalize(abs(det) * NORMAL - grad * bump * 0.035 * calm) + scan_bend);
 }

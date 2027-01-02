@@ -150,7 +150,7 @@ const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 
 ## Rooms that washed to flat cream or sank to black (seen turning round in them, 25 Dec). Only for rooms with no moods: their
 ## exposure is otherwise the tone mapper's plain 1.0, since nothing ever applies data.start or the kit's to them.
-const ROOM_EXPOSURE := {"attic": 1.0, "pillar-hall": 1.25, "library-restricted": 1.35, "bindery": 0.8, "copyists-chute": 1.9, "dungeon-archive": 1.8, "portrait-hall": 0.95}
+const ROOM_EXPOSURE := {"attic": 1.0, "library-balcony": 2.0, "tide-cistern": 1.8, "pillar-hall": 1.25, "library-restricted": 1.35, "bindery": 0.8, "copyists-chute": 1.9, "dungeon-archive": 1.8, "portrait-hall": 0.95}
 
 const LightLook := preload("res://scripts/light_look.gd")      # the film, the fill and the air
 ## the generated rooms' lamps were made to fall off gently (0.8), which lit a room as evenly as an office: nearer a flame's
@@ -334,6 +334,7 @@ func _ready() -> void:
 	_recall()
 	if style != null:
 		style.start()
+	load("res://scripts/real_dress.gd").room(self)      # last: real material on whatever is still one flat colour
 	# the castle's day and night here: candles at dusk, lights out late, the people in bed after midnight (rhythm.gd)
 	var rhythm: Node = load("res://scripts/rhythm.gd").new()
 	add_child(rhythm)

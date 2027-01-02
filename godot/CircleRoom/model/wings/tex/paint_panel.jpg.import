@@ -3,29 +3,30 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck65o2e6bhn4f"
-path="res://.godot/imported/paint_panel.jpg-9adf67f31ffa8aaea96058ee89e8fef6.ctex"
+path.s3tc="res://.godot/imported/paint_panel.jpg-9adf67f31ffa8aaea96058ee89e8fef6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://model/wings/tex/paint_panel.jpg"
-dest_files=["res://.godot/imported/paint_panel.jpg-9adf67f31ffa8aaea96058ee89e8fef6.ctex"]
+dest_files=["res://.godot/imported/paint_panel.jpg-9adf67f31ffa8aaea96058ee89e8fef6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=2
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
+roughness/mode=1
 roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1

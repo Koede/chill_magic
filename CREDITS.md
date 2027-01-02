@@ -44,3 +44,9 @@ These five have no licence entry in any file in the repository. Add a row to the
 | `web/assets/g2-study-magic-light-tavern/` WaterBottle | Author unknown | `web/assets/g2-study-magic-light-tavern/LICENSES.md` |
 
 Models in `unverified/` should not ship until their licence is confirmed.
+
+## Scanned surfaces (Godot)
+
+The shared surfaces in `godot/CircleRoom/model/polish/tex` are made by `scripts/godot/make_real_surfaces.py` from these [Poly Haven](https://polyhaven.com/textures) scans (CC0): `caban`, `castle_wall_slates`, `checkered_pavement_tiles`, `clay_plaster`, `crepe_satin`, `dark_paneled_wood`, `dark_wood`, `dark_wooden_planks`, `floor_pebbles_01`, `herringbone_brick`, `interior_tiles`, `jersey_melange`, `large_red_bricks`, `leather_white`, `marble_01`, `metal_grate_rusty`, `metal_plate_02`, `monastery_stone_floor`, `oak_wood_planks`, `old_wood_floor`, `painted_plaster_wall`, `poly_wool_herringbone`, `red_brick`, `rock_boulder_dry`, `rock_face_03`, `rock_surface`, `rough_linen`, `rough_pine_door`, `rough_wood`, `rustic_stone_wall`, `sandstone_blocks_05`, `slate_floor`, `stone_block_wall`, `stone_pathway`, `stone_wall`, `terracotta_floor_tiles`, `velour_velvet`, `wooden_panels`.
+
+Scanned models: `godot/CircleRoom/model/forest` is made by `scripts/godot/make_forest_models.py` and `godot/CircleRoom/model/furniture` by `scripts/godot/make_furniture.py` from [Poly Haven](https://polyhaven.com/models) scans (CC0): `fir_sapling_medium`, `fern_02`, `rock_moss_set_02`, `shrub_03`, `shrub_04`, `mossy_rock`, `bark_brown_02`, `forest_leaves_02`, `forest_ground_04`, `WoodenChair_01`, `painted_wooden_chair_02`.

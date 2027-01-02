@@ -64,7 +64,7 @@ static func wear(mesh: Mesh, m: Material, at := Vector3.ZERO) -> Mesh:
 			and mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV == 0 and mesh.surface_get_primitive_type(0) == Mesh.PRIMITIVE_TRIANGLES):
 		return mesh
 	var how := picture(m)
-	var key := "uv %s" % [how]
+	var key := "uv_%d" % str(how).hash()      # (a meta name may hold only letters, digits and _)
 	if not crate and mesh.has_meta(key):      # (one mesh used many times stays one mesh)
 		return mesh.get_meta(key)
 	var out := ArrayMesh.new()

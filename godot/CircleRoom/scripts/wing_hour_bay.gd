@@ -135,8 +135,8 @@ func press(key: String, _i: int) -> void:
 	note([-5.0, -3.0, 0.0, 4.0, 7.0, 4.0, 0.0, -3.0][k], -8.0)
 	var n: Node3D = panes[k]
 	var sw := tw()
-	sw.tween_property(n, "rotation:x", -0.3, 0.5)
-	sw.tween_property(n, "rotation:x", 0.0, 1.5).set_delay(1.5)
+	sw.tween_property(n, "rotation:x", -0.3, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	sw.tween_property(n, "rotation:x", 0.0, 1.5).set_delay(1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var fl := tw()
 	fl.tween_property(flood, "light_energy", 4.0, 0.4)
 	fl.tween_property(flood, "light_energy", 1.2, 2.5)

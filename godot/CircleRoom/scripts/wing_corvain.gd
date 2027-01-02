@@ -130,7 +130,7 @@ var d: Dictionary
 var root: Node3D
 var mats := {}
 var lamp_mats := {}
-var roof_mats: Array[ShaderMaterial] = []
+var roof_mats := []
 var far_mats: Array[StandardMaterial3D] = []
 var far_base := {}
 var jelly_mats: Array[ShaderMaterial] = []
@@ -242,7 +242,7 @@ func _materials() -> void:
 				more["shape"] = int(m.get("shape", 0))
 				more["centre"] = Vector3(knoll.x, 0.0, knoll.y)
 				more["glow"] = 1.0
-			var sm2 := Style.surface({"grain": g, "rgb": m.rgb, "rough": float(m.rough), "metal": float(m.get("metal", 0.0))}, more)
+			var sm2 = Style.surface({"grain": g, "rgb": m.rgb, "rough": float(m.rough), "metal": float(m.get("metal", 0.0))}, more)
 			if g == "scales":
 				roof_mats.append(sm2)
 			mat = sm2
@@ -260,7 +260,7 @@ func _shader(code: String) -> Shader:
 		_shaders[code] = s
 	return _shaders[code]
 
-func _style(grain: String, hexs: String, more := {}) -> ShaderMaterial:
+func _style(grain: String, hexs: String, more := {}):
 	var c := Color(hexs)
 	return Style.surface({"grain": grain, "rgb": [c.r, c.g, c.b], "rough": 0.9}, more)
 
