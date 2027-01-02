@@ -158,7 +158,8 @@ func _process(_dt: float) -> void:
 	if sky_m == null:
 		return
 	var c := env.ambient_light_color
-	if not room.windows.is_empty() and room.get("sky_from_clock"):      # by night what is left between the lamps is nearly nothing
+	var panes = room.get("windows")
+	if panes is Array and not panes.is_empty() and room.get("sky_from_clock"):      # by night what is left between the lamps is nearly nothing
 		var s := WindowSky.at(float(CastleTime.at(room).get("hour", 12.0)))
 		c = c.darkened(0.28 * (1.0 - maxf(s.day, 0.7 * s.gold)))
 	if absf(c.r - _had.r) + absf(c.g - _had.g) + absf(c.b - _had.b) < 0.012:
