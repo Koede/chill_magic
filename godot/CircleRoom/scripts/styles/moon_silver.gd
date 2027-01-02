@@ -38,14 +38,37 @@ const ORB := """shader_type spatial;
 render_mode unshaded;
 uniform float frac = 0.5;
 uniform float energy = 0.5;
+#include "res://shaders/magic_common.gdshaderinc"
+varying vec3 own;
+void vertex() { own = NORMAL; }
+// the height of the ground at a place on the ball: wide smooth seas, rough land, and craters of three sizes with raised lips
+float ground(vec3 p) {
+	float h = mfbm3(p * 2.3 + 3.0) * 1.2;
+	for (float k = 3.0; k < 20.0; k *= 2.2) {
+		vec3 x = p * k - 0.5, c = floor(x);
+		float d = 2.0;
+		for (int i = 0; i < 8; i++) {
+			vec3 q = c + vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1));
+			vec3 at = q + 0.4 * (vec3(mh3(q), mh3(q + 7.1), mh3(q + 13.7)) - 0.5);
+			d = min(d, length(x - at) / (0.16 + 0.26 * mh3(q + 3.3)));
+		}
+		h += (smoothstep(1.25, 0.95, d) * 0.5 - smoothstep(0.95, 0.6, d) * 0.9) / k;
+	}
+	return h;
+}
 void fragment() {
 	float a = frac * 6.28318;
 	vec3 s = vec3(sin(a), 0.0, -cos(a));
-	float lit = smoothstep(-0.1, 0.1, dot(normalize(NORMAL), s));
+	vec3 o = normalize(own);
+	vec3 sun = normalize(s * (mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX)));      // where its light comes from, as the ball has it
+	float h = ground(o);
+	float slope = (h - ground(normalize(o + sun * 0.02))) * 9.0;
+	float face = dot(normalize(NORMAL), s);
+	float lit = smoothstep(-0.06, 0.22, face + slope * 0.1 * smoothstep(-0.25, 0.1, face) * smoothstep(1.0, 0.2, face));
 	float rim = pow(1.0 - clamp(NORMAL.z, 0.0, 1.0), 2.0);
-	float seas = 0.9 + 0.1 * sin(UV.x * 31.0 + sin(UV.y * 17.0) * 2.0);
-	vec3 dark = vec3(0.1, 0.135, 0.24) + vec3(0.05, 0.065, 0.1) * rim;
-	vec3 bright = vec3(0.7, 0.8, 1.0) * (0.5 + 0.55 * energy) * seas;
+	float seas = mix(0.5, 1.0, smoothstep(0.42, 0.6, mfbm3(o * 1.7 + 8.0))) * (0.88 + 0.2 * mnoise3(o * 24.0)) + slope * 0.12;
+	vec3 dark = (vec3(0.07, 0.095, 0.17) + vec3(0.05, 0.065, 0.1) * rim) * (0.6 + 0.5 * seas);      // the night side, by earthshine
+	vec3 bright = vec3(0.74, 0.82, 1.0) * (0.55 + 0.6 * energy) * seas;
 	ALBEDO = mix(dark, bright, lit);
 }
 """
