@@ -53,6 +53,10 @@ func setup(r: Node3D) -> void:
 	room = r
 	name = "Weather"
 	process_priority = 50     # after the room's own flames have flickered
+	# A gust's dip is the very last thing done to the lamps in a frame and is undone before anything else in the next, so
+	# nobody (rhythm.gd keeps each lamp's own level) ever takes a dipped lamp for the lamp itself.
+	_turn(-300, _give_back)
+	_turn(300, _lean_flames)
 	follow = not Slot.testing(r) or Slot.has(r, "--weathertest")
 	for a in Slot.args(r):       # --weather=storm,22[,winter]: start in this sky (pictures, checks)
 		if a.begins_with("--weather="):
@@ -510,14 +514,26 @@ func _leaking(k: String, dt: float) -> void:
 			gusts += 1
 			room.sfx("../window_rattle_gust", 0, -10.0, randf_range(0.85, 1.05))
 	gust = maxf(0.0, gust - dt * 0.6)
-	_lean_flames()
 
-## the candle and lantern light dips and steadies again through a gust (each frame after the room's own flicker)
-func _lean_flames() -> void:
+class Turn extends Node:
+	var does: Callable
+	func _process(_dt: float) -> void:
+		does.call()
+
+func _turn(when: int, does: Callable) -> void:
+	var n := Turn.new()
+	n.does = does
+	n.process_priority = when
+	add_child(n)
+
+func _give_back() -> void:
 	for l in dipped.keys():
 		if is_instance_valid(l) and is_equal_approx(l.light_energy, dipped[l][1]):
-			l.light_energy = dipped[l][0]      # the room did not touch it since: give it back before dipping again
+			l.light_energy = dipped[l][0]
 	dipped.clear()
+
+## the candle and lantern light dips and steadies again through a gust
+func _lean_flames() -> void:
 	if gust <= 0.01:
 		return
 	for l in room.lights.values():

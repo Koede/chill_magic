@@ -81,7 +81,10 @@ func base_materials() -> void:
 	flame.albedo_color = Color(0.0, 0.0, 0.0)
 	flame.roughness = 1.0
 	flame.emission_enabled = true
-	flame.emission = Color(1.0, 0.66, 0.3)
+	flame.emission = Color.WHITE
+	flame.emission_texture = Soft.flame_ramp()
+	flame.uv1_scale = Vector3(1.0, 5.9, 1.0)      # the lathe counts v in quarter metres up the profile
+	flame.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	flame.emission_energy_multiplier = 7.0
 	flame.disable_receive_shadows = true
 	velvet = Kit.pbr("velour_velvet", Color("5a1824"), 0.5, 0.5, 0.0, 0.9)
