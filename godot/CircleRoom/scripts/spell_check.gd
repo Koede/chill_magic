@@ -117,6 +117,7 @@ func _ready() -> void:
 	await frames(3)
 	var cand: Array = Luma.candidates(room)
 	ok("the room has lamps to light", not cand.is_empty(), cand.size())
+	var held := room.get_child_count()
 	await _lamp(room, cam, cast, cand)
 	await _rain(room, cam, cast)
 	await _open(room, cam, cast)
@@ -124,6 +125,7 @@ func _ready() -> void:
 	await _lift(room, cam, cast)
 	await _moon_star(room, cam, cast)
 	await _folk(room, cam)
+	await _clears(room, held)
 	# --- holding Q opens the cast mode and letting go closes it
 	await frames(2)
 	press(KEY_Q, true)
@@ -155,7 +157,7 @@ func _lamp(room: Node3D, cam: Camera3D, cast: Node, cand: Array) -> void:
 	var base: float = float(lt.get_meta("energy", lt.light_energy))      # what the room set it to, as it burns
 	lt.light_energy = 0.0      # out, as the castle leaves it at night (the room's own figure stays in its meta)
 	lt.visible = false
-	var rhythm = room.get("rhythm")
+	var rhythm = room.get_node_or_null("Rhythm")
 	cam.global_position = lt.global_position + Vector3(2.0, -0.2, 2.0)
 	cam.look_at(lt.global_position)
 	var near: Dictionary = Luma.pick(room, cam)
@@ -172,7 +174,8 @@ func _lamp(room: Node3D, cam: Camera3D, cast: Node, cand: Array) -> void:
 	ok("drawing the flame casts Luma", said[0] == "luma", cast.last)
 	await wait(2.0)
 	ok("and the lamp catches", lt.visible and lt.light_energy > 0.02, lt.light_energy)
-	ok("the lamp comes up to just what it was", absf(lt.light_energy - base) < 0.15 * base, [lt.light_energy, base])
+	var dim: float = float(rhythm.plan.lamps) if rhythm != null else 1.0      # the castle burns its lamps lower at some hours
+	ok("the lamp comes up to just what it was", absf(lt.light_energy - base * dim) < 0.15 * base, [lt.light_energy, base, dim])
 	cast.set_active(false)
 
 func _stroke(cast: Node, id: String) -> void:
@@ -324,6 +327,18 @@ func _moon_star(room: Node3D, cam: Camera3D, cast: Node) -> void:
 	await wait(2.2)
 	ok("a star crosses and is gone (no error, the light still there)", room.get_node_or_null("Moonlight") != null)
 	cast.set_active(false)
+
+## every piece of every effect takes itself away: once the moonlight is let go, the room holds no more than it did
+func _clears(room: Node3D, held: int) -> void:
+	for n in ["Moonlight", "MoonHush"]:
+		if room.get_node_or_null(n) != null:
+			room.get_node(n).free()
+	await wait(4.0)
+	var extra := room.get_child_count() - held - (1 if room.get_node_or_null("TraceLight") != null else 0)
+	var left := []
+	for k in range(maxi(0, room.get_child_count() - 6), room.get_child_count()):
+		left.append(room.get_child(k).name)
+	ok("the effects clear themselves away", extra <= 0, [extra, left])
 
 ## the folk: delight twice, then a mild annoyance, forgiven the next day
 func _folk(room: Node3D, cam: Camera3D) -> void:

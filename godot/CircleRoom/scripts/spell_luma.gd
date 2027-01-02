@@ -65,7 +65,23 @@ static func _spark(room: Node3D, a: Vector3, b: Vector3, lt: Light3D, target: fl
 		then = func():
 			if is_instance_valid(lt):
 				_catch(room, lt, target)
-	Fx.bead(room, a, b, Color(1.0, 0.72, 0.34), then)
+	Fx.bead(room, a, b, Color(1.0, 0.62, 0.24), then)
+
+## the wick taking: the flame you drew stands over it a moment, a warm breath goes out across the room, and sparks climb
+static func _bloom(room: Node3D, at: Vector3, catching: bool) -> void:
+	var col := Color(1.0, 0.56, 0.2)
+	var cam := room.get_viewport().get_camera_3d()
+	if catching and cam != null:
+		Fx.glyph(room, at + (cam.global_position - at).normalized() * 0.12, cam.global_position - at, col, "luma", 0.2, 0.25, 0.1, 0.5, 0.7)
+		Fx.flash(room, at, col, 1.6, 5.0, 0.07, 0.8)
+	var up := Fx.burst(room, at, Color(1.0, 0.5, 0.16), 34 if catching else 14, 1.5, 0.02, 0.55, 0.35)
+	up.spread = 32.0
+	for k in (3 if catching else 1):      # threads of flame that lick up and go out
+		var a0 := randf() * TAU
+		var high := randf_range(0.2, 0.34)
+		Fx.Ribbon.run(room, func(s: float) -> Vector3:
+			var w := a0 + s * 9.0
+			return at + Vector3(cos(w) * 0.035 * (1.0 - s), high * s / 0.5, sin(w) * 0.035 * (1.0 - s)), 0.5, col, 0.018, 0.35)
 
 ## the light comes up (or, if it was already lit, swells and settles). `n` is its name in the room
 static func _catch(room: Node3D, lt: Light3D, target: float) -> void:
@@ -77,9 +93,10 @@ static func _catch(room: Node3D, lt: Light3D, target: float) -> void:
 	lt.add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+	_bloom(room, lt.global_position, target > 0.0)
 	var tw := room.create_tween()
 	if target <= 0.0:      # already burning: brighten and settle
-		var e0 := lt.light_energy
+		var e0 := float(lt.get_meta("leaned", lt.light_energy))
 		tw.tween_property(lt, "light_energy", e0 * 1.5, 0.25)
 		tw.tween_property(lt, "light_energy", e0, 0.6)
 		return

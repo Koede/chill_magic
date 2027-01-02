@@ -11,6 +11,7 @@ extends Node
 ##
 ## Made by residents.gd, which says who is here. Switched off with --nooverheard; --overheardtest checks it.
 
+const NpcIdle := preload("res://scripts/npc_idle.gd")
 const Weather := preload("res://scripts/weather.gd")
 const DATA := "res://data/overheard.json"
 const SAVE := "user://overheard.json"
@@ -179,6 +180,7 @@ func _next() -> void:
 	_face(who, t)
 	if room.has_method("speak_line"):
 		room.speak_line(_name(who), str(line[1]))
+		NpcIdle.speak_as(res.people[who], str(line[1]))
 	log_lines.append("%s: %s" % [who, line[1]])
 	playing.wait = 2.6 + 0.052 * str(line[1]).length()      # time to read it, and a breath
 	playing.t = 0.0
@@ -224,12 +226,21 @@ func _face(who: String, t: Dictionary) -> void:
 		var d := Vector2(to.global_position.x - from.global_position.x, to.global_position.z - from.global_position.z)
 		if d.length() < 0.05:
 			continue
+		var life := NpcIdle.of(from)
 		if not playing.turned.has(a):
-			playing.turned[a] = from.rotation.y
+			playing.turned[a] = from.rotation.y if life == null else float(life.base_yaw)
 		var yaw: float = atan2(-d.x, -d.y)       # the figures face -Z (VRM); this is in the parent's frame for a room that is not turned
 		var parent := from.get_parent() as Node3D
 		if parent != null:
 			yaw -= parent.global_rotation.y
+		if life != null:      # it steps round on its own feet, and looks at the other one
+			life.queue.clear()
+			life.walking = false
+			life.wait = maxf(life.wait, 12.0)
+			life.regard(to, 9.0)
+			if life.body != null and life.body.legs:
+				life.base_yaw = wrapf(yaw, -PI, PI)
+			continue
 		var tw := create_tween()
 		tw.tween_property(from, "rotation:y", from.rotation.y + wrapf(yaw - from.rotation.y, -PI, PI), 0.7).set_trans(Tween.TRANS_SINE)
 
@@ -243,6 +254,11 @@ func _end(finished: bool) -> void:
 	for id in playing.turned:
 		if res.people.has(id) and is_instance_valid(res.people[id]):
 			var n: Node3D = res.people[id]
+			var life := NpcIdle.of(n)
+			if life != null:
+				life.regard(null, 0.0)
+				life.base_yaw = float(playing.turned[id])
+				continue
 			var tw := create_tween()
 			tw.tween_interval(2.5)
 			tw.tween_property(n, "rotation:y", n.rotation.y + wrapf(float(playing.turned[id]) - n.rotation.y, -PI, PI), 1.0).set_trans(Tween.TRANS_SINE)

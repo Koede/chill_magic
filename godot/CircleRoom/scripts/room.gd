@@ -273,7 +273,7 @@ func _glows() -> void:
 	for g in data.glows:
 		var m := MeshInstance3D.new()
 		m.mesh = QuadMesh.new()
-		m.material_override = _glow_material(g.color, 4.0 if g.flame else g.alpha * 0.3, 1.2 if g.flame else 2.5)
+		m.material_override = Soft.flame(Vector3(1.0, 0.62, 0.24), 3.6) if g.flame else _glow_material(g.color, g.alpha * 0.3, 2.5)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 		m.position = v3(g.pos)
@@ -473,7 +473,7 @@ func _motes() -> void:
 	p.initial_velocity_max = 0.02
 	var q := QuadMesh.new()
 	q.size = Vector2(0.01, 0.01)
-	q.material = _glow_material([1.0, 0.75, 0.45], 0.25, 2.0)
+	q.material = Soft.mote(Color(1.0, 0.92, 0.8))
 	p.mesh = q
 	p.position = v3(data.centre) + Vector3.UP * 1.6
 	add_child(p)
