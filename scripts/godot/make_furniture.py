@@ -17,13 +17,15 @@ CHAIRS = [('WoodenChair_01', 'hall_chair', 3000, 0, .63, .49, .68, .54),
           ('painted_wooden_chair_02', 'oak_chair', 1246, 1, .56, .50, .76, .74)]
 
 
+def get(url, path):
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        data = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'asset-fetch'}), timeout=120).read()
+        open(path, 'wb').write(data)
+
+
 def fetch(asset):
-    def get(url, path):
-        if not os.path.exists(path):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            data = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'asset-fetch'}), timeout=120).read()
-            open(path, 'wb').write(data)
-    os.makedirs(SRC, exist_ok=True)
+    """a Poly Haven model with its 1k pictures, into the cache"""
     get('https://api.polyhaven.com/files/' + asset, SRC + asset + '.json')
     g = json.load(open(SRC + asset + '.json'))['gltf']['1k']['gltf']
     get(g['url'], f'{SRC}{asset}/{asset}.gltf')

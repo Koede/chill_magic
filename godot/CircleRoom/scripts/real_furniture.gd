@@ -45,6 +45,8 @@ func setup(room: Node3D, id: String) -> void:
 	match id:
 		"library":
 			_library_globe(room)
+		"greenhouse":
+			load("res://scripts/real_plants.gd").setup(room)
 		"headmaster-office":
 			var seat := chair("hall_chair", 0.0)
 			seat.position = Vector3(3.2, 0.0, 0.62)
