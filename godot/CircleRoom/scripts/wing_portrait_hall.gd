@@ -629,9 +629,9 @@ func _furniture() -> void:
 ## eleven in the morning than at nine in the evening
 func _daylight() -> void:
 	for wx in WINDOWS:
-		_day_lamp(Vector3(wx, 2.3, W - 0.7), 1.5, 8.5)
-		_day_lamp(Vector3(wx, 4.6, W * 0.5), 1.1, 9.0)
-	_day_lamp(Vector3((WINDOWS[0] + WINDOWS[1]) / 2.0, 3.6, W * 0.5), 0.8, 9.0)
+		_day_lamp(Vector3(wx, 2.3, W - 0.7), 0.3, 8.5)
+		_day_lamp(Vector3(wx, 4.6, W * 0.5), 0.35, 9.0)
+	_day_lamp(Vector3((WINDOWS[0] + WINDOWS[1]) / 2.0, 3.6, W * 0.5), 0.3, 9.0)
 	_by_day()
 
 func _day_lamp(at: Vector3, strength: float, reach: float) -> void:

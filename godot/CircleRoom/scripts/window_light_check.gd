@@ -42,7 +42,7 @@ func _ready() -> void:
 		worst = maxf(worst, last - e if last < 9.0 else 0.0)
 		last = e
 		h += 0.1
-	ok("dusk fades in steadily (no rises, no jumps)", rises == 0 and worst < 0.35, [rises, worst])
+	ok("dusk fades in steadily (no rises, no jumps)", rises == 0 and worst < 0.14 * wl.SUN, [rises, worst])
 	# a jump of the clock eases in over a second or two
 	c.hour = 13.0
 	wl._step(10.0)
