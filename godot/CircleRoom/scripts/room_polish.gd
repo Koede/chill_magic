@@ -16,6 +16,8 @@ extends Node3D
 const Kit := preload("res://scripts/fine_kit.gd")
 const HallDress := preload("res://scripts/hall_dress.gd")
 const StairProps := preload("res://scripts/stair_props.gd")
+const SoftBox := preload("res://scripts/soft_box.gd")
+const Made := preload("res://scripts/made_mesh.gd")
 const TEX := "res://model/polish/tex/%s/%s.jpg"
 const PROP := "res://model/polish/props/%s.glb"
 
@@ -56,6 +58,7 @@ func setup(r: Node3D, rid: String) -> void:
 	_materials(spec.get("mats", []))
 	for b in spec.get("boxes", []):
 		_box(b)
+	_close_row()
 	for c in spec.get("cyls", []):
 		_cyl(c)
 	for b in spec.get("bottles", []):
@@ -139,12 +142,55 @@ func _materials(list: Array) -> void:
 
 # ---------------------------------------------------------------- joinery
 
-## [x, y, z, w, h, d, texture, tint, yaw, solid]: y is the bottom
-func _box(b: Array) -> MeshInstance3D:
+## how far each stuff's edges are eased (metres): worn stone, planed wood, a bar of iron, stuffed cloth
+const EDGES := {"linen": 0.014, "wool_rug": 0.003, "cast_iron": 0.0025, "brass_aged": 0.002, "copper_hammered": 0.002, "plain": 0.002, "paper002": 0.001,
+	"stone_wall": 0.012, "rustic_stone_wall": 0.012, "castle_wall_slates": 0.01, "dressed_stone": 0.01, "marble_01": 0.005}
+const UNEASED := ["glow", "water", "cloth"]
+
+func _mesh_for(size: Vector3, key: String) -> BoxMesh:
+	return SoftBox.make(size, 0.0 if key in UNEASED else float(EDGES.get(key, 0.005)))
+
+var _row := []      # the books of the row being laid: [middle, size, turn], for its pages
+## a book on its shelf: [..., 12: "book"], its back toward +z before the turn; the paper of a whole row is one piece
+func _book(b: Array) -> void:
+	var s := Vector3(b[3], b[4], b[5])
+	var at := Vector3(b[0], b[1] + s.y / 2.0, b[2])
+	var turn := deg_to_rad(float(b[8]))
+	if not _row.is_empty() and (absf(_row[-1][0].y - _row[-1][1].y / 2.0 - float(b[1])) > 0.01 or _row[-1][0].distance_to(at) > 0.15 or _row[-1][2] != turn):
+		_close_row()
+	_row.append([at, s, turn])
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(b[3], b[4], b[5])
-	mi.mesh = bm
+	mi.mesh = Made.book(s)
+	mi.position = at
+	mi.rotation.y = turn
+	mi.material_override = material(b[6], b[7], 0.6)
+	add_child(mi, true)
+
+func _close_row() -> void:
+	if _row.is_empty():
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "pages"
+	mi.mesh = Made.pages(_row)
+	mi.material_override = material("paper002", "#d8c8a4", 0.3)
+	add_child(mi, true)
+	var gilt := Made.gilt(_row)
+	if gilt != null:
+		var g := MeshInstance3D.new()
+		g.name = "gilt"
+		g.mesh = gilt
+		g.material_override = material("brass_aged", "#d0a860", 0.3)
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(g, true)
+	_row.clear()
+
+## [x, y, z, w, h, d, texture, tint, yaw, solid, name, lean, "book"]: y is the bottom
+func _box(b: Array) -> MeshInstance3D:
+	if b.size() > 12 and b[12] == "book":
+		_book(b)
+		return null
+	var mi := MeshInstance3D.new()
+	mi.mesh = _mesh_for(Vector3(b[3], b[4], b[5]), b[6])
 	mi.position = Vector3(b[0], b[1] + b[4] / 2.0, b[2])
 	mi.rotation.y = deg_to_rad(float(b[8])) if b.size() > 8 else 0.0
 	if b.size() > 11:
@@ -234,12 +280,7 @@ func _cyl(c: Array) -> void:
 		mi.mesh = s
 		mi.position = Vector3(c[0], c[1] + c[3], c[2])
 	else:
-		var cm := CylinderMesh.new()
-		cm.bottom_radius = c[3]
-		cm.top_radius = c[4]
-		cm.height = c[5]
-		cm.radial_segments = 24
-		mi.mesh = cm
+		mi.mesh = Made.round_bar(float(c[3]), float(c[4]), float(c[5]))
 		mi.position = Vector3(c[0], c[1] + c[5] / 2.0, c[2])
 	mi.rotation = Vector3(deg_to_rad(float(c[8])) if c.size() > 8 else 0.0, deg_to_rad(float(c[11])) if c.size() > 11 else 0.0, 0.0)
 	mi.material_override = material(c[6], c[7] if c.size() > 7 else "", 0.6)
