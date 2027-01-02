@@ -23,6 +23,8 @@ func _ready() -> void:
 			out = a.trim_prefix("--out=")
 		elif a.begins_with("--spec="):
 			spec = a.trim_prefix("--spec=")
+		elif a.begins_with("--weather="):      # the castle's weather for these pictures (weather.gd KINDS)
+			preload("res://scripts/weather.gd").set_kind(room, a.trim_prefix("--weather="))
 	DirAccess.make_dir_recursive_absolute(out)
 	for i in 20:
 		await get_tree().process_frame

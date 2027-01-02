@@ -11,6 +11,7 @@ uniform float uGold = 0.0;
 // broad daylight (0 night, 1 midday): a blue sky with white cloud, a bright sea and green trees. Rooms with no moods of
 // their own follow the castle's clock with it (scripts/window_sky.gd); uGold is then the sunrise and sunset glow only
 uniform float uDay = 0.0;
+uniform float uLight = 1.0;     // how bright the outdoors is to an eye used to the room: glaring by day, nearly nothing by night (window_sky.gd)
 uniform float uSnow = 0.0;      // snow lying on the forest in winter (scripts/weather_room.gd)
 uniform float uFlakes = 0.0;    // and falling
 // the halls' windows (wing.gd _hall_windows): each looks out whichever way its wall faces, so the pane is mirrored onto
@@ -182,5 +183,5 @@ void fragment() {
   col *= 1.-.25*m*ss(.2,1.,length(off));
   col += vec3(1.,.62,.28)*uWarm*m*(.05+.22*max(off.y,0.));
   col += (h21(FRAGCOORD.xy+t)-.5)*.012;
-  ALBEDO = max(col, vec3(0.0)) * 1.3;
+  ALBEDO = max(col, vec3(0.0)) * 1.3 * uLight;
 }
