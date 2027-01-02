@@ -674,7 +674,7 @@ func _process(dt: float) -> void:
 	if seated.is_empty():
 		var was := pos
 		var wish := Gait.wish(self, yaw)
-		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		var hurry: bool = Gait.hurry(self)
 		if zooming and wish != Vector2.ZERO:
 			zooming = false
 		var go: Vector2 = gait.move(wish, (HURRY if hurry else WALK), dt)

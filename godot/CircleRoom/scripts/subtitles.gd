@@ -46,6 +46,7 @@ static func say_prompt(l: Label, text: String) -> void:
 		text = cozy_words(text)
 		l.modulate.a = 0.62
 	else:
+		text = Settings.say_keys(text)
 		l.modulate.a = 1.0
 	l.text = text
 	l.visible = text != ""

@@ -443,7 +443,7 @@ func _process(dt: float) -> void:
 		position = position.lerp(Vector3(v.x, v.y, v.z), minf(1.0, dt * 4.0))
 		rotation = Vector3(pitch, yaw, 0)
 	else:
-		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		var hurry: bool = Gait.hurry(self)
 		var step: Vector2 = gait.move(wish, room.data.run if hurry else room.data.walk, dt)
 		var was := pos
 		var parts := maxi(1, int(ceil(step.length() / 0.04)))

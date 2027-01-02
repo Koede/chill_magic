@@ -908,7 +908,7 @@ func _process(dt: float) -> void:
 	var was := pos
 	if seated.is_empty():
 		var wish := Gait.wish(self, yaw)
-		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		var hurry: bool = Gait.hurry(self)
 		if zooming and wish != Vector2.ZERO:
 			zooming = false
 		var go: Vector2 = gait.move(wish, (HURRY if hurry else WALK) * (0.6 if _in_water() else 1.0), dt)

@@ -102,7 +102,7 @@ func _process(dt: float) -> void:
 		target = "" if hands.reading != "" or hands.nook.fading else look()
 		Subtitles.say_prompt(hint, "" if target == "" else "E   " + words(target))
 		return
-	var hurry := Slot.down(self, KEY_SHIFT)
+	var hurry: bool = Gait.hurry(self)
 	var step := gait.move(Gait.wish(self, yaw), 2.6 if hurry else 1.55, dt)
 	var was := pos
 	pos = collide(pos + step)

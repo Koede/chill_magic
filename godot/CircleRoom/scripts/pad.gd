@@ -11,6 +11,7 @@ const BUTTONS := {
 	"pad_hurry": [JOY_BUTTON_LEFT_STICK, KEY_SHIFT],
 	"pad_photo": [JOY_BUTTON_RIGHT_STICK, KEY_P], "pad_zoom": [JOY_BUTTON_RIGHT_SHOULDER, KEY_Z],      # photo mode (photo_mode.gd)
 }
+const NAMES := {"pad_use": "A", "pad_back": "B", "pad_ask": "X", "pad_hug": "Y", "pad_early": "LB", "pad_zoom": "RB"}      # as prompts say them
 const NEEDS := "  (needs a keyboard)"
 const BOX := "Needs a keyboard, B closes. "
 const MOVE := 0.35       # how far the left stick goes before you walk

@@ -21,6 +21,8 @@ const DOOR_DB := -13.0     # a door, about as loud as every room's own
 var values := DEFAULTS.duplicate()
 var faders := {}           # bus -> AudioEffectAmplify
 var carried := []          # the old room's loops, still heard until the new room's have come up
+var captions              # scripts/captions.gd
+var ear                   # scripts/ear.gd
 var look_after            # scripts/render_look.gd
 var door_at := -100000     # when a door was last heard, in ticks
 
@@ -30,6 +32,14 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	look_after = load("res://scripts/render_look.gd").new()      # how finely the picture is made, up to path tracing
 	add_child(look_after)
+	get_window().window_input.connect(_translate)
+	ear = load("res://scripts/ear.gd").new()
+	add_child(ear)
+	var top := AudioEffectHardLimiter.new()      # a storm, a fire, a bell and a door at once never crackle
+	top.ceiling_db = -0.6
+	AudioServer.add_bus_effect(0, top)
+	captions = load("res://scripts/captions.gd").new()
+	add_child(captions)
 	get_viewport().size_changed.connect(refresh_view)      # a wider or narrower window changes how far the sides may reach
 	for n in ["Ambience", "Music"]:      # how far each is faded while you go through a door (arrived, hush_music)
 		faders[n] = AudioEffectAmplify.new()
@@ -109,6 +119,66 @@ func cozy() -> bool:
 func strike() -> float:
 	return 1.0 if values.flashes else 0.3
 
+# ---------------------------------------------------------------- keys of your own
+# The rooms all listen for the keys they were written with. A key you have moved is turned back into that one on its way in
+# (_translate), so nothing else needs to know. What may be moved is settings_menu.gd's MOVABLE.
+const KEPT := [KEY_ESCAPE, KEY_F11, KEY_ENTER, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_BACKSPACE]      # never given away
+
+func key_at(key: int) -> int:
+	return values.keys.get(key, key)
+
+## give `key`'s work to another: if that one has work of its own, the two change places
+func move_key(key: int, to: int) -> bool:
+	if KEPT.has(to) or to == KEY_NONE:
+		return false
+	var was := key_at(key)
+	var other := _means(to)
+	var keys: Dictionary = values.keys.duplicate()
+	keys[key] = to
+	if other != KEY_NONE and other != key:
+		keys[other] = was
+	for k in keys.keys():
+		if keys[k] == k:
+			keys.erase(k)
+	put("keys", keys)
+	return true
+
+## which of the rooms' keys this one on the keyboard stands for now
+func _means(real: int) -> int:
+	for k in values.keys:
+		if values.keys[k] == real:
+			return k
+	return KEY_NONE if values.keys.has(real) else real
+
+func _translate(e: InputEvent) -> void:
+	if e is InputEventKey and not values.keys.is_empty() and not e.has_meta("pad") and not e.has_meta("real"):
+		e.set_meta("real", e.physical_keycode)
+		var k := _means(e.physical_keycode)
+		if k != e.physical_keycode:
+			e.physical_keycode = k
+			e.keycode = k
+
+func key_name(key: int) -> String:
+	if Pad.used:
+		for a in Pad.BUTTONS:
+			if Pad.BUTTONS[a][1] == key and Pad.NAMES.has(a):
+				return Pad.NAMES[a]
+	var at := key_at(key)
+	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(at) if DisplayServer.get_name() != "headless" else at)
+
+## "E   open the door      F   ask her over", with the keys you use, or the controller's buttons while you hold one
+func say_keys(text: String) -> String:
+	if values.keys.is_empty() and not Pad.used:
+		return text
+	var parts := text.split("      ")
+	for i in parts.size():
+		var p := parts[i]
+		if p.length() == 1 and p[0] >= "A" and p[0] <= "Z":
+			parts[i] = key_name(p.unicode_at(0))
+		elif p.length() > 4 and p.substr(1, 3) == "   " and p[0] >= "A" and p[0] <= "Z":
+			parts[i] = key_name(p.unicode_at(0)) + p.substr(1)
+	return "      ".join(parts)
+
 # turning your head: radians for a mouse movement
 func look(relative: Vector2) -> Vector2:
 	var k: float = MOUSE * values.look
@@ -173,6 +243,10 @@ func _route(n: Node) -> void:
 		if file.begins_with("door_"):
 			door_at = Time.get_ticks_msec()
 		Pad.felt(file)
+		if values.captions and captions != null:
+			captions.heard(n, file)
+	if n is AudioStreamPlayer3D and ear != null:
+		ear.add(n)
 	if n.bus != &"Master":
 		return
 	n.bus = bus_for(n.stream.resource_path if n.stream != null else "")
@@ -216,7 +290,7 @@ func leaving(scene: Node) -> void:
 		var db := heard(p)
 		if db < -60.0:
 			continue
-		var c := _follow(s, db, p.bus if p.bus in [&"Music", &"Effects"] else &"Crossing", p.get_playback_position())
+		var c := _follow(s, db, p.bus if p.bus in [&"Music", &"Effects", &"Effects behind"] else &"Crossing", p.get_playback_position())
 		c.pitch_scale = p.pitch_scale
 		p.stop()
 		if s.get("loop") == true or s.get_length() > 12.0 or (s is AudioStreamWAV and s.loop_mode != AudioStreamWAV.LOOP_DISABLED):

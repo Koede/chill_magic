@@ -141,10 +141,33 @@ func _stop() -> void:
 		if cam != null and cam.compositor == comp:
 			cam.compositor = null
 
-func _follow_fill() -> void:
+## what light there is before any lamp or window is counted: from above, from the side and from below. Rays that leave the
+## room bring this back, and what the tracer does not reach keeps it
+var _sky_wait := 0.0
+func _follow_fill(dt := 0.0) -> void:
+	var k := env.background_energy_multiplier
+	var look = scene.get_node_or_null("LightLook")
 	var c := env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy
+	if look != null and look.sky_m != null:      # indoors: light_look.gd says it in so many words
+		var at := ["up", "side", "down"].map(func(n): return look.sky_m.get_shader_parameter(n))
+		if at.all(func(v): return v is Vector3):
+			effect.sky = at.map(func(v): return Color(v.x * k, v.y * k, v.z * k))
+			c = effect.sky[1]
+	elif env.background_mode == Environment.BG_SKY and env.sky != null and env.ambient_light_source != Environment.AMBIENT_SOURCE_COLOR:
+		_sky_wait -= dt
+		if _sky_wait <= 0.0 or effect.sky.is_empty():      # out of doors: a tiny picture of the sky itself, now and then
+			_sky_wait = 4.0
+			var im := RenderingServer.environment_bake_panorama(env.get_rid(), true, Vector2i(8, 8))
+			if im != null and not im.is_empty():
+				effect.sky = [0, 3, 6].map(func(y):
+					var s := Color(0, 0, 0)
+					for x in 8:
+						s += im.get_pixel(x, y)
+					return s / 8.0)
+		c = effect.sky[1]
+	else:
+		effect.sky = [c * 1.15, c, c * 0.7]
 	effect.fill = c
-	effect.sky = [c * 1.15, c, c * 0.7]
 	RenderingServer.global_shader_parameter_set("path_fill", Vector4(c.r, c.g, c.b, 1.0))
 
 func _follow(dt: float) -> void:
@@ -161,7 +184,7 @@ func _follow(dt: float) -> void:
 		return
 	if cam.compositor != comp:
 		cam.compositor = comp
-	_follow_fill()
+	_follow_fill(dt)
 	if effect.frames > 2:
 		_on = minf(1.0, _on + dt * 1.5)
 	if effect.brightness > 0.0 and effect.frames > 4:

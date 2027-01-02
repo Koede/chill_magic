@@ -34,6 +34,20 @@ static func wish(me: Node, yaw: float) -> Vector2:
 		f = -Pad.lean.y
 	return Vector2(-sin(yaw) * f + cos(yaw) * s, -cos(yaw) * f - sin(yaw) * s).limit_length(1.0)
 
+## are you hurrying: Shift held, or, if the settings say so, Shift pressed once and until you stand still
+static var _hurrying := false
+static var _was := false
+static func hurry(me: Node) -> bool:
+	var down: bool = Slot.down(me, KEY_SHIFT)
+	if not Settings.values.hurry_toggle:
+		return down
+	if down and not _was:
+		_hurrying = not _hurrying
+	_was = down
+	if _hurrying and not down and wish(me, 0.0) == Vector2.ZERO:
+		_hurrying = false
+	return _hurrying
+
 static func _key(me: Node, a: Key, b: Key) -> float:
 	return 1.0 if Slot.down(me, a) or Slot.down(me, b) else 0.0
 

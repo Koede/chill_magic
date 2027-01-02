@@ -354,7 +354,7 @@ func _process(dt: float) -> void:
 	dt = minf(dt, DebugFilm.max_step)
 	if use == null or (use.seat == null and not use.locked):
 		var was := pos
-		var hurry: bool = Slot.down(self, KEY_SHIFT)
+		var hurry: bool = Gait.hurry(self)
 		pos += gait.move(Gait.wish(self, yaw), 2.6 if hurry else 1.55, dt)
 		pos = _collide(_round_them(was, pos, dt))
 		gait.met(pos - was, dt, 0.95 if hurry else 0.62)

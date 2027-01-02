@@ -213,7 +213,7 @@ func _piece(n: GeometryInstance3D, i: int, m: Material, s: Dictionary, x: Transf
 	rt.blas = s.blas
 	rt.transform = x
 	rt.id = at
-	rt.mask = (1 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0) | (2 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0)
+	rt.mask = _mask(n)
 	rt.flags = RenderingDevice.ACCELERATION_STRUCTURE_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT
 	if s.cut and ranges.size() > 1:
 		rt.hit_sbt_range = ranges[1]
@@ -238,6 +238,10 @@ func _piece(n: GeometryInstance3D, i: int, m: Material, s: Dictionary, x: Transf
 		_mats_dirty = true
 	_dirty = true
 	_listed = false
+
+## 1: what you see and what light bounces off. 2: what throws a shadow
+func _mask(n: GeometryInstance3D) -> int:
+	return (1 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0) | (2 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0)
 
 var _free := []
 var _top := 0
@@ -415,9 +419,18 @@ func _window_lamps(b: PackedFloat32Array) -> int:
 		for m in _pane_mats:
 			if m[2] == w[5]:
 				k = m[1]
+		if _own_light(w[4]):
+			continue
 		b.append_array([w[4].x, w[4].y, w[4].z, w[3], c.r * k, c.g * k, c.b * k, 3.0, w[1].x, w[1].y, w[1].z, 0.0, w[2].x, w[2].y, w[2].z, 0.06])
 		n += 1
 	return n
+
+## window_light.gd has hung a lamp the size of the glass in this window already
+func _own_light(at: Vector3) -> bool:
+	for l in _lights:
+		if is_instance_valid(l) and l.is_class("AreaLight3D") and l.global_position.distance_to(at) < 0.6:
+			return true
+	return false
 
 # ---------------------------------------------------------------- lamps
 func _lamps() -> void:
@@ -447,6 +460,12 @@ func _lamps() -> void:
 		var dir: Vector3 = -l.global_basis.z.normalized()
 		if l is DirectionalLight3D:
 			b.append_array([at.x, at.y, at.z, 1e6, c.r, c.g, c.b, 2.0, dir.x, dir.y, dir.z, 0.0, 0.0, 0.0, 0.0, -0.01])
+		elif l.is_class("AreaLight3D"):      # (not named: the web build's engine may lack it)
+			var size: Vector2 = l.area_size
+			var half: Vector3 = l.global_basis.x.normalized() * size.x * 0.5
+			var tall: Vector3 = l.global_basis.y.normalized() * size.y * 0.5
+			var k := PI / (size.x * size.y if l.area_normalize_energy else 1.0)
+			b.append_array([at.x, at.y, at.z, size.x * size.y, c.r * k, c.g * k, c.b * k, 3.0, half.x, half.y, half.z, 0.0, tall.x, tall.y, tall.z, -0.06 if mapped else 0.06])
 		else:
 			var far: float = l.omni_range if l is OmniLight3D else l.spot_range
 			if at.distance_to(eye) > far + 40.0:
@@ -485,6 +504,9 @@ func _check(p: Piece) -> bool:
 		_listed = false
 	if not s:
 		return true
+	if p.rt.mask != _mask(n):
+		p.rt.mask = _mask(n)
+		_dirty = true
 	if n.global_transform != p.xf:
 		if p.mm >= 0:
 			p.rt.transform = n.global_transform * n.multimesh.get_instance_transform(p.mm)
