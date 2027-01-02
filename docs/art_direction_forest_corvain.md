@@ -49,7 +49,7 @@ Each row names the safe answer a first pass would reach for, and the pick that r
 ## 2. Shared foundations (both places)
 
 ### 2.1 Look
-- Same art identity as the castle (bible row 45 and section 13): painted-stylised colour, soft rounded shapes, smooth silhouettes, nothing photographic, nothing blocky. Outdoor ground, rock, walls, roofs and paving use `shaders/style_surface.gdshader` (world-space drawn grain, no UVs, no pictures) wherever a surface is bigger than 2 m. This is the main reason the outside fits the model budget.
+- Same art identity as the castle (bible row 103 and section 13): photoreal scanned materials, smooth silhouettes, nothing flat, nothing blocky. Outdoor ground, rock, walls, roofs and paving are moving from `shaders/style_surface.gdshader` (drawn grain, no pictures) to shared, tiling scanned sets, so the outside still fits the model budget.
 - Light is soft two-tone: a lit side and a shadow side that never drops to black. Shadows are cool (blue-grey outside), lit faces warm or neutral by preset. No hard ink outlines; edges are read by value contrast and fog.
 - **Fog is the main tool of both places.** It sets mood, layers depth into flat planes, hides the draw distance and carries colour. Every view is composed as three to four value planes separated by fog: dark near, mid, pale far, sky.
 
