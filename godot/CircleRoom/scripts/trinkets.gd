@@ -167,6 +167,7 @@ func _place(it: Dictionary) -> void:
 	lt.light_color = Color(1.0, 0.86, 0.58)
 	lt.shadow_enabled = false
 	n.add_child(lt)
+	n.add_child(preload("res://scripts/spell_fx.gd").glint(Vector3(0.008, 0.045, 0.008), Color(1.0, 0.86, 0.58), 0.055))      # and now and then a star crosses it
 	entries.append({"item": it, "node": n, "off": Vector3(0, 0.04, 0)})
 
 func _take(i: int) -> void:
