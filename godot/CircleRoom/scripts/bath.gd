@@ -1,4 +1,5 @@
 extends Node3D
+const LightLook := preload("res://scripts/light_look.gd")
 const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class name is unknown until the project is imported again
 ## The Lantern Bath (web/bathhouse) in Godot: model, lights, glows and the same floor and walls the web room uses.
 ## Walk with W A S D, look with the mouse, Esc opens the settings, Backspace goes back to the circle room.
@@ -6,7 +7,7 @@ const Cloth := preload("res://scripts/bath_cloth.gd")   # by path: a new class n
 const EYE := 1.62
 const BODY := 0.28
 const LAMP := 1.0
-const EXPOSURE := 0.64       # times the web bath's own exposure
+const EXPOSURE := 0.85       # times the web bath's own exposure
 const AMBIENT := 1.45        # stands in for the web room's sky-and-floor light, which Godot has no lamp for
 # soft warm light where the corners went black: [where, strength, reach] by the settee and poufs, the basins and the hatch
 const FILLS := [[Vector3(3.2, 1.7, 5.7), 0.32, 3.0], [Vector3(5.2, 1.6, 5.6), 0.2, 2.6], [Vector3(1.25, 1.9, 3.5), 0.22, 2.8], [Vector3(1.5, 1.7, 0.9), 0.3, 2.8]]
@@ -246,11 +247,9 @@ func _environment() -> void:
 	e.background_color = Color(0.03, 0.04, 0.07)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.45, 0.42, 0.4)
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	LightLook.film(e, 0.5)
 	e.ambient_light_energy = AMBIENT
-	e.tonemap_exposure = float(data.exposure) * EXPOSURE
-	e.ssao_enabled = true
-	e.glow_enabled = true
+	e.tonemap_exposure = float(data.exposure) * EXPOSURE * LightLook.EV
 	# brass and copper need something warm to shine back, or they come out black; the sky is only ever seen in them
 	var glowing := ProceduralSkyMaterial.new()
 	glowing.sky_top_color = Color(0.62, 0.48, 0.33)
@@ -263,6 +262,8 @@ func _environment() -> void:
 	var w := WorldEnvironment.new()
 	w.environment = e
 	add_child(w)
+	LightLook.watch(self, e).fill = 0.85      # steam and white tile carry the lamplight into every corner
+	LightLook.eye(w)
 
 func _lights() -> void:
 	for l in data.lights:
@@ -289,13 +290,14 @@ func _lights() -> void:
 			light.look_at(Vector3(l.target[0], l.target[1], l.target[2]))
 		var c: Array = l.color
 		light.light_color = Color(c[0], c[1], c[2]).linear_to_srgb()
-		light.light_energy = float(l.intensity) / PI * LAMP
+		light.light_energy = float(l.intensity) / PI * LAMP * 1.7
+		LightLook.lamp(light)
 		light.shadow_enabled = l.shadow and l.type != "point"
 	for f in FILLS:
 		var fill := OmniLight3D.new()
 		fill.position = f[0]
 		fill.light_color = Color(1.0, 0.74, 0.48)
-		fill.light_energy = f[1]
+		fill.light_energy = f[1] * 1.7
 		fill.omni_range = f[2]
 		fill.omni_attenuation = 1.4
 		fill.light_specular = 0.2

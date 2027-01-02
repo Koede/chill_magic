@@ -15,6 +15,7 @@ const FxStorm := preload("res://scripts/fx_storm.gd")
 const Build := preload("res://scripts/forest_build.gd")
 const World := preload("res://scripts/forest_world.gd")
 const Castle := preload("res://scripts/castle.gd")
+const LightLook := preload("res://scripts/light_look.gd")
 const Subtitles := preload("res://scripts/subtitles.gd")
 const Weather := preload("res://scripts/weather.gd")
 const Roof := preload("res://scripts/rooftops.gd")
@@ -200,32 +201,30 @@ func _environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_white = 6.0
-	env.glow_enabled = true
-	env.glow_intensity = 0.7
-	env.glow_bloom = 0.08
-	env.glow_hdr_threshold = 1.0
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	LightLook.film(env, 0.1)
+	env.glow_bloom = 0.06      # lights bloom a little in wet air
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH      # the art direction gives the fog as distances: full grey at fog_end
 	env.fog_depth_begin = 4.0
 	env.fog_depth_curve = 1.6
 	env.fog_sky_affect = 0.85
-	env.fog_aerial_perspective = 0.1
-	env.ssao_enabled = true
+	env.fog_aerial_perspective = 0.35
 	env.ssao_radius = 1.4
-	env.ssao_intensity = 1.6
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.08
 	var w := WorldEnvironment.new()
 	w.environment = env
 	add_child(w)
+	LightLook.watch(self, env)
+	LightLook.eye(w, 0.2, 0.7, 1.15)
+	env.volumetric_fog_density = 0.006      # the air between the trunks: the sun comes down through it in shafts
+	env.volumetric_fog_length = 56.0
+	env.volumetric_fog_anisotropy = 0.7
+	env.volumetric_fog_ambient_inject = 0.12
 	for l in [sun_light, moon_light]:
 		l.shadow_enabled = true
 		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		l.directional_shadow_max_distance = 48.0
-		l.shadow_blur = 1.2
+		LightLook.lamp(l)
+		l.light_volumetric_fog_energy = 1.6 if l == sun_light else 0.5
 		l.light_specular = 0.3
 		add_child(l)
 	moon_light.light_color = Color("b9c6ff")
@@ -397,9 +396,9 @@ func _goal() -> Dictionary:
 	g.stars = h.stars * (1.0 - k) * (1.0 - 0.9 * fog_k)
 	g.cloud = maxf(h.cloud, 0.3 + 0.7 * k)
 	g.fog_end = fog_end(hour_f, wx, fog_k)
-	g.amb_e = maxf(h.amb_e * (1.0 - 0.25 * k) * 0.85, 0.2)      # the night's ambient floor: dark, never black
+	g.amb_e = maxf(h.amb_e * (1.0 - 0.25 * k) * lerpf(0.55, 0.8, k), 0.2)      # the night's ambient floor: dark, never black
 	g.moon_l = h.moon_l * (1.0 - 0.8 * k) * 0.8
-	g.sun_l = h.sun_l * (1.0 - 0.8 * k) * 0.95
+	g.sun_l = h.sun_l * (1.0 - 0.9 * k) * 2.4      # the sun is the light; what the sky fills in is stops below it
 	g.lamp = clampf(h.lamp * (1.0 + 0.3 * k) + 0.4 * fog_k, 0.0, 1.3)
 	g.exposure = h.exposure * (1.08 if h.stars < 0.5 else 1.25)
 	g.rain = w.rain
@@ -458,10 +457,11 @@ func _apply(dt: float) -> void:
 	env.fog_light_color = cur.fog
 	env.fog_depth_end = cur.fog_end
 	env.fog_density = 1.0
+	env.fog_light_energy = lerpf(1.0, 0.62, clampf(cur.sun_l, 0.0, 1.0))      # far trees sink into the sky's own brightness, never whiter than it
 	env.ambient_light_color = cur.amb
 	env.ambient_light_energy = cur.amb_e + flash * 2.0
-	env.tonemap_exposure = cur.exposure
-	moon_light.light_energy = cur.moon_l
+	env.tonemap_exposure = cur.exposure * LightLook.EV
+	moon_light.light_energy = cur.moon_l * 0.75
 	moon_light.visible = cur.moon_l > 0.02
 	moon_light.global_transform = Transform3D(Basis.looking_at(-MOON_DIR.normalized(), Vector3.UP), Vector3.ZERO)
 	sun_light.light_energy = cur.sun_l
