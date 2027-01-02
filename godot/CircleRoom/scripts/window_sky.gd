@@ -22,3 +22,8 @@ static func apply(m: ShaderMaterial, h: float, raining := false) -> void:
 	m.set_shader_parameter("uDay", s.day)
 	m.set_shader_parameter("uGold", s.gold)
 	m.set_shader_parameter("uWarm", s.warm)
+	m.set_shader_parameter("uLight", light(s.day, s.gold))
+
+## the outdoors against the room: a photograph of a lit room has its windows glaring by day and nearly black by night
+static func light(day: float, gold: float) -> float:
+	return lerpf(lerpf(0.2, 1.15, gold), 1.7, day)
