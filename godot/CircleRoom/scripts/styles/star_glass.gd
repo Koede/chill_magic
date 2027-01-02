@@ -148,7 +148,7 @@ var _chime_hz := 440.0
 var _said := {}
 var _sky_l: OmniLight3D
 var _star_l: OmniLight3D
-var _floor_m: ShaderMaterial
+var _floor_m
 var _looks := 0
 var _env: Environment
 var _exp_base := 1.0             # the room's own exposure, and what this kit last wrote over it

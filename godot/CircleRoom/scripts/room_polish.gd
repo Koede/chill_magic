@@ -16,6 +16,7 @@ extends Node3D
 const Kit := preload("res://scripts/fine_kit.gd")
 const HallDress := preload("res://scripts/hall_dress.gd")
 const StairProps := preload("res://scripts/stair_props.gd")
+const Dress := preload("res://scripts/real_dress.gd")
 const TEX := "res://model/polish/tex/%s/%s.jpg"
 const PROP := "res://model/polish/props/%s.glb"
 
@@ -104,6 +105,16 @@ func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
 		m.emission = c * 0.22
 		_mats[k] = m
 		return m
+	if key == "plain":      # one colour with nothing on it (mostly the spines on the shelves): book cloth, or what the colour says
+		var c := Color(tint)
+		m.albedo_color = c
+		m.roughness = 0.9
+		var on: String = "cloth" if c.v < 0.5 else Dress.by_colour(c, 0.0, 0.9)
+		if on != "":
+			var w: Array = Dress.WEAR[on]
+			Dress.wear(m, w[0], w[1], w[2])
+		_mats[k] = m
+		return m
 	var a: String = TEX % [key, "albedo"]
 	if ResourceLoader.exists(a):
 		m.albedo_texture = load(a)
@@ -113,6 +124,11 @@ func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
 		m.roughness_texture = load(TEX % [key, "rough"])
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		m.roughness = 1.0
+		if Dress.Real.sets().get(key, {}).get("orm", false):
+			m.ao_enabled = true
+			m.ao_texture = m.roughness_texture
+			m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+			m.ao_light_affect = 0.25
 	if tint != "":
 		m.albedo_color = Color(tint)
 	if key in ["copper_hammered", "brass_aged"]:

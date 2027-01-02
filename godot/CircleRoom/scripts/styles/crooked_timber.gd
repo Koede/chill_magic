@@ -92,9 +92,9 @@ var _tick: AudioStreamPlayer3D
 var _beat := -1
 var _sky: GDScript
 var _mend: GDScript
-var _oak: ShaderMaterial
-var _oak_up: ShaderMaterial
-var _pale: ShaderMaterial
+var _oak: Material
+var _oak_up: Material
+var _pale: Material
 var _iron: StandardMaterial3D
 var _tin: StandardMaterial3D
 var _glass: StandardMaterial3D
@@ -435,7 +435,7 @@ func _ceiling() -> void:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	# boards laid across the joists: along the fall
-	var boards := paint("boards", Color(0.6, 0.44, 0.28), 0.86, {"tint2": Color(0.3, 0.19, 0.1), "stain": 0.55, "scale": 1.25, "flip": 0.0 if _axis == 0 else 1.0, "bump": 1.2})
+	var boards = paint("boards", Color(0.6, 0.44, 0.28), 0.86, {"tint2": Color(0.3, 0.19, 0.1), "stain": 0.55, "scale": 1.25, "flip": 0.0 if _axis == 0 else 1.0, "bump": 1.2})
 	mesh(m, Vector3.ZERO, boards, "crooked_ceiling", false)
 	# the joists: each a straight timber from side to side, none of them quite square to the room
 	var across := (x1 - x0) if _axis == 0 else (z1 - z0)
@@ -621,7 +621,7 @@ func _platform() -> void:
 				hts[j * wide + i] = STEP
 	g.heights = hts
 	# the boards of the step run the other way to the floor's, and are a shade newer
-	var top := paint("boards", Color(0.5, 0.36, 0.23), 0.78, {"tint2": Color(0.2, 0.125, 0.07), "stain": 0.4, "scale": 1.5, "flip": 1.0})
+	var top = paint("boards", Color(0.5, 0.36, 0.23), 0.78, {"tint2": Color(0.2, 0.125, 0.07), "stain": 0.4, "scale": 1.5, "flip": 1.0})
 	var lo := Vector3(_plat.position.x, 0.0, _plat.position.y)
 	var hi := Vector3(_plat.end.x, STEP, _plat.end.y)
 	for side in ["n", "s", "w", "e"]:      # under the skirting on a wall side
@@ -1033,7 +1033,7 @@ func _slits() -> void:
 func _slit_patch(wall: String, mid: float, wide: float, low: float, top: float) -> void:
 	var along := _along(wall)
 	var into := _into(wall)
-	var boards := paint("boards", Color(0.5, 0.39, 0.27), 0.9, {"tint2": Color(0.24, 0.16, 0.1), "stain": 0.5, "flip": 1.0, "scale": 0.75})
+	var boards = paint("boards", Color(0.5, 0.39, 0.27), 0.9, {"tint2": Color(0.24, 0.16, 0.1), "stain": 0.5, "flip": 1.0, "scale": 0.75})
 	var a := _wall(wall, mid - wide * 0.5, low, 0.0)
 	var b := _wall(wall, mid + wide * 0.5, top, 0.03)
 	_soft.append(box(a.min(b), a.max(b), boards, "slit_boards", false))
@@ -1251,7 +1251,7 @@ func _clock(at: Vector3, along: Vector3, into: Vector3) -> void:
 	n.position = at
 	add_child(n)
 	n.rotate_object_local(Vector3(0, 0, 1), deg_to_rad(lerpf(-5.0, 5.0, rnd("clocktilt"))))
-	var wood := paint("timber", Color(0.52, 0.35, 0.2), 0.7, {"flip": 1.0})
+	var wood = paint("timber", Color(0.52, 0.35, 0.2), 0.7, {"flip": 1.0})
 	var brass := plain(Color(0.78, 0.6, 0.3), 0.4, 0.7)
 	var parts := []
 	parts.append(Castle.soft_box(n, Vector3(-0.1, -0.12, 0.0), Vector3(0.1, 0.13, 0.075), 0.02, wood))
@@ -1363,7 +1363,7 @@ func _board(at: Vector2, yaw: float, long_: float, wide: float, thick: float, k:
 	var edge := Vector3(sin(yaw), 0, cos(yaw)) * wide * 0.5      # the board's own +z
 	n.position = Vector3(at.x, y + 0.001, at.y) - edge
 	add_child(n)
-	var look := paint("boards", Color(0.6, 0.45, 0.3) * (0.92 + 0.14 * rnd("lb%d" % k)), 0.8, {"scale": 3.0, "tint2": Color(0.3, 0.2, 0.12), "stain": 0.2})
+	var look = paint("boards", Color(0.6, 0.45, 0.3) * (0.92 + 0.14 * rnd("lb%d" % k)), 0.8, {"scale": 3.0, "tint2": Color(0.3, 0.2, 0.12), "stain": 0.2})
 	var m: MeshInstance3D = Castle.part(n, _mend.rounded_box(AABB(Vector3(-long_ * 0.5, 0.0, 0.0), Vector3(long_, thick, wide)), minf(0.005, thick * 0.4)), look)
 	m.set_meta("sight_skip", true)
 	_loose.append({"at": at, "half": Vector2(long_ * 0.5 + 0.04, wide * 0.5 + 0.07), "yaw": yaw, "n": n, "y": y + 0.001, "hz": HZ[k % HZ.size()], "on": false,
@@ -1664,11 +1664,11 @@ func dress_band(band: Dictionary) -> void:
 	if sp.is_empty():
 		return
 	var tea := Color(0.2, 0.125, 0.07)
-	var oak := Style.surface({"grain": "timber", "rgb": [0.45, 0.3, 0.18], "rough": 0.78}, {"tint2": tea, "stain": 0.5, "bump": 1.3})
-	var oak_up := Style.surface({"grain": "timber", "rgb": [0.45, 0.3, 0.18], "rough": 0.78}, {"tint2": tea, "stain": 0.5, "bump": 1.3, "flip": 1.0})
-	var boards := Style.surface(sp.get("floor", {"grain": "boards", "rgb": [0.42, 0.29, 0.18]}), {"scale": 1.5, "stain": 0.45, "tint2": tea})
-	var plaster := Style.surface(sp.get("wall", {"grain": "plaster", "rgb": [0.89, 0.82, 0.69]}), {"stain": 0.9, "tint2": Color(0.56, 0.4, 0.22)})
-	var over := Style.surface({"grain": "beams", "rgb": [0.85, 0.78, 0.64], "rough": 0.9}, {"tint2": Color(0.4, 0.27, 0.16), "stain": 0.6})
+	var oak = Style.surface({"grain": "timber", "rgb": [0.45, 0.3, 0.18], "rough": 0.78}, {"tint2": tea, "stain": 0.5, "bump": 1.3})
+	var oak_up = Style.surface({"grain": "timber", "rgb": [0.45, 0.3, 0.18], "rough": 0.78}, {"tint2": tea, "stain": 0.5, "bump": 1.3, "flip": 1.0})
+	var boards = Style.surface(sp.get("floor", {"grain": "boards", "rgb": [0.42, 0.29, 0.18]}), {"scale": 1.5, "stain": 0.45, "tint2": tea})
+	var plaster = Style.surface(sp.get("wall", {"grain": "plaster", "rgb": [0.89, 0.82, 0.69]}), {"stain": 0.9, "tint2": Color(0.56, 0.4, 0.22)})
+	var over = Style.surface({"grain": "beams", "rgb": [0.85, 0.78, 0.64], "rough": 0.9}, {"tint2": Color(0.4, 0.27, 0.16), "stain": 0.6})
 	var looks := {"tread": boards, "riser": oak, "soffit": over, "string": oak, "rail": oak, "wall": plaster, "floor": boards, "ceiling": over}
 	var parts = band.get("parts", {})
 	if parts is Dictionary:

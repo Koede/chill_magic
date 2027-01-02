@@ -242,6 +242,7 @@ func _chart(at: Vector3) -> void:
 		m.normal_scale = 0.5
 	if ResourceLoader.exists(base + "rough.jpg"):
 		m.roughness_texture = load(base + "rough.jpg")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	m.roughness = 0.9
 	var q := QuadMesh.new()
 	q.size = Vector2(w, h)

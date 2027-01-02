@@ -99,12 +99,12 @@ func dress_band(_band: Dictionary) -> void:
 # ------------------------------------------------------------------ surfaces
 
 ## the style's own surface for "wall", "floor", "ceil", "trim" or "frame"
-func mat(part: String) -> ShaderMaterial:
+func mat(part: String):
 	return st.mat(part)
 
 ## a new painted surface: grain is a name from Style.GRAINS; more sets style_surface.gdshader uniforms
 ## (tint2, accent, glow, scale, moss, wet, bump, stain, flip, metal ...)
-func paint(grain: String, tint: Color, rough := 0.85, more := {}) -> ShaderMaterial:
+func paint(grain: String, tint: Color, rough := 0.85, more := {}):
 	return Style.surface({"grain": grain, "rgb": [tint.r, tint.g, tint.b], "rough": rough}, more)
 
 ## something that shines by itself (a crystal, a rune, a seam): unshaded, so it never goes black
@@ -131,7 +131,7 @@ func accent() -> Color:
 	return Style.col(s.accent) if s.accent != null else Color.WHITE
 
 ## accents drawn in a surface (runes, seams, inlay) glow, and more within r metres of you
-func wake(m: ShaderMaterial, glow: float, near := 1.0, r := 3.0) -> void:
+func wake(m: Material, glow: float, near := 1.0, r := 3.0) -> void:
 	st.wake(m, glow, near, r)
 
 ## the shell's meshes of a part ("wall", "floor", "ceil", "trim", "frame"); empty in a web room

@@ -16,6 +16,7 @@ extends Node3D
 
 const Castle := preload("res://scripts/castle.gd")
 const SURFACE := preload("res://shaders/style_surface.gdshader")
+const Real := preload("res://scripts/real_surface.gd")
 
 ## the drawings style_surface.gdshader knows, by the names styles.json uses
 const GRAINS := {"none": 0, "stone": 1, "flags": 2, "rock": 3, "ashlar": 4, "leaf": 5, "plaster": 6, "boards": 7, "planks": 7,
@@ -56,8 +57,13 @@ static func col(a) -> Color:
 static func older(a: String, b: String) -> String:
 	return a if int(spec(a).get("era", 0)) <= int(spec(b).get("era", 0)) else b
 
-## a painted surface: part is a styles.json part {rgb, rough, metal?, grain}; more sets shader uniforms by name
-static func surface(part: Dictionary, more := {}) -> ShaderMaterial:
+## a surface: part is a styles.json part {rgb, rough, metal?, grain}; more sets uniforms by name. A solid grain is a real
+## scanned material (real_surface.gd, which takes the same names), a magic one is drawn (style_surface.gdshader), so the
+## caller gets either and should ask both with set_shader_parameter(). `-- --drawn` gives the old drawing everywhere.
+static func surface(part: Dictionary, more := {}):
+	var scan: String = Real.scan_for(str(part.get("grain", "none")), col(part.get("rgb", [0.8, 0.8, 0.8])), float(part.get("metal", more.get("metal", 0.0))), float(part.get("rough", 0.85)))
+	if scan != "" and not OS.get_cmdline_user_args().has("--drawn"):
+		return Real.make(scan, col(part.get("rgb", [0.8, 0.8, 0.8])), float(part.get("rough", 0.85)), float(part.get("metal", 0.0)), more)
 	var m := ShaderMaterial.new()
 	m.shader = SURFACE
 	m.set_shader_parameter("grain", GRAINS.get(str(part.get("grain", "none")), 0))
@@ -191,7 +197,7 @@ var size := Vector3(6, 3, 6)    # the room: wide (x), high, deep (z)
 var origin := Vector3.ZERO      # its north-west floor corner in the room's own space
 var hero := false               # a web room: surfaces left alone
 var court := false              # open to the sky
-var mats := {}                  # part -> its ShaderMaterial here
+var mats := {}                  # part -> its material here
 var walk := 1.0                 # x walking speed, on top of the style's own
 var tint := Color.WHITE
 var inner := false              # size and origin are the room's real inner walls (a generated room), not its walk grid
@@ -282,7 +288,7 @@ func _process(dt: float) -> void:
 # ------------------------------------------------------------------ surfaces
 
 ## the style's surface for a part ("wall", "floor", "ceil", "trim", "frame"), one per room so its uniforms can be set
-func mat(part: String) -> ShaderMaterial:
+func mat(part: String):
 	if not mats.has(part):
 		var p: Dictionary = s.get(part, s.trim)
 		var more := {"centre": origin + Vector3(size.x * 0.5, 0.0, size.z * 0.5)}
@@ -292,7 +298,9 @@ func mat(part: String) -> ShaderMaterial:
 	return mats[part]
 
 ## this material's accent drawing (runes, seams, inlay) brightens within r metres of you
-func wake(m: ShaderMaterial, glow: float, near := 1.0, r := 3.0) -> void:
+func wake(m: Material, glow: float, near := 1.0, r := 3.0) -> void:
+	if not m is ShaderMaterial:
+		return      # a real surface has nothing in it to wake
 	m.set_shader_parameter("glow", glow)
 	m.set_shader_parameter("near_glow", near)
 	m.set_shader_parameter("near_r", r)
@@ -904,7 +912,7 @@ static func join(arch_node: Node3D, older_: String, newer_: String, w := 1.6, h 
 	match newer_:
 		"crooked-timber":      # a collar of rough stone cut into the timber wall, the boards stopping short of it
 			add.call(_band(edge, _offset(line, 0.46), 0.0, 0.08), surface({"grain": "stone", "rgb": os.wall.rgb, "rough": 0.95}, {"bump": 1.6}))
-			var beam := surface(ns.trim)
+			var beam = surface(ns.trim)
 			for sx in [-1.0, 1.0]:
 				var post := BoxMesh.new()
 				post.size = Vector3(0.16, h + 0.5, 0.14)
@@ -920,7 +928,7 @@ static func join(arch_node: Node3D, older_: String, newer_: String, w := 1.6, h 
 			seam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			add.call(_band(edge, _offset(line, 0.29), 0.0, 0.03), seam)
 			if newer_ == "wild-magic":
-				var stone := surface({"grain": "raw", "rgb": ns.wall.rgb, "rough": 0.6}, {"accent": accent, "glow": 0.8})
+				var stone = surface({"grain": "raw", "rgb": ns.wall.rgb, "rough": 0.6}, {"accent": accent, "glow": 0.8})
 				for k in 5:
 					var t := 0.15 + 0.7 * float(k) / 4.0
 					var at := edge[int(t * (edge.size() - 1))]
@@ -930,7 +938,7 @@ static func join(arch_node: Node3D, older_: String, newer_: String, w := 1.6, h 
 					i.position = Vector3(at.x * 1.12, at.y + 0.12, 0.16)
 					i.rotation = Vector3(0.3 * k, 0.5 * k, 0.2 * k)
 		"vine-wall":      # the vines grow over the old frame and round its edge
-			var vine := surface({"grain": "leaf", "rgb": ns.wall.rgb, "rough": 0.85}, {"tint2": col(ns.accent) if ns.accent != null else Color(0.8, 0.9, 0.5), "scale": 0.5})
+			var vine = surface({"grain": "leaf", "rgb": ns.wall.rgb, "rough": 0.85}, {"tint2": col(ns.accent) if ns.accent != null else Color(0.8, 0.9, 0.5), "scale": 0.5})
 			var pts := PackedVector3Array()
 			for k in edge.size():
 				pts.append(Vector3(edge[k].x, edge[k].y, 0.07 + 0.03 * sin(k * 1.7)))
