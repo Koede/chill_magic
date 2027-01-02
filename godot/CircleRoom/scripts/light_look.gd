@@ -85,7 +85,7 @@ static func wear(n: GeometryInstance3D, layers: int) -> void:
 	RenderingServer.instance_set_visible(i, false)
 	RenderingServer.instance_set_layer_mask(i, layers)
 	if n.is_inside_tree():
-		RenderingServer.instance_set_visible(i, n.is_visible_in_tree())
+		RenderingServer.instance_set_visible(i, n.is_visible_in_tree() and not n.has_meta("joined_up"))      # (one joined with others by fewer_draws.gd stays out of the picture)
 
 static func watch(r: Node, e: Environment) -> Node:
 	var n: Node = load("res://scripts/light_look.gd").new()

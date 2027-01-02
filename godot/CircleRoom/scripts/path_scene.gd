@@ -19,6 +19,7 @@ const LOOK := 260               # pieces looked at again each frame
 const SMALL := 0.035            # metres: many-at-once bits smaller than this are left out (dust, petals in the air)
 const MANY := 150               # more of one thing than this (leaves, pebbles, rain) and only those over MANY_SMALL are read
 const MANY_SMALL := 0.16
+const SPARE := 8.0              # putting the room together may take one part in this many of the processor's time
 const UNMAPPED := 1 << 19       # the render layer that lamps without a shadow map keep for what the tracer does not light
 const SKY := 5.0                # how much brighter the sky is than the picture of it on the glass: what lights a room by day
 const WINDOWS := 14             # panes that light the room as lamps do, the biggest first
@@ -150,12 +151,17 @@ func _process(dt: float) -> void:
 	_spent += Time.get_ticks_usec() - from
 	Paint.settle()
 	_watch()
-	_people()
+	_pause -= dt
+	var may := _pause <= 0.0 or not ready_to_trace
+	if may:
+		_people()      # (never without putting the room together again in the same frame: the card will not trace half of it)
 	_panes(dt)
 	_lamps()
 	_send()
-	if _dirty and (ready_to_trace or _queue.is_empty()):
+	if _dirty and may and (ready_to_trace or _queue.is_empty()):
+		from = Time.get_ticks_usec()
 		_build()
+		_pause = (Time.get_ticks_usec() - from) * 1e-6 * SPARE      # a room of twenty thousand pieces takes a while to hand over: then somebody's step reaches the rays a frame or two late
 		if not ready_to_trace:
 			print("path light: %d pieces, %d shapes, %d surfaces, %d pictures, %d lamps, %d people, read in %d ms of work over %d" % [_pieces.size(), _surfaces.size(), _mats.size(), _pics.size(), lamp_count, people.size(), _spent / 1000, Time.get_ticks_msec() - _began])
 		ready_to_trace = true
@@ -613,6 +619,7 @@ func _drop(p: Piece) -> void:
 		_dirty = true
 		_listed = false
 
+var _pause := 0.0
 var _standing: Array[RDAccelerationStructureInstance] = []      # what is in the room now, and whether that list is right
 var _listed := false
 func _build() -> void:
