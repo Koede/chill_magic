@@ -244,12 +244,32 @@ static func _recolour(inst: Node3D, spec: Dictionary) -> void:
 						break
 			if col == null:
 				continue
+			if not nm.contains("00_"):      # a photoreal resident's clothes, hair and skin already have their colour: the villager's is laid over it lightly
+				if nm.begins_with("Lash") or nm.begins_with("Brow"):
+					continue
+				if not nm.contains("HAIR"):
+					col = Color.WHITE.lerp(col * (1.0 if nm.contains("SKIN") else 1.7), 0.15 if nm.contains("SKIN") else 0.65)
+					col.a = 1.0
 			var key := "%s|%s|%s" % [spec.base, nm, col.to_html()]
 			if not _mats.has(key):
 				var mat: BaseMaterial3D = (src as BaseMaterial3D).duplicate()
 				mat.albedo_color = col
+				if nm == "Hair_HAIR" or nm == "Beard_HAIR":      # the same locks painted white, so the rolled colour is the one you see
+					mat.albedo_texture = _white_hair()
 				_mats[key] = mat
 			mi.set_surface_override_material(s, _mats[key])
+
+static var _white: Texture2D
+static func _white_hair() -> Texture2D:
+	if _white == null:
+		var who: Node = load("res://model/folk/pike.glb").instantiate()      # Pike's hair is white, and every head of hair shares one layout
+		for m in who.find_children("*", "MeshInstance3D", true, false):
+			for s in (m as MeshInstance3D).mesh.get_surface_count():
+				var src := (m as MeshInstance3D).mesh.surface_get_material(s) as BaseMaterial3D
+				if src != null and src.resource_name == "Hair_HAIR":
+					_white = src.albedo_texture
+		who.free()
+	return _white
 
 static func _prop_parts(prop: String, accent := Color(0.7, 0.2, 0.25)) -> Array:
 	var ck := prop + accent.to_html()
@@ -429,6 +449,7 @@ func spawn(spec: Dictionary, at: Vector3) -> Node3D:
 		return null
 	var fig: Node3D = load(path).instantiate()                      # load() caches: every villager of a base shares one resource
 	Residents.lower_arms(fig)
+	preload("res://scripts/real_people.gd").finish(fig)
 	_recolour(fig, spec)
 	var top := 0.0
 	for m in fig.find_children("*", "MeshInstance3D", true, false):
@@ -441,6 +462,7 @@ func spawn(spec: Dictionary, at: Vector3) -> Node3D:
 	fig.position = at
 	fig.set_meta("resident", spec)           # residents.gd reads name/role/lines/tone from this
 	fig.set_meta("crowd", true)
+	fig.set_meta("sight_skip", true)
 	spec["tone"] = str(spec.temper)
 	for pr in spec.props:
 		_attach_prop(fig, str(pr), Color.html(spec.accent))

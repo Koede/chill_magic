@@ -92,6 +92,7 @@ func _place(rec: Dictionary) -> Node3D:
 	if ResourceLoader.exists(path):
 		inst = load(path).instantiate()
 		lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
+		inst.set_meta("sight_skip", true)      # a person is not a wall: where you may stand and look does not reckon with them (sight.gd)
 		dress(inst, rec)                # the data's fixes to the VRoid export (darker trousers and the like)
 		RealPeople.finish(inst)         # skin, hair and eyes of the photoreal ones
 	elif rec.get("look") != null and DisplayServer.get_name() != "headless":

@@ -42,7 +42,7 @@ for name, w in recipe.get('shape', {}).items():
 rig = HumanService.add_builtin_rig(body, 'default')
 parts = {'body': body}
 for key, kind, path in recipe['parts']:
-    parts[key] = HumanService.add_mhclo_asset(os.path.join(ASSETS, path), body, asset_type=kind, subdiv_levels=0)
+    parts[key] = HumanService.add_mhclo_asset(glob.glob(os.path.join(ASSETS, path, '*.mhclo'))[0], body, asset_type=kind, subdiv_levels=0)
 HumanService.refit(body)
 
 
@@ -78,6 +78,7 @@ for key, o in parts.items():
     w = np.zeros((len(m.vertices), len(bones)), 'f4')
     gone = np.zeros(len(m.vertices), bool)
     keep = np.zeros(len(m.vertices), bool)
+    skirt = np.zeros(len(m.vertices), bool)
     for v in m.vertices:
         for g in v.groups:
             n = names[g.group]
@@ -87,8 +88,11 @@ for key, o in parts.items():
                 gone[v.index] = True
             elif n == 'body':
                 keep[v.index] = True
+            elif n == 'helper-skirt':
+                skirt[v.index] = True
     if key == 'body':
         gone |= ~keep
+        out['body.skirt'] = skirt
     out.update({key + '.p': points(o), key + '.tri': tri, key + '.lv': lv, key + '.uv': uv.reshape(-1, 2), key + '.w': w, key + '.gone': gone})
     if key == 'body':
         print('groups', [n for n in names if n not in at][:60])
