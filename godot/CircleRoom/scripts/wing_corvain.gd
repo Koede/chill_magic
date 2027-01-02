@@ -7,7 +7,7 @@ extends Node3D
 ##             shaders/style_surface.gdshader; the detail groups (frames, sills, flowers, signs) fade out past 70 m
 ##   terrain   the knoll and its Lantern Well, the shore, the sea floor: one height grid, four surfaces (grass, cobble,
 ##             rock, shingle)
-##   sea       shaders/sea_water.gdshader to the horizon, over the dark bed in corvain.glb; the tide pool at the bottom of the well is the
+##   sea       shaders/corvain_sea.gdshader to the horizon, over the dark bed in corvain.glb; the tide pool at the bottom of the well is the
 ##             same water, seen down the shaft
 ##   lamps     jelly lanterns (C4): a slow amber jellyfish of light in each glass bell, drifting, dim and sunk by day; the
 ##             eight real lights (5.6) follow you to the lanterns nearest you
@@ -20,6 +20,8 @@ extends Node3D
 ## `-- --plainvillage` leaves out the smoke, lines and beam (to compare frame time).
 
 const UvLay := preload("res://scripts/uv_lay.gd")
+const FxRain := preload("res://scripts/fx_rain.gd")
+const FxStorm := preload("res://scripts/fx_storm.gd")
 const Style := preload("res://scripts/style.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/corvain_village.json"
@@ -106,20 +108,6 @@ void fragment() {
 """
 
 ## Falling rain round you; nothing falls under the pavilion's upturned boat.
-const RAIN_SHADER := """
-shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
-uniform float amount = 0.0;
-uniform vec3 shelter = vec3(0.0);
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	if (distance(wp.xz, shelter.xz) < 3.0 && wp.y < shelter.y + 3.2) discard;
-	ALBEDO = vec3(0.72, 0.8, 0.9);
-	ALPHA = 0.4 * amount * smoothstep(0.8, 3.0, length(VERTEX));      // a drop at your nose is not a white pole
-}
-"""
-
 ## The mountains across the water stand far past the engine's fog, so they take the weather themselves: they sink into the
 ## haze in rain and all but vanish in sea fog, instead of standing sharp behind stacks that have gone grey.
 const RIDGE_SHADER := """
@@ -164,11 +152,11 @@ var knoll := Vector2.ZERO
 var lamp_clock := 0.0
 var lamp_mat: StandardMaterial3D
 var cloth_mat: ShaderMaterial
-var rain_mat: ShaderMaterial
+var lightning: FxStorm
 var ridge_mats := {}      # material -> its paleness 0..2
 var mist := 0.0           # 1 in the sea fog
 var haze := Color(0.6, 0.66, 0.72)
-var rain_fx: CPUParticles3D
+var rain_fx: FxRain
 var plain := false
 var folk: Node
 
@@ -477,21 +465,9 @@ func _sea() -> void:
 	var sm := ShaderMaterial.new()
 	sea_m = sm
 	sm.shader = load("res://shaders/corvain_sea.gdshader")
-	for k in ["n1", "n2"]:
-		var nt := NoiseTexture2D.new()
-		var fn := FastNoiseLite.new()
-		fn.frequency = 0.02 if k == "n1" else 0.035
-		fn.seed = 7 if k == "n1" else 19
-		nt.noise = fn
-		nt.as_normal_map = true
-		nt.bump_strength = 5.0
-		nt.seamless = true
-		nt.width = 256
-		nt.height = 256
-		sm.set_shader_parameter(k, nt)
 	sm.set_shader_parameter("shallow", Color(0.16, 0.33, 0.35))
 	sm.set_shader_parameter("deep", Color(0.03, 0.1, 0.13))
-	sm.set_shader_parameter("scale", 1.4)
+	sm.set_shader_parameter("scale", 1.0)
 	sm.set_shader_parameter("strength", 0.6)
 	var sea := float(d.sea)
 	for part in [[Vector2(-1400, -1400), Vector2(1600, 2400)]]:
@@ -511,39 +487,23 @@ func _sea() -> void:
 
 ## streaks of rain in a box that goes where you go
 func _rainfall() -> void:
-	rain_mat = ShaderMaterial.new()
-	rain_mat.shader = _shader(RAIN_SHADER)
-	rain_mat.set_shader_parameter("shelter", Vector3(76.0, 2.0, 59.3))
-	var streak := QuadMesh.new()
-	streak.size = Vector2(0.012, 0.55)
-	streak.material = rain_mat
-	rain_fx = CPUParticles3D.new()
+	rain_fx = FxRain.new(true, 5600, Vector2(2.2, 0.7))
 	rain_fx.name = "rainfall"
-	rain_fx.mesh = streak
-	rain_fx.amount = 2800
-	rain_fx.lifetime = 0.9
-	rain_fx.preprocess = 0.9
-	rain_fx.local_coords = false
-	rain_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	rain_fx.emission_box_extents = Vector3(11.0, 0.5, 11.0)
-	rain_fx.direction = Vector3(0.08, -1.0, 0.03)
-	rain_fx.spread = 1.5
-	rain_fx.initial_velocity_min = 11.0
-	rain_fx.initial_velocity_max = 14.0
-	rain_fx.gravity = Vector3.ZERO
-	rain_fx.particle_flag_align_y = true
-	rain_fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	rain_fx.emitting = false
-	rain_fx.visible = false
 	root.add_child(rain_fx)
+	lightning = FxStorm.new(true)
+	lightning.far = 1500.0
+	lightning.high = 560.0
+	lightning.foot = float(d.sea)
+	lightning.struck.connect(func(after: float):
+		get_tree().create_timer(after).timeout.connect(room.sfx.bind("weather/thunder_" + ("near" if after < 4.5 else ("mid" if after < 7.0 else "far")), 0, -8.0, 1.0)))
+	root.add_child(lightning)
 
 func _rain_move() -> void:
 	var on := rain > 0.05
-	rain_fx.visible = on
 	rain_fx.emitting = on
-	if on:
-		rain_fx.global_position = room.player.global_position + Vector3(0, 7.0, 0)
-		rain_mat.set_shader_parameter("amount", clampf(0.35 + rain * 0.65, 0.0, 1.0))
+	rain_fx.amount_ratio = clampf(0.25 + rain * 0.45 + storm * 0.3, 0.0, 1.0)
+	rain_fx.tint(Color(0.55, 0.58, 0.62).lerp(Color(0.1, 0.14, 0.22), night))
+	lightning.storming = storm > 0.6
 	if cloth_mat != null:
 		cloth_mat.set_shader_parameter("wind", 0.22 + 0.25 * rain + 0.6 * storm)
 
@@ -558,7 +518,7 @@ func _sea_mood() -> void:
 	sea_m.set_shader_parameter("strength", 0.6 + 0.6 * rain + 0.9 * storm)
 	sea_m.set_shader_parameter("storm", storm)
 	sea_m.set_shader_parameter("glint", night * (1.0 - 0.6 * rain))
-	sea_m.set_shader_parameter("haze", Color(0.6, 0.57, 0.52).lerp(Color(0.09, 0.14, 0.24), night).lerp(Color(0.42, 0.44, 0.46), rain * 0.8))
+	sea_m.set_shader_parameter("haze", Color(0.6, 0.67, 0.73).lerp(Color(0.09, 0.14, 0.24), night).lerp(Color(0.42, 0.44, 0.46), rain * 0.8))
 	sea_m.set_shader_parameter("foam", clampf(0.3 * smoothstep(0.4, 1.0, rain) + 0.75 * storm, 0.0, 1.0))
 
 # ---------------------------------------------------------------- the painted words
@@ -902,6 +862,7 @@ func snap() -> void:
 	wet = 0.12 + 0.78 * rain if rain > 0.05 else 0.12
 	_glow()
 	_rain_move()
+	rain_fx._k = rain_fx.amount_ratio if rain_fx.emitting else 0.0
 	if sea_m != null:
 		_sea_mood()
 	for m in roof_mats:

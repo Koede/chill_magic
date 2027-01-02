@@ -30,7 +30,7 @@ var t := 0.0
 var panel: ShaderMaterial
 # the garden and the halls' windows
 var covers := []              # snow_cover materials laid over things
-var flakes: CPUParticles3D
+var flakes: GPUParticles3D
 var snow_now := 0.0
 # the Entrance Hall
 var puddle: ShaderMaterial
@@ -201,7 +201,6 @@ func _process(dt: float) -> void:
 		_leaking(k, dt)
 	if flakes != null:
 		flakes.emitting = k == "snow"
-		flakes.global_position = room.player.global_position + Vector3(0, 4.0, 0)
 
 # --- every window agrees
 
@@ -282,7 +281,7 @@ func _garden() -> void:
 		if not (g is MeshInstance3D or g is MultiMeshInstance3D) or not _takes_snow(g):
 			continue
 		g.material_overlay = mat
-	flakes = _flakes(9.0, 1400)
+	flakes = preload("res://scripts/fx_snow.gd").new(2600, 11.0)
 	add_child(flakes)
 	if Weather.season(room) == "winter":
 		_index("rain_snow")      # 6 makes it snow
