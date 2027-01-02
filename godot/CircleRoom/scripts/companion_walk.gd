@@ -89,6 +89,7 @@ func _make() -> void:
 	fig.add_child(idle)
 	idle.host = self                 # npc_idle walks to whatever waypoint the queue holds; this script is its "host"
 	idle.wander = 1.0
+	idle.pick_up = 4.0
 	idle.wait = 1.0e9                # it never picks a stroll of its own
 
 ## her file is modelled seated; the circle room stands her up with the web room's bone rotations (data/circle_poses.json)
@@ -197,6 +198,7 @@ func _process(dt: float) -> void:
 	var d := her.distance_to(you)
 	var goal := _spot_behind(GAP)
 	var gap := her.distance_to(Vector2(goal.x, goal.z))
+	var going: bool = idle.walking
 	idle.queue.clear()
 	idle.walking = false
 	if d < 0.75:
@@ -206,10 +208,10 @@ func _process(dt: float) -> void:
 		if _walkable(her + back * 3.0):
 			fig.position += Vector3(back.x, 0.0, back.y)
 		idle.base_yaw = lerp_angle(idle.base_yaw, atan2(-away.x, -away.y), 1.0 - exp(-4.0 * dt))
-	elif gap > 0.3 and d > HOLD:
+	elif gap > (0.15 if going else 0.55) and d > HOLD:      # once she sets off she comes all the way: no stopping and starting
 		idle.queue = [Vector3(goal.x, fig.position.y, goal.z)]
 		idle.walking = true
-		idle.speed = clampf(0.85 + gap * 0.45, 0.85, 2.6)      # she hurries to catch up, and does not run
+		idle.speed = clampf(0.85 + gap * 0.9, 0.85, 3.1)      # she hurries to catch up, and does not run
 	if d > 9.0:      # left far behind (a fast stretch, a long door): she is at your heel again, out of sight if she can be
 		fig.position = Vector3(goal.x, goal.y, goal.z)
 	fig.position.y = lerpf(fig.position.y, goal.y if idle.walking else _ground_from(her, fig.position.y), 1.0 - exp(-10.0 * dt))
@@ -233,6 +235,8 @@ func _hour() -> float:
 func _say(text: String) -> void:
 	if text != "" and room.has_method("speak_line"):
 		room.speak_line(WHO, text)
+		if idle != null and is_instance_valid(idle):
+			idle.speak(text)
 
 func _pick(list: Array) -> String:
 	return str(list[randi() % list.size()]) if not list.is_empty() else ""

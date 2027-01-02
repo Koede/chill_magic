@@ -164,6 +164,7 @@ func _piece(shop: String, wait: float) -> void:
 		var night: bool = CastleTime.hour >= 22 or CastleTime.hour < 7
 		var lines: Array = NIGHT if night and n == 0 else SHOPS[shop][3]
 		room.speak_line(SHOPS[shop][0], lines[n % lines.size()])
+		crowd.IdleScript.speak_as(keeper, str(lines[n % lines.size()]))
 		_business(str(SHOPS[shop][2]), keeper))
 
 ## the alley's overheard talks share the subtitle: they stop for someone who is speaking to you

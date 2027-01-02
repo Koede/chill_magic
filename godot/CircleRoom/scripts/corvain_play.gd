@@ -11,6 +11,7 @@ extends Node
 ## world: Node3D the alley lives in. hands: anything with add(id, pos: Callable, reach, label: Callable, act: Callable, extra).
 ## speak: Callable(who, text). ctx: Callable -> {"hour": int, "wet": bool}. listener: Callable -> Vector3 (the camera).
 
+const NpcIdle := preload("res://scripts/npc_idle.gd")
 const Life := preload("res://scripts/corvain_life.gd")
 const Marks := preload("res://scripts/corvain_marks.gd")
 const REACH := 2.4
@@ -262,6 +263,7 @@ func _next() -> void:
 	var d := _dist(t.socket)
 	if playing.i < Life.lines_heard(t, d):      # you hear what is within your reach, and no more
 		speak.call(Life.name_of(t, str(line[0])), str(line[1]))
+		NpcIdle.speak_as(figures.get("%s:%s" % [t.id, line[0]]), str(line[1]))
 		playing.heard += 1
 		log_lines.append("%s: %s" % [line[0], line[1]])
 	playing.wait = 2.6 + 0.052 * str(line[1]).length()
@@ -294,6 +296,11 @@ func _face(t: Dictionary) -> void:
 	for pair in [[a, b], [b, a]]:
 		var d: Vector3 = pair[1].global_position - pair[0].global_position
 		if Vector2(d.x, d.z).length() < 0.05:
+			continue
+		var life := NpcIdle.of(pair[0])
+		if life != null:      # on its own feet, and eye to eye
+			life.base_yaw = wrapf(atan2(-d.x, -d.z) - (pair[0].get_parent() as Node3D).global_rotation.y, -PI, PI)
+			life.regard(pair[1], 30.0)
 			continue
 		var tw := create_tween()
 		tw.tween_property(pair[0], "global_rotation:y", atan2(-d.x, -d.z), 0.6).set_trans(Tween.TRANS_SINE)
