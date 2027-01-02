@@ -234,7 +234,7 @@ func _down(p: Vector3) -> Vector3:
 ## both feet under the body at once: it has just been put here
 func plant() -> void:
 	for s in SIDES:
-		feet[s] = {"at": _home(s), "yaw": _yaw() - SX[s] * me.toes, "s": -1.0, "from": Vector3.ZERO, "from_yaw": 0.0, "roll": 0.0, "lift": 0.0, "secs": 0.34, "down": _home(s).y}
+		feet[s] = {"at": _home(s), "yaw": _yaw() - SX[s] * me.toes, "s": -1.0, "from": Vector3.ZERO, "to": Vector3.INF, "from_yaw": 0.0, "roll": 0.0, "lift": 0.0, "secs": 0.34, "down": _home(s).y}
 	_last = fig.global_position
 	walk = 0.0
 
@@ -339,6 +339,7 @@ func _swing_roll(s: float) -> float:
 
 func _lift(f: Dictionary) -> void:
 	f.from = f.at
+	f.to = Vector3.INF
 	f.from_yaw = f.yaw
 	f.down = f.at.y
 
@@ -347,6 +348,12 @@ func _fly(s: String, f: Dictionary, land: Vector3, high: float, roll: float) -> 
 	# where it will land comes up or down with what is under it, and never in one jump as it crosses a step's edge
 	f.down = move_toward(f.down, land.y, _dt * 2.4)
 	land.y = f.down
+	# and when they stop or turn in the middle of a step, the foot is led to its new place, not put there
+	if f.to == Vector3.INF:
+		f.to = land
+	f.to = (f.to as Vector3).move_toward(land, _dt * (1.2 + 1.5 * v))
+	f.to.y = land.y
+	land = f.to
 	f.at = (f.from as Vector3).lerp(land, k)
 	f.yaw = lerp_angle(f.from_yaw, _yaw() - SX[s] * me.toes * (1.0 - 0.5 * walk), k)
 	f.lift = high * pow(sin(PI * f.s), 1.3) + absf(land.y - (f.from as Vector3).y) * 0.5 * sin(PI * f.s)      # higher over a stair's edge
