@@ -4,6 +4,7 @@ extends Node3D
 ##   godot --headless --path . res://scenes/body_check.tscn                         PASS / FAIL lines, then BODY
 ##   ... -- --who=Elenwe                                                            a figure from model/ or model/folk/
 ##   xvfb-run godot --path . --fixed-fps 30 --write-movie x.avi res://scenes/body_check.tscn -- --film[=close|feet|arms] --who=park
+const Creature := preload("res://scripts/creature.gd")
 const Residents := preload("res://scripts/residents.gd")
 const POSES := "res://data/circle_poses.json"
 var fig: Node3D
@@ -31,6 +32,9 @@ func _ready() -> void:
 			film = a.get_slice("=", 1) if a.contains("=") else "walk"
 	seed(7)
 	_stage()
+	if Creature.KINDS.has(who):
+		_creature()
+		return
 	_figure()
 	await get_tree().process_frame
 	if film != "":
@@ -39,6 +43,45 @@ func _ready() -> void:
 		await _checks()
 	print("BODY %s: %s" % [who, "%d of %d passed" % [ran - bad, ran]])
 	get_tree().quit(1 if bad > 0 or (film == "" and ran < 15) else 0)
+
+# Pip or Bartleby (creature.gd): bones in the mesh, and what it does with them
+func _creature() -> void:
+	var it: Node3D = load("res://model/folk/%s.glb" % who).instantiate()
+	add_child(it)
+	ok("it has no bones of its own, so it is given some", Creature.has(who, it))
+	var c = Creature.new()
+	it.add_child(c)
+	c.start(who, it)
+	c.set_process(false)
+	var mi: MeshInstance3D = it.find_children("*", "MeshInstance3D", true, false)[0]
+	var a := mi.mesh.surface_get_arrays(0)
+	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var off := 0
+	for i in range(0, w.size(), 4):
+		if absf(w[i] + w[i + 1] + w[i + 2] + w[i + 3] - 1.0) > 0.01:
+			off += 1
+	ok("every point of its skin belongs wholly to its bones", w.size() > 0 and off == 0, off)
+	var far := Vector3(0, 0, 60)
+	var chest := [9.0, 0.0]
+	for i in 400:
+		c.step(0.05, far)
+		var s: float = c.skel.get_bone_pose_scale(c.b.ribs).x
+		chest = [minf(chest[0], s), maxf(chest[1], s)]
+	ok("it breathes", chest[1] - chest[0] > 0.01, chest)
+	ok("left alone it dozes", c.awake < 0.05 and c.head.y < -0.05, [c.awake, c.head.y])
+	var jump := 0.0
+	for side in [-1.0, 1.0]:
+		c.minding = true
+		c.hold = 99.0
+		var was: Vector2 = c.head
+		for i in 200:
+			c.step(1.0 / 60.0, Vector3(side * 1.2, 0.9, 1.2))
+			jump = maxf(jump, (c.head as Vector2).distance_to(was))
+			was = c.head
+		ok("it wakes and looks at you on its %s" % ("right" if side < 0.0 else "left"), absf(c.head.x - side * PI / 4.0) < 0.12 and c.awake > 0.9, c.head)
+	ok("its head turns fast and never jumps", jump > 0.02 and jump < 0.3, jump)
+	print("BODY %s: %d of %d passed" % [who, ran - bad, ran])
+	get_tree().quit(1 if bad > 0 or ran < 7 else 0)
 
 func _stage() -> void:
 	cam = Camera3D.new()

@@ -90,6 +90,8 @@ func _make() -> void:
 	idle.host = self                 # npc_idle walks to whatever waypoint the queue holds; this script is its "host"
 	idle.wander = 1.0
 	idle.pick_up = 4.0
+	if idle.body != null:            # on a stair each foot comes down on its own tread
+		idle.body.ground = func(p: Vector3) -> float: return _ground_from(Vector2(p.x, p.z), fig.position.y if fig != null else p.y)
 	idle.wait = 1.0e9                # it never picks a stroll of its own
 
 ## her file is modelled seated; the circle room stands her up with the web room's bone rotations (data/circle_poses.json)
@@ -177,6 +179,7 @@ func _spot_behind(gap: float) -> Vector3:
 	return from
 
 func _process(dt: float) -> void:
+	dt = minf(dt, 0.06)              # the room's first frames are long ones: her moment at the door is counted in frames you see
 	if fig == null or me == null:
 		return
 	menu_t = maxf(0.0, menu_t - dt)

@@ -150,9 +150,15 @@ const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 
 ## Rooms that washed to flat cream or sank to black (seen turning round in them, 25 Dec). Only for rooms with no moods: their
 ## exposure is otherwise the tone mapper's plain 1.0, since nothing ever applies data.start or the kit's to them.
-const ROOM_EXPOSURE := {"attic": 0.7, "pillar-hall": 1.25, "library-restricted": 1.35, "bindery": 0.6, "copyists-chute": 1.9, "dungeon-archive": 1.8, "portrait-hall": 0.95}
+const ROOM_EXPOSURE := {"attic": 1.0, "pillar-hall": 1.25, "library-restricted": 1.35, "bindery": 0.8, "copyists-chute": 1.9, "dungeon-archive": 1.8, "portrait-hall": 0.95}
 
+const LightLook := preload("res://scripts/light_look.gd")      # the film, the fill and the air
+## the generated rooms' lamps were made to fall off gently (0.8), which lit a room as evenly as an office: nearer a flame's
+## own inverse square they make a pool of light and leave the corners, and are made brighter for it
+const LAMP_FALL := 1.5
+const LAMP_GAIN := 1.4
 const COZY_LAMP := Color(1.0, 0.78, 0.55)
+const LAMP_WHITE := Color(1.0, 0.86, 0.69)
 
 static var checking := false
 
@@ -349,6 +355,7 @@ func _ready() -> void:
 	var keep: Node = load("res://scripts/wing_keep.gd").new()      # where you stood, for the next time the game starts
 	extras.add_child(keep)
 	keep.setup(self)
+	_daylight()
 	var fewer: Node = load("res://scripts/fewer_draws.gd").new()      # the lived-in pass's hundreds of boxes, drawn as a few big meshes
 	add_child(fewer)
 	fewer.setup(self)
@@ -483,24 +490,10 @@ func _index(n: Node) -> void:
 func _environment() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_white = 6.0
-	env.tonemap_exposure = ROOM_EXPOSURE.get(id, 1.0)
-	env.ssao_enabled = true
-	env.ssao_radius = 0.5
-	env.glow_enabled = true
-	env.glow_intensity = 0.45
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	# the cozy grade (9 Dec 2026, Forest: "a little more cozy"): mids and highlights a touch warmer, a touch richer
-	var warm := Gradient.new()
-	warm.set_color(0, Color(0.0, 0.0, 0.0))
-	warm.set_color(1, Color(1.0, 0.965, 0.9))
-	warm.add_point(0.5, Color(0.52, 0.49, 0.445))
-	var lut := GradientTexture1D.new()
-	lut.gradient = warm
-	env.adjustment_enabled = true
-	env.adjustment_color_correction = lut
-	env.adjustment_saturation = 1.05
+	LightLook.film(env)
+	env.tonemap_exposure = ROOM_EXPOSURE.get(id, 1.0) * LightLook.EV
+	env.ssao_radius = 0.6
 	var sky := Sky.new()
 	if data.start.has("sky"):
 		sky_mat = ShaderMaterial.new()
@@ -524,9 +517,14 @@ func _environment() -> void:
 	var w := WorldEnvironment.new()
 	w.environment = env
 	add_child(w)
+	LightLook.watch(self, env)
+	if data.kit == "court" or id == "greenhouse":      # half of what you see is sky: it must not close the eye to the ground
+		LightLook.eye(w, 0.3, 0.75, 1.1)
+	else:
+		LightLook.eye(w)
 
 func _apply_env(e: Dictionary) -> void:
-	env.tonemap_exposure = e.get("exposure", 1.0) * tune.exposure
+	env.tonemap_exposure = e.get("exposure", 1.0) * tune.exposure * LightLook.EV
 	if e.has("bg"):
 		# the web page shows its plain sky just as the numbers are, but here the tone mapper dims it: brighten to match
 		env.background_color = Color(e.bg[0], e.bg[1], e.bg[2])
@@ -568,6 +566,7 @@ func _lights() -> void:
 		else:
 			light = DirectionalLight3D.new()
 			light.directional_shadow_max_distance = 40.0
+		LightLook.lamp(light)
 		light.shadow_bias = 0.04
 		nodes[l.n].add_child(light)
 		lights[l.n] = light
@@ -585,17 +584,25 @@ func set_light(n: String, l: Dictionary) -> void:
 	if l.has("color"):
 		light.light_color = colour(l.color)
 		if not (light is DirectionalLight3D) and data.kit != "court":
-			light.light_color = light.light_color.lerp(COZY_LAMP, 0.12)      # indoor lamps lean a little towards candlelight
+			light.light_color = light.light_color.lerp(LAMP_WHITE, 0.3 if data.physical else 0.12)      # the eye's white balance: a flame is amber, not orange
 		if style != null and not (light is DirectionalLight3D):
 			light.light_color = style.light(light.light_color)
+			if data.kit == "halls" and light.light_color.s < 0.3 and light.light_color.h < 0.16:      # no style's lamps are as white as daylight: the two must differ
+				light.light_color = light.light_color.lerp(COZY_LAMP, 0.45)
 	if l.has("intensity"):
 		var energy: float = l.intensity * tune.light
 		if data.physical:
 			energy /= PI
+		elif not light is DirectionalLight3D:
+			energy *= LAMP_GAIN
+		if light is DirectionalLight3D and data.kit in ["halls", "tower"] and l.intensity > 0.3 and light.light_color.b < light.light_color.r * 1.15:
+			energy *= 2.2 if data.kit == "halls" else 4.0      # the sun against the fill (LightLook.FILLS): sunlit and shaded are stops apart
 		if extra != null and extra.has_method("light_scale"):      # a room's own balance by hour (the Entrance Hall's)
 			energy *= extra.light_scale(n)
 		if style != null and not (light is DirectionalLight3D):
 			energy *= style.energy()
+		if light is DirectionalLight3D and data.kit == "court" and light.light_color.b < light.light_color.r * 1.1:
+			energy *= 3.0      # out of doors the sun is the light and the sky only fills its shadows
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)
@@ -605,10 +612,10 @@ func set_light(n: String, l: Dictionary) -> void:
 		var far: float = l.range if l.range > 0 else 14.0
 		if light is OmniLight3D:
 			light.omni_range = far
-			light.omni_attenuation = 2.0 if data.physical else 0.8
+			light.omni_attenuation = 2.0 if data.physical else LAMP_FALL
 		elif light is SpotLight3D:
 			light.spot_range = far
-			light.spot_attenuation = 2.0 if data.physical else 0.8
+			light.spot_attenuation = 2.0 if data.physical else LAMP_FALL
 			light.spot_angle = l.angle / 2.0
 	if l.has("shadow"):
 		light.shadow_enabled = l.shadow or (light is OmniLight3D and l.get("intensity", 0.0) > (8.0 if data.physical else 1.2))
@@ -632,6 +639,14 @@ func _ambient() -> void:
 		var dim := 1.0 if mood < 0 or data.moods[mood].env.get("exposure", 1.0) < 1.1 else 0.5
 		sum += Vector3(m.r, m.g, m.b) * 0.22 * dim
 	sum *= tune.ambient
+	if data.kit == "court":      # by day the sky fills the shadows and no more; by night it hardly does
+		var sun := 0.0
+		for n in lights:
+			if lights[n] is DirectionalLight3D and lights[n].light_color.b < lights[n].light_color.r * 1.1:
+				sun = maxf(sun, lights[n].light_energy)
+		var day := smoothstep(0.1, 2.5, sun)
+		sum *= lerpf(0.5, 0.7, day)
+		env.background_energy_multiplier = lerpf(0.6, 1.55, day)
 	if data.kit != "court":
 		sum *= Vector3(1.04, 1.0, 0.92)      # bounced light indoors a shade warmer, off the wood and the lamps
 	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
@@ -721,6 +736,7 @@ func _mood_sky(id: String) -> void:
 	for w in windows:
 		w.set_shader_parameter("uDay", MOOD_SKY[id][0])
 		w.set_shader_parameter("uGold", MOOD_SKY[id][1])
+		w.set_shader_parameter("uLight", WindowSky.light(MOOD_SKY[id][0], MOOD_SKY[id][1]))
 		w.set_shader_parameter("uWarm", 0.55 * (1.0 - MOOD_SKY[id][0]) * (1.0 - MOOD_SKY[id][1]))
 
 ## the windows follow the castle's hour (scripts/window_sky.gd): checked twice a second, the sky moves slowly enough
@@ -860,7 +876,7 @@ func _hall_windows() -> void:
 		node.material_override = m
 		var into := (-1.0 if mid.x > room_w * 0.5 else 1.0) if thin_x else (-1.0 if mid.z > room_d * 0.5 else 1.0)
 		var e := {"at": mid, "dir": Vector3(into, 0, 0) if thin_x else Vector3(0, 0, into),
-			"w": maxf(box.size.x, box.size.z), "h": box.size.y}
+			"w": maxf(box.size.x, box.size.z), "h": box.size.y, "node": node}
 		# a pane laid on a wall with no opening behind it: its light throws no shadow (the wall would stop it all), and goes out
 		# with the pane where a room's own script puts a real window in its place
 		if str(n).begins_with("win_pane") or str(n).begins_with("win_sea"):
@@ -870,12 +886,46 @@ func _hall_windows() -> void:
 		if e.w < 0.3 and lit.any(func(o): return o.dir == e.dir and o.w < 0.3 and o.at.distance_to(e.at) < 1.0):
 			continue
 		lit.append(e)
-	if not lit.is_empty():
-		var wl: Node = load("res://scripts/window_light.gd").new()
-		add_child(wl)
-		wl.setup(self, lit)
+	daylit = lit
+
+const GLASS := {"kitchen": ["n349"]}      # a hand-made room's window that is its own picture
+var daylit := []           # the windows the day comes in at (_daylight)
+var _panes := []           # every pane given the sky (_window)
+
+## every window lets in the sky and the sun (window_light.gd): the halls' own, and those the rooms' scripts have set into
+## their walls since, which had a fixed spotlight each at most. Last, once every window is where it will stay
+func _daylight() -> void:
+	var back := global_transform.affine_inverse()
+	var mid := Vector3(float(data.grid.x0) + float(data.grid.nx) * float(data.grid.cell) * 0.5, 0.0, float(data.grid.z0) + float(data.grid.nz) * float(data.grid.cell) * 0.5)
+	var list := daylit.filter(func(e): return e.node.is_visible_in_tree() or not e.has("pane"))
+	if id != "library" and data.kit != "court":      # (the library keeps its own soft window light, FWI-268)
+		for node: MeshInstance3D in _panes + GLASS.get(id, []).filter(func(n): return nodes.has(n)).map(func(n): return nodes[n]):
+			if not is_instance_valid(node) or not node.is_visible_in_tree() or daylit.any(func(e): return e.node == node):
+				continue
+			var t: Transform3D = back * node.global_transform
+			var box := node.mesh.get_aabb()
+			var n := (t.basis.x if box.size.x < box.size.z else t.basis.z).normalized()
+			n = Vector3(n.x, 0.0, n.z).normalized()
+			var at: Vector3 = t * box.get_center()
+			if n.length() < 0.5:
+				continue
+			if n.dot(mid - at) < 0.0:
+				n = -n
+			if absf(n.x) > 0.99 or absf(n.z) > 0.99:
+				n = n.round()
+			list.append({"at": at, "dir": n, "w": maxf(box.size.x, box.size.z), "h": box.size.y, "node": node, "pane": node})
+	if list.is_empty():
+		return
+	for l in find_children("window_day*", "SpotLight3D", true, false):      # the fixed suns these take the place of
+		l.light_cull_mask = 0
+		l.light_volumetric_fog_energy = 0.0
+		l.shadow_enabled = false
+	var wl: Node = load("res://scripts/window_light.gd").new()
+	add_child(wl)
+	wl.setup(self, list)
 
 func _window(node: MeshInstance3D) -> ShaderMaterial:
+	_panes.append(node)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/wing_window.gdshader")
 	if data.kit == "halls":      # a generated pane has no UVs (or a box's, six faces to a picture): the glass reads 0 to 1 across it
