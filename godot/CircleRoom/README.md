@@ -9,7 +9,7 @@ The circle room (`web/bedroom/playable.html`) as a Godot 4.7 project. Double-cli
 | Use | E, when a line shows at the bottom |
 | Debug | with `-- --debugkeys`: 1 desk, 2 tea table, 3 lanterns, 4 roof, 5 curtains, 6 ladder, from anywhere |
 | Sound off and on | M, or in the settings |
-| Settings | Esc: volume, look speed, picture quality, full screen and every key |
+| Settings | Esc: a book with four chapters, Sound, Picture, Comfort and Keys (where keys can be moved) |
 | Weather and hour | T sets the hour (night, dawn, golden hour), R changes the rain (drizzle, steady, storm), H holds the clock or lets it run |
 | Season | Y moves it on (spring, summer, autumn, winter); the settings keep one, or follow the calendar |
 | Full screen | F11 |
@@ -230,6 +230,11 @@ How it is built: the wall is one picture (`n5`); the script cuts a doorway out o
 `scripts/extras.gd` adds these to both rooms.
 
 - **Settings** (`scripts/settings.gd`, the `Settings` autoload; `settings_menu.gd`): kept in `user://settings.cfg`. Sound goes through the Music, Ambience and Effects buses (`default_bus_layout.tres`); each player is put on one by its file name.
+- **Picture quality** (`scripts/render_look.gd`): Low, Medium, High and Ultra, in one table (`TIERS`). Ultra is path traced on cards with ray hardware and High at its finest on others; the tracer eases itself (one bounce fewer, then a smaller size) if frames stay under 28 a second. "Drawn size" brings a smaller picture back to full size with FSR 2. `-- --look=0` to `3` picks a level for one run.
+- **Path tracing** (`scripts/path_light.gd`, `path_scene.gd`, `path_paint.gd`, `path_plain.gd`, `shaders/path/`): Godot's own ray pipeline, no changed engine. `path_scene` reads the room's meshes, lamps, windows and people into ray structures a little each frame; `path_light` traces half-size with two bounces, then smooths over time and space; `path_paint` adds a few lines to each material's shader so the traced light falls on it in place of the flat fill. Materials it cannot rewrite (glass, water, smoke, refraction, detail layers, billboards) keep Godot's light. A lamp with no shadow map is the tracer's, and gets true shadows. Lights in the group `fake_bounce` go out. After editing a `.glsl` run `--import` once.
+- **Walking** (`scripts/gait.gd`): one walk for every area: gathering pace, settling, the head's dip on each footfall, footstep timing, strolling with the stick half over, press-once-to-hurry.
+- **Keys of your own**: the rooms listen for the keys they were written with; `Settings._translate` turns a moved key back into that one. Show a key to the player with `Settings.key_name` or through `Subtitles.say_prompt`, never as plain text.
+- **Hearing**: `ear.gd` muffles a 3D sound that has something solid in the way; `captions.gd` writes sounds in words when that is on (add a new recording's words to `SAY`); `pad.gd` `SHAKE` says which sounds are felt in the controller.
 - **Subtitles** (`scripts/subtitles.gd`): every spoken line in both rooms has one style, a soft backing and the speaker's colour; "Subtitle size" in the settings; the lines move to the top of the screen when they would cross a face.
 - **Controller** (`scripts/pad.gd`): InputMap actions turned into the game's own keys through `Slot`, so other scripts need no changes. On-screen prompts still name the keys.
 - **Saving** (`scripts/keep.gd`): `user://room.cfg` keeps the room you left from, where you stood, the circle room's furniture, candles, stove, reading bench, shelf, the hour, the weather, whether the clock runs, and the violet in your hand; written every 10 s and on leaving. Position is restored when the game starts. Hearts, gifts and memory stay in `user://together.json`. Not kept: where the companions walked to.

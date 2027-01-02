@@ -253,7 +253,7 @@ func _ready() -> void:
 	me.pitch = -0.1
 	me.pos = spawn
 	press(KEY_W, true)
-	await wait(0.6)
+	await wait(0.9)      # (you gather pace: gait.gd)
 	press(KEY_W, false)
 	await frames(3)
 	ok("W walks forward", me.pos.distance_to(spawn) > minf(0.5, best * 0.5), me.pos.distance_to(spawn))
