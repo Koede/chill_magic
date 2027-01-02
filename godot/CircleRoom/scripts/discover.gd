@@ -1576,6 +1576,7 @@ func _shimmer() -> void:
 			g.light_color = Color(0.75, 0.9, 1.0)
 			g.position = en.off + Vector3(0, 0.08, 0)
 			n.add_child(g)
+			g.add_child(preload("res://scripts/spell_fx.gd").glint(Vector3.ZERO, Color(0.7, 0.88, 1.0), 0.11, 1.0))
 			_glints.append(g)
 	for g in _glints:
 		if is_instance_valid(g):

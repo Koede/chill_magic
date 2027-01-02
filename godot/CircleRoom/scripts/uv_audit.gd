@@ -48,6 +48,7 @@ func _models() -> void:
 	print("%s uv models: %d of %d pieces are laid one unit to the metre" % ["PASS" if bad == 0 else "FAIL", all - bad, all])
 
 func _run() -> void:
+	get_tree().current_scene = null      # the circle room changes scenes as it loads, and would take this with it
 	if "--models" in OS.get_cmdline_user_args():
 		_models()
 		get_tree().quit()
@@ -65,6 +66,12 @@ func _run() -> void:
 		var room := packed.instantiate()
 		get_tree().root.add_child(room)
 		for i in SETTLE:
+			await get_tree().process_frame
+		var t0 := Time.get_ticks_msec()
+		while id == "main" and Time.get_ticks_msec() - t0 < 60000:      # the circle room loads behind its card
+			room = get_tree().current_scene if get_tree().current_scene != null else room
+			if room.find_children("*", "MeshInstance3D", true, false).size() > 500:
+				break
 			await get_tree().process_frame
 		var rows := []
 		for mi: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):

@@ -14,6 +14,7 @@ extends Node3D
 ## them like the rest.
 
 const Kit := preload("res://scripts/fine_kit.gd")
+const UvLay := preload("res://scripts/uv_lay.gd")
 const HallDress := preload("res://scripts/hall_dress.gd")
 const StairProps := preload("res://scripts/stair_props.gd")
 const Dress := preload("res://scripts/real_dress.gd")
@@ -226,6 +227,7 @@ func _box(b: Array) -> MeshInstance3D:
 	mi.material_override = _water(b[7] if b.size() > 7 else "#101c1c") if b[6] == "water" else material(b[6], b[7] if b.size() > 7 else "", 0.6)
 	if b.size() > 10 and str(b[10]) != "":
 		mi.name = str(b[10])
+	mi.mesh = UvLay.wear(mi.mesh, mi.material_override, mi.position)
 	add_child(mi, true)
 	if b.size() > 9 and b[9]:
 		_block_rect(b[0], b[2], b[3], b[5], mi.rotation.y)

@@ -364,7 +364,7 @@ func _skirts() -> void:
 		if hi - from > 0.04:
 			boxes.append(_along(b, along_x, from, hi))
 		var look: Material = n.material_override if n.material_override != null else n.get_active_material(0)
-		n.mesh = _box_mesh(boxes, to_room.affine_inverse())
+		n.mesh = load("res://scripts/uv_lay.gd").wear(_box_mesh(boxes, to_room.affine_inverse()), look)
 		if n.has_meta("style_part"):
 			n.material_override = laid(mat(n.get_meta("style_part")), n.mesh)
 		if n.material_override == null:

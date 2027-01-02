@@ -894,7 +894,12 @@ func used(i: int) -> bool:
 		return false
 	var a: Array = Castle.door("entrance-hall/shortcut").get("arrive", [2.4, float(S.arch.z), -PI / 2.0, 0, 0.0])
 	var fade := ColorRect.new()
-	fade.color = Color(0.85, 0.9, 1.0, 0.0)
+	var light := ShaderMaterial.new()
+	light.shader = preload("res://shaders/magic_passage.gdshader")
+	var view := get_viewport().get_visible_rect().size
+	light.set_shader_parameter("aspect", view.x / maxf(view.y, 1.0))
+	light.set_shader_parameter("k", 0.0)
+	fade.material = light
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var layer := CanvasLayer.new()
@@ -902,7 +907,7 @@ func used(i: int) -> bool:
 	layer.add_child(fade)
 	add_child(layer)
 	var tw := create_tween()
-	tw.tween_property(fade, "color:a", 1.0, 0.45)
+	tw.tween_property(light, "shader_parameter/k", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		me.pos = Vector2(a[0], a[1])
 		me.yaw = a[2]
@@ -911,7 +916,7 @@ func used(i: int) -> bool:
 		me._step_clear()
 		me._stand_height()
 		me._place())
-	tw.tween_property(fade, "color:a", 0.0, 0.6)
+	tw.tween_property(light, "shader_parameter/k", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(layer.queue_free)
 	return true
 

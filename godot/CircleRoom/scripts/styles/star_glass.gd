@@ -39,6 +39,7 @@ uniform vec2 c_sa[8];
 uniform vec2 c_sb[8];
 uniform int c_np = 0;
 uniform int c_ns = 0;
+#include "res://shaders/magic_common.gdshaderinc"
 varying vec3 wp;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -53,22 +54,32 @@ float layer(vec3 d, float n, float size, out float id) {
 	vec3 c = floor(p);
 	id = h31(c);
 	vec3 o = vec3(h31(c + 1.7), h31(c + 5.3), h31(c + 9.1)) * 0.5 + 0.25;
-	return smoothstep(size * (0.45 + 0.55 * id), 0.0, length(fract(p) - o)) * step(0.5, id);
+	// a point seen through a lens: a pin with a faint skirt, never finer than a pixel (then it dims, and does not wink out)
+	float w = size * (0.16 + 0.2 * id * id);
+	float pix = length(fwidth(d)) * n * 0.55;
+	float see = max(w, pix);
+	float r = length(fract(p) - o) / see;
+	float mag = 0.25 + 1.6 * pow(max(id - 0.5, 0.0) * 2.0, 4.0);
+	return (exp(-r * r) + 0.1 * exp(-r * 0.9) * smoothstep(0.24, 0.1, r * see)) * mag * min(1.0, w * w / (see * see) * 2.5) * step(0.5, id);
 }
 void fragment() {
 	vec3 d = normalize(wp - CAMERA_POSITION_WORLD);
 	float up = d.y;
 	vec3 col = mix(deep * 1.7 + vec3(0.012, 0.02, 0.035), deep, smoothstep(-0.05, 0.7, up));
 	float band = smoothstep(0.4, 0.0, abs(dot(d, normalize(vec3(0.5, 0.45, -0.74)))));
-	float cloud = 0.5 + 0.5 * sin(d.x * 7.0 + sin(d.z * 5.0) * 1.5) * sin(d.y * 6.0 + d.x * 3.0);
-	col += vec3(0.045, 0.055, 0.11) * band * (0.45 + 0.55 * cloud);
+	// the long river of stars, with its dark lanes and its warm heart
+	float cloud = mfbm3(d * 5.0);
+	float lanes = smoothstep(0.42, 0.62, mfbm3(d * 9.0 + cloud * 2.0));
+	col += mix(vec3(0.05, 0.065, 0.13), vec3(0.13, 0.1, 0.1), band * cloud) * band * band * (0.25 + 1.1 * cloud) * (1.0 - 0.6 * lanes) * 2.4;
 	float id;
 	float s1 = layer(d, 34.0, 0.12, id);
 	float tw = 0.7 + 0.3 * sin(TIME * (0.8 + 2.5 * id) + id * 40.0);
 	float id2;
 	float s2 = layer(d, 15.0, 0.1, id2);
-	vec3 sc = mix(gold, vec3(0.88, 0.93, 1.0), step(0.8, id) * 0.8);
-	vec3 stars = sc * (s1 * tw * 0.9) + mix(gold, vec3(1.0), 0.3) * s2 * 1.3 * (0.75 + 0.25 * sin(TIME * 1.3 + id2 * 30.0));
+	vec3 sc = mix(mix(gold, vec3(1.0, 0.95, 0.88), 0.5), vec3(0.72, 0.83, 1.0), fract(id * 17.3));      // from ember to ice, as real stars are
+	vec3 stars = sc * (s1 * tw * 1.3) + mix(gold, vec3(1.0), 0.3) * s2 * 1.3 * (0.75 + 0.25 * sin(TIME * 1.3 + id2 * 30.0));
+	float id3;      // and the faint ones past counting, thick along the river
+	stars += vec3(0.8, 0.88, 1.0) * layer(d, 71.0, 0.16, id3) * (0.16 + 1.1 * band * band * (1.0 - 0.7 * lanes));
 	float below = smoothstep(0.02, -0.07, up);
 	col = mix(col, vec3(0.022, 0.036, 0.075), below);
 	stars *= 1.0 - below;

@@ -32,6 +32,13 @@ func setup(r: Node3D) -> void:
 		var at: Vector3 = SOULS[i][0]
 		var f := airy(ball(0.05, at, shine("#c8e4ff", 2.2), 1.7, 10)) as MeshInstance3D
 		var halo := airy(ball(0.13, at, _halo(), 1.3, 12)) as MeshInstance3D
+		var card := QuadMesh.new()      # each is a small cold flame (magic_soul.gdshader), not a ball in a ball
+		card.size = Vector2(0.34, 0.34)
+		var fire := ShaderMaterial.new()
+		fire.shader = preload("res://shaders/magic_soul.gdshader")
+		f.mesh = card
+		f.material_override = fire
+		halo.visible = false
 		var l := _light(at, 2.6)
 		l.light_color = Color("8ab8ff")
 		l.light_energy = 0.55
