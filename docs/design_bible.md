@@ -1733,7 +1733,7 @@ Wrenhaven's magic is quiet and atmospheric. The layout is stable and learnable: 
 
 ## 13. Art direction
 
-> **Godot port (30 November 2026):** the look is now stylised and medium-high poly, not photoreal; see section 20, rows 45 and 52, and 'Art identity' at the end of this section. The mood, principles and palettes below still apply.
+> **Photoreal again (1 January 2027, row 103):** the creator chose photoreal for the whole game. The stylised rule for the Godot port (row 45, 30 November 2026) is withdrawn. Everything in this section applies to the Godot game.
 
 The target is **photoreal**, filtered through dark academia, Ghibli-like warmth and cottagecore. The world should look like a real place photographed on the best rainy day of your life.
 
@@ -1773,9 +1773,9 @@ The candlelit libraries of old universities; misty Pacific Northwest coastal mor
 
 ### Art identity: one look for every room (Godot port)
 
-This guide applies rows 45, 51, 52 and 54 of section 20. The numbers are row 54's; change them there first. Where the photoreal text below disagrees, this guide wins for the Godot port. The palette, material and interface choices were written by the design route (Claude) and stand until the creator changes them.
+This guide applies rows 51, 52, 54 and 103 of section 20. The numbers are row 54's; change them there first. The palette, material and interface choices were written by the design route (Claude) and stand until the creator changes them. Shapes, palette, scale and budget below are kept from the stylised guide of 30 November 2026; the surfaces are new (row 103).
 
-**In one line:** a hand-made storybook room in warm light. Stylised painted colour, soft rounded shapes, smooth silhouettes, nothing photographic, nothing blocky.
+**In one line:** a real old castle on the best rainy day of your life. Real stone, oak, brass, wool and glass in warm light, worn by hands, nothing flat, nothing blocky.
 
 #### Model budget (row 54)
 
@@ -1804,10 +1804,12 @@ Size class is the object's longest side.
 
 #### Picture (texture) identity
 
-- Base colour pictures only, painted-stylised: flat colour, a soft gradient, a few drawn details (grain, weave, stitch, chip). No photographic sets, no normal or roughness map sets, no reflection probes.
-- Roughness 0.70 to 0.95; polished wood and glaze 0.45 to 0.60; brass and copper 0.35 to 0.50 with metallic 0.6 to 1.0.
+- Every surface is a full scanned set: colour, normal, and roughness with occlusion (ambient occlusion in red, roughness in green, metal in blue). CC0 sources first (Poly Haven, ambientCG). No flat-colour surface and no surface drawn by a shader where a real material would do.
+- Solid things use standard materials on real UVs, 1 UV unit to the metre on shells and furniture, so that path tracing and reflections read them. Custom shaders are for water, glass, fire, glow, foliage and effects.
+- Wear tells the story: edges rubbed pale, dust in corners, damp low on outside walls, polish where hands go. Gently worn and well kept, never ruined.
+- Roughness comes from the scan, varied across the surface. As averages: stone and plaster 0.70 to 0.95; polished wood and glaze 0.25 to 0.55; brass and copper 0.20 to 0.45, fully metallic. Metal is 0 or 1, never between, but for dirt over it.
 - One grain and weave scale per material; grain follows the length of the part; no stretching, banding or mirrored seams.
-- Third-party scanned models are repainted into these families (or replaced) before they go in a room.
+- Third-party scanned models keep their own pictures, graded towards these families so that a room reads as one place.
 
 #### Palette (picture colours, before light)
 
@@ -2536,7 +2538,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 42 | The bath rules in one place (rows 38, 40 and 41): nobody is undressed from any angle; nothing is sexual; bubbles and foam are decoration only and never what covers anyone | Section 7's hard boundary, restated so later bath work has one checklist | Claude |
 | 43 | The prototype bedroom is now circle-room layout 11: the Wren Tower round room plus the bubble den, a smaller round room overlapping the tower toward the blue door, its floor 0.4 m lower with three curved steps down, a low ceiling with its own skylight, a den table, cushions and a lamp. The blue door sits in the den's outer wall. The two hearth-side chairs are floor cushions. The painted constellations on the roof are solid when it is closed; opening the roof shows the weather outside (falling rain over cloud, stars only in a light drizzle). The den also has a hidden way into the Lantern Bath, deliberately left unmarked and undocumented here | Creator picked the layout; the hidden way is kept a surprise | Creator and Claude |
 | 44 | The game's engine port is Godot 4.7 (`godot/CircleRoom`): the circle room, the Lantern Bath and five further rooms, translated from the web game rather than reinvented | Godot is free and licence-free, and the Unity install failed | Creator |
-| 45 | The Godot port's look is stylised and medium-high poly, meshes and textures alike, as in the web game: smooth silhouettes (rounded things about 24-32 sides), no visible facets, no photoreal texture sets, restored roughness maps or reflection probes. This replaces the photoreal target of section 13 for the port | Creator's call after seeing it, 30 Nov 2026 | Creator |
+| 45 | *(Withdrawn 1 January 2027: see row 103.)* The Godot port's look is stylised and medium-high poly, meshes and textures alike, as in the web game: smooth silhouettes (rounded things about 24-32 sides), no visible facets, no photoreal texture sets, restored roughness maps or reflection probes. This replaces the photoreal target of section 13 for the port | Creator's call after seeing it, 30 Nov 2026 | Creator |
 | 46 | The kitchen things move upstairs into a bubble room half a level above the circle room, reached by a curved stair through one wide stone arch, roomy and itself like an alcove: the Sea Bay (moved up, not copied), stove and kettle, tavern nook, tea table and cushions with spin the bottle, and wash stand. It is Juniper's favourite place. A small fireplace with books takes the freed space downstairs. The layout as built (2.5 m radius) is locked in and improved from there; moving every interaction up with it is still being finished | Creator's request | Creator |
 | 47 | One loading screen everywhere, at launch and between rooms: a 2D animated flickering candle flame, the name Wrenhaven, where you are going, a progress line and a tip | A professional, unified look instead of black | Creator |
 | 48 | Companions walk with the web game's simple leg swing; there is no custom foot-planting gait | The custom gait cost more than it gave | Creator |
@@ -2594,6 +2596,7 @@ Spells, plants, blends, candles and books are listed in their own tables in sect
 | 100 | Drawing (29 Dec 2026): the lived-in pass's boxes are joined into a few meshes (`fewer_draws.gd`), a lamp that gives no light throws no shadow (`dark_lamps.gd`), and small shelved things and floors throw none. New rooms should count draws with `--whatis` before and after. | Forest asked for a night of autonomous work, "choice implementation" included, 28 Dec 2026; the choice is Claude's and open to change | Claude |
 | 101 | Nothing lies about on the floors of the older rooms (29 Dec 2026): the candles on bare boards, the pillows with a book on them and the little piles of books that the lived-in pass put on empty spots of the Library, the Entrance Hall, the Dining Hall, the Observatory and the Potion Lab are gone, but for the candles by the Observatory's rug, where people sit. *Alternative:* `tidy=False` in `make_room_polish.py`. | Forest asked for a night of autonomous work, "choice implementation" included, 28 Dec 2026; the choice is Claude's and open to change | Claude |
 | 102 | The cloud-soft rooms (the Attic, the Common Room, the Infirmary) are warm linen by day, not white on white (29 Dec 2026): less light from everywhere, and a deeper quilt underfoot (`cloud_soft.gd`, `ROOM_TONE` in `style.gd`). *Alternative:* the paler rooms they were. | Forest asked for a night of autonomous work, "choice implementation" included, 28 Dec 2026; the choice is Claude's and open to change | Claude |
+| 103 | The whole game is photoreal, as section 13 first had it (1 January 2027). Scanned materials replace painted ones everywhere, reflections and traced light are wanted, and the cast gets new models to match. Row 45 (stylised, no normal or roughness maps, no reflection probes) is withdrawn; row 52's single identity stays, with the surfaces of section 13 'Art identity'. Models are improved, not padded: no triangles for their own sake | Creator chose "Photoreal" on a decision card, and asked for path tracing, UV mapping, textures, meshes, animation, particles and magical effects at AAA quality | Creator |
 
 ### Open questions for the creator
 

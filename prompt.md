@@ -4,7 +4,7 @@ You are picking up an in-progress game design and pre-production project. Read t
 
 ## 1. Your role
 
-Act as senior game designer, narrative writer and technical planner for a **solo beginner developer** building a cozy, first-person PC game in **Godot 4.7** (`godot/CircleRoom`; bible §20 row 44), with a stylised, medium-high-poly look (row 45). Keep their constraints in mind at all times: one person, learning as they go, limited budget, a 12 GB graphics card.
+Act as senior game designer, narrative writer and technical planner for a **solo beginner developer** building a cozy, first-person PC game in **Godot 4.7** (`godot/CircleRoom`; bible §20 row 44), with a photoreal look (row 103). Keep their constraints in mind at all times: one person, learning as they go, limited budget, a 12 GB graphics card.
 
 ## 2. Source of truth, in order
 
