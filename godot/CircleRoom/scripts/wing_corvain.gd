@@ -23,6 +23,7 @@ const UvLay := preload("res://scripts/uv_lay.gd")
 const FxRain := preload("res://scripts/fx_rain.gd")
 const FxStorm := preload("res://scripts/fx_storm.gd")
 const Style := preload("res://scripts/style.gd")
+const Real := preload("res://scripts/real_surface.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/corvain_village.json"
 const DETAIL_RANGE := 70.0
@@ -117,8 +118,36 @@ uniform vec3 base : source_color;
 uniform vec3 haze : source_color = vec3(0.6, 0.66, 0.72);
 uniform float dim = 0.85;
 uniform float k = 0.0;
+uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;      // a photographed rock face, read at two sizes
+uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float rock_is = 0.35;      // its average light
+varying vec3 wp;
+varying vec3 wn;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
+}
 void fragment() {
-	ALBEDO = base * dim * (1.0 - k);
+	vec3 w = pow(abs(wn), vec3(4.0));
+	w /= w.x + w.y + w.z;
+	float big = 0.0;
+	float small = 0.0;
+	vec3 bend = vec3(0.0);
+	vec2 uv[3] = {wp.zy, wp.xz, wp.xy};
+	vec3 across[3] = {vec3(0.0, 0.0, 1.0), vec3(1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0)};
+	vec3 along[3] = {vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 0.0)};
+	for (int i = 0; i < 3; i++) {
+		big += dot(texture(rock, uv[i] / 61.0).rgb, vec3(0.333)) * w[i];
+		small += dot(texture(rock, uv[i] / 17.0 + 0.37).rgb, vec3(0.333)) * w[i];
+		vec2 n = texture(rock_n, uv[i] / 61.0).rg * 2.0 - 1.0;
+		bend += (across[i] * n.x + along[i] * (i == 1 ? -n.y : n.y)) * w[i];
+	}
+	float cut = clamp(mix(1.0, big / rock_is, 0.9) * mix(1.0, small / rock_is, 0.55), 0.25, 1.9);
+	float steep = 1.0 - smoothstep(0.35, 0.8, wn.y + 0.25 * (big / rock_is - 1.0));
+	vec3 bare = mix(vec3(dot(base, vec3(0.333))), base, 0.45) * 0.8;
+	vec3 woods = bare * vec3(0.5, 0.56, 0.42);      // firs and heather hold on the gentler ground; bare rock where it is steep
+	ALBEDO = mix(woods, bare, steep) * cut * dim * (1.0 - k);
+	NORMAL = normalize((VIEW_MATRIX * vec4(wn + bend * 1.4, 0.0)).xyz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	EMISSION = haze * k;
@@ -196,6 +225,16 @@ func setup(r: Node3D) -> void:
 
 # ---------------------------------------------------------------- materials
 
+## the village's flat colours -> the scan each is made of (by the start of the name; "needles" is the drawn surface with moss under it)
+const WORN := {"needle": "needles", "leaf": "needles", "bark": "timber_turned", "linen": "cloth", "wash_": "cloth", "canvas": "cloth", "net": "cloth",
+	"rope": "cloth", "boat_": "timber", "accent_": "timber_turned", "far_rock": "cave_rock", "far_white": "plaster", "far_red": "plaster"}
+
+func _worn(name: String) -> String:
+	for k in WORN:
+		if name.begins_with(k):
+			return WORN[k]
+	return ""
+
 func _materials() -> void:
 	for name in d.mats:
 		var m: Dictionary = d.mats[name]
@@ -210,6 +249,9 @@ func _materials() -> void:
 			var rm := ShaderMaterial.new()
 			rm.shader = _shader(RIDGE_SHADER)
 			rm.set_shader_parameter("base", rgb)
+			rm.set_shader_parameter("rock", load("res://model/polish/tex/cave_rock/albedo.jpg"))
+			rm.set_shader_parameter("rock_n", load("res://model/polish/tex/cave_rock/normal.jpg"))
+			rm.set_shader_parameter("rock_is", float(Real.sets().cave_rock.mean[1]))
 			ridge_mats[rm] = int(str(name).right(1))
 			mat = rm
 		elif m.get("drift", false):
@@ -219,6 +261,13 @@ func _materials() -> void:
 			jm.set_shader_parameter("col", Color(e[0], e[1], e[2]))
 			jelly_mats.append(jm)
 			mat = jm
+		elif _worn(str(name)) != "":      # plain paint in the village's data: the photographed stuff it is made of
+			var on := _worn(str(name))
+			mat = Style.surface({"grain": "needles", "rgb": m.rgb, "rough": 0.95}) if on == "needles" else Real.make(on, rgb, float(m.rough))
+			if m.get("fogless", false):
+				mat.disable_fog = true
+				far_mats.append(mat)
+				far_base[mat] = mat.albedo_color
 		elif m.get("fogless", false) or m.has("emit") or g in ["none", "glow"] or float(m.get("alpha", 1.0)) < 1.0:
 			var sm := StandardMaterial3D.new()
 			sm.albedo_color = rgb

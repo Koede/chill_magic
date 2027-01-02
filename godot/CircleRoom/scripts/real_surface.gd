@@ -15,7 +15,7 @@ const GRAIN := {"stone": "granite", "flags": "flagstone_floor", "rock": "cave_ro
 	"checker": "checker", "brick": "brick"}
 ## the grains that stay drawn (style_surface.gdshader) -> the scan that lies under the drawing, and how much of it shows
 const UNDER := {"leaf": ["moss", 0.5], "patch": ["stone", 0.7], "raw": ["granite", 0.9], "carved": ["timber_turned", 1.0], "starmap": ["stone", 0.7],
-	"stars": ["plaster", 0.9], "dome": ["plaster", 0.9], "polished": ["stone", 0.5], "scales": ["stone", 0.6]}
+	"stars": ["plaster", 0.9], "dome": ["plaster", 0.9], "polished": ["stone", 0.5], "scales": ["stone", 0.6], "needles": ["moss", 1.0]}
 const TURNED := {"boards": "boards_turned", "timber": "timber_turned"}
 ## how deep the scan's relief reads, where 1 is not right
 const RELIEF := {"plaster": 1.3, "timber": 1.2, "ashlar": 0.9, "quilt": 0.9, "cloth": 1.0}
