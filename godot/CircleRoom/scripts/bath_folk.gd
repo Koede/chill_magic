@@ -4,7 +4,7 @@ extends "res://scripts/room_folk.gd"
 ## web/bathhouse/lb-figures.js; breathing, looking, blinking and talking come from room_folk.gd.
 
 const SIDES := ["L", "R"]
-const Gait := preload("res://scripts/simple_walk.gd")
+const Gait := preload("res://scripts/planted_walk.gd")
 
 var anim: Dictionary
 var bath
@@ -67,7 +67,8 @@ func setup_bath(b) -> void:
 		f.turned = false
 		f.you_at = Vector2.INF
 		f.gait = 0.0
-		f.walker = Gait.new(skel)
+		f.walker = Gait.new(node, skel, poses.stand)
+		f.walker.ground = func(p: Vector3) -> float: return _ground(Vector2(p.x, p.z))
 		f.drape_last = {}
 		f.ground = node.position.y
 		f.end = {}
@@ -325,8 +326,8 @@ func _walk(f: Dictionary, dt: float) -> void:
 		node.rotation.y = lerp_angle(node.rotation.y, atan2(-to.x, -to.y), 1.0 - exp(-8.0 * dt))
 	node.position.x = at.x
 	node.position.z = at.y
-	f.ground = lerpf(f.ground, _ground(at), 1.0 - exp(-14.0 * dt))      # quick enough to step between the tub's benches and its foot well
-	node.position.y = move_toward(node.position.y, level, dt * 3.0)
+	f.ground = lerpf(f.ground, _ground(at), 1.0 - exp(-10.0 * dt))      # her feet find the step first and the rest of her follows
+	node.position.y = move_toward(node.position.y, level, dt * 2.2)
 	if f.move.is_empty():
 		_set_pose(f, f.end.pose, 0.8)
 
@@ -381,13 +382,13 @@ func _process(dt: float) -> void:
 	if bath == null or bath.cam == null:
 		return
 	var eye: Vector3 = bath.cam.global_position
+	dt = minf(dt, 0.06)       # a long frame is no reason to jump
 	for who in folk_ids:
 		if not driven.get(who, true):
 			continue
 		var f: Dictionary = folk_ids[who]
 		var node: Node3D = f.node
 		var skel: Skeleton3D = f.skel
-		node.position.y -= f.get("lift", 0.0)      # last frame's footing comes off before she moves on
 		_walk(f, dt)
 		if f.move.is_empty() and not f.end.is_empty():
 			var k_move := 1.0 - exp(-4.0 * dt)
@@ -406,11 +407,6 @@ func _process(dt: float) -> void:
 		f.gait = lerpf(f.gait, 1.0 if not f.move.is_empty() and f.wait <= 0.0 and not f.held and not f.ghost else 0.0, 1.0 - exp(-7.0 * dt))
 		if not f.ghost:
 			step_legs(f, dt)
-			_footing(f, dt, who == "second")
-		if f.gait > 0.004:
-			var sw: float = sin(TAU * f.walker.phase) * f.gait
-			_swing(skel, "J_Bip_L_UpperArm", -0.28 * sw, true)
-			_swing(skel, "J_Bip_R_UpperArm", 0.28 * sw, true)
 		# 3. everything small, on top of whatever the pose is now
 		for b in f.base:
 			f.base[b] = skel.get_bone_pose_rotation(f.bones[b])
@@ -513,28 +509,10 @@ func clear_arms(f: Dictionary, dt: float) -> void:
 			skel.set_bone_pose_rotation(i, local * skel.get_bone_pose_rotation(i))
 
 func step_legs(f: Dictionary, dt: float) -> void:
-	var node: Node3D = f.node
-	f.walker.apply(node, dt)
-
-# Walking, her lower ankle stays near what is under it (FWI-81): at the tub's edge her height follows the floor a moment
-# late, and a wide stride lifts both straight legs, so she is raised or let down by the difference, quickly up and gently down.
-# That is Maren. Elenwe only ever needs letting down a touch; more put her feet into a step on her way into the water.
-const ANKLE := [-0.04, 0.18]
-func _footing(f: Dictionary, dt: float, freely: bool) -> void:
-	var node: Node3D = f.node
-	var want := 0.0
-	if not f.move.is_empty() and f.wait <= 0.0:
-		var sk: Skeleton3D = f.skel
-		var low := 1e9
-		for side in ["L", "R"]:
-			var p := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("J_Bip_%s_Foot" % side)).origin
-			low = minf(low, p.y - _ground(Vector2(p.x, p.z)))
-		want = clampf(low, ANKLE[0], ANKLE[1]) - low
-		if not freely:
-			want = clampf(want, -0.015, 0.0)
-	var lift: float = f.get("lift", 0.0)
-	f.lift = move_toward(lift, want, dt * (3.0 if want > lift else 1.0))
-	node.position.y += f.lift
+	f.walker.down = f.pose in ["rimsit", "sitpouf", "kneel", "tallkneel", "hoverkneel"]
+	f.walker.calm = f.move.is_empty() and f.pose != "stand"
+	f.walker.arms = f.pose == "stand"            # whatever else her arms are doing is the pose's
+	f.walker.apply(f.node, dt)
 
 func _swing(skel: Skeleton3D, bone: String, angle: float, before: bool) -> void:
 	var i := skel.find_bone(bone)

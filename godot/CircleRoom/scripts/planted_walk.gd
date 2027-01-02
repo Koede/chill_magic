@@ -7,6 +7,10 @@ const Body := preload("res://scripts/body_motion.gd")
 const OVER := ["hips", "spine", "chest", "upper", "clav_L", "clav_R", "thigh_L", "thigh_R", "shin_L", "shin_R", "foot_L", "foot_R", "toe_L", "toe_R",
 	"arm_L", "arm_R", "fore_L", "fore_R", "hand_L", "hand_R"]
 
+const LEGS := ["thigh_L", "thigh_R", "shin_L", "shin_R"]
+const SNAP := 19.0           # radians a second; a brisk step asks for about eight
+
+var seen := {}               # those joints as they were last drawn
 var skel: Skeleton3D
 var body                     # body_motion.gd, or null if she has no legs it knows
 var phase := 0.0
@@ -86,6 +90,7 @@ func apply(node: Node3D, dt: float) -> void:
 	body.ground = ground
 	arm_w = move_toward(arm_w, 1.0 if arms else 0.0, dt * 3.0)
 	if weight <= 0.0:
+		seen.clear()
 		return
 	if up:
 		var held := {}
@@ -103,3 +108,12 @@ func apply(node: Node3D, dt: float) -> void:
 	for k: String in off:
 		var much := w * (smoothstep(0.0, 1.0, arm_w) if k.begins_with("arm") or k.begins_with("fore") or k.begins_with("hand") else 1.0)
 		skel.set_bone_pose_rotation(body.b[k], skel.get_bone_pose_rotation(body.b[k]) * Quaternion.IDENTITY.slerp(off[k], much))
+	# a knee passing through straight can ask for more than a leg can do in a frame: no joint of hers turns faster than this
+	for k: String in LEGS:
+		var q := skel.get_bone_pose_rotation(body.b[k])
+		if seen.has(k) and not fresh:
+			var a: float = (seen[k] as Quaternion).angle_to(q)
+			if a > SNAP * dt:
+				q = (seen[k] as Quaternion).slerp(q, SNAP * dt / a)
+				skel.set_bone_pose_rotation(body.b[k], q)
+		seen[k] = q

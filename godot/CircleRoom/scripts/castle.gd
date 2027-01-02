@@ -4,6 +4,7 @@ extends RefCounted
 ## Used by wing.gd (the exported rooms), castle_hall.gd (corridors) and castle_run.gd (the library's top-floor
 ## hallway in Wren Tower). preload it; no class name, so a fresh checkout needs no re-import to know it.
 
+const Door := preload("res://scripts/castle_door.gd")
 const FILE := "res://data/castle.json"
 const UvLay := preload("res://scripts/uv_lay.gd")
 const SEG := 24          # sides to an arch: the art identity's rounded things
@@ -38,7 +39,12 @@ static func travel(n: Node, ref: String) -> void:
 	if door(ref).get("kind", "door") != "door" and not Slot.grid(n):      # an open arch: no card (arch_way.gd)
 		Loading.slip(r.scene)
 	else:
-		Slot.change_scene(n, r.scene)
+		var leaf = Door.leading(n, ref)      # its leaves swing open first, and you go as they do
+		if leaf == null:
+			Slot.change_scene(n, r.scene)
+		elif not leaf.has_meta("going"):
+			leaf.set_meta("going", true)
+			leaf.pass_through(func(): Slot.change_scene(n, r.scene))
 
 ## a door is live once both its sides are built: until then a room keeps what its web page says there
 static func live(id: String, d: Dictionary) -> bool:
@@ -121,6 +127,9 @@ static func enter(r: Node3D) -> void:
 	for a in Slot.args(r):      # --arrive=room/door: the way in by that door, for the dev tools (view_shots.gd)
 		if ref == "" and a.begins_with("--arrive="):
 			ref = a.trim_prefix("--arrive=")
+	for leaf in Door.all(r):
+		if leaf.ref == ref:
+			leaf.close_behind()
 	vp.set_meta("castle_arrived", ref)      # the way you came in, for whoever follows you in (companion_walk.gd)
 	if ref.get_slice("/", 0) == r.id and door(ref).has("arrive"):
 		var a: Array = door(ref).arrive
@@ -187,7 +196,9 @@ static func dress(parent: Node3D, id: String) -> void:
 				continue
 			var kind: String = d.get("kind", "door")
 			if kind == "door" or kind == "magic":
-				door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""), kind == "magic")
+				var hung = door_at(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), "" if d.has("sign_at") else d.get("sign", ""), kind == "magic")
+				hung.to = str(d.get("to", ""))
+				hung.ref = id + "/" + key
 			else:      # an arch or an open way: walked through, so no leaf, only its stone and its sign
 				var g := arch_frame(parent, Vector3(b[0], b[1], b[2]), b[3], d.get("wide", 1.4), d.get("high", 2.6), arch_style(id, d.get("to", "").get_slice("/", 0)))
 				g.name = "arch " + d.get("sign", "")
@@ -506,11 +517,22 @@ static func _outline(w: float, h: float, arch: bool) -> PackedVector2Array:
 	return p
 
 ## a door leaf or panel: the arched shape, d thick, standing on y 0 and centred on x and z
-static func slab(w: float, h: float, d: float, arch := true) -> ArrayMesh:
+## (`half` -1 or 1: only its left or right leaf)
+static func slab(w: float, h: float, d: float, arch := true, half := 0.0) -> ArrayMesh:
 	var o := _outline(w, h, arch)
+	if half != 0.0:
+		var one := PackedVector2Array()
+		if half > 0.0:
+			one.append_array([Vector2.ZERO, Vector2(0, h)])
+		for q in o:
+			if q.x * half > 0.0001:
+				one.append(q)
+		if half < 0.0:
+			one.append_array([Vector2(0, h), Vector2.ZERO])
+		o = one
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var mid := Vector2(0, h * 0.45)
+	var mid := Vector2(half * w / 4.0, h * 0.45)
 	for i in o.size():
 		var a := o[i]
 		var b := o[(i + 1) % o.size()]
@@ -684,33 +706,44 @@ static func plaque(parent: Node3D, text: String, at: Vector3, facing: float) -> 
 
 ## a closed oak door in its stone surround, with iron straps, a brass ring and its sign
 static func door_at(parent: Node3D, at: Vector3, facing: float, w: float, h: float, sign_ := "", moon := false) -> Node3D:
-	var g := Node3D.new()
+	var g = Door.new()
 	g.name = "door " + sign_
 	g.position = at
 	g.rotation.y = deg_to_rad(facing)
 	parent.add_child(g)
-	part(g, slab(w, h, 0.07), mat("door"))
+	# two leaves, each on its hinge at the door's edge, in front of a dark you only see past them (castle_door.gd)
+	g.beyond = part(g, slab(w + 0.06, h + 0.03, 0.006), plain(Color(0.035, 0.024, 0.016), 1.0), Vector3(0, 0, -0.03))
+	g.beyond.visible = false
 	part(g, surround(w, h, 0.16, 0.1), mat("stone"))
-	box(g, Vector3(-0.006, 0, 0.03), Vector3(0.006, h - 0.02, 0.042), mat("dark"))      # the two leaves meet
-	for y in [0.32, h * 0.42, h - w / 2.0 - 0.08]:
-		for s in [-1.0, 1.0]:
-			box(g, Vector3(s * (w / 2.0 - 0.01), y - 0.035, 0.035), Vector3(s * 0.12, y + 0.035, 0.048), mat("iron"))
+	for s in [-1.0, 1.0]:
+		var hinge := Node3D.new()
+		hinge.name = "leaf"
+		hinge.position = Vector3(s * w / 2.0, 0, 0.035)
+		g.add_child(hinge)
+		var leaf := Node3D.new()      # laid out as the whole door is, and hung from its edge
+		leaf.position = -hinge.position
+		hinge.add_child(leaf)
+		part(leaf, slab(w, h, 0.07, true, s), mat("door"))
+		box(leaf, Vector3(0.0, 0, 0.03), Vector3(s * 0.006, h - 0.02, 0.042), mat("dark"))      # where the two leaves meet
+		for y in [0.32, h * 0.42, h - w / 2.0 - 0.08]:
+			box(leaf, Vector3(s * (w / 2.0 - 0.01), y - 0.035, 0.035), Vector3(s * 0.12, y + 0.035, 0.048), mat("iron"))
 			for k in 3:
 				var stud := SphereMesh.new()
 				stud.radius = 0.018
 				stud.height = 0.026
 				stud.radial_segments = 10
 				stud.rings = 5
-				part(g, stud, mat("iron"), Vector3(s * lerpf(0.17, w / 2.0 - 0.07, k / 2.0), y, 0.05))
-	for s in [-1.0, 1.0]:
+				part(leaf, stud, mat("iron"), Vector3(s * lerpf(0.17, w / 2.0 - 0.07, k / 2.0), y, 0.05))
 		var ring := TorusMesh.new()
 		ring.inner_radius = 0.058
 		ring.outer_radius = 0.08
 		ring.rings = 24
 		ring.ring_segments = 8
-		var r := part(g, ring, mat("brass"), Vector3(s * 0.13, 1.08, 0.055))
+		var r := part(leaf, ring, mat("brass"), Vector3(s * 0.13, 1.08, 0.055))
 		r.rotation.x = PI / 2.0
-		rod(g, Vector3(s * 0.13, 1.155, 0.03), Vector3(s * 0.13, 1.155, 0.065), 0.022, mat("brass"))
+		rod(leaf, Vector3(s * 0.13, 1.155, 0.03), Vector3(s * 0.13, 1.155, 0.065), 0.022, mat("brass"))
+		as_one(leaf)
+		g.leaves.append([hinge, s])
 	if moon:
 		var disc := CylinderMesh.new()
 		disc.top_radius = 0.15
@@ -727,7 +760,6 @@ static func door_at(parent: Node3D, at: Vector3, facing: float, w: float, h: flo
 		g.add_child(cool)
 	if sign_ != "":
 		plaque(g, sign_, Vector3(0, h + 0.32, 0.1), 0.0)
-	as_one(g)
 	return g
 
 ## The still pieces under `g` drawn as one mesh to a material: a door is 28 pieces, and a court has four of them, each drawn

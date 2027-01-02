@@ -496,8 +496,8 @@ func wash_hands() -> void:
 	# your eyes go to the towel for a moment
 	var to: Vector3 = towel.global_position - me.position
 	var tw := create_tween().set_parallel()
-	tw.tween_property(me, "yaw", me.yaw + angle_difference(me.yaw, atan2(-to.x, -to.z)), 0.5)
-	tw.tween_property(me, "pitch", atan2(to.y, Vector2(to.x, to.z).length()), 0.5)
+	tw.tween_property(me, "yaw", me.yaw + angle_difference(me.yaw, atan2(-to.x, -to.z)), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(me, "pitch", atan2(to.y, Vector2(to.x, to.z).length()), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _process(dt: float) -> void:
 	if room == null:

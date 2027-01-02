@@ -1535,8 +1535,8 @@ func _wisp(n: Node3D, at: Vector3) -> void:
 	var w := _ball(n, 0.012, _mat(Color(1, 1, 1), 1.0, 0.0, 0.0, 0.25), at)
 	var t := create_tween()
 	t.set_parallel(true)
-	t.tween_property(w, "position", at + Vector3(rng.randf_range(-0.02, 0.02), 0.18, rng.randf_range(-0.02, 0.02)), 1.6)
-	t.tween_property(w, "scale", Vector3.ONE * 3.0, 1.6)
+	t.tween_property(w, "position", at + Vector3(rng.randf_range(-0.02, 0.02), 0.18, rng.randf_range(-0.02, 0.02)), 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(w, "scale", Vector3.ONE * 3.0, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.chain().tween_callback(w.queue_free)
 
 ## Wren Tower from here, as the compass in each room points: the castle's plan (data/castle.json) has every room's place
@@ -1602,7 +1602,7 @@ func _tarot(it: Dictionary, n: Node3D) -> void:
 	var card: Node3D = n.get_node_or_null("Card")
 	if card != null:
 		var t := create_tween()
-		t.tween_property(card, "rotation:z", PI, 0.4)
+		t.tween_property(card, "rotation:z", PI, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_read([text])
 
 # ================================================================== secrets
@@ -1749,7 +1749,7 @@ func _turn_dial(sid: String, d: int) -> void:
 	var dl = secrets[sid].mech.find_child("Dial%d" % d, true, false)
 	if dl != null:
 		var t := create_tween()
-		t.tween_property(dl, "rotation:z", dl.rotation.z - TAU / it.dials[d].size(), 0.15)
+		t.tween_property(dl, "rotation:z", dl.rotation.z - TAU / it.dials[d].size(), 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if memory.steps.get(sid, 0) >= it.steps.size() and _dials_ok(sid):
 		_open(sid, false)
 
@@ -1831,8 +1831,8 @@ func _open(sid: String, quiet: bool) -> void:
 				door.position = Vector3(0, -0.4, 0.3)
 				door.visible = false
 			else:
-				t.tween_property(door, "position:z", 0.18, 1.2)
-				t.tween_property(door, "position", Vector3(0, -0.45, 0.32), 0.5)
+				t.tween_property(door, "position:z", 0.18, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				t.tween_property(door, "position", Vector3(0, -0.45, 0.32), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 				t.tween_callback(func(): door.visible = false)
 		"drawer":
 			if quiet:
