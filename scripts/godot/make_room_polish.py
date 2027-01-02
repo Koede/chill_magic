@@ -124,22 +124,33 @@ class Room:
             self.box(x, y - 0.16, along + dz * w, depth * 0.8, 0.16, 0.04, "cast_iron", "#2a2622")
         return (x, y + 0.04, along)
 
-    def books(self, x, y, z, length, along="x", n=None, tall=0.24):
-        """a row of book spines standing on a shelf"""
-        cols = ["#6a2a24", "#2e4a3a", "#3a3a5a", "#7a5a2a", "#4a2a3a", "#2a3a4a", "#8a6a3a", "#5a3020"]
+    def books(self, x, y, z, length, along="x", n=None, tall=0.24, back=1):
+        """a row of books standing on a shelf, their backs toward +along's other axis (back=1) or away from it (-1).
+        Now and then a few are a set: one colour, one height. Their backs do not quite line up, as hands leave them."""
+        cols = ["#7a3c34", "#4a5c4a", "#50506a", "#86683e", "#5c3e4a", "#40505e", "#94795a", "#6a4430"]
+        own = random.Random(f"{self.id}|{x:.3f}|{y:.3f}|{z:.3f}|{length:.3f}")      # (its own dice: the room's stay as they fell)
         k = 0.0
         n = n or int(length / 0.045)
+        left, like = 0, None
         for i in range(n):
             th = 0.025 + self.rng.random() * 0.03
             hh = tall * (0.75 + self.rng.random() * 0.3)
             if k + th > length:
                 break
             c = self.rng.choice(cols)
-            if along == "x":
-                self.box(x - length / 2 + k + th / 2, y, z, th, hh, 0.17, "plain", c)
-            else:
-                self.box(x, y, z - length / 2 + k + th / 2, 0.17, hh, th, "plain", c)
-            k += th + 0.003
+            deep = own.uniform(0.145, 0.17)
+            if left == 0 and own.random() < 0.09:
+                left, like = own.randint(3, 7), (th, hh, c, deep)
+            if left > 0:
+                left -= 1
+                hh, c, deep = like[1:]
+            off = back * (own.uniform(-0.006, 0.0) + (0.17 - deep) / 2)      # the backs near the shelf's edge
+            at = -length / 2 + k + th / 2
+            bx, bz = (x + at, z + off) if along == "x" else (x + off, z + at)
+            yaw = (0 if back > 0 else 180) if along == "x" else (90 if back > 0 else -90)
+            self.d["boxes"].append([round(bx, 4), r2(y), round(bz, 4), round(th, 4), r2(hh), round(deep, 3),
+                                    "book_leather" if c in cols[::2] else "book_cloth", c, yaw, False, "", 0, "book"])
+            k += th + (0.001 if left else 0.003)
 
     def beams(self, W, D, H, along="z", every=1.6, tex="dark_wood", tint=""):
         if along == "z":
@@ -727,7 +738,7 @@ def bell_tower():
     for k in range(3):
         r.cyl(0.6, k * 0.05, 4.0, 0.2 - k * 0.02, 0.2 - k * 0.02, 0.05, "linen", "#b8a47a")
     sx, sy, sz = r.shelf("s", 1.5, 1.55, 1.5, W, D, "oak", "#8a6a48")
-    r.books(sx - 0.35, sy, sz, 0.6, "x", tall=0.2)
+    r.books(sx - 0.35, sy, sz, 0.6, "x", tall=0.2, back=-1)
     r.cyl(sx + 0.2, sy, sz, 0.05, 0.03, 0.12, "copper_hammered")
     r.cyl(sx + 0.24, sy + 0.1, sz, 0.008, 0.008, 0.12, "copper_hammered", "", 60)
     r.candle(sx + 0.5, sy, sz, "chamberstick_brass")
@@ -2034,9 +2045,9 @@ def bookcase(r, x, z, w, d, h, face="s", tex="dark_wood", tint="#5a4030", both=F
                 fill = r.rng.uniform(0.6, 0.95) * (w - 0.12) * (1.0 if full > 0.6 else 0.6)
                 off = r.rng.uniform(-1, 1) * ((w - 0.12) - fill) / 2
                 if along_x:
-                    r.books(x + off, y + 0.03, z + f * d * 0.22, fill, "x", tall=min(0.3, gap - 0.06))
+                    r.books(x + off, y + 0.03, z + f * d * 0.22, fill, "x", tall=min(0.3, gap - 0.06), back=f)
                 else:
-                    r.books(x + f * d * 0.22, y + 0.03, z + off, fill, "z", tall=min(0.3, gap - 0.06))
+                    r.books(x + f * d * 0.22, y + 0.03, z + off, fill, "z", tall=min(0.3, gap - 0.06), back=f)
         y += gap
         k += 1
 
