@@ -28,7 +28,7 @@ func clear_polish(which: Callable) -> void:
 		if str(p.name) != "Polish":
 			continue
 		for n in p.get_children():
-			if n is MeshInstance3D and n.mesh is BoxMesh and which.call(n.mesh.size, n.position):
+			if n is MeshInstance3D and (n.mesh is BoxMesh or n.mesh.has_meta("box")) and which.call(n.mesh.get_aabb().size, n.position):
 				n.visible = false
 
 ## something that moves or hangs: never a wall to your eye
