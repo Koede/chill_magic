@@ -150,11 +150,11 @@ source_file="%s"
 """
 
 
-def imports(folder):
-    """mipmaps and GPU compression for every surface picture"""
-    for p in sorted(folder.rglob("*.jpg")):
+def imports(folder, normals=()):
+    """mipmaps and GPU compression for every surface picture (normals: names of those that are normal maps, beside normal.jpg)"""
+    for p in sorted(p for p in folder.rglob("*") if p.suffix in (".jpg", ".png", ".webp")):
         f = Path(str(p) + ".import")
-        normal = p.name == "normal.jpg"
+        normal = p.name == "normal.jpg" or p.name in normals
         want = {"compress/mode": "2", "compress/high_quality": "false", "compress/normal_map": "1" if normal else "2", "mipmaps/generate": "true",
             "mipmaps/limit": "-1", "roughness/mode": "1", "detect_3d/compress_to": "0"}
         t = f.read_text() if f.exists() else IMPORT % ("res://" + str(p.relative_to(GAME)))
