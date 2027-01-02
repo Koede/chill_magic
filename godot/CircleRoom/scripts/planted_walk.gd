@@ -78,7 +78,8 @@ func apply(node: Node3D, dt: float) -> void:
 	speed = lerpf(speed, went.length() / dt, 1.0 - exp(-14.0 * dt))
 	if went.length() > 0.0005:
 		var way := went.normalized()
-		body.go = way if speed < 0.15 or body.go == Vector3.ZERO else (body.go as Vector3).slerp(way, 1.0 - exp(-12.0 * dt)).normalized()
+		var mix := (body.go as Vector3).lerp(way, 1.0 - exp(-12.0 * dt))
+		body.go = way if speed < 0.15 or mix.length() < 0.2 else mix.normalized()      # turning right about has no side to go round by
 	body.v = speed
 	body.still = calm
 	body.sunk = tiptoe
