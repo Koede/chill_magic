@@ -50,12 +50,23 @@ static func cast(room: Node3D, cam: Camera3D) -> Dictionary:
 	var i := pick(room, cam)
 	var hand := Fx.hand(cam)
 	if i < 0:      # nothing shut that wants asking: a breath of cool sparks and that is all
-		Fx.bead(room, hand, hand + (-cam.global_basis.z) * 1.4 + Vector3(0, 0.2, 0), Color(0.72, 1.0, 0.88), Callable())
+		Fx.bead(room, hand, hand + (-cam.global_basis.z) * 1.4 + Vector3(0, 0.2, 0), Color(0.45, 1.0, 0.74), Callable())
 		return {"hit": null, "found": false}
 	var at: Vector3 = room.to_global(room.v3(room.data.ix[i].pos))
-	Fx.bead(room, hand, at, Color(0.72, 1.0, 0.88), func():
-		if is_instance_valid(room) and room.enabled[i] and not room.busy(i):
-			room.use(i))
+	var eye := cam.global_position
+	var col := Color(0.45, 1.0, 0.74)
+	Fx.bead(room, hand, at, col, func():
+		if not is_instance_valid(room):
+			return
+		if room.enabled[i] and not room.busy(i):
+			room.use(i)
+		# the arch stands before it with its rings turning like the wards of a lock, and light spills from the crack
+		var face := Vector3(eye.x - at.x, (eye.y - at.y) * 0.4, eye.z - at.z)
+		Fx.glyph(room, at + face.normalized() * 0.16, face, col, "aperi", 0.26, 0.22, 0.25, 0.5, PI * 0.5)
+		var spill := Fx.burst(room, at, col, 30, 1.5, 0.12, 0.3, -0.12)
+		spill.direction = face.normalized()
+		spill.spread = 60.0
+		Fx.flash(room, at + face.normalized() * 0.2, col, 0.8, 2.6, 0.2, 0.9))
 	var Journal = preload("res://scripts/journal.gd")
 	Journal.add(room, str(room.data.id), "spell:aperi", str(preload("res://scripts/spells.gd").defs().aperi.journal), "magic")
 	return {"hit": at, "found": true, "thing": i}

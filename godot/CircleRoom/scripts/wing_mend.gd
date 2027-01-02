@@ -283,7 +283,7 @@ static func _reveals(room: Node3D) -> void:
 				up = Vector3.DOWN if y == ba.end.y else Vector3.UP
 				for p in [inner[0], inner[1], outer[1], inner[0], outer[1], outer[0]]:
 					st.set_normal(up)
-					st.set_uv(Vector2(p.x + p.z, Vector3(p.x, 0, p.z).length()) * 0.5)
+					st.set_uv(Vector2(p.x, p.z) * 0.5)      # level, so laid flat: the wall's stone spans 2 m
 					st.add_vertex(p)
 				var mi := MeshInstance3D.new()
 				mi.mesh = st.commit()
@@ -521,8 +521,8 @@ static func _shared_stone(room: Node3D, height: float, least: float) -> Standard
 	return m
 
 ## The greenhouse's low wall in the observatory's pale stone: in the dark basalt it stood near black under the glass.
-## The jambs and reveals share the wall's material; the round coping on top is given it too, its ring's own map (once
-## round, once about) laid out to the wall's 2 m repeat.
+## The jambs and reveals share the wall's material; the round coping on top is given it too (uv_import.gd lays its ring to
+## the wall's 2 m repeat).
 static func _low_wall(room: Node3D) -> void:
 	var stone := _shared_stone(room, 1.05, 6.0)
 	if stone == null:
@@ -531,9 +531,7 @@ static func _low_wall(room: Node3D) -> void:
 		if n is MeshInstance3D and n.mesh != null:
 			var b: AABB = n.global_transform * n.mesh.get_aabb()
 			if b.size.x > 9.6 and b.size.y < 0.25 and absf(b.get_center().y - 1.05) < 0.05:
-				var coping: StandardMaterial3D = stone.duplicate()
-				coping.uv1_scale = Vector3(16.0, 0.3, 1.0)
-				n.set_surface_override_material(0, coping)
+				n.set_surface_override_material(0, stone)
 
 static func _quiet_mortar(room: Node3D) -> void:
 	if not ResourceLoader.exists(BASALT):

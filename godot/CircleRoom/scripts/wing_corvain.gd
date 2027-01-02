@@ -19,6 +19,7 @@ extends Node3D
 ##             pearl roofs (C7); rain wakes the pearl sheen in them (C1)
 ## `-- --plainvillage` leaves out the smoke, lines and beam (to compare frame time).
 
+const UvLay := preload("res://scripts/uv_lay.gd")
 const FxRain := preload("res://scripts/fx_rain.gd")
 const FxStorm := preload("res://scripts/fx_storm.gd")
 const Style := preload("res://scripts/style.gd")
@@ -384,7 +385,7 @@ func _prims() -> void:
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			var mi := MeshInstance3D.new()
 			mi.name = "%s_%s" % [grp, mname]
-			mi.mesh = am
+			mi.mesh = UvLay.wear(am, mats.get(mname), c)
 			mi.material_override = mats.get(mname)
 			mi.position = c
 			if detail:
@@ -456,7 +457,7 @@ func _terrain() -> void:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()
 		mi.name = "terrain_%s" % t.kinds[kind]
-		mi.mesh = am
+		mi.mesh = UvLay.wear(am, looks[kind])
 		mi.material_override = looks[kind]
 		root.add_child(mi)
 
@@ -718,8 +719,8 @@ func _smoke() -> void:
 	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	pm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.9, 0.9)
-	quad.material = pm
+	quad.size = Vector2(1.5, 1.5)
+	quad.material = Soft.puff(Color(0.95, 0.95, 0.96, 1.0), 0.2, 0.6, 0.015)
 	var sq := QuadMesh.new()
 	sq.size = Vector2(0.06, 0.06)
 	var spm := pm.duplicate()
@@ -732,7 +733,7 @@ func _smoke() -> void:
 		var col: Array = c[4]
 		var p := CPUParticles3D.new()
 		p.mesh = quad
-		p.amount = int(5 + 5 * rate)
+		p.amount = int(20 + 14 * rate)
 		p.lifetime = 7.0
 		p.preprocess = 7.0
 		p.position = Vector3(c[0], c[1], c[2])
@@ -744,7 +745,7 @@ func _smoke() -> void:
 		p.damping_min = 0.05
 		p.scale_amount_curve = scurve
 		var ramp := Gradient.new()
-		ramp.set_color(0, Color(col[0], col[1], col[2], 0.32))
+		ramp.set_color(0, Color(col[0], col[1], col[2], 0.6))
 		ramp.set_color(1, Color(col[0], col[1], col[2], 0.0))
 		p.color_ramp = ramp
 		p.visibility_range_end = 140.0

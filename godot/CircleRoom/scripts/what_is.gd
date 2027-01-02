@@ -60,7 +60,9 @@ func _ready() -> void:
 				var path := str(room.get_path_to(g))
 				if g.is_visible_in_tree() and re.search(path) != null:
 					var b: AABB = g.global_transform * g.get_aabb()
-					print("  WHATIS box %s  %.2f..%.2f, %.2f..%.2f, %.2f..%.2f" % [path.right(60), b.position.x, b.end.x, b.position.y, b.end.y, b.position.z, b.end.z])
+					var skin: Material = g.get_active_material(0) if g is MeshInstance3D and g.mesh != null and g.mesh.get_surface_count() > 0 else null
+					print("  WHATIS box %s  %.2f..%.2f, %.2f..%.2f, %.2f..%.2f  %s %s" % [path.right(60), b.position.x, b.end.x, b.position.y, b.end.y, b.position.z, b.end.z,
+						g.mesh.get_class() if g is MeshInstance3D and g.mesh != null else g.get_class(), skin.resource_name if skin != null else ""])
 	if "--heavy" in OS.get_cmdline_user_args():
 		var by := {}
 		var big := []

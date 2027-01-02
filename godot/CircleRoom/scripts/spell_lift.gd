@@ -44,10 +44,54 @@ static func pick(room: Node3D, cam: Camera3D) -> Dictionary:
 			best = c
 	return best
 
+## what holds it: the sigil lies under it like a little table of light, two threads wind up round it the whole time it
+## hangs there, its edges catch the glow, and when it is set down a ring of dust runs out from under it
+static func _hold(room: Node3D, m: MeshInstance3D, at: Vector3, col: Color) -> void:
+	var box: AABB = m.mesh.get_aabb()
+	var size := box.size * m.global_transform.basis.get_scale()
+	var wide := clampf(maxf(size.x, size.z) * 0.5, 0.05, 0.25)
+	var under := Vector3(at.x, at.y - size.y * 0.5 + 0.012, at.z)
+	var all := 0.7 + HOLD + 0.8
+	Fx.glyph(room, under, Vector3.UP, col, "lift", wide * 1.25 + 0.06, 0.45, HOLD + 0.1, 0.8, PI * 1.5)
+	var s := Fx.shell(m, col)
+	var tw := room.create_tween()
+	tw.tween_property(s, "shader_parameter/power", 0.55, 0.5)
+	tw.tween_interval(HOLD + 0.2)
+	tw.tween_property(s, "shader_parameter/power", 0.0, 0.8)
+	tw.tween_callback(func():
+		if is_instance_valid(m) and m.material_overlay == s:
+			m.material_overlay = null
+		if is_instance_valid(room):
+			Fx.ring(room, under, col, wide * 2.0, 0.6, true, 1, 0.6))
+	for k in 2:
+		Fx.Ribbon.run(room, func(t: float) -> Vector3:
+			var w := t * 4.2 + k * PI
+			var rise := RISE * smoothstep(0.0, 0.7, t) * (1.0 - smoothstep(0.7 + HOLD, all, t))
+			var h := 0.5 + 0.5 * sin(t * 1.9 + k * 1.3)
+			var r := (wide + 0.035) * (1.0 - 0.25 * h)
+			return under + Vector3(cos(w) * r, rise * (0.35 + 0.65 * h) + size.y * h, sin(w) * r), all, col, 0.009, 0.6, 0.9)
+	var l := Fx._lamp(room, col, 1.6)
+	l.global_position = under + Vector3(0, 0.06, 0)
+	tw = l.create_tween()
+	tw.tween_property(l, "light_energy", 0.35, 0.6)
+	tw.tween_interval(HOLD)
+	tw.tween_property(l, "light_energy", 0.0, 0.9)
+	tw.tween_callback(l.queue_free)
+	var p := Fx.motes(col, 20, 1.3, wide)
+	p.gravity = Vector3(0, 0.25, 0)
+	room.add_child(p)
+	p.global_position = under
+	room.get_tree().create_timer(HOLD + 0.8).timeout.connect(func():
+		if is_instance_valid(p):
+			p.emitting = false)
+	room.get_tree().create_timer(HOLD + 2.4).timeout.connect(func():
+		if is_instance_valid(p):
+			p.queue_free())
+
 static func cast(room: Node3D, cam: Camera3D) -> Dictionary:
 	var c := pick(room, cam)
 	var hand := Fx.hand(cam)
-	var col := Color(0.85, 0.78, 0.55)
+	var col := Color(1.0, 0.74, 0.34)
 	if c.is_empty():
 		Fx.bead(room, hand, hand + (-cam.global_basis.z) * 1.2 + Vector3(0, 0.3, 0), col, Callable())
 		return {"hit": null, "found": false}
@@ -58,6 +102,7 @@ static func cast(room: Node3D, cam: Camera3D) -> Dictionary:
 		m.set_meta("lifted", true)
 		var home := m.position
 		var turn := m.rotation
+		_hold(room, m, c.at, col)
 		var tw := room.create_tween()
 		tw.tween_property(m, "position:y", home.y + RISE, 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(m, "rotation:y", turn.y + 0.9, 0.7 + HOLD).set_trans(Tween.TRANS_SINE)
