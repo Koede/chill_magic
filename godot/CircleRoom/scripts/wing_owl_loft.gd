@@ -348,9 +348,33 @@ func _process(delta: float) -> void:
 			if shut:
 				o.look = -0.35
 				pitch = 0.3
-		o.yaw = lerpf(o.yaw, o.look, 1.0 - exp(-delta * float(o.slow)))
-		o.pitch = lerpf(o.pitch, pitch, 1.0 - exp(-delta * 2.0))
-		var now := Vector3(o.yaw, o.pitch, 0.3 if k == SMALL and shut else 0.0)
+		# an owl cannot move its eyes: its head goes, in one quick turn, and stops dead. It waits a moment before it bothers
+		# to follow you, and works out how far off you are by putting its head on one side
+		o.mull = float(o.get("mull", 0.0)) - delta
+		var goal := Vector3(o.look, pitch, 0.3 if k == SMALL and shut else float(o.get("tilt", 0.0)))
+		var held: Vector3 = o.get("goal", Vector3.ZERO)
+		if shut or (o.mull <= 0.0 and goal.distance_to(held) > 0.09):
+			o.goal = goal
+			held = goal
+			o.mull = rng.randf_range(0.12, 0.5)
+			if sees and not shut:
+				o.tilt = rng.randf_range(-0.42, 0.42) if rng.randf() < 0.3 else 0.0
+		var q: float = 2.2 if shut else float(o.slow) * 3.6
+		var turn := Vector3(o.yaw, o.pitch, float(o.get("roll", 0.0)))
+		var vel: Vector3 = o.get("vel", Vector3.ZERO)
+		var steps := clampi(ceili(delta / 0.016), 1, 8)
+		var h := minf(delta, 0.128) / steps
+		for i in steps:
+			vel += ((held - turn) * q * q - vel * 1.75 * q) * h
+			turn += vel * h
+		o.vel = vel
+		o.yaw = turn.x
+		o.pitch = turn.y
+		o.roll = turn.z
+		if flat < 4.0:      # close enough to see it breathe (further off it keeps still, and the lamp's shadows with it)
+			var br := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.001 * (1.25 if shut else 1.8) + k * 1.9)
+			o.node.scale = Vector3(1.0 + 0.012 * br, 1.0 + 0.004 * br, 1.0 + 0.014 * br)
+		var now := turn
 		if now.distance_to(o.was) > 0.004:      # (a head that has stopped is left still, so the lamp's shadows need not be drawn again)
 			o.was = now
 			o.head.basis = Basis(Vector3.UP, now.x) * Basis(Vector3(1, 0, 0), now.y) * Basis(Vector3(0, 0, 1), now.z)

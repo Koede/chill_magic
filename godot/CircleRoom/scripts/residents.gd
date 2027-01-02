@@ -7,6 +7,7 @@ extends Node
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
 const NpcIdle := preload("res://scripts/npc_idle.gd")
+const Creature := preload("res://scripts/creature.gd")      # Pip and Bartleby
 const Quests := preload("res://scripts/quests.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/residents.json"
@@ -119,7 +120,12 @@ func _place(rec: Dictionary) -> Node3D:
 	if rec.pose == "sit" and rec.get("look") != null:
 		_sit(inst, spot.y)
 	people[rec.id] = inst
-	if rec.get("look") != null or ResourceLoader.exists(path):
+	if Creature.has(rec.id, inst):
+		var alive := Creature.new()
+		alive.name = "Alive"
+		inst.add_child(alive)
+		alive.start(rec.id, inst)
+	elif rec.get("look") != null or ResourceLoader.exists(path):
 		var idle := Node.new()
 		idle.set_script(NpcIdle)
 		inst.add_child(idle)

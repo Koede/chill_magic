@@ -221,10 +221,14 @@ func _seal(s: float) -> Node3D:
 	root.add_child(n)
 	var grey := mat(Color(0.42, 0.44, 0.47), 0.35)
 	ball(n, 0.3, grey, Vector3(0, 0, 0), Vector3(1.0, 0.85, 1.9))
-	ball(n, 0.2, grey, Vector3(0, 0.12, 0.5))
+	var head := Node3D.new()      # on its neck, so she can look at you
+	head.name = "head"
+	head.position = Vector3(0, 0.08, 0.38)
+	n.add_child(head)
+	ball(head, 0.2, grey, Vector3(0, 0.04, 0.12))
 	for sx in [-0.08, 0.08]:
-		ball(n, 0.03, mat(Color(0.03, 0.03, 0.04), 0.1), Vector3(sx, 0.2, 0.66))
-	ball(n, 0.025, mat(Color(0.1, 0.08, 0.08), 0.3), Vector3(0, 0.12, 0.7))
+		ball(head, 0.03, mat(Color(0.03, 0.03, 0.04), 0.1), Vector3(sx, 0.12, 0.28))
+	ball(head, 0.025, mat(Color(0.1, 0.08, 0.08), 0.3), Vector3(0, 0.04, 0.32))
 	return n
 
 func _niche(k: int) -> Vector3:
@@ -340,10 +344,16 @@ func _sky() -> void:
 func tick(dt: float) -> void:
 	_sky()
 	var high := _high()
-	water.position.y = lerpf(water.position.y, -0.12 if high else -0.5, 0.01)
+	dt = minf(dt, 0.1)
+	water.position.y = lerpf(water.position.y, -0.12 if high else -0.5, 1.0 - exp(-0.6 * dt))
 	if dive >= 0.0:
 		dive += dt
-		seal.position.y = lerpf(seal.position.y, -1.2, 0.05)
+		# she rolls forward, her back comes over after her head, and she is gone
+		var go := smoothstep(0.0, 1.3, dive)
+		seal.rotation.x = lerpf(seal.rotation.x, 1.1, 1.0 - exp(-4.0 * dt))
+		seal.position += seal.basis.orthonormalized().z * Vector3(1, 0, 1) * 0.55 * dt * (1.0 - go)
+		seal.position.y = lerpf(seal.position.y, water.position.y + 0.1, 1.0 - exp(-5.0 * dt)) if dive < 0.3 else lerpf(seal.position.y, -1.4, 1.0 - exp(-2.6 * dt))
+		_look(seal, dt, false)
 		if dive > 6.0:
 			dive = -1.0
 			seal.position = Vector3(4.2, -0.6, 3.6)
@@ -351,14 +361,42 @@ func tick(dt: float) -> void:
 		return
 	if high:
 		var far := lerpf(5.4, 3.7, _bold())
-		seal.position = seal.position.lerp(Vector3(3.5 + sin(t * 0.3) * 1.5, water.position.y - 0.05 + sin(t * 1.2) * 0.04, far + cos(t * 0.23) * 0.2), 0.03)
-		seal.rotation = Vector3(-0.5, PI + sin(t * 0.3) * 0.4, 0)
+		var to := Vector3(3.5 + sin(t * 0.3) * 1.5, water.position.y - 0.05 + sin(t * 1.2) * 0.04 + sin(t * 0.71) * 0.03, far + cos(t * 0.23) * 0.2)
+		seal.position = seal.position.lerp(to, 1.0 - exp(-1.8 * dt))
+		# upright in the swell, which tips her a little each way, and facing the way she drifts
+		var tip := Vector3(-0.5 + 0.07 * sin(t * 1.2 + 0.8), PI + sin(t * 0.3) * 0.4, 0.06 * sin(t * 0.83))
+		seal.rotation = seal.rotation.lerp(tip, 1.0 - exp(-2.5 * dt))
 	else:
-		seal.position = seal.position.lerp(Vector3(6.3, 0.32, 3.75), 0.03)
-		seal.rotation.x = 0.0
-		seal.rotation.y = lerp_angle(seal.rotation.y, PI / 2, 0.03)
-		seal.scale.y = 1.0 + sin(t * 0.9) * 0.03      # breathing
+		seal.position = seal.position.lerp(Vector3(6.3, 0.32, 3.75), 1.0 - exp(-1.8 * dt))
+		seal.rotation.x = lerpf(seal.rotation.x, 0.0, 1.0 - exp(-2.5 * dt))
+		seal.rotation.y = lerp_angle(seal.rotation.y, PI / 2, 1.0 - exp(-1.8 * dt))
+		# asleep: a long breath in, a longer one out, and then nothing for a while, as seals do
+		var u := fposmod(t, 7.5) / 7.5
+		var full := smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.26, 0.62, u))
+		seal.scale.y = 1.0 + full * 0.05
+		seal.scale.x = 1.0 + full * 0.03
+	if high:
+		seal.scale = Vector3.ONE
+	_look(seal, dt, high)
 	pup.visible = high and int(state.fish) >= 15 and season() == "spring"
 	if pup.visible:
 		pup.position = seal.position + Vector3(0.6, sin(t * 2.3) * 0.08, 0.3)      # copies her, badly
 		pup.rotation = Vector3(-0.5, PI + sin(t * 0.9) * 0.9, 0)
+		_look(pup, dt, true)
+
+# her head comes round to you while she is awake; asleep it lies where it fell
+func _look(s: Node3D, dt: float, awake: bool) -> void:
+	var head := s.get_node_or_null("head") as Node3D
+	var cam := get_viewport().get_camera_3d()
+	if head == null:
+		return
+	var yaw := 0.0
+	var pitch := 0.12
+	if awake and cam != null:
+		var d: Vector3 = s.global_transform.affine_inverse() * cam.global_position - head.position
+		yaw = clampf(atan2(d.x, d.z), -0.9, 0.9)
+		pitch = clampf(-atan2(d.y, Vector2(d.x, d.z).length()), -0.6, 0.5)
+		if fposmod(t * 0.11, 1.0) > 0.72:      # and now and then out to sea
+			yaw = -0.7
+			pitch = 0.0
+	head.rotation = head.rotation.lerp(Vector3(pitch, yaw, 0.0), 1.0 - exp(-3.5 * dt))
