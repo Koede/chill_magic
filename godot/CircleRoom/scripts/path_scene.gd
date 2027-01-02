@@ -1,0 +1,631 @@
+extends Node
+## What the path tracer (scripts/path_light.gd) knows of a room: every mesh as an acceleration structure the graphics
+## card's ray hardware can walk, where each piece stands, what it is made of and every lamp. Read a little each frame so
+## a room never stops for it; kept up as things move, are picked up, hidden or changed. Also gives each material the few
+## lines that let the traced light fall on it (path_paint.gd).
+## People are skinned here on the graphics card (shaders/path/skin.glsl), so they throw shadows and show in mirrors.
+
+const Paint := preload("res://scripts/path_paint.gd")
+const WindowLight := preload("res://scripts/window_light.gd")
+const RainyDay := preload("res://scripts/rainy_day.gd")
+
+const TEX := 384                # as in shaders/path/path_common.glslinc
+const MOST := 20000             # pieces at once
+const LAMPS := 64
+const BUDGET := 5000            # microseconds a frame while the room is being read
+const LOOK := 260               # pieces looked at again each frame
+const SMALL := 0.035            # metres: many-at-once bits smaller than this are left out (dust, petals in the air)
+const UNMAPPED := 1 << 19       # the render layer that lamps without a shadow map keep for what the tracer does not light
+const SKY := 5.0                # how much brighter the sky is than the picture of it on the glass: what lights a room by day
+const WINDOWS := 14             # panes that light the room as lamps do, the biggest first
+const PANES := ["wing_window.gdshader", "window.gdshader", "hall_outside.gdshader", "sky_panel.gdshader", "panorama.gdshader", "roof_sky.gdshader", "rooftop_sky.gdshader", "orchard_view.gdshader", "cave_view.gdshader"]
+
+var rd: RenderingDevice
+var room: Node
+var ready_to_trace := false
+var tlas: RID
+var lamp_count := 0
+var people := []                # somebody's meshes, posed here: see _person
+var groups: Array[PackedInt32Array] = [PackedInt32Array([0]), PackedInt32Array([1])]
+var ranges := []                # shader table ranges: solid, cut-out (path_light.gd sets these)
+var stamp := 0                  # goes up when a buffer or the picture list is a new one
+
+var insts_buf: RID
+var mats_buf: RID
+var index_buf: RID
+var norm_buf: RID
+var uv_buf: RID
+var lamp_buf: RID
+var pictures: Array[RID] = []
+
+var _caps := {}                 # buffer name -> bytes it can hold
+var _used := {"index": 0, "norm": 0, "uv": 0}
+var _verts := 0
+var _indices := 0
+var _surfaces := {}             # [mesh, surface, cut-out] -> {blas, first_index, first_vertex, density}
+var _mats := {}                 # Material (or null) -> its place
+var _mat_bytes := PackedByteArray()
+var _mats_dirty := false
+var _pane_mats := []            # [place, how bright]
+var _pics := {}                 # Texture2D -> its place, or -1
+var _pieces: Array[Piece] = []
+var _inst_bytes := PackedByteArray()
+var _insts_dirty := Vector2i(1 << 30, 0)
+var _queue := []                # nodes still to read
+var _known := {}
+var _dirty := true
+var _at := 0
+var _hot := {}                  # pieces that moved lately -> frames left to watch them closely
+var _lights := []
+var _took := {}                 # lamps the tracer lights -> the layers they had
+var _owned: Array[RID] = []     # every buffer and structure made here, newest last
+var _pane_wait := 0.0
+var _began := 0
+
+class Piece:
+	var node: GeometryInstance3D
+	var i := 0                  # which surface
+	var at := -1                # its place in insts; -1 for one only kept in the lamps' light
+	var mm := -1                # which one of many, or -1
+	var xf: Transform3D
+	var seen := false
+	var mat: Material
+	var rt: RDAccelerationStructureInstance
+	var cut := false
+
+func setup(r: Node) -> void:
+	room = r
+	name = "PathScene"
+	rd = RenderingServer.get_rendering_device()
+	process_priority = 1000      # after everything in the room has moved
+	_began = Time.get_ticks_msec()
+	for b in ["insts", "mats", "index", "norm", "uv", "lamps"]:
+		_buffer(b, {"insts": MOST * 32, "mats": 2048 * 80, "index": 1 << 22, "norm": 1 << 22, "uv": 1 << 22, "lamps": LAMPS * 64}[b])
+	_inst_bytes.resize(MOST * 32)
+	tlas = rd.tlas_create(MOST, RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT)
+	_owned.append(tlas)
+	_material(null)
+	_list(room)
+	get_tree().node_added.connect(_added)
+
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_added):
+		get_tree().node_added.disconnect(_added)
+	restore()
+	_owned.reverse()      # the newest first: a structure goes before the buffers it was built from
+	for r in _owned:
+		if r.is_valid():
+			rd.free_rid(r)
+	_owned.clear()
+
+## everything back on Godot's own light
+func restore() -> void:
+	Paint.restore()
+	for l in _took:
+		if is_instance_valid(l):
+			l.light_cull_mask = _took[l]
+	_took.clear()
+	for p in _pieces:
+		if p.at < 0 and is_instance_valid(p.node):
+			RenderingServer.instance_set_layer_mask(p.node.get_instance(), p.node.layers)
+
+# ---------------------------------------------------------------- what there is
+func _list(n: Node) -> void:
+	for g in n.find_children("*", "VisualInstance3D", true, false):
+		_note(g)
+	_note(n)
+
+func _added(n: Node) -> void:
+	if n is VisualInstance3D and room.is_ancestor_of(n):
+		_note(n)
+
+func _note(n: Node) -> void:
+	if _known.has(n):
+		return
+	if n is Light3D:
+		_known[n] = true
+		_lights.append(n)
+	elif n is MeshInstance3D or n is MultiMeshInstance3D:
+		_known[n] = true
+		_queue.append(n)
+
+func _process(dt: float) -> void:
+	var end := Time.get_ticks_usec() + maxi(BUDGET * (1 if ready_to_trace else 3), int(dt * 400000.0))      # (a card that is slow anyway reads in bigger bites)
+	while not _queue.is_empty() and Time.get_ticks_usec() < end:
+		var n = _queue.pop_back()
+		if is_instance_valid(n) and n.is_inside_tree():
+			_read(n)
+	Paint.settle()
+	_watch()
+	_people()
+	_panes(dt)
+	_lamps()
+	_send()
+	if _dirty and not ranges.is_empty() and (ready_to_trace or _queue.is_empty()):
+		_build()
+		if not ready_to_trace:
+			print("path light: %d pieces, %d shapes, %d surfaces, %d pictures, %d lamps, %d people, read in %d ms" % [_pieces.size(), _surfaces.size(), _mats.size(), _pics.size(), lamp_count, people.size(), Time.get_ticks_msec() - _began])
+		ready_to_trace = true
+
+# ---------------------------------------------------------------- reading one thing
+func _read(n: GeometryInstance3D) -> void:
+	var mesh: Mesh = n.mesh if n is MeshInstance3D else (n.multimesh.mesh if n.multimesh != null else null)
+	if mesh == null:
+		_known.erase(n)
+		return
+	if n is MeshInstance3D and n.skin != null and n.get_node_or_null(n.skeleton) is Skeleton3D:
+		_person(n)
+		return
+	for i in mesh.get_surface_count():
+		if mesh is ArrayMesh and mesh.surface_get_primitive_type(i) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var m := _paint_on(n, i)
+		var lit := Paint.take(m)
+		if not lit:
+			_keep_lamps(n)
+		if not Paint.solid(m):
+			if n is MeshInstance3D and _clear_pane(m):
+				_pane(n, m)
+			continue
+		var s := _surface(mesh, i, Paint.cut(m))
+		if s.is_empty():
+			continue
+		var tint := Color.WHITE
+		if s.tint != null and m is BaseMaterial3D and m.vertex_color_use_as_albedo:
+			tint = s.tint
+		if n is MeshInstance3D:
+			_piece(n, i, m, s, n.global_transform, tint, -1)
+		else:
+			var mm: MultiMesh = n.multimesh
+			var big: float = mesh.get_aabb().get_longest_axis_size()
+			var count := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+			if mm.transform_format != MultiMesh.TRANSFORM_3D:
+				continue
+			for k in count:
+				var x := n.global_transform * mm.get_instance_transform(k)
+				if big * x.basis.x.length() >= SMALL:
+					_piece(n, i, m, s, x, tint * mm.get_instance_color(k) if mm.use_colors and m is BaseMaterial3D and m.vertex_color_use_as_albedo else tint, k)
+
+func _paint_on(n: GeometryInstance3D, i: int) -> Material:
+	if n.material_override != null:
+		return n.material_override
+	return n.get_active_material(i) if n is MeshInstance3D else n.multimesh.mesh.surface_get_material(i)
+
+## what the tracer does not light itself (glass, water, smoke) goes on being lit by every lamp as before
+func _keep_lamps(n: GeometryInstance3D) -> void:
+	RenderingServer.instance_set_layer_mask(n.get_instance(), n.layers | UNMAPPED)
+	var p := Piece.new()
+	p.node = n
+	_pieces.append(p)
+
+func _piece(n: GeometryInstance3D, i: int, m: Material, s: Dictionary, x: Transform3D, tint: Color, k: int) -> void:
+	if _free.is_empty() and _top >= MOST:
+		return
+	var at: int = _free.pop_back() if not _free.is_empty() else _top
+	_top = maxi(_top, at + 1)
+	var rt := RDAccelerationStructureInstance.new()
+	rt.blas = s.blas
+	rt.transform = x
+	rt.id = at
+	rt.mask = (1 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else 0) | (2 if n.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0)
+	rt.flags = RenderingDevice.ACCELERATION_STRUCTURE_INSTANCE_TRIANGLE_FACING_CULL_DISABLE_BIT
+	if s.cut and ranges.size() > 1:
+		rt.hit_sbt_range = ranges[1]
+	elif not ranges.is_empty():
+		rt.hit_sbt_range = ranges[0]
+	var p := Piece.new()
+	p.node = n
+	p.i = i
+	p.at = at
+	p.mm = k
+	p.xf = n.global_transform
+	p.seen = _shown(n)
+	p.mat = m
+	p.rt = rt
+	p.cut = s.cut
+	_pieces.append(p)
+	_write(at, s, _material(m), tint)
+	if k < 0 and m is ShaderMaterial and m.shader != null and PANES.has(m.shader.resource_path.get_file()):
+		_pane(n, m)
+	elif k < 0 and m is BaseMaterial3D and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and not s.cut and (x * n.mesh.get_aabb()).size.length() > 6.0:
+		_mat_bytes.encode_float(_mats[m] * 80 + 28, 1.0 + SKY)      # the view beyond a window: daylight comes from it
+		_mats_dirty = true
+	_dirty = true
+
+var _free := []
+var _top := 0
+func _write(at: int, s: Dictionary, mat: int, tint: Color) -> void:
+	var o := at * 32
+	_inst_bytes.encode_u32(o, s.first_index)
+	_inst_bytes.encode_u32(o + 4, s.first_vertex)
+	_inst_bytes.encode_u32(o + 8, mat)
+	_inst_bytes.encode_float(o + 12, s.density)
+	var c := tint.srgb_to_linear()
+	_inst_bytes.encode_float(o + 16, c.r)
+	_inst_bytes.encode_float(o + 20, c.g)
+	_inst_bytes.encode_float(o + 24, c.b)
+	_inst_bytes.encode_float(o + 28, 1.0)
+	_insts_dirty = Vector2i(mini(_insts_dirty.x, o), maxi(_insts_dirty.y, o + 32))
+
+func _shown(n: Node3D) -> bool:
+	return n.is_visible_in_tree() and not n.has_meta("joined_up") and (not n is GeometryInstance3D or n.transparency < 0.6)
+
+## one surface of a mesh, as the ray hardware wants it
+func _surface(mesh: Mesh, i: int, cut: bool) -> Dictionary:
+	var key := [mesh, i, cut]
+	if _surfaces.has(key):
+		return _surfaces[key]
+	_surfaces[key] = {}
+	var a := mesh.surface_get_arrays(i)
+	if a.is_empty() or a[Mesh.ARRAY_VERTEX] == null or a[Mesh.ARRAY_NORMAL] == null:
+		return {}
+	var s := _shape(a, cut, false)
+	_surfaces[key] = s
+	return s
+
+func _shape(a: Array, cut: bool, moves: bool) -> Dictionary:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var ix = a[Mesh.ARRAY_INDEX]
+	if ix == null or ix.is_empty():
+		ix = PackedInt32Array(range(v.size() - v.size() % 3))
+	if v.size() < 3 or ix.size() < 3 or n.size() != v.size():
+		return {}
+	var uv = a[Mesh.ARRAY_TEX_UV]
+	if uv == null or uv.size() != v.size():
+		uv = PackedVector2Array()
+		uv.resize(v.size())
+	var vb := v.to_byte_array()
+	var ib: PackedByteArray = ix.to_byte_array()
+	var vbuf := rd.vertex_buffer_create(vb.size(), vb, RenderingDevice.BUFFER_CREATION_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT | RenderingDevice.BUFFER_CREATION_DEVICE_ADDRESS_BIT | (RenderingDevice.BUFFER_CREATION_AS_STORAGE_BIT if moves else 0))
+	var ibuf := rd.index_buffer_create(ix.size(), RenderingDevice.INDEX_BUFFER_FORMAT_UINT32, ib, false, RenderingDevice.BUFFER_CREATION_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT | RenderingDevice.BUFFER_CREATION_DEVICE_ADDRESS_BIT)
+	var g := RDAccelerationStructureGeometry.new()
+	g.vertex_buffer = vbuf
+	g.vertex_count = v.size()
+	g.vertex_stride = 12
+	g.vertex_format = RenderingDevice.DATA_FORMAT_R32G32B32_SFLOAT
+	g.index_buffer = ibuf
+	g.index_count = ix.size()
+	g.flags = 0 if cut else RenderingDevice.ACCELERATION_STRUCTURE_GEOMETRY_OPAQUE_BIT
+	var blas := rd.blas_create([g], RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_BUILD_BIT if moves else RenderingDevice.ACCELERATION_STRUCTURE_PREFER_FAST_TRACE_BIT)
+	_owned.append_array([vbuf, ibuf, blas])
+	rd.blas_build(blas)
+	var s := {"blas": blas, "vbuf": vbuf, "first_index": _indices, "first_vertex": _verts, "density": _density(v, uv, ix), "cut": cut, "tint": null, "verts": v.size()}
+	_put("index", ib)
+	_put("norm", n.to_byte_array())
+	_put("uv", uv.to_byte_array())
+	_indices += ix.size()
+	_verts += v.size()
+	var col = a[Mesh.ARRAY_COLOR]
+	if col != null and col.size() == v.size():
+		var c := Color(0, 0, 0)
+		var step := maxi(1, v.size() / 64)
+		var k := 0.0
+		for j in range(0, col.size(), step):
+			c += col[j]
+			k += 1.0
+		s.tint = Color(c.r / k, c.g / k, c.b / k)
+	return s
+
+## how many times a picture laid on this surface repeats in a metre: from a handful of its triangles
+func _density(v: PackedVector3Array, uv: PackedVector2Array, ix: PackedInt32Array) -> float:
+	var world := 0.0
+	var pic := 0.0
+	var tris := ix.size() / 3
+	for t in range(0, tris, maxi(1, tris / 12)):
+		var a := ix[t * 3]
+		var b := ix[t * 3 + 1]
+		var c := ix[t * 3 + 2]
+		world += (v[b] - v[a]).cross(v[c] - v[a]).length()
+		pic += absf((uv[b] - uv[a]).cross(uv[c] - uv[a]))
+	return sqrt(pic / world) if world > 1e-9 else 1.0
+
+# ---------------------------------------------------------------- what it is made of
+func _material(m: Material) -> int:
+	if _mats.has(m):
+		return _mats[m]
+	var at := _mats.size()
+	_mats[m] = at
+	_mat_bytes.resize((at + 1) * 80)
+	_describe(at, m)
+	return at
+
+func _describe(at: int, m: Material) -> void:
+	var d := Paint.describe(m)
+	if PANES.has(d.get("view", "")):
+		_pane_mats.append([at, d.get("bright", 1.0), m])
+		d.glow = _sky_now() * d.get("bright", 1.0)
+	_floats(at * 80, [d.albedo.r, d.albedo.g, d.albedo.b, d.cut, d.glow.r, d.glow.g, d.glow.b, 1.0 + SKY if PANES.has(d.get("view", "")) else 0.0,
+		d.scale.x, d.scale.y, d.scale.z, 1.0 if d.around else 0.0, d.offset.x, d.offset.y, d.offset.z, 0.0])
+	_mat_bytes.encode_s32(at * 80 + 64, _picture(d.pic))
+	_mat_bytes.encode_s32(at * 80 + 68, _picture(d.glow_pic))
+	_mats_dirty = true
+
+func _floats(o: int, list: Array) -> void:
+	for i in list.size():
+		_mat_bytes.encode_float(o + i * 4, list[i])
+
+func _picture(t: Texture2D) -> int:
+	if t == null:
+		return -1
+	if _pics.has(t):
+		return _pics[t]
+	_pics[t] = -1
+	if pictures.size() < TEX:
+		var r := RenderingServer.texture_get_rd_texture(t.get_rid(), true)
+		if r.is_valid():
+			_pics[t] = pictures.size()
+			pictures.append(r)
+			stamp += 1
+	return _pics[t]
+
+## the sky beyond the glass, as light: the same hour and weather as the windows show
+func _sky_now() -> Color:
+	var w: Dictionary = WindowLight.asks(float(CastleTime.at(room).get("hour", 12.0)), RainyDay.raining())
+	return (w.colour as Color).srgb_to_linear() * (float(w.energy) * 0.55 + 0.02)
+
+func _panes(dt: float) -> void:
+	_pane_wait -= dt
+	if _pane_wait > 0.0 or _pane_mats.is_empty():
+		return
+	_pane_wait = 2.0
+	var c := _sky_now()
+	for p in _pane_mats:
+		_floats(p[0] * 80 + 16, [c.r * p[1], c.g * p[1], c.b * p[1]])
+	_mats_dirty = true
+
+# ---------------------------------------------------------------- windows
+## a flat pane is a lamp too: [its node, its half sides, its area, its middle, what it is made of]
+var _windows := []
+## rain or glass painted on a pane, standing upright, with the view outside behind it
+func _clear_pane(m: Material) -> bool:
+	return m is BaseMaterial3D and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and m.blend_mode == BaseMaterial3D.BLEND_MODE_MIX and m.albedo_texture != null and m.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED
+
+func _pane(n: MeshInstance3D, m: Material) -> void:
+	var b := n.mesh.get_aabb()
+	var x := n.global_transform
+	var sides := [x.basis.x * b.size.x * 0.5, x.basis.y * b.size.y * 0.5, x.basis.z * b.size.z * 0.5]
+	sides.sort_custom(func(s, t): return s.length_squared() > t.length_squared())
+	var area: float = sides[0].length() * sides[1].length() * 4.0
+	if area > 40.0 or area < 0.05 or sides[2].length() > 0.25 * sides[1].length():
+		return      # a whole sky, or something round: rays find those by themselves
+	if m is BaseMaterial3D and (sides[1].length() < 0.4 or absf(sides[0].cross(sides[1]).normalized().y) > 0.3):
+		return      # (a mark on a floor, a label)
+	_windows.append([n, sides[0], sides[1], area, x * b.get_center(), m])
+	_windows.sort_custom(func(s, t): return s[3] > t[3])
+	for i in _windows.size():
+		if _mats.has(_windows[i][5]):
+			_mat_bytes.encode_float(_mats[_windows[i][5]] * 80 + 28, 1.0 if i < WINDOWS else 1.0 + SKY)
+	_mats_dirty = true
+
+func _window_lamps(b: PackedFloat32Array) -> int:
+	var n := 0
+	var c := _sky_now() * SKY
+	for w in _windows.slice(0, WINDOWS):
+		if not is_instance_valid(w[0]) or not w[0].is_visible_in_tree():
+			continue
+		var k := 1.0
+		for m in _pane_mats:
+			if m[2] == w[5]:
+				k = m[1]
+		b.append_array([w[4].x, w[4].y, w[4].z, w[3], c.r * k, c.g * k, c.b * k, 3.0, w[1].x, w[1].y, w[1].z, 0.0, w[2].x, w[2].y, w[2].z, 0.06])
+		n += 1
+	return n
+
+# ---------------------------------------------------------------- lamps
+func _lamps() -> void:
+	var b := PackedFloat32Array()
+	var n := _window_lamps(b)
+	var cam := room.get_viewport().get_camera_3d()
+	var eye := cam.global_position if cam != null else Vector3.ZERO
+	for l in _lights:
+		if n >= LAMPS:
+			break
+		if not is_instance_valid(l) or not l.is_inside_tree():
+			continue
+		var mapped: bool = l.shadow_enabled
+		if l is DirectionalLight3D and not mapped:
+			continue      # a fill with no shadow: it has no place in a real room, and Godot goes on adding it
+		if mapped == _took.has(l):      # one with no shadow map is the tracer's: Godot keeps it only for glass, smoke and water
+			if mapped:
+				l.light_cull_mask = _took[l]
+				_took.erase(l)
+			else:
+				_took[l] = l.light_cull_mask
+				l.light_cull_mask = UNMAPPED
+		if not l.is_visible_in_tree() or l.light_energy <= 0.001 or l.is_in_group("fake_bounce"):
+			continue
+		var c: Color = l.light_color.srgb_to_linear() * l.light_energy
+		var at: Vector3 = l.global_position
+		var dir: Vector3 = -l.global_basis.z.normalized()
+		if l is DirectionalLight3D:
+			b.append_array([at.x, at.y, at.z, 1e6, c.r, c.g, c.b, 2.0, dir.x, dir.y, dir.z, 0.0, 0.0, 0.0, 0.0, -0.01])
+		else:
+			var far: float = l.omni_range if l is OmniLight3D else l.spot_range
+			if at.distance_to(eye) > far + 40.0:
+				continue
+			b.append_array([at.x, at.y, at.z, far, c.r, c.g, c.b, 0.0 if l is OmniLight3D else 1.0, dir.x, dir.y, dir.z, -1.0 if l is OmniLight3D else cos(deg_to_rad(l.spot_angle)),
+				l.omni_attenuation if l is OmniLight3D else l.spot_attenuation, 1.0 if l is OmniLight3D else l.spot_angle_attenuation, maxf(l.light_size, 0.035), -0.08 if mapped else 0.3])
+		n += 1
+	lamp_count = n
+	if n > 0:
+		rd.buffer_update(lamp_buf, 0, b.size() * 4, b.to_byte_array())
+
+# ---------------------------------------------------------------- keeping up
+func _watch() -> void:
+	for p in _hot.keys():
+		_hot[p] -= 1
+		if _hot[p] <= 0 or not _check(p):
+			_hot.erase(p)
+	for k in mini(LOOK, _pieces.size()):
+		_at = (_at + 1) % _pieces.size()
+		if not _check(_pieces[_at]):
+			_at -= 1
+			if _pieces.is_empty():
+				break
+
+func _check(p: Piece) -> bool:
+	var n := p.node
+	if not is_instance_valid(n) or not n.is_inside_tree():
+		_drop(p)
+		return false
+	if p.at < 0:
+		return true
+	var s := _shown(n)
+	if s != p.seen:
+		p.seen = s
+		_dirty = true
+	if not s:
+		return true
+	if n.global_transform != p.xf:
+		if p.mm >= 0:
+			p.rt.transform = n.global_transform * n.multimesh.get_instance_transform(p.mm)
+		else:
+			p.rt.transform = n.global_transform
+			_hot[p] = 30
+		p.xf = n.global_transform
+		_dirty = true
+	if p.mm <= 0:
+		var m := _paint_on(n, p.i)
+		if m != p.mat or Paint.slipped(m):
+			Paint.take(m)
+			p.mat = m
+			_inst_bytes.encode_u32(p.at * 32 + 8, _material(m))
+			_insts_dirty = Vector2i(mini(_insts_dirty.x, p.at * 32), maxi(_insts_dirty.y, p.at * 32 + 32))
+	return true
+
+func _drop(p: Piece) -> void:
+	_pieces.erase(p)
+	_known.erase(p.node)
+	if p.at >= 0:
+		_free.append(p.at)
+		_dirty = true
+
+func _build() -> void:
+	var list: Array[RDAccelerationStructureInstance] = []
+	for p in _pieces:
+		if p.at >= 0 and p.seen:
+			list.append(p.rt)
+	rd.tlas_build(tlas, list)
+	_dirty = false
+
+# ---------------------------------------------------------------- the graphics card's copies
+func _buffer(n: String, bytes: int) -> void:
+	_caps[n] = bytes
+	var r := rd.storage_buffer_create(bytes)
+	_owned.push_front(r)
+	set({"insts": "insts_buf", "mats": "mats_buf", "index": "index_buf", "norm": "norm_buf", "uv": "uv_buf", "lamps": "lamp_buf"}[n], r)
+	stamp += 1
+
+func _put(n: String, bytes: PackedByteArray) -> void:
+	var need: int = _used[n] + bytes.size()
+	if need > _caps[n]:
+		var old: RID = get(n + "_buf")
+		_buffer(n, maxi(need, _caps[n] * 2))
+		rd.buffer_copy(old, get(n + "_buf"), 0, 0, _used[n])
+		_owned.erase(old)
+		rd.free_rid(old)
+	rd.buffer_update(get(n + "_buf"), _used[n], bytes.size(), bytes)
+	_used[n] = need
+
+func _send() -> void:
+	if _insts_dirty.y > _insts_dirty.x:
+		rd.buffer_update(insts_buf, _insts_dirty.x, _insts_dirty.y - _insts_dirty.x, _inst_bytes.slice(_insts_dirty.x, _insts_dirty.y))
+		_insts_dirty = Vector2i(1 << 30, 0)
+	if _mats_dirty:
+		if _mat_bytes.size() > _caps.mats:
+			var old := mats_buf
+			_buffer("mats", _mat_bytes.size() * 2)
+			_owned.erase(old)
+			rd.free_rid(old)
+		rd.buffer_update(mats_buf, 0, _mat_bytes.size(), _mat_bytes)
+		_mats_dirty = false
+
+# ---------------------------------------------------------------- people
+## somebody, one mesh of theirs: {node, bones: Skeleton3D, which: [bone], rest: [Transform3D], pose: RID, parts: [{s: _shape, sets: RID}], rts}
+const POSES := 3                # meshes posed anew each frame, in turn
+var _skin_shader: RID
+var _skin_pipe: RID
+var _next := 0
+
+func _person(n: MeshInstance3D) -> void:
+	var sk := n.get_node(n.skeleton) as Skeleton3D
+	if not _skin_shader.is_valid():
+		var f: RDShaderFile = load("res://shaders/path/skin.glsl")
+		_skin_shader = rd.shader_create_from_spirv(f.get_spirv())
+		_skin_pipe = rd.compute_pipeline_create(_skin_shader)
+		_owned.push_front(_skin_shader)
+		_owned.append(_skin_pipe)
+	var who := {"node": n, "bones": sk, "which": PackedInt32Array(), "rest": [], "parts": [], "seen": _shown(n), "set_stamp": -1}
+	for i in n.skin.get_bind_count():
+		var b := n.skin.get_bind_bone(i)
+		if b < 0:
+			b = sk.find_bone(n.skin.get_bind_name(i))
+		who.which.append(maxi(b, 0))
+		who.rest.append(n.skin.get_bind_pose(i))
+	who.pose = rd.storage_buffer_create(maxi(1, who.which.size()) * 48)
+	_owned.append(who.pose)
+	for i in n.mesh.get_surface_count():
+		var m := _paint_on(n, i)
+		if not Paint.take(m):
+			_keep_lamps(n)
+		if not Paint.solid(m) or _top >= MOST:
+			continue
+		var a := n.mesh.surface_get_arrays(i)
+		if a[Mesh.ARRAY_BONES] == null or a[Mesh.ARRAY_WEIGHTS] == null or a[Mesh.ARRAY_NORMAL] == null:
+			continue
+		var s := _shape(a, Paint.cut(m), true)
+		if s.is_empty():
+			continue
+		var still: PackedByteArray = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array()
+		still.append_array((a[Mesh.ARRAY_NORMAL] as PackedVector3Array).to_byte_array())
+		var bb: PackedByteArray = a[Mesh.ARRAY_BONES].to_byte_array()
+		var wb: PackedByteArray = PackedFloat32Array(a[Mesh.ARRAY_WEIGHTS]).to_byte_array()
+		s.rest = rd.storage_buffer_create(still.size(), still)
+		s.bones = rd.storage_buffer_create(bb.size(), bb)
+		s.weights = rd.storage_buffer_create(wb.size(), wb)
+		s.each = a[Mesh.ARRAY_BONES].size() / int(s.verts)
+		_owned.append_array([s.rest, s.bones, s.weights])
+		_piece(n, i, m, s, n.global_transform, Color.WHITE, -1)
+		who.parts.append(s)
+	if not who.parts.is_empty():
+		people.append(who)
+		_pose(who)
+
+func _people() -> void:
+	for k in mini(POSES, people.size()):
+		_next = (_next + 1) % people.size()
+		var who: Dictionary = people[_next]
+		if not is_instance_valid(who.node) or not is_instance_valid(who.bones):
+			people.remove_at(_next)
+			if people.is_empty():
+				break
+			continue
+		if _shown(who.node):
+			_pose(who)
+
+func _pose(who: Dictionary) -> void:
+	var f := PackedFloat32Array()
+	var sk: Skeleton3D = who.bones
+	for i in who.which.size():
+		var x: Transform3D = sk.get_bone_global_pose(who.which[i]) * who.rest[i]
+		f.append_array([x.basis.x.x, x.basis.y.x, x.basis.z.x, x.origin.x, x.basis.x.y, x.basis.y.y, x.basis.z.y, x.origin.y, x.basis.x.z, x.basis.y.z, x.basis.z.z, x.origin.z])
+	rd.buffer_update(who.pose, 0, f.size() * 4, f.to_byte_array())
+	var c := rd.compute_list_begin()
+	rd.compute_list_bind_compute_pipeline(c, _skin_pipe)
+	for s in who.parts:
+		var us := []
+		var list := [s.rest, s.bones, s.weights, who.pose, s.vbuf, norm_buf]
+		for i in list.size():
+			var u := RDUniform.new()
+			u.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
+			u.binding = i
+			u.add_id(list[i])
+			us.append(u)
+		rd.compute_list_bind_uniform_set(c, UniformSetCacheRD.get_cache(_skin_shader, 0, us), 0)
+		rd.compute_list_set_push_constant(c, PackedInt32Array([s.verts, s.each, s.first_vertex, int(s.verts) * 3]).to_byte_array(), 16)
+		rd.compute_list_dispatch(c, ceili(int(s.verts) / 64.0), 1, 1)
+	rd.compute_list_end()
+	for s in who.parts:
+		rd.blas_build(s.blas)
+	_dirty = true

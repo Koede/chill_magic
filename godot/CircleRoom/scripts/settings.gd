@@ -23,6 +23,7 @@ func _enter_tree() -> void:
 	get_tree().node_added.connect(_route)
 
 func _ready() -> void:
+	add_child(load("res://scripts/render_look.gd").new())      # how finely the picture is made, up to path tracing
 	get_viewport().size_changed.connect(refresh_view)      # a wider or narrower window changes how far the sides may reach
 	for n in ["Ambience", "Music"]:      # how far each is faded while you go through a door (arrived, hush_music)
 		faders[n] = AudioEffectAmplify.new()
@@ -34,6 +35,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():      # for the camera checks, for this run only (never saved)
 		if a.begins_with("--fov="):
 			values.fov = clampf(a.trim_prefix("--fov=").to_float(), 50.0, 95.0)
+		elif a.begins_with("--look="):
+			values.quality = clampi(a.trim_prefix("--look=").to_int(), 0, 3)
 		elif a == "--nolimitsides":
 			values.limit_sides = false
 	for k in BUSES:
