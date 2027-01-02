@@ -150,7 +150,7 @@ const TUNE := {"tower": {"exposure": 0.8, "light": 1.0, "ambient": 1.0},
 
 ## Rooms that washed to flat cream or sank to black (seen turning round in them, 25 Dec). Only for rooms with no moods: their
 ## exposure is otherwise the tone mapper's plain 1.0, since nothing ever applies data.start or the kit's to them.
-const ROOM_EXPOSURE := {"attic": 1.0, "pillar-hall": 1.25, "library-restricted": 1.35, "bindery": 0.8, "copyists-chute": 1.9, "dungeon-archive": 1.8, "portrait-hall": 0.95}
+const ROOM_EXPOSURE := {"attic": 1.0, "library-balcony": 2.0, "tide-cistern": 1.8, "pillar-hall": 1.25, "library-restricted": 1.35, "bindery": 0.8, "copyists-chute": 1.9, "dungeon-archive": 1.8, "portrait-hall": 0.95}
 
 const LightLook := preload("res://scripts/light_look.gd")      # the film, the fill and the air
 ## the generated rooms' lamps were made to fall off gently (0.8), which lit a room as evenly as an office: nearer a flame's
@@ -357,6 +357,9 @@ func _ready() -> void:
 	extras.add_child(keep)
 	keep.setup(self)
 	_daylight()
+	var real: Node = load("res://scripts/real_furniture.gd").new()      # scanned chairs and turned globes in place of the boxes
+	add_child(real)
+	real.setup(self, id)
 	var fewer: Node = load("res://scripts/fewer_draws.gd").new()      # the lived-in pass's hundreds of boxes, drawn as a few big meshes
 	add_child(fewer)
 	fewer.setup(self)

@@ -11,7 +11,7 @@ extends Node
 const WindowSky := preload("res://scripts/window_sky.gd")
 
 const EV := 1.3              # ACES to AgX: middle grey lands where it did
-const FILLS := {"sunlit": 0.3, "library": 0.6, "tower": 0.5, "court": 0.6, "entrance-hall": 0.85}      # the hand-made rooms have their own sun and lamps
+const FILLS := {"sunlit": 0.3, "library": 0.6, "tower": 0.5, "court": 0.6, "library-balcony": 1.0, "entrance-hall": 0.85}      # the hand-made rooms have their own sun and lamps
 const FILL := 0.5           # how much of the old flat ambient is kept as fill
 const BOUNCE := "fake_bounce"      # group: lights that stand in for bounced light (a real GI can put them out)
 

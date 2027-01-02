@@ -5,6 +5,7 @@ extends Node
 ## lute) is made again here in the castle's own materials, and the still pieces are drawn together. Everything else
 ## plays back from the export.
 
+const Furniture := preload("res://scripts/real_furniture.gd")
 const Castle := preload("res://scripts/castle.gd")
 const Hall := preload("res://scripts/wing_entrance_hall.gd")      # the same hours and weathers outside its windows
 const HEARTH := 8
@@ -242,12 +243,9 @@ func mood(id: String) -> void:
 		l.set_meta("energy", l.light_energy)
 	drips.volume_db = {"drizzle": -17.0, "rain": -13.0, "storm": -10.0}.get(id, -22.0)
 
-# --- the chairs: ladder-backs in the hall's own oak, in place of the web's twelve sticks each
+# --- the chairs: tall carved ones with pointed tracery (a scan: real_furniture.gd), in place of the web's twelve sticks each
 
 func _chairs() -> void:
-	var dark := Castle.mat("dark")
-	var seat := Castle.mat("oak")
-	var parts := _chair(dark, seat)
 	for name_ in room.data.named.chairs:
 		var g: Node3D = room.nodes[name_]
 		var heart: MeshInstance3D = null
@@ -256,39 +254,16 @@ func _chairs() -> void:
 				heart = c
 			elif c is MeshInstance3D:
 				c.visible = false
-		for p in parts:
-			var i := Castle.part(g, p[0], p[1])
-			i.transform = p[2]
+		g.add_child(Furniture.chair("hall_chair", 0.0))
 		var at := g.global_position
 		chairs.append({"x": at.x, "z": at.z, "side": 0 if at.z < 4.0 else 1})
-		if heart != null:      # carved in the top rail, seen from behind and from your seat
-			heart.position = Vector3(0, 0.9, -0.226)
+		if heart != null:      # carved in the middle of the tracery, seen from behind and from your seat
+			heart.position = Vector3(0, 0.9, -0.188)
+			var front := heart.duplicate()
+			g.add_child(front)
+			front.position.z = -0.173
 	for i in chairs.size():
 		chairs[i]["heart"] = i == HEART
-
-## [mesh, material, where] for one chair, its back at -z
-func _chair(frame: Material, seat: Material) -> Array:
-	var out := []
-	var at := func(x: float, y: float, z: float) -> Transform3D: return Transform3D(Basis(), Vector3(x, y, z))
-	# no faces where none can be seen: the legs' feet are on the floor and the front pair's heads are in the seat
-	var leg := Castle.lathe([Vector2(0.016, 0), Vector2(0.022, 0.05), Vector2(0.018, 0.09), Vector2(0.023, 0.2), Vector2(0.017, 0.38), Vector2(0.022, 0.41), Vector2(0.022, 0.446)], 12)
-	var post := Castle.lathe([Vector2(0.017, 0), Vector2(0.023, 0.06), Vector2(0.021, 0.45), Vector2(0.019, 0.98), Vector2(0.013, 1.0), Vector2(0.024, 1.022), Vector2(0.016, 1.045), Vector2(0, 1.052)], 12)
-	for x in [-0.19, 0.19]:
-		out.append([leg, frame, at.call(x, 0.0, 0.19)])
-		out.append([post, frame, at.call(x, 0.0, -0.2)])
-	var rush: ArrayMesh = load("res://scripts/wing_mend.gd").rounded_box(AABB(Vector3(-0.23, 0.442, -0.205), Vector3(0.46, 0.05, 0.43)), 0.02)
-	out.append([rush, seat, Transform3D()])
-	# three rails bowed to the back, standing tall and thin
-	for r in [[0.625, 2.0], [0.755, 2.2], [0.9, 2.8]]:
-		var bow := PackedVector3Array()
-		for k in 8:
-			var u := k / 3.5 - 1.0
-			bow.append(Vector3(u * 0.18, 0, -0.2 - 0.018 * (1.0 - u * u)))
-		out.append([_open_tube(bow, 0.012, 10), frame, Transform3D(Basis.from_scale(Vector3(1, r[1], 1)), Vector3(0, r[0], 0))])
-	for s in [[Vector3(-0.19, 0.16, 0.19), Vector3(0.19, 0.16, 0.19)], [Vector3(-0.19, 0.2, -0.2), Vector3(0.19, 0.2, -0.2)],
-			[Vector3(-0.19, 0.13, -0.2), Vector3(-0.19, 0.13, 0.19)], [Vector3(0.19, 0.13, -0.2), Vector3(0.19, 0.13, 0.19)]]:
-		out.append([_open_tube(PackedVector3Array([s[0], s[1]]), 0.011, 8), frame, Transform3D()])
-	return out
 
 ## Castle.tube without its two end caps, for rods whose ends are buried in what they join
 func _open_tube(points: PackedVector3Array, r: float, sides: int) -> ArrayMesh:
@@ -939,7 +914,7 @@ func _draw_together() -> void:
 		moving[n] = true
 	var still := []
 	for m in room.find_children("*", "MeshInstance3D", true, false):
-		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft"):
+		if m.mesh == null or not m.is_visible_in_tree() or m.has_meta("soft") or m.has_meta("scan"):      # (the carved chairs are one mesh drawn 24 times, coarser as they stand farther off: joined, they would lose both)
 			continue
 		var at: Node = m
 		var stays := true
@@ -977,7 +952,7 @@ func _process(dt: float) -> void:
 	if heart_in > 0.0:
 		heart_in -= dt
 		if heart_in <= 0.0:
-			_discover("Someone carved a small heart into the back of this chair, long ago.", "The ladder-back chair with a carved heart.")
+			_discover("Someone carved a small heart into the back of this chair, long ago.", "The tall chair with a carved heart.")
 	_float(dt)
 	_light_hall()
 	_play(dt)
@@ -998,7 +973,7 @@ func _process(dt: float) -> void:
 func check(c: Node) -> void:
 	CastleTime.set_hour(room, 21.0, false)      # evening, held: the castle clock (rhythm.gd) dims and lights the candles by the hour
 	await c.wait(3.0)
-	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 4, "%d pieces into %d" % [before, after])
+	c.ok("the still pieces are drawn together", before > 600 and after > 0 and after < before / 3, "%d pieces into %d" % [before, after])
 	# the hall's own build, and what the castle lays in it since (found things, little collectibles, the polish layer's floor things, doors, the hidden ways, the season's decorations), each to its budget
 	var ours := [0, 0]
 	var laid := [0, 0]
@@ -1011,7 +986,7 @@ func check(c: Node) -> void:
 		var which: Array = laid if str(top.name) in ["DiscoverThings", "Polish", "TrinketThings", "FewerDraws", "Season"] or str(top.name).begins_with("door") or str(top.name).begins_with("Way ") else ours
 		which[0] += 1
 		which[1] += m.mesh.get_faces().size() / 3
-	c.ok("the room is within what a frame can draw", ours[0] < 340 and ours[1] < 100000, "%d meshes, %d triangles" % ours)
+	c.ok("the room is within what a frame can draw", ours[0] < 340 and ours[1] < 150000, "%d meshes, %d triangles" % ours)
 	c.ok("and so is what the castle lays in it", laid[0] < 300 and laid[1] < 40000, "%d meshes, %d triangles" % laid)
 	c.ok("the hearth burns with flames while it is lit", tongues.size() == 2 and (not str(room.labels[HEARTH]).begins_with("bank") or tongues[0].visible and blaze > 0.9), [blaze, room.labels[HEARTH]])
 	c.ok("a floating candle's flame is a candle flame's size", floaters.all(func(f): return f.size.y > 0.1 and f.size.y < 0.3), floaters[0].size)
