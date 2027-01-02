@@ -526,8 +526,14 @@ func _puffs(amount: int, life: float, size: float, colour: Color, box: Vector3, 
 	pm.color_ramp = ramp
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * size
-	var m := Soft.material(colour)
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var m := ShaderMaterial.new()      # big ones are lit vapour, small ones specks with a glint in them
+	m.shader = preload("res://shaders/magic_vapour.gdshader") if size > 0.1 else preload("res://shaders/magic_mote.gdshader")
+	if size > 0.1:
+		m.set_shader_parameter("tint", colour)
+	else:
+		quad.size *= 1.5
+		m.set_shader_parameter("tint", Color(colour, 1.0))
+		m.set_shader_parameter("power", 1.6)
 	quad.material = m
 	var p := GPUParticles3D.new()
 	p.process_material = pm
