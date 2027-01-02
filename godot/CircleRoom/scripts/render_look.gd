@@ -6,7 +6,7 @@ extends Node
 ##   Ultra     path tracing on the card's ray hardware (path_light.gd): every bounce, shadow and reflection followed.
 ##             Where the card cannot, Ultra is High with every one of those at its finest.
 ## Smaller drawing ("upscale" in the settings) is brought back to full size by FSR 2, which smooths edges too.
-## Check: `-- --look=3` picks a level for one run.
+## Check: `-- --look=3` picks a level for one run; `-- --looktest` times and photographs every level (look_check.gd).
 
 const PATH_LIGHT := "res://scripts/path_light.gd"      # (loaded only where the card can trace: the web build does not know the names in them)
 const PATH_SCENE := "res://scripts/path_scene.gd"
@@ -40,6 +40,8 @@ func _ready() -> void:
 	name = "RenderLook"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 1100
+	if "--looktest" in OS.get_cmdline_user_args():
+		add_child(load("res://scripts/look_check.gd").new())
 
 ## whether this card can follow rays in hardware
 static func traces() -> bool:
