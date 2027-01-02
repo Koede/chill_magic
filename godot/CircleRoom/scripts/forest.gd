@@ -484,6 +484,7 @@ func _apply(dt: float) -> void:
 	for m in [build.foliage, build.ground] + Bough.materials():
 		m.set_shader_parameter("wet", cur.wet)
 	for m in Bough.materials():
+		m.set_shader_parameter("cover", 0.0)      # (the garden's snow: the wood has none)
 		m.set_shader_parameter("glow_at_night", clampf(night * 1.2 + fog_k * 0.4, 0.0, 1.0))
 		m.set_shader_parameter("wind", 0.3 + 0.7 * cur.rain)
 		m.set_shader_parameter("gust", gust)

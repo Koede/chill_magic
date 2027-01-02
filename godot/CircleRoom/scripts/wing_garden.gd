@@ -73,6 +73,8 @@ func check(t: Node) -> void:
 static func dress(room: Node3D) -> void:
 	_cedars(room)
 	_thicket(room)
+	_lawn(room)
+	_ferns(room)
 	for e in room.data.instances:
 		var mmi := _copies(room, e.n)
 		if mmi == null:
@@ -117,6 +119,45 @@ static func _copies(room: Node3D, n: String) -> MultiMeshInstance3D:
 		if c is MultiMeshInstance3D:
 			return c
 	return null
+
+## the lawn: scanned moss and woodland litter in place of one painted green
+static func _lawn(room: Node3D) -> void:
+	for n in room.find_children("*", "MeshInstance3D", true, false):
+		var size: Vector3 = (n.global_transform * n.mesh.get_aabb()).size if n.mesh != null else Vector3.ZERO
+		if absf(size.x - 120.0) < 1.0 and absf(size.z - 120.0) < 1.0 and size.y < 0.1:
+			var m := StandardMaterial3D.new()
+			m.albedo_texture = load("res://model/forest/litter.jpg")
+			m.albedo_color = Color(0.52, 0.72, 0.5)
+			m.normal_enabled = true
+			m.normal_texture = load("res://model/forest/litter_nor.jpg")
+			m.roughness = 0.95
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			m.uv1_scale = Vector3.ONE * 0.4
+			n.material_override = m
+
+## the ferns: the web room fanned single fronds round one foot; each fan is one scanned fern now
+static func _ferns(room: Node3D) -> void:
+	for e in room.data.instances:
+		var old := _copies(room, e.n)
+		if int(e.count) != 261 or old == null:
+			continue
+		var feet := {}      # where a fan stands -> how long its fronds are
+		for i in old.multimesh.instance_count:
+			var x: Transform3D = old.multimesh.get_instance_transform(i)
+			var key := Vector3i((x.origin * 5.0).round())
+			if not feet.has(key):
+				feet[key] = [x.origin, 0.0]
+			feet[key][1] = maxf(feet[key][1], x.basis.z.length())
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Bough.scan("fern_a")
+		mm.instance_count = feet.size()
+		var k := 0
+		for f in feet.values():
+			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, k * 2.4).scaled(Vector3.ONE * f[1] * 0.85), f[0]))
+			k += 1
+		old.multimesh = mm
 
 ## a whole small fir in the unit box the web room's cone filled: each copy stretches it to its own height
 static func _far_fir() -> Mesh:
