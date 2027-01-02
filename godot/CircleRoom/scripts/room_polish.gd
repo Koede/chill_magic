@@ -553,7 +553,7 @@ func _life(f: Array) -> void:
 	match kind:
 		"flame": _flame(at, f[4] if f.size() > 4 else 0.6)
 		"motes": _particles(at, Vector3(f[4], f[5], f[6]), "motes")
-		"steam": _particles(at, Vector3(0.12, 0.05, 0.12), "steam")
+		"steam": _particles(at, Vector3(0.12, 0.05, 0.12), "steam") if id in ["laundry", "cove-hut", "bindery"] else _particles(at, Vector3(0.018, 0.004, 0.018), "cup")
 		"smoke": _particles(at, Vector3(0.15, 0.05, 0.15), "smoke")
 		"sparkle": _particles(at, Vector3(f[4], f[5], f[6]), "sparkle")
 		"leaves": _particles(at, Vector3(f[4], f[5], f[6]), "leaves")
@@ -659,6 +659,16 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			p.scale_amount_min = 0.6
 			p.scale_amount_max = 2.2
 			col = Color(0.95, 0.95, 0.97, 0.16)
+		"cup":      # a cup of tea, not a tub: a hand's breadth of it
+			q.size = Vector2(0.045, 0.06)
+			p.amount = 9
+			p.lifetime = 2.2
+			p.gravity = Vector3(0, 0.02, 0)
+			p.initial_velocity_min = 0.05
+			p.initial_velocity_max = 0.08
+			p.direction = Vector3(0, 1, 0)
+			p.spread = 7.0
+			p.scale_amount_max = 1.7
 		"smoke":
 			q.size = Vector2(0.22, 0.22)
 			p.amount = 30
@@ -726,6 +736,8 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			q.material = Soft.mote()
 		"steam":
 			q.material = Soft.puff(Color(0.92, 0.94, 0.97, 0.5), 0.9, 0.06, 0.03)
+		"cup":
+			q.material = Soft.puff(Color(0.92, 0.94, 0.97, 0.22), 0.9, 0.02, 0.02)
 		"smoke":
 			q.material = Soft.puff(Color(0.5, 0.49, 0.48, 0.45), 0.35, 0.1, 0.01)
 		"leaves":
@@ -742,7 +754,7 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			m.albedo_texture = _soft_dot()      # every speck is a soft round dot, never a square
 			q.material = m
 	p.mesh = q
-	if kind == "steam" or kind == "smoke":      # it leaves small and spreads as it climbs
+	if kind in ["steam", "cup", "smoke"]:      # it leaves small and spreads as it climbs
 		var grow := Curve.new()
 		grow.add_point(Vector2(0, 0.35))
 		grow.add_point(Vector2(1, 1))

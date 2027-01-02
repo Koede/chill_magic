@@ -1,0 +1,164 @@
+{
+ "body": {
+  "gender": 1.0,
+  "age": 0.97,
+  "muscle": 0.42,
+  "weight": 0.42,
+  "proportions": 0.6,
+  "height": 0.615,
+  "race": {
+   "asian": 0.0,
+   "caucasian": 1.0,
+   "african": 0.0
+  }
+ },
+ "shape": {
+  "mouth/mouth-angles-up": 0.75,
+  "eyes/*-eye-bag-incr": 0.5,
+  "ears/*-ear-scale-incr": 0.45,
+  "ears/*-ear-lobe-incr": 0.5,
+  "nose/nose-hump-incr": 0.35,
+  "head/head-oval": 0.4,
+  "cheek/*-cheek-bones-incr": 0.3,
+  "head/head-fat-decr": 0.25,
+  "mouth/mouth-laugh-lines-out": 0.3
+ },
+ "parts": [
+  [
+   "eyes",
+   "Eyes",
+   "eyes/high-poly/high-poly.mhclo"
+  ],
+  [
+   "brows",
+   "Eyebrows",
+   "eyebrows/eyebrow009/eyebrow009.mhclo"
+  ],
+  [
+   "lashes",
+   "Eyelashes",
+   "eyelashes/eyelashes02/eyelashes02.mhclo"
+  ],
+  [
+   "teeth",
+   "Teeth",
+   "teeth/teeth_shape02/teeth_shape02.mhclo"
+  ],
+  [
+   "suit",
+   "Clothes",
+   "clothes/male_elegantsuit01/male_elegantsuit01.mhclo"
+  ],
+  [
+   "shoes",
+   "Clothes",
+   "clothes/shoes01/shoes01.mhclo"
+  ]
+ ],
+ "faces": {
+  "Fcl_EYE_Close": {
+   "eye-*-closure": 1.0
+  },
+  "Fcl_MTH_A": {
+   "mouth-open": 0.55
+  },
+  "Fcl_MTH_I": {
+   "mouth-retraction": 0.5,
+   "mouth-open": 0.15
+  },
+  "Fcl_MTH_U": {
+   "mouth-pursing": 0.7,
+   "mouth-open": 0.1
+  },
+  "Fcl_MTH_E": {
+   "mouth-open": 0.3,
+   "mouth-retraction": 0.35
+  },
+  "Fcl_MTH_O": {
+   "mouth-open": 0.4,
+   "mouth-pursing": 0.5
+  },
+  "Fcl_MTH_Fun": {
+   "mouth-corner-puller": 0.6,
+   "eye-*-slit": 0.15
+  },
+  "Fcl_BRW_Surprised": {
+   "eyebrows-*-up": 0.7
+  }
+ },
+ "ground": [
+  "shoes"
+ ],
+ "skin": "skins/old_caucasian_male/old_lightskinned_male_diffuse.png",
+ "look": {
+  "eyes": {
+   "map": "eyes/materials/brown_eye.png",
+   "grey": 0.55,
+   "gamma": 0.72,
+   "mul": [
+    1,
+    0.95,
+    0.88
+   ]
+  },
+  "brows": {
+   "map": "eyebrows/eyebrow009/eyebrow009.png",
+   "grey": 1,
+   "mul": [
+    0.5,
+    0.49,
+    0.46
+   ],
+   "add": 0.42
+  },
+  "lashes": {
+   "map": "eyelashes/eyelashes02/eyelashes02.png",
+   "add": 0.25
+  },
+  "teeth": {
+   "map": "teeth/teeth_shape02/teeth.png"
+  },
+  "clothes": {
+   "suit": {
+    "map": "clothes/male_elegantsuit01/male_elegantsuit01_diffuse.png",
+    "tweed": [
+     0.33,
+     0.25,
+     0.17
+    ],
+    "rough": 0.95,
+    "keep": [
+     [
+      355,
+      70,
+      445,
+      190
+     ]
+    ],
+    "relief": 4
+   },
+   "shoes": {
+    "map": "clothes/shoes01/shoes01_diffuse.png",
+    "bump": "clothes/shoes01/shoes01_normal.png",
+    "rough": 0.4
+   }
+  },
+  "hair": {
+   "colour": [
+    0.8,
+    0.78,
+    0.74
+   ],
+   "count": 1150,
+   "top": 0.072,
+   "side": 0.036,
+   "part": -0.035,
+   "lift": 0.2,
+   "mess": 0.2,
+   "thick": 0.011,
+   "fall": 0.16,
+   "wide": 0.017
+  }
+ },
+ "skin_relief": 3.0
+}
