@@ -518,7 +518,10 @@ func _environment() -> void:
 	w.environment = env
 	add_child(w)
 	LightLook.watch(self, env)
-	LightLook.eye(w)
+	if data.kit == "court" or id == "greenhouse":      # half of what you see is sky: it must not close the eye to the ground
+		LightLook.eye(w, 0.3, 0.75, 1.1)
+	else:
+		LightLook.eye(w)
 
 func _apply_env(e: Dictionary) -> void:
 	env.tonemap_exposure = e.get("exposure", 1.0) * tune.exposure * LightLook.EV
@@ -598,6 +601,8 @@ func set_light(n: String, l: Dictionary) -> void:
 			energy *= extra.light_scale(n)
 		if style != null and not (light is DirectionalLight3D):
 			energy *= style.energy()
+		if light is DirectionalLight3D and data.kit == "court" and light.light_color.b < light.light_color.r * 1.1:
+			energy *= 3.0      # out of doors the sun is the light and the sky only fills its shadows
 		light.light_energy = energy
 		light.visible = energy > 0.001
 		light.set_meta("energy", energy)
@@ -634,6 +639,14 @@ func _ambient() -> void:
 		var dim := 1.0 if mood < 0 or data.moods[mood].env.get("exposure", 1.0) < 1.1 else 0.5
 		sum += Vector3(m.r, m.g, m.b) * 0.22 * dim
 	sum *= tune.ambient
+	if data.kit == "court":      # by day the sky fills the shadows and no more; by night it hardly does
+		var sun := 0.0
+		for n in lights:
+			if lights[n] is DirectionalLight3D and lights[n].light_color.b < lights[n].light_color.r * 1.1:
+				sun = maxf(sun, lights[n].light_energy)
+		var day := smoothstep(0.1, 2.5, sun)
+		sum *= lerpf(0.5, 0.7, day)
+		env.background_energy_multiplier = lerpf(0.6, 1.55, day)
 	if data.kit != "court":
 		sum *= Vector3(1.04, 1.0, 0.92)      # bounced light indoors a shade warmer, off the wood and the lamps
 	env.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()

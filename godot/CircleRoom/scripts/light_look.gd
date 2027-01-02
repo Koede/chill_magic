@@ -6,10 +6,9 @@ extends Node
 ##   watch(room, env)   the node: an indoor room's fill light comes from above and below (shaders/room_sky.gdshader) instead
 ##                      of the same from everywhere, taken from whatever the room, its style and the hour last asked of the
 ##                      ambient; and the room's air, which shows the sun coming in (volumetric fog, High quality only)
-## GI, reflections and smoothing are the renderer's own settings and are not set here. `--oldlight` is the room as it was.
+## GI, reflections and smoothing are the renderer's own settings and are not set here.
 
 const WindowSky := preload("res://scripts/window_sky.gd")
-const Slot := preload("res://scripts/slot.gd")
 
 const EV := 1.3              # ACES to AgX: middle grey lands where it did
 const FILLS := {"sunlit": 0.3, "library": 0.6, "tower": 0.5, "court": 0.6, "entrance-hall": 0.85}      # the hand-made rooms have their own sun and lamps
@@ -22,9 +21,6 @@ var sky_m: ShaderMaterial
 var fill := FILL
 var _had := Color(-1, 0, 0)
 var _ratio := [Vector3.ONE, Vector3.ONE]      # from above, from below, against the mean
-
-static func old(n: Node) -> bool:
-	return Slot.has(n, "--oldlight")
 
 static func film(e: Environment, warm := 0.35) -> void:
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
@@ -116,7 +112,7 @@ func _flames() -> void:
 		if m.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and m.mesh != null and m.mesh.get_surface_count() == 1:
 			for q in [m.get_active_material(0), m.mesh.surface_get_material(0)]:      # (its own too: frost or rain may be laid over it)
 				var p := q as BaseMaterial3D
-				if p != null and p.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and p.albedo_color.a < 0.75:
+				if p != null and p.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] and p.albedo_color.a < 0.75:
 					m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _hemi() -> void:
@@ -139,7 +135,7 @@ func _hemi() -> void:
 	_ratio = [Vector3.ONE * u, Vector3(1.06, 1.0, 0.9) * maxf(2.0 - u, 0.5)]
 
 func _air() -> void:
-	env.volumetric_fog_enabled = Settings.values.quality >= 2 and RenderingServer.get_current_rendering_method() == "forward_plus"
+	env.volumetric_fog_enabled = _thick()
 	env.volumetric_fog_density = 0.007
 	env.volumetric_fog_albedo = Color(0.95, 0.95, 0.95)
 	env.volumetric_fog_anisotropy = 0.55
@@ -148,8 +144,17 @@ func _air() -> void:
 	env.volumetric_fog_ambient_inject = 0.0
 	env.volumetric_fog_gi_inject = 0.0
 	env.volumetric_fog_sky_affect = 0.0
+	if env.background_mode == Environment.BG_SKY:      # out of doors: thinner, further, and the sky is in it
+		env.volumetric_fog_density = 0.004
+		env.volumetric_fog_length = 72.0
+		env.volumetric_fog_ambient_inject = 0.25
+
+func _thick() -> bool:
+	return Settings.values.quality >= 2 and RenderingServer.get_current_rendering_method() == "forward_plus"
 
 func _process(_dt: float) -> void:
+	if env.volumetric_fog_enabled != _thick():      # the picture quality was changed in the settings
+		env.volumetric_fog_enabled = _thick()
 	if sky_m == null:
 		return
 	var c := env.ambient_light_color
