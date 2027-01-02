@@ -124,7 +124,7 @@ static func _runner(parts: Node3D) -> void:
 	var w1 := 13.27
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var v := 0.0
+	var v := 0.0      # (the picture is half as wide as it is long, and the runner 0.94 m across)
 	var path := []      # [from, to, normal]
 	for i in 18:
 		var top := _top(i) + 0.005
@@ -136,12 +136,12 @@ static func _runner(parts: Node3D) -> void:
 	for p in path:
 		var len_: float = p[0].distance_to(p[1])
 		var c := [Vector3(w0, p[0].y, p[0].z), Vector3(w1, p[0].y, p[0].z), Vector3(w1, p[1].y, p[1].z), Vector3(w0, p[1].y, p[1].z)]
-		var uv := [Vector2(0, v), Vector2(1, v), Vector2(1, v + len_ / 0.6), Vector2(0, v + len_ / 0.6)]
+		var uv := [Vector2(0, v), Vector2(1, v), Vector2(1, v + len_ / 1.88), Vector2(0, v + len_ / 1.88)]
 		for k in [0, 2, 1, 0, 3, 2]:
 			st.set_normal(p[2])
 			st.set_uv(uv[k])
 			st.add_vertex(c[k])
-		v += len_ / 0.6
+		v += len_ / 1.88
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load(TEX + "hall_runner.jpg")
 	m.roughness = 0.95

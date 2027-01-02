@@ -26,6 +26,7 @@ const PICTURES := {
 	"f5a66e4e52e18dd6": [5.0, ""], "b88f430f35a5": [3.0, ""],          # grass
 	"CircleRoom_61.": [1.2, "u"], "CircleRoom_2.": [1.0, "v"], "CircleRoom_55.": [0.5, ""],      # the circle room's wood and cloth
 	"LanternBath_21.": [1.4, ""], "LanternBath_14.": [1.1, ""], "LanternBath_4.": [0.5, ""], "LanternBath_23.": [1.0, ""],      # the bath's stone, marble, brass, iron
+	"d1fbf0dc1e5f2db2": [2.6, ""],      # the painted stars over the dining hall's alcove
 	"25c8869741918add": [1.6, ""], "021e83cd99d93ddf": [1.2, ""],      # gravel, leaves
 }
 
