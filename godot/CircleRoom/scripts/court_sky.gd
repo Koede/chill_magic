@@ -6,37 +6,22 @@ extends Node3D
 
 const HEAVY := {"rain_drizzle": 0.34, "rain_steady": 0.7, "rain_storm": 1.0}
 
+const FxRain := preload("res://scripts/fx_rain.gd")
+const FxStorm := preload("res://scripts/fx_storm.gd")
 var room: Node3D
-var rain := CPUParticles3D.new()
+var rain := FxRain.new()
+var storm := FxStorm.new(true)
 
 func setup(r: Node3D) -> void:
 	room = r
 	make_rain()
 
 func make_rain() -> void:
-	rain.emitting = false
-	rain.amount = 1800
-	rain.lifetime = 0.8
-	rain.local_coords = false
-	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	rain.emission_box_extents = Vector3(11, 0.2, 11)
-	rain.direction = Vector3(-0.08, -1, 0)
-	rain.spread = 1.0
-	rain.gravity = Vector3.ZERO
-	rain.initial_velocity_min = 11.0
-	rain.initial_velocity_max = 14.0
-	rain.particle_flag_align_y = true
-	var streak := QuadMesh.new()
-	streak.size = Vector2(0.008, 0.38)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.74, 0.8, 0.9, 0.32)
-	streak.material = m
-	rain.mesh = streak
-	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(rain)
+	add_child(rain)      # scripts/fx_rain.gd: it follows your eyes, and arches and boughs keep it off
+	storm.high = 260.0
+	add_child(storm)
+	storm.struck.connect(func(after: float):
+		get_tree().create_timer(after).timeout.connect(room.sfx.bind("weather/thunder_" + ("near" if after < 4.5 else ("mid" if after < 7.0 else "far")), 0, -8.0, 1.0)))
 
 ## The hour and the weather are chosen apart (court-kit.js targetFor). The recordings have every hour in clear weather and
 ## every weather at golden hour; this puts the two together with the web page's own sums.
@@ -136,9 +121,7 @@ func _named(o: Dictionary, m: Dictionary) -> Dictionary:
 func mood(id: String) -> void:
 	var heavy: float = HEAVY.get(id, 0.0)
 	rain.emitting = heavy > 0.0
-	rain.visible = heavy > 0.0
-	if heavy > 0.0:
-		rain.amount = int(2600 * heavy)
-
-func _process(_dt: float) -> void:
-	rain.global_position = room.player.global_position + Vector3(0, 5.5, 0)
+	rain.amount_ratio = maxf(heavy, 0.05)
+	storm.storming = id == "rain_storm"
+	for w in room.get_meta("ponds", []):
+		w.set_shader_parameter("rain", heavy)

@@ -132,29 +132,19 @@ func _slab(m: Material, a: Vector3, b: Vector3) -> void:
 	root.add_child(mi)
 
 ## lit, rippling water over [a, b] (the bath water's surface in the sea's colours, clear enough to see the bed; it is not
-## drawn inside the boat, whose waterline marks the stencil: sea_water.gdshader)
+## drawn inside the boat, whose waterline marks the stencil: corvain_sea.gdshader)
 var _water_m: ShaderMaterial
 func _water(a: Vector3, b: Vector3) -> void:
 	if _water_m == null:
 		_water_m = ShaderMaterial.new()
 		_water_m.shader = load("res://shaders/corvain_sea.gdshader")      # the long swell, so it is not a flat teal sheet
-		for k in ["n1", "n2"]:
-			var nt := NoiseTexture2D.new()
-			var fn := FastNoiseLite.new()
-			fn.frequency = 0.02 if k == "n1" else 0.035
-			fn.seed = 5 if k == "n1" else 13
-			nt.noise = fn
-			nt.as_normal_map = true
-			nt.bump_strength = 6.0
-			nt.seamless = true
-			nt.width = 256
-			nt.height = 256
-			_water_m.set_shader_parameter(k, nt)
 		_water_m.set_shader_parameter("shallow", Color(0.17, 0.36, 0.37))
 		_water_m.set_shader_parameter("deep", Color(0.03, 0.11, 0.13))
-		_water_m.set_shader_parameter("scale", 0.7)
+		_water_m.set_shader_parameter("scale", 2.2)      # the slip is sheltered: a small, quick sea
 		_water_m.set_shader_parameter("strength", 0.9)
 		_water_m.set_shader_parameter("foam", 0.12)
+		var ws := WindowSky.at(hour(), RainyDay.raining())      # the same sky lies on the water as stands over it
+		_water_m.set_shader_parameter("haze", Color(0.09, 0.14, 0.24).lerp(Color(0.6, 0.67, 0.73), ws.day).lerp(Color(0.9, 0.62, 0.45), ws.gold * 0.8).lerp(Color(0.42, 0.45, 0.48), 0.6 * ws.day if RainyDay.raining() else 0.0))
 		_water_m.set_shader_parameter("haze_from", 14.0)      # it pales toward the far sky instead of ending on a ruled line
 		_water_m.set_shader_parameter("haze_to", 90.0)
 	var mi := MeshInstance3D.new()

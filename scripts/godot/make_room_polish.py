@@ -594,7 +594,6 @@ def headmaster():
         r.cyl(hx + lx, 0.12, hz - 0.2, 0.055, 0.055, 0.55, "dark_wood", "#4a3020", 90, yaw=80 + k * 10)
     r.life("flame", hx - 0.12, 0.26, hz - 0.24, 1.2)
     r.life("flame", hx + 0.14, 0.24, hz - 0.22, 1.0)
-    r.life("smoke", hx, 0.85, hz - 0.2)
     r.light(hx, 0.5, hz - 0.9, "#ff8a40", 1.4, 4.5, 0.8)
     for k, mm in enumerate(["candle_pillar", "seadogs_compass", "jar_of_violets", "candle_stub_melted_2"]):
         r.prop(mm, hx - 0.75 + k * 0.5, hz - 0.25, 1.28, 180)
@@ -2301,7 +2300,6 @@ def common_room():
         r.cyl(x + lx, 0.12, z - 0.15, 0.06, 0.06, 0.6, "dark_wood", "#4a3020", 90, yaw=80 + k * 10)
     r.life("flame", x - 0.15, 0.28, z - 0.2, 1.4)
     r.life("flame", x + 0.15, 0.26, z - 0.18, 1.2)
-    r.life("smoke", x, 0.9, z - 0.15)
     r.light(x, 0.5, z - 0.8, "#ff8a40", 1.6, 5.0, 0.8)
     for k, mm in enumerate(["candle_pillar", "brass_vase_03", "teapot", "jar_of_violets", "candle_stub_melted_2"]):
         r.prop(mm, x - 1.1 + k * 0.55, z - 0.25, 1.28, 180)
@@ -2876,7 +2874,6 @@ def scriptorium():
         r.cyl(0.6, 0.1 + (k % 2) * 0.1, hz + lz - 0.25, 0.055, 0.055, 0.5, "dark_wood", "#4a3020", 90, yaw=k * 12 - 12)
     r.life("flame", 0.62, 0.26, hz - 0.15, 1.3)
     r.life("flame", 0.62, 0.24, hz + 0.15, 1.1)
-    r.life("smoke", 0.6, 0.9, hz)
     r.light(1.2, 0.5, hz, "#ff8a40", 1.4, 4.5, 0.8)
     r.candle(0.55, 1.33, hz - 0.7, "candle_taper")
     r.candle(0.55, 1.33, hz + 0.7, "candle_taper")

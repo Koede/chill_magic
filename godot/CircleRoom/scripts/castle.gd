@@ -597,7 +597,7 @@ static func glow(parent: Node3D, size: Vector2, tint: Vector3, strength: float, 
 	q.size = size
 	q.center_offset = Vector3(0, size.y * 0.4, 0)
 	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/glow.gdshader")
+	m.shader = load("res://shaders/%s.gdshader" % ("candle_flame" if kind == "flame" else "glow"))
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("strength", strength)
 	m.set_shader_parameter("sharpness", sharpness)

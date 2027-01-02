@@ -88,9 +88,23 @@ func hall() -> void:
 	ok("the rain drips into the pail", w.drips > 0, w.drips)
 	ok("the flagstones by the doors are wet", w.wet > 0.5, w.wet)
 	ok("the wind is heard under the great doors", w.wind.playing)
+	w.gust = 0.0
+	w.next_gust = 99.0
+	await wait(0.2)
+	var before := {}
+	for l in room.lights.values():
+		if l is OmniLight3D and l.visible and l.omni_range < 9.0 and l.light_energy > 0.02:
+			before[l] = l.light_energy
 	w.next_gust = 0.0
 	await wait(0.3)
 	ok("a gust rattles the doors and leans the candle flames", w.gusts > 0 and not w.dipped.is_empty(), [w.gusts, w.dipped.size()])
+	w.next_gust = 99.0
+	await wait(2.2)
+	var sunk := []
+	for l in before:
+		if l.light_energy < before[l] * 0.4:
+			sunk.append([l.name, before[l], l.light_energy])
+	ok("and the lamps come back when it has passed", not before.is_empty() and sunk.is_empty(), [before.size(), sunk])
 	Weather.set_kind(room, "drizzle")
 	Weather.set_hour(room, 23.0)
 	await wait(1.5)

@@ -353,13 +353,8 @@ func _tea_props() -> void:
 	steam_puffs.scale_amount_min = 0.5
 	steam_puffs.scale_amount_max = 1.4
 	var puff := QuadMesh.new()
-	puff.size = Vector2(0.05, 0.05)
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	pm.albedo_texture = Balcony._dot()
-	pm.albedo_color = Color(1, 1, 1, 0.22)
+	puff.size = Vector2(0.09, 0.09)
+	var pm := Soft.puff(Color(0.93, 0.95, 0.97, 0.5), 0.85, 0.05, 0.03)
 	puff.material = pm
 	steam_puffs.mesh = puff
 	steam_puffs.position = Vector3(0.13, 0.13, 0)

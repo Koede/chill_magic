@@ -10,6 +10,8 @@ extends Node3D
 ## Built by scripts/forest_build.gd from scripts/forest_world.gd (the land) and scripts/forest_mesh.gd (the shapes).
 ## Checked by scripts/forest_check.gd (-- --foresttest).
 
+const FxRain := preload("res://scripts/fx_rain.gd")
+const FxStorm := preload("res://scripts/fx_storm.gd")
 const Build := preload("res://scripts/forest_build.gd")
 const World := preload("res://scripts/forest_world.gd")
 const Castle := preload("res://scripts/castle.gd")
@@ -72,7 +74,7 @@ var hint := Label.new()
 var note := Label.new()
 var note_t := 0.0
 var rain: GPUParticles3D
-var rain_m: ParticleProcessMaterial
+var bolt: FxStorm
 var trail_lights := []    # the first wisps on the side trails, at dusk
 var sound: Node
 var ghosts: Node
@@ -273,36 +275,13 @@ func _hud() -> void:
 	note.visible = false
 
 func _rain() -> void:
-	rain = GPUParticles3D.new()
-	rain_m = ParticleProcessMaterial.new()
-	rain_m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	rain_m.emission_box_extents = Vector3(16, 0.5, 16)
-	rain_m.direction = Vector3(0.12, -1, 0.05)
-	rain_m.spread = 3.0
-	rain_m.initial_velocity_min = 15.0
-	rain_m.initial_velocity_max = 19.0
-	rain_m.gravity = Vector3(0, -4, 0)
-	var streak := BoxMesh.new()
-	streak.size = Vector3(0.012, 0.6, 0.012)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.albedo_color = Color(0.75, 0.82, 0.9, 0.28)
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA      # no fat white bars right in front of your eye
-	sm.distance_fade_min_distance = 0.8
-	sm.distance_fade_max_distance = 3.5
-	streak.material = sm
-	rain_m.collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT      # the fallen giant is a roof
-	rain.process_material = rain_m
-	rain.draw_pass_1 = streak
-	rain.amount = 2600
-	rain.lifetime = 1.0
-	rain.local_coords = false
-	rain.visibility_aabb = AABB(Vector3(-30, -22, -30), Vector3(60, 44, 60))
-	rain.emitting = false
-	rain.position = Vector3(0, 9, 0)
-	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cam.add_child(rain)
+	rain = FxRain.new(true, 5600, Vector2(0.9, 0.35))      # the trees take the wind; the fallen giant and the boughs are a roof
+	add_child(rain)
+	bolt = FxStorm.new()
+	bolt.far = 900.0
+	bolt.high = 380.0
+	bolt.foot = World.SEA_Y
+	add_child(bolt)
 
 func _glow_material(c: Color, energy: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -519,6 +498,8 @@ func _apply(dt: float) -> void:
 		p.emitting = cur.rain > 0.2
 	rain.emitting = cur.rain > 0.02
 	rain.amount_ratio = clampf(cur.rain, 0.05, 1.0)
+	rain.tint((cur.fog as Color).lightened(0.05))
+	build.water.set_shader_parameter("rain", clampf(cur.rain, 0.0, 1.0))
 	var wisps_out := hour_f > 18.5 or hour_f < 5.0
 	for f in trail_lights:
 		f.emitting = wisps_out and cur.rain < 0.5
@@ -1018,6 +999,7 @@ func _alive(dt: float) -> void:
 		if next_flash <= 0.0:
 			next_flash = randf_range(10.0, 26.0)
 			flash = 1.0
+			bolt.strike()
 			thunder.append(randf_range(2.5, 9.0))
 	for k in range(thunder.size() - 1, -1, -1):
 		thunder[k] -= dt

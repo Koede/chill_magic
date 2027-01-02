@@ -131,6 +131,18 @@ func material(key: String, tint := "", scale := 1.0) -> StandardMaterial3D:
 	return m
 
 ## [name prefix, texture, tint, scale]: every mesh of the room whose name starts with the prefix wears it
+## a basin's or a trough's water: it moves, holds the sky, and the rain rings it (court_sky.gd keeps the list)
+func _water(tint: String) -> ShaderMaterial:
+	var w := ShaderMaterial.new()
+	w.shader = load("res://shaders/pond.gdshader")
+	w.set_shader_parameter("deep", Color(tint).darkened(0.25))
+	w.set_shader_parameter("solid", 1.0)
+	w.set_shader_parameter("stir", 0.5)
+	if not room.has_meta("ponds"):
+		room.set_meta("ponds", [])
+	room.get_meta("ponds").append(w)
+	return w
+
 func _materials(list: Array) -> void:
 	var meshes := room.find_children("*", "MeshInstance3D", true, false)
 	for e in list:
@@ -195,7 +207,7 @@ func _box(b: Array) -> MeshInstance3D:
 	mi.rotation.y = deg_to_rad(float(b[8])) if b.size() > 8 else 0.0
 	if b.size() > 11:
 		mi.rotation.x = deg_to_rad(float(b[11]))       # leaned over (a boat's sides, a plank against the wall)
-	mi.material_override = material(b[6], b[7] if b.size() > 7 else "", 0.6)
+	mi.material_override = _water(b[7] if b.size() > 7 else "#101c1c") if b[6] == "water" else material(b[6], b[7] if b.size() > 7 else "", 0.6)
 	if b.size() > 10 and str(b[10]) != "":
 		mi.name = str(b[10])
 	add_child(mi, true)
@@ -283,7 +295,7 @@ func _cyl(c: Array) -> void:
 		mi.mesh = Made.round_bar(float(c[3]), float(c[4]), float(c[5]))
 		mi.position = Vector3(c[0], c[1] + c[5] / 2.0, c[2])
 	mi.rotation = Vector3(deg_to_rad(float(c[8])) if c.size() > 8 else 0.0, deg_to_rad(float(c[11])) if c.size() > 11 else 0.0, 0.0)
-	mi.material_override = material(c[6], c[7] if c.size() > 7 else "", 0.6)
+	mi.material_override = _water(c[7] if c.size() > 7 else "#101c1c") if c[6] == "water" else material(c[6], c[7] if c.size() > 7 else "", 0.6)
 	if c.size() > 9 and str(c[9]) != "":
 		mi.name = str(c[9])
 	add_child(mi, true)
@@ -578,14 +590,13 @@ func _unshaded(c: Color, glow := 0.0) -> StandardMaterial3D:
 
 func _flame(at: Vector3, strength: float) -> void:
 	var mi := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.014
-	s.height = 0.05
-	s.radial_segments = 8
-	s.rings = 4
-	mi.mesh = s
-	mi.material_override = _unshaded(Color(1.0, 0.78, 0.4), 3.0)
-	mi.position = at + Vector3(0, 0.025, 0)
+	var q := QuadMesh.new()
+	q.size = Vector2(0.03, 0.062)
+	mi.mesh = q
+	mi.material_override = Soft.flame(Vector3(1.0, 0.64, 0.25), 3.6)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("soft", "flame")
+	mi.position = at + Vector3(0, 0.029, 0)
 	add_child(mi)
 	var o := OmniLight3D.new()
 	o.position = at + Vector3(0, 0.08, 0)
@@ -609,8 +620,8 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 	match kind:
 		"motes":
 			q.size = Vector2(0.012, 0.012)
-			p.amount = 60
-			p.lifetime = 9.0
+			p.amount = 150
+			p.lifetime = 11.0
 			p.gravity = Vector3(0, -0.004, 0)
 			p.initial_velocity_min = 0.01
 			p.initial_velocity_max = 0.04
@@ -619,7 +630,7 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			col = Color(1.0, 0.93, 0.78, 0.55)
 			glow = 1.2
 		"steam":
-			q.size = Vector2(0.09, 0.09)
+			q.size = Vector2(0.14, 0.14)
 			p.amount = 24
 			p.lifetime = 2.6
 			p.gravity = Vector3(0, 0.12, 0)
@@ -631,8 +642,8 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			p.scale_amount_max = 2.2
 			col = Color(0.95, 0.95, 0.97, 0.16)
 		"smoke":
-			q.size = Vector2(0.16, 0.16)
-			p.amount = 26
+			q.size = Vector2(0.22, 0.22)
+			p.amount = 30
 			p.lifetime = 5.0
 			p.gravity = Vector3(0.03, 0.1, 0)
 			p.initial_velocity_min = 0.1
@@ -654,7 +665,7 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			glow = 4.0
 		"leaves":
 			q.size = Vector2(0.05, 0.035)
-			p.amount = 10
+			p.amount = 14
 			p.lifetime = 7.0
 			p.gravity = Vector3(0.05, -0.18, 0.02)
 			p.initial_velocity_min = 0.05
@@ -692,13 +703,33 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			p.lifetime = 1.2
 			p.gravity = Vector3(0, -6.0, 0)
 			col = Color(0.75, 0.85, 0.95, 0.7)
-	var m := _unshaded(col, glow)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = _soft_dot()      # every speck is a soft round dot, never a square
-	q.material = m
+	match kind:
+		"motes":
+			q.material = Soft.mote()
+		"steam":
+			q.material = Soft.puff(Color(0.92, 0.94, 0.97, 0.5), 0.9, 0.06, 0.03)
+		"smoke":
+			q.material = Soft.puff(Color(0.5, 0.49, 0.48, 0.45), 0.35, 0.1, 0.01)
+		"leaves":
+			q.subdivide_width = 3      # it curls
+			q.subdivide_depth = 3
+			q.material = Soft.leaf()
+		"drips":
+			q.material = Soft.drip()
+		_:
+			var m := _unshaded(col, glow)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			m.vertex_color_use_as_albedo = true
+			m.albedo_texture = _soft_dot()      # every speck is a soft round dot, never a square
+			q.material = m
 	p.mesh = q
+	if kind == "steam" or kind == "smoke":      # it leaves small and spreads as it climbs
+		var grow := Curve.new()
+		grow.add_point(Vector2(0, 0.35))
+		grow.add_point(Vector2(1, 1))
+		p.scale_amount_curve = grow
+		p.scale_amount_min = p.scale_amount_max * 0.7
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(1, 1, 1, 0))
 	ramp.add_point(0.2, Color(1, 1, 1, 1))
