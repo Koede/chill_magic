@@ -23,7 +23,7 @@ var water: ShaderMaterial
 var mist: ShaderMaterial
 var shaft_mat: ShaderMaterial
 var pane_mat: StandardMaterial3D        # lantern glass: its glow follows the hour
-var flame_mat: StandardMaterial3D
+var flame_mat: ShaderMaterial
 var ghost_mat: StandardMaterial3D
 var knot_sky_mat: StandardMaterial3D
 var beam_mat: StandardMaterial3D
@@ -113,10 +113,7 @@ func _materials() -> void:
 	pane_mat.emission_enabled = true
 	pane_mat.emission = Color("ffb65c")
 	pane_mat.emission_energy_multiplier = 2.0
-	flame_mat = pane_mat.duplicate()
-	flame_mat.albedo_color = Color("ffe2a8")
-	flame_mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	flame_mat.emission_energy_multiplier = 4.0
+	flame_mat = Soft.flame()
 	ghost_mat = StandardMaterial3D.new()
 	ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ghost_mat.albedo_color = Color(0.7, 0.9, 1.0, 0.8)
@@ -565,13 +562,8 @@ func _knot_water(holes: Dictionary, r_in: float, z0: float, z1: float, rows: int
 		roof.position = Vector3(0, world.height(0, z + span * 0.5) + r_in * 1.82 + 0.5, z + span * 0.5)
 		host.add_child(roof)
 		z += span
-	var drop := BoxMesh.new()
-	drop.size = Vector3(0.012, 0.22, 0.012)
-	var dm := StandardMaterial3D.new()
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dm.albedo_color = Color(0.7, 0.8, 0.88, 0.3)
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	drop.material = dm
+	var drop := QuadMesh.new()
+	drop.material = Soft.drip()
 	for h in holes:
 		var zz := lerpf(z0, z1, (h.x + 0.5) / float(rows - 1))
 		var a: float = PI * 1.5 + TAU * (h.y + 0.5) / float(sides)
@@ -1681,12 +1673,9 @@ func _candle(at: Vector3, big: bool, snap := true) -> void:
 	b.blob(Vector3(0, 0.02, 0), Vector3(0.07, 0.02, 0.07), k("c8c0a8"), k("c8c0a8"), rng, 0.0, 0.0, 2, 6)
 	_static(b, at, 0.0, false)
 	var flame := MeshInstance3D.new()
-	var sph := SphereMesh.new()
-	sph.radius = 0.028
-	sph.height = 0.07
-	sph.radial_segments = 6
-	sph.rings = 3
-	flame.mesh = sph
+	var card := QuadMesh.new()
+	card.size = Vector2(0.05, 0.1)
+	flame.mesh = card
 	flame.material_override = flame_mat
 	flame.position = at + Vector3(0, h + 0.035, 0)
 	flame.visible = false

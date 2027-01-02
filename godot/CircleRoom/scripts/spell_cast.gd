@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Casting by tracing. Hold Q (or tap the little hand on a touch screen) and the cursor comes back: draw a sigil with the
-## mouse or a finger and let go. The stroke leaves a glowing trail that fades. A shape that is close enough to one you
-## know casts it (scripts/spell_trace.gd reads it); anything else just fizzles into a few cold sparks. No mana, no
+## mouse or a finger and let go. The stroke hangs in the air as a burning thread, and its tip lights the room in front of
+## you as you draw. A shape that is close enough to one you know casts it (scripts/spell_trace.gd reads it): your shaky
+## line draws itself true, flares, and gathers into the spark that leaves. Anything else burns away into cold sparks. No mana, no
 ## cooldown: the only limit is how fast you can draw. Drawing never harms or alarms; it is a pastime like the pipe.
 ##   created by wing_walk.gd (the player's eye), under the room.
 
@@ -9,6 +10,13 @@ const Trace := preload("res://scripts/spell_trace.gd")
 const Spells := preload("res://scripts/spells.gd")
 const KEY := KEY_Q
 const FADE := 1.1              # seconds a trail takes to go
+const TRUE := 0.16             # seconds for an understood stroke to draw itself true
+const GATHER := 0.3            # and then to gather into its middle
+const WIDE := 17.0             # pixels from the thread to the edge of its glow
+const MOST_MOTES := 260
+const AHEAD := 0.6             # metres in front of your eye the stroke is taken to hang
+const AMBER := Color(1.0, 0.66, 0.28)
+const TRACE := preload("res://shaders/magic_trace.gdshader")
 const MIN_STEP := 3.0          # pixels between points kept
 
 signal cast(id: String)
@@ -19,13 +27,16 @@ var cam: Camera3D
 var active := false            # cast mode is on (the cursor is free)
 var drawing := false
 var stroke: Array = []         # Vector2 screen points of the stroke being drawn
-var trails: Array = []         # [{pts: [Vector2], t: [float], col: Color, age: float, boost: float}]
+var trails: Array = []         # [{line: Line2D, pts, goal: [Vector2] (the true sigil, once read), mid, col, age, live}]
 var motes: Array = []          # drifting sparks: {p, v, life, max, col, size}
 var pop := []                  # rings: {p, age, col}
 var canvas: Control
 var veil: ColorRect
 var hand: Button
 var fade_in := 0.0
+var tip_light: OmniLight3D      # the light of the stroke on the room
+var tip_want := 0.0
+var dot: Texture2D
 var touch_mode := false
 var last := {"id": "", "d": INF}      # the last read, for the self-check
 var by_key := false            # cast mode was begun by holding Q (so letting go of Q ends it); a tap on the hand toggles it instead
@@ -47,6 +58,7 @@ func setup(r: Node3D, c: Camera3D) -> void:
 	canvas.material = add
 	canvas.draw.connect(_draw_trails)
 	add_child(canvas)
+	dot = Soft.texture()
 	touch_mode = DisplayServer.is_touchscreen_available()
 	if touch_mode:
 		hand = Button.new()
@@ -123,7 +135,8 @@ func begin(p: Vector2) -> void:
 		return
 	drawing = true
 	stroke = [p]
-	trails.append({"pts": [p], "t": [0.0], "col": Color(1.0, 0.84, 0.5), "age": 0.0, "boost": 0.0, "live": true})
+	trails.append({"pts": [p], "goal": [], "mid": p, "col": AMBER, "age": 0.0, "live": true, "line": _line(p)})
+	_light(p)
 
 func extend(p: Vector2) -> void:
 	if not drawing:
@@ -133,10 +146,12 @@ func extend(p: Vector2) -> void:
 	stroke.append(p)
 	var tr: Dictionary = trails[trails.size() - 1]
 	tr.pts.append(p)
-	tr.t.append(0.0)
-	for k in 2:      # a few embers shaken off the tip
-		motes.append({"p": p, "v": Vector2(randf_range(-22, 22), randf_range(-46, -8)), "life": 0.0, "max": randf_range(0.45, 0.9),
-			"col": Color(1.0, 0.8, 0.45), "size": randf_range(1.2, 2.6)})
+	tr.line.add_point(p)
+	_light(p)
+	if motes.size() < MOST_MOTES:      # embers shaken off the tip, some of them carried on the way it was going
+		var on: Vector2 = (p - (stroke[stroke.size() - 2] as Vector2)).normalized()
+		motes.append({"p": p, "v": on * randf_range(0, 60) + Vector2(randf_range(-26, 26), randf_range(-34, 14)), "life": 0.0,
+			"max": randf_range(0.4, 1.1), "col": AMBER, "size": randf_range(1.0, 2.4)})
 
 func _end_stroke(read: bool) -> void:
 	if not drawing:
@@ -152,24 +167,33 @@ func _end_stroke(read: bool) -> void:
 		if stroke.size() >= 6 and Trace.path_length(stroke) > 90.0:      # a real try: a puff of cold sparks (a tap or a twitch is ignored)
 			_fizzle(tr)
 		else:
+			tr.line.queue_free()
 			trails.erase(tr)
 		return
 	var col := Spells.colour(got.id)
 	tr.col = col
-	tr.boost = 1.0
-	var end: Vector2 = stroke[stroke.size() - 1]
-	pop.append({"p": end, "age": 0.0, "col": col})
-	for k in 14:
-		var a := randf() * TAU
-		motes.append({"p": end, "v": Vector2(cos(a), sin(a)) * randf_range(30, 110), "life": 0.0, "max": randf_range(0.5, 1.1), "col": col, "size": randf_range(1.5, 3.2)})
+	tr.goal = _true(stroke, got.id)
+	tr.mid = _middle(tr.goal)
+	_even(tr)
+	for q in tr.pts:      # the whole stroke throws off sparks as it is understood
+		if randf() < 0.45 and motes.size() < MOST_MOTES:
+			var out: Vector2 = (q - tr.mid).normalized().rotated(randf_range(-0.5, 0.5))
+			motes.append({"p": q, "v": out * randf_range(20, 150), "life": 0.0, "max": randf_range(0.4, 1.0), "col": col, "size": randf_range(1.0, 2.8)})
+	pop.append({"p": tr.mid, "age": -TRUE, "col": col})
+	if tip_light != null:
+		tip_light.light_color = col
+		tip_light.global_position = _place(tr.mid)
+		tip_light.light_energy = 1.1
+	cam.set_meta("sigil_at", _place(tr.mid))      # where the spark leaves from (spell_fx.gd hand)
 	_chime(true)
 	Spells.cast(room, cam, got.id)
+	cam.remove_meta("sigil_at")
 	cast.emit(got.id)
 
 func _fizzle(tr: Dictionary) -> void:
-	tr.col = Color(0.55, 0.55, 0.78)
+	tr.col = Color(0.42, 0.5, 0.85)
 	for q in tr.pts:
-		if randf() < 0.18:
+		if randf() < 0.3 and motes.size() < MOST_MOTES:
 			motes.append({"p": q, "v": Vector2(randf_range(-14, 14), randf_range(10, 60)), "life": 0.0, "max": randf_range(0.6, 1.2), "col": Color(0.6, 0.62, 0.85), "size": randf_range(1.0, 2.2)})
 	_chime(false)
 	fizzled.emit()
@@ -193,41 +217,165 @@ func _process(dt: float) -> void:
 	if hand != null:
 		hand.modulate.a = 0.9 if active else 0.6
 	for tr in trails:
-		tr.age += dt if not tr.live else 0.0
-		for i in tr.t.size():
-			tr.t[i] += dt
-	trails = trails.filter(func(tr): return tr.live or tr.age < FADE)
+		if not tr.live:
+			tr.age += dt
+		_dress(tr)
+	for tr in trails:
+		if not tr.live and tr.age >= _lasts(tr):
+			tr.line.queue_free()
+	trails = trails.filter(func(tr): return tr.live or tr.age < _lasts(tr))
+	if tip_light != null:
+		tip_want = 0.42 * (0.9 + 0.1 * sin(Time.get_ticks_msec() * 0.021)) if drawing else 0.0
+		tip_light.light_energy = lerpf(tip_light.light_energy, tip_want, 1.0 - exp(-dt * (12.0 if drawing else 5.0)))
+		tip_light.visible = tip_light.light_energy > 0.004
 	for m in motes:
 		m.life += dt
 		m.p += m.v * dt
-		m.v.y += 20.0 * dt
+		m.v *= exp(-dt * 1.6)
+		m.v.y += 46.0 * dt
 	motes = motes.filter(func(m): return m.life < m.max)
 	for r in pop:
 		r.age += dt
-	pop = pop.filter(func(r): return r.age < 0.7)
+	pop = pop.filter(func(r): return r.age < 0.6)
 	canvas.queue_redraw()
 
 func _draw_trails() -> void:
-	for tr in trails:
-		var base: Color = tr.col
-		var pts: Array = tr.pts
-		var fade := 1.0 if tr.live else clampf(1.0 - tr.age / FADE, 0.0, 1.0)
-		var boost := 1.0 + float(tr.boost) * 0.8 * clampf(1.0 - tr.age / 0.4, 0.0, 1.0)
-		for i in range(1, pts.size()):
-			var a := clampf(1.0 - float(tr.t[i]) / (FADE * 1.4), 0.0, 1.0) * fade
-			if a <= 0.01:
-				continue
-			var w := 1.0
-			canvas.draw_line(pts[i - 1], pts[i], Color(base.r, base.g, base.b, 0.16 * a * boost), 18.0 * w, true)
-			canvas.draw_line(pts[i - 1], pts[i], Color(base.r, base.g, base.b, 0.45 * a * boost), 8.0 * w, true)
-			canvas.draw_line(pts[i - 1], pts[i], Color(1.0, 0.92, 0.7, 0.85 * a), 2.4 * w, true)
-		if tr.live and pts.size() > 0:
-			var tip: Vector2 = pts[pts.size() - 1]
-			canvas.draw_circle(tip, 11.0, Color(base.r, base.g, base.b, 0.18))
-			canvas.draw_circle(tip, 5.0, Color(1.0, 0.95, 0.8, 0.7))
+	if drawing:
+		var tip: Vector2 = stroke[stroke.size() - 1]
+		var k := 0.9 + 0.1 * sin(Time.get_ticks_msec() * 0.03)
+		_dab(tip, 34.0 * k, Color(AMBER, 0.4))
+		_dab(tip, 9.0, Color(1.0, 0.95, 0.85, 0.95))
+		_glint(tip, 26.0 * k, Color(1.0, 0.85, 0.6, 0.7))
 	for m in motes:
 		var k: float = 1.0 - m.life / m.max
-		canvas.draw_circle(m.p, m.size * (0.6 + k), Color(m.col.r, m.col.g, m.col.b, 0.8 * k))
+		var tw := 0.6 + 0.4 * sin(m.life * 40.0 + m.size * 9.0)
+		_dab(m.p, m.size * 4.0 * (0.4 + 0.6 * k), Color(m.col, 0.5 * k))
+		_dab(m.p, m.size * 1.3, Color(Color.WHITE.lerp(m.col, 0.35), k * tw))
 	for r in pop:
-		var k: float = r.age / 0.7
-		canvas.draw_arc(r.p, 10.0 + 70.0 * k, 0.0, TAU, 40, Color(r.col.r, r.col.g, r.col.b, 0.5 * (1.0 - k)), 3.0 * (1.0 - k) + 1.0, true)
+		if r.age < 0.0:
+			continue
+		var k: float = r.age / 0.6
+		var out := 1.0 - pow(1.0 - k, 2.0)
+		_dab(r.p, 56.0 * (1.0 - out) + 8.0, Color(r.col, 0.6 * (1.0 - k)))
+		_glint(r.p, 110.0 * (1.0 - out) + 8.0, Color(r.col.lerp(Color.WHITE, 0.5), 0.8 * (1.0 - k)))
+
+func _dab(p: Vector2, r: float, c: Color) -> void:
+	canvas.draw_texture_rect(dot, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+
+func _glint(p: Vector2, r: float, c: Color) -> void:
+	canvas.draw_texture_rect(dot, Rect2(p - Vector2(r, 1.2), Vector2(r * 2.0, 2.4)), false, c)
+	canvas.draw_texture_rect(dot, Rect2(p - Vector2(1.2, r), Vector2(2.4, r * 2.0)), false, c)
+
+# --- the thread itself
+
+func _line(p: Vector2) -> Line2D:
+	var l := Line2D.new()
+	l.width = WIDE * 2.0
+	l.texture_mode = Line2D.LINE_TEXTURE_STRETCH
+	l.texture = dot      # (a Line2D without a picture has no UVs to shade by)
+	l.joint_mode = Line2D.LINE_JOINT_ROUND
+	var m := ShaderMaterial.new()
+	m.shader = TRACE
+	l.material = m
+	l.add_point(p)
+	add_child(l)
+	return l
+
+func _lasts(tr: Dictionary) -> float:
+	return FADE if tr.goal.is_empty() else TRUE + GATHER
+
+## the thread as it is now: growing, drawing itself true and gathering in, or burning away
+func _dress(tr: Dictionary) -> void:
+	var m: ShaderMaterial = tr.line.material
+	var show: Array = tr.pts
+	if not tr.live and not tr.goal.is_empty():
+		var k := smoothstep(0.0, TRUE, float(tr.age))
+		var g := clampf((float(tr.age) - TRUE) / GATHER, 0.0, 1.0)
+		g *= g
+		show = []
+		for i in tr.goal.size():
+			var q: Vector2 = (tr.pts[i] as Vector2).lerp(tr.goal[i], k) - tr.mid
+			show.append(tr.mid + q.rotated(g * 1.1) * (1.0 - g))
+		tr.line.points = PackedVector2Array(show)
+		tr.line.width = WIDE * 2.0 * lerpf(1.0, 0.45, g)
+		m.set_shader_parameter("flash", k * (1.0 - 0.4 * g))
+		m.set_shader_parameter("fade", 1.0 - smoothstep(0.75, 1.0, g))
+	elif not tr.live:
+		m.set_shader_parameter("gone", clampf(tr.age / FADE, 0.0, 1.0))
+		tr.line.position.y = 16.0 * pow(tr.age / FADE, 2.0)
+	elif show.size() > 3:      # as it is drawn, the shake of a hand is eased out of what you see (never out of what is read)
+		var soft := show.duplicate()
+		for turn in 3:
+			var was := soft.duplicate()
+			for i in range(1, soft.size() - 1):
+				soft[i] = (was[i - 1] as Vector2) * 0.25 + (was[i] as Vector2) * 0.5 + (was[i + 1] as Vector2) * 0.25
+		tr.line.points = PackedVector2Array(soft)
+	m.set_shader_parameter("tint", Vector3(tr.col.r, tr.col.g, tr.col.b))
+	m.set_shader_parameter("length_px", Trace.path_length(show))
+
+func _middle(p: Array) -> Vector2:
+	var s := Vector2.ZERO
+	for q in p:
+		s += q
+	return s / maxf(1.0, p.size())
+
+## the stroke evened out to as many points as its goal, so each has a place to go to
+func _even(tr: Dictionary) -> void:
+	tr.pts = Trace.resample(tr.pts, tr.goal.size())
+	while tr.pts.size() < tr.goal.size():
+		tr.pts.append(tr.pts[tr.pts.size() - 1])
+
+## the sigil as it should have been: the same size and place as the stroke, begun where you began it and drawn the way you
+## drew it, so the line slides home instead of crossing itself
+func _true(raw: Array, id: String) -> Array:
+	var def: Dictionary = Spells.defs()[id]
+	var n := Trace.N
+	var want := []
+	for q in def.sigil:
+		want.append(Vector2(q[0], q[1]))
+	want = Trace.resample(want, n)
+	var have := Trace.resample(raw, n)
+	n = mini(want.size(), have.size())
+	var a := _middle(want)
+	var b := _middle(have)
+	var sa := 0.0
+	var sb := 0.0
+	for i in n:
+		sa += (want[i] as Vector2).distance_to(a)
+		sb += (have[i] as Vector2).distance_to(b)
+	for i in n:
+		want[i] = ((want[i] as Vector2) - a) * (sb / maxf(sa, 0.0001)) + b
+	var best := []
+	var least := INF
+	for way in 2:
+		for start in (range(0, n - 1) if def.get("closed", false) else [0]):
+			var c := want
+			if start > 0:
+				c = want.slice(start) + want.slice(1, start + 1)
+			var d := 0.0
+			for i in range(0, n, 4):
+				d += (c[i] as Vector2).distance_squared_to(have[i])
+			if d < least:
+				least = d
+				best = c.duplicate()
+		want.reverse()
+	return best
+
+# --- its light on the room
+
+func _place(p: Vector2) -> Vector3:
+	return cam.project_position(p, AHEAD)
+
+func _light(p: Vector2) -> void:
+	if room == null or cam == null or not cam.is_inside_tree():
+		return
+	if tip_light == null:
+		tip_light = OmniLight3D.new()
+		tip_light.name = "TraceLight"
+		tip_light.light_energy = 0.0
+		tip_light.omni_range = 3.4
+		tip_light.omni_attenuation = 1.3
+		tip_light.shadow_enabled = false
+		room.add_child(tip_light)
+	tip_light.light_color = AMBER
+	tip_light.global_position = _place(p)

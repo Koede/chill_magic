@@ -17,6 +17,8 @@ const Kit := preload("res://scripts/fine_kit.gd")
 const HallDress := preload("res://scripts/hall_dress.gd")
 const StairProps := preload("res://scripts/stair_props.gd")
 const Dress := preload("res://scripts/real_dress.gd")
+const SoftBox := preload("res://scripts/soft_box.gd")
+const Made := preload("res://scripts/made_mesh.gd")
 const TEX := "res://model/polish/tex/%s/%s.jpg"
 const PROP := "res://model/polish/props/%s.glb"
 
@@ -57,6 +59,7 @@ func setup(r: Node3D, rid: String) -> void:
 	_materials(spec.get("mats", []))
 	for b in spec.get("boxes", []):
 		_box(b)
+	_close_row()
 	for c in spec.get("cyls", []):
 		_cyl(c)
 	for b in spec.get("bottles", []):
@@ -167,12 +170,55 @@ func _materials(list: Array) -> void:
 
 # ---------------------------------------------------------------- joinery
 
-## [x, y, z, w, h, d, texture, tint, yaw, solid]: y is the bottom
-func _box(b: Array) -> MeshInstance3D:
+## how far each stuff's edges are eased (metres): worn stone, planed wood, a bar of iron, stuffed cloth
+const EDGES := {"linen": 0.014, "wool_rug": 0.003, "cast_iron": 0.0025, "brass_aged": 0.002, "copper_hammered": 0.002, "plain": 0.002, "paper002": 0.001,
+	"stone_wall": 0.012, "rustic_stone_wall": 0.012, "castle_wall_slates": 0.01, "dressed_stone": 0.01, "marble_01": 0.005}
+const UNEASED := ["glow", "water", "cloth"]
+
+func _mesh_for(size: Vector3, key: String) -> BoxMesh:
+	return SoftBox.make(size, 0.0 if key in UNEASED else float(EDGES.get(key, 0.005)))
+
+var _row := []      # the books of the row being laid: [middle, size, turn], for its pages
+## a book on its shelf: [..., 12: "book"], its back toward +z before the turn; the paper of a whole row is one piece
+func _book(b: Array) -> void:
+	var s := Vector3(b[3], b[4], b[5])
+	var at := Vector3(b[0], b[1] + s.y / 2.0, b[2])
+	var turn := deg_to_rad(float(b[8]))
+	if not _row.is_empty() and (absf(_row[-1][0].y - _row[-1][1].y / 2.0 - float(b[1])) > 0.01 or _row[-1][0].distance_to(at) > 0.15 or _row[-1][2] != turn):
+		_close_row()
+	_row.append([at, s, turn])
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(b[3], b[4], b[5])
-	mi.mesh = bm
+	mi.mesh = Made.book(s)
+	mi.position = at
+	mi.rotation.y = turn
+	mi.material_override = material(b[6], b[7], 0.6)
+	add_child(mi, true)
+
+func _close_row() -> void:
+	if _row.is_empty():
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "pages"
+	mi.mesh = Made.pages(_row)
+	mi.material_override = material("paper002", "#d8c8a4", 0.3)
+	add_child(mi, true)
+	var gilt := Made.gilt(_row)
+	if gilt != null:
+		var g := MeshInstance3D.new()
+		g.name = "gilt"
+		g.mesh = gilt
+		g.material_override = material("brass_aged", "#d0a860", 0.3)
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(g, true)
+	_row.clear()
+
+## [x, y, z, w, h, d, texture, tint, yaw, solid, name, lean, "book"]: y is the bottom
+func _box(b: Array) -> MeshInstance3D:
+	if b.size() > 12 and b[12] == "book":
+		_book(b)
+		return null
+	var mi := MeshInstance3D.new()
+	mi.mesh = _mesh_for(Vector3(b[3], b[4], b[5]), b[6])
 	mi.position = Vector3(b[0], b[1] + b[4] / 2.0, b[2])
 	mi.rotation.y = deg_to_rad(float(b[8])) if b.size() > 8 else 0.0
 	if b.size() > 11:
@@ -262,12 +308,7 @@ func _cyl(c: Array) -> void:
 		mi.mesh = s
 		mi.position = Vector3(c[0], c[1] + c[3], c[2])
 	else:
-		var cm := CylinderMesh.new()
-		cm.bottom_radius = c[3]
-		cm.top_radius = c[4]
-		cm.height = c[5]
-		cm.radial_segments = 24
-		mi.mesh = cm
+		mi.mesh = Made.round_bar(float(c[3]), float(c[4]), float(c[5]))
 		mi.position = Vector3(c[0], c[1] + c[5] / 2.0, c[2])
 	mi.rotation = Vector3(deg_to_rad(float(c[8])) if c.size() > 8 else 0.0, deg_to_rad(float(c[11])) if c.size() > 11 else 0.0, 0.0)
 	mi.material_override = _water(c[7] if c.size() > 7 else "#101c1c") if c[6] == "water" else material(c[6], c[7] if c.size() > 7 else "", 0.6)
@@ -565,14 +606,13 @@ func _unshaded(c: Color, glow := 0.0) -> StandardMaterial3D:
 
 func _flame(at: Vector3, strength: float) -> void:
 	var mi := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = 0.014
-	s.height = 0.05
-	s.radial_segments = 8
-	s.rings = 4
-	mi.mesh = s
-	mi.material_override = _unshaded(Color(1.0, 0.78, 0.4), 3.0)
-	mi.position = at + Vector3(0, 0.025, 0)
+	var q := QuadMesh.new()
+	q.size = Vector2(0.03, 0.062)
+	mi.mesh = q
+	mi.material_override = Soft.flame(Vector3(1.0, 0.64, 0.25), 3.6)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("soft", "flame")
+	mi.position = at + Vector3(0, 0.029, 0)
 	add_child(mi)
 	var o := OmniLight3D.new()
 	o.position = at + Vector3(0, 0.08, 0)
@@ -596,8 +636,8 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 	match kind:
 		"motes":
 			q.size = Vector2(0.012, 0.012)
-			p.amount = 60
-			p.lifetime = 9.0
+			p.amount = 150
+			p.lifetime = 11.0
 			p.gravity = Vector3(0, -0.004, 0)
 			p.initial_velocity_min = 0.01
 			p.initial_velocity_max = 0.04
@@ -606,7 +646,7 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			col = Color(1.0, 0.93, 0.78, 0.55)
 			glow = 1.2
 		"steam":
-			q.size = Vector2(0.09, 0.09)
+			q.size = Vector2(0.14, 0.14)
 			p.amount = 24
 			p.lifetime = 2.6
 			p.gravity = Vector3(0, 0.12, 0)
@@ -618,8 +658,8 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			p.scale_amount_max = 2.2
 			col = Color(0.95, 0.95, 0.97, 0.16)
 		"smoke":
-			q.size = Vector2(0.16, 0.16)
-			p.amount = 26
+			q.size = Vector2(0.22, 0.22)
+			p.amount = 30
 			p.lifetime = 5.0
 			p.gravity = Vector3(0.03, 0.1, 0)
 			p.initial_velocity_min = 0.1
@@ -641,7 +681,7 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			glow = 4.0
 		"leaves":
 			q.size = Vector2(0.05, 0.035)
-			p.amount = 10
+			p.amount = 14
 			p.lifetime = 7.0
 			p.gravity = Vector3(0.05, -0.18, 0.02)
 			p.initial_velocity_min = 0.05
@@ -679,13 +719,33 @@ func _particles(at: Vector3, box: Vector3, kind: String) -> void:
 			p.lifetime = 1.2
 			p.gravity = Vector3(0, -6.0, 0)
 			col = Color(0.75, 0.85, 0.95, 0.7)
-	var m := _unshaded(col, glow)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = _soft_dot()      # every speck is a soft round dot, never a square
-	q.material = m
+	match kind:
+		"motes":
+			q.material = Soft.mote()
+		"steam":
+			q.material = Soft.puff(Color(0.92, 0.94, 0.97, 0.5), 0.9, 0.06, 0.03)
+		"smoke":
+			q.material = Soft.puff(Color(0.5, 0.49, 0.48, 0.45), 0.35, 0.1, 0.01)
+		"leaves":
+			q.subdivide_width = 3      # it curls
+			q.subdivide_depth = 3
+			q.material = Soft.leaf()
+		"drips":
+			q.material = Soft.drip()
+		_:
+			var m := _unshaded(col, glow)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			m.vertex_color_use_as_albedo = true
+			m.albedo_texture = _soft_dot()      # every speck is a soft round dot, never a square
+			q.material = m
 	p.mesh = q
+	if kind == "steam" or kind == "smoke":      # it leaves small and spreads as it climbs
+		var grow := Curve.new()
+		grow.add_point(Vector2(0, 0.35))
+		grow.add_point(Vector2(1, 1))
+		p.scale_amount_curve = grow
+		p.scale_amount_min = p.scale_amount_max * 0.7
 	var ramp := Gradient.new()
 	ramp.set_color(0, Color(1, 1, 1, 0))
 	ramp.add_point(0.2, Color(1, 1, 1, 1))
