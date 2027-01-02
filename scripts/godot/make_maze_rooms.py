@@ -79,7 +79,7 @@ class G(M.Glb):
             nor += [(c, 0, s)] * 2
         for k in range(sides):
             b = 2 * k
-            idx += [b, b + 2, b + 1, b + 1, b + 2, b + 3]
+            idx += [b, b + 1, b + 2, b + 1, b + 3, b + 2]
         t0 = len(pos)
         pos.append((0, h, 0))
         nor.append((0, 1, 0))
