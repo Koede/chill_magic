@@ -133,16 +133,28 @@ func _bead(r: float, half: float) -> ArrayMesh:
 func motes(origins: Array[Vector3], path: String, size: float, hex: String, day: float, at_night: float) -> void:
 	var s := Shader.new()
 	s.code = """shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 uniform vec3 tint : source_color;
 uniform float power = 1.0;
+varying flat float beat;
 void vertex() {
 	float s = fract(float(INSTANCE_ID) * 0.6180339);
+	beat = pow(0.5 + 0.5 * sin(TIME * (1.5 + 3.0 * s) + s * 40.0), 4.0);
+	// a soft speck turned to you: a pin of light in its own halo
+	VERTEX = inverse(mat3(MODEL_MATRIX)) * (INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y);
 	vec3 p = vec3(0.0);
 	%s
 	VERTEX += p;
 }
-void fragment() { ALBEDO = tint * power; }""" % path
+void fragment() {
+	vec2 q = abs(UV * 2.0 - 1.0);
+	float r = length(q);
+	float heart = exp(-r * r * 26.0);
+	float cross_ = exp(-q.x * 30.0) * pow(max(1.0 - q.y, 0.0), 3.0) + exp(-q.y * 30.0) * pow(max(1.0 - q.x, 0.0), 3.0);
+	float k = heart + pow(max(1.0 - r, 0.0), 3.0) * 0.3 + cross_ * beat * 0.35;
+	ALBEDO = (tint * (1.0 + heart) + vec3(0.6) * heart) * power;
+	ALPHA = clamp(k, 0.0, 1.0);
+}""" % path
 	var m := ShaderMaterial.new()
 	m.shader = s
 	m.set_shader_parameter("tint", Color(hex))
@@ -151,7 +163,9 @@ void fragment() { ALBEDO = tint * power; }""" % path
 	var at: Array[Transform3D] = []
 	for o in origins:
 		at.append(Transform3D(Basis(), o))
-	_multi(ball_mesh(size, 6), m, at, [])
+	var card := QuadMesh.new()
+	card.size = Vector2.ONE * size * 7.0
+	_multi(card, m, at, [])
 	var mmi := get_child(get_child_count() - 1) as MultiMeshInstance3D
 	mmi.custom_aabb = AABB(Vector3(-5, -5, -5), Vector3(40, 20, 40))
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

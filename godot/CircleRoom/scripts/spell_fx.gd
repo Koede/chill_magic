@@ -249,3 +249,15 @@ static func burst(room: Node3D, at: Vector3, col: Color, amount := 20, life := 0
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 	return p
+
+## a fine star that crosses a small thing now and then (`eager` 1: every second or so). Put it in the thing, at `at`
+static func glint(at: Vector3, col: Color, size := 0.06, eager := 0.0) -> MeshInstance3D:
+	var g := MeshInstance3D.new()
+	g.name = "Glint"
+	var q := QuadMesh.new()
+	q.size = Vector2(2, 2) * size
+	g.mesh = q
+	g.material_override = _mat(preload("res://shaders/magic_glint.gdshader"), col, {"eager": eager})
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.position = at
+	return g

@@ -126,10 +126,14 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	// slow bands of light that climb her, like breath
 	float shimmer = noise(vec3(world.x * 5.0, world.y * 7.0 - TIME * 0.55, world.z * 5.0));
+	// and threads of it, fine as the light on a pool's floor, drifting through cloth and hair (her face is left calm)
+	vec3 wq = vec3(world.x * 13.0, world.y * 9.0 - TIME * 0.35, world.z * 13.0);
+	float thread = pow(1.0 - abs(noise(wq + noise(wq * 0.6) * 1.7) * 2.0 - 1.0), 12.0) * (fabric || two_sided ? 1.0 : 0.0);
 	ALBEDO = base * mix(0.55, 1.0, inside);
 	ROUGHNESS = 1.0;
 	EMISSION = (base * light * (0.75 + 0.5 * shimmer) * mix(0.4, 1.0, inside)
 			+ rim * fres * edge_light
+			+ rim * thread * 0.16 * inside
 			+ rim * edge * 0.55) * energy;
 	// MIST_ALPHA
 }
