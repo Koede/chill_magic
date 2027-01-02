@@ -99,8 +99,15 @@ func setup(h: Node3D, seed_ := SEED) -> void:
 func _materials() -> void:
 	foliage = ShaderMaterial.new()
 	foliage.shader = load("res://shaders/forest_foliage.gdshader")
+	foliage.set_shader_parameter("bark_pic", load("res://model/forest/bark.jpg"))
+	foliage.set_shader_parameter("bark_nor", load("res://model/forest/bark_nor.jpg"))
+	foliage.set_shader_parameter("stone_pic", load("res://model/forest/lichen.jpg"))
+	foliage.set_shader_parameter("moss_pic", load("res://model/polish/tex/moss/albedo.jpg"))
 	ground = ShaderMaterial.new()
 	ground.shader = load("res://shaders/forest_ground.gdshader")
+	for part in ["litter", "path"]:
+		ground.set_shader_parameter(part, load("res://model/forest/%s.jpg" % part))
+		ground.set_shader_parameter(part + "_nor", load("res://model/forest/%s_nor.jpg" % part))
 	water = ShaderMaterial.new()
 	water.shader = load("res://shaders/forest_water.gdshader")
 	mist = ShaderMaterial.new()
@@ -1046,7 +1053,7 @@ func _meshes() -> Dictionary:
 	d["pine"] = [[M.shore_pine(15), M.shore_pine(16)], [M.shore_pine(15, true), M.shore_pine(16, true)]]
 	var ferns := []
 	for i in FERN_FRONDS.size():
-		ferns.append(M.fern(21 + i, FERN_FRONDS[i]))
+		ferns.append(M.fern(21 + i))
 	d["fern"] = [ferns, []]
 	d["bush"] = [[M.bush(31), M.bush(32)], []]
 	d["cabbage"] = [[M.skunk_cabbage(35), M.skunk_cabbage(36)], []]
@@ -1056,7 +1063,7 @@ func _meshes() -> Dictionary:
 			set_.append(M.shroom(40 + kind * 10 + n, kind, n))
 		d["shroom%d" % kind] = [set_, []]
 	for kind in 3:
-		d["rock%d" % kind] = [[M.rock(60 + kind, kind), M.rock(70 + kind, kind)], []]
+		d["rock%d" % kind] = [[M.rock(0, kind), M.rock(1, kind)], []]
 	d["log"] = [[M.log_(80), M.log_(81)], []]
 	d["nurse"] = [[M.nurse_log(85)], []]
 	d["stump"] = [[M.stump(90)], []]
@@ -1081,6 +1088,12 @@ const RANGES := {
 }
 
 var _mesh_cache := {}
+
+## bark and the small things wear the forest's shared paint; boughs, leaves, ferns and stones came with their own picture
+func _dress_mesh(m: Mesh) -> void:
+	for i in m.get_surface_count():
+		if m.surface_get_material(i) == null:
+			m.surface_set_material(i, foliage)
 
 func _commit_batches() -> void:
 	if _mesh_cache.is_empty():
@@ -1115,7 +1128,7 @@ func _commit_batches() -> void:
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = "%s_%s_%d" % [sp, key.replace("|", "_"), lod]
 			mmi.multimesh = mm
-			mmi.material_override = foliage
+			_dress_mesh(mm.mesh)
 			if lod == 0:
 				mmi.visibility_range_end = info[0]
 				if not far_list.is_empty():
