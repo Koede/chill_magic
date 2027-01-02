@@ -540,7 +540,7 @@ func _face(dt: float) -> void:
 	if blink_next <= 0.0 and blink < 0.0:
 		blink = 0.0
 	if blink >= 0.0:
-		blink += dt
+		blink = minf(blink + dt, 0.09) if blink < 0.07 else blink + dt      # a slow frame never skips the moment they are shut
 		if blink > 0.26:
 			blink = -1.0
 			blink_twice = not blink_twice and rng.randf() < 0.16

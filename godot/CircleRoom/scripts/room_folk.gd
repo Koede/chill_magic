@@ -244,7 +244,7 @@ func _animate(f: Dictionary, dt: float, eye: Vector3) -> void:
 		f.blink = 0.28 if randf() < 0.14 else 1.8 + randf() * 4.4      # now and then two together
 	var lid := 0.0
 	if f.blinking >= 0.0:
-		f.blinking += dt
+		f.blinking = minf(f.blinking + dt, 0.08) if f.blinking < 0.06 else f.blinking + dt      # however few the frames, one of them has her eyes shut
 		lid = smoothstep(0.0, 1.0, minf(f.blinking / 0.06, 1.0)) * (1.0 - smoothstep(0.09, 0.2, f.blinking))      # shut fast, open slower
 		if f.blinking > 0.2:
 			f.blinking = -1.0
