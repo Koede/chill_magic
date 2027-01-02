@@ -10,6 +10,7 @@ const NpcIdle := preload("res://scripts/npc_idle.gd")
 const Creature := preload("res://scripts/creature.gd")      # Pip and Bartleby
 const Quests := preload("res://scripts/quests.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
+const RealPeople := preload("res://scripts/real_people.gd")
 const DATA := "res://data/residents.json"
 const BUILT := ["circle", "observatory", "library", "potion-lab", "greenhouse", "garden", "entrance-hall", "dining-hall", "kitchen", "laundry", "infirmary", "headmaster-office", "bell-tower", "boathouse", "post-room", "cove-hut",
 	"fountain-court", "tree-court", "apiary-court", "cloister-walk", "west-corridor", "lantern-alcoves", "herb-garth", "orchard-court",
@@ -92,6 +93,7 @@ func _place(rec: Dictionary) -> Node3D:
 		inst = load(path).instantiate()
 		lower_arms(inst)                # the people's models are T-posed; they stand with their arms down
 		dress(inst, rec)                # the data's fixes to the VRoid export (darker trousers and the like)
+		RealPeople.finish(inst)         # skin, hair and eyes of the photoreal ones
 	elif rec.get("look") != null and DisplayServer.get_name() != "headless":
 		# (not built headless: nothing there draws, and freeing the joined head-and-body women in the dummy renderer makes it log
 		# 'Parameter "material" is null', which the load check blames on the next scene. Not tracked down further.)
