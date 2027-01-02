@@ -16,7 +16,7 @@ layout(set = 0, binding = 7) uniform sampler2D tex[TEX];
 layout(set = 0, binding = 8, std140) uniform Frame {
 	mat4 cam;              // camera to world
 	vec4 lens;             // P00, P11, P20, P21
-	vec4 lens_z;           // P22, P32, orthographic (unused), metres one traced pixel covers at 1 m
+	vec4 lens_z;           // P22, P32, one traced pixel for how many across, metres one traced pixel covers at 1 m
 	vec4 sky_up;           // what a ray that leaves the room sees: overhead, .w = how much of the room's own fill light ends a path
 	vec4 sky_side;         // .w = how much of it is let in anyway
 	vec4 sky_down;

@@ -149,7 +149,7 @@ func _unlight() -> void:
 	for l in room.find_children("*", "Light3D", true, false):
 		if l.light_cull_mask == LAYER or (l is DirectionalLight3D and open_sky):      # (a glimpse's own lamps light LAYER alone)
 			continue
-		l.light_cull_mask &= ~LAYER
+		load("res://scripts/light_look.gd").reach(l, l.light_cull_mask & ~LAYER)
 
 # as wing.gd _index does to the same materials, so they look the same from either side of the arch
 var _tins := {}

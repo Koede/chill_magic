@@ -21,7 +21,7 @@ void main() {
 	vec4 nr = texelFetch(normal_tex, p, 0);
 	vec3 mn = normalize(mat3(cam.cam) * (nr.xyz * 2.0 - 1.0));
 	vec2 uv = (vec2(p) + 0.5) / vec2(cam.size.zw); vec3 at = world_from(uv, dist);
-	vec2 k = vec2(cam.size.zw) / vec2(cam.size.xy), t = vec2(p) / k; ivec2 i = ivec2(floor(t)); vec2 f = fract(t);
+	vec2 k = vec2(cam.how.z), t = vec2(p) / k; ivec2 i = ivec2(floor(t)); vec2 f = fract(t);
 	vec4 a = vec4(0.0), b = vec4(0.0), s = vec4(0.0); float w = 0.0, ws = 0.0; float near = 1e9; ivec2 best = i;
 	for (int y = -1; y <= 2; y++) for (int x = -1; x <= 2; x++) {
 		ivec2 q = i + ivec2(x, y);

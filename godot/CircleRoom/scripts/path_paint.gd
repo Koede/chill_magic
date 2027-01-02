@@ -21,6 +21,9 @@ const TAIL := """
 		vec3 pth_wn = pth_w * pth_n, pth_wm = pth_w * pth_m;
 		float pth_on = path_k.x * step(distance(CAMERA_POSITION_WORLD, path_eye.xyz), path_eye.w);
 		vec4 pth_a = texture(path_a, SCREEN_UV), pth_b = texture(path_b, SCREEN_UV), pth_s = texture(path_s, SCREEN_UV);
+		const uint PTH_BAD = 0x7f800000u;      // what is not a number is no light: the glow would spread one such pixel over half the picture
+		if (any(equal(floatBitsToUint(pth_a) & uvec4(PTH_BAD), uvec4(PTH_BAD))) || any(equal(floatBitsToUint(pth_b) & uvec4(PTH_BAD), uvec4(PTH_BAD)))) { pth_a = vec4(0.0); pth_b = vec4(0.0); }
+		if (any(equal(floatBitsToUint(pth_s) & uvec4(PTH_BAD), uvec4(PTH_BAD)))) { pth_s = vec4(0.0); }
 		float pth_g = pth_a.w - 0.5 * pth_b.y;
 		vec3 pth_c = max(vec3(pth_g + 0.5 * pth_b.x - 0.0, pth_b.y + pth_g, pth_g - 0.5 * pth_b.x), vec3(0.0));
 		vec3 pth_d = pth_a.xyz / max(pth_a.w, 1e-5);
@@ -37,7 +40,8 @@ const TAIL := """
 		vec4 pth_q = ROUGHNESS * vec4(-1.0, -0.0275, -0.572, 0.022) + vec4(1.0, 0.0425, 1.04, -0.04);
 		float pth_z = min(pth_q.x * pth_q.x, exp2(-9.28 * clamp(dot(pth_m, VIEW), 0.0, 1.0))) * pth_q.x + pth_q.y;
 		vec2 pth_ab = vec2(-1.04, 1.04) * pth_z + pth_q.zw;
-		EMISSION += (pth_dif * ALBEDO * (1.0 - METALLIC) + pth_ref * max(pth_f0 * pth_ab.x + pth_ab.y * clamp(pth_f0.g * 50.0, 0.0, 1.0), vec3(0.0))) SHADE;
+		vec3 pth_all = (pth_dif * ALBEDO * (1.0 - METALLIC) + pth_ref * max(pth_f0 * pth_ab.x + pth_ab.y * clamp(pth_f0.g * 50.0, 0.0, 1.0), vec3(0.0))) SHADE;
+		if (!any(equal(floatBitsToUint(pth_all) & uvec3(PTH_BAD), uvec3(PTH_BAD)))) { EMISSION += min(pth_all, vec3(64.0)); }
 	}
 """
 const MAPPED := """{ vec3 pth_t = NORMAL_MAP * 2.0 - 1.0; pth_t.z = sqrt(max(0.0, 1.0 - dot(pth_t.xy, pth_t.xy)));
@@ -47,6 +51,7 @@ const Plain := preload("res://scripts/path_plain.gd")
 
 static var _made := {}         # the shader's own text -> [the copy, the plain one]: the same few dozen come up again in every room
 static var _taken := {}        # Material -> [which shader it had: RID or switches, whether it has a copy, the copy, its own]
+static var _not_ours := {}     # the shaders a ShaderMaterial brought itself
 static var _new := []          # taken just now: put on once more a moment later, for the engine sets a new material's own shader at the end of the frame
 
 static func _own(m: Material) -> Variant:
@@ -87,6 +92,15 @@ static func restore() -> void:
 	_taken.clear()
 	_new.clear()
 
+## the copies themselves, when the game closes
+static func done() -> void:
+	restore()
+	for code in _made:
+		for r in _made[code]:
+			if r.is_valid() and not _not_ours.has(r):
+				RenderingServer.free_rid(r)
+	_made.clear()
+
 static func _wants(m: Material) -> bool:
 	if m is BaseMaterial3D:
 		return m.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and m.blend_mode == BaseMaterial3D.BLEND_MODE_MIX and m.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA and m.billboard_mode == BaseMaterial3D.BILLBOARD_DISABLED
@@ -104,6 +118,7 @@ static func _copy(m: Material) -> Array:
 		RenderingServer.shader_set_code(to, text)
 		if m is ShaderMaterial:
 			own = m.shader.get_rid()
+			_not_ours[own] = true
 			for u in m.shader.get_shader_uniform_list():
 				if u.type == TYPE_OBJECT:
 					var t = m.shader.get_default_texture_parameter(u.name)
