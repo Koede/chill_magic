@@ -2,11 +2,11 @@
 
 Status: 22 Dec 2026. Applies to every Godot room, the forest, Corvain and the characters. Pairs with `scripts/godot/visual_check.py`, which renders fixed shots and fails the ones that break the automated rules below. A human still judges the contact sheets; the runner only catches regressions.
 
-Sources: `docs/design_bible.md` section 13 (art identity) and section 20 rows 45, 51 to 54; `docs/art_direction_forest_corvain.md`; Forest's standing calls (no scattered props, stylised cel look, the finish of an $80 game).
+Sources: `docs/design_bible.md` section 13 (art identity) and section 20 rows 51 to 54 and 103; `docs/art_direction_forest_corvain.md`; Forest's standing calls (no scattered props, photoreal since 1 January 2027, the finish of an $80 game).
 
 ## The bar in one line
 
-Every view from every spot you can stand in should look like a deliberate, lit, finished picture from a stylised cel game: one clear light, a readable silhouette, nothing floating, nothing bare, nothing piled up.
+Every view from every spot you can stand in should look like a deliberate, lit, finished photograph of a real place: one clear light, a readable silhouette, nothing floating, nothing bare, nothing piled up.
 
 ## 1. Lighting
 
@@ -16,11 +16,11 @@ Every view from every spot you can stand in should look like a deliberate, lit, 
 - Shadows are soft. No hard black blocks under props (known past fault: a black block under the Potion Lab flask).
 - No light leaks through walls; no hot streaks on columns or glass (Moonwell column streaks, past fault).
 
-## 2. Materials and cel look
+## 2. Materials
 
-- Stylised, smooth silhouettes (rounded things 24 to 32 sides), no faceting, no photoreal texture sets (row 45).
+- Photoreal (row 103): smooth silhouettes (rounded things 24 to 32 sides), no faceting, scanned materials with normal and roughness on every solid surface.
 - One palette per context (bible section 13). Material families shared across rooms: oak, plaster, slate, brass, velvet, moss.
-- Cel look: banded or soft shading, clear value steps, a coloured outline or edge where the style asks for it. No glossy PBR plastic, no noisy specular, no texture stretching, no visible seams or z-fighting.
+- Real light response: gloss varies across a surface, metals reflect the room, cloth is soft-edged. No plastic sheen, no noisy specular, no texture stretching, no visible tiling, seams or z-fighting.
 - Wet things (rain, roofs, cobbles) gain a sheen; dry things never shine.
 - Missing material (pink, white default, grey untextured) is always a fail.
 
