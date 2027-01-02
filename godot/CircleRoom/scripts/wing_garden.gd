@@ -2,6 +2,8 @@ extends "res://scripts/court_sky.gd"
 ## The overgrown garden's weather and pond (web/courtyards/garden.js, court-kit.js): rain that falls round you in the
 ## rain moods, and a crumb for the moonkoi while you kneel. The sky itself is shaders/wing_sky.gdshader.
 
+const Bough := preload("res://scripts/bough_mesh.gd")
+
 var kneel := -1
 var crumb := -1
 
@@ -71,6 +73,8 @@ func check(t: Node) -> void:
 static func dress(room: Node3D) -> void:
 	_cedars(room)
 	_thicket(room)
+	_lawn(room)
+	_ferns(room)
 	for e in room.data.instances:
 		var mmi := _copies(room, e.n)
 		if mmi == null:
@@ -89,13 +93,20 @@ static func dress(room: Node3D) -> void:
 		elif count == 18 and size.x > 0.3:
 			new_mesh = _herb()
 		elif count == 276 and size.y > 0.9:
-			new_mesh = _skirt(Vector3(0, 0.5, 0), 1.0, 1.0)     # the far firs: a unit cone standing on its base
+			new_mesh = _far_fir()     # the far firs: one tree a unit high and a unit in radius, standing on its base
 		if new_mesh == null:
 			continue
 		var old: Material = mmi.multimesh.mesh.surface_get_material(0)
 		for s in new_mesh.get_surface_count():
 			if new_mesh.surface_get_material(s) == null:
 				new_mesh.surface_set_material(s, _vmat(old))
+		if count == 276:      # the cones were painted dark green copy by copy; real boughs bring their own green
+			mmi.multimesh.mesh = new_mesh
+			if mmi.multimesh.use_colors:
+				for i in mmi.multimesh.instance_count:
+					var c: Color = mmi.multimesh.get_instance_color(i)
+					mmi.multimesh.set_instance_color(i, Color(0.78, 0.84, 0.78) * (0.8 + 0.5 * fposmod(c.g * 37.0, 1.0)))
+			continue
 		mmi.multimesh.mesh = _right_way_round(new_mesh)
 		if count != 276:      # flowers, herbs and lilies are too small to throw a shadow worth its cost; the firs keep theirs
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -109,29 +120,58 @@ static func _copies(room: Node3D, n: String) -> MultiMeshInstance3D:
 			return c
 	return null
 
-## a fir's tier of branches: an open cone whose rim droops in eighteen soft points, lit darker underneath
-static func _skirt(centre: Vector3, radius: float, height: float) -> Mesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 18
-	var tip := centre + Vector3(0, height / 2.0, 0)
-	var ring := []
-	for i in n * 2:
-		var a := i * TAU / (n * 2)
-		var r := radius * (1.0 if i % 2 == 0 else 0.84)
-		var drop := height * (0.0 if i % 2 == 0 else 0.07)
-		ring.append(centre + Vector3(cos(a) * r, -height / 2.0 + drop, sin(a) * r))
-	for i in ring.size():
-		var p: Vector3 = ring[i]
-		var q: Vector3 = ring[(i + 1) % ring.size()]
-		for v in [tip, q, p]:
-			var out := Vector3(v.x - centre.x, 0, v.z - centre.z).normalized() if v != tip else Vector3.ZERO
-			st.set_normal((out * height + Vector3.UP * radius * 0.6).normalized() if v != tip else Vector3.UP)
-			st.set_color(Color(1, 1, 1) if v == tip else Color(0.78, 0.82, 0.78))
-			st.add_vertex(v)
-	return st.commit()
+## the lawn: scanned moss and woodland litter in place of one painted green
+static func _lawn(room: Node3D) -> void:
+	for n in room.find_children("*", "MeshInstance3D", true, false):
+		var size: Vector3 = (n.global_transform * n.mesh.get_aabb()).size if n.mesh != null else Vector3.ZERO
+		if absf(size.x - 120.0) < 1.0 and absf(size.z - 120.0) < 1.0 and size.y < 0.1:
+			var m := StandardMaterial3D.new()
+			m.albedo_texture = load("res://model/forest/litter.jpg")
+			m.albedo_color = Color(0.52, 0.72, 0.5)
+			m.normal_enabled = true
+			m.normal_texture = load("res://model/forest/litter_nor.jpg")
+			m.roughness = 0.95
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			m.uv1_scale = Vector3.ONE * 0.4
+			n.material_override = m
 
-## the six cedars: a trunk and four open cones each, as groups of five
+## the ferns: the web room fanned single fronds round one foot; each fan is one scanned fern now
+static func _ferns(room: Node3D) -> void:
+	for e in room.data.instances:
+		var old := _copies(room, e.n)
+		if int(e.count) != 261 or old == null:
+			continue
+		var feet := {}      # where a fan stands -> how long its fronds are
+		for i in old.multimesh.instance_count:
+			var x: Transform3D = old.multimesh.get_instance_transform(i)
+			var key := Vector3i((x.origin * 5.0).round())
+			if not feet.has(key):
+				feet[key] = [x.origin, 0.0]
+			feet[key][1] = maxf(feet[key][1], x.basis.z.length())
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Bough.scan("fern_a")
+		mm.instance_count = feet.size()
+		var k := 0
+		for f in feet.values():
+			mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, k * 2.4).scaled(Vector3.ONE * f[1] * 0.85), f[0]))
+			k += 1
+		old.multimesh = mm
+
+## a whole small fir in the unit box the web room's cone filled: each copy stretches it to its own height
+static func _far_fir() -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 276
+	var b := Bough.new()
+	const TALL := 4.2      # built at a fir's own proportions, then pressed into the unit box
+	b.crown(rng, 0.25, TALL - 0.25, 0.42, 5, func(t: float) -> float: return lerpf(1.05, 0.2, t), func(y: float) -> Vector3: return Vector3(0, y, 0), {"steps": 1, "wide": 0.75, "tint": Color(0.85, 0.9, 0.85)})
+	for k in b.v.size():
+		b.v[k].y /= TALL
+	return b.onto(ArrayMesh.new(), Bough.fir_material())
+
+## the six cedars: a trunk and four cones each, as groups of five. The cones give their place, size and height to one crown
+## of hanging limbs
 static func _cedars(room: Node3D) -> void:
 	for g in room.nodes.values():
 		if not g is Node3D or g is MeshInstance3D or g.get_child_count() != 5:
@@ -148,16 +188,41 @@ static func _cedars(room: Node3D) -> void:
 			continue
 		var s: float = (trunk.global_transform * trunk.mesh.get_aabb()).size.y / 7.0
 		trunk.mesh = _round(trunk.mesh, 28)
+		var tall: AABB = trunk.mesh.get_aabb()
+		var foot: Vector3 = trunk.transform * Vector3(tall.get_center().x, tall.position.y, tall.get_center().z)
+		var tiers := []      # [height of its rim, radius], lowest first
+		var top := 0.0
 		for c in parts:
 			if c == trunk:
 				continue
-			var box: AABB = c.mesh.get_aabb()
-			var old: Material = c.mesh.surface_get_material(0)
-			var m := _skirt(box.get_center(), box.size.x / 2.0, box.size.y)
-			var mat := _vmat(old)
-			m.surface_set_material(0, mat)
-			c.mesh = _right_way_round(m)
-			c.position.y += 1.0 / s        # (in the group's scale) the lowest skirt hung at eye height
+			var box: AABB = c.transform * c.mesh.get_aabb()
+			tiers.append([box.position.y + 1.0 / s, box.size.x / 2.0])      # the lowest hung at eye height: a metre higher
+			top = maxf(top, box.end.y + 1.0 / s)
+			c.visible = false
+		tiers.sort_custom(func(a, b): return a[0] < b[0])
+		var low: float = tiers[0][0]
+		var wide: float = tiers[0][1]
+		var end: float = tiers[-1][1]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(g.name)
+		var b := Bough.new()
+		b.crown(rng, low + 0.4 / s, top - 0.5 / s, 0.5 / s, 6, func(t: float) -> float: return lerpf(wide * 1.12, end * 0.45, pow(t, 0.9)), func(y: float) -> Vector3: return Vector3(foot.x, y, foot.z),
+			{"rise": 0.1, "rise_top": 0.7, "droop": 0.55, "droop_top": 0.35, "fold": 0.6, "steps": 4, "tint": Color(1.0, 1.04, 0.8)})
+		var crown := MeshInstance3D.new()
+		crown.name = "Crown"
+		crown.mesh = b.onto(ArrayMesh.new(), Bough.fir_material())
+		g.add_child(crown)
+		# the trunk carries on up into the crown and ends in it
+		var spire := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.bottom_radius = tall.size.x * 0.34
+		cone.top_radius = 0.02 / s
+		cone.height = maxf(0.1, top - 0.6 / s - (foot.y + tall.size.y))
+		cone.radial_segments = 12
+		spire.mesh = cone
+		spire.position = Vector3(foot.x, foot.y + tall.size.y + cone.height * 0.5, foot.z)
+		spire.material_override = trunk.mesh.surface_get_material(0)
+		g.add_child(spire)
 	return
 
 ## a cylinder or cone made smooth and round: same size, more sides
@@ -200,38 +265,13 @@ static func _thicket(room: Node3D) -> void:
 			continue
 		for c in g.get_children():
 			if c is MeshInstance3D and c.mesh.get_aabb().size.x > 0.3:
-				var old: Material = c.mesh.surface_get_material(0)
-				var m := _lump(c.mesh.get_aabb().size.x / 2.0, k)
-				m.surface_set_material(0, _vmat(old))
-				c.mesh = m
+				var r: float = c.mesh.get_aabb().size.x / 2.0
+				var rng := RandomNumberGenerator.new()
+				rng.seed = k
+				var b := Bough.new()
+				b.ball(rng, Vector3.ZERO, Vector3.ONE * r * 0.85, 46, r * 0.95, 0, 2, Color(0.82, 0.88, 0.8))
+				c.mesh = b.onto(ArrayMesh.new(), Bough.spray_material())
 				k += 1
-
-static func _lump(r: float, seed_: int) -> Mesh:
-	var sphere := SphereMesh.new()
-	sphere.radius = r
-	sphere.height = r * 2.0
-	sphere.radial_segments = 28
-	sphere.rings = 14
-	var a := sphere.get_mesh_arrays()
-	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-	var cols := PackedColorArray()
-	var noise := FastNoiseLite.new()
-	noise.seed = seed_
-	noise.frequency = 2.2 / r
-	for i in v.size():
-		var d := v[i].normalized()
-		var bump := noise.get_noise_3dv(v[i]) * 0.22
-		v[i] = d * r * (1.0 + bump)
-		cols.append(Color(1, 1, 1) * clampf(0.72 + bump * 1.3 + d.y * 0.18, 0.5, 1.0))
-	a[Mesh.ARRAY_VERTEX] = v
-	a[Mesh.ARRAY_COLOR] = cols
-	var st := SurfaceTool.new()
-	st.create_from_arrays(a)
-	st.generate_normals()
-	return st.commit()
-
-# --- small planting, coloured by each copy's own colour (a vertex colour shades the parts)
 
 static func _vmat(base: Material) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

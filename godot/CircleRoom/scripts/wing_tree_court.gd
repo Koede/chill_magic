@@ -4,35 +4,8 @@ extends Node3D
 ## roots over the floor, long boughs that rise and then sweep down, needle sprays and red arils, lanterns hung from the
 ## boughs, and the founders' initials cut in the bark where you put your hand. `--noyew` shows the old tree.
 
+const Bough := preload("res://scripts/bough_mesh.gd")
 const C := Vector3(5.5, 0.0, 5.5)
-const BARK := """shader_type spatial;
-render_mode cull_disabled;
-varying vec3 wp;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-float h(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-void fragment() {
-	float a = atan(wp.z - 5.5, wp.x - 5.5);
-	float ridge = n(vec2(a * 14.0 + wp.y * 2.0 + n(wp.xz * 3.0) * 2.0, wp.y * 2.2));
-	float fine = n(vec2(a * 40.0, wp.y * 9.0) + wp.xz * 6.0);
-	float moss = smoothstep(0.55, 0.75, n(wp.xz * 2.2 + wp.y)) * smoothstep(1.6, 0.0, wp.y);
-	vec3 c = mix(vec3(0.13, 0.075, 0.055), vec3(0.46, 0.27, 0.18), ridge * ridge + 0.15 * fine);
-	ALBEDO = mix(c, vec3(0.16, 0.24, 0.07), moss * 0.8);
-	ROUGHNESS = 0.92;
-}"""
-const NEEDLES := """shader_type spatial;
-render_mode cull_disabled;
-void vertex() {
-	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y += sin(TIME * 0.9 + w.x * 1.7 + w.z * 1.3) * 0.02 * length(VERTEX.xz) * 3.0;
-}
-void fragment() {
-	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 0.8;
-	BACKLIGHT = COLOR.rgb * 0.6;
-	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
-}"""
 
 var room: Node3D
 var lamps: Array[OmniLight3D] = []
@@ -52,19 +25,12 @@ func setup(r: Node3D) -> void:
 		var mi := n as MeshInstance3D
 		if mi.mesh is SphereMesh and (mi.mesh as SphereMesh).radius > 0.5 and mi.global_position.distance_to(C + Vector3.UP * 4.5) < 2.5:
 			mi.visible = false
-	var bark := _shaded(BARK)
+	var bark := Bough.bark_material(Color(1.0, 0.72, 0.6))      # yew bark is red
 	_trunk(bark)
 	_boughs(bark)
 	_foliage()
 	_hollow()
 	_initials()
-
-func _shaded(code: String) -> ShaderMaterial:
-	var s := Shader.new()
-	s.code = code
-	var m := ShaderMaterial.new()
-	m.shader = s
-	return m
 
 func _mesh(mesh: Mesh, m: Material, at := Vector3.ZERO) -> MeshInstance3D:
 	var i := MeshInstance3D.new()
@@ -155,18 +121,11 @@ func _spray_at(at: Vector3, size: float) -> Transform3D:
 	var b := Basis(Vector3.UP, atan2(-out.z, out.x) + rng.randf_range(-0.7, 0.7)) * Basis(Vector3.BACK, rng.randf_range(-0.6, 0.15)) * Basis(Vector3.RIGHT, rng.randf_range(-0.5, 0.5))
 	return Transform3D(b.scaled(Vector3.ONE * size), at)
 
-## one spray: a twig along +x with flat needles down both sides
+## one spray: a real conifer sprig along +x
 func _spray_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in 11:
-		var x := k * 0.034 - 0.1
-		for side in [-1.0, 1.0]:
-			var tip := Vector3(x + 0.085, rng.randf_range(-0.03, 0.01), side * (0.13 - 0.006 * k))
-			st.set_normal(Vector3.UP)
-			for v in [Vector3(x, 0, 0), tip, Vector3(x + 0.042, 0, 0)]:
-				st.add_vertex(v)
-	return st.commit()
+	var b := Bough.new()
+	b.limb(Vector3(-0.12, 0, 0), Vector3.RIGHT, 0.52, {"cell": 1, "rise": 0.05, "droop": 0.3, "steps": 2, "wide": 0.55, "heart": Vector3(-0.3, -0.5, 0)})
+	return b.onto(ArrayMesh.new(), Bough.fir_material())
 
 func _multi(mesh: Mesh, m: Material, xforms: Array[Transform3D], cols: Array) -> void:
 	var mm := MultiMesh.new()
@@ -186,8 +145,8 @@ func _multi(mesh: Mesh, m: Material, xforms: Array[Transform3D], cols: Array) ->
 func _foliage() -> void:
 	var cols: Array = []
 	for i in 29:
-		cols.append(Color("24452a").lerp(Color("6d8a3a"), pow(rng.randf(), 2.0)).srgb_to_linear())
-	_multi(_spray_mesh(), _shaded(NEEDLES), sprays, cols)
+		cols.append(Color(0.72, 0.8, 0.74).lerp(Color(1.15, 1.2, 0.85), pow(rng.randf(), 2.0)))
+	_multi(_spray_mesh(), Bough.fir_material(), sprays, cols)
 	var aril := SphereMesh.new()
 	aril.radius = 0.017
 	aril.height = 0.034
@@ -264,7 +223,7 @@ func _hollow() -> void:
 		_mesh(flame, f, foot + Vector3(0, c[1] + 0.035, 0))
 	var ledge := BoxMesh.new()
 	ledge.size = Vector3(0.2, 0.05, 0.42)
-	_mesh(ledge, _shaded(BARK), C + Vector3(-0.56, 0.69, 0))
+	_mesh(ledge, Bough.bark_material(Color(1.0, 0.72, 0.6)), C + Vector3(-0.56, 0.69, 0))
 	var glow := _light(C + Vector3(-0.72, 1.0, 0), 2.0)
 	glow.light_energy = 0.7
 

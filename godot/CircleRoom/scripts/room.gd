@@ -2,6 +2,7 @@ extends Node3D
 ## Puts the circle room together from the exported model and its JSON (scripts/unity/export_circle_room.js):
 ## lamps, flames, windows, folding furniture, sound and the player.
 
+const LightLook := preload("res://scripts/light_look.gd")
 const LAMP := 1.0      # overall lamp brightness
 const EXPOSURE := 0.45 # against the web room's own, which its lens stops down further
 const BOUNCE := 1.3    # stands in for light bouncing round the room
@@ -213,16 +214,14 @@ func _environment() -> void:
 	sum *= BOUNCE / PI
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(sum.x, sum.y, sum.z).linear_to_srgb()
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = data.exposure * EXPOSURE
-	e.tonemap_white = 6.0
-	e.ssao_enabled = true
+	LightLook.film(e)
+	e.tonemap_exposure = data.exposure * EXPOSURE * LightLook.EV
 	e.ssao_radius = 0.5
-	e.glow_enabled = true
-	e.glow_intensity = 0.5
 	var w := WorldEnvironment.new()
 	w.environment = e
 	add_child(w)
+	LightLook.watch(self, e).fill = 0.7
+	LightLook.eye(w)
 
 # three.js and Godot share the same inverse-square falloff; Godot leaves out the 1/pi
 func _lights() -> void:
@@ -247,7 +246,8 @@ func _lights() -> void:
 			light.look_at(v3(l.target))
 		light.light_color = colour(l.color)
 		light.light_energy = l.intensity / PI * LAMP
-		light.light_specular = 0.4
+		light.light_specular = 0.5
+		LightLook.lamp(light)
 		light.shadow_enabled = l.shadow or l.intensity > 2.0
 		light.shadow_bias = 0.03
 		_ride(light, l.parent)

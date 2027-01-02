@@ -13,6 +13,7 @@ const FxSnow := preload("res://scripts/fx_snow.gd")
 const FxStorm := preload("res://scripts/fx_storm.gd")
 const Build := preload("res://scripts/rooftop_build.gd")
 const Castle := preload("res://scripts/castle.gd")
+const LightLook := preload("res://scripts/light_look.gd")
 const Subtitles := preload("res://scripts/subtitles.gd")
 
 const EYE := 1.62
@@ -169,27 +170,23 @@ func _environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_white = 8.0
-	env.glow_enabled = true
-	env.glow_intensity = 0.8
-	env.glow_bloom = 0.1
-	env.glow_hdr_threshold = 1.0
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	LightLook.film(env, 0.2)
+	env.glow_bloom = 0.05
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.0
-	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	var w := WorldEnvironment.new()
 	w.environment = env
 	add_child(w)
+	LightLook.watch(self, env)
+	LightLook.eye(w, 0.3, 0.75, 1.1)
 	for l in [moon_light, sun_light]:
 		l.shadow_enabled = true
 		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		l.directional_shadow_max_distance = 60.0
-		l.shadow_blur = 1.4
+		LightLook.lamp(l)
 		l.light_specular = 0.6
 		add_child(l)
 	moon_light.light_color = Color("b9c6ff")
@@ -381,12 +378,12 @@ func _apply(dt: float) -> void:
 	env.fog_light_color = cur.fog
 	env.fog_density = cur.fog_d
 	env.ambient_light_color = cur.amb
-	env.ambient_light_energy = cur.amb_e + flash * 2.0
-	env.tonemap_exposure = cur.exposure
+	env.ambient_light_energy = cur.amb_e * lerpf(0.95, 0.6, clampf(cur.sun_l, 0.0, 1.0)) + flash * 2.0      # the sky only fills what the sun misses
+	env.tonemap_exposure = cur.exposure * LightLook.EV
 	moon_light.light_energy = cur.moon_l
 	moon_light.visible = cur.moon_l > 0.02
 	moon_light.global_transform = Transform3D(Basis.looking_at(-MOON_DIR.normalized(), Vector3.UP), Vector3.ZERO)
-	sun_light.light_energy = cur.sun_l
+	sun_light.light_energy = cur.sun_l * 2.2
 	sun_light.light_color = cur.sun_col
 	sun_light.visible = cur.sun_l > 0.02
 	sun_light.global_transform = Transform3D(Basis.looking_at(-(cur.sun_dir as Vector3).normalized(), Vector3.UP), Vector3.ZERO)
