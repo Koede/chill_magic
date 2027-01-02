@@ -266,3 +266,10 @@ Check: `grid_run.py --path <this folder> -- --settingstest`, and `... --scene re
 The `Deploy web build` workflow (`.github/workflows/deploy-web.yml`) exports the web build and publishes it at `https://koede.github.io/chill_magic/`.
 One-time setup: repo Settings > Pages > Build and deployment > Source = "GitHub Actions". Then run the workflow from the Actions tab, or merge a game change to main.
 The site is ~924 MB (Pages limit 1 GB; the job fails past 980 MB). The first load downloads the whole game once. The export preset has `for_mobile=false` because the project does not enable ETC2/ASTC imports, and the textures are lossless WebP, so phones still work.
+
+## UVs on rooms and buildings
+
+- One UV unit is one metre, anchored in the room. `scripts/uv_import.gd` lays them when Godot imports a model in `model/wings` (the `import_script/path` line of its `.glb.import`), so the generators write no UVs and the `.glb` files do not grow. A new wing model needs that same line in its `.import` file.
+- `scripts/uv_lay.gd` does the laying (flat faces, round pieces, hoops, wood grain) and can be called at run time: `Lay.metres(arrays, transform)`.
+- A generated room's material says how many metres its picture spans: `uv1_scale = 1 / metres`. The rooms exported from the web game keep their own material scales; only their stretched or blurred repeating pictures are laid again, by the list in `uv_import.gd`.
+- Check: `godot --headless --path . res://scenes/uv_audit.tscn -- --models` (PASS or FAIL), or `-- --rooms=library,study` for stretch and density as the game draws them.

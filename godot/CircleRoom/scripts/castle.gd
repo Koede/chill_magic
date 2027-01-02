@@ -5,6 +5,7 @@ extends RefCounted
 ## hallway in Wren Tower). preload it; no class name, so a fresh checkout needs no re-import to know it.
 
 const FILE := "res://data/castle.json"
+const UvLay := preload("res://scripts/uv_lay.gd")
 const SEG := 24          # sides to an arch: the art identity's rounded things
 const FONT := "res://art/fonts/IMFellEnglish-Regular.ttf"
 
@@ -325,7 +326,7 @@ static func plain(c: Color, rough := 0.6, glow := 0.0) -> StandardMaterial3D:
 
 static func part(parent: Node3D, mesh: Mesh, m: Material, at := Vector3.ZERO) -> MeshInstance3D:
 	var i := MeshInstance3D.new()
-	i.mesh = mesh
+	i.mesh = UvLay.wear(mesh, m, at)
 	i.material_override = m
 	i.position = at
 	parent.add_child(i)
@@ -597,7 +598,7 @@ static func glow(parent: Node3D, size: Vector2, tint: Vector3, strength: float, 
 	q.size = size
 	q.center_offset = Vector3(0, size.y * 0.4, 0)
 	var m := ShaderMaterial.new()
-	m.shader = load("res://shaders/glow.gdshader")
+	m.shader = load("res://shaders/%s.gdshader" % ("candle_flame" if kind == "flame" else "glow"))
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("strength", strength)
 	m.set_shader_parameter("sharpness", sharpness)

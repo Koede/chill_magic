@@ -91,8 +91,15 @@ static func react(room: Node3D, cam: Camera3D, spell: String) -> void:
 		tw.tween_property(glow, "light_energy", 0.0, 1.4)
 		tw.tween_callback(glow.queue_free)
 		if kind == "delight":
-			var m := Fx.motes(col, 24, 1.3, 0.35, true)
-			room.add_child(m)
-			m.global_position = p.global_position + Vector3(0, 1.3, 0)
-			m.finished.connect(m.queue_free)
+			# two threads wind up round them from the knees and part over their head, shedding sparks
+			var from := p.global_position
+			for k in 2:
+				Fx.Ribbon.run(room, func(s: float) -> Vector3:
+					var w := s * 7.0 + k * PI
+					var r := 0.42 * (1.0 - 0.35 * s / 1.1)
+					return from + Vector3(cos(w) * r, 0.4 + 1.35 * s / 1.1, sin(w) * r), 1.1, col, 0.014, 0.5)
+			Fx.burst(room, from + Vector3(0, 1.3, 0), col, 26, 1.6, 0.35, 0.25, 0.06)
+			Fx.ring(room, from + Vector3(0, 0.04, 0), col, 0.7, 0.9, true, 1, 0.6)
+		else:      # a few dull sparks that only fall
+			Fx.burst(room, p.global_position + Vector3(0, 1.7, 0), col.lerp(Color(0.4, 0.4, 0.5), 0.6), 9, 0.9, 0.12, 0.2, -0.9)
 		room.speak_line(who.name, line(kind, who.id)))

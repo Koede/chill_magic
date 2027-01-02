@@ -37,6 +37,7 @@ var _smooth: RID
 var _white: RID
 var _found: RID
 var _asking := false
+var wants := Vector2i.ZERO      # the size this view is really drawn at
 var brightness := -1.0         # how bright the traced light is over the picture, a few frames ago
 var _was_cam := Transform3D()
 var _was_lens := Vector4(1, 1, 0, 0)
@@ -90,6 +91,18 @@ func _init() -> void:
 	rd.texture_clear(_white, Color.WHITE, 0, 1, 0, 1)
 	for g in 3:
 		out.append(Texture2DRD.new())
+
+## too slow for this card: one bounce fewer, then a third of the size instead of half. false: nothing left to give
+func ease() -> bool:
+	if bounces > 1:
+		bounces = 1
+	elif half < 3:
+		half = 3
+		_size = Vector2i.ZERO
+	else:
+		return false
+	print("path light: eased to %d bounces at 1/%d size" % [bounces, half])
+	return true
 
 func works() -> bool:
 	return _sbt.is_valid()
@@ -177,8 +190,11 @@ func _render_callback(_kind: int, data: RenderData) -> void:
 		return
 	var bufs := data.get_render_scene_buffers() as RenderSceneBuffersRD
 	var sd := data.get_render_scene_data()
-	if bufs == null or sd == null or bufs.get_internal_size() != _size:
-		return      # a mirror's or a picture's own small view
+	if bufs == null or sd == null:
+		return
+	if bufs.get_internal_size() != _size:
+		wants = bufs.get_internal_size()      # (render_look.gd makes the textures this big for the next frame)
+		return
 	var depth := bufs.get_depth_texture()
 	if not bufs.has_texture("forward_clustered", "normal_roughness"):
 		return

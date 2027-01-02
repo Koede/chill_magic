@@ -173,22 +173,7 @@ func _steam(c: Color) -> void:
 	fade.set_color(0, Color(0.8, 0.8, 0.8, 0.4))
 	fade.set_color(1, Color(1, 1, 1, 0))
 	p.color_ramp = fade
-	var dot := GradientTexture2D.new()
-	dot.width = 64
-	dot.height = 64
-	dot.fill = GradientTexture2D.FILL_RADIAL
-	dot.fill_from = Vector2(0.5, 0.5)
-	dot.fill_to = Vector2(1.0, 0.5)
-	var g := Gradient.new()
-	g.set_color(0, Color.WHITE)
-	g.set_color(1, Color(1, 1, 1, 0))
-	dot.gradient = g
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = dot
+	var m := Soft.puff(Color(1, 1, 1, 0.9), 0.55, 0.1, 0.15)
 	var q := QuadMesh.new()
 	q.material = m
 	p.mesh = q

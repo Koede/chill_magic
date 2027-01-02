@@ -6,6 +6,7 @@ extends Node
 ## Poses are the model's own standing pose for now: "sit" and "stand" place the feet on the floor, "perch" lifts
 ## the bird to its perch height. Tone (affectionate, tsundere, reserved) is carried on the figure for the talk code.
 
+const NpcIdle := preload("res://scripts/npc_idle.gd")
 const Quests := preload("res://scripts/quests.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/residents.json"
@@ -120,7 +121,7 @@ func _place(rec: Dictionary) -> Node3D:
 	people[rec.id] = inst
 	if rec.get("look") != null or ResourceLoader.exists(path):
 		var idle := Node.new()
-		idle.set_script(preload("res://scripts/npc_idle.gd"))
+		idle.set_script(NpcIdle)
 		inst.add_child(idle)
 		if rec.get("wander") != null and rec.pose != "sit":
 			if _astar == null:
@@ -627,9 +628,14 @@ func _process(d: float) -> void:
 			if _fits_here(l):
 				fit.append(l)
 		if not fit.is_empty() and room.has_method("speak_line"):
-			room.speak_line(people[last_talked].get_meta("resident").name, fit[randi() % fit.size()])
+			_aloud(last_talked, fit[randi() % fit.size()])
 		last_talked = ""
 		_bye_armed = false
+
+## said in the room's subtitle, and by the one who says it: the mouth and hands go with the words
+func _aloud(id: String, text: String) -> void:
+	room.speak_line(people[id].get_meta("resident").name, text)
+	NpcIdle.speak_as(people[id], text)
 
 func talk(id: String) -> String:
 	var rec: Dictionary = people[id].get_meta("resident") if people.has(id) else {}
@@ -646,14 +652,14 @@ func talk(id: String) -> String:
 		talked[id] = 1
 		last_talked = id
 		if room.has_method("speak_line"):
-			room.speak_line(rec.name, str(rec.rain_line))
+			_aloud(id, str(rec.rain_line))
 		return str(rec.rain_line)
 	var errand: Dictionary = Quests.talk(room, id, int(talked.get(id, 0)))      # an errand to mention, or to hear done (quests.gd)
 	if errand.text != "":
 		talked[id] = int(talked.get(id, 0)) + 1
 		last_talked = id
 		if room.has_method("speak_line"):
-			room.speak_line(rec.name, errand.text)
+			_aloud(id, errand.text)
 		if errand.offer != "":
 			Quests.prompt(room, errand.offer)
 		return errand.text
@@ -683,7 +689,7 @@ func talk(id: String) -> String:
 	said[id] = used
 	var text: String = pool[i].text
 	if room.has_method("speak_line"):
-		room.speak_line(rec.name, text)
+		_aloud(id, text)
 	return text
 
 ## For --residentstest: one report line per resident placed in this room.

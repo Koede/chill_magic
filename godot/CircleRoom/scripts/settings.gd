@@ -9,7 +9,9 @@ const DEFAULTS := {"master": 1.0, "music": 0.8, "ambience": 1.0, "effects": 1.0,
 	"sway": true, "rumble": true, "flashes": true, "captions": false, "hurry_toggle": false, "frames": 0, "vsync": true, "upscale": 0, "keys": {}}
 const BUSES := {"master": "Master", "music": "Music", "ambience": "Ambience", "effects": "Effects"}
 const MOUSE := 0.0025      # radians per mouse pixel at look speed 1
-const QUALITY := ["Low", "Medium", "High"]
+const QUALITY := ["Low", "Medium", "High", "Ultra"]      # scripts/render_look.gd
+const UPSCALE := ["Full size", "Quality", "Balanced", "Fast"]      # smaller drawing brought up by FSR 2
+const FRAMES := [0, 30, 60, 90, 120, 144]
 const SEASON := ["As the calendar", "Spring", "Summer", "Autumn", "Winter"]      # scripts/weather.gd
 const AMBIENT := ["rain_", "fire_", "clock_", "sea_", "wind_", "window_", "thunder_", "beam_", "owl_", "foghorn_"]
 
@@ -19,13 +21,15 @@ const DOOR_DB := -13.0     # a door, about as loud as every room's own
 var values := DEFAULTS.duplicate()
 var faders := {}           # bus -> AudioEffectAmplify
 var carried := []          # the old room's loops, still heard until the new room's have come up
+var look_after            # scripts/render_look.gd
 var door_at := -100000     # when a door was last heard, in ticks
 
 func _enter_tree() -> void:
 	get_tree().node_added.connect(_route)
 
 func _ready() -> void:
-	add_child(load("res://scripts/render_look.gd").new())      # how finely the picture is made, up to path tracing
+	look_after = load("res://scripts/render_look.gd").new()      # how finely the picture is made, up to path tracing
+	add_child(look_after)
 	get_viewport().size_changed.connect(refresh_view)      # a wider or narrower window changes how far the sides may reach
 	for n in ["Ambience", "Music"]:      # how far each is faded while you go through a door (arrived, hush_music)
 		faders[n] = AudioEffectAmplify.new()
@@ -34,6 +38,8 @@ func _ready() -> void:
 		var f := ConfigFile.new()
 		if f.load(PATH) == OK:
 			read(f)
+		elif DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():
+			_first_look()
 	for a in OS.get_cmdline_user_args():      # for the camera checks, for this run only (never saved)
 		if a.begins_with("--fov="):
 			values.fov = clampf(a.trim_prefix("--fov=").to_float(), 50.0, 95.0)
@@ -45,6 +51,7 @@ func _ready() -> void:
 		_volume(k)
 	if values.fullscreen:
 		_window()
+	_pace()
 
 func read(f: ConfigFile) -> void:
 	for k in DEFAULTS:
@@ -70,6 +77,8 @@ func put(k: String, v) -> void:
 		_volume("master")
 	elif k == "fullscreen":
 		_window()
+	elif k == "frames" or k == "vsync":
+		_pace()
 	elif k == "fov" or k == "limit_sides":
 		refresh_view()
 	save()
@@ -129,19 +138,23 @@ func refresh_view() -> void:
 	if cam != null and cam.has_meta("fov_base") and absf(cam.fov - float(cam.get_meta("fov_set"))) < 0.01:
 		home_view(cam, float(cam.get_meta("fov_base")))
 
-# the picture quality, for one room and the window it is drawn in (High is the rooms as they are made)
+# the picture quality, for the room you are in and the window it is drawn in: scripts/render_look.gd
 func apply_quality(room: Node) -> void:
-	if Slot.grid(room):
+	if not Slot.grid(room) and look_after != null:
+		look_after.apply(values.quality)
+
+# how often the picture is drawn
+func _pace() -> void:
+	if Slot.testing(self) or OS.get_cmdline_args().has("--fixed-fps"):
 		return
-	var q: int = values.quality
-	var vp := room.get_viewport()
-	vp.msaa_3d = Viewport.MSAA_DISABLED if q == 0 else Viewport.MSAA_2X
-	vp.scaling_3d_scale = 0.75 if q == 0 else 1.0
-	vp.positional_shadow_atlas_size = 2048 if q == 0 else 4096
-	for c in room.get_children():
-		if c is WorldEnvironment:
-			c.environment.ssao_enabled = q == 2
-			c.environment.glow_enabled = q > 0
+	Engine.max_fps = values.frames
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if values.vsync else DisplayServer.VSYNC_DISABLED)
+
+# the first time the game is opened: what this computer's graphics can carry (High unless it is built in)
+func _first_look() -> void:
+	match RenderingServer.get_video_adapter_type():
+		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: values.quality = 1
+		RenderingDevice.DEVICE_TYPE_CPU, RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU: values.quality = 0
 
 func bus_for(path: String) -> String:
 	var file := path.get_file()

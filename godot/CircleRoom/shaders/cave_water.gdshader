@@ -1,22 +1,25 @@
-// The water under the boathouse: clear teal with light coming up through it (scripts/wing_seal_slip.gd).
+// The water under the boathouse: clear teal with the daylight outside coming up through it in moving nets
+// (scripts/wing_seal_slip.gd). It lifts and settles with the sea beyond the piles.
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_disabled, specular_schlick_ggx;
+#include "res://shaders/water_common.gdshaderinc"
 uniform vec3 deep : source_color = vec3(0.02, 0.16, 0.17);
 uniform vec3 lit : source_color = vec3(0.16, 0.72, 0.56);
 varying vec3 world;
-float wave(vec2 p) { return sin(p.x * 3.1 + TIME * 1.1) * sin(p.y * 2.7 - TIME * 0.9) + 0.5 * sin((p.x + p.y) * 6.3 + TIME * 1.8); }
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = world.xz;
-	float e = 0.06;
-	float dx = (wave(p + vec2(e, 0.0)) - wave(p - vec2(e, 0.0))) / (2.0 * e);
-	float dz = (wave(p + vec2(0.0, e)) - wave(p - vec2(0.0, e))) / (2.0 * e);
-	vec3 n = normalize(vec3(-dx * 0.035, 1.0, -dz * 0.035));
+	vec3 v = normalize(CAMERA_POSITION_WORLD - world);
+	vec2 g = wc_still(p, TIME, 1.3) + wc_still(p * 0.35 + 5.0, TIME * 0.6, 0.8);
+	vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	float f = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0);
 	float well = exp(-length((p - vec2(3.5, 4.6)) * vec2(0.55, 1.0)));
-	float web = pow(clamp(1.0 - abs(wave(p * 1.4)) * 0.9, 0.0, 1.0), 5.0);
-	ALBEDO = deep;
-	EMISSION = lit * (well * 0.28 + web * (0.02 + well * 0.18));
-	ROUGHNESS = 0.06;
-	ALPHA = 0.82;
+	vec2 under = p - v.xz / max(v.y, 0.25) * 0.5 + g * 0.6;      // the nets lie below the surface and shift as you move
+	float web = wc_caustic(under * 2.6, TIME * 0.8);
+	ALBEDO = deep * 0.7;
+	EMISSION = lit * (well * 0.24 + web * (0.05 + well * 0.3)) * (1.0 - f);
+	ROUGHNESS = 0.05;
+	SPECULAR = 0.3;
+	ALPHA = mix(0.78, 0.97, f);
 }

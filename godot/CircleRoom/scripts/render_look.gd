@@ -2,16 +2,27 @@ extends Node
 ## How finely the picture is made, for whichever room you are in (a child of the Settings autoload):
 ##   Low       no smoothing, three-quarter size, no corner shading or glow: old and built-in graphics
 ##   Medium    smooth edges, glow
-##   High      corner shading, light bounced between near surfaces, reflections off what is on screen, soft shadows
+##   High      corner shading, light bounced between near surfaces, reflections of what is on screen, finer edges and shadows
 ##   Ultra     path tracing on the card's ray hardware (path_light.gd): every bounce, shadow and reflection followed.
-##             Where the card cannot, Ultra is High with the finest settings and Godot's own bounced light.
-## Check: `-- --look=3` picks a level for one run; `--pathcheck` prints what the tracer found.
+##             Where the card cannot, Ultra is High with every one of those at its finest.
+## Smaller drawing ("upscale" in the settings) is brought back to full size by FSR 2, which smooths edges too.
+## Check: `-- --look=3` picks a level for one run.
 
 const PATH_LIGHT := "res://scripts/path_light.gd"      # (loaded only where the card can trace: the web build does not know the names in them)
 const PATH_SCENE := "res://scripts/path_scene.gd"
 const GLOBALS := ["path_a", "path_b", "path_s"]
 const ULTRA := 3
-const GAIN := [1.0, 3.5]        # how far the eye gets used to a room: the traced light is raised toward the brightness the room was lit for
+const TIERS := [
+	{"msaa": Viewport.MSAA_DISABLED, "smaa": false, "scale": 0.75, "atlas": 2048, "sun": 2048, "soft": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "ssao": false, "glow": false, "ssil": false, "ssr": 0, "fine": RenderingServer.ENV_SSAO_QUALITY_LOW, "aniso": Viewport.ANISOTROPY_4X, "lod": 2.0},
+	{"msaa": Viewport.MSAA_2X, "smaa": false, "scale": 1.0, "atlas": 4096, "sun": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "ssao": false, "glow": true, "ssil": false, "ssr": 0, "fine": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "aniso": Viewport.ANISOTROPY_8X, "lod": 1.0},
+	{"msaa": Viewport.MSAA_4X, "smaa": true, "scale": 1.0, "atlas": 4096, "sun": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "ssao": true, "glow": true, "ssil": true, "ssr": 48, "fine": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "aniso": Viewport.ANISOTROPY_16X, "lod": 0.75},
+	{"msaa": Viewport.MSAA_4X, "smaa": true, "scale": 1.0, "atlas": 8192, "sun": 8192, "soft": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "ssao": true, "glow": true, "ssil": true, "ssr": 128, "fine": RenderingServer.ENV_SSAO_QUALITY_ULTRA, "aniso": Viewport.ANISOTROPY_16X, "lod": 0.5},
+]
+const UPSCALE := [1.0, 0.77, 0.67, 0.5]      # Settings.UPSCALE
+const SLOW := 1.0 / 28.0        # a frame longer than this, for WAIT seconds, and the tracer does a little less
+const WAIT := 5.0
+const GAIN := [1.0, 2.5]        # how far the eye gets used to a room: the traced light is raised toward the brightness the room was lit for
+const SHOULDER := [0.8, 3.0]      # light past this (or this many times the room's fill) rises ever more slowly, as film does beside a window
 const USED := 1.2               # and how fast, a second
 
 var scene: Node                 # the room being looked after
@@ -20,7 +31,7 @@ var level := -1
 var effect                      # path_light.gd
 var reader                      # path_scene.gd
 var comp: Compositor
-var _had := {}                  # the room's own numbers, to put back
+var _had := {}                  # the room's own corner shading and bounce, to put back
 var _on := 0.0
 var _gain := -1.0
 var _slow := 0.0
@@ -46,19 +57,49 @@ func _process(dt: float) -> void:
 	if scene == null or not scene.is_inside_tree():
 		return
 	var want: int = get_parent().values.quality
-	if want != level or env == null:
-		_find_env()
-		if env != null:
-			apply(want)
+	if want != level or env == null or env != get_viewport().find_world_3d().environment:
+		apply(want)
 	if reader != null:
 		_follow(dt)
 
-func _find_env() -> void:
-	env = get_viewport().find_world_3d().environment
-
+## one level of TIERS, on the window and the room in it. From the settings, and by itself in every new room
 func apply(q: int) -> void:
+	var vp := get_viewport()
+	var e := vp.find_world_3d().environment
+	if scene == null:
+		scene = get_tree().current_scene
+	if e == null or scene == null:
+		return
+	if e != env:
+		env = e
+		_had = {"ssil": e.ssil_enabled, "ssil_power": e.ssil_intensity, "ssr": e.ssr_enabled}
 	level = q
-	if q >= ULTRA and traces():
+	var t: Dictionary = TIERS[clampi(q, 0, ULTRA)]
+	var traced := q >= ULTRA and traces()
+	var up: int = clampi(Settings.values.upscale, 0, UPSCALE.size() - 1) if q > 0 else 0
+	var full := RenderingServer.get_current_rendering_method() == "forward_plus"
+	# the tracer's own smoothing over time cannot use MSAA's many samples, and FSR 2 does that work anyway
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if full and (traced or up > 0) else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = t.scale if up == 0 else UPSCALE[up]
+	vp.msaa_3d = Viewport.MSAA_DISABLED if full and (traced or up > 0) else t.msaa
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if t.smaa and full and not traced and up == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.positional_shadow_atlas_size = t.atlas
+	vp.anisotropic_filtering_level = t.aniso
+	vp.mesh_lod_threshold = t.lod
+	vp.use_debanding = q > 0
+	RenderingServer.directional_shadow_atlas_set_size(t.sun, false)
+	RenderingServer.positional_soft_shadow_filter_set_quality(t.soft)
+	RenderingServer.directional_soft_shadow_filter_set_quality(t.soft)
+	RenderingServer.environment_set_ssao_quality(t.fine, true, 0.5, 2, 50, 300)
+	RenderingServer.environment_set_ssil_quality(t.fine, true, 0.5, 4, 50, 300)
+	env.glow_enabled = t.glow
+	env.ssao_enabled = t.ssao and not traced      # (the traced light knows its own corners)
+	env.ssil_enabled = (t.ssil or _had.ssil and q >= 2) and not traced and full
+	env.ssil_intensity = _had.ssil_power if _had.ssil else 0.8
+	env.ssr_enabled = t.ssr > 0 and not traced and full
+	if t.ssr > 0:
+		env.ssr_max_steps = t.ssr
+	if traced:
 		_start()
 	else:
 		_stop()
@@ -78,11 +119,10 @@ func _start() -> void:
 			RenderingServer.global_shader_parameter_add(g, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
 		comp = Compositor.new()
 		comp.compositor_effects = [effect]
-	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	_on = 0.0
 	_gain = -1.0
 	_follow_fill()
-	RenderingServer.global_shader_parameter_set("path_k", Vector4(0.0, 1.0, 1.0, 0.0))
+	RenderingServer.global_shader_parameter_set("path_k", Vector4(0.0, 1.0, 1.0, 1.0))
 	reader = load(PATH_SCENE).new()
 	scene.add_child(reader)
 	reader.ranges = effect.ranges()
@@ -112,7 +152,10 @@ func _follow(dt: float) -> void:
 		reader = null
 		return
 	var vp := get_viewport()
-	effect.fit_to(Vector2i(Vector2(vp.size) * vp.scaling_3d_scale))
+	effect.fit_to(effect.wants if effect.wants != Vector2i.ZERO else Vector2i(Vector2(vp.size) * vp.scaling_3d_scale))
+	_slow = _slow + dt if dt > SLOW and _on >= 1.0 else maxf(0.0, _slow - dt * 2.0)
+	if _slow > WAIT and effect.ease():
+		_slow = 0.0
 	var cam := vp.get_camera_3d()
 	if cam == null:
 		return
@@ -126,5 +169,5 @@ func _follow(dt: float) -> void:
 		var g := clampf((c.r * 0.25 + c.g * 0.5 + c.b * 0.25) * 0.9 / maxf(effect.brightness, 1e-4), GAIN[0], GAIN[1])
 		_gain = g if _gain < 0.0 or _on < 0.5 else lerpf(_gain, g, 1.0 - exp(-USED * dt))
 	var k := maxf(_gain, 1.0)
-	RenderingServer.global_shader_parameter_set("path_k", Vector4(_on, k, sqrt(k), 0.0))
+	RenderingServer.global_shader_parameter_set("path_k", Vector4(_on, k, sqrt(k), maxf(SHOULDER[0], SHOULDER[1] * (effect.fill.r + effect.fill.g * 2.0 + effect.fill.b) * 0.25)))
 	RenderingServer.global_shader_parameter_set("path_eye", Vector4(cam.global_position.x, cam.global_position.y, cam.global_position.z, 0.6))
