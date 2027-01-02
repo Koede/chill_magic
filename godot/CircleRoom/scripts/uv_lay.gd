@@ -11,6 +11,74 @@ extends RefCounted
 const CROWN := 0.72      # a round piece's faces nearer level than this are laid flat
 const WRAP := 0.12        # a round piece's girth is taken to a whole number of metres, so it meets itself, if that is this near
 
+## The castle's repeating pictures that are worn by UVs and not triplanar.
+## picture (the start of its file name): [metres it spans, for grained wood, which way its lines are drawn]
+const PICTURES := {
+	"a55c3b314c61febb": [1.0, ""], "4aa58dcbfffa5d46": [0.6, ""],      # brass
+	"502cf2858abd41e7": [1.2, "u"], "20f1d9a7b8fb6fc4": [1.2, "u"],        # oak and pale wood
+	"18a4038f88f275c9": [1.2, "u"], "a3ed6b3d2c8198a8": [1.2, "u"], "07de6052f9c6": [1.2, "u"],
+	"8fa5766f0c60a336": [2.0, ""], "b349a899014e77a8": [2.0, ""],      # the towers' stone, the garden's
+	"72ad9feec622967b": [1.6, ""], "faf860ba1e3b5a65": [1.4, ""],      # the kitchen's rubble walls
+	"paint_timber": [1.2, "v"], "paint_boards": [1.6, "v"], "paint_plaster": [1.6, ""], "paint_weave": [0.5, ""],      # the halls
+	"6656a028391c54b0": [2.4, ""], "f5d20d1a80ed65c5": [2.5, ""],      # plaster
+	"b02f6321a356807e": [0.6, ""],                                        # tweed
+	"c973f5f56cc5": [1.0, ""], "f6e6d7064f6260a5": [0.6, ""],          # iron
+	"f5a66e4e52e18dd6": [5.0, ""], "b88f430f35a5": [3.0, ""],          # grass
+	"CircleRoom_61.": [1.2, "u"], "CircleRoom_2.": [1.0, "v"], "CircleRoom_55.": [0.5, ""],      # the circle room's wood and cloth
+	"LanternBath_21.": [1.4, ""], "LanternBath_14.": [1.1, ""], "LanternBath_4.": [0.5, ""], "LanternBath_23.": [1.0, ""],      # the bath's stone, marble, brass, iron
+	"25c8869741918add": [1.6, ""], "021e83cd99d93ddf": [1.2, ""],      # gravel, leaves
+}
+
+## [metres, grain] of the picture a material wears by its UVs, or [] if it wears none of those above
+static func picture(m: Material) -> Array:
+	var b := m as BaseMaterial3D
+	if b == null or b.albedo_texture == null or b.uv1_triplanar:
+		return []
+	var file := b.albedo_texture.resource_path.get_file()
+	for k in PICTURES:
+		if file.begins_with(k):
+			return PICTURES[k]
+	return []
+
+## Metre UVs turned to suit a material from the web rooms, whose own scale is not by the metre: the material is left alone
+## (the rooms' scripts find, share and change them), so the UVs take up its scale.
+static func spanning(a: Array, m: BaseMaterial3D, span: float) -> Array:
+	var tall: float = float(m.albedo_texture.get_height()) / m.albedo_texture.get_width()
+	var by := Vector2(1.0 / (span * m.uv1_scale.x), 1.0 / (span * tall * m.uv1_scale.y))
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	for i in uv.size():
+		uv[i] *= by
+	a[Mesh.ARRAY_TEX_UV] = uv
+	return a
+
+## The mesh a script just made, fit for the material it is to wear. Only a material that wears a picture by its UVs needs
+## any: then a mesh without UVs gets them by the metre, and so does a box (BoxMesh spreads one picture over its six faces,
+## whatever their size). Everything else comes back as it was, so this costs nothing until it is needed.
+static func wear(mesh: Mesh, m: Material, at := Vector3.ZERO) -> Mesh:
+	var b := m as BaseMaterial3D
+	if b == null or b.uv1_triplanar or (b.albedo_texture == null and b.normal_texture == null and b.roughness_texture == null):
+		return mesh
+	var crate := mesh is BoxMesh
+	if not crate and not (mesh is ArrayMesh and mesh.get_surface_count() > 0 and mesh.get_blend_shape_count() == 0
+			and mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TEX_UV == 0 and mesh.surface_get_primitive_type(0) == Mesh.PRIMITIVE_TRIANGLES):
+		return mesh
+	var how := picture(m)
+	var key := "uv %s" % [how]
+	if not crate and mesh.has_meta(key):      # (one mesh used many times stays one mesh)
+		return mesh.get_meta(key)
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var a := metres(mesh.surface_get_arrays(s), Transform3D(Basis.IDENTITY, at), how[1] if not how.is_empty() else "")
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, spanning(a, b, how[0]) if not how.is_empty() else a)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	if how.is_empty():
+		out.set_meta("uv_metres", true)      # (so real_dress.gd and its like know a picture may go on by the metre)
+	if crate:
+		out.set_meta("box", true)
+	else:
+		mesh.set_meta(key, out)
+	return out
+
 ## New surface arrays with metre UVs and tangents. `x` is where the piece stands in its room. Vertices are split only where
 ## the picture has to turn a corner.
 static func metres(a: Array, x := Transform3D.IDENTITY, grain := "") -> Array:

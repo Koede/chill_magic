@@ -19,6 +19,7 @@ extends Node3D
 ##             pearl roofs (C7); rain wakes the pearl sheen in them (C1)
 ## `-- --plainvillage` leaves out the smoke, lines and beam (to compare frame time).
 
+const UvLay := preload("res://scripts/uv_lay.gd")
 const Style := preload("res://scripts/style.gd")
 const RainyDay := preload("res://scripts/rainy_day.gd")
 const DATA := "res://data/corvain_village.json"
@@ -396,7 +397,7 @@ func _prims() -> void:
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			var mi := MeshInstance3D.new()
 			mi.name = "%s_%s" % [grp, mname]
-			mi.mesh = am
+			mi.mesh = UvLay.wear(am, mats.get(mname), c)
 			mi.material_override = mats.get(mname)
 			mi.position = c
 			if detail:
@@ -468,7 +469,7 @@ func _terrain() -> void:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()
 		mi.name = "terrain_%s" % t.kinds[kind]
-		mi.mesh = am
+		mi.mesh = UvLay.wear(am, looks[kind])
 		mi.material_override = looks[kind]
 		root.add_child(mi)
 
