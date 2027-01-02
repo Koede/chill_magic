@@ -281,6 +281,7 @@ func _garden() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	covers.append(mat)
+	covers.append(preload("res://scripts/bough_mesh.gd").fir_material())      # the boughs carry their own snow
 	for g in room.find_children("*", "GeometryInstance3D", true, false):
 		if not (g is MeshInstance3D or g is MultiMeshInstance3D) or not _takes_snow(g):
 			continue

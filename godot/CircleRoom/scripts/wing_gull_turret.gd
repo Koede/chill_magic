@@ -95,11 +95,21 @@ func _process(dt: float) -> void:
 		var rad: float = g[4]
 		var p := c + Vector3(cos(a) * rad, g[5] + 0.6 * sin(t * 0.4 + g[7]), sin(a) * rad)
 		var ahead := Vector3(-sin(a), 0.0, cos(a)) * signf(g[6])
-		n.global_transform = Transform3D(Basis.looking_at(ahead, Vector3.UP).rotated(ahead, -0.35 * signf(g[6])), p)
-		# mostly gliding; every few seconds a run of deep beats
-		var beat := sin(t * 9.0 + g[7] * 3.0) * (0.55 if fposmod(t * 0.23 + g[7], 1.0) < 0.3 else 0.08)
-		(g[1] as Node3D).rotation.z = 0.12 + beat
-		(g[2] as Node3D).rotation.z = -0.12 - beat
+		# mostly gliding; every few seconds a run of deep beats that builds, lifts it, and dies away. Gliding, it holds its wings
+		# up a little and trims them against the wind, and its nose goes with its climb
+		var u: float = fposmod(t * 0.23 + g[7], 1.0)
+		var work: float = smoothstep(0.0, 0.07, u) * (1.0 - smoothstep(0.22, 0.34, u))
+		var turn: float = t * 9.0 + g[7] * 3.0
+		var beat: float = (sin(turn) + 0.25 * sin(turn * 2.0 + 0.9)) * 0.52 * work      # down hard, up easy
+		p.y += 0.5 * smoothstep(0.02, 0.34, u) * (1.0 - smoothstep(0.34, 1.0, u)) - 0.045 * cos(turn) * work
+		var climb: float = 0.1 * work - 0.05 * (1.0 - work) + 0.05 * sin(t * 0.4 + g[7])
+		var bank: float = -0.35 * signf(g[6]) + (0.07 * sin(t * 1.3 + g[7] * 5.0) + 0.04 * sin(t * 2.9 + g[7])) * (1.0 - work)
+		var side := ahead.cross(Vector3.UP).normalized()
+		n.global_transform = Transform3D(Basis.looking_at(ahead, Vector3.UP).rotated(side, climb).rotated(ahead, bank).scaled_local(Vector3.ONE * 1.3), p)
+		var hold: float = 0.17 * (1.0 - work) + 0.1 * work
+		var trim: float = 0.035 * sin(t * 3.7 + g[7] * 7.0) * (1.0 - work)
+		(g[1] as Node3D).rotation.z = hold + beat + trim
+		(g[2] as Node3D).rotation.z = -hold - beat + trim
 
 # ---------------------------------------------------------------- the room
 

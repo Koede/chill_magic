@@ -3,6 +3,7 @@ extends RefCounted
 ## the things on it, the lit windows, the forest, the lighthouse and the ferry. Metres. x east, z south, y up; the ground
 ## far below is G, the lead walk along the ridge y 0, the high walk (battlements, bridge, balcony, ledge) H, the lookout DECK.
 
+const Bough := preload("res://scripts/bough_mesh.gd")
 const Mesh_ := preload("res://scripts/rooftop_mesh.gd")
 
 const G := -24.0
@@ -1151,74 +1152,31 @@ func _windows() -> void:
 	r.add_child(inst)
 
 # ---------------------------------------------------------------- the forest to the east, and far lights
-## a conifer (Sitka spruce and hemlock, as on the headland): a trunk and tiers of drooping, ragged boughs, each tier a
-## skirt whose rim dips and whose edge is notched into separate bough tips, with a shaded underside. `seed` varies it.
+## a conifer (Sitka spruce and hemlock, as on the headland): a tapering trunk in bark and whorls of real fir limbs
+## (bough_mesh.gd). `seed` varies it.
 func conifer_mesh(seed: int) -> ArrayMesh:
 	var rr := RandomNumberGenerator.new()
 	rr.seed = seed
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hgt := 12.0
-	# the trunk, showing below the lowest boughs
-	var seg := 7
-	for i in seg:
-		var a0 := TAU * i / seg
-		var a1 := TAU * (i + 1) / seg
-		var p := [Vector3(cos(a0) * 0.32, 0, sin(a0) * 0.32), Vector3(cos(a1) * 0.32, 0, sin(a1) * 0.32), Vector3(cos(a1) * 0.08, hgt * 0.9, sin(a1) * 0.08), Vector3(cos(a0) * 0.08, hgt * 0.9, sin(a0) * 0.08)]
-		var n0 := Vector3(cos(a0), 0, sin(a0))
-		var n1 := Vector3(cos(a1), 0, sin(a1))
-		for v in [[p[0], n0], [p[2], n1], [p[1], n1], [p[0], n0], [p[3], n0], [p[2], n1]]:
-			st.set_color(Color(0.22, 0.15, 0.1))
-			st.set_normal(v[1])
-			st.add_vertex(v[0])
-	var tiers := 6 + rr.randi() % 3
-	var tips := 9
-	for k in tiers:
-		var f := float(k) / tiers
-		# each tier a short wide skirt whose rim hangs below the next tier's foot, so the tree reads as layered boughs
-		var y_rim := hgt * (0.1 + 0.78 * f)
-		var y_top := y_rim + hgt * (0.2 - 0.06 * f) + (hgt * 0.12 if k == tiers - 1 else 0.0)
-		var rad := (2.7 * pow(1.0 - f, 0.9) + 0.35) * rr.randf_range(0.85, 1.12)
-		var turn := rr.randf_range(0.0, TAU)
-		var shade := 0.62 + 0.38 * f      # the inner, lower boughs darker
-		var rim := []
-		for i in tips * 2:
-			var a := turn + TAU * i / (tips * 2)
-			var tip := i % 2 == 0
-			var rd := rad * (rr.randf_range(0.75, 1.3) if tip else 0.5) 
-			var dip := (rr.randf_range(0.4, 0.9) if tip else 0.1) * rad * 0.45
-			rim.append(Vector3(cos(a) * rd, y_rim - dip + rr.randf_range(-0.1, 0.1), sin(a) * rd))
-		var apex := Vector3(rr.randf_range(-0.15, 0.15), y_top, rr.randf_range(-0.15, 0.15))
-		var under := Vector3(0, y_rim + rad * 0.3, 0)
-		for i in rim.size():
-			var a: Vector3 = rim[i]
-			var b: Vector3 = rim[(i + 1) % rim.size()]
-			var na := (Vector3(a.x, 0, a.z).normalized() * 0.75 + Vector3.UP * 0.66).normalized()
-			var nb := (Vector3(b.x, 0, b.z).normalized() * 0.75 + Vector3.UP * 0.66).normalized()
-			var c := Color(shade, shade, shade)
-			for v in [[apex, Vector3.UP, c], [b, nb, c * 0.92], [a, na, c * 0.92]]:
-				st.set_color(v[2])
-				st.set_normal(v[1])
-				st.add_vertex(v[0])
-			var cu := Color(0.32, 0.32, 0.32)
-			for v in [[under, Vector3.DOWN], [a, (na + Vector3.DOWN).normalized()], [b, (nb + Vector3.DOWN).normalized()]]:
-				st.set_color(cu)
-				st.set_normal(v[1])
-				st.add_vertex(v[0])
-	return st.commit()
+	var trunk := CylinderMesh.new()
+	trunk.bottom_radius = 0.32
+	trunk.top_radius = 0.06
+	trunk.height = hgt * 0.92
+	trunk.radial_segments = 7
+	trunk.rings = 1
+	trunk.cap_top = false
+	trunk.cap_bottom = false
+	var st := SurfaceTool.new()
+	st.append_from(trunk, 0, Transform3D(Basis.IDENTITY, Vector3(0, hgt * 0.46, 0)))
+	var out := st.commit()
+	out.surface_set_material(0, Bough.bark_material(Color(0.45, 0.42, 0.4)))
+	var b := Bough.new()
+	var wide := rr.randf_range(2.6, 3.2)
+	b.crown(rr, hgt * rr.randf_range(0.08, 0.2), hgt * 0.94, 0.95, 5, func(t: float) -> float: return wide * pow(1.0 - t, 0.9) + 0.4, func(y: float) -> Vector3: return Vector3(0, y, 0),
+		{"steps": 1, "wide": 0.72, "droop": 0.4, "tint": Color(0.86, 0.92, 0.88)})
+	return b.onto(out, Bough.fir_material())
 
 func _forest() -> void:
-	var tm := StandardMaterial3D.new()
-	tm.albedo_texture = _tx(WALLS + "moss", "albedo")
-	tm.normal_enabled = true
-	tm.normal_texture = _tx(WALLS + "moss", "normal")
-	tm.albedo_color = Color(0.26, 0.4, 0.3)
-	tm.vertex_color_use_as_albedo = true
-	tm.roughness = 0.95
-	tm.uv1_triplanar = true
-	tm.uv1_world_triplanar = true
-	tm.uv1_scale = Vector3.ONE * 0.6
-	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var spots := []
 	var tries := 0
 	while spots.size() < 900 and tries < 5000:
@@ -1252,7 +1210,6 @@ func _forest() -> void:
 			mm.set_instance_color(i, Color(0.78 * g, 0.92 * g, 0.84 * g))
 		var inst := MultiMeshInstance3D.new()
 		inst.multimesh = mm
-		inst.material_override = tm
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		r.add_child(inst)
 	# a few cottage lights between the trees, and one farm lantern

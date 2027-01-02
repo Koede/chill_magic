@@ -2,10 +2,10 @@ extends "res://scripts/room_folk.gd"
 ## The companions get up: ask one over (F while looking at her), she walks round the furniture to you, waves and says
 ## hello, then after a while, or on F again, walks home and settles back. G brings both running for a hug: a hug only
 ## when you ask for one (G, or "Hold her" in her menu; Forest, 11 Dec 2026). Now and then one takes a
-## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), her legs are scripts/simple_walk.gd,
+## turn about the room on her own. Standing poses are the web room's (data/circle_poses.json), her legs are scripts/planted_walk.gd (bible row 104),
 ## and the way round the furniture is found with Godot's AStarGrid2D over the player's own floor plan.
 
-const Gait := preload("res://scripts/simple_walk.gd")
+const Gait := preload("res://scripts/planted_walk.gd")
 const CELL := 0.12
 const GET_UP := 9.0             # radians a second, the fastest a bone unfolds as she gets up to walk in a moment
 const ARM_TURN := 14.0          # radians a second, the fastest an arm bone turns while a hand is led somewhere
@@ -55,7 +55,9 @@ func setup(r) -> void:
 		f.up = 0.0              # 0 seated as modelled, 1 on her feet
 		f.path = []
 		f.gait = 0.0
-		f.walker = Gait.new(skel)
+		f.walker = Gait.new(f.node, skel, f.stand_pose)
+		f.walker.ground = func(p: Vector3) -> float: return room.player.floor_at(Vector2(p.x, p.z)) if room.player != null else f.ground
+		f.vel = 0.0             # metres a second now: she gathers speed and slows to arrive
 		f.yaw = 0.0
 		f.at = Vector2()
 		f.ground = 0.0
@@ -247,14 +249,44 @@ func _build_grid() -> void:
 	grid.offset = origin
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	var was: bool = room.player.up
-	room.player.up = false
+	var now := _walls_now()
+	if now != walls_for:
+		walls_for = now
+		walls.resize(wide * deep)
+		var was: bool = room.player.up
+		room.player.up = false
+		for x in wide:
+			for y in deep:
+				var p := origin + Vector2(x, y) * CELL
+				var past: bool = room.player.run != null and room.player.run.beyond(p)      # the hallway has its own walking
+				walls[x * deep + y] = 1 if past or room.player.collide(p).distance_to(p) > 0.015 else 0
+		room.player.up = was
 	for x in wide:
 		for y in deep:
-			var p := origin + Vector2(x, y) * CELL
-			var past: bool = room.player.run != null and room.player.run.beyond(p)      # the hallway has its own walking
-			grid.set_point_solid(Vector2i(x, y), past or room.player.collide(p).distance_to(p) > 0.015 or not open_at(p))
-	room.player.up = was
+			grid.set_point_solid(Vector2i(x, y), walls[x * deep + y] == 1)
+	# the cushions and the ladder, wherever they are just now: as open_at says it
+	for n in cushions():
+		if n.is_visible_in_tree():
+			_shut(Vector2(n.global_position.x, n.global_position.z), CUSHION + FOOT)
+	for k in ladder_points():
+		_shut(Vector2(k) * 0.06, 0.24)
+
+# what the floor's shape hangs on: testing every cell of it takes long enough to be seen, so that is done once until one of these changes
+var walls := PackedByteArray()
+var walls_for := 0
+func _walls_now() -> int:
+	var hands = room.player.hands
+	return hash([wide, deep, room.data.solids, hands.cozy.solids() if hands != null else [], hands != null and hands.nook.inside,
+		room.player.run != null and room.player.run.open >= 0.5, room.parts.ladder.t])
+
+# no walking within `r` of `p`
+func _shut(p: Vector2, r: float) -> void:
+	var lo := ((p - origin - Vector2.ONE * r) / CELL).ceil()
+	var hi := ((p - origin + Vector2.ONE * r) / CELL).floor()
+	for x in range(maxi(0, int(lo.x)), mini(wide - 1, int(hi.x)) + 1):
+		for y in range(maxi(0, int(lo.y)), mini(deep - 1, int(hi.y)) + 1):
+			if (origin + Vector2(x, y) * CELL).distance_to(p) < r:
+				grid.set_point_solid(Vector2i(x, y), true)
 
 func _free_cell(p: Vector2) -> Vector2i:
 	var best := Vector2i(-1, -1)
@@ -429,6 +461,9 @@ func _process(dt: float) -> void:
 	if room == null or room.player == null or stand_in_missing():
 		return
 	var eye: Vector3 = room.player.global_position
+	if walls.is_empty():      # worked out as the room opens, not as she takes her first step
+		_build_grid()
+	dt = minf(dt, 0.06)       # a long frame is no reason to jump: she carries on from where she was seen
 	for who in figures:
 		_live(who, figures[who], dt, eye)
 	_greetings()
@@ -594,9 +629,10 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		f.wait = maxf(0.0, f.wait - dt * quick)
 		if not f.path.is_empty() and f.wait <= 0.0:
 			var to: Vector2 = f.path[0] - f.at
-			var step: float = SPEED * f.pace * dt * quick
+			var step: float = _gather(f, SPEED * f.pace, dt * quick) * dt * quick
 			if _stopped(who, f, f.path[0], dt * quick):
 				step = 0.0
+				f.vel = 0.0
 			elif to.length() <= step:
 				f.at = f.path[0]
 				f.path.remove_at(0)
@@ -620,7 +656,6 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		# getting up from a seat is slower than keeping up with her own feet
 		f.node.global_transform = f.node.global_transform.interpolate_with(feet, 1.0 - exp(-(4.5 if f.wait > 0.0 else 10.0) * dt * quick))
 		_legs(f, dt * quick)
-		_arms(skel, f)
 	else:
 		f.gait = 0.0
 		f.scene_blend = minf(1.0, f.scene_blend + dt * quick / f.scene_secs)
@@ -631,10 +666,7 @@ func _scene_live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		var xf: Transform3D = f.scene_xf if f.scene_blend >= 1.0 else f.scene_xf_from.interpolate_with(f.scene_xf, k)
 		xf.origin.y += f.tip
 		f.node.global_transform = xf
-		if f.mode == "scene_lie" or f.pose_name == "floor":
-			f.walker.reset()
-		else:
-			_legs(f, dt * quick)
+		_legs(f, dt * quick)
 	# lean up toward you from the pillow
 	if f.mode == "scene_lie" and f.rise > 0.003:
 		for pair in [["J_Bip_C_Chest", "J_Bip_C_UpperChest", 0.3], ["J_Bip_C_UpperChest", "J_Bip_C_Neck", 0.32], ["J_Bip_C_Neck", "J_Bip_C_Head", 0.3]]:
@@ -775,6 +807,8 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		return
 	f.wait = maxf(0.0, f.wait - dt)
 	var moving := false
+	if f.path.is_empty():
+		f.vel = 0.0
 	match f.mode:
 		"home":
 			if not _in_moment():
@@ -789,9 +823,9 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 					_arrive(who, f)
 				else:
 					var to: Vector2 = f.path[0] - f.at
-					var step := SPEED * dt
+					var step := _gather(f, SPEED, dt) * dt
 					if _stopped(who, f, f.path[0], dt):
-						pass
+						f.vel = 0.0
 					elif to.length() <= step:
 						f.at = f.path[0]
 						f.path.remove_at(0)
@@ -832,11 +866,7 @@ func _live(who: String, f: Dictionary, dt: float, eye: Vector3) -> void:
 		var feet := Transform3D(Basis(Vector3.UP, f.yaw) * Basis.from_scale(size), Vector3(f.at.x, f.ground, f.at.y))
 		var at := home.interpolate_with(feet, k)
 		f.node.global_transform = at if f.fade >= 1.0 else f.fade_xf.interpolate_with(at, eased)
-	if f.mode == "home":
-		f.walker.reset()
-	else:
-		_legs(f, dt)
-		_arms(skel, f)
+	_legs(f, dt)
 	f.facing = f.home_facing.slerp(Vector3(0, 0, -1), k).normalized()
 	for b in f.base:
 		f.base[b] = skel.get_bone_pose_rotation(f.bones[b])
@@ -868,17 +898,27 @@ func _greet(who: String) -> void:
 	if room.together != null:
 		room.together.hello_come(who)
 
-# the web's simple stride
+# planted feet, the hips over them and the arms against them
 func _legs(f: Dictionary, dt: float) -> void:
+	var scene: bool = f.mode.begins_with("scene") and f.mode != "scene_walk"
+	f.walker.calm = scene
+	f.walker.down = f.mode in ["home", "settling", "scene_lie"] or (scene and f.pose_name == "floor")
+	f.walker.arms = not scene            # in a moment her arms are the moment's
+	f.walker.tiptoe = maxf(0.0, f.tip) if scene else 0.0
 	f.walker.apply(f.node, dt)
 
-# arms swing against the legs
-func _arms(skel: Skeleton3D, f: Dictionary) -> void:
-	if f.gait <= 0.004:
-		return
-	var sw: float = sin(TAU * f.walker.phase) * f.gait
-	_swing(skel, "J_Bip_L_UpperArm", -0.26 * sw, true)
-	_swing(skel, "J_Bip_R_UpperArm", 0.26 * sw, true)
+# how fast she goes now: up to `top`, no faster than lets her stop where her path ends
+func _gather(f: Dictionary, top: float, dt: float) -> float:
+	var left: float = 0.0
+	var at: Vector2 = f.at
+	for p: Vector2 in f.path:
+		left += at.distance_to(p)
+		at = p
+		if left > 1.5:
+			break
+	var want := minf(top, sqrt(2.0 * 1.5 * left) + 0.08)
+	f.vel = move_toward(f.vel, want, (2.0 if want > f.vel else 4.0) * dt)
+	return f.vel
 
 func _swing(skel: Skeleton3D, bone: String, angle: float, before: bool) -> void:
 	var i := skel.find_bone(bone)
